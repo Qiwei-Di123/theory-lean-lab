@@ -206,8 +206,8 @@ theorem horizLieBracket_eq_diff
     (W₁ * (Uᵀ * V) - W₁ * (Vᵀ * U) = horizLieBracket1 W₁ U V) ∧
     ((V * Uᵀ) * W₂ - (U * Vᵀ) * W₂ = horizLieBracket2 W₂ U V) := by
   constructor
-  · simp only [horizLieBracket1, bracketFactor1, mul_sub]
-  · simp only [horizLieBracket2, bracketFactor2, sub_mul]
+  · simp only [horizLieBracket1, bracketFactor1, Matrix.mul_sub]
+  · simp only [horizLieBracket2, bracketFactor2, Matrix.sub_mul]
 
 /-! ### Gauge vector, orthogonality, and exact Lyapunov equation -/
 
@@ -329,7 +329,7 @@ lemma sylvester_two_mul_decomp
           rw [hG1, hG2, ← hM]
     _ = (anticomm (symPart M) (gramSum W₁ W₂) - comm (imbalance W₁ W₂) (skewPart M)) +
         (anticomm (skewPart M) (gramSum W₁ W₂) + comm (symPart M) (imbalance W₁ W₂)) := by
-          simp only [anticomm, comm, add_mul, mul_add, sub_mul, mul_sub]
+          simp only [anticomm, comm, add_mul, mul_add, sub_mul]
           abel
 
 /-- Exact Lyapunov equation `{M_s, W₁ W₁ᵀ + W₂ᵀ W₂} = [C, M_a]` derived from the symmetric part
@@ -396,14 +396,16 @@ theorem imbalance_tangent_deriv_gauge
     (gaugeVec1 W₁ M * W₁ᵀ + W₁ * (gaugeVec1 W₁ M)ᵀ) -
       ((gaugeVec2 W₂ M)ᵀ * W₂ + W₂ᵀ * gaugeVec2 W₂ M) =
     -anticomm (symPart M) (gramSum W₁ W₂) + comm (imbalance W₁ W₂) (skewPart M) := by
-  have hM : M = symPart M + skewPart M := (symPart_add_skewPart M).symm
-  have hMt : Mᵀ = symPart M - skewPart M := by
-    calc Mᵀ = (symPart M + skewPart M)ᵀ := by rw [← hM]
-      _ = symPart M - skewPart M := by
+  set Ms := symPart M
+  set Ma := skewPart M
+  have hM : M = Ms + Ma := (symPart_add_skewPart M).symm
+  have hMt : Mᵀ = Ms - Ma := by
+    calc Mᵀ = (Ms + Ma)ᵀ := by rw [← hM]
+      _ = Ms - Ma := by
           rw [Matrix.transpose_add, symPart_transpose, skewPart_transpose, sub_eq_add_neg]
   simp only [gaugeVec1, gaugeVec2, Matrix.neg_mul, Matrix.transpose_neg, Matrix.mul_neg,
     Matrix.transpose_mul, Matrix.mul_assoc]
-  rw [hM, hMt]
+  rw [hMt, hM]
   simp only [anticomm, comm, gramSum, imbalance, add_mul, mul_add, sub_mul, mul_sub]
   abel
 
@@ -418,8 +420,8 @@ lemma trace_sym_anticomm_gramSum
     Matrix.trace (S * anticomm S (gramSum W₁ W₂)) =
       (2 : ℝ) * (frobInner (S * W₁) (S * W₁) + frobInner (W₂ * S) (W₂ * S)) := by
   have ht : Matrix.trace (S * (gramSum W₁ W₂ * S)) = Matrix.trace (S * (S * gramSum W₁ W₂)) := by
-    rw [Matrix.trace_mul_comm S (gramSum W₁ W₂ * S)]
-    simp only [Matrix.mul_assoc]
+    rw [Matrix.trace_mul_comm S (gramSum W₁ W₂ * S), Matrix.mul_assoc,
+      Matrix.trace_mul_comm (gramSum W₁ W₂) (S * S), Matrix.mul_assoc]
   have h1 : frobInner (S * W₁) (S * W₁) = Matrix.trace (S * (S * (W₁ * W₁ᵀ))) := by
     unfold frobInner
     rw [Matrix.transpose_mul, hS]
@@ -488,8 +490,10 @@ theorem balanced_gaugeVec_eq_skewPart
   obtain ⟨h1, h2⟩ := balanced_symPart_gaugeVec_eq_zero W₁ W₂ M c hbal hlyap
   have hM : M = symPart M + skewPart M := (symPart_add_skewPart M).symm
   constructor
-  · rw [hM]; simp only [gaugeVec1, add_mul, h1, zero_add]
-  · rw [hM]; simp only [gaugeVec2, mul_add, h2, zero_add]
+  · calc gaugeVec1 W₁ M = gaugeVec1 W₁ (symPart M + skewPart M) := congrArg _ hM
+      _ = gaugeVec1 W₁ (skewPart M) := by simp only [gaugeVec1, add_mul, h1, zero_add]
+  · calc gaugeVec2 W₂ M = gaugeVec2 W₂ (symPart M + skewPart M) := congrArg _ hM
+      _ = gaugeVec2 W₂ (skewPart M) := by simp only [gaugeVec2, mul_add, h2, zero_add]
 
 /-- When `C = c • I_r` with `c ≠ 0`, `M_s = 0` strictly with **no** extra rank assumption. -/
 theorem balanced_symPart_eq_zero_of_ne_zero
@@ -558,7 +562,7 @@ theorem sylvesterMap_injective_of_isUnit_gram1
   have hdet₁ : IsUnit (W₁ * W₁ᵀ).det := (Matrix.isUnit_iff_isUnit_det _).mp hG₁
   calc M = M * ((W₁ * W₁ᵀ) * (W₁ * W₁ᵀ)⁻¹) := by
           rw [Matrix.mul_nonsing_inv _ hdet₁, Matrix.mul_one]
-    _ = (M * (W₁ * W₁ᵀ)) * (W₁ * W₁ᵀ)⁻¹ := by rw [Matrix.mul_assoc]
+    _ = (M * (W₁ * W₁ᵀ)) * (W₁ * W₁ᵀ)⁻¹ := (Matrix.mul_assoc M (W₁ * W₁ᵀ) _).symm
     _ = 0 := by rw [hMG₁, Matrix.zero_mul]
 
 /-- When `W₁ W₁ᵀ` and `W₂ᵀ W₂` are both invertible (full rank `r`), the infinitesimal gauge
@@ -593,7 +597,8 @@ theorem gauge_eq_ker_dRealize_of_fullRank
       calc v₂ - gaugeVec2 W₂ M
           = (v₂ - gaugeVec2 W₂ M) * ((W₁ * W₁ᵀ) * (W₁ * W₁ᵀ)⁻¹) := by
               rw [Matrix.mul_nonsing_inv _ hdet₁, Matrix.mul_one]
-        _ = ((v₂ - gaugeVec2 W₂ M) * (W₁ * W₁ᵀ)) * (W₁ * W₁ᵀ)⁻¹ := by rw [Matrix.mul_assoc]
+        _ = ((v₂ - gaugeVec2 W₂ M) * (W₁ * W₁ᵀ)) * (W₁ * W₁ᵀ)⁻¹ :=
+              (Matrix.mul_assoc (v₂ - gaugeVec2 W₂ M) (W₁ * W₁ᵀ) _).symm
         _ = 0 := by rw [hm, Matrix.zero_mul]
     have hr₁ : v₁ - gaugeVec1 W₁ M = 0 := by
       rw [hr₂, Matrix.zero_mul, add_zero] at hr_ker
@@ -608,10 +613,10 @@ theorem gauge_eq_ker_dRealize_of_fullRank
   · intro M' ⟨hM'₁, _⟩
     have hmul : M' * (W₁ * W₁ᵀ) = -(v₁ * W₁ᵀ) := by
       simp only [gaugeVec1] at hM'₁
-      rw [hM'₁, Matrix.neg_mul, Matrix.mul_assoc]
+      rw [hM'₁, Matrix.neg_mul, neg_neg, Matrix.mul_assoc]
     calc M' = M' * ((W₁ * W₁ᵀ) * (W₁ * W₁ᵀ)⁻¹) := by
             rw [Matrix.mul_nonsing_inv _ hdet₁, Matrix.mul_one]
-      _ = (M' * (W₁ * W₁ᵀ)) * (W₁ * W₁ᵀ)⁻¹ := by rw [Matrix.mul_assoc]
+      _ = (M' * (W₁ * W₁ᵀ)) * (W₁ * W₁ᵀ)⁻¹ := (Matrix.mul_assoc M' (W₁ * W₁ᵀ) _).symm
       _ = M := by rw [hmul, Matrix.neg_mul]
 
 /-- Under full rank (`W₁ W₁ᵀ` and `W₂ᵀ W₂` invertible), the horizontal Lie bracket admits a
@@ -640,7 +645,7 @@ theorem exists_unique_vertical_gauge_of_fullRank
     have : W₂ᵀ * r₂ - r₁ * W₁ᵀ =
         bracketMoment W₁ W₂ U V - (M * (W₁ * W₁ᵀ) + (W₂ᵀ * W₂) * M) := by
       simp only [r₁, r₂, horizLieBracket1, horizLieBracket2, gaugeVec1, gaugeVec2, bracketMoment,
-        Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
+        Matrix.mul_sub, Matrix.sub_mul, Matrix.neg_mul, Matrix.mul_assoc]
       abel
     rw [hM, sub_self] at this
     exact sub_eq_zero.mp this
@@ -697,7 +702,6 @@ theorem exists_unique_vertical_gauge_of_fullRank
       have hadj := realize_adjoint W₁ W₂ Q' (gaugeVec1 W₁ N) (gaugeVec2 W₂ N)
       rw [gaugeVec_mem_ker_dRealize] at hadj
       simp only [frobInner, Matrix.mul_zero, Matrix.trace_zero] at hadj
-      -- Note `frobInner (gaugeVec) (horizStep) = frobInner (horizStep) (gaugeVec)`
       have hsym1 : frobInner (gaugeVec1 W₁ N) (horizStep1 W₂ Q') =
           frobInner (horizStep1 W₂ Q') (gaugeVec1 W₁ N) := by
         unfold frobInner
@@ -767,19 +771,27 @@ theorem unbalanced_holonomy_non_skew_witness :
   have h1 : horizLieBracket1 W₁ U V = gaugeVec1 W₁ M + horizStep1 W₂ Q := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [W₁, W₂, U, V, M, Q, horizLieBracket1, bracketFactor1, gaugeVec1, horizStep1,
-        Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two] <;> norm_num
+      simp only [W₁, W₂, U, V, M, Q, horizLieBracket1, bracketFactor1, gaugeVec1, horizStep1,
+        Matrix.add_apply, Matrix.sub_apply, Matrix.neg_apply, Matrix.mul_apply,
+        Matrix.transpose_apply, Matrix.one_apply, Matrix.of_apply, Fin.sum_univ_two,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Fin.isValue, Fin.reduceEq, ↓reduceIte] <;>
+      norm_num
   have h2 : horizLieBracket2 W₂ U V = gaugeVec2 W₂ M + horizStep2 W₁ Q := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [W₁, W₂, U, V, M, Q, horizLieBracket2, bracketFactor2, gaugeVec2, horizStep2,
-        Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two] <;> norm_num
+      simp only [W₁, W₂, U, V, M, Q, horizLieBracket2, bracketFactor2, gaugeVec2, horizStep2,
+        Matrix.add_apply, Matrix.sub_apply, Matrix.mul_apply,
+        Matrix.transpose_apply, Matrix.one_apply, Matrix.of_apply, Fin.sum_univ_two,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Fin.isValue, Fin.reduceEq, ↓reduceIte] <;>
+      norm_num
   have hlyap := (lyapunov_and_balanced_of_fullRank W₁ W₂ U V M Q h1 h2).1
   have hne : symPart M ≠ 0 := by
     intro h0
-    have := congrFun (congrFun h0 0) 1
-    simp [M, symPart, Matrix.smul_apply, Matrix.add_apply, Matrix.transpose_apply] at this
-    norm_num at this
+    have h01 := congrFun (congrFun h0 0) 1
+    simp only [M, symPart, Matrix.smul_apply, Matrix.add_apply, Matrix.transpose_apply,
+      Matrix.zero_apply, Matrix.of_apply, smul_eq_mul, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.head_cons, Fin.isValue] at h01
+    norm_num at h01
   exact ⟨h1, h2, hlyap, hne⟩
 
 /-- Explicit `2×2` rank-deficient counterexample showing why full rank is required for
@@ -801,16 +813,22 @@ theorem rank_deficient_non_gauge_counterexample :
   refine ⟨?_, ?_, ?_⟩
   · ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [W₁, W₂, U, V, dRealize, horizLieBracket1, horizLieBracket2,
-        bracketFactor1, bracketFactor2, Matrix.mul_apply, Matrix.transpose_apply,
-        Fin.sum_univ_two]
+      simp only [W₁, W₂, U, V, dRealize, horizLieBracket1, horizLieBracket2,
+        bracketFactor1, bracketFactor2, Matrix.add_apply, Matrix.sub_apply, Matrix.mul_apply,
+        Matrix.transpose_apply, Matrix.zero_apply, Matrix.of_apply, Fin.sum_univ_two,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Fin.isValue] <;>
+      norm_num
   · intro Q
-    simp [W₁, W₂, U, V, frobInner, horizStep1, horizStep2, horizLieBracket1, horizLieBracket2,
-      bracketFactor1, bracketFactor2, Matrix.trace, Matrix.diag, Matrix.mul_apply,
-      Matrix.transpose_apply, Fin.sum_univ_two]
+    simp only [W₁, W₂, U, V, frobInner, horizStep1, horizStep2, horizLieBracket1,
+      horizLieBracket2, bracketFactor1, bracketFactor2, Matrix.trace, Matrix.diag,
+      Matrix.sub_apply, Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply,
+      Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Fin.isValue]
+    ring
   · rintro ⟨M, h1, _⟩
-    have := congrFun (congrFun h1 0) 1
-    simp [W₁, U, V, horizLieBracket1, bracketFactor1, gaugeVec1, Matrix.mul_apply,
-      Matrix.transpose_apply, Fin.sum_univ_two] at this
+    have h01 := congrFun (congrFun h1 0) 1
+    simp only [W₁, U, V, horizLieBracket1, bracketFactor1, gaugeVec1, Matrix.neg_apply,
+      Matrix.sub_apply, Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply,
+      Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Fin.isValue] at h01
+    norm_num at h01
 
 end TheoryLab.NNSubRiemannian
