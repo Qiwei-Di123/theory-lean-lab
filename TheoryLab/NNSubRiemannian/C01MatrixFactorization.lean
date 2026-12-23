@@ -113,7 +113,7 @@ theorem hasDerivAt_realize_entry
   refine hsum.congr_deriv ?_
   simp only [dRealize, Matrix.add_apply, Matrix.mul_apply, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun k _ => ?_
-  ring
+  exact add_comm _ _
 
 /-- Along any curve satisfying the horizontal ODE `(Ẇ₁, Ẇ₂) = (W₂ᵀ U, U W₁ᵀ)` at time `t`,
 every entry of the imbalance matrix `C = W₁ W₁ᵀ - W₂ᵀ W₂` has zero derivative at `t`.

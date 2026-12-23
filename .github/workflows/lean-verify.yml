@@ -7,6 +7,9 @@ on:
     branches: [main, auto-explore]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -15,8 +18,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Cache elan and Mathlib4
-        uses: actions/cache@v4
+      - name: Restore elan and Mathlib4 cache
+        id: cache-restore
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.elan
@@ -27,18 +31,37 @@ jobs:
             lean-
 
       - name: Setup Lean 4 and Mathlib4 cache
+        id: setup
         run: |
-          bash scripts/setup_lean.sh
+          bash scripts/setup_lean.sh 2>&1 | tee /tmp/setup_lean.log
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
+      - name: Save elan and Mathlib4 cache
+        if: always() && steps.setup.outcome == 'success' && steps.cache-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.elan
+            .lake/packages
+            .lake/build
+          key: lean-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+
       - name: Build Lean 4 library (lake build)
-        run: lake build
+        id: build
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee /tmp/lake_build.log
 
       - name: Run integrity check (0 sorry, 0 admit, 0 custom axioms)
-        run: python3 scripts/check_integrity.py
+        id: integrity
+        run: |
+          set -o pipefail
+          python3 scripts/check_integrity.py 2>&1 | tee /tmp/integrity.log
 
       - name: Audit kernel axioms for TheoryLab theorems
+        id: axioms
         run: |
+          set -o pipefail
           cat <<'EOF' > /tmp/check_axioms.lean
           import TheoryLab
           #print axioms TheoryLab.NNSubRiemannian.toolchain_ready
@@ -51,4 +74,58 @@ jobs:
           #print axioms TheoryLab.NNSubRiemannian.imbalance_const_of_horizFlow
           #print axioms TheoryLab.NNSubRiemannian.balanced_preserved_of_horizFlow
           EOF
-          lake env lean /tmp/check_axioms.lean
+          lake env lean /tmp/check_axioms.lean 2>&1 | tee /tmp/axioms.log
+
+      - name: Post verification summary comment on commit
+        if: always() && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SETUP_OUTCOME: ${{ steps.setup.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          INTEGRITY_OUTCOME: ${{ steps.integrity.outcome }}
+          AXIOMS_OUTCOME: ${{ steps.axioms.outcome }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, urllib.request
+
+          def read_tail(p, limit=12000):
+              path = pathlib.Path(p)
+              if not path.exists():
+                  return "(not run)"
+              txt = path.read_text(encoding="utf-8", errors="replace")
+              return txt[-limit:] if len(txt) > limit else txt
+
+          body = "\n".join([
+              f"### Lean 4 Verify (`{os.environ['GITHUB_SHA'][:7]}`)",
+              f"- setup: `{os.environ['SETUP_OUTCOME']}`",
+              f"- lake build: `{os.environ['BUILD_OUTCOME']}`",
+              f"- integrity: `{os.environ['INTEGRITY_OUTCOME']}`",
+              f"- axioms: `{os.environ['AXIOMS_OUTCOME']}`",
+              "",
+              "#### `lake build`",
+              "```",
+              read_tail("/tmp/lake_build.log"),
+              "```",
+              "#### `check_integrity.py`",
+              "```",
+              read_tail("/tmp/integrity.log", 2000),
+              "```",
+              "#### `#print axioms`",
+              "```",
+              read_tail("/tmp/axioms.log", 4000),
+              "```",
+          ])
+          url = f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/commits/{os.environ['GITHUB_SHA']}/comments"
+          req = urllib.request.Request(
+              url,
+              data=json.dumps({"body": body}).encode("utf-8"),
+              headers={
+                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                  "Accept": "application/vnd.github+json",
+                  "Content-Type": "application/json",
+              },
+              method="POST",
+          )
+          with urllib.request.urlopen(req) as resp:
+              print("Posted commit comment:", resp.status)
+          PY
