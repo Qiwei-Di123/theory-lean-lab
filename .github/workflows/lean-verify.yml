@@ -1,0 +1,54 @@
+name: Lean 4 Verify
+
+on:
+  push:
+    branches: [main, auto-explore]
+  pull_request:
+    branches: [main, auto-explore]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache elan and Mathlib4
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            .lake/packages
+            .lake/build
+          key: lean-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+          restore-keys: |
+            lean-
+
+      - name: Setup Lean 4 and Mathlib4 cache
+        run: |
+          bash scripts/setup_lean.sh
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build Lean 4 library (lake build)
+        run: lake build
+
+      - name: Run integrity check (0 sorry, 0 admit, 0 custom axioms)
+        run: python3 scripts/check_integrity.py
+
+      - name: Audit kernel axioms for TheoryLab theorems
+        run: |
+          cat <<'EOF' > /tmp/check_axioms.lean
+          import TheoryLab
+          #print axioms TheoryLab.NNSubRiemannian.toolchain_ready
+          #print axioms TheoryLab.NNSubRiemannian.imbalance_transpose
+          #print axioms TheoryLab.NNSubRiemannian.realize_adjoint
+          #print axioms TheoryLab.NNSubRiemannian.imbalance_tangent_deriv_eq_zero
+          #print axioms TheoryLab.NNSubRiemannian.hasDerivAt_realize_entry
+          #print axioms TheoryLab.NNSubRiemannian.hasDerivAt_imbalance_entry_eq_zero
+          #print axioms TheoryLab.NNSubRiemannian.imbalance_const_of_horizFlow_open
+          #print axioms TheoryLab.NNSubRiemannian.imbalance_const_of_horizFlow
+          #print axioms TheoryLab.NNSubRiemannian.balanced_preserved_of_horizFlow
+          EOF
+          lake env lean /tmp/check_axioms.lean
