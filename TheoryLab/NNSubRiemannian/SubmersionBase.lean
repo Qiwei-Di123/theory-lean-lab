@@ -52,7 +52,7 @@ instance vertSpace_completeSpace
     {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     [NormedAddCommGroup F] [NormedSpace ℝ F]
     (Φ : E → F) (θ : E) : CompleteSpace (vertSpace Φ θ) :=
-  (fderiv ℝ Φ θ).isClosed_ker.completeSpace_coe
+  IsClosed.completeSpace_coe (isClosed_eq (fderiv ℝ Φ θ).continuous continuous_const)
 
 /-- Orthogonal projection `P_{V_θ}` onto the vertical subspace `V_θ = ker DΦ(θ)`. -/
 noncomputable def vertProj
@@ -110,8 +110,8 @@ lemma inner_vertProj_of_mem
     [NormedAddCommGroup F] [NormedSpace ℝ F]
     (Φ : E → F) (θ : E) {v : E} (hv : v ∈ vertSpace Φ θ) (w : E) :
     inner ℝ v (vertProj Φ θ w) = inner ℝ v w := by
-  have hmem : w - vertProj Φ θ w ∈ (vertSpace Φ θ)ᗮ :=
-    Submodule.sub_starProjection_mem_orthogonal (vertSpace Φ θ) w
+  have hmem : w - vertProj Φ θ w ∈ (vertSpace Φ θ)ᗮ := by
+    simp [vertProj]
   have hzero : inner ℝ v (w - vertProj Φ θ w) = 0 :=
     (vertSpace Φ θ).inner_right_of_mem_orthogonal hv hmem
   rw [inner_sub_right] at hzero
@@ -148,10 +148,11 @@ lemma inner_horizField_eq_inner_fderiv
     (innerSL ℝ a).differentiableAt.comp θ hΦ
   have hgrad : HasGradientAt (scalarFun Φ a) (horizField Φ a θ) θ :=
     hscal.hasGradientAt
-  have hfd : HasFDerivAt (scalarFun Φ a) (innerSL ℝ (horizField Φ a θ)) θ :=
-    hasFDerivAt_iff_hasGradientAt.mpr hgrad
+  have hfd : HasFDerivAt (scalarFun Φ a) (InnerProductSpace.toDual ℝ E (horizField Φ a θ)) θ :=
+    hasGradientAt_iff_hasFDerivAt.mp hgrad
   have := congrArg (fun L : E →L[ℝ] ℝ => L v) hfd.fderiv
-  simpa only [innerSL_apply_apply] using this.symm.trans (fderiv_scalarFun_apply a hΦ v)
+  simpa only [InnerProductSpace.toDual_apply_apply] using
+    this.symm.trans (fderiv_scalarFun_apply a hΦ v)
 
 /-- `horizField Φ a` is differentiable at `θ` whenever `Φ` is `C^2` at `θ`. -/
 lemma differentiableAt_horizField
@@ -162,7 +163,8 @@ lemma differentiableAt_horizField
   have hh : ContDiffAt ℝ 2 (scalarFun Φ a) θ := contDiffAt_scalarFun a hΦ
   have hfd : DifferentiableAt ℝ (fderiv ℝ (scalarFun Φ a)) θ :=
     (hh.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  let L : (E →L[ℝ] ℝ) →L[ℝ] E := (InnerProductSpace.toDual ℝ E).symm.toContinuousLinearMap
+  let L : (E →L[ℝ] ℝ) →L[ℝ] E :=
+    (InnerProductSpace.toDual ℝ E).symm.toLinearIsometry.toContinuousLinearMap
   have hcomp : DifferentiableAt ℝ (fun x => L (fderiv ℝ (scalarFun Φ a) x)) θ :=
     L.differentiableAt.comp θ hfd
   exact hcomp
@@ -176,13 +178,15 @@ theorem inner_fderiv_gradient_symm
   have hsymm : IsSymmSndFDerivAt ℝ h θ := hh.isSymmSndFDerivAt (by simp)
   have hfd : DifferentiableAt ℝ (fderiv ℝ h) θ :=
     (hh.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  let L : (E →L[ℝ] ℝ) →L[ℝ] E := (InnerProductSpace.toDual ℝ E).symm.toContinuousLinearMap
+  let L : (E →L[ℝ] ℝ) →L[ℝ] E :=
+    (InnerProductSpace.toDual ℝ E).symm.toLinearIsometry.toContinuousLinearMap
   have hgrad_fd : HasFDerivAt (gradient h) (L.comp (fderiv ℝ (fderiv ℝ h) θ)) θ :=
     L.hasFDerivAt.comp θ hfd.hasFDerivAt
   have hval : ∀ x y : E,
       inner ℝ y (fderiv ℝ (gradient h) θ x) = fderiv ℝ (fderiv ℝ h) θ x y := by
     intro x y
     rw [hgrad_fd.fderiv, ContinuousLinearMap.comp_apply, real_inner_comm]
+    rw [← InnerProductSpace.toDual_apply_apply]
     change (InnerProductSpace.toDual ℝ E ((InnerProductSpace.toDual ℝ E).symm
       (fderiv ℝ (fderiv ℝ h) θ x))) y = fderiv ℝ (fderiv ℝ h) θ x y
     rw [LinearIsometryEquiv.apply_symm_apply]
