@@ -3,8 +3,22 @@ name: Lean 4 Verify
 on:
   push:
     branches: [main, auto-explore]
+    paths:
+      - 'TheoryLab/**'
+      - 'TheoryLab.lean'
+      - 'lakefile.toml'
+      - 'lean-toolchain'
+      - 'scripts/**'
+      - '.github/workflows/lean-verify.yml'
   pull_request:
     branches: [main, auto-explore]
+    paths:
+      - 'TheoryLab/**'
+      - 'TheoryLab.lean'
+      - 'lakefile.toml'
+      - 'lean-toolchain'
+      - 'scripts/**'
+      - '.github/workflows/lean-verify.yml'
   workflow_dispatch:
 
 permissions:
@@ -62,18 +76,18 @@ jobs:
         id: axioms
         run: |
           set -o pipefail
-          cat <<'EOF' > /tmp/check_axioms.lean
-          import TheoryLab
-          #print axioms TheoryLab.NNSubRiemannian.toolchain_ready
-          #print axioms TheoryLab.NNSubRiemannian.imbalance_transpose
-          #print axioms TheoryLab.NNSubRiemannian.realize_adjoint
-          #print axioms TheoryLab.NNSubRiemannian.imbalance_tangent_deriv_eq_zero
-          #print axioms TheoryLab.NNSubRiemannian.hasDerivAt_realize_entry
-          #print axioms TheoryLab.NNSubRiemannian.hasDerivAt_imbalance_entry_eq_zero
-          #print axioms TheoryLab.NNSubRiemannian.imbalance_const_of_horizFlow_open
-          #print axioms TheoryLab.NNSubRiemannian.imbalance_const_of_horizFlow
-          #print axioms TheoryLab.NNSubRiemannian.balanced_preserved_of_horizFlow
-          EOF
+          python3 - <<'PY' > /tmp/check_axioms.lean
+          import pathlib, re
+          print("import TheoryLab")
+          decl_re = re.compile(r"^(?:theorem|lemma)\s+([A-Za-z0-9_']+)", re.MULTILINE)
+          for path in sorted(pathlib.Path("TheoryLab").rglob("*.lean")):
+              txt = path.read_text(encoding="utf-8")
+              ns_m = re.search(r"^namespace\s+([A-Za-z0-9_.]+)", txt, re.MULTILINE)
+              ns = ns_m.group(1) + "." if ns_m else ""
+              for name in decl_re.findall(txt):
+                  print(f"#print axioms {ns}{name}")
+          PY
+          cat /tmp/check_axioms.lean
           lake env lean /tmp/check_axioms.lean 2>&1 | tee /tmp/axioms.log
 
       - name: Post verification summary comment on commit
