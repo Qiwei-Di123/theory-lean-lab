@@ -405,8 +405,9 @@ theorem imbalance_tangent_deriv_gauge
           rw [Matrix.transpose_add, symPart_transpose, skewPart_transpose, sub_eq_add_neg]
   simp only [gaugeVec1, gaugeVec2, Matrix.neg_mul, Matrix.transpose_neg, Matrix.mul_neg,
     Matrix.transpose_mul, Matrix.mul_assoc]
-  rw [hMt, hM]
-  simp only [anticomm, comm, gramSum, imbalance, add_mul, mul_add, sub_mul, mul_sub]
+  rw [hMt, hM, ← Matrix.mul_assoc W₁ W₁ᵀ (Ms - Ma), ← Matrix.mul_assoc W₂ᵀ W₂ (Ms + Ma)]
+  simp only [anticomm, comm, gramSum, imbalance, Matrix.add_mul, Matrix.mul_add,
+    Matrix.sub_mul, Matrix.mul_sub]
   abel
 
 /-! ### Balanced specialization (`C = c • I_r`) -/
@@ -491,9 +492,9 @@ theorem balanced_gaugeVec_eq_skewPart
   have hM : M = symPart M + skewPart M := (symPart_add_skewPart M).symm
   constructor
   · calc gaugeVec1 W₁ M = gaugeVec1 W₁ (symPart M + skewPart M) := congrArg _ hM
-      _ = gaugeVec1 W₁ (skewPart M) := by simp only [gaugeVec1, add_mul, h1, zero_add]
+      _ = gaugeVec1 W₁ (skewPart M) := by simp only [gaugeVec1, Matrix.add_mul, h1, zero_add]
   · calc gaugeVec2 W₂ M = gaugeVec2 W₂ (symPart M + skewPart M) := congrArg _ hM
-      _ = gaugeVec2 W₂ (skewPart M) := by simp only [gaugeVec2, mul_add, h2, zero_add]
+      _ = gaugeVec2 W₂ (skewPart M) := by simp only [gaugeVec2, Matrix.mul_add, h2, zero_add]
 
 /-- When `C = c • I_r` with `c ≠ 0`, `M_s = 0` strictly with **no** extra rank assumption. -/
 theorem balanced_symPart_eq_zero_of_ne_zero
@@ -774,7 +775,7 @@ theorem unbalanced_holonomy_non_skew_witness :
       simp only [W₁, W₂, U, V, M, Q, horizLieBracket1, bracketFactor1, gaugeVec1, horizStep1,
         Matrix.add_apply, Matrix.sub_apply, Matrix.neg_apply, Matrix.mul_apply,
         Matrix.transpose_apply, Matrix.one_apply, Matrix.of_apply, Fin.sum_univ_two,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Fin.isValue, Fin.reduceEq, ↓reduceIte] <;>
+        Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue] <;>
       norm_num
   have h2 : horizLieBracket2 W₂ U V = gaugeVec2 W₂ M + horizStep2 W₁ Q := by
     ext i j
@@ -782,7 +783,7 @@ theorem unbalanced_holonomy_non_skew_witness :
       simp only [W₁, W₂, U, V, M, Q, horizLieBracket2, bracketFactor2, gaugeVec2, horizStep2,
         Matrix.add_apply, Matrix.sub_apply, Matrix.mul_apply,
         Matrix.transpose_apply, Matrix.one_apply, Matrix.of_apply, Fin.sum_univ_two,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Fin.isValue, Fin.reduceEq, ↓reduceIte] <;>
+        Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue] <;>
       norm_num
   have hlyap := (lyapunov_and_balanced_of_fullRank W₁ W₂ U V M Q h1 h2).1
   have hne : symPart M ≠ 0 := by
@@ -790,7 +791,7 @@ theorem unbalanced_holonomy_non_skew_witness :
     have h01 := congrFun (congrFun h0 0) 1
     simp only [M, symPart, Matrix.smul_apply, Matrix.add_apply, Matrix.transpose_apply,
       Matrix.zero_apply, Matrix.of_apply, smul_eq_mul, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons, Fin.isValue] at h01
+      Matrix.cons_val_one, Fin.isValue] at h01
     norm_num at h01
   exact ⟨h1, h2, hlyap, hne⟩
 
@@ -816,19 +817,19 @@ theorem rank_deficient_non_gauge_counterexample :
       simp only [W₁, W₂, U, V, dRealize, horizLieBracket1, horizLieBracket2,
         bracketFactor1, bracketFactor2, Matrix.add_apply, Matrix.sub_apply, Matrix.mul_apply,
         Matrix.transpose_apply, Matrix.zero_apply, Matrix.of_apply, Fin.sum_univ_two,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Fin.isValue] <;>
+        Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue] <;>
       norm_num
   · intro Q
     simp only [W₁, W₂, U, V, frobInner, horizStep1, horizStep2, horizLieBracket1,
       horizLieBracket2, bracketFactor1, bracketFactor2, Matrix.trace, Matrix.diag,
       Matrix.sub_apply, Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply,
-      Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Fin.isValue]
+      Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue]
     ring
   · rintro ⟨M, h1, _⟩
     have h01 := congrFun (congrFun h1 0) 1
     simp only [W₁, U, V, horizLieBracket1, bracketFactor1, gaugeVec1, Matrix.neg_apply,
       Matrix.sub_apply, Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply,
-      Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Fin.isValue] at h01
+      Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue] at h01
     norm_num at h01
 
 end TheoryLab.NNSubRiemannian
