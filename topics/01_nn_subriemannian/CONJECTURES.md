@@ -10,8 +10,8 @@ Legend:
 
 ## Tier 1: Finite-Dimensional Core Identities (Start Here)
 
-- [ ] `⚪ QUEUED` **C01 — Matrix Factorization $W_2 W_1$ Balance Conservation & Imbalance Invariance**:
-  For $\Phi(W_1, W_2) = W_2 W_1$, prove the exact algebraic identity that along any horizontal (gradient-flow) tangent vector $(\dot W_1, \dot W_2) = (W_2^\top U, U W_1^\top)$, the imbalance matrix $C = W_1 W_1^\top - W_2^\top W_2$ has zero time derivative ($\dot C = 0$). *(Clean finite-dimensional matrix algebra warm-up!)*
+- [x] `🟢 VERIFIED` **C01 — Matrix Factorization $W_2 W_1$ Balance Conservation & Imbalance Invariance**:
+  For $\Phi(W_1, W_2) = W_2 W_1$, prove the exact algebraic identity that along any horizontal (gradient-flow) tangent vector $(\dot W_1, \dot W_2) = (W_2^\top U, U W_1^\top)$, the imbalance matrix $C = W_1 W_1^\top - W_2^\top W_2$ has zero time derivative ($\dot C = 0$). *(Verified in `TheoryLab/NNSubRiemannian/C01MatrixFactorization.lean`, commit `843dede`, GitHub Actions run `51454022342`: 0 `sorry`, 0 custom axioms, `#print axioms` ⊆ `[propext, Classical.choice, Quot.sound]`, Auditor fidelity: `MATCHES`. Also proves `realize_adjoint`, `hasDerivAt_realize_entry`, `hasDerivAt_imbalance_entry_eq_zero`, `imbalance_const_of_horizFlow_open`, `imbalance_const_of_horizFlow`, and `balanced_preserved_of_horizFlow`.)*
 
 - [ ] `⚪ QUEUED` **C02 — Matrix Factorization $W_2 W_1$ Exact Lyapunov Holonomy Equation**:
   Verify the exact Lyapunov identity $\{M_s, W_1 W_1^\top + W_2^\top W_2\} = [C, M_a]$ for the vertical projection of the horizontal Lie bracket $[X_U, X_V]$ in $\Phi(W_1, W_2) = W_2 W_1$, and prove the balanced specialization: when $C = c I_r$, $[C, M_a] = 0$ so $M_s = 0$ (holonomy stays inside skew-symmetric $O(r)$ gauge symmetry).
