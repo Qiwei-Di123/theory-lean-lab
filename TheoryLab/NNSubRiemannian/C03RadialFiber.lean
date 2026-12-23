@@ -287,7 +287,7 @@ theorem inner_rad_vertCoupling
   rw [inner_fderiv_horizField_symm a hΦ (horizField Φ b θ) (projW θ)]
   rw [fderiv_horizField_rad hΦ hhom a, inner_neg_right]
   congr 1
-  rw [← projW_idem (horizField Φ b θ), inner_projW_left, real_inner_comm]
+  rw [← projW_idem (horizField Φ a θ), ← inner_projW_left, real_inner_comm]
   rfl
 
 /-- **C03 Identity 1**: `⟨V_rad, S_θ⁺(a, b)⟩ = -K_W^{(2)}(a, b)`. -/
