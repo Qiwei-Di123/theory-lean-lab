@@ -1,5 +1,5 @@
 import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # C01: Matrix Factorization `Φ(W₁, W₂) = W₂ W₁` — Balance Conservation & Imbalance Invariance
@@ -164,10 +164,9 @@ theorem imbalance_const_of_horizFlow_open
   ext i j
   have hd : ∀ t ∈ s, HasDerivAt (fun τ => imbalance (W₁ τ) (W₂ τ) i j) 0 t :=
     fun t ht => hasDerivAt_imbalance_entry_eq_zero W₁ W₂ (U t) t (hW₁ t ht) (hW₂ t ht) i j
-  obtain ⟨c, hc⟩ := hs.exists_is_const_of_deriv_eq_zero hs'
+  exact hs.is_const_of_deriv_eq_zero hs'
     (fun t ht => (hd t ht).differentiableAt.differentiableWithinAt)
-    (fun t ht => (hd t ht).deriv)
-  exact (hc t₁ ht₁).trans (hc t₂ ht₂).symm
+    (fun t ht => (hd t ht).deriv) ht₁ ht₂
 
 /-- Global conservation of the imbalance matrix `C` along any horizontal flow on all of `ℝ`. -/
 theorem imbalance_const_of_horizFlow
