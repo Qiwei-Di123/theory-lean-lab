@@ -123,8 +123,8 @@ theorem euler_zero_homog
     projW θ ∈ vertSpace Φ θ := by
   change fderiv ℝ Φ θ (projW θ) = 0
   have hd1 : HasDerivAt (fun t : ℝ => Φ (scaleW t θ)) (fderiv ℝ Φ θ (projW θ)) 1 := by
-    have hcomp := hΦ.hasFDerivAt
-    rw [← scaleW_one θ] at hcomp
+    have hcomp : HasFDerivAt Φ (fderiv ℝ Φ θ) (scaleW 1 θ) := by
+      rw [scaleW_one]; exact hΦ.hasFDerivAt
     exact hcomp.comp_hasDerivAt 1 (hasDerivAt_scaleW_one θ)
   have hev : (fun t : ℝ => Φ (scaleW t θ)) =ᶠ[nhds (1 : ℝ)] (fun _ => Φ θ) := by
     filter_upwards [Ioi_mem_nhds (by norm_num : (0 : ℝ) < 1)] with t ht
@@ -159,13 +159,15 @@ theorem hasDerivAt_norm_sq_W_eq_zero
     (hθ : HasDerivAt θ (horizField Φ u (θ t)) t) :
     HasDerivAt (fun τ => inner ℝ (projW (θ τ)) (projW (θ τ))) 0 t := by
   have hW : HasDerivAt (fun τ => projW (θ τ)) (projW (horizField Φ u (θ t))) t :=
-    projW.hasFDerivAt.comp_hasDerivAt t hθ
+    (projW (dW := dW) (dR := dR)).hasFDerivAt.comp_hasDerivAt t hθ
   have hin := hW.inner ℝ hW
   refine hin.congr_deriv ?_
   have hzero : inner ℝ (projW (θ t)) (projW (horizField Φ u (θ t))) = 0 := by
     rw [← inner_projW_left, projW_idem]
     exact inner_rad_horizField_eq_zero hΦ hhom u
-  rw [real_inner_comm (projW (horizField Φ u (θ t))) (projW (θ t)), hzero, add_zero]
+  have hzero' : inner ℝ (projW (horizField Φ u (θ t))) (projW (θ t)) = 0 := by
+    rw [real_inner_comm]; exact hzero
+  rw [hzero, hzero', add_zero]
 
 /-- Continuous horizontal gradient flow on an open preconnected interval cannot change `‖W(t)‖²`. -/
 theorem norm_sq_W_const_of_horizFlow_open
@@ -203,13 +205,13 @@ theorem horizField_scaleW
       ((fderiv ℝ (scalarFun Φ a) (scaleW t θ)).comp (scaleW t)) θ := by
     have hscal : DifferentiableAt ℝ (scalarFun Φ a) (scaleW t θ) :=
       (innerSL ℝ a).differentiableAt.comp (scaleW t θ) hΦ
-    exact hscal.hasFDerivAt.comp θ (scaleW t).hasFDerivAt
+    exact hscal.hasFDerivAt.comp θ (scaleW (dW := dW) (dR := dR) t).hasFDerivAt
   have hfd_eq : fderiv ℝ (scalarFun Φ a) θ =
       (fderiv ℝ (scalarFun Φ a) (scaleW t θ)).comp (scaleW t) := by
     conv_lhs => rw [hfun]
     exact hfd_comp.fderiv
   have hΦθ : DifferentiableAt ℝ Φ θ := by
-    have hcomp := hΦ.comp θ (scaleW t).differentiableAt
+    have hcomp := hΦ.comp θ (scaleW (dW := dW) (dR := dR) t).differentiableAt
     have hΦeq : Φ = fun x => Φ (scaleW t x) := by funext x; exact (hhom t ht x).symm
     rw [hΦeq]
     exact hcomp
@@ -244,8 +246,8 @@ theorem fderiv_horizField_rad
   have hdiff_X : DifferentiableAt ℝ (horizField Φ a) θ := differentiableAt_horizField a hΦ
   have hd1 : HasDerivAt (fun t : ℝ => horizField Φ a (scaleW t θ))
       (fderiv ℝ (horizField Φ a) θ (projW θ)) 1 := by
-    have hcomp := hdiff_X.hasFDerivAt
-    rw [← scaleW_one θ] at hcomp
+    have hcomp : HasFDerivAt (horizField Φ a) (fderiv ℝ (horizField Φ a) θ) (scaleW 1 θ) := by
+      rw [scaleW_one]; exact hdiff_X.hasFDerivAt
     exact hcomp.comp_hasDerivAt 1 (hasDerivAt_scaleW_one θ)
   have hdiff_ev : ∀ᶠ t in nhds (1 : ℝ), DifferentiableAt ℝ Φ (scaleW t θ) := by
     have hcont : ContinuousAt (fun t : ℝ => scaleW t θ) 1 := (hasDerivAt_scaleW_one θ).continuousAt
@@ -259,9 +261,9 @@ theorem fderiv_horizField_rad
     simpa only [scaleW, ContinuousLinearMap.add_apply, ContinuousLinearMap.id_apply,
       ContinuousLinearMap.smul_apply] using horizField_scaleW ht hdt hhom a
   have hinv : HasDerivAt (fun t : ℝ => t⁻¹ - 1) (-1) 1 := by
-    have := (hasDerivAt_inv (by norm_num : (1 : ℝ) ≠ 0)).sub_const (1 : ℝ)
-    norm_num at this
-    exact this
+    have h0 := (hasDerivAt_inv (by norm_num : (1 : ℝ) ≠ 0)).sub_const (1 : ℝ)
+    convert h0 using 1
+    norm_num
   have hd2 : HasDerivAt (fun t : ℝ => horizField Φ a θ + (t⁻¹ - 1) • projW (horizField Φ a θ))
       (-projW (horizField Φ a θ)) 1 := by
     have hsm := hinv.smul_const (projW (horizField Φ a θ))
@@ -285,7 +287,7 @@ theorem inner_rad_vertCoupling
   rw [inner_fderiv_horizField_symm a hΦ (horizField Φ b θ) (projW θ)]
   rw [fderiv_horizField_rad hΦ hhom a, inner_neg_right]
   congr 1
-  rw [← inner_projW_left, projW_idem, real_inner_comm]
+  rw [← projW_idem (horizField Φ b θ), inner_projW_left, real_inner_comm]
   rfl
 
 /-- **C03 Identity 1**: `⟨V_rad, S_θ⁺(a, b)⟩ = -K_W^{(2)}(a, b)`. -/
@@ -377,12 +379,12 @@ theorem rmsnorm_radial_witness :
     simp only [PiLp.smul_apply, smul_eq_mul, scaleW,
       ContinuousLinearMap.add_apply, ContinuousLinearMap.id_apply,
       ContinuousLinearMap.smul_apply, PiLp.add_apply,
-      projW_apply_inl, projW_apply_inr, mul_zero, add_zero]
-    by_cases hs : Real.sqrt (inner ℝ (WithLp.toLp 2 (fun j : Fin 2 => θ (Sum.inl j)))
-        (WithLp.toLp 2 (fun j : Fin 2 => θ (Sum.inl j)))) = 0
-    · simp [hs]
+      projW_apply_inl, projW_apply_inr, mul_zero, add_zero,
+      real_inner_self_eq_norm_sq, Real.sqrt_sq (norm_nonneg _)]
+    by_cases hn : ‖(WithLp.toLp 2 fun j : Fin 2 => θ.ofLp (Sum.inl j))‖ = 0
+    · rw [hn]; simp
     · have ht_ne : t ≠ 0 := ht.ne'
-      field_simp [ht_ne, hs]
+      field_simp [ht_ne, hn]
       ring
   have hC2 : ContDiffAt ℝ 2 rmsNormToy θ₀ := by
     let pW : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
@@ -399,12 +401,14 @@ theorem rmsnorm_radial_witness :
     have hpR : ContDiffAt ℝ 2 pR θ₀ := pR.contDiff.contDiffAt
     have hnormSq : ContDiffAt ℝ 2 (fun θ => inner ℝ (pW θ) (pW θ)) θ₀ :=
       hpW.inner ℝ hpW
-    have hne : inner ℝ (pW θ₀) (pW θ₀) ≠ 0 := by
-      simp [pW, θ₀, PiLp.inner_apply, Fin.sum_univ_two]
+    have hval : inner ℝ (pW θ₀) (pW θ₀) = 1 := by
+      simp only [pW, θ₀, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
+        Fin.sum_univ_two, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk]
+      norm_num
+    have hne : inner ℝ (pW θ₀) (pW θ₀) ≠ 0 := by rw [hval]; norm_num
     have hsqrt : ContDiffAt ℝ 2 (fun θ => Real.sqrt (inner ℝ (pW θ) (pW θ))) θ₀ :=
       (Real.contDiffAt_sqrt hne).comp θ₀ hnormSq
-    have hsqrt_ne : Real.sqrt (inner ℝ (pW θ₀) (pW θ₀)) ≠ 0 := by
-      simp [pW, θ₀, PiLp.inner_apply, Fin.sum_univ_two]
+    have hsqrt_ne : Real.sqrt (inner ℝ (pW θ₀) (pW θ₀)) ≠ 0 := by rw [hval]; norm_num
     have hcoeff : ContDiffAt ℝ 2 (fun θ => pR θ / Real.sqrt (inner ℝ (pW θ) (pW θ))) θ₀ :=
       hpR.div hsqrt hsqrt_ne
     exact hcoeff.smul hpW
