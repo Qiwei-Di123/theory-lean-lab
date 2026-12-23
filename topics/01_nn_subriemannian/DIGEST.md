@@ -9,7 +9,7 @@
 | 编号 | 命题简述 | 状态 | 审阅一致性 | 对应 Lean 文件 |
 | :--- | :--- | :--- | :--- | :--- |
 | **C01** | $W_2 W_1$ 梯度流下不平衡度 $C = W_1 W_1^\top - W_2^\top W_2$ 守恒 | 🟢 已验真 | `MATCHES` | `C01MatrixFactorization.lean` |
-| **C02** | $W_2 W_1$ 精确 Lyapunov 方程与平衡态 $O(r)$ 规范对称三分法 | ⚪ 待验证 | - | - |
+| **C02** | $W_2 W_1$ 精确 Lyapunov 方程与平衡态 $O(r)$ 规范对称三分法 | 🟢 已验真 | `MINOR_DIFF` | `C02LyapunovHolonomy.lean` |
 | **C03** | RMSNorm / 0-齐次径向纤维定理（连续流无法改变权重范数） | ⚪ 待验证 | - | - |
 | **C04** | Prop 1：函数空间封闭性 $\iff S_\theta^+ \equiv 0$ | ⚪ 待验证 | - | - |
 | **C05** | Prop 2：水平曲率与二阶特征学习 $\langle S^+, S^- \rangle \neq 0$ | ⚪ 待验证 | - | - |
@@ -65,3 +65,44 @@
 - **Kernel 公理核查**：`lake build` 完成 2002 个任务；`check_integrity.py` 通过（2 个文件，0 `sorry`，0 自定义公理）；`#print axioms` 显示全部定理仅依赖 Lean 标准公理 `[propext, Classical.choice, Quot.sound]`（`imbalance_transpose` 甚至不用 `Classical.choice`）。
 - **与原推导有无缩水**：**无缩水**（`MATCHES`）。反倒补齐了“为什么 $(W_2^\top U, U W_1^\top)$ 真的是梯度方向”以及“真微积分 + 开区间守恒”两层严格性，为下一轮 **C02**（Lyapunov 方程与 $O(r)$ 规范对称三分法）打牢底座。
 - **运行环境说明**：云端 VM 出网 DNS 无法解析 `raw.githubusercontent.com` 与 `release-assets.githubusercontent.com`，无法直接在 VM 内执行 `scripts/setup_lean.sh`；本轮通过在 `auto-explore` 新增 `.github/workflows/lean-verify.yml`，在 GitHub Actions `ubuntu-latest` 上真实跑通了 `scripts/setup_lean.sh` → `lake build` → `check_integrity.py` → `#print axioms`，并将完整输出回写至 commit comment 复核。
+
+---
+
+## 2026-12-23 · C02 验真卡片：$W_2 W_1$ 精确 Lyapunov 方程与平衡态 $O(r)$ 规范对称
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（核心方程与几何结论零缩水，且 Lean 逼出了 2 个原推导隐含的满秩/非退化前提，并附带了真实反例定理！）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/C02LyapunovHolonomy.lean`（commit `c122a2c`，CI run `51458618076`）
+
+### 一句话白话
+在两层线性网络 $\Phi(W_1, W_2) = W_2 W_1$ 里，沿两个不同的梯度方向 $X_U, X_V$ 走一个小闭环（Lie 括号 $[X_U, X_V]$），落回内部“同函数纤维”上的漂移生成元 $M = M_s + M_a$（对称拉伸 + 反对称旋转）必须精确满足 Lyapunov 方程 $\{M_s, G\} = [C, M_a]$。于是：**一旦初始平衡（$C = cI_r$），右边瞬间归零，漂移只能是纯正交旋转 $O(r)$（$M_s$ 彻底失效）；只有不平衡（$C \neq cI_r$）时，才会被逼出非正交的拉伸/剪切 $M_s \neq 0$，产生真正的条件数漂移与特征学习！**
+
+### 成立前提（与被 Lean 逼出来的 2 个隐藏假设）
+1. **任意有限维度 $(d_{\text{in}}, r, d_{\text{out}})$**，不需要方阵。
+2. **隐藏假设 ①（满秩前提，Lean 已给出反例！）**：要保证 $P_V[X_U, X_V]$ 一定能写成 $GL(r)$ 规范向量 $Z_M = (-M W_1, W_2 M)$ 且 $M$ 唯一，**必须**要求 $W_1 W_1^\top$ 与 $W_2^\top W_2$ 都可逆（即 $W_1$ 行满秩、$W_2$ 列满秩）。否则 Lean 定理 `rank_deficient_non_gauge_counterexample` 直接证出反例：存在纯粹垂直的 $[X_U, X_V]$，但**没有任何矩阵 $M$** 能把它表示成 $Z_M$。
+3. **隐藏假设 ②（$c = 0$ 且有死神经元时的“字面 $M_s = 0$”）**：当 $C = c I_r$ 时，
+   - 几何结论 $Z_M = Z_{M_a}$（漂移速度纯属 $O(r)$ 旋转）**无条件成立**（无需任何满秩假设！）；
+   - 若要严格写出矩阵等式 $M_s = 0$，则需要 $c \neq 0$ 或 Gram 和 $G = W_1 W_1^\top + W_2^\top W_2$ 可逆（如果 $W_1 = W_2 = 0$，$M_s$ 可以随便藏在 $Z_{M_s} = 0$ 的死核里）。
+4. **额外收获（反对称方程）**：Lean 顺手把 Sylvester 方程 $M G_1 + G_2 M = W_2^\top A_2 W_2 - W_1 A_1 W_1^\top$ 的**另一半（反对称部分）**也精确锁死了：$\{M_a, G\} + [M_s, C] = 2(W_2^\top A_2 W_2 - W_1 A_1 W_1^\top)$，并且直接证明了 $D C[Z_M] = -\{M_s, G\} + [C, M_a]$，与 **C01** 的不平衡度守恒无缝闭环！
+
+### 极简具体例子（$2\times 2$ 非平衡 Witness，已写进 Lean 定理）
+取 $W_1 = \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}, \; W_2 = I_2, \; U = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}, \; V = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$：
+- Gram 和 $G = \begin{pmatrix} 5 & 0 \\ 0 & 2 \end{pmatrix}$，不平衡度 $C = \begin{pmatrix} 3 & 0 \\ 0 & 0 \end{pmatrix} \neq c I_2$。
+- 算 Lie 括号：$A_1 = U^\top V - V^\top U = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}, A_2 = 0$，所以 $[X_U, X_V] = \left(\begin{pmatrix} 0 & 2 \\ -1 & 0 \end{pmatrix}, 0\right)$。
+- 唯一正交分解 $[X_U, X_V] = Z_M + X_Q$ 解出：
+  $$M = \begin{pmatrix} 0 & -1 \\ 2/5 & 0 \end{pmatrix}, \qquad Q = \begin{pmatrix} 0 & 1 \\ -1/5 & 0 \end{pmatrix}.$$
+- 拆分对称与反对称部分：
+  $$M_s = \begin{pmatrix} 0 & -3/10 \\ -3/10 & 0 \end{pmatrix} \neq 0, \qquad M_a = \begin{pmatrix} 0 & -7/10 \\ 7/10 & 0 \end{pmatrix}.$$
+- 验算 Lyapunov 方程：
+  $$\{M_s, G\} = \begin{pmatrix} 0 & -21/10 \\ -21/10 & 0 \end{pmatrix} = [C, M_a]!$$
+  **不平衡度 $C$ 的对角差（3 vs 0）把纯旋转 $M_a$ 直接“拧”出了非零拉伸 $M_s$（$-3/10$）！**
+- **秩亏缺反例**：若取 $W_1 = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}, W_2 = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}, U = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}, V = \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix}$，此时 $[X_U, X_V] = \left(\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}, 0\right)$ 满足 $D\Phi = 0$ 且正交于整个水平空间 $H_\theta$，但 $(-M W_1)$ 的第 2 列永远是 0，**绝对写不成** $Z_M$！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（全部 32 条定理/引理 0 `sorry`、0 警告、2123 jobs 构建成功）：
+  1. `hasDerivAt_horizStep1_comp` / `hasDerivAt_horizStep2_comp` / `horizLieBracket_eq_diff`：用真实微积分导数锁死 Lie 括号公式；
+  2. `sylvester_of_orth_gauge` / `lyapunov_of_sylvester_skew` / `skew_eq_of_sylvester_skew` / `imbalance_tangent_deriv_gauge`：无满秩前提下的精确 Sylvester 与 Lyapunov 方程；
+  3. `balanced_symPart_gaugeVec_eq_zero` / `balanced_gaugeVec_eq_skewPart` / `balanced_symPart_eq_zero_of_ne_zero` / `balanced_symPart_eq_zero_of_isUnit_gramSum`：平衡态 $O(r)$ 约束的精确分级结论；
+  4. `gauge_eq_ker_dRealize_of_fullRank` / `exists_unique_vertical_gauge_of_fullRank` / `lyapunov_and_balanced_of_fullRank`：满秩正则情形下存在唯一正交分解 $P_V[X_U, X_V] = Z_M$ 并满足 Lyapunov 方程；
+  5. `unbalanced_holonomy_non_skew_witness`（非平凡 $M_s \neq 0$ 正例）与 `rank_deficient_non_gauge_counterexample`（秩亏缺反例）。
+- **Kernel 公理核查**：CI 新增自动扫描全库定理执行 `#print axioms`，全部定理仅依赖 `[propext, Classical.choice, Quot.sound]`（部分纯代数引理甚至不含 `Classical.choice`）。
+- **与原推导有无缩水**：评定为 `MINOR_DIFF`（无核心缩水，反倒把原推导里没写明的两个正则前提——满秩与 $c\neq 0$ / `IsUnit G`——全部显式拎出来并给出反例）。下一步进入 **C03**（RMSNorm / 0-齐次径向纤维定理）！
