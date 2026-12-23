@@ -2,6 +2,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import TheoryLab.NNSubRiemannian.SubmersionBase
 
 /-!
@@ -363,16 +364,20 @@ theorem rmsnorm_radial_witness :
         (WithLp.toLp 2 (fun j : Fin 2 => θ (Sum.inl j))) := by
       simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, scaleW,
         ContinuousLinearMap.add_apply, ContinuousLinearMap.id_apply,
-        ContinuousLinearMap.smul_apply, projW_apply_inl, Fin.sum_univ_two]
+        ContinuousLinearMap.smul_apply, PiLp.add_apply, PiLp.smul_apply,
+        smul_eq_mul, projW_apply_inl, Fin.sum_univ_two]
       ring
     have hsqrt : Real.sqrt (t ^ 2 * inner ℝ (WithLp.toLp 2 (fun j : Fin 2 => θ (Sum.inl j)))
         (WithLp.toLp 2 (fun j : Fin 2 => θ (Sum.inl j)))) =
         t * Real.sqrt (inner ℝ (WithLp.toLp 2 (fun j : Fin 2 => θ (Sum.inl j)))
         (WithLp.toLp 2 (fun j : Fin 2 => θ (Sum.inl j)))) := by
       rw [Real.sqrt_mul (sq_nonneg t), Real.sqrt_sq ht.le]
-    simp only [rmsNormToy, hsq, hsqrt, PiLp.smul_apply, smul_eq_mul,
-      scaleW, ContinuousLinearMap.add_apply, ContinuousLinearMap.id_apply,
-      ContinuousLinearMap.smul_apply, projW_apply_inl, projW_apply_inr, smul_zero, add_zero]
+    dsimp only [rmsNormToy]
+    rw [hsq, hsqrt]
+    simp only [PiLp.smul_apply, smul_eq_mul, scaleW,
+      ContinuousLinearMap.add_apply, ContinuousLinearMap.id_apply,
+      ContinuousLinearMap.smul_apply, PiLp.add_apply,
+      projW_apply_inl, projW_apply_inr, mul_zero, add_zero]
     by_cases hs : Real.sqrt (inner ℝ (WithLp.toLp 2 (fun j : Fin 2 => θ (Sum.inl j)))
         (WithLp.toLp 2 (fun j : Fin 2 => θ (Sum.inl j)))) = 0
     · simp [hs]

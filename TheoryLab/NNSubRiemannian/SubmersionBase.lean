@@ -51,8 +51,10 @@ noncomputable def vertSpace
 instance vertSpace_completeSpace
     {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (Φ : E → F) (θ : E) : CompleteSpace (vertSpace Φ θ) :=
-  IsClosed.completeSpace_coe (isClosed_eq (fderiv ℝ Φ θ).continuous continuous_const)
+    (Φ : E → F) (θ : E) : CompleteSpace (vertSpace Φ θ) := by
+  haveI : IsClosed (vertSpace Φ θ : Set E) :=
+    isClosed_eq (fderiv ℝ Φ θ).continuous continuous_const
+  exact IsClosed.completeSpace_coe
 
 /-- Orthogonal projection `P_{V_θ}` onto the vertical subspace `V_θ = ker DΦ(θ)`. -/
 noncomputable def vertProj
