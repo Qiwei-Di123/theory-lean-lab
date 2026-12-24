@@ -717,8 +717,12 @@ theorem rmsnormToy_rotational_equilibrium_witness {η lam r : ℝ}
       hsq.sqrt hpos.ne'
     have hcoef : DifferentiableAt ℝ
         (fun y : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1) =>
-          y (Sum.inr 0) / Real.sqrt (y (Sum.inl 0) ^ 2 + y (Sum.inl 1) ^ 2)) x :=
-      hcr.div hrt (Real.sqrt_pos.mpr hpos).ne'
+          y (Sum.inr 0) / Real.sqrt (y (Sum.inl 0) ^ 2 + y (Sum.inl 1) ^ 2)) x := by
+      have hinv : DifferentiableAt ℝ
+          (fun y : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1) =>
+            (Real.sqrt (y (Sum.inl 0) ^ 2 + y (Sum.inl 1) ^ 2))⁻¹) x :=
+        (hasDerivAt_inv (Real.sqrt_pos.mpr hpos).ne').differentiableAt.comp x hrt
+      simpa only [div_eq_mul_inv] using hcr.mul hinv
     have hcoord : ∀ i : Fin 2, DifferentiableAt ℝ
         (fun y : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1) => rmsNormToy y i) x := by
       intro i
