@@ -77,7 +77,7 @@ lemma prefixProd_succ {L : ℕ} {dims : ℕ → ℕ} {R : Type*} [CommRing R]
 
 /-- Suffix product `S_i = W_{L-1} ⋯ W_i` (`S_L = I`, `S_i = S_{i+1} W_i`). -/
 def suffixProd {L : ℕ} {dims : ℕ → ℕ} {R : Type*} [CommRing R]
-    (W : DeepWeights L dims R) (i : ℕ) (hi : i ≤ L) :
+    (W : DeepWeights L dims R) (i : ℕ) (_hi : i ≤ L) :
     Matrix (Fin (dims L)) (Fin (dims i)) R :=
   if h : i < L then
     suffixProd W (i + 1) h * W ⟨i, h⟩
@@ -205,6 +205,7 @@ private lemma hasDerivAt_suffixProd_entry_aux
         refine (hsum_d.congr_of_eventuallyEq ?_).congr_deriv ?_
         · refine Filter.Eventually.of_forall fun τ => ?_
           have hs := congrArg (fun M : Matrix _ _ ℝ => M a b) (suffixProd_step (W τ) i hlt)
+          dsimp only at hs ⊢
           rw [hs, Matrix.mul_apply]
         · simp only [Matrix.add_apply, Matrix.mul_apply, ← Finset.sum_add_distrib]
       · rw [Matrix.add_mul, Matrix.mul_assoc, ← prefixProd_succ (W t) i hlt, hsum]
@@ -673,7 +674,7 @@ inducting on distance `d = m - k` from the output layer. -/
 private lemma suffixProd_gram_all_balanced_aux
     {m : ℕ} {dims : ℕ → ℕ} {R : Type*} [CommRing R]
     (W : DeepWeights (m + 1) dims R) (hbal : ∀ j : Fin m, deepImbalance W j = 0) :
-    ∀ (d k : ℕ) (hk : k < m + 1) (h : k + d = m),
+    ∀ (d k : ℕ) (hk : k < m + 1), k + d = m →
       suffixProd W k (Nat.le_of_lt hk) * (suffixProd W k (Nat.le_of_lt hk))ᵀ =
         (W ⟨m, Nat.lt_succ_self m⟩ * (W ⟨m, Nat.lt_succ_self m⟩)ᵀ) ^ (d + 1) ∧
       (suffixProd W k (Nat.le_of_lt hk))ᵀ * suffixProd W k (Nat.le_of_lt hk) =
@@ -996,8 +997,7 @@ theorem deep3_balanced_witness :
     dsimp only [G_L] at hGL
     rw [hGL, hGR]
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [Fin.sum_univ_three, U, Matrix.mul_apply, Fin.sum_univ_two, pow_zero, pow_one, pow_two] <;>
-      norm_num
+      (dsimp only [dims]; simp [Fin.sum_univ_three, U, Matrix.mul_apply, pow_zero, pow_one, pow_two]; simp [Fin.sum_univ_two]; norm_num)
   have h01 : deepDRealize W (deepHorizStep W U) 0 1 = 21 := by
     rw [htan]; norm_num
   have hntk : deepNTK2 W U U = 69 := by
