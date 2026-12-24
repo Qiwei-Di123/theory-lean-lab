@@ -106,8 +106,7 @@ theorem separable_potential_hessian_eq {d : ℕ}
           (stdE i)) =
       if i = j then φ'' i (z i) else 0 := by
   let ψ : EuclideanSpace ℝ (Fin d) → ℝ := fun y => ∑ k : Fin d, φ k (y k)
-  have hgrad_ev : ∀ᶠ y in nhds z,
-      gradient ψ y = ∑ k : Fin d, φ' k (y k) • stdE k := by
+  have hgrad_ev : gradient ψ =ᶠ[nhds z] fun y => ∑ k : Fin d, φ' k (y k) • stdE k := by
     have hall : ∀ᶠ y in nhds z, ∀ k : Fin d, HasDerivAt (φ k) (φ' k (y k)) (y k) :=
       Filter.eventually_all.mpr fun k =>
         (coordProj k).continuous.continuousAt.eventually (hφ k)
@@ -255,8 +254,7 @@ lemma hasDerivAt_arcsinhScalar' {c : ℝ} (hc : 0 < c) (x : ℝ) :
       (2 + 4 * x / Real.sqrt (4 * x ^ 2 + c ^ 2)) x :=
     hlin.add (hasDerivAt_sqrt_quad hc x)
   have hlog := harg.log (ne_of_gt harg_pos)
-  have h := hlog.const_mul (1 / 2 : ℝ)
-  convert h using 1
+  refine (hlog.const_mul (1 / 2 : ℝ)).congr_deriv ?_
   unfold arcsinhScalar''
   field_simp [ne_of_gt hsqrt_pos, ne_of_gt harg_pos]
   ring
@@ -357,7 +355,8 @@ lemma hasDerivAt_tsallisScalar' {L : ℕ} (hL : 3 ≤ L) {x : ℝ} (hx : 0 < x) 
   unfold tsallisScalar''
   have hexp : 2 / (L : ℝ) - 1 - 1 = -(2 - 2 / (L : ℝ)) := by ring
   rw [hexp, Real.rpow_neg (le_of_lt hx)]
-  field_simp [hL0, hLm2]
+  field_simp [hL0, hLm2, ne_of_gt (Real.rpow_pos_of_pos hx (2 - 2 / (L : ℝ)))]
+  ring
 
 lemma contDiffAt_tsallisScalar {L : ℕ} {x : ℝ} (hx : 0 < x) :
     ContDiffAt ℝ 3 (tsallisScalar L) x := by
@@ -433,8 +432,8 @@ private lemma diag2Net_hasFDerivAt {d : ℕ} (θ : EuclideanSpace ℝ (Fin (d + 
         θ (Fin.natAdd d i) • coordProj (Fin.castAdd d i) +
           θ (Fin.castAdd d i) • coordProj (Fin.natAdd d i)) θ :=
     hasFDerivAt_pi.mpr fun i => by
-      have hm := (coordProj (Fin.castAdd d i)).hasFDerivAt.mul
-        (coordProj (Fin.natAdd d i)).hasFDerivAt
+      have hm := ((coordProj (Fin.castAdd d i)).hasFDerivAt (x := θ)).mul
+        ((coordProj (Fin.natAdd d i)).hasFDerivAt (x := θ))
       refine hm.congr_fderiv ?_
       ext H
       simp [coordProj_apply, mul_comm, add_comm]
@@ -516,8 +515,8 @@ theorem diag2_lieBracket_eq_zero {d : ℕ}
     ext idx
     change diag2Field x (diag2Field y θ) idx = _
     refine Fin.addCases (fun i => ?_) (fun i => ?_) idx
-    · rw [diag2Field_castAdd, diag2Field_natAdd, Fin.addCases_left]; ring
-    · rw [diag2Field_natAdd, diag2Field_castAdd, Fin.addCases_right]; ring
+    · rw [diag2Field_castAdd, diag2Field_natAdd]; dsimp only [WithLp.ofLp_toLp]; rw [Fin.addCases_left]; ring
+    · rw [diag2Field_natAdd, diag2Field_castAdd]; dsimp only [WithLp.ofLp_toLp]; rw [Fin.addCases_right]; ring
   unfold lieBracket
   rw [heq a, heq b, hlin b a, hlin a b]
   ext idx
@@ -560,8 +559,10 @@ theorem diag_mirror_descent_odes
     have hsum : u t ^ 2 + v t ^ 2 = 2 * (u t * v t) := by
       have hfac : (u t - v t) * (u t + v t) = 0 := by linarith
       rcases mul_eq_zero.mp hfac with h0 | h0
-      · nlinarith
-      · nlinarith [sq_nonneg (v t)]
+      · have huv : u t = v t := sub_eq_zero.mp h0
+        rw [huv]; ring
+      · have huv : u t = -v t := eq_neg_of_add_eq_zero_left h0
+        rw [huv] at hp; nlinarith [sq_nonneg (v t)]
     rw [hsum]
     field_simp [ne_of_gt hp]
   · intro c hc hu hv hcb
@@ -700,10 +701,14 @@ theorem bwG_mul_bwK_eq_one {z : EuclideanSpace ℝ (Fin 3)} (hz : isSPD2 z) :
     bwG z * bwK z = 1 := by
   have hT : z 0 + z 1 ≠ 0 := ne_of_gt (add_pos hz.1 hz.2.1)
   have hΔ : 2 * z 0 * z 1 - z 2 ^ 2 ≠ 0 := ne_of_gt hz.2.2
+  have hden : 2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (by norm_num) hT) hΔ
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [bwG, bwK, Matrix.mul_apply, Fin.sum_univ_three] <;>
-    field_simp [hT, hΔ] <;> ring
+    simp only [bwG, bwK, Matrix.mul_apply, Fin.sum_univ_three, Matrix.of_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_two,
+      Matrix.one_apply, Fin.isValue, Fin.reduceEq, if_true, if_false] <;>
+    field_simp [hT, hΔ, hden] <;> ring
 
 /-- Exact right inverse `bwK z * bwG z = 1` on all of `SPD(2)`. -/
 theorem bwK_mul_bwG_eq_one {z : EuclideanSpace ℝ (Fin 3)} (hz : isSPD2 z) :
@@ -740,16 +745,31 @@ private lemma differentiableAt_bwG {z : EuclideanSpace ℝ (Fin 3)} (hz : isSPD2
   have hD : DifferentiableAt ℝ
       (fun y : EuclideanSpace ℝ (Fin 3) => 2 * (y 0 + y 1) * (2 * y 0 * y 1 - y 2 ^ 2)) z :=
     (hT.const_mul 2).mul hΔ
-  fin_cases r <;> fin_cases s <;> dsimp [bwG]
-  · exact (((hc1.const_mul 2).mul hT).sub (hc2.pow 2)).div hD hden
-  · exact (hc2.pow 2).div hD hden
-  · exact (((hc1.const_mul 2).mul hc2).neg).div hD hden
-  · exact (hc2.pow 2).div hD hden
-  · exact (((hc0.const_mul 2).mul hT).sub (hc2.pow 2)).div hD hden
-  · exact (((hc0.const_mul 2).mul hc2).neg).div hD hden
-  · exact (((hc1.const_mul 2).mul hc2).neg).div hD hden
-  · exact (((hc0.const_mul 2).mul hc2).neg).div hD hden
-  · exact ((hc0.const_mul 4).mul hc1).div hD hden
+  have hdiv : ∀ (f : EuclideanSpace ℝ (Fin 3) → ℝ), DifferentiableAt ℝ f z →
+      DifferentiableAt ℝ
+        (fun y => f y / (2 * (y 0 + y 1) * (2 * y 0 * y 1 - y 2 ^ 2))) z :=
+    fun _ hf => hf.div hD hden
+  fin_cases r <;> fin_cases s
+  · refine (hdiv (fun y => 2 * y 1 * (y 0 + y 1) - y 2 ^ 2)
+      (((hc1.const_mul 2).mul hT).sub (hc2.pow 2))).congr_of_eventuallyEq ?_
+    exact Filter.Eventually.of_forall fun y => by simp [bwG]
+  · refine (hdiv (fun y => y 2 ^ 2) (hc2.pow 2)).congr_of_eventuallyEq ?_
+    exact Filter.Eventually.of_forall fun y => by simp [bwG]
+  · refine (hdiv (fun y => -(2 * y 1 * y 2)) (((hc1.const_mul 2).mul hc2).neg)).congr_of_eventuallyEq ?_
+    exact Filter.Eventually.of_forall fun y => by simp [bwG]
+  · refine (hdiv (fun y => y 2 ^ 2) (hc2.pow 2)).congr_of_eventuallyEq ?_
+    exact Filter.Eventually.of_forall fun y => by simp [bwG]
+  · refine (hdiv (fun y => 2 * y 0 * (y 0 + y 1) - y 2 ^ 2)
+      (((hc0.const_mul 2).mul hT).sub (hc2.pow 2))).congr_of_eventuallyEq ?_
+    exact Filter.Eventually.of_forall fun y => by simp [bwG]
+  · refine (hdiv (fun y => -(2 * y 0 * y 2)) (((hc0.const_mul 2).mul hc2).neg)).congr_of_eventuallyEq ?_
+    exact Filter.Eventually.of_forall fun y => by simp [bwG]
+  · refine (hdiv (fun y => -(2 * y 1 * y 2)) (((hc1.const_mul 2).mul hc2).neg)).congr_of_eventuallyEq ?_
+    exact Filter.Eventually.of_forall fun y => by simp [bwG]
+  · refine (hdiv (fun y => -(2 * y 0 * y 2)) (((hc0.const_mul 2).mul hc2).neg)).congr_of_eventuallyEq ?_
+    exact Filter.Eventually.of_forall fun y => by simp [bwG]
+  · refine (hdiv (fun y => 4 * y 0 * y 1) ((hc0.const_mul 4).mul hc1)).congr_of_eventuallyEq ?_
+    exact Filter.Eventually.of_forall fun y => by simp [bwG]
 
 private lemma fderiv_bwK_apply (y : EuclideanSpace ℝ (Fin 3)) (r s b : Fin 3) :
     fderiv ℝ (fun z => bwK z r s) y (stdE b) = bwK (stdE b) r s := by
@@ -801,12 +821,14 @@ theorem bwG_codazzi_diag_exact {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     have ha0 : a ≠ 0 := ne_of_gt ha
     have hab : a + b ≠ 0 := ne_of_gt (add_pos ha hb)
     have h1 : fderiv ℝ (fun z => bwG z 2 0) y (stdE 2) = -((a + b)⁻¹ * (2 * a)⁻¹) := by
+      have : (a + b)⁻¹ * (a⁻¹ * 2⁻¹) = (a + b)⁻¹ * (2 * a)⁻¹ := by ring
       linarith
     rw [h1]; field_simp [ha0, hab]
   have hval2 : fderiv ℝ (fun z => bwG z 2 2) y (stdE 0) = -((a + b) ^ 2)⁻¹ := by
     simp [Fin.sum_univ_three, hg20, hg21, hg22, hg02, hg12, bwK, stdE] at hd2
     have hab : a + b ≠ 0 := ne_of_gt (add_pos ha hb)
     have h2 : fderiv ℝ (fun z => bwG z 2 2) y (stdE 0) = -((a + b)⁻¹ * (a + b)⁻¹) := by
+      have : (a + b)⁻¹ ^ 2 = (a + b)⁻¹ * (a + b)⁻¹ := sq _
       linarith
     rw [h2]; field_simp [hab]
   rw [hval1, hval2]
@@ -834,14 +856,14 @@ theorem bwG_codazzi_scalar_all_zero {a : ℝ} (ha : 0 < a) (i j k : Fin 3) :
     rcases bwG_diag_val ha ha with ⟨hg00, hg11, hg22, hg01, hg02, hg10, hg12, hg20, hg21⟩
     have hsum : ∑ u : Fin 3, ∑ v : Fin 3, bwG y p u * bwK (stdE q) u v * bwG y v r =
         bwG y p p * bwK (stdE q) p r * bwG y r r := by
-      fin_cases p <;> fin_cases r <;>
-        simp [Fin.sum_univ_three, hg00, hg11, hg22, hg01, hg02, hg10, hg12, hg20, hg21] <;> ring
+      fin_cases p <;> fin_cases q <;> fin_cases r <;>
+        simp [Fin.sum_univ_three, hg00, hg11, hg22, hg01, hg02, hg10, hg12, hg20, hg21, bwK, stdE]
     linarith
   rw [hval i k j, hval i j k]
   rcases bwG_diag_val ha ha with ⟨hg00, hg11, hg22, _, _, _, _, _, _⟩
   have ha0 : a ≠ 0 := ne_of_gt ha
   fin_cases i <;> fin_cases j <;> fin_cases k <;>
-    simp [hg00, hg11, hg22, bwK, stdE] <;> (try field_simp [ha0]) <;> (try ring)
+    simp [hg00, hg11, hg22, bwK, stdE] <;> field_simp [ha0] <;> ring
 
 /-- **No Local `C³` Mirror-Descent Potential for Bures-Wasserstein on `SPD(2)`**:
 For ANY non-scalar diagonal `P = diag(a, b)` (`a > 0, b > 0, a ≠ b`), NO `C³` scalar potential `ψ`
