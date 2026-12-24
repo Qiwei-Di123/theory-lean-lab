@@ -20,6 +20,7 @@
 | **E04** | 真实训练破缺：权重衰减平衡律、差异学习率、旋转平衡 `r_* ∝ (η/λ)^{1/4}` 与 `ε>0` RMSNorm 泄漏 | 🟢 已验真 | `MINOR_DIFF` | `E04WeightDecayAndEps.lean` |
 | **E05** | 任意深度 $L$ 层线性网络：相邻不平衡度守恒、WD/差异学习率与平衡态 Gram 幂封闭 ODE | 🟢 已验真 | `MINOR_DIFF` | `E05DeepLinear.lean` |
 | **E06** | 星形开集 Poincaré 逆引理：将 C06 / Prop 3 彻底闭合为 Mirror Descent 双向 `iff`（含非对称与圆环反例） | 🟢 已验真 | `MINOR_DIFF` | `E06PoincareHessian.lean` |
+| **E07** | 优化器旋转平衡与多步收敛：`SGDW` 全局收敛与 `ηλ=1` 震荡、归一化 `√(η/λ)`、SignSGD 径向泄漏与 Muon 极分解保平衡 | 🟢 已验真 | `MINOR_DIFF` | `E07OptimizerEquilibrium.lean` |
 
 ---
 
@@ -544,3 +545,45 @@
 - **Kernel 公理核查**：`check_integrity.py` 通过（14 个文件，0 `sorry`，0 自定义公理）；CI run `51568751231` `#print axioms` 输出上述全部 7 条定理均仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 `MINOR_DIFF`（不仅无缩水，还自动从 `ntk2_symm` 导出度量对称性，补齐并反证了对称性与单连通两大隐藏前提）。
 - **下一步排队（E07）**：已精准写入 `CONJECTURES.md` —— **优化器依赖的旋转平衡、全局多步收敛与径向/平衡破缺（`SGDW` vs. `Normalized-SGDW / Muon` vs. `SignSGD / AdamW`）**，并已提前抓出一个尖锐新坑：`ηλ = 1` 时 SGDW 会陷入周期 2 振荡（$2, 1/2, 2, \dots$）而不收敛，唯有 `0 < ηλ < 2, ηλ ≠ 1` 才全局收敛到 $r_*$，而 Muon/极分解更新在正交平衡态下连离散 `O(η²)` 项也精确保持 $C' = 0$！
+
+---
+
+## 2026-12-24 · E07 验真卡片：优化器依赖的旋转平衡、全局多步收敛与径向/平衡破缺（SGDW vs. 归一化 SGDW vs. SignSGD vs. Muon）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（43 条定理/引理 0 `sorry`、0 自定义公理，314/314 全库与 43/43 E07 `#print axioms` 全部通过；诚实标注了常曲率轨迹假设、单调区覆盖、理想化 `SignSGD` 以及 Muon 正交各向同性单步限制）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E07OptimizerEquilibrium.lean`（commit `f185a6e`，CI run `51581370649` / job `159423966576`）
+
+### 一句话白话
+把 **E04** 的单步旋转平衡推进到**真实多步迭代**并横向对比四大现代优化器后，Lean 给出了一组极其锋利的几何判别：① **SGDW** 在 $0 < \eta\lambda < 2$ 且 **$\eta\lambda \neq 1$** 时，从**任意**正初始范数出发都全局几何收敛到 $r_* \propto (\eta c / \lambda)^{1/4}$，但刚好卡在 **$\eta\lambda = 1$** 时会陷入死循环周期 2 震荡（$2, 1/2, 2, \dots$）！② **Frobenius 归一化 SGDW** 彻底消灭曲率 $c$ 依赖与 $\eta\lambda = 1$ 震荡（$\eta\lambda = 1$ 只需 **1 步**精确命中目标半径 $r_* = \alpha\sqrt{\eta/(\lambda(2-\eta\lambda))}$），且无条件零径向泄漏！③ **逐元素 SignSGD / 简化 AdamW** 打破 C03 径向正交性，在原本正交的切线梯度上也会把权重“往外踢”或“往里踹”（$2\eta(1-\eta\lambda)\langle W, \operatorname{sign}(g)\rangle$），还会瞬间撕裂矩阵分解平衡 $C=0$！④ **Muon 极分解更新**自带实矩阵谱分解支撑，在各向同性正交平衡态 $W_1=r_0 Q_1, W_2=r_0 Q_2$ 下，**连离散 $O(\eta^2)$ 项也精确归零，对所有阶的 $\eta, \lambda$ 永久保持 $C' = 0$！**
+
+### 成立前提（以及被 Lean 逼出来的隐藏假设与边界）
+1. **SGDW 全局收敛与奇点边界**：
+   - `sgwd_global_convergence` 只需 $0 < \eta, 0 < \lambda, \eta\lambda < 2, \mathbf{\eta\lambda \neq 1}, c > 0, u_0 > 0$，利用乘法 Lyapunov 函数 $L(x) = \max(x, x^{-1})$ 证出全域几何收缩率 $\rho = \max\big((1-\eta\lambda)^2, 1-(1-\eta\lambda)^2\big) \in [1/2, 1)$；
+   - 精确 Jacobian $f'(u_*) = 2(1-\eta\lambda)^2 - 1$，单调收敛与阻尼震荡的分水岭在 $|1-\eta\lambda| = 1/\sqrt{2}$（常规区 $\eta\lambda \le 1$ 即 $\eta\lambda = 1 - 1/\sqrt{2} \approx 0.2929$）。
+   - **差异 ①（`MINOR_DIFF`）**：`sgwd_multistep_zero_homog_convergence` 假设沿轨迹归一化块核 $\|W_n\|^2 K_W^{(2)} = c$ 恒定（在 2D 玩具模型 `rmsNormToy_sgwd_multistep_witness` 中由切向单位梯度精确满足；真实网络方向转动时 $c_n$ 会随角度缓变）；`sgwd_monotone_above_fixed` 证出了 $a \ge 1/2$ 在 $u_*$ 上方的单调收缩界，未单列 $a < 1/2$ 阻尼震荡轨道的正负号交替定理。
+2. **归一化 SGDW**：`norm_sq_W_frobNorm_sgd_wd_step` 需 $g \neq 0$（而零泄漏 `inner_rad_frobNormStep_eq_zero` 无条件成立），`normSgdw_global_convergence` 对**全部** $0 < \eta\lambda < 2$（含 $\eta\lambda = 1$）成立（注：声明里含 4 个无害未用假设 `hu₀, hη, hlam, hηlam` 触发 linter 提示）。
+3. **SignSGD / AdamW 径向泄漏（差异 ②）**：`signVec` 对应理想化 SignSGD（即 $\beta_1=\beta_2=0, \varepsilon=0$ 的无动量 AdamW 符号步），**尚未**建模带滑动平均 $m_t, v_t$ 的完整有状态 AdamW；且在 `rmsNormToy_signsgd_radial_leakage_witness` 里，只有 $\eta\lambda < 1$ 时交叉项系数 $1-\eta\lambda > 0$（若 $1 < \eta\lambda < 2$，向外踢与向里踹方向会翻转！）。
+4. **Muon 极分解保平衡（差异 ③）**：Lean 从 Mathlib 实对称谱定理自包含地证出了实方阵极分解的存在唯一性（`exists_isPolarDecomp`、`isPolarDecomp_unique`），并证明 `muon_polar_preserves_balance` 在**方阵**、**$U$ 可逆**、**各向同性正交平衡** $W_1 = r_0 Q_1, W_2 = r_0 Q_2$ 下对所有 $\eta, \lambda \in \mathbb{R}$ 精确保持 $C' = 0$。**但**这不覆盖矩形矩阵、奇异 $U$、以及**奇异值不等的各向异性平衡态 $C = 0$**（下一轮 **E08** 会直接构造零根号纯整数反例揭穿它，并补齐 Muon 的 $1/\lambda$ 谱范数包络与三元优化器标度律！）。
+
+### 极简具体例子（4 组核心见证，全部已写进 Lean）
+1. **SGDW 的 $\eta\lambda = 1$ 周期 2 震荡反例（`sgwd_eta_lam_one_period2_counterexample`）**：取 $\eta = \lambda = c = 1$，则递归退化为 $u_{n+1} = 1/u_n$，固定点 $u_* = 1$。从 $u_0 = 2$ 出发：
+   $$2 \;\mapsto\; \frac{1}{2} \;\mapsto\; 2 \;\mapsto\; \frac{1}{2} \;\mapsto\; \cdots$$
+   永远差 $u_* = 1$ 至少 $0.5$，绝不收敛！而换成**归一化 SGDW**，$(1-1)^2 u_0 + 1^2 \alpha^2 = \alpha^2 = u_*$，**1 步直接落准**！
+2. **RMSNorm 2D 玩具上的 SignSGD 径向泄漏（`rmsNormToy_signsgd_radial_leakage_witness`）**：取 $w = (2, 1), r = 1$，正负切向 costate $u_\pm = \pm(1, -2)$：
+   - 真实梯度 $g_\pm = \pm\frac{1}{\sqrt{5}}(1, -2)$，满足 $\langle w, g_\pm\rangle = \pm\frac{2-2}{\sqrt{5}} = 0$（完美正交！）；
+   - 取符号后 $\operatorname{sign}(g_\pm) = \pm(1, -1)$，立刻漏出径向分量 $\langle w, \operatorname{sign}(g_\pm)\rangle = \pm(2 - 1) = \mathbf{\pm 1 \neq 0}$！
+   - 于是 $\|W'\|^2 = (1-\eta\lambda)^2 \cdot 5 \mathbf{\pm 2\eta(1-\eta\lambda)} + 2\eta^2$（严格偏离正交基线）。
+3. **$2\times 2$ 矩阵分解：逐元素预处理与 SignSGD 撕裂平衡**：取 $W_1 = W_2 = \operatorname{diag}(2, 1)$（$C = 0$），$U = \begin{pmatrix}1 & 1 \\ 0 & 1\end{pmatrix}$：
+   - **对角预处理反例**（仅 $P_1(0,0)=2$，其余为 1）：$\dot C(0)_{0,0} = \mathbf{8 \neq 0}$，离散步 $C'(0,0) = 8\eta + 16\eta^2$；
+   - **SignSGD 反例**：尽管 $\operatorname{sign}(G_1) = \operatorname{sign}(G_2) = \begin{pmatrix}1 & 1 \\ 0 & 1\end{pmatrix}$ 完全相等，算出的 $\dot C(0) = \begin{pmatrix}0 & -1 \\ -1 & 0\end{pmatrix} \neq 0$，离散步 $C'(0, 1) = \mathbf{-\eta \neq 0}$！
+4. **$2\times 2$ 非对角 Muon 极分解保平衡正例（`muon_polar_2x2_nondiag_witness`）**：取 $W_1 = 2 I_2$，$W_2 = 2\begin{pmatrix}0 & -1 \\ 1 & 0\end{pmatrix}$（90° 旋转），非正交上三角 $U = \begin{pmatrix}3 & 1 \\ 0 & 2\end{pmatrix}$（$\det U = 6 \neq 0$），对**任意** $\eta, \lambda \in \mathbb{R}$，一步 Muon 更新后 $C' = W_1' W_1'^\top - W_2'^\top W_2' \equiv \mathbf{0}$ 精确归零！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E07OptimizerEquilibrium.lean` **43 条公开定理/引理**，0 `sorry`、0 自定义公理、5 条无害未用变量警告、2704/2704 jobs 构建成功）：
+  1. SGDW 全局收敛与奇点（17 条）：`sgwdLyap_strict_decrease`, `sgwdLyap_sub_one_contraction`, `sgwd_global_convergence`, `sgwd_jacobian_at_fixed`, `sgwd_monotone_above_fixed`, `sgwd_eta_lam_one_period2_counterexample`, `sgwd_step_connects_zero_homog`, `sgwd_multistep_zero_homog_convergence`, `rmsNormToy_horizField_orth`, `rmsNormToy_sgwd_multistep_witness` 等；
+  2. 归一化 SGDW（5 条）：`inner_rad_frobNormStep_eq_zero`, `norm_sq_W_frobNorm_sgd_wd_step`, `normSgdw_exact_formula`, `normSgdw_global_convergence`, `normSgdw_eta_lam_one_exact_onestep`, `normSgdw_unit_rms_specialization`；
+  3. SignSGD 径向泄漏（4 条）：`norm_sq_W_general_step`, `norm_sq_signVec_eq_card`, `norm_sq_signVec_eq_dim`, `rmsNormToy_signsgd_radial_leakage_witness`；
+  4. 破缺反例、实矩阵极分解与 Muon 保平衡（14 条）：`entrywise_precond_breaks_balance_2x2`, `signsgd_breaks_balance_2x2`, `isSPD_*`, `real_symm_spectral`, `isPolarDecomp_unique`, `exists_isPolarDecomp`, `muon_polar_preserves_balance`, `muon_polar_exists_and_preserves_balance`, `muon_polar_2x2_nondiag_witness`。
+- **Kernel 公理核查**：`check_integrity.py` 通过（15 个文件，0 `sorry`，0 自定义公理）；CI run `51581370649` 全库 **314 条定理/引理**（含 E07 全部 **43/43 条**）`#print axioms` 核验完毕，**0 条非标准公理、0 条 `sorryAx`**（全部 ⊆ `[propext, Classical.choice, Quot.sound]`）。
+- **与原推导有无缩水**：评定为 `MINOR_DIFF`（无伪装或偷换，且已把常曲率轨迹、理想化 SignSGD 与 Muon 各向同性单步边界全部诚实披露并转化为 **E08** 攻击目标！）。
+
