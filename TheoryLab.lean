@@ -12,3 +12,4 @@ import TheoryLab.NNSubRiemannian.E03TransformerBlock
 import TheoryLab.NNSubRiemannian.E04WeightDecayAndEps
 import TheoryLab.NNSubRiemannian.E05DeepLinear
 import TheoryLab.NNSubRiemannian.E06PoincareHessian
+import TheoryLab.NNSubRiemannian.E07OptimizerEquilibrium
