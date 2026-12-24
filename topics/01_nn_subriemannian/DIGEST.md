@@ -27,6 +27,7 @@
 | **E11** | 任意深度 $L$ 层平衡态各向同性 SGD 的 U 型层范数漂移、偶数深度中点精确归零与 `L = 2` 几何自平衡 | 🟢 已验真 | `MINOR_DIFF` | `E11DeepIsotropicProfile.lean` |
 | **E12** | 矩阵分解镜像下降三分法：对角 KL / Arcsinh / Tsallis 势函数 vs. `SPD(2)` Bures-Wasserstein Codazzi 阻塞 | 🟢 已验真 | `MINOR_DIFF` | `E12FactorizationMirrorTrichotomy.lean` |
 | **E13** | 任意深度 $L \ge 2$ `SPD(2)` 无静态镜像下降定理（$O(2)$ 旋转等变性与普适 Codazzi 公式） | 🟢 已验真 | `MINOR_DIFF` | `E13DeepBuresCodazzi.lean` |
+| **E14** | 规范任意深度 `SPD(2)` `L` 次方根（IFT）、标量点 27 项 Codazzi 全零与无条件无镜像下降总定理 | 🟢 已验真 | `MATCHES` | `E14DeepSymRootAndScalar.lean` |
 
 ---
 
@@ -850,3 +851,47 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{(a - b)\,T(m, g, h)}{L\,g^{2m}\,
 - **Kernel 公理核查**：`check_integrity.py` 通过（21 个文件，0 `sorry`，0 自定义公理）；CI run `51662367832` / job `159694475872` 的 `axioms` 步骤 `success`，**全部 16/16 条 E13 声明均在 `#print axioms` 输出原文中逐条核验为 `[propext, Classical.choice, Quot.sound]`**。
 - **与原推导有无缩水**：评定为 `MINOR_DIFF`（核心公式与符号律零缩水，4 处接口/抽象说明均已诚实披露，且 `L = 2` 与 E12 完美对齐）。
 - **下一步排队（E14）**：已写入 `CONJECTURES.md`（并已在会话草稿中完成零 `sorry` 初稿）—— **任意深度 `L` 次方根 `P ↦ P^{1/L}` 的 IFT 局部光滑构造、标量点 `P = g^L I₂` 的全部 27 个 Codazzi 分量精确归零，以及彻底移除抽象 `(K, gMet)` 假设的无条件 `SPD(2)` 无镜像下降总定理！**
+
+---
+
+## 2026-12-24 · E14 验真卡片：规范任意深度 `SPD(2)` `L` 次方根、标量点 27 项 Codazzi 全零与无条件无镜像下降总定理
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**25 条公开定理/引理 0 `sorry`、0 错误、0 警告、0 自定义公理**，2711/2711 jobs `lake build` 通过，E14 单文件 `43s` 编译；`check_integrity.py` 22 文件通过；**全部 25/25 条 E14 声明均在 `#print axioms` 原文逐条核验为 `[propext, Classical.choice, Quot.sound]`**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E14DeepSymRootAndScalar.lean`（commit `587372a`，CI run `51675058949` / job `159736475077`）
+
+### 一句话白话
+E14 把 E13 里“暂时假设已经有一个光滑的 `(K, gMet)` 度规对”的脚手架**彻底拆掉**了：我们用实对称谱分解 + Mathlib 反函数定理（IFT）**亲手构造出了任意深度 `L = m + 1` 的唯一正定 `L` 次方根 `P ↦ P^{1/L}` 及全局规范度规对 `(deepBalancedK m, deepBalancedG m)`**，一次性锁死两件漂亮的大事：
+1. **在标量矩阵 `P = g^L I₂`（所有特征值相等）处**，对任意深度 `L ≥ 1`，全部 `3 × 3 × 3 = 27` 个 Codazzi 差值 `∂_c g_{ab} - ∂_b g_{ac}` **精确归零**（一阶看不出曲率破缺）；
+2. **只要拉开任意两个特征值 `P = diag(g^L, h^L)`（`g ≠ h`）**，对一切深度 `L ≥ 2`，规范逆度规 `deepBalancedG m` **无条件地**撞上非零 Codazzi 阻塞 `(a - b) T / (L g^{2m} K₂₂²)`，彻底证明**不存在任何局部 `C³` 静态镜像下降势函数**！
+
+### 成立前提（以及与 E15 衔接的诚实边界）
+1. **零抽象假设的核心结论**：
+   - `sym_psd_pow_inj` 对**任意有限维度 `r`** 和任意 `L ≥ 1` 成立；
+   - `sym_sq_eq_of_pow_eq` 和 `deepSymNTK_eq_of_sym_pow_eq` 甚至**不需要正定性**——任意两个实对称 `L` 次方根（哪怕带负特征值！）算出来的 `S²` 和 `deepSymNTK m` **完全相同**；
+   - `exists_unique_spd_sym2PowMap` 证明每个 `P ∈ SPD(2)` 都有唯一正定 `L` 次方根；
+   - `hasStrictFDerivAt_sym2PowMap_diag` 算出了 `S ↦ S^L` 在 `diag(g, h)`（含标量 `g = h`！）处的精确对角 Jacobian `diag(L g^m, L h^m, ∑_{k=0}^m g^{m-k} h^k)`，三项全严格正，直接触发 IFT `HasStrictFDerivAt.localInverse`；
+   - `deep_spd2_codazzi_diag_exact`、`deep_spd2_codazzi_diag_nonzero_and_sign`、`deep_spd2_no_local_hessian_potential` 全部直接作用在具体的 `deepBalancedG m` 上，**再无任何抽象 `(K, gMet)` 假设**。
+2. **与 E14 命题完全一致（`MATCHES`），并诚实记录两条通向 E15 的边界**：
+   - **边界 ①（对角点 & `DifferentiableAt`）**：`deepBalancedK_regular_at_diag` 按命题约定在所有对角正定阵 `diag(g^L, h^L)`（`g, h > 0`）上证出逐点 `DifferentiableAt` 与邻域双侧逆 `g * K = 1`；通过 `O(2)` 等变推广到**非对角全体 `SPD(2)` 乃至任意维度 `SPD(n)` (`n ≥ 2`)** 已排入下一轮 **E15**！
+   - **边界 ②（`C06` 非可积推论的 `Φ`）**：`deep_spd2_horizProj_lieBracket_ne_zero` 保留了任意闭 `C²` 实现参数化 `Φ`（满足局部 `ntk2 = deepBalancedK m ∘ Φ`），这是把几何度规拉回参数空间调用 `C06` 时的固有接口。
+
+### 极简具体例子（全部 `2×2` 精确值，直接跑在 `deepBalancedG m` 上：`deep_spd2_codazzi_witness`）
+取 `g = 2, h = 1` 以及标量点 `g = h = 2`：
+- **`L = 1`（`m = 0`，`diag(2, 1)`，单层线性网络）**：`∂₂ g₂₀ - ∂₀ g₂₂ =` **`0`**（全球欧氏二次势 `ψ = ½‖z‖²`）；
+- **`L = 2`（`m = 1`，`diag(4, 1)`，Bures-Wasserstein）**：`∂₂ g₂₀ - ∂₀ g₂₂ =` **`3 / 200`**；
+- **`L = 3`（`m = 2`，`diag(8, 1)`，三层平衡分解）**：`∂₂ g₂₀ - ∂₀ g₂₂ =` **`1 / 336 ≠ 0`**（无任何局部 `C³` 镜像势）；
+- **`L = 3`（`m = 2`，标量点 `diag(8, 8) = 8 I₂`）**：
+  因为 `∂_c K_{ab}(g^L I₂) = m g^{m-1} ⟨E_a, E_c E_b + E_b E_c⟩_F` 中 `(E_c E_b + E_b E_c)` 关于 `b, c` 完全对称，而 `g(g^L I₂) = (L g^{2m})⁻¹ I₃` 是标量阵，所以 `∂_c g_{ab} = -(L g^{2m})⁻² · ∂_c K_{ab}` 关于 `b, c` 亦完全对称——**全部 27 个 Codazzi 差值 `∂_c g_{ab} - ∂_b g_{ac}` 精确等于 `0`！**
+  *(例如 `L = 2, g = 2` 核验：`∂₂ K₀₂ = 1·⟨E₀, E₂² + E₂²⟩ = ⟨E₀, I₂⟩ = 1`，`∂₀ K₂₂ = 1·⟨E₂, E₀ E₂ + E₂ E₀⟩ = ⟨E₂, E₂⟩ = 1`，两者完全相等！)*
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E14DeepSymRootAndScalar.lean` **25 条公开定理/引理**，0 `sorry`、**0 警告**、0 自定义公理、2711/2711 jobs 构建通过）：
+  1. 任意维度对称 PSD `L` 次方根唯一性与 NTK 无关性：`sym_psd_pow_inj`, `sym_sq_eq_of_pow_eq`, `deepSymNTK_eq_of_sym_pow_eq`；
+  2. `SPD(2)` 坐标与存在唯一正定 `L` 次方根：`sym2ToVec_sym2Mat`, `sym2Mat_sym2ToVec`, `sym2Mat_isSymPSD_of_isSPD2`, `isSPD2_of_pos_def`, `sym2Mat_sym2PowMap`, `sym2PowMap_diag`, `exists_unique_spd_sym2PowMap`, `sym2PowMap_deepSymRoot_eq`, `deepSymRoot_sym2PowMap_of_isSymPSD`, `deepBalancedK_eq_deepSymNTK`；
+  3. 严格 Fréchet 导数与 IFT 局部正则性：`deepDiagDeriv2_pos`, `hasStrictFDerivAt_sym2PowMap_diag`, `deepSymRoot_hasFDerivAt_diag`, `deepBalancedK_regular_at_diag`；
+  4. 标量点精确一阶导数与全部 27 项 Codazzi 归零：`deep_spd2_dK_scalar`, `deep_spd2_dg_scalar`, `deep_spd2_scalar_codazzi_all_zero`；
+  5. 无条件 `SPD(2)` 无镜像下降总定理与见证：`deep_spd2_codazzi_diag_exact`, `deep_spd2_codazzi_diag_nonzero_and_sign`, `deep_spd2_no_local_hessian_potential`, `deep_spd2_horizProj_lieBracket_ne_zero`, `deep_spd2_codazzi_witness`。
+- **Kernel 公理核查**：`check_integrity.py` 通过（22 个文件，0 `sorry`，0 自定义公理）；CI run `51675058949` / job `159736475077` 的 `axioms` 步骤 `success`，**全部 25/25 条 E14 公开定理/引理原文打印均为 `[propext, Classical.choice, Quot.sound]`**。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（逐项兑现 E14 全部 4 个子目标，零警告零缩水）。
+- **下一步排队（E15）**：已写入 `CONJECTURES.md` 并完成 Lean 初稿 `E15UniversalSpdNoMirror.lean` —— **把 `L ≥ 2` 无镜像下降总定理一口气推广到整个 `SPD(2)` 锥（含非对角阵和任意小标量邻域“处处无势”！）以及任意有限维度 `SPD(n)`（`n ≥ 2`，无需 `n × n` IFT！）！**
+
