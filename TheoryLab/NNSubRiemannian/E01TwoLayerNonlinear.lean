@@ -417,8 +417,10 @@ theorem twoLayer_rawCoupling_eq {m d N : ℕ} (σ : ℝ → ℝ)
                   (u α * deriv (deriv σ) (preActCLM X j0 α θ) * X α k0 * X α k') *
                   featG σ X θ v j0 k' := Finset.sum_comm
           _ = θ (Sum.inl j0) ^ 2 * ∑ k' : Fin d, curvH σ X θ u j0 k0 k' * featG σ X θ v j0 k' := by
-                simp_rw [curvH, Finset.mul_sum, Finset.sum_mul]
-                exact Finset.sum_congr rfl fun k' _ => Finset.sum_congr rfl fun α _ => by ring
+                rw [Finset.mul_sum]
+                refine Finset.sum_congr rfl fun k' _ => ?_
+                rw [curvH, Finset.sum_mul, Finset.mul_sum]
+                exact Finset.sum_congr rfl fun α _ => by ring
       rw [hcurv]; ring
 
 /-- Symmetric raw coupling `R⁺(u, v) = (1/2) (R(u, v) + R(v, u))` has explicit readout and
