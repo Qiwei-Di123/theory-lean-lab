@@ -19,6 +19,7 @@
 | **E03** | 完整 Pre-Norm Transformer Block（守恒律 vs. QK-Norm 径向纤维 vs. SiLU 和乐） | 🟢 已验真 | `MINOR_DIFF` | `E03TransformerBlock.lean` |
 | **E04** | 真实训练破缺：权重衰减平衡律、差异学习率、旋转平衡 `r_* ∝ (η/λ)^{1/4}` 与 `ε>0` RMSNorm 泄漏 | 🟢 已验真 | `MINOR_DIFF` | `E04WeightDecayAndEps.lean` |
 | **E05** | 任意深度 $L$ 层线性网络：相邻不平衡度守恒、WD/差异学习率与平衡态 Gram 幂封闭 ODE | 🟢 已验真 | `MINOR_DIFF` | `E05DeepLinear.lean` |
+| **E06** | 星形开集 Poincaré 逆引理：将 C06 / Prop 3 彻底闭合为 Mirror Descent 双向 `iff`（含非对称与圆环反例） | 🟢 已验真 | `MINOR_DIFF` | `E06PoincareHessian.lean` |
 
 ---
 
@@ -499,3 +500,47 @@
 - **与原推导有无缩水**：评定为 `MINOR_DIFF`（全部核心代数、微积分、Gram 幂律与 3 层正反见证均 100% 锁死，仅诚实标注 PSD $L$ 次根、瞬时反例与单边界规范范围）。下一步立即攻关 **E06（星形开集上的 Poincaré 逆引理：把 C06 / Prop 3 彻底闭合为双向充要定理 `iff`！）**。
 
 
+
+---
+
+## 2026-12-24 · E06 验真卡片：星形开集上的 Poincaré 逆引理（将 C06 / Prop 3 彻底闭合为双向 `iff`！）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（7 条公开定理/引理 0 `sorry`、0 警告、0 自定义公理，彻底补齐 C06 披露的 Poincaré 逆方向缺口，并给出非对称与正定圆环两个尖锐反例；诚实标注了 `ContDiffOn ℝ 1`、`Φ '' W = U` 开满射区域、`StarConvex` 强于单连通、以及正例未单列正定性合取项）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E06PoincareHessian.lean`（commit `09c5bec`，CI run `51568751231`）
+- **里程碑**：至此 **`FRAMEWORK.md` 的全部核心命题（Claims 1–5 / C01–C06）已 100% 在 Lean 4 中完成双向闭环验真！**
+
+### 一句话白话
+在 **C06** 里我们已经知道：若逆核度量 $g = (K^{(2)})^{-1}$ 是某静态势函数 $\psi$ 的 Hessian（$g = \nabla^2\psi$），那水平 Lie 括号 $P_H[X_{e_j}, X_{e_k}]$ 必然处处归零（等价于 Codazzi 平坦 $\partial_c g_{ab} = \partial_b g_{ac}$）。**E06 彻底把反方向也锁死了**：只要函数空间区域 $U$ 是**星形开集**（例如任意小开球 $B(y_0, r)$），对任意对称的 $C^1$ Codazzi 平坦度量 $g$，连做两次径向线积分 $\varphi_a(z) = \int_0^1 \sum_b g_{ab}(y_0 + t(z-y_0))(z_b-y_{0,b})\,dt$、$\psi(z) = \int_0^1 \sum_a \varphi_a(y_0 + t(z-y_0))(z_a-y_{0,a})\,dt$，就能显式造出全球 $C^3$ 镜像下降势函数 $\psi$ 使 $g = \nabla^2\psi$！反过来，**对称性**和**星形/单连通拓扑**缺一不可——Lean 直接造出了在圆环 $\{z \in \mathbb{R}^2 : \|z\| > 1\}$ 上严格正定、对称、Codazzi 平坦，但因绕圈积分 $2\pi \neq 0$ 而**绝无全局 $C^3$ 势函数**的反例！
+
+### 成立前提（以及被 Lean 逼出来的隐藏假设与边界）
+1. **Poincaré 两步积分定理本身条件极干净（零缩水）**：
+   - `poincare_one_form`：对任意有限维 $N$、任意阶数 $n \ge 1$、任意星形开集 $U$（`StarConvex ℝ y₀ U`）和闭 $C^n$ 1-形式 $\omega$（$\partial_i \omega_j = \partial_j \omega_i$），径向积分 $\varphi = \text{radialPotential}\,y_0\,\omega$ 严格满足 $\varphi \in C^{n+1}(U)$ 且 $\nabla\varphi = \omega$。
+   - `poincare_hessian_of_codazzi`：对任意对称 $C^1$ Codazzi 平坦度量 $g$，两次径向积分严格构造出 $\psi \in C^3(U)$ 使 $g_{ij}(z) = \langle e_j, D(\nabla\psi)(z) e_i\rangle$。
+2. **与 C06 合并后的完整双向 `iff`（诚实披露 `MINOR_DIFF`）**：
+   - **`g` 对称性自动免费赠送**：`mirror_descent_iff_hessian_on_starConvex` 直接从 NTK 核的对称性 `ntk2_symm` 推出 $g = (K^{(2)})^{-1}$ 对称，不需要用户额外假设！
+   - **差异 ①（正则性由逐点提升为区域 $C^1$）**：C06 的局部等式仅需 `g` 逐点可微（`DifferentiableAt`），但做径向积分构造 $C^3$ 势函数必须显式要求 `ContDiffOn ℝ 1`（即 $g \in C^1(U)$）。
+   - **差异 ②（开满射覆盖与双侧可逆）**：假设 `W, U` 均开、`U = Φ '' W`（`hmaps` + `hsurj`）、`K` 与 `g` 在 `U` 上处处满足 `g z * K z = 1` 且 `K z * g z = 1`；局部版本 `mirror_descent_local_iff_ball` 直接实例化到任意开球 `Metric.ball y₀ r`（恒凸、恒星形）。
+   - **差异 ③（`StarConvex` 强于单连通）**：任意凸集/开球都满足 `StarConvex`，但它比一般拓扑 `SimplyConnectedSpace` 更强（若区域弯曲无中心点，需进一步做上同调/同伦覆盖）。
+   - **差异 ④（正例文档小注与编译选项）**：`quad_mirror_potential_witness` 的注释提到 `vᵀ g v ≥ ‖v‖²`（由 $1 + 3z_i^2 \ge 1$ 显然），但 Lean 定理体本身锁死的是 `ContDiff ℝ 3 ψ`、Codazzi 平坦与 `g = ∇² ψ` 三个合取项；`poincare_one_form` 与 `annulus_codazzi_pd_no_global_hessian` 使用了 `set_option maxHeartbeats 800000`（整文件 99s 干净编完，零警告）。
+
+### 极简具体例子（2 个反例 + 1 个非线性正例，全部已写进 Lean）
+1. **反例 ①：缺对称性（`non_symmetric_codazzi_no_hessian`）**：取常值非对称矩阵 $g(z) \equiv \begin{pmatrix}0 & 1 \\ 0 & 0\end{pmatrix}$。所有偏导均为 0，Codazzi 平坦条件平凡成立；但若存在局部 $C^2$ 势函数 $\psi$，Schwarz 对称性迫使 $1 = g_{01} = g_{10} = 0$，当场矛盾！
+2. **反例 ②：缺星形/单连通（`annulus_codazzi_pd_no_global_hessian`）**：在去孔圆环开集 $U = \{z \in \mathbb{R}^2 : \|z\| > 1\}$ 上，记极角 1-形式 $\omega = 2z + \frac{(-z_1, z_0)}{z_0^2 + z_1^2}$（即 $2z + \nabla\theta$），其 Jacobian 为：
+   $$g(z_0, z_1) = \begin{pmatrix} 2 + \dfrac{2 z_0 z_1}{(z_0^2+z_1^2)^2} & \dfrac{z_1^2 - z_0^2}{(z_0^2+z_1^2)^2} \\ \dfrac{z_1^2 - z_0^2}{(z_0^2+z_1^2)^2} & 2 - \dfrac{2 z_0 z_1}{(z_0^2+z_1^2)^2} \end{pmatrix}.$$
+   - 在 $(2, 0)$ 处（$r^2 = 4$）：$g = \begin{pmatrix}2 & -0.25 \\ -0.25 & 2\end{pmatrix}$，特征值为 **$1.75$ 与 $2.25$**（严格正定！）；
+   - 在 $(1, 1)$ 处（$r^2 = 2$）：$g = \begin{pmatrix}2.5 & 0 \\ 0 & 1.5\end{pmatrix}$，特征值为 **$1.5$ 与 $2.5$**（严格正定！）；
+   - Lean 证出全域一致下界 $v^\top g(z) v \ge \|v\|^2$、对称、且处处 Codazzi 平坦；
+   - 然而沿半径 $2$ 的闭圆周 $\gamma(t) = (2\cos t, 2\sin t)$，被积内积 $\omega(\gamma(t)) \cdot \gamma'(t) = \sin^2 t + \cos^2 t \equiv 1$，例如 $t=0$ 时 $(4, 0.5)\cdot(0, 2) = 1$、$t=\pi/2$ 时 $(-0.5, 4)\cdot(-2, 0) = 1$！若存在全局 $C^3$ 势函数 $\psi$，则 $\nabla\psi - \omega = c$ 为常向量，从而 $M(t) = \psi(\gamma(t)) - \langle c, \gamma(t)\rangle - t$ 导数恒为 0，代入 $t = 2\pi$ 与 $t = 0$ 得 **$2\pi = 0$**，彻底反证不存在！
+3. **正例：非线性四次镜像势函数（`quad_mirror_potential_witness`）**：取 $\psi(z_0, z_1) = \frac{z_0^2+z_1^2}{2} + \frac{z_0^4+z_1^4}{4}$，对应对角度量 $g(z) = \operatorname{diag}(1 + 3z_0^2, 1 + 3z_1^2)$。在 $(1, 2)$ 处 $\psi = 6.75$、$g = \operatorname{diag}(4, 13)$，处处满足 `C³`、Codazzi 平坦且 $g = \nabla^2\psi$。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E06PoincareHessian.lean` **7 条公开定理 + `radialPotential` 定义**，0 `sorry`、0 警告、0 自定义公理、2678 jobs 构建成功）：
+  1. `radialPotential`、`poincare_one_form`（任意 $N$, $n \ge 1$, 星形开集）；
+  2. `poincare_hessian_of_codazzi`（任意 $N$, 对称 $C^1$ Codazzi 平坦 $\Rightarrow C^3$ 势函数）；
+  3. `mirror_descent_iff_hessian_on_starConvex` 与 `mirror_descent_local_iff_ball`（完整闭合 C06 / Claim 3 双向 `iff`）；
+  4. `non_symmetric_codazzi_no_hessian`（对称性必要性反例）；
+  5. `annulus_codazzi_pd_no_global_hessian`（星形/单连通必要性严格正定反例）；
+  6. `quad_mirror_potential_witness`（非线性四次正例）。
+- **Kernel 公理核查**：`check_integrity.py` 通过（14 个文件，0 `sorry`，0 自定义公理）；CI run `51568751231` `#print axioms` 输出上述全部 7 条定理均仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 `MINOR_DIFF`（不仅无缩水，还自动从 `ntk2_symm` 导出度量对称性，补齐并反证了对称性与单连通两大隐藏前提）。
+- **下一步排队（E07）**：已精准写入 `CONJECTURES.md` —— **优化器依赖的旋转平衡、全局多步收敛与径向/平衡破缺（`SGDW` vs. `Normalized-SGDW / Muon` vs. `SignSGD / AdamW`）**，并已提前抓出一个尖锐新坑：`ηλ = 1` 时 SGDW 会陷入周期 2 振荡（$2, 1/2, 2, \dots$）而不收敛，唯有 `0 < ηλ < 2, ηλ ≠ 1` 才全局收敛到 $r_*$，而 Muon/极分解更新在正交平衡态下连离散 `O(η²)` 项也精确保持 $C' = 0$！
