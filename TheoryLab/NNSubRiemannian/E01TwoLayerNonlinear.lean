@@ -362,7 +362,9 @@ theorem twoLayer_rawCoupling_eq {m d N : ℕ} (σ : ℝ → ℝ)
         _ = θ (Sum.inl j0) * ∑ k : Fin d, featG σ X θ u j0 k * featG σ X θ v j0 k := by
               rw [Finset.mul_sum]
               refine Finset.sum_congr rfl fun k _ => ?_
-              rw [featG, Finset.sum_mul, Finset.mul_sum]
+              rw [show featG σ X θ u j0 k =
+                ∑ α : Fin N, u α * deriv σ (preActCLM X j0 α θ) * X α k from rfl,
+                Finset.sum_mul, Finset.mul_sum]
               exact Finset.sum_congr rfl fun α _ => by ring
   | inr jk =>
       rcases jk with ⟨j0, k0⟩
