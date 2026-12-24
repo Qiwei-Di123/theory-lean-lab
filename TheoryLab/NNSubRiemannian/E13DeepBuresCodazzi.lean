@@ -84,7 +84,7 @@ private lemma mat_conj_orth_pow {R A : Matrix (Fin 2) (Fin 2) ℝ}
   induction n with
   | zero =>
       simp only [pow_zero, Matrix.mul_one]
-      have hRRt : R * Rᵀ = 1 := mul_eq_one_comm.mp hRtR
+      have hRRt : R * Rᵀ = 1 := Matrix.mul_eq_one_comm.mp hRtR
       exact hRRt.symm
   | succ n ih =>
       calc (R * A * Rᵀ) ^ (n + 1)
@@ -305,8 +305,10 @@ theorem hasDerivAt_deepK22_g (m : ℕ) (g h : ℝ) :
       (∑ r : Fin (m + 1), ((2 * r.val : ℕ) : ℝ) * g ^ (2 * r.val - 1) * h ^ (2 * (m - r.val))) g :=
     HasDerivAt.sum (u := Finset.univ) fun r _ =>
       (hasDerivAt_pow (2 * r.val) g).mul_const (h ^ (2 * (m - r.val)))
-  have hsum' := hsum.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => by
-    simp [Finset.sum_apply])
+  have hsum' : HasDerivAt (fun x : ℝ => ∑ r : Fin (m + 1), x ^ (2 * r.val) * h ^ (2 * (m - r.val)))
+      (∑ r : Fin (m + 1), ((2 * r.val : ℕ) : ℝ) * g ^ (2 * r.val - 1) * h ^ (2 * (m - r.val))) g :=
+    hsum.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => by
+      simp [Finset.sum_apply])
   refine hsum'.congr_deriv ?_
   rw [Fin.sum_univ_succ]
   simp only [Fin.val_zero, mul_zero, Nat.cast_zero, zero_mul, zero_add, Fin.val_succ]
@@ -408,8 +410,9 @@ theorem deep_dK02_e2 (m : ℕ) {g h : ℝ} (hne : g ^ (m + 1) ≠ h ^ (m + 1))
         Real.sqrt 2 * (a - b) * Real.sin θ * Real.cos θ]
   have hLHS : HasDerivAt (fun θ => K (γ θ) 0 2)
       (Real.sqrt 2 * (a - b) * fderiv ℝ (fun z => K z 0 2) y (stdE 2)) 0 := by
+    have hγ0' : γ 0 = y := by ext i; fin_cases i <;> simp [γ, y]
     have hf : HasFDerivAt (fun z => K z 0 2) (fderiv ℝ (fun z => K z 0 2) y) (γ 0) := by
-      rw [hγ0]; exact hK_diff.hasFDerivAt
+      rw [hγ0']; exact hK_diff.hasFDerivAt
     have hc := hf.comp_hasDerivAt 0 hγ_der
     simpa only [map_smul, smul_eq_mul] using hc
   have hRHS : HasDerivAt (fun θ => K (γ θ) 0 2)
@@ -435,8 +438,10 @@ theorem deep_dK02_e2 (m : ℕ) {g h : ℝ} (hne : g ^ (m + 1) ≠ h ^ (m + 1))
     refine hf.congr_of_eventuallyEq (Filter.Eventually.of_forall fun θ => ?_)
     set Sθ := rot2 θ * Matrix.of ![![g, 0], ![0, h]] * (rot2 θ)ᵀ
     have hSθ_sym : Sθᵀ = Sθ := by
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp [Sθ, rot2, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+      simp only [Sθ, Matrix.transpose_mul, Matrix.transpose_transpose]
+      have hD : (Matrix.of ![![g, 0], ![0, h]])ᵀ = Matrix.of ![![g, 0], ![0, h]] := by
+        ext i j; fin_cases i <;> fin_cases j <;> rfl
+      rw [hD, Matrix.mul_assoc]
     have hSθ_pow : Sθ ^ (m + 1) = sym2Mat (γ θ) := by
       rw [mat_conj_orth_pow (rot2_orth θ) (m + 1), e13_diag_pow]
       exact (hγ_mat θ).symm
@@ -454,56 +459,89 @@ theorem deep_dK02_e2 (m : ℕ) {g h : ℝ} (hne : g ^ (m + 1) ≠ h ^ (m + 1))
     have hs0 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
     have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
     have hsc : Real.sin θ ^ 2 + Real.cos θ ^ 2 = 1 := Real.sin_sq_add_cos_sq θ
+    have hrt : (rot2 θ)ᵀ =
+        Matrix.of ![![Real.cos θ, Real.sin θ], ![-Real.sin θ, Real.cos θ]] := by
+      ext i j; fin_cases i <;> fin_cases j <;> rfl
+    have hrot_mul : ∀ (x w t : ℝ),
+        rot2 θ * Matrix.of ![![x, w], ![w, t]] * (rot2 θ)ᵀ =
+          Matrix.of
+            ![![Real.cos θ ^ 2 * x - 2 * Real.sin θ * Real.cos θ * w + Real.sin θ ^ 2 * t,
+                Real.sin θ * Real.cos θ * (x - t) + (Real.cos θ ^ 2 - Real.sin θ ^ 2) * w],
+              ![Real.sin θ * Real.cos θ * (x - t) + (Real.cos θ ^ 2 - Real.sin θ ^ 2) * w,
+                Real.sin θ ^ 2 * x + 2 * Real.sin θ * Real.cos θ * w + Real.cos θ ^ 2 * t]] := by
+      intro x w t
+      rw [hrt]
+      ext i j; fin_cases i <;> fin_cases j <;>
+        simp only [rot2, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
+          Matrix.cons_val_zero, Matrix.cons_val_one] <;> ring
+    have hneg_cancel : (-Real.sqrt 2 * Real.sin θ * Real.cos θ) / Real.sqrt 2 =
+        -(Real.sin θ * Real.cos θ) := by
+      calc (-Real.sqrt 2 * Real.sin θ * Real.cos θ) / Real.sqrt 2
+          = (Real.sqrt 2 * (-(Real.sin θ * Real.cos θ))) / Real.sqrt 2 := by ring
+        _ = -(Real.sin θ * Real.cos θ) := mul_div_cancel_left₀ _ hs0
+    have hu0 : uθ 0 = Real.cos θ ^ 2 := by simp [uθ]
+    have hu1 : uθ 1 = Real.sin θ ^ 2 := by simp [uθ]
+    have hu2 : uθ 2 = -Real.sqrt 2 * Real.sin θ * Real.cos θ := by simp [uθ]
     have hu_mat : sym2Mat uθ =
         Matrix.of ![![Real.cos θ ^ 2, -(Real.sin θ * Real.cos θ)],
                     ![-(Real.sin θ * Real.cos θ), Real.sin θ ^ 2]] := by
-      ext i j; fin_cases i <;> fin_cases j
-      · rfl
-      · change (-Real.sqrt 2 * Real.sin θ * Real.cos θ) / Real.sqrt 2 = -(Real.sin θ * Real.cos θ)
-        field_simp [hs0]
-      · change (-Real.sqrt 2 * Real.sin θ * Real.cos θ) / Real.sqrt 2 = -(Real.sin θ * Real.cos θ)
-        field_simp [hs0]
-      · rfl
+      ext i j; fin_cases i <;> fin_cases j <;>
+        simp only [sym2Mat, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+          hu0, hu1, hu2, hneg_cancel]
+    have hstd0 : sym2Mat (stdE 0) = Matrix.of ![![1, 0], ![0, 0]] := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [sym2Mat, stdE]
     have hu_conj : rot2 θ * sym2Mat uθ * (rot2 θ)ᵀ = sym2Mat (stdE 0) := by
-      rw [hu_mat]
+      rw [hu_mat, hrot_mul, hstd0]
       ext i j; fin_cases i <;> fin_cases j
-      · simp [sym2Mat, rot2, stdE, Matrix.mul_apply, Fin.sum_univ_two]
+      · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
         calc _ = (Real.sin θ ^ 2 + Real.cos θ ^ 2) ^ 2 := by ring
           _ = 1 := by rw [hsc, one_pow]
-      · simp [sym2Mat, rot2, stdE, Matrix.mul_apply, Fin.sum_univ_two]; ring
-      · simp [sym2Mat, rot2, stdE, Matrix.mul_apply, Fin.sum_univ_two]; ring
-      · simp [sym2Mat, rot2, stdE, Matrix.mul_apply, Fin.sum_univ_two]; ring
+      · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
+      · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
+      · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
+    have hv0 : vθ 0 = Real.sqrt 2 * Real.sin θ * Real.cos θ := by simp [vθ]
+    have hv1 : vθ 1 = -Real.sqrt 2 * Real.sin θ * Real.cos θ := by simp [vθ]
+    have hv2 : vθ 2 = Real.cos θ ^ 2 - Real.sin θ ^ 2 := by simp [vθ]
+    have hpos_inv : Real.sqrt 2 * Real.sin θ * Real.cos θ =
+        (Real.sqrt 2)⁻¹ * (2 * Real.sin θ * Real.cos θ) := by
+      calc Real.sqrt 2 * Real.sin θ * Real.cos θ
+          = (Real.sqrt 2)⁻¹ * (Real.sqrt 2 ^ 2 * Real.sin θ * Real.cos θ) := by
+              rw [sq, ← mul_assoc, ← mul_assoc, inv_mul_cancel₀ hs0, one_mul]
+        _ = (Real.sqrt 2)⁻¹ * (2 * Real.sin θ * Real.cos θ) := by rw [hs2]
+    have hneg_inv : -Real.sqrt 2 * Real.sin θ * Real.cos θ =
+        (Real.sqrt 2)⁻¹ * -(2 * Real.sin θ * Real.cos θ) := by
+      calc -Real.sqrt 2 * Real.sin θ * Real.cos θ
+          = -(Real.sqrt 2 * Real.sin θ * Real.cos θ) := by ring
+        _ = (Real.sqrt 2)⁻¹ * -(2 * Real.sin θ * Real.cos θ) := by rw [hpos_inv]; ring
     have hv_mat : sym2Mat vθ = (Real.sqrt 2)⁻¹ •
         Matrix.of ![![2 * Real.sin θ * Real.cos θ, Real.cos θ ^ 2 - Real.sin θ ^ 2],
                     ![Real.cos θ ^ 2 - Real.sin θ ^ 2, -(2 * Real.sin θ * Real.cos θ)]] := by
-      ext i j; fin_cases i <;> fin_cases j
-      · change Real.sqrt 2 * Real.sin θ * Real.cos θ =
-          (Real.sqrt 2)⁻¹ * (2 * Real.sin θ * Real.cos θ)
-        field_simp [hs0]; rw [hs2]; ring
-      · change (Real.cos θ ^ 2 - Real.sin θ ^ 2) / Real.sqrt 2 =
-          (Real.sqrt 2)⁻¹ * (Real.cos θ ^ 2 - Real.sin θ ^ 2)
-        ring
-      · change (Real.cos θ ^ 2 - Real.sin θ ^ 2) / Real.sqrt 2 =
-          (Real.sqrt 2)⁻¹ * (Real.cos θ ^ 2 - Real.sin θ ^ 2)
-        ring
-      · change -Real.sqrt 2 * Real.sin θ * Real.cos θ =
-          (Real.sqrt 2)⁻¹ * -(2 * Real.sin θ * Real.cos θ)
-        field_simp [hs0]; rw [hs2]; ring
+      ext i j; fin_cases i <;> fin_cases j <;>
+        simp only [sym2Mat, Matrix.of_apply, Matrix.smul_apply, smul_eq_mul,
+          Matrix.cons_val_zero, Matrix.cons_val_one, hv0, hv1, hv2, hpos_inv, hneg_inv,
+          div_eq_inv_mul]
+    have hstd2 : sym2Mat (stdE 2) =
+        Matrix.of ![![0, (Real.sqrt 2)⁻¹], ![(Real.sqrt 2)⁻¹, 0]] := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [sym2Mat, stdE]
     have hv_conj : rot2 θ * sym2Mat vθ * (rot2 θ)ᵀ = sym2Mat (stdE 2) := by
-      rw [hv_mat, Matrix.mul_smul, Matrix.smul_mul]
+      rw [hv_mat, Matrix.mul_smul, Matrix.smul_mul, hrot_mul, hstd2]
       ext i j; fin_cases i <;> fin_cases j
-      · simp [sym2Mat, rot2, stdE, Matrix.mul_apply, Fin.sum_univ_two]; ring
-      · simp [sym2Mat, rot2, stdE, Matrix.mul_apply, Fin.sum_univ_two]
+      · simp only [Matrix.of_apply, Matrix.smul_apply, smul_eq_mul,
+          Matrix.cons_val_zero, Matrix.cons_val_one]; ring
+      · simp only [Matrix.of_apply, Matrix.smul_apply, smul_eq_mul,
+          Matrix.cons_val_zero, Matrix.cons_val_one]
         calc _ = (Real.sqrt 2)⁻¹ * (Real.sin θ ^ 2 + Real.cos θ ^ 2) ^ 2 := by ring
           _ = (Real.sqrt 2)⁻¹ := by rw [hsc, one_pow, mul_one]
-      · simp [sym2Mat, rot2, stdE, Matrix.mul_apply, Fin.sum_univ_two]
+      · simp only [Matrix.of_apply, Matrix.smul_apply, smul_eq_mul,
+          Matrix.cons_val_zero, Matrix.cons_val_one]
         calc _ = (Real.sqrt 2)⁻¹ * (Real.sin θ ^ 2 + Real.cos θ ^ 2) ^ 2 := by ring
           _ = (Real.sqrt 2)⁻¹ := by rw [hsc, one_pow, mul_one]
-      · simp [sym2Mat, rot2, stdE, Matrix.mul_apply, Fin.sum_univ_two]; ring
+      · simp only [Matrix.of_apply, Matrix.smul_apply, smul_eq_mul,
+          Matrix.cons_val_zero, Matrix.cons_val_one]; ring
     rw [heval, ← hu_conj, ← hv_conj,
         deepSymNTK_conj_orth m (rot2_orth θ) _ _ _,
         deepSymNTK_diag_eq m g h uθ vθ]
-    simp [uθ, vθ]
+    simp only [hu0, hu1, hu2, hv0, hv1, hv2]
     ring
   have heq := hLHS.unique hRHS
   have hs0 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
@@ -527,8 +565,13 @@ theorem deep_dK22_e0 (m : ℕ) {g h : ℝ} (hg : 0 < g)
   have hγ0 : γ 0 = y := by ext i; fin_cases i <;> simp [γ, y]
   have hγ_der : HasDerivAt γ ((((m + 1 : ℕ) : ℝ) * g ^ m) • stdE 0) 0 := by
     have hpow : HasDerivAt (fun t : ℝ => (g + t) ^ (m + 1)) (((m + 1 : ℕ) : ℝ) * g ^ m) 0 := by
-      have h := (hasDerivAt_id (0 : ℝ)).const_add g |>.pow (m + 1)
-      simpa only [add_zero, mul_one, Nat.add_sub_cancel] using h
+      have hlin : HasDerivAt (fun t : ℝ => g + t) 1 0 :=
+        ((hasDerivAt_id (0 : ℝ)).const_add g).congr_of_eventuallyEq
+          (Filter.Eventually.of_forall fun _ => rfl)
+      have h := hlin.pow (m + 1)
+      have hval : (fun t : ℝ => (g + t) ^ (m + 1)) = (fun t : ℝ => g + t) ^ (m + 1) := rfl
+      rw [hval]
+      exact h.congr_deriv (by simp)
     have hpi : HasDerivAt (fun t : ℝ => ![(g + t) ^ (m + 1), h ^ (m + 1), 0])
         ![((m + 1 : ℕ) : ℝ) * g ^ m, 0, 0] 0 := by
       rw [hasDerivAt_pi]; intro i; fin_cases i
@@ -557,8 +600,13 @@ theorem deep_dK22_e0 (m : ℕ) {g h : ℝ} (hg : 0 < g)
     simpa [stdE] using heval
   have hRHS : HasDerivAt (fun t => K (γ t) 2 2) (2 * g * deepT m g h) 0 := by
     have hshift : HasDerivAt (fun t : ℝ => deepK22 m (g + t) h) (2 * g * deepT m g h) 0 := by
-      have hc := (hasDerivAt_deepK22_g m g h).comp 0 ((hasDerivAt_id (0 : ℝ)).const_add g)
-      simpa only [add_zero, mul_one] using hc
+      have hlin : HasDerivAt (fun t : ℝ => g + t) 1 0 :=
+        ((hasDerivAt_id (0 : ℝ)).const_add g).congr_of_eventuallyEq
+          (Filter.Eventually.of_forall fun _ => rfl)
+      have houter : HasDerivAt (fun x : ℝ => deepK22 m x h) (2 * g * deepT m g h)
+          ((fun t : ℝ => g + t) 0) := by
+        simpa only [add_zero] using hasDerivAt_deepK22_g m g h
+      exact (houter.comp 0 hlin).congr_deriv (mul_one _)
     exact hshift.congr_of_eventuallyEq (Filter.Eventually.of_forall hK22_eq)
   have heq := hLHS.unique hRHS
   have hL0 : ((m + 1 : ℕ) : ℝ) ≠ 0 := by positivity
@@ -622,9 +670,11 @@ theorem deep_codazzi_diag_exact (m : ℕ) {g h : ℝ} (hg : 0 < g) (hh : 0 < h)
       gMet y r s = match r, s with
         | 0, 0 => K00⁻¹ | 1, 1 => K11⁻¹ | 2, 2 => K22⁻¹ | _, _ => 0 := by
     intro r s
-    have hm := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M r s) hKg
+    have hm : (K y * gMet y) r s = (1 : Matrix (Fin 3) (Fin 3) ℝ) r s :=
+      congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M r s) hKg
     simp only [Matrix.mul_apply, Fin.sum_univ_three, hKy_entry, Matrix.one_apply] at hm
-    fin_cases r <;> fin_cases s <;> simp at hm ⊢
+    fin_cases r <;> fin_cases s <;>
+      simp only [Fin.isValue, Fin.reduceEq, if_true, if_false, zero_mul, add_zero, zero_add] at hm
     · exact eq_inv_of_mul_eq_one_right hm
     · exact (mul_eq_zero.mp hm).resolve_left (ne_of_gt hK00_pos)
     · exact (mul_eq_zero.mp hm).resolve_left (ne_of_gt hK00_pos)
@@ -634,10 +684,15 @@ theorem deep_codazzi_diag_exact (m : ℕ) {g h : ℝ} (hg : 0 < g) (hh : 0 < h)
     · exact (mul_eq_zero.mp hm).resolve_left (ne_of_gt hK22_pos)
     · exact (mul_eq_zero.mp hm).resolve_left (ne_of_gt hK22_pos)
     · exact eq_inv_of_mul_eq_one_right hm
-  have hd1 := sum_g_deriv_K_g_eq_neg_deriv_g hK_diff hg_diff hgK hKg 2 2 0
-  have hd2 := sum_g_deriv_K_g_eq_neg_deriv_g hK_diff hg_diff hgK hKg 2 0 2
-  simp only [Fin.sum_univ_three, hgy_entry] at hd1 hd2
-  simp at hd1 hd2
+  have hd1 : ∑ u : Fin 3, ∑ v : Fin 3,
+      gMet y 2 u * fderiv ℝ (fun z => K z u v) y (stdE 2) * gMet y v 0 =
+        -fderiv ℝ (fun z => gMet z 2 0) y (stdE 2) :=
+    sum_g_deriv_K_g_eq_neg_deriv_g hK_diff hg_diff hgK hKg 2 2 0
+  have hd2 : ∑ u : Fin 3, ∑ v : Fin 3,
+      gMet y 2 u * fderiv ℝ (fun z => K z u v) y (stdE 0) * gMet y v 2 =
+        -fderiv ℝ (fun z => gMet z 2 2) y (stdE 0) :=
+    sum_g_deriv_K_g_eq_neg_deriv_g hK_diff hg_diff hgK hKg 2 0 2
+  simp only [Fin.sum_univ_three, hgy_entry, mul_zero, zero_mul, add_zero, zero_add] at hd1 hd2
   have hK02_d := deep_dK02_e2 m hne (hK_diff 0 2) hK_eq
   have hK22_d := deep_dK22_e0 m hg (hK_diff 2 2) hK_eq
   have hK20_d : fderiv ℝ (fun z => K z 2 0) y (stdE 2) =
@@ -651,8 +706,10 @@ theorem deep_codazzi_diag_exact (m : ℕ) {g h : ℝ} (hg : 0 < g) (hh : 0 < h)
       intro θ γ
       set Sθ := rot2 θ * Matrix.of ![![g, 0], ![0, h]] * (rot2 θ)ᵀ
       have hSθ_sym : Sθᵀ = Sθ := by
-        ext i j; fin_cases i <;> fin_cases j <;>
-          simp [Sθ, rot2, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+        simp only [Sθ, Matrix.transpose_mul, Matrix.transpose_transpose]
+        have hD : (Matrix.of ![![g, 0], ![0, h]])ᵀ = Matrix.of ![![g, 0], ![0, h]] := by
+          ext i j; fin_cases i <;> fin_cases j <;> rfl
+        rw [hD, Matrix.mul_assoc]
       have hSθ_pow : Sθ ^ (m + 1) = sym2Mat (γ θ) := by
         rw [mat_conj_orth_pow (rot2_orth θ) (m + 1), e13_diag_pow]
         exact ((hasDerivAt_rot2_diag_coords a b).2.2 θ).symm
@@ -819,7 +876,6 @@ theorem deep_no_local_hessian_potential {m : ℕ} (hm : 1 ≤ m) {g h : ℝ}
   have hdiff := deep_codazzi_diag_exact m hg hh hpow_ne hK_diff hg_diff hgK hKg hK_eq
   dsimp only at hdiff
   have hnz := (deep_codazzi_diag_sign_and_nonzero hm hg hh hne).1
-  dsimp only at hnz
   exact hnz (by linarith)
 
 /-- **All-Depth `L ≥ 2` Non-Vanishing Horizontal Lie Bracket via `C06`**:
@@ -854,7 +910,6 @@ theorem deep_horizProj_lieBracket_ne_zero
   have hdiff := deep_codazzi_diag_exact m hg hh hpow_ne hK_diff hg_diff hgK hKg hK_eq
   dsimp only at hdiff
   have hnz := (deep_codazzi_diag_sign_and_nonzero hm hg hh hne).1
-  dsimp only at hnz
   exact hnz (by linarith)
 
 /-- **Exact Depth-Comparison Witness at `g = 2, h = 1`**:
