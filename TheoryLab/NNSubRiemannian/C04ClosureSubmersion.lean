@@ -103,10 +103,9 @@ theorem fderiv_ntk2_apply_eq_two_inner_vertCouplingPlus
     {V : E} (hV : V ∈ vertSpace Φ θ) :
     fderiv ℝ (fun x => ntk2 Φ x a b) θ V = 2 * inner ℝ V (vertCouplingPlus Φ θ a b) := by
   rw [fderiv_ntk2_apply hΦ a b V, vertCouplingPlus, inner_smul_right, inner_add_right,
-    vertCoupling, vertCoupling,
+    inner_add_right, vertCoupling, vertCoupling,
     inner_vertProj_of_mem Φ θ hV (rawCoupling Φ θ a b),
-    inner_vertProj_of_mem Φ θ hV (rawCoupling Φ θ b a),
-    inner_add_right]
+    inner_vertProj_of_mem Φ θ hV (rawCoupling Φ θ b a)]
   ring
 
 /-- `S_θ⁺(a, b)` always belongs to the vertical subspace `V_θ`. -/
@@ -201,9 +200,9 @@ theorem exists_fiber_curve_of_surjective_fderiv
     ∃ γ : ℝ → E, γ 0 = θ ∧ HasDerivAt γ V 0 ∧ ∀ᶠ t in nhds (0 : ℝ), Φ (γ t) = Φ θ := by
   have hstrict : HasStrictFDerivAt Φ (fderiv ℝ Φ θ) θ :=
     hΦ.hasStrictFDerivAt (by norm_num)
-  have hrange : (fderiv ℝ Φ θ : E →ₗ[ℝ] F).range = ⊤ :=
+  have hrange : LinearMap.range (fderiv ℝ Φ θ).toLinearMap = ⊤ :=
     LinearMap.range_eq_top.mpr hsurj
-  let v : ↥(fderiv ℝ Φ θ : E →ₗ[ℝ] F).ker := ⟨V, hV⟩
+  let v : ↥(LinearMap.ker (fderiv ℝ Φ θ).toLinearMap) := ⟨V, hV⟩
   let γ : ℝ → E :=
     fun t => HasStrictFDerivAt.implicitFunction Φ (fderiv ℝ Φ θ) hstrict hrange (Φ θ) (t • v)
   refine ⟨γ, ?_, ?_, ?_⟩
@@ -212,14 +211,20 @@ theorem exists_fiber_curve_of_surjective_fderiv
     exact hstrict.implicitFunction_apply_image hrange
   · have hφ : HasFDerivAt
         (HasStrictFDerivAt.implicitFunction Φ (fderiv ℝ Φ θ) hstrict hrange (Φ θ))
-        (fderiv ℝ Φ θ : E →ₗ[ℝ] F).ker.subtypeL 0 :=
+        (Submodule.subtypeL (LinearMap.ker (fderiv ℝ Φ θ).toLinearMap)) 0 :=
       (hstrict.to_implicitFunction hrange).hasFDerivAt
     have hsm : HasDerivAt (fun t : ℝ => t • v) v 0 := by
       simpa only [one_smul] using (hasDerivAt_id (0 : ℝ)).smul_const v
-    have hcomp := hφ.comp_hasDerivAt 0 (by simpa only [zero_smul] using hsm)
-    simpa only [γ, zero_smul, Submodule.coe_subtypeL, Submodule.coe_subtype] using hcomp
+    have hφ0 : HasFDerivAt
+        (HasStrictFDerivAt.implicitFunction Φ (fderiv ℝ Φ θ) hstrict hrange (Φ θ))
+        (Submodule.subtypeL (LinearMap.ker (fderiv ℝ Φ θ).toLinearMap)) ((0 : ℝ) • v) := by
+      simpa only [zero_smul] using hφ
+    have hcomp : HasDerivAt γ
+        (Submodule.subtypeL (LinearMap.ker (fderiv ℝ Φ θ).toLinearMap) v) 0 :=
+      hφ0.comp_hasDerivAt 0 hsm
+    exact hcomp
   · have htend : Filter.Tendsto (fun t : ℝ => (Φ θ, t • v)) (nhds (0 : ℝ))
-        (nhds (Φ θ, (0 : ↥(fderiv ℝ Φ θ : E →ₗ[ℝ] F).ker))) := by
+        (nhds (Φ θ, (0 : ↥(LinearMap.ker (fderiv ℝ Φ θ).toLinearMap)))) := by
       have hcont : Continuous (fun t : ℝ => (Φ θ, t • v)) :=
         continuous_const.prodMk (continuous_id.smul continuous_const)
       simpa only [zero_smul] using hcont.tendsto (0 : ℝ)
@@ -372,8 +377,9 @@ theorem radialSq_submersion_witness :
     (contDiff_id.inner ℝ contDiff_id).contDiffAt
   have hntk : ∀ x a b, ntk2 radialSq x a b = 4 * a * b * radialSq x := by
     intro x a b
-    unfold ntk2 radialSq
+    unfold ntk2
     rw [hgrad a x, hgrad b x, inner_smul_left, inner_smul_right, RCLike.conj_to_real]
+    unfold radialSq
     ring
   have hS : ∀ x a b, vertCouplingPlus radialSq x a b = 0 := by
     intro x a b
@@ -403,7 +409,8 @@ theorem radialSq_submersion_witness :
         exact hk
       have hself : inner ℝ (vertCoupling radialSq x p q) (vertCoupling radialSq x p q) = 0 := by
         rw [vertCoupling, inner_vertProj_of_mem radialSq x hmem, hraw p q,
-          inner_smul_right, real_inner_comm, horth, mul_zero]
+          inner_smul_right, real_inner_comm, ← hraw p q]
+        exact mul_eq_zero_of_right _ horth
       exact inner_self_eq_zero.mp hself
     unfold vertCouplingPlus
     rw [hvc a b, hvc b a, add_zero, smul_zero]
@@ -418,7 +425,8 @@ theorem radialSq_submersion_witness :
     simp only [ContinuousLinearMap.smul_apply, InnerProductSpace.toDual_apply_apply,
       smul_eq_mul, inner_smul_right]
     have hθnorm : inner ℝ θ₀ θ₀ = 1 := by
-      simp [θ₀, PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fin.sum_univ_two]
+      simp only [θ₀, PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fin.sum_univ_two]
+      norm_num
     rw [hθnorm]
     ring
   have hv_mem : v ∈ vertSpace radialSq θ₀ := by
