@@ -140,7 +140,6 @@ lemma abs_sub_one_le_sgwdLyap_sub_one {x : ℝ} (hx : 0 < x) :
       have hpos : 0 ≤ (1 - x) ^ 2 / x := div_nonneg (sq_nonneg _) hx.le
       have heq : x⁻¹ - 1 - (1 - x) = (1 - x) ^ 2 / x := by
         field_simp [hx.ne']
-        ring
       linarith
     linarith [le_max_right x x⁻¹]
 
@@ -354,9 +353,16 @@ theorem sgwd_global_convergence {η lam c u₀ : ℝ}
     have habs := abs_sub_one_le_sgwdLyap_sub_one (div_pos (hu_pos n) huStar_pos)
     have hmul := mul_le_mul_of_nonneg_left (le_trans habs (hlyap_bound n)) huStar_pos.le
     have hlhs : uStar * |u n / uStar - 1| = |u n - uStar| := by
-      rw [← abs_of_pos huStar_pos, ← abs_mul]
-      congr 1; field_simp [huStar_pos.ne']
-    linarith
+      calc uStar * |u n / uStar - 1|
+          = |uStar| * |u n / uStar - 1| := by rw [abs_of_pos huStar_pos]
+        _ = |uStar * (u n / uStar - 1)| := (abs_mul uStar (u n / uStar - 1)).symm
+        _ = |u n - uStar| := by
+          congr 1
+          rw [mul_sub, mul_div_cancel₀ _ huStar_pos.ne', mul_one]
+    calc |u n - uStar|
+        = uStar * |u n / uStar - 1| := hlhs.symm
+      _ ≤ uStar * (ρ ^ n * (sgwdLyap (u₀ / uStar) - 1)) := hmul
+      _ = ρ ^ n * uStar * (sgwdLyap (u₀ / uStar) - 1) := by ring
   have htend_rhs : Tendsto (fun n : ℕ => ρ ^ n * (uStar * (sgwdLyap (u₀ / uStar) - 1)))
       atTop (nhds 0) := by
     simpa only [zero_mul] using
