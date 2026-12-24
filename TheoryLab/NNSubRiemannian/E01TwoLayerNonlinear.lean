@@ -376,7 +376,8 @@ theorem twoLayer_rawCoupling_eq {m d N : ℕ} (σ : ℝ → ℝ)
       simp only [L2, twoLayerVec_inr, ContinuousLinearMap.sum_apply,
         ContinuousLinearMap.smulRight_apply, inner_sum, inner_smul_right, inner_basisVec_left]
       have hpick : ∀ (f : Fin m → Fin d → ℝ),
-          ∑ j : Fin m, ∑ k : Fin d, f j k * basisVec (Sum.inr (j, k)) (Sum.inr (j0, k0)) =
+          ∑ j : Fin m, ∑ k : Fin d,
+            f j k * (basisVec (Sum.inr (j, k)) : TwoLayerParam m d) (Sum.inr (j0, k0)) =
             f j0 k0 := by
         intro f
         simp only [basisVec, WithLp.ofLp_toLp, Sum.inr.injEq, Prod.mk.injEq, mul_ite, mul_one,
