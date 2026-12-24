@@ -13,7 +13,7 @@
 | **C03** | RMSNorm / 0-齐次径向纤维定理（连续流无法改变权重范数） | 🟢 已验真 | `MATCHES` | `C03RadialFiber.lean` |
 | **C04** | Prop 1：函数空间封闭性 $\iff S_\theta^+ \equiv 0$ | 🟢 已验真 | `MINOR_DIFF` | `C04ClosureSubmersion.lean` |
 | **C05** | Prop 2：水平曲率与二阶特征学习 $\langle S^+, S^- \rangle \neq 0$ | 🟢 已验真 | `MINOR_DIFF` | `C05HolonomyShift.lean` |
-| **C06** | Prop 3：Mirror Descent 静态势函数存在性障碍 | ⚪ 待验证 | - | - |
+| **C06** | Prop 3：Mirror Descent 静态势函数存在性障碍 | 🟢 已验真 | `MINOR_DIFF` | `C06MirrorHessian.lean` |
 
 ---
 
@@ -224,5 +224,48 @@
 - **Kernel 公理核查**：`check_integrity.py` 通过（7 个文件，0 `sorry`，0 自定义公理）；CI `#print axioms` 全部依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 `MINOR_DIFF`（正负号 `-2` / `-4` 与核心公式零缩水；清晰说明了 $P_H$ 修正项与 `flowStep2` 泰勒二阶流等价性）。下一步进入 **C06**（Proposition 3：Mirror Descent 静态势函数存在性障碍 $P_H[X_{e_j}, X_{e_k}] \leftrightarrow \partial_b g_{ac} - \partial_c g_{ab}$）！
 
+---
 
+## 2026-12-23 · C06 验真卡片：Prop 3（Mirror Descent 静态势函数存在性障碍）
 
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（核心恒等式与 Codazzi 充要判据 100% 锁死，并给出“局部无 $C^3$ 势函数”的不存在性证明；诚实披露了 Poincaré 引理逆方向尚未形式化）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/C06MirrorHessian.lean`（commit `5ee007e`，CI run `51479170423`）
+- **里程碑**：至此 **Tier 1 全部 6 条核心命题（C01–C06）100% 完成 Lean 4 验真！**
+
+### 一句话白话
+就算一个网络已经在函数空间上“完全封闭”（满足 C04 的 $S_\theta^+ \equiv 0$）并且 NTK 核矩阵可逆（记逆度量 $g = (K^{(2)})^{-1}$），它的梯度流也不一定能等价写成某个固定势函数 $\psi$ 的镜像下降（Mirror Descent，`g = ∇² ψ`）！**判别门槛就是水平 Lie 括号 $P_H[X_{e_j}, X_{e_k}]$ 是否处处为 0**——把它用度量矩阵 $g$ 降指标后，精确等于 Codazzi 障碍张量 $\partial_c g_{ab} - \partial_b g_{ac}$。只要这个张量不为 0，**连局部都绝对不存在任何 $C^3$ 静态镜像势函数 $\psi$**。
+
+### 成立前提（以及被 Lean 显式写死的条件）
+1. **一般水平括号恒等式无须封闭或可逆**：`inner_horizField_horizProj_lieBracket_eq` 对任意完备实内积空间 $E$、任意 `ContDiffAt ℝ 2 Φ θ` 都成立：
+   $$\langle X_a, P_H[X_j, X_k] \rangle = X_j\big(K^{(2)}(a, k)\big) - X_k\big(K^{(2)}(a, j)\big),$$
+   交叉二阶导项由 Schwarz 对称性精确相消。
+2. **核心命题与充要判据的显式前提**：
+   - `hΦ : ContDiffAt ℝ 2 Φ θ`（只需 $C^2$ 即可推出 Codazzi 恒等式；而 `hessian_satisfies_codazzi` 需要势函数 $\psi$ 满足 **`ContDiffAt ℝ 3 ψ`** 才能再次用 Schwarz 对称性交换三阶偏导！）；
+   - **局部封闭性**：在 $\theta$ 邻域内 $K^{(2)}(x)(e_r, e_s) = K(\Phi(x))_{rs}$；
+   - **局部可逆性**：在 $\Phi(\theta)$ 邻域内 $g(z) K(z) = I$ 且 $K(\Phi(\theta)) g(\Phi(\theta)) = I$（并要求 $K, g$ 在 $\Phi(\theta)$ 处可微）。注意这里不需要额外假设满射淹没，因为 $K$ 可逆自动保证了 Jacobian 满秩。
+3. **符号约定核对**：Lean 证出的是 $\sum_{r,j,k} g_{ar} g_{jb} g_{kc} \langle X_{e_r}, P_H[X_{e_j}, X_{e_k}] \rangle = \partial_c g_{ab} - \partial_b g_{ac}$，正好是原表述 $\partial_b g_{ac} - \partial_c g_{ab}$ 的相反数（归零条件完全一致）。
+4. **诚实披露的唯一缺口（Poincaré 逆命题）**：Lean 已严格锁死：
+   - $(\forall j, k,\; P_H[X_{e_j}, X_{e_k}] = 0) \iff (\forall a, b, c,\; \partial_c g_{ab} = \partial_b g_{ac})$；
+   - 若局部存在 $C^3$ 势函数 $\psi$ 使 $g = \nabla^2 \psi$，则必有 Codazzi 为 0，从而 $P_H[X_{e_j}, X_{e_k}] = 0$。
+   但从“开集上处处 Codazzi 平坦”反推“存在 $\psi$ 使 $g = \nabla^2 \psi$”还需额外满足区域**星形/单连通**拓扑条件（经典 Poincaré 引理），该积分构造尚未在本文件形式化。
+
+### 极简具体例子（$2\times 2$ 对角度量正反对比）
+- **符号与等式手算验算**：取对角可逆核 $K(y_0, y_1) = \operatorname{diag}(k_0(y_1), 1)$，于是 $g(y_0, y_1) = \operatorname{diag}(1/k_0(y_1), 1)$。取 $(a, b, c) = (0, 0, 1)$：
+  - 右边：$\partial_1 g_{00} - \partial_0 g_{01} = \partial_1(1/k_0) - 0 = -k_0'/k_0^2$；
+  - 左边：只有 $(r, j, k) = (0, 0, 1)$ 非零，得 $g_{00}^2 \big(X_{e_0}(K_{01}) - X_{e_1}(K_{00})\big) = \frac{1}{k_0^2}(0 - 1 \cdot k_0') = -k_0'/k_0^2$！**符号与系数严丝合缝！**
+- **非 Hessian 障碍见证（已写进 Lean `non_hessian_obstruction_witness` 与 `no_hessian_potential_for_non_hessian_witness`）**：取对称正定度量
+  $$g(y_0, y_1) = \begin{pmatrix} 1 + y_1^2 & 0 \\ 0 & 1 \end{pmatrix}, \qquad y = (0, 1).$$
+  计算得：
+  $$\partial_1 g_{00}(0, 1) - \partial_0 g_{01}(0, 1) = 2 y_1\big|_{y_1=1} - 0 = 2 \neq 0!$$
+  直接反证：**在 $(0, 1)$ 任意小邻域内，都不存在任何 $C^3$ 标量势函数 $\psi$ 满足 $g = \nabla^2 \psi$**（因为若存在，必有 $\frac{\partial^3\psi}{\partial y_1 \partial y_0^2} = \frac{\partial^3\psi}{\partial y_0 \partial y_1 \partial y_0}$，导出 $2 = 0$ 矛盾！）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`C06MirrorHessian.lean` 13 条定理/引理，0 `sorry`、0 警告、2484 jobs 构建成功）：
+  1. `inner_stdE_left`、`sum_smul_stdE`、`horizProj_eq_zero_of_forall_inner_horizField_eq_zero`；
+  2. `inner_horizField_lieBracket_eq`、`inner_horizField_horizProj_lieBracket_eq`（一般水平括号公式）；
+  3. `fderiv_ntk2_closed_eq_sum`、`sum_g_deriv_K_g_eq_neg_deriv_g`（逆矩阵求导恒等式 $\sum g_{ar}(\partial_b K_{rs})g_{sc} = -\partial_b g_{ac}$）；
+  4. `mirror_obstruction_identity` 与 `horizProj_lieBracket_eq_zero_iff_codazzi`（Prop 3 核心等式与充要等价）；
+  5. `hessian_satisfies_codazzi` 与 `horizProj_lieBracket_eq_zero_of_hessian`（$C^3$ Hessian 充分条件）；
+  6. `non_hessian_obstruction_witness` 与 `no_hessian_potential_for_non_hessian_witness`（$2\times 2$ 非 Hessian 反例与不存在性证明）。
+- **Kernel 公理核查**：`check_integrity.py` 通过（8 个文件，0 `sorry`，0 自定义公理）；CI `#print axioms` 输出上述 13 条定理全部仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 `MINOR_DIFF`（无核心缩水，精确区分了 $C^2$ 与 $C^3$ 正则性要求，并诚实披露 Poincaré 逆命题尚未形式化）。接下来迈入 **Tier 2 探索分支**：**E01（双层非线性网络 $f_\theta(x) = \sum a_j \sigma(w_j^\top x)$：激活曲率 $\sigma''$ 如何点燃非零和乐 $\langle S^+, S^-\rangle$）**！
