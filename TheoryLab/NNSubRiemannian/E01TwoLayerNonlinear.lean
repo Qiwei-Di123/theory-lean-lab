@@ -44,7 +44,7 @@ namespace TheoryLab.NNSubRiemannian
 abbrev TwoLayerParam (m d : ℕ) := EuclideanSpace ℝ (Fin m ⊕ (Fin m × Fin d))
 
 /-- Coordinate projection `θ ↦ θ i` as a continuous linear map. -/
-def coordCLM {ι : Type*} [Fintype ι] (i : ι) : EuclideanSpace ℝ ι →L[ℝ] ℝ :=
+noncomputable def coordCLM {ι : Type*} [Fintype ι] (i : ι) : EuclideanSpace ℝ ι →L[ℝ] ℝ :=
   LinearMap.toContinuousLinearMap
     { toFun := fun θ => θ i, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
 
@@ -89,8 +89,11 @@ lemma twoLayerNet_apply {m d N : ℕ} (σ : ℝ → ℝ)
     twoLayerNet σ X θ α = ∑ j : Fin m, θ (Sum.inl j) * σ (preActCLM X j α θ) := by
   have h := inner_stdE_left α (twoLayerNet σ X θ)
   rw [← h, twoLayerNet, inner_sum]
-  simp only [inner_smul_right, inner_stdE_left, stdE, WithLp.ofLp_toLp, mul_ite, mul_one,
-    mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+  simp only [inner_smul_right, inner_stdE_left]
+  rw [Finset.sum_eq_single α]
+  · simp [stdE]
+  · intro β _ hβ; simp [stdE, hβ.symm]
+  · intro hα; exact (hα (Finset.mem_univ α)).elim
 
 /-- Activation functional `s_j(u) = ∑ α, u_α * σ(z_{jα})`. -/
 noncomputable def actS {m d N : ℕ} (σ : ℝ → ℝ)
@@ -184,14 +187,15 @@ lemma hasFDerivAt_twoLayer_scalarFun {m d N : ℕ} (σ : ℝ → ℝ)
         (θ (Sum.inl j) • (deriv σ (preActCLM X j α θ) • preActCLM X j α) +
           σ (preActCLM X j α θ) • coordCLM (Sum.inl j))) θ := by
   have hfun : scalarFun (twoLayerNet σ X) u =
-      fun x => ∑ α : Fin N, u α * ∑ j : Fin m, x (Sum.inl j) * σ (preActCLM X j α x) := by
+      fun x => ∑ α : Fin N, u α * ∑ j : Fin m, coordCLM (Sum.inl j) x * σ (preActCLM X j α x) := by
     funext x
-    simp only [scalarFun, PiLp.inner_apply, RCLike.inner_apply, conj_trivial, twoLayerNet_apply]
+    simp only [scalarFun, PiLp.inner_apply, RCLike.inner_apply, conj_trivial, twoLayerNet_apply,
+      coordCLM_apply]
     exact Finset.sum_congr rfl fun α _ => mul_comm _ _
   rw [hfun]
   refine hasFDerivAt_finset_sum fun α _ => ?_
   have hinner : HasFDerivAt
-      (fun x => ∑ j : Fin m, x (Sum.inl j) * σ (preActCLM X j α x))
+      (fun x => ∑ j : Fin m, coordCLM (Sum.inl j) x * σ (preActCLM X j α x))
       (∑ j : Fin m,
         (θ (Sum.inl j) • (deriv σ (preActCLM X j α θ) • preActCLM X j α) +
           σ (preActCLM X j α θ) • coordCLM (Sum.inl j))) θ := by
@@ -233,7 +237,11 @@ theorem twoLayer_horizField_eq {m d N : ℕ} (σ : ℝ → ℝ)
       congr 1
       have hpre : ∀ j, preActCLM X j α (basisVec (Sum.inl j0)) = 0 := by
         intro j; rw [preActCLM_apply]; simp [basisVec]
-      simp [hpre, basisVec]
+      simp_rw [hpre, mul_zero, zero_add]
+      rw [Finset.sum_eq_single j0]
+      · simp [basisVec]
+      · intro j _ hj; simp [basisVec, hj]
+      · intro hj; exact (hj (Finset.mem_univ j0)).elim
   | inr jk =>
       rcases jk with ⟨j0, k0⟩
       simp only [twoLayerVec_inr, featG, ContinuousLinearMap.sum_apply,
@@ -247,7 +255,7 @@ theorem twoLayer_horizField_eq {m d N : ℕ} (σ : ℝ → ℝ)
         · simp [basisVec, hj]
       have ha : ∀ j, basisVec (Sum.inr (j0, k0)) (Sum.inl j) = (0 : ℝ) := by
         intro j; simp [basisVec]
-      simp_rw [hpre, ha, mul_zero, add_zero, mul_ite, mul_zero, Finset.sum_ite_eq',
+      simp only [hpre, ha, mul_zero, add_zero, mul_ite, Finset.sum_ite_eq',
         Finset.mem_univ, ↓reduceIte, Finset.mul_sum]
       refine Finset.sum_congr rfl fun α _ => by ring
 
@@ -310,7 +318,7 @@ theorem twoLayer_rawCoupling_eq {m d N : ℕ} (σ : ℝ → ℝ)
   have hfd_rhs : HasFDerivAt
       (fun x =>
         (∑ j : Fin m, actS σ X x u j • basisVec (Sum.inl j)) +
-        (∑ j : Fin m, ∑ k : Fin d, (x (Sum.inl j) * featG σ X x u j k) •
+        (∑ j : Fin m, ∑ k : Fin d, (coordCLM (Sum.inl j) x * featG σ X x u j k) •
           basisVec (Sum.inr (j, k))))
       (L1 + L2) θ := by
     refine (hasFDerivAt_finset_sum fun j _ => (hS_fd j).smul_const _).add ?_
@@ -339,7 +347,7 @@ theorem twoLayer_rawCoupling_eq {m d N : ℕ} (σ : ℝ → ℝ)
       have hpre_δ : ∀ α, preActCLM X j0 α δ =
           ∑ k : Fin d, (θ (Sum.inl j0) * featG σ X θ v j0 k) * X α k := by
         intro α; rw [preActCLM_apply]; rfl
-      simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply, smul_eq_mul, hpre_δ]
+      simp only [ContinuousLinearMap.smul_apply, smul_eq_mul, hpre_δ]
       calc ∑ α : Fin N, u α * (deriv σ (preActCLM X j0 α θ) *
               ∑ k : Fin d, (θ (Sum.inl j0) * featG σ X θ v j0 k) * X α k)
           = ∑ α : Fin N, ∑ k : Fin d,
@@ -352,8 +360,10 @@ theorem twoLayer_rawCoupling_eq {m d N : ℕ} (σ : ℝ → ℝ)
               θ (Sum.inl j0) * (u α * deriv σ (preActCLM X j0 α θ) * X α k) *
                 featG σ X θ v j0 k := Finset.sum_comm
         _ = θ (Sum.inl j0) * ∑ k : Fin d, featG σ X θ u j0 k * featG σ X θ v j0 k := by
-              simp_rw [featG, Finset.mul_sum, Finset.sum_mul]
-              exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun α _ => by ring
+              rw [Finset.mul_sum]
+              refine Finset.sum_congr rfl fun k _ => ?_
+              rw [featG, Finset.sum_mul, Finset.mul_sum]
+              exact Finset.sum_congr rfl fun α _ => by ring
   | inr jk =>
       rcases jk with ⟨j0, k0⟩
       have hL1 : inner ℝ (basisVec (Sum.inr (j0, k0))) (L1 δ) = 0 := by
@@ -652,15 +662,15 @@ theorem zero_readout_linear_holonomy_counterexample :
   have hσ : ∀ j α, ContDiffAt ℝ 2 id (preActCLM X j α θ₀) := fun _ _ => contDiffAt_id
   have hΦ_diff : DifferentiableAt ℝ Φ θ₀ := (twoLayer_contDiffAt id X hσ).differentiableAt (by norm_num)
   have hσ_diff : ∀ j α, DifferentiableAt ℝ id (preActCLM X j α θ₀) := fun _ _ => differentiableAt_id
-  have hv_mem : twoLayerVec (fun _ => (0 : ℝ)) (fun _ k => match k with | 0 => 1 | 1 => 0) ∈
-      vertSpace Φ θ₀ := by
+  have hv_mem : twoLayerVec (m := 1) (d := 2) (fun _ => (0 : ℝ))
+      (fun _ k => match k with | 0 => 1 | 1 => 0) ∈ vertSpace Φ θ₀ := by
     change fderiv ℝ Φ θ₀ _ = 0
     ext α
     rw [← inner_stdE_left α, ← inner_horizField_eq_inner_fderiv (stdE α) hΦ_diff,
       twoLayer_horizField_eq id X hσ_diff]
     fin_cases α <;>
       simp [θ₀, actS, featG, preActCLM_apply, X, stdE, PiLp.inner_apply, Fintype.sum_sum_type,
-        Fin.sum_univ_one, Fintype.sum_prod_type, Fin.sum_univ_two, RCLike.inner_apply]
+        Fintype.sum_prod_type, Fin.sum_univ_two, RCLike.inner_apply]
   have hraw01 : rawCoupling Φ θ₀ (stdE 0) (stdE 1) =
       twoLayerVec (fun _ => 0) (fun _ k => match k with | 0 => 1 | 1 => 0) := by
     rw [twoLayer_rawCoupling_eq id X hσ (stdE 0) (stdE 1)]
@@ -750,17 +760,18 @@ theorem quadAct_holonomy_family (c : ℝ) :
       have h0 := htest 0
       have h1 := htest 1
       rw [twoLayer_horizField_eq (quadAct c) X hσ_diff] at h0 h1
-      simp [PiLp.inner_apply, Fintype.sum_sum_type, Fin.sum_univ_one, Fintype.sum_prod_type,
+      simp [PiLp.inner_apply, Fintype.sum_sum_type, Fintype.sum_prod_type,
         Fin.sum_univ_two, RCLike.inner_apply, twoLayerVec_inl, twoLayerVec_inr,
         actS, featG, deriv_quadAct, quadAct, hz0, hz1, X, stdE, θ₀] at h0 h1
-      constructor <;> linarith
+      rw [h0] at h1
+      exact ⟨h0, by linarith⟩
     · rintro ⟨h0, h1⟩
       change fderiv ℝ Φ θ₀ w = 0
       ext α
       rw [← inner_stdE_left α, ← inner_horizField_eq_inner_fderiv (stdE α) hΦ_diff,
         twoLayer_horizField_eq (quadAct c) X hσ_diff]
       fin_cases α <;>
-        (simp [PiLp.inner_apply, Fintype.sum_sum_type, Fin.sum_univ_one, Fintype.sum_prod_type,
+        (simp [PiLp.inner_apply, Fintype.sum_sum_type, Fintype.sum_prod_type,
           Fin.sum_univ_two, RCLike.inner_apply, twoLayerVec_inl, twoLayerVec_inr,
           actS, featG, deriv_quadAct, quadAct, hz0, hz1, X, stdE, θ₀, h0, h1]; try linarith)
   have hv_mem : v ∈ vertSpace Φ θ₀ := (horth_eq v).mpr ⟨rfl, by simp [v]; ring⟩
@@ -773,42 +784,42 @@ theorem quadAct_holonomy_family (c : ℝ) :
     intro u hu
     rcases (horth_eq u).mp hu with ⟨hu0, hu1⟩
     let D := (1 + c) ^ 2 + (1 + c / 2) ^ 2
-    have hD_ne : D ≠ 0 := ne_of_gt (by rw [← hvv]; exact hvv_pos)
+    have hD_ne : D ≠ 0 := ne_of_gt (by dsimp only [D]; rw [← hvv]; exact hvv_pos)
     refine ⟨(u (Sum.inl 0) * (1 + c) - u (Sum.inr (0, 1)) * (1 + c / 2)) / D, ?_⟩
     ext idx
     cases idx with
     | inl j =>
         fin_cases j
-        simp only [PiLp.smul_apply, smul_eq_mul, v, twoLayerVec_inl]
+        simp only [Fin.zero_eta, PiLp.smul_apply, smul_eq_mul, v, twoLayerVec_inl]
         field_simp [hD_ne]
         dsimp only [D]
         linear_combination (1 + c / 2) * hu1
     | inr jk =>
         rcases jk with ⟨j, k⟩; fin_cases j; fin_cases k
         · simp [hu0, v]
-        · simp only [PiLp.smul_apply, smul_eq_mul, v, twoLayerVec_inr]
+        · simp only [Fin.zero_eta, Fin.mk_one, PiLp.smul_apply, smul_eq_mul, v, twoLayerVec_inr]
           field_simp [hD_ne]
           dsimp only [D]
           linear_combination (1 + c) * hu1
   have hproj_plus : vertCouplingPlus Φ θ₀ (stdE 0) (stdE 1) =
       (((1 + c) ^ 2 - (c / 2) * (1 + c / 2)) / inner ℝ v v) • v := by
-    unfold vertCouplingPlus vertCoupling
+    unfold vertCouplingPlus vertCoupling vertProj
     rw [← map_add (vertSpace Φ θ₀).starProjection, ← map_smul (vertSpace Φ θ₀).starProjection]
     change vertProj Φ θ₀ _ = _
     rw [vertProj_eq_rank1 hv_mem hspan, twoLayer_rawCouplingPlus_eq (quadAct c) X hσ]
     congr 2
-    simp [v, PiLp.inner_apply, Fintype.sum_sum_type, Fin.sum_univ_one, Fintype.sum_prod_type,
+    simp [v, PiLp.inner_apply, Fintype.sum_sum_type, Fintype.sum_prod_type,
       Fin.sum_univ_two, RCLike.inner_apply, twoLayerVec_inl, twoLayerVec_inr,
       actS, featG, curvH, deriv_quadAct, deriv_deriv_quadAct, quadAct, hz0, hz1, X, stdE, θ₀]
     ring
   have hproj_minus : vertCouplingMinus Φ θ₀ (stdE 0) (stdE 1) =
       (((c / 2) * (1 + c / 2)) / inner ℝ v v) • v := by
-    unfold vertCouplingMinus vertCoupling
+    unfold vertCouplingMinus vertCoupling vertProj
     rw [← map_sub (vertSpace Φ θ₀).starProjection, ← map_smul (vertSpace Φ θ₀).starProjection]
     change vertProj Φ θ₀ _ = _
     rw [vertProj_eq_rank1 hv_mem hspan, twoLayer_rawCouplingMinus_eq (quadAct c) X hσ]
     congr 2
-    simp [v, PiLp.inner_apply, Fintype.sum_sum_type, Fin.sum_univ_one, Fintype.sum_prod_type,
+    simp [v, PiLp.inner_apply, Fintype.sum_sum_type, Fintype.sum_prod_type,
       Fin.sum_univ_two, RCLike.inner_apply, twoLayerVec_inl, twoLayerVec_inr,
       actS, featG, curvH, deriv_quadAct, deriv_deriv_quadAct, quadAct, hz0, hz1, X, stdE, θ₀]
     ring
