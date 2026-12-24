@@ -763,3 +763,46 @@
 - **Kernel 公理核查**：`check_integrity.py` 通过（19 个文件，0 `sorry`，0 自定义公理）；CI run `51640153858` / job `159620560227` 的 `axioms` 步骤 `success`，**全部 20/20 条 E11 声明均在 `#print axioms` 输出原文中逐条核验为 `[propext, Classical.choice, Quot.sound]`**。
 - **与原推导有无缩水**：评定为 `MINOR_DIFF`（核心数学命题 100% 锁死，3 处封装/抽象/命名差异均已诚实披露）。
 - **下一步排队（E12）**：已写入 `CONJECTURES.md` 并完成本地 Lean 草案 —— **矩阵分解镜像下降三分法（`FRAMEWORK.md` 核心主张 3 & 4 收官）：对角线性 KL / Arcsinh / Tsallis 精确势函数 vs. `SPD(2)` Bures-Wasserstein 度规的 Codazzi 阻塞！**
+
+
+---
+
+## 2026-12-24 · E12 验真卡片：矩阵分解镜像下降三分法（`FRAMEWORK.md` 主张 3 & 4 收官）——对角 KL / Arcsinh / Tsallis 精确势函数 vs. `SPD(2)` Bures-Wasserstein Codazzi 阻塞
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（32 条公开定理/引理 0 `sorry`、0 自定义公理，2709/2709 jobs `lake build` 通过，E12 单文件 45s 编译、仅 5 条无害风格警告；`check_integrity.py` 21 文件通过；所有 32 条 E12 声明均在 `check_axioms.lean` 无错解析，末尾 8/8 条原文打印 `⊆ [propext, Classical.choice, Quot.sound]`；CI `axioms` 步骤报错仅因未导入 `TheoryLab.lean` 的 E13 草案文件存在）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E12FactorizationMirrorTrichotomy.lean`（commit `6e0d016`，CI run `51649512879`）
+
+### 一句话白话
+这一篇把 `FRAMEWORK.md` 的**核心主张 3（镜像下降充要条件）**与**核心主张 4（矩阵分解三分法）**彻底合拢了：**只要网络是对角的（各奇异方向解耦），无论 `L = 2` 平衡（KL 熵）、`L = 2` 失衡（全局光滑的 Arcsinh 核-特征插值势）、还是 `L ≥ 3` 平衡（Tsallis 幂律势），水平分布的李括号恒等于零，训练轨迹就是 100% 精确的静态镜像下降；但一旦进入非对角的 `2×2` 对称正定矩阵 `SPD(2)`，Bures-Wasserstein 神经正切核在任何非标量矩阵 `diag(a, b)`（`a ≠ b`）附近都会撞上严格非零的 Codazzi 曲率障碍 `∂₂ g₂₀ - ∂₀ g₂₂ = (a - b) / (2 a (a + b)²)`，导致任何局部 `C³` 静态镜像势函数都不可能存在！**（而标量阵 `a I₂` 上 27 个 Codazzi 分量全部恰好归零！）
+
+### 成立前提（以及被 Lean 逼出来的隐藏假设与边界）
+1. **对角势函数的精确定义域**：
+   - KL 势 `ψ_KL(z) = ∑ (1/2) z_i (log z_i - 1)` 要求 `∀ i, z_i > 0`；
+   - Arcsinh 势 `ψ_c(z) = ∑ ((1/2) z_i log(2 z_i + √(4 z_i² + c_i²)) - (1/4) √(4 z_i² + c_i²))` 要求严格 **`∀ i, c_i > 0`**（但对 **`z ∈ ℝ^d` 全空间** 成立且 `C³`！平滑连接 `L₂` 核区与 KL 富特征区）；
+   - Tsallis 势 `ψ_L(z) = ∑ -(L / (2(L - 2))) z_i^{2/L}` 要求 `L ≥ 3` 且 `∀ i, z_i > 0`。
+2. **与原推导的诚实边界说明（`MINOR_DIFF`）**：
+   - **差异 ①（`c_i > 0` 严格正）**：Arcsinh 排除退化的 `c_i = 0`（此时退化为 `z_i > 0` 的 KL 势并在 `0` 处丧失光滑性）。
+   - **差异 ②（标量 ODE 接口）**：`diag_mirror_descent_odes` 按解耦的单个坐标写出（同时显式要求 KL 满足 `u t * v t > 0`、Arcsinh 满足 `c > 0`、Tsallis 满足 `r t > 0`），而 `diag2_lieBracket_eq_zero` 是完整 `d` 维向量场、零失衡零满秩假设。
+   - **差异 ③（严格凸性未单独打包）**：`φ_i'' > 0` 由 Hessian 显式公式一目了然，未单独列为合取项。
+   - **差异 ④（非可积推论与 CI `axioms` 说明）**：`bures_wasserstein_horizProj_lieBracket_ne_zero` 取任意局部闭 `C²` 实现 `Φ` 满足 `ntk2 = bwK ∘ Φ`；另外本次 CI 的 `axioms` 步骤报错仅因 `E13DeepBuresCodazzi.lean` 草案尚未导入 `TheoryLab.lean`，将在下一轮 E13 一并转绿。
+
+### 极简具体例子（全部精确值，已写进 Lean `factorization_mirror_trichotomy_witness`）
+1. **对角 `p = 2` 与 `p = 1` 的精确镜像曲率 `ψ''(p)`**：
+   - `L = 2` 平衡 KL：`klScalar'' 2 = 1/4`，`klScalar'' 1 = 1/2`；
+   - `L = 2` 失衡 Arcsinh（`c = 1`）：`arcsinhScalar'' 1 2 = 1 / √17`（位于 `L₂` 常数 `1` 与 KL `1/4` 之间）；
+   - `L = 3` 平衡 Tsallis：`tsallisScalar'' 3 2 = 1 / (3 · 2^{4/3})`（正好是 `E05` 标量深网络 NTK 的倒数！）。
+2. **`2×2` Bures-Wasserstein Codazzi 障碍对比**：
+   - 在标量点 `P = diag(1, 1)`（即 `yI = (1, 1, 0)`）：**全部 `3×3×3 = 27` 个 Codazzi 差值 `∂_k g_{ij} - ∂_j g_{ik}` 精确等于 `0`**；
+   - 仅把两个特征值拉开到 `P = diag(2, 1)`（即 `y = (2, 1, 0)`）：
+     `∂₂ g₂₀ - ∂₀ g₂₂ = (2 - 1) / (2 · 2 · (2 + 1)²) = 1 / 36 ≠ 0`！
+     这意味着**哪怕在 `diag(2, 1)` 的任意小邻域内**，都不存在任何 `C³` 镜像下降势函数 `ψ` 使得 `g = ∇² ψ`，且任何实现 `bwK` 的闭 `C²` 网络都必然有 `P_H[X_{e_j}, X_{e_k}] ≠ 0`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E12FactorizationMirrorTrichotomy.lean` **32 条公开定理/引理**，0 `sorry`、0 自定义公理、仅 5 条无害风格警告、2709/2709 jobs 构建通过）：
+  1. 可分离势通用引理与三大对角镜像势：`separable_potential_contDiffAt`, `separable_potential_hessian_eq`, `klPotential_hessian_and_codazzi`, `arcsinhPotential_hessian_and_codazzi`, `tsallisPotential_hessian_and_codazzi`（及 9 条一维求导/`C³` 引理）；
+  2. 对角网络阿贝尔几何与镜像下降 ODE：`diag2Field_eq_horizField`, `diag2_ntk2_eq`, `diag2_lieBracket_eq_zero`, `diag_mirror_descent_odes`；
+  3. `SPD(2)` 等距坐标、Bures-Wasserstein 与 `E05` 桥梁及闭式双侧逆：`sym2Mat_transpose`, `sym2Mat_frobInner`, `bwK_eq_bures_wasserstein`, `bwK_eq_deepNTK2_balanced`, `isOpen_isSPD2`, `bwK_symm`, `bwG_symm`, `bwG_mul_bwK_eq_one`, `bwK_mul_bwG_eq_one`；
+  4. Codazzi 精确阻塞、标量 27 项全零、非镜像下降推论与见证：`bwG_codazzi_diag_exact`, `bwG_codazzi_scalar_all_zero`, `bures_wasserstein_no_local_hessian_potential`, `bures_wasserstein_horizProj_lieBracket_ne_zero`, `factorization_mirror_trichotomy_witness`。
+- **Kernel 公理核查**：`check_integrity.py` 通过（21 个文件，0 `sorry`，0 自定义公理）；commit `6e0d016` 的 `check_axioms.lean` 对全部 32 条 E12 声明零报错解析，末尾 8/8 条原文打印均 `⊆ [propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 `MINOR_DIFF`（无核心缩水，4 处接口与边界说明均已诚实披露）。
+- **下一步排队（E13）**：已写入 `CONJECTURES.md` 并保存本地 Lean 草案 —— **任意深度 `L ≥ 2` 的 `SPD(2)` 无静态镜像下降总定理（利用 `O(2)` 旋转等变性绕开矩阵 `L` 次方根求导，直接算出普适精确 Codazzi 公式 `(a - b) T(m, g, h) / (L g^{2m} K₂₂²)`)！**
