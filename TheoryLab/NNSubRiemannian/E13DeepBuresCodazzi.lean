@@ -397,10 +397,10 @@ private lemma rot2_mul_sym2 (θ x w t : ℝ) :
             Real.sin θ ^ 2 * x + 2 * Real.sin θ * Real.cos θ * w + Real.cos θ ^ 2 * t]] := by
   ext i j
   fin_cases i <;> fin_cases j
-  · simp [rot2, Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply]; ring
-  · simp [rot2, Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply]; ring
-  · simp [rot2, Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply]; ring
-  · simp [rot2, Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply]; ring
+  · simp [rot2, Matrix.mul_apply, Fin.sum_univ_two]; ring
+  · simp [rot2, Matrix.mul_apply, Fin.sum_univ_two]; ring
+  · simp [rot2, Matrix.mul_apply, Fin.sum_univ_two]; ring
+  · simp [rot2, Matrix.mul_apply, Fin.sum_univ_two]; ring
 
 /-- Exact directional derivative `∂₂ K₀₂^{(L)}(diag(g^L, h^L)) = ((m+1) g^{2m} - K₂₂) / (g^L - h^L)`
 obtained via pure `O(2)` rotation equivariance (zero `L`-th root differentiation!). -/
@@ -480,7 +480,7 @@ theorem deep_dK02_e2 (m : ℕ) {g h : ℝ} (hne : g ^ (m + 1) ≠ h ^ (m + 1))
         Matrix.of ![![Real.cos θ ^ 2, -(Real.sin θ * Real.cos θ)],
                     ![-(Real.sin θ * Real.cos θ), Real.sin θ ^ 2]] := by
       ext i j; fin_cases i <;> fin_cases j <;> simp [sym2Mat, hu0, hu1, hu2] <;>
-        (field_simp [hs0]; ring)
+        field_simp [hs0]
     have hstd0 : sym2Mat (stdE 0) = Matrix.of ![![1, 0], ![0, 0]] := by
       ext i j; fin_cases i <;> fin_cases j <;> simp [sym2Mat, stdE]
     have hu_conj : rot2 θ * sym2Mat uθ * (rot2 θ)ᵀ = sym2Mat (stdE 0) := by
@@ -501,7 +501,7 @@ theorem deep_dK02_e2 (m : ℕ) {g h : ℝ} (hne : g ^ (m + 1) ≠ h ^ (m + 1))
     have hpos_inv : Real.sqrt 2 * Real.sin θ * Real.cos θ =
         (Real.sqrt 2)⁻¹ * (2 * Real.sin θ * Real.cos θ) := by
       field_simp [hs0]
-      rw [hs2]
+      rw [hs2]; ring
     have hneg_inv : -Real.sqrt 2 * Real.sin θ * Real.cos θ =
         (Real.sqrt 2)⁻¹ * -(2 * Real.sin θ * Real.cos θ) := by
       calc -Real.sqrt 2 * Real.sin θ * Real.cos θ
@@ -535,7 +535,6 @@ theorem deep_dK02_e2 (m : ℕ) {g h : ℝ} (hne : g ^ (m + 1) ≠ h ^ (m + 1))
         deepSymNTK_conj_orth m (rot2_orth θ) _ _ _,
         deepSymNTK_diag_eq m g h uθ vθ]
     simp only [hu0, hu1, hu2, hv0, hv1, hv2]
-    ring
   have heq := hLHS.unique hRHS
   have hs0 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
   have hsub : a - b ≠ 0 := sub_ne_zero.mpr hne
@@ -667,7 +666,7 @@ theorem deep_codazzi_diag_exact (m : ℕ) {g h : ℝ} (hg : 0 < g) (hh : 0 < h)
       congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M r s) hKg
     simp only [Matrix.mul_apply, Fin.sum_univ_three, hKy_entry, Matrix.one_apply] at hm
     fin_cases r <;> fin_cases s <;>
-      simp only [Fin.isValue, Fin.reduceEq, if_true, zero_mul, add_zero, zero_add] at hm
+      simp only [Fin.isValue, if_true, zero_mul, add_zero, zero_add] at hm
     · exact eq_inv_of_mul_eq_one_right hm
     · exact (mul_eq_zero.mp hm).resolve_left (ne_of_gt hK00_pos)
     · exact (mul_eq_zero.mp hm).resolve_left (ne_of_gt hK00_pos)
