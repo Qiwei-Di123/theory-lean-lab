@@ -21,6 +21,7 @@
 | **E05** | 任意深度 $L$ 层线性网络：相邻不平衡度守恒、WD/差异学习率与平衡态 Gram 幂封闭 ODE | 🟢 已验真 | `MINOR_DIFF` | `E05DeepLinear.lean` |
 | **E06** | 星形开集 Poincaré 逆引理：将 C06 / Prop 3 彻底闭合为 Mirror Descent 双向 `iff`（含非对称与圆环反例） | 🟢 已验真 | `MINOR_DIFF` | `E06PoincareHessian.lean` |
 | **E07** | 优化器旋转平衡与多步收敛：`SGDW` 全局收敛与 `ηλ=1` 震荡、归一化 `√(η/λ)`、SignSGD 径向泄漏与 Muon 极分解保平衡 | 🟢 已验真 | `MINOR_DIFF` | `E07OptimizerEquilibrium.lean` |
+| **E08** | 离散 Muon 精确几何：`1/λ` 谱范数包络、三元优化器标度律、`O(η²)` 抵消与各向异性/两步失衡纯整数反例 | 🟢 已验真 | `MINOR_DIFF` | `E08MuonGeometry.lean` |
 
 ---
 
@@ -586,4 +587,50 @@
   4. 破缺反例、实矩阵极分解与 Muon 保平衡（14 条）：`entrywise_precond_breaks_balance_2x2`, `signsgd_breaks_balance_2x2`, `isSPD_*`, `real_symm_spectral`, `isPolarDecomp_unique`, `exists_isPolarDecomp`, `muon_polar_preserves_balance`, `muon_polar_exists_and_preserves_balance`, `muon_polar_2x2_nondiag_witness`。
 - **Kernel 公理核查**：`check_integrity.py` 通过（15 个文件，0 `sorry`，0 自定义公理）；CI run `51581370649` 全库 **314 条定理/引理**（含 E07 全部 **43/43 条**）`#print axioms` 核验完毕，**0 条非标准公理、0 条 `sorryAx`**（全部 ⊆ `[propext, Classical.choice, Quot.sound]`）。
 - **与原推导有无缩水**：评定为 `MINOR_DIFF`（无伪装或偷换，且已把常曲率轨迹、理想化 SignSGD 与 Muon 各向同性单步边界全部诚实披露并转化为 **E08** 攻击目标！）。
+
+---
+
+## 2026-12-24 · E08 验真卡片：离散 Muon 精确几何（`1/λ` 谱范数包络、三元优化器标度律与各向异性/两步失衡纯整数反例）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（35 条定理/引理 0 `sorry`、0 自定义公理，349/349 全库与 35/35 E08 `#print axioms` 全部通过；诚实标注了 `0 < ηλ ≤ 1` 包络区间、二次型不平衡上界、渐近 `κ` 标度律与代数切向量写法）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E08MuonGeometry.lean`（commit `6de0526`，CI run `51585901709` / job `159439096523`）
+
+### 一句话白话
+彻底拆穿并补齐了 **E07** 留下的 Muon 边界问题，把现代三大优化器的平衡态几何定律一次性锁死：① **任意矩形维度**的离散 MuonWD（只要每步谱范数 $\|P_k\|_{\text{op}} \le 1$ 且 $0 < \eta\lambda \le 1$），都会把权重谱范数严格压进 **$1/\lambda$ 不变球**（同时把失衡度 $C_n$ 的二次型永久封顶在 **$1/\lambda^2$** 以内，绝不爆炸！）；② 与 **SGDW**（$r_* \propto (\eta c/\lambda)^{1/4}$）和 **归一化 SGDW / 切向 Muon**（$r_* \propto (\eta r/\lambda)^{1/2}$）不同，**对齐态 Muon** 严格收敛到 **$1/\lambda$**（**同时摆脱学习率 $\eta$ 和损失曲率 $c$ 依赖**！）；③ 任何方阵极分解 Muon 更新的 **$O(\eta^2)$ 失衡项恒等于 0**（所以 $\eta\lambda = 1$ 无条件归零！），并且**对称各向异性** $W_1=W_2=S, U=U^\top$ 也能永远保平衡；**然而一旦碰到非对称旋转梯度，各向异性立刻撕裂 $C = 0$——甚至从完全各向同性平衡态出发，Muon 第 1 步悄悄破坏各向同性，第 2 步就当场把 $C = 0$ 撞碎！**
+
+### 成立前提（以及被 Lean 逼出来的隐藏假设与边界）
+1. **普适谱范数包络与不平衡度封顶（任意矩形 $m \times n$）**：
+   - `specLe_muon_envelope`、`specLe_muon_invariant_ball`、`specLe_muon_asymptotic`、`frobNorm_muon_envelope` 与 `muon_factorized_imbalance_asymptotic_cap` 不要求方阵、不要求满秩、不要求平衡！
+   - **差异 ①（`MINOR_DIFF`）**：包络定理限定在标准非过冲区间 $0 < \eta\lambda \le 1$（而紧致对齐定理 `muon_aligned_exact` 与切向定理 `muon_tangent_frob_convergence` 覆盖全部 $0 < \eta\lambda < 2$）。
+   - **差异 ②（`MINOR_DIFF`）**：`muon_factorized_imbalance_asymptotic_cap` 证明的是对称二次型上界 $|v^\top C_n v| \le (1/\lambda^2 + \varepsilon)\|v\|_2^2$（对实对称矩阵即谱范数上界，但未单列谱定理等价引理）；`SpecLe` 通过 `specLe_iff_sqrt` 与标准欧氏算子范数严格等价。
+2. **三元优化器平衡标度律（差异 ③）**：`three_way_optimizer_scaling_comparison` 并列给出了精确有限步半径 `rotEqRadius` / `normEqRadius`（含 $(2-\eta\lambda)$），其学习率缩放 $\kappa^{1/4}$ vs $\kappa^{1/2}$ vs $\kappa^0$ 在标准 $\eta\lambda \to 0^+$ 渐近形式下精确成立。
+3. **代数切向量说明（差异 ④）**：`muon_anisotropic_breaks_balance_2x2` 中的 `Cdot = (J Dᵀ + D Jᵀ) - (Jᵀ D + Dᵀ J)` 是精确代数导数（未额外包一层线性轨迹的 `HasDerivAt`）。同时注意 `20` 条无害 tactic 风格 linter 警告（14 条多余 `simp` 参数 + 3 条不可达/空操作 `norm_num`），不影响任何证明严格性。
+
+### 极简具体例子（全部纯整数 / 零根号，已写进 Lean）
+1. **三元优化器缩放对比（当学习率放大 $\kappa = 16$ 倍时，固定 $\lambda, c, r$）**：
+   - **SGDW**（$\propto \kappa^{1/4}$）：均衡半径放大 **$2$ 倍**；
+   - **Normalized-SGDW / 切向 Muon**（$\propto \kappa^{1/2}$）：均衡半径放大 **$4$ 倍**；
+   - **对齐态 Muon**（$= 1/\lambda \propto \kappa^0$）：均衡半径放大 **$1$ 倍（完全纹丝不动！）**。
+2. **对称各向异性保平衡正例（`muon_symm_anisotropic_2x2_witness`）**：取 $W_1 = W_2 = \operatorname{diag}(3, 1)$（奇异值 $3 \neq 1$），对称非对角 $U = \begin{pmatrix}2 & 1 \\ 1 & 2\end{pmatrix}$（$\det U = 3 \neq 0$），则 $G_2 = G_1^\top \implies P_2 = P_1^\top$，对所有 $\eta, \lambda$ 精确保持 **$C' = 0$**！
+3. **各向异性撕裂反例（`muon_anisotropic_breaks_balance_2x2`）**：取 $W_1 = W_2 = \operatorname{diag}(a, b)$（$a, b > 0, C = 0$），旋转梯度 $U = J = \begin{pmatrix}0 & -1 \\ 1 & 0\end{pmatrix}$：
+   - 唯一极分解：$P_1 = P_2 = J$（$S_1 = \operatorname{diag}(b, a), S_2 = \operatorname{diag}(a, b)$ 严格 SPD）；
+   - $O(\eta^2)$ 项 $J J^\top - J^\top J = 0$ 精确抵消；
+   - 精确失衡矩阵：**$C' = 2\eta(1-\eta\lambda)(a - b)\begin{pmatrix}0 & 1 \\ 1 & 0\end{pmatrix} \neq 0$**（只要 $a \neq b, \eta \neq 0, \eta\lambda \neq 1$）！
+4. **从完全各向同性平衡态出发的两步撕裂反例（`muon_2step_breaks_balance_from_isotropic_2x2`）**：
+   - 初始 $W_1^{(0)} = 2 I_2, \; W_2^{(0)} = 2\begin{pmatrix}1 & 0 \\ 0 & -1\end{pmatrix}$：完全各向同性且平衡（$W_1 W_1^\top = W_2^\top W_2 = 4 I_2, \; C_0 = 0$）。
+   - **第 1 步**（$\eta_1=1, \lambda_1=0, U_1 = J$）：$W_1^{(1)} = \begin{pmatrix}2 & -1 \\ -1 & 2\end{pmatrix}, \; W_2^{(1)} = \begin{pmatrix}2 & -1 \\ 1 & -2\end{pmatrix}$，**$C_1 = 0$ 暂时保住**，但 $W_1^{(1)} W_1^{(1)\top} = \begin{pmatrix}5 & -4 \\ -4 & 5\end{pmatrix}$（奇异值分裂为 **$3$ 和 $1$**，各向同性已死！）。
+   - **第 2 步**（$U_2 = \begin{pmatrix}0 & 1 \\ 1 & 0\end{pmatrix}$，任意 $\eta_2, \lambda_2$）：唯一极分解 $P_1^{(1)} = \begin{pmatrix}0 & 1 \\ -1 & 0\end{pmatrix}$ ($S_1=\begin{pmatrix}2&1\\1&2\end{pmatrix}$)、$P_2^{(1)} = \begin{pmatrix}0 & 1 \\ 1 & 0\end{pmatrix}$ ($S_2=\begin{pmatrix}2&-1\\-1&2\end{pmatrix}$)，当场撞出精确失衡：
+     $$C_2 = 4\eta_2(1-\eta_2\lambda_2)\begin{pmatrix}-1 & 0 \\ 0 & 1\end{pmatrix} \neq 0!$$
+     （$\eta_2 = 1, \lambda_2 = 0$ 时就是 $C_2 = \operatorname{diag}(-4, 4)$！证明 E07 的单步保平衡定理绝对不能直接迭代到第 2 步！）
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E08MuonGeometry.lean` **35 条公开定理/引理**，0 `sorry`、0 自定义公理、2705/2705 jobs 构建成功）：
+  1. 普适谱范数与不平衡度封顶：`dotProduct_*`, `SpecLe`, `specLe_iff_sqrt`, `specLe_mono/smul/add/transpose`, `specLe_of_orth_left/right`, `specLe_of_isPolarDecomp`, `specLe_muon_step/envelope/invariant_ball/asymptotic`, `frobNorm*`, `frobNorm_muon_envelope`, `muon_factorized_imbalance_asymptotic_cap`；
+  2. 对齐 vs 切向二分与三元标度律：`muon_aligned_exact`, `muon_aligned_spec_exact`, `muon_tangent_frob_step`, `muon_tangent_frob_convergence`, `three_way_optimizer_scaling_comparison`；
+  3. $O(\eta^2)$ 抵消与对称充分条件：`muon_imbalance_exact_decomp`, `muon_eta_lam_one_preserves_balance`, `isPolarDecomp_transpose`, `muon_polar_symm_preserves_balance`, `muon_symm_anisotropic_2x2_witness`；
+  4. 纯整数 $2\times 2$ 各向异性与两步破缺反例：`muon_anisotropic_breaks_balance_2x2`, `muon_2step_breaks_balance_from_isotropic_2x2`。
+- **Kernel 公理核查**：`check_integrity.py` 通过（16 个文件，0 `sorry`，0 自定义公理）；CI run `51585901709` / job `159439096523` 全库 **349 条定理/引理**（含 E08 全部 **35/35 条**）`#print axioms` 核验完毕，**0 条非标准公理、0 条 `sorryAx`**（全部 ⊆ `[propext, Classical.choice, Quot.sound]`）。
+- **与原推导有无缩水**：评定为 `MINOR_DIFF`（全部核心定理零缩水，4 处边界差异均诚实标注）。
+- **下一步排队（E09）**：已写入 `CONJECTURES.md` —— **任意深度 $L$ 层线性网络和乐与 $\prod O(d_j)$ 规范对称定理（统一推广 C02 + E05）**，并已用精确有理数提前验通了极其惊艳的矩映射伴随恒等式：$\sum_{j=0}^{L-2}\langle M_j, D C_j[Z]\rangle_F = -2\langle Z_M, Z\rangle_F$（由此无须任何满秩假设即可 4 行推出平衡态 $C_j = c_j I \implies Z_{M_s} = 0 \implies Z_M = Z_{M_a}$！）！
+
 
