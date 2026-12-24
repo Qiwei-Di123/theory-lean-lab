@@ -216,8 +216,8 @@ private lemma eulerEpoch_hasTaylor2At_aux
       (w + (2 : ℝ) • fderiv ℝ (sumFields Ys) θ v + (2 : ℝ) • eulerCross Ys θ) := by
   induction Ys generalizing F v w with
   | nil =>
-      simpa only [eulerEpoch, sumFields, eulerCross, add_zero, fderiv_const,
-        Pi.zero_apply, ContinuousLinearMap.zero_apply, smul_zero] using hF
+      simpa only [eulerEpoch, sumFields, eulerCross, add_zero, fderiv_const_apply,
+        ContinuousLinearMap.zero_apply, smul_zero] using hF
   | cons Y rest ih =>
       have hY : DifferentiableAt ℝ Y θ := hYs Y (List.mem_cons_self ..)
       have hrest_diff : ∀ Z ∈ rest, DifferentiableAt ℝ Z θ :=
@@ -283,7 +283,7 @@ theorem eulerDrift_eq_pairBrackets_sub_diagSecond
         fun Z hZ => hYs Z (List.mem_cons_of_mem Y hZ)
       have hS : DifferentiableAt ℝ (sumFields rest) θ := differentiableAt_sumFields hrest_diff
       have ih' := ih hrest_diff
-      have hfd_cons : fderiv ℝ (sumFields (Y :: rest)) θ =
+      have hfd_cons : fderiv ℝ (fun x => Y x + sumFields rest x) θ =
           fderiv ℝ Y θ + fderiv ℝ (sumFields rest) θ :=
         (hY.hasFDerivAt.add hS.hasFDerivAt).fderiv
       unfold eulerDrift at ih' ⊢
@@ -336,6 +336,7 @@ private lemma pairBrackets_append {E : Type*} [NormedAddCommGroup E] [NormedSpac
       have hSB : DifferentiableAt ℝ (sumFields B) θ := differentiableAt_sumFields hB
       simp only [List.cons_append, pairBrackets, sumFields_append]
       rw [ih hrest, lieBracket_add_right hSR hSB,
+        show sumFields (Y :: rest) = fun x => Y x + sumFields rest x from rfl,
         lieBracket_add_left (X := Y) (Y := sumFields rest) hY hSR]
       abel
 
@@ -380,7 +381,7 @@ private lemma diagSecond_reverse {E : Type*} [NormedAddCommGroup E] [NormedSpace
   | nil => rfl
   | cons Y rest ih =>
       rw [List.reverse_cons, diagSecond_append, ih]
-      simp only [diagSecond, add_zero, add_comm]
+      simp only [diagSecond, zero_add, add_comm]
 
 /-- **Random-Order / Symmetric Epoch Cancellation Theorem**:
 averaging a forward epoch `Ys` and its reversed epoch `Ys.reverse` cancels 100% of the pairwise
@@ -473,9 +474,11 @@ private lemma rawCoupling_add_left
     filter_upwards [(hΦ.eventually (by norm_num))] with x hx
     exact horizField_add_costate (hx.differentiableAt (by norm_num)) a₁ a₂
   unfold rawCoupling
-  rw [hev.fderiv_eq,
-    ((differentiableAt_horizField a₁ hΦ).hasFDerivAt.add
-      (differentiableAt_horizField a₂ hΦ).hasFDerivAt).fderiv]
+  have hfd : HasFDerivAt (fun x => horizField Φ a₁ x + horizField Φ a₂ x)
+      (fderiv ℝ (horizField Φ a₁) θ + fderiv ℝ (horizField Φ a₂) θ) θ :=
+    (differentiableAt_horizField a₁ hΦ).hasFDerivAt.add
+      (differentiableAt_horizField a₂ hΦ).hasFDerivAt
+  rw [hev.fderiv_eq, hfd.fderiv]
   rfl
 
 private lemma rawCoupling_smul_left
