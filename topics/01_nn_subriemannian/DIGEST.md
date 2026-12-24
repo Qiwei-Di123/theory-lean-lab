@@ -634,3 +634,46 @@
 - **下一步排队（E09）**：已写入 `CONJECTURES.md` —— **任意深度 $L$ 层线性网络和乐与 $\prod O(d_j)$ 规范对称定理（统一推广 C02 + E05）**，并已用精确有理数提前验通了极其惊艳的矩映射伴随恒等式：$\sum_{j=0}^{L-2}\langle M_j, D C_j[Z]\rangle_F = -2\langle Z_M, Z\rangle_F$（由此无须任何满秩假设即可 4 行推出平衡态 $C_j = c_j I \implies Z_{M_s} = 0 \implies Z_M = Z_{M_a}$！）！
 
 
+
+---
+
+## 2026-12-24 · E09 验真卡片：任意深度 `L` 层线性网络和乐与 `∏ O(d_j)` 规范对称定理（统一推广 C02 + E05）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（38 条定理/引理 0 `sorry`、0 自定义公理，2706/2706 jobs 构建成功；`check_integrity.py` 17 文件通过，`axioms` 步骤全库 387 条声明通过；诚实标注了满秩分解前提与 `L = 4` 非零标量平衡核的反例边界）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E09DeepHolonomy.lean`（commit `cca0875`，CI run `51623186649` / job `159563851397`）
+
+### 一句话白话
+把 **C02**（两层矩阵分解 `W₂W₁` 的李雅普诺夫和乐方程）彻底推广到了**任意深度 `L`、任意矩形宽度**的深线性网络 `Φ(W) = W_{L-1} ⋯ W_0`：① 证明了极其惊艳的**普适矩映射伴随恒等式**——对于任意对称规范矩阵元组 `M = (M_0, …, M_{L-2})` 和任意切向量 `Z`，有 `∑_j ⟨M_j, D C_j[Z]⟩_F = -2 ⟨Z_M, Z⟩_F`；② 推出精确的**耦合三对角李雅普诺夫方程**（`L = 2` 时逐字退化回 C02！）；③ **完全不需要满秩假设**，只要每一层相邻边界都平衡（`C_j = c_j I`），水平梯度流李括号的垂直和乐分量 `Z_M` **必然满足 `Z_{M_s} = 0`、`Z_M = Z_{M_a}`**——也就是说，任意深度的平衡深线性网络里，闭环和乐永远被锁死在纯正交旋转规范群 `∏ O(d_{j+1})` 内部！④ **反过来，一旦某个边界不平衡，三对角耦合就会把失衡“传染”穿过完全平衡的邻居边界**，让邻居也长出非零对称拉伸 `M_{j,s} ≠ 0`！
+
+### 成立前提（以及被 Lean 逼出来的隐藏假设与反例惊喜）
+1. **零满秩核心结论（`balanced_deep_gaugeVec_symPart_eq_zero`）**：
+   - `moment_map_adjoint_identity`、`deepGaugeVec_mem_ker_dRealize`、`deepGaugeVec_frobInner_horizStep`、`deepDImbalance_skew_gauge` 在任意 `CommRing R`、任意深度 `L = m + 1`、任意矩形宽度 `dims` 下**零额外假设**成立。
+   - `deepDImbalance_horizLieBracket_eq_zero`、`deep_lyapunov_energy_identity`、`balanced_deep_gaugeVec_symPart_eq_zero` 在 `ℝ` 上同样**不需要任何满秩假设**：只要 `C_j = c_j I` 且 `D C_j[Z_M] = 0`，就有 `Z_{M_s} = 0` 和 `Z_M = Z_{M_a}`！
+2. **与原推导的两处诚实差异（`MINOR_DIFF`）**：
+   - **差异 ①（满秩条件与瓶颈限制）**：要把**任意**垂直向量 `v ∈ ker DΦ` 唯一写成规范向量 `Z_M`（`deepGauge_eq_ker_dRealize_of_fullRank` / `exists_unique_vertical_gauge_deep_of_fullRank`），需要同时满足左满秩 `hL`（`k < m` 时 `IsUnit (W_k W_kᵀ)`，即行满秩）与右满秩 `hR`（`k > 0` 时 `IsUnit (W_kᵀ W_k)`，即列满秩）。这意味着如果中间层出现“先变宽后变窄”的瓶颈扩张层，无法同时满足 `hL` 和 `hR`；`deep_lyapunov_and_balanced_of_fullRank` 因此直接接收分解 `hdecomp : [X_U, X_V] = Z_M + X_Q`。不过 `balanced_deep_gaugeVec_symPart_eq_zero` 本身零满秩需求，而要推出严格矩阵等式 `M_{j,s} = 0` 只需**单侧**满秩（`hL` 或 `hR` 其一即可）。
+   - **差异 ②（`L = 4` vs `L = 2` 的惊人深度分离反例！）**：在 `C02`（`L = 2`）里，只要 `c ≠ 0` 就能迫使 `M_s = 0`；但在 `L = 4` 时 Lean 逼出了反例 `l4_nonzero_balanced_sym_kernel_counterexample`——取 `1×1` 权重 `W = (0, I, 0, I)`，三条边界的标量失衡度**全部非零** `c = (-1, 1, -1)`，却存在非零对称规范元组 `M = (I, I, 0)` 满足 `Z_M = 0` 且 `D C_j[Z_M] = 0`！也就是说在 `L ≥ 4` 时，`∀ j, c_j ≠ 0` 单独**不足以**强迫 `M_{j,s} = 0`，只有几何结论 `Z_{M_s} = 0` 无条件成立。
+3. **无害警告备注**：CI 日志显示 `E09DeepHolonomy.lean` 有 13 条无害 tactic 风格警告（`unusedSimpArgs`，如未用到的 `mat2_neg`/`Matrix.head_cons`），不影响证明严格性。
+
+### 极简具体例子（全部 `2×2`，纯整数 / 精确有理数，已写进 Lean）
+1. **平衡非标量纯正交和乐（`deep3_balanced_nonscalar_holonomy_witness`）**：
+   取 `W₀ = W₁ = W₂ = diag(2, 1)`（满秩、奇异值 `2 ≠ 1`，且 `C₀ = C₁ = 0`），`U = E₀₀, V = E₀₁ + E₁₀`。三条李括号分量全部非零（例如 `[X_U, X_V]₀ = [[0, 16], [-5, 0]]`），唯一垂直规范分解为纯斜对称旋转 `M₀ = M₁ = [[0, -4], [4, 0]]`（`M_{0,s} = M_{1,s} = 0`），水平分量 `Q = [[0, 3], [3, 0]]`。
+2. **真正独立的 `O(2) × O(2)` 双边界旋转（`deep3_balanced_distinct_O2_witness`）**：
+   同样 `W_k = diag(2, 1)`，改取 `U = E₀₀, V = E₀₁`，得两个**不相等**的纯旋转矩阵 `M₀ = [[0, -16/7], [16/7, 0]] ≠ M₁ = [[0, -12/7], [12/7, 0]]`（`M_s = 0`）。
+3. **非零标量平衡仍纯正交（`deep3_balanced_nonzero_scalar_witness`）**：
+   取 `W₀ = 2I₂, W₁ = W₂ = I₂`（`C₀ = 3I₂, C₁ = 0`），同样得到纯斜对称 `M₀ = [[0, -4/3], [4/3, 0]]`, `M₁ = [[0, -8/3], [8/3, 0]]`（`M_s = 0`）。
+4. **失衡“传染”穿过平衡边界（`deep3_unbalanced_propagates_holonomy_witness`）**：
+   取 `W₀ = diag(2, 1), W₁ = W₂ = I₂`——边界 0 失衡 `C₀ = diag(3, 0)`，**边界 1 却完全平衡 `C₁ = 0`**！在 `U = E₀₀, V = E₀₁ + E₁₀` 下，解得：
+   `M₀ = [[0, -4], [4/3, 0]]`（对称部 `M_{0,s} = [[0, -4/3], [-4/3, 0]] ≠ 0`），
+   `M₁ = [[0, -5], [11/3, 0]]`（对称部 `M_{1,s} = [[0, -2/3], [-2/3, 0]] ≠ 0`）！
+   **即使边界 1 自己完全平衡，邻居边界 0 的失衡依然通过三对角耦合项 `2 W₁ M_{0,s} W₁ᵀ` 传染进边界 1，撕出非零对称伸缩！**
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E09DeepHolonomy.lean` **38 条公开定理/引理**，0 `sorry`、0 自定义公理、2706/2706 jobs 构建通过）：
+  1. 普适规范向量与矩映射伴随：`frobInner_symm`, `deepFrobInner_symm/self_eq_zero`, `deepGaugeVec_add/sub/eq_C02`, `deepDImbalance_add/sub`, `deepGramSum_transpose`, `deepGaugeVec_mem_ker_dRealize`, `deepGaugeVec_frobInner_horizStep`, `moment_map_adjoint_identity`, `deepDImbalance_skew_gauge`；
+  2. 三对角李雅普诺夫方程与能量恒等式：`gaugeSymPart_add_gaugeSkewPart/transpose`, `gaugeSkewPart_transpose`, `deepDImbalance_gauge_lyapunov`, `deepDImbalance_gauge_lyapunov_eq_C02`, `deep_lyapunov_energy_identity`；
+  3. 微积分李括号、`∏ O(d_j)` 平衡定理与 `L = 4` 反例：`suffixProdDeriv_self/step`, `hasDerivAt_deepHorizStep_entry`, `deepDImbalance_horizLieBracket_eq_zero`, `deepDImbalance_vertPart_eq_zero`, `balanced_deep_gaugeVec_symPart_eq_zero`, `deepGaugeVec_injective_of_leftFullRank/rightFullRank`, `balanced_deep_symPart_eq_zero_of_leftFullRank/rightFullRank`, `l4_nonzero_balanced_sym_kernel_counterexample`；
+  4. 零满秩正交分解与满秩主定理：`deepGauge_eq_ker_dRealize_of_fullRank`, `exists_unique_orth_decomp_deep`, `exists_unique_vertical_gauge_deep_of_fullRank`, `deep_lyapunov_and_balanced_of_fullRank`；
+  5. 四个精确 `L = 3` 实例见证：`deep3_balanced_nonscalar_holonomy_witness`, `deep3_balanced_distinct_O2_witness`, `deep3_balanced_nonzero_scalar_witness`, `deep3_unbalanced_propagates_holonomy_witness`。
+- **Kernel 公理核查**：`check_integrity.py` 通过（17 个文件，0 `sorry`，0 自定义公理）；CI run `51623186649` / job `159563851397` 的 `axioms` 步骤 `success`（全库 **387 条声明**，含 E09 全部 **38 条**；commit comment 受 4000 字符尾部截断显示末尾 ~33 条，全部 ⊆ `[propext, Classical.choice, Quot.sound]`，无任何 `sorryAx` 或自定义公理）。
+- **与原推导有无缩水**：评定为 `MINOR_DIFF`（全部核心定理零缩水，反而比原推导更强——无须满秩即锁死 `Z_{M_s} = 0`，并额外发现 `L = 4` 反例与跨平衡边界失衡传染现象）。
+- **下一步排队（E10）**：已写入 `CONJECTURES.md` —— **任意深度 `L` 层线性网络 `S⁺/S⁻` 正交对偶、平衡零和乐漂移定律与各向同性 SGD 深度分离（统一串联 C04 + C05 + E02 + E05 + E09）**！
