@@ -200,12 +200,18 @@ noncomputable def conjSym2CLM (Q : Matrix (Fin 2) (Fin 2) ℝ) :
         have hadd : sym2Mat (u + v) = sym2Mat u + sym2Mat v := by
           ext i j; fin_cases i <;> fin_cases j <;> simp [sym2Mat, add_div]
         rw [hadd, Matrix.mul_add, Matrix.add_mul]
-        ext i; fin_cases i <;> (simp [sym2ToVec, PiLp.add_apply]; ring)
+        ext i; fin_cases i
+        · simp [sym2ToVec, PiLp.add_apply]
+        · simp [sym2ToVec, PiLp.add_apply]
+        · simp [sym2ToVec, PiLp.add_apply]; ring
       map_smul' := fun (c : ℝ) u => by
         have hsm : sym2Mat (c • u) = c • sym2Mat u := by
           ext i j; fin_cases i <;> fin_cases j <;> simp [sym2Mat, mul_div_assoc]
         rw [hsm, Matrix.mul_smul, Matrix.smul_mul]
-        ext i; fin_cases i <;> (simp [sym2ToVec, PiLp.smul_apply, smul_eq_mul]; ring) }
+        ext i; fin_cases i
+        · simp [sym2ToVec, PiLp.smul_apply, smul_eq_mul]
+        · simp [sym2ToVec, PiLp.smul_apply, smul_eq_mul]
+        · simp [sym2ToVec, PiLp.smul_apply, smul_eq_mul]; ring }
 
 lemma sym2Mat_conjSym2CLM (Q : Matrix (Fin 2) (Fin 2) ℝ) (z : EuclideanSpace ℝ (Fin 3)) :
     sym2Mat (conjSym2CLM Q z) = Q * sym2Mat z * Qᵀ := by
@@ -521,7 +527,7 @@ private lemma e15_deepBalancedK_symm (m : ℕ) (z : EuclideanSpace ℝ (Fin 3)) 
       = (((sym2Mat (stdE s))ᵀ * (S2 ^ (m - k.val) * sym2Mat (stdE r) * S2 ^ k.val))ᵀ).trace :=
           (Matrix.trace_transpose _).symm
     _ = (S2 ^ k.val * (sym2Mat (stdE r) * S2 ^ (m - k.val) * sym2Mat (stdE s))).trace := by
-          simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_pow,
+          simp only [Matrix.transpose_mul, Matrix.transpose_pow,
             hS2t, sym2Mat_transpose, Matrix.mul_assoc]
     _ = ((sym2Mat (stdE r) * S2 ^ (m - k.val) * sym2Mat (stdE s)) * S2 ^ k.val).trace :=
           Matrix.trace_mul_comm _ _
@@ -671,18 +677,18 @@ private lemma deepBalancedG_codazzi_conj_orth (m : ℕ) {Q : Matrix (Fin 2) (Fin
     generalize deepBalancedG m (conjSym2CLM Qᵀ x) = G at hgx ⊢
     have h1 : ∑ a : Fin 3, ∑ b : Fin 3, u a * v b * deepBalancedG m x a b =
         dotProduct u.ofLp ((R * G * Rᵀ).mulVec v.ofLp) := by
-      rw [hgx]; simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three]
+      rw [hgx]; simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three]; ring
     have h2 : ∑ p : Fin 3, ∑ q : Fin 3,
         (conjSym2CLM Qᵀ u) p * (conjSym2CLM Qᵀ v) q * G p q =
         dotProduct (Rᵀ.mulVec u.ofLp) (G.mulVec (Rᵀ.mulVec v.ofLp)) := by
       have hu' : (conjSym2CLM Qᵀ u).ofLp = Rᵀ.mulVec u.ofLp := by
-        rw [conjSym2CLM_eq_mulVec, ← orthRep2_transpose hQ1 hQ2]; rfl
+        rw [conjSym2CLM_eq_mulVec, ← orthRep2_transpose hQ1 hQ2]
       have hv' : (conjSym2CLM Qᵀ v).ofLp = Rᵀ.mulVec v.ofLp := by
-        rw [conjSym2CLM_eq_mulVec, ← orthRep2_transpose hQ1 hQ2]; rfl
+        rw [conjSym2CLM_eq_mulVec, ← orthRep2_transpose hQ1 hQ2]
       rw [show (∑ p : Fin 3, ∑ q : Fin 3, (conjSym2CLM Qᵀ u) p * (conjSym2CLM Qᵀ v) q * G p q) =
           ∑ p : Fin 3, ∑ q : Fin 3, (conjSym2CLM Qᵀ u).ofLp p * (conjSym2CLM Qᵀ v).ofLp q * G p q
           from rfl, hu', hv']
-      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three]
+      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three]; ring
     rw [h1, h2, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
       Matrix.dotProduct_mulVec]
     have hvu : Matrix.vecMul u.ofLp R = Rᵀ.mulVec u.ofLp := by
@@ -870,8 +876,8 @@ theorem deep_spd2_all_nonscalar_no_local_hessian {m : ℕ} (hm : 1 ≤ m)
         _ = deepBalancedG m u * Rᵀ := by rw [hR2, Matrix.one_mul]
     rw [show ∑ l : Fin 3, (∑ m' : Fin 3, R l m' * stdE j m') * (R * deepBalancedG m u * Rᵀ) l k =
         ∑ m' : Fin 3, stdE j m' * (Rᵀ * (R * deepBalancedG m u * Rᵀ)) m' k by
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three]]
-    rw [hmul]; simp [Matrix.mul_apply]
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three]; ring]
+    rw [hmul]
   rw [hvm, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc, hR2, Matrix.mul_one]
   have hgsym_u : (deepBalancedG m u)ᵀ = deepBalancedG m u :=
     e15_deepBalancedG_symm m u (deepBalancedK_regular_on_spd2 m hus).2.2.1.self_of_nhds
@@ -1196,7 +1202,7 @@ private lemma block2ToN_mul {n : ℕ} (hn : 2 ≤ n)
       refine Finset.sum_eq_zero fun k _ => ?_
       by_cases hk : k.val < 2
       · simp [hk, hj]
-      · simp [hi, hk]
+      · simp [hk]
   · rw [dif_neg hi]
     rw [Finset.sum_eq_single i]
     · simp only [dif_neg hi, if_true]
@@ -1216,7 +1222,7 @@ private lemma block2ToN_pow {n : ℕ} (hn : 2 ≤ n)
       by_cases hi : i.val < 2 <;> by_cases hj : j.val < 2
       · simp [block2ToN, Matrix.one_apply, Fin.ext_iff, hi, hj]
       · have hne : i ≠ j := fun h => hj (h ▸ hi)
-        simp [block2ToN, Matrix.one_apply, hi, hj, hne]
+        simp [block2ToN, Matrix.one_apply, hi, hne]
       · have hne : i ≠ j := fun h => hi (h ▸ hj)
         simp [block2ToN, Matrix.one_apply, hi, hj, hne]
       · simp [block2ToN, Matrix.one_apply, hi]
@@ -1232,9 +1238,9 @@ private lemma block2ToN_transpose {n : ℕ} (hn : 2 ≤ n)
   by_cases hi : i.val < 2 <;> by_cases hj : j.val < 2
   · simp [hi, hj]
   · have hne : j ≠ i := fun h => hj (h ▸ hi)
-    simp [hi, hj, hne, Ne.symm hne]
+    simp [hi, hj, hne]
   · have hne : j ≠ i := fun h => hi (h ▸ hj)
-    simp [hi, hj, hne, Ne.symm hne]
+    simp [hi, hj, Ne.symm hne]
   · by_cases hij : i = j
     · subst hij; simp [hi]
     · simp [hi, hj, hij, Ne.symm hij]
@@ -1307,23 +1313,18 @@ lemma symMatOfCoord_linEmbed2ToN {n : ℕ} (hn : 2 ≤ n) (u : EuclideanSpace �
   · have hi' : i.val = 0 ∨ i.val = 1 := by omega
     have hj' : j.val = 0 ∨ j.val = 1 := by omega
     rcases hi' with hi0 | hi1 <;> rcases hj' with hj0 | hj1
-    · have hle : i ≤ j := by simp [Fin.le_def, hi0, hj0]
-      have heq : i = j := by ext; omega
-      simp [hi, hj, hi0, hj0, hle, heq, sym2Mat]
+    · have heq : i = j := by ext; omega
+      simp [hj0, heq, sym2Mat]
     · have hle : i ≤ j := by simp [Fin.le_def, hi0, hj1]
       have hne : i ≠ j := by intro h; have := congrArg Fin.val h; omega
-      simp [hi, hj, hi0, hj1, hle, hne, sym2Mat]
+      simp [hi0, hj1, hle, hne, sym2Mat]
     · have hnot : ¬ i ≤ j := by simp [Fin.le_def, hi1, hj0]
-      simp [hi, hj, hi1, hj0, hnot, sym2Mat]
-    · have hle : i ≤ j := by simp [Fin.le_def, hi1, hj1]
-      have heq : i = j := by ext; omega
-      simp [hi, hj, hi1, hj1, hle, heq, sym2Mat]
-  · simp [hi, hj]
-    split_ifs <;> simp_all <;> omega
-  · simp [hi, hj]
-    split_ifs <;> simp_all <;> omega
-  · simp [hi, hj]
-    split_ifs <;> simp_all <;> omega
+      simp [hi1, hj0, hnot, sym2Mat]
+    · have heq : i = j := by ext; omega
+      simp [hj1, heq, sym2Mat]
+  · simp [hi]; split_ifs <;> simp_all
+  · simp [hi]; split_ifs <;> simp_all
+  · simp [hi]; split_ifs <;> simp_all
 
 /-- Diagonal tail vector `diag(0, 0, d_2, ..., d_{n-1})` in `SymCoord n`. -/
 noncomputable def tailVec {n : ℕ} (d : Fin n → ℝ) : SymCoord n :=
@@ -1348,7 +1349,7 @@ lemma symMatOfCoord_linEmbed_add_tail {n : ℕ} (hn : 2 ≤ n)
     by_cases hij : i = j
     · subst hij; simp [hi, hge]
     · by_cases hle : i ≤ j
-      · simp [hi, hij, Ne.symm hij, hle]
+      · simp [hi, hij, hle]
       · simp [hi, hij, Ne.symm hij, hle]
 
 /-- Exact block-diagonal NTK splitting:
@@ -1802,8 +1803,8 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
     simp only [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_three]
     simp only [dotProduct, Matrix.mulVec, stdE, Fin.sum_univ_three] at hinv_eq
     simp_rw [hw₂_coord] at hinv_eq
-    simp_rw [hKsym] at hinv_eq
-    fin_cases a <;> fin_cases b <;> simp at hinv_eq ⊢ <;> linarith
+    fin_cases a <;> fin_cases b <;>
+      (simp at hinv_eq ⊢; simp only [hKsym] at hinv_eq; linarith)
   have hH_eq : H₂ = deepBalancedG m z := by
     calc H₂ = (deepBalancedG m z * deepBalancedK m z) * H₂ := by rw [hgKz, Matrix.one_mul]
       _ = deepBalancedG m z * (deepBalancedK m z * H₂) := by simp only [Matrix.mul_assoc]
