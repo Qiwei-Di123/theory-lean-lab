@@ -84,7 +84,6 @@ theorem hasDerivAt_imbalance_weightDecay
     refine hsum.congr_deriv ?_
     simp only [dW₁, Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply,
       Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, ← Finset.sum_add_distrib]
-    rfl
   have h2 : HasDerivAt (fun τ => ((W₂ τ)ᵀ * W₂ τ) i j)
       ((dW₂ᵀ * W₂ t + (W₂ t)ᵀ * dW₂) i j) t := by
     have hsum := HasDerivAt.fun_sum (u := (Finset.univ : Finset d_out)) fun k _ =>
@@ -92,7 +91,6 @@ theorem hasDerivAt_imbalance_weightDecay
     refine hsum.congr_deriv ?_
     simp only [dW₂, Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply,
       Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, ← Finset.sum_add_distrib]
-    rfl
   refine (h1.sub h2).congr_deriv ?_
   have halg : (dW₁ * (W₁ t)ᵀ + W₁ t * dW₁ᵀ) - (dW₂ᵀ * W₂ t + (W₂ t)ᵀ * dW₂) =
       (-2 * lam) • imbalance (W₁ t) (W₂ t) := by
@@ -215,7 +213,6 @@ theorem hasDerivAt_rescaledImbalance_eq_zero
     refine (hsum.const_mul η₂).congr_deriv ?_
     simp only [dW₁, Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply,
       Matrix.smul_apply, smul_eq_mul, ← Finset.sum_add_distrib]
-    rfl
   have h2 : HasDerivAt (fun τ => η₁ * ((W₂ τ)ᵀ * W₂ τ) i j)
       (η₁ * (dW₂ᵀ * W₂ t + (W₂ t)ᵀ * dW₂) i j) t := by
     have hsum := HasDerivAt.fun_sum (u := (Finset.univ : Finset d_out)) fun k _ =>
@@ -223,11 +220,10 @@ theorem hasDerivAt_rescaledImbalance_eq_zero
     refine (hsum.const_mul η₁).congr_deriv ?_
     simp only [dW₂, Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply,
       Matrix.smul_apply, smul_eq_mul, ← Finset.sum_add_distrib]
-    rfl
   refine (h1.sub h2).congr_deriv ?_
   simp only [dW₁, dW₂, horizStep1, horizStep2, Matrix.transpose_smul, Matrix.transpose_mul,
     Matrix.transpose_transpose, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc,
-    Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+    Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
   ring
 
 /-- Conservation of `rescaledImbalance η₁ η₂` on any open preconnected interval `s ⊆ ℝ`. -/
@@ -267,7 +263,6 @@ theorem hasDerivAt_imbalance_diffLR
     refine hsum.congr_deriv ?_
     simp only [dW₁, Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply,
       Matrix.smul_apply, smul_eq_mul, ← Finset.sum_add_distrib]
-    rfl
   have h2 : HasDerivAt (fun τ => ((W₂ τ)ᵀ * W₂ τ) i j)
       ((dW₂ᵀ * W₂ t + (W₂ t)ᵀ * dW₂) i j) t := by
     have hsum := HasDerivAt.fun_sum (u := (Finset.univ : Finset d_out)) fun k _ =>
@@ -275,11 +270,10 @@ theorem hasDerivAt_imbalance_diffLR
     refine hsum.congr_deriv ?_
     simp only [dW₂, Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply,
       Matrix.smul_apply, smul_eq_mul, ← Finset.sum_add_distrib]
-    rfl
   refine (h1.sub h2).congr_deriv ?_
   simp only [dW₁, dW₂, horizStep1, horizStep2, Matrix.transpose_smul, Matrix.transpose_mul,
     Matrix.transpose_transpose, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc,
-    Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+    Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
   ring
 
 /-- Concrete `2×2` counterexample: with `W₁ = W₂ = U = I₂`, `η₁ = 2, η₂ = 1`, exact initial
@@ -287,13 +281,13 @@ balance `C(0) = 0` is immediately broken (`Ċ(0) = 2 I₂ ≠ 0`), while `C_{2,1
 theorem diffLR_breaks_imbalance_2x2 :
     let W₁ : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun t => (1 + 2 * t) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
     let W₂ : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun t => (1 + t) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
-    let U : Matrix (Fin 2) (Fin 2) ℝ := 1
     imbalance (W₁ 0) (W₂ 0) = 0 ∧
     (∀ i j, HasDerivAt (fun τ => imbalance (W₁ τ) (W₂ τ) i j)
       ((2 : ℝ) * (1 : Matrix (Fin 2) (Fin 2) ℝ) i j) 0) ∧
     (∀ i j, HasDerivAt (fun τ => rescaledImbalance 2 1 (W₁ τ) (W₂ τ) i j) 0 0) ∧
     deriv (fun τ => imbalance (W₁ τ) (W₂ τ) 0 0) 0 = 2 := by
-  intro W₁ W₂ U
+  intro W₁ W₂
+  let U : Matrix (Fin 2) (Fin 2) ℝ := 1
   have hW₁ : ∀ i j, HasDerivAt (fun τ => W₁ τ i j) (2 * horizStep1 (W₂ 0) U i j) 0 := by
     intro i j
     have hd : HasDerivAt (fun τ : ℝ => (1 + 2 * τ) * (1 : Matrix (Fin 2) (Fin 2) ℝ) i j)
@@ -449,7 +443,7 @@ theorem ntk2W_scaleW
   unfold ntk2W
   rw [horizField_scaleW hr hΦ hhom a, horizField_scaleW hr hΦ hhom b]
   have hp : ∀ v : EuclideanSpace ℝ (dW ⊕ dR), projW (scaleW r⁻¹ v) = r⁻¹ • projW v := by
-    intro v; ext x; cases x <;> simp [projW, scaleW]
+    intro v; ext x; cases x <;> simp [projW, scaleW] <;> ring
   rw [hp, hp, inner_smul_left, inner_smul_right, RCLike.conj_to_real]
   ring
 
@@ -491,7 +485,7 @@ theorem rotational_equilibrium_exact
   intro θr W' rstar
   set c := ntk2W Φ θ₀ u u with hc_def
   have hWr_norm : ‖projW θr‖ = r := by
-    have hp : projW θr = r • projW θ₀ := by ext x; cases x <;> simp [θr, projW, scaleW]
+    have hp : projW θr = r • projW θ₀ := by ext x; cases x <;> simp [θr, projW, scaleW] <;> ring
     rw [hp, norm_smul, Real.norm_of_nonneg hr.le, hW₀, mul_one]
   have hden_pos : 0 < lam * (2 - η * lam) := mul_pos hlam (by linarith)
   have hfrac_pos : 0 < η * c / (lam * (2 - η * lam)) := div_pos (mul_pos hη hc) hden_pos
@@ -511,8 +505,9 @@ theorem rotational_equilibrium_exact
     rw [show W' = projW (θr + η • horizField Φ u θr - (η * lam) • projW θr) from rfl,
       hstep, ntk2W_scaleW hr hΦ hhom u u, ← hc_def, hWr_norm, hrstar4]
     have hr_ne : r ≠ 0 := hr.ne'
-    have hden_ne : lam * (2 - η * lam) ≠ 0 := hden_pos.ne'
-    field_simp [hr_ne, hden_ne]
+    have hlam_ne : lam ≠ 0 := hlam.ne'
+    have h2_ne : 2 - η * lam ≠ 0 := by linarith
+    field_simp [hr_ne, hlam_ne, h2_ne]
     ring
   have hfac_pos : 0 < η * lam * (2 - η * lam) / r ^ 2 :=
     div_pos (mul_pos (mul_pos hη hlam) (by linarith)) (sq_pos_of_pos hr)
@@ -563,8 +558,8 @@ theorem rotational_equilibrium_scaling_bounds {η lam c : ℝ}
       _ = η * c / (lam * (2 - η * lam)) := Real.sq_sqrt hfrac_pos.le
   rw [hr4]
   constructor
-  · exact div_le_div_of_nonneg_left (mul_pos hη hc).le hden_pos (by nlinarith)
-  · exact div_le_div_of_nonneg_left (mul_pos hη hc).le hlam (by nlinarith)
+  · exact div_le_div_of_nonneg_left (mul_pos hη hc).le hden_pos (by nlinarith [mul_pos hη hlam])
+  · exact div_le_div_of_nonneg_left (mul_pos hη hc).le hlam (by nlinarith [hηlam, hlam])
 
 /-- Mini-batch expected rotational equilibrium theorem: averaging over costates `u_i` with weights
 `p_i` replaces `c` with `c_eff = ∑ p_i K_W^{(2)}(θ₀)(u_i, u_i)`. -/
@@ -589,7 +584,7 @@ theorem expected_rotational_equilibrium_exact
   intro θr expNormSq rstar
   set ceff := ∑ i : ι, p i * ntk2W Φ θ₀ (u i) (u i) with hceff_def
   have hWr_norm : ‖projW θr‖ = r := by
-    have hp : projW θr = r • projW θ₀ := by ext x; cases x <;> simp [θr, projW, scaleW]
+    have hp : projW θr = r • projW θ₀ := by ext x; cases x <;> simp [θr, projW, scaleW] <;> ring
     rw [hp, norm_smul, Real.norm_of_nonneg hr.le, hW₀, mul_one]
   have hexp_eq : expNormSq = (1 - η * lam) ^ 2 * ‖projW θr‖ ^ 2 + η ^ 2 * (r⁻¹ ^ 2 * ceff) := by
     dsimp only [expNormSq]
@@ -624,8 +619,9 @@ theorem expected_rotational_equilibrium_exact
       (η * lam * (2 - η * lam) / r ^ 2) * (rstar ^ 4 - r ^ 4) := by
     rw [hexp_eq, hWr_norm, hrstar4]
     have hr_ne : r ≠ 0 := hr.ne'
-    have hden_ne : lam * (2 - η * lam) ≠ 0 := hden_pos.ne'
-    field_simp [hr_ne, hden_ne]
+    have hlam_ne : lam ≠ 0 := hlam.ne'
+    have h2_ne : 2 - η * lam ≠ 0 := by linarith
+    field_simp [hr_ne, hlam_ne, h2_ne]
     ring
   have hfac_pos : 0 < η * lam * (2 - η * lam) / r ^ 2 :=
     div_pos (mul_pos (mul_pos hη hlam) (by linarith)) (sq_pos_of_pos hr)
@@ -670,13 +666,18 @@ theorem rmsnormToy_rotational_equilibrium_witness {η lam r : ℝ}
     (r < rstar → ‖projW θr‖ ^ 2 < ‖W'‖ ^ 2) ∧
     (rstar < r → ‖W'‖ ^ 2 < ‖projW θr‖ ^ 2) := by
   intro θ₀ e₂ θr W' rstar
+  have hsc_inl : ∀ (c : ℝ) (x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1)) (i : Fin 2),
+      scaleW c x (Sum.inl i) = c * x (Sum.inl i) := by
+    intro c x i; simp [scaleW, projW]; ring
+  have hsc_inr : ∀ (c : ℝ) (x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1)),
+      scaleW c x (Sum.inr 0) = x (Sum.inr 0) := by
+    intro c x; simp [scaleW, projW]
   have hhom : ∀ c : ℝ, 0 < c → ∀ x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1),
       rmsNormToy (scaleW c x) = rmsNormToy x := by
     intro c hc x
     ext i
-    simp only [rmsNormToy, scaleW, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk,
-      AddHom.coe_mk, PiLp.smul_apply, smul_eq_mul, PiLp.inner_apply, Fin.sum_univ_two,
-      RCLike.inner_apply, conj_trivial]
+    simp only [rmsNormToy, PiLp.smul_apply, smul_eq_mul, PiLp.inner_apply, Fin.sum_univ_two,
+      RCLike.inner_apply, conj_trivial, hsc_inl, hsc_inr]
     have hsum : (c * x (Sum.inl 0)) * (c * x (Sum.inl 0)) +
         (c * x (Sum.inl 1)) * (c * x (Sum.inl 1)) =
         c ^ 2 * (x (Sum.inl 0) * x (Sum.inl 0) + x (Sum.inl 1) * x (Sum.inl 1)) := by ring
@@ -688,11 +689,11 @@ theorem rmsnormToy_rotational_equilibrium_witness {η lam r : ℝ}
       0 < x (Sum.inl 0) ^ 2 + x (Sum.inl 1) ^ 2 → DifferentiableAt ℝ rmsNormToy x := by
     intro x hpos
     have hc0 : DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1) => y (Sum.inl 0)) x :=
-      (EuclideanSpace.proj (Sum.inl 0)).differentiableAt
+      (EuclideanSpace.proj (𝕜 := ℝ) (Sum.inl 0)).differentiableAt
     have hc1 : DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1) => y (Sum.inl 1)) x :=
-      (EuclideanSpace.proj (Sum.inl 1)).differentiableAt
+      (EuclideanSpace.proj (𝕜 := ℝ) (Sum.inl 1)).differentiableAt
     have hcr : DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1) => y (Sum.inr 0)) x :=
-      (EuclideanSpace.proj (Sum.inr 0)).differentiableAt
+      (EuclideanSpace.proj (𝕜 := ℝ) (Sum.inr 0)).differentiableAt
     have hsq : DifferentiableAt ℝ
         (fun y : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1) => y (Sum.inl 0) ^ 2 + y (Sum.inl 1) ^ 2) x :=
       (hc0.pow 2).add (hc1.pow 2)
@@ -721,7 +722,7 @@ theorem rmsnormToy_rotational_equilibrium_witness {η lam r : ℝ}
       x (differentiableAt_pi.mpr hcoord)
   have hθ₀_pos : 0 < θ₀ (Sum.inl 0) ^ 2 + θ₀ (Sum.inl 1) ^ 2 := by simp [θ₀]
   have hθr_pos : 0 < θr (Sum.inl 0) ^ 2 + θr (Sum.inl 1) ^ 2 := by
-    simp only [θr, scaleW, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk, θ₀]
+    simp only [θr, hsc_inl, θ₀]
     positivity
   have hdiff0 := hdiff_at θ₀ hθ₀_pos
   have hdiffr := hdiff_at θr hθr_pos
@@ -867,9 +868,12 @@ theorem fderiv_rmsNormEps_rad {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
     have hsq_rt : Real.sqrt (s + (d : ℝ) * ε) ^ 2 = s + (d : ℝ) * ε := Real.sq_sqrt hden_pos.le
     have hrt_ne : Real.sqrt (s + (d : ℝ) * ε) ≠ 0 := (Real.sqrt_pos.mpr hden_pos).ne'
     have hden_ne : s + (d : ℝ) * ε ≠ 0 := hden_pos.ne'
-    simp only [one_pow, one_mul, mul_one, zero_mul, zero_sub]
+    have h3 : Real.sqrt (s + (d : ℝ) * ε) ^ 3 = (s + (d : ℝ) * ε) * Real.sqrt (s + (d : ℝ) * ε) := by
+      rw [pow_succ, hsq_rt]
+    simp only [Pi.div_apply, id_eq, one_pow, one_mul, mul_one, zero_mul, zero_sub]
     field_simp [hrt_ne, hden_ne]
-    nlinarith [hsq_rt]
+    simp only [h3, hsq_rt]
+    ring
   exact hd1.unique hd2
 
 /-- Strict bounds on the radial leakage factor: `0 < α_ε(v) ≤ 1`, `α_ε(0) = 1`, and for `v ≠ 0`,
@@ -973,7 +977,9 @@ theorem inner_rad_horizField_rmsNormEps
       ((contDiff_rmsNormEps hd hε).contDiffAt.differentiableAt (by norm_num)).hasFDerivAt.comp θ
         extW.hasFDerivAt
     have hfd := (inlCLM.hasFDerivAt.comp θ hrad_in).add inrCLM.hasFDerivAt
-    rw [hfd.fderiv]
+    have hfderiv_eq : fderiv ℝ (fun x => inlCLM (rmsNormEps ε (extW x)) + inrCLM x) θ =
+        inlCLM.comp ((fderiv ℝ (rmsNormEps ε) (extW θ)).comp extW) + inrCLM := hfd.fderiv
+    rw [hfderiv_eq]
     simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.comp_apply]
     have hext_p : extW (projW θ) = w := by ext i; simp [extW, projW, w]
     have hinr_p : inrCLM (projW θ) = 0 := by ext k; cases k <;> simp [inrCLM, projW]
