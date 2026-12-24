@@ -607,6 +607,7 @@ theorem non_symmetric_codazzi_no_hessian :
   rw [← h01, ← h10] at hsym
   simp [g] at hsym
 
+set_option maxHeartbeats 800000 in
 /-- **Necessity of Star-Shaped / Simply-Connected Domain (Strictly Positive-Definite Annulus Counterexample)**:
 On the open annulus `U = {z ∈ ℝ² | 1 < ‖z‖}`, the smooth metric `g(x, y) = 2 I₂ + ∇² θ(x, y)` is:
 1. Symmetric (`g_{ab} = g_{ba}` on `U`);
@@ -807,17 +808,17 @@ theorem annulus_codazzi_pd_no_global_hessian :
       exact HasFDerivAt.fun_sum fun a _ =>
         ((hω_cd a z hz).differentiableAt (by norm_num)).hasFDerivAt.smul_const (stdE a)
     have hsub := hgrad_d.hasFDerivAt.sub hω_vec_fd
-    have hzero : fderiv ℝ (gradient ψ) z - ∑ a : Fin 2, (fderiv ℝ (ω a) z).smulRight (stdE a) = 0 := by
+    let D : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
+      fderiv ℝ (gradient ψ) z - ∑ a : Fin 2, (fderiv ℝ (ω a) z).smulRight (stdE (N := 2) a)
+    have hzero : D = 0 := by
       refine ContinuousLinearMap.ext fun v => ?_
       rw [ContinuousLinearMap.zero_apply, ← euclid_ext_of_stdE v, map_sum]
       refine Finset.sum_eq_zero fun i _ => ?_
       rw [map_smul]
-      have h0 : (fderiv ℝ (gradient ψ) z -
-          ∑ a : Fin 2, (fderiv ℝ (ω a) z).smulRight (stdE a)) (stdE i) = 0 := by
+      have h0 : D (stdE i) = 0 := by
         ext k
-        have hk : inner ℝ (stdE k)
-            ((fderiv ℝ (gradient ψ) z -
-              ∑ a : Fin 2, (fderiv ℝ (ω a) z).smulRight (stdE a)) (stdE i)) = 0 := by
+        have hk : inner ℝ (stdE k) (D (stdE i)) = 0 := by
+          dsimp only [D]
           rw [ContinuousLinearMap.sub_apply, inner_sub_right,
             ContinuousLinearMap.sum_apply, inner_sum]
           have hinner : ∀ a : Fin 2,
@@ -989,7 +990,6 @@ theorem quad_mirror_potential_witness :
         ContinuousLinearMap.smul_apply, ContinuousLinearMap.smul_apply,
         smul_eq_mul, smul_eq_mul, inner_smul_right, inner_smul_right,
         eCoord_stdE, eCoord_stdE, hinner, hinner]
-      ring
     rw [heval i j]
     fin_cases i <;> fin_cases j <;> simp [g]
   refine ⟨hψ_cd, ?_, hhess⟩
