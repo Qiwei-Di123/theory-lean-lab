@@ -10,3 +10,4 @@ import TheoryLab.NNSubRiemannian.E01TwoLayerNonlinear
 import TheoryLab.NNSubRiemannian.E02MiniBatchBCH
 import TheoryLab.NNSubRiemannian.E03TransformerBlock
 import TheoryLab.NNSubRiemannian.E04WeightDecayAndEps
+import TheoryLab.NNSubRiemannian.E05DeepLinear
