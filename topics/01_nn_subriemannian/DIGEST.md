@@ -22,6 +22,11 @@
 | **E06** | 星形开集 Poincaré 逆引理：将 C06 / Prop 3 彻底闭合为 Mirror Descent 双向 `iff`（含非对称与圆环反例） | 🟢 已验真 | `MINOR_DIFF` | `E06PoincareHessian.lean` |
 | **E07** | 优化器旋转平衡与多步收敛：`SGDW` 全局收敛与 `ηλ=1` 震荡、归一化 `√(η/λ)`、SignSGD 径向泄漏与 Muon 极分解保平衡 | 🟢 已验真 | `MINOR_DIFF` | `E07OptimizerEquilibrium.lean` |
 | **E08** | 离散 Muon 精确几何：`1/λ` 谱范数包络、三元优化器标度律、`O(η²)` 抵消与各向异性/两步失衡纯整数反例 | 🟢 已验真 | `MINOR_DIFF` | `E08MuonGeometry.lean` |
+| **E09** | 任意深度 $L$ 层线性网络和乐：矩映射伴随、三对角 Lyapunov 方程与纯 $\prod O(d_j)$ 平衡规范定理（含 `L = 4` 反例） | 🟢 已验真 | `MINOR_DIFF` | `E09DeepHolonomy.lean` |
+| **E10** | 任意深度 $L$ 层 $S^+/S^-$ 正交对偶、平衡零和乐漂移与各向同性 SGD 深度分离（`L = 2` vs `L = 3`） | 🟢 已验真 | `MINOR_DIFF` | `E10DeepNtkHolonomy.lean` |
+| **E11** | 任意深度 $L$ 层平衡态各向同性 SGD 的 U 型层范数漂移、偶数深度中点精确归零与 `L = 2` 几何自平衡 | 🟢 已验真 | `MINOR_DIFF` | `E11DeepIsotropicProfile.lean` |
+| **E12** | 矩阵分解镜像下降三分法：对角 KL / Arcsinh / Tsallis 势函数 vs. `SPD(2)` Bures-Wasserstein Codazzi 阻塞 | 🟢 已验真 | `MINOR_DIFF` | `E12FactorizationMirrorTrichotomy.lean` |
+| **E13** | 任意深度 $L \ge 2$ `SPD(2)` 无静态镜像下降定理（$O(2)$ 旋转等变性与普适 Codazzi 公式） | 🟢 已验真 | `MINOR_DIFF` | `E13DeepBuresCodazzi.lean` |
 
 ---
 
@@ -806,3 +811,42 @@
 - **Kernel 公理核查**：`check_integrity.py` 通过（21 个文件，0 `sorry`，0 自定义公理）；commit `6e0d016` 的 `check_axioms.lean` 对全部 32 条 E12 声明零报错解析，末尾 8/8 条原文打印均 `⊆ [propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 `MINOR_DIFF`（无核心缩水，4 处接口与边界说明均已诚实披露）。
 - **下一步排队（E13）**：已写入 `CONJECTURES.md` 并保存本地 Lean 草案 —— **任意深度 `L ≥ 2` 的 `SPD(2)` 无静态镜像下降总定理（利用 `O(2)` 旋转等变性绕开矩阵 `L` 次方根求导，直接算出普适精确 Codazzi 公式 `(a - b) T(m, g, h) / (L g^{2m} K₂₂²)`)！**
+
+
+---
+
+## 2026-12-24 · E13 验真卡片：任意深度 `L ≥ 2` 的 `SPD(2)` 无静态镜像下降总定理（`O(2)` 旋转等变性与普适 Codazzi 阻塞公式）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（16 条公开定理/引理 0 `sorry`、0 自定义公理，2710/2710 jobs `lake build` 通过，E13 单文件 `42s` 编译、仅 7 条无害 unused-simp-arg 警告；`check_integrity.py` 21 文件通过；**全部 16/16 条 E13 声明均在 `#print axioms` 原文核验为 `[propext, Classical.choice, Quot.sound]`**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E13DeepBuresCodazzi.lean`（commit `108ff2b`，CI run `51662367832` / job `159694475872`）
+
+### 一句话白话
+把 E12 里“两层（`L = 2`）矩阵分解一旦脱离对角线就不再是静态镜像下降”的结论，一口气推到了**任意有限深度 `L = m + 1 ≥ 2`**：只要对称平衡权重 `W = (S, ..., S)` 表示的矩阵 `P = S^L ∈ SPD(2)` 有两个不同的正特征值 `a = g^L ≠ b = h^L`，它对应的逆神经正切度规在 `diag(a, b)` 处就必然撞上精确的 Codazzi 曲率障碍
+$$\partial_2 g_{20} - \partial_0 g_{22} = \frac{(a - b)\,T(m, g, h)}{L\,g^{2m}\,K_{22}(m, g, h)^2},$$
+**对一切深度 `L ≥ 2` 严格非零**（`g > h` 时严格为正，`g < h` 时严格为负，仅在单层欧氏网络 `L = 1` 时为 `0`），从而**不存在任何局部 `C³` 静态镜像下降势函数**，且任何局部实现该 NTK 的闭 `C²` 网络都必然有非零水平李括号 `P_H[X_{e_j}, X_{e_k}] ≠ 0`！证明巧妙地沿 `O(2)` 旋转曲线 `R(θ) diag(g, h) R(θ)ᵀ` 和对角曲线 `diag(g + t, h)` 求导，**完全绕开了矩阵 `L` 次方根求导**！
+
+### 成立前提（以及被 Lean 逼出来的隐藏假设与边界）
+1. **核心代数与求导恒等式零缩水**：
+   - `deepSymNTK_eq_deepNTK2`、`deepSymNTK_conj_orth`（对**整个 `O(2)`** 成立，不止 `SO(2)`）、`deepSymNTK_diag_eq`、`deep_k22_geom_mul`、`deep_diag_diff_factor`、`hasDerivAt_deepK22_g` 对任意 `m : ℕ` 和任意实数 `g, h : ℝ` 成立；
+   - `deep_codazzi_diag_exact` 要求 `g > 0, h > 0, g^L ≠ h^L`，以及局部可微可逆的度规对 `(K, gMet)` 满足 `gMet * K = 1`（在 `y` 的邻域内）与 `K(S^L) = deepSymNTK m S`。
+2. **与原推导的 4 处诚实边界说明（`MINOR_DIFF`）**：
+   - **差异 ①（`L ≥ 3` 规范 `L` 次方根未构造）**：`deep_codazzi_diag_exact` 将 `(K, gMet)` 作为抽象输入（非空性已在 `L = 2` 处由 `e13_l2_matches_bw_nonvacuity` 直接代入 E12 的 `(bwK, bwG)` 严格证明！）；一般 `L ≥ 3` 上 `deepSymRoot` 的 IFT 局部光滑性构造已排入 **E14**。
+   - **差异 ②（`L = 1` 归零的封装）**：`deep_codazzi_diag_sign_and_nonzero` 针对 `L ≥ 2`（`m ≥ 1`）证严格非零及符号律；`L = 1` 归零在 `(2, 1)` 处由 `deep_codazzi_l1_l2_l3_witness` 验真（一般 `g, h` 由 `deep_codazzi_diag_exact` 代入 `m = 0`、`deepT 0 g h = 0` 直接得出）。
+   - **差异 ③（非可积推论前提）**：`deep_horizProj_lieBracket_ne_zero` 取任意经过 `diag(g^L, h^L)` 且局部满足 `ntk2 = K ∘ Φ` 的闭 `C²` 实现 `Φ`。
+   - **差异 ④（`L ≥ 3` 标量点 27 项全零）**：标量矩阵 `P = g^L I₂` 上 27 个 Codazzi 分量全部归零（E12 已证 `L = 2`）已排入 **E14** 一并闭合。
+
+### 极简具体例子（全部 `2×2` 精确有理数，已写进 Lean `deep_codazzi_l1_l2_l3_witness`）
+固定 `g = 2, h = 1`（即 `S = diag(2, 1)`），比较三个深度 `L = 1, 2, 3` 的 Codazzi 曲率障碍 `∂₂ g₂₀ - ∂₀ g₂₂`：
+- **`L = 1`（`m = 0`，`P = diag(2, 1)`，单层欧氏网络）**：`T = 0`，障碍 = **`0`**（精确 Hessian 势 `ψ(z) = ½‖z‖²` 存在！）；
+- **`L = 2`（`m = 1`，`P = diag(4, 1)`，Bures-Wasserstein）**：`T = 1`、`K₂₂ = 4 + 1 = 5`、`a - b = 3`、`L g^{2m} = 8`，障碍 = `3 × 1 / (8 × 25) =` **`3 / 200`**（与 E12 公式 `(a - b) / (2 a (a + b)²) = 3 / (8 × 25)` **逐位精确一致**！）；
+- **`L = 3`（`m = 2`，`P = diag(8, 1)`）**：`T = 1·1·1 + 2·4·1 = 9`、`K₂₂ = 16 + 4 + 1 = 21`、`a - b = 7`、`L g^{2m} = 48`，障碍 = `7 × 9 / (48 × 441) = 63 / 21168 =` **`1 / 336 ≠ 0`**！哪怕只在 `diag(8, 1)` 的极小邻域内，也不存在任何 `C³` 静态镜像势函数！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E13DeepBuresCodazzi.lean` **16 条公开定理/引理**，0 `sorry`、0 自定义公理、仅 7 条无害 unused-simp-arg 警告、2710/2710 jobs 构建通过）：
+  1. `O(2)` 等变平衡 NTK 与对角形式：`deepSymNTK_eq_deepNTK2`, `deepSymNTK_conj_orth`, `deepK22_pos`, `deepT_pos`, `deepSymNTK_diag_eq`；
+  2. 核心多项式因式分解与导数：`deep_k22_geom_mul`, `deep_diag_diff_factor`, `hasDerivAt_deepK22_g`；
+  3. 绕开 `L` 次方根求导的精确一阶偏导：`deep_dK02_e2`, `deep_dK22_e0`；
+  4. 普适 Codazzi 公式、符号律、无镜像势、非可积推论与见证：`deep_codazzi_diag_exact`, `deep_codazzi_diag_sign_and_nonzero`, `deep_no_local_hessian_potential`, `deep_horizProj_lieBracket_ne_zero`, `deep_codazzi_l1_l2_l3_witness`, `e13_l2_matches_bw_nonvacuity`。
+- **Kernel 公理核查**：`check_integrity.py` 通过（21 个文件，0 `sorry`，0 自定义公理）；CI run `51662367832` / job `159694475872` 的 `axioms` 步骤 `success`，**全部 16/16 条 E13 声明均在 `#print axioms` 输出原文中逐条核验为 `[propext, Classical.choice, Quot.sound]`**。
+- **与原推导有无缩水**：评定为 `MINOR_DIFF`（核心公式与符号律零缩水，4 处接口/抽象说明均已诚实披露，且 `L = 2` 与 E12 完美对齐）。
+- **下一步排队（E14）**：已写入 `CONJECTURES.md`（并已在会话草稿中完成零 `sorry` 初稿）—— **任意深度 `L` 次方根 `P ↦ P^{1/L}` 的 IFT 局部光滑构造、标量点 `P = g^L I₂` 的全部 27 个 Codazzi 分量精确归零，以及彻底移除抽象 `(K, gMet)` 假设的无条件 `SPD(2)` 无镜像下降总定理！**
