@@ -563,8 +563,9 @@ theorem diag_mirror_descent_odes
         rw [huv]; ring
       · have huv : u t = -v t := eq_neg_of_add_eq_zero_left h0
         rw [huv] at hp; nlinarith [sq_nonneg (v t)]
+    have hp0 : u t * v t ≠ 0 := ne_of_gt hp
     rw [hsum]
-    field_simp [ne_of_gt hp]
+    exact inv_mul_cancel_left₀ (mul_ne_zero two_ne_zero hp0) (a t)
   · intro c hc hu hv hcb
     have hprod : HasDerivAt (fun s => u s * v s) ((u t ^ 2 + v t ^ 2) * a t) t :=
       (hu.mul hv).congr_deriv (by ring)
@@ -699,27 +700,89 @@ private lemma bw_den_ne_zero {z : EuclideanSpace ℝ (Fin 3)} (hz : isSPD2 z) :
 /-- Exact left inverse `bwG z * bwK z = 1` on all of `SPD(2)`. -/
 theorem bwG_mul_bwK_eq_one {z : EuclideanSpace ℝ (Fin 3)} (hz : isSPD2 z) :
     bwG z * bwK z = 1 := by
-  have hT : z 0 + z 1 ≠ 0 := ne_of_gt (add_pos hz.1 hz.2.1)
-  have hΔ : 2 * z 0 * z 1 - z 2 ^ 2 ≠ 0 := ne_of_gt hz.2.2
-  have hden : 2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (by norm_num) hT) hΔ
+  have hden : 2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2) ≠ 0 := bw_den_ne_zero hz
+  have h1 : ∀ a b c : ℝ, a + b + c = 2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2) →
+      a / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) +
+        b / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) +
+        c / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) = 1 := fun a b c h => by
+    rw [← add_div, ← add_div, h, div_self hden]
+  have h0 : ∀ a b c : ℝ, a + b + c = 0 →
+      a / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) +
+        b / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) +
+        c / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) = 0 := fun a b c h => by
+    rw [← add_div, ← add_div, h, zero_div]
+  have hmul : ∀ (num k : ℝ),
+      num / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) * k =
+        (num * k) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) :=
+    fun num k => div_mul_eq_mul_div num _ k
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [bwG, bwK, Matrix.mul_apply, Fin.sum_univ_three, Matrix.of_apply,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_two,
-      Matrix.one_apply, Fin.isValue, Fin.reduceEq, if_true, if_false] <;>
-    field_simp [hT, hΔ, hden] <;> ring
+  rw [Matrix.mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j
+  · change bwG z 0 0 * bwK z 0 0 + bwG z 0 1 * bwK z 1 0 + bwG z 0 2 * bwK z 2 0 = 1
+    simp only [show bwG z 0 0 = (2 * z 1 * (z 0 + z 1) - z 2 ^ 2) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwG z 0 1 = z 2 ^ 2 / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwG z 0 2 = -(2 * z 1 * z 2) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwK z 0 0 = 2 * z 0 from rfl, show bwK z 1 0 = 0 from rfl, show bwK z 2 0 = z 2 from rfl, hmul]
+    exact h1 _ _ _ (by ring)
+  · change bwG z 0 0 * bwK z 0 1 + bwG z 0 1 * bwK z 1 1 + bwG z 0 2 * bwK z 2 1 = 0
+    simp only [show bwG z 0 0 = (2 * z 1 * (z 0 + z 1) - z 2 ^ 2) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwG z 0 1 = z 2 ^ 2 / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwG z 0 2 = -(2 * z 1 * z 2) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwK z 0 1 = 0 from rfl, show bwK z 1 1 = 2 * z 1 from rfl, show bwK z 2 1 = z 2 from rfl, hmul]
+    exact h0 _ _ _ (by ring)
+  · change bwG z 0 0 * bwK z 0 2 + bwG z 0 1 * bwK z 1 2 + bwG z 0 2 * bwK z 2 2 = 0
+    simp only [show bwG z 0 0 = (2 * z 1 * (z 0 + z 1) - z 2 ^ 2) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwG z 0 1 = z 2 ^ 2 / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwG z 0 2 = -(2 * z 1 * z 2) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwK z 0 2 = z 2 from rfl, show bwK z 1 2 = z 2 from rfl, show bwK z 2 2 = z 0 + z 1 from rfl, hmul]
+    exact h0 _ _ _ (by ring)
+  · change bwG z 1 0 * bwK z 0 0 + bwG z 1 1 * bwK z 1 0 + bwG z 1 2 * bwK z 2 0 = 0
+    simp only [show bwG z 1 0 = z 2 ^ 2 / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwG z 1 1 = (2 * z 0 * (z 0 + z 1) - z 2 ^ 2) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwG z 1 2 = -(2 * z 0 * z 2) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwK z 0 0 = 2 * z 0 from rfl, show bwK z 1 0 = 0 from rfl, show bwK z 2 0 = z 2 from rfl, hmul]
+    exact h0 _ _ _ (by ring)
+  · change bwG z 1 0 * bwK z 0 1 + bwG z 1 1 * bwK z 1 1 + bwG z 1 2 * bwK z 2 1 = 1
+    simp only [show bwG z 1 0 = z 2 ^ 2 / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwG z 1 1 = (2 * z 0 * (z 0 + z 1) - z 2 ^ 2) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwG z 1 2 = -(2 * z 0 * z 2) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwK z 0 1 = 0 from rfl, show bwK z 1 1 = 2 * z 1 from rfl, show bwK z 2 1 = z 2 from rfl, hmul]
+    exact h1 _ _ _ (by ring)
+  · change bwG z 1 0 * bwK z 0 2 + bwG z 1 1 * bwK z 1 2 + bwG z 1 2 * bwK z 2 2 = 0
+    simp only [show bwG z 1 0 = z 2 ^ 2 / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwG z 1 1 = (2 * z 0 * (z 0 + z 1) - z 2 ^ 2) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwG z 1 2 = -(2 * z 0 * z 2) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwK z 0 2 = z 2 from rfl, show bwK z 1 2 = z 2 from rfl, show bwK z 2 2 = z 0 + z 1 from rfl, hmul]
+    exact h0 _ _ _ (by ring)
+  · change bwG z 2 0 * bwK z 0 0 + bwG z 2 1 * bwK z 1 0 + bwG z 2 2 * bwK z 2 0 = 0
+    simp only [show bwG z 2 0 = -(2 * z 1 * z 2) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwG z 2 1 = -(2 * z 0 * z 2) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwG z 2 2 = 4 * z 0 * z 1 / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwK z 0 0 = 2 * z 0 from rfl, show bwK z 1 0 = 0 from rfl, show bwK z 2 0 = z 2 from rfl, hmul]
+    exact h0 _ _ _ (by ring)
+  · change bwG z 2 0 * bwK z 0 1 + bwG z 2 1 * bwK z 1 1 + bwG z 2 2 * bwK z 2 1 = 0
+    simp only [show bwG z 2 0 = -(2 * z 1 * z 2) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwG z 2 1 = -(2 * z 0 * z 2) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwG z 2 2 = 4 * z 0 * z 1 / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwK z 0 1 = 0 from rfl, show bwK z 1 1 = 2 * z 1 from rfl, show bwK z 2 1 = z 2 from rfl, hmul]
+    exact h0 _ _ _ (by ring)
+  · change bwG z 2 0 * bwK z 0 2 + bwG z 2 1 * bwK z 1 2 + bwG z 2 2 * bwK z 2 2 = 1
+    simp only [show bwG z 2 0 = -(2 * z 1 * z 2) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwG z 2 1 = -(2 * z 0 * z 2) / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwG z 2 2 = 4 * z 0 * z 1 / (2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2)) from rfl,
+      show bwK z 0 2 = z 2 from rfl, show bwK z 1 2 = z 2 from rfl, show bwK z 2 2 = z 0 + z 1 from rfl, hmul]
+    exact h1 _ _ _ (by ring)
 
 /-- Exact right inverse `bwK z * bwG z = 1` on all of `SPD(2)`. -/
 theorem bwK_mul_bwG_eq_one {z : EuclideanSpace ℝ (Fin 3)} (hz : isSPD2 z) :
     bwK z * bwG z = 1 := by
   have h := congrArg Matrix.transpose (bwG_mul_bwK_eq_one hz)
-  simpa only [Matrix.transpose_mul, bwK_symm, bwG_symm, Matrix.transpose_one] using h
+  rw [Matrix.transpose_mul, bwK_symm, bwG_symm, Matrix.transpose_one] at h
+  exact h
 
 private lemma differentiableAt_bwK (z : EuclideanSpace ℝ (Fin 3)) (r s : Fin 3) :
     DifferentiableAt ℝ (fun y => bwK y r s) z := by
-  fin_cases r <;> fin_cases s <;>
-    dsimp [bwK]
+  fin_cases r <;> fin_cases s
   · exact (coordProj 0).differentiableAt.const_mul 2
   · exact differentiableAt_const 0
   · exact (coordProj 2).differentiableAt
@@ -745,31 +808,26 @@ private lemma differentiableAt_bwG {z : EuclideanSpace ℝ (Fin 3)} (hz : isSPD2
   have hD : DifferentiableAt ℝ
       (fun y : EuclideanSpace ℝ (Fin 3) => 2 * (y 0 + y 1) * (2 * y 0 * y 1 - y 2 ^ 2)) z :=
     (hT.const_mul 2).mul hΔ
+  have hDinv : DifferentiableAt ℝ
+      (fun y : EuclideanSpace ℝ (Fin 3) => (2 * (y 0 + y 1) * (2 * y 0 * y 1 - y 2 ^ 2))⁻¹) z :=
+    hD.inv hden
   have hdiv : ∀ (f : EuclideanSpace ℝ (Fin 3) → ℝ), DifferentiableAt ℝ f z →
       DifferentiableAt ℝ
         (fun y => f y / (2 * (y 0 + y 1) * (2 * y 0 * y 1 - y 2 ^ 2))) z :=
-    fun _ hf => hf.div hD hden
+    fun _ hf => (hf.mul hDinv).congr_of_eventuallyEq
+      (Filter.Eventually.of_forall fun _ => (div_eq_mul_inv _ _).symm)
   fin_cases r <;> fin_cases s
-  · refine (hdiv (fun y => 2 * y 1 * (y 0 + y 1) - y 2 ^ 2)
-      (((hc1.const_mul 2).mul hT).sub (hc2.pow 2))).congr_of_eventuallyEq ?_
-    exact Filter.Eventually.of_forall fun y => by simp [bwG]
-  · refine (hdiv (fun y => y 2 ^ 2) (hc2.pow 2)).congr_of_eventuallyEq ?_
-    exact Filter.Eventually.of_forall fun y => by simp [bwG]
-  · refine (hdiv (fun y => -(2 * y 1 * y 2)) (((hc1.const_mul 2).mul hc2).neg)).congr_of_eventuallyEq ?_
-    exact Filter.Eventually.of_forall fun y => by simp [bwG]
-  · refine (hdiv (fun y => y 2 ^ 2) (hc2.pow 2)).congr_of_eventuallyEq ?_
-    exact Filter.Eventually.of_forall fun y => by simp [bwG]
-  · refine (hdiv (fun y => 2 * y 0 * (y 0 + y 1) - y 2 ^ 2)
-      (((hc0.const_mul 2).mul hT).sub (hc2.pow 2))).congr_of_eventuallyEq ?_
-    exact Filter.Eventually.of_forall fun y => by simp [bwG]
-  · refine (hdiv (fun y => -(2 * y 0 * y 2)) (((hc0.const_mul 2).mul hc2).neg)).congr_of_eventuallyEq ?_
-    exact Filter.Eventually.of_forall fun y => by simp [bwG]
-  · refine (hdiv (fun y => -(2 * y 1 * y 2)) (((hc1.const_mul 2).mul hc2).neg)).congr_of_eventuallyEq ?_
-    exact Filter.Eventually.of_forall fun y => by simp [bwG]
-  · refine (hdiv (fun y => -(2 * y 0 * y 2)) (((hc0.const_mul 2).mul hc2).neg)).congr_of_eventuallyEq ?_
-    exact Filter.Eventually.of_forall fun y => by simp [bwG]
-  · refine (hdiv (fun y => 4 * y 0 * y 1) ((hc0.const_mul 4).mul hc1)).congr_of_eventuallyEq ?_
-    exact Filter.Eventually.of_forall fun y => by simp [bwG]
+  · exact hdiv (fun y => 2 * y 1 * (y 0 + y 1) - y 2 ^ 2)
+      (((hc1.const_mul 2).mul hT).sub (hc2.pow 2))
+  · exact hdiv (fun y => y 2 ^ 2) (hc2.pow 2)
+  · exact hdiv (fun y => -(2 * y 1 * y 2)) (((hc1.const_mul 2).mul hc2).neg)
+  · exact hdiv (fun y => y 2 ^ 2) (hc2.pow 2)
+  · exact hdiv (fun y => 2 * y 0 * (y 0 + y 1) - y 2 ^ 2)
+      (((hc0.const_mul 2).mul hT).sub (hc2.pow 2))
+  · exact hdiv (fun y => -(2 * y 0 * y 2)) (((hc0.const_mul 2).mul hc2).neg)
+  · exact hdiv (fun y => -(2 * y 1 * y 2)) (((hc1.const_mul 2).mul hc2).neg)
+  · exact hdiv (fun y => -(2 * y 0 * y 2)) (((hc0.const_mul 2).mul hc2).neg)
+  · exact hdiv (fun y => 4 * y 0 * y 1) ((hc0.const_mul 4).mul hc1)
 
 private lemma fderiv_bwK_apply (y : EuclideanSpace ℝ (Fin 3)) (r s b : Fin 3) :
     fderiv ℝ (fun z => bwK z r s) y (stdE b) = bwK (stdE b) r s := by
@@ -815,22 +873,26 @@ theorem bwG_codazzi_diag_exact {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   have hd2 := sum_g_deriv_K_g_eq_neg_deriv_g (differentiableAt_bwK y) (differentiableAt_bwG hy)
     hinv_ev (bwK_mul_bwG_eq_one hy) 2 0 2
   simp_rw [fderiv_bwK_apply] at hd1 hd2
-  rcases bwG_diag_val ha hb with ⟨hg00, hg11, hg22, hg01, hg02, hg10, hg12, hg20, hg21⟩
-  have hval1 : fderiv ℝ (fun z => bwG z 2 0) y (stdE 2) = -(2 * a * (a + b))⁻¹ := by
-    simp [Fin.sum_univ_three, hg20, hg21, hg22, hg00, hg10, bwK, stdE] at hd1
-    have ha0 : a ≠ 0 := ne_of_gt ha
-    have hab : a + b ≠ 0 := ne_of_gt (add_pos ha hb)
-    have h1 : fderiv ℝ (fun z => bwG z 2 0) y (stdE 2) = -((a + b)⁻¹ * (2 * a)⁻¹) := by
-      have : (a + b)⁻¹ * (a⁻¹ * 2⁻¹) = (a + b)⁻¹ * (2 * a)⁻¹ := by ring
-      linarith
-    rw [h1]; field_simp [ha0, hab]
-  have hval2 : fderiv ℝ (fun z => bwG z 2 2) y (stdE 0) = -((a + b) ^ 2)⁻¹ := by
-    simp [Fin.sum_univ_three, hg20, hg21, hg22, hg02, hg12, bwK, stdE] at hd2
-    have hab : a + b ≠ 0 := ne_of_gt (add_pos ha hb)
-    have h2 : fderiv ℝ (fun z => bwG z 2 2) y (stdE 0) = -((a + b)⁻¹ * (a + b)⁻¹) := by
-      have : (a + b)⁻¹ ^ 2 = (a + b)⁻¹ * (a + b)⁻¹ := sq _
-      linarith
-    rw [h2]; field_simp [hab]
+  have hdiag : bwG y 0 0 = (2 * a)⁻¹ ∧ bwG y 1 1 = (2 * b)⁻¹ ∧ bwG y 2 2 = (a + b)⁻¹ ∧
+      bwG y 0 1 = 0 ∧ bwG y 0 2 = 0 ∧ bwG y 1 0 = 0 ∧ bwG y 1 2 = 0 ∧
+      bwG y 2 0 = 0 ∧ bwG y 2 1 = 0 := bwG_diag_val ha hb
+  rcases hdiag with ⟨hg00, _, hg22, _, _, _, hg12, hg20, hg21⟩
+  have hg10 : bwG y 1 0 = 0 := (bwG_diag_val ha hb).2.2.2.2.2.1
+  have hK2 : bwK (stdE 2) 2 0 = 1 := by simp [bwK, stdE]
+  have hK0 : bwK (stdE 0) 2 2 = 1 := by simp [bwK, stdE]
+  have hsum1 : ∑ u : Fin 3, ∑ v : Fin 3, bwG y 2 u * bwK (stdE 2) u v * bwG y v 0 =
+      (a + b)⁻¹ * (2 * a)⁻¹ := by
+    simp only [Fin.sum_univ_three, hg20, hg21, hg22, hg00, hg10, hK2,
+      mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  have hsum2 : ∑ u : Fin 3, ∑ v : Fin 3, bwG y 2 u * bwK (stdE 0) u v * bwG y v 2 =
+      (a + b)⁻¹ * (a + b)⁻¹ := by
+    simp only [Fin.sum_univ_three, hg20, hg21, hg22, hg12, hK0,
+      show bwG y 0 2 = 0 from (bwG_diag_val ha hb).2.2.2.2.1,
+      mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  have hval1 : fderiv ℝ (fun z => bwG z 2 0) y (stdE 2) = -((a + b)⁻¹ * (2 * a)⁻¹) := by
+    linarith [hd1, hsum1]
+  have hval2 : fderiv ℝ (fun z => bwG z 2 2) y (stdE 0) = -((a + b)⁻¹ * (a + b)⁻¹) := by
+    linarith [hd2, hsum2]
   rw [hval1, hval2]
   have ha0 : a ≠ 0 := ne_of_gt ha
   have hab : a + b ≠ 0 := ne_of_gt (add_pos ha hb)
@@ -846,6 +908,29 @@ theorem bwG_codazzi_scalar_all_zero {a : ℝ} (ha : 0 < a) (i j k : Fin 3) :
   have hy : isSPD2 y := by refine ⟨ha, ha, ?_⟩; simp [y]; nlinarith [mul_pos ha ha]
   have hinv_ev : ∀ᶠ z in nhds y, bwG z * bwK z = 1 :=
     Filter.eventually_of_mem (isOpen_isSPD2.mem_nhds hy) fun z hz => bwG_mul_bwK_eq_one hz
+  have hdvals : bwG y 0 0 = (2 * a)⁻¹ ∧ bwG y 1 1 = (2 * a)⁻¹ ∧ bwG y 2 2 = (a + a)⁻¹ ∧
+      bwG y 0 1 = 0 ∧ bwG y 0 2 = 0 ∧ bwG y 1 0 = 0 ∧ bwG y 1 2 = 0 ∧
+      bwG y 2 0 = 0 ∧ bwG y 2 1 = 0 := bwG_diag_val ha ha
+  rcases hdvals with ⟨hg00, hg11, hg22, hg01, hg02, hg10, hg12, hg20, hg21⟩
+  have hdiag : ∀ p : Fin 3, bwG y p p = (2 * a)⁻¹ := by
+    intro p
+    fin_cases p
+    · exact hg00
+    · exact hg11
+    · change bwG y 2 2 = (2 * a)⁻¹
+      rw [hg22, show a + a = 2 * a by ring]
+  have hoff : ∀ p u : Fin 3, p ≠ u → bwG y p u = 0 := by
+    intro p u hpu
+    fin_cases p <;> fin_cases u
+    · exact (hpu rfl).elim
+    · exact hg01
+    · exact hg02
+    · exact hg10
+    · exact (hpu rfl).elim
+    · exact hg12
+    · exact hg20
+    · exact hg21
+    · exact (hpu rfl).elim
   have hval : ∀ p q r : Fin 3,
       fderiv ℝ (fun z => bwG z p r) y (stdE q) =
         -(bwG y p p * bwK (stdE q) p r * bwG y r r) := by
@@ -853,17 +938,20 @@ theorem bwG_codazzi_scalar_all_zero {a : ℝ} (ha : 0 < a) (i j k : Fin 3) :
     have hd := sum_g_deriv_K_g_eq_neg_deriv_g (differentiableAt_bwK y) (differentiableAt_bwG hy)
       hinv_ev (bwK_mul_bwG_eq_one hy) p q r
     simp_rw [fderiv_bwK_apply] at hd
-    rcases bwG_diag_val ha ha with ⟨hg00, hg11, hg22, hg01, hg02, hg10, hg12, hg20, hg21⟩
     have hsum : ∑ u : Fin 3, ∑ v : Fin 3, bwG y p u * bwK (stdE q) u v * bwG y v r =
         bwG y p p * bwK (stdE q) p r * bwG y r r := by
-      fin_cases p <;> fin_cases q <;> fin_cases r <;>
-        simp [Fin.sum_univ_three, hg00, hg11, hg22, hg01, hg02, hg10, hg12, hg20, hg21, bwK, stdE]
+      rw [Finset.sum_eq_single p]
+      · rw [Finset.sum_eq_single r]
+        · intro v _ hvr; rw [hoff v r hvr, mul_zero]
+        · intro hr; exact (hr (Finset.mem_univ r)).elim
+      · intro u _ hup
+        exact Finset.sum_eq_zero fun v _ => by rw [hoff p u hup.symm, zero_mul, zero_mul]
+      · intro hp; exact (hp (Finset.mem_univ p)).elim
     linarith
-  rw [hval i k j, hval i j k]
-  rcases bwG_diag_val ha ha with ⟨hg00, hg11, hg22, _, _, _, _, _, _⟩
-  have ha0 : a ≠ 0 := ne_of_gt ha
-  fin_cases i <;> fin_cases j <;> fin_cases k <;>
-    simp [hg00, hg11, hg22, bwK, stdE] <;> field_simp [ha0] <;> ring
+  rw [hval i k j, hval i j k, hdiag i, hdiag j, hdiag k]
+  have hKsym : bwK (stdE k) i j = bwK (stdE j) i k := by
+    fin_cases i <;> fin_cases j <;> fin_cases k <;> simp [bwK, stdE]
+  rw [hKsym]
 
 /-- **No Local `C³` Mirror-Descent Potential for Bures-Wasserstein on `SPD(2)`**:
 For ANY non-scalar diagonal `P = diag(a, b)` (`a > 0, b > 0, a ≠ b`), NO `C³` scalar potential `ψ`
