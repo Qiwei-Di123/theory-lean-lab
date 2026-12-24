@@ -166,26 +166,29 @@ theorem deepSymNTK_diag_eq (m : ℕ) (g h : ℝ) (u v : EuclideanSpace ℝ (Fin 
             h ^ (2 * (m - k.val)) * g ^ (2 * k.val)) / 2 * u 2 * v 2 := by
     intro k
     rw [hS2, e13_diag_pow, e13_diag_pow]
+    have hdiag_conj : ∀ (c1 c2 d1 d2 : ℝ),
+        Matrix.of ![![c1, 0], ![0, c2]] * sym2Mat v * Matrix.of ![![d1, 0], ![0, d2]] =
+          Matrix.of ![![c1 * d1 * v 0, c1 * d2 * (v 2 / Real.sqrt 2)],
+                      ![c2 * d1 * (v 2 / Real.sqrt 2), c2 * d2 * v 1]] := by
+      intro c1 c2 d1 d2
+      ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [sym2Mat, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+    rw [hdiag_conj]
+    have hg_add : (g ^ 2) ^ (m - k.val) * (g ^ 2) ^ k.val = g ^ (2 * m) := by
+      rw [← pow_mul, ← pow_mul, ← pow_add]; congr 1; omega
+    have hh_add : (h ^ 2) ^ (m - k.val) * (h ^ 2) ^ k.val = h ^ (2 * m) := by
+      rw [← pow_mul, ← pow_mul, ← pow_add]; congr 1; omega
+    rw [hg_add, hh_add, ← pow_mul, ← pow_mul, ← pow_mul, ← pow_mul]
     unfold frobInner
     rw [sym2Mat_transpose, Matrix.trace_fin_two]
     simp only [sym2Mat, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-    have hs : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+      Matrix.cons_val_zero, Matrix.cons_val_one]
     have hs0 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
-    have hgexp : (g ^ 2) ^ (m - k.val) * (g ^ 2) ^ k.val = g ^ (2 * m) := by
-      rw [← pow_mul, ← pow_mul, ← pow_add]
-      congr 1; omega
-    have hhexp : (h ^ 2) ^ (m - k.val) * (h ^ 2) ^ k.val = h ^ (2 * m) := by
-      rw [← pow_mul, ← pow_mul, ← pow_add]
-      congr 1; omega
-    rw [← pow_mul, ← pow_mul, ← pow_mul, ← pow_mul]
+    have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
     field_simp [hs0]
-    have hs2 : Real.sqrt 2 ^ 2 = 2 := by rw [sq, hs]
-    have hg_add : g ^ (2 * (m - k.val)) * g ^ (2 * k.val) = g ^ (2 * m) := by
-      rw [← pow_add]; congr 1; omega
-    have hh_add : h ^ (2 * (m - k.val)) * h ^ (2 * k.val) = h ^ (2 * m) := by
-      rw [← pow_add]; congr 1; omega
-    nlinarith [hs2, hg_add, hh_add]
+    rw [hs2]
+    ring
   unfold deepSymNTK
   simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul]
@@ -280,7 +283,6 @@ theorem deep_diag_diff_factor (m : ℕ) (g h : ℝ) :
           rw [he, pow_add]; ring
         · simp
       rw [hK_rec, hT_rec]
-      have hK := deep_k22_geom_mul m g h
       have hLHS :
           ((m + 1 + 1 : ℕ) : ℝ) * g ^ (2 * (m + 1)) -
               (h ^ 2 * deepK22 m g h + g ^ (2 * (m + 1))) =
@@ -353,9 +355,11 @@ private lemma hasDerivAt_rot2_diag_coords (a b : ℝ) :
     intro θ
     have hs0 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
     ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [sym2Mat, γ, rot2, Matrix.mul_apply, Fin.sum_univ_two] <;>
-      field_simp [hs0] <;> ring
+    fin_cases i <;> fin_cases j
+    · simp [sym2Mat, γ, rot2, Matrix.mul_apply, Fin.sum_univ_two]; ring
+    · simp [sym2Mat, γ, rot2, Matrix.mul_apply, Fin.sum_univ_two]; field_simp [hs0]; ring
+    · simp [sym2Mat, γ, rot2, Matrix.mul_apply, Fin.sum_univ_two]; field_simp [hs0]; ring
+    · simp [sym2Mat, γ, rot2, Matrix.mul_apply, Fin.sum_univ_two]; ring
   have hcos := Real.hasDerivAt_cos (0 : ℝ)
   have hsin := Real.hasDerivAt_sin (0 : ℝ)
   have hc0 : HasDerivAt (fun θ => a * Real.cos θ ^ 2 + b * Real.sin θ ^ 2) 0 0 :=
@@ -449,14 +453,53 @@ theorem deep_dK02_e2 (m : ℕ) {g h : ℝ} (hne : g ^ (m + 1) ≠ h ^ (m + 1))
           Real.cos θ ^ 2 - Real.sin θ ^ 2]
     have hs0 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
     have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+    have hsc : Real.sin θ ^ 2 + Real.cos θ ^ 2 = 1 := Real.sin_sq_add_cos_sq θ
+    have hu_mat : sym2Mat uθ =
+        Matrix.of ![![Real.cos θ ^ 2, -(Real.sin θ * Real.cos θ)],
+                    ![-(Real.sin θ * Real.cos θ), Real.sin θ ^ 2]] := by
+      ext i j; fin_cases i <;> fin_cases j
+      · rfl
+      · change (-Real.sqrt 2 * Real.sin θ * Real.cos θ) / Real.sqrt 2 = -(Real.sin θ * Real.cos θ)
+        field_simp [hs0]
+      · change (-Real.sqrt 2 * Real.sin θ * Real.cos θ) / Real.sqrt 2 = -(Real.sin θ * Real.cos θ)
+        field_simp [hs0]
+      · rfl
     have hu_conj : rot2 θ * sym2Mat uθ * (rot2 θ)ᵀ = sym2Mat (stdE 0) := by
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp [sym2Mat, uθ, rot2, stdE, Matrix.mul_apply, Fin.sum_univ_two] <;>
-        field_simp [hs0] <;> nlinarith [Real.sin_sq_add_cos_sq θ, hs2]
+      rw [hu_mat]
+      ext i j; fin_cases i <;> fin_cases j
+      · simp [sym2Mat, rot2, stdE, Matrix.mul_apply, Fin.sum_univ_two]
+        calc _ = (Real.sin θ ^ 2 + Real.cos θ ^ 2) ^ 2 := by ring
+          _ = 1 := by rw [hsc, one_pow]
+      · simp [sym2Mat, rot2, stdE, Matrix.mul_apply, Fin.sum_univ_two]; ring
+      · simp [sym2Mat, rot2, stdE, Matrix.mul_apply, Fin.sum_univ_two]; ring
+      · simp [sym2Mat, rot2, stdE, Matrix.mul_apply, Fin.sum_univ_two]; ring
+    have hv_mat : sym2Mat vθ = (Real.sqrt 2)⁻¹ •
+        Matrix.of ![![2 * Real.sin θ * Real.cos θ, Real.cos θ ^ 2 - Real.sin θ ^ 2],
+                    ![Real.cos θ ^ 2 - Real.sin θ ^ 2, -(2 * Real.sin θ * Real.cos θ)]] := by
+      ext i j; fin_cases i <;> fin_cases j
+      · change Real.sqrt 2 * Real.sin θ * Real.cos θ =
+          (Real.sqrt 2)⁻¹ * (2 * Real.sin θ * Real.cos θ)
+        field_simp [hs0]; rw [hs2]; ring
+      · change (Real.cos θ ^ 2 - Real.sin θ ^ 2) / Real.sqrt 2 =
+          (Real.sqrt 2)⁻¹ * (Real.cos θ ^ 2 - Real.sin θ ^ 2)
+        ring
+      · change (Real.cos θ ^ 2 - Real.sin θ ^ 2) / Real.sqrt 2 =
+          (Real.sqrt 2)⁻¹ * (Real.cos θ ^ 2 - Real.sin θ ^ 2)
+        ring
+      · change -Real.sqrt 2 * Real.sin θ * Real.cos θ =
+          (Real.sqrt 2)⁻¹ * -(2 * Real.sin θ * Real.cos θ)
+        field_simp [hs0]; rw [hs2]; ring
     have hv_conj : rot2 θ * sym2Mat vθ * (rot2 θ)ᵀ = sym2Mat (stdE 2) := by
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp [sym2Mat, vθ, rot2, stdE, Matrix.mul_apply, Fin.sum_univ_two] <;>
-        field_simp [hs0] <;> nlinarith [Real.sin_sq_add_cos_sq θ, hs2]
+      rw [hv_mat, Matrix.mul_smul, Matrix.smul_mul]
+      ext i j; fin_cases i <;> fin_cases j
+      · simp [sym2Mat, rot2, stdE, Matrix.mul_apply, Fin.sum_univ_two]; ring
+      · simp [sym2Mat, rot2, stdE, Matrix.mul_apply, Fin.sum_univ_two]
+        calc _ = (Real.sqrt 2)⁻¹ * (Real.sin θ ^ 2 + Real.cos θ ^ 2) ^ 2 := by ring
+          _ = (Real.sqrt 2)⁻¹ := by rw [hsc, one_pow, mul_one]
+      · simp [sym2Mat, rot2, stdE, Matrix.mul_apply, Fin.sum_univ_two]
+        calc _ = (Real.sqrt 2)⁻¹ * (Real.sin θ ^ 2 + Real.cos θ ^ 2) ^ 2 := by ring
+          _ = (Real.sqrt 2)⁻¹ := by rw [hsc, one_pow, mul_one]
+      · simp [sym2Mat, rot2, stdE, Matrix.mul_apply, Fin.sum_univ_two]; ring
     rw [heval, ← hu_conj, ← hv_conj,
         deepSymNTK_conj_orth m (rot2_orth θ) _ _ _,
         deepSymNTK_diag_eq m g h uθ vθ]
@@ -465,12 +508,9 @@ theorem deep_dK02_e2 (m : ℕ) {g h : ℝ} (hne : g ^ (m + 1) ≠ h ^ (m + 1))
   have heq := hLHS.unique hRHS
   have hs0 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
   have hsub : a - b ≠ 0 := sub_ne_zero.mpr hne
-  field_simp [hsub]
-  have heq' : (a - b) * fderiv ℝ (fun z => K z 0 2) y (stdE 2) =
-      ((m + 1 : ℕ) : ℝ) * g ^ (2 * m) - deepK22 m g h := by
-    apply mul_left_cancel₀ hs0
-    linarith
-  exact heq'
+  rw [eq_div_iff hsub]
+  apply mul_left_cancel₀ hs0
+  linarith
 
 /-- Exact directional derivative `∂₀ K₂₂^{(L)}(diag(g^L, h^L)) = 2 T(m, g, h) / (L g^{m - 1})`. -/
 theorem deep_dK22_e0 (m : ℕ) {g h : ℝ} (hg : 0 < g)
@@ -523,16 +563,15 @@ theorem deep_dK22_e0 (m : ℕ) {g h : ℝ} (hg : 0 < g)
   have heq := hLHS.unique hRHS
   have hL0 : ((m + 1 : ℕ) : ℝ) ≠ 0 := by positivity
   have hg0 : g ≠ 0 := ne_of_gt hg
-  have hgm1 : g ^ (m - 1) ≠ 0 := ne_of_gt (pow_pos hg _)
   cases m with
   | zero =>
       simp [deepT] at heq ⊢
-      linarith
+      exact heq
   | succ m' =>
       have hgm_eq : g ^ (m' + 1) = g ^ m' * g := pow_succ g m'
       simp only [Nat.add_sub_cancel] at heq ⊢
       rw [hgm_eq] at heq
-      field_simp [hL0, ne_of_gt (pow_pos hg m')]
+      rw [eq_div_iff (mul_ne_zero hL0 (ne_of_gt (pow_pos hg m')))]
       apply mul_left_cancel₀ hg0
       linarith
 
@@ -586,15 +625,15 @@ theorem deep_codazzi_diag_exact (m : ℕ) {g h : ℝ} (hg : 0 < g) (hh : 0 < h)
     have hm := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M r s) hKg
     simp only [Matrix.mul_apply, Fin.sum_univ_three, hKy_entry, Matrix.one_apply] at hm
     fin_cases r <;> fin_cases s <;> simp at hm ⊢
-    · field_simp [ne_of_gt hK00_pos] at hm ⊢; linarith
+    · exact eq_inv_of_mul_eq_one_right hm
     · exact (mul_eq_zero.mp hm).resolve_left (ne_of_gt hK00_pos)
     · exact (mul_eq_zero.mp hm).resolve_left (ne_of_gt hK00_pos)
     · exact (mul_eq_zero.mp hm).resolve_left (ne_of_gt hK11_pos)
-    · field_simp [ne_of_gt hK11_pos] at hm ⊢; linarith
+    · exact eq_inv_of_mul_eq_one_right hm
     · exact (mul_eq_zero.mp hm).resolve_left (ne_of_gt hK11_pos)
     · exact (mul_eq_zero.mp hm).resolve_left (ne_of_gt hK22_pos)
     · exact (mul_eq_zero.mp hm).resolve_left (ne_of_gt hK22_pos)
-    · field_simp [ne_of_gt hK22_pos] at hm ⊢; linarith
+    · exact eq_inv_of_mul_eq_one_right hm
   have hd1 := sum_g_deriv_K_g_eq_neg_deriv_g hK_diff hg_diff hgK hKg 2 2 0
   have hd2 := sum_g_deriv_K_g_eq_neg_deriv_g hK_diff hg_diff hgK hKg 2 0 2
   simp only [Fin.sum_univ_three, hgy_entry] at hd1 hd2
@@ -616,7 +655,7 @@ theorem deep_codazzi_diag_exact (m : ℕ) {g h : ℝ} (hg : 0 < g) (hh : 0 < h)
           simp [Sθ, rot2, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
       have hSθ_pow : Sθ ^ (m + 1) = sym2Mat (γ θ) := by
         rw [mat_conj_orth_pow (rot2_orth θ) (m + 1), e13_diag_pow]
-        exact (hasDerivAt_rot2_diag_coords a b).2.2 θ |>.symm
+        exact ((hasDerivAt_rot2_diag_coords a b).2.2 θ).symm
       have h1 := hK_eq Sθ (γ θ) hSθ_sym hSθ_pow (stdE 2) (stdE 0)
       have h2 := hK_eq Sθ (γ θ) hSθ_sym hSθ_pow (stdE 0) (stdE 2)
       have hd1' : dotProduct (stdE 2) ((K (γ θ)).mulVec (stdE 0)) = K (γ θ) 2 0 := by
@@ -685,26 +724,37 @@ theorem deep_codazzi_diag_exact (m : ℕ) {g h : ℝ} (hg : 0 < g) (hh : 0 < h)
   have hdg22 : fderiv ℝ (fun z => gMet z 2 2) y (stdE 0) =
       -(K22⁻¹ * (2 * deepT m g h / (((m + 1 : ℕ) : ℝ) * g ^ (m - 1))) * K22⁻¹) := by
     rw [hK22_d] at hd2; linarith
-  rw [hdg20, hdg22]
-  field_simp [ne_of_gt hK00_pos, ne_of_gt hK22_pos, hsub_ne, hL_ne, ne_of_gt (pow_pos hg (m - 1))]
-  have halg :
-      -(K22 * (K00 - K22) * (((m + 1 : ℕ) : ℝ) * g ^ (m - 1))) +
-        2 * deepT m g h * (a - b) * K00 =
-      (a - b) * deepT m g h * (((m + 1 : ℕ) : ℝ) * g ^ (m - 1)) := by
-    have hK00_gm : K00 = ((m + 1 : ℕ) : ℝ) * g ^ (m - 1) * a := by
-      rw [show K00 = ((m + 1 : ℕ) : ℝ) * g ^ (2 * m) from rfl]
-      have hga : g ^ (m - 1) * a = g ^ (2 * m) := by
-        cases m with
-        | zero => simp [a]
-        | succ m' =>
-            simp only [Nat.add_sub_cancel]
-            rw [show a = g ^ (m' + 1 + 1) from rfl, ← pow_add]
-            congr 1; omega
-      rw [← hga]; ring
-    rw [hK00_sub, show K22 * ((g ^ 2 - h ^ 2) * deepT m g h) =
-        ((g ^ 2 - h ^ 2) * K22) * deepT m g h by ring, hgeom_ab, hK00_gm]
+  have hK00_gm : K00 = ((m + 1 : ℕ) : ℝ) * g ^ (m - 1) * a := by
+    rw [show K00 = ((m + 1 : ℕ) : ℝ) * g ^ (2 * m) from rfl]
+    have hga : g ^ (m - 1) * a = g ^ (2 * m) := by
+      cases m with
+      | zero => simp [a]
+      | succ m' =>
+          simp only [Nat.add_sub_cancel]
+          rw [show a = g ^ (m' + 1 + 1) from rfl, ← pow_add]
+          congr 1; omega
+    rw [← hga]; ring
+  have hK00_ne : K00 ≠ 0 := ne_of_gt hK00_pos
+  have hK22_ne : K22 ≠ 0 := ne_of_gt hK22_pos
+  have hgm1_ne : g ^ (m - 1) ≠ 0 := ne_of_gt (pow_pos hg (m - 1))
+  have ha_ne : a ≠ 0 := ne_of_gt (pow_pos hg (m + 1))
+  have hterm1 : -(K22⁻¹ * ((K00 - K22) / (a - b)) * K00⁻¹) =
+      -((a + b) * deepT m g h) / (K00 * K22 ^ 2) := by
+    have hnum : K22 * (K00 - K22) = (a - b) * (a + b) * deepT m g h := by
+      rw [hK00_sub]
+      calc K22 * ((g ^ 2 - h ^ 2) * deepT m g h)
+          = ((g ^ 2 - h ^ 2) * K22) * deepT m g h := by ring
+        _ = (a - b) * (a + b) * deepT m g h := by rw [hgeom_ab]
+    field_simp [hK00_ne, hK22_ne, hsub_ne]
+    linear_combination -hnum
+  have hterm2 : -(K22⁻¹ * (2 * deepT m g h / (((m + 1 : ℕ) : ℝ) * g ^ (m - 1))) * K22⁻¹) =
+      -(2 * a * deepT m g h) / (K00 * K22 ^ 2) := by
+    rw [hK00_gm]
+    field_simp [hL_ne, hgm1_ne, ha_ne, hK22_ne]
     ring
-  linarith [halg]
+  rw [hdg20, hdg22, hterm1, hterm2, ← sub_div]
+  congr 1
+  ring
 
 /-- **Sharp Non-Vanishing for ALL Depths `L ≥ 2`**:
 For ANY `m ≥ 1` (`L = m + 1 ≥ 2`) and ANY `g, h > 0` with `g ≠ h`, the Codazzi obstruction is
@@ -821,5 +871,93 @@ theorem deep_codazzi_l1_l2_l3_witness :
   · simp [obs, deepT]
   · simp [obs, deepT, deepK22, Fin.sum_univ_two]; norm_num
   · simp [obs, deepT, deepK22, Fin.sum_univ_two, Fin.sum_univ_three]; norm_num
+
+private def e13CoordProj (i : Fin 3) : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun z => z i
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
+
+private lemma e13_diff_bwK (z : EuclideanSpace ℝ (Fin 3)) (r s : Fin 3) :
+    DifferentiableAt ℝ (fun y => bwK y r s) z := by
+  fin_cases r <;> fin_cases s
+  · exact (e13CoordProj 0).differentiableAt.const_mul 2
+  · exact differentiableAt_const 0
+  · exact (e13CoordProj 2).differentiableAt
+  · exact differentiableAt_const 0
+  · exact (e13CoordProj 1).differentiableAt.const_mul 2
+  · exact (e13CoordProj 2).differentiableAt
+  · exact (e13CoordProj 2).differentiableAt
+  · exact (e13CoordProj 2).differentiableAt
+  · exact (e13CoordProj 0).differentiableAt.add (e13CoordProj 1).differentiableAt
+
+private lemma e13_diff_bwG {z : EuclideanSpace ℝ (Fin 3)} (hz : isSPD2 z) (r s : Fin 3) :
+    DifferentiableAt ℝ (fun y => bwG y r s) z := by
+  rcases hz with ⟨h0, h1, hΔ0⟩
+  have hden : 2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2) ≠ 0 :=
+    ne_of_gt (mul_pos (mul_pos (by norm_num) (add_pos h0 h1)) hΔ0)
+  have hc0 : DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 3) => y 0) z :=
+    (e13CoordProj 0).differentiableAt
+  have hc1 : DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 3) => y 1) z :=
+    (e13CoordProj 1).differentiableAt
+  have hc2 : DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 3) => y 2) z :=
+    (e13CoordProj 2).differentiableAt
+  have hT : DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 3) => y 0 + y 1) z := hc0.add hc1
+  have hΔ : DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 3) => 2 * y 0 * y 1 - y 2 ^ 2) z :=
+    ((hc0.const_mul 2).mul hc1).sub (hc2.pow 2)
+  have hDinv : DifferentiableAt ℝ
+      (fun y : EuclideanSpace ℝ (Fin 3) => (2 * (y 0 + y 1) * (2 * y 0 * y 1 - y 2 ^ 2))⁻¹) z :=
+    ((hT.const_mul 2).mul hΔ).inv hden
+  have hdiv : ∀ (f : EuclideanSpace ℝ (Fin 3) → ℝ), DifferentiableAt ℝ f z →
+      DifferentiableAt ℝ
+        (fun y => f y / (2 * (y 0 + y 1) * (2 * y 0 * y 1 - y 2 ^ 2))) z :=
+    fun _ hf => (hf.mul hDinv).congr_of_eventuallyEq
+      (Filter.Eventually.of_forall fun _ => (div_eq_mul_inv _ _).symm)
+  fin_cases r <;> fin_cases s
+  · exact hdiv (fun y => 2 * y 1 * (y 0 + y 1) - y 2 ^ 2)
+      (((hc1.const_mul 2).mul hT).sub (hc2.pow 2))
+  · exact hdiv (fun y => y 2 ^ 2) (hc2.pow 2)
+  · exact hdiv (fun y => -(2 * y 1 * y 2)) (((hc1.const_mul 2).mul hc2).neg)
+  · exact hdiv (fun y => y 2 ^ 2) (hc2.pow 2)
+  · exact hdiv (fun y => 2 * y 0 * (y 0 + y 1) - y 2 ^ 2)
+      (((hc0.const_mul 2).mul hT).sub (hc2.pow 2))
+  · exact hdiv (fun y => -(2 * y 0 * y 2)) (((hc0.const_mul 2).mul hc2).neg)
+  · exact hdiv (fun y => -(2 * y 1 * y 2)) (((hc1.const_mul 2).mul hc2).neg)
+  · exact hdiv (fun y => -(2 * y 0 * y 2)) (((hc0.const_mul 2).mul hc2).neg)
+  · exact hdiv (fun y => 4 * y 0 * y 1) ((hc0.const_mul 4).mul hc1)
+
+/-- **Non-Vacuity & `E12` Consistency at `L = 2` (`m = 1`)**:
+`E12`'s `(bwK, bwG)` satisfies every hypothesis of `deep_codazzi_diag_exact` at `m = 1`,
+reproducing `E12.bwG_codazzi_diag_exact` identically for all `g, h > 0` with `g ≠ h`. -/
+theorem e13_l2_matches_bw_nonvacuity {g h : ℝ} (hg : 0 < g) (hh : 0 < h) (hne : g ≠ h) :
+    let y : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![g ^ 2, h ^ 2, 0]
+    fderiv ℝ (fun z => bwG z 2 0) y (stdE 2) - fderiv ℝ (fun z => bwG z 2 2) y (stdE 0) =
+      (g ^ 2 - h ^ 2) / (2 * g ^ 2 * (g ^ 2 + h ^ 2) ^ 2) := by
+  intro y
+  have hy : isSPD2 y := ⟨pow_pos hg 2, pow_pos hh 2, by
+    simp [y]; nlinarith [mul_pos (pow_pos hg 2) (pow_pos hh 2)]⟩
+  have hpow_ne : g ^ 2 ≠ h ^ 2 := by
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · exact ne_of_lt (pow_lt_pow_left₀ hlt (le_of_lt hg) (by decide))
+    · exact ne_of_gt (pow_lt_pow_left₀ hgt (le_of_lt hh) (by decide))
+  have hK_eq : ∀ S : Matrix (Fin 2) (Fin 2) ℝ, ∀ z : EuclideanSpace ℝ (Fin 3),
+      Sᵀ = S → S ^ 2 = sym2Mat z →
+      ∀ u v : EuclideanSpace ℝ (Fin 3),
+        dotProduct u ((bwK z).mulVec v) = deepSymNTK 1 S (sym2Mat u) (sym2Mat v) := by
+    intro S z hS hP u v
+    have h1 := (bwK_eq_deepNTK2_balanced S hS z u v (by rwa [sq] at hP)).2
+    have h2 := (deepSymNTK_eq_deepNTK2 1 S hS (sym2Mat u) (sym2Mat v)).2
+    have hW : (![S, S] : DeepWeights 2 (fun _ => 2) ℝ) = fun _ => S := by
+      funext i; fin_cases i <;> rfl
+    rw [hW] at h1
+    exact h1.symm.trans h2
+  have hres := deep_codazzi_diag_exact 1 hg hh hpow_ne
+    (e13_diff_bwK y) (e13_diff_bwG hy)
+    (Filter.eventually_of_mem (isOpen_isSPD2.mem_nhds hy) fun z hz => bwG_mul_bwK_eq_one hz)
+    (bwK_mul_bwG_eq_one hy) hK_eq
+  dsimp only at hres
+  rw [hres]
+  simp [deepT, deepK22, Fin.sum_univ_two]
+  ring
 
 end TheoryLab.NNSubRiemannian
