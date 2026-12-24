@@ -121,8 +121,6 @@ theorem poincare_one_form {N n : ℕ} (hn : 1 ≤ n)
     fun p => y₀ + p.2 • (p.1 - y₀)
   have hγ_cont : Continuous γ :=
     continuous_const.add (continuous_snd.smul (continuous_fst.sub continuous_const))
-  have hγ_c1 : ContDiff ℝ 1 γ :=
-    contDiff_const.add (contDiff_snd.smul (contDiff_fst.sub contDiff_const))
   let F : EuclideanSpace ℝ (Fin N) → ℝ → ℝ :=
     fun x t => ∑ j : Fin N, ω j (γ (x, t)) * (x j - y₀ j)
   have hhasF : ∀ z ∈ U, HasFDerivAt φ (∑ i : Fin N, ω i z • eCoord i) z := by
@@ -130,7 +128,7 @@ theorem poincare_one_form {N n : ℕ} (hn : 1 ≤ n)
     have hsub : ({z} : Set (EuclideanSpace ℝ (Fin N))) ×ˢ Set.Icc (0 : ℝ) 1 ⊆ γ ⁻¹' U := by
       rintro ⟨x, t⟩ ⟨hx, ht⟩
       have hx' : x = z := hx
-      subst hx'
+      rw [hx']
       change y₀ + t • (z - y₀) ∈ U
       have hmem := hstar hz (by linarith [ht.2] : 0 ≤ 1 - t) ht.1 (by ring)
       have heq : (1 - t) • y₀ + t • z = y₀ + t • (z - y₀) := by module
@@ -144,21 +142,97 @@ theorem poincare_one_form {N n : ℕ} (hn : 1 ≤ n)
       intro p hp
       have ht : p.2 ∈ Set.Icc (0 : ℝ) 1 := by simpa [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] using hp.2
       exact huv' ⟨hp.1.1, hIv' ht⟩
-    have hF_c1 : ContDiffOn ℝ 1 (Function.uncurry F) (u ×ˢ Set.uIcc (0 : ℝ) 1) := by
-      change ContDiffOn ℝ 1 (fun p : EuclideanSpace ℝ (Fin N) × ℝ =>
-        ∑ j : Fin N, ω j (γ p) * (eCoord j p.1 - y₀ j)) (u ×ˢ Set.uIcc (0 : ℝ) 1)
-      refine contDiffOn_finset_sum' Finset.univ fun j _ => ?_
-      have h1 : ContDiffOn ℝ 1 (fun p : EuclideanSpace ℝ (Fin N) × ℝ => ω j (γ p))
-          (u ×ˢ Set.uIcc (0 : ℝ) 1) :=
-        (hω_c1 j).comp hγ_c1.contDiffOn hmaps
-      have h2 : ContDiffOn ℝ 1 (fun p : EuclideanSpace ℝ (Fin N) × ℝ => eCoord j p.1 - y₀ j)
-          (u ×ˢ Set.uIcc (0 : ℝ) 1) :=
-        (((eCoord j).contDiff.comp contDiff_fst).sub contDiff_const).contDiffOn
-      exact h1.mul h2
-    have hfd_int := intervalIntegral.hasFDerivAt_integral_of_contDiffOn (μ := MeasureTheory.volume)
-      (hu_open.mem_nhds hzu) hF_c1
+    rcases Metric.isOpen_iff.mp hu_open z hzu with ⟨εF, hεF, hballF⟩
+    let δF : ℝ := εF / 2
+    have hδF : 0 < δF := by linarith
+    have hcbF_sub : ∀ x ∈ Metric.closedBall z δF, x ∈ u := fun x hx =>
+      hballF (lt_of_le_of_lt hx (by dsimp [δF]; linarith))
+    have hcbF_map : ∀ p ∈ Metric.closedBall z δF ×ˢ Set.Icc (0 : ℝ) 1, γ p ∈ U := by
+      intro p hp
+      have ht : p.2 ∈ Set.uIcc (0 : ℝ) 1 := by
+        simpa [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] using hp.2
+      exact hmaps ⟨hcbF_sub p.1 hp.1, ht⟩
+    let F' : EuclideanSpace ℝ (Fin N) → ℝ → (EuclideanSpace ℝ (Fin N) →L[ℝ] ℝ) :=
+      fun x t => ∑ j : Fin N,
+        (ω j (γ (x, t)) • eCoord j + (x j - y₀ j) • (t • fderiv ℝ (ω j) (γ (x, t))))
+    have hF_cont_cb : ContinuousOn (fun p : EuclideanSpace ℝ (Fin N) × ℝ => F p.1 p.2)
+        (Metric.closedBall z δF ×ˢ Set.Icc (0 : ℝ) 1) := by
+      refine continuousOn_finset_sum Finset.univ fun j _ => ?_
+      have h1 : ContinuousOn (fun p : EuclideanSpace ℝ (Fin N) × ℝ => ω j (γ p))
+          (Metric.closedBall z δF ×ˢ Set.Icc (0 : ℝ) 1) :=
+        (hω_cont j).comp hγ_cont.continuousOn hcbF_map
+      have h2 : Continuous (fun p : EuclideanSpace ℝ (Fin N) × ℝ => eCoord j p.1 - y₀ j) :=
+        ((eCoord j).continuous.comp continuous_fst).sub continuous_const
+      exact h1.mul h2.continuousOn
+    have hF'_cont_cb : ContinuousOn (fun p : EuclideanSpace ℝ (Fin N) × ℝ => F' p.1 p.2)
+        (Metric.closedBall z δF ×ˢ Set.Icc (0 : ℝ) 1) := by
+      refine continuousOn_finset_sum Finset.univ fun j _ => ?_
+      have h1 : ContinuousOn (fun p : EuclideanSpace ℝ (Fin N) × ℝ => ω j (γ p))
+          (Metric.closedBall z δF ×ˢ Set.Icc (0 : ℝ) 1) :=
+        (hω_cont j).comp hγ_cont.continuousOn hcbF_map
+      have h2 : ContinuousOn (fun p : EuclideanSpace ℝ (Fin N) × ℝ => fderiv ℝ (ω j) (γ p))
+          (Metric.closedBall z δF ×ˢ Set.Icc (0 : ℝ) 1) :=
+        (hω_fd_cont j).comp hγ_cont.continuousOn hcbF_map
+      have hc : Continuous (fun p : EuclideanSpace ℝ (Fin N) × ℝ => eCoord j p.1 - y₀ j) :=
+        ((eCoord j).continuous.comp continuous_fst).sub continuous_const
+      exact (h1.smul continuousOn_const).add (hc.continuousOn.smul (continuous_snd.continuousOn.smul h2))
+    rcases ((isCompact_closedBall z δF).prod isCompact_Icc).exists_bound_of_continuousOn
+        hF'_cont_cb with ⟨BF, hBF⟩
+    have hF_meas_nhds : ∀ᶠ x in nhds z,
+        MeasureTheory.AEStronglyMeasurable (F x)
+          (MeasureTheory.volume.restrict (Set.uIoc (0 : ℝ) 1)) := by
+      filter_upwards [Metric.ball_mem_nhds z hδF] with x hx
+      have hcx : ContinuousOn (F x) (Set.Icc (0 : ℝ) 1) :=
+        hF_cont_cb.comp (continuous_const.prodMk continuous_id).continuousOn
+          (fun t ht => ⟨Metric.ball_subset_closedBall hx, ht⟩)
+      have hcx' : ContinuousOn (F x) (Set.uIcc (0 : ℝ) 1) := by
+        simpa [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] using hcx
+      rw [Set.uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1)]
+      exact hcx'.intervalIntegrable.1.aestronglyMeasurable
+    have hF_int_z : IntervalIntegrable (F z) MeasureTheory.volume 0 1 := by
+      have hcz : ContinuousOn (F z) (Set.Icc (0 : ℝ) 1) :=
+        hF_cont_cb.comp (continuous_const.prodMk continuous_id).continuousOn
+          (fun t ht => ⟨Metric.mem_closedBall_self hδF.le, ht⟩)
+      exact (by simpa [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] using hcz :
+        ContinuousOn (F z) (Set.uIcc 0 1)).intervalIntegrable
+    have hF'_meas_z : MeasureTheory.AEStronglyMeasurable (F' z)
+        (MeasureTheory.volume.restrict (Set.uIoc (0 : ℝ) 1)) := by
+      have hcz : ContinuousOn (F' z) (Set.Icc (0 : ℝ) 1) :=
+        hF'_cont_cb.comp (continuous_const.prodMk continuous_id).continuousOn
+          (fun t ht => ⟨Metric.mem_closedBall_self hδF.le, ht⟩)
+      have hcz' : ContinuousOn (F' z) (Set.uIcc (0 : ℝ) 1) := by
+        simpa [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] using hcz
+      rw [Set.uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1)]
+      exact hcz'.intervalIntegrable.1.aestronglyMeasurable
+    have hF_fderiv : ∀ᵐ t ∂MeasureTheory.volume, t ∈ Set.uIoc (0 : ℝ) 1 →
+        ∀ x ∈ Metric.ball z δF, HasFDerivAt (fun y => F y t) (F' x t) x := by
+      refine Filter.Eventually.of_forall fun t ht x hx => ?_
+      have ht' : t ∈ Set.Icc (0 : ℝ) 1 :=
+        Set.Ioc_subset_Icc_self (by simpa [Set.uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1)] using ht)
+      have hmemU : γ (x, t) ∈ U := hcbF_map (x, t) ⟨Metric.ball_subset_closedBall hx, ht'⟩
+      refine HasFDerivAt.fun_sum fun j _ => ?_
+      have hγ_x : HasFDerivAt (fun y => γ (y, t)) (t • ContinuousLinearMap.id ℝ _) x :=
+        ((hasFDerivAt_id x).sub_const y₀).const_smul t |>.const_add y₀
+      have hω_x : HasFDerivAt (fun y => ω j (γ (y, t))) (t • fderiv ℝ (ω j) (γ (x, t))) x := by
+        have hc := (hω_diff j _ hmemU).hasFDerivAt.comp x hγ_x
+        convert hc using 1
+        ext v; simp [map_smul]
+      have hcoord_x : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin N) => y j - y₀ j) (eCoord j) x :=
+        (eCoord j).hasFDerivAt.sub_const (y₀ j)
+      exact hω_x.mul hcoord_x
+    have hfd_int := intervalIntegral.hasFDerivAt_integral_of_dominated_of_fderiv_le
+      (μ := MeasureTheory.volume) (a := (0 : ℝ)) (b := (1 : ℝ))
+      (F := F) (F' := F') (bound := fun _ => BF)
+      (Metric.ball_mem_nhds z hδF)
+      hF_meas_nhds hF_int_z hF'_meas_z
+      (Filter.Eventually.of_forall fun t ht x hx => by
+        have ht' : t ∈ Set.Icc (0 : ℝ) 1 :=
+          Set.Ioc_subset_Icc_self (by simpa [Set.uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1)] using ht)
+        exact hBF (x, t) ⟨Metric.ball_subset_closedBall hx, ht'⟩)
+      intervalIntegrable_const
+      hF_fderiv
     set L : EuclideanSpace ℝ (Fin N) →L[ℝ] ℝ :=
-      ∫ t in (0 : ℝ)..1, fderiv ℝ (fun x => F x t) z
+      ∫ t in (0 : ℝ)..1, F' z t
     have hL_eval : ∀ i : Fin N, L (stdE i) = ω i z := by
       intro i
       have hline : HasDerivAt (fun s : ℝ => z + s • stdE i) (stdE i) 0 := by
@@ -413,7 +487,7 @@ theorem poincare_hessian_of_codazzi {N : ℕ}
   rw [hgrad_ev.fderiv_eq, hfd_sum.fderiv, ContinuousLinearMap.sum_apply]
   simp only [ContinuousLinearMap.smulRight_apply, inner_sum, inner_smul_right]
   have hinner : ∀ a : Fin N, inner ℝ (stdE j) (stdE a) = if a = j then (1 : ℝ) else 0 := by
-    intro a; rw [inner_stdE_left]; simp [stdE]
+    intro a; rw [inner_stdE_left]; simp [stdE, eq_comm]
   simp only [hinner, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
   rw [(hφ j).2.2.1 z hz i, hg_symm z hz j i]
 
@@ -530,8 +604,7 @@ theorem non_symmetric_codazzi_no_hessian :
       inner ℝ (stdE 0) (fderiv ℝ (gradient ψ) 0 (stdE 1)) :=
     inner_fderiv_gradient_symm hψ (stdE 0) (stdE 1)
   rw [← h01, ← h10] at hsym
-  have : (1 : ℝ) = 0 := by simpa [g] using hsym
-  norm_num at this
+  simp [g] at hsym
 
 /-- **Necessity of Star-Shaped / Simply-Connected Domain (Strictly Positive-Definite Annulus Counterexample)**:
 On the open annulus `U = {z ∈ ℝ² | 1 < ‖z‖}`, the smooth metric `g(x, y) = 2 I₂ + ∇² θ(x, y)` is:
@@ -596,30 +669,24 @@ theorem annulus_codazzi_pd_no_global_hessian :
       convert h0.add h1 using 1
       ext v; simp [eCoord_apply]; ring
     fin_cases a
-    · have hfd0 : HasFDerivAt (ω 0)
-          ((2 : ℝ) • eCoord 0 +
-            ((r2 z) • (-(eCoord 1)) - (-z 1) • ((2 * z 0) • eCoord 0 + (2 * z 1) • eCoord 1)) /
-              (r2 z ^ 2)) z := by
-        have hlin : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => 2 * x 0)
-            ((2 : ℝ) • eCoord 0) z :=
-          (eCoord 0).hasFDerivAt.const_mul 2
-        have hquot := (eCoord 1).hasFDerivAt.neg.div hr2_fd hne
-        exact hlin.add hquot
+    · have hquot := ((eCoord 1).hasFDerivAt.neg.mul (hr2_fd.inv hne)).congr_of_eventuallyEq
+        (Filter.Eventually.of_forall fun x => by simp [eCoord_apply, div_eq_mul_inv])
+      have hlin : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => 2 * x 0)
+          ((2 : ℝ) • eCoord 0) z :=
+        (eCoord 0).hasFDerivAt.const_mul 2
+      have hfd0 := hlin.add hquot
       rw [hfd0.fderiv]
       fin_cases b <;>
-        simp [g, r2, eCoord_stdE] <;> field_simp [hne] <;> ring
-    · have hfd1 : HasFDerivAt (ω 1)
-          ((2 : ℝ) • eCoord 1 +
-            ((r2 z) • (eCoord 0) - (z 0) • ((2 * z 0) • eCoord 0 + (2 * z 1) • eCoord 1)) /
-              (r2 z ^ 2)) z := by
-        have hlin : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => 2 * x 1)
-            ((2 : ℝ) • eCoord 1) z :=
-          (eCoord 1).hasFDerivAt.const_mul 2
-        have hquot := (eCoord 0).hasFDerivAt.div hr2_fd hne
-        exact hlin.add hquot
+        simp [g, r2, eCoord_stdE, eCoord_apply] <;> field_simp [hne] <;> ring
+    · have hquot := ((eCoord 0).hasFDerivAt.mul (hr2_fd.inv hne)).congr_of_eventuallyEq
+        (Filter.Eventually.of_forall fun x => by simp [eCoord_apply, div_eq_mul_inv])
+      have hlin : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => 2 * x 1)
+          ((2 : ℝ) • eCoord 1) z :=
+        (eCoord 1).hasFDerivAt.const_mul 2
+      have hfd1 := hlin.add hquot
       rw [hfd1.fderiv]
       fin_cases b <;>
-        simp [g, r2, eCoord_stdE] <;> field_simp [hne] <;> ring
+        simp [g, r2, eCoord_stdE, eCoord_apply] <;> field_simp [hne] <;> ring
   have hsymm : ∀ z ∈ U, ∀ a b : Fin 2, g z a b = g z b a := by
     intro z _ a b; fin_cases a <;> fin_cases b <;> rfl
   have hpd : ∀ z ∈ U, ∀ v : EuclideanSpace ℝ (Fin 2),
@@ -638,14 +705,28 @@ theorem annulus_codazzi_pd_no_global_hessian :
       have hA_sq : (2 * z 0 * z 1 * (v 0 ^ 2 - v 1 ^ 2) + 2 * (z 1 ^ 2 - z 0 ^ 2) * v 0 * v 1) ^ 2 ≤
           ((z 0 ^ 2 + z 1 ^ 2) ^ 2 * (v 0 ^ 2 + v 1 ^ 2)) ^ 2 := by
         dsimp [r2] at hr
-        have hr_sq : (z 0 ^ 2 + z 1 ^ 2) ^ 2 ≤ (z 0 ^ 2 + z 1 ^ 2) ^ 4 := by nlinarith
+        have hr_sq1 : 1 ≤ (z 0 ^ 2 + z 1 ^ 2) ^ 2 := by nlinarith
+        have hr_sq : (z 0 ^ 2 + z 1 ^ 2) ^ 2 ≤ (z 0 ^ 2 + z 1 ^ 2) ^ 4 := by
+          nlinarith [hr_sq1, sq_nonneg (z 0 ^ 2 + z 1 ^ 2)]
         have hvv : 0 ≤ (v 0 ^ 2 + v 1 ^ 2) ^ 2 := sq_nonneg _
         nlinarith [hcs, hr_sq, hvv]
       by_contra hlt
       push_neg at hlt
       nlinarith [hM_nonneg, hA_sq, hlt]
-    field_simp [ne_of_gt hpos2]
-    nlinarith [hbound]
+    have hrew :
+        v 0 * (2 + 2 * z 0 * z 1 / (z 0 ^ 2 + z 1 ^ 2) ^ 2) * v 0 +
+          v 0 * ((z 1 ^ 2 - z 0 ^ 2) / (z 0 ^ 2 + z 1 ^ 2) ^ 2) * v 1 +
+          (v 1 * ((z 1 ^ 2 - z 0 ^ 2) / (z 0 ^ 2 + z 1 ^ 2) ^ 2) * v 0 +
+            v 1 * (2 - 2 * z 0 * z 1 / (z 0 ^ 2 + z 1 ^ 2) ^ 2) * v 1) =
+        (2 * (z 0 ^ 2 + z 1 ^ 2) ^ 2 * (v 0 ^ 2 + v 1 ^ 2) +
+          (2 * z 0 * z 1 * (v 0 ^ 2 - v 1 ^ 2) + 2 * (z 1 ^ 2 - z 0 ^ 2) * v 0 * v 1)) /
+            (z 0 ^ 2 + z 1 ^ 2) ^ 2 := by
+      have hne2 : (z 0 ^ 2 + z 1 ^ 2) ^ 2 ≠ 0 := ne_of_gt hpos2
+      field_simp [hne2]
+      ring
+    rw [hrew, le_div_iff₀ hpos2]
+    dsimp [r2]
+    linarith [hbound]
   have hcod : ∀ z ∈ U, ∀ a b c : Fin 2,
       fderiv ℝ (fun x => g x a b) z (stdE c) = fderiv ℝ (fun x => g x a c) z (stdE b) := by
     intro z hz a b c
@@ -657,7 +738,7 @@ theorem annulus_codazzi_pd_no_global_hessian :
       rw [← hω_fd a x hx p]
       have hgr := hasGradientAt_iff_hasFDerivAt.mp hdx.hasGradientAt
       have hev := congrArg (fun L => L (stdE p)) hgr.fderiv
-      simpa only [InnerProductSpace.toDual_apply_apply, real_inner_comm] using hev.symm
+      simpa only [InnerProductSpace.toDual_apply_apply, real_inner_comm] using hev
     have hd_ev : ∀ p q : Fin 2,
         fderiv ℝ (fun x => g x a p) z (stdE q) =
           inner ℝ (stdE p) (fderiv ℝ (gradient (ω a)) z (stdE q)) := by
@@ -808,14 +889,22 @@ theorem quad_mirror_potential_witness :
     intro z
     have hp0 : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => x 0 ^ 2 / 2 + x 0 ^ 4 / 4)
         ((z 0 + z 0 ^ 3) • eCoord 0) z := by
-      have h2 := ((eCoord 0).hasFDerivAt.pow 2).div_const 2
-      have h4 := ((eCoord 0).hasFDerivAt.pow 4).div_const 4
+      have h2 := ((eCoord 0).hasFDerivAt.pow 2).const_mul ((2 : ℝ)⁻¹)
+      have h4 := ((eCoord 0).hasFDerivAt.pow 4).const_mul ((4 : ℝ)⁻¹)
+      have hfun : (fun x : EuclideanSpace ℝ (Fin 2) => x 0 ^ 2 / 2 + x 0 ^ 4 / 4) =
+          fun x => (2 : ℝ)⁻¹ * (eCoord 0 x ^ 2) + (4 : ℝ)⁻¹ * (eCoord 0 x ^ 4) := by
+        funext x; simp [eCoord_apply]; ring
+      rw [hfun]
       convert h2.add h4 using 1
       ext v; simp [eCoord_apply]; ring
     have hp1 : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => x 1 ^ 2 / 2 + x 1 ^ 4 / 4)
         ((z 1 + z 1 ^ 3) • eCoord 1) z := by
-      have h2 := ((eCoord 1).hasFDerivAt.pow 2).div_const 2
-      have h4 := ((eCoord 1).hasFDerivAt.pow 4).div_const 4
+      have h2 := ((eCoord 1).hasFDerivAt.pow 2).const_mul ((2 : ℝ)⁻¹)
+      have h4 := ((eCoord 1).hasFDerivAt.pow 4).const_mul ((4 : ℝ)⁻¹)
+      have hfun : (fun x : EuclideanSpace ℝ (Fin 2) => x 1 ^ 2 / 2 + x 1 ^ 4 / 4) =
+          fun x => (2 : ℝ)⁻¹ * (eCoord 1 x ^ 2) + (4 : ℝ)⁻¹ * (eCoord 1 x ^ 4) := by
+        funext x; simp [eCoord_apply]; ring
+      rw [hfun]
       convert h2.add h4 using 1
       ext v; simp [eCoord_apply]; ring
     have hsum : HasFDerivAt ψ (∑ i : Fin 2, (z i + z i ^ 3) • eCoord i) z := by
@@ -825,7 +914,6 @@ theorem quad_mirror_potential_witness :
       exact hp0.add hp1
     rw [(hasGradientAt_of_hasFDerivAt_coords hsum).gradient]
     rw [← euclid_ext_of_stdE (WithLp.toLp 2 fun i => z i + z i ^ 3), Fin.sum_univ_two]
-    rfl
   have hhess : ∀ z : EuclideanSpace ℝ (Fin 2), ∀ i j : Fin 2,
       g z i j = inner ℝ (stdE j) (fderiv ℝ (gradient ψ) z (stdE i)) := by
     intro z i j
