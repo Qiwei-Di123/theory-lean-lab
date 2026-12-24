@@ -1098,7 +1098,9 @@ theorem l2_balanced_closure_paradox_witness :
       change (2⁻¹ : ℝ) •
           (Matrix.of ![![0, 1], ![1, 0]] + (Matrix.of ![![0, 1], ![1, 0]])ᵀ) =
         Matrix.of ![![0, 1], ![1, 0]]
-      ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.transpose_apply] <;> norm_num
+      dsimp only [dims]
+      rw [e10_mat2_transpose]
+      ext i j; fin_cases i <;> fin_cases j <;> simp <;> norm_num
     rw [hsym, e10_frob_mat2]
     norm_num
   refine ⟨hbal, hDelta, hderiv, ?_⟩
@@ -1155,7 +1157,9 @@ theorem l2_unbalanced_holonomy_ntk_shift_witness :
     change (2⁻¹ : ℝ) •
         (Matrix.of ![![0, -3 / 2], ![3 / 5, 0]] + (Matrix.of ![![0, -3 / 2], ![3 / 5, 0]])ᵀ) =
       Matrix.of ![![0, -9 / 20], ![-9 / 20, 0]]
-    ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.transpose_apply] <;> norm_num
+    dsimp only [dims]
+    rw [e10_mat2_transpose]
+    ext i j; fin_cases i <;> fin_cases j <;> simp <;> norm_num
   refine ⟨hdecomp, ?_, ?_, ?_⟩
   · rw [deepNTK2Deriv_gaugeVec_eq_moment, Fin.sum_univ_one, hMsym]
     have hXU := e10_horizStep_L2_eq W U
@@ -1279,12 +1283,16 @@ theorem l3_unbalanced_self_ntk_holonomy_witness :
     change (2⁻¹ : ℝ) •
         (Matrix.of ![![0, -4], ![4 / 3, 0]] + (Matrix.of ![![0, -4], ![4 / 3, 0]])ᵀ) =
       Matrix.of ![![0, -4 / 3], ![-4 / 3, 0]]
-    ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.transpose_apply] <;> norm_num
+    dsimp only [dims]
+    rw [e10_mat2_transpose]
+    ext i j; fin_cases i <;> fin_cases j <;> simp <;> norm_num
   have hMs1 : gaugeSymPart M 1 = Matrix.of ![![0, -2 / 3], ![-2 / 3, 0]] := by
     change (2⁻¹ : ℝ) •
         (Matrix.of ![![0, -5], ![11 / 3, 0]] + (Matrix.of ![![0, -5], ![11 / 3, 0]])ᵀ) =
       Matrix.of ![![0, -2 / 3], ![-2 / 3, 0]]
-    ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.transpose_apply] <;> norm_num
+    dsimp only [dims]
+    rw [e10_mat2_transpose]
+    ext i j; fin_cases i <;> fin_cases j <;> simp <;> norm_num
   refine ⟨hC0, hC1, hdecomp, ?_, ?_⟩
   · rw [deepNTK2Deriv_gaugeVec_eq_moment, Fin.sum_univ_two, hMs0, hMs1]
     have hXA := e10_horizStep_L3_eq W A
