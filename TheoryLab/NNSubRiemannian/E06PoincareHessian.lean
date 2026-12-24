@@ -337,6 +337,7 @@ theorem poincare_one_form {N n : ℕ} (hn : 1 ≤ n)
         refine (HasDerivAt.fun_sum hterm).congr_deriv ?_
         rw [Finset.sum_add_distrib]
         simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+        dsimp only [G']
         rw [Finset.mul_sum]
         have hswap : ∑ j : Fin N, t * fderiv ℝ (ω j) (γ (z + s • stdE i, t)) (stdE i) *
               ((z + s • stdE i) j - y₀ j) =
@@ -366,7 +367,7 @@ theorem poincare_one_form {N n : ℕ} (hn : 1 ≤ n)
       have hparam := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
         (μ := MeasureTheory.volume) (a := (0 : ℝ)) (b := (1 : ℝ))
         (F := G) (F' := G') (bound := fun _ => B)
-        (Metric.ball_mem_nhds (0 : ℝ) hδ)
+        hδ
         hG_meas hG_int0 hG'_meas0
         (Filter.Eventually.of_forall fun t ht s hs => by
           have ht' : t ∈ Set.Icc (0 : ℝ) 1 :=
@@ -789,7 +790,8 @@ theorem annulus_codazzi_pd_no_global_hessian :
   rintro ⟨ψ, hψ, hgψ⟩
   let F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
     fun z => gradient ψ z - WithLp.toLp 2 (fun a => ω a z)
-  have hF_fd : ∀ z ∈ U, HasFDerivAt F 0 z := by
+  have hF_fd : ∀ z ∈ U,
+      HasFDerivAt F (0 : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2)) z := by
     intro z hz
     have hψ_z : ContDiffAt ℝ 3 ψ z := hψ.contDiffAt (hU_open.mem_nhds hz)
     have hfd_ψ : DifferentiableAt ℝ (fderiv ℝ ψ) z :=
@@ -973,8 +975,23 @@ theorem quad_mirror_potential_witness :
           ((1 + 3 * z 1 ^ 2) • eCoord (N := 2) 1).smulRight (stdE (N := 2) 1)) z :=
       (h0.add h1).congr_of_eventuallyEq (Filter.Eventually.of_forall hgrad)
     rw [hsum_fd.fderiv]
-    fin_cases i <;> fin_cases j <;>
-      simp [g, eCoord_stdE, inner_stdE_left, stdE]
+    have hinner : ∀ a b : Fin 2, inner ℝ (stdE a) (stdE b) = if a = b then (1 : ℝ) else 0 := by
+      intro a b; rw [inner_stdE_left]; simp [stdE]
+    have heval : ∀ (a b : Fin 2),
+        inner ℝ (stdE b)
+          ((((1 + 3 * z 0 ^ 2) • eCoord (N := 2) 0).smulRight (stdE (N := 2) 0) +
+            ((1 + 3 * z 1 ^ 2) • eCoord (N := 2) 1).smulRight (stdE (N := 2) 1)) (stdE a)) =
+        (1 + 3 * z 0 ^ 2) * (if (0 : Fin 2) = a then 1 else 0) * (if b = 0 then 1 else 0) +
+          (1 + 3 * z 1 ^ 2) * (if (1 : Fin 2) = a then 1 else 0) * (if b = 1 then 1 else 0) := by
+      intro a b
+      rw [ContinuousLinearMap.add_apply, inner_add_right,
+        ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.smulRight_apply,
+        ContinuousLinearMap.smul_apply, ContinuousLinearMap.smul_apply,
+        smul_eq_mul, smul_eq_mul, inner_smul_right, inner_smul_right,
+        eCoord_stdE, eCoord_stdE, hinner, hinner]
+      ring
+    rw [heval i j]
+    fin_cases i <;> fin_cases j <;> simp [g]
   refine ⟨hψ_cd, ?_, hhess⟩
   intro z a b c
   have hab : (fun x => g x a b) = fun x => inner ℝ (stdE b) (fderiv ℝ (gradient ψ) x (stdE a)) :=
