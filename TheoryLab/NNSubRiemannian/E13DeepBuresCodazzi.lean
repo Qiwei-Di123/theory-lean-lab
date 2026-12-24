@@ -473,18 +473,14 @@ theorem deep_dK02_e2 (m : ℕ) {g h : ℝ} (hne : g ^ (m + 1) ≠ h ^ (m + 1))
     have hs0 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
     have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
     have hsc : Real.sin θ ^ 2 + Real.cos θ ^ 2 = 1 := Real.sin_sq_add_cos_sq θ
-    have hneg_cancel : (-Real.sqrt 2 * Real.sin θ * Real.cos θ) / Real.sqrt 2 =
-        -(Real.sin θ * Real.cos θ) := by
-      calc (-Real.sqrt 2 * Real.sin θ * Real.cos θ) / Real.sqrt 2
-          = (Real.sqrt 2 * (-(Real.sin θ * Real.cos θ))) / Real.sqrt 2 := by ring
-        _ = -(Real.sin θ * Real.cos θ) := mul_div_cancel_left₀ _ hs0
     have hu0 : uθ 0 = Real.cos θ ^ 2 := rfl
     have hu1 : uθ 1 = Real.sin θ ^ 2 := rfl
     have hu2 : uθ 2 = -Real.sqrt 2 * Real.sin θ * Real.cos θ := rfl
     have hu_mat : sym2Mat uθ =
         Matrix.of ![![Real.cos θ ^ 2, -(Real.sin θ * Real.cos θ)],
                     ![-(Real.sin θ * Real.cos θ), Real.sin θ ^ 2]] := by
-      ext i j; fin_cases i <;> fin_cases j <;> simp [sym2Mat, hu0, hu1, hu2, hneg_cancel]
+      ext i j; fin_cases i <;> fin_cases j <;> simp [sym2Mat, hu0, hu1, hu2] <;>
+        (field_simp [hs0]; ring)
     have hstd0 : sym2Mat (stdE 0) = Matrix.of ![![1, 0], ![0, 0]] := by
       ext i j; fin_cases i <;> fin_cases j <;> simp [sym2Mat, stdE]
     have hu_conj : rot2 θ * sym2Mat uθ * (rot2 θ)ᵀ = sym2Mat (stdE 0) := by
@@ -498,16 +494,14 @@ theorem deep_dK02_e2 (m : ℕ) {g h : ℝ} (hne : g ^ (m + 1) ≠ h ^ (m + 1))
       · simp only [Fin.mk_one, Fin.zero_eta, Fin.isValue, Matrix.of_apply,
           Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]; ring
       · simp only [Fin.mk_one, Fin.isValue, Matrix.of_apply,
-          Matrix.cons_val_one, Matrix.head_cons]; ring
+          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]; ring
     have hv0 : vθ 0 = Real.sqrt 2 * Real.sin θ * Real.cos θ := rfl
     have hv1 : vθ 1 = -Real.sqrt 2 * Real.sin θ * Real.cos θ := rfl
     have hv2 : vθ 2 = Real.cos θ ^ 2 - Real.sin θ ^ 2 := rfl
     have hpos_inv : Real.sqrt 2 * Real.sin θ * Real.cos θ =
         (Real.sqrt 2)⁻¹ * (2 * Real.sin θ * Real.cos θ) := by
-      calc Real.sqrt 2 * Real.sin θ * Real.cos θ
-          = (Real.sqrt 2)⁻¹ * (Real.sqrt 2 ^ 2 * Real.sin θ * Real.cos θ) := by
-              rw [sq, ← mul_assoc, ← mul_assoc, inv_mul_cancel₀ hs0, one_mul]
-        _ = (Real.sqrt 2)⁻¹ * (2 * Real.sin θ * Real.cos θ) := by rw [hs2]
+      field_simp [hs0]
+      rw [hs2]
     have hneg_inv : -Real.sqrt 2 * Real.sin θ * Real.cos θ =
         (Real.sqrt 2)⁻¹ * -(2 * Real.sin θ * Real.cos θ) := by
       calc -Real.sqrt 2 * Real.sin θ * Real.cos θ
@@ -535,7 +529,8 @@ theorem deep_dK02_e2 (m : ℕ) {g h : ℝ} (hne : g ^ (m + 1) ≠ h ^ (m + 1))
         calc _ = (Real.sqrt 2)⁻¹ * (Real.sin θ ^ 2 + Real.cos θ ^ 2) ^ 2 := by ring
           _ = (Real.sqrt 2)⁻¹ := by rw [hsc, one_pow, mul_one]
       · simp only [Fin.mk_one, Fin.isValue, Matrix.smul_apply, smul_eq_mul,
-          Matrix.of_apply, Matrix.cons_val_one, Matrix.head_cons]; ring
+          Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]; ring
+    dsimp only
     rw [heval, ← hu_conj, ← hv_conj,
         deepSymNTK_conj_orth m (rot2_orth θ) _ _ _,
         deepSymNTK_diag_eq m g h uθ vθ]
@@ -672,7 +667,7 @@ theorem deep_codazzi_diag_exact (m : ℕ) {g h : ℝ} (hg : 0 < g) (hh : 0 < h)
       congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M r s) hKg
     simp only [Matrix.mul_apply, Fin.sum_univ_three, hKy_entry, Matrix.one_apply] at hm
     fin_cases r <;> fin_cases s <;>
-      simp only [Fin.isValue, Fin.reduceEq, if_true, if_false, zero_mul, add_zero, zero_add] at hm
+      simp only [Fin.isValue, Fin.reduceEq, if_true, zero_mul, add_zero, zero_add] at hm
     · exact eq_inv_of_mul_eq_one_right hm
     · exact (mul_eq_zero.mp hm).resolve_left (ne_of_gt hK00_pos)
     · exact (mul_eq_zero.mp hm).resolve_left (ne_of_gt hK00_pos)
