@@ -3,3 +3,4 @@ import TheoryLab.NNSubRiemannian.C01MatrixFactorization
 import TheoryLab.NNSubRiemannian.C02LyapunovHolonomy
 import TheoryLab.NNSubRiemannian.SubmersionBase
 import TheoryLab.NNSubRiemannian.C03RadialFiber
+import TheoryLab.NNSubRiemannian.C04ClosureSubmersion
