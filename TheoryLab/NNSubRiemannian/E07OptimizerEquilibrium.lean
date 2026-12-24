@@ -679,11 +679,15 @@ lemma rmsNormToy_horizField_orth
       have hfac := hnum.div hrtt (by simpa using (Real.sqrt_pos.mpr hw).ne')
       have hdot := (hw0.const_mul (u 0)).add (hw1.const_mul (u 1))
       refine (hfac.mul hdot).congr_deriv ?_
-      simp only [zero_mul, add_zero, horth, zero_mul, add_zero, one_div]
+      change _ * (u 0 * (w 0 + 0 * v (Sum.inl 0)) + u 1 * (w 1 + 0 * v (Sum.inl 1))) +
+        ((1 + 0 * v (Sum.inr 0)) /
+          Real.sqrt ((w 0 + 0 * v (Sum.inl 0)) ^ 2 + (w 1 + 0 * v (Sum.inl 1)) ^ 2)) *
+          (u 0 * v (Sum.inl 0) + u 1 * v (Sum.inl 1)) = _
+      simp only [zero_mul, add_zero, horth]
       ring
     rw [hcurve.unique hdirect]
     rw [PiLp.inner_apply, Fintype.sum_sum_type, Fin.sum_univ_two, Fin.sum_univ_one]
-    simp only [g, RCLike.inner_apply, conj_trivial, mul_zero, zero_mul, add_zero]
+    simp only [g, RCLike.inner_apply, conj_trivial, mul_zero, add_zero]
     ring
   exact ⟨hdiff, hgrad⟩
 
@@ -719,8 +723,12 @@ theorem rmsNormToy_sgwd_multistep_witness {η lam r₀ : ℝ}
         change ((1 - η * lam) * w 0 + (η / s) * (-w 1 / s)) ^ 2 +
             ((1 - η * lam) * w 1 + (η / s) * (w 0 / s)) ^ 2 = _
         have hs_sq : s ^ 2 = w 0 ^ 2 + w 1 ^ 2 := Real.sq_sqrt ih.le
+        have hs4 : s ^ 4 = (w 0 ^ 2 + w 1 ^ 2) ^ 2 := by
+          calc s ^ 4 = (s ^ 2) ^ 2 := by ring
+            _ = (w 0 ^ 2 + w 1 ^ 2) ^ 2 := by rw [hs_sq]
         field_simp [hs_pos.ne']
-        nlinarith [hs_sq]
+        rw [hs_sq, hs4]
+        ring
       rw [hcalc]
       linarith [mul_nonneg (sq_nonneg (1 - η * lam)) ih.le, div_pos (sq_pos_of_pos hη) ih]
   have hhom : ∀ c : ℝ, 0 < c → ∀ x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1),
@@ -763,7 +771,7 @@ theorem rmsNormToy_sgwd_multistep_witness {η lam r₀ : ℝ}
     intro n
     rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply, Fintype.sum_sum_type,
       Fin.sum_univ_two, Fin.sum_univ_one]
-    simp [projW, θ, ← sq]
+    simp [projW, θ]
   have hW₀ : ‖projW (θ 0)‖ = r₀ := by
     have hsq := hnorm_sq 0
     simp [wSeq] at hsq
@@ -779,12 +787,17 @@ theorem rmsNormToy_sgwd_multistep_witness {η lam r₀ : ℝ}
     have hp := hw_sq_pos n
     have hs_sq : (Real.sqrt (wSeq n 0 ^ 2 + wSeq n 1 ^ 2)) ^ 2 = wSeq n 0 ^ 2 + wSeq n 1 ^ 2 :=
       Real.sq_sqrt hp.le
+    have hs4 : (Real.sqrt (wSeq n 0 ^ 2 + wSeq n 1 ^ 2)) ^ 4 = (wSeq n 0 ^ 2 + wSeq n 1 ^ 2) ^ 2 := by
+      calc (Real.sqrt (wSeq n 0 ^ 2 + wSeq n 1 ^ 2)) ^ 4
+          = ((Real.sqrt (wSeq n 0 ^ 2 + wSeq n 1 ^ 2)) ^ 2) ^ 2 := by ring
+        _ = (wSeq n 0 ^ 2 + wSeq n 1 ^ 2) ^ 2 := by rw [hs_sq]
     have hs_ne : Real.sqrt (wSeq n 0 ^ 2 + wSeq n 1 ^ 2) ≠ 0 := (Real.sqrt_pos.mpr hp).ne'
     field_simp [hs_ne, hp.ne']
-    nlinarith [hs_sq]
+    rw [hs4]
+    ring
   have hmulti := sgwd_multistep_zero_homog_convergence θ u hη hlam hηlam hne1 (by norm_num : (0 : ℝ) < 1)
     (by rw [hW₀]; exact hr₀) (fun n => (hdiff_grad n).1) hhom hstep hconst_ntk
-  refine ⟨hW₀, hstep, ?_, hmulti.2.2⟩
+  refine ⟨θ, u, hW₀, hstep, ?_, hmulti.2.2⟩
   intro n
   simpa [hW₀] using hmulti.1 n
 
@@ -833,9 +846,10 @@ theorem norm_sq_W_frobNorm_sgd_wd_step
     ‖projW (θ + η • frobNormStep α (projW (horizField Φ u θ)) - (η * lam) • projW θ)‖ ^ 2 =
       (1 - η * lam) ^ 2 * ‖projW θ‖ ^ 2 + η ^ 2 * α ^ 2 := by
   set g := projW (horizField Φ u θ)
+  have hpg : projW g = g := projW_idem _
   have hproj : projW (θ + η • frobNormStep α g - (η * lam) • projW θ) =
       (1 - η * lam) • projW θ + η • frobNormStep α g := by
-    simp only [map_sub, map_add, map_smul, frobNormStep, projW_idem, sub_smul, one_smul]
+    simp only [map_sub, map_add, map_smul, frobNormStep, projW_idem, hpg, sub_smul, one_smul]
     abel
   rw [hproj, ← real_inner_self_eq_norm_sq]
   have horth : inner ℝ (projW θ) (frobNormStep α g) = 0 :=
@@ -846,9 +860,8 @@ theorem norm_sq_W_frobNorm_sgd_wd_step
   have hstep_sq : inner ℝ (frobNormStep α g) (frobNormStep α g) = α ^ 2 := by
     rw [real_inner_self_eq_norm_sq]
     unfold frobNormStep
-    rw [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, div_pow, mul_pow,
+    rw [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, div_pow,
       div_mul_cancel₀ _ (pow_ne_zero 2 hgn)]
-    ring
   simp only [inner_add_left, inner_add_right, inner_smul_left, inner_smul_right,
     RCLike.conj_to_real, horth, horth', hstep_sq, mul_zero, add_zero, zero_add]
   rw [real_inner_self_eq_norm_sq]
@@ -1297,7 +1310,7 @@ theorem isSPD_sq_unique {r : Type*} [Fintype r] [DecidableEq r] {S₁ S₂ : Mat
       have hfac : (S₁ + d i • 1) * (S₁ - d i • 1) = S₁ * S₁ - (d i ^ 2) • 1 := by
         rw [Matrix.add_mul, Matrix.mul_sub, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul,
           Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one, smul_smul]
-        simp only [Matrix.mul_one, ← sq]
+        simp only [one_pow, ← sq]
         abel
       rw [hfac, hsq, Matrix.sub_mulVec, ← Matrix.mulVec_mulVec, heig, Matrix.mulVec_smul, heig,
         smul_smul, Matrix.smul_mulVec, Matrix.one_mulVec, ← sq, sub_self]
