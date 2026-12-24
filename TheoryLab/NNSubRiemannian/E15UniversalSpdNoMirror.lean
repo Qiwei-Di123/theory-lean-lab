@@ -1202,12 +1202,13 @@ private lemma block2ToN_mul {n : ℕ} (hn : 2 ≤ n)
       refine Finset.sum_eq_zero fun k _ => ?_
       by_cases hk : k.val < 2
       · simp [hk, hj]
-      · simp [hk]
+      · rw [dif_pos hi, dif_neg hk, dif_neg hk]
+        by_cases hkj : k = j <;> simp [hkj]
   · rw [dif_neg hi]
     rw [Finset.sum_eq_single i]
     · simp only [dif_neg hi, if_true]
       by_cases hij : i = j
-      · subst hij; simp [hi]
+      · subst hij; simp
       · simp [hij]
     · intro k _ hki
       simp [hi, Ne.symm hki]
@@ -1220,12 +1221,18 @@ private lemma block2ToN_pow {n : ℕ} (hn : 2 ≤ n)
   | zero =>
       ext i j
       by_cases hi : i.val < 2 <;> by_cases hj : j.val < 2
-      · simp [block2ToN, Matrix.one_apply, Fin.ext_iff, hi, hj]
+      · rw [block2ToN, Matrix.of_apply, dif_pos hi, dif_pos hj, Matrix.one_apply, Matrix.one_apply]
+        by_cases hij : i = j
+        · subst hij; simp
+        · have hne : (⟨i.val, hi⟩ : Fin 2) ≠ ⟨j.val, hj⟩ :=
+            fun h => hij (Fin.ext (congrArg Fin.val h))
+          simp [hij, hne]
       · have hne : i ≠ j := fun h => hj (h ▸ hi)
-        simp [block2ToN, Matrix.one_apply, hi, hne]
+        rw [block2ToN, Matrix.of_apply, dif_pos hi, dif_neg hj, Matrix.one_apply, if_neg hne]
       · have hne : i ≠ j := fun h => hi (h ▸ hj)
-        simp [block2ToN, Matrix.one_apply, hi, hj, hne]
-      · simp [block2ToN, Matrix.one_apply, hi]
+        rw [block2ToN, Matrix.of_apply, dif_neg hi, Matrix.one_apply, if_neg hne, if_neg hne]
+      · rw [block2ToN, Matrix.of_apply, dif_neg hi, Matrix.one_apply]
+        by_cases hij : i = j <;> simp [hij]
   | succ k ih =>
       rw [pow_succ, ih, block2ToN_mul, pow_succ]
       congr 1
@@ -1797,14 +1804,20 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
     rw [← hK_eq] at hinv_eq
     have hw₂_coord : ∀ r : Fin 3, w₂ r = H₂ r b := fun r => by
       rw [hpull_e r, real_inner_comm, inner_stdE_left]
-    have hKsym : ∀ r : Fin 3, deepBalancedK m z r a = deepBalancedK m z a r := fun r => by
-      have ht := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M a r) (e15_deepBalancedK_symm m z)
-      simpa only [Matrix.transpose_apply] using ht
-    simp only [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_three]
-    simp only [dotProduct, Matrix.mulVec, stdE, Fin.sum_univ_three] at hinv_eq
-    simp_rw [hw₂_coord] at hinv_eq
-    fin_cases a <;> fin_cases b <;>
-      (simp at hinv_eq ⊢; simp only [hKsym] at hinv_eq; linarith)
+    have hKsym_all : ∀ r : Fin 3, deepBalancedK m z a r = deepBalancedK m z r a := fun r => by
+      have ht : deepBalancedK m z r a = deepBalancedK m z a r := by
+        simpa only [Matrix.transpose_apply] using
+          congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M a r) (e15_deepBalancedK_symm m z)
+      exact ht.symm
+    calc (deepBalancedK m z * H₂) a b
+        = ∑ r : Fin 3, deepBalancedK m z a r * H₂ r b := by rw [Matrix.mul_apply]
+      _ = ∑ r : Fin 3, w₂ r * deepBalancedK m z r a := by
+            refine Finset.sum_congr rfl fun r _ => ?_
+            rw [hKsym_all r, ← hw₂_coord r, mul_comm]
+      _ = dotProduct w₂.ofLp ((deepBalancedK m z).mulVec (stdE a).ofLp) := by
+            fin_cases a <;> simp [dotProduct, Matrix.mulVec, stdE, Fin.sum_univ_three]
+      _ = (1 : Matrix (Fin 3) (Fin 3) ℝ) a b := by
+            rw [hinv_eq, Matrix.one_apply]
   have hH_eq : H₂ = deepBalancedG m z := by
     calc H₂ = (deepBalancedG m z * deepBalancedK m z) * H₂ := by rw [hgKz, Matrix.one_mul]
       _ = deepBalancedG m z * (deepBalancedK m z * H₂) := by simp only [Matrix.mul_assoc]
