@@ -1242,7 +1242,8 @@ theorem exists_unique_orth_decomp_deep
         ∑ x : Σ k : Fin (m + 1), Fin (dims (k.val + 1)) × Fin (dims k.val),
           B x.1 x.2.1 x.2.2 * A x.1 x.2.1 x.2.2 := by
       refine Finset.sum_congr rfl fun x _ => ?_
-      simp [toE, RCLike.inner_apply]
+      rcases x with ⟨k, a, b⟩
+      simp [toE, RCLike.inner_apply, conj_trivial]
     have hR : deepFrobInner A B =
         ∑ k : Fin (m + 1), ∑ b : Fin (dims k.val), ∑ a : Fin (dims (k.val + 1)),
           A k a b * B k a b := by
@@ -1606,24 +1607,24 @@ theorem deep3_balanced_nonscalar_holonomy_witness :
   · intro h0
     rw [hbr.1, hXU.2.1, hXU.2.2, hXV.2.1, hXV.2.2, hW1, hW2] at h0
     dsimp only [dims, D, U, V] at h0
-    simp only [mat2_transpose, mat2_mul, mat2_add, mat2_sub, mat2_zero] at h0
+    simp only [mat2_transpose, mat2_mul, mat2_add, mat2_sub] at h0
     have h01 := congrFun (congrFun h0 0) 1
-    change (Matrix.of ![![_, _], ![_, _]]) 0 1 = _ at h01
-    norm_num [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at h01
+    simp at h01
+    norm_num at h01
   · intro h0
     rw [hbr.2.1, hXU.1, hXU.2.2, hXV.1, hXV.2.2, hW0, hW1, hW2] at h0
     dsimp only [dims, D, U, V] at h0
-    simp only [mat2_transpose, mat2_mul, mat2_add, mat2_sub, mat2_zero] at h0
+    simp only [mat2_transpose, mat2_mul, mat2_add, mat2_sub] at h0
     have h01 := congrFun (congrFun h0 0) 1
-    change (Matrix.of ![![_, _], ![_, _]]) 0 1 = _ at h01
-    norm_num [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at h01
+    simp at h01
+    norm_num at h01
   · intro h0
     rw [hbr.2.2, hXU.1, hXU.2.1, hXV.1, hXV.2.1, hW0, hW1, hW2] at h0
     dsimp only [dims, D, U, V] at h0
-    simp only [mat2_transpose, mat2_mul, mat2_add, mat2_sub, mat2_zero] at h0
+    simp only [mat2_transpose, mat2_mul, mat2_add, mat2_sub] at h0
     have h10 := congrFun (congrFun h0 1) 0
-    change (Matrix.of ![![_, _], ![_, _]]) 1 0 = _ at h10
-    norm_num [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at h10
+    simp at h10
+    norm_num at h10
   · intro h0
     have h01 := congrFun (congrFun h0 0) 1
     simp [M, gaugeSkewPart, skewPart] at h01; norm_num at h01
