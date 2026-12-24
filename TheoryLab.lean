@@ -8,3 +8,4 @@ import TheoryLab.NNSubRiemannian.C05HolonomyShift
 import TheoryLab.NNSubRiemannian.C06MirrorHessian
 import TheoryLab.NNSubRiemannian.E01TwoLayerNonlinear
 import TheoryLab.NNSubRiemannian.E02MiniBatchBCH
+import TheoryLab.NNSubRiemannian.E03TransformerBlock
