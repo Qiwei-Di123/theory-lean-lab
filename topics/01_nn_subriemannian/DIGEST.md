@@ -269,3 +269,46 @@
   6. `non_hessian_obstruction_witness` 与 `no_hessian_potential_for_non_hessian_witness`（$2\times 2$ 非 Hessian 反例与不存在性证明）。
 - **Kernel 公理核查**：`check_integrity.py` 通过（8 个文件，0 `sorry`，0 自定义公理）；CI `#print axioms` 输出上述 13 条定理全部仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 `MINOR_DIFF`（无核心缩水，精确区分了 $C^2$ 与 $C^3$ 正则性要求，并诚实披露 Poincaré 逆命题尚未形式化）。接下来迈入 **Tier 2 探索分支**：**E01（双层非线性网络 $f_\theta(x) = \sum a_j \sigma(w_j^\top x)$：激活曲率 $\sigma''$ 如何点燃非零和乐 $\langle S^+, S^-\rangle$）**！
+
+---
+
+## 2026-12-23 · E01 验真卡片：双层非线性网络与激活曲率 $\sigma''$ 和乐
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（任意宽度 $m$ 的原始耦合 $R^+, R^-$、单神经元 $m=1$ 的曲率隔离与归零定理、死读出反例及二次激活闭式族均 100% 锁死；诚实披露了 $m \ge 2$ 投影闭式与跨神经元交叉项尚未展开、以及 $C^2$ 不覆盖 ReLU 折点 $z = 0$）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E01TwoLayerNonlinear.lean`（commit `f150153`，CI run `51486774475`）
+
+### 一句话白话
+在无偏置双层网络 $f_\theta(x) = \sum_{j=1}^m a_j \sigma(w_j^\top x)$ 中，**原始反对称耦合 $R^-(u, v)$ 在所有读出权重 $a_j$ 上恒为 0**；对于单神经元（$m = 1$）且读出权非零（$a_0 \neq 0$）的情况，$\sigma\text{--}\sigma'$ 交叉项会在垂直纤维 $V_\theta$ 上被正交条件精确抵消——**于是 100% 的垂直和乐 $S_\theta^-$（以及 NTK 二阶漂移 $\langle S^+, S^-\rangle$）完全由激活函数的曲率 $\sigma''$ 驱动！** 反过来，一旦 $a_0 = 0$（死读出神经元），哪怕是纯线性 $\sigma(z)=z$ 也能产生非零和乐；一旦 $\sigma''(z) > 0$（如 $\sigma_c(z) = z + \frac{c}{2}z^2$），NTK 就会立刻出现可精确计算的闭环漂移。
+
+### 成立前提（以及被 Lean 显式写死的条件）
+1. **任意宽度 $m, d, N$ 的通用前提**：`twoLayer_horizField_eq` 仅需 `σ` 在各样本预激活 $z_{j\alpha} = \langle w_j, x_\alpha\rangle$ 处一阶可微；`twoLayer_rawCoupling_eq` / `Plus` / `Minus` 需局部 **`ContDiffAt ℝ 2 σ z_{jα}`**。这严格排除了 ReLU / Leaky ReLU 的不可微折点 $z_{j\alpha} = 0$（仅在光滑开区间内适用）。
+2. **隐藏前提 ①（$a_0 \neq 0$ 必要性）**：`oneNeuron_inner_vertCouplingMinus_eq_curv` 和 `oneNeuron_vertCouplingMinus_eq_zero_of_zero_curv` 必须要求 $a_0 \neq 0$，因为消去交叉项时最后一步要做 $a_0 \cdot (\text{cross}) = 0 \implies \text{cross} = 0$。Lean 用 `zero_readout_linear_holonomy_counterexample` 证明该条件**缺一不可**（$a_0 = 0$ 时线性网络也有 $\langle S^+, S^-\rangle = 1/4$！）。
+3. **审阅说明 ②（宽度 $m = 1$ vs $m \ge 2$）**：
+   - 对任意 $m$，Lean 严格证明了原始（未投影）张量 $R^\pm(u, v)$ 的显式分块公式，特别是 $R^-_{a_j}(u, v) \equiv 0$。
+   - 但垂直投影后的曲率隔离（$\sigma'' = 0 \implies S^- = 0$）**仅对 $m = 1$ 成立且已证明**：原因是 $m = 1$ 时正交条件 $w_{a_0} s_0(z) + a_0 \langle w_0, g_0(z)\rangle = 0$ 能逐神经元消掉 $s_0(v) g_0(u) - s_0(u) g_0(v)$；当 $m \ge 2$ 时正交条件只是跨神经元的求和，即使 $\sigma = \mathrm{id}$（如 C02 的非平衡矩阵分解 $W_2 W_1$），也能通过跨神经元耦合产生非零 $S^-$。
+
+### 极简具体例子（$m=1, d=2, N=2$ 二次激活族与死读出反例）
+固定两个样本 $x_0 = (1, 0),\; x_1 = (1, 1)$：
+- **正例：二次曲率激活族 $\sigma_c(z) = z + \frac{c}{2} z^2$（$\sigma_c''(z) = c$）**，参数 $\theta_0 = (a_0=1,\; w_0=(0, 1))$：
+  - 预激活 $z_0 = 0, z_1 = 1$；$s(e_0) = 0, s(e_1) = 1 + \frac{c}{2}$；$g(e_0) = (1, 0), g(e_1) = (1+c, 1+c)$。
+  - 垂直纤维为一维：$V_{\theta_0} = \operatorname{span}\{v\}$，其中 $v = \big(1+c,\; (0, -(1+\frac{c}{2}))\big)$，$\|v\|^2 = (1+c)^2 + (1+\frac{c}{2})^2$。
+  - 投影得到精确闭式：
+    $$\langle S^+(e_0, e_1), S^-(e_0, e_1)\rangle = \frac{\frac{c}{2}\big(1+\frac{c}{2}\big)\Big((1+c)^2 - \frac{c}{2}\big(1+\frac{c}{2}\big)\Big)}{(1+c)^2 + \big(1+\frac{c}{2}\big)^2}.$$
+  - 代入数值：
+    - **$c = 0$（线性）**：配对值为 **$0$**；
+    - **所有 $c > 0$**：配对值严格 **$> 0$**（Lean 对全体 $c > 0$ 证出）；
+    - **$c = 2$（$\sigma(z) = z + z^2$）**：配对值 $= \frac{1 \cdot 2 \cdot (9 - 2)}{9 + 4} = \mathbf{\frac{14}{13}}$，联动 C05 给出无穷小 NTK 闭环漂移 $-4 \cdot \frac{14}{13} = \mathbf{-\frac{56}{13}}$！
+- **反例：死读出 $a_0 = 0$ 即使线性 $\sigma = \mathrm{id}$ 也非零**：
+  - 仍在 $x_0=(1,0), x_1=(1,1)$，取 $\theta_0 = (0, (0, 1))$，此时 $V_{\theta_0}$ 包含 $(0, (1, 0))$，直接算出 $R(e_0, e_1) = (0, (1, 0)) \in V_{\theta_0}$ 而 $R(e_1, e_0) = 0$，于是 $S^+ = S^- = (0, (\frac{1}{2}, 0))$，内积 $\langle S^+, S^-\rangle = \mathbf{\frac{1}{4} \neq 0}$！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E01TwoLayerNonlinear.lean` 21 条定理/引理，0 `sorry`、0 警告、2485 jobs 构建成功）：
+  1. `twoLayer_contDiffAt`、`hasFDerivAt_twoLayer_scalarFun`、`twoLayer_horizField_eq`（任意 $m, d, N, \sigma$）；
+  2. `twoLayer_rawCoupling_eq`、`twoLayer_rawCouplingPlus_eq`、`twoLayer_rawCouplingMinus_eq`、`twoLayer_rawCouplingMinus_a_eq_zero`（$R^-_{a_j} \equiv 0$）；
+  3. `inner_vert_vertCouplingMinus_eq_raw`、`oneNeuron_inner_vertCouplingMinus_eq_curv`（单神经元 100% $\sigma''$ 隔离）；
+  4. `oneNeuron_vertCouplingMinus_eq_zero_of_zero_curv`、`oneNeuron_holonomy_shift_eq_zero_of_zero_curv`（任意 $d, N, X$ 下 $\sigma''=0 \implies S^- = 0$ 且 $P_V[X_u,X_v]=0$ 且 $\langle S^+, S^-\rangle=0$）；
+  5. `zero_readout_linear_holonomy_counterexample`（$a_0 \neq 0$ 必要性反例，$\langle S^+, S^-\rangle = 1/4$）；
+  6. `quadAct_holonomy_family`、`quadAct_holonomy_signs`（二次激活闭式族：$c=0 \Rightarrow 0$，$\forall c > 0 \Rightarrow >0$，$c=2 \Rightarrow 14/13$）。
+- **Kernel 公理核查**：`check_integrity.py` 通过（9 个文件，0 `sorry`，0 自定义公理）；CI `#print axioms` 输出全部 21 条定理均仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 `MINOR_DIFF`（无伪装或偷换，诚实标注了单神经元 $m=1$ 隔离边界与 ReLU 折点排除）。下一步进入 **E02（离散 SGD / Mini-Batch BCH 垂直漂移）**！
+
