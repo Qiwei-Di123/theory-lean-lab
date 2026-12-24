@@ -369,7 +369,7 @@ theorem rmsNormVec_scale {d : ℕ} {c : ℝ} (hc : 0 < c) (v : EuclideanSpace �
     rw [inner_smul_left, inner_smul_right, RCLike.conj_to_real]; ring
   rw [hsq, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq hc.le]
   by_cases hv : Real.sqrt (inner ℝ v v) = 0
-  · rw [hv, mul_zero, div_zero, zero_smul]
+  · simp only [hv, mul_zero, div_zero, zero_smul]
   · rw [smul_smul]
     congr 1
     field_simp [hc.ne', hv]
@@ -383,8 +383,8 @@ theorem contDiffAt_rmsNormVec {d : ℕ} {v : EuclideanSpace ℝ (Fin d)} (hv : v
   have hsq : ContDiffAt ℝ 2 (fun x : EuclideanSpace ℝ (Fin d) => inner ℝ x x) v :=
     contDiffAt_id.inner ℝ contDiffAt_id
   have hsqrt : ContDiffAt ℝ 2 (fun x : EuclideanSpace ℝ (Fin d) => Real.sqrt (inner ℝ x x)) v := by
-    change ContDiffAt ℝ 2 (Real.sqrt ∘ fun x : EuclideanSpace ℝ (Fin d) => inner ℝ x x) v
-    exact (Real.contDiffAt_sqrt (ne_of_gt hpos)).comp v hsq
+    have hrt : ContDiffAt ℝ 2 Real.sqrt (inner ℝ v v) := Real.contDiffAt_sqrt (ne_of_gt hpos)
+    exact ContDiffAt.comp (g := Real.sqrt) v hrt hsq
   have hcoeff : ContDiffAt ℝ 2
       (fun x : EuclideanSpace ℝ (Fin d) => Real.sqrt (d : ℝ) / Real.sqrt (inner ℝ x x)) v :=
     contDiffAt_const.div hsqrt (ne_of_gt (Real.sqrt_pos.mpr hpos))
@@ -535,7 +535,9 @@ theorem sigmoid_curv_uniform_and_sharp :
       have hpos : 0 < 1 + Real.exp (-z) := by linarith [Real.exp_pos (-z)]
       rw [one_div]
       exact (inv_lt_inv₀ (by norm_num : (0 : ℝ) < 2) hpos).mpr (by linarith)
-    nlinarith
+    have h1 : 0 < sigmoid z * (1 - sigmoid z) := mul_pos hp hq
+    have h2 : 1 - 2 * sigmoid z < 0 := by linarith
+    exact mul_neg_of_pos_of_neg h1 h2
 
 /-- SiLU / Swish activation `SiLU(z) = z * σ(z)`. -/
 noncomputable def silu (z : ℝ) : ℝ := z * sigmoid z
@@ -671,9 +673,9 @@ lemma hasFDerivAt_bilinProdMap {ι : Type*} [Fintype ι] {r d₁ d₂ : ℕ}
           map_smul' := fun c x => by
             ext p
             simp only [ofMat, toMat, dRealize, extractMat, Matrix.add_apply, Matrix.mul_apply,
-              PiLp.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum,
+              PiLp.smul_apply, smul_eq_mul, RingHom.id_apply, mul_add, Finset.mul_sum,
               LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk]
-            exact Finset.sum_congr rfl fun k _ => by ring }) θ := by
+            congr 1 <;> exact Finset.sum_congr rfl fun k _ => by ring }) θ := by
   have hfun : bilinProdMap iA iB = fun x =>
       ∑ p : Fin d₂ × Fin d₁,
         (∑ k : Fin r, (coordCLM (iB (p.1, k)) : EuclideanSpace ℝ ι →L[ℝ] ℝ) x *
@@ -1138,14 +1140,8 @@ theorem fullTransformerBlock_QK_imbalance_const {T d d_k d_v m : ℕ}
               (x (idxQ (k, a)) * x (idxK (k, b))) *
               rmsNormScaled (getGamma1 x) (tokenVec X σ') b := by
               refine Finset.sum_congr rfl fun k _ => ?_
-              rw [Finset.mul_sum]
-              rw [Finset.sum_comm]
-              refine Finset.sum_congr rfl fun a _ => ?_
-              rw [Finset.sum_mul]
-              exact Finset.sum_congr rfl fun b _ => by
-                change (x (idxK (k, b)) * rmsNormScaled (getGamma1 x) (tokenVec X σ') b) *
-                  (x (idxQ (k, a)) * rmsNormScaled (getGamma1 x) (tokenVec X τ') a) = _
-                ring
+              rw [Finset.sum_mul_sum, Finset.sum_comm]
+              exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
         _ = ∑ a : Fin d, ∑ k : Fin d_k, ∑ b : Fin d,
               rmsNormScaled (getGamma1 x) (tokenVec X τ') a *
               (x (idxQ (k, a)) * x (idxK (k, b))) *
@@ -1158,19 +1154,27 @@ theorem fullTransformerBlock_QK_imbalance_const {T d d_k d_v m : ℕ}
         _ = _ := by
               refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
               rw [Finset.mul_sum, Finset.sum_mul]
-    ext ⟨τ', a⟩
-    simp only [fullTransformerBlock, swigluResidual, attnResidual, Ψ,
-      Bool.false_eq_true, ↓reduceIte, hg1, hg2, hv, ho, hwg, hwu, hwd]
-    have hlog_eq : (fun σ' => τ * inner ℝ
-        (matVec (getQ x) (rmsNormScaled (getGamma1 x) (tokenVec X τ')))
-        (matVec (getK x) (rmsNormScaled (getGamma1 x) (tokenVec X σ')))) =
-        fun σ' => τ * ∑ a' : Fin d, ∑ b' : Fin d,
-          rmsNormScaled (getGamma1 x) (tokenVec X τ') a' *
-          toMat (bilinProdMap idxK iB x) a' b' *
-          rmsNormScaled (getGamma1 x) (tokenVec X σ') b' := by
-      funext σ'; rw [hlogit τ' σ']
-    simp only [hlog_eq]
-    rfl
+    have hattn_eq : attnResidual false τ X x =
+        WithLp.toLp 2 fun q : Fin T × Fin d =>
+          X q + ∑ σ' : Fin T,
+            softmaxVec (fun k => τ * ∑ a' : Fin d, ∑ b' : Fin d,
+              rmsNormScaled (getGamma1 x) (tokenVec X q.1) a' *
+              toMat (bilinProdMap idxK iB x) a' b' *
+              rmsNormScaled (getGamma1 x) (tokenVec X k) b') σ' *
+            (∑ b : Fin d, (getO x * getV x) q.2 b *
+              rmsNormScaled (getGamma1 x) (tokenVec X σ') b) := by
+      ext ⟨τ', a⟩
+      simp only [attnResidual, Bool.false_eq_true, ↓reduceIte]
+      have hlog_eq : (fun σ' => τ * inner ℝ
+          (matVec (getQ x) (rmsNormScaled (getGamma1 x) (tokenVec X τ')))
+          (matVec (getK x) (rmsNormScaled (getGamma1 x) (tokenVec X σ')))) =
+          fun σ' => τ * ∑ a' : Fin d, ∑ b' : Fin d,
+            rmsNormScaled (getGamma1 x) (tokenVec X τ') a' *
+            toMat (bilinProdMap idxK iB x) a' b' *
+            rmsNormScaled (getGamma1 x) (tokenVec X σ') b' := by
+        funext σ'; rw [hlogit τ' σ']
+      simp only [hlog_eq]
+    simp only [fullTransformerBlock, Ψ, hattn_eq, hg1, hg2, hv, ho, hwg, hwu, hwd]
   have hcons := bilinBlock_imbalance_const_open idxK iB hiK hiB hdisj
     (fullTransformerBlock false τ X) Ψ hfact hs hs' θ u hΨ hθ ht₁ ht₂
   have heq_imb : ∀ x : BlockParam d d_k d_v m,
@@ -1195,7 +1199,7 @@ theorem fullTransformerBlock_swiglu_balance_const {T d d_k d_v m : ℕ}
         let Z := attnResidual useQKNorm τ X p.2
         let hVec : Fin T → EuclideanSpace ℝ (Fin d) :=
           fun τ' => rmsNormScaled (getGamma2 p.2) (tokenVec Z τ')
-        (WithLp.toLp 2 fun q : Fin T × Fin d =>
+        (WithLp.toLp 2 (fun q : Fin T × Fin d =>
           Z q +
           silu (∑ b : Fin d, getWg p.2 j₀ b * hVec q.1 b) *
             (∑ b : Fin d, toMat p.1 q.2 b * hVec q.1 b) +
@@ -1629,7 +1633,7 @@ theorem fullTransformerBlock_Q_radial_witness :
       matVec (getK x) (rmsNormScaled (getGamma1 x) (tokenVec X t))) θ₀
     exact (contDiffAt_rmsNormVec (hmvK_ne t)).comp θ₀ (contDiffAt_matVec_block idxK (hxHat_c2 t))
   have hattn_c2 : ContDiffAt ℝ 2 (attnResidual true 1 X) θ₀ := by
-    have hfun : attnResidual true 1 X = fun x =>
+    have hfun : attnResidual true 1 X = fun x : BlockParam 2 2 2 1 =>
         ∑ p : Fin 2 × Fin 2,
           (X p + ∑ s : Fin 2,
             softmaxVec (fun k => 1 * inner ℝ
@@ -1731,6 +1735,7 @@ theorem fullTransformerBlock_Q_radial_witness :
   have hpkg := fullTransformerBlock_Q_radial_subriemannian 1 X hC2 e01 e01 e01 e01
   -- Prove non-vanishing directional derivative along δQ = E_{1, 0} on output coordinate (0, 1).
   have hntk_pos : 0 < ntk2W (fun y => Φ (e y)) (e.symm θ₀) e01 e01 := by
+    classical
     let δ : BlockParam 2 2 2 1 := basisVec (idxQ (1, 0))
     have hcurve : ∀ ε : ℝ, Φ (θ₀ + ε • δ) (0, 1) =
         Real.sqrt 2 * sigmoid (2 * ε / Real.sqrt (1 + ε ^ 2) - 2 / Real.sqrt (1 + ε ^ 2)) := by
@@ -1792,25 +1797,33 @@ theorem fullTransformerBlock_Q_radial_witness :
           dsimp only [z]; rw [hq0_norm, hk0]
           simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fin.sum_univ_two,
             zero_mul, add_zero, one_mul]
-          rw [div_mul_eq_mul_div, hs2]
+          rw [show Real.sqrt 2 * (Real.sqrt 2 / Real.sqrt (1 + ε ^ 2)) =
+            (Real.sqrt 2 * Real.sqrt 2) / Real.sqrt (1 + ε ^ 2) by ring, hs2]
         have hz1 : z 1 = 2 * ε / Real.sqrt (1 + ε ^ 2) := by
           dsimp only [z]; rw [hq0_norm, hk1]
           simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fin.sum_univ_two,
             zero_mul, zero_add, one_mul]
-          rw [div_mul_eq_mul_div]
-          have hmul : ε * Real.sqrt 2 * Real.sqrt 2 = 2 * ε := by nlinarith [hs2]
-          rw [hmul]
+          rw [show Real.sqrt 2 * (ε * Real.sqrt 2 / Real.sqrt (1 + ε ^ 2)) =
+            ε * (Real.sqrt 2 * Real.sqrt 2) / Real.sqrt (1 + ε ^ 2) by ring, hs2]
+          ring
         have hswap : softmaxVec z 1 = softmaxVec (fun i : Fin 2 => z (1 - i)) 0 := by
           unfold softmaxVec
           simp only [Fin.sum_univ_two, show (1 : Fin 2) - 0 = 1 by decide,
             show (1 : Fin 2) - 1 = 0 by decide]
-          rw [add_comm]
+          rw [add_comm (Real.exp (z 0))]
         rw [hswap, softmax2_eq_sigmoid]
         simp only [show (1 : Fin 2) - 0 = 1 by decide, show (1 : Fin 2) - 1 = 0 by decide, hz0, hz1]
       simp only [Φ, fullTransformerBlock, swigluResidual, Fin.sum_univ_one, hθe_wd, mul_zero,
         add_zero, attnResidual, ↓reduceIte, hθe_g1, hθe_k, hθe_v, hθe_o]
       have hX01 : X (0, 1) = 0 := by simp [X]
-      rw [hX01, zero_add, hsm_eq, Fin.sum_univ_two]
+      rw [hX01, zero_add, Fin.sum_univ_two]
+      rw [show (fun s => 1 * inner ℝ
+        (rmsNormVec (matVec (getQ (θ₀ + ε • δ)) (rmsNormScaled (getGamma1 θ₀) (tokenVec X 0))))
+        (rmsNormVec (matVec (getK θ₀) (rmsNormScaled (getGamma1 θ₀) (tokenVec X s))))) =
+        (fun k => 1 * inner ℝ
+        (rmsNormVec (matVec (getQ (θ₀ + ε • δ)) (rmsNormScaled (getGamma1 θ₀) (tokenVec X 0))))
+        (rmsNormVec (matVec (getK θ₀) (rmsNormScaled (getGamma1 θ₀) (tokenVec X k))))) from rfl]
+      rw [hsm_eq]
       have ht0 : ∑ b : Fin 2, (getO θ₀ * getV θ₀) 1 b *
           rmsNormScaled (getGamma1 θ₀) (tokenVec X 0) b = 0 := by
         rw [hnormX 0]
@@ -1830,7 +1843,7 @@ theorem fullTransformerBlock_Q_radial_witness :
           fun ε : ℝ => inner ℝ e01 (Φ (θ₀ + ε • δ)) := by
         funext ε; exact (inner_basisVec_left (0, 1) _).symm
       rw [hfun]
-      have hd := hcomp.comp_hasDerivAt 0 (by simpa only [zero_smul, add_zero] using hpath)
+      have hd := hcomp.comp_hasDerivAt (0 : ℝ) (by simpa only [zero_smul, add_zero] using hpath)
       refine hd.congr_deriv ?_
       change inner ℝ e01 (fderiv ℝ Φ θ₀ δ) = inner ℝ (horizField Φ e01 θ₀) δ
       exact (inner_horizField_eq_inner_fderiv e01 hdiff δ).symm
@@ -1854,7 +1867,7 @@ theorem fullTransformerBlock_Q_radial_witness :
           (by norm_num : Real.sqrt (1 + 0 ^ 2) ≠ 0)
         simpa using h
       have harg := h1.sub h2
-      have hs := (hasDerivAt_sigmoid (-2)).comp 0 (by simpa using harg)
+      have hs := (hasDerivAt_sigmoid (-2)).comp (0 : ℝ) (by simpa using harg)
       have hm := hs.const_mul (Real.sqrt 2)
       refine hm.congr_deriv ?_
       ring
@@ -1871,7 +1884,7 @@ theorem fullTransformerBlock_Q_radial_witness :
       have hs2 : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
       have hp := sigmoid_pos (-2)
       have hlt := sigmoid_lt_one (-2)
-      exact ne_of_gt (by nlinarith)
+      exact ne_of_gt (mul_pos hs2 (mul_pos (mul_pos hp (by linarith)) (by norm_num)))
     have hproj_eq : projW (horizField (fun y => Φ (e y)) e01 (e.symm θ₀)) (Sum.inl (1, 0)) =
         inner ℝ (horizField Φ e01 θ₀) δ := by
       rw [projW_apply_inl, horizField_comp_linearIsometryEquiv e Φ e01 (e.symm θ₀)
@@ -2028,7 +2041,7 @@ theorem swiglu_gate_silu_holonomy_witness :
     simp [v, PiLp.inner_apply, Fintype.sum_sum_type, Fintype.sum_prod_type,
       Fin.sum_univ_two, RCLike.inner_apply, twoLayerVec_inl, twoLayerVec_inr,
       actS, featG, silu_zero, deriv_silu_zero, hg1_eq, hz0, hz1, X, stdE, θ₀, silu, p]
-    dsimp only [g₁]; ring
+    rw [hc1_eq]; dsimp only [g₁, p]; ring
   have hproj_minus : vertCouplingMinus Φ θ₀ (stdE 0) (stdE 1) =
       ((p ^ 2 * (1 - p) * (3 - 2 * p) / 4) / inner ℝ v v) • v := by
     unfold vertCouplingMinus vertCoupling vertProj
@@ -2040,7 +2053,7 @@ theorem swiglu_gate_silu_holonomy_witness :
     simp [v, PiLp.inner_apply, Fintype.sum_sum_type, Fintype.sum_prod_type,
       Fin.sum_univ_two, RCLike.inner_apply, twoLayerVec_inl, twoLayerVec_inr,
       actS, featG, silu_zero, deriv_silu_zero, hg1_eq, hz0, hz1, X, stdE, θ₀, silu, p]
-    ring
+    rw [hc1_eq]; dsimp only [p]; ring
   have hpair : inner ℝ (vertCouplingPlus Φ θ₀ (stdE 0) (stdE 1))
       (vertCouplingMinus Φ θ₀ (stdE 0) (stdE 1)) =
       (p ^ 4 * (5 - 3 * p) * (1 - p) * (3 - 2 * p)) / (16 * (g₁ ^ 2 + p ^ 2)) := by
