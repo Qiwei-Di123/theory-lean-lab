@@ -312,3 +312,53 @@
 - **Kernel 公理核查**：`check_integrity.py` 通过（9 个文件，0 `sorry`，0 自定义公理）；CI `#print axioms` 输出全部 21 条定理均仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 `MINOR_DIFF`（无伪装或偷换，诚实标注了单神经元 $m=1$ 隔离边界与 ReLU 折点排除）。下一步进入 **E02（离散 SGD / Mini-Batch BCH 垂直漂移）**！
 
+---
+
+## 2026-12-23 · E02 验真卡片：离散 SGD 与 Mini-Batch BCH 垂直漂移
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（彻底厘清了“噪声协方差驱动的对称 IGR 漂移 $S^+$”与“固定顺序驱动的反对称 BCH 漂移 $S^-$”两条独立机制，完整打通 C01/C03/C04/C05 并附 $2\times 2$ 驻点破缺见证；诚实标注了固定 costate、`flowStep2` 泰勒二阶流与正反序对偶取消）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E02MiniBatchBCH.lean`（commit `8872bd1`，CI run `51502921001`）
+
+### 一句话白话
+把离散 SGD 的一个 epoch 拆到 $O(\eta^2)$ 展开后，Lean 帮我们抓出了一个**极其关键的反直觉真相**：**如果随机洗牌（正反顺序等概率），所有 Lie 括号 $[Y_i, Y_j]$（即 $S^-$ 和乐项）在平均意义下会 100% 抵消为 0！** 真正由 mini-batch 噪声协方差 $\Sigma = \mathbb{E}[\xi_i \otimes \xi_i]$ 留下的确定性垂直漂移，来自**离散 Euler 步长产生的对称曲率项 $-\frac{\eta}{2}\big(S^+(\bar u, \bar u) + \mathbb{E}[S^+(\xi_i, \xi_i)]\big)$**——它会让 RMSNorm 权重范数单调膨胀（与连续时间恒范数相反！）、让噪声方向的自 NTK 单调下降、甚至在全批量梯度 $\bar U = 0$ 的驻点把完全平衡的矩阵分解 $W_1 = W_2 = I$ 推向失衡！而反对称的 $S^-$ 漂移只会在**固定循环顺序**（不洗牌）时存活，系数为 $-2 \sum_{i<j} S^-(u_i, u_j)$。
+
+### 成立前提（以及被 Lean 显式写死的条件）
+1. **一般 $K$ 步离散 Euler / BCH 分解门槛极低**：`eulerEpoch_hasTaylor2At`、`eulerDrift_eq_pairBrackets_sub_diagSecond`、`pairBrackets_reverse`、`eulerDrift_avg_reverse` **仅需每个向量场 $Y_i$ 在 $\theta$ 处一阶可微**（`DifferentiableAt ℝ Y θ`），支持任意可微的状态依赖向量场 $Y_i(\theta)$！（仅 2 步 `flowStep2` 的 `bchStep2_hasTaylor2At` 需要 `ContDiffAt ℝ 1`。）
+2. **揭示的机制拆解（修正模糊直觉）**：
+   - 固定循环顺序 `[Y₀, ..., Y_{K-1}]` 的垂直二阶偏差严格等于：
+     $$P_{V_\theta}\Big(\sum_{i<j}[X_{u_i}, X_{u_j}] - \sum_i D X_{u_i}[X_{u_i}]\Big) = -2\sum_{i<j} S_\theta^-(u_i, u_j) - \sum_i S_\theta^+(u_i, u_i).$$
+   - 正反序平均（`Ys` 与 `Ys.reverse` 各半）精确消去**全部** $\frac{K(K-1)}{2}$ 个 Lie 括号，只留下对称 IGR 漂移 $-\sum_i S^+(u_i, u_i)$。
+   - **联动 C03（RMSNorm 径向膨胀）**：对任何 0-齐次 `C²` 网络，`⟪V_rad, V_SGD⟫ = (η/2)(K_W^{(2)}(ū,ū) + ∑ p_i K_W^{(2)}(ξ_i,ξ_i)) ≥ 0`（当 `η ≥ 0, p_i ≥ 0`）；单步离散 Euler 严格满足 `‖W'‖² - ‖W‖² = η² K_W^{(2)}(u, u)`，期望增量为 `η²(K_W^{(2)}(ū,ū) + ∑ p_i K_W^{(2)}(ξ_i,ξ_i))`。
+   - **联动 C04（NTK 噪声自收缩）**：沿噪声漂移方向 `-(η/2) S⁺(ξ_i, ξ_i)`，期望自 NTK 漂移严格等于 `-η ∑ p_i ‖S⁺(ξ_i, ξ_i)‖² ≤ 0`。
+   - **联动 C05（固定两批 BCH 半回路）**：`(1/2) P_V[X_u, X_v]` 带来的 NTK 漂移为 **`-2 ⟪S⁺(a,b), S⁻(u,v)⟫`**（正好是 C05 四步闭环 `-4` 的一半！）。
+3. **诚实披露的边界（`MINOR_DIFF`）**：
+   - `sgdVertDrift_eq_mean_add_cov`、`vertProj_eulerDrift_horizField` 与矩阵分解定理均假设各 batch 的 costate $u_i$ / $U_i$ 在 $\theta$ 处视为固定向量（若考虑状态依赖损失梯度 $u_i(\theta)$，会在水平/垂直项上额外叠加 $D_\theta u_i$ 的贡献）；
+   - 随机顺序取消证到了“正序 + 逆序等权平均”（因为反转是 $K \ge 2$ 时对称群 $S_K$ 上的无不动点对合，故对全排列均匀平均同样为 0），未单独展开 `Equiv.Perm` 求和；
+   - 连续流对照采用二阶 Peano 泰勒流 `flowStep2`（与精确 ODE 解在 $o(t^2)$ 下等价）。
+
+### 极简具体例子（$2\times 2$ 驻点破缺见证 + 2-batch 顺序反号）
+1. **矩阵分解 $W_2 W_1$ 离散 SGD 噪声破平衡（`matrix_sgd_noise_breaks_balance_2x2`）**：
+   - 初始完全平衡：$W_1 = W_2 = I_2$，不平衡矩阵 $C = W_1 W_1^\top - W_2^\top W_2 = 0$。
+   - 两个等概率 mini-batch（$p_0 = p_1 = \frac{1}{2}$）：
+     $$U_0 = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}, \qquad U_1 = \begin{pmatrix} 0 & -1 \\ 0 & 0 \end{pmatrix} \implies \bar U = 0!$$
+   - 连续时间全批量梯度流一动不动（$\bar U = 0 \implies \dot W_1 = \dot W_2 = 0$），但一步离散 SGD（步长 $\eta$）：
+     - $U_0$ 步给出 $W_1' = W_2' = \begin{pmatrix} 1 & \eta \\ 0 & 1 \end{pmatrix}$，于是 $C' = W_1' W_1'^\top - W_2'^\top W_2' = \begin{pmatrix} \eta^2 & 0 \\ 0 & -\eta^2 \end{pmatrix}$；
+     - $U_1 = -U_0$ 步给出完全相同的 $C' = \eta^2 \operatorname{diag}(1, -1)$！
+   - 与 Lean 协方差公式核验：$\Sigma_L = U_0 U_0^\top = \operatorname{diag}(1, 0)$，$\Sigma_R = U_0^\top U_0 = \operatorname{diag}(0, 1)$，得：
+     $$\mathbb{E}[C' - C] = \eta^2 (\Sigma_L - \Sigma_R) = \eta^2 \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix} \neq 0 \quad (\forall \eta \neq 0)!$$
+2. **2-Batch 顺序 BCH 对偶抵消（`bch_two_batch_order_witness`）**：
+   - 在 C05 的 $\Phi(x, y, z) = (x + y z, y)$、$\theta_0 = 0$ 上，先 $e_0$ 后 $e_1$ 产生垂直 BCH 漂移 $\big(0, 0, -\frac{1}{2}\big)$；先 $e_1$ 后 $e_0$ 产生 $\big(0, 0, +\frac{1}{2}\big)$；两者等权平均精确归零为 $(0, 0, 0)$！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E02MiniBatchBCH.lean` 23 条公开定理/引理，0 `sorry`、0 警告、2486 jobs 构建成功）：
+  1. `bchStep2_hasTaylor2At`、`HasTaylor2At.eulerStep_comp`、`eulerEpoch_hasTaylor2At`；
+  2. `eulerDrift_eq_pairBrackets_sub_diagSecond`、`pairBrackets_reverse`、`eulerDrift_avg_reverse`；
+  3. `expected_bilinear_decomp`、`vertCouplingPlusBilin`、`sgdVertDrift_eq_mean_add_cov`、`vertProj_eulerDrift_horizField`；
+  4. `inner_rad_sgdVertDrift`、`inner_rad_sgdVertDrift_nonneg`、`norm_sq_W_eulerStep_horizField`、`expected_norm_sq_W_eulerStep`（联动 C03）；
+  5. `fderiv_ntk2_sgdVertDrift`、`noise_ntk2_self_drift_nonpos`（联动 C04）；
+  6. `fderiv_ntk2_bch2_vertHolonomy`、`bch_two_batch_order_witness`（联动 C05）；
+  7. `matrix_sgd_imbalance_step`、`matrix_sgd_imbalance_expected`、`matrix_sgd_noise_breaks_balance_2x2`（联动 C01）。
+- **Kernel 公理核查**：`check_integrity.py` 通过（10 个文件，0 `sorry`，0 自定义公理）；CI job `159165628626` `#print axioms` 输出上述全部 23 条定理仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 `MINOR_DIFF`（不仅未缩水，还用 Lean 精准区分了“平均协方差 $S^+$ IGR 漂移”与“顺序相关 $S^-$ BCH 漂移”，并给出驻点破缺 $2\times 2$ 见证）。下一步进入 **E03（完整 Transformer Block：`RMSNorm + Attention + SwiGLU + Residual`）**！
+
+
