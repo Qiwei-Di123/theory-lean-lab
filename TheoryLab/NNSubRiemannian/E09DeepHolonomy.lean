@@ -1605,7 +1605,7 @@ theorem deep3_balanced_nonscalar_holonomy_witness :
       (fun j => by simp [hbal j])).2.2.1 hL
   refine ⟨hbal, ⟨?_, ?_, ?_⟩, hdecomp, hsym0, ?_, ?_⟩
   · intro h0
-    rw [hbr.1, hXU.2.1, hXU.2.2, hXV.2.1, hXV.2.2, hW1, hW2] at h0
+    rw [hbr.1, hXU.2.1, hXU.2.2, hXV.2.1, hXV.2.2, hW0, hW1, hW2] at h0
     dsimp only [dims, D, U, V] at h0
     simp only [mat2_transpose, mat2_mul, mat2_add, mat2_sub] at h0
     have h01 := congrFun (congrFun h0 0) 1
