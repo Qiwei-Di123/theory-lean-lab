@@ -12,7 +12,7 @@
 | **C02** | $W_2 W_1$ 精确 Lyapunov 方程与平衡态 $O(r)$ 规范对称三分法 | 🟢 已验真 | `MINOR_DIFF` | `C02LyapunovHolonomy.lean` |
 | **C03** | RMSNorm / 0-齐次径向纤维定理（连续流无法改变权重范数） | 🟢 已验真 | `MATCHES` | `C03RadialFiber.lean` |
 | **C04** | Prop 1：函数空间封闭性 $\iff S_\theta^+ \equiv 0$ | 🟢 已验真 | `MINOR_DIFF` | `C04ClosureSubmersion.lean` |
-| **C05** | Prop 2：水平曲率与二阶特征学习 $\langle S^+, S^- \rangle \neq 0$ | ⚪ 待验证 | - | - |
+| **C05** | Prop 2：水平曲率与二阶特征学习 $\langle S^+, S^- \rangle \neq 0$ | 🟢 已验真 | `MINOR_DIFF` | `C05HolonomyShift.lean` |
 | **C06** | Prop 3：Mirror Descent 静态势函数存在性障碍 | ⚪ 待验证 | - | - |
 
 ---
@@ -183,5 +183,46 @@
   6. `radialSq_submersion_witness`（正例）与 `non_submersion_singleton_fiber_counterexample`（非淹没反例）。
 - **Kernel 公理核查**：`check_integrity.py` 通过（6 个文件，0 `sorry`，0 自定义公理）；CI `#print axioms` 输出全部 14 条定理仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 `MINOR_DIFF`（无核心缩水，反倒补齐了隐函数定理桥梁、显式揭露“淹没满射 + 纤维连通”两个隐藏前提，并用多项式反例证明缺一不可）。下一步进入 **C05**（Proposition 2：水平曲率 $P_V[X_u, X_v] = -2 S_\theta^-(u, v)$ 与和乐漂移 $-4\,\delta A\,\langle S^+, S^-\rangle$）！
+
+---
+
+## 2026-12-23 · C05 验真卡片：Prop 2（水平曲率与二阶和乐漂移）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（核心负号与系数 `-2`、`-4` 100% 锁死；诚实披露了闭环所需的水平修正项 $P_H[X_u, X_v]$ 与 2 阶 Taylor 流近似）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/C05HolonomyShift.lean`（commit `d2b5286`，CI run `51474396976`）
+
+### 一句话白话
+沿着两个梯度方向 $X_u, X_v$ 绕一个面积为 $\delta A = t^2$ 的极小方块（先 $+u$ 再 $+v$ 再 $-u$ 再 $-v$）并补上水平回程修正回到同一函数时，参数不会回到原点，而是被“几何曲率”悄悄推到垂直纤维上的新位置 $\Delta_V\theta = -2\,\delta A\, S_\theta^-(u, v)$；再把这步垂直偏移代入 **C04**，立刻算出 NTK 核的永久漂移**精确等于** $-4\,\delta A\,\langle S_\theta^+(a, b), S_\theta^-(u, v)\rangle_\Theta$——**这就是特征学习的精确二阶引擎！**
+
+### 成立前提（以及被 Lean 显式写死的条件）
+1. **符号约定彻底锁死（与 C02 完全一致）**：定义标准微分几何 Lie 括号 $[X, Y](\theta) = DY(\theta)[X(\theta)] - DX(\theta)[Y(\theta)]$，并在 `lieBracket_scalar_action` 中用 Schwarz 对称性严格证出它作用在 $C^2$ 标量函数上就是 $[X, Y]f = X(Yf) - Y(Xf)$。由此得出：
+   - $P_V[X_u, X_v] = -2\,S_\theta^-(u, v)$（**负号 + 系数 2**，甚至无需 $C^2$）；
+   - $L_{\delta A\cdot P_V[X_u, X_v]} K_\theta^{(2)}(a, b) = -4\,\delta A\,\langle S_\theta^+(a, b), S_\theta^-(u, v)\rangle$（**负号 + 系数 4**，只需局部 `ContDiffAt ℝ 2 Φ θ`）。
+2. **揭示的隐藏前提 ①（水平回程修正 $P_H[X_u, X_v]$）**：如果不加修正，4 步控制回路的净位移是 $\delta A\,(P_V[X_u, X_v] + P_H[X_u, X_v])$，函数本身并没有闭合（除非 $P_H[X_u, X_v] = 0$，这正是下一条 **C06** 的静态 Mirror Descent 条件！）。`fderiv_ntk2_lieBracket_decomp` 显式拆分出这两项，而 `closedLoop2` 减去 $t^2 P_H[X_u, X_v]$ 后严格满足 `Φ(end) - Φ(θ) = o(t²)`。
+3. **审阅说明 ②（2 阶 Taylor 流 `flowStep2`）**：Lean 中的闭环定理 `tendsto_ntk2_closedLoop2` 采用的是二阶泰勒流步长 $\theta + t X(\theta) + \frac{t^2}{2} DX(\theta)[X(\theta)]$（对任意 $C^1$ 向量场都与精确 ODE 解在 $o(t^2)$ 意义下等价），且证明**仅需 `ContDiffAt ℝ 2 Φ θ`**（不需要 $C^3$！）；未额外引入 Picard-Lindelöf 精确 ODE 存在性流。
+4. **联动 C03**：`inner_rad_lieBracket_eq_zero` 证出对任何 0-齐次网络（RMSNorm），$\langle V_{\text{rad}}, [X_u, X_v]\rangle = 0$——连续时间闭环产生的和乐永远不会改变权重范数！
+
+### 极简具体例子（$\mathbb{R}^3 \to \mathbb{R}^2$ 非零和乐正例，`holonomy_shift_witness`）
+取全局 $C^\infty$ 二次映射 $\Phi(x, y, z) = (x + y z,\; y)$，在 $\theta_0 = (0, 0, 0)$ 处算：
+- **水平梯度场**：$X_{e_1}(x, y, z) = (1, z, y)$、$X_{e_2}(x, y, z) = (0, 1, 0)$。
+- **NTK 核**：$K_{(x,y,z)}^{(2)}(e_1, e_2) = \langle (1, z, y), (0, 1, 0)\rangle = z$！
+- **垂直纤维**：$V_0 = \operatorname{span}\{v_3\}$，其中 $v_3 = (0, 0, 1)$。
+- **耦合张量**：$S(e_1, e_2) = P_V(D X_{e_1}[X_{e_2}]) = (0, 0, 1)$，而 $S(e_2, e_1) = 0$。于是：
+  $$S^+(e_1, e_2) = \Big(0, 0, \frac{1}{2}\Big) \neq 0, \qquad S^-(e_1, e_2) = \Big(0, 0, \frac{1}{2}\Big) \neq 0.$$
+- **垂直曲率与偏移**：$P_V[X_{e_1}, X_{e_2}](0) = -2 S^-(e_1, e_2) = (0, 0, -1)$。
+- **NTK 和乐漂移核验**：内积 $\langle S^+, S^-\rangle = \frac{1}{4}$，公式给出：
+  $$\Delta K^{(2)}(e_1, e_2) = -4\,\delta A \cdot \frac{1}{4} = -\delta A.$$
+  直接代入有限位移 $(0, 0, -\delta A)$：$K^{(2)}(0, 0, -\delta A)(e_1, e_2) - K^{(2)}(0, 0, 0)(e_1, e_2) = -\delta A - 0 = -\delta A$，**连有限振幅都精确相等！**
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（15 条新定理/引理，0 `sorry`、0 警告、2483 jobs 构建成功）：
+  1. `lieBracket_scalar_action`、`vertProj_lieBracket_horizField`（$= -2 S^-$）、`inner_vert_lieBracket_horizField`；
+  2. `fderiv_ntk2_vertHolonomy`（$= -4\,\delta A\,\langle S^+, S^-\rangle$）与 `fderiv_ntk2_lieBracket_decomp`（拆出 $P_H$ 残差）；
+  3. `inner_rad_lieBracket_eq_zero`（联动 C03：径向正交）；
+  4. `HasTaylor2At`、`flowStep2_comp`、`hasTaylor2At_commLoop2`、`hasTaylor2At_closedLoop2`、`tendsto_output_closedLoop2`（$o(t^2)$ 输出闭合）与 `tendsto_ntk2_closedLoop2`（严格二阶极限 $-4\langle S^+, S^-\rangle$）；
+  5. `holonomy_shift_witness`（$\mathbb{R}^3 \to \mathbb{R}^2$ 非零和乐正例）。
+- **Kernel 公理核查**：`check_integrity.py` 通过（7 个文件，0 `sorry`，0 自定义公理）；CI `#print axioms` 全部依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 `MINOR_DIFF`（正负号 `-2` / `-4` 与核心公式零缩水；清晰说明了 $P_H$ 修正项与 `flowStep2` 泰勒二阶流等价性）。下一步进入 **C06**（Proposition 3：Mirror Descent 静态势函数存在性障碍 $P_H[X_{e_j}, X_{e_k}] \leftrightarrow \partial_b g_{ac} - \partial_c g_{ab}$）！
+
 
 
