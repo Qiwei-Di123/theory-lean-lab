@@ -118,8 +118,7 @@ theorem inner_vert_lieBracket_horizField
     inner ℝ w (lieBracket (horizField Φ u) (horizField Φ v) θ) =
       -2 * inner ℝ w (vertCouplingMinus Φ θ u v) := by
   rw [← inner_vertProj_of_mem Φ θ hw, vertProj_lieBracket_horizField]
-  simp only [inner_neg_right, inner_smul_right]
-  ring
+  simp only [inner_smul_right]
 
 /-- **C05 Core Identity 2 (Proposition 2 — Infinitesimal Holonomy NTK Shift)**:
 For a vertical holonomy displacement `Δ_V θ = δA • P_{V_θ}[X_u, X_v]`,
@@ -136,7 +135,7 @@ theorem fderiv_ntk2_vertHolonomy
     (vertSpace Φ θ).smul_mem δA (vertProj_mem_vertSpace Φ θ _)
   rw [fderiv_ntk2_apply_eq_two_inner_vertCouplingPlus hΦ a b hmem,
     vertProj_lieBracket_horizField]
-  simp only [inner_smul_left, inner_neg_left, RCLike.conj_to_real]
+  simp only [inner_smul_left, RCLike.conj_to_real]
   rw [real_inner_comm (vertCouplingMinus Φ θ u v) (vertCouplingPlus Φ θ a b)]
   ring
 
@@ -157,7 +156,8 @@ theorem fderiv_ntk2_lieBracket_decomp
       vertProj Φ θ (lieBracket (horizField Φ u) (horizField Φ v) θ) +
       horizProj Φ θ (lieBracket (horizField Φ u) (horizField Φ v) θ) := by
     simp only [horizProj, add_sub_cancel]
-  rw [hsplit, smul_add, map_add, fderiv_ntk2_vertHolonomy hΦ δA a b u v, map_smul, smul_eq_mul]
+  conv_lhs => rw [hsplit]
+  rw [smul_add, map_add, fderiv_ntk2_vertHolonomy hΦ δA a b u v, map_smul, smul_eq_mul]
 
 /-- **C03 + C05 Corollary**: for any 0-homogeneous `C²` map, the horizontal Lie bracket
 `[X_u, X_v]` is strictly orthogonal to the radial vertical direction `V_rad = (W, 0)`. -/
@@ -210,7 +210,7 @@ lemma HasTaylor2At.tendsto_nhdsWithin {E : Type*} [NormedAddCommGroup E] [Normed
     {γ : ℝ → E} {θ v w : E} (hγ : HasTaylor2At γ θ v w) :
     Filter.Tendsto γ (nhdsWithin 0 {0}ᶜ) (nhds θ) := by
   have ht : Filter.Tendsto (fun t : ℝ => t) (nhdsWithin 0 {0}ᶜ) (nhds 0) :=
-    tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
+    tendsto_nhdsWithin_of_tendsto_nhds Filter.tendsto_id
   have hmul : Filter.Tendsto (fun t : ℝ => t • (t⁻¹ • (γ t - θ)))
       (nhdsWithin 0 {0}ᶜ) (nhds ((0 : ℝ) • v)) := ht.smul hγ.2.1
   rw [zero_smul] at hmul
@@ -270,7 +270,7 @@ theorem HasTaylor2At.flowStep2_comp
       (nhdsWithin 0 {0}ᶜ) (nhds (fderiv ℝ Z θ (Z θ))) :=
     (hDZ_cont.clm_apply hZ_cont).tendsto.comp hF_tend
   have ht_tend : Filter.Tendsto (fun t : ℝ => t) (nhdsWithin 0 {0}ᶜ) (nhds 0) :=
-    tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
+    tendsto_nhdsWithin_of_tendsto_nhds Filter.tendsto_id
   refine ⟨by simp [flowStep2, hF.1], ?_, ?_⟩
   · -- First-order limit
     have heq : (fun t : ℝ => t⁻¹ • (flowStep2 Z (s * t) (F t) - θ)) =ᶠ[nhdsWithin 0 {0}ᶜ]
@@ -284,8 +284,9 @@ theorem HasTaylor2At.flowStep2_comp
         rw [show F t + (s * t) • Z (F t) + ((s * t) ^ 2 / 2) • fderiv ℝ Z (F t) (Z (F t)) - θ =
             (F t - θ) + (s * t) • Z (F t) + ((s * t) ^ 2 / 2) • fderiv ℝ Z (F t) (Z (F t)) by abel]
         simp only [smul_add, smul_smul]
-      rw [h1, show t⁻¹ * (s * t) = s by field_simp [ht0],
-        show t⁻¹ * ((s * t) ^ 2 / 2) = s ^ 2 / 2 * t by field_simp [ht0]]
+      have ht_ne : t ≠ 0 := ht0
+      rw [h1, show t⁻¹ * (s * t) = s by field_simp [ht_ne],
+        show t⁻¹ * ((s * t) ^ 2 / 2) = s ^ 2 / 2 * t by field_simp [ht_ne]]
     refine Filter.Tendsto.congr' heq.symm ?_
     have h1 := hF.2.1.add ((hZ_cont.tendsto.comp hF_tend).const_smul s)
     have h2 : Filter.Tendsto (fun t : ℝ => (s ^ 2 / 2 * t) • fderiv ℝ Z (F t) (Z (F t)))
@@ -332,8 +333,9 @@ theorem HasTaylor2At.flowStep2_comp
         abel
       rw [hsplit]
       simp only [smul_add, smul_smul]
-      rw [show (t ^ 2)⁻¹ * (s * t) = s * t⁻¹ by field_simp [ht0],
-        show (t ^ 2)⁻¹ * ((s * t) ^ 2 / 2) = s ^ 2 / 2 by field_simp [ht0]]
+      have ht_ne : t ≠ 0 := ht0
+      rw [show (t ^ 2)⁻¹ * (s * t) = s * t⁻¹ by field_simp [ht_ne],
+        show (t ^ 2)⁻¹ * ((s * t) ^ 2 / 2) = s ^ 2 / 2 by field_simp [ht_ne]]
     refine Filter.Tendsto.congr' heq.symm ?_
     have hlim := (hF.2.2.add (hZ_taylor.const_smul s)).add (hterm_DZ.const_smul (s ^ 2 / 2))
     have hval : (2⁻¹ : ℝ) • (w + (2 * s) • fderiv ℝ Z θ v + s ^ 2 • fderiv ℝ Z θ (Z θ)) =
@@ -424,7 +426,7 @@ theorem hasTaylor2At_closedLoop2
   set H := horizProj Φ θ (lieBracket (horizField Φ u) (horizField Φ v) θ)
   set L := lieBracket (horizField Φ u) (horizField Φ v) θ
   have ht_tend : Filter.Tendsto (fun t : ℝ => t) (nhdsWithin 0 {0}ᶜ) (nhds 0) :=
-    tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
+    tendsto_nhdsWithin_of_tendsto_nhds Filter.tendsto_id
   refine ⟨by simp [closedLoop2, hc.1], ?_, ?_⟩
   · have heq : (fun t : ℝ => t⁻¹ • (closedLoop2 Φ u v t θ - θ)) =ᶠ[nhdsWithin 0 {0}ᶜ]
         (fun t => t⁻¹ • (commLoop2 (horizField Φ u) (horizField Φ v) t θ - θ) - t • H) := by
@@ -432,7 +434,8 @@ theorem hasTaylor2At_closedLoop2
       simp only [closedLoop2, H]
       rw [show commLoop2 (horizField Φ u) (horizField Φ v) t θ - t ^ 2 • H - θ =
           (commLoop2 (horizField Φ u) (horizField Φ v) t θ - θ) - t ^ 2 • H by abel]
-      rw [smul_sub, smul_smul, show t⁻¹ * t ^ 2 = t by field_simp [ht0]]
+      have ht_ne : t ≠ 0 := ht0
+      rw [smul_sub, smul_smul, show t⁻¹ * t ^ 2 = t by field_simp [ht_ne]]
     refine Filter.Tendsto.congr' heq.symm ?_
     simpa only [zero_smul, sub_zero] using hc.2.1.sub (ht_tend.smul_const H)
   · have heq : (fun t : ℝ => (t ^ 2)⁻¹ • (closedLoop2 Φ u v t θ - θ - t • (0 : E)))
@@ -455,7 +458,7 @@ theorem hasTaylor2At_closedLoop2
         (2⁻¹ : ℝ) • ((2 : ℝ) • L) - H := by
       calc (2⁻¹ : ℝ) • ((-4 : ℝ) • vertCouplingMinus Φ θ u v)
           = -(2 : ℝ) • vertCouplingMinus Φ θ u v := by
-              rw [smul_smul, show (2⁻¹ : ℝ) * -4 = -2 by norm_num, neg_smul]
+              rw [smul_smul]; norm_num
         _ = L - H := hsub.symm
         _ = (2⁻¹ : ℝ) • ((2 : ℝ) • L) - H := by
               rw [smul_smul, show (2⁻¹ : ℝ) * 2 = 1 by norm_num, one_smul]
