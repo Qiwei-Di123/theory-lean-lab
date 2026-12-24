@@ -17,6 +17,7 @@
 | **E01** | 双层非线性网络与激活曲率 $\sigma''$ 和乐 | 🟢 已验真 | `MINOR_DIFF` | `E01TwoLayerNonlinear.lean` |
 | **E02** | 离散 SGD 与 Mini-Batch BCH 垂直漂移 | 🟢 已验真 | `MINOR_DIFF` | `E02MiniBatchBCH.lean` |
 | **E03** | 完整 Pre-Norm Transformer Block（守恒律 vs. QK-Norm 径向纤维 vs. SiLU 和乐） | 🟢 已验真 | `MINOR_DIFF` | `E03TransformerBlock.lean` |
+| **E04** | 真实训练破缺：权重衰减平衡律、差异学习率、旋转平衡 `r_* ∝ (η/λ)^{1/4}` 与 `ε>0` RMSNorm 泄漏 | 🟢 已验真 | `MINOR_DIFF` | `E04WeightDecayAndEps.lean` |
 
 ---
 
@@ -411,4 +412,50 @@
   5. 非平凡具象见证：`fullTransformerBlock_Q_radial_witness`, `swiglu_gate_silu_holonomy_witness`。
 - **Kernel 公理核查**：`check_integrity.py` 通过（11 个文件，0 `sorry`，0 自定义公理）；CI job `159204132078` 对全库 **208 条定理/引理**执行 `#print axioms`，**0 条依赖非标准公理**（全部 ⊆ `[propext, Classical.choice, Quot.sound]`，`sorryAx` 为 `False`）。
 - **与原推导有无缩水**：评定为 `MINOR_DIFF`（无核心缩水，反而把整块守恒律从线性层推广到任意非线性 Pre-Norm Transformer 内部，并用 Lean 反例解释了残差与 RMSNorm 的交互；诚实披露了单头/$\varepsilon=0$/单神经元 SiLU 切片范围）。下一步自提 **E04**（真实训练破缺机制：权重衰减平衡律、差异学习率、旋转平衡 `‖W*‖ ∝ (η/λ)^{1/4}` 与 $\varepsilon > 0$ RMSNorm 径向泄漏）！
+
+---
+
+## 2026-12-24 · E04 验真卡片：真实训练破缺（权重衰减平衡律、差异学习率、旋转平衡 `r_* ∝ (η/λ)^{1/4}` 与 `ε > 0` RMSNorm 泄漏）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（24 条公开定理 0 `sorry`、0 警告、0 自定义公理，一次性补齐 C01/C03/E02/E03 留下的 4 个工程缺口；诚实标注了单射线固定方向、未证明无过冲、`t=0` 瞬间导数反例与 `ContDiff ℝ 2`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E04WeightDecayAndEps.lean`（commit `5ac8949`，CI run `51520889992` / job `159224196794`）
+
+### 一句话白话
+把理想化的连续梯度流搬回真实 LLM 训练现场后，4 条精确公式立刻从我们的次黎曼底座里掉出来：① **权重衰减（WD）**会以 $e^{-2\lambda t}$ 把不平衡矩阵分解指数拉向平衡态 $C = 0$（离散一步的交叉项仍由 C01 精确抵消！）；② **两层学习率不同（$\eta_1 \neq \eta_2$）**会打破 $C$ 守恒，但精确守恒加权不平衡度 $C_\eta = \eta_2 W_1 W_1^\top - \eta_1 W_2^\top W_2$；③ **RMSNorm + 离散 SGD + WD** 里，径向膨胀（$\eta^2 K_W^{(2)} \propto r^{-2}$）与权重衰减（$2\eta\lambda r^2$）精确拔河，锁死著名的**旋转平衡半径** $r_* = \big(\frac{\eta c}{\lambda(2-\eta\lambda)}\big)^{1/4} \propto (\eta/\lambda)^{1/4}$；④ **工程里的 $\varepsilon > 0$ RMSNorm** 让函数全局 $C^2$（连原点都光滑！），同时引入精确的径向泄漏因子 $\alpha_\varepsilon(W) = \frac{d\varepsilon}{\|W\|^2 + d\varepsilon} = O(d\varepsilon / \|W\|^2)$，并在 $\varepsilon \to 0^+$ 时严格收敛回 C03。
+
+### 成立前提（以及被 Lean 显式写死的条件）
+1. **矩阵分解 + WD / 差异学习率（任意有限维、无需满秩或方阵）**：
+   - 连续流 WD 定理允许任意实数 $\lambda$、任意开连通区间 $s \subseteq \mathbb{R}$ 和任意时变 $U(t)$：$\dot C = -2\lambda C$，$C(t) = e^{-2\lambda(t-t_0)} C(t_0)$，Frobenius 能量 $\|C(t)\|_F^2 = e^{-4\lambda(t-t_0)}\|C(t_0)\|_F^2$。
+   - 离散 SGD+WD 一步精确公式：$C' = (1-\eta\lambda)^2 C + \eta^2 (W_2^\top U U^\top W_2 - W_1 U^\top U W_1^\top)$（$O(\eta(1-\eta\lambda))$ 交叉项被 C01 恒等消零！）。
+   - 差异学习率 $(\eta_1, \eta_2)$ 对任意实数成立：$C_{\eta_1,\eta_2} = \eta_2 W_1 W_1^\top - \eta_1 W_2^\top W_2$ 严格守恒，原始 $C$ 漂移量为 $(\eta_1 - \eta_2)(W_2^\top U W_1^\top + W_1 U^\top W_2)$。
+2. **旋转平衡定理的显式前提（诚实披露 `MINOR_DIFF`）**：
+   - 需 $0 < \eta, 0 < \lambda, \eta\lambda < 2$（标准稳定区）、参考点单位范数 $\|W_0\| = 1$、全局射线 0-齐次性、$c = K_W^{(2)}(\theta_0)(u, u) > 0$（或 mini-batch 期望 $c_{\text{eff}} = \sum p_i K_W^{(2)}(\theta_0)(u_i, u_i) > 0$，且 $\sum p_i = 1$）。
+   - 边界说明：① 定理在**固定单位方向 $W_0$ 的单条射线**上证明了严格单步回复力（$r < r_* \implies \|W'\| > \|W\|$，$r > r_* \implies \|W'\| < \|W\|$），并未排除单步跨过 $r_*$ 的过冲，也不包含多步训练中方向 $W_0(t)$ 旋转带来的 $c_t$ 波动。② `diffLR_breaks_imbalance_2x2` 验核的是 $t = 0$ 处的瞬间导数，而非全时间非线性 ODE 解。
+3. **平滑 $\mathrm{RMSNorm}_\varepsilon(v) = \frac{\sqrt{d}}{\sqrt{\|v\|^2 + d\varepsilon}} v$**：
+   - 只要 $d > 0, \varepsilon > 0$，就全局 `ContDiff ℝ 2`（注：文件头注释泛写了 `C^∞`，Lean 实际证出的是足够支撑 C03–C05 的 `ContDiff ℝ 2`），精确排除奇点。
+   - 径向导数**精确**为 $D(\mathrm{RMSNorm}_\varepsilon)(v)[v] = \frac{d\varepsilon}{\|v\|^2 + d\varepsilon}\,\mathrm{RMSNorm}_\varepsilon(v)$，且满足 $0 < \alpha_\varepsilon(v) \le 1$、$\alpha_\varepsilon(0) = 1$、$v \neq 0$ 时 $\alpha_\varepsilon(v) \le \frac{d\varepsilon}{\|v\|^2}$。
+
+### 极简具体例子（手算验核，均对应 Lean 定理）
+1. **旋转平衡（`rmsnormToy_rotational_equilibrium_witness`，$c = 1$）**：
+   - 取 $\eta = 0.01, \lambda = 0.1, c = 1$，精确平衡半径 $r_* = \big(\frac{0.01}{0.1 \times 1.999}\big)^{1/4} \approx \mathbf{0.472930}$。
+   - 低于平衡态：$r = 0.3 \mapsto r' \approx \mathbf{0.301548}$（**变长**）；
+   - 恰好平衡态：$r = 0.472930 \mapsto r' = \mathbf{0.472930}$（**不动**）；
+   - 高于平衡态：$r = 1.0 \mapsto r' \approx \mathbf{0.999050}$（**缩短**）。
+   - 同时满足四次方缩放界 $\frac{\eta c}{2\lambda} = 0.05 \le r_*^4 \approx 0.050025 \le \frac{\eta c}{\lambda} = 0.1$！
+2. **差异学习率破平衡（`diffLR_breaks_imbalance_2x2`）**：
+   - 取 $W_1 = W_2 = U = I_2$、$\eta_1 = 2, \eta_2 = 1$：初始完全平衡 $C(0) = 0$，但 $\dot C(0) = 2 I_2 \neq 0$，瞬间失衡；而加权量 $C_{2,1} = W_1 W_1^\top - 2 W_2^\top W_2$ 导数恒为 **0**！
+3. **$\varepsilon > 0$ RMSNorm 径向泄漏（`rmsNormEps_radial_leakage_witness`，$d=2, w=(1,0), u=(1,0)$）**：
+   - 精确内积 $\langle V_{\text{rad}}, X_u(w)\rangle = \frac{2\varepsilon}{1+2\varepsilon}\cdot\frac{\sqrt{2}}{\sqrt{1+2\varepsilon}} > 0$：
+     - $\varepsilon = 1.0 \Rightarrow \alpha = 0.6667,\; \langle V_{\text{rad}}, X_u\rangle \approx 0.5443$；
+     - $\varepsilon = 0.1 \Rightarrow \alpha = 0.1667,\; \langle V_{\text{rad}}, X_u\rangle \approx 0.2152$；
+     - $\varepsilon = 0.01 \Rightarrow \alpha = 0.0196,\; \langle V_{\text{rad}}, X_u\rangle \approx 0.0275$；
+     - $\varepsilon = 10^{-5} \Rightarrow \alpha = 0.00002,\; \langle V_{\text{rad}}, X_u\rangle \approx 0.000028 \to 0$（完美回归 C03！）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E04WeightDecayAndEps.lean` **24 条公开定理**，0 `sorry`、0 警告、2488 jobs 构建成功）：
+  1. 矩阵分解 WD 与差异学习率：`hasDerivAt_imbalance_weightDecay`, `imbalance_exp_decay_weightDecay_open`, `imbalance_frob_sq_decay_weightDecay`, `matrix_wd_step_imbalance`, `hasDerivAt_rescaledImbalance_eq_zero`, `rescaledImbalance_const_diffLR_open`, `hasDerivAt_imbalance_diffLR`, `diffLR_breaks_imbalance_2x2`；
+  2. RMSNorm + WD 与旋转平衡：`hasDerivAt_norm_sq_W_weightDecay`, `norm_sq_W_exp_decay_open`, `norm_sq_W_sgd_wd_step`, `ntk2W_scaleW`, `rotEqRadius_eq_rpow`, `rotational_equilibrium_exact`, `rotational_equilibrium_scaling_bounds`, `expected_rotational_equilibrium_exact`, `rmsnormToy_rotational_equilibrium_witness`；
+  3. 平滑 `RMSNorm_ε` 泄漏与收敛：`contDiff_rmsNormEps`, `fderiv_rmsNormEps_rad`, `rmsNormEps_leakage_bounds`, `tendsto_rmsNormEps_zero`, `inner_rad_horizField_rmsNormEps`, `hasDerivAt_norm_sq_W_rmsNormEps`, `rmsNormEps_radial_leakage_witness`。
+- **Kernel 公理核查**：`check_integrity.py` 通过（12 个文件，0 `sorry`，0 自定义公理）；CI job `159224196794` 对全库 **232 条定理/引理**执行 `#print axioms`，**0 条依赖非标准公理**（全部 ⊆ `[propext, Classical.choice, Quot.sound]`，`sorryAx` 为 `False`）。
+- **与原推导有无缩水**：评定为 `MINOR_DIFF`（全部 4 大工程机制精确闭环，无隐式弱化；已诚实标注单射线方向固定、单步回复非无过冲、`t=0` 反例与 `ContDiff ℝ 2`）。
 
