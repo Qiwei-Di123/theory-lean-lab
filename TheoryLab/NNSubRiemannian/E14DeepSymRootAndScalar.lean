@@ -699,7 +699,7 @@ def deepDiagDeriv2 (m : ℕ) (g h : ℝ) : ℝ :=
 
 lemma deepDiagDeriv2_pos (m : ℕ) {g h : ℝ} (hg : 0 < g) (hh : 0 < h) :
     0 < deepDiagDeriv2 m g h :=
-  Finset.sum_pos (fun k _ => mul_pos (pow_pos hg _) (pow_pos hh _)) Finset.univ_nonempty
+  Finset.sum_pos (fun _k _ => mul_pos (pow_pos hg _) (pow_pos hh _)) Finset.univ_nonempty
 
 /-- Diagonal continuous linear equivalence on `EuclideanSpace ℝ (Fin 3)`. -/
 noncomputable def diagCLE (d₀ d₁ d₂ : ℝ) (h0 : d₀ ≠ 0) (h1 : d₁ ≠ 0) (h2 : d₂ ≠ 0) :
@@ -879,8 +879,7 @@ private lemma differentiableAt_deepSymNTK_entry (m : ℕ) (w : EuclideanSpace �
             (sym2Mat u * sym2Mat u) ^ k.val) 1 1)) := by
     funext u
     unfold frobInner
-    rw [sym2Mat_transpose]
-    simp only [Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
+    simp only [Matrix.trace_fin_two, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]
   rw [htr]
   exact (((hpair 0 0).const_mul _).add ((hpair 1 0).const_mul _)).add
     (((hpair 0 1).const_mul _).add ((hpair 1 1).const_mul _))
@@ -1099,7 +1098,8 @@ private lemma deepSymNTK_scalar_hasFDerivAt (m : ℕ) (g : ℝ) (a b : Fin 3) :
       unfold frobInner
       have hEa_sym : Eaᵀ = Ea := sym2Mat_transpose (stdE a)
       rw [hEa_sym]
-      simp only [Matrix.trace_fin_two, Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two]
+      simp only [Matrix.trace_fin_two, Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two,
+        Fin.reduceEq, if_true, if_false]
       ring
     change (∑ i : Fin 2, ∑ j : Fin 2, Eaᵀ i j *
           ∑ p : Fin 2, ∑ q : Fin 2,
@@ -1168,7 +1168,10 @@ theorem deep_spd2_dK_scalar (m : ℕ) {g : ℝ} (hg : 0 < g) (a b c : Fin 3) :
     rw [← sym2PowMap_diag m g g]
     exact deepSymRoot_sym2PowMap_of_isSymPSD (sym2Mat_isSymPSD_of_isSPD2 hw₀_spd)
   have hroot_fd := deepSymRoot_hasFDerivAt_diag m hg hg
-  have hF_fd := deepSymNTK_scalar_hasFDerivAt m g a b
+  have hF_fd : HasFDerivAt
+      (fun w : EuclideanSpace ℝ (Fin 3) =>
+        deepSymNTK m (sym2Mat w) (sym2Mat (stdE a)) (sym2Mat (stdE b))) _ w₀ :=
+    deepSymNTK_scalar_hasFDerivAt m g a b
   rw [← hroot_y] at hF_fd
   have hcomp := hF_fd.comp y hroot_fd
   change fderiv ℝ
@@ -1192,8 +1195,8 @@ theorem deep_spd2_dK_scalar (m : ℕ) {g : ℝ} (hg : 0 < g) (a b c : Fin 3) :
     fin_cases c <;> fin_cases i <;> simp [diagCLE, stdE, hd2_eq, c0]
   change ((m : ℝ) * ((m + 1 : ℕ) : ℝ) * g ^ (2 * m - 1)) *
       frobInner (sym2Mat (stdE a))
-        (sym2Mat ((diagCLE _ _ _ _ _ _).symm (stdE c)) * sym2Mat (stdE b) +
-          sym2Mat (stdE b) * sym2Mat ((diagCLE _ _ _ _ _ _).symm (stdE c))) = _
+        (sym2Mat ((diagCLE c0 c0 (deepDiagDeriv2 m g g) _ _ _).symm (stdE c)) * sym2Mat (stdE b) +
+          sym2Mat (stdE b) * sym2Mat ((diagCLE c0 c0 (deepDiagDeriv2 m g g) _ _ _).symm (stdE c))) = _
   rw [he_symm, sym2Mat_smul, Matrix.smul_mul, Matrix.mul_smul, ← smul_add, frobInner_smul_right]
   cases m with
   | zero => simp
@@ -1202,9 +1205,19 @@ theorem deep_spd2_dK_scalar (m : ℕ) {g : ℝ} (hg : 0 < g) (a b c : Fin 3) :
       have hg0 : g ≠ 0 := ne_of_gt hg
       have hpow_split : g ^ (2 * (m' + 1) - 1) = g ^ m' * g ^ (m' + 1) := by
         rw [← pow_add]; congr 1; omega
-      simp only [Nat.add_sub_cancel, c0]
-      rw [hpow_split]
-      field_simp [hL0, hg0]
+      have hne : ((m' + 1 + 1 : ℕ) : ℝ) * g ^ (m' + 1) ≠ 0 :=
+        mul_ne_zero hL0 (pow_ne_zero _ hg0)
+      have hcoeff :
+          ((m' + 1 : ℕ) : ℝ) * ((m' + 1 + 1 : ℕ) : ℝ) * g ^ (2 * (m' + 1) - 1) * c0⁻¹ =
+          ((m' + 1 : ℕ) : ℝ) * g ^ m' := by
+        rw [hpow_split]
+        calc ((m' + 1 : ℕ) : ℝ) * ((m' + 1 + 1 : ℕ) : ℝ) * (g ^ m' * g ^ (m' + 1)) *
+              (((m' + 1 + 1 : ℕ) : ℝ) * g ^ (m' + 1))⁻¹
+            = ((m' + 1 : ℕ) : ℝ) * g ^ m' *
+              ((((m' + 1 + 1 : ℕ) : ℝ) * g ^ (m' + 1)) *
+                (((m' + 1 + 1 : ℕ) : ℝ) * g ^ (m' + 1))⁻¹) := by ring
+          _ = ((m' + 1 : ℕ) : ℝ) * g ^ m' := by rw [mul_inv_cancel₀ hne, mul_one]
+      rw [Nat.add_sub_cancel, ← mul_assoc, hcoeff]
 
 /-- **Exact Scalar-Point First Derivative of `deepBalancedG m` for ALL Depths `L = m + 1 ≥ 1`**:
 `∂_c g_{ab}(g^L I₂) = -(L g^{2m})⁻² · m g^{m-1} ⟨E_a, E_c E_b + E_b E_c⟩_F`. -/
