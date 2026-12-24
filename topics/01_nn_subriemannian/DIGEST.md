@@ -14,6 +14,9 @@
 | **C04** | Prop 1：函数空间封闭性 $\iff S_\theta^+ \equiv 0$ | 🟢 已验真 | `MINOR_DIFF` | `C04ClosureSubmersion.lean` |
 | **C05** | Prop 2：水平曲率与二阶特征学习 $\langle S^+, S^- \rangle \neq 0$ | 🟢 已验真 | `MINOR_DIFF` | `C05HolonomyShift.lean` |
 | **C06** | Prop 3：Mirror Descent 静态势函数存在性障碍 | 🟢 已验真 | `MINOR_DIFF` | `C06MirrorHessian.lean` |
+| **E01** | 双层非线性网络与激活曲率 $\sigma''$ 和乐 | 🟢 已验真 | `MINOR_DIFF` | `E01TwoLayerNonlinear.lean` |
+| **E02** | 离散 SGD 与 Mini-Batch BCH 垂直漂移 | 🟢 已验真 | `MINOR_DIFF` | `E02MiniBatchBCH.lean` |
+| **E03** | 完整 Pre-Norm Transformer Block（守恒律 vs. QK-Norm 径向纤维 vs. SiLU 和乐） | 🟢 已验真 | `MINOR_DIFF` | `E03TransformerBlock.lean` |
 
 ---
 
@@ -361,4 +364,51 @@
 - **Kernel 公理核查**：`check_integrity.py` 通过（10 个文件，0 `sorry`，0 自定义公理）；CI job `159165628626` `#print axioms` 输出上述全部 23 条定理仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 `MINOR_DIFF`（不仅未缩水，还用 Lean 精准区分了“平均协方差 $S^+$ IGR 漂移”与“顺序相关 $S^-$ BCH 漂移”，并给出驻点破缺 $2\times 2$ 见证）。下一步进入 **E03（完整 Transformer Block：`RMSNorm + Attention + SwiGLU + Residual`）**！
 
+
+---
+
+## 2026-12-24 · E03 验真卡片：完整 Pre-Norm Transformer Block（守恒律 vs. QK-Norm 径向纤维 vs. SiLU 和乐）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（全部 53 条公开定理/引理 0 `sorry`、0 警告、0 自定义公理，彻底打通 C01/C03/C04/C05/E01；诚实标注了单头/无 $\varepsilon$/无因果掩码、未展开整块全局闭式 $S^\pm$、以及 SiLU 和乐见证取自单神经元切片）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E03TransformerBlock.lean`（commit `da99a4d`，CI run `51514695201` / job `159204132078`）
+
+### 一句话白话
+把一个真正的 Pre-Norm Transformer Block（`RMSNorm + Attention（可选 QK-Norm）+ Residual + RMSNorm + SwiGLU + Residual`）拆进次黎曼几何框架后，Lean 帮我们**一眼看穿每个模块的几何分工**：**残差后面的二次矩阵乘积（$W_O W_V$、无 QK-Norm 时的 $W_Q^\top W_K$、以及 SwiGLU 每个神经元的 $w_{u,j}\text{--}w_{d,j}$）全部严格继承 C01 的不平衡度守恒律**；**残差连接本身不改变 $V_\theta, K^{(2)}, S^\pm$，但它把非零信号送进下一个 RMSNorm 时会瞬间摧毁 $W_O$ 的 0-齐次性**，所以**只有加了 QK-Norm 的 $W_Q, W_K$ 才拥有 C03–C05 的径向纤维**（连续流范数守恒、$\langle V_{\text{rad}}, S^+\rangle = -K_W^{(2)} < 0$、径向和乐恒为 0）；而**真正驱动非零曲率与和乐的是 Softmax（在非均匀注意力 $z \neq 0$ 时 $\sigma'' \neq 0$）和 SwiGLU 门控 SiLU（$\mathrm{SiLU}''(0) = \frac{1}{2} > 0$）**！
+
+### 成立前提（以及被 Lean 逼出来的隐藏假设与边界）
+1. **任意有限维度与任意时变梯度**：3 条整块守恒定理 `fullTransformerBlock_OV_imbalance_const`、`fullTransformerBlock_QK_imbalance_const`、`fullTransformerBlock_swiglu_balance_const` 对**任意** $(T, d, d_k, d_v, m)$、任意缩放 $\tau$、任意输入序列 $X$、任意可微轨迹与时变 costate $u(t)$ 都成立，且不需要满秩或方阵。
+2. **显式正则前提 `hΨ`**：把 `(B(θ)A(θ), rest(θ))` 拉回 C01 时，Lean 显式要求外层映射 $\Psi$ 沿轨迹处可微（`DifferentiableAt ℝ Ψ`），自然排除了 RMSNorm 的分母零点（$x_\tau = 0$、$q/k = 0$ 或残差 $z_\tau = 0$）。
+3. **QK-Norm 径向纤维需要 `useQKNorm = true`、`ε = 0` 与局部 $C^2$**：
+   - `fullTransformerBlock_Q_radial_subriemannian` 与 `_K_` 直接通过正交坐标重排 `reindexed_radial_subriemannian` 复用了 C03–C05，一次性给出 5 条结论：$V_{\text{rad}} \in V_\theta$、$\langle V_{\text{rad}}, S^+\rangle = -K_W^{(2)}$、$\langle V_{\text{rad}}, S^-\rangle = 0$、$L_{V_{\text{rad}}} K^{(2)} = -2 K_W^{(2)}$、$\langle V_{\text{rad}}, [X_u, X_v]\rangle = 0$（另附 `fullTransformerBlock_Q_norm_const_open` 锁死 $\|W_Q(t)\|_F^2$ 连续流守恒）。
+   - 与之鲜明对比：不加 QK-Norm 时，$(W_Q, W_K)$ 保持矩阵不平衡度 $W_K W_K^\top - W_Q W_Q^\top$ 守恒；加了 QK-Norm 后，各自变成独立的 0-齐次径向纤维。
+   - 真实工程里的 RMSNorm 带 $\varepsilon > 0$（会在后续 **E04** 严格刻画 $\frac{d\varepsilon}{\|W\|^2+d\varepsilon}$ 的径向泄漏！）。
+4. **诚实披露的边界（`MINOR_DIFF`）**：
+   - 模型为**单头**注意力、**精确 $\varepsilon=0$ RMSNorm**、无偏置、无因果掩码；
+   - 未将整个耦合 Block 的全局 $S^+, S^-$ 展开成一张巨型闭式矩阵表，而是通过整块守恒律 + 径向纤维 5 件套 + 各组件曲率引理 + 两个非平凡见证精确隔离各自机制；
+   - `swiglu_gate_silu_holonomy_witness` 在**独立单神经元 SwiGLU 门控切片**（复用 E01 的 `twoLayerNet silu X`，固定上分支 $w_u \cdot h = 1$）上算出闭式非零和乐，尚未把整个 Attention + SwiGLU 耦合态下的 $S^-$ 闭式展开。
+
+### 极简具体例子（两个已写进 Lean 的非平凡见证）
+1. **完整 QK-Norm Block 见证（`fullTransformerBlock_Q_radial_witness`，$T=2, d=2, d_k=2, d_v=2, m=1$）**：
+   - 取正交 token $X = I_2$，参数 $\theta_0$ 令 $\gamma_1 = \gamma_2 = (1, 1)$、$W_Q = W_K = W_V = W_O = I_2$、$w_g = w_u = (1, 0), w_d = (1, 0)^\top$、$\tau = 1$、输出余向量 $e_{01}$。
+   - 沿 $W_Q$ 的 $(1, 0)$ 分量扰动 $\varepsilon$，Lean 精确推导出输出曲线：
+     $$\Phi(\theta_0 + \varepsilon E_{Q,10})_{0,1} = \sqrt{2}\,\sigma\!\left(\frac{2\varepsilon - 2}{\sqrt{1 + \varepsilon^2}}\right).$$
+   - 在 $\varepsilon = 0$ 处求导得 $\sqrt{2}\cdot 2\,\sigma(-2)(1-\sigma(-2)) \approx 0.2970 \neq 0$，因此 $K_{W_Q}^{(2)}(e_{01}, e_{01}) \ge 0.0882 > 0$！
+   - 于是严格锁死：$\langle V_{\text{rad},Q}, S^+(e_{01}, e_{01})\rangle < 0$、$\langle V_{\text{rad},Q}, S^-(e_{01}, e_{01})\rangle = 0$、$L_{V_{\text{rad},Q}} K^{(2)}(e_{01}, e_{01}) < 0$。
+2. **SwiGLU SiLU 门控和乐见证（`swiglu_gate_silu_holonomy_witness`，$m=1, d=2, N=2$）**：
+   - 取 $X = [(1,0), (1,1)]$、$\theta_0 = (w_d = 1, w_g = (0, 1))$，记 $p = \sigma(1) \approx 0.7311$、$g_1 = \mathrm{SiLU}'(1) = p(2-p) \approx 0.9277$（完全不需要逼近 $e$ 的数值！）。
+   - 精确闭式：
+     $$\langle S^+(e_0, e_1), S^-(e_0, e_1)\rangle = \frac{p^4 (5 - 3p)(1 - p)(3 - 2p)}{16 (g_1^2 + p^2)} \approx \mathbf{0.014856 > 0}!$$
+     对应 C05 无穷小闭环 NTK 漂移约为 $-4 \times 0.014856 \approx \mathbf{-0.059424}$！
+3. **残差破坏 RMSNorm 0-齐次性反例（`residual_breaks_rmsnorm_radial_homog`）**：
+   - 取 $x = (0, 1), w = (1, 0)$，放大 $w \mapsto 2w$ 后，$\mathrm{RMSNorm}(x + w) = (1, 1)$，而 $\mathrm{RMSNorm}(x + 2w) = \frac{\sqrt{2}}{\sqrt{5}}(2, 1)$，第 0 分量 $\frac{2\sqrt{2}}{\sqrt{5}} \neq 1$（平方得 $8 \neq 5$ 矛盾！）——解释了为什么 Pre-Norm 里的 $W_O$ 没有精确径向纤维，而 QK-Norm 有！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E03TransformerBlock.lean` **53 条公开定理/引理**，0 `sorry`、0 警告、2487 jobs 构建成功）：
+  1. 残差平移不变性与坐标重排拉回：`horizField_addConst`, `ntk2_addConst`, `vertSpace_addConst`, `vertProj_addConst`, `vertCouplingPlus_addConst`, `vertCouplingMinus_addConst`, `reindexed_radial_subriemannian`；
+  2. 光滑组件定理：`rmsNormVec_scale`, `contDiffAt_rmsNormVec`, `residual_breaks_rmsnorm_radial_homog`, `softmaxVec_add_const`, `softmax2_eq_sigmoid`, `sigmoid_curv_uniform_and_sharp`, `deriv_deriv_silu_eq`, `deriv_deriv_silu_zero`, `deriv_deriv_silu_one_pos`, `silu_not_zero_homog`；
+  3. 通用双线性拉回与整块守恒律：`horizField_bilinBlock`, `bilinBlock_imbalance_const_open`, `fullTransformerBlock_OV_imbalance_const`, `fullTransformerBlock_QK_imbalance_const`, `fullTransformerBlock_swiglu_balance_const`；
+  4. QK-Norm 径向纤维全套定理：`fullTransformerBlock_QKNorm_scaleQ/K`, `fullTransformerBlock_Q/K_radial_subriemannian`, `fullTransformerBlock_Q_norm_const_open`；
+  5. 非平凡具象见证：`fullTransformerBlock_Q_radial_witness`, `swiglu_gate_silu_holonomy_witness`。
+- **Kernel 公理核查**：`check_integrity.py` 通过（11 个文件，0 `sorry`，0 自定义公理）；CI job `159204132078` 对全库 **208 条定理/引理**执行 `#print axioms`，**0 条依赖非标准公理**（全部 ⊆ `[propext, Classical.choice, Quot.sound]`，`sorryAx` 为 `False`）。
+- **与原推导有无缩水**：评定为 `MINOR_DIFF`（无核心缩水，反而把整块守恒律从线性层推广到任意非线性 Pre-Norm Transformer 内部，并用 Lean 反例解释了残差与 RMSNorm 的交互；诚实披露了单头/$\varepsilon=0$/单神经元 SiLU 切片范围）。下一步自提 **E04**（真实训练破缺机制：权重衰减平衡律、差异学习率、旋转平衡 `‖W*‖ ∝ (η/λ)^{1/4}` 与 $\varepsilon > 0$ RMSNorm 径向泄漏）！
 
