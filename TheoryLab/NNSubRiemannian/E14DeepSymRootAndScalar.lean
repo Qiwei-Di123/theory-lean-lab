@@ -1,6 +1,5 @@
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
-import Mathlib.LinearAlgebra.Matrix.Spectrum
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
@@ -264,12 +263,17 @@ lemma sym2Mat_isSymPSD_of_isSPD2 {z : EuclideanSpace ℝ (Fin 3)} (hz : isSPD2 z
         (Real.sqrt 2 * z 0 * v 0 + z 2 * v 1) ^ 2 + (2 * z 0 * z 1 - z 2 ^ 2) * v 1 ^ 2 := by
     simp only [dotProduct, Matrix.mulVec, sym2Mat, Fin.sum_univ_two, Matrix.of_apply,
       Matrix.cons_val_zero, Matrix.cons_val_one]
+    rw [show (Real.sqrt 2 * z 0 * v 0 + z 2 * v 1) ^ 2 =
+        Real.sqrt 2 ^ 2 * z 0 ^ 2 * v 0 ^ 2 + 2 * Real.sqrt 2 * z 0 * z 2 * v 0 * v 1 +
+          z 2 ^ 2 * v 1 ^ 2 by ring, hs2]
     field_simp [hs0]
-    nlinarith [hs2]
+    ring_nf
+    rw [hs2]
+    ring
   have hnn : 0 ≤ 2 * z 0 * dotProduct v ((sym2Mat z).mulVec v) := by
     rw [hquad]
     exact add_nonneg (sq_nonneg _) (mul_nonneg (le_of_lt hΔ) (sq_nonneg _))
-  nlinarith
+  exact nonneg_of_mul_nonneg_right hnn (by linarith)
 
 /-- Every strictly positive-definite real symmetric `2×2` matrix lies in the open cone `isSPD2`. -/
 lemma isSPD2_of_pos_def {S : Matrix (Fin 2) (Fin 2) ℝ} (hS : Sᵀ = S)
@@ -293,7 +297,10 @@ lemma isSPD2_of_pos_def {S : Matrix (Fin 2) (Fin 2) ℝ} (hS : Sᵀ = S)
     have h := hpd ![S 0 1, -S 0 0] hne
     simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_two, Matrix.cons_val_zero,
       Matrix.cons_val_one, h10] at h
-    nlinarith
+    rw [show S 0 1 * (S 0 0 * S 0 1 + S 0 1 * -S 0 0) +
+        -S 0 0 * (S 0 1 * S 0 1 + S 1 1 * -S 0 0) =
+        S 0 0 * (S 0 0 * S 1 1 - S 0 1 ^ 2) by ring] at h
+    exact pos_of_mul_pos_right h (le_of_lt hs0)
   have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   refine ⟨hs0, hs1, ?_⟩
   change 0 < 2 * S 0 0 * S 1 1 - (Real.sqrt 2 * S 0 1) ^ 2
@@ -341,19 +348,26 @@ theorem exists_unique_spd_sym2PowMap (m : ℕ) {z : EuclideanSpace ℝ (Fin 3)} 
           (Real.sqrt 2 * z 0 * v 0 + z 2 * v 1) ^ 2 + (2 * z 0 * z 1 - z 2 ^ 2) * v 1 ^ 2 := by
       simp only [dotProduct, Matrix.mulVec, sym2Mat, Fin.sum_univ_two, Matrix.of_apply,
         Matrix.cons_val_zero, Matrix.cons_val_one]
+      rw [show (Real.sqrt 2 * z 0 * v 0 + z 2 * v 1) ^ 2 =
+          Real.sqrt 2 ^ 2 * z 0 ^ 2 * v 0 ^ 2 + 2 * Real.sqrt 2 * z 0 * z 2 * v 0 * v 1 +
+            z 2 ^ 2 * v 1 ^ 2 by ring, hs2]
       field_simp [hs0]
-      nlinarith [hs2]
+      ring_nf
+      rw [hs2]
+      ring
     have hpos : 0 < (Real.sqrt 2 * z 0 * v 0 + z 2 * v 1) ^ 2 +
         (2 * z 0 * z 1 - z 2 ^ 2) * v 1 ^ 2 := by
       by_cases hv1 : v 1 = 0
       · have hv0 : v 0 ≠ 0 := fun h0' => hv (by ext i; fin_cases i <;> assumption)
         have ht : Real.sqrt 2 * z 0 * v 0 ≠ 0 :=
           mul_ne_zero (mul_ne_zero hs0 (ne_of_gt h0)) hv0
-        rw [hv1]; simp; positivity
+        rw [hv1]
+        simp only [mul_zero, add_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow]
+        exact sq_pos_of_ne_zero ht
       · have ht2 : 0 < (2 * z 0 * z 1 - z 2 ^ 2) * v 1 ^ 2 := mul_pos hΔ (sq_pos_of_ne_zero hv1)
         linarith [sq_nonneg (Real.sqrt 2 * z 0 * v 0 + z 2 * v 1)]
     rw [← hquad] at hpos
-    nlinarith
+    exact pos_of_mul_pos_right hpos (by linarith)
   have hd_pos : ∀ i : Fin 2, 0 < d i := by
     intro i
     set v : Fin 2 → ℝ := fun j => U j i
@@ -406,7 +420,7 @@ theorem exists_unique_spd_sym2PowMap (m : ℕ) {z : EuclideanSpace ℝ (Fin 3)} 
           ext i; simp [u, Matrix.vecMul, Matrix.mulVec, dotProduct, mul_comm]
         rw [hvu]
       rw [h1]
-      simp [dotProduct, Matrix.mulVec_diagonal, sq]
+      simp only [dotProduct, Matrix.mulVec_diagonal]
       exact Finset.sum_congr rfl fun i _ => by ring
     rw [hquad]
     have hex : ∃ i : Fin 2, u i ≠ 0 := by
@@ -417,8 +431,12 @@ theorem exists_unique_spd_sym2PowMap (m : ℕ) {z : EuclideanSpace ℝ (Fin 3)} 
   set w : EuclideanSpace ℝ (Fin 3) := sym2ToVec S
   have hw_spd : isSPD2 w := isSPD2_of_pos_def hS_sym hS_pd
   have hS_pow : S ^ (m + 1) = sym2Mat z := by
-    rw [hspec, e14_conj_orth_pow hU1 hU2 (m + 1), e14_diagonal_pow]
-    congr 2; funext i; exact hs_pow i
+    calc S ^ (m + 1)
+        = (U * Matrix.diagonal s * Uᵀ) ^ (m + 1) := rfl
+      _ = U * Matrix.diagonal (fun i => s i ^ (m + 1)) * Uᵀ := by
+            rw [e14_conj_orth_pow hU1 hU2 (m + 1), e14_diagonal_pow]
+      _ = U * Matrix.diagonal d * Uᵀ := by congr 2; funext i; exact hs_pow i
+      _ = sym2Mat z := hspec.symm
   have hw_map : sym2PowMap m w = z := by
     unfold sym2PowMap
     rw [sym2Mat_sym2ToVec hS_sym, hS_pow, sym2ToVec_sym2Mat]
@@ -833,7 +851,17 @@ private lemma differentiableAt_deepSymNTK_entry (m : ℕ) (w : EuclideanSpace �
   simp only [Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
   have hA := hsq_pow (m - k.val)
   have hB := hsq_pow k.val
-  fun_prop
+  have hpair : ∀ i j : Fin 2,
+      DifferentiableAt ℝ
+        (fun u : EuclideanSpace ℝ (Fin 3) =>
+          ((sym2Mat u * sym2Mat u) ^ (m - k.val) * sym2Mat (stdE s) *
+            (sym2Mat u * sym2Mat u) ^ k.val) i j) w := by
+    intro i j
+    simp only [Matrix.mul_apply, Fin.sum_univ_two]
+    exact ((((hA i 0).mul_const _).add ((hA i 1).mul_const _)).mul (hB 0 j)).add
+      ((((hA i 0).mul_const _).add ((hA i 1).mul_const _)).mul (hB 1 j))
+  exact (((hpair 0 0).const_mul _).add ((hpair 1 0).const_mul _)).add
+    (((hpair 0 1).const_mul _).add ((hpair 1 1).const_mul _))
 
 /-- **Full Local Regularity of Canonical `(deepBalancedK m, deepBalancedG m)` at Every `diag(g^L, h^L)`**:
 both `K` and `g = inv3 K` are differentiable at `y = (g^L, h^L, 0)`, with two-sided inverse
@@ -875,8 +903,12 @@ lemma deepBalancedK_regular_at_diag (m : ℕ) {g h : ℝ} (hg : 0 < g) (hh : 0 <
     linarith
   have hdet_diff : DifferentiableAt ℝ (fun z => det3 (deepBalancedK m z)) y := by
     unfold det3
-    have h := hK_diff
-    fun_prop
+    exact (((hK_diff 0 0).mul (((hK_diff 1 1).mul (hK_diff 2 2)).sub
+      ((hK_diff 1 2).mul (hK_diff 2 1)))).sub
+      ((hK_diff 0 1).mul (((hK_diff 1 0).mul (hK_diff 2 2)).sub
+        ((hK_diff 1 2).mul (hK_diff 2 0))))).add
+      ((hK_diff 0 2).mul (((hK_diff 1 0).mul (hK_diff 2 1)).sub
+        ((hK_diff 1 1).mul (hK_diff 2 0))))
   have hdet_ev : ∀ᶠ z in nhds y, det3 (deepBalancedK m z) ≠ 0 :=
     hdet_diff.continuousAt.eventually (isOpen_ne.mem_nhds hdet_y)
   have hg_diff : ∀ r s : Fin 3, DifferentiableAt ℝ (fun z => deepBalancedG m z r s) y := by
@@ -887,9 +919,17 @@ lemma deepBalancedK_regular_at_diag (m : ℕ) {g h : ℝ} (hg : 0 < g) (hh : 0 <
       hdet_diff.inv hdet_y
     refine hinv.mul ?_
     unfold adj3
-    have h := hK_diff
     fin_cases r <;> fin_cases s <;> dsimp only [Matrix.of_apply, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons] <;> fun_prop
+      Matrix.cons_val_one, Matrix.head_cons]
+    · exact ((hK_diff 1 1).mul (hK_diff 2 2)).sub ((hK_diff 1 2).mul (hK_diff 2 1))
+    · exact (((hK_diff 0 1).mul (hK_diff 2 2)).sub ((hK_diff 0 2).mul (hK_diff 2 1))).neg
+    · exact ((hK_diff 0 1).mul (hK_diff 1 2)).sub ((hK_diff 0 2).mul (hK_diff 1 1))
+    · exact (((hK_diff 1 0).mul (hK_diff 2 2)).sub ((hK_diff 1 2).mul (hK_diff 2 0))).neg
+    · exact ((hK_diff 0 0).mul (hK_diff 2 2)).sub ((hK_diff 0 2).mul (hK_diff 2 0))
+    · exact (((hK_diff 0 0).mul (hK_diff 1 2)).sub ((hK_diff 0 2).mul (hK_diff 1 0))).neg
+    · exact ((hK_diff 1 0).mul (hK_diff 2 1)).sub ((hK_diff 1 1).mul (hK_diff 2 0))
+    · exact (((hK_diff 0 0).mul (hK_diff 2 1)).sub ((hK_diff 0 1).mul (hK_diff 2 0))).neg
+    · exact ((hK_diff 0 0).mul (hK_diff 1 1)).sub ((hK_diff 0 1).mul (hK_diff 1 0))
   refine ⟨hK_diff, hg_diff, hdet_ev.mono fun z hz => inv3_mul_eq_one hz, mul_inv3_eq_one hdet_y⟩
 
 /-! ### 3. All-Depth `L ≥ 1` Scalar-Point Codazzi Flatness (All 27 Triples Vanish!) -/
@@ -984,15 +1024,21 @@ private lemma deepSymNTK_scalar_hasFDerivAt (m : ℕ) (g : ℝ) (a b : Fin 3) :
       simp_rw [Finset.sum_mul, Finset.mul_sum]
       exact Finset.sum_comm
     rw [hrewrite]
+    have hsum_fderiv : ∀ {ι : Type*} [Fintype ι] {f : ι → EuclideanSpace ℝ (Fin 3) → ℝ}
+        {f' : ι → EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ},
+        (∀ i, HasFDerivAt (f i) (f' i) w₀) →
+        HasFDerivAt (fun w => ∑ i : ι, f i w) (∑ i : ι, f' i) w₀ :=
+      fun hf => (HasFDerivAt.sum fun i _ => hf i).congr_of_eventuallyEq
+        (Filter.Eventually.of_forall fun w => by simp [Finset.sum_apply])
     have hsum_fd :=
-      HasFDerivAt.sum (u := Finset.univ) fun i _ =>
-        HasFDerivAt.sum (u := Finset.univ) fun j _ =>
-          ((HasFDerivAt.sum (u := Finset.univ) fun p _ =>
-            HasFDerivAt.sum (u := Finset.univ) fun q _ =>
+      hsum_fderiv fun i : Fin 2 =>
+        hsum_fderiv fun j : Fin 2 =>
+          (hsum_fderiv fun p : Fin 2 =>
+            hsum_fderiv fun q : Fin 2 =>
               (((hasStrictFDerivAt_powMat_entry (2 * (m - k.val)) w₀ j p).hasFDerivAt.mul_const
                 (Eb p q)).mul
                 (hasStrictFDerivAt_powMat_entry (2 * k.val) w₀ q i).hasFDerivAt)).const_mul
-            (Eaᵀ i j))
+            (Eaᵀ i j)
     refine hsum_fd.congr_fderiv ?_
     ext u
     have hcoeff1 :
@@ -1028,23 +1074,12 @@ private lemma deepSymNTK_scalar_hasFDerivAt (m : ℕ) (g : ℝ) (a b : Fin 3) :
             ((1 : Matrix (Fin 2) (Fin 2) ℝ) j p * Eb p q * sym2Mat u q i) := by
         intro i j p q
         rw [← hcoeff1, ← hcoeff2]; ring
-      simp_rw [hsplit, Finset.sum_add_distrib, mul_add, Finset.sum_add_distrib]
-      rw [add_comm]
-      congr 1
-      · unfold frobInner
-        rw [Matrix.trace, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i _ => ?_
-        simp only [Matrix.diag_apply, Matrix.mul_apply, Matrix.one_apply]
-        simp_rw [Finset.mul_sum, Finset.sum_mul]
-        fin_cases i <;> simp [Fin.sum_univ_two] <;> ring
-      · unfold frobInner
-        rw [Matrix.trace, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i _ => ?_
-        simp only [Matrix.diag_apply, Matrix.mul_apply, Matrix.one_apply]
-        simp_rw [Finset.mul_sum, Finset.sum_mul]
-        fin_cases i <;> simp [Fin.sum_univ_two] <;> ring
-    simpa [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply, ContinuousLinearMap.add_apply,
-      ContinuousLinearMap.mul_apply, matPowDerivEntryCLM, smul_eq_mul] using hLHS
+      simp_rw [hsplit]
+      unfold frobInner
+      simp only [Matrix.trace_fin_two, Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two]
+      ring
+    simpa [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply,
+      ContinuousLinearMap.add_apply, matPowDerivEntryCLM, smul_eq_mul] using hLHS
   have hsum := HasFDerivAt.sum (u := Finset.univ) fun k _ => hterm k
   have hsum' :
       HasFDerivAt (fun w : EuclideanSpace ℝ (Fin 3) => deepSymNTK m (sym2Mat w) Ea Eb)
@@ -1185,7 +1220,12 @@ theorem deep_spd2_dg_scalar (m : ℕ) {g : ℝ} (hg : 0 < g) (a b c : Fin 3) :
   · rw [Finset.sum_eq_single b] at hd
     · simp only [hgy_entry, if_true] at hd
       rw [deep_spd2_dK_scalar m hg a b c] at hd
-      linarith
+      have hdg : fderiv ℝ (fun z => deepBalancedG m z a b) y (stdE c) =
+          -(c0⁻¹ * ((m : ℝ) * g ^ (m - 1) *
+            frobInner (sym2Mat (stdE a))
+              (sym2Mat (stdE c) * sym2Mat (stdE b) + sym2Mat (stdE b) * sym2Mat (stdE c))) * c0⁻¹) := by
+        linarith
+      rw [hdg]; ring
     · intro v _ hvb; rw [hgy_entry v b, if_neg hvb, mul_zero]
     · intro hb; exact (hb (Finset.mem_univ b)).elim
   · intro u _ hua
