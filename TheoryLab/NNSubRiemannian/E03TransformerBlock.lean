@@ -698,10 +698,10 @@ lemma hasFDerivAt_bilinProdMap {ι : Type*} [Fintype ι] {r d₁ d₂ : ℕ}
           (coordCLM (iA (k, p.2)) : EuclideanSpace ℝ ι →L[ℝ] ℝ) x) • basisVec p)
       (∑ p : Fin d₂ × Fin d₁,
         (∑ k : Fin r,
-          (coordCLM (iB (p.1, k)) : EuclideanSpace ℝ ι →L[ℝ] ℝ) θ •
-            (coordCLM (iA (k, p.2)) : EuclideanSpace ℝ ι →L[ℝ] ℝ) +
-          (coordCLM (iA (k, p.2)) : EuclideanSpace ℝ ι →L[ℝ] ℝ) θ •
-            (coordCLM (iB (p.1, k)) : EuclideanSpace ℝ ι →L[ℝ] ℝ)).smulRight (basisVec p)) θ := by
+          ((coordCLM (iB (p.1, k)) : EuclideanSpace ℝ ι →L[ℝ] ℝ) θ •
+              (coordCLM (iA (k, p.2)) : EuclideanSpace ℝ ι →L[ℝ] ℝ) +
+            (coordCLM (iA (k, p.2)) : EuclideanSpace ℝ ι →L[ℝ] ℝ) θ •
+              (coordCLM (iB (p.1, k)) : EuclideanSpace ℝ ι →L[ℝ] ℝ))).smulRight (basisVec p)) θ := by
     refine HasFDerivAt.fun_sum fun p _ => ?_
     refine (HasFDerivAt.fun_sum fun k _ => ?_).smul_const (basisVec p)
     have hB : HasFDerivAt (coordCLM (iB (p.1, k)) : EuclideanSpace ℝ ι →L[ℝ] ℝ)
@@ -719,7 +719,8 @@ lemma hasFDerivAt_bilinProdMap {ι : Type*} [Fintype ι] {r d₁ d₂ : ℕ}
     coordCLM_apply, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
     ofMat, dRealize, Matrix.add_apply, Matrix.mul_apply, toMat, extractMat]
   rw [Finset.sum_eq_single q]
-  · simp only [↓reduceIte, mul_one, ← Finset.sum_add_distrib]
+  · simp only [↓reduceIte, mul_one]
+    rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun k _ => by ring
   · intro p _ hp; simp [hp.symm]
   · intro hq; exact (hq (Finset.mem_univ q)).elim
@@ -776,12 +777,32 @@ theorem horizField_bilinBlock
         (ContinuousLinearMap.inl ℝ _ _))
   let U_eff : Matrix (Fin d₂) (Fin d₁) ℝ := fun i j => L_M (basisVec (i, j))
   have hprod_fd := hasFDerivAt_bilinProdMap iA iB θ
+  let L_prod := fderiv ℝ (bilinProdMap iA iB) θ
+  have hLprod_eq : L_prod = LinearMap.toContinuousLinearMap
+      { toFun := fun δ => ofMat (dRealize A B (toMat (extractMat iA δ)) (toMat (extractMat iB δ)))
+        map_add' := fun x y => by
+          ext p
+          simp only [ofMat, toMat, dRealize, extractMat, Matrix.add_apply, Matrix.mul_apply,
+            PiLp.add_apply, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk,
+            AddHom.coe_mk, ← Finset.sum_add_distrib, A, B]
+          exact Finset.sum_congr rfl fun k _ => by ring
+        map_smul' := fun c x => by
+          ext p
+          change (∑ k : Fin r, B p.1 k * (c * x (iA (k, p.2))) +
+              ∑ k : Fin r, (c * x (iB (p.1, k))) * A k p.2) =
+            c * (∑ k : Fin r, B p.1 k * x (iA (k, p.2)) +
+              ∑ k : Fin r, x (iB (p.1, k)) * A k p.2)
+          rw [mul_add, Finset.mul_sum, Finset.mul_sum]
+          congr 1 <;> exact Finset.sum_congr rfl fun k _ => by ring } :=
+    hprod_fd.fderiv
+  have hprod_fd' : HasFDerivAt (bilinProdMap iA iB) L_prod θ := by
+    rw [hLprod_eq]; exact hprod_fd
   have hpair_fd : HasFDerivAt (fun x => (bilinProdMap iA iB x, zeroAB iA iB x))
-      (ContinuousLinearMap.prod hprod_fd.fderiv (zeroAB iA iB)) θ :=
-    (hasFDerivAt_bilinProdMap iA iB θ |> fun h => h.fderiv ▸ h).prodMk (zeroAB iA iB).hasFDerivAt
+      (ContinuousLinearMap.prod L_prod (zeroAB iA iB)) θ :=
+    hprod_fd'.prodMk (zeroAB iA iB).hasFDerivAt
   have hΦ_fd : HasFDerivAt Φ
       ((fderiv ℝ Ψ (bilinProdMap iA iB θ, zeroAB iA iB θ)).comp
-        (ContinuousLinearMap.prod hprod_fd.fderiv (zeroAB iA iB))) θ := by
+        (ContinuousLinearMap.prod L_prod (zeroAB iA iB))) θ := by
     have hfun : Φ = fun x => Ψ (bilinProdMap iA iB x, zeroAB iA iB x) := funext hfact
     rw [hfun]
     exact hΨ.hasFDerivAt.comp θ hpair_fd
@@ -792,22 +813,21 @@ theorem horizField_bilinBlock
     intro δ hδ0
     rw [inner_horizField_eq_inner_fderiv u hΦ_fd.differentiableAt δ, hΦ_fd.fderiv]
     have heq_lm : inner ℝ u ((fderiv ℝ Ψ (bilinProdMap iA iB θ, zeroAB iA iB θ))
-        (hprod_fd.fderiv δ, zeroAB iA iB δ)) = L_M (hprod_fd.fderiv δ) := by
+        (L_prod δ, zeroAB iA iB δ)) = L_M (L_prod δ) := by
       rw [hδ0]; rfl
     change inner ℝ u ((fderiv ℝ Ψ (bilinProdMap iA iB θ, zeroAB iA iB θ))
-        (hprod_fd.fderiv δ, zeroAB iA iB δ)) = _
+        (L_prod δ, zeroAB iA iB δ)) = _
     rw [heq_lm]
-    have hdecomp : L_M (hprod_fd.fderiv δ) =
+    have hdecomp : L_M (L_prod δ) =
         frobInner U_eff (dRealize A B (toMat (extractMat iA δ)) (toMat (extractMat iB δ))) := by
-      conv_lhs => rw [← sum_smul_basisVec (hprod_fd.fderiv δ)]
+      conv_lhs => rw [← sum_smul_basisVec (L_prod δ)]
       rw [map_sum]
       simp only [map_smul, smul_eq_mul, frobInner, Matrix.trace, Matrix.diag, Matrix.mul_apply,
         Matrix.transpose_apply, Fintype.sum_prod_type, U_eff]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
-      rw [hprod_fd.fderiv]
-      simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk, ofMat,
-        A, B]
+      rw [hLprod_eq]
+      simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk, ofMat]
       ring
     rw [hdecomp, realize_adjoint A B U_eff]
   refine ⟨U_eff, ?_, ?_⟩
@@ -835,11 +855,12 @@ theorem horizField_bilinBlock
       Matrix.mul_apply, Matrix.transpose_apply]
     rw [Finset.sum_eq_single j]
     · rw [Finset.sum_eq_single i]
-      · simp
-      · intro i' _ hi'; simp [hi']
+      · simp only [Prod.mk.injEq, and_self, ↓reduceIte, mul_one]
+      · intro i' _ hi'; simp only [Prod.mk.injEq, hi', false_and, ↓reduceIte, mul_zero]
       · intro hi; exact (hi (Finset.mem_univ i)).elim
     · intro j' _ hj'
-      exact Finset.sum_eq_zero fun i' _ => by simp [hj']
+      exact Finset.sum_eq_zero fun i' _ => by
+        simp only [Prod.mk.injEq, hj', and_false, ↓reduceIte, mul_zero]
     · intro hj; exact (hj (Finset.mem_univ j)).elim
   · intro i j
     let δ : EuclideanSpace ℝ ι := basisVec (iB (i, j))
@@ -865,11 +886,12 @@ theorem horizField_bilinBlock
       Matrix.mul_apply, Matrix.transpose_apply]
     rw [Finset.sum_eq_single j]
     · rw [Finset.sum_eq_single i]
-      · simp
-      · intro i' _ hi'; simp [hi']
+      · simp only [Prod.mk.injEq, and_self, ↓reduceIte, mul_one]
+      · intro i' _ hi'; simp only [Prod.mk.injEq, hi', false_and, ↓reduceIte, mul_zero]
       · intro hi; exact (hi (Finset.mem_univ i)).elim
     · intro j' _ hj'
-      exact Finset.sum_eq_zero fun i' _ => by simp [hj']
+      exact Finset.sum_eq_zero fun i' _ => by
+        simp only [Prod.mk.injEq, hj', and_false, ↓reduceIte, mul_zero]
     · intro hj; exact (hj (Finset.mem_univ j)).elim
 
 /-- **Master Bilinear Pullback Conservation Theorem**:
@@ -1193,7 +1215,6 @@ theorem fullTransformerBlock_QK_imbalance_const {T d d_k d_v m : ℕ}
     simp only [fullTransformerBlock, Ψ, hattn_eq, hg1, hg2, hv, ho, hwg, hwu, hwd]
     ext ⟨τ', a⟩
     simp only [swigluResidual, tokenVec]
-    dsimp only
   have hcons := bilinBlock_imbalance_const_open idxK iB hiK hiB hdisj
     (fullTransformerBlock false τ X) Ψ hfact hs hs' θ u hΨ hθ ht₁ ht₂
   have heq_imb : ∀ x : BlockParam d d_k d_v m,
