@@ -499,28 +499,34 @@ noncomputable def vertCouplingPlusBilin
   { toFun := fun a =>
       { toFun := fun b => vertCouplingPlus Φ θ a b
         map_add' := fun b₁ b₂ => by
-          unfold vertCouplingPlus vertCoupling vertProj rawCoupling
-          rw [horizField_add_costate hΦ_diff b₁ b₂, map_add, map_add,
-            rawCoupling_add_left hΦ b₁ b₂ a, map_add]
+          unfold vertCouplingPlus vertCoupling vertProj
+          rw [show rawCoupling Φ θ a (b₁ + b₂) = rawCoupling Φ θ a b₁ + rawCoupling Φ θ a b₂ by
+              unfold rawCoupling; rw [horizField_add_costate hΦ_diff b₁ b₂, map_add],
+            map_add, rawCoupling_add_left hΦ b₁ b₂ a, map_add]
           simp only [smul_add]; abel
         map_smul' := fun c b => by
-          unfold vertCouplingPlus vertCoupling vertProj rawCoupling
+          unfold vertCouplingPlus vertCoupling vertProj
           simp only [RingHom.id_apply]
-          rw [horizField_smul_costate hΦ_diff c b, map_smul, map_smul,
-            rawCoupling_smul_left hΦ c b a, map_smul]
+          rw [show rawCoupling Φ θ a (c • b) = c • rawCoupling Φ θ a b by
+              unfold rawCoupling; rw [horizField_smul_costate hΦ_diff c b, map_smul],
+            map_smul, rawCoupling_smul_left hΦ c b a, map_smul]
           module }
     map_add' := fun a₁ a₂ => by
       ext b
-      unfold vertCouplingPlus vertCoupling vertProj rawCoupling
+      unfold vertCouplingPlus vertCoupling vertProj
       rw [rawCoupling_add_left hΦ a₁ a₂ b, map_add,
-        horizField_add_costate hΦ_diff a₁ a₂, map_add, map_add]
+        show rawCoupling Φ θ b (a₁ + a₂) = rawCoupling Φ θ b a₁ + rawCoupling Φ θ b a₂ by
+          unfold rawCoupling; rw [horizField_add_costate hΦ_diff a₁ a₂, map_add],
+        map_add]
       simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.add_apply, smul_add]; abel
     map_smul' := fun c a => by
       ext b
-      unfold vertCouplingPlus vertCoupling vertProj rawCoupling
+      unfold vertCouplingPlus vertCoupling vertProj
       simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.smul_apply, RingHom.id_apply]
       rw [rawCoupling_smul_left hΦ c a b, map_smul,
-        horizField_smul_costate hΦ_diff c a, map_smul, map_smul]
+        show rawCoupling Φ θ b (c • a) = c • rawCoupling Φ θ b a by
+          unfold rawCoupling; rw [horizField_smul_costate hΦ_diff c a, map_smul],
+        map_smul]
       module }
 
 /-- Effective vertical drift of mini-batch discrete SGD (after random-order cancellation of
@@ -595,7 +601,8 @@ private lemma vertProj_diagSecond_horizField
       congr 1
       unfold vertCouplingPlus vertCoupling vertProj rawCoupling
       rw [← map_add (vertSpace Φ θ).starProjection, ← map_smul (vertSpace Φ θ).starProjection]
-      module
+      congr 1
+      rw [← two_smul ℝ _, smul_smul, inv_mul_cancel₀ (by norm_num), one_smul]
 
 private lemma vertProj_pairBrackets_horizField
     {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -709,7 +716,7 @@ theorem norm_sq_W_eulerStep_horizField
   rw [hlin, ← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq,
     inner_add_left, inner_add_right, inner_add_right,
     inner_smul_left, inner_smul_right, inner_smul_left, inner_smul_right,
-    RCLike.conj_to_real, horth, real_inner_comm (projW (horizField Φ u θ)) (projW θ), horth]
+    RCLike.conj_to_real, real_inner_comm (projW (horizField Φ u θ)) (projW θ), horth]
   unfold ntk2W
   ring
 
@@ -728,7 +735,7 @@ theorem expected_norm_sq_W_eulerStep
     ∑ i : ι, p i * (‖projW (eulerStep (horizField Φ (u i)) η θ)‖ ^ 2 - ‖projW θ‖ ^ 2) =
       η ^ 2 * (ntk2W Φ θ ubar ubar + ∑ i : ι, p i * ntk2W Φ θ (ξ i) (ξ i)) := by
   intro ubar ξ
-  have hB : F →ₗ[ℝ] F →ₗ[ℝ] ℝ :=
+  let hB : F →ₗ[ℝ] F →ₗ[ℝ] ℝ :=
     { toFun := fun a =>
         { toFun := fun b => ntk2W Φ θ a b
           map_add' := fun b₁ b₂ => by
@@ -746,7 +753,7 @@ theorem expected_norm_sq_W_eulerStep
         rw [horizField_smul_costate hΦ c a, map_smul, inner_smul_left, RCLike.conj_to_real]
         rfl }
   have hdecomp := expected_bilinear_decomp hB p hp u
-  simp only [smul_eq_mul] at hdecomp
+  simp only [smul_eq_mul, hB, LinearMap.coe_mk, AddHom.coe_mk] at hdecomp
   calc ∑ i : ι, p i * (‖projW (eulerStep (horizField Φ (u i)) η θ)‖ ^ 2 - ‖projW θ‖ ^ 2)
       = ∑ i : ι, p i * (η ^ 2 * ntk2W Φ θ (u i) (u i)) := by
           refine Finset.sum_congr rfl fun i _ => ?_
@@ -851,7 +858,7 @@ theorem matrix_sgd_imbalance_step
   unfold imbalance horizStep1 horizStep2
   simp only [Matrix.transpose_add, Matrix.transpose_smul, Matrix.transpose_mul,
     Matrix.transpose_transpose, Matrix.add_mul, Matrix.mul_add,
-    Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc, smul_smul, sq]
+    Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc, sq]
   module
 
 /-- **Exact Mini-Batch Covariance Imbalance Drift for `Φ(W₁, W₂) = W₂ W₁`**:
@@ -866,13 +873,13 @@ theorem matrix_sgd_imbalance_expected
     (U : ι → Matrix d_out d_in ℝ) :
     let Ubar : Matrix d_out d_in ℝ := ∑ i : ι, p i • U i
     let Ξ : ι → Matrix d_out d_in ℝ := fun i => U i - Ubar
-    let ΣL : Matrix d_out d_out ℝ := ∑ i : ι, p i • (Ξ i * (Ξ i)ᵀ)
-    let ΣR : Matrix d_in d_in ℝ := ∑ i : ι, p i • ((Ξ i)ᵀ * Ξ i)
+    let covL : Matrix d_out d_out ℝ := ∑ i : ι, p i • (Ξ i * (Ξ i)ᵀ)
+    let covR : Matrix d_in d_in ℝ := ∑ i : ι, p i • ((Ξ i)ᵀ * Ξ i)
     ∑ i : ι, p i • (imbalance (W₁ + η • horizStep1 W₂ (U i)) (W₂ + η • horizStep2 W₁ (U i)) -
         imbalance W₁ W₂) =
       (η ^ 2) • ((W₂ᵀ * (Ubar * Ubarᵀ) * W₂ - W₁ * (Ubarᵀ * Ubar) * W₁ᵀ) +
-        (W₂ᵀ * ΣL * W₂ - W₁ * ΣR * W₁ᵀ)) := by
-  intro Ubar Ξ ΣL ΣR
+        (W₂ᵀ * covL * W₂ - W₁ * covR * W₁ᵀ)) := by
+  intro Ubar Ξ covL covR
   let BL : Matrix d_out d_in ℝ →ₗ[ℝ] Matrix d_out d_in ℝ →ₗ[ℝ] Matrix r r ℝ :=
     { toFun := fun A =>
         { toFun := fun B => W₂ᵀ * (A * Bᵀ) * W₂
@@ -900,18 +907,18 @@ theorem matrix_sgd_imbalance_expected
         ext i j; simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.smul_apply,
           RingHom.id_apply, Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul] }
   have hL : ∑ i : ι, p i • (W₂ᵀ * (U i * (U i)ᵀ) * W₂) =
-      W₂ᵀ * (Ubar * Ubarᵀ) * W₂ + W₂ᵀ * ΣL * W₂ := by
+      W₂ᵀ * (Ubar * Ubarᵀ) * W₂ + W₂ᵀ * covL * W₂ := by
     have h := expected_bilinear_decomp BL p hp U
-    have hΣL : ∑ i : ι, p i • (W₂ᵀ * (Ξ i * (Ξ i)ᵀ) * W₂) = W₂ᵀ * ΣL * W₂ := by
-      simp only [ΣL, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
-    rw [← hΣL]
+    have hcovL : ∑ i : ι, p i • (W₂ᵀ * (Ξ i * (Ξ i)ᵀ) * W₂) = W₂ᵀ * covL * W₂ := by
+      simp only [covL, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
+    rw [← hcovL]
     exact h
   have hR : ∑ i : ι, p i • (W₁ * ((U i)ᵀ * U i) * W₁ᵀ) =
-      W₁ * (Ubarᵀ * Ubar) * W₁ᵀ + W₁ * ΣR * W₁ᵀ := by
+      W₁ * (Ubarᵀ * Ubar) * W₁ᵀ + W₁ * covR * W₁ᵀ := by
     have h := expected_bilinear_decomp BR p hp U
-    have hΣR : ∑ i : ι, p i • (W₁ * ((Ξ i)ᵀ * Ξ i) * W₁ᵀ) = W₁ * ΣR * W₁ᵀ := by
-      simp only [ΣR, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
-    rw [← hΣR]
+    have hcovR : ∑ i : ι, p i • (W₁ * ((Ξ i)ᵀ * Ξ i) * W₁ᵀ) = W₁ * covR * W₁ᵀ := by
+      simp only [covR, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
+    rw [← hcovR]
     exact h
   calc ∑ i : ι, p i • (imbalance (W₁ + η • horizStep1 W₂ (U i))
             (W₂ + η • horizStep2 W₁ (U i)) - imbalance W₁ W₂)
@@ -925,7 +932,7 @@ theorem matrix_sgd_imbalance_expected
           (∑ i : ι, p i • (W₁ * ((U i)ᵀ * U i) * W₁ᵀ))) := by
           congr 1; simp only [smul_sub, Finset.sum_sub_distrib]
     _ = (η ^ 2) • ((W₂ᵀ * (Ubar * Ubarᵀ) * W₂ - W₁ * (Ubarᵀ * Ubar) * W₁ᵀ) +
-          (W₂ᵀ * ΣL * W₂ - W₁ * ΣR * W₁ᵀ)) := by
+          (W₂ᵀ * covL * W₂ - W₁ * covR * W₁ᵀ)) := by
           rw [hL, hR]; congr 1; abel
 
 /-- **2×2 Stationary-Point Symmetry-Breaking Witness**:
@@ -946,7 +953,7 @@ theorem matrix_sgd_noise_breaks_balance_2x2 (η : ℝ) :
         imbalance W₁ W₂)) = (η ^ 2) • target ∧
     (η ≠ 0 → (η ^ 2) • target ≠ 0) := by
   intro W₁ W₂ p U target
-  have hp : ∑ i : Fin 2, p i = 1 := by simp [p, Fin.sum_univ_two]; norm_num
+  have hp : ∑ i : Fin 2, p i = 1 := by simp [p]
   have hC0 : imbalance W₁ W₂ = 0 := by simp [imbalance, W₁, W₂]
   have hUbar : (∑ i : Fin 2, p i • U i) = 0 := by
     ext r c; fin_cases r <;> fin_cases c <;> simp [p, U, Fin.sum_univ_two]
@@ -964,7 +971,7 @@ theorem matrix_sgd_noise_breaks_balance_2x2 (η : ℝ) :
   have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) hzero
   simp only [Matrix.smul_apply, smul_eq_mul, target, Matrix.of_apply, and_self, ↓reduceIte,
     mul_one, Matrix.zero_apply] at h00
-  exact hη (pow_eq_zero h00)
+  exact hη (eq_zero_of_pow_eq_zero h00)
 
 /-! ### Part 4: 2-Batch Cyclic Order BCH Witness on `ℝ³ → ℝ²` -/
 
@@ -988,7 +995,7 @@ theorem bch_two_batch_order_witness :
         Fin.sum_univ_two, RCLike.inner_apply, conj_trivial]
       norm_num
     have hfd : HasFDerivAt (scalarFun Φ (stdE 0))
-        (coordCLM (0 : Fin 3) + θ 2 • coordCLM 1 + θ 1 • coordCLM 2) θ := by
+        (coordCLM (ι := Fin 3) 0 + θ 2 • coordCLM (ι := Fin 3) 1 + θ 1 • coordCLM (ι := Fin 3) 2) θ := by
       rw [hscal]
       have h0 := (coordCLM (ι := Fin 3) 0).hasFDerivAt (x := θ)
       have h1 := (coordCLM (ι := Fin 3) 1).hasFDerivAt (x := θ)
@@ -1015,7 +1022,7 @@ theorem bch_two_batch_order_witness :
       simp only [scalarFun, Φ, inner_add_right, inner_smul_right, stdE, PiLp.inner_apply,
         Fin.sum_univ_two, RCLike.inner_apply, conj_trivial]
       norm_num
-    have hfd : HasFDerivAt (scalarFun Φ (stdE 1)) (coordCLM (1 : Fin 3)) θ := by
+    have hfd : HasFDerivAt (scalarFun Φ (stdE 1)) (coordCLM (ι := Fin 3) 1) θ := by
       rw [hscal]; exact (coordCLM (ι := Fin 3) 1).hasFDerivAt
     have hgrad : HasGradientAt (scalarFun Φ (stdE 1)) (horizField Φ (stdE 1) θ) θ :=
       hfd.differentiableAt.hasGradientAt
@@ -1027,9 +1034,10 @@ theorem bch_two_batch_order_witness :
     rw [hi]
     fin_cases i <;> simp [basisVec]
   have hΦ_diff : DifferentiableAt ℝ Φ θ₀ := by
-    refine ((coordCLM 0).differentiableAt.add
-      ((coordCLM 1).differentiableAt.mul (coordCLM 2).differentiableAt)).smul_const (stdE 0)
-      |>.add ((coordCLM 1).differentiableAt.smul_const (stdE 1))
+    have h0 := (coordCLM (ι := Fin 3) 0).differentiableAt (x := θ₀)
+    have h1 := (coordCLM (ι := Fin 3) 1).differentiableAt (x := θ₀)
+    have h2 := (coordCLM (ι := Fin 3) 2).differentiableAt (x := θ₀)
+    exact ((h0.add (h1.mul h2)).smul_const (stdE (0 : Fin 2))).add (h1.smul_const (stdE (1 : Fin 2)))
   have hlie01 : lieBracket (horizField Φ (stdE 0)) (horizField Φ (stdE 1)) θ₀ =
       WithLp.toLp 2 fun i => match i with | 0 => 0 | 1 => 0 | 2 => -1 := by
     unfold lieBracket
@@ -1038,11 +1046,13 @@ theorem bch_two_batch_order_witness :
         WithLp.toLp 2 fun i : Fin 3 => match i with | 0 => 0 | 1 => 1 | 2 => 0) θ₀ = 0 := by simp
     have hX0_eq : (fun θ : EuclideanSpace ℝ (Fin 3) =>
         WithLp.toLp 2 fun i : Fin 3 => match i with | 0 => 1 | 1 => θ 2 | 2 => θ 1) =
-        fun θ => basisVec (0 : Fin 3) + coordCLM 2 θ • basisVec 1 + coordCLM 1 θ • basisVec 2 := by
+        fun θ => basisVec (0 : Fin 3) + coordCLM (ι := Fin 3) 2 θ • basisVec (1 : Fin 3) +
+          coordCLM (ι := Fin 3) 1 θ • basisVec (2 : Fin 3) := by
       funext θ; ext i; fin_cases i <;> simp [basisVec]
     have hfd0 : HasFDerivAt (fun θ : EuclideanSpace ℝ (Fin 3) =>
         WithLp.toLp 2 fun i : Fin 3 => match i with | 0 => 1 | 1 => θ 2 | 2 => θ 1)
-        ((coordCLM 2).smulRight (basisVec 1) + (coordCLM 1).smulRight (basisVec 2)) θ₀ := by
+        ((coordCLM (ι := Fin 3) 2).smulRight (basisVec (1 : Fin 3)) +
+          (coordCLM (ι := Fin 3) 1).smulRight (basisVec (2 : Fin 3))) θ₀ := by
       rw [hX0_eq]
       have h1 := ((coordCLM (ι := Fin 3) 2).hasFDerivAt (x := θ₀)).smul_const (basisVec (1 : Fin 3))
       have h2 := ((coordCLM (ι := Fin 3) 1).hasFDerivAt (x := θ₀)).smul_const (basisVec (2 : Fin 3))
