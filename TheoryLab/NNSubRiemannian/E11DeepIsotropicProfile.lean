@@ -278,7 +278,9 @@ lemma power_sum_gap_eq {d : ℕ} (x : Fin d → ℝ) (p q : ℕ) (hpq : p < q) :
       (∑ i : Fin d, x i ^ p) * (∑ k : Fin d, x k ^ (q + 1)) -
         (∑ i : Fin d, x i ^ (p + 1)) * (∑ k : Fin d, x k ^ q) =
       ∑ i : Fin d, ∑ k : Fin d, (x i ^ p * x k ^ (q + 1) - x i ^ (p + 1) * x k ^ q) := by
-    simp only [Finset.sum_mul, Finset.mul_sum, Finset.sum_sub_distrib]
+    rw [Finset.sum_mul, Finset.sum_mul]
+    simp_rw [Finset.mul_sum]
+    simp only [← Finset.sum_sub_distrib]
   rw [hexp, two_mul]
   rw [congrArg
     ((∑ i : Fin d, ∑ k : Fin d, (x i ^ p * x k ^ (q + 1) - x i ^ (p + 1) * x k ^ q)) + ·)
@@ -402,7 +404,9 @@ lemma symm_psd_spectral_trace_pow {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ}
                 rw [hU2, Matrix.one_mul]
           _ = U * Matrix.diagonal (fun i => (lam i) ^ (r + 1)) * Uᵀ := by
                 rw [Matrix.diagonal_mul_diagonal]
-                congr 2; ext i; rw [pow_succ]
+                have hfn : (fun i => lam i ^ r * lam i) = fun i => lam i ^ (r + 1) :=
+                  funext fun i => (pow_succ (lam i) r).symm
+                rw [hfn]
   refine ⟨lam, hlam_nn, fun r => ?_⟩
   rw [hpow r, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hU2, Matrix.one_mul,
       Matrix.trace_diagonal]
@@ -632,9 +636,9 @@ theorem deepImbalance_wd_horizStep_exact
   simp only [Pi.add_apply, Pi.smul_apply]
   rw [mat_smul_add_smul_mul_transpose, mat_smul_add_smul_transpose_mul]
   have hsub : ∀ {p : ℕ} (A B C D E F : Matrix (Fin p) (Fin p) ℝ),
-      ((1 - η * lam) ^ 2 • A + (1 - η * lam) * η • B + η ^ 2 • C) -
-        ((1 - η * lam) ^ 2 • D + (1 - η * lam) * η • E + η ^ 2 • F) =
-      (1 - η * lam) ^ 2 • (A - D) + (1 - η * lam) * η • (B - E) + η ^ 2 • (C - F) := by
+      (((1 - η * lam) ^ 2) • A + ((1 - η * lam) * η) • B + (η ^ 2) • C) -
+        (((1 - η * lam) ^ 2) • D + ((1 - η * lam) * η) • E + (η ^ 2) • F) =
+      ((1 - η * lam) ^ 2) • (A - D) + ((1 - η * lam) * η) • (B - E) + (η ^ 2) • (C - F) := by
     intro p A B C D E F
     simp only [smul_sub]
     abel
@@ -662,8 +666,8 @@ theorem l2_isotropic_sgd_wd_step_sum
           deepDelta W (stdMatUnit a b) (stdMatUnit a b) 0) =
         (-(d : ℝ)) • deepImbalance W 0 := by
     have h := l2_isotropic_sgd_exact_self_balancing h0 h2 W 1
-    simpa only [one_smul, one_pow, one_mul, deepImbalance_horizStep_exact, ← Finset.smul_sum]
-      using h
+    simp_rw [deepImbalance_horizStep_exact, one_pow, one_smul, one_mul] at h
+    exact h
   rw [hconst, hdelta, smul_smul, smul_smul, ← add_smul]
   congr 1; ring
 
@@ -696,7 +700,11 @@ theorem geometric_imbalance_tendsto_zero {p : ℕ}
   refine ⟨hpow, fun i j => ?_⟩
   have hlim : Filter.Tendsto (fun n : ℕ => ρ ^ n * C 0 i j) Filter.atTop (nhds (0 * C 0 i j)) :=
     (tendsto_pow_atTop_nhds_zero_of_abs_lt_one hρ).mul_const (C 0 i j)
-  simpa only [hpow, Matrix.smul_apply, smul_eq_mul, zero_mul] using hlim
+  have heq : (fun n : ℕ => C n i j) = fun n : ℕ => ρ ^ n * C 0 i j := by
+    funext n
+    rw [hpow n, Matrix.smul_apply, smul_eq_mul]
+  rw [heq]
+  simpa only [zero_mul] using hlim
 
 /-- Sharp `L = 2` zero-WD (`λ = 0`) stability threshold witness: at `d = 2, λ = 0, η = 2`,
 the contraction factor is `ρ = 1 - η²/d = -1`, giving exact period-2 sign oscillation
@@ -727,7 +735,8 @@ theorem l2_unbalanced_iso_sgd_period2_witness :
           deepImbalance ((1 - (2 : ℝ) * 0) • W + (2 : ℝ) • deepHorizStep W (stdMatUnit a b)) 0) =
         -C0 := by
     have h := l2_isotropic_sgd_wd_step_avg (d := 2) (by decide) rfl rfl W 2 0
-    rw [show (1 - (2 : ℝ) * 0) ^ 2 - (2 : ℝ) ^ 2 / (2 : ℝ) = -1 by norm_num, neg_one_smul] at h
+    rw [show (1 - (2 : ℝ) * 0) ^ 2 - (2 : ℝ) ^ 2 / ((2 : ℕ) : ℝ) = -1 by norm_num,
+        neg_one_smul] at h
     exact h
   have havg_eq : ∀ M : Matrix (Fin 2) (Fin 2) ℝ, avgNext M = -M := fun M => by
     dsimp only [avgNext]
@@ -743,7 +752,7 @@ theorem l2_unbalanced_iso_sgd_period2_witness :
         · rw [show 2 * (k + 1) + 1 = (2 * k + 2) + 1 by omega,
               show 2 * k + 2 = (2 * k + 1) + 1 by omega,
               Function.iterate_succ_apply', Function.iterate_succ_apply',
-              ih.2, havg_eq, neg_neg, havg_eq]
+              ih.2, havg_eq (-C0), neg_neg, havg_eq]
   exact ⟨hC0, hstep, hosc⟩
 
 /-! ### 4. Exact Pure-Integer `L = 4` & `L = 5` U-Shaped Witnesses (`W_k = diag(2, 1)`) -/
@@ -792,26 +801,27 @@ theorem l4_balanced_u_shaped_witness :
       (∑ a : Fin 2, ∑ b : Fin 2, deepDelta W (stdMatUnit a b) (stdMatUnit a b) 0) =
         Matrix.of ![![60, 0], ![0, -15]] := by
     have h := deepDelta_isotropic_balanced_exact (m := 3) W hbal 0
-    simp only [hW_all, hD_sq, e11_diag_pow, show (0 : Fin 3).val = 0 from rfl, if_true,
+    simp only [hW_all, hD_sq, show (0 : Fin 3).val = 0 from rfl, if_true,
       show (0 : ℕ) + 1 ≠ 3 by decide, if_false, show (3 : ℕ) - 0 = 3 by decide,
       show (3 : ℕ) - 1 - 0 = 2 by decide, show (0 : ℕ) + 1 = 1 by decide] at h
-    rw [h]
+    rw [h, e11_diag_pow 4 1 3, e11_diag_pow 4 1 2, e11_diag_pow 4 1 1]
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [dims, Matrix.trace, Matrix.diag, Fin.sum_univ_two] <;> norm_num
+      simp [dims, Matrix.trace_fin_two] <;> norm_num
   have h1 :
       (∑ a : Fin 2, ∑ b : Fin 2, deepDelta W (stdMatUnit a b) (stdMatUnit a b) 1) = 0 := by
     have h := even_depth_middle_iso_sgd_eq_zero (k := 1) (by decide) W hbal 1
-    simpa only [one_smul, one_pow, deepImbalance_horizStep_exact, ← Finset.smul_sum] using h
+    simp_rw [deepImbalance_horizStep_exact, one_pow, one_smul] at h
+    exact h
   have h2 :
       (∑ a : Fin 2, ∑ b : Fin 2, deepDelta W (stdMatUnit a b) (stdMatUnit a b) 2) =
         Matrix.of ![![-60, 0], ![0, 15]] := by
     have h := deepDelta_isotropic_balanced_exact (m := 3) W hbal 2
-    simp only [hW_all, hD_sq, e11_diag_pow, show (2 : Fin 3).val = 2 from rfl,
+    simp only [hW_all, hD_sq, show (2 : Fin 3).val = 2 from rfl,
       show (2 : ℕ) ≠ 0 by decide, if_false,
       show (2 : ℕ) + 1 = 3 by decide, if_true, show (3 : ℕ) - 2 = 1 by decide] at h
-    rw [h]
+    rw [h, e11_diag_pow 4 1 2, e11_diag_pow 4 1 1, e11_diag_pow 4 1 3]
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [dims, Matrix.trace, Matrix.diag, Fin.sum_univ_two] <;> norm_num
+      simp [dims, Matrix.trace_fin_two] <;> norm_num
   exact ⟨hbal, h0, h1, h2⟩
 
 /-- **Witness 2 (`L = 5` Balanced Strictly U-Shaped Trace Profile)**:
@@ -845,8 +855,9 @@ theorem l5_balanced_u_shaped_witness :
       Matrix.trace (((W ⟨0, Nat.zero_lt_succ 4⟩)ᵀ * W ⟨0, Nat.zero_lt_succ 4⟩) ^ r) =
         ∑ i : Fin 2, (lam i) ^ r := by
     intro r
-    rw [hW_all, hD_tsq, e11_diag_pow]
-    simp [Matrix.trace, Matrix.diag, Fin.sum_univ_two, lam]
+    rw [hW_all, hD_tsq, e11_diag_pow, Matrix.trace_fin_two, Fin.sum_univ_two]
+    simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      lam, one_pow]
   have htr0 : tr 0 = 189 := by
     dsimp only [tr]
     rw [deep_iso_sgd_trace_formula (m := 4) (d := 2) rfl rfl W hbal lam hspec 0]
