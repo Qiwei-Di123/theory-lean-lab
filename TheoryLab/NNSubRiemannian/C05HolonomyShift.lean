@@ -210,7 +210,7 @@ lemma HasTaylor2At.tendsto_nhdsWithin {E : Type*} [NormedAddCommGroup E] [Normed
     {γ : ℝ → E} {θ v w : E} (hγ : HasTaylor2At γ θ v w) :
     Filter.Tendsto γ (nhdsWithin 0 {0}ᶜ) (nhds θ) := by
   have ht : Filter.Tendsto (fun t : ℝ => t) (nhdsWithin 0 {0}ᶜ) (nhds 0) :=
-    tendsto_id.mono_left nhdsWithin_le_nhds
+    tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
   have hmul : Filter.Tendsto (fun t : ℝ => t • (t⁻¹ • (γ t - θ)))
       (nhdsWithin 0 {0}ᶜ) (nhds ((0 : ℝ) • v)) := ht.smul hγ.2.1
   rw [zero_smul] at hmul
@@ -268,9 +268,9 @@ theorem HasTaylor2At.flowStep2_comp
     (hZ.continuousAt_fderiv (by norm_num))
   have hterm_DZ : Filter.Tendsto (fun t => fderiv ℝ Z (F t) (Z (F t)))
       (nhdsWithin 0 {0}ᶜ) (nhds (fderiv ℝ Z θ (Z θ))) :=
-    (hDZ_cont.tendsto.comp hF_tend).clm_apply (hZ_cont.tendsto.comp hF_tend)
+    (hDZ_cont.clm_apply hZ_cont).tendsto.comp hF_tend
   have ht_tend : Filter.Tendsto (fun t : ℝ => t) (nhdsWithin 0 {0}ᶜ) (nhds 0) :=
-    tendsto_id.mono_left nhdsWithin_le_nhds
+    tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
   refine ⟨by simp [flowStep2, hF.1], ?_, ?_⟩
   · -- First-order limit
     have heq : (fun t : ℝ => t⁻¹ • (flowStep2 Z (s * t) (F t) - θ)) =ᶠ[nhdsWithin 0 {0}ᶜ]
@@ -284,10 +284,8 @@ theorem HasTaylor2At.flowStep2_comp
         rw [show F t + (s * t) • Z (F t) + ((s * t) ^ 2 / 2) • fderiv ℝ Z (F t) (Z (F t)) - θ =
             (F t - θ) + (s * t) • Z (F t) + ((s * t) ^ 2 / 2) • fderiv ℝ Z (F t) (Z (F t)) by abel]
         simp only [smul_add, smul_smul]
-      rw [h1]
-      congr 2
-      · congr 1; field_simp [ht0]
-      · congr 1; field_simp [ht0]
+      rw [h1, show t⁻¹ * (s * t) = s by field_simp [ht0],
+        show t⁻¹ * ((s * t) ^ 2 / 2) = s ^ 2 / 2 * t by field_simp [ht0]]
     refine Filter.Tendsto.congr' heq.symm ?_
     have h1 := hF.2.1.add ((hZ_cont.tendsto.comp hF_tend).const_smul s)
     have h2 : Filter.Tendsto (fun t : ℝ => (s ^ 2 / 2 * t) • fderiv ℝ Z (F t) (Z (F t)))
@@ -334,16 +332,16 @@ theorem HasTaylor2At.flowStep2_comp
         abel
       rw [hsplit]
       simp only [smul_add, smul_smul]
-      congr 2
-      · congr 1; field_simp [ht0]
-      · congr 1; field_simp [ht0]
+      rw [show (t ^ 2)⁻¹ * (s * t) = s * t⁻¹ by field_simp [ht0],
+        show (t ^ 2)⁻¹ * ((s * t) ^ 2 / 2) = s ^ 2 / 2 by field_simp [ht0]]
     refine Filter.Tendsto.congr' heq.symm ?_
     have hlim := (hF.2.2.add (hZ_taylor.const_smul s)).add (hterm_DZ.const_smul (s ^ 2 / 2))
-    convert hlim using 1
-    simp only [smul_add, smul_smul]
-    congr 2
-    · congr 1; norm_num
-    · congr 1; ring
+    have hval : (2⁻¹ : ℝ) • (w + (2 * s) • fderiv ℝ Z θ v + s ^ 2 • fderiv ℝ Z θ (Z θ)) =
+        (2⁻¹ : ℝ) • w + s • fderiv ℝ Z θ v + (s ^ 2 / 2) • fderiv ℝ Z θ (Z θ) := by
+      simp only [smul_add, smul_smul]
+      rw [show (2⁻¹ : ℝ) * (2 * s) = s by ring, show (2⁻¹ : ℝ) * s ^ 2 = s ^ 2 / 2 by ring]
+    rw [hval]
+    exact hlim
 
 /-- **Rigorous 2nd-order Taylor expansion of the 4-segment loop**:
 for any two vector fields `X, Y` that are `C¹` at `θ`,
@@ -354,7 +352,7 @@ theorem hasTaylor2At_commLoop2
     (hX : ContDiffAt ℝ 1 X θ) (hY : ContDiffAt ℝ 1 Y θ) :
     HasTaylor2At (fun t => commLoop2 X Y t θ) θ 0 ((2 : ℝ) • lieBracket X Y θ) := by
   have h0 : HasTaylor2At (fun _ : ℝ => θ) θ 0 0 :=
-    ⟨rfl, by simp [tendsto_const_nhds], by simp [tendsto_const_nhds]⟩
+    ⟨rfl, by simp, by simp⟩
   have h1 := h0.flowStep2_comp 1 hX
   have h2 := h1.flowStep2_comp 1 hY
   have h3 := h2.flowStep2_comp (-1) hX
@@ -365,8 +363,8 @@ theorem hasTaylor2At_commLoop2
     funext t; simp [commLoop2]
   rw [hfun]
   convert h4 using 1
-  · simp [lieBracket]; module
-  · simp [lieBracket, map_add, map_zero, map_smul]; module
+  · simp
+  · simp [lieBracket, map_add, map_zero]; module
 
 /-- Composing a differentiable map `G` onto a `HasTaylor2At γ θ 0 w` curve yields the exact
 quadratic limit `t⁻² • (G (γ t) - G θ) → (2⁻¹ : ℝ) • DG(θ)[w]`. -/
@@ -380,7 +378,7 @@ theorem HasTaylor2At.tendsto_comp_fderiv
   have hγ_tend : Filter.Tendsto γ (nhdsWithin 0 {0}ᶜ) (nhds θ) := hγ.tendsto_nhdsWithin
   have hq : Filter.Tendsto (fun t : ℝ => (t ^ 2)⁻¹ • (γ t - θ))
       (nhdsWithin 0 {0}ᶜ) (nhds ((2⁻¹ : ℝ) • w)) := by
-    simpa only [zero_smul, sub_zero] using hγ.2.2
+    simpa only [smul_zero, sub_zero] using hγ.2.2
   have hbigO : (fun t : ℝ => γ t - θ) =O[nhdsWithin 0 {0}ᶜ] (fun t : ℝ => t ^ 2) := by
     refine Asymptotics.isBigO_iff.mpr ⟨‖(2⁻¹ : ℝ) • w‖ + 1, ?_⟩
     filter_upwards [hq.norm.eventually (gt_mem_nhds (lt_add_one ‖(2⁻¹ : ℝ) • w‖)),
@@ -426,7 +424,7 @@ theorem hasTaylor2At_closedLoop2
   set H := horizProj Φ θ (lieBracket (horizField Φ u) (horizField Φ v) θ)
   set L := lieBracket (horizField Φ u) (horizField Φ v) θ
   have ht_tend : Filter.Tendsto (fun t : ℝ => t) (nhdsWithin 0 {0}ᶜ) (nhds 0) :=
-    tendsto_id.mono_left nhdsWithin_le_nhds
+    tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
   refine ⟨by simp [closedLoop2, hc.1], ?_, ?_⟩
   · have heq : (fun t : ℝ => t⁻¹ • (closedLoop2 Φ u v t θ - θ)) =ᶠ[nhdsWithin 0 {0}ᶜ]
         (fun t => t⁻¹ • (commLoop2 (horizField Φ u) (horizField Φ v) t θ - θ) - t • H) := by
@@ -434,29 +432,35 @@ theorem hasTaylor2At_closedLoop2
       simp only [closedLoop2, H]
       rw [show commLoop2 (horizField Φ u) (horizField Φ v) t θ - t ^ 2 • H - θ =
           (commLoop2 (horizField Φ u) (horizField Φ v) t θ - θ) - t ^ 2 • H by abel]
-      rw [smul_sub, smul_smul]
-      congr 2; field_simp [ht0]
+      rw [smul_sub, smul_smul, show t⁻¹ * t ^ 2 = t by field_simp [ht0]]
     refine Filter.Tendsto.congr' heq.symm ?_
     simpa only [zero_smul, sub_zero] using hc.2.1.sub (ht_tend.smul_const H)
   · have heq : (fun t : ℝ => (t ^ 2)⁻¹ • (closedLoop2 Φ u v t θ - θ - t • (0 : E)))
         =ᶠ[nhdsWithin 0 {0}ᶜ]
         (fun t => (t ^ 2)⁻¹ • (commLoop2 (horizField Φ u) (horizField Φ v) t θ - θ - t • (0 : E)) - H) := by
       filter_upwards [self_mem_nhdsWithin] with t ht0
-      simp only [closedLoop2, zero_smul, sub_zero, H]
+      simp only [closedLoop2, smul_zero, sub_zero, H]
       rw [show commLoop2 (horizField Φ u) (horizField Φ v) t θ - t ^ 2 • H - θ =
           (commLoop2 (horizField Φ u) (horizField Φ v) t θ - θ) - t ^ 2 • H by abel]
       rw [smul_sub, smul_smul, inv_mul_cancel₀ (pow_ne_zero 2 ht0), one_smul]
     refine Filter.Tendsto.congr' heq.symm ?_
     have hlim := hc.2.2.sub_const H
-    convert hlim using 1
     have hsub : L - H = -(2 : ℝ) • vertCouplingMinus Φ θ u v := by
-      have : L - H = vertProj Φ θ L := by simp [H, horizProj]
+      have : L - H = vertProj Φ θ L := by
+        dsimp only [H, L, horizProj]
+        abel
       rw [this]
       exact vertProj_lieBracket_horizField Φ θ u v
-    calc (2⁻¹ : ℝ) • ((-4 : ℝ) • vertCouplingMinus Φ θ u v)
-        = -(2 : ℝ) • vertCouplingMinus Φ θ u v := by rw [smul_smul]; norm_num
-      _ = L - H := hsub.symm
-      _ = (2⁻¹ : ℝ) • ((2 : ℝ) • L) - H := by rw [smul_smul]; norm_num
+    have hval : (2⁻¹ : ℝ) • ((-4 : ℝ) • vertCouplingMinus Φ θ u v) =
+        (2⁻¹ : ℝ) • ((2 : ℝ) • L) - H := by
+      calc (2⁻¹ : ℝ) • ((-4 : ℝ) • vertCouplingMinus Φ θ u v)
+          = -(2 : ℝ) • vertCouplingMinus Φ θ u v := by
+              rw [smul_smul, show (2⁻¹ : ℝ) * -4 = -2 by norm_num, neg_smul]
+        _ = L - H := hsub.symm
+        _ = (2⁻¹ : ℝ) • ((2 : ℝ) • L) - H := by
+              rw [smul_smul, show (2⁻¹ : ℝ) * 2 = 1 by norm_num, one_smul]
+    rw [hval]
+    exact hlim
 
 /-- **Function-space closure of `closedLoop2` to `o(t²)`**:
 `t⁻² • (Φ(closedLoop2 Φ u v t θ) - Φ θ) → 0`. -/
@@ -489,16 +493,20 @@ theorem tendsto_ntk2_closedLoop2
       (nhds (-4 * inner ℝ (vertCouplingPlus Φ θ a b) (vertCouplingMinus Φ θ u v))) := by
   have h := (hasTaylor2At_closedLoop2 hΦ u v).tendsto_comp_fderiv
     (differentiableAt_ntk2 hΦ a b)
-  convert h using 1
   have hmem : vertCouplingMinus Φ θ u v ∈ vertSpace Φ θ :=
     (vertSpace Φ θ).smul_mem _
       ((vertSpace Φ θ).sub_mem
         (vertProj_mem_vertSpace Φ θ (rawCoupling Φ θ u v))
         (vertProj_mem_vertSpace Φ θ (rawCoupling Φ θ v u)))
-  rw [map_smul, fderiv_ntk2_apply_eq_two_inner_vertCouplingPlus hΦ a b hmem,
-    smul_eq_mul, smul_eq_mul,
-    real_inner_comm (vertCouplingMinus Φ θ u v) (vertCouplingPlus Φ θ a b)]
-  ring
+  have hval : -4 * inner ℝ (vertCouplingPlus Φ θ a b) (vertCouplingMinus Φ θ u v) =
+      (2⁻¹ : ℝ) • fderiv ℝ (fun x => ntk2 Φ x a b) θ
+        ((-4 : ℝ) • vertCouplingMinus Φ θ u v) := by
+    rw [map_smul, fderiv_ntk2_apply_eq_two_inner_vertCouplingPlus hΦ a b hmem,
+      smul_eq_mul, smul_eq_mul,
+      real_inner_comm (vertCouplingMinus Φ θ u v) (vertCouplingPlus Φ θ a b)]
+    ring
+  rw [hval]
+  exact h
 
 /-! ### Non-Zero Concrete Holonomy Witness on `ℝ³ → ℝ²` -/
 
