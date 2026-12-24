@@ -177,8 +177,10 @@ lemma inner_fderiv_gradient_comp_affine
     exact R.differentiableAt.comp (T z + c) (hfd_cd.differentiableAt (by norm_num))
   have hinner_grad :
       HasFDerivAt (fun x : E => gradient f (T x + c))
-        ((fderiv ℝ (gradient f) (T z + c)).comp T) z :=
-    hgrad_diff.hasFDerivAt.comp z (T.hasFDerivAt.add_const c)
+        ((fderiv ℝ (gradient f) (T z + c)).comp T) z := by
+    change HasFDerivAt (gradient f ∘ fun x : E => T x + c)
+      ((fderiv ℝ (gradient f) (T z + c)).comp T) z
+    exact hgrad_diff.hasFDerivAt.comp z (T.hasFDerivAt.add_const c)
   have hcomp_grad :
       HasFDerivAt (fun x : E => adjT (gradient f (T x + c)))
         (adjT.comp ((fderiv ℝ (gradient f) (T z + c)).comp T)) z :=
@@ -198,12 +200,12 @@ noncomputable def conjSym2CLM (Q : Matrix (Fin 2) (Fin 2) ℝ) :
         have hadd : sym2Mat (u + v) = sym2Mat u + sym2Mat v := by
           ext i j; fin_cases i <;> fin_cases j <;> simp [sym2Mat, add_div]
         rw [hadd, Matrix.mul_add, Matrix.add_mul]
-        ext i; fin_cases i <;> simp [sym2ToVec, PiLp.add_apply] <;> ring
+        ext i; fin_cases i <;> (simp [sym2ToVec, PiLp.add_apply]; ring)
       map_smul' := fun (c : ℝ) u => by
         have hsm : sym2Mat (c • u) = c • sym2Mat u := by
           ext i j; fin_cases i <;> fin_cases j <;> simp [sym2Mat, mul_div_assoc]
         rw [hsm, Matrix.mul_smul, Matrix.smul_mul]
-        ext i; fin_cases i <;> simp [sym2ToVec, PiLp.smul_apply, smul_eq_mul] <;> ring }
+        ext i; fin_cases i <;> (simp [sym2ToVec, PiLp.smul_apply, smul_eq_mul]; ring) }
 
 lemma sym2Mat_conjSym2CLM (Q : Matrix (Fin 2) (Fin 2) ℝ) (z : EuclideanSpace ℝ (Fin 3)) :
     sym2Mat (conjSym2CLM Q z) = Q * sym2Mat z * Qᵀ := by
@@ -377,9 +379,9 @@ theorem deepBalancedK_conj_orth (m : ℕ) {Q : Matrix (Fin 2) (Fin 2) ℝ}
   change dotProduct ((orthRep2 Qᵀ).mulVec (stdE r))
       ((deepBalancedK m z).mulVec ((orthRep2 Qᵀ).mulVec (stdE s))) = _
   rw [Matrix.dotProduct_mulVec, ← hR_t]
-  have hvm : Matrix.vecMul ((orthRep2 Qᵀ).mulVec (stdE r)) (deepBalancedK m z) =
-      Matrix.vecMul (stdE r) (orthRep2 Q * deepBalancedK m z) := by
-    rw [← hR_t]; ext j
+  have hvm : Matrix.vecMul ((orthRep2 Q)ᵀ.mulVec (stdE r).ofLp) (deepBalancedK m z) =
+      Matrix.vecMul (stdE r).ofLp (orthRep2 Q * deepBalancedK m z) := by
+    ext j
     simp [Matrix.vecMul, Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply, dotProduct, stdE]
   rw [hvm, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec]
   simp [dotProduct, Matrix.mulVec, stdE]
@@ -669,7 +671,7 @@ private lemma deepBalancedG_codazzi_conj_orth (m : ℕ) {Q : Matrix (Fin 2) (Fin
     generalize deepBalancedG m (conjSym2CLM Qᵀ x) = G at hgx ⊢
     have h1 : ∑ a : Fin 3, ∑ b : Fin 3, u a * v b * deepBalancedG m x a b =
         dotProduct u.ofLp ((R * G * Rᵀ).mulVec v.ofLp) := by
-      rw [hgx]; simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three]; ring
+      rw [hgx]; simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three]
     have h2 : ∑ p : Fin 3, ∑ q : Fin 3,
         (conjSym2CLM Qᵀ u) p * (conjSym2CLM Qᵀ v) q * G p q =
         dotProduct (Rᵀ.mulVec u.ofLp) (G.mulVec (Rᵀ.mulVec v.ofLp)) := by
@@ -680,7 +682,7 @@ private lemma deepBalancedG_codazzi_conj_orth (m : ℕ) {Q : Matrix (Fin 2) (Fin
       rw [show (∑ p : Fin 3, ∑ q : Fin 3, (conjSym2CLM Qᵀ u) p * (conjSym2CLM Qᵀ v) q * G p q) =
           ∑ p : Fin 3, ∑ q : Fin 3, (conjSym2CLM Qᵀ u).ofLp p * (conjSym2CLM Qᵀ v).ofLp q * G p q
           from rfl, hu', hv']
-      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three]; ring
+      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three]
     rw [h1, h2, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
       Matrix.dotProduct_mulVec]
     have hvu : Matrix.vecMul u.ofLp R = Rᵀ.mulVec u.ofLp := by
@@ -742,7 +744,7 @@ theorem deep_spd2_codazzi_flat_iff_scalar {m : ℕ} (hm : 1 ≤ m)
             (stdE p0) p' * (stdE q0) q' *
               fderiv ℝ (fun y => deepBalancedG m y p' q') y₀ (stdE r0) =
             fderiv ℝ (fun y => deepBalancedG m y p0 q0) y₀ (stdE r0) := fun p0 q0 r0 => by
-        simp [stdE, Fin.sum_univ_three]
+        simp [stdE]
       rw [hsum_single] at h1 h2
       have hlin_expand : ∀ (u v w : EuclideanSpace ℝ (Fin 3)),
           (∑ a : Fin 3, ∑ b : Fin 3, u a * v b *
@@ -832,28 +834,22 @@ theorem deep_spd2_all_nonscalar_no_local_hessian {m : ℕ} (hm : 1 ≤ m)
       ext k; fin_cases k <;> simp [stdE, Fin.sum_univ_three]
     have hsj : conjSym2CLM Q (stdE j) = ∑ q : Fin 3, conjSym2CLM Q (stdE j) q • stdE q := by
       ext k; fin_cases k <;> simp [stdE, Fin.sum_univ_three]
-    conv_lhs => rw [hsi, hsj]
-    rw [map_sum, sum_inner]
-    have hstep : ∑ q : Fin 3, ∑ p : Fin 3,
-        conjSym2CLM Q (stdE j) q * conjSym2CLM Q (stdE i) p *
-          inner ℝ (stdE q) (fderiv ℝ (gradient ψ) (conjSym2CLM Q u) (stdE p)) =
-      ∑ q : Fin 3, ∑ p : Fin 3,
-        conjSym2CLM Q (stdE j) q * conjSym2CLM Q (stdE i) p *
-          deepBalancedG m (conjSym2CLM Q u) p q :=
-      Finset.sum_congr rfl fun q _ => Finset.sum_congr rfl fun p _ => by rw [hu p q]
     have hgsym : ∀ p q : Fin 3,
         deepBalancedG m (conjSym2CLM Q u) p q = deepBalancedG m (conjSym2CLM Q u) q p := fun p q =>
       congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M q p)
         (e15_deepBalancedG_symm m (conjSym2CLM Q u) hgK'u)
-    rw [show ∑ q : Fin 3, inner ℝ (conjSym2CLM Q (stdE j) q • stdE q)
-          (fderiv ℝ (gradient ψ) (conjSym2CLM Q u) (∑ p : Fin 3, conjSym2CLM Q (stdE i) p • stdE p)) =
-        ∑ q : Fin 3, ∑ p : Fin 3,
+    conv_lhs => rw [hsi, hsj]
+    rw [map_sum, inner_sum]
+    have hstep :
+        ∑ p : Fin 3, inner ℝ (∑ q : Fin 3, conjSym2CLM Q (stdE j) q • stdE q)
+          (fderiv ℝ (gradient ψ) (conjSym2CLM Q u) (conjSym2CLM Q (stdE i) p • stdE p)) =
+        ∑ p : Fin 3, ∑ q : Fin 3,
           conjSym2CLM Q (stdE j) q * conjSym2CLM Q (stdE i) p *
-            inner ℝ (stdE q) (fderiv ℝ (gradient ψ) (conjSym2CLM Q u) (stdE p)) by
-      refine Finset.sum_congr rfl fun q _ => ?_
-      rw [map_sum, inner_sum, real_inner_smul_left, Finset.mul_sum]
+            deepBalancedG m (conjSym2CLM Q u) p q := by
       refine Finset.sum_congr rfl fun p _ => ?_
-      rw [map_smul, real_inner_smul_right]; ring]
+      rw [sum_inner]
+      refine Finset.sum_congr rfl fun q _ => ?_
+      rw [map_smul, real_inner_smul_left, real_inner_smul_right, hu p q]; ring
     rw [hstep]
     simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_three]
     simp_rw [hgsym]; ring
@@ -874,13 +870,9 @@ theorem deep_spd2_all_nonscalar_no_local_hessian {m : ℕ} (hm : 1 ≤ m)
         _ = deepBalancedG m u * Rᵀ := by rw [hR2, Matrix.one_mul]
     rw [show ∑ l : Fin 3, (∑ m' : Fin 3, R l m' * stdE j m') * (R * deepBalancedG m u * Rᵀ) l k =
         ∑ m' : Fin 3, stdE j m' * (Rᵀ * (R * deepBalancedG m u * Rᵀ)) m' k by
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three]; ring]
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three]]
     rw [hmul]; simp [Matrix.mul_apply]
-  rw [hvm, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec,
-    show (deepBalancedG m u * Rᵀ).mulVec (R.mulVec (stdE i)) =
-      (deepBalancedG m u * (Rᵀ * R)).mulVec (stdE i) by
-        rw [Matrix.mulVec_mulVec, Matrix.mul_assoc],
-    hR2, Matrix.mul_one]
+  rw [hvm, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc, hR2, Matrix.mul_one]
   have hgsym_u : (deepBalancedG m u)ᵀ = deepBalancedG m u :=
     e15_deepBalancedG_symm m u (deepBalancedK_regular_on_spd2 m hus).2.2.1.self_of_nhds
   have heq_ji := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M j i) hgsym_u
@@ -1189,11 +1181,21 @@ private lemma block2ToN_mul {n : ℕ} (hn : 2 ≤ n)
             omega
           simp [hge]
       rw [Fin.sum_univ_two]
-      simpa only [dif_pos hi, dif_pos hj] using hsum
+      have hcongr :
+          ∑ k : Fin n,
+            (if hi' : i.val < 2 then if hk : k.val < 2 then A ⟨i.val, hi'⟩ ⟨k.val, hk⟩ else 0
+              else if i = k then d i else 0) *
+            (if hk : k.val < 2 then if hj' : j.val < 2 then B ⟨k.val, hk⟩ ⟨j.val, hj'⟩ else 0
+              else if k = j then e k else 0) =
+          ∑ k : Fin n,
+            (if hk : k.val < 2 then A ⟨i.val, hi⟩ ⟨k.val, hk⟩ else 0) *
+            (if hk : k.val < 2 then if _hj' : j.val < 2 then B ⟨k.val, hk⟩ ⟨j.val, hj⟩ else 0 else 0) :=
+        Finset.sum_congr rfl fun k _ => by by_cases hk : k.val < 2 <;> simp [hi, hj, hk]
+      rw [hcongr]; exact hsum
     · rw [dif_pos hi, dif_neg hj]
       refine Finset.sum_eq_zero fun k _ => ?_
       by_cases hk : k.val < 2
-      · simp [hi, hk, hj]
+      · simp [hk, hj]
       · simp [hi, hk]
   · rw [dif_neg hi]
     rw [Finset.sum_eq_single i]
@@ -1523,7 +1525,9 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
           rw [Finset.sum_eq_zero, zero_mul]
           intro l _
           have hne : i ≠ σ.symm k := fun h => hki (by rw [h, Equiv.apply_symm_apply])
-          simp [hne]
+          by_cases hlk : l = k
+          · subst hlk; simp [hne]
+          · simp [hlk]
         · intro hmem; exact (hmem (Finset.mem_univ _)).elim
       refine ⟨p₀, Q', d', hp₀_mem, hQ'1, hQ'2, fun i => hd_pos _, ?_, ?_⟩
       · have hne : d (σ.symm i0) ≠ d (σ.symm i1) := by
@@ -1707,7 +1711,7 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
         H₂ r b = inner ℝ (projNTo2CLM hn (conjSymNCLM Qᵀ w)) (stdE r) := fun r => by
       have hp := inner_fderiv_gradient_comp_affine hadj cShift hψ_z (stdE b) (stdE r)
       change inner ℝ (stdE r) (fderiv ℝ (gradient ψ₂) z (stdE b)) = _
-      rw [hp, real_inner_comm, ← hadj]
+      rw [hp, real_inner_comm, ← hadj]; rfl
     set w₂ : EuclideanSpace ℝ (Fin 3) := projNTo2CLM hn (conjSymNCLM Qᵀ w)
     have hinv_eq := hψ_inv (φ z) hzU S hS_pd.1 hS_pd hS_pow (T (stdE b)) (T (stdE a))
     rw [show inner ℝ (T (stdE b)) (T (stdE a)) = if a = b then 1 else 0 by
@@ -1798,7 +1802,7 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
     simp only [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_three]
     simp only [dotProduct, Matrix.mulVec, stdE, Fin.sum_univ_three] at hinv_eq
     simp_rw [hw₂_coord] at hinv_eq
-    have h0' := hKsym 0; have h1' := hKsym 1; have h2' := hKsym 2
+    simp_rw [hKsym] at hinv_eq
     fin_cases a <;> fin_cases b <;> simp at hinv_eq ⊢ <;> linarith
   have hH_eq : H₂ = deepBalancedG m z := by
     calc H₂ = (deepBalancedG m z * deepBalancedK m z) * H₂ := by rw [hgKz, Matrix.one_mul]
