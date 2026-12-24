@@ -102,12 +102,29 @@ jobs:
           python3 - <<'PY'
           import json, os, pathlib, urllib.request
 
-          def read_tail(p, limit=12000):
+          def read_build_log(p, tail_limit=12000, err_limit=30000):
               path = pathlib.Path(p)
               if not path.exists():
                   return "(not run)"
               txt = path.read_text(encoding="utf-8", errors="replace")
-              return txt[-limit:] if len(txt) > limit else txt
+              lines = txt.splitlines()
+              err_chunks = []
+              i = 0
+              while i < len(lines):
+                  if "error:" in lines[i] and "build failed" not in lines[i]:
+                      start = max(0, i - 1)
+                      end = min(len(lines), i + 12)
+                      err_chunks.append("\n".join(lines[start:end]))
+                      i = end
+                  else:
+                      i += 1
+              errs = "\n---\n".join(err_chunks)
+              if len(errs) > err_limit:
+                  errs = errs[:err_limit] + "\n... (errors truncated)"
+              tail = txt[-tail_limit:] if len(txt) > tail_limit else txt
+              if errs:
+                  return f"=== ERRORS ===\n{errs}\n\n=== TAIL ===\n{tail}"
+              return tail
 
           body = "\n".join([
               f"### Lean 4 Verify (`{os.environ['GITHUB_SHA'][:7]}`)",
@@ -118,7 +135,7 @@ jobs:
               "",
               "#### `lake build`",
               "```",
-              read_tail("/tmp/lake_build.log"),
+              read_build_log("/tmp/lake_build.log"),
               "```",
               "#### `check_integrity.py`",
               "```",
