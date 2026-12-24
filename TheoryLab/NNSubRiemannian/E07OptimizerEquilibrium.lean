@@ -1014,16 +1014,24 @@ theorem rmsNormToy_signsgd_radial_leakage_witness {η lam : ℝ}
   intro w θ uPos uNeg gPos gNeg sPos sNeg
   have hw_pos : 0 < w 0 ^ 2 + w 1 ^ 2 := by simp [w]; norm_num
   have hsqrt5_pos : 0 < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num)
-  have hgp_eq := (rmsNormToy_horizField_orth w uPos hw_pos (by simp [w, uPos])).2
-  have hgn_eq := (rmsNormToy_horizField_orth w uNeg hw_pos (by simp [w, uNeg])).2
+  have hgp_eq : horizField rmsNormToy uPos θ =
+      WithLp.toLp 2 fun x => match x with | Sum.inl i => uPos i / Real.sqrt (w 0 ^ 2 + w 1 ^ 2) | Sum.inr 0 => 0 :=
+    (rmsNormToy_horizField_orth w uPos hw_pos (by simp [w, uPos])).2
+  have hgn_eq : horizField rmsNormToy uNeg θ =
+      WithLp.toLp 2 fun x => match x with | Sum.inl i => uNeg i / Real.sqrt (w 0 ^ 2 + w 1 ^ 2) | Sum.inr 0 => 0 :=
+    (rmsNormToy_horizField_orth w uNeg hw_pos (by simp [w, uNeg])).2
   have hgp0 : gPos 0 = 1 / Real.sqrt 5 := by
-    simp only [gPos, hgp_eq]; simp [uPos, w]; norm_num
+    change (horizField rmsNormToy uPos θ) (Sum.inl 0) = 1 / Real.sqrt 5
+    rw [hgp_eq]; simp [uPos, w]; norm_num
   have hgp1 : gPos 1 = -2 / Real.sqrt 5 := by
-    simp only [gPos, hgp_eq]; simp [uPos, w]; norm_num
+    change (horizField rmsNormToy uPos θ) (Sum.inl 1) = -2 / Real.sqrt 5
+    rw [hgp_eq]; simp [uPos, w]; norm_num
   have hgn0 : gNeg 0 = -1 / Real.sqrt 5 := by
-    simp only [gNeg, hgn_eq]; simp [uNeg]; norm_num
+    change (horizField rmsNormToy uNeg θ) (Sum.inl 0) = -1 / Real.sqrt 5
+    rw [hgn_eq]; simp [uNeg, w]; norm_num
   have hgn1 : gNeg 1 = 2 / Real.sqrt 5 := by
-    simp only [gNeg, hgn_eq]; simp [uNeg]; norm_num
+    change (horizField rmsNormToy uNeg θ) (Sum.inl 1) = 2 / Real.sqrt 5
+    rw [hgn_eq]; simp [uNeg, w]; norm_num
   have hspos0 : signVec gPos 0 = 1 := by
     simp only [signVec, hgp0, elemSign]
     simp
@@ -1140,12 +1148,10 @@ theorem signsgd_breaks_balance_2x2 :
   intro W₁ W₂ U dW₁ dW₂ Cdot
   have hS : ∀ i j : Fin 2, dW₁ i j = if i = 1 ∧ j = 0 then 0 else 1 := by
     intro i j; fin_cases i <;> fin_cases j <;>
-      simp [dW₁, signMat, elemSign, horizStep1, W₁, W₂, U, Matrix.mul_apply, Fin.sum_univ_two] <;>
-      norm_num
+      simp [dW₁, signMat, elemSign, horizStep1, W₁, W₂, U, Matrix.mul_apply, Fin.sum_univ_two]
   have hS2 : ∀ i j : Fin 2, dW₂ i j = if i = 1 ∧ j = 0 then 0 else 1 := by
     intro i j; fin_cases i <;> fin_cases j <;>
-      simp [dW₂, signMat, elemSign, horizStep2, W₁, U, Matrix.mul_apply, Fin.sum_univ_two] <;>
-      norm_num
+      simp [dW₂, signMat, elemSign, horizStep2, W₁, U, Matrix.mul_apply, Fin.sum_univ_two]
   have heq : dW₁ = dW₂ := by ext i j; rw [hS, hS2]
   have h0 : imbalance W₁ W₂ = 0 := by
     ext i j; fin_cases i <;> fin_cases j <;>
@@ -1232,7 +1238,9 @@ lemma isSPD_conj_orth {r : Type*} [Fintype r] [DecidableEq r] {S Q : Matrix r r 
       _ = 0 := by rw [hw, Matrix.mulVec_zero]
   have heq : dotProduct v ((Q * S * Qᵀ).mulVec v) = dotProduct w (S.mulVec w) := by
     rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
-    simp [w, Matrix.vecMul_transpose]
+    have hvQ : Matrix.vecMul v Q = w := by
+      ext i; simp [w, Matrix.vecMul, Matrix.mulVec, dotProduct, mul_comm]
+    rw [hvQ]
   rw [heq]
   exact hS.2 w hw_ne
 
@@ -1288,7 +1296,8 @@ theorem isSPD_sq_unique {r : Type*} [Fintype r] [DecidableEq r] {S₁ S₂ : Mat
       rw [Matrix.mulVec_mulVec]
       have hfac : (S₁ + d i • 1) * (S₁ - d i • 1) = S₁ * S₁ - (d i ^ 2) • 1 := by
         rw [Matrix.add_mul, Matrix.mul_sub, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul,
-          Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one, smul_smul, ← sq]
+          Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one, smul_smul]
+        simp only [Matrix.mul_one, ← sq]
         abel
       rw [hfac, hsq, Matrix.sub_mulVec, ← Matrix.mulVec_mulVec, heig, Matrix.mulVec_smul, heig,
         smul_smul, Matrix.smul_mulVec, Matrix.one_mulVec, ← sq, sub_self]
@@ -1384,7 +1393,9 @@ theorem exists_isPolarDecomp {r : Type*} [Fintype r] [DecidableEq r] {A : Matrix
         rw [show S = U * (Matrix.diagonal (fun i => Real.sqrt (d i)) * Uᵀ) by
           simp only [S, Matrix.mul_assoc],
           ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
-        simp [w, Matrix.vecMul_transpose]
+        have hvU : Matrix.vecMul v U = w := by
+          ext i; simp [w, Matrix.vecMul, Matrix.mulVec, dotProduct, mul_comm]
+        rw [hvU]
       rw [h1]
       simp only [dotProduct, Matrix.mulVec_diagonal]
       exact Finset.sum_congr rfl fun i _ => by ring
