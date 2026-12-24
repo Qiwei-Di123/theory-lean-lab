@@ -126,6 +126,13 @@ jobs:
                   return f"=== ERRORS ===\n{errs}\n\n=== TAIL ===\n{tail}"
               return tail
 
+          def read_tail(p, limit=2000):
+              path = pathlib.Path(p)
+              if not path.exists():
+                  return "(not run)"
+              txt = path.read_text(encoding="utf-8", errors="replace")
+              return txt[-limit:] if len(txt) > limit else txt
+
           body = "\n".join([
               f"### Lean 4 Verify (`{os.environ['GITHUB_SHA'][:7]}`)",
               f"- setup: `{os.environ['SETUP_OUTCOME']}`",
