@@ -23,12 +23,12 @@ Formalizes Conjecture **C06** from `topics/01_nn_subriemannian/CONJECTURES.md`:
      `(∀ j k, P_H[X_{e_j}, X_{e_k}] = 0) ↔ (∀ a b c, ∂_c g_{ab} = ∂_b g_{ac})`.
 3. Links the Codazzi flatness condition to Hessian potentials (`g = ∇² ψ`):
    - `hessian_satisfies_codazzi`: for any `C³` scalar potential `ψ`, its Hessian `g = ∇² ψ`
-     satisfies `∂_c g_{ab} = ∂_b g_{ac}` (hence `P_H[X_{e_j}, X_{e_k}] = 0` on closed invertible regions).
-   - `mirror_hessian_witness`: `ψ(y₀, y₁) = y₀⁴ / 4 + y₁² / 2` gives `g = diag(3 y₀², 1)` satisfying
-     Codazzi flatness everywhere.
-   - `non_hessian_obstruction_witness`: `g(y₀, y₁) = diag(1 + y₁², 1)` at `y = (0, 1)` satisfies
-     `∂₁ g₀₀ - ∂₀ g₀₁ = 2 ≠ 0`, proving no `C³` mirror-descent potential `ψ` with `g = ∇² ψ`
-     can exist near `(0, 1)`.
+     satisfies `∂_c g_{ab} = ∂_b g_{ac}`.
+   - `horizProj_lieBracket_eq_zero_of_hessian`: hence `P_H[X_{e_j}, X_{e_k}] = 0` on closed
+     invertible regions where `g = ∇² ψ` locally.
+   - `non_hessian_obstruction_witness` & `no_hessian_potential_for_non_hessian_witness`:
+     `g(y₀, y₁) = diag(1 + y₁², 1)` at `y = (0, 1)` satisfies `∂₁ g₀₀ - ∂₀ g₀₁ = 2 ≠ 0`,
+     proving no `C³` mirror-descent potential `ψ` with `g = ∇² ψ` can exist near `(0, 1)`.
 -/
 
 open scoped Matrix BigOperators
@@ -41,7 +41,7 @@ def stdE {N : ℕ} (i : Fin N) : EuclideanSpace ℝ (Fin N) :=
 
 lemma inner_stdE_left {N : ℕ} (i : Fin N) (x : EuclideanSpace ℝ (Fin N)) :
     inner ℝ (stdE i) x = x i := by
-  simp [stdE, PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
+  simp [stdE, PiLp.inner_apply, RCLike.inner_apply]
 
 lemma sum_smul_stdE {N : ℕ} (x : EuclideanSpace ℝ (Fin N)) :
     ∑ i : Fin N, x i • stdE i = x := by
@@ -180,9 +180,10 @@ lemma sum_g_deriv_K_g_eq_neg_deriv_g
         (fun t : ℝ => ∑ r : Fin N, g (y + t • stdE b) a r * K (y + t • stdE b) r s)
         (∑ r : Fin N, (fderiv ℝ (fun z => g z a r) y (stdE b) * K y r s +
           g y a r * fderiv ℝ (fun z => K z r s) y (stdE b))) 0 :=
-      HasDerivAt.sum fun r _ => hterm r
+      (HasDerivAt.sum (u := Finset.univ) fun r _ => hterm r).congr_of_eventuallyEq
+        (Filter.Eventually.of_forall fun t => by simp)
     have hltend : Filter.Tendsto (fun t : ℝ => y + t • stdE b) (nhds (0 : ℝ)) (nhds y) := by
-      simpa only [zero_smul, add_zero] using hline.continuousAt
+      simpa only [zero_smul, add_zero] using hline.continuousAt.tendsto
     have hev : (fun t : ℝ => ∑ r : Fin N, g (y + t • stdE b) a r * K (y + t • stdE b) r s)
         =ᶠ[nhds (0 : ℝ)] (fun _ => (1 : Matrix (Fin N) (Fin N) ℝ) a s) := by
       filter_upwards [hltend.eventually hgK] with t ht
@@ -379,45 +380,67 @@ theorem horizProj_lieBracket_eq_zero_iff_codazzi
             (∑ a : Fin N, K (Φ θ) p a * g (Φ θ) a r) *
             (∑ b : Fin N, K (Φ θ) q b * g (Φ θ) b j) *
             (∑ c : Fin N, K (Φ θ) s c * g (Φ θ) c k) * B r j k := by
-        simp_rw [Finset.mul_sum, Finset.sum_mul]
-        -- Reorder `(a, b, c, r, j, k)` to `(r, j, k, a, b, c)` and apply `hg_symm`.
-        trans ∑ a : Fin N, ∑ b : Fin N, ∑ r : Fin N, ∑ j : Fin N, ∑ k : Fin N, ∑ c : Fin N,
-            K (Φ θ) p a * g (Φ θ) a r * (K (Φ θ) q b * g (Φ θ) b j) *
-              (K (Φ θ) s c * g (Φ θ) c k) * B r j k
-        · refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-          calc ∑ c : Fin N, ∑ r : Fin N, ∑ j : Fin N, ∑ k : Fin N,
-                K (Φ θ) p a * K (Φ θ) q b * K (Φ θ) s c *
-                  (g (Φ θ) a r * g (Φ θ) j b * g (Φ θ) k c * B r j k)
-              = ∑ r : Fin N, ∑ c : Fin N, ∑ j : Fin N, ∑ k : Fin N, _ := Finset.sum_comm
-            _ = ∑ r : Fin N, ∑ j : Fin N, ∑ c : Fin N, ∑ k : Fin N, _ :=
-                  Finset.sum_congr rfl fun r _ => Finset.sum_comm
-            _ = ∑ r : Fin N, ∑ j : Fin N, ∑ k : Fin N, ∑ c : Fin N, _ :=
-                  Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun j _ => Finset.sum_comm
-            _ = _ := Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun j _ =>
-                  Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun c _ => by
-                    rw [hg_symm j b, hg_symm k c]; ring
-        · trans ∑ a : Fin N, ∑ r : Fin N, ∑ j : Fin N, ∑ k : Fin N, ∑ b : Fin N, ∑ c : Fin N,
-              K (Φ θ) p a * g (Φ θ) a r * (K (Φ θ) q b * g (Φ θ) b j) *
-                (K (Φ θ) s c * g (Φ θ) c k) * B r j k
-          · refine Finset.sum_congr rfl fun a _ => ?_
-            calc ∑ b : Fin N, ∑ r : Fin N, ∑ j : Fin N, ∑ k : Fin N, ∑ c : Fin N, _
-                = ∑ r : Fin N, ∑ b : Fin N, ∑ j : Fin N, ∑ k : Fin N, ∑ c : Fin N, _ := Finset.sum_comm
-              _ = ∑ r : Fin N, ∑ j : Fin N, ∑ b : Fin N, ∑ k : Fin N, ∑ c : Fin N, _ :=
-                    Finset.sum_congr rfl fun r _ => Finset.sum_comm
-              _ = ∑ r : Fin N, ∑ j : Fin N, ∑ k : Fin N, ∑ b : Fin N, ∑ c : Fin N, _ :=
-                    Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun j _ => Finset.sum_comm
-          · calc ∑ a : Fin N, ∑ r : Fin N, ∑ j : Fin N, ∑ k : Fin N, ∑ b : Fin N, ∑ c : Fin N, _
-                = ∑ r : Fin N, ∑ a : Fin N, ∑ j : Fin N, ∑ k : Fin N, ∑ b : Fin N, ∑ c : Fin N, _ := Finset.sum_comm
-              _ = ∑ r : Fin N, ∑ j : Fin N, ∑ a : Fin N, ∑ k : Fin N, ∑ b : Fin N, ∑ c : Fin N, _ :=
-                    Finset.sum_congr rfl fun r _ => Finset.sum_comm
-              _ = ∑ r : Fin N, ∑ j : Fin N, ∑ k : Fin N, ∑ a : Fin N, ∑ b : Fin N, ∑ c : Fin N, _ :=
-                    Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun j _ => Finset.sum_comm
-              _ = _ := by
-                    refine Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun j _ =>
-                      Finset.sum_congr rfl fun k _ => ?_
-                    simp_rw [Finset.sum_mul, Finset.mul_sum]
-                    exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ =>
-                      Finset.sum_congr rfl fun c _ => by ring
+        let F : Fin N → Fin N → Fin N → Fin N → Fin N → Fin N → ℝ := fun a b c r j k =>
+          K (Φ θ) p a * g (Φ θ) a r * (K (Φ θ) q b * g (Φ θ) b j) *
+            (K (Φ θ) s c * g (Φ θ) c k) * B r j k
+        have h1 : ∀ a b c : Fin N,
+            K (Φ θ) p a * K (Φ θ) q b * K (Φ θ) s c *
+              (∑ r : Fin N, ∑ j : Fin N, ∑ k : Fin N,
+                g (Φ θ) a r * g (Φ θ) j b * g (Φ θ) k c * B r j k) =
+            ∑ r : Fin N, ∑ j : Fin N, ∑ k : Fin N, F a b c r j k := by
+          intro a b c
+          simp_rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun j _ =>
+            Finset.sum_congr rfl fun k _ => ?_
+          dsimp only [F]
+          rw [hg_symm j b, hg_symm k c]; ring
+        have h2 : ∀ r j k : Fin N,
+            (∑ a : Fin N, K (Φ θ) p a * g (Φ θ) a r) *
+            (∑ b : Fin N, K (Φ θ) q b * g (Φ θ) b j) *
+            (∑ c : Fin N, K (Φ θ) s c * g (Φ θ) c k) * B r j k =
+            ∑ a : Fin N, ∑ b : Fin N, ∑ c : Fin N, F a b c r j k := by
+          intro r j k
+          have hstep : ∀ (x y z : Fin N → ℝ) (w : ℝ),
+              (∑ a, x a) * (∑ b, y b) * (∑ c, z c) * w =
+                ∑ a, ∑ b, ∑ c, x a * y b * z c * w := by
+            intro x y z w
+            calc (∑ a, x a) * (∑ b, y b) * (∑ c, z c) * w
+                = (∑ a, x a) * ((∑ b, y b) * ((∑ c, z c) * w)) := by ring
+              _ = ∑ a, x a * ((∑ b, y b) * ((∑ c, z c) * w)) := by rw [Finset.sum_mul]
+              _ = ∑ a, ∑ b, x a * (y b * ((∑ c, z c) * w)) :=
+                    Finset.sum_congr rfl fun a _ => by rw [Finset.sum_mul, Finset.mul_sum]
+              _ = ∑ a, ∑ b, ∑ c, x a * y b * z c * w :=
+                    Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by
+                      rw [Finset.sum_mul, Finset.mul_sum, Finset.mul_sum]
+                      exact Finset.sum_congr rfl fun c _ => by ring
+          exact hstep _ _ _ _
+        have swap13 : ∀ (G : Fin N → Fin N → Fin N → Fin N → ℝ),
+            ∑ u, ∑ r, ∑ j, ∑ k, G u r j k = ∑ r, ∑ j, ∑ k, ∑ u, G u r j k := by
+          intro G
+          calc ∑ u, ∑ r, ∑ j, ∑ k, G u r j k
+              = ∑ r, ∑ u, ∑ j, ∑ k, G u r j k := Finset.sum_comm
+            _ = ∑ r, ∑ j, ∑ u, ∑ k, G u r j k := Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+            _ = ∑ r, ∑ j, ∑ k, ∑ u, G u r j k :=
+                  Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+        calc ∑ a : Fin N, ∑ b : Fin N, ∑ c : Fin N,
+              K (Φ θ) p a * K (Φ θ) q b * K (Φ θ) s c *
+                (∑ r : Fin N, ∑ j : Fin N, ∑ k : Fin N,
+                  g (Φ θ) a r * g (Φ θ) j b * g (Φ θ) k c * B r j k)
+            = ∑ a, ∑ b, ∑ c, ∑ r, ∑ j, ∑ k, F a b c r j k :=
+                Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ =>
+                  Finset.sum_congr rfl fun c _ => h1 a b c
+          _ = ∑ a, ∑ b, ∑ r, ∑ j, ∑ k, ∑ c, F a b c r j k :=
+                Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => swap13 _
+          _ = ∑ a, ∑ r, ∑ j, ∑ k, ∑ b, ∑ c, F a b c r j k :=
+                Finset.sum_congr rfl fun _ _ => swap13 _
+          _ = ∑ r, ∑ j, ∑ k, ∑ a, ∑ b, ∑ c, F a b c r j k :=
+                swap13 _
+          _ = ∑ r : Fin N, ∑ j : Fin N, ∑ k : Fin N,
+                (∑ a : Fin N, K (Φ θ) p a * g (Φ θ) a r) *
+                (∑ b : Fin N, K (Φ θ) q b * g (Φ θ) b j) *
+                (∑ c : Fin N, K (Φ θ) s c * g (Φ θ) c k) * B r j k :=
+                Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun j _ =>
+                  Finset.sum_congr rfl fun k _ => (h2 r j k).symm
       rw [hpull]
       simp_rw [hKg_entry]
       simp
@@ -452,19 +475,22 @@ theorem hessian_satisfies_codazzi
       (((ContinuousLinearMap.apply ℝ ℝ (stdE a)).differentiableAt.comp z hfd_z)).hasGradientAt
     have hfd_h := hasGradientAt_iff_hasFDerivAt.mp hgrad_z
     have hev_p := congrArg (fun L => L (stdE p)) hfd_h.fderiv
+    dsimp only at hev_p
     rw [InnerProductSpace.toDual_apply_apply, real_inner_comm] at hev_p
     rw [← hev_p]
     have hcomp_p : fderiv ℝ (fun u => fderiv ℝ ψ u (stdE a)) z (stdE p) =
         fderiv ℝ (fderiv ℝ ψ) z (stdE p) (stdE a) := by
       have hc := (ContinuousLinearMap.apply ℝ ℝ (stdE a)).hasFDerivAt.comp z hfd_z.hasFDerivAt
-      rw [hc.fderiv]; rfl
+      rw [show (fun u => fderiv ℝ ψ u (stdE a)) =
+        (ContinuousLinearMap.apply ℝ ℝ (stdE a)) ∘ (fderiv ℝ ψ) from rfl, hc.fderiv]
+      rfl
     rw [hcomp_p]
     let L := (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin N))).symm.toLinearIsometry.toContinuousLinearMap
     have hgrad_fd : HasFDerivAt (gradient ψ) (L.comp (fderiv ℝ (fderiv ℝ ψ) z)) z :=
       L.hasFDerivAt.comp z hfd_z.hasFDerivAt
     rw [hsym, hgrad_fd.fderiv, ContinuousLinearMap.comp_apply, real_inner_comm,
       ← InnerProductSpace.toDual_apply_apply]
-    change _ = (InnerProductSpace.toDual ℝ _ ((InnerProductSpace.toDual ℝ _).symm _)) _
+    change (InnerProductSpace.toDual ℝ _ ((InnerProductSpace.toDual ℝ _).symm _)) _ = _
     rw [LinearIsometryEquiv.apply_symm_apply]
   have hderiv_eq : ∀ p : Fin N,
       fderiv ℝ (fun z => hess z a p) y (stdE (if p = b then c else b)) =
@@ -478,7 +504,9 @@ theorem hessian_satisfies_codazzi
       let L := (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin N))).symm.toLinearIsometry.toContinuousLinearMap
       exact L.differentiableAt.comp y hfd1
     have hlin := (innerSL ℝ (stdE p)).hasFDerivAt.comp y hdiff_g.hasFDerivAt
-    rw [hlin.fderiv]; rfl
+    rw [show (fun z => inner ℝ (stdE p) (gradient (fun u => fderiv ℝ ψ u (stdE a)) z)) =
+      (innerSL ℝ (stdE p)) ∘ (gradient (fun u => fderiv ℝ ψ u (stdE a))) from rfl, hlin.fderiv]
+    rfl
   have hL := hderiv_eq b
   have hR := hderiv_eq c
   simp only [if_true] at hL
@@ -516,5 +544,64 @@ theorem non_hessian_obstruction_witness :
   rw [hfd00.fderiv, hfd01]
   simp [p1, y, stdE]
   norm_num
+
+/-- Corollary: if `g = (K^{(2)})⁻¹` coincides locally around `Φ θ` with the Hessian `∇² ψ` of a
+`C³` potential `ψ`, then the horizontal Lie bracket vanishes: `P_H[X_{e_j}, X_{e_k}] = 0`. -/
+theorem horizProj_lieBracket_eq_zero_of_hessian
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {θ : E}
+    {K g : EuclideanSpace ℝ (Fin N) → Matrix (Fin N) (Fin N) ℝ}
+    {ψ : EuclideanSpace ℝ (Fin N) → ℝ}
+    (hΦ : ContDiffAt ℝ 2 Φ θ)
+    (hK_diff : ∀ r s, DifferentiableAt ℝ (fun z => K z r s) (Φ θ))
+    (hg_diff : ∀ r s, DifferentiableAt ℝ (fun z => g z r s) (Φ θ))
+    (hclosed : ∀ᶠ x in nhds θ, ∀ r s : Fin N,
+      ntk2 Φ x (stdE r) (stdE s) = K (Φ x) r s)
+    (hgK : ∀ᶠ z in nhds (Φ θ), g z * K z = 1)
+    (hKg : K (Φ θ) * g (Φ θ) = 1)
+    (hψ : ContDiffAt ℝ 3 ψ (Φ θ))
+    (hg_hess : ∀ᶠ z in nhds (Φ θ), ∀ i j : Fin N,
+      g z i j = inner ℝ (stdE j) (fderiv ℝ (gradient ψ) z (stdE i))) :
+    ∀ j k : Fin N,
+      horizProj Φ θ (lieBracket (horizField Φ (stdE j)) (horizField Φ (stdE k)) θ) = 0 := by
+  refine (horizProj_lieBracket_eq_zero_iff_codazzi hΦ hK_diff hg_diff hclosed hgK hKg).mpr ?_
+  intro a b c
+  have hcod := hessian_satisfies_codazzi hψ a b c
+  have hab : (fun z => g z a b) =ᶠ[nhds (Φ θ)]
+      fun z => inner ℝ (stdE b) (fderiv ℝ (gradient ψ) z (stdE a)) :=
+    hg_hess.mono fun z hz => hz a b
+  have hac : (fun z => g z a c) =ᶠ[nhds (Φ θ)]
+      fun z => inner ℝ (stdE c) (fderiv ℝ (gradient ψ) z (stdE a)) :=
+    hg_hess.mono fun z hz => hz a c
+  rw [hab.fderiv_eq, hac.fderiv_eq]
+  exact hcod
+
+/-- No `C³` scalar potential `ψ` can satisfy `g = ∇² ψ` in a neighborhood of `(0, 1)` for the
+non-Hessian witness metric `g(y₀, y₁) = diag(1 + y₁², 1)`. -/
+theorem no_hessian_potential_for_non_hessian_witness :
+    let g : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ := fun z i j =>
+      match i, j with
+      | 0, 0 => 1 + z 1 ^ 2
+      | 1, 1 => 1
+      | _, _ => 0
+    let y : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun i => match i with | 0 => 0 | 1 => 1
+    ¬ ∃ ψ : EuclideanSpace ℝ (Fin 2) → ℝ,
+        ContDiffAt ℝ 3 ψ y ∧
+        ∀ᶠ z in nhds y, ∀ i j : Fin 2,
+          g z i j = inner ℝ (stdE j) (fderiv ℝ (gradient ψ) z (stdE i)) := by
+  intro g y ⟨ψ, hψ, heq⟩
+  have hcod := hessian_satisfies_codazzi hψ 0 0 1
+  dsimp only at hcod
+  have h00 : (fun z => g z 0 0) =ᶠ[nhds y]
+      fun z => inner ℝ (stdE 0) (fderiv ℝ (gradient ψ) z (stdE 0)) :=
+    heq.mono fun z hz => hz 0 0
+  have h01 : (fun z => g z 0 1) =ᶠ[nhds y]
+      fun z => inner ℝ (stdE 1) (fderiv ℝ (gradient ψ) z (stdE 0)) :=
+    heq.mono fun z hz => hz 0 1
+  rw [← h00.fderiv_eq, ← h01.fderiv_eq] at hcod
+  dsimp only [g, y] at hcod
+  have hne := non_hessian_obstruction_witness
+  dsimp only at hne
+  linarith
 
 end TheoryLab.NNSubRiemannian
