@@ -204,7 +204,8 @@ private lemma hasDerivAt_suffixProd_entry_aux
         have hsum_d := HasDerivAt.fun_sum hterm
         refine (hsum_d.congr_of_eventuallyEq ?_).congr_deriv ?_
         · refine Filter.Eventually.of_forall fun τ => ?_
-          rw [suffixProd_step (W τ) i hlt, Matrix.mul_apply]
+          have hs := congrArg (fun M : Matrix _ _ ℝ => M a b) (suffixProd_step (W τ) i hlt)
+          rw [hs, Matrix.mul_apply]
         · simp only [Matrix.add_apply, Matrix.mul_apply, ← Finset.sum_add_distrib]
       · rw [Matrix.add_mul, Matrix.mul_assoc, ← prefixProd_succ (W t) i hlt, hsum]
         have hj : suffixProd (W t) (i + 1) hlt * W' j * prefixProd (W t) i (Nat.le_of_lt hlt) =
@@ -212,14 +213,13 @@ private lemma hasDerivAt_suffixProd_entry_aux
               suffixProd (W t) (k.val + 1) k.isLt * W' k *
                 prefixProd (W t) k.val (Nat.le_of_lt k.isLt)
             else 0 := by
-          simp
+          simp [j]
         rw [hj, ← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun k _ => ?_
         by_cases hkj : k = j
         · subst hkj
           have hn : ¬ i + 1 ≤ i := by omega
-          have hy : i ≤ i := le_refl i
-          simp [j, hn, hy]
+          simp [j, hn]
         · have hne : k.val ≠ i := fun he => hkj (Fin.ext he)
           by_cases hle : i ≤ k.val
           · have hlt2 : i + 1 ≤ k.val := by omega
@@ -541,7 +541,7 @@ theorem hasDerivAt_deepImbalance_diffLR
   have hma := congrArg (fun X : Matrix _ _ ℝ => X a b) hm
   have hmta := congrArg (fun X : Matrix _ _ ℝ => X a b) hmt
   have hMta := congrArg (fun X : Matrix _ _ ℝ => X a b) hMt
-  simp only [M, Matrix.smul_mul, Matrix.mul_smul, Matrix.transpose_smul, Matrix.sub_apply,
+  simp only [W', M, Matrix.smul_mul, Matrix.mul_smul, Matrix.transpose_smul, Matrix.sub_apply,
     Matrix.add_apply, Matrix.smul_apply, smul_eq_mul] at hma hmta hMta ⊢
   rw [← hma, ← hmta, hMta]
   ring
@@ -673,27 +673,25 @@ inducting on distance `d = m - k` from the output layer. -/
 private lemma suffixProd_gram_all_balanced_aux
     {m : ℕ} {dims : ℕ → ℕ} {R : Type*} [CommRing R]
     (W : DeepWeights (m + 1) dims R) (hbal : ∀ j : Fin m, deepImbalance W j = 0) :
-    ∀ (d k : ℕ) (h : k + d = m),
-      suffixProd W k (by omega) * (suffixProd W k (by omega))ᵀ =
+    ∀ (d k : ℕ) (hk : k < m + 1) (h : k + d = m),
+      suffixProd W k (Nat.le_of_lt hk) * (suffixProd W k (Nat.le_of_lt hk))ᵀ =
         (W ⟨m, Nat.lt_succ_self m⟩ * (W ⟨m, Nat.lt_succ_self m⟩)ᵀ) ^ (d + 1) ∧
-      (suffixProd W k (by omega))ᵀ * suffixProd W k (by omega) =
-        ((W ⟨k, by omega⟩)ᵀ * W ⟨k, by omega⟩) ^ (d + 1) ∧
-      suffixProd W k (by omega) * ((W ⟨k, by omega⟩)ᵀ * W ⟨k, by omega⟩) =
+      (suffixProd W k (Nat.le_of_lt hk))ᵀ * suffixProd W k (Nat.le_of_lt hk) =
+        ((W ⟨k, hk⟩)ᵀ * W ⟨k, hk⟩) ^ (d + 1) ∧
+      suffixProd W k (Nat.le_of_lt hk) * ((W ⟨k, hk⟩)ᵀ * W ⟨k, hk⟩) =
         (W ⟨m, Nat.lt_succ_self m⟩ * (W ⟨m, Nat.lt_succ_self m⟩)ᵀ) *
-          suffixProd W k (by omega)
-  | 0, k, h => by
+          suffixProd W k (Nat.le_of_lt hk)
+  | 0, k, hk, h => by
       have hkm : k = m := by omega
       subst hkm
-      have hsL : suffixProd W k (Nat.le_of_lt (Nat.lt_succ_self k)) =
-          W ⟨k, Nat.lt_succ_self k⟩ := by
-        rw [suffixProd_step W k (Nat.lt_succ_self k), suffixProd_self W, Matrix.one_mul]
+      have hsL : suffixProd W k (Nat.le_of_lt hk) = W ⟨k, hk⟩ := by
+        rw [suffixProd_step W k hk, suffixProd_self W, Matrix.one_mul]
       rw [hsL]
       exact ⟨by simp [pow_one], by simp [pow_one], by simp [Matrix.mul_assoc]⟩
-  | d + 1, k, h => by
+  | d + 1, k, hk, h => by
       have hkm : k < m := by omega
-      have hk : k < m + 1 := Nat.lt_succ_of_lt hkm
       have hk1 : k + 1 < m + 1 := Nat.succ_lt_succ hkm
-      rcases suffixProd_gram_all_balanced_aux W hbal d (k + 1) (by omega) with ⟨ihL, ihR, ihI⟩
+      rcases suffixProd_gram_all_balanced_aux W hbal d (k + 1) hk1 (by omega) with ⟨ihL, ihR, ihI⟩
       have hs_eq : suffixProd W k (Nat.le_of_lt hk) = suffixProd W (k + 1) hk * W ⟨k, hk⟩ :=
         suffixProd_step W k hk
       have hj : W ⟨k, hk⟩ * (W ⟨k, hk⟩)ᵀ = (W ⟨k + 1, hk1⟩)ᵀ * W ⟨k + 1, hk1⟩ :=
@@ -738,7 +736,7 @@ theorem suffixProd_gram_left_balanced
     (k : ℕ) (hk : k < m + 1) :
     suffixProd W k (Nat.le_of_lt hk) * (suffixProd W k (Nat.le_of_lt hk))ᵀ =
       (W ⟨m, Nat.lt_succ_self m⟩ * (W ⟨m, Nat.lt_succ_self m⟩)ᵀ) ^ (m + 1 - k) := by
-  have h := (suffixProd_gram_all_balanced_aux W hbal (m - k) k (by omega)).1
+  have h := (suffixProd_gram_all_balanced_aux W hbal (m - k) k hk (by omega)).1
   have hexp : m - k + 1 = m + 1 - k := by omega
   simpa only [hexp] using h
 
@@ -749,7 +747,7 @@ theorem suffixProd_gram_right_balanced
     (k : ℕ) (hk : k < m + 1) :
     (suffixProd W k (Nat.le_of_lt hk))ᵀ * suffixProd W k (Nat.le_of_lt hk) =
       ((W ⟨k, hk⟩)ᵀ * W ⟨k, hk⟩) ^ (m + 1 - k) := by
-  have h := (suffixProd_gram_all_balanced_aux W hbal (m - k) k (by omega)).2.1
+  have h := (suffixProd_gram_all_balanced_aux W hbal (m - k) k hk (by omega)).2.1
   have hexp : m - k + 1 = m + 1 - k := by omega
   simpa only [hexp] using h
 
@@ -790,17 +788,17 @@ theorem deepE2E_tangent_balanced
     · have heq : r = m := by omega
       subst heq
       simp [suffixProd_self]
+  have hP_aux : ∀ (r : ℕ) (hr : r ≤ m + 1),
+      (prefixProd W r hr)ᵀ * prefixProd W r hr = G_R ^ r := by
+    intro r
+    cases r with
+    | zero => intro _; simp [prefixProd_zero, G_R]
+    | succ r =>
+        intro hr
+        exact prefixProd_gram_right_balanced W hbal r hr
   refine Finset.sum_congr rfl fun k _ => ?_
   have hS := hS_aux k.val k.isLt
-  have hP : (prefixProd W k.val (Nat.le_of_lt k.isLt))ᵀ *
-      prefixProd W k.val (Nat.le_of_lt k.isLt) = G_R ^ k.val := by
-    cases hk : k.val with
-    | zero =>
-        simp [prefixProd_zero, G_R]
-    | succ r =>
-        have hr : r < m + 1 := by omega
-        have h := prefixProd_gram_right_balanced W hbal r hr
-        simpa only [hk, G_R] using h
+  have hP := hP_aux k.val (Nat.le_of_lt k.isLt)
   calc suffixProd W (k.val + 1) k.isLt *
           ((suffixProd W (k.val + 1) k.isLt)ᵀ * U *
             (prefixProd W k.val (Nat.le_of_lt k.isLt))ᵀ) *
@@ -867,7 +865,7 @@ theorem deep_scalar_balanced_ntk (m : ℕ) (r : ℝ) (hr : 0 < r) :
   have hbal : ∀ j : Fin m, deepImbalance W j = 0 := by
     intro j
     ext a b; fin_cases a; fin_cases b
-    simp [deepImbalance, W]
+    simp [deepImbalance, W, Matrix.mul_apply]
   have hP : ∀ (i : ℕ) (hi : i ≤ m + 1), prefixProd W i hi = ![![r ^ i]] := by
     intro i
     induction i with
@@ -879,13 +877,14 @@ theorem deep_scalar_balanced_ntk (m : ℕ) (r : ℝ) (hr : 0 < r) :
         intro hk
         ext a b; fin_cases a; fin_cases b
         rw [prefixProd_succ W k hk, ih (Nat.le_of_lt hk)]
-        simp [W, pow_succ']
+        simp [W, Matrix.mul_apply, pow_succ']
   have hreal : deepRealize W = ![![p]] := by
     rw [← prefixProd_last, hP (m + 1) (le_refl (m + 1))]
-  have hG : W ⟨m, Nat.lt_succ_self m⟩ * (W ⟨m, Nat.lt_succ_self m⟩)ᵀ = ![![r ^ 2]] ∧
-      (W ⟨0, Nat.zero_lt_succ m⟩)ᵀ * W ⟨0, Nat.zero_lt_succ m⟩ = ![![r ^ 2]] := by
-    constructor <;> (ext a b; fin_cases a; fin_cases b; simp [W, sq])
-  have hpow : ∀ n : ℕ, (![![r ^ 2]] : Matrix (Fin 1) (Fin 1) ℝ) ^ n = ![![r ^ (2 * n)]] := by
+  let M1 : Matrix (Fin 1) (Fin 1) ℝ := ![![r ^ 2]]
+  have hG : W ⟨m, Nat.lt_succ_self m⟩ * (W ⟨m, Nat.lt_succ_self m⟩)ᵀ = M1 ∧
+      (W ⟨0, Nat.zero_lt_succ m⟩)ᵀ * W ⟨0, Nat.zero_lt_succ m⟩ = M1 := by
+    constructor <;> (ext a b; fin_cases a; fin_cases b; simp [W, M1, Matrix.mul_apply, sq])
+  have hpow : ∀ n : ℕ, M1 ^ n = ![![r ^ (2 * n)]] := by
     intro n
     induction n with
     | zero =>
@@ -893,12 +892,11 @@ theorem deep_scalar_balanced_ntk (m : ℕ) (r : ℝ) (hr : 0 < r) :
     | succ n ih =>
         rw [pow_succ, ih]
         ext a b; fin_cases a; fin_cases b
-        simp [← pow_add, mul_add]
+        simp [M1, Matrix.mul_apply, ← pow_add, mul_add]
   have hntk : deepNTK2 W U U = (m + 1 : ℝ) * r ^ (2 * m) := by
     rw [deepNTK2_balanced_eq W hbal U U, hG.1, hG.2]
     have hterm : ∀ k : Fin (m + 1),
-        frobInner U ((![![r ^ 2]] : Matrix (Fin 1) (Fin 1) ℝ) ^ (m - k.val) * U *
-          (![![r ^ 2]] : Matrix (Fin 1) (Fin 1) ℝ) ^ k.val) = r ^ (2 * m) := by
+        frobInner U (M1 ^ (m - k.val) * U * M1 ^ k.val) = r ^ (2 * m) := by
       intro k
       rw [hpow (m - k.val), hpow k.val]
       simp [frobInner, U, Matrix.trace, Matrix.mul_apply, ← pow_add]
@@ -990,11 +988,13 @@ theorem deep3_balanced_witness :
           ext i j; fin_cases i <;> fin_cases j <;>
             simp [D, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
   have hGR : (W ⟨0, by omega⟩)ᵀ * W ⟨0, by omega⟩ = ![![4, 0], ![0, 1]] := by
-    dsimp only [W]
+    dsimp only [W, dims]
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [D, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
   have htan : deepDRealize W (deepHorizStep W U) = ![![48, 21], ![0, 0]] := by
-    rw [deepE2E_tangent_balanced W hbal U, hGL, hGR]
+    rw [deepE2E_tangent_balanced W hbal U]
+    dsimp only [G_L] at hGL
+    rw [hGL, hGR]
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [Fin.sum_univ_three, U, Matrix.mul_apply, Fin.sum_univ_two, pow_zero, pow_one, pow_two] <;>
       norm_num
@@ -1003,7 +1003,10 @@ theorem deep3_balanced_witness :
   have hntk : deepNTK2 W U U = 69 := by
     unfold deepNTK2
     rw [← deepRealize_adjoint W (deepHorizStep W U) U, htan]
-    simp [frobInner, U, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two]
+    simp only [frobInner, U, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply,
+      Matrix.transpose_apply]
+    dsimp only [dims]
+    simp [Fin.sum_univ_two]
     norm_num
   exact ⟨hbal, hreal, hgram, h01, hntk⟩
 
@@ -1022,12 +1025,18 @@ theorem deep3_unbalanced_breaks_gram_law :
   constructor
   · intro h
     have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) h
-    simp [deepImbalance, W, Matrix.mul_apply, Fin.sum_univ_two] at h00
+    simp only [deepImbalance, W, Matrix.sub_apply, Matrix.mul_apply, Matrix.transpose_apply,
+      Matrix.zero_apply] at h00
+    dsimp only [dims] at h00
+    simp [Fin.sum_univ_two] at h00
     norm_num at h00
   · intro h
     rw [deepRealize_three W] at h
     have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) h
-    simp [G_L, W, Matrix.mul_apply, Fin.sum_univ_two, pow_succ] at h00
+    simp only [G_L, W, pow_succ, pow_zero, Matrix.one_mul, Matrix.mul_apply,
+      Matrix.transpose_apply] at h00
+    dsimp only [dims] at h00
+    simp [Fin.sum_univ_two] at h00
     norm_num at h00
 
 /-- Counterexample showing differential learning rates break unweighted balance in a 3-layer network:
