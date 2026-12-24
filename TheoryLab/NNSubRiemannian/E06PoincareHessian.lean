@@ -144,9 +144,9 @@ theorem poincare_one_form {N n : ℕ} (hn : 1 ≤ n)
       exact huv' ⟨hp.1.1, hIv' ht⟩
     rcases Metric.isOpen_iff.mp hu_open z hzu with ⟨εF, hεF, hballF⟩
     let δF : ℝ := εF / 2
-    have hδF : 0 < δF := by linarith
+    have hδF : 0 < δF := half_pos hεF
     have hcbF_sub : ∀ x ∈ Metric.closedBall z δF, x ∈ u := fun x hx =>
-      hballF (lt_of_le_of_lt hx (by dsimp [δF]; linarith))
+      hballF (lt_of_le_of_lt hx (half_lt_self hεF))
     have hcbF_map : ∀ p ∈ Metric.closedBall z δF ×ˢ Set.Icc (0 : ℝ) 1, γ p ∈ U := by
       intro p hp
       have ht : p.2 ∈ Set.uIcc (0 : ℝ) 1 := by
@@ -247,12 +247,11 @@ theorem poincare_one_form {N n : ℕ} (hn : 1 ≤ n)
         simpa using hzu
       rcases Metric.isOpen_iff.mp hpre_open 0 h0mem with ⟨ε, hε, hball_sub⟩
       let δ : ℝ := ε / 2
-      have hδ : 0 < δ := by linarith
+      have hδ : 0 < δ := half_pos hε
       have hcb_sub : ∀ s ∈ Metric.closedBall (0 : ℝ) δ, z + s • stdE i ∈ u := by
         intro s hs
         apply hball_sub
-        have : dist s 0 < ε := lt_of_le_of_lt hs (by dsimp [δ]; linarith)
-        exact this
+        exact lt_of_le_of_lt hs (half_lt_self hε)
       let G : ℝ → ℝ → ℝ := fun s t => F (z + s • stdE i) t
       let G' : ℝ → ℝ → ℝ := fun s t =>
         ω i (γ (z + s • stdE i, t)) +
@@ -669,7 +668,9 @@ theorem annulus_codazzi_pd_no_global_hessian :
       convert h0.add h1 using 1
       ext v; simp [eCoord_apply]; ring
     fin_cases a
-    · have hquot := ((eCoord 1).hasFDerivAt.neg.mul (hr2_fd.inv hne)).congr_of_eventuallyEq
+    · have hinv : HasFDerivAt (fun x => (r2 x)⁻¹) _ z :=
+        (hasDerivAt_inv hne).comp_hasFDerivAt z hr2_fd
+      have hquot := ((eCoord (N := 2) 1).hasFDerivAt.neg.mul hinv).congr_of_eventuallyEq
         (Filter.Eventually.of_forall fun x => by simp [eCoord_apply, div_eq_mul_inv])
       have hlin : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => 2 * x 0)
           ((2 : ℝ) • eCoord 0) z :=
@@ -678,7 +679,9 @@ theorem annulus_codazzi_pd_no_global_hessian :
       rw [hfd0.fderiv]
       fin_cases b <;>
         simp [g, r2, eCoord_stdE, eCoord_apply] <;> field_simp [hne] <;> ring
-    · have hquot := ((eCoord 0).hasFDerivAt.mul (hr2_fd.inv hne)).congr_of_eventuallyEq
+    · have hinv : HasFDerivAt (fun x => (r2 x)⁻¹) _ z :=
+        (hasDerivAt_inv hne).comp_hasFDerivAt z hr2_fd
+      have hquot := ((eCoord (N := 2) 0).hasFDerivAt.mul hinv).congr_of_eventuallyEq
         (Filter.Eventually.of_forall fun x => by simp [eCoord_apply, div_eq_mul_inv])
       have hlin : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => 2 * x 1)
           ((2 : ℝ) • eCoord 1) z :=
@@ -713,20 +716,32 @@ theorem annulus_codazzi_pd_no_global_hessian :
       by_contra hlt
       push_neg at hlt
       nlinarith [hM_nonneg, hA_sq, hlt]
-    have hrew :
-        v 0 * (2 + 2 * z 0 * z 1 / (z 0 ^ 2 + z 1 ^ 2) ^ 2) * v 0 +
-          v 0 * ((z 1 ^ 2 - z 0 ^ 2) / (z 0 ^ 2 + z 1 ^ 2) ^ 2) * v 1 +
-          (v 1 * ((z 1 ^ 2 - z 0 ^ 2) / (z 0 ^ 2 + z 1 ^ 2) ^ 2) * v 0 +
-            v 1 * (2 - 2 * z 0 * z 1 / (z 0 ^ 2 + z 1 ^ 2) ^ 2) * v 1) =
-        (2 * (z 0 ^ 2 + z 1 ^ 2) ^ 2 * (v 0 ^ 2 + v 1 ^ 2) +
-          (2 * z 0 * z 1 * (v 0 ^ 2 - v 1 ^ 2) + 2 * (z 1 ^ 2 - z 0 ^ 2) * v 0 * v 1)) /
-            (z 0 ^ 2 + z 1 ^ 2) ^ 2 := by
-      have hne2 : (z 0 ^ 2 + z 1 ^ 2) ^ 2 ≠ 0 := ne_of_gt hpos2
-      field_simp [hne2]
+    set D : ℝ := (z 0 ^ 2 + z 1 ^ 2) ^ 2
+    have hD_pos : 0 < D := hpos2
+    have hD_ne : D ≠ 0 := ne_of_gt hD_pos
+    have hmul :
+        (v 0 * (2 + 2 * z 0 * z 1 / D) * v 0 +
+          v 0 * ((z 1 ^ 2 - z 0 ^ 2) / D) * v 1 +
+          (v 1 * ((z 1 ^ 2 - z 0 ^ 2) / D) * v 0 +
+            v 1 * (2 - 2 * z 0 * z 1 / D) * v 1)) * D =
+        2 * D * (v 0 ^ 2 + v 1 ^ 2) +
+          (2 * z 0 * z 1 * (v 0 ^ 2 - v 1 ^ 2) + 2 * (z 1 ^ 2 - z 0 ^ 2) * v 0 * v 1) := by
+      field_simp [hD_ne]
       ring
-    rw [hrew, le_div_iff₀ hpos2]
-    dsimp [r2]
-    linarith [hbound]
+    have hineq : (v 0 ^ 2 + v 1 ^ 2) * D ≤
+        2 * D * (v 0 ^ 2 + v 1 ^ 2) +
+          (2 * z 0 * z 1 * (v 0 ^ 2 - v 1 ^ 2) + 2 * (z 1 ^ 2 - z 0 ^ 2) * v 0 * v 1) := by
+      have : 0 ≤ D * (v 0 ^ 2 + v 1 ^ 2) := by positivity
+      dsimp only [D]
+      linarith [hbound]
+    have hgoal : v 0 ^ 2 + v 1 ^ 2 ≤
+        v 0 * (2 + 2 * z 0 * z 1 / D) * v 0 +
+          v 0 * ((z 1 ^ 2 - z 0 ^ 2) / D) * v 1 +
+          (v 1 * ((z 1 ^ 2 - z 0 ^ 2) / D) * v 0 +
+            v 1 * (2 - 2 * z 0 * z 1 / D) * v 1) := by
+      rw [← hmul] at hineq
+      exact le_of_mul_le_mul_right hineq hD_pos
+    exact hgoal
   have hcod : ∀ z ∈ U, ∀ a b c : Fin 2,
       fderiv ℝ (fun x => g x a b) z (stdE c) = fderiv ℝ (fun x => g x a c) z (stdE b) := by
     intro z hz a b c
@@ -889,20 +904,20 @@ theorem quad_mirror_potential_witness :
     intro z
     have hp0 : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => x 0 ^ 2 / 2 + x 0 ^ 4 / 4)
         ((z 0 + z 0 ^ 3) • eCoord 0) z := by
-      have h2 := ((eCoord 0).hasFDerivAt.pow 2).const_mul ((2 : ℝ)⁻¹)
-      have h4 := ((eCoord 0).hasFDerivAt.pow 4).const_mul ((4 : ℝ)⁻¹)
+      have h2 := ((eCoord (N := 2) 0).hasFDerivAt.pow 2).const_mul ((2 : ℝ)⁻¹)
+      have h4 := ((eCoord (N := 2) 0).hasFDerivAt.pow 4).const_mul ((4 : ℝ)⁻¹)
       have hfun : (fun x : EuclideanSpace ℝ (Fin 2) => x 0 ^ 2 / 2 + x 0 ^ 4 / 4) =
-          fun x => (2 : ℝ)⁻¹ * (eCoord 0 x ^ 2) + (4 : ℝ)⁻¹ * (eCoord 0 x ^ 4) := by
+          fun x => (2 : ℝ)⁻¹ * (eCoord (N := 2) 0 x ^ 2) + (4 : ℝ)⁻¹ * (eCoord (N := 2) 0 x ^ 4) := by
         funext x; simp [eCoord_apply]; ring
       rw [hfun]
       convert h2.add h4 using 1
       ext v; simp [eCoord_apply]; ring
     have hp1 : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => x 1 ^ 2 / 2 + x 1 ^ 4 / 4)
         ((z 1 + z 1 ^ 3) • eCoord 1) z := by
-      have h2 := ((eCoord 1).hasFDerivAt.pow 2).const_mul ((2 : ℝ)⁻¹)
-      have h4 := ((eCoord 1).hasFDerivAt.pow 4).const_mul ((4 : ℝ)⁻¹)
+      have h2 := ((eCoord (N := 2) 1).hasFDerivAt.pow 2).const_mul ((2 : ℝ)⁻¹)
+      have h4 := ((eCoord (N := 2) 1).hasFDerivAt.pow 4).const_mul ((4 : ℝ)⁻¹)
       have hfun : (fun x : EuclideanSpace ℝ (Fin 2) => x 1 ^ 2 / 2 + x 1 ^ 4 / 4) =
-          fun x => (2 : ℝ)⁻¹ * (eCoord 1 x ^ 2) + (4 : ℝ)⁻¹ * (eCoord 1 x ^ 4) := by
+          fun x => (2 : ℝ)⁻¹ * (eCoord (N := 2) 1 x ^ 2) + (4 : ℝ)⁻¹ * (eCoord (N := 2) 1 x ^ 4) := by
         funext x; simp [eCoord_apply]; ring
       rw [hfun]
       convert h2.add h4 using 1
