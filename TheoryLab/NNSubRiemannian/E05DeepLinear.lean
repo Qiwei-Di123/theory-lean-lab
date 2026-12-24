@@ -994,27 +994,31 @@ theorem deep3_balanced_witness :
       simp [D, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
   have htan : deepDRealize W (deepHorizStep W U) = ![![48, 21], ![0, 0]] := by
     let M : Matrix (Fin 2) (Fin 2) ℝ := ![![4, 0], ![0, 1]]
+    have hmul2 : ∀ (A B : Matrix (Fin 2) (Fin 2) ℝ) (i j : Fin 2),
+        (A * B) i j = A i 0 * B 0 j + A i 1 * B 1 j := fun A B i j => by
+      rw [Matrix.mul_apply, Fin.sum_univ_two]
+    have hadd2 : ∀ (A B : Matrix (Fin 2) (Fin 2) ℝ) (i j : Fin 2),
+        (A + B) i j = A i j + B i j := fun A B i j =>
+      Matrix.add_apply A B i j
     have hM2 : M ^ 2 = ![![16, 0], ![0, 1]] := by
-      rw [sq]; ext i j; fin_cases i <;> fin_cases j <;>
-        simp [M, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+      rw [sq]; ext i j; rw [hmul2]
+      fin_cases i <;> fin_cases j <;> simp [M] <;> norm_num
     have ht0 : M ^ 2 * U * M ^ 0 = ![![16, 16], ![0, 0]] := by
-      rw [hM2, pow_zero, Matrix.mul_one]
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp [U, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+      rw [hM2, pow_zero, Matrix.mul_one]; ext i j; rw [hmul2]
+      fin_cases i <;> fin_cases j <;> simp [U] <;> norm_num
     have ht1 : M ^ 1 * U * M ^ 1 = ![![16, 4], ![0, 0]] := by
-      rw [pow_one]
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp [M, U, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+      rw [pow_one]; ext i j; rw [hmul2, hmul2, hmul2]
+      fin_cases i <;> fin_cases j <;> simp [M, U] <;> norm_num
     have ht2 : M ^ 0 * U * M ^ 2 = ![![16, 1], ![0, 0]] := by
-      rw [hM2, pow_zero, Matrix.one_mul]
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp [U, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+      rw [hM2, pow_zero, Matrix.one_mul]; ext i j; rw [hmul2]
+      fin_cases i <;> fin_cases j <;> simp [U] <;> norm_num
     rw [deepE2E_tangent_balanced W hbal U]
     dsimp only [G_L] at hGL
     rw [hGL, hGR, Fin.sum_univ_three]
     change M ^ 2 * U * M ^ 0 + M ^ 1 * U * M ^ 1 + M ^ 0 * U * M ^ 2 = ![![48, 21], ![0, 0]]
     rw [ht0, ht1, ht2]
-    ext i j; fin_cases i <;> fin_cases j <;> simp <;> norm_num
+    ext i j; rw [hadd2, hadd2]
+    fin_cases i <;> fin_cases j <;> simp <;> norm_num
   have h01 : deepDRealize W (deepHorizStep W U) 0 1 = 21 := by
     rw [htan]; norm_num
   have hntk : deepNTK2 W U U = 69 := by
