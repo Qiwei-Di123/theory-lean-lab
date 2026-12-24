@@ -113,14 +113,12 @@ theorem separable_potential_hessian_eq {d : ℕ}
         (coordProj k).continuous.continuousAt.eventually (hφ k)
     refine hall.mono fun y hy => ?_
     have hf : HasFDerivAt ψ (∑ k : Fin d, φ' k (y k) • coordProj k) y := by
-      have hs : HasFDerivAt (fun w : EuclideanSpace ℝ (Fin d) => ∑ k : Fin d, φ k (w k))
+      have hs : HasFDerivAt (∑ k : Fin d, fun w : EuclideanSpace ℝ (Fin d) => φ k (w k))
           (∑ k : Fin d, φ' k (y k) • coordProj k) y :=
-        HasFDerivAt.sum (u := Finset.univ) fun k _ => by
-          have hk : HasFDerivAt (fun w : EuclideanSpace ℝ (Fin d) => φ k (coordProj k w))
-              (φ' k (y k) • coordProj k) y :=
-            (hy k).comp_hasFDerivAt y (coordProj k).hasFDerivAt
-          exact hk
-      exact hs
+        HasFDerivAt.sum (u := Finset.univ) fun k _ =>
+          (hy k).comp_hasFDerivAt y (coordProj k).hasFDerivAt
+      exact hs.congr_of_eventuallyEq (Filter.Eventually.of_forall fun w => by
+        simp [ψ, Finset.sum_apply])
     have hg : HasGradientAt ψ (∑ k : Fin d, φ' k (y k) • stdE k) y := by
       rw [hasGradientAt_iff_hasFDerivAt]
       convert hf using 1
@@ -131,12 +129,13 @@ theorem separable_potential_hessian_eq {d : ℕ}
     exact hg.gradient
   have hfd_sum :
       HasFDerivAt (fun y : EuclideanSpace ℝ (Fin d) => ∑ k : Fin d, φ' k (y k) • stdE k)
+        (∑ k : Fin d, (φ'' k (z k) • coordProj k).smulRight (stdE k)) z := by
+    have hs : HasFDerivAt (∑ k : Fin d, fun y : EuclideanSpace ℝ (Fin d) => φ' k (y k) • stdE k)
         (∑ k : Fin d, (φ'' k (z k) • coordProj k).smulRight (stdE k)) z :=
-    HasFDerivAt.sum (u := Finset.univ) fun k _ => by
-      have hk : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin d) => φ' k (y k))
-          (φ'' k (z k) • coordProj k) z :=
-        (hφ' k).comp_hasFDerivAt z (coordProj k).hasFDerivAt
-      exact hk.smul_const (stdE k)
+      HasFDerivAt.sum (u := Finset.univ) fun k _ =>
+        ((hφ' k).comp_hasFDerivAt z (coordProj k).hasFDerivAt).smul_const (stdE k)
+    exact hs.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y => by
+      simp [Finset.sum_apply])
   rw [hgrad_ev.fderiv_eq, hfd_sum.fderiv]
   simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smulRight_apply,
     ContinuousLinearMap.smul_apply, smul_eq_mul, coordProj_stdE, inner_sum,
@@ -197,7 +196,8 @@ theorem klPotential_hessian_and_codazzi {d : ℕ}
     contDiffAt_klScalar (hz i)
   have hH : ∀ i j : Fin d, g z i j = if i = j then (2 * z i)⁻¹ else 0 := fun i j =>
     separable_potential_hessian_eq (fun _ => klScalar) (fun _ => klScalar') (fun _ => klScalar'') z
-      (fun k => (isOpen_Ioi.mem_nhds (hz k)).mono fun x hx => hasDerivAt_klScalar hx)
+      (fun k => Filter.eventually_of_mem (isOpen_Ioi.mem_nhds (hz k)) fun x hx =>
+        hasDerivAt_klScalar hx)
       (fun k => hasDerivAt_klScalar' (hz k)) i j
   exact ⟨hC3, hH, fun a b c => hessian_satisfies_codazzi hC3 a b c⟩
 
@@ -235,9 +235,10 @@ private lemma hasDerivAt_sqrt_quad {c : ℝ} (hc : 0 < c) (x : ℝ) :
   have hp : 4 * x ^ 2 + c ^ 2 ≠ 0 := ne_of_gt (four_sq_add_pos hc x)
   have hq : HasDerivAt (fun t : ℝ => 4 * t ^ 2 + c ^ 2) (8 * x) x := by
     have hpow : HasDerivAt (fun t : ℝ => t ^ 2) (2 * x) x := by
-      simpa only [pow_one, Nat.cast_ofNat] using hasDerivAt_pow 2 x
+      simpa only [show (2 : ℕ) - 1 = 1 by decide, pow_one, Nat.cast_ofNat] using hasDerivAt_pow 2 x
     have h := (hpow.const_mul (4 : ℝ)).add (hasDerivAt_const x (c ^ 2))
-    convert h using 1; ring
+    convert h using 1
+    ring
   have hs := hq.sqrt hp
   convert hs using 1
   field_simp [ne_of_gt (Real.sqrt_pos.mpr (four_sq_add_pos hc x))]
@@ -250,7 +251,9 @@ lemma hasDerivAt_arcsinhScalar' {c : ℝ} (hc : 0 < c) (x : ℝ) :
   have harg_pos : 0 < 2 * x + Real.sqrt (4 * x ^ 2 + c ^ 2) := two_x_add_sqrt_pos hc x
   have hlin : HasDerivAt (fun t : ℝ => 2 * t) 2 x := by
     simpa only [mul_one] using (hasDerivAt_id x).const_mul (2 : ℝ)
-  have harg := hlin.add (hasDerivAt_sqrt_quad hc x)
+  have harg : HasDerivAt (fun t : ℝ => 2 * t + Real.sqrt (4 * t ^ 2 + c ^ 2))
+      (2 + 4 * x / Real.sqrt (4 * x ^ 2 + c ^ 2)) x :=
+    hlin.add (hasDerivAt_sqrt_quad hc x)
   have hlog := harg.log (ne_of_gt harg_pos)
   have h := hlog.const_mul (1 / 2 : ℝ)
   convert h using 1
@@ -267,16 +270,18 @@ lemma hasDerivAt_arcsinhScalar {c : ℝ} (hc : 0 < c) (x : ℝ) :
   have hlog : HasDerivAt (fun t : ℝ => Real.log (2 * t + Real.sqrt (4 * t ^ 2 + c ^ 2)))
       (2 * arcsinhScalar'' c x) x := by
     have h := (hasDerivAt_arcsinhScalar' hc x).const_mul (2 : ℝ)
-    convert h using 1
-    · funext t; unfold arcsinhScalar'; ring
-    · ring
-  have hprod := h1.mul hlog
+    exact h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t => by
+      unfold arcsinhScalar'; ring)
+  have hprod : HasDerivAt
+      (fun t : ℝ => (1 / 2) * t * Real.log (2 * t + Real.sqrt (4 * t ^ 2 + c ^ 2)))
+      ((1 / 2) * Real.log (2 * x + Real.sqrt (4 * x ^ 2 + c ^ 2)) +
+        (1 / 2) * x * (2 * arcsinhScalar'' c x)) x :=
+    h1.mul hlog
   have hsub := hprod.sub ((hasDerivAt_sqrt_quad hc x).const_mul (1 / 4 : ℝ))
-  convert hsub using 1
-  · funext t; unfold arcsinhScalar; ring
-  · unfold arcsinhScalar' arcsinhScalar''
-    field_simp [ne_of_gt hsqrt_pos]
-    ring
+  refine hsub.congr_deriv ?_
+  unfold arcsinhScalar' arcsinhScalar''
+  field_simp [ne_of_gt hsqrt_pos]
+  ring
 
 lemma contDiffAt_arcsinhScalar {c : ℝ} (hc : 0 < c) (x : ℝ) :
     ContDiffAt ℝ 3 (arcsinhScalar c) x := by
@@ -286,8 +291,9 @@ lemma contDiffAt_arcsinhScalar {c : ℝ} (hc : 0 < c) (x : ℝ) :
     hquad.sqrt (ne_of_gt (four_sq_add_pos hc x))
   have harg : ContDiffAt ℝ 3 (fun t : ℝ => 2 * t + Real.sqrt (4 * t ^ 2 + c ^ 2)) x :=
     (contDiffAt_const.mul contDiffAt_id).add hsqrt
-  have hlog : ContDiffAt ℝ 3 (fun t : ℝ => Real.log (2 * t + Real.sqrt (4 * t ^ 2 + c ^ 2))) x :=
-    (Real.contDiffAt_log.mpr (ne_of_gt (two_x_add_sqrt_pos hc x))).comp x harg
+  have hlog : ContDiffAt ℝ 3 (fun t : ℝ => Real.log (2 * t + Real.sqrt (4 * t ^ 2 + c ^ 2))) x := by
+    exact (Real.contDiffAt_log.mpr (ne_of_gt (two_x_add_sqrt_pos hc x))).comp (f := fun t : ℝ =>
+      2 * t + Real.sqrt (4 * t ^ 2 + c ^ 2)) x harg
   exact ((contDiffAt_const.mul contDiffAt_id).mul hlog).sub (contDiffAt_const.mul hsqrt)
 
 theorem arcsinhPotential_hessian_and_codazzi {d : ℕ}
@@ -330,9 +336,11 @@ lemma hasDerivAt_tsallisScalar {L : ℕ} (hL : 3 ≤ L) {x : ℝ} (hx : 0 < x) :
   have hL_gt2 : (2 : ℝ) < (L : ℝ) := by exact_mod_cast (Nat.lt_of_lt_of_le (by decide : 2 < 3) hL)
   have hL0 : (L : ℝ) ≠ 0 := by linarith
   have hLm2 : (L : ℝ) - 2 ≠ 0 := by linarith
-  have h := (Real.hasDerivAt_rpow_const (Or.inl (ne_of_gt hx))).const_mul
-    (-((L : ℝ) / (2 * ((L : ℝ) - 2))))
-  convert h using 1
+  have hrp : HasDerivAt (fun t : ℝ => t ^ (2 / (L : ℝ)))
+      ((2 / (L : ℝ)) * x ^ (2 / (L : ℝ) - 1)) x :=
+    Real.hasDerivAt_rpow_const (p := 2 / (L : ℝ)) (Or.inl (ne_of_gt hx))
+  have h := hrp.const_mul (-((L : ℝ) / (2 * ((L : ℝ) - 2))))
+  refine h.congr_deriv ?_
   unfold tsallisScalar'
   field_simp [hL0, hLm2]
 
@@ -341,16 +349,26 @@ lemma hasDerivAt_tsallisScalar' {L : ℕ} (hL : 3 ≤ L) {x : ℝ} (hx : 0 < x) 
   have hL_gt2 : (2 : ℝ) < (L : ℝ) := by exact_mod_cast (Nat.lt_of_lt_of_le (by decide : 2 < 3) hL)
   have hL0 : (L : ℝ) ≠ 0 := by linarith
   have hLm2 : (L : ℝ) - 2 ≠ 0 := by linarith
-  have h := (Real.hasDerivAt_rpow_const (Or.inl (ne_of_gt hx))).const_mul (-((L : ℝ) - 2)⁻¹)
-  convert h using 1
+  have hrp : HasDerivAt (fun t : ℝ => t ^ (2 / (L : ℝ) - 1))
+      ((2 / (L : ℝ) - 1) * x ^ (2 / (L : ℝ) - 1 - 1)) x :=
+    Real.hasDerivAt_rpow_const (p := 2 / (L : ℝ) - 1) (Or.inl (ne_of_gt hx))
+  have h := hrp.const_mul (-((L : ℝ) - 2)⁻¹)
+  refine h.congr_deriv ?_
   unfold tsallisScalar''
   have hexp : 2 / (L : ℝ) - 1 - 1 = -(2 - 2 / (L : ℝ)) := by ring
   rw [hexp, Real.rpow_neg (le_of_lt hx)]
   field_simp [hL0, hLm2]
 
 lemma contDiffAt_tsallisScalar {L : ℕ} {x : ℝ} (hx : 0 < x) :
-    ContDiffAt ℝ 3 (tsallisScalar L) x :=
-  contDiffAt_const.mul (contDiffAt_id.rpow_const (Or.inl (ne_of_gt hx)))
+    ContDiffAt ℝ 3 (tsallisScalar L) x := by
+  have hev : (fun t : ℝ => t ^ (2 / (L : ℝ))) =ᶠ[nhds x]
+      fun t : ℝ => Real.exp (Real.log t * (2 / (L : ℝ))) :=
+    Filter.eventually_of_mem (isOpen_Ioi.mem_nhds hx) fun t ht =>
+      Real.rpow_def_of_pos ht _
+  have hrpow_exp : ContDiffAt ℝ 3 (fun t : ℝ => Real.exp (Real.log t * (2 / (L : ℝ)))) x :=
+    Real.contDiff_exp.contDiffAt.comp (f := fun t : ℝ => Real.log t * (2 / (L : ℝ))) x
+      ((Real.contDiffAt_log.mpr (ne_of_gt hx)).mul contDiffAt_const)
+  exact contDiffAt_const.mul (hrpow_exp.congr_of_eventuallyEq hev)
 
 theorem tsallisPotential_hessian_and_codazzi {d L : ℕ} (hL : 3 ≤ L)
     (z : EuclideanSpace ℝ (Fin d)) (hz : ∀ i : Fin d, 0 < z i) :
@@ -368,7 +386,8 @@ theorem tsallisPotential_hessian_and_codazzi {d L : ℕ} (hL : 3 ≤ L)
       g z i j = if i = j then ((L : ℝ) * z i ^ (2 - 2 / (L : ℝ)))⁻¹ else 0 := fun i j =>
     separable_potential_hessian_eq (fun _ => tsallisScalar L) (fun _ => tsallisScalar' L)
       (fun _ => tsallisScalar'' L) z
-      (fun k => (isOpen_Ioi.mem_nhds (hz k)).mono fun x hx => hasDerivAt_tsallisScalar hL hx)
+      (fun k => Filter.eventually_of_mem (isOpen_Ioi.mem_nhds (hz k)) fun x hx =>
+        hasDerivAt_tsallisScalar hL hx)
       (fun k => hasDerivAt_tsallisScalar' hL (hz k)) i j
   exact ⟨hC3, hH, fun a b c => hessian_satisfies_codazzi hC3 a b c⟩
 
@@ -389,12 +408,14 @@ def diag2Field {d : ℕ} (a : EuclideanSpace ℝ (Fin d)) (θ : EuclideanSpace �
 private lemma diag2Field_castAdd {d : ℕ} (a : EuclideanSpace ℝ (Fin d))
     (θ : EuclideanSpace ℝ (Fin (d + d))) (i : Fin d) :
     diag2Field a θ (Fin.castAdd d i) = a i * θ (Fin.natAdd d i) := by
-  simp [diag2Field]
+  dsimp only [diag2Field]
+  rw [Fin.addCases_left]
 
 private lemma diag2Field_natAdd {d : ℕ} (a : EuclideanSpace ℝ (Fin d))
     (θ : EuclideanSpace ℝ (Fin (d + d))) (i : Fin d) :
     diag2Field a θ (Fin.natAdd d i) = a i * θ (Fin.castAdd d i) := by
-  simp [diag2Field]
+  dsimp only [diag2Field]
+  rw [Fin.addCases_right]
 
 private lemma diag2Net_hasFDerivAt {d : ℕ} (θ : EuclideanSpace ℝ (Fin (d + d))) :
     HasFDerivAt (diag2Net (d := d))
@@ -403,7 +424,7 @@ private lemma diag2Net_hasFDerivAt {d : ℕ} (θ : EuclideanSpace ℝ (Fin (d + 
             θ (Fin.natAdd d i) * H (Fin.castAdd d i) + θ (Fin.castAdd d i) * H (Fin.natAdd d i)
           map_add' := fun H₁ H₂ => by
             ext i; simp only [PiLp.add_apply]; ring
-          map_smul' := fun r H => by
+          map_smul' := fun (r : ℝ) H => by
             ext i; simp only [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply]; ring }) θ := by
   have hpi : HasFDerivAt
       (fun x : EuclideanSpace ℝ (Fin (d + d)) =>
@@ -414,7 +435,7 @@ private lemma diag2Net_hasFDerivAt {d : ℕ} (θ : EuclideanSpace ℝ (Fin (d + 
     hasFDerivAt_pi.mpr fun i => by
       have hm := (coordProj (Fin.castAdd d i)).hasFDerivAt.mul
         (coordProj (Fin.natAdd d i)).hasFDerivAt
-      convert hm using 1
+      refine hm.congr_fderiv ?_
       ext H
       simp [coordProj_apply, mul_comm, add_comm]
   let toE : (Fin d → ℝ) →L[ℝ] EuclideanSpace ℝ (Fin d) :=
@@ -482,17 +503,21 @@ theorem diag2_lieBracket_eq_zero {d : ℕ}
         { toFun := diag2Field x
           map_add' := fun u v => by
             ext idx
-            refine Fin.addCases (fun i => ?_) (fun i => ?_) idx <;>
-              simp [diag2Field_castAdd, diag2Field_natAdd, PiLp.add_apply, mul_add]
-          map_smul' := fun r u => by
+            refine Fin.addCases (fun i => ?_) (fun i => ?_) idx
+            · simp only [PiLp.add_apply, diag2Field_castAdd]; ring
+            · simp only [PiLp.add_apply, diag2Field_natAdd]; ring
+          map_smul' := fun (r : ℝ) u => by
             ext idx
-            refine Fin.addCases (fun i => ?_) (fun i => ?_) idx <;>
-              simp [diag2Field_castAdd, diag2Field_natAdd, PiLp.smul_apply, smul_eq_mul] <;> ring }
-    rw [L.hasFDerivAt.fderiv]
+            refine Fin.addCases (fun i => ?_) (fun i => ?_) idx
+            · simp only [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply, diag2Field_castAdd]; ring
+            · simp only [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply, diag2Field_natAdd]; ring }
+    have hL : diag2Field x = ⇑L := rfl
+    rw [hL, L.hasFDerivAt.fderiv]
     ext idx
     change diag2Field x (diag2Field y θ) idx = _
-    refine Fin.addCases (fun i => ?_) (fun i => ?_) idx <;>
-      simp [diag2Field_castAdd, diag2Field_natAdd] <;> ring
+    refine Fin.addCases (fun i => ?_) (fun i => ?_) idx
+    · rw [diag2Field_castAdd, diag2Field_natAdd, Fin.addCases_left]; ring
+    · rw [diag2Field_natAdd, diag2Field_castAdd, Fin.addCases_right]; ring
   unfold lieBracket
   rw [heq a, heq b, hlin b a, hlin a b]
   ext idx
@@ -522,15 +547,15 @@ theorem diag_mirror_descent_odes
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro hu hv
     have h1 : HasDerivAt (fun s => u s ^ 2) (2 * u t * (v t * a t)) t := by
-      simpa only [pow_one, Nat.cast_ofNat] using hu.pow 2
+      simpa only [show (2 : ℕ) - 1 = 1 by decide, pow_one, Nat.cast_ofNat] using hu.pow 2
     have h2 : HasDerivAt (fun s => v s ^ 2) (2 * v t * (u t * a t)) t := by
-      simpa only [pow_one, Nat.cast_ofNat] using hv.pow 2
-    convert h1.sub h2 using 1; ring
+      simpa only [show (2 : ℕ) - 1 = 1 by decide, pow_one, Nat.cast_ofNat] using hv.pow 2
+    exact (h1.sub h2).congr_deriv (by ring)
   · intro hu hv hp hbal
-    have hprod : HasDerivAt (fun s => u s * v s) ((u t ^ 2 + v t ^ 2) * a t) t := by
-      convert hu.mul hv using 1; ring
+    have hprod : HasDerivAt (fun s => u s * v s) ((u t ^ 2 + v t ^ 2) * a t) t :=
+      (hu.mul hv).congr_deriv (by ring)
     have h := (hasDerivAt_klScalar' hp).comp t hprod
-    convert h using 1
+    refine h.congr_deriv ?_
     unfold klScalar''
     have hsum : u t ^ 2 + v t ^ 2 = 2 * (u t * v t) := by
       have hfac : (u t - v t) * (u t + v t) = 0 := by linarith
@@ -540,10 +565,10 @@ theorem diag_mirror_descent_odes
     rw [hsum]
     field_simp [ne_of_gt hp]
   · intro c hc hu hv hcb
-    have hprod : HasDerivAt (fun s => u s * v s) ((u t ^ 2 + v t ^ 2) * a t) t := by
-      convert hu.mul hv using 1; ring
+    have hprod : HasDerivAt (fun s => u s * v s) ((u t ^ 2 + v t ^ 2) * a t) t :=
+      (hu.mul hv).congr_deriv (by ring)
     have h := (hasDerivAt_arcsinhScalar' hc (u t * v t)).comp t hprod
-    convert h using 1
+    refine h.congr_deriv ?_
     unfold arcsinhScalar''
     have hsq : 4 * (u t * v t) ^ 2 + c ^ 2 = (u t ^ 2 + v t ^ 2) ^ 2 := by linarith
     have hpos : 0 < u t ^ 2 + v t ^ 2 := by nlinarith [sq_pos_of_pos hc, sq_nonneg (u t), sq_nonneg (v t)]
@@ -553,7 +578,7 @@ theorem diag_mirror_descent_odes
     have hL_pos : (0 : ℝ) < (L : ℝ) := by exact_mod_cast (Nat.lt_of_lt_of_le (by decide : 0 < 3) hL)
     have hp_pos : 0 < p t := by rw [hpr]; exact pow_pos hr L
     have h := (hasDerivAt_tsallisScalar' hL hp_pos).comp t hp
-    convert h using 1
+    refine h.congr_deriv ?_
     unfold tsallisScalar''
     have hpow_eq : p t ^ (2 - 2 / (L : ℝ)) = r t ^ (2 * L - 2) := by
       rw [hpr, ← Real.rpow_natCast (r t) L, ← Real.rpow_mul (le_of_lt hr)]
@@ -584,10 +609,10 @@ theorem sym2Mat_frobInner (u v : EuclideanSpace ℝ (Fin 3)) :
   simp only [sym2Mat, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
     PiLp.inner_apply, Fin.sum_univ_three, RCLike.inner_apply, conj_trivial]
-  have hs : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+  have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   have hs0 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
   field_simp [hs0]
-  nlinarith [hs]
+  rw [hs2]; ring
 
 /-- Exact Bures-Wasserstein / balanced-MF NTK matrix `K(z)` in the `sym2Mat` orthonormal basis:
 `K(p, r, q) = ![![2p, 0, q], ![0, 2r, q], ![q, q, p + r]]`. -/
@@ -600,13 +625,12 @@ theorem bwK_eq_bures_wasserstein (z u v : EuclideanSpace ℝ (Fin 3)) :
       frobInner (sym2Mat u) (sym2Mat z * sym2Mat v + sym2Mat v * sym2Mat z) := by
   unfold frobInner
   rw [sym2Mat_transpose, Matrix.trace_fin_two]
-  simp only [dotProduct, Matrix.mulVec, bwK, sym2Mat, Matrix.mul_apply, Matrix.add_apply,
-    Fin.sum_univ_three, Fin.sum_univ_two, Matrix.of_apply,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-  have hs : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+  simp [dotProduct, Matrix.mulVec, bwK, sym2Mat, Matrix.mul_apply, Matrix.add_apply,
+    Fin.sum_univ_three, Fin.sum_univ_two]
+  have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   have hs0 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
   field_simp [hs0]
-  nlinarith [hs]
+  rw [hs2]; ring
 
 /-- **Exact `E05` Balanced Matrix-Factorization Bridge**:
 For `L = 2`, balanced symmetric weights `W = ![S, S]` (`Sᵀ = S`, `P = S² = sym2Mat z`),
@@ -674,11 +698,12 @@ private lemma bw_den_ne_zero {z : EuclideanSpace ℝ (Fin 3)} (hz : isSPD2 z) :
 /-- Exact left inverse `bwG z * bwK z = 1` on all of `SPD(2)`. -/
 theorem bwG_mul_bwK_eq_one {z : EuclideanSpace ℝ (Fin 3)} (hz : isSPD2 z) :
     bwG z * bwK z = 1 := by
-  have hden := bw_den_ne_zero hz
+  have hT : z 0 + z 1 ≠ 0 := ne_of_gt (add_pos hz.1 hz.2.1)
+  have hΔ : 2 * z 0 * z 1 - z 2 ^ 2 ≠ 0 := ne_of_gt hz.2.2
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [bwG, bwK, Matrix.mul_apply, Fin.sum_univ_three] <;>
-    field_simp [hden] <;> ring
+    field_simp [hT, hΔ] <;> ring
 
 /-- Exact right inverse `bwK z * bwG z = 1` on all of `SPD(2)`. -/
 theorem bwK_mul_bwG_eq_one {z : EuclideanSpace ℝ (Fin 3)} (hz : isSPD2 z) :
@@ -703,12 +728,18 @@ private lemma differentiableAt_bwK (z : EuclideanSpace ℝ (Fin 3)) (r s : Fin 3
 private lemma differentiableAt_bwG {z : EuclideanSpace ℝ (Fin 3)} (hz : isSPD2 z) (r s : Fin 3) :
     DifferentiableAt ℝ (fun y => bwG y r s) z := by
   have hden : 2 * (z 0 + z 1) * (2 * z 0 * z 1 - z 2 ^ 2) ≠ 0 := bw_den_ne_zero hz
-  have hc0 := (coordProj 0).differentiableAt (x := z)
-  have hc1 := (coordProj 1).differentiableAt (x := z)
-  have hc2 := (coordProj 2).differentiableAt (x := z)
-  have hT := hc0.add hc1
-  have hΔ := ((hc0.const_mul 2).mul hc1).sub (hc2.pow 2)
-  have hD := (hT.const_mul 2).mul hΔ
+  have hc0 : DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 3) => y 0) z :=
+    (coordProj 0).differentiableAt
+  have hc1 : DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 3) => y 1) z :=
+    (coordProj 1).differentiableAt
+  have hc2 : DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 3) => y 2) z :=
+    (coordProj 2).differentiableAt
+  have hT : DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 3) => y 0 + y 1) z := hc0.add hc1
+  have hΔ : DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 3) => 2 * y 0 * y 1 - y 2 ^ 2) z :=
+    ((hc0.const_mul 2).mul hc1).sub (hc2.pow 2)
+  have hD : DifferentiableAt ℝ
+      (fun y : EuclideanSpace ℝ (Fin 3) => 2 * (y 0 + y 1) * (2 * y 0 * y 1 - y 2 ^ 2)) z :=
+    (hT.const_mul 2).mul hΔ
   fin_cases r <;> fin_cases s <;> dsimp [bwG]
   · exact (((hc1.const_mul 2).mul hT).sub (hc2.pow 2)).div hD hden
   · exact (hc2.pow 2).div hD hden
@@ -722,15 +753,16 @@ private lemma differentiableAt_bwG {z : EuclideanSpace ℝ (Fin 3)} (hz : isSPD2
 
 private lemma fderiv_bwK_apply (y : EuclideanSpace ℝ (Fin 3)) (r s b : Fin 3) :
     fderiv ℝ (fun z => bwK z r s) y (stdE b) = bwK (stdE b) r s := by
-  have hlin : (fun z => bwK z r s) =
-      (LinearMap.toContinuousLinearMap
-        { toFun := fun z => bwK z r s
-          map_add' := fun u v => by
-            fin_cases r <;> fin_cases s <;> simp [bwK, PiLp.add_apply] <;> ring
-          map_smul' := fun t u => by
-            fin_cases r <;> fin_cases s <;> simp [bwK, PiLp.smul_apply, smul_eq_mul] <;> ring }) :=
-    rfl
-  rw [hlin, ContinuousLinearMap.fderiv]
+  let L : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ :=
+    LinearMap.toContinuousLinearMap
+      { toFun := fun z => bwK z r s
+        map_add' := fun u v => by
+          fin_cases r <;> fin_cases s <;> simp [bwK, PiLp.add_apply] <;> ring
+        map_smul' := fun (t : ℝ) u => by
+          fin_cases r <;> fin_cases s <;>
+            simp [bwK, PiLp.smul_apply, smul_eq_mul, RingHom.id_apply] <;> ring }
+  have hL : (fun z => bwK z r s) = ⇑L := rfl
+  rw [hL, L.hasFDerivAt.fderiv]
   rfl
 
 private lemma bwG_diag_val {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
@@ -757,29 +789,26 @@ theorem bwG_codazzi_diag_exact {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     refine ⟨ha, hb, ?_⟩
     simp [y]; nlinarith [mul_pos ha hb]
   have hinv_ev : ∀ᶠ z in nhds y, bwG z * bwK z = 1 :=
-    (isOpen_isSPD2.mem_nhds hy).mono fun z hz => bwG_mul_bwK_eq_one hz
+    Filter.eventually_of_mem (isOpen_isSPD2.mem_nhds hy) fun z hz => bwG_mul_bwK_eq_one hz
   have hd1 := sum_g_deriv_K_g_eq_neg_deriv_g (differentiableAt_bwK y) (differentiableAt_bwG hy)
     hinv_ev (bwK_mul_bwG_eq_one hy) 2 2 0
   have hd2 := sum_g_deriv_K_g_eq_neg_deriv_g (differentiableAt_bwK y) (differentiableAt_bwG hy)
     hinv_ev (bwK_mul_bwG_eq_one hy) 2 0 2
   simp_rw [fderiv_bwK_apply] at hd1 hd2
   rcases bwG_diag_val ha hb with ⟨hg00, hg11, hg22, hg01, hg02, hg10, hg12, hg20, hg21⟩
-  dsimp only at hg00 hg11 hg22 hg01 hg02 hg10 hg12 hg20 hg21
   have hval1 : fderiv ℝ (fun z => bwG z 2 0) y (stdE 2) = -(2 * a * (a + b))⁻¹ := by
-    simp only [Fin.sum_univ_three, hg20, hg21, hg22, hg00, hg10, bwK, stdE,
-      Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at hd1
-    simp at hd1
+    simp [Fin.sum_univ_three, hg20, hg21, hg22, hg00, hg10, bwK, stdE] at hd1
     have ha0 : a ≠ 0 := ne_of_gt ha
     have hab : a + b ≠ 0 := ne_of_gt (add_pos ha hb)
-    have : fderiv ℝ (fun z => bwG z 2 0) y (stdE 2) = -((a + b)⁻¹ * (2 * a)⁻¹) := by linarith
-    rw [this]; field_simp [ha0, hab]
+    have h1 : fderiv ℝ (fun z => bwG z 2 0) y (stdE 2) = -((a + b)⁻¹ * (2 * a)⁻¹) := by
+      linarith
+    rw [h1]; field_simp [ha0, hab]
   have hval2 : fderiv ℝ (fun z => bwG z 2 2) y (stdE 0) = -((a + b) ^ 2)⁻¹ := by
-    simp only [Fin.sum_univ_three, hg20, hg21, hg22, hg02, hg12, bwK, stdE,
-      Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at hd2
-    simp at hd2
+    simp [Fin.sum_univ_three, hg20, hg21, hg22, hg02, hg12, bwK, stdE] at hd2
     have hab : a + b ≠ 0 := ne_of_gt (add_pos ha hb)
-    have : fderiv ℝ (fun z => bwG z 2 2) y (stdE 0) = -((a + b)⁻¹ * (a + b)⁻¹) := by linarith
-    rw [this]; field_simp [hab]; ring
+    have h2 : fderiv ℝ (fun z => bwG z 2 2) y (stdE 0) = -((a + b)⁻¹ * (a + b)⁻¹) := by
+      linarith
+    rw [h2]; field_simp [hab]
   rw [hval1, hval2]
   have ha0 : a ≠ 0 := ne_of_gt ha
   have hab : a + b ≠ 0 := ne_of_gt (add_pos ha hb)
@@ -794,7 +823,7 @@ theorem bwG_codazzi_scalar_all_zero {a : ℝ} (ha : 0 < a) (i j k : Fin 3) :
   intro y
   have hy : isSPD2 y := by refine ⟨ha, ha, ?_⟩; simp [y]; nlinarith [mul_pos ha ha]
   have hinv_ev : ∀ᶠ z in nhds y, bwG z * bwK z = 1 :=
-    (isOpen_isSPD2.mem_nhds hy).mono fun z hz => bwG_mul_bwK_eq_one hz
+    Filter.eventually_of_mem (isOpen_isSPD2.mem_nhds hy) fun z hz => bwG_mul_bwK_eq_one hz
   have hval : ∀ p q r : Fin 3,
       fderiv ℝ (fun z => bwG z p r) y (stdE q) =
         -(bwG y p p * bwK (stdE q) p r * bwG y r r) := by
@@ -803,18 +832,16 @@ theorem bwG_codazzi_scalar_all_zero {a : ℝ} (ha : 0 < a) (i j k : Fin 3) :
       hinv_ev (bwK_mul_bwG_eq_one hy) p q r
     simp_rw [fderiv_bwK_apply] at hd
     rcases bwG_diag_val ha ha with ⟨hg00, hg11, hg22, hg01, hg02, hg10, hg12, hg20, hg21⟩
-    dsimp only at hg00 hg11 hg22 hg01 hg02 hg10 hg12 hg20 hg21
     have hsum : ∑ u : Fin 3, ∑ v : Fin 3, bwG y p u * bwK (stdE q) u v * bwG y v r =
         bwG y p p * bwK (stdE q) p r * bwG y r r := by
       fin_cases p <;> fin_cases r <;>
-        simp [Fin.sum_univ_three, hg00, hg11, hg22, hg01, hg02, hg10, hg12, hg20, hg21]
+        simp [Fin.sum_univ_three, hg00, hg11, hg22, hg01, hg02, hg10, hg12, hg20, hg21] <;> ring
     linarith
   rw [hval i k j, hval i j k]
   rcases bwG_diag_val ha ha with ⟨hg00, hg11, hg22, _, _, _, _, _, _⟩
-  dsimp only at hg00 hg11 hg22
   have ha0 : a ≠ 0 := ne_of_gt ha
   fin_cases i <;> fin_cases j <;> fin_cases k <;>
-    simp [hg00, hg11, hg22, bwK, stdE] <;> field_simp [ha0] <;> ring
+    simp [hg00, hg11, hg22, bwK, stdE] <;> (try field_simp [ha0]) <;> (try ring)
 
 /-- **No Local `C³` Mirror-Descent Potential for Bures-Wasserstein on `SPD(2)`**:
 For ANY non-scalar diagonal `P = diag(a, b)` (`a > 0, b > 0, a ≠ b`), NO `C³` scalar potential `ψ`
@@ -861,7 +888,7 @@ theorem bures_wasserstein_horizProj_lieBracket_ne_zero
   have hy : isSPD2 (Φ θ) := by
     rw [hθ]; refine ⟨ha, hb, ?_⟩; simp; nlinarith [mul_pos ha hb]
   have hinv_ev : ∀ᶠ z in nhds (Φ θ), bwG z * bwK z = 1 :=
-    (isOpen_isSPD2.mem_nhds hy).mono fun z hz => bwG_mul_bwK_eq_one hz
+    Filter.eventually_of_mem (isOpen_isSPD2.mem_nhds hy) fun z hz => bwG_mul_bwK_eq_one hz
   have hcod := (horizProj_lieBracket_eq_zero_iff_codazzi hΦ
     (differentiableAt_bwK (Φ θ)) (differentiableAt_bwG hy) hclosed
     hinv_ev (bwK_mul_bwG_eq_one hy)).mp hall
