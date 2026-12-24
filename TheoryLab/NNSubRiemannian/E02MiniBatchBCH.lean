@@ -1038,19 +1038,24 @@ theorem bch_two_batch_order_witness :
     have h1 := (coordCLM (ι := Fin 3) 1).differentiableAt (x := θ₀)
     have h2 := (coordCLM (ι := Fin 3) 2).differentiableAt (x := θ₀)
     exact ((h0.add (h1.mul h2)).smul_const (stdE (0 : Fin 2))).add (h1.smul_const (stdE (1 : Fin 2)))
-  have hlie01 : lieBracket (horizField Φ (stdE 0)) (horizField Φ (stdE 1)) θ₀ =
-      WithLp.toLp 2 fun i => match i with | 0 => 0 | 1 => 0 | 2 => -1 := by
+  let v : EuclideanSpace ℝ (Fin 3) :=
+    WithLp.toLp 2 fun i => match i with | 0 => 0 | 1 => 0 | 2 => -1
+  have hlie01 : lieBracket (horizField Φ (stdE 0)) (horizField Φ (stdE 1)) θ₀ = v := by
     unfold lieBracket
     rw [hX0, hX1]
     have hfd1 : fderiv ℝ (fun _ : EuclideanSpace ℝ (Fin 3) =>
-        WithLp.toLp 2 fun i : Fin 3 => match i with | 0 => 0 | 1 => 1 | 2 => 0) θ₀ = 0 := by simp
+        (WithLp.toLp 2 fun i : Fin 3 => match i with | 0 => (0 : ℝ) | 1 => 1 | 2 => 0 :
+          EuclideanSpace ℝ (Fin 3))) θ₀ = 0 :=
+      (hasFDerivAt_const _ θ₀).fderiv
     have hX0_eq : (fun θ : EuclideanSpace ℝ (Fin 3) =>
-        WithLp.toLp 2 fun i : Fin 3 => match i with | 0 => 1 | 1 => θ 2 | 2 => θ 1) =
+        (WithLp.toLp 2 fun i : Fin 3 => match i with | 0 => (1 : ℝ) | 1 => θ 2 | 2 => θ 1 :
+          EuclideanSpace ℝ (Fin 3))) =
         fun θ => basisVec (0 : Fin 3) + coordCLM (ι := Fin 3) 2 θ • basisVec (1 : Fin 3) +
           coordCLM (ι := Fin 3) 1 θ • basisVec (2 : Fin 3) := by
       funext θ; ext i; fin_cases i <;> simp [basisVec]
     have hfd0 : HasFDerivAt (fun θ : EuclideanSpace ℝ (Fin 3) =>
-        WithLp.toLp 2 fun i : Fin 3 => match i with | 0 => 1 | 1 => θ 2 | 2 => θ 1)
+        (WithLp.toLp 2 fun i : Fin 3 => match i with | 0 => (1 : ℝ) | 1 => θ 2 | 2 => θ 1 :
+          EuclideanSpace ℝ (Fin 3)))
         ((coordCLM (ι := Fin 3) 2).smulRight (basisVec (1 : Fin 3)) +
           (coordCLM (ι := Fin 3) 1).smulRight (basisVec (2 : Fin 3))) θ₀ := by
       rw [hX0_eq]
@@ -1059,17 +1064,17 @@ theorem bch_two_batch_order_witness :
       simpa only [zero_add] using
         ((hasFDerivAt_const (basisVec (0 : Fin 3)) θ₀).add h1).add h2
     rw [hfd1, hfd0.fderiv]
-    ext i; fin_cases i <;> simp [basisVec]
-  have hv_mem : (WithLp.toLp 2 fun i : Fin 3 => match i with | 0 => 0 | 1 => 0 | 2 => -1) ∈
-      vertSpace Φ θ₀ := by
-    change fderiv ℝ Φ θ₀ _ = 0
+    ext i; fin_cases i <;> simp [v, basisVec]
+  have hv_mem : v ∈ vertSpace Φ θ₀ := by
+    change fderiv ℝ Φ θ₀ v = 0
     ext α
     rw [← inner_stdE_left α, ← inner_horizField_eq_inner_fderiv (stdE α) hΦ_diff]
     fin_cases α
-    · rw [hX0]; simp [θ₀, PiLp.inner_apply, Fin.sum_univ_three, RCLike.inner_apply]
-    · rw [hX1]; simp [θ₀, PiLp.inner_apply, Fin.sum_univ_three, RCLike.inner_apply]
-  have hd01 : d01 = (2⁻¹ : ℝ) •
-      (WithLp.toLp 2 fun i : Fin 3 => match i with | 0 => 0 | 1 => 0 | 2 => -1) := by
+    · change inner ℝ (horizField Φ (stdE 0) θ₀) v = (0 : EuclideanSpace ℝ (Fin 2)) 0
+      rw [hX0]; simp [v, θ₀, PiLp.inner_apply, Fin.sum_univ_three, RCLike.inner_apply]
+    · change inner ℝ (horizField Φ (stdE 1) θ₀) v = (0 : EuclideanSpace ℝ (Fin 2)) 1
+      rw [hX1]; simp [v, θ₀, PiLp.inner_apply, Fin.sum_univ_three, RCLike.inner_apply]
+  have hd01 : d01 = (2⁻¹ : ℝ) • v := by
     dsimp only [d01]
     rw [hlie01, vertProj_eq_self Φ θ₀ hv_mem]
   have hd10 : d10 = -d01 := by
@@ -1078,8 +1083,8 @@ theorem bch_two_batch_order_witness :
     unfold vertProj
     rw [map_neg, smul_neg]
   refine ⟨?_, ?_, ?_⟩
-  · rw [hd01]; simp
-  · rw [hd10, hd01]; simp
+  · rw [hd01]; simp [v]
+  · rw [hd10, hd01]; simp [v]
   · rw [hd10, add_neg_cancel]
 
 end TheoryLab.NNSubRiemannian
