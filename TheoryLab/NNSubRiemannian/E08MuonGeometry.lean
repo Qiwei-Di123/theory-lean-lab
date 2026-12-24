@@ -367,17 +367,16 @@ theorem muon_factorized_imbalance_asymptotic_cap
     ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ k : ℕ, N ≤ k → ∀ v : r → ℝ,
       |dotProduct v ((imbalance (W₁ k) (W₂ k)).mulVec v)| ≤ (1 / lam ^ 2 + ε) * dotProduct v v := by
   intro ε hε
-  have h1lam_pos : 0 < 1 / lam := div_pos one_pos hlam
+  have h2lam_pos : 0 < 2 / lam + 1 := add_pos (div_pos (by norm_num) hlam) one_pos
   let δ : ℝ := min 1 (ε / (2 / lam + 1))
-  have hδ_pos : 0 < δ := lt_min one_pos (div_pos hε (by linarith))
+  have hδ_pos : 0 < δ := lt_min one_pos (div_pos hε h2lam_pos)
   have hδ_le1 : δ ≤ 1 := min_le_left _ _
   have hδ_bound : (1 / lam + δ) ^ 2 ≤ 1 / lam ^ 2 + ε := by
     have hmul : δ * (2 / lam + 1) ≤ ε := by
       have hle : δ ≤ ε / (2 / lam + 1) := min_le_right _ _
-      have hpos : 0 < 2 / lam + 1 := by linarith
       calc δ * (2 / lam + 1) ≤ (ε / (2 / lam + 1)) * (2 / lam + 1) :=
-            mul_le_mul_of_nonneg_right hle hpos.le
-        _ = ε := div_mul_cancel₀ ε hpos.ne'
+            mul_le_mul_of_nonneg_right hle h2lam_pos.le
+        _ = ε := div_mul_cancel₀ ε h2lam_pos.ne'
     have hsq1 : (1 / lam) ^ 2 = 1 / lam ^ 2 := by rw [div_pow, one_pow]
     have hδsq : δ ^ 2 ≤ δ := by nlinarith
     have h2 : 2 * (1 / lam) * δ = (2 / lam) * δ := by ring
@@ -479,7 +478,7 @@ theorem muon_aligned_spec_exact {m n : Type*} [Fintype m] [Fintype n] [Decidable
     rw [Matrix.smul_mulVec, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul,
       dotProduct_mulVec_transpose, Matrix.mulVec_mulVec, hQ, Matrix.one_mulVec]
     ring
-  have ht := (muon_aligned_exact Q hη hlam hηlam).2.2
+  have ht := (muon_aligned_exact Q (r₀ := r₀) hη hlam hηlam).2.2
   have habs := ht.abs
   rw [abs_of_pos (div_pos one_pos hlam)] at habs
   exact ⟨hnorm, habs⟩
@@ -635,7 +634,7 @@ theorem muon_polar_symm_preserves_balance {r : Type*} [Fintype r] [DecidableEq r
     exact hST.mul hU
   rcases exists_isPolarDecomp hG₁_u with ⟨P₁, S₁, hpol₁⟩
   have hG₂_eq : horizStep2 S U = (horizStep1 S U)ᵀ := by
-    simp only [horizStep1, horizStep2, Matrix.transpose_mul, Matrix.transpose_transpose, hU_sym]
+    simp only [horizStep1, horizStep2, Matrix.transpose_mul, Matrix.transpose_transpose, hU_sym, hS.1]
   have hpol₂ : IsPolarDecomp (horizStep2 S U) P₁ᵀ (P₁ * S₁ * P₁ᵀ) := by
     rw [hG₂_eq]; exact isPolarDecomp_transpose hpol₁
   have hinit : imbalance S S = 0 := by simp [imbalance, hS.1]
@@ -667,7 +666,9 @@ theorem muon_symm_anisotropic_2x2_witness (η lam : ℝ) :
     simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two, S]
     by_contra h
     push_neg at h
-    apply hv; ext i; fin_cases i <;> nlinarith [mul_self_nonneg (v 0), mul_self_nonneg (v 1)]
+    have hv0 : v 0 = 0 := mul_self_eq_zero.mp (by nlinarith [mul_self_nonneg (v 0), mul_self_nonneg (v 1)])
+    have hv1 : v 1 = 0 := mul_self_eq_zero.mp (by nlinarith [mul_self_nonneg (v 0), mul_self_nonneg (v 1)])
+    apply hv; ext i; fin_cases i <;> assumption
   have hU_sym : Uᵀ = U := by ext i j; fin_cases i <;> fin_cases j <;> simp [U]
   have hU : IsUnit U := (Matrix.isUnit_iff_isUnit_det U).mpr (isUnit_iff_ne_zero.mpr (by
     rw [Matrix.det_fin_two]; simp [U]; norm_num))
@@ -832,21 +833,25 @@ theorem muon_2step_breaks_balance_from_isotropic_2x2 :
     simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two]
     by_contra h
     push_neg at h
-    apply hv; ext i; fin_cases i <;> nlinarith [mul_self_nonneg (v 0), mul_self_nonneg (v 1)]
+    have hv0 : v 0 = 0 := mul_self_eq_zero.mp (by nlinarith [mul_self_nonneg (v 0), mul_self_nonneg (v 1)])
+    have hv1 : v 1 = 0 := mul_self_eq_zero.mp (by nlinarith [mul_self_nonneg (v 0), mul_self_nonneg (v 1)])
+    apply hv; ext i; fin_cases i <;> assumption
   have hS₁₁_spd : IsSPD S₁₁ := by
     refine ⟨by ext i j; fin_cases i <;> fin_cases j <;> simp [S₁₁], fun v hv => ?_⟩
     simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two, S₁₁]
     by_contra h
     push_neg at h
-    apply hv; ext i; fin_cases i <;>
-      nlinarith [sq_nonneg (v 0 + v 1), mul_self_nonneg (v 0), mul_self_nonneg (v 1)]
+    have hv0 : v 0 = 0 := mul_self_eq_zero.mp (by nlinarith [mul_self_nonneg (v 0 + v 1), mul_self_nonneg (v 0), mul_self_nonneg (v 1)])
+    have hv1 : v 1 = 0 := mul_self_eq_zero.mp (by nlinarith [mul_self_nonneg (v 0 + v 1), mul_self_nonneg (v 0), mul_self_nonneg (v 1)])
+    apply hv; ext i; fin_cases i <;> assumption
   have hS₂₁_spd : IsSPD S₂₁ := by
     refine ⟨by ext i j; fin_cases i <;> fin_cases j <;> simp [S₂₁], fun v hv => ?_⟩
     simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two, S₂₁]
     by_contra h
     push_neg at h
-    apply hv; ext i; fin_cases i <;>
-      nlinarith [sq_nonneg (v 0 - v 1), mul_self_nonneg (v 0), mul_self_nonneg (v 1)]
+    have hv0 : v 0 = 0 := mul_self_eq_zero.mp (by nlinarith [mul_self_nonneg (v 0 - v 1), mul_self_nonneg (v 0), mul_self_nonneg (v 1)])
+    have hv1 : v 1 = 0 := mul_self_eq_zero.mp (by nlinarith [mul_self_nonneg (v 0 - v 1), mul_self_nonneg (v 0), mul_self_nonneg (v 1)])
+    apply hv; ext i; fin_cases i <;> assumption
   have hW₁₀_G : W₁₀ * W₁₀ᵀ = (4 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [W₁₀, Q₁, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
