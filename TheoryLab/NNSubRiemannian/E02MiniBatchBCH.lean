@@ -290,8 +290,8 @@ theorem eulerDrift_eq_pairBrackets_sub_diagSecond
       simp only [eulerCross, sumFields, pairBrackets, diagSecond, lieBracket, hfd_cons,
         ContinuousLinearMap.add_apply, map_add]
       rw [show (2 : ℝ) • (eulerCross rest θ + fderiv ℝ (sumFields rest) θ (Y θ)) -
-            (fderiv ℝ Y θ (Y θ) + fderiv ℝ Y θ (sumFields rest θ) +
-              (fderiv ℝ (sumFields rest) θ (Y θ) + fderiv ℝ (sumFields rest) θ (sumFields rest θ)))
+            (fderiv ℝ Y θ (Y θ) + fderiv ℝ (sumFields rest) θ (Y θ) +
+              (fderiv ℝ Y θ (sumFields rest θ) + fderiv ℝ (sumFields rest) θ (sumFields rest θ)))
           = ((2 : ℝ) • eulerCross rest θ - fderiv ℝ (sumFields rest) θ (sumFields rest θ)) +
             (fderiv ℝ (sumFields rest) θ (Y θ) - fderiv ℝ Y θ (sumFields rest θ)) -
             fderiv ℝ Y θ (Y θ) by module]
