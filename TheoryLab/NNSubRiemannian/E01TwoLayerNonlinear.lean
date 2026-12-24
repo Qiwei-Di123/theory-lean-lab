@@ -201,7 +201,7 @@ lemma hasFDerivAt_twoLayer_scalarFun {m d N : ℕ} (σ : ℝ → ℝ)
           σ (preActCLM X j α θ) • coordCLM (Sum.inl j))) θ := by
     refine hasFDerivAt_finset_sum fun j _ => ?_
     have hcomp := (hσ j α).hasDerivAt.comp_hasFDerivAt θ (preActCLM X j α).hasFDerivAt
-    exact (coordCLM (Sum.inl j)).hasFDerivAt.mul hcomp
+    exact (coordCLM (ι := Fin m ⊕ (Fin m × Fin d)) (Sum.inl j)).hasFDerivAt.mul hcomp
   exact hinner.const_mul (u α)
 
 /-- **E01 Horizontal Gradient Field**:
@@ -253,7 +253,7 @@ theorem twoLayer_horizField_eq {m d N : ℕ} (σ : ℝ → ℝ)
         by_cases hj : j = j0
         · subst hj; simp [basisVec]
         · simp [basisVec, hj]
-      have ha : ∀ j, basisVec (Sum.inr (j0, k0)) (Sum.inl j) = (0 : ℝ) := by
+      have ha : ∀ j, (basisVec (Sum.inr (j0, k0)) : TwoLayerParam m d) (Sum.inl j) = (0 : ℝ) := by
         intro j; simp [basisVec]
       simp only [hpre, ha, mul_zero, add_zero, mul_ite, Finset.sum_ite_eq',
         Finset.mem_univ, ↓reduceIte, Finset.mul_sum]
@@ -278,7 +278,7 @@ theorem twoLayer_rawCoupling_eq {m d N : ℕ} (σ : ℝ → ℝ)
   have hev_X : horizField (twoLayerNet σ X) u =ᶠ[nhds θ]
       fun x =>
         (∑ j : Fin m, actS σ X x u j • basisVec (Sum.inl j)) +
-        (∑ j : Fin m, ∑ k : Fin d, (x (Sum.inl j) * featG σ X x u j k) •
+        (∑ j : Fin m, ∑ k : Fin d, (coordCLM (Sum.inl j) x * featG σ X x u j k) •
           basisVec (Sum.inr (j, k))) := by
     filter_upwards [hev_diff] with x hx
     rw [twoLayer_horizField_eq σ X hx u]
@@ -323,7 +323,7 @@ theorem twoLayer_rawCoupling_eq {m d N : ℕ} (σ : ℝ → ℝ)
       (L1 + L2) θ := by
     refine (hasFDerivAt_finset_sum fun j _ => (hS_fd j).smul_const _).add ?_
     refine hasFDerivAt_finset_sum fun j _ => hasFDerivAt_finset_sum fun k _ => ?_
-    exact ((coordCLM (Sum.inl j)).hasFDerivAt.mul (hG_fd j k)).smul_const _
+    exact ((coordCLM (ι := Fin m ⊕ (Fin m × Fin d)) (Sum.inl j)).hasFDerivAt.mul (hG_fd j k)).smul_const _
   unfold rawCoupling
   rw [hev_X.fderiv_eq, hfd_rhs.fderiv, twoLayer_horizField_eq σ X hσ_diff v]
   let δ := twoLayerVec (fun j => actS σ X θ v j)
@@ -672,7 +672,7 @@ theorem zero_readout_linear_holonomy_counterexample :
       simp [θ₀, actS, featG, preActCLM_apply, X, stdE, PiLp.inner_apply, Fintype.sum_sum_type,
         Fintype.sum_prod_type, Fin.sum_univ_two, RCLike.inner_apply]
   have hraw01 : rawCoupling Φ θ₀ (stdE 0) (stdE 1) =
-      twoLayerVec (fun _ => 0) (fun _ k => match k with | 0 => 1 | 1 => 0) := by
+      twoLayerVec (m := 1) (d := 2) (fun _ => 0) (fun _ k => match k with | 0 => 1 | 1 => 0) := by
     rw [twoLayer_rawCoupling_eq id X hσ (stdE 0) (stdE 1)]
     ext idx
     cases idx with
@@ -689,7 +689,7 @@ theorem zero_readout_linear_holonomy_counterexample :
         rcases jk with ⟨j, k⟩; fin_cases j; fin_cases k <;>
           simp [θ₀, actS, featG, preActCLM_apply, X, stdE, Fin.sum_univ_two]
   have hS01 : vertCoupling Φ θ₀ (stdE 0) (stdE 1) =
-      twoLayerVec (fun _ => 0) (fun _ k => match k with | 0 => 1 | 1 => 0) := by
+      twoLayerVec (m := 1) (d := 2) (fun _ => 0) (fun _ k => match k with | 0 => 1 | 1 => 0) := by
     rw [vertCoupling, hraw01, vertProj_eq_self Φ θ₀ hv_mem]
   have hS10 : vertCoupling Φ θ₀ (stdE 1) (stdE 0) = 0 := by
     rw [vertCoupling, hraw10, vertProj, map_zero]
@@ -791,16 +791,24 @@ theorem quadAct_holonomy_family (c : ℝ) :
     | inl j =>
         fin_cases j
         simp only [Fin.zero_eta, PiLp.smul_apply, smul_eq_mul, v, twoLayerVec_inl]
-        field_simp [hD_ne]
-        dsimp only [D]
-        linear_combination (1 + c / 2) * hu1
+        rw [div_mul_eq_mul_div, eq_div_iff hD_ne]
+        apply sub_eq_zero.mp
+        calc u (Sum.inl 0) * D -
+              (u (Sum.inl 0) * (1 + c) - u (Sum.inr (0, 1)) * (1 + c / 2)) * (1 + c)
+            = (1 + c / 2) * (u (Sum.inl 0) * (1 + c / 2) + u (Sum.inr (0, 1)) * (1 + c)) := by
+                dsimp only [D]; ring
+          _ = 0 := by rw [hu1, mul_zero]
     | inr jk =>
         rcases jk with ⟨j, k⟩; fin_cases j; fin_cases k
         · simp [hu0, v]
         · simp only [Fin.zero_eta, Fin.mk_one, PiLp.smul_apply, smul_eq_mul, v, twoLayerVec_inr]
-          field_simp [hD_ne]
-          dsimp only [D]
-          linear_combination (1 + c) * hu1
+          rw [div_mul_eq_mul_div, eq_div_iff hD_ne]
+          apply sub_eq_zero.mp
+          calc u (Sum.inr (0, 1)) * D -
+                (u (Sum.inl 0) * (1 + c) - u (Sum.inr (0, 1)) * (1 + c / 2)) * -(1 + c / 2)
+              = (1 + c) * (u (Sum.inl 0) * (1 + c / 2) + u (Sum.inr (0, 1)) * (1 + c)) := by
+                  dsimp only [D]; ring
+            _ = 0 := by rw [hu1, mul_zero]
   have hproj_plus : vertCouplingPlus Φ θ₀ (stdE 0) (stdE 1) =
       (((1 + c) ^ 2 - (c / 2) * (1 + c / 2)) / inner ℝ v v) • v := by
     unfold vertCouplingPlus vertCoupling vertProj
@@ -808,9 +816,10 @@ theorem quadAct_holonomy_family (c : ℝ) :
     change vertProj Φ θ₀ _ = _
     rw [vertProj_eq_rank1 hv_mem hspan, twoLayer_rawCouplingPlus_eq (quadAct c) X hσ]
     congr 2
+    simp only [curvH, deriv_deriv_quadAct]
     simp [v, PiLp.inner_apply, Fintype.sum_sum_type, Fintype.sum_prod_type,
       Fin.sum_univ_two, RCLike.inner_apply, twoLayerVec_inl, twoLayerVec_inr,
-      actS, featG, curvH, deriv_quadAct, deriv_deriv_quadAct, quadAct, hz0, hz1, X, stdE, θ₀]
+      actS, featG, deriv_quadAct, quadAct, hz0, hz1, X, stdE, θ₀]
     ring
   have hproj_minus : vertCouplingMinus Φ θ₀ (stdE 0) (stdE 1) =
       (((c / 2) * (1 + c / 2)) / inner ℝ v v) • v := by
@@ -819,9 +828,10 @@ theorem quadAct_holonomy_family (c : ℝ) :
     change vertProj Φ θ₀ _ = _
     rw [vertProj_eq_rank1 hv_mem hspan, twoLayer_rawCouplingMinus_eq (quadAct c) X hσ]
     congr 2
+    simp only [curvH, deriv_deriv_quadAct]
     simp [v, PiLp.inner_apply, Fintype.sum_sum_type, Fintype.sum_prod_type,
       Fin.sum_univ_two, RCLike.inner_apply, twoLayerVec_inl, twoLayerVec_inr,
-      actS, featG, curvH, deriv_quadAct, deriv_deriv_quadAct, quadAct, hz0, hz1, X, stdE, θ₀]
+      actS, featG, deriv_quadAct, quadAct, hz0, hz1, X, stdE, θ₀]
     ring
   rw [hproj_plus, hproj_minus, inner_smul_left, inner_smul_right, RCLike.conj_to_real]
   have hvv_ne : inner ℝ v v ≠ 0 := ne_of_gt hvv_pos
