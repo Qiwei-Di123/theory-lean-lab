@@ -178,7 +178,9 @@ lemma horizField_comp_linearIsometryEquiv
   intro v
   rw [inner_horizField_eq_inner_fderiv a hcomp_diff v]
   have hfd : fderiv ℝ (fun x => Φ (e x)) θ v = fderiv ℝ Φ (e θ) (e v) := by
-    have hc := hΦ.hasFDerivAt.comp θ e.toContinuousLinearEquiv.toContinuousLinearMap.hasFDerivAt
+    have hc : HasFDerivAt (fun x => Φ (e x))
+        ((fderiv ℝ Φ (e θ)).comp e.toContinuousLinearEquiv.toContinuousLinearMap) θ :=
+      hΦ.hasFDerivAt.comp θ e.toContinuousLinearEquiv.toContinuousLinearMap.hasFDerivAt
     rw [hc.fderiv]; rfl
   rw [hfd, ← inner_horizField_eq_inner_fderiv a hΦ (e v)]
   rw [← e.inner_map_map (e.symm (horizField Φ a (e θ))) v, e.apply_symm_apply]
@@ -193,7 +195,9 @@ lemma mem_vertSpace_comp_linearIsometryEquiv
     (hΦ : DifferentiableAt ℝ Φ (e θ)) :
     v ∈ vertSpace (fun x => Φ (e x)) θ ↔ e v ∈ vertSpace Φ (e θ) := by
   change fderiv ℝ (fun x => Φ (e x)) θ v = 0 ↔ fderiv ℝ Φ (e θ) (e v) = 0
-  have hc := hΦ.hasFDerivAt.comp θ e.toContinuousLinearEquiv.toContinuousLinearMap.hasFDerivAt
+  have hc : HasFDerivAt (fun x => Φ (e x))
+      ((fderiv ℝ Φ (e θ)).comp e.toContinuousLinearEquiv.toContinuousLinearMap) θ :=
+    hΦ.hasFDerivAt.comp θ e.toContinuousLinearEquiv.toContinuousLinearMap.hasFDerivAt
   rw [hc.fderiv]; rfl
 
 /-- `vertProj` is equivariant under any linear isometry equivalence. -/
@@ -218,18 +222,19 @@ lemma vertProj_comp_linearIsometryEquiv
     exact (vertSpace Φ (e θ)).inner_right_of_mem_orthogonal hu hp
   have hproj_eq : vertProj (fun x => Φ (e x)) θ w =
       e.symm (vertProj Φ (e θ) (e w)) := by
-    have hsplit : w = e.symm (vertProj Φ (e θ) (e w)) +
-        (w - e.symm (vertProj Φ (e θ) (e w))) := by abel
-    conv_lhs => rw [hsplit]
-    unfold vertProj
-    rw [map_add (vertSpace (fun x => Φ (e x)) θ).starProjection]
-    have h1 := vertProj_eq_self (fun x => Φ (e x)) θ hmem
-    have h2 : (vertSpace (fun x => Φ (e x)) θ).starProjection
-        (w - e.symm (vertProj Φ (e θ) (e w))) = 0 :=
-      Submodule.starProjection_mem_subspace_orthogonalComplement_eq_zero hmem_orth
-    rw [show (vertSpace (fun x => Φ (e x)) θ).starProjection
-        (e.symm (vertProj Φ (e θ) (e w))) = e.symm (vertProj Φ (e θ) (e w)) from h1,
-      h2, add_zero]
+    let q := e.symm (vertProj Φ (e θ) (e w))
+    have hdiff_mem : vertProj (fun x => Φ (e x)) θ w - q ∈ vertSpace (fun x => Φ (e x)) θ :=
+      Submodule.sub_mem _ (vertProj_mem_vertSpace _ _ _) hmem
+    have hdiff_orth : inner ℝ (vertProj (fun x => Φ (e x)) θ w - q)
+        (vertProj (fun x => Φ (e x)) θ w - q) = 0 := by
+      have h1 : inner ℝ (vertProj (fun x => Φ (e x)) θ w - q) (vertProj (fun x => Φ (e x)) θ w) =
+          inner ℝ (vertProj (fun x => Φ (e x)) θ w - q) w :=
+        inner_vertProj_of_mem (fun x => Φ (e x)) θ hdiff_mem w
+      have h2 : inner ℝ (vertProj (fun x => Φ (e x)) θ w - q) (w - q) = 0 :=
+        (vertSpace (fun x => Φ (e x)) θ).inner_right_of_mem_orthogonal hdiff_mem hmem_orth
+      rw [inner_sub_right] at h2 ⊢
+      linarith
+    exact sub_eq_zero.mp (inner_self_eq_zero.mp hdiff_orth)
   exact hproj_eq
 
 /-- `vertCoupling` is equivariant under any linear isometry equivalence. -/
@@ -288,9 +293,8 @@ theorem reindexed_radial_subriemannian
   let θ' := e.symm θ
   have heθ' : e θ' = θ := e.apply_symm_apply θ
   have hΦ' : ContDiffAt ℝ 2 Φ' θ' := by
-    refine hΦ.comp θ' ?_
-    rw [heθ']
-    exact e.toContinuousLinearEquiv.toContinuousLinearMap.contDiff.contDiffAt
+    have hΦe : ContDiffAt ℝ 2 Φ (e θ') := by rw [heθ']; exact hΦ
+    exact hΦe.comp θ' e.toContinuousLinearEquiv.toContinuousLinearMap.contDiff.contDiffAt
   have hhom' : ∀ (c : ℝ), 0 < c → ∀ y, Φ' (scaleW c y) = Φ' y := by
     intro c hc y
     have h := hhom c hc (e y)
@@ -324,7 +328,7 @@ theorem reindexed_radial_subriemannian
       e.apply_symm_apply] at h
     exact h
   have hntk : fderiv ℝ (fun x => ntk2 Φ x a b) θ vrad = -2 * ntk2W Φ' θ' a b := by
-    rw [fderiv_ntk2_apply_eq_two_inner_vertCouplingPlus hΦ hvrad_mem a b, hplus]
+    rw [fderiv_ntk2_apply_eq_two_inner_vertCouplingPlus hΦ a b hvrad_mem, hplus]
     ring
   have hlie : inner ℝ vrad (lieBracket (horizField Φ u) (horizField Φ v) θ) = 0 := by
     rw [inner_vert_lieBracket_horizField Φ θ u v hvrad_mem, hminus, mul_zero]
@@ -365,7 +369,7 @@ theorem rmsNormVec_scale {d : ℕ} {c : ℝ} (hc : 0 < c) (v : EuclideanSpace �
     rw [inner_smul_left, inner_smul_right, RCLike.conj_to_real]; ring
   rw [hsq, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq hc.le]
   by_cases hv : Real.sqrt (inner ℝ v v) = 0
-  · simp [hv]
+  · rw [hv, mul_zero, div_zero, zero_smul]
   · rw [smul_smul]
     congr 1
     field_simp [hc.ne', hv]
@@ -378,8 +382,9 @@ theorem contDiffAt_rmsNormVec {d : ℕ} {v : EuclideanSpace ℝ (Fin d)} (hv : v
     rw [real_inner_self_eq_norm_sq]; exact sq_pos_of_pos (norm_pos_iff.mpr hv)
   have hsq : ContDiffAt ℝ 2 (fun x : EuclideanSpace ℝ (Fin d) => inner ℝ x x) v :=
     contDiffAt_id.inner ℝ contDiffAt_id
-  have hsqrt : ContDiffAt ℝ 2 (fun x : EuclideanSpace ℝ (Fin d) => Real.sqrt (inner ℝ x x)) v :=
-    (Real.contDiffAt_sqrt (ne_of_gt hpos)).comp v hsq
+  have hsqrt : ContDiffAt ℝ 2 (fun x : EuclideanSpace ℝ (Fin d) => Real.sqrt (inner ℝ x x)) v := by
+    change ContDiffAt ℝ 2 (Real.sqrt ∘ fun x : EuclideanSpace ℝ (Fin d) => inner ℝ x x) v
+    exact (Real.contDiffAt_sqrt (ne_of_gt hpos)).comp v hsq
   have hcoeff : ContDiffAt ℝ 2
       (fun x : EuclideanSpace ℝ (Fin d) => Real.sqrt (d : ℝ) / Real.sqrt (inner ℝ x x)) v :=
     contDiffAt_const.div hsqrt (ne_of_gt (Real.sqrt_pos.mpr hpos))
@@ -396,9 +401,11 @@ theorem residual_breaks_rmsnorm_radial_homog :
   have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) => v 0) h
   unfold rmsNormVec at h0
   have hn1 : inner ℝ (x + w) (x + w) = 2 := by
-    simp [x, w, PiLp.inner_apply, RCLike.inner_apply, Fin.sum_univ_two]; norm_num
+    rw [PiLp.inner_apply, Fin.sum_univ_two]
+    simp [x, w]; norm_num
   have hn2 : inner ℝ (x + (2 : ℝ) • w) (x + (2 : ℝ) • w) = 5 := by
-    simp [x, w, PiLp.inner_apply, RCLike.inner_apply, Fin.sum_univ_two]; norm_num
+    rw [PiLp.inner_apply, Fin.sum_univ_two]
+    simp [x, w]; norm_num
   rw [hn1, hn2] at h0
   simp only [PiLp.smul_apply, PiLp.add_apply, smul_eq_mul, x, w, zero_add, mul_one] at h0
   have hs2 : Real.sqrt 2 > 0 := Real.sqrt_pos.mpr (by norm_num)
@@ -407,7 +414,11 @@ theorem residual_breaks_rmsnorm_radial_homog :
     simpa using h0
   rw [div_self hs2.ne'] at heq
   have hsq : 2 * Real.sqrt 2 = Real.sqrt 5 := by
-    have := (div_eq_iff hs5.ne').mp (by linarith : Real.sqrt 2 * 2 / Real.sqrt 5 = 1)
+    have h1 : Real.sqrt 2 * 2 / Real.sqrt 5 = 1 := by
+      calc Real.sqrt 2 * 2 / Real.sqrt 5
+          = (Real.sqrt 2 / Real.sqrt 5) * 2 := by ring
+        _ = 1 := heq
+    have h2 := (div_eq_iff hs5.ne').mp h1
     linarith
   have hbad : (2 * Real.sqrt 2) ^ 2 = (Real.sqrt 5) ^ 2 := congrArg (· ^ 2) hsq
   rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2),
@@ -464,6 +475,7 @@ lemma sigmoid_zero : sigmoid 0 = 1 / 2 := by
 lemma contDiff_sigmoid {n : WithTop ℕ∞} : ContDiff ℝ n sigmoid := by
   unfold sigmoid
   refine (contDiff_const.add (Real.contDiff_exp.comp contDiff_neg)).inv fun z => ?_
+  dsimp only [Function.comp_apply]
   exact ne_of_gt (by linarith [Real.exp_pos (-z)])
 
 lemma hasDerivAt_sigmoid (z : ℝ) :
@@ -487,8 +499,11 @@ theorem deriv_deriv_sigmoid (z : ℝ) :
   have heq : deriv sigmoid = fun x => sigmoid x * (1 - sigmoid x) := funext deriv_sigmoid
   rw [heq]
   have hs := hasDerivAt_sigmoid z
-  have hd := hs.mul ((hasDerivAt_const z (1 : ℝ)).sub hs)
-  refine hd.deriv.trans ?_
+  have hd : HasDerivAt (fun x => sigmoid x * (1 - sigmoid x))
+      ((sigmoid z * (1 - sigmoid z)) * (1 - sigmoid z) +
+        sigmoid z * (0 - sigmoid z * (1 - sigmoid z))) z :=
+    hs.mul ((hasDerivAt_const z (1 : ℝ)).sub hs)
+  rw [hd.deriv]
   ring
 
 /-- 2-token softmax reduces exactly to `sigmoid (z 0 - z 1)`. -/
@@ -517,8 +532,9 @@ theorem sigmoid_curv_uniform_and_sharp :
     have hhalf : 1 / 2 < sigmoid z := by
       unfold sigmoid
       have hexp : Real.exp (-z) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
-      rw [one_div, inv_lt_inv₀ (by norm_num : (0 : ℝ) < 2) (by linarith [Real.exp_pos (-z)])]
-      linarith
+      have hpos : 0 < 1 + Real.exp (-z) := by linarith [Real.exp_pos (-z)]
+      rw [one_div]
+      exact (inv_lt_inv₀ (by norm_num : (0 : ℝ) < 2) hpos).mpr (by linarith)
     nlinarith
 
 /-- SiLU / Swish activation `SiLU(z) = z * σ(z)`. -/
@@ -532,7 +548,9 @@ lemma contDiff_silu {n : WithTop ℕ∞} : ContDiff ℝ n silu :=
 lemma hasDerivAt_silu (z : ℝ) :
     HasDerivAt silu (sigmoid z + z * (sigmoid z * (1 - sigmoid z))) z := by
   unfold silu
-  have hd := (hasDerivAt_id z).mul (hasDerivAt_sigmoid z)
+  have hd : HasDerivAt (fun x : ℝ => x * sigmoid x)
+      (1 * sigmoid z + z * (sigmoid z * (1 - sigmoid z))) z :=
+    (hasDerivAt_id z).mul (hasDerivAt_sigmoid z)
   refine hd.congr_deriv ?_
   ring
 
@@ -551,9 +569,17 @@ theorem deriv_deriv_silu_eq (z : ℝ) :
     funext deriv_silu_eq
   rw [heq]
   have hs := hasDerivAt_sigmoid z
-  have h1 := hs.mul ((hasDerivAt_const z (1 : ℝ)).sub hs)
-  have hd := hs.add ((hasDerivAt_id z).mul h1)
-  refine hd.deriv.trans ?_
+  have h1 : HasDerivAt (fun x => sigmoid x * (1 - sigmoid x))
+      ((sigmoid z * (1 - sigmoid z)) * (1 - sigmoid z) +
+        sigmoid z * (0 - sigmoid z * (1 - sigmoid z))) z :=
+    hs.mul ((hasDerivAt_const z (1 : ℝ)).sub hs)
+  have hd : HasDerivAt (fun x => sigmoid x + x * (sigmoid x * (1 - sigmoid x)))
+      (sigmoid z * (1 - sigmoid z) +
+        (1 * (sigmoid z * (1 - sigmoid z)) +
+          z * ((sigmoid z * (1 - sigmoid z)) * (1 - sigmoid z) +
+            sigmoid z * (0 - sigmoid z * (1 - sigmoid z))))) z :=
+    hs.add ((hasDerivAt_id z).mul h1)
+  rw [hd.deriv]
   ring
 
 /-- `SiLU''(0) = 1/2 > 0` (immediate nonzero activation curvature at zero pre-activation). -/
@@ -565,12 +591,15 @@ theorem deriv_deriv_silu_one_pos : 0 < deriv (deriv silu) 1 := by
   rw [deriv_deriv_silu_eq]
   have hp := sigmoid_pos 1
   have hlt := sigmoid_lt_one 1
-  nlinarith
+  have h1 : 0 < sigmoid 1 * (1 - sigmoid 1) := mul_pos hp (by linarith)
+  have h2 : 0 < 2 + 1 * (1 - 2 * sigmoid 1) := by linarith
+  exact mul_pos h1 h2
 
 /-- SiLU breaks exact 0-homogeneity (unlike RMSNorm). -/
 theorem silu_not_zero_homog : silu (2 * 1) ≠ silu 1 := by
   intro h
   unfold silu at h
+  rw [mul_one] at h
   have h1 : sigmoid 1 < sigmoid 2 := by
     unfold sigmoid
     have hexp : Real.exp (-2) < Real.exp (-1) := Real.exp_lt_exp.mpr (by norm_num)
@@ -601,6 +630,12 @@ def toMat {m n : ℕ} (v : EuclideanSpace ℝ (Fin m × Fin n)) : Matrix (Fin m)
 def ofMat {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) : EuclideanSpace ℝ (Fin m × Fin n) :=
   WithLp.toLp 2 fun p => M p.1 p.2
 
+private lemma eucl_sum_apply {α β : Type*} [Fintype α] (s : Finset β)
+    (f : β → EuclideanSpace ℝ α) (q : α) :
+    (∑ b ∈ s, f b) q = ∑ b ∈ s, f b q := by
+  change coordCLM q (∑ b ∈ s, f b) = ∑ b ∈ s, coordCLM q (f b)
+  exact map_sum (coordCLM q) f s
+
 /-- Complement projection zeroing out indices in `range iA ∪ range iB`. -/
 noncomputable def zeroAB {ι : Type*} [Fintype ι] {r d₁ d₂ : ℕ}
     (iA : Fin r × Fin d₁ → ι) (iB : Fin d₂ × Fin r → ι) :
@@ -609,8 +644,10 @@ noncomputable def zeroAB {ι : Type*} [Fintype ι] {r d₁ d₂ : ℕ}
   LinearMap.toContinuousLinearMap
     { toFun := fun θ => WithLp.toLp 2 fun k =>
         if (∃ p, iA p = k) ∨ (∃ q, iB q = k) then 0 else θ k
-      map_add' := fun x y => by ext k; by_cases h : (∃ p, iA p = k) ∨ (∃ q, iB q = k) <;> simp [h]
-      map_smul' := fun c x => by ext k; by_cases h : (∃ p, iA p = k) ∨ (∃ q, iB q = k) <;> simp [h] }
+      map_add' := fun x y => by
+        ext k; simp only [PiLp.add_apply]; split_ifs <;> simp
+      map_smul' := fun c x => by
+        ext k; simp only [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply]; split_ifs <;> simp }
 
 /-- Bilinear matrix-product map `θ ↦ B(θ) * A(θ)` as a smooth map into Euclidean space. -/
 noncomputable def bilinProdMap {ι : Type*} [Fintype ι] {r d₁ d₂ : ℕ}
@@ -626,49 +663,59 @@ lemma hasFDerivAt_bilinProdMap {ι : Type*} [Fintype ι] {r d₁ d₂ : ℕ}
         { toFun := fun δ => ofMat (dRealize (toMat (extractMat iA θ)) (toMat (extractMat iB θ))
             (toMat (extractMat iA δ)) (toMat (extractMat iB δ)))
           map_add' := fun x y => by
-            ext p; simp [ofMat, toMat, dRealize, Matrix.mul_add, Matrix.add_mul]
-            ring
+            ext p
+            simp only [ofMat, toMat, dRealize, extractMat, Matrix.add_apply, Matrix.mul_apply,
+              PiLp.add_apply, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk,
+              AddHom.coe_mk, ← Finset.sum_add_distrib]
+            exact Finset.sum_congr rfl fun k _ => by ring
           map_smul' := fun c x => by
-            ext p; simp [ofMat, toMat, dRealize, Matrix.mul_smul, Matrix.smul_mul]
-            ring }) θ := by
-  let L : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ (Fin d₂ × Fin d₁) :=
-    LinearMap.toContinuousLinearMap
-      { toFun := fun δ => ofMat (dRealize (toMat (extractMat iA θ)) (toMat (extractMat iB θ))
-          (toMat (extractMat iA δ)) (toMat (extractMat iB δ)))
-        map_add' := fun x y => by
-          ext p; simp [ofMat, toMat, dRealize, Matrix.mul_add, Matrix.add_mul]
-          ring
-        map_smul' := fun c x => by
-          ext p; simp [ofMat, toMat, dRealize, Matrix.mul_smul, Matrix.smul_mul]
-          ring }
-  have hcoord : ∀ p : Fin d₂ × Fin d₁,
-      HasFDerivAt (fun x => bilinProdMap iA iB x p) ((coordCLM p).comp L) θ := by
-    intro ⟨i, j⟩
-    have hfun : (fun x => bilinProdMap iA iB x (i, j)) =
-        fun x => ∑ k : Fin r, x (iB (i, k)) * x (iA (k, j)) := by
-      funext x; simp [bilinProdMap, ofMat, toMat, extractMat, Matrix.mul_apply]
-    rw [hfun]
-    have hsum := HasFDerivAt.fun_sum (u := (Finset.univ : Finset (Fin r))) fun k _ =>
-      (coordCLM (iB (i, k))).hasFDerivAt.mul (coordCLM (iA (k, j))).hasFDerivAt
-    refine hsum.congr_fderiv ?_
-    ext δ
-    simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.add_apply,
-      ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply,
-      coordCLM_apply, smul_eq_mul, L, LinearMap.coe_toContinuousLinearMap',
-      LinearMap.coe_mk, AddHom.coe_mk, ofMat, dRealize, Matrix.add_apply,
-      Matrix.mul_apply, toMat, extractMat, ← Finset.sum_add_distrib]
+            ext p
+            simp only [ofMat, toMat, dRealize, extractMat, Matrix.add_apply, Matrix.mul_apply,
+              PiLp.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum,
+              LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk]
+            exact Finset.sum_congr rfl fun k _ => by ring }) θ := by
+  have hfun : bilinProdMap iA iB = fun x =>
+      ∑ p : Fin d₂ × Fin d₁,
+        (∑ k : Fin r, (coordCLM (iB (p.1, k)) : EuclideanSpace ℝ ι →L[ℝ] ℝ) x *
+          (coordCLM (iA (k, p.2)) : EuclideanSpace ℝ ι →L[ℝ] ℝ) x) • basisVec p := by
+    funext x; ext q
+    rw [eucl_sum_apply]
+    simp only [PiLp.smul_apply, smul_eq_mul, basisVec,
+      bilinProdMap, ofMat, toMat, extractMat, Matrix.mul_apply, coordCLM_apply,
+      LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk]
+    rw [Finset.sum_eq_single q]
+    · simp
+    · intro p _ hp; simp [hp.symm]
+    · intro hq; exact (hq (Finset.mem_univ q)).elim
+  rw [hfun]
+  have hsum := HasFDerivAt.fun_sum (u := (Finset.univ : Finset (Fin d₂ × Fin d₁))) fun p _ =>
+    (HasFDerivAt.fun_sum (u := (Finset.univ : Finset (Fin r))) fun k _ =>
+      (coordCLM (iB (p.1, k)) : EuclideanSpace ℝ ι →L[ℝ] ℝ).hasFDerivAt.mul
+        (coordCLM (iA (k, p.2)) : EuclideanSpace ℝ ι →L[ℝ] ℝ).hasFDerivAt).smul_const
+      (basisVec p)
+  refine hsum.congr_fderiv ?_
+  ext δ q
+  rw [ContinuousLinearMap.sum_apply, eucl_sum_apply]
+  simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.sum_apply,
+    ContinuousLinearMap.add_apply, PiLp.smul_apply, smul_eq_mul, basisVec,
+    coordCLM_apply, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
+    ofMat, dRealize, Matrix.add_apply, Matrix.mul_apply, toMat, extractMat]
+  rw [Finset.sum_eq_single q]
+  · simp only [↓reduceIte, mul_one, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun k _ => by ring
-  rw [hasFDerivAt_piLp]
-  exact hcoord
+  · intro p _ hp; simp [hp.symm]
+  · intro hq; exact (hq (Finset.mem_univ q)).elim
 
 lemma contDiff_bilinProdMap {ι : Type*} [Fintype ι] {r d₁ d₂ : ℕ}
     (iA : Fin r × Fin d₁ → ι) (iB : Fin d₂ × Fin r → ι) {n : WithTop ℕ∞} :
     ContDiff ℝ n (bilinProdMap iA iB) := by
   have hfun : bilinProdMap iA iB = fun θ =>
       ∑ p : Fin d₂ × Fin d₁,
-        (∑ k : Fin r, coordCLM (iB (p.1, k)) θ * coordCLM (iA (k, p.2)) θ) • basisVec p := by
+        (∑ k : Fin r, (coordCLM (iB (p.1, k)) : EuclideanSpace ℝ ι →L[ℝ] ℝ) θ *
+          (coordCLM (iA (k, p.2)) : EuclideanSpace ℝ ι →L[ℝ] ℝ) θ) • basisVec p := by
     funext θ; ext q
-    simp only [PiLp.finset_sum_apply, PiLp.smul_apply, smul_eq_mul, basisVec,
+    rw [eucl_sum_apply]
+    simp only [PiLp.smul_apply, smul_eq_mul, basisVec,
       bilinProdMap, ofMat, toMat, extractMat, Matrix.mul_apply, coordCLM_apply,
       LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk]
     rw [Finset.sum_eq_single q]
@@ -678,7 +725,8 @@ lemma contDiff_bilinProdMap {ι : Type*} [Fintype ι] {r d₁ d₂ : ℕ}
   rw [hfun]
   refine ContDiff.sum fun p _ => ?_
   refine (ContDiff.sum fun k _ => ?_).smul contDiff_const
-  exact (coordCLM _).contDiff.mul (coordCLM _).contDiff
+  exact (coordCLM (iB (p.1, k)) : EuclideanSpace ℝ ι →L[ℝ] ℝ).contDiff.mul
+    (coordCLM (iA (k, p.2)) : EuclideanSpace ℝ ι →L[ℝ] ℝ).contDiff
 
 /-- **Master Bilinear Pullback Adjoint Lemma**:
 If `Φ θ = Ψ (B(θ) * A(θ), rest(θ))` for disjoint injective matrix blocks `(A, B)` and any
@@ -1094,7 +1142,10 @@ theorem fullTransformerBlock_QK_imbalance_const {T d d_k d_v m : ℕ}
               rw [Finset.sum_comm]
               refine Finset.sum_congr rfl fun a _ => ?_
               rw [Finset.sum_mul]
-              exact Finset.sum_congr rfl fun b _ => by ring
+              exact Finset.sum_congr rfl fun b _ => by
+                change (x (idxK (k, b)) * rmsNormScaled (getGamma1 x) (tokenVec X σ') b) *
+                  (x (idxQ (k, a)) * rmsNormScaled (getGamma1 x) (tokenVec X τ') a) = _
+                ring
         _ = ∑ a : Fin d, ∑ k : Fin d_k, ∑ b : Fin d,
               rmsNormScaled (getGamma1 x) (tokenVec X τ') a *
               (x (idxQ (k, a)) * x (idxK (k, b))) *
@@ -1119,6 +1170,7 @@ theorem fullTransformerBlock_QK_imbalance_const {T d d_k d_v m : ℕ}
           rmsNormScaled (getGamma1 x) (tokenVec X σ') b' := by
       funext σ'; rw [hlogit τ' σ']
     simp only [hlog_eq]
+    rfl
   have hcons := bilinBlock_imbalance_const_open idxK iB hiK hiB hdisj
     (fullTransformerBlock false τ X) Ψ hfact hs hs' θ u hΨ hθ ht₁ ht₂
   have heq_imb : ∀ x : BlockParam d d_k d_v m,
@@ -1143,13 +1195,13 @@ theorem fullTransformerBlock_swiglu_balance_const {T d d_k d_v m : ℕ}
         let Z := attnResidual useQKNorm τ X p.2
         let hVec : Fin T → EuclideanSpace ℝ (Fin d) :=
           fun τ' => rmsNormScaled (getGamma2 p.2) (tokenVec Z τ')
-        WithLp.toLp 2 fun (τ', a) =>
-          Z (τ', a) +
-          silu (∑ b : Fin d, getWg p.2 j₀ b * hVec τ' b) *
-            (∑ b : Fin d, toMat p.1 a b * hVec τ' b) +
+        (WithLp.toLp 2 fun q : Fin T × Fin d =>
+          Z q +
+          silu (∑ b : Fin d, getWg p.2 j₀ b * hVec q.1 b) *
+            (∑ b : Fin d, toMat p.1 q.2 b * hVec q.1 b) +
           ∑ j ∈ Finset.univ.erase j₀,
-            silu (∑ b : Fin d, getWg p.2 j b * hVec τ' b) *
-            (∑ b : Fin d, getWu p.2 j b * hVec τ' b) * getWd p.2 a j)
+            silu (∑ b : Fin d, getWg p.2 j b * hVec q.1 b) *
+            (∑ b : Fin d, getWu p.2 j b * hVec q.1 b) * getWd p.2 q.2 j) : TokenSeq T d))
       (bilinProdMap (fun p : Fin 1 × Fin d => idxWu (j₀, p.2))
         (fun p : Fin d × Fin 1 => idxWd (p.1, j₀)) (θ t),
         zeroAB (fun p : Fin 1 × Fin d => idxWu (j₀, p.2))
@@ -1171,13 +1223,13 @@ theorem fullTransformerBlock_swiglu_balance_const {T d d_k d_v m : ℕ}
       let Z := attnResidual useQKNorm τ X p.2
       let hVec : Fin T → EuclideanSpace ℝ (Fin d) :=
         fun τ' => rmsNormScaled (getGamma2 p.2) (tokenVec Z τ')
-      WithLp.toLp 2 fun (τ', a) =>
-        Z (τ', a) +
-        silu (∑ b : Fin d, getWg p.2 j₀ b * hVec τ' b) *
-          (∑ b : Fin d, toMat p.1 a b * hVec τ' b) +
+      WithLp.toLp 2 fun q : Fin T × Fin d =>
+        Z q +
+        silu (∑ b : Fin d, getWg p.2 j₀ b * hVec q.1 b) *
+          (∑ b : Fin d, toMat p.1 q.2 b * hVec q.1 b) +
         ∑ j ∈ Finset.univ.erase j₀,
-          silu (∑ b : Fin d, getWg p.2 j b * hVec τ' b) *
-          (∑ b : Fin d, getWu p.2 j b * hVec τ' b) * getWd p.2 a j
+          silu (∑ b : Fin d, getWg p.2 j b * hVec q.1 b) *
+          (∑ b : Fin d, getWu p.2 j b * hVec q.1 b) * getWd p.2 q.2 j
   have hfact : ∀ x, fullTransformerBlock useQKNorm τ X x =
       Ψ (bilinProdMap iA iB x, zeroAB iA iB x) := by
     intro x
@@ -1330,11 +1382,13 @@ theorem fullTransformerBlock_Q_norm_const_open {T d d_k d_v m : ℕ}
     ‖projW ((reindexEucl (splitQEquiv d d_k d_v m)).symm (θ t₁))‖ ^ 2 =
       ‖projW ((reindexEucl (splitQEquiv d d_k d_v m)).symm (θ t₂))‖ ^ 2 := by
   let e := reindexEucl (splitQEquiv d d_k d_v m)
+  have hΦ' : ∀ t ∈ s, DifferentiableAt ℝ (fun y => fullTransformerBlock true τ X (e y)) (e.symm (θ t)) := by
+    intro t ht
+    have hf : DifferentiableAt ℝ (fullTransformerBlock true τ X) (e (e.symm (θ t))) := by
+      rw [e.apply_symm_apply]; exact hΦ t ht
+    exact hf.comp (e.symm (θ t)) e.toContinuousLinearEquiv.toContinuousLinearMap.differentiableAt
   refine norm_sq_W_const_of_horizFlow_open hs hs'
-    (fun t => e.symm (θ t)) u
-    (fun t ht => (hΦ t ht).comp (e.symm (θ t))
-      (e.toContinuousLinearEquiv.toContinuousLinearMap.differentiableAt)
-      |> fun h => by simpa only [Function.comp_def, e.apply_symm_apply] using h)
+    (fun t => e.symm (θ t)) u hΦ'
     (fun t _ c hc => by
       have h := fullTransformerBlock_QKNorm_scaleQ τ X hc (θ t)
       simpa only [scaleQ, e.symm_apply_apply] using h)
@@ -1432,7 +1486,7 @@ theorem fullTransformerBlock_K_radial_subriemannian {T d d_k d_v m : ℕ}
 
 /-! #### 4c. Non-Vacuous Concrete Witnesses (Full QK-Norm Block & SwiGLU SiLU Holonomy) -/
 
-private lemma contDiffAt_rmsNormScaled {d : ℕ} {γ : BlockParam d d_k d_v m → Fin d → ℝ}
+private lemma contDiffAt_rmsNormScaled {d d_k d_v m : ℕ} {γ : BlockParam d d_k d_v m → Fin d → ℝ}
     {v : BlockParam d d_k d_v m → EuclideanSpace ℝ (Fin d)}
     {θ : BlockParam d d_k d_v m}
     (hγ : ∀ a, ContDiffAt ℝ 2 (fun x => γ x a) θ)
@@ -1441,7 +1495,8 @@ private lemma contDiffAt_rmsNormScaled {d : ℕ} {γ : BlockParam d d_k d_v m �
   have hfun : (fun x => rmsNormScaled (γ x) (v x)) =
       fun x => ∑ a : Fin d, (γ x a * rmsNormVec (v x) a) • basisVec a := by
     funext x; ext a
-    simp only [PiLp.finset_sum_apply, PiLp.smul_apply, smul_eq_mul, basisVec, rmsNormScaled]
+    rw [eucl_sum_apply]
+    simp only [PiLp.smul_apply, smul_eq_mul, basisVec, rmsNormScaled]
     rw [Finset.sum_eq_single a]
     · simp
     · intro b _ hb; simp [hb.symm]
@@ -1461,7 +1516,8 @@ private lemma contDiffAt_matVec_block {d m' n' : ℕ} {d_k d_v m : ℕ}
   have hfun : (fun x => matVec (fun i j => x (idx (i, j))) (v x)) =
       fun x => ∑ i : Fin m', (∑ j : Fin n', x (idx (i, j)) * v x j) • basisVec i := by
     funext x; ext i
-    simp only [PiLp.finset_sum_apply, PiLp.smul_apply, smul_eq_mul, basisVec, matVec]
+    rw [eucl_sum_apply]
+    simp only [PiLp.smul_apply, smul_eq_mul, basisVec, matVec]
     rw [Finset.sum_eq_single i]
     · simp
     · intro b _ hb; simp [hb.symm]
@@ -1506,20 +1562,23 @@ theorem fullTransformerBlock_Q_radial_witness :
       WithLp.toLp 2 fun a : Fin 2 => if t = a then Real.sqrt 2 else 0 := by
     intro t; ext a
     have hsq : inner ℝ (tokenVec X t) (tokenVec X t) = 1 := by
-      fin_cases t <;> simp [tokenVec, X, PiLp.inner_apply, RCLike.inner_apply, Fin.sum_univ_two]
-    simp only [rmsNormScaled, rmsNormVec, getGamma1, idxGamma1, θ₀, one_mul, hsq,
-      Real.sqrt_one, div_one, PiLp.smul_apply, smul_eq_mul, tokenVec, X, Nat.cast_ofNat]
+      rw [PiLp.inner_apply, Fin.sum_univ_two]
+      fin_cases t <;> simp [tokenVec, X]
+    change getGamma1 θ₀ a * ((Real.sqrt (2 : ℝ) / Real.sqrt (inner ℝ (tokenVec X t) (tokenVec X t))) *
+      tokenVec X t a) = if t = a then Real.sqrt 2 else 0
+    rw [hsq, Real.sqrt_one, div_one]
+    simp only [getGamma1, idxGamma1, θ₀, one_mul, tokenVec, X]
     by_cases hta : t = a <;> simp [hta]
   have hmvQ_eq : ∀ t : Fin 2, matVec (getQ θ₀) (rmsNormScaled (getGamma1 θ₀) (tokenVec X t)) =
       WithLp.toLp 2 fun a : Fin 2 => if t = a then Real.sqrt 2 else 0 := by
     intro t; rw [hnormX t]; ext i
     fin_cases t <;> fin_cases i <;>
-      simp [matVec, getQ, idxQ, θ₀, Fin.sum_univ_two]
+      simp [matVec, getQ, idxQ, θ₀]
   have hmvK_eq : ∀ t : Fin 2, matVec (getK θ₀) (rmsNormScaled (getGamma1 θ₀) (tokenVec X t)) =
       WithLp.toLp 2 fun a : Fin 2 => if t = a then Real.sqrt 2 else 0 := by
     intro t; rw [hnormX t]; ext i
     fin_cases t <;> fin_cases i <;>
-      simp [matVec, getK, idxK, θ₀, Fin.sum_univ_two]
+      simp [matVec, getK, idxK, θ₀]
   have hmvQ_ne : ∀ t : Fin 2, matVec (getQ θ₀) (rmsNormScaled (getGamma1 θ₀) (tokenVec X t)) ≠ 0 := by
     intro t ht
     have h := congrArg (fun v : EuclideanSpace ℝ (Fin 2) => v t) ht
@@ -1531,23 +1590,24 @@ theorem fullTransformerBlock_Q_radial_witness :
   have hZ_ne : ∀ t : Fin 2, tokenVec (attnResidual true 1 X θ₀) t ≠ 0 := by
     intro t ht
     have h := congrArg (fun v : EuclideanSpace ℝ (Fin 2) => v t) ht
-    simp only [tokenVec, attnResidual, ↓reduceIte, PiLp.zero_apply, hnormX, hmvQ_eq, hmvK_eq] at h
-    have hpos_sm : ∀ s : Fin 2,
-        0 < softmaxVec (fun k => 1 * inner ℝ
-          (rmsNormVec (WithLp.toLp 2 fun a : Fin 2 => if t = a then Real.sqrt 2 else 0))
-          (rmsNormVec (WithLp.toLp 2 fun a : Fin 2 => if k = a then Real.sqrt 2 else 0))) s :=
-      fun s => softmaxVec_pos (by norm_num) _ s
+    have htok_eq : ∀ s : Fin 2, (WithLp.toLp 2 fun a => X.ofLp (s, a)) = tokenVec X s := fun _ => rfl
+    change X (t, t) + ∑ s : Fin 2,
+      softmaxVec (fun k => 1 * inner ℝ
+        (rmsNormVec (matVec (getQ θ₀) (rmsNormScaled (getGamma1 θ₀) (tokenVec X t))))
+        (rmsNormVec (matVec (getK θ₀) (rmsNormScaled (getGamma1 θ₀) (tokenVec X k))))) s *
+      (∑ b : Fin 2, (getO θ₀ * getV θ₀) t b * rmsNormScaled (getGamma1 θ₀) (tokenVec X s) b) = 0 at h
     have hsum_nn : 0 ≤ ∑ s : Fin 2,
         softmaxVec (fun k => 1 * inner ℝ
-          (rmsNormVec (WithLp.toLp 2 fun a : Fin 2 => if t = a then Real.sqrt 2 else 0))
-          (rmsNormVec (WithLp.toLp 2 fun a : Fin 2 => if k = a then Real.sqrt 2 else 0))) s *
-        (∑ b : Fin 2, (getO θ₀ * getV θ₀) t b * if s = b then Real.sqrt 2 else 0) := by
-      refine Finset.sum_nonneg fun s _ => mul_nonneg (hpos_sm s).le ?_
+          (rmsNormVec (matVec (getQ θ₀) (rmsNormScaled (getGamma1 θ₀) (tokenVec X t))))
+          (rmsNormVec (matVec (getK θ₀) (rmsNormScaled (getGamma1 θ₀) (tokenVec X k))))) s *
+        (∑ b : Fin 2, (getO θ₀ * getV θ₀) t b * rmsNormScaled (getGamma1 θ₀) (tokenVec X s) b) := by
+      refine Finset.sum_nonneg fun s _ => mul_nonneg (softmaxVec_pos (by norm_num) _ s).le ?_
+      rw [hnormX s]
       refine Finset.sum_nonneg fun b _ => ?_
       have hov : 0 ≤ (getO θ₀ * getV θ₀) t b := by
         fin_cases t <;> fin_cases b <;>
-          simp [getO, getV, idxO, idxV, θ₀, Matrix.mul_apply, Fin.sum_univ_two]
-      exact mul_nonneg hov (by split_ifs <;> positivity)
+          simp [getO, getV, idxO, idxV, θ₀, Matrix.mul_apply]
+      exact mul_nonneg hov (by change 0 ≤ if s = b then Real.sqrt 2 else 0; split_ifs <;> positivity)
     have hXt : X (t, t) = 1 := by simp [X]
     linarith
   have hxHat_c2 : ∀ t : Fin 2,
@@ -1556,12 +1616,18 @@ theorem fullTransformerBlock_Q_radial_witness :
       contDiffAt_const (hX_ne t)
   have hq_c2 : ∀ t : Fin 2, ContDiffAt ℝ 2
       (fun x : BlockParam 2 2 2 1 =>
-        rmsNormVec (matVec (getQ x) (rmsNormScaled (getGamma1 x) (tokenVec X t)))) θ₀ :=
-    fun t => (contDiffAt_rmsNormVec (hmvQ_ne t)).comp θ₀ (contDiffAt_matVec_block idxQ (hxHat_c2 t))
+        rmsNormVec (matVec (getQ x) (rmsNormScaled (getGamma1 x) (tokenVec X t)))) θ₀ := by
+    intro t
+    change ContDiffAt ℝ 2 (rmsNormVec ∘ fun x : BlockParam 2 2 2 1 =>
+      matVec (getQ x) (rmsNormScaled (getGamma1 x) (tokenVec X t))) θ₀
+    exact (contDiffAt_rmsNormVec (hmvQ_ne t)).comp θ₀ (contDiffAt_matVec_block idxQ (hxHat_c2 t))
   have hk_c2 : ∀ t : Fin 2, ContDiffAt ℝ 2
       (fun x : BlockParam 2 2 2 1 =>
-        rmsNormVec (matVec (getK x) (rmsNormScaled (getGamma1 x) (tokenVec X t)))) θ₀ :=
-    fun t => (contDiffAt_rmsNormVec (hmvK_ne t)).comp θ₀ (contDiffAt_matVec_block idxK (hxHat_c2 t))
+        rmsNormVec (matVec (getK x) (rmsNormScaled (getGamma1 x) (tokenVec X t)))) θ₀ := by
+    intro t
+    change ContDiffAt ℝ 2 (rmsNormVec ∘ fun x : BlockParam 2 2 2 1 =>
+      matVec (getK x) (rmsNormScaled (getGamma1 x) (tokenVec X t))) θ₀
+    exact (contDiffAt_rmsNormVec (hmvK_ne t)).comp θ₀ (contDiffAt_matVec_block idxK (hxHat_c2 t))
   have hattn_c2 : ContDiffAt ℝ 2 (attnResidual true 1 X) θ₀ := by
     have hfun : attnResidual true 1 X = fun x =>
         ∑ p : Fin 2 × Fin 2,
@@ -1572,7 +1638,8 @@ theorem fullTransformerBlock_Q_radial_witness :
             (∑ b : Fin 2, (getO x * getV x) p.2 b *
               rmsNormScaled (getGamma1 x) (tokenVec X s) b)) • basisVec p := by
       funext x; ext q
-      simp only [PiLp.finset_sum_apply, PiLp.smul_apply, smul_eq_mul, basisVec, attnResidual, ↓reduceIte]
+      rw [eucl_sum_apply]
+      simp only [PiLp.smul_apply, smul_eq_mul, basisVec, attnResidual, ↓reduceIte]
       rw [Finset.sum_eq_single q]
       · simp
       · intro p _ hp; simp [hp.symm]
@@ -1614,7 +1681,8 @@ theorem fullTransformerBlock_Q_radial_witness :
       have hfun : (fun x => tokenVec (attnResidual true 1 X x) t) =
           fun x => ∑ a : Fin 2, (attnResidual true 1 X x (t, a)) • basisVec a := by
         funext x; ext a
-        simp only [PiLp.finset_sum_apply, PiLp.smul_apply, smul_eq_mul, basisVec, tokenVec]
+        rw [eucl_sum_apply]
+        simp only [PiLp.smul_apply, smul_eq_mul, basisVec, tokenVec]
         rw [Finset.sum_eq_single a]
         · simp
         · intro b _ hb; simp [hb.symm]
@@ -1635,7 +1703,8 @@ theorem fullTransformerBlock_Q_radial_witness :
               rmsNormScaled (getGamma2 x) (tokenVec (attnResidual true 1 X x) p.1) b) *
             getWd x p.2 j) • basisVec p := by
       funext x; ext q
-      simp only [PiLp.finset_sum_apply, PiLp.smul_apply, smul_eq_mul, basisVec,
+      rw [eucl_sum_apply]
+      simp only [PiLp.smul_apply, smul_eq_mul, basisVec,
         Φ, fullTransformerBlock, swigluResidual]
       rw [Finset.sum_eq_single q]
       · simp
@@ -1820,6 +1889,36 @@ theorem fullTransformerBlock_Q_radial_witness :
     exact sq_pos_of_pos (norm_pos_iff.mpr hpw_ne)
   exact ⟨hpkg.1, hntk_pos, by linarith [hpkg.2.1], hpkg.2.2.1, by linarith [hpkg.2.2.2.1]⟩
 
+private lemma vertProj_eq_rank1' {E F : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {Φ : E → F} {θ v : E} (hv_mem : v ∈ vertSpace Φ θ)
+    (hspan : ∀ u ∈ vertSpace Φ θ, ∃ t : ℝ, u = t • v) (w : E) :
+    vertProj Φ θ w = (inner ℝ v w / inner ℝ v v) • v := by
+  by_cases hv0 : v = 0
+  · subst hv0
+    have htriv : vertProj Φ θ w = 0 := by
+      rcases hspan _ (vertProj_mem_vertSpace Φ θ w) with ⟨t, ht⟩
+      simpa only [smul_zero] using ht
+    simp [htriv]
+  · have hvv_ne : inner ℝ v v ≠ 0 := fun h => hv0 (inner_self_eq_zero.mp h)
+    let q := (inner ℝ v w / inner ℝ v v) • v
+    have hq_mem : q ∈ vertSpace Φ θ := Submodule.smul_mem _ _ hv_mem
+    have hdiff_mem : vertProj Φ θ w - q ∈ vertSpace Φ θ :=
+      Submodule.sub_mem _ (vertProj_mem_vertSpace Φ θ w) hq_mem
+    have hdiff_zero : inner ℝ (vertProj Φ θ w - q) (vertProj Φ θ w - q) = 0 := by
+      have h1 := inner_vertProj_of_mem Φ θ hdiff_mem w
+      rcases hspan _ hdiff_mem with ⟨t, ht⟩
+      have h2 : inner ℝ (vertProj Φ θ w - q) (w - q) = 0 := by
+        rw [ht, inner_smul_left, RCLike.conj_to_real, inner_sub_right]
+        dsimp only [q]
+        rw [inner_smul_right]
+        field_simp [hvv_ne]
+        ring
+      rw [inner_sub_right] at h2 ⊢
+      linarith
+    exact sub_eq_zero.mp (inner_self_eq_zero.mp hdiff_zero)
+
 /-- **SwiGLU SiLU-Gate Curvature Holonomy Witness**:
 Reusing E01 (`twoLayerNet silu X`), for a single SwiGLU gate slice (`m = 1, d = 2, N = 2`,
 `X = [(1, 0), (1, 1)]`, `θ₀ = (w_d = 1, w_g = (0, 1))`), `SiLU''` drives strictly positive
@@ -1874,7 +1973,7 @@ theorem swiglu_gate_silu_holonomy_witness :
       rw [twoLayer_horizField_eq silu X hσ_diff] at h0 h1
       simp [PiLp.inner_apply, Fintype.sum_sum_type, Fintype.sum_prod_type,
         Fin.sum_univ_two, RCLike.inner_apply, twoLayerVec_inl, twoLayerVec_inr,
-        actS, featG, silu_zero, deriv_silu_zero, hg1_eq, hz0, hz1, X, stdE, θ₀, silu, p] at h0 h1
+        actS, featG, deriv_silu_zero, hg1_eq, hz0, hz1, X, stdE, θ₀, silu] at h0 h1
       rw [h0] at h1
       exact ⟨h0, by linarith⟩
     · rintro ⟨h0, h1⟩
@@ -1885,7 +1984,7 @@ theorem swiglu_gate_silu_holonomy_witness :
       fin_cases α <;>
         (simp [PiLp.inner_apply, Fintype.sum_sum_type, Fintype.sum_prod_type,
           Fin.sum_univ_two, RCLike.inner_apply, twoLayerVec_inl, twoLayerVec_inr,
-          actS, featG, silu_zero, deriv_silu_zero, hg1_eq, hz0, hz1, X, stdE, θ₀, silu, p, h0, h1];
+          actS, featG, deriv_silu_zero, hg1_eq, hz0, hz1, X, stdE, θ₀, silu, p, h0, h1];
           try linarith)
   have hv_mem : v ∈ vertSpace Φ θ₀ := (horth_eq v).mpr ⟨rfl, by simp [v]; ring⟩
   have hvv : inner ℝ v v = g₁ ^ 2 + p ^ 2 := by
@@ -1923,7 +2022,7 @@ theorem swiglu_gate_silu_holonomy_witness :
     unfold vertCouplingPlus vertCoupling vertProj
     rw [← map_add (vertSpace Φ θ₀).starProjection, ← map_smul (vertSpace Φ θ₀).starProjection]
     change vertProj Φ θ₀ _ = _
-    rw [vertProj_eq_rank1 hv_mem hspan, twoLayer_rawCouplingPlus_eq silu X hσ]
+    rw [vertProj_eq_rank1' hv_mem hspan, twoLayer_rawCouplingPlus_eq silu X hσ]
     congr 2
     simp only [curvH, deriv_deriv_silu_zero, hc1_eq]
     simp [v, PiLp.inner_apply, Fintype.sum_sum_type, Fintype.sum_prod_type,
@@ -1935,7 +2034,7 @@ theorem swiglu_gate_silu_holonomy_witness :
     unfold vertCouplingMinus vertCoupling vertProj
     rw [← map_sub (vertSpace Φ θ₀).starProjection, ← map_smul (vertSpace Φ θ₀).starProjection]
     change vertProj Φ θ₀ _ = _
-    rw [vertProj_eq_rank1 hv_mem hspan, twoLayer_rawCouplingMinus_eq silu X hσ]
+    rw [vertProj_eq_rank1' hv_mem hspan, twoLayer_rawCouplingMinus_eq silu X hσ]
     congr 2
     simp only [curvH, deriv_deriv_silu_zero, hc1_eq]
     simp [v, PiLp.inner_apply, Fintype.sum_sum_type, Fintype.sum_prod_type,
