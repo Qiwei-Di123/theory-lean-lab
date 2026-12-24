@@ -722,3 +722,44 @@
 - **与原推导有无缩水**：评定为 `MINOR_DIFF`（无核心缩水，`l3_balanced_isotropic_sgd_exact_formula` 甚至去掉了 `dims 3 = d` 约束，4 处接口与写法差异均已诚实披露）。
 - **下一步排队（E11）**：已写入 `CONJECTURES.md` —— **任意深度 `L` 层平衡态各向同性 SGD 的普适 U 型层范数漂移定律、偶数深度中点精确归零定理，以及 `L = 2` 失衡态多步几何自平衡收敛！**
 
+
+---
+
+## 2026-12-24 · E11 验真卡片：任意深度 `L` 层平衡态各向同性 SGD 的普适 U 型层范数漂移定律、偶数深度中点归零与 `L = 2` 几何自平衡
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（20 条公开定理/引理 0 `sorry`、0 自定义公理，2708/2708 jobs 构建通过，仅 8 条无害代码风格警告；`check_integrity.py` 19 文件通过；全部 20 条 E11 声明均在 `#print axioms` 原文列出且 `⊆ [propext, Classical.choice, Quot.sound]`；诚实标注了严格不等号封装位置、抽象塔法则递推与注释命名差异）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E11DeepIsotropicProfile.lean`（commit `e535655`，CI run `51640153858` / job `159620560227`）
+
+### 一句话白话
+把 E10 的 `L = 2` vs `L = 3` 深度分离一口气推广到**任意深度 `L = m + 1`** 后，Lean 证明了各向同性 mini-batch SGD 对深线性网络层范数有一个极其惊艳的普适定律：**只要网络从平衡态出发、输入输出谱不是完全平的（存在两个不同正奇异值），随机梯度的二阶噪声就会把“两头外层”越拉越胖、“中间层”越挤越瘦，呈现完美镜像反对称的 U 型层范数漂移；而且对任何偶数深度 `L = 4, 6, 8, ...`，正中间那个边界 `j = L/2 - 1` 的矩阵漂移恒等于整张零矩阵 `0`！** 与此同时，**`L = 2`** 哪怕初始极度失衡，加上解耦权重衰减后也有精确的几何自平衡缩比 `𝔼[C₀'] = ((1 - ηλ)² - η²/d) C₀`。
+
+### 成立前提（以及被 Lean 逼出来的隐藏假设与边界）
+1. **核心公式零满秩、任意矩形宽度（无缩水）**：
+   - `trace_mul_pow_eq_trace_comm`、`balanced_gram_trace_pow_eq_right`、`balanced_gram_trace_pow_eq` 对任意交换环 `CommRing R`、任意矩形维度、`r ≥ 1` 成立；
+   - `deepDelta_isotropic_balanced_exact` 与偶数深度中点归零 `even_depth_middle_iso_sgd_eq_zero`（`L = 2k + 2, k ≥ 1`）对任意矩形宽度 `dims`（**甚至不要求 `dims 0 = dims L`**）与任意平衡权重成立，零满秩假设！
+   - `deep_iso_sgd_trace_formula`、`deep_iso_sgd_trace_antisymm` 与 `deep_iso_sgd_u_shaped_trace_signs` 要求 `dims 0 = dims (m + 1) = d`（隐藏层宽度完全任意）。
+2. **与原推导的 3 处诚实边界说明（`MINOR_DIFF`）**：
+   - **差异 ①（严格不等号封装位置）**：`deep_iso_sgd_u_shaped_trace_signs` 证明的是非严格符号律（`2j < m - 1 ⇒ ≥ 0`、`2j = m - 1 ⇒ = 0`、`2j > m - 1 ⇒ ≤ 0`），而不同正特征值下的严格 `> 0` / `< 0` 定理 `power_sum_gap_pos` 证在了切比雪夫幂和缺口引理层（没有再额外包一层 `deep_iso_sgd_u_shaped_trace_strict`）。
+   - **差异 ②（塔法则递推抽象）**：`geometric_imbalance_tendsto_zero` 直接对任意满足期望递推 `C (n + 1) = ρ • C n` 且 `|ρ| < 1` 的矩阵序列证出 `C n = ρ^n • C 0` 并逐项收敛到 `0`（未在 Lean 中显式构建 i.i.d. mini-batch 的 `MeasureTheory` 条件期望滤子）。
+   - **差异 ③（文档命名差异）**：文件头注释提到 `l2_isotropic_sgd_wd_multistep_geometric` 与 `0 < η² < 2d` 特化，实际编译定理名为 `geometric_imbalance_tendsto_zero`（一般条件 `|ρ| < 1`，在 `λ = 0` 时即等价于 `0 < η² < 2d`）。
+
+### 极简具体例子（全部 `2×2` 纯整数 / 精确值，已写进 Lean）
+1. **`L = 4` 平衡态 U 型漂移与精确零中点（`l4_balanced_u_shaped_witness`）**：
+   取 `W₀ = W₁ = W₂ = W₃ = diag(2, 1)`（`G = diag(4, 1)`，`G² = diag(16, 1)`，`Tr(G²) = 17`，`G³ = diag(64, 1)`）：
+   - 边界 0：`∑ Δ₀ = 2 G³ - 17 G = diag(60, -15)`（总迹 **`+45 > 0`**，`W₀` 相对 `W₁` 膨胀）；
+   - 边界 1（正中）：`∑ Δ₁ = 0`（**整张 `2×2` 零矩阵！**）；
+   - 边界 2：`∑ Δ₂ = 17 G - 2 G³ = diag(-60, 15)`（总迹 **`-45 < 0`**，`W₃` 相对 `W₂` 膨胀）。
+2. **`L = 5` 平衡态严格 U 型迹剖面（`l5_balanced_u_shaped_witness`）**：
+   取 `W₀ = ⋯ = W₄ = diag(2, 1)`（幂和 `S₀=2, S₁=5, S₂=17, S₃=65, S₄=257`），4 个边界总迹精确为 **`+189, +36, -36, -189`**，镜像反对称且单调穿过零点！
+3. **`L = 2` 失衡态零衰减周期-2 震荡边界（`l2_unbalanced_iso_sgd_period2_witness`）**：
+   取 `W₀ = diag(2, 1), W₁ = I₂`（初始失衡 `C₀ = diag(3, 0)`），在 `d = 2, λ = 0, η = 2` 时收缩因子 `ρ = 1 - η²/d = -1`，期望失衡在 `C₀` 与 `-C₀` 之间**永久翻转震荡**，证明 `|ρ| < 1` 阈值锐利！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E11DeepIsotropicProfile.lean` **20 条公开定理/引理**，0 `sorry`、0 自定义公理、仅 8 条无害风格警告、2708/2708 jobs 构建通过）：
+  1. 平衡链幂迹不变性与普适 `L` 层公式：`trace_mul_pow_eq_trace_comm`, `balanced_gram_trace_pow_eq_right`, `balanced_gram_trace_pow_eq`, `deepDelta_isotropic_balanced_exact`, `even_depth_middle_iso_sgd_eq_zero`；
+  2. 切比雪夫幂和缺口、谱迹公式与 U 型符号律：`power_sum_gap_eq`, `power_sum_gap_nonneg`, `power_sum_gap_pos`, `symm_psd_spectral_trace_pow`, `deep_iso_sgd_trace_formula`, `deep_iso_sgd_trace_antisymm`, `deep_iso_sgd_u_shaped_trace_signs`, `deep_iso_sgd_frob_sq_diff_eq_trace`；
+  3. 权重衰减 + `L = 2` 几何自平衡：`deepImbalance_wd_horizStep_exact`, `l2_isotropic_sgd_wd_step_sum`, `l2_isotropic_sgd_wd_step_avg`, `geometric_imbalance_tendsto_zero`, `l2_unbalanced_iso_sgd_period2_witness`；
+  4. 精确 `L = 4` / `L = 5` 实例见证：`l4_balanced_u_shaped_witness`, `l5_balanced_u_shaped_witness`。
+- **Kernel 公理核查**：`check_integrity.py` 通过（19 个文件，0 `sorry`，0 自定义公理）；CI run `51640153858` / job `159620560227` 的 `axioms` 步骤 `success`，**全部 20/20 条 E11 声明均在 `#print axioms` 输出原文中逐条核验为 `[propext, Classical.choice, Quot.sound]`**。
+- **与原推导有无缩水**：评定为 `MINOR_DIFF`（核心数学命题 100% 锁死，3 处封装/抽象/命名差异均已诚实披露）。
+- **下一步排队（E12）**：已写入 `CONJECTURES.md` 并完成本地 Lean 草案 —— **矩阵分解镜像下降三分法（`FRAMEWORK.md` 核心主张 3 & 4 收官）：对角线性 KL / Arcsinh / Tsallis 精确势函数 vs. `SPD(2)` Bures-Wasserstein 度规的 Codazzi 阻塞！**
