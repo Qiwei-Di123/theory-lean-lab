@@ -711,6 +711,7 @@ theorem deepDImbalance_horizLieBracket_eq_zero
         exact Finset.sum_congr rfl fun _ _ => rfl
       · simp only [dB, B, A, hγ0, Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply,
           ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun c _ => by dsimp only [Pi.mul_apply]; ring
     have hterm2 : HasDerivAt (fun τ => (γ τ j0 * (deepHorizStep (γ τ) Q j0)ᵀ) a b)
         ((A j0 * (B j0)ᵀ + W j0 * (dB j0)ᵀ) a b) 0 := by
       have hs := HasDerivAt.fun_sum (u := (Finset.univ : Finset (Fin (dims j.val)))) fun c _ =>
@@ -720,6 +721,7 @@ theorem deepDImbalance_horizLieBracket_eq_zero
         exact Finset.sum_congr rfl fun _ _ => rfl
       · simp only [dB, B, A, hγ0, Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply,
           ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun c _ => by dsimp only [Pi.mul_apply]; ring
     have hterm3 : HasDerivAt (fun τ => ((deepHorizStep (γ τ) Q j1)ᵀ * γ τ j1) a b)
         (((dB j1)ᵀ * W j1 + (B j1)ᵀ * A j1) a b) 0 := by
       have hs := HasDerivAt.fun_sum (u := (Finset.univ : Finset (Fin (dims (j.val + 1 + 1)))))
@@ -729,6 +731,7 @@ theorem deepDImbalance_horizLieBracket_eq_zero
         exact Finset.sum_congr rfl fun _ _ => rfl
       · simp only [dB, B, A, hγ0, Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply,
           ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun c _ => by dsimp only [Pi.mul_apply]; ring
     have hterm4 : HasDerivAt (fun τ => ((γ τ j1)ᵀ * deepHorizStep (γ τ) Q j1) a b)
         (((A j1)ᵀ * B j1 + (W j1)ᵀ * dB j1) a b) 0 := by
       have hs := HasDerivAt.fun_sum (u := (Finset.univ : Finset (Fin (dims (j.val + 1 + 1)))))
@@ -738,6 +741,7 @@ theorem deepDImbalance_horizLieBracket_eq_zero
         exact Finset.sum_congr rfl fun _ _ => rfl
       · simp only [dB, B, A, hγ0, Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply,
           ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun c _ => by dsimp only [Pi.mul_apply]; ring
     have hdiff := (hterm1.add hterm2).sub (hterm3.add hterm4)
     have hzero : ∀ τ, deepDImbalance (γ τ) (deepHorizStep (γ τ) Q) j a b = 0 := by
       intro τ
@@ -758,8 +762,8 @@ theorem deepDImbalance_horizLieBracket_eq_zero
   ext a b
   have h1 := hcomp U V a b
   have h2 := hcomp V U a b
-  have hsym := congrArg (fun M : Matrix _ _ ℝ => M a b)
-    (deepBilinImbalance_symm (deepHorizStep W U) (deepHorizStep W V) j)
+  have hsym := congrFun (congrFun
+    (deepBilinImbalance_symm (deepHorizStep W U) (deepHorizStep W V) j) a) b
   have hsub := congrFun (congrFun (deepDImbalance_sub W
     (deepHorizStepDeriv W (deepHorizStep W U) V)
     (deepHorizStepDeriv W (deepHorizStep W V) U) j) a) b
@@ -1224,99 +1228,60 @@ theorem exists_unique_orth_decomp_deep
     ∃! v : DeepWeights (m + 1) dims ℝ,
       deepDRealize W v = 0 ∧
       ∃ Q : Matrix (Fin (dims (m + 1))) (Fin (dims 0)) ℝ, Z = v + deepHorizStep W Q := by
-  let D : DeepWeights (m + 1) dims ℝ →ₗ[ℝ] Matrix (Fin (dims (m + 1))) (Fin (dims 0)) ℝ :=
-    { toFun := deepDRealize W
-      map_add' := fun A B => by
-        unfold deepDRealize
-        rw [← Finset.sum_add_distrib]
-        refine Finset.sum_congr rfl fun k _ => by simp only [Pi.add_apply, Matrix.mul_add, Matrix.add_mul]
-      map_smul' := fun c A => by
-        unfold deepDRealize
-        rw [Finset.smul_sum]
-        refine Finset.sum_congr rfl fun k _ => by
-          simp only [Pi.smul_apply, Matrix.mul_smul, Matrix.smul_mul, RingHom.id_apply] }
-  let Hmap : Matrix (Fin (dims (m + 1))) (Fin (dims 0)) ℝ →ₗ[ℝ] DeepWeights (m + 1) dims ℝ :=
-    { toFun := deepHorizStep W
+  let ι := Σ k : Fin (m + 1), Fin (dims (k.val + 1)) × Fin (dims k.val)
+  let toE : DeepWeights (m + 1) dims ℝ →ₗ[ℝ] EuclideanSpace ℝ ι :=
+    { toFun := fun A => WithLp.toLp 2 fun ⟨k, a, b⟩ => A k a b
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
+  have hinner : ∀ A B : DeepWeights (m + 1) dims ℝ,
+      inner ℝ (toE A) (toE B) = deepFrobInner A B := by
+    intro A B
+    simp only [toE, LinearMap.coe_mk, AddHom.coe_mk, PiLp.inner_apply, RCLike.inner_apply,
+      RCLike.conj_to_real, Fintype.sum_sigma, Fintype.sum_prod_type, deepFrobInner, frobInner,
+      Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => mul_comm _ _
+  let Hmap : Matrix (Fin (dims (m + 1))) (Fin (dims 0)) ℝ →ₗ[ℝ] EuclideanSpace ℝ ι :=
+    { toFun := fun Q => toE (deepHorizStep W Q)
       map_add' := fun U V => by
-        funext k; unfold deepHorizStep; simp only [Pi.add_apply, Matrix.mul_add, Matrix.add_mul]
+        ext ⟨k, a, b⟩
+        simp only [toE, LinearMap.coe_mk, AddHom.coe_mk, PiLp.add_apply, deepHorizStep,
+          Matrix.mul_add, Matrix.add_mul, Matrix.add_apply]
       map_smul' := fun c U => by
-        funext k; unfold deepHorizStep
-        simp only [Pi.smul_apply, Matrix.mul_smul, Matrix.smul_mul, RingHom.id_apply] }
-  let Vsub : Submodule ℝ (DeepWeights (m + 1) dims ℝ) := LinearMap.ker D
-  let Hsub : Submodule ℝ (DeepWeights (m + 1) dims ℝ) := LinearMap.range Hmap
-  have hdisj : Disjoint Vsub Hsub := by
-    rw [Submodule.disjoint_def]
-    intro x hxV hxH
-    rcases hxH with ⟨Q, rfl⟩
-    have hadj : deepFrobInner (deepHorizStep W Q) (deepHorizStep W Q) =
-        frobInner Q (deepDRealize W (deepHorizStep W Q)) :=
-      (deepRealize_adjoint W (deepHorizStep W Q) Q).symm
-    change deepDRealize W (deepHorizStep W Q) = 0 at hxV
-    rw [hxV] at hadj
-    simp only [frobInner, Matrix.mul_zero, Matrix.trace_zero] at hadj
-    exact deepFrobInner_self_eq_zero hadj
-  have hfinH : Module.finrank ℝ Hsub = Module.finrank ℝ (LinearMap.range D) := by
-    have hle1 : Module.finrank ℝ Hsub ≤ Module.finrank ℝ (LinearMap.range D) := by
-      have hinj : Function.Injective (D.comp Hsub.subtype) := by
-        rw [injective_iff_map_eq_zero]
-        intro ⟨x, hx⟩ h0
-        apply Subtype.ext
-        exact (Submodule.disjoint_def.mp hdisj) x h0 hx
-      have hker := LinearMap.finrank_range_of_inj hinj
-      rw [← hker]
-      exact Submodule.finrank_mono (LinearMap.range_comp_le_range Hsub.subtype D)
-    have hle2 : Module.finrank ℝ (LinearMap.range D) ≤ Module.finrank ℝ Hsub := by
-      have hinj : Function.Injective (Hmap.comp (LinearMap.range D).subtype) := by
-        rw [injective_iff_map_eq_zero]
-        intro ⟨Y, hY⟩ h0
-        rcases hY with ⟨x, hx⟩
-        apply Subtype.ext
-        change deepHorizStep W Y = 0 at h0
-        have hadj : frobInner Y Y = deepFrobInner (deepHorizStep W Y) x := by
-          change frobInner Y Y = ∑ k, frobInner (deepHorizStep W Y k) (x k)
-          rw [← deepRealize_adjoint W x Y]
-          change frobInner Y Y = frobInner Y (D x)
-          rw [hx]
-        rw [h0] at hadj
-        simp only [deepFrobInner, Pi.zero_apply, frobInner, Matrix.transpose_zero,
-          Matrix.zero_mul, Matrix.trace_zero, Finset.sum_const_zero] at hadj
-        exact eq_zero_of_frobInner_self_eq_zero hadj
-      have hker := LinearMap.finrank_range_of_inj hinj
-      rw [← hker]
-      exact Submodule.finrank_mono (LinearMap.range_comp_le_range (LinearMap.range D).subtype Hmap)
-    exact le_antisymm hle1 hle2
-  let addMap : (Vsub × Hsub) →ₗ[ℝ] DeepWeights (m + 1) dims ℝ :=
-    Vsub.subtype.coprod Hsub.subtype
-  have hadd_inj : Function.Injective addMap := by
-    rw [injective_iff_map_eq_zero]
-    intro ⟨⟨v, hv⟩, ⟨h, hh⟩⟩ h0
-    change v + h = 0 at h0
-    have hv_eq : v = -h := eq_neg_of_add_eq_zero_left h0
-    have hhV : h ∈ Vsub := by
-      have : -h ∈ Vsub := hv_eq ▸ hv
-      exact neg_neg h ▸ Vsub.neg_mem this
-    have hh0 : h = 0 := (Submodule.disjoint_def.mp hdisj) h hhV hh
-    have hv0 : v = 0 := by rw [hv_eq, hh0, neg_zero]
-    exact Prod.ext (Subtype.ext hv0) (Subtype.ext hh0)
-  have hadd_surj : Function.Surjective addMap := by
-    have hfr_eq : Module.finrank ℝ (Vsub × Hsub) = Module.finrank ℝ (DeepWeights (m + 1) dims ℝ) := by
-      rw [Module.finrank_prod, hfinH, add_comm]
-      have h := (LinearMap.ker D).finrank_quotient_add_finrank
-      rwa [LinearEquiv.finrank_eq D.quotKerEquivRange] at h
-    have hrange_top : LinearMap.range addMap = ⊤ := by
-      apply Submodule.eq_top_of_finrank_eq
-      rw [LinearMap.finrank_range_of_inj hadd_inj, hfr_eq]
-    intro w
-    have hw : w ∈ LinearMap.range addMap := by rw [hrange_top]; trivial
-    exact hw
-  obtain ⟨⟨⟨v, hv⟩, ⟨h, ⟨Q, hQ⟩⟩⟩, hvh⟩ := hadd_surj Z
-  change v + h = Z at hvh
-  have hHQ : h = deepHorizStep W Q := hQ.symm
-  refine ⟨v, ⟨hv, Q, by rw [← hvh, hHQ]⟩, ?_⟩
+        ext ⟨k, a, b⟩
+        simp only [toE, LinearMap.coe_mk, AddHom.coe_mk, PiLp.smul_apply, deepHorizStep,
+          Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_apply, RingHom.id_apply] }
+  let Hsub : Submodule ℝ (EuclideanSpace ℝ ι) := LinearMap.range Hmap
+  let hE : EuclideanSpace ℝ ι := Hsub.starProjection (toE Z)
+  have hhE_mem : hE ∈ Hsub := Submodule.starProjection_apply_mem Hsub (toE Z)
+  obtain ⟨Q, hQ⟩ := hhE_mem
+  have hv_orth : ∀ Q' : Matrix (Fin (dims (m + 1))) (Fin (dims 0)) ℝ,
+      inner ℝ (toE Z - hE) (Hmap Q') = 0 := by
+    intro Q'
+    have hmem : toE Z - hE ∈ Hsubᗮ := by simp [hE]
+    rw [real_inner_comm]
+    exact hmem (Hmap Q') ⟨Q', rfl⟩
+  let v : DeepWeights (m + 1) dims ℝ := Z - deepHorizStep W Q
+  have htoEv : toE v = toE Z - hE := by
+    ext ⟨k, a, b⟩
+    change Z k a b - deepHorizStep W Q k a b = Z k a b - hE ⟨k, a, b⟩
+    have := congrArg (fun x : EuclideanSpace ℝ ι => x ⟨k, a, b⟩) hQ
+    change deepHorizStep W Q k a b = hE ⟨k, a, b⟩ at this
+    rw [this]
+  have hv_ker : deepDRealize W v = 0 := by
+    have h0 := hv_orth (deepDRealize W v)
+    rw [← htoEv] at h0
+    change inner ℝ (toE v) (toE (deepHorizStep W (deepDRealize W v))) = 0 at h0
+    rw [hinner, deepFrobInner_symm] at h0
+    change ∑ k, frobInner (deepHorizStep W (deepDRealize W v) k) (v k) = 0 at h0
+    rw [← deepRealize_adjoint] at h0
+    exact eq_zero_of_frobInner_self_eq_zero h0
+  refine ⟨v, ⟨hv_ker, Q, (sub_add_cancel Z (deepHorizStep W Q)).symm⟩, ?_⟩
   intro v' ⟨hv', Q', hvh'⟩
   have hdiff : v' - v = deepHorizStep W (Q - Q') := by
     have h1 : v' + deepHorizStep W Q' = v + deepHorizStep W Q := by
-      rw [← hvh', ← hvh, hHQ]
+      rw [← hvh']; exact (sub_add_cancel Z (deepHorizStep W Q)).symm
     funext k
     have hk := congrFun h1 k
     have hsubQ : deepHorizStep W (Q - Q') k = deepHorizStep W Q k - deepHorizStep W Q' k := by
@@ -1326,9 +1291,19 @@ theorem exists_unique_orth_decomp_deep
       _ = (v k + deepHorizStep W Q k) - v k - deepHorizStep W Q' k := by
             rw [Pi.add_apply, Pi.add_apply] at hk; rw [hk]
       _ = deepHorizStep W Q k - deepHorizStep W Q' k := by abel
-  have hzero : v' - v = 0 :=
-    (Submodule.disjoint_def.mp hdisj) (v' - v) (Vsub.sub_mem hv' hv) ⟨Q - Q', hdiff.symm⟩
-  exact sub_eq_zero.mp hzero
+  have hker_diff : deepDRealize W (v' - v) = 0 := by
+    have hlin : deepDRealize W (v' - v) = deepDRealize W v' - deepDRealize W v := by
+      unfold deepDRealize
+      rw [← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun k _ => by simp only [Pi.sub_apply, Matrix.mul_sub, Matrix.sub_mul]
+    rw [hlin, hv', hv_ker, sub_self]
+  have hself : deepFrobInner (v' - v) (v' - v) = 0 := calc
+    deepFrobInner (v' - v) (v' - v)
+        = deepFrobInner (deepHorizStep W (Q - Q')) (v' - v) := by rw [hdiff]
+    _ = frobInner (Q - Q') (deepDRealize W (v' - v)) :=
+          (deepRealize_adjoint W (v' - v) (Q - Q')).symm
+    _ = 0 := by rw [hker_diff]; simp [frobInner]
+  exact sub_eq_zero.mp (deepFrobInner_self_eq_zero hself)
 
 /-- **Full-Rank Orthogonal Splitting of Any Tangent Vector**:
 Under `hL` (`W_0, …, W_{m-1}` full row rank) and `hR` (`W_1, …, W_m` full column rank),
@@ -1486,22 +1461,21 @@ private lemma deepGaugeVec_L3_eq
     let k0 : Fin 3 := ⟨0, by decide⟩
     let k1 : Fin 3 := ⟨1, by decide⟩
     let k2 : Fin 3 := ⟨2, by decide⟩
-    deepGaugeVec W M k0 = -(M 0 * W k0) ∧
-    deepGaugeVec W M k1 = W k1 * M 0 - M 1 * W k1 ∧
-    deepGaugeVec W M k2 = W k2 * M 1 := by
-  intro k0 k1 k2
+    let j0 : Fin 2 := ⟨0, by decide⟩
+    let j1 : Fin 2 := ⟨1, by decide⟩
+    deepGaugeVec W M k0 = -(M j0 * W k0) ∧
+    deepGaugeVec W M k1 = W k1 * M j0 - M j1 * W k1 ∧
+    deepGaugeVec W M k2 = W k2 * M j1 := by
+  intro k0 k1 k2 j0 j1
   refine ⟨?_, ?_, ?_⟩
   · change W k0 * deepGaugeLeft M ⟨0, by decide⟩ - deepGaugeRight M ⟨0, by decide⟩ * W k0 = _
-    rw [deepGaugeLeft_mk_zero M (by decide), deepGaugeRight_mk_castSucc M ⟨0, by decide⟩,
+    rw [deepGaugeLeft_mk_zero M (by decide), deepGaugeRight_mk_castSucc M j0,
       Matrix.mul_zero, zero_sub]
-    rfl
   · change W k1 * deepGaugeLeft M ⟨1, by decide⟩ - deepGaugeRight M ⟨1, by decide⟩ * W k1 = _
-    rw [deepGaugeLeft_mk_succ M ⟨0, by decide⟩, deepGaugeRight_mk_castSucc M ⟨1, by decide⟩]
-    rfl
+    rw [deepGaugeLeft_mk_succ M j0, deepGaugeRight_mk_castSucc M j1]
   · change W k2 * deepGaugeLeft M ⟨2, by decide⟩ - deepGaugeRight M ⟨2, by decide⟩ * W k2 = _
-    rw [deepGaugeLeft_mk_succ M ⟨1, by decide⟩, deepGaugeRight_mk_last M (by decide),
+    rw [deepGaugeLeft_mk_succ M j1, deepGaugeRight_mk_last M (by decide),
       Matrix.zero_mul, sub_zero]
-    rfl
 
 private lemma isUnit_2x2_of_det_ne_zero (A : Matrix (Fin 2) (Fin 2) ℝ) (h : A.det ≠ 0) :
     IsUnit A :=
@@ -1531,13 +1505,11 @@ theorem deep3_balanced_nonscalar_holonomy_witness :
   have hW0 : W ⟨0, by decide⟩ = D := rfl
   have hW1 : W ⟨1, by decide⟩ = D := rfl
   have hW2 : W ⟨2, by decide⟩ = D := rfl
-  have hM0 : M 0 = Matrix.of ![![0, -4], ![4, 0]] := rfl
-  have hM1 : M 1 = Matrix.of ![![0, -4], ![4, 0]] := rfl
+  have hM0 : M ⟨0, by decide⟩ = Matrix.of ![![0, -4], ![4, 0]] := rfl
+  have hM1 : M ⟨1, by decide⟩ = Matrix.of ![![0, -4], ![4, 0]] := rfl
   have hbal : ∀ j : Fin 2, deepImbalance W j = 0 := by
     intro j; ext a b; dsimp only [dims] at a b ⊢; fin_cases j <;> fin_cases a <;> fin_cases b <;>
-      simp only [W, D, deepImbalance, Matrix.sub_apply, Matrix.mul_apply, Matrix.transpose_apply,
-        Matrix.of_apply, Matrix.zero_apply, Fin.sum_univ_two, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Fin.isValue] <;> norm_num
+      simp [W, D, deepImbalance, Matrix.mul_apply, Matrix.transpose_apply]
   have hbr := deepHorizLieBracket_L3_eq W U V
   have hXU := deepHorizStep_L3_eq W U
   have hXV := deepHorizStep_L3_eq W V
@@ -1551,31 +1523,23 @@ theorem deep3_balanced_nonscalar_holonomy_witness :
       rw [hbr.1, hXU.2.1, hXU.2.2, hXV.2.1, hXV.2.2, Pi.add_apply, hZ.1, hXQ.1,
         hW0, hW1, hW2, hM0]
       dsimp only [dims] at a b ⊢; fin_cases a <;> fin_cases b <;>
-        simp only [D, U, V, Q, Matrix.add_apply, Matrix.sub_apply, Matrix.neg_apply,
-          Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, Fin.sum_univ_two,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue] <;> norm_num
+        simp [D, U, V, Q, Matrix.mul_apply, Matrix.transpose_apply] <;> norm_num
     · change deepHorizLieBracket W U V ⟨1, by decide⟩ a b =
         (deepGaugeVec W M + deepHorizStep W Q) ⟨1, by decide⟩ a b
       rw [hbr.2.1, hXU.1, hXU.2.2, hXV.1, hXV.2.2, Pi.add_apply, hZ.2.1, hXQ.2.1,
         hW0, hW1, hW2, hM0, hM1]
       dsimp only [dims] at a b ⊢; fin_cases a <;> fin_cases b <;>
-        simp only [D, U, V, Q, Matrix.add_apply, Matrix.sub_apply, Matrix.mul_apply,
-          Matrix.transpose_apply, Matrix.of_apply, Fin.sum_univ_two, Matrix.cons_val_zero,
-          Matrix.cons_val_one, Fin.isValue] <;> norm_num
+        simp [D, U, V, Q, Matrix.mul_apply, Matrix.transpose_apply] <;> norm_num
     · change deepHorizLieBracket W U V ⟨2, by decide⟩ a b =
         (deepGaugeVec W M + deepHorizStep W Q) ⟨2, by decide⟩ a b
       rw [hbr.2.2, hXU.1, hXU.2.1, hXV.1, hXV.2.1, Pi.add_apply, hZ.2.2, hXQ.2.2,
         hW0, hW1, hW2, hM1]
       dsimp only [dims] at a b ⊢; fin_cases a <;> fin_cases b <;>
-        simp only [D, U, V, Q, Matrix.add_apply, Matrix.sub_apply, Matrix.mul_apply,
-          Matrix.transpose_apply, Matrix.of_apply, Fin.sum_univ_two, Matrix.cons_val_zero,
-          Matrix.cons_val_one, Fin.isValue] <;> norm_num
+        simp [D, U, V, Q, Matrix.mul_apply, Matrix.transpose_apply] <;> norm_num
   have hL : ∀ k : Fin 3, k.val < 2 → IsUnit (W k * (W k)ᵀ) := by
     intro k _; apply isUnit_2x2_of_det_ne_zero
     dsimp only [dims]; fin_cases k <;>
-      simp only [W, D, Matrix.det_fin_two, Matrix.mul_apply, Matrix.transpose_apply,
-        Matrix.of_apply, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Fin.isValue] <;> norm_num
+      simp [W, D, Matrix.det_fin_two, Matrix.mul_apply, Matrix.transpose_apply] <;> norm_num
   have hsym0 : gaugeSymPart M = 0 :=
     ((deep_lyapunov_and_balanced_of_fullRank W U V Q M hdecomp).2.2 (fun _ => 0)
       (fun j => by simp [hbal j])).2.2.1 hL
@@ -1583,23 +1547,17 @@ theorem deep3_balanced_nonscalar_holonomy_witness :
   · intro h0
     have h01 := congrFun (congrFun h0 0) 1
     rw [hbr.1, hXU.2.1, hXU.2.2, hXV.2.1, hXV.2.2, hW1, hW2] at h01
-    dsimp only [dims] at h01; simp only [D, U, V, Matrix.sub_apply, Matrix.add_apply,
-      Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, Matrix.zero_apply,
-      Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue] at h01
+    simp [dims, D, U, V, Matrix.mul_apply, Matrix.transpose_apply] at h01
     norm_num at h01
   · intro h0
     have h01 := congrFun (congrFun h0 0) 1
     rw [hbr.2.1, hXU.1, hXU.2.2, hXV.1, hXV.2.2, hW0, hW1, hW2] at h01
-    dsimp only [dims] at h01; simp only [D, U, V, Matrix.sub_apply, Matrix.add_apply,
-      Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, Matrix.zero_apply,
-      Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue] at h01
+    simp [dims, D, U, V, Matrix.mul_apply, Matrix.transpose_apply] at h01
     norm_num at h01
   · intro h0
     have h10 := congrFun (congrFun h0 1) 0
     rw [hbr.2.2, hXU.1, hXU.2.1, hXV.1, hXV.2.1, hW0, hW1, hW2] at h10
-    dsimp only [dims] at h10; simp only [D, U, V, Matrix.sub_apply, Matrix.add_apply,
-      Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, Matrix.zero_apply,
-      Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue] at h10
+    simp [dims, D, U, V, Matrix.mul_apply, Matrix.transpose_apply] at h10
     norm_num at h10
   · intro h0
     have h01 := congrFun (congrFun h0 0) 1
@@ -1628,13 +1586,11 @@ theorem deep3_balanced_distinct_O2_witness :
   have hW0 : W ⟨0, by decide⟩ = D := rfl
   have hW1 : W ⟨1, by decide⟩ = D := rfl
   have hW2 : W ⟨2, by decide⟩ = D := rfl
-  have hM0 : M 0 = Matrix.of ![![0, -16 / 7], ![16 / 7, 0]] := rfl
-  have hM1 : M 1 = Matrix.of ![![0, -12 / 7], ![12 / 7, 0]] := rfl
+  have hM0 : M ⟨0, by decide⟩ = Matrix.of ![![0, -16 / 7], ![16 / 7, 0]] := rfl
+  have hM1 : M ⟨1, by decide⟩ = Matrix.of ![![0, -12 / 7], ![12 / 7, 0]] := rfl
   have hbal : ∀ j : Fin 2, deepImbalance W j = 0 := by
     intro j; ext a b; dsimp only [dims] at a b ⊢; fin_cases j <;> fin_cases a <;> fin_cases b <;>
-      simp only [W, D, deepImbalance, Matrix.sub_apply, Matrix.mul_apply, Matrix.transpose_apply,
-        Matrix.of_apply, Matrix.zero_apply, Fin.sum_univ_two, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Fin.isValue] <;> norm_num
+      simp [W, D, deepImbalance, Matrix.mul_apply, Matrix.transpose_apply]
   have hbr := deepHorizLieBracket_L3_eq W U V
   have hXU := deepHorizStep_L3_eq W U
   have hXV := deepHorizStep_L3_eq W V
@@ -1648,31 +1604,23 @@ theorem deep3_balanced_distinct_O2_witness :
       rw [hbr.1, hXU.2.1, hXU.2.2, hXV.2.1, hXV.2.2, Pi.add_apply, hZ.1, hXQ.1,
         hW0, hW1, hW2, hM0]
       dsimp only [dims] at a b ⊢; fin_cases a <;> fin_cases b <;>
-        simp only [D, U, V, Q, Matrix.add_apply, Matrix.sub_apply, Matrix.neg_apply,
-          Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, Fin.sum_univ_two,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue] <;> norm_num
+        simp [D, U, V, Q, Matrix.mul_apply, Matrix.transpose_apply] <;> norm_num
     · change deepHorizLieBracket W U V ⟨1, by decide⟩ a b =
         (deepGaugeVec W M + deepHorizStep W Q) ⟨1, by decide⟩ a b
       rw [hbr.2.1, hXU.1, hXU.2.2, hXV.1, hXV.2.2, Pi.add_apply, hZ.2.1, hXQ.2.1,
         hW0, hW1, hW2, hM0, hM1]
       dsimp only [dims] at a b ⊢; fin_cases a <;> fin_cases b <;>
-        simp only [D, U, V, Q, Matrix.add_apply, Matrix.sub_apply, Matrix.mul_apply,
-          Matrix.transpose_apply, Matrix.of_apply, Fin.sum_univ_two, Matrix.cons_val_zero,
-          Matrix.cons_val_one, Fin.isValue] <;> norm_num
+        simp [D, U, V, Q, Matrix.mul_apply, Matrix.transpose_apply] <;> norm_num
     · change deepHorizLieBracket W U V ⟨2, by decide⟩ a b =
         (deepGaugeVec W M + deepHorizStep W Q) ⟨2, by decide⟩ a b
       rw [hbr.2.2, hXU.1, hXU.2.1, hXV.1, hXV.2.1, Pi.add_apply, hZ.2.2, hXQ.2.2,
         hW0, hW1, hW2, hM1]
       dsimp only [dims] at a b ⊢; fin_cases a <;> fin_cases b <;>
-        simp only [D, U, V, Q, Matrix.add_apply, Matrix.sub_apply, Matrix.mul_apply,
-          Matrix.transpose_apply, Matrix.of_apply, Fin.sum_univ_two, Matrix.cons_val_zero,
-          Matrix.cons_val_one, Fin.isValue] <;> norm_num
+        simp [D, U, V, Q, Matrix.mul_apply, Matrix.transpose_apply] <;> norm_num
   have hL : ∀ k : Fin 3, k.val < 2 → IsUnit (W k * (W k)ᵀ) := by
     intro k _; apply isUnit_2x2_of_det_ne_zero
     dsimp only [dims]; fin_cases k <;>
-      simp only [W, D, Matrix.det_fin_two, Matrix.mul_apply, Matrix.transpose_apply,
-        Matrix.of_apply, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Fin.isValue] <;> norm_num
+      simp [W, D, Matrix.det_fin_two, Matrix.mul_apply, Matrix.transpose_apply] <;> norm_num
   have hsym0 : gaugeSymPart M = 0 :=
     ((deep_lyapunov_and_balanced_of_fullRank W U V Q M hdecomp).2.2 (fun _ => 0)
       (fun j => by simp [hbal j])).2.2.1 hL
@@ -1702,13 +1650,11 @@ theorem deep3_balanced_nonzero_scalar_witness :
   have hW0 : W ⟨0, by decide⟩ = (2 : ℝ) • I2 := rfl
   have hW1 : W ⟨1, by decide⟩ = I2 := rfl
   have hW2 : W ⟨2, by decide⟩ = I2 := rfl
-  have hM0 : M 0 = Matrix.of ![![0, -4 / 3], ![4 / 3, 0]] := rfl
-  have hM1 : M 1 = Matrix.of ![![0, -8 / 3], ![8 / 3, 0]] := rfl
+  have hM0 : M ⟨0, by decide⟩ = Matrix.of ![![0, -4 / 3], ![4 / 3, 0]] := rfl
+  have hM1 : M ⟨1, by decide⟩ = Matrix.of ![![0, -8 / 3], ![8 / 3, 0]] := rfl
   have hbal : ∀ j : Fin 2, deepImbalance W j = c j • I2 := by
     intro j; ext a b; dsimp only [dims] at a b ⊢; fin_cases j <;> fin_cases a <;> fin_cases b <;>
-      simp only [W, c, I2, deepImbalance, Matrix.sub_apply, Matrix.mul_apply, Matrix.transpose_apply,
-        Matrix.one_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Fin.isValue] <;> norm_num
+      simp [W, c, I2, deepImbalance, Matrix.mul_apply, Matrix.transpose_apply] <;> norm_num
   have hbr := deepHorizLieBracket_L3_eq W U V
   have hXU := deepHorizStep_L3_eq W U
   have hXV := deepHorizStep_L3_eq W V
@@ -1722,34 +1668,23 @@ theorem deep3_balanced_nonzero_scalar_witness :
       rw [hbr.1, hXU.2.1, hXU.2.2, hXV.2.1, hXV.2.2, Pi.add_apply, hZ.1, hXQ.1,
         hW0, hW1, hW2, hM0]
       dsimp only [dims] at a b ⊢; fin_cases a <;> fin_cases b <;>
-        simp only [I2, U, V, Q, Matrix.add_apply, Matrix.sub_apply, Matrix.neg_apply,
-          Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply, Matrix.of_apply,
-          Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two, Matrix.cons_val_zero,
-          Matrix.cons_val_one, Fin.isValue] <;> norm_num
+        simp [I2, U, V, Q, Matrix.mul_apply, Matrix.transpose_apply] <;> norm_num
     · change deepHorizLieBracket W U V ⟨1, by decide⟩ a b =
         (deepGaugeVec W M + deepHorizStep W Q) ⟨1, by decide⟩ a b
       rw [hbr.2.1, hXU.1, hXU.2.2, hXV.1, hXV.2.2, Pi.add_apply, hZ.2.1, hXQ.2.1,
         hW0, hW1, hW2, hM0, hM1]
       dsimp only [dims] at a b ⊢; fin_cases a <;> fin_cases b <;>
-        simp only [I2, U, V, Q, Matrix.add_apply, Matrix.sub_apply, Matrix.mul_apply,
-          Matrix.transpose_apply, Matrix.one_apply, Matrix.of_apply, Matrix.smul_apply,
-          smul_eq_mul, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Fin.isValue] <;> norm_num
+        simp [I2, U, V, Q, Matrix.mul_apply, Matrix.transpose_apply] <;> norm_num
     · change deepHorizLieBracket W U V ⟨2, by decide⟩ a b =
         (deepGaugeVec W M + deepHorizStep W Q) ⟨2, by decide⟩ a b
       rw [hbr.2.2, hXU.1, hXU.2.1, hXV.1, hXV.2.1, Pi.add_apply, hZ.2.2, hXQ.2.2,
         hW0, hW1, hW2, hM1]
       dsimp only [dims] at a b ⊢; fin_cases a <;> fin_cases b <;>
-        simp only [I2, U, V, Q, Matrix.add_apply, Matrix.sub_apply, Matrix.mul_apply,
-          Matrix.transpose_apply, Matrix.one_apply, Matrix.of_apply, Matrix.smul_apply,
-          smul_eq_mul, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Fin.isValue] <;> norm_num
+        simp [I2, U, V, Q, Matrix.mul_apply, Matrix.transpose_apply] <;> norm_num
   have hL : ∀ k : Fin 3, k.val < 2 → IsUnit (W k * (W k)ᵀ) := by
     intro k _; apply isUnit_2x2_of_det_ne_zero
     dsimp only [dims]; fin_cases k <;>
-      simp only [W, I2, Matrix.det_fin_two, Matrix.mul_apply, Matrix.transpose_apply,
-        Matrix.one_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Fin.isValue] <;> norm_num
+      simp [W, I2, Matrix.det_fin_two, Matrix.mul_apply, Matrix.transpose_apply] <;> norm_num
   have hsym0 : gaugeSymPart M = 0 :=
     ((deep_lyapunov_and_balanced_of_fullRank W U V Q M hdecomp).2.2 c hbal).2.2.1 hL
   refine ⟨hbal, hdecomp, hsym0, ?_⟩
@@ -1785,13 +1720,11 @@ theorem deep3_unbalanced_propagates_holonomy_witness :
   have hW0 : W ⟨0, by decide⟩ = D := rfl
   have hW1 : W ⟨1, by decide⟩ = I2 := rfl
   have hW2 : W ⟨2, by decide⟩ = I2 := rfl
-  have hM0 : M 0 = Matrix.of ![![0, -4], ![4 / 3, 0]] := rfl
-  have hM1 : M 1 = Matrix.of ![![0, -5], ![11 / 3, 0]] := rfl
+  have hM0 : M ⟨0, by decide⟩ = Matrix.of ![![0, -4], ![4 / 3, 0]] := rfl
+  have hM1 : M ⟨1, by decide⟩ = Matrix.of ![![0, -5], ![11 / 3, 0]] := rfl
   have hC0 : deepImbalance W 0 = Matrix.of ![![3, 0], ![0, 0]] := by
     ext a b; dsimp only [dims] at a b ⊢; fin_cases a <;> fin_cases b <;>
-      simp only [W, D, I2, deepImbalance, Matrix.sub_apply, Matrix.mul_apply, Matrix.transpose_apply,
-        Matrix.one_apply, Matrix.of_apply, Fin.sum_univ_two, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Fin.isValue] <;> norm_num
+      simp [W, D, I2, deepImbalance, Matrix.mul_apply, Matrix.transpose_apply] <;> norm_num
   have hC1 : deepImbalance W 1 = 0 := by
     ext a b; fin_cases a <;> fin_cases b <;>
       simp [W, I2, deepImbalance]
@@ -1808,25 +1741,19 @@ theorem deep3_unbalanced_propagates_holonomy_witness :
       rw [hbr.1, hXU.2.1, hXU.2.2, hXV.2.1, hXV.2.2, Pi.add_apply, hZ.1, hXQ.1,
         hW0, hW1, hW2, hM0]
       dsimp only [dims] at a b ⊢; fin_cases a <;> fin_cases b <;>
-        simp only [D, I2, U, V, Q, Matrix.add_apply, Matrix.sub_apply, Matrix.neg_apply,
-          Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply, Matrix.of_apply,
-          Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue] <;> norm_num
+        simp [D, I2, U, V, Q, Matrix.mul_apply, Matrix.transpose_apply] <;> norm_num
     · change deepHorizLieBracket W U V ⟨1, by decide⟩ a b =
         (deepGaugeVec W M + deepHorizStep W Q) ⟨1, by decide⟩ a b
       rw [hbr.2.1, hXU.1, hXU.2.2, hXV.1, hXV.2.2, Pi.add_apply, hZ.2.1, hXQ.2.1,
         hW0, hW1, hW2, hM0, hM1]
       dsimp only [dims] at a b ⊢; fin_cases a <;> fin_cases b <;>
-        simp only [D, I2, U, V, Q, Matrix.add_apply, Matrix.sub_apply, Matrix.mul_apply,
-          Matrix.transpose_apply, Matrix.one_apply, Matrix.of_apply, Fin.sum_univ_two,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue] <;> norm_num
+        simp [D, I2, U, V, Q, Matrix.mul_apply, Matrix.transpose_apply] <;> norm_num
     · change deepHorizLieBracket W U V ⟨2, by decide⟩ a b =
         (deepGaugeVec W M + deepHorizStep W Q) ⟨2, by decide⟩ a b
       rw [hbr.2.2, hXU.1, hXU.2.1, hXV.1, hXV.2.1, Pi.add_apply, hZ.2.2, hXQ.2.2,
         hW0, hW1, hW2, hM1]
       dsimp only [dims] at a b ⊢; fin_cases a <;> fin_cases b <;>
-        simp only [D, I2, U, V, Q, Matrix.add_apply, Matrix.sub_apply, Matrix.mul_apply,
-          Matrix.transpose_apply, Matrix.one_apply, Matrix.of_apply, Fin.sum_univ_two,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue] <;> norm_num
+        simp [D, I2, U, V, Q, Matrix.mul_apply, Matrix.transpose_apply] <;> norm_num
   have hlyap := (deep_lyapunov_and_balanced_of_fullRank W U V Q M hdecomp).2.1
   refine ⟨hC0, hC1, hdecomp, hlyap, ?_, ?_⟩
   · intro h0
