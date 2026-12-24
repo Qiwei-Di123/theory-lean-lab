@@ -18,6 +18,7 @@
 | **E02** | 离散 SGD 与 Mini-Batch BCH 垂直漂移 | 🟢 已验真 | `MINOR_DIFF` | `E02MiniBatchBCH.lean` |
 | **E03** | 完整 Pre-Norm Transformer Block（守恒律 vs. QK-Norm 径向纤维 vs. SiLU 和乐） | 🟢 已验真 | `MINOR_DIFF` | `E03TransformerBlock.lean` |
 | **E04** | 真实训练破缺：权重衰减平衡律、差异学习率、旋转平衡 `r_* ∝ (η/λ)^{1/4}` 与 `ε>0` RMSNorm 泄漏 | 🟢 已验真 | `MINOR_DIFF` | `E04WeightDecayAndEps.lean` |
+| **E05** | 任意深度 $L$ 层线性网络：相邻不平衡度守恒、WD/差异学习率与平衡态 Gram 幂封闭 ODE | 🟢 已验真 | `MINOR_DIFF` | `E05DeepLinear.lean` |
 
 ---
 
@@ -458,4 +459,43 @@
   3. 平滑 `RMSNorm_ε` 泄漏与收敛：`contDiff_rmsNormEps`, `fderiv_rmsNormEps_rad`, `rmsNormEps_leakage_bounds`, `tendsto_rmsNormEps_zero`, `inner_rad_horizField_rmsNormEps`, `hasDerivAt_norm_sq_W_rmsNormEps`, `rmsNormEps_radial_leakage_witness`。
 - **Kernel 公理核查**：`check_integrity.py` 通过（12 个文件，0 `sorry`，0 自定义公理）；CI job `159224196794` 对全库 **232 条定理/引理**执行 `#print axioms`，**0 条依赖非标准公理**（全部 ⊆ `[propext, Classical.choice, Quot.sound]`，`sorryAx` 为 `False`）。
 - **与原推导有无缩水**：评定为 `MINOR_DIFF`（全部 4 大工程机制精确闭环，无隐式弱化；已诚实标注单射线方向固定、单步回复非无过冲、`t=0` 反例与 `ContDiff ℝ 2`）。
+
+---
+
+## 2026-12-24 · E05 验真卡片：任意深度 $L$ 层线性网络（相邻平衡守恒、WD/差异学习率与 Gram 幂封闭 ODE）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（31 条公开定理/引理 0 `sorry`、0 自定义公理，将 C01/E04 全面推广至任意深度 $L$ 与任意矩形宽度；诚实标注了未形式化 PSD 矩阵 $L$ 次方根 $(PP^\top)^{1/L}$、差异学习率反例仅测 $t=0$ 单元素与单边界正交规范）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E05DeepLinear.lean`（commit `798529c`，CI run `51542536781` / job `159294693654`）
+
+### 一句话白话
+把两层矩阵分解 $W_2 W_1$ 推广到**任意深度 $L$、任意宽度的线性网络 $\Phi(W) = W_{L-1}\cdots W_0$** 后，几何结构不仅没崩塌，反而漂亮地逐层串联起来：① 梯度流下，全部 $L - 1$ 个相邻边界的不平衡矩阵 $C_j = W_j W_j^\top - W_{j+1}^\top W_{j+1}$ **同时精确守恒**（无需满秩或方阵）；② 各向同性权重衰减以 $e^{-2\lambda t}$ 把所有边界同步拉向平衡态，而分层差异学习率 $\eta_k$ 精确守恒加权量 $\eta_{j+1} W_j W_j^\top - \eta_j W_{j+1}^\top W_{j+1}$；③ 一旦全部边界平衡（$C_j \equiv 0$），中间隐藏层全部“隐身”，端到端矩阵 $P = \Phi(W)$ 严格服从 Arora-Cohen-Hazan 封闭动力学 $\dot P = \sum_{k=0}^{L-1} G_L^{L-1-k} U G_R^k$ 且满足 Gram 幂律 $P P^\top = G_L^L,\; P^\top P = G_R^L$，标量 NTK 缩放率变成 $L\,p^{2 - 2/L}$（越深、在 $|p|>1$ 时加速度越陡，正是深度线性网络隐式加速与鞍点逃逸的几何根源！）。
+
+### 成立前提（以及被 Lean 逼出来的隐藏假设与边界）
+1. **任意深度与任意矩形宽度（零满秩/零方阵假设）**：`dims : ℕ → ℕ` 允许各层维度完全不同（甚至为 0），代数恒等式（伴随算子、`Ċ_j = 0`、正交规范共轭、Gram 幂律、封闭切向量与平衡 NTK）对**任意交换环 $R$** 都成立！连续时间定理（`deepImbalance_const_of_horizFlow_open`、`deepImbalance_exp_decay_weightDecay_open`、`deepRescaledImbalance_const_diffLR_open`、`hasDerivAt_deepRealize_balanced_entry`）只需任意开连通区间 $s \subseteq \mathbb{R}$ 与任意时变 costate $U(t)$（不要求 $U(t)$ 连续或常值）。
+2. **诚实披露的 3 处 `MINOR_DIFF`**：
+   - **未消去外层 Gram 矩阵的分数幂**：Lean 精确证出 `Ṗ = ∑_{k=0}^{m} G_L^{m-k} U G_R^k` 以及多项式约束 `G_L^L = P Pᵀ`、`G_R^L = Pᵀ P`（在实半正定情形由唯一 $L$ 次根决定），但没有形式化半正定矩阵分数幂 $(PP^\top)^{1/L}$ 来在语法上彻底消去 `W_0, W_m`（正因如此，定理反而对任意交换环都成立）。
+   - **差异学习率反例为瞬时单元素检验**：`deep3_diffLR_breaks_imbalance` 严格证明了在 $t=0$、$W_k(t) = (1+\eta_k t) I_2$ 处 `C_0` 的 `(0, 0)` 元素导数为 `-2`（注：文件头注释泛写了 `Ċ_0(0) = -2 I₂ ≠ 0`），并未求解完整非线性 ODE。
+   - **单边界规范不变性与风格警告**：`orthogonal_gauge_pair_invariance` 针对单个内部边界 $j$（沿全部 $L-1$ 个边界复合即得 $\prod O(d_j)$ 规范群）；另外 `deep3_balanced_witness` 中有 9 条无害的策略风格 linter 警告（多余 `norm_num` / `<;>` 提示），不影响任何证明严格性。
+
+### 极简具体例子（已写进 Lean 的 3 层稠密非对角矩阵正例与两个反例）
+1. **3 层稠密平衡正例（`deep3_balanced_witness`）**：取 $D = \operatorname{diag}(2, 1)$ 与 3-4-5 正交旋转 $Q = \frac{1}{5}\begin{pmatrix}3 & -4 \\ 4 & 3\end{pmatrix}$，令：
+   $$W_0 = D, \qquad W_1 = Q D = \frac{1}{5}\begin{pmatrix}6 & -4 \\ 8 & 3\end{pmatrix}, \qquad W_2 = D Q^\top = \frac{1}{5}\begin{pmatrix}6 & 8 \\ -4 & 3\end{pmatrix}.$$
+   尽管 $W_1, W_2$ 稠密非对角，由于 $Q^\top Q = I_2$，两个内部不平衡度仍精确归零：$C_0 = D^2 - D^2 = 0$、$C_1 = Q D^2 Q^\top - Q D^2 Q^\top = 0$！
+   - 端到端矩阵：$P = W_2 W_1 W_0 = D^3 = \operatorname{diag}(8, 1)$；外层 Gram：$G_L = G_R = \operatorname{diag}(4, 1)$，满足 $P P^\top = \operatorname{diag}(64, 1) = G_L^3$！
+   - 取 $U = \begin{pmatrix}1 & 1 \\ 0 & 0\end{pmatrix}$，封闭公式逐项相加：
+     $$\dot P = G_L^2 U + G_L U G_R + U G_R^2 = \begin{pmatrix}16 & 16 \\ 0 & 0\end{pmatrix} + \begin{pmatrix}16 & 4 \\ 0 & 0\end{pmatrix} + \begin{pmatrix}16 & 1 \\ 0 & 0\end{pmatrix} = \begin{pmatrix}48 & 21 \\ 0 & 0\end{pmatrix}.$$
+     故 $\dot P_{0,1} = \mathbf{21}$，平衡 NTK $K^{(2)}(U, U) = \langle U, \dot P\rangle_F = 48 + 21 = \mathbf{69 > 0}$！
+2. **标量深度加速规律（`deep_scalar_balanced_ntk`）**：$L$ 层全为 $r > 0$ 时，$p = r^L$，$K^{(2)}(1, 1) = L\,r^{2(L-1)} = L\,p^{2 - 2/L}$（$L=1$ 时退化为常数 `1`；$L=2$ 时为 `2p`；$L\to\infty$ 时趋近 $L\,p^2$！）。
+3. **失衡破缺反例（`deep3_unbalanced_breaks_gram_law`）**：把 $W_1$ 放大 2 倍后，$C_0 = \operatorname{diag}(-12, -3) \neq 0$，导致 $P P^\top = \operatorname{diag}(256, 4) \neq \operatorname{diag}(64, 1) = G_L^3$——**精确平衡确实是 Gram 幂律的必要条件！**
+4. **差异学习率破缺反例（`deep3_diffLR_breaks_imbalance`）**：取 $\eta = (1, 2, 1)$、$W_k(0) = U = I_2$，虽然初始完全平衡，但 $\dot C_0(0)_{0,0} = (1-2)\cdot 2 = \mathbf{-2 \neq 0}$！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E05DeepLinear.lean` **31 条公开定理/引理**，0 `sorry`、0 自定义公理、2489 jobs 构建成功）：
+  1. 任意深度前缀/后缀乘积与导数：`prefixProd_zero/succ/last`, `suffixProd_self/step/mul_prefixProd`, `deepRealize_adjoint`, `hasDerivAt_deepRealize_entry`；
+  2. 相邻不平衡守恒、WD 指数衰减、差异学习率与正交规范：`deepImbalance_transpose`, `deepHorizStep_mul_transpose_eq`, `deepImbalance_tangent_deriv_eq_zero`, `hasDerivAt_deepImbalance_entry_eq_zero`, `deepImbalance_const_of_horizFlow_open`, `hasDerivAt_deepImbalance_weightDecay`, `deepImbalance_exp_decay_weightDecay_open`, `hasDerivAt_deepRescaledImbalance_eq_zero`, `deepRescaledImbalance_const_diffLR_open`, `hasDerivAt_deepImbalance_diffLR`, `orthogonal_gauge_pair_invariance`；
+  3. 平衡 Gram 幂律与 Arora-Cohen-Hazan 封闭 ODE：`prefixProd_gram_left/right_balanced`, `suffixProd_gram_left/right_balanced`, `deepRealize_gram_powers_balanced`, `deepE2E_tangent_balanced`, `hasDerivAt_deepRealize_balanced_entry`, `deepNTK2_balanced_eq`；
+  4. 标量缩放、正例与反例：`deep_scalar_balanced_ntk`, `deep3_balanced_witness`, `deep3_unbalanced_breaks_gram_law`, `deep3_diffLR_breaks_imbalance`。
+- **Kernel 公理核查**：`check_integrity.py` 通过（13 个文件，0 `sorry`，0 自定义公理）；CI job `159294693654` 对全库 **264 条定理/引理**执行 `#print axioms`（263 条标准 + 1 条零公理 `toolchain_ready`），**0 条依赖非标准公理**（全部 ⊆ `[propext, Classical.choice, Quot.sound]`，`sorryAx` 为 `False`）。
+- **与原推导有无缩水**：评定为 `MINOR_DIFF`（全部核心代数、微积分、Gram 幂律与 3 层正反见证均 100% 锁死，仅诚实标注 PSD $L$ 次根、瞬时反例与单边界规范范围）。下一步立即攻关 **E06（星形开集上的 Poincaré 逆引理：把 C06 / Prop 3 彻底闭合为双向充要定理 `iff`！）**。
+
 
