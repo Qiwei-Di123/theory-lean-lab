@@ -837,13 +837,15 @@ theorem annulus_codazzi_pd_no_global_hessian :
     fun t => (-2 * Real.sin t) • stdE 0 + (2 * Real.cos t) • stdE 1
   have hγ_d : ∀ t : ℝ, HasDerivAt γ (γ' t) t := by
     intro t
-    have h0 : HasDerivAt (fun s : ℝ => (2 * Real.cos s) • stdE 0) ((-2 * Real.sin t) • stdE 0) t := by
+    have h0 : HasDerivAt (fun s : ℝ => (2 * Real.cos s) • stdE (N := 2) 0)
+        ((-2 * Real.sin t) • stdE (N := 2) 0) t := by
       have hc := (Real.hasDerivAt_cos t).const_mul 2
-      refine (hc.smul_const (stdE 0)).congr_deriv ?_
+      refine (hc.smul_const (stdE (N := 2) 0)).congr_deriv ?_
       congr 1; ring
-    have h1 : HasDerivAt (fun s : ℝ => (2 * Real.sin s) • stdE 1) ((2 * Real.cos t) • stdE 1) t :=
-      ((Real.hasDerivAt_sin t).const_mul 2).smul_const (stdE 1)
-    exact h0.add h1
+    have h1 : HasDerivAt (fun s : ℝ => (2 * Real.sin s) • stdE (N := 2) 1)
+        ((2 * Real.cos t) • stdE (N := 2) 1) t :=
+      ((Real.hasDerivAt_sin t).const_mul 2).smul_const (stdE (N := 2) 1)
+    exact (h0.add h1).congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ => rfl)
   have hγ_coords : ∀ t : ℝ, γ t 0 = 2 * Real.cos t ∧ γ t 1 = 2 * Real.sin t := fun t => by
     simp [γ, stdE]
   have hγ'_coords : ∀ t : ℝ, γ' t 0 = -2 * Real.sin t ∧ γ' t 1 = 2 * Real.cos t := fun t => by
