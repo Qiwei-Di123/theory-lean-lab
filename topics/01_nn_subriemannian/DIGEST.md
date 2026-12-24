@@ -10,7 +10,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **C01** | $W_2 W_1$ 梯度流下不平衡度 $C = W_1 W_1^\top - W_2^\top W_2$ 守恒 | 🟢 已验真 | `MATCHES` | `C01MatrixFactorization.lean` |
 | **C02** | $W_2 W_1$ 精确 Lyapunov 方程与平衡态 $O(r)$ 规范对称三分法 | 🟢 已验真 | `MINOR_DIFF` | `C02LyapunovHolonomy.lean` |
-| **C03** | RMSNorm / 0-齐次径向纤维定理（连续流无法改变权重范数） | ⚪ 待验证 | - | - |
+| **C03** | RMSNorm / 0-齐次径向纤维定理（连续流无法改变权重范数） | 🟢 已验真 | `MATCHES` | `C03RadialFiber.lean` |
 | **C04** | Prop 1：函数空间封闭性 $\iff S_\theta^+ \equiv 0$ | ⚪ 待验证 | - | - |
 | **C05** | Prop 2：水平曲率与二阶特征学习 $\langle S^+, S^- \rangle \neq 0$ | ⚪ 待验证 | - | - |
 | **C06** | Prop 3：Mirror Descent 静态势函数存在性障碍 | ⚪ 待验证 | - | - |
@@ -106,3 +106,42 @@
   5. `unbalanced_holonomy_non_skew_witness`（非平凡 $M_s \neq 0$ 正例）与 `rank_deficient_non_gauge_counterexample`（秩亏缺反例）。
 - **Kernel 公理核查**：CI 新增自动扫描全库定理执行 `#print axioms`，全部定理仅依赖 `[propext, Classical.choice, Quot.sound]`（部分纯代数引理甚至不含 `Classical.choice`）。
 - **与原推导有无缩水**：评定为 `MINOR_DIFF`（无核心缩水，反倒把原推导里没写明的两个正则前提——满秩与 $c\neq 0$ / `IsUnit G`——全部显式拎出来并给出反例）。下一步进入 **C03**（RMSNorm / 0-齐次径向纤维定理）！
+
+---
+
+## 2026-12-23 · C03 验真卡片：RMSNorm / 0-齐次径向纤维定理
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（核心定理零缩水，且同步建成通用次黎曼微积分底座 `SubmersionBase.lean`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/SubmersionBase.lean` & `TheoryLab/NNSubRiemannian/C03RadialFiber.lean`（commit `d0a0475`，CI run `51464014777`）
+
+### 一句话白话
+只要网络对某块权重 $W$ 满足“等比缩放输出不变”（0-齐次性，例如不带 $\varepsilon$ 的 RMSNorm / LayerNorm），那么径向方向 $V_{\text{rad}} = (W, 0)$ 就是纯粹的垂直纤维方向（连续梯度流永远改不动 $\|W\|^2$）；更惊人的是，它在二阶耦合张量上的投影**精确分离**：对称部分永远等于 $-K_W^{(2)}$（曲率严格向球心内弯），而反对称和乐部分**永远精确为 0**（走闭环产生的特征和乐绝不会沿着径向缩放方向溜走）！
+
+### 成立前提（以及被 Lean 显式写死的条件）
+1. **有限维欧氏空间分解**：参数 $\theta = (W, \theta_{\text{rest}}) \in \mathbb{R}^{d_W} \times \mathbb{R}^{d_R}$，`dW, dR` 为任意有限类型，输出 $F$ 为任意实内积空间（不必有限维）。
+2. **Euler 定理与范数守恒只需弱条件**：`euler_zero_homog` 和 `hasDerivAt_norm_sq_W_eq_zero` 仅需在当前点 $\theta$ 可微（`DifferentiableAt ℝ Φ θ`）且沿该射线满足 0-齐次性 $\Phi(tW, \theta_{\text{rest}}) = \Phi(W, \theta_{\text{rest}})$（$t > 0$）。全局守恒 `norm_sq_W_const_of_horizFlow_open` 适用于任意开连通区间及任意时变损失梯度 $u(t)$。
+3. **二阶耦合恒等式显式写出 2 个前提**：
+   - **局部 $C^2$ 正则性**（`ContDiffAt ℝ 2 Φ θ`）：用于保证 $X_a$ 可微及 Schwarz Hessian 对称性；这自然排除了 RMSNorm 的原点奇点 $W = 0$，无需全局 $C^2$。
+   - **全局 0-齐次性**（`∀ c > 0, ∀ x, Φ (scaleW c x) = Φ x`）：Lean 中证明 `horizField_scaleW`（即 $\nabla_W h_a$ 是 $(-1)$-齐次）时采用了全局假设（实际上局部邻域齐次即可）；另外注意真实工程里的 RMSNorm 含有平滑项 $\varepsilon > 0$（$\sqrt{\|w\|^2/d + \varepsilon}$），这会轻微打破精确 0-齐次性，引入 $O(\varepsilon / \|w\|^2)$ 的径向泄漏。
+4. **审阅细节备注（诚实披露）**：具象正例 `rmsnorm_radial_witness` 的文件注释提到 `= -1 < 0`，但定理类型本身以符号形式锁死了 `⟨V_rad, S⁺(e₂, e₂)⟩ = -ntk2W rmsNormToy θ₀ e₂ e₂` 与 `⟨V_rad, S⁻(e₁, e₂)⟩ = 0`，并未在 Lean 断言中额外求值 `ntk2W = 1`（下面例子已手算验核为 `1`）。
+
+### 极简具体例子（$\mathbb{R}^2 \times \mathbb{R} \to \mathbb{R}^2$ 的 RMSNorm 玩具模型）
+取 $\Phi(w_1, w_2, r) = \frac{r}{\|w\|}(w_1, w_2)$（正是 Lean 中 `rmsnorm_radial_witness` 的 `rmsNormToy`；Lean 利用除零约定 $r/0 \cdot 0 = 0$ 在原点也保持形式 0-齐次），在点 $\theta_0 = (w, r) = ((1, 0), 1)$ 处计算：
+- **水平梯度场**：对 $e_1 = (1, 0)$，有 $X_{e_1}(\theta_0) = ((0, 0), 1)$（只能改增益 $r$），所以 $\nabla_W h_{e_1} = (0, 0)$；对 $e_2 = (0, 1)$，有 $X_{e_2}(\theta_0) = ((0, 1), 0)$（只能沿单位圆切向转 $w_2$），所以 $\nabla_W h_{e_2} = (0, 1)$。
+- **垂直纤维与径向向量**：$V_{\text{rad}} = ((1, 0), 0)$ 同时正交于 $X_{e_1}, X_{e_2}$，且 $V_{\theta_0} = \operatorname{span}\{V_{\text{rad}}\}$。
+- **核值**：$K_W^{(2)}(e_2, e_2) = \|(0, 1)\|^2 = 1$，$K_W^{(2)}(e_1, e_1) = K_W^{(2)}(e_1, e_2) = 0$。
+- **二阶耦合张量**：沿切向 $X_{e_2} = ((0, 1), 0)$ 对 $X_{e_2}$ 求导得 $(\nabla^2 h_{e_2})X_{e_2} = ((-1, 0), 1)$，向 $V_{\theta_0}$ 投影杀掉 $r$ 分量后剩下 $S^+(e_2, e_2) = ((-1, 0), 0) = -V_{\text{rad}}$！因此：
+  $$\langle V_{\text{rad}}, S^+(e_2, e_2) \rangle = -1 = -K_W^{(2)}(e_2, e_2)!$$
+  几何直觉一目了然：切向运动在二阶上会向单位圆**内部弯曲**（法向加速度 $-V_{\text{rad}}$），正是它导致**离散 SGD 每一步都在把权重范数 $\|W\|$ 往外推膨胀**（结合后续 C04 即知 $L_{V_{\text{rad}}} K^{(2)} = 2\langle V_{\text{rad}}, S^+ \rangle = -2 K_W^{(2)}$：权重越长，等效学习率/NTK 越弱）！
+- **反对称和乐部分**：$S(e_1, e_2) = P_V((0, -1), 0) = 0$、$S(e_2, e_1) = P_V((0, 1), 0) = 0$，故 $S^-(e_1, e_2) = 0$，$\langle V_{\text{rad}}, S^-(e_1, e_2) \rangle = 0$。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`SubmersionBase.lean` 10 条 + `C03RadialFiber.lean` 18 条，共 28 条新定理/引理，0 `sorry`、0 警告、2479 jobs 构建成功）：
+  1. `SubmersionBase.lean` 完整建立通用底座：`scalarFun`, `horizField`, `ntk2`, `vertSpace`, `vertProj`, `vertCoupling`, `vertCouplingPlus`, `vertCouplingMinus`，并用 `ContDiffAt ℝ 2` 严格推出伴随关系 `inner_horizField_eq_inner_fderiv` 与 Schwarz Hessian 对称性 `inner_fderiv_gradient_symm`；
+  2. `euler_zero_homog`、`inner_rad_horizField_eq_zero`、`hasDerivAt_norm_sq_W_eq_zero`、`norm_sq_W_const_of_horizFlow_open`：Euler 0-齐次定理与连续梯度流下 $\|W(t)\|^2$ 严格守恒；
+  3. `horizField_scaleW` 与 `fderiv_horizField_rad`：精确 $(-1)$-齐次性与 $(\nabla^2 h_a) V_{\text{rad}} = -\nabla_W h_a$；
+  4. `inner_rad_vertCoupling`、`inner_rad_vertCouplingPlus`（$= -K_W^{(2)}$）与 `inner_rad_vertCouplingMinus`（$= 0$）；
+  5. `rmsnorm_radial_witness`：非平凡 $\mathbb{R}^2 \times \mathbb{R}$ RMSNorm 玩具模型的完整正例验证。
+- **Kernel 公理核查**：`check_integrity.py` 通过（5 个文件，0 `sorry`，0 自定义公理）；CI `#print axioms` 输出上述全部 28 条定理仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 `MATCHES`（核心定理、正负号与系数完全一致，无偷偷弱化或退化特例；额外显式列出了 $C^2$ 局部正则性、全局 0-齐次性假设以及工程 $\varepsilon > 0$ 的边界提醒）。下一步进入 **C04**（Proposition 1：函数空间封闭性 $\iff S_\theta^+ \equiv 0$）！
+
