@@ -1237,12 +1237,21 @@ theorem exists_unique_orth_decomp_deep
   have hinner : ∀ A B : DeepWeights (m + 1) dims ℝ,
       inner ℝ (toE A) (toE B) = deepFrobInner A B := by
     intro A B
-    simp only [toE, LinearMap.coe_mk, AddHom.coe_mk, PiLp.inner_apply, RCLike.inner_apply,
-      RCLike.conj_to_real, Fintype.sum_sigma, Fintype.sum_prod_type, deepFrobInner, frobInner,
-      Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply]
+    rw [PiLp.inner_apply]
+    have hL : (∑ x : ι, inner ℝ (toE A x) (toE B x)) =
+        ∑ x : Σ k : Fin (m + 1), Fin (dims (k.val + 1)) × Fin (dims k.val),
+          B x.1 x.2.1 x.2.2 * A x.1 x.2.1 x.2.2 := by
+      refine Finset.sum_congr rfl fun x _ => ?_
+      simp [toE, RCLike.inner_apply]
+    have hR : deepFrobInner A B =
+        ∑ k : Fin (m + 1), ∑ b : Fin (dims k.val), ∑ a : Fin (dims (k.val + 1)),
+          A k a b * B k a b := by
+      simp [deepFrobInner, frobInner, Matrix.trace, Matrix.diag, Matrix.mul_apply,
+        Matrix.transpose_apply]
+    rw [hL, hR, Fintype.sum_sigma]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => mul_comm _ _
+    rw [Fintype.sum_prod_type, Finset.sum_comm]
+    refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun a _ => mul_comm _ _
   let Hmap : Matrix (Fin (dims (m + 1))) (Fin (dims 0)) ℝ →ₗ[ℝ] EuclideanSpace ℝ ι :=
     { toFun := fun Q => toE (deepHorizStep W Q)
       map_add' := fun U V => by
@@ -1555,9 +1564,9 @@ theorem deep3_balanced_nonscalar_holonomy_witness :
   have hbal : ∀ j : Fin 2, deepImbalance W j = 0 := by
     intro j; fin_cases j <;>
       (change D * Dᵀ - Dᵀ * D = 0
-       dsimp only [D]
+       dsimp only [dims, D]
        simp only [mat2_transpose, mat2_mul, mat2_sub, mat2_zero]
-       exact mat2_of_eq _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+       apply mat2_of_eq <;> norm_num)
   have hbr := deepHorizLieBracket_L3_eq W U V
   have hXU := deepHorizStep_L3_eq W U
   have hXV := deepHorizStep_L3_eq W V
@@ -1568,25 +1577,25 @@ theorem deep3_balanced_nonscalar_holonomy_witness :
     · change deepHorizLieBracket W U V ⟨0, by decide⟩ =
         deepGaugeVec W M ⟨0, by decide⟩ + deepHorizStep W Q ⟨0, by decide⟩
       rw [hbr.1, hXU.2.1, hXU.2.2, hXV.2.1, hXV.2.2, hZ.1, hXQ.1, hW0, hW1, hW2, hM0]
-      dsimp only [D, U, V, Q]
+      dsimp only [dims, D, U, V, Q]
       simp only [mat2_transpose, mat2_mul, mat2_add, mat2_sub, mat2_neg]
-      exact mat2_of_eq _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      apply mat2_of_eq <;> norm_num
     · change deepHorizLieBracket W U V ⟨1, by decide⟩ =
         deepGaugeVec W M ⟨1, by decide⟩ + deepHorizStep W Q ⟨1, by decide⟩
       rw [hbr.2.1, hXU.1, hXU.2.2, hXV.1, hXV.2.2, hZ.2.1, hXQ.2.1, hW0, hW1, hW2, hM0, hM1]
-      dsimp only [D, U, V, Q]
+      dsimp only [dims, D, U, V, Q]
       simp only [mat2_transpose, mat2_mul, mat2_add, mat2_sub, mat2_neg]
-      exact mat2_of_eq _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      apply mat2_of_eq <;> norm_num
     · change deepHorizLieBracket W U V ⟨2, by decide⟩ =
         deepGaugeVec W M ⟨2, by decide⟩ + deepHorizStep W Q ⟨2, by decide⟩
       rw [hbr.2.2, hXU.1, hXU.2.1, hXV.1, hXV.2.1, hZ.2.2, hXQ.2.2, hW0, hW1, hW2, hM1]
-      dsimp only [D, U, V, Q]
+      dsimp only [dims, D, U, V, Q]
       simp only [mat2_transpose, mat2_mul, mat2_add, mat2_sub, mat2_neg]
-      exact mat2_of_eq _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      apply mat2_of_eq <;> norm_num
   have hL : ∀ k : Fin 3, k.val < 2 → IsUnit (W k * (W k)ᵀ) := by
     intro k _; apply isUnit_2x2_of_det_ne_zero
     fin_cases k <;>
-      (change (D * Dᵀ).det ≠ 0; dsimp only [D]
+      (change (D * Dᵀ).det ≠ 0; dsimp only [dims, D]
        simp only [mat2_transpose, mat2_mul, Matrix.det_fin_two, Matrix.of_apply,
          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
        norm_num)
@@ -1596,21 +1605,21 @@ theorem deep3_balanced_nonscalar_holonomy_witness :
   refine ⟨hbal, ⟨?_, ?_, ?_⟩, hdecomp, hsym0, ?_, ?_⟩
   · intro h0
     rw [hbr.1, hXU.2.1, hXU.2.2, hXV.2.1, hXV.2.2, hW1, hW2] at h0
-    dsimp only [D, U, V] at h0
+    dsimp only [dims, D, U, V] at h0
     simp only [mat2_transpose, mat2_mul, mat2_add, mat2_sub, mat2_zero] at h0
     have h01 := congrFun (congrFun h0 0) 1
     change (Matrix.of ![![_, _], ![_, _]]) 0 1 = _ at h01
     norm_num [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at h01
   · intro h0
     rw [hbr.2.1, hXU.1, hXU.2.2, hXV.1, hXV.2.2, hW0, hW1, hW2] at h0
-    dsimp only [D, U, V] at h0
+    dsimp only [dims, D, U, V] at h0
     simp only [mat2_transpose, mat2_mul, mat2_add, mat2_sub, mat2_zero] at h0
     have h01 := congrFun (congrFun h0 0) 1
     change (Matrix.of ![![_, _], ![_, _]]) 0 1 = _ at h01
     norm_num [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at h01
   · intro h0
     rw [hbr.2.2, hXU.1, hXU.2.1, hXV.1, hXV.2.1, hW0, hW1, hW2] at h0
-    dsimp only [D, U, V] at h0
+    dsimp only [dims, D, U, V] at h0
     simp only [mat2_transpose, mat2_mul, mat2_add, mat2_sub, mat2_zero] at h0
     have h10 := congrFun (congrFun h0 1) 0
     change (Matrix.of ![![_, _], ![_, _]]) 1 0 = _ at h10
@@ -1647,9 +1656,9 @@ theorem deep3_balanced_distinct_O2_witness :
   have hbal : ∀ j : Fin 2, deepImbalance W j = 0 := by
     intro j; fin_cases j <;>
       (change D * Dᵀ - Dᵀ * D = 0
-       dsimp only [D]
+       dsimp only [dims, D]
        simp only [mat2_transpose, mat2_mul, mat2_sub, mat2_zero]
-       exact mat2_of_eq _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+       apply mat2_of_eq <;> norm_num)
   have hbr := deepHorizLieBracket_L3_eq W U V
   have hXU := deepHorizStep_L3_eq W U
   have hXV := deepHorizStep_L3_eq W V
@@ -1660,25 +1669,25 @@ theorem deep3_balanced_distinct_O2_witness :
     · change deepHorizLieBracket W U V ⟨0, by decide⟩ =
         deepGaugeVec W M ⟨0, by decide⟩ + deepHorizStep W Q ⟨0, by decide⟩
       rw [hbr.1, hXU.2.1, hXU.2.2, hXV.2.1, hXV.2.2, hZ.1, hXQ.1, hW0, hW1, hW2, hM0]
-      dsimp only [D, U, V, Q]
+      dsimp only [dims, D, U, V, Q]
       simp only [mat2_transpose, mat2_mul, mat2_add, mat2_sub, mat2_neg]
-      exact mat2_of_eq _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      apply mat2_of_eq <;> norm_num
     · change deepHorizLieBracket W U V ⟨1, by decide⟩ =
         deepGaugeVec W M ⟨1, by decide⟩ + deepHorizStep W Q ⟨1, by decide⟩
       rw [hbr.2.1, hXU.1, hXU.2.2, hXV.1, hXV.2.2, hZ.2.1, hXQ.2.1, hW0, hW1, hW2, hM0, hM1]
-      dsimp only [D, U, V, Q]
+      dsimp only [dims, D, U, V, Q]
       simp only [mat2_transpose, mat2_mul, mat2_add, mat2_sub, mat2_neg]
-      exact mat2_of_eq _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      apply mat2_of_eq <;> norm_num
     · change deepHorizLieBracket W U V ⟨2, by decide⟩ =
         deepGaugeVec W M ⟨2, by decide⟩ + deepHorizStep W Q ⟨2, by decide⟩
       rw [hbr.2.2, hXU.1, hXU.2.1, hXV.1, hXV.2.1, hZ.2.2, hXQ.2.2, hW0, hW1, hW2, hM1]
-      dsimp only [D, U, V, Q]
+      dsimp only [dims, D, U, V, Q]
       simp only [mat2_transpose, mat2_mul, mat2_add, mat2_sub, mat2_neg]
-      exact mat2_of_eq _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      apply mat2_of_eq <;> norm_num
   have hL : ∀ k : Fin 3, k.val < 2 → IsUnit (W k * (W k)ᵀ) := by
     intro k _; apply isUnit_2x2_of_det_ne_zero
     fin_cases k <;>
-      (change (D * Dᵀ).det ≠ 0; dsimp only [D]
+      (change (D * Dᵀ).det ≠ 0; dsimp only [dims, D]
        simp only [mat2_transpose, mat2_mul, Matrix.det_fin_two, Matrix.of_apply,
          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
        norm_num)
@@ -1716,13 +1725,13 @@ theorem deep3_balanced_nonzero_scalar_witness :
   have hbal : ∀ j : Fin 2, deepImbalance W j = c j • I2 := by
     intro j; fin_cases j
     · change ((2 : ℝ) • I2) * ((2 : ℝ) • I2)ᵀ - I2ᵀ * I2 = (3 : ℝ) • I2
-      dsimp only [I2]
+      dsimp only [dims, I2]
       simp only [mat2_one, mat2_smul, mat2_transpose, mat2_mul, mat2_sub]
-      exact mat2_of_eq _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      apply mat2_of_eq <;> norm_num
     · change I2 * I2ᵀ - I2ᵀ * I2 = (0 : ℝ) • I2
-      dsimp only [I2]
+      dsimp only [dims, I2]
       simp only [mat2_one, mat2_smul, mat2_transpose, mat2_mul, mat2_sub]
-      exact mat2_of_eq _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      apply mat2_of_eq <;> norm_num
   have hbr := deepHorizLieBracket_L3_eq W U V
   have hXU := deepHorizStep_L3_eq W U
   have hXV := deepHorizStep_L3_eq W V
@@ -1733,33 +1742,33 @@ theorem deep3_balanced_nonzero_scalar_witness :
     · change deepHorizLieBracket W U V ⟨0, by decide⟩ =
         deepGaugeVec W M ⟨0, by decide⟩ + deepHorizStep W Q ⟨0, by decide⟩
       rw [hbr.1, hXU.2.1, hXU.2.2, hXV.2.1, hXV.2.2, hZ.1, hXQ.1, hW0, hW1, hW2, hM0]
-      dsimp only [I2, U, V, Q]
+      dsimp only [dims, I2, U, V, Q]
       simp only [mat2_one, mat2_smul, mat2_transpose, mat2_mul, mat2_add, mat2_sub, mat2_neg]
-      exact mat2_of_eq _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      apply mat2_of_eq <;> norm_num
     · change deepHorizLieBracket W U V ⟨1, by decide⟩ =
         deepGaugeVec W M ⟨1, by decide⟩ + deepHorizStep W Q ⟨1, by decide⟩
       rw [hbr.2.1, hXU.1, hXU.2.2, hXV.1, hXV.2.2, hZ.2.1, hXQ.2.1, hW0, hW1, hW2, hM0, hM1]
-      dsimp only [I2, U, V, Q]
+      dsimp only [dims, I2, U, V, Q]
       simp only [mat2_one, mat2_smul, mat2_transpose, mat2_mul, mat2_add, mat2_sub, mat2_neg]
-      exact mat2_of_eq _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      apply mat2_of_eq <;> norm_num
     · change deepHorizLieBracket W U V ⟨2, by decide⟩ =
         deepGaugeVec W M ⟨2, by decide⟩ + deepHorizStep W Q ⟨2, by decide⟩
       rw [hbr.2.2, hXU.1, hXU.2.1, hXV.1, hXV.2.1, hZ.2.2, hXQ.2.2, hW0, hW1, hW2, hM1]
-      dsimp only [I2, U, V, Q]
+      dsimp only [dims, I2, U, V, Q]
       simp only [mat2_one, mat2_smul, mat2_transpose, mat2_mul, mat2_add, mat2_sub, mat2_neg]
-      exact mat2_of_eq _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      apply mat2_of_eq <;> norm_num
   have hL : ∀ k : Fin 3, k.val < 2 → IsUnit (W k * (W k)ᵀ) := by
     intro k _; apply isUnit_2x2_of_det_ne_zero
     fin_cases k
-    · change (((2 : ℝ) • I2) * ((2 : ℝ) • I2)ᵀ).det ≠ 0; dsimp only [I2]
+    · change (((2 : ℝ) • I2) * ((2 : ℝ) • I2)ᵀ).det ≠ 0; dsimp only [dims, I2]
       simp only [mat2_one, mat2_smul, mat2_transpose, mat2_mul, Matrix.det_fin_two,
         Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
       norm_num
-    · change (I2 * I2ᵀ).det ≠ 0; dsimp only [I2]
+    · change (I2 * I2ᵀ).det ≠ 0; dsimp only [dims, I2]
       simp only [mat2_one, mat2_transpose, mat2_mul, Matrix.det_fin_two,
         Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
       norm_num
-    · change (I2 * I2ᵀ).det ≠ 0; dsimp only [I2]
+    · change (I2 * I2ᵀ).det ≠ 0; dsimp only [dims, I2]
       simp only [mat2_one, mat2_transpose, mat2_mul, Matrix.det_fin_two,
         Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
       norm_num
@@ -1802,14 +1811,14 @@ theorem deep3_unbalanced_propagates_holonomy_witness :
   have hM1 : M ⟨1, by decide⟩ = Matrix.of ![![0, -5], ![11 / 3, 0]] := rfl
   have hC0 : deepImbalance W 0 = Matrix.of ![![3, 0], ![0, 0]] := by
     change D * Dᵀ - I2ᵀ * I2 = Matrix.of ![![3, 0], ![0, 0]]
-    dsimp only [D, I2]
+    dsimp only [dims, D, I2]
     simp only [mat2_one, mat2_transpose, mat2_mul, mat2_sub]
-    exact mat2_of_eq _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    apply mat2_of_eq <;> norm_num
   have hC1 : deepImbalance W 1 = 0 := by
     change I2 * I2ᵀ - I2ᵀ * I2 = 0
-    dsimp only [I2]
+    dsimp only [dims, I2]
     simp only [mat2_one, mat2_transpose, mat2_mul, mat2_sub, mat2_zero]
-    exact mat2_of_eq _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    apply mat2_of_eq <;> norm_num
   have hbr := deepHorizLieBracket_L3_eq W U V
   have hXU := deepHorizStep_L3_eq W U
   have hXV := deepHorizStep_L3_eq W V
@@ -1820,21 +1829,21 @@ theorem deep3_unbalanced_propagates_holonomy_witness :
     · change deepHorizLieBracket W U V ⟨0, by decide⟩ =
         deepGaugeVec W M ⟨0, by decide⟩ + deepHorizStep W Q ⟨0, by decide⟩
       rw [hbr.1, hXU.2.1, hXU.2.2, hXV.2.1, hXV.2.2, hZ.1, hXQ.1, hW0, hW1, hW2, hM0]
-      dsimp only [D, I2, U, V, Q]
+      dsimp only [dims, D, I2, U, V, Q]
       simp only [mat2_one, mat2_transpose, mat2_mul, mat2_add, mat2_sub, mat2_neg]
-      exact mat2_of_eq _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      apply mat2_of_eq <;> norm_num
     · change deepHorizLieBracket W U V ⟨1, by decide⟩ =
         deepGaugeVec W M ⟨1, by decide⟩ + deepHorizStep W Q ⟨1, by decide⟩
       rw [hbr.2.1, hXU.1, hXU.2.2, hXV.1, hXV.2.2, hZ.2.1, hXQ.2.1, hW0, hW1, hW2, hM0, hM1]
-      dsimp only [D, I2, U, V, Q]
+      dsimp only [dims, D, I2, U, V, Q]
       simp only [mat2_one, mat2_transpose, mat2_mul, mat2_add, mat2_sub, mat2_neg]
-      exact mat2_of_eq _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      apply mat2_of_eq <;> norm_num
     · change deepHorizLieBracket W U V ⟨2, by decide⟩ =
         deepGaugeVec W M ⟨2, by decide⟩ + deepHorizStep W Q ⟨2, by decide⟩
       rw [hbr.2.2, hXU.1, hXU.2.1, hXV.1, hXV.2.1, hZ.2.2, hXQ.2.2, hW0, hW1, hW2, hM1]
-      dsimp only [D, I2, U, V, Q]
+      dsimp only [dims, D, I2, U, V, Q]
       simp only [mat2_one, mat2_transpose, mat2_mul, mat2_add, mat2_sub, mat2_neg]
-      exact mat2_of_eq _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      apply mat2_of_eq <;> norm_num
   have hlyap := (deep_lyapunov_and_balanced_of_fullRank W U V Q M hdecomp).2.1
   refine ⟨hC0, hC1, hdecomp, hlyap, ?_, ?_⟩
   · intro h0
