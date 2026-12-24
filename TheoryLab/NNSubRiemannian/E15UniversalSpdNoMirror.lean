@@ -175,13 +175,17 @@ lemma inner_fderiv_gradient_comp_affine
       hf.fderiv_right (m := 1) (by norm_num)
     let R := (InnerProductSpace.toDual ℝ F).symm.toLinearIsometry.toContinuousLinearMap
     exact R.differentiableAt.comp (T z + c) (hfd_cd.differentiableAt (by norm_num))
+  have hinner_grad :
+      HasFDerivAt (fun x : E => gradient f (T x + c))
+        ((fderiv ℝ (gradient f) (T z + c)).comp T) z :=
+    hgrad_diff.hasFDerivAt.comp z (T.hasFDerivAt.add_const c)
   have hcomp_grad :
       HasFDerivAt (fun x : E => adjT (gradient f (T x + c)))
         (adjT.comp ((fderiv ℝ (gradient f) (T z + c)).comp T)) z :=
-    adjT.hasFDerivAt.comp z (hgrad_diff.hasFDerivAt.comp z (T.hasFDerivAt.add_const c))
+    adjT.hasFDerivAt.comp z hinner_grad
   rw [hgrad_ev.fderiv_eq, hcomp_grad.fderiv]
   change inner ℝ v (adjT (fderiv ℝ (gradient f) (T z + c) (T u))) = _
-  rw [real_inner_comm v, hadj, real_inner_comm]
+  rw [real_inner_comm, hadj, real_inner_comm]
 
 /-! ### 1. Exact `O(2)`-Equivariance & Full-Cone Regularity of `(deepBalancedK m, deepBalancedG m)` -/
 
@@ -294,10 +298,9 @@ private lemma conjSym2CLM_eq_mulVec (Q : Matrix (Fin 2) (Fin 2) ℝ) (u : Euclid
   have hu : u = ∑ s : Fin 3, u s • stdE s := by
     ext i; fin_cases i <;> simp [stdE, Fin.sum_univ_three]
   ext r
-  conv_lhs => rw [hu]
-  rw [map_sum]
-  simp only [map_smul, orthRep2, Matrix.mulVec, dotProduct, Matrix.of_apply,
-    inner_stdE_left, PiLp.sum_apply, PiLp.smul_apply, smul_eq_mul, Fin.sum_univ_three]
+  conv_lhs => rw [hu, Fin.sum_univ_three]
+  simp only [map_add, map_smul, orthRep2, Matrix.mulVec, dotProduct, Matrix.of_apply,
+    inner_stdE_left, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Fin.sum_univ_three]
   ring
 
 private lemma orthRep2_transpose {Q : Matrix (Fin 2) (Fin 2) ℝ}
@@ -305,7 +308,9 @@ private lemma orthRep2_transpose {Q : Matrix (Fin 2) (Fin 2) ℝ}
     (orthRep2 Q)ᵀ = orthRep2 Qᵀ := by
   ext r s
   simp only [orthRep2, Matrix.transpose_apply, Matrix.of_apply]
-  rw [real_inner_comm (stdE s), ← conjSym2CLM_adjoint hQ1 hQ2, real_inner_comm]
+  rw [show inner ℝ (stdE r) (conjSym2CLM Qᵀ (stdE s)) =
+        inner ℝ (conjSym2CLM Qᵀ (stdE s)) (stdE r) from real_inner_comm _ _,
+      conjSym2CLM_adjoint hQ1 hQ2]
 
 private lemma orthRep2_orth {Q : Matrix (Fin 2) (Fin 2) ℝ}
     (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) :
@@ -319,7 +324,9 @@ private lemma orthRep2_orth {Q : Matrix (Fin 2) (Fin 2) ℝ}
     have hmv : ((orthRep2 Q).mulVec ((orthRep2 Qᵀ).mulVec (stdE s))) r =
         (orthRep2 Q * orthRep2 Qᵀ) r s := by
       rw [Matrix.mulVec_mulVec]; simp [Matrix.mulVec, dotProduct, stdE]
-    simpa [hmv, stdE, Matrix.one_apply] using hi
+    dsimp only at hi
+    rw [hmv] at hi
+    simpa [stdE, Matrix.one_apply] using hi
   · ext r s
     have h := conjSym2CLM_transpose_comp hQ2 (stdE s)
     rw [conjSym2CLM_eq_mulVec, conjSym2CLM_eq_mulVec] at h
@@ -327,7 +334,9 @@ private lemma orthRep2_orth {Q : Matrix (Fin 2) (Fin 2) ℝ}
     have hmv : ((orthRep2 Qᵀ).mulVec ((orthRep2 Q).mulVec (stdE s))) r =
         (orthRep2 Qᵀ * orthRep2 Q) r s := by
       rw [Matrix.mulVec_mulVec]; simp [Matrix.mulVec, dotProduct, stdE]
-    simpa [hmv, stdE, Matrix.one_apply] using hi
+    dsimp only at hi
+    rw [hmv] at hi
+    simpa [stdE, Matrix.one_apply] using hi
 
 /-- Exact `O(2)` equivariance of `deepBalancedK m` on all of `SPD(2)`. -/
 theorem deepBalancedK_conj_orth (m : ℕ) {Q : Matrix (Fin 2) (Fin 2) ℝ}
@@ -367,7 +376,7 @@ theorem deepBalancedK_conj_orth (m : ℕ) {Q : Matrix (Fin 2) (Fin 2) ℝ}
   rw [conjSym2CLM_eq_mulVec, conjSym2CLM_eq_mulVec]
   change dotProduct ((orthRep2 Qᵀ).mulVec (stdE r))
       ((deepBalancedK m z).mulVec ((orthRep2 Qᵀ).mulVec (stdE s))) = _
-  rw [Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, ← hR_t]
+  rw [Matrix.dotProduct_mulVec, ← hR_t]
   have hvm : Matrix.vecMul ((orthRep2 Qᵀ).mulVec (stdE r)) (deepBalancedK m z) =
       Matrix.vecMul (stdE r) (orthRep2 Q * deepBalancedK m z) := by
     rw [← hR_t]; ext j
@@ -502,23 +511,26 @@ private lemma e15_deepBalancedK_symm (m : ℕ) (z : EuclideanSpace ℝ (Fin 3)) 
   change deepSymNTK m (sym2Mat (deepSymRoot m z)) (sym2Mat (stdE s)) (sym2Mat (stdE r)) =
     deepSymNTK m (sym2Mat (deepSymRoot m z)) (sym2Mat (stdE r)) (sym2Mat (stdE s))
   unfold deepSymNTK
-  refine Fintype.sum_equiv Fin.revPerm _ _ fun k => ?_
-  simp only [Fin.revPerm_apply, Fin.val_rev]
-  have hk : m + 1 - (k.val + 1) = m - k.val := by omega
-  have hk2 : m - (m - k.val) = k.val := by omega
-  rw [hk, hk2]; unfold frobInner
+  refine Finset.sum_congr rfl fun k _ => ?_
+  unfold frobInner
   set S2 := sym2Mat (deepSymRoot m z) * sym2Mat (deepSymRoot m z)
   have hS2t : S2ᵀ = S2 := by simp only [S2, Matrix.transpose_mul, sym2Mat_transpose]
-  rw [← Matrix.trace_transpose, Matrix.transpose_mul, Matrix.transpose_mul,
-    Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_pow,
-    Matrix.transpose_pow, hS2t, sym2Mat_transpose, sym2Mat_transpose,
-    Matrix.trace_mul_comm]
-  simp only [Matrix.mul_assoc]
+  calc ((sym2Mat (stdE s))ᵀ * (S2 ^ (m - k.val) * sym2Mat (stdE r) * S2 ^ k.val)).trace
+      = (((sym2Mat (stdE s))ᵀ * (S2 ^ (m - k.val) * sym2Mat (stdE r) * S2 ^ k.val))ᵀ).trace :=
+          (Matrix.trace_transpose _).symm
+    _ = (S2 ^ k.val * (sym2Mat (stdE r) * S2 ^ (m - k.val) * sym2Mat (stdE s))).trace := by
+          simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_pow,
+            hS2t, sym2Mat_transpose, Matrix.mul_assoc]
+    _ = ((sym2Mat (stdE r) * S2 ^ (m - k.val) * sym2Mat (stdE s)) * S2 ^ k.val).trace :=
+          Matrix.trace_mul_comm _ _
+    _ = ((sym2Mat (stdE r))ᵀ * (S2 ^ (m - k.val) * sym2Mat (stdE s) * S2 ^ k.val)).trace := by
+          rw [sym2Mat_transpose]; simp only [Matrix.mul_assoc]
 
 private lemma e15_deepBalancedG_symm (m : ℕ) (z : EuclideanSpace ℝ (Fin 3))
     (hgK : deepBalancedG m z * deepBalancedK m z = 1) :
     (deepBalancedG m z)ᵀ = deepBalancedG m z := by
-  have hKg := e15_mul_inv3_eq_one (e15_det3_ne_zero_of_inv3_mul hgK)
+  have hKg : deepBalancedK m z * deepBalancedG m z = 1 :=
+    e15_mul_inv3_eq_one (e15_det3_ne_zero_of_inv3_mul hgK)
   have hKsym := e15_deepBalancedK_symm m z
   calc (deepBalancedG m z)ᵀ
       = (deepBalancedG m z)ᵀ * (deepBalancedK m z * deepBalancedG m z) := by
@@ -561,7 +573,7 @@ theorem deepBalancedK_regular_on_spd2 (m : ℕ) {z : EuclideanSpace ℝ (Fin 3)}
       e15_det3_ne_zero_of_inv3_mul hgKu
     have hdet_eq : det3 (deepBalancedK m u) = det3 (deepBalancedK m (conjSym2CLM Qᵀ u)) := by
       rw [hKu, e15_det3_eq_det, e15_det3_eq_det, Matrix.det_mul, Matrix.det_mul,
-        mul_comm (R.det), ← mul_assoc, ← Matrix.det_mul, hR2, Matrix.det_one, one_mul]
+        mul_comm (R.det), mul_assoc, ← Matrix.det_mul, hR1, Matrix.det_one, mul_one]
     exact e15_inv3_mul_eq_one (by rwa [hdet_eq])
   have hK_diff : ∀ r s : Fin 3, DifferentiableAt ℝ (fun u => deepBalancedK m u r s) z := by
     intro r s
@@ -571,7 +583,7 @@ theorem deepBalancedK_regular_on_spd2 (m : ℕ) {z : EuclideanSpace ℝ (Fin 3)}
       simp only [hKu, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three]; ring
     have hcomp_diff : ∀ p q : Fin 3,
         DifferentiableAt ℝ (fun u => deepBalancedK m (conjSym2CLM Qᵀ u) p q) z := fun p q => by
-      have hd := hK_d p q
+      have hd : DifferentiableAt ℝ (fun v => deepBalancedK m v p q) y₀ := hK_d p q
       rw [← hRt] at hd
       exact hd.comp z (conjSym2CLM Qᵀ).differentiableAt
     exact (DifferentiableAt.fun_sum fun p _ =>
@@ -582,7 +594,8 @@ theorem deepBalancedK_regular_on_spd2 (m : ℕ) {z : EuclideanSpace ℝ (Fin 3)}
   have hg_ev : (fun u => deepBalancedG m u) =ᶠ[nhds z]
       fun u => R * deepBalancedG m (conjSym2CLM Qᵀ u) * Rᵀ := by
     filter_upwards [hK_ev, hgK_ev, hgK_ev_back] with u hKu hgKu hgKbu
-    have hKg_ev := e15_mul_inv3_eq_one (e15_det3_ne_zero_of_inv3_mul hgKbu)
+    have hKg_ev : deepBalancedK m (conjSym2CLM Qᵀ u) * deepBalancedG m (conjSym2CLM Qᵀ u) = 1 :=
+      e15_mul_inv3_eq_one (e15_det3_ne_zero_of_inv3_mul hgKbu)
     have hprod : deepBalancedK m u * (R * deepBalancedG m (conjSym2CLM Qᵀ u) * Rᵀ) = 1 := by
       rw [hKu]
       calc (R * deepBalancedK m (conjSym2CLM Qᵀ u) * Rᵀ) *
@@ -608,7 +621,7 @@ theorem deepBalancedK_regular_on_spd2 (m : ℕ) {z : EuclideanSpace ℝ (Fin 3)}
       simp only [hgu, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three]; ring
     have hcomp_diff : ∀ p q : Fin 3,
         DifferentiableAt ℝ (fun u => deepBalancedG m (conjSym2CLM Qᵀ u) p q) z := fun p q => by
-      have hd := hg_d p q
+      have hd : DifferentiableAt ℝ (fun v => deepBalancedG m v p q) y₀ := hg_d p q
       rw [← hRt] at hd
       exact hd.comp z (conjSym2CLM Qᵀ).differentiableAt
     exact (DifferentiableAt.fun_sum fun p _ =>
@@ -653,21 +666,24 @@ private lemma deepBalancedG_codazzi_conj_orth (m : ℕ) {Q : Matrix (Fin 2) (Fin
         (conjSym2CLM Qᵀ u) p * (conjSym2CLM Qᵀ v) q *
           deepBalancedG m (conjSym2CLM Qᵀ x) p q) := by
     filter_upwards [hg_ev] with x hgx
+    generalize deepBalancedG m (conjSym2CLM Qᵀ x) = G at hgx ⊢
     have h1 : ∑ a : Fin 3, ∑ b : Fin 3, u a * v b * deepBalancedG m x a b =
-        dotProduct u ((deepBalancedG m x).mulVec v) := by
-      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three]; ring
+        dotProduct u.ofLp ((R * G * Rᵀ).mulVec v.ofLp) := by
+      rw [hgx]; simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three]; ring
     have h2 : ∑ p : Fin 3, ∑ q : Fin 3,
-        (conjSym2CLM Qᵀ u) p * (conjSym2CLM Qᵀ v) q * deepBalancedG m (conjSym2CLM Qᵀ x) p q =
-        dotProduct (conjSym2CLM Qᵀ u) ((deepBalancedG m (conjSym2CLM Qᵀ x)).mulVec
-          (conjSym2CLM Qᵀ v)) := by
+        (conjSym2CLM Qᵀ u) p * (conjSym2CLM Qᵀ v) q * G p q =
+        dotProduct (Rᵀ.mulVec u.ofLp) (G.mulVec (Rᵀ.mulVec v.ofLp)) := by
+      have hu' : (conjSym2CLM Qᵀ u).ofLp = Rᵀ.mulVec u.ofLp := by
+        rw [conjSym2CLM_eq_mulVec, ← orthRep2_transpose hQ1 hQ2]; rfl
+      have hv' : (conjSym2CLM Qᵀ v).ofLp = Rᵀ.mulVec v.ofLp := by
+        rw [conjSym2CLM_eq_mulVec, ← orthRep2_transpose hQ1 hQ2]; rfl
+      rw [show (∑ p : Fin 3, ∑ q : Fin 3, (conjSym2CLM Qᵀ u) p * (conjSym2CLM Qᵀ v) q * G p q) =
+          ∑ p : Fin 3, ∑ q : Fin 3, (conjSym2CLM Qᵀ u).ofLp p * (conjSym2CLM Qᵀ v).ofLp q * G p q
+          from rfl, hu', hv']
       simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three]; ring
-    rw [h1, h2, hgx, conjSym2CLM_eq_mulVec, conjSym2CLM_eq_mulVec,
-      ← orthRep2_transpose hQ1 hQ2]
-    change dotProduct u ((R * deepBalancedG m (conjSym2CLM Qᵀ x) * Rᵀ).mulVec v) =
-      dotProduct (Rᵀ.mulVec u) ((deepBalancedG m (conjSym2CLM Qᵀ x)).mulVec (Rᵀ.mulVec v))
-    rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+    rw [h1, h2, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
       Matrix.dotProduct_mulVec]
-    have hvu : Matrix.vecMul u R = Rᵀ.mulVec u := by
+    have hvu : Matrix.vecMul u.ofLp R = Rᵀ.mulVec u.ofLp := by
       ext p; simp [Matrix.vecMul, Matrix.mulVec, dotProduct, mul_comm]
     rw [hvu]
   have hL_diff :
@@ -742,18 +758,10 @@ theorem deep_spd2_codazzi_flat_iff_scalar {m : ℕ} (hm : 1 ≤ m)
         refine Finset.sum_congr rfl fun c _ => ?_
         rw [map_smul, smul_eq_mul]; ring
       rw [← h1, ← h2, hlin_expand, hlin_expand]
-      have hswap :
-          ∑ a : Fin 3, ∑ b : Fin 3, ∑ c : Fin 3,
-            conjSym2CLM Q (stdE p) a * conjSym2CLM Q (stdE q) b * conjSym2CLM Q (stdE r) c *
-              fderiv ℝ (fun x => deepBalancedG m x a b) z (stdE c) =
-          ∑ a : Fin 3, ∑ c : Fin 3, ∑ b : Fin 3,
-            conjSym2CLM Q (stdE p) a * conjSym2CLM Q (stdE r) b * conjSym2CLM Q (stdE q) c *
-              fderiv ℝ (fun x => deepBalancedG m x a b) z (stdE c) := by
-        refine Finset.sum_congr rfl fun a _ => ?_
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ => ?_
-        rw [hall a b c]; ring
-      exact hswap
+      refine Finset.sum_congr rfl fun a _ => ?_
+      conv_rhs => rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ => ?_
+      rw [hall a b c]; ring
     have hzero :
         fderiv ℝ (fun y => deepBalancedG m y 2 0) y₀ (stdE 2) -
           fderiv ℝ (fun y => deepBalancedG m y 2 2) y₀ (stdE 0) = 0 :=
@@ -788,8 +796,9 @@ theorem deep_spd2_all_nonscalar_no_local_hessian {m : ℕ} (hm : 1 ≤ m)
     refine ⟨pow_pos hg _, pow_pos hh _, ?_⟩
     simp [y₀]; nlinarith [mul_pos (pow_pos hg (m + 1)) (pow_pos hh (m + 1))]
   set ψ₀ : EuclideanSpace ℝ (Fin 3) → ℝ := fun u => ψ (conjSym2CLM Q u)
+  have hψ_cd' : ContDiffAt ℝ 3 ψ (conjSym2CLM Q y₀) := by rwa [← hz_eq]
   have hψ₀_cd : ContDiffAt ℝ 3 ψ₀ y₀ :=
-    (by rwa [← hz_eq] at hψ_cd).comp y₀ (conjSym2CLM Q).contDiff.contDiffAt
+    hψ_cd'.comp y₀ (conjSym2CLM Q).contDiff.contDiffAt
   have hT_cd_ev : ∀ᶠ u in nhds y₀, ContDiffAt ℝ 2 ψ (conjSym2CLM Q u) := by
     have h2 : ContDiffAt ℝ 2 ψ (conjSym2CLM Q y₀) := by rw [← hz_eq]; exact hψ_cd.of_le (by norm_num)
     exact (conjSym2CLM Q).continuous.continuousAt.eventually
@@ -813,7 +822,7 @@ theorem deep_spd2_all_nonscalar_no_local_hessian {m : ℕ} (hm : 1 ≤ m)
     (T := conjSym2CLM Q) (adjT := conjSym2CLM Qᵀ) (conjSym2CLM_adjoint hQ1 hQ2) 0
     (by simpa only [add_zero] using hcd) (stdE i) (stdE j)
   simp only [add_zero] at hpull
-  rw [show ψ₀ = fun x => ψ (conjSym2CLM Q x + 0) by funext x; simp [ψ₀], hpull]
+  rw [hpull]
   have hbilin :
       inner ℝ (conjSym2CLM Q (stdE j))
         (fderiv ℝ (gradient ψ) (conjSym2CLM Q u) (conjSym2CLM Q (stdE i))) =
@@ -907,7 +916,7 @@ theorem deep_spd2_nowhere_hessian_potential {m : ℕ} (hm : 1 ≤ m)
       set ε : ℝ := δ / 2
       have hε_pos : 0 < ε := half_pos hδ
       have hmem_ε : z₀ + ε • stdE 0 ∈ U := hball (by
-        rw [Real.dist_eq, sub_zero, abs_of_pos hε_pos]; linarith)
+        rw [Real.dist_eq, sub_zero, abs_of_pos hε_pos]; exact half_lt_self hδ)
       refine ⟨z₀ + ε • stdE 0, hmem_ε, ?_⟩
       rintro ⟨c', _, hc'⟩
       have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) hc'
@@ -1047,7 +1056,7 @@ theorem symMatOfCoord_frobInnerN {n : ℕ} (u v : SymCoord n) :
   simp_rw [hterm, Finset.sum_add_distrib]
   rw [PiLp.inner_apply]
   have hsplit_inner :
-      ∑ p : UpperIdx n, inner ℝ (v p) (u p) =
+      ∑ p : UpperIdx n, inner ℝ (u p) (v p) =
       ∑ i : Fin n, ∑ j : Fin n,
         if h : i ≤ j then u ⟨(i, j), h⟩ * v ⟨(i, j), h⟩ else 0 := by
     rw [← Fintype.sum_prod_type']
@@ -1124,7 +1133,8 @@ noncomputable def conjSymNCLM {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) :
         ext p; simp only [coordOfSymMat, Matrix.add_apply, PiLp.add_apply]; split_ifs <;> ring
       map_smul' := fun (c : ℝ) u => by
         rw [symMatOfCoord_smul, Matrix.mul_smul, Matrix.smul_mul]
-        ext p; simp only [coordOfSymMat, Matrix.smul_apply, PiLp.smul_apply, smul_eq_mul]
+        ext p; simp only [coordOfSymMat, Matrix.smul_apply, PiLp.smul_apply, smul_eq_mul,
+          RingHom.id_apply]
         split_ifs <;> ring }
 
 lemma symMatOfCoord_conjSymNCLM {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (u : SymCoord n) :
@@ -1166,19 +1176,19 @@ private lemma block2ToN_mul {n : ℕ} (hn : 2 ≤ n)
     · rw [dif_pos hi, dif_pos hj]
       have hsum :
           ∑ k : Fin n, (if hk : k.val < 2 then A ⟨i.val, hi⟩ ⟨k.val, hk⟩ else 0) *
-            (if _hj' : j.val < 2 then if hk : k.val < 2 then B ⟨k.val, hk⟩ ⟨j.val, hj⟩ else 0 else 0) =
+            (if hk : k.val < 2 then if _hj' : j.val < 2 then B ⟨k.val, hk⟩ ⟨j.val, hj⟩ else 0 else 0) =
           A ⟨i.val, hi⟩ 0 * B 0 ⟨j.val, hj⟩ + A ⟨i.val, hi⟩ 1 * B 1 ⟨j.val, hj⟩ := by
-        rw [Finset.sum_eq_add ⟨0, h0⟩ ⟨1, h1⟩ (by simp [Fin.ext_iff])]
-        · simp [hj]
-        · intro k _ hk0 hk1
+        rw [← Finset.sum_subset (s₁ := ({⟨0, h0⟩, ⟨1, h1⟩} : Finset (Fin n))) (Finset.subset_univ _)]
+        · rw [Finset.sum_insert (by simp [Fin.ext_iff]), Finset.sum_singleton]
+          simp [hj]
+        · intro k _ hk
+          simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
           have hge : ¬ k.val < 2 := by
-            have hne0 : k.val ≠ 0 := fun h => hk0 (Fin.ext h)
-            have hne1 : k.val ≠ 1 := fun h => hk1 (Fin.ext h)
+            have hne0 : k.val ≠ 0 := fun h => hk.1 (Fin.ext h)
+            have hne1 : k.val ≠ 1 := fun h => hk.2 (Fin.ext h)
             omega
           simp [hge]
-        · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-        · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-      rw [Matrix.mul_apply, Fin.sum_univ_two]
+      rw [Fin.sum_univ_two]
       simpa only [dif_pos hi, dif_pos hj] using hsum
     · rw [dif_pos hi, dif_neg hj]
       refine Finset.sum_eq_zero fun k _ => ?_
@@ -1201,11 +1211,13 @@ private lemma block2ToN_pow {n : ℕ} (hn : 2 ≤ n)
   induction k with
   | zero =>
       ext i j
-      by_cases hi : i.val < 2 <;> by_cases hj : j.val < 2 <;>
-        simp [block2ToN, Matrix.one_apply, Fin.ext_iff, hi, hj]
-      · exact if_congr Iff.rfl rfl rfl
-      · intro h; omega
-      · intro h; omega
+      by_cases hi : i.val < 2 <;> by_cases hj : j.val < 2
+      · simp [block2ToN, Matrix.one_apply, Fin.ext_iff, hi, hj]
+      · have hne : i ≠ j := fun h => hj (h ▸ hi)
+        simp [block2ToN, Matrix.one_apply, hi, hj, hne]
+      · have hne : i ≠ j := fun h => hi (h ▸ hj)
+        simp [block2ToN, Matrix.one_apply, hi, hj, hne]
+      · simp [block2ToN, Matrix.one_apply, hi]
   | succ k ih =>
       rw [pow_succ, ih, block2ToN_mul, pow_succ]
       congr 1
@@ -1218,9 +1230,9 @@ private lemma block2ToN_transpose {n : ℕ} (hn : 2 ≤ n)
   by_cases hi : i.val < 2 <;> by_cases hj : j.val < 2
   · simp [hi, hj]
   · have hne : j ≠ i := fun h => hj (h ▸ hi)
-    simp [hi, hj, hne]
+    simp [hi, hj, hne, Ne.symm hne]
   · have hne : j ≠ i := fun h => hi (h ▸ hj)
-    simp [hi, hj, hne]
+    simp [hi, hj, hne, Ne.symm hne]
   · by_cases hij : i = j
     · subst hij; simp [hi]
     · simp [hi, hj, hij, Ne.symm hij]
@@ -1237,7 +1249,7 @@ noncomputable def linEmbed2ToNCLM {n : ℕ} (hn : 2 ≤ n) :
           else 0
       map_add' := fun u v => by ext p; simp only [PiLp.add_apply]; split_ifs <;> ring
       map_smul' := fun (c : ℝ) u => by
-        ext p; simp only [PiLp.smul_apply, smul_eq_mul]; split_ifs <;> ring }
+        ext p; simp only [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply]; split_ifs <;> ring }
 
 /-- Orthogonal projection `SymCoord n → ℝ³` onto the top-left `2 × 2` block. -/
 noncomputable def projNTo2CLM {n : ℕ} (hn : 2 ≤ n) :
@@ -1246,10 +1258,11 @@ noncomputable def projNTo2CLM {n : ℕ} (hn : 2 ≤ n) :
   let i1 : Fin n := ⟨1, lt_of_lt_of_le (by decide) hn⟩
   LinearMap.toContinuousLinearMap
     { toFun := fun w =>
-        WithLp.toLp 2 ![w ⟨(i0, i0), le_rfl⟩, w ⟨(i1, i1), le_rfl⟩, w ⟨(i0, i1), by decide⟩]
+        WithLp.toLp 2 ![w ⟨(i0, i0), le_rfl⟩, w ⟨(i1, i1), le_rfl⟩,
+          w ⟨(i0, i1), Fin.le_def.mpr (Nat.zero_le 1)⟩]
       map_add' := fun u v => by ext k; fin_cases k <;> simp [PiLp.add_apply]
       map_smul' := fun (c : ℝ) u => by
-        ext k; fin_cases k <;> simp [PiLp.smul_apply, smul_eq_mul] }
+        ext k; fin_cases k <;> simp [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply] }
 
 lemma projNTo2CLM_adjoint {n : ℕ} (hn : 2 ≤ n) (w : SymCoord n) (u : EuclideanSpace ℝ (Fin 3)) :
     inner ℝ (projNTo2CLM hn w) u = inner ℝ w (linEmbed2ToNCLM hn u) := by
@@ -1257,16 +1270,16 @@ lemma projNTo2CLM_adjoint {n : ℕ} (hn : 2 ≤ n) (w : SymCoord n) (u : Euclide
   let i1 : Fin n := ⟨1, lt_of_lt_of_le (by decide) hn⟩
   let p00 : UpperIdx n := ⟨(i0, i0), le_rfl⟩
   let p11 : UpperIdx n := ⟨(i1, i1), le_rfl⟩
-  let p01 : UpperIdx n := ⟨(i0, i1), by decide⟩
+  let p01 : UpperIdx n := ⟨(i0, i1), Fin.le_def.mpr (Nat.zero_le 1)⟩
   have hne01 : p00 ≠ p11 := by intro h; have := congrArg (fun p => p.1.1.val) h; norm_num [p00, p11, i0, i1] at this
   have hne02 : p00 ≠ p01 := by intro h; have := congrArg (fun p => p.1.2.val) h; norm_num [p00, p01, i0, i1] at this
   have hne12 : p11 ≠ p01 := by intro h; have := congrArg (fun p => p.1.1.val) h; norm_num [p11, p01, i0, i1] at this
   rw [PiLp.inner_apply, PiLp.inner_apply, Fin.sum_univ_three]
   have hsum :
-      ∑ p : UpperIdx n, inner ℝ (linEmbed2ToNCLM hn u p) (w p) =
-      inner ℝ (linEmbed2ToNCLM hn u p00) (w p00) +
-      inner ℝ (linEmbed2ToNCLM hn u p11) (w p11) +
-      inner ℝ (linEmbed2ToNCLM hn u p01) (w p01) := by
+      ∑ p : UpperIdx n, inner ℝ (w p) (linEmbed2ToNCLM hn u p) =
+      inner ℝ (w p00) (linEmbed2ToNCLM hn u p00) +
+      inner ℝ (w p11) (linEmbed2ToNCLM hn u p11) +
+      inner ℝ (w p01) (linEmbed2ToNCLM hn u p01) := by
     rw [← Finset.sum_subset (s₁ := {p00, p11, p01}) (Finset.subset_univ _)]
     · rw [Finset.sum_insert (by simp [hne01, hne02]),
         Finset.sum_insert (by simp [hne12]), Finset.sum_singleton]
@@ -1327,14 +1340,14 @@ lemma symMatOfCoord_linEmbed_add_tail {n : ℕ} (hn : 2 ≤ n)
       simp [hi, hj, hnot, hnotj]
     · have hnot : ¬ 2 ≤ i.val := by omega
       have hne : i ≠ j := fun h => hj (h ▸ hi)
-      have hlt : i ≤ j := by simp [Fin.le_def]; omega
+      have hlt : i ≤ j := Fin.le_def.mpr (by omega)
       simp [hi, hj, hlt, hne, hnot]
   · have hge : 2 ≤ i.val := by omega
     by_cases hij : i = j
     · subst hij; simp [hi, hge]
     · by_cases hle : i ≤ j
-      · simp [hi, hij, hle]
-      · simp [hi, hij, hle]
+      · simp [hi, hij, Ne.symm hij, hle]
+      · simp [hi, hij, Ne.symm hij, hle]
 
 /-- Exact block-diagonal NTK splitting:
 1. On top-left `2 × 2` tangents, `deepSymNTKN` equals `deepSymNTK`;
@@ -1365,16 +1378,16 @@ private lemma deepSymNTKN_block_split {n : ℕ} (hn : 2 ≤ n) (m : ℕ)
     rw [hmid k]
     unfold frobInnerN frobInner
     rw [block2ToN_transpose, block2ToN_mul, Matrix.trace, Matrix.trace]
-    rw [Finset.sum_eq_add ⟨0, h0⟩ ⟨1, h1⟩ (by simp [Fin.ext_iff])]
-    · simp [block2ToN, Matrix.diag_apply, Fin.sum_univ_two]
-    · intro i _ hi0 hi1
+    rw [← Finset.sum_subset (s₁ := ({⟨0, h0⟩, ⟨1, h1⟩} : Finset (Fin n))) (Finset.subset_univ _)]
+    · rw [Finset.sum_insert (by simp [Fin.ext_iff]), Finset.sum_singleton]
+      simp [block2ToN, Matrix.diag_apply, Fin.sum_univ_two]
+    · intro i _ hi
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hi
       have hge : ¬ i.val < 2 := by
-        have hne0 : i.val ≠ 0 := fun h => hi0 (Fin.ext h)
-        have hne1 : i.val ≠ 1 := fun h => hi1 (Fin.ext h)
+        have hne0 : i.val ≠ 0 := fun h => hi.1 (Fin.ext h)
+        have hne1 : i.val ≠ 1 := fun h => hi.2 (Fin.ext h)
         omega
       simp [block2ToN, Matrix.diag_apply, hge]
-    · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-    · intro hmem; exact (hmem (Finset.mem_univ _)).elim
   · unfold deepSymNTKN
     refine Finset.sum_eq_zero fun k _ => ?_
     rw [hmid k]
@@ -1421,7 +1434,8 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
       have hc_pos : 0 < c := hd_pos i0
       have hp₀_mat : symMatOfCoord p₀ = Matrix.diagonal (fun _ => c) := by
         have hd_eq : Matrix.diagonal d = c • (1 : Matrix (Fin n) (Fin n) ℝ) := by
-          ext i j; by_cases h : i = j <;> simp [h, c, hall_eq]
+          ext i j; by_cases h : i = j <;> simp [h, c]
+          exact hall_eq j i0
         rw [hspec, hd_eq, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hQ1]
         ext i j; by_cases h : i = j <;> simp [h]
       let e00 : SymCoord n := coordOfSymMat (Matrix.of fun i j => if i = i0 ∧ j = i0 then 1 else 0)
@@ -1434,7 +1448,7 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
       have hε_pos : 0 < ε := half_pos hδ
       set d' : Fin n → ℝ := fun i => if i = i0 then c + ε else c
       refine ⟨p₀ + ε • e00, 1, d',
-        hball (by rw [Real.dist_eq, sub_zero, abs_of_pos hε_pos]; linarith),
+        hball (by rw [Real.dist_eq, sub_zero, abs_of_pos hε_pos]; exact half_lt_self hδ),
         by simp, by simp, fun i => by by_cases h : i = i0 <;> simp [d', h] <;> linarith,
         by
           have hne : i1 ≠ i0 := by intro h; have := congrArg Fin.val h; norm_num [i0, i1] at this
@@ -1447,7 +1461,7 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
         Matrix.smul_apply, Matrix.of_apply, Matrix.diagonal_apply, smul_eq_mul, d']
       by_cases hij : i = j
       · subst hij; by_cases hi : i = i0 <;> simp [hi]
-      · simp [hij]; intro hi hj; exact hij (hi.trans hj.symm)
+      · simp [hij]; intro hi hj; exact (hij (hi.trans hj.symm)).elim
     · -- Non-scalar: swap two indices with distinct eigenvalues into `(0, 1)`
       push_neg at hall_eq
       rcases hall_eq with ⟨a, b, hab⟩
@@ -1468,8 +1482,8 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
       have hP1 : P * Pᵀ = 1 := by
         ext i j; simp only [Matrix.mul_apply, Matrix.transpose_apply, P, Matrix.of_apply, Matrix.one_apply]
         rw [Finset.sum_eq_single (σ i)]
-        · simp [Equiv.symm_apply_apply]
-          exact if_congr ⟨fun h => σ.injective h.symm, fun h => by subst h; simp⟩ rfl rfl
+        · simp only [Equiv.symm_apply_apply, if_true, one_mul]
+          by_cases hij : i = j <;> simp [hij, eq_comm]
         · intro k _ hki
           have hne : i ≠ σ.symm k := fun h => hki (by rw [h, Equiv.apply_symm_apply])
           simp [hne]
@@ -1478,9 +1492,9 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
         ext i j; simp only [Matrix.mul_apply, Matrix.transpose_apply, P, Matrix.of_apply, Matrix.one_apply]
         rw [Finset.sum_eq_single (σ.symm i)]
         · simp only [if_true, one_mul]
-          exact if_congr ⟨fun h => (σ.symm.injective h).symm, fun h => by subst h; rfl⟩ rfl rfl
+          by_cases hij : i = j <;> simp [hij, σ.symm.injective.eq_iff]
         · intro k _ hki
-          simp [Ne.symm hki]
+          simp [hki]
         · intro hmem; exact (hmem (Finset.mem_univ _)).elim
       set Q' := Q * P
       have hQ'1 : Q' * Q'ᵀ = 1 := by
@@ -1501,13 +1515,13 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
           · simp [Equiv.symm_apply_apply]
             by_cases hij : i = j
             · subst hij; simp
-            · have hne : j ≠ σ.symm (σ i) := by rw [Equiv.symm_apply_apply]; exact Ne.symm hij
-              simp [hij, hne]
+            · simp [hij, Ne.symm hij]
           · intro k _ hki
             simp [hki]
           · intro hmem; exact (hmem (Finset.mem_univ _)).elim
         · intro k _ hki
-          refine Finset.sum_eq_zero fun l _ => ?_
+          rw [Finset.sum_eq_zero, zero_mul]
+          intro l _
           have hne : i ≠ σ.symm k := fun h => hki (by rw [h, Equiv.apply_symm_apply])
           simp [hne]
         · intro hmem; exact (hmem (Finset.mem_univ _)).elim
@@ -1533,7 +1547,7 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
             (Real.rpow_mul (le_of_lt (hd_pos i)) _ _).symm
       _ = d i := by rw [inv_mul_cancel₀ hL0, Real.rpow_one]
   have hne_gh : g ≠ h := fun heq =>
-    hd_ne (by rw [← hrpow_inv i0, ← hrpow_inv i1, heq])
+    hd_ne (by rw [← hrpow_inv i0, ← hrpow_inv i1]; exact congrArg (· ^ (m + 1)) heq)
   set s_tail : Fin n → ℝ := fun i => (d i) ^ (((m + 1 : ℕ) : ℝ)⁻¹)
   let T : EuclideanSpace ℝ (Fin 3) →L[ℝ] SymCoord n := (conjSymNCLM Q).comp (linEmbed2ToNCLM hn)
   let adjT : SymCoord n →L[ℝ] EuclideanSpace ℝ (Fin 3) := (projNTo2CLM hn).comp (conjSymNCLM Qᵀ)
@@ -1557,19 +1571,23 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
       · have hi' : i.val = 0 ∨ i.val = 1 := by omega
         have hj' : j.val = 0 ∨ j.val = 1 := by omega
         rcases hi' with hi0 | hi1 <;> rcases hj' with hj0 | hj1
-        · have : i = i0 := Fin.ext hi0; have : j = i0 := Fin.ext hj0
-          subst_vars; simp [block2ToN, sym2Mat, y₀, g, hrpow_inv]
-        · have : i = i0 := Fin.ext hi0; have : j = i1 := Fin.ext hj1
-          subst_vars; simp [block2ToN, sym2Mat, y₀]
-        · have : i = i1 := Fin.ext hi1; have : j = i0 := Fin.ext hj0
-          subst_vars; simp [block2ToN, sym2Mat, y₀]
-        · have : i = i1 := Fin.ext hi1; have : j = i1 := Fin.ext hj1
-          subst_vars; simp [block2ToN, sym2Mat, y₀, h, hrpow_inv]
+        · have hi_eq : i = i0 := Fin.ext hi0; have hj_eq : j = i0 := Fin.ext hj0
+          rw [hi_eq, hj_eq]; simp [block2ToN, sym2Mat, y₀, i0, Matrix.diagonal_apply_eq]
+          exact hrpow_inv i0
+        · have hi_eq : i = i0 := Fin.ext hi0; have hj_eq : j = i1 := Fin.ext hj1
+          rw [hi_eq, hj_eq]; simp [block2ToN, sym2Mat, y₀, i0, i1, Fin.ext_iff]
+        · have hi_eq : i = i1 := Fin.ext hi1; have hj_eq : j = i0 := Fin.ext hj0
+          rw [hi_eq, hj_eq]; simp [block2ToN, sym2Mat, y₀, i0, i1, Fin.ext_iff]
+        · have hi_eq : i = i1 := Fin.ext hi1; have hj_eq : j = i1 := Fin.ext hj1
+          rw [hi_eq, hj_eq]; simp [block2ToN, sym2Mat, y₀, i1, Matrix.diagonal_apply_eq]
+          exact hrpow_inv i1
       · have hne : i ≠ j := fun heq => hj (heq ▸ hi)
         simp [block2ToN, hi, hj, hne]
       · have hne : i ≠ j := fun heq => hi (heq ▸ hj)
-        simp [block2ToN, hi, hj, hne]
-      · by_cases hij : i = j <;> simp [block2ToN, hi, hij]
+        simp [block2ToN, hi, hne]
+      · by_cases hij : i = j
+        · subst hij; simp [block2ToN, hi]
+        · simp [block2ToN, hi, hij]
     simpa only [coordOfSymMat_symMatOfCoord] using congrArg coordOfSymMat hm_eq
   set ψ₂ : EuclideanSpace ℝ (Fin 3) → ℝ := fun z => ψ (φ z)
   have hφ_cont : Continuous φ := T.continuous.add continuous_const
@@ -1623,18 +1641,20 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
       have htop_sum : ∀ (idx : Fin n) (hidx : idx.val < 2),
           ∑ j : Fin n, (if hj : j.val < 2 then S₂ ⟨idx.val, hidx⟩ ⟨j.val, hj⟩ else 0) * v j =
           S₂ ⟨idx.val, hidx⟩ 0 * v i0 + S₂ ⟨idx.val, hidx⟩ 1 * v i1 := fun idx hidx => by
-        rw [Finset.sum_eq_add i0 i1 (by simp [i0, i1, Fin.ext_iff])]
-        · simp [i0, i1]
-        · intro j _ hj0 hj1
+        rw [← Finset.sum_subset (s₁ := ({i0, i1} : Finset (Fin n))) (Finset.subset_univ _)]
+        · rw [Finset.sum_insert (by simp [i0, i1, Fin.ext_iff]), Finset.sum_singleton]
+          simp [i0, i1]
+        · intro j _ hj
+          simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hj
           have hge : ¬ j.val < 2 := by
-            have hne0 : j.val ≠ 0 := fun h => hj0 (Fin.ext h)
-            have hne1 : j.val ≠ 1 := fun h => hj1 (Fin.ext h)
+            have hne0 : j.val ≠ 0 := fun h => hj.1 (Fin.ext h)
+            have hne1 : j.val ≠ 1 := fun h => hj.2 (Fin.ext h)
             omega
           simp [hge]
-        · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-        · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-      rw [htail, dif_pos (by simp [i0] : i0.val < 2), dif_pos (by simp [i1] : i1.val < 2),
-        htop_sum i0 _, htop_sum i1 _]
+      have hi0_lt : i0.val < 2 := by change 0 < 2; decide
+      have hi1_lt : i1.val < 2 := by change 1 < 2; decide
+      simp only [htail, dif_pos hi0_lt, dif_pos hi1_lt]
+      rw [htop_sum i0 hi0_lt, htop_sum i1 hi1_lt]
       simp [v₂, i0, i1, Fin.sum_univ_two]; ring
     rw [hquad]
     have htail_nn : 0 ≤ ∑ i : Fin n, if i.val < 2 then 0 else s_tail i * v i ^ 2 :=
@@ -1654,7 +1674,7 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
           rcases hi' with rfl | rfl
           · exact congrFun hv2 0
           · exact congrFun hv2 1
-        · exact hall i hi
+        · exact hall i (not_lt.mp hi)
       rcases hex with ⟨is, his, hvis⟩
       have ht_pos : 0 < ∑ i : Fin n, if i.val < 2 then 0 else s_tail i * v i ^ 2 :=
         Finset.sum_pos' (fun i _ => by
@@ -1687,7 +1707,7 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
         H₂ r b = inner ℝ (projNTo2CLM hn (conjSymNCLM Qᵀ w)) (stdE r) := fun r => by
       have hp := inner_fderiv_gradient_comp_affine hadj cShift hψ_z (stdE b) (stdE r)
       change inner ℝ (stdE r) (fderiv ℝ (gradient ψ₂) z (stdE b)) = _
-      rw [hp, ← hadj, real_inner_comm]
+      rw [hp, real_inner_comm, ← hadj]
     set w₂ : EuclideanSpace ℝ (Fin 3) := projNTo2CLM hn (conjSymNCLM Qᵀ w)
     have hinv_eq := hψ_inv (φ z) hzU S hS_pd.1 hS_pd hS_pow (T (stdE b)) (T (stdE a))
     rw [show inner ℝ (T (stdE b)) (T (stdE a)) = if a = b then 1 else 0 by
@@ -1705,8 +1725,8 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
               _ = symMatOfCoord (linEmbed2ToNCLM hn (stdE b)) := by
                     rw [hQ2, Matrix.one_mul, Matrix.mul_one]
           simpa only [coordOfSymMat_symMatOfCoord] using congrArg coordOfSymMat hm
-        rw [hc]; ext r; fin_cases r <;> simp [projNTo2CLM, linEmbed2ToNCLM, i0, i1, stdE]
-      rw [hproj_id]; simp [stdE, PiLp.inner_apply, Fin.sum_univ_three]
+        rw [hc]; ext r; fin_cases r <;> simp [projNTo2CLM, linEmbed2ToNCLM, stdE]
+      rw [hproj_id]; simp [stdE, PiLp.inner_apply]
       fin_cases a <;> fin_cases b <;> norm_num] at hinv_eq
     set Wblk : Matrix (Fin n) (Fin n) ℝ :=
       symMatOfCoord (conjSymNCLM Qᵀ w) - block2ToN hn (sym2Mat w₂) 0
@@ -1717,16 +1737,16 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
       have hs0 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
       rcases hi' with hi0 | hi1 <;> rcases hj' with hj0 | hj1
       · have : i = i0 := Fin.ext hi0; have : j = i0 := Fin.ext hj0; subst_vars
-        simp [Wblk, block2ToN, sym2Mat, w₂, projNTo2CLM, symMatOfCoord, i0, i1]
+        simp [Wblk, block2ToN, sym2Mat, w₂, projNTo2CLM, symMatOfCoord, i0]
       · have : i = i0 := Fin.ext hi0; have : j = i1 := Fin.ext hj1; subst_vars
-        have hle : i0 ≤ i1 := by decide
+        have hle : i0 ≤ i1 := Fin.le_def.mpr (Nat.zero_le 1)
         have hne : i0 ≠ i1 := by intro h; have := congrArg Fin.val h; norm_num [i0, i1] at this
         simp [Wblk, block2ToN, sym2Mat, w₂, projNTo2CLM, symMatOfCoord, i0, i1, hle, hne]
       · have : i = i1 := Fin.ext hi1; have : j = i0 := Fin.ext hj0; subst_vars
-        have hnot : ¬ i1 ≤ i0 := by decide
+        have hnot : ¬ i1 ≤ i0 := by rw [Fin.le_def]; change ¬ (1 ≤ 0); decide
         simp [Wblk, block2ToN, sym2Mat, w₂, projNTo2CLM, symMatOfCoord, i0, i1, hnot]
       · have : i = i1 := Fin.ext hi1; have : j = i1 := Fin.ext hj1; subst_vars
-        simp [Wblk, block2ToN, sym2Mat, w₂, projNTo2CLM, symMatOfCoord, i0, i1]
+        simp [Wblk, block2ToN, sym2Mat, w₂, projNTo2CLM, symMatOfCoord, i1]
     have hntk_orth : ∀ (A B : Matrix (Fin n) (Fin n) ℝ),
         deepSymNTKN m S (Q * A * Qᵀ) (Q * B * Qᵀ) = deepSymNTKN m Sblk A B := fun A B => by
       unfold deepSymNTKN
@@ -1754,7 +1774,7 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
         _ = Q * (Qᵀ * symMatOfCoord w * Q) * Qᵀ := by simp only [Matrix.mul_assoc]
     have hTa_eq : symMatOfCoord (T (stdE a)) = Q * block2ToN hn (sym2Mat (stdE a)) 0 * Qᵀ := by
       change symMatOfCoord (conjSymNCLM Q (linEmbed2ToNCLM hn (stdE a))) = _
-      rw [symMatOfCoord_conjSymNCLM, symMatOfCoord_linEmbed2ToN]
+      rw [symMatOfCoord_conjSymNCLM, symMatOfCoord_linEmbed2ToN]; rfl
     rw [hw_eq, hTa_eq, hntk_orth] at hinv_eq
     have hadd_ntk :
         deepSymNTKN m Sblk (block2ToN hn (sym2Mat w₂) 0 + Wblk)
@@ -1771,7 +1791,7 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
     have hK_eq := deepBalancedK_eq_deepSymNTK m S₂ z hS₂_pd.1 hS₂_pow w₂ (stdE a)
     rw [← hK_eq] at hinv_eq
     have hw₂_coord : ∀ r : Fin 3, w₂ r = H₂ r b := fun r => by
-      rw [hpull_e r, inner_stdE_left]
+      rw [hpull_e r, real_inner_comm, inner_stdE_left]
     have hKsym : ∀ r : Fin 3, deepBalancedK m z r a = deepBalancedK m z a r := fun r => by
       have ht := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M a r) (e15_deepBalancedK_symm m z)
       simpa only [Matrix.transpose_apply] using ht
@@ -1779,13 +1799,14 @@ theorem deep_spdn_no_hessian_potential_on_open {n m : ℕ} (hn : 2 ≤ n) (hm : 
     simp only [dotProduct, Matrix.mulVec, stdE, Fin.sum_univ_three] at hinv_eq
     simp_rw [hw₂_coord] at hinv_eq
     have h0' := hKsym 0; have h1' := hKsym 1; have h2' := hKsym 2
-    linarith
+    fin_cases a <;> fin_cases b <;> simp at hinv_eq ⊢ <;> linarith
   have hH_eq : H₂ = deepBalancedG m z := by
     calc H₂ = (deepBalancedG m z * deepBalancedK m z) * H₂ := by rw [hgKz, Matrix.one_mul]
       _ = deepBalancedG m z * (deepBalancedK m z * H₂) := by simp only [Matrix.mul_assoc]
       _ = deepBalancedG m z := by rw [hKH, Matrix.mul_one]
   intro i j
-  have hji := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M j i) hH_eq.symm
+  have hji : deepBalancedG m z j i = H₂ j i :=
+    congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M j i) hH_eq.symm
   have hgsym_z : deepBalancedG m z i j = deepBalancedG m z j i :=
     congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M j i) (e15_deepBalancedG_symm m z hgKz)
   rw [hgsym_z, hji]
