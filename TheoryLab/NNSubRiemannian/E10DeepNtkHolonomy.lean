@@ -753,16 +753,16 @@ theorem l2_isotropic_sgd_exact_self_balancing
   have hfS : frobInner (suffixProd W 2 (by decide)) (suffixProd W 2 (by decide)) = (d : ℝ) := by
     rw [suffixProd_self]
     simp [frobInner, Matrix.trace, Matrix.diag, h2]
-  have hS1 : suffixProd W 1 (by decide) = W ⟨1, by decide⟩ := by
+  have hS1 : suffixProd W 1 (by decide) = W ⟨1, Nat.lt_succ_self 1⟩ := by
     rw [suffixProd_step W 1 (by decide), suffixProd_self, Matrix.one_mul]
-  have hP1 : prefixProd W 1 (by decide) = W ⟨0, by decide⟩ := by
+  have hP1 : prefixProd W 1 (by decide) = W ⟨0, Nat.zero_lt_succ 1⟩ := by
     simp [prefixProd]
   change η ^ 2 • (frobInner (prefixProd W 0 (by decide)) (prefixProd W 0 (by decide)) •
         ((suffixProd W 1 (by decide))ᵀ * suffixProd W 1 (by decide)) -
       frobInner (suffixProd W 2 (by decide)) (suffixProd W 2 (by decide)) •
         (prefixProd W 1 (by decide) * (prefixProd W 1 (by decide))ᵀ)) =
-    (-(η ^ 2 * (d : ℝ))) • (W ⟨0, by decide⟩ * (W ⟨0, by decide⟩)ᵀ -
-      (W ⟨1, by decide⟩)ᵀ * W ⟨1, by decide⟩)
+    (-(η ^ 2 * (d : ℝ))) • (W ⟨0, Nat.zero_lt_succ 1⟩ * (W ⟨0, Nat.zero_lt_succ 1⟩)ᵀ -
+      (W ⟨1, Nat.lt_succ_self 1⟩)ᵀ * W ⟨1, Nat.lt_succ_self 1⟩)
   rw [hfP, hfS, hS1, hP1, ← smul_sub, smul_smul, ← neg_sub, smul_neg, ← neg_smul]
 
 /-- **Exact `L = 3` Balanced Isotropic Mini-Batch SGD Formula**:
@@ -778,42 +778,59 @@ theorem l3_balanced_isotropic_sgd_exact_formula
         (deepImbalance (W + η • deepHorizStep W (stdMatUnit a b)) 0 - deepImbalance W 0)) =
       (η ^ 2) • ((d : ℝ) • (G0 * G0) - Matrix.trace G0 • G0) := by
   intro G0
-  have hbal0 : W ⟨0, by decide⟩ * (W ⟨0, by decide⟩)ᵀ = (W ⟨1, by decide⟩)ᵀ * W ⟨1, by decide⟩ :=
+  have hbal0 : W ⟨0, Nat.zero_lt_succ 2⟩ * (W ⟨0, Nat.zero_lt_succ 2⟩)ᵀ =
+      (W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩)ᵀ *
+        W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ :=
     sub_eq_zero.mp hC0
-  have hbal1 : W ⟨1, by decide⟩ * (W ⟨1, by decide⟩)ᵀ = (W ⟨2, by decide⟩)ᵀ * W ⟨2, by decide⟩ :=
+  have hbal1 : W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ *
+        (W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩)ᵀ =
+      (W ⟨2, Nat.lt_succ_self 2⟩)ᵀ * W ⟨2, Nat.lt_succ_self 2⟩ :=
     sub_eq_zero.mp hC1
   simp_rw [deepImbalance_horizStep_exact, ← Finset.smul_sum, deepDelta_isotropic_sum_eq]
   have hfP : frobInner (prefixProd W 0 (by decide)) (prefixProd W 0 (by decide)) = (d : ℝ) := by
     simp [prefixProd, frobInner, Matrix.trace, Matrix.diag, h0]
-  have hS2 : suffixProd W 2 (by decide) = W ⟨2, by decide⟩ := by
+  have hS2 : suffixProd W 2 (by decide) = W ⟨2, Nat.lt_succ_self 2⟩ := by
     rw [suffixProd_step W 2 (by decide), suffixProd_self, Matrix.one_mul]
-  have hS1 : suffixProd W 1 (by decide) = W ⟨2, by decide⟩ * W ⟨1, by decide⟩ := by
+  have hS1 : suffixProd W 1 (by decide) =
+      W ⟨2, Nat.lt_succ_self 2⟩ * W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ := by
     rw [suffixProd_step W 1 (by decide), hS2]
-  have hP1 : prefixProd W 1 (by decide) = W ⟨0, by decide⟩ := by
+  have hP1 : prefixProd W 1 (by decide) = W ⟨0, Nat.zero_lt_succ 2⟩ := by
     simp [prefixProd]
   have hS1G : (suffixProd W 1 (by decide))ᵀ * suffixProd W 1 (by decide) = G0 * G0 := by
     rw [hS1, Matrix.transpose_mul]
-    calc (W ⟨1, by decide⟩)ᵀ * (W ⟨2, by decide⟩)ᵀ * (W ⟨2, by decide⟩ * W ⟨1, by decide⟩)
-        = (W ⟨1, by decide⟩)ᵀ * ((W ⟨2, by decide⟩)ᵀ * W ⟨2, by decide⟩) * W ⟨1, by decide⟩ := by
+    calc (W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩)ᵀ * (W ⟨2, Nat.lt_succ_self 2⟩)ᵀ *
+            (W ⟨2, Nat.lt_succ_self 2⟩ * W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩)
+        = (W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩)ᵀ *
+            ((W ⟨2, Nat.lt_succ_self 2⟩)ᵀ * W ⟨2, Nat.lt_succ_self 2⟩) *
+            W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ := by
             simp only [Matrix.mul_assoc]
-      _ = (W ⟨1, by decide⟩)ᵀ * (W ⟨1, by decide⟩ * (W ⟨1, by decide⟩)ᵀ) * W ⟨1, by decide⟩ := by
+      _ = (W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩)ᵀ *
+            (W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ *
+              (W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩)ᵀ) *
+            W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ := by
             rw [← hbal1]
-      _ = ((W ⟨1, by decide⟩)ᵀ * W ⟨1, by decide⟩) * ((W ⟨1, by decide⟩)ᵀ * W ⟨1, by decide⟩) := by
+      _ = ((W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩)ᵀ *
+              W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩) *
+            ((W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩)ᵀ *
+              W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩) := by
             simp only [Matrix.mul_assoc]
-      _ = G0 * G0 := by rw [← hbal0]
+      _ = G0 * G0 := by rw [← hbal0]; rfl
   have hfS : frobInner (suffixProd W 2 (by decide)) (suffixProd W 2 (by decide)) =
       Matrix.trace G0 := by
     rw [hS2]
     unfold frobInner
-    calc Matrix.trace ((W ⟨2, by decide⟩)ᵀ * W ⟨2, by decide⟩)
-        = Matrix.trace (W ⟨1, by decide⟩ * (W ⟨1, by decide⟩)ᵀ) := by rw [← hbal1]
-      _ = Matrix.trace ((W ⟨1, by decide⟩)ᵀ * W ⟨1, by decide⟩) := Matrix.trace_mul_comm _ _
-      _ = Matrix.trace G0 := by rw [← hbal0]
+    calc Matrix.trace ((W ⟨2, Nat.lt_succ_self 2⟩)ᵀ * W ⟨2, Nat.lt_succ_self 2⟩)
+        = Matrix.trace (W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ *
+            (W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩)ᵀ) := by rw [← hbal1]
+      _ = Matrix.trace ((W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩)ᵀ *
+            W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩) := Matrix.trace_mul_comm _ _
+      _ = Matrix.trace G0 := by rw [← hbal0]; rfl
   change η ^ 2 • (frobInner (prefixProd W 0 (by decide)) (prefixProd W 0 (by decide)) •
         ((suffixProd W 1 (by decide))ᵀ * suffixProd W 1 (by decide)) -
       frobInner (suffixProd W 2 (by decide)) (suffixProd W 2 (by decide)) •
         (prefixProd W 1 (by decide) * (prefixProd W 1 (by decide))ᵀ)) = _
   rw [hfP, hS1G, hfS, hP1]
+  rfl
 
 /-- For an invertible balanced `L = 3` network (`d ≥ 1`, `IsUnit G₀`), isotropic SGD preserves
 boundary-0 balance **if and only if** `G₀` is scalar (all singular values equal!). -/
@@ -958,12 +975,16 @@ private lemma e10_bracket_L2_eq {dims : ℕ → ℕ} {R : Type*} [CommRing R]
 
 private lemma e10_horizStep_L3_eq {dims : ℕ → ℕ} {R : Type*} [CommRing R]
     (W : DeepWeights 3 dims R) (U : Matrix (Fin (dims 3)) (Fin (dims 0)) R) :
-    deepHorizStep W U ⟨0, by decide⟩ = (W ⟨2, by decide⟩ * W ⟨1, by decide⟩)ᵀ * U ∧
-    deepHorizStep W U ⟨1, by decide⟩ = (W ⟨2, by decide⟩)ᵀ * U * (W ⟨0, by decide⟩)ᵀ ∧
-    deepHorizStep W U ⟨2, by decide⟩ = U * (W ⟨1, by decide⟩ * W ⟨0, by decide⟩)ᵀ := by
-  have hs2 : suffixProd W 2 (by decide) = W ⟨2, by decide⟩ := by
+    deepHorizStep W U ⟨0, Nat.zero_lt_succ 2⟩ =
+      (W ⟨2, Nat.lt_succ_self 2⟩ * W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩)ᵀ * U ∧
+    deepHorizStep W U ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ =
+      (W ⟨2, Nat.lt_succ_self 2⟩)ᵀ * U * (W ⟨0, Nat.zero_lt_succ 2⟩)ᵀ ∧
+    deepHorizStep W U ⟨2, Nat.lt_succ_self 2⟩ =
+      U * (W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ * W ⟨0, Nat.zero_lt_succ 2⟩)ᵀ := by
+  have hs2 : suffixProd W 2 (by decide) = W ⟨2, Nat.lt_succ_self 2⟩ := by
     rw [suffixProd_step W 2 (by decide), suffixProd_self, Matrix.one_mul]
-  have hs1 : suffixProd W 1 (by decide) = W ⟨2, by decide⟩ * W ⟨1, by decide⟩ := by
+  have hs1 : suffixProd W 1 (by decide) =
+      W ⟨2, Nat.lt_succ_self 2⟩ * W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ := by
     rw [suffixProd_step W 1 (by decide), hs2]
   refine ⟨?_, ?_, ?_⟩
   · change (suffixProd W 1 (by decide))ᵀ * U * (prefixProd W 0 (by decide))ᵀ = _
@@ -977,36 +998,43 @@ private lemma e10_bracket_L3_eq {dims : ℕ → ℕ} {R : Type*} [CommRing R]
     (W : DeepWeights 3 dims R) (U V : Matrix (Fin (dims 3)) (Fin (dims 0)) R) :
     let dW_U := deepHorizStep W U
     let dW_V := deepHorizStep W V
-    (deepHorizLieBracket W U V ⟨0, by decide⟩ =
-      (dW_U ⟨2, by decide⟩ * W ⟨1, by decide⟩ + W ⟨2, by decide⟩ * dW_U ⟨1, by decide⟩)ᵀ * V -
-      (dW_V ⟨2, by decide⟩ * W ⟨1, by decide⟩ + W ⟨2, by decide⟩ * dW_V ⟨1, by decide⟩)ᵀ * U) ∧
-    (deepHorizLieBracket W U V ⟨1, by decide⟩ =
-      ((dW_U ⟨2, by decide⟩)ᵀ * V * (W ⟨0, by decide⟩)ᵀ +
-        (W ⟨2, by decide⟩)ᵀ * V * (dW_U ⟨0, by decide⟩)ᵀ) -
-      ((dW_V ⟨2, by decide⟩)ᵀ * U * (W ⟨0, by decide⟩)ᵀ +
-        (W ⟨2, by decide⟩)ᵀ * U * (dW_V ⟨0, by decide⟩)ᵀ)) ∧
-    (deepHorizLieBracket W U V ⟨2, by decide⟩ =
-      V * (dW_U ⟨1, by decide⟩ * W ⟨0, by decide⟩ + W ⟨1, by decide⟩ * dW_U ⟨0, by decide⟩)ᵀ -
-      U * (dW_V ⟨1, by decide⟩ * W ⟨0, by decide⟩ + W ⟨1, by decide⟩ * dW_V ⟨0, by decide⟩)ᵀ) := by
+    (deepHorizLieBracket W U V ⟨0, Nat.zero_lt_succ 2⟩ =
+      (dW_U ⟨2, Nat.lt_succ_self 2⟩ * W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ +
+        W ⟨2, Nat.lt_succ_self 2⟩ * dW_U ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩)ᵀ * V -
+      (dW_V ⟨2, Nat.lt_succ_self 2⟩ * W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ +
+        W ⟨2, Nat.lt_succ_self 2⟩ * dW_V ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩)ᵀ * U) ∧
+    (deepHorizLieBracket W U V ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ =
+      ((dW_U ⟨2, Nat.lt_succ_self 2⟩)ᵀ * V * (W ⟨0, Nat.zero_lt_succ 2⟩)ᵀ +
+        (W ⟨2, Nat.lt_succ_self 2⟩)ᵀ * V * (dW_U ⟨0, Nat.zero_lt_succ 2⟩)ᵀ) -
+      ((dW_V ⟨2, Nat.lt_succ_self 2⟩)ᵀ * U * (W ⟨0, Nat.zero_lt_succ 2⟩)ᵀ +
+        (W ⟨2, Nat.lt_succ_self 2⟩)ᵀ * U * (dW_V ⟨0, Nat.zero_lt_succ 2⟩)ᵀ)) ∧
+    (deepHorizLieBracket W U V ⟨2, Nat.lt_succ_self 2⟩ =
+      V * (dW_U ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ * W ⟨0, Nat.zero_lt_succ 2⟩ +
+        W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ * dW_U ⟨0, Nat.zero_lt_succ 2⟩)ᵀ -
+      U * (dW_V ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ * W ⟨0, Nat.zero_lt_succ 2⟩ +
+        W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ * dW_V ⟨0, Nat.zero_lt_succ 2⟩)ᵀ) := by
   intro dW_U dW_V
   have hs3 : ∀ dW : DeepWeights 3 dims R, suffixProdDeriv W dW 3 (le_refl 3) = 0 :=
     fun dW => suffixProdDeriv_self W dW
-  have hs2 : ∀ dW : DeepWeights 3 dims R, suffixProdDeriv W dW 2 (by decide) = dW ⟨2, by decide⟩ := by
+  have hs2 : ∀ dW : DeepWeights 3 dims R,
+      suffixProdDeriv W dW 2 (by decide) = dW ⟨2, Nat.lt_succ_self 2⟩ := by
     intro dW
     rw [suffixProdDeriv_step W dW 2 (by decide), hs3, suffixProd_self]
     simp only [Matrix.zero_mul, Matrix.one_mul, zero_add]
   have hs1 : ∀ dW : DeepWeights 3 dims R,
       suffixProdDeriv W dW 1 (by decide) =
-        dW ⟨2, by decide⟩ * W ⟨1, by decide⟩ + W ⟨2, by decide⟩ * dW ⟨1, by decide⟩ := by
+        dW ⟨2, Nat.lt_succ_self 2⟩ * W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ +
+          W ⟨2, Nat.lt_succ_self 2⟩ * dW ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ := by
     intro dW
     rw [suffixProdDeriv_step W dW 1 (by decide), hs2, suffixProd_step W 2 (by decide),
       suffixProd_self, Matrix.one_mul]
   have hp2 : ∀ dW : DeepWeights 3 dims R,
       prefixProdDeriv W dW 2 (by decide) =
-        dW ⟨1, by decide⟩ * W ⟨0, by decide⟩ + W ⟨1, by decide⟩ * dW ⟨0, by decide⟩ := by
+        dW ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ * W ⟨0, Nat.zero_lt_succ 2⟩ +
+          W ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ * dW ⟨0, Nat.zero_lt_succ 2⟩ := by
     intro dW
     simp only [prefixProdDeriv, prefixProd, Matrix.mul_zero, add_zero, Matrix.mul_one]
-  have hs2_val : suffixProd W 2 (by decide) = W ⟨2, by decide⟩ := by
+  have hs2_val : suffixProd W 2 (by decide) = W ⟨2, Nat.lt_succ_self 2⟩ := by
     rw [suffixProd_step W 2 (by decide), suffixProd_self, Matrix.one_mul]
   refine ⟨?_, ?_, ?_⟩
   · change (suffixProdDeriv W dW_U 1 (by decide))ᵀ * V * (prefixProd W 0 (by decide))ᵀ +
@@ -1070,8 +1098,7 @@ theorem l2_balanced_closure_paradox_witness :
       change (2⁻¹ : ℝ) •
           (Matrix.of ![![0, 1], ![1, 0]] + (Matrix.of ![![0, 1], ![1, 0]])ᵀ) =
         Matrix.of ![![0, 1], ![1, 0]]
-      simp only [e10_mat2_transpose, e10_mat2_add, e10_mat2_smul]
-      apply e10_mat2_of_eq <;> norm_num
+      ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.transpose_apply] <;> norm_num
     rw [hsym, e10_frob_mat2]
     norm_num
   refine ⟨hbal, hDelta, hderiv, ?_⟩
@@ -1128,8 +1155,7 @@ theorem l2_unbalanced_holonomy_ntk_shift_witness :
     change (2⁻¹ : ℝ) •
         (Matrix.of ![![0, -3 / 2], ![3 / 5, 0]] + (Matrix.of ![![0, -3 / 2], ![3 / 5, 0]])ᵀ) =
       Matrix.of ![![0, -9 / 20], ![-9 / 20, 0]]
-    simp only [e10_mat2_transpose, e10_mat2_add, e10_mat2_smul]
-    apply e10_mat2_of_eq <;> norm_num
+    ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.transpose_apply] <;> norm_num
   refine ⟨hdecomp, ?_, ?_, ?_⟩
   · rw [deepNTK2Deriv_gaugeVec_eq_moment, Fin.sum_univ_one, hMsym]
     have hXU := e10_horizStep_L2_eq W U
@@ -1253,14 +1279,12 @@ theorem l3_unbalanced_self_ntk_holonomy_witness :
     change (2⁻¹ : ℝ) •
         (Matrix.of ![![0, -4], ![4 / 3, 0]] + (Matrix.of ![![0, -4], ![4 / 3, 0]])ᵀ) =
       Matrix.of ![![0, -4 / 3], ![-4 / 3, 0]]
-    simp only [e10_mat2_transpose, e10_mat2_add, e10_mat2_smul]
-    apply e10_mat2_of_eq <;> norm_num
+    ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.transpose_apply] <;> norm_num
   have hMs1 : gaugeSymPart M 1 = Matrix.of ![![0, -2 / 3], ![-2 / 3, 0]] := by
     change (2⁻¹ : ℝ) •
         (Matrix.of ![![0, -5], ![11 / 3, 0]] + (Matrix.of ![![0, -5], ![11 / 3, 0]])ᵀ) =
       Matrix.of ![![0, -2 / 3], ![-2 / 3, 0]]
-    simp only [e10_mat2_transpose, e10_mat2_add, e10_mat2_smul]
-    apply e10_mat2_of_eq <;> norm_num
+    ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.transpose_apply] <;> norm_num
   refine ⟨hC0, hC1, hdecomp, ?_, ?_⟩
   · rw [deepNTK2Deriv_gaugeVec_eq_moment, Fin.sum_univ_two, hMs0, hMs1]
     have hXA := e10_horizStep_L3_eq W A
