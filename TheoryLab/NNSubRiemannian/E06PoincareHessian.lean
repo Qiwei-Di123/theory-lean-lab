@@ -95,7 +95,7 @@ noncomputable def radialPotential {N : ℕ}
 private lemma continuousOn_slice {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     [TopologicalSpace Z] {g : X × Y → Z} {A : Set X} {B : Set Y} {x : X} (hx : x ∈ A)
     (hg : ContinuousOn g (A ×ˢ B)) : ContinuousOn (fun y => g (x, y)) B :=
-  hg.comp (continuous_const.prodMk continuous_id).continuousOn fun y hy => ⟨hx, hy⟩
+  hg.comp (continuous_const.prodMk continuous_id).continuousOn fun _ hy => ⟨hx, hy⟩
 
 private lemma intervalIntegrable_of_continuousOn_Icc {F : Type*}
     [NormedAddCommGroup F] {f : ℝ → F} (hf : ContinuousOn f (Set.Icc (0 : ℝ) 1)) :
@@ -224,14 +224,14 @@ theorem poincare_one_form {N n : ℕ} (hn : 1 ≤ n)
       have hω_x : HasFDerivAt (fun y => ω j (γ (y, t))) (t • fderiv ℝ (ω j) (γ (x, t))) x := by
         have hc := (hω_diff j _ hmemU).hasFDerivAt.comp x hγ_x
         convert hc using 1
-        ext v; simp [map_smul]
+        ext v; simp
       have hcoord_x : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin N) => y j - y₀ j) (eCoord j) x :=
         (eCoord j).hasFDerivAt.sub_const (y₀ j)
       exact hω_x.mul hcoord_x
     have hfd_int := intervalIntegral.hasFDerivAt_integral_of_dominated_of_fderiv_le
       (μ := MeasureTheory.volume) (a := (0 : ℝ)) (b := (1 : ℝ))
       (F := F) (F' := F') (bound := fun _ => BF)
-      (Metric.ball_mem_nhds z hδF)
+      hδF
       hF_meas_nhds hF_int_z hF'_meas_z
       (Filter.Eventually.of_forall fun t ht x hx => by
         have ht' : t ∈ Set.Icc (0 : ℝ) 1 :=
@@ -687,7 +687,7 @@ theorem annulus_codazzi_pd_no_global_hessian :
         (hlin.add hquot).congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ => rfl)
       change fderiv ℝ (ω 0) z (stdE b) = g z 0 b
       rw [hfd0.fderiv]
-      fin_cases b <;> (simp [g, r2, eCoord_stdE]; field_simp [hne']; ring)
+      fin_cases b <;> (simp [g, r2, eCoord_stdE]; field_simp [hne']; try ring)
     · have hinv : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => (r2 x)⁻¹)
           (-(r2 z ^ 2)⁻¹ • ((2 * z 0) • eCoord 0 + (2 * z 1) • eCoord 1)) z :=
         (hasDerivAt_inv hne).comp_hasFDerivAt z hr2_fd
@@ -705,7 +705,7 @@ theorem annulus_codazzi_pd_no_global_hessian :
         (hlin.add hquot).congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ => rfl)
       change fderiv ℝ (ω 1) z (stdE b) = g z 1 b
       rw [hfd1.fderiv]
-      fin_cases b <;> (simp [g, r2, eCoord_stdE]; field_simp [hne']; ring)
+      fin_cases b <;> (simp [g, r2, eCoord_stdE]; field_simp [hne']; try ring)
   have hsymm : ∀ z ∈ U, ∀ a b : Fin 2, g z a b = g z b a := by
     intro z _ a b; fin_cases a <;> fin_cases b <;> rfl
   have hpd : ∀ z ∈ U, ∀ v : EuclideanSpace ℝ (Fin 2),
@@ -827,7 +827,7 @@ theorem annulus_codazzi_pd_no_global_hessian :
         rw [inner_stdE_left] at hk
         simpa using hk
       rw [h0, smul_zero]
-    exact hsub.congr_fderiv hzero
+    exact (hsub.congr_fderiv hzero).congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ => rfl)
   let γ : ℝ → EuclideanSpace ℝ (Fin 2) :=
     fun t => (2 * Real.cos t) • stdE 0 + (2 * Real.sin t) • stdE 1
   let γ' : ℝ → EuclideanSpace ℝ (Fin 2) :=
@@ -886,7 +886,10 @@ theorem annulus_codazzi_pd_no_global_hessian :
         simp only [RCLike.inner_apply, conj_trivial, (hγ'_coords t).1, (hγ'_coords t).2]
         change -2 * Real.sin t * ω 0 (γ t) + 2 * Real.cos t * ω 1 (γ t) = 1
         simp only [ω, (hγ_coords t).1, (hγ_coords t).2, hr4]
-        nlinarith [Real.sin_sq_add_cos_sq t]
+        calc (-2 * Real.sin t) * (2 * (2 * Real.cos t) + -(2 * Real.sin t) / 4) +
+              (2 * Real.cos t) * (2 * (2 * Real.sin t) + (2 * Real.cos t) / 4)
+            = Real.sin t ^ 2 + Real.cos t ^ 2 := by ring
+          _ = 1 := Real.sin_sq_add_cos_sq t
       rw [hω_dot]; ring
     exact ((hψ_d.sub hc_d).sub (hasDerivAt_id t)).congr_deriv hcalc
   have hMeq : M (2 * Real.pi) = M 0 :=
@@ -949,8 +952,6 @@ theorem quad_mirror_potential_witness :
   have hhess : ∀ z : EuclideanSpace ℝ (Fin 2), ∀ i j : Fin 2,
       g z i j = inner ℝ (stdE j) (fderiv ℝ (gradient ψ) z (stdE i)) := by
     intro z i j
-    have hg_fun : gradient ψ = fun x => (x 0 + x 0 ^ 3) • stdE 0 + (x 1 + x 1 ^ 3) • stdE 1 :=
-      funext hgrad
     have h0 : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => (x 0 + x 0 ^ 3) • stdE (N := 2) 0)
         (((1 + 3 * z 0 ^ 2) • eCoord (N := 2) 0).smulRight (stdE (N := 2) 0)) z := by
       have hs : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => x 0 + x 0 ^ 3)
@@ -967,7 +968,11 @@ theorem quad_mirror_potential_witness :
           (((eCoord (N := 2) 1).hasFDerivAt (x := z)).pow 3) using 1
         ext v; simp [eCoord_apply]; ring
       exact hs.smul_const (stdE (N := 2) 1)
-    rw [hg_fun, (h0.add h1).fderiv]
+    have hsum_fd : HasFDerivAt (gradient ψ)
+        (((1 + 3 * z 0 ^ 2) • eCoord (N := 2) 0).smulRight (stdE (N := 2) 0) +
+          ((1 + 3 * z 1 ^ 2) • eCoord (N := 2) 1).smulRight (stdE (N := 2) 1)) z :=
+      (h0.add h1).congr_of_eventuallyEq (Filter.Eventually.of_forall hgrad)
+    rw [hsum_fd.fderiv]
     fin_cases i <;> fin_cases j <;>
       simp [g, eCoord_stdE, inner_stdE_left, stdE]
   refine ⟨hψ_cd, ?_, hhess⟩
