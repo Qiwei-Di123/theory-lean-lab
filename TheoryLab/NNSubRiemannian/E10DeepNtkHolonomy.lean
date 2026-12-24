@@ -172,41 +172,13 @@ theorem deepImbalance_horizStep_exact
   unfold deepImbalance
   simp only [Pi.add_apply, Pi.smul_apply, Matrix.transpose_add, Matrix.transpose_smul,
     Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul, smul_smul, ← sq]
-  calc ((W ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ * (W ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩)ᵀ +
-            η • (W ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ *
-              (deepHorizStep W U ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩)ᵀ) +
-            (η • (deepHorizStep W U ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ *
-              (W ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩)ᵀ) +
-              η ^ 2 • (deepHorizStep W U ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ *
-                (deepHorizStep W U ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩)ᵀ))) -
-          ((W ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩)ᵀ * W ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩ +
-            η • ((W ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩)ᵀ *
-              deepHorizStep W U ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩) +
-            (η • ((deepHorizStep W U ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩)ᵀ *
-              W ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩) +
-              η ^ 2 • ((deepHorizStep W U ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩)ᵀ *
-                deepHorizStep W U ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩)))) -
-        (W ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ * (W ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩)ᵀ -
-          (W ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩)ᵀ * W ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩)
-      = η • ((deepHorizStep W U ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ *
-                (W ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩)ᵀ +
-              W ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ *
-                (deepHorizStep W U ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩)ᵀ) -
-            ((deepHorizStep W U ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩)ᵀ *
-                W ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩ +
-              (W ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩)ᵀ *
-                deepHorizStep W U ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩)) +
-          η ^ 2 • (deepHorizStep W U ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ *
-              (deepHorizStep W U ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩)ᵀ -
-            (deepHorizStep W U ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩)ᵀ *
-              deepHorizStep W U ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩) := by
-          simp only [smul_add, smul_sub]
-          abel
-    _ = η ^ 2 • (deepHorizStep W U ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ *
-            (deepHorizStep W U ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩)ᵀ -
-          (deepHorizStep W U ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩)ᵀ *
-            deepHorizStep W U ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩) := by
-          rw [hlin, smul_zero, zero_add]
+  rw [← zero_add (η ^ 2 • (deepHorizStep W U ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ *
+          (deepHorizStep W U ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩)ᵀ -
+        (deepHorizStep W U ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩)ᵀ *
+          deepHorizStep W U ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩)),
+      ← smul_zero η, ← hlin]
+  simp only [smul_add, smul_sub]
+  abel
 
 /-! ### 2. Exact Vertical Gauge Lie Derivative of `K^{(2)}` & Universal `∏ O(d_j)` Invariance -/
 
@@ -224,9 +196,9 @@ lemma prefixProdDeriv_gaugeVec
       have ih := prefixProdDeriv_gaugeVec W M i hi'
       have hR : deepGaugeRight M ⟨i, hi'⟩ = deepGaugeLeft M ⟨i + 1, hi⟩ := by
         have hlt : i < m := Nat.lt_of_succ_lt_succ hi
-        change deepGaugeRight M ⟨i, Nat.lt_succ_of_lt hlt⟩ =
-          deepGaugeLeft M ⟨(⟨i, hlt⟩ : Fin m).val + 1, Nat.succ_lt_succ hlt⟩
-        rw [deepGaugeRight_mk_castSucc, deepGaugeLeft_mk_succ]
+        change deepGaugeRight M (⟨i, hlt⟩ : Fin m).castSucc =
+          deepGaugeLeft M (⟨i, hlt⟩ : Fin m).succ
+        rw [deepGaugeRight_castSucc, deepGaugeLeft_succ]
       simp only [prefixProdDeriv, prefixProd_succ W i hi', deepGaugeVec, ih, hR,
         Matrix.sub_mul, Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
       abel
@@ -241,16 +213,15 @@ lemma suffixProdDeriv_gaugeVec
   | 0, i, h => by
       have him : i = m := by omega
       subst him
-      have hlast : (⟨i, Nat.lt_succ_self i⟩ : Fin (m + 1)) = Fin.last m := rfl
       rw [suffixProdDeriv_self, deepGaugeRight_mk_last, Matrix.mul_zero]
   | d + 1, i, h => by
       have hlt : i + 1 < m + 1 := by omega
       have ih := suffixProdDeriv_gaugeVec W M d (i + 1) (by omega)
       have hL : deepGaugeLeft M ⟨i + 1, hlt⟩ = deepGaugeRight M ⟨i, by omega⟩ := by
         have him : i < m := by omega
-        change deepGaugeLeft M ⟨(⟨i, him⟩ : Fin m).val + 1, Nat.succ_lt_succ him⟩ =
-          deepGaugeRight M ⟨i, Nat.lt_succ_of_lt him⟩
-        rw [deepGaugeLeft_mk_succ, deepGaugeRight_mk_castSucc]
+        change deepGaugeLeft M (⟨i, him⟩ : Fin m).succ =
+          deepGaugeRight M (⟨i, him⟩ : Fin m).castSucc
+        rw [deepGaugeLeft_succ, deepGaugeRight_castSucc]
       rw [suffixProdDeriv_step W (deepGaugeVec W M) (i + 1) hlt, ih,
         suffixProd_step W (i + 1) hlt]
       simp only [deepGaugeVec, hL, Matrix.mul_sub, Matrix.mul_assoc]
@@ -468,7 +439,8 @@ theorem deepNTK2Deriv_gaugeVec_eq_symPart
   congr 1
   refine Finset.sum_congr rfl fun j _ => ?_
   have hidem : gaugeSymPart (gaugeSymPart M) j = gaugeSymPart M j := by
-    unfold gaugeSymPart symPart
+    change symPart (symPart (M j)) = symPart (M j)
+    conv_lhs => unfold symPart
     rw [symPart_transpose, ← two_smul ℝ, smul_smul]
     norm_num
   rw [hidem]
@@ -679,8 +651,13 @@ private lemma sum_stdMatUnit_transpose_mul_mul {p q : ℕ} (G : Matrix (Fin p) (
   have heq : ∀ (a : Fin p) (b : Fin q),
       (stdMatUnit a b)ᵀ = stdMatUnit b a := by
     intro a b; ext r c; simp [stdMatUnit, Matrix.transpose_apply, and_comm]
+  have h1 : ∀ (b : Fin q) (a : Fin p),
+      (stdMatUnit a b)ᵀ * G * stdMatUnit a b = stdMatUnit b a * G * (stdMatUnit b a)ᵀ := by
+    intro b a
+    rw [heq a b, ← Matrix.transpose_transpose (stdMatUnit a b), heq a b]
   rw [Finset.sum_comm]
-  simpa only [heq, Matrix.transpose_transpose] using h
+  simp_rw [h1]
+  exact h
 
 /-- **Exact Isotropic-Noise Sum of `Δ_j` (Any Depth `L`, Any Rectangular Widths)**:
 `∑_{a,b} Δ_j(E_{ab}, E_{ab}) = ‖P_j‖_F² · S_{j+1}ᵀ S_{j+1} - ‖S_{j+2}‖_F² · P_{j+1} P_{j+1}ᵀ`. -/
@@ -697,10 +674,10 @@ theorem deepDelta_isotropic_sum_eq
           (suffixProd W (j.val + 1 + 1) (Nat.succ_lt_succ j.isLt)) •
         (prefixProd W (j.val + 1) (Nat.lt_succ_of_lt j.isLt) *
           (prefixProd W (j.val + 1) (Nat.lt_succ_of_lt j.isLt))ᵀ) := by
-  set Pj := prefixProd W j.val (Nat.le_of_lt (Nat.lt_succ_of_lt j.isLt))
-  set Pj1 := prefixProd W (j.val + 1) (Nat.lt_succ_of_lt j.isLt)
-  set Sj1 := suffixProd W (j.val + 1) (Nat.lt_succ_of_lt j.isLt)
-  set Sj2 := suffixProd W (j.val + 1 + 1) (Nat.succ_lt_succ j.isLt)
+  let Pj := prefixProd W j.val (Nat.le_of_lt (Nat.lt_succ_of_lt j.isLt))
+  let Pj1 := prefixProd W (j.val + 1) (Nat.lt_succ_of_lt j.isLt)
+  let Sj1 := suffixProd W (j.val + 1) (Nat.lt_succ_of_lt j.isLt)
+  let Sj2 := suffixProd W (j.val + 1 + 1) (Nat.succ_lt_succ j.isLt)
   have hterm : ∀ (a : Fin (dims (m + 1))) (b : Fin (dims 0)),
       deepDelta W (stdMatUnit a b) (stdMatUnit a b) j =
         Sj1ᵀ * (stdMatUnit a b * (Pjᵀ * Pj) * (stdMatUnit a b)ᵀ) * Sj1 -
@@ -708,8 +685,11 @@ theorem deepDelta_isotropic_sum_eq
     intro a b
     rw [deepDelta_self_eq]
     unfold deepHorizStep
-    simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
-  simp_rw [hterm, Finset.sum_sub_distrib, ← Matrix.mul_sum, ← Matrix.sum_mul]
+    change (Sj1ᵀ * stdMatUnit a b * Pjᵀ) * (Sj1ᵀ * stdMatUnit a b * Pjᵀ)ᵀ -
+        (Sj2ᵀ * stdMatUnit a b * Pj1ᵀ)ᵀ * (Sj2ᵀ * stdMatUnit a b * Pj1ᵀ) = _
+    congr 1 <;> simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
+  simp_rw [hterm, Finset.sum_sub_distrib]
+  simp_rw [← Matrix.sum_mul, ← Matrix.mul_sum]
   rw [sum_stdMatUnit_mul_mul_transpose (Pjᵀ * Pj), sum_stdMatUnit_transpose_mul_mul (Sj2 * Sj2ᵀ)]
   have htrS : Matrix.trace (Sj2 * Sj2ᵀ) = frobInner Sj2 Sj2 := by
     unfold frobInner; exact Matrix.trace_mul_comm _ _
@@ -725,22 +705,23 @@ theorem l2_isotropic_sgd_exact_self_balancing
     (∑ a : Fin (dims 2), ∑ b : Fin (dims 0),
         (deepImbalance (W + η • deepHorizStep W (stdMatUnit a b)) 0 - deepImbalance W 0)) =
       (-(η ^ 2 * (d : ℝ))) • deepImbalance W 0 := by
+  let k0 : Fin 2 := 0
+  let k1 : Fin 2 := 1
   simp_rw [deepImbalance_horizStep_exact, ← Finset.smul_sum, deepDelta_isotropic_sum_eq]
   have hfP : frobInner (prefixProd W 0 (by decide)) (prefixProd W 0 (by decide)) = (d : ℝ) := by
     simp [prefixProd, frobInner, Matrix.trace, Matrix.diag, h0]
   have hfS : frobInner (suffixProd W 2 (by decide)) (suffixProd W 2 (by decide)) = (d : ℝ) := by
     rw [suffixProd_self]
     simp [frobInner, Matrix.trace, Matrix.diag, h2]
-  have hS1 : suffixProd W 1 (by decide) = W ⟨1, by decide⟩ := by
-    rw [suffixProd_step W 1 (by decide), suffixProd_self, Matrix.one_mul]
-  have hP1 : prefixProd W 1 (by decide) = W ⟨0, by decide⟩ := by
-    simp [prefixProd]
+  have hS1 : suffixProd W 1 (by decide) = W k1 := by
+    rw [suffixProd_step W 1 (by decide), suffixProd_self, Matrix.one_mul]; rfl
+  have hP1 : prefixProd W 1 (by decide) = W k0 := by
+    simp [prefixProd]; rfl
   change η ^ 2 • (frobInner (prefixProd W 0 (by decide)) (prefixProd W 0 (by decide)) •
         ((suffixProd W 1 (by decide))ᵀ * suffixProd W 1 (by decide)) -
       frobInner (suffixProd W 2 (by decide)) (suffixProd W 2 (by decide)) •
         (prefixProd W 1 (by decide) * (prefixProd W 1 (by decide))ᵀ)) =
-    (-(η ^ 2 * (d : ℝ))) •
-      (W ⟨0, by decide⟩ * (W ⟨0, by decide⟩)ᵀ - (W ⟨1, by decide⟩)ᵀ * W ⟨1, by decide⟩)
+    (-(η ^ 2 * (d : ℝ))) • (W k0 * (W k0)ᵀ - (W k1)ᵀ * W k1)
   rw [hfP, hfS, hS1, hP1, ← smul_sub, smul_smul, ← neg_sub, smul_neg, ← neg_smul]
 
 /-- **Exact `L = 3` Balanced Isotropic Mini-Batch SGD Formula**:
@@ -751,41 +732,39 @@ theorem l3_balanced_isotropic_sgd_exact_formula
     {dims : ℕ → ℕ} {d : ℕ} (h0 : dims 0 = d)
     (W : DeepWeights 3 dims ℝ) (η : ℝ)
     (hC0 : deepImbalance W 0 = 0) (hC1 : deepImbalance W 1 = 0) :
-    let G0 := W ⟨0, by decide⟩ * (W ⟨0, by decide⟩)ᵀ
+    let G0 := W 0 * (W 0)ᵀ
     (∑ a : Fin (dims 3), ∑ b : Fin (dims 0),
         (deepImbalance (W + η • deepHorizStep W (stdMatUnit a b)) 0 - deepImbalance W 0)) =
       (η ^ 2) • ((d : ℝ) • (G0 * G0) - Matrix.trace G0 • G0) := by
   intro G0
-  have hbal0 : W ⟨0, by decide⟩ * (W ⟨0, by decide⟩)ᵀ =
-      (W ⟨1, by decide⟩)ᵀ * W ⟨1, by decide⟩ := sub_eq_zero.mp hC0
-  have hbal1 : W ⟨1, by decide⟩ * (W ⟨1, by decide⟩)ᵀ =
-      (W ⟨2, by decide⟩)ᵀ * W ⟨2, by decide⟩ := sub_eq_zero.mp hC1
+  let k0 : Fin 3 := 0
+  let k1 : Fin 3 := 1
+  let k2 : Fin 3 := 2
+  have hbal0 : W k0 * (W k0)ᵀ = (W k1)ᵀ * W k1 := sub_eq_zero.mp hC0
+  have hbal1 : W k1 * (W k1)ᵀ = (W k2)ᵀ * W k2 := sub_eq_zero.mp hC1
   simp_rw [deepImbalance_horizStep_exact, ← Finset.smul_sum, deepDelta_isotropic_sum_eq]
   have hfP : frobInner (prefixProd W 0 (by decide)) (prefixProd W 0 (by decide)) = (d : ℝ) := by
     simp [prefixProd, frobInner, Matrix.trace, Matrix.diag, h0]
-  have hS2 : suffixProd W 2 (by decide) = W ⟨2, by decide⟩ := by
-    rw [suffixProd_step W 2 (by decide), suffixProd_self, Matrix.one_mul]
-  have hS1 : suffixProd W 1 (by decide) = W ⟨2, by decide⟩ * W ⟨1, by decide⟩ := by
-    rw [suffixProd_step W 1 (by decide), hS2]
-  have hP1 : prefixProd W 1 (by decide) = W ⟨0, by decide⟩ := by
-    simp [prefixProd]
+  have hS2 : suffixProd W 2 (by decide) = W k2 := by
+    rw [suffixProd_step W 2 (by decide), suffixProd_self, Matrix.one_mul]; rfl
+  have hS1 : suffixProd W 1 (by decide) = W k2 * W k1 := by
+    rw [suffixProd_step W 1 (by decide), hS2]; rfl
+  have hP1 : prefixProd W 1 (by decide) = W k0 := by
+    simp [prefixProd]; rfl
   have hS1G : (suffixProd W 1 (by decide))ᵀ * suffixProd W 1 (by decide) = G0 * G0 := by
     rw [hS1, Matrix.transpose_mul]
-    calc (W ⟨1, by decide⟩)ᵀ * (W ⟨2, by decide⟩)ᵀ * (W ⟨2, by decide⟩ * W ⟨1, by decide⟩)
-        = (W ⟨1, by decide⟩)ᵀ * ((W ⟨2, by decide⟩)ᵀ * W ⟨2, by decide⟩) * W ⟨1, by decide⟩ := by
-            simp only [Matrix.mul_assoc]
-      _ = (W ⟨1, by decide⟩)ᵀ * (W ⟨1, by decide⟩ * (W ⟨1, by decide⟩)ᵀ) * W ⟨1, by decide⟩ := by
-            rw [← hbal1]
-      _ = ((W ⟨1, by decide⟩)ᵀ * W ⟨1, by decide⟩) *
-            ((W ⟨1, by decide⟩)ᵀ * W ⟨1, by decide⟩) := by simp only [Matrix.mul_assoc]
+    calc (W k1)ᵀ * (W k2)ᵀ * (W k2 * W k1)
+        = (W k1)ᵀ * ((W k2)ᵀ * W k2) * W k1 := by simp only [Matrix.mul_assoc]
+      _ = (W k1)ᵀ * (W k1 * (W k1)ᵀ) * W k1 := by rw [← hbal1]
+      _ = ((W k1)ᵀ * W k1) * ((W k1)ᵀ * W k1) := by simp only [Matrix.mul_assoc]
       _ = G0 * G0 := by rw [← hbal0]
   have hfS : frobInner (suffixProd W 2 (by decide)) (suffixProd W 2 (by decide)) =
       Matrix.trace G0 := by
     rw [hS2]
     unfold frobInner
-    calc Matrix.trace ((W ⟨2, by decide⟩)ᵀ * W ⟨2, by decide⟩)
-        = Matrix.trace (W ⟨1, by decide⟩ * (W ⟨1, by decide⟩)ᵀ) := by rw [← hbal1]
-      _ = Matrix.trace ((W ⟨1, by decide⟩)ᵀ * W ⟨1, by decide⟩) := Matrix.trace_mul_comm _ _
+    calc Matrix.trace ((W k2)ᵀ * W k2)
+        = Matrix.trace (W k1 * (W k1)ᵀ) := by rw [← hbal1]
+      _ = Matrix.trace ((W k1)ᵀ * W k1) := Matrix.trace_mul_comm _ _
       _ = Matrix.trace G0 := by rw [← hbal0]
   change η ^ 2 • (frobInner (prefixProd W 0 (by decide)) (prefixProd W 0 (by decide)) •
         ((suffixProd W 1 (by decide))ᵀ * suffixProd W 1 (by decide)) -
@@ -799,12 +778,11 @@ theorem l3_balanced_isotropic_sgd_zero_iff_scalar
     {dims : ℕ → ℕ} {d : ℕ} (hd : 0 < d) (h0 : dims 0 = d)
     (W : DeepWeights 3 dims ℝ) (η : ℝ) (hη : η ≠ 0)
     (hC0 : deepImbalance W 0 = 0) (hC1 : deepImbalance W 1 = 0)
-    (hG : IsUnit (W ⟨0, by decide⟩ * (W ⟨0, by decide⟩)ᵀ)) :
+    (hG : IsUnit (W 0 * (W 0)ᵀ)) :
     (∑ a : Fin (dims 3), ∑ b : Fin (dims 0),
         (deepImbalance (W + η • deepHorizStep W (stdMatUnit a b)) 0 - deepImbalance W 0)) = 0 ↔
-      W ⟨0, by decide⟩ * (W ⟨0, by decide⟩)ᵀ =
-        (Matrix.trace (W ⟨0, by decide⟩ * (W ⟨0, by decide⟩)ᵀ) / (d : ℝ)) • 1 := by
-  set G0 := W ⟨0, by decide⟩ * (W ⟨0, by decide⟩)ᵀ
+      W 0 * (W 0)ᵀ = (Matrix.trace (W 0 * (W 0)ᵀ) / (d : ℝ)) • 1 := by
+  set G0 := W 0 * (W 0)ᵀ
   rw [l3_balanced_isotropic_sgd_exact_formula h0 W η hC0 hC1]
   have hη2 : η ^ 2 ≠ 0 := pow_ne_zero 2 hη
   have hd0 : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hd)
@@ -828,7 +806,8 @@ theorem l3_balanced_isotropic_sgd_zero_iff_scalar
   · intro hsc
     have hmul : (d : ℝ) • (G0 * G0) - Matrix.trace G0 • G0 = 0 := by
       have h1 : (d : ℝ) • G0 = Matrix.trace G0 • 1 := by
-        rw [hsc, smul_smul, mul_div_cancel₀ _ hd0]
+        conv_lhs => rw [hsc]
+        rw [smul_smul, mul_div_cancel₀ _ hd0]
       calc (d : ℝ) • (G0 * G0) - Matrix.trace G0 • G0
           = G0 * ((d : ℝ) • G0) - Matrix.trace G0 • G0 := by rw [Matrix.mul_smul]
         _ = G0 * (Matrix.trace G0 • 1) - Matrix.trace G0 • G0 := by rw [h1]
@@ -928,63 +907,68 @@ private lemma e10_bracket_L2_eq {dims : ℕ → ℕ} {R : Type*} [CommRing R]
         (prefixProd W 1 (by decide))ᵀ +
       (suffixProd W 2 (by decide))ᵀ * U *
         (prefixProdDeriv W (deepHorizStep W V) 1 (by decide))ᵀ) = _
-    rw [hs2, hs2, suffixProd_self, hXU.1, hXV.1]
+    rw [hs2, hs2, suffixProd_self]
     simp only [prefixProd, prefixProdDeriv, Matrix.transpose_zero, Matrix.zero_mul, zero_add,
-      Matrix.transpose_one, Matrix.one_mul, Matrix.mul_zero, add_zero, Matrix.mul_one,
-      Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.sub_mul, Matrix.mul_assoc]
+      Matrix.transpose_one, Matrix.one_mul, Matrix.mul_zero, add_zero, Matrix.mul_one]
+    rw [hXU.1, hXV.1]
+    simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.sub_mul, Matrix.mul_assoc]
 
 private lemma e10_horizStep_L3_eq {dims : ℕ → ℕ} {R : Type*} [CommRing R]
     (W : DeepWeights 3 dims R) (U : Matrix (Fin (dims 3)) (Fin (dims 0)) R) :
-    deepHorizStep W U ⟨0, by decide⟩ = (W ⟨2, by decide⟩ * W ⟨1, by decide⟩)ᵀ * U ∧
-    deepHorizStep W U ⟨1, by decide⟩ = (W ⟨2, by decide⟩)ᵀ * U * (W ⟨0, by decide⟩)ᵀ ∧
-    deepHorizStep W U ⟨2, by decide⟩ = U * (W ⟨1, by decide⟩ * W ⟨0, by decide⟩)ᵀ := by
-  have hs2 : suffixProd W 2 (by decide) = W ⟨2, by decide⟩ := by
-    rw [suffixProd_step W 2 (by decide), suffixProd_self, Matrix.one_mul]
-  have hs1 : suffixProd W 1 (by decide) = W ⟨2, by decide⟩ * W ⟨1, by decide⟩ := by
-    rw [suffixProd_step W 1 (by decide), hs2]
+    let k0 : Fin 3 := 0
+    let k1 : Fin 3 := 1
+    let k2 : Fin 3 := 2
+    deepHorizStep W U k0 = (W k2 * W k1)ᵀ * U ∧
+    deepHorizStep W U k1 = (W k2)ᵀ * U * (W k0)ᵀ ∧
+    deepHorizStep W U k2 = U * (W k1 * W k0)ᵀ := by
+  intro k0 k1 k2
+  have hs2 : suffixProd W 2 (by decide) = W k2 := by
+    rw [suffixProd_step W 2 (by decide), suffixProd_self, Matrix.one_mul]; rfl
+  have hs1 : suffixProd W 1 (by decide) = W k2 * W k1 := by
+    rw [suffixProd_step W 1 (by decide), hs2]; rfl
   refine ⟨?_, ?_, ?_⟩
   · change (suffixProd W 1 (by decide))ᵀ * U * (prefixProd W 0 (by decide))ᵀ = _
     rw [hs1]; simp only [prefixProd, Matrix.transpose_one, Matrix.mul_one]
   · change (suffixProd W 2 (by decide))ᵀ * U * (prefixProd W 1 (by decide))ᵀ = _
-    rw [hs2]; simp only [prefixProd, Matrix.mul_one]
+    rw [hs2]; simp only [prefixProd, Matrix.mul_one]; rfl
   · change (suffixProd W 3 (le_refl 3))ᵀ * U * (prefixProd W 2 (by decide))ᵀ = _
     rw [suffixProd_self]; simp only [prefixProd, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one]
+    rfl
 
 private lemma e10_bracket_L3_eq {dims : ℕ → ℕ} {R : Type*} [CommRing R]
     (W : DeepWeights 3 dims R) (U V : Matrix (Fin (dims 3)) (Fin (dims 0)) R) :
+    let k0 : Fin 3 := 0
+    let k1 : Fin 3 := 1
+    let k2 : Fin 3 := 2
     let dW_U := deepHorizStep W U
     let dW_V := deepHorizStep W V
-    (deepHorizLieBracket W U V ⟨0, by decide⟩ =
-      (dW_U ⟨2, by decide⟩ * W ⟨1, by decide⟩ + W ⟨2, by decide⟩ * dW_U ⟨1, by decide⟩)ᵀ * V -
-      (dW_V ⟨2, by decide⟩ * W ⟨1, by decide⟩ + W ⟨2, by decide⟩ * dW_V ⟨1, by decide⟩)ᵀ * U) ∧
-    (deepHorizLieBracket W U V ⟨1, by decide⟩ =
-      ((dW_U ⟨2, by decide⟩)ᵀ * V * (W ⟨0, by decide⟩)ᵀ +
-        (W ⟨2, by decide⟩)ᵀ * V * (dW_U ⟨0, by decide⟩)ᵀ) -
-      ((dW_V ⟨2, by decide⟩)ᵀ * U * (W ⟨0, by decide⟩)ᵀ +
-        (W ⟨2, by decide⟩)ᵀ * U * (dW_V ⟨0, by decide⟩)ᵀ)) ∧
-    (deepHorizLieBracket W U V ⟨2, by decide⟩ =
-      V * (dW_U ⟨1, by decide⟩ * W ⟨0, by decide⟩ + W ⟨1, by decide⟩ * dW_U ⟨0, by decide⟩)ᵀ -
-      U * (dW_V ⟨1, by decide⟩ * W ⟨0, by decide⟩ + W ⟨1, by decide⟩ * dW_V ⟨0, by decide⟩)ᵀ) := by
-  intro dW_U dW_V
+    (deepHorizLieBracket W U V k0 =
+      (dW_U k2 * W k1 + W k2 * dW_U k1)ᵀ * V -
+      (dW_V k2 * W k1 + W k2 * dW_V k1)ᵀ * U) ∧
+    (deepHorizLieBracket W U V k1 =
+      ((dW_U k2)ᵀ * V * (W k0)ᵀ + (W k2)ᵀ * V * (dW_U k0)ᵀ) -
+      ((dW_V k2)ᵀ * U * (W k0)ᵀ + (W k2)ᵀ * U * (dW_V k0)ᵀ)) ∧
+    (deepHorizLieBracket W U V k2 =
+      V * (dW_U k1 * W k0 + W k1 * dW_U k0)ᵀ -
+      U * (dW_V k1 * W k0 + W k1 * dW_V k0)ᵀ) := by
+  intro k0 k1 k2 dW_U dW_V
   have hs3 : ∀ dW : DeepWeights 3 dims R, suffixProdDeriv W dW 3 (le_refl 3) = 0 :=
     fun dW => suffixProdDeriv_self W dW
-  have hs2 : ∀ dW : DeepWeights 3 dims R, suffixProdDeriv W dW 2 (by decide) = dW ⟨2, by decide⟩ := by
+  have hs2 : ∀ dW : DeepWeights 3 dims R, suffixProdDeriv W dW 2 (by decide) = dW k2 := by
     intro dW
     rw [suffixProdDeriv_step W dW 2 (by decide), hs3, suffixProd_self]
-    simp only [Matrix.zero_mul, Matrix.one_mul, zero_add]
+    simp only [Matrix.zero_mul, Matrix.one_mul, zero_add]; rfl
   have hs1 : ∀ dW : DeepWeights 3 dims R,
-      suffixProdDeriv W dW 1 (by decide) =
-        dW ⟨2, by decide⟩ * W ⟨1, by decide⟩ + W ⟨2, by decide⟩ * dW ⟨1, by decide⟩ := by
+      suffixProdDeriv W dW 1 (by decide) = dW k2 * W k1 + W k2 * dW k1 := by
     intro dW
     rw [suffixProdDeriv_step W dW 1 (by decide), hs2, suffixProd_step W 2 (by decide),
-      suffixProd_self, Matrix.one_mul]
+      suffixProd_self, Matrix.one_mul]; rfl
   have hp2 : ∀ dW : DeepWeights 3 dims R,
-      prefixProdDeriv W dW 2 (by decide) =
-        dW ⟨1, by decide⟩ * W ⟨0, by decide⟩ + W ⟨1, by decide⟩ * dW ⟨0, by decide⟩ := by
+      prefixProdDeriv W dW 2 (by decide) = dW k1 * W k0 + W k1 * dW k0 := by
     intro dW
-    simp only [prefixProdDeriv, prefixProd, Matrix.mul_zero, add_zero, Matrix.mul_one]
-  have hs2_val : suffixProd W 2 (by decide) = W ⟨2, by decide⟩ := by
-    rw [suffixProd_step W 2 (by decide), suffixProd_self, Matrix.one_mul]
+    simp only [prefixProdDeriv, prefixProd, Matrix.mul_zero, add_zero, Matrix.mul_one]; rfl
+  have hs2_val : suffixProd W 2 (by decide) = W k2 := by
+    rw [suffixProd_step W 2 (by decide), suffixProd_self, Matrix.one_mul]; rfl
   refine ⟨?_, ?_, ?_⟩
   · change (suffixProdDeriv W dW_U 1 (by decide))ᵀ * V * (prefixProd W 0 (by decide))ᵀ +
       (suffixProd W 1 (by decide))ᵀ * V * (prefixProdDeriv W dW_U 0 (by decide))ᵀ -
@@ -998,7 +982,7 @@ private lemma e10_bracket_L3_eq {dims : ℕ → ℕ} {R : Type*} [CommRing R]
       ((suffixProdDeriv W dW_V 2 (by decide))ᵀ * U * (prefixProd W 1 (by decide))ᵀ +
       (suffixProd W 2 (by decide))ᵀ * U * (prefixProdDeriv W dW_V 1 (by decide))ᵀ) = _
     rw [hs2, hs2, hs2_val]
-    simp only [prefixProd, prefixProdDeriv, Matrix.mul_zero, add_zero, Matrix.mul_one]
+    simp only [prefixProd, prefixProdDeriv, Matrix.mul_zero, add_zero, Matrix.mul_one]; rfl
   · change (suffixProdDeriv W dW_U 3 (le_refl 3))ᵀ * V * (prefixProd W 2 (by decide))ᵀ +
       (suffixProd W 3 (le_refl 3))ᵀ * V * (prefixProdDeriv W dW_U 2 (by decide))ᵀ -
       ((suffixProdDeriv W dW_V 3 (le_refl 3))ᵀ * U * (prefixProd W 2 (by decide))ᵀ +
@@ -1034,15 +1018,18 @@ theorem l2_balanced_closure_paradox_witness :
     ext i j; fin_cases i <;> fin_cases j <;> simp
   have hXA := e10_horizStep_L2_eq W A
   have hDelta : deepDelta W A A 0 = Matrix.of ![![4, -2], ![-2, -1]] := by
-    rw [deepDelta_self_eq, hXA.1, hXA.2, hW0, hW1]
+    rw [deepDelta_self_eq]
+    change deepHorizStep W A ⟨0, by decide⟩ * (deepHorizStep W A ⟨0, by decide⟩)ᵀ -
+        (deepHorizStep W A ⟨1, by decide⟩)ᵀ * deepHorizStep W A ⟨1, by decide⟩ = _
+    rw [hXA.1, hXA.2, hW0, hW1]
     dsimp only [dims, D, A]
     simp only [e10_mat2_transpose, e10_mat2_mul, e10_mat2_sub]
     apply e10_mat2_of_eq <;> norm_num
   have hderiv : deepNTK2Deriv W (deepGaugeVec W Ms) A A = -8 := by
     rw [deepNTK2Deriv_gaugeVec_eq_moment, Fin.sum_univ_one, hDelta]
+    have hMs0 : Ms 0 = Matrix.of ![![0, 1], ![1, 0]] := rfl
     have hsym : gaugeSymPart Ms 0 = Matrix.of ![![0, 1], ![1, 0]] := by
-      unfold gaugeSymPart symPart
-      change (1 / 2 : ℝ) • (Matrix.of ![![0, 1], ![1, 0]] + (Matrix.of ![![0, 1], ![1, 0]])ᵀ) = _
+      rw [gaugeSymPart, hMs0, symPart]
       simp only [e10_mat2_transpose, e10_mat2_add, e10_mat2_smul]
       apply e10_mat2_of_eq <;> norm_num
     rw [hsym, e10_frob_mat2]
@@ -1077,6 +1064,7 @@ theorem l2_unbalanced_holonomy_ntk_shift_witness :
   have hW0 : W ⟨0, by decide⟩ = D := rfl
   have hW1 : W ⟨1, by decide⟩ = I2 := rfl
   have hM0 : M ⟨0, by decide⟩ = Matrix.of ![![0, -3 / 2], ![3 / 5, 0]] := rfl
+  have hM0' : M 0 = Matrix.of ![![0, -3 / 2], ![3 / 5, 0]] := rfl
   have hbr := e10_bracket_L2_eq W U V
   have hXQ := e10_horizStep_L2_eq W Q
   have hZ := deepGaugeVec_eq_C02 W M
@@ -1098,30 +1086,38 @@ theorem l2_unbalanced_holonomy_ntk_shift_witness :
       simp only [e10_mat2_one, e10_mat2_transpose, e10_mat2_mul, e10_mat2_add, e10_mat2_sub]
       apply e10_mat2_of_eq <;> norm_num
   have hMsym : gaugeSymPart M 0 = Matrix.of ![![0, -9 / 20], ![-9 / 20, 0]] := by
-    unfold gaugeSymPart symPart
-    change (1 / 2 : ℝ) •
-      (Matrix.of ![![0, -3 / 2], ![3 / 5, 0]] + (Matrix.of ![![0, -3 / 2], ![3 / 5, 0]])ᵀ) = _
+    rw [gaugeSymPart, hM0', symPart]
     simp only [e10_mat2_transpose, e10_mat2_add, e10_mat2_smul]
     apply e10_mat2_of_eq <;> norm_num
   refine ⟨hdecomp, ?_, ?_, ?_⟩
   · rw [deepNTK2Deriv_gaugeVec_eq_moment, Fin.sum_univ_one, hMsym]
     have hXU := e10_horizStep_L2_eq W U
     have hXV := e10_horizStep_L2_eq W V
-    unfold deepDelta symPart
-    rw [hXU.1, hXU.2, hXV.1, hXV.2, hW0, hW1]
+    have hD : deepDelta W U V 0 =
+        symPart (deepHorizStep W U ⟨0, by decide⟩ * (deepHorizStep W V ⟨0, by decide⟩)ᵀ -
+          (deepHorizStep W U ⟨1, by decide⟩)ᵀ * deepHorizStep W V ⟨1, by decide⟩) := rfl
+    rw [hD, symPart, hXU.1, hXU.2, hXV.1, hXV.2, hW0, hW1]
     dsimp only [dims, D, I2, U, V]
     simp only [e10_mat2_one, e10_mat2_transpose, e10_mat2_mul, e10_mat2_add, e10_mat2_sub,
       e10_mat2_smul]
     rw [e10_frob_mat2]; norm_num
   · rw [deepNTK2Deriv_gaugeVec_eq_moment, Fin.sum_univ_one, hMsym]
     have hXA := e10_horizStep_L2_eq W A
-    rw [deepDelta_self_eq, hXA.1, hXA.2, hW0, hW1]
+    have hD : deepDelta W A A 0 =
+        deepHorizStep W A ⟨0, by decide⟩ * (deepHorizStep W A ⟨0, by decide⟩)ᵀ -
+          (deepHorizStep W A ⟨1, by decide⟩)ᵀ * deepHorizStep W A ⟨1, by decide⟩ :=
+      deepDelta_self_eq W A 0
+    rw [hD, hXA.1, hXA.2, hW0, hW1]
     dsimp only [dims, D, I2, A]
     simp only [e10_mat2_one, e10_mat2_transpose, e10_mat2_mul, e10_mat2_sub]
     rw [e10_frob_mat2]; norm_num
   · rw [deepNTK2Deriv_gaugeVec_eq_moment, Fin.sum_univ_one, hMsym]
     have hXB := e10_horizStep_L2_eq W B
-    rw [deepDelta_self_eq, hXB.1, hXB.2, hW0, hW1]
+    have hD : deepDelta W B B 0 =
+        deepHorizStep W B ⟨0, by decide⟩ * (deepHorizStep W B ⟨0, by decide⟩)ᵀ -
+          (deepHorizStep W B ⟨1, by decide⟩)ᵀ * deepHorizStep W B ⟨1, by decide⟩ :=
+      deepDelta_self_eq W B 0
+    rw [hD, hXB.1, hXB.2, hW0, hW1]
     dsimp only [dims, D, I2, B]
     simp only [e10_mat2_one, e10_mat2_transpose, e10_mat2_mul, e10_mat2_sub]
     rw [e10_frob_mat2]; norm_num
@@ -1149,11 +1145,16 @@ theorem l3_unbalanced_self_ntk_holonomy_witness :
     deepNTK2Deriv W (deepGaugeVec W M) A A = 16 ∧
     deepNTK2Deriv W (deepGaugeVec W M) B B = -16 := by
   intro dims D I2 W U V A B M Q
-  have hW0 : W ⟨0, by decide⟩ = D := rfl
-  have hW1 : W ⟨1, by decide⟩ = I2 := rfl
-  have hW2 : W ⟨2, by decide⟩ = I2 := rfl
-  have hM0 : M ⟨0, by decide⟩ = Matrix.of ![![0, -4], ![4 / 3, 0]] := rfl
-  have hM1 : M ⟨1, by decide⟩ = Matrix.of ![![0, -5], ![11 / 3, 0]] := rfl
+  let k0 : Fin 3 := 0
+  let k1 : Fin 3 := 1
+  let k2 : Fin 3 := 2
+  let j0 : Fin 2 := 0
+  let j1 : Fin 2 := 1
+  have hW0 : W k0 = D := rfl
+  have hW1 : W k1 = I2 := rfl
+  have hW2 : W k2 = I2 := rfl
+  have hM0 : M j0 = Matrix.of ![![0, -4], ![4 / 3, 0]] := rfl
+  have hM1 : M j1 = Matrix.of ![![0, -5], ![11 / 3, 0]] := rfl
   have hC0 : deepImbalance W 0 = Matrix.of ![![3, 0], ![0, 0]] := by
     change D * Dᵀ - I2ᵀ * I2 = Matrix.of ![![3, 0], ![0, 0]]
     dsimp only [dims, D, I2]
@@ -1168,64 +1169,57 @@ theorem l3_unbalanced_self_ntk_holonomy_witness :
   have hXU := e10_horizStep_L3_eq W U
   have hXV := e10_horizStep_L3_eq W V
   have hXQ := e10_horizStep_L3_eq W Q
-  have hZ0 : deepGaugeVec W M ⟨0, by decide⟩ = -(M ⟨0, by decide⟩ * W ⟨0, by decide⟩) := by
-    change W ⟨0, by decide⟩ * deepGaugeLeft M ⟨0, by decide⟩ -
-      deepGaugeRight M ⟨0, by decide⟩ * W ⟨0, by decide⟩ = _
-    rw [deepGaugeLeft_mk_zero M (by decide), deepGaugeRight_mk_castSucc M ⟨0, by decide⟩,
-      Matrix.mul_zero, zero_sub]
-  have hZ1 : deepGaugeVec W M ⟨1, by decide⟩ =
-      W ⟨1, by decide⟩ * M ⟨0, by decide⟩ - M ⟨1, by decide⟩ * W ⟨1, by decide⟩ := by
-    change W ⟨1, by decide⟩ * deepGaugeLeft M ⟨1, by decide⟩ -
-      deepGaugeRight M ⟨1, by decide⟩ * W ⟨1, by decide⟩ = _
-    rw [deepGaugeLeft_mk_succ M ⟨0, by decide⟩, deepGaugeRight_mk_castSucc M ⟨1, by decide⟩]
-  have hZ2 : deepGaugeVec W M ⟨2, by decide⟩ = W ⟨2, by decide⟩ * M ⟨1, by decide⟩ := by
-    change W ⟨2, by decide⟩ * deepGaugeLeft M ⟨2, by decide⟩ -
-      deepGaugeRight M ⟨2, by decide⟩ * W ⟨2, by decide⟩ = _
-    rw [deepGaugeLeft_mk_succ M ⟨1, by decide⟩, deepGaugeRight_mk_last M (by decide),
-      Matrix.zero_mul, sub_zero]
+  have hZ0 : deepGaugeVec W M k0 = -(M j0 * W k0) := by
+    change W k0 * deepGaugeLeft M k0 - deepGaugeRight M k0 * W k0 = _
+    have hL : deepGaugeLeft M k0 = 0 := deepGaugeLeft_mk_zero M (by decide)
+    have hR : deepGaugeRight M k0 = M j0 := deepGaugeRight_mk_castSucc M j0
+    rw [hL, hR, Matrix.mul_zero, zero_sub]
+  have hZ1 : deepGaugeVec W M k1 = W k1 * M j0 - M j1 * W k1 := by
+    change W k1 * deepGaugeLeft M k1 - deepGaugeRight M k1 * W k1 = _
+    have hL : deepGaugeLeft M k1 = M j0 := deepGaugeLeft_mk_succ M j0
+    have hR : deepGaugeRight M k1 = M j1 := deepGaugeRight_mk_castSucc M j1
+    rw [hL, hR]
+  have hZ2 : deepGaugeVec W M k2 = W k2 * M j1 := by
+    change W k2 * deepGaugeLeft M k2 - deepGaugeRight M k2 * W k2 = _
+    have hL : deepGaugeLeft M k2 = M j1 := deepGaugeLeft_mk_succ M j1
+    have hR : deepGaugeRight M k2 = 0 := deepGaugeRight_mk_last M (by decide)
+    rw [hL, hR, Matrix.zero_mul, sub_zero]
   have hdecomp : deepHorizLieBracket W U V = deepGaugeVec W M + deepHorizStep W Q := by
     funext k; fin_cases k
-    · change deepHorizLieBracket W U V ⟨0, by decide⟩ =
-        deepGaugeVec W M ⟨0, by decide⟩ + deepHorizStep W Q ⟨0, by decide⟩
+    · change deepHorizLieBracket W U V k0 = deepGaugeVec W M k0 + deepHorizStep W Q k0
       rw [hbr.1, hXU.2.1, hXU.2.2, hXV.2.1, hXV.2.2, hZ0, hXQ.1, hW0, hW1, hW2, hM0]
       dsimp only [dims, D, I2, U, V, Q]
       simp only [e10_mat2_one, e10_mat2_transpose, e10_mat2_mul, e10_mat2_add, e10_mat2_sub,
         e10_mat2_neg]
       apply e10_mat2_of_eq <;> norm_num
-    · change deepHorizLieBracket W U V ⟨1, by decide⟩ =
-        deepGaugeVec W M ⟨1, by decide⟩ + deepHorizStep W Q ⟨1, by decide⟩
+    · change deepHorizLieBracket W U V k1 = deepGaugeVec W M k1 + deepHorizStep W Q k1
       rw [hbr.2.1, hXU.1, hXU.2.2, hXV.1, hXV.2.2, hZ1, hXQ.2.1, hW0, hW1, hW2, hM0, hM1]
       dsimp only [dims, D, I2, U, V, Q]
       simp only [e10_mat2_one, e10_mat2_transpose, e10_mat2_mul, e10_mat2_add, e10_mat2_sub]
       apply e10_mat2_of_eq <;> norm_num
-    · change deepHorizLieBracket W U V ⟨2, by decide⟩ =
-        deepGaugeVec W M ⟨2, by decide⟩ + deepHorizStep W Q ⟨2, by decide⟩
+    · change deepHorizLieBracket W U V k2 = deepGaugeVec W M k2 + deepHorizStep W Q k2
       rw [hbr.2.2, hXU.1, hXU.2.1, hXV.1, hXV.2.1, hZ2, hXQ.2.2, hW0, hW1, hW2, hM1]
       dsimp only [dims, D, I2, U, V, Q]
       simp only [e10_mat2_one, e10_mat2_transpose, e10_mat2_mul, e10_mat2_add, e10_mat2_sub]
       apply e10_mat2_of_eq <;> norm_num
   have hMs0 : gaugeSymPart M 0 = Matrix.of ![![0, -4 / 3], ![-4 / 3, 0]] := by
-    unfold gaugeSymPart symPart
-    change (1 / 2 : ℝ) •
-      (Matrix.of ![![0, -4], ![4 / 3, 0]] + (Matrix.of ![![0, -4], ![4 / 3, 0]])ᵀ) = _
+    rw [gaugeSymPart, show M 0 = M j0 from rfl, hM0, symPart]
     simp only [e10_mat2_transpose, e10_mat2_add, e10_mat2_smul]
     apply e10_mat2_of_eq <;> norm_num
   have hMs1 : gaugeSymPart M 1 = Matrix.of ![![0, -2 / 3], ![-2 / 3, 0]] := by
-    unfold gaugeSymPart symPart
-    change (1 / 2 : ℝ) •
-      (Matrix.of ![![0, -5], ![11 / 3, 0]] + (Matrix.of ![![0, -5], ![11 / 3, 0]])ᵀ) = _
+    rw [gaugeSymPart, show M 1 = M j1 from rfl, hM1, symPart]
     simp only [e10_mat2_transpose, e10_mat2_add, e10_mat2_smul]
     apply e10_mat2_of_eq <;> norm_num
   refine ⟨hC0, hC1, hdecomp, ?_, ?_⟩
   · rw [deepNTK2Deriv_gaugeVec_eq_moment, Fin.sum_univ_two, hMs0, hMs1]
     have hXA := e10_horizStep_L3_eq W A
     have hD0 : deepDelta W A A 0 =
-        deepHorizStep W A ⟨0, by decide⟩ * (deepHorizStep W A ⟨0, by decide⟩)ᵀ -
-          (deepHorizStep W A ⟨1, by decide⟩)ᵀ * deepHorizStep W A ⟨1, by decide⟩ :=
+        deepHorizStep W A k0 * (deepHorizStep W A k0)ᵀ -
+          (deepHorizStep W A k1)ᵀ * deepHorizStep W A k1 :=
       deepDelta_self_eq W A 0
     have hD1 : deepDelta W A A 1 =
-        deepHorizStep W A ⟨1, by decide⟩ * (deepHorizStep W A ⟨1, by decide⟩)ᵀ -
-          (deepHorizStep W A ⟨2, by decide⟩)ᵀ * deepHorizStep W A ⟨2, by decide⟩ :=
+        deepHorizStep W A k1 * (deepHorizStep W A k1)ᵀ -
+          (deepHorizStep W A k2)ᵀ * deepHorizStep W A k2 :=
       deepDelta_self_eq W A 1
     rw [hD0, hD1, hXA.1, hXA.2.1, hXA.2.2, hW0, hW1, hW2]
     dsimp only [dims, D, I2, A]
@@ -1234,12 +1228,12 @@ theorem l3_unbalanced_self_ntk_holonomy_witness :
   · rw [deepNTK2Deriv_gaugeVec_eq_moment, Fin.sum_univ_two, hMs0, hMs1]
     have hXB := e10_horizStep_L3_eq W B
     have hD0 : deepDelta W B B 0 =
-        deepHorizStep W B ⟨0, by decide⟩ * (deepHorizStep W B ⟨0, by decide⟩)ᵀ -
-          (deepHorizStep W B ⟨1, by decide⟩)ᵀ * deepHorizStep W B ⟨1, by decide⟩ :=
+        deepHorizStep W B k0 * (deepHorizStep W B k0)ᵀ -
+          (deepHorizStep W B k1)ᵀ * deepHorizStep W B k1 :=
       deepDelta_self_eq W B 0
     have hD1 : deepDelta W B B 1 =
-        deepHorizStep W B ⟨1, by decide⟩ * (deepHorizStep W B ⟨1, by decide⟩)ᵀ -
-          (deepHorizStep W B ⟨2, by decide⟩)ᵀ * deepHorizStep W B ⟨2, by decide⟩ :=
+        deepHorizStep W B k1 * (deepHorizStep W B k1)ᵀ -
+          (deepHorizStep W B k2)ᵀ * deepHorizStep W B k2 :=
       deepDelta_self_eq W B 1
     rw [hD0, hD1, hXB.1, hXB.2.1, hXB.2.2, hW0, hW1, hW2]
     dsimp only [dims, D, I2, B]
@@ -1283,8 +1277,12 @@ theorem l3_balanced_iso_sgd_breaks_balance_witness (η : ℝ) :
   have h1_eq : (∑ a : Fin 2, ∑ b : Fin 2,
       (deepImbalance (W + η • deepHorizStep W (stdMatUnit a b)) 1 - deepImbalance W 1)) =
       (η ^ 2) • Matrix.of ![![-12, 0], ![0, 3]] := by
-    simp_rw [deepImbalance_horizStep_exact, ← Finset.smul_sum, deepDelta_isotropic_sum_eq]
+    simp_rw [deepImbalance_horizStep_exact, ← Finset.smul_sum]
     congr 1
+    rw [show (∑ a : Fin 2, ∑ b : Fin 2, deepDelta W (stdMatUnit a b) (stdMatUnit a b) 1) =
+        ∑ a : Fin (dims 3), ∑ b : Fin (dims 0), deepDelta W (stdMatUnit a b) (stdMatUnit a b) 1
+        from rfl,
+      deepDelta_isotropic_sum_eq W 1]
     have hS2 : suffixProd W 2 (by decide) = D := by
       rw [suffixProd_step W 2 (by decide), suffixProd_self, Matrix.one_mul]; rfl
     have hP2 : prefixProd W 2 (by decide) = D * D := by
