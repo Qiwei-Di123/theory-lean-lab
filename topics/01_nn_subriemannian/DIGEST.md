@@ -11,7 +11,7 @@
 | **C01** | $W_2 W_1$ 梯度流下不平衡度 $C = W_1 W_1^\top - W_2^\top W_2$ 守恒 | 🟢 已验真 | `MATCHES` | `C01MatrixFactorization.lean` |
 | **C02** | $W_2 W_1$ 精确 Lyapunov 方程与平衡态 $O(r)$ 规范对称三分法 | 🟢 已验真 | `MINOR_DIFF` | `C02LyapunovHolonomy.lean` |
 | **C03** | RMSNorm / 0-齐次径向纤维定理（连续流无法改变权重范数） | 🟢 已验真 | `MATCHES` | `C03RadialFiber.lean` |
-| **C04** | Prop 1：函数空间封闭性 $\iff S_\theta^+ \equiv 0$ | ⚪ 待验证 | - | - |
+| **C04** | Prop 1：函数空间封闭性 $\iff S_\theta^+ \equiv 0$ | 🟢 已验真 | `MINOR_DIFF` | `C04ClosureSubmersion.lean` |
 | **C05** | Prop 2：水平曲率与二阶特征学习 $\langle S^+, S^- \rangle \neq 0$ | ⚪ 待验证 | - | - |
 | **C06** | Prop 3：Mirror Descent 静态势函数存在性障碍 | ⚪ 待验证 | - | - |
 
@@ -144,4 +144,44 @@
   5. `rmsnorm_radial_witness`：非平凡 $\mathbb{R}^2 \times \mathbb{R}$ RMSNorm 玩具模型的完整正例验证。
 - **Kernel 公理核查**：`check_integrity.py` 通过（5 个文件，0 `sorry`，0 自定义公理）；CI `#print axioms` 输出上述全部 28 条定理仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 `MATCHES`（核心定理、正负号与系数完全一致，无偷偷弱化或退化特例；额外显式列出了 $C^2$ 局部正则性、全局 0-齐次性假设以及工程 $\varepsilon > 0$ 的边界提醒）。下一步进入 **C04**（Proposition 1：函数空间封闭性 $\iff S_\theta^+ \equiv 0$）！
+
+---
+
+## 2026-12-23 · C04 验真卡片：Prop 1（函数空间封闭性 / 黎曼淹没）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（核心公式 $L_V K^{(2)} = 2\langle V, S^+\rangle$ 与无穷小充要条件零缩水；Lean 逼出 2 个关键正则前提：纤维连通性与淹没满射性，并附带了多项式反例！）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/C04ClosureSubmersion.lean`（commit `1efbb0c`，CI run `51470781569`）
+
+### 一句话白话
+只要沿任意“不改变函数输出”的内部方向 $V \in V_\theta = \ker D\Phi(\theta)$ 挪动参数，NTK 核矩阵的变化率**精确等于** $2\langle V, S_\theta^+(a, b)\rangle$！因此，训练动力学能不能完全脱离内部参数、只在函数空间里写成一个自洽的闭合方程（$\dot y = K^{(2)}(y) u$，即黎曼淹没），**充要判据**就是对称耦合张量 $S_\theta^+ \equiv 0$！
+
+### 成立前提（与被 Lean 逼出来的 2 个隐藏假设）
+1. **核心恒等式与无穷小 iff 无需有限维**：`fderiv_ntk2_apply_eq_two_inner_vertCouplingPlus` 和 `vertCouplingPlus_eq_zero_iff_forall_fderiv_ntk2_eq_zero` 对任意完备实内积空间 $E$ 与实内积空间 $F$ 都成立，只需局部 $C^2$ 正则性（`ContDiffAt ℝ 2 Φ θ`）来调用 Schwarz Hessian 对称性；正负号与系数 `+2` 完全精确。
+2. **隐藏假设 ①（纤维连通性）**：正向定理 `ntk2_const_along_vertical_curve` 保证 $S^+ \equiv 0$ 时 $K^{(2)}$ 沿每条可微垂直曲线（即纤维的**每个连通分支**）保持常数；如果某条纤维有多个互不连通的分支，单靠局部二阶条件 $S^+ \equiv 0$ 无法约束不同分支之间的 $K^{(2)}$ 相等。
+3. **隐藏假设 ②（淹没满射正则性，Lean 已给出反例！）**：要把“$K^{(2)}$ 在纤维 $\Phi^{-1}(\Phi(\theta))$ 上局部常数”反推回“$S_\theta^+ = 0$”，**必须**要求 $D\Phi(\theta)$ 满射（正规点 / 黎曼淹没，Lean 调用了 Mathlib 隐函数定理 `HasStrictFDerivAt.implicitFunction`，此时加上 `[FiniteDimensional ℝ F]`）。否则反例 `non_submersion_singleton_fiber_counterexample` 直接推翻朴素逆命题！
+4. **补充说明**：受 Mathlib `Implicit.lean` 当前版本限制（隐函数目前仅证了原点一点可微，未证开邻域可微），Lean 中的区域双向 iff 定理 `vertCouplingPlus_eq_zero_iff_local_fiber_curves_of_submersion` 精确锁死的是“$S_\theta^+ = 0 \iff$ 所有经过 $\theta$ 的局部纤维曲线上 $K^{(2)}$ 一阶导数为 0”；同时单独证出了沿任意全局可微纤维曲线常值（正向）和局部纤维常值蕴含 $S_\theta^+ = 0$（反向）。
+5. **与 C03 无缝咬合**：`fderiv_ntk2_rad_eq_neg_two_ntk2W` 把 C03 与 C04 直接拼接，得到 $L_{V_{\text{rad}}} K_\theta^{(2)}(a, b) = -2 K_W^{(2)}(a, b)$——RMSNorm 权重范数越长，有效 NTK 严格按 $-2 K_W^{(2)}$ 衰减！
+
+### 极简具体例子
+- **正例（$\mathbb{R}^2 \to \mathbb{R}$ 精确黎曼淹没，`radialSq_submersion_witness`）**：取 $\Phi(x_0, x_1) = x_0^2 + x_1^2$，在 $\theta_0 = (1, 0)$ 处：
+  - 梯度场 $X_a(x) = (2 a x_0, 2 a x_1)$，NTK 核 $K_x^{(2)}(a, b) = 4 a b (x_0^2 + x_1^2) = 4 a b \Phi(x)$ **只依赖输出 $\Phi(x)$**！函数空间 ODE 是闭合的 $\dot y = 4 y u$。
+  - 垂直方向 $v = (0, 1) \in V_{\theta_0}$（沿圆周切向旋转），非零且 $D\Phi(\theta_0)$ 满射。
+  - 二阶导 $(\nabla^2 h_a) X_b = 4 a b (1, 0)$ 纯水平，垂直投影 $S^+ \equiv 0$，于是 $L_v K^{(2)}(a, b) = 2\langle v, 0\rangle = 0$。
+- **反例（非淹没奇点，已写进 Lean `non_submersion_singleton_fiber_counterexample`）**：取全局 $C^\infty$ 多项式映射
+  $$\Phi(x_0, x_1) = (x_0 x_1 + x_1^2,\; x_0), \qquad \theta_0 = (0, 0).$$
+  - 求解纤维 $\Phi^{-1}(\Phi(0,0))$：$x_0 = 0$ 且 $x_0 x_1 + x_1^2 = x_1^2 = 0 \implies x_1 = 0$，整条纤维只有**单点 $\{(0, 0)\}$**！所以 $K^{(2)}$ 在整条纤维上“平凡常值”。
+  - 但算梯度场：$X_{e_1}(x) = (x_1, x_0 + 2x_1)$、$X_{e_2}(x) = (1, 0)$，于是 **$K_x^{(2)}(e_1, e_2) = x_1$**！
+  - 而 $e_2 = (0, 1) \in \ker D\Phi(0) = V_0$，沿 $e_2$ 求导得 $L_{e_2} K^{(2)}(e_1, e_2) = \frac{\partial x_1}{\partial x_1} = 1 \neq 0$，因此 $S_0^+(e_1, e_2) \neq 0$！这证明**没有满射正则性时，朴素“纤维常值 $\implies S^+=0$”是错的！**
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（14 条新定理/引理，0 `sorry`、0 警告、2482 jobs 构建成功）：
+  1. `differentiableAt_ntk2`、`fderiv_ntk2_apply`、`fderiv_ntk2_apply_eq_two_inner_vertCouplingPlus`：精确方向导数 $= 2\langle V, S_\theta^+(a, b)\rangle$；
+  2. `vertCouplingPlus_mem_vertSpace`、`vertCouplingPlus_eq_zero_iff_forall_fderiv_ntk2_eq_zero`、`forall_vertCouplingPlus_eq_zero_iff_forall_fderiv_ntk2_eq_zero`：无穷小充要判据；
+  3. `ntk2_const_along_vertical_curve`：正向曲线/连通分支常值性；
+  4. `exists_fiber_curve_of_surjective_fderiv`、`vertCouplingPlus_eq_zero_of_const_on_fiber_of_submersion`、`vertCouplingPlus_eq_zero_iff_local_fiber_curves_of_submersion`：依托 Mathlib 隐函数定理的淹没逆命题与双向充要定理；
+  5. `hasDerivAt_scalarFun_horizFlow`（$\frac{d}{dt}\langle a, \Phi(\theta)\rangle = K_\theta^{(2)}(a, u)$）与 `fderiv_ntk2_rad_eq_neg_two_ntk2W`（联动 C03）；
+  6. `radialSq_submersion_witness`（正例）与 `non_submersion_singleton_fiber_counterexample`（非淹没反例）。
+- **Kernel 公理核查**：`check_integrity.py` 通过（6 个文件，0 `sorry`，0 自定义公理）；CI `#print axioms` 输出全部 14 条定理仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 `MINOR_DIFF`（无核心缩水，反倒补齐了隐函数定理桥梁、显式揭露“淹没满射 + 纤维连通”两个隐藏前提，并用多项式反例证明缺一不可）。下一步进入 **C05**（Proposition 2：水平曲率 $P_V[X_u, X_v] = -2 S_\theta^-(u, v)$ 与和乐漂移 $-4\,\delta A\,\langle S^+, S^-\rangle$）！
+
 
