@@ -457,10 +457,11 @@ theorem sgwd_monotone_above_fixed {a b uStar u₀ : ℝ}
     have hrat_le : uStar / x ≤ 1 := (div_le_one hx_pos).mpr hx
     have hlo_fac : 2 * a - 1 ≤ a - (1 - a) * (uStar / x) := by nlinarith
     have hhi_fac : a - (1 - a) * (uStar / x) ≤ a := by nlinarith
+    have hx_sub_nn : 0 ≤ x - uStar := by linarith
     have hlo : (2 * a - 1) * (x - uStar) ≤ sgwdMap a b x - uStar := by
-      rw [hdiff]; exact mul_le_mul_of_nonneg_left hlo_fac (by linarith)
+      rw [hdiff, mul_comm (2 * a - 1)]; exact mul_le_mul_of_nonneg_left hlo_fac hx_sub_nn
     have hhi : sgwdMap a b x - uStar ≤ a * (x - uStar) := by
-      rw [hdiff]; exact mul_le_mul_of_nonneg_left hhi_fac (by linarith)
+      rw [hdiff, mul_comm a]; exact mul_le_mul_of_nonneg_left hhi_fac hx_sub_nn
     have hge : uStar ≤ sgwdMap a b x := by nlinarith
     have hle : sgwdMap a b x ≤ x := by nlinarith
     exact ⟨hge, hle, hlo, hhi⟩
@@ -543,7 +544,7 @@ theorem sgwd_step_connects_zero_homog
   intro θr W'
   have hWr : ‖projW θr‖ = r := by
     have hp : projW θr = r • projW θ₀ := by
-      ext x; cases x <;> simp [θr, projW, scaleW] <;> ring
+      ext x; cases x with | inl _ => simp [θr, projW, scaleW]; ring | inr _ => simp [θr, projW, scaleW]
     rw [hp, norm_smul, Real.norm_of_nonneg hr.le, hW₀, mul_one]
   rw [norm_sq_W_sgd_wd_step u η lam hΦ (fun c hc => hhom c hc θr),
     ntk2W_scaleW hr hΦ hhom u u, hWr]
@@ -580,7 +581,7 @@ theorem sgwd_multistep_zero_homog_convergence
       have hpos_n : 0 < ‖projW (θ n)‖ ^ 2 := by
         rw [ih]; exact sgwdIter_pos ha_nn hb_pos hu₀_pos n
       have hntk : ntk2W Φ (θ n) (u n) (u n) = c / ‖projW (θ n)‖ ^ 2 := by
-        rw [← hconst_ntk n]; field_simp [hpos_n.ne']
+        rw [← hconst_ntk n, mul_div_cancel_left₀ _ hpos_n.ne']
       rw [hntk, ih]
       change (1 - η * lam) ^ 2 * sgwdIter ((1 - η * lam) ^ 2) (η ^ 2 * c) (‖projW (θ 0)‖ ^ 2) n +
           η ^ 2 * (c / sgwdIter ((1 - η * lam) ^ 2) (η ^ 2 * c) (‖projW (θ 0)‖ ^ 2) n) =
@@ -588,8 +589,8 @@ theorem sgwd_multistep_zero_homog_convergence
           (sgwdIter ((1 - η * lam) ^ 2) (η ^ 2 * c) (‖projW (θ 0)‖ ^ 2) n)
       unfold sgwdMap; ring
   have hconv := sgwd_global_convergence hη hlam hηlam hne1 hc hu₀_pos
-  have ht_sq : Tendsto (fun n => ‖projW (θ n)‖ ^ 2) atTop (nhds (sgwdFixedSq η lam c)) := by
-    simpa only [hrec] using hconv.2.2.2.2.2.1
+  have ht_sq : Tendsto (fun n => ‖projW (θ n)‖ ^ 2) atTop (nhds (sgwdFixedSq η lam c)) :=
+    hconv.2.2.2.2.2.1.congr fun n => (hrec n).symm
   have ht_r : Tendsto (fun n => ‖projW (θ n)‖) atTop (nhds (rotEqRadius η lam c)) := by
     have h := hconv.2.2.2.2.2.2
     refine h.congr fun n => ?_
