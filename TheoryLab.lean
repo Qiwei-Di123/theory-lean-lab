@@ -15,3 +15,4 @@ import TheoryLab.NNSubRiemannian.E06PoincareHessian
 import TheoryLab.NNSubRiemannian.E07OptimizerEquilibrium
 import TheoryLab.NNSubRiemannian.E08MuonGeometry
 import TheoryLab.NNSubRiemannian.E09DeepHolonomy
+import TheoryLab.NNSubRiemannian.E10DeepNtkHolonomy
