@@ -851,11 +851,11 @@ theorem horizField_bilinBlock
       rw [real_inner_comm]; exact inner_basisVec_left (iA (i, j)) _
     rw [hlhs] at hval
     refine hval.trans ?_
-    simp only [frobInner, Matrix.mul_zero, Matrix.trace_zero, add_zero, Matrix.trace, Matrix.diag,
-      Matrix.mul_apply, Matrix.transpose_apply]
+    simp only [frobInner, Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
+      Matrix.zero_apply, mul_zero, Finset.sum_const_zero, add_zero]
     rw [Finset.sum_eq_single j]
     · rw [Finset.sum_eq_single i]
-      · simp only [Prod.mk.injEq, and_self, ↓reduceIte, mul_one]
+      · simp only [↓reduceIte, mul_one]; rfl
       · intro i' _ hi'; simp only [Prod.mk.injEq, hi', false_and, ↓reduceIte, mul_zero]
       · intro hi; exact (hi (Finset.mem_univ i)).elim
     · intro j' _ hj'
@@ -882,11 +882,11 @@ theorem horizField_bilinBlock
       rw [real_inner_comm]; exact inner_basisVec_left (iB (i, j)) _
     rw [hlhs] at hval
     refine hval.trans ?_
-    simp only [frobInner, Matrix.mul_zero, Matrix.trace_zero, zero_add, Matrix.trace, Matrix.diag,
-      Matrix.mul_apply, Matrix.transpose_apply]
+    simp only [frobInner, Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
+      Matrix.zero_apply, mul_zero, Finset.sum_const_zero, zero_add]
     rw [Finset.sum_eq_single j]
     · rw [Finset.sum_eq_single i]
-      · simp only [Prod.mk.injEq, and_self, ↓reduceIte, mul_one]
+      · simp only [↓reduceIte, mul_one]; rfl
       · intro i' _ hi'; simp only [Prod.mk.injEq, hi', false_and, ↓reduceIte, mul_zero]
       · intro hi; exact (hi (Finset.mem_univ i)).elim
     · intro j' _ hj'
@@ -1212,9 +1212,9 @@ theorem fullTransformerBlock_QK_imbalance_const {T d d_k d_v m : ℕ}
             rmsNormScaled (getGamma1 x) (tokenVec X σ') b' := by
         funext σ'; rw [hlogit τ' σ']
       simp only [hlog_eq]
-    simp only [fullTransformerBlock, Ψ, hattn_eq, hg1, hg2, hv, ho, hwg, hwu, hwd]
+    simp only [fullTransformerBlock, Ψ, hattn_eq, hg1, hv, ho]
     ext ⟨τ', a⟩
-    simp only [swigluResidual, tokenVec]
+    simp only [swigluResidual, tokenVec, hg2, hwg, hwu, hwd]
   have hcons := bilinBlock_imbalance_const_open idxK iB hiK hiB hdisj
     (fullTransformerBlock false τ X) Ψ hfact hs hs' θ u hΨ hθ ht₁ ht₂
   have heq_imb : ∀ x : BlockParam d d_k d_v m,
@@ -1794,14 +1794,14 @@ theorem fullTransformerBlock_Q_radial_witness :
       have hq0 : matVec (getQ (θ₀ + ε • δ)) (rmsNormScaled (getGamma1 θ₀) (tokenVec X 0)) =
           WithLp.toLp 2 fun i : Fin 2 => match i with | 0 => Real.sqrt 2 | 1 => ε * Real.sqrt 2 := by
         rw [hnormX 0]; ext i; fin_cases i <;>
-          simp [matVec, getQ, δ, basisVec, idxQ, θ₀, Fin.sum_univ_two]
+          simp [matVec, getQ, δ, basisVec, idxQ, θ₀]
       have hk0 : rmsNormVec (matVec (getK θ₀) (rmsNormScaled (getGamma1 θ₀) (tokenVec X 0))) =
           WithLp.toLp 2 fun i : Fin 2 => match i with | 0 => Real.sqrt 2 | 1 => 0 := by
         rw [hmvK_eq 0]; ext i
         have hsq : inner ℝ (WithLp.toLp 2 fun a : Fin 2 => if (0 : Fin 2) = a then Real.sqrt 2 else 0)
             (WithLp.toLp 2 fun a : Fin 2 => if (0 : Fin 2) = a then Real.sqrt 2 else 0) = 2 := by
           rw [PiLp.inner_apply, Fin.sum_univ_two]
-          simp [Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+          simp
         have hdiv : Real.sqrt (2 : ℝ) / Real.sqrt 2 = 1 :=
           div_self (Real.sqrt_ne_zero'.mpr (by norm_num : (0 : ℝ) < 2))
         fin_cases i <;> simp only [rmsNormVec, PiLp.smul_apply, smul_eq_mul, Nat.cast_ofNat, hsq, hdiv, one_mul] <;> simp
@@ -1811,7 +1811,7 @@ theorem fullTransformerBlock_Q_radial_witness :
         have hsq : inner ℝ (WithLp.toLp 2 fun a : Fin 2 => if (1 : Fin 2) = a then Real.sqrt 2 else 0)
             (WithLp.toLp 2 fun a : Fin 2 => if (1 : Fin 2) = a then Real.sqrt 2 else 0) = 2 := by
           rw [PiLp.inner_apply, Fin.sum_univ_two]
-          simp [Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+          simp
         have hdiv : Real.sqrt (2 : ℝ) / Real.sqrt 2 = 1 :=
           div_self (Real.sqrt_ne_zero'.mpr (by norm_num : (0 : ℝ) < 2))
         fin_cases i <;> simp only [rmsNormVec, PiLp.smul_apply, smul_eq_mul, Nat.cast_ofNat, hsq, hdiv, one_mul] <;> simp
@@ -1874,11 +1874,11 @@ theorem fullTransformerBlock_Q_radial_witness :
       have ht0 : ∑ b : Fin 2, (getO θ₀ * getV θ₀) 1 b *
           rmsNormScaled (getGamma1 θ₀) (tokenVec X 0) b = 0 := by
         rw [hnormX 0]
-        simp [getO, getV, idxO, idxV, θ₀, Matrix.mul_apply, Fin.sum_univ_two]
+        simp [getO, getV, idxO, idxV, θ₀, Matrix.mul_apply]
       have ht1 : ∑ b : Fin 2, (getO θ₀ * getV θ₀) 1 b *
           rmsNormScaled (getGamma1 θ₀) (tokenVec X 1) b = Real.sqrt 2 := by
         rw [hnormX 1]
-        simp [getO, getV, idxO, idxV, θ₀, Matrix.mul_apply, Fin.sum_univ_two]
+        simp [getO, getV, idxO, idxV, θ₀, Matrix.mul_apply]
       rw [ht0, ht1, mul_zero, zero_add, mul_comm]
     have hline_deriv : HasDerivAt (fun ε : ℝ => Φ (θ₀ + ε • δ) (0, 1))
         (inner ℝ (horizField Φ e01 θ₀) δ) 0 := by
@@ -2092,10 +2092,10 @@ theorem swiglu_gate_silu_holonomy_witness :
     change vertProj Φ θ₀ _ = _
     rw [vertProj_eq_rank1' hv_mem hspan, twoLayer_rawCouplingPlus_eq silu X hσ]
     congr 2
-    simp only [curvH, deriv_deriv_silu_zero, hc1_eq]
+    simp only [curvH]
     simp [v, PiLp.inner_apply, Fintype.sum_sum_type, Fintype.sum_prod_type,
       Fin.sum_univ_two, RCLike.inner_apply, twoLayerVec_inl, twoLayerVec_inr,
-      actS, featG, silu_zero, deriv_silu_zero, hg1_eq, hz0, hz1, X, stdE, θ₀, silu, p]
+      actS, featG, deriv_silu_zero, hg1_eq, hz0, hz1, X, stdE, θ₀, silu, p]
     rw [hc1_eq]; dsimp only [g₁, p]; ring
   have hproj_minus : vertCouplingMinus Φ θ₀ (stdE 0) (stdE 1) =
       ((p ^ 2 * (1 - p) * (3 - 2 * p) / 4) / inner ℝ v v) • v := by
@@ -2104,10 +2104,10 @@ theorem swiglu_gate_silu_holonomy_witness :
     change vertProj Φ θ₀ _ = _
     rw [vertProj_eq_rank1' hv_mem hspan, twoLayer_rawCouplingMinus_eq silu X hσ]
     congr 2
-    simp only [curvH, deriv_deriv_silu_zero, hc1_eq]
+    simp only [curvH]
     simp [v, PiLp.inner_apply, Fintype.sum_sum_type, Fintype.sum_prod_type,
       Fin.sum_univ_two, RCLike.inner_apply, twoLayerVec_inl, twoLayerVec_inr,
-      actS, featG, silu_zero, deriv_silu_zero, hg1_eq, hz0, hz1, X, stdE, θ₀, silu, p]
+      actS, featG, deriv_silu_zero, hg1_eq, hz0, hz1, X, stdE, θ₀, silu, p]
     rw [hc1_eq]; dsimp only [p]; ring
   have hpair : inner ℝ (vertCouplingPlus Φ θ₀ (stdE 0) (stdE 1))
       (vertCouplingMinus Φ θ₀ (stdE 0) (stdE 1)) =
