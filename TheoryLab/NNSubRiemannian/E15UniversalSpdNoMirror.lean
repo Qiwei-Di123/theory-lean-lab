@@ -1219,6 +1219,7 @@ private lemma block2ToN_pow {n : ℕ} (hn : 2 ≤ n)
     (block2ToN hn A d) ^ k = block2ToN hn (A ^ k) (fun i => d i ^ k) := by
   induction k with
   | zero =>
+      simp only [pow_zero]
       ext i j
       by_cases hi : i.val < 2 <;> by_cases hj : j.val < 2
       · rw [block2ToN, Matrix.of_apply, dif_pos hi, dif_pos hj, Matrix.one_apply, Matrix.one_apply]
