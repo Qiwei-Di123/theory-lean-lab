@@ -443,7 +443,10 @@ theorem ntk2W_scaleW
   unfold ntk2W
   rw [horizField_scaleW hr hΦ hhom a, horizField_scaleW hr hΦ hhom b]
   have hp : ∀ v : EuclideanSpace ℝ (dW ⊕ dR), projW (scaleW r⁻¹ v) = r⁻¹ • projW v := by
-    intro v; ext x; cases x <;> simp [projW, scaleW] <;> ring
+    intro v; ext x
+    cases x with
+    | inl i => simp [projW, scaleW]; ring
+    | inr j => simp [projW, scaleW]
   rw [hp, hp, inner_smul_left, inner_smul_right, RCLike.conj_to_real]
   ring
 
@@ -485,7 +488,11 @@ theorem rotational_equilibrium_exact
   intro θr W' rstar
   set c := ntk2W Φ θ₀ u u with hc_def
   have hWr_norm : ‖projW θr‖ = r := by
-    have hp : projW θr = r • projW θ₀ := by ext x; cases x <;> simp [θr, projW, scaleW] <;> ring
+    have hp : projW θr = r • projW θ₀ := by
+      ext x
+      cases x with
+      | inl i => simp [θr, projW, scaleW]; ring
+      | inr j => simp [θr, projW, scaleW]
     rw [hp, norm_smul, Real.norm_of_nonneg hr.le, hW₀, mul_one]
   have hden_pos : 0 < lam * (2 - η * lam) := mul_pos hlam (by linarith)
   have hfrac_pos : 0 < η * c / (lam * (2 - η * lam)) := div_pos (mul_pos hη hc) hden_pos
@@ -584,7 +591,11 @@ theorem expected_rotational_equilibrium_exact
   intro θr expNormSq rstar
   set ceff := ∑ i : ι, p i * ntk2W Φ θ₀ (u i) (u i) with hceff_def
   have hWr_norm : ‖projW θr‖ = r := by
-    have hp : projW θr = r • projW θ₀ := by ext x; cases x <;> simp [θr, projW, scaleW] <;> ring
+    have hp : projW θr = r • projW θ₀ := by
+      ext x
+      cases x with
+      | inl i => simp [θr, projW, scaleW]; ring
+      | inr j => simp [θr, projW, scaleW]
     rw [hp, norm_smul, Real.norm_of_nonneg hr.le, hW₀, mul_one]
   have hexp_eq : expNormSq = (1 - η * lam) ^ 2 * ‖projW θr‖ ^ 2 + η ^ 2 * (r⁻¹ ^ 2 * ceff) := by
     dsimp only [expNormSq]
@@ -688,12 +699,15 @@ theorem rmsnormToy_rotational_equilibrium_witness {η lam r : ℝ}
   have hdiff_at : ∀ x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1),
       0 < x (Sum.inl 0) ^ 2 + x (Sum.inl 1) ^ 2 → DifferentiableAt ℝ rmsNormToy x := by
     intro x hpos
-    have hc0 : DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1) => y (Sum.inl 0)) x :=
-      (EuclideanSpace.proj (𝕜 := ℝ) (Sum.inl 0)).differentiableAt
-    have hc1 : DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1) => y (Sum.inl 1)) x :=
-      (EuclideanSpace.proj (𝕜 := ℝ) (Sum.inl 1)).differentiableAt
-    have hcr : DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1) => y (Sum.inr 0)) x :=
-      (EuclideanSpace.proj (𝕜 := ℝ) (Sum.inr 0)).differentiableAt
+    have hcoord_diff : ∀ k : Fin 2 ⊕ Fin 1,
+        DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1) => y k) x := fun k =>
+      (LinearMap.toContinuousLinearMap
+        { toFun := fun y : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1) => y k
+          map_add' := fun _ _ => rfl
+          map_smul' := fun _ _ => rfl }).differentiableAt
+    have hc0 := hcoord_diff (Sum.inl 0)
+    have hc1 := hcoord_diff (Sum.inl 1)
+    have hcr := hcoord_diff (Sum.inr 0)
     have hsq : DifferentiableAt ℝ
         (fun y : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1) => y (Sum.inl 0) ^ 2 + y (Sum.inl 1) ^ 2) x :=
       (hc0.pow 2).add (hc1.pow 2)
@@ -868,11 +882,9 @@ theorem fderiv_rmsNormEps_rad {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
     have hsq_rt : Real.sqrt (s + (d : ℝ) * ε) ^ 2 = s + (d : ℝ) * ε := Real.sq_sqrt hden_pos.le
     have hrt_ne : Real.sqrt (s + (d : ℝ) * ε) ≠ 0 := (Real.sqrt_pos.mpr hden_pos).ne'
     have hden_ne : s + (d : ℝ) * ε ≠ 0 := hden_pos.ne'
-    have h3 : Real.sqrt (s + (d : ℝ) * ε) ^ 3 = (s + (d : ℝ) * ε) * Real.sqrt (s + (d : ℝ) * ε) := by
-      rw [pow_succ, hsq_rt]
     simp only [Pi.div_apply, id_eq, one_pow, one_mul, mul_one, zero_mul, zero_sub]
     field_simp [hrt_ne, hden_ne]
-    simp only [h3, hsq_rt]
+    simp only [hsq_rt]
     ring
   exact hd1.unique hd2
 
@@ -986,7 +998,7 @@ theorem inner_rad_horizField_rmsNormEps
     rw [hext_p, hinr_p, add_zero, show extW θ = w from rfl, fderiv_rmsNormEps_rad hd hε w,
       map_smul]
     congr 1
-    ext k; cases k <;> simp [inlCLM, projW, rmsNormEpsBlock, w]
+    ext k; cases k <;> simp [inlCLM, inrCLM, projW, w]
   rw [real_inner_comm, inner_horizField_eq_inner_fderiv u hΦ_diff (projW θ)]
   have hchain : fderiv ℝ (fun x => Ψ (rmsNormEpsBlock ε x)) θ (projW θ) =
       fderiv ℝ Ψ (rmsNormEpsBlock ε θ) (fderiv ℝ (rmsNormEpsBlock ε) θ (projW θ)) := by
