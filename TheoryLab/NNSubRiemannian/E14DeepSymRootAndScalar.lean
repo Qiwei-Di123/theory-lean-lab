@@ -848,8 +848,6 @@ private lemma differentiableAt_deepSymNTK_entry (m : ℕ) (w : EuclideanSpace �
     rw [heq]; exact hpow (2 * p) i j
   unfold deepSymNTK
   refine DifferentiableAt.fun_sum fun k _ => ?_
-  unfold frobInner
-  simp only [Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
   have hA := hsq_pow (m - k.val)
   have hB := hsq_pow k.val
   have hpair : ∀ i j : Fin 2,
@@ -861,10 +859,31 @@ private lemma differentiableAt_deepSymNTK_entry (m : ℕ) (w : EuclideanSpace �
     simp only [Matrix.mul_apply, Fin.sum_univ_two]
     exact ((((hA i 0).mul_const _).add ((hA i 1).mul_const _)).mul (hB 0 j)).add
       ((((hA i 0).mul_const _).add ((hA i 1).mul_const _)).mul (hB 1 j))
-  exact (((hpair 0 0).const_mul ((sym2Mat (stdE r))ᵀ 0 0)).add
-      ((hpair 1 0).const_mul ((sym2Mat (stdE r))ᵀ 0 1))).add
-    (((hpair 0 1).const_mul ((sym2Mat (stdE r))ᵀ 1 0)).add
-      ((hpair 1 1).const_mul ((sym2Mat (stdE r))ᵀ 1 1)))
+  have htr :
+      (fun u : EuclideanSpace ℝ (Fin 3) =>
+        frobInner (sym2Mat (stdE r))
+          ((sym2Mat u * sym2Mat u) ^ (m - k.val) * sym2Mat (stdE s) *
+            (sym2Mat u * sym2Mat u) ^ k.val)) =
+      (fun u : EuclideanSpace ℝ (Fin 3) =>
+        (sym2Mat (stdE r)) 0 0 *
+          ((sym2Mat u * sym2Mat u) ^ (m - k.val) * sym2Mat (stdE s) *
+            (sym2Mat u * sym2Mat u) ^ k.val) 0 0 +
+        (sym2Mat (stdE r)) 1 0 *
+          ((sym2Mat u * sym2Mat u) ^ (m - k.val) * sym2Mat (stdE s) *
+            (sym2Mat u * sym2Mat u) ^ k.val) 1 0 +
+        ((sym2Mat (stdE r)) 0 1 *
+          ((sym2Mat u * sym2Mat u) ^ (m - k.val) * sym2Mat (stdE s) *
+            (sym2Mat u * sym2Mat u) ^ k.val) 0 1 +
+        (sym2Mat (stdE r)) 1 1 *
+          ((sym2Mat u * sym2Mat u) ^ (m - k.val) * sym2Mat (stdE s) *
+            (sym2Mat u * sym2Mat u) ^ k.val) 1 1)) := by
+    funext u
+    unfold frobInner
+    rw [sym2Mat_transpose]
+    simp only [Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
+  rw [htr]
+  exact (((hpair 0 0).const_mul _).add ((hpair 1 0).const_mul _)).add
+    (((hpair 0 1).const_mul _).add ((hpair 1 1).const_mul _))
 
 /-- **Full Local Regularity of Canonical `(deepBalancedK m, deepBalancedG m)` at Every `diag(g^L, h^L)`**:
 both `K` and `g = inv3 K` are differentiable at `y = (g^L, h^L, 0)`, with two-sided inverse
@@ -1078,10 +1097,23 @@ private lemma deepSymNTK_scalar_hasFDerivAt (m : ℕ) (g : ℝ) (a b : Fin 3) :
         rw [← hcoeff1, ← hcoeff2]; ring
       simp_rw [hsplit]
       unfold frobInner
+      have hEa_sym : Eaᵀ = Ea := sym2Mat_transpose (stdE a)
+      rw [hEa_sym]
       simp only [Matrix.trace_fin_two, Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two]
       ring
-    simpa [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply,
-      ContinuousLinearMap.add_apply, matPowDerivEntryCLM, smul_eq_mul] using hLHS
+    change (∑ i : Fin 2, ∑ j : Fin 2, Eaᵀ i j *
+          ∑ p : Fin 2, ∑ q : Fin 2,
+            (((sym2Mat w₀) ^ (2 * (m - k.val))) j p * Eb p q *
+              matPowDeriv (2 * k.val) (sym2Mat w₀) (sym2Mat u) q i +
+            ((sym2Mat w₀) ^ (2 * k.val)) q i *
+              (matPowDeriv (2 * (m - k.val)) (sym2Mat w₀) (sym2Mat u) j p * Eb p q))) = _ at hLHS
+    simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply,
+      ContinuousLinearMap.add_apply, matPowDerivEntryCLM, LinearMap.coe_toContinuousLinearMap',
+      LinearMap.coe_mk, AddHom.coe_mk, smul_eq_mul]
+    rw [← hLHS]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+    congr 1
+    refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => by ring
   have hsum := HasFDerivAt.sum (u := Finset.univ) fun k _ => hterm k
   have hsum' :
       HasFDerivAt (fun w : EuclideanSpace ℝ (Fin 3) => deepSymNTK m (sym2Mat w) Ea Eb)
@@ -1137,11 +1169,8 @@ theorem deep_spd2_dK_scalar (m : ℕ) {g : ℝ} (hg : 0 < g) (a b c : Fin 3) :
     exact deepSymRoot_sym2PowMap_of_isSymPSD (sym2Mat_isSymPSD_of_isSPD2 hw₀_spd)
   have hroot_fd := deepSymRoot_hasFDerivAt_diag m hg hg
   have hF_fd := deepSymNTK_scalar_hasFDerivAt m g a b
-  have hF_fd' : HasFDerivAt
-      (fun w : EuclideanSpace ℝ (Fin 3) =>
-        deepSymNTK m (sym2Mat w) (sym2Mat (stdE a)) (sym2Mat (stdE b)))
-      _ (deepSymRoot m y) := by rwa [hroot_y]
-  have hcomp := hF_fd'.comp y hroot_fd
+  rw [← hroot_y] at hF_fd
+  have hcomp := hF_fd.comp y hroot_fd
   change fderiv ℝ
     ((fun w : EuclideanSpace ℝ (Fin 3) =>
         deepSymNTK m (sym2Mat w) (sym2Mat (stdE a)) (sym2Mat (stdE b))) ∘ deepSymRoot m)
@@ -1222,7 +1251,9 @@ theorem deep_spd2_dg_scalar (m : ℕ) {g : ℝ} (hg : 0 < g) (a b c : Fin 3) :
   have hd := sum_g_deriv_K_g_eq_neg_deriv_g hK_diff hg_diff hgK hKg a c b
   rw [Finset.sum_eq_single a] at hd
   · rw [Finset.sum_eq_single b] at hd
-    · simp only [hgy_entry, if_true] at hd
+    · change deepBalancedG m y a a * fderiv ℝ (fun z => deepBalancedK m z a b) y (stdE c) *
+          deepBalancedG m y b b = -fderiv ℝ (fun z => deepBalancedG m z a b) y (stdE c) at hd
+      rw [hgy_entry a a, hgy_entry b b, if_pos rfl, if_pos rfl] at hd
       have hdg : fderiv ℝ (fun z => deepBalancedG m z a b) y (stdE c) =
           -(c0⁻¹ * fderiv ℝ (fun z => deepBalancedK m z a b) y (stdE c) * c0⁻¹) :=
         neg_eq_iff_eq_neg.mp hd.symm
