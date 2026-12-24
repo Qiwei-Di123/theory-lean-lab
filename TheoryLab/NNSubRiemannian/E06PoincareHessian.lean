@@ -92,6 +92,7 @@ noncomputable def radialPotential {N : ℕ}
     (z : EuclideanSpace ℝ (Fin N)) : ℝ :=
   ∫ t in (0 : ℝ)..1, ∑ j : Fin N, ω j (y₀ + t • (z - y₀)) * (z j - y₀ j)
 
+set_option maxHeartbeats 800000 in
 /-- **E06 Step 1 — Poincaré Lemma for Closed `Cⁿ` 1-Forms on Star-Shaped Open Sets**:
 If `U ⊆ ℝ^N` is open and star-shaped around `y₀ ∈ U`, and `ω` is `Cⁿ` (`n ≥ 1`) and closed
 (`∂_i ω_j = ∂_j ω_i`) on `U`, then `φ = radialPotential y₀ ω` is `C^{n+1}` on `U` and satisfies
@@ -670,8 +671,9 @@ theorem annulus_codazzi_pd_no_global_hessian :
     fin_cases a
     · have hinv : HasFDerivAt (fun x => (r2 x)⁻¹) _ z :=
         (hasDerivAt_inv hne).comp_hasFDerivAt z hr2_fd
-      have hquot := ((eCoord (N := 2) 1).hasFDerivAt.neg.mul hinv).congr_of_eventuallyEq
-        (Filter.Eventually.of_forall fun x => by simp [eCoord_apply, div_eq_mul_inv])
+      have hquot : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => -x 1 / r2 x) _ z :=
+        ((eCoord (N := 2) 1).hasFDerivAt.neg.mul hinv).congr_of_eventuallyEq
+          (Filter.Eventually.of_forall fun x => by simp [eCoord_apply, div_eq_mul_inv])
       have hlin : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => 2 * x 0)
           ((2 : ℝ) • eCoord 0) z :=
         (eCoord 0).hasFDerivAt.const_mul 2
@@ -681,8 +683,9 @@ theorem annulus_codazzi_pd_no_global_hessian :
         simp [g, r2, eCoord_stdE, eCoord_apply] <;> field_simp [hne] <;> ring
     · have hinv : HasFDerivAt (fun x => (r2 x)⁻¹) _ z :=
         (hasDerivAt_inv hne).comp_hasFDerivAt z hr2_fd
-      have hquot := ((eCoord (N := 2) 0).hasFDerivAt.mul hinv).congr_of_eventuallyEq
-        (Filter.Eventually.of_forall fun x => by simp [eCoord_apply, div_eq_mul_inv])
+      have hquot : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => x 0 / r2 x) _ z :=
+        ((eCoord (N := 2) 0).hasFDerivAt.mul hinv).congr_of_eventuallyEq
+          (Filter.Eventually.of_forall fun x => by simp [eCoord_apply, div_eq_mul_inv])
       have hlin : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => 2 * x 1)
           ((2 : ℝ) • eCoord 1) z :=
         (eCoord 1).hasFDerivAt.const_mul 2
@@ -904,8 +907,8 @@ theorem quad_mirror_potential_witness :
     intro z
     have hp0 : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => x 0 ^ 2 / 2 + x 0 ^ 4 / 4)
         ((z 0 + z 0 ^ 3) • eCoord 0) z := by
-      have h2 := ((eCoord (N := 2) 0).hasFDerivAt.pow 2).const_mul ((2 : ℝ)⁻¹)
-      have h4 := ((eCoord (N := 2) 0).hasFDerivAt.pow 4).const_mul ((4 : ℝ)⁻¹)
+      have h2 := (((eCoord (N := 2) 0).hasFDerivAt (x := z)).pow 2).const_mul ((2 : ℝ)⁻¹)
+      have h4 := (((eCoord (N := 2) 0).hasFDerivAt (x := z)).pow 4).const_mul ((4 : ℝ)⁻¹)
       have hfun : (fun x : EuclideanSpace ℝ (Fin 2) => x 0 ^ 2 / 2 + x 0 ^ 4 / 4) =
           fun x => (2 : ℝ)⁻¹ * (eCoord (N := 2) 0 x ^ 2) + (4 : ℝ)⁻¹ * (eCoord (N := 2) 0 x ^ 4) := by
         funext x; simp [eCoord_apply]; ring
@@ -914,8 +917,8 @@ theorem quad_mirror_potential_witness :
       ext v; simp [eCoord_apply]; ring
     have hp1 : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) => x 1 ^ 2 / 2 + x 1 ^ 4 / 4)
         ((z 1 + z 1 ^ 3) • eCoord 1) z := by
-      have h2 := ((eCoord (N := 2) 1).hasFDerivAt.pow 2).const_mul ((2 : ℝ)⁻¹)
-      have h4 := ((eCoord (N := 2) 1).hasFDerivAt.pow 4).const_mul ((4 : ℝ)⁻¹)
+      have h2 := (((eCoord (N := 2) 1).hasFDerivAt (x := z)).pow 2).const_mul ((2 : ℝ)⁻¹)
+      have h4 := (((eCoord (N := 2) 1).hasFDerivAt (x := z)).pow 4).const_mul ((4 : ℝ)⁻¹)
       have hfun : (fun x : EuclideanSpace ℝ (Fin 2) => x 1 ^ 2 / 2 + x 1 ^ 4 / 4) =
           fun x => (2 : ℝ)⁻¹ * (eCoord (N := 2) 1 x ^ 2) + (4 : ℝ)⁻¹ * (eCoord (N := 2) 1 x ^ 4) := by
         funext x; simp [eCoord_apply]; ring
