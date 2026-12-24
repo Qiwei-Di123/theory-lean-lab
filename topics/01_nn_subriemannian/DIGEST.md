@@ -677,3 +677,48 @@
 - **Kernel 公理核查**：`check_integrity.py` 通过（17 个文件，0 `sorry`，0 自定义公理）；CI run `51623186649` / job `159563851397` 的 `axioms` 步骤 `success`（全库 **387 条声明**，含 E09 全部 **38 条**；commit comment 受 4000 字符尾部截断显示末尾 ~33 条，全部 ⊆ `[propext, Classical.choice, Quot.sound]`，无任何 `sorryAx` 或自定义公理）。
 - **与原推导有无缩水**：评定为 `MINOR_DIFF`（全部核心定理零缩水，反而比原推导更强——无须满秩即锁死 `Z_{M_s} = 0`，并额外发现 `L = 4` 反例与跨平衡边界失衡传染现象）。
 - **下一步排队（E10）**：已写入 `CONJECTURES.md` —— **任意深度 `L` 层线性网络 `S⁺/S⁻` 正交对偶、平衡零和乐漂移定律与各向同性 SGD 深度分离（统一串联 C04 + C05 + E02 + E05 + E09）**！
+
+---
+
+## 2026-12-24 · E10 验真卡片：任意深度 `L` 层线性网络 `S⁺/S⁻` 正交对偶、平衡零和乐漂移定律与各向同性 SGD 深度分离
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（26 条公开定理/引理 0 `sorry`、0 自定义公理，2707/2707 jobs 构建通过，仅 2 条无害 `unusedSimpArgs` 警告；`check_integrity.py` 18 文件通过；诚实标注了 `hC04` 抽象前提、`hdecomp` 输入、求和与均匀期望归一化差异，以及见证 3 未单列 `⟨S⁺, S⁻⟩` 合取项）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E10DeepNtkHolonomy.lean`（commit `a8c601c`，CI run `51635486968` / job `159605009484`）
+
+### 一句话白话
+把 **C04 + C05 + E02 + E05 + E09** 五块拼图一次性严丝合缝地焊在一起后，Lean 揭示了深线性网络里一个统一到令人发指的核心张量 `Δ_j(A, B) = sym(X_A(j) X_B(j)ᵀ - X_A(j+1)ᵀ X_B(j+1))`：**它同时掌管三件事**——① 离散 SGD 一步的精确失衡漂移 `C_j(W + η X_U) - C_j(W) = η² Δ_j(U, U)`；② 垂直规范方向对 NTK 核的二阶导数 `L_{Z_M} K^{(2)}(A, B) = 2 ∑_j ⟨M_{j,s}, Δ_j(A, B)⟩_F`（说明斜对称旋转 `∏ O(d_{j+1})` **永远**不会改写 NTK，哪怕网络极度失衡！）；③ 在**任意深度 `L`、零满秩假设**的平衡态（`C_j = c_j I`）下，一切水平闭环和乐引发的 NTK 漂移 `L_{Z_M} K^{(2)}` 和 `⟨S⁺, S⁻⟩` **恒等于 0**！更震撼的是各向同性 mini-batch SGD 的**深度分离**：**`L = 2` 会以 `-η² d C₀` 无条件自动拉平失衡，而 `L = 3` 哪怕从完美平衡出发也会被 `η² (d G₀² - Tr(G₀) G₀)` 当场撕碎（除非所有奇异值相等）！**
+
+### 成立前提（以及被 Lean 逼出来的隐藏假设与边界）
+1. **零满秩、任意矩形宽度、任意交换环（核心恒等式零缩水）**：
+   - `deepNTK2_eq_sum_trace` 与 `deepNTK2_symm` 对任意 `CommRing R`、任意深度 `L` 和任意 `dims` 成立；
+   - `deepImbalance_horizStep_exact`、`deepNTK2Deriv_gaugeVec_eq_moment`、`deepNTK2Deriv_skew_gauge_eq_zero` 与 `balanced_deep_holonomy_ntk_drift_eq_zero` 对 `ℝ` 上任意深度 `L = m + 1`、任意矩形宽度成立，**完全不要求满秩或可逆**！
+2. **与原推导的 4 处诚实边界说明（`MINOR_DIFF`）**：
+   - **差异 ①（`S⁺` 的 `hC04` 接口）**：`vertCouplingPlus_orth_skew_gauge` 与 `vertCouplingPlus_dImbalance_eq_neg_two_delta` 对**任何**在规范方向上满足 C04 恒等式 `L_{Z_M} K^{(2)}(A, B) = 2⟨Z_M, S⁺⟩_F` 的向量 `S⁺` 成立（没有在一般秩亏情形单独从 `P_V (∇² h_a X_b)` 构造 `S⁺`；满秩时由 E09 保证规范向量张满 `ker DΦ`，`S⁺` 被唯一确定）。
+   - **差异 ②（`hdecomp` 分解前提）**：与 E09 一致，`balanced_deep_holonomy_ntk_drift_eq_zero` 与 `balanced_deep_Splus_inner_Sminus_eq_zero` 直接接收 `[X_U, X_V] = Z_M + X_Q` 分解（因瓶颈网络未必同时满足左/右满秩）。
+   - **差异 ③（求和 vs 均匀期望 & `L = 3` 充要条件）**：`l2_isotropic_sgd_exact_self_balancing` 需要 `dims 0 = dims 2 = d`（隐藏层 `dims 1` 任意），证明的是对全部基矩阵 `E_{ab}` 求和得到 `-η² d C₀`（对应均匀随机抽样 `𝔼_{a,b} = (1/d²)∑_{a,b}` 时为 `-(η²/d) C₀`）；`l3_balanced_isotropic_sgd_exact_formula` **甚至不要求 `dims 3 = d`**（比原猜想更强！），而其推论 `l3_balanced_isotropic_sgd_zero_iff_scalar` 显式要求 `0 < d`、`η ≠ 0` 与 `IsUnit G₀`（防止 `G₀` 退化零特征值破坏消去律）。
+   - **差异 ④（见证 3 写法）**：`l3_unbalanced_self_ntk_holonomy_witness` 直接证出 `L_{Z_M} K^{(2)} = +16` 与 `-16`（按 C05 的 `-4⟨S⁺, S⁻⟩` 对应 `⟨S⁺, S⁻⟩ = -4` 与 `+4`，但未单列 `S⁺, S⁻` 向量作为合取项）。
+
+### 极简具体例子（全部 `2×2`，纯整数 / 精确有理数，已写进 Lean）
+1. **`L = 2` 平衡闭合悖论（`l2_balanced_closure_paradox_witness`）**：
+   取 `W₁ = W₂ = diag(2, 1)`（`C₀ = 0`），`A = [[1, 1], [0, 0]]`。横向看耦合张量完全非零：`Δ₀(A, A) = [[4, -2], [-2, -1]] ≠ 0`，沿跳出平衡流形的对称规范 `M_s = [[0, 1], [1, 0]]` 会把 NTK 撬动 `L_{Z_{M_s}} K^{(2)}(A, A) = -8 ≠ 0`！**然而只要垂直和乐向量 `Z_M` 贴着平衡流形 `{C₀ = 0}` 走（`D C₀[Z_M] = 0`），它的 NTK 漂移必然恒等于 `0`！**
+2. **`L = 2` 失衡非零和乐 NTK 漂移（`l2_unbalanced_holonomy_ntk_shift_witness`）**：
+   取 `W₁ = diag(2, 1), W₂ = I₂`，闭环 `(U = E₀₀, V = E₀₁ + E₁₀)` 解出 `M = [[0, -3/2], [3/5, 0]]`（对称部 `M_s = [[0, -9/20], [-9/20, 0]]`），得到精确有理数漂移：`L_{Z_M} K^{(2)}(U, V) = 9/10`、`L_{Z_M} K^{(2)}(A, A) = 18/5`、`L_{Z_M} K^{(2)}(B, B) = -9/5`！
+3. **`L = 3` 失衡纯整数正反自核漂移（`l3_unbalanced_self_ntk_holonomy_witness`）**：
+   复用 E09 见证 4（`W₀ = diag(2, 1), W₁ = W₂ = I₂`，`C₀ = diag(3, 0), C₁ = 0`），失衡传染给边界 1 后，同一闭环让方向 `A = E₀₀ + E₀₁` 的自 NTK 暴涨 **`+16`**，却让方向 `B = E₀₀ + E₁₀` 的自 NTK 暴跌 **`-16`**！
+4. **`L = 3` 平衡态被各向同性 SGD 瞬间撕裂（`l3_balanced_iso_sgd_breaks_balance_witness`）**：
+   取 `W₀ = W₁ = W₂ = diag(2, 1)`（`C₀ = C₁ = 0`，`G₀ = diag(4, 1)`，总迹 `5`，`d = 2`）：
+   - 边界 0 偏移：`η² (2 G₀² - 5 G₀) = η² diag(12, -3)`（总迹 **`+9 > 0`**，`W₀` 比 `W₁` 变长！）；
+   - 边界 1 偏移：`η² diag(-12, 3)`（总迹 **`-9 < 0`**，`W₂` 比 `W₁` 变长！）。
+   **两头外层同步膨胀、中间层相对缩水——这是后续 E11 即将证明的“任意深度 U 型层范数定律”的第一道闪电！**
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E10DeepNtkHolonomy.lean` **26 条公开定理/引理** + 3 定义，0 `sorry`、0 自定义公理、仅 2 条无害 `unusedSimpArgs` 警告、2707/2707 jobs 构建通过）：
+  1. `L` 层 NTK 迹公式与精确有限步失衡律：`deepNTK2_eq_sum_trace`, `deepNTK2_symm`, `deepDelta`, `deepDelta_transpose/symm/self_eq/eq_gram`, `deepImbalance_horizStep_exact`；
+  2. 垂直规范李导数、`∏ O(d_j)` 不变性与 `S⁺` 矩律：`prefixProdDeriv_gaugeVec`, `suffixProdDeriv_gaugeVec`, `deepHorizStepDeriv_gaugeVec`, `deepNTK2Deriv`, `hasDerivAt_deepNTK2`, `deepNTK2Deriv_gaugeVec_eq_moment`, `deepNTK2Deriv_skew_gauge_eq_zero`, `deepNTK2Deriv_gaugeVec_eq_symPart`, `vertCouplingPlus_orth_skew_gauge`, `vertCouplingPlus_dImbalance_eq_neg_two_delta`；
+  3. 零满秩平衡零和乐漂移定律：`balanced_deep_holonomy_ntk_drift_eq_zero`, `balanced_deep_Splus_inner_Sminus_eq_zero`；
+  4. 各向同性 mini-batch SGD 深度分离：`stdMatUnit`, `deepDelta_isotropic_sum_eq`, `l2_isotropic_sgd_exact_self_balancing`, `l3_balanced_isotropic_sgd_exact_formula`, `l3_balanced_isotropic_sgd_zero_iff_scalar`；
+  5. 四个精确实例见证：`l2_balanced_closure_paradox_witness`, `l2_unbalanced_holonomy_ntk_shift_witness`, `l3_unbalanced_self_ntk_holonomy_witness`, `l3_balanced_iso_sgd_breaks_balance_witness`。
+- **Kernel 公理核查**：`check_integrity.py` 通过（18 个文件，0 `sorry`，0 自定义公理）；CI run `51635486968` / job `159605009484` 的 `axioms` 步骤 `success`（末尾 24/26 条 E10 声明完整打印在 commit comment 中，全部 ⊆ `[propext, Classical.choice, Quot.sound]`，无任何 `sorryAx` 或自定义公理）。
+- **与原推导有无缩水**：评定为 `MINOR_DIFF`（无核心缩水，`l3_balanced_isotropic_sgd_exact_formula` 甚至去掉了 `dims 3 = d` 约束，4 处接口与写法差异均已诚实披露）。
+- **下一步排队（E11）**：已写入 `CONJECTURES.md` —— **任意深度 `L` 层平衡态各向同性 SGD 的普适 U 型层范数漂移定律、偶数深度中点精确归零定理，以及 `L = 2` 失衡态多步几何自平衡收敛！**
+
