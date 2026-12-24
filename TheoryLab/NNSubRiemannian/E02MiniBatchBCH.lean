@@ -487,7 +487,10 @@ private lemma rawCoupling_smul_left
     filter_upwards [(hΦ.eventually (by norm_num))] with x hx
     exact horizField_smul_costate (hx.differentiableAt (by norm_num)) c a
   unfold rawCoupling
-  rw [hev.fderiv_eq, ((differentiableAt_horizField a hΦ).hasFDerivAt.const_smul c).fderiv]
+  have hfd : HasFDerivAt (fun x => c • horizField Φ a x)
+      (c • fderiv ℝ (horizField Φ a) θ) θ :=
+    (differentiableAt_horizField a hΦ).hasFDerivAt.const_smul c
+  rw [hev.fderiv_eq, hfd.fderiv]
   rfl
 
 /-- `vertCouplingPlus Φ θ` packaged as a bilinear map `F →ₗ[ℝ] F →ₗ[ℝ] E` when `Φ` is `C²` at `θ`. -/
@@ -513,16 +516,17 @@ noncomputable def vertCouplingPlusBilin
           module }
     map_add' := fun a₁ a₂ => by
       ext b
+      simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.add_apply]
       unfold vertCouplingPlus vertCoupling vertProj
       rw [rawCoupling_add_left hΦ a₁ a₂ b, map_add,
         show rawCoupling Φ θ b (a₁ + a₂) = rawCoupling Φ θ b a₁ + rawCoupling Φ θ b a₂ by
           unfold rawCoupling; rw [horizField_add_costate hΦ_diff a₁ a₂, map_add],
         map_add]
-      simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.add_apply, smul_add]; abel
+      simp only [smul_add]; abel
     map_smul' := fun c a => by
       ext b
-      unfold vertCouplingPlus vertCoupling vertProj
       simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.smul_apply, RingHom.id_apply]
+      unfold vertCouplingPlus vertCoupling vertProj
       rw [rawCoupling_smul_left hΦ c a b, map_smul,
         show rawCoupling Φ θ b (c • a) = c • rawCoupling Φ θ b a by
           unfold rawCoupling; rw [horizField_smul_costate hΦ_diff c a, map_smul],
@@ -713,10 +717,12 @@ theorem norm_sq_W_eulerStep_horizField
   have hlin : projW (eulerStep (horizField Φ u) η θ) =
       projW θ + η • projW (horizField Φ u θ) := by
     simp only [eulerStep, map_add, map_smul]
+  have horth' : inner ℝ (projW (horizField Φ u θ)) (projW θ) = 0 := by
+    rw [real_inner_comm, horth]
   rw [hlin, ← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq,
     inner_add_left, inner_add_right, inner_add_right,
     inner_smul_left, inner_smul_right, inner_smul_left, inner_smul_right,
-    RCLike.conj_to_real, real_inner_comm (projW (horizField Φ u θ)) (projW θ), horth]
+    RCLike.conj_to_real, horth, horth']
   unfold ntk2W
   ring
 
@@ -761,7 +767,7 @@ theorem expected_norm_sq_W_eulerStep
     _ = η ^ 2 * ∑ i : ι, p i * ntk2W Φ θ (u i) (u i) := by
           rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ => by ring
     _ = η ^ 2 * (ntk2W Φ θ ubar ubar + ∑ i : ι, p i * ntk2W Φ θ (ξ i) (ξ i)) := by
-          congr 1; exact hdecomp
+          rw [hdecomp]
 
 /-- **C04 + E02 (NTK Implicit Drift under Mini-Batch SGD Vertical Drift)**:
 `L_{V_SGD} K^{(2)}(a, b) = -η (⟪S⁺(a, b), S⁺(ū, ū)⟫ + ∑ p_i ⟪S⁺(a, b), S⁺(ξ_i, ξ_i)⟫)`. -/
@@ -1073,7 +1079,7 @@ theorem bch_two_batch_order_witness :
     · change inner ℝ (horizField Φ (stdE 0) θ₀) v = (0 : EuclideanSpace ℝ (Fin 2)) 0
       rw [hX0]; simp [v, θ₀, PiLp.inner_apply, Fin.sum_univ_three, RCLike.inner_apply]
     · change inner ℝ (horizField Φ (stdE 1) θ₀) v = (0 : EuclideanSpace ℝ (Fin 2)) 1
-      rw [hX1]; simp [v, θ₀, PiLp.inner_apply, Fin.sum_univ_three, RCLike.inner_apply]
+      rw [hX1]; simp [v, PiLp.inner_apply, Fin.sum_univ_three, RCLike.inner_apply]
   have hd01 : d01 = (2⁻¹ : ℝ) • v := by
     dsimp only [d01]
     rw [hlie01, vertProj_eq_self Φ θ₀ hv_mem]
