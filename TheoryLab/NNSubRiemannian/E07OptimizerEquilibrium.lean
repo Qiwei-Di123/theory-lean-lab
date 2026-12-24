@@ -1021,13 +1021,12 @@ theorem rmsNormToy_signsgd_radial_leakage_witness {η lam : ℝ}
   have hgp1 : gPos 1 = -2 / Real.sqrt 5 := by
     simp only [gPos, hgp_eq]; simp [uPos, w]; norm_num
   have hgn0 : gNeg 0 = -1 / Real.sqrt 5 := by
-    simp only [gNeg, hgn_eq]; simp [uNeg, w]; norm_num
+    simp only [gNeg, hgn_eq]; simp [uNeg]; norm_num
   have hgn1 : gNeg 1 = 2 / Real.sqrt 5 := by
-    simp only [gNeg, hgn_eq]; simp [uNeg, w]; norm_num
+    simp only [gNeg, hgn_eq]; simp [uNeg]; norm_num
   have hspos0 : signVec gPos 0 = 1 := by
     simp only [signVec, hgp0, elemSign]
-    have : 0 < 1 / Real.sqrt 5 := by positivity
-    simp [this]
+    simp
   have hspos1 : signVec gPos 1 = -1 := by
     simp only [signVec, hgp1, elemSign]
     have h1 : ¬ 0 < -2 / Real.sqrt 5 := not_lt.mpr (div_nonpos_of_nonpos_of_nonneg (by norm_num) hsqrt5_pos.le)
@@ -1040,8 +1039,7 @@ theorem rmsNormToy_signsgd_radial_leakage_witness {η lam : ℝ}
     simp [h1, h2]
   have hsneg1 : signVec gNeg 1 = 1 := by
     simp only [signVec, hgn1, elemSign]
-    have : 0 < 2 / Real.sqrt 5 := by positivity
-    simp [this]
+    simp
   have horth_p : inner ℝ w gPos = 0 := by
     rw [PiLp.inner_apply, Fin.sum_univ_two]; simp [w, hgp0, hgp1]; ring
   have horth_n : inner ℝ w gNeg = 0 := by
@@ -1106,17 +1104,17 @@ theorem entrywise_precond_breaks_balance_2x2 :
     let dW₂ : Matrix (Fin 2) (Fin 2) ℝ := horizStep2 W₁ U
     let Cdot := (dW₁ * W₁ᵀ + W₁ * dW₁ᵀ) - (dW₂ᵀ * W₂ + W₂ᵀ * dW₂)
     imbalance W₁ W₂ = 0 ∧ Cdot 0 0 = 8 ∧ Cdot ≠ 0 ∧
-    (∀ η : ℝ, imbalance (W₁ + η • dW₁) (W₂ + η • dW₂) 0 0 = 8 * η + 14 * η ^ 2) := by
+    (∀ η : ℝ, imbalance (W₁ + η • dW₁) (W₂ + η • dW₂) 0 0 = 8 * η + 16 * η ^ 2) := by
   intro W₁ W₂ U P₁ dW₁ dW₂ Cdot
   have h0 : imbalance W₁ W₂ = 0 := by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [imbalance, W₁, W₂, Matrix.mul_apply, Fin.sum_univ_two]
+      simp [imbalance, W₁, W₂, Matrix.mul_apply]
   have h00 : Cdot 0 0 = 8 := by
     simp [Cdot, dW₁, dW₂, hadamard, P₁, horizStep1, horizStep2, W₁, W₂, U,
       Matrix.mul_apply, Fin.sum_univ_two]
     norm_num
   have hne : Cdot ≠ 0 := by intro h; have := congrArg (fun M => M 0 0) h; simp [h00] at this
-  have hstep : ∀ η : ℝ, imbalance (W₁ + η • dW₁) (W₂ + η • dW₂) 0 0 = 8 * η + 14 * η ^ 2 := by
+  have hstep : ∀ η : ℝ, imbalance (W₁ + η • dW₁) (W₂ + η • dW₂) 0 0 = 8 * η + 16 * η ^ 2 := by
     intro η
     simp [imbalance, dW₁, dW₂, hadamard, P₁, horizStep1, horizStep2, W₁, W₂, U,
       Matrix.mul_apply, Fin.sum_univ_two]
@@ -1142,7 +1140,7 @@ theorem signsgd_breaks_balance_2x2 :
   intro W₁ W₂ U dW₁ dW₂ Cdot
   have hS : ∀ i j : Fin 2, dW₁ i j = if i = 1 ∧ j = 0 then 0 else 1 := by
     intro i j; fin_cases i <;> fin_cases j <;>
-      simp [dW₁, signMat, elemSign, horizStep1, W₂, U, Matrix.mul_apply, Fin.sum_univ_two] <;>
+      simp [dW₁, signMat, elemSign, horizStep1, W₁, W₂, U, Matrix.mul_apply, Fin.sum_univ_two] <;>
       norm_num
   have hS2 : ∀ i j : Fin 2, dW₂ i j = if i = 1 ∧ j = 0 then 0 else 1 := by
     intro i j; fin_cases i <;> fin_cases j <;>
@@ -1151,7 +1149,7 @@ theorem signsgd_breaks_balance_2x2 :
   have heq : dW₁ = dW₂ := by ext i j; rw [hS, hS2]
   have h0 : imbalance W₁ W₂ = 0 := by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [imbalance, W₁, W₂, Matrix.mul_apply, Fin.sum_univ_two]
+      simp [imbalance, W₁, W₂, Matrix.mul_apply]
   have h00 : Cdot 0 0 = 0 := by
     simp [Cdot, hS, hS2, W₁, W₂, Matrix.mul_apply, Fin.sum_univ_two]
   have h01 : Cdot 0 1 = -1 := by
@@ -1191,10 +1189,21 @@ lemma isSPD_isUnit {r : Type*} [Fintype r] [DecidableEq r] {S : Matrix r r ℝ} 
       rw [map_sub, hxy, sub_self]
     exact sub_eq_zero.mp (isSPD_mulVec_injective hS h0)
   have hsurj : Function.Surjective S.mulVecLin := LinearMap.injective_iff_surjective.mp hinj
-  exact (Matrix.isUnit_iff_isUnit_det S).mpr (by
-    have hbij : Function.Bijective S.mulVecLin := ⟨hinj, hsurj⟩
-    have hu : IsUnit (Matrix.toLin' S) := LinearEquiv.ofBijective S.mulVecLin hbij |>.isUnit
-    exact (Matrix.isUnit_toLin' S).mp hu |> (Matrix.isUnit_iff_isUnit_det S).mp)
+  let e : (r → ℝ) ≃ₗ[ℝ] (r → ℝ) := LinearEquiv.ofBijective S.mulVecLin ⟨hinj, hsurj⟩
+  let T : Matrix r r ℝ := LinearMap.toMatrix' e.symm.toLinearMap
+  have hST : S * T = 1 := by
+    apply Matrix.toLin'.injective
+    apply LinearMap.ext; intro v
+    change (S * T).mulVec v = (1 : Matrix r r ℝ).mulVec v
+    rw [← Matrix.mulVec_mulVec, Matrix.one_mulVec]
+    have hTv : T.mulVec v = e.symm v := by
+      change Matrix.toLin' (LinearMap.toMatrix' e.symm.toLinearMap) v = e.symm v
+      rw [Matrix.toLin'_toMatrix']
+      rfl
+    rw [hTv]
+    exact e.apply_symm_apply v
+  have hTS : T * S = 1 := Matrix.mul_eq_one_comm.mp hST
+  exact ⟨⟨S, T, hST, hTS⟩, rfl⟩
 
 lemma isSPD_add_smul_one {r : Type*} [Fintype r] [DecidableEq r] {S : Matrix r r ℝ} (hS : IsSPD S)
     {μ : ℝ} (hμ : 0 ≤ μ) : IsSPD (S + μ • 1) := by
@@ -1219,10 +1228,10 @@ lemma isSPD_conj_orth {r : Type*} [Fintype r] [DecidableEq r] {S Q : Matrix r r 
     apply hv
     calc v = (1 : Matrix r r ℝ).mulVec v := (Matrix.one_mulVec v).symm
       _ = (Q * Qᵀ).mulVec v := by rw [hQ1]
-      _ = Q.mulVec w := by rw [Matrix.mulVec_mulVec]
+      _ = Q.mulVec w := by rw [← Matrix.mulVec_mulVec]
       _ = 0 := by rw [hw, Matrix.mulVec_zero]
   have heq : dotProduct v ((Q * S * Qᵀ).mulVec v) = dotProduct w (S.mulVec w) := by
-    rw [Matrix.mul_assoc, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
+    rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
     simp [w, Matrix.vecMul_transpose]
   rw [heq]
   exact hS.2 w hw_ne
@@ -1238,15 +1247,18 @@ lemma real_symm_spectral {r : Type*} [Fintype r] [DecidableEq r] {A : Matrix r r
   let d : r → ℝ := hH.eigenvalues
   have hU_mem : U ∈ Matrix.unitaryGroup r ℝ := hH.eigenvectorUnitary.2
   have h1 : U * Uᵀ = 1 := by
-    have := Matrix.mem_unitaryGroup_iff.mp hU_mem
-    simpa [star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial] using this
+    have h := Matrix.mem_unitaryGroup_iff.mp hU_mem
+    change U * Uᴴ = 1 at h
+    simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using h
   have h2 : Uᵀ * U = 1 := by
-    have := Matrix.mem_unitaryGroup_iff'.mp hU_mem
-    simpa [star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial] using this
+    have h := Matrix.mem_unitaryGroup_iff'.mp hU_mem
+    change Uᴴ * U = 1 at h
+    simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using h
   have hspec : A = U * Matrix.diagonal d * Uᵀ := by
     have hs := hH.spectral_theorem
-    simpa [U, d, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose,
-      Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.mul_assoc] using hs
+    rw [Unitary.conjStarAlgAut_apply] at hs
+    change A = U * Matrix.diagonal (RCLike.ofReal ∘ d) * Uᴴ at hs
+    simpa [Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.mul_assoc] using hs
   exact ⟨U, d, h1, h2, hspec⟩
 
 /-- Uniqueness of the SPD square root: `S₁² = S₂²` implies `S₁ = S₂` for any SPD `S₁, S₂`. -/
@@ -1275,11 +1287,11 @@ theorem isSPD_sq_unique {r : Type*} [Fintype r] [DecidableEq r] {S₁ S₂ : Mat
     have hprod_zero : (S₁ + d i • 1).mulVec ((S₁ - d i • 1).mulVec v) = 0 := by
       rw [Matrix.mulVec_mulVec]
       have hfac : (S₁ + d i • 1) * (S₁ - d i • 1) = S₁ * S₁ - (d i ^ 2) • 1 := by
-        simp only [Matrix.add_mul, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul,
-          Matrix.one_mul, Matrix.mul_one, sq]
+        rw [Matrix.add_mul, Matrix.mul_sub, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul,
+          Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one, smul_smul, ← sq]
         abel
-      rw [hfac, hsq, Matrix.sub_mulVec, Matrix.mulVec_mulVec, heig, Matrix.mulVec_smul, heig,
-        smul_smul, Matrix.smul_mulVec, Matrix.one_mulVec, sq, sub_self]
+      rw [hfac, hsq, Matrix.sub_mulVec, ← Matrix.mulVec_mulVec, heig, Matrix.mulVec_smul, heig,
+        smul_smul, Matrix.smul_mulVec, Matrix.one_mulVec, ← sq, sub_self]
     have hsub_zero : (S₁ - d i • 1).mulVec v = 0 :=
       isSPD_mulVec_injective (isSPD_add_smul_one hS₁ hd_pos.le) hprod_zero
     rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, sub_eq_zero] at hsub_zero
@@ -1323,9 +1335,11 @@ theorem exists_isPolarDecomp {r : Type*} [Fintype r] [DecidableEq r] {A : Matrix
   have hA_inj : ∀ v : r → ℝ, A.mulVec v = 0 → v = 0 := by
     intro v hv
     rcases hA with ⟨uA, huA⟩
+    have hinv : (↑(uA⁻¹) : Matrix r r ℝ) * A = 1 := by
+      rw [← huA]; exact Units.inv_mul uA
     calc v = (1 : Matrix r r ℝ).mulVec v := (Matrix.one_mulVec v).symm
-      _ = ((uA⁻¹ : Matrix r r ℝ) * A).mulVec v := by rw [← huA, Units.inv_mul]
-      _ = (uA⁻¹ : Matrix r r ℝ).mulVec (A.mulVec v) := by rw [Matrix.mulVec_mulVec]
+      _ = ((↑(uA⁻¹) : Matrix r r ℝ) * A).mulVec v := by rw [hinv]
+      _ = (↑(uA⁻¹) : Matrix r r ℝ).mulVec (A.mulVec v) := by rw [← Matrix.mulVec_mulVec]
       _ = 0 := by rw [hv, Matrix.mulVec_zero]
   have hd_pos : ∀ i : r, 0 < d i := by
     intro i
@@ -1336,7 +1350,7 @@ theorem exists_isPolarDecomp {r : Type*} [Fintype r] [DecidableEq r] {A : Matrix
     have hv_ne : v ≠ 0 := by intro h; rw [h, dotProduct_zero] at hv_norm; norm_num at hv_norm
     have hAv_ne : A.mulVec v ≠ 0 := fun h => hv_ne (hA_inj v h)
     have hquad_pos : 0 < dotProduct v ((Aᵀ * A).mulVec v) := by
-      rw [Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+      rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
       exact lt_of_le_of_ne (Finset.sum_nonneg fun k _ => mul_self_nonneg _) (by
         intro h0
         apply hAv_ne; ext k
@@ -1363,11 +1377,13 @@ theorem exists_isPolarDecomp {r : Type*} [Fintype r] [DecidableEq r] {A : Matrix
     have hw_ne : w ≠ 0 := by
       intro hw; apply hv
       calc v = (U * Uᵀ).mulVec v := by rw [hU1, Matrix.one_mulVec]
-        _ = U.mulVec w := by rw [Matrix.mulVec_mulVec]
+        _ = U.mulVec w := by rw [← Matrix.mulVec_mulVec]
         _ = 0 := by rw [hw, Matrix.mulVec_zero]
     have heq : dotProduct v (S.mulVec v) = ∑ i : r, Real.sqrt (d i) * (w i * w i) := by
       have h1 : dotProduct v (S.mulVec v) = dotProduct w ((Matrix.diagonal (fun i => Real.sqrt (d i))).mulVec w) := by
-        simp only [S, Matrix.mul_assoc, Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
+        rw [show S = U * (Matrix.diagonal (fun i => Real.sqrt (d i)) * Uᵀ) by
+          simp only [S, Matrix.mul_assoc],
+          ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
         simp [w, Matrix.vecMul_transpose]
       rw [h1]
       simp only [dotProduct, Matrix.mulVec_diagonal]
@@ -1456,7 +1472,7 @@ theorem muon_polar_preserves_balance {r : Type*} [Fintype r] [DecidableEq r]
     · calc (QU * Q₁ᵀ)ᵀ * (QU * Q₁ᵀ) = Q₁ * (QUᵀ * QU) * Q₁ᵀ := by
             simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
         _ = 1 := by rw [hQU2, Matrix.mul_one, hQ₁]
-    · simp only [horizStep2, W₁, Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, hU_eq]
+    · simp only [horizStep2, W₁, Matrix.transpose_smul, Matrix.mul_smul, hU_eq]
       congr 1
       calc QU * SU * Q₁ᵀ
           = QU * (Q₁ᵀ * Q₁) * SU * Q₁ᵀ := by rw [hQ₁', Matrix.mul_one]
@@ -1467,8 +1483,9 @@ theorem muon_polar_preserves_balance {r : Type*} [Fintype r] [DecidableEq r]
     simp only [imbalance, W₁, W₂, Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul,
       hQ₁, hQ₂', sub_self]
   have hfinal : imbalance W₁' W₂' = 0 := by
+    dsimp only [W₁', W₂']
     rw [hP₁, hP₂]
-    simp only [imbalance, W₁', W₂', W₁, W₂, Matrix.transpose_add, Matrix.transpose_smul,
+    simp only [imbalance, W₁, W₂, Matrix.transpose_add, Matrix.transpose_smul,
       Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.add_mul, Matrix.mul_add,
       Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc]
     have hO1 : Q₁ * Q₁ᵀ = 1 := hQ₁
@@ -1543,11 +1560,11 @@ theorem muon_polar_2x2_nondiag_witness (η lam : ℝ) :
   have hQ₁ : Q₁ * Q₁ᵀ = 1 := by simp [Q₁]
   have hQ₁' : Q₁ᵀ * Q₁ = 1 := by simp [Q₁]
   have hQ₂ : Q₂ * Q₂ᵀ = 1 := by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [Q₂, Matrix.mul_apply, Fin.sum_univ_two]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [Q₂, Matrix.mul_apply]
   have hQ₂' : Q₂ᵀ * Q₂ = 1 := by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [Q₂, Matrix.mul_apply, Fin.sum_univ_two]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [Q₂, Matrix.mul_apply]
   have hU : IsUnit U := (Matrix.isUnit_iff_isUnit_det U).mpr (by
-    rw [Matrix.det_fin_two]; simp [U]; norm_num)
+    rw [Matrix.det_fin_two]; simp [U])
   exact muon_polar_exists_and_preserves_balance (by norm_num : (0 : ℝ) < 2) hQ₁ hQ₁' hQ₂ hQ₂' hU
 
 end MuonPolarBalance
