@@ -1234,3 +1234,39 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（核心结论 100% 锁定且 `cone_linkCurv_scalar_limit` 与 Gauss-Bonnet 积分范围比排队版本更强，仅 2 处显然代数推论与无害 linter 提示如上披露）。
 - **下一步排队（E23）**：已写入 `CONJECTURES.md` —— **揭示整张 `Sym(2)` 平面（任意 $P=\mathrm{diag}(a,b), c>0$）的完整黎曼曲率张量与令人震惊的全局定理：精确行列式公式 $K_{02}K_{12}-K_{\text{off}}^2 = -\frac{8c^2(a-b)^2(c^2+s_a s_b-4ab)}{s_a^2 s_b^2(s_a+s_b)^4}$ 证明哪怕严格留在正定锥 `SPD(2)` 内，只要 $c>0$ 且 $a\neq b$，就必然存在严格负截面曲率（$K\ge 0 \iff P=\lambda I_2$）；并给出 $c\to 0^+$ 三相极限（正定 $+3/(|a|+|b|)$、不定 $-1/(|a|+|b|)$、秩-1奇点 $+2/(c|a|)\to+\infty$）！**
 
+
+
+---
+
+## 2026-12-25 · E23 验真卡片：完整 `Sym(2)` 不平衡 `L = 2` Arcsinh 黎曼张量、全局非标量负曲率定理（`K ≥ 0 ⇔ P = λ I₂`）与三相富特征极限
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**7 条公开定理 + 0 `sorry`、0 错误、0 自定义公理**；CI `lake build` 全库 **2726/2726** 通过 [7m52s]，`check_integrity.py` **31** 文件通过，`axioms` 步骤 **723/723** 条定理全量通过 [48640 常量]，全部 **7/7** E23 定理逐字打印仅依赖 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E23GeneralSym2ArcsinhCurvature.lean`（commit `7a7d739`，CI run `51849695360` / job `160299364163`）
+
+### 一句话白话
+**彻底算清了不平衡 2 层线性网络 `L = 2` 在整张对称矩阵空间 `Sym(2)`（任意特征值 `a, b ∈ ℝ` 和任意不平衡度 `c > 0`）上的完整黎曼曲率，并推翻了“正定锥里处处非负曲率”的直觉：只要网络哪怕有一丁点不平衡（`c > 0`），并且输出矩阵不是标量阵（`a ≠ b`），就算你严格待在正定锥 `SPD(2)` 里，也*一定*存在某个旋转-挤压切平面出现严格负截面曲率！换句话说，非负截面曲率成立**当且仅当** `P = λ I₂`；同时，当不平衡度 `c → 0⁺` 时，标量曲率撕裂成三相极限——正定象限 `+3/(|a|+|b|)`、不定象限 `-1/(|a|+|b|)`（精确 `-1/3` 比值！），而秩-1 边界 `b = 0` 上并不是发散到 `+∞`，而是优雅地**有限跳跃**到 `2/|a|`！**
+
+### 成立前提（与被 Lean 核查出的细节）
+1. **完整对角曲率与全局充要条件**：只需 `c > 0`，对**任意** `z ∈ Sym(2)`（正定、负定、奇异、不定全部适用）成立；借助 `O(2)` 等变性（`arcsinhG_nonneg_curv_iff_scalar_sym2`）把任意 `P` 正交对角化为 `diag(a, b)`。
+2. **被 Lean 抓出的真实笔误（重要胜利！）**：早期草稿误以为秩-1 边界 `b = 0` 处 `K₁₂ = 2/(c(s_a+c)) → +∞`；Lean 严格化直接纠正为 `K₁₂ = 2/(s_a+c) → 1/|a|`，从而 `R_scal(a, 0) → 2/|a|`，恰好卡在 `+3/|a|`（`b = 0⁺`）和 `-1/|a|`（`b = 0⁻`）的正中间！
+3. **诚实标注的 `MINOR_DIFF` 透明说明**：
+   - (a) `arcsinhG_rank1_and_rich_lazy_limits` 对闭式辅助函数 `e23K02/e23K12/e23Koff/e23DetC` 证明极限，它们对所有 `c > 0` 已由 `arcsinhG_general_diag_curvature` 与 `arcsinhG_det_identity_and_neg_curv_iff_diag` 证得恒等于 `secCurvCoord`、`Koff`、`det`；
+   - (b) `det → 0⁻` 由 `det < 0`（`a ≠ b`）与 `det → 0` 合并得出；`R_scal = 2(K₀₂ + K₁₂)` 成立是因为 `K₀₁ = 0` 且 `{E₀, E₁, E₂}` 在 `diag(a, b)` 处严格 `g`-正交；
+   - (c) 构建含若干无害 `unusedSimpArgs`/`unusedTactic`/`unusedVariables` linter 提示，零错误、零 `sorry`、零自定义公理。
+
+### 极简具体例子
+1. **严格正定锥内的负曲率反例（`c = 1, a = 2, b = 1`，`arcsinhG_e23_witnesses`）**：
+   - $a = 2 > 0, b = 1 > 0$（完全在正定锥 `SPD(2)` 内部！），$s_a = \sqrt{17} \approx 4.123$，$s_b = \sqrt{5} \approx 2.236$；
+   - $K_{02} \approx +0.166503 > 0$，$K_{12} \approx +0.321411 > 0$，**看似两个坐标平面都正弯曲**，但交叉项 $K_{\text{off}} \approx -0.231611$ 足够大，导致行列式 **$K_{02}K_{12} - K_{\text{off}}^2 \approx -0.00012774 < 0$**，从而存在显式切平面 $\mathrm{span}(w, E_2)$ 满足 **`K(w, E₂) ≈ -0.0002617 < 0`**！
+   - 宝石恒等式解释了一切：$K_{02}K_{12} - K_{\text{off}}^2 = -\dfrac{8 c^2 (a - b)^2 (c^2 + s_a s_b - 4ab)}{s_a^2 s_b^2 (s_a + s_b)^4}$，只要 $c > 0$ 且 $a \neq b$，分子恒严格为负！
+2. **精确有理秩-1 见证（`c = 3, a = 2, b = 0`，`arcsinhG_e23_witnesses`）**：
+   - $s_a = 5, s_b = 3, S = 8$；
+   - **$K_{02} = \frac{3}{25} = 0.12$，$K_{12} = \frac{1}{4} = 0.25$，$R_{\text{scal}} = 2(0 + \frac{3}{25} + \frac{1}{4}) = \frac{37}{50} = 0.74$，$\det = -\frac{3}{400} = -0.0075 < 0$**。
+3. **标量线全部 81 个黎曼分量（`P = a I₂`）**：$R_{ijkl} = -\dfrac{3a^2 + c^2}{s^5} \omega(i,j)\omega(k,l)$，所有二维平面 $K(u, v) \ge 0$ 恒成立。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E23GeneralSym2ArcsinhCurvature.lean` **7 条公开定理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `riemannDown_of_diag_inv`、`arcsinhG_general_diag_curvature`、`arcsinhG_scalar_nonneg_all_planes`、`arcsinhG_det_identity_and_neg_curv_iff_diag`、`arcsinhG_nonneg_curv_iff_scalar_sym2`、`arcsinhG_rank1_and_rich_lazy_limits`、`arcsinhG_e23_witnesses`。
+- **Kernel 公理核查**：CI run `51849695360` / job `160299364163` 全库 `723` 条定理/引理（访问 `48640` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；E23 全部 `7/7` 条定理均在 CI 评论中逐字确认干净。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（核心全局定理、正定内负曲率见证与全 81 分量公式完全 `MATCHES`，仅极限辅助函数封装细节与早期草稿 typo 纠正已如上透明披露）。
+- **下一步排队（E24）**：已写入 `CONJECTURES.md` —— **双生不定 `Sym(2)` 翘曲锥、全深度 `-1/3` 反标量对偶、奇数深度实矩阵拉回与无穷深度 `cothScaled` 边界层孤子（并精确证明不定方向曲率从正翻负的临界条件数阈值 `|a|/|b| = e^{2s*} ∈ (36.6, 54.6)`）！**
