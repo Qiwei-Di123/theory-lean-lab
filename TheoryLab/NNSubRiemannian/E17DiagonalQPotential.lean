@@ -1015,8 +1015,8 @@ theorem sparse_vs_dense_2d_phase_transition :
         simpa using (Real.continuous_sqrt.continuousAt (x := (1 : ℝ))).tendsto.comp harg
       have hden : Filter.Tendsto (fun c : ℝ => 1 + 4 * Real.sqrt ((4 / c) ^ 2 + 1))
           Filter.atTop (nhds 5) := by
-        have h := (tendsto_const_nhds (x := (1 : ℝ))).add (hsq.const_mul (4 : ℝ))
-        simpa [show (1 : ℝ) + 4 * 1 = 5 by norm_num] using h
+        rw [show (5 : ℝ) = 1 + 4 * 1 by norm_num]
+        exact (tendsto_const_nhds (x := (1 : ℝ))).add (hsq.const_mul (4 : ℝ))
       exact tendsto_const_nhds.div hden (by norm_num)
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo_lim tendsto_const_nhds
       (Filter.eventually_gt_atTop (0 : ℝ) |>.mono fun c hc => hlo hc)
@@ -1097,7 +1097,7 @@ theorem tanh_div_bounds {δ : ℝ} (hδ : δ ≠ 0) :
       set f : ℝ → ℝ := fun s => s * Real.cosh s - Real.sinh s
       have hd : ∀ s : ℝ, HasDerivAt f (s * Real.sinh s) s := fun s => by
         have h1 := (hasDerivAt_id s).mul (hd_ch s)
-        exact (h1.sub (hd_sh s)).congr_deriv (by simp [id]; ring)
+        exact (h1.sub (hd_sh s)).congr_deriv (by simp [id])
       have hmono : StrictMonoOn f (Set.Ici 0) :=
         strictMonoOn_of_deriv_pos (convex_Ici 0)
           (fun s _ => (hd s).continuousAt.continuousWithinAt)
