@@ -54,7 +54,7 @@ Unifies `E12` (KL / Tsallis / Bures-Wasserstein), `E14` (canonical all-depth `SP
      `L = 4 → 8/17`, `L = 6 → 64/325`.
    - Fixed-eigenvalue (`a = 64, b = 1`, `u = 3 log 2`): exact `(3, 6)` duality
      `(4/13) * (64/325) = (16/65)^2` and strict chain
-     `0 < 128 log 2 / 1365 < 64/325 < 16/65 < 4/13 < 21/(65 log 2) < 1`.
+     `0 < 256 log 2 / 1365 < 64/325 < 16/65 < 4/13 < 21/(65 log 2) < 1`.
 -/
 
 open scoped BigOperators Matrix
@@ -83,7 +83,11 @@ private lemma e18_cosh_gt_one {s : ℝ} (hs : 0 < s) : 1 < Real.cosh s := by
     rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
   have hne : Real.exp (-s) < Real.exp s := Real.exp_lt_exp.mpr (by linarith)
   have hsq : 0 < (Real.exp s - Real.exp (-s)) ^ 2 := sq_pos_of_pos (by linarith)
-  nlinarith
+  have hexp_sq : (Real.exp s + Real.exp (-s)) ^ 2 = (Real.exp s - Real.exp (-s)) ^ 2 + 4 := by
+    calc (Real.exp s + Real.exp (-s)) ^ 2
+        = (Real.exp s - Real.exp (-s)) ^ 2 + 4 * (Real.exp s * Real.exp (-s)) := by ring
+      _ = (Real.exp s - Real.exp (-s)) ^ 2 + 4 := by rw [hprod]; ring
+  nlinarith [hexp_sq, hsq, Real.exp_pos s, Real.exp_pos (-s)]
 
 private lemma e18_sinh_pos_of_pos {s : ℝ} (hs : 0 < s) : 0 < Real.sinh s := by
   rw [Real.sinh_eq]
@@ -257,7 +261,7 @@ lemma rhoInf_eq_two_u_div_sinh_two_u {u : ℝ} (hu : u ≠ 0) :
   rw [rhoInf_eq hu, show 2 * u = u + u by ring, Real.sinh_add]
   have hsh : Real.sinh u ≠ 0 := e18_sinh_ne_zero hu
   have hch : Real.cosh u ≠ 0 := ne_of_gt (Real.cosh_pos u)
-  field_simp [hsh, hch]; ring
+  field_simp [hsh, hch]
 
 /-- Closed form at `L = 2`: `ρ_2(u) = tanh u / u` (matching Bures-Wasserstein vs. Von Neumann KL). -/
 theorem rhoDepth_two {u : ℝ} (hu : u ≠ 0) : rhoDepth 2 u = Real.tanh u / u := by
@@ -269,7 +273,7 @@ theorem rhoDepth_two {u : ℝ} (hu : u ≠ 0) : rhoDepth 2 u = Real.tanh u / u :
 /-- Closed form at `L = 3`: `ρ_3(u) = 1 / (2 cosh(2u/3) - 1)`. -/
 theorem rhoDepth_three (u : ℝ) : rhoDepth 3 u = (2 * Real.cosh (2 * u / 3) - 1)⁻¹ := by
   by_cases hu : u = 0
-  · subst hu; simp [rhoDepth_zero, Real.cosh_zero]
+  · subst hu; rw [rhoDepth_zero]; norm_num [Real.cosh_zero]
   · set t := u / 3
     have ht : t ≠ 0 := div_ne_zero hu (by norm_num)
     have h2t : 2 * t ≠ 0 := mul_ne_zero (by norm_num) ht
@@ -319,8 +323,7 @@ theorem rhoDepth_conjugate_duality {L : ℝ} (hL : 2 < L) (u : ℝ) :
   rw [rhoDepth_four]
   unfold rhoDepth
   have hx : 2 / (2 * L / (L - 2)) = 1 - 2 / L := by field_simp [hL0, hLm2]
-  have hy : 1 - 2 / (2 * L / (L - 2)) = 2 / L := by rw [hx]; ring
-  rw [hx, hy]
+  rw [hx, show (1 : ℝ) - (1 - 2 / L) = 2 / L by ring]
   have hs1 : sinhc (2 / L * u) ≠ 0 := ne_of_gt (sinhc_pos _)
   have hs2 : sinhc ((1 - 2 / L) * u) ≠ 0 := ne_of_gt (sinhc_pos _)
   field_simp [hs1, hs2]
@@ -356,7 +359,10 @@ theorem rhoDepth_strictAntiOn_depth {u : ℝ} (hu : u ≠ 0) {L₁ L₂ : ℝ}
   have hx₁_le1 : 2 / L₁ ≤ 1 := (div_le_one hL₁_pos).mpr hL₁
   have hx₂_pos : 0 < 2 / L₂ := by positivity
   have hnum_lt : sinhc (2 / L₂ * v) < sinhc (2 / L₁ * v) :=
-    sinhc_strictMonoOn_Ici (by positivity) (by positivity) (mul_lt_mul_of_pos_right hx_lt hv)
+    sinhc_strictMonoOn_Ici
+      (mul_nonneg (le_of_lt hx₂_pos) (le_of_lt hv))
+      (mul_nonneg (le_of_lt (div_pos (by norm_num) hL₁_pos)) (le_of_lt hv))
+      (mul_lt_mul_of_pos_right hx_lt hv)
   have hden_lt : sinhc ((1 - 2 / L₁) * v) < sinhc ((1 - 2 / L₂) * v) :=
     sinhc_strictMonoOn_Ici
       (mul_nonneg (by linarith) (le_of_lt hv))
@@ -414,11 +420,12 @@ theorem rhoDepth_tendsto_rhoInf (u : ℝ) :
     rw [show (0 : ℝ) = 0 * u by ring]
     exact hdiv.mul_const u
   have hden_arg : Filter.Tendsto (fun L : ℕ => (1 - (2 : ℝ) / (L : ℝ)) * u) Filter.atTop (nhds u) := by
-    have h1 : Filter.Tendsto (fun L : ℕ => (1 : ℝ) - (2 : ℝ) / (L : ℝ)) Filter.atTop (nhds 1) := by
-      rw [show (1 : ℝ) = 1 - 0 by ring]
-      exact (tendsto_const_nhds (x := (1 : ℝ))).sub hdiv
-    rw [show u = 1 * u by ring]
-    exact h1.mul_const u
+    have h1 : Filter.Tendsto (fun L : ℕ => (1 : ℝ) - (2 : ℝ) / (L : ℝ)) Filter.atTop (nhds (1 - 0)) :=
+      (tendsto_const_nhds (x := (1 : ℝ))).sub hdiv
+    rw [sub_zero] at h1
+    have h2 : Filter.Tendsto (fun L : ℕ => ((1 : ℝ) - (2 : ℝ) / (L : ℝ)) * u) Filter.atTop (nhds (1 * u)) :=
+      h1.mul_const u
+    rwa [one_mul] at h2
   have hnum : Filter.Tendsto (fun L : ℕ => sinhc ((2 : ℝ) / (L : ℝ) * u)) Filter.atTop (nhds 1) := by
     rw [← sinhc_zero]
     exact (continuous_sinhc.continuousAt (x := (0 : ℝ))).tendsto.comp hnum_arg
@@ -490,9 +497,19 @@ lemma deepBalancedG_diag_eq (m : ℕ) {g h : ℝ} (hg : 0 < g) (hh : 0 < h) :
   have hd2 : deepK22 m g h ≠ 0 := ne_of_gt (deepK22_pos m hg hh)
   unfold deepBalancedG inv3
   simp only [Matrix.smul_apply, smul_eq_mul, det3, adj3, hKy]
-  fin_cases r <;> fin_cases s <;> dsimp only [Matrix.of_apply, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons] <;>
-    field_simp [hd0, hd1, hd2]
+  fin_cases r <;> fin_cases s <;>
+    dsimp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons] <;>
+    simp only [mul_zero, zero_mul, sub_zero, add_zero, zero_sub, neg_zero]
+  · rw [show ((m + 1 : ℕ) : ℝ) * g ^ (2 * m) * (((m + 1 : ℕ) : ℝ) * h ^ (2 * m) * deepK22 m g h) =
+        (((m + 1 : ℕ) : ℝ) * h ^ (2 * m) * deepK22 m g h) * (((m + 1 : ℕ) : ℝ) * g ^ (2 * m)) by ring,
+      mul_inv_rev, mul_assoc, inv_mul_cancel₀ (mul_ne_zero hd1 hd2), mul_one]
+  · rw [show ((m + 1 : ℕ) : ℝ) * g ^ (2 * m) * (((m + 1 : ℕ) : ℝ) * h ^ (2 * m) * deepK22 m g h) =
+        (((m + 1 : ℕ) : ℝ) * g ^ (2 * m) * deepK22 m g h) * (((m + 1 : ℕ) : ℝ) * h ^ (2 * m)) by ring,
+      mul_inv_rev, mul_assoc, inv_mul_cancel₀ (mul_ne_zero hd0 hd2), mul_one]
+  · rw [show ((m + 1 : ℕ) : ℝ) * g ^ (2 * m) * (((m + 1 : ℕ) : ℝ) * h ^ (2 * m) * deepK22 m g h) =
+        (((m + 1 : ℕ) : ℝ) * g ^ (2 * m) * (((m + 1 : ℕ) : ℝ) * h ^ (2 * m))) * deepK22 m g h by ring,
+      mul_inv_rev, mul_assoc, inv_mul_cancel₀ (mul_ne_zero hd0 hd1), mul_one]
 
 /-- **Exact All-Depth Diagonal Agreement**: for every `L = m + 1 ≥ 2` and all `g, h > 0`, the
 diagonal entries `(0, 0)` and `(1, 1)` of `deepBalancedG m diag(g^L, h^L)` agree identically with
@@ -507,7 +524,7 @@ theorem deepBalancedG_diag_matches_tsallis_hessian (m : ℕ) {g h : ℝ}
     intro x hx
     unfold tsallisPsi''
     by_cases hm1 : m = 1
-    · subst hm1; simp [klScalar'']; ring
+    · subst hm1; simp [klScalar'']
     · simp only [if_neg hm1, tsallisScalar'']
       have hL_pos : (0 : ℝ) < ((m + 1 : ℕ) : ℝ) := by positivity
       rw [← Real.rpow_natCast x (m + 1), ← Real.rpow_mul (le_of_lt hx)]
@@ -633,7 +650,7 @@ theorem deepBalancedG_rot_eq_rhoDepth_mul_tsallisDK {m : ℕ} (hm : 1 ≤ m) {g 
               field_simp [ne_of_gt he_pos, ne_of_gt hsum_pos]
         _ = ((a - b) / b) / ((a + b) / b) := by rw [hnum, hden]
         _ = (a - b) / (a + b) := by field_simp [ne_of_gt hb_pos]
-    rw [hK, htanh, show Real.log a / 2 - Real.log b / 2 = u by linarith]
+    rw [hK, htanh, show (1 / 2 : ℝ) * Real.log a - (1 / 2 : ℝ) * Real.log b = u by linarith]
     field_simp [hu_ne, sub_ne_zero.mpr hab_ne, ne_of_gt (add_pos ha_pos hb_pos)]
   · have hm2 : 2 ≤ m := by omega
     set t := Real.log (g / h) / 2
@@ -662,10 +679,21 @@ theorem deepBalancedG_rot_eq_rhoDepth_mul_tsallisDK {m : ℕ} (hm : 1 ≤ m) {g 
           rw [hcast]; exact ne_of_gt hLm2_pos) ht_ne)]
       have hcast : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by
         rw [Nat.cast_sub (by omega : 1 ≤ m)]; simp
-      have hsh2 := e18_two_sinh_mul_exp_pow t 2
-      have hshL := e18_two_cosh_mul_exp_pow t L
-      have hshm := e18_two_sinh_mul_exp_pow t (m - 1)
-      rw [hexp2] at hsh2 hshL hshm
+      have hsh2 : 2 * Real.sinh (((2 : ℕ) : ℝ) * t) * (Real.exp t) ^ 2 = r ^ 2 - 1 := by
+        have h := e18_two_sinh_mul_exp_pow t 2
+        calc 2 * Real.sinh (((2 : ℕ) : ℝ) * t) * (Real.exp t) ^ 2
+            = ((Real.exp t) ^ 2) ^ 2 - 1 := h
+          _ = r ^ 2 - 1 := by rw [hexp2]
+      have hshL : 2 * Real.cosh ((L : ℝ) * t) * (Real.exp t) ^ L = r ^ L + 1 := by
+        have h := e18_two_cosh_mul_exp_pow t L
+        calc 2 * Real.cosh ((L : ℝ) * t) * (Real.exp t) ^ L
+            = ((Real.exp t) ^ 2) ^ L + 1 := h
+          _ = r ^ L + 1 := by rw [hexp2]
+      have hshm : 2 * Real.sinh (((m - 1 : ℕ) : ℝ) * t) * (Real.exp t) ^ (m - 1) = r ^ (m - 1) - 1 := by
+        have h := e18_two_sinh_mul_exp_pow t (m - 1)
+        calc 2 * Real.sinh (((m - 1 : ℕ) : ℝ) * t) * (Real.exp t) ^ (m - 1)
+            = ((Real.exp t) ^ 2) ^ (m - 1) - 1 := h
+          _ = r ^ (m - 1) - 1 := by rw [hexp2]
       have hpow_split : (Real.exp t) ^ L * (Real.exp t) ^ (m - 1) =
           (Real.exp t) ^ 2 * r ^ (m - 1) := by
         rw [← pow_add, ← hexp2, ← pow_mul, ← pow_add]
@@ -815,7 +843,7 @@ theorem arcsinhG_rot_ratio_rich_same_sign {a b : ℝ} (hab : a ≠ b) (hpos : 0 
   have habs_pos_b : 0 < |b| := abs_pos.mpr fun h => by rw [h, mul_zero] at hpos; linarith
   have habs_ne : |a| ≠ |b| := by
     intro heq
-    rcases eq_or_eq_neg_of_abs_eq heq with h1 | h2
+    rcases abs_eq_abs.mp heq with h1 | h2
     · exact hab h1
     · rw [h2] at hpos; nlinarith [sq_nonneg b]
   have hu_ne : u ≠ 0 := by
@@ -874,9 +902,9 @@ theorem arcsinhG_rot_ratio_rich_same_sign {a b : ℝ} (hab : a ≠ b) (hpos : 0 
         (nhdsWithin 0 (Set.Ioi 0)) (nhds (x / y)) := by
       have h := (hcont_num.div hcont_den (by rw [hval_y]; positivity)).tendsto.mono_left
         (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
-      have heq_xy : (2 * x + Real.sqrt (4 * x ^ 2 + (0 : ℝ) ^ 2)) /
-          (2 * y + Real.sqrt (4 * y ^ 2 + (0 : ℝ) ^ 2)) = x / y := by
-        rw [hval_x, hval_y]; field_simp [ne_of_gt hy]
+      have heq_xy : ((fun c : ℝ => 2 * x + Real.sqrt (4 * x ^ 2 + c ^ 2)) /
+          fun c : ℝ => 2 * y + Real.sqrt (4 * y ^ 2 + c ^ 2)) 0 = x / y := by
+        dsimp only [Pi.div_apply]; rw [hval_x, hval_y]; field_simp [ne_of_gt hy]
       rwa [heq_xy] at h
     have hlog_lim : Filter.Tendsto
         (fun c : ℝ => Real.log ((2 * x + Real.sqrt (4 * x ^ 2 + c ^ 2)) /
@@ -967,13 +995,16 @@ theorem daleckii_krein_fixed_root_table :
     norm_num [deepK22] at h; exact h
   have hg1 : deepBalancedG 1 (WithLp.toLp 2 ![4, 1, 0]) 2 2 = 1 / 5 := by
     have h := deepBalancedG_diag_eq 1 hg hh 2 2
-    norm_num [deepK22, Fin.sum_univ_two] at h; exact h
+    simp only [deepK22, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_succ, Fin.val_zero] at h
+    norm_num at h; exact h
   have hg2 : deepBalancedG 2 (WithLp.toLp 2 ![8, 1, 0]) 2 2 = 1 / 21 := by
     have h := deepBalancedG_diag_eq 2 hg hh 2 2
-    norm_num [deepK22, Fin.sum_univ_three] at h; exact h
+    simp only [deepK22, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_succ, Fin.val_zero] at h
+    norm_num at h; exact h
   have hg3 : deepBalancedG 3 (WithLp.toLp 2 ![16, 1, 0]) 2 2 = 1 / 85 := by
     have h := deepBalancedG_diag_eq 3 hg hh 2 2
-    norm_num [deepK22, Fin.sum_univ_four] at h; exact h
+    simp only [deepK22, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_succ, Fin.val_zero] at h
+    norm_num at h; exact h
   have hg5 : deepBalancedG 5 (WithLp.toLp 2 ![64, 1, 0]) 2 2 = 1 / 1365 := by
     have h := deepBalancedG_diag_eq 5 hg hh 2 2
     simp only [deepK22, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_succ, Fin.val_zero] at h
@@ -1006,7 +1037,7 @@ theorem daleckii_krein_fixed_root_table :
 - `ρ_3(u) = 4 / 13` (exact `deepBalancedG 2 / tsallisDK 2` at `g = 4, h = 1`),
 - `ρ_4(u) = 16 / 65`,
 - `ρ_6(u) = 64 / 325` (exact `deepBalancedG 5 / tsallisDK 5` at `g = 2, h = 1`),
-- `ρ_∞(u) = 128 log 2 / 1365`,
+- `ρ_∞(u) = 256 log 2 / 1365`,
 - exact duality `ρ_3(u) · ρ_6(u) = ρ_4(u)² = 256 / 4225`,
 - strict depth chain `0 < ρ_∞(u) < ρ_6(u) < ρ_4(u) < ρ_3(u) < ρ_2(u) < 1`! -/
 theorem conjugate_depth_3_6_witness_64_1 :
@@ -1017,7 +1048,7 @@ theorem conjugate_depth_3_6_witness_64_1 :
     rhoDepth 4 u = 16 / 65 ∧
     deepBalancedG 5 (WithLp.toLp 2 ![64, 1, 0]) 2 2 / tsallisDK 5 64 1 = 64 / 325 ∧
     rhoDepth 6 u = 64 / 325 ∧
-    rhoInf u = 128 * Real.log 2 / 1365 ∧
+    rhoInf u = 256 * Real.log 2 / 1365 ∧
     rhoDepth 3 u * rhoDepth 6 u = (rhoDepth 4 u) ^ 2 ∧
     0 < rhoInf u ∧ rhoInf u < rhoDepth 6 u ∧ rhoDepth 6 u < rhoDepth 4 u ∧
     rhoDepth 4 u < rhoDepth 3 u ∧ rhoDepth 3 u < rhoDepth 2 u ∧ rhoDepth 2 u < 1 := by
@@ -1044,19 +1075,20 @@ theorem conjugate_depth_3_6_witness_64_1 :
     dsimp only [u]; field_simp [hlog2_ne]; ring
   have hrho4 : rhoDepth 4 u = 16 / 65 := by
     rw [rhoDepth_four, hch_u]; norm_num
-  have hrhoInf : rhoInf u = 128 * Real.log 2 / 1365 := by
+  have hrhoInf : rhoInf u = 256 * Real.log 2 / 1365 := by
     rw [rhoInf_eq (ne_of_gt hu_pos), hsh_u, hch_u]
     dsimp only [u]; ring
   have hg3 : deepBalancedG 2 (WithLp.toLp 2 ![64, 1, 0]) 2 2 / tsallisDK 2 64 1 = 4 / 13 := by
     have h4 : (0 : ℝ) < 4 := by norm_num
     have h1 : (0 : ℝ) < 1 := by norm_num
     have hg := deepBalancedG_diag_eq 2 h4 h1 2 2
-    norm_num [deepK22, Fin.sum_univ_three] at hg
+    simp only [deepK22, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_succ, Fin.val_zero] at hg
+    norm_num at hg
     have hp64 := e18_tsallisPsi'_pow (m := 2) (by omega) h4
     have hp1 := e18_tsallisPsi'_pow (m := 2) (by omega) h1
     unfold tsallisDK; norm_num at hp64 hp1; rw [hg, hp64, hp1]; norm_num
-  have hu_64 : Real.log ((64 : ℝ) / 1) / 2 = u := by
-    rw [div_one, show (64 : ℝ) = (2 : ℝ) ^ 6 by norm_num, Real.log_pow]
+  have hu_64 : Real.log (64 : ℝ) / 2 = u := by
+    rw [show (64 : ℝ) = (2 : ℝ) ^ 6 by norm_num, Real.log_pow]
     dsimp only [u]; push_cast; ring
   have hrho3 : rhoDepth 3 u = 4 / 13 := by
     have h := (deepBalancedG_rot_eq_rhoDepth_mul_tsallisDK (m := 2) (by omega)
@@ -1069,7 +1101,8 @@ theorem conjugate_depth_3_6_witness_64_1 :
       unfold tsallisDK; norm_num at hp64 hp1; rw [hp64, hp1]; norm_num
     have hg : deepBalancedG 2 (WithLp.toLp 2 ![64, 1, 0]) 2 2 = 1 / 273 := by
       have hg' := deepBalancedG_diag_eq 2 (g := 4) (h := 1) (by norm_num) (by norm_num) 2 2
-      norm_num [deepK22, Fin.sum_univ_three] at hg'; exact hg'
+      simp only [deepK22, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_succ, Fin.val_zero] at hg'
+      norm_num at hg'; exact hg'
     rw [hg, hdk] at h; linarith
   have hg6 : deepBalancedG 5 (WithLp.toLp 2 ![64, 1, 0]) 2 2 / tsallisDK 5 64 1 = 64 / 325 :=
     daleckii_krein_fixed_root_table.2.2.2.2.2.2.2.2.2.2.2.2
