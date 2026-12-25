@@ -1281,7 +1281,9 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
             have hm : sym2Mat (γ θ) = e16_rot2 θ * sym2Mat y * (e16_rot2 θ)ᵀ := by
               ext i j; fin_cases i <;> fin_cases j <;>
                 simp [sym2Mat, γ, y, e16_rot2, Matrix.mul_apply, Fin.sum_univ_two, hinv]
-              all_goals (ring_nf; simp only [hs2]; ring)
+              all_goals ring_nf
+              all_goals simp only [hs2]
+              all_goals ring
             rw [← sym2Mat_conjSym2CLM] at hm
             simpa only [sym2ToVec_sym2Mat] using congrArg sym2ToVec hm
           have hγ_der : HasDerivAt γ ((Real.sqrt 2 * (a - b)) • stdE 2) 0 := by
@@ -1344,7 +1346,9 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
                 rw [sym2Mat_conjSym2CLM, Matrix.transpose_transpose]
                 ext i j; fin_cases i <;> fin_cases j <;>
                   simp [sym2Mat, stdE, e16_rot2, Matrix.mul_apply, Fin.sum_univ_two, hinv]
-                all_goals (ring_nf; simp only [hs2]; ring)
+                all_goals ring_nf
+                all_goals simp only [hs2]
+                all_goals ring
               simpa only [sym2ToVec_sym2Mat] using congrArg sym2ToVec hm
             have hconj0 : conjSym2CLM (e16_rot2 θ)ᵀ (stdE 0) =
                 WithLp.toLp 2
@@ -1355,7 +1359,9 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
                 rw [sym2Mat_conjSym2CLM, Matrix.transpose_transpose]
                 ext i j; fin_cases i <;> fin_cases j <;>
                   simp [sym2Mat, stdE, e16_rot2, Matrix.mul_apply, Fin.sum_univ_two, hinv]
-                all_goals (ring_nf; simp only [hs2]; ring)
+                all_goals ring_nf
+                all_goals simp only [hs2]
+                all_goals ring
               simpa only [sym2ToVec_sym2Mat] using congrArg sym2ToVec hm
             rw [hconj2, hconj0]
             simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three, sa, sb]
