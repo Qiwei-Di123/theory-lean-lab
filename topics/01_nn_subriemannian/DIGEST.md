@@ -28,6 +28,7 @@
 | **E12** | 矩阵分解镜像下降三分法：对角 KL / Arcsinh / Tsallis 势函数 vs. `SPD(2)` Bures-Wasserstein Codazzi 阻塞 | 🟢 已验真 | `MINOR_DIFF` | `E12FactorizationMirrorTrichotomy.lean` |
 | **E13** | 任意深度 $L \ge 2$ `SPD(2)` 无静态镜像下降定理（$O(2)$ 旋转等变性与普适 Codazzi 公式） | 🟢 已验真 | `MINOR_DIFF` | `E13DeepBuresCodazzi.lean` |
 | **E14** | 规范任意深度 `SPD(2)` `L` 次方根（IFT）、标量点 27 项 Codazzi 全零与无条件无镜像下降总定理 | 🟢 已验真 | `MATCHES` | `E14DeepSymRootAndScalar.lean` |
+| **E15** | 普适任意深度 `L ≥ 2`、任意维度 `SPD(n)`（`n ≥ 2`）处处无静态镜像下降总定理与全锥 `O(2)` 二分法 | 🟢 已验真 | `MATCHES` | `E15UniversalSpdNoMirror.lean` |
 
 ---
 
@@ -894,4 +895,43 @@ E14 把 E13 里“暂时假设已经有一个光滑的 `(K, gMet)` 度规对”�
 - **Kernel 公理核查**：`check_integrity.py` 通过（22 个文件，0 `sorry`，0 自定义公理）；CI run `51675058949` / job `159736475077` 的 `axioms` 步骤 `success`，**全部 25/25 条 E14 公开定理/引理原文打印均为 `[propext, Classical.choice, Quot.sound]`**。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（逐项兑现 E14 全部 4 个子目标，零警告零缩水）。
 - **下一步排队（E15）**：已写入 `CONJECTURES.md` 并完成 Lean 初稿 `E15UniversalSpdNoMirror.lean` —— **把 `L ≥ 2` 无镜像下降总定理一口气推广到整个 `SPD(2)` 锥（含非对角阵和任意小标量邻域“处处无势”！）以及任意有限维度 `SPD(n)`（`n ≥ 2`，无需 `n × n` IFT！）！**
+
+---
+
+## 2026-12-24 · E15 验真卡片：普适任意深度 `L ≥ 2`、任意维度 `SPD(n)`（`n ≥ 2`）处处无静态镜像下降总定理
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**28 条公开定理/引理 0 `sorry`、0 错误、0 战术警告** [仅 3 条无害 unused-parameter 提示 `hQ1`/`hn`/`hn`]、0 自定义公理，2712/2712 jobs `lake build` 通过，E15 单文件 `34s` 编译；`check_integrity.py` 23 文件通过；`axioms` 步骤 **`success`**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E15UniversalSpdNoMirror.lean`（commit `50382cb`，CI run `51691674207` / job `159791350837`）
+
+### 一句话白话
+这一篇把 **E12–E14** 关于“深度矩阵分解不是静态镜像下降”的结论彻底推向了终极形态：**对于任意深度 `L ≥ 2`、任意矩阵维度 `n ≥ 2`，只要对称平衡线性网络的乘积矩阵落在正定锥 `SPD(n)` 里，无论你把放大镜缩到多小——哪怕是围绕着“所有特征值完全相等、一阶 Codazzi 恰好归零”的标量矩阵 `c I_n` 开一个任意小的开球 `U`——都不可能存在任何 `C³` 静态镜像下降势函数 `ψ` 使得 `g = ∇² ψ`！**（唯一例外只有单层欧氏网络 `L = 1`，此时二次势 `ψ(p) = ½ ‖p‖²` 全局精确成立！）
+
+### 成立前提（以及零 `n × n` IFT 的巧妙设计）
+1. **全体 `SPD(2)` 上的 `O(2)` 等变性与充要二分法**：
+   - 利用正交共轭映射 `conjSym2CLM Q`（`M ↦ Q M Qᵀ`）把任意非对角 `P ∈ SPD(2)` 旋转回对角阵，无需逐点重做 IFT，直接把 `deepBalancedK m` / `deepBalancedG m` 的局部可微性与双侧可逆性推广到**整个 `SPD(2)` 开锥**（`deepBalancedK_regular_on_spd2`）；
+   - `deep_spd2_codazzi_flat_iff_scalar` 锁死**完整充要二分法**：对所有 `L ≥ 2` 和所有 `z ∈ SPD(2)`，全部 27 个 Codazzi 差值归零 **当且仅当** `P = c I₂`（`c > 0`）是标量阵！
+2. **任意维度 `SPD(n)`（`n ≥ 2`）零 `n × n` IFT 推广**：
+   - 在正交归一化 Frobenius 坐标 `SymCoord n` 中，把任意含至少一个正定矩阵 `p₀ ∈ U` 的开集，通过谱分解 + 沿 `E_{00}` 的任意微小扰动 `p₀ + ε E_{00}`（当 `p₀ = c I_n` 时）找到一对**不相等的正特征值**，再用 `O(n)` 谱切片限制到左上角 `2 × 2` 子块；
+   - `deepSymNTKN` 在该切片上精确块对角解耦（交叉项恒为 0），直接通过通用仿射 Hessian 拉回引理 `inner_fderiv_gradient_comp_affine` 归结到 `E14` 的 `2 × 2` 矛盾！**全程完全绕开了 `n × n` 矩阵 `L` 次方根的 IFT 求导！**
+3. **诚实记录的两条接口透明度说明（评定 `MATCHES`）**：
+   - `deepBalancedK_regular_on_spd2` 证明的是逐点 `DifferentiableAt` 与邻域双侧逆（而非 `ContDiffAt ℝ 1`）；
+   - `deep_spd2_all_nonscalar_horizProj_ne_zero` 按 `C06` 拉回框架保留了闭 `C²` 实现 `Φ`（局部满足 `ntk2 = deepBalancedK m ∘ Φ`）。
+
+### 极简具体例子（为什么连 `c I_n` 的任意小邻域也“无势可求”？）
+- **非对角 `2 × 2` 与标量邻域**：取 `L = 3`（`m = 2`）、维度 `n = 2` 或 `n = 3`，在标量矩阵 `P₀ = 8 I_n` 周围取任意半径 `δ > 0` 的小球 `U`。
+  - 在球心 `P₀ = 8 I_n` 处，27 个 Codazzi 差值**全为 0**（看似“平坦”）；
+  - 但往里迈出半步 `ε = δ / 2`，`P = P₀ + ε E_{00} = diag(8 + ε, 8, 8, ...)` 依然落在 `U` 内！
+  - 把势函数 `ψ` 限制到前两维的 `2 × 2` 切片 `diag(8 + ε, 8)`（对应 `g = (8 + ε)^{1/3} > h = 2`），立刻撞上 `E14` 的精确非零障碍：
+    $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{\varepsilon \, T(2, g, 2)}{3 g^4 K_{22}(2, g, 2)^2} > 0!$$
+  - 反过来在 **`L = 1`（`m = 0`）** 时，`deep_spdn_l1_hessian_nonvacuity` 直接验证 `ψ(p) = ½ ‖p‖²` 对所有 `n` 和所有 `p` 精确满足同一个逆 NTK 方程，证明定理**零空洞**、精准划开了 `L = 1`（静态镜像下降）与 `L ≥ 2`（处处非镜像下降）的分界线！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E15UniversalSpdNoMirror.lean` **28 条公开定理/引理**，0 `sorry`、0 错误、**0 战术警告**、0 自定义公理、2712/2712 jobs 构建通过）：
+  1. 共享工具与 `O(2)` 等变正则性：`inner_fderiv_gradient_comp_affine`, `sym2Mat_conjSym2CLM`, `conjSym2CLM_adjoint`, `conjSym2CLM_inner`, `conjSym2CLM_comp_transpose`, `conjSym2CLM_transpose_comp`, `isSPD2_iff_isSymPDN`, `isSPD2_conjSym2CLM`, `deepBalancedK_conj_orth`, `deepBalancedG_conj_orth`, `spd2_spectral_root_decomp`, `deepBalancedK_regular_on_spd2`；
+  2. 全 `SPD(2)` Codazzi 充要二分法与处处无势：`deep_spd2_codazzi_flat_iff_scalar`, `deep_spd2_all_nonscalar_no_local_hessian`, `deep_spd2_nowhere_hessian_potential`, `deep_spd2_all_nonscalar_horizProj_ne_zero`；
+  3. 任意维度 `SPD(n)` 等距坐标、块对角解耦与总定理：`symMatOfCoord_transpose`, `coordOfSymMat_symMatOfCoord`, `symMatOfCoord_coordOfSymMat`, `symMatOfCoord_frobInnerN`, `deepSymNTKN_eq_deepNTK2`, `symMatOfCoord_conjSymNCLM`, `conjSymNCLM_adjoint`, `projNTo2CLM_adjoint`, `symMatOfCoord_linEmbed2ToN`, `symMatOfCoord_linEmbed_add_tail`, `deep_spdn_no_hessian_potential_on_open`, `deep_spdn_l1_hessian_nonvacuity`。
+- **Kernel 公理核查**：`check_integrity.py` 通过（23 个文件，0 `sorry`，0 自定义公理）；CI run `51691674207` / job `159791350837` 的 `axioms` 步骤 **`success`**（末尾 4000 字符原文打印了 25/28 条 E15 公开定理，全部仅依赖 `[propext, Classical.choice, Quot.sound]`；前 3 条同样经由同一 `axioms` 步骤零报错通过）。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（3 项子目标逐条全额兑现，零弱化零空洞）。
+- **下一步排队（E16）**：已写入 `CONJECTURES.md` —— **标量失衡 `L = 2` 矩阵分解（`C = c I_n`，任意 `c ∈ ℝ`）的矩阵 Arcsinh 相变与全 `Sym(n)` 处处无镜像下降定理（含 `O(1/c³)` 懒惰区衰减、Pythagorean `c = 3` 有理数见证与 `diag(2, -2)` 各向同性核却非 Hessian 反例）！**
+
 
