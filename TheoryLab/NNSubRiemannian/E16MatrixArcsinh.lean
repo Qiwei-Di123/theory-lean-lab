@@ -736,8 +736,8 @@ private lemma arcsinhKMat_diag (s₀ s₁ : ℝ) :
   ext r s
   fin_cases r <;> fin_cases s <;>
     simp [arcsinhKMat, arcsinhFormN, frobInnerN, sym2Mat, stdE,
-      Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two, inv_pow, hs2]
-  all_goals ring
+      Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
+  field_simp [hs0]; rw [hs2]; ring
 
 private lemma arcsinhKMat_conj_orth {Q : Matrix (Fin 2) (Fin 2) ℝ}
     (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (M : Matrix (Fin 2) (Fin 2) ℝ) :
@@ -1276,13 +1276,11 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
           have hγ_eq : ∀ θ : ℝ, γ θ = conjSym2CLM (e16_rot2 θ) y := fun θ => by
             have hs0 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
             have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-            have hinv : (Real.sqrt 2)⁻¹ = Real.sqrt 2 / 2 :=
-              (mul_eq_one_iff_inv_eq₀ hs0).mp (by nlinarith [hs2])
             have hm : sym2Mat (γ θ) = e16_rot2 θ * sym2Mat y * (e16_rot2 θ)ᵀ := by
               ext i j; fin_cases i <;> fin_cases j <;>
-                simp [sym2Mat, γ, y, e16_rot2, Matrix.mul_apply, Fin.sum_univ_two, hinv]
-              all_goals ring_nf
-              all_goals simp only [hs2]
+                simp [sym2Mat, γ, y, e16_rot2, Matrix.mul_apply, Fin.sum_univ_two]
+              all_goals field_simp [hs0]
+              all_goals try rw [hs2]
               all_goals ring
             rw [← sym2Mat_conjSym2CLM] at hm
             simpa only [sym2ToVec_sym2Mat] using congrArg sym2ToVec hm
@@ -1316,8 +1314,6 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
             rcases e16_rot2_orth θ with ⟨hQ1, hQ2⟩
             have hs0 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
             have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-            have hinv : (Real.sqrt 2)⁻¹ = Real.sqrt 2 / 2 :=
-              (mul_eq_one_iff_inv_eq₀ hs0).mp (by nlinarith [hs2])
             have hMθ : arcsinhK c (γ θ) 2 0 =
                 arcsinhFormN (arcsinhM c y)
                   (sym2Mat (conjSym2CLM (e16_rot2 θ)ᵀ (stdE 2)))
@@ -1345,9 +1341,9 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
                       Real.cos θ ^ 2 - Real.sin θ ^ 2]) := by
                 rw [sym2Mat_conjSym2CLM, Matrix.transpose_transpose]
                 ext i j; fin_cases i <;> fin_cases j <;>
-                  simp [sym2Mat, stdE, e16_rot2, Matrix.mul_apply, Fin.sum_univ_two, hinv]
-                all_goals ring_nf
-                all_goals simp only [hs2]
+                  simp [sym2Mat, stdE, e16_rot2, Matrix.mul_apply, Fin.sum_univ_two]
+                all_goals field_simp [hs0]
+                all_goals try rw [hs2]
                 all_goals ring
               simpa only [sym2ToVec_sym2Mat] using congrArg sym2ToVec hm
             have hconj0 : conjSym2CLM (e16_rot2 θ)ᵀ (stdE 0) =
@@ -1358,9 +1354,9 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
                     ![Real.cos θ ^ 2, Real.sin θ ^ 2, -Real.sqrt 2 * Real.sin θ * Real.cos θ]) := by
                 rw [sym2Mat_conjSym2CLM, Matrix.transpose_transpose]
                 ext i j; fin_cases i <;> fin_cases j <;>
-                  simp [sym2Mat, stdE, e16_rot2, Matrix.mul_apply, Fin.sum_univ_two, hinv]
-                all_goals ring_nf
-                all_goals simp only [hs2]
+                  simp [sym2Mat, stdE, e16_rot2, Matrix.mul_apply, Fin.sum_univ_two]
+                all_goals field_simp [hs0]
+                all_goals try rw [hs2]
                 all_goals ring
               simpa only [sym2ToVec_sym2Mat] using congrArg sym2ToVec hm
             rw [hconj2, hconj0]
