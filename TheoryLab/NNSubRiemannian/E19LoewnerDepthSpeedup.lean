@@ -200,11 +200,10 @@ lemma cothScaled_deriv_strictMonoOn_Ioi :
     have hpyth : Real.cosh t ^ 2 = Real.sinh t ^ 2 + 1 := by
       linarith [Real.cosh_sq_sub_sinh_sq t]
     field_simp [hsh_ne]
-    calc 2 * Real.sinh t ^ 2 * Real.sinh t -
-            (Real.sinh t * Real.cosh t - t) * (2 * Real.cosh t)
-        = 2 * Real.sinh t * (Real.sinh t ^ 2 - Real.cosh t ^ 2) + 2 * t * Real.cosh t := by ring
-      _ = 2 * Real.sinh t * (-1) + 2 * t * Real.cosh t := by rw [hpyth]; ring
-      _ = 2 * (t * Real.cosh t - Real.sinh t) := by ring
+    calc Real.sinh t ^ 3 - Real.cosh t * (Real.sinh t * Real.cosh t - t)
+        = Real.sinh t * (Real.sinh t ^ 2 - Real.cosh t ^ 2) + Real.cosh t * t := by ring
+      _ = Real.sinh t * (-1) + Real.cosh t * t := by rw [hpyth]; ring
+      _ = Real.cosh t * t - Real.sinh t := by ring
   refine strictMonoOn_of_deriv_pos (convex_Ioi 0) ?_ ?_
   · intro t ht
     have hsh_ne : Real.sinh t ≠ 0 := ne_of_gt (e19_sinh_pos ht)
@@ -226,7 +225,7 @@ theorem rhoInf_strictAntiOn_Ici : StrictAntiOn rhoInf (Set.Ici 0) := by
   intro x hx y hy hlt
   rw [rhoInf_eq_inv_sinhc_two x, rhoInf_eq_inv_sinhc_two y]
   change 0 ≤ x at hx; change 0 ≤ y at hy
-  exact inv_strictAnti₀ (sinhc_pos _) (sinhc_strictMonoOn_Ici (by linarith) (by linarith) (by linarith))
+  exact inv_strictAnti₀ (sinhc_pos _) (sinhc_strictMonoOn_Ici (Set.mem_Ici.mpr (by linarith)) (Set.mem_Ici.mpr (by linarith)) (by linarith))
 
 /-- **Strict Anisotropy Monotonicity of `ρ_L`**: for **every real depth `L ≥ 2`**, `u ↦ ρ_L(u)`
 is strictly decreasing on `[0, ∞)` (larger eigenvalue condition number strictly softens rotation
@@ -348,12 +347,14 @@ theorem rhoDepth_strictAntiOn_Ici {L : ℝ} (hL : 2 ≤ L) :
           (fun t ht => by
             have htp : 0 < t := by simpa [interior_Ici] using ht
             have htΔ : 0 < t + Δ := by linarith
+            have hshift : HasDerivAt (fun u : ℝ => u + Δ) 1 t := (hasDerivAt_id t).add_const Δ
+            have hcomp : HasDerivAt (fun u : ℝ => cothScaled (u + Δ))
+                ((Real.sinh (t + Δ) * Real.cosh (t + Δ) - (t + Δ)) / Real.sinh (t + Δ) ^ 2) t := by
+              simpa [Function.comp_def, mul_one] using (hasDerivAt_cothScaled htΔ).comp t hshift
             have hdq : HasDerivAt q
                 ((Real.sinh (t + Δ) * Real.cosh (t + Δ) - (t + Δ)) / Real.sinh (t + Δ) ^ 2 -
                   (Real.sinh t * Real.cosh t - t) / Real.sinh t ^ 2) t :=
-              ((hasDerivAt_cothScaled htΔ).comp t
-                ((hasDerivAt_id t).add_const Δ) |>.congr_deriv (by ring)).sub
-                (hasDerivAt_cothScaled htp)
+              hcomp.sub (hasDerivAt_cothScaled htp)
             rw [hdq.deriv]
             exact sub_pos.mpr (cothScaled_deriv_strictMonoOn_Ioi
               (show t ∈ Set.Ioi 0 from htp) (show t + Δ ∈ Set.Ioi 0 from htΔ) (by linarith)))
@@ -566,7 +567,7 @@ private lemma e19_diag_pow {n : ℕ} (d : Fin n → ℝ) (k : ℕ) :
 
 /-- Clean orthogonal invariance helper using both `Q * Qᵀ = 1` and `Qᵀ * Q = 1`. -/
 private lemma e19_frobInnerN_conj_orth' {n : ℕ} {Q A B : Matrix (Fin n) (Fin n) ℝ}
-    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) :
+    (hQ1 : Q * Qᵀ = 1) (_hQ2 : Qᵀ * Q = 1) :
     frobInnerN (Qᵀ * A * Q) (Qᵀ * B * Q) = frobInnerN A B := by
   unfold frobInnerN
   rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose]
@@ -587,7 +588,7 @@ lemma deepK22_comm (m : ℕ) (g h : ℝ) : deepK22 m g h = deepK22 m h g := by
 
 lemma deepK22_self (m : ℕ) (g : ℝ) : deepK22 m g g = ((m + 1 : ℕ) : ℝ) * g ^ (2 * m) := by
   unfold deepK22
-  have hterm : ∀ k : Fin (m + 1), g ^ (2 * (m - k.val)) * g ^ (2 * k.val) = g ^ (2 * m) := fun k => by
+  have hterm : ∀ k : Fin (m + 1), g ^ (2 * k.val) * g ^ (2 * (m - k.val)) = g ^ (2 * m) := fun k => by
     rw [← pow_add]; congr 1; omega
   simp only [hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
@@ -702,8 +703,8 @@ theorem balancedNtkOp_eigen_diag {n : ℕ} (m : ℕ) {S Q : Matrix (Fin n) (Fin 
             congr 2; ext i j; by_cases hij : i = j <;> simp [hij, pow_two]
   ext i j
   unfold balancedNtkOp
-  simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.sum_apply, deepK22,
-    Finset.sum_mul]
+  rw [deepK22_comm m (g i) (g j)]
+  simp only [Matrix.mul_sum, Matrix.sum_apply, deepK22, Finset.sum_mul]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [hS2, e19_conj_orth_pow hQ1 hQ2, e19_conj_orth_pow hQ1 hQ2, e19_diag_pow, e19_diag_pow]
   have hterm : Qᵀ * (Q * Matrix.diagonal (fun a => (g a ^ 2) ^ (m - k.val)) * Qᵀ * V *
@@ -720,6 +721,7 @@ theorem balancedNtkOp_eigen_diag {n : ℕ} (m : ℕ) {S Q : Matrix (Fin n) (Fin 
             rw [hQ2, Matrix.one_mul, Matrix.mul_one]
             simp only [← pow_mul]
   rw [hterm, Matrix.mul_diagonal, Matrix.diagonal_mul]
+  simp only [Nat.mul_comm _ 2]
   ring
 
 /-- Two-sided operator invertibility: `balancedNtkOp ∘ balancedMetricOp = id` and vice versa! -/
@@ -735,7 +737,7 @@ theorem balancedMetricOp_two_sided_inverse {n : ℕ} (m : ℕ) {S Q : Matrix (Fi
   · have h := balancedNtkOp_eigen_diag m hQ1 hQ2 hspec (balancedMetricOp m Q g V)
     rw [balancedMetricOp, e19_conj_diag_op hQ1 hQ2] at h
     have heq : Qᵀ * balancedNtkOp m S (balancedMetricOp m Q g V) * Q = Qᵀ * V * Q := by
-      rw [h]; ext i j; simp only [Matrix.of_apply]
+      rw [balancedMetricOp, h]; ext i j; simp only [Matrix.of_apply]
       rw [← mul_assoc, mul_inv_cancel₀ (hk_ne i j), one_mul]
     calc balancedNtkOp m S (balancedMetricOp m Q g V)
         = (Q * Qᵀ) * balancedNtkOp m S (balancedMetricOp m Q g V) * (Q * Qᵀ) := by
@@ -788,6 +790,7 @@ lemma deepNTK2_eq_balancedNtk_eigen {n : ℕ} (m : ℕ) {S Q : Matrix (Fin n) (F
   have heig : balancedNtkOp m S V =
       Q * Matrix.of (fun i j => deepK22 m (g i) (g j) * W i j) * Qᵀ := by
     rw [← balancedNtkOp_eigen_diag m hQ1 hQ2 hspec V]
+    symm
     calc Q * (Qᵀ * balancedNtkOp m S V * Q) * Qᵀ
         = (Q * Qᵀ) * balancedNtkOp m S V * (Q * Qᵀ) := by simp only [Matrix.mul_assoc]
       _ = balancedNtkOp m S V := by rw [hQ1, Matrix.one_mul, Matrix.mul_one]
@@ -939,7 +942,7 @@ theorem deep_spdn_loewner_sandwich_and_sharpness {n m : ℕ} (hn : 0 < n) (hm : 
       have := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ => M imax imin) h0
       simp only [W0, Matrix.of_apply, Matrix.zero_apply, and_self, ↓reduceIte] at this
       by_cases heq : imax = imin
-      · simp [heq] at this; linarith
+      · simp [heq] at this
       · simp [heq] at this
     set Vstar := Q * W0 * Qᵀ
     have hVs_sym : Vstarᵀ = Vstar := by
@@ -958,12 +961,16 @@ theorem deep_spdn_loewner_sandwich_and_sharpness {n m : ℕ} (hn : 0 < n) (hm : 
     refine Finset.sum_congr rfl fun j _ => ?_
     by_cases hij : (i = imax ∧ j = imin) ∨ (i = imin ∧ j = imax)
     · rcases hij with ⟨hi, hj⟩ | ⟨hi, hj⟩
-      · rw [hi, hj, deepK22_inv_eq_rhoDepth_mul_tsallisDKEntry hm (hg imax) (hg imin),
+      · have hgM : g_max = g imax := himax
+        have hgm : g_min = g imin := himin
+        rw [hi, hj, deepK22_inv_eq_rhoDepth_mul_tsallisDKEntry hm (hg imax) (hg imin),
           show Real.log (g imax ^ (m + 1) / g imin ^ (m + 1)) / 2 = u_max by
-            dsimp only [u_max, L]; rw [himax, himin]]; ring
-      · rw [hi, hj, deepK22_inv_eq_rhoDepth_mul_tsallisDKEntry hm (hg imin) (hg imax),
+            dsimp only [u_max, L]; rw [hgM, hgm]]; ring
+      · have hgM : g_max = g imax := himax
+        have hgm : g_min = g imin := himin
+        rw [hi, hj, deepK22_inv_eq_rhoDepth_mul_tsallisDKEntry hm (hg imin) (hg imax),
           show Real.log (g imin ^ (m + 1) / g imax ^ (m + 1)) / 2 = -u_max by
-            dsimp only [u_max, L]; rw [himax, himin, ← Real.log_inv, inv_div]; ring,
+            dsimp only [u_max, L]; rw [hgM, hgm, ← Real.log_inv, inv_div]; ring,
           rhoDepth_neg]; ring
     · have hW0_ij : W0 i j = 0 := by
         dsimp only [W0, Matrix.of_apply]
@@ -1268,6 +1275,8 @@ theorem hasDerivAt_rot_diag_zero (a b : ℝ) :
   · have heq : (fun θ : ℝ => (rot2Mat θ * Matrix.of ![![a, 0], ![0, b]] * (rot2Mat θ)ᵀ) 0 0) =
         fun θ => a * Real.cos θ ^ 2 + b * Real.sin θ ^ 2 := by
       ext θ; simp [rot2Mat, Matrix.mul_apply, Fin.sum_univ_two]; ring
+    change HasDerivAt (fun θ : ℝ => (rot2Mat θ * Matrix.of ![![a, 0], ![0, b]] * (rot2Mat θ)ᵀ) 0 0)
+      ((Real.sqrt 2 * (a - b)) * E2 0 0) 0
     rw [heq]
     have hd := (((Real.hasDerivAt_cos 0).pow 2).const_mul a).add
       (((Real.hasDerivAt_sin 0).pow 2).const_mul b)
@@ -1276,6 +1285,8 @@ theorem hasDerivAt_rot_diag_zero (a b : ℝ) :
   · have heq : (fun θ : ℝ => (rot2Mat θ * Matrix.of ![![a, 0], ![0, b]] * (rot2Mat θ)ᵀ) 0 1) =
         fun θ => (a - b) * (Real.sin θ * Real.cos θ) := by
       ext θ; simp [rot2Mat, Matrix.mul_apply, Fin.sum_univ_two]; ring
+    change HasDerivAt (fun θ : ℝ => (rot2Mat θ * Matrix.of ![![a, 0], ![0, b]] * (rot2Mat θ)ᵀ) 0 1)
+      ((Real.sqrt 2 * (a - b)) * E2 0 1) 0
     rw [heq]
     have hd := ((Real.hasDerivAt_sin 0).mul (Real.hasDerivAt_cos 0)).const_mul (a - b)
     refine hd.congr_deriv ?_
@@ -1285,6 +1296,8 @@ theorem hasDerivAt_rot_diag_zero (a b : ℝ) :
   · have heq : (fun θ : ℝ => (rot2Mat θ * Matrix.of ![![a, 0], ![0, b]] * (rot2Mat θ)ᵀ) 1 0) =
         fun θ => (a - b) * (Real.sin θ * Real.cos θ) := by
       ext θ; simp [rot2Mat, Matrix.mul_apply, Fin.sum_univ_two]; ring
+    change HasDerivAt (fun θ : ℝ => (rot2Mat θ * Matrix.of ![![a, 0], ![0, b]] * (rot2Mat θ)ᵀ) 1 0)
+      ((Real.sqrt 2 * (a - b)) * E2 1 0) 0
     rw [heq]
     have hd := ((Real.hasDerivAt_sin 0).mul (Real.hasDerivAt_cos 0)).const_mul (a - b)
     refine hd.congr_deriv ?_
@@ -1294,6 +1307,8 @@ theorem hasDerivAt_rot_diag_zero (a b : ℝ) :
   · have heq : (fun θ : ℝ => (rot2Mat θ * Matrix.of ![![a, 0], ![0, b]] * (rot2Mat θ)ᵀ) 1 1) =
         fun θ => a * Real.sin θ ^ 2 + b * Real.cos θ ^ 2 := by
       ext θ; simp [rot2Mat, Matrix.mul_apply, Fin.sum_univ_two]; ring
+    change HasDerivAt (fun θ : ℝ => (rot2Mat θ * Matrix.of ![![a, 0], ![0, b]] * (rot2Mat θ)ᵀ) 1 1)
+      ((Real.sqrt 2 * (a - b)) * E2 1 1) 0
     rw [heq]
     have hd := (((Real.hasDerivAt_sin 0).pow 2).const_mul a).add
       (((Real.hasDerivAt_cos 0).pow 2).const_mul b)
@@ -1345,6 +1360,8 @@ theorem eigenvector_alignment_speedup_exact {m : ℕ} (hm : 1 ≤ m) {a b α : �
   dsimp only [θdot_mat, θdot_spec]
   rw [heq]
   field_simp [hc_ne, ne_of_gt hρ_pos, ne_of_gt hdk_pos]
+  dsimp only [L, u]
+  exact div_self (mul_ne_zero (ne_of_gt (sub_pos.mpr hba)) (ne_of_gt hρ_pos))
 
 /-- **Concrete `κ = 64` (`a = 64, b = 1`, `u = 3 log 2`) Rotational Speedup Witness**:
 `L = 2 → 65 log 2 / 21`, `L = 3 → 13/4`, `L = 4 → 65/16`, `L = 6 → 325/64`,
