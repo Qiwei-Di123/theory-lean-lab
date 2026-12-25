@@ -351,8 +351,8 @@ theorem cone_riemann_and_sectional_exact {L : ℝ} {f : ℝ → ℝ} {x : Fin 3 
     rw [hriem_eq, hcm l l, hrup l i j k]
     fin_cases l
     · fin_cases i <;> fin_cases j <;> fin_cases k <;> simp
-    · fin_cases i <;> fin_cases j <;> fin_cases k <;> (dsimp only [Kval]; ring)
-    · fin_cases i <;> fin_cases j <;> fin_cases k <;> (dsimp only [Kval]; ring)
+    · fin_cases i <;> fin_cases j <;> fin_cases k <;> (dsimp only [Kval]; try ring)
+    · fin_cases i <;> fin_cases j <;> fin_cases k <;> (dsimp only [Kval]; try ring)
   have hK01 : secCurvCoord (coneMetric L f) (coneMetricInv L f) 0 1 x = 0 := by
     unfold secCurvCoord; rw [hriem 0 1 1 0]; simp
   have hK02 : secCurvCoord (coneMetric L f) (coneMetricInv L f) 0 2 x = 0 := by
@@ -1847,9 +1847,16 @@ private lemma e21_arcsinhK_c2_and_d1_d2 {c : ℝ} (hc : 0 < c) :
         filter_upwards [hM_diff_ev 0 0, hM_diff_ev 1 1] with y h0 h1
         exact ((e21_line_hasDerivAt_f j h0).add (e21_line_hasDerivAt_f j h1)).deriv
       have hline := e21_line_eventually i hev
-      rw [partDeriv, Filter.EventuallyEq.deriv_eq hline,
+      have hadd2 :
+          deriv (fun x =>
+            partDeriv j (fun z => M z 0 0) (Function.update 0 i x) +
+            partDeriv j (fun z => M z 1 1) (Function.update 0 i x)) ((0 : Fin 3 → ℝ) i) =
+          partDeriv i (partDeriv j (fun y => M y 0 0)) 0 +
+          partDeriv i (partDeriv j (fun y => M y 1 1)) 0 :=
         ((e21_line_hasDerivAt_f i (e21_partDeriv_diff j (hM_c2 0 0))).add
-          (e21_line_hasDerivAt_f i (e21_partDeriv_diff j (hM_c2 1 1)))).deriv]
+          (e21_line_hasDerivAt_f i (e21_partDeriv_diff j (hM_c2 1 1)))).deriv
+      rw [partDeriv, Filter.EventuallyEq.deriv_eq hline]
+      exact hadd2
     fin_cases r <;> fin_cases s <;> dsimp only
     · rw [hd2_M0]; fin_cases i <;> fin_cases j <;> simp
     · simp [partDeriv]
@@ -1956,10 +1963,11 @@ private lemma e21_arcsinhG_c2_and_d1_d2 {c : ℝ} (hc : 0 < c) :
       have ht := congrFun hconst t
       simpa [Finset.sum_apply, Pi.mul_apply] using ht.symm)
     simpa [Function.update_eq_self] using hsum'.unique (hasDerivAt_const (y j) _)
+  have hd1_K0' : ∀ j r s, partDeriv j (fun y => gInv y r s) 0 = 0 := hd1_K0
   have hd1_g0 : ∀ j r s, partDeriv j (fun y => g y r s) 0 = 0 := by
     intro j r s
     have h := (hd1_gK_eq j r s).self_of_nhds
-    simp only [hK0_ent, Fin.sum_univ_three] at h
+    simp only [hK0_ent, hd1_K0', mul_zero, add_zero, Fin.sum_univ_three] at h
     have hne : ∀ a b : Fin 3, a ≠ b → (if a = b then c else 0) = 0 := fun _ _ hab => if_neg hab
     have hsimp : c * partDeriv j (fun y => g y r s) 0 = 0 := by
       have hcomm : partDeriv j (fun y => g y r s) 0 * c = c * partDeriv j (fun y => g y r s) 0 :=
@@ -1984,7 +1992,7 @@ private lemma e21_arcsinhG_c2_and_d1_d2 {c : ℝ} (hc : 0 < c) :
     have hLHS' := hLHS.congr_of_eventuallyEq (hev_t.mono fun t ht => by
       simpa [Finset.sum_apply, Pi.add_apply, Pi.mul_apply] using ht.symm)
     have heq := hLHS'.unique (hasDerivAt_const (0 : ℝ) (0 : ℝ))
-    simp only [Function.update_eq_self, hd1_g0, hd1_K0, hK0_ent, hg0_ent,
+    simp only [Function.update_eq_self, hd1_g0, hd1_K0', hK0_ent, hg0_ent,
       mul_zero, zero_add, add_zero, Fin.sum_univ_three] at heq
     have hneK : ∀ a b : Fin 3, a ≠ b → (if a = b then c else 0) = 0 := fun _ _ hab => if_neg hab
     have hneG : ∀ a b : Fin 3, a ≠ b → (if a = b then c⁻¹ else 0) = 0 := fun _ _ hab => if_neg hab
