@@ -298,15 +298,15 @@ theorem indefCone_all_depth_real_matrix_pullback (m : ℕ) {r φ : ℝ} (θ : �
           ext i j; fin_cases i <;> fin_cases j <;> simp [D, g]
         rw [show Q * (D ^ (m - (k.val + 1)) * Dneg * Qᵀ) = Q * (D ^ (m - (k.val + 1)) * Dneg) * Qᵀ by
               simp only [Matrix.mul_assoc],
-            hconj_mul, hmid, hmatD, hconj_mul, hconj_pow]
+            hconj_mul, hmid, hmatD, hconj_mul]
+        exact (hconj_pow (D * D) (m - k.val)).symm
     have hPk : (prefixProd W k.val (Nat.le_of_lt k.isLt))ᵀ * prefixProd W k.val (Nat.le_of_lt k.isLt) = (S * S) ^ k.val := by
-      have hmatD : Matrix.of ![![r * Real.cos φ, 0], ![0, r * Real.sin φ]] = D := by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [D, g]
       rw [hpref k.val (by omega)]
       simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_pow, hD_sym]
       rw [show Q * (D ^ k.val * Qᵀ) = Q * D ^ k.val * Qᵀ by simp only [Matrix.mul_assoc],
           hconj_mul, ← pow_add, show k.val + k.val = 2 * k.val by omega, pow_mul, sq,
-          hmatD, hconj_mul, hconj_pow]
+          hS_eq, hconj_mul]
+      exact (hconj_pow (D * D) k.val).symm
     rw [hSk, hPk]; simp only [Matrix.mul_assoc]
   -- 4. Exact derivatives and pullback
   have hd_r : ∀ i j, HasDerivAt (fun x => P x φ θ i j) (dR i j) r := fun i j => by
@@ -998,7 +998,7 @@ theorem boundary_layer_curv_convergence {s : ℝ} (hs : 0 < s) :
       have hc1 := (e25_hasDerivAt_cosh (α m t)).comp t (hα_d m t ht hxlt)
       exact (hs1.div hc1 (ne_of_gt (Real.cosh_pos _))).congr_deriv (by
         have hcs : Real.cosh (α m t) ^ 2 - Real.sinh (α m t) ^ 2 = 1 := Real.cosh_sq_sub_sinh_sq _
-        congr 1; linear_combination α' m t * hcs)
+        dsimp only [Function.comp_apply, α']; congr 1; linear_combination (Real.cos (2 * (t / ((m + 1 : ℕ) : ℝ))))⁻¹ * hcs)
   have hcth_d_comp : ∀ (m : ℕ) (t : ℝ), 0 < t → t / ((m + 1 : ℕ) : ℝ) < Real.pi / 4 →
       HasDerivAt (fun y => Real.cosh (α m y) / Real.sinh (α m y)) (-(α' m t / Real.sinh (α m t) ^ 2)) t :=
     fun m t ht hxlt => by
@@ -1017,7 +1017,7 @@ theorem boundary_layer_curv_convergence {s : ℝ} (hs : 0 < s) :
       have hc1 := (e25_hasDerivAt_cosh (α m t)).comp t (hα_d m t ht hxlt)
       exact (hc1.div hs1 hsh_ne').congr_deriv (by
         have hcs : Real.cosh (α m t) ^ 2 - Real.sinh (α m t) ^ 2 = 1 := Real.cosh_sq_sub_sinh_sq _
-        rw [← neg_div]; congr 1; linear_combination -(α' m t) * hcs)
+        dsimp only [Function.comp_apply, α']; rw [← neg_div]; congr 1; linear_combination -((Real.cos (2 * (t / ((m + 1 : ℕ) : ℝ))))⁻¹) * hcs)
   constructor
   · -- Positive soliton curvature convergence
     let v : ℕ → ℝ → ℝ := fun m t => Real.sinh (α m t) / Real.cosh (α m t)
@@ -1244,14 +1244,14 @@ theorem soliton_exact_sos_and_unique_zero :
     have hE2p : Real.exp s ^ 2 + 1 ≠ 0 := by positivity
     have hE_gt1 : 1 < Real.exp s := Real.one_lt_exp_iff.mpr hs
     have hE2m : Real.exp s ^ 2 - 1 ≠ 0 := ne_of_gt (by nlinarith)
-    have hE4m : Real.exp s ^ 4 - 1 ≠ 0 := ne_of_gt (by nlinarith [sq_nonneg (Real.exp s)])
+    have hE4m : Real.exp s ^ 4 - 1 ≠ 0 := ne_of_gt (sub_pos.mpr (one_lt_pow₀ hE_gt1 (by norm_num)))
     have hE2 : Real.exp (2 * s) = Real.exp s ^ 2 := by rw [show (2 : ℝ) * s = s + s by ring, Real.exp_add]; ring
     have hKp : solitonKPlus s = (1 / (2 * s) - 1 / Real.sinh (2 * s)) ^ 2 + 1 / Real.cosh s ^ 2 := by
-      dsimp only [solitonKPlus]; rw [Real.sinh_eq, Real.cosh_eq, Real.sinh_eq, Real.cosh_eq, Real.exp_neg, Real.exp_neg, hE2]
+      dsimp only [solitonKPlus]; simp only [Real.sinh_eq, Real.cosh_eq, Real.exp_neg, hE2]
       field_simp [ne_of_gt hs, hE_ne, hE2p, hE2m, hE4m]; ring
     have hKp_pos : 0 < solitonKPlus s := by rw [hKp]; positivity
     have hKm : solitonKMinus s = (1 / (2 * s) + 1 / Real.sinh (2 * s)) ^ 2 - 1 / Real.sinh s ^ 2 := by
-      dsimp only [solitonKMinus]; rw [Real.sinh_eq, Real.cosh_eq, Real.sinh_eq, Real.exp_neg, Real.exp_neg, hE2]
+      dsimp only [solitonKMinus]; simp only [Real.sinh_eq, Real.cosh_eq, Real.exp_neg, hE2]
       field_simp [ne_of_gt hs, hE_ne, hE2p, hE2m, hE4m]; ring
     have hgap : solitonKMinus s < solitonKPlus s := by
       have hdiff : solitonKPlus s - solitonKMinus s =
