@@ -1814,29 +1814,11 @@ private lemma e22_ortho_d1_d2_K {c : ℝ} (hc : 0 < c) {x₀ : Fin 3 → ℝ}
     · first | exact deriv_const (x₀ i) 0 | rfl
     · rw [((h00.fun_add h11).div_const 2).deriv, hM2_eq 0 0, hM2_eq 1 1]
 
-set_option maxHeartbeats 800000 in
-/-- **Global Diagonal-Plane Flatness of Unbalanced `L = 2` `Sym(2)` Arcsinh**:
-For ALL `c > 0` and ALL `a, b ∈ ℝ` (positive, zero, negative, or opposite-sign),
-`K(E₀, E₁) = 0` and `K(u_+, u_-) = 0` identically at `P = diag(a, b)`! -/
-theorem arcsinhG_diag_plane_flat {c : ℝ} (hc : 0 < c) (a b : ℝ) :
-    let g := fun y : Fin 3 → ℝ => arcsinhG c (WithLp.toLp 2 y)
-    let K := fun y : Fin 3 → ℝ => arcsinhK c (WithLp.toLp 2 y)
-    let x : Fin 3 → ℝ := ![a, b, 0]
-    let uPlus : Fin 3 → ℝ := ![(Real.sqrt 2)⁻¹, (Real.sqrt 2)⁻¹, 0]
-    let uMinus : Fin 3 → ℝ := ![(Real.sqrt 2)⁻¹, -(Real.sqrt 2)⁻¹, 0]
-    secCurvCoord g K 0 1 x = 0 ∧ secCurvPlane g K uPlus uMinus x = 0 := by
-  intro g K x uPlus uMinus
-  -- Parity helper: even function in `y 2` has zero `∂_2` at `y 2 = 0`
-  have hderiv_even : ∀ f : ℝ → ℝ, (∀ t, f (-t) = f t) → deriv f 0 = 0 := fun f hfe => by
-    by_cases hd : DifferentiableAt ℝ f 0
-    · have h0 : HasDerivAt f (deriv f 0) (-0) := by simpa using hd.hasDerivAt
-      have h1 : HasDerivAt (fun t => f (-t)) (-deriv f 0) 0 :=
-        (h0.comp (0 : ℝ) (hasDerivAt_neg 0)).congr_deriv (mul_neg_one _)
-      have h2 : (fun t => f (-t)) = f := funext hfe
-      rw [h2] at h1
-      linarith [h1.unique hd.hasDerivAt]
-    · exact deriv_zero_of_not_differentiableAt hd
-  -- `K` parity under `y 2 ↦ -y 2`
+private lemma e22_diag_hg_even {c : ℝ} (hc : 0 < c) (p q : ℝ) (r s : Fin 3)
+    (hrs : (r.val < 2 ∧ s.val < 2) ∨ (r.val = 2 ∧ s.val = 2)) (t : ℝ) :
+    arcsinhG c (WithLp.toLp 2 ![p, q, -t]) r s = arcsinhG c (WithLp.toLp 2 ![p, q, t]) r s := by
+  let g := fun y : Fin 3 → ℝ => arcsinhG c (WithLp.toLp 2 y)
+  let K := fun y : Fin 3 → ℝ => arcsinhK c (WithLp.toLp 2 y)
   have hM_parity : ∀ y : Fin 3 → ℝ,
       let y' : Fin 3 → ℝ := ![y 0, y 1, -y 2]
       arcsinhM c (WithLp.toLp 2 y') 0 0 = arcsinhM c (WithLp.toLp 2 y) 0 0 ∧
@@ -1854,10 +1836,6 @@ theorem arcsinhG_diag_plane_flat {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     have h1 := (arcsinhM_cayley_hamilton hc (WithLp.toLp 2 y)).2.2
     have h2 := (arcsinhM_cayley_hamilton hc (WithLp.toLp 2 y')).2.2
     rw [hA_p y] at h1; rw [hA_p y'] at h2
-    have hdet_eq : (4 * y' 0 ^ 2 + 2 * y' 2 ^ 2 + c ^ 2) * (4 * y' 1 ^ 2 + 2 * y' 2 ^ 2 + c ^ 2) -
-        (2 * Real.sqrt 2 * y' 2 * (y' 0 + y' 1)) ^ 2 =
-        (4 * y 0 ^ 2 + 2 * y 2 ^ 2 + c ^ 2) * (4 * y 1 ^ 2 + 2 * y 2 ^ 2 + c ^ 2) -
-        (2 * Real.sqrt 2 * y 2 * (y 0 + y 1)) ^ 2 := by simp [y']
     have h00_eq : 4 * y' 0 ^ 2 + 2 * y' 2 ^ 2 + c ^ 2 = 4 * y 0 ^ 2 + 2 * y 2 ^ 2 + c ^ 2 := by
       simp [y']
     have h11_eq : 4 * y' 1 ^ 2 + 2 * y' 2 ^ 2 + c ^ 2 = 4 * y 1 ^ 2 + 2 * y 2 ^ 2 + c ^ 2 := by
@@ -1876,61 +1854,73 @@ theorem arcsinhG_diag_plane_flat {c : ℝ} (hc : 0 < c) (a b : ℝ) :
       | 2, 1 => arcsinhM c (WithLp.toLp 2 y) 0 1 / Real.sqrt 2
       | 2, 2 => (arcsinhM c (WithLp.toLp 2 y) 0 0 + arcsinhM c (WithLp.toLp 2 y) 1 1) / 2
       | _, _ => 0 := fun y r q => e22_arcsinhK_entry hc (WithLp.toLp 2 y) r q
-  -- `g` parity: `g_{00}, g_{11}, g_{22}, g_{01}` are even in `y 2`!
-  have hg_even : ∀ (p q : ℝ) (r s : Fin 3),
-      (r.val < 2 ∧ s.val < 2) ∨ (r.val = 2 ∧ s.val = 2) →
-      ∀ t : ℝ, g ![p, q, -t] r s = g ![p, q, t] r s := by
-    intro p q r s hrs t
-    set S : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of ![![1, 0, 0], ![0, 1, 0], ![0, 0, -1]]
-    have hS2 : S * S = 1 := by
-      ext i j; fin_cases i <;> fin_cases j <;> simp [S, Matrix.mul_apply, Fin.sum_univ_three]
-    have hS_conj_entry : ∀ (M : Matrix (Fin 3) (Fin 3) ℝ) (i j : Fin 3),
-        (S * M * S) i j =
-          match i.val, j.val with
-          | 0, 2 => -M 0 2 | 1, 2 => -M 1 2 | 2, 0 => -M 2 0 | 2, 1 => -M 2 1
-          | _, _ => M i j := by
-      intro M i j; fin_cases i <;> fin_cases j <;>
-        simp [S, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_three]
-    have hK_conj : K ![p, q, -t] = S * K ![p, q, t] * S := by
-      rcases hM_parity ![p, q, t] with ⟨h00, h11, h01⟩
-      have h00' : arcsinhM c (WithLp.toLp 2 ![p, q, -t]) 0 0 =
-          arcsinhM c (WithLp.toLp 2 ![p, q, t]) 0 0 := by simpa using h00
-      have h11' : arcsinhM c (WithLp.toLp 2 ![p, q, -t]) 1 1 =
-          arcsinhM c (WithLp.toLp 2 ![p, q, t]) 1 1 := by simpa using h11
-      have h01' : arcsinhM c (WithLp.toLp 2 ![p, q, -t]) 0 1 =
-          -arcsinhM c (WithLp.toLp 2 ![p, q, t]) 0 1 := by simpa using h01
-      ext i j; fin_cases i <;> fin_cases j <;>
-        rw [hS_conj_entry] <;>
-        dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
-        rw [hK_ent, hK_ent] <;>
-        dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
-        (try simp only [h00', h11', h01']) <;>
-        ring
-    have hg_conj : g ![p, q, -t] = S * g ![p, q, t] * S := by
-      have hmul : (S * g ![p, q, t] * S) * K ![p, q, -t] = 1 := by
-        rw [hK_conj]
-        calc (S * g ![p, q, t] * S) * (S * K ![p, q, t] * S)
-            = S * (g ![p, q, t] * ((S * S) * K ![p, q, t])) * S := by simp only [Matrix.mul_assoc]
-          _ = S * (g ![p, q, t] * K ![p, q, t]) * S := by rw [hS2, Matrix.one_mul]
-          _ = 1 := by rw [arcsinhG_mul_arcsinhK hc, Matrix.mul_one, hS2]
-      calc g ![p, q, -t] = ((S * g ![p, q, t] * S) * K ![p, q, -t]) * g ![p, q, -t] := by
-            rw [hmul, Matrix.one_mul]
-        _ = (S * g ![p, q, t] * S) * (K ![p, q, -t] * g ![p, q, -t]) := Matrix.mul_assoc _ _ _
-        _ = S * g ![p, q, t] * S := by rw [arcsinhK_mul_arcsinhG hc, Matrix.mul_one]
-    rw [congrFun (congrFun hg_conj r) s, hS_conj_entry]
-    rcases hrs with ⟨hr, hs⟩ | ⟨hr, hs⟩ <;> fin_cases r <;> fin_cases s <;>
-      first | (dsimp only at hr hs; omega) | rfl
-  -- Closed-form `christoffel` on the entire diagonal plane `![p, q, 0]`
-  have hdg_diag : ∀ (p q : ℝ) (i r s : Fin 3),
-      (r.val < 2 ∧ s.val < 2) →
+  set S : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of ![![1, 0, 0], ![0, 1, 0], ![0, 0, -1]]
+  have hS2 : S * S = 1 := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [S, Matrix.mul_apply, Fin.sum_univ_three]
+  have hS_conj_entry : ∀ (M : Matrix (Fin 3) (Fin 3) ℝ) (i j : Fin 3),
+      (S * M * S) i j =
+        match i.val, j.val with
+        | 0, 2 => -M 0 2 | 1, 2 => -M 1 2 | 2, 0 => -M 2 0 | 2, 1 => -M 2 1
+        | _, _ => M i j := by
+    intro M i j; fin_cases i <;> fin_cases j <;>
+      simp [S, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_three]
+  have hK_conj : K ![p, q, -t] = S * K ![p, q, t] * S := by
+    rcases hM_parity ![p, q, t] with ⟨h00, h11, h01⟩
+    have h00' : arcsinhM c (WithLp.toLp 2 ![p, q, -t]) 0 0 =
+        arcsinhM c (WithLp.toLp 2 ![p, q, t]) 0 0 := by simpa using h00
+    have h11' : arcsinhM c (WithLp.toLp 2 ![p, q, -t]) 1 1 =
+        arcsinhM c (WithLp.toLp 2 ![p, q, t]) 1 1 := by simpa using h11
+    have h01' : arcsinhM c (WithLp.toLp 2 ![p, q, -t]) 0 1 =
+        -arcsinhM c (WithLp.toLp 2 ![p, q, t]) 0 1 := by simpa using h01
+    ext i j; fin_cases i <;> fin_cases j <;>
+      rw [hS_conj_entry] <;>
+      dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
+      rw [hK_ent, hK_ent] <;>
+      dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
+      (try simp only [h00', h11', h01']) <;>
+      ring
+  have hg_conj : g ![p, q, -t] = S * g ![p, q, t] * S := by
+    have hmul : (S * g ![p, q, t] * S) * K ![p, q, -t] = 1 := by
+      rw [hK_conj]
+      calc (S * g ![p, q, t] * S) * (S * K ![p, q, t] * S)
+          = S * (g ![p, q, t] * ((S * S) * K ![p, q, t])) * S := by simp only [Matrix.mul_assoc]
+        _ = S * (g ![p, q, t] * K ![p, q, t]) * S := by rw [hS2, Matrix.one_mul]
+        _ = 1 := by rw [arcsinhG_mul_arcsinhK hc, Matrix.mul_one, hS2]
+    calc g ![p, q, -t] = ((S * g ![p, q, t] * S) * K ![p, q, -t]) * g ![p, q, -t] := by
+          rw [hmul, Matrix.one_mul]
+      _ = (S * g ![p, q, t] * S) * (K ![p, q, -t] * g ![p, q, -t]) := Matrix.mul_assoc _ _ _
+      _ = S * g ![p, q, t] * S := by rw [arcsinhK_mul_arcsinhG hc, Matrix.mul_one]
+  change g ![p, q, -t] r s = g ![p, q, t] r s
+  rw [congrFun (congrFun hg_conj r) s, hS_conj_entry]
+  rcases hrs with ⟨hr, hs⟩ | ⟨hr, hs⟩ <;> fin_cases r <;> fin_cases s <;>
+    first | (dsimp only at hr hs; omega) | rfl
+
+private lemma e22_diag_hGam {c : ℝ} (hc : 0 < c) (p q : ℝ) (k i j : Fin 3)
+    (hi : i.val < 2) (hj : j.val < 2) :
+    christoffel (fun y : Fin 3 → ℝ => arcsinhG c (WithLp.toLp 2 y))
+      (fun y : Fin 3 → ℝ => arcsinhK c (WithLp.toLp 2 y)) k i j ![p, q, 0] =
+      match k.val, i.val, j.val with
+      | 0, 0, 0 => -2 * p / arcsinhScale c p ^ 2
+      | 1, 1, 1 => -2 * q / arcsinhScale c q ^ 2
+      | _, _, _ => 0 := by
+  let g := fun y : Fin 3 → ℝ => arcsinhG c (WithLp.toLp 2 y)
+  let K := fun y : Fin 3 → ℝ => arcsinhK c (WithLp.toLp 2 y)
+  have hderiv_even : ∀ f : ℝ → ℝ, (∀ t, f (-t) = f t) → deriv f 0 = 0 := fun f hfe => by
+    by_cases hd : DifferentiableAt ℝ f 0
+    · have h0 : HasDerivAt f (deriv f 0) (-0) := by simpa using hd.hasDerivAt
+      have h1 : HasDerivAt (fun t => f (-t)) (-deriv f 0) 0 :=
+        (h0.comp (0 : ℝ) (hasDerivAt_neg 0)).congr_deriv (mul_neg_one _)
+      have h2 : (fun t => f (-t)) = f := funext hfe
+      rw [h2] at h1
+      linarith [h1.unique hd.hasDerivAt]
+    · exact deriv_zero_of_not_differentiableAt hd
+  have hdg_diag : ∀ (i r s : Fin 3), (r.val < 2 ∧ s.val < 2) →
       partDeriv i (fun y => g y r s) ![p, q, 0] =
         match i.val, r.val, s.val with
         | 0, 0, 0 => -4 * p / arcsinhScale c p ^ 3
         | 1, 1, 1 => -4 * q / arcsinhScale c q ^ 3
         | _, _, _ => 0 := by
-    intro p q i r s hrs
-    have hsp_pos : 0 < arcsinhScale c p := arcsinhScale_pos hc p
-    have hsq_pos : 0 < arcsinhScale c q := arcsinhScale_pos hc q
+    intro i' r s hrs
     have hds : ∀ u : ℝ, HasDerivAt (fun t => (arcsinhScale c t)⁻¹)
         (-4 * u / arcsinhScale c u ^ 3) u := fun u => by
       have hpos : 0 < 4 * u ^ 2 + c ^ 2 := by positivity
@@ -1940,10 +1930,10 @@ theorem arcsinhG_diag_plane_flat {c : ℝ} (hc : 0 < c) (a b : ℝ) :
           |>.sqrt (ne_of_gt hpos)).congr_deriv (by simp; ring)
       exact (hsq.inv (ne_of_gt (arcsinhScale_pos hc u))).congr_deriv (by
         field_simp [ne_of_gt (arcsinhScale_pos hc u)]; try ring)
-    have hupd : ∀ (j : Fin 3) (t : ℝ), Function.update ![p, q, 0] j t =
-        match j.val with | 0 => ![t, q, 0] | 1 => ![p, t, 0] | _ => ![p, q, t] := by
-      intro j t; ext k; fin_cases j <;> fin_cases k <;> simp
-    fin_cases i <;> dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
+    have hupd : ∀ (j' : Fin 3) (t : ℝ), Function.update ![p, q, 0] j' t =
+        match j'.val with | 0 => ![t, q, 0] | 1 => ![p, t, 0] | _ => ![p, q, t] := by
+      intro j' t; ext m; fin_cases j' <;> fin_cases m <;> simp
+    fin_cases i' <;> dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
     · unfold partDeriv
       rw [show (fun t => g (Function.update ![p, q, 0] 0 t) r s) = fun t => g ![t, q, 0] r s from
         funext fun t => by rw [hupd 0 t]]
@@ -1989,109 +1979,112 @@ theorem arcsinhG_diag_plane_flat {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     · unfold partDeriv
       rw [show (fun t => g (Function.update ![p, q, 0] 2 t) r s) = fun t => g ![p, q, t] r s from
         funext fun t => by rw [hupd 2 t]]
-      exact hderiv_even (fun t => g ![p, q, t] r s) (hg_even p q r s (Or.inl hrs))
-  have hdg_2 : ∀ (p q : ℝ) (i r : Fin 3), i.val < 2 → r.val < 2 →
-      partDeriv i (fun y => g y r 2) ![p, q, 0] = 0 := by
-    intro p q i r hi hr
-    have hupd : Function.update ![p, q, 0] i = fun t =>
-        match i.val with | 0 => ![t, q, 0] | _ => ![p, t, 0] := by
-      ext t k; fin_cases i <;> fin_cases k <;> simp_all
+      exact hderiv_even (fun t => g ![p, q, t] r s) (e22_diag_hg_even hc p q r s (Or.inl hrs))
+  have hdg_2 : ∀ (i' r : Fin 3), i'.val < 2 → r.val < 2 →
+      partDeriv i' (fun y => g y r 2) ![p, q, 0] = 0 := by
+    intro i' r hi' hr
+    have hupd : Function.update ![p, q, 0] i' = fun t =>
+        match i'.val with | 0 => ![t, q, 0] | _ => ![p, t, 0] := by
+      ext t m; fin_cases i' <;> fin_cases m <;> simp_all
     unfold partDeriv; rw [hupd]
-    fin_cases i <;> fin_cases r <;> simp_all [g, arcsinhG_diag_eq hc]
-  have hGam_diag : ∀ (p q : ℝ) (k i j : Fin 3), i.val < 2 → j.val < 2 →
-      christoffel g K k i j ![p, q, 0] =
-        match k.val, i.val, j.val with
-        | 0, 0, 0 => -2 * p / arcsinhScale c p ^ 2
-        | 1, 1, 1 => -2 * q / arcsinhScale c q ^ 2
-        | _, _, _ => 0 := by
-    intro p q k i j hi hj
-    unfold christoffel
-    have hK0 : K ![p, q, 0] = Matrix.of ![![arcsinhScale c p, 0, 0],
-        ![0, arcsinhScale c q, 0],
-        ![0, 0, (arcsinhScale c p + arcsinhScale c q) / 2]] := arcsinhK_diag_eq c p q
-    have hsp : arcsinhScale c p ≠ 0 := ne_of_gt (arcsinhScale_pos hc p)
-    have hsq : arcsinhScale c q ≠ 0 := ne_of_gt (arcsinhScale_pos hc q)
-    rw [hK0]
-    simp only [Fin.sum_univ_three]
-    fin_cases k <;> fin_cases i <;> fin_cases j <;>
-      dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] at hi hj ⊢
-    · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons, zero_mul, add_zero,
-        hdg_diag p q 0 0 0 ⟨by decide, by decide⟩]; field_simp [hsp]; ring
-    · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons, zero_mul, add_zero,
-        hdg_diag p q 0 1 0 ⟨by decide, by decide⟩,
-        hdg_diag p q 1 0 0 ⟨by decide, by decide⟩,
-        hdg_diag p q 0 0 1 ⟨by decide, by decide⟩]; ring
-    · omega
-    · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons, zero_mul, add_zero,
-        hdg_diag p q 1 0 0 ⟨by decide, by decide⟩,
-        hdg_diag p q 0 1 0 ⟨by decide, by decide⟩,
-        hdg_diag p q 0 1 0 ⟨by decide, by decide⟩]; ring
-    · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons, zero_mul, add_zero,
-        hdg_diag p q 0 1 1 ⟨by decide, by decide⟩,
-        hdg_diag p q 1 1 0 ⟨by decide, by decide⟩]; ring
-    · omega
-    · omega
-    · omega
-    · omega
-    · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons, zero_mul, zero_add, add_zero,
-        hdg_diag p q 0 0 1 ⟨by decide, by decide⟩,
-        hdg_diag p q 1 0 0 ⟨by decide, by decide⟩]; ring
-    · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons, zero_mul, zero_add, add_zero,
-        hdg_diag p q 0 1 1 ⟨by decide, by decide⟩,
-        hdg_diag p q 1 0 1 ⟨by decide, by decide⟩,
-        hdg_diag p q 1 0 1 ⟨by decide, by decide⟩]; ring
-    · omega
-    · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons, zero_mul, zero_add, add_zero,
-        hdg_diag p q 1 0 1 ⟨by decide, by decide⟩,
-        hdg_diag p q 1 1 0 ⟨by decide, by decide⟩,
-        hdg_diag p q 0 1 1 ⟨by decide, by decide⟩]; ring
-    · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons, zero_mul, zero_add, add_zero,
-        hdg_diag p q 1 1 1 ⟨by decide, by decide⟩]; field_simp [hsq]; ring
-    · omega
-    · omega
-    · omega
-    · omega
-    · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons, zero_mul, zero_add,
-        hdg_2 p q 0 0 (by decide) (by decide),
-        hdg_diag p q 2 0 0 ⟨by decide, by decide⟩]; ring
-    · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons, zero_mul, zero_add,
-        hdg_2 p q 0 1 (by decide) (by decide),
-        hdg_2 p q 1 0 (by decide) (by decide),
-        hdg_diag p q 2 0 1 ⟨by decide, by decide⟩]; ring
-    · omega
-    · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons, zero_mul, zero_add,
-        hdg_2 p q 1 0 (by decide) (by decide),
-        hdg_2 p q 0 1 (by decide) (by decide),
-        hdg_diag p q 2 1 0 ⟨by decide, by decide⟩]; ring
-    · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons, zero_mul, zero_add,
-        hdg_2 p q 1 1 (by decide) (by decide),
-        hdg_diag p q 2 1 1 ⟨by decide, by decide⟩]; ring
-    · omega
-    · omega
-    · omega
-    · omega
+    fin_cases i' <;> fin_cases r <;> simp_all [g, arcsinhG_diag_eq hc]
+  unfold christoffel
+  have hK0 : K ![p, q, 0] = Matrix.of ![![arcsinhScale c p, 0, 0],
+      ![0, arcsinhScale c q, 0],
+      ![0, 0, (arcsinhScale c p + arcsinhScale c q) / 2]] := arcsinhK_diag_eq c p q
+  have hsp : arcsinhScale c p ≠ 0 := ne_of_gt (arcsinhScale_pos hc p)
+  have hsq : arcsinhScale c q ≠ 0 := ne_of_gt (arcsinhScale_pos hc q)
+  rw [hK0]
+  simp only [Fin.sum_univ_three]
+  fin_cases k <;> fin_cases i <;> fin_cases j <;>
+    dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] at hi hj ⊢
+  · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons, zero_mul, add_zero,
+      hdg_diag 0 0 0 ⟨by decide, by decide⟩]; field_simp [hsp]; ring
+  · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons, zero_mul, add_zero,
+      hdg_diag 0 1 0 ⟨by decide, by decide⟩,
+      hdg_diag 1 0 0 ⟨by decide, by decide⟩,
+      hdg_diag 0 0 1 ⟨by decide, by decide⟩]; ring
+  · omega
+  · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons, zero_mul, add_zero,
+      hdg_diag 1 0 0 ⟨by decide, by decide⟩,
+      hdg_diag 0 1 0 ⟨by decide, by decide⟩]; ring
+  · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons, zero_mul, add_zero,
+      hdg_diag 0 1 1 ⟨by decide, by decide⟩,
+      hdg_diag 1 1 0 ⟨by decide, by decide⟩]; ring
+  · omega
+  · omega
+  · omega
+  · omega
+  · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons, zero_mul, zero_add, add_zero,
+      hdg_diag 0 0 1 ⟨by decide, by decide⟩,
+      hdg_diag 1 0 0 ⟨by decide, by decide⟩]; ring
+  · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons, zero_mul, zero_add, add_zero,
+      hdg_diag 0 1 1 ⟨by decide, by decide⟩,
+      hdg_diag 1 0 1 ⟨by decide, by decide⟩]; ring
+  · omega
+  · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons, zero_mul, zero_add, add_zero,
+      hdg_diag 1 0 1 ⟨by decide, by decide⟩,
+      hdg_diag 1 1 0 ⟨by decide, by decide⟩,
+      hdg_diag 0 1 1 ⟨by decide, by decide⟩]; ring
+  · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons, zero_mul, zero_add, add_zero,
+      hdg_diag 1 1 1 ⟨by decide, by decide⟩]; field_simp [hsq]; ring
+  · omega
+  · omega
+  · omega
+  · omega
+  · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons, zero_mul, zero_add,
+      hdg_2 0 0 (by decide) (by decide),
+      hdg_diag 2 0 0 ⟨by decide, by decide⟩]; ring
+  · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons, zero_mul, zero_add,
+      hdg_2 0 1 (by decide) (by decide),
+      hdg_2 1 0 (by decide) (by decide),
+      hdg_diag 2 0 1 ⟨by decide, by decide⟩]; ring
+  · omega
+  · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons, zero_mul, zero_add,
+      hdg_2 1 0 (by decide) (by decide),
+      hdg_2 0 1 (by decide) (by decide),
+      hdg_diag 2 1 0 ⟨by decide, by decide⟩]; ring
+  · simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons, zero_mul, zero_add,
+      hdg_2 1 1 (by decide) (by decide),
+      hdg_diag 2 1 1 ⟨by decide, by decide⟩]; ring
+  · omega
+  · omega
+  · omega
+  · omega
+
+/-- **Global Diagonal-Plane Flatness of Unbalanced `L = 2` `Sym(2)` Arcsinh**:
+For ALL `c > 0` and ALL `a, b ∈ ℝ` (positive, zero, negative, or opposite-sign),
+`K(E₀, E₁) = 0` and `K(u_+, u_-) = 0` identically at `P = diag(a, b)`! -/
+theorem arcsinhG_diag_plane_flat {c : ℝ} (hc : 0 < c) (a b : ℝ) :
+    let g := fun y : Fin 3 → ℝ => arcsinhG c (WithLp.toLp 2 y)
+    let K := fun y : Fin 3 → ℝ => arcsinhK c (WithLp.toLp 2 y)
+    let x : Fin 3 → ℝ := ![a, b, 0]
+    let uPlus : Fin 3 → ℝ := ![(Real.sqrt 2)⁻¹, (Real.sqrt 2)⁻¹, 0]
+    let uMinus : Fin 3 → ℝ := ![(Real.sqrt 2)⁻¹, -(Real.sqrt 2)⁻¹, 0]
+    secCurvCoord g K 0 1 x = 0 ∧ secCurvPlane g K uPlus uMinus x = 0 := by
+  intro g K x uPlus uMinus
   have hG00 : ∀ p q (r : Fin 3), christoffel g K r 0 0 ![p, q, 0] =
       if r = 0 then -2 * p / arcsinhScale c p ^ 2 else 0 := fun p q r => by
-    have := hGam_diag p q r 0 0 (by decide) (by decide); fin_cases r <;> simpa using this
+    have := e22_diag_hGam hc p q r 0 0 (by decide) (by decide); fin_cases r <;> simpa using this
   have hG01 : ∀ p q (r : Fin 3), christoffel g K r 0 1 ![p, q, 0] = 0 := fun p q r => by
-    have := hGam_diag p q r 0 1 (by decide) (by decide); fin_cases r <;> simpa using this
+    have := e22_diag_hGam hc p q r 0 1 (by decide) (by decide); fin_cases r <;> simpa using this
   have hG10 : ∀ p q (r : Fin 3), christoffel g K r 1 0 ![p, q, 0] = 0 := fun p q r => by
-    have := hGam_diag p q r 1 0 (by decide) (by decide); fin_cases r <;> simpa using this
+    have := e22_diag_hGam hc p q r 1 0 (by decide) (by decide); fin_cases r <;> simpa using this
   have hG11 : ∀ p q (r : Fin 3), christoffel g K r 1 1 ![p, q, 0] =
       if r = 1 then -2 * q / arcsinhScale c q ^ 2 else 0 := fun p q r => by
-    have := hGam_diag p q r 1 1 (by decide) (by decide); fin_cases r <;> simpa using this
+    have := e22_diag_hGam hc p q r 1 1 (by decide) (by decide); fin_cases r <;> simpa using this
   have hR01_zero : ∀ i j k l : Fin 3, i.val < 2 → j.val < 2 → k.val < 2 → l.val < 2 →
       riemannDown g K i j k l ![a, b, 0] = 0 := by
     intro i j k l hi hj hk hl
@@ -2293,15 +2286,15 @@ theorem arcsinhG_scalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
   have hK01_val : K01 = 0 := by
     rw [hK01_eq]; unfold secCurvCoord; rw [hRiem 0 1 1 0, hGT0]
     simp_rw [hK_d1, hK_d2, Fin.sum_univ_three]
-    simp [Matrix.smul_apply, Matrix.one_apply, hs_ne]; try (field_simp [hs_ne]; ring)
+    simp [Matrix.smul_apply, hs_ne]; try (field_simp [hs_ne]; ring)
   have hK02_val : K02 = 0 := by
     rw [hK02_eq]; unfold secCurvCoord; rw [hRiem 0 2 2 0, hGT0]
     simp_rw [hK_d1, hK_d2, Fin.sum_univ_three]
-    simp [Matrix.smul_apply, Matrix.one_apply, hs_ne]; try (field_simp [hs_ne]; ring)
+    simp [Matrix.smul_apply, hs_ne]; try (field_simp [hs_ne]; ring)
   have hK12_val : K12 = (6 * a ^ 2 + 2 * c ^ 2) / s ^ 3 := by
     rw [hK12_eq]; unfold secCurvCoord; rw [hRiem 1 2 2 1, hGT0]
     simp_rw [hK_d1, hK_d2, Fin.sum_univ_three]
-    simp [Matrix.smul_apply, Matrix.one_apply, hs_ne]; field_simp [hs_ne]; ring_nf; simp only [hs2_sq, hs_sq]; ring
+    simp [Matrix.smul_apply]; field_simp [hs_ne]; ring_nf; simp only [hs2_sq, hs_sq]; ring
   have hK12_alt : K12 = 3 / (2 * s) + c ^ 2 / (2 * s ^ 3) := by
     rw [hK12_val]; field_simp [hs_ne]; ring_nf; simp only [hs_sq]; ring
   have hK12_pos : 0 < K12 := by rw [hK12_val]; positivity
@@ -2313,7 +2306,9 @@ theorem arcsinhG_scalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
         (nhdsWithin 0 (Set.Ioi 0)) (nhds (2 * a)) := by
       have hc0 : Continuous (fun t : ℝ => Real.sqrt (4 * a ^ 2 + t ^ 2)) :=
         Real.continuous_sqrt.comp (continuous_const.add (continuous_pow 2))
-      have h := (hc0.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
+      have h : Filter.Tendsto (fun t : ℝ => Real.sqrt (4 * a ^ 2 + t ^ 2))
+          (nhdsWithin 0 (Set.Ioi 0)) (nhds (Real.sqrt (4 * a ^ 2 + (0 : ℝ) ^ 2))) :=
+        (hc0.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
       have hv : Real.sqrt (4 * a ^ 2 + (0 : ℝ) ^ 2) = 2 * a := by
         rw [show 4 * a ^ 2 + (0 : ℝ) ^ 2 = (2 * a) ^ 2 by ring, Real.sqrt_sq (by linarith)]
       rwa [hv] at h
@@ -2541,7 +2536,9 @@ theorem arcsinhG_antiscalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
       (nhdsWithin 0 (Set.Ioi 0)) (nhds (2 * |a|)) := by
     have hc0 : Continuous (fun t : ℝ => Real.sqrt (4 * a ^ 2 + t ^ 2)) :=
       Real.continuous_sqrt.comp (continuous_const.add (continuous_pow 2))
-    have h := (hc0.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
+    have h : Filter.Tendsto (fun t : ℝ => Real.sqrt (4 * a ^ 2 + t ^ 2))
+        (nhdsWithin 0 (Set.Ioi 0)) (nhds (Real.sqrt (4 * a ^ 2 + (0 : ℝ) ^ 2))) :=
+      (hc0.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
     have hv : Real.sqrt (4 * a ^ 2 + (0 : ℝ) ^ 2) = 2 * |a| := by
       rw [show 4 * a ^ 2 + (0 : ℝ) ^ 2 = (2 * |a|) ^ 2 by nlinarith [sq_abs a],
         Real.sqrt_sq (by positivity)]
