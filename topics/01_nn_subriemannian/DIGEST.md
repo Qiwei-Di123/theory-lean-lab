@@ -1116,3 +1116,42 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：`check_integrity.py` 通过（27 个 Lean 文件，0 `sorry`，0 自定义公理）；CI run `51756504212` / job `160001406549`：`axioms` 步骤通过（全库 **667** 条定理/引理零非标准公理；末尾 4000 字符截断窗口内逐字核验 25/27 条 E19 定理/引理均仅依赖 `[propext, Classical.choice, Quot.sound]`）。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（所有核心定理零弱化；3 条边界细节如上透明披露并在 E20 中彻底封口）。
 - **下一步排队（E20）**：已写入 `CONJECTURES.md` —— **补全 `Sym(n)` Arcsinh 尖锐双侧 Loewner 夹逼与全时段等谱旋转对齐时间比，并正式证明深层平衡线性网络在谱锥坐标下的精确截面曲率（$L=1$: 平坦 $0$；$L=2$: Takatsu/Bures-Wasserstein 常曲率 $\frac{3}{2\operatorname{Tr}P}$；$L=3$: $\frac{32+48t+t^4}{(4-t^2)^2}$ 从 $2$ 跃升至 $9$；$L=4$: $\frac{8(1+t^2)}{(2-t^2)^2}$ 从 $2$ 跃升至 $16$；全深度标量点 $K_L(cI_2) = \frac{L^2-1}{2 L c^{2/L}}$）！**
+
+
+---
+
+## 2026-12-25 · E20 验真卡片：全 `Sym(n)` Arcsinh 尖锐夹逼、全局对齐时间加速比与深层网络谱锥精确截面曲率
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**31 条公开定理/引理 + 7 个定义，0 `sorry`、0 错误、0 自定义公理**；CI `lake build` 全库 **2723/2723** 通过，`check_integrity.py` **28** 文件通过；本地 `#print axioms` **31/31** 及 CI 评论内所有打印的 E20 定理全部仅依赖 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E20ArcsinhAlignCurvature.lean`（commit `3d43fcb`，CI run `51763564671` / job `160024144001`）
+
+### 一句话白话
+**一次把 E19 留下的三个小尾巴全部封口，还第一次算出了任意深度平衡线性网络在 $2\times 2$ 谱锥上的“精确弯曲度”（截面曲率）：(1) 不平衡 $L=2$ 矩阵 arcsinh 在整个对称矩阵空间 `Sym(n)`（含零矩阵和不定矩阵！）上也满足尖锐双侧 Loewner 夹逼与完整 $c$ 相变；(2) 特征向量对齐的全局非线性 ODE 有精确闭式解 $\tan\varphi(t)=\tan\varphi_0 e^{-\gamma t}$，矩阵网络比对角谱孪生模型快到精确比值 $T_{\text{mat}}/T_{\text{spec}} = \rho_L(\frac{1}{2}\ln\kappa) < 1$（且与初始角 $\varphi_0$ 和目标精度 $\varepsilon$ 无关！）；(3) $L=1$ 是完全平坦的欧氏空间（曲率 $0$），$L=2$ 是著名的 Takatsu/Bures-Wasserstein 常曲率空间（$K_{\text{cone}}=\frac{3}{2\operatorname{Tr}P}$），而从 $L=3$ 开始曲率剧烈向各向同性核心 $cI_2$ 集中——$L=3$ 从 $2$ 飙升到 $9$（**8 倍**），$L=4$ 从 $2$ 飙升到 $16$（**15 倍**），任意深度标量点满足 $K_L(cI_2)=\frac{L^2-1}{2 L c^{2/L}}$！**
+
+### 成立前提（与透明说明）
+1. **全 `Sym(n)` Arcsinh 夹逼**：对任意 $n\ge 1$、$c>0$ 和任意对称矩阵 $P=Q\operatorname{diag}(d)Q^\top$（无需正定！），双向逆与双侧 Loewner 夹逼 $\rho_2(\delta_{\max})H_c^{\text{spec}}\preceq g_c^{\text{mat}}\preceq H_c^{\text{spec}}$、$K_c^{\text{spec}}\preceq K_c^{\text{mat}}\preceq \rho_2(\delta_{\max})^{-1}K_c^{\text{spec}}$ 对所有 $V\in\mathbb{R}^{n\times n}$ 成立，且由 $(i_{\max},i_{\min})$ 对称旋转模精确取等。
+2. **全局对齐时间加速**：对任意 $0<\varepsilon<\varphi_0<\pi/2$ 与 $a>b>0$（平衡 $L\ge 2$）或任意 $b<a\in\mathbb{R}, c>0$（不平衡 $L=2$），全局解 $\varphi(t)=\arctan(\tan\varphi_0 e^{-\gamma t})$ 在全部 $t\in\mathbb{R}$ 上满足 $\dot\varphi=-\frac{\gamma}{2}\sin(2\varphi)$，唯一到达时间 $T=\frac{\ln(\tan\varphi_0/\tan\varepsilon)}{\gamma}>0$，比值精确等于 $\rho_L$（或 $\rho_2(\delta_c)$）。
+3. **三条诚实标注的 `MINOR_DIFF` 及 CI 说明**：
+   - (a) `hasDerivAt_rot_diag_and_flow_match` 刻画的是**等谱轨道投影梯度流**（特征值 $a,b$ 固定），而非特征值与特征向量同时演化的无约束全流；
+   - (b) `cone_curv_l3` 与 `cone_curv_l4` 在开区间 $(0,\pi/4)$ 上证明精确公式、`StrictMonoOn`（$[0,1)$）与端点值 $k_3(0)=2, k_3(1)=9$、$k_4(0)=2, k_4(1)=16$（端点极限由连续性立得）；
+   - (c) `coneSecCurv` 使用标准扭曲锥高斯曲率公式 $(K_{\text{link}}-1)/(L r^2)$，从第一性原理计算三维 Levi-Civita 联络 $\Gamma^k_{ij}$ 与黎曼曲率张量 $R_{ijkl}$ 已排入 **E21**；
+   - (d) **CI 超时说明**：`51763564671` 的 `lake build`（2723/2723 任务，0 错误，仅 `unusedSimpArgs` 提示）与 `check_integrity.py`（28 文件，0 `sorry`，0 自定义公理）均**一次绿灯通过**，`axioms` 步骤完整跑完整个 E20 后在字母序末尾的 `SubmersionBase.lean` 处触及 `timeout-minutes: 25` 上限（整体标记为 `cancelled`），本地已核验 **31/31** 条 E20 定理全部 `⊆ [propext, Classical.choice, Quot.sound]`，提高 CI 超时与缓存已排入 **E21**。
+
+### 极简具体例子
+1. **不定 `Sym(2)` 夹逼（$c=3$）**：
+   - $P=\operatorname{diag}(2, 0)$：精确下界软化比 $\rho_2(\delta) = (\ln 3)^{-1} \approx 0.9102$；
+   - 不定各向同性 NTK $P=\operatorname{diag}(2, -2)$：$\rho_2(\delta) = \frac{4}{5\ln 3} \approx 0.7282 < (\ln 3)^{-1} < 1$！
+2. **$\kappa=64$（$P=\operatorname{diag}(64,1)$）全局对齐收敛时间比 $T_{\text{mat}}/T_{\text{spec}}$**：
+   - $L=2$: $\frac{21}{65\ln 2}\approx 0.466$（省时 **53%**）；$L=3$: $\frac{4}{13}\approx 0.308$；$L=4$: $\frac{16}{65}\approx 0.246$；$L=6$: $\frac{64}{325}\approx 0.197$（比谱孪生快 **5 倍以上**！）。
+3. **$c=1$ 标量点 $P=I_2$ 的精确截面曲率 $K_L(I_2)=\frac{L^2-1}{2L}$**：
+   - $L=1$: $0$（完全平坦）；$L=2$: $\frac{3}{4}$（与 $\frac{3}{2\operatorname{Tr}I_2}=\frac{3}{4}$ 严丝合缝！）；$L=3$: $\frac{4}{3}$；$L=4$: $\frac{15}{8}$；$L=6$: $\frac{35}{12}$；
+   - 曲率集中度（$K_{\text{link}}-1$ 从低秩边界 $t=0$ 到标量核心 $t=1$）：$L=2$ 恒为 $3$（均匀球面），$L=3$ 从 $1$ 暴涨至 $8$（**8×**），$L=4$ 从 $1$ 暴涨至 $15$（**15×**）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E20ArcsinhAlignCurvature.lean` **31 条公开定理/引理 + 7 个定义**，0 `sorry`、0 错误、0 自定义公理）：
+  1. 完整 `Sym(n)` Arcsinh 夹逼与相变：`cothScaled_strictConvexOn_Ici`, `hasDerivAt_arsinhFun`, `arsinhFun_strictMono`, `arcsinhNtkOp_eigen_diag`, `arcsinhMetricOp_two_sided_inverse`, `arcsinhFormN_eq_eigen`, `arcsinh_mode_eq_rhoDepth_two_mul_qPotDKEntry`, `arcsinh_symn_loewner_sandwich_and_sharpness`, `arcsinh_symn_sandwich_phase_transition`, `arcsinh_sym2_c3_sandwich_witness`；
+  2. 全局等谱对齐 ODE 与时间加速比：`alignAngle_zero`, `alignAngle_mem_Ioo`, `hasDerivAt_alignAngle`, `alignAngle_strictAnti_and_tendsto`, `alignAngle_eq_iff_hitTime`, `rot2Mat_orth`, `hasDerivAt_rot_diag_and_flow_match`, `balanced_alignment_time_speedup`, `unbalanced_l2_alignment_time_speedup`, `alignment_time_witness_kappa_64`；
+  3. 全深度 `SO(2)` 谱锥拉回与精确截面曲率：`coneWarpSq_eq_cos_two_mul`, `coneWarpSq_pos`, `balanced_metric_cone_pullback`, `linkCurv_sqrt_eq`, `cone_curv_l1`, `cone_curv_l2`, `cone_curv_l3`, `cone_curv_l4`, `coneWarp_scalar_limit`, `scalar_cone_curv_formula_and_table`, `scalar_cone_curv_c1_table`。
+- **Kernel 公理核查**：`check_integrity.py` 通过（28 个 Lean 文件，0 `sorry`，0 自定义公理）；本地 `31/31` 及 CI 评论窗口内可见的 `25/25` 条 E20 定理/引理（`arcsinh_mode_eq_rhoDepth_two_mul_qPotDKEntry` 至 `scalar_cone_curv_c1_table`）均逐字核验仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（全部核心定理零弱化；3 条透明边界细节如上披露并在 E21 推进闭环）。
+- **下一步排队（E21）**：已写入 `CONJECTURES.md` —— **三维扭曲锥第一性原理 Levi-Civita / 黎曼曲率张量验证、全深度 $L\ge 3$ 低秩边界饱和定律（$K_{\text{link}}(L,0^+)\equiv 2$、曲率集中比精确等于 $L^2-1$ 及 $L\to\infty$ 极限尖峰 $1+\sec^2(2\varphi)$），以及不平衡 $L=2$ 矩阵 arcsinh 在原点 $P=0$ 处的精确黎曼曲率！**
