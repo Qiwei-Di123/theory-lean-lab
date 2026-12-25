@@ -1270,3 +1270,43 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI run `51849695360` / job `160299364163` 全库 `723` 条定理/引理（访问 `48640` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；E23 全部 `7/7` 条定理均在 CI 评论中逐字确认干净。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（核心全局定理、正定内负曲率见证与全 81 分量公式完全 `MATCHES`，仅极限辅助函数封装细节与早期草稿 typo 纠正已如上透明披露）。
 - **下一步排队（E24）**：已写入 `CONJECTURES.md` —— **双生不定 `Sym(2)` 翘曲锥、全深度 `-1/3` 反标量对偶、奇数深度实矩阵拉回与无穷深度 `cothScaled` 边界层孤子（并精确证明不定方向曲率从正翻负的临界条件数阈值 `|a|/|b| = e^{2s*} ∈ (36.6, 54.6)`）！**
+
+
+---
+
+## 2026-12-25 · E24 验真卡片：双生不定 `Sym(2)` 翘曲锥、全深度 `-1/3` 反标量对偶与无穷深度 `cothScaled` 边界层孤子
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**15 条公开定理/引理 + 5 个定义，0 `sorry`、0 错误、0 自定义公理**；CI `lake build` 全库 **2727/2727** 通过 [9m43s，E24 单文件 136s]，`check_integrity.py` **32** 文件通过，`axioms` 步骤 **738/738** 条定理全量通过 [48746 常量]，全部 **15/15** 条 E24 公开定理/引理逐字打印仅依赖 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E24IndefTwinCone.lean`（commit `aa683e5`，CI run `51857766397` / job `160325371844`）
+
+### 一句话白话
+**把之前在 `L = 2`（E22/E23）里撞见的不定矩阵负曲率推广到了*任意深度* $L=m+1\ge 1$，并发现了一对令人拍案叫绝的“双生对称”几何结构：正定锥 `SPD(2)` 的翘曲因子 $f_L^+(\varphi)$ 与不定锥 `det(P) < 0` 的翘曲因子 $f_L^-(\varphi)$ 处处满足恒等式 $f_L^+(\varphi)\cdot f_L^-(\varphi) = \frac{2}{L}\cos(2\varphi)$！借着这条对偶公式，(1) 对*所有*深度 $L\ge 2$，在反标量边界 $P=\mathrm{diag}(a,-a)$ 上，链曲率精确趋于 $K_{\text{link}}^-(L, (\pi/4)^-) = \frac{4-L^2}{3}$，与正标量侧 $K_{\text{link}}^+=L^2$ 的净曲率比值永远锁死在 `-1/3`；(2) 对所有 $L\ge 3$，秩-1 边缘（$K_{\text{link}}^-\to 2$，正曲率）与反标量边缘（$\frac{4-L^2}{3}<1$，负曲率）之间必然发生截面曲率正→负翻转；(3) 当深度 $L\to\infty$ 时，紧贴反标量边界的 $O(1/L)$ 薄层收敛成普适双曲孤子 $h(s)=\sqrt{s\coth s}$（正定侧为 $\sqrt{s\tanh s}$），并在临界条件数 $|a|/|b| = e^{2s^*}\in(36.6, 54.6)$（$s^*\in(9/5, 2)$）处翻转曲率正负号！**
+
+### 成立前提（与被 Lean 核查出的隐藏假设与边界）
+1. **对偶恒等式与全深度 `-1/3` 反标量定律**：`indefConeWarpSq_eq_cos_two_mul`、`indefCone_twin_product_identity`、`indefCone_riemann_exact`、`indefCone_universal_anti_scalar_duality` 对**所有**深度 $L=m+1\ge 1$（奇偶通吃）在 $\varphi\in(0, \pi/4)$ 上无条件成立；`-1/3` 比值公式需要 $L\ge 2$（避免 $L=1$ 分母 $L^2-1=0$），秩-1 变号定理 `indefCone_rank1_limit_and_sign_flip` 需要 $L\ge 3$（因为 $L=1$ 恒为 $0$，$L=2$ 恒为负）。
+2. **四处诚实披露的 `MINOR_DIFF` 透明说明**：
+   - (a) **矩阵拉回暂限奇数深度**：`indefCone_real_matrix_pullback` 假设 `hm : Even m`（即奇数深度 $L=m+1$），因为全同对称层 $W_k = R(\theta)\mathrm{diag}(r\cos\varphi, -r\sin\varphi)R(\theta)^\top$ 在偶数次幂下会把负特征值变回正号（**E25** 会通过仅翻转最后一层第二个特征值，彻底推广到**所有**奇偶深度 $L\ge 1$！）；
+   - (b) **无穷深度极限拆分**：`indefCone_inf_depth_profiles` 证明的是翘曲因子本身的极限（$\cos(2\varphi)$、$s\tanh s$、`cothScaled s`），`boundary_layer_soliton_laws` 计算的是极限孤子的闭式曲率（有限深度曲率除以 $L^2$ 的**直接收敛**已排入 **E25**）；
+   - (c) **孤子零点仅证存在未证唯一**：`boundary_layer_soliton_laws` 证出 $\exists s^*\in(9/5, 2)$ 使 $K_h(s^*)=0$（**E25** 将借助精确平方和分解补齐**唯一正零点**及更紧区间 $(15/8, 19/10)$！）；
+   - (d) **编译资源与无害警告**：`indefCone_real_matrix_pullback`、`indefCone_universal_anti_scalar_duality` 与 `boundary_layer_soliton_laws` 使用了 `set_option maxHeartbeats 800000`；另含 3 条无害 linter 警告（未用 `Fin.mk_one`/`Fin.zero_eta`/`hr`），零错误、零 `sorry`、零自定义公理。
+
+### 极简具体例子（手算 + Lean 全精确闭式）
+1. **反标量见证表（$L=1,2,3,4,5,6$，`indefCone_anti_scalar_witness_table`）**：
+   - 正定侧 $K_{\text{link}}^+ = L^2$: `1, 4, 9, 16, 25, 36`（净值 $L^2-1$: `0, 3, 8, 15, 24, 35`）；
+   - 不定侧 $K_{\text{link}}^- = (4-L^2)/3$: `1, 0, -5/3, -4, -7, -32/3`（净值: `0, -1, -8/3, -5, -8, -35/3`）；
+   - 对每个 $L\ge 2$，净值比值**精确等于 `-1/3`**！
+2. **闭式 $L=2$（2×2 矩阵，与 E22/E23 完美呼应）**：
+   - $f_2^-(\varphi)\equiv 1$（完美双曲平直链接！），$K_{\text{link}}^-(2,\varphi)\equiv 0$，三维截面曲率 $K_{\text{cone}}^- = -\frac{1}{2r^2} = -\frac{1}{3}K_{\text{cone}}^+$ **处处成立**（代入 $r=\sqrt{2|a|}$ 正是 E22 的 $-\frac{1}{4|a|}$！）。
+3. **闭式 $L=3$ 与 $L=4$ 的正→负翻转**：
+   - $L=3$（记 $t=\sin(2\varphi)\in(0,1)$）：$K_{\text{link}}^- = \frac{32-48t+t^4}{(4-t^2)^2}$ 严格递减，从 $t=0$ 处的 `2` 跌到 $t=1$ 处的 `-5/3`，在 $t_1\in(1/3, 2/5)$ 穿过 `1`（截面曲率翻负！）；
+   - $L=4$：$K_{\text{link}}^- = \frac{4(2-4t^2+t^4)}{(2-t^2)^2}$ 严格递减，从 `2` 跌到 `-4`，精确穿过 `1` 的根是 $t_1^2 = 2 - \frac{2\sqrt{6}}{3}\approx 0.3670$（穿过 `0` 的根是 $t_0^2 = 2-\sqrt{2}\approx 0.5858$）！
+4. **无穷深度孤子在 $s=9/5$ 与 $s=2$ 处的变号**：
+   - $K_{\text{sol}}^-(s) = \frac{1}{4s^2} - \frac{2\cosh(2s)+1}{\sinh^2(2s)} + \frac{1}{s\sinh(2s)}$：在 $s\to 0^+$ 趋于 **`-1/3`**，在 $s\to\infty$ 按 **`+1/(4s²)`** 回归正曲率；Lean 严格算出 $K_{\text{sol}}^-(9/5) < 0 < K_{\text{sol}}^-(2)$，锁定临界条件数 $|a|/|b| = e^{2s^*} \in (36.6, 54.6)$！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E24IndefTwinCone.lean` **15 条公开定理/引理 + 5 个定义**，0 `sorry`、0 错误、0 自定义公理）：
+  - 定义：`indefConeWarpSq`、`indefConeWarp`、`indefConeWarpSqSmooth`、`solitonKPlus`、`solitonKMinus`；
+  - 定理/引理：`indefConeWarpSq_eq_cos_two_mul`、`indefConeWarpSq_pos`、`indefCone_twin_product_identity`、`indefCone_odd_reflection_duality`、`indefCone_real_matrix_pullback`、`indefCone_curv_l1_and_l2`、`indefCone_curv_l3`、`indefCone_curv_l4`、`indefCone_riemann_exact`、`linkCurv_mul_identity`、`indefCone_universal_anti_scalar_duality`、`indefCone_rank1_limit_and_sign_flip`、`boundary_layer_soliton_laws`、`indefCone_inf_depth_profiles`、`indefCone_anti_scalar_witness_table`。
+- **Kernel 公理核查**：CI run `51857766397` / job `160325371844` 全库 `738` 条定理/引理（访问 `48746` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；E24 全部 `15/15` 条公开定理/引理均在 CI 评论中逐字确认干净。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（所有核心定理零缩水，仅奇数深度限制、极限拆分与零点唯一性 3 项已诚实披露并全部在 **E25** 封口！）。
+- **下一步排队（E25）**：已写入 `CONJECTURES.md` —— **全深度（奇偶通吃 `L ≥ 1`）平衡不定矩阵拉回、无穷深度外层曲率塌缩（`1 + sec²(2φ)`）与孤子曲率直接收敛、精确平方和分解与唯一正零点 `s* ∈ (15/8, 19/10)`（`κ* ∈ (42.5, 44.8)`），以及 `L = 2` `E22`↔`E24` 严格桥接！**
