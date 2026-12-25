@@ -26,3 +26,4 @@ import TheoryLab.NNSubRiemannian.E17DiagonalQPotential
 
 import TheoryLab.NNSubRiemannian.E18AllDepthDaleckiiKrein
 import TheoryLab.NNSubRiemannian.E19LoewnerDepthSpeedup
+import TheoryLab.NNSubRiemannian.E20ArcsinhAlignCurvature
