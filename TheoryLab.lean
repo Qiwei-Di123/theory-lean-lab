@@ -25,3 +25,4 @@ import TheoryLab.NNSubRiemannian.E16MatrixArcsinh
 import TheoryLab.NNSubRiemannian.E17DiagonalQPotential
 
 import TheoryLab.NNSubRiemannian.E18AllDepthDaleckiiKrein
+import TheoryLab.NNSubRiemannian.E19LoewnerDepthSpeedup
