@@ -29,3 +29,4 @@ import TheoryLab.NNSubRiemannian.E19LoewnerDepthSpeedup
 import TheoryLab.NNSubRiemannian.E20ArcsinhAlignCurvature
 import TheoryLab.NNSubRiemannian.E21ConeCurvatureAndArcsinh
 import TheoryLab.NNSubRiemannian.E22ArcsinhCurvatureAndScalarLimit
+import TheoryLab.NNSubRiemannian.E23GeneralSym2ArcsinhCurvature
