@@ -1028,3 +1028,50 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：`check_integrity.py` 通过（25 个 Lean 文件，0 `sorry`，0 自定义公理）；解析 CI run `51728843293` / job `159912837141` 完整日志：**全部 34/34 条 E17 定理/引理（以及全库 596/596 条定理/引理）均仅依赖 `[propext, Classical.choice, Quot.sound]`**，零非标准公理。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（4 条细节如上透明标注，其中线性项补全与 `p₀*(c) ≤ √(c/4)`、范数收敛均比原表述更严谨或更强）。
 - **下一步排队（E18）**：已写入 `CONJECTURES.md` —— **全深度 `L ≥ 2` Daleckii-Krein 旋转软化比 $\rho_L(u) = \operatorname{sech}(u)\cdot\frac{\operatorname{sinhc}(2u/L)}{\operatorname{sinhc}((1-2/L)u)}$、共轭深度几何平均对偶 $\rho_L\cdot\rho_{2L/(L-2)} = \rho_4^2$、严格随深度递减定理，以及彻底补齐 E17 同号 `a·b > 0` 富特征极限！**
+
+
+---
+
+## 2026-12-25 · E18 验真卡片：全深度 `L ≥ 2` Daleckii-Krein 旋转软化比 $\rho_L$、共轭深度对偶与 `L = 2` Arcsinh 完整分类
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**35 条公开定理/引理 0 `sorry`、0 错误、0 警告、0 自定义公理**；`lake build` 全库 **2715/2715** 通过，E18 单文件仅 `19s`；`check_integrity.py` 26 文件通过；全库 **641/641** 条 `#print axioms` 检查通过且零非标准公理）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E18AllDepthDaleckiiKrein.lean`（commit `b4a5ca7`，CI run `51744551286` / job `159963022830`）
+
+### 一句话白话
+**把深度 $L \ge 2$ 的平衡线性矩阵网络和它对应的“对角谱 Tsallis 镜像下降孪生兄弟”放在同一个正定矩阵 $P = \operatorname{diag}(a, b)$ 上对比：两者在特征值伸缩方向（对角元）的刚度一模一样，唯有特征向量旋转方向（非对角元）被矩阵分解精确乘上了一个只取决于深度 $L$ 和特征值对数比 $u = \frac{1}{2}\ln(a/b)$ 的通用阻尼比 $\rho_L(u) = \operatorname{sech}(u)\cdot\frac{\operatorname{sinhc}(2u/L)}{\operatorname{sinhc}((1-2/L)u)}$——网络越深，$\rho_L(u)$ 越严格变小，但永远被 $\rho_\infty(u) = \frac{2u}{\sinh(2u)} > 0$ 托住底；而且深度 $L$ 与共轭深度 $L' = \frac{2L}{L-2}$ 之间还藏着精确的几何平均对称性 $\rho_L(u)\cdot\rho_{L'}(u) = \rho_4(u)^2 = \operatorname{sech}^2(u)$！同时，E17 留下的 `L = 2` 富特征同号极限也被彻底封口。**
+
+### 成立前提（与透明说明）
+1. **通用 `rhoDepth` 与共轭深度对偶**：
+   - `rhoDepth L u` 在任意实数 `L > 2`、`u : ℝ` 上严格成立共轭对偶 `ρ_L(u)·ρ_{2L/(L-2)}(u) = ρ_4(u)² = sech²(u)`（含特例 `(2, ∞)` 与 `(3, 6)`）。
+   - `rhoDepth_two`（`= tanh u / u`）和 `rhoDepth_strictAntiOn_depth`（`0 < ρ_∞ < ρ_{L₂} < ρ_{L₁} < 1`）显式要求 `u ≠ 0`（因 Lean 中 `tanh 0 / 0 = 0`，而 `u = 0` 时所有深度均为 `1`）。
+2. **全深度矩阵 vs. 谱势主恒等式**：
+   - `deepBalancedG_diag_matches_tsallis_hessian` 对所有 `m : ℕ`（即 `L ≥ 1`）与 `g, h > 0` 均成立；
+   - `deepBalancedG_rot_eq_rhoDepth_mul_tsallisDK` 要求 `L = m + 1 ≥ 2`、`g, h > 0`、`g ≠ h`；
+   - `deepBalancedG_rot_strict_depth_hierarchy` 要求固定特征值 `a, b > 0, a ≠ b` 与 `2 ≤ L₁ < L₂`。
+3. **E17 同号 `L = 2` Arcsinh 富特征分类收口**：
+   - 对所有 `a ≠ b` in `ℝ`：懒惰区 `c → ∞` 极限恒为 `1`；富特征区 `c → 0⁺` 当 `a·b ≤ 0` 时极限为 `0`，当 `a·b > 0` 时极限为 `ρ_2(½ ln(|a|/|b|)) ∈ (0, 1)`（精确对接 Bures-Wasserstein vs. Von Neumann KL 比值）。
+4. **两条细微透明备注**（无缩水）：
+   - (a) `rhoDepth_tendsto_rhoInf` 沿自然数深度 `L : ℕ → ∞` 证明收敛（已覆盖全部整数网络深度）；
+   - (b) `arcsinhG_rot_ratio_complete_classification` 直接对 `tanh(δ(c))/δ(c)` 表述，经 E17 的 `arcsinhG_rot_eq_tanh_div_mul_dk` 与 `arcsinhG 2 2 / dkRatio` 恒等。
+
+### 极简具体例子（`g = 2, h = 1` 与固定特征值 `a = 64, b = 1`！）
+1. **固定权重根 $g = 2, h = 1$（即 $P = \operatorname{diag}(2^L, 1)$）**：
+   - $L = 1$：`g₂₂ = 1`（纯欧氏空间，无软化）；
+   - $L = 2$（$P = \operatorname{diag}(4, 1)$）：`g₂₂ = 1/5`，`DK = (ln 2)/3`，比值 $= \frac{3}{5\ln 2} \approx 0.8656$；
+   - $L = 3$（$P = \operatorname{diag}(8, 1)$）：`g₂₂ = 1/21`，`DK = 1/14`，比值 $= \frac{2}{3} \approx 0.6667$；
+   - $L = 4$（$P = \operatorname{diag}(16, 1)$）：`g₂₂ = 1/85`，`DK = 1/40`，比值 $= \frac{8}{17} \approx 0.4706$；
+   - $L = 6$（$P = \operatorname{diag}(64, 1)$）：`g₂₂ = 1/1365`，`DK = 5/1344`，比值 $= \frac{64}{325} \approx 0.1969$。
+2. **固定特征值 $a = 64, b = 1$（$u = 3\ln 2$）的 `(3, 6)` 共轭对偶与严格递减链**：
+   - $\rho_2 = \frac{21}{65\ln 2} \approx 0.4661$，$\rho_3 = \frac{4}{13} \approx 0.3077$（对应 `g = 4, h = 1`），$\rho_4 = \frac{16}{65} \approx 0.2462$，$\rho_6 = \frac{64}{325} \approx 0.1969$（对应 `g = 2, h = 1`），$\rho_\infty = \frac{256\ln 2}{1365} \approx 0.1300$；
+   - 精确几何平均：$\frac{4}{13} \times \frac{64}{325} = \frac{256}{4225} = \left(\frac{16}{65}\right)^2$；
+   - 严格链条：$0 < \frac{256\ln 2}{1365} < \frac{64}{325} < \frac{16}{65} < \frac{4}{13} < \frac{21}{65\ln 2} < 1$！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E18AllDepthDaleckiiKrein.lean` **35 条公开定理/引理**，0 `sorry`、0 错误、**0 警告**、0 自定义公理，E18 构建仅 `19s`）：
+  1. `sinhc` 与 `rhoDepth` 全套解析性质：`sinhc_zero/of_ne/neg/abs/ge_one/pos/gt_one_of_ne/strictMonoOn_Ici`, `continuous_sinhc`, `rhoDepth_pos/zero/neg/abs`, `rhoInf_pos/zero/abs/eq/eq_two_u_div_sinh_two_u`, `rhoDepth_two/three/four`, `rhoDepth_conjugate_duality`, `rhoDepth_two_mul_rhoInf`, `rhoDepth_three_mul_rhoDepth_six`, `rhoDepth_strictAntiOn_depth`, `rhoDepth_bounds_and_hierarchy`, `rhoDepth_tendsto_rhoInf`；
+  2. 全深度 `deepBalancedG` vs. 谱势 Tsallis 主定理：`deepBalancedG_diag_eq`, `deepBalancedG_diag_matches_tsallis_hessian`, `deepBalancedG_rot_eq_rhoDepth_mul_tsallisDK`, `deepBalancedG_rot_strict_depth_hierarchy`；
+  3. E17 `L = 2` Arcsinh 完整分类收口：`arcsinhG_rot_ratio_rich_same_sign`, `arcsinhG_rot_ratio_complete_classification`；
+  4. 精确有理数与共轭对偶见证：`daleckii_krein_fixed_root_table`, `conjugate_depth_3_6_witness_64_1`。
+- **Kernel 公理核查**：`check_integrity.py` 通过（26 个 Lean 文件，0 `sorry`，0 自定义公理）；CI run `51744551286` / job `159963022830`：**35/35 条 E18 定理/引理及全库 641 条 `#print axioms` 检查全部通过，零非标准公理**（仅依赖 `[propext, Classical.choice, Quot.sound]`）。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（4 项目标全部按原强度 100% 兑现，无隐藏弱化）。
+- **下一步排队（E19）**：已写入 `CONJECTURES.md` —— **任意维度 `SPD(n)` / `Sym(n)` 全局 Loewner 软化夹逼、`ρ_L(u)` 随各向异性 `u` 严格递减定理、特征向量对齐速度精确条件数标度律 $\sim \kappa^{1-2/L}/(L-2)$，以及 `2×2` 旋转 ODE 加速比！**
