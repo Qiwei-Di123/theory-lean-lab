@@ -501,7 +501,7 @@ lemma deepBalancedG_diag_eq (m : ℕ) {g h : ℝ} (hg : 0 < g) (hh : 0 < h) :
   simp only [Matrix.smul_apply, smul_eq_mul, det3, adj3, hKy]
   fin_cases r <;> fin_cases s <;>
     simp only [Fin.isValue, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.tail_cons, Matrix.head_cons, mul_zero, zero_mul, sub_zero, add_zero, neg_zero]
   · rw [show ((m + 1 : ℕ) : ℝ) * g ^ (2 * m) * (((m + 1 : ℕ) : ℝ) * h ^ (2 * m) * deepK22 m g h) =
         (((m + 1 : ℕ) : ℝ) * h ^ (2 * m) * deepK22 m g h) * (((m + 1 : ℕ) : ℝ) * g ^ (2 * m)) by ring,
@@ -937,7 +937,7 @@ theorem arcsinhG_rot_ratio_rich_same_sign {a b : ℝ} (hab : a ≠ b) (hpos : 0 
           ring
         rw [hfl, Real.tanh_eq_sinh_div_cosh, Real.tanh_eq_sinh_div_cosh,
           Real.sinh_neg, Real.cosh_neg]
-        ring
+        simp only [neg_div, div_neg, neg_neg]
       have hu_eq : Real.log ((-a) / (-b)) / 2 = u := by
         dsimp only [u]; rw [abs_of_neg ha_neg, abs_of_neg hb_neg]
       rw [hneg_eq, ← hu_eq]
