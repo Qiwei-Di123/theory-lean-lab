@@ -703,8 +703,9 @@ theorem balancedNtkOp_eigen_diag {n : ℕ} (m : ℕ) {S Q : Matrix (Fin n) (Fin 
             congr 2; ext i j; by_cases hij : i = j <;> simp [hij, pow_two]
   ext i j
   unfold balancedNtkOp
+  simp only [Matrix.of_apply, Matrix.mul_sum, Matrix.sum_apply, Finset.sum_mul]
   rw [deepK22_comm m (g i) (g j)]
-  simp only [Matrix.mul_sum, Matrix.sum_apply, deepK22, Finset.sum_mul]
+  simp only [deepK22, Finset.sum_mul]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [hS2, e19_conj_orth_pow hQ1 hQ2, e19_conj_orth_pow hQ1 hQ2, e19_diag_pow, e19_diag_pow]
   have hterm : Qᵀ * (Q * Matrix.diagonal (fun a => (g a ^ 2) ^ (m - k.val)) * Qᵀ * V *
@@ -970,7 +971,7 @@ theorem deep_spdn_loewner_sandwich_and_sharpness {n m : ℕ} (hn : 0 < n) (hm : 
         have hgm : g_min = g imin := himin
         rw [hi, hj, deepK22_inv_eq_rhoDepth_mul_tsallisDKEntry hm (hg imin) (hg imax),
           show Real.log (g imin ^ (m + 1) / g imax ^ (m + 1)) / 2 = -u_max by
-            dsimp only [u_max, L]; rw [hgM, hgm, ← Real.log_inv, inv_div]; ring,
+            dsimp only [u_max, L]; rw [hgM, hgm, ← neg_div, ← Real.log_inv, inv_div],
           rhoDepth_neg]; ring
     · have hW0_ij : W0 i j = 0 := by
         dsimp only [W0, Matrix.of_apply]
@@ -1291,7 +1292,8 @@ theorem hasDerivAt_rot_diag_zero (a b : ℝ) :
     have hd := ((Real.hasDerivAt_sin 0).mul (Real.hasDerivAt_cos 0)).const_mul (a - b)
     refine hd.congr_deriv ?_
     simp only [E2, sym2Mat, Matrix.of_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Real.sin_zero, Real.cos_zero]
+      Real.sin_zero, Real.cos_zero]
+    rw [show (![0, 0, 1] : Fin 3 → ℝ) 2 = 1 from rfl]
     field_simp [hs0]; ring
   · have heq : (fun θ : ℝ => (rot2Mat θ * Matrix.of ![![a, 0], ![0, b]] * (rot2Mat θ)ᵀ) 1 0) =
         fun θ => (a - b) * (Real.sin θ * Real.cos θ) := by
@@ -1302,7 +1304,8 @@ theorem hasDerivAt_rot_diag_zero (a b : ℝ) :
     have hd := ((Real.hasDerivAt_sin 0).mul (Real.hasDerivAt_cos 0)).const_mul (a - b)
     refine hd.congr_deriv ?_
     simp only [E2, sym2Mat, Matrix.of_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Real.sin_zero, Real.cos_zero]
+      Real.sin_zero, Real.cos_zero]
+    rw [show (![0, 0, 1] : Fin 3 → ℝ) 2 = 1 from rfl]
     field_simp [hs0]; ring
   · have heq : (fun θ : ℝ => (rot2Mat θ * Matrix.of ![![a, 0], ![0, b]] * (rot2Mat θ)ᵀ) 1 1) =
         fun θ => a * Real.sin θ ^ 2 + b * Real.cos θ ^ 2 := by
