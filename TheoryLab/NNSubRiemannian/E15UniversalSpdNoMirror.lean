@@ -1226,14 +1226,13 @@ private lemma block2ToN_pow {n : ℕ} (hn : 2 ≤ n)
         by_cases hij : i = j
         · subst hij; simp
         · have hne : (⟨i.val, hi⟩ : Fin 2) ≠ ⟨j.val, hj⟩ :=
-            fun h => hij (Fin.ext (congrArg Fin.val h))
+            fun h => hij (Fin.ext (congrArg (fun x : Fin 2 => x.val) h))
           simp [hij, hne]
       · have hne : i ≠ j := fun h => hj (h ▸ hi)
         rw [block2ToN, Matrix.of_apply, dif_pos hi, dif_neg hj, Matrix.one_apply, if_neg hne]
       · have hne : i ≠ j := fun h => hi (h ▸ hj)
-        rw [block2ToN, Matrix.of_apply, dif_neg hi, Matrix.one_apply, if_neg hne, if_neg hne]
+        rw [block2ToN, Matrix.of_apply, dif_neg hi, Matrix.one_apply, if_neg hne]
       · rw [block2ToN, Matrix.of_apply, dif_neg hi, Matrix.one_apply]
-        by_cases hij : i = j <;> simp [hij]
   | succ k ih =>
       rw [pow_succ, ih, block2ToN_mul, pow_succ]
       congr 1
