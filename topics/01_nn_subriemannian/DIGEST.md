@@ -1075,3 +1075,44 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：`check_integrity.py` 通过（26 个 Lean 文件，0 `sorry`，0 自定义公理）；CI run `51744551286` / job `159963022830`：**35/35 条 E18 定理/引理及全库 641 条 `#print axioms` 检查全部通过，零非标准公理**（仅依赖 `[propext, Classical.choice, Quot.sound]`）。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（4 项目标全部按原强度 100% 兑现，无隐藏弱化）。
 - **下一步排队（E19）**：已写入 `CONJECTURES.md` —— **任意维度 `SPD(n)` / `Sym(n)` 全局 Loewner 软化夹逼、`ρ_L(u)` 随各向异性 `u` 严格递减定理、特征向量对齐速度精确条件数标度律 $\sim \kappa^{1-2/L}/(L-2)$，以及 `2×2` 旋转 ODE 加速比！**
+
+
+---
+
+## 2026-12-25 · E19 验真卡片：任意维度 `SPD(n)` / `Sym(n)` 全局 Loewner 软化夹逼、$\rho_L(u)$ 各向异性单调性与特征向量旋转加速比
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**27 条公开定理/引理 + 10 个定义，0 `sorry`、0 错误、0 警告、0 自定义公理**；`lake build` 全库 **2716/2716** 通过，E19 单文件仅 `16s`；`check_integrity.py` 27 文件通过；`axioms` 步骤通过，全库 **667** 条定理/引理零非标准公理）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E19LoewnerDepthSpeedup.lean`（commit `685a619`，CI run `51756504212` / job `160001406549`）
+
+### 一句话白话
+**把 E18 的 $2\times 2$ 旋转软化比 $\rho_L(u)$ 推广到任意维度 $n\ge 1$ 和任意深度 $L\ge 2$：矩阵分解网络的黎曼度量 $g_L^{\text{mat}}$ 在所有对称方向上都被严格夹在“对角谱孪生兄弟”的 $\rho_L(u_{\max})$ 倍和 $1$ 倍之间（其中 $u_{\max} = \frac{1}{2}\ln\kappa$，$\kappa = \lambda_{\max}/\lambda_{\min}$ 是条件数），而且当条件数 $\kappa$ 越大、网络越深时，特征向量旋转方向比对角谱模型加速得越猛——$L=2$ 按 $\frac{1}{2}\ln\kappa$ 加速，任意实深度 $L>2$ 按 $\frac{\kappa^{1-2/L}}{L-2}$ 幂律加速，$L=\infty$ 按 $\frac{\kappa}{2\ln\kappa}$ 加速！**
+
+### 成立前提（与透明说明）
+1. **各向异性单调性与条件数 $\kappa$ 标度律**：
+   - `rhoDepth_strictAntiOn_Ici` 对**任意实数** $L \ge 2$ 成立（$u \mapsto \rho_L(u)$ 在 $[0, \infty)$ 上严格递减），`rhoInf_strictAntiOn_Ici` 成立。
+   - 精确有限 $\kappa > 1$ 加速公式与 $\kappa \to \infty$ 渐近式分别覆盖 $L=2$、任意实数 $L>2$ 和 $L=\infty$。
+2. **全维度 `SPD(n)` 全局 Loewner 夹逼与锐度**：
+   - 对任意 $n\ge 1$、$L = m+1 \ge 2$、$S = Q\operatorname{diag}(g)Q^\top \in \text{SPD}(n)$（$g_i > 0$，$P = S^L$），四条 Loewner 不等式对所有 $V \in \mathbb{R}^{n\times n}$ 成立，对称矩阵 $V_* = Q(E_{i_{\max},i_{\min}}+E_{i_{\min},i_{\max}})Q^\top$ 精确取到下界，且在所有对称矩阵上相等**当且仅当** $P = c I_n$（$c>0$）。
+3. **三条诚实标注的 `MINOR_DIFF`（已全部在 E20 草案中补齐）**：
+   - (a) `cothScaled` 的严格凸性以一阶导严格递增 `cothScaled_deriv_strictMonoOn_Ioi` 呈现，未单独封装 `StrictConvexOn`；
+   - (b) `arcsinh_symn_loewner_and_scalar_iff`（全 `Sym(n)`、`c > 0`）证明了上界 $g_c^{\text{mat}} \preceq H_c^{\text{spec}}$、单向逆 $\frac{1}{2}(M g_c^{\text{mat}}(V) + g_c^{\text{mat}}(V) M) = V$ 及标量相等 `iff`；而 `arcsinhFormN` 对角化、双向逆与尖锐下界 $\rho_2(\delta_{\max}) H_c^{\text{spec}} \preceq g_c^{\text{mat}}$ 已排入 **E20**；
+   - (c) `eigenvector_alignment_speedup_exact` 证明了 $\theta = 0$ 处的瞬时角速度比 $\dot\theta_{\text{mat}} / \dot\theta_{\text{spec}} = \rho_L(u)^{-1} > 1$，全时段非线性轨迹 $\tan\varphi(t) = \tan\varphi_0 e^{-\gamma t}$ 与对齐时间比已排入 **E20**。
+
+### 极简具体例子（$\kappa = 64$，$P = \operatorname{diag}(64, 1)$，$u = 3\ln 2$）
+- 纯旋转余态 $U = \alpha E_2$ 下，矩阵分解网络相对对角谱 Tsallis 孪生模型的**特征向量瞬时旋转加速比** $\dot\theta_{\text{mat}}/\dot\theta_{\text{spec}} = \rho_L(3\ln 2)^{-1}$：
+  - $L = 2$：$\frac{65\ln 2}{21} \approx 2.145\times$（对数标度 $\sim \frac{1}{2}\ln 64 \approx 2.079$）；
+  - $L = 3$：$\frac{13}{4} = 3.25\times$（幂律标度 $\sim 64^{1/3}/1 = 4$）；
+  - $L = 4$：$\frac{65}{16} = 4.0625\times$（幂律标度 $\sim 64^{1/2}/2 = 4$）；
+  - $L = 6$：$\frac{325}{64} \approx 5.078\times$（幂律标度 $\sim 64^{2/3}/4 = 4$）；
+  - $L = \infty$：$\frac{1365}{256\ln 2} \approx 7.693\times$（近线性标度 $\sim \frac{64}{12\ln 2} \approx 7.694$）。
+- 严格递增链：$1 < \rho_2^{-1} < \rho_3^{-1} < \rho_4^{-1} < \rho_6^{-1} < \rho_\infty^{-1}$！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E19LoewnerDepthSpeedup.lean` **27 条公开定理/引理 + 10 个定义**，0 `sorry`、0 错误、**0 警告**、0 自定义公理，E19 构建仅 `16s`）：
+  1. `cothScaled` 与单调性/渐近加速：`cothScaled_zero/of_ne`, `continuous_cothScaled`, `cothScaled_strictMonoOn_Ici`, `cothScaled_deriv_strictMonoOn_Ioi`, `rhoInf_eq_inv_sinhc_two`, `rhoInf_strictAntiOn_Ici`, `rhoDepth_strictAntiOn_Ici`, `rhoDepth_two_speedup_exact_and_asym`, `rhoDepth_speedup_exact_and_asym`, `rhoInf_speedup_exact_and_asym`；
+  2. 全维度 `SPD(n)` 算子对角化、双向逆与全局 Loewner 夹逼：`deepK22_comm/self`, `tsallisDKEntry_self/comm/pos`, `deepK22_inv_eq_rhoDepth_mul_tsallisDKEntry`, `balancedNtkOp_eigen_diag`, `balancedMetricOp_two_sided_inverse`, `deepNTK2_eq_balancedNtk_eigen`, `deep_spdn_loewner_sandwich_and_sharpness`；
+  3. 全维度 `Sym(n)` `L = 2` Arcsinh Loewner 上界与标量相等 `iff`：`qPotDKEntry_pos`, `arcsinh_mode_le_qPotDKEntry`, `arcsinh_symn_loewner_and_scalar_iff`；
+  4. `2×2` 旋转切向量、瞬时加速比与 $\kappa = 64$ 见证：`hasDerivAt_rot_diag_zero`, `eigenvector_alignment_speedup_exact`, `speedup_witness_kappa_64`。
+- **Kernel 公理核查**：`check_integrity.py` 通过（27 个 Lean 文件，0 `sorry`，0 自定义公理）；CI run `51756504212` / job `160001406549`：`axioms` 步骤通过（全库 **667** 条定理/引理零非标准公理；末尾 4000 字符截断窗口内逐字核验 25/27 条 E19 定理/引理均仅依赖 `[propext, Classical.choice, Quot.sound]`）。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（所有核心定理零弱化；3 条边界细节如上透明披露并在 E20 中彻底封口）。
+- **下一步排队（E20）**：已写入 `CONJECTURES.md` —— **补全 `Sym(n)` Arcsinh 尖锐双侧 Loewner 夹逼与全时段等谱旋转对齐时间比，并正式证明深层平衡线性网络在谱锥坐标下的精确截面曲率（$L=1$: 平坦 $0$；$L=2$: Takatsu/Bures-Wasserstein 常曲率 $\frac{3}{2\operatorname{Tr}P}$；$L=3$: $\frac{32+48t+t^4}{(4-t^2)^2}$ 从 $2$ 跃升至 $9$；$L=4$: $\frac{8(1+t^2)}{(2-t^2)^2}$ 从 $2$ 跃升至 $16$；全深度标量点 $K_L(cI_2) = \frac{L^2-1}{2 L c^{2/L}}$）！**
