@@ -720,7 +720,14 @@ private lemma e23_diagK_c2_and_d1_d2 {c : ℝ} (hc : 0 < c) (a b : ℝ) :
       dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two,
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
     all_goals first
-      | (ring)
+      | (dsimp only [sa, sb]; rw [hs2_sq]; ring1)
+      | (have ha_ne : arcsinhScale c a ≠ 0 := hsa_ne
+         have ha_sq : arcsinhScale c a ^ 2 = 4 * a ^ 2 + c ^ 2 := hsa_sq
+         dsimp only [sa]; field_simp [ha_ne]; rw [ha_sq]; ring1)
+      | (have hb_ne : arcsinhScale c b ≠ 0 := hsb_ne
+         have hb_sq : arcsinhScale c b ^ 2 = 4 * b ^ 2 + c ^ 2 := hsb_sq
+         dsimp only [sb]; field_simp [hb_ne]; rw [hb_sq]; ring1)
+      | (ring1)
       | (simpa [sa, sb] using h00_2)
       | (simpa [sa, sb] using h11_2)
       | (simpa [sa, sb, add_zero, zero_add, mul_zero, zero_mul] using h22_0)
@@ -742,7 +749,7 @@ private lemma e23_diagK_c2_and_d1_d2 {c : ℝ} (hc : 0 < c) (a b : ℝ) :
          dsimp only [sa, sb, S, w]
          field_simp [ha_ne, hb_ne, hab_ne, hba_ne]
          try simp only [hs2_sq, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2), ha_cu, hb_cu, ha_sq, hb_sq]
-         ring)
+         ring1)
   have hM_ev : ∀ p q, ∀ᶠ y in nhds x₀, DifferentiableAt ℝ (fun z => e23DiagM c z p q) y := fun p q =>
     ((hM_c2 p q).eventually (by norm_num)).mono fun y hy => hy.differentiableAt (by norm_num)
   have hpd_K : ∀ i r q, ∀ᶠ y in nhds x₀,
@@ -907,7 +914,7 @@ theorem arcsinhG_general_diag_curvature {c : ℝ} (hc : 0 < c) (a b : ℝ) :
       (-4 * c ^ 2 * S + 16 * a * b * sb + 48 * a * b * sa + 32 * a ^ 2 * sa) / (sa ^ 3 * S ^ 3) := by
     simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]
     dsimp only [S]; field_simp [hsa_ne, hsb_ne, hS_add, hS_add']
-    ring_nf; simp only [hP3, hsa_sq, hQ4, hQ3, hsb_sq]; ring
+    ring_nf; simp only [hP3, hsa_sq, hQ3, hsb_sq]; ring
   have hd2g_2020 : d2g_e 2 0 2 0 = d2g_e 0 2 2 0 := by
     simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]
   have hd2g_2002 : d2g_e 2 0 0 2 = d2g_e 0 2 2 0 := by
@@ -954,12 +961,12 @@ theorem arcsinhG_general_diag_curvature {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]
     dsimp only [S]; field_simp [hsa_ne, hsb_ne, hS_add, hS_add']; ring
   have hd2g_1022 : d2g_e 1 0 2 2 = d2g_e 0 1 2 2 := by
-    simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]; exact Or.inl trivial
+    simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]; exact Or.inl (by ring)
   have hd2g_2201 : d2g_e 2 2 0 1 = 16 * (a + b) ^ 2 / (sa * sb * S ^ 3) := by
     simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]
     dsimp only [S]; field_simp [hsa_ne, hsb_ne, hS_add, hS_add']; ring
   have hd2g_2210 : d2g_e 2 2 1 0 = d2g_e 2 2 0 1 := by
-    simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]; exact Or.inl trivial
+    simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]; exact Or.inl (by ring)
   have hR0220 : riemannDown g K 0 2 2 0 x =
       2 * ((c ^ 2 + sa * sb) * S + 4 * sa * b * (2 * a - b)) / (sa ^ 3 * S ^ 3) := by
     have h0 : riemannDown g K 0 2 2 0 x =
@@ -1449,11 +1456,11 @@ theorem arcsinhG_det_identity_and_neg_curv_iff_diag {c : ℝ} (hc : 0 < c) (a b 
       rw [show 2 * (α * sb * α + sa * β * β) = 2 * (α ^ 2 * sb + β ^ 2 * sa) by ring]
       by_cases hD : α ^ 2 * sb + β ^ 2 * sa = 0
       · simp [hD]
-      · field_simp [hD]
-        try simp only [show Real.sqrt sa ^ 3 = sa * Real.sqrt sa by rw [pow_succ, hsqa],
-          show Real.sqrt sb ^ 3 = sb * Real.sqrt sb by rw [pow_succ, hsqb],
-          hsqa, hsqb,
-          Real.mul_self_sqrt (le_of_lt hsa_pos), Real.mul_self_sqrt (le_of_lt hsb_pos)]
+      · have hD2 : α ^ 2 * sb * 2 + sa * β ^ 2 * 2 = 2 * (α ^ 2 * sb + β ^ 2 * sa) := by ring
+        have hD' : α ^ 2 * sb + sa * β ^ 2 ≠ 0 := fun h => hD (by linarith)
+        have hcb_b : Real.sqrt sb ^ 3 = sb * Real.sqrt sb := by rw [pow_succ, hsqb]
+        rw [hD2, hcb_b, hsqa, hsqb]
+        field_simp [hD, hD']
         ring
     rcases e23_neg_plane_exists hsa_pos hsb_pos hdet_neg with ⟨α, β, hneg_p⟩
     exact ⟨hdet_neg, ![α, β, 0], (hplane_eq α β).symm ▸ hneg_p⟩
