@@ -1077,10 +1077,10 @@ theorem balanced_metric_cone_pullback (m : ℕ) {r φ : ℝ} (θ : ℝ)
   have hk00 : deepK22 m (g 0) (g 0) = (L : ℝ) * r ^ (2 * m) * Real.cos φ ^ (2 * m) := by
     simp only [g, ↓reduceIte, deepK22_self, L, mul_pow]; ring
   have hk11 : deepK22 m (g 1) (g 1) = (L : ℝ) * r ^ (2 * m) * Real.sin φ ^ (2 * m) := by
-    simp only [g, Fin.one_eq_zero_iff, OfNat.ofNat_ne_zero, ↓reduceIte, deepK22_self, L, mul_pow]
+    simp only [g, Fin.one_eq_zero_iff, deepK22_self, L]
     norm_num; ring
   have hk01 : deepK22 m (g 0) (g 1) = r ^ (2 * m) * deepK22 m (Real.cos φ) (Real.sin φ) := by
-    simp only [g, ↓reduceIte, Fin.one_eq_zero_iff, OfNat.ofNat_ne_zero, deepK22, Finset.mul_sum]
+    simp only [g, ↓reduceIte, Fin.one_eq_zero_iff, deepK22, Finset.mul_sum]
     have h21 : ¬((2 : Fin 2) = 1) := by decide
     refine Finset.sum_congr rfl fun k _ => ?_
     change (r * Real.cos φ) ^ (2 * k.val) * (r * Real.sin φ) ^ (2 * (m - k.val)) = _
@@ -1142,7 +1142,7 @@ theorem balanced_metric_cone_pullback (m : ℕ) {r φ : ℝ} (θ : ℝ)
   · rw [hpair]; simp [Fin.sum_univ_two]
   · rw [hpair]; simp [Fin.sum_univ_two]
   · rw [hpair]; simp only [Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      hk00, hk11, hk01, hk10, add_zero, zero_add]
+      hk00, hk11, hk01, hk10]
     unfold coneWarpSq
     have hr2 : (r ^ L) ^ 2 = r ^ (2 * m) * r ^ 2 := by
       rw [← pow_mul, ← pow_add]; congr 1; dsimp only [L]; omega

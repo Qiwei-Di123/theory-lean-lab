@@ -27,10 +27,12 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Restore elan and Mathlib4 cache
         id: cache-restore
@@ -39,10 +41,18 @@ jobs:
           path: |
             ~/.elan
             .lake/packages
-            .lake/build
           key: lean-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
           restore-keys: |
             lean-
+
+      - name: Restore TheoryLab build cache
+        id: build-cache-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: theorylab-build-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ hashFiles('TheoryLab/**', 'TheoryLab.lean') }}
+          restore-keys: |
+            theorylab-build-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-
 
       - name: Setup Lean 4 and Mathlib4 cache
         id: setup
@@ -57,7 +67,6 @@ jobs:
           path: |
             ~/.elan
             .lake/packages
-            .lake/build
           key: lean-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
 
       - name: Build Lean 4 library (lake build)
@@ -65,6 +74,13 @@ jobs:
         run: |
           set -o pipefail
           lake build 2>&1 | tee /tmp/lake_build.log
+
+      - name: Save TheoryLab build cache
+        if: steps.build.outcome == 'success' && steps.build-cache-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .lake/build
+          key: theorylab-build-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ hashFiles('TheoryLab/**', 'TheoryLab.lean') }}
 
       - name: Run integrity check (0 sorry, 0 admit, 0 custom axioms)
         id: integrity
@@ -77,17 +93,58 @@ jobs:
         run: |
           set -o pipefail
           python3 - <<'PY' > /tmp/check_axioms.lean
-          import pathlib, re
-          print("import TheoryLab")
+          import pathlib, re, subprocess
           decl_re = re.compile(r"^(?:theorem|lemma)\s+([A-Za-z0-9_']+)", re.MULTILINE)
+          all_names = []
           for path in sorted(pathlib.Path("TheoryLab").rglob("*.lean")):
               txt = path.read_text(encoding="utf-8")
               ns_m = re.search(r"^namespace\s+([A-Za-z0-9_.]+)", txt, re.MULTILINE)
               ns = ns_m.group(1) + "." if ns_m else ""
               for name in decl_re.findall(txt):
+                  all_names.append(f"`{ns}{name}")
+          # Also print axioms verbatim for newly added/changed TheoryLab files in HEAD
+          changed = []
+          try:
+              out = subprocess.check_output(
+                  ["git", "diff", "--name-only", "HEAD~1", "HEAD"],
+                  text=True, stderr=subprocess.DEVNULL
+              )
+              for line in out.splitlines():
+                  p = pathlib.Path(line.strip())
+                  if p.exists() and p.suffix == ".lean" and p.parts[0] == "TheoryLab":
+                      changed.append(p)
+          except Exception:
+              pass
+          print("import Lean")
+          print("import TheoryLab")
+          print("open Lean in")
+          print("#eval show CoreM Unit from do")
+          print("  let env ← getEnv")
+          print("  let allowed : List Name := [`propext, `Classical.choice, `Quot.sound]")
+          print(f"  let targets : Array Name := #[{', '.join(all_names)}]")
+          print("  for n in targets do")
+          print("    unless (env.checked.get.find? n).isSome do")
+          print("      throwError s!\"Declaration not found in kernel environment: {n}\"")
+          print("  let (_, st) := ((targets.forM CollectAxioms.collect).run env).run {}")
+          print("  let bad := st.axioms.filter fun a => !allowed.contains a")
+          print("  IO.println s!\"Checked {targets.size} declarations (visited {st.visited.size} constants).\"")
+          print("  IO.println s!\"Union of kernel axioms: {st.axioms.toList}\"")
+          print("  unless bad.isEmpty do")
+          print("    IO.println s!\"FORBIDDEN AXIOMS FOUND: {bad.toList}\"")
+          print("    for n in targets do")
+          print("      let ax ← collectAxioms n")
+          print("      let nbad := ax.filter fun a => !allowed.contains a")
+          print("      unless nbad.isEmpty do")
+          print("        IO.println s!\"  OFFENDER: {n} depends on {ax.toList}\"")
+          print("    throwError \"Non-standard axioms detected!\"")
+          print("  IO.println \"ALL KERNEL AXIOMS CLEAN!\"")
+          for p in sorted(changed):
+              txt = p.read_text(encoding="utf-8")
+              ns_m = re.search(r"^namespace\s+([A-Za-z0-9_.]+)", txt, re.MULTILINE)
+              ns = ns_m.group(1) + "." if ns_m else ""
+              for name in decl_re.findall(txt):
                   print(f"#print axioms {ns}{name}")
           PY
-          cat /tmp/check_axioms.lean
           lake env lean /tmp/check_axioms.lean 2>&1 | tee /tmp/axioms.log
 
       - name: Post verification summary comment on commit
