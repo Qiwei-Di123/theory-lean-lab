@@ -1046,8 +1046,7 @@ theorem indefCone_universal_anti_scalar_duality (m : ℕ) :
       have hc2_t : Filter.Tendsto c2 (nhdsWithin 0 (Set.Ioi 0)) (nhds 1) := by
         simpa [c2] using ((Real.continuous_cos.comp (continuous_const.mul continuous_id)).continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
       have hq'_t : Filter.Tendsto q' (nhdsWithin 0 (Set.Ioi 0)) (nhds L) := by
-        have := (hq'_d 0 (by rw [hD0]; norm_num)).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-        simpa [hq'0] using this
+        simpa [hq'0] using (hq'_d 0 (by rw [hD0]; norm_num)).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
       have ht := (((hq_o3.const_mul 2).mul hc2_t).add (hc2_o2.const_mul (2 * L))
         |>.sub (hs2_o3.mul hq'_t)).sub (hq'_o2.const_mul 2)
       refine (ht.congr' (Filter.Eventually.mono self_mem_nhdsWithin fun ε hε =>
@@ -1178,7 +1177,7 @@ theorem indefCone_universal_anti_scalar_duality (m : ℕ) :
           ((2 / L) * (2 * c2 ε * q ε + s2 ε * q' ε)) ε :=
         (((hs2_d ε).mul (hq_d ε hD_ne)).const_mul (2 / L)).congr_of_eventuallyEq
           (Filter.Eventually.mono (isOpen_Ioo.mem_nhds hε) fun t ht => by
-            dsimp only [Pi.mul_apply]; exact (hfsq_at t ht).symm)
+            dsimp only [Pi.mul_apply]; exact hfsq_at t ht)
       have hcomp_d : HasDerivAt (coneWarpSq m) (-((2 / L) * (2 * c2 ε * q ε + s2 ε * q' ε))) φ := by
         have hlin : HasDerivAt (fun x => Real.pi / 4 - x) (-1) φ :=
           ((hasDerivAt_id φ).const_sub (Real.pi / 4)).congr_deriv (by ring)
@@ -1198,14 +1197,14 @@ theorem indefCone_universal_anti_scalar_duality (m : ℕ) :
         unfold coneWarp; rw [Real.sq_sqrt (le_of_lt (coneWarpSq_pos m hφ0 hφpi)), hfsq_at ε hε]
       have hne_f : coneWarp m φ ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (coneWarpSq_pos m hφ0 hφpi))
       rw [div_div, show 2 * coneWarp m φ * coneWarp m φ = 2 * coneWarp m φ ^ 2 by ring, hsq]
-      field_simp [hL_ne, hs2_ne, hq_ne]; ring
+      field_simp [hL_ne, hs2_ne, hq_ne]
     have hlog_h : deriv (indefConeWarp m) φ / indefConeWarp m φ =
         -(2 * q ε * c2 ε - s2 ε * q' ε) / (2 * s2 ε * q ε) := by
       have hg_d : HasDerivAt (fun t => indefConeWarpSq m (Real.pi / 4 - t))
           ((2 / L) * ((2 * c2 ε * q ε - s2 ε * q' ε) / q ε ^ 2)) ε :=
         (((hs2_d ε).div (hq_d ε hD_ne) hq_ne).const_mul (2 / L)).congr_of_eventuallyEq
           (Filter.Eventually.mono (isOpen_Ioo.mem_nhds hε) fun t ht => by
-            dsimp only [Pi.div_apply]; exact (hhsq_at t ht).symm)
+            dsimp only [Pi.div_apply]; exact hhsq_at t ht)
       have hcomp_d : HasDerivAt (indefConeWarpSq m)
           (-((2 / L) * ((2 * c2 ε * q ε - s2 ε * q' ε) / q ε ^ 2))) φ := by
         have hlin : HasDerivAt (fun x => Real.pi / 4 - x) (-1) φ :=
@@ -1225,14 +1224,14 @@ theorem indefCone_universal_anti_scalar_duality (m : ℕ) :
       have hsq : indefConeWarp m φ ^ 2 = (2 / L) * (s2 ε / q ε) := by
         unfold indefConeWarp; rw [Real.sq_sqrt (le_of_lt (indefConeWarpSq_pos m hφ0 hφpi)), hhsq_at ε hε]
       rw [div_div, show 2 * indefConeWarp m φ * indefConeWarp m φ = 2 * indefConeWarp m φ ^ 2 by ring, hsq]
-      field_simp [hL_ne, hs2_ne, hq_ne]; ring
+      field_simp [hL_ne, hs2_ne, hq_ne]
     rw [hkp, hlog_f, hlog_h] at hmul
     have hεne : ε ≠ 0 := ne_of_gt hε.1
     have hprod_eq : (-(2 * q ε * c2 ε + s2 ε * q' ε) / (2 * s2 ε * q ε)) *
         (-(2 * q ε * c2 ε - s2 ε * q' ε) / (2 * s2 ε * q ε)) =
         (ε * (2 * q ε * c2 ε + s2 ε * q' ε) / (2 * s2 ε * q ε)) *
         ((2 * q ε * c2 ε - s2 ε * q' ε) / (2 * s2 ε * q ε * ε)) := by
-      field_simp [hεne, hs2_ne, hq_ne]; ring
+      field_simp [hεne, hs2_ne, hq_ne]
     linarith [hmul, hprod_eq]
   have hsub_tendsto : Filter.Tendsto (fun ε : ℝ => Real.pi / 4 - ε)
       (nhdsWithin 0 (Set.Ioi 0)) (nhdsWithin (Real.pi / 4) (Set.Iio (Real.pi / 4))) := by
@@ -1808,8 +1807,8 @@ theorem boundary_layer_soliton_laws :
     dsimp only [solitonKMinus]; rw [hsh_eq, hch_eq]
     have hE2m1 : 0 < E ^ 2 - 1 := by nlinarith [hE_gt]
     field_simp [ne_of_gt hE_pos, ne_of_gt hE2m1]
-    set t := E - 54.5
-    have ht0 : 0 ≤ t := by linarith
+    set t := E - 54.5 with ht_def
+    have ht0 : 0 ≤ t := by linarith [ht_def, hE_gt]
     have hpoly : 0 < t ^ 4 + 170 * t ^ 3 + 9907.5 * t ^ 2 + 212524.5 * t + 851815.5625 := by positivity
     linarith [show (E ^ 2 - 1) ^ 2 - 16 * (2 : ℝ) ^ 2 * E * (E ^ 2 + E + 1) +
         8 * (2 : ℝ) * E * (E ^ 2 - 1) =
