@@ -27,3 +27,20 @@ where $S_\theta^+$ is symmetric in $(a, b)$ and $S_\theta^-$ is skew-symmetric i
 ## 4. Guardrails for Formalization
 - Start with finite-dimensional real Euclidean / matrix settings (`Fin n`, `Matrix`, `EuclideanSpace`) where every derivative and inner product is completely rigorous and checkable in Mathlib4 without axiomatizing infinite-dimensional manifolds.
 - Never hide smoothness, full-rank, or invertibility assumptions — make every required hypothesis explicit in both Lean and `DIGEST.md`.
+- **No Castles in the Air (Grounding Guardrail)**: Every new conjecture must correspond to a genuine neural-network component, optimization mechanism, or observable phenomenon, and serve as a reusable primitive for building rigorous counterparts to real ML papers later. Always include concrete finite-dimensional witnesses (and sharp counterexamples when regularity assumptions fail).
+
+## 5. Five-Pillar Foundation Roadmap (Balanced Theory Library)
+To build a comprehensive, well-balanced foundation library rather than over-specializing in a single sub-branch, exploration follows these five pillars and strict priority rules:
+
+1. **Pillar 1 — General Sub-Riemannian Base (`C03–C06, E06`)**: *Established* for Euclidean gradient flow; generalize to non-Euclidean steepest descent in Pillar 3 (`F05`).
+2. **Pillar 2 — Pure Linear Matrix Factorization Geometry (`C01–C02, E05, E09–E24`, optional wrap-up `E25`)**: **CLOSED / COMPLETE**. Do **NOT** queue further pure linear matrix-cone or curvature extensions (`E26+`) unless directly required to close a lemma in another pillar.
+3. **Pillar 4 — PRIORITY 1: Nonlinear & Core Architecture Primitives (`F01–F03`)**:
+   - `F01`: Softmax Information Geometry & Attention Coupling (Fisher-Rao, log-sum-exp, entropy collapse vs. QK-Norm lower bounds).
+   - `F02`: Multi-Neuron Nonlinear Competition (`m ≥ 2` cross-neuron `S⁺/S⁻`, symmetry-breaking bifurcation, feature specialization).
+   - `F03`: Deep Residual Chains / ResNet Propagation & Branch-Scaling Geometry (`1/√L` vs. `1/L`, non-degenerate NTK, bounded curvature vs. product networks).
+4. **Pillar 3 — PRIORITY 2: Stateful Optimizers, Non-Euclidean Geometry & Large-Step Stability (`F04–F06`)**:
+   - `F04`: Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics.
+   - `F05`: Non-Euclidean Steepest-Descent Sub-Riemannian Framework (Muon / Finsler / `ℓ_∞` base & artificial rotational speedup).
+   - `F06`: Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary.
+5. **Pillar 5 — PRIORITY 3 (Interleaved): Long-Time Dynamics Tools (`F07` + interleaved lemmas)**:
+   - Upgrade instantaneous/local derivatives to global-in-time ODE bounds: saddle escape timescales (staircase learning) and slow-manifold drift along zero-loss fibers (late-stage implicit regularization / Grokking counterpart).

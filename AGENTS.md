@@ -10,7 +10,8 @@ Both **local interactive sessions** (`main` branch) and **cloud Remote Agents** 
 
 ### Role 1: Theorist (Conjecture & Informal Derivation)
 - Read the active topic's `FRAMEWORK.md`, `CONJECTURES.md`, and `DIGEST.md`.
-- Pick the highest-priority `⚪ QUEUED` or `🟡 NEEDS_FIX` conjecture (or propose 1 crisp new lemma if the queue is empty).
+- Pick the highest-priority `⚪ QUEUED` or `🟡 NEEDS_FIX` conjecture **respecting the Pillar Priority Order in `FRAMEWORK.md` Section 5** (Tier 3 Priority Foundation Roadmap `F01 → F07` takes strict precedence over closed/parked Pillar 2 linear-curvature items).
+- **Anti-Drift & Grounding Rule**: Never queue new conjectures inside a `CLOSED` pillar (e.g., Pillar 2 pure linear matrix-cone curvature `E26+`). Every proposed conjecture must be grounded in real neural network architectures, optimizers, or training dynamics — no castles in the air — and designed as a clean reusable building block for future paper counterparts.
 - Write down the **exact mathematical intent**: assumptions, conclusion, and why it matters.
 
 ### Role 2: Formalizer (Lean 4 Ground-Truth Referee)
