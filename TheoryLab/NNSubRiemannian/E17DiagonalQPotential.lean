@@ -996,7 +996,7 @@ theorem sparse_vs_dense_2d_phase_transition :
       have hden : Filter.Tendsto (fun c : ℝ => 1 + 4 * Real.sqrt ((4 / c) ^ 2 + 1))
           Filter.atTop (nhds 5) := by
         have h := (tendsto_const_nhds (x := (1 : ℝ))).add (hsq.const_mul (4 : ℝ))
-        simpa [show (1 : ℝ) + 4 * 1 = 5 by norm_num] using h
+      simpa [show (1 : ℝ) + 4 * 1 = 5 by norm_num] using h
       exact tendsto_const_nhds.div hden (by norm_num)
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo_lim tendsto_const_nhds
       (Filter.eventually_gt_atTop (0 : ℝ) |>.mono fun c hc => hlo hc)
