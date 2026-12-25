@@ -161,12 +161,11 @@ Legend:
      - Prove `(s_a s_b)² - (4ab + c²)² = 4 c² (a - b)² ≥ 0 ⇒ c² + s_a s_b - 4ab ≥ 2 c² > 0` everywhere on `ℝ²`,
      - Construct an explicit tangent 2-plane `span(w, E₂)` with `secCurvPlane < 0` whenever `a ≠ b` (NO square root of curvature needed!), proving the global dichotomy: for ALL `c > 0` and ALL `a, b ∈ ℝ`, **`(∀ u v, K(u, v) ≥ 0 at diag(a, b)) ↔ a = b`** (even strictly inside `SPD(2)` where `a > 0, b > 0`!).
   3. **Exact Rank-1 Boundary Singularity & 3-Regime Rich-Limit (`c → 0⁺`) Trichotomy + Lazy Limit (`c → ∞`)**:
-     - **Rank-1 boundary `b = 0`**: `K₀₂ = c / s_a² → 0`, `K₁₂ = 2 / (c(s_a + c)) → +∞`, `det = -2(s_a - c)/(c s_a²(s_a+c)²)`, exact blow-up `c · R_scal(a, 0) → 2 / |a|` (`a ≠ 0`);
+     - **Rank-1 boundary `b = 0`** *(corrected from earlier draft typo `2/(c(s_a+c)) → +∞` caught during E23 formalization!)*: `K₀₂ = c / s_a² → 0`, **`K₁₂ = 2 / (s_a + c) → 1 / |a|`**, **`det = -2 c (s_a - c) / (s_a² (s_a + c)²) → 0⁻`**, exact **finite jump** **`R_scal(a, 0) → 2 / |a|`** (`a ≠ 0`, sitting strictly between `+3/|a|` on `b = 0⁺` and `-1/|a|` on `b = 0⁻`);
      - **Same-sign / SPD quadrant `a · b > 0`** (`c → 0⁺`): `K₀₂ → 3|b|/(2(|a|+|b|)²)`, `K₁₂ → 3|a|/(2(|a|+|b|)²)`, `K_off → -3√(ab)/(2(|a|+|b|)²)`, `R_scal → +3/(|a|+|b|) > 0` (positive Takatsu/BW cone), `det → 0⁻`;
      - **Indefinite quadrant `a · b < 0`** (`c → 0⁺`): `K₀₂ → -|b|/(2(|a|+|b|)²)`, `K₁₂ → -|a|/(2(|a|+|b|)²)`, `K_off → -√(|ab|)/(2(|a|+|b|)²)`, `R_scal → -1/(|a|+|b|) < 0` (negative anti-Wasserstein cone, exact `-1/3` curvature ratio!), `det → 0⁻`;
      - **Lazy limit `c → ∞`**: `c⁴ · det → -(a - b)²` and `c · R_scal → 4`.
   4. **Exact Concrete Witnesses**:
-     - Strictly SPD negative-curvature witness `(c = 1, a = 2, b = 1)` proving `0 < a, 0 < b` yet `∃ w, secCurvPlane < 0`!
-     - Rank-1 exact rational witness `(c = 3, a = 2, b = 0)` (`K₀₂ = 3/25`, `K₁₂ = 1/12`, `R_scal = 61/150`, `det = -1/1200`).
-
-
+     - Strictly SPD negative-curvature witness `(c = 1, a = 2, b = 1)` proving `0 < a, 0 < b` yet `∃ w, secCurvPlane < 0` (`K(w, E₂) ≈ -0.0002614`)!
+     - Rank-1 exact rational witness `(c = 3, a = 2, b = 0)` (`K₀₂ = 3/25`, `K₁₂ = 1/4`, `R_scal = 37/50`, `det = -3/400`).
+  *(Status: `IN_PROGRESS` in `TheoryLab/NNSubRiemannian/E23GeneralSym2ArcsinhCurvature.lean` — commit `615ec65`, CI run `51838240890` [5m59s], `check_integrity.py` passed [31 files, 0 `sorry`, 0 custom axioms]. All `whnf` timeouts resolved and `hM0`, `hprod`, `hR_ent`, `hswap8`, `hbil`, `e23_orthRep2_orth`, `arcsinhG_nonneg_curv_iff_scalar_sym2`, `e23_neg_plane_exists`, `hsc_lim`, `hKoff_l`, `hdet_l`, `hS'`, `hSum`, and `arcsinhG_e23_witnesses` already pass! Only ~10 trivial tactic lines remain before green build: `669`, `687`, `767/771/773/775/777`, `827/851/875/895`, `916/920`, `987/991`, `1003`, `1051`, `1096`, `1198`, `1238/1246` [remove `; ring`], `1249`, `1445` [type `Filter.EventuallyEq` for `deriv_eq`], and `2077` [`tendsto_const_nhds (x := (1 : ℝ))`].)*
