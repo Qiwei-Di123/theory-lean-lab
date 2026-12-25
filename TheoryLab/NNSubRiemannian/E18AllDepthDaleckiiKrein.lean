@@ -305,6 +305,7 @@ theorem rhoDepth_three (u : ℝ) : rhoDepth 3 u = (2 * Real.cosh (2 * u / 3) - 1
     unfold rhoDepth
     rw [show (2 : ℝ) / 3 * u = 2 * t by dsimp only [t]; ring,
       show (1 - (2 : ℝ) / 3) * u = t by dsimp only [t]; ring,
+      show 2 * u / 3 = 2 * t by dsimp only [t]; ring,
       sinhc_of_ne h2t, sinhc_of_ne ht, hsinh_2t, hcosh_3t]
     field_simp [ht, hsh_ne, ne_of_gt hch_pos, ne_of_gt hden_pos]
 
@@ -327,6 +328,7 @@ theorem rhoDepth_conjugate_duality {L : ℝ} (hL : 2 < L) (u : ℝ) :
   have hs1 : sinhc (2 / L * u) ≠ 0 := ne_of_gt (sinhc_pos _)
   have hs2 : sinhc ((1 - 2 / L) * u) ≠ 0 := ne_of_gt (sinhc_pos _)
   field_simp [hs1, hs2]
+  exact div_self (mul_ne_zero (ne_of_gt (sinhc_pos _)) (ne_of_gt (sinhc_pos _)))
 
 /-- `(2, ∞)` duality: `ρ_2(u) · ρ_∞(u) = ρ_4(u)² = sech²(u)`. -/
 theorem rhoDepth_two_mul_rhoInf (u : ℝ) :
@@ -498,9 +500,9 @@ lemma deepBalancedG_diag_eq (m : ℕ) {g h : ℝ} (hg : 0 < g) (hh : 0 < h) :
   unfold deepBalancedG inv3
   simp only [Matrix.smul_apply, smul_eq_mul, det3, adj3, hKy]
   fin_cases r <;> fin_cases s <;>
-    dsimp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons] <;>
-    simp only [mul_zero, zero_mul, sub_zero, add_zero, zero_sub, neg_zero]
+    simp only [Fin.isValue, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.tail_cons, Matrix.head_cons, mul_zero, zero_mul, sub_zero, add_zero, neg_zero]
   · rw [show ((m + 1 : ℕ) : ℝ) * g ^ (2 * m) * (((m + 1 : ℕ) : ℝ) * h ^ (2 * m) * deepK22 m g h) =
         (((m + 1 : ℕ) : ℝ) * h ^ (2 * m) * deepK22 m g h) * (((m + 1 : ℕ) : ℝ) * g ^ (2 * m)) by ring,
       mul_inv_rev, mul_assoc, inv_mul_cancel₀ (mul_ne_zero hd1 hd2), mul_one]
@@ -714,7 +716,7 @@ theorem deepBalancedG_rot_eq_rhoDepth_mul_tsallisDK {m : ℕ} (hm : 1 ≤ m) {g 
           rw [hpow_split]; ring
         rw [hstep1, show ((2 : ℕ) : ℝ) = (2 : ℝ) by norm_num]
         field_simp [ht_ne, hsh_m_ne, hch_ne, ne_of_gt he_pos]
-      rw [hlhs, hsh2, hshL, hshm]
+      rw [hlhs, hsh2, hshL, hshm]; ring
     have hdk_eq : tsallisDK m a b =
         (g ^ (m - 1) - h ^ (m - 1)) / (((m : ℝ) - 1) * (g ^ (m - 1) * h ^ (m - 1)) * (a - b)) := by
       unfold tsallisDK
