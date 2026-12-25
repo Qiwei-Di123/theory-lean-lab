@@ -737,7 +737,9 @@ private lemma arcsinhKMat_diag (s₀ s₁ : ℝ) :
   fin_cases r <;> fin_cases s <;>
     simp [arcsinhKMat, arcsinhFormN, frobInnerN, sym2Mat, stdE,
       Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
-  field_simp [hs0]; rw [hs2]; ring
+  all_goals field_simp [hs0]
+  all_goals try rw [hs2]
+  all_goals ring
 
 private lemma arcsinhKMat_conj_orth {Q : Matrix (Fin 2) (Fin 2) ℝ}
     (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (M : Matrix (Fin 2) (Fin 2) ℝ) :
@@ -1280,7 +1282,6 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
               ext i j; fin_cases i <;> fin_cases j <;>
                 simp [sym2Mat, γ, y, e16_rot2, Matrix.mul_apply, Fin.sum_univ_two]
               all_goals field_simp [hs0]
-              all_goals try rw [hs2]
               all_goals ring
             rw [← sym2Mat_conjSym2CLM] at hm
             simpa only [sym2ToVec_sym2Mat] using congrArg sym2ToVec hm
@@ -1356,8 +1357,6 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
                 ext i j; fin_cases i <;> fin_cases j <;>
                   simp [sym2Mat, stdE, e16_rot2, Matrix.mul_apply, Fin.sum_univ_two]
                 all_goals field_simp [hs0]
-                all_goals try rw [hs2]
-                all_goals ring
               simpa only [sym2ToVec_sym2Mat] using congrArg sym2ToVec hm
             rw [hconj2, hconj0]
             simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three, sa, sb]
