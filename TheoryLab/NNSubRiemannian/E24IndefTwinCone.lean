@@ -65,6 +65,17 @@ private lemma e24_hasDerivAt_cosh (x : ℝ) : HasDerivAt Real.cosh (Real.sinh x)
   rw [show Real.cosh = fun t => (Real.exp t + Real.exp (-t)) / 2 from funext Real.cosh_eq, Real.sinh_eq]
   exact (((Real.hasDerivAt_exp x).add ((Real.hasDerivAt_exp (-x)).comp x (hasDerivAt_id x).neg)).div_const 2).congr_deriv (by ring)
 
+private lemma e24_linkCurv_sqrt {h h' : ℝ → ℝ} {φ h'' : ℝ}
+    (hh_pos : 0 < h φ)
+    (hd1 : ∀ᶠ x in nhds φ, HasDerivAt h (h' x) x ∧ 0 < h x)
+    (hd2 : HasDerivAt h' h'' φ) :
+    linkCurv (fun x => Real.sqrt (h x)) φ = (h' φ ^ 2 - 2 * h φ * h'') / (4 * h φ ^ 2) := by
+  have hdev : deriv h =ᶠ[nhds φ] h' := hd1.mono fun x hx => hx.1.deriv
+  exact linkCurv_sqrt_eq hh_pos
+    (hd1.mono fun x hx => ⟨hx.1.deriv ▸ hx.1, hx.2⟩)
+    hd1.self_of_nhds.1.deriv
+    (hd2.congr_of_eventuallyEq hdev)
+
 /-! ### 1. Twin Warped-Cone Algebra, Product Identity & Odd-Depth Real Matrix Pullback -/
 
 /-- Squared warping function of the indefinite `Sym(2)` balanced metric cone (`L = m + 1`):
@@ -206,21 +217,21 @@ theorem indefCone_real_matrix_pullback {m : ℕ} (hm : Even m) {r φ : ℝ} (θ 
         (Real.sin φ ^ L)).congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => mul_pow x _ L)
     have hraw := (h1.mul_const (rot2Mat θ i 0 * rot2Mat θ j 0)).sub
       (h2.mul_const (rot2Mat θ i 1 * rot2Mat θ j 1))
-    refine (hraw.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => (hP_expand x φ θ i j).symm)).congr_deriv ?_
+    refine (hraw.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => hP_expand x φ θ i j)).congr_deriv ?_
     simp only [dR, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two, Matrix.of_apply,
       Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, add_zero, zero_add]; ring
   have hd_φ : ∀ i j, HasDerivAt (fun x => P r x θ i j) (dΦ i j) φ := fun i j => by
     have h1 : HasDerivAt (fun x => (r * Real.cos x) ^ L) (-(L : ℝ) * r ^ L * Real.cos φ ^ m * Real.sin φ) φ := by
       have hc := (Real.hasDerivAt_cos φ).pow L
       exact ((hc.const_mul (r ^ L)).congr_of_eventuallyEq
-        (Filter.Eventually.of_forall fun x => (mul_pow r _ L).symm)).congr_deriv (by simp [L]; ring)
+        (Filter.Eventually.of_forall fun x => mul_pow r _ L)).congr_deriv (by simp [L]; ring)
     have h2 : HasDerivAt (fun x => (r * Real.sin x) ^ L) ((L : ℝ) * r ^ L * Real.sin φ ^ m * Real.cos φ) φ := by
       have hs := (Real.hasDerivAt_sin φ).pow L
       exact ((hs.const_mul (r ^ L)).congr_of_eventuallyEq
-        (Filter.Eventually.of_forall fun x => (mul_pow r _ L).symm)).congr_deriv (by simp [L]; ring)
+        (Filter.Eventually.of_forall fun x => mul_pow r _ L)).congr_deriv (by simp [L]; ring)
     have hraw := (h1.mul_const (rot2Mat θ i 0 * rot2Mat θ j 0)).sub
       (h2.mul_const (rot2Mat θ i 1 * rot2Mat θ j 1))
-    refine (hraw.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => (hP_expand r x θ i j).symm)).congr_deriv ?_
+    refine (hraw.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => hP_expand r x θ i j)).congr_deriv ?_
     simp only [dΦ, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two, Matrix.of_apply,
       Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, add_zero, zero_add]; ring
   have hd_rot : ∀ a b : Fin 2, HasDerivAt (fun x => rot2Mat x a b)
@@ -233,7 +244,7 @@ theorem indefCone_real_matrix_pullback {m : ℕ} (hm : Even m) {r φ : ℝ} (θ 
   have hd_θ : ∀ i j, HasDerivAt (fun x => P r φ x i j) (dΘ i j) θ := fun i j => by
     have hraw := (((hd_rot i 0).mul (hd_rot j 0)).const_mul ((r * Real.cos φ) ^ L)).sub
       (((hd_rot i 1).mul (hd_rot j 1)).const_mul ((r * Real.sin φ) ^ L))
-    refine (hraw.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => (hP_expand r φ x i j).symm)).congr_deriv ?_
+    refine (hraw.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => hP_expand r φ x i j)).congr_deriv ?_
     rw [mul_pow, mul_pow]
     fin_cases i <;> fin_cases j <;>
       simp only [dΘ, rot2Mat, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two,
@@ -254,7 +265,7 @@ theorem indefCone_real_matrix_pullback {m : ℕ} (hm : Even m) {r φ : ℝ} (θ 
         have h1 : (rot2Mat θ * X * (rot2Mat θ)ᵀ)ᵀ * (rot2Mat θ * Y * (rot2Mat θ)ᵀ) =
             rot2Mat θ * (Xᵀ * Y) * (rot2Mat θ)ᵀ := by
           simp only [Matrix.transpose_mul, Matrix.transpose_transpose]
-          calc rot2Mat θ * Xᵀ * (rot2Mat θ)ᵀ * (rot2Mat θ * Y * (rot2Mat θ)ᵀ)
+          calc rot2Mat θ * (Xᵀ * (rot2Mat θ)ᵀ) * (rot2Mat θ * Y * (rot2Mat θ)ᵀ)
               = rot2Mat θ * Xᵀ * ((rot2Mat θ)ᵀ * rot2Mat θ) * Y * (rot2Mat θ)ᵀ := by simp only [Matrix.mul_assoc]
             _ = rot2Mat θ * (Xᵀ * Y) * (rot2Mat θ)ᵀ := by rw [hQ2]; simp only [Matrix.mul_one, Matrix.mul_assoc]
         rw [h1, Matrix.trace_mul_cycle, hQ2, Matrix.one_mul]
@@ -268,7 +279,7 @@ theorem indefCone_real_matrix_pullback {m : ℕ} (hm : Even m) {r φ : ℝ} (θ 
     simp only [g, ↓reduceIte, deepK22_self, L, mul_pow]; ring
   have hk11 : deepK22 m (g 1) (g 1) = (L : ℝ) * r ^ (2 * m) * Real.sin φ ^ (2 * m) := by
     simp only [g, Fin.one_eq_zero_iff, deepK22_self, L]
-    norm_num; rw [neg_pow, Even.neg_one_pow (even_two_mul m), one_mul, mul_pow]; ring
+    norm_num; rw [mul_pow]; ring
   have hk01 : deepK22 m (g 0) (g 1) = r ^ (2 * m) * deepK22 m (Real.cos φ) (Real.sin φ) := by
     simp only [g, ↓reduceIte, Fin.one_eq_zero_iff, deepK22, Finset.mul_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
@@ -305,7 +316,7 @@ theorem indefCone_real_matrix_pullback {m : ℕ} (hm : Even m) {r φ : ℝ} (θ 
     have hc2 : Real.cos φ ^ L * Real.cos φ ^ m = Real.cos φ ^ (2 * m) * Real.cos φ := by
       dsimp only [L]; rw [← pow_add, ← pow_succ]; congr 1; omega
     have hs2 : Real.sin φ ^ L * Real.sin φ ^ m = Real.sin φ ^ (2 * m) * Real.sin φ := by
-      dsimp only [L]; rw [← pow_mul, ← pow_add, ← pow_succ]; congr 1; omega
+      dsimp only [L]; rw [← pow_add, ← pow_succ]; congr 1; omega
     field_simp [hL_ne, hr_ne, hc_ne, hs_ne]
     have h1' : Real.cos φ ^ (2 * m) * Real.sin φ ^ L * Real.sin φ ^ m * Real.cos φ =
         Real.cos φ ^ L * Real.cos φ ^ m * Real.sin φ * Real.sin φ ^ (2 * m) := by
@@ -315,7 +326,7 @@ theorem indefCone_real_matrix_pullback {m : ℕ} (hm : Even m) {r φ : ℝ} (θ 
         _ = (Real.cos φ ^ (2 * m) * Real.cos φ) * Real.sin φ * Real.sin φ ^ (2 * m) := by ring
         _ = (Real.cos φ ^ L * Real.cos φ ^ m) * Real.sin φ * Real.sin φ ^ (2 * m) := by rw [← hc2]
         _ = Real.cos φ ^ L * Real.cos φ ^ m * Real.sin φ * Real.sin φ ^ (2 * m) := by ring
-    linarith [h1']
+    rw [h1']; ring
   · rw [hpair]; simp only [Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       mul_zero, add_zero, zero_add, hk00, hk11]
     have hr2 : (r ^ L) ^ 2 = r ^ (2 * m) * r ^ 2 := by
@@ -362,7 +373,9 @@ theorem indefCone_curv_l1_and_l2 {r φ : ℝ} (hr : 0 < r) (hφ0 : 0 < φ) (hφp
       Real.sin_pos_of_pos_of_lt_pi (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])
     have htrig : Real.cos x + Real.sin x = Real.sqrt 2 * Real.sin (Real.pi / 4 + x) := by
       rw [Real.sin_add, Real.sin_pi_div_four, Real.cos_pi_div_four]
-      field_simp [hs2]; nlinarith [hs2_sq]
+      field_simp [hs2]; ring_nf; rw [hs2_sq]; ring
+    simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Fin.val_zero, mul_zero,
+      pow_zero, Nat.sub_self, mul_one, Finset.sum_singleton, div_one]
     rw [htrig, mul_pow, hs2_sq, show 2 * (2 * Real.sin (Real.pi / 4 + x) ^ 2) =
       (2 * Real.sin (Real.pi / 4 + x)) ^ 2 by ring, Real.sqrt_sq (by linarith)]
   have hmem : Set.Ioo 0 (Real.pi / 4) ∈ nhds φ := isOpen_Ioo.mem_nhds ⟨hφ0, hφpi⟩
@@ -374,14 +387,14 @@ theorem indefCone_curv_l1_and_l2 {r φ : ℝ} (hr : 0 < r) (hφ0 : 0 < φ) (hφp
     exact (((Real.hasDerivAt_sin (Real.pi / 4 + x)).comp x
       ((hasDerivAt_id x).const_add (Real.pi / 4))).const_mul 2).deriv.trans (by ring)
   have hd2_1 : deriv (deriv (indefConeWarp 0)) φ = -(2 * Real.sin (Real.pi / 4 + φ)) := by
-    rw [hd1_1.deriv_eq]
+    rw [Filter.EventuallyEq.deriv_eq hd1_1]
     exact (((Real.hasDerivAt_cos (Real.pi / 4 + φ)).comp φ
       ((hasDerivAt_id φ).const_add (Real.pi / 4))).const_mul 2).deriv.trans (by ring)
   have hk1 : linkCurv (indefConeWarp 0) φ = 1 := by
     unfold linkCurv; rw [hd2_1, hf1_eq φ hφ0 hφpi]
     have hsp : Real.sin (Real.pi / 4 + φ) ≠ 0 :=
       ne_of_gt (Real.sin_pos_of_pos_of_lt_pi (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos]))
-    field_simp [hsp]
+    field_simp [hsp]; exact div_self (ne_of_gt (Real.sin_pos_of_pos_of_lt_pi (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])))
   have hf2_eq : ∀ x : ℝ, 0 < x → x < Real.pi / 4 → indefConeWarp 1 x = 1 := by
     intro x hx0 hxpi
     unfold indefConeWarp
@@ -389,14 +402,13 @@ theorem indefCone_curv_l1_and_l2 {r φ : ℝ} (hr : 0 < r) (hφ0 : 0 < φ) (hφp
     have hc2_pos : 0 < Real.cos (2 * x) :=
       Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith⟩
     norm_num
-    rw [Real.cos_sq_add_sin_sq x, ← Real.cos_two_mul' x, mul_one, div_self (ne_of_gt hc2_pos),
-      Real.sqrt_one]
+    rw [← Real.cos_two_mul' x, div_self (ne_of_gt hc2_pos), Real.sqrt_one]
   have hd1_2 : ∀ᶠ x in nhds φ, deriv (indefConeWarp 1) x = 0 := by
     filter_upwards [hmem] with x hx
     have hev : indefConeWarp 1 =ᶠ[nhds x] fun _ => (1 : ℝ) :=
       Filter.Eventually.mono (isOpen_Ioo.mem_nhds hx) fun t ht => hf2_eq t ht.1 ht.2
     rw [hev.deriv_eq, deriv_const]
-  have hd2_2 : deriv (deriv (indefConeWarp 1)) φ = 0 := by rw [hd1_2.deriv_eq, deriv_const]
+  have hd2_2 : deriv (deriv (indefConeWarp 1)) φ = 0 := by rw [Filter.EventuallyEq.deriv_eq hd1_2, deriv_const]
   have hk2 : linkCurv (indefConeWarp 1) φ = 0 := by
     unfold linkCurv; rw [hd2_2, hf2_eq φ hφ0 hφpi]; norm_num
   have hcp2 : coneSecCurv 1 r φ = 3 / (2 * r ^ 2) := (cone_curv_l2 hr hφ0 hφpi).2.2.1
@@ -442,7 +454,7 @@ theorem indefCone_curv_l3 {φ : ℝ} (hφ0 : 0 < φ) (hφpi : φ < Real.pi / 4) 
     norm_num
     rw [hdiff3, hsum3, hcos2]
     field_simp [ne_of_gt hdiff_pos, ne_of_gt h2pt_pos]
-    nlinarith [hsq_p]
+    rw [show (Real.cos x + Real.sin x) ^ 2 = 1 + Real.sin (2 * x) from hsq_p]; ring
   set g : ℝ → ℝ := fun s => (2 / 3 : ℝ) * (1 + s) * (2 - s) / (2 + s)
   set g' : ℝ → ℝ := fun s => (2 / 3 : ℝ) * (-s * (4 + s) / (2 + s) ^ 2)
   set g'' : ℝ → ℝ := fun s => (2 / 3 : ℝ) * (-8 / (2 + s) ^ 3)
@@ -450,13 +462,13 @@ theorem indefCone_curv_l3 {φ : ℝ} (hφ0 : 0 < φ) (hφpi : φ < Real.pi / 4) 
     have hnum : HasDerivAt (fun x => (2 / 3 : ℝ) * (1 + x) * (2 - x))
         ((2 / 3 : ℝ) * (1 - 2 * s)) s := by
       refine (((hasDerivAt_id s).const_add 1 |>.const_mul (2 / 3 : ℝ)).mul
-        ((hasDerivAt_id s).const_sub 2)).congr_deriv (by ring)
+        ((hasDerivAt_id s).const_sub 2)).congr_deriv (by dsimp only [id]; ring)
     refine (hnum.div ((hasDerivAt_id s).const_add 2) hs).congr_deriv ?_
-    dsimp only [g']; field_simp [hs]; ring
+    dsimp only [g', id]; field_simp [hs]; ring
   have hg'_d : ∀ s, 2 + s ≠ 0 → HasDerivAt g' (g'' s) s := fun s hs => by
     have hnum : HasDerivAt (fun x => (2 / 3 : ℝ) * (-x * (4 + x)))
         ((2 / 3 : ℝ) * (-4 - 2 * s)) s := by
-      refine (((hasDerivAt_id s).neg.mul ((hasDerivAt_id s).const_add 4)).const_mul (2 / 3 : ℝ)).congr_deriv (by ring)
+      refine (((hasDerivAt_id s).neg.mul ((hasDerivAt_id s).const_add 4)).const_mul (2 / 3 : ℝ)).congr_deriv (by dsimp only [id, Pi.neg_apply]; ring)
     have hden : HasDerivAt (fun x => (2 + x) ^ 2) (2 * (2 + s)) s := by
       simpa using ((hasDerivAt_id s).const_add 2).pow 2
     have hraw : HasDerivAt (fun x => (2 / 3 : ℝ) * (-x * (4 + x)) / (2 + x) ^ 2) _ s :=
@@ -470,18 +482,18 @@ theorem indefCone_curv_l3 {φ : ℝ} (hφ0 : 0 < φ) (hφpi : φ < Real.pi / 4) 
   have hmem : Set.Ioo 0 (Real.pi / 4) ∈ nhds φ := isOpen_Ioo.mem_nhds ⟨hφ0, hφpi⟩
   have hne2 : ∀ x, 2 + Real.sin (2 * x) ≠ 0 := fun x => by linarith [Real.neg_one_le_sin (2 * x)]
   have hg_pos : ∀ x, 0 < x → x < Real.pi / 4 → 0 < g (Real.sin (2 * x)) := fun x hx0 hxpi => by
-    rw [← hwarp x hx0 hxpi]; exact indefConeWarpSq_pos 2 hx0 hxpi
+    dsimp only [g]; rw [← hwarp x hx0 hxpi]; exact indefConeWarpSq_pos 2 hx0 hxpi
   have hd1 : ∀ᶠ x in nhds φ, HasDerivAt (indefConeWarpSq 2)
       (g' (Real.sin (2 * x)) * (2 * Real.cos (2 * x))) x ∧ 0 < indefConeWarpSq 2 x := by
     filter_upwards [hmem] with x hx
     have hev : indefConeWarpSq 2 =ᶠ[nhds x] fun y => g (Real.sin (2 * y)) :=
       Filter.Eventually.mono (isOpen_Ioo.mem_nhds hx) fun y hy => hwarp y hy.1 hy.2
-    exact ⟨((hg_d _ (hne2 x)).comp x (ht_d x)).congr_of_eventuallyEq hev,
+    exact ⟨((hg_d _ (hne2 x)).comp x (ht_d x)).congr_of_eventuallyEq (hev.mono fun _ h => h),
       by rw [hwarp x hx.1 hx.2]; exact hg_pos x hx.1 hx.2⟩
   have hd2 : HasDerivAt (fun x => g' (Real.sin (2 * x)) * (2 * Real.cos (2 * x)))
       (g'' (Real.sin (2 * φ)) * (2 * Real.cos (2 * φ)) ^ 2 +
         g' (Real.sin (2 * φ)) * (-4 * Real.sin (2 * φ))) φ :=
-    (((hg'_d _ (hne2 φ)).comp φ (ht_d φ)).mul (hc_d φ)).congr_deriv (by ring)
+    (((hg'_d _ (hne2 φ)).comp φ (ht_d φ)).mul (hc_d φ)).congr_deriv (by dsimp only [Function.comp_apply]; ring)
   have hklink : linkCurv (indefConeWarp 2) φ = k3m t := by
     have hcongr : linkCurv (indefConeWarp 2) φ = linkCurv (fun x => Real.sqrt (g (Real.sin (2 * x)))) φ := by
       have hev : indefConeWarp 2 =ᶠ[nhds φ] fun x => Real.sqrt (g (Real.sin (2 * x))) :=
@@ -494,7 +506,7 @@ theorem indefCone_curv_l3 {φ : ℝ} (hφ0 : 0 < φ) (hφpi : φ < Real.pi / 4) 
         (g' (Real.sin (2 * x)) * (2 * Real.cos (2 * x))) x ∧ 0 < g (Real.sin (2 * x)) := by
       filter_upwards [hmem] with x hx
       exact ⟨(hg_d _ (hne2 x)).comp x (ht_d x), hg_pos x hx.1 hx.2⟩
-    rw [linkCurv_sqrt_eq hd1'.self_of_nhds.2 hd1' hd2]
+    rw [e24_linkCurv_sqrt hd1'.self_of_nhds.2 hd1' hd2]
     dsimp only [g, g', g'', k3m, t]
     have hc2 : Real.cos (2 * φ) ^ 2 = 1 - Real.sin (2 * φ) ^ 2 := Real.cos_sq' (2 * φ)
     have h1pt : 1 + Real.sin (2 * φ) ≠ 0 := by
@@ -512,7 +524,7 @@ theorem indefCone_curv_l3 {φ : ℝ} (hφ0 : 0 < φ) (hφpi : φ < Real.pi / 4) 
           (((hasDerivAt_const s (32 : ℝ)).sub ((hasDerivAt_id s).const_mul 48)).add
             (hasDerivAt_pow 4 s)).congr_deriv (by ring)
         have hden : HasDerivAt (fun x : ℝ => (4 - x ^ 2) ^ 2) (-4 * s * (4 - s ^ 2)) s :=
-          (((hasDerivAt_const s (4 : ℝ)).sub (hasDerivAt_pow 2 s)).pow 2).congr_deriv (by ring)
+          (((hasDerivAt_const s (4 : ℝ)).sub (hasDerivAt_pow 2 s)).pow 2).congr_deriv (by dsimp only [Pi.sub_apply]; ring)
         exact (hnum.div hden (pow_ne_zero 2 hden_ne)).congr_deriv (by field_simp [hden_ne]; ring)
     have hneg : ∀ s ∈ Set.Ioo (0 : ℝ) 1,
         16 * (s ^ 3 - 9 * s ^ 2 + 8 * s - 12) / (4 - s ^ 2) ^ 3 < 0 :=
@@ -602,7 +614,7 @@ theorem indefCone_curv_l4 {φ : ℝ} (hφ0 : 0 < φ) (hφpi : φ < Real.pi / 4) 
     unfold linkCurv; rw [hev.deriv.deriv_eq, hev.self_of_nhds]
     have hd1' : ∀ᶠ x in nhds φ, HasDerivAt h (h' x) x ∧ 0 < h x :=
       Filter.Eventually.of_forall fun x => ⟨hh_d x, by dsimp only [h]; nlinarith [Real.sin_sq_le_one (2 * x)]⟩
-    rw [linkCurv_sqrt_eq hd1'.self_of_nhds.2 hd1' (hh'_d φ)]
+    rw [e24_linkCurv_sqrt hd1'.self_of_nhds.2 hd1' (hh'_d φ)]
     dsimp only [h, h', h'', k4m, t]
     have hc2 : Real.cos (2 * φ) ^ 2 = 1 - Real.sin (2 * φ) ^ 2 := Real.cos_sq' (2 * φ)
     have h2mt2 : 2 - Real.sin (2 * φ) ^ 2 ≠ 0 := by nlinarith [Real.sin_sq_le_one (2 * φ)]
@@ -611,7 +623,8 @@ theorem indefCone_curv_l4 {φ : ℝ} (hφ0 : 0 < φ) (hφpi : φ < Real.pi / 4) 
     have heq_k4m : ∀ s : ℝ, k4m s = 4 - 8 / (2 - s ^ 2) ^ 2 := fun s => by
       dsimp only [k4m]
       by_cases h0 : 2 - s ^ 2 = 0
-      · simp [h0]
+      · have hs2 : s ^ 2 = 2 := by linarith
+        rw [hs2]; norm_num
       · field_simp [h0]; ring
     intro x hx y hy hxy
     rw [heq_k4m x, heq_k4m y]
@@ -619,7 +632,9 @@ theorem indefCone_curv_l4 {φ : ℝ} (hφ0 : 0 < φ) (hφpi : φ < Real.pi / 4) 
     have hdy : 0 < (2 - y ^ 2) ^ 2 := sq_pos_of_pos (by nlinarith [hy.1, hy.2])
     have hlt : (2 - y ^ 2) ^ 2 < (2 - x ^ 2) ^ 2 := by
       have h1 : 2 - y ^ 2 < 2 - x ^ 2 := by nlinarith [hx.1, hy.1, hxy]
-      nlinarith [hx.2, hy.2, h1]
+      have hxm : 0 ≤ 2 - x ^ 2 := by nlinarith [hx.1, hx.2]
+      have hym : 0 ≤ 2 - y ^ 2 := by nlinarith [hy.1, hy.2]
+      nlinarith [h1, hxm, hym]
     linarith [div_lt_div_of_pos_left (by norm_num : (0 : ℝ) < 8) hdy hlt]
   have hz1 : k4m (Real.sqrt (2 - 2 * Real.sqrt 6 / 3)) = 1 := by
     have h6_sq : Real.sqrt 6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
@@ -628,7 +643,8 @@ theorem indefCone_curv_l4 {φ : ℝ} (hφ0 : 0 < φ) (hφpi : φ < Real.pi / 4) 
     rw [Real.sq_sqrt hnn]
     have hden_ne : 2 - (2 - 2 * Real.sqrt 6 / 3) ≠ 0 := by
       have : 0 < Real.sqrt 6 := Real.sqrt_pos.mpr (by norm_num); linarith
-    field_simp [hden_ne]; nlinarith [h6_sq]
+    have h6_4 : Real.sqrt 6 ^ 4 = 36 := by rw [show (4 : ℕ) = 2 * 2 by rfl, pow_mul, h6_sq]; norm_num
+    field_simp [hden_ne]; ring_nf; rw [h6_sq]; norm_num
   have hz0 : k4m (Real.sqrt (2 - Real.sqrt 2)) = 0 := by
     have h2_sq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
     have hnn : 0 ≤ 2 - Real.sqrt 2 := by nlinarith [h2_sq, Real.sqrt_nonneg 2]
@@ -636,7 +652,7 @@ theorem indefCone_curv_l4 {φ : ℝ} (hφ0 : 0 < φ) (hφpi : φ < Real.pi / 4) 
     rw [Real.sq_sqrt hnn]
     have hden_ne : 2 - (2 - Real.sqrt 2) ≠ 0 := by
       have : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num); linarith
-    field_simp [hden_ne]; nlinarith [h2_sq]
+    field_simp [hden_ne]; ring_nf; rw [h2_sq]; norm_num
   exact ⟨hwarp φ hφ0 hφpi, hklink, hk4m_anti, by dsimp only [k4m]; norm_num,
     by dsimp only [k4m]; norm_num, hz1, hz0⟩
 
@@ -711,10 +727,10 @@ lemma linkCurv_mul_identity {f h p : ℝ → ℝ} {φ : ℝ}
   have hd1_p : ∀ᶠ x in nhds φ, deriv p x = deriv f x * h x + f x * deriv h x := by
     filter_upwards [hf_ev, hh_ev, hp_eq.eventually_nhds] with x hfx hhx hpeq
     have hdp : p =ᶠ[nhds x] fun y => f y * h y := hpeq.mono fun y hy => hy.symm
-    rw [hdp.deriv_eq, (hfx.1.hasDerivAt.mul hhx.1.hasDerivAt).deriv]
+    rw [hdp.deriv_eq]; exact (hfx.1.hasDerivAt.mul hhx.1.hasDerivAt).deriv
   have hd2_p : deriv (deriv p) φ =
       deriv (deriv f) φ * h φ + 2 * deriv f φ * deriv h φ + f φ * deriv (deriv h) φ := by
-    rw [hd1_p.deriv_eq]
+    rw [Filter.EventuallyEq.deriv_eq hd1_p]
     have h1 := hf2.hasDerivAt.mul hh_ev.self_of_nhds.1.hasDerivAt
     have h2 := hf_ev.self_of_nhds.1.hasDerivAt.mul hh2.hasDerivAt
     exact (h1.add h2).deriv.trans (by ring)
@@ -771,12 +787,15 @@ private lemma e24_tendsto_div_cube {f f' f'' : ℝ → ℝ} {d3 : ℝ}
     rcases Metric.mem_nhds_iff.mp (hdg1.and hdg2) with ⟨δ₁, hδ₁, hsub₁⟩
     rcases Metric.tendsto_nhdsWithin_nhds.mp hslope (η / 2) (by linarith) with ⟨δ₂, hδ₂, hsub₂⟩
     refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun ε hε0 hεlt => ?_⟩
-    have hεδ : ε < min δ₁ δ₂ := by simpa [Real.dist_eq, abs_of_pos hε0] using hεlt
+    have hε0' : 0 < ε := hε0
+    have hεδ : ε < min δ₁ δ₂ := by
+      have h1 := lt_min hεlt.1 hεlt.2
+      rw [Real.dist_eq, sub_zero, abs_of_pos hε0'] at h1; exact h1
     set ε' := (ε + min δ₁ δ₂) / 2
     have hε_lt : ε < ε' := by linarith
     have hε'_lt : ε' < min δ₁ δ₂ := by linarith
     have hgb2 : ∀ x ∈ Set.Ioo (0 : ℝ) (min δ₁ δ₂), |g'' x| ≤ (η / 2) * x ^ 1 := fun x hx => by
-      have hres := hsub₂ hx.1 (by rw [Real.dist_eq, sub_zero, abs_of_pos hx.1]; exact lt_of_lt_of_le hx.2 (min_le_right _ _))
+      have hres := hsub₂ hx.1 (by rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos hx.1]; exact lt_of_lt_of_le hx.2 (min_le_right _ _))
       rw [Real.dist_eq, sub_zero, abs_div, abs_of_pos hx.1, div_lt_iff₀ hx.1] at hres
       simpa [pow_one] using le_of_lt hres
     have hgb1 : ∀ x ∈ Set.Ioo (0 : ℝ) ε', |g' x| ≤ (η / 2) * x ^ 2 := fun x hx =>
@@ -811,16 +830,19 @@ private lemma e24_tendsto_div_sq {f f' : ℝ → ℝ} {d2 : ℝ}
     rcases Metric.mem_nhds_iff.mp hdg with ⟨δ₁, hδ₁, hsub₁⟩
     rcases Metric.tendsto_nhdsWithin_nhds.mp hslope (η / 2) (by linarith) with ⟨δ₂, hδ₂, hsub₂⟩
     refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun ε hε0 hεlt => ?_⟩
-    have hεδ : ε < min δ₁ δ₂ := by simpa [Real.dist_eq, abs_of_pos hε0] using hεlt
+    have hε0' : 0 < ε := hε0
+    have hεδ : ε < min δ₁ δ₂ := by
+      have h1 := lt_min hεlt.1 hεlt.2
+      rw [Real.dist_eq, sub_zero, abs_of_pos hε0'] at h1; exact h1
     set ε' := (ε + min δ₁ δ₂) / 2
     have hgb1 : ∀ x ∈ Set.Ioo (0 : ℝ) ε', |g' x| ≤ (η / 2) * x ^ 1 := fun x hx => by
-      have hres := hsub₂ hx.1 (by rw [Real.dist_eq, sub_zero, abs_of_pos hx.1]; exact lt_of_lt_of_le (lt_trans hx.2 (by linarith)) (min_le_right _ _))
+      have hres := hsub₂ hx.1 (by rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos hx.1]; exact lt_of_lt_of_le (lt_trans hx.2 (by linarith)) (min_le_right _ _))
       rw [Real.dist_eq, sub_zero, abs_div, abs_of_pos hx.1, div_lt_iff₀ hx.1] at hres
       simpa [pow_one] using le_of_lt hres
     have hgb0 : |g ε| ≤ (η / 2) * ε ^ 2 :=
       e24_abs_le_of_deriv_bound (by simp [g, hf0])
-        (fun y hy => hsub₁ (by rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_nonneg hy.1]; exact lt_of_lt_of_le (lt_of_le_of_lt hy.2 (by linarith)) (min_le_left _ _)))
-        hgb1 hε0 (by linarith)
+        (fun y hy => hsub₁ (by rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_nonneg hy.1]; exact lt_of_lt_of_le (lt_of_le_of_lt hy.2 (show ε' < min δ₁ δ₂ by linarith)) (min_le_left _ _)))
+        hgb1 hε0' (show ε < ε' by linarith)
     have hp2 : 0 < ε ^ 2 := pow_pos hε0 2
     rw [Real.dist_eq, sub_zero, abs_div, abs_of_pos hp2, div_lt_iff₀ hp2]; nlinarith
   have hf' := hg_zero.add (tendsto_const_nhds (x := d2 / 2))
@@ -914,7 +936,7 @@ theorem indefCone_universal_anti_scalar_duality (m : ℕ) :
     have hnum := ((hab_d ε).pow m).const_mul (4 * L)
     have hden : HasDerivAt (fun x => D x ^ 2) (2 * D ε * D' ε) ε := by
       simpa [mul_comm, mul_assoc] using (hD_d ε).pow 2
-    exact (hnum.div hden (pow_ne_zero 2 hDe)).congr_deriv (by dsimp only [q'']; field_simp [hDe]; try ring)
+    exact (hnum.div hden (pow_ne_zero 2 hDe)).congr_deriv (by dsimp only [q'', Pi.pow_apply]; field_simp [hDe]; ring)
   have ha0 : a 0 = 1 := by simp [a]
   have hb0 : b 0 = 1 := by simp [b]
   have hD0 : D 0 = 2 := by simp [D, ha0, hb0]; norm_num
@@ -938,12 +960,12 @@ theorem indefCone_universal_anti_scalar_duality (m : ℕ) :
         (((m : ℝ) * (a x * b x) ^ (m - 1) * (-2 * s2 x)) * D x - 2 * (a x * b x) ^ m * D' x))
         (4 * L * (-8 * (m : ℝ) - 4 * L * ((m : ℝ) - 1))) 0 :=
       (((hu_d0.mul (hD_d 0)).sub ((hv_d0.const_mul 2).mul hD'_d0)).const_mul (4 * L)).congr_deriv
-        (by simp [s2, ha0, hb0, hD0, hD'0]; ring)
+        (by dsimp only [s2, ha0, hb0, hD0, hD'0]; simp [s2, ha0, hb0, hD0, hD'0]; ring)
     have hden_d0 : HasDerivAt (fun x => D x ^ 3) 0 0 :=
       ((hD_d 0).pow 3).congr_deriv (by simp [hD'0])
     have hraw := hnum_d0.div hden_d0 (by rw [hD0]; norm_num)
     refine hraw.congr_deriv ?_
-    rw [hD0]; have hLm : (m : ℝ) = L - 1 := by simp [L, n]; ring
+    rw [hD0]; have hLm : (m : ℝ) = L - 1 := by dsimp only [L]; push_cast; ring
     rw [hLm]; ring
   -- Taylor limits for `s2` and `q`
   have hq_o1 : Filter.Tendsto (fun ε => q ε / ε) (nhdsWithin 0 (Set.Ioi 0)) (nhds L) :=
@@ -955,14 +977,14 @@ theorem indefCone_universal_anti_scalar_duality (m : ℕ) :
       (hD_ev.mono fun x hx => ((hq_d x hx).sub ((hasDerivAt_id x).const_mul L)).congr_deriv (by ring))
       (hD_ev.mono fun x hx => ((hq'_d x hx).sub (hasDerivAt_const x L)).congr_deriv (by ring))
       hq''_d0
-    exact h.congr fun x => rfl
+    rw [show 2 * L * (2 - L ^ 2) / 6 = L * (2 - L ^ 2) / 3 by ring] at h; exact h
   have hq'_o2 : Filter.Tendsto (fun ε => (q' ε - L) / ε ^ 2) (nhdsWithin 0 (Set.Ioi 0))
       (nhds (L * (2 - L ^ 2))) := by
     have h := e24_tendsto_div_sq (f := fun x => q' x - L) (f' := q'')
       (by simp [hq'0]) hq''0
       (hD_ev.mono fun x hx => ((hq'_d x hx).sub (hasDerivAt_const x L)).congr_deriv (by ring))
       hq''_d0
-    exact h.congr fun x => rfl
+    rw [show 2 * L * (2 - L ^ 2) / 2 = L * (2 - L ^ 2) by ring] at h; exact h
   have hs2_o1 : Filter.Tendsto (fun ε => s2 ε / ε) (nhdsWithin 0 (Set.Ioi 0)) (nhds 2) :=
     e24_tendsto_div_id (by simp [s2]) ((hs2_d 0).congr_deriv (by simp [c2]))
   have hs2_o3 : Filter.Tendsto (fun ε => (s2 ε - 2 * ε) / ε ^ 3) (nhdsWithin 0 (Set.Ioi 0))
@@ -972,22 +994,22 @@ theorem indefCone_universal_anti_scalar_duality (m : ℕ) :
       (Filter.Eventually.of_forall fun x => ((hs2_d x).sub ((hasDerivAt_id x).const_mul 2)).congr_deriv (by ring))
       (Filter.Eventually.of_forall fun x => (((hc2_d x).const_mul 2).sub (hasDerivAt_const x 2)).congr_deriv (by ring))
       (((hs2_d 0).const_mul (-4)).congr_deriv (by simp [c2]; ring))
-    exact h.congr fun x => rfl
+    rw [show (-8 : ℝ) / 6 = -(4 / 3 : ℝ) by norm_num] at h; exact h
   have hc2_o2 : Filter.Tendsto (fun ε => (c2 ε - 1) / ε ^ 2) (nhdsWithin 0 (Set.Ioi 0)) (nhds (-2)) := by
     have h := e24_tendsto_div_sq (f := fun x => c2 x - 1) (f' := fun x => -2 * s2 x)
       (by simp [c2]) (by simp [s2])
       (Filter.Eventually.of_forall fun x => ((hc2_d x).sub (hasDerivAt_const x 1)).congr_deriv (by ring))
       (((hs2_d 0).const_mul (-2)).congr_deriv (by simp [c2]; ring))
-    exact h.congr fun x => rfl
+    rw [show (-4 : ℝ) / 2 = (-2 : ℝ) by norm_num] at h; exact h
   -- Compute `(h'/h) / ε → (L² - 4) / 3` and `ε * (f'/f) → 1`, where `f * h = (2/L) sin(2ε)`!
   have hlog_h_lim : Filter.Tendsto
       (fun ε => (2 * q ε * c2 ε - s2 ε * q' ε) / (2 * s2 ε * q ε * ε))
       (nhdsWithin 0 (Set.Ioi 0)) (nhds ((L ^ 2 - 4) / 3)) := by
     have hnum_lim : Filter.Tendsto
-        (fun ε => (2 * q ε * c2 ε - s2 ε * q' ε) / ε ^ 4)
+        (fun ε => (2 * q ε * c2 ε - s2 ε * q' ε) / ε ^ 3)
         (nhdsWithin 0 (Set.Ioi 0)) (nhds (4 * L * (L ^ 2 - 4) / 3)) := by
       have hid : ∀ ε : ℝ, ε ≠ 0 →
-          (2 * q ε * c2 ε - s2 ε * q' ε) / ε ^ 4 =
+          (2 * q ε * c2 ε - s2 ε * q' ε) / ε ^ 3 =
           2 * ((q ε - L * ε) / ε ^ 3) * c2 ε + 2 * L * ((c2 ε - 1) / ε ^ 2) -
           ((s2 ε - 2 * ε) / ε ^ 3) * q' ε - 2 * ((q' ε - L) / ε ^ 2) := fun ε hε => by
         field_simp [hε]; ring
@@ -1009,7 +1031,7 @@ theorem indefCone_universal_anti_scalar_duality (m : ℕ) :
     have hdiv := hnum_lim.div hden_lim (by positivity)
     rw [show 4 * L * (L ^ 2 - 4) / 3 / (4 * L) = (L ^ 2 - 4) / 3 by field_simp [hL_ne]] at hdiv
     exact hdiv.congr' (Filter.Eventually.mono self_mem_nhdsWithin fun ε hε => by
-      have hεne : ε ≠ 0 := ne_of_gt hε; field_simp [hεne]; ring)
+      have hεne : ε ≠ 0 := ne_of_gt hε; dsimp only; field_simp [hεne]; ring)
   have hlog_f_lim : Filter.Tendsto
       (fun ε => ε * (2 * q ε * c2 ε + s2 ε * q' ε) / (2 * s2 ε * q ε))
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 1) := by
@@ -1022,7 +1044,7 @@ theorem indefCone_universal_anti_scalar_duality (m : ℕ) :
     have hdiv := hnum.div hden (by positivity)
     rw [show (2 * L * 1 + 2 * L) / (2 * 2 * L) = 1 by field_simp [hL_ne]; ring] at hdiv
     exact hdiv.congr' (Filter.Eventually.mono self_mem_nhdsWithin fun ε hε => by
-      have hεne : ε ≠ 0 := ne_of_gt hε; field_simp [hεne]; ring)
+      have hεne : ε ≠ 0 := ne_of_gt hε; dsimp only; field_simp [hεne]; ring)
   -- Apply `linkCurv_mul_identity` on `φ = π/4 - ε` as `ε → 0⁺`!
   have hprod_ev : ∀ᶠ ε in nhdsWithin (0 : ℝ) (Set.Ioi 0),
       linkCurv (indefConeWarp m) (Real.pi / 4 - ε) =
@@ -1054,7 +1076,7 @@ theorem indefCone_universal_anti_scalar_duality (m : ℕ) :
             (Real.cos x ^ n + Real.sin x ^ n) := by
           rwa [← coneWarpSq_eq_cos_two_mul m hx.1 hx.2]
         refine (Real.contDiffAt_sqrt (ne_of_gt hsqp)).comp x ?_
-        exact (((contDiffAt_const.mul (Real.contDiff_cos.contDiffAt.comp x (contDiffAt_const.mul contDiffAt_id))).mul
+        exact ((((contDiffAt_const (c := 2 / L)).mul ((Real.contDiff_cos.contDiffAt.comp x ((contDiffAt_const (c := (2 : ℝ))).mul contDiffAt_id)))).mul
           ((Real.contDiff_cos.contDiffAt.pow n).sub (Real.contDiff_sin.contDiffAt.pow n))).div
           ((Real.contDiff_cos.contDiffAt.pow n).add (Real.contDiff_sin.contDiffAt.pow n)) hdp)
       exact ⟨((hcd.congr_of_eventuallyEq hev).differentiableAt (by norm_num)), ne_of_gt (Real.sqrt_pos.mpr hc2_p)⟩
@@ -1066,7 +1088,7 @@ theorem indefCone_universal_anti_scalar_duality (m : ℕ) :
           (Real.cos φ ^ n + Real.sin φ ^ n) := by rwa [← coneWarpSq_eq_cos_two_mul m hφ0 hφpi]
       have hcd : ContDiffAt ℝ 2 (coneWarp m) φ :=
         ((Real.contDiffAt_sqrt (ne_of_gt hsqp)).comp φ
-          (((contDiffAt_const.mul (Real.contDiff_cos.contDiffAt.comp φ (contDiffAt_const.mul contDiffAt_id))).mul
+          ((((contDiffAt_const (c := 2 / L)).mul ((Real.contDiff_cos.contDiffAt.comp φ ((contDiffAt_const (c := (2 : ℝ))).mul contDiffAt_id)))).mul
             ((Real.contDiff_cos.contDiffAt.pow n).sub (Real.contDiff_sin.contDiffAt.pow n))).div
             ((Real.contDiff_cos.contDiffAt.pow n).add (Real.contDiff_sin.contDiffAt.pow n)) hdp)).congr_of_eventuallyEq
           (Filter.Eventually.mono hmem_φ fun t ht => by unfold coneWarp; rw [coneWarpSq_eq_cos_two_mul m ht.1 ht.2])
@@ -1169,8 +1191,9 @@ theorem indefCone_universal_anti_scalar_duality (m : ℕ) :
   have hsub_tendsto : Filter.Tendsto (fun ε : ℝ => Real.pi / 4 - ε)
       (nhdsWithin 0 (Set.Ioi 0)) (nhdsWithin (Real.pi / 4) (Set.Iio (Real.pi / 4))) := by
     refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
-    · simpa using (tendsto_const_nhds (x := Real.pi / 4)).sub
-        (continuous_id.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
+    · have h0 : Filter.Tendsto (fun ε : ℝ => ε) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) :=
+        continuous_id.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+      simpa using (tendsto_const_nhds (x := Real.pi / 4)).sub h0
     · filter_upwards [self_mem_nhdsWithin] with ε hε; change Real.pi / 4 - ε < Real.pi / 4; linarith [hε]
   have hkplus_lim := (cone_linkCurv_scalar_limit m).1.comp hsub_tendsto
   have hcomb_lim : Filter.Tendsto (fun ε => linkCurv (indefConeWarp m) (Real.pi / 4 - ε))
@@ -1184,13 +1207,14 @@ theorem indefCone_universal_anti_scalar_duality (m : ℕ) :
     have hmap : Filter.Tendsto (fun φ : ℝ => Real.pi / 4 - φ)
         (nhdsWithin (Real.pi / 4) (Set.Iio (Real.pi / 4))) (nhdsWithin 0 (Set.Ioi 0)) := by
       refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
-      · simpa using (tendsto_const_nhds (x := Real.pi / 4)).sub
-          (continuous_id.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
+      · have h0 : Filter.Tendsto (fun φ : ℝ => φ) (nhdsWithin (Real.pi / 4) (Set.Iio (Real.pi / 4))) (nhds (Real.pi / 4)) :=
+          continuous_id.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+        simpa using (tendsto_const_nhds (x := Real.pi / 4)).sub h0
       · filter_upwards [self_mem_nhdsWithin] with φ hφ; change 0 < Real.pi / 4 - φ; linarith [hφ]
     exact (hcomb_lim.comp hmap).congr fun φ => by dsimp only [Function.comp_apply]; congr 1; ring
   refine ⟨hlim_final, fun hm1 => ?_⟩
   have hL2_ne : L ^ 2 - 1 ≠ 0 := by
-    have hL2 : (2 : ℝ) ≤ L := by exact_mod_cast (by omega : 2 ≤ m + 1)
+    have hL2 : (2 : ℝ) ≤ L := by dsimp only [L]; exact_mod_cast (by omega : 2 ≤ m + 1)
     nlinarith
   field_simp [hL2_ne]; ring
 
@@ -1262,13 +1286,13 @@ theorem indefCone_rank1_limit_and_sign_flip {m : ℕ} (hm : 2 ≤ m) {r : ℝ} (
         (2 * (Real.cos x ^ n - Real.sin x ^ n) *
           (-(L : ℝ) * Real.cos x ^ m * Real.sin x - (L : ℝ) * Real.sin x ^ m * Real.cos x)) x := by
       simpa [mul_comm, mul_assoc] using (hD_d x).pow 2
-    exact (hnum.div hden (pow_ne_zero 2 hde)).congr_deriv (by dsimp only [q'']; field_simp [hde]; ring)
+    exact (hnum.div hden (pow_ne_zero 2 hde)).congr_deriv (by dsimp only [q'', Pi.pow_apply]; field_simp [hde]; ring)
   have hh_d : ∀ x, Real.cos x ^ n - Real.sin x ^ n ≠ 0 → HasDerivAt h (h' x) x := fun x hde => by
     have hc2 : HasDerivAt (fun t => Real.cos (2 * t)) (-2 * Real.sin (2 * x)) x :=
       ((Real.hasDerivAt_cos (2 * x)).comp x ((hasDerivAt_id x).const_mul 2)).congr_deriv (by ring)
     refine (((hc2.mul (hq_d x hde)).const_mul (2 / L)).congr_of_eventuallyEq
       (Filter.Eventually.of_forall fun t => by dsimp only [h, q, indefConeWarpSqSmooth, L, n]; ring)).congr_deriv
-      (by dsimp only [h']; ring)
+      (by dsimp only [h'])
   have hh'_d : ∀ x, Real.cos x ^ n - Real.sin x ^ n ≠ 0 → HasDerivAt h' (h'' x) x := fun x hde => by
     have hs2 : HasDerivAt (fun t => Real.sin (2 * t)) (2 * Real.cos (2 * x)) x :=
       ((Real.hasDerivAt_sin (2 * x)).comp x ((hasDerivAt_id x).const_mul 2)).congr_deriv (by ring)
@@ -1286,7 +1310,7 @@ theorem indefCone_rank1_limit_and_sign_flip {m : ℕ} (hm : 2 ≤ m) {r : ℝ} (
       Filter.Eventually.mono hmem fun x hx =>
         ⟨hh_d x (hden_ne x ⟨by linarith [hx.1, Real.pi_pos], hx.2⟩),
           by rw [show h x = indefConeWarpSq m x from (indefConeWarpSq_eq_cos_two_mul m hx.1 hx.2).symm]; exact indefConeWarpSq_pos m hx.1 hx.2⟩
-    exact linkCurv_sqrt_eq hd1.self_of_nhds.2 hd1 (hh'_d φ (hden_ne φ ⟨by linarith [hφ.1, Real.pi_pos], hφ.2⟩))
+    exact e24_linkCurv_sqrt hd1.self_of_nhds.2 hd1 (hh'_d φ (hden_ne φ ⟨by linarith [hφ.1, Real.pi_pos], hφ.2⟩))
   have hm0 : m ≠ 0 := by omega
   have hm1 : m - 1 ≠ 0 := by omega
   have hL0 : n ≠ 0 := by omega
@@ -1327,14 +1351,14 @@ theorem indefCone_rank1_limit_and_sign_flip {m : ℕ} (hm : 2 ≤ m) {r : ℝ} (
   -- Universal sign flip via IVT between `φ₁` near `0⁺` (`K_link > 1`) and `φ₂` near `(π/4)⁻` (`K_link < 1`)
   have hlim2 := (indefCone_universal_anti_scalar_duality m).1
   have hanti_lt1 : (4 - L ^ 2) / 3 < 1 := by
-    have : (3 : ℝ) ≤ L := by exact_mod_cast (by omega : 3 ≤ m + 1)
+    have : (3 : ℝ) ≤ L := by dsimp only [L]; exact_mod_cast (by omega : 3 ≤ m + 1)
     nlinarith
   have hev1 : ∀ᶠ φ in nhdsWithin (0 : ℝ) (Set.Ioi 0), φ ∈ Set.Ioo (0 : ℝ) (Real.pi / 4) ∧ 1 < linkCurv (indefConeWarp m) φ :=
     Filter.Eventually.and (inter_mem_nhdsWithin _ (isOpen_Iio.mem_nhds (by positivity : (0 : ℝ) < Real.pi / 4)))
       (hlim1.eventually (Ioi_mem_nhds (by norm_num : (1 : ℝ) < 2)))
   have hev2 : ∀ᶠ φ in nhdsWithin (Real.pi / 4) (Set.Iio (Real.pi / 4)),
       φ ∈ Set.Ioo (0 : ℝ) (Real.pi / 4) ∧ linkCurv (indefConeWarp m) φ < 1 :=
-    Filter.Eventually.and (inter_mem_nhdsWithin _ (isOpen_Ioi.mem_nhds (by positivity : (0 : ℝ) < Real.pi / 4)))
+    Filter.Eventually.and (inter_mem_nhdsWithin _ (isOpen_Ioi.mem_nhds (by positivity : (0 : ℝ) < Real.pi / 4)) |> fun hm => by simpa [Set.inter_comm] using hm)
       (hlim2.eventually (Iio_mem_nhds hanti_lt1))
   rcases (Filter.Eventually.exists hev1) with ⟨φ₁, hφ₁_mem, hφ₁_gt⟩
   have hev2' : ∀ᶠ φ in nhdsWithin (Real.pi / 4) (Set.Iio (Real.pi / 4)),
@@ -1431,7 +1455,7 @@ theorem boundary_layer_soliton_laws :
     have hsinh2 : Real.sinh (2 * s) = 2 * Real.sinh s * Real.cosh s := Real.sinh_two_mul s
     have hcosh2 : Real.cosh (2 * s) = Real.cosh s ^ 2 + Real.sinh s ^ 2 := by
       rw [Real.cosh_eq, Real.sinh_eq, Real.cosh_eq, show (2 : ℝ) * s = s + s by ring,
-        Real.exp_add, Real.exp_neg, Real.exp_add]; ring
+        show -(s + s) = (-s) + (-s) by ring, Real.exp_add, Real.exp_add]; ring
     -- Positive soliton curvature
     have hKp : linkCurv (fun t => Real.sqrt (t * Real.tanh t)) s = solitonKPlus s := by
       set g : ℝ → ℝ := fun t => t * Real.tanh t
@@ -1442,19 +1466,19 @@ theorem boundary_layer_soliton_laws :
         exact ((e24_hasDerivAt_sinh t).div (e24_hasDerivAt_cosh t) (ne_of_gt (Real.cosh_pos t))).congr_deriv
           (by rw [show Real.cosh t * Real.cosh t - Real.sinh t * Real.sinh t = 1 by nlinarith [Real.cosh_sq_sub_sinh_sq t]])
       have hg_d : ∀ t : ℝ, HasDerivAt g (g' t) t := fun t =>
-        ((hasDerivAt_id t).mul (hth_d t)).congr_deriv (by dsimp only [g']; ring)
+        ((hasDerivAt_id t).mul (hth_d t)).congr_deriv (by dsimp only [g', id]; ring)
       have hg'_d : HasDerivAt g' (g'' s) s := by
         have h2 : HasDerivAt (fun t => t / Real.cosh t ^ 2)
             (1 / Real.cosh s ^ 2 - 2 * s * Real.sinh s / Real.cosh s ^ 3) s :=
           ((hasDerivAt_id s).div ((e24_hasDerivAt_cosh s).pow 2) (pow_ne_zero 2 hch_ne)).congr_deriv
-            (by field_simp [hch_ne]; ring)
+            (by dsimp only [id, Pi.pow_apply]; field_simp [hch_ne]; ring)
         exact ((hth_d s).add h2).congr_deriv (by dsimp only [g'']; ring)
       have hd1 : ∀ᶠ t in nhds s, HasDerivAt g (g' t) t ∧ 0 < g t := by
         filter_upwards [isOpen_Ioi.mem_nhds hs] with t ht
         refine ⟨hg_d t, mul_pos ht ?_⟩
         rw [Real.tanh_eq_sinh_div_cosh]
         exact div_pos (lt_trans ht (hsinh_gt t ht)) (Real.cosh_pos t)
-      rw [linkCurv_sqrt_eq hd1.self_of_nhds.2 hd1 hg'_d]
+      rw [e24_linkCurv_sqrt hd1.self_of_nhds.2 hd1 hg'_d]
       dsimp only [g, g', g'', solitonKPlus]
       rw [Real.tanh_eq_sinh_div_cosh, hsinh2, hcosh2]
       field_simp [ne_of_gt hs, hch_ne, hsh1_ne]
@@ -1469,7 +1493,7 @@ theorem boundary_layer_soliton_laws :
       set h'' : ℝ → ℝ := fun t => -2 / Real.sinh t ^ 2 + 2 * t * Real.cosh t / Real.sinh t ^ 3
       have hhev : (fun t => Real.sqrt (cothScaled t)) =ᶠ[nhds s] fun t => Real.sqrt (h t) :=
         Filter.Eventually.mono (isOpen_Ioi.mem_nhds hs) fun t ht => by
-          rw [cothScaled_of_ne (ne_of_gt ht)]; dsimp only [h]; congr 1
+          dsimp only; rw [cothScaled_of_ne (ne_of_gt ht)]; dsimp only [h]; congr 1
           rw [Real.tanh_eq_sinh_div_cosh]; field_simp [ne_of_gt (Real.cosh_pos t), ne_of_gt (lt_trans ht (hsinh_gt t ht))]
       unfold linkCurv; rw [hhev.deriv.deriv_eq, hhev.self_of_nhds]
       have hcth_d : ∀ t : ℝ, 0 < t → HasDerivAt (fun y => Real.cosh y / Real.sinh y) (-(1 / Real.sinh t ^ 2)) t :=
@@ -1478,17 +1502,17 @@ theorem boundary_layer_soliton_laws :
           exact ((e24_hasDerivAt_cosh t).div (e24_hasDerivAt_sinh t) hst).congr_deriv
             (by rw [show Real.sinh t * Real.sinh t - Real.cosh t * Real.cosh t = -1 by nlinarith [Real.cosh_sq_sub_sinh_sq t]]; ring)
       have hh_d : ∀ t : ℝ, 0 < t → HasDerivAt h (h' t) t := fun t ht =>
-        ((hasDerivAt_id t).mul (hcth_d t ht)).congr_deriv (by dsimp only [h']; ring)
+        ((hasDerivAt_id t).mul (hcth_d t ht)).congr_deriv (by dsimp only [h', id]; ring)
       have hh'_d : HasDerivAt h' (h'' s) s := by
         have h2 : HasDerivAt (fun t => t / Real.sinh t ^ 2)
             (1 / Real.sinh s ^ 2 - 2 * s * Real.cosh s / Real.sinh s ^ 3) s :=
           ((hasDerivAt_id s).div ((e24_hasDerivAt_sinh s).pow 2) (pow_ne_zero 2 hsh1_ne)).congr_deriv
-            (by field_simp [hsh1_ne]; ring)
+            (by dsimp only [id, Pi.pow_apply]; field_simp [hsh1_ne]; ring)
         exact ((hcth_d s hs).sub h2).congr_deriv (by dsimp only [h'']; ring)
       have hd1 : ∀ᶠ t in nhds s, HasDerivAt h (h' t) t ∧ 0 < h t :=
         Filter.Eventually.mono (isOpen_Ioi.mem_nhds hs) fun t ht =>
           ⟨hh_d t ht, mul_pos ht (div_pos (Real.cosh_pos t) (lt_trans ht (hsinh_gt t ht)))⟩
-      rw [linkCurv_sqrt_eq hd1.self_of_nhds.2 hd1 hh'_d]
+      rw [e24_linkCurv_sqrt hd1.self_of_nhds.2 hd1 hh'_d]
       dsimp only [h, h', h'', solitonKMinus]
       rw [hsinh2, hcosh2]
       field_simp [ne_of_gt hs, hch_ne, hsh1_ne]
@@ -1504,13 +1528,13 @@ theorem boundary_layer_soliton_laws :
         pow_lt_pow_left₀ (hsinh_gt (2 * s) (by linarith)) (by linarith) two_ne_zero
       have h1 : 2 / Real.sinh (2 * s) ^ 2 < 2 / (2 * s) ^ 2 :=
         div_lt_div_of_pos_left (by norm_num) (by positivity) hlt
-      have h2 : 2 / (2 * s) ^ 2 = 1 / (2 * s ^ 2) := by field_simp [ne_of_gt hs]; ring
+      have h2 : 2 / (2 * s) ^ 2 = 1 / (2 * s ^ 2) := by field_simp [ne_of_gt hs]
       linarith
     exact ⟨hKp, hKm, hsum, hsum_pos⟩
   -- Origin limits via Taylor of `sinh(2s)` and `cosh(2s)`
   have hsh_lim : Filter.Tendsto (fun s : ℝ => (Real.sinh (2 * s) - 2 * s) / s ^ 3)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds (4 / 3 : ℝ)) :=
-    e24_tendsto_div_cube (f := fun x => Real.sinh (2 * x) - 2 * x)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (4 / 3 : ℝ)) := by
+    have h := e24_tendsto_div_cube (f := fun x => Real.sinh (2 * x) - 2 * x)
       (f' := fun x => 2 * Real.cosh (2 * x) - 2) (f'' := fun x => 4 * Real.sinh (2 * x))
       (by simp) (by simp) (by simp)
       (Filter.Eventually.of_forall fun x =>
@@ -1520,22 +1544,22 @@ theorem boundary_layer_soliton_laws :
         ((((e24_hasDerivAt_cosh (2 * x)).comp x ((hasDerivAt_id x).const_mul 2)).const_mul 2).sub
           (hasDerivAt_const x 2)).congr_deriv (by ring))
       ((((e24_hasDerivAt_sinh (2 * 0)).comp 0 ((hasDerivAt_id 0).const_mul 2)).const_mul 4).congr_deriv
-        (by simp; ring))
-      |>.congr (fun _ => rfl)
+        (by simp; norm_num))
+    rw [show (8 : ℝ) / 6 = 4 / 3 by norm_num] at h; exact h
   have hsh_o1 : Filter.Tendsto (fun s : ℝ => Real.sinh (2 * s) / s)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 2) :=
     e24_tendsto_div_id (by simp)
-      (((e24_hasDerivAt_sinh (2 * 0)).comp 0 ((hasDerivAt_id 0).const_mul 2)).congr_deriv (by simp))
+      (((e24_hasDerivAt_sinh (2 * 0)).comp 0 ((hasDerivAt_id 0).const_mul 2)).congr_deriv (by simp; norm_num))
   have hch_o2 : Filter.Tendsto (fun s : ℝ => (Real.cosh (2 * s) - 1) / s ^ 2)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds 2) :=
-    e24_tendsto_div_sq (f := fun x => Real.cosh (2 * x) - 1) (f' := fun x => 2 * Real.sinh (2 * x))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds 2) := by
+    have h := e24_tendsto_div_sq (f := fun x => Real.cosh (2 * x) - 1) (f' := fun x => 2 * Real.sinh (2 * x))
       (by simp) (by simp)
       (Filter.Eventually.of_forall fun x =>
         (((e24_hasDerivAt_cosh (2 * x)).comp x ((hasDerivAt_id x).const_mul 2)).sub
           (hasDerivAt_const x 1)).congr_deriv (by ring))
       ((((e24_hasDerivAt_sinh (2 * 0)).comp 0 ((hasDerivAt_id 0).const_mul 2)).const_mul 2).congr_deriv
-        (by simp; ring))
-      |>.congr (fun _ => rfl)
+        (by simp; norm_num))
+    rw [show (4 : ℝ) / 2 = 2 by norm_num] at h; exact h
   have hsum_lim0 : Filter.Tendsto (fun s => solitonKPlus s + solitonKMinus s)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds (2 / 3 : ℝ)) := by
     have hnum : Filter.Tendsto (fun s => (Real.sinh (2 * s) / s - 2 + 4) * ((Real.sinh (2 * s) - 2 * s) / s ^ 3))
@@ -1796,7 +1820,7 @@ theorem indefCone_inf_depth_profiles {φ s : ℝ} (hφ0 : 0 < φ) (hφpi : φ < 
       (Real.cos (2 * φ))
     simp only [add_zero, sub_zero, div_one, mul_one] at ht
     refine ht.congr fun m => ?_
-    rw [indefConeWarpSq_eq_cos_two_mul m hφ0 hφpi, Real.tan_eq_sin_div_cos, div_pow]
+    dsimp only; rw [indefConeWarpSq_eq_cos_two_mul m hφ0 hφpi, Real.tan_eq_sin_div_cos, div_pow]
     have hL_ne : ((m + 1 : ℕ) : ℝ) ≠ 0 := by positivity
     have hcn_ne : Real.cos φ ^ (m + 1) ≠ 0 := ne_of_gt (pow_pos hc_pos _)
     have hdiff_ne : Real.cos φ ^ (m + 1) - Real.sin φ ^ (m + 1) ≠ 0 :=
@@ -1824,7 +1848,7 @@ theorem indefCone_inf_depth_profiles {φ s : ℝ} (hφ0 : 0 < φ) (hφpi : φ < 
         (2 / (Real.cos x - Real.sin x) ^ 2) x :=
       (((Real.hasDerivAt_cos x).add (Real.hasDerivAt_sin x)).div
         ((Real.hasDerivAt_cos x).sub (Real.hasDerivAt_sin x)) (ne_of_gt hbp)).congr_deriv
-        (by field_simp [ne_of_gt hbp]; nlinarith [Real.cos_sq_add_sin_sq x])
+        (by field_simp [ne_of_gt hbp]; linear_combination 2 * Real.cos_sq_add_sin_sq x)
     refine ((hq_d.log (ne_of_gt (div_pos hap hbp))).const_mul (1 / 2 : ℝ)).congr_deriv ?_
     rw [Real.cos_two_mul']
     have hdiff : Real.cos x ^ 2 - Real.sin x ^ 2 = (Real.cos x - Real.sin x) * (Real.cos x + Real.sin x) := by ring
@@ -1841,8 +1865,9 @@ theorem indefCone_inf_depth_profiles {φ s : ℝ} (hφ0 : 0 < φ) (hφpi : φ < 
     · filter_upwards [Filter.eventually_gt_atTop (Nat.ceil (4 * s / Real.pi))] with m hm
       set L : ℝ := ((m + 1 : ℕ) : ℝ)
       have hx_lt : s / L < Real.pi / 4 := by
-        have h1 : 4 * s / Real.pi < L := lt_of_le_of_lt (Nat.le_ceil _) (by exact_mod_cast (by omega : Nat.ceil _ < m + 1))
-        rw [div_lt_div_iff₀ (by positivity) (by norm_num)]; nlinarith [Real.pi_pos]
+        have h1 : 4 * s / Real.pi < L := lt_of_le_of_lt (Nat.le_ceil _) (by dsimp only [L]; exact_mod_cast (Nat.lt_succ_of_lt hm))
+        have h2 : 4 * s < L * Real.pi := (div_lt_iff₀ Real.pi_pos).mp h1
+        rw [div_lt_div_iff₀ (by positivity) (by norm_num)]; linarith
       have hx_pos : 0 < s / L := by positivity
       set F : ℝ → ℝ := fun t => (1 / 2 : ℝ) * Real.log ((Real.cos t + Real.sin t) / (Real.cos t - Real.sin t))
       rcases exists_deriv_eq_slope F hx_pos
@@ -1857,13 +1882,14 @@ theorem indefCone_inf_depth_profiles {φ s : ℝ} (hφ0 : 0 < φ) (hφpi : φ < 
       have hge1 : 1 ≤ 1 / Real.cos (2 * c) := (one_le_div hcos_pos).mpr (Real.cos_le_one _)
       have hα_eq : α m = L * F (s / L) := by dsimp only [α, F]; ring
       rw [hα_eq]
-      have : s / L ≤ F (s / L) := by rw [div_le_iff₀ hx_pos] at hcs ⊢; nlinarith [hcs, hge1]
+      have : s / L ≤ F (s / L) := by have := le_trans hge1 (le_of_eq hcs); rwa [le_div_iff₀ hx_pos, one_mul] at this
       nlinarith [this, (by positivity : (0 : ℝ) < L), show L * (s / L) = s by field_simp [(by positivity : L ≠ 0)]]
     · filter_upwards [Filter.eventually_gt_atTop (Nat.ceil (4 * s / Real.pi))] with m hm
       set L : ℝ := ((m + 1 : ℕ) : ℝ)
       have hx_lt : s / L < Real.pi / 4 := by
-        have h1 : 4 * s / Real.pi < L := lt_of_le_of_lt (Nat.le_ceil _) (by exact_mod_cast (by omega : Nat.ceil _ < m + 1))
-        rw [div_lt_div_iff₀ (by positivity) (by norm_num)]; nlinarith [Real.pi_pos]
+        have h1 : 4 * s / Real.pi < L := lt_of_le_of_lt (Nat.le_ceil _) (by dsimp only [L]; exact_mod_cast (Nat.lt_succ_of_lt hm))
+        have h2 : 4 * s < L * Real.pi := (div_lt_iff₀ Real.pi_pos).mp h1
+        rw [div_lt_div_iff₀ (by positivity) (by norm_num)]; linarith
       have hx_pos : 0 < s / L := by positivity
       set F : ℝ → ℝ := fun t => (1 / 2 : ℝ) * Real.log ((Real.cos t + Real.sin t) / (Real.cos t - Real.sin t))
       rcases exists_deriv_eq_slope F hx_pos
@@ -1883,7 +1909,8 @@ theorem indefCone_inf_depth_profiles {φ s : ℝ} (hφ0 : 0 < φ) (hφpi : φ < 
       have hα_eq : α m = L * F (s / L) := by dsimp only [α, F]; ring
       rw [hα_eq]
       have hF_le : F (s / L) ≤ (s / L) / Real.cos (2 * (s / L)) := by
-        have := (div_le_iff₀ hx_pos).mp (le_trans (le_of_eq hcs.symm) hle); linarith [this]
+        have hraw : F (s / L) / (s / L) ≤ 1 / Real.cos (2 * (s / L)) := le_trans (le_of_eq hcs.symm) hle
+        have := (div_le_iff₀ hx_pos).mp hraw; linarith [show 1 / Real.cos (2 * (s / L)) * (s / L) = (s / L) / Real.cos (2 * (s / L)) by ring]
       calc L * F (s / L) ≤ L * ((s / L) / Real.cos (2 * (s / L))) :=
             mul_le_mul_of_nonneg_left hF_le (by positivity)
         _ = s / Real.cos (2 * (s / L)) := by field_simp [(by positivity : L ≠ 0)]
@@ -1893,7 +1920,7 @@ theorem indefCone_inf_depth_profiles {φ s : ℝ} (hφ0 : 0 < φ) (hφpi : φ < 
       tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
         (by simpa using ((tendsto_const_nhds (x := s)).div_atTop
           (tendsto_natCast_atTop_atTop.comp (Filter.tendsto_add_atTop_nat 1))).const_mul 2)
-        (Filter.Eventually.of_forall fun m => by positivity)
+        (Filter.Eventually.of_forall fun m => by change 0 < 2 * (s / ((m + 1 : ℕ) : ℝ)); positivity)
     have hsin_slope : Filter.Tendsto (fun x : ℝ => Real.sin x / x) (nhdsWithin 0 (Set.Ioi 0)) (nhds 1) :=
       e24_tendsto_div_id (by simp) (by simpa using Real.hasDerivAt_sin 0)
     have ht := (hsin_slope.comp hinv).const_mul s
@@ -1938,18 +1965,20 @@ theorem indefCone_inf_depth_profiles {φ s : ℝ} (hφ0 : 0 < φ) (hφpi : φ < 
     set L : ℝ := ((m + 1 : ℕ) : ℝ)
     set x := s / L
     have hxlt : x < Real.pi / 4 := by
-      have h1 : 4 * s / Real.pi < L := lt_of_le_of_lt (Nat.le_ceil _) (by exact_mod_cast (by omega : Nat.ceil _ < m + 1))
-      rw [div_lt_div_iff₀ (by positivity) (by norm_num)]; nlinarith [Real.pi_pos]
+      have h1 : 4 * s / Real.pi < L := lt_of_le_of_lt (Nat.le_ceil _) (by dsimp only [L]; exact_mod_cast (Nat.lt_succ_of_lt hm))
+      have h2 : 4 * s < L * Real.pi := (div_lt_iff₀ Real.pi_pos).mp h1
+      rw [div_lt_div_iff₀ (by positivity) (by norm_num)]; linarith
     rw [coneWarpSq_eq_cos_two_mul m (by linarith [hxlt]) (by linarith [(by positivity : 0 < x)])]
     rcases e24_sin_cos_pi_div_four_sub x with ⟨hc, hs', hc2⟩
     rw [hc, hs', hc2, div_pow, div_pow, ← hq_eq_tanh m hxlt]
     have hsp : Real.sqrt 2 ^ (m + 1) ≠ 0 := pow_ne_zero _ (ne_of_gt (Real.sqrt_pos.mpr (by norm_num)))
-    field_simp [(by positivity : L ≠ 0), hsp]; ring
+    field_simp [(by positivity : L ≠ 0), hsp]
   have hpart3 : Filter.Tendsto (fun m : ℕ => (((m + 1 : ℕ) : ℝ) ^ 2 / 4) *
       indefConeWarpSq m (Real.pi / 4 - s / ((m + 1 : ℕ) : ℝ))) Filter.atTop (nhds (cothScaled s)) := by
     have hth_ne : Real.tanh s ≠ 0 := by
       rw [Real.tanh_eq_sinh_div_cosh]
-      exact ne_of_gt (div_pos (Real.sinh_pos_iff.mpr hs) (Real.cosh_pos s))
+      have hsp : 0 < Real.sinh s := by rw [Real.sinh_eq]; have : 1 < Real.exp s := Real.one_lt_exp_iff.mpr hs; have : Real.exp (-s) < 1 := Real.exp_lt_one_iff.mpr (by linarith); linarith
+      exact ne_of_gt (div_pos hsp (Real.cosh_pos s))
     have ht := hsin_lim.div htanh_lim hth_ne
     rw [← cothScaled_of_ne (ne_of_gt hs)] at ht
     refine ht.congr' ?_
@@ -1957,13 +1986,14 @@ theorem indefCone_inf_depth_profiles {φ s : ℝ} (hφ0 : 0 < φ) (hφpi : φ < 
     set L : ℝ := ((m + 1 : ℕ) : ℝ)
     set x := s / L
     have hxlt : x < Real.pi / 4 := by
-      have h1 : 4 * s / Real.pi < L := lt_of_le_of_lt (Nat.le_ceil _) (by exact_mod_cast (by omega : Nat.ceil _ < m + 1))
-      rw [div_lt_div_iff₀ (by positivity) (by norm_num)]; nlinarith [Real.pi_pos]
+      have h1 : 4 * s / Real.pi < L := lt_of_le_of_lt (Nat.le_ceil _) (by dsimp only [L]; exact_mod_cast (Nat.lt_succ_of_lt hm))
+      have h2 : 4 * s < L * Real.pi := (div_lt_iff₀ Real.pi_pos).mp h1
+      rw [div_lt_div_iff₀ (by positivity) (by norm_num)]; linarith
     rw [indefConeWarpSq_eq_cos_two_mul m (by linarith [hxlt]) (by linarith [(by positivity : 0 < x)])]
     rcases e24_sin_cos_pi_div_four_sub x with ⟨hc, hs', hc2⟩
     rw [hc, hs', hc2, div_pow, div_pow, ← hq_eq_tanh m hxlt]
     have hsp : Real.sqrt 2 ^ (m + 1) ≠ 0 := pow_ne_zero _ (ne_of_gt (Real.sqrt_pos.mpr (by norm_num)))
-    field_simp [(by positivity : L ≠ 0), hsp]; ring
+    field_simp [(by positivity : L ≠ 0), hsp]; try ring
   exact ⟨hpart1, hpart2, hpart3⟩
 
 /-! ### 5. Exact Anti-Scalar Witness Table (`L = 1, 2, 3, 4, 5, 6`) -/
