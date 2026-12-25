@@ -731,8 +731,17 @@ private lemma e23_diagK_c2_and_d1_d2 {c : ℝ} (hc : 0 < c) (a b : ℝ) :
          simpa [sa, sb, S, add_zero, zero_add, mul_zero, zero_mul, sub_zero] using h02_p)
       | (rw [add_comm (arcsinhScale c b) (arcsinhScale c a)];
          simpa [sa, sb, S, add_zero, zero_add, mul_zero, zero_mul, sub_zero] using h12_p)
-      | (simp only [show arcsinhScale c a = sa from rfl, show arcsinhScale c b = sb from rfl, hs2_sq]; ring)
-      | (field_simp [hsa_ne, hsb_ne, hS_ne]; ring)
+      | (have ha_ne : arcsinhScale c a ≠ 0 := hsa_ne
+         have hb_ne : arcsinhScale c b ≠ 0 := hsb_ne
+         have hab_ne : arcsinhScale c a + arcsinhScale c b ≠ 0 := hS_ne
+         have hba_ne : arcsinhScale c b + arcsinhScale c a ≠ 0 := by rw [add_comm]; exact hS_ne
+         have ha_sq : arcsinhScale c a ^ 2 = 4 * a ^ 2 + c ^ 2 := hsa_sq
+         have hb_sq : arcsinhScale c b ^ 2 = 4 * b ^ 2 + c ^ 2 := hsb_sq
+         have ha_cu : arcsinhScale c a ^ 3 = (4 * a ^ 2 + c ^ 2) * arcsinhScale c a := by rw [pow_succ, ha_sq]
+         have hb_cu : arcsinhScale c b ^ 3 = (4 * b ^ 2 + c ^ 2) * arcsinhScale c b := by rw [pow_succ, hb_sq]
+         dsimp only [sa, sb, S]
+         field_simp [ha_ne, hb_ne, hab_ne, hba_ne]
+         simp only [hs2_sq, ha_cu, hb_cu, ha_sq, hb_sq]; ring)
   have hM_ev : ∀ p q, ∀ᶠ y in nhds x₀, DifferentiableAt ℝ (fun z => e23DiagM c z p q) y := fun p q =>
     ((hM_c2 p q).eventually (by norm_num)).mono fun y hy => hy.differentiableAt (by norm_num)
   have hpd_K : ∀ i r q, ∀ᶠ y in nhds x₀,
@@ -859,99 +868,99 @@ theorem arcsinhG_general_diag_curvature {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     (1 / 2 : ℝ) * d k * (d1g_e i j k + d1g_e j i k - d1g_e k i j)
   have hd2g_0022 : d2g_e 0 0 2 2 = (-8 * c ^ 2 * S + 64 * a ^ 2 * sa) / (sa ^ 3 * S ^ 3) := by
     dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-    simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]
     dsimp only [S]; field_simp [hsa_ne, hsb_ne, hS_add, hS_add']; ring
   have hd2g_0220 : d2g_e 0 2 2 0 =
       (-4 * c ^ 2 * S + 16 * a * b * sb + 48 * a * b * sa + 32 * a ^ 2 * sa) / (sa ^ 3 * S ^ 3) := by
     dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-    simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]
     dsimp only [S]; field_simp [hsa_ne, hsb_ne, hS_add, hS_add']
     ring_nf; simp only [hP4, hP3, hsa_sq, hQ4, hQ3, hsb_sq]; ring
   have hd2g_2020 : d2g_e 2 0 2 0 = d2g_e 0 2 2 0 := by
     dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-    simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]; ring
   have hd2g_2002 : d2g_e 2 0 0 2 = d2g_e 0 2 2 0 := by
     dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-    simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]; ring
   have hd2g_2200 : d2g_e 2 2 0 0 =
       (-8 * c ^ 2 * S + 16 * a * b * sb + 48 * a * b * sa - 16 * a ^ 2 * sb + 16 * a ^ 2 * sa) /
         (sa ^ 3 * S ^ 3) := by
     dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-    simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]
     dsimp only [S]; field_simp [hsa_ne, hsb_ne, hS_add, hS_add']
     ring_nf; simp only [hP4, hP3, hsa_sq, hQ4, hQ3, hsb_sq]; ring
   have hd2g_1122 : d2g_e 1 1 2 2 = (-8 * c ^ 2 * S + 64 * b ^ 2 * sb) / (sb ^ 3 * S ^ 3) := by
     dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-    simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]
     dsimp only [S]; field_simp [hsa_ne, hsb_ne, hS_add, hS_add']; ring
   have hd2g_1221 : d2g_e 1 2 2 1 =
       (-4 * c ^ 2 * S + 32 * b ^ 2 * sb + 48 * a * b * sb + 16 * a * b * sa) / (sb ^ 3 * S ^ 3) := by
     dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-    simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]
     dsimp only [S]; field_simp [hsa_ne, hsb_ne, hS_add, hS_add']
     ring_nf; simp only [hP4, hP3, hsa_sq, hQ4, hQ3, hsb_sq]; ring
   have hd2g_2121 : d2g_e 2 1 2 1 = d2g_e 1 2 2 1 := by
     dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-    simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]; ring
   have hd2g_2112 : d2g_e 2 1 1 2 = d2g_e 1 2 2 1 := by
     dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-    simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]; ring
   have hd2g_2211 : d2g_e 2 2 1 1 =
       (-8 * c ^ 2 * S + 16 * b ^ 2 * sb - 16 * b ^ 2 * sa + 48 * a * b * sb + 16 * a * b * sa) /
         (sb ^ 3 * S ^ 3) := by
     dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-    simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]
     dsimp only [S]; field_simp [hsa_ne, hsb_ne, hS_add, hS_add']
     ring_nf; simp only [hP4, hP3, hsa_sq, hQ4, hQ3, hsb_sq]; ring
   have hd2g_0221 : d2g_e 0 2 2 1 =
       (-4 * sa * sb - 4 * c ^ 2 + 32 * a * b + 16 * a ^ 2) / (sa * sb * S ^ 3) := by
     dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-    simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]
     dsimp only [S]; field_simp [hsa_ne, hsb_ne, hS_add, hS_add']
     ring_nf; simp only [hP4, hP3, hsa_sq, hQ4, hQ3, hsb_sq]; ring
   have hd2g_2021 : d2g_e 2 0 2 1 = d2g_e 0 2 2 1 := by
     dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-    simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]; ring
   have hd2g_1220 : d2g_e 1 2 2 0 =
       (-4 * sa * sb - 4 * c ^ 2 + 16 * b ^ 2 + 32 * a * b) / (sa * sb * S ^ 3) := by
     dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-    simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]
     dsimp only [S]; field_simp [hsa_ne, hsb_ne, hS_add, hS_add']
     ring_nf; simp only [hP4, hP3, hsa_sq, hQ4, hQ3, hsb_sq]; ring
   have hd2g_2102 : d2g_e 2 1 0 2 = d2g_e 1 2 2 0 := by
     dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-    simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]; ring
   have hd2g_0122 : d2g_e 0 1 2 2 = 64 * a * b / (sa * sb * S ^ 3) := by
     dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-    simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]
     dsimp only [S]; field_simp [hsa_ne, hsb_ne, hS_add, hS_add']; ring
   have hd2g_1022 : d2g_e 1 0 2 2 = d2g_e 0 1 2 2 := by
     dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-    simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]; ring
   have hd2g_2201 : d2g_e 2 2 0 1 = 16 * (a + b) ^ 2 / (sa * sb * S ^ 3) := by
     dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-    simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]
     dsimp only [S]; field_simp [hsa_ne, hsb_ne, hS_add, hS_add']; ring
   have hd2g_2210 : d2g_e 2 2 1 0 = d2g_e 2 2 0 1 := by
     dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-    simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]; ring
   have hR0220 : riemannDown g K 0 2 2 0 x =
       2 * ((c ^ 2 + sa * sb) * S + 4 * sa * b * (2 * a - b)) / (sa ^ 3 * S ^ 3) := by
@@ -964,6 +973,7 @@ theorem arcsinhG_general_diag_curvature {c : ℝ} (hc : 0 < c) (a b : ℝ) :
         (d 0)⁻¹ * ∑ p : Fin 3, (Gam_e p 2 2 * Gam_e 0 0 p - Gam_e p 0 2 * Gam_e 0 2 p) := hR 0 2 2 0
     rw [h0, hd2g_2020, hd2g_2002, hd2g_0220, hd2g_0022, hd2g_2200]
     simp only [Fin.sum_univ_three, Gam_e, d1g_e, hd1K, d, hsa_eq, hsb_eq,
+      Fin.val_zero, Fin.val_one, Fin.val_two,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
       add_zero, zero_add, sub_zero, zero_sub, mul_zero, zero_mul, neg_zero, sub_self]
     change _ = 2 * ((c ^ 2 + sa * sb) * (sa + sb) + 4 * sa * b * (2 * a - b)) / (sa ^ 3 * (sa + sb) ^ 3)
@@ -981,6 +991,7 @@ theorem arcsinhG_general_diag_curvature {c : ℝ} (hc : 0 < c) (a b : ℝ) :
         (d 1)⁻¹ * ∑ p : Fin 3, (Gam_e p 2 2 * Gam_e 1 1 p - Gam_e p 1 2 * Gam_e 1 2 p) := hR 1 2 2 1
     rw [h0, hd2g_2121, hd2g_2112, hd2g_1221, hd2g_1122, hd2g_2211]
     simp only [Fin.sum_univ_three, Gam_e, d1g_e, hd1K, d, hsa_eq, hsb_eq,
+      Fin.val_zero, Fin.val_one, Fin.val_two,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
       add_zero, zero_add, sub_zero, zero_sub, mul_zero, zero_mul, neg_zero, sub_self]
     change _ = 2 * ((c ^ 2 + sa * sb) * (sa + sb) + 4 * sb * a * (2 * b - a)) / (sb ^ 3 * (sa + sb) ^ 3)
@@ -998,6 +1009,7 @@ theorem arcsinhG_general_diag_curvature {c : ℝ} (hc : 0 < c) (a b : ℝ) :
         (d 1)⁻¹ * ∑ p : Fin 3, (Gam_e p 2 2 * Gam_e 1 0 p - Gam_e p 0 2 * Gam_e 1 2 p) := hR 0 2 2 1
     rw [h0, hd2g_2021, hd2g_2102, hd2g_0221, hd2g_0122, hd2g_2201, hd2g_1220]
     simp only [Fin.sum_univ_three, Gam_e, d1g_e, hd1K, d, hsa_eq, hsb_eq,
+      Fin.val_zero, Fin.val_one, Fin.val_two,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
       add_zero, zero_add, sub_zero, zero_sub, mul_zero, zero_mul, neg_zero, sub_self]
     change _ = -4 * (c ^ 2 + sa * sb + 2 * a * b) / (sa * sb * (sa + sb) ^ 3)
@@ -1014,14 +1026,15 @@ theorem arcsinhG_general_diag_curvature {c : ℝ} (hc : 0 < c) (a b : ℝ) :
         (d 0)⁻¹ * ∑ p : Fin 3, (Gam_e p 2 2 * Gam_e 0 1 p - Gam_e p 1 2 * Gam_e 0 2 p) := hR 1 2 2 0
     have hd2g_2120 : d2g_e 2 1 2 0 = d2g_e 1 2 2 0 := by
       dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-      simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
         Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]; ring
     have hd2g_2012 : d2g_e 2 0 1 2 = d2g_e 0 2 2 1 := by
       dsimp only [d2g_e]; simp only [Fin.sum_univ_three, hd1K, hd2K]
-      simp only [d, hsa_eq, hsb_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      simp only [d, hsa_eq, hsb_eq, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
         Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, mul_zero, zero_mul]; ring
     rw [h0, hd2g_2120, hd2g_2012, hd2g_1022, hd2g_2210, hd2g_1220, hd2g_0122, hd2g_2201, hd2g_0221]
     simp only [Fin.sum_univ_three, Gam_e, d1g_e, hd1K, d, hsa_eq, hsb_eq,
+      Fin.val_zero, Fin.val_one, Fin.val_two,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
       add_zero, zero_add, sub_zero, zero_sub, mul_zero, zero_mul, neg_zero, sub_self]
     change _ = -4 * (c ^ 2 + sa * sb + 2 * a * b) / (sa * sb * (sa + sb) ^ 3)
@@ -1083,6 +1096,7 @@ private lemma e23_scalar_tensor_p (i j k l : Fin 3) :
   simp only [e23D1, Fin.sum_univ_three]
   decide +revert
 
+set_option maxHeartbeats 800000 in
 /-- At every scalar matrix `P = a I₂` (`c > 0, a ∈ ℝ`), ALL 81 components of `riemannDown`
 equal `-((3a² + c²)/s⁵) * ω(i,j) * ω(k,l)` (`ω = (dx₀ - dx₁) ∧ dx₂`), hence EVERY 2-plane
 has non-negative sectional curvature `K(u, v) ≥ 0`! -/
@@ -1121,13 +1135,14 @@ theorem arcsinhG_scalar_nonneg_all_planes {c : ℝ} (hc : 0 < c) (a : ℝ) (u v 
         (c ^ 2 / s ^ 3) * (e23C2 i j r q : ℝ) := by
     intro i j r q; rw [hd2K]
     have hs_eq : arcsinhScale c a = s := rfl
-    have hw : 2 * (a + a) / (s + s) = 2 * a / s := by field_simp [hs_ne]
+    have hs2_ne : s + s ≠ 0 := ne_of_gt (add_pos hs_pos hs_pos)
+    have hw : 2 * (a + a) / (s + s) = 2 * a / s := by field_simp [hs_ne, hs2_ne]; ring
     have h2w : 2 - 2 * (2 * a / s) ^ 2 = 2 * c ^ 2 / s ^ 2 := by
       field_simp [hs_ne]; nlinarith [hs_sq]
     have h1w : (1 - (2 * a / s) ^ 2) * (s⁻¹ + s⁻¹) = 2 * c ^ 2 / s ^ 3 := by
       field_simp [hs_ne]; nlinarith [hs_sq]
     have h4w : (2 - 4 * a * (2 * a / s) / s) / (s + s) = c ^ 2 / s ^ 3 := by
-      field_simp [hs_ne]; nlinarith [hs_sq]
+      field_simp [hs_ne, hs2_ne]; nlinarith [hs_sq]
     simp only [hs_eq]
     fin_cases i <;> fin_cases j <;> fin_cases r <;> fin_cases q <;>
       dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two,
@@ -1139,7 +1154,7 @@ theorem arcsinhG_scalar_nonneg_all_planes {c : ℝ} (hc : 0 < c) (a : ℝ) (u v 
       | (rw [hw, h2w]; ring)
       | (rw [hw, h1w])
       | (rw [hw, h4w])
-      | (simp only [hw]; field_simp [hs_ne]; nlinarith [hs_sq])
+      | (simp only [hw]; field_simp [hs_ne, hs2_ne]; nlinarith [hs_sq])
   have hR_all : ∀ i j k l : Fin 3,
       riemannDown g K i j k l ![a, a, 0] =
         -((3 * a ^ 2 + c ^ 2) / s ^ 5) * ((e23Omega i j * e23Omega k l : ℤ) : ℝ) := by
@@ -1166,7 +1181,7 @@ theorem arcsinhG_scalar_nonneg_all_planes {c : ℝ} (hc : 0 < c) (a : ℝ) (u v 
     have hp_id : ((2 * (e23D1 i j k l + e23D1 i k j l - e23D1 i l j k -
         e23D1 j i k l - e23D1 j k i l + e23D1 j l i k) -
         2 * ∑ q : Fin 3, (e23C1 i l q * e23G1 q j k - e23C1 j l q * e23G1 q i k) +
-        ∑ m : Fin 3, (e23G1 m j k * e23G1 l i m - e23G1 m i k * e23G1 l j m) : ℤ) : ℝ) =
+        ∑ p : Fin 3, (e23G1 p j k * e23G1 l i p - e23G1 p i k * e23G1 l j p) : ℤ) : ℝ) =
         -3 * ((e23Omega i j * e23Omega k l : ℤ) : ℝ) := by
       exact_mod_cast e23_scalar_tensor_p i j k l
     have hsum1 : ∑ q : Fin 3,
@@ -1181,7 +1196,7 @@ theorem arcsinhG_scalar_nonneg_all_planes {c : ℝ} (hc : 0 < c) (a : ℝ) (u v 
         -(s⁻¹ ^ 2 * (2 * a / s) ^ 2) *
           ((∑ q : Fin 3, (e23C1 i l q * e23G1 q j k - e23C1 j l q * e23G1 q i k) : ℤ) : ℝ) := by
       simp only [hG_cast, hC1, Int.cast_sum, Int.cast_sub, Int.cast_mul, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun q _ => by ring
+      refine Finset.sum_congr rfl fun q _ => by field_simp [hs_ne]; ring
     have hsum2 : ∑ p : Fin 3,
         (1 / 2 * s *
             (-s⁻¹ ^ 2 * partDeriv j (fun y => arcsinhK c (WithLp.toLp 2 y) k p) ![a, a, 0] +
@@ -1204,18 +1219,38 @@ theorem arcsinhG_scalar_nonneg_all_planes {c : ℝ} (hc : 0 < c) (a : ℝ) (u v 
       simp only [hG_cast, Int.cast_sum, Int.cast_sub, Int.cast_mul, Finset.mul_sum]
       refine Finset.sum_congr rfl fun p _ => by field_simp [hs_ne]; ring
     simp only [hsum1, hsum2, hD_cast, hC2]
-    push_cast at hq_id hp_id ⊢
-    have hcalc : (1 / 2 : ℝ) * (c ^ 2 / s ^ 5) *
-        (-(e23C2 i j k l + e23C2 i k j l - e23C2 i l j k -
-          e23C2 j i k l - e23C2 j k i l + e23C2 j l i k : ℝ)) +
+    have hsplit :
+        (1 / 2 : ℝ) *
+            (-s⁻¹ ^ 2 * (c ^ 2 / s ^ 3 * (e23C2 i j k l : ℝ)) +
+              s⁻¹ ^ 3 * ((2 * a / s) ^ 2 * (e23D1 i j k l : ℝ)) +
+              (-s⁻¹ ^ 2 * (c ^ 2 / s ^ 3 * (e23C2 i k j l : ℝ)) +
+                s⁻¹ ^ 3 * ((2 * a / s) ^ 2 * (e23D1 i k j l : ℝ))) -
+              (-s⁻¹ ^ 2 * (c ^ 2 / s ^ 3 * (e23C2 i l j k : ℝ)) +
+                s⁻¹ ^ 3 * ((2 * a / s) ^ 2 * (e23D1 i l j k : ℝ))) -
+              (-s⁻¹ ^ 2 * (c ^ 2 / s ^ 3 * (e23C2 j i k l : ℝ)) +
+                s⁻¹ ^ 3 * ((2 * a / s) ^ 2 * (e23D1 j i k l : ℝ))) -
+              (-s⁻¹ ^ 2 * (c ^ 2 / s ^ 3 * (e23C2 j k i l : ℝ)) +
+                s⁻¹ ^ 3 * ((2 * a / s) ^ 2 * (e23D1 j k i l : ℝ))) +
+              (-s⁻¹ ^ 2 * (c ^ 2 / s ^ 3 * (e23C2 j l i k : ℝ)) +
+                s⁻¹ ^ 3 * ((2 * a / s) ^ 2 * (e23D1 j l i k : ℝ)))) +
+          (1 / 2 : ℝ) * s⁻¹ *
+            (-(s⁻¹ ^ 2 * (2 * a / s) ^ 2) *
+              ((∑ q : Fin 3, (e23C1 i l q * e23G1 q j k - e23C1 j l q * e23G1 q i k) : ℤ) : ℝ)) +
+          s⁻¹ *
+            ((1 / 4 : ℝ) * s⁻¹ ^ 2 * (2 * a / s) ^ 2 *
+              ((∑ p : Fin 3, (e23G1 p j k * e23G1 l i p - e23G1 p i k * e23G1 l j p) : ℤ) : ℝ)) =
+        (1 / 2 : ℝ) * (c ^ 2 / s ^ 5) *
+          (-(e23C2 i j k l + e23C2 i k j l - e23C2 i l j k -
+            e23C2 j i k l - e23C2 j k i l + e23C2 j l i k : ℤ) : ℝ) +
         (1 / 4 : ℝ) * (s⁻¹ ^ 3 * (2 * a / s) ^ 2) *
-          (2 * (e23D1 i j k l + e23D1 i k j l - e23D1 i l j k -
+          ((2 * (e23D1 i j k l + e23D1 i k j l - e23D1 i l j k -
             e23D1 j i k l - e23D1 j k i l + e23D1 j l i k) -
-           2 * ∑ q : Fin 3, (e23C1 i l q * e23G1 q j k - e23C1 j l q * e23G1 q i k) +
-           ∑ p : Fin 3, (e23G1 p j k * e23G1 l i p - e23G1 p i k * e23G1 l j p) : ℝ) =
-        -((3 * a ^ 2 + c ^ 2) / s ^ 5) * ((e23Omega i j : ℝ) * (e23Omega k l : ℝ)) := by
-      rw [hq_id, hp_id]; field_simp [hs_ne]; ring
-    rw [← hcalc]; field_simp [hs_ne]; ring
+            2 * ∑ q : Fin 3, (e23C1 i l q * e23G1 q j k - e23C1 j l q * e23G1 q i k) +
+            ∑ p : Fin 3, (e23G1 p j k * e23G1 l i p - e23G1 p i k * e23G1 l j p) : ℤ) : ℝ) := by
+      simp only [Int.cast_neg, Int.cast_add, Int.cast_sub, Int.cast_mul, Int.cast_ofNat]
+      field_simp [hs_ne]; ring
+    rw [hsplit, hq_id, hp_id]
+    push_cast; field_simp [hs_ne]; ring
   have hnonneg : 0 ≤ secCurvPlane g K u v ![a, a, 0] := by
     unfold secCurvPlane
     have hnum : riemannDownForm g K u v v u ![a, a, 0] =
@@ -1253,8 +1288,14 @@ theorem arcsinhG_scalar_nonneg_all_planes {c : ℝ} (hc : 0 < c) (a : ℝ) (u v 
           (u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2) * (v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2) := by
         nlinarith [sq_nonneg (u 0 * v 1 - u 1 * v 0), sq_nonneg (u 0 * v 2 - u 2 * v 0),
           sq_nonneg (u 1 * v 2 - u 2 * v 1)]
-      have hinv2 : 0 ≤ s⁻¹ ^ 2 := sq_nonneg _
-      nlinarith
+      have hscaled := mul_le_mul_of_nonneg_left hcs (sq_nonneg s⁻¹)
+      have heq_l :
+          (u 0 * u 0 * s⁻¹ + u 1 * u 1 * s⁻¹ + u 2 * u 2 * s⁻¹) *
+            (v 0 * v 0 * s⁻¹ + v 1 * v 1 * s⁻¹ + v 2 * v 2 * s⁻¹) -
+            (u 0 * v 0 * s⁻¹ + u 1 * v 1 * s⁻¹ + u 2 * v 2 * s⁻¹) ^ 2 =
+          s⁻¹ ^ 2 * ((u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2) * (v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2)) -
+            s⁻¹ ^ 2 * (u 0 * v 0 + u 1 * v 1 + u 2 * v 2) ^ 2 := by ring
+      rw [heq_l]; linarith
     rw [hnum]
     exact div_nonneg (by positivity) hden_nn
   exact ⟨hR_all, hnonneg⟩
@@ -1421,7 +1462,9 @@ theorem arcsinhG_det_identity_and_neg_curv_iff_diag {c : ℝ} (hc : 0 < c) (a b 
       have hsq_mul : Real.sqrt (sa * sb) = Real.sqrt sa * Real.sqrt sb := Real.sqrt_mul (le_of_lt hsa_pos) sb
       rw [hsq_mul]
       field_simp [hsa_ne, hsb_ne, hS_ne, hsra_ne, hsrb_ne]
-      rw [hsqa, hsqb]; ring
+      rw [show α ^ 2 * sb * 2 + sa * β ^ 2 * 2 = 2 * (α ^ 2 * sb + sa * β ^ 2) by ring,
+        mul_inv, show Real.sqrt sb ^ 3 = Real.sqrt sb ^ 2 * Real.sqrt sb by ring, hsqa, hsqb]
+      ring
     rcases e23_neg_plane_exists hsa_pos hsb_pos hdet_neg with ⟨α, β, hneg_p⟩
     exact ⟨hdet_neg, ![α, β, 0], (hplane_eq α β).symm ▸ hneg_p⟩
   have hiff : (∀ u v : Fin 3 → ℝ, 0 ≤ secCurvPlane g K u v x) ↔ a = b := by
@@ -2249,14 +2292,7 @@ theorem arcsinhG_rank1_and_rich_lazy_limits (a b : ℝ) :
           (((hSu.const_mul 4).mul_const (v * (2 * u - v))).mul hinv_c2)).div
           ((hSu.pow 2).mul (hSum.pow 2)) (by norm_num)
         have hv : ((1 + 1 * 1) * 2 + 4 * 1 * (v * (2 * u - v)) * 0) / (1 ^ 2 * 2 ^ 2) = 1 := by norm_num
-        have h' : Filter.Tendsto (fun c : ℝ =>
-            ((1 + (arcsinhScale c u / c) * (arcsinhScale c v / c)) *
-              (arcsinhScale c u / c + arcsinhScale c v / c) +
-             4 * (arcsinhScale c u / c) * (v * (2 * u - v)) * c⁻¹ ^ 2) /
-            ((arcsinhScale c u / c) ^ 2 * (arcsinhScale c u / c + arcsinhScale c v / c) ^ 2))
-            Filter.atTop (nhds 1) := by
-          rw [← hv]; exact h
-        exact h'.congr fun c => by ring
+        exact (h.mono_right (by rw [hv])).congr fun c => by ring
       have heq : (fun c => c * Rscal c) =ᶠ[Filter.atTop] fun c =>
           2 * (((1 + (arcsinhScale c a / c) * (arcsinhScale c b / c)) *
                 (arcsinhScale c a / c + arcsinhScale c b / c) +
