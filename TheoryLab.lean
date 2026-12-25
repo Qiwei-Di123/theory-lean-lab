@@ -24,3 +24,4 @@ import TheoryLab.NNSubRiemannian.E15UniversalSpdNoMirror
 import TheoryLab.NNSubRiemannian.E16MatrixArcsinh
 import TheoryLab.NNSubRiemannian.E17DiagonalQPotential
 
+import TheoryLab.NNSubRiemannian.E18AllDepthDaleckiiKrein
