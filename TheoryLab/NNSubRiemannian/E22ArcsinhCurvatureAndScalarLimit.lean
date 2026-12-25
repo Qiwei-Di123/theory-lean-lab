@@ -355,7 +355,7 @@ theorem cone_linkCurv_scalar_limit (m : ℕ) :
           (((m - 1 : ℕ) : ℝ) * (a 0 * b 0) ^ (m - 1 - 1) * (-2 * s2 0)) 0 := (hab_d 0).pow (m - 1)
       have hfac : HasDerivAt (fun x => -2 * s2 x) (-4 * c2 0) 0 :=
         ((hs2_d 0).const_mul (-2)).congr_deriv (by ring)
-      exact ((hpow.const_mul (m : ℝ)).mul hfac).congr_deriv (by simp [ha0, hb0, hs20, c2])
+      exact ((hpow.const_mul (m : ℝ)).mul hfac).congr_deriv (by simp [ha0, hb0, hs20, c2]; ring)
     have hv_d0 : HasDerivAt v 0 0 :=
       ((hab_d 0).pow m).congr_deriv (by simp [hs20])
     have hu0 : u 0 = 0 := by simp [u, hs20]
@@ -377,7 +377,7 @@ theorem cone_linkCurv_scalar_limit (m : ℕ) :
   set h' : ℝ → ℝ := fun ε => (2 / L) * (2 * c2 ε * q ε + s2 ε * q' ε)
   set h'' : ℝ → ℝ := fun ε => (2 / L) * (-4 * s2 ε * q ε + 4 * c2 ε * q' ε + s2 ε * q'' ε)
   have hh_d : ∀ ε, D ε ≠ 0 → HasDerivAt h (h' ε) ε := fun ε hDe =>
-    (((hs2_d ε).mul (hq_d ε hDe)).const_mul (2 / L)).congr_deriv (by dsimp only [h']; ring)
+    (((hs2_d ε).mul (hq_d ε hDe)).const_mul (2 / L)).congr_deriv (by dsimp only [h'])
   have hh'_d : ∀ ε, D ε ≠ 0 → HasDerivAt h' (h'' ε) ε := fun ε hDe => by
     have t1 := ((hc2_d ε).const_mul 2).mul (hq_d ε hDe)
     have t2 := (hs2_d ε).mul (hq'_d ε hDe)
@@ -582,8 +582,9 @@ theorem cone_linkCurv_scalar_limit (m : ℕ) :
             exact hs_at.comp (Real.pi / 4 - x)
               ((hasDerivAt_const (Real.pi / 4 - x) (Real.pi / 4)).sub (hasDerivAt_id _)).differentiableAt
           exact hcomp_d.congr_of_eventuallyEq hev2
-        have hcd := (hdiff_c.hasDerivAt.comp x
-          (((hasDerivAt_const x (Real.pi / 4)).sub (hasDerivAt_id x)).congr_deriv (by ring))).congr_deriv (by ring)
+        have hsub_d : HasDerivAt (fun y : ℝ => Real.pi / 4 - y) (-1) x := by
+          simpa using (hasDerivAt_const x (Real.pi / 4)).sub (hasDerivAt_id x)
+        have hcd := (hdiff_c.hasDerivAt.comp x hsub_d).congr_deriv (by ring)
         exact (hsub_ev.symm.deriv_eq).trans hcd.deriv
       have hderiv2_eq : deriv (deriv (fun y => Real.sqrt (h y))) ε =
           deriv (deriv (coneWarp m)) (Real.pi / 4 - ε) := by
@@ -612,8 +613,9 @@ theorem cone_linkCurv_scalar_limit (m : ℕ) :
                     rwa [show Real.pi / 4 - (Real.pi / 4 - w) = w by ring] at this)
                 have hc_at : DifferentiableAt ℝ (coneWarp m) (Real.pi / 4 - (Real.pi / 4 - z)) := by
                   rwa [show Real.pi / 4 - (Real.pi / 4 - z) = z by ring]
-                have hcd := (hc_at.hasDerivAt.comp (Real.pi / 4 - z)
-                  (((hasDerivAt_const (Real.pi / 4 - z) (Real.pi / 4)).sub (hasDerivAt_id _)).congr_deriv (by ring))).congr_deriv (by ring)
+                have hsub_d : HasDerivAt (fun y : ℝ => Real.pi / 4 - y) (-1) (Real.pi / 4 - z) := by
+                  simpa using (hasDerivAt_const (Real.pi / 4 - z) (Real.pi / 4)).sub (hasDerivAt_id _)
+                have hcd := (hc_at.hasDerivAt.comp (Real.pi / 4 - z) hsub_d).congr_deriv (by ring)
                 have hcd' : HasDerivAt (fun y => coneWarp m (Real.pi / 4 - y))
                     (-deriv (coneWarp m) z) (Real.pi / 4 - z) := by
                   rwa [show Real.pi / 4 - (Real.pi / 4 - z) = z by ring] at hcd
@@ -624,18 +626,20 @@ theorem cone_linkCurv_scalar_limit (m : ℕ) :
                 (fun y => deriv h y / (2 * Real.sqrt (h y))) :=
               Filter.Eventually.mono hIoo fun y hy => by
                 have hDy : D y ≠ 0 := ne_of_gt (hD_pos y ⟨by linarith [hy.1, Real.pi_pos], hy.2⟩)
-                exact ((hh_d y hDy).sqrt (ne_of_gt (hh_pos_on y hy))).deriv
+                rw [((hh_d y hDy).sqrt (ne_of_gt (hh_pos_on y hy))).deriv, (hh_d y hDy).deriv]
             exact (((hd2.differentiableAt).div
               (((hh_d ε hDε).sqrt (ne_of_gt (hh_pos_on ε hε))).differentiableAt.const_mul 2)
-              (by positivity : 2 * Real.sqrt (h ε) ≠ 0))).congr_of_eventuallyEq hs_ev
+              (mul_ne_zero (by norm_num) (ne_of_gt (Real.sqrt_pos.mpr (hh_pos_on ε hε)))))).congr_of_eventuallyEq hs_ev
           have hsub_d : DifferentiableAt ℝ (fun z => -deriv (fun y => Real.sqrt (h y)) (Real.pi / 4 - z))
-              (Real.pi / 4 - ε) :=
-            ((hs_d2.comp (Real.pi / 4 - ε)
-              (by simpa using (hasDerivAt_const (Real.pi / 4 - ε) (Real.pi / 4)).sub (hasDerivAt_id _) :
-                HasDerivAt (fun z : ℝ => Real.pi / 4 - z) (-1) (Real.pi / 4 - ε)).differentiableAt)).neg
+              (Real.pi / 4 - ε) := by
+            have hs_at : DifferentiableAt ℝ (deriv (fun y => Real.sqrt (h y))) (Real.pi / 4 - (Real.pi / 4 - ε)) := by
+              rwa [show Real.pi / 4 - (Real.pi / 4 - ε) = ε by ring]
+            exact (hs_at.comp (Real.pi / 4 - ε)
+              ((hasDerivAt_const (Real.pi / 4 - ε) (Real.pi / 4)).sub (hasDerivAt_id _)).differentiableAt).neg
           exact hsub_d.congr_of_eventuallyEq h1
-        have hcomp := ((hdiff_d1.hasDerivAt.comp ε
-          (((hasDerivAt_const ε (Real.pi / 4)).sub (hasDerivAt_id ε)).congr_deriv (by ring))).neg).congr_deriv (by ring)
+        have hsub_d : HasDerivAt (fun y : ℝ => Real.pi / 4 - y) (-1) ε := by
+          simpa using (hasDerivAt_const ε (Real.pi / 4)).sub (hasDerivAt_id ε)
+        have hcomp := ((hdiff_d1.hasDerivAt.comp ε hsub_d).neg).congr_deriv (by ring)
         exact hcomp.deriv
       unfold linkCurv; rw [hwarp_eq ε hε, hderiv2_eq]
     rw [hchain, hlink_sqrt]
@@ -769,7 +773,7 @@ theorem riemannDown_of_scalar_inv {n : ℕ}
       Filter.eventually_all.mpr fun a => Filter.eventually_all.mpr fun b =>
         (hg_ev a b).and (hK_ev a b)
     have hinv_nhds : ∀ᶠ y in nhds x₀, ∀ᶠ z in nhds y, g z * gInv z = 1 ∧ gInv z * g z = 1 :=
-      Filter.eventually_eventually_nhds.mpr hinv_ev
+      eventually_eventually_nhds.mpr hinv_ev
     filter_upwards [hall, hinv_nhds] with y hy hiy
     have hsum := HasDerivAt.fun_sum fun p (_ : p ∈ Finset.univ) =>
       (e22_line_hasDerivAt_f j (hy r p).1).mul (e22_line_hasDerivAt_f j (hy p q).2)
@@ -777,8 +781,9 @@ theorem riemannDown_of_scalar_inv {n : ℕ}
         gInv (Function.update y j t) p q) =ᶠ[nhds (y j)] fun _ => (1 : Matrix (Fin n) (Fin n) ℝ) r q :=
       Filter.Eventually.mono (e22_line_eventually j hiy) fun t ht => by
         simpa [Matrix.mul_apply] using congrArg (fun M : Matrix (Fin n) (Fin n) ℝ => M r q) ht.1
-    exact (hsum.congr_of_eventuallyEq (hconst.mono fun t ht => by simpa [Finset.sum_apply] using ht.symm)).unique
-      (hasDerivAt_const (y j) _)
+    simpa [Function.update_eq_self] using
+      (hsum.congr_of_eventuallyEq (hconst.mono fun t ht => ht.symm)).unique
+        (hasDerivAt_const (y j) ((1 : Matrix (Fin n) (Fin n) ℝ) r q))
   have hd1 : ∀ j r q, partDeriv j (fun y => g y r q) x₀ = d1g j r q := by
     intro j r q
     have h0 := (hd1_prod_ev' j r q).self_of_nhds
@@ -819,7 +824,13 @@ theorem riemannDown_of_scalar_inv {n : ℕ}
       rw [← Finset.sum_add_distrib, Finset.mul_sum]
       refine Finset.sum_congr rfl fun p _ => ?_
       dsimp only [d1g]; ring
-    dsimp only [d2g]; field_simp [hs] at h0 hsum_eq ⊢; linarith
+    have h0' : partDeriv i (partDeriv j (fun z => g z r q)) x₀ * s +
+        (-(s⁻¹ ^ 2) * ∑ p : Fin n,
+          (partDeriv i (fun y => gInv y r p) x₀ * partDeriv j (fun y => gInv y p q) x₀ +
+           partDeriv j (fun y => gInv y r p) x₀ * partDeriv i (fun y => gInv y p q) x₀)) +
+        s⁻¹ * partDeriv i (partDeriv j (fun z => gInv z r q)) x₀ = 0 := by
+      linarith [h0, hsum_eq]
+    dsimp only [d2g]; field_simp [hs] at h0' ⊢; linarith
   have hGam0 : ∀ k i j, christoffel g gInv k i j x₀ = Gam k i j := fun k i j => by
     unfold christoffel; simp only [hK0_ent, hd1, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
       ↓reduceIte, Gam]; ring
@@ -870,7 +881,9 @@ private lemma e22_partDeriv_comp_mat {n : ℕ} {Q : Matrix (Fin n) (Fin n) ℝ}
   change (fderiv ℝ f (L x)) (L (e22BasisVec i)) = _
   rw [hLe, map_sum]
   refine Finset.sum_congr rfl fun a _ => ?_
-  rw [map_smul, smul_eq_mul, ← e22_partDeriv_eq_fderiv a hf]
+  rw [map_smul, smul_eq_mul]
+  change Q a i * fderiv ℝ f (Q.mulVec x) (e22BasisVec a) = _
+  rw [← e22_partDeriv_eq_fderiv a hf]
 
 private lemma e22_riemannDown_comp_orth {n : ℕ} {Q : Matrix (Fin n) (Fin n) ℝ}
     (hQsym : Qᵀ = Q) (hQsq : Q * Q = 1)
@@ -941,8 +954,8 @@ private lemma e22_riemannDown_comp_orth {n : ℕ} {Q : Matrix (Fin n) (Fin n) �
                 (fun x => ⟨x.2.1, x.2.2.1, x.2.2.2, x.1⟩) (fun x => ⟨x.2.2.2, x.1, x.2.1, x.2.2.1⟩)
                 (fun _ => rfl) (fun _ => rfl)) (fun _ => by simp) (fun _ _ => by rw [hQ_entry _ _]; ring)
         _ = ∑ p, ∑ q, Q r p * gInv (Q.mulVec y) p q * F q := by
-              simp_rw [hQ_orth, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq,
-                Finset.mem_univ, ↓reduceIte]
+              refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
+              simp [hQ_orth]
     have hinner : ∀ w,
         (∑ α, ∑ β, ∑ γ, Q α u * Q v β * Q γ w * partDeriv α (fun z => g z β γ) (Q.mulVec y)) +
         (∑ α, ∑ β, ∑ γ, Q α v * Q u β * Q γ w * partDeriv α (fun z => g z β γ) (Q.mulVec y)) -
@@ -1166,8 +1179,9 @@ lemma arcsinhOrthoK_eq_explicit {c : ℝ} (hc : 0 < c) (x : Fin 3 → ℝ) :
         Matrix.transpose_apply, Fin.sum_univ_two, hMsym] <;>
       (try field_simp [hs2]; try rw [hs2_sq]; try ring)
   ext r s; fin_cases r <;> fin_cases s <;>
-    simp [arcsinhOrthoK, orthoMatQ, Matrix.mul_apply, Fin.sum_univ_three, hK_ent, k00, k01, k02] <;>
-    (try field_simp [hs2]; try rw [hs2_sq]; try ring)
+    simp [arcsinhOrthoK, orthoMatQ, Matrix.mul_apply, Matrix.vecMul, dotProduct,
+      Fin.sum_univ_three, Fin.sum_univ_two, hK_ent, k00, k01, k02] <;>
+    (field_simp [hs2]; try rw [hs2_sq]; try ring)
 
 private lemma e22_sym2Mat_sqShift2_ortho (c : ℝ) (x : Fin 3 → ℝ) :
     sym2Mat (sqShift2 c (WithLp.toLp 2 (orthoMatQ.mulVec x))) = orthoA c x := by
@@ -1202,9 +1216,10 @@ private lemma e22_orthoM_c2_and_d1_d2 {c : ℝ} (hc : 0 < c) {x₀ : Fin 3 → �
   have hA00_x0 : A00 x₀ = s ^ 2 := by dsimp only [A00]; rw [hs_sq, h2]; nlinarith [h01]
   have hA11_x0 : A11 x₀ = s ^ 2 := by dsimp only [A11]; rw [hs_sq, h2]; nlinarith [h01]
   have hA01_x0 : A01 x₀ = 0 := by dsimp only [A01]; rw [h2]; ring
-  have hdet_pos : 0 < detF x₀ := by simp only [detF, hA00_x0, hA11_x0, hA01_x0]; positivity
+  have hdet_pos : 0 < detF x₀ := by simp only [detF, hA00_x0, hA11_x0, hA01_x0]; nlinarith [sq_pos_of_pos hs_pos]
   have htr_pos : 0 < trF x₀ := by
-    simp only [trF, hA00_x0, hA11_x0, detF, hA01_x0]; positivity
+    have hD0 : 0 ≤ Real.sqrt (s ^ 2 * s ^ 2 - 0 ^ 2) := Real.sqrt_nonneg _
+    simp only [trF, hA00_x0, hA11_x0, detF, hA01_x0]; nlinarith [sq_pos_of_pos hs_pos]
   have hM_c2 : ∀ a b, ContDiffAt ℝ 2 (fun y => orthoM c y a b) x₀ := by
     have hp : ∀ i : Fin 3, ContDiffAt ℝ 2 (fun y : Fin 3 → ℝ => y i) x₀ := fun i =>
       (contDiff_apply ℝ ℝ i).contDiffAt
@@ -1244,8 +1259,8 @@ private lemma e22_orthoM_c2_and_d1_d2 {c : ℝ} (hc : 0 < c) {x₀ : Fin 3 → �
     rw [e22_sym2Mat_sqShift2_ortho] at h
     have hA0 : orthoA c x₀ = Matrix.of ![![s ^ 2, 0], ![0, s ^ 2]] := by
       ext i j; fin_cases i <;> fin_cases j <;> simp [orthoA, h2]
-      · exact hA00_x0
-      · exact hA11_x0
+      · simpa [A00, h2] using hA00_x0
+      · simpa [A11, h2] using hA11_x0
     change orthoM c x₀ = _ at h
     rw [h, hA0]
     have hD0 : Real.sqrt (s ^ 2 * s ^ 2 - 0 ^ 2) = s ^ 2 := by
@@ -1287,15 +1302,16 @@ private lemma e22_orthoM_c2_and_d1_d2 {c : ℝ} (hc : 0 < c) {x₀ : Fin 3 → �
         (fun t => orthoA c (Function.update y j t) a b) := funext fun t => by
       simpa [Matrix.mul_apply] using
         congrArg (fun X : Matrix (Fin 2) (Fin 2) ℝ => X a b) (hMsq (Function.update y j t))
-    exact (hl.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t =>
-      congrFun heq.symm t)).unique hr
+    simpa [Function.update_eq_self] using
+      (hl.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t =>
+        congrFun heq.symm t)).unique hr
   have hd1 : ∀ i a b, partDeriv i (fun y => orthoM c y a b) x₀ =
       (2 * s)⁻¹ * partDeriv i (fun y => orthoA c y a b) x₀ := by
     intro i a b
     have h0 := (hd1_sq_ev i a b).self_of_nhds
     simp only [hM0_ent, mul_ite, ite_mul, mul_zero, zero_mul, Finset.sum_add_distrib,
       Finset.sum_ite_eq', Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte] at h0
-    field_simp [hs_ne]; linear_combination h0
+    have h0' : _ := h0; field_simp [hs_ne] at h0' ⊢; linarith
   have hd2 : ∀ i j a b, partDeriv i (partDeriv j (fun y => orthoM c y a b)) x₀ =
       (2 * s)⁻¹ * (partDeriv i (partDeriv j (fun y => orthoA c y a b)) x₀ -
         ∑ p : Fin 2,
@@ -1334,7 +1350,7 @@ private lemma e22_orthoM_c2_and_d1_d2 {c : ℝ} (hc : 0 < c) {x₀ : Fin 3 → �
       simpa [Finset.sum_apply] using ht.symm)).unique hr
     simp only [hM0_ent, mul_ite, ite_mul, mul_zero, zero_mul, Finset.sum_add_distrib,
       Finset.sum_ite_eq', Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte] at h0
-    field_simp [hs_ne]; linear_combination h0
+    have h0' : _ := h0; field_simp [hs_ne] at h0' ⊢; linarith
   exact ⟨hM_c2, hM0, hd1, hd2⟩
 
 private lemma e22_orthoA_d1_d2 (c : ℝ) (x : Fin 3 → ℝ) (i j : Fin 3) (a b : Fin 2) :
@@ -1353,7 +1369,7 @@ private lemma e22_orthoA_d1_d2 (c : ℝ) (x : Fin 3 → ℝ) (i j : Fin 3) (a b 
   have h20 : (2 : Fin 3) ≠ 0 := by decide
   have h21 : (2 : Fin 3) ≠ 1 := by decide
   have hd_p0 : deriv (fun t : ℝ => 2 * (t + x 1) ^ 2 + 2 * x 2 ^ 2 + c ^ 2) (x 0) = 4 * (x 0 + x 1) :=
-    ((((((hasDerivAt_id (x 0)).add_const (x 1)).pow 2).const_mul 2).add_const _).congr_deriv (by simp; ring)).deriv
+    ((((((hasDerivAt_id (x 0)).add_const (x 1)).pow 2).const_mul 2).add_const _).congr_deriv (by dsimp only [id]; ring)).deriv
   have hd_m0 : deriv (fun t : ℝ => 2 * (t - x 1) ^ 2 + 2 * x 2 ^ 2 + c ^ 2) (x 0) = 4 * (x 0 - x 1) :=
     ((((((hasDerivAt_id (x 0)).sub_const (x 1)).pow 2).const_mul 2).add_const _).congr_deriv (by simp; ring)).deriv
   have hd_p1 : deriv (fun t : ℝ => 2 * (x 0 + t) ^ 2 + 2 * x 2 ^ 2 + c ^ 2) (x 1) = 4 * (x 0 + x 1) :=
@@ -1403,7 +1419,7 @@ private lemma e22_orthoA_d2 (c : ℝ) (x : Fin 3 → ℝ) (i j : Fin 3) (a b : F
   unfold partDeriv
   simp_rw [e22_orthoA_d1_d2 c _ j i a b]
   fin_cases j <;> fin_cases a <;> fin_cases b <;> fin_cases i <;>
-    simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Function.update_self,
+    try simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Function.update_self,
       Function.update_of_ne (by decide : (0 : Fin 3) ≠ 1),
       Function.update_of_ne (by decide : (0 : Fin 3) ≠ 2),
       Function.update_of_ne (by decide : (1 : Fin 3) ≠ 0),
@@ -1557,7 +1573,7 @@ private lemma e22_ortho_transfer_secCurv {c : ℝ} (hc : 0 < c) {x₀ : Fin 3 �
     refine DifferentiableAt.fun_sum fun p _ => DifferentiableAt.fun_sum fun q _ =>
       ((((by simpa [hQinv] using (hKT_c2 q p).differentiableAt (by norm_num) :
         DifferentiableAt ℝ (fun z => arcsinhOrthoK c z q p) (orthoMatQ.mulVec (orthoMatQ.mulVec x₀))).comp
-        (orthoMatQ.mulVec x₀) L.differentiableAt).const_mul _).mul_const _
+        (orthoMatQ.mulVec x₀) L.differentiableAt).const_mul _).mul_const _)
   have hR : riemannDown (arcsinhOrthoG c) (arcsinhOrthoK c) i j j i x₀ =
       riemannDownForm g K (orthoMatQ.mulVec (Pi.single i 1)) (orthoMatQ.mulVec (Pi.single j 1))
         (orthoMatQ.mulVec (Pi.single j 1)) (orthoMatQ.mulVec (Pi.single i 1)) (orthoMatQ.mulVec x₀) :=
@@ -1638,8 +1654,8 @@ private lemma e22_ortho_d1_d2_K {c : ℝ} (hc : 0 < c) {x₀ : Fin 3 → ℝ}
       | simp
   refine ⟨fun i r q => ?_, fun i j r q => ?_⟩
   · have h := (hpd_K i r q).self_of_nhds
-    fin_cases r <;> fin_cases q <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at h ⊢ <;>
-      simpa only [hd1M] using h
+    fin_cases r <;> fin_cases q <;> dsimp only at h ⊢ <;>
+      first | simpa only [hd1M] using h | exact h
   · have hline := e22_line_eventually i (hpd_K j r q)
     change deriv (fun t => partDeriv j (fun z => arcsinhOrthoK c z r q) (Function.update x₀ i t)) (x₀ i) = _
     rw [Filter.EventuallyEq.deriv_eq hline]
@@ -1658,6 +1674,7 @@ private lemma e22_ortho_d1_d2_K {c : ℝ} (hc : 0 < c) {x₀ : Fin 3 → ℝ}
 /-- **Global Diagonal-Plane Flatness of Unbalanced `L = 2` `Sym(2)` Arcsinh**:
 For ALL `c > 0` and ALL `a, b ∈ ℝ` (positive, zero, negative, or opposite-sign),
 `K(E₀, E₁) = 0` and `K(u_+, u_-) = 0` identically at `P = diag(a, b)`! -/
+set_option maxHeartbeats 800000 in
 theorem arcsinhG_diag_plane_flat {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     let g := fun y : Fin 3 → ℝ => arcsinhG c (WithLp.toLp 2 y)
     let K := fun y : Fin 3 → ℝ => arcsinhK c (WithLp.toLp 2 y)
@@ -1669,7 +1686,8 @@ theorem arcsinhG_diag_plane_flat {c : ℝ} (hc : 0 < c) (a b : ℝ) :
   -- Parity helper: even function in `y 2` has zero `∂_2` at `y 2 = 0`
   have hderiv_even : ∀ f : ℝ → ℝ, (∀ t, f (-t) = f t) → deriv f 0 = 0 := fun f hfe => by
     by_cases hd : DifferentiableAt ℝ f 0
-    · have h1 := (hd.hasDerivAt.comp (0 : ℝ) (hasDerivAt_neg 0)).congr_deriv (by ring)
+    · have h0 : HasDerivAt f (deriv f 0) (-0) := by simpa using hd.hasDerivAt
+      have h1 := (h0.comp (0 : ℝ) (hasDerivAt_neg 0)).congr_deriv (by ring)
       have h2 : (fun t => f (-t)) = f := funext hfe
       rw [h2] at h1
       linarith [h1.unique hd.hasDerivAt]
@@ -1703,9 +1721,16 @@ theorem arcsinhG_diag_plane_flat {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     have h01_eq : 2 * Real.sqrt 2 * y' 2 * (y' 0 + y' 1) = -(2 * Real.sqrt 2 * y 2 * (y 0 + y 1)) := by
       simp [y']
     refine ⟨?_, ?_, ?_⟩
-    · rw [h1, h2]; simp [Matrix.smul_apply, hdet_eq, h00_eq, h11_eq]
-    · rw [h1, h2]; simp [Matrix.smul_apply, hdet_eq, h00_eq, h11_eq]
-    · rw [h1, h2]; simp [Matrix.smul_apply, hdet_eq, h00_eq, h11_eq, h01_eq]
+    · rw [h1, h2]; simp only [Matrix.smul_apply, Matrix.add_apply, Matrix.of_apply,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.one_apply_eq,
+        smul_eq_mul, mul_one, h00_eq, h11_eq, hdet_eq]
+    · rw [h1, h2]; simp only [Matrix.smul_apply, Matrix.add_apply, Matrix.of_apply,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.tail_cons,
+        Matrix.one_apply_eq, smul_eq_mul, mul_one, h00_eq, h11_eq, hdet_eq]
+    · rw [h1, h2]; simp only [Matrix.smul_apply, Matrix.add_apply, Matrix.of_apply,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.tail_cons,
+        Matrix.one_apply_ne (by decide : (0 : Fin 2) ≠ 1), smul_eq_mul, mul_zero, add_zero,
+        h00_eq, h11_eq, hdet_eq, h01_eq, mul_neg]
   have hK_ent : ∀ y r q, K y r q = match r.val, q.val with
       | 0, 0 => arcsinhM c (WithLp.toLp 2 y) 0 0 | 1, 1 => arcsinhM c (WithLp.toLp 2 y) 1 1
       | 0, 2 => arcsinhM c (WithLp.toLp 2 y) 0 1 / Real.sqrt 2
@@ -1856,7 +1881,7 @@ theorem arcsinhG_diag_plane_flat {c : ℝ} (hc : 0 < c) (a b : ℝ) :
         ![0, 0, 2 / (arcsinhScale c p + arcsinhScale c q)]] := arcsinhG_diag_eq hc p q
     unfold riemannDown; rw [hg0_eq]
     simp only [Fin.sum_univ_three, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, zero_mul, add_zero]
+      Matrix.cons_val_two, Matrix.tail_cons, zero_mul, add_zero]
     have hRup0 : riemannUp g K 0 0 1 1 ![p, q, 0] = 0 := by
       unfold riemannUp partDeriv
       simp_rw [hupd0, hupd1, hGam_diag _ _ _ 1 1 (by decide) (by decide),
@@ -1909,6 +1934,7 @@ Letting `s = √(4a² + c²)`, `(u_+, u_-, E₂)` be the orthonormal trace/gap/r
 - **`R_scal = 2(K(u_+, u_-) + K(u_+, E₂) + K(u_-, E₂)) = (12 a² + 4 c²) / s³ > 0`**,
 - Unifies `a = 0 → 2/c` (E21), `c → 0⁺` (`a > 0`) `→ 3/(4a) = 3/(2 Tr P)` (Takatsu/BW, E20),
   and `c → ∞ → 0` (lazy flat). -/
+set_option maxHeartbeats 800000 in
 theorem arcsinhG_scalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
     let g := fun y : Fin 3 → ℝ => arcsinhG c (WithLp.toLp 2 y)
     let K := fun y : Fin 3 → ℝ => arcsinhK c (WithLp.toLp 2 y)
@@ -1960,7 +1986,7 @@ theorem arcsinhG_scalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
   rw [hs_eq] at hKT0 hGT0
   rcases riemannDown_of_scalar_inv hs_ne hGT_c2 hKT_c2 hinv_ev hGT0 hKT0 with ⟨_, _, _, hRiem⟩
   rcases e22_ortho_d1_d2_K hc h01 h2 with ⟨hd1K, hd2K⟩
-  simp_rw [hs_eq] at hd1K hd2K
+  rw [hs_eq] at hd1K hd2K
   have hK_d1 : ∀ i r q, partDeriv i (fun y => arcsinhOrthoK c y r q) x0 =
       match i.val, r.val, q.val with
       | 0, 0, 0 => 2 * Real.sqrt 2 * a / s | 0, 1, 1 => 2 * Real.sqrt 2 * a / s
@@ -1968,8 +1994,9 @@ theorem arcsinhG_scalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
       | 1, 0, 1 => 2 * Real.sqrt 2 * a / s | 1, 1, 0 => 2 * Real.sqrt 2 * a / s
       | 2, 0, 2 => 2 * Real.sqrt 2 * a / s | 2, 2, 0 => 2 * Real.sqrt 2 * a / s
       | _, _, _ => 0 := by
-    intro i r q; rw [hd1K]; simp_rw [e22_orthoA_d1_d2]
-    fin_cases i <;> fin_cases r <;> fin_cases q <;> simp [x0] <;> (try (field_simp [hs_ne]; ring))
+    intro i r q; rw [hd1K]; simp_rw [e22_orthoA_d1_d2 c x0 i i]
+    fin_cases i <;> fin_cases r <;> fin_cases q <;>
+      simp [x0, hs_ne] <;> (try (field_simp [hs_ne]; ring))
   have hK_d2 : ∀ i j r q, partDeriv i (partDeriv j (fun y => arcsinhOrthoK c y r q)) x0 =
       match i.val, j.val, r.val, q.val with
       | 0, 0, 0, 0 => 2 * c ^ 2 / s ^ 3 | 0, 0, 1, 1 => 2 * c ^ 2 / s ^ 3
@@ -1989,15 +2016,15 @@ theorem arcsinhG_scalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
   have hK01_val : K01 = 0 := by
     rw [hK01_eq]; unfold secCurvCoord; rw [hRiem 0 1 1 0, hGT0]
     simp_rw [hK_d1, hK_d2, Fin.sum_univ_three]
-    simp [Matrix.smul_apply, Matrix.one_apply]; field_simp [hs_ne]; ring
+    simp [Matrix.smul_apply, Matrix.one_apply, hs_ne]; try (field_simp [hs_ne]; ring)
   have hK02_val : K02 = 0 := by
     rw [hK02_eq]; unfold secCurvCoord; rw [hRiem 0 2 2 0, hGT0]
     simp_rw [hK_d1, hK_d2, Fin.sum_univ_three]
-    simp [Matrix.smul_apply, Matrix.one_apply]; field_simp [hs_ne]; ring
+    simp [Matrix.smul_apply, Matrix.one_apply, hs_ne]; try (field_simp [hs_ne]; ring)
   have hK12_val : K12 = (6 * a ^ 2 + 2 * c ^ 2) / s ^ 3 := by
     rw [hK12_eq]; unfold secCurvCoord; rw [hRiem 1 2 2 1, hGT0]
     simp_rw [hK_d1, hK_d2, Fin.sum_univ_three]
-    simp [Matrix.smul_apply, Matrix.one_apply]; field_simp [hs_ne]; ring_nf; simp only [hs2_sq, hs_sq]; ring
+    simp [Matrix.smul_apply, Matrix.one_apply, hs_ne]; field_simp [hs_ne]; ring_nf; simp only [hs2_sq, hs_sq]; ring
   have hK12_alt : K12 = 3 / (2 * s) + c ^ 2 / (2 * s ^ 3) := by
     rw [hK12_val]; field_simp [hs_ne]; ring_nf; simp only [hs_sq]; ring
   have hK12_pos : 0 < K12 := by rw [hK12_val]; positivity
@@ -2055,6 +2082,7 @@ On the isotropic-NTK indefinite line `P = diag(a, -a)` (`K_c = s I₃`, all `a �
 5. Rich limit `c → 0⁺` (`a ≠ 0`): `K(u_+, E₂) → -1/(4|a|) < 0`, `K(u_-, E₂) → 0`,
    `R_scal → -1/(2|a|) < 0`,
 6. Exact witnesses: `(c=3, a=2) → (-8/125, 18/125, 4/25)` and `(c=1, a=3) → (-18/(37√37), 2/(37√37), -32/(37√37))`. -/
+set_option maxHeartbeats 800000 in
 theorem arcsinhG_antiscalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
     let g := fun y : Fin 3 → ℝ => arcsinhG c (WithLp.toLp 2 y)
     let K := fun y : Fin 3 → ℝ => arcsinhK c (WithLp.toLp 2 y)
@@ -2114,15 +2142,16 @@ theorem arcsinhG_antiscalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
   rw [hs_eq] at hKT0 hGT0
   rcases riemannDown_of_scalar_inv hs_ne hGT_c2 hKT_c2 hinv_ev hGT0 hKT0 with ⟨_, _, _, hRiem⟩
   rcases e22_ortho_d1_d2_K hc h01 h2 with ⟨hd1K, hd2K⟩
-  simp_rw [hs_eq] at hd1K hd2K
+  rw [hs_eq] at hd1K hd2K
   have hK_d1 : ∀ i r q, partDeriv i (fun y => arcsinhOrthoK c y r q) x0 =
       match i.val, r.val, q.val with
       | 0, 0, 1 => 2 * Real.sqrt 2 * a / s | 0, 1, 0 => 2 * Real.sqrt 2 * a / s
       | 1, 0, 0 => 2 * Real.sqrt 2 * a / s | 1, 1, 1 => 2 * Real.sqrt 2 * a / s
       | 1, 2, 2 => 2 * Real.sqrt 2 * a / s
       | _, _, _ => 0 := by
-    intro i r q; rw [hd1K]; simp_rw [e22_orthoA_d1_d2]
-    fin_cases i <;> fin_cases r <;> fin_cases q <;> simp [x0] <;> (try (field_simp [hs_ne]; ring))
+    intro i r q; rw [hd1K]; simp_rw [e22_orthoA_d1_d2 c x0 i i]
+    fin_cases i <;> fin_cases r <;> fin_cases q <;>
+      simp [x0, hs_ne] <;> (try (field_simp [hs_ne]; ring))
   have hK_d2 : ∀ i j r q, partDeriv i (partDeriv j (fun y => arcsinhOrthoK c y r q)) x0 =
       match i.val, j.val, r.val, q.val with
       | 0, 0, 0, 0 => 2 * c ^ 2 / s ^ 3 | 0, 0, 1, 1 => 2 * c ^ 2 / s ^ 3
@@ -2141,15 +2170,15 @@ theorem arcsinhG_antiscalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
   have hK01_val : K01 = 0 := by
     rw [hK01_eq]; unfold secCurvCoord; rw [hRiem 0 1 1 0, hGT0]
     simp_rw [hK_d1, hK_d2, Fin.sum_univ_three]
-    simp [Matrix.smul_apply, Matrix.one_apply]; field_simp [hs_ne]; ring
+    simp [Matrix.smul_apply, Matrix.one_apply, hs_ne]; try (field_simp [hs_ne]; ring)
   have hK02_val : K02 = -(2 * a ^ 2) / s ^ 3 := by
     rw [hK02_eq]; unfold secCurvCoord; rw [hRiem 0 2 2 0, hGT0]
     simp_rw [hK_d1, hK_d2, Fin.sum_univ_three]
-    simp [Matrix.smul_apply, Matrix.one_apply]; field_simp [hs_ne]; ring_nf; simp only [hs2_sq, hs_sq]; ring
+    simp [Matrix.smul_apply, Matrix.one_apply, hs_ne]; field_simp [hs_ne]; ring_nf; simp only [hs2_sq, hs_sq]; ring
   have hK12_val : K12 = 2 * c ^ 2 / s ^ 3 := by
     rw [hK12_eq]; unfold secCurvCoord; rw [hRiem 1 2 2 1, hGT0]
     simp_rw [hK_d1, hK_d2, Fin.sum_univ_three]
-    simp [Matrix.smul_apply, Matrix.one_apply]; field_simp [hs_ne]; ring_nf; simp only [hs2_sq, hs_sq]; ring
+    simp [Matrix.smul_apply, Matrix.one_apply, hs_ne]; field_simp [hs_ne]; ring_nf; simp only [hs2_sq, hs_sq]; ring
   have hRscal_val : Rscal = 4 * (c ^ 2 - a ^ 2) / s ^ 3 := by
     dsimp only [Rscal]; rw [hK01_val, hK02_val, hK12_val]; ring
   have hs3_pos : 0 < s ^ 3 := pow_pos hs_pos 3
@@ -2299,15 +2328,19 @@ theorem arcsinh_traceless_slice_curvature_and_gauss_bonnet {c : ℝ} (hc : 0 < c
           Real.sqrt_sq (by positivity)]
       have hsq : q = s ^ 2 := (Real.sq_sqrt hq_nn).symm
       ext i j; fin_cases i <;> fin_cases j <;>
-        simp [Matrix.smul_apply, Matrix.one_apply, hD, hS] <;> (rw [hsq]; field_simp [hs_ne]; ring)
+        simp [Matrix.smul_apply, Matrix.one_apply, hD, hS] <;>
+        (rw [hsq, show s ^ 4 = (s ^ 2) ^ 2 by ring, Real.sqrt_sq (by positivity),
+          show s ^ 2 * 2 + s ^ 2 * 2 = (2 * s) ^ 2 by ring, Real.sqrt_sq (by positivity)];
+          field_simp [hs_ne]; ring)
     have hK0 : arcsinhOrthoK c ![0, u, v] = s • (1 : Matrix (Fin 3) (Fin 3) ℝ) := by
       rw [arcsinhOrthoK_eq_explicit hc ![0, u, v], hM0]
       ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.smul_apply, Matrix.one_apply]
     have hmul : arcsinhOrthoG c ![0, u, v] * arcsinhOrthoK c ![0, u, v] = 1 := by
-      calc (orthoMatQ * arcsinhG c _ * orthoMatQ) * (orthoMatQ * arcsinhK c _ * orthoMatQ)
-          = orthoMatQ * (arcsinhG c _ * ((orthoMatQ * orthoMatQ) * arcsinhK c _)) * orthoMatQ := by
+      set z := WithLp.toLp 2 (orthoMatQ.mulVec ![0, u, v])
+      calc (orthoMatQ * arcsinhG c z * orthoMatQ) * (orthoMatQ * arcsinhK c z * orthoMatQ)
+          = orthoMatQ * (arcsinhG c z * ((orthoMatQ * orthoMatQ) * arcsinhK c z)) * orthoMatQ := by
               simp only [Matrix.mul_assoc]
-        _ = orthoMatQ * (arcsinhG c _ * arcsinhK c _) * orthoMatQ := by rw [hQ, Matrix.one_mul]
+        _ = orthoMatQ * (arcsinhG c z * arcsinhK c z) * orthoMatQ := by rw [hQ, Matrix.one_mul]
         _ = 1 := by rw [arcsinhG_mul_arcsinhK hc, Matrix.mul_one, hQ]
     rw [hK0, Matrix.mul_smul, Matrix.mul_one] at hmul
     calc arcsinhOrthoG c ![0, u, v] = s⁻¹ • (s • arcsinhOrthoG c ![0, u, v]) := by
@@ -2332,15 +2365,16 @@ theorem arcsinh_traceless_slice_curvature_and_gauss_bonnet {c : ℝ} (hc : 0 < c
           (-(2 * z j) / sf z ^ 3) (z j) := fun j => by
         have hu_d : HasDerivAt (fun t => uf (Function.update z j t)) (4 * z j) (z j) := by
           fin_cases j <;> simp [uf]
-          · exact ((((hasDerivAt_pow 2 (z 0)).add_const (z 1 ^ 2)).const_mul 2).add_const (c ^ 2)).congr_deriv (by ring)
-          · exact ((((hasDerivAt_pow 2 (z 1)).const_add (z 0 ^ 2)).const_mul 2).add_const (c ^ 2)).congr_deriv (by ring)
+          · exact ((((hasDerivAt_pow 2 (z 0)).add_const (z 1 ^ 2)).const_mul 2).add_const (c ^ 2)).congr_deriv (by dsimp only [id]; ring)
+          · exact ((((hasDerivAt_pow 2 (z 1)).const_add (z 0 ^ 2)).const_mul 2).add_const (c ^ 2)).congr_deriv (by dsimp only [id]; ring)
         have hsqrt_d : HasDerivAt (fun t => sf (Function.update z j t)) (2 * z j / sf z) (z j) := by
-          have := hu_d.sqrt (ne_of_gt (huf_pos z))
-          rw [show uf (Function.update z j (z j)) = uf z by simp [Function.update_eq_self]] at this
-          exact this.congr_deriv (by ring)
-        have hinv_d := hsqrt_d.inv (ne_of_gt (hsf_pos z))
-        rw [show sf (Function.update z j (z j)) = sf z by simp [Function.update_eq_self]] at hinv_d
-        exact hinv_d.congr_deriv (by field_simp [ne_of_gt (hsf_pos z)]; ring)
+          have huf_ne : uf (Function.update z j (z j)) ≠ 0 := by
+            rw [Function.update_eq_self]; exact ne_of_gt (huf_pos z)
+          have h := hu_d.sqrt huf_ne
+          exact h.congr_deriv (by change _ / (2 * Real.sqrt (uf (Function.update z j (z j)))) = _; rw [Function.update_eq_self]; change _ / (2 * sf z) = _; ring)
+        have hsf_ne' : sf (Function.update z j (z j)) ≠ 0 := by
+          rw [Function.update_eq_self]; exact ne_of_gt (hsf_pos z)
+        exact (hsqrt_d.inv hsf_ne').congr_deriv (by rw [Function.update_eq_self]; field_simp [ne_of_gt (hsf_pos z)])
       fin_cases a <;> fin_cases b <;> fin_cases i <;>
         simp [tracelessSliceG, partDeriv, sf, Matrix.smul_apply, Matrix.one_apply]
       · exact (hds 0).deriv
@@ -2362,7 +2396,7 @@ theorem arcsinh_traceless_slice_curvature_and_gauss_bonnet {c : ℝ} (hc : 0 < c
       have huf_ne : uf z ≠ 0 := ne_of_gt (huf_pos z)
       fin_cases k <;> fin_cases i <;> fin_cases j <;>
         simp [tracelessSliceK, Matrix.smul_apply, Matrix.one_apply, Fin.sum_univ_two] <;>
-        (field_simp [hsf_ne, huf_ne]; rw [hsf_sq z]; ring)
+        (field_simp [hsf_ne, huf_ne]; rw [show Real.sqrt (2 * (z 0 ^ 2 + z 1 ^ 2) + c ^ 2) = sf z from rfl, ← hsf_sq z]; ring)
     have hd_q : ∀ (a b : Fin 2),
         (partDeriv a (fun z => -z b / uf z) y = (if a = b then -1 / uf y else 0) + 4 * y a * y b / uf y ^ 2) ∧
         (partDeriv a (fun z => z b / uf z) y = (if a = b then 1 / uf y else 0) - 4 * y a * y b / uf y ^ 2) := by
@@ -2370,25 +2404,25 @@ theorem arcsinh_traceless_slice_curvature_and_gauss_bonnet {c : ℝ} (hc : 0 < c
       have huf_ne : uf y ≠ 0 := ne_of_gt (huf_pos y)
       have hdu : HasDerivAt (fun t => uf (Function.update y a t)) (4 * y a) (y a) := by
         fin_cases a <;> simp [uf]
-        · exact ((((hasDerivAt_pow 2 (y 0)).add_const (y 1 ^ 2)).const_mul 2).add_const (c ^ 2)).congr_deriv (by ring)
-        · exact ((((hasDerivAt_pow 2 (y 1)).const_add (y 0 ^ 2)).const_mul 2).add_const (c ^ 2)).congr_deriv (by ring)
+        · exact ((((hasDerivAt_pow 2 (y 0)).add_const (y 1 ^ 2)).const_mul 2).add_const (c ^ 2)).congr_deriv (by dsimp only [id]; ring)
+        · exact ((((hasDerivAt_pow 2 (y 1)).const_add (y 0 ^ 2)).const_mul 2).add_const (c ^ 2)).congr_deriv (by dsimp only [id]; ring)
       have hdu' : HasDerivAt (fun t => uf (Function.update y a t)) (4 * y a) (y a) := hdu
       have hzb : HasDerivAt (fun t => Function.update y a t b) (if a = b then 1 else 0) (y a) := by
         by_cases hab : a = b
-        · subst hab; simp [hasDerivAt_id]
-        · simp [Function.update_of_ne (Ne.symm hab), hab, hasDerivAt_const]
+        · subst hab; simpa using hasDerivAt_id (y a)
+        · simpa [Function.update_of_ne (Ne.symm hab), hab] using hasDerivAt_const (y a) (y b)
       constructor
-      · have hd := (hzb.neg.div hdu' (by simpa [Function.update_eq_self] using huf_ne)).deriv
+      · have hd := (hzb.neg.div hdu' (by rw [Function.update_eq_self]; exact huf_ne)).deriv
         simp only [Function.update_eq_self] at hd
         unfold partDeriv; rw [hd]; split_ifs <;> (field_simp [huf_ne]; ring)
-      · have hd := (hzb.div hdu' (by simpa [Function.update_eq_self] using huf_ne)).deriv
+      · have hd := (hzb.div hdu' (by rw [Function.update_eq_self]; exact huf_ne)).deriv
         simp only [Function.update_eq_self] at hd
         unfold partDeriv; rw [hd]; split_ifs <;> (field_simp [huf_ne]; ring)
     have hKval : secCurvCoord (tracelessSliceG c) (tracelessSliceK c) 0 1 y = 2 * c ^ 2 / Real.sqrt u ^ 3 := by
       unfold secCurvCoord riemannDown riemannUp
       simp_rw [funext (fun z => hGam z 0 1 1), funext (fun z => hGam z 0 0 1),
-        funext (fun z => hGam z 1 1 1), funext (fun z => hGam z 1 0 1),
-        hGam y]
+        funext (fun z => hGam z 1 1 1), funext (fun z => hGam z 1 0 1)]
+      simp only [hGam y]
       have h00 := hd_q 0 0; have h01 := hd_q 0 1; have h10 := hd_q 1 0; have h11 := hd_q 1 1
       simp only [↓reduceIte, show (0 : Fin 2) ≠ 1 by decide, show (1 : Fin 2) ≠ 0 by decide] at h00 h01 h10 h11
       simp only [Fin.sum_univ_two, tracelessSliceG, Matrix.smul_apply, Matrix.one_apply,
