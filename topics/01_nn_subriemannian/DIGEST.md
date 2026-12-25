@@ -1155,3 +1155,43 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：`check_integrity.py` 通过（28 个 Lean 文件，0 `sorry`，0 自定义公理）；本地 `31/31` 及 CI 评论窗口内可见的 `25/25` 条 E20 定理/引理（`arcsinh_mode_eq_rhoDepth_two_mul_qPotDKEntry` 至 `scalar_cone_curv_c1_table`）均逐字核验仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（全部核心定理零弱化；3 条透明边界细节如上披露并在 E21 推进闭环）。
 - **下一步排队（E21）**：已写入 `CONJECTURES.md` —— **三维扭曲锥第一性原理 Levi-Civita / 黎曼曲率张量验证、全深度 $L\ge 3$ 低秩边界饱和定律（$K_{\text{link}}(L,0^+)\equiv 2$、曲率集中比精确等于 $L^2-1$ 及 $L\to\infty$ 极限尖峰 $1+\sec^2(2\varphi)$），以及不平衡 $L=2$ 矩阵 arcsinh 在原点 $P=0$ 处的精确黎曼曲率！**
+
+
+---
+
+## 2026-12-25 · E21 验真卡片：三维谱锥第一性原理黎曼张量、全深度曲率集中定律（$L^2-1$）与 `Sym(2)` Arcsinh 原点精确曲率
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**9 条公开定理 + 9 个定义，0 `sorry`、0 错误、0 自定义公理**；CI `lake build` 全库 **2724/2724** 通过，`check_integrity.py` **29** 文件通过，`axioms` 步骤 **707/707** 条定理全量通过，全部 9/9 E21 定理逐字打印仅依赖 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E21ConeCurvatureAndArcsinh.lean`（commit `97adbbf`，CI run `51800659637`）
+
+### 一句话白话
+**把“弯曲度”从经验公式彻底砸实到最底层的 Levi-Civita 联络和黎曼曲率张量，同时揭示了深度和权重不平衡如何塑造神经网络的几何尖峰：(1) 从三维扭曲锥度量 $g=L\cdot\mathrm{diag}(1,r^2,r^2 f(\varphi)^2)$ 出发，硬算出全部 27 个 Christoffel 符号和 81 个黎曼张量分量，证明径向完全平坦、角向截面曲率精确等于 $(K_{\text{link}}-1)/(L r^2)$，彻底封口 E20 的 Minor Diff (c)；(2) 对所有深度 $L\ge 3$，低秩边界处的链曲率全都“饱和”在 $K_{\text{link}}(L,0^+)=2$，因此标量核心处的曲率集中倍比严格等于 $L^2-1$，并在 $L\to\infty$ 时收敛到 $1+\sec^2(2\varphi)$（核心处按 $1/(4\varepsilon^2)$ 爆炸）；(3) 对不平衡 2 层线性网络（`Sym(2)` arcsinh 度量），在原点 $P=0$ 处全部 27 个 Christoffel 符号为 0，所有对角/缩放方向完全平坦，唯一弯曲的只有无迹旋转平面，截面曲率精确等于 $K(u_-, E_2) = 2/c > 0$（$c\to\infty$ 趋于平坦懒惰核，$c\to 0^+$ 爆发为奇异尖峰）！**
+
+### 成立前提（与被 Lean 核查出的细节）
+1. **三维扭曲锥黎曼张量（`cone_christoffel_exact`, `cone_riemann_and_sectional_exact`, `cone_secCurv_matches_E20`）**：
+   - 需显式满足 $L\ne 0$、$r\ne 0$、$f$ 在 $\varphi$ 的邻域内可微且非零、$f'$ 在 $\varphi$ 处可微（即 $C^2$ 且非退化）；代入 `E20.coneWarp m` 时，只需 $r>0$ 与 $\varphi\in(0,\pi/4)$（$\theta\in\mathbb{R}$ 任意）。
+2. **全深度饱和与无穷深极限（`cone_linkCurv_rank1_limit_eq_two`, `cone_inf_depth_limit_and_spike`）**：
+   - 边界饱和 $K_{\text{link}}(L,0^+)=2$ 要求 **$L=m+1\ge 3$**（即 `hm : 2 ≤ m`），因为 $L=1$ 时是 $1$，$L=2$ 时是 $4$；
+   - 无穷深极限要求 $\varphi\in(0,\pi/4)$ 逐点固定（非一致收敛，因为右端点处会发散成 $1/(4\varepsilon^2)$ 尖峰）。
+3. **原点 arcsinh 曲率（`riemannDown_of_zero_first_deriv`, `arcsinhM_cayley_hamilton`, `arcsinhG_origin_curvature`）**：
+   - 要求 $c>0$（此时 $4P^2+c^2 I_2$ 在原点严格正定，Cayley-Hamilton 平方根公式保证 $C^2$ 光滑）。
+4. **诚实标注的 1 条 `MINOR_DIFF` 与 CI 状态**：
+   - `cone_linkCurv_rank1_limit_eq_two` 的第二部分用 E20 已证的标量极限商 $6(1 - f_L(\pi/4-\varepsilon)/(2\varepsilon))/\varepsilon^2$ 计算集中比 $(K_{\text{link}}(\pi/4^-)-1)/(2-1)\to L^2-1$，尚未直接证明 $\lim_{\varphi\to(\pi/4)^-} K_{\text{link}}(L,\varphi)=L^2$（已排入 **E22** 直接闭环）；
+   - `.github/workflows/lean-verify.yml` 已上调 `timeout-minutes: 45`，本次 CI 全流程（含 707 个声明的公理审计）顺利绿灯完成（仅剩若干无害的 `unusedTactic`/`unusedSimpArgs` 提示）。
+
+### 极简具体例子
+1. **曲率集中倍比 $(L^2-1)$**：
+   - $L=1$: 恒平坦；$L=2$: $K_{\text{link}}\equiv 4$（均匀无集中）；
+   - $L=3$: $2\to 9$（净曲率集中 **8×**）；$L=4$: $2\to 16$（**15×**）；$L=6$: $2\to 36$（**35×**）；
+   - $L\to\infty$: 在 $\varphi=\pi/4-\varepsilon$ 处 $K_{\text{link}}(\infty,\varphi)=1+\sec^2(2\varphi)\approx \frac{1}{4\varepsilon^2}$，比如 $\varepsilon=0.05$ 时飙升到约 $100$！
+2. **2×2 不平衡 arcsinh 在原点 $P=0$ 的几何直觉**：
+   - 取无迹二维切片 $P=\frac{1}{\sqrt{2}}\begin{pmatrix}x & y\\ y & -x\end{pmatrix}$，此时 $P^2=\frac{x^2+y^2}{2}I_2$，故 $4P^2+c^2 I_2=(2r^2+c^2)I_2$，度量退化为极简的共形平坦形式 $ds^2 = (2r^2+c^2)^{-1/2}(dx^2+dy^2) = e^{2\sigma}(dx^2+dy^2)$，其中 $\sigma=-\frac{1}{4}\ln(2r^2+c^2)$；
+   - 原点处 $\Delta\sigma(0)=-\frac{2}{c^2}$、$e^{-2\sigma(0)}=c$，所以高斯曲率 $K(u_-,E_2)=-e^{-2\sigma(0)}\Delta\sigma(0)=\mathbf{2/c}$！例如 $c=2$ 时，$K(E_0,E_1)=K(u_+,u_-)=K(u_+,E_2)=0$，而 $K(E_0,E_2)=K(E_1,E_2)=1/2$、$K(u_-,E_2)=1$（正好等于 Lean 算出的 $2/c$）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E21ConeCurvatureAndArcsinh.lean` **9 条公开定理 + 9 个定义**，0 `sorry`、0 错误、0 自定义公理）：
+  - 定义：`partDeriv`, `christoffel`, `riemannUp`, `riemannDown`, `secCurvCoord`, `riemannDownForm`, `secCurvPlane`, `coneMetric`, `coneMetricInv`, `coneGammaFormula`, `coneWarpSqSmooth`；
+  - 定理：`coneMetricInv_mul_eq_one`, `cone_christoffel_exact`, `cone_riemann_and_sectional_exact`, `cone_secCurv_matches_E20`, `cone_linkCurv_rank1_limit_eq_two`, `cone_inf_depth_limit_and_spike`, `riemannDown_of_zero_first_deriv`, `arcsinhM_cayley_hamilton`, `arcsinhG_origin_curvature`。
+- **Kernel 公理核查**：CI run `51800659637` 全库 `707` 条定理/引理（访问 `48485` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；E21 全部 `9/9` 条定理均在评论中逐字确认干净。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（黎曼张量与原点 arcsinh 曲率完全精确 `MATCHES`，仅 `cone_linkCurv_rank1_limit_eq_two` 第二问间接借用了 E20 的标量商，已在 E22 排队直接封口）。
+- **下一步排队（E22）**：已写入 `CONJECTURES.md` —— **直接闭环 $\lim_{\varphi\to(\pi/4)^-}K_{\text{link}}(L,\varphi)=L^2$，并揭晓不平衡 $L=2$ `Sym(2)` Arcsinh 离开原点后的惊人几何：标量线 $P=aI_2$ 上 $K(u_-,E_2)=\frac{6a^2+2c^2}{s^3}$ 无缝连接 E21（$2/c$）与 Bures-Wasserstein（$3/(4a)$），而在不定反标量线 $P=\mathrm{diag}(a,-a)$ 上竟然首次出现严格负截面曲率 $K(u_+,E_2)=-\frac{2a^2}{s^3}<0$ 与标量曲率变号相变 $R_{\text{scal}}=\frac{4(c^2-a^2)}{s^3}$！**
