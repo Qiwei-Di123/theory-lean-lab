@@ -288,18 +288,21 @@ theorem indefCone_all_depth_real_matrix_pullback (m : ℕ) {r φ : ℝ} (θ : �
           calc Dneg * D ^ (m - (k.val + 1)) * (D ^ (m - (k.val + 1)) * Dneg)
               = Dneg * (D ^ (m - (k.val + 1)) * D ^ (m - (k.val + 1))) * Dneg := by simp only [Matrix.mul_assoc]
             _ = Dneg * Dneg * (D ^ (m - (k.val + 1)) * D ^ (m - (k.val + 1))) := by
-                  rw [← pow_add, Matrix.mul_assoc, hD_comm, ← Matrix.mul_assoc, ← pow_add]
+                  rw [← pow_add, Matrix.mul_assoc, hD_comm, ← Matrix.mul_assoc]
             _ = (D * D) * (D * D) ^ (m - (k.val + 1)) := by
                   rw [hDneg_sq, ← pow_add, show (m - (k.val + 1)) + (m - (k.val + 1)) = 2 * (m - (k.val + 1)) by omega,
                     pow_mul, sq]
             _ = (D * D) ^ (m - k.val) := by
                   rw [← pow_succ', show (m - (k.val + 1)) + 1 = m - k.val by omega]
-        rw [hmid, ← hconj_pow, ← hconj_mul, ← hS_eq]
+        rw [show Q * (D ^ (m - (k.val + 1)) * Dneg * Qᵀ) = Q * (D ^ (m - (k.val + 1)) * Dneg) * Qᵀ by
+              simp only [Matrix.mul_assoc],
+            hconj_mul, hmid, hS_eq, hconj_mul, hconj_pow]
     have hPk : (prefixProd W k.val (Nat.le_of_lt k.isLt))ᵀ * prefixProd W k.val (Nat.le_of_lt k.isLt) = (S * S) ^ k.val := by
       rw [hpref k.val (by omega)]
       simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_pow, hD_sym]
-      rw [hconj_mul, ← pow_add, show k.val + k.val = 2 * k.val by omega, pow_mul, sq, ← hconj_pow,
-        ← hconj_mul, ← hS_eq]
+      rw [show Q * (D ^ k.val * Qᵀ) = Q * D ^ k.val * Qᵀ by simp only [Matrix.mul_assoc],
+          hconj_mul, ← pow_add, show k.val + k.val = 2 * k.val by omega, pow_mul, sq,
+          hS_eq, hconj_mul, hconj_pow]
     rw [hSk, hPk]; simp only [Matrix.mul_assoc]
   -- 4. Exact derivatives and pullback
   have hd_r : ∀ i j, HasDerivAt (fun x => P x φ θ i j) (dR i j) r := fun i j => by
@@ -534,13 +537,13 @@ theorem indefCone_outer_curv_limit {φ : ℝ} (hφ0 : 0 < φ) (hφpi : φ < Real
         (by dsimp only [q'', Pi.pow_apply]; field_simp [hne]; ring)
     have hh_d : ∀ x ∈ Set.Ioo (0 : ℝ) (Real.pi / 4), HasDerivAt (h m) (h' m x) x := fun x hx => by
       have hc2d : HasDerivAt (fun t => Real.cos (2 * t)) (-2 * Real.sin (2 * x)) x :=
-        ((Real.hasDerivAt_cos (2 * x)).comp x ((hasDerivAt_id x).const_mul 2)).congr_deriv (by dsimp only [id]; ring)
+        ((Real.hasDerivAt_cos (2 * x)).comp x ((hasDerivAt_id x).const_mul 2)).congr_deriv (by ring)
       exact (hc2d.mul (hq_d x hx)).congr_deriv (by dsimp only [h'])
     have hh'_d : HasDerivAt (h' m) (h'' m φ) φ := by
       have hs2d : HasDerivAt (fun t => Real.sin (2 * t)) (2 * Real.cos (2 * φ)) φ :=
-        ((Real.hasDerivAt_sin (2 * φ)).comp φ ((hasDerivAt_id φ).const_mul 2)).congr_deriv (by dsimp only [id]; ring)
+        ((Real.hasDerivAt_sin (2 * φ)).comp φ ((hasDerivAt_id φ).const_mul 2)).congr_deriv (by ring)
       have hc2d : HasDerivAt (fun t => Real.cos (2 * t)) (-2 * Real.sin (2 * φ)) φ :=
-        ((Real.hasDerivAt_cos (2 * φ)).comp φ ((hasDerivAt_id φ).const_mul 2)).congr_deriv (by dsimp only [id]; ring)
+        ((Real.hasDerivAt_cos (2 * φ)).comp φ ((hasDerivAt_id φ).const_mul 2)).congr_deriv (by ring)
       exact (((hs2d.const_mul (-2)).mul (hq_d φ ⟨hφ0, hφpi⟩)).add (hc2d.mul hq'_d)).congr_deriv
         (by dsimp only [h'']; ring)
     have hd1 : ∀ᶠ x in nhds φ, HasDerivAt (h m) (h' m x) x ∧ 0 < h m x := by
@@ -745,8 +748,7 @@ theorem boundary_layer_curv_convergence {s : ℝ} (hs : 0 < s) :
     have hlin_d : HasDerivAt (fun y => 2 * (y / L)) (2 / L) t :=
       (((hasDerivAt_id t).div_const L).const_mul 2).congr_deriv (by ring)
     have hc_d : HasDerivAt (fun y => Real.cos (2 * (y / L))) (-(2 / L) * Real.sin (2 * (t / L))) t :=
-      ((Real.hasDerivAt_cos (2 * (t / L))).comp t hlin_d).congr_of_eventuallyEq
-        (Filter.Eventually.of_forall fun _ => rfl) |>.congr_deriv (by ring)
+      ((Real.hasDerivAt_cos (2 * (t / L))).comp t hlin_d).congr_deriv (by ring)
     exact ((hasDerivAt_const t (1 : ℝ)).div hc_d hc2_ne).congr_deriv
       (by dsimp only [α'', L]; field_simp [hc2_ne]; ring)
   have hu_d : ∀ (m : ℕ) (t : ℝ), HasDerivAt (u m) (u' m t) t := fun m t => by
@@ -754,15 +756,13 @@ theorem boundary_layer_curv_convergence {s : ℝ} (hs : 0 < s) :
     have hlin_d : HasDerivAt (fun y => 2 * (y / L)) (2 / L) t :=
       (((hasDerivAt_id t).div_const L).const_mul 2).congr_deriv (by ring)
     have hs_d : HasDerivAt (fun y => Real.sin (2 * (y / L))) ((2 / L) * Real.cos (2 * (t / L))) t :=
-      ((Real.hasDerivAt_sin (2 * (t / L))).comp t hlin_d).congr_of_eventuallyEq
-        (Filter.Eventually.of_forall fun _ => rfl) |>.congr_deriv (by ring)
+      ((Real.hasDerivAt_sin (2 * (t / L))).comp t hlin_d).congr_deriv (by ring)
     exact (hs_d.const_mul (L / 2)).congr_deriv (by dsimp only [u', L]; field_simp [ne_of_gt (hL_pos m)])
   have hu'_d : ∀ (m : ℕ) (t : ℝ), HasDerivAt (u' m) (u'' m t) t := fun m t => by
     set L : ℝ := ((m + 1 : ℕ) : ℝ)
     have hlin_d : HasDerivAt (fun y => 2 * (y / L)) (2 / L) t :=
       (((hasDerivAt_id t).div_const L).const_mul 2).congr_deriv (by ring)
-    exact ((Real.hasDerivAt_cos (2 * (t / L))).comp t hlin_d).congr_of_eventuallyEq
-      (Filter.Eventually.of_forall fun _ => rfl) |>.congr_deriv (by dsimp only [u'', L]; ring)
+    exact ((Real.hasDerivAt_cos (2 * (t / L))).comp t hlin_d).congr_deriv (by dsimp only [u'', L]; ring)
   -- Limits at fixed `s > 0`
   have harg_lim : Filter.Tendsto (fun m : ℕ => 2 * (s / ((m + 1 : ℕ) : ℝ))) Filter.atTop (nhds 0) := by
     simpa using ((tendsto_const_nhds (x := s)).div_atTop
@@ -963,7 +963,7 @@ theorem boundary_layer_curv_convergence {s : ℝ} (hs : 0 < s) :
         2 * L * ((2 * Real.sqrt (H s) * H'' - H' s * (H' s / Real.sqrt (H s))) / (4 * H s)) := by
       rw [hd1_f_ev.deriv_eq]
       have hcomp := (HasDerivAt.comp (h₂ := g') φ₀ (by rwa [hψ_at]) (hψ_d φ₀)).const_mul (-2)
-      exact hcomp.deriv.trans (by rw [hψ_at]; ring)
+      exact hcomp.deriv.trans (by ring)
     have hf_at : f φ₀ = (2 / L) * Real.sqrt (H s) := by
       have hself : f φ₀ = (2 / L) * g (ψ φ₀) := hev_φ.self_of_nhds
       rwa [hψ_at] at hself
@@ -988,7 +988,8 @@ theorem boundary_layer_curv_convergence {s : ℝ} (hs : 0 < s) :
       have hc1 := (e25_hasDerivAt_cosh (α m t)).comp t (hα_d m t ht hxlt)
       exact (hs1.div hc1 (ne_of_gt (Real.cosh_pos _))).congr_deriv (by
         have hcs : Real.cosh (α m t) ^ 2 - Real.sinh (α m t) ^ 2 = 1 := Real.cosh_sq_sub_sinh_sq _
-        field_simp [ne_of_gt (Real.cosh_pos _)]; linarith [hcs])
+        field_simp [ne_of_gt (Real.cosh_pos _)]
+        linear_combination α' m t * hcs)
   have hcth_d_comp : ∀ (m : ℕ) (t : ℝ), 0 < t → t / ((m + 1 : ℕ) : ℝ) < Real.pi / 4 →
       HasDerivAt (fun y => Real.cosh (α m y) / Real.sinh (α m y)) (-(α' m t / Real.sinh (α m t) ^ 2)) t :=
     fun m t ht hxlt => by
@@ -1007,7 +1008,8 @@ theorem boundary_layer_curv_convergence {s : ℝ} (hs : 0 < s) :
       have hc1 := (e25_hasDerivAt_cosh (α m t)).comp t (hα_d m t ht hxlt)
       exact (hc1.div hs1 hsh_ne').congr_deriv (by
         have hcs : Real.cosh (α m t) ^ 2 - Real.sinh (α m t) ^ 2 = 1 := Real.cosh_sq_sub_sinh_sq _
-        field_simp [hsh_ne']; linarith [hcs])
+        field_simp [hsh_ne']
+        linear_combination -(α' m t) * hcs)
   constructor
   · -- Positive soliton curvature convergence
     let v : ℕ → ℝ → ℝ := fun m t => Real.sinh (α m t) / Real.cosh (α m t)
@@ -1232,11 +1234,11 @@ theorem soliton_exact_sos_and_unique_zero :
     have hcs' : Real.cosh s ^ 2 = Real.sinh s ^ 2 + 1 := by linarith [hcs]
     have hKp : solitonKPlus s = (1 / (2 * s) - 1 / Real.sinh (2 * s)) ^ 2 + 1 / Real.cosh s ^ 2 := by
       dsimp only [solitonKPlus]; rw [hsh2, hch2]; field_simp [ne_of_gt hs, ne_of_gt hsh1, ne_of_gt hch1]
-      rw [hcs']; ring
+      simp only [hcs']; ring
     have hKp_pos : 0 < solitonKPlus s := by rw [hKp]; positivity
     have hKm : solitonKMinus s = (1 / (2 * s) + 1 / Real.sinh (2 * s)) ^ 2 - 1 / Real.sinh s ^ 2 := by
       dsimp only [solitonKMinus]; rw [hsh2, hch2]; field_simp [ne_of_gt hs, ne_of_gt hsh1, ne_of_gt hch1]
-      rw [hcs']; ring
+      simp only [hcs']; ring
     have hgap : solitonKMinus s < solitonKPlus s := by
       have hdiff : solitonKPlus s - solitonKMinus s =
           2 * (2 * s * Real.cosh (2 * s) - Real.sinh (2 * s)) / (s * Real.sinh (2 * s) ^ 2) := by
@@ -1393,7 +1395,7 @@ theorem soliton_exact_sos_and_unique_zero :
         have h1 : HasDerivAt (fun x => Real.sinh x / (2 * x))
             ((s * Real.cosh s - Real.sinh s) / (2 * s ^ 2)) s :=
           ((e25_hasDerivAt_sinh s).div ((hasDerivAt_id s).const_mul 2) (by positivity)).congr_deriv
-            (by dsimp only [id]; field_simp [ne_of_gt hs]; ring)
+            (by dsimp only [id]; field_simp [ne_of_gt hs]; first | done | ring)
         have h2 : HasDerivAt (fun x => 1 / (2 * Real.cosh x))
             (-(Real.sinh s / (2 * Real.cosh s ^ 2))) s :=
           ((hasDerivAt_const s (1 : ℝ)).div ((e25_hasDerivAt_cosh s).const_mul 2) (by positivity)).congr_deriv
@@ -1585,20 +1587,36 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
   -- Even-depth `L = 2` concrete balanced indefinite realization `P = diag(1, -1)`
   have hprod_sqrt2 : Real.sqrt 2 * (Real.sqrt 2 / 2) = 1 := by
     nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+  have hR0 : rot2Mat 0 = 1 := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [rot2Mat]
+  have hW0 : indefBalancedChain 1 (Real.sqrt 2) (Real.pi / 4) 0 0 =
+      Matrix.of ![![1, 0], ![0, 1]] := by
+    simp only [indefBalancedChain, Fin.val_zero, Nat.zero_lt_succ, ↓reduceIte, hR0,
+      Matrix.one_mul, Matrix.transpose_one, Matrix.mul_one, Real.cos_pi_div_four,
+      Real.sin_pi_div_four, hprod_sqrt2]
+  have hW1 : indefBalancedChain 1 (Real.sqrt 2) (Real.pi / 4) 0 1 =
+      Matrix.of ![![1, 0], ![0, -1]] := by
+    simp only [indefBalancedChain, Fin.val_one, lt_self_iff_false, ↓reduceIte, hR0,
+      Matrix.one_mul, Matrix.transpose_one, Matrix.mul_one, Real.cos_pi_div_four,
+      Real.sin_pi_div_four, hprod_sqrt2]
   have hL2_real : deepRealize (indefBalancedChain 1 (Real.sqrt 2) (Real.pi / 4) 0) =
       Matrix.of ![![1, 0], ![0, -1]] := by
-    unfold deepRealize indefBalancedChain
+    unfold deepRealize
     rw [suffixProd_step _ 0 (by omega), suffixProd_step _ 1 (by omega), suffixProd_self, Matrix.one_mul]
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [rot2Mat, Matrix.mul_apply, Fin.sum_univ_two, Real.cos_pi_div_four, Real.sin_pi_div_four, hprod_sqrt2,
-        Matrix.vecHead, Matrix.vecTail, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.zero_eta, Fin.mk_one] <;>
-      norm_num
+    have h0 : (⟨0, by omega⟩ : Fin 2) = 0 := rfl
+    have h1 : (⟨1, by omega⟩ : Fin 2) = 1 := rfl
+    rw [h0, h1, hW0, hW1]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   have hL2_bal : ∀ j : Fin 1, deepImbalance (indefBalancedChain 1 (Real.sqrt 2) (Real.pi / 4) 0) j = 0 := by
-    intro j; fin_cases j; unfold deepImbalance indefBalancedChain
-    ext i k; fin_cases i <;> fin_cases k <;>
-      simp [rot2Mat, Matrix.mul_apply, Fin.sum_univ_two, Real.cos_pi_div_four, Real.sin_pi_div_four, hprod_sqrt2,
-        Matrix.vecHead, Matrix.vecTail, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.zero_eta, Fin.mk_one] <;>
-      norm_num
+    intro j; fin_cases j; unfold deepImbalance
+    have h0 : (⟨0, by omega⟩ : Fin 2) = 0 := rfl
+    have h1 : (⟨1, by omega⟩ : Fin 2) = 1 := rfl
+    change indefBalancedChain 1 (Real.sqrt 2) (Real.pi / 4) 0 0 *
+        (indefBalancedChain 1 (Real.sqrt 2) (Real.pi / 4) 0 0)ᵀ -
+      (indefBalancedChain 1 (Real.sqrt 2) (Real.pi / 4) 0 1)ᵀ *
+        indefBalancedChain 1 (Real.sqrt 2) (Real.pi / 4) 0 1 = 0
+    rw [hW0, hW1]
+    ext i k; fin_cases i <;> fin_cases k <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   -- Soliton overshoot witness: `K_sol^-(1) < 0 < K_sol^-(2) < K_sol^-(3)`
   rcases soliton_exact_sos_and_unique_zero.2.2 with ⟨sstar, hsstar, _, hneg, hpos⟩
   have hKm1 : solitonKMinus 1 < 0 := hneg 1 (by norm_num) (by linarith [hsstar.1])
