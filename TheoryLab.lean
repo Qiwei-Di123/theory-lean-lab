@@ -21,4 +21,5 @@ import TheoryLab.NNSubRiemannian.E12FactorizationMirrorTrichotomy
 import TheoryLab.NNSubRiemannian.E13DeepBuresCodazzi
 import TheoryLab.NNSubRiemannian.E14DeepSymRootAndScalar
 import TheoryLab.NNSubRiemannian.E15UniversalSpdNoMirror
+import TheoryLab.NNSubRiemannian.E16MatrixArcsinh
 
