@@ -1817,83 +1817,46 @@ private lemma e22_ortho_d1_d2_K {c : ℝ} (hc : 0 < c) {x₀ : Fin 3 → ℝ}
 private lemma e22_diag_hg_even {c : ℝ} (hc : 0 < c) (p q : ℝ) (r s : Fin 3)
     (hrs : (r.val < 2 ∧ s.val < 2) ∨ (r.val = 2 ∧ s.val = 2)) (t : ℝ) :
     arcsinhG c (WithLp.toLp 2 ![p, q, -t]) r s = arcsinhG c (WithLp.toLp 2 ![p, q, t]) r s := by
-  let g := fun y : Fin 3 → ℝ => arcsinhG c (WithLp.toLp 2 y)
-  let K := fun y : Fin 3 → ℝ => arcsinhK c (WithLp.toLp 2 y)
-  have hM_parity : ∀ y : Fin 3 → ℝ,
-      let y' : Fin 3 → ℝ := ![y 0, y 1, -y 2]
-      arcsinhM c (WithLp.toLp 2 y') 0 0 = arcsinhM c (WithLp.toLp 2 y) 0 0 ∧
-      arcsinhM c (WithLp.toLp 2 y') 1 1 = arcsinhM c (WithLp.toLp 2 y) 1 1 ∧
-      arcsinhM c (WithLp.toLp 2 y') 0 1 = -arcsinhM c (WithLp.toLp 2 y) 0 1 := by
-    intro y y'
-    have hA_p : ∀ z : Fin 3 → ℝ, sym2Mat (sqShift2 c (WithLp.toLp 2 z)) =
-        Matrix.of ![![4 * z 0 ^ 2 + 2 * z 2 ^ 2 + c ^ 2, 2 * Real.sqrt 2 * z 2 * (z 0 + z 1)],
-                    ![2 * Real.sqrt 2 * z 2 * (z 0 + z 1), 4 * z 1 ^ 2 + 2 * z 2 ^ 2 + c ^ 2]] := by
-      intro z; rw [sym2Mat_sqShift2]
-      have hs2 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
-      have hs2ne : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
-      ext i j; fin_cases i <;> fin_cases j <;> simp [sym2Mat] <;>
-        (field_simp [hs2ne]; rw [hs2]; ring)
-    have h1 := (arcsinhM_cayley_hamilton hc (WithLp.toLp 2 y)).2.2
-    have h2 := (arcsinhM_cayley_hamilton hc (WithLp.toLp 2 y')).2.2
-    rw [hA_p y] at h1; rw [hA_p y'] at h2
-    have h00_eq : 4 * y' 0 ^ 2 + 2 * y' 2 ^ 2 + c ^ 2 = 4 * y 0 ^ 2 + 2 * y 2 ^ 2 + c ^ 2 := by
-      simp [y']
-    have h11_eq : 4 * y' 1 ^ 2 + 2 * y' 2 ^ 2 + c ^ 2 = 4 * y 1 ^ 2 + 2 * y 2 ^ 2 + c ^ 2 := by
-      simp [y']
-    have h01_eq : 2 * Real.sqrt 2 * y' 2 * (y' 0 + y' 1) = -(2 * Real.sqrt 2 * y 2 * (y 0 + y 1)) := by
-      simp [y']
-    refine ⟨?_, ?_, ?_⟩
-    · rw [h1, h2]; simp [Matrix.smul_apply, Matrix.add_apply, Matrix.of_apply, h00_eq, h11_eq, h01_eq]
-    · rw [h1, h2]; simp [Matrix.smul_apply, Matrix.add_apply, Matrix.of_apply, h00_eq, h11_eq, h01_eq]
-    · rw [h1, h2]; simp [Matrix.smul_apply, Matrix.add_apply, Matrix.of_apply, h00_eq, h11_eq, h01_eq]
-  have hK_ent : ∀ y r q, K y r q = match r.val, q.val with
-      | 0, 0 => arcsinhM c (WithLp.toLp 2 y) 0 0 | 1, 1 => arcsinhM c (WithLp.toLp 2 y) 1 1
-      | 0, 2 => arcsinhM c (WithLp.toLp 2 y) 0 1 / Real.sqrt 2
-      | 2, 0 => arcsinhM c (WithLp.toLp 2 y) 0 1 / Real.sqrt 2
-      | 1, 2 => arcsinhM c (WithLp.toLp 2 y) 0 1 / Real.sqrt 2
-      | 2, 1 => arcsinhM c (WithLp.toLp 2 y) 0 1 / Real.sqrt 2
-      | 2, 2 => (arcsinhM c (WithLp.toLp 2 y) 0 0 + arcsinhM c (WithLp.toLp 2 y) 1 1) / 2
-      | _, _ => 0 := fun y r q => e22_arcsinhK_entry hc (WithLp.toLp 2 y) r q
-  set S : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of ![![1, 0, 0], ![0, 1, 0], ![0, 0, -1]]
-  have hS2 : S * S = 1 := by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [S, Matrix.mul_apply, Fin.sum_univ_three]
-  have hS_conj_entry : ∀ (M : Matrix (Fin 3) (Fin 3) ℝ) (i j : Fin 3),
-      (S * M * S) i j =
-        match i.val, j.val with
-        | 0, 2 => -M 0 2 | 1, 2 => -M 1 2 | 2, 0 => -M 2 0 | 2, 1 => -M 2 1
-        | _, _ => M i j := by
-    intro M i j; fin_cases i <;> fin_cases j <;>
-      simp [S, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_three]
-  have hK_conj : K ![p, q, -t] = S * K ![p, q, t] * S := by
-    rcases hM_parity ![p, q, t] with ⟨h00, h11, h01⟩
-    have h00' : arcsinhM c (WithLp.toLp 2 ![p, q, -t]) 0 0 =
-        arcsinhM c (WithLp.toLp 2 ![p, q, t]) 0 0 := by simpa using h00
-    have h11' : arcsinhM c (WithLp.toLp 2 ![p, q, -t]) 1 1 =
-        arcsinhM c (WithLp.toLp 2 ![p, q, t]) 1 1 := by simpa using h11
-    have h01' : arcsinhM c (WithLp.toLp 2 ![p, q, -t]) 0 1 =
-        -arcsinhM c (WithLp.toLp 2 ![p, q, t]) 0 1 := by simpa using h01
-    ext i j; fin_cases i <;> fin_cases j <;>
-      rw [hS_conj_entry] <;>
-      dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
-      rw [hK_ent, hK_ent] <;>
-      dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
-      (try simp only [h00', h11', h01']) <;>
-      ring
-  have hg_conj : g ![p, q, -t] = S * g ![p, q, t] * S := by
-    have hmul : (S * g ![p, q, t] * S) * K ![p, q, -t] = 1 := by
-      rw [hK_conj]
-      calc (S * g ![p, q, t] * S) * (S * K ![p, q, t] * S)
-          = S * (g ![p, q, t] * ((S * S) * K ![p, q, t])) * S := by simp only [Matrix.mul_assoc]
-        _ = S * (g ![p, q, t] * K ![p, q, t]) * S := by rw [hS2, Matrix.one_mul]
-        _ = 1 := by rw [arcsinhG_mul_arcsinhK hc, Matrix.mul_one, hS2]
-    calc g ![p, q, -t] = ((S * g ![p, q, t] * S) * K ![p, q, -t]) * g ![p, q, -t] := by
-          rw [hmul, Matrix.one_mul]
-      _ = (S * g ![p, q, t] * S) * (K ![p, q, -t] * g ![p, q, -t]) := Matrix.mul_assoc _ _ _
-      _ = S * g ![p, q, t] * S := by rw [arcsinhK_mul_arcsinhG hc, Matrix.mul_one]
-  change g ![p, q, -t] r s = g ![p, q, t] r s
-  rw [congrFun (congrFun hg_conj r) s, hS_conj_entry]
-  rcases hrs with ⟨hr, hs⟩ | ⟨hr, hs⟩ <;> fin_cases r <;> fin_cases s <;>
-    first | (dsimp only at hr hs; omega) | rfl
+  have hs2 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2))
+  let Q : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, -1]
+  have hQ_tr : Qᵀ = Q := Matrix.diagonal_transpose ![1, -1]
+  have hQ_sq : Q * Q = 1 := by
+    ext i j
+    rw [Matrix.diagonal_mul_diagonal]
+    fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal, Matrix.one_apply]
+  have hQ1 : Q * Qᵀ = 1 := by rw [hQ_tr, hQ_sq]
+  have hQ2 : Qᵀ * Q = 1 := by rw [hQ_tr, hQ_sq]
+  have hconj_vec : ∀ z : EuclideanSpace ℝ (Fin 3),
+      conjSym2CLM Q z = WithLp.toLp 2 ![z 0, z 1, -z 2] := by
+    intro z
+    change sym2ToVec (Q * sym2Mat z * Qᵀ) = WithLp.toLp 2 ![z 0, z 1, -z 2]
+    rw [hQ_tr]
+    have hmat : Q * sym2Mat z * Q =
+        Matrix.of ![![z 0, -(z 2 / Real.sqrt 2)], ![-(z 2 / Real.sqrt 2), z 1]] := by
+      ext i j
+      rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
+      fin_cases i <;> fin_cases j <;> simp [sym2Mat]
+    rw [hmat]
+    ext i
+    fin_cases i <;> simp [sym2ToVec, mul_neg, mul_div_cancel₀ _ hs2]
+  have horth : orthRep2 Q = Matrix.diagonal (![1, 1, -1] : Fin 3 → ℝ) := by
+    ext i j
+    change inner ℝ (stdE i) (conjSym2CLM Q (stdE j)) = Matrix.diagonal (![1, 1, -1] : Fin 3 → ℝ) i j
+    rw [inner_stdE_left, hconj_vec]
+    fin_cases i <;> fin_cases j <;> simp [stdE, Matrix.diagonal]
+  have hconj_pqt : conjSym2CLM Q (WithLp.toLp 2 ![p, q, t]) = WithLp.toLp 2 ![p, q, -t] := by
+    simpa using hconj_vec (WithLp.toLp 2 ![p, q, t])
+  have hg := arcsinhG_conj_orth hc hQ1 hQ2 (WithLp.toLp 2 ![p, q, t])
+  rw [hconj_pqt, horth, Matrix.diagonal_transpose] at hg
+  have hent := congrFun (congrFun hg r) s
+  rw [Matrix.mul_diagonal, Matrix.diagonal_mul] at hent
+  have hd : ∀ k : Fin 3, (![1, 1, -1] : Fin 3 → ℝ) k = if k.val < 2 then 1 else -1 := by
+    intro k; fin_cases k <;> simp
+  rw [hd r, hd s] at hent
+  rw [hent]
+  rcases hrs with ⟨hr, hs⟩ | ⟨hr, hs⟩
+  · simp [hr, hs]
+  · simp [hr, hs]
 
 private lemma e22_diag_hGam {c : ℝ} (hc : 0 < c) (p q : ℝ) (k i j : Fin 3)
     (hi : i.val < 2) (hj : j.val < 2) :
@@ -1903,8 +1866,6 @@ private lemma e22_diag_hGam {c : ℝ} (hc : 0 < c) (p q : ℝ) (k i j : Fin 3)
       | 0, 0, 0 => -2 * p / arcsinhScale c p ^ 2
       | 1, 1, 1 => -2 * q / arcsinhScale c q ^ 2
       | _, _, _ => 0 := by
-  let g := fun y : Fin 3 → ℝ => arcsinhG c (WithLp.toLp 2 y)
-  let K := fun y : Fin 3 → ℝ => arcsinhK c (WithLp.toLp 2 y)
   have hderiv_even : ∀ f : ℝ → ℝ, (∀ t, f (-t) = f t) → deriv f 0 = 0 := fun f hfe => by
     by_cases hd : DifferentiableAt ℝ f 0
     · have h0 : HasDerivAt f (deriv f 0) (-0) := by simpa using hd.hasDerivAt
@@ -1915,7 +1876,7 @@ private lemma e22_diag_hGam {c : ℝ} (hc : 0 < c) (p q : ℝ) (k i j : Fin 3)
       linarith [h1.unique hd.hasDerivAt]
     · exact deriv_zero_of_not_differentiableAt hd
   have hdg_diag : ∀ (i r s : Fin 3), (r.val < 2 ∧ s.val < 2) →
-      partDeriv i (fun y => g y r s) ![p, q, 0] =
+      partDeriv i (fun y => arcsinhG c (WithLp.toLp 2 y) r s) ![p, q, 0] =
         match i.val, r.val, s.val with
         | 0, 0, 0 => -4 * p / arcsinhScale c p ^ 3
         | 1, 1, 1 => -4 * q / arcsinhScale c q ^ 3
@@ -1935,61 +1896,70 @@ private lemma e22_diag_hGam {c : ℝ} (hc : 0 < c) (p q : ℝ) (k i j : Fin 3)
       intro j' t; ext m; fin_cases j' <;> fin_cases m <;> simp
     fin_cases i' <;> dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
     · unfold partDeriv
-      rw [show (fun t => g (Function.update ![p, q, 0] 0 t) r s) = fun t => g ![t, q, 0] r s from
+      rw [show (fun t => arcsinhG c (WithLp.toLp 2 (Function.update ![p, q, 0] 0 t)) r s) =
+          fun t => arcsinhG c (WithLp.toLp 2 ![t, q, 0]) r s from
         funext fun t => by rw [hupd 0 t]]
       fin_cases r <;> fin_cases s <;> dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at hrs ⊢
-      · have heq : (fun t => g ![t, q, 0] 0 0) = fun t => (arcsinhScale c t)⁻¹ :=
-          funext fun t => by simp [g, arcsinhG_diag_eq hc]
+      · have heq : (fun t => arcsinhG c (WithLp.toLp 2 ![t, q, 0]) 0 0) =
+            fun t => (arcsinhScale c t)⁻¹ :=
+          funext fun t => by simp [arcsinhG_diag_eq hc]
         rw [heq]; exact (hds p).deriv
-      · have heq : (fun t => g ![t, q, 0] 0 1) = fun _ => 0 :=
-          funext fun t => by simp [g, arcsinhG_diag_eq hc]
+      · have heq : (fun t => arcsinhG c (WithLp.toLp 2 ![t, q, 0]) 0 1) = fun _ => 0 :=
+          funext fun t => by simp [arcsinhG_diag_eq hc]
         rw [heq]; simp
       · omega
-      · have heq : (fun t => g ![t, q, 0] 1 0) = fun _ => 0 :=
-          funext fun t => by simp [g, arcsinhG_diag_eq hc]
+      · have heq : (fun t => arcsinhG c (WithLp.toLp 2 ![t, q, 0]) 1 0) = fun _ => 0 :=
+          funext fun t => by simp [arcsinhG_diag_eq hc]
         rw [heq]; simp
-      · have heq : (fun t => g ![t, q, 0] 1 1) = fun _ => (arcsinhScale c q)⁻¹ :=
-          funext fun t => by simp [g, arcsinhG_diag_eq hc]
+      · have heq : (fun t => arcsinhG c (WithLp.toLp 2 ![t, q, 0]) 1 1) =
+            fun _ => (arcsinhScale c q)⁻¹ :=
+          funext fun t => by simp [arcsinhG_diag_eq hc]
         rw [heq]; simp
       · omega
       · omega
       · omega
       · omega
     · unfold partDeriv
-      rw [show (fun t => g (Function.update ![p, q, 0] 1 t) r s) = fun t => g ![p, t, 0] r s from
+      rw [show (fun t => arcsinhG c (WithLp.toLp 2 (Function.update ![p, q, 0] 1 t)) r s) =
+          fun t => arcsinhG c (WithLp.toLp 2 ![p, t, 0]) r s from
         funext fun t => by rw [hupd 1 t]]
       fin_cases r <;> fin_cases s <;> dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at hrs ⊢
-      · have heq : (fun t => g ![p, t, 0] 0 0) = fun _ => (arcsinhScale c p)⁻¹ :=
-          funext fun t => by simp [g, arcsinhG_diag_eq hc]
+      · have heq : (fun t => arcsinhG c (WithLp.toLp 2 ![p, t, 0]) 0 0) =
+            fun _ => (arcsinhScale c p)⁻¹ :=
+          funext fun t => by simp [arcsinhG_diag_eq hc]
         rw [heq]; simp
-      · have heq : (fun t => g ![p, t, 0] 0 1) = fun _ => 0 :=
-          funext fun t => by simp [g, arcsinhG_diag_eq hc]
+      · have heq : (fun t => arcsinhG c (WithLp.toLp 2 ![p, t, 0]) 0 1) = fun _ => 0 :=
+          funext fun t => by simp [arcsinhG_diag_eq hc]
         rw [heq]; simp
       · omega
-      · have heq : (fun t => g ![p, t, 0] 1 0) = fun _ => 0 :=
-          funext fun t => by simp [g, arcsinhG_diag_eq hc]
+      · have heq : (fun t => arcsinhG c (WithLp.toLp 2 ![p, t, 0]) 1 0) = fun _ => 0 :=
+          funext fun t => by simp [arcsinhG_diag_eq hc]
         rw [heq]; simp
-      · have heq : (fun t => g ![p, t, 0] 1 1) = fun t => (arcsinhScale c t)⁻¹ :=
-          funext fun t => by simp [g, arcsinhG_diag_eq hc]
+      · have heq : (fun t => arcsinhG c (WithLp.toLp 2 ![p, t, 0]) 1 1) =
+            fun t => (arcsinhScale c t)⁻¹ :=
+          funext fun t => by simp [arcsinhG_diag_eq hc]
         rw [heq]; exact (hds q).deriv
       · omega
       · omega
       · omega
       · omega
     · unfold partDeriv
-      rw [show (fun t => g (Function.update ![p, q, 0] 2 t) r s) = fun t => g ![p, q, t] r s from
+      rw [show (fun t => arcsinhG c (WithLp.toLp 2 (Function.update ![p, q, 0] 2 t)) r s) =
+          fun t => arcsinhG c (WithLp.toLp 2 ![p, q, t]) r s from
         funext fun t => by rw [hupd 2 t]]
-      exact hderiv_even (fun t => g ![p, q, t] r s) (e22_diag_hg_even hc p q r s (Or.inl hrs))
+      exact hderiv_even (fun t => arcsinhG c (WithLp.toLp 2 ![p, q, t]) r s)
+        (e22_diag_hg_even hc p q r s (Or.inl hrs))
   have hdg_2 : ∀ (i' r : Fin 3), i'.val < 2 → r.val < 2 →
-      partDeriv i' (fun y => g y r 2) ![p, q, 0] = 0 := by
+      partDeriv i' (fun y => arcsinhG c (WithLp.toLp 2 y) r 2) ![p, q, 0] = 0 := by
     intro i' r hi' hr
     have hupd : Function.update ![p, q, 0] i' = fun t =>
         match i'.val with | 0 => ![t, q, 0] | _ => ![p, t, 0] := by
       ext t m; fin_cases i' <;> fin_cases m <;> simp_all
     unfold partDeriv; rw [hupd]
-    fin_cases i' <;> fin_cases r <;> simp_all [g, arcsinhG_diag_eq hc]
+    fin_cases i' <;> fin_cases r <;> simp_all [arcsinhG_diag_eq hc]
   unfold christoffel
-  have hK0 : K ![p, q, 0] = Matrix.of ![![arcsinhScale c p, 0, 0],
+  dsimp only
+  have hK0 : arcsinhK c (WithLp.toLp 2 ![p, q, 0]) = Matrix.of ![![arcsinhScale c p, 0, 0],
       ![0, arcsinhScale c q, 0],
       ![0, 0, (arcsinhScale c p + arcsinhScale c q) / 2]] := arcsinhK_diag_eq c p q
   have hsp : arcsinhScale c p ≠ 0 := ne_of_gt (arcsinhScale_pos hc p)
