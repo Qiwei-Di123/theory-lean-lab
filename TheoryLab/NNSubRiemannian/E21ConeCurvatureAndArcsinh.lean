@@ -313,17 +313,18 @@ theorem cone_riemann_and_sectional_exact {L : ℝ} {f : ℝ → ℝ} {x : Fin 3 
         | 2, 1, 2, 1 => -(linkCurv f (x 1) - 1)
         | _, _, _, _ => 0 := by
     intro p i j k
+    have hff2 : f (x 1) * (f (x 1))⁻¹ ^ 2 = (f (x 1))⁻¹ := by
+      rw [pow_two, ← mul_assoc, mul_inv_cancel₀ hf_ne, one_mul]
+    have hff1 : f (x 1) * (f (x 1))⁻¹ = 1 := mul_inv_cancel₀ hf_ne
     unfold riemannUp
     simp_rw [hpd_gamma, hpd_formula, cone_christoffel_exact hL hr hf_diff hf_ne, Fin.sum_univ_three]
     fin_cases p <;> fin_cases i <;> fin_cases j <;> fin_cases k <;>
-      simp [coneGammaFormula, linkCurv, hr, hf_ne] <;>
+      simp [coneGammaFormula, linkCurv, hr] <;>
       first
-        | ring
-        | (field_simp [hL, hr, hf_ne]; ring)
-        | (simp only [pow_two, mul_assoc, mul_inv_cancel_left₀ hf_ne]; ring)
-        | (have hff : f (x 1) * (f (x 1))⁻¹ ^ 2 = (f (x 1))⁻¹ := by
-             rw [pow_two, ← mul_assoc, mul_inv_cancel₀ hf_ne, one_mul]
-           simp only [mul_assoc, hff]; ring)
+        | ring1
+        | (field_simp [hL, hr, hf_ne]; ring1)
+        | (simp only [mul_assoc, hff2, hff1, pow_two, mul_inv_cancel_left₀ hf_ne,
+            mul_inv_cancel₀ hf_ne, mul_one, one_mul]; ring1)
   have hcm : ∀ a b : Fin 3, coneMetric L f x a b =
       match a.val, b.val with
       | 0, 0 => L
@@ -331,6 +332,13 @@ theorem cone_riemann_and_sectional_exact {L : ℝ} {f : ℝ → ℝ} {x : Fin 3 
       | 2, 2 => L * x 0 ^ 2 * f (x 1) ^ 2
       | _, _ => 0 := by
     intro a b; fin_cases a <;> fin_cases b <;> rfl
+  have hriem_eq : ∀ i j k l : Fin 3,
+      riemannDown (coneMetric L f) (coneMetricInv L f) i j k l x =
+        coneMetric L f x l l * riemannUp (coneMetric L f) (coneMetricInv L f) l i j k x := by
+    intro i j k l
+    unfold riemannDown
+    rw [Fin.sum_univ_three, hcm l 0, hcm l 1, hcm l 2, hcm l l]
+    fin_cases l <;> simp
   have hriem : ∀ i j k l : Fin 3,
       riemannDown (coneMetric L f) (coneMetricInv L f) i j k l x =
         match i.val, j.val, k.val, l.val with
@@ -340,10 +348,11 @@ theorem cone_riemann_and_sectional_exact {L : ℝ} {f : ℝ → ℝ} {x : Fin 3 
         | 2, 1, 2, 1 => -Kval
         | _, _, _, _ => 0 := by
     intro i j k l
-    unfold riemannDown
-    rw [Fin.sum_univ_three, hcm l 0, hcm l 1, hcm l 2, hrup 0, hrup 1, hrup 2]
-    fin_cases l <;> fin_cases i <;> fin_cases j <;> fin_cases k <;>
-      (dsimp only [Kval, Fin.val_zero, Fin.val_one, Fin.val_two]; ring)
+    rw [hriem_eq, hcm l l, hrup l i j k]
+    fin_cases l
+    · fin_cases i <;> fin_cases j <;> fin_cases k <;> simp
+    · fin_cases i <;> fin_cases j <;> fin_cases k <;> (dsimp only [Kval]; ring)
+    · fin_cases i <;> fin_cases j <;> fin_cases k <;> (dsimp only [Kval]; ring)
   have hK01 : secCurvCoord (coneMetric L f) (coneMetricInv L f) 0 1 x = 0 := by
     unfold secCurvCoord; rw [hriem 0 1 1 0]; simp
   have hK02 : secCurvCoord (coneMetric L f) (coneMetricInv L f) 0 2 x = 0 := by
@@ -1813,8 +1822,7 @@ private lemma e21_arcsinhK_c2_and_d1_d2 {c : ℝ} (hc : 0 < c) :
       filter_upwards [hf.eventually (by norm_num)] with y hy
       exact ((e21_line_hasDerivAt_f j (hy.differentiableAt (by norm_num))).div_const d).deriv
     have hline := e21_line_eventually i hev
-    rw [partDeriv, show (0 : Fin 3 → ℝ) i = 0 from Pi.zero_apply i,
-      Filter.EventuallyEq.deriv_eq hline,
+    rw [partDeriv, Filter.EventuallyEq.deriv_eq hline,
       ((e21_line_hasDerivAt_f i (e21_partDeriv_diff j hf)).div_const d).deriv]
   have hd2_K0 : ∀ i j r s : Fin 3,
       partDeriv i (partDeriv j (fun y => gInv y r s)) 0 =
@@ -1839,8 +1847,7 @@ private lemma e21_arcsinhK_c2_and_d1_d2 {c : ℝ} (hc : 0 < c) :
         filter_upwards [hM_diff_ev 0 0, hM_diff_ev 1 1] with y h0 h1
         exact ((e21_line_hasDerivAt_f j h0).add (e21_line_hasDerivAt_f j h1)).deriv
       have hline := e21_line_eventually i hev
-      rw [partDeriv, show (0 : Fin 3 → ℝ) i = 0 from Pi.zero_apply i,
-        Filter.EventuallyEq.deriv_eq hline,
+      rw [partDeriv, Filter.EventuallyEq.deriv_eq hline,
         ((e21_line_hasDerivAt_f i (e21_partDeriv_diff j (hM_c2 0 0))).add
           (e21_line_hasDerivAt_f i (e21_partDeriv_diff j (hM_c2 1 1)))).deriv]
     fin_cases r <;> fin_cases s <;> dsimp only
@@ -1952,15 +1959,17 @@ private lemma e21_arcsinhG_c2_and_d1_d2 {c : ℝ} (hc : 0 < c) :
   have hd1_g0 : ∀ j r s, partDeriv j (fun y => g y r s) 0 = 0 := by
     intro j r s
     have h := (hd1_gK_eq j r s).self_of_nhds
-    simp only [hK0_ent, hd1_K0, Fin.sum_univ_three] at h
+    simp only [hK0_ent, Fin.sum_univ_three] at h
     have hne : ∀ a b : Fin 3, a ≠ b → (if a = b then c else 0) = 0 := fun _ _ hab => if_neg hab
     have hsimp : c * partDeriv j (fun y => g y r s) 0 = 0 := by
+      have hcomm : partDeriv j (fun y => g y r s) 0 * c = c * partDeriv j (fun y => g y r s) 0 :=
+        mul_comm _ _
       fin_cases r <;> fin_cases s <;>
         (dsimp only; simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
           ↓reduceIte, hne 0 1 (by decide), hne 0 2 (by decide), hne 1 0 (by decide),
           hne 1 2 (by decide), hne 2 0 (by decide), hne 2 1 (by decide),
-          mul_zero, zero_add, add_zero] at h ⊢
-         linarith [mul_comm (partDeriv j (fun y => g y r s) 0) c])
+          mul_zero, zero_add, add_zero] at h hcomm ⊢
+         linarith)
     exact (mul_eq_zero.mp hsimp).resolve_left (ne_of_gt hc)
   have hd2_g0 : ∀ i j r s,
       partDeriv i (partDeriv j (fun y => g y r s)) 0 =
@@ -1981,14 +1990,16 @@ private lemma e21_arcsinhG_c2_and_d1_d2 {c : ℝ} (hc : 0 < c) :
     have hneG : ∀ a b : Fin 3, a ≠ b → (if a = b then c⁻¹ else 0) = 0 := fun _ _ hab => if_neg hab
     have hsimp : c * partDeriv i (partDeriv j (fun y => g y r s)) 0 +
         c⁻¹ * partDeriv i (partDeriv j (fun y => gInv y r s)) 0 = 0 := by
+      have hcomm : partDeriv i (partDeriv j (fun y => g y r s)) 0 * c =
+          c * partDeriv i (partDeriv j (fun y => g y r s)) 0 := mul_comm _ _
       fin_cases r <;> fin_cases s <;>
         (dsimp only; simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
           ↓reduceIte, hneK 0 1 (by decide), hneK 0 2 (by decide), hneK 1 0 (by decide),
           hneK 1 2 (by decide), hneK 2 0 (by decide), hneK 2 1 (by decide),
           hneG 0 1 (by decide), hneG 0 2 (by decide), hneG 1 0 (by decide),
           hneG 1 2 (by decide), hneG 2 0 (by decide), hneG 2 1 (by decide),
-          mul_zero, zero_mul, add_zero, zero_add] at heq ⊢
-         linarith [mul_comm (partDeriv i (partDeriv j (fun y => g y r s)) 0) c])
+          mul_zero, zero_mul, add_zero, zero_add] at heq hcomm ⊢
+         linarith)
     field_simp [ne_of_gt hc] at hsimp ⊢
     linarith [mul_comm (partDeriv i (partDeriv j (fun y => g y r s)) 0) (c ^ 2)]
   exact ⟨hg_c2, hK_diff, hg0, hd1_g0, hd2_g0⟩
@@ -2053,18 +2064,46 @@ theorem arcsinhG_origin_curvature {c : ℝ} (hc : 0 < c) :
     unfold secCurvCoord; rw [hR 0 2 2 0, hg0']; simp; field_simp [hhc]
   have hK12 : secCurvCoord g gInv 1 2 0 = c⁻¹ := by
     unfold secCurvCoord; rw [hR 1 2 2 1, hg0']; simp; field_simp [hhc]
+  have hquad : ∀ u v : Fin 3 → ℝ,
+      (∑ i : Fin 3, ∑ j : Fin 3, u i * v j * g 0 i j) =
+        c⁻¹ * (u 0 * v 0 + u 1 * v 1 + u 2 * v 2) := by
+    intro u v
+    have hge : ∀ i j : Fin 3, g 0 i j = if i = j then c⁻¹ else 0 := by
+      intro i j; rw [hg0']; fin_cases i <;> fin_cases j <;> rfl
+    simp_rw [hge, Fin.sum_univ_three]
+    simp [show (0 : Fin 3) ≠ 1 by decide, show (0 : Fin 3) ≠ 2 by decide,
+      show (1 : Fin 3) ≠ 0 by decide, show (1 : Fin 3) ≠ 2 by decide,
+      show (2 : Fin 3) ≠ 0 by decide, show (2 : Fin 3) ≠ 1 by decide]
+    ring
+  have hRform_flat : ∀ u v : Fin 3 → ℝ, u 2 = 0 → v 2 = 0 →
+      riemannDownForm g gInv u v v u 0 = 0 := by
+    intro u v hu2 hv2
+    unfold riemannDownForm
+    simp_rw [Fin.sum_univ_three, hu2, hv2, hR]
+    simp
+  have hRform_e2 : ∀ u : Fin 3 → ℝ, u 2 = 0 →
+      riemannDownForm g gInv u e2 e2 u 0 =
+        (u 0 - u 1) ^ 2 * c⁻¹ ^ 3 := by
+    intro u hu2
+    unfold riemannDownForm
+    have he2 : ∀ j : Fin 3, e2 j = if j = 2 then 1 else 0 := by
+      intro j; fin_cases j <;> rfl
+    simp_rw [Fin.sum_univ_three, he2, hu2, hR]
+    simp [show (0 : Fin 3) ≠ 2 by decide, show (1 : Fin 3) ≠ 2 by decide]
+    ring
   have hKup_um : secCurvPlane g gInv uPlus uMinus 0 = 0 := by
-    unfold secCurvPlane riemannDownForm
-    simp_rw [hR, hg0']
-    simp [uPlus, uMinus, Fin.sum_univ_three] <;> ring
+    unfold secCurvPlane
+    rw [hRform_flat uPlus uMinus rfl rfl, zero_div]
   have hKup_e2 : secCurvPlane g gInv uPlus e2 0 = 0 := by
-    unfold secCurvPlane riemannDownForm
-    simp_rw [hR, hg0']
-    simp [uPlus, e2, Fin.sum_univ_three] <;> ring
+    unfold secCurvPlane
+    rw [hRform_e2 uPlus rfl]
+    simp [uPlus]
   have hKum_e2 : secCurvPlane g gInv uMinus e2 0 = 2 * c⁻¹ := by
-    unfold secCurvPlane riemannDownForm
-    simp_rw [hR, hg0']
-    simp [uMinus, e2, Fin.sum_univ_three]
+    unfold secCurvPlane
+    rw [hRform_e2 uMinus rfl, hquad uMinus uMinus, hquad e2 e2, hquad uMinus e2]
+    dsimp only [uMinus, e2]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons]
     field_simp [hhc, hs2_ne]; rw [hs2_sq]; ring
   have hlazy : Filter.Tendsto (fun t : ℝ => 2 * t⁻¹) Filter.atTop (nhds 0) := by
     simpa using tendsto_inv_atTop_zero.const_mul (2 : ℝ)
