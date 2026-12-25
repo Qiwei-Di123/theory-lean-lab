@@ -740,9 +740,9 @@ private lemma e23_diagK_c2_and_d1_d2 {c : ℝ} (hc : 0 < c) (a b : ℝ) :
          have ha_cu : arcsinhScale c a ^ 3 = (4 * a ^ 2 + c ^ 2) * arcsinhScale c a := by rw [pow_succ, ha_sq]
          have hb_cu : arcsinhScale c b ^ 3 = (4 * b ^ 2 + c ^ 2) * arcsinhScale c b := by rw [pow_succ, hb_sq]
          dsimp only [sa, sb, S, w]
-         simp only [hs2_sq, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2), ha_cu, hb_cu, ha_sq, hb_sq]
          field_simp [ha_ne, hb_ne, hab_ne, hba_ne]
-         simp only [hs2_sq, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2), ha_cu, hb_cu, ha_sq, hb_sq]; ring)
+         try simp only [hs2_sq, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2), ha_cu, hb_cu, ha_sq, hb_sq]
+         ring)
   have hM_ev : ∀ p q, ∀ᶠ y in nhds x₀, DifferentiableAt ℝ (fun z => e23DiagM c z p q) y := fun p q =>
     ((hM_c2 p q).eventually (by norm_num)).mono fun y hy => hy.differentiableAt (by norm_num)
   have hpd_K : ∀ i r q, ∀ᶠ y in nhds x₀,
@@ -806,7 +806,7 @@ private lemma e23_diagK_c2_and_d1_d2 {c : ℝ} (hc : 0 < c) (a b : ℝ) :
 
 /-! ### 3. Exact All-`Sym(2)` Curvature Tensor at Arbitrary `P = diag(a, b)` -/
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 2000000 in
 /-- **Exact Curvature Components of Unbalanced `L = 2` `Sym(2)` Arcsinh at Arbitrary `P = diag(a, b)`**:
 For ALL `c > 0` and ALL `a, b ∈ ℝ` (`s_a = √(4a²+c²)`, `s_b = √(4b²+c²)`, `S = s_a + s_b`):
 1. `R_{0110} = 0` and `K(E₀, E₁) = 0`,
@@ -907,9 +907,9 @@ theorem arcsinhG_general_diag_curvature {c : ℝ} (hc : 0 < c) (a b : ℝ) :
       (-4 * c ^ 2 * S + 16 * a * b * sb + 48 * a * b * sa + 32 * a ^ 2 * sa) / (sa ^ 3 * S ^ 3) := by
     simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]
     dsimp only [S]; field_simp [hsa_ne, hsb_ne, hS_add, hS_add']
-    ring_nf; simp only [hP4, hP3, hsa_sq, hQ4, hQ3, hsb_sq]; ring
+    ring_nf; simp only [hP3, hsa_sq, hQ4, hQ3, hsb_sq]; ring
   have hd2g_2020 : d2g_e 2 0 2 0 = d2g_e 0 2 2 0 := by
-    simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]; ring
+    simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]
   have hd2g_2002 : d2g_e 2 0 0 2 = d2g_e 0 2 2 0 := by
     simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]; ring
   have hd2g_2200 : d2g_e 2 2 0 0 =
@@ -927,7 +927,7 @@ theorem arcsinhG_general_diag_curvature {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     dsimp only [S]; field_simp [hsa_ne, hsb_ne, hS_add, hS_add']
     ring_nf; simp only [hP4, hP3, hsa_sq, hQ4, hQ3, hsb_sq]; ring
   have hd2g_2121 : d2g_e 2 1 2 1 = d2g_e 1 2 2 1 := by
-    simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]; ring
+    simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]
   have hd2g_2112 : d2g_e 2 1 1 2 = d2g_e 1 2 2 1 := by
     simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]; ring
   have hd2g_2211 : d2g_e 2 2 1 1 =
@@ -942,7 +942,7 @@ theorem arcsinhG_general_diag_curvature {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     dsimp only [S]; field_simp [hsa_ne, hsb_ne, hS_add, hS_add']
     ring_nf; simp only [hP4, hP3, hsa_sq, hQ4, hQ3, hsb_sq]; ring
   have hd2g_2021 : d2g_e 2 0 2 1 = d2g_e 0 2 2 1 := by
-    simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]; ring
+    simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]
   have hd2g_1220 : d2g_e 1 2 2 0 =
       (-4 * sa * sb - 4 * c ^ 2 + 16 * b ^ 2 + 32 * a * b) / (sa * sb * S ^ 3) := by
     simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]
@@ -954,12 +954,12 @@ theorem arcsinhG_general_diag_curvature {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]
     dsimp only [S]; field_simp [hsa_ne, hsb_ne, hS_add, hS_add']; ring
   have hd2g_1022 : d2g_e 1 0 2 2 = d2g_e 0 1 2 2 := by
-    simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]; ring
+    simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]; exact Or.inl trivial
   have hd2g_2201 : d2g_e 2 2 0 1 = 16 * (a + b) ^ 2 / (sa * sb * S ^ 3) := by
     simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]
     dsimp only [S]; field_simp [hsa_ne, hsb_ne, hS_add, hS_add']; ring
   have hd2g_2210 : d2g_e 2 2 1 0 = d2g_e 2 2 0 1 := by
-    simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]; ring
+    simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]; exact Or.inl trivial
   have hR0220 : riemannDown g K 0 2 2 0 x =
       2 * ((c ^ 2 + sa * sb) * S + 4 * sa * b * (2 * a - b)) / (sa ^ 3 * S ^ 3) := by
     have h0 : riemannDown g K 0 2 2 0 x =
@@ -1016,7 +1016,7 @@ theorem arcsinhG_general_diag_curvature {c : ℝ} (hc : 0 < c) (a b : ℝ) :
               (d1g_e 1 2 q + d1g_e 2 1 q - d1g_e q 1 2)) +
         (d 0)⁻¹ * ∑ p : Fin 3, (Gam_e p 2 2 * Gam_e 0 1 p - Gam_e p 1 2 * Gam_e 0 2 p) := hR 1 2 2 0
     have hd2g_2120 : d2g_e 2 1 2 0 = d2g_e 1 2 2 0 := by
-      simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]; ring
+      simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]
     have hd2g_2012 : d2g_e 2 0 1 2 = d2g_e 0 2 2 1 := by
       simp [d2g_e, Fin.sum_univ_three, hd1K', hd2K', d]; ring
     rw [h0, hd2g_2120, hd2g_2012, hd2g_1022, hd2g_2210, hd2g_1220, hd2g_0122, hd2g_2201, hd2g_0221]
@@ -1445,12 +1445,12 @@ theorem arcsinhG_det_identity_and_neg_curv_iff_diag {c : ℝ} (hc : 0 < c) (a b 
       have hsq_mul : Real.sqrt (sa * sb) = Real.sqrt sa * Real.sqrt sb := Real.sqrt_mul (le_of_lt hsa_pos) sb
       rw [hsq_mul]
       field_simp [hsa_ne, hsb_ne, hS_ne, hsra_ne, hsrb_ne]
-      simp only [mul_zero, add_zero, zero_add, zero_pow two_ne_zero, sub_zero, hsqa, hsqb]
+      simp only [mul_zero, add_zero, zero_add, zero_pow two_ne_zero, hsqa, hsqb]
       rw [show 2 * (α * sb * α + sa * β * β) = 2 * (α ^ 2 * sb + β ^ 2 * sa) by ring]
       by_cases hD : α ^ 2 * sb + β ^ 2 * sa = 0
       · simp [hD]
       · field_simp [hD]
-        simp only [show Real.sqrt sa ^ 3 = sa * Real.sqrt sa by rw [pow_succ, hsqa],
+        try simp only [show Real.sqrt sa ^ 3 = sa * Real.sqrt sa by rw [pow_succ, hsqa],
           show Real.sqrt sb ^ 3 = sb * Real.sqrt sb by rw [pow_succ, hsqb],
           hsqa, hsqb,
           Real.mul_self_sqrt (le_of_lt hsa_pos), Real.mul_self_sqrt (le_of_lt hsb_pos)]
