@@ -1310,3 +1310,42 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI run `51857766397` / job `160325371844` 全库 `738` 条定理/引理（访问 `48746` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；E24 全部 `15/15` 条公开定理/引理均在 CI 评论中逐字确认干净。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（所有核心定理零缩水，仅奇数深度限制、极限拆分与零点唯一性 3 项已诚实披露并全部在 **E25** 封口！）。
 - **下一步排队（E25）**：已写入 `CONJECTURES.md` —— **全深度（奇偶通吃 `L ≥ 1`）平衡不定矩阵拉回、无穷深度外层曲率塌缩（`1 + sec²(2φ)`）与孤子曲率直接收敛、精确平方和分解与唯一正零点 `s* ∈ (15/8, 19/10)`（`κ* ∈ (42.5, 44.8)`），以及 `L = 2` `E22`↔`E24` 严格桥接！**
+
+
+---
+
+## 2026-12-25 · E25 验真卡片（Pillar 2 正式收官）：全深度不定平衡矩阵拉回、无穷深度孤子曲率收敛、唯一变号阈值 `s*` 与 `L = 2` 桥接
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**5 条公开定理 + 1 个定义，0 `sorry`、0 错误、0 自定义公理**；CI `lake build` 全库 **2728/2728** 通过 [6m02s，E25 单文件 128s]，`check_integrity.py` **33** 文件通过，`axioms` 步骤 **743/743** 条定理全量通过 [48806 常量]，全部 **5/5** 条 E25 公开定理逐字打印仅依赖 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E25AllDepthIndefAndSoliton.lean`（commit `1a9c1e0`，CI run `51865311568` / job `160349541909`）
+
+### 一句话白话
+**把 Pillar 2（纯线性矩阵分解几何）的最后 4 块拼图彻底锁死并正式封箱：(1) 只需把最后一层的第二个特征值翻成负号，就能让*所有*深度 $L\ge 1$（奇数与偶数通吃！）的真实平衡矩阵链严格实现任意不定对称 $2\times 2$ 矩阵并拉回双生翘曲锥度规；(2) 当深度 $L\to\infty$ 时，远离反标量边界的任意角度处，不定锥与正定锥的曲率一起塌缩到同一条极限曲线 $1+\sec^2(2\varphi)$（两者在边界层外渐近等距！）；(3) 贴近反标量边界的 $O(1/L)$ 薄层内，有限深度曲率除以 $L^2$ **直接收敛**到正/负孤子曲率 $K_{\text{sol}}^\pm(s)$；(4) 借助精确平方和恒等式，证出正定孤子处处严格为正、不定孤子严格低于正定孤子，且不定孤子存在**唯一**正零点 $s^*\in(15/8, 19/10)$（对应临界条件数 $\kappa^*=e^{2s^*}\in(42.5, 44.8)$）并给出全局三歧变号律！**
+
+### 成立前提（与被 Lean 核查出的隐藏假设与边界）
+1. **无额外限制的核心定理**：
+   - `indefCone_all_depth_real_matrix_pullback` 对**所有** `m : ℕ`（即奇偶全部深度 $L=m+1\ge 1$）、任意旋转角 $\theta\in\mathbb{R}$ 及 $r>0,\ \varphi\in(0,\pi/4)$ 成立，彻底移除了 E24 中的 `Even m` 假设。
+   - `indefCone_outer_curv_limit` 对所有 $\varphi\in(0,\pi/4)$ 成立；`boundary_layer_curv_convergence` 与 `soliton_exact_sos_and_unique_zero` 对所有 $s>0$ 成立；`e25_l2_arcsinh_bridge_and_witnesses` 对所有 $a\neq 0$ 成立。
+2. **透明记录**：
+   - 3 条定理使用了 `set_option maxHeartbeats 800000`；另含 4 条无害 linter 警告（未用 `Fin.mk_one`/`Fin.zero_eta` 及两处 `first | done | ring`），零错误、零 `sorry`、零自定义公理。
+   - $\kappa^* = e^{2s^*} \in (42.5, 44.8)$ 是 Lean 严格锁定的 $s^*\in(15/8, 19/10)$ 的直接指数数值换算（区间端值 $e^{15/4}\approx 42.52,\ e^{19/5}\approx 44.70$）。
+
+### 极简具体例子（手算 + Lean 全精确闭式）
+1. **偶数深度 $L=2$ 真实平衡不定实现（`e25_l2_arcsinh_bridge_and_witnesses`）**：
+   - 取 $m=1$（$L=2$）、$r=\sqrt{2}$、$\varphi=\pi/4$、$\theta=0$：
+     $$W_0 = \begin{pmatrix}1 & 0\\ 0 & 1\end{pmatrix},\quad W_1 = \begin{pmatrix}1 & 0\\ 0 & -1\end{pmatrix}.$$
+   - 乘积实现 $W_1 W_0 = \mathrm{diag}(1, -1)$（$\det = -1 < 0$），且平衡不变量 $W_0 W_0^\top - W_1^\top W_1 = I - I = 0$ 严格归零！
+2. **`L = 2` 与 E22 反标量线极限的严格对接**：
+   - 取 $r=\sqrt{2|a|}$、$\varphi=\pi/8$（$a\neq 0$），不定锥曲率 $(K_{\text{link}}^-(2)-1)/(2r^2) = -1/(4|a|)$，精确重合 E22 中 $P=\mathrm{diag}(a, -a)$ 在 $c\to 0^+$ 时的 $K(u_+, E_2) = -1/(4|a|)$（标量曲率 $R_{\text{scal}} = -1/(2|a|)$）。
+3. **孤子平方和分解与“过冲回正”见证**：
+   - 正定孤子 $K_{\text{sol}}^+(s) = \left(\frac{1}{2s}-\frac{1}{\sinh 2s}\right)^2 + \frac{1}{\cosh^2 s} > 0$（处处严格正曲率）；
+   - 不定孤子 $K_{\text{sol}}^-(s) = \left(\frac{1}{2s}+\frac{1}{\sinh 2s}\right)^2 - \frac{1}{\sinh^2 s}$，在 $s=1,2,3$ 处满足 Lean 锁定的**非单调过冲**：
+     $$K_{\text{sol}}^-(1) < 0 < K_{\text{sol}}^-(2) \approx 0.0061 < K_{\text{sol}}^-(3) \approx 0.0195.$$
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E25AllDepthIndefAndSoliton.lean` **5 条公开定理 + 1 个定义**，0 `sorry`、0 错误、0 自定义公理）：
+  - 定义：`indefBalancedChain`；
+  - 定理：`indefCone_all_depth_real_matrix_pullback`、`indefCone_outer_curv_limit`、`boundary_layer_curv_convergence`、`soliton_exact_sos_and_unique_zero`、`e25_l2_arcsinh_bridge_and_witnesses`。
+- **Kernel 公理核查**：CI run `51865311568` / job `160349541909` 全库 `743` 条定理/引理（访问 `48806` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；E25 全部 `5/5` 条公开定理均在 CI 评论中逐字确认干净。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（E25 五大目标全部 100% 兑现，无任何弱化或特例截断）。
+- **里程碑**：**Pillar 2（纯线性矩阵分解几何）正式封箱 (`CLOSED`)**！下一轮立即转入 **Tier 3 Priority Foundation Roadmap — Pillar 4 Priority 1：`F01`（Softmax 信息几何、Entropy Collapse 与 QK-Norm 温度锁）**（`F01SoftmaxInfoGeom.lean` 已完成 1,099 行初稿并通过 `check_integrity.py` 0 `sorry` 0 自定义公理，待下轮接入 `TheoryLab.lean` 编译验真）。
