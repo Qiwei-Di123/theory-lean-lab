@@ -234,7 +234,7 @@ theorem qPot_bregman_nonneg_and_eq_zero_iff {c : ℝ} (hc : 0 < c) (x y : ℝ) :
   · have hpos : 0 < h y := by
       have := hanti (le_of_lt hlt) (le_refl x) hlt; linarith
     exact ⟨le_of_lt hpos, ⟨fun heq => by linarith, fun heq => absurd heq (ne_of_lt hlt)⟩⟩
-  · exact ⟨by dsimp [h]; linarith, ⟨fun _ => rfl, fun _ => by dsimp [h]; ring⟩⟩
+  · exact ⟨by linarith, ⟨fun _ => rfl, fun _ => by ring⟩⟩
   · have hpos : 0 < h y := by
       have := hmono (le_refl x) (le_of_lt hgt) hgt; linarith
     exact ⟨le_of_lt hpos, ⟨fun heq => by linarith, fun heq => absurd heq (ne_of_gt hgt)⟩⟩
@@ -644,7 +644,8 @@ theorem qPotVec_min_lazy_tendsto {m d : ℕ}
     rw [le_div_iff₀ hfac_pos]
     calc (∑ i : Fin d, (pstar c i) ^ 2) / 2 * (c / arcsinhScale c R)
         = ∑ i : Fin d, (c / arcsinhScale c R) * ((pstar c i) ^ 2 / 2) := by
-            simp only [Finset.sum_div, Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by ring
+            rw [Finset.sum_div, Finset.sum_mul]
+            exact Finset.sum_congr rfl fun i _ => by ring
       _ ≤ ∑ i : Fin d, c * qPot c (pstar c i) :=
             Finset.sum_le_sum fun i _ => (qPot_lazy_sandwich hcp (hcoord_bdd hc i)).1
       _ = c * qPotVec c (pstar c) := by unfold qPotVec; rw [Finset.mul_sum]
@@ -715,12 +716,26 @@ theorem qPotVec_uniform_lazy_and_rich {d : ℕ} {R : ℝ} (hR : 0 ≤ R) :
     have heq1 : 2 / Real.log c⁻¹ *
         ((1 / 2 : ℝ) * (∑ i : Fin d, |p i|) * Real.log c⁻¹ - (d : ℝ) / 8) =
         (∑ i : Fin d, |p i|) - (d : ℝ) * (1 / 4 : ℝ) / Real.log c⁻¹ := by
-      field_simp [ne_of_gt hlog_pos]; ring
+      have hlg : Real.log c⁻¹ ≠ 0 := ne_of_gt hlog_pos
+      calc 2 / Real.log c⁻¹ *
+            ((1 / 2 : ℝ) * (∑ i : Fin d, |p i|) * Real.log c⁻¹ - (d : ℝ) / 8)
+          = (Real.log c⁻¹ * (Real.log c⁻¹)⁻¹) * (∑ i : Fin d, |p i|) -
+              (d : ℝ) * (1 / 4 : ℝ) / Real.log c⁻¹ := by rw [div_eq_mul_inv, div_eq_mul_inv]; ring
+        _ = (∑ i : Fin d, |p i|) - (d : ℝ) * (1 / 4 : ℝ) / Real.log c⁻¹ := by
+              rw [mul_inv_cancel₀ hlg, one_mul]
     have heq2 : 2 / Real.log c⁻¹ *
         ((1 / 2 : ℝ) * (∑ i : Fin d, |p i|) * Real.log c⁻¹ +
           (d : ℝ) * ((1 / 2 : ℝ) * R * Real.log (4 * R + 1))) =
         (∑ i : Fin d, |p i|) + (d : ℝ) * (R * Real.log (4 * R + 1)) / Real.log c⁻¹ := by
-      field_simp [ne_of_gt hlog_pos]; ring
+      have hlg : Real.log c⁻¹ ≠ 0 := ne_of_gt hlog_pos
+      calc 2 / Real.log c⁻¹ *
+            ((1 / 2 : ℝ) * (∑ i : Fin d, |p i|) * Real.log c⁻¹ +
+              (d : ℝ) * ((1 / 2 : ℝ) * R * Real.log (4 * R + 1)))
+          = (Real.log c⁻¹ * (Real.log c⁻¹)⁻¹) * (∑ i : Fin d, |p i|) +
+              (d : ℝ) * (R * Real.log (4 * R + 1)) / Real.log c⁻¹ := by
+              rw [div_eq_mul_inv, div_eq_mul_inv]; ring
+        _ = (∑ i : Fin d, |p i|) + (d : ℝ) * (R * Real.log (4 * R + 1)) / Real.log c⁻¹ := by
+              rw [mul_inv_cancel₀ hlg, one_mul]
     have hm1 : (1 / 4 : ℝ) ≤ max (1 / 4 : ℝ) (R * Real.log (4 * R + 1)) := le_max_left _ _
     have hm2 : R * Real.log (4 * R + 1) ≤ max (1 / 4 : ℝ) (R * Real.log (4 * R + 1)) := le_max_right _ _
     have hlog_nn : 0 ≤ Real.log c⁻¹ := le_of_lt hlog_pos
@@ -938,8 +953,12 @@ theorem sparse_vs_dense_2d_phase_transition :
           (Xᵀ.mulVec ν) i := fun i => by
         fin_cases i
         · simp [X, ν, Matrix.mulVec, dotProduct, qPot'_zero]
-        · change qPot' c (pstar c 1) - qPot' c 0 = 2 * qPot' c (pstar c 0)
-          rw [qPot'_zero, sub_zero, qPot'_eq_half_arsinh hc (pstar c 1),
+        · simp only [Pi.zero_apply, qPot'_zero, sub_zero, Matrix.mulVec, Matrix.transpose_apply,
+            dotProduct, Fin.sum_univ_one]
+          have hX1 : X 0 1 = 2 := rfl
+          have hν0 : ν 0 = qPot' c (pstar c 0) := rfl
+          change qPot' c (pstar c 1) = X 0 1 * ν 0
+          rw [hX1, hν0, qPot'_eq_half_arsinh hc (pstar c 1),
             qPot'_eq_half_arsinh hc (pstar c 0), halg, arsinhFun_double]
           ring
       have h := bregman_kkt_unique_minimizer hc X ![2] 0 (pstar c) ν hX_star hkkt q hX_q
@@ -991,12 +1010,13 @@ theorem sparse_vs_dense_2d_phase_transition :
         (fun c : ℝ => 2 / (1 + 4 * Real.sqrt ((4 / c) ^ 2 + 1)))
         Filter.atTop (nhds ((2 : ℝ) / 5)) := by
       have hsq : Filter.Tendsto (fun c : ℝ => Real.sqrt ((4 / c) ^ 2 + 1)) Filter.atTop (nhds 1) := by
-        simpa using ((Real.continuous_sqrt.continuousAt (x := (1 : ℝ))).tendsto.comp
-          ((hdiv_zero.pow 2).add_const (1 : ℝ)))
+        have harg : Filter.Tendsto (fun c : ℝ => (4 / c) ^ 2 + 1) Filter.atTop (nhds 1) := by
+          simpa using (hdiv_zero.pow 2).add_const (1 : ℝ)
+        simpa using (Real.continuous_sqrt.continuousAt (x := (1 : ℝ))).tendsto.comp harg
       have hden : Filter.Tendsto (fun c : ℝ => 1 + 4 * Real.sqrt ((4 / c) ^ 2 + 1))
           Filter.atTop (nhds 5) := by
         have h := (tendsto_const_nhds (x := (1 : ℝ))).add (hsq.const_mul (4 : ℝ))
-      simpa [show (1 : ℝ) + 4 * 1 = 5 by norm_num] using h
+        simpa [show (1 : ℝ) + 4 * 1 = 5 by norm_num] using h
       exact tendsto_const_nhds.div hden (by norm_num)
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo_lim tendsto_const_nhds
       (Filter.eventually_gt_atTop (0 : ℝ) |>.mono fun c hc => hlo hc)
@@ -1050,11 +1070,13 @@ theorem tanh_div_bounds {δ : ℝ} (hδ : δ ≠ 0) :
     have hch_pos : 0 < Real.cosh t := Real.cosh_pos t
     have hd_sh : ∀ s : ℝ, HasDerivAt Real.sinh (Real.cosh s) s := fun s => by
       have h := ((Real.hasDerivAt_exp s).sub ((Real.hasDerivAt_exp (-s)).comp s (hasDerivAt_neg s))).div_const 2
-      refine (h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => (Real.sinh_eq x).symm)).congr_deriv ?_
+      refine (h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => by
+        change Real.sinh x = (Real.exp x - Real.exp (-x)) / 2; exact Real.sinh_eq x)).congr_deriv ?_
       rw [Real.cosh_eq]; ring
     have hd_ch : ∀ s : ℝ, HasDerivAt Real.cosh (Real.sinh s) s := fun s => by
       have h := ((Real.hasDerivAt_exp s).add ((Real.hasDerivAt_exp (-s)).comp s (hasDerivAt_neg s))).div_const 2
-      refine (h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => (Real.cosh_eq x).symm)).congr_deriv ?_
+      refine (h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => by
+        change Real.cosh x = (Real.exp x + Real.exp (-x)) / 2; exact Real.cosh_eq x)).congr_deriv ?_
       rw [Real.sinh_eq]; ring
     have h1_ch : ∀ s : ℝ, 1 ≤ Real.cosh s := fun s => by
       rw [Real.cosh_eq]
@@ -1075,7 +1097,7 @@ theorem tanh_div_bounds {δ : ℝ} (hδ : δ ≠ 0) :
       set f : ℝ → ℝ := fun s => s * Real.cosh s - Real.sinh s
       have hd : ∀ s : ℝ, HasDerivAt f (s * Real.sinh s) s := fun s => by
         have h1 := (hasDerivAt_id s).mul (hd_ch s)
-        exact (h1.sub (hd_sh s)).congr_deriv (by ring)
+        exact (h1.sub (hd_sh s)).congr_deriv (by simp [id]; ring)
       have hmono : StrictMonoOn f (Set.Ici 0) :=
         strictMonoOn_of_deriv_pos (convex_Ici 0)
           (fun s _ => (hd s).continuousAt.continuousWithinAt)
@@ -1154,7 +1176,10 @@ theorem arcsinhG_rot_eq_tanh_div_mul_dk {c a b : ℝ} (hc : 0 < c) (hab : a ≠ 
     rw [hdiff_sh] at h1
     have h2 := congrArg (fun t => c * t / 2) h1
     field_simp [hc0] at h2; linarith
-  have hsd_ne : Real.sinh δ ≠ 0 := fun h0 => hδ_ne (Real.sinh_eq_zero.mp h0)
+  have hsd_ne : Real.sinh δ ≠ 0 := fun h0 => by
+    rw [Real.sinh_eq] at h0
+    have heq : Real.exp δ = Real.exp (-δ) := by linarith
+    exact hδ_ne (by linarith [Real.exp_injective heq])
   rw [hden_g, hab_eq]
   field_simp [hc0, hδ_ne, ne_of_gt hcs_pos, ne_of_gt hcd_pos, hsd_ne]
 
@@ -1232,9 +1257,9 @@ theorem arcsinhG_rot_ratio_rich_tendsto_zero {a b : ℝ} (hab : a ≠ b) (hsign 
       · have : a = 0 ∨ b = 0 := mul_eq_zero.mp (le_antisymm hsign (mul_nonneg ha hb))
         rcases this with rfl | rfl
         · simp only [mul_zero, zero_div, arsinhFun_zero, zero_sub, abs_neg, abs_zero, zero_add]
-          exact abs_of_nonneg (hars_nn _ (by positivity))
+          rw [abs_of_nonneg hb]; exact abs_of_nonneg (hars_nn _ (by positivity))
         · simp only [mul_zero, zero_div, arsinhFun_zero, sub_zero, abs_zero, add_zero]
-          exact abs_of_nonneg (hars_nn _ (by positivity))
+          rw [abs_of_nonneg ha]; exact abs_of_nonneg (hars_nn _ (by positivity))
       · have hnb : 2 * b / c = -(2 * |b| / c) := by rw [abs_of_neg hb]; ring
         rw [abs_of_nonneg ha, hnb, arsinhFun_neg, sub_neg_eq_add,
           abs_of_nonneg (add_nonneg (hars_nn _ (by positivity)) (hars_nn _ (by positivity)))]
