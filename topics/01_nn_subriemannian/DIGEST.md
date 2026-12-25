@@ -1195,3 +1195,42 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI run `51800659637` 全库 `707` 条定理/引理（访问 `48485` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；E21 全部 `9/9` 条定理均在评论中逐字确认干净。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（黎曼张量与原点 arcsinh 曲率完全精确 `MATCHES`，仅 `cone_linkCurv_rank1_limit_eq_two` 第二问间接借用了 E20 的标量商，已在 E22 排队直接封口）。
 - **下一步排队（E22）**：已写入 `CONJECTURES.md` —— **直接闭环 $\lim_{\varphi\to(\pi/4)^-}K_{\text{link}}(L,\varphi)=L^2$，并揭晓不平衡 $L=2$ `Sym(2)` Arcsinh 离开原点后的惊人几何：标量线 $P=aI_2$ 上 $K(u_-,E_2)=\frac{6a^2+2c^2}{s^3}$ 无缝连接 E21（$2/c$）与 Bures-Wasserstein（$3/(4a)$），而在不定反标量线 $P=\mathrm{diag}(a,-a)$ 上竟然首次出现严格负截面曲率 $K(u_+,E_2)=-\frac{2a^2}{s^3}<0$ 与标量曲率变号相变 $R_{\text{scal}}=\frac{4(c^2-a^2)}{s^3}$！**
+
+
+---
+
+## 2026-12-25 · E22 验真卡片：不平衡 `Sym(2)` Arcsinh 的负截面曲率与标量曲率变号相变 + `K_link(L, π/4⁻) = L²` 直接闭环
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**9 条公开定理/引理 + 7 个定义，0 `sorry`、0 错误、0 自定义公理**；CI `lake build` 全库 **2725/2725** 通过 [8m26s]，`check_integrity.py` **30** 文件通过，`axioms` 步骤 **716/716** 条定理全量通过 [48575 常量]，全部 **9/9** E22 定理逐字打印仅依赖 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E22ArcsinhCurvatureAndScalarLimit.lean`（commit `cf18f50`，CI run `51833744681` / job `160248292566`）
+
+### 一句话白话
+**把 E21 的最后一个间接小尾巴直接封口，同时彻底打开了“不平衡 2 层线性网络离开原点之后到底弯成什么样”的盒子：(1) 对所有深度 $L=m+1\ge 1$，直接证明了三维谱锥核心处的链曲率极限 $\lim_{\varphi\to(\pi/4)^-} K_{\text{link}}(L,\varphi)=L^2$（$L\ge 3$ 时净曲率集中比严格趋于 $L^2-1$）；(2) 在整张对角矩阵平面 $P=\mathrm{diag}(a,b)$ 上，特征值扩张/挤压方向永远平坦（$K(u_+,u_-)\equiv 0$）；(3) 在正标量线 $P=aI_2$ 上，唯一弯曲平面精确等于 $K(u_-,E_2)=\frac{6a^2+2c^2}{s^3}>0$，一根公式同时串起原点 $2/c$（E21）、富特征 Bures-Wasserstein $3/(4a)$（E20）和懒惰平坦极限 $0$；(4) 最震撼的是：一旦踏入不定反标量线 $P=\mathrm{diag}(a,-a)$（$a\neq 0$），Bures-Wasserstein 著名的“处处非负曲率”神话立刻破灭——$K(u_+,E_2)=-\frac{2a^2}{s^3}<0$ 严格为负，标量曲率 $R_{\text{scal}}=\frac{4(c^2-a^2)}{s^3}$ 在 $|a|=c$ 处发生正→零→负相变；(5) 无迹二维切片 $P=\frac{1}{\sqrt{2}}\begin{pmatrix}u & v\\ v & -u\end{pmatrix}$ 是一个处处正曲率 $K_{\text{slice}}=\frac{2c^2}{(2(u^2+v^2)+c^2)^{3/2}}$ 的平滑圆锥，总积分曲率恒趋于 $\pi$（与不平衡度 $c$ 无关，亏角严格为 $\pi$）！**
+
+### 成立前提（与被 Lean 核查出的细节）
+1. **核心链曲率极限（`cone_linkCurv_scalar_limit`）**：不需要 `hm : 2 ≤ m`，对**所有** $L=m+1\ge 1$ 都成立；$L\ge 3$ 仅用于第二步写出净集中比 $(K_{\text{link}}-1)/(2-1)\to L^2-1$（避免 $L=1,2$ 时低秩边界值不是 $2$）。
+2. **标量线与反标量线曲率（`arcsinhG_diag_plane_flat`, `arcsinhG_scalar_line_curvature`, `arcsinhG_antiscalar_line_curvature`）**：只需 $c>0$，对**任意** $a,b\in\mathbb{R}$（正、负、零、异号均可）成立；因为在 $P=aI_2$ 和 $P=\mathrm{diag}(a,-a)$ 上 $g_c = s^{-1}I_3$（$s=\sqrt{4a^2+c^2}$），所以 $\{u_+,u_-,E_2\}$ 确实是严格 $g$-正交且等长的标架，$2(K_{01}+K_{02}+K_{12})$ 就是精确标量曲率 $R_{\text{scal}}$。
+3. **三条诚实标注的 `MINOR_DIFF` 透明说明**：
+   - (a) `arcsinhG_scalar_line_curvature` 中原点 $a=0\to 2/c$ 只需把 $a=0$ 代入主公式即得，未单列冗余等式；
+   - (b) `arcsinh_traceless_slice_curvature_and_gauss_bonnet` 直接在诱导二维度量 `tracelessSliceG c` 上计算 `secCurvCoord`（并在第一问证明它精确等于三维 `arcsinhOrthoG c ![0,u,v]` 的全矩阵标量因子），它与反标量线 $K(u_-,E_2)$ 的一致性（代入 $u=\sqrt{2}a, v=0$）是立得代数；此外其高斯-博内径向积分实际上对**全体** $R\in\mathbb{R}$（不止 $R\ge 0$）成立；
+   - (c) 构建包含若干无害的 `unusedSimpArgs` / `unusedTactic` linter 提示，零错误、零 `sorry`、零自定义公理。
+
+### 极简具体例子
+1. **反标量线 $P=\mathrm{diag}(a,-a)$ 的精确标量曲率变号（`arcsinhG_antiscalar_witnesses`）**：
+   - **`c = 3, a = 2`（$|a| < c$，不平衡主导）**：$s=\sqrt{16+9}=5$，
+     $K(u_+, E_2) = -\frac{8}{125} = -0.064 < 0$，$K(u_-, E_2) = +\frac{18}{125} = +0.144 > 0$，
+     **$R_{\text{scal}} = 2(0 - \frac{8}{125} + \frac{18}{125}) = +\frac{4}{25} = +0.16 > 0$**（虽然局部方向已变负，总体仍正弯曲！）。
+   - **`c = 1, a = 3`（$|a| > c$，富特征主导）**：$s=\sqrt{36+1}=\sqrt{37}$，
+     $K(u_+, E_2) = -\frac{18}{37\sqrt{37}} < 0$，$K(u_-, E_2) = +\frac{2}{37\sqrt{37}} > 0$，
+     **$R_{\text{scal}} = -\frac{32}{37\sqrt{37}} < 0$**（总体翻转为负曲率！）。
+2. **标量线 $P=aI_2$（$c=3, a=2, s=5$）**：$K(u_+,u_-)=K(u_+,E_2)=0$，$K(u_-,E_2)=\frac{24+18}{125}=\frac{42}{125}=0.336$，$R_{\text{scal}}=\frac{84}{125}=0.672$。
+3. **无迹切片高斯-博内积分（任意 $c>0$）**：$\int_0^R K_{\text{slice}}(r)\cdot(2r^2+c^2)^{-1/2}\cdot 2\pi r\,dr = \pi\!\left(1-\frac{c^2}{2R^2+c^2}\right)$。当 $R=c/\sqrt{2}$ 时刚好累积一半总曲率 $\pi/2$；$R\to\infty$ 时总曲率恒等于 $\pi$（无论 $c$ 多小多尖，亏角永远锁定在 $180^\circ$）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E22ArcsinhCurvatureAndScalarLimit.lean` **9 条公开定理/引理 + 7 个定义**，0 `sorry`、0 错误、0 自定义公理）：
+  - 定义：`orthoMatQ`, `arcsinhOrthoK`, `arcsinhOrthoG`, `orthoA`, `orthoM`, `tracelessSliceG`, `tracelessSliceK`；
+  - 定理/引理：`cone_linkCurv_scalar_limit`, `riemannDown_of_scalar_inv`, `orthoMatQ_symm_and_sq`, `arcsinhOrthoK_eq_explicit`, `arcsinhG_diag_plane_flat`, `arcsinhG_scalar_line_curvature`, `arcsinhG_antiscalar_line_curvature`, `arcsinhG_antiscalar_witnesses`, `arcsinh_traceless_slice_curvature_and_gauss_bonnet`。
+- **Kernel 公理核查**：CI run `51833744681` / job `160248292566` 全库 `716` 条定理/引理（访问 `48575` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；E22 全部 `9/9` 条定理/引理均在 CI 评论中逐字确认干净。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（核心结论 100% 锁定且 `cone_linkCurv_scalar_limit` 与 Gauss-Bonnet 积分范围比排队版本更强，仅 2 处显然代数推论与无害 linter 提示如上披露）。
+- **下一步排队（E23）**：已写入 `CONJECTURES.md` —— **揭示整张 `Sym(2)` 平面（任意 $P=\mathrm{diag}(a,b), c>0$）的完整黎曼曲率张量与令人震惊的全局定理：精确行列式公式 $K_{02}K_{12}-K_{\text{off}}^2 = -\frac{8c^2(a-b)^2(c^2+s_a s_b-4ab)}{s_a^2 s_b^2(s_a+s_b)^4}$ 证明哪怕严格留在正定锥 `SPD(2)` 内，只要 $c>0$ 且 $a\neq b$，就必然存在严格负截面曲率（$K\ge 0 \iff P=\lambda I_2$）；并给出 $c\to 0^+$ 三相极限（正定 $+3/(|a|+|b|)$、不定 $-1/(|a|+|b|)$、秩-1奇点 $+2/(c|a|)\to+\infty$）！**
+
