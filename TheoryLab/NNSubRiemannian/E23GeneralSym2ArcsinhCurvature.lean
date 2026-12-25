@@ -1456,11 +1456,11 @@ theorem arcsinhG_det_identity_and_neg_curv_iff_diag {c : ℝ} (hc : 0 < c) (a b 
       rw [show 2 * (α * sb * α + sa * β * β) = 2 * (α ^ 2 * sb + β ^ 2 * sa) by ring]
       by_cases hD : α ^ 2 * sb + β ^ 2 * sa = 0
       · simp [hD]
-      · have hD2 : α ^ 2 * sb * 2 + sa * β ^ 2 * 2 = 2 * (α ^ 2 * sb + β ^ 2 * sa) := by ring
-        have hD' : α ^ 2 * sb + sa * β ^ 2 ≠ 0 := fun h => hD (by linarith)
+      · rw [zero_mul, sub_zero]
+        field_simp [hD]
         have hcb_b : Real.sqrt sb ^ 3 = sb * Real.sqrt sb := by rw [pow_succ, hsqb]
-        rw [hD2, hcb_b, hsqa, hsqb]
-        field_simp [hD, hD']
+        ring_nf
+        simp only [hcb_b, hsqa, hsqb]
         ring
     rcases e23_neg_plane_exists hsa_pos hsb_pos hdet_neg with ⟨α, β, hneg_p⟩
     exact ⟨hdet_neg, ![α, β, 0], (hplane_eq α β).symm ▸ hneg_p⟩
