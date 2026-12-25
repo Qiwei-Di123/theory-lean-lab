@@ -1267,10 +1267,7 @@ private lemma e22_ortho_conj_sym2 (a00 a11 a01 : ℝ) :
   have hs2 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2))
   have hs2_sq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   ext r s; fin_cases r <;> fin_cases s <;>
-    simp only [orthoMatQ, Matrix.mul_apply, Fin.sum_univ_three,
-      Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.head_cons, Matrix.tail_cons,
-      mul_zero, zero_mul, add_zero, zero_add, mul_one, one_mul, mul_neg, neg_mul] <;>
+    simp [orthoMatQ, Matrix.mul_apply, Fin.sum_univ_three] <;>
     (field_simp [hs2]; try rw [hs2_sq]; ring)
 
 lemma arcsinhOrthoK_eq_explicit {c : ℝ} (hc : 0 < c) (x : Fin 3 → ℝ) :
@@ -1899,10 +1896,10 @@ theorem arcsinhG_diag_plane_flat {c : ℝ} (hc : 0 < c) (a b : ℝ) :
         simp only [S, Matrix.mul_apply, Fin.sum_univ_three,
           Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
           Matrix.head_cons, Matrix.tail_cons,
-          mul_zero, zero_mul, add_zero, zero_add, mul_one, one_mul, mul_neg, neg_mul, neg_neg] <;>
+          add_zero, zero_add, mul_one, one_mul, mul_neg, neg_mul, neg_neg] <;>
         rw [hK_ent, hK_ent] <;>
         dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
-        simp only [h00', h11', h01'] <;>
+        (try simp only [h00', h11', h01']) <;>
         ring
     have hg_conj : g ![p, q, -t] = S * g ![p, q, t] * S := by
       have hmul : (S * g ![p, q, t] * S) * K ![p, q, -t] = 1 := by
@@ -2231,9 +2228,13 @@ theorem arcsinhG_scalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
       | _, _, _, _ => 0 := by
     intro i j a' b'; dsimp only [M2]
     rw [e22_orthoA_d2 c x0 i j a' b', Fin.sum_univ_two]; simp only [hM1_val]
+    have hc2_eq : c ^ 2 = s ^ 2 - 4 * a ^ 2 := by linarith [hs_sq]
+    have h_s1 : s⁻¹ = s ^ 2 * s⁻¹ ^ 3 := by
+      rw [show (3 : ℕ) = 2 + 1 by rfl, pow_add, pow_one, ← mul_assoc,
+          ← mul_pow, mul_inv_cancel₀ hs_ne, one_pow, one_mul]
     fin_cases i <;> fin_cases j <;> fin_cases a' <;> fin_cases b' <;>
       dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
-      (first | ring | (simp only [← inv_pow, inv_eq_one_div]; field_simp [hs_ne]; ring_nf; simp only [hs2_sq, hs_sq]; ring))
+      (first | ring | (simp only [div_eq_mul_inv, inv_pow, mul_inv, hs2_sq, hc2_eq]; ring_nf; (try rw [h_s1]); ring))
   have hK_d1 : ∀ i r q, partDeriv i (fun y => arcsinhOrthoK c y r q) x0 =
       match i.val, r.val, q.val with
       | 0, 0, 0 => 2 * Real.sqrt 2 * a / s | 0, 1, 1 => 2 * Real.sqrt 2 * a / s
@@ -2430,9 +2431,13 @@ theorem arcsinhG_antiscalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
       | _, _, _, _ => 0 := by
     intro i j a' b'; dsimp only [M2]
     rw [e22_orthoA_d2 c x0 i j a' b', Fin.sum_univ_two]; simp only [hM1_val]
+    have hc2_eq : c ^ 2 = s ^ 2 - 4 * a ^ 2 := by linarith [hs_sq]
+    have h_s1 : s⁻¹ = s ^ 2 * s⁻¹ ^ 3 := by
+      rw [show (3 : ℕ) = 2 + 1 by rfl, pow_add, pow_one, ← mul_assoc,
+          ← mul_pow, mul_inv_cancel₀ hs_ne, one_pow, one_mul]
     fin_cases i <;> fin_cases j <;> fin_cases a' <;> fin_cases b' <;>
       dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
-      (first | ring | (simp only [← inv_pow, inv_eq_one_div]; field_simp [hs_ne]; ring_nf; simp only [hs2_sq, hs_sq]; ring))
+      (first | ring | (simp only [div_eq_mul_inv, inv_pow, mul_inv, hs2_sq, hc2_eq]; ring_nf; (try rw [h_s1]); ring))
   have hK_d1 : ∀ i r q, partDeriv i (fun y => arcsinhOrthoK c y r q) x0 =
       match i.val, r.val, q.val with
       | 0, 0, 1 => 2 * Real.sqrt 2 * a / s | 0, 1, 0 => 2 * Real.sqrt 2 * a / s
