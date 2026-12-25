@@ -1890,7 +1890,7 @@ theorem arcsinhG_diag_plane_flat {c : ℝ} (hc : 0 < c) (a b : ℝ) :
           | 0, 2 => -M 0 2 | 1, 2 => -M 1 2 | 2, 0 => -M 2 0 | 2, 1 => -M 2 1
           | _, _ => M i j := by
       intro M i j; fin_cases i <;> fin_cases j <;>
-        simp [S, Matrix.mul_apply, Fin.sum_univ_three]
+        simp [S, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_three]
     have hK_conj : K ![p, q, -t] = S * K ![p, q, t] * S := by
       rcases hM_parity ![p, q, t] with ⟨h00, h11, h01⟩
       have h00' : arcsinhM c (WithLp.toLp 2 ![p, q, -t]) 0 0 =
@@ -1899,8 +1899,10 @@ theorem arcsinhG_diag_plane_flat {c : ℝ} (hc : 0 < c) (a b : ℝ) :
           arcsinhM c (WithLp.toLp 2 ![p, q, t]) 1 1 := by simpa using h11
       have h01' : arcsinhM c (WithLp.toLp 2 ![p, q, -t]) 0 1 =
           -arcsinhM c (WithLp.toLp 2 ![p, q, t]) 0 1 := by simpa using h01
-      ext i j; rw [hS_conj_entry, hK_ent, hK_ent]
-      fin_cases i <;> fin_cases j <;>
+      ext i j; fin_cases i <;> fin_cases j <;>
+        rw [hS_conj_entry] <;>
+        dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
+        rw [hK_ent, hK_ent] <;>
         dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
         (try simp only [h00', h11', h01']) <;>
         ring
@@ -2218,7 +2220,7 @@ theorem arcsinhG_scalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
       dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
       simp only [x0, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
         Matrix.head_cons, Matrix.tail_cons, add_zero, sub_zero, mul_zero] <;>
-      (first | ring | (field_simp [hs_ne]; ring))
+      (first | ring1 | (field_simp [hs_ne]; ring1))
   have hM2_val : ∀ i j a' b', M2 i j a' b' =
       match i.val, j.val, a'.val, b'.val with
       | 0, 0, 0, 0 => 2 * c ^ 2 / s ^ 3 | 0, 0, 1, 1 => 2 * c ^ 2 / s ^ 3
@@ -2246,9 +2248,9 @@ theorem arcsinhG_scalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
     fin_cases i <;> fin_cases j <;> fin_cases a' <;> fin_cases b' <;>
       dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
       (first
-        | ring
-        | (rw [← h_pos]; ring)
-        | (rw [← h_neg]; ring))
+        | ring1
+        | (rw [← h_pos]; ring1)
+        | (rw [← h_neg]; ring1))
   have hK_d1 : ∀ i r q, partDeriv i (fun y => arcsinhOrthoK c y r q) x0 =
       match i.val, r.val, q.val with
       | 0, 0, 0 => 2 * Real.sqrt 2 * a / s | 0, 1, 1 => 2 * Real.sqrt 2 * a / s
@@ -2432,7 +2434,7 @@ theorem arcsinhG_antiscalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
       dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
       simp only [x0, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
         Matrix.head_cons, Matrix.tail_cons, zero_add, zero_sub, mul_zero] <;>
-      (first | ring | (field_simp [hs_ne]; ring))
+      (first | ring1 | (field_simp [hs_ne]; ring1))
   have hM2_val : ∀ i j a' b', M2 i j a' b' =
       match i.val, j.val, a'.val, b'.val with
       | 0, 0, 0, 0 => 2 * c ^ 2 / s ^ 3 | 0, 0, 1, 1 => 2 * c ^ 2 / s ^ 3
@@ -2460,10 +2462,10 @@ theorem arcsinhG_antiscalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
     fin_cases i <;> fin_cases j <;> fin_cases a' <;> fin_cases b' <;>
       dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
       (first
-        | ring
-        | (rw [← h_pos]; ring)
-        | (rw [← h_neg]; ring)
-        | (rw [inv_mul_eq_div]; field_simp [hs_ne]; ring))
+        | ring1
+        | (rw [← h_pos]; ring1)
+        | (rw [← h_neg]; ring1)
+        | (rw [inv_mul_eq_div]; field_simp [hs_ne]; ring1))
   have hK_d1 : ∀ i r q, partDeriv i (fun y => arcsinhOrthoK c y r q) x0 =
       match i.val, r.val, q.val with
       | 0, 0, 1 => 2 * Real.sqrt 2 * a / s | 0, 1, 0 => 2 * Real.sqrt 2 * a / s
