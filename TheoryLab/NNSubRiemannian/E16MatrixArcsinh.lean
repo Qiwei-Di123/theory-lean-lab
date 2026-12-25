@@ -286,8 +286,7 @@ private lemma e16_gram_shift_psd_of_pos {n : ℕ} {A B : Matrix (Fin n) (Fin n) 
     have hmat : A * (Aᵀ * A - c • (1 : Matrix (Fin n) (Fin n) ℝ)) * Aᵀ = G * G + c • G := by
       calc A * (Aᵀ * A - c • 1) * Aᵀ
           = (A * Aᵀ) * (A * Aᵀ) - c • (A * Aᵀ) := by
-              simp [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
-                Matrix.mul_assoc]
+              simp [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]
         _ = (G + c • 1) * (G + c • 1) - c • (G + c • 1) := by rw [hAA]
         _ = G * G + c • G := by
               simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
@@ -738,8 +737,7 @@ private lemma arcsinhKMat_diag (s₀ s₁ : ℝ) :
   fin_cases r <;> fin_cases s <;>
     simp [arcsinhKMat, arcsinhFormN, frobInnerN, sym2Mat, stdE,
       Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals try ring
-  field_simp [hs0]; rw [hs2]; ring
+  all_goals first | ring | (field_simp [hs0]; rw [hs2]; ring)
 
 private lemma arcsinhKMat_conj_orth {Q : Matrix (Fin 2) (Fin 2) ℝ}
     (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (M : Matrix (Fin 2) (Fin 2) ℝ) :
@@ -859,7 +857,8 @@ lemma arcsinhG_diag_eq {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     ne_of_gt (add_pos (arcsinhScale_pos hc a) (arcsinhScale_pos hc b))
   ext r s
   fin_cases r <;> fin_cases s <;>
-    simp [inv3, adj3, det3] <;> field_simp [hsa, hsb, hsab] <;> ring
+    simp [inv3, adj3, det3]
+  all_goals field_simp [hsa, hsb, hsab]
 
 lemma arcsinhK_conj_orth {c : ℝ} (hc : 0 < c) {Q : Matrix (Fin 2) (Fin 2) ℝ}
     (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (z : EuclideanSpace ℝ (Fin 3)) :
@@ -882,7 +881,7 @@ private lemma arcsinhK_det3_pos {c : ℝ} (hc : 0 < c) (z : EuclideanSpace ℝ (
     mul_comm ((orthRep2 Q).det), mul_assoc, ← Matrix.det_mul, hR1, Matrix.det_one, mul_one,
     ← e16_det3_eq_det]
   simp [det3, Fin.isValue]
-  exact mul_pos (mul_pos hμ0 hμ1) (half_pos (add_pos hμ0 hμ1))
+  exact mul_pos hμ0 (mul_pos hμ1 (half_pos (add_pos hμ0 hμ1)))
 
 lemma arcsinhG_mul_arcsinhK {c : ℝ} (hc : 0 < c) (z : EuclideanSpace ℝ (Fin 3)) :
     arcsinhG c z * arcsinhK c z = 1 :=
@@ -975,8 +974,8 @@ theorem arcsinhK_global_regular {c : ℝ} (hc : 0 < c) (z : EuclideanSpace ℝ (
               sym2Mat (stdE s) j k * arcsinhM c u k i) := by
       funext u; unfold arcsinhK arcsinhKMat arcsinhFormN frobInnerN
       congr 1
-      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.add_apply]
-      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => rfl
+      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.add_apply,
+        Finset.sum_add_distrib, Finset.mul_sum]
     rw [heq]
     exact (DifferentiableAt.fun_sum fun i _ =>
       DifferentiableAt.fun_sum fun j _ =>
@@ -1032,7 +1031,11 @@ theorem arcsinhK_global_regular {c : ℝ} (hc : 0 < c) (z : EuclideanSpace ℝ (
         Matrix.dotProduct_mulVec]
       have hvw : Matrix.vecMul v R = w := by
         ext i; simp [w, Matrix.vecMul, Matrix.mulVec, dotProduct, mul_comm]
-      rw [hvw]; simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three, Fin.isValue]; ring
+      have hD : ∀ u : Fin 3 → ℝ,
+          dotProduct u ((Matrix.of ![![μ 0, 0, 0], ![0, μ 1, 0], ![0, 0, (μ 0 + μ 1) / 2]]).mulVec u) =
+            μ 0 * u 0 ^ 2 + μ 1 * u 1 ^ 2 + ((μ 0 + μ 1) / 2) * u 2 ^ 2 := fun u => by
+        simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three]; ring
+      rw [hvw, hD w]
     rw [hq]
     have hex : w 0 ≠ 0 ∨ w 1 ≠ 0 ∨ w 2 ≠ 0 := by
       by_contra hall; push_neg at hall
@@ -1110,13 +1113,14 @@ theorem arcsinhK_scalar_dg_and_dK {c : ℝ} (hc : 0 < c) (a : ℝ) (p q r : Fin 
     simp [deepDiagDeriv2, Fin.sum_univ_two]; ring
   have hroot_der : HasDerivAt (fun t : ℝ => deepSymRoot 1 (sqShift2 c (y + t • stdE r)))
       ((4 * a / s) • stdE r) 0 := by
-    have hf : HasFDerivAt (deepSymRoot 1) _ (sqShift2 c (y + (0 : ℝ) • stdE r)) := by
-      simp only [zero_smul, add_zero, hsq_y]; exact hroot_fd
-    have hc' := hf.comp_hasDerivAt 0 hsq_der
+    have hpt : sqShift2 c (y + (0 : ℝ) • stdE r) = WithLp.toLp 2 ![s ^ (1 + 1), s ^ (1 + 1), 0] := by
+      simp [hsq_y]
+    rw [← hpt] at hroot_fd
+    have hc' := HasFDerivAt.comp_hasDerivAt 0 hroot_fd hsq_der
     refine hc'.congr_deriv ?_
     ext i
-    fin_cases r <;> fin_cases i <;>
-      simp [diagCLE, stdE, hd_eq] <;> field_simp [hs_ne] <;> ring
+    fin_cases r <;> fin_cases i <;> simp [diagCLE, stdE, hd_eq]
+    all_goals (field_simp [hs_ne]; ring)
   -- Evaluate `∂_r K_{pq}(y)` via directional derivative
   have hdK : fderiv ℝ (fun z => arcsinhK c z p q) y (stdE r) =
       (2 * a / s) * frobInnerN (sym2Mat (stdE p))
@@ -1195,10 +1199,10 @@ private lemma e16_rot2_orth (θ : ℝ) :
     simp [e16_rot2, Matrix.mul_apply, Fin.sum_univ_two]
   all_goals nlinarith [Real.sin_sq_add_cos_sq θ]
 
+set_option maxHeartbeats 400000 in
 /-- **Exact Matrix Arcsinh Codazzi Formula on ALL of `Sym(2)` (Diagonal Form)**:
 For EVERY `c > 0` and ALL `a, b ∈ ℝ` (positive, zero, negative, or `a = -b`!):
 `∂₂ g₂₀ - ∂₀ g₂₂ = 4 (a - b) / (s_c(a) · (s_c(a) + s_c(b))²)`. -/
-set_option maxHeartbeats 400000 in
 theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     let y : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![a, b, 0]
     fderiv ℝ (fun z => arcsinhG c z 2 0) y (stdE 2) -
@@ -1275,7 +1279,7 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
             have hm : sym2Mat (γ θ) = e16_rot2 θ * sym2Mat y * (e16_rot2 θ)ᵀ := by
               ext i j; fin_cases i <;> fin_cases j <;>
                 simp [sym2Mat, γ, y, e16_rot2, Matrix.mul_apply, Fin.sum_univ_two]
-              all_goals ((try field_simp [hs0]); (try rw [hs2]); ring)
+              all_goals first | ring | (field_simp [hs0]; rw [hs2]; ring) | (field_simp [hs0]; ring)
             rw [← sym2Mat_conjSym2CLM] at hm
             simpa only [sym2ToVec_sym2Mat] using congrArg sym2ToVec hm
           have hγ_der : HasDerivAt γ ((Real.sqrt 2 * (a - b)) • stdE 2) 0 := by
@@ -1336,7 +1340,7 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
                 rw [sym2Mat_conjSym2CLM, Matrix.transpose_transpose]
                 ext i j; fin_cases i <;> fin_cases j <;>
                   simp [sym2Mat, stdE, e16_rot2, Matrix.mul_apply, Fin.sum_univ_two]
-                all_goals ((try field_simp [hs0]); (try rw [hs2]); ring)
+                all_goals first | ring | (field_simp [hs0]; rw [hs2]; ring) | (field_simp [hs0]; ring)
               simpa only [sym2ToVec_sym2Mat] using congrArg sym2ToVec hm
             have hconj0 : conjSym2CLM (e16_rot2 θ)ᵀ (stdE 0) =
                 WithLp.toLp 2
@@ -1347,11 +1351,10 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
                 rw [sym2Mat_conjSym2CLM, Matrix.transpose_transpose]
                 ext i j; fin_cases i <;> fin_cases j <;>
                   simp [sym2Mat, stdE, e16_rot2, Matrix.mul_apply, Fin.sum_univ_two]
-                all_goals ((try field_simp [hs0]); (try rw [hs2]); ring)
+                all_goals first | ring | (field_simp [hs0]; rw [hs2]; ring) | (field_simp [hs0]; ring)
               simpa only [sym2ToVec_sym2Mat] using congrArg sym2ToVec hm
             rw [hconj2, hconj0]
-            simp only [dotProduct, Matrix.mulVec, Matrix.of_apply, Matrix.cons_val_zero,
-              Matrix.cons_val_one, Fin.sum_univ_three]
+            simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three, sa, sb]
             ring
           have hR : HasDerivAt (fun θ => arcsinhK c (γ θ) 2 0)
               (Real.sqrt 2 * ((sa - sb) / 2)) 0 := by
@@ -1381,8 +1384,8 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
           exact eq_div_of_mul_eq hsab_ne (by linarith)
         rw [hdK20] at hd1
         rw [hdK22] at hd2
-        simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.head_cons, sa, sb] at hd1 hd2
+        simp only [Matrix.of_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_two,
+          Matrix.head_cons, Matrix.tail_cons, sa, sb] at hd1 hd2
         have hdg20 : fderiv ℝ (fun z => arcsinhG c z 2 0) y (stdE 2) =
             -(4 * (a + b) / (sa * (sa + sb) ^ 2)) := by
           have : -(2 / (sa + sb) * (2 * (a + b) / (sa + sb)) * sa⁻¹) =
@@ -1402,8 +1405,8 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     · intro v _ hv0; rw [hgy]; fin_cases v <;> simp at hv0 ⊢
     · intro h0; exact (h0 (Finset.mem_univ _)).elim
   · intro u _ hu2; exact Finset.sum_eq_zero fun v _ => by rw [hgy]; fin_cases u <;> simp at hu2 ⊢
-  · intro u _ hu2; exact Finset.sum_eq_zero fun v _ => by rw [hgy]; fin_cases u <;> simp at hu2 ⊢
   · intro h2; exact (h2 (Finset.mem_univ _)).elim
+  · intro u _ hu2; exact Finset.sum_eq_zero fun v _ => by rw [hgy]; fin_cases u <;> simp at hu2 ⊢
   · intro h2; exact (h2 (Finset.mem_univ _)).elim
 
 /-- Exact `O(2)` equivariance of the `(0, 3)` Codazzi tensor of `arcsinhG c` on ALL of `Sym(2)`. -/
@@ -1605,7 +1608,9 @@ theorem arcsinh_codazzi_lazy_decay (a b : ℝ) :
     have hc1 : 1 ≤ c := le_trans (le_max_left _ _) hc
     have hc2 : |a - b| / ε < c := lt_of_lt_of_le (by linarith) (le_trans (le_max_right _ _) hc)
     have hcp : 0 < c := by linarith
-    have hpow : c ≤ c ^ 3 := by have hc2 : 1 ≤ c ^ 2 := by nlinarith; nlinarith
+    have hpow : c ≤ c ^ 3 := by
+      have hc2 : 1 ≤ c ^ 2 := by nlinarith
+      nlinarith
     rw [Real.dist_eq, sub_zero, abs_of_nonneg (div_nonneg (abs_nonneg _) (pow_nonneg (le_of_lt hcp) 3))]
     calc |a - b| / c ^ 3 ≤ |a - b| / c := div_le_div_of_nonneg_left (abs_nonneg _) hcp hpow
       _ < ε := (div_lt_iff₀ hcp).mpr (by linarith [(div_lt_iff₀ hε).mp hc2])
@@ -1624,7 +1629,7 @@ theorem arcsinh_codazzi_rich_limit {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     have hcont : Continuous (fun c : ℝ => arcsinhScale c a) :=
       show Continuous (fun c : ℝ => Real.sqrt (4 * a ^ 2 + c ^ 2)) from
         Real.continuous_sqrt.comp (continuous_const.add (continuous_id.pow 2))
-    have ht := (hcont.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
+    have ht := (hcont.continuousAt (x := 0)).tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
     have hval : arcsinhScale 0 a = 2 * a := by
       unfold arcsinhScale
       have : 4 * a ^ 2 + 0 ^ 2 = (2 * a) ^ 2 := by ring
@@ -1635,7 +1640,7 @@ theorem arcsinh_codazzi_rich_limit {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     have hcont : Continuous (fun c : ℝ => arcsinhScale c b) :=
       show Continuous (fun c : ℝ => Real.sqrt (4 * b ^ 2 + c ^ 2)) from
         Real.continuous_sqrt.comp (continuous_const.add (continuous_id.pow 2))
-    have ht := (hcont.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
+    have ht := (hcont.continuousAt (x := 0)).tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
     have hval : arcsinhScale 0 b = 2 * b := by
       unfold arcsinhScale
       have : 4 * b ^ 2 + 0 ^ 2 = (2 * b) ^ 2 := by ring
