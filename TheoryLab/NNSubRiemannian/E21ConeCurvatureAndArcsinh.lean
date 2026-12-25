@@ -320,6 +320,7 @@ theorem cone_riemann_and_sectional_exact {L : ℝ} {f : ℝ → ℝ} {x : Fin 3 
       first
         | ring
         | (field_simp [hL, hr, hf_ne]; ring)
+        | (simp only [pow_two, mul_assoc, mul_inv_cancel_left₀ hf_ne]; ring)
   have hriem : ∀ i j k l : Fin 3,
       riemannDown (coneMetric L f) (coneMetricInv L f) i j k l x =
         match i.val, j.val, k.val, l.val with
@@ -332,7 +333,10 @@ theorem cone_riemann_and_sectional_exact {L : ℝ} {f : ℝ → ℝ} {x : Fin 3 
     unfold riemannDown
     simp_rw [hrup, Fin.sum_univ_three]
     fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-      simp [Kval, coneMetric] <;> ring
+      (dsimp only [Kval, coneMetric]; simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+        Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.of_apply,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+        Matrix.head_cons, Matrix.tail_cons]; ring)
   have hK01 : secCurvCoord (coneMetric L f) (coneMetricInv L f) 0 1 x = 0 := by
     unfold secCurvCoord; rw [hriem 0 1 1 0]; simp
   have hK02 : secCurvCoord (coneMetric L f) (coneMetricInv L f) 0 2 x = 0 := by
@@ -1510,7 +1514,8 @@ private lemma e21_arcsinhFormN_sym2_stdE (M : Matrix (Fin 2) (Fin 2) ℝ)
       Fin.sum_univ_two]
     ring
   rw [htrace]
-  fin_cases r <;> fin_cases s
+  fin_cases r <;> fin_cases s <;> dsimp only <;>
+    simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
   · change _ = M 0 0; rw [hE0]; simp [hMsym]; ring
   · change _ = 0; rw [hE0, hE1]; simp
   · change _ = M 0 1 / Real.sqrt 2; rw [hE0, hE2]; simp [hMsym]; field_simp [hs2_ne]; ring
@@ -1651,10 +1656,12 @@ private lemma e21_arcsinhM_d1_d2 {c : ℝ} (hc : 0 < c) :
     intro j a b
     have h := (hd1_M_eq j a b).self_of_nhds
     simp only [hM0, hd1_A j a b, Fin.sum_univ_two] at h
+    have hne : ∀ a b : Fin 2, a ≠ b → (if a = b then c else 0) = 0 := fun _ _ hab => if_neg hab
     have hsimp : 2 * c * partDeriv j (fun z => M z a b) 0 = 0 := by
       fin_cases a <;> fin_cases b <;>
-        (simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, ↓reduceIte,
-          Fin.zero_ne_one, Fin.one_ne_zero, mul_zero, zero_mul, add_zero, zero_add] at h ⊢; linarith)
+        (dsimp only; simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, ↓reduceIte,
+          hne 0 1 (by decide), hne 1 0 (by decide),
+          mul_zero, zero_mul, add_zero, zero_add] at h ⊢; linarith)
     exact (mul_eq_zero.mp hsimp).resolve_left (by linarith)
   have hd2_A : ∀ (i j : Fin 3) (a b : Fin 2),
       partDeriv i (partDeriv j (fun y => Afun y a b)) 0 =
@@ -1669,7 +1676,7 @@ private lemma e21_arcsinhM_d1_d2 {c : ℝ} (hc : 0 < c) :
     intro i j a b
     rw [show partDeriv j (fun y => Afun y a b) = fun y => _ from funext (hpd_A j a b)]
     fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
-      simp [partDeriv] <;> (try ring)
+      (dsimp only; simp [partDeriv, deriv_const_mul_field]; try ring)
   have hd2_M0 : ∀ (i j : Fin 3) (a b : Fin 2),
       partDeriv i (partDeriv j (fun z => M z a b)) 0 =
         (2 * c)⁻¹ * partDeriv i (partDeriv j (fun z => Afun z a b)) 0 := by
@@ -1697,11 +1704,13 @@ private lemma e21_arcsinhM_d1_d2 {c : ℝ} (hc : 0 < c) :
     have heq := hLHS'.unique hRHS
     simp only [Function.update_eq_self, hd1_M0, hM0, mul_zero, add_zero, zero_add,
       Fin.sum_univ_two] at heq
+    have hne : ∀ a b : Fin 2, a ≠ b → (if a = b then c else 0) = 0 := fun _ _ hab => if_neg hab
     have hsimp : 2 * c * partDeriv i (partDeriv j (fun z => M z a b)) 0 =
         partDeriv i (partDeriv j (fun z => Afun z a b)) 0 := by
       fin_cases a <;> fin_cases b <;>
-        (simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, ↓reduceIte,
-          Fin.zero_ne_one, Fin.one_ne_zero, mul_zero, zero_mul, add_zero, zero_add] at heq ⊢; linarith)
+        (dsimp only; simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, ↓reduceIte,
+          hne 0 1 (by decide), hne 1 0 (by decide),
+          mul_zero, zero_mul, add_zero, zero_add] at heq ⊢; linarith)
     field_simp [ne_of_gt hc]; linarith
   refine ⟨hd1_M0, fun i j a b => ?_⟩
   rw [hd2_M0 i j a b, hd2_A i j a b]
@@ -1923,14 +1932,14 @@ private lemma e21_arcsinhG_c2_and_d1_d2 {c : ℝ} (hc : 0 < c) :
   have hd1_g0 : ∀ j r s, partDeriv j (fun y => g y r s) 0 = 0 := by
     intro j r s
     have h := (hd1_gK_eq j r s).self_of_nhds
-    simp only [hK0_ent, hd1_K0, mul_zero, add_zero, Fin.sum_univ_three] at h
+    simp only [hK0_ent, hd1_K0, Fin.sum_univ_three] at h
     have hne : ∀ a b : Fin 3, a ≠ b → (if a = b then c else 0) = 0 := fun _ _ hab => if_neg hab
     have hsimp : c * partDeriv j (fun y => g y r s) 0 = 0 := by
       fin_cases r <;> fin_cases s <;>
-        (simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+        (dsimp only; simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
           ↓reduceIte, hne 0 1 (by decide), hne 0 2 (by decide), hne 1 0 (by decide),
           hne 1 2 (by decide), hne 2 0 (by decide), hne 2 1 (by decide),
-          mul_zero, zero_mul, add_zero, zero_add] at h ⊢; linarith)
+          mul_zero, zero_add] at h ⊢; linarith)
     exact (mul_eq_zero.mp hsimp).resolve_left (ne_of_gt hc)
   have hd2_g0 : ∀ i j r s,
       partDeriv i (partDeriv j (fun y => g y r s)) 0 =
@@ -1946,13 +1955,13 @@ private lemma e21_arcsinhG_c2_and_d1_d2 {c : ℝ} (hc : 0 < c) :
       simpa [Finset.sum_apply, Pi.add_apply, Pi.mul_apply] using ht.symm)
     have heq := hLHS'.unique (hasDerivAt_const (0 : ℝ) (0 : ℝ))
     simp only [Function.update_eq_self, hd1_g0, hd1_K0, hK0_ent, hg0_ent,
-      mul_zero, add_zero, zero_add, Fin.sum_univ_three] at heq
+      mul_zero, zero_add, Fin.sum_univ_three] at heq
     have hneK : ∀ a b : Fin 3, a ≠ b → (if a = b then c else 0) = 0 := fun _ _ hab => if_neg hab
     have hneG : ∀ a b : Fin 3, a ≠ b → (if a = b then c⁻¹ else 0) = 0 := fun _ _ hab => if_neg hab
     have hsimp : c * partDeriv i (partDeriv j (fun y => g y r s)) 0 +
         c⁻¹ * partDeriv i (partDeriv j (fun y => gInv y r s)) 0 = 0 := by
       fin_cases r <;> fin_cases s <;>
-        (simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+        (dsimp only; simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
           ↓reduceIte, hneK 0 1 (by decide), hneK 0 2 (by decide), hneK 1 0 (by decide),
           hneK 1 2 (by decide), hneK 2 0 (by decide), hneK 2 1 (by decide),
           hneG 0 1 (by decide), hneG 0 2 (by decide), hneG 1 0 (by decide),
@@ -2011,8 +2020,7 @@ theorem arcsinhG_origin_curvature {c : ℝ} (hc : 0 < c) :
     intro i j k l
     rw [hRiem i j k l]
     simp_rw [hd2_g0, hd2_K0]
-    fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-      (dsimp only; simp only [Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_two]; ring)
+    fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;> (dsimp only; ring)
   have hhc : c ≠ 0 := ne_of_gt hc
   have hs2_ne : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2))
   have hs2_sq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
