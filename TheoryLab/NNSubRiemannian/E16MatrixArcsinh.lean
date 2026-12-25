@@ -62,24 +62,24 @@ namespace TheoryLab.NNSubRiemannian
 /-! ### 0. Shared Definitions & Small Matrix Helpers -/
 
 /-- Scalar arcsinh curvature factor `s_c(x) = √(4 x² + c²)`. -/
-noncomputable def arcsinhScalar (c x : ℝ) : ℝ :=
+noncomputable def arcsinhScale (c x : ℝ) : ℝ :=
   Real.sqrt (4 * x ^ 2 + c ^ 2)
 
 /-- Symmetrized Lyapunov / arcsinh bilinear form `½ ⟨U, M V + V M⟩_F` in any dimension `n`. -/
 noncomputable def arcsinhFormN {n : ℕ} (M U V : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   (2⁻¹ : ℝ) * frobInnerN U (M * V + V * M)
 
-lemma arcsinhScalar_pos {c : ℝ} (hc : 0 < c) (x : ℝ) : 0 < arcsinhScalar c x := by
-  unfold arcsinhScalar
+lemma arcsinhScale_pos {c : ℝ} (hc : 0 < c) (x : ℝ) : 0 < arcsinhScale c x := by
+  unfold arcsinhScale
   exact Real.sqrt_pos.mpr (by nlinarith [sq_nonneg x, sq_pos_of_pos hc])
 
-lemma arcsinhScalar_ge {c : ℝ} (hc : 0 < c) (x : ℝ) : c ≤ arcsinhScalar c x := by
-  unfold arcsinhScalar
+lemma arcsinhScale_ge {c : ℝ} (hc : 0 < c) (x : ℝ) : c ≤ arcsinhScale c x := by
+  unfold arcsinhScale
   calc c = Real.sqrt (c ^ 2) := (Real.sqrt_sq (le_of_lt hc)).symm
     _ ≤ Real.sqrt (4 * x ^ 2 + c ^ 2) := Real.sqrt_le_sqrt (by nlinarith [sq_nonneg x])
 
-lemma arcsinhScalar_sq (c x : ℝ) : (arcsinhScalar c x) ^ 2 = 4 * x ^ 2 + c ^ 2 := by
-  unfold arcsinhScalar
+lemma arcsinhScale_sq (c x : ℝ) : (arcsinhScale c x) ^ 2 = 4 * x ^ 2 + c ^ 2 := by
+  unfold arcsinhScale
   exact Real.sq_sqrt (by nlinarith [sq_nonneg x, sq_nonneg c])
 
 private lemma e16_conj_orth_mul {n : ℕ} {Q A B : Matrix (Fin n) (Fin n) ℝ}
@@ -124,7 +124,7 @@ private lemma e16_arcsinhFormN_conj_orth {n : ℕ} {Q M U V : Matrix (Fin n) (Fi
   exact e16_frobInnerN_conj_orth hQ2
 
 private lemma e16_arcsinhFormN_symm {n : ℕ} {M U V : Matrix (Fin n) (Fin n) ℝ}
-    (hM : Mᵀ = M) (hU : Uᵀ = U) (hV : Vᵀ = V) :
+    (_hM : Mᵀ = M) (hU : Uᵀ = U) (hV : Vᵀ = V) :
     arcsinhFormN M U V = arcsinhFormN M V U := by
   unfold arcsinhFormN frobInnerN
   congr 1
@@ -242,9 +242,9 @@ private lemma e16_det3_eq_det (M : Matrix (Fin 3) (Fin 3) ℝ) : det3 M = M.det 
 
 private lemma e16_gram_shift_psd_of_pos {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ} {c : ℝ}
     (hc : 0 < c) (h : A * Aᵀ - Bᵀ * B = c • (1 : Matrix (Fin n) (Fin n) ℝ)) :
-    IsSymPSD (2 • (Aᵀ * A) - c • (1 : Matrix (Fin n) (Fin n) ℝ)) := by
-  have hsym : (2 • (Aᵀ * A) - c • (1 : Matrix (Fin n) (Fin n) ℝ))ᵀ =
-      2 • (Aᵀ * A) - c • (1 : Matrix (Fin n) (Fin n) ℝ) := by
+    IsSymPSD ((2 : ℝ) • (Aᵀ * A) - c • (1 : Matrix (Fin n) (Fin n) ℝ)) := by
+  have hsym : ((2 : ℝ) • (Aᵀ * A) - c • (1 : Matrix (Fin n) (Fin n) ℝ))ᵀ =
+      (2 : ℝ) • (Aᵀ * A) - c • (1 : Matrix (Fin n) (Fin n) ℝ) := by
     simp [Matrix.transpose_sub, Matrix.transpose_smul, Matrix.transpose_mul]
   refine ⟨hsym, fun u => ?_⟩
   have hAA : A * Aᵀ = Bᵀ * B + c • (1 : Matrix (Fin n) (Fin n) ℝ) := eq_add_of_sub_eq' h
@@ -275,6 +275,7 @@ private lemma e16_gram_shift_psd_of_pos {n : ℕ} {A B : Matrix (Fin n) (Fin n) 
       simp only [Matrix.vecMul, Matrix.mulVec, dotProduct]
       calc ∑ i, (∑ k, Aᵀ i k * v k) * (Aᵀ * A - c • 1) i j
           = ∑ k, v k * ∑ i, A k i * (Aᵀ * A - c • 1) i j := by
+              simp_rw [Finset.sum_mul]
               rw [Finset.sum_comm]
               refine Finset.sum_congr rfl fun k _ => ?_
               rw [Finset.mul_sum]
@@ -297,12 +298,12 @@ private lemma e16_gram_shift_psd_of_pos {n : ℕ} {A B : Matrix (Fin n) (Fin n) 
     · have := e16_dot_gram_self G v; rwa [hGt] at this
     · rw [e16_dot_gram_self]
   have hsplit :
-      dotProduct u ((2 • (Aᵀ * A) - c • (1 : Matrix (Fin n) (Fin n) ℝ)).mulVec u) =
+      dotProduct u (((2 : ℝ) • (Aᵀ * A) - c • (1 : Matrix (Fin n) (Fin n) ℝ)).mulVec u) =
         dotProduct (A.mulVec u) (A.mulVec u) +
           dotProduct u ((Aᵀ * A - c • (1 : Matrix (Fin n) (Fin n) ℝ)).mulVec u) := by
     rw [show (2 : ℝ) • (Aᵀ * A) - c • (1 : Matrix (Fin n) (Fin n) ℝ) =
         Aᵀ * A + (Aᵀ * A - c • 1) by
-          rw [two_smul]; abel]
+          ext i j; simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]; ring]
     rw [Matrix.add_mulVec, dotProduct_add, e16_dot_gram_self]
   rw [hsplit, hquad]
   have hc_nn : 0 ≤ c * dotProduct (B.mulVec v) (B.mulVec v) :=
@@ -321,10 +322,10 @@ theorem l2_scalar_imbalance_sq_identities {n : ℕ} (c : ℝ)
     let G_L := W 1 * (W 1)ᵀ
     let G_R := (W 0)ᵀ * W 0
     let P := W 1 * W 0
-    (2 • G_L + c • 1) * (2 • G_L + c • 1) = 4 • (P * P) + c ^ 2 • 1 ∧
-    (2 • G_R - c • 1) * (2 • G_R - c • 1) = 4 • (P * P) + c ^ 2 • 1 ∧
-    IsSymPSD (2 • G_L + c • 1) ∧
-    IsSymPSD (2 • G_R - c • 1) := by
+    ((2 : ℝ) • G_L + c • 1) * ((2 : ℝ) • G_L + c • 1) = (4 : ℝ) • (P * P) + c ^ 2 • 1 ∧
+    ((2 : ℝ) • G_R - c • 1) * ((2 : ℝ) • G_R - c • 1) = (4 : ℝ) • (P * P) + c ^ 2 • 1 ∧
+    IsSymPSD ((2 : ℝ) • G_L + c • 1) ∧
+    IsSymPSD ((2 : ℝ) • G_R - c • 1) := by
   intro G_L G_R P
   have hC' : W 0 * (W 0)ᵀ - (W 1)ᵀ * W 1 = c • (1 : Matrix (Fin n) (Fin n) ℝ) := hC
   have hW0W0t : W 0 * (W 0)ᵀ = (W 1)ᵀ * W 1 + c • 1 := eq_add_of_sub_eq' hC'
@@ -345,24 +346,24 @@ theorem l2_scalar_imbalance_sq_identities {n : ℕ} (c : ℝ)
       _ = G_R * G_R - c • G_R := by
             simp only [G_R, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
               Matrix.mul_one, Matrix.mul_assoc]
-  have hsq_L : (2 • G_L + c • (1 : Matrix (Fin n) (Fin n) ℝ)) * (2 • G_L + c • 1) =
-      4 • (P * P) + c ^ 2 • 1 := by
+  have hsq_L : ((2 : ℝ) • G_L + c • (1 : Matrix (Fin n) (Fin n) ℝ)) * ((2 : ℝ) • G_L + c • 1) =
+      (4 : ℝ) • (P * P) + c ^ 2 • 1 := by
     rw [hPP_L]
     ext i j
     simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
       Matrix.mul_one, Matrix.one_mul, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
     ring
-  have hsq_R : (2 • G_R - c • (1 : Matrix (Fin n) (Fin n) ℝ)) * (2 • G_R - c • 1) =
-      4 • (P * P) + c ^ 2 • 1 := by
+  have hsq_R : ((2 : ℝ) • G_R - c • (1 : Matrix (Fin n) (Fin n) ℝ)) * ((2 : ℝ) • G_R - c • 1) =
+      (4 : ℝ) • (P * P) + c ^ 2 • 1 := by
     rw [hPP_R]
     ext i j
     simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
       Matrix.mul_one, Matrix.one_mul, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply,
       smul_eq_mul]
     ring
-  have hpsd_L : IsSymPSD (2 • G_L + c • (1 : Matrix (Fin n) (Fin n) ℝ)) := by
+  have hpsd_L : IsSymPSD ((2 : ℝ) • G_L + c • (1 : Matrix (Fin n) (Fin n) ℝ)) := by
     rcases lt_trichotomy c 0 with hneg | rfl | hpos
-    · have hswap : (W 1)ᵀ * ((W 1)ᵀ)ᵀ - (W 0)ᵀ * W 0 = (-c) • 1 := by
+    · have hswap : (W 1)ᵀ * ((W 1)ᵀ)ᵀ - ((W 0)ᵀ)ᵀ * (W 0)ᵀ = (-c) • 1 := by
         simp only [Matrix.transpose_transpose]
         have := congrArg Neg.neg hC'
         simpa [neg_sub, neg_smul] using this
@@ -381,7 +382,7 @@ theorem l2_scalar_imbalance_sq_identities {n : ℕ} (c : ℝ)
       rw [h1]
       linarith [e16_dot_self_nonneg ((W 1)ᵀ.mulVec u),
         mul_nonneg (le_of_lt hpos) (e16_dot_self_nonneg u)]
-  have hpsd_R : IsSymPSD (2 • G_R - c • (1 : Matrix (Fin n) (Fin n) ℝ)) := by
+  have hpsd_R : IsSymPSD ((2 : ℝ) • G_R - c • (1 : Matrix (Fin n) (Fin n) ℝ)) := by
     rcases lt_trichotomy c 0 with hneg | rfl | hpos
     · refine ⟨by simp [G_R, Matrix.transpose_sub, Matrix.transpose_mul], fun u => ?_⟩
       rw [Matrix.sub_mulVec, dotProduct_sub, Matrix.smul_mulVec, Matrix.smul_mulVec,
@@ -405,17 +406,17 @@ theorem unbal_l2_ntk_eq_arcsinhFormN {n : ℕ} (c : ℝ)
     (hC : deepImbalance W 0 = c • (1 : Matrix (Fin n) (Fin n) ℝ))
     (hP : (W 1 * W 0)ᵀ = W 1 * W 0)
     {M : Matrix (Fin n) (Fin n) ℝ} (hM_psd : IsSymPSD M)
-    (hM_sq : M * M = 4 • ((W 1 * W 0) * (W 1 * W 0)) + c ^ 2 • 1) :
+    (hM_sq : M * M = (4 : ℝ) • ((W 1 * W 0) * (W 1 * W 0)) + c ^ 2 • 1) :
     let G_L := W 1 * (W 1)ᵀ
     let G_R := (W 0)ᵀ * W 0
-    2 • G_L + c • 1 = M ∧
-    2 • G_R - c • 1 = M ∧
+    (2 : ℝ) • G_L + c • 1 = M ∧
+    (2 : ℝ) • G_R - c • 1 = M ∧
     ∀ U V : Matrix (Fin n) (Fin n) ℝ, deepNTK2 W U V = arcsinhFormN M U V := by
   intro G_L G_R
   rcases l2_scalar_imbalance_sq_identities c W hC hP with ⟨hsq_L, hsq_R, hpsd_L, hpsd_R⟩
-  have hL_eq : 2 • G_L + c • 1 = M :=
+  have hL_eq : (2 : ℝ) • G_L + c • 1 = M :=
     sym_psd_pow_inj (by decide : 1 ≤ 2) hpsd_L hM_psd (by rw [sq, sq, hsq_L, hM_sq])
-  have hR_eq : 2 • G_R - c • 1 = M :=
+  have hR_eq : (2 : ℝ) • G_R - c • 1 = M :=
     sym_psd_pow_inj (by decide : 1 ≤ 2) hpsd_R hM_psd (by rw [sq, sq, hsq_R, hM_sq])
   refine ⟨hL_eq, hR_eq, fun U V => ?_⟩
   have hGL_eq : G_L = (2⁻¹ : ℝ) • (M - c • 1) := by
@@ -429,18 +430,22 @@ theorem unbal_l2_ntk_eq_arcsinhFormN {n : ℕ} (c : ℝ)
     rw [Fin.sum_univ_two]
     have h0 : deepHorizStep W U 0 = (W 1)ᵀ * U := by
       unfold deepHorizStep
+      change (suffixProd W 1 (by decide))ᵀ * U * (prefixProd W 0 (by decide))ᵀ = (W 1)ᵀ * U
       rw [suffixProd_step W 1 (by decide), suffixProd_self, Matrix.one_mul,
         prefixProd_zero, Matrix.transpose_one, Matrix.mul_one]
     have h0v : deepHorizStep W V 0 = (W 1)ᵀ * V := by
       unfold deepHorizStep
+      change (suffixProd W 1 (by decide))ᵀ * V * (prefixProd W 0 (by decide))ᵀ = (W 1)ᵀ * V
       rw [suffixProd_step W 1 (by decide), suffixProd_self, Matrix.one_mul,
         prefixProd_zero, Matrix.transpose_one, Matrix.mul_one]
     have h1 : deepHorizStep W U 1 = U * (W 0)ᵀ := by
       unfold deepHorizStep
+      change (suffixProd W 2 (by decide))ᵀ * U * (prefixProd W 1 (by decide))ᵀ = U * (W 0)ᵀ
       rw [suffixProd_self, Matrix.transpose_one, Matrix.one_mul,
         prefixProd_succ W 0 (by decide), prefixProd_zero, Matrix.mul_one]
     have h1v : deepHorizStep W V 1 = V * (W 0)ᵀ := by
       unfold deepHorizStep
+      change (suffixProd W 2 (by decide))ᵀ * V * (prefixProd W 1 (by decide))ᵀ = V * (W 0)ᵀ
       rw [suffixProd_self, Matrix.transpose_one, Matrix.one_mul,
         prefixProd_succ W 0 (by decide), prefixProd_zero, Matrix.mul_one]
     rw [h0, h0v, h1, h1v]
@@ -473,12 +478,12 @@ theorem unbal_l2_exists_factorization {n : ℕ} (c : ℝ)
       W 1 * W 0 = P ∧
       deepImbalance W 0 = c • (1 : Matrix (Fin n) (Fin n) ℝ) ∧
       IsSymPSD M ∧
-      M * M = 4 • (P * P) + c ^ 2 • 1 ∧
+      M * M = (4 : ℝ) • (P * P) + c ^ 2 • 1 ∧
       ∀ U V : Matrix (Fin n) (Fin n) ℝ, deepNTK2 W U V = arcsinhFormN M U V := by
   rcases real_symm_spectral hP with ⟨Q, d, hQ1, hQ2, hspec⟩
-  set s : Fin n → ℝ := fun i => arcsinhScalar c (d i)
+  set s : Fin n → ℝ := fun i => arcsinhScale c (d i)
   have hs_nn : ∀ i, 0 ≤ s i := fun i => Real.sqrt_nonneg _
-  have hs_sq : ∀ i, s i ^ 2 = 4 * d i ^ 2 + c ^ 2 := fun i => arcsinhScalar_sq c (d i)
+  have hs_sq : ∀ i, s i ^ 2 = 4 * d i ^ 2 + c ^ 2 := fun i => arcsinhScale_sq c (d i)
   have hsc_abs : ∀ i, |c| ≤ s i := fun i => by
     calc |c| = Real.sqrt (c ^ 2) := (Real.sqrt_sq_eq_abs c).symm
       _ ≤ s i := Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (d i)])
@@ -519,8 +524,8 @@ theorem unbal_l2_exists_factorization {n : ℕ} (c : ℝ)
       have hb2 : b i * b i = (s i - c) / 2 := by
         dsimp only [b]
         by_cases hd : 0 ≤ d i
-        · simp [hd, Real.mul_self_sqrt (hminus_nn i)]
-        · simp [hd, Real.mul_self_sqrt (hminus_nn i)]
+        · rw [if_pos hd, one_mul, Real.mul_self_sqrt (hminus_nn i)]
+        · rw [if_neg hd, neg_one_mul, neg_mul_neg, Real.mul_self_sqrt (hminus_nn i)]
       rw [ha2, hb2]; ring
     have hsub : Matrix.diagonal (fun i => a i * a i) - Matrix.diagonal (fun i => b i * b i) =
         c • (1 : Matrix (Fin n) (Fin n) ℝ) := by
@@ -545,11 +550,11 @@ theorem unbal_l2_exists_factorization {n : ℕ} (c : ℝ)
       rw [hvu]; simp only [dotProduct, Matrix.mulVec_diagonal]
       exact Finset.sum_congr rfl fun i _ => by ring
     rw [hq]; exact Finset.sum_nonneg fun i _ => mul_nonneg (hs_nn i) (sq_nonneg _)
-  have hM_sq : M * M = 4 • (P * P) + c ^ 2 • 1 := by
+  have hM_sq : M * M = (4 : ℝ) • (P * P) + c ^ 2 • 1 := by
     rw [show M = Q * Matrix.diagonal s * Qᵀ from rfl, e16_conj_orth_mul hQ2,
       Matrix.diagonal_mul_diagonal, hspec, e16_conj_orth_mul hQ2, Matrix.diagonal_mul_diagonal]
     have hd_mat : Matrix.diagonal (fun i => s i * s i) =
-        4 • Matrix.diagonal (fun i => d i * d i) + c ^ 2 • (1 : Matrix (Fin n) (Fin n) ℝ) := by
+        (4 : ℝ) • Matrix.diagonal (fun i => d i * d i) + c ^ 2 • (1 : Matrix (Fin n) (Fin n) ℝ) := by
       ext i j; by_cases hij : i = j
       · subst hij; simp only [Matrix.diagonal_apply_eq, Matrix.add_apply, Matrix.smul_apply,
           Matrix.one_apply_eq, smul_eq_mul, mul_one]
@@ -564,10 +569,10 @@ theorem unbal_l2_exists_factorization {n : ℕ} (c : ℝ)
 
 /-- Global map `P ↦ 4 P² + c² I₂` in orthonormal Frobenius `sym2Mat` coordinates. -/
 noncomputable def sqShift2 (c : ℝ) (z : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
-  sym2ToVec (4 • (sym2Mat z * sym2Mat z) + c ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ))
+  sym2ToVec ((4 : ℝ) • (sym2Mat z * sym2Mat z) + c ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ))
 
 lemma sym2Mat_sqShift2 (c : ℝ) (z : EuclideanSpace ℝ (Fin 3)) :
-    sym2Mat (sqShift2 c z) = 4 • (sym2Mat z * sym2Mat z) + c ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+    sym2Mat (sqShift2 c z) = (4 : ℝ) • (sym2Mat z * sym2Mat z) + c ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
   apply sym2Mat_sym2ToVec
   simp [Matrix.transpose_add, Matrix.transpose_smul, Matrix.transpose_mul, sym2Mat_transpose]
 
@@ -599,7 +604,7 @@ noncomputable def arcsinhM (c : ℝ) (z : EuclideanSpace ℝ (Fin 3)) : Matrix (
 
 lemma arcsinhM_eq_of_isSymPSD {c : ℝ} {z : EuclideanSpace ℝ (Fin 3)}
     {M : Matrix (Fin 2) (Fin 2) ℝ} (hM : IsSymPSD M)
-    (hsq : M * M = 4 • (sym2Mat z * sym2Mat z) + c ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ)) :
+    (hsq : M * M = (4 : ℝ) • (sym2Mat z * sym2Mat z) + c ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ)) :
     arcsinhM c z = M := by
   unfold arcsinhM
   have hpow : M ^ 2 = sym2Mat (sqShift2 c z) := by rw [sq, hsq, sym2Mat_sqShift2]
@@ -610,31 +615,31 @@ lemma arcsinhM_eq_of_isSymPSD {c : ℝ} {z : EuclideanSpace ℝ (Fin 3)}
 
 lemma arcsinhM_spec {c : ℝ} (hc : 0 < c) (z : EuclideanSpace ℝ (Fin 3)) :
     IsSymPDN (arcsinhM c z) ∧
-    arcsinhM c z * arcsinhM c z = 4 • (sym2Mat z * sym2Mat z) + c ^ 2 • 1 := by
+    arcsinhM c z * arcsinhM c z = (4 : ℝ) • (sym2Mat z * sym2Mat z) + c ^ 2 • 1 := by
   rcases exists_unique_spd_sym2PowMap 1 (sqShift2_isSPD2 hc z) with ⟨w, ⟨hw_spd, hw_map⟩, _⟩
   have hw_pd : IsSymPDN (sym2Mat w) := (isSPD2_iff_isSymPDN w).mp hw_spd
   have hsq : sym2Mat w * sym2Mat w =
-      4 • (sym2Mat z * sym2Mat z) + c ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+      (4 : ℝ) • (sym2Mat z * sym2Mat z) + c ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
     rw [← sq, ← sym2Mat_sym2PowMap 1 w, hw_map, sym2Mat_sqShift2]
   rw [arcsinhM_eq_of_isSymPSD (e16_isSymPSD_of_isSymPDN hw_pd) hsq]
   exact ⟨hw_pd, hsq⟩
 
 lemma arcsinhM_diag (c a b : ℝ) :
     arcsinhM c (WithLp.toLp 2 ![a, b, 0]) =
-      Matrix.of ![![arcsinhScalar c a, 0], ![0, arcsinhScalar c b]] := by
+      Matrix.of ![![arcsinhScale c a, 0], ![0, arcsinhScale c b]] := by
   set D : Matrix (Fin 2) (Fin 2) ℝ :=
-    Matrix.of ![![arcsinhScalar c a, 0], ![0, arcsinhScalar c b]]
+    Matrix.of ![![arcsinhScale c a, 0], ![0, arcsinhScale c b]]
   refine arcsinhM_eq_of_isSymPSD ?_ ?_
   · refine ⟨by ext i j; fin_cases i <;> fin_cases j <;> rfl, fun v => ?_⟩
     simp only [D, dotProduct, Matrix.mulVec, Fin.sum_univ_two, Matrix.of_apply,
       Matrix.cons_val_zero, Matrix.cons_val_one]
-    have ha : 0 ≤ arcsinhScalar c a := Real.sqrt_nonneg _
-    have hb : 0 ≤ arcsinhScalar c b := Real.sqrt_nonneg _
+    have ha : 0 ≤ arcsinhScale c a := Real.sqrt_nonneg _
+    have hb : 0 ≤ arcsinhScale c b := Real.sqrt_nonneg _
     nlinarith [mul_nonneg ha (sq_nonneg (v 0)), mul_nonneg hb (sq_nonneg (v 1))]
   · ext i j; fin_cases i <;> fin_cases j <;>
       simp [D, sym2Mat, Matrix.mul_apply, Fin.sum_univ_two]
-    · nlinarith [arcsinhScalar_sq c a]
-    · nlinarith [arcsinhScalar_sq c b]
+    · nlinarith [arcsinhScale_sq c a]
+    · nlinarith [arcsinhScale_sq c b]
 
 lemma arcsinhM_conj_orth {c : ℝ} (hc : 0 < c) {Q : Matrix (Fin 2) (Fin 2) ℝ}
     (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (z : EuclideanSpace ℝ (Fin 3)) :
@@ -642,8 +647,8 @@ lemma arcsinhM_conj_orth {c : ℝ} (hc : 0 < c) {Q : Matrix (Fin 2) (Fin 2) ℝ}
   rcases arcsinhM_spec hc z with ⟨hM_pd, hM_sq⟩
   refine arcsinhM_eq_of_isSymPSD
     (e16_isSymPSD_of_isSymPDN (e16_isSymPDN_conj_orth hQ1 hM_pd)) ?_
-  rw [e16_conj_orth_mul hQ2, hM_sq, ← sym2Mat_sqShift2, ← sqShift2_conj_orth c hQ1 hQ2,
-    sym2Mat_sqShift2]
+  rw [e16_conj_orth_mul hQ2, hM_sq, ← sym2Mat_sqShift2, ← sym2Mat_conjSym2CLM,
+    ← sqShift2_conj_orth c hQ1 hQ2 z, sym2Mat_sqShift2]
 
 private lemma deepSymRoot_conj_orth (m : ℕ) {Q : Matrix (Fin 2) (Fin 2) ℝ}
     (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) {y : EuclideanSpace ℝ (Fin 3)} (hy : isSPD2 y) :
@@ -698,7 +703,7 @@ private lemma arcsinhKMat_expand (M : Matrix (Fin 2) (Fin 2) ℝ) (u v : Euclide
   have hL : ∀ V, arcsinhFormN M (sym2Mat u) V =
       ∑ r : Fin 3, u r * arcsinhFormN M (sym2Mat (stdE r)) V := fun V => by
     unfold arcsinhFormN frobInnerN
-    rw [hsym_eq u, Fin.sum_univ_three]
+    rw [hsym_eq u, Fin.sum_univ_three, Fin.sum_univ_three]
     simp only [Matrix.transpose_add, Matrix.transpose_smul, Matrix.add_mul, Matrix.smul_mul,
       Matrix.trace_add, Matrix.trace_smul, smul_eq_mul]
     ring
@@ -707,14 +712,14 @@ private lemma arcsinhKMat_expand (M : Matrix (Fin 2) (Fin 2) ℝ) (u v : Euclide
     unfold arcsinhFormN
     rw [hsym_eq v, Fin.sum_univ_three]
     simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul]
-    rw [show M * (v 0 • sym2Mat (stdE 0)) + M * (v 1 • sym2Mat (stdE 1)) +
-          M * (v 2 • sym2Mat (stdE 2)) +
-          (v 0 • sym2Mat (stdE 0) * M + v 1 • sym2Mat (stdE 1) * M +
-            v 2 • sym2Mat (stdE 2) * M) =
+    rw [show v 0 • (M * sym2Mat (stdE 0)) + v 1 • (M * sym2Mat (stdE 1)) +
+          v 2 • (M * sym2Mat (stdE 2)) +
+          (v 0 • (sym2Mat (stdE 0) * M) + v 1 • (sym2Mat (stdE 1) * M) +
+            v 2 • (sym2Mat (stdE 2) * M)) =
         v 0 • (M * sym2Mat (stdE 0) + sym2Mat (stdE 0) * M) +
         (v 1 • (M * sym2Mat (stdE 1) + sym2Mat (stdE 1) * M) +
         v 2 • (M * sym2Mat (stdE 2) + sym2Mat (stdE 2) * M)) by
-      simp only [Matrix.mul_smul, Matrix.smul_mul, smul_add]; abel]
+      simp only [smul_add]; abel]
     rw [e16_frobInnerN_add_right, e16_frobInnerN_add_right,
       e16_frobInnerN_smul_right, e16_frobInnerN_smul_right, e16_frobInnerN_smul_right]
     ring
@@ -758,7 +763,14 @@ private lemma arcsinhKMat_conj_orth {Q : Matrix (Fin 2) (Fin 2) ℝ}
   have hcid : ∀ u, Q * sym2Mat (conjSym2CLM Qᵀ u) * Qᵀ = sym2Mat u := fun u => by
     rw [← sym2Mat_conjSym2CLM, conjSym2CLM_comp_transpose hQ1]
   rw [hcid, hcid] at hinv
-  rw [h1, hinv, ← arcsinhKMat_expand, horth_eq, horth_eq]
+  have horth_eq_t : ∀ u : EuclideanSpace ℝ (Fin 3),
+      conjSym2CLM Qᵀ u = WithLp.toLp 2 ((orthRep2 Qᵀ).mulVec u) := fun u => by
+    have hu : u = ∑ s : Fin 3, u s • stdE s := by
+      ext i; fin_cases i <;> simp [stdE, Fin.sum_univ_three]
+    ext r; conv_lhs => rw [hu, Fin.sum_univ_three]
+    simp only [map_add, map_smul, orthRep2, Matrix.mulVec, dotProduct, Matrix.of_apply,
+      inner_stdE_left, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Fin.sum_univ_three]; ring
+  rw [h1, hinv, ← arcsinhKMat_expand, horth_eq_t, horth_eq_t]
   change dotProduct ((orthRep2 Qᵀ).mulVec (stdE r).ofLp)
       ((arcsinhKMat M).mulVec ((orthRep2 Qᵀ).mulVec (stdE s).ofLp)) = _
   rw [Matrix.dotProduct_mulVec, ← hRt]
@@ -830,20 +842,20 @@ lemma arcsinhK_eq_arcsinhFormN (c : ℝ) (z u v : EuclideanSpace ℝ (Fin 3)) :
 
 lemma arcsinhK_diag_eq (c a b : ℝ) :
     arcsinhK c (WithLp.toLp 2 ![a, b, 0]) =
-      Matrix.of ![![arcsinhScalar c a, 0, 0], ![0, arcsinhScalar c b, 0],
-                  ![0, 0, (arcsinhScalar c a + arcsinhScalar c b) / 2]] := by
+      Matrix.of ![![arcsinhScale c a, 0, 0], ![0, arcsinhScale c b, 0],
+                  ![0, 0, (arcsinhScale c a + arcsinhScale c b) / 2]] := by
   unfold arcsinhK; rw [arcsinhM_diag, arcsinhKMat_diag]
 
 lemma arcsinhG_diag_eq {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     arcsinhG c (WithLp.toLp 2 ![a, b, 0]) =
-      Matrix.of ![![(arcsinhScalar c a)⁻¹, 0, 0], ![0, (arcsinhScalar c b)⁻¹, 0],
-                  ![0, 0, 2 / (arcsinhScalar c a + arcsinhScalar c b)]] := by
+      Matrix.of ![![(arcsinhScale c a)⁻¹, 0, 0], ![0, (arcsinhScale c b)⁻¹, 0],
+                  ![0, 0, 2 / (arcsinhScale c a + arcsinhScale c b)]] := by
   unfold arcsinhG
   rw [arcsinhK_diag_eq]
-  have hsa : arcsinhScalar c a ≠ 0 := ne_of_gt (arcsinhScalar_pos hc a)
-  have hsb : arcsinhScalar c b ≠ 0 := ne_of_gt (arcsinhScalar_pos hc b)
-  have hsab : arcsinhScalar c a + arcsinhScalar c b ≠ 0 :=
-    ne_of_gt (add_pos (arcsinhScalar_pos hc a) (arcsinhScalar_pos hc b))
+  have hsa : arcsinhScale c a ≠ 0 := ne_of_gt (arcsinhScale_pos hc a)
+  have hsb : arcsinhScale c b ≠ 0 := ne_of_gt (arcsinhScale_pos hc b)
+  have hsab : arcsinhScale c a + arcsinhScale c b ≠ 0 :=
+    ne_of_gt (add_pos (arcsinhScale_pos hc a) (arcsinhScale_pos hc b))
   ext r s
   fin_cases r <;> fin_cases s <;>
     simp [inv3, adj3, det3] <;> field_simp [hsa, hsb, hsab] <;> ring
@@ -869,7 +881,8 @@ private lemma arcsinhK_det3_pos {c : ℝ} (hc : 0 < c) (z : EuclideanSpace ℝ (
     mul_comm ((orthRep2 Q).det), mul_assoc, ← Matrix.det_mul, hR1, Matrix.det_one, mul_one,
     ← e16_det3_eq_det]
   simp only [det3, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-  linarith [mul_pos (mul_pos hμ0 hμ1) (half_pos (add_pos hμ0 hμ1))]
+  have hp := mul_pos (mul_pos hμ0 hμ1) (half_pos (add_pos hμ0 hμ1))
+  linarith
 
 lemma arcsinhG_mul_arcsinhK {c : ℝ} (hc : 0 < c) (z : EuclideanSpace ℝ (Fin 3)) :
     arcsinhG c z * arcsinhK c z = 1 :=
@@ -917,17 +930,17 @@ private lemma arcsinhM_differentiableAt {c : ℝ} (hc : 0 < c) (z : EuclideanSpa
           map_smul' := fun (t : ℝ) u => by rw [e16_sym2Mat_smul]; rfl }).differentiableAt
     have hP2 : ∀ a b : Fin 2, DifferentiableAt ℝ
         (fun u : EuclideanSpace ℝ (Fin 3) =>
-          (4 • (sym2Mat u * sym2Mat u) + c ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ)) a b) z :=
+          ((4 : ℝ) • (sym2Mat u * sym2Mat u) + c ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ)) a b) z :=
       fun a b => by
         simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.mul_apply, Fin.sum_univ_two,
           smul_eq_mul]
-        exact ((((hent a 0).mul (hent 0 b)).add ((hent a 1).mul (hent 1 b))).const_mul 4).add_const _
+        exact ((((hent a 0).mul (hent 0 b)).add ((hent a 1).mul (hent 1 b))).const_mul (4 : ℝ)).add_const _
     have hpi : DifferentiableAt ℝ
         (fun u : EuclideanSpace ℝ (Fin 3) =>
-          ![(4 • (sym2Mat u * sym2Mat u) + c ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 0,
-            (4 • (sym2Mat u * sym2Mat u) + c ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 1 1,
+          ![((4 : ℝ) • (sym2Mat u * sym2Mat u) + c ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 0,
+            ((4 : ℝ) • (sym2Mat u * sym2Mat u) + c ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 1 1,
             Real.sqrt 2 *
-              (4 • (sym2Mat u * sym2Mat u) + c ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 1]) z := by
+              ((4 : ℝ) • (sym2Mat u * sym2Mat u) + c ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 1]) z := by
       rw [differentiableAt_pi]
       intro k; fin_cases k
       · exact hP2 0 0
@@ -961,7 +974,10 @@ theorem arcsinhK_global_regular {c : ℝ} (hc : 0 < c) (z : EuclideanSpace ℝ (
             ∑ k : Fin 2, (arcsinhM c u j k * sym2Mat (stdE s) k i +
               sym2Mat (stdE s) j k * arcsinhM c u k i) := by
       funext u; unfold arcsinhK arcsinhKMat arcsinhFormN frobInnerN
-      simp [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.add_apply]
+      congr 1
+      rw [Matrix.trace]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      simp only [Matrix.diag_apply, Matrix.mul_apply, Matrix.add_apply]
     rw [heq]
     exact (DifferentiableAt.fun_sum fun i _ =>
       DifferentiableAt.fun_sum fun j _ =>
@@ -1017,7 +1033,8 @@ theorem arcsinhK_global_regular {c : ℝ} (hc : 0 < c) (z : EuclideanSpace ℝ (
         Matrix.dotProduct_mulVec]
       have hvw : Matrix.vecMul v R = w := by
         ext i; simp [w, Matrix.vecMul, Matrix.mulVec, dotProduct, mul_comm]
-      rw [hvw]; simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three]; ring
+      rw [hvw]; simp only [dotProduct, Matrix.mulVec, Matrix.of_apply, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Fin.sum_univ_three]; ring
     rw [hq]
     have hex : w 0 ≠ 0 ∨ w 1 ≠ 0 ∨ w 2 ≠ 0 := by
       by_contra hall; push_neg at hall
@@ -1037,7 +1054,7 @@ theorem arcsinhK_global_regular {c : ℝ} (hc : 0 < c) (z : EuclideanSpace ℝ (
 /-- Exact scalar-point first derivative of `arcsinhK c` at `P = a I₂` (works for ALL `a ∈ ℝ`!). -/
 theorem arcsinhK_scalar_dg_and_dK {c : ℝ} (hc : 0 < c) (a : ℝ) (p q r : Fin 3) :
     let y : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![a, a, 0]
-    let s : ℝ := arcsinhScalar c a
+    let s : ℝ := arcsinhScale c a
     fderiv ℝ (fun z => arcsinhK c z p q) y (stdE r) =
       (2 * a / s) * frobInnerN (sym2Mat (stdE p))
         (sym2Mat (stdE r) * sym2Mat (stdE q) + sym2Mat (stdE q) * sym2Mat (stdE r)) ∧
@@ -1045,14 +1062,14 @@ theorem arcsinhK_scalar_dg_and_dK {c : ℝ} (hc : 0 < c) (a : ℝ) (p q r : Fin 
       -(s⁻¹ ^ 2 * ((2 * a / s) * frobInnerN (sym2Mat (stdE p))
         (sym2Mat (stdE r) * sym2Mat (stdE q) + sym2Mat (stdE q) * sym2Mat (stdE r)))) := by
   intro y s
-  have hs_pos : 0 < s := arcsinhScalar_pos hc a
+  have hs_pos : 0 < s := arcsinhScale_pos hc a
   have hs_ne : s ≠ 0 := ne_of_gt hs_pos
   have hsq_y : sqShift2 c y = WithLp.toLp 2 ![s ^ 2, s ^ 2, 0] := by
     have hm : sym2Mat (sqShift2 c y) = sym2Mat (WithLp.toLp 2 ![s ^ 2, s ^ 2, 0]) := by
       rw [sym2Mat_sqShift2]
       ext i j; fin_cases i <;> fin_cases j <;> simp [sym2Mat, y]
-      · nlinarith [arcsinhScalar_sq c a]
-      · nlinarith [arcsinhScalar_sq c a]
+      · nlinarith [arcsinhScale_sq c a]
+      · nlinarith [arcsinhScale_sq c a]
     simpa only [sym2ToVec_sym2Mat] using congrArg sym2ToVec hm
   -- Directional derivative of `sqShift2 c` at `y = a I₂` along `stdE r` is `(8 a) • stdE r`
   have hsq_der : HasDerivAt (fun t : ℝ => sqShift2 c (y + t • stdE r)) ((8 * a) • stdE r) 0 := by
@@ -1063,14 +1080,14 @@ theorem arcsinhK_scalar_dg_and_dK {c : ℝ} (hc : 0 < c) (a : ℝ) (p q r : Fin 
       have hm : sym2Mat (sqShift2 c (y + t • stdE r)) =
           sym2Mat (WithLp.toLp 2 ![s ^ 2, s ^ 2, 0] + (8 * a * t) • stdE r +
             (4 * t ^ 2) • sym2ToVec (sym2Mat (stdE r) * sym2Mat (stdE r))) := by
-        rw [sym2Mat_sqShift2, e16_sym2Mat_add, e16_sym2Mat_add,
-          e16_sym2Mat_smul, e16_sym2Mat_smul, e16_sym2Mat_smul,
+        rw [sym2Mat_sqShift2]
+        simp only [e16_sym2Mat_add, e16_sym2Mat_smul,
           sym2Mat_sym2ToVec (by simp [Matrix.transpose_mul, sym2Mat_transpose])]
         have hy_mat : sym2Mat y = a • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
           ext i j; fin_cases i <;> fin_cases j <;> simp [sym2Mat, y]
         have hs_mat : sym2Mat (WithLp.toLp 2 ![s ^ 2, s ^ 2, 0]) =
             (4 * a ^ 2 + c ^ 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
-          ext i j; fin_cases i <;> fin_cases j <;> simp [sym2Mat, arcsinhScalar_sq c a]
+          ext i j; fin_cases i <;> fin_cases j <;> simp [sym2Mat, arcsinhScale_sq c a]
         rw [hy_mat, hs_mat]
         ext i j
         simp only [Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul,
@@ -1102,8 +1119,8 @@ theorem arcsinhK_scalar_dg_and_dK {c : ℝ} (hc : 0 < c) (a : ℝ) (p q r : Fin 
   have hdK : fderiv ℝ (fun z => arcsinhK c z p q) y (stdE r) =
       (2 * a / s) * frobInnerN (sym2Mat (stdE p))
         (sym2Mat (stdE r) * sym2Mat (stdE q) + sym2Mat (stdE q) * sym2Mat (stdE r)) := by
-    have hline_der : HasDerivAt (fun t : ℝ => y + t • stdE r) (stdE r) 0 := by
-      simpa using (hasDerivAt_const (0 : ℝ) y).add ((hasDerivAt_id (0 : ℝ)).smul_const (stdE r))
+    have hline_der : HasDerivAt (fun t : ℝ => y + t • stdE r) (stdE r) 0 :=
+      (((hasDerivAt_id (0 : ℝ)).smul_const (stdE r)).const_add y).congr_deriv (one_smul ℝ _)
     have hLHS : HasDerivAt (fun t : ℝ => arcsinhK c (y + t • stdE r) p q)
         (fderiv ℝ (fun z => arcsinhK c z p q) y (stdE r)) 0 := by
       have hf : HasFDerivAt (fun z => arcsinhK c z p q)
@@ -1174,7 +1191,7 @@ private lemma e16_rot2_orth (θ : ℝ) :
     e16_rot2 θ * (e16_rot2 θ)ᵀ = 1 ∧ (e16_rot2 θ)ᵀ * e16_rot2 θ = 1 := by
   constructor <;> ext i j <;> fin_cases i <;> fin_cases j <;>
     simp [e16_rot2, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals first | ring | nlinarith [Real.sin_sq_add_cos_sq θ]
+  all_goals nlinarith [Real.sin_sq_add_cos_sq θ]
 
 /-- **Exact Matrix Arcsinh Codazzi Formula on ALL of `Sym(2)` (Diagonal Form)**:
 For EVERY `c > 0` and ALL `a, b ∈ ℝ` (positive, zero, negative, or `a = -b`!):
@@ -1183,17 +1200,17 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     let y : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![a, b, 0]
     fderiv ℝ (fun z => arcsinhG c z 2 0) y (stdE 2) -
       fderiv ℝ (fun z => arcsinhG c z 2 2) y (stdE 0) =
-      4 * (a - b) / (arcsinhScalar c a * (arcsinhScalar c a + arcsinhScalar c b) ^ 2) := by
+      4 * (a - b) / (arcsinhScale c a * (arcsinhScale c a + arcsinhScale c b) ^ 2) := by
   intro y
   by_cases hab : a = b
   · subst hab
     have h0 := arcsinhG_scalar_codazzi_all_zero hc a 2 0 2
     dsimp only at h0
     simpa [y] using sub_eq_zero.mpr h0
-  set sa := arcsinhScalar c a
-  set sb := arcsinhScalar c b
-  have hsa_pos : 0 < sa := arcsinhScalar_pos hc a
-  have hsb_pos : 0 < sb := arcsinhScalar_pos hc b
+  set sa := arcsinhScale c a
+  set sb := arcsinhScale c b
+  have hsa_pos : 0 < sa := arcsinhScale_pos hc a
+  have hsb_pos : 0 < sb := arcsinhScale_pos hc b
   have hsa_ne : sa ≠ 0 := ne_of_gt hsa_pos
   have hsb_ne : sb ≠ 0 := ne_of_gt hsb_pos
   have hsab_ne : sa + sb ≠ 0 := ne_of_gt (add_pos hsa_pos hsb_pos)
@@ -1213,8 +1230,8 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
         rw [hgy] at hd1 hd2
         -- Derivative `∂₀ K₂₂(a, b, 0) = 2 a / s_a`
         have hdK22 : fderiv ℝ (fun z => arcsinhK c z 2 2) y (stdE 0) = 2 * a / sa := by
-          have hline : HasDerivAt (fun t : ℝ => y + t • stdE 0) (stdE 0) 0 := by
-            simpa using (hasDerivAt_const (0 : ℝ) y).add ((hasDerivAt_id (0 : ℝ)).smul_const (stdE 0))
+          have hline : HasDerivAt (fun t : ℝ => y + t • stdE 0) (stdE 0) 0 :=
+            (((hasDerivAt_id (0 : ℝ)).smul_const (stdE 0)).const_add y).congr_deriv (one_smul ℝ _)
           have hL : HasDerivAt (fun t : ℝ => arcsinhK c (y + t • stdE 0) 2 2)
               (fderiv ℝ (fun z => arcsinhK c z 2 2) y (stdE 0)) 0 := by
             have hf : HasFDerivAt (fun z => arcsinhK c z 2 2)
@@ -1223,7 +1240,7 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
             exact hf.comp_hasDerivAt 0 hline
           have harg : ∀ t : ℝ, y + t • stdE 0 = WithLp.toLp 2 ![a + t, b, 0] := fun t => by
             ext i; fin_cases i <;> simp [y, stdE]
-          have hs_der : HasDerivAt (fun t : ℝ => arcsinhScalar c (a + t)) (4 * a / sa) 0 := by
+          have hs_der : HasDerivAt (fun t : ℝ => arcsinhScale c (a + t)) (4 * a / sa) 0 := by
             have hlin : HasDerivAt (fun t : ℝ => a + t) 1 0 := by
               simpa using (hasDerivAt_id (0 : ℝ)).const_add a
             have hpoly : HasDerivAt (fun t : ℝ => 4 * (a + t) ^ 2 + c ^ 2) (8 * a) 0 :=
@@ -1232,11 +1249,12 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
               nlinarith [sq_nonneg a, sq_pos_of_pos hc]
             exact (hpoly.sqrt hpos0).congr_deriv (by
               simp only [add_zero]
-              change 8 * a / (2 * sa) = 4 * a / sa
+              rw [show Real.sqrt (4 * a ^ 2 + c ^ 2) = sa from rfl]
               field_simp [hsa_ne]; ring)
           have hR : HasDerivAt (fun t : ℝ => arcsinhK c (y + t • stdE 0) 2 2) (2 * a / sa) 0 :=
             ((hs_der.add_const sb).div_const 2).congr_deriv (by field_simp [hsa_ne]; ring)
               |>.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t => by
+                change arcsinhK c (y + t • stdE 0) 2 2 = (arcsinhScale c (a + t) + sb) / 2
                 rw [harg t, arcsinhK_diag_eq]; rfl)
           exact hL.unique hR
         -- Derivative `∂₂ K₂₀(a, b, 0) = 2 (a + b) / (s_a + s_b)` via `SO(2)` rotation
@@ -1250,10 +1268,11 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
           have hγ0 : γ 0 = y := by ext i; fin_cases i <;> simp [γ, y]
           have hγ_eq : ∀ θ : ℝ, γ θ = conjSym2CLM (e16_rot2 θ) y := fun θ => by
             have hs0 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
+            have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
             have hm : sym2Mat (γ θ) = e16_rot2 θ * sym2Mat y * (e16_rot2 θ)ᵀ := by
               ext i j; fin_cases i <;> fin_cases j <;>
                 simp [sym2Mat, γ, y, e16_rot2, Matrix.mul_apply, Fin.sum_univ_two]
-              all_goals first | ring | (field_simp [hs0]; ring)
+              all_goals (try field_simp [hs0]; try rw [hs2]; ring)
             rw [← sym2Mat_conjSym2CLM] at hm
             simpa only [sym2ToVec_sym2Mat] using congrArg sym2ToVec hm
           have hγ_der : HasDerivAt γ ((Real.sqrt 2 * (a - b)) • stdE 2) 0 := by
@@ -1284,7 +1303,6 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
               ((sa + sb) / 2) * (-Real.sqrt 2 * Real.sin θ * Real.cos θ) *
                 (Real.cos θ ^ 2 - Real.sin θ ^ 2) := fun θ => by
             rcases e16_rot2_orth θ with ⟨hQ1, hQ2⟩
-            have hconj := arcsinhK_conj_orth hc hQ1 hQ2 y
             have hs0 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
             have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
             have hMθ : arcsinhK c (γ θ) 2 0 =
@@ -1315,7 +1333,7 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
                 rw [sym2Mat_conjSym2CLM, Matrix.transpose_transpose]
                 ext i j; fin_cases i <;> fin_cases j <;>
                   simp [sym2Mat, stdE, e16_rot2, Matrix.mul_apply, Fin.sum_univ_two]
-                all_goals (field_simp [hs0]; ring)
+                all_goals (field_simp [hs0]; rw [hs2]; ring)
               simpa only [sym2ToVec_sym2Mat] using congrArg sym2ToVec hm
             have hconj0 : conjSym2CLM (e16_rot2 θ)ᵀ (stdE 0) =
                 WithLp.toLp 2
@@ -1326,11 +1344,11 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
                 rw [sym2Mat_conjSym2CLM, Matrix.transpose_transpose]
                 ext i j; fin_cases i <;> fin_cases j <;>
                   simp [sym2Mat, stdE, e16_rot2, Matrix.mul_apply, Fin.sum_univ_two]
-                all_goals (field_simp [hs0]; ring)
+                all_goals (try field_simp [hs0]; try rw [hs2]; try ring)
               simpa only [sym2ToVec_sym2Mat] using congrArg sym2ToVec hm
             rw [hconj2, hconj0]
             simp only [dotProduct, Matrix.mulVec, Matrix.of_apply, Matrix.cons_val_zero,
-              Matrix.cons_val_one, Matrix.head_cons, Fin.sum_univ_three, sa, sb]
+              Matrix.cons_val_one, Fin.sum_univ_three]
             ring
           have hR : HasDerivAt (fun θ => arcsinhK c (γ θ) 2 0)
               (Real.sqrt 2 * ((sa - sb) / 2)) 0 := by
@@ -1347,7 +1365,7 @@ theorem arcsinhG_codazzi_diag_exact {c : ℝ} (hc : 0 < c) (a b : ℝ) :
           have hlin : (a - b) * fderiv ℝ (fun z => arcsinhK c z 2 0) y (stdE 2) = (sa - sb) / 2 :=
             mul_left_cancel₀ hs0 (by linarith)
           have hrat : (sa + sb) * (sa - sb) = 4 * (a - b) * (a + b) := by
-            nlinarith [arcsinhScalar_sq c a, arcsinhScalar_sq c b]
+            nlinarith [arcsinhScale_sq c a, arcsinhScale_sq c b]
           have hmul : (a - b) * ((sa + sb) * fderiv ℝ (fun z => arcsinhK c z 2 0) y (stdE 2)) =
               (a - b) * (2 * (a + b)) := by
             calc (a - b) * ((sa + sb) * fderiv ℝ (fun z => arcsinhK c z 2 0) y (stdE 2))
@@ -1534,10 +1552,10 @@ theorem arcsinhG_codazzi_flat_iff_scalar {c : ℝ} (hc : 0 < c) (z : EuclideanSp
         rw [hall p q r]; ring
     have hobs := arcsinhG_codazzi_diag_exact hc a b
     dsimp only at hobs
-    have hnz : 4 * (a - b) / (arcsinhScalar c a * (arcsinhScalar c a + arcsinhScalar c b) ^ 2) ≠ 0 :=
+    have hnz : 4 * (a - b) / (arcsinhScale c a * (arcsinhScale c a + arcsinhScale c b) ^ 2) ≠ 0 :=
       div_ne_zero (mul_ne_zero (by norm_num) (sub_ne_zero.mpr hne))
-        (ne_of_gt (mul_pos (arcsinhScalar_pos hc a)
-          (sq_pos_of_pos (add_pos (arcsinhScalar_pos hc a) (arcsinhScalar_pos hc b)))))
+        (ne_of_gt (mul_pos (arcsinhScale_pos hc a)
+          (sq_pos_of_pos (add_pos (arcsinhScale_pos hc a) (arcsinhScale_pos hc b)))))
     exact hnz (by rw [← hobs, sub_eq_zero.mpr heq])
   · intro hab p q r
     subst hab
@@ -1554,31 +1572,40 @@ theorem arcsinhG_codazzi_flat_iff_scalar {c : ℝ} (hc : 0 < c) (z : EuclideanSp
 /-- **Lazy-Regime `O(1/c³)` Decay Bound & Limit (`c → ∞`)**. -/
 theorem arcsinh_codazzi_lazy_decay (a b : ℝ) :
     (∀ {c : ℝ}, 0 < c →
-      |4 * (a - b) / (arcsinhScalar c a * (arcsinhScalar c a + arcsinhScalar c b) ^ 2)| ≤
+      |4 * (a - b) / (arcsinhScale c a * (arcsinhScale c a + arcsinhScale c b) ^ 2)| ≤
         |a - b| / c ^ 3) ∧
     Filter.Tendsto
-      (fun c : ℝ => 4 * (a - b) / (arcsinhScalar c a * (arcsinhScalar c a + arcsinhScalar c b) ^ 2))
+      (fun c : ℝ => 4 * (a - b) / (arcsinhScale c a * (arcsinhScale c a + arcsinhScale c b) ^ 2))
       Filter.atTop (nhds 0) := by
   have hbound : ∀ {c : ℝ}, 0 < c →
-      |4 * (a - b) / (arcsinhScalar c a * (arcsinhScalar c a + arcsinhScalar c b) ^ 2)| ≤
+      |4 * (a - b) / (arcsinhScale c a * (arcsinhScale c a + arcsinhScale c b) ^ 2)| ≤
         |a - b| / c ^ 3 := fun {c} hc => by
-    have hsa := arcsinhScalar_ge hc a
-    have hsb := arcsinhScalar_ge hc b
-    have hden_ge : 4 * c ^ 3 ≤ arcsinhScalar c a * (arcsinhScalar c a + arcsinhScalar c b) ^ 2 := by
-      have hsq : 4 * c ^ 2 ≤ (arcsinhScalar c a + arcsinhScalar c b) ^ 2 := by nlinarith
+    have hsa := arcsinhScale_ge hc a
+    have hsb := arcsinhScale_ge hc b
+    have hden_ge : 4 * c ^ 3 ≤ arcsinhScale c a * (arcsinhScale c a + arcsinhScale c b) ^ 2 := by
+      have hsq : 4 * c ^ 2 ≤ (arcsinhScale c a + arcsinhScale c b) ^ 2 := by nlinarith
       nlinarith [sq_pos_of_pos hc]
-    have hden_pos : 0 < arcsinhScalar c a * (arcsinhScalar c a + arcsinhScalar c b) ^ 2 := by
+    have hden_pos : 0 < arcsinhScale c a * (arcsinhScale c a + arcsinhScale c b) ^ 2 := by
       nlinarith [pow_pos hc 3]
     rw [abs_div, abs_of_pos hden_pos, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4)]
-    have h1 : 4 * |a - b| / (arcsinhScalar c a * (arcsinhScalar c a + arcsinhScalar c b) ^ 2) ≤
+    have h1 : 4 * |a - b| / (arcsinhScale c a * (arcsinhScale c a + arcsinhScale c b) ^ 2) ≤
         4 * |a - b| / (4 * c ^ 3) :=
       div_le_div_of_nonneg_left (by positivity) (by positivity) hden_ge
-    calc 4 * |a - b| / (arcsinhScalar c a * (arcsinhScalar c a + arcsinhScalar c b) ^ 2)
+    calc 4 * |a - b| / (arcsinhScale c a * (arcsinhScale c a + arcsinhScale c b) ^ 2)
         ≤ 4 * |a - b| / (4 * c ^ 3) := h1
       _ = |a - b| / c ^ 3 := by field_simp
   refine ⟨hbound, ?_⟩
-  have hupper : Filter.Tendsto (fun c : ℝ => |a - b| / c ^ 3) Filter.atTop (nhds 0) :=
-    tendsto_const_nhds.div_atTop (tendsto_pow_atTop (by decide : 3 ≠ 0))
+  have hupper : Filter.Tendsto (fun c : ℝ => |a - b| / c ^ 3) Filter.atTop (nhds 0) := by
+    rw [Metric.tendsto_atTop]
+    intro ε hε
+    refine ⟨max 1 (|a - b| / ε + 1), fun c hc => ?_⟩
+    have hc1 : 1 ≤ c := le_trans (le_max_left _ _) hc
+    have hc2 : |a - b| / ε < c := lt_of_lt_of_le (by linarith) (le_trans (le_max_right _ _) hc)
+    have hcp : 0 < c := by linarith
+    have hpow : c ≤ c ^ 3 := by nlinarith
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg (div_nonneg (abs_nonneg _) (pow_nonneg (le_of_lt hcp) 3))]
+    calc |a - b| / c ^ 3 ≤ |a - b| / c := div_le_div_of_nonneg_left (abs_nonneg _) hcp hpow
+      _ < ε := (div_lt_iff₀ hcp).mpr (by linarith [(div_lt_iff₀ hε).mp hc2])
   refine squeeze_zero_norm' ?_ hupper
   filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with c hc
   simpa only [Real.norm_eq_abs] using hbound hc
@@ -1586,31 +1613,34 @@ theorem arcsinh_codazzi_lazy_decay (a b : ℝ) :
 /-- **Rich-Regime `c → 0⁺` Limit (Recovering `E12`'s Bures-Wasserstein Obstruction!)**. -/
 theorem arcsinh_codazzi_rich_limit {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     Filter.Tendsto
-      (fun c : ℝ => 4 * (a - b) / (arcsinhScalar c a * (arcsinhScalar c a + arcsinhScalar c b) ^ 2))
+      (fun c : ℝ => 4 * (a - b) / (arcsinhScale c a * (arcsinhScale c a + arcsinhScale c b) ^ 2))
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds ((a - b) / (2 * a * (a + b) ^ 2))) := by
-  have hsa_lim : Filter.Tendsto (fun c : ℝ => arcsinhScalar c a) (nhdsWithin 0 (Set.Ioi 0))
+  have hsa_lim : Filter.Tendsto (fun c : ℝ => arcsinhScale c a) (nhdsWithin 0 (Set.Ioi 0))
       (nhds (2 * a)) := by
-    have hcont : Continuous (fun c : ℝ => arcsinhScalar c a) :=
-      Real.continuous_sqrt.comp (continuous_const.add (continuous_id.pow 2))
+    have hcont : Continuous (fun c : ℝ => arcsinhScale c a) :=
+      show Continuous (fun c : ℝ => Real.sqrt (4 * a ^ 2 + c ^ 2)) from
+        Real.continuous_sqrt.comp (continuous_const.add (continuous_id.pow 2))
     have ht := hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-    have hval : arcsinhScalar 0 a = 2 * a := by
-      unfold arcsinhScalar
+    have hval : arcsinhScale 0 a = 2 * a := by
+      unfold arcsinhScale
       have : 4 * a ^ 2 + 0 ^ 2 = (2 * a) ^ 2 := by ring
       rw [this, Real.sqrt_sq (by linarith)]
     simpa only [hval] using ht
-  have hsb_lim : Filter.Tendsto (fun c : ℝ => arcsinhScalar c b) (nhdsWithin 0 (Set.Ioi 0))
+  have hsb_lim : Filter.Tendsto (fun c : ℝ => arcsinhScale c b) (nhdsWithin 0 (Set.Ioi 0))
       (nhds (2 * b)) := by
-    have hcont : Continuous (fun c : ℝ => arcsinhScalar c b) :=
-      Real.continuous_sqrt.comp (continuous_const.add (continuous_id.pow 2))
+    have hcont : Continuous (fun c : ℝ => arcsinhScale c b) :=
+      show Continuous (fun c : ℝ => Real.sqrt (4 * b ^ 2 + c ^ 2)) from
+        Real.continuous_sqrt.comp (continuous_const.add (continuous_id.pow 2))
     have ht := hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-    have hval : arcsinhScalar 0 b = 2 * b := by
-      unfold arcsinhScalar
+    have hval : arcsinhScale 0 b = 2 * b := by
+      unfold arcsinhScale
       have : 4 * b ^ 2 + 0 ^ 2 = (2 * b) ^ 2 := by ring
       rw [this, Real.sqrt_sq (by linarith)]
     simpa only [hval] using ht
   have hden_ne : (2 * a) * (2 * a + 2 * b) ^ 2 ≠ 0 := by positivity
-  have ht := tendsto_const_nhds.div (hsa_lim.mul ((hsa_lim.add hsb_lim).pow 2)) hden_ne
+  have ht := (tendsto_const_nhds (x := 4 * (a - b))).div
+    (hsa_lim.mul ((hsa_lim.add hsb_lim).pow 2)) hden_ne
   have hsimp : 4 * (a - b) / ((2 * a) * (2 * a + 2 * b) ^ 2) = (a - b) / (2 * a * (a + b) ^ 2) := by
     have ha0 : a ≠ 0 := ne_of_gt ha
     have hab0 : a + b ≠ 0 := by linarith
@@ -1639,14 +1669,14 @@ theorem arcsinh_codazzi_c3_witnesses :
       fderiv ℝ (fun z => arcsinhG 3 z p q) y00 (stdE r) =
         fderiv ℝ (fun z => arcsinhG 3 z p r) y00 (stdE q)) := by
   intro y20 y2m2 y22 y00
-  have hs2 : arcsinhScalar 3 2 = 5 := by
-    unfold arcsinhScalar; norm_num
+  have hs2 : arcsinhScale 3 2 = 5 := by
+    unfold arcsinhScale; norm_num
     rw [show (25 : ℝ) = 5 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-  have hsm2 : arcsinhScalar 3 (-2) = 5 := by
-    unfold arcsinhScalar; norm_num
+  have hsm2 : arcsinhScale 3 (-2) = 5 := by
+    unfold arcsinhScale; norm_num
     rw [show (25 : ℝ) = 5 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-  have hs0 : arcsinhScalar 3 0 = 3 := by
-    unfold arcsinhScalar; norm_num
+  have hs0 : arcsinhScale 3 0 = 3 := by
+    unfold arcsinhScale; norm_num
     rw [show (9 : ℝ) = 3 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · have h := arcsinhG_codazzi_diag_exact (by norm_num : (0 : ℝ) < 3) 2 0
@@ -1755,10 +1785,10 @@ theorem arcsinh_all_nonscalar_no_local_hessian {c : ℝ} (hc : 0 < c)
   rw [← h20.fderiv_eq, ← h22.fderiv_eq] at hcod
   have hobs := arcsinhG_codazzi_diag_exact hc a b
   dsimp only at hobs
-  have hnz : 4 * (a - b) / (arcsinhScalar c a * (arcsinhScalar c a + arcsinhScalar c b) ^ 2) ≠ 0 :=
+  have hnz : 4 * (a - b) / (arcsinhScale c a * (arcsinhScale c a + arcsinhScale c b) ^ 2) ≠ 0 :=
     div_ne_zero (mul_ne_zero (by norm_num) (sub_ne_zero.mpr hne))
-      (ne_of_gt (mul_pos (arcsinhScalar_pos hc a)
-        (sq_pos_of_pos (add_pos (arcsinhScalar_pos hc a) (arcsinhScalar_pos hc b)))))
+      (ne_of_gt (mul_pos (arcsinhScale_pos hc a)
+        (sq_pos_of_pos (add_pos (arcsinhScale_pos hc a) (arcsinhScale_pos hc b)))))
   exact hnz (by rw [← hobs]; linarith)
 
 /-- **Global Nowhere-Mirror-Descent on ALL of `Sym(2)` (No SPD Assumption!)**. -/
@@ -1782,6 +1812,7 @@ theorem arcsinh_sym2_nowhere_hessian_potential {c : ℝ} (hc : 0 < c)
           (by simpa using hU_open.mem_nhds hz₀)
       rcases Metric.eventually_nhds_iff.mp hmem with ⟨δ, hδ, hball⟩
       set ε : ℝ := δ / 2
+      have hε_pos : 0 < ε := half_pos hδ
       refine ⟨z₀ + ε • stdE 0,
         hball (by rw [Real.dist_eq, sub_zero, abs_of_pos (half_pos hδ)]; exact half_lt_self hδ),
         ?_⟩
@@ -1841,11 +1872,10 @@ private lemma arcsinhFormN_block_split {n : ℕ} (hn : 2 ≤ n)
             have hne0 : k.val ≠ 0 := fun h => hk.1 (Fin.ext h)
             have hne1 : k.val ≠ 1 := fun h => hk.2 (Fin.ext h)
             omega
-          simp [hi, hj, hge]
+          simp [hi, hge]
       · rw [dif_pos hi, dif_neg hj]
         refine Finset.sum_eq_zero fun k _ => ?_
         by_cases hk : k.val < 2 <;> simp [hi, hj, hk]
-        by_cases hkj : k = j <;> simp [hkj]
     · rw [dif_neg hi, Finset.sum_eq_single i]
       · simp only [dif_neg hi, if_true]; by_cases hij : i = j <;> simp [hij]
       · intro k _ hki; simp [hi, Ne.symm hki]
@@ -1902,7 +1932,7 @@ theorem arcsinh_symn_no_hessian_potential_on_open {n : ℕ} (hn : 2 ≤ n) {c : 
         ContDiffOn ℝ 3 ψ U ∧
         ∀ p ∈ U, ∀ M : Matrix (Fin n) (Fin n) ℝ,
           IsSymPSD M →
-          M * M = 4 • (symMatOfCoord p * symMatOfCoord p) + c ^ 2 • 1 →
+          M * M = (4 : ℝ) • (symMatOfCoord p * symMatOfCoord p) + c ^ 2 • 1 →
           ∀ u v : SymCoord n,
             arcsinhFormN M (symMatOfCoord (fderiv ℝ (gradient ψ) p u)) (symMatOfCoord v) =
               inner ℝ u v := by
@@ -2018,7 +2048,7 @@ theorem arcsinh_symn_no_hessian_potential_on_open {n : ℕ} (hn : 2 ≤ n) {c : 
       · rw [hspec, ← hdiag]; simp only [Q', Matrix.transpose_mul, Matrix.mul_assoc]
   -- Step 2: restrict `ψ` to the `2 × 2` spectral slice and contradict `arcsinh_all_nonscalar_no_local_hessian`
   rcases hex_ns with ⟨p, Q, d, hpU, hQ1, hQ2, hd_ne, hp_spec⟩
-  set m_tail : Fin n → ℝ := fun i => arcsinhScalar c (d i)
+  set m_tail : Fin n → ℝ := fun i => arcsinhScale c (d i)
   let T : EuclideanSpace ℝ (Fin 3) →L[ℝ] SymCoord n := (conjSymNCLM Q).comp (linEmbed2ToNCLM hn)
   let adjT : SymCoord n →L[ℝ] EuclideanSpace ℝ (Fin 3) := (projNTo2CLM hn).comp (conjSymNCLM Qᵀ)
   let cShift : SymCoord n := conjSymNCLM Q (tailVec d)
@@ -2043,19 +2073,24 @@ theorem arcsinh_symn_no_hessian_potential_on_open {n : ℕ} (hn : 2 ≤ n) {c : 
       by_cases hi : i.val < 2 <;> by_cases hj : j.val < 2
       · rcases (show i.val = 0 ∨ i.val = 1 by omega) with hi0 | hi1 <;>
         rcases (show j.val = 0 ∨ j.val = 1 by omega) with hj0 | hj1
-        · rw [Fin.ext hi0, Fin.ext hj0]; simp [block2ToN, sym2Mat, y₀, i0]
-        · rw [Fin.ext hi0, Fin.ext hj1]; simp [block2ToN, sym2Mat, y₀, i0, i1, Fin.ext_iff]
-        · rw [Fin.ext hi1, Fin.ext hj0]; simp [block2ToN, sym2Mat, y₀, i0, i1, Fin.ext_iff]
-        · rw [Fin.ext hi1, Fin.ext hj1]; simp [block2ToN, sym2Mat, y₀, i1]
-      · simp [block2ToN, hi, hj, show i ≠ j from fun heq => hj (heq ▸ hi)]
-      · simp [block2ToN, hi, show i ≠ j from fun heq => hi (heq ▸ hj)]
+        · have hi' : i = i0 := Fin.ext hi0; have hj' : j = i0 := Fin.ext hj0
+          rw [hi', hj']; simp [block2ToN, sym2Mat, y₀, i0]
+        · have hi' : i = i0 := Fin.ext hi0; have hj' : j = i1 := Fin.ext hj1
+          rw [hi', hj']; simp [block2ToN, sym2Mat, y₀, i0, i1, Fin.ext_iff]
+        · have hi' : i = i1 := Fin.ext hi1; have hj' : j = i0 := Fin.ext hj0
+          rw [hi', hj']; simp [block2ToN, sym2Mat, y₀, i0, i1, Fin.ext_iff]
+        · have hi' : i = i1 := Fin.ext hi1; have hj' : j = i1 := Fin.ext hj1
+          rw [hi', hj']; simp [block2ToN, sym2Mat, y₀, i1]
+      · simp [block2ToN, hi, hj, Matrix.diagonal_apply, show i ≠ j from fun heq => hj (heq ▸ hi)]
+      · simp [block2ToN, hi, Matrix.diagonal_apply, show i ≠ j from fun heq => hi (heq ▸ hj)]
       · by_cases hij : i = j
         · subst hij; simp [block2ToN, hi]
         · simp [block2ToN, hi, hij]
     simpa only [coordOfSymMat_symMatOfCoord] using congrArg coordOfSymMat hm_eq
   set ψ₂ : EuclideanSpace ℝ (Fin 3) → ℝ := fun z => ψ (φ z)
   have hU_ev : ∀ᶠ z in nhds y₀, φ z ∈ U :=
-    (T.continuous.add continuous_const).continuousAt.eventually (by rw [hφ_y₀]; exact hU_open.mem_nhds hpU)
+    (T.continuous.add continuous_const).continuousAt.eventually
+      (by change ∀ᶠ y in nhds (φ y₀), y ∈ U; rw [hφ_y₀]; exact hU_open.mem_nhds hpU)
   have hψ₂_cd : ContDiffAt ℝ 3 ψ₂ y₀ :=
     (hψ_cd.contDiffAt (by rw [hφ_y₀]; exact hU_open.mem_nhds hpU)).comp y₀
       (T.contDiff.add contDiff_const).contDiffAt
@@ -2077,11 +2112,10 @@ theorem arcsinh_symn_no_hessian_potential_on_open {n : ℕ} (hn : 2 ≤ n) {c : 
             have hne0 : k.val ≠ 0 := fun h => hk.1 (Fin.ext h)
             have hne1 : k.val ≠ 1 := fun h => hk.2 (Fin.ext h)
             omega
-          simp [hi, hj, hge]
+          simp [hi, hge]
       · rw [dif_pos hi, dif_neg hj]
         refine Finset.sum_eq_zero fun k _ => ?_
         by_cases hk : k.val < 2 <;> simp [hi, hj, hk]
-        by_cases hkj : k = j <;> simp [hkj]
     · rw [dif_neg hi, Finset.sum_eq_single i]
       · simp only [dif_neg hi, if_true]; by_cases hij : i = j <;> simp [hij]
       · intro k _ hki; simp [hi, Ne.symm hki]
@@ -2158,7 +2192,7 @@ theorem arcsinh_symn_no_hessian_potential_on_open {n : ℕ} (hn : 2 ≤ n) {c : 
       Finset.sum_nonneg fun i _ => by
         split_ifs
         · exact le_rfl
-        · exact mul_nonneg (Real.sqrt_nonneg _) (sq_nonneg _)
+        · exact mul_nonneg (le_of_lt (arcsinhScale_pos hc (d i))) (sq_nonneg _)
     linarith
   set M : Matrix (Fin n) (Fin n) ℝ := Q * Mblk * Qᵀ
   have hM_psd : IsSymPSD M := by
@@ -2172,22 +2206,22 @@ theorem arcsinh_symn_no_hessian_potential_on_open {n : ℕ} (hn : 2 ≤ n) {c : 
         ext i; simp [u, Matrix.vecMul, Matrix.mulVec, dotProduct, mul_comm]
       rw [hvu]
     rw [hq]; exact hMblk_psd.2 u
-  have hM_sq : M * M = 4 • (symMatOfCoord (φ z) * symMatOfCoord (φ z)) + c ^ 2 • 1 := by
+  have hM_sq : M * M = (4 : ℝ) • (symMatOfCoord (φ z) * symMatOfCoord (φ z)) + c ^ 2 • 1 := by
     have hlin : φ z = conjSymNCLM Q (linEmbed2ToNCLM hn z + tailVec d) := by
       simp [φ, T, cShift, map_add]
     rw [show M = Q * Mblk * Qᵀ from rfl, e16_conj_orth_mul hQ2, hlin,
       symMatOfCoord_conjSymNCLM, symMatOfCoord_linEmbed_add_tail, e16_conj_orth_mul hQ2]
     have hblk_sq : Mblk * Mblk =
-        4 • (block2ToN hn (sym2Mat z) d * block2ToN hn (sym2Mat z) d) + c ^ 2 • 1 := by
+        (4 : ℝ) • (block2ToN hn (sym2Mat z) d * block2ToN hn (sym2Mat z) d) + c ^ 2 • 1 := by
       rw [hbmul, hbmul, hM₂_spec.2]
       ext i j; by_cases hi : i.val < 2 <;> by_cases hj : j.val < 2
-      · simp [block2ToN, hi, hj, Matrix.one_apply, Fin.ext_iff]
+      · simp [block2ToN, hi, hj, Matrix.one_apply, smul_eq_mul, Fin.ext_iff]
       · simp [block2ToN, hi, hj, Matrix.one_apply, show i ≠ j from fun h => hj (h ▸ hi)]
-      · simp [block2ToN, hi, hj, Matrix.one_apply, show i ≠ j from fun h => hi (h ▸ hj)]
+      · simp [block2ToN, hi, Matrix.one_apply, show i ≠ j from fun h => hi (h ▸ hj)]
       · by_cases hij : i = j
         · subst hij; simp only [block2ToN, Matrix.of_apply, dif_neg hi, if_true,
             Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one, m_tail]
-          nlinarith [arcsinhScalar_sq c (d i)]
+          nlinarith [arcsinhScale_sq c (d i)]
         · simp [block2ToN, hi, hij]
     rw [hblk_sq, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
       Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hQ1]
@@ -2230,15 +2264,19 @@ theorem arcsinh_symn_no_hessian_potential_on_open {n : ℕ} (hn : 2 ≤ n) {c : 
       intro i j hi hj
       rcases (show i.val = 0 ∨ i.val = 1 by omega) with hi0 | hi1 <;>
       rcases (show j.val = 0 ∨ j.val = 1 by omega) with hj0 | hj1
-      · rw [Fin.ext hi0, Fin.ext hj0]; simp [Wblk, block2ToN, sym2Mat, w₂, projNTo2CLM, symMatOfCoord, i0]
-      · rw [Fin.ext hi0, Fin.ext hj1]
+      · have hi' : i = i0 := Fin.ext hi0; have hj' : j = i0 := Fin.ext hj0
+        rw [hi', hj']; simp [Wblk, block2ToN, sym2Mat, w₂, projNTo2CLM, symMatOfCoord, i0]
+      · have hi' : i = i0 := Fin.ext hi0; have hj' : j = i1 := Fin.ext hj1
+        rw [hi', hj']
         have hle : i0 ≤ i1 := Fin.le_def.mpr (Nat.zero_le 1)
         have hne : i0 ≠ i1 := by intro h; have := congrArg Fin.val h; norm_num [i0, i1] at this
         simp [Wblk, block2ToN, sym2Mat, w₂, projNTo2CLM, symMatOfCoord, i0, i1, hle, hne]
-      · rw [Fin.ext hi1, Fin.ext hj0]
+      · have hi' : i = i1 := Fin.ext hi1; have hj' : j = i0 := Fin.ext hj0
+        rw [hi', hj']
         have hnot : ¬ i1 ≤ i0 := by rw [Fin.le_def]; change ¬ (1 ≤ 0); decide
         simp [Wblk, block2ToN, sym2Mat, w₂, projNTo2CLM, symMatOfCoord, i0, i1, hnot]
-      · rw [Fin.ext hi1, Fin.ext hj1]; simp [Wblk, block2ToN, sym2Mat, w₂, projNTo2CLM, symMatOfCoord, i1]
+      · have hi' : i = i1 := Fin.ext hi1; have hj' : j = i1 := Fin.ext hj1
+        rw [hi', hj']; simp [Wblk, block2ToN, sym2Mat, w₂, projNTo2CLM, symMatOfCoord, i1]
     have hw_eq : symMatOfCoord w = Q * (block2ToN hn (sym2Mat w₂) 0 + Wblk) * Qᵀ := by
       simp only [Wblk, add_sub_cancel, symMatOfCoord_conjSymNCLM, Matrix.transpose_transpose]
       calc symMatOfCoord w
