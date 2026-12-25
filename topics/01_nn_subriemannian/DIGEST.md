@@ -29,6 +29,7 @@
 | **E13** | 任意深度 $L \ge 2$ `SPD(2)` 无静态镜像下降定理（$O(2)$ 旋转等变性与普适 Codazzi 公式） | 🟢 已验真 | `MINOR_DIFF` | `E13DeepBuresCodazzi.lean` |
 | **E14** | 规范任意深度 `SPD(2)` `L` 次方根（IFT）、标量点 27 项 Codazzi 全零与无条件无镜像下降总定理 | 🟢 已验真 | `MATCHES` | `E14DeepSymRootAndScalar.lean` |
 | **E15** | 普适任意深度 `L ≥ 2`、任意维度 `SPD(n)`（`n ≥ 2`）处处无静态镜像下降总定理与全锥 `O(2)` 二分法 | 🟢 已验真 | `MATCHES` | `E15UniversalSpdNoMirror.lean` |
+| **E16** | 标量失衡 `L = 2`（`C = c I_n`）矩阵 Arcsinh 相变与全 `Sym(n)` 处处无静态镜像下降总定理 | 🟢 已验真 | `MATCHES` | `E16MatrixArcsinh.lean` |
 
 ---
 
@@ -935,3 +936,51 @@ E14 把 E13 里“暂时假设已经有一个光滑的 `(K, gMet)` 度规对”�
 - **下一步排队（E16）**：已写入 `CONJECTURES.md` —— **标量失衡 `L = 2` 矩阵分解（`C = c I_n`，任意 `c ∈ ℝ`）的矩阵 Arcsinh 相变与全 `Sym(n)` 处处无镜像下降定理（含 `O(1/c³)` 懒惰区衰减、Pythagorean `c = 3` 有理数见证与 `diag(2, -2)` 各向同性核却非 Hessian 反例）！**
 
 
+
+---
+
+## 2026-12-25 · E16 验真卡片：标量失衡 `L = 2`（`C = c I_n`）矩阵 Arcsinh 相变与全 `Sym(n)` 处处无静态镜像下降总定理
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**37 条公开定理/引理、44 条总公开声明 0 `sorry`、0 错误、0 警告、0 自定义公理**，2713/2713 jobs `lake build` 通过，E16 单文件 `44s` 编译；`check_integrity.py` 24 文件通过；全库 **567/567** 条 `#print axioms` 全部仅依赖标准公理）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E16MatrixArcsinh.lean`（commit `15d6b51`，CI run `51712381535` / job `159859352528`）
+
+### 一句话白话
+**哪怕我们不再要求两层线性网络保持完美平衡（允许标量失衡 $C = W_0 W_0^\top - W_1^\top W_1 = c I_n$，无论 $c$ 取多大的正数或负数），甚至把乘积矩阵 $P = W_1 W_0$ 推广到零矩阵 $P = 0$ 和带负特征值的不定对称矩阵 $\mathrm{Sym}(n)$——它的 NTK 确实优雅地变成“矩阵 Arcsinh 度量” $\tfrac{1}{2}\langle U, M V + V M\rangle_F$（其中 $M = \sqrt{4 P^2 + c^2 I_n}$），而且在懒惰区 $c \to \infty$ 时 Codazzi 障碍以 $O(1/c^3)$ 飞速衰减；但只要 $n \ge 2$ 且 $c \neq 0$ 有限，整个 $\mathrm{Sym}(n)$ 上任何一个非空开集（哪怕绕着 $P = 0$ 或 $P = a I_n$ 开任意小球）依然**处处都不是静态镜像下降**！**
+
+### 成立前提（以及被 Lean 显式锁死的边界）
+1. **任意维度全 `L = 2` 标量失衡 NTK 识别**：
+   - `l2_scalar_imbalance_sq_identities` 与 `unbal_l2_ntk_eq_arcsinhFormN` 对**任意 $n \in \mathbb{N}$、任意 $c \in \mathbb{R}$（正、零、负全通吃）**及任意满足 $C_0 = c I_n$、$P = W_1 W_0$ 对称的两层权重，证明 $(2 G_L + c I)^2 = (2 G_R - c I)^2 = 4 P^2 + c^2 I$ 且两边都半正定，从而无需对 $W_0, W_1$ 做任何对称或可交换假设，直接推出 $2 G_L + c I = 2 G_R - c I = M$ 及精确 NTK 形式；
+   - `unbal_l2_exists_factorization` 证明对**任意**对称矩阵 $P \in \mathrm{Sym}(n)$（包括 $P = 0$ 和不定阵）和**任意** $c \in \mathbb{R}$，这种分解都真实存在。
+2. **全 $\mathrm{Sym}(2)$ 无需新 IFT 的全局正则性**：
+   - 先用 $O(2)$ 等变性把 `E14` 对角点处的 `deepSymRoot_hasFDerivAt_diag` 免费升级到整个 `SPD(2)`（`deepSymRoot_differentiableAt_spd2`）；
+   - 再把恒正定的 $4 P^2 + c^2 I_2 \in \mathrm{SPD}(2)$（$c > 0$）喂进去，无需再做一次 IFT，直接得到定义在**整个 $\mathbb{R}^3 = \mathrm{Sym}(2)$** 上逐点可微、$O(2)$ 等变、严格正定且双侧可逆的 `(arcsinhK c, arcsinhG c)`。
+3. **三条透明度说明（零缩水，评定 `MATCHES`）**：
+   - `arcsinhK_global_regular` 给出的是逐点 `DifferentiableAt ℝ`（已足够证明一阶 Codazzi 恒等式）；
+   - `arcsinh_all_nonscalar_horizProj_ne_zero` 按 `C06` 拉回框架保留了局部满足 `ntk2 = arcsinhK c ∘ Φ` 的闭 `C²` 实现 `Φ`；
+   - 最终总定理 `unbal_l2_symn_nowhere_mirror_descent` 比原排队目标**更强**：直接覆盖**所有 $c \neq 0$**（同时涵盖 $c > 0$ 和 $c < 0$，无需只限 $c > 0$；而 $c = 0$ 在 `SPD(n)` 上已由 E15 锁死）。
+
+### 极简具体例子（勾股数 $c = 3$ 的惊人反直觉算例！）
+取标量失衡度 $c = 3$，此时曲率因子 $s_3(x) = \sqrt{4x^2 + 9}$ 刚好遇到勾股数：$s_3(2) = s_3(-2) = \sqrt{25} = 5$，$s_3(0) = \sqrt{9} = 3$！
+代入 E16 锁死的精确 Codazzi 公式（对任意 $c > 0$ 和任意实数 $a, b \in \mathbb{R}$ 成立）：
+$$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(b))^2}.$$
+1. **奇异半正定矩阵 `P = diag(2, 0)`**（以前 E12–E15 都碰不到的边界！）：
+   $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(2 - 0)}{5 \times (5 + 3)^2} = \frac{8}{320} = \frac{1}{40} \neq 0.$$
+2. **各向同性 NTK 的不定矩阵 `P = diag(2, -2)`（本篇最震撼的反直觉例子！）**：
+   - 此处 $s_3(2) = s_3(-2) = 5$，所以瞬时 NTK 矩阵是 $K_3 = \operatorname{diag}(5, 5, \tfrac{5+5}{2}) = 5 I_3$——**在这个点上，各向同性得跟纯欧氏空间一模一样！**
+   - 然而 Codazzi 障碍却是：
+     $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(2 - (-2))}{5 \times (5 + 5)^2} = \frac{16}{500} = \frac{4}{125} \neq 0!$$
+   - 原因：虽然瞬时速度一样，但往特征值不同方向挪动一小步时，曲率变化率并不满足 Hessian 混合偏导对称性！
+3. **标量矩阵 `diag(2, 2)` 与零矩阵 `diag(0, 0)`**：27 个 Codazzi 差值全部精确归零，但任意微小扰动 `diag(a + ε, a)` 立即打破平坦性，因此**连原点 $P = 0$ 的任意小邻域也没有任何 $C^3$ 镜像势函数**！
+4. **懒惰区 vs 特征学习区两端极限**：
+   - 懒惰区 $c \to \infty$：障碍严格受控于 $|\text{obs}| \le |a - b| / c^3 \to 0$（比度量本身趋于欧氏的速度 $O(1/c^2)$ 还要快一阶！）；
+   - 富特征区 $c \to 0^+$（对 $a, b > 0$）：精确收敛到 $\frac{a - b}{2a(a+b)^2}$，无缝退回 `E12` 的 Bures-Wasserstein 障碍！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E16MatrixArcsinh.lean` **37 条公开定理/引理**，共 44 条公开声明，0 `sorry`、0 错误、0 警告、0 自定义公理、2713/2713 jobs 构建通过）：
+  1. 标量失衡 NTK 识别与普遍存在性：`arcsinhScale_pos/ge/sq`, `l2_scalar_imbalance_sq_identities`, `unbal_l2_ntk_eq_arcsinhFormN`, `unbal_l2_exists_factorization`；
+  2. 全 `Sym(2)` 正则矩阵 Arcsinh 度量与 $O(2)$ 等变性：`sym2Mat_sqShift2`, `sqShift2_isSPD2`, `sqShift2_conj_orth`, `arcsinhM_eq_of_isSymPSD/spec/diag/conj_orth`, `deepSymRoot_differentiableAt_spd2`, `arcsinhK_symm/eq_arcsinhFormN/diag_eq/conj_orth/mul_arcsinhG`, `arcsinhG_diag_eq/mul_arcsinhK/symm/conj_orth`, `arcsinhK_global_regular`；
+  3. 精确 Codazzi 公式、全 `Sym(2)` 充要二分法与相变极限：`arcsinhK_scalar_dg_and_dK`, `arcsinhG_scalar_codazzi_all_zero`, `arcsinhG_codazzi_diag_exact`, `sym2_spectral_decomp`, `arcsinhG_codazzi_flat_iff_scalar`, `arcsinh_codazzi_lazy_decay`, `arcsinh_codazzi_rich_limit`, `arcsinh_codazzi_c3_witnesses`；
+  4. 全 `Sym(2)` / 全 `Sym(n)` 处处无镜像下降总定理：`arcsinh_all_nonscalar_no_local_hessian`, `arcsinh_sym2_nowhere_hessian_potential`, `arcsinh_all_nonscalar_horizProj_ne_zero`, `arcsinh_symn_no_hessian_potential_on_open`, `unbal_l2_symn_nowhere_mirror_descent`。
+- **Kernel 公理核查**：`check_integrity.py` 通过（24 个 Lean 文件，0 `sorry`，0 自定义公理）；从 CI run `51712381535` / job `159859352528` 完整日志逐条核对：**全部 37/37 条 E16 定理/引理（以及全库 567/567 条定理/引理）均仅依赖 `[propext, Classical.choice, Quot.sound]`**，零非标准公理。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（4 项目标全额兑现，最终总定理还免费从 `c > 0` 加强到了 `c ≠ 0`）。
+- **下一步排队（E17）**：已写入 `CONJECTURES.md` —— **对角 `L = 2` Arcsinh Q-势隐式偏置（`ℓ₂ ↔ ℓ₁` 相变与 Bregman KKT 唯一性）以及矩阵 vs 谱势的精确 Daleckii-Krein $\tanh\delta / \delta$ 差距定理！**
