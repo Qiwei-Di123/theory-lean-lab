@@ -11,10 +11,10 @@ import TheoryLab.NNSubRiemannian.C01MatrixFactorization
 import TheoryLab.NNSubRiemannian.E08MuonGeometry
 
 /-!
-# F07: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
+# D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 
 This module establishes the Pillar 5 long-time dynamical toolkit, upgrading instantaneous
-tangent-space / curvature laws (`C01–F06`) to global-in-time trajectory laws:
+tangent-space / curvature laws (`C01–O03`) to global-in-time trajectory laws:
 
 1. **Staircase / Saddle-to-Saddle Escape Timescales (`L = 1` vs `L = 2` vs `L ≥ 3`)**:
    For the exact balanced `L`-layer scalar gradient flow `ẏ = L y^{2 - 2/L} (y_* - y)` from small
@@ -43,7 +43,7 @@ tangent-space / curvature laws (`C01–F06`) to global-in-time trajectory laws:
      `s(t) = 2 p (1 + r₀ e^{-8 λ p t}) / (1 - r₀ e^{-8 λ p t})` of the scalar fiber drift
      `ṡ = -2 λ (s² - 4 p²)`, proving `s(t) → 2 p` and `C(t)² = s(t)² - 4 p² → 0` as `t → ∞`!
 
-3. **Concrete Quantitative Witnesses** (`longTime_f07_witnesses`).
+3. **Concrete Quantitative Witnesses** (`longTime_d01_witnesses`).
 -/
 
 namespace TheoryLab.NNSubRiemannian
@@ -52,7 +52,7 @@ open Matrix Real Filter Topology
 
 /-! ### 1. Staircase / Saddle-to-Saddle Escape Timescales (`L = 1, 2, ≥ 3`) -/
 
-/-- **F07 Theorem 1a (Depth `L = 1` Exponential Flow — No Saddle Plateau)**:
+/-- **D01 Theorem 1a (Depth `L = 1` Exponential Flow — No Saddle Plateau)**:
 For `y(t) = y_* - (y_* - ε) e^{-t}` with `0 < ε < y_*/2`:
 1. `y` solves `ẏ = y_* - y` globally for all `t : ℝ` with `y 0 = ε`;
 2. At `T₁ = log (2 (y_* - ε) / y_*)`, we have `0 < T₁ < log 2` and `y T₁ = y_* / 2`!
@@ -93,7 +93,7 @@ theorem depth1_exponential_no_plateau {y_star ε : ℝ} (hε : 0 < ε) (hε_half
 noncomputable def logisticFlow (y_star ε t : ℝ) : ℝ :=
   y_star * ε / (ε + (y_star - ε) * Real.exp (-(2 * y_star * t)))
 
-/-- **F07 Theorem 1b (Depth `L = 2` Exact Logistic Solution & Logarithmic Escape Time)**:
+/-- **D01 Theorem 1b (Depth `L = 2` Exact Logistic Solution & Logarithmic Escape Time)**:
 For `0 < ε < y_*`:
 1. `logisticFlow y_star ε` stays strictly inside `(0, y_*)` for all `t : ℝ` and starts at `ε`;
 2. It solves `ẏ = 2 y (y_* - y)` globally for all `t : ℝ`;
@@ -158,7 +158,7 @@ theorem depth2_logistic_exact_timescale {y_star ε : ℝ} (hε : 0 < ε) (hε_lt
     field_simp [hε.ne', hsub_pos.ne']
     ring
 
-/-- **F07 Theorem 1c (Depth `L = 2` Staircase Mode Separation)**:
+/-- **D01 Theorem 1c (Depth `L = 2` Staircase Mode Separation)**:
 When two modes `y₁ = 2 y₂ > y₂ > 0` start from the same small scale `ε ∈ (0, y₂/2)`, at the exact
 moment `T₁ = T₂(y₁, ε)` when the stronger mode `y₁` already reaches `y₁ / 2` (50% learned), the
 weaker mode `y₂` satisfies the sharp upper bound:
@@ -210,7 +210,7 @@ theorem depth2_staircase_mode_separation {y₂ ε : ℝ} (hε : 0 < ε) (hε_sma
       _ = Real.sqrt (ε * (y₁ - ε)) * ((y₂ - ε) * Real.sqrt (ε / (y₁ - ε))) := by ring
   linarith
 
-/-- **F07 Theorem 1d (Depth `L ≥ 3` Sharp Two-Sided Power-Law Saddle Plateau Law)**:
+/-- **D01 Theorem 1d (Depth `L ≥ 3` Sharp Two-Sided Power-Law Saddle Plateau Law)**:
 Let `L ≥ 3`, `α := 1 - 2 / L > 0`, and let `y : ℝ → ℝ` be ANY `C¹` solution of the balanced
 `L`-layer scalar ODE `ẏ = L y^{2 - 2/L} (y_* - y)` on `[0, T]` (`T > 0`) starting at `y(0) = ε`,
 reaching `y(T) = y_*/2`, and remaining strictly inside `(0, y_*/2]` on `[0, T]` (with `y(c) < y_*/2`
@@ -330,7 +330,7 @@ lemma frobNormSq_eq_zero_iff {m n : Type*} [Fintype m] [Fintype n] (M : Matrix m
     exact mul_self_eq_zero.mp hentry
   · intro h; subst h; simp [frobNormSq, frobInner]
 
-/-- **F07 Theorem 2a (Variational Nuclear-Norm / Balance Bound on Zero-Loss Fiber)**:
+/-- **D01 Theorem 2a (Variational Nuclear-Norm / Balance Bound on Zero-Loss Fiber)**:
 For ANY `n × n` real matrices `W₁, W₂` whose product `W₂ W₁ = P` has polar decomposition
 `P = Q S` (`Q ∈ O(n)`, `S` SPD):
 1. Exact Frobenius-Nuclear completion-of-the-square identity:
@@ -392,7 +392,7 @@ theorem variational_nuclear_norm_balance_bound {n : Type*} [Fintype n] [Decidabl
       _ = W₂ᵀ * W₂ - W₂ᵀ * W₂ := by rw [hQ1, Matrix.mul_one]
       _ = 0 := sub_self _
 
-/-- **F07 Theorem 2b (Zero-Loss Fiber Projected Weight-Decay Flow — Conservation & Lyapunov Law)**:
+/-- **D01 Theorem 2b (Zero-Loss Fiber Projected Weight-Decay Flow — Conservation & Lyapunov Law)**:
 Let `(W₁(t), W₂(t))` be ANY `C¹` trajectory in `ℝ^{r×n} × ℝ^{m×r}` satisfying the fiber-projected
 Weight Decay ODE:
 `Ẇ₁(t) = -λ • (C(t) * W₁(t))`, `Ẇ₂(t) = +λ • (W₂(t) * C(t))`,
@@ -505,7 +505,7 @@ theorem fiber_projected_wd_conservation_and_lyapunov
     rw [hCsq]
     ring
 
-/-- **F07 Theorem 2c (Exact Global Scalar Grokking Fiber Drift — Exponential Convergence to Balance)**:
+/-- **D01 Theorem 2c (Exact Global Scalar Grokking Fiber Drift — Exponential Convergence to Balance)**:
 For a single scalar mode `W₁ = a(t), W₂ = b(t)` on the zero-loss hyperbola `a(t) b(t) = p > 0`,
 its squared norm `s(t) = a(t)² + b(t)² ≥ 2 p` satisfies `C(t)² = s(t)² - 4 p²` and the exact
 fiber-projected Weight Decay ODE `ṡ = -2 λ (s² - 4 p²)`.
@@ -610,7 +610,7 @@ theorem scalar_grokking_fiber_drift_exact {p lam s₀ : ℝ}
 
 /-! ### 3. Concrete Quantitative Witnesses -/
 
-/-- **F07 Concrete Witnesses**:
+/-- **D01 Concrete Witnesses**:
 1. Depth `L = 3` (`α = 1/3`, `y_* = 2`, `ε = 1/1000`): algebraic plateau gap
    `ε^{-1/3} - 1 = 10 - 1 = 9`, giving exact lower bound `9/2` vs `L = 1` upper bound `< log 2`;
 2. `2×2` zero-loss fiber witness: `W₁ = diag(2, 1/2)`, `W₂ = diag(1/2, 2)` have product
@@ -618,7 +618,7 @@ theorem scalar_grokking_fiber_drift_exact {p lam s₀ : ℝ}
    `‖W₁‖_F² + ‖W₂‖_F² = 17/2 > 4 = 2 tr(S)` with exact gap `‖W₁ - W₂ᵀ I₂‖_F² = 9/2`;
 3. Scalar Grokking drift (`p = 1`, `s₀ = 17/4` from `a = 2, b = 1/2`): initial ratio
    `r₀ = (17/4 - 2)/(17/4 + 2) = 9/25`. -/
-theorem longTime_f07_witnesses :
+theorem longTime_d01_witnesses :
     ((1 / 1000 : ℝ) ^ (-(1 / 3 : ℝ)) - 1 = 9) ∧
     (let W₁ : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 1 / 2]
      let W₂ : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 2, 2]

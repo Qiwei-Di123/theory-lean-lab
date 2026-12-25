@@ -6,9 +6,9 @@ import TheoryLab.NNSubRiemannian.C03RadialFiber
 import TheoryLab.NNSubRiemannian.E04WeightDecayAndEps
 
 /-!
-# F06 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
+# O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
 
-Formalizes Conjecture **F06** from `topics/01_nn_subriemannian/CONJECTURES.md`:
+Formalizes Conjecture **O03** from `topics/01_nn_subriemannian/CONJECTURES.md`:
 
 1. **Exact Quadratic GD Stability Trichotomy (`gd_quadratic_stability_trichotomy`)**:
    Along `x_{n+1} = (1 - η λ) x_n` (`η > 0, λ > 0`):
@@ -34,7 +34,7 @@ Formalizes Conjecture **F06** from `topics/01_nn_subriemannian/CONJECTURES.md`:
 4. **0-Homogeneous RMSNorm Monotone Sharpness Drop (`rmsnorm_gd_sharpness_strict_drop`)**:
    On any 0-homogeneous `C²` RMSNorm sphere without weight decay (`λ = 0`), every nonzero GD step
    strictly increases `‖W‖²` and therefore strictly reduces effective sharpness `c / ‖W‖²`!
-5. **Concrete Rational Witnesses (`eos_f06_witnesses`)**:
+5. **Concrete Rational Witnesses (`eos_o03_witnesses`)**:
    - Exact period-2 oscillation at `η λ = 2`;
    - Concrete balanced bilinear 2-step sharpness drop at `y_* = 1, η = 3/2` (`η · 2 y_* = 3 > 2`),
      starting at `a_0 = 9/10 < 1` (`S_0 = 81/50 = 1.62`) and landing after 2 steps at
@@ -60,7 +60,7 @@ lemma quadGDIter_closed (η lam x₀ : ℝ) (n : ℕ) :
   | zero => simp [quadGDIter]
   | succ n ih => rw [quadGDIter, ih, pow_succ']; ring
 
-/-- **F06 Theorem 1 (Quadratic GD Stability Trichotomy at `η λ = 2`)**:
+/-- **O03 Theorem 1 (Quadratic GD Stability Trichotomy at `η λ = 2`)**:
 For `η > 0, lam > 0`:
 1. `η * lam < 2`: `quadGDIter η lam x₀ n → 0` geometrically;
 2. `η * lam = 2`: `quadGDIter η lam x₀ n = (-1)^n * x₀` (exact period-2 oscillation);
@@ -96,7 +96,7 @@ theorem gd_quadratic_stability_trichotomy {η lam x₀ : ℝ} (hη : 0 < η) (hl
 
 /-! ### 2. Exact Finite-Step Bilinear Factorization Identities (`L(a, b) = ½ (a b - y_*)²`) -/
 
-/-- **F06 Theorem 2 (Exact Finite-Step Bilinear GD Identities)**:
+/-- **O03 Theorem 2 (Exact Finite-Step Bilinear GD Identities)**:
 For `L(a, b) = ½ (a b - y_*)²` with residual `r = a b - y_*` and one GD step
 `a' = a - η r b`, `b' = b - η r a`:
 1. Exact residual update: `a' b' - y_* = r (1 - η (a² + b²) + η² a b r)`;
@@ -124,7 +124,7 @@ noncomputable def eosIter (η x₀ s₀ : ℝ) : ℕ → ℝ × ℝ
   | 0 => (x₀, s₀)
   | n + 1 => eosStep η (eosIter η x₀ s₀ n)
 
-/-- **F06 Theorem 3 (Global Finite-Step EoS Self-Stabilization Crossing Theorem)**:
+/-- **O03 Theorem 3 (Global Finite-Step EoS Self-Stabilization Crossing Theorem)**:
 Along `x_{n+1} = (1 - η s_n) x_n`, `s_{n+1} = s_n - (η / 2) x_n²` (`η > 0`):
 1. Sharpness is monotonically non-increasing at EVERY step (`s_{n+1} ≤ s_n`, strict if `x_n ≠ 0`);
 2. Whenever `s_n ≥ 2 / η`, oscillation amplitude never shrinks (`|x_{n+1}| ≥ |x_n|`);
@@ -178,7 +178,7 @@ theorem eos_self_stabilization_finite_crossing {η x₀ s₀ : ℝ} (hη : 0 < �
 
 /-! ### 4. RMSNorm Monotone Sharpness Drop Under Discrete GD (`λ = 0`) -/
 
-/-- **F06 Theorem 4 (0-Homogeneous RMSNorm Strict Sharpness Drop Under Discrete GD)**:
+/-- **O03 Theorem 4 (0-Homogeneous RMSNorm Strict Sharpness Drop Under Discrete GD)**:
 On any 0-homogeneous `C²` RMSNorm sphere without weight decay, a discrete GD step `W' = W + η g`
 with nonzero tangent gradient `g ⊥ W` strictly increases `‖W‖²` and therefore strictly decreases
 effective sharpness `c / ‖W‖²`! -/
@@ -198,12 +198,12 @@ theorem rmsnorm_gd_sharpness_strict_drop
 
 /-! ### 5. Concrete Rational Witnesses -/
 
-/-- **F06 Concrete Witnesses**:
+/-- **O03 Concrete Witnesses**:
 1. Exact period-2 oscillation at `η = 1, λ = 2, x₀ = 1`: `quadGDIter 1 2 1 n = (-1)^n`;
 2. Balanced bilinear 2-step sharpness drop (`y_* = 1, η = 3/2`, so `η · 2 y_* = 3 > 2`): starting at
    `a₀ = b₀ = 9/10 < 1` (`S₀ = 81/50`), after 2 GD steps `S₂ < S₀` (strict net sharpness drop!);
 3. Coupled EoS crossing (`η = 1, s₀ = 3 > 2, x₀ = 1`): `s₀ = 3 → s₁ = 5/2 → s₂ = 1/2 < 2` in 2 steps! -/
-theorem eos_f06_witnesses :
+theorem eos_o03_witnesses :
     (∀ n : ℕ, quadGDIter 1 2 1 n = (-1 : ℝ) ^ n) ∧
     (let a0 : ℝ := 9 / 10
      let η : ℝ := 3 / 2

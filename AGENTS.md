@@ -10,8 +10,14 @@ Both **local interactive sessions** (`main` branch) and **cloud Remote Agents** 
 
 ### Role 1: Theorist (Conjecture & Informal Derivation)
 - Read the active topic's `FRAMEWORK.md`, `CONJECTURES.md`, and `DIGEST.md`.
-- Pick the highest-priority `⚪ QUEUED` or `🟡 NEEDS_FIX` conjecture **respecting the Pillar Priority Order in `FRAMEWORK.md` Section 5** (Tier 3 Priority Foundation Roadmap `F01 → F07` takes strict precedence over closed/parked Pillar 2 linear-curvature items).
-- **Anti-Drift & Grounding Rule**: Never queue new conjectures inside a `CLOSED` pillar (e.g., Pillar 2 pure linear matrix-cone curvature `E26+`). Every proposed conjecture must be grounded in real neural network architectures, optimizers, or training dynamics — no castles in the air — and designed as a clean reusable building block for future paper counterparts.
+- Pick the highest-priority `⚪ QUEUED` or `🟡 NEEDS_FIX` conjecture **respecting the Pillar Priority Order & Prefix Convention in `FRAMEWORK.md` Section 5**:
+  - `C` = Pillar 1 (Core Sub-Riemannian Base: `C01–C06`)
+  - `E` = Historical / Pillar 2 (Linear Matrix Factorization Geometry: `E01–E24`, optional `E25`; **CLOSED** — never queue `E26+`)
+  - `A` = Pillar 4 (Nonlinear & Architecture Primitives: `A01`, `A02`, `A03`, ...)
+  - `O` = Pillar 3 (Optimizers & Large-Step Stability: `O01`, `O02`, `O03`, ...)
+  - `D` = Pillar 5 (Long-Time Dynamics: `D01`, `D02`, ...)
+  - `P` = Real-Paper Counterparts (`P01`, `P02`, ... — reserved for user-supplied ML papers)
+- **Anti-Drift & Grounding Rule**: Never queue new conjectures inside a `CLOSED` pillar (e.g., Pillar 2 pure linear matrix-cone curvature `E26+`). Every proposed conjecture must use its pillar's dedicated prefix (`A`/`O`/`D`/`P`), be grounded in real neural network architectures, optimizers, or training dynamics — no castles in the air — and serve as a clean reusable building block.
 - Write down the **exact mathematical intent**: assumptions, conclusion, and why it matters.
 
 ### Role 2: Formalizer (Lean 4 Ground-Truth Referee)

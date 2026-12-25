@@ -7,9 +7,9 @@ import TheoryLab.NNSubRiemannian.C06MirrorHessian
 import TheoryLab.NNSubRiemannian.E03TransformerBlock
 
 /-!
-# F01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
+# A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 
-Formalizes Conjecture **F01** from `topics/01_nn_subriemannian/CONJECTURES.md`:
+Formalizes Conjecture **A01** from `topics/01_nn_subriemannian/CONJECTURES.md`:
 1. **Exact Softmax Sub-Riemannian Structure (`p = softmax(z) ∈ Δ_{T-1}`)**:
    - Proves `D(softmaxEucl)(z) = J_p` (`(J_p v)_i = p_i (v_i - ∑_k p_k v_k)`), `C^∞` smoothness,
      self-adjointness `⟪u, J_p v⟫ = Cov_p(u, v)`, PSDness, exact vertical gauge fiber
@@ -33,7 +33,7 @@ Formalizes Conjecture **F01** from `topics/01_nn_subriemannian/CONJECTURES.md`:
    - `qknorm_temperature_lock_theorem`: bounded query/key norms `‖q‖ ≤ R_q`, `‖k_j‖ ≤ R_k`
      enforce strict positive floors `p_j ≥ m`, `tr(J_p) ≥ (T-1) m`, and `H(p) ≥ (T-1) m > 0`,
      where `m = (1 + (T - 1) exp(2 R_q R_k / τ))⁻¹`.
-5. **Concrete Finite-Dimensional Witnesses (`softmax_f01_witnesses`)**:
+5. **Concrete Finite-Dimensional Witnesses (`softmax_a01_witnesses`)**:
    - Uniform `T = 2` (`p = (1/2, 1/2)`, `κ_3 = 0`, `H = log 2`), skewed `T = 2` (`z = (log 3, 0)`,
      `p = (3/4, 1/4)`, `tr(J_p) = 3/8`, `κ_3 = -3/32 ≠ 0`), and `T = 2` QK-Norm non-collapse floor.
 -/
@@ -192,7 +192,7 @@ lemma hasFDerivAt_softmaxEucl_coord {T : ℕ} (hT : 0 < T)
   field_simp [hDne]
   ring
 
-/-- **F01 Theorem 1**: Exact Fréchet derivative `D(softmaxEucl)(z) = softmaxJac (softmaxEucl z)`. -/
+/-- **A01 Theorem 1**: Exact Fréchet derivative `D(softmaxEucl)(z) = softmaxJac (softmaxEucl z)`. -/
 theorem hasFDerivAt_softmaxEucl {T : ℕ} (hT : 0 < T) (z : EuclideanSpace ℝ (Fin T)) :
     HasFDerivAt softmaxEucl (softmaxJac (fun k => softmaxEucl z k)) z := by
   have hsum : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin T) =>
@@ -445,7 +445,7 @@ theorem softmaxJac_trace_and_frob_bounds {T : ℕ} (hT : 0 < T) {p : Fin T → �
 
 /-! ### 3. Log-Sum-Exp & Negative-Entropy Mirror-Descent Duality -/
 
-/-- **F01 Theorem 2**: `∇ logSumExp(z) = softmaxEucl(z)` and `∇² logSumExp(z) = J_{p(z)}`. -/
+/-- **A01 Theorem 2**: `∇ logSumExp(z) = softmaxEucl(z)` and `∇² logSumExp(z) = J_{p(z)}`. -/
 theorem logSumExp_gradient_and_hessian {T : ℕ} (hT : 0 < T) (z : EuclideanSpace ℝ (Fin T)) :
     gradient logSumExp z = softmaxEucl z ∧
     fderiv ℝ (gradient logSumExp) z = softmaxJac (fun k => softmaxEucl z k) := by
@@ -475,7 +475,7 @@ theorem logSumExp_gradient_and_hessian {T : ℕ} (hT : 0 < T) (z : EuclideanSpac
   have hfun : gradient logSumExp = softmaxEucl := funext hgrad
   exact ⟨hgrad z, by rw [hfun]; exact fderiv_softmaxEucl hT z⟩
 
-/-- **F01 Theorem 3 (Fisher-Rao / Negative-Entropy Mirror Descent Duality)**:
+/-- **A01 Theorem 3 (Fisher-Rao / Negative-Entropy Mirror Descent Duality)**:
 On the positive simplex interior (`∀ i, 0 < p i`, `∑ p = 1`):
 1. `∇ H_neg(p) = (log p_i + 1)_i` and `∇² H_neg(p) = diag(1 / p_i)` (exact Hessian Fisher-Rao metric);
 2. `J_p ∘ diag(1 / p_i) = id` on the simplex tangent space `{v : ∑ v_i = 0}`;
@@ -570,7 +570,7 @@ theorem negEntropy_hessian_and_fisherRao_duality {T : ℕ}
 
 /-! ### 4. Exact 3rd-Order Cumulant Tensor & Flat-Fiber Submersion (`S⁺ = 0, S⁻ = 0`) -/
 
-/-- **F01 Theorem 4 (Exact 3rd-Order Cumulant Identity)**:
+/-- **A01 Theorem 4 (Exact 3rd-Order Cumulant Identity)**:
 The directional derivative of the Softmax horizontal field `X_a(z) = J_{p(z)} a` along any
 vector `w` pairs with `b` to give the exact third central moment `κ_3(p; a, b, w)`:
 `⟪b, D(X_a)(z)[w]⟫ = ∑_i p_i (a_i - ā_p)(b_i - b̄_p)(w_i - w̄_p)`. -/
@@ -672,7 +672,7 @@ theorem softmax_horizField_deriv_eq_pCum3 {T : ℕ} (hT : 0 < T)
           (w i - pMean p (fun k => w k)) := by
         rw [hw0, mul_zero, sub_zero]
 
-/-- **F01 Theorem 5 (Standalone Softmax is a Flat-Fiber Submersion)**:
+/-- **A01 Theorem 5 (Standalone Softmax is a Flat-Fiber Submersion)**:
 For standalone `softmaxEucl`, `S_z(a, b) = 0`, `S_z⁺(a, b) = 0`, and `S_z⁻(a, b) = 0` identically!
 (The translation gauge fiber `span{1}` is totally flat; Attention holonomy therefore arises solely
 from coupling Softmax's horizontal skewness `κ_3` with upstream parameter fibers.) -/
@@ -710,7 +710,7 @@ theorem softmax_vertCoupling_eq_zero {T : ℕ} (hT : 0 < T)
 
 /-! ### 5. Attention Entropy Collapse vs. QK-Norm Temperature Lock Theorem -/
 
-/-- **F01 Theorem 6 (Exponential Attention Collapse Under Large Logit Margin)**:
+/-- **A01 Theorem 6 (Exponential Attention Collapse Under Large Logit Margin)**:
 If a dominant logit `z i₀` exceeds every other logit by at least `Δ`, then every off-peak weight
 is `≤ exp(-Δ)`, total off-peak mass is `≤ (T - 1) exp(-Δ)`, and the Softmax Jacobian trace
 collapses exponentially: `tr(J_p) = 1 - ∑ p_k² ≤ 2 (T - 1) exp(-Δ)`. -/
@@ -759,7 +759,7 @@ theorem softmax_collapse_exponential_bound {T : ℕ} (hT : 0 < T)
     linarith
   exact ⟨hoff, hmass, htr⟩
 
-/-- **F01 Theorem 7 (QK-Norm Temperature Lock Theorem)**:
+/-- **A01 Theorem 7 (QK-Norm Temperature Lock Theorem)**:
 For any Attention logits `z_j = ⟪q, K_j⟫ / τ` (`τ > 0`, `T ≥ 2`) with bounded query/key norms
 `‖q‖ ≤ R_q`, `‖K_j‖ ≤ R_k` (e.g., QK-Norm where `‖q‖ = ‖K_j‖ = √d`), let
 `m = (1 + (T - 1) exp(2 R_q R_k / τ))⁻¹ > 0`. Then:
@@ -859,14 +859,14 @@ theorem qknorm_temperature_lock_theorem {T d : ℕ} (hT : 2 ≤ T)
 
 /-! ### 6. Concrete Finite-Dimensional Witnesses (`T = 2`) -/
 
-/-- **F01 Concrete Witnesses**:
+/-- **A01 Concrete Witnesses**:
 1. Uniform 2-token Softmax (`z = 0`): `p = (1/2, 1/2)`, `tr(J_p) = 1/2`, zero skewness
    `κ_3(e₀, e₀, e₀) = 0`, and `H(p) = log 2`;
 2. Skewed 2-token Softmax (`z = (log 3, 0)`): `p = (3/4, 1/4)`, `tr(J_p) = 3/8`, strictly nonzero
    skewness `κ_3(e₀, e₀, e₀) = -3/32 ≠ 0`;
 3. `T = 2` QK-Norm non-collapse witness (`R_q = R_k = τ = 1`): strict positive floor
    `(1 + exp 2)⁻¹` on weights, Jacobian trace, and Shannon entropy. -/
-theorem softmax_f01_witnesses :
+theorem softmax_a01_witnesses :
     let z0 : EuclideanSpace ℝ (Fin 2) := 0
     let z1 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![Real.log 3, 0]
     let p0 : Fin 2 → ℝ := fun k => softmaxEucl z0 k

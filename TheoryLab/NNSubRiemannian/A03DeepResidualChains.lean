@@ -4,9 +4,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import TheoryLab.NNSubRiemannian.E05DeepLinear
 
 /-!
-# F03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
+# A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
 
-Formalizes Conjecture **F03** from `topics/01_nn_subriemannian/CONJECTURES.md` for `L`-layer
+Formalizes Conjecture **A03** from `topics/01_nn_subriemannian/CONJECTURES.md` for `L`-layer
 residual networks `h_{k+1} = h_k + α f_k(h_k)` and linear residual chains
 `R_L(α, W) = (I + α W_{L-1}) ⋯ (I + α W_0)`:
 
@@ -35,7 +35,7 @@ residual networks `h_{k+1} = h_k + α f_k(h_k)` and linear residual chains
      conserved on any open preconnected interval (for arbitrary `L, d, α` and time-varying `U(t)`!).
    - `resImbalance_expand`: proves `C_j^{res} = α (W_j + W_jᵀ - W_{j+1} - W_{j+1}ᵀ) + α² C_j^{raw}`,
      showing explicitly why raw imbalance `W_j W_jᵀ - W_{j+1}ᵀ W_{j+1}` is broken by the skip term.
-4. **Concrete Witnesses (`resnet_f03_witnesses`)**:
+4. **Concrete Witnesses (`resnet_a03_witnesses`)**:
    - `L = 2, 3, 4` exact origin NTK comparison (`deepNTK2 0 = 0` vs. `resNTK2`: `L`, `1`, `1/L`);
    - `L = 2, d = 1` concrete breakdown of raw balance (`d/dt(w_0² - w_1²) = 2 ≠ 0`) while shifted
      residual balance `(1 + w_0)² - (1 + w_1)²` has exact derivative `0`.
@@ -97,14 +97,14 @@ lemma resWeights_zero {L d : ℕ} (α : ℝ) :
     resWeights (L := L) (d := d) α 0 = fun _ => 1 := by
   funext k; simp [resWeights]
 
-/-- **F03 Theorem 1a (Skip-Identity Preservation)**: `R_L(α, 0) = I`. -/
+/-- **A03 Theorem 1a (Skip-Identity Preservation)**: `R_L(α, 0) = I`. -/
 theorem resRealize_zero_eq_one {L d : ℕ} (α : ℝ) :
     resRealize (L := L) (d := d) α 0 = 1 := by
   unfold resRealize deepRealize
   rw [resWeights_zero]
   exact suffixProd_ones 0 (Nat.zero_le L)
 
-/-- **F03 Theorem 1b (Exact Frobenius Adjoint of Linear Residual Chains)**:
+/-- **A03 Theorem 1b (Exact Frobenius Adjoint of Linear Residual Chains)**:
 `⟨U, D R_L(α, W)[δW]⟩_F = ∑ k, ⟨resHorizStep α W U k, δW_k⟩_F`. -/
 theorem resRealize_adjoint {L d : ℕ} (α : ℝ)
     (W δW : Fin L → Matrix (Fin d) (Fin d) ℝ) (U : Matrix (Fin d) (Fin d) ℝ) :
@@ -120,7 +120,7 @@ theorem resRealize_adjoint {L d : ℕ} (α : ℝ)
   unfold frobInner
   rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
 
-/-- **F03 Theorem 1c (Non-Degenerate Origin NTK vs. Dead Product-Network Saddle)**:
+/-- **A03 Theorem 1c (Non-Degenerate Origin NTK vs. Dead Product-Network Saddle)**:
 1. For any `L, d, α`, `resNTK2 α 0 U V = L * α² * ⟨U, V⟩_F`;
 2. By contrast, for any pure product network of depth `L = m + 2 ≥ 2`, `deepNTK2 0 U V = 0`! -/
 theorem resNTK2_at_zero_vs_product {L d : ℕ} (α : ℝ) (U V : Matrix (Fin d) (Fin d) ℝ) :
@@ -170,7 +170,7 @@ theorem product_horizStep_zero_at_origin {m d : ℕ} (U : Matrix (Fin d) (Fin d)
 
 /-! ### 2. Branch-Scaling Trichotomy (`α = 1`, `α = 1/√L`, `α = 1/L`) & Nonlinear ResNet Bounds -/
 
-/-- **F03 Theorem 2a (NTK-Preserving `1/√L` Scaling)**:
+/-- **A03 Theorem 2a (NTK-Preserving `1/√L` Scaling)**:
 For EVERY depth `L ≥ 1`, choosing `α = 1 / √L` locks the zero-init ResNet NTK to `⟨U, V⟩_F`! -/
 theorem resNTK2_sqrt_scaling_at_zero {L d : ℕ} (hL : 0 < L)
     (U V : Matrix (Fin d) (Fin d) ℝ) :
@@ -186,7 +186,7 @@ def nonlinearResState {E : Type*} [AddCommGroup E] [Module ℝ E]
   | 0 => h₀
   | k + 1 => nonlinearResState α f h₀ k + α • f k (nonlinearResState α f h₀ k)
 
-/-- **F03 Theorem 2b (Uniform-in-Depth Nonlinear ResNet `1/L` ODE Bound)**:
+/-- **A03 Theorem 2b (Uniform-in-Depth Nonlinear ResNet `1/L` ODE Bound)**:
 On ANY real normed space `E`, if every residual block satisfies linear growth `‖f_k(x)‖ ≤ M ‖x‖ + B`
 (`M ≥ 0, B ≥ 0`), then under `α = 1 / L` (`L ≥ 1`) the state norm after `L` layers obeys:
 1. `‖h_L‖ ≤ (1 + M/L)^L ‖h_0‖ + ((1 + M/L)^L - 1) ...`, and unconditionally (even for `M = 0`!):
@@ -282,7 +282,7 @@ lemma resRealize_aligned {L d : ℕ} (α c : ℝ) :
   rw [resRealize, ← prefixProd_last]
   exact hpref L (le_refl L)
 
-/-- **F03 Theorem 2c (Aligned-Branch Scaling Trichotomy: Blow-Up vs. Neural-ODE `exp(c)` Limit)**:
+/-- **A03 Theorem 2c (Aligned-Branch Scaling Trichotomy: Blow-Up vs. Neural-ODE `exp(c)` Limit)**:
 Along aligned branches `W_k = c • I` (`c > 0`):
 1. `α = 1`: `(1 + c)^L ≥ 1 + L c` diverges exponentially (`→ +∞`);
 2. `α = 1/L`: `(1 + c/L)^L ≤ exp(c)` for all `L ≥ 1` and converges to `exp(c)` as `L → ∞`! -/
@@ -414,7 +414,7 @@ theorem resImbalance_expand {m d : ℕ} (α : ℝ)
       ((if x = b then (1 : ℝ) else 0) + α * W j.succ x b) = _
   rw [h1, h2]; ring
 
-/-- **F03 Theorem 3 (Exact Shifted Residual Balance Conservation)**:
+/-- **A03 Theorem 3 (Exact Shifted Residual Balance Conservation)**:
 Along ANY continuous residual gradient flow `Ẇ_k = resHorizStep α W U k`, all `L - 1` shifted
 residual imbalances `C_j^{res}(W(t))` are strictly conserved on any open preconnected interval
 `s ⊆ ℝ` (for arbitrary depth `L = m + 1`, arbitrary `d`, arbitrary `α ∈ ℝ`, and arbitrary
@@ -443,13 +443,13 @@ theorem resImbalance_const_of_horizFlow_open {m d : ℕ} (α : ℝ)
 
 /-! ### 4. Concrete Witnesses (`L = 2, 3, 4` & Breakdown of Raw Balance) -/
 
-/-- **F03 Concrete Witnesses**:
+/-- **A03 Concrete Witnesses**:
 1. Exact zero-init NTK contrast at `L = 2, 3, 4` (`U = I₁`): pure product NTK is `0`, while
    ResNet NTK equals `L` (`α = 1`), `1` (`α = 1/√L`), and `1/L` (`α = 1/L`);
 2. Concrete `L = 2, d = 1` breakdown of raw balance (`w_0 = 1, w_1 = 0, α = 1, U = 1`):
    the raw imbalance `w_0² - w_1²` has nonzero horizontal derivative `+2 ≠ 0`, whereas the shifted
    residual imbalance `(1 + w_0)² - (1 + w_1)²` has exact horizontal derivative `0`! -/
-theorem resnet_f03_witnesses :
+theorem resnet_a03_witnesses :
     (let I1 : Matrix (Fin 1) (Fin 1) ℝ := 1
      resNTK2 (L := 2) 1 0 I1 I1 = 2 ∧
      resNTK2 (L := 3) 1 0 I1 I1 = 3 ∧

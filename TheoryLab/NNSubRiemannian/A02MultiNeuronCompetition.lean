@@ -1,7 +1,7 @@
 import TheoryLab.NNSubRiemannian.E01TwoLayerNonlinear
 
 /-!
-# F02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
+# A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 
 Upgrades **E01** (`m = 1` curvature isolation) to general multi-neuron networks (`m ≥ 2`):
 `Φ(a, W)_α = ∑ j : Fin m, a_j * σ(⟪w_j, x_α⟫)`.
@@ -32,7 +32,7 @@ Upgrades **E01** (`m = 1` curvature isolation) to general multi-neuron networks 
      whenever `z * σ'(z) = p * σ(z)` at all pre-activations of neuron `j` (covering `p = 1`
      linear/ReLU on active cones and `p = 2` quadratic/Squared-ReLU), gradient flow conserves
      `p * a_j(t)² - ‖w_j(t)‖²` individually for every neuron `j`, even at `m ≥ 2`!
-4. **Concrete `m = 2, d = 2` Witnesses (`multiNeuron_f02_witnesses`)**:
+4. **Concrete `m = 2, d = 2` Witnesses (`multiNeuron_a02_witnesses`)**:
    - Linear `m = 2` cross-neuron non-zero holonomy (showing why E01's `m = 1` vanishing breaks);
    - Quadratic `σ_c(z) = z + (c/2) z²` orthogonal specialization trichotomy (`c = 0 → 0`,
      `c = 1 → +2 > 0` repulsion, `c = -1 → -2 < 0` merging);
@@ -91,7 +91,7 @@ theorem twoLayer_mem_vertSpace_iff {m d N : ℕ} (σ : ℝ → ℝ)
     rw [← hall α]
     refine Finset.sum_congr rfl fun j _ => by ring
 
-/-- **F02 Theorem 1 (Multi-Neuron `S⁻` Cross-Neuron vs. Curvature Decomposition)**:
+/-- **A02 Theorem 1 (Multi-Neuron `S⁻` Cross-Neuron vs. Curvature Decomposition)**:
 For ANY width `m ≥ 1` and ANY vertical vector `v ∈ V_θ`, `⟪v, S_θ⁻(u, w)⟫` decomposes
 identically into the inter-neuron `σ`–`σ'` cross term plus the intra-neuron `σ''` curvature term.
 Unlike `m = 1` (E01), the cross term survives at `m ≥ 2` even when `σ'' ≡ 0`. -/
@@ -160,7 +160,7 @@ noncomputable def splitModeVec {m d : ℕ} (j₁ j₂ : Fin m) (a₁ a₂ : ℝ)
   twoLayerVec (fun _ => 0)
     (fun j k => if j = j₁ then h k / a₁ else if j = j₂ then -(h k / a₂) else 0)
 
-/-- **F02 Theorem 2 (Twin-Neuron Splitting Mode Holonomy)**:
+/-- **A02 Theorem 2 (Twin-Neuron Splitting Mode Holonomy)**:
 When two neurons `j₁ ≠ j₂` share the same input weight (`w_{j₁} = w_{j₂}`) with nonzero readouts
 `a₁, a₂`, the antisymmetric splitting vector `splitModeVec j₁ j₂ a₁ a₂ h` lies in `V_θ`, and its
 holonomy pairing `⟪v, S_θ⁻(u, w)⟫` equals
@@ -289,7 +289,7 @@ theorem twin_neuron_splitting_mode_holonomy {m d N : ℕ} (σ : ℝ → ℝ)
 
 /-! ### 2. Twin-Neuron Invariant Submanifold & Competition / Specialization Bifurcation -/
 
-/-- **F02 Theorem 3 (Twin-Neuron Tangent-Invariant Width-Collapse Submanifold)**:
+/-- **A02 Theorem 3 (Twin-Neuron Tangent-Invariant Width-Collapse Submanifold)**:
 Whenever two neurons `j₁, j₂` are identical (`a_{j₁} = a_{j₂}` and `w_{j₁} = w_{j₂}`), the
 horizontal gradient field `X_u(θ)` assigns them identical velocities for every costate `u`. -/
 theorem twin_neuron_horizField_eq {m d N : ℕ} (σ : ℝ → ℝ)
@@ -321,7 +321,7 @@ def twinPerturb {m d : ℕ} (j₁ j₂ : Fin m) (δa : ℝ) (δw : Fin d → ℝ
     (fun j => if j = j₁ then δa else if j = j₂ then -δa else 0)
     (fun j k => if j = j₁ then δw k else if j = j₂ then -δw k else 0)
 
-/-- **F02 Theorem 4 (Exact Competition / Feature-Specialization Bifurcation Law)**:
+/-- **A02 Theorem 4 (Exact Competition / Feature-Specialization Bifurcation Law)**:
 Linearizing the antisymmetric velocity difference
 `t ↦ (X_u(θ + t · δ)_{j₁} - X_u(θ + t · δ)_{j₂}) / 2` around a twin state (`a_{j₁} = a_{j₂} = a`,
 `w_{j₁} = w_{j₂} = w`) yields the exact symmetric competition operator:
@@ -542,7 +542,7 @@ theorem twin_neuron_competition_bifurcation {m d N : ℕ} (σ : ℝ → ℝ)
 def neuronBalance {m d : ℕ} (p : ℝ) (θ : TwoLayerParam m d) (j : Fin m) : ℝ :=
   p * θ (Sum.inl j) ^ 2 - ∑ k : Fin d, θ (Sum.inr (j, k)) ^ 2
 
-/-- **F02 Theorem 5 (Per-Neuron `p`-Homogeneous Balance Conservation)**:
+/-- **A02 Theorem 5 (Per-Neuron `p`-Homogeneous Balance Conservation)**:
 If activation `σ` satisfies Euler's `p`-homogeneity identity `z * σ'(z) = p * σ(z)` at all
 pre-activations of neuron `j` (e.g., `p = 1` for linear or ReLU on open active cones; `p = 2` for
 quadratic / Squared-ReLU), then along ANY horizontal gradient-flow trajectory `θ'(t) = X_{u(t)}(θ(t))`,
@@ -626,7 +626,7 @@ theorem homogeneous_neuron_balance_const_open {m d N : ℕ} (σ : ℝ → ℝ)
 
 /-! ### 4. Concrete `m = 2, d = 2` Witnesses -/
 
-/-- **F02 Concrete Witnesses (`m = 2, d = 2, N = 2`)**:
+/-- **A02 Concrete Witnesses (`m = 2, d = 2, N = 2`)**:
 1. **Linear `m = 2` Cross-Neuron Holonomy (`σ = id`, `a = (2, 1)`, `w₁ = w₂ = (1, 0)`)**:
    Even with `σ'' ≡ 0` and both readouts strictly nonzero, the splitting vector `v = (0, 0; (0, 1/2), (0, -1))`
    lies in `V_θ` and satisfies `⟪v, S⁻(e₀, e₁)⟫ = 1/4 ≠ 0` (proving `E01`'s `m = 1` vanishing
@@ -639,7 +639,7 @@ theorem homogeneous_neuron_balance_const_open {m d N : ℕ} (σ : ℝ → ℝ)
    - `c = -1` (concave): rate `= -2 < 0` (feature collapse / merging!).
 3. **Homogeneity Identities**: `p = 1` (`z * id'(z) = 1 * z`, active ReLU) and `p = 2`
    (`z * (z²)' = 2 * z²`, Squared-ReLU). -/
-theorem multiNeuron_f02_witnesses :
+theorem multiNeuron_a02_witnesses :
     -- Witness 1: m = 2 linear non-zero cross-neuron holonomy
     (let X1 : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
        ![WithLp.toLp 2 ![1, 0], WithLp.toLp 2 ![1, 1]]

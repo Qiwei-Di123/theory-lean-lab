@@ -2,9 +2,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import TheoryLab.NNSubRiemannian.E07OptimizerEquilibrium
 
 /-!
-# F04 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
+# O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 
-Formalizes Conjecture **F04** from `topics/01_nn_subriemannian/CONJECTURES.md`, extending
+Formalizes Conjecture **O01** from `topics/01_nn_subriemannian/CONJECTURES.md`, extending
 E04/E07 from memoryless SGDW and SignSGD to **stateful momentum** and **stateful EMA AdamW**:
 
 1. **Continuous Heavy-Ball / Damped Hamiltonian Momentum on Matrix Factorization `W₂ W₁`**:
@@ -35,7 +35,7 @@ E04/E07 from memoryless SGDW and SignSGD to **stateful momentum** and **stateful
      steady state while `m_n` locks onto the exact alternating cycle `±((1 - β₁)/(1 + β₁)) s`,
      strictly shrinking the effective AdamW step magnitude by **`(1 - β₁) / (1 + β₁) < 1`**
      compared to memoryless SignSGD (`β₁ = 0`)!
-4. **Concrete Witnesses (`momentum_adamw_f04_witnesses`)**:
+4. **Concrete Witnesses (`momentum_adamw_o01_witnesses`)**:
    - Heavy-Ball `β = 3/4` exact `2×` radius amplification;
    - Rotating EMA `β = 1/2, φ = π/2`: exact norm damping `1/5` and radial leakage `2/5 ≠ 0`;
    - Stateful AdamW `β₁ = 9/10`: exact noise attenuation `1/19` vs. `1` for memoryless SignSGD!
@@ -68,7 +68,7 @@ lemma noetherAngMom_skew {d_in r d_out R : Type*} [Fintype d_in] [Fintype d_out]
     Matrix.transpose_transpose]
   abel
 
-/-- **F04 Theorem 1a (Exact Damped Second-Order Imbalance ODE under Heavy-Ball Momentum)**:
+/-- **O01 Theorem 1a (Exact Damped Second-Order Imbalance ODE under Heavy-Ball Momentum)**:
 Along `Ẇ_k = V_k`, `m V̇₁ = W₂ᵀ U - γ V₁ - λ W₁`, `m V̇₂ = U W₁ᵀ - γ V₂ - λ W₂`,
 the loss costate `U` cancels identically and `C` satisfies the exact damped 2nd-order ODE
 `m C̈ + γ Ċ + 2 λ C = 2 m (V₁ V₁ᵀ - V₂ᵀ V₂)`! -/
@@ -184,7 +184,7 @@ theorem heavyBall_imbalance_second_order_ode
       smul_eq_mul] at hent hcancel ⊢
     linarith
 
-/-- **F04 Theorem 1b (Exact Noether `O(r)` Angular Momentum Decay Law)**:
+/-- **O01 Theorem 1b (Exact Noether `O(r)` Angular Momentum Decay Law)**:
 Under damped Heavy-Ball momentum (`m V̇₁ + γ V₁ = W₂ᵀ U - λ W₁`, `m V̇₂ + γ V₂ = U W₁ᵀ - λ W₂`),
 ALL loss terms `U(t)`, ALL weight decay terms `λ`, and ALL kinetic terms vanish identically from
 `d/dt noetherAngMom`: `m L̇_C = -γ L_C`! -/
@@ -312,7 +312,7 @@ theorem heavyBall_noether_angular_momentum_decay_open
 
 /-! ### 2. Heavy-Ball Rotational Equilibrium & Rotating-Tangent EMA Radial Leakage -/
 
-/-- **F04 Theorem 2a (Heavy-Ball Momentum Rotational Equilibrium Amplification)**:
+/-- **O01 Theorem 2a (Heavy-Ball Momentum Rotational Equilibrium Amplification)**:
 For steady-state unnormalized Heavy-Ball `v_* = g / (1 - β)` (`0 ≤ β < 1`) on a 0-homogeneous
 RMSNorm sphere (`‖g‖² = c / r²`, `⟨W, g⟩ = 0`), the exact equilibrium radius is
 `r_*(β) = (1 - β)^{-1/2} * rotEqRadius η lam c` (with strict restoring force on both sides)! -/
@@ -378,7 +378,7 @@ theorem heavyBall_rotational_equilibrium_exact
       mul_neg_of_pos_of_neg hfac_pos (by linarith)
     linarith
 
-/-- **F04 Theorem 2b (Rotating-Tangent EMA Momentum Damping & Radial Leakage)**:
+/-- **O01 Theorem 2b (Rotating-Tangent EMA Momentum Damping & Radial Leakage)**:
 On the 2D circle (`w = (r, 0)`, tangent gradient `g = (0, s)` rotating by angle `φ` per step),
 the exact steady-state EMA buffer `m_*` solving `m_* = β R(-φ) m_* + (1 - β) g` has:
 1. Exact radial component `m_rad = (1 - β) β sin φ / (1 - 2β cos φ + β²) * s` (strictly nonzero
@@ -434,7 +434,7 @@ def emaIter (β x₀ : ℝ) (g : ℕ → ℝ) : ℕ → ℝ
   | 0 => x₀
   | n + 1 => β * emaIter β x₀ g n + (1 - β) * g n
 
-/-- **F04 Theorem 3a (Stateful AdamW Constant-Gradient Exact Formula & Bias Correction)**:
+/-- **O01 Theorem 3a (Stateful AdamW Constant-Gradient Exact Formula & Bias Correction)**:
 Under constant gradient `g`, `emaIter β x₀ (fun _ => g) n = g + β^n (x₀ - g)` for ALL `n`.
 In particular, from zero init (`m₀ = v₀ = 0`), bias-corrected `m_n / (1 - β₁^n) = g` and
 `v_n / (1 - β₂^n) = g²` hold identically for EVERY step `n ≥ 1`! -/
@@ -457,7 +457,7 @@ theorem adamw_const_bias_corrected {β₁ β₂ g : ℝ} (hβ₁ : β₁ < 1) (h
   · field_simp [show (1 - β₁ ^ n) ≠ 0 by linarith]; ring
   · field_simp [show (1 - β₂ ^ n) ≠ 0 by linarith]; ring
 
-/-- **F04 Theorem 3b (Stateful AdamW Alternating-Noise Attenuation Law)**:
+/-- **O01 Theorem 3b (Stateful AdamW Alternating-Noise Attenuation Law)**:
 Under zero-mean alternating noise `g_n = (-1)^n * s` (`s > 0`, `0 ≤ β₁ < 1`):
 1. The second-moment EMA sees constant `g_n² = s²` (steady state `v_* = s²`, `√v_* = s`);
 2. The first-moment EMA has exact alternating steady-state orbit
@@ -502,13 +502,13 @@ theorem adamw_alternating_noise_attenuation {β₁ s : ℝ} (hβ₁0 : 0 ≤ β�
 
 /-! ### 4. Concrete Quantitative Witnesses -/
 
-/-- **F04 Concrete Witnesses**:
+/-- **O01 Concrete Witnesses**:
 1. Heavy-Ball `β = 3/4`: equilibrium radius doubles (`(1 - 3/4)^{-1/2} = 2`);
 2. Rotating-tangent EMA (`β = 1/2`, `φ = π/2`, `s = 1`): exact norm damping `1/5` and nonzero
    radial leakage `1/5` (breaking tangent orthogonality);
 3. Stateful AdamW (`β₁ = 9/10`): exact alternating-noise attenuation factor `1/19` vs. `1` for
    memoryless SignSGD (`β₁ = 0`). -/
-theorem momentum_adamw_f04_witnesses :
+theorem momentum_adamw_o01_witnesses :
     ((1 - (3 / 4 : ℝ)) ^ (-(1 / 2 : ℝ)) = 2) ∧
     (let β : ℝ := 1 / 2
      let D := 1 - 2 * β * Real.cos (Real.pi / 2) + β ^ 2

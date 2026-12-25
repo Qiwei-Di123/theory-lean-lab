@@ -2,9 +2,9 @@ import TheoryLab.NNSubRiemannian.SubmersionBase
 import TheoryLab.NNSubRiemannian.E08MuonGeometry
 
 /-!
-# F05 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
+# O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 
-Formalizes Conjecture **F05** from `topics/01_nn_subriemannian/CONJECTURES.md`, generalizing
+Formalizes Conjecture **O02** from `topics/01_nn_subriemannian/CONJECTURES.md`, generalizing
 `SubmersionBase.lean` from Euclidean gradient flow (`Δθ ∝ DΦ(θ)* u`) to arbitrary dual-norm
 steepest descent (`Δθ ∈ argmax_{‖v‖ ≤ 1} ⟪DΦ(θ)* u, v⟫`):
 
@@ -32,7 +32,7 @@ steepest descent (`Δθ ∈ argmax_{‖v‖ ≤ 1} ⟪DΦ(θ)* u, v⟫`):
      (`Δ_11 / Δ_00 = b / a = 1 / κ`), whereas Muon's polar step equalizes both singular modes
      (`Δ_11 / Δ_00 = 1`), boosting relative weak-mode progress by exact factor `κ = a / b` even
      at depth `L = 1`!
-4. **Concrete Witnesses (`finsler_muon_f05_witnesses`)**:
+4. **Concrete Witnesses (`finsler_muon_o02_witnesses`)**:
    - `2D` SignSGD (`g = (3, -4)`, `w = (4, 3)`): Euclidean rate `5` vs. `ℓ_1` rate `7` and nonzero
      radial leakage `⟪w, sign(g)⟫ = 1 ≠ 0` despite `⟪w, g⟫ = 0`;
    - `2×2` Muon (`G = diag(64, 1)`): nuclear rate `65` vs. Frobenius rate `√4097` and exact `64×`
@@ -57,7 +57,7 @@ structure IsDualPairing {E : Type*} [Inner ℝ E] (pNorm dNorm : E → ℝ) : Pr
 def IsSteepestDir {E : Type*} [Inner ℝ E] (pNorm dNorm : E → ℝ) (g Δ : E) : Prop :=
   pNorm Δ ≤ 1 ∧ inner ℝ g Δ = dNorm g
 
-/-- **F05 Theorem 1 (Non-Euclidean First-Order Descent Rate & Optimality)**:
+/-- **O02 Theorem 1 (Non-Euclidean First-Order Descent Rate & Optimality)**:
 For ANY differentiable map `Φ : E → F`, ANY dual-norm pairing `(pNorm, dNorm)`, and ANY steepest
 direction `Δ` for `g = horizField Φ u θ = DΦ(θ)* u`:
 1. Exact non-Euclidean NTK descent rate: `⟪u, DΦ(θ)[Δ]⟫ = dNorm (horizField Φ u θ)`;
@@ -80,7 +80,7 @@ theorem steepest_descent_first_order_rate
         mul_le_mul_of_nonneg_left hv (hpair.dNorm_nonneg _)
     _ = dNorm (horizField Φ u θ) := mul_one _
 
-/-- **F05 Theorem 2 (Euclidean Steepest Descent Has Zero Vertical Leakage)**:
+/-- **O02 Theorem 2 (Euclidean Steepest Descent Has Zero Vertical Leakage)**:
 Under Euclidean steepest descent `Δ = ‖g‖⁻¹ • g`, every vertical gauge vector `v₀ ∈ V_θ`
 remains strictly orthogonal to `Δ` (`⟪v₀, Δ⟫ = 0`). -/
 theorem euclidean_steepest_zero_vertical_leakage
@@ -95,7 +95,7 @@ theorem euclidean_steepest_zero_vertical_leakage
 
 /-! ### 2. The Three Canonical Deep-Learning Dual Pairings (`ℓ₂`, `ℓ_∞/ℓ_1`, Spectral/Nuclear) -/
 
-/-- **F05 Theorem 3a (Euclidean / Frobenius `ℓ₂ ↔ ℓ₂` Dual Pairing)**:
+/-- **O02 Theorem 3a (Euclidean / Frobenius `ℓ₂ ↔ ℓ₂` Dual Pairing)**:
 `(‖·‖, ‖·‖)` is an exact dual pairing on any real inner product space, attained by `Δ = ‖g‖⁻¹ • g`. -/
 theorem euclidean_dual_pairing_exact
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
@@ -117,7 +117,7 @@ noncomputable def lInfNorm {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) : ℝ :=
 def l1Norm {d : ℕ} (g : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ i : Fin d, |g i|
 
-/-- **F05 Theorem 3b (`ℓ_∞ ↔ ℓ_1` SignSGD / Ideal Adam Dual Pairing)**:
+/-- **O02 Theorem 3b (`ℓ_∞ ↔ ℓ_1` SignSGD / Ideal Adam Dual Pairing)**:
 `(lInfNorm, l1Norm)` is an exact dual pairing on `EuclideanSpace ℝ (Fin d)`, attained for EVERY
 `g` (including `g = 0`!) by `signVec g`! -/
 theorem linf_l1_dual_pairing_exact {d : ℕ} :
@@ -158,7 +158,7 @@ theorem linf_l1_dual_pairing_exact {d : ℕ} :
       · have h0 : g i = 0 := le_antisymm (not_lt.mp h1) (not_lt.mp h2)
         simp [h0]
 
-/-- **F05 Theorem 3c (Von Neumann / Polar-Spectral Trace Inequality — Muon Steepest Descent)**:
+/-- **O02 Theorem 3c (Von Neumann / Polar-Spectral Trace Inequality — Muon Steepest Descent)**:
 For ANY real `n × n` matrix `G` with right polar decomposition `G = P S` (`P ∈ O(n)`, `S` SPD):
 1. `SpecLe P 1` (`P` lies in the spectral unit ball);
 2. `⟨G, P⟩_F = tr(S) > 0` (nuclear norm attainment);
@@ -243,7 +243,7 @@ theorem frobInner_le_trace_of_isPolarDecomp_specLe {n : Type*} [Fintype n] [Deci
 
 /-! ### 3. Muon Artificial Conditioning Speedup vs. Euclidean GD (`L = 1`) -/
 
-/-- **F05 Theorem 4 (Muon Artificial Conditioning / Weak-Mode Speedup at Depth `L = 1`)**:
+/-- **O02 Theorem 4 (Muon Artificial Conditioning / Weak-Mode Speedup at Depth `L = 1`)**:
 For an ill-conditioned `2×2` gradient `G = diag(a, b)` (`a > b > 0`, condition number `κ = a / b > 1`):
 1. Its unique polar decomposition is `(P = I₂, S = diag(a, b))`, so Muon's steepest step is `I₂`
    with nuclear descent rate `a + b` (strictly `> √(a² + b²)`, the Euclidean descent rate!);
@@ -288,12 +288,12 @@ theorem muon_artificial_conditioning_speedup_2x2 {a b : ℝ} (ha : 0 < a) (hb : 
 
 /-! ### 4. Concrete Quantitative Witnesses -/
 
-/-- **F05 Concrete Witnesses**:
+/-- **O02 Concrete Witnesses**:
 1. `2D` SignSGD (`g = (3, -4)`, `w = (4, 3)`): `‖g‖₂ = 5`, `‖g‖₁ = 7 > 5`, `⟪w, g⟫ = 0`, yet
    `⟪w, signVec g⟫ = 1 ≠ 0` (exact radial leakage!);
 2. `2×2` Muon (`G = diag(64, 1)`): nuclear descent rate `65 > √4097` and exact `64×` weak-mode
    relative conditioning speedup! -/
-theorem finsler_muon_f05_witnesses :
+theorem finsler_muon_o02_witnesses :
     (let g : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![3, -4]
      let w : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![4, 3]
      ‖g‖ = 5 ∧ l1Norm g = 7 ∧ inner ℝ w g = 0 ∧ inner ℝ w (signVec g) = 1) ∧

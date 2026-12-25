@@ -31,10 +31,13 @@ import TheoryLab.NNSubRiemannian.E21ConeCurvatureAndArcsinh
 import TheoryLab.NNSubRiemannian.E22ArcsinhCurvatureAndScalarLimit
 import TheoryLab.NNSubRiemannian.E23GeneralSym2ArcsinhCurvature
 import TheoryLab.NNSubRiemannian.E24IndefTwinCone
-import TheoryLab.NNSubRiemannian.F01SoftmaxGeometry
-import TheoryLab.NNSubRiemannian.F02MultiNeuronCompetition
-import TheoryLab.NNSubRiemannian.F03DeepResidualChains
-import TheoryLab.NNSubRiemannian.F04MomentumAndAdamW
-import TheoryLab.NNSubRiemannian.F05NonEuclideanFinsler
-import TheoryLab.NNSubRiemannian.F06EdgeOfStability
-import TheoryLab.NNSubRiemannian.F07LongTimeDynamics
+-- Pillar 4: Nonlinear & Architecture Primitives (A)
+import TheoryLab.NNSubRiemannian.A01SoftmaxGeometry
+import TheoryLab.NNSubRiemannian.A02MultiNeuronCompetition
+import TheoryLab.NNSubRiemannian.A03DeepResidualChains
+-- Pillar 3: Stateful / Non-Euclidean Optimizers & Large-Step Stability (O)
+import TheoryLab.NNSubRiemannian.O01MomentumAndAdamW
+import TheoryLab.NNSubRiemannian.O02NonEuclideanFinsler
+import TheoryLab.NNSubRiemannian.O03EdgeOfStability
+-- Pillar 5: Long-Time Dynamics (D)
+import TheoryLab.NNSubRiemannian.D01LongTimeDynamics
