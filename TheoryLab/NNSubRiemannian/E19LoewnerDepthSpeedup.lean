@@ -722,7 +722,6 @@ theorem balancedNtkOp_eigen_diag {n : ℕ} (m : ℕ) {S Q : Matrix (Fin n) (Fin 
             rw [hQ2, Matrix.one_mul, Matrix.mul_one]
             simp only [← pow_mul]
   rw [hterm, Matrix.mul_diagonal, Matrix.diagonal_mul]
-  simp only [Nat.mul_comm _ 2]
   ring
 
 /-- Two-sided operator invertibility: `balancedNtkOp ∘ balancedMetricOp = id` and vice versa! -/
