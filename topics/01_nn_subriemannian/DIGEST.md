@@ -30,6 +30,15 @@
 | **E14** | 规范任意深度 `SPD(2)` `L` 次方根（IFT）、标量点 27 项 Codazzi 全零与无条件无镜像下降总定理 | 🟢 已验真 | `MATCHES` | `E14DeepSymRootAndScalar.lean` |
 | **E15** | 普适任意深度 `L ≥ 2`、任意维度 `SPD(n)`（`n ≥ 2`）处处无静态镜像下降总定理与全锥 `O(2)` 二分法 | 🟢 已验真 | `MATCHES` | `E15UniversalSpdNoMirror.lean` |
 | **E16** | 标量失衡 `L = 2`（`C = c I_n`）矩阵 Arcsinh 相变与全 `Sym(n)` 处处无静态镜像下降总定理 | 🟢 已验真 | `MATCHES` | `E16MatrixArcsinh.lean` |
+| **E17** | 对角 `L = 2` Arcsinh Q-势隐式偏置（`ℓ₂ ↔ ℓ₁` 相变）与矩阵 vs 谱势 `tanh δ / δ` 差距 | 🟢 已验真 | `MINOR_DIFF` | `E17DiagonalQPotential.lean` |
+| **E18** | 全深度 `L ≥ 2` Daleckii-Krein 旋转软化比 $\rho_L$、共轭深度对偶与 `L = 2` Arcsinh 完整分类 | 🟢 已验真 | `MATCHES` | `E18AllDepthDaleckiiKrein.lean` |
+| **E19** | 任意维度 `SPD(n)` / `Sym(n)` 全局 Loewner 软化夹逼与特征向量旋转加速比 | 🟢 已验真 | `MINOR_DIFF` | `E19LoewnerDepthSpeedup.lean` |
+| **E20** | 全 `Sym(n)` Arcsinh 尖锐夹逼、全局对齐时间加速比与深层网络谱锥精确截面曲率 | 🟢 已验真 | `MINOR_DIFF` | `E20ArcsinhAlignCurvature.lean` |
+| **E21** | 三维谱锥第一性原理黎曼张量、全深度曲率集中定律（$L^2-1$）与 `Sym(2)` Arcsinh 原点曲率 | 🟢 已验真 | `MINOR_DIFF` | `E21ConeCurvatureAndArcsinh.lean` |
+| **E22** | 不平衡 `Sym(2)` Arcsinh 负截面曲率与标量曲率变号相变 + `K_link(L, π/4⁻) = L²` 闭环 | 🟢 已验真 | `MINOR_DIFF` | `E22ArcsinhCurvatureAndScalarLimit.lean` |
+| **E23** | 完整 `Sym(2)` 不平衡 `L = 2` Arcsinh 黎曼张量、全局非标量负曲率定理与三相富特征极限 | 🟢 已验真 | `MINOR_DIFF` | `E23GeneralSym2ArcsinhCurvature.lean` |
+| **E24** | 双生不定 `Sym(2)` 翘曲锥、全深度 `-1/3` 反标量对偶与无穷深度 `cothScaled` 边界层孤子 | 🟢 已验真 | `MINOR_DIFF` | `E24IndefTwinCone.lean` |
+| **F01** | 【支柱 4.1】Softmax 信息几何、负熵镜像对偶、平纤维零和乐定理与 QK-Norm 防注意力坍缩下界 | 🟢 已验真 | `MINOR_DIFF` | `F01SoftmaxGeometry.lean` |
 
 ---
 
@@ -1310,3 +1319,38 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI run `51857766397` / job `160325371844` 全库 `738` 条定理/引理（访问 `48746` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；E24 全部 `15/15` 条公开定理/引理均在 CI 评论中逐字确认干净。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（所有核心定理零缩水，仅奇数深度限制、极限拆分与零点唯一性 3 项已诚实披露并全部在 **E25** 封口！）。
 - **下一步排队（E25）**：已写入 `CONJECTURES.md` —— **全深度（奇偶通吃 `L ≥ 1`）平衡不定矩阵拉回、无穷深度外层曲率塌缩（`1 + sec²(2φ)`）与孤子曲率直接收敛、精确平方和分解与唯一正零点 `s* ∈ (15/8, 19/10)`（`κ* ∈ (42.5, 44.8)`），以及 `L = 2` `E22`↔`E24` 严格桥接！**
+
+---
+
+## 2026-12-25 · F01 验真卡片：【支柱 4.1】Softmax 信息几何、负熵镜像对偶与 QK-Norm 防注意力坍缩定理
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**15 条公开主定理/引理 + 10 个定义，0 `sorry`、0 错误、0 警告、0 自定义公理**；本地 `lake build TheoryLab.NNSubRiemannian.F01SoftmaxGeometry` 2483/2483 jobs 一次绿灯通过，`check_integrity.py` 33 文件通过，`#print axioms` 全部 15/15 仅依赖 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/F01SoftmaxGeometry.lean`
+
+### 一句话白话
+**把 Transformer 里最核心的非线性模块 Softmax 彻底焊进了我们的几何地基，同时严格解释了“注意力坍缩 vs. QK-Norm 保命”这个真实大模型现象**：
+1. **Softmax 自己其实是个极其规矩的“平纤维镜像下降空间”**：它的雅可比 $J_p = \operatorname{diag}(p) - p p^\top$ 恰好是 Log-Sum-Exp 的 Hessian，在概率单纯形内部与负香农熵 $H_{\text{neg}}(p) = \sum p_i\ln p_i$ 的 Fisher-Rao 度量 $\operatorname{diag}(1/p_i)$ 严格互逆（和 `E15`/`E16` 矩阵连乘“绝不是镜像下降”形成鲜明对比！）；而且它的唯一隐藏纤维就是常数平移 $\operatorname{span}\{\mathbf{1}\}$，**单独看 Softmax 时垂直二阶耦合 $S = S^+ = S^- \equiv 0$ 恒为零**——它真正的非线性力量藏在**水平方向的三阶偏度张量（三阶中心矩 $\kappa_3$）**里！
+2. **注意力坍缩与 QK-Norm 温度锁定理**：只要最大 logit 比其他 token 高出间距 $\Delta$，非主注意力权重和整个雅可比迹都会以 $2(T-1)e^{-\Delta}$ **指数级死掉（梯度归零）**；反过来，只要加上 **QK-Norm** 把 Query/Key 范数锁在 $R_q, R_k$ 以内，每个注意力权重、雅可比迹和香农熵都自动获得**严格大于 0 的解析下界**（权重 $\ge m$，迹与香农熵 $\ge (T-1)m > 0$，其中 $m = (1 + (T-1)e^{2 R_q R_k/\tau})^{-1}$），从数学上彻底堵死了注意力坍缩！
+
+### 成立前提（与被 Lean 核查出的细节）
+1. **全维度通用、零多余前提**：
+   - `hasFDerivAt_softmaxEucl`、`contDiff_softmaxEucl`、`softmax_vertSpace_eq_span_ones`、`logSumExp_gradient_and_hessian`、`softmax_horizField_deriv_eq_pCum3`、`softmax_vertCoupling_eq_zero` 对**任意 token 数 $T \ge 1$** 和**任意 logit 向量 $z \in \mathbb{R}^T$** 无条件成立；
+   - `negEntropy_hessian_and_fisherRao_duality` 甚至被 Lean 发现**不需要** $\sum p_i = 1$，只需 $\forall i, p_i > 0$ 即可成立；
+   - `qknorm_temperature_lock_theorem` 只需 $T \ge 2$、$\tau > 0$、$\|q\| \le R_q$、$\|K_j\| \le R_k$（连 $R_k \ge 0$ 都自动蕴含，无需额外假设！）。
+2. **意外收获（精确平方和恒等式）**：
+   - 在证 $\|J_p\|_F^2 \le \operatorname{tr}(J_p) = 1 - \|p\|_2^2$ 时，完全绕开特征值分解，得到了漂亮的精确平方和恒等式：
+     $$(1 - S_2) - \|J_p\|_F^2 = \sum_i p_i(1-p_i)^2 + \sum_i p_i(p_i - S_2)^2 \ge 0.$$
+3. **两处透明标注的 `MINOR_DIFF`**：
+   - (a) `qknorm_temperature_lock_theorem` 直接对一般范数有界向量 $q, K_j$（涵盖 $q = W_Q x_i, K_j = W_K x_j$ 与 QK-Norm $\|q\| = \|K_j\| = \sqrt{d}$）证明，未重复展开 E03 已形式化的双线性矩阵外层包装；
+   - (b) 具象见证 `softmax_f01_witnesses` 实例化了 3 组 $T = 2$ 实例（均匀、偏斜 $\ln 3$、QK-Norm 下界），未另列 $T = 3$ 数值表（但所有主定理均对任意 $T \ge 1$ 或 $T \ge 2$ 严格成立）。
+
+### 极简具体例子（`T = 2` 精确见证，`softmax_f01_witnesses`）
+1. **均匀注意力 $z = (0, 0)$**：$p = (\frac{1}{2}, \frac{1}{2})$，雅可比迹 $\operatorname{tr}(J_p) = \frac{1}{2}$（达到最大 $1 - 1/T$），三阶偏度 $\kappa_3(e_0, e_0, e_0) = \mathbf{0}$，香农熵 $H(p) = \ln 2$。
+2. **偏斜注意力 $z = (\ln 3, 0)$**：$p = (\frac{3}{4}, \frac{1}{4})$，雅可比迹降为 $\frac{3}{8}$，三阶偏度立刻跳出非零值 $\kappa_3(e_0, e_0, e_0) = \frac{3}{4}\cdot\frac{1}{4}\cdot(1 - \frac{3}{2}) = \mathbf{-\frac{3}{32} \neq 0}$！
+3. **QK-Norm 锁死下界（$T = 2, R_q = R_k = \tau = 1$）**：无论 $q, K_j$ 怎么对准，权重、雅可比迹和香农熵全部被严格托底在 **$(1 + e^2)^{-1} \approx 0.1192 > 0$** 以上，绝不会坍缩归零！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`F01SoftmaxGeometry.lean` **15 条公开主定理/引理**，0 `sorry`、0 错误、**0 警告**、0 自定义公理）：
+  - `softmaxEucl_add_smul_ones`、`hasFDerivAt_softmaxEucl`、`contDiff_softmaxEucl`、`inner_softmaxJac_eq_pCov`、`softmaxJac_symm_and_psd`、`softmax_vertSpace_eq_span_ones`、`softmax_horizField_and_ntk2`、`softmaxJac_trace_and_frob_bounds`、`logSumExp_gradient_and_hessian`、`negEntropy_hessian_and_fisherRao_duality`、`softmax_horizField_deriv_eq_pCum3`、`softmax_vertCoupling_eq_zero`、`softmax_collapse_exponential_bound`、`qknorm_temperature_lock_theorem`、`softmax_f01_witnesses`。
+- **Kernel 公理核查**：本地 `#print axioms` 逐条确认全部 15/15 条定理仅依赖 `[propext, Classical.choice, Quot.sound]`；`check_integrity.py` 通过（33 个 Lean 文件，0 `sorry`，0 自定义公理）。
+- **下一步排队**：**`F02`（支柱 4.2：多神经元非线性竞争与特征分化，$m \ge 2$）** → **`F03`（支柱 4.3：深层残差链 ResNet 传播与分支缩放律）**！
