@@ -298,7 +298,7 @@ theorem indefCone_all_depth_real_matrix_pullback (m : ℕ) {r φ : ℝ} (θ : �
           ext i j; fin_cases i <;> fin_cases j <;> simp [D, g]
         rw [show Q * (D ^ (m - (k.val + 1)) * Dneg * Qᵀ) = Q * (D ^ (m - (k.val + 1)) * Dneg) * Qᵀ by
               simp only [Matrix.mul_assoc],
-            hconj_mul, hmid, hmatD, hconj_mul]
+            hconj_mul, hmid, hmatD]
         exact (hconj_pow (D * D) (m - k.val)).symm
     have hPk : (prefixProd W k.val (Nat.le_of_lt k.isLt))ᵀ * prefixProd W k.val (Nat.le_of_lt k.isLt) = (S * S) ^ k.val := by
       rw [hpref k.val (by omega)]
