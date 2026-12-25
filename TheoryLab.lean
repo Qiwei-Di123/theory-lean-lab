@@ -32,3 +32,9 @@ import TheoryLab.NNSubRiemannian.E22ArcsinhCurvatureAndScalarLimit
 import TheoryLab.NNSubRiemannian.E23GeneralSym2ArcsinhCurvature
 import TheoryLab.NNSubRiemannian.E24IndefTwinCone
 import TheoryLab.NNSubRiemannian.F01SoftmaxGeometry
+import TheoryLab.NNSubRiemannian.F02MultiNeuronCompetition
+import TheoryLab.NNSubRiemannian.F03DeepResidualChains
+import TheoryLab.NNSubRiemannian.F04MomentumAndAdamW
+import TheoryLab.NNSubRiemannian.F05NonEuclideanFinsler
+import TheoryLab.NNSubRiemannian.F06EdgeOfStability
+import TheoryLab.NNSubRiemannian.F07LongTimeDynamics

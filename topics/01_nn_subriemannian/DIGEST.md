@@ -39,6 +39,12 @@
 | **E23** | 完整 `Sym(2)` 不平衡 `L = 2` Arcsinh 黎曼张量、全局非标量负曲率定理与三相富特征极限 | 🟢 已验真 | `MINOR_DIFF` | `E23GeneralSym2ArcsinhCurvature.lean` |
 | **E24** | 双生不定 `Sym(2)` 翘曲锥、全深度 `-1/3` 反标量对偶与无穷深度 `cothScaled` 边界层孤子 | 🟢 已验真 | `MINOR_DIFF` | `E24IndefTwinCone.lean` |
 | **F01** | 【支柱 4.1】Softmax 信息几何、负熵镜像对偶、平纤维零和乐定理与 QK-Norm 防注意力坍缩下界 | 🟢 已验真 | `MINOR_DIFF` | `F01SoftmaxGeometry.lean` |
+| **F02** | 【支柱 4.2】多神经元非线性竞争（`m ≥ 2`）、孪生分化分岔（`σ''` 主导）与 `p`-齐次单神经元平衡守恒 | 🟢 已验真 | `MINOR_DIFF` | `F02MultiNeuronCompetition.lean` |
+| **F03** | 【支柱 4.3】深层残差链（ResNet）：原点非退化 NTK、`α=1 / 1/√L / 1/L` 缩放三分法与平移残差平衡守恒 | 🟢 已验真 | `MINOR_DIFF` | `F03DeepResidualChains.lean` |
+| **F04** | 【支柱 3.1】重球动量（二阶失衡 ODE + 诺特角动量衰减 + 半径放大）与有状态 EMA AdamW 震荡噪声抑制 | 🟢 已验真 | `MINOR_DIFF` | `F04MomentumAndAdamW.lean` |
+| **F05** | 【支柱 3.2】非欧最速下降 / Finsler 统一框架（`ℓ₂` / `ℓ_∞` / 谱范数极分解对偶）与 Muon `κ` 倍弱模态加速 | 🟢 已验真 | `MINOR_DIFF` | `F05NonEuclideanFinsler.lean` |
+| **F06** | 【支柱 3.3】大步长稳定性边界（`2/η` 三分法）、双线性离散自平衡收缩与稳定边缘（EoS）有限步自稳定穿越 | 🟢 已验真 | `MINOR_DIFF` | `F06EdgeOfStability.lean` |
+| **F07** | 【支柱 5】长时动力学：鞍点逃逸阶梯时间尺度（`O(1)` vs `log` vs 幂律）与零损失纤维慢流形漂移（顿悟 Grokking） | 🟢 已验真 | `MINOR_DIFF` | `F07LongTimeDynamics.lean` |
 
 ---
 
@@ -1354,3 +1360,155 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `softmaxEucl_add_smul_ones`、`hasFDerivAt_softmaxEucl`、`contDiff_softmaxEucl`、`inner_softmaxJac_eq_pCov`、`softmaxJac_symm_and_psd`、`softmax_vertSpace_eq_span_ones`、`softmax_horizField_and_ntk2`、`softmaxJac_trace_and_frob_bounds`、`logSumExp_gradient_and_hessian`、`negEntropy_hessian_and_fisherRao_duality`、`softmax_horizField_deriv_eq_pCum3`、`softmax_vertCoupling_eq_zero`、`softmax_collapse_exponential_bound`、`qknorm_temperature_lock_theorem`、`softmax_f01_witnesses`。
 - **Kernel 公理核查**：本地 `#print axioms` 逐条确认全部 15/15 条定理仅依赖 `[propext, Classical.choice, Quot.sound]`；`check_integrity.py` 通过（33 个 Lean 文件，0 `sorry`，0 自定义公理）。
 - **下一步排队**：**`F02`（支柱 4.2：多神经元非线性竞争与特征分化，$m \ge 2$）** → **`F03`（支柱 4.3：深层残差链 ResNet 传播与分支缩放律）**！
+
+---
+
+## 2026-12-25 · F02 验真卡片：【支柱 4.2】多神经元非线性竞争、特征分化分岔与 `p`-齐次平衡守恒（`m ≥ 2`）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**8 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；全部 8/8 `#print axioms ⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/F02MultiNeuronCompetition.lean`
+
+### 一句话白话
+**把 E01 的单神经元模型真正升级成多神经元网络 $f_\theta(x)=\sum_{j=1}^m a_j \sigma(\langle w_j, x\rangle)$（$m \ge 2$），回答了一个核心问题：“两个长得几乎一样的神经元，训练时到底会各学各的（特征分化），还是抱团合并（宽度坍缩）？”**
+1. **和乐拆成两股力**：垂直纤维耦合 $S^-$ 精确裂成“神经元间交叉竞争（$\sigma$ 与 $\sigma'$ 互缠）”和“单神经元自身弯曲（激活二阶导 $\sigma''$）”两项——哪怕线性激活（$\sigma''=0$），只要 $m \ge 2$ 且读出权重不同，跨神经元交叉耦合立刻制造非零和乐！
+2. **孪生分岔定理（`twin_neuron_competition_bifurcation`）**：两个完全相同的孪生神经元永远同进同退（宽度坍缩不变子流形）；但只要给它们一个极小的反对称扰动 $(\delta a, \delta w)$，分裂速度的瞬间增长率精确等于 $2\delta a \langle g(u), \delta w\rangle + a \langle \delta w, H(u) \delta w\rangle$（其中 $H(u)$ 正比于 $\sigma''$）！沿着正交方向（$\delta a = 0, \delta w \perp g(u)$），**线性网络增长率为 0（既不分也不合），而激活弯曲 $\sigma''$ 的正负号 100% 决定它们是自发排斥分化（$>0$）还是塌缩合并（$<0$）！**
+3. **逐神经元 `p`-齐次平衡守恒**：只要激活满足 $z\sigma'(z)=p\sigma(z)$（覆盖 ReLU $p=1$ 和 Squared-ReLU $p=2$），就算多个神经元同时抢着拟合同一份数据，每个神经元自己的 $p\,a_j(t)^2 - \|w_j(t)\|^2$ 依然**单独精确守恒**！
+
+### 极简具体例子（`multiNeuron_f02_witnesses`）
+- 取 $m=2, d=2$、二次弯曲激活 $\sigma_c(z) = z + \frac{c}{2}z^2$：
+  - $c = 0$（线性）：正交分裂率为 **0**，但跨神经元和乐已有非零值 **-1**；
+  - $c = +1$（向上弯）：正交分裂率 **+2 > 0**（自发排斥，分化出不同特征！）；
+  - $c = -1$（向下弯）：正交分裂率 **-2 < 0**（互相吸引，合并成同一个神经元！）。
+
+### 审阅结论
+- **锁死了什么**：`twoLayer_mem_vertSpace_iff`、`multiNeuron_inner_vertCouplingMinus_decomp`、`twin_neuron_splitting_mode_holonomy`、`twin_neuron_horizField_eq`、`twin_neuron_competition_bifurcation`、`homogeneous_neuron_balance_hasDerivAt_zero`、`homogeneous_neuron_balance_const_open`、`multiNeuron_f02_witnesses`（8/8 标准公理）。
+- **透明说明（`MINOR_DIFF`）**：分岔定理给出的是孪生点处的精确一阶 Fréchet 线性化（不含全局非线性 ODE 存在性）；见证采用 $\sigma_c(z)=z+(c/2)z^2$ 而非重复展开 E03 已证的 SiLU 曲率。
+
+---
+
+## 2026-12-25 · F03 验真卡片：【支柱 4.3】深层残差链（ResNet）原点非退化 NTK、分支缩放三分法与平移平衡律
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**14 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；全部 14/14 `#print axioms ⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/F03DeepResidualChains.lean`
+
+### 一句话白话
+**从几何与动力学两面彻底解释了为什么加一条“抄近道（Skip Connection）” $h_{k+1}=h_k+\alpha f_k(h_k)$ 就能把百层深网从死锁里救出来，以及分支缩放系数 $\alpha$ 该怎么选：**
+1. **原点不再死机（`resNTK2_at_zero_vs_product`）**：纯连乘深网（E05）在零权重初始化 $W=0$ 时，只要深度 $L\ge 2$，梯度和 NTK 全为 **0**（完全推不动）；而残差网在 $W=0$ 时端到端等于单位阵 $I$，NTK 精确等于 **$L\alpha^2 \langle U, V\rangle_F$**，从第 0 步起就能满血训练！
+2. **分支缩放三分法（$\alpha=1$ vs $\alpha=1/\sqrt{L}$ vs $\alpha=1/L$）**：
+   - $\alpha = 1$：沿对齐方向按 $(1+c)^L$ **指数爆炸**；
+   - $\alpha = 1/\sqrt{L}$：在零点处对**任意深度 $L\ge 1$** 精确把初始 NTK 锁死在单位值 **$1$**（现代 GPT/Pre-Norm 初始化的理论依据）；
+   - $\alpha = 1/L$（Neural ODE / 均值场缩放）：对**任意实赋范空间上的非线性残差块**（只要 $\|f_k(x)\|\le M\|x\|+B$），全网信号范数被统一压死在 $e^M(\|h_0\|+B)$ 以内，对齐分支严格收敛到 $e^c I$，彻底驯服 `E21` 里纯深网的 $L^2-1$ 曲率爆炸！
+3. **残差打破原始平衡，改守恒“平移平衡”（`resImbalance_const_of_horizFlow_open`）**：线性残差网里原始 $W_j W_j^\top - W_{j+1}^\top W_{j+1}$ 不再守恒（被跳连项破坏），真正精确守恒的是**平移不平衡矩阵** $(I+\alpha W_j)(I+\alpha W_j)^\top - (I+\alpha W_{j+1})^\top(I+\alpha W_{j+1})$！
+
+### 极简具体例子（`resnet_f03_witnesses`）
+- 在 $L = 2, 3, 4$ 零初始化下：纯连乘 NTK 全为 **0**；残差网在 $\alpha=1$ 时为 `2, 3, 4`，$\alpha=1/\sqrt{L}$ 时恒为 **`1, 1, 1`**，$\alpha=1/L$ 时为 `1/2, 1/3, 1/4`；
+- 2 层标量残差网 $R_2=(1+w_1)(1+w_0)$ 在 $w_0=w_1=0, u=1$ 处：原始平衡度 $w_0^2-w_1^2$ 导数为 **$2 \neq 0$**（立刻破缺），而平移平衡度 $(1+w_0)^2-(1+w_1)^2$ 导数精确为 **0**！
+
+### 审阅结论
+- **锁死了什么**：14 条定理/引理（`resRealize_zero_eq_one`、`resRealize_adjoint`、`resNTK2_at_zero_vs_product`、`product_horizStep_zero_at_origin`、`resNTK2_sqrt_scaling_at_zero`、`nonlinear_resChain_ode_bound`、`resRealize_aligned`、`resnet_aligned_branch_trichotomy`、`resImbalance_expand`、`resImbalance_const_of_horizFlow_open`、`resnet_f03_witnesses` 等），全部 14/14 标准公理。
+- **透明说明（`MINOR_DIFF`）**：非线性 ODE 缩放定理直接给出任意赋范空间前向状态范数一致上界（比限定 $C^2$ 更强更通用）；深层畸变有界性通过对齐分支极限 $e^c$ 与原点 NTK 刻画，未单列残差度量的黎曼截面曲率计算。
+
+---
+
+## 2026-12-25 · F04 验真卡片：【支柱 3.1】重球动量（二阶失衡、诺特角动量衰减与半径放大）与有状态 EMA AdamW
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**10 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；全部 10/10 `#print axioms ⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/F04MomentumAndAdamW.lean`
+
+### 一句话白话
+**把 E07 的“无记忆优化器”升级成真正带历史记忆（动量 / EMA 缓冲区）的 Heavy-Ball 与 AdamW，结果直接撞出一条物理学级别的守恒律：**
+1. **重球动量在矩阵分解上的两条精确动力学定律**：
+   - 不平衡度 $C = W_1 W_1^\top - W_2^\top W_2$ 不再静止，而是服从精确的阻尼二阶振子方程 $m \ddot C + \gamma \dot C + 2\lambda C = 2m(V_1 V_1^\top - V_2^\top V_2)$（速度动能差会驱动失衡“过冲”！）；
+   - **意外大发现——精确诺特 $O(r)$ 角动量定律（`heavyBall_noether_angular_momentum_decay_open`）**：定义反对称矩阵 $L_C = (W_1 V_1^\top - V_1 W_1^\top) + (W_2^\top V_2 - V_2^\top W_2)$，无论损失函数 $U(t)$ 怎么乱跳、也不管权重衰减 $\lambda$ 多大，**损失项、权重衰减项、动能项全部恒等抵消**，只剩纯粹的阻尼指数衰减 $L_C(t) = e^{-(\gamma/m)(t-t_0)} L_C(t_0)$！
+2. **动量放大 RMSNorm 旋转平衡半径（`heavyBall_rotational_equilibrium_exact`）**：加上动量 $\beta \in [0, 1)$ 后，RMSNorm 权重的均衡半径精确放大为 $(1-\beta)^{-1/2} r_*^{\text{SGD}}$（例如 $\beta=3/4$ 时半径翻倍！）；如果梯度方向还在转圈，EMA 动量缓冲区必然漏出精确的径向分量 $\frac{(1-\beta)\beta\sin\varphi}{1-2\beta\cos\varphi+\beta^2} s \neq 0$，打破纯切向正交！
+3. **为什么有状态 AdamW 比无记忆 SignSGD 稳得多（`adamw_alternating_noise_attenuation`）**：面对零均值正负震荡噪声 $g_n = (-1)^n s$，SignSGD（$\beta_1=0$）每步照样满格乱跳（幅度 $1$），而带一阶动量的 AdamW 把稳态步长精确压低到 **$\frac{1-\beta_1}{1+\beta_1}$**（在常用 $\beta_1=0.9$ 时，噪声步长直接砍成 **$1/19$**！）。
+
+### 极简具体例子（`momentum_adamw_f04_witnesses`）
+- 重球动量 $\beta = 3/4$：RMSNorm 平衡半径放大因子 $(1-3/4)^{-1/2} = \mathbf{2}$；
+- 旋转切向 EMA（$\beta = 1/2, \varphi = \pi/2, s = 1$）：总平方范数压低到 **$1/5$**，同时漏出非零径向分量 **$1/5$**；
+- 有状态 AdamW（$\beta_1 = 9/10$）：交替震荡噪声衰减系数精确为 **$1/19$**（vs SignSGD 的 `1`）。
+
+### 审阅结论
+- **锁死了什么**：10 条公开定理（`noetherAngMom_skew`、`heavyBall_imbalance_second_order_ode`、`heavyBall_noether_angular_momentum_ode`、`heavyBall_noether_angular_momentum_decay_open`、`heavyBall_rotational_equilibrium_exact`、`ema_rotating_tangent_steady_state`、`adamw_const_ema_exact`、`adamw_const_bias_corrected`、`adamw_alternating_noise_attenuation`、`momentum_adamw_f04_witnesses`），全部 10/10 标准公理。
+- **透明说明（`MINOR_DIFF`）**：重球 RMSNorm 平衡采用固定切向稳态速度放大 $g/(1-\beta)$，旋转切向效应在 2D 圆周稳态定理中单独刻画；AdamW 检验了常梯度偏差修正与交替噪声的精确逐坐标递归，未覆盖一般高维非平稳随机过程。
+
+---
+
+## 2026-12-25 · F05 验真卡片：【支柱 3.2】非欧最速下降 / Finsler 统一框架与 Muon 弱模态加速定理
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**7 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；全部 7/7 `#print axioms ⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/F05NonEuclideanFinsler.lean`
+
+### 一句话白话
+**把 SGD、SignSGD/Adam 和 Muon 这三大看似毫不相干的优化器，统一装进同一张“不同尺子下的最速下降（Finsler 对偶）”大框架里：**
+1. **统一最速下降律（`steepest_descent_first_order_rate`）**：只要规定每步参数改变量不超过某把尺子的单位球（$\|\Delta\theta\| \le 1$），一阶最快降损方向的函数下降率**精确等于拉回梯度的对偶范数 $\|D\Phi^* u\|_*$**；且只有欧氏 $\ell_2$ 尺子天然保证零垂直泄漏，换别的尺子就可能产生垂直/径向泄漏。
+2. **三大优化器的精确对偶配对（全部从第一性原理证出）**：
+   - **SGD / Frobenius**：$\ell_2 \leftrightarrow \ell_2$（单位化方向 $g/\|g\|_2$）；
+   - **SignSGD / 理想 Adam**：$\ell_\infty \leftrightarrow \ell_1$（符号方向 $\operatorname{sign}(g)$，对偶速率 $\sum |g_i|$）；
+   - **Muon（von Neumann 极分解迹不等式，`frobInner_le_trace_of_isPolarDecomp_specLe`）**：直接从 E07 的实对称谱定理证出，对任意矩阵极分解 $G = P S$ 及任意谱范数 $\le 1$ 的步长 $V$，恒有 $\langle G, V\rangle_F \le \operatorname{tr}(S) = \langle G, P\rangle_F$——**严格锁死 Muon 的极因子 $P$ 就是谱范数球上的精确最速下降方向！**
+3. **Muon 的“人工条件数抹平”加速（`muon_artificial_conditioning_speedup_2x2`）**：面对病态 $2\times 2$ 梯度 $G=\operatorname{diag}(a, b)$（条件数 $\kappa = a/b > 1$），欧氏 GD 让弱模态步子缩水成强模态的 $1/\kappa$，而 Muon 强行把两个奇异值拉平到 $1:1$，**哪怕只有 1 层（$L=1$），弱模态的相对推进速度也立刻获得精确的 $\kappa = a/b$ 倍加速**（与 E19 的深层网络天然旋转加速遥相呼应！）。
+
+### 极简具体例子（`finsler_muon_f05_witnesses`）
+- 2D SignSGD：$g=(3, -4), w=(4, 3)$，虽然 $\langle w, g\rangle = 0$，但 $\ell_1$ 对偶下降率 $7 > 5 = \|g\|_2$，同时漏出非零径向内积 $\langle w, \operatorname{sign}(g)\rangle = \mathbf{1 \neq 0}$；
+- $2\times 2$ Muon：$G=\operatorname{diag}(64, 1)$，核范数降损率 $65 > \sqrt{4097}$，弱模态相对推进速度精确放大 **64 倍**！
+
+### 审阅结论
+- **锁死了什么**：7 条公开定理（`steepest_descent_first_order_rate`、`euclidean_steepest_zero_vertical_leakage`、`euclidean_dual_pairing_exact`、`linf_l1_dual_pairing_exact`、`frobInner_le_trace_of_isPolarDecomp_specLe`、`muon_artificial_conditioning_speedup_2x2`、`finsler_muon_f05_witnesses`），全部 7/7 标准公理。
+- **透明说明（`MINOR_DIFF`）**：极分解迹不等式覆盖可逆方阵 $G=PS$（$S$ 严格正定）；加速定理写在 $2\times 2$ 对角阵上（由 Frobenius 与谱范数的正交不变性，所有 $2\times 2$ SPD 矩阵均等价于该情形）。
+
+---
+
+## 2026-12-25 · F06 验真卡片：【支柱 3.3】大步长稳定性边界（`2/η`）与稳定边缘（EoS）有限步自稳定定理
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**6 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；全部 6/6 `#print axioms ⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/F06EdgeOfStability.lean`
+
+### 一句话白话
+**回答了深度学习里最著名的“稳定边缘（Edge of Stability）”之谜：为什么用比经典理论大得多的学习率 $\eta$ 训练时，网络不会直接炸飞，反而会在临界锐度 $2/\eta$ 附近来回弹跳并自己把自己压稳？**
+1. **经典二次型 `2/η` 精确三分法（`gd_quadratic_stability_trichotomy`）**：$\eta\lambda < 2$ 指数收敛归零；$\eta\lambda = 2$ 精确周期-2 震荡 $(-1)^n x_0$；$\eta\lambda > 2$ 指数爆炸发散。
+2. **双线性分解精确有限步恒等式（`bilinear_gd_exact_identities`）**：对 $L(a,b)=\frac{1}{2}(ab-y_*)^2$，一步离散 GD 不仅有精确锐度变化公式 $S'-S = \eta r(\eta r(a^2+b^2)-4ab)$，还藏着一条超干净的**离散失衡自收缩公式**：
+   $$a'^2 - b'^2 = (a^2 - b^2)(1 - \eta^2 r^2)!$$
+   （平衡态 $a=b$ 对任意大步长都精确保持，失衡态在 $0<|\eta r|<1$ 时每步自动变平衡！）
+3. **全局有限步自稳定穿越定理（`eos_self_stabilization_finite_crossing`）**：在耦合 EoS 范式 $L(x, s)=\frac{1}{2} s x^2$（$x$ 是震荡方向，$s$ 是局部锐度）上，只要 $s_n \ge 2/\eta$，震荡幅度 $|x_n|$ 绝不缩小，从而迫使锐度 $s_n$ 每步严格掉落至少 $\frac{\eta}{2}x_0^2$——因此无论初始锐度 $s_0$ 有多高，只要有任意微小扰动 $x_0\neq 0$，**必然在有限步 $N$ 内严格跌穿 $2/\eta$ 完成自稳定！**
+4. **无权重衰减 RMSNorm 的单调降锐度（`rmsnorm_gd_sharpness_strict_drop`）**：只要切向梯度非零，每步离散 GD 必然严格撑大 $\|W\|^2$，从而严格压低有效锐度 $c/\|W\|^2$！
+
+### 极简具体例子（`eos_f06_witnesses`）
+- 周期-2 震荡：$\eta=1, \lambda=2, x_0=1 \implies x_n = (-1)^n$；
+- 平衡双线性 2 步降锐度：$y_*=1, \eta=3/2$（临界值 $\eta\cdot 2y_*=3>2$），从 $a_0=b_0=9/10$（锐度 $1.62$）走 2 步后，净锐度严格下降 $S_2 < S_0$；
+- 耦合 EoS 穿越：$\eta=1, s_0=3>2, x_0=1$，**仅 2 步**锐度就从 $3 \to 5/2 \to \mathbf{1/2 < 2}$ 穿越进稳定区！
+
+### 审阅结论
+- **锁死了什么**：6 条公开定理/引理（`quadGDIter_closed`、`gd_quadratic_stability_trichotomy`、`bilinear_gd_exact_identities`、`eos_self_stabilization_finite_crossing`、`rmsnorm_gd_sharpness_strict_drop`、`eos_f06_witnesses`），全部 6/6 标准公理。
+- **透明说明（`MINOR_DIFF`）**：全局有限步穿越定理在耦合 2D 范式 $L(x,s)=\frac{1}{2}sx^2$ 上证出；双线性两层自稳定则通过精确单步代数恒等式 + 显式 2 步有理数见证锁死。
+
+---
+
+## 2026-12-25 · F07 验真卡片：【支柱 5】长时动力学：鞍点阶梯逃逸时间尺度与零损失纤维慢流形漂移（顿悟 Grokking）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**11 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；全部 11/11 `#print axioms ⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/F07LongTimeDynamics.lean`
+- **里程碑**：至此 **支柱 1–5 全部核心理论模块（`C01–C06`, `E01–E24`, `F01–F07`，共 39 个 Lean 文件）全部完成 Lean 4 零 `sorry` 验真闭环！**
+
+### 一句话白话
+**把前四个支柱的“瞬时速度和局部曲率”彻底升级成长时间全局轨迹，用两条硬定理同时装下了深度学习最著名的两大长时现象——“阶梯式分阶段学习（Staircase Learning）”与“先死记硬背、后突然泛化（顿悟 Grokking）”：**
+1. **深度决定鞍点平台长度（`depth1/2/Ge3` 三大定理）**：在平衡 $L$ 层网络 $\dot y = L y^{2-2/L}(y_*-y)$ 从极小初始化 $\varepsilon$ 爬到一半目标 $y_*/2$ 的过程中：
+   - **$L=1$（无平台）**：时间永远小于 **$\ln 2$**（$O(1)$，瞬间起飞）；
+   - **$L=2$（对数平台 + 精确阶梯分离）**：精确逻辑斯蒂解给出 $T_2 = \frac{1}{2y_*}\ln\frac{y_*-\varepsilon}{\varepsilon}$；当两个特征强度满足 $y_1 = 2 y_2$ 时，**大特征已经学完 50% 的那一刻，小特征还被死死压在 $O(\sqrt{\varepsilon})$ 几乎没动**——这就是为什么深度网络是一个台阶接一个台阶学会特征的！
+   - **$L\ge 3$（代数幂律长平台）**：对**任意 $C^1$ 解**，Lean 用中值定理夹出了相差不到 2 倍的精确双边上下界：
+     $$\frac{\varepsilon^{-(1-2/L)} - (y_*/2)^{-(1-2/L)}}{(L-2)y_*} \;<\; T \;<\; \frac{2\big(\varepsilon^{-(1-2/L)} - (y_*/2)^{-(1-2/L)}\big)}{(L-2)y_*}.$$
+     网络越深，小初始化时的鞍点平台越长、阶梯越陡峭！
+2. **零损失纤维上的慢流形漂移（顿悟 Grokking 的精确几何机制）**：
+   - **变分核范数下界（`variational_nuclear_norm_balance_bound`）**：在所有能完美拟合目标矩阵 $W_2 W_1 = P = Q S$ 的“零训练损失纤维”上，权重总平方范数恒满足精确配方法恒等式：
+     $$\|W_1\|_F^2 + \|W_2\|_F^2 = 2\operatorname{tr}(S) + \|W_1 - W_2^\top Q\|_F^2 \ge 2\|P\|_*,$$
+     等号成立**当且仅当** $W_1 = W_2^\top Q$（立即蕴含精确平衡 $C = 0$，即最简低秩解！）。
+   - **零损失纤维投影权重衰减流（`fiber_projected_wd_conservation_and_lyapunov`）**：一旦训练损失降到 0，微小权重衰减沿零损失纤维投影的精确方程是 $\dot W_1 = -\lambda C W_1,\; \dot W_2 = +\lambda W_2 C$——它**永久锁死 $W_2(t) W_1(t) \equiv P$（训练误差一直为 0，表面看似毫无进展！）**，背地里却以精确速率 $-\lambda\|C(t)\|_F^2 < 0$ 不断压榨权重范数！
+   - **精确全局收敛（`scalar_grokking_fiber_drift_exact`）**：单模态闭式解 $s(t) = 2p\frac{1+r_0 e^{-8\lambda p t}}{1-r_0 e^{-8\lambda p t}}$ 严格证明 $s(t)\to 2p$、$C(t)^2\to 0$ 以指数速率 $e^{-8\lambda p t}$ 漂向最简核范数解——训练误差早已为 0，但内部表征在漫长等待后终于滑进低秩泛化谷底！
+
+### 极简具体例子（`longTime_f07_witnesses`）
+- 深度 $L=3, y_*=2, \varepsilon = 1/1000$：幂律平台间隙 $\varepsilon^{-1/3}-1 = \mathbf{9}$，逃逸时间下界 $9/2 = 4.5$（对比 $L=1$ 上界 $\ln 2 \approx 0.69$）；
+- $2\times 2$ 零损失纤维见证：$W_1=\operatorname{diag}(2, 1/2), W_2=\operatorname{diag}(1/2, 2)$ 完美拟合 $W_2 W_1 = I_2$（核范数 $\operatorname{tr}(I_2)=2$），但权重范数高达 $17/2 > 4$，精确多余能量 $\|W_1 - W_2^\top I_2\|_F^2 = \mathbf{9/2}$；
+- 单模态顿悟漂移（$p=1, a=2, b=1/2 \Rightarrow s_0=17/4$）：初始过剩率 $r_0 = \mathbf{9/25}$，随后沿零损失双曲线以 $e^{-8\lambda t}$ 指数滑向平衡点 $a=b=1$！
+
+### 审阅结论
+- **锁死了什么**：11 条公开定理/引理（`depth1_exponential_no_plateau`、`depth2_logistic_exact_timescale`、`depth2_staircase_mode_separation`、`depthGe3_powerlaw_escape_bounds`、`frobNormSq_eq_sum/nonneg/eq_zero_iff`、`variational_nuclear_norm_balance_bound`、`fiber_projected_wd_conservation_and_lyapunov`、`scalar_grokking_fiber_drift_exact`、`longTime_f07_witnesses`），全部 11/11 标准公理。
+- **透明说明（`MINOR_DIFF`）**：$L\ge 3$ 逃逸界对任意满足 ODE 的 $C^1$ 轨迹成立（未单证 ODE 存在性）；矩阵核范数下界针对含极分解 $P=QS$（$S$ SPD）的 $n\times n$ 方阵，纤维投影 WD 守恒与 Lyapunov 定理对任意矩形 $m\times r\times n$ 成立，全局 $t\to\infty$ 收敛以单模态闭式解证出。
