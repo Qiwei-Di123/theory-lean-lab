@@ -984,3 +984,47 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：`check_integrity.py` 通过（24 个 Lean 文件，0 `sorry`，0 自定义公理）；从 CI run `51712381535` / job `159859352528` 完整日志逐条核对：**全部 37/37 条 E16 定理/引理（以及全库 567/567 条定理/引理）均仅依赖 `[propext, Classical.choice, Quot.sound]`**，零非标准公理。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（4 项目标全额兑现，最终总定理还免费从 `c > 0` 加强到了 `c ≠ 0`）。
 - **下一步排队（E17）**：已写入 `CONJECTURES.md` —— **对角 `L = 2` Arcsinh Q-势隐式偏置（`ℓ₂ ↔ ℓ₁` 相变与 Bregman KKT 唯一性）以及矩阵 vs 谱势的精确 Daleckii-Krein $\tanh\delta / \delta$ 差距定理！**
+
+
+---
+
+## 2026-12-25 · E17 验真卡片：对角 `L = 2` Arcsinh Q-势隐式偏置（`ℓ₂ ↔ ℓ₁` 相变）与矩阵 vs 谱势的精确 Daleckii-Krein `tanh δ / δ` 差距
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**34 条公开定理/引理、41 条总公开声明 0 `sorry`、0 错误、0 自定义公理**，仅 1 条无害未使用参数提示 `hR`；`lake build` 全库通过，E17 单文件仅 `18s`；`check_integrity.py` 25 文件通过；全库 **596/596** 条 `#print axioms` 全部仅依赖标准公理）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E17DiagonalQPotential.lean`（commit `a8d3218`，CI run `51728843293` / job `159912837141`）
+
+### 一句话白话
+**把两层标量失衡网络（`C = c I`）放到对角可交换世界时，梯度流真的严格等同于用 Woodworth 等人的 `Q_c` 势函数做镜像下降：初始化规模 `c` 从无穷大降到 `0⁺`，学到的插值解会连续地从稠密最小 `ℓ₂` 解滑向稀疏最小 `ℓ₁` 解；而一旦进入非对角矩阵世界（`E16`），特征值对角方向的刚度与 `Q_c` 完全一致，唯有旋转非对角方向精确地被乘上了一个永远严格小于 1 的阻尼因子 $\tanh\delta / \delta$——这就是矩阵分解处处成不了静态镜像下降的精确解析根源！**
+
+### 成立前提（以及被 Lean 逼出来的隐藏细节 / 审计说明）
+1. **归一化 Q-势的线性项修正（被 Lean 抓住的队列简写笔误）**：
+   - `CONJECTURES.md` 简写为 `arcsinhScalar c z - arcsinhScalar c 0`，但 `arcsinhScalar' c 0 = ½ log c ≠ 0`（当 `c ≠ 1`），漏掉线性项会导致既不偶也不在原点取极小。
+   - Lean 严格定义为 `qPot c x := arcsinhScalar c x - arcsinhScalar c 0 - arcsinhScalar' c 0 * x`（即 `arcsinhScalar c` 从 0 出发的 Bregman 散度），从而无条件得到 `qPot c 0 = 0`、`qPot' c 0 = 0`、`qPot' c x = ½ arsinh(2x/c)`、`qPot'' c x = 1/√(4x²+c²) > 0` 及全局偶性 `qPot c (-x) = qPot c x`。
+2. **Bregman KKT 唯一性与连续流桥接**：
+   - `bregman_kkt_unique_minimizer` 要求 `c > 0`、可行 `X p* = y` 与对偶证书 `∇ Q_c(p*) - ∇ Q_c(p₀) = Xᵀ ν`（`∈ row(X)`），导出精确 Bregman 勾股恒等式 `D(p, p₀) = D(p, p*) + D(p*, p₀)` 和全局唯一极小性。
+   - `diag2_flow_kkt_unique_minimizer` 把它直接接到任何 `d/dt arcsinhScalar' c (p t i) = (Xᵀ r(t)) i` 轨迹上。
+3. **审计评定 `MINOR_DIFF` 的 4 条透明说明**：
+   - (a) `qPot` 补上了队列简写缺失的 `- arcsinhScalar' c 0 * x` 线性项；
+   - (b) `qPot_strictConvex` 直接证明全局非捆绑严格凸不等式（数学等价于 `StrictConvexOn ℝ Set.univ (qPot c)`）；
+   - (c) `qPotVec_uniform_lazy_and_rich` 给出 `[-R, R]^d` 上显式非渐近一致误差上界（右端随 `c → ∞` / `c → 0⁺` 趋于 0），未额外包装 `TendstoUniformlyOn`；同时 `qPotVec_min_lazy_tendsto` 与 `qPotVec_min_rich_tendsto` **额外加强**证明了范数本身 `½‖p*(c)‖₂² → M₂` 和 `‖p*(c)‖₁ → M₁`，`sparse_vs_dense_2d_phase_transition` **额外加强**给出了定量稀疏速率 `p₀*(c) ≤ √(c/4)`；
+   - (d) 富特征区 `tanh δ / δ → 0` 在 E17 中证明了异号/奇异情况 `a · b ≤ 0`；同号 `a · b > 0` 实际上收敛到有限正常数 `tanh u / u ∈ (0, 1)`（即 Bures-Wasserstein vs. Von Neumann KL 比值），已排队在 **E18** 中彻底补齐！
+
+### 极简具体例子（2D 稀疏-稠密相变 + `c = 3` 勾股数差距！）
+1. **2D 欠定插值约束 $p_0 + 2 p_1 = 2$**：
+   - 最小 `ℓ₂`（懒惰区 $c \to \infty$）解是稠密的 $(\tfrac{2}{5}, \tfrac{4}{5})$；
+   - 最小 `ℓ₁`（富特征区 $c \to 0^+$）解是稀疏的 $(0, 1)$；
+   - E17 证明对任意有限 $c > 0$，唯一极小解严格稠密（$p_0^*(c) > 0, p_1^*(c) > 0$），满足精确双曲方程 $\frac{2 p_1}{c} = 2\frac{2 p_0}{c}\sqrt{(\frac{2 p_0}{c})^2 + 1}$，且有定量压缩界 $p_0^*(c) \le \sqrt{c/4}$（如 $c = 0.04$ 时第一个分量必 $\le 0.1$），当 $c \to \infty$ 收敛到 $(2/5, 4/5)$、当 $c \to 0^+$ 收敛到 $(0, 1)$！
+2. **矩阵 vs 谱势 `c = 3` 旋转软化算例**（$s_3(2) = s_3(-2) = 5$，$s_3(0) = 3$，且 $\operatorname{arsinh}(4/3) = \ln 3$）：
+   - 对角点 `diag(2, 0)`：矩阵旋转刚度 $(g_3)_{22} = \tfrac{1}{4}$，谱势 Daleckii-Krein 刚度 $\mathrm{DK} = \tfrac{\ln 3}{4} \approx 0.2747$，精确比值 $= \tfrac{1}{\ln 3} \approx 0.9102 < 1$！
+   - 各向同性 NTK 不定点 `diag(2, -2)`：矩阵旋转刚度 $(g_3)_{22} = \tfrac{1}{5} = 0.2$，谱势 Daleckii-Krein 刚度 $\mathrm{DK} = \tfrac{\ln 3}{4} \approx 0.2747$，精确比值 $= \tfrac{4}{5\ln 3} \approx 0.7282 < 1$！
+   - 当 $c \to 0^+$ 且 $a \cdot b \le 0$ 时，比值以 $O(1/\ln(4\max(|a|,|b|)/c)) \to 0$ 对数坍缩；当 $c \to \infty$ 时，比值 $\to 1$（懒惰区无缝和解）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E17DiagonalQPotential.lean` **34 条公开定理/引理**，共 41 条公开声明，0 `sorry`、0 错误、1 条无害未使用变量提示 `hR`、0 自定义公理，E17 构建仅 `18s`）：
+  1. Q-势严格凸性与 Bregman KKT 唯一性：`sinh_arsinhFun`, `cosh_arsinhFun`, `arsinhFun_zero/neg`, `qPot_zero`, `qPot'_zero`, `qPot'_eq_half_arsinh`, `qPot_eq_explicit`, `hasDerivAt_qPot/qPot'`, `qPot''_pos`, `qPot'_strictMono`, `qPot'_neg`, `qPot_neg`, `qPot_eq_abs`, `qPot_bregman_nonneg_and_eq_zero_iff`, `qPot_strictConvex`, `qPot_nonneg`, `qBregman_zero_right`, `bregman_kkt_unique_minimizer`, `diag2_flow_kkt_unique_minimizer`；
+  2. 懒惰 `ℓ₂` ↔ 富特征 `ℓ₁` 相变：`qPot_lazy_sandwich`, `qPot_rich_bounds`, `qPotVec_min_lazy_tendsto`, `qPotVec_uniform_lazy_and_rich`, `qPotVec_min_rich_tendsto`；
+  3. 2D 闭式稀疏-稠密相变见证：`sparse_vs_dense_2d_phase_transition`；
+  4. Daleckii-Krein `tanh δ / δ` 精确差距：`arcsinhG_diag_matches_qPot_hessian`, `tanh_div_bounds`, `arcsinhG_rot_eq_tanh_div_mul_dk`, `arcsinhG_rot_strictly_softer_than_dk`, `arcsinhG_rot_ratio_lazy_tendsto_one`, `arcsinhG_rot_ratio_rich_tendsto_zero`, `arcsinhG_dk_c3_witnesses`。
+- **Kernel 公理核查**：`check_integrity.py` 通过（25 个 Lean 文件，0 `sorry`，0 自定义公理）；解析 CI run `51728843293` / job `159912837141` 完整日志：**全部 34/34 条 E17 定理/引理（以及全库 596/596 条定理/引理）均仅依赖 `[propext, Classical.choice, Quot.sound]`**，零非标准公理。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（4 条细节如上透明标注，其中线性项补全与 `p₀*(c) ≤ √(c/4)`、范数收敛均比原表述更严谨或更强）。
+- **下一步排队（E18）**：已写入 `CONJECTURES.md` —— **全深度 `L ≥ 2` Daleckii-Krein 旋转软化比 $\rho_L(u) = \operatorname{sech}(u)\cdot\frac{\operatorname{sinhc}(2u/L)}{\operatorname{sinhc}((1-2/L)u)}$、共轭深度几何平均对偶 $\rho_L\cdot\rho_{2L/(L-2)} = \rho_4^2$、严格随深度递减定理，以及彻底补齐 E17 同号 `a·b > 0` 富特征极限！**
