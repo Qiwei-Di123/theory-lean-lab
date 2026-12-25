@@ -236,11 +236,11 @@ private lemma e22_sin_cos_pi_div_four_sub (ε : ℝ) :
   · rw [Real.sin_sub, Real.sin_pi_div_four, Real.cos_pi_div_four, hhalf]; field_simp [hs2]
   · rw [show 2 * (Real.pi / 4 - ε) = Real.pi / 2 - 2 * ε by ring, Real.cos_pi_div_two_sub]
 
+set_option maxHeartbeats 400000 in
 /-- **Direct Scalar-Boundary Curvature Limit (Closing E21 Minor Diff (a))**:
 For EVERY depth `L = m + 1 ≥ 1`, `linkCurv (coneWarp m) φ → L²` directly as `φ → (π/4)⁻`
 (without E20's scalar quotient). For every `L ≥ 3`, the exact curvature-concentration ratio
 `(linkCurv (coneWarp m) φ - 1) / (2 - 1) → L² - 1` directly! -/
-set_option maxHeartbeats 400000 in
 theorem cone_linkCurv_scalar_limit (m : ℕ) :
     let L : ℝ := ((m + 1 : ℕ) : ℝ)
     Filter.Tendsto (linkCurv (coneWarp m)) (nhdsWithin (Real.pi / 4) (Set.Iio (Real.pi / 4)))
@@ -529,7 +529,8 @@ theorem cone_linkCurv_scalar_limit (m : ℕ) :
         linarith [Real.sin_pos_of_pos_of_lt_pi hε0 (by linarith [Real.pi_pos])]
       exact sub_pos.mpr (pow_lt_pow_left₀ hba (le_of_lt (hb_pos ε hε.2)) (by omega))
     have hhne : h ε ≠ 0 := ne_of_gt (by positivity : 0 < (2 / L) * (s2 ε * q ε))
-    simp only [Kexpr]; field_simp [hεne, hhne]; ring
+    simp only [Kexpr, Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.div_apply, Pi.pow_apply]
+    field_simp [hεne, hhne]; ring
   -- Link `coneWarp m (π/4 - ε) = √(h ε)` and `linkCurv (coneWarp m) (π/4 - ε) = Kexpr ε`
   have hwarp_eq : ∀ ε ∈ Set.Ioo (0 : ℝ) (Real.pi / 4), coneWarp m (Real.pi / 4 - ε) = Real.sqrt (h ε) := by
     intro ε hε
@@ -1072,7 +1073,7 @@ private lemma e22_riemannDown_comp_orth {n : ℕ} {Q : Matrix (Fin n) (Fin n) �
             Finset.sum_comm
       _ = _ := Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
             Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
-              (by ring : ∀ a₁ b₁ c₁ d₁ e₁ : ℝ, b₁ * c₁ * d₁ * (a₁ * e₁) = a₁ * b₁ * c₁ * d₁ * e₁) _ _ _ _ _
+              ((fun _ _ _ _ _ => by ring) : ∀ a₁ b₁ c₁ d₁ e₁ : ℝ, b₁ * c₁ * d₁ * (a₁ * e₁) = a₁ * b₁ * c₁ * d₁ * e₁) _ _ _ _ _
   have hGam0 : ∀ r u v, christoffel gT KT r u v x =
       ∑ p, ∑ a, ∑ b, Q r p * Q a u * Q b v * christoffel g gInv p a b (Q.mulVec x) :=
     hGam_ev.self_of_nhds
@@ -1127,7 +1128,7 @@ private lemma e22_riemannDown_comp_orth {n : ℕ} {Q : Matrix (Fin n) (Fin n) �
       refine Finset.sum_equiv (Equiv.mk
         (fun x => ⟨x.2.1, x.2.2.1, x.1, x.2.2.2⟩) (fun x => ⟨x.2.2.1, x.1, x.2.1, x.2.2.2⟩)
         (fun _ => rfl) (fun _ => rfl)) (fun _ => by simp) (fun _ _ => by
-          dsimp only; exact (by ring : ∀ a₁ b₁ c₁ d₁ e₁ : ℝ, c₁ * a₁ * b₁ * d₁ * e₁ = a₁ * b₁ * c₁ * d₁ * e₁) _ _ _ _ _)
+          exact ((fun _ _ _ _ _ => by ring) : ∀ a₁ b₁ c₁ d₁ e₁ : ℝ, c₁ * a₁ * b₁ * d₁ * e₁ = a₁ * b₁ * c₁ * d₁ * e₁) _ _ _ _ _)
     have hsw1 : ∑ δ, ∑ p, ∑ a, ∑ b,
         Q δ i * Q r p * Q a j * Q b k * partDeriv δ (christoffel g gInv p a b) (Q.mulVec x) =
         ∑ p, ∑ α, ∑ β, ∑ γ,
@@ -1136,7 +1137,7 @@ private lemma e22_riemannDown_comp_orth {n : ℕ} {Q : Matrix (Fin n) (Fin n) �
       refine Finset.sum_equiv (Equiv.mk
         (fun x => ⟨x.2.1, x.1, x.2.2.1, x.2.2.2⟩) (fun x => ⟨x.2.1, x.1, x.2.2.1, x.2.2.2⟩)
         (fun _ => rfl) (fun _ => rfl)) (fun _ => by simp) (fun _ _ => by
-          dsimp only; exact (by ring : ∀ a₁ b₁ c₁ d₁ e₁ : ℝ, b₁ * a₁ * c₁ * d₁ * e₁ = a₁ * b₁ * c₁ * d₁ * e₁) _ _ _ _ _)
+          exact ((fun _ _ _ _ _ => by ring) : ∀ a₁ b₁ c₁ d₁ e₁ : ℝ, b₁ * a₁ * c₁ * d₁ * e₁ = a₁ * b₁ * c₁ * d₁ * e₁) _ _ _ _ _)
     have hsw3 : ∑ p, ∑ α, ∑ β, ∑ γ,
         Q r p * Q α j * Q β i * Q γ k *
           ∑ s, christoffel g gInv s β γ (Q.mulVec x) * christoffel g gInv p α s (Q.mulVec x) =
@@ -1147,13 +1148,13 @@ private lemma e22_riemannDown_comp_orth {n : ℕ} {Q : Matrix (Fin n) (Fin n) �
       refine Finset.sum_equiv (Equiv.mk
         (fun x => ⟨x.1, x.2.2.1, x.2.1, x.2.2.2⟩) (fun x => ⟨x.1, x.2.2.1, x.2.1, x.2.2.2⟩)
         (fun _ => rfl) (fun _ => rfl)) (fun _ => by simp) (fun _ _ => by
-          dsimp only; exact (by ring : ∀ a₁ b₁ c₁ d₁ e₁ : ℝ, a₁ * c₁ * b₁ * d₁ * e₁ = a₁ * b₁ * c₁ * d₁ * e₁) _ _ _ _ _)
+          exact ((fun _ _ _ _ _ => by ring) : ∀ a₁ b₁ c₁ d₁ e₁ : ℝ, a₁ * c₁ * b₁ * d₁ * e₁ = a₁ * b₁ * c₁ * d₁ * e₁) _ _ _ _ _)
     rw [hsw1, hsw2, hsw3]
     simp_rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun α _ =>
       Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun γ _ => by
         rw [Finset.sum_sub_distrib]
-        exact (by ring : ∀ q₁ a₁ b₁ c₁ d₁ : ℝ, q₁ * a₁ - q₁ * b₁ + (q₁ * c₁ - q₁ * d₁) = q₁ * (a₁ - b₁ + (c₁ - d₁))) _ _ _ _ _
+        exact ((fun _ _ _ _ _ => by ring) : ∀ q₁ a₁ b₁ c₁ d₁ : ℝ, q₁ * a₁ - q₁ * b₁ + (q₁ * c₁ - q₁ * d₁) = q₁ * (a₁ - b₁ + (c₁ - d₁))) _ _ _ _ _
   unfold riemannDown riemannDownForm
   simp_rw [hgT_ent, hRup, hQ_vec, Finset.sum_mul, Finset.mul_sum]
   have hre2 : ∀ (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → ℝ),
@@ -1177,7 +1178,6 @@ private lemma e22_riemannDown_comp_orth {n : ℕ} {Q : Matrix (Fin n) (Fin n) �
   simp only [hsum_r, hQ_orth, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq,
     Finset.mem_univ, ↓reduceIte]
   rw [hQ_entry l p1, riemannDown, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun q1 _ => by ring
 
 /-! ### 3. Orthonormal Trace/Gap/Rotation Basis & Global Diagonal Flatness -/
 
@@ -1257,6 +1257,22 @@ private lemma e22_arcsinhK_entry {c : ℝ} (hc : 0 < c) (z : EuclideanSpace ℝ 
   · change _ = M 0 1 / Real.sqrt 2; rw [hE2, hE1]; simp [hMsym]; field_simp [hs2]; ring
   · change _ = (M 0 0 + M 1 1) / 2; rw [hE2]; simp [hMsym]; field_simp [hs2]; rw [hs2_sq]; ring
 
+private lemma e22_ortho_conj_sym2 (a00 a11 a01 : ℝ) :
+    orthoMatQ * Matrix.of ![![a00, 0, a01 / Real.sqrt 2],
+                            ![0, a11, a01 / Real.sqrt 2],
+                            ![a01 / Real.sqrt 2, a01 / Real.sqrt 2, (a00 + a11) / 2]] * orthoMatQ =
+    Matrix.of ![![(a00 + a11) / 2, (a00 - a11) / 2, a01],
+                ![(a00 - a11) / 2, (a00 + a11) / 2, 0],
+                ![a01, 0, (a00 + a11) / 2]] := by
+  have hs2 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2))
+  have hs2_sq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  ext r s; fin_cases r <;> fin_cases s <;>
+    simp only [orthoMatQ, Matrix.mul_apply, Fin.sum_univ_three,
+      Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons,
+      mul_zero, zero_mul, add_zero, zero_add, mul_one, one_mul, mul_neg, neg_mul] <;>
+    (field_simp [hs2]; try rw [hs2_sq]; ring)
+
 lemma arcsinhOrthoK_eq_explicit {c : ℝ} (hc : 0 < c) (x : Fin 3 → ℝ) :
     let M := orthoM c x
     let k00 := (M 0 0 + M 1 1) / 2
@@ -1264,25 +1280,15 @@ lemma arcsinhOrthoK_eq_explicit {c : ℝ} (hc : 0 < c) (x : Fin 3 → ℝ) :
     let k02 := M 0 1
     arcsinhOrthoK c x = Matrix.of ![![k00, k01, k02], ![k01, k00, 0], ![k02, 0, k00]] := by
   intro M k00 k01 k02
-  have hs2 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2))
-  have hs2_sq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-  have hK_ent : ∀ r s : Fin 3,
-      arcsinhK c (WithLp.toLp 2 (orthoMatQ.mulVec x)) r s =
-        match r.val, s.val with
-        | 0, 0 => M 0 0 | 1, 1 => M 1 1
-        | 0, 2 => M 0 1 / Real.sqrt 2 | 2, 0 => M 0 1 / Real.sqrt 2
-        | 1, 2 => M 0 1 / Real.sqrt 2 | 2, 1 => M 0 1 / Real.sqrt 2
-        | 2, 2 => (M 0 0 + M 1 1) / 2 | _, _ => 0 :=
-    e22_arcsinhK_entry hc (WithLp.toLp 2 (orthoMatQ.mulVec x))
-  ext r s; fin_cases r <;> fin_cases s <;>
-    simp only [arcsinhOrthoK, orthoMatQ, Matrix.mul_apply, Fin.sum_univ_three,
-      Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.head_cons, Matrix.tail_cons, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-      Fin.val_zero, Fin.val_one, Fin.val_two, hK_ent, k00, k01, k02,
-      mul_zero, zero_mul, add_zero, zero_add, mul_one, one_mul, mul_neg, neg_mul]
-  all_goals try field_simp [hs2]
-  all_goals try simp only [hs2_sq]
-  all_goals ring
+  have hK_mat : arcsinhK c (WithLp.toLp 2 (orthoMatQ.mulVec x)) =
+      Matrix.of ![![M 0 0, 0, M 0 1 / Real.sqrt 2],
+                  ![0, M 1 1, M 0 1 / Real.sqrt 2],
+                  ![M 0 1 / Real.sqrt 2, M 0 1 / Real.sqrt 2, (M 0 0 + M 1 1) / 2]] := by
+    ext r s; rw [e22_arcsinhK_entry hc]
+    fin_cases r <;> fin_cases s <;> rfl
+  unfold arcsinhOrthoK
+  rw [hK_mat]
+  exact e22_ortho_conj_sym2 (M 0 0) (M 1 1) (M 0 1)
 
 private lemma e22_sym2Mat_sqShift2_ortho (c : ℝ) (x : Fin 3 → ℝ) :
     sym2Mat (sqShift2 c (WithLp.toLp 2 (orthoMatQ.mulVec x))) = orthoA c x := by
@@ -1634,7 +1640,7 @@ private lemma e22_orthoK_and_G_c2_at {c : ℝ} (hc : 0 < c) {x₀ : Fin 3 → �
       _ = inv3 (arcsinhOrthoK c y) * (arcsinhOrthoK c y * arcsinhOrthoG c y) := Matrix.mul_assoc _ _ _
       _ = inv3 (arcsinhOrthoK c y) := by rw [(hinv_all y).2, Matrix.mul_one]
   have hdetK0 : det3 (arcsinhOrthoK c x₀) = s ^ 3 := by
-    rw [hK0]; simp [det3, Matrix.smul_apply, Matrix.one_apply]; ring
+    rw [hK0]; simp [det3, Matrix.smul_apply]; ring
   have hG_c2 : ∀ r q, ContDiffAt ℝ 2 (fun y => arcsinhOrthoG c y r q) x₀ := by
     have hdet_c2 : ContDiffAt ℝ 2 (fun y => det3 (arcsinhOrthoK c y)) x₀ := by
       unfold det3
@@ -1883,15 +1889,20 @@ theorem arcsinhG_diag_plane_flat {c : ℝ} (hc : 0 < c) (a b : ℝ) :
       ext i j; fin_cases i <;> fin_cases j <;> simp [S, Matrix.mul_apply, Fin.sum_univ_three]
     have hK_conj : K ![p, q, -t] = S * K ![p, q, t] * S := by
       rcases hM_parity ![p, q, t] with ⟨h00, h11, h01⟩
-      dsimp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons] at h00 h11 h01
+      have h00' : arcsinhM c (WithLp.toLp 2 ![p, q, -t]) 0 0 =
+          arcsinhM c (WithLp.toLp 2 ![p, q, t]) 0 0 := by simpa using h00
+      have h11' : arcsinhM c (WithLp.toLp 2 ![p, q, -t]) 1 1 =
+          arcsinhM c (WithLp.toLp 2 ![p, q, t]) 1 1 := by simpa using h11
+      have h01' : arcsinhM c (WithLp.toLp 2 ![p, q, -t]) 0 1 =
+          -arcsinhM c (WithLp.toLp 2 ![p, q, t]) 0 1 := by simpa using h01
       ext i j; fin_cases i <;> fin_cases j <;>
-        simp only [S, Matrix.mul_apply, Fin.sum_univ_three, hK_ent,
+        simp only [S, Matrix.mul_apply, Fin.sum_univ_three,
           Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.head_cons, Matrix.tail_cons, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-          Fin.val_zero, Fin.val_one, Fin.val_two,
-          mul_zero, zero_mul, add_zero, zero_add, mul_one, one_mul, mul_neg, neg_mul, neg_neg,
-          h00, h11, h01] <;>
+          Matrix.head_cons, Matrix.tail_cons,
+          mul_zero, zero_mul, add_zero, zero_add, mul_one, one_mul, mul_neg, neg_mul, neg_neg] <;>
+        rw [hK_ent, hK_ent] <;>
+        dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
+        simp only [h00', h11', h01'] <;>
         ring
     have hg_conj : g ![p, q, -t] = S * g ![p, q, t] * S := by
       have hmul : (S * g ![p, q, t] * S) * K ![p, q, -t] = 1 := by
@@ -2170,8 +2181,7 @@ theorem arcsinhG_scalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
     ext k; fin_cases k <;> simp [orthoMatQ, x0, x, Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;>
       field_simp [hs2]
   have hs_eq : Real.sqrt (2 * (x0 0 ^ 2 + x0 1 ^ 2) + c ^ 2) = s := by
-    simp only [x0, s, arcsinhScale, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-      Matrix.tail_cons]; congr 1; nlinarith [hs2_sq]
+    simp only [x0, s, arcsinhScale, Matrix.cons_val_zero, Matrix.cons_val_one]; congr 1; nlinarith [hs2_sq]
   have hs_pos : 0 < s := arcsinhScale_pos hc a
   have hs_ne : s ≠ 0 := ne_of_gt hs_pos
   have hs_sq : s ^ 2 = 4 * a ^ 2 + c ^ 2 := arcsinhScale_sq c a
@@ -2223,7 +2233,7 @@ theorem arcsinhG_scalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
     rw [e22_orthoA_d2 c x0 i j a' b', Fin.sum_univ_two]; simp only [hM1_val]
     fin_cases i <;> fin_cases j <;> fin_cases a' <;> fin_cases b' <;>
       dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
-      (first | ring | (field_simp [hs_ne]; ring_nf; simp only [hs2_sq, hs_sq]; ring))
+      (first | ring | (simp only [← inv_pow, inv_eq_one_div]; field_simp [hs_ne]; ring_nf; simp only [hs2_sq, hs_sq]; ring))
   have hK_d1 : ∀ i r q, partDeriv i (fun y => arcsinhOrthoK c y r q) x0 =
       match i.val, r.val, q.val with
       | 0, 0, 0 => 2 * Real.sqrt 2 * a / s | 0, 1, 1 => 2 * Real.sqrt 2 * a / s
@@ -2371,8 +2381,7 @@ theorem arcsinhG_antiscalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
     ext k; fin_cases k <;> simp [orthoMatQ, x0, x, Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;>
       field_simp [hs2]
   have hs_eq : Real.sqrt (2 * (x0 0 ^ 2 + x0 1 ^ 2) + c ^ 2) = s := by
-    simp only [x0, s, arcsinhScale, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-      Matrix.tail_cons]; congr 1; nlinarith [hs2_sq]
+    simp only [x0, s, arcsinhScale, Matrix.cons_val_zero, Matrix.cons_val_one]; congr 1; nlinarith [hs2_sq]
   have hs_pos : 0 < s := arcsinhScale_pos hc a
   have hs_ne : s ≠ 0 := ne_of_gt hs_pos
   have hs_sq : s ^ 2 = 4 * a ^ 2 + c ^ 2 := arcsinhScale_sq c a
@@ -2407,7 +2416,7 @@ theorem arcsinhG_antiscalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
     fin_cases i <;> fin_cases a' <;> fin_cases b' <;>
       dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
       simp only [x0, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons, add_zero, zero_add, zero_sub, mul_zero] <;>
+        Matrix.head_cons, Matrix.tail_cons, zero_add, zero_sub, mul_zero] <;>
       (first | ring | (field_simp [hs_ne]; ring))
   have hM2_val : ∀ i j a' b', M2 i j a' b' =
       match i.val, j.val, a'.val, b'.val with
@@ -2423,7 +2432,7 @@ theorem arcsinhG_antiscalar_line_curvature {c : ℝ} (hc : 0 < c) (a : ℝ) :
     rw [e22_orthoA_d2 c x0 i j a' b', Fin.sum_univ_two]; simp only [hM1_val]
     fin_cases i <;> fin_cases j <;> fin_cases a' <;> fin_cases b' <;>
       dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
-      (first | ring | (field_simp [hs_ne]; ring_nf; simp only [hs2_sq, hs_sq]; ring))
+      (first | ring | (simp only [← inv_pow, inv_eq_one_div]; field_simp [hs_ne]; ring_nf; simp only [hs2_sq, hs_sq]; ring))
   have hK_d1 : ∀ i r q, partDeriv i (fun y => arcsinhOrthoK c y r q) x0 =
       match i.val, r.val, q.val with
       | 0, 0, 1 => 2 * Real.sqrt 2 * a / s | 0, 1, 0 => 2 * Real.sqrt 2 * a / s
@@ -2744,7 +2753,8 @@ theorem arcsinh_traceless_slice_curvature_and_gauss_bonnet {c : ℝ} (hc : 0 < c
       change _ = 2 * c ^ 2 / sf y ^ 3
       field_simp [hs_ne, hu_ne]
       have huf_def : uf y = 2 * (y 0 ^ 2 + y 1 ^ 2) + c ^ 2 := rfl
-      rw [show sf y ^ 4 = (sf y ^ 2) ^ 2 by ring, hsf_sq y, huf_def]; ring
+      rw [show Real.sqrt (2 * (y 0 ^ 2 + y 1 ^ 2) + c ^ 2) = sf y from rfl]
+      ring_nf; rw [show sf y ^ 4 = (sf y ^ 2) ^ 2 by ring, hsf_sq y, huf_def]; ring
     exact ⟨hKval, by rw [hKval]; positivity⟩
   have hint : ∀ R : ℝ,
       ∫ r in (0 : ℝ)..R,
