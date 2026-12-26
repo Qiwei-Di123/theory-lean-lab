@@ -556,7 +556,10 @@ theorem nonlinearClosure_m05_witnesses :
   · intro W a X σ₁
     have hC : nlImbalance a W = 0 := by
       ext i j; fin_cases i <;> fin_cases j <;>
-        simp [nlImbalance, Matrix.transpose_apply, W, a]
+        (unfold nlImbalance
+         rw [Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_two, Matrix.zero_apply]
+         simp only [Matrix.transpose_apply, Matrix.of_apply, W, a]
+         norm_num)
     have hlin := nonlinear_nfa_exact_of_unit_deriv (by norm_num : 0 < 2) id a W X
       (fun _ _ => congrFun deriv_id' _)
     have hres_id : nlClosureRes id a W X 0 0 0 = 0 := by simp [nlClosureRes]
@@ -579,7 +582,9 @@ theorem nonlinearClosure_m05_witnesses :
   · intro W a X relu
     have hC : nlImbalance a W = 0 := by
       ext i j; fin_cases i; fin_cases j
-      simp [nlImbalance, Matrix.transpose_apply, W, a]
+      unfold nlImbalance
+      rw [Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_two, Matrix.zero_apply]
+      simp only [Matrix.transpose_apply, Matrix.of_apply, W, a]
       norm_num
     have hunit : ∀ j : Fin 1, ∀ α : Fin 2, deriv relu (nlPreAct W X j α) = 1 := fun j α => by
       have hpos : 0 < nlPreAct W X j α := by
@@ -598,18 +603,18 @@ theorem nonlinearClosure_m05_witnesses :
       have h1 : HasDerivAt (fun t : ℝ => t ^ 2) ((2 : ℕ) * z ^ (2 - 1)) z := hasDerivAt_pow 2 z
       exact (h1.congr_deriv (by norm_num)).deriv
     have hal := single_neuron_phomog_nfa_alignment sqAct 2 a W X
-    refine ⟨hbal, ?_, ?_, ?_⟩
-    · have h := congrArg (fun M => M 0 0) hal.1
+    have hM00 : (featGram W * featGram W) 0 0 = 2 := by
+      have h := congrArg (fun M => M 0 0) hal.1
       simp [a, W] at h
       norm_num at h
       exact h
-    · have h := congrArg (fun M => M 0 0) hal.2.1
+    have hA00 : nlAGOP sqAct a W X 0 0 = 10 := by
+      have h := congrArg (fun M => M 0 0) hal.2.1
       simp [nlDerivCorr, nlPreAct, hhd, a, W, X, Matrix.mul_apply, Fin.sum_univ_two] at h
       norm_num at h
       exact h
-    · have h := congrArg (fun M => M 0 0) hal.2.2
-      simp [nlDerivCorr, nlPreAct, hhd, a, W, X, Matrix.mul_apply, Fin.sum_univ_two] at h
-      norm_num at h
-      exact h
+    refine ⟨hbal, hM00, hA00, ?_⟩
+    rw [Matrix.sub_apply, hM00, hA00]
+    norm_num
 
 end TheoryLab.NNSubRiemannian
