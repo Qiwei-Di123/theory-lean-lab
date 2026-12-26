@@ -3847,3 +3847,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `boltzmann_perplexity_renyi_gap_ceiling`、`sharp_pinsker_tv_le_sqrt_kl_half`、`boltzmann_klprox_tv_drift`、`unified_shift_mann_train_serve_law`、`perplexity_tv_unified_m23_witness`。
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · A23 验真卡片：【跨支柱 `A01 × A04 × A15 × A18 × A19 × A21 × A22 × M22 × M23` · 深化 `A-1 / A-3 / A-4 / A-5` · 第 124 个 Lean 文件 · 第 15 轮开启】精确 `Softmax` 雅可比与尖锐 `1/2` 算子范数、`Sparsemax` KKT 唯一投影与 `1`-Lipschitz、及 `Unit-Sphere / RMSNorm` 切空间正交投影
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3084/3084` jobs [A23 单文件 19s]，`check_integrity.py` **124** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A23SoftmaxJacobianSparsemaxAndRMS.lean`
+
+### 一句话白话
+**把注意力与归一化的三个经典雅可比/投影算子彻底在 Lean 内核里锁死：**
+1. **精确 `Softmax` 雅可比与尖锐 `1/2` 算子范数（`A01 × A04 × M22`）**：沿方向 `v` 的精确方向导数是 `(diag(p) - p pᵀ) v = p_i (v_i - E_p[v])`，二次型恰好是离散方差 `Var_p(v) ≥ 0`；不仅满足 **Popoviciu 界 `Var_p(v) ≤ (vMax - vMin)² / 4`**，更无需谱定理、仅用初等代数 + PSD 柯西–施瓦茨，证出对任意 `K ≥ 1` 都有最大特征值 `≤ 1/2` 与尖锐算子范数 **`‖J_p v‖₂ ≤ (1/2) ‖v‖₂`**！
+2. **`Sparsemax`（Martins & Astudillo 2016）KKT 唯一投影与 `1`-Lipschitz**：只要 `p ∈ Δ_K` 满足 `p_i = max(z_i - τ, 0)`，它就是 `z` 到单纯形 `Δ_K` 的**唯一**欧氏投影（精确毕达哥拉斯剩余 `‖p - z‖² + ‖q - p‖² ≤ ‖q - z‖²`），对常数平移 `z ↦ z + c` 严格不变，且满足坚实非扩张性 `⟨p - p', p - p'⟩ ≤ ⟨p - p', z - z'⟩` 与全局 `1`-Lipschitz **`‖p - p'‖₂ ≤ ‖z - z'‖₂`**！
+3. **`Unit-Sphere / RMSNorm` 精确切空间投影 `‖x‖⁻¹ (I - û ûᵀ)`（`A15 × A18`）**：对任意实内积空间 `E`、任意 `x ≠ 0`，`unitProj(x) = x / ‖x‖` 的方向导数**精确**把径向方向 `x` 杀成 `0`（Euler 0 齐次性！），把输出正交锁进球面切空间 `⟪û, J_v⟫ = 0`，满足精确毕达哥拉斯 `‖J_v‖² = ‖x‖⁻² (‖v‖² - ⟪û, v⟫²)` 与 **`‖J_v‖ ≤ ‖v‖ / ‖x‖`**！
+
+### 成立前提与 Lean 抓出的真 bug（审阅注记）
+- **三个一般性定理 100% 匹配原推导**（`sparsemax_kkt_uniqueness_and_nonexp` 甚至去掉了不必要的 `1 ≤ K`！）；Lean 在证明 `discVar_le_half_sum_sq` 时抓出中间步骤的因子 2 笔误（应为 `2 p₀ T` 而非 `p₀ T`，但因 `2 p₀ q ≤ 1/2` 对称成立，结论毫无缩水！）。
+- **`MINOR_DIFF` 说明**：Lean 当场抓出非形式草稿中 `ℝ²` 例子的算术笔误——在 `x = (3, 4)`（`‖x‖ = 5`）处对 `v = (-4, 3)` 求导应除以 `‖x‖ = 5` 得 **`(-4/5, 3/5)`、范数 `1`**，而不是误除以 `‖x‖² = 25` 的 `(-4/25, 3/25)`、范数 `1/5`。已修正源码与文档。
+
+### 极简具体例子（`softmax_sparsemax_unitproj_a23_witness` 手算 + Lean 全精确验真）
+- **`K = 2, z = (0, 0), v = (1, -1)`**：`p = (1/2, 1/2)`，`J_p v = (1/2, -1/2)`，`Var_p(v) = 1`，**`‖J_p v‖₂ = (1/2) ‖v‖₂`** 精确取等！
+- **`K = 3, z = (2, 3/2, 0)`**：`τ = 5/4` 给出严格稀疏解 **`p = (3/4, 1/4, 0)`**（`p₂ = 0`），平方距离严格小于均匀 `(1/3, 1/3, 1/3)`！
+- **`ℝ²` `unitProj` 在 `x = (3, 4)`**：杀灭径向 `J_x = 0`，把切向 `v = (-4, 3)` 映成 **`(-4/5, 3/5)`**，精确范数 **`1 = ‖v‖/‖x‖`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A23SoftmaxJacobianSparsemaxAndRMS.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `softmax_jacobian_popoviciu_bound`、`sparsemax_kkt_uniqueness_and_nonexp`、`unitproj_tangent_jacobian`、`softmax_sparsemax_unitproj_a23_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（3 条主定理完全无缩水，1 处具体数值例子的除以 `5` vs `25` 算术笔误被 Lean 精准拦截并修复）。
