@@ -3818,3 +3818,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `perturbed_klprox_kl_drift`、`mann_clip_center_iteration`、`boltzmann_entropy_and_max_gap`、`boltzmann_drift_mann_maxgap_d22_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · M23 验真卡片：【跨支柱 `M17 × M19 × M20 × M21 × M22 × D22 × O23 × A22` · 深化 `M-1 / M-4 / M-5` · 第 123 个 Lean 文件 · 第 14 轮收官】温度缩放 `Perplexity–MaxGap` 权衡、尖锐 `K` 元 `Pinsker/TV` `Boltzmann` 扰动界与统一 `平移不变训练–推理–评测` 定理
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**5 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3083/3083` jobs [M23 单文件 11s]，`check_integrity.py` **123** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；GitHub Actions CI 自 `2026-12-26T04:22Z` 起持续 `runner_name: ""`、0 步骤瞬败，故在本机真实 Lean 4 内核下完成等价全量验证）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M23PerplexityTempTVDriftAndUnified.lean`
+
+### 一句话白话
+**把第 14 轮（`A22 → O23 → D22 → M23`）的三层理论焊成一张完整证书：**
+1. **温度缩放困惑度与最优性 gap 权衡（`M17 × M19 × D22`）**：对任意 `K ≥ 1`、`β > 0`、`p* = softmax(β z)`，同时锁死四层熵链 `Gini ≤ Rényi₂ ≤ Shannon ≤ log K`、有效支撑度 `1/collProb ≤ exp(H(p*)) ≤ K`、`1 ≤ exp(H(p*)) ≤ K`，以及 **`1 ≤ exp(β · (max z - E_{p*}[z])) ≤ K`**！
+2. **尖锐 `K` 元 `Pinsker` 不等式与 `Boltzmann` 策略/路由 `TV` 漂移（`D22 × D15 × M16 × O23`）**：用二元划分 `S = {i | p_i ≥ q_i}` + 子集对数和不等式 + 二元尖锐 Pinsker（内联避开 `M14`/`M17` 的 `shannonEnt` 同名冲突），证出对任意 `K` 元正分布都有 **`2 TV(p, q)² ≤ KL(p ‖ q)`**、`TV ≤ √(KL / 2)`、`‖p - q‖₁ ≤ √(2 KL)`；接上 `D22` 的 `KL ≤ 2 η δ`（先验 `q` 甚至不需归一化！），直接得到比 `M16` 粗界紧 `√2` 倍的 **`TV(p*(g), p*(g')) ≤ √(η δ)`** 与 **`‖p*(g) - p*(g')‖₁ ≤ 2 √(η δ)`**！
+3. **统一 `LayerNorm → unitProj → vecSoftplus` + `Mann` 阻尼 + `3D` 训练–推理证书（`A22 × D22 × M22`）**：一条定理同时锁定架构平移不变与 `(1+|α_res|)^L` Lipschitz 包络、`Mann` 均值按 `(1 - lam)^t` 几何衰减与 Fejér 单调、分布式训练效率 `η_3D ≥ 1/p`，以及推理并发三阶严格递增 `S_base < S_gqa_int4 < S_total` 与显存打满等式！
+
+### 成立前提（与审阅注记）
+- **无额外隐藏假设，反而更强**：`sharp_pinsker_tv_le_sqrt_kl_half` 去掉了不必要的 `hK : 1 ≤ K`；`boltzmann_klprox_tv_drift` 不要求先验 `∑ q_i = 1` 且直接给出尖锐 `√(η δ)`（而非 `M16` 的 `√(2 η δ)`）。定理 3 中仅将分支缩放与前缀率分别命名为 `α_res`、`α_pre` 避免变量重名。评定为 **`MATCHES`**。
+
+### 极简具体例子（`perplexity_tv_unified_m23_witness` 手算 + Lean 全精确验真）
+- **`K = 4, z = (1, 2, 3, 5), β = 10`**：精确锁定 **`1 ≤ exp(H(p*)) ≤ 4`**、`1/collProb ≤ exp(H(p*))` 以及 **`1 ≤ exp(10 · (5 - E_{p*}[z])) ≤ 4`**！
+- **`K = 2, q = (1/2, 1/2)`**：
+  - `g = (0, 0), g' = (2, 2), η = 1/2, δ = 2`：`TV ≤ 1`、`‖p - p'‖₁ ≤ 2`；
+  - 非平凡严格 `< 1` 例：`g = (0, 0), g' = (0, 2), η = 1/8, δ = 2`：**`TV ≤ 1/2`** 且 **`p ≠ p'`**（不是退化零漂移！）。
+- **第 14 轮全链路实例**：`ℝ³` 平移不变块 Lipschitz **`9/4`**、`Mann (C=5, lam=1/2)` 两步均值 `4 → 2 → 1`、`η_3D = 4/5 ≥ 1/4`、并发 `10 < 10240/33 < 40861/33`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M23PerplexityTempTVDriftAndUnified.lean` **5 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `boltzmann_perplexity_renyi_gap_ceiling`、`sharp_pinsker_tv_le_sqrt_kl_half`、`boltzmann_klprox_tv_drift`、`unified_shift_mann_train_serve_law`、`perplexity_tv_unified_m23_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
