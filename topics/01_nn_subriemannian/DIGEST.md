@@ -2343,3 +2343,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **10/10** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`GQA` 同组不变性精确澄清及 `F_ℓ` 抽象化均已如实标注）。
 
+---
+
+## 2026-12-26 · O10 验真卡片：【跨支柱 `O01 × O05 × O08 × O06` · 深化 `O-2 / O-3 / O-5`】`Adam` 偏差修正精确阈值、`AdamW ≠ Adam+L₂` 不可能定理与 `SAM` 对偶范数平坦化
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**8 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3109/3109` jobs [O10 单文件 5.8s]，`check_integrity.py` **69** 文件通过，`#print axioms` 全部 **8/8** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O10AdamBiasL2AndSAM.lean`
+
+### 一句话白话
+**把日常炼丹最常混用的三大优化器机制一次用 Lean 钉死（并抓出草稿里的 2 个经典公式错觉！）：**
+1. **`Adam` 偏差修正系数（`adamBiasFactor`）**：直接复用 `O08.emaIter_zero_eq_sum`，证明常梯度下 `m̂_t = g, v̂_t = g²` 完全无偏、精确关系 **`adamwBiasCoord = (√(1 - β₂^t) / (1 - β₁^t)) · adamwRawCoord`**，且 `t → ∞` 时收敛至 `1`。**纠偏草稿两个错误**：一是乘子不是 `(1-β₁^t)/√(1-β₂^t)` 而是其倒数；二是首步不放大的充要条件是 **`1 - β₂^t ≤ (1 - β₁^t)²`**，而**不是** `β₁ < √β₂`！
+2. **Loshchilov–Hutter (2019) 解耦权重衰减不可替代定理**：对任意两个非零坐标只要自适应梯度尺度 `s_i ≠ s_j`，**不存在任何单个标量 `λ₂`** 能让耦合 `L₂` 惩罚等价于解耦 `AdamW`！高梯度/高曲率坐标的耦合衰减被严重削弱（按 `1 / (h_i |w_i|)` 畸变）。
+3. **`SAM`（Foret et al. 2021）对偶范数与锐度偏置**：在 `ℓ₂` 球和 `ℓ_∞` 盒（`SignSAM`）上精确解出最坏线性扰动 `ρ g / ‖g‖₂`（对偶 `ℓ₂`）与 `ρ · sign(g)`（对偶 `ℓ₁`）；在对角二次损失上得出闭式 **`L_SAM = L + ρ‖g‖₂ + (ρ²/2)(∑ h_i³ w_i²)/‖g‖₂²`**，严格证明 `h_i > h_j` 时锐方向梯度被额外放大，压制尖锐特征值！
+
+### 成立前提（与被 Lean 抓出的隐藏坑）
+1. **Part 1 反例抓虫**：`(β₁ = 0.95, β₂ = 0.99)` 满足 `β₁ = 0.95 < √0.99 ≈ 0.995`，却在 `t = 1` 给出 **`adamBiasFactor = 0.1 / 0.05 = 2 > 1`**（翻倍过冲！），彻底证伪草稿判据。
+2. **Part 3 范围披露**：`SAM` 曲率正则化定理是对角二次型精确闭式（未延伸至非对角一般 Hessian 迹近似）。
+
+### 极简具体例子（`adam_l2_sam_o10_witness` 手算 + Lean 全精确验真）
+- **`Adam` `t = 1`**：标准 `(0.9, 0.999)` 因子 `√0.001 / 0.1 < 1`（安全阻尼）；`(0.9, 0.5)` 因子 `> 1`（过冲）；**反例 `(0.95, 0.99)` 满足 `β₁ < √β₂` 却精确等于 `2 > 1`**！
+- **`d = 2` `AdamW ≠ Adam+L₂`**：`s = (1, 10)` 时无任何 `λ₂` 同时匹配两坐标，耦合 `L₂` 在坐标 `0` 上的有效衰减是坐标 `1` 的 **`10×`**！
+- **`d = 2` `SAM`**（`H = diag(10, 1), w = (1, 1), ρ = 1`）：`L = 11/2`，`‖g‖₂ = √101`，精确 **`L_SAM = 11/2 + √101 + 1001/202`**，`SignSAM` 最坏扰动达 `11`，有效梯度比严格 `> 10`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O10AdamBiasL2AndSAM.lean` **8 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `emaIter_zero_const`、`adam_bias_correction_unbiased`、`adam_bias_factor_dichotomy`、`adamw_vs_coupledL2_exact_and_impossibility`、`sam_l2_dual_perturbation`、`sam_linf_dual_perturbation`、`sam_quadratic_curvature_regularization`、`adam_l2_sam_o10_witness`。
+- **Kernel 公理核查**：全部 **8/8** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`Adam` 偏差修正两个公式错误已在定理和反例中正面纠偏，`SAM` 对角二次口径已透明披露）。
+
