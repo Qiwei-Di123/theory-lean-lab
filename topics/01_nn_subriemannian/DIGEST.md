@@ -3168,3 +3168,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `hilbert_strong_convex_implies_pl_and_linear_rate`、`exp_neg_le_quad`、`hedge_online_regret_bound`、`sc_pl_hedge_d16_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · M17 验真卡片：【跨支柱 `M04 × M12 × M13 × M14 × M15 × M16 × D15` · 深化 `M-1 / M-4 / M-5`】流水线并行气泡律、一般 `(α, β)` `Chinchilla` 全局最优性与 `Rényi-2` 碰撞熵–困惑度夹逼
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3057/3057` jobs [M17 单文件 8.4s]，`check_integrity.py` **99** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*完成第 8 轮完整 `A → O → D → M` 闭环！库规模达到 **99** 个 Lean 文件！沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M17PipelineChinchillaAndRenyi.lean`
+
+### 一句话白话
+**把分布式流水线效率、一般幂律 Chinchilla 算力最优分配与碰撞熵–困惑度夹逼三条宏观规律一次焊死：**
+1. **流水线并行（`GPipe` / `1F1B`）气泡律（`M12 × M15`）**：`p` 个 stage 配 `m` 个 microbatch，气泡占比 `(p - 1)/(m + p - 1)` 与效率 `m/(m + p - 1)` 互补之和为 `1`；零气泡当且仅当 `p = 1`；**`50%` 效率拐点精确为 `m = p - 1`**；要把气泡压到 `ε` 以下精确要求 `m > (p - 1)(1 - ε)/ε`；`m → ∞` 时效率严格单调趋近 `1`！
+2. **一般 `(α, β)` `Chinchilla` 等算力全局最优性（`M04 × M12 × M13`）**：对**任意**正实指数 `α, β > 0` 与系数 `A, B > 0`，只要 `(N_*, D_*)` 满足 `α(A/N_*^α) = β(B/D_*^β)`，则最优可约损失比精确为 **`β/α`**，且对**任意**等算力放缩 `r > 0`（`N = N_* r, D = D_*/r`）恒有 **`L(N_*, D_*) ≤ L(N_* r, D_*/r)`**（`r ≠ 1` 时严格 `<`！）——仅用 `1 + x ≤ e^x` 令 `± c log r` 对消！
+3. **`Rényi-2` 碰撞熵 ≤ 香农熵 ≤ `log K` 与困惑度夹逼（`M14 × M15 × M16 × D15`）**：对任意 `K ≥ 1` 词表正分布，碰撞概率 `collProb ∈ [1/K, 1]`，且恒有 **`0 ≤ H_2(p) ≤ H(p) ≤ log K`** 及有效词表大小夹逼 **`1 / collProb(p) ≤ exp(H(p)) ≤ K`**！
+
+### 成立前提（与审阅注记）
+- 所有定理均在一般参数下成立，**Lean 当场抓出并修正了草稿例子 `B = 2 → B = 1, L_* = 3`**（因为 `(1/2)·(4/2) = 1 = 1·(1/1)` 而非 `2`！）。评定为 **`MATCHES`**。
+
+### 极简具体例子（`pipe_chinchilla_renyi_m17_witness` 手算 + Lean 全精确验真）
+- **流水线并行（`p = 8, m = 28`）**：气泡占比 **`1/5 = 20%`**、吞吐效率 **`4/5 = 80%`**；若只开 `m = 7` 个 microbatch，效率精确跌到 **`50%`**！
+- **非对称 `Chinchilla`（`α = 1/2, β = 1, A = 4, B = 1, N_* = 4, D_* = 1`）**：最优损失 **`3`**，严格打败 `r = 4`（`5`）和 `r = 1/4`（`17/4 = 4.25`）！
+- **三词表 `Rényi-2`（`p = (1/2, 1/4, 1/4)`）**：碰撞概率 **`3/8`**，`H_2 = log(8/3)`，困惑度严格被锁死在 **`8/3 ≤ exp(H(p)) ≤ 3`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M17PipelineChinchillaAndRenyi.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `pipeline_parallel_bubble_law`、`chinchilla_general_iso_compute_opt`、`renyi2_shannon_perplexity_sandwich`、`pipe_chinchilla_renyi_m17_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。

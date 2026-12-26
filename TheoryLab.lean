@@ -101,3 +101,4 @@ import TheoryLab.NNSubRiemannian.M16KVQuantHellingerAndMajority
 import TheoryLab.NNSubRiemannian.A16AttnDobrushinGLUAndAdaLN
 import TheoryLab.NNSubRiemannian.O17SmoothPolyakAndAdamEnv
 import TheoryLab.NNSubRiemannian.D16StrongConvPLAndHedge
+import TheoryLab.NNSubRiemannian.M17PipelineChinchillaAndRenyi
