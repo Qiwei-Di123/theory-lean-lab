@@ -81,3 +81,4 @@ import TheoryLab.NNSubRiemannian.M11MuPActiveNFAAndLoRAPlus
 import TheoryLab.NNSubRiemannian.A11SoftcapMuPAttnAndSwiGLU
 import TheoryLab.NNSubRiemannian.O12AdafactorClipAndCosine
 import TheoryLab.NNSubRiemannian.D11NeuralCollapseCosineEMA
+import TheoryLab.NNSubRiemannian.M12IsoFLOPAndMoEScaling

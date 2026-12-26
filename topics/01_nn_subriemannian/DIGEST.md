@@ -2617,6 +2617,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
 
+---
+
+## 2026-12-26 · M12 验真卡片：【跨支柱 `M04 × M10 × A07` · 深化 `M-4 / A-5`】非对称 Chinchilla `IsoFLOP` 幂律与稀疏 `MoE` 活跃参数 FLOP 加速律
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**3 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3065/3065` jobs [M12 单文件 7.8s]，`check_integrity.py` **79** 文件通过，`#print axioms` 全部 **3/3** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M12IsoFLOPAndMoEScaling.lean`
+
+### 一句话白话
+**把算力最优配比与稀疏专家架构的精确公式一次锁进 Lean（完成第 3 轮 `A → O → D → M` 满周期！）：**
+1. **非对称 Chinchilla `IsoFLOP` 精确幂律**：对 `L(N, D) = A N^{-α} + B D^{-β}` 施加算力预算 `C = 6 N D`，闭式最优解为 **`N* = ((αA/(βB))(C/6)^β)^{1/(α+β)}`**、**`D* = ((βB/(αA))(C/6)^α)^{1/(α+β)}`**——精确满足 `6 N* D* = C`、KKT 边际平衡 `αA(N*)^{-α} = βB(D*)^{-β}`、指数之和 `1`，且**对称 `C^{1/2}` 成立充要条件是 `α = β`**！更直接给出约化损失导数符号（`(0, N*)` 严格负、`N*` 为 0、`(N*, ∞)` 严格正），证明 `N*` 是全局唯一极小点！
+2. **稀疏 `MoE`（`E` 选 `k`）活跃参数加速律**：当 `1 ≤ k < E`、`N_shared ≥ 0`、`N_exp > 0` 时，稠密/稀疏 FLOP 加速比 **`(N_shared + N_exp) / (N_shared + (k/E) N_exp)`** 严格落于 **`(1, E/k]`**，且**取等 `E/k` 充要条件是共享参数 `N_shared = 0`**！
+
+### 成立前提（与审阅注记）
+- **抓出草稿手算笔误**：Mixtral `8×top-2` 在 `N_shared = N_exp/5 = 20, N_exp = 100` 时精确加速比为 `120 / 45 =` **`8/3`**，而非草稿写的 `3×`！已按 `MINOR_DIFF` 如实纠偏。
+
+### 极简具体例子（`isoflop_moe_m12_witness` 手算 + Lean 全精确验真）
+- **Chinchilla 幂律指数**：对称 `α = β = 1/2` 给 **`(1/2, 1/2)`**；非对称 `α = 1/3, β = 1/2` 给 **`N* ∝ C^{3/5}`、`D* ∝ C^{2/5}`**！
+- **Mixtral 风格 `8×top-2` `MoE`**：纯专家极限 **`4×`**，含 20% 共享参数比例时精确为 **`8/3 ≈ 2.67×`**（严格落在 `(1, 4)`）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M12IsoFLOPAndMoEScaling.lean` **3 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `chinchilla_isoflop_asymmetric_exact`、`sparse_moe_flop_savings`、`isoflop_moe_m12_witness`。
+- **Kernel 公理核查**：全部 **3/3** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`3× → 8/3×` 算术笔误已纠偏）。
+
+
 
 
 
