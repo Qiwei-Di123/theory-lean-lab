@@ -2979,3 +2979,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `speculative_decoding_speedup_law`、`roofline_crossover_batch`、`perplexity_and_error_bounds`、`spec_roofline_ppl_m15_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · A15 验真卡片：【跨支柱 `A02 × A03 × A06 × A07 × A11 × A14 × M12` · 深化 `A-3 / A-4 / A-5`】`Mixture-of-Depths` 算力比、`GELU`/`SiLU` 奇部对称与 `RMSNorm` vs. `LayerNorm` 分离
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3096/3096` jobs [A15 单文件 5.8s]，`check_integrity.py` **92** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*开启第 7 轮 `A → O → D → M` 循环！沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A15MoDGELURMSNorm.lean`
+
+### 一句话白话
+**把「`Mixture-of-Depths` 省算力」、「`GELU`/`SiLU` 对称门控奇部恒等式」和「`RMSNorm` 到底跟 `LayerNorm` 差在哪」三条架构定理一次焊死（并补上 `A14` 暂缓的 `GELU` 条目）：**
+1. **`Mixture-of-Depths` 稀疏路由算力比（`A07 × M12`）**：每层仅激活 `C` 个 token（`0 < C ≤ T`）时，算力比精确等于 **`C/T`**，严格省算力当且仅当 **`C < T`**，且 `L` 层累计精确省 **`(T - C) · L · d`**！
+2. **`GELU`/`SiLU` 对称 CDF 门控奇部恒等式（`A02 × A11 × A14`）**：对**任何**满足 `Φ(x) + Φ(-x) = 1` 且 `0 ≤ Φ(x) ≤ 1` 的门控 `g(x) = x Φ(x)`（同时涵盖精确高斯 `GELU` 和 `SiLU`！），恒有奇部 **`g(x) - g(-x) = x`**、偶部 **`g(x) + g(-x) = x(2Φ(x) - 1)`** 及锥界（`x ≥ 0 ⇒ 0 ≤ g(x) ≤ x`），并显式验真 `logisticSig`/`SiLU`！
+3. **`RMSNorm` vs. `LayerNorm` 精确分离（`A03 × A06 × A14`）**：直接复用 `A14` 的 `lnMean`、`lnVar`、`layerNorm`，证出 `RMSNorm` 精确正缩放不变、满足勾股分解 **`rmsSq(x) = lnVar(x) + lnMean(x)²`**、在**零均值向量上与 `LayerNorm` 逐点全等**，但**严格破坏平移不变性**！
+
+### 成立前提（与审阅注记）
+- **`MINOR_DIFF`**：对高斯 `GELU` 采用对称 CDF 公理 `Φ(x) + Φ(-x) = 1, 0 ≤ Φ ≤ 1` 抽象（未构造实数误差函数积分 `erf`），但已显式验真具体实例 `logisticSig`/`SiLU`；偶部写作 `x(2Φ(x) - 1)`（由对称性等价于 `|x|(2Φ(|x|) - 1)`）。
+
+### 极简具体例子（`mod_gelu_rmsnorm_a15_witness` 手算 + Lean 全精确验真）
+- **`MoD`（`T = 8192, C = 1024, d = 16`）**：单层算力比精确 **`1/8`**（**`8×`** 加速）！
+- **`SiLU` 奇部**：**`silu(2) - silu(-2) = 2`** 精确消去指数项！
+- **`RMSNorm` vs. `LayerNorm`**：零均值 **`[-2, 0, 2]`** 上两者逐点全等；将 **`[1, 3, 5]`** 整体加 `2` 后，`LayerNorm` 完全不动，而 `RMSNorm` 第 0 分量从 `√3/√35` 变为 `3/(√83/√3)`（平方 `3/35 ≠ 27/83`）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A15MoDGELURMSNorm.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `mod_sparse_flop_savings`、`sym_cdf_gate_odd_symmetry`、`rmsnorm_vs_layernorm_separation`、`mod_gelu_rmsnorm_a15_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`GELU` 对称 CDF 抽象 + `SiLU` 具体实例披露）。
