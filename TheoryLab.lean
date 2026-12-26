@@ -96,3 +96,4 @@ import TheoryLab.NNSubRiemannian.D14CooldownSpectralSoup
 import TheoryLab.NNSubRiemannian.M15SpecRooflinePPL
 import TheoryLab.NNSubRiemannian.A15MoDGELURMSNorm
 import TheoryLab.NNSubRiemannian.O16LambEmaAndNagPhase
+import TheoryLab.NNSubRiemannian.D15KLDPIInfoNCEAndRobbinsMonro

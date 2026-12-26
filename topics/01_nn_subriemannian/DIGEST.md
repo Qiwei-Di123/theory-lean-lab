@@ -3035,3 +3035,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `lamb_trust_ratio_scaling`、`lamb_wd_orthogonal_norm_sq`、`ema_bias_correction_and_variance`、`nag_vs_heavyball_critical_step`、`lamb_ema_nag_o16_witness`。
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（临界步长 `s = 1` 聚焦与 `D09.ensVar` 零均值约定透明披露）。
+
+---
+
+## 2026-12-26 · D15 验真卡片：【跨支柱 `D04 × D13 × A01 × A04 × M14 × M15` · 深化 `D-2 / D-3 / D-4`】离散 KL 数据处理不等式、`InfoNCE` 对比边距与 Robbins–Monro 调和步长界
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条公开定理/引理，0 `sorry`、0 错误、2 条无关紧要的风格提示、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3057/3057` jobs [D15 单文件 7.8s]，`check_integrity.py` **94** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D15KLDPIInfoNCEAndRobbinsMonro.lean`
+
+### 一句话白话
+**把信息瓶颈、对比学习与随机逼近步长里的三条看家不等式一次焊死：**
+1. **离散 Log-Sum 与 KL 数据处理不等式（`D13 × M14 × A01`）**：对**任意**有限状态空间 `ι, κ` 和**任意**行随机马尔可夫转移核 `T`（允许稀疏零元素 `T_{ij} = 0`，只要输出分布严格为正），经过噪声信道/表征压缩后两个分布永远只会更难区分：**`D_KL(Tp ‖ Tq) ≤ D_KL(p ‖ q)`**！同时从 Gibbs 不等式直接推出带严格等号条件的 Log-Sum 不等式、`D_KL(p ‖ p) = 0` 与 `D_KL(p ‖ q) ≥ 0`！
+2. **`InfoNCE` 对比学习损失边距与互信息代理（`A04 × D13 × M14`）**：对任意 `K ≥ 1` 类别、`τ > 0`，均匀崩塌恰好 **`L = log K`**；若正样本比所有负样本高出边距 `m`，则损失锁死 **`L ≤ log(1 + (K - 1) e^{-m/τ})`**（随 `m/τ → ∞` 归零）；同时锁死 Oord et al. (2018) 恒等式 **`log K - L = log(K · p_{i₀})`**（恒 `≤ log K`，非负当且仅当 `p_{i₀} ≥ 1/K`）！
+3. **Robbins–Monro 调和步长具体有限界（`D04 × D14`）**：补上 `D04` 抽象 `∑ η_k = ∞` 的具体定量版——**`H_{2^m} ≥ 1 + m/2`**（确凿发散），同时 **`∑_{k=1}^T 1/k² ≤ 2 - 1/T < 2`**（方差绝对收敛！）；对比几何衰减 `∑_{k=0}^{T-1} γ^k = (1 - γ^T)/(1 - γ) ≤ 1/(1 - γ)`——**Lean 当场抓住 `γ = 0, T ≥ 1` 的边界（此时 `0^0 = 1 = 1/(1 - 0)`，不能写严格 `<`）！**
+
+### 成立前提（与审阅注记）
+- **`MINOR_DIFF`**：（1）`InfoNCE` 证明了确定性的 `log K - L = log(K p_{i₀})` 代理恒等式与边距界，未形式化批次期望下的密度比最优互信息下界 `I(X; Y) ≥ log K - 𝔼[L]`；（2）几何衰减严格不等式被 Lean 主动收紧为 `0 < γ ∨ T = 0`（对所有 `0 ≤ γ < 1` 成立 `≤`）。
+
+### 极简具体例子（`kl_infonce_rm_d15_witness` 手算 + Lean 全精确验真）
+- **二元对称信道（`ε = 1/4`）**：`p = (4/5, 1/5), q = (1/2, 1/2)` 经信道变为 `Tp = (13/20, 7/20), Tq = (1/2, 1/2)`，Lean 用 Log-Sum 严格分支直接证明 **`D_KL(Tp ‖ Tq) < D_KL(p ‖ q)`**！
+- **`InfoNCE`（`K = 4, τ = 1, s = (log 3, 0, 0, 0)`）**：正类概率 **`1/2`**，损失 **`log 2`** 恰好顶住上界 `log(1 + 3 e^{-log 3}) = log 2`，MI 代理 **`log 4 - log 2 = log 2`**！
+- **Robbins–Monro（`m = 4, T = 16`）**：**`H_16 ≥ 3`**，同时 **`∑_{k=1}^{16} 1/k² ≤ 31/16 < 2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D15KLDPIInfoNCEAndRobbinsMonro.lean` **5 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `log_sum_ineq`、`kl_data_processing_ineq`、`infonce_margin_and_mi_bound`、`robbins_monro_harmonic_bounds`、`kl_infonce_rm_d15_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（MI 期望密度比步与 `γ = 0, T ≥ 1` 边界透明披露）。
