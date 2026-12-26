@@ -44,6 +44,7 @@
 | **A01** | 【支柱 4.1】Softmax 信息几何、负熵镜像对偶、平纤维零和乐定理与 QK-Norm 防注意力坍缩下界 | 🟢 已验真 | `MINOR_DIFF` | `A01SoftmaxGeometry.lean` |
 | **A02** | 【支柱 4.2】多神经元非线性竞争（`m ≥ 2`）、孪生分化分岔（`σ''` 主导）与 `p`-齐次单神经元平衡守恒 | 🟢 已验真 | `MINOR_DIFF` | `A02MultiNeuronCompetition.lean` |
 | **A03** | 【支柱 4.3】深层残差链（ResNet）：原点非退化 NTK、`α=1 / 1/√L / 1/L` 缩放三分法与平移残差平衡守恒 | 🟢 已验真 | `MINOR_DIFF` | `A03DeepResidualChains.lean` |
+| **A04** | 【支柱 4.4】Softmax 交叉熵损失几何：尖锐 `1/2` 光滑性、`2M(1-M)` 锐度坍缩、标签平滑平衡点与隐式间隔增长 | 🟢 已验真 | `MINOR_DIFF` | `A04CrossEntropyGeometry.lean` |
 | **O01** | 【支柱 3.1】重球动量（二阶失衡 ODE + 诺特角动量衰减 + 半径放大）与有状态 EMA AdamW 震荡噪声抑制 | 🟢 已验真 | `MINOR_DIFF` | `O01MomentumAndAdamW.lean` |
 | **O02** | 【支柱 3.2】非欧最速下降 / Finsler 统一框架（`ℓ₂` / `ℓ_∞` / 谱范数极分解对偶）与 Muon `κ` 倍弱模态加速 | 🟢 已验真 | `MINOR_DIFF` | `O02NonEuclideanFinsler.lean` |
 | **O03** | 【支柱 3.3】大步长稳定性边界（`2/η` 三分法）、双线性离散自平衡收缩与稳定边缘（EoS）有限步自稳定穿越 | 🟢 已验真 | `MINOR_DIFF` | `O03EdgeOfStability.lean` |
@@ -1553,3 +1554,48 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 ### 审阅结论
 - **锁死了什么**：11 条公开定理/引理（`depth1_exponential_no_plateau`、`depth2_logistic_exact_timescale`、`depth2_staircase_mode_separation`、`depthGe3_powerlaw_escape_bounds`、`frobNormSq_eq_sum/nonneg/eq_zero_iff`、`variational_nuclear_norm_balance_bound`、`fiber_projected_wd_conservation_and_lyapunov`、`scalar_grokking_fiber_drift_exact`、`longTime_d01_witnesses`），全部 11/11 标准公理。
 - **透明说明（`MINOR_DIFF`）**：$L\ge 3$ 逃逸界对任意满足 ODE 的 $C^1$ 轨迹成立（未单证 ODE 存在性）；矩阵核范数下界针对含极分解 $P=QS$（$S$ SPD）的 $n\times n$ 方阵，纤维投影 WD 守恒与 Lyapunov 定理对任意矩形 $m\times r\times n$ 成立，全局 $t\to\infty$ 收敛以单模态闭式解证出。
+
+
+---
+
+## 2026-12-25 · A04 验真卡片：【支柱 4.4】Softmax 交叉熵损失几何、尖锐 `1/2` 光滑性与隐式间隔增长
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**10 条公开定理/引理 + 4 个定义，0 `sorry`、0 错误、0 警告、0 自定义公理**；CI `lake build` 全库 **2736/2736** 通过 [A04 单文件 18s]，`check_integrity.py` **41** 文件通过，`axioms` 步骤 **833/833** 条定理全量干净 [49076 常量]，全部 **10/10** 条 A04 公开定理/引理逐字打印仅依赖 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A04CrossEntropyGeometry.lean`（commit `1793554`，CI run `51870562516` / job `160366501171`）
+
+### 一句话白话
+**把大模型与分类任务最核心的“Softmax + 交叉熵损失（Cross-Entropy）”彻底几何化锁死：(1) 它的 Hessian（二阶曲率）永远等于 Fisher 信息矩阵 $J_p = \mathrm{diag}(p) - p p^\top$，与标签 $y$ 完全无关；(2) 最大特征值在任何维度 $T\ge 1$ 下都满足尖锐上界 $\lambda_{\max}(J_p) \le \min(M, 2M(1-M)) \le \frac{1}{2}$（其中 $M=\max_i p_i$），因此梯度下降在步长 $0 < \eta < 4$ 时全局单调降损失，且一旦模型变自信（$M\to 1$），局部锐度就会按 $2M(1-M)\to 0$ 坍缩（解释交叉熵与 MSE 在 EoS `2/η` 行为上的根本差异）；(3) One-hot 损失永远严格为正、没有有限极小点，线性可分时必然逼迫权重范数 $\|W\|_F \to \infty$；而标签平滑（Label Smoothing $\varepsilon>0$）立刻把最优解拉回有限位置 $z_* = \log y$，锁定有限间隔 $\log(1 + T(1-\varepsilon)/\varepsilon)$！**
+
+### 成立前提（以及被 Lean 逼出的隐藏假设）
+1. **一般目标 $y\in\mathbb{R}^T$**：
+   - 梯度 $\nabla \mathrm{CE}(y,z) = p - y$ 与 Hessian $\nabla^2 \mathrm{CE}(y,z) = J_p$ 对任意 $y$ 成立；
+   - 平移不变性 $\mathrm{CE}(y, z + c\mathbf{1}) = \mathrm{CE}(y, z)$ 显式要求 $\sum_i y_i = 1$；
+   - KL 分解 $\mathrm{CE}(y, z) = \mathrm{KL}(y \| p) + H(y)$ 被 Lean 显式要求同时满足 $\forall i,\ y_i > 0$ 且 $\sum_i y_i = 1$（初稿漏写了 $\sum y_i = 1$，被 Lean 直接抓出补全！）。
+2. **尖锐谱上界 `softmaxJac_sharp_eigen_bound`**：
+   - 对任意 $T\ge 1$、任意概率单纯形点 $p\in\Delta_{T-1}$、任意方向 $v\in\mathbb{R}^T$ 零额外限制成立（用 Schur 补配方法 + Cauchy-Schwarz 纯代数 5 行证出，无需调用矩阵特征值分解！）。
+3. **全局下降引理 `crossEntropy_descent_lemma`**：
+   - 纯一维中值定理（`antitoneOn_of_deriv_nonpos`）证明，零积分依赖；One-hot 梯度支配不等式 $\|p - e_c\|_2^2 \le 2(1 - p_c)^2 \le 2(1 - p_c) \le 2\,\mathrm{CE}(e_c, z)$ 对所有 $z$ 成立。
+4. **One-hot vs Label Smoothing**：
+   - 显式要求 $T \ge 2$（至少两个类别，否则 $T=1$ 时 $\mathrm{CE}(e_0, z) \equiv 0$）；Label Smoothing 要求 $0 < \varepsilon < 1$。
+5. **线性可分范数发散**：
+   - 显式要求 $T \ge 2,\ S \ge 1$（至少一个样本）以及严格间隔 $\gamma > 0$。
+
+### 极简具体例子（2 类手算 + Lean 全精确验真 `crossEntropy_a04_witnesses`）
+1. **锐度上界 `1/2` 精确打满**：
+   - 取 $p = (1/2, 1/2)$、$v = (1, -1)$：
+     $$J_p v = \begin{pmatrix}1/4 & -1/4\\ -1/4 & 1/4\end{pmatrix}\begin{pmatrix}1\\ -1\end{pmatrix} = \begin{pmatrix}1/2\\ -1/2\end{pmatrix} \implies \langle v, J_p v\rangle = 1 = \frac{1}{2}\|v\|_2^2.$$
+2. **偏态分布锐度坍缩 + 梯度支配等号**：
+   - 取 $z = (\ln 3, 0)$，则 $p = (3/4, 1/4)$：
+     - 最大概率 $M = 3/4 > 1/2$，自适应锐度上界掉到 $2\cdot \frac{3}{4}\cdot \frac{1}{4} = \mathbf{3/8 < 1/2}$；
+     - One-hot 损失 $\mathrm{CE}(e_0, z) = \ln(4/3)$；
+     - $\|p - e_0\|_2^2 = (-1/4)^2 + (1/4)^2 = \mathbf{1/8} = 2(1 - 3/4)^2$，**精确取等**！
+3. **Label Smoothing 有限平衡 vs One-hot 无穷远逃逸**：
+   - 取 $T = 2, \varepsilon = 0.1$：平滑标签 $y = (19/20, 1/20)$，有限最优 logit $z_* = (\ln(19/20), \ln(1/20))$ 满足 $\nabla\mathrm{CE}=0$ 且间隔锁定在 **$z_{*,0} - z_{*,1} = \ln 19 \approx 2.944$**；
+   - 反观 One-hot，沿 $z(t) = (t, 0)$ 有 $\mathrm{CE}(e_0, z(t)) = \ln(1 + e^{-t}) > 0$ 且 $t\to+\infty$ 时趋于 $0$，**永远达不到**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A04CrossEntropyGeometry.lean` **10 条公开定理/引理 + 4 个定义**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - 定义：`crossEntropy`、`klDiv`、`effSharpness`、`labelSmoothTarget`；
+  - 定理/引理：`labelSmoothTarget_apply`、`labelSmoothTarget_pos`、`labelSmoothTarget_sum`、`crossEntropy_deriv_and_hessian`、`effSharpness_le_half`、`softmaxJac_sharp_eigen_bound`、`crossEntropy_descent_lemma`、`onehot_vs_label_smoothing`、`linear_ce_separable_norm_growth`、`crossEntropy_a04_witnesses`。
+- **Kernel 公理核查**：CI run `51870562516` / job `160366501171` 全库 `833` 条定理/引理（访问 `49076` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；A04 全部 `10/10` 条公开定理/引理逐字确认干净。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（所有数学内容 100% 锁死，仅两处极轻微表述差异诚实披露：(a) Label Smoothing 唯一性表述为等价形式 $\mathrm{CE}(y,z)=\mathrm{CE}(y,z_*)\iff \mathrm{softmax}(z)=y$，可由 `A01` 直接化为 $z - z_* \in \mathrm{span}\{\mathbf{1}\}$；(b) 锐度上界 `effSharpness(max p(z_n)) → 0` 是已证定理 $p_c(z_n)\to 1$ 与 `effSharpness M = 2M(1-M)` 的直接推论，未单独列为合取子项）。
