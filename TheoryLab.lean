@@ -77,3 +77,4 @@ import TheoryLab.NNSubRiemannian.M07HighDimTwoTimescale
 import TheoryLab.NNSubRiemannian.M08MultiEpochAndICLMetaGD
 import TheoryLab.NNSubRiemannian.M09FiniteContextICLAndEpochFrontier
 import TheoryLab.NNSubRiemannian.M10FixedFlopFrontierAndInductionHead
+import TheoryLab.NNSubRiemannian.M11MuPActiveNFAAndLoRAPlus

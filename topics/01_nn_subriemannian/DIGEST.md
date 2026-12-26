@@ -2504,3 +2504,33 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
 
+---
+
+## 2026-12-26 · M11 验真卡片：【跨支柱 `M01 × M02 × M05 × A10` · 深化 `M-1 / M-2 / M-3`】`μP`/`NTK`/`SP` `abc` 参数化定律、活跃锥 `NFA`/`AGOP` Loewner 支配与 `LoRA+` 非对称学习率
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3120/3120` jobs [M11 单文件 5.7s]，`check_integrity.py` **75** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M11MuPActiveNFAAndLoRAPlus.lean`
+
+### 一句话白话
+**把宽度缩放 `μP`、表示学习 `NFA/AGOP` 和大模型微调 `LoRA+` 三条主线钉进同一套精确代数律：**
+1. **Yang–Hu (2021) `abc` 参数化定律**：两层宽度-`n` 网络 `f(x) = n^{-a} ∑ v_k σ(w_kᵀ x)` 若想在初始化、读出层更新、隐藏特征更新三个量级同时保持 `Θ(1)`，**充要条件**是 `b_v = 1/2 - a`、`c_v = 1 - a`、`c_w = 0`——普遍锁死 **`c_v - b_v = 1/2`**！严格切开三大体系：**`μP = (1, 1, 1)`**、**`NTK = (1, 1, 1/√n)`（宽度趋无穷特征冻结为 0）**、**`SP = (1, √n, 1/√n)`（读出更新爆向 +∞ 且特征冻结）**。
+2. **活跃锥 ReLU `NFA` 与通用 Loewner PSD 支配**：对任意矩形 `W₁ ∈ ℝ^{m×d}, W₂ ∈ ℝ^{k×m}` 和任意掩码 `|s_i| ≤ 1`（含 ReLU `{0, 1}`），当神经元全活跃且 `W₂ᵀ W₂ = c I_m` 时精确有 **`AGOP = c • NFM`**；对**任何**部分掩码只要 `‖W₂ u‖₂² ≤ L₂ ‖u‖₂²`，恒成立 **`0 ≤ vᵀ AGOP v ≤ L₂ · vᵀ NFM v`**（部分死亡只会按 Loewner 序单调削弱，不会反向造假特征！）。
+3. **`LoRA+` (Hayou et al. 2024) 非对称学习率**：想让 `ΔW = (dB) A + B (dA)` 两条分支同时保持 `Θ(1)` 特征更新，迫使 `η_B = (r σ_A)⁻¹`、`η_A = (r σ_B n)⁻¹`，给出**与秩 `r` 无关**的黄金比例 **`η_B / η_A = (σ_B / σ_A) · n`**！
+
+### 成立前提（与审阅注记）
+- 写代码前已核正标准 `μP` 指数为 `⟨1/2, 0, 1/2, 0⟩`（读出更新比初始化小 `1/√n`），满足 `initExp = readoutExp = featExp = 0`。
+- `activeCone_nfa_and_loewner_dominance` 覆盖任意矩形维度 `(k, m, d)` 和任意有界掩码 `|s_i| ≤ 1`（比 `{0, 1}` 更强）。
+- `LoRA+` 在对齐确定性缩放模型下严格证明（`x = 1_n`、常数 `B` 与行和归一化 `A`、常数步长矩阵 `dB/dA`），未建模随机高斯 CLT 在多步训练中的协方差演化，故审阅如实评为 `MINOR_DIFF`。
+
+### 极简具体例子（`mup_nfa_loraplus_m11_witness` 手算 + Lean 全精确验真）
+- **宽度 `n = 100`**：`μP = (1, 1, 1)`，`NTK` 特征更新缩为 **`1/10`**，`SP` 读出更新炸到 **`10`**！
+- **`2×2` 掩码（`W₁ = I₂, W₂ = 2 I₂`）**：全开 `s = (1, 1)` 时 **`AGOP = 4 · NFM`**；关掉第 2 维 `s = (1, 0)` 时 `e₁ᵀ AGOP e₁` 从 **`4`** 严格掉到 **`0`**！
+- **`LoRA+`（`r = 4, σ_A = σ_B = 1, n = 1024`）**：`η_B = 1/4`，`η_A = 1/4096`，比值 **`η_B / η_A = 1024`**，双分支输出逐分量严格等于 **`1`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M11MuPActiveNFAAndLoRAPlus.lean` **5 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `mup_abc_classification`、`mup_vs_ntk_vs_sp_limits`、`activeCone_nfa_and_loewner_dominance`、`loraplus_asymmetric_lr_ratio`、`mup_nfa_loraplus_m11_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`LoRA+` 确定性对齐缩放理想化已透明披露）。
+
+
