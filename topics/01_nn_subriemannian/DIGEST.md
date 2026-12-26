@@ -3330,3 +3330,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `hilbert_unit_sphere_lip`、`softplus_relu_sandwich_and_deriv`、`gqa_int4_kv_compression`、`sphere_softplus_gqa_a18_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · O19 验真卡片：【跨支柱 `O01 × O04 × O15 × O16 × O17 × O18 × D16` · 深化 `O-1 / O-2 / O-3 / O-4 / O-5`】Hilbert 坚定非扩张投影次梯度 `O(1/√T)` 遗憾、`NS-3` 多步双指数极化收敛与 `GD` vs. `Heavy-Ball` 条件数分离
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**5 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3058/3058` jobs [O19 单文件 13s]，`check_integrity.py` **105** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*库规模突破 **105** 个 Lean 文件！沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O19ProjSubgradNS3IterAndCond.lean`
+
+### 一句话白话
+**同时把 `O18` 的单步 `gradClip` 和单步 `NS-3` 升级成完整多步优化理论，并定量锁死 `√κ` 动量加速鸿沟：**
+1. **任意 Hilbert 空间 `gradClip` 坚定非扩张与投影次梯度 `O(1/√T)` 遗憾（`O18 × O17`）**：直接复用 `O18.gradClip` 与 `O18.hilbert_grad_clip_projection`，证明 **`‖P(x) - P(y)‖² + ‖(x - P(x)) - (y - P(y))‖² ≤ ‖x - y‖²`**（比普通 `1`-Lipschitz 更强！）；进一步沿 `x_{t+1} = gradClip_C(x_t - η g_t)` 对任意目标点 `‖x_*‖ ≤ C` 证出精确伸缩遗憾界，代入最优步长 **`η* = D / (G √T)`** 即得平均遗憾 **`≤ D G / √T`**！
+2. **`Newton–Schulz` (`NS-3`) 多步双指数极化收敛（`O04 × O18`）**：直接升级 `O18` 的单步 `MINOR_DIFF`，对 `ns3Iter x T = ns3Step^[T] x` 证明全 `x ∈ [0, 1], T ∈ ℕ` 上的精确双指数误差界 **`1 - ns3Iter x T ≤ (2/3) * ((3/2) * (1 - x))^(2^T)`**（当 `x > 1/3` 时底数严格 `< 1`，每步有效数字翻倍）！
+3. **`GD` vs. `Heavy-Ball` 条件数加速分离（`O06 × O15 × O16 × D16`）**：对任意条件数 `κ > 1`，比较 `ρ_GD = (κ - 1)/(κ + 1)` 与 `ρ_HB = (√κ - 1)/(√κ + 1)`，证明 `0 < ρ_HB < ρ_GD < 1`、精确收敛间隙比 **`(1 - ρ_HB) / (1 - ρ_GD) = (κ + 1) / (√κ + 1) > √κ / 2`**，以及双侧指数包络 `ρ_HB^T ≤ exp(-2T / (√κ + 1))` 与 `ρ_GD^T ≤ exp(-2T / (κ + 1))`！
+
+### 成立前提（与审阅注记）
+- `hilbert_grad_clip_firm_nonexp` 与 `hilbert_proj_subgrad_regret` 对任意实内积空间 `E` 与 `C > 0` 成立；`ns3_multistep_quadratic_rate` 对所有 `x ∈ [0, 1], T : ℕ` 成立；`gd_vs_hb_cond_separation` 直接比较经典最优闭式速率公式（未在 `O19` 内重复推导 `O15/O16` 的二阶动量矩阵谱半径），与 `CONJECTURES.md` 声明完全一致，评定为 **`MATCHES`**。
+
+### 极简具体例子（`psgd_ns3_cond_o19_witness` 手算 + Lean 全精确验真）
+- **`ℝ²` 坚定非扩张（`C = 5`, `x = (6, 8), y = (0, 10)`）**：投影到 `(3, 4)` 与 `(0, 5)`，`‖P(x) - P(y)‖² = 10`、残差平方 `= 10`，**`10 + 10 = 20 ≤ 40 = ‖x - y‖²`**！
+- **`NS-3`（`x₀ = 1/2`）**：第 1 步 `x₁ = 11/16`，第 3 步误差精确锁死在 **`1 - x₃ ≤ 2187 / 32768 ≈ 0.0667 < 1/14`**！
+- **病态条件数 `κ = 100`**：`ρ_HB = 9/11 < 99/101 = ρ_GD`，间隙加速比 **`101 / 11 ≈ 9.18× > 9×`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O19ProjSubgradNS3IterAndCond.lean` **5 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `hilbert_grad_clip_firm_nonexp`、`hilbert_proj_subgrad_regret`、`ns3_multistep_quadratic_rate`、`gd_vs_hb_cond_separation`、`psgd_ns3_cond_o19_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
