@@ -1760,3 +1760,43 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 核心定理：`nsMatPoly_orthogonal_equivariance`、`nsIter_rectangular_svd_action`、`nsIter_polar_metrics`、`nsCubic_convergence_and_threshold`、`nsFlat5_cubic_convergence`、`nsJordan_maps_trap`、`nsJordan_iter_mem_trap`、`nsJordan_repelling_fixed_point`、`specLe_approx_muon_envelope`、`nsJordan_muon_descent_guarantee`、`ns_five_step_acceleration_witness`。
 - **Kernel 公理核查**：CI run `51876320217` / job `160384996881` 全库 `909` 条定理/引理（访问 `49336` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；`O04` 全部 `26/26` 条公开定理/引理逐字确认干净。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（所有核心结论 100% 锁死且发散界还从 $(3/2)^k$ 强化到 $3^k$，仅两处轻微说明诚实披露：(a) `nsJordan_repelling_fixed_point` 证明了排斥不动点存在性 $\exists r^*\in(0.86,0.88),\,\phi_J'(r^*)<-3/2$，未在语句中另列唯一性合取项；(b) `nsJordan_muon_descent_guarantee` 假设输入奇异值已位于不变陷阱 $[0.68,1.20]$ 内，由见证定理 5 展示从 $s_0=0.01$ 仅需 4 步即可进入）。
+
+---
+
+## 2026-12-25 · M05 验真卡片：【跨支柱 `M02 × A02`】非线性表示空间 Gram 封闭残差与广义 NFA/AGOP 恒等式
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**7 条公开定理 + 9 个定义，0 `sorry`、0 错误、0 警告、0 自定义公理**；CI `lake build` 全库 **2769/2769** 通过 [M05 单文件 10s]，`check_integrity.py` **51** 文件通过，`axioms` 步骤 **916/916** 条定理全量干净 [49356 常量]，全部 **7/7** 条 M05 公开定理逐字打印仅依赖 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M05NonlinearRepClosure.lean`（commit `c060a9b`，CI run `51878818167` / job `160393098203`）
+
+### 一句话白话
+**把 `M02` 只对线性网络成立的“宽度无关 Gram 封闭方程”与 *Science* 2024“神经特征假设（NFA）”正式升级到任意非线性两层网络 $f(x)=\sum_{j=1}^m a_j \sigma(w_j^\top x)$，精确抓出非线性曲率 $\sigma''$ 到底破坏了什么：**
+1. **第一层权重度量 $M_1 = W^\top W$ 的演化依然彻底不含隐藏宽度 $m$**：$\dot M_1 = \sum_\alpha u_\alpha (x_\alpha (\nabla_x f(x_\alpha))^\top + (\nabla_x f(x_\alpha)) x_\alpha^\top)$；
+2. **但激活后的特征核 $G_H(\alpha,\beta)=\sum_j \sigma(z_{j\alpha})\sigma(z_{j\beta})$ 恰好比线性 `M02` 多出一个精确封闭残差** $\mathcal{R}_{\alpha,\gamma,\beta} = \sum_j a_j (\sigma'(z_{j\alpha})\sigma'(z_{j\gamma})-1)\sigma(z_{j\beta})$——它严格受激活曲率 $|\sigma''|\le L_2$ 控制（对二次激活 $\sigma_c(z)=z+\frac{c}{2}z^2$ 直接提出公因子 $c=\sigma''$，线性时精确归零回到 `M02`！）；
+3. **广义 NFA/AGOP 主恒等式（对任意宽度 $m$、维度 $d$、样本数 $N$、激活函数 $\sigma$ 精确成立！）**：
+   $$M_1^2 - \mathrm{AGOP} \;=\; W^\top \Big(\underbrace{C}_{\text{不平衡缺陷 } WW^\top - aa^\top} \;+\; \underbrace{(aa^\top) \odot (1 - \Sigma')}_{\text{非线性导数相关缺陷}}\Big) W,$$
+   其中 $\Sigma'_{j_1 j_2} = \frac{1}{N}\sum_\alpha \sigma'(z_{j_1\alpha})\sigma'(z_{j_2\alpha})$。**惊喜推论**：只要处在**全正 ReLU 活跃锥**（所有 $z_{j\alpha}>0\implies\sigma'=1$）里，非线性缺陷直接归零，只要平衡 $C=0$，精确 NFA $(W^\top W)^2 = \mathrm{AGOP}$ 原封不动成立！
+
+### 成立前提（以及被 Lean 显式核查的条件）
+1. **Gram 演化与封闭残差分解**：
+   - `nonlinear_rep_gram_closure_decomp` 对任意 $m, d, N$ 与在预激活处可微的任意 $\sigma$ 成立；语句固定读出 `a`（但因 $M_1, G_H$ 不显含 `a`，即使 `a(t)` 同时演化，该瞬时导数公式依然完全不变）。
+2. **曲率界 `closure_residual_curv_bounds`**：
+   - 二次激活 $\sigma_c$ 精确因子分解无任何有界性假设；
+   - 一般 Lipschitz 界要求 $\sigma'(0)=1$、$\sigma'$ 可微且全局 $|\sigma'|\le L_1,\ |\sigma''|\le L_2$（如缩放后的 $\tanh$ 等）。
+3. **NFA/AGOP 主恒等式**：
+   - `nonlinear_nfa_agop_master_identity` 零额外假设；
+   - `nonlinear_nfa_exact_of_unit_deriv` 显式要求 $N > 0$（防止 `0⁻¹` 除零）且 $\forall j,\alpha,\ \sigma'(z_{j\alpha}) = 1$；
+   - `single_neuron_phomog_nfa_alignment` 针对单神经元 $m=1$ 与 `A02` 的守恒量 $\delta = p a_0^2 - \|w_0\|^2$。
+
+### 极简具体例子（`nonlinearClosure_m05_witnesses` 手算 + Lean 全精确验真）
+1. **线性 vs. 二次激活（`m=2, d=2, N=2`，平衡 $C=0$：$W=\mathrm{diag}(1,0),\ a=(1,0),\ X=I_2$）**：
+   - 线性 $\sigma=\mathrm{id}$：封闭残差 $\mathcal{R}(0,0,0)=\mathbf{0}$，且 $M_1^2 = \mathrm{AGOP}$ 精确成立；
+   - 二次 $\sigma_1(z)=z+\frac{1}{2}z^2$（$\sigma''=1$）：在 $z_{00}=1$ 处 $\sigma_1(1)=\frac{3}{2},\ \sigma_1'(1)=2$，残差瞬间炸到 $\mathcal{R}(0,0,0) = 1\cdot(2\cdot 2 - 1)\cdot\frac{3}{2} = \mathbf{9/2 \neq 0}$，且 $(M_1^2 - \mathrm{AGOP})_{00} = 1 - \frac{2^2+1^2}{2} = \mathbf{-3/2 \neq 0}$！
+2. **活跃 ReLU 锥（$W=(3,4),\ a=(5),\ X=\binom{1\ 2}{1\ 1}$）**：$C=3^2+4^2-5^2=0$，预激活 $z=(7,10)>0$，精确满足 $M_1^2 = \mathrm{AGOP}$！
+3. **单神经元平方激活（`p=2`，$\sigma(z)=z^2$，$W=(1,1),\ a=(1),\ X=\binom{1\ 2}{0\ 0}$）**：$2a^2-\|w\|^2=0$，$M_1^2$ 与 $\mathrm{AGOP}$ 严格共线（比例 `2 : 10`，差值 `-8` 乘秩一矩阵 $w w^\top$）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M05NonlinearRepClosure.lean` **7 条公开定理 + 9 个定义**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - 定义：`nlPreAct`、`nlEval`、`nlInputGrad`、`nlFeatKernel`、`nlClosureRes`、`nlAGOP`、`nlDerivCorr`、`nlImbalance`、`nlHorizW`；
+  - 定理：`nonlinear_rep_gram_closure_decomp`、`nonlinear_closure_recovers_m02_linear`、`closure_residual_curv_bounds`、`nonlinear_nfa_agop_master_identity`、`nonlinear_nfa_exact_of_unit_deriv`、`single_neuron_phomog_nfa_alignment`、`nonlinearClosure_m05_witnesses`。
+- **Kernel 公理核查**：CI run `51878818167` / job `160393098203` 全库 `916` 条定理/引理（访问 `49356` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；`M05` 全部 `7/7` 条公开定理逐字确认干净。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（所有核心跨支柱结论 100% 一般性锁死，仅三处透明说明：(a) `a` 取常向量但不影响 $M_1, G_H$ 的瞬时导数式；(b) 一般 MVT 界要求全局有界 $|\sigma'|\le L_1,|\sigma''|\le L_2$；(c) `p` 齐次标量缺陷约化针对 `m=1`，而矩阵主恒等式对所有 $m\ge 1$ 成立）。
