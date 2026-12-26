@@ -3494,3 +3494,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `kl_jointly_convex`、`jsd_identity_and_bounds`、`brier_murphy_decomp`、`kl_jsd_murphy_d19_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · M20 验真卡片：【跨支柱 `M15 × M17 × M18 × M19 × A18 × A19 × D15 × D19` · 深化 `M-1 / M-4 / M-5` · **第 20 个 `M` 里程碑 & 第 111 个 Lean 文件**】`Megatron-LM` `TP` 临界宽度与 `3D` 并行效率、`Prefix Caching` 并发倍数与精确互信息次可加性
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3068/3068` jobs [M20 单文件 20s]，`check_integrity.py` **111** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*完整收官第 11 轮 `A19 → O20 → D19 → M20`，迈入 **111** 个 Lean 文件！*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M20TP3DPrefixAndMI.lean`
+
+### 一句话白话
+**把分布式训练的最后一块拼图（`TP`）、推理端前缀缓存（`Prefix Caching`）与信息论核心恒等式（互信息 `I = KL`）同时焊死：**
+1. **`Megatron-LM` `TP` 临界宽度与完整 `3D` 并行（`DP × TP × PP`）效率（`M17 × M18 × M19`）**：直接复用 `M17.pipeEff`、`M18.ringTime` 与 `M19.dp_overlap_efficiency_law`，证明每层 4 次 `All-Reduce` 通信被计算完全隐藏的临界隐藏宽度 **`d_crit = 8 F / (c_layer · B_tp)`**（**完全消掉 token batch `b_tok` 与 `TP` 卡数！**）。一旦 `d ≥ d_crit` 且 `B_tok ≥ F/(3 B_dp)`，`DP` 和 `TP` 通信效率双双精确等于 `1`，`3D` 总效率 **`η_3D = pipeEff p m = m / (m + p - 1) ≥ 1/p`**！
+2. **`KV-Cache Prefix Caching` 显存比率与并发倍数（`M19 × A18`）**：直接复用 `M19.maxConcSeq`，对 `S` 条共享比例为 `α ∈ [0, 1)` 前缀的请求，精确给出显存占用比 **`prefixRatio α S = (1 - α) + α/S = 1 - α(1 - 1/S)`**、加速上限 **`< 1/(1 - α)`**，以及打满显存后的有效并发数 **`S_prefix = (S_base - α) / (1 - α) > S_base`**！
+3. **联合熵次可加性与互信息精确 `KL` 身份（`D15 × M17 × D19`）**：直接复用 `D15.klDiv`、`D15.log_sum_ineq` 与 `M17.shannonEnt`，证明任意有限联合正分布 `p ∈ Δ_{m×n}` 都精确满足 **`I(X; Y) = D_KL(P_{XY} ‖ P_X ⊗ P_Y) = H(X) + H(Y) - H(X, Y) ≥ 0`**，且等号成立**当且仅当** `X, Y` 严格独立（`p(i, j) = pX(i) pY(j)`）！
+
+### 成立前提与审阅注记
+- `megatron_3d_parallel_efficiency` 对任意 `TP ≥ 2, N_dp ≥ 2, p ≥ 1, m ≥ 1` 成立。
+- `prefix_cache_memory_and_prefill_law` 证明了 `prefixRatio α S = 1 - α(1 - 1/S)`（其补数即 prefill 节省比例 `α(1 - 1/S)`，`α`-单调性由 `1 - α(1 - 1/S)` 显式给出），评定为 **`MATCHES`**。
+
+### 极简具体例子（`tp3d_prefix_mi_m20_witness` 手算 + Lean 全精确验真）
+- **`3D` 并行（`c_layer = 24, F = 960, B_tp = 1`）**：临界宽度 **`d_crit = 320`**；在 `d = 512, TP = 8, p = 4, m = 12` 下通信完全隐藏且 **`η_3D = 12/15 = 4/5`**。
+- **前缀缓存（`α = 3/4, S = 10`）**：显存比 **`13/40`**、加速比 **`40/13 ≈ 3.08× > 3×`**；Llama-3-70B 基线 `S_base = 10` 直接暴涨到 **`S_prefix = 37`**！
+- **`2×2` 互信息**：相关分布 `[[3/8, 1/8], [1/8, 3/8]]` 满足 **`I(X; Y) > 0`**；独立均匀分布 `1/4` 精确满足 **`I(X; Y) = 0`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M20TP3DPrefixAndMI.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `megatron_3d_parallel_efficiency`、`prefix_cache_memory_and_prefill_law`、`mutual_info_kl_and_subadditivity`、`tp3d_prefix_mi_m20_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
