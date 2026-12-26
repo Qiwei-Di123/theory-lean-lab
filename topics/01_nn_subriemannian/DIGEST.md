@@ -3357,3 +3357,28 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `hilbert_grad_clip_firm_nonexp`、`hilbert_proj_subgrad_regret`、`ns3_multistep_quadratic_rate`、`gd_vs_hb_cond_separation`、`psgd_ns3_cond_o19_witness`。
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · D18 验真卡片：【跨支柱 `D01 × D04 × D15 × D16 × D17 × O19 × M16 × M17` · 深化 `D-1 / D-2 / D-3 / D-4 / D-5`】严格适当 `Brier` 评分规则、`Gini–TV–KL` 校准链与 Hilbert `Polyak–Ruppert` 偏差–方差平均
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**3 条公开定理/引理，0 `sorry`、0 错误、0 自定义公理** [附 2 条无害冗余 `norm_num` 风格提示]；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3062/3062` jobs [D18 单文件 8.6s]，`check_integrity.py` **106** 文件通过，`#print axioms` 全部 **3/3** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*库规模达到 **106** 个 Lean 文件！沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D18BrierAndPolyakRuppert.lean`
+
+### 一句话白话
+**同时补齐了多分类 `Brier` 严格适当评分规则和 Hilbert 空间 `Polyak–Ruppert` 迭代平均，直接耦合 `M16`, `M17`, `D15`, `O19`：**
+1. **`Brier` 严格适当评分与 `Gini–TV–KL` 校准链（`D15 × D17 × M16 × M17`）**：直接复用 `M17.collProb`、`M16.tvDist`、`M16.tv_hellinger_kl_hierarchy` 与 `D15.klDiv`，证明 **`brierLoss p q - brierLoss p p = ∑(p_i - q_i)²`**（且等于 `0 ⇔ q = p`）、最小值精确等于基尼不纯度 **`1 - collProb p ∈ [0, 1 - 1/K]`**，且 **`∑(p_i - q_i)² ≤ 2 TV(p,q)`** 与 **`≤ 4 TV(p,q)² ≤ 4 D_KL(p ‖ q)`**！
+2. **任意 Hilbert 空间 `Polyak–Ruppert` 平行轴恒等式与无末步 `O(1/√T)` 收敛（`D04 × D09 × O19`）**：对平均迭代 `x̄ = (1/T) ∑ x_t` 证明精确偏差–方差分解 **`(1/T) ∑ ‖x_t - x_*‖² = ‖x̄ - x_*‖² + (1/T) ∑ ‖x_t - x̄‖²`**，并直接接上 `O19.hilbert_proj_subgrad_regret` 推出无需挑选最优单步的 **`f(x̄) - f(x_*) ≤ D G / √T`**！
+
+### 成立前提（与审阅注记）
+- `brier_strictly_proper_and_kl_bound` 第 1–4 条甚至允许边界零概率（`0 ≤ p_i, 0 ≤ q_i`），仅第 5 条 `KL` 上界沿用 `M16` 的严格正概率假设；`hilbert_polyak_ruppert_and_psgd` 对任意实内积空间 `E` 与 `T ≥ 1` 成立。评定为 **`MATCHES`**。
+
+### 极简具体例子（`brier_pr_d18_witness` 手算 + Lean 全精确验真）
+- **三分类 `Brier`（`p = (1/2, 1/4, 1/4), q = (1/3, 1/3, 1/3)`）**：`brierLoss p p = 5/8`，`brierLoss p q = 2/3`，超额风险精确 **`1/24`**，总变差 `TV = 1/6`，精确满足 **`1/24 ≤ 4 × (1/6)² = 1/9`**！
+- **`ℝ²` `Polyak–Ruppert` 平均（`x₀ = (1, 3), x₁ = (3, 1), x_* = (0, 0)`）**：平均点 `(2, 2)`，精确满足 **`10 = 8 + 2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D18BrierAndPolyakRuppert.lean` **3 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `brier_strictly_proper_and_kl_bound`、`hilbert_polyak_ruppert_and_psgd`、`brier_pr_d18_witness`。
+- **Kernel 公理核查**：全部 **3/3** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
