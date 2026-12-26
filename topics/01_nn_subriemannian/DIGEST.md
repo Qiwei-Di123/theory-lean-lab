@@ -1984,3 +1984,38 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 
 
 
+
+---
+
+## 2026-12-26 · A06 验真卡片：【跨支柱 `A03 × D03 × A02` · 升级 `A-3`+`D-2`】Pre-Norm vs. Post-Norm 深层传播与 Attention–MLP 抗秩坍缩阈值
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**21 条公开定理/引理，0 `sorry`、0 错误、0 自定义公理、仅 4 条无害未使用变量提示 `hL/hL/hm0/hT`**；**本地真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3095/3095` jobs [A06 单文件 27s]，`check_integrity.py` **57** 文件通过，`#print axioms` 全部 **21/21** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A06PrePostNormAndRankBalance.lean`
+
+### 一句话白话
+**一次把 Transformer 最核心的两组深层力学定律焊死成无维度限制的精确不等式：**
+1. **为什么深层 Transformer 普遍放弃 Post-Norm 改用 Pre-Norm（升级 `A-3`）**：
+   - 在任意实内积空间 `E` 中对球面归一化 `radNorm r x = (r / ‖x‖) x`（`r = √d` 即 RMSNorm，`r = 1` 即单位球 LayerNorm）求精确 Fréchet 导数，得到切空间正交投影 `(r/‖x‖) P_{x⊥}`。
+   - **Post-Norm** 虽然把前向半径死死锁在 `‖x_ℓ‖ = r`，但反向雅可比每一层都乘上 `r / ‖u_ℓ‖`：当 `‖u_ℓ‖ ≥ ρ r` 且 `‖I + DF_ℓ‖ ≤ γ < ρ` 时梯度**指数衰减 `(γ/ρ)^L → 0`**；而当残差分支抵消使 `‖u_ℓ‖ = ρ_lo r < r` 时，切向梯度**指数爆炸 `ρ_lo^{-L} → ∞`**！
+   - **Pre-Norm** 把归一化移到分支内部，恒等跳连形成无衰减的「梯度高速路」 `J_L(v) = v + α ∑ B_ℓ(J_ℓ v)`：`α = 1/L` 时对所有 `L ≥ 1` 统一锁在 `(2 - e^{M_F})‖v‖ ≤ ‖J_L v‖ ≤ e^{M_F}‖v‖`（`M_F < log 2` 时永不消失也不爆炸）；正交分支下 `α = 1/√L` 前后向方差同时统一 `O(1)`（`‖v‖² ≤ ‖J_L v‖² ≤ e^{M²}‖v‖²`），而未缩放 `α = 1` 的相对分支贡献按 `1/√ℓ` 衰减。
+2. **如何彻底战胜 Attention 秩坍缩（升级 `D-2`，打通 `D03` 与 `A07`）**：
+   - 把 `D03` 的对称注意力扩展到**任意非对称/时变行随机矩阵**（含 `A07.causalWeight` 因果 `<BOS>` 注意力汇！）：Dobrushin 重叠系数 `m` 给出全向量空间直径衰减 `(1 - m)^L D₀`；非对称双随机矩阵给出 `L²` 方差衰减 `(1 - Tm)² V₀`。
+   - **ResNet `α = 1/L` 抗坍缩底线**：只要残差步长取 `1/L`，对任意非对称列和有界 `C_col` 注意力矩阵（双随机即 `C_col = 1`），所有足够深层统一保住严格正的多样性底线 **`tokenVar(x_L) ≥ e^{-4(1 + √C_col)} tokenVar(x₀)`**（双随机时 `L ≥ 4` 统一 `≥ e^{-8} V₀`）！
+   - **Attention + 非线性 MLP 精确分岔阈值**：连续对称注意力 + `tanh` MLP（任意 `T, d`）在 `γ < Tm` 时仍指数坍缩；在均匀注意力（`Tm = 1`）上，`γ_crit = 1` 是**精确的叉形分岔阈值**——`γ ≤ 1` 时 `γ tanh x < x`（无非零均衡），`γ > 1` 时必存在非零多样性平衡点 `x_* ∈ (0, γ)`（`γ tanh x_* = x_*`）；带饱和的 Bernoulli MLP 方差 ODE `V' = 2(μ - 1 - νV)V` 则有全局解析解收敛至 `V_* = (μ - 1)/ν`。
+
+### 成立前提（以及透明披露的范围边界）
+1. `radNorm` 是精确 `ε = 0` 球面归一化，需假设 `x ≠ 0`（`ε > 0` 泄露见 `E04`）。
+2. Pre-Norm 的 `√L` 增长与 `α = 1/√L` 梯度双界假设分支/雅可比与主流正交（一般有界分支满足 `‖x₀‖ + LαB` 与 `α = 1/L` 的 `e^{M_F}` 界；下界 `2 - e^{M_F} > 0` 需 `M_F < log 2` 且 `‖x_ℓ‖ ≥ r`）。
+3. `composeJac` 直接复合经微积分验证的单层雅可比算子（`hasFDerivAt_postNormLayer` / `hasFDerivAt_preNormLayer`），未额外递归封装 `L` 层 `HasFDerivAt`。
+4. 连续耦合 Attention+MLP ODE 仍假设对称注意力 `A_{ij} = A_{ji}`（而离散 Dobrushin、`A07` 因果桥与 ResNet `α = 1/L` 底线均完全不要求对称）；`tanh` 分岔定理证明了 `γ > 1` 均衡点的存在性，未单独写唯一性。
+
+### 极简具体例子（`prePostNorm_and_rankBalance_a06_witnesses` 手算 + Lean 全精确验真）
+1. **Post-Norm 衰减 vs. Pre-Norm 高速路（`r = 1, M_F = 1/2`）**：20 层正交纯残差 Post-Norm（`‖u_ℓ‖ = √2`）把梯度压成 **`(1/√2)^{20} = 1/1024`**；同深度（乃至任意 `L`）`α = 1/L` Pre-Norm 恒守正下界 **`2 - e^{1/2} > 0`**。
+2. **双随机翻转矩阵紧性（`T = 2, A = [[0,1],[1,0]], x₀ = (1, -1)`）**：`A x₀ = -x₀`，单步残差精确等于 `(1 - 2α) x₀`（撞上最坏反三角系数）；取 `α = 1/L` 后对**一切 `L ≥ 4`** 仍有 `tokenVar(x_L) ≥ e^{-8} tokenVar(x₀)`。
+3. **MLP–Attention 分岔**：`γ = 2 > 1` 存在 `x_* ∈ (0, 2)` 满足 `2 tanh x_* = x_*`；`γ = 1` 对所有 `x > 0` 严格 `tanh x < x`；Bernoulli 饱和模型（`μ = 3, ν = 1, V₀ = 1/2`）精确轨迹 `2 / (1 + 3 e^{-4t}) → 2`。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A06PrePostNormAndRankBalance.lean` **21 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `norm_radNorm`、`hasFDerivAt_radNorm`、`norm_fderiv_radNorm_props`、`preNorm_vs_postNorm_forward_norm`、`preNorm_unscaled_branch_ratio_decay`、`hasFDerivAt_postNormLayer`、`hasFDerivAt_preNormLayer`、`postNorm_jacobian_decay_and_explosion`、`preNorm_jacobian_highway_bounds`、`rowStoch_dobrushin_contraction`、`causal_sink_vector_contraction`、`norm_sum_smul_sq_le_of_stoch`、`tokenVar_le_centered_at`、`nonsym_l2_var_contraction`、`sqrt_two_tokenVar_add_ge`、`resnet_skip_diversity_floor`、`attention_mlp_variance_sandwich`、`bernoulli_diversity_equilibrium`、`abs_tanh_sub_le`、`tanh_mlp_attention_bifurcation`、`prePostNorm_and_rankBalance_a06_witnesses`。
+- **Kernel 公理核查**：全部 **21/21** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（五处范围透明披露如上，且额外给出 `A07.causalWeight` 全向量桥、非对称双随机 `(1-Tm)²` 衰减及精确 `tanh` 分岔）。
