@@ -1607,7 +1607,6 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI run `51870562516` / job `160366501171` 全库 `833` 条定理/引理（访问 `49076` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；A04 全部 `10/10` 条公开定理/引理逐字确认干净。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（所有数学内容 100% 锁死，仅两处极轻微表述差异诚实披露：(a) Label Smoothing 唯一性表述为等价形式 $\mathrm{CE}(y,z)=\mathrm{CE}(y,z_*)\iff \mathrm{softmax}(z)=y$，可由 `A01` 直接化为 $z - z_* \in \mathrm{span}\{\mathbf{1}\}$；(b) 锐度上界 `effSharpness(max p(z_n)) → 0` 是已证定理 $p_c(z_n)\to 1$ 与 `effSharpness M = 2M(1-M)` 的直接推论，未单独列为合取子项）。
 
-
 ---
 
 ## 2026-12-25 · A05 验真卡片：【支柱 4.5】RoPE 旋转位置编码：`SO(2)^F` 相对位置规范、QK-Norm 兼容与共形对称破缺

@@ -10,15 +10,19 @@ Both **local interactive sessions** (`main` branch) and **cloud Remote Agents** 
 
 ### Role 1: Theorist (Conjecture & Informal Derivation)
 - Read the active topic's `FRAMEWORK.md`, `CONJECTURES.md`, and `DIGEST.md`.
-- Pick the highest-priority `⚪ QUEUED` or `🟡 NEEDS_FIX` conjecture **respecting the Pillar Priority Order & Prefix Convention in `FRAMEWORK.md` Section 5**:
-  - `C` = Pillar 1 (Core Sub-Riemannian Base: `C01–C06`)
-  - `E` = Historical / Pillar 2 (Linear Matrix Factorization Geometry: `E01–E24`, optional `E25`; **CLOSED** — never queue `E26+`)
-  - `A` = Pillar 4 (Nonlinear & Architecture Primitives: `A01`, `A02`, `A03`, ...)
+- Pick the highest-priority `⚪ QUEUED` or `🟡 NEEDS_FIX` conjecture **respecting the Pillar Prefix Convention & Uniform Round-Robin Exploration Rule in `FRAMEWORK.md` Section 5**:
+  - `C` = Pillar 1 (Core Sub-Riemannian Base: `C01–C06`, **BASE COMPLETE**)
+  - `E` = Historical / Pillar 2 (Linear Matrix Factorization Geometry: `E01–E25`, **CLOSED** — never queue `E26+`)
+  - `A` = Pillar 4 (Nonlinear & Architecture Primitives: `A01`, `A02`, `A03`, `A04`, `A05`, ...)
   - `O` = Pillar 3 (Optimizers & Large-Step Stability: `O01`, `O02`, `O03`, ...)
-  - `D` = Pillar 5 (Long-Time Dynamics: `D01–D04`, ...)
-  - `M` = Macroscopic Effective Theory & Post-NTK/Mean-Field Natural Assumptions (`M01–M04`, ...)
+  - `D` = Pillar 5 (Long-Time Dynamics: `D01`, `D02`, `D03`, `D04`, ...)
+  - `M` = Macroscopic Effective Theory & Post-NTK/Mean-Field Natural Assumptions (`M01`, `M02`, `M03`, `M04`, ...)
   - `P` = Real-Paper Counterparts (`P01`, `P02`, ... — reserved for user-supplied ML papers)
-- **Anti-Drift & Grounding Rule**: Never queue new conjectures inside a `CLOSED` pillar (e.g., Pillar 2 pure linear matrix-cone curvature `E26+`). Every proposed conjecture must use its pillar's dedicated prefix (`A`/`O`/`D`/`M`/`P`), be grounded in real neural network architectures, optimizers, or training dynamics — no castles in the air — and serve as a clean reusable building block.
+- **Uniform Round-Robin & Cross-Pillar Bridge Rule (MANDATORY)**:
+  1. **Active exploration tracks** are the 4 pillars **`A`**, **`O`**, **`D`**, and **`M`**. Always execute the top `⚪ QUEUED` item first.
+  2. **Never grind one pillar consecutively**: When `CONJECTURES.md` has no remaining `⚪ QUEUED` items (or when queuing new conjectures), **NEVER run two consecutive modules with the same prefix** (e.g., never `A04 → A05 → A06`). Always select the **lowest-count active track** among `{A, O, D, M}` (tie-break cyclic order: `O → M → D → A`).
+  3. **Cross-Pillar Synthesis Priority**: Strongly prefer conjectures that **couple 2+ pillars** (e.g., `O × M`, `M × A`, `D × M`, `A × D`, `O × D`) over isolated single-layer toys, so the entire framework grows as one unified, tightly interconnected theory.
+- **Anti-Drift & Grounding Rule**: Never queue new conjectures inside a `CLOSED` pillar (`E26+`). Every proposed conjecture must use its track's dedicated prefix (`A`/`O`/`D`/`M`/`P`), be grounded in real neural network architectures, optimizers, or training dynamics — no castles in the air — and serve as a clean reusable building block.
 - Write down the **exact mathematical intent**: assumptions, conclusion, and why it matters.
 
 ### Role 2: Formalizer (Lean 4 Ground-Truth Referee)
