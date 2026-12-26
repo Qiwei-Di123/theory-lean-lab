@@ -3143,3 +3143,28 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `hilbert_lsmooth_descent_and_stationarity`、`hilbert_polyak_step_contraction`、`adam_ema_linf_envelope`、`smooth_polyak_adam_o17_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`L`-光滑二次上界作为输入假设披露）。
+
+---
+
+## 2026-12-26 · D16 验真卡片：【跨支柱 `D04 × D13 × D15 × A01 × O17` · 深化 `D-1 / D-3 / D-4 / D-5`】希尔伯特强凸 ⇒ `PL` 线性收敛与 `κ log(1/ε)` 复杂度，以及任意 `K` 专家 `Hedge` `O(√T log K)` 遗憾界
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3057/3057` jobs [D16 单文件 9.2s]，`check_integrity.py` **98** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D16StrongConvPLAndHedge.lean`
+
+### 一句话白话
+**把连续/离散优化里最硬核的两条经典全局收敛率在任意维上一次焊死：**
+1. **任意希尔伯特空间 `μ`-强凸 ⇒ `μ`-`PL` ⇒ `(1 - μ/L)^T` 线性收敛（`D04 × O17`）**：仅用配方一步证出强凸蕴含 `PL` 条件 **`2μ(f(x) - f(y)) ≤ ‖g‖²`**；叠加 `1/L`-光滑下降立得 **`f(x_T) - f_* ≤ (1 - μ/L)^T Δf₀ ≤ e^{-T/κ} Δf₀`**，只要步数 **`T ≥ κ log(Δf₀/ε)`** 就能保证精度达到 `ε`（`κ = L/μ` 为条件数）！
+2. **任意 `K` 专家 `Hedge` / 指数梯度在线遗憾界（`D13 × D15 × A01`）**：先从单调性 4 行证出初等不等式 **`e^{-u} ≤ 1 - u + u²/2`（`u ≥ 0`）**，再对任意有界损失 `ℓ_t(i) ∈ [0, 1]` 和任意最佳专家 `i_*` 证出 **`累积遗憾 ≤ (log K)/η + ηT/2`**；取最优学习率 **`η* = √(2 log K / T)`** 精确锁定经典次线性界 **`√(2 T log K)`**（平均遗憾以 `O(1/√T)` 归零）！
+
+### 成立前提（与审阅注记）
+- 强凸与 `PL` 定理在任意实内积空间上成立，`Hedge` 遗憾界在任意 `K ≥ 1` 与任意损失序列 `[0, 1]` 上成立，与原推导完全一一对应，评定为 **`MATCHES`**。
+
+### 极简具体例子（`sc_pl_hedge_d16_witness` 手算 + Lean 全精确验真）
+- **条件数 `κ = 10`（`L = 10, μ = 1`）**：`(9/10)^T ≤ e^{-T/10}` 对一切 `T` 成立，**`T = 23` 步**精确将次优度压至 **`< 1/10`**（Lean 精确有理数验真 `(9/10)²³ < 1/10`）！
+- **`Hedge`（`K = 4` 专家）**：`T = 16, η = 1/2` 遗憾 **`≤ 2 log 4 + 4`**；`T = 8` 配最优 `η*` 遗憾 **`≤ 4 √(log 4)`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D16StrongConvPLAndHedge.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `hilbert_strong_convex_implies_pl_and_linear_rate`、`exp_neg_le_quad`、`hedge_online_regret_bound`、`sc_pl_hedge_d16_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。

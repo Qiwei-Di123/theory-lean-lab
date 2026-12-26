@@ -100,3 +100,4 @@ import TheoryLab.NNSubRiemannian.D15KLDPIInfoNCEAndRobbinsMonro
 import TheoryLab.NNSubRiemannian.M16KVQuantHellingerAndMajority
 import TheoryLab.NNSubRiemannian.A16AttnDobrushinGLUAndAdaLN
 import TheoryLab.NNSubRiemannian.O17SmoothPolyakAndAdamEnv
+import TheoryLab.NNSubRiemannian.D16StrongConvPLAndHedge
