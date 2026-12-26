@@ -110,3 +110,4 @@ import TheoryLab.NNSubRiemannian.A18SphereSoftplusGQA
 import TheoryLab.NNSubRiemannian.O19ProjSubgradNS3IterAndCond
 import TheoryLab.NNSubRiemannian.D18BrierAndPolyakRuppert
 import TheoryLab.NNSubRiemannian.M19OverlapGiniRenyiAndServing
+import TheoryLab.NNSubRiemannian.A19MeanCenterLoRAAndSoftplusRes

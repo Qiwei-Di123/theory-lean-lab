@@ -3409,3 +3409,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `dp_overlap_efficiency_law`、`gini_renyi_shannon_perplexity_law`、`serving_kv_concurrency_law`、`overlap_gini_serving_m19_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · A19 验真卡片：【跨支柱 `A03 × A05 × A10 × A15 × A17 × A18 × O19` · 深化 `A-1 / A-2 / A-3 / A-4 / A-5`】`LayerNorm` 均值中心化正交投影、`LoRA` `BA` 亚乘性范数界与 `Softplus` 残差链包络
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3063/3063` jobs [A19 单文件 12s]，`check_integrity.py` **108** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*开启第 11 轮 `A → O → D → M` 探索！库规模达到 **108** 个 Lean 文件！*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A19MeanCenterLoRAAndSoftplusRes.lean`
+
+### 一句话白话
+**把架构层的三大稳定与压缩原语彻底推广到任意维度、任意秩与任意正负分支缩放：**
+1. **`d` 维 `LayerNorm` 均值中心化正交投影（`A06 × A14 × A18`）**：在任意维度 `d ≥ 1` 的欧氏空间 `ℝ^d` 上，`centerVec x = x - mean(x) · 1` 精确满足零均值、常数平移不变、幂等（投两次等于投一次）、与全 1 向量严格正交、勾股方差分解 **`‖x‖² = ‖centerVec x‖² + d · mean(x)²`**，以及全局 `1`-Lipschitz 压缩 **`‖centerVec x - centerVec y‖ ≤ ‖x - y‖`**。
+2. **`LoRA` 低秩 `B A` 亚乘性 Frobenius 范数界（`A10 × M11`）**：对任意矩阵尺寸 `m, r, n` 和任意输入 `x ∈ ℝ^n`，不仅锁定了矩阵级亚乘性 **`‖BA‖_F² ≤ ‖B‖_F² ‖A‖_F²`**，更精确锁定了前向扰动界 **`‖B(Ax)‖₂² ≤ ‖B‖_F² ‖A‖_F² ‖x‖₂²`**，并在秩-1 实例上达到精确等号紧性！
+3. **`L` 层 `Softplus` 残差链包络（`A03 × A17 × A18`）**：直接复用 `A18.softplus_relu_sandwich_and_deriv` 与 `A17.residual_chain_lipschitz_envelope`，证明无论分支系数 `α ∈ ℝ` 取正、零还是**负**，深度 `L` 层的 `x_{ℓ+1} = x_ℓ + α · softplus(x_ℓ)` 都满足 **`|x_L - y_L| ≤ (1 + |α|)^L |x_0 - y_0| ≤ exp(L|α|) |x_0 - y_0|`**，且取 `α = c/L` 时获得深度无关的常数包络 **`exp(|c|)`**！
+
+### 成立前提与被 Lean 逼出的隐藏假设
+- `layernorm_center_proj` 仅需 `d ≥ 1`（防止 `1/d` 除零），`lora_ba_frobenius_submult` 对**所有**自然数 `m, r, n : ℕ` 无条件成立。
+- **审阅细节（复用边界）**：原构想提到复用 `A17.residual_chain_lipschitz_envelope`，但 `A17` 要求 `α ≥ 0`；Lean 严格逼出了这一符号边界：`α ≥ 0` 分支直接复用 `A17`，而 `α < 0` 分支额外用三角不等式 + `A18` 的 `1`-Lipschitz 性完整补齐，没有偷偷删掉负数 `α`！评定为 **`MATCHES`**。
+
+### 极简具体例子（`center_lora_softplus_a19_witness` 手算 + Lean 全精确验真）
+- **`ℝ³` 均值中心化（`x = (1, 4, 7)`）**：均值 `= 4`，中心化后 `(-3, 0, 3)`，与 `(1, 1, 1)` 内积 `= 0`，能量分解精确 **`66 = 18 + 3 × 4² = 18 + 48`**。
+- **秩-1 `2×2` `LoRA`（`B = [[3], [4]]`, `A = [[1, 2]]`）**：`‖B‖_F² = 25, ‖A‖_F² = 5`。输入 `x₁ = (1, 1)` 时 `‖BAx₁‖² = 225 ≤ 250`；输入 `x₂ = (1, 2)`（与行向量共线）时 **`‖BAx₂‖² = 625 = 25 × 5 × 5`** 精确触顶！
+- **`Softplus` 残差链（`L = 4, α = ±1/4`）**：正负两个方向都精确被 **`(5/4)^4 = 625 / 256 ≈ 2.441`** 锁死！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A19MeanCenterLoRAAndSoftplusRes.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `layernorm_center_proj`、`lora_ba_frobenius_submult`、`softplus_reschain_envelope`、`center_lora_softplus_a19_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（还额外补强了 `‖BA‖_F²` 亚乘性、紧性见证与 `1/L` 深度无关包络）。
