@@ -2843,3 +2843,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `dpo_optimal_policy_and_loss`、`softmax_temperature_bounds`、`bregman_three_point_identity`、`dpo_temp_bregman_d13_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · M14 验真卡片：【跨支柱 `M04 × M13 × A01 × A04 × D13` · 深化 `M-4 / M-5 / A-1 / D-4`】`GRPO` 组相对优势不变性、最大熵上界与精确 Bernoulli `Pinsker` 不等式（完成第 5 轮 `A → O → D → M` 满周期！）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3057/3057` jobs [M14 单文件 9.2s]，`check_integrity.py` **87** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M14GRPOEntropyAndPinsker.lean`
+
+### 一句话白话
+**把 DeepSeek-R1 核心 RLVR 优势估计与信息论 `KL`-总变差界全部焊进 Lean：**
+1. **`GRPO` 组相对优势不变性与二元解析式（DeepSeek-R1，`M × D13`）**：组内奖励全相等时方差 `0`、优势坍缩为 `0`；方差 `> 0` 时严格**零均值、单位方差**，且对任意正仿射变换 **`r ↦ a r + b`（`a > 0`）100% 不变**（无需价值网络 critic 且免疫奖励尺度膨胀！）。二元通过/失败（`G` 条中 `c` 条通过）时，成功优势精确等于 **`√((G-c)/c)`**、失败为 **`-√(c/(G-c))`**！
+2. **最大熵均匀分布上界（`A01 × A04 × D13`）**：对任意正分布 `p`（`∑ p_i = 1`），精确证出 **`H(p) = log K - KL(p ‖ uniform)`**，故 **`0 ≤ H(p) ≤ log K`**，且取等 **`H(p) = log K`** 充要条件为**全均匀 `p_i = 1/K`**！
+3. **精确 Bernoulli `Pinsker` 不等式（`D13 × A04`）**：利用二阶导数 **`g''(t) = (1 - 2t)² / (t(1-t)) ≥ 0`**，对一切 `p, q ∈ (0, 1)` 严格证出 **`2 (p - q)² ≤ KL(p ‖ q)`**——直接把 `D13` 的 `RLHF/DPO` `KL` 预算翻译成策略概率偏移上界 `|p - q| ≤ √(KL/2)`！
+
+### 成立前提（与审阅注记）
+- `Pinsker` 定理针对任意 Bernoulli 分布对 `p, q ∈ (0, 1)`；`GRPO` 二元公式要求严格 `0 < c < G`。
+
+### 极简具体例子（`grpo_entropy_pinsker_m14_witness` 手算 + Lean 全精确验真）
+- **`GRPO`（`G = 4, c = 1`）**：`r = (1, 0, 0, 0)` → 成功优势 **`√3`**、3 个失败优势 **`-1/√3`**，和为 `0`、方差精确 `1`！
+- **最大熵（`K = 4`）**：均匀分布精确 **`log 4`**，偏斜 `(1/2, 1/4, 1/8, 1/8)` 严格 **`< log 4`**！
+- **`Pinsker`（`p = 3/4, q = 1/2`）**：**`1/8 = 2(1/4)² ≤ klBern(3/4, 1/2)`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M14GRPOEntropyAndPinsker.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `grpo_group_advantage_law`、`entropy_uniform_ceiling`、`pinsker_kl_lower_bound`、`grpo_entropy_pinsker_m14_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
