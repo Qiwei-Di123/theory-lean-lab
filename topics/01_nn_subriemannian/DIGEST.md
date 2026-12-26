@@ -2115,3 +2115,37 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `multiModeLoss`、`multimode_logistic_loss_global`、`multimode_staircase_plateau_separation`、`multimode_lazyRich_separation`、`multimode_staircase_d06_witness`。
 - **Kernel 公理核查**：全部 **4/4** 公开定理逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（Lean 抓出并修复 `ε ≤ σ_j²/(σ_i + 2σ_j)` 真实边界 Bug，三处范围透明披露如上）。
+
+---
+
+## 2026-12-26 · O08 验真卡片：【跨支柱 `O01 × E04 × E07 × D04` · 升级 `O-5 → ✅` · 全矩阵 20/20 封顶】离散时间 `AdamW` + RMSNorm 有效学习率、权重范数平衡与泄露二分
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**13 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本地真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `2512/2512` jobs [O08 单文件 43s]，`check_integrity.py` **61** 文件通过，`#print axioms` 全部 **13/13** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*注：GitHub Actions 持续 `runner_id: 0` 分配故障，沿用本机真实 Lean 4 校验*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O08AdamWRmsNormEquilibrium.lean`
+
+### 一句话白话
+**把 `C03`（零齐次 RMSNorm 球面）、`E04`（`ε > 0` 平衡）、`E07`（归一化 SGDW 与 SignSGD 径向泄露）、`O01`（EMA 动量与交错噪声）与 `D04`（WSD 学习率调度）彻底缝合成一套离散时间 `AdamW + RMSNorm` 统一理论（同时把能力矩阵最后一块 `🟡 PROTOTYPE` `O-5` 升级为 `✅ SOLID`，实现 20/20 全矩阵封顶！）：**
+1. **任意维内积空间里的精确有效学习率 `η_eff = η / ‖W‖` 与角度稳定性（`adamw_effective_lr_and_angular_step`, `adamw_angular_stability_uniform`）**：对任意非零 `W ∈ E` 与任意更新方向 `s ∈ E`，归一化更新 `(1-ηλ)W + ηs` 在 `η = 0` 处的精确球面方向导数是 **`s_⊥ / ‖W‖`**——权重衰减 `λ` 在一阶完全抵消！有限步下只要 `η α < (1 - η λ) ‖W‖` 就绝不跨过原点翻转符号，弦长角位移满足紧上界 **`‖Ŵ' - Ŵ‖ ≤ η ‖s_⊥‖ / r_eff`**；若纯切向（`⟨W, s⟩ = 0`），解耦权重衰减精确放大转角因子 **`1 / (1 - η λ)`**。
+2. **有状态 EMA `AdamW` 的尺度不变性与 Kingma–Ba 严格范数界（`emaIter_zero_eq_sum`, `adamw_zero_eps_scale_invariant`, `adamw_kingmaBa_coord_bound`, `adamw_ema_vec_norm_bound`, `adamw_alternating_noise_vec_norm`）**：当 `ε = 0` 时，梯度整体缩放 `c⁻¹` 完全不改变原始或偏置修正 `AdamW` 步长；只要 `β₁² < β₂`，任意梯度序列下每步满足精确 Cauchy–Schwarz 界 **`|m_n|/(√v_n + ε) ≤ √((1-β₁)² / ((1-β₂)(1-β₁²/β₂)))`**（并给出向量 `ℓ₂` 范数上界与 `O01` 交错噪声下的精确稳态步长 `√d · (1-β₁)/(1+β₁)`）。
+3. **平衡半径 `r_* ∝ √(η/λ)`、有效学习率 `η_eff* ∝ √(ηλ/d)` 与诚实的径向泄露二分（`adamw_rmsnorm_zero_leakage_equilibrium`, `adamw_rmsnorm_expected_equilibrium`, `adamw_radial_leakage_absorbing_ball`）**：
+   - **零均值泄露**（点态正交或离散分布 `𝔼[⟨W, s⟩] = 0, 𝔼[‖s‖²] = c_s d`）：全局指数收敛至 **`r_* = √(c_s d η / (λ(2 - ηλ)))`** 与 **`η_eff* = √(ηλ(2 - ηλ) / (c_s d))`**；
+   - **持续非零径向泄露（诚实反例/边界）**：只要每步有 `|⟨W, s⟩| ≤ δ ‖W‖`（`‖s‖ ≤ α`），轨迹以显式速率 `ρ = (1 + (1-ηλ)²)/2 < 1` 全局几何吸收入精确二次半径 `R_max`。`δ = 0` 精确退回 `Θ(√(η/λ))`；但若对抗性 `δ > 0` 每步持续存在，`η → 0⁺` 时 **`R_max ≥ 2(1-ηλ)δ/(λ(2-ηλ)) = Ω(δ/λ)`**，证明 **`√(η/λ)` 律本质上依赖径向泄露均值抵消**！
+4. **WSD 阶梯降 LR 跟踪与 `ε > 0` 跨界桥接 `E04`（`adamw_wsd_schedule_tracking`, `adamw_eps_crossover_unique`）**：WSD 从 `η_high` 切到 `η_low` 时权重范数单调收缩跟踪，且**瞬态有效 LR 跌幅 `η_low / η_high` 严格深于稳态 `√η` 跌幅**；加入数值稳定项 `ε > 0` 后存在唯一正平衡点 `r_*`，在 `ε r_* ≤ g₀` 时落在 `[R_adam/2, R_adam]`（`Θ(√(η/λ))`），在 `g₀ ≤ ε r_*` 时平滑退回 **`[R_sgd/√2, R_sgd]`**（精确接回 `E04` 的 `Θ((η/(λε²))^{1/4})`！）。
+
+### 成立前提（以及透明披露的范围边界）
+1. `adamw_rmsnorm_zero_leakage_equilibrium` 要求点态正交 `⟨W_n, s_n⟩ = 0` 及定能量 `‖projW s_n‖² = c_s d`；`adamw_rmsnorm_expected_equilibrium` 给出 `𝔼[⟨W, s⟩] = 0` 下的单步条件期望递推（未捆绑多步有状态 EMA 径向泄露鞅过程）。
+2. `adamw_wsd_schedule_tracking` 形式化单次阶梯切换 `η_high → η_low`（WSD 核心），未覆盖任意连续 Cosine 序列。
+3. `adamw_eps_crossover_unique` 考察单零齐次模态 `s(r) = g₀/(g₀ + ε r)`；`adamw_ema_vec_norm_bound` 针对原始比值 `m_n/(√v_n + ε)`（偏置修正因子在逐坐标定理 `adamw_kingmaBa_coord_bound` 中显式给出）。
+4. 注：初稿见证手算写错 `‖W'‖² = 51601/10000` 和 `3/207`，被 Lean 当场拦截并修正为精确值 **`10237/2000`** 与 **`6/101`**。
+
+### 极简具体例子（`adamw_rmsnorm_o08_witness` 手算 + Lean 全精确验真）
+- **Kingma–Ba 常数**（PyTorch 默认 `β₁ = 0.9, β₂ = 0.999`）：精确等于 **`370 / 7 ≈ 52.86`**（`√(370/7) ≈ 7.27`）。
+- **交错噪声 vs. 常梯度（`β₁ = 0.9, η = λ = 0.1, d = 2`）**：平衡半径之比精确 **`1 / 19`**，有效学习率之比精确放大 **`19` 倍**！
+- **接续 `E07` 的 `d = 2` 径向泄露点（`W = (2, 1), s = (1, -1), η = λ = 0.1`）**：`W' = (2.08, 0.89)`，`‖W'‖² = 10237 / 2000 = 5.1185`，`r_eff = 505 / (100 √5) > 0`，`‖s_⊥‖ = 3 / √5`，弦长角位移精确满足 **`‖Ŵ' - Ŵ‖ ≤ 6 / 101 ≈ 0.0594`**。
+- **WSD 降 LR（`η_high = 1/10 → η_low = 1/40, λ = 1`）**：瞬态有效 LR 跌幅 **`1/4 = 0.25`** 严格深于稳态跌幅 **`√(39/152) ≈ 0.5065`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O08AdamWRmsNormEquilibrium.lean` **13 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `adamw_effective_lr_and_angular_step`、`adamw_angular_stability_uniform`、`emaIter_zero_eq_sum`、`adamw_zero_eps_scale_invariant`、`adamw_kingmaBa_coord_bound`、`adamw_ema_vec_norm_bound`、`adamw_alternating_noise_vec_norm`、`adamw_rmsnorm_zero_leakage_equilibrium`、`adamw_rmsnorm_expected_equilibrium`、`adamw_radial_leakage_absorbing_ball`、`adamw_wsd_schedule_tracking`、`adamw_eps_crossover_unique`、`adamw_rmsnorm_o08_witness`。
+- **Kernel 公理核查**：全部 **13/13** 公开定理逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`O-5` 晋升 `✅ SOLID`，20/20 全矩阵完成；范围边界与 `δ > 0` 泄露二分已全部透明披露）。
