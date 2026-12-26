@@ -437,10 +437,7 @@ theorem minibatch_variance_scaling {ι_E : Type*} [Fintype ι_E] {B p : ℕ} (hB
               rw [Finset.sum_comm]
               refine Finset.sum_congr rfl fun j _ => ?_
               refine Finset.sum_congr rfl fun ω _ => by ring
-        _ = 0 := Finset.sum_eq_zero fun j _ => by
-              have h0 := hmean_B j
-              simp only [Pi.sub_apply] at h0
-              rw [h0, mul_zero]
+        _ = 0 := Finset.sum_eq_zero fun j _ => by rw [hmean_B j, mul_zero]
     calc ∑ ω, wt ω * (gB ω ⬝ᵥ gB ω)
         = (∑ ω, wt ω) * (μ ⬝ᵥ μ) + 2 * (∑ ω, wt ω * (μ ⬝ᵥ (gB ω - μ))) +
             ∑ ω, wt ω * ((gB ω - μ) ⬝ᵥ (gB ω - μ)) := by
