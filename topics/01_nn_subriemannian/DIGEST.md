@@ -2762,3 +2762,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `inference_aware_overtraining`、`bon_kl_and_pass_at_k`、`quantization_outlier_amplification`、`overtraining_bon_quant_m13_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已如实披露上述 3 处形式化边界）。
+
+---
+
+## 2026-12-26 · A13 验真卡片：【跨支柱 `A03 × A05 × A09 × A12` · 深化 `A-2 / A-3 / A-5`】DeepSeek `MLA` 矩阵吸收与 KV 压缩、`NTK`-Aware `RoPE` 分频扩窗与反向 Dropout 方差律
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3095/3095` jobs [A13 单文件 6.5s]，`check_integrity.py` **85** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A13MLARoPEYaRNAndDropout.lean`
+
+### 一句话白话
+**把前沿长上下文与低显存 Transformer 的三个架构基元精准焊进 `A09`：**
+1. **DeepSeek `MLA` 零解压矩阵吸收与 KV 压缩（`A09 × A12`）**：把 KV 历史压进低维潜向量 `c_t ∈ ℝ^{d_c}` 后，精确证明 **`(W_Q q)ᵀ (W_{UK} c) = ((W_{UK}ᵀ W_Q) q)ᵀ c`** 且 **`∑ w_t (W_{UV} c_t) = W_{UV} (∑ w_t c_t)`**（推理期无需还原完整 `K/V` 即可吸收进 `Q` 和输出！）；复用 `A09.kvCacheElems` 得出与上下文长度 `T` 无关的精确压缩比 **`(2 nKV d_h) / d_c`**（严格 `> 1` 当且仅当 `d_c < 2 nKV d_h`）！
+2. **`NTK`-Aware `RoPE` 分频保真扩窗（`A05 × A12`）**：把基底放大至 `b' = b s^{d/(d-2)}`（`d ≥ 4, b > 1, s > 1`），精确证出：**最高频 `ω_0 = 1` 原封不动**（保留局部精度）、**最低频 `2k = d-2` 严格拉长为 `ω_k(b)/s`**（相位绝不回卷！）、**所有中间频段严格落于 `(ω_k(b)/s, ω_k(b))`**！
+3. **反向 Dropout 无偏性、精确方差与随机深度存活率（`A03 × D05`）**：严格证明 `E = x`、**`Var = ((1-p)/p) x²`**（`p` 越小方差严格爆炸）、且 `L` 层残差随机深度存活率 **`p^L`** 随深度严格衰减！
+
+### 成立前提（与审阅注记）
+- `MLA` 建模的是纯压缩潜向量核心 `c_t ∈ ℝ^{d_c}`（未包含 DeepSeek-V2 额外解耦的 `RoPE` 键分片）。
+
+### 极简具体例子（`mla_rope_dropout_a13_witness` 手算 + Lean 全精确验真）
+- **DeepSeek-V2 风格 `MLA`**（`H = 128, G = 8, d_h = 128, d_c = 512`）：相对 `MHA` 精确 **`64×`** 压缩，相对 `GQA` 再压 **`4×`**！
+- **`NTK`-Aware `RoPE`**（`d = 6, b = 10000, s = 8`）：`ω_0 = 1` 不变，最低频 `k = 2` 精确缩为 **`1/8`**！
+- **反向 Dropout（`x = 2`）**：`p = 1/2` 时方差 **`4`**，`p = 9/10` 时降至 **`4/9`**（缩小 **`9×`**）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A13MLARoPEYaRNAndDropout.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `mla_absorption_and_kv_compression`、`ntk_aware_rope_scaling`、`inverted_dropout_and_stochastic_depth`、`mla_rope_dropout_a13_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
