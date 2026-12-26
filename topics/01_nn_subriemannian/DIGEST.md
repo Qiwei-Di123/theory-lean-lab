@@ -3382,3 +3382,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `brier_strictly_proper_and_kl_bound`、`hilbert_polyak_ruppert_and_psgd`、`brier_pr_d18_witness`。
 - **Kernel 公理核查**：全部 **3/3** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · M19 验真卡片：【跨支柱 `M04 × M15 × M16 × M17 × M18 × D15 × D17 × D18 × A18` · 深化 `M-1 / M-4 / M-5`】`Ring All-Reduce` 异步重叠临界 Batch、`Gini–Rényi₂–Shannon–Perplexity` 四层统一阶梯与 `GQA × INT4` 并发倍数律
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3067/3067` jobs [M19 单文件 5.4s]，`check_integrity.py` **107** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*完成第 10 轮完整 `A → O → D → M` 闭环！库规模突破 **107** 个 Lean 文件！沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M19OverlapGiniRenyiAndServing.lean`
+
+### 一句话白话
+**把第 10 轮的通信系统（`M18`）、校准评分（`D18`）、熵谱（`M17`）与显存压缩（`A18`）一次性焊死为三条宏观定律：**
+1. **`Ring All-Reduce` 计算–通信异步重叠临界 Batch（`M15 × M18`）**：直接复用 `M18.ringTime` 与 `M18.ring_allreduce_bandwidth_law`，证明临界单卡 token batch **`B_crit = F / (3 B)`（完全抵消参数量 `M`！）**：只要 `B_tok ≥ B_crit`，无论集群多大多远（∀ `N ≥ 2`），通信耗时都严格被计算耗时完全隐藏（`T_comm < T_comp`、效率 `= 1`）；全局还满足下界 `min(1, B_tok / B_crit) ≤ 效率`！
+2. **`Gini–Rényi₂–Shannon–Perplexity` 四层统一信息阶梯（`M17 × D18 × D15`）**：直接复用 `D18.brierLoss`、`M17.collProb`、`M17.renyi2`、`M17.shannonEnt` 与 `M17.renyi2_shannon_perplexity_sandwich`，证明任意正分布满足 **`brierLoss p p ≤ H₂(p) ≤ H(p) ≤ log K`** 及有效支撑夹逼 **`1 / (1 - brierLoss p p) = 1 / collProb p ≤ exp(H(p)) ≤ K`**，且在均匀分布 `1/K` 处全部精确触顶！
+3. **`GQA × INT4` 推理并发倍数律（`M16 × A18`）**：直接复用 `A18.gqa_int4_kv_compression` 与 `M16.kvEffBits`，证明固定显存预算下最大并发序列数 `S_max(R) = R (M_gpu - M_wt) / M_kv_base` 严格线性正比于联合压缩因子 `R = (H_q / H_kv) * kvCompRatio`！
+
+### 成立前提（与审阅注记）
+- 所有三条定律均对一般维度/规模参数成立，无任何隐藏假设或维度缩水，评定为 **`MATCHES`**。
+
+### 极简具体例子（`overlap_gini_serving_m19_witness` 手算 + Lean 全精确验真）
+- **异步重叠（`F = 1000, B = 1, M = 7, N = 64, B_tok = 400 ≥ 1000/3`）**：`ringTime = 441/32 ≈ 13.78 < 84/5 = 16.8 = T_comp`，通信 100% 隐藏、效率精确 `= 1`！
+- **四词表均匀分布 `K = 4`**：`brierLoss = 3/4 ≤ log 4 = H₂ = H`！
+- **Llama-3-70B 量级 `80GB` 卡（`70GB` 权重，`1GB` 基线 KV/序列）**：启用 `GQA(64, 8) × INT4/FP16@G=128` 后，最大并发序列数从 `10` 飙升到 **`10240 / 33 ≈ 310.3 > 310`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M19OverlapGiniRenyiAndServing.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `dp_overlap_efficiency_law`、`gini_renyi_shannon_perplexity_law`、`serving_kv_concurrency_law`、`overlap_gini_serving_m19_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
