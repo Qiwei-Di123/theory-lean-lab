@@ -3902,3 +3902,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `ppo_clipped_surrogate_trust_region`、`muon_polar_nuclear_duality`、`hedge_optimal_sqrt_regret`、`ppo_muon_hedge_o24_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（定理 3 反而更强！）。
+
+---
+
+## 2026-12-26 · D23 验真卡片：【跨支柱 `D13 × D15 × D21 × D22 × A23 × O24 × M22 × M23` · 深化 `D-1 / D-2 / D-3 / D-4 / D-5` · 第 126 个 Lean 文件】精确离散 `Hoeffding` 引理（基于 `A23` Softmax 指数倾斜）、`n` 样本 i.i.d. `Hoeffding–Chernoff` 集中不等式与 `Boltzmann–Gibbs` RLHF 自由能改进界
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3085/3085` jobs [D23 单文件 23s]，`check_integrity.py` **126** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D23HoeffdingChernoffAndGibbs.lean`
+
+### 一句话白话
+**零公理、零跳步地把统计学与泛化理论的核心引擎——`Hoeffding` 引理与 `n` 样本集中不等式——从 `A23` 的 `Softmax` 雅可比直接推了出来：**
+1. **精确离散 `Hoeffding` 引理（`A23 × M22`）**：对累积量生成函数 `ψ(t) = log(∑ p_i e^{t v_i})` 与指数倾斜分布 `p(t) = softmax(log p + t v)`，证出 `ψ'(t) = E_{p(t)}[v]`、**`ψ''(t) = Var_{p(t)}(v) ≤ (b - a)² / 4`**（直接复用 `A23` 的 Popoviciu 界！），再两次中值定理积分，锁死对**所有**实数 `t` 都成立的 **`ψ(t) - t E_p[v] ≤ t² (b - a)² / 8`**！
+2. **精确 `Chernoff` 尾界与 `n` 样本 i.i.d. `Hoeffding` 集中不等式**：在乘积空间 `Fin n → Fin K` 上用 `Fintype.prod_sum` 精确分解 MGF，再取最优指数参数 `t = 4 n ε / (b - a)²`，零公理锁死 **`P(|X̄_n - μ| ≥ ε) ≤ 2 exp(-2 n ε² / (b - a)²)`**！
+3. **`Boltzmann–Gibbs` RLHF 自由能改进界（`D22 × O23`）**：对任意有界奖励 `r ∈ [a, b]` 与逆温度 `β > 0`，KL 正则最优策略相对于参考策略 `q` 的价值改进精确夹在 **`0 ≤ (1/β) log E_q[e^{β r}] - E_q[r] ≤ β (b - a)² / 8`** 之间！
+
+### 成立前提（与审阅注记）
+- 全部 3 条主定理对任意 `K ≥ 1`、`n ≥ 1`、正单纯形分布 `p ∈ Δ_K`、有界随机变量 `v ∈ [a, b]`（尾界需 `a < b, ε > 0`）成立，零隐藏假设。评定为 **`MATCHES`**。
+
+### 极简具体例子（`hoeffding_chernoff_gibbs_d23_witness` 手算 + Lean 全精确验真）
+- **Rademacher 对称硬币 `p = (1/2, 1/2), v = (-1, 1)`（`a = -1, b = 1, μ = 0`）**：
+  - `log cosh(1) = log((e + e⁻¹)/2) ≤ 1/2`；
+  - 单样本 `ε = 1/2` 双边尾界 **`≤ 2 e^{-1/8}`**；
+  - **`n = 16` 样本均值 `ε = 1/2` 双边尾界 `≤ 2 e^{-2}`**（Lean 在 `2^16 = 65536` 种样本路径上符号精确锁死！）；
+  - `β = 1` 时 RLHF 自由能改进 **`∈ [0, 1/2]`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D23HoeffdingChernoffAndGibbs.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `discrete_hoeffding_lemma`、`hoeffding_chernoff_tail_and_iid_mgf`、`boltzmann_gibbs_free_energy_hoeffding`、`hoeffding_chernoff_gibbs_d23_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
