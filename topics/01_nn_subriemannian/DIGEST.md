@@ -3791,3 +3791,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `boltzmann_kl_prox_and_shift_invariance`、`nonexp_comp_and_clip_center_contraction`、`klprox_logz_linf_stability`、`boltzmann_clip_lse_o23_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · D22 验真卡片：【跨支柱 `D15 × D18 × D20 × D21 × O20 × O22 × O23 × A22 × M22` · 深化 `D-1 / D-2 / D-3 / D-4 / D-5` · 第 122 个 Lean 文件】扰动 `Boltzmann` 的 `KL` 漂移上界、`Mann` 平均化 `gradClip ∘ centerVec` 均值衰减与温度 `Max-Gap` 集中律
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3082/3082` jobs [D22 单文件 8.0s]，`check_integrity.py` **122** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；GitHub Actions CI 仍处于 `runner_id: 0` 分配故障期）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D22BoltzmannDriftMannAndMaxGap.lean`
+
+### 一句话白话
+**把 `O23` 与 `A22`/`M22` 推进到真正的动力学与统计稳定性定理：**
+1. **扰动 `KL`-近端更新漂移（`D15 × O20 × O23`）**：当两个梯度/奖励向量 `g, g'` 逐坐标相差不超过 `δ` 时，即使先验 `q` 甚至没有归一化（只要 `q_i > 0`），两步更新出来的分布 `p*(g), p*(g')` 之间的 `KL` 散度也严格被锁死在 **`0 ≤ KL(p*(g) ‖ p*(g')) ≤ 2 η δ`**！
+2. **`Mann` 平均化 `gradClip C ∘ centerVec` 迭代与均值指数阻尼（`O22 × O23 × A19`）**：对任意阻尼 `lam ∈ (0, 1]`，迭代 `T(x) = (1 - lam) x + lam · gradClip C (centerVec x)` 全局 `1`-Lipschitz、对每个零均值球内点 `x_*` 满足 Fejér 单调性 `‖T(x) - x_*‖ ≤ ‖x - x_*‖`，而且均值漂移精确按 **`vecMean(T^[t](x)) = (1 - lam)^t · vecMean(x)`** 几何衰减！
+3. **Boltzmann 期望得分与热带 `Max-Gap` 集中律（`A22 × M22 × O23`）**：结合 `A22` 的热带 `max` 夹逼与 `M22` 的 `LSE–熵` 勒让德对偶，证出任意 `K ≥ 1`、`β > 0` 的 `softmax(β z)` 都同时满足 **`0 ≤ H(p*) ≤ log K`** 与 **`0 ≤ max_i z_i - ∑ p*_i z_i ≤ log K / β`**！
+
+### 成立前提（与审阅注记）
+- **无任何额外隐藏假设**（定理 1 还额外证明了 `0 ≤ klDiv` 并去掉了不必要的 `∑ q_i = 1` 条件；`λ` 因 Lean 4 关键字冲突命名为 `lam`）。评定为 **`MATCHES`**。
+
+### 极简具体例子（`boltzmann_drift_mann_maxgap_d22_witness` 手算 + Lean 全精确验真）
+- **`K = 2, q = (1/2, 1/2), g = (0, 0), g' = (2, 2), η = 1/2, δ = 2`**：精确满足 **`0 ≤ KL ≤ 2`**！
+- **`ℝ³`（`C = 5, lam = 1/2`）**：起点 `(1, 4, 7)` 均值从 **`4 → 2 → 1`** 严格对半衰减，且相对 `(-3, 0, 3)` 满足 `‖T(x) - x_*‖ ≤ ‖x - x_*‖`！
+- **`K = 4, z = (1, 2, 3, 5), β = 10`**：精确锁定 **`0 ≤ H(p*) ≤ log 4`** 与 **`0 ≤ 5 - ∑ p*_i z_i ≤ log 4 / 10`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D22BoltzmannDriftMannAndMaxGap.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `perturbed_klprox_kl_drift`、`mann_clip_center_iteration`、`boltzmann_entropy_and_max_gap`、`boltzmann_drift_mann_maxgap_d22_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
