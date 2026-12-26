@@ -57,6 +57,10 @@
 | **M02** | 【宏观理论 2】表示空间 Gram 矩阵序参量精确封闭（宽度无关 ODE）、神经特征假设 `M₁² = AGOP` 与低秩数据子空间不变 | 🟢 已验真 | `MATCHES` | `M02RepresentationClosure.lean` |
 | **M03** | 【宏观理论 3】快水平-慢垂直双时间尺度奇异摄动：全局 `O(ε)` 绝热陷阱管与 `O(1/ε)` 慢流形 Tikhonov 追踪界 | 🟢 已验真 | `MATCHES` | `M03TwoTimescaleFiberDynamics.lean` |
 | **M04** | 【宏观理论 4】结构化数据几何：第一性原理双边神经标度律 `L(t) = Θ(t^{-(b-1)/a})` 与低秩信号-噪声早停分离窗口 | 🟢 已验真 | `MATCHES` | `M04StructuredDataScalingLaws.lean` |
+| **O04** | 【支柱 3.4】Newton-Schulz 多项式极分解与真实 Muon 优化器（三次/五次最平 vs. Jordan 魔数五次 `[0.68, 1.20]` 陷阱） | 🟢 已验真 | `MINOR_DIFF` | `O04NewtonSchulzMuon.lean` |
+| **M05** | 【跨支柱 `M02 × A02`】非线性表示空间 Gram 封闭残差（`σ''` 主导）与广义 NFA/AGOP 主恒等式 | 🟢 已验真 | `MINOR_DIFF` | `M05NonlinearRepClosure.lean` |
+| **D05** | 【跨支柱 `D × M04`】最小范数插值、Bartlett (2020) 良性过拟合与 Chinchilla `(N*, T*)` 算力最优前沿 | 🟢 已验真 | `MINOR_DIFF` | `D05GeneralizationAndChinchilla.lean` |
+| **O05** | 【支柱 3 · `O-3`+`O-4`】分块异质曲率 `κ` 二分法（SignSGD/Adam vs. GD）与 Mini-Batch 临界批大小 `B_crit` 帕累托定律 | 🟢 已验真 | `MINOR_DIFF` | `O05AdaptiveAndCriticalBatch.lean` |
 
 ---
 
@@ -1838,3 +1842,43 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 核心定理：`inv_eq_transpose_of_symm`、`rowProj_symm_and_idem`、`minNormInterp_exact_and_optimal`、`trace_conj_eq_sum_quad`、`excess_risk_bias_variance_decomp`、`exists_isotropic_noise_ensemble`、`inv_symm_spectral_eq`、`inv_symm_lower_bounds`、`inv_symm_quad_ge_of_le`、`exists_inv_of_symm_pd`、`isotropic_varTrace_bounds`、`bartlett_benign_overfitting_variance_bound`、`chinchilla_scaling_law`、`weighted_am_gm_strict`、`chinchilla_compute_optimal_allocation`、`spiked_benign_overfitting_family`、`generalizationScaling_d05_witnesses`。
 - **Kernel 公理核查**：CI run `51884129125` / job `160410224545` 全库 `933` 条定理/引理（访问 `49418` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；`D05` 全部 `17/17` 条公开定理/引理逐字确认干净。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（所有核心高维结论完整锁死，且 Bartlett 头部界甚至比朴素留一法更强——通过 Woodbury 精确消去了全部 $\lambda_{\text{head}}$；四处边界透明披露：(a) 噪声系综为有限离散系综而非 `MeasureTheory` 测度空间；(b) 随机设计矩阵集中事件显式写为确定性谱夹逼前提；(c) 最小范数插值针对线性/特征回归而非非线性网络；(d) Chinchilla 模型采用单遍在线 $T=D$）。
+
+---
+
+## 2026-12-26 · O05 验真卡片：【支柱 3 · 填补 `O-3` + `O-4`】分块异质曲率 `κ` 二分法（SignSGD/Adam vs. GD）与 Mini-Batch 临界批大小 `B_crit` 帕累托定律
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**8 条公开定理/引理 + 6 个定义，0 `sorry`、0 错误、0 警告、0 自定义公理**；CI `lake build` 全库 **2771/2771** 通过 [O05 单文件 11s]，`check_integrity.py` **53** 文件通过，`axioms` 步骤 **941/941** 条定理全量干净 [49441 常量]，全部 **8/8** 条 O05 公开定理/引理逐字打印仅依赖 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O05AdaptiveAndCriticalBatch.lean`（commit `50f18cb`，CI run `51887445555` / job `160420793777`）
+
+### 一句话白话
+**一次把优化理论里最核心的两条实用定律锁死在 Lean 里：**
+1. **为什么大模型（Embedding / Attention / MLP 曲率差一百万倍）上 Adam / SignSGD 吊打 SGD（`O-3`）**：在分块异质二次损失 $L(x)=\frac{1}{2}\sum_b \lambda_b\|x_b\|^2$（条件数 $\kappa = \lambda_{\max}/\lambda_{\min} > 2$）上，全局等步长 GD 为了不让最陡的块炸掉，必须把步长压在 $\eta < 2/\lambda_{\max}$，这直接拖死最平缓的块——收敛至少要 **$\Omega(\kappa \ln(1/\varepsilon))$ 步**！而 SignSGD 只看符号、完全抹平 $\lambda_b$（几何衰减步长每步把**所有块**同时砍半、损失按 $4^{-t}$ 衰减；常数步长则与 $\kappa$ 无关地在 $\lceil |x_0|/\eta\rceil$ 步内钻进 $[-\eta,\eta]$ 盒子里）；理想分块 RMS-Adam 把各块曲率拉齐到 1，损失精确按 $(1-\eta)^{2t}$ 下降（$\eta=1$ 一步归零）！
+2. **训练批大小到底该开多大（`O-4`，McCandlish et al. 2018 临界批大小定律）**：对任意 $B\ge 1$ 个不相关无偏随机梯度，平均后的噪声方差精确等于 $\sigma^2/B$；代入 $L$-光滑一步预期下降并配方，得出唯一最优步长 $\eta^*(B) = \frac{1}{L}\frac{B}{B+B_{\text{crit}}}$ 与最大单步下降 $\Delta^*(B) = \Delta_{\max}\frac{B}{B+B_{\text{crit}}}$，其中**临界批大小 $B_{\text{crit}} = \sigma^2 / \|\nabla L\|^2$**（以及各向异性二阶推广 $B_{\text{crit},H} = \operatorname{tr}(H\Sigma_g)/(g^\top H g)$）！总步数 $S(B)$ 与总样本算力 $E(B)=B\cdot S(B)$ 服从精确双曲线帕累托律：
+   $$\left(\frac{S(B)}{S_{\min}}-1\right)\left(\frac{E(B)}{E_{\min}}-1\right) = 1,$$
+   拐点恰好卡在 $B = B_{\text{crit}}$（$S = 2S_{\min},\ E = 2E_{\min}$）：$B \le B_{\text{crit}}$ 时每样本效率 $\ge 50\%$（线性加速区），$B > B_{\text{crit}}$ 时效率跌破 $50\%$（算力浪费区）。
+
+### 成立前提（以及被 Lean 显式核查的条件）
+1. **分块异质曲率二分法**：
+   - `block_gd_kappa_lower_bound` 对任意块数 $B$、任意块维度 $d_b$ 成立，要求每块曲率 $\lambda_b > 0$ 且 $\kappa = \lambda_{\max}/\lambda_{\min} > 2$（保证 $\kappa - 2 > 0$），且模型为块对角可分二次损失（无跨块非对角 Hessian 耦合）；
+   - `blockIdealAdam` 采用理想精确曲率预条件 $P_b = \lambda_b$（而非带记忆的 EMA 二阶矩 $v_t$ 估计，后者标量情形已在 `O01` 证明）；`blockSignSGD` 则无需知道 $\lambda_b$，天然对正标量缩放精确不变。
+2. **Mini-Batch 方差与临界批大小**：
+   - `minibatch_variance_scaling` 针对任意有限加权离散系综 `wt`（$\sum_\omega \mathrm{wt}(\omega) = 1$），要求各样本无偏、方差 trace 均为 $\sigma^2$、且两两不相关（`huncorr`）；
+   - `critical_batch_size_and_pareto_law` 基于标准 $L$-光滑一步预期下降界 `batchDescent` 及固定梯度范数步数代理 $S(B)=D_0/\Delta^*(B)$，假设 $L > 0, \|g\|^2 > 0, \sigma^2 \ge 0$（双曲线部分需 $\sigma^2 > 0, D_0 > 0$）；
+   - `hessian_critical_batch_size` 直接以标量 `curv` ($g^\top H g > 0$) 与 `noiseCurv` ($\operatorname{tr}(H\Sigma_g) \ge 0$) 为输入。
+
+### 极简具体例子（`adaptiveAndCriticalBatch_o05_witnesses` 手算 + Lean 全精确验真）
+1. **条件数 $\kappa = 10^6$（$\lambda = [10^6, 1]$）的百万倍速度鸿沟**：
+   - **等步长 GD**：为了稳定必须 $\eta < 2\times 10^{-6}$，慢块每步最多缩水 $1 - 2\times 10^{-6}$；要把慢块平方误差降到 $e^{-4}$，Lean 锁死至少需要 **$t > 999{,}995$ 步**（接近一百万步！）；
+   - **几何步长 SignSGD**：完全无视 $10^6$ 倍曲率差，只跑 **7 步** 就把**两块**误差同时压到 $(R/2^7)^2 = R^2/16384 < \mathbf{10^{-4} R^2}$！
+2. **临界批大小 $B_{\text{crit}} = 100$（$\sigma^2 = 100, \|g\|^2 = 1, L = 2$）**：
+   - 拐点 $B = 100$：最优单步下降恰好是极限的一半 $\Delta^*(100) = \mathbf{1/8}$；
+   - 小批 $B = 10$：每样本效率是理论上限的 $10/11 \approx \mathbf{90.9\% > 90\%}$（几乎线性加速）；
+   - 大批 $B = 1000$：每样本效率暴跌到 $1/11 \approx \mathbf{9.1\% < 10\%}$（白烧 **11 倍**算力！）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O05AdaptiveAndCriticalBatch.lean` **8 条公开定理/引理 + 6 个定义**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - 定义：`blockQuadLoss`、`blockGD`、`blockSignSGD`、`blockIdealAdam`、`iterSignGeom`、`batchDescent`；
+  - 定理：`blockGD_iterate`、`block_gd_kappa_lower_bound`、`elemSign_mul_pos`、`block_sign_and_adam_kappa_independent`、`minibatch_variance_scaling`、`critical_batch_size_and_pareto_law`、`hessian_critical_batch_size`、`adaptiveAndCriticalBatch_o05_witnesses`。
+- **Kernel 公理核查**：CI run `51887445555` / job `160420793777` 全库 `941` 条定理/引理（访问 `49441` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；`O05` 全部 `8/8` 条公开定理/引理逐字确认干净。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（所有核心高维定理与量化见证均 100% 锁死，四处边界透明披露：(a) 块对角可分二次型且 $\kappa > 2$；(b) `blockIdealAdam` 用精确曲率神谕 $P_b = \lambda_b$，搭配无神谕 `blockSignSGD`；(c) 有限离散加权噪声系综而非 `MeasureTheory`；(d) $L$-光滑一步下降及线性化步数代理 $S(B) = D_0/\Delta^*(B)$）。
+
