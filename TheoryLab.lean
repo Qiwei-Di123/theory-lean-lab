@@ -56,3 +56,4 @@ import TheoryLab.NNSubRiemannian.M02RepresentationClosure
 import TheoryLab.NNSubRiemannian.M03TwoTimescaleFiberDynamics
 import TheoryLab.NNSubRiemannian.M04StructuredDataScalingLaws
 import TheoryLab.NNSubRiemannian.M05NonlinearRepClosure
+import TheoryLab.NNSubRiemannian.M06InContextAndHierarchy
