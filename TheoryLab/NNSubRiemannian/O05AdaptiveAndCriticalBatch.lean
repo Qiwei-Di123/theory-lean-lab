@@ -48,7 +48,7 @@ namespace TheoryLab.NNSubRiemannian
 /-! ### 1. Block-Heterogeneous Curvature Dichotomy (`O-3`: Why Adam/Sign Beats GD) -/
 
 /-- Multi-block quadratic loss `L(x) = (1/2) ∑_b λ_b ∑_i x_{b,i}²`. -/
-def blockQuadLoss {B : ℕ} {d : Fin B → ℕ}
+noncomputable def blockQuadLoss {B : ℕ} {d : Fin B → ℕ}
     (lam : Fin B → ℝ) (x : (b : Fin B) → Fin (d b) → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∑ b : Fin B, lam b * ∑ i : Fin (d b), (x b i) ^ 2
 
@@ -180,7 +180,7 @@ theorem block_gd_kappa_lower_bound {B : ℕ} {d : Fin B → ℕ}
 lemma elemSign_mul_pos {c z : ℝ} (hc : 0 < c) : elemSign (c * z) = elemSign z := by
   unfold elemSign
   have hpos : 0 < c * z ↔ 0 < z := mul_pos_iff_of_pos_left hc
-  have hneg : c * z < 0 ↔ z < 0 := mul_neg_iff_of_pos_left hc
+  have hneg : c * z < 0 ↔ z < 0 := ⟨fun h => by nlinarith, fun h => by nlinarith⟩
   simp [hpos, hneg]
 
 /-- Geometric-LR SignSGD recursion `η_t = R / 2^(t+1)`. -/
@@ -269,9 +269,8 @@ theorem block_sign_and_adam_kappa_independent {B : ℕ} {d : Fin B → ℕ}
               exact pow_le_pow_left₀ (abs_nonneg _) h1 2
         _ = (d b : ℝ) * (R / (2 : ℝ) ^ t) ^ 2 := by simp [Finset.sum_const, nsmul_eq_mul]
     have hfac : (R / (2 : ℝ) ^ t) ^ 2 = (1 / 4 : ℝ) ^ t * R ^ 2 := by
-      rw [div_pow, ← pow_mul, mul_comm t 2, pow_mul]
-      norm_num
-      ring
+      rw [div_pow, ← pow_mul, mul_comm t 2, pow_mul, show (2 : ℝ) ^ 2 = 4 by norm_num,
+        one_div, inv_pow, div_eq_mul_inv, mul_comm]
     calc (1 / 2 : ℝ) * ∑ b : Fin B, lam b * ∑ i : Fin (d b), (iterSignGeom lam R x t b i) ^ 2
         ≤ (1 / 2 : ℝ) * ∑ b : Fin B, lam b * ((d b : ℝ) * (R / (2 : ℝ) ^ t) ^ 2) :=
             mul_le_mul_of_nonneg_left hsum (by norm_num)
@@ -381,11 +380,9 @@ theorem minibatch_variance_scaling {ι_E : Type*} [Fintype ι_E] {B p : ℕ} (hB
               (g i₁ ω - μ) j * (g i₂ ω - μ) j := by
               rw [Finset.mul_sum]
               refine Finset.sum_congr rfl fun j _ => ?_
-              rw [Finset.sum_mul]
-              simp_rw [Finset.mul_sum]
-              rw [Finset.mul_sum]
+              rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
               refine Finset.sum_congr rfl fun i₁ _ => ?_
-              rw [Finset.mul_sum]
+              rw [Finset.mul_sum, Finset.mul_sum]
               refine Finset.sum_congr rfl fun i₂ _ => by ring
         _ = (B : ℝ)⁻¹ ^ 2 * ∑ i₁ : Fin B, ∑ i₂ : Fin B, ∑ j : Fin p,
               (g i₁ ω - μ) j * (g i₂ ω - μ) j := by
@@ -419,7 +416,7 @@ theorem minibatch_variance_scaling {ι_E : Type*} [Fintype ι_E] {B p : ℕ} (hB
               by_cases heq : i₁ = i₂
               · subst heq; simp [hvar]
               · simp [heq, huncorr i₁ i₂ heq]
-            simp_rw [this, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+            simp only [this, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
       _ = σSq / (B : ℝ) := by
             simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
             field_simp [hB_ne]
@@ -530,19 +527,19 @@ theorem critical_batch_size_and_pareto_law {L gSq σSq : ℝ}
     have hBp : 0 < B + Bcrit := by linarith
     have hS : S B = Smin * (1 + Bcrit / B) := by
       dsimp only [S, Smin, deltaStar]
-      field_simp [hdm_pos.ne', hB.ne', hBp.ne']
+      field_simp [hdm_pos.ne', hB.ne', hBp.ne']; ring
     have hE : E B = Emin * (1 + B / Bcrit) := by
       dsimp only [E, Emin]; rw [hS]
-      field_simp [hB.ne', hBc_pos.ne']
+      field_simp [hB.ne', hBc_pos.ne']; ring
     have hhyp : (S B / Smin - 1) * (E B / Emin - 1) = 1 := by
       rw [hS, hE]
-      field_simp [hSmin_pos.ne', hEmin_pos.ne', hB.ne', hBc_pos.ne']
+      field_simp [hSmin_pos.ne', hEmin_pos.ne', hB.ne', hBc_pos.ne']; ring
     exact ⟨hS, hE, hhyp⟩
   refine ⟨?_, hpareto, ?_, ?_⟩
   · have hS := (hpareto Bcrit hBc_pos).1
     have hE := (hpareto Bcrit hBc_pos).2.1
     refine ⟨?_, ?_, ?_⟩
-    · dsimp only [deltaStar]; field_simp [hBc_pos.ne']
+    · dsimp only [deltaStar]; field_simp [hBc_pos.ne']; ring
     · rw [hS, div_self hBc_pos.ne']; ring
     · rw [hE, div_self hBc_pos.ne']; ring
   · intro B hB hBle
@@ -554,7 +551,7 @@ theorem critical_batch_size_and_pareto_law {L gSq σSq : ℝ}
       nlinarith
     · dsimp only [deltaStar]
       have h1 : B / (B + Bcrit) / B = 1 / (B + Bcrit) := by field_simp [hB.ne', hBp.ne']
-      rw [mul_div_assoc, h1, mul_one_div, div_le_div_iff₀ hBp (by positivity)]
+      rw [mul_div_assoc, h1, mul_one_div, div_le_div_iff₀ (by positivity) hBp]
       nlinarith
   · intro B hBgt
     have hB : 0 < B := lt_trans hBc_pos hBgt
@@ -644,6 +641,7 @@ theorem adaptiveAndCriticalBatch_o05_witnesses :
       rw [one_div, ← Real.exp_neg, neg_neg, Real.log_exp]
     rw [hlog] at hlb
     norm_num at hlb
+    have htlb : (999998 : ℝ) ≤ (t : ℝ) := by exact_mod_cast hlb
     linarith
   · intro R hR x hx b i
     have hlam_pos : ∀ b' : Fin 2, 0 < (![10 ^ 6, 1] : Fin 2 → ℝ) b' := by
