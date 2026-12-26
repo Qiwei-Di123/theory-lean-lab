@@ -2589,6 +2589,35 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
 
+---
+
+## 2026-12-26 · D11 验真卡片：【跨支柱 `D03 × D04 × D09 × O12` · 深化 `D-2 / D-3 / D-5`】Neural Collapse 单纯形 `ETF`、Cosine 退火对称性与 `EMA` 追踪滞后-方差帕累托
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3058/3058` jobs [D11 单文件 6.3s]，`check_integrity.py` **78** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D11NeuralCollapseCosineEMA.lean`
+
+### 一句话白话
+**把训练终局的表示几何（Neural Collapse）、退火调度积分（Cosine 对称性）和在线平均追踪（`EMA` 偏差-方差帕累托）严丝合缝焊进一条链：**
+1. **Neural Collapse `NC2` 单纯形 `ETF`（Papyan et al. 2020）**：在任意实内积空间 `E` 中，只要 `K ≥ 2` 个单位类别原型满足中心化 `∑ μ_c = 0`，非对角内积之和精确等于 **`-K`**，必有某对满足 **`⟪μ_i, μ_j⟫ ≥ -1/(K-1)`**；等角紧框架（`ETF`）精确取等时，任意两类距离平方恒为 **`2K/(K-1)`**！
+2. **Cosine 退火反射对称与精确均值**：直接复用 `O12.cosineLR`，证明 **`η_cos(t) + η_cos(T - t) = η_max + η_min`**，并对任意 `N ≥ 1` 的中点采样网格，离散平均值**精确等于 `(η_max + η_min)/2`**！
+3. **`EMA` 线性漂移滞后 vs. 方差帕累托**：因果 `EMA`（`m_{k+1} = β m_k + (1-β) θ*_{k+1}`）追踪漂移速度 `v` 时，稳态滞后精确等于 **`β v / (1-β)`**；与 `D09` 的稳态方差因子 `(1-β)/(1+β)` 相乘恰好消去奇异因子 `1-β`，得 **`β / (1+β) < 1/2`**！
+
+### 成立前提（与审阅注记）
+- `EMA` 采用标准因果下标 `θ*_{k+1}`（与 PyTorch/Adam 一致），给出稳态滞后 `β v / (1 - β)`（若用 `θ*_k` 则为 `v / (1 - β)`）。
+- `canonETF_props` 在 `EuclideanSpace ℝ (Fin K)` 中对 `K ≥ 2` 给出显式单纯形 `ETF` 构造。
+
+### 极简具体例子（`neural_collapse_cosine_ema_d11_witness` 手算 + Lean 全精确验真）
+- **单纯形 `ETF`**：`K = 3`（正三角形）两两内积 **`-1/2`**、距离平方 **`3`**；`K = 4`（正四面体）两两内积 **`-1/3`**、距离平方 **`8/3`**！
+- **Cosine 对称**：`η_min = 1/10, η_max = 1, T = 100` 时，`η(25) + η(75) = 11/10`！
+- **`EMA`（`β = 9/10, v = 1`）**：稳态滞后 **`9`**、方差因子 **`1/19`**，乘积 **`9/19 < 1/2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D11NeuralCollapseCosineEMA.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `neural_collapse_etf_bound_and_dist`、`cosineLR_reflection_symmetry_and_avg`、`ema_linear_drift_lag_and_pareto`、`neural_collapse_cosine_ema_d11_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+
 
 
 
