@@ -3630,3 +3630,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `mi_data_processing_ineq`、`serving_prefix_gqa_unified_law`、`spec_prefix_latency_law`、`dpi_unified_serving_m21_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · A21 验真卡片：【跨支柱 `A03 × A05 × A09 × A10 × A15 × A17 × A18 × A19 × A20 × O21` · 深化 `A-1 / A-2 / A-3 / A-4 / A-5`】`LoRA` 多适配器凸融合勾股增益、`RoPE + QK-Norm` 无限上下文 Logit 硬上界与 `unitProj × vecSoftplus` 块包络
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3065/3065` jobs [A21 单文件 10s，一次通过]，`check_integrity.py` **116** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*开启第 13 轮 `A → O → D → M` 探索！库规模达到 **116** 个 Lean 文件！*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A21LoRASoupRoPEQKAndBlock.lean`
+
+### 一句话白话
+**把 `A18`, `A19`, `A20` 三块高维积木直接焊接成一个完整 Transformer Block 的几何包络：**
+1. **`LoRA` 多适配器凸融合（`Model Soup`）勾股多样性恒等式（`A10 × A19 × D14`）**：直接复用 `A19.lora_ba_frobenius_submult`，证明用任意权重 `w ∈ Δ_M` 融合多个低秩适配器 `W̄ = ∑ w_s B_s A_s` 时，输出能量严格满足 **`∑ w_s ‖(B_s A_s)x‖² = ‖W̄x‖² + ∑ w_s ‖(B_s A_s - W̄)x‖²`**（分歧越大，融合输出能量收敛越狠！），同时受控于 **`‖W̄x‖² ≤ (∑ w_s ‖B_s‖_F² ‖A_s‖_F²) ‖x‖²`**！
+2. **`RoPE + QK-Norm` 双重不变性与上下文无关硬上界（`A05 × A17 × A20`）**：直接复用 `A20.rope_nd_isometry_and_relpos`，证明结合 `QK-Norm` 与旋转位置编码后，注意力 logit 同时对**双侧正缩放**和**绝对位置平移**严格不变（仅依赖相对距离 `p₁ - p₂`），且对任意长上下文永久锁死在 **`|logit| ≤ γ`**！
+3. **`unitProj × vecSoftplus` Transformer 块全局 Lipschitz 包络（`A18 × A20`）**：直接组合 `A18.hilbert_unit_sphere_lip` 与 `A20.coord_softplus_reschain_hilbert`，证明单位球面外任意两点经过归一化 + `L` 层 `d` 维 `Softplus` 残差链后，扰动放大绝不超过 **`(1 + |α|)^L ≤ exp(L|α|)`**！
+
+### 成立前提（与审阅注记）
+- `lora_soup_pythagorean_and_bound` 对所有自然数 `M, m, r, n : ℕ` 成立；`rope_qknorm_logit_invariance_and_cap` 仅需 `q, k` 非零与 `γ > 0`；`unitproj_vecsoftplus_block_envelope` 沿用 `A18` 的 `1 ≤ ‖x‖, 1 ≤ ‖y‖` 与任意 `α ∈ ℝ`。评定为 **`MATCHES`**。
+
+### 极简具体例子（`soup_ropeattn_block_a21_witness` 手算 + Lean 全精确验真）
+- **双适配器 `2×2` `LoRA` 融合（`w = (1/2, 1/2)`）**：输出分别为 `(2, 0)` 与 `(0, 2)`，均能量 `4`，融合 `(1, 1)` 能量 `2`，多样性方差 `2`，精确 **`4 = 2 + 2`**！
+- **`F = 2` `RoPE + QK-Norm`（`γ = 1`）**：双侧放大 `(5, 7)` 且平移 `(3, 1) → (2, 0)` 后 logit 逐字不变，且 `|logit| ≤ 1`！
+- **`ℝ³` `unitProj + vecSoftplus`（`L = 2, α = 1/2`）**：精确被 **`(3/2)^2 = 9 / 4`** 锁死！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A21LoRASoupRoPEQKAndBlock.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `lora_soup_pythagorean_and_bound`、`rope_qknorm_logit_invariance_and_cap`、`unitproj_vecsoftplus_block_envelope`、`soup_ropeattn_block_a21_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。

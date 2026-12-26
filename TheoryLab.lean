@@ -118,3 +118,4 @@ import TheoryLab.NNSubRiemannian.A20RoPEMHAAndVecSoftplus
 import TheoryLab.NNSubRiemannian.O21ProxComplexityAndRoPEGauge
 import TheoryLab.NNSubRiemannian.D20ChainRuleJSDAndProxIter
 import TheoryLab.NNSubRiemannian.M21MIDPIAndUnifiedServing
+import TheoryLab.NNSubRiemannian.A21LoRASoupRoPEQKAndBlock
