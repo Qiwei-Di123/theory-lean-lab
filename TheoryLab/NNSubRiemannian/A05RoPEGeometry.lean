@@ -100,7 +100,7 @@ lemma ropeToEucl_inner {F : ℕ} (u v : Fin F → ℝ × ℝ) :
     { toFun := fun ⟨f, b⟩ => ⟨2 * f.val + b.val, by omega⟩
       invFun := fun idx => (⟨idx.val / 2, by omega⟩, ⟨idx.val % 2, by omega⟩)
       left_inv := fun ⟨f, b⟩ => by
-        ext <;> simp <;> omega
+        ext <;> (simp; omega)
       right_inv := fun idx => by
         ext; simp; omega }
   rw [← Equiv.sum_comp e]
@@ -234,9 +234,9 @@ theorem rope_calculus_and_lipschitz :
     have hlin : HasDerivAt (fun s : ℝ => s * a) a t := by
       simpa only [one_mul] using (hasDerivAt_id t).mul_const a
     have hcos : HasDerivAt (fun s : ℝ => Real.cos (s * a)) (-Real.sin (t * a) * a) t :=
-      (Real.hasDerivAt_cos (t * a)).comp t hlin
+      hlin.cos
     have hsin : HasDerivAt (fun s : ℝ => Real.sin (s * a)) (Real.cos (t * a) * a) t :=
-      (Real.hasDerivAt_sin (t * a)).comp t hlin
+      hlin.sin
     have h1 : HasDerivAt (fun s : ℝ => q.1 * (Real.cos (s * a) * k.1 - Real.sin (s * a) * k.2))
         (q.1 * ((-Real.sin (t * a) * a) * k.1 - (Real.cos (t * a) * a) * k.2)) t :=
       ((hcos.mul_const k.1).sub (hsin.mul_const k.2)).const_mul q.1
@@ -251,9 +251,9 @@ theorem rope_calculus_and_lipschitz :
     have hlin : HasDerivAt (fun s : ℝ => s * a) a t := by
       simpa only [one_mul] using (hasDerivAt_id t).mul_const a
     have hcos : HasDerivAt (fun s : ℝ => Real.cos (s * a)) (-Real.sin (t * a) * a) t :=
-      (Real.hasDerivAt_cos (t * a)).comp t hlin
+      hlin.cos
     have hsin : HasDerivAt (fun s : ℝ => Real.sin (s * a)) (Real.cos (t * a) * a) t :=
-      (Real.hasDerivAt_sin (t * a)).comp t hlin
+      hlin.sin
     have h1 : HasDerivAt (fun s : ℝ => q.1 * (-(Real.sin (s * a) * k.1 + Real.cos (s * a) * k.2)))
         (q.1 * -((Real.cos (t * a) * a) * k.1 + (-Real.sin (t * a) * a) * k.2)) t :=
       (((hsin.mul_const k.1).add (hcos.mul_const k.2)).neg).const_mul q.1
@@ -265,7 +265,7 @@ theorem rope_calculus_and_lipschitz :
   have hpair_cs : ∀ u v : ℝ × ℝ,
       |pairInner u v| ≤ Real.sqrt (pairNormSq u) * Real.sqrt (pairNormSq v) := fun u v => by
     have hsq : (pairInner u v) ^ 2 ≤ pairNormSq u * pairNormSq v := by
-      unfold pairInner pairNormSq; nlinarith [sq_nonneg (u.1 * v.2 - u.2 * v.1)]
+      dsimp only [pairNormSq, pairInner]; nlinarith [sq_nonneg (u.1 * v.2 - u.2 * v.1)]
     have hu : 0 ≤ pairNormSq u := by unfold pairNormSq pairInner; exact add_nonneg (mul_self_nonneg _) (mul_self_nonneg _)
     have hv : 0 ≤ pairNormSq v := by unfold pairNormSq pairInner; exact add_nonneg (mul_self_nonneg _) (mul_self_nonneg _)
     rw [← Real.sqrt_mul hu, ← Real.sqrt_sq_eq_abs]
@@ -285,7 +285,8 @@ theorem rope_calculus_and_lipschitz :
       ring
     rw [heq]
     have hd := hrot_d (n - m) q k θ
-    convert hd using 2; ring
+    rw [show θ * (n - m) = (n - m) * θ by ring] at hd
+    exact hd
   · intro α q k
     set f : ℝ → ℝ := fun t => pairInner q (ropeRot (t * 1) k)
     set L : ℝ := Real.sqrt (pairNormSq q) * Real.sqrt (pairNormSq k)
@@ -354,7 +355,7 @@ theorem rope_kernel_psd_and_dirichlet {F : ℕ} (hF : 0 < F) (θ : Fin F → ℝ
       Real.sin (δ * ω / 2) * (∑ f : Fin F, Real.cos ((f.val : ℝ) * (δ * ω))) =
         Real.sin ((F : ℝ) * (δ * ω) / 2) * Real.cos (((F : ℝ) - 1) * (δ * ω) / 2)) ∧
     (∀ ω δ : ℝ, Real.sin (δ * ω / 2) ≠ 0 →
-      |ropeKernel (fun f => (f.val : ℝ) * ω) δ| ≤
+      |ropeKernel (fun f : Fin F => (f.val : ℝ) * ω) δ| ≤
         ((F : ℝ) * |Real.sin (δ * ω / 2)|)⁻¹) := by
   have hFpos : (0 : ℝ) < (F : ℝ) := Nat.cast_pos.mpr hF
   have hdir : ∀ (N : ℕ) (α : ℝ),
@@ -363,8 +364,9 @@ theorem rope_kernel_psd_and_dirichlet {F : ℕ} (hF : 0 < F) (θ : Fin F → ℝ
     induction N with
     | zero => simp
     | succ N ih =>
-        rw [Fin.sum_univ_castSucc, mul_add, ih]
+        rw [Fin.sum_univ_castSucc, mul_add]
         simp only [Fin.val_castSucc, Fin.val_last]
+        rw [ih]
         have hstep : Real.sin (α / 2) * Real.cos ((N : ℝ) * α) =
             (Real.sin (((N : ℝ) + 1 / 2) * α) - Real.sin (((N : ℝ) - 1 / 2) * α)) / 2 := by
           have ha : ((N : ℝ) + 1 / 2) * α = (N : ℝ) * α + α / 2 := by ring
@@ -532,14 +534,13 @@ theorem rope_conformal_symmetry_dichotomy (M : Matrix (Fin 2) (Fin 2) ℝ) {θ :
       have hsub : (n + t - (m + t)) * θ = (n - m) * θ := by ring
       rw [hc, hd, hsub]
       simp only [zero_mul, add_zero, sub_zero, ropeRot, mul_zero, pairInner]
-      ring
   · constructor
     · intro hcomm
       have h1 := hcomm (1, 0)
       simp only [sympJ, mat2Apply, Prod.mk.injEq] at h1
       exact ⟨by linarith, by linarith⟩
     · rintro ⟨hdiag, hanti⟩ v
-      apply Prod.ext <;> simp only [sympJ, mat2Apply] <;> linarith
+      apply Prod.ext <;> simp only [sympJ, mat2Apply] <;> rw [hdiag, hanti] <;> ring
 
 /-! ### 6. Concrete Finite-Dimensional Witnesses -/
 
@@ -582,8 +583,8 @@ theorem rope_a05_witnesses :
     have hlock := (rope_group_and_relative_invariance (fun _ : Fin 1 => (1 : ℝ))).2.2.2.2.2
       (T := 2) (le_refl 2) (τ := 1) (R_q := 1) (R_k := 1) (by norm_num) (by norm_num)
       m n (fun _ => (1, 0)) (fun j _ => if j = 0 then (1, 0) else (-1, 0))
-      (by simp [ropeNormSq, ropeInner, pairNormSq, pairInner])
-      (fun j => by fin_cases j <;> simp [ropeNormSq, ropeInner, pairNormSq, pairInner])
+      (by simp [ropeNormSq, ropeInner, pairInner])
+      (fun j => by fin_cases j <;> simp [ropeNormSq, ropeInner, pairInner])
       (by norm_num)
     have hfloor : (1 + (((2 : ℕ) : ℝ) - 1) * Real.exp (2 * 1 * 1 / 1))⁻¹ = (1 + Real.exp 2)⁻¹ := by
       norm_num
