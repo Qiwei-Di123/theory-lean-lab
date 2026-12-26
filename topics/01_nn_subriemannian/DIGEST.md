@@ -2870,3 +2870,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `grpo_group_advantage_law`、`entropy_uniform_ceiling`、`pinsker_kl_lower_bound`、`grpo_entropy_pinsker_m14_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · A14 验真卡片：【跨支柱 `A01 × A03 × A06 × A09 × A13` · 深化 `A-1 / A-3 / A-4 / A-5`】滑动窗口注意力（`SWA`）KV 上限、`LayerNorm` 仿射不变性与 `ReLU`/`LeakyReLU` 几何
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3095/3095` jobs [A14 单文件 5.9s]，`check_integrity.py` **88** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A14SWALayerNormAndReLU.lean`
+
+### 一句话白话
+**把 Mistral/Gemma 滑窗显存上限、`LayerNorm` 平移缩放不变性与 `ReLU`/`LeakyReLU` 几何一次焊死：**
+1. **滑动窗口注意力 `SWA` KV 上限（`A09 × A13`）**：复用 `A09.kvCacheElems`，缓存量 `min(T, W)` 全局不超过 `O(1)` 常数上限 **`kvCacheElems W nKV d_h`**；当 `T ≥ W > 0` 时节省比精确等于 **`T / W`**，且 `L` 层感受野精确归纳为 **`L * W`**！
+2. **`LayerNorm` 精确仿射不变性（`A03 × A06`）**：精确 `ε = 0` 版 `LayerNorm` 满足**零均值**、**单位均方根**（`lnVar > 0`），且对任意平移 **`x + c`** 与任意正缩放 **`a x`（`a > 0`）100% 不变**！
+3. **`ReLU` 与 `LeakyReLU` 几何（`A02 × A11`）**：`ReLU` 全局 `1`-Lipschitz、正 `1`-齐次、精确分解 `relu(x) - relu(-x) = x` 及 `relu(x) + relu(-x) = |x|`；`LeakyReLU_α`（`α > 0`）严格单调且与 `LeakyReLU_{α⁻¹}` 构成全局精确互逆双射！
+
+### 成立前提（与审阅注记）
+- 原草稿标题提及 `GELU` 近似，本次已按 `MINOR_DIFF` 如实标注暂缓 `GELU`、精确验真 `ReLU`/`LeakyReLU` 与 `ε = 0` `LayerNorm`。
+
+### 极简具体例子（`swa_layernorm_relu_a14_witness` 手算 + Lean 全精确验真）
+- **Mistral 风格 `SWA`**：`W = 4096, T = 32768` → 精确 **`8×`** KV-cache 压缩！
+- **`LayerNorm`**：`x = (1, 3, 5)` → **`(-√(3/2), 0, √(3/2))`**，做 `2x + 10` 后逐点完全不变！
+- **`LeakyReLU (1/4)`**：`-8 ↦ -2`，逆映射 `LeakyReLU 4` 精确还原 **`-8`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A14SWALayerNormAndReLU.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `swa_kv_cap_and_receptive_field`、`layernorm_affine_invariance`、`relu_and_leaky_relu_laws`、`swa_layernorm_relu_a14_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`GELU` 暂缓，其余全匹配）。
