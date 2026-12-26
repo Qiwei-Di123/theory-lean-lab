@@ -2789,3 +2789,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `mla_absorption_and_kv_compression`、`ntk_aware_rope_scaling`、`inverted_dropout_and_stochastic_depth`、`mla_rope_dropout_a13_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · O14 验真卡片：【跨支柱 `O01 × O05 × O10 × O11 × D04 × D11` · 深化 `O-1 / O-2 / O-3 / O-4`】`Polyak–Ruppert` 最优方差 `σ²/(λ² T)`、`Adam` 尺度不变性与 Armijo 线搜索有限终止
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3057/3057` jobs [O14 单文件 8.9s]，`check_integrity.py` **86** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O14PolyakAdamScaleAndArmijo.lean`
+
+### 一句话白话
+**把随机优化最优渐近方差、`Adam` 数值阻尼与经典线搜索终止性三条定律一次锁进 Lean：**
+1. **`Polyak–Ruppert` 平均最优方差（Polyak–Juditsky 1992，`O05 × D04 × D11`）**：对平稳 AR(1) 线性 SGD（`a = 1 - ηλ ∈ (0, 1)`，末步稳态方差 `v_∞ = ησ²/(λ(2-ηλ))`），精确证出 **`v_∞ (1 + a)/(1 - a) = σ² / λ²`**（步长 `η` **100% 抵消**！），且对任意 `T ≥ 1` 有 **`polyakVar < σ² / (λ² T)`**——一旦 `T > (2 - ηλ)/(ηλ)` 就严格击穿末步噪声地板 `v_∞`！
+2. **`Adam` 正尺度不变性 vs. `ε` 阻尼过渡（`O01 × O10`）**：`ε = 0` 时对任意 `c > 0` 缩放 `(c m̂, c² v̂)` **步长 100% 不变**（`|m̂| = √v̂` 时恒为 `±1`）；`ε > 0` 时严格收缩、随梯度尺度 `c` 严格单调递增、在 **`c √v̂ = ε`** 处精确取到半幅值，并于 `c → ∞` 收敛回 `ε = 0` 极限！
+3. **Armijo 回溯线搜索有限终止（`O12`）**：在 `L`-平滑二次上界下，任何 `0 < η ≤ 2(1 - c₁)/L` 必满足充分下降条件，故几何回溯 `η₀ ρ^k` **必在有限步终止**！
+
+### 成立前提（与审阅注记）
+- `polyakVar` 直接编码平稳 AR(1) 滞后协方差求和公式（未额外构造 `MeasureTheory` 随机过程）。
+
+### 极简具体例子（`polyak_adam_armijo_o14_witness` 手算 + Lean 全精确验真）
+- **`Polyak–Ruppert`**（`λ = 1/10, η = 1, σ = 1, a = 9/10`）：末步地板 **`100/19 ≈ 5.26`**，而 `T = 1000` 平均方差严格 **`< 1/10`**（降低 **`> 52×`**）！
+- **`Adam`**（`m̂ = 1, v̂ = 1, ε = 1`）：`ε = 0` 恒 **`1`**，`ε = 1` 半幅 **`1/2`**，`c = 100` 时恢复至 **`100/101`**！
+- **Armijo**（`L = 4, c₁ = 1/2, η₀ = 1, ρ = 1/2`）：**`k = 2`**（`η = 1/4`）即保证接受！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O14PolyakAdamScaleAndArmijo.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `polyak_ruppert_variance_law`、`adam_scale_invariance_and_damping`、`armijo_backtracking_termination`、`polyak_adam_armijo_o14_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。

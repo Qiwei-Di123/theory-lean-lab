@@ -87,3 +87,4 @@ import TheoryLab.NNSubRiemannian.O13ShampooWarmupAndGradAccum
 import TheoryLab.NNSubRiemannian.D12ForgettingEWCAndMaxMargin
 import TheoryLab.NNSubRiemannian.M13OvertrainingBoNAndQuant
 import TheoryLab.NNSubRiemannian.A13MLARoPEYaRNAndDropout
+import TheoryLab.NNSubRiemannian.O14PolyakAdamScaleAndArmijo
