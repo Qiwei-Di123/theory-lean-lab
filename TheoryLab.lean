@@ -133,3 +133,4 @@ import TheoryLab.NNSubRiemannian.M24PACSubGaussianBoNAndUnified
 import TheoryLab.NNSubRiemannian.A24AttnConvexHullRMSAndCausal
 import TheoryLab.NNSubRiemannian.O25AttnKLProxMuonEnvAndRMSLeak
 import TheoryLab.NNSubRiemannian.D24MuonExpRateAttnHoeffdingAndRMSDecay
+import TheoryLab.NNSubRiemannian.M25PACAttnMuonEntryAndUnified

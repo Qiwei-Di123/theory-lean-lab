@@ -4044,4 +4044,33 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（130 个 Lean 文件里程碑；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 
+---
+
+## 2026-12-26 · M25 验真卡片：【跨支柱 `M22 × M23 × M24 × A24 × O25 × D24` · 深化 `M-1 / M-4 / M-5` · 第 131 个 Lean 文件 · 第 16 轮收官】`PAC` 注意力分数噪声样本复杂度、对数级 `Muon` 进站步数律与第 16 轮统一稳定性证书
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3143/3143` jobs [M25 单文件 8.4s]，`check_integrity.py` **131** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M25PACAttnMuonEntryAndUnified.lean`
+
+### 一句话白话
+**收官第 16 轮（`A24 → O25 → D24 → M25`），把注意力、优化器、归一化与统计泛化焊成一套可直接算账的工程预算表：**
+1. **`PAC` 注意力分数噪声样本复杂度（`D24 × M24`）**：给定容忍误差 `ε > 0`、噪声幅度 `δ > 0` 与失败概率预算 `γ ∈ (0, 1)`，只要样本量满足 **`n ≥ 2 δ² log(2 / γ) / ε²`**，坏事件概率就严格 `≤ γ`——即至少以 **`1 - γ`** 的概率保证注意力输出漂移 **`‖Δ attnOut‖ ≤ 2 B √(η (|μ| + ε))`**！
+2. **对数级 `Muon` 进站步数律（`D24 × O25`）**：若初始谱范数 `R₀ > 1 / λ`，对任意误差余量 `ε > 0`，只需训练步数 **`t ≥ log((R₀ - 1 / λ) / ε) / (η λ)`**，权重矩阵就严格落入半径 **`1 / λ + ε`** 的谱范数球内（精确 `O((η λ)⁻¹ log(ΔR / ε))` 对数复杂度）！
+3. **第 16 轮统一稳定性证书（`A24 × O25 × D24 × M24`）**：单条定理同时锁死：因果注意力未来 Token 零泄漏、`Muon` `1 / λ` 吸收球不变性、`RMSNorm-ε` `O(1 / R²)` 径向泄漏尾界与有限假设类 `PAC` 泛化保证！
+
+### 成立前提（与审阅注记）
+- 3 条主定理均零隐藏假设（定理 1 甚至自动适用于任意 `d : ℕ` 与任意均值 `μ`）。
+- **`MINOR_DIFF` 诚实说明**：见证 3 直接验证了 `RMSNorm-ε` 尾界子项 `1/101 ≤ 1/100`，未单独拼装 4 元组实例化 `unified_round16_stability_certificate`。
+
+### 极简具体例子（`pac_muon_unified_m25_witness` 手算 + Lean 全精确验真）
+- **注意力 `PAC` 样本数（`δ = 1, ε = 1/2, γ = 1/10`）**：借助 `e > 2.718 ⇒ 20 ≤ e³`，只需 **`n = 24`** 个样本即满足 `8 log 20 ≤ 24`，坏事件概率 `≤ 10%`！
+- **`Muon` 进站步数（`λ = 1/2, η = 1/2, R₀ = 4, ε = 1/2`）**：借助 `4 ≤ e^{3/2}`，只需 **`t = 6`** 步即保证 `SpecLe (W 6) (5 / 2)`！
+- **`ℝ²` `RMSNorm-ε`（`ε = 1/4, x = (3, 4), R = 5`）**：径向泄漏 `1 / 101 ≤ 1 / 100`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M25PACAttnMuonEntryAndUnified.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `pac_attn_score_noise_sample_complexity`、`muon_log_ball_entry_scaling`、`unified_round16_stability_certificate`、`pac_muon_unified_m25_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（3 条主定理 100% 匹配，仅见证 3 只核验尾界子项；收官第 16 轮，共 131 个 Lean 文件；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+
+
 
