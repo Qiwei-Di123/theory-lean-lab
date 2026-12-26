@@ -190,7 +190,7 @@ Legend:
 
 ## Tier 3: Priority Foundation Roadmap (Separated by Pillar Prefix: `A` / `O` / `D` / `P`)
 
-> **Symbol Prefix Convention**: `C` = Pillar 1 (Core Base) | `E` = Pillar 2 (Linear Matrix Geometry, **CLOSED**) | `A` = Pillar 4 (Architecture) | `O` = Pillar 3 (Optimizers & EoS) | `D` = Pillar 5 (Long-Time Dynamics) | `P` = Reserved for real ML paper counterparts.
+> **Symbol Prefix Convention**: `C` = Pillar 1 (Core Base) | `E` = Pillar 2 (Linear Matrix Geometry, **CLOSED**) | `A` = Pillar 4 (Architecture) | `O` = Pillar 3 (Optimizers & EoS) | `D` = Pillar 5 (Long-Time Dynamics) | `M` = Macroscopic Effective Theory (Post-NTK/Mean-Field Natural Assumptions) | `P` = Reserved for real ML paper counterparts.
 
 > **User Directive (2026-12-25)**: Pillar 2 (pure linear matrix factorization geometry) is now **CLOSED**. Build clean, reusable, non-vacuous foundation primitives across **Pillar 4 (`A`: Nonlinear & Architecture)** → **Pillar 3 (`O`: Stateful & Non-Euclidean Optimizers + EoS)** → **Pillar 5 (`D`: Long-Time Dynamics)** so future real-world ML papers (`P`) can be given rigorous counterparts inside this unified theory. No castles in the air!
 
@@ -255,3 +255,27 @@ Legend:
   2. **Discrete LR Schedule Convergence-vs-Stagnation Dichotomy**: Prove `|x_N| ≤ |x_0| exp(-λ ∑ η_k)` (divergent sum `∑ η_k = ∞ → x_N → 0`) vs. Weierstrass premature-stagnation floor `(1 - B) x_0 ≤ x_N` whenever `∑ η_k λ ≤ B < 1`.
   3. **WSD (Warmup-Stable-Decay) Stable Noise Floor & Exact Telescoping Decay**: For `v_{n+1} = (1 - η_n λ)² v_n + η_n² σ²`, prove constant-LR convergence to `v_*(η) = η σ² / (λ(2 - η λ)) > 0` (strictly decreasing when lowering `η_high → η_low`), AND exact closed-form telescoping `((n + k₀ - 1)²) v_n = (k₀ - 1)² v_0 + n (σ²/λ²) → 0` at rate `O(1/n)` under inverse-decay `η_k = 1 / (λ(k + k₀))` for any offset `k₀ ≥ 1`.
   *(Verified in `TheoryLab/NNSubRiemannian/D04LearningRateSchedulesAndStability.lean`: `lake build` **0 errors, 0 warnings**, `check_integrity.py` passed, all 6/6 public theorems/lemmas `#print axioms ⊆ [propext, Classical.choice, Quot.sound]`. Auditor fidelity: `MATCHES`.)*
+
+### Macroscopic Effective Theory & Post-NTK / Post-Mean-Field Natural Assumptions (`M`)
+
+- [x] `🟢 VERIFIED` **M01 — Finite-Width Intrinsic RMS-to-RMS Operator Geometry (Why NTK Freezes & Why `μP` = Modular Geometry)**:
+  1. **Intrinsic `RmsOpLe ↔ SpecLe` Equivalence**: Prove `RmsOpLe W c ↔ SpecLe W (c * √(m / n))` for arbitrary finite widths `m, n ≥ 1` (naturally producing `√(fan_out / fan_in)` without any `N → ∞` limit).
+  2. **NTK Metric Artifact vs. Finite-Width `μP` Exact Identity**: Prove Euclidean unit-Frobenius isotropic steps freeze features at `1 / N` while unit RMS-to-RMS steps keep `Θ(1)` at ALL `N ≥ 1`; on a 2-layer width-`N` network, prove NTK gives `rmsNormSq Δh = η² u² / N` whereas intrinsic RMS / `μP` gives exact `rmsNormSq Δh = η² u²`, `Δf_W = η u`, and `RmsOpLe ΔW (η |u|)` for EVERY finite `N, d ≥ 1`.
+  3. **Width-and-Depth-Independent Modular Stability**: Prove submultiplicativity, 2-layer telescoping, and `L`-layer modular perturbation bound `≤ (1 + η/L)^L - 1 ≤ e^η - 1` uniformly across ALL finite widths `d_0, ..., d_L ≥ 1` and ALL depths `L ≥ 1`.
+  *(Verified in `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean`: `lake build` **0 errors, 0 warnings**, `check_integrity.py` passed, all 11/11 public theorems/lemmas `#print axioms ⊆ [propext, Classical.choice, Quot.sound]`. Auditor fidelity: `MATCHES`.)*
+
+- [x] `🟢 VERIFIED` **M02 — Representation-Space / Gram-Matrix Order-Parameter Closure & Neural Feature Ansatz (NFA)**:
+  1. **Exact Width-Independent Closure ODE**: Lift `C04` from function space `P` to the representation triple `(P, M₁, M₂)` (`M₁ = W₁ᵀ W₁`, `M₂ = W₂ W₂ᵀ`), proving the exact closed width-independent ODE `Ṗ = M₂ U + U M₁`, `Ṁ₁ = Uᵀ P + Pᵀ U`, `Ṁ₂ = U Pᵀ + P Uᵀ`, and data-space kernel ODE `Ġ_H = Xᵀ Uᵀ (P X) + (P X)ᵀ U X` for ANY finite width `r` and ANY initial imbalance `C`.
+  2. **Exact Neural Feature Ansatz (`M₁² = AGOP`) & Trace Casimir**: Prove `M₁² - Pᵀ P = W₁ᵀ C W₁`, `M₂² - P Pᵀ = -(W₂ C W₂ᵀ)`, exact NFA `M₁² = Pᵀ P = AGOP` when `C = 0`, and `tr(M₁) - tr(M₂) = tr(C)`.
+  3. **Exact Low-Rank Data Subspace Collapse**: Prove `U(t) *ᵥ v = 0` and `W₁(t₀) *ᵥ v = 0` imply `W₁(t) *ᵥ v = 0`, `M₁(t) *ᵥ v = 0`, and `P(t) *ᵥ v = 0` for all `t` (ambient dimension independence).
+  *(Verified in `TheoryLab/NNSubRiemannian/M02RepresentationClosure.lean`: `lake build` **0 errors, 0 warnings**, `check_integrity.py` passed, all 5/5 public theorems/lemmas `#print axioms ⊆ [propext, Classical.choice, Quot.sound]`. Auditor fidelity: `MATCHES`.)*
+
+- [x] `🟢 VERIFIED` **M03 — Fast-Horizontal / Slow-Vertical Two-Timescale Singular Perturbation & Tikhonov Shadowing**:
+  1. **Global `O(ε)` Adiabatic Trapping Tube**: For ANY `C¹` fast residual `r(t)` with stiffness `k(t) ≥ k_min > 0` and perturbation `|ṙ + k r| ≤ ε B`, prove exact global decay `r(t)² ≤ R² + (r(0)² - R²) e^{-k_min t}` (`R = ε B / k_min`) and exact positive invariance of the `|r| ≤ R` tube for all `t ≥ 0`.
+  2. **Tikhonov Slow-Manifold Shadowing Bound**: For coupled slow dynamics `ż = ε (v(z) + g(t))` (`|g| ≤ R₀`, `v` `L`-Lipschitz) vs. reduced flow `z̄' = ε v(z̄)`, prove `(z(t) - z̄(t))² ≤ (R₀² / (3 L²)) (e^{3 ε L t} - 1)`, yielding uniform `O(ε²)` squared shadowing error over the ENTIRE `O(1/ε)` slow horizon `t = τ / ε`.
+  *(Verified in `TheoryLab/NNSubRiemannian/M03TwoTimescaleFiberDynamics.lean`: `lake build` **0 errors, 0 warnings**, `check_integrity.py` passed, all 3/3 public theorems `#print axioms ⊆ [propext, Classical.choice, Quot.sound]`. Auditor fidelity: `MATCHES`.)*
+
+- [x] `🟢 VERIFIED` **M04 — Structured Data Geometry: First-Principles Neural Scaling Laws & Spiked SNR Separation**:
+  1. **First-Principles Two-Sided Neural Scaling Law**: For power-law spectral data `λ_k = k^{-a}` (`a > 0`) and target energy `c_k² = k^{-b}` (`b > 1`), prove BOTH global power-law bounds `c_lo * t^{-(b-1)/a} ≤ ∑_{k=1}^M k^{-b} e^{-2 k^{-a} t} ≤ c_hi * t^{-(b-1)/a}` (upper bound for ALL `t ≥ 1, M : ℕ` via telescoping MVT + `x^p / p! ≤ e^x`; lower bound for all `M ≥ 2 ⌈t^{1/a}⌉`).
+  2. **Spiked Signal-Before-Noise Early-Stopping Window**: Prove exact SNR threshold `log(1/ε) / log(1/(1-δ)) ≤ 1 + lam_sig / lam_noise` guaranteeing an explicit time `t* > 0` where signal residual hits `ε` while noise absorption stays `≤ δ`.
+  *(Verified in `TheoryLab/NNSubRiemannian/M04StructuredDataScalingLaws.lean`: `lake build` **0 errors, 0 warnings**, `check_integrity.py` passed, all 5/5 public theorems/lemmas `#print axioms ⊆ [propext, Classical.choice, Quot.sound]`. Auditor fidelity: `MATCHES`.)*

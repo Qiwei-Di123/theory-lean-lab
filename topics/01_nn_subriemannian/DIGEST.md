@@ -6,7 +6,7 @@
 
 ## 当前总进度表
 
-> **支柱编号规范**：`C` = 支柱 1（次黎曼核心地基 Core）｜ `E` = 支柱 2（线性矩阵分解几何与早期扩展，已封口）｜ `A` = 支柱 4（非线性与架构组件 Architecture）｜ `O` = 支柱 3（优化器与大步长稳定 Optimizer）｜ `D` = 支柱 5（长时动力学 Dynamics）｜ `P` = 预留（真实论文理论 counterpart Paper）
+> **支柱编号规范**：`C` = 支柱 1（次黎曼核心地基 Core）｜ `E` = 支柱 2（线性矩阵分解几何与早期扩展，已封口）｜ `A` = 支柱 4（非线性与架构组件 Architecture）｜ `O` = 支柱 3（优化器与大步长稳定 Optimizer）｜ `D` = 支柱 5（长时动力学 Dynamics）｜ `M` = 宏观有效理论与后 NTK/Mean-Field 核心假设（Macro Effective Theory）｜ `P` = 预留（真实论文理论 counterpart Paper）
 
 | 编号 | 命题简述 | 状态 | 审阅一致性 | 对应 Lean 文件 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -50,6 +50,10 @@
 | **D02** | 【支柱 5】全局惰性 vs 富特征相变（`arcsinh` 逃逸律、全时间 `O(y_*³/α⁴)` NTK 一致误差与参数移动二分法） | 🟢 已验真 | `MINOR_DIFF` | `D02LazyRichPhaseTransition.lean` |
 | **D03** | 【支柱 5】球面特征对齐（Rayleigh-Oja `e^{-2Δt}` 收敛）与纯注意力指数级秩坍缩（`A01` QK-Norm 的另一面） | 🟢 已验真 | `MINOR_DIFF` | `D03SphericalAlignmentAndCollapse.lean` |
 | **D04** | 【支柱 5】非凸 PL 指数收敛、学习率调度收敛 vs 停滞二分法与 WSD 稳态噪声底/精确 `O(1/n)` 衰减律 | 🟢 已验真 | `MATCHES` | `D04LearningRateSchedulesAndStability.lean` |
+| **M01** | 【宏观理论 1】有限宽度内禀 RMS-to-RMS 算子几何：证明 NTK 是欧氏尺子假象、`μP` = 有限宽模块化几何 | 🟢 已验真 | `MATCHES` | `M01ModularOperatorGeometry.lean` |
+| **M02** | 【宏观理论 2】表示空间 Gram 矩阵序参量精确封闭（宽度无关 ODE）、神经特征假设 `M₁² = AGOP` 与低秩数据子空间不变 | 🟢 已验真 | `MATCHES` | `M02RepresentationClosure.lean` |
+| **M03** | 【宏观理论 3】快水平-慢垂直双时间尺度奇异摄动：全局 `O(ε)` 绝热陷阱管与 `O(1/ε)` 慢流形 Tikhonov 追踪界 | 🟢 已验真 | `MATCHES` | `M03TwoTimescaleFiberDynamics.lean` |
+| **M04** | 【宏观理论 4】结构化数据几何：第一性原理双边神经标度律 `L(t) = Θ(t^{-(b-1)/a})` 与低秩信号-噪声早停分离窗口 | 🟢 已验真 | `MATCHES` | `M04StructuredDataScalingLaws.lean` |
 
 ---
 
@@ -1570,3 +1574,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 ### 极简具体例子（`lrSchedule_d04_witnesses`）
 - WSD 稳态噪声底（$\lambda=1, \sigma^2=1$）：$\eta = 1/2$ 时噪声底卡在 **$1/3$**；衰减到 $\eta = 1/10$ 时噪声底暴跌到 **$1/19$**（方差直接砍掉 6 倍以上！）；
 - 精确 $1/k$ 衰减（$\lambda=1, \sigma^2=1, k_0=1$）：无论初始方差多大（例如 $v_0=5$），对每个 $n \ge 1$ 精确满足 $v_n = \mathbf{1/n}$！
+
+---
+
+## 2026-12-25 · M01–M04 验真合集卡片：【宏观有效理论层 `M`】超越 NTK 与 Mean-Field 的四条自然核心假设
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：全部 4 个模块均为 **`MATCHES`**（**24 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；整库 `2764/2764` jobs 通过，46 个 Lean 文件全绿，24/24 `#print axioms ⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`M01ModularOperatorGeometry.lean`、`M02RepresentationClosure.lean`、`M03TwoTimescaleFiberDynamics.lean`、`M04StructuredDataScalingLaws.lean`
+
+### 一句话白话
+**回答“抛弃僵死的 NTK 和沉重的无限宽 Mean-Field 粒子云后，深度学习理论到底该立哪 4 条更自然、更本质的核心假设”：**
+1. **`M01`（空间尺子假设：有限宽度内禀 RMS-to-RMS 算子几何）**：
+   - 证明 `RmsOpLe W c ↔ SpecLe W (c √(m/n))`（自动给出 `√(fan_out / fan_in)`，**完全不需要取 $N\to\infty$！**）；
+   - 揭穿 NTK 冻结的本质：**单位 Frobenius 欧氏步会让 $N\times N$ 特征更新缩水成 $1/N$，而单位 RMS-to-RMS 算子步在任意有限宽度 $N\ge 1$ 下都精确保持 $\Theta(1)$**；在 2 层网络上直接证出 `μP` 缩放与有限宽度内禀 RMS-to-RMS 最速下降精确等价；
+   - 证出 $L$ 层模块化扰动界：每层给 $\eta/L$ 算子预算，不管宽度 $d_0,\dots,d_L$ 多大、深度 $L$ 多深，端到端变化量统一被锁在 $(1+\eta/L)^L-1 \le e^\eta-1$ 以内！
+2. **`M02`（宏观降维假设：表示空间 Gram 矩阵序参量封闭 + 神经特征假设 NFA）**：
+   - 升级 `C04`：函数 $P = W_2 W_1$ 自己不封闭，但把特征度量 $M_1 = W_1^\top W_1$ 和读出度量 $M_2 = W_2 W_2^\top$ 加进来后，三元组 $(P, M_1, M_2)$ 服从**精确封闭、彻底不含隐藏宽度 $r$** 的方程 $\dot P = M_2 U + U M_1,\; \dot M_1 = U^\top P + P^\top U,\; \dot M_2 = U P^\top + P U^\top$（不管宽度 $r$ 多大、不管初始平不平衡都精确成立！）；
+   - 证出 *Science* 2024 著名的**神经特征假设（NFA）精确恒等式**：$M_1^2 - P^\top P = W_1^\top C W_1$——平衡态（$C=0$）时 $(W_1^\top W_1)^2 = P^\top P = \mathrm{AGOP}$ 恒等成立！
+   - 证出**低秩数据子空间不变性**：数据子空间外的所有正交方向永久保持为 0，动力学自动坍缩到数据自身的低维子空间！
+3. **`M03`（时间结构假设：快水平拟合 + 慢垂直纤维双时间尺度奇异摄动）**：
+   - 证出快变量的**全局 $O(\varepsilon)$ 绝热陷阱管**：只要水平刚度 $k(t)\ge k_{\min}>0$、扰动 $\le \varepsilon B$，残差必然指数跌进半径 $R=\varepsilon B/k_{\min}$ 的细管里并永久出不去；
+   - 从零证出 **Tikhonov 慢流形追踪定理**：在长达 $O(1/\varepsilon)$ 的慢时间尺度上，真实耦合轨迹与约化零损失纤维流（`D01`）的平方误差始终保持 $O(\varepsilon^2)$，严格证明了“先快速拟合，后沿零损失纤维慢漂移”这套约化的合法性！
+4. **`M04`（数据结构假设：幂律谱神经标度律与低秩信号-噪声早停分离）**：
+   - 不用任何启发式积分近似，纯靠中值定理裂项 + $x^p/p! \le e^x$，从第一性原理证出**双边神经标度律**：当数据特征值按 $\lambda_k = k^{-a}$ 衰减、目标能量按 $c_k^2 = k^{-b}$ 衰减（$a>0, b>1$）时，对所有 $t\ge 1$ 精确满足：
+     $$c_{\text{lo}}\, t^{-(b-1)/a} \;\le\; \sum_{k=1}^M k^{-b} e^{-2 k^{-a} t} \;\le\; c_{\text{hi}}\, t^{-(b-1)/a}!$$
+     （例如 Zipf 语言数据 $a=1, b=2$ 精确对应 $L(t) = \Theta(1/t)$！）
+   - 证出尖峰低秩信号+各向同性噪声下的精确早停分离窗口：只要信噪比超过 $\frac{\ln(1/\varepsilon)}{\ln(1/(1-\delta))} - 1$，就存在显式时刻 $t^*$ 让信号学到误差 $\varepsilon$ 而噪声吸收仍被压在 $\delta$ 以下！
