@@ -3576,3 +3576,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `hilbert_proximal_firm_nonexp`、`iter_complexity_sqrt_kappa_law`、`rope_gd_equivariance`、`prox_complexity_rope_o21_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · D20 验真卡片：【跨支柱 `D15 × D16 × D17 × D18 × D19 × M17 × M20 × O21` · 深化 `D-1 / D-2 / D-3 / D-4 / D-5` · **第 20 个 `D` 里程碑：四大支柱全部突破 20 模块！**】Shannon 熵链式法则、`JSD ≤ Jeffreys/4` 零点刻画与 Hilbert 近端迭代无条件指数收敛
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 自定义公理** [附 1 条无害冗余参数提示 `hK`]；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3075/3075` jobs [D20 单文件 12s]，`check_integrity.py` **114** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*四大支柱 `A20`, `O21`, `D20`, `M20` 全部达成 ≥ 20 模块里程碑！*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D20ChainRuleJSDAndProxIter.lean`
+
+### 一句话白话
+**把熵链式法则、对称散度上界与隐式近端迭代收敛一次合拢：**
+1. **Shannon 熵链式法则与“条件化降熵”（`M20 × D15 × M17`）**：直接复用 `M20.finEnt` 与 `M20.mutual_info_kl_and_subadditivity`，证明对任意有限正联合分布 `p ∈ Δ_{m×n}` 都有精确链式法则 **`H(X, Y) = H(X) + H(Y | X)`**、互信息 **`I(X; Y) = H(Y) - H(Y | X)`**，以及 **`0 ≤ H(Y | X) ≤ H(Y)`**（等号成立**当且仅当** `X ⊥ Y`）！
+2. **`JSD ≤ Jeffreys/4` 支配界与精确零点刻画（`D15 × D19`）**：仅用 4 行调用 `D19.kl_jointly_convex` 证明 **`JSD(p, q) ≤ (KL(p ‖ q) + KL(q ‖ p)) / 4`**，并借 `D15.log_sum_ineq` 锁定 **`JSD(p, q) = 0 ⇔ p = q`**！
+3. **Hilbert 空间 `Proximal-Point` 多步无条件指数收敛（`O21`）**：直接复用 `O21.hilbert_proximal_firm_nonexp`，对任意 `η > 0, μ > 0` 与 `μ`-强单调算子 `T` 的隐式序列 `x_{t+1} + η T(x_{t+1}) = x_t`，证明 **`‖x_T - x_*‖ ≤ (1/(1+ημ))^T ‖x_0 - x_*‖ ≤ exp(-T · ημ/(1+ημ)) ‖x_0 - x_*‖`**！
+
+### 成立前提（与审阅注记）
+- `jsd_kl_upper_and_pinning` 中 `hK` 冗余（`∑ p = 1` 自动蕴含 `K ≥ 1`）。全部三条定理无任何隐藏假设或维度缩水，评定为 **`MATCHES`**。
+
+### 极简具体例子（`chain_jsd_prox_d20_witness` 手算 + Lean 全精确验真）
+- **`2×2` 相关分布 `p_corr`**：精确满足 `H(X, Y) = H(X) + H(Y | X)` 且严格降熵 **`H(Y | X) < H(Y)`**！
+- **`JSD` vs. `Jeffreys`（`p = (1/4, 3/4), q = (3/4, 1/4)`）**：精确满足 **`0 < JSD(p, q) ≤ (KL(p‖q) + KL(q‖p))/4`**！
+- **`ℝ²` 两步预解式（`T x = 2x, η = 1`）**：`x₀ = (9, 18) → x₁ = (3, 6) → x₂ = (1, 2)`，精确 **`‖x₂‖² = 5 = (1/3)^4 × 405`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D20ChainRuleJSDAndProxIter.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `entropy_chain_rule_and_cond`、`jsd_kl_upper_and_pinning`、`hilbert_prox_iter_descent`、`chain_jsd_prox_d20_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
