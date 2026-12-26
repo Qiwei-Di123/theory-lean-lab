@@ -3549,3 +3549,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `rope_nd_isometry_and_relpos`、`mha_concat_and_center_bound`、`coord_softplus_reschain_hilbert`、`rope_mha_vsp_a20_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · O21 验真卡片：【跨支柱 `O01 × O02 × O04 × O15 × O17 × O18 × O19 × O20 × A20` · 深化 `O-1 / O-2 / O-3 / O-4 / O-5`】Hilbert `Proximal-Point` 坚定非扩张与无条件收缩、`GD` vs. `HB` `κ/√κ` 迭代复杂度与 `RoPE × GD` 规范等变性
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3067/3067` jobs [O21 单文件 10s，一次通过]，`check_integrity.py` **113** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*库规模达到 **113** 个 Lean 文件！*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O21ProxComplexityAndRoPEGauge.lean`
+
+### 一句话白话
+**同时补齐了隐式近端法稳定性、显式/动量迭代复杂度和架构–优化器规范等变性：**
+1. **任意 Hilbert 空间 `Proximal-Point`（预解式 `(I + ηT)⁻¹`）坚定非扩张与无条件强收缩（`O18 × O19 × O20`）**：对任意单调算子 `T` 和**任意**步长 `η > 0`，满足 `u + ηTu = x, v + ηTv = y` 的解必满足 **`‖u - v‖² + ‖(x - u) - (y - v)‖² ≤ ‖x - y‖²`**；若 `T` 为 `μ`-强单调，更有无条件收缩 **`‖u - v‖ ≤ (1 / (1 + ημ)) ‖x - y‖`**（彻底摆脱显式 GD 的 `2/L` 爆炸上限）！
+2. **`GD` vs. `Heavy-Ball` 显式 `κ / √κ` 迭代复杂度（`O19 × O20`）**：直接复用 `O19.gdCondRate`、`O19.hbCondRate` 与 `O19.gd_vs_hb_cond_separation`，对任意 `κ > 1` 和目标精度 `0 < ε < 1`，证明只要 **`T ≥ ((κ+1)/2) log(1/ε)`**（GD）或 **`T ≥ ((√κ+1)/2) log(1/ε)`**（HB）即可保证误差 `≤ ε`，且预算加速比精确等于 **`(κ+1)/(√κ+1) > √κ/2`**！
+3. **`RoPE × GD` 精确正交规范等变性（`A20 × O20`）**：直接复用 `A20.ropeApply` 与 `A20.ropeSqNorm`，证明旋转位置编码与欧氏梯度下降步 `q - ηg` 严格交换，且梯度能量与更新后范数精确不变！
+
+### 成立前提（与审阅注记）
+- 全部三条定理对任意实内积空间 `E`、任意 `η > 0`、任意 `κ > 1, 0 < ε < 1` 及任意 `F : ℕ` 成立，无隐藏假设。评定为 **`MATCHES`**。
+
+### 极简具体例子（`prox_complexity_rope_o21_witness` 手算 + Lean 全精确验真）
+- **`ℝ²` 预解式（`T x = 2x, μ = 2, η = 1`）**：`x = (3, 6) → u = (1, 2)`，精确满足 **`‖u‖² = 5 = (1/9) × 45 = (1/3)² ‖x‖²`**！
+- **病态条件数 `κ = 100, ε = e^{-2}`**：GD 阈值精确 **`101` 步** vs. Heavy-Ball 阈值精确 **`11` 步**（`> 9×` 加速），且 Lean 精确验证 `(99/101)^101 ≤ e^{-2}` 与 `(9/11)^11 ≤ e^{-2}`！
+- **`F = 2` `RoPE × GD`**：`R(3)(q - g/4) = R(3)q - R(3)g/4`，梯度能量精确保持 **`30`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O21ProxComplexityAndRoPEGauge.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `hilbert_proximal_firm_nonexp`、`iter_complexity_sqrt_kappa_law`、`rope_gd_equivariance`、`prox_complexity_rope_o21_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。

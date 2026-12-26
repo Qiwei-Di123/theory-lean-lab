@@ -115,3 +115,4 @@ import TheoryLab.NNSubRiemannian.O20CoCoerciveFWAndKLProx
 import TheoryLab.NNSubRiemannian.D19KLConvJSDAndMurphy
 import TheoryLab.NNSubRiemannian.M20TP3DPrefixAndMI
 import TheoryLab.NNSubRiemannian.A20RoPEMHAAndVecSoftplus
+import TheoryLab.NNSubRiemannian.O21ProxComplexityAndRoPEGauge
