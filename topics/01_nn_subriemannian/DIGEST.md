@@ -2397,3 +2397,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **7/7** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（心算见证已纠偏、`hpsum` 已显式化、正谱假设已透明披露）。
 
+---
+
+## 2026-12-26 · M10 验真卡片：【跨支柱 `M04 × M08 × M09 × A07` · 深化 `M-4 / M-5`】固定算力多轮 Chinchilla 最优前沿与双层因果诱导头（`Induction Head`）精确拷贝机制
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3112/3112` jobs [M10 单文件 7.3s]，`check_integrity.py` **71** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M10FixedFlopFrontierAndInductionHead.lean`
+
+### 一句话白话
+**把 `M09` 留下的算力前沿缺口和 LLM 机制解释学最著名的“诱导头”电路同时用 Lean 锁死：**
+1. **固定 FLOP `C = N · R · D` 多轮最优前沿（闭合 `M09` 缺口）**：把 `N(R) = C/(RD)` 直接代入 `M08.dataConstrainedLoss`，算出精确导数 **`L_C'(R) = ((b-1)/R) · [A(C/(RD))^{-(b-1)} - (B/a) D_eff^{-(b-1)/a} · ρ(R)]`**，其中有效数据弹性 **`ρ(R) = R D e^{-(R-1)/R_d} / D_eff`** 在 `R = 1` 等于 `1`、随 `R → ∞` 指数归零！Lean 严格证明存在临界轮数 **`R_crit`**，此后 **`L_C'(R) > 0`**——继续刷轮数反而严格*劣化*固定算力下的损失！
+2. **双层因果注意力诱导头精确拷贝（Olsson et al. 2022，直连 `A07.causalSoftmaxAttn`）**：在正交单位词嵌入序列中若 `tok j = tok i` 是 `i` 之前唯一匹配，第 1 层前移位置向量 `e_{tok(t-1)}`、第 2 层用 `A07.causalWeight` 匹配并拷贝 `e_{tok t}`，精确算出目标 `tok(j+1)` 权重 **`exp(β) / (exp(β) + i) → 1`** 且 **`ℓ₂²` 拷贝误差 `≤ 2 (i e^{-β})² → 0`**；而单层纯内容头（`K_t = e_{tok t}`）同时命中 `j` 和自位置 `i`，把 **`2 exp(β) / (2 exp(β) + i - 1) → 1`** 砸在**错误词 `tok i`** 上，目标词权重仅 **`1 / (2 exp(β) + i - 1) → 0`**！
+
+### 成立前提（与被 Lean 细化的精确公式）
+1. **诱导头分母与单层自匹配修正**：精确分母为 **`exp(β) + i`**（含位置 `0`，非 `i - 1`）；单层因果内容头因同时看见 `j` 与 `i`，错把权重压在 `tok i` 上；第 1 层采用理想精确前移向量 `prevTokVec`（非有限温度 softmax）。
+2. **见证区间**：取 `R = 25`（可用初等 `e^6 ≥ 64` 干净闭合），并用中值定理（IVT）真实证明存在内点驻点 **`R* ∈ (1, 25)`**！
+
+### 极简具体例子（`fixedFlop_induction_m10_witness` 手算 + Lean 全精确验真）
+- **固定 FLOP 前沿**（`A = B = a = 1, b = 2, D = 10, R_d = 4, C = 1000`）：`L_C'(1) = -9/100 < 0`（第 1 轮加轮有益），`L_C'(25) > 0`（第 25 轮加轮有害），IVT 锁定内点最优 **`R* ∈ (1, 25)`**！
+- **`T = 5` 诱导头 `[A, B, C, D, A] → B`**（`β = log 100`）：双层诱导头精确把 **`100/104`（> 96%）** 权重打给目标 **`B`**；单层内容头把 **`100/203` + `100/203` = `200/203`（> 98%）** 打给错词 **`A`**，目标 **`B`** 仅得 **`1/203`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M10FixedFlopFrontierAndInductionHead.lean` **5 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `fixedFlopLoss_deriv_and_kkt`、`epochElasticity_collapse_and_highR_harm`、`induction_head_exact_weight_and_copy`、`oneLayer_content_head_fails_copy`、`fixedFlop_induction_m10_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`prevTokVec` 第 1 层理想化、分母 `exp(β) + i` 及 `R = 25` 见证区间均已透明披露）。
+
