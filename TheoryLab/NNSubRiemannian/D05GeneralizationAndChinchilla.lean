@@ -20,13 +20,13 @@ Bridges optimization/implicit bias (`C`, `E`, `D01–D04`) to **population exces
    `w ⬝ᵥ w` among all exact interpolators via `‖w‖₂² = ‖ŵ‖₂² + ‖w - ŵ‖₂²`.
 
 2. **Exact Population Excess-Risk Bias-Variance Decomposition (`excess_risk_bias_variance_decomp`)**:
-   For any symmetric population covariance `Σ`, true signal `w*`, and finite zero-mean
+   For any symmetric population covariance `SigmaM`, true signal `w*`, and finite zero-mean
    isotropic-covariance noise ensemble (`𝔼[ε εᵀ] = σ² I`),
-   `𝔼[(ŵ - w*)ᵀ Σ (ŵ - w*)] = ((I - P) w*)ᵀ Σ ((I - P) w*) + σ² · tr(G X Σ Xᵀ G)`
+   `𝔼[(ŵ - w*)ᵀ SigmaM (ŵ - w*)] = ((I - P) w*)ᵀ SigmaM ((I - P) w*) + σ² · tr(G X SigmaM Xᵀ G)`
    where `P = Xᵀ G X` is the orthogonal projector onto `row(X)`.
 
 3. **Interpolation-Threshold Explosion vs. Overparameterized Shrinkage (`isotropic_varTrace_bounds`)**:
-   For isotropic covariance `Σ = I`, `varTrace = σ² · tr(G)`:
+   For isotropic covariance `SigmaM = I`, `varTrace = σ² · tr(G)`:
    - Along any unit eigenvector with eigenvalue `s_min² > 0`, `varTrace ≥ σ² / s_min²`;
    - Whenever `X Xᵀ ≽ (c₁ p) I_n` (`c₁ > 0, p > 0`), `varTrace ≤ σ² · (n / (c₁ p))`.
 
@@ -71,14 +71,14 @@ def rowProj {ι_n ι_p : Type*} [Fintype ι_n] [Fintype ι_p]
     (X : Matrix ι_n ι_p ℝ) (G : Matrix ι_n ι_n ℝ) : Matrix ι_p ι_p ℝ :=
   Xᵀ * G * X
 
-/-- Population excess quadratic risk `(ŵ - w*)ᵀ Σ (ŵ - w*)`. -/
+/-- Population excess quadratic risk `(ŵ - w*)ᵀ SigmaM (ŵ - w*)`. -/
 def excessRisk {ι_p : Type*} [Fintype ι_p]
-    (Σ : Matrix ι_p ι_p ℝ) (wHat wStar : ι_p → ℝ) : ℝ :=
-  (wHat - wStar) ⬝ᵥ (Σ *ᵥ (wHat - wStar))
+    (SigmaM : Matrix ι_p ι_p ℝ) (wHat wStar : ι_p → ℝ) : ℝ :=
+  (wHat - wStar) ⬝ᵥ (SigmaM *ᵥ (wHat - wStar))
 
 /-- The two-sided inverse of a symmetric matrix is automatically symmetric. -/
 lemma inv_eq_transpose_of_symm {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {A G : Matrix ι ι ℝ} (hA : Aᵀ = A) (hAG : A * G = 1) (hGA : G * A = 1) :
+    {A G : Matrix ι ι ℝ} (hA : Aᵀ = A) (_hAG : A * G = 1) (hGA : G * A = 1) :
     Gᵀ = G := by
   have hGA_t : A * Gᵀ = 1 := by
     have := congrArg Matrix.transpose hGA
@@ -86,6 +86,48 @@ lemma inv_eq_transpose_of_symm {ι : Type*} [Fintype ι] [DecidableEq ι]
   calc Gᵀ = (G * A) * Gᵀ := by rw [hGA, Matrix.one_mul]
     _ = G * (A * Gᵀ) := Matrix.mul_assoc _ _ _
     _ = G := by rw [hGA_t, Matrix.mul_one]
+
+
+private lemma dot_mulVec_eq_transpose {ι_m ι_n : Type*} [Fintype ι_m] [Fintype ι_n]
+    (v : ι_m → ℝ) (M : Matrix ι_m ι_n ℝ) (u : ι_n → ℝ) :
+    v ⬝ᵥ (M *ᵥ u) = (Mᵀ *ᵥ v) ⬝ᵥ u := by
+  simp only [dotProduct, Matrix.mulVec, Matrix.transpose_apply, Finset.mul_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by ring
+
+private lemma orth_mulVec_norm {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {U : Matrix ι ι ℝ} (hU2 : Uᵀ * U = 1) (w : ι → ℝ) :
+    (U *ᵥ w) ⬝ᵥ (U *ᵥ w) = w ⬝ᵥ w := by
+  rw [dot_mulVec_eq_transpose, Matrix.mulVec_mulVec, hU2, Matrix.one_mulVec]
+
+private lemma orth_spec_eig_quad {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {U M : Matrix ι ι ℝ} {d : ι → ℝ} (hU2 : Uᵀ * U = 1)
+    (hspec : M = U * Matrix.diagonal d * Uᵀ) (i : ι) :
+    (U *ᵥ Pi.single i 1) ⬝ᵥ (M *ᵥ (U *ᵥ Pi.single i 1)) = d i := by
+  have h1 : M *ᵥ (U *ᵥ Pi.single i 1) = U *ᵥ (Matrix.diagonal d *ᵥ Pi.single i 1) := by
+    rw [hspec, Matrix.mulVec_mulVec, Matrix.mul_assoc (U * Matrix.diagonal d) Uᵀ U, hU2,
+      Matrix.mul_one, ← Matrix.mulVec_mulVec]
+  rw [h1, dot_mulVec_eq_transpose, Matrix.mulVec_mulVec, hU2, Matrix.one_mulVec]
+  simp [Matrix.mulVec_diagonal, dotProduct]
+
+private lemma orth_spec_quad_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {U M : Matrix ι ι ℝ} {d : ι → ℝ} (hspec : M = U * Matrix.diagonal d * Uᵀ) (z : ι → ℝ) :
+    z ⬝ᵥ (M *ᵥ z) = ∑ i : ι, d i * ((Uᵀ *ᵥ z) i) ^ 2 := by
+  have h1 : M *ᵥ z = U *ᵥ (Matrix.diagonal d *ᵥ (Uᵀ *ᵥ z)) := by
+    rw [hspec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+  rw [h1, dot_mulVec_eq_transpose]
+  simp only [dotProduct, Matrix.mulVec_diagonal]
+  refine Finset.sum_congr rfl fun i _ => by ring
+
+private lemma orth_spec_norm_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {U M : Matrix ι ι ℝ} {d : ι → ℝ} (hU2 : Uᵀ * U = 1)
+    (hspec : M = U * Matrix.diagonal d * Uᵀ) (z : ι → ℝ) :
+    (M *ᵥ z) ⬝ᵥ (M *ᵥ z) = ∑ i : ι, (d i) ^ 2 * ((Uᵀ *ᵥ z) i) ^ 2 := by
+  have h1 : M *ᵥ z = U *ᵥ (Matrix.diagonal d *ᵥ (Uᵀ *ᵥ z)) := by
+    rw [hspec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+  rw [h1, orth_mulVec_norm hU2]
+  simp only [dotProduct, Matrix.mulVec_diagonal]
+  refine Finset.sum_congr rfl fun i _ => by ring
 
 /-- Helper: `rowProj X G` is symmetric and idempotent whenever `G` inverts `X * Xᵀ`. -/
 lemma rowProj_symm_and_idem {ι_n ι_p : Type*} [Fintype ι_n] [Fintype ι_p] [DecidableEq ι_n]
@@ -123,13 +165,13 @@ theorem minNormInterp_exact_and_optimal {ι_n ι_p : Type*} [Fintype ι_n] [Fint
       w ⬝ᵥ w = wHat ⬝ᵥ wHat + (w - wHat) ⬝ᵥ (w - wHat) := by
     intro w hw
     have horth : (w - wHat) ⬝ᵥ wHat = 0 := by
-      dsimp only [wHat, minNormInterp]
-      rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, Matrix.mulVec_sub, hw, hfit,
-        sub_self, zero_dotProduct]
+      have hwHat_def : wHat = Xᵀ *ᵥ (G *ᵥ y) := rfl
+      rw [hwHat_def, dot_mulVec_eq_transpose, Matrix.transpose_transpose, ← hwHat_def,
+        Matrix.mulVec_sub, hw, hfit, sub_self, zero_dotProduct]
     have hsplit : w = wHat + (w - wHat) := by abel
     calc w ⬝ᵥ w = (wHat + (w - wHat)) ⬝ᵥ (wHat + (w - wHat)) := by rw [← hsplit]
       _ = wHat ⬝ᵥ wHat + 2 * ((w - wHat) ⬝ᵥ wHat) + (w - wHat) ⬝ᵥ (w - wHat) := by
-          simp [dotProduct_add, add_dotProduct, dotProduct_comm wHat (w - wHat)]
+          rw [add_dotProduct, dotProduct_add, dotProduct_add, dotProduct_comm wHat (w - wHat)]
           ring
       _ = wHat ⬝ᵥ wHat + (w - wHat) ⬝ᵥ (w - wHat) := by rw [horth]; ring
   have hnn : ∀ u : ι_p → ℝ, 0 ≤ u ⬝ᵥ u := fun u =>
@@ -153,36 +195,36 @@ theorem minNormInterp_exact_and_optimal {ι_n ι_p : Type*} [Fintype ι_n] [Fint
       linarith
     · intro heq; rw [heq]
 
-/-- Helper: quadratic form trace formula `tr(Bᵀ Σ B) = ∑_i (B e_i)ᵀ Σ (B e_i)`. -/
+/-- Helper: quadratic form trace formula `tr(Bᵀ SigmaM B) = ∑_i (B e_i)ᵀ SigmaM (B e_i)`. -/
 lemma trace_conj_eq_sum_quad {ι_n ι_p : Type*} [Fintype ι_n] [Fintype ι_p] [DecidableEq ι_n]
-    (B : Matrix ι_p ι_n ℝ) (Σ : Matrix ι_p ι_p ℝ) :
-    Matrix.trace (Bᵀ * Σ * B) =
-      ∑ i : ι_n, (B *ᵥ Pi.single i 1) ⬝ᵥ (Σ *ᵥ (B *ᵥ Pi.single i 1)) := by
+    (B : Matrix ι_p ι_n ℝ) (SigmaM : Matrix ι_p ι_p ℝ) :
+    Matrix.trace (Bᵀ * SigmaM * B) =
+      ∑ i : ι_n, (B *ᵥ Pi.single i 1) ⬝ᵥ (SigmaM *ᵥ (B *ᵥ Pi.single i 1)) := by
   unfold Matrix.trace
   refine Finset.sum_congr rfl fun i _ => ?_
   have hcol : B *ᵥ Pi.single i 1 = fun r => B r i := by
     ext r; simp [Matrix.mulVec_single]
   rw [hcol]
-  calc (Bᵀ * Σ * B) i i
-      = ∑ r : ι_p, (∑ s : ι_p, B s i * Σ s r) * B r i := by
+  calc (Bᵀ * SigmaM * B) i i
+      = ∑ r : ι_p, (∑ s : ι_p, B s i * SigmaM s r) * B r i := by
           simp [Matrix.mul_apply, Matrix.transpose_apply]
-    _ = ∑ r : ι_p, ∑ s : ι_p, B s i * (Σ s r * B r i) := by
+    _ = ∑ r : ι_p, ∑ s : ι_p, B s i * (SigmaM s r * B r i) := by
           refine Finset.sum_congr rfl fun r _ => ?_
           rw [Finset.sum_mul]
           refine Finset.sum_congr rfl fun s _ => by ring
-    _ = ∑ s : ι_p, ∑ r : ι_p, B s i * (Σ s r * B r i) := Finset.sum_comm
-    _ = (fun s => B s i) ⬝ᵥ (Σ *ᵥ (fun r => B r i)) := by
+    _ = ∑ s : ι_p, ∑ r : ι_p, B s i * (SigmaM s r * B r i) := Finset.sum_comm
+    _ = (fun s => B s i) ⬝ᵥ (SigmaM *ᵥ (fun r => B r i)) := by
           simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
 
 /-- **D05 Theorem 2 (Exact Population Excess-Risk Bias-Variance Decomposition)**:
 Under noisy labels `y_s = X *ᵥ w* + ε_s` drawn from any finite zero-mean isotropic-covariance
 noise ensemble (`∑ wt = 1`, `𝔼[ε] = 0`, `𝔼[ε_i ε_j] = σ² δ_{ij}`), the expected excess risk
 of the minimum-norm interpolator splits exactly into bias + variance:
-`𝔼[R_excess(ŵ)] = ((I - P) w*)ᵀ Σ ((I - P) w*) + σ² · tr(G X Σ Xᵀ G)`.
-Both terms are non-negative whenever `Σ` is PSD. -/
+`𝔼[R_excess(ŵ)] = ((I - P) w*)ᵀ SigmaM ((I - P) w*) + σ² · tr(G X SigmaM Xᵀ G)`.
+Both terms are non-negative whenever `SigmaM` is PSD. -/
 theorem excess_risk_bias_variance_decomp {ι_n ι_p S : Type*}
     [Fintype ι_n] [Fintype ι_p] [Fintype S] [DecidableEq ι_n] [DecidableEq ι_p]
-    (Σ : Matrix ι_p ι_p ℝ) (hΣ : Σᵀ = Σ)
+    (SigmaM : Matrix ι_p ι_p ℝ) (hSigmaM : SigmaMᵀ = SigmaM)
     (X : Matrix ι_n ι_p ℝ) (G : Matrix ι_n ι_n ℝ)
     (hXG : (X * Xᵀ) * G = 1) (hGX : G * (X * Xᵀ) = 1)
     (wStar : ι_p → ℝ) (σ : ℝ)
@@ -191,11 +233,11 @@ theorem excess_risk_bias_variance_decomp {ι_n ι_p S : Type*}
     (hmean : ∀ i : ι_n, ∑ s : S, wt s * ε s i = 0)
     (hcov : ∀ i j : ι_n, ∑ s : S, wt s * (ε s i * ε s j) = if i = j then σ ^ 2 else 0) :
     let B := Xᵀ * G
-    let bias := ((1 - rowProj X G) *ᵥ wStar) ⬝ᵥ (Σ *ᵥ ((1 - rowProj X G) *ᵥ wStar))
-    let varTerm := σ ^ 2 * Matrix.trace (G * X * Σ * Xᵀ * G)
-    (∑ s : S, wt s * excessRisk Σ (minNormInterp X G (X *ᵥ wStar + ε s)) wStar =
+    let bias := ((1 - rowProj X G) *ᵥ wStar) ⬝ᵥ (SigmaM *ᵥ ((1 - rowProj X G) *ᵥ wStar))
+    let varTerm := σ ^ 2 * Matrix.trace (G * X * SigmaM * Xᵀ * G)
+    (∑ s : S, wt s * excessRisk SigmaM (minNormInterp X G (X *ᵥ wStar + ε s)) wStar =
       bias + varTerm) ∧
-    ((∀ v : ι_p → ℝ, 0 ≤ v ⬝ᵥ (Σ *ᵥ v)) → 0 ≤ bias ∧ 0 ≤ varTerm) := by
+    ((∀ v : ι_p → ℝ, 0 ≤ v ⬝ᵥ (SigmaM *ᵥ v)) → 0 ≤ bias ∧ 0 ≤ varTerm) := by
   intro B bias varTerm
   have hGram : (X * Xᵀ)ᵀ = X * Xᵀ := by simp [Matrix.transpose_mul]
   have hGt : Gᵀ = G := inv_eq_transpose_of_symm hGram hXG hGX
@@ -205,38 +247,39 @@ theorem excess_risk_bias_variance_decomp {ι_n ι_p S : Type*}
       minNormInterp X G (X *ᵥ wStar + ε s) - wStar = -a + B *ᵥ ε s := by
     intro s
     dsimp only [minNormInterp, B, a, rowProj]
-    rw [Matrix.mulVec_add, Matrix.mulVec_mulVec, Matrix.sub_mulVec, Matrix.one_mulVec,
-      Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+    rw [Matrix.mulVec_add, Matrix.mulVec_add, Matrix.sub_mulVec, Matrix.one_mulVec,
+      Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
     abel
-  have hsym_dot : ∀ u v : ι_p → ℝ, v ⬝ᵥ (Σ *ᵥ u) = u ⬝ᵥ (Σ *ᵥ v) := by
+  have hsym_dot : ∀ u v : ι_p → ℝ, v ⬝ᵥ (SigmaM *ᵥ u) = u ⬝ᵥ (SigmaM *ᵥ v) := by
     intro u v
-    calc v ⬝ᵥ (Σ *ᵥ u) = (v ᵥ* Σ) ⬝ᵥ u := Matrix.dotProduct_mulVec v Σ u
-      _ = (Σᵀ *ᵥ v) ⬝ᵥ u := by rw [Matrix.vecMul_eq_mulVec_transpose]
-      _ = u ⬝ᵥ (Σ *ᵥ v) := by rw [hΣ, dotProduct_comm]
+    calc v ⬝ᵥ (SigmaM *ᵥ u) = (SigmaMᵀ *ᵥ v) ⬝ᵥ u := dot_mulVec_eq_transpose v SigmaM u
+      _ = u ⬝ᵥ (SigmaM *ᵥ v) := by rw [hSigmaM, dotProduct_comm]
   have hpoint : ∀ s : S,
-      excessRisk Σ (minNormInterp X G (X *ᵥ wStar + ε s)) wStar =
-        bias - 2 * ((Bᵀ *ᵥ (Σ *ᵥ a)) ⬝ᵥ ε s) +
-          (ε s) ⬝ᵥ ((Bᵀ * Σ * B) *ᵥ ε s) := by
+      excessRisk SigmaM (minNormInterp X G (X *ᵥ wStar + ε s)) wStar =
+        bias - 2 * ((Bᵀ *ᵥ (SigmaM *ᵥ a)) ⬝ᵥ ε s) +
+          (ε s) ⬝ᵥ ((Bᵀ * SigmaM * B) *ᵥ ε s) := by
     intro s
     unfold excessRisk
     rw [hdiff s]
-    have h1 : (-a + B *ᵥ ε s) ⬝ᵥ (Σ *ᵥ (-a + B *ᵥ ε s)) =
-        a ⬝ᵥ (Σ *ᵥ a) - 2 * (a ⬝ᵥ (Σ *ᵥ (B *ᵥ ε s))) +
-          (B *ᵥ ε s) ⬝ᵥ (Σ *ᵥ (B *ᵥ ε s)) := by
+    have h1 : (-a + B *ᵥ ε s) ⬝ᵥ (SigmaM *ᵥ (-a + B *ᵥ ε s)) =
+        a ⬝ᵥ (SigmaM *ᵥ a) - 2 * (a ⬝ᵥ (SigmaM *ᵥ (B *ᵥ ε s))) +
+          (B *ᵥ ε s) ⬝ᵥ (SigmaM *ᵥ (B *ᵥ ε s)) := by
       simp only [Matrix.mulVec_add, Matrix.mulVec_neg, add_dotProduct, neg_dotProduct,
         dotProduct_add, dotProduct_neg]
       rw [hsym_dot a (B *ᵥ ε s)]
       ring
-    have hcross : a ⬝ᵥ (Σ *ᵥ (B *ᵥ ε s)) = (Bᵀ *ᵥ (Σ *ᵥ a)) ⬝ᵥ ε s := by
-      rw [hsym_dot (B *ᵥ ε s) a, dotProduct_comm, Matrix.dotProduct_mulVec,
-        Matrix.vecMul_transpose, dotProduct_comm]
-    have hquad : (B *ᵥ ε s) ⬝ᵥ (Σ *ᵥ (B *ᵥ ε s)) =
-        (ε s) ⬝ᵥ ((Bᵀ * Σ * B) *ᵥ ε s) := by
-      rw [Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose,
-        Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+    have hcross : a ⬝ᵥ (SigmaM *ᵥ (B *ᵥ ε s)) = (Bᵀ *ᵥ (SigmaM *ᵥ a)) ⬝ᵥ ε s := by
+      rw [hsym_dot (B *ᵥ ε s) a, dotProduct_comm, dot_mulVec_eq_transpose]
+    have hquad : (B *ᵥ ε s) ⬝ᵥ (SigmaM *ᵥ (B *ᵥ ε s)) =
+        (ε s) ⬝ᵥ ((Bᵀ * SigmaM * B) *ᵥ ε s) := by
+      calc (B *ᵥ ε s) ⬝ᵥ (SigmaM *ᵥ (B *ᵥ ε s))
+          = (Bᵀ *ᵥ (SigmaM *ᵥ (B *ᵥ ε s))) ⬝ᵥ ε s := by
+              rw [dotProduct_comm, dot_mulVec_eq_transpose]
+        _ = (ε s) ⬝ᵥ ((Bᵀ * SigmaM * B) *ᵥ ε s) := by
+              rw [dotProduct_comm, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
     rw [h1, hcross, hquad]
-  have hsum_cross : ∑ s : S, wt s * ((Bᵀ *ᵥ (Σ *ᵥ a)) ⬝ᵥ ε s) = 0 := by
-    let c := Bᵀ *ᵥ (Σ *ᵥ a)
+  have hsum_cross : ∑ s : S, wt s * ((Bᵀ *ᵥ (SigmaM *ᵥ a)) ⬝ᵥ ε s) = 0 := by
+    let c := Bᵀ *ᵥ (SigmaM *ᵥ a)
     calc ∑ s : S, wt s * (c ⬝ᵥ ε s)
         = ∑ s : S, ∑ i : ι_n, c i * (wt s * ε s i) := by
             refine Finset.sum_congr rfl fun s _ => ?_
@@ -246,9 +289,9 @@ theorem excess_risk_bias_variance_decomp {ι_n ι_p S : Type*}
             rw [Finset.sum_comm]
             refine Finset.sum_congr rfl fun i _ => (Finset.mul_sum _ _ _).symm
       _ = 0 := by simp [hmean]
-  have hsum_var : ∑ s : S, wt s * ((ε s) ⬝ᵥ ((Bᵀ * Σ * B) *ᵥ ε s)) = varTerm := by
-    let Q := Bᵀ * Σ * B
-    have hQeq : Q = G * X * Σ * Xᵀ * G := by
+  have hsum_var : ∑ s : S, wt s * ((ε s) ⬝ᵥ ((Bᵀ * SigmaM * B) *ᵥ ε s)) = varTerm := by
+    let Q := Bᵀ * SigmaM * B
+    have hQeq : Q = G * X * SigmaM * Xᵀ * G := by
       dsimp only [Q, B]; rw [hBt]; simp [Matrix.mul_assoc]
     calc ∑ s : S, wt s * ((ε s) ⬝ᵥ (Q *ᵥ ε s))
         = ∑ s : S, ∑ i : ι_n, ∑ j : ι_n, Q i j * (wt s * (ε s i * ε s j)) := by
@@ -269,18 +312,18 @@ theorem excess_risk_bias_variance_decomp {ι_n ι_p S : Type*}
             simp only [Matrix.diag, Finset.mul_sum]
             refine Finset.sum_congr rfl fun i _ => by ring
   refine ⟨?_, ?_⟩
-  · calc ∑ s : S, wt s * excessRisk Σ (minNormInterp X G (X *ᵥ wStar + ε s)) wStar
-        = ∑ s : S, (wt s * bias - 2 * (wt s * ((Bᵀ *ᵥ (Σ *ᵥ a)) ⬝ᵥ ε s)) +
-            wt s * ((ε s) ⬝ᵥ ((Bᵀ * Σ * B) *ᵥ ε s))) := by
+  · calc ∑ s : S, wt s * excessRisk SigmaM (minNormInterp X G (X *ᵥ wStar + ε s)) wStar
+        = ∑ s : S, (wt s * bias - 2 * (wt s * ((Bᵀ *ᵥ (SigmaM *ᵥ a)) ⬝ᵥ ε s)) +
+            wt s * ((ε s) ⬝ᵥ ((Bᵀ * SigmaM * B) *ᵥ ε s))) := by
             refine Finset.sum_congr rfl fun s _ => by rw [hpoint s]; ring
-      _ = (∑ s : S, wt s) * bias - 2 * (∑ s : S, wt s * ((Bᵀ *ᵥ (Σ *ᵥ a)) ⬝ᵥ ε s)) +
-            (∑ s : S, wt s * ((ε s) ⬝ᵥ ((Bᵀ * Σ * B) *ᵥ ε s))) := by
+      _ = (∑ s : S, wt s) * bias - 2 * (∑ s : S, wt s * ((Bᵀ *ᵥ (SigmaM *ᵥ a)) ⬝ᵥ ε s)) +
+            (∑ s : S, wt s * ((ε s) ⬝ᵥ ((Bᵀ * SigmaM * B) *ᵥ ε s))) := by
             simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib,
               ← Finset.sum_mul, ← Finset.mul_sum]
       _ = bias + varTerm := by rw [hsum, one_mul, hsum_cross, hsum_var]; ring
   · intro hpsd
     refine ⟨hpsd _, mul_nonneg (sq_nonneg σ) ?_⟩
-    have hEq : G * X * Σ * Xᵀ * G = Bᵀ * Σ * B := by
+    have hEq : G * X * SigmaM * Xᵀ * G = Bᵀ * SigmaM * B := by
       dsimp only [B]; rw [hBt]; simp [Matrix.mul_assoc]
     rw [hEq, trace_conj_eq_sum_quad]
     exact Finset.sum_nonneg fun i _ => hpsd _
@@ -298,15 +341,17 @@ theorem exists_isotropic_noise_ensemble {n : ℕ} (hn : 0 < n) (σ : ℝ) :
     ?_, ?_, ?_⟩
   · rw [Fintype.sum_prod_type]
     simp only [Fintype.sum_bool, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    field_simp [hn_pos.ne']
-    ring
+    have : (n : ℝ) * (1 / (2 * (n : ℝ)) + 1 / (2 * (n : ℝ))) = 1 := by
+      field_simp [hn_pos.ne']
+      ring
+    linarith
   · intro i
     rw [Fintype.sum_prod_type]
-    simp only [Fintype.sum_bool, cond_true, cond_false]
+    simp only [Fintype.sum_bool, ↓reduceIte, Bool.false_eq_true]
     refine Finset.sum_eq_zero fun k _ => by ring
   · intro i j
     rw [Fintype.sum_prod_type]
-    simp only [Fintype.sum_bool, cond_true, cond_false]
+    simp only [Fintype.sum_bool, ↓reduceIte, Bool.false_eq_true]
     by_cases hij : i = j
     · subst hij
       have hterm : ∀ k : Fin n,
@@ -340,7 +385,7 @@ theorem exists_isotropic_noise_ensemble {n : ℕ} (hn : 0 < n) (σ : ℝ) :
 /-- Spectral decomposition of a two-sided inverse `G` of a real symmetric matrix `M` with
 eigenvalue lower bound `M ≽ μ_min I`. -/
 lemma inv_symm_spectral_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {M G : Matrix ι ι ℝ} (hMsym : Mᵀ = M) (hMG : M * G = 1) (hGM : G * M = 1)
+    {M G : Matrix ι ι ℝ} (hMsym : Mᵀ = M) (_hMG : M * G = 1) (hGM : G * M = 1)
     {μ_min : ℝ} (hμ_min : 0 < μ_min)
     (hlo : ∀ v : ι → ℝ, μ_min * (v ⬝ᵥ v) ≤ v ⬝ᵥ (M *ᵥ v)) :
     ∃ (U : Matrix ι ι ℝ) (d : ι → ℝ),
@@ -353,16 +398,8 @@ lemma inv_symm_spectral_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
     let e : ι → ℝ := Pi.single i 1
     let v : ι → ℝ := U *ᵥ e
     have hv_norm : v ⬝ᵥ v = 1 := by
-      dsimp only [v]
-      rw [Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose,
-        Matrix.mulVec_mulVec, hU2, Matrix.one_mulVec]
-      simp [e, dotProduct]
-    have hv_quad : v ⬝ᵥ (M *ᵥ v) = d i := by
-      dsimp only [v]
-      rw [hspec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
-        hU2, Matrix.one_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose,
-        Matrix.mulVec_mulVec, hU2, Matrix.one_mulVec]
-      simp [e, Matrix.mulVec_diagonal, dotProduct]
+      dsimp only [v]; rw [orth_mulVec_norm hU2]; simp [e, dotProduct]
+    have hv_quad : v ⬝ᵥ (M *ᵥ v) = d i := orth_spec_eig_quad hU2 hspec i
     have h1 := hlo v
     rw [hv_norm, mul_one, hv_quad] at h1
     exact h1
@@ -397,30 +434,13 @@ lemma inv_symm_lower_bounds {ι : Type*} [Fintype ι] [DecidableEq ι]
     (∀ z : ι → ℝ, (G *ᵥ z) ⬝ᵥ (G *ᵥ z) ≤ (1 / μ_min) * (z ⬝ᵥ (G *ᵥ z))) := by
   rcases inv_symm_spectral_eq hMsym hMG hGM hμ_min hlo with ⟨U, d, hU1, hU2, hd_ge, _, hG_eq⟩
   have hd_pos : ∀ i : ι, 0 < d i := fun i => lt_of_lt_of_le hμ_min (hd_ge i)
-  have hG_norm : ∀ z : ι → ℝ,
-      (G *ᵥ z) ⬝ᵥ (G *ᵥ z) = ∑ i : ι, (d i)⁻¹ ^ 2 * ((Uᵀ *ᵥ z) i) ^ 2 := by
-    intro z
-    rw [hG_eq, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
-      Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose,
-      Matrix.mulVec_mulVec, hU2, Matrix.one_mulVec]
-    simp only [dotProduct, Matrix.mulVec_diagonal]
-    refine Finset.sum_congr rfl fun i _ => by ring
-  have hG_quad : ∀ z : ι → ℝ,
-      z ⬝ᵥ (G *ᵥ z) = ∑ i : ι, (d i)⁻¹ * ((Uᵀ *ᵥ z) i) ^ 2 := by
-    intro z
-    rw [hG_eq, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
-      Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose]
-    simp only [dotProduct, Matrix.mulVec_diagonal]
-    refine Finset.sum_congr rfl fun i _ => by ring
   have hz_sum : ∀ z : ι → ℝ, z ⬝ᵥ z = ∑ i : ι, ((Uᵀ *ᵥ z) i) ^ 2 := by
     intro z
-    have : (Uᵀ *ᵥ z) ⬝ᵥ (Uᵀ *ᵥ z) = z ⬝ᵥ z := by
-      rw [Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose,
-        Matrix.transpose_transpose, Matrix.mulVec_mulVec, hU1, Matrix.one_mulVec]
-    rw [← this]; simp only [dotProduct, sq]
+    have h1 := orth_mulVec_norm (U := Uᵀ) (by simpa [Matrix.transpose_transpose] using hU1) z
+    rw [← h1]; simp only [dotProduct, sq]
   refine ⟨?_, ?_, ?_⟩
   · intro z
-    rw [hG_norm, hz_sum, Finset.mul_sum]
+    rw [orth_spec_norm_eq hU2 hG_eq z, hz_sum z, Finset.mul_sum]
     refine Finset.sum_le_sum fun i _ => ?_
     have hinv : (d i)⁻¹ ≤ μ_min⁻¹ := inv_anti₀ hμ_min (hd_ge i)
     have hsq : (d i)⁻¹ ^ 2 ≤ 1 / μ_min ^ 2 := by
@@ -434,7 +454,7 @@ lemma inv_symm_lower_bounds {ι : Type*} [Fintype ι] [DecidableEq ι]
       _ = (Fintype.card ι : ℝ) / μ_min := by
           simp [Finset.sum_const, nsmul_eq_mul, div_eq_mul_inv]
   · intro z
-    rw [hG_norm, hG_quad, Finset.mul_sum]
+    rw [orth_spec_norm_eq hU2 hG_eq z, orth_spec_quad_eq hG_eq z, Finset.mul_sum]
     refine Finset.sum_le_sum fun i _ => ?_
     have hinv : (d i)⁻¹ ≤ 1 / μ_min := by
       rw [one_div]; exact inv_anti₀ hμ_min (hd_ge i)
@@ -460,30 +480,15 @@ lemma inv_symm_quad_ge_of_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     let e : ι → ℝ := Pi.single i 1
     let v : ι → ℝ := U *ᵥ e
     have hv_norm : v ⬝ᵥ v = 1 := by
-      dsimp only [v]
-      rw [Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose,
-        Matrix.mulVec_mulVec, hU2, Matrix.one_mulVec]
-      simp [e, dotProduct]
-    have hv_quad : v ⬝ᵥ (M *ᵥ v) = d i := by
-      dsimp only [v]
-      rw [hspec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
-        hU2, Matrix.one_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose,
-        Matrix.mulVec_mulVec, hU2, Matrix.one_mulVec]
-      simp [e, Matrix.mulVec_diagonal, dotProduct]
+      dsimp only [v]; rw [orth_mulVec_norm hU2]; simp [e, dotProduct]
+    have hv_quad : v ⬝ᵥ (M *ᵥ v) = d i := orth_spec_eig_quad hU2 hspec i
     have h1 := hhi v
     rw [hv_norm, mul_one, hv_quad] at h1
     exact h1
-  have hG_quad : z ⬝ᵥ (G *ᵥ z) = ∑ i : ι, (d i)⁻¹ * ((Uᵀ *ᵥ z) i) ^ 2 := by
-    rw [hG_eq, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
-      Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose]
-    simp only [dotProduct, Matrix.mulVec_diagonal]
-    refine Finset.sum_congr rfl fun i _ => by ring
   have hz_sum : z ⬝ᵥ z = ∑ i : ι, ((Uᵀ *ᵥ z) i) ^ 2 := by
-    have : (Uᵀ *ᵥ z) ⬝ᵥ (Uᵀ *ᵥ z) = z ⬝ᵥ z := by
-      rw [Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose,
-        Matrix.transpose_transpose, Matrix.mulVec_mulVec, hU1, Matrix.one_mulVec]
-    rw [← this]; simp only [dotProduct, sq]
-  rw [hG_quad, hz_sum, Finset.mul_sum]
+    have h1 := orth_mulVec_norm (U := Uᵀ) (by simpa [Matrix.transpose_transpose] using hU1) z
+    rw [← h1]; simp only [dotProduct, sq]
+  rw [orth_spec_quad_eq hG_eq z, hz_sum, Finset.mul_sum]
   refine Finset.sum_le_sum fun i _ => ?_
   have hinv : 1 / μ_max ≤ (d i)⁻¹ := by
     rw [one_div]; exact inv_anti₀ (lt_of_lt_of_le hμ_min (hd_ge i)) (hd_le i)
@@ -501,17 +506,11 @@ lemma exists_inv_of_symm_pd {ι : Type*} [Fintype ι] [DecidableEq ι]
     let e : ι → ℝ := Pi.single i 1
     let v : ι → ℝ := U *ᵥ e
     have hv_norm : v ⬝ᵥ v = 1 := by
-      dsimp only [v]
-      rw [Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose,
-        Matrix.mulVec_mulVec, hU2, Matrix.one_mulVec]
-      simp [e, dotProduct]
-    have hv_quad : v ⬝ᵥ (M *ᵥ v) = d i := by
-      dsimp only [v]
-      rw [hspec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
-        hU2, Matrix.one_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose,
-        Matrix.mulVec_mulVec, hU2, Matrix.one_mulVec]
-      simp [e, Matrix.mulVec_diagonal, dotProduct]
-    linarith [hlo v]
+      dsimp only [v]; rw [orth_mulVec_norm hU2]; simp [e, dotProduct]
+    have hv_quad : v ⬝ᵥ (M *ᵥ v) = d i := orth_spec_eig_quad hU2 hspec i
+    have h1 := hlo v
+    rw [hv_norm, mul_one, hv_quad] at h1
+    linarith
   refine ⟨U * Matrix.diagonal (fun i => (d i)⁻¹) * Uᵀ, ?_, ?_⟩
   · rw [hspec]
     calc (U * Matrix.diagonal d * Uᵀ) * (U * Matrix.diagonal (fun i => (d i)⁻¹) * Uᵀ)
@@ -537,7 +536,7 @@ lemma exists_inv_of_symm_pd {ι : Type*} [Fintype ι] [DecidableEq ι]
       _ = 1 := hU1
 
 /-- **D05 Theorem 3 (Isotropic Variance Identity, `p = n` Explosion & `p ≫ n` Shrinkage)**:
-For isotropic population covariance `Σ = I_p`:
+For isotropic population covariance `SigmaM = I_p`:
 1. Exact identity: `σ² · tr(G X I_p Xᵀ G) = σ² · tr(G)`;
 2. Explosion lower bound: if `(X Xᵀ) *ᵥ u = s_min² • u` for unit `u` (`s_min > 0`),
    then `σ² / s_min² ≤ σ² · tr(G)`;
@@ -578,28 +577,26 @@ theorem isotropic_varTrace_bounds {n p : ℕ}
         intro h0
         have hMv : (X * Xᵀ) *ᵥ v = 0 := by
           dsimp only [v]
-          rw [hspec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hU2, Matrix.one_mulVec]
-          ext r; simp [Matrix.mulVec_diagonal, h0, e]
+          rw [hspec, Matrix.mulVec_mulVec, Matrix.mul_assoc (U * Matrix.diagonal d) Uᵀ U, hU2,
+            Matrix.mul_one, ← Matrix.mulVec_mulVec]
+          have hde : Matrix.diagonal d *ᵥ e = 0 := by
+            ext r; simp only [Matrix.mulVec_diagonal, e, Pi.single_apply, Pi.zero_apply]
+            split_ifs with hr
+            · subst hr; rw [h0, zero_mul]
+            · simp
+          rw [hde, Matrix.mulVec_zero]
         have h0v : v = 0 := by
           calc v = (G * (X * Xᵀ)) *ᵥ v := by rw [hGX, Matrix.one_mulVec]
-            _ = G *ᵥ ((X * Xᵀ) *ᵥ v) := by rw [Matrix.mulVec_mulVec]
+            _ = G *ᵥ ((X * Xᵀ) *ᵥ v) := (Matrix.mulVec_mulVec _ _ _).symm
             _ = 0 := by rw [hMv, Matrix.mulVec_zero]
         have hvn : v ⬝ᵥ v = 1 := by
-          dsimp only [v]
-          rw [Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose,
-            Matrix.mulVec_mulVec, hU2, Matrix.one_mulVec]
-          simp [e, dotProduct]
+          dsimp only [v]; rw [orth_mulVec_norm hU2]; simp [e, dotProduct]
         rw [h0v, zero_dotProduct] at hvn
         linarith
       have hnn : 0 ≤ d i := by
-        have hdv : v ⬝ᵥ ((X * Xᵀ) *ᵥ v) = d i := by
-          dsimp only [v]
-          rw [hspec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
-            hU2, Matrix.one_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose,
-            Matrix.mulVec_mulVec, hU2, Matrix.one_mulVec]
-          simp [e, Matrix.mulVec_diagonal, dotProduct]
+        have hdv : v ⬝ᵥ ((X * Xᵀ) *ᵥ v) = d i := orth_spec_eig_quad hU2 hspec i
         have hquad : v ⬝ᵥ ((X * Xᵀ) *ᵥ v) = (Xᵀ *ᵥ v) ⬝ᵥ (Xᵀ *ᵥ v) := by
-          rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+          rw [← Matrix.mulVec_mulVec, dot_mulVec_eq_transpose]
         rw [← hdv, hquad]
         exact Finset.sum_nonneg fun j _ => mul_self_nonneg _
       exact lt_of_le_of_ne hnn (Ne.symm hne)
@@ -626,19 +623,14 @@ theorem isotropic_varTrace_bounds {n p : ℕ}
         Matrix.trace_diagonal]
     let w : Fin n → ℝ := Uᵀ *ᵥ u
     have hw_norm : ∑ i : Fin n, (w i) ^ 2 = 1 := by
-      have : w ⬝ᵥ w = u ⬝ᵥ u := by
-        dsimp only [w]
-        rw [Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose,
-          Matrix.transpose_transpose, Matrix.mulVec_mulVec, hU1, Matrix.one_mulVec]
-      rw [hu] at this
-      simpa [dotProduct, sq] using this
+      have h1 : w ⬝ᵥ w = u ⬝ᵥ u :=
+        orth_mulVec_norm (U := Uᵀ) (by simpa [Matrix.transpose_transpose] using hU1) u
+      rw [hu] at h1
+      simpa [dotProduct, sq] using h1
     have hquad_u : ∑ i : Fin n, (d i)⁻¹ * (w i) ^ 2 = (s_min ^ 2)⁻¹ := by
-      have : u ⬝ᵥ (G *ᵥ u) = (s_min ^ 2)⁻¹ := by
+      have h1 : u ⬝ᵥ (G *ᵥ u) = (s_min ^ 2)⁻¹ := by
         rw [hGu, dotProduct_smul, hu, smul_eq_mul, mul_one]
-      rw [← this, hG_eq, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
-        Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose]
-      simp only [dotProduct, Matrix.mulVec_diagonal, w]
-      refine Finset.sum_congr rfl fun i _ => by ring
+      rw [← h1, orth_spec_quad_eq hG_eq u]
     have hsum_le : ∑ i : Fin n, (d i)⁻¹ * (w i) ^ 2 ≤ ∑ i : Fin n, (d i)⁻¹ := by
       refine Finset.sum_le_sum fun i _ => ?_
       have hwi_le : (w i) ^ 2 ≤ 1 := by
@@ -659,11 +651,11 @@ theorem isotropic_varTrace_bounds {n p : ℕ}
 /-- **D05 Theorem 4 (Bartlett–Long–Lugosi–Tsigler 2020 Benign Overfitting Variance Bound)**:
 Split features into `k` head modes (`Z_head : n × k`, strictly positive `lam_head`) and `q` tail
 modes (`Z_tail : n × q`, non-negative `lam_tail`), forming `X = [Z_head diag(√lam_head),
-Z_tail diag(√lam_tail)]` and `Σ = diag(lam_head, lam_tail)`.
+Z_tail diag(√lam_tail)]` and `SigmaM = diag(lam_head, lam_tail)`.
 Let `A_tail = Z_tail diag(lam_tail) Z_tailᵀ`, `S₁ = ∑ lam_tail`, `S₂ = ∑ lam_tail²`.
 Under `μ_min I ≼ A_tail ≼ μ_max I`, `‖Z_head v‖² ≥ c_z n ‖v‖²`, `‖z_tail,j‖² ≤ C_z n`, and
 `μ_min ≥ c_μ S₁`:
-`σ² · tr(G X Σ Xᵀ G) ≤ σ² · ((μ_max / (μ_min · c_z)) · (k / n) + (C_z / c_μ²) · (n · S₂ / S₁²))`.
+`σ² · tr(G X SigmaM Xᵀ G) ≤ σ² · ((μ_max / (μ_min · c_z)) · (k / n) + (C_z / c_μ²) · (n · S₂ / S₁²))`.
 Notice that `lam_head` cancels completely via the exact Woodbury identity. -/
 theorem bartlett_benign_overfitting_variance_bound {n k q : ℕ}
     (Z_head : Matrix (Fin n) (Fin k) ℝ) (lam_head : Fin k → ℝ)
@@ -688,16 +680,16 @@ theorem bartlett_benign_overfitting_variance_bound {n k q : ℕ}
     let X : Matrix (Fin n) (Fin k ⊕ Fin q) ℝ :=
       fun i j => Sum.elim (fun r => Z_head i r * Real.sqrt (lam_head r))
                           (fun s => Z_tail i s * Real.sqrt (lam_tail s)) j
-    let Σ : Matrix (Fin k ⊕ Fin q) (Fin k ⊕ Fin q) ℝ :=
+    let SigmaM : Matrix (Fin k ⊕ Fin q) (Fin k ⊕ Fin q) ℝ :=
       Matrix.diagonal (Sum.elim lam_head lam_tail)
     let S1 : ℝ := ∑ j : Fin q, lam_tail j
     let S2 : ℝ := ∑ j : Fin q, (lam_tail j) ^ 2
     ∃ G : Matrix (Fin n) (Fin n) ℝ,
       (X * Xᵀ) * G = 1 ∧ G * (X * Xᵀ) = 1 ∧
-      σ ^ 2 * Matrix.trace (G * X * Σ * Xᵀ * G) ≤
+      σ ^ 2 * Matrix.trace (G * X * SigmaM * Xᵀ * G) ≤
         σ ^ 2 * ((μ_max / (μ_min * c_z)) * ((k : ℝ) / (n : ℝ)) +
                  (C_z / c_μ ^ 2) * ((n : ℝ) * S2 / S1 ^ 2)) := by
-  intro X Σ S1 S2
+  intro X SigmaM S1 S2
   let A_head : Matrix (Fin n) (Fin n) ℝ := Z_head * Matrix.diagonal lam_head * Z_headᵀ
   let A_tail : Matrix (Fin n) (Fin n) ℝ := Z_tail * Matrix.diagonal lam_tail * Z_tailᵀ
   let A : Matrix (Fin n) (Fin n) ℝ := X * Xᵀ
@@ -729,8 +721,7 @@ theorem bartlett_benign_overfitting_variance_bound {n k q : ℕ}
   have hA_head_psd : ∀ v : Fin n → ℝ, 0 ≤ v ⬝ᵥ (A_head *ᵥ v) := by
     intro v
     dsimp only [A_head]
-    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
-      Matrix.vecMul_transpose]
+    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, dot_mulVec_eq_transpose]
     simp only [dotProduct, Matrix.mulVec_diagonal]
     exact Finset.sum_nonneg fun r _ => by
       have : (Z_headᵀ *ᵥ v) r * (lam_head r * (Z_headᵀ *ᵥ v) r) =
@@ -748,16 +739,16 @@ theorem bartlett_benign_overfitting_variance_bound {n k q : ℕ}
   have hG_low := inv_symm_lower_bounds hA_sym hAG hGA hμ_min hA_lo
   have hG_tail_low := inv_symm_lower_bounds hA_tail_sym hTG hGT hμ_min hA_tail_lo
   -- Split exact variance trace into head + tail modes
-  have hdecomp : Matrix.trace (G * X * Σ * Xᵀ * G) =
+  have hdecomp : Matrix.trace (G * X * SigmaM * Xᵀ * G) =
       Matrix.trace ((G * Z_head * Matrix.diagonal lam_head)ᵀ *
         (G * Z_head * Matrix.diagonal lam_head)) +
       ∑ s : Fin q, (lam_tail s) ^ 2 *
         ((G *ᵥ (fun i => Z_tail i s)) ⬝ᵥ (G *ᵥ (fun i => Z_tail i s))) := by
-    have hXΣX : X * Σ * Xᵀ =
+    have hXSigmaMX : X * SigmaM * Xᵀ =
         Z_head * Matrix.diagonal (fun r => (lam_head r) ^ 2) * Z_headᵀ +
         Z_tail * Matrix.diagonal (fun s => (lam_tail s) ^ 2) * Z_tailᵀ := by
       ext i j
-      dsimp only [X, Σ]
+      dsimp only [X, SigmaM]
       rw [Matrix.mul_apply, Fintype.sum_sum_type]
       simp only [Matrix.mul_apply, Matrix.diagonal_apply, Matrix.transpose_apply,
         Matrix.add_apply, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte,
@@ -793,12 +784,12 @@ theorem bartlett_benign_overfitting_variance_bound {n k q : ℕ}
             = Z_tail i s * (Real.sqrt (lam_tail s) * Real.sqrt (lam_tail s)) * lam_tail s *
                 Z_tail j s := by ring
           _ = Z_tail i s * (lam_tail s) ^ 2 * Z_tail j s := by rw [hsq]; ring
-    have hGXΣXG : G * X * Σ * Xᵀ * G =
+    have hGXSigmaMXG : G * X * SigmaM * Xᵀ * G =
         G * (Z_head * Matrix.diagonal (fun r => (lam_head r) ^ 2) * Z_headᵀ) * G +
         G * (Z_tail * Matrix.diagonal (fun s => (lam_tail s) ^ 2) * Z_tailᵀ) * G := by
-      have : G * X * Σ * Xᵀ * G = G * (X * Σ * Xᵀ) * G := by simp [Matrix.mul_assoc]
-      rw [this, hXΣX, Matrix.mul_add, Matrix.add_mul]
-    rw [hGXΣXG, Matrix.trace_add]
+      have : G * X * SigmaM * Xᵀ * G = G * (X * SigmaM * Xᵀ) * G := by simp [Matrix.mul_assoc]
+      rw [this, hXSigmaMX, Matrix.mul_add, Matrix.add_mul]
+    rw [hGXSigmaMXG, Matrix.trace_add]
     congr 1
     · have hd2 : Matrix.diagonal lam_head * Matrix.diagonal lam_head =
           Matrix.diagonal (fun r => (lam_head r) ^ 2) := by
@@ -864,8 +855,7 @@ theorem bartlett_benign_overfitting_variance_bound {n k q : ℕ}
       intro v
       have hMk_lo : α * (v ⬝ᵥ v) ≤ v ⬝ᵥ (Mk *ᵥ v) := by
         dsimp only [Mk, α]
-        rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
-          Matrix.vecMul_transpose]
+        rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, dot_mulVec_eq_transpose]
         have h1 := inv_symm_quad_ge_of_le hA_tail_sym hTG hGT hμ_min hA_tail_lo hA_tail_hi
           (Z_head *ᵥ v)
         have h2 := hZ_head_lo v
@@ -922,7 +912,7 @@ theorem bartlett_benign_overfitting_variance_bound {n k q : ℕ}
       rw [hLHS, trace_conj_eq_sum_quad (G_tail * (Z_head * Hinv)) 1,
         hRHS_eq, trace_conj_eq_sum_quad (Z_head * Hinv) G_tail, Finset.mul_sum]
       refine Finset.sum_le_sum fun r _ => ?_
-      simpa [Matrix.one_mulVec, Matrix.mulVec_mulVec] using
+      simpa [Matrix.one_mulVec, ← Matrix.mulVec_mulVec] using
         hG_tail_low.2.2 ((Z_head * Hinv) *ᵥ Pi.single r 1)
     have hstep2 : Matrix.trace (Hinv * Mk * Hinv) ≤ Matrix.trace Hinv := by
       have hL : Hinv * Mk * Hinv = Hinvᵀ * Mk * Hinv := by rw [hHinv_t]
@@ -971,7 +961,6 @@ theorem bartlett_benign_overfitting_variance_bound {n k q : ℕ}
         pow_le_pow_left₀ (mul_nonneg hc_μ.le hS1_pos.le) hμ_tail 2
       have hdiv_le : 1 / μ_min ^ 2 ≤ 1 / (c_μ * S1) ^ 2 :=
         one_div_le_one_div_of_le (sq_pos_of_pos (mul_pos hc_μ hS1_pos)) hμ_sq
-      have hS2_nn : 0 ≤ S2 := Finset.sum_nonneg fun j _ => sq_nonneg _
       calc ∑ s : Fin q, (lam_tail s) ^ 2 *
             ((G *ᵥ (fun i => Z_tail i s)) ⬝ᵥ (G *ᵥ (fun i => Z_tail i s)))
           ≤ (C_z * (n : ℝ) / μ_min ^ 2) * S2 := hstep1
@@ -1030,7 +1019,7 @@ theorem chinchilla_scaling_law {a b : ℝ} (ha : 0 < a) (hb : 1 < b) :
         (Real.rpow_le_rpow hN_pos.le (by exact_mod_cast (by omega : N ≤ N + 1)) hb1.le)
     have hcap' : ∑ k ∈ Finset.Icc (N + 1) M, ((k : ℝ) ^ (-b)) ≤
         c_cap_hi * (N : ℝ) ^ (-(b - 1)) :=
-      le_trans hcap (mul_le_mul_of_nonneg_left hmono (by dsimp only [c_cap_hi]; positivity))
+      le_trans hcap (mul_le_mul_of_nonneg_left hmono (by positivity))
     linarith
   · intro N hN T hT M hM
     have h2N : 2 * N ≤ M := le_trans (le_max_left _ _) hM
@@ -1086,7 +1075,7 @@ theorem chinchilla_scaling_law {a b : ℝ} (ha : 0 < a) (hb : 1 < b) :
           rw [Finset.disjoint_left]; intro k hk1 hk2
           simp only [Finset.mem_Icc] at hk1 hk2; omega
         rw [hpart, Finset.sum_union hdisj]
-        refine add_le_add_left (Finset.sum_le_sum fun k _ => ?_) _
+        refine add_le_add le_rfl (Finset.sum_le_sum fun k _ => ?_)
         have hexp : Real.exp (-2 * (k : ℝ) ^ (-a) * T) ≤ 1 := by
           rw [Real.exp_le_one_iff]
           have hnn : 0 ≤ (k : ℝ) ^ (-a) := Real.rpow_nonneg (Nat.cast_nonneg k) _
@@ -1159,6 +1148,7 @@ lemma weighted_am_gm_strict {w₁ w₂ x y : ℝ}
   · intro hxy; subst hxy
     have hmul : x ^ w₁ * x ^ w₂ = x := by
       rw [← Real.rpow_add hx, hw, Real.rpow_one]
+    dsimp only [m]
     rw [hmul, ← add_mul, hw, one_mul]
 
 /-- **D05 Theorem 6 (Exact Chinchilla Compute-Optimal Allocation & 50/50 Zipfian Law)**:
@@ -1208,7 +1198,7 @@ theorem chinchilla_compute_optimal_allocation {A B a b C : ℝ}
       ← Real.rpow_mul hratio_pos.le, one_div_mul_cancel hαβ.ne', Real.rpow_one,
       ← Real.rpow_mul hC.le]
     have hexp : 1 / (a + 1) * (α + β) = β := by
-      dsimp only [α, β]; field_simp [ha.ne', ha1.ne']; ring
+      dsimp only [α, β]; field_simp [ha.ne', ha1.ne']
     rw [hexp]
   have hbalance_iff : ∀ N T : ℝ, 0 < N → 0 < T → N * T = C →
       (a * A * N ^ (-α) = B * T ^ (-β) ↔ N = Nstar ∧ T = Tstar) := by
@@ -1238,7 +1228,7 @@ theorem chinchilla_compute_optimal_allocation {A B a b C : ℝ}
           mul_one_div_cancel hαβ.ne', Real.rpow_one, Real.rpow_one] at h1
         exact h1
       have hT_eq' : T = Tstar := by
-        have : Nstar * T = Nstar * Tstar := by rw [← hN_eq, hNT, hNT_eq]
+        have : Nstar * T = Nstar * Tstar := by rw [← hN_eq, hNT, ← hNT_eq]
         exact mul_left_cancel₀ hNstar_pos.ne' this
       exact ⟨hN_eq, hT_eq'⟩
     · rintro ⟨rfl, _⟩; rfl
@@ -1293,15 +1283,13 @@ theorem chinchilla_compute_optimal_allocation {A B a b C : ℝ}
       dsimp only [x, y]
       constructor
       · intro h
-        have h1 := congrArg (fun z => (a / (a + 1)) * z) h
-        dsimp only at h1
-        field_simp [ha.ne', ha1.ne'] at h1
-        linarith
+        calc a * A * N ^ (-α) = (a / (a + 1)) * ((a + 1) * A * N ^ (-α)) := by field_simp [ha1.ne']
+          _ = (a / (a + 1)) * ((a + 1) / a * B * T ^ (-β)) := by rw [h]
+          _ = B * T ^ (-β) := by field_simp [ha.ne', ha1.ne']
       · intro h
-        have h1 := congrArg (fun z => ((a + 1) / a) * z) h
-        dsimp only at h1
-        field_simp [ha.ne', ha1.ne'] at h1
-        linarith
+        calc (a + 1) * A * N ^ (-α) = ((a + 1) / a) * (a * A * N ^ (-α)) := by field_simp [ha.ne']
+          _ = ((a + 1) / a) * (B * T ^ (-β)) := by rw [h]
+          _ = (a + 1) / a * B * T ^ (-β) := by ring
     have hwam := weighted_am_gm_strict hw₁ hw₂ hw hx hy
     rw [hgeom, harith] at hwam
     refine ⟨hwam.1, ?_⟩
@@ -1315,17 +1303,18 @@ theorem chinchilla_compute_optimal_allocation {A B a b C : ℝ}
   dsimp only [Nstar, Tstar, r, α, β]
   have h1 : (1 : ℝ) * A / B = A / B := by ring
   have h2 : b - 1 + (b - 1) / 1 = 2 * (b - 1) := by ring
-  have h3 : (1 : ℝ) / (1 + 1) = (1 : ℝ) / 2 := by norm_num
+  have h3 : (1 : ℝ) / (1 + 1) = (1 / 2 : ℝ) := by norm_num
   rw [h1, h2, h3]
-  have hdiv : ((A / B) ^ (1 / (2 * (b - 1))) * C ^ (1 / 2)) /
-      (((A / B) ^ (1 / (2 * (b - 1))))⁻¹ * C ^ (1 / 2)) =
-      (A / B) ^ (1 / (2 * (b - 1))) * (A / B) ^ (1 / (2 * (b - 1))) := by
-    have hC2 : C ^ (1 / 2 : ℝ) ≠ 0 := (Real.rpow_pos_of_pos hC _).ne'
-    have hABp : (A / B) ^ (1 / (2 * (b - 1))) ≠ 0 :=
-      (Real.rpow_pos_of_pos (div_pos hA hB) _).ne'
-    field_simp [hC2, hABp]
-  rw [hdiv, ← Real.rpow_add (div_pos hA hB)]
-  congr 1; field_simp [hα.ne']; ring
+  have hC2 : C ^ (1 / 2 : ℝ) ≠ 0 := (Real.rpow_pos_of_pos hC _).ne'
+  have hABp : (A / B) ^ (1 / (2 * (b - 1))) ≠ 0 :=
+    (Real.rpow_pos_of_pos (div_pos hA hB) _).ne'
+  calc ((A / B) ^ (1 / (2 * (b - 1))) * C ^ (1 / 2 : ℝ)) /
+        (((A / B) ^ (1 / (2 * (b - 1))))⁻¹ * C ^ (1 / 2 : ℝ))
+      = (A / B) ^ (1 / (2 * (b - 1))) * (A / B) ^ (1 / (2 * (b - 1))) := by
+          field_simp [hC2, hABp]
+    _ = (A / B) ^ (1 / (2 * (b - 1)) + 1 / (2 * (b - 1))) :=
+          (Real.rpow_add (div_pos hA hB) _ _).symm
+    _ = (A / B) ^ (1 / (b - 1)) := by congr 1; field_simp [hα.ne']; ring
 
 /-! ### 4. Concrete Quantitative Witnesses -/
 
@@ -1342,13 +1331,13 @@ theorem spiked_benign_overfitting_family {n m : ℕ} (hn : 0 < n) (hm : 0 < m)
     let X : Matrix (Fin n) (Fin 1 ⊕ Fin (n * m)) ℝ :=
       fun i j => Sum.elim (fun _ => Z_head i 0 * Real.sqrt M)
                           (fun s => Z_tail i s * Real.sqrt (1 / (m : ℝ))) j
-    let Σ : Matrix (Fin 1 ⊕ Fin (n * m)) (Fin 1 ⊕ Fin (n * m)) ℝ :=
+    let SigmaM : Matrix (Fin 1 ⊕ Fin (n * m)) (Fin 1 ⊕ Fin (n * m)) ℝ :=
       Matrix.diagonal (Sum.elim (fun _ => M) (fun _ => 1 / (m : ℝ)))
     ∃ G : Matrix (Fin n) (Fin n) ℝ,
       (X * Xᵀ) * G = 1 ∧ G * (X * Xᵀ) = 1 ∧
-      σ ^ 2 * Matrix.trace (G * X * Σ * Xᵀ * G) ≤
+      σ ^ 2 * Matrix.trace (G * X * SigmaM * Xᵀ * G) ≤
         σ ^ 2 * (1 / (n : ℝ) + 1 / (m : ℝ)) := by
-  intro Z_head Z_tail X Σ
+  intro Z_head Z_tail X SigmaM
   have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
   have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr hm
   have hAtail_eq :
@@ -1464,10 +1453,10 @@ theorem generalizationScaling_d05_witnesses (σ y : ℝ) :
      σ ^ 2 * Matrix.trace (G1 * X1 * 1 * X1ᵀ * G1) = σ ^ 2 / 100) ∧
     -- 3. n = 10, k = 1, q = 1000 spiked benign overfitting (λ_head = 10⁶)
     (∃ (X : Matrix (Fin 10) (Fin 1 ⊕ Fin (10 * 100)) ℝ)
-       (Σ : Matrix (Fin 1 ⊕ Fin (10 * 100)) (Fin 1 ⊕ Fin (10 * 100)) ℝ)
+       (SigmaM : Matrix (Fin 1 ⊕ Fin (10 * 100)) (Fin 1 ⊕ Fin (10 * 100)) ℝ)
        (G : Matrix (Fin 10) (Fin 10) ℝ),
       (X * Xᵀ) * G = 1 ∧ G * (X * Xᵀ) = 1 ∧
-      σ ^ 2 * Matrix.trace (G * X * Σ * Xᵀ * G) ≤ (11 / 100 : ℝ) * σ ^ 2) ∧
+      σ ^ 2 * Matrix.trace (G * X * SigmaM * Xᵀ * G) ≤ (11 / 100 : ℝ) * σ ^ 2) ∧
     -- 4. Zipfian Chinchilla (a = 1, b = 2, A = B = 1, C = 100)
     ((1 : ℝ) * (10 : ℝ) ^ (-(1 : ℝ)) + (1 : ℝ) * (10 : ℝ) ^ (-(1 : ℝ)) = 1 / 5 ∧
      (1 / 5 : ℝ) < (1 : ℝ) * (1 : ℝ) ^ (-(1 : ℝ)) + (1 : ℝ) * (100 : ℝ) ^ (-(1 : ℝ))) := by
