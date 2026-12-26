@@ -3959,3 +3959,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `pac_finite_class_sample_complexity`、`subgaussian_bon_expected_reward_ceiling`、`unified_round15_rlhf_certificate`、`pac_bon_unified_m24_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（3 条主定理 100% 无缩水，仅 `N = 2` 数值例未额外展开精确 `1/2`）。
+
+---
+
+## 2026-12-26 · A24 验真卡片：【跨支柱 `A01 × A03 × A05 × A16 × A18 × A22 × A23 × D23 × M24` · 深化 `A-1 / A-2 / A-3 / A-4 / A-5` · 第 128 个 Lean 文件 · 第 16 轮开启】注意力输出凸包与 `TV` 敏感度、`RMSNorm (ε > 0)` 全局收缩与精确径向泄漏、及因果 `Softmax` 未来 Token 零泄漏隔离
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3080/3080` jobs [A24 单文件 28s]，`check_integrity.py` **128** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A24AttnConvexHullRMSAndCausal.lean`
+
+### 一句话白话
+**把 Transformer 核心前向块的三大稳定性铁律焊死在 Lean 内核里：**
+1. **`Softmax` 注意力输出凸包、`1`-Lipschitz 值混合与 `TV` 敏感度（`A01 × A16 × M22`）**：对任意长度 `T ≥ 1`、维度 `d`，输出必落在值向量凸包球内 **`‖smaxAttnOut z V‖ ≤ B`**；对值向量扰动全局 `1`-Lipschitz **`≤ B'`**；对 logits 扰动精确受总变差控制 **`≤ 2 B · TV(softmax(z), softmax(w))`**，且对常数平移严格不变！
+2. **`RMSNorm (ε > 0)` 全局严格球收缩与精确径向泄漏（`A15 × A18 × A23`）**：对任意实内积空间 `E` 和 `ε > 0`（**甚至包括原点 `x = 0`！**），`x / √(‖x‖² + ε)` 的范数永远严格 `< 1`，沿径向 `(1 + t) x` 的导数**精确等于 `(ε / (‖x‖² + ε)) · rmsNormEpsVec(x)`**，且当 `ε → 0⁺`（`x ≠ 0`）时范数精确恢复 `→ 1`！
+3. **因果掩码 `Softmax` 行随机性与未来 Token 零泄漏隔离（`A07 × A22`）**：对任意查询位置 `i` 和任意未来位置 `j > i`，权重恒为 `0`、行和恒为 `1`、对过去平移不变，且无论如何剧烈篡改未来 logit `z_k` 或未来 value `V_k`（`k > i`），`causalAttnOut` **逐字恒等不变**！
+
+### 成立前提（与审阅注记）
+- **无额外隐藏假设**：仅将函数命名为 `smaxAttnOut` 以避免与早期模块 `attnOut` 重名。评定为 **`MATCHES`**。
+
+### 极简具体例子（`attn_rmsnorm_causal_a24_witness` 手算 + Lean 全精确验真）
+- **`T = 3, d = 2` 注意力**：三个范数 `5` 的值向量给出 `‖smaxAttnOut‖ ≤ 5` 且翻转 logits `(0,1,2) → (2,1,0)` 变化 **`≤ 10 · TV`**！
+- **`ℝ²` `RMSNorm`（`ε = 1/4, x = (3, 4)`）**：`‖rmsNormEpsVec‖ < 1`，精确径向泄漏系数 **`(1/4) / (25 + 1/4) = 1 / 101`**！
+- **`T = 4, d = 2` 因果位置 `i = 1`**：将未来 token `k = 3` 的 logit 从 `0` 暴力改成 **`1000`**、value 从 `(0,0)` 改成 **`(999, 999)`**，`causalSmax 1 3 = 0` 且输出**完全不动**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A24AttnConvexHullRMSAndCausal.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `attn_convex_hull_value_and_tv_sensitivity`、`rmsnorm_eps_contraction_and_leakage`、`causal_softmax_isolation_and_shift`、`attn_rmsnorm_causal_a24_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
