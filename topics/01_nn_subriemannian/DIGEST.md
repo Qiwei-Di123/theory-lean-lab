@@ -2204,3 +2204,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `multiEpoch_effData_properties`、`data_constrained_chinchilla_saturation`、`iclMetaLoss_quadratic_expansion`、`icl_meta_gd_pl_smooth_convergence`、`icl_meta_precond_onestep_exact`、`multiEpoch_iclMetaGD_m08_witness`（及 `frobNormSq_mul_orth_right`、`frobNormSq_mul_diagonal`）。
 - **Kernel 公理核查**：全部 **6/6** 公开定理逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`M-4` 完全补齐，1 层线性注意力 Meta-GD 总体损失边界如实披露）。
+
+---
+
+## 2026-12-26 · A08 验真卡片：【跨支柱 `A01 × A03 × A07 × C03` · 深化 `A-1 / A-3 / A-5`】`FlashAttention` 在线 Softmax 分块结合律与 `DyT` 无归一化稳定性
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**8 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本地真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `2445/2445` jobs [A08 单文件 12s]，`check_integrity.py` **64** 文件通过，`#print axioms` 全部 **8/8** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*注：GitHub Actions 持续 `runner_id: 0` 分配故障，沿用本机真实 Lean 4 校验*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A08FlashAttnAndDyT.lean`
+
+### 一句话白话
+**一次锁死两项现代 Transformer 核心工程原语的严密数学地基（Dao et al. 2022 FlashAttention + Zhu et al. 2025 Dynamic Tanh）：**
+1. **FlashAttention 在线 Softmax 的精确结合律与零溢出界（`mergeSummary_comm`, `mergeSummary_assoc`, `onlineFold_invariants`, `flashAttn_arbitrary_split_exact`）**：任意实向量空间 `V` 上，分块摘要 `(m, ℓ, o)` 的重缩放合并满足严格**交换律与结合律**；无论序列怎么切块、怎么归约，输出与全局完整 Softmax **代数上完全相等（零近似误差）**！同时每个重缩放指数严格落在 `(0, 1]` 内，分母 **`1 ≤ ℓ ≤ n`**（绝不溢出、绝不除零！），且全局平移不变 `z_i ↦ z_i + c`。
+2. **`DyT`（`γ_i tanh(α x_i) + β_i`）对比 `RMSNorm`（`hasDerivAt_real_tanh`, `dyt_bounds_and_deriv`, `dyt_l2_scale_and_depth_stability`）**：不需要 `ε` 稳定项就处处光滑（原点精确斜率 `γ_i α`），输出统一落在超矩形/球体 `‖γ ⊙ tanh(α x)‖₂ ≤ ‖γ‖₂` 内，全局 `|α| γ_max`-Lipschitz，搭配 `1/L` 残差分支获得深度无关界 **`(1 + BG/L)^L ≤ e^{BG}`**；但与 `C03` 零齐次 RMSNorm 尖锐不同：**`DyT` 严格不具备尺度不变性**（`c ≠ 1` 时 `DyT(c x) ≠ DyT(x)`）。
+
+### 成立前提（以及透明披露的范围边界）
+1. FlashAttention 定理采用非空列表 `a :: as`（避开 `-∞`/`EReal`），在任意实向量空间 `V` 上为 **`MATCHES`**。
+2. `DyT` 逐坐标与全局 `ℓ₂` Lipschitz 性对任意 `d` 精确成立；深度稳定界 `(1 + BG/L)^L ≤ e^{BG}` 以标量连乘上界形式陈述（未递归包裹 `L` 层 Pre-DyT Transformer `HasFDerivAt` 复合）。
+
+### 极简具体例子（`flashAttn_dyt_a08_witness` 手算 + Lean 全精确验真）
+- **FlashAttention `2 + 2` 分块**（`xs = [(1, 2), (3, 4)], ys = [(2, -1), (3, 6)]`）：合并后 running max 精确为 **`3`**，分母 **`ℓ ∈ [1, 4]`**，归一化输出 `ℓ⁻¹ • o` 与直接算 4-token Softmax **逐字相等**。
+- **`d = 2` `DyT` 对比 RMSNorm**（`α = 1/2, γ = (2, 1), β = 0`）：`x = 0` 处无需 `ε` 精确可微且斜率为 **`(1, 1/2)`**；输入 `x = (1, 0)` 翻倍到 `(2, 0)` 后第 0 维输出严格变化；任意深度 `L ≥ 1` 满足 **`(1 + 1/L)^L ≤ e`**。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A08FlashAttnAndDyT.lean` **8 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `mergeSummary_comm`、`mergeSummary_assoc`、`onlineFold_invariants`、`flashAttn_arbitrary_split_exact`、`hasDerivAt_real_tanh`、`dyt_bounds_and_deriv`、`dyt_l2_scale_and_depth_stability`、`flashAttn_dyt_a08_witness`。
+- **Kernel 公理核查**：全部 **8/8** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（FlashAttention 部分完全 `MATCHES`，`DyT` 标量深度界边界已透明披露）。
