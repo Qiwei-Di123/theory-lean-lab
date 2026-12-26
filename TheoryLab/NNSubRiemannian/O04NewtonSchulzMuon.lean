@@ -119,7 +119,9 @@ theorem nsMatPoly_orthogonal_equivariance {m n : Type*}
         = U * X * ((Vᵀ * V) * ((Xᵀ * X) * (Xᵀ * X))) * Vᵀ := by simp only [Matrix.mul_assoc]
       _ = U * (X * ((Xᵀ * X) * (Xᵀ * X))) * Vᵀ := by
             rw [hV, Matrix.one_mul]; simp only [Matrix.mul_assoc]
-  unfold nsMatPoly
+  change a • (U * X * Vᵀ) + b • ((U * X * Vᵀ) * ((U * X * Vᵀ)ᵀ * (U * X * Vᵀ))) +
+      c • ((U * X * Vᵀ) * (((U * X * Vᵀ)ᵀ * (U * X * Vᵀ)) * ((U * X * Vᵀ)ᵀ * (U * X * Vᵀ)))) =
+    U * (a • X + b • (X * (Xᵀ * X)) + c • (X * ((Xᵀ * X) * (Xᵀ * X)))) * Vᵀ
   rw [hG, hXG, hG2, hXG2]
   simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul]
 
@@ -138,7 +140,7 @@ lemma nsMatPoly_rectangular_svd_step {m n : Type*}
             simp only [X, D, Matrix.transpose_mul, Matrix.transpose_transpose,
               Matrix.diagonal_transpose, Matrix.mul_assoc]
       _ = V * (D * ((Qᵀ * Q) * D)) * Vᵀ := by simp only [Matrix.mul_assoc]
-      _ = V * (D * D) * Vᵀ := by rw [hQ, Matrix.one_mul]; simp only [Matrix.mul_assoc]
+      _ = V * (D * D) * Vᵀ := by rw [hQ, Matrix.one_mul]
       _ = V * Matrix.diagonal (fun i => σ i ^ 2) * Vᵀ := by
             congr 2
             simp only [D, Matrix.diagonal_mul_diagonal, sq]
@@ -307,7 +309,7 @@ theorem nsIter_polar_metrics {n : Type*} [Fintype n] [DecidableEq n]
   have hP_svd : P = Q * Matrix.diagonal (fun _ : n => (1 : ℝ)) * Uᵀ := by
     simp only [Q, Matrix.diagonal_one, Matrix.mul_one, Matrix.mul_assoc, hU1]
   have hGX : frobInner G (nsIter a b c k G) = ∑ i : n, σ i * (nsScalar a b c)^[k] (σ i) := by
-    rw [hG_svd, hXk, hinner_svd]
+    rw [hXk, hG_svd, hinner_svd]
   have hGP : frobInner G P = ∑ i : n, σ i := by
     rw [hG_svd, hP_svd, hinner_svd]
     simp only [mul_one]
@@ -334,7 +336,7 @@ theorem nsIter_polar_metrics {n : Type*} [Fintype n] [DecidableEq n]
 /-! ### 2. Cubic Newton-Schulz (`a = 3/2, b = -1/2, c = 0`): Quadratic Convergence & Threshold -/
 
 /-- Classical cubic Newton-Schulz scalar map `φ₃(s) = (3/2) s - (1/2) s³`. -/
-def nsCubic (s : ℝ) : ℝ := nsScalar (3 / 2) (-1 / 2) 0 s
+noncomputable def nsCubic (s : ℝ) : ℝ := nsScalar (3 / 2) (-1 / 2) 0 s
 
 lemma nsCubic_eq (s : ℝ) : nsCubic s = s * (3 - s ^ 2) / 2 := by
   unfold nsCubic nsScalar; ring
@@ -422,7 +424,7 @@ theorem nsCubic_convergence_and_threshold :
       1 - nsCubic^[k] s ≤ (2 / 3) * ((3 / 2) * (1 - s)) ^ (2 ^ k) := by
     intro s hlo hhi k
     induction k with
-    | zero => simp; linarith
+    | zero => simp; constructor <;> linarith
     | succ k ih =>
       have hk := hmem_unit s (by linarith) hhi k
       rw [Function.iterate_succ_apply']
@@ -452,8 +454,9 @@ theorem nsCubic_convergence_and_threshold :
     intro s hs k
     have hstep_div : ∀ x : ℝ, 3 ≤ |x| → 3 * |x| ≤ |nsCubic x| := fun x hx => by
       have hsq : 9 ≤ x ^ 2 := by
-        have := sq_le_sq' (by linarith [abs_nonneg x]) hx
-        simpa [sq_abs] using (show (3 : ℝ) ^ 2 ≤ |x| ^ 2 by nlinarith)
+        have h : (3 : ℝ) ^ 2 ≤ |x| ^ 2 := by nlinarith
+        rw [sq_abs] at h
+        linarith
       rw [nsCubic_eq, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2),
         abs_of_neg (by linarith : 3 - x ^ 2 < 0)]
       nlinarith [abs_nonneg x]
@@ -472,7 +475,7 @@ theorem nsCubic_convergence_and_threshold :
 /-! ### 3. Maximally-Flat Quintic Newton-Schulz (`a = 15/8, b = -5/4, c = 3/8`): Cubic Convergence -/
 
 /-- Maximally-flat quintic Newton-Schulz scalar map `φ₅(s) = s(15 - 10 s² + 3 s⁴)/8`. -/
-def nsFlat5 (s : ℝ) : ℝ := nsScalar (15 / 8) (-5 / 4) (3 / 8) s
+noncomputable def nsFlat5 (s : ℝ) : ℝ := nsScalar (15 / 8) (-5 / 4) (3 / 8) s
 
 lemma nsFlat5_eq (s : ℝ) : nsFlat5 s = s * (15 - 10 * s ^ 2 + 3 * s ^ 4) / 8 := by
   unfold nsFlat5 nsScalar; ring
@@ -498,6 +501,8 @@ theorem nsFlat5_cubic_convergence :
       have hfac : 15 - 10 * s ^ 2 + 3 * s ^ 4 - 8 = (1 - s ^ 2) * (7 - 3 * s ^ 2) := by ring
       have h1s : 0 ≤ 1 - s ^ 2 := by nlinarith
       have h7s : 0 ≤ 7 - 3 * s ^ 2 := by nlinarith
+      have hge8 : 8 ≤ 15 - 10 * s ^ 2 + 3 * s ^ 4 := by
+        linarith [mul_nonneg h1s h7s]
       nlinarith
     · have hfac := nsFlat5_one_sub s
       have h3 : 0 ≤ (1 - s) ^ 3 := pow_nonneg (by linarith) 3
@@ -545,7 +550,7 @@ theorem nsFlat5_cubic_convergence :
 
 /-- Keller Jordan's Muon Newton-Schulz quintic polynomial
 `φ_J(s) = 3.4445 s - 4.7750 s³ + 2.0315 s⁵`. -/
-def nsJordan (s : ℝ) : ℝ :=
+noncomputable def nsJordan (s : ℝ) : ℝ :=
   nsScalar (6889 / 2000) (-191 / 40) (4063 / 2000) s
 
 lemma deriv_nsJordan (s : ℝ) :
@@ -638,7 +643,7 @@ theorem nsJordan_maps_trap {s : ℝ} (hlo : 17 / 25 ≤ s) (hhi : s ≤ 6 / 5) :
           -(3 / 1000) ≤ deriv nsJordan t ∧ deriv nsJordan t ≤ 1 := fun t ht => by
         rw [deriv_nsJordan]
         have hx_lo : ((21 : ℝ) / 20) ^ 2 ≤ t ^ 2 := by nlinarith [ht.1]
-        have hx_hi : t ^ 2 ≤ ((1051 : ℝ) / 1000) ^ 2 := by nlinarith [ht.2]
+        have hx_hi : t ^ 2 ≤ ((1051 : ℝ) / 1000) ^ 2 := by nlinarith [ht.1, ht.2]
         constructor
         · have hfac : 6889 / 2000 + 3 * (-191 / 40) * t ^ 2 + 5 * (4063 / 2000) * t ^ 4 =
               (5 * (4063 / 2000)) * (t ^ 2 - (21 / 20) ^ 2) ^ 2 +
@@ -664,8 +669,9 @@ theorem nsJordan_maps_trap {s : ℝ} (hlo : 17 / 25 ≤ s) (hhi : s ≤ 6 / 5) :
             (fun t _ => ((hasDerivAt_nsJordan t).add
               ((hasDerivAt_id t).const_mul (3 / 1000))).differentiableAt.differentiableWithinAt)
             (fun t ht => ?_)
-          have hdt := ((hasDerivAt_nsJordan t).add
-            ((hasDerivAt_id t).const_mul (3 / 1000))).deriv
+          have hdt : deriv (fun u => nsJordan u + (3 / 1000) * u) t =
+              6889 / 2000 + 3 * (-191 / 40) * t ^ 2 + 5 * (4063 / 2000) * t ^ 4 + 3 / 1000 * 1 :=
+            ((hasDerivAt_nsJordan t).add ((hasDerivAt_id t).const_mul (3 / 1000))).deriv
           rw [hdt]
           have hbd := (hmin_bound t (interior_subset ht)).1
           rw [deriv_nsJordan] at hbd
@@ -681,7 +687,9 @@ theorem nsJordan_maps_trap {s : ℝ} (hlo : 17 / 25 ≤ s) (hhi : s ≤ 6 / 5) :
             (fun t _ => ((hasDerivAt_nsJordan t).sub
               (hasDerivAt_id t)).differentiableAt.differentiableWithinAt)
             (fun t ht => ?_)
-          have hdt := ((hasDerivAt_nsJordan t).sub (hasDerivAt_id t)).deriv
+          have hdt : deriv (fun u => nsJordan u - u) t =
+              6889 / 2000 + 3 * (-191 / 40) * t ^ 2 + 5 * (4063 / 2000) * t ^ 4 - 1 :=
+            ((hasDerivAt_nsJordan t).sub (hasDerivAt_id t)).deriv
           rw [hdt]
           have hbd := (hmin_bound t (interior_subset ht)).2
           rw [deriv_nsJordan] at hbd
@@ -739,13 +747,13 @@ theorem nsJordan_repelling_fixed_point :
   exact ⟨hone, hne1, r, hr_lo, hr_hi, sub_eq_zero.mp hfr, hderiv⟩
 
 /-- **O04 Theorem 4c (Scaled `E08` Spectral-Norm Envelope for Approximate Muon)**:
-If every approximate polar step `P_k` satisfies `SpecLe (P_k) B` (`B ≥ 0`), then under
+If every approximate polar step `P_k` satisfies `SpecLe (P_k) B`, then under
 `W_{k+1} = (1 - η λ) W_k + η P_k` (`0 < η, 0 < λ, η λ ≤ 1`),
 `‖W_k‖_op ≤ B/λ + (1 - η λ)^k (‖W_0‖_op - B/λ)` (generalizing `E08.specLe_muon_envelope`,
 giving `6 / (5 λ)` for Jordan's Muon quintic!). -/
 theorem specLe_approx_muon_envelope {m n : Type*} [Fintype m] [Fintype n]
     (W P : ℕ → Matrix m n ℝ) {s₀ B η lam : ℝ}
-    (hB : 0 ≤ B) (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
     (hW₀ : SpecLe (W 0) s₀)
     (hP : ∀ k, SpecLe (P k) B)
     (hstep : ∀ k, W (k + 1) = (1 - η * lam) • W k + η • P k) :
@@ -915,9 +923,10 @@ theorem ns_five_step_acceleration_witness :
       rw [Function.iterate_succ_apply']
       have hstep : nsFlat5 (nsFlat5^[k] (1 / 100)) ≤ (15 / 8) * nsFlat5^[k] (1 / 100) := by
         rw [nsFlat5_eq]
+        have hsq_le : (nsFlat5^[k] (1 / 100)) ^ 2 ≤ 1 := by nlinarith [hk.1, hk.2]
         have hpoly : 15 - 10 * (nsFlat5^[k] (1 / 100)) ^ 2 +
             3 * (nsFlat5^[k] (1 / 100)) ^ 4 ≤ 15 := by
-          nlinarith [sq_nonneg (nsFlat5^[k] (1 / 100)), hk.1, hk.2]
+          nlinarith [sq_nonneg (nsFlat5^[k] (1 / 100)), hsq_le]
         nlinarith [hk.1]
       calc nsFlat5 (nsFlat5^[k] (1 / 100))
           ≤ (15 / 8) * nsFlat5^[k] (1 / 100) := hstep
