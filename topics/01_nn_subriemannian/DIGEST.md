@@ -3603,3 +3603,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `entropy_chain_rule_and_cond`、`jsd_kl_upper_and_pinning`、`hilbert_prox_iter_descent`、`chain_jsd_prox_d20_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · M21 验真卡片：【跨支柱 `M15 × M16 × M17 × M18 × M19 × M20 × A18 × D15 × D20` · 深化 `M-1 / M-4 / M-5` · **第 115 个 Lean 文件，收官第 12 轮**】互信息数据处理不等式（`I(X; Z) ≤ I(X; Y)`）、`GQA × INT4 × Prefix` 三层并发律（`> 123×`）与投机解码 × 前缀缓存延迟律
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3076/3076` jobs [M21 单文件 12s]，`check_integrity.py` **115** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*完成第 12 轮完整 `A20 → O21 → D20 → M21` 闭环！库规模达到 **115** 个 Lean 文件！*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M21MIDPIAndUnifiedServing.lean`
+
+### 一句话白话
+**把信息论的终极护城河（数据处理不等式 `DPI`）和推理系统的三联优化栈一次全部焊死：**
+1. **互信息数据处理不等式（`D15 × M20 × D20`）**：通过构造提升马尔可夫核 `liftKernel T` 并直接调用 `D15.kl_data_processing_ineq`，证明对任意有限马尔可夫链 `X → Y → Z`（`m, n, k ≥ 1`），后处理核把乘积分布精确推成新乘积分布，从而严格锁定 **`I(X; Z) ≤ I(X; Y)`** 及条件熵单调递增 **`H(X | Y) ≤ H(X | Z)`**！
+2. **`GQA × INT4 × Prefix Caching` 三层联合并发律（`M16 × A18 × M19 × M20`）**：直接串起 `A18.gqa_int4_kv_compression`、`M19.maxConcSeq` 与 `M20.prefix_cache_memory_and_prefill_law`，证明联合并发数 `S_total = (R_gqa_int4 · S_base - α) / (1 - α)` 精确打满显存，并满足严格三级跃升 **`S_base < S_gqa_int4 < S_total`**！
+3. **投机解码 × 前缀缓存加权延迟律（`M15 × M20`）**：复用 `M20.prefixRatio`，证明总加权延迟严格优于基线、单独前缀缓存以及单独投机解码三者！
+
+### 成立前提与审阅注记
+- 所有三条主定理对一般有限维度/规模参数成立，零隐藏假设；Lean 在见证中精确抓到一处手算笔误并修正为 **`251 / 560`**（原草稿 `37 / 80`）。评定为 **`MATCHES`**。
+
+### 极简具体例子（`dpi_unified_serving_m21_witness` 手算 + Lean 全精确验真）
+- **二元对称噪声信道（`BSC`）**：`2×2` 相关分布 `p_corr` 经过 `T = [[3/4, 1/4], [1/4, 3/4]]` 后严格满足 **`I(X; Z) ≤ I(X; Y)`**！
+- **Llama-3-70B `80GB` 单卡（`70GB` 权重，`1GB` 基线 KV/序列）**：`GQA(64, 8) × INT4/FP16@G=128 × Prefix(α = 3/4)` 实现三级跳：**`10 < 10240/33 ≈ 310.3 < 40861/33 ≈ 1238.2`**（**并发提升 `> 123×`！**）
+- **混合延迟（`w_p = w_d = 1/2, α_p = 3/4, S = 10, α_d = 1/2, γ = 2`）**：`prefixRatio = 13/40`，`specLat = 4/7`，加权总延迟精确 **`251 / 560 ≈ 0.448 < 1/2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M21MIDPIAndUnifiedServing.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `mi_data_processing_ineq`、`serving_prefix_gqa_unified_law`、`spec_prefix_latency_law`、`dpi_unified_serving_m21_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
