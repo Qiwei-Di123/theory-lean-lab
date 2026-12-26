@@ -99,8 +99,8 @@ lemma ropeToEucl_inner {F : ℕ} (u v : Fin F → ℝ × ℝ) :
   let e : Fin F × Fin 2 ≃ Fin (2 * F) :=
     { toFun := fun ⟨f, b⟩ => ⟨2 * f.val + b.val, by omega⟩
       invFun := fun idx => (⟨idx.val / 2, by omega⟩, ⟨idx.val % 2, by omega⟩)
-      left_inv := fun ⟨f, b⟩ => by
-        ext <;> (simp; omega)
+      left_inv := fun ⟨f, b⟩ =>
+        Prod.ext (Fin.ext (by dsimp; omega)) (Fin.ext (by dsimp; omega))
       right_inv := fun idx => by
         ext; simp; omega }
   rw [← Equiv.sum_comp e]
@@ -381,6 +381,7 @@ theorem rope_kernel_psd_and_dirichlet {F : ℕ} (hF : 0 < F) (θ : Fin F → ℝ
               Real.cos ((((N + 1 : ℕ) : ℝ) - 1) * α / 2) =
             (Real.sin (((N : ℝ) + 1 / 2) * α) + Real.sin (α / 2)) / 2 := by
           push_cast
+          rw [show (N : ℝ) + 1 - 1 = (N : ℝ) by ring]
           have ha : ((N : ℝ) + 1 / 2) * α = ((N : ℝ) + 1) * α / 2 + (N : ℝ) * α / 2 := by ring
           have hb : α / 2 = ((N : ℝ) + 1) * α / 2 - (N : ℝ) * α / 2 := by ring
           rw [ha, hb, Real.sin_add, Real.sin_sub]; ring
