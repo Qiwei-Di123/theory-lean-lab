@@ -2371,3 +2371,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **8/8** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`Adam` 偏差修正两个公式错误已在定理和反例中正面纠偏，`SAM` 对角二次口径已透明披露）。
 
+---
+
+## 2026-12-26 · D09 验真卡片：【跨支柱 `D04 × D05 × O01 × M04` · 深化 `D-3 / D-4 / D-5`】`SWA` 与 `EMA` 方差缩减交叉阈值及精确谱 Ridge 双下降压制
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**7 条公开定理/引理，0 `sorry`、0 错误、0 自定义公理**，含 2 条无害 `unusedVariable` 提示；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3109/3109` jobs [D09 单文件 6.5s]，`check_integrity.py` **70** 文件通过，`#print axioms` 全部 **7/7** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D09SWARidgeDoubleDescent.lean`
+
+### 一句话白话
+**同时打通“权重平均降噪”与“正则化压制双下降”两条经典泛化定律：**
+1. **`SWA` 尾部均匀平均 vs. `EMA` 指数滑动平均交叉律**：在任意有限概率系综与互不相关的同方差噪声下，Lean 严格算出 `SWA` 方差为 **`σ²/K`**、`O08.emaIter` 零初值 `EMA` 方差为 **`((1-β)/(1+β))(1-β^{2K}) σ²`**（对所有有限 `K` 严格低于渐近下界 `(1-β)/(1+β) σ²` 并收敛至之）。二者精确交叉点为 **`K > (1 + β) / (1 - β)`**（如 `β = 0.99` 时等效窗口精确为 `199` 步！）；并复用 `O08.emaIter` 锁死带噪 `AR(1)` 偏差-方差精确分解。
+2. **精确谱 Ridge 最优正则化与双下降峰值压制**：在对角化特征谱 `(s_k > 0, b_k²)` 上直接导出 **`R_ridge'(λ) = 2 ∑ s_k (λ b_k² - σ²) / (s_k + λ)³`**，因此 **`R_ridge'(0) = -2 σ² ∑ 1/s_k² < 0`**——只要有噪声，**任意微小的 `λ > 0` 必然击败零正则最小范数插值**！在各向同性信号 `b_k² = b²` 下，精确配方恒等式证明 **`λ* = σ² / b²`** 是**与特征谱 `s_k` 完全无关的唯一全局最优点**，即使小特征值 `s_k → 0⁺` 导致插值方差爆炸，最优 Ridge 仍被一致压死在 `< ∑ b²` 内！
+
+### 成立前提（与被 Lean 抓出的小错）
+1. **心算纠偏（`MINOR_DIFF`）**：草稿见证中把 `(1/4)/(1/100 + 1/4)` 误算为 `1/26`，Lean 当场报错逼出精确值 **`25/26`**，故精确风险为 **`R(1/4) = 1/5 + 25/26 = 151/130 < 2`**（相对 `R(0) = 25.25` 仍有 **`> 20×` 压制**！）。
+2. `ar1_bias_variance_exact` 显式补全概率归一假设 `∑ p = 1`；Ridge 定理假设已对角化正谱 `s_k > 0`。
+
+### 极简具体例子（`swa_ridge_d09_witness` 手算 + Lean 全精确验真）
+- **`β = 0.99` 交叉点 `199`**：`K = 100` 时 `EMA` 地板 `1/199 < 1/100`（`EMA` 胜）；`K = 200` 时 `1/200 < 1/199`（`SWA` 胜）！
+- **`d = 2` 病态谱双下降压制**（`s = (1, 1/100), b² = 1, σ² = 1/4`）：无正则插值爆炸至 **`R(0) = 101/4 = 25.25`**，最优 Ridge `λ* = 1/4` 压至 **`R(1/4) = 151/130 ≈ 1.16 < 2`**（**超过 `20×` 风险暴降**）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D09SWARidgeDoubleDescent.lean` **7 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `uncorrelated_linear_var`、`ema_weight_sq_sum`、`swa_vs_ema_variance_crossover`、`ar1_bias_variance_exact`、`modeRidgeRisk_deriv_and_opt_gap`、`ridgeRisk_opt_and_double_descent_suppression`、`swa_ridge_d09_witness`。
+- **Kernel 公理核查**：全部 **7/7** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（心算见证已纠偏、`hpsum` 已显式化、正谱假设已透明披露）。
+
