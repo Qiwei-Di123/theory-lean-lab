@@ -3222,3 +3222,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `residual_chain_lipschitz_envelope`、`cosine_qknorm_attention_bounds`、`depthwise_separable_conv_ratio`、`res_cosattn_dws_a17_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · O18 验真卡片：【跨支柱 `O01 × O04 × O05 × O12 × O15 × O16 × O17` · 深化 `O-1 / O-2 / O-3 / O-5`】希尔伯特梯度裁剪投影最优性、`AdaGrad` 望远镜界与 `Newton–Schulz` (`NS-3`) 二次极分解收敛
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3057/3057` jobs [O18 单文件 7.5s]，`check_integrity.py` **101** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*库规模达到 **101** 个 Lean 文件！沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O18ClipAdaGradAndNS3.lean`
+
+### 一句话白话
+**把大模型防梯度爆炸、自适应学习率核心望远镜和 Muon 底层极分解迭代一次焊死：**
+1. **任意希尔伯特空间梯度裁剪 = 精确 `ℓ₂` 球最近点投影（`O12 × O15 × O17`）**：对任意 `C > 0`，`gradClip C g` 恒满足球内约束、钝角变分不等式 `⟨g - p, v - p⟩ ≤ 0`、**唯一最近点最优性** `‖g - p‖ ≤ ‖g - v‖`（超球且 `v ≠ p` 时严格 `<`！）以及精确正对齐 `⟨g, p⟩ = min(‖g‖, C) · ‖g‖`！
+2. **`AdaGrad`（Duchi–Hazan–Singer 2011）反平方根望远镜界（`O01 × O05 × O10 × O17`）**：对**任意**非负序列 `g_k ≥ 0` 与阻尼 `ε > 0`，一步即得 `g_t / √(ε + S_{t+1}) ≤ 2(√(ε + S_{t+1}) - √(ε + S_t))`，累加直接锁死 **`≤ 2(√(ε + S_T) - √ε) ≤ 2 √S_T`**！
+3. **`Newton–Schulz`（`NS-3`）三次极迭代精确二次收敛（`O04 × O15`）**：精确因式分解 **`1 - x(3 - x²)/2 = (1 - x)²(2 + x)/2`**，证明 `x = 1` 是不动点、`[0, 1]` 单调上升前向不变，且误差以 **`0 ≤ 1 - x' ≤ (3/2)(1 - x)²`** 二次极速坍缩到 `0`！
+
+### 成立前提（与审阅注记）
+- **`MINOR_DIFF`**：`NS-3` 证明了奇异值标量映射在 `[0, 1]` 上的单步精确二次误差收缩（未单独打包多步递归推论）。`gradClip` 与 `AdaGrad` 均无任何缩水。
+
+### 极简具体例子（`clip_adagrad_ns3_o18_witness` 手算 + Lean 全精确验真）
+- **梯度裁剪（`ℝ²`、`C = 5`、`g = (6, 8)`）**：精确压到 **`(3, 4)`**，距 `(6, 8)` 平方距离 `25`，严格小于球面上另一点 `(0, 5)` 的 `45`！
+- **`AdaGrad`（`T = 4, g ≡ 1, ε = 1`）**：`∑_{t<4} 1/√(t+2) ≤ 2(√5 - 1) ≤ 4`！
+- **`NS-3`（`x₀ = 1/2`）**：一步跳至 **`11/16`**，误差从 `1/2` 骤降至 **`5/16 ≤ 3/8 = (3/2)·(1/2)²`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O18ClipAdaGradAndNS3.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `hilbert_grad_clip_projection`、`adagrad_telescoping_bound`、`newton_schulz_ns3_quadratic`、`clip_adagrad_ns3_o18_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`NS-3` 标量单步形式透明披露）。

@@ -103,3 +103,4 @@ import TheoryLab.NNSubRiemannian.O17SmoothPolyakAndAdamEnv
 import TheoryLab.NNSubRiemannian.D16StrongConvPLAndHedge
 import TheoryLab.NNSubRiemannian.M17PipelineChinchillaAndRenyi
 import TheoryLab.NNSubRiemannian.A17ResCosAttnAndConv1D
+import TheoryLab.NNSubRiemannian.O18ClipAdaGradAndNS3
