@@ -41,3 +41,6 @@ import TheoryLab.NNSubRiemannian.O02NonEuclideanFinsler
 import TheoryLab.NNSubRiemannian.O03EdgeOfStability
 -- Pillar 5: Long-Time Dynamics (D)
 import TheoryLab.NNSubRiemannian.D01LongTimeDynamics
+import TheoryLab.NNSubRiemannian.D02LazyRichPhaseTransition
+import TheoryLab.NNSubRiemannian.D03SphericalAlignmentAndCollapse
+import TheoryLab.NNSubRiemannian.D04LearningRateSchedulesAndStability
