@@ -62,6 +62,7 @@
 | **D05** | 【跨支柱 `D × M04`】最小范数插值、Bartlett (2020) 良性过拟合与 Chinchilla `(N*, T*)` 算力最优前沿 | 🟢 已验真 | `MINOR_DIFF` | `D05GeneralizationAndChinchilla.lean` |
 | **O05** | 【支柱 3 · `O-3`+`O-4`】分块异质曲率 `κ` 二分法（SignSGD/Adam vs. GD）与 Mini-Batch 临界批大小 `B_crit` 帕累托定律 | 🟢 已验真 | `MINOR_DIFF` | `O05AdaptiveAndCriticalBatch.lean` |
 | **M06** | 【跨支柱 `M × D` · 填补 `M-5`】`k` 层线性/Softmax 注意力等价预条件上下文 GD、最优白化矩阵 `P*` 与指数级组合深度分离 | 🟢 已验真 | `MINOR_DIFF` | `M06InContextAndHierarchy.lean` |
+| **A07** | 【支柱 4 · 填补 `A-5` + 升级 `A-4`】SwiGLU 门控双线性/不定鞍点曲率、因果 `<BOS>` 坍缩、多头正交、MoE 均衡与 Mamba-2 SSD 对偶 | 🟢 已验真 | `MINOR_DIFF` | `A07GatedCausalMoE.lean` |
 
 ---
 
@@ -1911,5 +1912,41 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `hasDerivAt_iclEmpiricalLoss_line`、`stacked_linear_attention_eq_k_step_precond_gd`、`softmax_attn_deriv_zero_eq_centered_icl_gd`、`icl_optimal_preconditioner_general`、`icl_anisotropic_gaussian_preconditioner`、`exists_kurtosis3_design_ensemble`、`walshChi_orthonormal`、`linear_orthogonal_to_compositional_parity`、`kernel_rank_lower_bound_walsh`、`two_layer_relu_exact_parity`、`iclAndHierarchy_m06_witnesses`。
 - **Kernel 公理核查**：全部 **11/11** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`k` 层堆叠与 Softmax 极限甚至强于原单层表述；三处范围透明披露：(a) 高斯 2/4 阶矩显式作为前提并附 3 点 Gauss-Hermite 非空见证；(b) ReLU 分离为表达能力构造证明而非 GD 可学习性；(c) 2 条无害 `<;>` 风格提示）。
+
+---
+
+## 2026-12-26 · A07 验真卡片：【支柱 4 · 填补 `A-5` + 升级 `A-4`】SwiGLU 门控双线性/不定鞍点曲率、因果 `<BOS>` 坍缩、多头正交、MoE 均衡与 Mamba-2 SSD 对偶
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**11 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本地真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3057/3057` jobs [A07 单文件 11s]，`check_integrity.py` **56** 文件通过，`#print axioms` 全部 **11/11** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*注：沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A07GatedCausalMoE.lean`
+
+### 一句话白话
+**把现代大模型最核心的 5 块架构积木一次焊死在 Lean 里：**
+1. **SwiGLU 门控 MLP 为什么比普通 MLP 更能表达特征交互（升级 `A-4`）**：单门控神经元 `(w₁·x) σ(w₂·x) w₃` 在连续梯度流下对**任意**光滑门控 `σ` 都精确守恒 `‖w₁‖² - ‖w₃‖²`；若 `σ` 为 `p`-齐次（如线性/正半轴 ReLU），还额外守恒 `‖w₂‖² - p‖w₃‖²` 与 `‖w₂‖² - p‖w₁‖²`。更关键的是二阶输入 Hessian：普通神经元永远秩 `≤ 1`（`det = 0`，`σ''=0` 时直接全零）；门控神经元即使在 `σ'' = 0` 时也有**严格不定鞍点曲率** `det = -(σ'(z₂))² (w₁₀ w₂₁ - w₁₁ w₂₀)² < 0`，天然能做乘法交互！
+2. **因果注意力 & `<BOS>` 注意力汇点坍缩（`A-5a`，推广 `D03` 到非对称矩阵）**：下三角因果 Softmax 严格行随机、对所有未来 `S_{i',k}, V_k` (`k > i`) 零依赖且未来价值偏导精确为 `0`；第 `0` 个 `<BOS>` token 被严格钉死不变。而且对**任意非对称、时变**的因果注意力矩阵序列，只要 `i > 0` 对 `<BOS>` 权重有下界 `m > 0`，全序列就会以 **`(1 - m)^ℓ`** 的几何速度被吸向 `<BOS>`！
+3. **多头注意力正交子空间分解（`A-5b`）**：只要各头输出投影满足 `(W_O h₁)ᵀ (W_O h₂) = 0`，跨头 Frobenius 内积全为 `0`，总输出能量精确满足勾股可加 `‖∑ Y_h‖_F² = ∑ ‖Y_h‖_F²`，互不干扰。
+4. **MoE 路由器负载均衡辅助损失（`A-5c`）**：Switch/DeepSeek 风格辅助损失 `L_aux = E ∑ f_e p_e`（取 `f = p`）精确等于 `1 + E ∑ (p_e - 1/E)² ≥ 1`，等号当且仅当完全均匀；若坍缩到单专家 `p_{e₀} ≥ 1 - δ`，损失飙升至 `≥ E(1-δ)²`；其 Softmax 梯度 `E p_e (p_e - ∑ p_k²)` 严格把最忙专家往下压（`> 0`）、最闲专家往上拉（`< 0`）。
+5. **Mamba-2 SSD 状态空间与因果线性注意力精确对偶（`A-5d`）**：递推状态更新 `S_{t+1} = a_{t+1} S_t + v_{t+1} ⊗ k_{t+1}`（`y_t = S_t q_t`）与并行半可分因果线性注意力 `∑_{j ≤ t} (∏_{m∈(j,t]} a_m)(q_t·k_j) v_j` 对**任意维度、任意时间步、任意时变衰减 `a`** 逐元素完全相等（`a ≡ 1` 时退化为标准因果线性注意力）！
+
+### 成立前提（以及被 Lean 显式核查的条件）
+1. **门控 MLP**：`gatedNeuron_*` 针对单个门控神经元（多神经元块按神经元逐个可加分离）；`gatedNeuron_norm_conservation_horizFlow` 与 `gated_vs_ungated_mixed_hessian` 要求 `HasDerivAt`（排除 ReLU 在 `z = 0` 处的非光滑折点，同 `E01`）。
+2. **因果注意力**：`causalSoftmaxAttn_props` 用对未来 `V_j` 扰动的 `HasDerivAt = 0` 刻画未来零导数，并用函数相等刻画对全部未来 logits `S_{i',k}` 的零依赖（未单独拆出 logit `HasDerivAt`）；`causal_bos_sink_contraction` 只需 `0 ≤ m ≤ 1`（严格指数衰减需 `0 < m`）。
+3. **多头正交**：依赖显式正交投影假设 `(W_O h₁)ᵀ (W_O h₂) = 0`（满秩-`H` vs. 秩-1 对比由 `H=2, d=2, d_h=1` 正交见证展示）。
+4. **MoE 均衡**：`moe_aux_loss_grad_and_restoring_force` 使用连续 stop-gradient 占比 `f = p(s)`（而非离散 top-`k` batch 计数）。
+5. **SSM 对偶**：无隐藏限制，对任意交换结构上的实数衰减序列 `a : ℕ → ℝ` 与任意 `d_k, d_v, t` 精确成立。
+
+### 极简具体例子（`gatedCausalMoE_a07_witnesses` 手算 + Lean 全精确验真）
+1. **门控 vs. 普通神经元 Hessian（`w₁=(1,0), w₂=(0,1), σ=id`）**：普通神经元 `det = 0`，门控双线性神经元 `H = [[0,1],[1,0]]`、`det = -1 < 0`（纯鞍点交互）。
+2. **因果 `<BOS>` 坍缩（`T=3, m=1/2`）**：10 层后偏差至少缩水 `(1 - 1/2)^10 = 1/1024`，即 `|V^{(10)}_{ic} - V_{0c}| ≤ M₀ / 1024`。
+3. **MoE `E=4` 路由坍缩与恢复力**：坍缩分布 `p = (0.97, 0.01, 0.01, 0.01)` 的辅助损失 `= 3.7648 > 3.76`（均匀态恰好为 `1`），且专家 0 的梯度严格 `> 0`（压低）、专家 1 的梯度严格 `< 0`（拉高）。
+4. **Mamba-2 SSD 对偶（`a ≡ 1/2, t = 2, q = k = v = 1`）**：递推状态输出与并行衰减求和精确都等于 `1 + 1/2 + 1/4 = 7/4`。
+5. **多头正交（`H=2, d=2, d_h=1`）**：`W_O 0 = e₁, W_O 1 = e₂` 交叉项 `(W_O h₁)ᵀ (W_O h₂) = 0`。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A07GatedCausalMoE.lean` **11 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `gatedNeuron_scaling_invariance`、`gatedNeuron_norm_conservation_horizFlow`、`gated_vs_ungated_mixed_hessian`、`gated_bilinear_indefinite_det_neg`、`causalSoftmaxAttn_props`、`causal_bos_sink_contraction`、`multiHead_orthogonal_decomposition`、`moe_aux_loss_variance_and_bounds`、`moe_aux_loss_grad_and_restoring_force`、`ssm_linear_attention_duality`、`gatedCausalMoE_a07_witnesses`。
+- **Kernel 公理核查**：全部 **11/11** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（五处范围透明披露如上，且额外附赠完整的 Mamba-2 SSD 精确对偶；另注：文件顶部说明注释中提及的两处简称 `gatedNeuron_scaling_and_euler` 与 `causalSoftmaxAttn_future_deriv_zero` 在源码中分别合并/命名为 `gatedNeuron_scaling_invariance` 与 `causalSoftmaxAttn_props` 第 6 合取项）。
+
 
 

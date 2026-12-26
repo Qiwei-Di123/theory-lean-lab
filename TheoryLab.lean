@@ -38,6 +38,7 @@ import TheoryLab.NNSubRiemannian.A02MultiNeuronCompetition
 import TheoryLab.NNSubRiemannian.A03DeepResidualChains
 import TheoryLab.NNSubRiemannian.A04CrossEntropyGeometry
 import TheoryLab.NNSubRiemannian.A05RoPEGeometry
+import TheoryLab.NNSubRiemannian.A07GatedCausalMoE
 -- Pillar 3: Stateful / Non-Euclidean Optimizers & Large-Step Stability (O)
 import TheoryLab.NNSubRiemannian.O01MomentumAndAdamW
 import TheoryLab.NNSubRiemannian.O02NonEuclideanFinsler
