@@ -2647,3 +2647,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 
 
 
+
+---
+
+## 2026-12-26 · A12 验真卡片：【跨支柱 `A01 × A04 × A05 × A07 × A09 × M12` · 深化 `A-2 / A-5 / M-4`】`ALiBi` 线性距离衰减、权重共享 Embedding/LM-Head 耦合梯度与 `KV`-Cache 算术强度律
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**5 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3096/3096` jobs [A12 单文件 23s]，`check_integrity.py` **83** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A12ALiBiWeightTieAndKVAI.lean`
+
+### 一句话白话
+**把现代大模型最核心的三个位置/参数/显存带宽定律直接焊进 `A04/A07/A09` 并锁进 Lean：**
+1. **`ALiBi` 线性距离偏置衰减（Press et al. 2022）**：直接复用 `A07.causalWeight`，当打分有界 `|S_{i,k}| ≤ B` 且斜率 `m > 0` 时，相对注意力权重被双侧指数夹逼 **`e^{-2B - m(i-j)} ≤ p_{i,j}/p_{i,i} ≤ e^{2B - m(i-j)}`**（`S = 0` 时精确取等）；距离 `≥ W` 的总长尾权重不超过 **`e^{2B - mW}/(1 - e^{-m})`**；几何头斜率 `m_h = 2^{-8h/H}` 满足严格比值 **`2^{-8/H} < 1`**（从 `1` 递减至 `1/256`）！
+2. **权重共享（Weight-Tying）Embedding / LM-Head 非可分梯度耦合**：先在任意完备实内积空间 `E` 证出一般对角链式法则 `∇_W L(W, W) = g_in + g_out`，再落地到**真正非可分的 Transformer 目标** `CE(y, W (body (row_{x_t} W)))`（复用 `A04.crossEntropy_deriv_and_hessian`）：输入词行 `v = x_t` 精确叠加 **`a_j + δ_{x_t} h_j`**（反向传播 + 分类头双重耦合），其余词行 `v ≠ x_t` 仅为纯输出头梯度 **`δ_v h_j`**，同时参数量严格减半（**`2Vd / (Vd) = 2`**）！
+3. **Decode `KV`-Cache 带宽 vs. Prefill 算术强度（`A09 × M12`）**：复用 `A09.kvCacheElems`，严格给出 `KV`-only roofline 算术强度——自包含单步解码 **`(2/b)(H/G)`** FLOPs/byte（与 `B, T, d_h` 无关！），仅计历史 `T` 个 MAC 时为 **`(T/(T+1))(2/b)(H/G)`**，全量 Prefill 放大 **`T` 倍**、因果 Prefill（精确求和 `2BHT(T+1)d_h`）放大 **`(T+1)/2` 倍**，且在全部 4 种模式下 `GQA` 相比 `MHA` 均获得**精确 `H/G` 倍算术强度提升**！
+
+### 成立前提（与审阅注记）
+- `ALiBi` 仅要求在当前行历史 `k ≤ i` 上 `|S_{i,k}| ≤ B`，比全局有界更弱；
+- 权重共享定理对任意 Fréchet 可微网络主体 `body : ℝ^d → ℝ^d` 和任意目标 `y` 成立（不局限于 `∑ y = 1`）；
+- 算术强度明确限定在 **`KV`-cache 专属 roofline 模型**（忽略投影权重、激活值与 softmax HBM 流量）。
+
+### 极简具体例子（`alibi_weight_tie_kv_a12_witness` 手算 + Lean 全精确验真）
+- **`ALiBi`**：`T = 5, S = 0, m = 1/2, i = 4, j = 0 (Δ = 4)` → `p_{4,0}/p_{4,4} =` **`e^{-2}`**；`H = 8` 头斜率 `m_1 = 1/2, m_8 = 1/256`，相邻比 **`1/2`**！
+- **权重共享（`V = 2, d = 2, W = I₂, x_t = 0, body = id, y = e_1`）**：输入词行 `(0, 0)` 精确双倍叠加 **`2e/(e+1)`**，`(0, 1) = -e/(e+1)`，非输入词行 `(1, 0) = -e/(e+1)`，参数量 **`8` → `4`（严格 `2×` 节省）**！
+- **Llama-3（`H = 32, G = 8, b = 2` BF16）**：单步自包含解码算术强度 **`4`** vs. `MHA` **`1`**（精确 **`4×`** 提升）；`T = 1023` 因果 Prefill 算术强度飙升至 **`2048`**（解码的 **`512×`**）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A12ALiBiWeightTieAndKVAI.lean` **5 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `alibi_causal_decay_and_slope_hierarchy`、`diagonal_chain_rule_hasGradientAt`、`weight_tied_transformer_grad_and_savings`、`kv_cache_arithmetic_intensity`、`alibi_weight_tie_kv_a12_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（比原猜想更强：权重共享覆盖非可分 `body`，`ALiBi` 升级为双侧夹逼+几何尾界，且 `KV` 解码显式区分自包含 vs 仅历史两种计法）。
