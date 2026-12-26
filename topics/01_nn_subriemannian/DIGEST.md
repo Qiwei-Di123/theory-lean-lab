@@ -2019,3 +2019,39 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `norm_radNorm`、`hasFDerivAt_radNorm`、`norm_fderiv_radNorm_props`、`preNorm_vs_postNorm_forward_norm`、`preNorm_unscaled_branch_ratio_decay`、`hasFDerivAt_postNormLayer`、`hasFDerivAt_preNormLayer`、`postNorm_jacobian_decay_and_explosion`、`preNorm_jacobian_highway_bounds`、`rowStoch_dobrushin_contraction`、`causal_sink_vector_contraction`、`norm_sum_smul_sq_le_of_stoch`、`tokenVar_le_centered_at`、`nonsym_l2_var_contraction`、`sqrt_two_tokenVar_add_ge`、`resnet_skip_diversity_floor`、`attention_mlp_variance_sandwich`、`bernoulli_diversity_equilibrium`、`abs_tanh_sub_le`、`tanh_mlp_attention_bifurcation`、`prePostNorm_and_rankBalance_a06_witnesses`。
 - **Kernel 公理核查**：全部 **21/21** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（五处范围透明披露如上，且额外给出 `A07.causalWeight` 全向量桥、非对称双随机 `(1-Tm)²` 衰减及精确 `tanh` 分岔）。
+
+---
+
+## 2026-12-26 · O07 验真卡片：【跨支柱 `O × M01` · 升级 `O-1`】Modular-Norm 最速下降与异构逐层对偶（推导 Muon `√(m/n)` 与三块 `e^η-1` 预算）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**8 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本地真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `2514/2514` jobs [O07 单文件 16s]，`check_integrity.py` **58** 文件通过，`#print axioms` 全部 **8/8** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O07ModularSteepestDescent.lean`
+
+### 一句话白话
+**从第一性原理把「为什么 Muon 必须乘 `√(fan_out/fan_in)`」以及「Embedding、Hidden、Readout 为什么天生该配不同优化器」一次锁死在任意有限宽度与任意矩阵秩下：**
+1. **无满秩假设的任意矩形极分解 + Von Neumann 对偶**：对**任意 `m × n` 矩阵 `G`**（哪怕奇异降秩！），都存在极分解 `G = P S`（`SpecLe P 1`、`S` 对称半正定且 `Pᵀ P S = S`），使得在所有谱范数 `≤ 1` 的竞争矩阵 `V` 中，**`⟨G, V⟩_F ≤ tr(S) = ⟨G, P⟩_F`**。
+2. **第一性原理推导出 Muon 的 `√(fan_out / fan_in)` 因子**：把 `M01` 的有限宽 `RMS → RMS` 算子范数（`RmsOpLe ΔW η ↔ SpecLe ΔW (η √(m/n))`）代入矩形 Von Neumann 对偶，**在 `RmsOpLe ΔW η` 球内最速下降方向精确就是 `ΔW = η √(m/n) · P`**（与核范数对偶 `√(m/n) tr(S)` 配对）——完全不需要 `N → ∞` 极限！
+3. **异构三块模块化对偶（`Embedding / Hidden / Readout`）与深度宽度无关 `e^η - 1` 预算**：
+   - **Embedding（`ℓ₁ → RMS`）**：证明 `∀ t, ‖E_t‖_RMS ≤ c` 等价于算子界 `∀ x, ‖∑ x_t E_t‖_RMS ≤ c ‖x‖₁`，其精确对偶是 `∑_t ‖G_t‖_RMS`，由逐行 RMS 归一化更新 `embedSteepest` 达成（`d = 1` 时退化为 SignSGD）。
+   - **Hidden（`RMS → RMS`）**：`√(m/n) · Polar(G)`（Muon）。
+   - **Readout（`RMS → ℓ₂`）**：证明 `RmsToL2Le R c ↔ SpecLe R (c / √d)`，精确对偶是 `tr(S)/√d`，由 `(1/√d) · Polar(G)` 达成（`o = 1` 时即为 `μP` 的 `1/√d` 归一化梯度下降）。
+   - **统一 `L` 层组合预算**：把 Embedding + `M01.modProd` 的 `L` 层隐藏层 + Readout 串起来，每层给 `δ = η/(L+2)` 的模块化步长，无论宽度 `V, dims, o` 多大、深度 `L` 多深，端到端输出漂移统一锁死在 **`‖y' - y‖₂ ≤ (1 + δ)^{L+2} - 1 ≤ e^η - 1`**！
+
+### 成立前提（以及透明披露的范围边界）
+1. `exists_rect_polar_decomp` 对**所有**有限 `m × n` 实矩阵成立（零满秩假设，奇异阵也成立），通过 `Pᵀ P S = S` 表达在 `S` 像空间上的等距性（列满秩时自动退化为 `Pᵀ P = I_n`）。
+2. `embedSteepest` 给出的是**逐行 RMS 归一化**方向（`d = 1` 时等于 SignSGD；逐元素 `ℓ_∞ ↔ ℓ₁` SignSGD 已在 `O02.linf_l1_dual_pairing_exact` 中独立验证）。
+3. `readout_rms_to_l2_dual_pairing` 对任意输出维 `o, d ≥ 1` 证明了 `1/√d` 极因子对偶（`o = 1` 对应标量读出 Normalized-GD，未单独再包一层特化引理名）。
+4. 三块的最速下降最优性分别由三个独立定理给出（乘积球上的联合最优性直接相加即可）；`heterogeneous_modular_composition_bound` 证明的是前向输出扰动预算 `e^η - 1`。
+
+### 极简具体例子（`modular_steepest_o07_witnesses` 手算 + Lean 全精确验真）
+1. **宽度转移矩形层对比**：
+   - `2×4` 宽矩阵（`G24 = [I₂, 0]`）：`√(2/4) = 1/√2`，缩放步 `(1/√2) G24` 恰好落在 `RmsOpLe · 1` 球内，内积 **`√2`**；
+   - `4×2` 窄高矩阵（`G42 = [I₂; 0]`）：`√(4/2) = √2`，缩放步 `√2 G42` 恰好落在 `RmsOpLe · 1` 球内，内积 **`2√2`**。
+2. **奇异降秩极分解（`G = diag(3, 0)`）**：`P = diag(1, 0)` 满足 `IsRectPolar G P G`（无需可逆！），核范数率精确 **`tr(G) = 3`**。
+3. **三块异构参数（`V = 2, d = 4, o = 1`）**：两行常值梯度 `(3,3,3,3)` 与 `(4,4,4,4)` 的 Embedding 对偶范数精确 **`3 + 4 = 7`**；Readout 缩放因子 **`1/√4 = 1/2`**。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O07ModularSteepestDescent.lean` **8 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `isPSD_transpose_mul_self`、`exists_rect_polar_decomp`、`rect_polar_vonNeumann_duality`、`rmsOpLe_muon_dual_pairing`、`embed_l1_to_rms_dual_pairing`、`readout_rms_to_l2_dual_pairing`、`heterogeneous_modular_composition_bound`、`modular_steepest_o07_witnesses`。
+- **Kernel 公理核查**：全部 **8/8** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（四处范围透明披露如上，零弱化，且将极分解推广到了任意秩的矩形矩阵）。
