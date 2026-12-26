@@ -3276,3 +3276,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `cross_entropy_strictly_proper`、`uniform_stability_and_contraction`、`inv_sqrt_schedule_sandwich`、`proper_stab_sqrt_d17_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`Bousquet–Elisseeff` 外层期望包装透明披露）。
+
+---
+
+## 2026-12-26 · M18 验真卡片：【跨支柱 `M04 × M12 × M13 × M14 × M15 × M16 × M17 × D15 × D17` · 深化 `M-1 / M-4 / M-5`】`Amdahl` vs. `Gustafson` 加速律、`Ring All-Reduce` 带宽上限与 `crossEnt = H + KL` 跨支柱大统一
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3061/3061` jobs [M18 单文件 8.8s]，`check_integrity.py` **103** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*完成第 9 轮完整 `A → O → D → M` 闭环！库规模达到 **103** 个 Lean 文件！沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M18AmdahlRingAndUnifiedCE.lean`
+
+### 一句话白话
+**把万卡并行通信律与三大信息论支柱（`D15`, `D17`, `M17`）合龙进一条恒等式：**
+1. **`Amdahl` vs. `Gustafson` 并行加速律（`M12 × M15 × M17`）**：串行占比 `s ∈ [0, 1]`、卡数 `N ≥ 1` 时，`Amdahl` 强扩展受硬天花板 **`1/s`** 锁死（`N → ∞` 收敛到 `1/s`），而 `Gustafson` 弱扩展通过精确代数恒等式 `(s + (1 - s)/N)(N - s(N - 1)) = 1 + s(1 - s)(N - 1)²/N` 恒严格占优！
+2. **`Ring All-Reduce` 带宽最优上限（`M12 × M15 × M17`）**：每卡通信量 **`2((N - 1)/N) M < 2M`**——**与集群规模 `N` 无关**（对比朴素参数服务器 `N·M` 省出 `2(N - 1)/N²` 比例），这正是万卡集群能线性扩展的底层算术根源！
+3. **`crossEnt = shannonEnt + klDiv` 三支柱大统一与 Top-1 唯一性（`M17 × D15 × D17`）**：直接复用 `D17.crossEnt`、`M17.shannonEnt`、`D15.klDiv`，证出精确分解 **`H(p, q) = H(p) + D_KL(p ‖ q)`**、错判代理 **`1 - p_y ≤ -log p_y`** 以及过半置信度 **`p_y > 1/2 ⇒ y` 是严格唯一 Top-1 argmax**！
+
+### 成立前提（与审阅注记）
+- 所有定理均在一般参数与任意词表 `K` 上成立，无任何隐藏假设或维度缩水，评定为 **`MATCHES`**。
+
+### 极简具体例子（`amdahl_ring_ce_m18_witness` 手算 + Lean 全精确验真）
+- **`Amdahl` vs. `Gustafson`（`s = 1/10, N = 10`）**：`Amdahl = 100/19 ≈ 5.26 < 91/10 = 9.1 = Gustafson < 10`（强扩展硬顶）！
+- **`Ring All-Reduce`（`M = 8, B = 2`）**：`N = 8` 通信量 **`14 < 16`**（耗时 `7 < 8`）；哪怕扩到 **`N = 64`** 也只有 **`63/4 = 15.75 < 16`**！
+- **三词表大统一（`p = (3/5, 1/4, 3/20), q = (1/2, 1/4, 1/4)`）**：精确满足 `crossEnt p q = shannonEnt p + klDiv p q` 且 `0` 是唯一最大概率词元！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M18AmdahlRingAndUnifiedCE.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `amdahl_vs_gustafson_law`、`ring_allreduce_bandwidth_law`、`unified_crossent_entropy_kl_and_top1`、`amdahl_ring_ce_m18_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
