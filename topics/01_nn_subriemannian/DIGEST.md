@@ -3764,3 +3764,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `lse_shift_and_smax_invariance`、`lse_max_sandwich`、`layernorm_unitproj_softplus_block`、`lse_tropical_block_a22_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · O23 验真卡片：【跨支柱 `O01 × O02 × O15 × O17 × O18 × O19 × O20 × O21 × O22 × A22 × M22` · 深化 `O-1 / O-2 / O-3 / O-4 / O-5` · 第 121 个 Lean 文件】温度缩放 `Boltzmann–KL` 镜像步、`gradClip ∘ centerVec` 非扩张复合与 `klProxZ` 的 `ℓ_∞` 稳定性
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 自定义公理** [2 条无害 `∀` 内未使用绑定名提示 `hd`/`hC`]；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3081/3081` jobs [O23 单文件 9.8s]，`check_integrity.py` **121** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；GitHub Actions CI 仍处于 `runner_id: 0` 分配故障期）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O23BoltzmannMirrorClipCenterAndLSEStab.lean`
+
+### 一句话白话
+**把 `Softmax/LSE` 平移不变性与优化器三大构件彻底焊接在一起：**
+1. **温度缩放 `Boltzmann–KL` 镜像步（`O20 × A22 × M22`）**：均匀先验 `q = 1/K` 下，以步长 `β > 0` 和负 logits `-z` 做一次 `KL`-近端镜像步，结果**逐点等于温度缩放的 `softmax(β z)`**；对 `z ↦ z + c` 严格平移不变，且任意正分布 `p ∈ Δ_K` 都满足变分上界 `β ∑ p_i z_i + H(p) ≤ LSE(β z)`，差值**精确等于** `KL(p ‖ softmax(β z))`，取等号当且仅当 `p = softmax(β z)`！
+2. **非扩张算子复合与 `gradClip C ∘ centerVec`（`A19 × O18 × O19`）**：任意两个 `1`-Lipschitz 算子复合仍是 `1`-Lipschitz（对任意实内积空间成立）。特化到 **`先去均值 LayerNorm 再做 ℓ₂ 梯度裁剪`**：整块全局 `1`-Lipschitz、输出必落在零均值半径 `C` 的球内、对常数平移严格不变，且球内零均值点全是不动点！
+3. **`klProxZ` 的紧致 `ℓ_∞` 对数稳定性（`O20 × A22`）**：把 `log Z(g) = LSE(log q - η g)` 直接套进 `A22` 的 `ℓ_∞` `1`-Lipschitz 定理，立刻证出只要 `|g_i - g'_i| ≤ δ`（甚至无需 `∑ q_i = 1`，只要 `q_i > 0`！），就有 **`|log Z(g) - log Z(g')| ≤ η δ`**！
+
+### 成立前提（与审阅注记）
+- **无额外隐藏假设，反而在定理 3 去掉了不必要的 `∑ q_i = 1` 归一化前提**；定理 2 还将 `E` 提至顶层宇宙参数避免 Lean 宇宙元变量，兼容任意实内积空间。定理 1 额外锁定唯一性 `↔ p = smaxVec (β z)`；定理 2 额外锁定球内界、零均值与平移不变性。评定为 **`MATCHES`**。
+
+### 极简具体例子（`boltzmann_clip_lse_o23_witness` 手算 + Lean 全精确验真）
+- **`K = 4, z = (1, 2, 3, 5), β = 10`**：`klProxDist (1/4) (-z) 10 = softmax(10z)`，给所有 logit 加 `+10` 结果逐字不变！
+- **`ℝ³`（`C = 5`）**：`(1, 4, 7)` 与 `(2, 5, 8)` 经过 `gradClip 5 ∘ centerVec` 后距离直接坍缩到 **`0`**；而球内零均值点 `(-3, 0, 3)`（`‖v‖² = 18 ≤ 25`）原样不动！
+- **`K = 2, q = (1/2, 1/2), g = (0, 0), g' = (2, 2), η = 1/2, δ = 2`**：`Z(g) = 1`、`Z(g') = e⁻¹`，`|log Z(g) - log Z(g')| = 1`，直接达到上界 `η δ = 1`——证明界**完全紧致**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O23BoltzmannMirrorClipCenterAndLSEStab.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `boltzmann_kl_prox_and_shift_invariance`、`nonexp_comp_and_clip_center_contraction`、`klprox_logz_linf_stability`、`boltzmann_clip_lse_o23_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
