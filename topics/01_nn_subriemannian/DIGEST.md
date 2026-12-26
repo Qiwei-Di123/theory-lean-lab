@@ -1730,7 +1730,7 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 
 ## 2026-12-25 · O04 验真卡片：【支柱 3.4】Newton-Schulz 多项式极分解与真实 Muon 优化器几何
 
-- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**26 条公开定理/引理 + 5 个定义，0 `sorry`、0 错误、0 警告、0 自定义公理**；CI `lake build` 全库 **2768/2768** 通过 [O04 单文件 51s]，`check_integrity.py` **50** 文件通过，`axioms` 步骤 **909/909** 条定理全量干净 [49336 常量]，全部 **26/26** 条 O04 公开定理/引理逐字打印仅依赖 `[propext, Classical.choice, Quot.sound]`）
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**26 条公开定理/引理 + 6 个定义，0 `sorry`、0 错误、0 警告、0 自定义公理**；CI `lake build` 全库 **2768/2768** 通过 [O04 单文件 51s]，`check_integrity.py` **50** 文件通过，`axioms` 步骤 **909/909** 条定理全量干净 [49336 常量]，全部 **26/26** 条 O04 公开定理/引理逐字打印仅依赖 `[propext, Classical.choice, Quot.sound]`）
 - **Lean 文件**：`TheoryLab/NNSubRiemannian/O04NewtonSchulzMuon.lean`（commit `83e1001`，CI run `51876320217` / job `160384996881`）
 
 ### 一句话白话
@@ -1755,7 +1755,7 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - 再看崩溃边界：经典三次在 $s=\sqrt{3}$ 直接把奇异值清零；在 $s=2$ 翻成 $-1$ 并卡死；在 $s=3$ 一步炸到 $-9$，之后按 $3^k$ 狂飙。
 
 ### 审阅结论（防作弊审计）
-- **锁死了什么**（`O04NewtonSchulzMuon.lean` **26 条公开定理/引理 + 5 个定义**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+- **锁死了什么**（`O04NewtonSchulzMuon.lean` **26 条公开定理/引理 + 6 个定义**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
   - 定义：`nsScalar`、`nsMatPoly`、`nsIter`、`nsCubic`、`nsFlat5`、`nsJordan`；
   - 核心定理：`nsMatPoly_orthogonal_equivariance`、`nsIter_rectangular_svd_action`、`nsIter_polar_metrics`、`nsCubic_convergence_and_threshold`、`nsFlat5_cubic_convergence`、`nsJordan_maps_trap`、`nsJordan_iter_mem_trap`、`nsJordan_repelling_fixed_point`、`specLe_approx_muon_envelope`、`nsJordan_muon_descent_guarantee`、`ns_five_step_acceleration_witness`。
 - **Kernel 公理核查**：CI run `51876320217` / job `160384996881` 全库 `909` 条定理/引理（访问 `49336` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；`O04` 全部 `26/26` 条公开定理/引理逐字确认干净。
