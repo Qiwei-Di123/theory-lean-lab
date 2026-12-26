@@ -3875,3 +3875,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `softmax_jacobian_popoviciu_bound`、`sparsemax_kkt_uniqueness_and_nonexp`、`unitproj_tangent_jacobian`、`softmax_sparsemax_unitproj_a23_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（3 条主定理完全无缩水，1 处具体数值例子的除以 `5` vs `25` 算术笔误被 Lean 精准拦截并修复）。
+
+---
+
+## 2026-12-26 · O24 验真卡片：【跨支柱 `O02 × O04 × O15 × O20 × O23 × A23 × D21 × M23` · 深化 `O-1 / O-2 / O-3 / O-4 / O-5` · 第 125 个 Lean 文件里程碑！】`PPO` 裁剪代理目标信赖域、`Muon` 极分解核范数对偶最优性与 `Freund–Schapire` `Hedge` 精确 `√(T log K / 2)` 在线遗憾
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3136/3136` jobs [O24 单文件 27s]，`check_integrity.py` **125** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O24PPOMuonNuclearAndHedge.lean`
+
+### 一句话白话
+**把现代后训练（`PPO`）、矩阵优化器（`Muon`）与在线学习（`Hedge`）的三条镇山定理一次焊死在 Lean 内核里：**
+1. **`PPO` 裁剪代理目标信赖域（Schulman 2017）**：`ppoClip(r, ε, A) = min(r A, clip(r, 1-ε, 1+ε) A)` 在 `r = 1` 处精确锚定于 `A`，全局悲观 `≤ r A`，在信赖域 `[1-ε, 1+ε]` 内严格线性等于 `r A`，而在 `A ≥ 0, r ≥ 1+ε` 处完全封顶平顶 `(1+ε) A`（`A ≤ 0, r ≤ 1-ε` 处封顶 `(1-ε) A`），且关于比率 `r` 全局 **`|A|`-Lipschitz**！
+2. **`Muon` 谱范数最速下降的核范数对偶最优性（Bernstein–Newhouse 2024，`E07 × E08`）**：对任意有限维方阵 `G = U P`（`U` 正交，`P` 对称正定），在**所有**谱范数收缩阵 `‖X‖_op ≤ 1` 上，冯·诺依曼迹对偶 **`Tr(Gᵀ X) ≤ Tr(P) = ‖G‖_*`**，且正交极因子 **`X = U` 精确取等**——这正是 `Muon` 每步把梯度正交化的根本最优性证明！
+3. **`Freund–Schapire` `Hedge` 精确 `G √(T log K / 2)` 在线遗憾（`D21 × M23`）**：直接把 `D21` 的 KL 镜像下降望远镜与 **`M23` 刚刚证出的尖锐 `K` 元 Pinsker（`2 TV² ≤ KL`）**焊接起来，比原拟更进一步——直接证出**真正的在线遗憾** `∑ (p_t - u)·ℓ_t ≤ log K / η + (η / 8) T G²`（方差项比粗界紧 **4 倍**！），在 `η* = √(8 log K / (T G²))` 处精确取得经典最优常数 **`G √(T log K / 2)`**（并覆盖标准 `η₂ → G √(2 T log K)`）！
+
+### 成立前提（与审阅注记）
+- **无额外隐藏假设**：定理 1 保留 `ε ∈ (0, 1)`（标准正信赖域 `[1-ε, 1+ε]`），并额外给出全局 `|A|`-Lipschitz；`[1-ε, 1+ε]` 内严格单调由精确线性 `r * A` 直接体现。定理 2 复用 `E07.IsPolarDecomp` 与 Mathlib `Matrix.IsHermitian.spectral_theorem`（覆盖任意有限维可逆方阵 `G`）。定理 3 **显著强于原猜想**（从代数 AM–GM 升级为完整在线遗憾界 + 紧常数 `√(T log K / 2)`）。评定为 **`MATCHES`**。
+
+### 极简具体例子（`ppo_muon_hedge_o24_witness` 手算 + Lean 全精确验真）
+- **`PPO (ε = 1/5)`**：`(r=1, A=2) ↦ 2`、`(r=3/2, A=2) ↦ 12/5`（封顶）、`(r=1/2, A=-2) ↦ -8/5`（封顶）、`(r=9/10, A=2) ↦ 9/5`（域内线性）！
+- **`2×2` `Muon` 极分解**（`P = diag(3, 1)`、`U` 为 `90°` 旋转阵）：**`Tr(Gᵀ U) = 4`**，严格吊打单位阵 `Tr(Gᵀ I₂) = 0` 及任意谱收缩 `X`！
+- **`Hedge (K = 4, T = 16, G = 1)`**：最优步长精确给出 **`√(8 log 4)`**（标准步长给出 `√(32 log 4)`，整整紧 `2` 倍！）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O24PPOMuonNuclearAndHedge.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `ppo_clipped_surrogate_trust_region`、`muon_polar_nuclear_duality`、`hedge_optimal_sqrt_regret`、`ppo_muon_hedge_o24_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（定理 3 反而更强！）。

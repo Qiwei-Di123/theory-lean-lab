@@ -127,3 +127,4 @@ import TheoryLab.NNSubRiemannian.O23BoltzmannMirrorClipCenterAndLSEStab
 import TheoryLab.NNSubRiemannian.D22BoltzmannDriftMannAndMaxGap
 import TheoryLab.NNSubRiemannian.M23PerplexityTempTVDriftAndUnified
 import TheoryLab.NNSubRiemannian.A23SoftmaxJacobianSparsemaxAndRMS
+import TheoryLab.NNSubRiemannian.O24PPOMuonNuclearAndHedge
