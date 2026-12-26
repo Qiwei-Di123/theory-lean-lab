@@ -784,7 +784,8 @@ theorem bartlett_benign_overfitting_variance_bound {n k q : ℕ}
           Matrix.trace ((G * Z_head * Matrix.diagonal lam_head) *
             (G * Z_head * Matrix.diagonal lam_head)ᵀ) := Matrix.trace_mul_comm _ _
       rw [hswap]
-      simp only [Matrix.transpose_mul, Matrix.diagonal_transpose, hGt, Matrix.mul_assoc, hd2]
+      simp only [Matrix.transpose_mul, Matrix.diagonal_transpose, hGt, Matrix.mul_assoc]
+      rw [← Matrix.mul_assoc (Matrix.diagonal lam_head) (Matrix.diagonal lam_head), hd2]
     · have hd2 : Matrix.diagonal lam_tail * Matrix.diagonal lam_tail =
           Matrix.diagonal (fun s => (lam_tail s) ^ 2) := by
         rw [Matrix.diagonal_mul_diagonal]; congr 1; ext s; ring
@@ -794,7 +795,8 @@ theorem bartlett_benign_overfitting_variance_bound {n k q : ℕ}
             (G * Z_tail * Matrix.diagonal lam_tail)) := by
         rw [Matrix.trace_mul_comm (G * Z_tail * Matrix.diagonal lam_tail)ᵀ
           (G * Z_tail * Matrix.diagonal lam_tail)]
-        simp only [Matrix.transpose_mul, Matrix.diagonal_transpose, hGt, Matrix.mul_assoc, hd2]
+        simp only [Matrix.transpose_mul, Matrix.diagonal_transpose, hGt, Matrix.mul_assoc]
+        rw [← Matrix.mul_assoc (Matrix.diagonal lam_tail) (Matrix.diagonal lam_tail), hd2]
       rw [htr_tail, Matrix.trace]
       refine Finset.sum_congr rfl fun s _ => ?_
       simp only [Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply, dotProduct]
@@ -1351,9 +1353,9 @@ theorem spiked_benign_overfitting_family {n m : ℕ} (hn : 0 < n) (hm : 0 < m)
           have hsq : Real.sqrt (n : ℝ) * Real.sqrt (n : ℝ) = (n : ℝ) :=
             Real.mul_self_sqrt hn_pos.le
           have hm_ne : (m : ℝ) ≠ 0 := hm_pos.ne'
-          calc (m : ℝ) * (Real.sqrt (n : ℝ) * (m : ℝ)⁻¹ * Real.sqrt (n : ℝ))
-              = ((m : ℝ) * (m : ℝ)⁻¹) * (Real.sqrt (n : ℝ) * Real.sqrt (n : ℝ)) := by ring
-            _ = (n : ℝ) := by rw [mul_inv_cancel₀ hm_ne, one_mul, hsq]
+          calc (m : ℝ) * (Real.sqrt (n : ℝ) * (1 / (m : ℝ)) * Real.sqrt (n : ℝ))
+              = ((m : ℝ) * (1 / (m : ℝ))) * (Real.sqrt (n : ℝ) * Real.sqrt (n : ℝ)) := by ring
+            _ = (n : ℝ) := by rw [mul_one_div_cancel hm_ne, one_mul, hsq]
         · simp [hir]
       rw [Finset.sum_congr rfl fun r _ => hterm r]
       simp
@@ -1481,7 +1483,8 @@ theorem generalizationScaling_d05_witnesses (σ y : ℝ) :
     simp only [Matrix.cons_val_zero]; ring
   · rcases spiked_benign_overfitting_family (n := 10) (m := 100) (by norm_num) (by norm_num)
         (M := (10 ^ 6 : ℝ)) (by norm_num) σ with ⟨G, hAG, hGA, hbd⟩
-    refine ⟨_, _, G, hAG, hGA, ?_⟩
+    refine ⟨_, Matrix.diagonal (Sum.elim (fun _ => (10 ^ 6 : ℝ)) (fun _ => 1 / ((100 : ℕ) : ℝ))),
+      G, hAG, hGA, ?_⟩
     have : σ ^ 2 * (1 / ((10 : ℕ) : ℝ) + 1 / ((100 : ℕ) : ℝ)) = (11 / 100 : ℝ) * σ ^ 2 := by
       norm_num; ring
     linarith
