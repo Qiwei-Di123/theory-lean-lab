@@ -36,6 +36,7 @@ import TheoryLab.NNSubRiemannian.E25AllDepthIndefAndSoliton
 import TheoryLab.NNSubRiemannian.A01SoftmaxGeometry
 import TheoryLab.NNSubRiemannian.A02MultiNeuronCompetition
 import TheoryLab.NNSubRiemannian.A03DeepResidualChains
+import TheoryLab.NNSubRiemannian.A04CrossEntropyGeometry
 -- Pillar 3: Stateful / Non-Euclidean Optimizers & Large-Step Stability (O)
 import TheoryLab.NNSubRiemannian.O01MomentumAndAdamW
 import TheoryLab.NNSubRiemannian.O02NonEuclideanFinsler
