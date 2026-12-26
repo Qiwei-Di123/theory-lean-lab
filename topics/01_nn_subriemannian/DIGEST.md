@@ -3089,3 +3089,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `kv_cache_group_quant_law`、`tv_hellinger_kl_hierarchy`、`self_consistency_majority_law`、`kv_hellinger_majority_m16_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（Pinsker 常数 `1` vs. `1/√2` 与偶数 `n` 平票计错透明披露）。
+
+---
+
+## 2026-12-26 · A16 验真卡片：【跨支柱 `A01 × A03 × A07 × A08 × A14 × D03` · 深化 `A-1 / A-3 / A-4 / A-5`】任意赋范空间 Attention Dobrushin 收缩、`Sigmoid-GLU` 梯度高速路与 `AdaLN-Zero` (DiT) 恒等初始化
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**5 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3057/3057` jobs [A16 单文件 7.2s]，`check_integrity.py` **96** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*开启第 8 轮 `A → O → D → M` 循环！沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A16AttnDobrushinGLUAndAdaLN.lean`
+
+### 一句话白话
+**把自注意力秩坍缩、门控网络稳定传播与 Diffusion Transformer（DiT）初始化的三大架构机制，在任意维赋范/内积空间上一次焊死：**
+1. **任意赋范空间 Attention Dobrushin 收缩与能量耗散（`A01 × A07 × D03`）**：对**任意**实赋范空间 `E`、序列长度 `T` 和行随机注意力矩阵 `P`，输出不仅锁死在输入凸包内（范数不膨胀、平移等变），而且任意两 token 输出距离必被 **Dobrushin 系数** 严格压缩：**`‖(PV)_{i₁} - (PV)_{i₂}‖ ≤ (1 - ∑_j min(P_{i₁j}, P_{i₂j})) · D`**；若 `P` 双随机且 `E` 为内积空间，总能量恒满足 **`∑ ‖(PV)_i‖² ≤ ∑ ‖V_j‖²`**！
+2. **`Sigmoid-GLU` 保范与梯度高速路（`A02 × A07 × A14 × A15`）**：`sglu(u, v) = σ(u) · v` 全局严格收缩（`|sglu| ≤ |v|`、`ℝ^d` 能量不增）；对值分支的偏导就是 `σ(u) ∈ (0, 1)`（反向传播永不爆炸！），对门控分支的偏导恒 `≤ |v|/4`；并证出双线性乘积精确局部 Lipschitz 界！
+3. **`AdaLN-Zero`（DiT, Peebles & Xie 2023）恒等初始化与零导数破缺（`A03 × A08 × A14`）**：在**任意**实赋范空间 `E` 上，`h + α((1 + γ) h_norm + β)` 在 `α = 0` 时**严格退化为恒等映射 `h`**，且 `γ`、`β` 的导数/Fréchet 导数**精确锁定为 `0`**，唯独 `α` 保持非零梯度 `(1 + γ) h_norm + β`——必须先学会打开门控 `α ≠ 0`，才会解锁条件缩放 `γ` 和平移 `β` 的梯度！
+
+### 成立前提（与审阅注记）
+- 所有定理均在任意实赋范空间 / 实内积空间与任意 `T : ℕ`（甚至 `T = 0`）上成立，无任何隐藏假设或维度缩水，评定为 **`MATCHES`**。
+
+### 极简具体例子（`attn_glu_adaln_a16_witness` 手算 + Lean 全精确验真）
+- **`2×2` 自注意力（`P = [[3/4, 1/4], [1/4, 3/4]]`、`V = ((0, 0), (4, 0))`）**：行重叠 **`1/2`**，输入间距 `4` 被压到 **`2 = (1 - 1/2) × 4`**（**Dobrushin 紧界零松弛！**），希尔伯特总能量从 **`16`** 跌至 **`10`**！
+- **`Sigmoid-GLU`（`u = (0, 0), v = (3, -4)`）**：`σ(0) = 1/2`，输出能量 **`25/4 < 25`**！
+- **`AdaLN-Zero`（`ℝ²`、`h = (1, 2), h_norm = (2, 0), β = (0, 1), γ = 0`）**：`α = 0` 精确输出 `(1, 2)` 且 `γ, β` 导数全 `0`；`α = 1/2` 瞬间解锁 `γ` 导数 **`(1, 0) ≠ 0`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A16AttnDobrushinGLUAndAdaLN.lean` **5 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `attention_dobrushin_contraction`、`attention_doubly_stochastic_energy`、`sigmoid_glu_highway_and_bilinear`、`adaln_zero_identity_and_symmetry_breaking`、`attn_glu_adaln_a16_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
