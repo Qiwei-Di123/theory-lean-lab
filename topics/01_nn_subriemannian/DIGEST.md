@@ -2561,5 +2561,34 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **6/6** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
 
+---
+
+## 2026-12-26 · O12 验真卡片：【跨支柱 `O01 × O02 × O05 × O11` · 深化 `O-1 / O-3 / O-4`】`Adafactor` 秩 1 分解精确性、全局梯度裁剪下降律与 Cosine 退火包络
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3057/3057` jobs [O12 单文件 5.7s]，`check_integrity.py` **77** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O12AdafactorClipAndCosine.lean`
+
+### 一句话白话
+**把大模型训练栈最常用的三大“工程铁律”一次用 Lean 钉成定理：**
+1. **`Adafactor` (Shazeer & Stern 2018) 省显存二阶矩分解**：用 `V̂_{ij} = r_i c_j / S` 替代整张 `m×n` 二阶矩矩阵，**行和、列和、总和与非负性全部精确守恒**；对任何正秩 1 矩阵 `V_{ij} = u_i v_j` 误差严格为 **0**；只要 `m, n ≥ 3`，存储量 `m + n` 严格小于 `m·n`！
+2. **全局梯度裁剪（Pascanu et al. 2013）下降保障**：在任意实内积空间 `E` 中，`clip(g, B) = min(1, B/‖g‖)·g` 严格锁死步长范数 **`min(‖g‖, B) ≤ B`** 且保持精确正向对齐 **`⟪g, clip⟫ = min(‖g‖, B)·‖g‖`**；只要 `0 < η ≤ 1/L`，即使梯度尖刺冲到 `+∞`，`L`-光滑目标函数依然严格单调下降 **`≥ (η/2) min(‖g‖, B)·‖g‖`**！
+3. **Cosine 退火学习率包络**：`η_cos(t) = η_min + (η_max - η_min)(1 + cos(πt/T))/2` 严格满足端点 `η_max`、中点 `(η_max + η_min)/2`、终点 `η_min`、在 `[0, T]` 上单调递减并紧锁在 `[η_min, η_max]` 内。
+
+### 成立前提（与审阅注记）
+- `gradClip` 在 `g = 0` 处利用 Lean 除零约定自然归零，无除零隐患。
+- `adafactor_clip_cosine_o12_witness` 使用极简 `2×2` 单位阵 `I₂` 作为秩 2 不匹配反例（`1/2 ≠ 1`）。
+
+### 极简具体例子（`adafactor_clip_cosine_o12_witness` 手算 + Lean 全精确验真）
+- **`Adafactor`**：`3×3` 秩 1 阵（`u=(1,2,3), v=(1,1,2)`）逐元素零误差还原且 **`6 < 9`**；`2×2` 单位阵对角元错估成 **`1/2 ≠ 1`**；`100×100` 矩阵显存压成 **`50×`**（`10000` → `200`）！
+- **梯度尖刺裁剪**：`g = 1000, B = 1, L = 2, η = 1/2` 时，步长压到 **`1`**，函数值保证至少下降 **`250`**！
+- **Cosine 中点**：`η_min = 1/10, η_max = 1, T = 100` 在 `t = 50` 精确等于 **`11/20`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O12AdafactorClipAndCosine.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `adafactor_marginals_rank1_and_mem`、`gradClip_norm_inner_and_descent`、`cosineLR_endpoints_bounds_and_antitone`、`adafactor_clip_cosine_o12_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+
 
 
