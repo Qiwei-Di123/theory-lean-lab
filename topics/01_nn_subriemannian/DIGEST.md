@@ -2732,3 +2732,33 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `catastrophic_forgetting_exact_law`、`ewc_forgetting_plasticity_pareto`、`logistic_max_margin_dominance`、`forgetting_ewc_margin_d12_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · M13 验真卡片：【跨支柱 `M04 × M12 × A01 × A04 × A12` · 深化 `M-4 / M-5 / A-1`】推理感知过训练律（Llama-3）、Best-of-`N` 精确 `KL` 与 `pass@k` 凹性及量化离群值放大律（完成第 4 轮 `A → O → D → M` 满周期！）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3065/3065` jobs [M13 单文件 16s]，`check_integrity.py` **85** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M13OvertrainingBoNAndQuant.lean`
+
+### 一句话白话
+**把前沿大模型缩放、测试时计算对齐与低比特量化部署的三条核心公式一次焊进 Lean：**
+1. **推理感知 Chinchilla 过训练律（Sardana et al. 2024，Llama-3 定律）**：把总算力写成 **`C_tot = 6ND + 2NI`**（`I > 0` 为生命周期推理 token 数）后，精确导数满足 `N f_I'(N)` 严格递增（任何驻点必为唯一全局极小点！），边际平衡变成 **`αA(N*)^{-α} = βB(D*)^{-β}(1 + I/(3D*))`**；与 Chinchilla（`I = 0`）最优 `(N₀, D₀)` 相比必有 `f_I'(N₀) > 0`，严格迫使 **`N*(I) < N*(0)`（模型更小）**且 **`(D*)^β/(N*)^α > D₀^β/N₀^α`（严格过训练）**！
+2. **Best-of-`N` 精确 `KL` 与 `pass@k` 边际递减**：给出连续秩密度 `N u^{N-1} log(N u^{N-1})` 的精确原函数 **`F_N(u) = u^N (log N + (N-1)log u - (N-1)/N)`**，端点 `F_N(1) = log N - (N-1)/N`（`N=1` 为 `0`，`N ≥ 2` 严格落于 `(0, log N)` 且严格递增）；同时证出 `pass@k = 1 - (1-p)^k` 每次增量按精确因子 **`1 - p`** 几何衰减并收敛于 `1`！
+3. **对称均匀量化误差与离群值放大律**：对任意 `b ≥ 2` 比特（`qMax b = 2^{b-1} - 1`），无截断均匀量化误差全局满足 **`|Q(x) - x| ≤ M / (2 qMax b)`**；每增加 1 bit 精度严格优于翻倍，而单个 `κ×` 离群值会把全局误差精确放大 **`κ` 倍**（分组量化隔离离群值即可恢复 `1/κ` 精度）！
+
+### 成立前提（与审阅注记）
+- **审阅注记（`MINOR_DIFF`）**：
+  - `inference_aware_overtraining` 刻画任意驻点 `N*` 的唯一性、平衡方程与相对 Chinchilla 的严格收缩（未单独封装 IVT 存在性）；
+  - `bon_kl_and_pass_at_k` 证明了逐点原函数 `HasDerivAt` 及 `F_N(1) = bonKL N`（未单独封装广义积分 `∫_0^1` 与 `u → 0⁺` 极限）；
+  - `symQuant` 为无截断均匀量化网格（未含 `±qMax` 饱和裁剪）。
+
+### 极简具体例子（`overtraining_bon_quant_m13_witness` 手算 + Lean 全精确验真）
+- **Llama-3 过训练**（`α = β = 1/2, A = B = 1, C_tot = 600, I = 3`）：Chinchilla 最优 `(10, 10)` 处 **`f_I'(10) > 0`**，任意驻点必满足 **`N* < 10`** 且过训练比严格 **`> 1`**！
+- **Best-of-`N` / `pass@k`**：`bonKL 1 = 0`、`bonKL 2 = log 2 - 1/2 ∈ (0, log 2)`、`passAtK (1/2) 4 = 15/16`！
+- **`INT8` 离群值放大**（`b = 8, qMax = 127, m = 1, κ = 100`）：全局误差上界飙到 **`50/127 > 1/3`**，而分组隔离后的正常通道仅 **`1/254`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M13OvertrainingBoNAndQuant.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `inference_aware_overtraining`、`bon_kl_and_pass_at_k`、`quantization_outlier_amplification`、`overtraining_bon_quant_m13_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已如实披露上述 3 处形式化边界）。
