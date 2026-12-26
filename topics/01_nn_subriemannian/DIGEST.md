@@ -2287,4 +2287,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **6/6** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`α = (L-2)/L` 指数纠偏及 `L = 3` 纯代数见证边界已透明披露）。
 
+---
+
+## 2026-12-26 · M09 验真卡片：【跨支柱 `M06 × M08 × D04 × D05` · 深化 `M-4 / M-5`】有限上下文 `Θ(1/n)` ICL 扩展律与多轮训练边际效率指数塌缩
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本地真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `2516/2516` jobs [M09 单文件 12s]，`check_integrity.py` **67** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*注：GitHub Actions 持续 `runner_id: 0` 分配故障，沿用本机真实 Lean 4 校验*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M09FiniteContextICLAndEpochFrontier.lean`
+
+### 一句话白话
+**直接咬合 `M06` 与 `M08` 两块积木，锁死上下文长度与数据重复两套精确扩展律：**
+1. **有限上下文长度 `Θ(1/n)` ICL 精确扩展律（`icl_optimal_risk_exact`, `icl_optimal_risk_scaling_and_monotone`, `icl_isotropic_closed_form`）**：将 `M06` 的最优 1 层线性注意力预条件器 `P*(n)` 代回 `M06.iclRisk`，精确算出任意各向异性高斯任务的最小查询超额风险 **`∑_j λ_j τ_j (λ_j τ_j + trSW + σ²) / ((n+1) λ_j τ_j + trSW + σ²)`**（纠偏草稿漏写的 `τ` 与 `trSW` 中维度 `d` 因子！）。对任意 `n ≥ 1` 严格单调递减，满足双边 **`c_lo / n ≤ R_ICL(n) ≤ c_hi / n`** 并收敛到 `0`；各向同性闭式为 **`d λ τ ((d+1) λ τ + σ²) / ((n+d+1) λ τ + σ²)`**！
+2. **多轮数据复用边际算力效率指数塌缩（`dataConstrainedLoss_epoch_efficiency`）**：在 `M08.dataConstrainedLoss` 上精确算出 `∂_R L` 与单轮新数据斜率 `∂_D L(R=1)`，证明多刷 1 个重复 token 相对于 1 个新鲜 token 的相对损失下降效率满足 **`(|∂_R L| / D) / |∂_D L(R=1)| ≤ exp(-(R - 1)/R_d)`**（且 `R > 1` 严格小于！），精确刻画超过 `O(R_d)` 轮后的指数级算力浪费！
+
+### 成立前提（以及透明披露的范围边界）
+1. 第 1 部分（`M06` 桥接、`Θ(1/n)` 双边扩展律、各向同性闭式）已修正草稿公式遗漏并完全对接 `M06.iclRisk`。
+2. 第 2 部分证明的是相对边际 token 效率上界 `≤ exp(-(R-1)/R_d)`，未联立求解固定 FLOP `C = N · R D` 下的联合最优 `(N*(C), R*(C))`。
+
+### 极简具体例子（`icl_epoch_m09_witness` 手算 + Lean 全精确验真）
+- **`d = 4` 各向同性无噪 ICL**（`λ = τ = 1, σ² = 0`）：精确公式 **`R_ICL(n) = 20 / (n + 5)`**，依次给出 `n = 1 → 10/3`、`n = 5 → 2`、`n = 15 → 1`、`n = 95 → 1/5`。
+- **多轮复用效率塌缩**（`A = B = 1, a = 1, b = 2, N = D = 100, R_d = 4, R = 5`）：第 5 轮重复 token 的相对效率严格 **`< e⁻¹ < 1/2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M09FiniteContextICLAndEpochFrontier.lean` **5 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `icl_optimal_risk_exact`、`icl_optimal_risk_scaling_and_monotone`、`icl_isotropic_closed_form`、`dataConstrainedLoss_epoch_efficiency`、`icl_epoch_m09_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`τ`/`trSW` 公式纠偏与相对效率口径均已透明披露）。
+
+
 
