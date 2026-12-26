@@ -91,3 +91,4 @@ import TheoryLab.NNSubRiemannian.O14PolyakAdamScaleAndArmijo
 import TheoryLab.NNSubRiemannian.D13DPOBregmanAndTemperature
 import TheoryLab.NNSubRiemannian.M14GRPOEntropyAndPinsker
 import TheoryLab.NNSubRiemannian.A14SWALayerNormAndReLU
+import TheoryLab.NNSubRiemannian.O15SignSGDCritDampAndWDEnvelope

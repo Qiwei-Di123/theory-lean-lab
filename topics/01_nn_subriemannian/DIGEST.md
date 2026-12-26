@@ -2897,3 +2897,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `swa_kv_cap_and_receptive_field`、`layernorm_affine_invariance`、`relu_and_leaky_relu_laws`、`swa_layernorm_relu_a14_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`GELU` 暂缓，其余全匹配）。
+
+---
+
+## 2026-12-26 · O15 验真卡片：【跨支柱 `O02 × O03 × O05 × O11 × O12 × O14` · 深化 `O-1 / O-2 / O-5`】`SignSGD` `ℓ_∞` 对偶、`Heavy-Ball` 临界阻尼与解耦权重衰减吸收球
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3057/3057` jobs [O15 单文件 5.7s]，`check_integrity.py` **89** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*注：GitHub Actions `runner_id: 0` 分配故障仍持续，已在本机真编译验真*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O15SignSGDCritDampAndWDEnvelope.lean`
+
+### 一句话白话
+**把「符号梯度为何是 `ℓ_∞` 球上的最优下降」、「动量为何能把收敛率从 `1 - ηλ` 提到 `1 - √(ηλ)`」和「权重衰减为何能给出与步长无关的稳态参数上界」三条经典优化定理一次焊死：**
+1. **`SignSGD` `ℓ_∞` 最速下降对偶（`O02 × O11`）**：对任意 `g, d ∈ ℝⁿ`，只要 `∀ i, |d_i| ≤ 1`，就有 `∑ g_i d_i ≤ ‖g‖₁`，且逐元素符号 `vecSign(g)` 严格落在 `ℓ_∞` 单位球内并精确取到 **`‖g‖₁`**；同时锁死精确夹逼 **`‖g‖₂ ≤ ‖g‖₁ ≤ √n · ‖g‖₂`**！
+2. **`Heavy-Ball` 动量精确临界阻尼（`O03 × O06 × O11`）**：对任意 `0 < ηλ < 1`，取 **`β* = (1 - √(ηλ))²`** 与 **`r* = 1 - √(ηλ)`**，特征多项式精确分解为重根 **`(r - r*)²`**（判别式 `Δ = 0`），严格快于普通 GD：**`0 < r* < 1 - ηλ < 1`**；且对初值 `x₀ = x₁ = 1` 给出精确闭式轨迹 **`x_t = (r*)^t (1 + t(1 - r*)/r*)`**！
+3. **解耦权重衰减多步几何吸收球（`O01 × O05 × O14`）**：在任意实赋范空间 `E` 中，只要更新序列有界 `‖u_t‖ ≤ B` 且 `0 < ηλ < 1`，精确成立 **`‖w_t‖ ≤ (1 - ηλ)^t ‖w₀‖ + (B/λ)(1 - (1 - ηλ)^t)`**；一旦 `‖w₀‖ ≤ B/λ`，**稳态球半径 `B/λ` 对任意步长 `η` 与任意步数 `t` 永久前向不变**！
+
+### 成立前提（以及 Lean 现场抓虫 / 审阅注记）
+- **Lean 现场抓虫**：原见证草稿把 `ηλ = 1/4, x₀ = x₁ = 1` 的第 2 步误写为 `x₂ = 1/2`；Lean 拒绝后复算确认 **`x₂ = (1 - 1/4 + 1/4)(1) - (1/4)(1) = 3/4`**（已同步修正定理、见证与文件头注释）。
+- **审阅差异（`MINOR_DIFF`）**：未单独打包「`g_i ≠ 0` 处 `|d_i| = 1` 唯一性」与「`β*` 相对一切 `β ≠ β*` 的全局谱半径最优性」；其余核心结论与一般赋范空间吸收球 100% 匹配。
+
+### 极简具体例子（`signsgd_hb_wd_o15_witness` 手算 + Lean 全精确验真）
+- **`SignSGD`（`g = (3, -4)`）**：`∑ g_i · sign(g_i) = 3 + 4 =` **`7 = ‖g‖₁ > 5 = ‖g‖₂`**！
+- **`Heavy-Ball`（`ηλ = 1/4`）**：`β* = 1/4`，临界衰减因子 **`r* = 1/2`** 严格小于 GD 的 **`3/4`**；`x₀ = x₁ = 1` 时 **`x₂ = 3/4`**！
+- **解耦权重衰减（`B = 1, λ = 1/2, η = 1/4`）**：只要 `|w₀| ≤ 2`，对**所有 `t ∈ ℕ`** 永远锁死 **`|w_t| ≤ 2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O15SignSGDCritDampAndWDEnvelope.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `signsgd_linf_duality`、`heavy_ball_critical_damping`、`decoupled_wd_absorbing_ball`、`signsgd_hb_wd_o15_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（Lean 捕获并修正见证草稿 `x₂ = 1/2 → 3/4`；上述两项额外条款透明披露）。
