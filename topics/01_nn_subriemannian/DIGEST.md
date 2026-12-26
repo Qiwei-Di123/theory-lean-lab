@@ -2423,3 +2423,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`prevTokVec` 第 1 层理想化、分母 `exp(β) + i` 及 `R = 25` 见证区间均已透明披露）。
 
+---
+
+## 2026-12-26 · A10 验真卡片：【跨支柱 `A03 × A06 × C01 × M01` · 深化 `A-3`】`LoRA` 低秩切空间、`rsLoRA` (`α/√r`) 缩放稳定性与 `DoRA` 幅向-方向正交解耦
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3099/3099` jobs [A10 单文件 6.4s]，`check_integrity.py` **72** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A10LoRArsLoRAAndDoRA.lean`
+
+### 一句话白话
+**把大模型微调三大件（`LoRA` / `rsLoRA` / `DoRA`）的几何骨架一次彻底验真：**
+1. **`LoRA`（Hu et al. 2021）秩瓶颈与零初始化不对称性**：对任意矩形 `m × n` 权重和秩 `r`，增量 **`ΔW = s B A`** 秩 `≤ min(r, m, n)`，一阶切空间变化 **`δ(ΔW) = s (δB·A + B·δA)`** 秩 `≤ 2 r`（在 `B = 0` 初始化时进一步收紧至 `≤ r`！）；精确 Frobenius 梯度配对锁死 **`∇_A = 0` 而 `∇_B = s G Aᵀ ≠ 0`**，揭示为何必须把 `B` 置零而 `A` 非零初始化。
+2. **`rsLoRA`（Kalajdzievski 2023）抗高秩坍缩定理**：对正交因子适配器（`AAᵀ = σ_A² I_r, BᵀB = σ_B² I_r`），精确算出 **`‖s B A‖_F² = s² r σ_A² σ_B²`**！标准 `LoRA`（`s = α/r`）按 **`1/r → 0`** 坍缩，而 **`rsLoRA`（`s = α/√r`）严格等于 `α² σ_A² σ_B²`，对一切秩 `r ≥ 1` 完全无关**！
+3. **`DoRA`（Liu et al. 2024）幅向-方向勾股解耦**：直接复用 `A06.radNorm` 与 `A06.radNormDeriv`，在**任意实内积空间 `E`** 上证明 `doraVec(m, v) = m · v/‖v‖` 的联合 Fréchet 导数满足**严格径向-切向正交**与精确勾股定理 **`‖D(δm, δv)‖² = δm² + m² ‖D(radNorm)(v)[δv]‖²`**！
+
+### 成立前提（与审阅注记）
+- `LoRA` 与 `DoRA` 均无需额外特化（任意矩形 `(m, n, r)` / 任意内积空间 `E`, 仅 `DoRA` 需 `v ≠ 0`）。
+- `rsLoRA` 采用正交因子条件 `AAᵀ = σ_A² I_r, BᵀB = σ_B² I_r` 表述确定性精确 Frobenius 范数（与随机高斯初始化的期望标度一致）。
+
+### 极简具体例子（`lora_rslora_dora_a10_witness` 手算 + Lean 全精确验真）
+- **`m = 8, n = 8, r = 2` `LoRA`**：`rank(ΔW) ≤ 2`、`rank(δΔW) ≤ 4`、`B = 0` 下 `∇_A = 0` 且存在 `G, A` 使 `∇_B ≠ 0`！
+- **`r = 1, 16, 100` `rsLoRA` vs. `LoRA`**：`rsLoRA` 恒为 **`1`**，标准 `LoRA` 塌至 **`1, 1/16, 1/100`**（百倍坍缩）！
+- **`d = 2` `DoRA`**（`v = (3, 4), m = 2, δm = 1, δv = (-4, 3)`）：`‖doraVec‖ = 2`，径向导数 `(3/5, 4/5)` 与切向导数 `2·(-4/5, 3/5)` 严格正交，总平方范数 **`1² + 2² · 1² = 5`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A10LoRArsLoRAAndDoRA.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `lora_rank_tangent_and_init_asymmetry`、`rslora_vs_lora_scaling`、`dora_decoupling_and_pythagoras`、`lora_rslora_dora_a10_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（`rsLoRA` 正交因子表述已透明注明）。
+
