@@ -122,3 +122,4 @@ import TheoryLab.NNSubRiemannian.A21LoRASoupRoPEQKAndBlock
 import TheoryLab.NNSubRiemannian.O22MannOverRelaxAndKLSoup
 import TheoryLab.NNSubRiemannian.D21KLMirrorBrierSoupAndDamped
 import TheoryLab.NNSubRiemannian.M22LSEDualityAndEnsemble
+import TheoryLab.NNSubRiemannian.A22LSEShiftTropicalAndBlock

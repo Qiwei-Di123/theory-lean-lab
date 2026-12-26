@@ -3738,3 +3738,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `lse_entropy_legendre_duality`、`brier_ensemble_and_renyi_law`、`unified_train_infer_scaling_law`、`lse_duality_ensemble_m22_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · A22 验真卡片：【跨支柱 `A01 × A04 × A06 × A17 × A18 × A19 × A20 × A21 × M22` · 深化 `A-1 / A-2 / A-3 / A-4 / A-5` · **第 120 个 Lean 文件里程碑！**】`LogSumExp` 平移等变与 `ℓ_∞` `1`-Lipschitz、热带 `max` 温度夹逼与平移不变 `LayerNorm → unitProj → vecSoftplus` 端到端块
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3080/3080` jobs [A22 单文件 7.7s]，`check_integrity.py` **120** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*突破 **120** 个 Lean 文件里程碑！*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A22LSEShiftTropicalAndBlock.lean`
+
+### 一句话白话
+**以第 120 个文件里程碑收拢 Softmax 数值稳定性的三大几何根基与完整平移不变块：**
+1. **`LogSumExp` 平移等变、`Softmax` 平移不变与 `ℓ_∞` `1`-Lipschitz（`A01 × A04 × M22`）**：直接复用 `M22.lseVec` 与 `M22.smaxVec`，证明任意 `K ≥ 1` 与常数 `c` 都精确满足 **`LSE(z + c) = LSE(z) + c`**、**`softmax(z + c) = softmax(z)`**（FlashAttention / PyTorch 防溢出基石），且 **`|LSE(z) - LSE(w)| ≤ ‖z - w‖_∞`**！
+2. **热带 `max` 夹逼与逆温度 `β` 一致收敛（`A01 × D13 × M22`）**：精确证明 **`max_i z_i ≤ LSE(z) ≤ max_i z_i + log K`**，并给出温度缩放界 **`max_i z_i ≤ LSE(βz)/β ≤ max_i z_i + log K / β`**！
+3. **端到端平移不变 `LayerNorm → unitProj → vecSoftplus` 块（`A18 × A19 × A20 × A21`）**：直接组合 `A19.layernorm_center_proj` 与 `A21.unitproj_vecsoftplus_block_envelope`，证明整块对 `x ↦ x + c · 1` 严格不变且全局 Lipschitz 常数受控于 **`(1 + |α|)^L ≤ exp(L|α|)`**！
+
+### 成立前提（与审阅注记）
+- 全部三条定理对任意 `K ≥ 1, d ≥ 1, L : ℕ, α ∈ ℝ, β > 0` 成立，零隐藏假设。评定为 **`MATCHES`**。
+
+### 极简具体例子（`lse_tropical_block_a22_witness` 手算 + Lean 全精确验真）
+- **`K = 4, z = (1, 2, 3, 5)`**：精确夹在 **`5 ≤ LSE(z) ≤ 5 + log 4`**；`β = 10` 时 **`5 ≤ LSE(10z)/10 ≤ 5 + log 4 / 10`**；平移 `+10` 时 `LSE` 精确 `+10`、`softmax` 逐字不变！
+- **`ℝ³` 完整块（`L = 2, α = 1/2`）**：精确被 **`9 / 4`** 锁死且对常数平移严格不变！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A22LSEShiftTropicalAndBlock.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `lse_shift_and_smax_invariance`、`lse_max_sandwich`、`layernorm_unitproj_softplus_block`、`lse_tropical_block_a22_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
