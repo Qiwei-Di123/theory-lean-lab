@@ -48,6 +48,7 @@ import TheoryLab.NNSubRiemannian.D01LongTimeDynamics
 import TheoryLab.NNSubRiemannian.D02LazyRichPhaseTransition
 import TheoryLab.NNSubRiemannian.D03SphericalAlignmentAndCollapse
 import TheoryLab.NNSubRiemannian.D04LearningRateSchedulesAndStability
+import TheoryLab.NNSubRiemannian.D05GeneralizationAndChinchilla
 -- Macroscopic Effective Theory & Natural Assumptions (M)
 import TheoryLab.NNSubRiemannian.M01ModularOperatorGeometry
 import TheoryLab.NNSubRiemannian.M02RepresentationClosure
