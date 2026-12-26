@@ -2178,3 +2178,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `multimode_ntk_uniform_trajectory_error`、`splitDiagCov_excessRisk_eq`、`grokking_continuous_two_timescale_window`、`grokking_discrete_adamw_separation`、`grokking_ntk_d07_witness`。
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`multimode_ntk_uniform_trajectory_error` 为 `MATCHES`，Grokking 范围边界已如实披露）。
+
+---
+
+## 2026-12-26 · M08 验真卡片：【跨支柱 `M04 × M06 × D05 × D04` · 深化 `M-4 / M-5`】多轮数据复用饱和律与 ICL 线性注意力的 Meta-GD 可学性
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**6 条公开定理 + 2 条辅助引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本地真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `2514/2514` jobs [M08 单文件 22s]，`check_integrity.py` **63** 文件通过，`#print axioms` 全部 **6/6** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*注：GitHub Actions 持续 `runner_id: 0` 分配故障，沿用本机真实 Lean 4 校验*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M08MultiEpochAndICLMetaGD.lean`
+
+### 一句话白话
+**把能力矩阵里 `M-4` 和 `M-5` 注明的两块真实缺口一次性补齐（分别对应 Muennighoff et al. 2023 数据受限扩展律 与 Ahn/von Oswald/Zhang 2023 ICL 优化动力学）：**
+1. **多轮数据复用饱和律与 Chinchilla 损失下界（`multiEpoch_effData_properties`, `data_constrained_chinchilla_saturation`）**：重复训练 `R = T/D ≥ 1` 轮时，有效新数据量 `D_eff = D + R_d D (1 - e^{-(R-1)/R_d})` 满足 `R = 1` 精确退回 `D`、边际收益指数衰减 `D e^{-(R-1)/R_d}`、总上限被死死锁在 **`(1 + R_d) D`**；代入 Chinchilla 损失后，无论重复多少轮、`N` 多大，损失都严格高于 **`B ((1 + R_d) D)^{-(b-1)/a} > 0`**！
+2. **1 层线性注意力 ICL 的全局 Meta-GD 可学性（`iclMetaLoss_quadratic_expansion`, `icl_meta_gd_pl_smooth_convergence`, `icl_meta_precond_onestep_exact`）**：从 `M06` 的最优表达 `P* = C_T M⁻¹` 进一步证明**梯度下降本身能学出来**！对任意维对称正定协方差 `M`（特征值 `∈ [μ, L]`）与任意目标 `C_T`，二次元损失 `L_meta(P) = ½ ‖P M - C_T‖_F²` 精确满足全局 PL 不等式 **`2 μ² L_meta ≤ ‖∇L_meta‖_F²`** 与 `L²`-光滑性；在 `0 < η ≤ 1/L²` 下按 **`(1 - η μ²)^{2n}`** 全局几何收敛至 `0` 且 `‖P_n - P*‖_F² → 0`（受制于 `1 - 1/κ²` 慢速），而右乘 `M⁻¹` 的预处理牛顿步 **1 步精确归零**！
+
+### 成立前提（以及透明披露的范围边界）
+1. 第一部分（多轮数据复用饱和与 Chinchilla 下界）为完全 **`MATCHES`**。
+2. 第二部分在 1 层线性注意力的总体协方差二次元损失 `½ ‖P M - C_T‖_F²` 上形式化（不含多层耦合注意力及有限样本 prompt 噪声）；`icl_meta_precond_onestep_exact` 假设显式逆 `M_inv * M = 1`（由 `Matrix.mul_eq_one_comm` 自动推出 `M * M_inv = 1`）。
+
+### 极简具体例子（`multiEpoch_iclMetaGD_m08_witness` 手算 + Lean 全精确验真）
+- **Muennighoff 饱和**（`D = 1000, R_d = 4, A = B = 1, a = 1, b = 2, N = 1000`）：`R = 1` 时 `D_eff = 1000`；`R = 5` 时 `D_eff = 5000 - 4000/e ∈ (3500, 3600)`；无论 `R` 多大，`D_eff < 5000` 且损失严格 **`> 1/5000`**！
+- **各向异性 `2×2` ICL Meta-GD**（`M = diag(1, 10), κ = 10, η = 1/100, C_T = I₂, P₀ = diag(0, 1/10)`）：单步损失从 `1/2` 精确降至 **`9801/20000`**，收缩率精确达到 **`(99/100)² = (1 - 1/κ²)²`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M08MultiEpochAndICLMetaGD.lean` **6 条公开定理 + 2 条辅助引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `multiEpoch_effData_properties`、`data_constrained_chinchilla_saturation`、`iclMetaLoss_quadratic_expansion`、`icl_meta_gd_pl_smooth_convergence`、`icl_meta_precond_onestep_exact`、`multiEpoch_iclMetaGD_m08_witness`（及 `frobNormSq_mul_orth_right`、`frobNormSq_mul_diagonal`）。
+- **Kernel 公理核查**：全部 **6/6** 公开定理逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`M-4` 完全补齐，1 层线性注意力 Meta-GD 总体损失边界如实披露）。

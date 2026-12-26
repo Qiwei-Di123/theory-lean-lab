@@ -65,3 +65,4 @@ import TheoryLab.NNSubRiemannian.M04StructuredDataScalingLaws
 import TheoryLab.NNSubRiemannian.M05NonlinearRepClosure
 import TheoryLab.NNSubRiemannian.M06InContextAndHierarchy
 import TheoryLab.NNSubRiemannian.M07HighDimTwoTimescale
+import TheoryLab.NNSubRiemannian.M08MultiEpochAndICLMetaGD
