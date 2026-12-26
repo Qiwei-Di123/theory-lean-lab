@@ -139,7 +139,7 @@ lemma hasDerivAt_iclEmpiricalLoss_line {d n : ℕ}
       iclGrad x y w ⬝ᵥ v := by
     by_cases hn : (n : ℝ) = 0
     · have hn0 : n = 0 := Nat.cast_eq_zero.mp hn
-      subst hn0; simp [iclGrad]
+      subst hn0; simp [iclGrad, dotProduct]
     · simp only [iclGrad, dotProduct]
       rw [Finset.mul_sum]
       calc ∑ i : Fin n, (2 * (n : ℝ))⁻¹ * (2 * (w ⬝ᵥ x i - y i) * ∑ j : Fin d, v j * x i j)
@@ -250,7 +250,7 @@ theorem stacked_linear_attention_eq_k_step_precond_gd {d n : ℕ}
                     refine Finset.sum_congr rfl fun a _ => ?_
                     rw [Finset.sum_mul, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_neg_distrib]
                     refine Finset.sum_congr rfl fun b _ => by ring
-                  rw [this, Finset.sum_neg_distrib]
+                  rw [this, Finset.sum_neg_distrib, ← Finset.mul_sum]
         dsimp only [iclPrecondGD]
         rw [sub_dotProduct, hgrad_dot]; ring
       ext t c
@@ -387,7 +387,7 @@ private lemma trace_pd_conj_nonneg_and_eq_zero {d : ℕ}
       calc v ⬝ᵥ (SigmaM *ᵥ v)
           = v ⬝ᵥ ((U * Matrix.diagonal σ * Uᵀ) *ᵥ v) := by rw [hspec]
         _ = v ⬝ᵥ (U *ᵥ (Matrix.diagonal σ *ᵥ (Uᵀ *ᵥ v))) := by
-              rw [Matrix.mul_assoc, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+              rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
         _ = (Uᵀ *ᵥ v) ⬝ᵥ (Matrix.diagonal σ *ᵥ (Uᵀ *ᵥ v)) := by
               have hv : v ᵥ* U = Uᵀ *ᵥ v := by
                 ext j; simp [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
@@ -506,7 +506,10 @@ theorem icl_optimal_preconditioner_general {d : ℕ}
         P * M * Pᵀ - P * M * Pstarᵀ - Pstar * M * Pᵀ + Pstar * M * Pstarᵀ := by
       simp only [Matrix.transpose_sub, Matrix.sub_mul, Matrix.mul_sub]
       abel
-    rw [hexp, hPM, Matrix.mul_assoc P M Pstarᵀ, hMPT]
+    have hCPeq : Cᵀ * Pstarᵀ = Pstar * C := by
+      dsimp only [Pstar]
+      rw [Matrix.transpose_mul, Matrix.transpose_transpose, hMinvSym, Matrix.mul_assoc]
+    rw [hexp, hPM, Matrix.mul_assoc P M Pstarᵀ, hMPT, hCPeq]
     abel
   refine ⟨hpyth, hRstar, ?_, ?_⟩
   · intro P
@@ -672,8 +675,8 @@ lemma exists_kurtosis3_design_ensemble :
   refine ⟨![1 / 6, 2 / 3, 1 / 6], ![-Real.sqrt 3, 0, Real.sqrt 3], ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro i; fin_cases i <;> norm_num
   · simp [Fin.sum_univ_three]; norm_num
-  · simp [Fin.sum_univ_three]; ring
-  · simp [Fin.sum_univ_three, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
+  · simp [Fin.sum_univ_three]
+  · simp [Fin.sum_univ_three, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]; norm_num
   · simp [Fin.sum_univ_three]; ring
   · simp [Fin.sum_univ_three]
     have h4 : Real.sqrt 3 ^ 4 = 9 := by
@@ -796,9 +799,9 @@ theorem linear_orthogonal_to_compositional_parity {d : ℕ} {S : Finset (Fin d)}
     intro a f; simp [cubeMean, ← Finset.mul_sum]; ring
   have hsingle : ∀ i : Fin d, walshChi {i} = fun x => boolSign (x i) := by
     intro i; ext x; simp [walshChi]
-  have hsum_mean : ∀ {ι : Type*} (s : Finset ι) (f : ι → (Fin d → Bool) → ℝ),
+  have hsum_mean : ∀ (s : Finset (Fin d)) (f : Fin d → (Fin d → Bool) → ℝ),
       cubeMean (fun x => ∑ k ∈ s, f k x) = ∑ k ∈ s, cubeMean (f k) := by
-    intro ι s f
+    intro s f
     simp only [cubeMean, Finset.mul_sum]
     exact Finset.sum_comm
   -- Orthogonality of χ_S against 1 and every x_i
@@ -844,10 +847,22 @@ theorem linear_orthogonal_to_compositional_parity {d : ℕ} {S : Finset (Fin d)}
           2 * (c * ∑ i : Fin d, w i * boolSign (x i)) +
           (∑ i : Fin d, w i * boolSign (x i)) ^ 2 := by ring
       _ = _ := by rw [hmid, hsq]
+  have ht3 : cubeMean (fun x => ∑ i : Fin d, w i * (walshChi S x * boolSign (x i))) = 0 := by
+    rw [hsum_mean]
+    exact Finset.sum_eq_zero fun i _ => by rw [hmean_mul, hS_xi i, mul_zero]
+  have ht5 : cubeMean (fun x => ∑ i : Fin d, w i * boolSign (x i)) = 0 := by
+    rw [hsum_mean]
+    exact Finset.sum_eq_zero fun i _ => by rw [hmean_mul, h1_xi i, mul_zero]
+  have ht6 : cubeMean (fun x => ∑ i : Fin d, ∑ j : Fin d,
+      (w i * w j) * (boolSign (x i) * boolSign (x j))) = ∑ i : Fin d, (w i) ^ 2 := by
+    rw [hsum_mean]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [hsum_mean]
+    simp_rw [hmean_mul, hxi_xj i]
+    simp [sq]
   simp_rw [hexp]
-  simp only [hmean_lin, hmean_sub, hS_sq, hmean_mul, hS_1, hsum_mean, hmean_const,
-    hS_xi, h1_xi, hxi_xj, mul_zero, Finset.sum_const_zero, mul_ite, mul_one,
-    Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, sq]
+  rw [hmean_lin, hmean_lin, hmean_lin, hmean_sub, hmean_sub,
+    hS_sq, hmean_mul, hmean_mul, hS_1, hmean_mul, ht3, hmean_const, hmean_mul, hmean_mul, ht5, ht6]
   ring
 
 /-- **M06 Theorem 4 (`M-5` Universal Kernel / Random-Feature Rank Lower Bound)**:

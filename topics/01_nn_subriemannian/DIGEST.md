@@ -61,6 +61,7 @@
 | **M05** | 【跨支柱 `M02 × A02`】非线性表示空间 Gram 封闭残差（`σ''` 主导）与广义 NFA/AGOP 主恒等式 | 🟢 已验真 | `MINOR_DIFF` | `M05NonlinearRepClosure.lean` |
 | **D05** | 【跨支柱 `D × M04`】最小范数插值、Bartlett (2020) 良性过拟合与 Chinchilla `(N*, T*)` 算力最优前沿 | 🟢 已验真 | `MINOR_DIFF` | `D05GeneralizationAndChinchilla.lean` |
 | **O05** | 【支柱 3 · `O-3`+`O-4`】分块异质曲率 `κ` 二分法（SignSGD/Adam vs. GD）与 Mini-Batch 临界批大小 `B_crit` 帕累托定律 | 🟢 已验真 | `MINOR_DIFF` | `O05AdaptiveAndCriticalBatch.lean` |
+| **M06** | 【跨支柱 `M × D` · 填补 `M-5`】`k` 层线性/Softmax 注意力等价预条件上下文 GD、最优白化矩阵 `P*` 与指数级组合深度分离 | 🟢 已验真 | `MINOR_DIFF` | `M06InContextAndHierarchy.lean` |
 
 ---
 
@@ -1881,4 +1882,34 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 定理：`blockGD_iterate`、`block_gd_kappa_lower_bound`、`elemSign_mul_pos`、`block_sign_and_adam_kappa_independent`、`minibatch_variance_scaling`、`critical_batch_size_and_pareto_law`、`hessian_critical_batch_size`、`adaptiveAndCriticalBatch_o05_witnesses`。
 - **Kernel 公理核查**：CI run `51887445555` / job `160420793777` 全库 `941` 条定理/引理（访问 `49441` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；`O05` 全部 `8/8` 条公开定理/引理逐字确认干净。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（所有核心高维定理与量化见证均 100% 锁死，四处边界透明披露：(a) 块对角可分二次型且 $\kappa > 2$；(b) `blockIdealAdam` 用精确曲率神谕 $P_b = \lambda_b$，搭配无神谕 `blockSignSGD`；(c) 有限离散加权噪声系综而非 `MeasureTheory`；(d) $L$-光滑一步下降及线性化步数代理 $S(B) = D_0/\Delta^*(B)$）。
+
+---
+
+## 2026-12-26 · M06 验真卡片：【跨支柱 `M × D` · 填补 `M-5`】`k` 层注意力等价预条件上下文 GD、最优白化矩阵 `P*` 与指数级组合深度分离
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**11 条公开定理/引理，0 `sorry`、0 错误、0 自定义公理、仅 2 条无害 `<;>` 风格提示**；**本地真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `2511/2511` jobs [M06 单文件 19s]，`check_integrity.py` **56** 文件通过，`#print axioms` 全部 **11/11** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*注：GitHub Actions 在 `51895301336` 后出现 `runner_id: 0 / steps: []` 瞬时分配失败，已切换至本机完整 Lean 4 + Mathlib4 缓存真编译验真*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M06InContextAndHierarchy.lean`
+
+### 一句话白话
+**一次性把「大模型为什么能做上下文学习（ICL）」和「深层网络为什么比固定核/浅层模型指数级强」两条核心理论焊死在 Lean 里：**
+1. **`k` 层线性注意力 = 精确 `k` 步预条件上下文梯度下降（von Oswald et al. 2023 + Softmax 小温度极限）**：把提示词写成 `n` 个样本 `(x_i, y_i)` 加查询 `(x_q, 0)`，结构化权重 `W_Q = diag(Q, 0), W_K = diag(K, 0), W_V = diag(0, -1)` 叠 `k` 层后，**严格等价于**在上下文 MSE 损失上用预条件矩阵 `P = Qᵀ K` 从零初始化跑 `k` 步梯度下降，并在查询标签槽精确吐出 `-(w_kᵀ x_q)`（所有特征坐标分毫不差保留！）；同时证出小温度 `β → 0` 时，Softmax 注意力的一阶导数精确等于**中心化 1 步线性上下文 GD**！
+2. **各向异性任务协方差下的唯一最优预条件矩阵 `P* = Cᵀ M⁻¹`（Ahn et al. 2023 / Mahankali et al. 2024）**：对任意正定 `Σ, M`，通过精确勾股配方锁死 `P* = Cᵀ M⁻¹` 是全局唯一最优解（**且左乘的 `Σ` 奇迹般完全约掉！**）；在各向异性高斯矩 `Σ = diag(λ), Σ_w = diag(τ)` 下闭式算出 `p*_j(n) = n τ_j / ((n+1) λ_j τ_j + ∑ λ_k τ_k + σ²)`，当 `n → ∞` 时**精确收敛到牛顿白化矩阵 `Σ⁻¹`**！
+3. **指数级组合深度分离（Walsh-Fourier 正交下界 vs. 宽度 `≤ d` 的两层 ReLU）**：在超立方体 `{-1, +1}^d` 上，任何 `|S| ≥ 2` 的奇偶校验 `χ_S` 都与一切仿射函数严格正交（MSE `= 1 + c² + ‖w‖² ≥ 1`）；用 `E07.real_symm_spectral` + Bessel 不等式证明：**宇宙中任何固定的 `r` 维核/随机特征/冻结 NTK 映射 `φ`** 都满足 `∑_{S∈ℐ} E[(χ_S - W_S·φ)²] ≥ |ℐ| - r`（想在全部 `2^d` 个奇偶任务上做到平均 MSE `≤ 1/2`，特征维数至少要 **`r ≥ 2^{d-1}`**！）；而一个**仅含 `|S| ≤ d` 个隐藏神经元的标准两层 ReLU MLP** 却能在全部 `2^d` 个输入点上实现**精确 `0` 误差**！
+
+### 成立前提（以及被 Lean 显式核查的条件）
+1. **上下文 GD 等价性**：`stacked_linear_attention_eq_k_step_precond_gd` 对任意 `d, n, k : ℕ` 与任意矩阵 `Q, K`（不要求对称或可逆）恒成立；`hasDerivAt_iclEmpiricalLoss_line` 校验 `iclGrad` 确为真实梯度；`softmax_attn_deriv_zero_eq_centered_icl_gd` 要求 `n ≥ 1`。
+2. **最优预条件矩阵 `P*`**：`icl_optimal_preconditioner_general` 要求 `Σ, M` 对称正定且 `M` 有双边逆；`icl_anisotropic_gaussian_preconditioner` 直接接收高斯 2/4 阶矩结构 `C = Σ Σ_w` 与 `M = ((n+1)/n) Σ Σ_w Σ + ((tr(Σ Σ_w) + σ²)/n) Σ`（未用 `MeasureTheory` 积分连续高斯密度；`exists_kurtosis3_design_ensemble` 用 3 点 Gauss-Hermite 分布 `{-√3, 0, +√3}` 权重 `(1/6, 2/3, 1/6)` 证明峰度为 3 非空！）。
+3. **指数级深度分离**：`kernel_rank_lower_bound_walsh` 对任意 `d, r`、任意特征映射 `φ`、任意读出矩阵 `W` 无条件成立；`two_layer_relu_exact_parity` 是**构造性表达能力分离**（给出显式宽 `≤ d` 的两层 ReLU 权重实现零误差，不涉及梯度下降可学习性/样本复杂度证明）。
+
+### 极简具体例子（`iclAndHierarchy_m06_witnesses` 手算 + Lean 全精确验真）
+1. **非对角非对称 2 步线性注意力 (`d=2, n=2`)**：取 `Q = [[1,1],[0,1]], K = [[1,0],[1,1]]`（故 `P = Qᵀ K = [[1,0],[2,1]]`），样本 `(1,0)↦1, (0,1)↦1`，查询 `(1,1)`。第 1 步 `w₁ = (1/2, 3/2)`，第 2 步 `w₂ = (3/4, 7/4)`，注意力最终槽位精确吐出 **`-5/2 = -(w₂ · (1,1))`**！
+2. **各向异性协方差 `Σ = diag(100, 1), Σ_w = I₂`（`n → ∞`）**：最优预条件注意力 `P* = Σ⁻¹ = diag(1/100, 1)` 风险精确为 **`0`**；而**任何**标量步长无预条件 GD `P = η I₂` 的风险都卡在 **`≥ 980100/1000001 ≈ 0.98`**！
+3. **`d = 6`（`2⁶ = 64` 个奇偶目标）指数分离**：任何固定 `r ≤ 31` 维核/随机特征模型的平均 MSE 必 **`> 1/2`**；而宽度仅 **`≤ 6`** 的标准两层 ReLU 网络在全部 64 个输入点上对每个目标精确为 **`0`** 误差！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M06InContextAndHierarchy.lean` **11 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `hasDerivAt_iclEmpiricalLoss_line`、`stacked_linear_attention_eq_k_step_precond_gd`、`softmax_attn_deriv_zero_eq_centered_icl_gd`、`icl_optimal_preconditioner_general`、`icl_anisotropic_gaussian_preconditioner`、`exists_kurtosis3_design_ensemble`、`walshChi_orthonormal`、`linear_orthogonal_to_compositional_parity`、`kernel_rank_lower_bound_walsh`、`two_layer_relu_exact_parity`、`iclAndHierarchy_m06_witnesses`。
+- **Kernel 公理核查**：全部 **11/11** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`k` 层堆叠与 Softmax 极限甚至强于原单层表述；三处范围透明披露：(a) 高斯 2/4 阶矩显式作为前提并附 3 点 Gauss-Hermite 非空见证；(b) ReLU 分离为表达能力构造证明而非 GD 可学习性；(c) 2 条无害 `<;>` 风格提示）。
+
 
