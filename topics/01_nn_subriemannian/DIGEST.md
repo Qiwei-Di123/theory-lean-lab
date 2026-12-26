@@ -2081,3 +2081,37 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `hilbert_adiabatic_trapping_tube`、`hilbert_tikhonov_shadowing_bound`、`perturbed_coercive_trapping_tube`、`matrix_imbalance_trapping_tube`、`twoTimescale_highdim_m07_witness`。
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（仅一处范围透明披露：`matrix_imbalance_trapping_tube` 以摄动残差 `‖Ċ + 2λC‖_F ≤ εB` 形式表述，其余核心定理为完整高维/非对称/非线性升级）。
+
+---
+
+## 2026-12-26 · D06 验真卡片：【跨支柱 `D01 × D02` · 升级 `D-1`】多模态阶梯学习、顺序平台期分离与多模态 Rich-vs-Lazy 相变
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理 + 1 个定义，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本地真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `2706/2706` jobs [D06 单文件 14s]，`check_integrity.py` **60** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*注：沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D06MultiModeStaircaseAndRichLazy.lean`
+
+### 一句话白话
+**把 `D01`（单模态鞍点逃逸）和 `D02`（单模态 Lazy-vs-Rich 相变）同时升级到任意有限秩 `r` 的多奇异值系统，并当场用 Lean 抓住了一个阶梯平台边界的交叉项笔误：**
+1. **多模态全局 Logistic 损失衰减与阶梯平台（`multimode_logistic_loss_global`, `multimode_staircase_plateau_separation`）**：任意秩 `r`、任意 `0 < ε_k < σ_k` 下，总平方损失 `L(t) = ½ ∑_k (σ_k - y_k(t))²` 满足精确耗散 `L'(t) = -2 ∑_k y_k(t)(σ_k - y_k(t))² ≤ 0` 并全局收敛至 `0`；只要两个奇异值拉开 `σ_i ≥ 4 σ_j` 且初始尺度 `ε ≤ σ_j² / (σ_i + 2 σ_j)`，在强模态两倍半高时间 `t_mid = log((σ_i - ε)/ε) / σ_i` 处，强模态 `i` 已经精确爬到 **`σ_i - ε`**（近乎收敛！），而弱模态 `j` 依然被死死压在 **`< σ_j / 2`** 以下（顺序平台阶梯）。
+2. **多模态全局 Rich-vs-Lazy 相变（`multimode_lazyRich_separation`）**：对任意 `r ≥ 1` 与逐模态失衡度 `α_k`：
+   - **Lazy（`α_k ≥ α_min`）**：聚合相对 NTK 漂移 `< 2 (∑ σ_k²) / α_min⁴`，聚合参数总位移 `< (2 / α_min²) ∑ σ_k²`；
+   - **Rich（`α_k ≤ α_max`）**：聚合绝对 NTK 增长 `> 2 ∑ σ_k - r α_max²`，且终端权重平方和夹逼于精确核范数 **`2 ∑ σ_k < ∑ (w_{1,k}*² + w_{2,k}*²) < 2 ∑ σ_k + r α_max²`**！
+
+### 成立前提（以及被 Lean 抓出的隐藏 Bug 与审计说明）
+1. **Lean 现场抓虫**：早期草案写的是 `ε ≤ σ_j² / σ_i`，Lean 编译报错直接戳穿：在边界 `ε = σ_j² / σ_i` 处（如 `σ_i = 4, σ_j = 1, ε = 1/4`），`(σ_j - ε)² = 9/16 < 15/16 = ε(σ_i - ε)` **不成立**！补入交叉项 `-2 ε σ_j` 后得到精确充分条件 **`ε ≤ σ_j² / (σ_i + 2 σ_j)`**；同时 `y_i(t_mid)` 验证为精确等式 **`σ_i - ε`**（而非不等式）。
+2. **范围透明度说明（`MINOR_DIFF`）**：
+   - (a) 当前定理覆盖任意有限秩 `r` 的对角化解耦正交模态（2 层矩阵分解），未在同一文件内耦合非线性激活多神经元特征涌现（`A02` 交叉项）；
+   - (b) 单模态 `D02` 中的全局一致时间 NTK 轨迹误差与 `D01` 的深度 `L` 排序未在 `D06` 中重复打包为聚合定理；
+   - (c) `multimode_staircase_plateau_separation` 显式保留了 `hε_half : ε < σ_j / 2`（实际可由 `hgap` + `hε_small` 推出）。
+
+### 极简具体例子（`multimode_staircase_d06_witness` 手算 + Lean 全精确验真）
+- **秩 `r = 2` 奇异值 `σ = (4, 1)`，小初始化 `ε = 1/100`**（`1/100 ≤ 1/6 = 1/(4 + 2)`）：
+  - 在 `t_mid = log(399)/4` 时，强模态精确达到 **`3.99`（`399/100`）**，弱模态仍严格 **`< 0.5`**！
+- **同组目标 `σ = (4, 1)` 的 Lazy vs. Rich**：
+  - Lazy（`α = (10, 10)`）：相对 NTK 漂移 **`< 34/10000 = 0.0034`**；
+  - Rich（`α = (1/10, 1/10)`）：绝对 NTK 增长 **`> 998/100 = 9.98`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D06MultiModeStaircaseAndRichLazy.lean` **4 条公开定理 + 1 个定义**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `multiModeLoss`、`multimode_logistic_loss_global`、`multimode_staircase_plateau_separation`、`multimode_lazyRich_separation`、`multimode_staircase_d06_witness`。
+- **Kernel 公理核查**：全部 **4/4** 公开定理逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（Lean 抓出并修复 `ε ≤ σ_j²/(σ_i + 2σ_j)` 真实边界 Bug，三处范围透明披露如上）。
