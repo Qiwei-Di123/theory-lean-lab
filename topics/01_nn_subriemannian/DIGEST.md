@@ -2816,3 +2816,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `polyak_ruppert_variance_law`、`adam_scale_invariance_and_damping`、`armijo_backtracking_termination`、`polyak_adam_armijo_o14_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · D13 验真卡片：【跨支柱 `D01 × D04 × A01 × A04 × M13` · 深化 `D-2 / D-3 / D-4`】`DPO` 最优 Gibbs 策略与配分函数抵消、Softmax 温度极限与 Bregman 三点恒等式
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3057/3057` jobs [D13 单文件 6.8s]，`check_integrity.py` **87** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D13DPOBregmanAndTemperature.lean`
+
+### 一句话白话
+**把后训练对齐（`DPO`）、采样温度校准与镜像下降几何的核心三恒等式一次锁死：**
+1. **`DPO` 最优 Gibbs 策略与 `Z` 精确抵消（Rafailov et al. 2023）**：在任意有限动作集 `Fin K` 上，KL 正则 RLHF 目标 `J(π) = ∑ π_i r_i - β KL(π ‖ π_ref)` 的唯一全局最大点为 **`π*_i = π_ref_i e^{r_i/β} / Z`**，任意正策略的次优差距精确等于 **`J(π*) - J(π) = β KL(π ‖ π*) ≥ 0`**（取等充要条件 `π = π*`！）；且成对奖励差中**配分函数 `Z` 精确抵消**：**`r_w - r_l = β (log(π*_w/π_ref_w) - log(π*_l/π_ref_l))`**！
+2. **Softmax 温度缩放保序与双端极限（`A01 × A04`）**：对任意 `τ > 0` 严格保序 `z_i < z_j ↔ p_i(τ) < p_j(τ)`；低温 **`τ → 0⁺`** 时次优比 `p_j(τ)/p_i(τ) → 0`（Winner-Take-All）；高温 **`τ → +∞`** 时全员坍缩至均匀分布 **`1/K`**！
+3. **Bregman 散度三点恒等式（`C06 × E06 × O02`）**：在任意实内积空间 `E` 上恒有 **`D_ψ(x, y) + D_ψ(y, z) - D_ψ(x, z) = ⟪g(z) - g(y), x - y⟫`**；取 `ψ(x) = ‖x‖²/2` 时精确退化为欧氏余弦定理！
+
+### 成立前提（与审阅注记）
+- `DPO` 证明覆盖任意正参考策略 `π_ref i > 0` 与任意 `β > 0`，基于纯初等 `log t ≤ t - 1` 不等式，无额外隐藏假设。
+
+### 极简具体例子（`dpo_temp_bregman_d13_witness` 手算 + Lean 全精确验真）
+- **2 动作 `DPO`**（`π_ref = (1/2, 1/2), r = (log 3, 0), β = 1`）：配分函数 **`Z = 2`**，最优策略 **`π* = (3/4, 1/4)`**，严格优于参考策略 `J(π_ref) < J(π*)`！
+- **温度 `z = (2, 0)`**：`τ = 1` 时权重比 **`e^{-2}`**，`τ = 2` 时放宽至 **`e^{-1}`**！
+- **Bregman 三点**（`ψ(u) = u²/2, (x, y, z) = (3, 1, 0)`）：`2 + 1/2 - 9/2 =` **`-2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D13DPOBregmanAndTemperature.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `dpo_optimal_policy_and_loss`、`softmax_temperature_bounds`、`bregman_three_point_identity`、`dpo_temp_bregman_d13_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
