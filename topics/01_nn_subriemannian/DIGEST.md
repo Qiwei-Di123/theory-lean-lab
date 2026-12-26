@@ -2478,3 +2478,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`4/3` 精确渐近极限已透明纠偏）。
 
+---
+
+## 2026-12-26 · D10 验真卡片：【跨支柱 `D04 × D09 × O03 × O06` · 深化 `D-3 / D-5`】离散 `OU` 涨落耗散律、有限步长锐度排斥与高低学习率盆地选择二分
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**5 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3110/3110` jobs [D10 单文件 5.9s]，`check_integrity.py` **74** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D10OUFluctuationDissipation.lean`
+
+### 一句话白话
+**直接复用 `D09.uncorrelated_linear_var` 冲破 `α ≤ 1` 限制，打通整个稳定窗口 `0 < ηλ < 2`（含振荡 EoS 区 `1 < ηλ < 2`！）：**
+1. **离散 `OU` 精确 MSE 与连续极限 Gibbs 均分律**：证明 **`E[x_k²] = (1-ηλ)^{2k} x₀² + (ησ²/(λ(2-ηλ)))(1-(1-ηλ)^{2k})`**，平稳能量 **`E[(1/2)λ x_∞²] = ησ²/(2(2-ηλ))`**；在 `η → 0⁺` 连续极限下 **`E[L_∞]/η → σ²/4`**，与曲率 `λ` 完全无关（严格涨落-耗散定理！）。
+2. **有限步长锐度排斥与 EoS 爆温**：只要 `η > 0, σ² > 0`，`λ₁ < λ₂ < 2/η` 严格推出 **`E[L_∞(λ₁)] < E[L_∞(λ₂)]`**，且 `λ → (2/η)⁻` 时能量按 `(2 - ηλ)⁻¹ → +∞` 爆炸！
+3. **高学习率盆地选择二分与谱混合排序**：当 `η λ_flat < 2 ≤ η λ_sharp` 时，平坦盆地几何收缩 `|1 - η λ_flat| < 1`，尖锐盆地被踢出（`η λ_sharp > 2` 时按指数发散至 `+∞`！）。
+
+### 成立前提（与审阅注记）
+- 直接复用 `D09.uncorrelated_linear_var` 覆盖完整 `0 < ηλ < 2` 区间（有限加权概率系综 `∑ p = 1`、零均值互不相关同方差噪声）。
+
+### 极简具体例子（`ou_sharpness_d10_witness` 手算 + Lean 全精确验真）
+- **`η = 0.1, σ² = 2, λ_flat = 1, λ_sharp = 15`**：平坦模态平稳能量 **`1/19`**，锐模态（接近 EoS `ηλ = 1.5`）平稳能量 **`1/5`**——锐方向严格热 **`19/5 = 3.8×`**！
+- **`η_high = 0.2`**：平坦模态按 **`|1 - 0.2| = 4/5 < 1`** 稳稳收缩，锐模态 **`|1 - 3| = 2 > 1`** 按 **`2^k → +∞`** 爆炸！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D10OUFluctuationDissipation.lean` **5 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `ouIter_eq_sum`、`ou_mse_and_stationary_energy`、`ou_gibbs_equipartition_limit`、`ou_sharpness_repulsion_and_basin_dichotomy`、`ou_sharpness_d10_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
+
