@@ -2952,3 +2952,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `linear_cooldown_variance_law`、`spectral_bias_time_ratio`、`model_soup_diversity_gain`、`cooldown_spectral_soup_d14_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · M15 验真卡片：【跨支柱 `M04 × M12 × M13 × A04 × A09` · 深化 `M-4 / M-5`】`Speculative Decoding` 加速律、`Roofline` 临界批大小 `B*` 与困惑度误差界
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3057/3057` jobs [M15 单文件 5.2s]，`check_integrity.py` **91** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*完成第 6 轮完整 `A → O → D → M` 闭环！沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M15SpecRooflinePPL.lean`
+
+### 一句话白话
+**把大模型推理部署与评测里最常用的三条宏观定量律一次锁死：**
+1. **`Speculative Decoding` 精确加速比（`M13 × M04`）**：草稿模型每步接受率 `α ∈ [0, 1)`、草稿长度 `γ`、相对耗时比 `c > 0` 时，单次验证期望输出 token 数精确等于 **`(1 - α^{γ+1}) / (1 - α)`**（锁死在 `[1, min(γ+1, 1/(1-α))]`，`α > 0` 时严格小于 `1/(1-α)`）；加速比 `> 1` 当且仅当 `γc + 1 < E`——特别是 **`γ = 1` 时精确简化为“接受率高于耗时比：`c < α`”**！
+2. **`Roofline` 访存/算力切换临界批大小 `B*`（`M12 × A12`）**：硬件峰值算力 `F`、带宽 `W`、每字节算力斜率 `c_ops` 唯一锁死拐点 **`B* = F / (W c_ops)`**：`B ≤ B*` 时严格访存受限、算力利用率精确为 **`B / B*`**；`B ≥ B*` 时完全算力饱和、吞吐锁死在峰值 **`F`**！
+3. **困惑度 `Perplexity = exp(CE)` 恒等式与误判界（`A04 × M04 × M14`）**：严格单调、`1 + ce ≤ perplexity(ce)`、均交叉熵对应**几何平均困惑度**、均匀词表 `perplexity(log K) = K`、单 token 倒数 **`perplexity(-log p) = 1/p`**，以及错判误差代理 **`1 - p ≤ -log p`**！
+
+### 成立前提（与审阅注记）
+- 编译前已主动修正 `α = 0` 边界（此时 `E = 1 = 1/(1-0)`，故通用区间用 `≤ 1/(1-α)`，严格 `<` 仅在 `0 < α` 下成立）。与猜想陈述逐项吻合，评定为 **`MATCHES`**。
+
+### 极简具体例子（`spec_roofline_ppl_m15_witness` 手算 + Lean 全精确验真）
+- **投机解码**：`α = 4/5, γ = 4, c = 1/10` → 期望吐 **`2101/625 ≈ 3.36`** token，加速比 **`2101/875 ≈ 2.401 > 2.4×`**；`γ = 1, α = 1/2, c = 1/4` → **`6/5 = 1.2× > 1`**！
+- **H100 尺度 `Roofline`（`F = 990, W = 3, c_ops = 2`）**：临界批大小 **`B* = 165`**，`B = 1` 解码利用率仅 **`1/165 < 0.7%`**！
+- **困惑度**：`K = 32000` 均匀词表精确 **`32000`**；`p = 1/2` 精确 **`2`** 且 **`1/2 ≤ log 2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M15SpecRooflinePPL.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `speculative_decoding_speedup_law`、`roofline_crossover_batch`、`perplexity_and_error_bounds`、`spec_roofline_ppl_m15_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
