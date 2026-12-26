@@ -1,7 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Data.Matrix.Block
-import Mathlib.Data.SymmDiff
 import TheoryLab.NNSubRiemannian.E07OptimizerEquilibrium
 
 /-!
@@ -682,11 +681,10 @@ private lemma boolSign_sq (b : Bool) : boolSign b * boolSign b = 1 := by
   cases b <;> simp [boolSign]
 
 private lemma walshChi_mul_eq_symmDiff {d : ℕ} (S T : Finset (Fin d)) (x : Fin d → Bool) :
-    walshChi S x * walshChi T x = walshChi (symmDiff S T) x := by
+    walshChi S x * walshChi T x = walshChi ((S \ T) ∪ (T \ S)) x := by
   unfold walshChi
   have hdisj : Disjoint (S \ T) (T \ S) := disjoint_sdiff_sdiff
-  have hsd : symmDiff S T = (S \ T) ∪ (T \ S) := Finset.symmDiff_def S T
-  rw [hsd, Finset.prod_union hdisj]
+  rw [Finset.prod_union hdisj]
   have hS : ∏ i ∈ S, boolSign (x i) =
       (∏ i ∈ S \ T, boolSign (x i)) * (∏ i ∈ S ∩ T, boolSign (x i)) := by
     rw [← Finset.prod_union Finset.disjoint_sdiff_inter, Finset.sdiff_union_inter]
@@ -738,16 +736,18 @@ theorem walshChi_orthonormal {d : ℕ} (S T : Finset (Fin d)) :
   simp_rw [walshChi_mul_eq_symmDiff]
   by_cases hST : S = T
   · subst hST
-    rw [if_pos rfl, symmDiff_self]
-    simp only [bot_eq_empty, walshChi, Finset.prod_empty, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fun, Fintype.card_fin, Fintype.card_bool, nsmul_eq_mul, mul_one]
+    rw [if_pos rfl]
+    simp only [Finset.sdiff_self, Finset.union_empty, walshChi, Finset.prod_empty,
+      Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_bool,
+      nsmul_eq_mul, mul_one]
     push_cast
     rw [inv_pow, inv_mul_cancel₀ (by positivity)]
   · rw [if_neg hST]
-    have hne : (symmDiff S T).Nonempty := by
+    have hne : ((S \ T) ∪ (T \ S)).Nonempty := by
       by_contra hempty
-      rw [Finset.not_nonempty_iff_eq_empty] at hempty
-      exact hST (symmDiff_eq_bot.mp hempty)
+      rw [Finset.not_nonempty_iff_eq_empty, Finset.union_eq_empty,
+        Finset.sdiff_eq_empty_iff_subset, Finset.sdiff_eq_empty_iff_subset] at hempty
+      exact hST (Finset.Subset.antisymm hempty.1 hempty.2)
     rw [sum_walshChi_nonempty hne, mul_zero]
 
 /-- **M06 Theorem 3 (`M-5` Linear Orthogonality to Compositional Parity)**:
