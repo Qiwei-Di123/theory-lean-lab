@@ -3657,3 +3657,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `lora_soup_pythagorean_and_bound`、`rope_qknorm_logit_invariance_and_cap`、`unitproj_vecsoftplus_block_envelope`、`soup_ropeattn_block_a21_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · O22 验真卡片：【跨支柱 `O01 × O02 × O15 × O17 × O18 × O19 × O20 × O21 × A21` · 深化 `O-1 / O-2 / O-3 / O-4 / O-5`】Hilbert `Mann–Krasnoselskii` 过松弛（`λ ∈ (0, 2)`）Fejér 单调与 `O(1/T)` 规律性、`gradClip` 过松弛及 `KL` 最优 `LoRA` 模型融合
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3069/3069` jobs [O22 单文件 13s，一次通过]，`check_integrity.py` **117** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*库规模达到 **117** 个 Lean 文件！*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O22MannOverRelaxAndKLSoup.lean`
+
+### 一句话白话
+**把坚定非扩张投影/近端算子的加速过松弛和 `KL` 正则化模型融合一次锁定：**
+1. **任意 Hilbert 空间 `Mann–Krasnoselskii` 过松弛 Fejér 单调性与 `O(1/T)` 残差衰减（`O19 × O21`）**：对任意坚定非扩张算子 `P` 与**任意**松弛参数 **`λ ∈ (0, 2)`**（包含 `1 < λ < 2` 过松弛加速！），`x_{t+1} = (1-λ)x_t + λ P(x_t)` 严格满足单步 Fejér 下降 **`‖x_{t+1} - x_*‖² ≤ ‖x_t - x_*‖² - ((2-λ)/λ) ‖x_{t+1} - x_t‖²`**、总残差有界以及 **`min_{t<T} ‖x_{t+1} - x_t‖² ≤ λ / ((2-λ)T) · ‖x_0 - x_*‖²`**！
+2. **`O19.gradClip` 过松弛直推（`O18 × O19`）**：直接复用 `O19.hilbert_grad_clip_firm_nonexp`，把梯度裁剪过松弛迭代免费纳入上述 `O(1/T)` 保证！
+3. **`KL` 最优 `LoRA` Model-Soup 融合（`O20 × A21`）**：直接组合 `O20.kl_prox_exact_softmax` 与 `A21.lora_soup_pythagorean_and_bound`，证明 softmax 权重 `w* = klProxDist q ℓ η` 唯一最小化正则化验证损失，同时自动继承勾股多样性方差恒等式与统一 Frobenius 范数包络！
+
+### 成立前提（与审阅注记）
+- `hilbert_mann_fejer_monotone` 甚至仅需在不动点 `x_*` 处满足坚定非扩张性（比全局更弱、结论更强），对所有 `λ ∈ (0, 2)` 成立；无任何隐藏假设，评定为 **`MATCHES`**。
+
+### 极简具体例子（`mann_mirrormerge_o22_witness` 手算 + Lean 全精确验真）
+- **`ℝ²` 过松弛 `gradClip 5`（`λ = 3/2, x₀ = (6, 8) → x₁ = (3/2, 2)`）**：精确满足 **`‖x₁‖² = 25/4 ≤ 325/4 = 100 - (1/3) × (225/4)`**！
+- **`M = 2` `KL` 最优 `LoRA` 融合（`q = (1/2, 1/2), ℓ = (0, 1), η = log 2`）**：精确 **`w* = (2/3, 1/3)`**！
+- **过松弛规律性系数（`λ = 3/2, T = 12`）**：精确 **`1 / 4`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O22MannOverRelaxAndKLSoup.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `hilbert_mann_fejer_monotone`、`gradclip_overrelaxed_fejer`、`lora_soup_optimal_kl_merge`、`mann_mirrormerge_o22_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
