@@ -2257,3 +2257,34 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **6/6** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（离散网格和 vs. 连续积分、以及见证第 2 步 `u₂ = -4` 过冲均已透明披露）。
 
+---
+
+## 2026-12-26 · D08 验真卡片：【跨支柱 `D01 × D04 × M04 × D05` · 深化 `D-1 / D-3 / D-4`】任意深度 `L ≥ 3` 多模态幂律阶梯与谱偏置 U 型早停最优解
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**6 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本地真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `2513/2513` jobs [D08 单文件 16s]，`check_integrity.py` **66** 文件通过，`#print axioms` 全部 **6/6** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*注：GitHub Actions 持续 `runner_id: 0` 分配故障，沿用本机真实 Lean 4 校验*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D08PowerLawStaircaseAndSpectralBias.lean`
+
+### 一句话白话
+**把深度网络训练中两大最具标志性的动力学现象并轨形式化：**
+1. **任意深度 `L ≥ 3`、任意秩 `r` 的多模态幂律阶梯层次（`multimode_depthGe3_powerlaw_staircase`, `powerLaw_window_separation`）**：直接复用 `D01.depthGe3_powerlaw_escape_bounds`，证明每个模态到达 50% 的平台期满足双边幂律夹逼 **`Θ(ε^{-(L-2)/L} / σ_k)`**（注意！Lean 纠偏了非正式草稿误写的 `-(L-2)`，精确指数是 **`α = 1 - 2/L = (L-2)/L`**！）；只要 **`σ_i > 4 σ_j`** 且小初始化满足 **`ε^{-α} ≥ 2 (σ_j/2)^{-α}`**，快慢模态的逃逸窗口严格互不重叠（`T_hi(i) < T_lo(j)`），严格按奇异值从大到小依次“跳台阶”学会！
+2. **谱偏置与精确 U 型早停风险权衡（`spectralRisk_endpoints_and_halflife`, `spectralRisk_deriv_and_ushape`, `spectralRisk_isotropic_global_opt` — Rahaman et al. 2019）**：在任意有限特征基 `(λ_k, c_k²)` 与噪声方差 `σ²` 下，连续梯度流超额风险 `R(t) = ∑ (c_k² e^{-2λ_k t} + σ² (1 - e^{-λ_k t})²)` 精确满足：
+   - 起点 `∑ c_k²`、终点 `|ι| σ²`、半衰期 `t_{1/2}(k) = log 2 / λ_k`（大特征值/低频模态严格先学会）；
+   - 初始导数 **`R'(0) = -2 ∑ λ_k c_k² < 0`**，只要 `σ² > 0` 后期必定翻正 **`R'(t) > 0`**（必然出现过拟合 U 型谷底！）；
+   - 精确驻点方程 **`∑ (c_k² + σ²) λ_k e^{-2λ_k t} = σ² ∑ λ_k e^{-λ_k t}`**；
+   - 各向同性谱（`λ_k = l, c_k² = c, σ² = s`）下配方直接锁定**唯一全局最优早停时刻 `t* = log((c + s)/s) / l`** 与最优风险 **`|ι| · c s / (c + s) < min(|ι| c, |ι| s)`**！
+
+### 成立前提（以及透明披露的范围边界）
+1. 第 1 部分（`D01` 幂律阶梯）假设各模态解耦并满足 `σ_i > 4 σ_j` 与 `ε^{-α} ≥ 2 (σ_j/2)^{-α}`；草稿中 `ε^{-(L-2)}` 已修正为精确指数 `ε^{-(L-2)/L}`；见证采用纯代数窗口引理 `powerLaw_window_separation`（未构造 `L = 3` 显式 ODE 解析解）。
+2. 第 2 部分（谱偏置 U 型风险）在标准对角化连续梯度流超额风险公式上为完全 **`MATCHES`**。
+
+### 极简具体例子（`staircase_spectralBias_d08_witness` 手算 + Lean 全精确验真）
+- **深度 `L = 3` 双模态阶梯**（`σ₁ = 10, σ₂ = 2, ε = 1/8`，`α = 1/3`）：`ε^{-1/3} = 2 ≥ 2 · (2/2)^{-1/3} = 2` 且 `10 > 4 × 2 = 8`，Lean 严格锁定 **`T_hi(10) < T_lo(2)`**！
+- **`d = 2` 各向同性谱偏置 U 型曲线**（`l = 1, c = 2, s = 1`）：起点 **`R(0) = 4`**（`R'(0) = -8 < 0`），谷底 **`R(log 3) = 4/3 < 2`**，无穷远完全插值 **`R(∞) = 2`**，且 **`R'(log 4) > 0`**（明确进入过拟合上升段！）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D08PowerLawStaircaseAndSpectralBias.lean` **6 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `multimode_depthGe3_powerlaw_staircase`、`powerLaw_window_separation`、`spectralRisk_endpoints_and_halflife`、`spectralRisk_deriv_and_ushape`、`spectralRisk_isotropic_global_opt`、`staircase_spectralBias_d08_witness`。
+- **Kernel 公理核查**：全部 **6/6** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`α = (L-2)/L` 指数纠偏及 `L = 3` 纯代数见证边界已透明披露）。
+
+

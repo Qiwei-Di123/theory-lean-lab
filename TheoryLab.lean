@@ -59,6 +59,7 @@ import TheoryLab.NNSubRiemannian.D04LearningRateSchedulesAndStability
 import TheoryLab.NNSubRiemannian.D05GeneralizationAndChinchilla
 import TheoryLab.NNSubRiemannian.D06MultiModeStaircaseAndRichLazy
 import TheoryLab.NNSubRiemannian.D07MultiModeNTKErrorAndGrokking
+import TheoryLab.NNSubRiemannian.D08PowerLawStaircaseAndSpectralBias
 -- Macroscopic Effective Theory & Natural Assumptions (M)
 import TheoryLab.NNSubRiemannian.M01ModularOperatorGeometry
 import TheoryLab.NNSubRiemannian.M02RepresentationClosure
