@@ -41,6 +41,7 @@ import TheoryLab.NNSubRiemannian.A05RoPEGeometry
 import TheoryLab.NNSubRiemannian.A06PrePostNormAndRankBalance
 import TheoryLab.NNSubRiemannian.A07GatedCausalMoE
 import TheoryLab.NNSubRiemannian.A08FlashAttnAndDyT
+import TheoryLab.NNSubRiemannian.A09GQARankAndPreDyTComp
 -- Pillar 3: Stateful / Non-Euclidean Optimizers & Large-Step Stability (O)
 import TheoryLab.NNSubRiemannian.O01MomentumAndAdamW
 import TheoryLab.NNSubRiemannian.O02NonEuclideanFinsler

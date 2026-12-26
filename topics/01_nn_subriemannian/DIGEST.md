@@ -2315,3 +2315,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 
 
 
+---
+
+## 2026-12-26 · A09 验真卡片：【跨支柱 `A03 × A05 × A07 × A08` · 深化 `A-2 / A-3 / A-5`】分组查询注意力（`GQA`）KV-Cache/秩瓶颈与 `L` 层 Pre-DyT `HasFDerivAt` 雅可比复合
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**10 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3094/3094` jobs [A09 单文件 11s]，`check_integrity.py` **68** 文件通过，`#print axioms` 全部 **10/10** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*注：GitHub Actions 持续 `runner_id: 0` 配额故障，本次成功拉起本机完整 Lean 4 + Mathlib4 缓存执行真实内核编译！*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A09GQARankAndPreDyTComp.lean`
+
+### 一句话白话
+**一次补齐现代大模型两个最关键的工程-理论闭环：**
+1. **分组查询注意力（`GQA`, Ainslie et al. 2023）的显存压缩与秩瓶颈三明治**：把 `H` 个查询头均分到 `G ∣ H` 个 KV 头（`G=1` 为 MQA，`G=H` 为 MHA），Lean 锁死三件硬事实：(a) KV-Cache 严格缩小 **`H/G`** 倍且每个 KV 头服务恰好 **`H/G`** 个查询头；(b) 同组查询头共享 **`A05` RoPE 相对位置移位不变性**、**统一的 QK-Norm 熵/概率下界**、**`A07` 因果 `<BOS>` 钉死** 以及 **同一个 `V_c` 凸包输出子空间**（但不同查询 `Q_h` 仍可自由产生不同注意力分布！）；(c) `H × T` 的 pre-softmax logit 矩阵严格分解过 `Fin G × Fin d_h`，强制 **`rank(S) ≤ min(H, T, G · d_h)`**，而全 MHA 可取满秩 **`rank(S) = H`**！
+2. **`L` 层 Pre-DyT 残差网的真正 Fréchet 导数复合（闭合 `A08` 缺口）**：在 **`ℓ_∞`（`Fin d → ℝ`）和 `ℓ₂`（`EuclideanSpace ℝ (Fin d)`）两种范数下**，直接对 `x_{ℓ+1} = x_ℓ + (1/L) F_ℓ(DyT(x_ℓ))` 归纳复合 `HasFDerivAt`，**完全不需要 `x_ℓ ≠ 0` 避奇点假设**（对比 `A06.radNorm` 必须在原点挖洞！），锁死深度无关上界 **`‖J_L‖ ≤ (1 + BG/L)^L ≤ exp(BG)`** 以及当 `BG ≤ L` 时的反梯度消失下界 **`(1 - BG/L)^L ‖v‖ ≤ ‖J_L v‖`**！
+
+### 成立前提（与被 Lean 逼出的精确边界）
+1. **`GQA` “同组不变性”语义纠偏（透明披露为 `MINOR_DIFF`）**：同组不同查询 `Q_h` **不会**算出相同的 softmax 权重（见证中已证 `q₀ = 0` 与 `q₁ = 1` 权重严格不等），共享的是 `(K_c, V_c)` 投影、RoPE/QK-Norm 性质以及 `V_c` 值凸包/正交补空间。
+2. **Pre-DyT 残差分支**：要求 `L ≥ 1`，每层 `|α_ℓ γ_{ℓ,i}| ≤ G`，且残差分支 `F_ℓ` 为抽象全局 `C¹` 映射满足 `‖DF_ℓ‖ ≤ B`（尚未特化到具体的 Attention+MLP 子模块）。
+
+### 极简具体例子（`gqa_preDyt_a09_witness` 手算 + Lean 全精确验真）
+- **`GQA`（`H = 8, G = 2, d_h = 1, T = 8`）**：MHA 缓存 `2×8×8×1 = 128`，GQA 缓存 `2×8×2×1 = 32`（严格 **`4×`** 节省，每组 4 个查询头）；任意 GQA 参数下 **`rank(S) ≤ 2`**，而 MHA 取单位阵达到 **`rank(S) = 8`**！同组头 `0` 与 `1` 共享 KV 头 `0`，`q₀ = 0` 给出权重 `1/8`，`q₁ = 1` 给出 `e/(e+7) ≠ 1/8`！
+- **`L = 2, d = 2` Pre-DyT 雅可比复合**（`α = 1/2, γ = (2, 1), β = 0, F = id`，故 `B = G = 1`）：在 `x = 0` 处 `DyT'(0) = diag(1, 1/2)`，单层残差导数为 `diag(3/2, 5/4)`，两层精确复合出 **`J = diag(9/4, 25/16)`**，算子范数 **`‖J‖ = 9/4 = (1 + 1/2)² ≤ e`**——上界在原点**严格取等（零松弛）**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A09GQARankAndPreDyTComp.lean` **10 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `gqa_kvCache_and_balance`、`gqa_logit_matrix_rank_le`、`gqa_vs_mha_rank_separation`、`gqa_intragroup_shared_kv_invariance`；
+  - `hasFDerivAt_dytPi`、`hasFDerivAt_dytEucl`、`preResNet_hasFDerivAt_bounds`、`preDytNetPi_hasFDerivAt_and_opNorm_bound`、`preDytNetEucl_hasFDerivAt_and_opNorm_bound`；
+  - `gqa_preDyt_a09_witness`。
+- **Kernel 公理核查**：全部 **10/10** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`GQA` 同组不变性精确澄清及 `F_ℓ` 抽象化均已如实标注）。
+
