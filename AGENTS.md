@@ -18,10 +18,14 @@ Both **local interactive sessions** (`main` branch) and **cloud Remote Agents** 
   - `D` = Pillar 5 (Long-Time Dynamics: `D01`, `D02`, `D03`, `D04`, ...)
   - `M` = Macroscopic Effective Theory & Post-NTK/Mean-Field Natural Assumptions (`M01`, `M02`, `M03`, `M04`, ...)
   - `P` = Real-Paper Counterparts (`P01`, `P02`, ... — reserved for user-supplied ML papers)
-- **Uniform Round-Robin & Cross-Pillar Bridge Rule (MANDATORY)**:
+- **Coverage-Matrix Driven Uniform Exploration Rule (MANDATORY)**:
   1. **Active exploration tracks** are the 4 pillars **`A`**, **`O`**, **`D`**, and **`M`**. Always execute the top `⚪ QUEUED` item first.
-  2. **Never grind one pillar consecutively**: When `CONJECTURES.md` has no remaining `⚪ QUEUED` items (or when queuing new conjectures), **NEVER run two consecutive modules with the same prefix** (e.g., never `A04 → A05 → A06`). Always select the **lowest-count active track** among `{A, O, D, M}` (tie-break cyclic order: `O → M → D → A`).
-  3. **Cross-Pillar Synthesis Priority**: Strongly prefer conjectures that **couple 2+ pillars** (e.g., `O × M`, `M × A`, `D × M`, `A × D`, `O × D`) over isolated single-layer toys, so the entire framework grows as one unified, tightly interconnected theory.
+  2. **Measure true maturity by Capability Coverage, NOT file count**: When `CONJECTURES.md` has no remaining `⚪ QUEUED` items (or when queuing new conjectures), consult the **Capability Coverage Matrix** in `FRAMEWORK.md` Section 6:
+     - **Priority 1 (`⬜ MISSING`)**: Fill genuinely uncovered foundational capabilities first.
+     - **Priority 2 (`🟡 PROTOTYPE` → `✅ SOLID`)**: Upgrade 1D / linear / symmetric / scalar prototypes to high-dimensional, nonlinear, or general theorems.
+     - Do **NOT** write cosmetic variants inside an already `✅ SOLID` box unless a real-paper counterpart (`P01+`) specifically requires a lemma.
+  3. **No Consecutive Same-Prefix Runs**: NEVER run two consecutive modules with the same prefix (e.g., never `A04 → A05 → A06`). Rotate across `{A, O, D, M}` toward the track with the largest remaining `⬜ MISSING` / `🟡 PROTOTYPE` gap.
+  4. **Cross-Pillar Synthesis Priority**: Strongly prefer conjectures that **couple 2+ pillars** (e.g., `O × M`, `D × M`, `M × A`, `A × D`, `O × D`) so the entire framework grows as one unified, tightly interconnected theory.
 - **Anti-Drift & Grounding Rule**: Never queue new conjectures inside a `CLOSED` pillar (`E26+`). Every proposed conjecture must use its track's dedicated prefix (`A`/`O`/`D`/`M`/`P`), be grounded in real neural network architectures, optimizers, or training dynamics — no castles in the air — and serve as a clean reusable building block.
 - Write down the **exact mathematical intent**: assumptions, conclusion, and why it matters.
 
@@ -42,3 +46,4 @@ Both **local interactive sessions** (`main` branch) and **cloud Remote Agents** 
      - **成立前提**：必须满足哪些条件才成立？（有没有被 Lean 逼出来的隐藏假设？）
      - **极简具体例子**：用 1 个 $1\times 1$ 或 $2\times 2$ 矩阵/标量小例子算一遍直觉。
      - **审阅结论**：Lean 100% 锁死了哪部分？与原推导有无缩水？
+  3. **Honest Coverage Matrix Update (`FRAMEWORK.md` Section 6)**: After a module is marked `🟢 VERIFIED`, update the corresponding capability row(s) in `FRAMEWORK.md` Section 6 honestly: only promote a box to `✅ SOLID` if the Lean theorem genuinely covers the high-dimensional / nonlinear / general setting (otherwise mark `🟡 PROTOTYPE` and note the remaining gap clearly).

@@ -42,8 +42,9 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`M`** | **Macroscopic Effective Theory & Natural Assumptions** (Post-NTK / Post-Mean-Field) | `M01` (Finite-Width Modular Operator Geometry), `M02` (Representation-Space Gram Closure & NFA), `M03` (Fast-Slow Two-Timescale Fiber Dynamics), `M04` (Structured Data Scaling Laws & SNR Separation), ... |
 | **`P`** | **Real-Paper Counterparts** (Paper, reserved) | `P01, P02, ...` (rigorous counterparts to user-supplied ML papers) |
 
-### Uniform Round-Robin & Cross-Pillar Synthesis Policy
-- **Balanced Coverage Across `{A, O, D, M}`**: Never stack consecutive explorations inside a single pillar. Always advance the **lowest-count active track** (cyclic tie-break `O → M → D → A`) and prioritize **cross-pillar bridges** (e.g., `O × M`, `M × A`, `D × M`, `A × D`, `O × D`) that lock the pillars together into one unified foundation.
+### Uniform Coverage-Driven & Cross-Pillar Synthesis Policy
+- **Progress Is Measured by Capability Coverage, NOT File Count**: Module counts can hide major conceptual blind spots (e.g., 1D/linear prototypes or missing generalization/stochasticity blocks). Track true maturity in **Section 6 (Capability Coverage Matrix)** using `⬜ MISSING`, `🟡 PROTOTYPE`, and `✅ SOLID`.
+- **Balanced Rotation Across `{A, O, D, M}`**: Never run two consecutive modules in the same pillar prefix. Prioritize filling **`⬜ MISSING`** capabilities first, then upgrading **`🟡 PROTOTYPE` → `✅ SOLID`** (high-D / nonlinear / general), preferring **cross-pillar bridges** (e.g., `O × M`, `D × M`, `M × A`, `A × D`, `O × D`) over isolated single-layer variants.
 - **Sealed Pillars**: `C` (`C01–C06`) is the established base; `E` (`E01–E25`) is **CLOSED** — never queue `E26+`.
 
 ### Pillar Summaries
@@ -69,3 +70,33 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
    - `M02`: Representation-space / Gram-matrix order-parameter closure (exact width-independent closed ODE for `(P, M₁, M₂)`, exact Neural Feature Ansatz `M₁² = AGOP` iff `C = 0`, and low-rank data subspace invariance).
    - `M03`: Fast-horizontal / slow-vertical two-timescale singular perturbation (global `O(ε)` adiabatic trapping tube and Tikhonov slow-manifold shadowing over `O(1/ε)` slow time).
    - `M04`: Structured data geometry (first-principles two-sided Neural Scaling Law `c_lo t^{-(b-1)/a} ≤ L_M(t) ≤ c_hi t^{-(b-1)/a}` for power-law spectral data and spiked signal-before-noise early-stopping window).
+
+## 6. Capability Coverage Matrix (True Maturity Tracker)
+
+> **Rule**: Do NOT judge pillar progress by file count. Every active track (`A`, `O`, `D`, `M`) is tracked by 5 core foundational capabilities:
+> - `✅ SOLID`: Proved in general / high-dimensional / nonlinear form; ready to directly support real ML paper counterparts (`P01+`).
+> - `🟡 PROTOTYPE`: Currently verified only in 1D, linear, diagonal, or symmetric toy regimes; requires a real upgrade before marking `✅ SOLID`.
+> - `⬜ MISSING`: Genuinely uncovered foundational capability (highest priority).
+
+| ID | Pillar | Core Foundational Capability | Status | Current Modules & Remaining Gap |
+| :--- | :---: | :--- | :---: | :--- |
+| **`A-1`** | `A` | Softmax, Cross-Entropy & QK-Norm Attention Geometry | ✅ SOLID | `A01, A04` — Fisher-Rao, sharp `1/2` smoothness, QK-Norm lock, label smoothing vs. margin growth. |
+| **`A-2`** | `A` | Positional Encoding & Relative Gauge (`RoPE`) | ✅ SOLID | `A05` — `SO(2)^F` invariance, infinite-context QK-Norm compatibility, Dirichlet decay, conformal breaking. |
+| **`A-3`** | `A` | Deep Residual + Pre-Norm / Post-Norm Propagation | 🟡 PROTOTYPE | `A03` covers linear ResNet skip only; needs Pre-Norm vs. Post-Norm coupling & depth-rank floor (`A06`). |
+| **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | 🟡 PROTOTYPE | `A02` covers smooth 2-layer competition only; needs gated bilinear MLPs (`SwiGLU`) & piecewise-linear geometry (`A07`). |
+| **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | ⬜ MISSING | Needs lower-triangular causal attention, multi-head subspace orthogonality, sparse MoE router stability, and linear-attention/SSM duality (`A07+`). |
+| **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | 🟡 PROTOTYPE | `O02, O04, M01` cover Finsler/Newton-Schulz polar trap; needs finite-width `√(m/n)` RMS-op dual pairing & heterogeneous Embedding/Hidden/Readout composition (`O07`). |
+| **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03` covers deterministic GD only; needs discrete Heavy-Ball Momentum EoS & stochastic flatness drift (`O06`). |
+| **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | ⬜ MISSING | `O01` is scalar EMA only; needs multi-block extreme-`κ` separation proving why Adam/Sign beats GD on Transformer-like Hessians (`O05`). |
+| **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | ⬜ MISSING | `E02`/`D04` are 1-step BCH / 1D additive noise only; needs mini-batch variance scaling & exact Critical Batch Size `B_crit` Pareto law (`O05`). |
+| **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01` cover pieces; needs unified discrete-time `AdamW` + RMSNorm effective LR & weight-norm equilibrium. |
+| **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02` are 1D/linear; needs multi-mode nonlinear feature emergence & Rich-vs-Lazy scaling separation. |
+| **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03` assumes symmetric attention; needs causal/asymmetric extension + ResNet/MLP counter-balance (`A06`). |
+| **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | ✅ SOLID | `D04` — global PL, `∑ η_k` convergence-vs-stagnation, WSD stable noise floor & exact `O(1/n)` decay. |
+| **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | ⬜ MISSING | Critical blind spot: bridge optimization/implicit bias to population excess risk, minimum-norm interpolation & benign overfitting (`D05`). |
+| **`D-5`** | `D` | Slow-Manifold Fiber Drift & Grokking Beyond 1D | 🟡 PROTOTYPE | `D01` global convergence is scalar; needs matrix/nonlinear fiber drift & noise-driven flatness minimization (`O06+`). |
+| **`M-1`** | `M` | Finite-Width Intrinsic Operator Geometry & Width/Depth Scaling (`μP`) | ✅ SOLID | `M01` — `RmsOpLe ↔ SpecLe`, NTK artifact proof, finite-width `μP`, `L`-layer `e^η - 1` budget. |
+| **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | ✅ SOLID | `M02, M05` — exact linear closure + general `(m, d, N, σ)` nonlinear residual (`σ''`) & generalized NFA/AGOP master identity (active ReLU exact cone; `L₁ L₂` MVT bound). |
+| **`M-3`** | `M` | Multi-Timescale Fast-Slow Singular Perturbation & Adiabatic Fiber Reduction | 🟡 PROTOTYPE | `M03` is 1D scalar; needs vector/matrix manifold singular perturbation & multi-timescale coupling. |
+| **`M-4`** | `M` | Data–Capacity–Compute Macro Scaling Laws (`N, D, C` & Sample Complexity) | 🟡 PROTOTYPE | `M04` covers time-only `L(t)`; needs finite capacity `N`, finite data `D`, and Chinchilla compute-optimal `(N*, T*)` (`D05`). |
+| **`M-5`** | `M` | In-Context Learning (ICL) & Compositional / Hierarchical Data Structure | ⬜ MISSING | `M04` models static spectral decay only; needs implicit in-context GD & hierarchical depth separation (`M06`). |
