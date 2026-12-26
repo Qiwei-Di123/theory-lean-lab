@@ -106,3 +106,4 @@ import TheoryLab.NNSubRiemannian.A17ResCosAttnAndConv1D
 import TheoryLab.NNSubRiemannian.O18ClipAdaGradAndNS3
 import TheoryLab.NNSubRiemannian.D17ProperStabilityAndSqrtLR
 import TheoryLab.NNSubRiemannian.M18AmdahlRingAndUnifiedCE
+import TheoryLab.NNSubRiemannian.A18SphereSoftplusGQA

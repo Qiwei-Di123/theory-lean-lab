@@ -3303,3 +3303,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `amdahl_vs_gustafson_law`、`ring_allreduce_bandwidth_law`、`unified_crossent_entropy_kl_and_top1`、`amdahl_ring_ce_m18_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · A18 验真卡片：【跨支柱 `A03 × A09 × A13 × A14 × A15 × A16 × M16` · 深化 `A-1 / A-2 / A-3 / A-4 / A-5`】Hilbert 单位球 `1`-Lipschitz 归一化、`Softplus` 一致 `log 2` 夹逼与 `GQA × INT4` 联合 KV 压缩
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3060/3060` jobs [A18 单文件 6.4s]，`check_integrity.py` **104** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*开启第 10 轮 `A → O → D → M` 闭环！库规模达到 **104** 个 Lean 文件！沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A18SphereSoftplusGQA.lean`
+
+### 一句话白话
+**把归一化几何、平滑激活与大模型 KV 显存压缩三件事全部锁成精确恒等式：**
+1. **任意 Hilbert 空间单位球投影 `1`-Lipschitz（`A03 × A06 × A15 × A17`）**：对任意实内积空间 `E` 上满足 `‖x‖ ≥ 1, ‖y‖ ≥ 1` 的两个向量，`unitProj x = x / ‖x‖` 满足精确平方距离盈余恒等式 **`‖x - y‖² - ‖u - v‖² = (‖x‖ - ‖y‖)² + 2(‖x‖‖y‖ - 1)(1 - ⟪u, v⟫) ≥ 0`**，因此只要在单位球外，单位球归一化必然全球 `1`-Lipschitz 不放大扰动！
+2. **`Softplus` 全局一致 `log 2` 夹逼、`ReLU` 对称性与 `Sigmoid` 导数（`A02 × A14 × A16`）**：直接复用 `A16.sgluSig`，证明 **`max(x, 0) < softplus(x) ≤ max(x, 0) + log 2`**（全实轴误差不超过 `log 2 ≈ 0.693`）、奇部恒等式 **`softplus(x) - softplus(-x) = x`**、精确导数 **`softplus'(x) = σ(x)`**，从而严格单调递增且全局 `1`-Lipschitz！
+3. **`GQA × INT4` 乘性 KV-Cache 压缩（`A09 × A12 × A13 × M16`）**：直接复用 `M16.kvCompRatio` 与 `M16.kvEffBits`，证明 `MQA < GQA < MHA` 严格三分律（`1 / H_q < H_kv / H_q < 1`），且头数分组与分组量化严格按乘法叠加：`(H_q / H_kv) * kvCompRatio b₀ b_q b_s G = (H_q * b₀) / (H_kv * kvEffBits b_q b_s G)`！
+
+### 成立前提（与审阅注记）
+- `hilbert_unit_sphere_lip` 在任意实内积空间 `E` 上仅需 `1 ≤ ‖x‖, 1 ≤ ‖y‖`；`softplus_relu_sandwich_and_deriv` 对所有 `x, y : ℝ` 成立；`gqa_int4_kv_compression` 仅要求正的头数与位宽（`0 < H_q, 0 < H_kv, 0 < b₀, 0 < kvEffBits`），无任何维度或标量缩水，评定为 **`MATCHES`**。
+
+### 极简具体例子（`sphere_softplus_gqa_a18_witness` 手算 + Lean 全精确验真）
+- **单位球投影（`ℝ²`, `x = (3, 4), y = (0, 2)`）**：`‖x‖ = 5, ‖y‖ = 2`，投影后距离平方 **`‖u - v‖² = 2/5 = 0.4 < 13 = ‖x - y‖²`**！
+- **`Softplus`**：`softplus(0) = log 2`，且 `softplus(2) - softplus(-2) = 2`！
+- **Llama-3-70B 量级 `GQA (64, 8) × INT4/FP16@G=128`**：总 KV 压缩比精确等于 **`1024 / 33 ≈ 31.03× > 31×`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A18SphereSoftplusGQA.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `hilbert_unit_sphere_lip`、`softplus_relu_sandwich_and_deriv`、`gqa_int4_kv_compression`、`sphere_softplus_gqa_a18_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
