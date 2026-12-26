@@ -1800,3 +1800,41 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 定理：`nonlinear_rep_gram_closure_decomp`、`nonlinear_closure_recovers_m02_linear`、`closure_residual_curv_bounds`、`nonlinear_nfa_agop_master_identity`、`nonlinear_nfa_exact_of_unit_deriv`、`single_neuron_phomog_nfa_alignment`、`nonlinearClosure_m05_witnesses`。
 - **Kernel 公理核查**：CI run `51878818167` / job `160393098203` 全库 `916` 条定理/引理（访问 `49356` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；`M05` 全部 `7/7` 条公开定理逐字确认干净。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（所有核心跨支柱结论 100% 一般性锁死，仅三处透明说明：(a) `a` 取常向量但不影响 $M_1, G_H$ 的瞬时导数式；(b) 一般 MVT 界要求全局有界 $|\sigma'|\le L_1,|\sigma''|\le L_2$；(c) `p` 齐次标量缺陷约化针对 `m=1`，而矩阵主恒等式对所有 $m\ge 1$ 成立）。
+
+---
+
+## 2026-12-25 · D05 验真卡片：【跨支柱 `D × M04` · 填补 `D-4` + 升级 `M-4`】最小范数插值、Bartlett 良性过拟合与 Chinchilla 算力最优前沿
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**17 条公开定理/引理 + 4 个定义，0 `sorry`、0 错误、仅 1 条无害未使用变量 `B` 警告、0 自定义公理**；CI `lake build` 全库 **2770/2770** 通过 [D05 单文件 17s]，`check_integrity.py` **52** 文件通过，`axioms` 步骤 **933/933** 条定理全量干净 [49418 常量]，全部 **17/17** 条 D05 公开定理/引理逐字打印仅依赖 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D05GeneralizationAndChinchilla.lean`（commit `6f22d32`，CI run `51884129125` / job `160410224545`）
+
+### 一句话白话
+**把整个理论库第一次从“训练收敛与几何”正式桥接到“泛化误差与大模型 Scaling Law”：**
+1. **过参数化良性过拟合（Bartlett–Long–Lugosi–Tsigler 2020 *PNAS* 核心定理）**：在训练误差严格为 0 的最小 $\ell_2$ 范数插值器 $\hat w = X^\top(XX^\top)^{-1} y$ 下，总体超额风险精确拆成「偏差 + 方差 $\sigma^2 \operatorname{tr}(GX\Sigma X^\top G)$」；当特征恰好等于样本数（$p=n$）且出现小奇异值 $s_{\min}$ 时，方差按 $\sigma^2/s_{\min}^2$ **爆炸**；但当特征被拆成 $k$ 个大信号尖峰 + $q$ 个小长尾冗余方向时，**信号尖峰幅度 $\lambda_{\text{head}}$ 通过 Woodbury 恒等式被 100% 抵消**，方差严格受控于
+   $$\sigma^2 \left(\frac{\mu_{\max}}{\mu_{\min} c_z}\frac{k}{n} + \frac{C_z}{c_\mu^2}\frac{n}{R_k}\right),\qquad R_k = \frac{(\sum\lambda_{\text{tail}})^2}{\sum\lambda_{\text{tail}}^2},$$
+   只要 $k \ll n \ll R_k$，即使把带噪标签背得一干二净（训练损失 = 0），测试方差也能趋近于 0！
+2. **双侧 Chinchilla 有限容量 × 有限时间标度律**：把 `M04` 只含时间的 $L(t)$ 升级到有限参数容量 $N$ 和有限训练时长 $T$，严格证明 $L_{N,M}(T)=\Theta(N^{-(b-1)} + T^{-(b-1)/a})$；再在固定算力预算 $N\cdot T = C$ 下用严格加权 AM-GM 锁死全局唯一最优配比：
+   $$N^*(C)\propto C^{\frac{1}{a+1}},\quad T^*(C)\propto C^{\frac{a}{a+1}},\quad L^* \propto C^{-\frac{b-1}{a+1}};$$
+   特别在 Zipfian 数据（$a=1$）下精确还原经典的 **Chinchilla 50/50 法则**（参数量与训练时长同按 $\sqrt{C}$ 等比放大）！
+
+### 成立前提（以及被 Lean 显式核查的隐藏假设）
+1. **最小范数插值与偏差-方差分解**：
+   - `minNormInterp_exact_and_optimal` 要求格拉姆矩阵 $XX^\top$ 有右逆 $G$（满行秩），`excess_risk_bias_variance_decomp` 要求双边逆、`SigmaM` 对称、以及零均值各向同性二阶矩噪声系综（`exists_isotropic_noise_ensemble` 已给出任意 $n\ge 1$ 的显式 Rademacher 基向量系综证明非空！）。
+2. **Bartlett 良性过拟合界**：
+   - **被 Lean 显式锁死的条件**：特征协方差按块对角分为 $k$ 个严格正信号（$\lambda_{\text{head}}>0$）与 $q$ 个非负长尾（$\lambda_{\text{tail}}\ge 0$），且把随机矩阵集中事件显式写为确定性谱夹逼 $\mu_{\min}I \preceq A_{\text{tail}} \preceq \mu_{\max}I$、头部良态 $\|Z_{\text{head}}v\|^2 \ge c_z n\|v\|^2$、尾部列范数 $\|z_{\text{tail},j}\|^2 \le C_z n$、以及 $\mu_{\min} \ge c_\mu \sum\lambda_{\text{tail}}$。
+3. **Chinchilla 标度律与最优分配**：
+   - `chinchilla_scaling_law` 对所有 $a>0,b>1,N\ge 1,T\ge 1$ 成立（下界要求总模态 $M\ge\max(2N, 2\lceil T^{1/a}\rceil)$）；
+   - `chinchilla_compute_optimal_allocation` 将单遍在线训练时间 $T$ 与数据量 $D$ 等同（多轮 epoch 重复数据复用尚未单独拆分）。
+
+### 极简具体例子（`generalizationScaling_d05_witnesses` 手算 + Lean 全精确验真）
+1. **$2\times 2$ 插值阈值爆炸**：$X=\mathrm{diag}(1, 1/10)$（$p=n=2$），小奇异值 $1/10$ 直接让噪声方差炸到 $(1 + 100)\sigma^2 = \mathbf{101\sigma^2}$！
+2. **$1\times 100$ 各向同性良性插值**：$X=[1,\dots,1]$，最小范数解 $\hat w = (y/100)\mathbf{1}$ 精确插值（训练误差 = 0），同时方差骤降到 $\mathbf{\sigma^2/100}$！
+3. **$n=10,\ k=1,\ q=1000$ 百万级尖峰良性过拟合**（`spiked_benign_overfitting_family`）：即便主信号尖峰大到 $\lambda_{\text{head}}=\mathbf{10^6}$，1000 个权重 $1/100$ 的长尾方向给出 $A_{\text{tail}}=10I_{10}$、$R_k=1000$，精确插值方差依然锁死在 $\le (1/10 + 1/100)\sigma^2 = \mathbf{0.11\sigma^2}$！
+4. **Zipfian Chinchilla（$a=1,b=2,A=B=1,C=100$）**：最优配比 $N^*=T^*=10$，损失 $= 1/10 + 1/10 = \mathbf{1/5}$；若偷懒把参数卡死在 $N=1$、全堆训练 $T=100$，损失高达 $1 + 1/100 = \mathbf{1.01}$（差了 5 倍！）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D05GeneralizationAndChinchilla.lean` **17 条公开定理/引理 + 4 个定义**，0 `sorry`、0 错误、0 自定义公理、仅 1 条无害未用 `let B` 警告）：
+  - 定义：`minNormInterp`、`rowProj`、`excessRisk`、`capTimeLoss`；
+  - 核心定理：`inv_eq_transpose_of_symm`、`rowProj_symm_and_idem`、`minNormInterp_exact_and_optimal`、`trace_conj_eq_sum_quad`、`excess_risk_bias_variance_decomp`、`exists_isotropic_noise_ensemble`、`inv_symm_spectral_eq`、`inv_symm_lower_bounds`、`inv_symm_quad_ge_of_le`、`exists_inv_of_symm_pd`、`isotropic_varTrace_bounds`、`bartlett_benign_overfitting_variance_bound`、`chinchilla_scaling_law`、`weighted_am_gm_strict`、`chinchilla_compute_optimal_allocation`、`spiked_benign_overfitting_family`、`generalizationScaling_d05_witnesses`。
+- **Kernel 公理核查**：CI run `51884129125` / job `160410224545` 全库 `933` 条定理/引理（访问 `49418` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；`D05` 全部 `17/17` 条公开定理/引理逐字确认干净。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（所有核心高维结论完整锁死，且 Bartlett 头部界甚至比朴素留一法更强——通过 Woodbury 精确消去了全部 $\lambda_{\text{head}}$；四处边界透明披露：(a) 噪声系综为有限离散系综而非 `MeasureTheory` 测度空间；(b) 随机设计矩阵集中事件显式写为确定性谱夹逼前提；(c) 最小范数插值针对线性/特征回归而非非线性网络；(d) Chinchilla 模型采用单遍在线 $T=D$）。
