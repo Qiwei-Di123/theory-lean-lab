@@ -3522,3 +3522,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `megatron_3d_parallel_efficiency`、`prefix_cache_memory_and_prefill_law`、`mutual_info_kl_and_subadditivity`、`tp3d_prefix_mi_m20_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · A20 验真卡片：【跨支柱 `A01 × A03 × A05 × A10 × A15 × A17 × A18 × A19` · 深化 `A-1 / A-2 / A-3 / A-4 / A-5` · **第 20 个 `A` 里程碑 & 第 112 个 Lean 文件**】`F` 对 `RoPE` 正交群等距性、`MHA` 输出投影 × `LayerNorm` 中心化界与 `d` 维 `Softplus` 残差链包络
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3064/3064` jobs [A20 单文件 10s，一次通过]，`check_integrity.py` **112** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*开启第 12 轮 `A → O → D → M` 探索！库规模达到 **112** 个 Lean 文件！*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A20RoPEMHAAndVecSoftplus.lean`
+
+### 一句话白话
+**把架构层升级成三个可任意复用的高维正交与稳定性积木：**
+1. **任意 `F` 对 `RoPE`（`SO(2)^F`）等距群律与相对位置不变性（`A05 × A13`）**：对任意维度对数 `F : ℕ`、任意频率向量 `ω` 与任意位置 `p₁, p₂ ∈ ℝ`，`ropeApply ω p` 精确保持欧氏范数、满足加法群律与逆元 `-p`，并精确锁定注意力内积的相对位置不变性 **`⟪R(p₁)q, R(p₂)k⟫ = ⟪R(p₁ - p₂)q, k⟫`**！
+2. **多头注意力 `Concat-Projection` × `A19.centerVec` 能量界（`A07 × A09 × A19`）**：直接复用 `A19.centerVec` 与 `A19.layernorm_center_proj`，对任意 `d ≥ 1, H, d_h`，证明经过输出投影 `W_O` 再经 `LayerNorm` 均值中心化后的范数严格受控于 **`‖centerVec (W_O z)‖² ≤ ‖W_O z‖² ≤ ‖W_O‖_F² · ‖z‖_F²`**！
+3. **`d` 维向量 `Softplus` 残差链包络（`A03 × A17 × A18 × A19`）**：将 `A19` 的一维标量结论彻底升级到任意维度 `EuclideanSpace ℝ (Fin d)`！证明逐坐标 `vecSoftplus` 全局 `1`-Lipschitz，且任意正/零/负分支缩放 `α ∈ ℝ` 与任意深度 `L : ℕ` 都满足 **`‖h_L(x) - h_L(y)‖ ≤ (1 + |α|)^L ‖x - y‖ ≤ exp(L|α|) ‖x - y‖`**（`α = c/L` 时获得深度无关包络 **`exp(|c|)`**）！
+
+### 成立前提（与审阅注记）
+- `rope_nd_isometry_and_relpos` 与 `coord_softplus_reschain_hilbert` 对所有自然数 `F, d, L : ℕ` 无条件成立；`mha_concat_and_center_bound` 仅需 `d ≥ 1`（来自 `A19.layernorm_center_proj`）。零隐藏假设，评定为 **`MATCHES`**。
+
+### 极简具体例子（`rope_mha_vsp_a20_witness` 手算 + Lean 全精确验真）
+- **`F = 2` `RoPE`（`ω = (1, 2), p₁ = 3, p₂ = 1`）**：`q = ((1, 2), (3, 4))` 旋转后平方范数精确保持 **`30`**，且 `⟪R(3)q, R(1)k⟫ = ⟪R(2)q, k⟫`！
+- **`2` 头 `MHA` + `centerVec`（`H = 2, d_h = 2, d = 2`）**：投影输出 `(2, 4)` 平方范数 `20`，中心化后 `(-1, 1)` 平方范数 **`2 ≤ 20 ≤ ‖W_O‖_F² · ‖z‖_F²`**！
+- **`ℝ³` 负分支 `Softplus` 残差链（`L = 3, α = -1/2`）**：全局 Lipschitz 常数精确被 **`(3/2)^3 = 27 / 8`** 锁死！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A20RoPEMHAAndVecSoftplus.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `rope_nd_isometry_and_relpos`、`mha_concat_and_center_bound`、`coord_softplus_reschain_hilbert`、`rope_mha_vsp_a20_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
