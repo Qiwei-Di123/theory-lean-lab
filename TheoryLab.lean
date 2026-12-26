@@ -120,3 +120,4 @@ import TheoryLab.NNSubRiemannian.D20ChainRuleJSDAndProxIter
 import TheoryLab.NNSubRiemannian.M21MIDPIAndUnifiedServing
 import TheoryLab.NNSubRiemannian.A21LoRASoupRoPEQKAndBlock
 import TheoryLab.NNSubRiemannian.O22MannOverRelaxAndKLSoup
+import TheoryLab.NNSubRiemannian.D21KLMirrorBrierSoupAndDamped

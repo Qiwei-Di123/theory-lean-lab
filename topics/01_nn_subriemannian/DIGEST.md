@@ -3684,3 +3684,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `hilbert_mann_fejer_monotone`、`gradclip_overrelaxed_fejer`、`lora_soup_optimal_kl_merge`、`mann_mirrormerge_o22_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · D21 验真卡片：【跨支柱 `D15 × D18 × D19 × D20 × O20 × O21 × O22 × M20` · 深化 `D-1 / D-2 / D-3 / D-4 / D-5`】`KL` 镜像下降望远镜遗憾（`log K / η`）、标签无关 `Brier` 集成多样性增益与阻尼预解式线性收敛
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3075/3075` jobs [D21 单文件 10s]，`check_integrity.py` **118** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*库规模达到 **118** 个 Lean 文件！*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D21KLMirrorBrierSoupAndDamped.lean`
+
+### 一句话白话
+**把在线镜像下降 regrets、集成概率校准与阻尼隐式优化一次焊死：**
+1. **`KL` 镜像下降（指数梯度）前瞻遗憾 `≤ log K / η`（`O20 × D15 × M20`）**：直接复用 `O20.kl_prox_exact_softmax` 与 `M20.finEnt`，对任意 `K ≥ 1, η > 0` 与任意损失序列 `ℓ_t`，证明逐歩 Bregman 三点精确式，望远镜相消直接锁死 **`∑_{t<T} ⟨p_{t+1} - u, ℓ_t⟩ ≤ KL(u ‖ p_0) / η`**，均匀初值下 **`≤ log K / η`**！
+2. **精确且标签无关的 `Brier` 集成多样性增益（`D18 × A21`）**：直接复用 `D18.brierLoss`，证明不管真实分布 `p` 是什么，只要用凸权重 `w ∈ Δ_M` 合并预测 `q̄ = ∑ w_s q_s`，期望风险降低量**精确等于**预测方差 **`∑ w_s ‖q_s - q̄‖₂² ≥ 0`**（与标签 `p` 完全无关！）
+3. **阻尼近端法（`λ ∈ (0, 1]`）严格线性收缩（`O21 × O22`）**：直接复用 `O21.hilbert_proximal_firm_nonexp`，证明任意强单调算子的阻尼预解更新均满足 **`‖x' - x_*‖ ≤ (1 - λ + λ/(1+ημ)) ‖x - x_*‖`** 且系数严格 `< 1`！
+
+### 成立前提（与审阅注记）
+- 所有三条定理对一般维度/任意实内积空间/任意损失序列成立，零隐藏假设。评定为 **`MATCHES`**。
+
+### 极简具体例子（`mirror_brier_damped_d21_witness` 手算 + Lean 全精确验真）
+- **`K = 2` 镜像下降**：均匀初值 `p₀ = (1/2, 1/2), ℓ₀ = (0, 1), η = log 2` 时前瞻遗憾精确 **`≤ 1`**。
+- **`2` 模型 `2` 分类极端分歧集成（`q₀ = (1, 0), q₁ = (0, 1), w = (1/2, 1/2)`）**：无论真实标签分布 `p` 取何值，集成 `Brier` 风险下降量精确恒等于 **`1 / 2`**！
+- **`ℝ²` 阻尼预解式（`μ = 2, η = 1, λ = 1/2`）**：收缩系数精确 **`2 / 3 < 1`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D21KLMirrorBrierSoupAndDamped.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `kl_mirror_descent_regret`、`brier_ensemble_jensen_gain`、`damped_prox_linear_rate`、`mirror_brier_damped_d21_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
