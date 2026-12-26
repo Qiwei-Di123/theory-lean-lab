@@ -3249,3 +3249,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `hilbert_grad_clip_projection`、`adagrad_telescoping_bound`、`newton_schulz_ns3_quadratic`、`clip_adagrad_ns3_o18_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`NS-3` 标量单步形式透明披露）。
+
+---
+
+## 2026-12-26 · D17 验真卡片：【跨支柱 `D04 × D05 × D13 × D15 × A04 × O18` · 深化 `D-1 / D-3 / D-4 / D-5`】严格真评分交叉熵、`Bousquet–Elisseeff` 一致稳定性与 `Θ(√T)` 反平方根步长夹逼
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3059/3059` jobs [D17 单文件 5.7s]，`check_integrity.py` **102** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*库规模达到 **102** 个 Lean 文件！沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D17ProperStabilityAndSqrtLR.lean`
+
+### 一句话白话
+**把交叉熵唯一最优性、算法稳定性泛化界和 `1/√t` 学习率总视野三条学习理论基石一次焊死：**
+1. **任意有限词表交叉熵严格真评分性（`D13 × D15 × A04`）**：直接复用 `D15.klDiv` 与 `D15.log_sum_ineq` 严格分支，证出超额风险精确等于 **`H(p, q) - H(p, p) = D_KL(p ‖ q)`**，且全局极小值**严格唯一**：`H(p, q) = H(p, p) ⟺ q = p`！
+2. **`Bousquet–Elisseeff` 一致稳定性泛化界与收缩（`D05 × D09 × D14`）**：对任意样本数 `n ≥ 1`，只要留一替换损失差 `|ℓ_repl i - ℓ_emp i| ≤ β`，平均泛化间隙必被锁死 **`≤ β`**；同时证出任意实赋范空间上强凸梯度步精确收缩因子 `|1 - ημ|`！
+3. **`Θ(√T)` 反平方根学习率夹逼（`D04 × D15 × O18`）**：直接桥接 `O18.adagrad_telescoping_bound`，证出对一切 `T : ℕ` 恒有 **`√T ≤ ∑_{t<T} 1/√(t+1) ≤ 2 √T`**（与 `D15` 的 `Θ(log T)` 调和级数和 `O(1)` 几何衰减构成完整三分法！）！
+
+### 成立前提（与审阅注记）
+- **`MINOR_DIFF`**：一致稳定性定理证明的是确定性的留一替换平均偏差上界（未套外层 `𝔼_{S ~ D^n}` 测度期望包装）。交叉熵严格真评分性与 `Θ(√T)` 夹逼均零缩水。
+
+### 极简具体例子（`proper_stab_sqrt_d17_witness` 手算 + Lean 全精确验真）
+- **三词表交叉熵（`p = (1/2, 1/4, 1/4), q = (1/4, 1/2, 1/4)`）**：超额风险精确 **`(1/4) log 2 > 0`**！
+- **一致稳定性（`n = 100, β = 1/50`）**：平均泛化间隙精确 **`≤ 1/50`**！
+- **反平方根步长（`T = 16`）**：总视野精确锁死在 **`4 ≤ ∑_{t<16} 1/√(t+1) ≤ 8`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D17ProperStabilityAndSqrtLR.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `cross_entropy_strictly_proper`、`uniform_stability_and_contraction`、`inv_sqrt_schedule_sandwich`、`proper_stab_sqrt_d17_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`Bousquet–Elisseeff` 外层期望包装透明披露）。
