@@ -2451,3 +2451,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（`rsLoRA` 正交因子表述已透明注明）。
 
+---
+
+## 2026-12-26 · O11 验真卡片：【跨支柱 `O01 × O02 × O06 × O10` · 深化 `O-1 / O-2`】`Lion` 符号动量吸收盒、`Nesterov` (`NAG`) 反直觉 EoS 阈值 `2(1+β)/(1+2β)` 与混合优化器预算
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3110/3110` jobs [O11 单文件 8.5s]，`check_integrity.py` **73** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O11LionNesterovAndHybridBudget.lean`
+
+### 一句话白话
+**把三个现代优化器硬核机制一次用 Lean 钉死（并纠偏 `NAG` 的渐近极限！）：**
+1. **`Lion`（Chen et al. 2023）`ℓ_∞` 信赖域与解耦衰减吸收盒**：步长分量绝对值恒为 `η`、`ℓ₂` 范数恒为 `η√d`，复用 `O10.sam_linf_dual_perturbation` 锁死 `ℓ_∞ ↔ ℓ₁` 最速下降对齐；一旦 `0 < ηλ ≤ 1`，任何 **`|w| ≤ 1/λ`** 的权重永不出盒，盒外权重**每步严格内缩**，超界距离按 **`(1 - ηλ)^k`** 指数清零！
+2. **`Nesterov` (`NAG`) vs. 重球法（`O06`）的反直觉 EoS 阈值**：二次型上 `NAG` 的精确**复根** Schur 稳定条件是 **`0 < ηλ < 2(1+β)/(1+2β) = 1 + 1/(1+2β)`**！与直觉完全相反：**重球法（`O06`）随 `β` 增大把稳定界从 `2` 放宽到 `4`，而 `NAG` 反而随 `β` 增大把稳定界从 `2` 一路收紧到 `4/3`！**（并精确证明了边界 `(-1)^k` 二周期轨道与越界实根 `r < -1` 发散！）
+3. **混合 `Muon + AdamW` 异构分层模范数预算**：只要各层步长 `η_ℓ ≥ 0` 之和 `≤ η_tot`，总复合放大恒满足 **`∏ (1 + η_ℓ) ≤ exp(η_tot)`**，与层数 `L` 及优化器类型无关！
+
+### 成立前提（与被 Lean 细化的极限）
+- **极限纠偏（`MINOR_DIFF`）**：草稿说 `NAG` 极限趋向 `1`，精确极限实为 **`lim_{β→1⁻} (1 + 1/(1+2β)) = 4/3 ≈ 1.333`**！
+
+### 极简具体例子（`lion_nag_hybrid_o11_witness` 手算 + Lean 全精确验真）
+- **`Lion`（`η = 0.1, λ = 0.1, d = 100`）**：`‖Δw‖₂ = 1`，吸收盒 `|w| ≤ 10`，从 `w = 20` 出发无论符号 `s ∈ [-1, 1]` 严格收缩 `< 20`！
+- **`NAG` vs. 重球法（`β = 0.9`）**：`NAG` 阈值 **`19/14 ≈ 1.357 < 2 < 19/5 = 3.8`**！在 **`ηλ = 3/2 = 1.5`** 处，普通 GD 与重球法都稳定收敛，但 **`NAG` 已经存在 `r < -1` 的不稳定实根发散！**
+- **混合 `Muon + AdamW`（`η = (1/2, 1/4, 1/4)`）**：`∏ (1 + η_ℓ) = 75/32 ≈ 2.34 ≤ e ≈ 2.72`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O11LionNesterovAndHybridBudget.lean` **5 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `lion_trust_region_and_absorbing_box`、`nag_eos_jury_exact`、`nag_eos_vs_heavyball_and_instability`、`hybrid_modular_lipschitz_budget`、`lion_nag_hybrid_o11_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`4/3` 精确渐近极限已透明纠偏）。
+

@@ -54,6 +54,7 @@ import TheoryLab.NNSubRiemannian.O07ModularSteepestDescent
 import TheoryLab.NNSubRiemannian.O08AdamWRmsNormEquilibrium
 import TheoryLab.NNSubRiemannian.O09CosineAndNonlinearEoS
 import TheoryLab.NNSubRiemannian.O10AdamBiasL2AndSAM
+import TheoryLab.NNSubRiemannian.O11LionNesterovAndHybridBudget
 -- Pillar 5: Long-Time Dynamics (D)
 import TheoryLab.NNSubRiemannian.D01LongTimeDynamics
 import TheoryLab.NNSubRiemannian.D02LazyRichPhaseTransition
