@@ -45,6 +45,7 @@
 | **A02** | 【支柱 4.2】多神经元非线性竞争（`m ≥ 2`）、孪生分化分岔（`σ''` 主导）与 `p`-齐次单神经元平衡守恒 | 🟢 已验真 | `MINOR_DIFF` | `A02MultiNeuronCompetition.lean` |
 | **A03** | 【支柱 4.3】深层残差链（ResNet）：原点非退化 NTK、`α=1 / 1/√L / 1/L` 缩放三分法与平移残差平衡守恒 | 🟢 已验真 | `MINOR_DIFF` | `A03DeepResidualChains.lean` |
 | **A04** | 【支柱 4.4】Softmax 交叉熵损失几何：尖锐 `1/2` 光滑性、`2M(1-M)` 锐度坍缩、标签平滑平衡点与隐式间隔增长 | 🟢 已验真 | `MINOR_DIFF` | `A04CrossEntropyGeometry.lean` |
+| **A05** | 【支柱 4.5】RoPE 旋转位置编码：`SO(2)^F` 相对位置规范、QK-Norm 兼容、Dirichlet 相消与共形对称破缺 | 🟢 已验真 | `MATCHES` | `A05RoPEGeometry.lean` |
 | **O01** | 【支柱 3.1】重球动量（二阶失衡 ODE + 诺特角动量衰减 + 半径放大）与有状态 EMA AdamW 震荡噪声抑制 | 🟢 已验真 | `MINOR_DIFF` | `O01MomentumAndAdamW.lean` |
 | **O02** | 【支柱 3.2】非欧最速下降 / Finsler 统一框架（`ℓ₂` / `ℓ_∞` / 谱范数极分解对偶）与 Muon `κ` 倍弱模态加速 | 🟢 已验真 | `MINOR_DIFF` | `O02NonEuclideanFinsler.lean` |
 | **O03** | 【支柱 3.3】大步长稳定性边界（`2/η` 三分法）、双线性离散自平衡收缩与稳定边缘（EoS）有限步自稳定穿越 | 🟢 已验真 | `MINOR_DIFF` | `O03EdgeOfStability.lean` |
@@ -1599,3 +1600,44 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 定理/引理：`labelSmoothTarget_apply`、`labelSmoothTarget_pos`、`labelSmoothTarget_sum`、`crossEntropy_deriv_and_hessian`、`effSharpness_le_half`、`softmaxJac_sharp_eigen_bound`、`crossEntropy_descent_lemma`、`onehot_vs_label_smoothing`、`linear_ce_separable_norm_growth`、`crossEntropy_a04_witnesses`。
 - **Kernel 公理核查**：CI run `51870562516` / job `160366501171` 全库 `833` 条定理/引理（访问 `49076` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；A04 全部 `10/10` 条公开定理/引理逐字确认干净。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（所有数学内容 100% 锁死，仅两处极轻微表述差异诚实披露：(a) Label Smoothing 唯一性表述为等价形式 $\mathrm{CE}(y,z)=\mathrm{CE}(y,z_*)\iff \mathrm{softmax}(z)=y$，可由 `A01` 直接化为 $z - z_* \in \mathrm{span}\{\mathbf{1}\}$；(b) 锐度上界 `effSharpness(max p(z_n)) → 0` 是已证定理 $p_c(z_n)\to 1$ 与 `effSharpness M = 2M(1-M)` 的直接推论，未单独列为合取子项）。
+
+
+---
+
+## 2026-12-25 · A05 验真卡片：【支柱 4.5】RoPE 旋转位置编码：`SO(2)^F` 相对位置规范、QK-Norm 兼容与共形对称破缺
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**7 条公开定理/引理 + 11 个定义，0 `sorry`、0 错误、0 警告、0 自定义公理**；CI `lake build` 全库 **2737/2737** 通过 [A05 单文件 10s]，`check_integrity.py` **42** 文件通过，`axioms` 步骤 **840/840** 条定理全量干净 [49118 常量]，全部 **7/7** 条 A05 公开定理/引理逐字打印仅依赖 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A05RoPEGeometry.lean`（commit `01eddfe`，CI run `51872830176` / job `160373821859`）
+
+### 一句话白话
+**把现代大模型（Llama / Qwen / DeepSeek 等）通用的 RoPE 旋转位置编码彻底几何化锁死：(1) 它对每个二维频率对做正交旋转 $R(m\theta_f)\in SO(2)$，既保持向量范数不变，又使注意力打分严格只依赖相对距离 $n-m$，并且与 `A01` 的 QK-Norm 温度锁完美叠加——哪怕上下文长度推到无穷大，注意力概率、Jacobian 迹和香农熵的下界都完全不衰减；(2) 每个频率对的相对距离打分遵循精确谐振子方程 $s_f'' = -\theta_f^2 s_f$，而对可学习频率 $\theta_f$ 的梯度严格按相对距离 $|n-m|$ 线性放大（解释为什么长上下文微调最先震荡高频分量）；(3) 等差频率核具有 Bochner 半正定性与精确 Dirichlet 相消闭式，给出 $O(1/F)$ 的远距离干涉衰减；(4) 最关键的是：当中间插入权重矩阵 $M = W_Q^\top W_K$ 后，打分精确分裂为“平移不变的 $(n-m)$ 共形模态”与“破坏平移不变性的 $(m+n)$ 二次谐波模态”——平移不变性成立当且仅当 $M$ 是二维共形矩阵（$m_{00}=m_{11},\ m_{01}=-m_{10}$）！**
+
+### 成立前提（以及被 Lean 显式核查的条件）
+1. **任意频率数 $F$ 与任意位置 $m, n\in\mathbb{R}$**：
+   - `rope_group_and_relative_invariance` 对所有 $F\in\mathbb{N}$、任意实频率 $\theta:\mathrm{Fin}\,F\to\mathbb{R}$、任意连续实位置 $m,n,t\in\mathbb{R}$ 零限制成立；
+   - 与 `A01.qknorm_temperature_lock_theorem` 组合时显式要求 $T\ge 2,\ \tau > 0,\ R_q \ge 0,\ R_k \ge 0$（防止负半径 vacuously 成立）。
+2. **微积分与 Lipschitz 界**：
+   - `rope_calculus_and_lipschitz` 对任意 $\theta, q, k, \delta, \alpha$ 成立，Lipschitz 界 $|\langle q, R(\alpha)k\rangle - \langle q,k\rangle| \le |\alpha|\|q\|_2\|k\|_2$ 用一维单调性（`antitoneOn_of_deriv_nonpos`）纯初等证出。
+3. **Toeplitz 核与 Dirichlet 相消**：
+   - 显式要求 $F > 0$（避免除以 $0$）；`O(1/F)` 衰减界要求 $\sin(\delta\omega/2)\neq 0$（排除整数倍周期共振点）。
+4. **共形对称破缺二分法**：
+   - `rope_conformal_symmetry_dichotomy` 对任意 $2\times 2$ 实矩阵 $M$ 和任意非零频率 $\theta\neq 0$ 成立，零额外假设。
+
+### 极简具体例子（手算 + Lean 全精确验真 `rope_a05_witnesses`）
+1. **4 频率 Dirichlet 精确零干涉**：
+   - 取 $F=4,\ \omega=\pi/2,\ \delta=1$：
+     $$K(1) = \frac{1}{4}\bigl(\cos 0 + \cos\tfrac{\pi}{2} + \cos\pi + \cos\tfrac{3\pi}{2}\bigr) = \frac{1 + 0 - 1 + 0}{4} = \mathbf{0}!$$
+2. **各向异性 $W_Q^\top W_K = \mathrm{diag}(2, 1)$ 打破平移不变性**：
+   - 取 $\theta=\pi/2,\ q=k=(1,0)$：
+     - 位置 $(m,n)=(0,0)$（相对距离 $0$）：$q^\top M k = \mathbf{2}$；
+     - 整体右移 $t=1$ 到 $(m,n)=(1,1)$（相对距离仍是 $0$！）：$q^\top R(\pi/2)^\top M R(\pi/2) k = (0,1)\,\mathrm{diag}(2,1)\,(0,1)^\top = \mathbf{1 \neq 2}$！
+     - 原因正是 $M = \frac{3}{2}I + \frac{1}{2}\sigma_z$ 中的各向异性 $\sigma_z$ 分量产生了 $\frac{1}{2}\cos((m+n)\pi/2)$ 项（从 $+1/2$ 翻成 $-1/2$）。
+3. **无限上下文 QK-Norm 温度锁**：
+   - $F=1,\ T=2,\ R_q=R_k=\tau=1$：无论 $m, n_0, n_1\in\mathbb{R}$ 取多大（比如一百万），权重 $p_0,p_1$ 与香农熵 $H(p)$ 始终被死锁在 $(1+e^2)^{-1}$ 之上！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A05RoPEGeometry.lean` **7 条公开定理/引理 + 11 个定义**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - 定义：`ropeRot`、`sympJ`、`pairInner`、`pairNormSq`、`ropeApply`、`ropeInner`、`ropeNormSq`、`ropeKernel`、`mat2Apply`、`ropeBilinScore`、`ropeToEucl`；
+  - 定理/引理：`ropeToEucl_inner`、`ropeToEucl_norm_sq`、`rope_group_and_relative_invariance`、`rope_calculus_and_lipschitz`、`rope_kernel_psd_and_dirichlet`、`rope_conformal_symmetry_dichotomy`、`rope_a05_witnesses`。
+- **Kernel 公理核查**：CI run `51872830176` / job `160373821859` 全库 `840` 条定理/引理（访问 `49118` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；A05 全部 `7/7` 条公开定理/引理逐字确认干净。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（五大部分全部 100% 一般性成立，零缩水、零警告、零 `sorry`、零自定义公理）。
