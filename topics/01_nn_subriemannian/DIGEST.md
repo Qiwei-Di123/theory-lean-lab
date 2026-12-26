@@ -4017,3 +4017,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`x = 0` 边界被 Lean 精确抓出补齐；定理 1–2 100% 匹配无缩水；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 
+---
+
+## 2026-12-26 · D24 验真卡片：【跨支柱 `D04 × D22 × D23 × O25 × A24 × M23 × M24` · 深化 `D-1..D-5` · **第 130 个 Lean 文件里程碑！**】多步 `Muon` 指数谱收敛率、i.i.d. 分数噪声下注意力高概率稳定性与 `RMSNorm-ε` 几何径向泄漏衰减
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3139/3139` jobs [D24 单文件 9.4s]，`check_integrity.py` **130** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D24MuonExpRateAttnHoeffdingAndRMSDecay.lean`
+
+### 一句话白话
+**把 `O25` 的单步/包络稳定性与 `D23` 的 `Hoeffding` 统计引擎焊接在一起，拿下第 130 个 Lean 验真文件：**
+1. **多步 `Muon` 指数级收敛进吸收球（`O25 × D04`）**：若初始谱范数 `R₀ ≥ 1 / λ`，则超越目标球半径 `1 / λ` 的余量每步精确乘 `(1 - η λ)`，受控于 **`exp(-t η λ) (R₀ - 1 / λ)`**；只要 `R₀ - 1 / λ ≤ ε exp(t η λ)`，第 `t` 步必定进入半径 `1 / λ + ε` 的谱球！
+2. **i.i.d. 分数噪声下的注意力高概率稳定（`O25 × D23 × A24`）**：对任意长度 `T ≥ 1`、任意样本量 `n ≥ 1`、有界噪声 `ξ ∈ [-δ, δ]`，在好事件 `|ξ̄ - μ| ≤ ε` 上，任意逐 token 扰动 `|g_j - g'_j| ≤ |ξ̄|`（避开无意义的常数整体平移抵消）都满足 **`‖Δ attnOut‖ ≤ 2 B √(η (|μ| + ε))`**，而坏事件概率被 `Hoeffding` 压死在 **`≤ 2 exp(-n ε² / (2 δ²))`**！
+3. **`RMSNorm (ε > 0)` 平方反比尾界与几何泄漏衰减（`O25 × A24`）**：当 `‖x‖ ≥ R > 0` 时径向泄漏 `≤ ε / R²`；若向量按 `(1 + α)^t` 增长（`α > 0, x ≠ 0`），径向泄漏对**所有** `t : ℕ` 都严格小于 **`(1 + α)^{-2t} (ε / ‖x‖²)`**！
+
+### 成立前提（与审阅注记）
+- 3 条主定理均零隐藏假设（定理 2 还自动放宽了 `1 ≤ d` 至任意 `d : ℕ`；定理 3 在所有 `t : ℕ` 上直接给出更强的严格 `<`）。评定为 **`MATCHES`**。
+
+### 极简具体例子（`muon_attn_rms_d24_witness` 手算 + Lean 全精确验真）
+- **`Muon`（`λ = 1/2, η = 1/2, R₀ = 4, t = 2`）**：余量 `env 2 - 2 = 9/8 ≤ 2 e^{-1/2}`；
+- **注意力 + `Hoeffding`（`n = 8, K = 2, δ = 1, μ = 0, ε = 1/2, B = 5, η = 1/8`）**：好事件上输出漂移 **`≤ 5 / 2`**，坏事件概率 **`≤ 2 e^{-1}`**；
+- **`ℝ²` `RMSNorm`（`ε = 1/4, x = (3, 4), α = 1, t = 1`）**：范数翻倍后泄漏系数 **`1 / 401 < 1 / 400`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D24MuonExpRateAttnHoeffdingAndRMSDecay.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_excess_spectral_exp_rate`、`attn_klprox_iid_score_noise_concentration`、`rmsnorm_eps_tail_and_geometric_decay`、`muon_attn_rms_d24_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（130 个 Lean 文件里程碑；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+
+
