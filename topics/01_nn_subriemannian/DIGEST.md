@@ -63,6 +63,7 @@
 | **O05** | 【支柱 3 · `O-3`+`O-4`】分块异质曲率 `κ` 二分法（SignSGD/Adam vs. GD）与 Mini-Batch 临界批大小 `B_crit` 帕累托定律 | 🟢 已验真 | `MINOR_DIFF` | `O05AdaptiveAndCriticalBatch.lean` |
 | **M06** | 【跨支柱 `M × D` · 填补 `M-5`】`k` 层线性/Softmax 注意力等价预条件上下文 GD、最优白化矩阵 `P*` 与指数级组合深度分离 | 🟢 已验真 | `MINOR_DIFF` | `M06InContextAndHierarchy.lean` |
 | **A07** | 【支柱 4 · 填补 `A-5` + 升级 `A-4`】SwiGLU 门控双线性/不定鞍点曲率、因果 `<BOS>` 坍缩、多头正交、MoE 均衡与 Mamba-2 SSD 对偶 | 🟢 已验真 | `MINOR_DIFF` | `A07GatedCausalMoE.lean` |
+| **O06** | 【跨支柱 `O01 × O03 × D04 × M03` · 升级 `O-2`+`D-5`】Heavy-Ball 动量稳定边缘 `2(1+β)/η`、Polyak `√β` 与噪声驱动平坦化漂移 | 🟢 已验真 | `MINOR_DIFF` | `O06MomentumEoSAndFlatness.lean` |
 
 ---
 
@@ -1947,6 +1948,39 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `gatedNeuron_scaling_invariance`、`gatedNeuron_norm_conservation_horizFlow`、`gated_vs_ungated_mixed_hessian`、`gated_bilinear_indefinite_det_neg`、`causalSoftmaxAttn_props`、`causal_bos_sink_contraction`、`multiHead_orthogonal_decomposition`、`moe_aux_loss_variance_and_bounds`、`moe_aux_loss_grad_and_restoring_force`、`ssm_linear_attention_duality`、`gatedCausalMoE_a07_witnesses`。
 - **Kernel 公理核查**：全部 **11/11** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（五处范围透明披露如上，且额外附赠完整的 Mamba-2 SSD 精确对偶；另注：文件顶部说明注释中提及的两处简称 `gatedNeuron_scaling_and_euler` 与 `causalSoftmaxAttn_future_deriv_zero` 在源码中分别合并/命名为 `gatedNeuron_scaling_invariance` 与 `causalSoftmaxAttn_props` 第 6 合取项）。
+
+---
+
+## 2026-12-26 · O06 验真卡片：【跨支柱 `O01 × O03 × D04 × M03` · 升级 `O-2`+`D-5`】Heavy-Ball 动量稳定边缘 `2(1+β)/η`、Polyak `√β` 与噪声驱动平坦化漂移
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**7 条公开定理/引理，0 `sorry`、0 错误、0 自定义公理、仅 1 条无害未使用 `ring` 提示**；**本地真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `2514/2514` jobs [O06 单文件 24s]，`check_integrity.py` **56** 文件通过，`#print axioms` 全部 **7/7** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*注：沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O06MomentumEoSAndFlatness.lean`
+
+### 一句话白话
+**把「动量为什么能扛住更大步长」和「SGD 噪声为什么自动偏爱平坦极小值」两条经典直觉焊死成精确公式（并且 Lean 当场抓出了一个手算初值符号坑！）：**
+1. **Heavy-Ball 动量稳定边缘精确为 `2(1 + β)/η`（升级 `O-2`，Polyak 1964）**：离散动量迭代 `v_{t+1} = β v_t - η λ x_t, x_{t+1} = x_t + v_{t+1}`（`0 ≤ β < 1`）满足二阶递推 `x_{t+1} = (1 + β - η λ) x_t - β x_{t-1}`。Jury/Schur 稳定充要条件**精确**是 `0 < η λ < 2(1 + β)`——比无动量 GD（`O03` 的 `2/η`）整整拓宽了 **`(1 + β)` 倍**！在边界 `η λ = 2(1 + β)` 上存在永不衰减的精确周期-2 震荡 `x_t = (-1)^t`；而在临界/欠阻尼区间 `(1 - √β)² ≤ η λ ≤ (1 + √β)²` 内，所有特征根模长精确锁定 `√β`，且真实二次 Lyapunov 能量 `V(x, y) = x² - b x y + β y²` 精确按 `V_{t+1} = β^t V_1` 几何衰减！
+2. **噪声驱动零损失纤维平坦化漂移（升级 `D-5`，直接复用 `D04`）**：在 `m` 维耦合双线性零损失山谷 `ℓ_ε(x, s) = ½ ∑_k (s_k x_k - ε_k)²`（零损失流形 `{x = 0}`，尖锐度为 `s_k²`）上，从任意 `(0, s)` 出发跑 2 步零均值不相关标签噪声 SGD，第 1 步尖锐度不变，第 2 步期望尖锐度**严格下降** **`𝔼[s_{2,k} - s_k] = -η³ s_k³ σ_k² < 0`**！进一步接入 `D04.wsd_stable_noise_floor_and_decay_drop` 的快模态稳态方差 `v_* = η σ_k² / (2 - η s_k²)`，得到平衡态平坦化漂移率 **`-η² s_k σ_k² / (2 - η s_k²)`**——严格按尖锐度单调排序（越尖的模式被压平得越快，逼近 `O03` 稳定边缘 `η s_k² → 2⁻` 时爆炸加速！）。
+
+### 成立前提（以及被 Lean 抓出的隐藏坑 / Bug）
+1. **Lean 现场抓虫**：原手算声称 `η λ = 2(1 + β)` 的周期-2 轨道初值为 `(x₀, v₀) = (1, -2)`、速度 `-2(-1)^t`；Lean 编译直接报错拒绝！验算确认精确初值必须是 **`(1, 2)`**、速度 `2(-1)^t`（否则 `v₁ = -2β - 2 - 2β = -2 - 4β ≠ -2`）。
+2. **Heavy-Ball 范围**：`heavyBall_schur_stability_iff`、`heavyBall_boundary_and_divergence`、`heavyBall_optimal_contraction_rate` 覆盖任意单个二次特征模态 `λ`（对应一般对称二次 Hessian 的对角化谱分解）；非二次非线性损失下的 EoS 周期震荡不在本模块内。
+3. **平坦化漂移范围**：`valley_label_noise_exact_2step_drift` 要求有限离散噪声系综满足 `𝔼[ε_{0,k}²] = σ_k²` 与前后两步不相关 `𝔼[ε_{0,k} ε_{1,k}] = 0`（未使用 `MeasureTheory`）；`valley_equilibrium_flatness_drift` 计算的是耦合 `D04` 快模态稳态方差 `v_*` 后的准静态漂移 `-η s_k v_*`（而非求解完整多步非线性耦合随机 ODE `(x_t, s_t)`）。
+
+### 极简具体例子（`momentumEoSAndFlatness_o06_witnesses` 手算 + Lean 全精确验真）
+1. **动量 `β = 0.81`（`√β = 0.9`）vs. GD**：
+   - 稳定边缘从 `2.00` 拓宽到 **`3.62 = 2 × 1.81`**（在 `η λ = 3.62` 处，初值 `(1, 2)` 精确走 `1, -1, 1, -1, ...`）；
+   - 取 `η λ = 2.5`：无动量 GD 因子 `|1 - 2.5| = 1.5 > 1` **直接发散**；而动量不仅稳定，还精确命中 Polyak 最优收缩率 **`0.9`**（能量按 **`0.81^t`** 衰减）！
+2. **双模态山谷平坦化速度差（`η = 0.1, σ² = 1, s = (4, 1)`）**：
+   - 尖锐模式（`η s₁² = 1.6`，贴近 EoS 边缘 `2`）平衡态漂移率为 **`-1/10`**；
+   - 平坦模式（`η s₂² = 0.1`）平衡态漂移率为 **`-1/190`**；
+   - 尖锐模式被压平的速度**精确快 `19 倍`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O06MomentumEoSAndFlatness.lean` **7 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理、1 条无害 unused `ring` 提示）：
+  - `heavyBall_second_order`、`heavyBall_schur_stability_iff`、`heavyBall_boundary_and_divergence`、`heavyBall_optimal_contraction_rate`、`valley_label_noise_exact_2step_drift`、`valley_equilibrium_flatness_drift`、`momentumEoSAndFlatness_o06_witnesses`。
+- **Kernel 公理核查**：全部 **7/7** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（修正了原稿周期-2 轨道速度符号笔误 `(1,-2) → (1,2)`；三处范围透明披露如上）。
+
 
 
 

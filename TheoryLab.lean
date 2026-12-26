@@ -45,6 +45,7 @@ import TheoryLab.NNSubRiemannian.O02NonEuclideanFinsler
 import TheoryLab.NNSubRiemannian.O03EdgeOfStability
 import TheoryLab.NNSubRiemannian.O04NewtonSchulzMuon
 import TheoryLab.NNSubRiemannian.O05AdaptiveAndCriticalBatch
+import TheoryLab.NNSubRiemannian.O06MomentumEoSAndFlatness
 -- Pillar 5: Long-Time Dynamics (D)
 import TheoryLab.NNSubRiemannian.D01LongTimeDynamics
 import TheoryLab.NNSubRiemannian.D02LazyRichPhaseTransition
