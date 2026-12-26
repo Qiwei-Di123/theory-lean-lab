@@ -2704,3 +2704,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `shampoo_rank1_polar_and_mem`、`linear_warmup_stability_law`、`grad_accum_exact_vs_microclip`、`shampoo_warmup_accum_o13_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实标注 Shampoo 为秩 1 子空间极因子坍缩、Warmup 为 1D 解耦特征模态）。
+
+---
+
+## 2026-12-26 · D12 验真卡片：【跨支柱 `D01 × D05 × A04 × M02` · 深化 `D-1 / D-4 / D-5`】灾难性遗忘精确子空间律、`EWC` 对角 Fisher 帕累托与 Logistic 最大间隔方向支配
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3057/3057` jobs [D12 单文件 13s]，`check_integrity.py` **84** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D12ForgettingEWCAndMaxMargin.lean`
+
+### 一句话白话
+**把持续学习遗忘机制、抗遗忘正则化帕累托与分类隐式最大间隔偏置三条定理一次焊死：**
+1. **灾难性遗忘精确交叉 Gram 律（`D × M02`）**：在任意矩阵 `X₁ ∈ ℝ^{n₁×d}`、`X₂ ∈ ℝ^{n₂×d}` 下，任务 2 沿行空间更新 `w₂ = w₁ + X₂ᵀ α` 后，任务 1 输出漂移精确为 **`(X₁ X₂ᵀ) α`**，平方遗忘为 **`∑ ((X₁ X₂ᵀ) α)_i²`**；**对所有 `α` 零遗忘充要条件就是 `X₁ X₂ᵀ = 0`**（严格子空间正交）！
+2. **`EWC` 对角 Fisher 唯一全局最优与帕累托锁定（Kirkpatrick et al. 2017）**：用精确配方法证出 **`w*_i = (w₂_i + λ F_i w₁_i) / (1 + λ F_i)`** 是唯一全局极小点；任务 1 加权遗忘与任务 2 误差随 `λ` 严格反向单调，精确满足共线分解 **`|w*_i - w₁_i| + |w*_i - w₂_i| = |w₂_i - w₁_i|`** 与 Fisher 锁定律 **`F_i |w*_i - w₁_i| = λ⁻¹ |w*_i - w₂_i|`**（高 Fisher 权重锁死任务 1，低 Fisher 权重适应任务 2）！
+3. **Logistic 最大间隔方向支配（Soudry et al. 2018，`A04 × D01`）**：对任意 `N ≥ 1` 条样本，给出全局间隔双侧夹逼 **`log(1 + e^{-γ}) ≤ L(w) ≤ N log(1 + e^{-γ})`**；对任何满足 `0 ≤ γ(u) < γ(u*)` 的两条方向，只要半径 **`R > log(2N) / (γ(u*) - γ(u))`**，最大间隔方向损失必严格更低：**`L(R u*) < L(R u)`**！
+
+### 成立前提（与审阅注记）
+- `EWC` 为任意维对角正 Fisher 权重 `F_i > 0`；
+- 最大间隔定理刻画的是任意有限样本下的显式有限半径方向损失支配（尚未形式化连续梯度流 `w(t)/‖w(t)‖ → u_SVM` 全轨迹收敛）。
+
+### 极简具体例子（`forgetting_ewc_margin_d12_witness` 手算 + Lean 全精确验真）
+- **灾难性遗忘**：`X₁ = [1, 0]` 遇正交 `X₂ = [0, 1]` 遗忘恒 **`0`**，遇相关 `X₂ = [1, 1]`（`α = 2`）遗忘 **`4`**！
+- **`EWC`（`F = (9, 1), λ = 1, w₁ = 0, w₂ = 1`）**：高 Fisher 分量被锁在 **`1/10`**（加权遗忘 **`9/100`**），低 Fisher 分量滑向 **`1/2`**（遗忘 **`1/4`**）！
+- **最大间隔（`N = 2, z = ((1,1),(1,-1))`）**：`u* = (1, 0)`（`γ* = 1`）对比 `u = (1/2, 0)`（`γ = 1/2`），在 **`R = 3 > 2 log 4`**（用初等 `16 < e³` 证出！）处损失严格更小！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D12ForgettingEWCAndMaxMargin.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `catastrophic_forgetting_exact_law`、`ewc_forgetting_plasticity_pareto`、`logistic_max_margin_dominance`、`forgetting_ewc_margin_d12_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。

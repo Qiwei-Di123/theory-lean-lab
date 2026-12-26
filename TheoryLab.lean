@@ -84,3 +84,4 @@ import TheoryLab.NNSubRiemannian.D11NeuralCollapseCosineEMA
 import TheoryLab.NNSubRiemannian.M12IsoFLOPAndMoEScaling
 import TheoryLab.NNSubRiemannian.A12ALiBiWeightTieAndKVAI
 import TheoryLab.NNSubRiemannian.O13ShampooWarmupAndGradAccum
+import TheoryLab.NNSubRiemannian.D12ForgettingEWCAndMaxMargin
