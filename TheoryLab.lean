@@ -112,3 +112,4 @@ import TheoryLab.NNSubRiemannian.D18BrierAndPolyakRuppert
 import TheoryLab.NNSubRiemannian.M19OverlapGiniRenyiAndServing
 import TheoryLab.NNSubRiemannian.A19MeanCenterLoRAAndSoftplusRes
 import TheoryLab.NNSubRiemannian.O20CoCoerciveFWAndKLProx
+import TheoryLab.NNSubRiemannian.D19KLConvJSDAndMurphy

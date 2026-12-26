@@ -3466,3 +3466,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `hilbert_sc_smooth_gd_contraction`、`hilbert_frank_wolfe_rate`、`kl_prox_exact_softmax`、`coco_fw_klprox_o20_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（多项假设实际上更宽松、结论更强）。
+
+---
+
+## 2026-12-26 · D19 验真卡片：【跨支柱 `D15 × D16 × D17 × D18 × M16 × M17 × M18` · 深化 `D-1 / D-2 / D-3 / D-4 / D-5` · **第 110 个 Lean 文件里程碑**】离散 `KL` 联合凸性、`Jensen–Shannon` 散度 `[0, log 2]` 与 `TV` 夹逼、`Murphy` 三项 `Brier` 校准分解
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 自定义公理** [附 1 条无害冗余参数提示 `hK`]；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3063/3063` jobs [D19 单文件 17s]，`check_integrity.py` **110** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*库规模突破 **110** 个 Lean 文件！*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D19KLConvJSDAndMurphy.lean`
+
+### 一句话白话
+**把信息论凸性、对称散度与概率校准三大支柱一次焊接到位：**
+1. **离散 `KL` 散度联合凸性（`D15 × D17`）**：直接复用 `D15.klDiv` 与 `D15.log_sum_ineq`，证明对任意有限字母表 `ι`、任意正测度 `p₁, p₂, q₁, q₂`（**无需归一化**！）与任意 `λ ∈ [0, 1]`，都有 **`KL(λp₁+(1-λ)p₂ ‖ λq₁+(1-λ)q₂) ≤ λ KL(p₁‖q₁) + (1-λ) KL(p₂‖q₂)`**。
+2. **`Jensen–Shannon` 散度（`JSD`）熵恒等式、`[0, log 2]` 顶界与 `TV` 下界（`D15 × M16 × M17`）**：直接复用 `D15.klDiv`、`M17.shannonEnt` 与 `M16.tv_hellinger_kl_hierarchy`，证明 **`JSD(p, q) = H((p+q)/2) - (H(p)+H(q))/2`**、严格对称、`0 ≤ JSD(p, q) ≤ log 2`，以及 **`(1/4) TV(p, q)² ≤ JSD(p, q)`**！
+3. **`Murphy` 经典三项 `Brier` 校准分解（`D18`）**：对任意样本数 `N ≥ 1`、任意分箱 `bin : Fin N → Fin B`（允许空箱！）和二值标签 `y_i ∈ {0, 1}`，证明 **`MSE = REL（校准误差 ≥ 0） - RES（分辨力 ≥ 0） + UNC（基准不确定度 ȳ(1-ȳ) ∈ [0, 1/4]）`**！
+
+### 成立前提与被 Lean 逼出的真实代数捕获
+- **Lean 真抓到一处漏项**：起草二分类 `D18.brierLoss` 桥接公式时，最初猜测 `brierLoss ![y₀, 1-y₀] ![f₀, 1-f₀] = 2(f₀-y₀)²`；Lean 精确报错暴露该式仅对 `y₀ ∈ {0, 1}` 成立——对一般实数 `y₀, f₀`，精确恒等式多出一项二元基尼不纯度：**`2(f₀ - y₀)² + 2 y₀ (1 - y₀)`**！已修正为无条件精确恒等式，未作任何弱化。
+- `jsd_identity_and_bounds` 中 `hK` 甚至冗余（因 `∑ p = 1` 自动蕴含 `K ≥ 1`）。评定为 **`MATCHES`**。
+
+### 极简具体例子（`kl_jsd_murphy_d19_witness` 手算 + Lean 全精确验真）
+- **`KL` 联合凸性（`Fin 2, λ = 1/2`）**：`p₁ = (1/4, 3/4), p₂ = (3/4, 1/4), q₁ = (1/2, 1/2), q₂ = (1/4, 3/4)` 精确满足联合凸不等式。
+- **`JSD`（`p = (1/4, 3/4), q = (3/4, 1/4)`）**：`TV = 1/2`，精确夹在 **`1/16 ≤ JSD(p, q) ≤ log 2`** 之间！
+- **2 箱 4 样本 `Murphy` 分解（`y = (1, 0, 1, 1), bin = (0, 0, 1, 1), f = (1/4, 3/4)`）**：`MSE = 3/16`，`REL = 1/16`，`RES = 1/16`，`UNC = 3/16`，精确 **`3/16 = 1/16 - 1/16 + 3/16`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D19KLConvJSDAndMurphy.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `kl_jointly_convex`、`jsd_identity_and_bounds`、`brier_murphy_decomp`、`kl_jsd_murphy_d19_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
