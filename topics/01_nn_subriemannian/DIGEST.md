@@ -1726,3 +1726,38 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
      $$c_{\text{lo}}\, t^{-(b-1)/a} \;\le\; \sum_{k=1}^M k^{-b} e^{-2 k^{-a} t} \;\le\; c_{\text{hi}}\, t^{-(b-1)/a}!$$
      （例如 Zipf 语言数据 $a=1, b=2$ 精确对应 $L(t) = \Theta(1/t)$！）
    - 证出尖峰低秩信号+各向同性噪声下的精确早停分离窗口：只要信噪比超过 $\frac{\ln(1/\varepsilon)}{\ln(1/(1-\delta))} - 1$，就存在显式时刻 $t^*$ 让信号学到误差 $\varepsilon$ 而噪声吸收仍被压在 $\delta$ 以下！
+
+---
+
+## 2026-12-25 · O04 验真卡片：【支柱 3.4】Newton-Schulz 多项式极分解与真实 Muon 优化器几何
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**26 条公开定理/引理 + 5 个定义，0 `sorry`、0 错误、0 警告、0 自定义公理**；CI `lake build` 全库 **2768/2768** 通过 [O04 单文件 51s]，`check_integrity.py` **50** 文件通过，`axioms` 步骤 **909/909** 条定理全量干净 [49336 常量]，全部 **26/26** 条 O04 公开定理/引理逐字打印仅依赖 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O04NewtonSchulzMuon.lean`（commit `83e1001`，CI run `51876320217` / job `160384996881`）
+
+### 一句话白话
+**把真实大模型训练里 Muon 优化器（NanoGPT / Kimi）不用 SVD 而改用“5 步奇次 Newton-Schulz 多项式”这件事，彻底算穿并锁死在 Lean 里：(1) 任何奇次矩阵多项式 $aX + bX(X^\top X) + cX(X^\top X)^2$ 都完美锁住左右正交奇异向量，只独立改写每个奇异值；(2) 经典三次 Newton-Schulz $\phi_3(s)=\frac{1}{2}s(3-s^2)$ 在 $(0,\sqrt{3})$ 内一步缩进 $(0,1]$ 并双指数平方收敛到 1，但一旦超过 $\sqrt{3}$ 就崩坏（$\phi_3(\sqrt{3})=0$、$\phi_3(2)=-1$、$|s|\ge 3$ 按 $3^k$ 爆炸）；(3) 五次最平多项式 $\phi_5$ 把误差压成三指数立方收敛；(4) 而 Keller Jordan 实际在 Muon 里选的魔数 $(3.4445,\,-4.7750,\,2.0315)$ 根本**不收敛到 1**（$\phi_J(1)=0.701$，内部不动点 $r^*\in(0.86,0.88)$ 还是排斥的！），它刻意用震荡换来对小奇异值 `3.4445^k` 的狂暴拉升——只要 4 步就把 $s_0=0.01$ 甩进永久不变陷阱区间 $[0.68,\,1.20]$，从而把谱范数死锁在 $6/5$ 以内并保证每步至少吃下 **68%** 的最优核范数下降率！**
+
+### 成立前提（以及被 Lean 显式核查的条件）
+1. **一般矩形矩阵正交等变与奇异值解耦**：
+   - `nsMatPoly_orthogonal_equivariance` 与 `nsIter_rectangular_svd_action` 对任意 $m\times n$ 实矩阵、任意系数 $(a,b,c)$、任意步数 $k$ 成立，仅需 $Q^\top Q = I$、$V^\top V = I$（零方阵/满秩限制）；
+   - `nsIter_polar_metrics` 针对满足 `E07.IsPolarDecomp G P S` 的方阵（`S` SPD，奇异值 $\sigma_i > 0$）。
+2. **三次与五次最平 Newton-Schulz**：
+   - 三次全局收敛仅要求 $s\in(0,\sqrt{3})$；平方收敛显式定量界要求 $s\in(1/3,1]$；超指数发散界要求 $|s|\ge 3$；
+   - 五次最平立方收敛界要求 $s\in[1/2,1]$。
+3. **Jordan 魔数五次 Muon 保证**：
+   - `nsJordan_muon_descent_guarantee` 显式要求初始奇异值位于不变陷阱区间 $[17/25,\,6/5]=[0.68,\,1.20]$ 内（实践中先做 Frobenius 归一化，再用 4–5 步把小奇异值推进该区间）；
+   - 缩放版 `E08` 谱范数包络 `specLe_approx_muon_envelope` 要求 $0 < \eta,\ 0 < \lambda,\ \eta\lambda \le 1$ 及 `SpecLe (P k) B`（Jordan 情形取 $B=6/5$，包络上限变为 $6/(5\lambda)$）。
+
+### 极简具体例子（5 步小奇异值加速对比 + Lean 全精确验真 `ns_five_step_acceleration_witness`）
+- 设输入矩阵某个弱方向奇异值为 **$s_0 = 0.01$**（$1/100$），统一跑 **5 步**迭代：
+  - **经典三次** $\phi_3$：每次最多放大 $1.5$ 倍，5 步后 $\phi_3^{[5]}(0.01) \le 243/3200 \approx \mathbf{0.076 < 0.10}$（几乎没动！）；
+  - **五次最平** $\phi_5$：每次最多放大 $1.875$ 倍，5 步后 $\phi_5^{[5]}(0.01) \approx \mathbf{0.228 < 0.25}$（仍远低于 1）；
+  - **Jordan 真实 Muon 五次** $\phi_J$：前 3 步按 $3.4445^k$ 飙升（$0.01 \to 0.034 \to 0.118 \to 0.400 \to 1.093$），**第 4 步就已跌进 $[0.68, 1.20]$ 永久陷阱**，第 5 步及之后所有 $k\ge 4$ 永远锁死在 $[0.68, 1.20]$（第 5 步约 `0.699`，一举把弱奇异值放大 **70 倍**！）。
+- 再看崩溃边界：经典三次在 $s=\sqrt{3}$ 直接把奇异值清零；在 $s=2$ 翻成 $-1$ 并卡死；在 $s=3$ 一步炸到 $-9$，之后按 $3^k$ 狂飙。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O04NewtonSchulzMuon.lean` **26 条公开定理/引理 + 5 个定义**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - 定义：`nsScalar`、`nsMatPoly`、`nsIter`、`nsCubic`、`nsFlat5`、`nsJordan`；
+  - 核心定理：`nsMatPoly_orthogonal_equivariance`、`nsIter_rectangular_svd_action`、`nsIter_polar_metrics`、`nsCubic_convergence_and_threshold`、`nsFlat5_cubic_convergence`、`nsJordan_maps_trap`、`nsJordan_iter_mem_trap`、`nsJordan_repelling_fixed_point`、`specLe_approx_muon_envelope`、`nsJordan_muon_descent_guarantee`、`ns_five_step_acceleration_witness`。
+- **Kernel 公理核查**：CI run `51876320217` / job `160384996881` 全库 `909` 条定理/引理（访问 `49336` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；`O04` 全部 `26/26` 条公开定理/引理逐字确认干净。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（所有核心结论 100% 锁死且发散界还从 $(3/2)^k$ 强化到 $3^k$，仅两处轻微说明诚实披露：(a) `nsJordan_repelling_fixed_point` 证明了排斥不动点存在性 $\exists r^*\in(0.86,0.88),\,\phi_J'(r^*)<-3/2$，未在语句中另列唯一性合取项；(b) `nsJordan_muon_descent_guarantee` 假设输入奇异值已位于不变陷阱 $[0.68,1.20]$ 内，由见证定理 5 展示从 $s_0=0.01$ 仅需 4 步即可进入）。
