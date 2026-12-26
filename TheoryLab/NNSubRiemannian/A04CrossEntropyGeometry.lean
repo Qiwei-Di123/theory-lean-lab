@@ -165,7 +165,7 @@ theorem crossEntropy_deriv_and_hessian {T : ℕ} (hT : 0 < T)
   · intro hy c
     unfold crossEntropy logSumExp
     have hD_pos : 0 < ∑ k : Fin T, Real.exp (z k) := softmaxVec_denom_pos hT (fun k => z k)
-    have hsum_exp : ∑ k : Fin T, Real.exp ((z + c • onesVec) k) =
+    have hsum_exp : ∑ k : Fin T, Real.exp ((z + c • (onesVec : EuclideanSpace ℝ (Fin T))) k) =
         Real.exp c * ∑ k : Fin T, Real.exp (z k) := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun k _ => ?_
@@ -366,7 +366,7 @@ theorem softmaxJac_sharp_eigen_bound {T : ℕ} (hT : 0 < T)
                   (mul_nonneg (by linarith) h2Mm1_pos.le)
             _ = a := by
                 dsimp only [a]
-                field_simp [h2Mm1_pos.ne', h1mM_pos.ne']
+                field_simp [h2Mm1_pos.ne', h1mM_pos.ne']; ring
         have hkey : (M * (2 * M - 1)) * s ^ 2 ≤ a * Q := by
           calc (M * (2 * M - 1)) * s ^ 2
               ≤ (M * (2 * M - 1)) * ((∑ i ∈ S, (p i) ^ 2 / (c - p i)) * Q) :=
@@ -439,6 +439,7 @@ theorem crossEntropy_descent_lemma {T : ℕ} (hT : 0 < T) (y z : EuclideanSpace 
         have heq : (fun s : ℝ => innerSL ℝ d (softmaxEucl (γ s) - y)) =
             (fun s : ℝ => inner ℝ (softmaxEucl (γ s) - y) d) := by
           ext s; simp only [innerSL_apply_apply]; exact real_inner_comm _ _
+        change HasDerivAt (fun s : ℝ => innerSL ℝ d (softmaxEucl (γ s) - y)) _ t at hi
         rw [heq] at hi
         simpa only [innerSL_apply_apply] using hi
       have h2 : HasDerivAt (fun s : ℝ => (1 / 2 : ℝ) * s * ‖d‖ ^ 2) ((1 / 2 : ℝ) * ‖d‖ ^ 2) t := by
@@ -526,7 +527,8 @@ theorem crossEntropy_descent_lemma {T : ℕ} (hT : 0 < T) (y z : EuclideanSpace 
             (Finset.sum_mul _ _ _).symm
         _ = (1 - p c) ^ 2 := by rw [hrest_sum, sq]
     have h1 : ‖p - stdE c‖ ^ 2 ≤ 2 * (1 - p c) ^ 2 := by linarith
-    have h2 : 2 * (1 - p c) ^ 2 ≤ 2 * (1 - p c) := by nlinarith
+    have h2 : 2 * (1 - p c) ^ 2 ≤ 2 * (1 - p c) := by
+      have hpc_nn : 0 ≤ p c := (hp_pos c).le; nlinarith
     have h3 : 2 * (1 - p c) ≤ 2 * crossEntropy (stdE c) z := by
       have hce := (crossEntropy_deriv_and_hessian hT (stdE c) z).2.2.2.2.2 c
       have hlog := Real.log_le_sub_one_of_pos (hp_pos c)
@@ -598,7 +600,7 @@ theorem onehot_vs_label_smoothing {T : ℕ} (hT : 2 ≤ T) (c : Fin T) :
     obtain ⟨j₀, hj₀⟩ := hnonempty_erase
     apply Real.log_pos
     have h1 : Real.exp (-(z c - z j₀)) ≤ ∑ j ∈ Finset.univ.erase c, Real.exp (-(z c - z j)) :=
-      Finset.single_le_sum (fun j _ => (Real.exp_pos _).le) hj₀
+      Finset.single_le_sum (f := fun j => Real.exp (-(z c - z j))) (fun j _ => (Real.exp_pos _).le) hj₀
     linarith [Real.exp_pos (-(z c - z j₀))]
   · intro z γ hle ⟨j₀, hj₀_ne, hj₀_eq⟩
     rw [hce_sum_eq z]
@@ -606,7 +608,7 @@ theorem onehot_vs_label_smoothing {T : ℕ} (hT : 2 ≤ T) (c : Fin T) :
     have hsum_lb : Real.exp (-γ) ≤ ∑ j ∈ Finset.univ.erase c, Real.exp (-(z c - z j)) := by
       calc Real.exp (-γ) = Real.exp (-(z c - z j₀)) := by rw [hj₀_eq]
         _ ≤ ∑ j ∈ Finset.univ.erase c, Real.exp (-(z c - z j)) :=
-            Finset.single_le_sum (fun j _ => (Real.exp_pos _).le) hj₀_mem
+            Finset.single_le_sum (f := fun j => Real.exp (-(z c - z j))) (fun j _ => (Real.exp_pos _).le) hj₀_mem
     have hsum_ub : ∑ j ∈ Finset.univ.erase c, Real.exp (-(z c - z j)) ≤
         ((T : ℝ) - 1) * Real.exp (-γ) := by
       calc ∑ j ∈ Finset.univ.erase c, Real.exp (-(z c - z j))
@@ -641,13 +643,13 @@ theorem onehot_vs_label_smoothing {T : ℕ} (hT : 2 ≤ T) (c : Fin T) :
       rw [hce_sum_eq (t • u)]
       apply le_of_lt; apply Real.log_pos
       obtain ⟨j1, hj1⟩ := hnonempty_erase
-      have h1 := Finset.single_le_sum (fun j _ => (Real.exp_pos (-((t • u) c - (t • u) j))).le) hj1
+      have h1 := Finset.single_le_sum (f := fun j => Real.exp (-((t • u) c - (t • u) j))) (fun j _ => (Real.exp_pos _).le) hj1
       linarith [Real.exp_pos (-((t • u) c - (t • u) j1))]
     · filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with t ht
       rw [hce_sum_eq (t • u)]
       refine Real.log_le_log
         (by linarith [Finset.sum_nonneg fun j (_ : j ∈ Finset.univ.erase c) =>
-          (Real.exp_pos _).le]) ?_
+          (Real.exp_pos (-((t • u) c - (t • u) j))).le]) ?_
       have hsum_ub : ∑ j ∈ Finset.univ.erase c, Real.exp (-((t • u) c - (t • u) j)) ≤
           ((T : ℝ) - 1) * Real.exp (-(t * δ)) := by
         calc ∑ j ∈ Finset.univ.erase c, Real.exp (-((t • u) c - (t • u) j))
@@ -665,7 +667,7 @@ theorem onehot_vs_label_smoothing {T : ℕ} (hT : 2 ≤ T) (c : Fin T) :
     have hp_eq : ∀ n, softmaxEucl (z_seq n) c = Real.exp (-crossEntropy (stdE c) (z_seq n)) :=
       fun n => by
         have hce := (crossEntropy_deriv_and_hessian hTpos (stdE c) (z_seq n)).2.2.2.2.2 c
-        have hp_pos := softmaxVec_pos hTpos (fun k => (z_seq n) k) c
+        have hp_pos : 0 < softmaxEucl (z_seq n) c := softmaxVec_pos hTpos (fun k => (z_seq n) k) c
         rw [hce, neg_neg, Real.exp_log hp_pos]
     have hp1 : Tendsto (fun n => softmaxEucl (z_seq n) c) atTop (nhds 1) := by
       have hneg := hce0.neg
@@ -684,7 +686,7 @@ theorem onehot_vs_label_smoothing {T : ℕ} (hT : 2 ≤ T) (c : Fin T) :
           (p := fun k => softmaxEucl (z_seq n) k)
           (fun i => (softmaxVec_pos hTpos (fun k => (z_seq n) k) i).le)
           (softmaxEucl_sum hTpos (z_seq n))).1
-        rw [htr]
+        dsimp only; rw [htr]
         have hle1 : ∑ k : Fin T, (softmaxEucl (z_seq n) k) ^ 2 ≤ 1 := by
           calc ∑ k : Fin T, (softmaxEucl (z_seq n) k) ^ 2
               ≤ ∑ k : Fin T, softmaxEucl (z_seq n) k :=
@@ -699,9 +701,9 @@ theorem onehot_vs_label_smoothing {T : ℕ} (hT : 2 ≤ T) (c : Fin T) :
           (p := fun k => softmaxEucl (z_seq n) k)
           (fun i => (softmaxVec_pos hTpos (fun k => (z_seq n) k) i).le)
           (softmaxEucl_sum hTpos (z_seq n))).1
-        rw [htr]
+        dsimp only; rw [htr]
         have hge : (softmaxEucl (z_seq n) c) ^ 2 ≤ ∑ k : Fin T, (softmaxEucl (z_seq n) k) ^ 2 :=
-          Finset.single_le_sum (fun k _ => sq_nonneg _) (Finset.mem_univ c)
+          Finset.single_le_sum (f := fun k => (softmaxEucl (z_seq n) k) ^ 2) (fun k _ => sq_nonneg _) (Finset.mem_univ c)
         linarith
     exact ⟨hp1, htr0⟩
   · intro ε hε0 hε1 y z_star
@@ -775,7 +777,7 @@ theorem onehot_vs_label_smoothing {T : ℕ} (hT : 2 ≤ T) (c : Fin T) :
           _ = - ∑ i : Fin T, y i * Real.log (softmaxEucl z i / y i) := by
               rw [← Finset.sum_neg_distrib]
               refine Finset.sum_congr rfl fun i _ => ?_
-              have hp_pos := softmaxVec_pos hTpos (fun k => z k) i
+              have hp_pos : 0 < softmaxEucl z i := softmaxVec_pos hTpos (fun k => z k) i
               rw [Real.log_div hp_pos.ne' (hy_pos i).ne']
               simp only [softmaxEucl_apply, softmaxVec]
               rw [Real.log_div (Real.exp_pos _).ne' hD_pos.ne', Real.log_exp]; ring
@@ -887,7 +889,7 @@ theorem linear_ce_separable_norm_growth {T S d : ℕ} (hT : 2 ≤ T) (hS : 0 < S
                   linarith
                 refine Real.log_le_log
                   (by linarith [mul_nonneg hTm1_nn (Real.exp_pos (-γ_s)).le]) ?_
-                linarith [mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith)) hTm1_nn]
+                linarith [mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith : -γ_s ≤ -(t * γ))) hTm1_nn]
         calc loss (fun i => t • U i)
             ≤ (S : ℝ)⁻¹ * ∑ _s : Fin S, Real.log (1 + ((T : ℝ) - 1) * Real.exp (-(t * γ))) :=
               mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun s _ => hterm s)
@@ -931,7 +933,7 @@ theorem linear_ce_separable_norm_growth {T S d : ℕ} (hT : 2 ≤ T) (hS : 0 < S
       have hsq : ‖W_seq n i‖ ^ 2 ≤ B := by
         calc ‖W_seq n i‖ ^ 2
             ≤ ∑ k : Fin T, ‖W_seq n k‖ ^ 2 :=
-              Finset.single_le_sum (fun k _ => sq_nonneg _) (Finset.mem_univ i)
+              Finset.single_le_sum (f := fun k => ‖W_seq n k‖ ^ 2) (fun k _ => sq_nonneg _) (Finset.mem_univ i)
           _ ≤ B := hlt.le
       calc ‖W_seq n i‖ = Real.sqrt (‖W_seq n i‖ ^ 2) := (Real.sqrt_sq (norm_nonneg _)).symm
         _ ≤ Real.sqrt (max 0 B) := Real.sqrt_le_sqrt (hsq.trans (le_max_right 0 B))
@@ -1010,7 +1012,7 @@ theorem crossEntropy_a04_witnesses :
     constructor
     · rw [PiLp.inner_apply, EuclideanSpace.norm_sq_eq]
       simp only [RCLike.inner_apply, conj_trivial, softmaxJac_apply, pMean, Fin.sum_univ_two,
-        p0, v, WithLp.ofLp_toLp, Matrix.cons_val_zero, Matrix.cons_val_one, Real.norm_eq_abs, sq_abs]
+        p0, v, Matrix.cons_val_zero, Matrix.cons_val_one, Real.norm_eq_abs, sq_abs]
       norm_num
     · unfold effSharpness; norm_num
   · intro z1 p1
@@ -1032,7 +1034,7 @@ theorem crossEntropy_a04_witnesses :
       change -Real.log (p1 0) = Real.log (4 / 3)
       rw [hp1_0, ← Real.log_inv]; congr 1; norm_num
     · rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
-      simp only [PiLp.sub_apply, stdE, WithLp.ofLp_toLp, hp1_0, hp1_1, if_true,
+      simp only [PiLp.sub_apply, stdE, hp1_0, hp1_1, if_true,
         if_neg (by decide : (1 : Fin 2) ≠ 0), Real.norm_eq_abs, sq_abs]
       norm_num
     · rw [hp1_0]; norm_num
