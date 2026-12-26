@@ -2055,3 +2055,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `isPSD_transpose_mul_self`、`exists_rect_polar_decomp`、`rect_polar_vonNeumann_duality`、`rmsOpLe_muon_dual_pairing`、`embed_l1_to_rms_dual_pairing`、`readout_rms_to_l2_dual_pairing`、`heterogeneous_modular_composition_bound`、`modular_steepest_o07_witnesses`。
 - **Kernel 公理核查**：全部 **8/8** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（四处范围透明披露如上，零弱化，且将极分解推广到了任意秩的矩形矩阵）。
+
+---
+
+## 2026-12-26 · M07 验真卡片：【跨支柱 `M03 × D01 × C01` · 升级 `M-3`】高维 Hilbert / 矩阵快慢奇异摄动与绝热纤维约化
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本地真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `2514/2514` jobs [M07 单文件 10s]，`check_integrity.py` **59** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M07HighDimTwoTimescale.lean`
+
+### 一句话白话
+**把 `M03` 的 1 维标量快慢分离彻底升维到任意实内积空间 `E` 与 `r × r` 矩阵不平衡度流形，且完全兼容非对称/非线性恢复力：**
+1. **任意维 Hilbert 绝热捕获管（`hilbert_adiabatic_trapping_tube`）**：只要快变量 `r(t) ∈ E` 的恢复场满足矫顽性 `⟪r, F(t, r)⟫ ≥ k_min ‖r‖²`（允许非对称旋转项与非线性项！）且受迫残差 `‖ṙ + F(t, r)‖ ≤ ε B`，则 `‖r(t)‖²` 全局指数衰减进半径 `R = ε B / k_min` 的小球并永久正不变！
+2. **任意维 Tikhonov 慢流形跟踪（`hilbert_tikhonov_shadowing_bound`）**：完整耦合慢变量 `ż = ε (v(z) + g(t))`（`‖g‖ ≤ R₀`）与零残差约化流 `z̄' = ε v(z̄)`（`v` 满足 `L`-Lipschitz）之间满足 `‖z(t) - z̄(t)‖² ≤ (R₀² / (3 L²))(e^{3 ε L t} - 1)`；在整个 `O(1/ε)` 慢时间尺度 `t = τ / ε` 上，当 `R₀ = ε C_eff` 时跟踪误差统一 **`O(ε²)`**！
+3. **算子摄动稳健性与矩阵不平衡捕获管**：恢复场叠加有界扰动 `‖Δ(t, r)‖ ≤ δ ‖r‖`（`δ < k_min`）时仍以有效刚度 `k_min - δ` 捕获；把 `C(t) ∈ ℝ^{r×r}` 视为向量化 Frobenius 空间中的快变量，在权重衰减 `2 λ` 与任意 `ε B` 噪声/残差摄动下，`‖C(t)‖_F` 全局被锁进 **`R_C = ε B / (2 λ)`**！
+
+### 成立前提（以及透明披露的范围边界）
+1. 三个核心定理对**任意**实内积空间 `E`（包括高维矩阵空间乃至无穷维 Hilbert 空间）成立，零维度限制；仅需 `k_min > 0`、`ε ≥ 0, B ≥ 0`、`L > 0` 及解曲线处处 `HasDerivAt`（不重复证明 ODE 存在唯一性）。
+2. `matrix_imbalance_trapping_tube` 在向量化 Frobenius 空间 `EuclideanSpace ℝ (Fin r × Fin r)` 上直接处理摄动方程 `‖Ċ + 2 λ C‖_F ≤ ε B`，未在同一条定理内展开 `W₁, W₂` 矩阵乘积微分（无摄动的 `Ċ = -2 λ C` 已在 `E04` 验真）。
+
+### 极简具体例子（`twoTimescale_highdim_m07_witness` 手算 + Lean 全精确验真）
+- **非对称带旋转 `2D` 阻尼振子 `K = [[2, -1], [1, 2]]`**（复特征值 `2 ± i`，非对称！）：对任意 `v = (v₀, v₁) ∈ ℝ²`，精确满足 **`⟪v, K v⟫ = (2 v₀ - v₁) v₀ + (v₀ + 2 v₁) v₁ = 2 (v₀² + v₁²) = 2 ‖v‖²`**，因此 `k_min = 2`；取 `ε = 1/100, B = 1, L = 1, C_eff = 1/2` 时，捕获球半径精确 **`R = 1/200`**，`O(1/ε)` 慢流形跟踪系数精确 **`1/120000`**（高维精确复现 `M03`）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M07HighDimTwoTimescale.lean` **5 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `hilbert_adiabatic_trapping_tube`、`hilbert_tikhonov_shadowing_bound`、`perturbed_coercive_trapping_tube`、`matrix_imbalance_trapping_tube`、`twoTimescale_highdim_m07_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（仅一处范围透明披露：`matrix_imbalance_trapping_tube` 以摄动残差 `‖Ċ + 2λC‖_F ≤ εB` 形式表述，其余核心定理为完整高维/非对称/非线性升级）。
