@@ -15,9 +15,10 @@ Both **local interactive sessions** (`main` branch) and **cloud Remote Agents** 
   - `E` = Historical / Pillar 2 (Linear Matrix Factorization Geometry: `E01–E24`, optional `E25`; **CLOSED** — never queue `E26+`)
   - `A` = Pillar 4 (Nonlinear & Architecture Primitives: `A01`, `A02`, `A03`, ...)
   - `O` = Pillar 3 (Optimizers & Large-Step Stability: `O01`, `O02`, `O03`, ...)
-  - `D` = Pillar 5 (Long-Time Dynamics: `D01`, `D02`, ...)
+  - `D` = Pillar 5 (Long-Time Dynamics: `D01–D04`, ...)
+  - `M` = Macroscopic Effective Theory & Post-NTK/Mean-Field Natural Assumptions (`M01–M04`, ...)
   - `P` = Real-Paper Counterparts (`P01`, `P02`, ... — reserved for user-supplied ML papers)
-- **Anti-Drift & Grounding Rule**: Never queue new conjectures inside a `CLOSED` pillar (e.g., Pillar 2 pure linear matrix-cone curvature `E26+`). Every proposed conjecture must use its pillar's dedicated prefix (`A`/`O`/`D`/`P`), be grounded in real neural network architectures, optimizers, or training dynamics — no castles in the air — and serve as a clean reusable building block.
+- **Anti-Drift & Grounding Rule**: Never queue new conjectures inside a `CLOSED` pillar (e.g., Pillar 2 pure linear matrix-cone curvature `E26+`). Every proposed conjecture must use its pillar's dedicated prefix (`A`/`O`/`D`/`M`/`P`), be grounded in real neural network architectures, optimizers, or training dynamics — no castles in the air — and serve as a clean reusable building block.
 - Write down the **exact mathematical intent**: assumptions, conclusion, and why it matters.
 
 ### Role 2: Formalizer (Lean 4 Ground-Truth Referee)
