@@ -3437,3 +3437,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `layernorm_center_proj`、`lora_ba_frobenius_submult`、`softplus_reschain_envelope`、`center_lora_softplus_a19_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（还额外补强了 `‖BA‖_F²` 亚乘性、紧性见证与 `1/L` 深度无关包络）。
+
+---
+
+## 2026-12-26 · O20 验真卡片：【跨支柱 `O01 × O02 × O15 × O17 × O18 × O19 × D15 × D16` · 深化 `O-1 / O-2 / O-3 / O-4 / O-5`】Hilbert 协强制 `(μ, L)`-GD 收缩（补齐 `O19.gdCondRate` 第一性原理）、无投影 `Frank–Wolfe` `O(1/T)` 与单纯形 `KL`-Prox Softmax 闭式解
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 自定义公理** [附 1 条无害冗余参数提示 `hsq`，说明 `kl_prox_exact_softmax` 对未归一化正先验 `q > 0` 同样成立]；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3060/3060` jobs [O20 单文件 17s]，`check_integrity.py` **109** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*库规模达到 **109** 个 Lean 文件！*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O20CoCoerciveFWAndKLProx.lean`
+
+### 一句话白话
+**同时把优化层的三大经典闭环彻底焊死到任意 Hilbert 空间与任意单纯形维度 `K`：**
+1. **`O19.gdCondRate` 第一性原理补齐（`O17 × O19 × D16`）**：在任意实内积空间 `E` 上，对任意 `0 < μ ≤ L` 的协强制算子（`⟪g x, x - x_*⟫ ≥ (μL/(μ+L))‖x - x_*‖² + (1/(μ+L))‖g x‖²`），证明任意步长 `0 < η ≤ 2/(L+μ)` 都给出单步平方收缩，而最优步长 **`η* = 2/(L+μ)`** 恰好让 `‖g x‖²` 交叉项精确归零，直接推导出 **`‖x_{t+1} - x_*‖ ≤ ((κ-1)/(κ+1)) ‖x_t - x_*‖ = gdCondRate (L/μ) ‖x_t - x_*‖`** 及 `T` 步指数衰减！
+2. **无投影 `Frank–Wolfe`（条件梯度）`O(2LD²/(T+2))` 速率（`O02 × O17`）**：在任意实内积空间 `E` 上，无需欧氏投影，仅靠线性最小化预言机 `s_t`（直径 `‖s_t - x_t‖ ≤ D`）与经典步长 `γ_t = 2/(t+2)`，对任意 `L`-光滑凸函数和任意 `1 ≤ t ≤ T` 证明精确原对偶间隙界 **`f(x_t) - f(x_*) ≤ 2 L D² / (t + 2)`**！
+3. **单纯形 `KL`-Proximal（指数梯度 / 镜像下降）精确 Softmax 闭式解（`D15 × D16`）**：直接复用 `D15.klDiv` 与 `D15.log_sum_ineq`，证明 `p*_i = q_i exp(-η g_i) / Z` 满足精确 Bregman 三点恒等式 **`(η ∑ p_i g_i + KL(p ‖ q)) - (η ∑ p*_i g_i + KL(p* ‖ q)) = KL(p ‖ p*) ≥ 0`**，且等号成立**当且仅当** `p = p*`（全局唯一极小解）！
+
+### 成立前提与被 Lean 逼出的额外洞察
+- `hilbert_sc_smooth_gd_contraction` 实际上仅需在最优点 `x_*` 处满足协强制性（比对所有 `x, y` 更弱、定理更强），且允许 `μ = L`（此时 `gdCondRate 1 = 0` 一步直达）。
+- `hilbert_frank_wolfe_rate` 不要求 `x_0` 有任何额外初值假设（因 `γ_0 = 1` 第 0 步直接跳到 `s_0`）。
+- **惊喜发现**：Lean 编译器提示 `kl_prox_exact_softmax` 中的 `hsq : ∑ q = 1` 完全未被用到——即便先验 `q > 0` 未归一化，以及 `η ∈ ℝ` 取任意实数（不限正数），softmax 闭式解的 Bregman 三点恒等式与全局唯一极小性依然精确成立！评定为 **`MATCHES`**。
+
+### 极简具体例子（`coco_fw_klprox_o20_witness` 手算 + Lean 全精确验真）
+- **`ℝ²` 各向异性二次函数 `g(u, v) = (u, 3v)`（`μ = 1, L = 3, η* = 1/2`）**：`gdCondRate 3 = 1/2`；从 `x₀ = (1, 1)` 一步跳到 `x₁ = (1/2, -1/2)`，精确达到紧界 **`‖x₁‖² = 1/2 = (1/4) × 2 = (1/4) ‖x₀‖²`**！
+- **`Frank–Wolfe`**：`L = 2, D = 1, T = 8 → 2LD²/(T+2) = 2/5`；并在真实一维轨迹 `f(u) = u², x₀ = 1, s₀ = -1/2, D = 3/2` 上验证非平凡正间隙 **`f(x₁) = 1/4 ≤ 3`**！
+- **`K = 2` `KL`-Prox（`q = (1/2, 1/2), g = (0, 1), η = log 2`）**：`e^{-η} = 1/2`，归一化因子 **`Z = 3/4`**，唯一最优解 **`p* = (2/3, 1/3)`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O20CoCoerciveFWAndKLProx.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `hilbert_sc_smooth_gd_contraction`、`hilbert_frank_wolfe_rate`、`kl_prox_exact_softmax`、`coco_fw_klprox_o20_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（多项假设实际上更宽松、结论更强）。
