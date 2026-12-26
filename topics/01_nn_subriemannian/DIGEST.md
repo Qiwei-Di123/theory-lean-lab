@@ -3195,3 +3195,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `pipeline_parallel_bubble_law`、`chinchilla_general_iso_compute_opt`、`renyi2_shannon_perplexity_sandwich`、`pipe_chinchilla_renyi_m17_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · A17 验真卡片（🎉 第 100 个 Lean 文件里程碑！）：【跨支柱 `A01 × A03 × A05 × A11 × A13 × A15 × A16` · 深化 `A-1 / A-2 / A-3 / A-5`】任意赋范空间残差链 Lipschitz 包络、希尔伯特 `Cosine/QK-Norm` 注意力夹逼与深度可分离 `Conv1D` 算力比
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3058/3058` jobs [A17 单文件 7.3s]，`check_integrity.py` **100** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*开启第 9 轮 `A → O → D → M` 循环！*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A17ResCosAttnAndConv1D.lean`
+
+### 一句话白话
+**库规模突破 100 个零 `sorry` Lean 4 文件！本模块将残差稳定性、`QK-Norm` 球面注意力防坍缩与 `Mamba` 短卷积压缩一次锁死：**
+1. **任意赋范空间 `L` 层残差链指数包络（`A03 × A16`）**：`h_{k+1} = h_k + α_k F_k(h_k)` 严格满足乘积界 `∏ (1 + α_k M_k) ≤ exp(∑ α_k M_k)`；采用统一 **`1/L` 分支缩放**（`α_k = c/L`）后，**无论网络多深 `L ≥ 1`**，全局 Lipschitz 常数死死锁在 **`exp(c M)`**（彻底避免未缩放的 `(1 + M)^L` 爆炸）！
+2. **任意希尔伯特空间 `Cosine / QK-Norm` 注意力双侧夹逼（`A01 × A05 × A11 × A13`）**：归一化 logit `γ ⟨q/‖q‖, k/‖k‖⟩` 对 `(q, k)` 双边正缩放 100% 不变、绝对值硬封顶 **`γ`**，并直接推出对任意 `K ≥ 1` 个非零 key 的双侧 softmax 权重夹逼：**`1/(1 + (K - 1)e^{2γ}) ≤ p_i ≤ e^{2γ}/(e^{2γ} + K - 1)`**（将 `A11` Gemma-2 softcap 推广到任意维内积空间 `QK-Norm` 注意力！）！
+3. **深度可分离 `Conv1D`（`Mamba` 短卷积）算力比（`A07 × A12 × A15`）**：相比稠密卷积，FLOP/参数比精确简化为 **`1/C_out + 1/k`**（与 `C_in` 无关），严格省算力当且仅当 **`C_out + k < C_out · k`**（因此任何 `C_out ≥ 2, k ≥ 3` 必省）！
+
+### 成立前提（与审阅注记）
+- 全部定理均在任意实赋范/内积空间与任意 `L, K ≥ 1` 上成立，无任何隐藏假设或维度缩水，评定为 **`MATCHES`**。
+
+### 极简具体例子（`res_cosattn_dws_a17_witness` 手算 + Lean 全精确验真）
+- **残差链（`L = 10, c = 1, M = 2`）**：`1/10` 缩放包络 **`≤ e² < 9 ≪ 3¹⁰ = 59049`**（差出 6500 多倍！）！
+- **`Cosine` 注意力（`ℝ²`、`γ = 1, K = 4, q = (3, 4), k₀ = (6, 8)`）**：logit 精确为 **`1`**（放大 `5×, 7×` 完全不变），权重封顶 **`≤ e²/(e² + 3)`**！
+- **`Mamba` 风格短卷积（`C_in = 16, C_out = 64, k = 4`）**：精确比例 **`17/64 ≈ 0.266 < 1`**（省 **3.76×** 算力！）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A17ResCosAttnAndConv1D.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `residual_chain_lipschitz_envelope`、`cosine_qknorm_attention_bounds`、`depthwise_separable_conv_ratio`、`res_cosattn_dws_a17_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
