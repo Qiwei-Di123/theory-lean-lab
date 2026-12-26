@@ -3711,3 +3711,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `kl_mirror_descent_regret`、`brier_ensemble_jensen_gain`、`damped_prox_linear_rate`、`mirror_brier_damped_d21_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · M22 验真卡片：【跨支柱 `M15 × M16 × M17 × M18 × M19 × M20 × M21 × D15 × D18 × D21 × O20` · 深化 `M-1 / M-4 / M-5` · **第 119 个 Lean 文件，收官第 13 轮**】`LogSumExp–熵` 精确勒让德对偶、集成 `Gini–Rényi₂–Shannon` 熵谱抬升与训推一体化缩放律
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3078/3078` jobs [M22 单文件 9.7s]，`check_integrity.py` **119** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*完成第 13 轮完整 `A21 → O22 → D21 → M22` 闭环！库规模达到 **119** 个 Lean 文件！*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M22LSEDualityAndEnsemble.lean`
+
+### 一句话白话
+**把 Softmax/LogSumExp 的凸对偶本质、集成学习的熵增规律和训推系统总证一次贯通：**
+1. **`LogSumExp–Shannon 熵` 精确 Fenchel–Young / 勒让德对偶（`O20 × D15 × M20`）**：直接复用 `O20.kl_prox_exact_softmax` 与 `M20.finEnt`，证明任意 logits `z ∈ ℝ^K` 与正分布 `p ∈ Δ_K` 精确满足 **`LSE(z) - (⟨p, z⟩ + H(p)) = KL(p ‖ softmax(z)) ≥ 0`**，且等号成立**当且仅当** `p = softmax(z)`——严格锁定 `LogSumExp` 就是负香农熵的凸共轭！
+2. **集成碰撞概率收缩与五层熵谱抬升（`D18 × D21 × M17 × M19`）**：直接复用 `M19.gini_renyi_shannon_perplexity_law`，证明任意凸集成 `q̄ = ∑ w_s q_s` 精确降低碰撞概率 **`collProb q̄ = ∑ w_s collProb q_s - ∑ w_s ‖q_s - q̄‖²`**，并把基尼、Rényi-2、Shannon 熵和有效支撑数全面抬升！
+3. **训推一体化认证（`M20 × M21`）**：直接组合 `M20.megatron_3d_parallel_efficiency` 与 `M21.serving_prefix_gqa_unified_law`，在同一套条件上同时锁定训练效率 `η_3D = pipeEff p m ≥ 1/p` 与推理三级并发跃升 `S_base < S_gqa_int4 < S_total`！
+
+### 成立前提（与审阅注记）
+- 全部三条定理对一般有限维度与规模参数成立，零隐藏假设。评定为 **`MATCHES`**。
+
+### 极简具体例子（`lse_duality_ensemble_m22_witness` 手算 + Lean 全精确验真）
+- **`K = 2` 对偶（`z = (0, log 2), p = (1/2, 1/2)`）**：`LSE(z) = log 3`，`softmax(z) = (1/3, 2/3)`，且精确 **`KL(p ‖ softmax(z)) > 0`**！
+- **`2` 模型集成（`q₀ = (3/4, 1/4), q₁ = (1/4, 3/4), w = (1/2, 1/2)`）**：碰撞概率 **`5/8 → 1/2`**，基尼不纯度 **`3/8 → 1/2`**！
+- **训推联证**：`η_3D = 4/5` 且 `10 < 10240/33 < 40861/33`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M22LSEDualityAndEnsemble.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `lse_entropy_legendre_duality`、`brier_ensemble_and_renyi_law`、`unified_train_infer_scaling_law`、`lse_duality_ensemble_m22_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
