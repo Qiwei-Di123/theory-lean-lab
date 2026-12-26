@@ -2149,3 +2149,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `adamw_effective_lr_and_angular_step`、`adamw_angular_stability_uniform`、`emaIter_zero_eq_sum`、`adamw_zero_eps_scale_invariant`、`adamw_kingmaBa_coord_bound`、`adamw_ema_vec_norm_bound`、`adamw_alternating_noise_vec_norm`、`adamw_rmsnorm_zero_leakage_equilibrium`、`adamw_rmsnorm_expected_equilibrium`、`adamw_radial_leakage_absorbing_ball`、`adamw_wsd_schedule_tracking`、`adamw_eps_crossover_unique`、`adamw_rmsnorm_o08_witness`。
 - **Kernel 公理核查**：全部 **13/13** 公开定理逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`O-5` 晋升 `✅ SOLID`，20/20 全矩阵完成；范围边界与 `δ > 0` 泄露二分已全部透明披露）。
+
+---
+
+## 2026-12-26 · D07 验真卡片：【跨支柱 `D01 × D02 × D05 × O08` · 深化 `D-1 / D-4 / D-5`】多模态全局一致时间 NTK 误差与定量 Grokking 延迟窗口
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本地真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `2711/2711` jobs [D07 单文件 12s]，`check_integrity.py` **62** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*注：GitHub Actions 持续 `runner_id: 0` 分配故障，沿用本机真实 Lean 4 校验*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D07MultiModeNTKErrorAndGrokking.lean`
+
+### 一句话白话
+**一面补齐 `D06` 留下的任意秩多模态全时间一致 NTK 轨迹误差界，一面把 `D01` 慢流形、`D05` 总体泛化风险和 `O08` 离散解耦权重衰减接在一起，给出 Grokking（顿悟）平台期的精确双时间尺度公式：**
+1. **任意秩多模态全局一致 NTK 误差（`multimode_ntk_uniform_trajectory_error`）**：任意秩 `r`、任意 `α_k ≥ α_min > 0` 的正交奇异模态，非线性轨迹 `y_k(t)` 对线性化 NTK 轨迹 `σ_k(1 - e^{-α_k² t})` 在**所有 `t ∈ [0, ∞)`** 上统一夹逼，总 `ℓ₁` 误差 **`≤ 2 (∑ σ_k³) / α_min⁴`**，总 Frobenius 平方误差 **`≤ 4 (∑ σ_k⁶) / α_min⁸`**（与时间长度完全无关！）。
+2. **连续时间定量 Grokking 平台窗口（`grokking_continuous_two_timescale_window`）**：直接接入 `D05.excessRisk`，在“信号 + 虚假记忆”过参数回归模型里（快速拟合率 `μ` vs. 零损失纤维慢权重衰减 `λ`）：训练误差在 **`t_mem = log(L₀/δ)/(2μ)`** 前压到 `≤ δ`，而总体超额测试风险直到 **`t_gen = log(V₀/ε_test)/(2λ)`** 前仍严格 **`> ε_test`**；平台比例精确为 **`t_gen / t_mem = (μ/λ) · log(V₀/ε_test)/log(L₀/δ)`**，当 `λ → 0⁺` 时发散到 `∞`！
+3. **离散 `AdamW` 解耦权重衰减的 `η`-消去律（`grokking_discrete_adamw_separation`）**：接通 `O08` 的 `(1 - η λ)^n` 收缩后，训练在 `log(L₀/δ)/(2ημ)` 步内收敛，但测试风险在 `n < (1 - ηλ) log(V₀/ε_test)/(2ηλ)` 前严格 `> ε_test`。关键洞察：**学习率 `η` 在相对延迟比里完全约掉！**单改 `η` 只等比缩放墙钟步数，关不上相对顿悟鸿沟，必须增大 `λ` 或减小初始虚假范数 `V₀`。
+
+### 成立前提（以及透明披露的范围边界）
+1. `multimode_ntk_uniform_trajectory_error` 针对对角化解耦正交模态（与 `D06` 一致，不含跨神经元非线性耦合）。
+2. 连续与离散 Grokking 定理在解耦的“信号块 + 虚假记忆纤维”上给出精确闭式演化，接入 `D05.excessRisk`，尚未在同一条定理内形式化模加群神经网络的非线性耦合训练轨迹。
+3. 连续版在 `t ≥ max t_mem t_gen` 处给出 `R_test(t) ≤ 2 σ_s² δ + ε_test`（虚假项本身在 `t ≥ t_gen` 处 `≤ ε_test`）。
+
+### 极简具体例子（`grokking_ntk_d07_witness` 手算 + Lean 全精确验真）
+- **`r = 2` 多模态 NTK 误差**（`σ = (2, 1), α = (10, 10)`）：全时间 `ℓ₁` 误差 **`≤ 9/5000 = 0.0018`**，Frobenius 平方误差 **`≤ 13/5000000`**！
+- **连续 Grokking 平台**（`μ = 1, λ = 1/100, L₀ = 1/2, V₀ = 10, δ = 1/100, ε_test = 1`）：`t_mem = log(50)/2 < 2`，`t_gen = 50 log(10) > 100`，延迟比 **`> 50×`**；在 `t = 2` 时训练损失已 **`≤ 0.01`**，测试风险仍 **`> 1`**！
+- **离散 `AdamW` Grokking**（`η = 0.1, μ = 1, λ = 0.01`）：第 **`20`** 步时 `L(20) = 0.9⁴⁰ · 0.5 < 0.01`，而虚假测试风险 `V(20) = 0.999⁴⁰ · 10 > 9 > 1`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D07MultiModeNTKErrorAndGrokking.lean` **5 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `multimode_ntk_uniform_trajectory_error`、`splitDiagCov_excessRisk_eq`、`grokking_continuous_two_timescale_window`、`grokking_discrete_adamw_separation`、`grokking_ntk_d07_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`multimode_ntk_uniform_trajectory_error` 为 `MATCHES`，Grokking 范围边界已如实披露）。
