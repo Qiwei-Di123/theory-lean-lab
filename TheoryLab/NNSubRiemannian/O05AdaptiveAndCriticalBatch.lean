@@ -376,14 +376,15 @@ theorem minibatch_variance_scaling {ι_E : Type*} [Fintype ι_E] {B p : ℕ} (hB
       simp only [dotProduct, hdiff_eq]
       calc ∑ j : Fin p, ((B : ℝ)⁻¹ * ∑ i₁ : Fin B, (g i₁ ω - μ) j) *
             ((B : ℝ)⁻¹ * ∑ i₂ : Fin B, (g i₂ ω - μ) j)
-          = (B : ℝ)⁻¹ ^ 2 * ∑ j : Fin p, ∑ i₁ : Fin B, ∑ i₂ : Fin B,
-              (g i₁ ω - μ) j * (g i₂ ω - μ) j := by
+          = (B : ℝ)⁻¹ ^ 2 * ∑ j : Fin p,
+              (∑ i₁ : Fin B, (g i₁ ω - μ) j) * (∑ i₂ : Fin B, (g i₂ ω - μ) j) := by
               rw [Finset.mul_sum]
-              refine Finset.sum_congr rfl fun j _ => ?_
-              rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
-              refine Finset.sum_congr rfl fun i₁ _ => ?_
-              rw [Finset.mul_sum, Finset.mul_sum]
-              refine Finset.sum_congr rfl fun i₂ _ => by ring
+              refine Finset.sum_congr rfl fun j _ => by ring
+        _ = (B : ℝ)⁻¹ ^ 2 * ∑ j : Fin p, ∑ i₁ : Fin B, ∑ i₂ : Fin B,
+              (g i₁ ω - μ) j * (g i₂ ω - μ) j := by
+              congr 1; refine Finset.sum_congr rfl fun j _ => ?_
+              rw [Finset.sum_mul]
+              refine Finset.sum_congr rfl fun i₁ _ => Finset.mul_sum _ _ _
         _ = (B : ℝ)⁻¹ ^ 2 * ∑ i₁ : Fin B, ∑ i₂ : Fin B, ∑ j : Fin p,
               (g i₁ ω - μ) j * (g i₂ ω - μ) j := by
               congr 1; rw [Finset.sum_comm]
@@ -414,8 +415,8 @@ theorem minibatch_variance_scaling {ι_E : Type*} [Fintype ι_E] {B p : ℕ} (hB
                 ∑ ω, wt ω * ((g i₁ ω - μ) ⬝ᵥ (g i₂ ω - μ)) = if i₁ = i₂ then σSq else 0 := by
               intro i₂
               by_cases heq : i₁ = i₂
-              · subst heq; simp [hvar]
-              · simp [heq, huncorr i₁ i₂ heq]
+              · subst heq; rw [if_pos rfl]; exact hvar i₁
+              · rw [if_neg heq]; exact huncorr i₁ i₂ heq
             simp only [this, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
       _ = σSq / (B : ℝ) := by
             simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -436,7 +437,7 @@ theorem minibatch_variance_scaling {ι_E : Type*} [Fintype ι_E] {B p : ℕ} (hB
               rw [Finset.sum_comm]
               refine Finset.sum_congr rfl fun j _ => ?_
               refine Finset.sum_congr rfl fun ω _ => by ring
-        _ = 0 := by simp [hmean_B]
+        _ = 0 := by simp_rw [show ∀ ω j, gB ω j - μ j = (gB ω - μ) j from fun _ _ => rfl, hmean_B, mul_zero, Finset.sum_const_zero]
     calc ∑ ω, wt ω * (gB ω ⬝ᵥ gB ω)
         = (∑ ω, wt ω) * (μ ⬝ᵥ μ) + 2 * (∑ ω, wt ω * (μ ⬝ᵥ (gB ω - μ))) +
             ∑ ω, wt ω * ((gB ω - μ) ⬝ᵥ (gB ω - μ)) := by
@@ -527,7 +528,7 @@ theorem critical_batch_size_and_pareto_law {L gSq σSq : ℝ}
     have hBp : 0 < B + Bcrit := by linarith
     have hS : S B = Smin * (1 + Bcrit / B) := by
       dsimp only [S, Smin, deltaStar]
-      field_simp [hdm_pos.ne', hB.ne', hBp.ne']; ring
+      field_simp [hdm_pos.ne', hB.ne', hBp.ne']
     have hE : E B = Emin * (1 + B / Bcrit) := by
       dsimp only [E, Emin]; rw [hS]
       field_simp [hB.ne', hBc_pos.ne']; ring
