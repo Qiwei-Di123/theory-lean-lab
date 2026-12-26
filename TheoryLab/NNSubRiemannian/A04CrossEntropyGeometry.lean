@@ -366,7 +366,8 @@ theorem softmaxJac_sharp_eigen_bound {T : ℕ} (hT : 0 < T)
                   (mul_nonneg (by linarith) h2Mm1_pos.le)
             _ = a := by
                 dsimp only [a]
-                field_simp [h2Mm1_pos.ne', h1mM_pos.ne']; ring
+                rw [mul_div_assoc', div_eq_iff (mul_pos h2Mm1_pos h1mM_pos).ne']
+                ring
         have hkey : (M * (2 * M - 1)) * s ^ 2 ≤ a * Q := by
           calc (M * (2 * M - 1)) * s ^ 2
               ≤ (M * (2 * M - 1)) * ((∑ i ∈ S, (p i) ^ 2 / (c - p i)) * Q) :=
@@ -691,8 +692,10 @@ theorem onehot_vs_label_smoothing {T : ℕ} (hT : 2 ≤ T) (c : Fin T) :
           calc ∑ k : Fin T, (softmaxEucl (z_seq n) k) ^ 2
               ≤ ∑ k : Fin T, softmaxEucl (z_seq n) k :=
                 Finset.sum_le_sum fun k _ => by
-                  have h0 := (softmaxVec_pos hTpos (fun j => (z_seq n) j) k).le
-                  have h1 := softmaxVec_le_one hTpos (fun j => (z_seq n) j) k
+                  have h0 : 0 ≤ softmaxEucl (z_seq n) k :=
+                    (softmaxVec_pos hTpos (fun j => (z_seq n) j) k).le
+                  have h1 : softmaxEucl (z_seq n) k ≤ 1 :=
+                    softmaxVec_le_one hTpos (fun j => (z_seq n) j) k
                   nlinarith
             _ = 1 := softmaxEucl_sum hTpos (z_seq n)
         linarith
