@@ -2533,4 +2533,33 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`LoRA+` 确定性对齐缩放理想化已透明披露）。
 
+---
+
+## 2026-12-26 · A11 验真卡片：【跨支柱 `A01 × A04 × A07 × M11` · 深化 `A-1 / A-4 / A-5`】Gemma-2 Logit Soft-Capping、`μP` `1/d_h` 注意力缩放与 `SiLU`/`SwiGLU` 光滑下界
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**6 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3091/3091` jobs [A11 单文件 5.8s]，`check_integrity.py` **76** 文件通过，`#print axioms` 全部 **6/6** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A11SoftcapMuPAttnAndSwiGLU.lean`
+
+### 一句话白话
+**把现代大模型三大架构原语（Gemma-2 Soft-Capping、`μP` 注意力缩放、Llama `SwiGLU`）直接复用到 `A01.softmaxVec` 与 `E03.silu` 上完全锁死：**
+1. **Gemma-2 Logit Soft-Capping（`c·tanh(z/c)`）**：严格把 logit 锁在 `(-c, c)` 内，精确导数 `sech²(z/c) = 1 - tanh²(z/c) ∈ (0, 1]`（仅 `z = 0` 取 `1`），全局 `1`-Lipschitz 收缩；更直接导出**任意 `T ≥ 2` 输入下的注意力最大权重硬上界**：**`p_i ≤ e^{2c} / (e^{2c} + (T - 1)) < 1`**，彻底杜绝 one-hot 坍缩！
+2. **`μP` `1/d_h` vs. 标准 `1/√d_h` 注意力缩放**：学到对齐特征 `q_k K_k = α > 0` 时，**`μP` 的 `1/d_h` 恒等于 `α`（量级稳如磐石）**，而**标准 `1/√d_h` 按 `α√d_h → +∞` 爆炸**！反之在单位二阶矩随机初始化（`∑ (q_k K_k)² = d_h`）下，`1/√d_h` 保住方差 `1` 而 `1/d_h` 缩到 `1/d_h → 0`。
+3. **`SiLU` / `SwiGLU` 精确微积分与全局下界**：直接复用 `E03.sigmoid` / `E03.silu`，证明精确导数、`silu 0 = 0, silu' 0 = 1/2`、一行指数不等式锁死全局下界 **`∀ x, -1 < silu x`**、收缩性 **`|silu x| ≤ |x|`** 及 **`|swiglu u v| ≤ U·V`**！
+
+### 成立前提（与审阅注记）
+- `softcap_softmax_max_weight_cap` 对任意 `T ≥ 2, c > 0` 与任意实数 logit 向量 `z : Fin T → ℝ` 无额外假设成立。
+- `mup_attn_vs_std_scaling` 的初始化二阶矩分支甚至无需零均值假设即精确成立。
+
+### 极简具体例子（`softcap_mup_swiglu_a11_witness` 手算 + Lean 全精确验真）
+- **Gemma-2 Softcap（`c = 1, T = 3`）**：即使 logit 飙到 `100`，`|logitSoftcap 1 100| < 1`，任意注意力权重 **`≤ e² / (e² + 2) < 1`**！
+- **头维度 `d_h = 64, α = 1`**：对齐时 `1/64` 给 **`1`**，`1/√64` 飙到 **`8`**；单位二阶矩初始化时 `1/√64` 方差 **`1`**，`1/64` 方差 **`1/64`**！
+- **`SiLU`**：`silu 0 = 0`、`silu' 0 = 1/2`、`silu (-2) > -1`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A11SoftcapMuPAttnAndSwiGLU.lean` **6 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `softcap_bounds_deriv_and_lip`、`softcap_softmax_max_weight_cap`、`mup_attn_vs_std_scaling`、`hasDerivAt_silu_and_floor`、`swiglu_gate_partial_bounds`、`softcap_mup_swiglu_a11_witness`。
+- **Kernel 公理核查**：全部 **6/6** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+
 
