@@ -3006,3 +3006,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `mod_sparse_flop_savings`、`sym_cdf_gate_odd_symmetry`、`rmsnorm_vs_layernorm_separation`、`mod_gelu_rmsnorm_a15_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`GELU` 对称 CDF 抽象 + `SiLU` 具体实例披露）。
+
+---
+
+## 2026-12-26 · O16 验真卡片：【跨支柱 `O01 × O06 × O10 × O11 × D09` · 深化 `O-2 / O-3 / O-4 / O-5`】`LAMB` 分层信任比、`EMA` 偏差修正精确方差与 `NAG` vs. `Heavy-Ball` 临界步长相位裕度
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3116/3116` jobs [O16 单文件 8.2s]，`check_integrity.py` **93** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O16LambEmaAndNagPhase.lean`
+
+### 一句话白话
+**把大批量预训练和动量优化器里的三条核心工程直觉一次性用 Lean 锁死：**
+1. **`LAMB` 分层信任比缩放律（`O01 × O07 × O15`）**：在任意实赋范空间 `E` 上，用 `r = ‖w‖ / ‖u‖` 缩放更新后，相对步长精确锁死为 **`‖η r u‖ / ‖w‖ = η`**（对任意正数 `c > 0` 把梯度/动量 `u` 放大 `c` 倍，步子纹丝不动！）；加封顶 `min(r, M)` 后相对步长恒 `≤ η`，等号当且仅当 `η = 0` 或 `‖w‖ ≤ M ‖u‖`；若 `u ⊥ w`（如 `RMSNorm` 切向），再叠解耦权重衰减精确满足勾股律 `‖w'‖² = ((1 - ηλ)² + η²) ‖w‖²`！
+2. **`EMA` 偏差修正与有限步精确方差（`O01 × O08 × O10 × D09`）**：直接复用 `O01.emaIter`、`O10.emaIter_zero_const` 与 `D09` 方差工具——零初始化 `m_t = (1 - β^t) g`，除以 `1 - β^t` 对一切 `t ≥ 1` 精确无偏，且修正后的噪声方差因子精确等于 **`((1 - β)/(1 + β)) · ((1 + β^t)/(1 - β^t))`**（`t = 1` 恰好为 `1`，随后随 `t` 严格单调下降并收敛到稳态 `(1 - β)/(1 + β)`）！
+3. **`Nesterov` (`NAG`) vs. `Heavy-Ball` 临界步长 `ηλ = 1` 相位对比（`O06 × O11`）**：直接复用 `O11.nagCharPoly` 与 `O06.hbCharPoly`——在最优单步 GD 步长 `ηλ = 1` 处，对**任意** `0 < β < 1`：
+   - **`NAG` 精确无超调死拍**：特征多项式塌缩为 `z²`，判别式 `= 0`，唯一复根 `0`，轨迹 `x_{t+2} = 0` 有限步归零！
+   - **`Heavy-Ball` 必然欠阻尼振荡**：判别式 **`β(β - 4) < 0`**，所有复根都有非零虚部且模长锁死 **`√β ∈ (0, 1)`**，从 `(1, 0)` 出发必定过冲到 **`x_2 = -β ≠ 0`**！顺带证出一般步长下 `NAG` 判别式因式分解（`s > 1` 时恒为正实根）！
+
+### 成立前提（与审阅注记）
+- **`MINOR_DIFF`**：（1）相位对比精准聚焦于临界步长 `s = ηλ = 1`（及一般 `s` 的 `NAG` 判别式符号），未逐点枚举整个 `(β, s)` 二维平面上的谱半径大小关系；（2）`ema_bias_correction_and_variance` 复用了 `D09.ensVar`（以二阶矩 `∑ p_ω X_ω²` 表示零均值噪声方差）。其余 `LAMB` 与 `EMA` 主结论零缩水。
+
+### 极简具体例子（`lamb_ema_nag_o16_witness` 手算 + Lean 全精确验真）
+- **`LAMB`（`ℝ²`、`w = (3, 4)`、`u = (6, -8)`、`η = 1/10`）**：`‖w‖ = 5`、`‖u‖ = 10`、信任比 **`1/2`**、精确相对步长 **`1/10`**（将 `u` 放大 `7` 倍结果完全不变！）；若封顶 `M = 1/4`，更新范数精确压到 **`1/4`**（相对步长 **`1/20 < 1/10`**）！
+- **`EMA`（`β = 9/10`）**：`t = 1` 偏差修正倍率 **`10×`**、方差因子 **`1`**；`t = 10` 修正倍率 **`10¹⁰ / 6513215599 ≈ 1.535×`**、修正方差因子 **`(10¹⁰ + 9¹⁰) / (19 (10¹⁰ - 9¹⁰)) ≈ 0.109 ∈ (1/19, 1)`**！
+- **`NAG` vs. `Heavy-Ball`（`β = 9/10, ηλ = 1`）**：`NAG` 根为 **`0`** 且 `x_2 = 0`；`Heavy-Ball` 判别式 **`-279/100 < 0`**、根模长 **`√(9/10) ≈ 0.949`**，从 `(1, 0)` 一步过冲到 **`x_2 = -9/10`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O16LambEmaAndNagPhase.lean` **5 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `lamb_trust_ratio_scaling`、`lamb_wd_orthogonal_norm_sq`、`ema_bias_correction_and_variance`、`nag_vs_heavyball_critical_step`、`lamb_ema_nag_o16_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（临界步长 `s = 1` 聚焦与 `D09.ensVar` 零均值约定透明披露）。
