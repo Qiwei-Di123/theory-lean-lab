@@ -2676,3 +2676,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `alibi_causal_decay_and_slope_hierarchy`、`diagonal_chain_rule_hasGradientAt`、`weight_tied_transformer_grad_and_savings`、`kv_cache_arithmetic_intensity`、`alibi_weight_tie_kv_a12_witness`。
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（比原猜想更强：权重共享覆盖非可分 `body`，`ALiBi` 升级为双侧夹逼+几何尾界，且 `KV` 解码显式区分自包含 vs 仅历史两种计法）。
+
+---
+
+## 2026-12-26 · O13 验真卡片：【跨支柱 `O02 × O03 × O04 × O05 × O12` · 深化 `O-1 / O-2 / O-3 / O-4`】Shampoo 秩 1 极因子坍缩、线性 Warmup 端点稳定充要条件与梯度累积 vs. 微批裁剪不对称性
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3058/3058` jobs [O13 单文件 14s]，`check_integrity.py` **84** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O13ShampooWarmupAndGradAccum.lean`
+
+### 一句话白话
+**把大模型优化器栈的三个核心工程直觉全部写成精确数学定理并锁进 Lean：**
+1. **Shampoo 秩 1 极因子坍缩（`O02 × O04`）**：对任意非零秩 1 梯度 `G = u vᵀ`，左右 Gram 阵精确满足 `G Gᵀ = ‖v‖² u uᵀ`、`Gᵀ G = ‖u‖² v vᵀ`；经过逆四次方根预处理后，精确坍缩成 **`G_sh = (u/‖u‖)(v/‖v‖)ᵀ`**——Frobenius 范数为 `1`、谱算子范数 `≤ 1`、对正标量缩放完全不变，**恰好就是 `Muon` 极因子**！同时 Kronecker 因子显存严格小于全预条件阵：**`m² + n² < (m n)²`**（∀ `m, n ≥ 2`）。
+2. **线性 Warmup 曲率稳定精确端点充要条件（`O03 × O06 × D10`）**：常学习率若遇初始尖锐度 `λ_0 > 2/η_max`，第 1 步必放大 **`|1 - η_max λ_0| > 1`**；改用线性 Warmup `η_t = η_max (t+1)/W` 且曲率满足双曲衰减 `0 ≤ λ_t ≤ λ_0/(1 + c t)` 时，全部 `W` 个预热步收缩**充要条件**仅为两个端点不等式：**`η_max λ_0 ≤ 2 W`** 且 **`η_max λ_0 ≤ 2(1 + c(W-1))`**——一旦成立，**所有 `t ∈ ℕ`（预热+预热后）全局单调收缩 `|θ_{t+1}| ≤ |θ_t|`**！
+3. **梯度累积线性精确性 vs. 微批裁剪抹零反例（`O05 × O12`）**：复用 `O12.gradClip`，未裁剪的梯度累积与大 Batch 严格等价，且当所有微批满足 `‖g_k‖ ≤ B` 时宏批裁剪与微批裁剪也完全等价；但一旦正负尖刺共存，**微批逐个裁剪会破坏线性抵消，甚至把真实梯度信号 100% 抹成 `0`**！
+
+### 成立前提（与审阅注记）
+- **Shampoo 作用域**：`shampooRank1Step` 刻画的是秩 1 梯度子空间上的 `L^{+1/4} G R^{+1/4}` 精确作用（未形式化一般秩 `r ≥ 2` 矩阵逆四次方根）；
+- **Warmup 作用域**：基于解耦 1D 特征模态递推 `θ_{t+1} = (1 - η_t λ_t) θ_t`（覆盖对角化二次曲率模态）。
+
+### 极简具体例子（`shampoo_warmup_accum_o13_witness` 手算 + Lean 全精确验真）
+- **Shampoo**：`u = (3, 4), v = (1, 0)` → 坍缩为 **`[[3/5, 0], [4/5, 0]]`**（`‖·‖_F² = 1`）；`1024×1024` 矩阵 Kronecker 显存压缩 **`524,288×`**！
+- **Warmup**：`λ_0 = 10, η_max = 1/2, c = 1/2, W = 10` → 常学习率每步放大 **`4×`**（2 步 `16×`），而 Warmup 对一切 `t ∈ ℕ` 全局单调收缩！
+- **微批裁剪抹零**：`g = (10, -2), B = 2` → 真实均值 **`4`**、大 Batch 裁剪 **`2`**、微批先裁后均 **`0`**（100% 信号擦除）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O13ShampooWarmupAndGradAccum.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `shampoo_rank1_polar_and_mem`、`linear_warmup_stability_law`、`grad_accum_exact_vs_microclip`、`shampoo_warmup_accum_o13_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实标注 Shampoo 为秩 1 子空间极因子坍缩、Warmup 为 1D 解耦特征模态）。
