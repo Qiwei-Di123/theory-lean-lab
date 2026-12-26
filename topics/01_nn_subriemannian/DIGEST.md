@@ -2230,3 +2230,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `mergeSummary_comm`、`mergeSummary_assoc`、`onlineFold_invariants`、`flashAttn_arbitrary_split_exact`、`hasDerivAt_real_tanh`、`dyt_bounds_and_deriv`、`dyt_l2_scale_and_depth_stability`、`flashAttn_dyt_a08_witness`。
 - **Kernel 公理核查**：全部 **8/8** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（FlashAttention 部分完全 `MATCHES`，`DyT` 标量深度界边界已透明披露）。
+
+---
+
+## 2026-12-26 · O09 验真卡片：【跨支柱 `O03 × O06 × O08 × D04` · 深化 `O-2 / O-5`】光滑 Cosine 学习率调度律与非线性耦合 EoS 尖锐度自稳定
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**6 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本地真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `2521/2521` jobs [O09 单文件 10s]，`check_integrity.py` **65** 文件通过，`#print axioms` 全部 **6/6** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*注：GitHub Actions 持续 `runner_id: 0` 分配故障，沿用本机真实 Lean 4 校验*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O09CosineAndNonlinearEoS.lean`
+
+### 一句话白话
+**把 `O-2` 和 `O-5` 在能力矩阵里留下的两项经典扩展一次性形式化锁死（Loshchilov & Hutter 2016 SGDR + Damian et al. 2022 EoS 自稳定）：**
+1. **光滑 Cosine 退火调度与 `O08` 平衡半径跟踪（`cosineLR_profile_and_derivative`, `cosineLR_discrete_sum_exact`, `cosineLR_equilibrium_radius_tracking`）**：对 `η(t) = η_min + ½ (η_max - η_min)(1 + cos(π t / T))`，两端与中点精确为 `η_max`、`η_min`、`(η_max + η_min)/2`，全域夹在 `[η_min, η_max]` 之间，在 `[0, T]` 上严格单调递减，两端导数精确为 **`0`**（天然软着陆）；满足时间反演对称 `η(t) + η(T - t) = η_max + η_min`，从而在任意均匀离散网格 `t_k = kT/N`（`N ≥ 1`）上总预算精确等于 **`((N+1)/2)(η_max + η_min)`**；并且瞬时 `O08` AdamW 平衡半径全程被单调夹逼在 `[r_*(η_min), r_*(η_max)]` 之间！
+2. **非线性耦合 EoS 尖锐度自稳定穿越（`eosCoupled_exact_grad_and_threshold`, `eosCoupled_finite_step_self_stabilization`）**：在极简二维非二次地形 `L(x, u) = ½ u x²`（沿 `x` 的曲率/尖锐度就是 `u`）上运行离散梯度下降 `x' = (1 - η u) x, u' = u - ½ η x²`：`0 < η u < 2` 严格收缩，`η u = 2` 周期-2 翻转，`η u > 2` 时 **`|x'| > |x|` 振荡放大并反推 `u' < u` 严格下降**！只要 `u₀ > 2/η` 且 `x₀ ≠ 0`，至多 **`⌈2(u₀ - 2/η)/(η x₀²)⌉ + 1`** 步内必定穿越回 **`u_N ≤ 2/η`** 稳定边界（并给出不跌穿零点的精确充要条件 **`0 ≤ u' ↔ η x² ≤ 2 u`**）！
+
+### 成立前提（以及透明披露的范围边界）
+1. `cosineLR_profile_and_derivative` 对任意 `η_min < η_max`、`T > 0`、`t : ℝ` 成立；但 `cosineLR_discrete_sum_exact` 证明的是**离散均匀网格求和** `∑_{k=0}^N η(kT/N) = ((N+1)/2)(η_max + η_min)` 而非连续积分 `∫_0^T η = (T/2)(η_max + η_min)`；`cosineLR_equilibrium_radius_tracking` 要求 `0 < η_min`、`η_max · λ < 2` 与 `0 ≤ c_s`。
+2. `eosCoupled_finite_step_self_stabilization` 建立在极简 2D 耦合模型 `½ u x²` 上，保证有限步穿越 `u_N ≤ 2/η`，但不保证 `u_N ≥ 0`（除非满足 `η x² ≤ 2 u`）。
+
+### 极简具体例子（`cosine_eos_o09_witness` 手算 + Lean 全精确验真）
+- **Cosine 调度**（`η_min = 0, η_max = 1, T = 4`）：`η(0) = 1, η(2) = 1/2, η(4) = 0`，`t = 0, 4` 处斜率均为 `0`，且 `∑_{k=0}^4 η(k) = 5/2`。
+- **非线性 EoS 穿越**（`η = 1, x₀ = 2, u₀ = 5/2 > 2`）：第 1 步变为 **`(-3, 1/2)`**（`|x₁| = 3 > 2` 振荡放大，尖锐度从 `5/2` 一步猛砸回 **`1/2 < 2`** 穿越边界！）；第 2 步变为 **`(-3/2, -4)`**（`|x₂| = 3/2 < 3` 恢复收缩，同时 `u₂ = -4 < 0` 直观印证了超阈值 `η x₁² = 9 > 2 u₁ = 1` 时的下冲过头！）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O09CosineAndNonlinearEoS.lean` **6 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `cosineLR_profile_and_derivative`、`cosineLR_discrete_sum_exact`、`cosineLR_equilibrium_radius_tracking`、`eosCoupled_exact_grad_and_threshold`、`eosCoupled_finite_step_self_stabilization`、`cosine_eos_o09_witness`。
+- **Kernel 公理核查**：全部 **6/6** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（离散网格和 vs. 连续积分、以及见证第 2 步 `u₂ = -4` 过冲均已透明披露）。
+
