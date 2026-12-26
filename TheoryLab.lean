@@ -53,3 +53,4 @@ import TheoryLab.NNSubRiemannian.M01ModularOperatorGeometry
 import TheoryLab.NNSubRiemannian.M02RepresentationClosure
 import TheoryLab.NNSubRiemannian.M03TwoTimescaleFiberDynamics
 import TheoryLab.NNSubRiemannian.M04StructuredDataScalingLaws
+import TheoryLab.NNSubRiemannian.M05NonlinearRepClosure
