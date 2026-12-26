@@ -3931,3 +3931,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `discrete_hoeffding_lemma`、`hoeffding_chernoff_tail_and_iid_mgf`、`boltzmann_gibbs_free_energy_hoeffding`、`hoeffding_chernoff_gibbs_d23_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · M24 验真卡片：【跨支柱 `M13 × M16 × M22 × M23 × D23 × O24 × A23` · 深化 `M-1 / M-4 / M-5` · 第 127 个 Lean 文件 · 第 15 轮收官】有限假设类 `PAC` 样本复杂度、亚高斯 `Best-of-N` 期望奖励上界与第 15 轮统一后训练证书
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3139/3139` jobs [M24 单文件 25s]，`check_integrity.py` **127** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M24PACSubGaussianBoNAndUnified.lean`
+
+### 一句话白话
+**用 `D23` 刚刚证出的离散 `Hoeffding` 引擎，零公理收官第 15 轮（`A23 → O24 → D23 → M24`）：**
+1. **有限假设类 `PAC` 一致收敛样本复杂度（`D23 × M23`）**：只要样本数 `n ≥ (b - a)² (log(2H) + log(1/δ)) / (2 ε²)`，同时锁死逐假设尾界之和 **`∑_h P_n(|L̂_n(h) - L(h)| ≥ ε) ≤ δ`** 与真正的联合坏事件概率 **`P_n(∃ h, |L̂_n(h) - L(h)| ≥ ε) ≤ δ`**！
+2. **亚高斯 `Best-of-N` 期望奖励天花板（`M13 × D23`）**：在 `Fin N → Fin K` 乘积空间上，借助 Jensen 不等式 + `Fintype.prod_sum` 边缘坍缩 + `D23` 的 `Hoeffding` 引理（最优 `t = √(8 log N) / (b - a)`），严格证出 **`μ ≤ E[max_{j ≤ N} r(x_j)] ≤ μ + (b - a) √(log N / 2)`**——与 `M13` 的 `KL ≈ log N - (N-1)/N` 完美配对！
+3. **第 15 轮统一后训练证书（`A23 × O24 × D23`）**：单条定理串联 `Softmax` 雅可比 `1/2`-算子范数、`PPO` 信赖域平顶 `(1 + ε_ppo) A`、`Hedge` 最优遗憾常数 `G √(T log K / 2)` 与 `RLHF` 吉布斯自由能改进界 `[0, β(b - a)² / 8]`！
+
+### 成立前提（与审阅注记）
+- 3 条主定理全部零额外隐藏假设（`δ < 1` 保留为 `_hδ1` 以对齐标准概率预算）。
+- **`MINOR_DIFF` 说明**：原队列草案提到在 `N = 2` 实例里算出精确值 `E[max] = 1/2`，实际 Lean 证的是区间 `0 ≤ E[max] ≤ √(2 log 2)`（与 `N = 16` 的 `0 ≤ E[max] ≤ √(2 log 16)` 统一）。
+
+### 极简具体例子（`pac_bon_unified_m24_witness` 手算 + Lean 全精确验真）
+- **`PAC`（`H = 8, ε = 1/2, δ = 1/10, a = 0, b = 1, n = 12`）**：用 Mathlib 的 `e > 2.718` 严格证明 `160 ≤ e⁶` → `2 (log 16 + log 10) ≤ 12`，从而对**任意** `[0, 1]` 有界损失族 `ℓ` 都有 **`P₁₂(∃ h, |L̂₁₂(h) - L(h)| ≥ 1/2) ≤ 1/10`**！
+- **`Best-of-N`（Rademacher `p = (1/2, 1/2), r = (-1, 1)`）**：`N = 2` 满足 `0 ≤ E[max] ≤ √(2 log 2)`，`N = 16` 满足 **`0 ≤ E[max] ≤ √(2 log 16)`**！
+- **第 15 轮证书实例**：`PPO ≤ 12/5`、`Hedge = √(8 log 4)`、`RLHF` 自由能增益 `∈ [0, 1/2]`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M24PACSubGaussianBoNAndUnified.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `pac_finite_class_sample_complexity`、`subgaussian_bon_expected_reward_ceiling`、`unified_round15_rlhf_certificate`、`pac_bon_unified_m24_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（3 条主定理 100% 无缩水，仅 `N = 2` 数值例未额外展开精确 `1/2`）。
