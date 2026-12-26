@@ -3062,3 +3062,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `log_sum_ineq`、`kl_data_processing_ineq`、`infonce_margin_and_mi_bound`、`robbins_monro_harmonic_bounds`、`kl_infonce_rm_d15_witness`。
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（MI 期望密度比步与 `γ = 0, T ≥ 1` 边界透明披露）。
+
+---
+
+## 2026-12-26 · M16 验真卡片：【跨支柱 `M12 × M13 × M14 × M15 × A13 × D15` · 深化 `M-4 / M-5`】`KV-Cache` 分组量化、任意词表 `TV–Hellinger–KL` 层级与全 `n` 多数投票 Chernoff 界
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理/引理，0 `sorry`、0 错误、1 条无害 unused-variable 提示、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3058/3058` jobs [M16 单文件 8.8s]，`check_integrity.py` **95** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*完成第 7 轮完整 `A → O → D → M` 闭环！沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M16KVQuantHellingerAndMajority.lean`
+
+### 一句话白话
+**把长上下文显存压缩、高维分布散度度量与测试时算力（Self-Consistency 投票）的三条宏观定律一次焊死：**
+1. **`KV-Cache` 分组量化压缩与上下文扩容（`M12 × M13 × M15 × A13`）**：基础精度 `b₀` 压到 `b_q` 位且每 `G` 个元素摊薄 `b_s` 位缩放因子时，有效位宽 `b_eff = b_q + b_s/G`；真正省显存当且仅当 **`b_s < G(b₀ - b_q)`**，固定显存最大上下文严格放大 **`b₀ / b_eff`** 倍，且对任意 `b_s > 0` 随组大小 `G` 严格递增收敛到 `b₀ / b_q`！
+2. **任意有限词表的 `TV–Hellinger–KL` 散度层级（`M14 × D15`）**：直接复用 `D15.klDiv`，在**任意**有限字母表 `ι` 上一口气证出四连链：**`H²(p, q) ≤ TV(p, q) ≤ √(2 H²(p, q)) ≤ √(D_KL(p ‖ q))`**！顺便把 `M14` 仅限于伯努利两点分布的 Pinsker 不等式推广到任意 `K` 词表大模型分布！
+3. **测试时 `Self-Consistency` 多数投票指数衰减律（`M13 × M15`）**：先证 `n = 3` 孔多塞精确恒等式 **`3p² - 2p³ - p = p(1 - p)(2p - 1)`**（`p > 1/2` 必放大、`p < 1/2` 必反噬）；再对**一切 `n : ℕ`** 和 `1/2 ≤ p ≤ 1` 证出多数投票错误概率满足指数 Chernoff 尾界 **`majErrSum n p ≤ (2 √(p(1 - p)))^n`**（只要 `p > 1/2`，底数严格 `< 1`）！
+
+### 成立前提（与审阅注记）
+- **`MINOR_DIFF`**：（1）任意词表 Pinsker 推论由 `2 H² ≤ KL` 推出，常数为 `1`（略松于锐利常数 `1/√2`，但适用任意 `|ι|`）；（2）`majErrSum` 保守地将偶数 `n` 时的平票 `2j = n` 计为错误，因此统一适用于全部奇偶 `n : ℕ`。
+
+### 极简具体例子（`kv_hellinger_majority_m16_witness` 手算 + Lean 全精确验真）
+- **`INT4` + FP16 缩放（`b₀ = 16, b_q = 4, b_s = 16, G = 128`）**：有效位宽 **`33/8 = 4.125`** bit，压缩比 **`128/33 ≈ 3.88×`**，严格高于 `G = 64`（`17/4 = 4.25` bit）！
+- **三词表散度（`p = (1/2, 1/4, 1/4), q = (1/4, 1/2, 1/4)`）**：`H² = 3/4 - √2/2 ≈ 0.043 ≤ TV = 1/4 = 0.25 ≤ √(2 H²) ≈ 0.293 ≤ √((1/4) log 2) ≈ 0.416`！
+- **`Self-Consistency`（`p = 3/4`）**：`n = 3` 准确率跃升至 **`27/32 = 84.4% > 75%`**；指数衰减底数 **`√3/2 ≈ 0.866 < 1`**；`n = 10` 多数投票出错率 **`≤ 243/1024 ≈ 23.7% < 25%`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M16KVQuantHellingerAndMajority.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `kv_cache_group_quant_law`、`tv_hellinger_kl_hierarchy`、`self_consistency_majority_law`、`kv_hellinger_majority_m16_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（Pinsker 常数 `1` vs. `1/√2` 与偶数 `n` 平票计错透明披露）。

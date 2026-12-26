@@ -97,3 +97,4 @@ import TheoryLab.NNSubRiemannian.M15SpecRooflinePPL
 import TheoryLab.NNSubRiemannian.A15MoDGELURMSNorm
 import TheoryLab.NNSubRiemannian.O16LambEmaAndNagPhase
 import TheoryLab.NNSubRiemannian.D15KLDPIInfoNCEAndRobbinsMonro
+import TheoryLab.NNSubRiemannian.M16KVQuantHellingerAndMajority
