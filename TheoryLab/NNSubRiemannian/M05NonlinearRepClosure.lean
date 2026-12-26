@@ -261,21 +261,25 @@ theorem nonlinear_closure_recovers_m02_linear {m d N : ℕ}
          (∑ k : Fin d, X k γ * X k β) * nlEval id a W X α)) =
       (Xᵀ * Uᵀ * (P * X) + (P * X)ᵀ * U * X) α β) := by
   intro P U
-  have hid : ∀ z : ℝ, deriv (id : ℝ → ℝ) z = 1 := fun _ => deriv_id'
+  have hid : ∀ z : ℝ, deriv (id : ℝ → ℝ) z = 1 := fun z => congrFun deriv_id' z
   have hres : ∀ α γ β, nlClosureRes id a W X α γ β = 0 := fun α γ β => by
     simp [nlClosureRes, hid]
   have hgrad : ∀ α k, nlInputGrad id a W X α k = P 0 k := fun α k => by
     simp [nlInputGrad, hid, P, Matrix.mul_apply]
   have heval : ∀ β, nlEval id a W X β = (P * X) 0 β := fun β => by
     simp only [nlEval, id_eq, nlPreAct, P, Matrix.mul_apply, Matrix.of_apply]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => by ring
+    calc ∑ j : Fin m, a j * ∑ k : Fin d, W j k * X k β
+        = ∑ j : Fin m, ∑ k : Fin d, a j * W j k * X k β := by
+          refine Finset.sum_congr rfl fun j _ => ?_
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun k _ => by ring
+      _ = ∑ k : Fin d, ∑ j : Fin m, a j * W j k * X k β := Finset.sum_comm
+      _ = ∑ k : Fin d, (∑ j : Fin m, a j * W j k) * X k β := by
+          refine Finset.sum_congr rfl fun k _ => (Finset.sum_mul _ _ _).symm
   refine ⟨hres, fun k₁ k₂ => ?_, fun α β => ?_⟩
   · simp only [hgrad, Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_one,
-      U]
-    simp only [Finset.mul_sum, Finset.sum_mul, ← Finset.sum_add_distrib]
+      U, Matrix.of_apply]
+    rw [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun α _ => by ring
   · simp only [heval, Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_one,
       U]
@@ -360,7 +364,7 @@ theorem closure_residual_curv_bounds :
                     nlinarith [hlip z₁, hlip z₂, hb1 z₂, abs_nonneg (deriv σ z₁ - 1),
                       abs_nonneg (deriv σ z₂)]
               _ ≤ (L₂ * |z₁|) * L₁ + L₁ * (L₂ * |z₂|) := by
-                    nlinarith [abs_nonneg z₂]
+                    nlinarith [mul_nonneg hL₂ (abs_nonneg z₂)]
               _ = L₁ * L₂ * (|z₁| + |z₂|) := by ring
           rw [abs_mul, abs_mul]
           have hnn : 0 ≤ |a j| * |σ (nlPreAct W X j β)| := mul_nonneg (abs_nonneg _) (abs_nonneg _)
@@ -429,7 +433,7 @@ theorem nonlinear_nfa_agop_master_identity {m d N : ℕ} (σ : ℝ → ℝ)
                 deriv σ (nlPreAct W X j₁ α) * deriv σ (nlPreAct W X j₂ α))) * W j₂ k₂ := by
           simp only [Finset.mul_sum]
           refine Finset.sum_congr rfl fun j₁ _ => Finset.sum_congr rfl fun j₂ _ => ?_
-          simp only [Finset.mul_sum, Finset.sum_mul]
+          simp only [Finset.sum_mul]
           refine Finset.sum_congr rfl fun α _ => by ring
   have hR : (Wᵀ * (nlImbalance a W +
         Matrix.of (fun j₁ j₂ => a j₁ * a j₂ * (1 - nlDerivCorr σ W X j₁ j₂))) * W) k₁ k₂ =
@@ -552,13 +556,16 @@ theorem nonlinearClosure_m05_witnesses :
   · intro W a X σ₁
     have hC : nlImbalance a W = 0 := by
       ext i j; fin_cases i <;> fin_cases j <;>
-        simp [nlImbalance, W, a, Matrix.mul_apply, Fin.sum_univ_two]
+        simp [nlImbalance, Matrix.transpose_apply, W, a]
     have hlin := nonlinear_nfa_exact_of_unit_deriv (by norm_num : 0 < 2) id a W X
-      (fun _ _ => deriv_id')
+      (fun _ _ => congrFun deriv_id' _)
     have hres_id : nlClosureRes id a W X 0 0 0 = 0 := by simp [nlClosureRes]
     have hq_fac := closure_residual_curv_bounds.1 (1 : ℝ) a W X 0 0 0
     have hres_q : nlClosureRes σ₁ a W X 0 0 0 = 9 / 2 := by
-      simpa [σ₁, nlPreAct, W, a, X, Matrix.mul_apply, Fin.sum_univ_two] using hq_fac
+      have h' : nlClosureRes σ₁ a W X 0 0 0 = _ := hq_fac
+      rw [h']
+      simp [nlPreAct, W, a, X, Matrix.mul_apply, Fin.sum_univ_two]
+      norm_num
     have hhd : ∀ z : ℝ, deriv σ₁ z = 1 + z := fun z => by
       have h1 : HasDerivAt (fun t : ℝ => t + (1 / 2) * t ^ 2)
           (1 + (1 / 2) * ((2 : ℕ) * z ^ (2 - 1))) z :=
@@ -572,7 +579,8 @@ theorem nonlinearClosure_m05_witnesses :
   · intro W a X relu
     have hC : nlImbalance a W = 0 := by
       ext i j; fin_cases i; fin_cases j
-      simp [nlImbalance, W, a, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
+      simp [nlImbalance, Matrix.transpose_apply, W, a]
+      norm_num
     have hunit : ∀ j : Fin 1, ∀ α : Fin 2, deriv relu (nlPreAct W X j α) = 1 := fun j α => by
       have hpos : 0 < nlPreAct W X j α := by
         fin_cases j; fin_cases α <;>
@@ -592,14 +600,15 @@ theorem nonlinearClosure_m05_witnesses :
     have hal := single_neuron_phomog_nfa_alignment sqAct 2 a W X
     refine ⟨hbal, ?_, ?_, ?_⟩
     · have h := congrArg (fun M => M 0 0) hal.1
-      simp [hbal, a, W] at h
+      simp [a, W] at h
+      norm_num at h
       exact h
     · have h := congrArg (fun M => M 0 0) hal.2.1
       simp [nlDerivCorr, nlPreAct, hhd, a, W, X, Matrix.mul_apply, Fin.sum_univ_two] at h
       norm_num at h
       exact h
     · have h := congrArg (fun M => M 0 0) hal.2.2
-      simp [nlDerivCorr, nlPreAct, hhd, hbal, a, W, X, Matrix.mul_apply, Fin.sum_univ_two] at h
+      simp [nlDerivCorr, nlPreAct, hhd, a, W, X, Matrix.mul_apply, Fin.sum_univ_two] at h
       norm_num at h
       exact h
 
