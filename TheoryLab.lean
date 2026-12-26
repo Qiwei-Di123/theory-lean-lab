@@ -99,3 +99,4 @@ import TheoryLab.NNSubRiemannian.O16LambEmaAndNagPhase
 import TheoryLab.NNSubRiemannian.D15KLDPIInfoNCEAndRobbinsMonro
 import TheoryLab.NNSubRiemannian.M16KVQuantHellingerAndMajority
 import TheoryLab.NNSubRiemannian.A16AttnDobrushinGLUAndAdaLN
+import TheoryLab.NNSubRiemannian.O17SmoothPolyakAndAdamEnv

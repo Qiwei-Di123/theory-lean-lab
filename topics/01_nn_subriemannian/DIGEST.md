@@ -3116,3 +3116,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `attention_dobrushin_contraction`、`attention_doubly_stochastic_energy`、`sigmoid_glu_highway_and_bilinear`、`adaln_zero_identity_and_symmetry_breaking`、`attn_glu_adaln_a16_witness`。
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**。
+
+---
+
+## 2026-12-26 · O17 验真卡片：【跨支柱 `O01 × O03 × O08 × O10 × O14 × O15 × O16` · 深化 `O-1 / O-2 / O-3 / O-4`】希尔伯特空间 `L`-光滑下降与 `O(1/T)` 驻点、`Polyak` 步长收缩与 `Adam` `L_∞` 矩包络
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3110/3110` jobs [O17 单文件 9.5s]，`check_integrity.py` **97** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O17SmoothPolyakAndAdamEnv.lean`
+
+### 一句话白话
+**把非凸光滑收敛、无超参 Polyak 步长与 Adam 动量有界性三条优化基石一次锁死：**
+1. **任意希尔伯特空间 `L`-光滑下降引理与 `O(1/T)` 驻点率（`O03 × O14`）**：`η(1 - Lη/2)` 严格在 **`η* = 1/L`** 取到全局最大值 **`1/(2L)`**，严格下降窗口精确为 **`0 < η < 2/L`**（在 `2/L` 处归零，复现 `O03` 的稳定性边缘！）；任意 `T ≥ 1` 步内必存在驻点满足 **`‖g_t‖² ≤ 2 (f₀ - f_*) / (T η (2 - Lη))`**（`η = 1/L` 时为经典的 **`2L Δf / T`**）！
+2. **任意希尔伯特空间 `Polyak` 步长勾股收缩（`O03 × O14 × O15`）**：取 `η_t = (f(x_t) - f_*) / ‖g_t‖²`，在凸性下距最优点平方距离必严格缩短：**`‖x_{t+1} - x_*‖² ≤ ‖x_t - x_*‖² - (f(x_t) - f_*)² / ‖g_t‖²`**；若具备相对间隙 `≥ ρ`，直接推出多步几何收敛 `(1 - ρ)^T ‖x_0 - x_*‖²`！
+3. **`EMA` / `Adam` 有界梯度 `L_∞` 全局包络（`O01 × O08 × O10 × O16`）**：复用 `O01.emaIter`、`O08.emaIter_zero_eq_sum`、`O10.emaIter_zero_const`，只要历史梯度 `|g_k| ≤ G`，无论步数 `t ≥ 1` 多大，偏差修正后恒有 **`|m̂_t| ≤ G`**、**`0 ≤ v̂_t ≤ G²`** 以及单步更新幅值 **`|m̂_t| / (√v̂_t + ε) ≤ G / ε`**！
+
+### 成立前提（与审阅注记）
+- **`MINOR_DIFF`**：`hilbert_lsmooth_descent_and_stationarity` 直接以标准 `L`-光滑二次上界作为前提（未从 `‖∇f(x) - ∇f(y)‖ ≤ L‖x - y‖` 通过微积分基本定理重新推导该上界）。其余结论均在任意实内积空间与任意 `T ≥ 1` 上完全无缩水。
+
+### 极简具体例子（`smooth_polyak_adam_o17_witness` 手算 + Lean 全精确验真）
+- **`L = 4` 光滑下降**：最优步长 **`η* = 1/4`**（系数 `1/8`），`η = 1/2` 系数归零，`T = 10` 步必有 **`‖g_t‖² ≤ (4/5) Δf`**！
+- **`Polyak`（`ℝ²`、`f(x) = 2‖x‖²`、`x₀ = (3, 4)`）**：`f₀ = 50`、`g₀ = (12, 16)`、`η₀ = 1/8`、一步到达 **`x₁ = (3/2, 2)`**，**`‖x₁‖² = 25/4 ≤ 75/4 = 25 - 50²/400`**！
+- **`Adam` 包络（`β₁ = 9/10, β₂ = 99/100, G = 5, ε = 1/2, t = 10`）**：**`v̂₁₀ ≤ 25`** 且单步更新幅值 **`≤ 10`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O17SmoothPolyakAndAdamEnv.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `hilbert_lsmooth_descent_and_stationarity`、`hilbert_polyak_step_contraction`、`adam_ema_linf_envelope`、`smooth_polyak_adam_o17_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`L`-光滑二次上界作为输入假设披露）。
