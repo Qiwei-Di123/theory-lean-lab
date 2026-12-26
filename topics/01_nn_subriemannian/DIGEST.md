@@ -40,9 +40,12 @@
 | **E22** | 不平衡 `Sym(2)` Arcsinh 负截面曲率与标量曲率变号相变 + `K_link(L, π/4⁻) = L²` 闭环 | 🟢 已验真 | `MINOR_DIFF` | `E22ArcsinhCurvatureAndScalarLimit.lean` |
 | **E23** | 完整 `Sym(2)` 不平衡 `L = 2` Arcsinh 黎曼张量、全局非标量负曲率定理与三相富特征极限 | 🟢 已验真 | `MINOR_DIFF` | `E23GeneralSym2ArcsinhCurvature.lean` |
 | **E24** | 双生不定 `Sym(2)` 翘曲锥、全深度 `-1/3` 反标量对偶与无穷深度 `cothScaled` 边界层孤子 | 🟢 已验真 | `MINOR_DIFF` | `E24IndefTwinCone.lean` |
+| **E25** | 全深度不定平衡矩阵拉回、无穷深度孤子曲率收敛、唯一变号阈值 `s*` 与 `L = 2` 桥接（Pillar 2 封箱） | 🟢 已验真 | `MATCHES` | `E25AllDepthIndefAndSoliton.lean` |
 | **A01** | 【支柱 4.1】Softmax 信息几何、负熵镜像对偶、平纤维零和乐定理与 QK-Norm 防注意力坍缩下界 | 🟢 已验真 | `MINOR_DIFF` | `A01SoftmaxGeometry.lean` |
 | **A02** | 【支柱 4.2】多神经元非线性竞争（`m ≥ 2`）、孪生分化分岔（`σ''` 主导）与 `p`-齐次单神经元平衡守恒 | 🟢 已验真 | `MINOR_DIFF` | `A02MultiNeuronCompetition.lean` |
 | **A03** | 【支柱 4.3】深层残差链（ResNet）：原点非退化 NTK、`α=1 / 1/√L / 1/L` 缩放三分法与平移残差平衡守恒 | 🟢 已验真 | `MINOR_DIFF` | `A03DeepResidualChains.lean` |
+| **A04** | 【支柱 4.4】Softmax 交叉熵损失几何：尖锐 `1/2` 光滑性、`2M(1-M)` 锐度坍缩、标签平滑平衡点与隐式间隔增长 | 🟢 已验真 | `MINOR_DIFF` | `A04CrossEntropyGeometry.lean` |
+| **A05** | 【支柱 4.5】RoPE 旋转位置编码：`SO(2)^F` 相对位置规范、QK-Norm 兼容、Dirichlet 相消与共形对称破缺 | 🟢 已验真 | `MATCHES` | `A05RoPEGeometry.lean` |
 | **O01** | 【支柱 3.1】重球动量（二阶失衡 ODE + 诺特角动量衰减 + 半径放大）与有状态 EMA AdamW 震荡噪声抑制 | 🟢 已验真 | `MINOR_DIFF` | `O01MomentumAndAdamW.lean` |
 | **O02** | 【支柱 3.2】非欧最速下降 / Finsler 统一框架（`ℓ₂` / `ℓ_∞` / 谱范数极分解对偶）与 Muon `κ` 倍弱模态加速 | 🟢 已验真 | `MINOR_DIFF` | `O02NonEuclideanFinsler.lean` |
 | **O03** | 【支柱 3.3】大步长稳定性边界（`2/η` 三分法）、双线性离散自平衡收缩与稳定边缘（EoS）有限步自稳定穿越 | 🟢 已验真 | `MINOR_DIFF` | `O03EdgeOfStability.lean` |
@@ -1337,6 +1340,44 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 
 ---
 
+## 2026-12-25 · E25 验真卡片（Pillar 2 正式收官）：全深度不定平衡矩阵拉回、无穷深度孤子曲率收敛、唯一变号阈值 `s*` 与 `L = 2` 桥接
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**5 条公开定理 + 1 个定义，0 `sorry`、0 错误、0 自定义公理**；CI `lake build` 全库 **2728/2728** 通过 [6m02s，E25 单文件 128s]，`check_integrity.py` **33** 文件通过，`axioms` 步骤 **743/743** 条定理全量通过 [48806 常量]，全部 **5/5** 条 E25 公开定理逐字打印仅依赖 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/E25AllDepthIndefAndSoliton.lean`（commit `1a9c1e0`，CI run `51865311568` / job `160349541909`）
+
+### 一句话白话
+**把 Pillar 2（纯线性矩阵分解几何）的最后 4 块拼图彻底锁死并正式封箱：(1) 只需把最后一层的第二个特征值翻成负号，就能让*所有*深度 $L\ge 1$（奇数与偶数通吃！）的真实平衡矩阵链严格实现任意不定对称 $2\times 2$ 矩阵并拉回双生翘曲锥度规；(2) 当深度 $L\to\infty$ 时，远离反标量边界的任意角度处，不定锥与正定锥的曲率一起塌缩到同一条极限曲线 $1+\sec^2(2\varphi)$（两者在边界层外渐近等距！）；(3) 贴近反标量边界的 $O(1/L)$ 薄层内，有限深度曲率除以 $L^2$ **直接收敛**到正/负孤子曲率 $K_{\text{sol}}^\pm(s)$；(4) 借助精确平方和恒等式，证出正定孤子处处严格为正、不定孤子严格低于正定孤子，且不定孤子存在**唯一**正零点 $s^*\in(15/8, 19/10)$（对应临界条件数 $\kappa^*=e^{2s^*}\in(42.5, 44.8)$）并给出全局三歧变号律！**
+
+### 成立前提（与被 Lean 核查出的隐藏假设与边界）
+1. **无额外限制的核心定理**：
+   - `indefCone_all_depth_real_matrix_pullback` 对**所有** `m : ℕ`（即奇偶全部深度 $L=m+1\ge 1$）、任意旋转角 $\theta\in\mathbb{R}$ 及 $r>0,\ \varphi\in(0,\pi/4)$ 成立，彻底移除了 E24 中的 `Even m` 假设。
+   - `indefCone_outer_curv_limit` 对所有 $\varphi\in(0,\pi/4)$ 成立；`boundary_layer_curv_convergence` 与 `soliton_exact_sos_and_unique_zero` 对所有 $s>0$ 成立；`e25_l2_arcsinh_bridge_and_witnesses` 对所有 $a\neq 0$ 成立。
+2. **透明记录**：
+   - 3 条定理使用了 `set_option maxHeartbeats 800000`；另含 4 条无害 linter 警告（未用 `Fin.mk_one`/`Fin.zero_eta` 及两处 `first | done | ring`），零错误、零 `sorry`、零自定义公理。
+   - $\kappa^* = e^{2s^*} \in (42.5, 44.8)$ 是 Lean 严格锁定的 $s^*\in(15/8, 19/10)$ 的直接指数数值换算（区间端值 $e^{15/4}\approx 42.52,\ e^{19/5}\approx 44.70$）。
+
+### 极简具体例子（手算 + Lean 全精确闭式）
+1. **偶数深度 $L=2$ 真实平衡不定实现（`e25_l2_arcsinh_bridge_and_witnesses`）**：
+   - 取 $m=1$（$L=2$）、$r=\sqrt{2}$、$\varphi=\pi/4$、$\theta=0$：
+     $$W_0 = \begin{pmatrix}1 & 0\\ 0 & 1\end{pmatrix},\quad W_1 = \begin{pmatrix}1 & 0\\ 0 & -1\end{pmatrix}.$$
+   - 乘积实现 $W_1 W_0 = \mathrm{diag}(1, -1)$（$\det = -1 < 0$），且平衡不变量 $W_0 W_0^\top - W_1^\top W_1 = I - I = 0$ 严格归零！
+2. **`L = 2` 与 E22 反标量线极限的严格对接**：
+   - 取 $r=\sqrt{2|a|}$、$\varphi=\pi/8$（$a\neq 0$），不定锥曲率 $(K_{\text{link}}^-(2)-1)/(2r^2) = -1/(4|a|)$，精确重合 E22 中 $P=\mathrm{diag}(a, -a)$ 在 $c\to 0^+$ 时的 $K(u_+, E_2) = -1/(4|a|)$（标量曲率 $R_{\text{scal}} = -1/(2|a|)$）。
+3. **孤子平方和分解与“过冲回正”见证**：
+   - 正定孤子 $K_{\text{sol}}^+(s) = \left(\frac{1}{2s}-\frac{1}{\sinh 2s}\right)^2 + \frac{1}{\cosh^2 s} > 0$（处处严格正曲率）；
+   - 不定孤子 $K_{\text{sol}}^-(s) = \left(\frac{1}{2s}+\frac{1}{\sinh 2s}\right)^2 - \frac{1}{\sinh^2 s}$，在 $s=1,2,3$ 处满足 Lean 锁定的**非单调过冲**：
+     $$K_{\text{sol}}^-(1) < 0 < K_{\text{sol}}^-(2) \approx 0.0061 < K_{\text{sol}}^-(3) \approx 0.0195.$$
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`E25AllDepthIndefAndSoliton.lean` **5 条公开定理 + 1 个定义**，0 `sorry`、0 错误、0 自定义公理）：
+  - 定义：`indefBalancedChain`；
+  - 定理：`indefCone_all_depth_real_matrix_pullback`、`indefCone_outer_curv_limit`、`boundary_layer_curv_convergence`、`soliton_exact_sos_and_unique_zero`、`e25_l2_arcsinh_bridge_and_witnesses`。
+- **Kernel 公理核查**：CI run `51865311568` / job `160349541909` 全库 `743` 条定理/引理（访问 `48806` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；E25 全部 `5/5` 条公开定理均在 CI 评论中逐字确认干净。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（E25 五大目标全部 100% 兑现，无任何弱化或特例截断）。
+- **里程碑**：**Pillar 2（纯线性矩阵分解几何）正式封箱 (`CLOSED`)**！（注：`main` 已直接合入并验真 `A01–A03`、`O01–O03`、`D01`，见下方各卡片。）
+
+---
+
 ## 2026-12-25 · A01 验真卡片：【支柱 4.1】Softmax 信息几何、负熵镜像对偶与 QK-Norm 防注意力坍缩定理
 
 - **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**15 条公开主定理/引理 + 10 个定义，0 `sorry`、0 错误、0 警告、0 自定义公理**；本地 `lake build TheoryLab.NNSubRiemannian.A01SoftmaxGeometry` 2483/2483 jobs 一次绿灯通过，`check_integrity.py` 33 文件通过，`#print axioms` 全部 15/15 仅依赖 `[propext, Classical.choice, Quot.sound]`）
@@ -1521,6 +1562,90 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 ### 审阅结论
 - **锁死了什么**：11 条公开定理/引理（`depth1_exponential_no_plateau`、`depth2_logistic_exact_timescale`、`depth2_staircase_mode_separation`、`depthGe3_powerlaw_escape_bounds`、`frobNormSq_eq_sum/nonneg/eq_zero_iff`、`variational_nuclear_norm_balance_bound`、`fiber_projected_wd_conservation_and_lyapunov`、`scalar_grokking_fiber_drift_exact`、`longTime_d01_witnesses`），全部 11/11 标准公理。
 - **透明说明（`MINOR_DIFF`）**：$L\ge 3$ 逃逸界对任意满足 ODE 的 $C^1$ 轨迹成立（未单证 ODE 存在性）；矩阵核范数下界针对含极分解 $P=QS$（$S$ SPD）的 $n\times n$ 方阵，纤维投影 WD 守恒与 Lyapunov 定理对任意矩形 $m\times r\times n$ 成立，全局 $t\to\infty$ 收敛以单模态闭式解证出。
+
+---
+
+## 2026-12-25 · A04 验真卡片：【支柱 4.4】Softmax 交叉熵损失几何、尖锐 `1/2` 光滑性与隐式间隔增长
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**10 条公开定理/引理 + 4 个定义，0 `sorry`、0 错误、0 警告、0 自定义公理**；CI `lake build` 全库 **2736/2736** 通过 [A04 单文件 18s]，`check_integrity.py` **41** 文件通过，`axioms` 步骤 **833/833** 条定理全量干净 [49076 常量]，全部 **10/10** 条 A04 公开定理/引理逐字打印仅依赖 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A04CrossEntropyGeometry.lean`（commit `1793554`，CI run `51870562516` / job `160366501171`）
+
+### 一句话白话
+**把大模型与分类任务最核心的“Softmax + 交叉熵损失（Cross-Entropy）”彻底几何化锁死：(1) 它的 Hessian（二阶曲率）永远等于 Fisher 信息矩阵 $J_p = \mathrm{diag}(p) - p p^\top$，与标签 $y$ 完全无关；(2) 最大特征值在任何维度 $T\ge 1$ 下都满足尖锐上界 $\lambda_{\max}(J_p) \le \min(M, 2M(1-M)) \le \frac{1}{2}$（其中 $M=\max_i p_i$），因此梯度下降在步长 $0 < \eta < 4$ 时全局单调降损失，且一旦模型变自信（$M\to 1$），局部锐度就会按 $2M(1-M)\to 0$ 坍缩（解释交叉熵与 MSE 在 EoS `2/η` 行为上的根本差异）；(3) One-hot 损失永远严格为正、没有有限极小点，线性可分时必然逼迫权重范数 $\|W\|_F \to \infty$；而标签平滑（Label Smoothing $\varepsilon>0$）立刻把最优解拉回有限位置 $z_* = \log y$，锁定有限间隔 $\log(1 + T(1-\varepsilon)/\varepsilon)$！**
+
+### 成立前提（以及被 Lean 逼出的隐藏假设）
+1. **一般目标 $y\in\mathbb{R}^T$**：
+   - 梯度 $\nabla \mathrm{CE}(y,z) = p - y$ 与 Hessian $\nabla^2 \mathrm{CE}(y,z) = J_p$ 对任意 $y$ 成立；
+   - 平移不变性 $\mathrm{CE}(y, z + c\mathbf{1}) = \mathrm{CE}(y, z)$ 显式要求 $\sum_i y_i = 1$；
+   - KL 分解 $\mathrm{CE}(y, z) = \mathrm{KL}(y \| p) + H(y)$ 被 Lean 显式要求同时满足 $\forall i,\ y_i > 0$ 且 $\sum_i y_i = 1$（初稿漏写了 $\sum y_i = 1$，被 Lean 直接抓出补全！）。
+2. **尖锐谱上界 `softmaxJac_sharp_eigen_bound`**：
+   - 对任意 $T\ge 1$、任意概率单纯形点 $p\in\Delta_{T-1}$、任意方向 $v\in\mathbb{R}^T$ 零额外限制成立（用 Schur 补配方法 + Cauchy-Schwarz 纯代数 5 行证出，无需调用矩阵特征值分解！）。
+3. **全局下降引理 `crossEntropy_descent_lemma`**：
+   - 纯一维中值定理（`antitoneOn_of_deriv_nonpos`）证明，零积分依赖；One-hot 梯度支配不等式 $\|p - e_c\|_2^2 \le 2(1 - p_c)^2 \le 2(1 - p_c) \le 2\,\mathrm{CE}(e_c, z)$ 对所有 $z$ 成立。
+4. **One-hot vs Label Smoothing**：
+   - 显式要求 $T \ge 2$（至少两个类别，否则 $T=1$ 时 $\mathrm{CE}(e_0, z) \equiv 0$）；Label Smoothing 要求 $0 < \varepsilon < 1$。
+5. **线性可分范数发散**：
+   - 显式要求 $T \ge 2,\ S \ge 1$（至少一个样本）以及严格间隔 $\gamma > 0$。
+
+### 极简具体例子（2 类手算 + Lean 全精确验真 `crossEntropy_a04_witnesses`）
+1. **锐度上界 `1/2` 精确打满**：
+   - 取 $p = (1/2, 1/2)$、$v = (1, -1)$：
+     $$J_p v = \begin{pmatrix}1/4 & -1/4\\ -1/4 & 1/4\end{pmatrix}\begin{pmatrix}1\\ -1\end{pmatrix} = \begin{pmatrix}1/2\\ -1/2\end{pmatrix} \implies \langle v, J_p v\rangle = 1 = \frac{1}{2}\|v\|_2^2.$$
+2. **偏态分布锐度坍缩 + 梯度支配等号**：
+   - 取 $z = (\ln 3, 0)$，则 $p = (3/4, 1/4)$：
+     - 最大概率 $M = 3/4 > 1/2$，自适应锐度上界掉到 $2\cdot \frac{3}{4}\cdot \frac{1}{4} = \mathbf{3/8 < 1/2}$；
+     - One-hot 损失 $\mathrm{CE}(e_0, z) = \ln(4/3)$；
+     - $\|p - e_0\|_2^2 = (-1/4)^2 + (1/4)^2 = \mathbf{1/8} = 2(1 - 3/4)^2$，**精确取等**！
+3. **Label Smoothing 有限平衡 vs One-hot 无穷远逃逸**：
+   - 取 $T = 2, \varepsilon = 0.1$：平滑标签 $y = (19/20, 1/20)$，有限最优 logit $z_* = (\ln(19/20), \ln(1/20))$ 满足 $\nabla\mathrm{CE}=0$ 且间隔锁定在 **$z_{*,0} - z_{*,1} = \ln 19 \approx 2.944$**；
+   - 反观 One-hot，沿 $z(t) = (t, 0)$ 有 $\mathrm{CE}(e_0, z(t)) = \ln(1 + e^{-t}) > 0$ 且 $t\to+\infty$ 时趋于 $0$，**永远达不到**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A04CrossEntropyGeometry.lean` **10 条公开定理/引理 + 4 个定义**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - 定义：`crossEntropy`、`klDiv`、`effSharpness`、`labelSmoothTarget`；
+  - 定理/引理：`labelSmoothTarget_apply`、`labelSmoothTarget_pos`、`labelSmoothTarget_sum`、`crossEntropy_deriv_and_hessian`、`effSharpness_le_half`、`softmaxJac_sharp_eigen_bound`、`crossEntropy_descent_lemma`、`onehot_vs_label_smoothing`、`linear_ce_separable_norm_growth`、`crossEntropy_a04_witnesses`。
+- **Kernel 公理核查**：CI run `51870562516` / job `160366501171` 全库 `833` 条定理/引理（访问 `49076` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；A04 全部 `10/10` 条公开定理/引理逐字确认干净。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（所有数学内容 100% 锁死，仅两处极轻微表述差异诚实披露：(a) Label Smoothing 唯一性表述为等价形式 $\mathrm{CE}(y,z)=\mathrm{CE}(y,z_*)\iff \mathrm{softmax}(z)=y$，可由 `A01` 直接化为 $z - z_* \in \mathrm{span}\{\mathbf{1}\}$；(b) 锐度上界 `effSharpness(max p(z_n)) → 0` 是已证定理 $p_c(z_n)\to 1$ 与 `effSharpness M = 2M(1-M)` 的直接推论，未单独列为合取子项）。
+
+---
+
+## 2026-12-25 · A05 验真卡片：【支柱 4.5】RoPE 旋转位置编码：`SO(2)^F` 相对位置规范、QK-Norm 兼容与共形对称破缺
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**7 条公开定理/引理 + 11 个定义，0 `sorry`、0 错误、0 警告、0 自定义公理**；CI `lake build` 全库 **2737/2737** 通过 [A05 单文件 10s]，`check_integrity.py` **42** 文件通过，`axioms` 步骤 **840/840** 条定理全量干净 [49118 常量]，全部 **7/7** 条 A05 公开定理/引理逐字打印仅依赖 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A05RoPEGeometry.lean`（commit `01eddfe`，CI run `51872830176` / job `160373821859`）
+
+### 一句话白话
+**把现代大模型（Llama / Qwen / DeepSeek 等）通用的 RoPE 旋转位置编码彻底几何化锁死：(1) 它对每个二维频率对做正交旋转 $R(m\theta_f)\in SO(2)$，既保持向量范数不变，又使注意力打分严格只依赖相对距离 $n-m$，并且与 `A01` 的 QK-Norm 温度锁完美叠加——哪怕上下文长度推到无穷大，注意力概率、Jacobian 迹和香农熵的下界都完全不衰减；(2) 每个频率对的相对距离打分遵循精确谐振子方程 $s_f'' = -\theta_f^2 s_f$，而对可学习频率 $\theta_f$ 的梯度严格按相对距离 $|n-m|$ 线性放大（解释为什么长上下文微调最先震荡高频分量）；(3) 等差频率核具有 Bochner 半正定性与精确 Dirichlet 相消闭式，给出 $O(1/F)$ 的远距离干涉衰减；(4) 最关键的是：当中间插入权重矩阵 $M = W_Q^\top W_K$ 后，打分精确分裂为“平移不变的 $(n-m)$ 共形模态”与“破坏平移不变性的 $(m+n)$ 二次谐波模态”——平移不变性成立当且仅当 $M$ 是二维共形矩阵（$m_{00}=m_{11},\ m_{01}=-m_{10}$）！**
+
+### 成立前提（以及被 Lean 显式核查的条件）
+1. **任意频率数 $F$ 与任意位置 $m, n\in\mathbb{R}$**：
+   - `rope_group_and_relative_invariance` 对所有 $F\in\mathbb{N}$、任意实频率 $\theta:\mathrm{Fin}\,F\to\mathbb{R}$、任意连续实位置 $m,n,t\in\mathbb{R}$ 零限制成立；
+   - 与 `A01.qknorm_temperature_lock_theorem` 组合时显式要求 $T\ge 2,\ \tau > 0,\ R_q \ge 0,\ R_k \ge 0$（防止负半径 vacuously 成立）。
+2. **微积分与 Lipschitz 界**：
+   - `rope_calculus_and_lipschitz` 对任意 $\theta, q, k, \delta, \alpha$ 成立，Lipschitz 界 $|\langle q, R(\alpha)k\rangle - \langle q,k\rangle| \le |\alpha|\|q\|_2\|k\|_2$ 用一维单调性（`antitoneOn_of_deriv_nonpos`）纯初等证出。
+3. **Toeplitz 核与 Dirichlet 相消**：
+   - 显式要求 $F > 0$（避免除以 $0$）；`O(1/F)` 衰减界要求 $\sin(\delta\omega/2)\neq 0$（排除整数倍周期共振点）。
+4. **共形对称破缺二分法**：
+   - `rope_conformal_symmetry_dichotomy` 对任意 $2\times 2$ 实矩阵 $M$ 和任意非零频率 $\theta\neq 0$ 成立，零额外假设。
+
+### 极简具体例子（手算 + Lean 全精确验真 `rope_a05_witnesses`）
+1. **4 频率 Dirichlet 精确零干涉**：
+   - 取 $F=4,\ \omega=\pi/2,\ \delta=1$：
+     $$K(1) = \frac{1}{4}\bigl(\cos 0 + \cos\tfrac{\pi}{2} + \cos\pi + \cos\tfrac{3\pi}{2}\bigr) = \frac{1 + 0 - 1 + 0}{4} = \mathbf{0}!$$
+2. **各向异性 $W_Q^\top W_K = \mathrm{diag}(2, 1)$ 打破平移不变性**：
+   - 取 $\theta=\pi/2,\ q=k=(1,0)$：
+     - 位置 $(m,n)=(0,0)$（相对距离 $0$）：$q^\top M k = \mathbf{2}$；
+     - 整体右移 $t=1$ 到 $(m,n)=(1,1)$（相对距离仍是 $0$！）：$q^\top R(\pi/2)^\top M R(\pi/2) k = (0,1)\,\mathrm{diag}(2,1)\,(0,1)^\top = \mathbf{1 \neq 2}$！
+     - 原因正是 $M = \frac{3}{2}I + \frac{1}{2}\sigma_z$ 中的各向异性 $\sigma_z$ 分量产生了 $\frac{1}{2}\cos((m+n)\pi/2)$ 项（从 $+1/2$ 翻成 $-1/2$）。
+3. **无限上下文 QK-Norm 温度锁**：
+   - $F=1,\ T=2,\ R_q=R_k=\tau=1$：无论 $m, n_0, n_1\in\mathbb{R}$ 取多大（比如一百万），权重 $p_0,p_1$ 与香农熵 $H(p)$ 始终被死锁在 $(1+e^2)^{-1}$ 之上！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A05RoPEGeometry.lean` **7 条公开定理/引理 + 11 个定义**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - 定义：`ropeRot`、`sympJ`、`pairInner`、`pairNormSq`、`ropeApply`、`ropeInner`、`ropeNormSq`、`ropeKernel`、`mat2Apply`、`ropeBilinScore`、`ropeToEucl`；
+  - 定理/引理：`ropeToEucl_inner`、`ropeToEucl_norm_sq`、`rope_group_and_relative_invariance`、`rope_calculus_and_lipschitz`、`rope_kernel_psd_and_dirichlet`、`rope_conformal_symmetry_dichotomy`、`rope_a05_witnesses`。
+- **Kernel 公理核查**：CI run `51872830176` / job `160373821859` 全库 `840` 条定理/引理（访问 `49118` 个常量）仅依赖 `[propext, Quot.sound, Classical.choice]`；A05 全部 `7/7` 条公开定理/引理逐字确认干净。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（五大部分全部 100% 一般性成立，零缩水、零警告、零 `sorry`、零自定义公理）。
 
 ---
 
