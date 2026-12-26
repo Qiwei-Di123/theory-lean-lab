@@ -2925,3 +2925,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `signsgd_linf_duality`、`heavy_ball_critical_damping`、`decoupled_wd_absorbing_ball`、`signsgd_hb_wd_o15_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（Lean 捕获并修正见证草稿 `x₂ = 1/2 → 3/4`；上述两项额外条款透明披露）。
+
+---
+
+## 2026-12-26 · D14 验真卡片：【跨支柱 `D01 × D04 × D06 × D11 × O14` · 深化 `D-1 / D-3 / D-4 / D-5`】线性退火方差律、谱偏置时间比与 Model Soup 勾股多样性增益
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3057/3057` jobs [D14 单文件 6.4s]，`check_integrity.py` **90** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；*注：沿用本机 Lean 4 缓存规避 GitHub Actions `runner_id: 0` 分配故障*）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D14CooldownSpectralSoup.lean`
+
+### 一句话白话
+**把「线性 Cooldown 末尾方差如何降到 `O(1/T²)`」、「高低频特征到达精度的时间为何严格反比于特征值」和「Model Soup 权重平均为什么几乎总能降误差」三条核心训练动力学规律一次锁死：**
+1. **线性 Cooldown 精确步长和与方差比（`D04 × D11 × O14`）**：对 `η_t = η₀(1 - t/T)`（`t = 0..T-1`），精确算出 `∑ η_t = η₀(T+1)/2` 与 `∑ η_t² = η₀²(T+1)(2T+1)/(6T)`，给出方差/进度²精确比 **`2(2T+1)/(3T(T+1))`**（对所有 `T ≥ 2` 严格夹在常数学习率的 `1/T` 与 `4/(3T)` 之间），同时末步方差精确按 **`η₀²/T²`** 骤降！
+2. **谱偏置精确达标时间比（`D01 × D06`）**：对特征模态 `0 < λ_j < λ_k` 与残差 `r_m(t) = r₀ e^{-λ_m t}`，达标 `ε` 的精确时间为 **`t_m = log(r₀/ε)/λ_m`**，慢快时间比精确等于 **`t_j/t_k = λ_k/λ_j > 1`**，且任意 `t > 0` 恒有 `r_k(t) < r_j(t)`！
+3. **Model Soup / 权重平均精确勾股多样性增益（`D04 × D12`）**：对任意实向量空间 `E`、实内积空间 `F`、线性预测映射 `A` 与任意凸组合 **`w̄ = ∑ p_m w_m`**，精确成立 **`∑ p_m ‖A w_m - b‖² - ‖A w̄ - b‖² = ∑ p_m ‖A w_m - A w̄‖² ≥ 0`**——只要带正权重的成员预测彼此有分歧，平均模型风险**严格下降**！
+
+### 成立前提（与审阅注记）
+- `linear_cooldown_variance_law` 对所有 `η₀ > 0, T ≥ 1`（下界 `1/T < ratio` 要求 `T ≥ 2`）成立；`model_soup_diversity_gain` 对任意维度线性预测映射精确成立（非线性神经网络对应一阶线性化/NTK 邻域内成立）。无隐藏额外假设，评定为 **`MATCHES`**。
+
+### 极简具体例子（`cooldown_spectral_soup_d14_witness` 手算 + Lean 全精确验真）
+- **线性 Cooldown（`η₀ = 1, T = 10`）**：`∑ η_t = 11/2`、`∑ η_t² = 77/20`，比值 **`7/55 ∈ (1/10, 2/15)`**，末步方差 **`η₉² = 1/100`**！
+- **谱偏置（`λ_k = 4, λ_j = 1, r₀ = e², ε = 1`）**：快模态 `t_k = 1/2` 达标，慢模态 `t_j = 2` 达标，精确差 **`4×`**！
+- **Model Soup（`ℝ²`、`w = (e₀, e₁)`、`p = (1/2, 1/2)`）**：单个成员均方误差均为 **`1`**，平均权重 **`(1/2, 1/2)`** 均方误差骤降至 **`1/2`**，精确白捡 **`1/2`** 多样性增益！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D14CooldownSpectralSoup.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `linear_cooldown_variance_law`、`spectral_bias_time_ratio`、`model_soup_diversity_gain`、`cooldown_spectral_soup_d14_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**。
