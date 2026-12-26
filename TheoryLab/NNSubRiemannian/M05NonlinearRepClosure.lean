@@ -557,9 +557,9 @@ theorem nonlinearClosure_m05_witnesses :
     have hC : nlImbalance a W = 0 := by
       ext i j; fin_cases i <;> fin_cases j <;>
         (unfold nlImbalance
-         rw [Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_two, Matrix.zero_apply]
-         simp only [Matrix.transpose_apply, Matrix.of_apply, W, a]
-         norm_num)
+         rw [Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_two, Matrix.zero_apply,
+           Matrix.transpose_apply, Matrix.transpose_apply]
+         simp [W, a])
     have hlin := nonlinear_nfa_exact_of_unit_deriv (by norm_num : 0 < 2) id a W X
       (fun _ _ => congrFun deriv_id' _)
     have hres_id : nlClosureRes id a W X 0 0 0 = 0 := by simp [nlClosureRes]
@@ -583,8 +583,9 @@ theorem nonlinearClosure_m05_witnesses :
     have hC : nlImbalance a W = 0 := by
       ext i j; fin_cases i; fin_cases j
       unfold nlImbalance
-      rw [Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_two, Matrix.zero_apply]
-      simp only [Matrix.transpose_apply, Matrix.of_apply, W, a]
+      rw [Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_two, Matrix.zero_apply,
+        Matrix.transpose_apply, Matrix.transpose_apply]
+      simp [W, a]
       norm_num
     have hunit : ∀ j : Fin 1, ∀ α : Fin 2, deriv relu (nlPreAct W X j α) = 1 := fun j α => by
       have hpos : 0 < nlPreAct W X j α := by
