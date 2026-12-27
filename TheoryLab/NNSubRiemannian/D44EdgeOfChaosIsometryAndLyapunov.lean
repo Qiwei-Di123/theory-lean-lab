@@ -1,5 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Calculus.MeanValue
@@ -77,7 +78,8 @@ private lemma hasDerivAt_gReLU (θ : ℝ) :
     HasDerivAt gReLU (-(Real.pi - θ) * Real.sin θ / Real.pi) θ := by
   unfold gReLU
   have h1 : HasDerivAt Real.sin (Real.cos θ) θ := Real.hasDerivAt_sin θ
-  have h2 : HasDerivAt (fun t : ℝ => Real.pi - t) (-1) θ := (hasDerivAt_const θ Real.pi).sub (hasDerivAt_id θ)
+  have h2 : HasDerivAt (fun t : ℝ => Real.pi - t) (-1) θ :=
+    ((hasDerivAt_const θ Real.pi).sub (hasDerivAt_id θ)).congr_deriv (by norm_num)
   have h3 : HasDerivAt Real.cos (-Real.sin θ) θ := Real.hasDerivAt_cos θ
   have hprod := h2.mul h3
   have hnum := h1.add hprod
@@ -91,8 +93,7 @@ private lemma gReLU_ge_cos_and_le_one {θ : ℝ} (hθ0 : 0 < θ) (hθpi : θ < R
   · have hdiff_pos : 0 < Real.sin θ - θ * Real.cos θ := by
       let h : ℝ → ℝ := fun t => Real.sin t - t * Real.cos t
       have hderiv : ∀ t : ℝ, HasDerivAt h (t * Real.sin t) t := fun t => by
-        have hd := (Real.hasDerivAt_sin t).sub ((hasDerivAt_id t).mul (Real.hasDerivAt_cos t))
-        convert hd using 1; ring
+        exact ((Real.hasDerivAt_sin t).sub ((hasDerivAt_id t).mul (Real.hasDerivAt_cos t))).congr_deriv (by dsimp; ring)
       have hmono : StrictMonoOn h (Set.Icc 0 Real.pi) :=
         strictMonoOn_of_deriv_pos (convex_Icc 0 Real.pi)
           (fun t _ => (hderiv t).continuousAt.continuousWithinAt)
@@ -128,7 +129,7 @@ private lemma sin_sub_mul_cos_bounds {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ ≤
     have hderiv : ∀ t : ℝ, HasDerivAt f (t * (Real.sin t - (3 / 4) * t)) t := fun t => by
       have h1 := (Real.hasDerivAt_sin t).sub ((hasDerivAt_id t).mul (Real.hasDerivAt_cos t))
       have h2 := ((hasDerivAt_pow 3 t).div_const 4)
-      convert h1.sub h2 using 1; ring
+      exact (h1.sub h2).congr_deriv (by dsimp; ring)
     have hmono : MonotoneOn f (Set.Icc 0 1) :=
       monotoneOn_of_deriv_nonneg (convex_Icc 0 1)
         (fun t _ => (hderiv t).continuousAt.continuousWithinAt)
@@ -144,9 +145,10 @@ private lemma sin_sub_mul_cos_bounds {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ ≤
                   (fun u _ => ((Real.hasDerivAt_cos u).sub ((hasDerivAt_const u 1).sub ((hasDerivAt_pow 2 u).div_const 2))).differentiableAt.differentiableWithinAt)
                   (fun u hu => by
                     rw [interior_Ici] at hu
-                    have hd := (Real.hasDerivAt_cos u).sub ((hasDerivAt_const u 1).sub ((hasDerivAt_pow 2 u).div_const 2))
+                    have hd : HasDerivAt (fun u : ℝ => Real.cos u - (1 - u ^ 2 / 2)) (u - Real.sin u) u :=
+                      ((Real.hasDerivAt_cos u).sub ((hasDerivAt_const u 1).sub ((hasDerivAt_pow 2 u).div_const 2))).congr_deriv (by dsimp; ring)
                     rw [hd.deriv]; linarith [Real.sin_le hu.le])
-              have h0 := hc (le_rfl : (0 : ℝ) ∈ Set.Ici 0) hs hs
+              have h0 := hc (Set.left_mem_Ici : (0 : ℝ) ∈ Set.Ici 0) hs hs
               simp at h0; linarith
             have hs_mono : MonotoneOn (fun u : ℝ => Real.sin u - (u - u ^ 3 / 6)) (Set.Ici 0) :=
               monotoneOn_of_deriv_nonneg (convex_Ici 0)
@@ -154,12 +156,15 @@ private lemma sin_sub_mul_cos_bounds {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ ≤
                 (fun u _ => ((Real.hasDerivAt_sin u).sub ((hasDerivAt_id u).sub ((hasDerivAt_pow 3 u).div_const 6))).differentiableAt.differentiableWithinAt)
                 (fun u hu => by
                   rw [interior_Ici] at hu
-                  have hd := (Real.hasDerivAt_sin u).sub ((hasDerivAt_id u).sub ((hasDerivAt_pow 3 u).div_const 6))
+                  have hd : HasDerivAt (fun u : ℝ => Real.sin u - (u - u ^ 3 / 6)) (Real.cos u - (1 - u ^ 2 / 2)) u :=
+                    ((Real.hasDerivAt_sin u).sub ((hasDerivAt_id u).sub ((hasDerivAt_pow 3 u).div_const 6))).congr_deriv (by dsimp; ring)
                   rw [hd.deriv]; linarith [hcos_lb u hu.le])
-            have h0 := hs_mono (le_rfl : (0 : ℝ) ∈ Set.Ici 0) ht.1.le ht.1.le
+            have h0 := hs_mono (Set.left_mem_Ici : (0 : ℝ) ∈ Set.Ici 0) ht.1.le ht.1.le
             simp at h0; linarith
+          have ht2 : t ^ 2 ≤ 1 := by nlinarith [ht.1, ht.2]
+          have ht3 : t ^ 3 ≤ t := by nlinarith [ht.1, ht2]
           have : 0 ≤ t * (Real.sin t - (3 / 4) * t) :=
-            mul_nonneg ht.1.le (by nlinarith [ht.1, ht.2])
+            mul_nonneg ht.1.le (by linarith [hsin_lb, ht3])
           exact this)
     have h0 : f 0 = 0 := by simp [f]
     have hge := hmono ⟨le_rfl, by norm_num⟩ ⟨hθ0, hθ1⟩ hθ0
@@ -168,7 +173,7 @@ private lemma sin_sub_mul_cos_bounds {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ ≤
     have hderiv : ∀ t : ℝ, HasDerivAt g (t * (t - Real.sin t)) t := fun t => by
       have h1 := (hasDerivAt_pow 3 t).div_const 3
       have h2 := (Real.hasDerivAt_sin t).sub ((hasDerivAt_id t).mul (Real.hasDerivAt_cos t))
-      convert h1.sub h2 using 1; ring
+      exact (h1.sub h2).congr_deriv (by dsimp; ring)
     have hmono : MonotoneOn g (Set.Icc 0 1) :=
       monotoneOn_of_deriv_nonneg (convex_Icc 0 1)
         (fun t _ => (hderiv t).continuousAt.continuousWithinAt)
@@ -195,7 +200,7 @@ private lemma one_sub_cos_bounds {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) 
     have hsq : ((2 / Real.pi) * (θ / 2)) ^ 2 ≤ (Real.sin (θ / 2)) ^ 2 :=
       pow_le_pow_left₀ (by positivity) hsin_lb 2
     have heq : 2 * ((2 / Real.pi) * (θ / 2)) ^ 2 = (2 / Real.pi ^ 2) * θ ^ 2 := by
-      field_simp [hpi.ne']; ring
+      field_simp [hpi.ne']
     linarith
   · rw [hhalf_eq]
     have hsin_ub : Real.sin (θ / 2) ≤ θ / 2 := Real.sin_le (by linarith)
@@ -223,7 +228,10 @@ private lemma power_law_lb_of_step {ε : ℕ → ℝ} {C : ℝ} (hC : 0 < C)
           Real.rpow_one, Real.sqrt_eq_rpow]
       have hε_lb : ε k * (1 - u) ≤ ε (k + 1) := by
         have := hstep k; rw [hrpow] at this; dsimp only [u]; linarith
-      have hprod_ge : 1 ≤ (1 - u) * (1 + u) ^ 2 := by nlinarith
+      have hprod_ge : 1 ≤ (1 - u) * (1 + u) ^ 2 := by
+        have hinner : 0 ≤ 1 - u - u ^ 2 := by nlinarith [hu0, hu1, sq_nonneg u]
+        calc (1 : ℝ) ≤ 1 + u * (1 - u - u ^ 2) := by linarith [mul_nonneg hu0 hinner]
+          _ = (1 - u) * (1 + u) ^ 2 := by ring
       have hsq_lb : (Real.sqrt (ε k) / (1 + u)) ^ 2 ≤ ε (k + 1) := by
         have h1 : (Real.sqrt (ε k) / (1 + u)) ^ 2 = ε k / (1 + u) ^ 2 := by
           rw [div_pow, Real.sq_sqrt (hpos k).le]
@@ -354,7 +362,9 @@ theorem edge_of_chaos_variance_and_relu_correlation :
     · intro hlt qStar
       have hden : 0 < 1 - sw2 / 2 := by linarith
       have hfix : reluVarStep sw2 sb2 qStar = qStar := by
-        unfold reluVarStep; dsimp only [qStar]; field_simp [hden.ne']; ring
+        unfold reluVarStep; dsimp only [qStar]
+        have hden2 : (2 : ℝ) - sw2 ≠ 0 := by linarith
+        field_simp [hden.ne', hden2]; ring
       have hgeom : ∀ ℓ : ℕ, q ℓ - qStar = (sw2 / 2) ^ ℓ * (q0 - qStar) := by
         intro ℓ
         induction ℓ with
@@ -362,7 +372,9 @@ theorem edge_of_chaos_variance_and_relu_correlation :
         | succ k ih =>
           have : q (k + 1) = reluVarStep sw2 sb2 (q k) := Function.iterate_succ_apply' ..
           rw [this, show reluVarStep sw2 sb2 (q k) - qStar = (sw2 / 2) * (q k - qStar) by
-            rw [← hfix]; unfold reluVarStep; ring, ih]
+            rw [show reluVarStep sw2 sb2 (q k) - qStar =
+              reluVarStep sw2 sb2 (q k) - reluVarStep sw2 sb2 qStar by rw [hfix]]
+            unfold reluVarStep; ring, ih]
           ring
       refine ⟨hfix, hgeom, ?_⟩
       have hlim0 : Tendsto (fun ℓ : ℕ => (sw2 / 2) ^ ℓ * (q0 - qStar)) atTop (𝓝 0) := by
@@ -467,7 +479,7 @@ theorem edge_of_chaos_variance_and_relu_correlation :
         rw [← Real.sqrt_sq hθ0.le]
         exact le_trans (by rw [Real.sqrt_sq (by positivity)]) (Real.sqrt_le_sqrt hsq)
       have hrpow : ε ^ ((3 : ℝ) / 2) = (Real.sqrt ε) ^ 3 := by
-        rw [show (3 : ℝ) / 2 = (1 / 2) * 3 by norm_num, Real.rpow_mul hε_pos.le,
+        rw [show (3 : ℝ) / 2 = (1 / 2) * ((3 : ℕ) : ℝ) by norm_num, Real.rpow_mul hε_pos.le,
           ← Real.sqrt_eq_rpow, Real.rpow_natCast]
       have hsqrt2_lb : (1.41 : ℝ) < Real.sqrt 2 := by
         rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 1.41)]
@@ -516,8 +528,10 @@ theorem edge_of_chaos_variance_and_relu_correlation :
         exact Real.sqrt_le_sqrt (by linarith [(hbd k).2])
       exact ⟨power_law_lb_of_step (by norm_num : (0 : ℝ) < 2)
           (fun k => (hbd k).1) (fun k => by linarith [hsqrt_le k]) (fun k => (hstep k).1) ℓ,
-        power_law_ub_of_step (by norm_num : (0 : ℝ) < 1 / 5)
-          (fun k => (hbd k).1) (fun k => by linarith [hsqrt_le k]) (fun k => (hstep k).2) ℓ⟩
+        by
+          have h := power_law_ub_of_step (by norm_num : (0 : ℝ) < 1 / 5)
+            (fun k => (hbd k).1) (fun k => by linarith [hsqrt_le k]) (fun k => (hstep k).2) ℓ
+          rwa [show (1 / 5 : ℝ) / 2 = 1 / 10 by norm_num] at h⟩
 
 /-! ### Part 2: Dynamical Isometry vs. Exponential Spread & Residual Envelope -/
 
@@ -573,9 +587,10 @@ theorem dynamical_isometry_orthogonal_vs_product :
     refine ⟨hprod, fun v => ?_⟩
     have hdot : ∀ (A : Matrix (Fin d) (Fin d) ℝ),
         ∑ i : Fin d, (A.mulVec v i) ^ 2 = dotProduct v ((A.transpose * A).mulVec v) := fun A => by
-      have h1 : dotProduct (A.mulVec v) (A.mulVec v) = dotProduct v (A.transpose.mulVec (A.mulVec v)) := by
-        rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
-      rw [Matrix.mulVec_mulVec, ← h1]
+      have h1 : dotProduct (A.mulVec v) (A.mulVec v) = dotProduct v ((A.transpose * A).mulVec v) := by
+        rw [← Matrix.mulVec_mulVec]
+        conv_rhs => rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+      rw [← h1]
       unfold dotProduct
       exact Finset.sum_congr rfl fun _ _ => sq _
     rw [hdot (matProd Ws), hprod, Matrix.one_mulVec]
@@ -602,7 +617,10 @@ theorem dynamical_isometry_orthogonal_vs_product :
           (ContinuousLinearMap.id ℝ E) =
           (ContinuousLinearMap.id ℝ E + α k • B k).comp Tk := by
         rw [List.range_succ, List.foldl_append]; rfl
-      rw [hfold, ContinuousLinearMap.comp_apply, ContinuousLinearMap.add_apply,
+      dsimp only
+      rw [hfold]
+      dsimp only
+      rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.add_apply,
         ContinuousLinearMap.id_apply, ContinuousLinearMap.smul_apply]
       have hbk : ‖α k • B k (Tk v)‖ ≤ (α k * R) * ‖Tk v‖ := by
         rw [norm_smul, Real.norm_of_nonneg (hα k (Nat.lt_succ_self k)).1]
@@ -725,9 +743,11 @@ theorem chaotic_maps_logistic_tent_and_lyapunov :
         rw [Function.iterate_succ_apply']
         unfold logistic
         constructor
-        · nlinarith [ih.1, hk_le1]
+        · exact mul_nonneg (mul_nonneg hr0.le ih.1) (by linarith)
         · set y := (logistic r)^[k] x0
-          have h1 : r * y * (1 - y) ≤ y * (1 - y) := by nlinarith [ih.1, hk_le1]
+          have h1 : r * y * (1 - y) ≤ y * (1 - y) := by
+            have hy1 : 0 ≤ y * (1 - y) := mul_nonneg ih.1 (by linarith)
+            nlinarith [hr1, hy1]
           have h2 : y * (1 - y) ≤ (x0 / (1 + (k : ℝ) * x0)) * (1 - x0 / (1 + (k : ℝ) * x0)) := by
             cases k with
             | zero => simp [y]
@@ -743,7 +763,7 @@ theorem chaotic_maps_logistic_tent_and_lyapunov :
             push_cast
             field_simp [hd1.ne', hd2.ne']
             nlinarith [sq_nonneg x0, Nat.cast_nonneg (α := ℝ) k]
-          linarith
+          exact le_trans h1 (le_trans h2 hstep)
     refine ⟨hbd, ?_⟩
     by_cases h0 : x0 = 0
     · have : (fun n : ℕ => (logistic r)^[n] x0) = fun _ => 0 := funext fun n => by
@@ -759,8 +779,7 @@ theorem chaotic_maps_logistic_tent_and_lyapunov :
     have hr_pos : 0 < r := by linarith
     have hderiv : ∀ x : ℝ, HasDerivAt (logistic r) (r * (1 - 2 * x)) x := fun x => by
       unfold logistic
-      have h := ((hasDerivAt_id x).const_mul r).mul ((hasDerivAt_const x 1).sub (hasDerivAt_id x))
-      convert h using 1; ring
+      exact (((hasDerivAt_id x).const_mul r).mul ((hasDerivAt_const x 1).sub (hasDerivAt_id x))).congr_deriv (by dsimp; ring)
     have hd_star : r * (1 - 2 * xStar) = 2 - r := by dsimp only [xStar]; field_simp [hr_pos.ne']; ring
     have hd_at : HasDerivAt (logistic r) (2 - r) xStar := hd_star ▸ hderiv xStar
     refine ⟨by dsimp [xStar]; exact div_pos (by linarith) hr_pos,
@@ -781,14 +800,23 @@ theorem chaotic_maps_logistic_tent_and_lyapunov :
         rw [show (2 : ℝ) ^ (k + 1) * Real.pi * θ = 2 * ((2 : ℝ) ^ k * Real.pi * θ) by rw [pow_succ]; ring,
           hsin2]
         have hpyth := Real.sin_sq_add_cos_sq ((2 : ℝ) ^ k * Real.pi * θ)
-        nlinarith [hpyth]
+        have hc2 : Real.cos ((2 : ℝ) ^ k * Real.pi * θ) ^ 2 = 1 - Real.sin ((2 : ℝ) ^ k * Real.pi * θ) ^ 2 := by
+          linarith [hpyth]
+        calc 4 * Real.sin ((2 : ℝ) ^ k * Real.pi * θ) ^ 2 * (1 - Real.sin ((2 : ℝ) ^ k * Real.pi * θ) ^ 2)
+            = 4 * Real.sin ((2 : ℝ) ^ k * Real.pi * θ) ^ 2 * Real.cos ((2 : ℝ) ^ k * Real.pi * θ) ^ 2 := by rw [hc2]
+          _ = (2 * Real.sin ((2 : ℝ) ^ k * Real.pi * θ) * Real.cos ((2 : ℝ) ^ k * Real.pi * θ)) ^ 2 := by ring
     · intro x hx0 hx1
       unfold logistic tent
       have hsin2 := Real.sin_two_mul (Real.pi * x / 2)
       have hpyth := Real.sin_sq_add_cos_sq (Real.pi * x / 2)
       have hlhs : 4 * Real.sin (Real.pi * x / 2) ^ 2 * (1 - Real.sin (Real.pi * x / 2) ^ 2) =
           Real.sin (Real.pi * x) ^ 2 := by
-        rw [show Real.pi * x = 2 * (Real.pi * x / 2) by ring, hsin2]; nlinarith [hpyth]
+        conv_rhs => rw [show Real.pi * x = 2 * (Real.pi * x / 2) by ring, hsin2]
+        have hc2 : Real.cos (Real.pi * x / 2) ^ 2 = 1 - Real.sin (Real.pi * x / 2) ^ 2 := by
+          linarith [hpyth]
+        calc 4 * Real.sin (Real.pi * x / 2) ^ 2 * (1 - Real.sin (Real.pi * x / 2) ^ 2)
+            = 4 * Real.sin (Real.pi * x / 2) ^ 2 * Real.cos (Real.pi * x / 2) ^ 2 := by rw [hc2]
+          _ = (2 * Real.sin (Real.pi * x / 2) * Real.cos (Real.pi * x / 2)) ^ 2 := by ring
       rw [hlhs]
       by_cases hhalf : x ≤ 1 / 2
       · rw [abs_of_nonpos (by linarith)]
