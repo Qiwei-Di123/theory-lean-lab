@@ -141,7 +141,7 @@ theorem kfac_kronecker_expectation_error_and_nkp :
     (∀ {m n : ℕ} (M : Matrix (Fin m × Fin n) (Fin m × Fin n) ℝ)
       (A : Matrix (Fin m) (Fin m) ℝ) (B : Matrix (Fin n) (Fin n) ℝ),
       frobSqP (M - A ⊗ₖ B) =
-        frobSqP (rearrange M - fun (p : Fin m × Fin m) (q : Fin n × Fin n) => A p.1 p.2 * B q.1 q.2)) ∧
+        frobSqP (rearrange M - Matrix.of fun (p : Fin m × Fin m) (q : Fin n × Fin n) => A p.1 p.2 * B q.1 q.2)) ∧
     -- (d) Optimal scalar scaling Pythagorean drop
     (∀ {α β : Type*} [Fintype α] [Fintype β] (F K : Matrix α β ℝ),
       0 < frobSqP K →
@@ -189,7 +189,7 @@ theorem kfac_kronecker_expectation_error_and_nkp :
       exact Finset.sum_congr rfl fun i _ => by rw [← Finset.mul_sum]
     have htr_sum : ∀ {k : ℕ} (f : Fin S → Matrix (Fin k) (Fin k) ℝ),
         (∑ s : Fin S, f s).trace = ∑ s : Fin S, (f s).trace := by
-      intro k f; simp [Matrix.trace, Matrix.diag_apply, Matrix.sum_apply, Finset.sum_comm]
+      intro k f; simp only [Matrix.trace, Matrix.diag_apply, Matrix.sum_apply]; exact Finset.sum_comm
     rw [Matrix.trace_sub]
     unfold kfacEmp kfacFact
     rw [show (∑ s : Fin S, p s • (outer (a s) ⊗ₖ outer (g s))).trace =
@@ -211,14 +211,17 @@ theorem kfac_kronecker_expectation_error_and_nkp :
   -- (c) Van Loan–Pitsianis rearrangement isometry
   · intro m n M A B
     unfold frobSqP rearrange
-    simp only [Matrix.sub_apply, Matrix.kroneckerMap_apply, Fintype.sum_prod_type]
+    simp only [Matrix.sub_apply, Matrix.kroneckerMap_apply, Matrix.of_apply, Fintype.sum_prod_type]
     calc ∑ i₁ : Fin m, ∑ j₁ : Fin n, ∑ i₂ : Fin m, ∑ j₂ : Fin n,
           (M (i₁, j₁) (i₂, j₂) - A i₁ i₂ * B j₁ j₂) ^ 2
         = ∑ i₁ : Fin m, ∑ i₂ : Fin m, ∑ j₁ : Fin n, ∑ j₂ : Fin n,
             (M (i₁, j₁) (i₂, j₂) - A i₁ i₂ * B j₁ j₂) ^ 2 :=
           Finset.sum_congr rfl fun i₁ _ => Finset.sum_comm
   -- (d) Optimal scalar scaling Pythagorean drop
-  · intro α β _ _ F K hKpos cStar c
+  · intro α β _ _ F K hKpos
+    dsimp only
+    set cStar : ℝ := frobInnerP F K / frobSqP K
+    intro c
     have hpyth : frobSqP (F - c • K) =
         frobSqP (F - cStar • K) + (c - cStar) ^ 2 * frobSqP K := by
       have horth : frobInnerP (F - cStar • K) K = 0 := by
@@ -268,14 +271,14 @@ lemma newton_taylor_remainder_1d {f' f'' : ℝ → ℝ} {M xStar : ℝ}
         simpa using ((hasDerivAt_id t).const_sub b).const_mul (f'' b)
       have h2 : HasDerivAt (fun u => (M / 2) * (b - u) ^ 2) (-M * (b - t)) t := by
         have hb := ((hasDerivAt_id t).const_sub b).pow 2
-        convert hb.const_mul (M / 2) using 1; ring
+        convert hb.const_mul (M / 2) using 1; dsimp only [id]; ring
       convert ((hderiv t).add h1).add h2 using 1; ring
     have hφ₂ : ∀ t : ℝ, HasDerivAt φ₂ (f'' t - f'' b + M * (b - t)) t := fun t => by
       have h1 : HasDerivAt (fun u => f'' b * (b - u)) (-(f'' b)) t := by
         simpa using ((hasDerivAt_id t).const_sub b).const_mul (f'' b)
       have h2 : HasDerivAt (fun u => (M / 2) * (b - u) ^ 2) (-M * (b - t)) t := by
         have hb := ((hasDerivAt_id t).const_sub b).pow 2
-        convert hb.const_mul (M / 2) using 1; ring
+        convert hb.const_mul (M / 2) using 1; dsimp only [id]; ring
       convert ((hderiv t).add h1).sub h2 using 1; ring
     have hanti : AntitoneOn φ₁ (Set.Icc a b) :=
       antitoneOn_of_deriv_nonpos (convex_Icc a b)
@@ -322,14 +325,14 @@ lemma newton_taylor_remainder_1d {f' f'' : ℝ → ℝ} {M xStar : ℝ}
           simpa using ((hasDerivAt_id t).const_sub b).const_mul (f'' (-b))
         have h2 : HasDerivAt (fun u => (M / 2) * (b - u) ^ 2) (-M * (b - t)) t := by
           have hb := ((hasDerivAt_id t).const_sub b).pow 2
-          convert hb.const_mul (M / 2) using 1; ring
+          convert hb.const_mul (M / 2) using 1; dsimp only [id]; ring
         convert ((hneg_d t).add h1).add h2 using 1; ring
       have hψ₂ : ∀ t : ℝ, HasDerivAt ψ₂ (f'' (-t) - f'' (-b) + M * (b - t)) t := fun t => by
         have h1 : HasDerivAt (fun u => f'' (-b) * (b - u)) (-(f'' (-b))) t := by
           simpa using ((hasDerivAt_id t).const_sub b).const_mul (f'' (-b))
         have h2 : HasDerivAt (fun u => (M / 2) * (b - u) ^ 2) (-M * (b - t)) t := by
           have hb := ((hasDerivAt_id t).const_sub b).pow 2
-          convert hb.const_mul (M / 2) using 1; ring
+          convert hb.const_mul (M / 2) using 1; dsimp only [id]; ring
         convert ((hneg_d t).add h1).sub h2 using 1; ring
       have hanti : AntitoneOn ψ₁ (Set.Icc a b) :=
         antitoneOn_of_deriv_nonpos (convex_Icc a b)
@@ -358,10 +361,11 @@ lemma newton_taylor_remainder_1d {f' f'' : ℝ → ℝ} {M xStar : ℝ}
       rw [abs_le]
       constructor <;> linarith
     have hc := hneg_core (-xStar) (-x) (by linarith) (by simp [hroot])
-    have habs_eq : |-f' x - f'' x * (-x - -xStar)| = |f' x - f'' x * (x - xStar)| := by
+    simp only [neg_neg] at hc
+    have habs_eq : |-f' x - f'' x * (-x + xStar)| = |f' x - f'' x * (x - xStar)| := by
       rw [← abs_neg]; congr 1; ring
-    have hsq_eq : (-x - -xStar) ^ 2 = (x - xStar) ^ 2 := by ring
-    simpa [habs_eq, hsq_eq] using hc
+    have hsq_eq : (-x + xStar) ^ 2 = (x - xStar) ^ 2 := by ring
+    rwa [habs_eq, hsq_eq] at hc
 
 /-- Theorem 2 (`O42`): Affine-invariant Newton decrement & exact quadratic optimality,
 1D Hessian-Lipschitz remainder + arbitrary normed-space Newton quadratic & doubly-exponential
@@ -443,7 +447,8 @@ theorem newton_quadratic_convergence_and_damping_interpolator :
       have hH_inv_g : H *ᵥ (Hinv *ᵥ g) = g := by
         rw [Matrix.mulVec_mulVec, hHHinv, Matrix.one_mulVec]
       rw [Matrix.mulVec_add, dotProduct_add, add_dotProduct, add_dotProduct,
-        hH_inv_g, hsym_dot (Hinv *ᵥ g) v, dotProduct_comm (Hinv *ᵥ g) g]
+        hH_inv_g, hsym_dot (Hinv *ᵥ g) v, dotProduct_comm (Hinv *ᵥ g) g,
+        dotProduct_comm v (H *ᵥ (Hinv *ᵥ g)), hH_inv_g, dotProduct_comm v g]
       ring
     have hmin_at : dotProduct g (-(Hinv *ᵥ g)) +
         (1 / 2 : ℝ) * dotProduct (-(Hinv *ᵥ g)) (H *ᵥ (-(Hinv *ᵥ g))) =
@@ -499,13 +504,12 @@ theorem newton_quadratic_convergence_and_damping_interpolator :
       dsimp [H]
       have h1 : γ • (1 : Matrix (Fin n) (Fin n) ℝ) = Q * Matrix.diagonal (fun _ => γ) * Qᵀ := by
         rw [show Matrix.diagonal (fun _ : Fin n => γ) = γ • (1 : Matrix (Fin n) (Fin n) ℝ) by
-          ext i j; by_cases h : i = j <;> simp [Matrix.diagonal_apply, h]]
+          ext i j; by_cases h : i = j <;> simp [h]]
         rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hQQt]
       rw [h1, ← Matrix.add_mul, ← Matrix.mul_add, ← Matrix.diagonal_add]
-      rfl
     have hne : ∀ i : Fin n, lam i + γ ≠ 0 := fun i => by linarith [hlam i]
     have hmul_r : (H + γ • (1 : Matrix (Fin n) (Fin n) ℝ)) * Dinv = 1 := by
-      rw [hdiag_eq]; dsimp [dampedInv]
+      rw [hdiag_eq]; dsimp only [Dinv, dampedInv]
       calc Q * Matrix.diagonal (fun i => lam i + γ) * Qᵀ *
             (Q * Matrix.diagonal (fun i => (lam i + γ)⁻¹) * Qᵀ)
           = Q * Matrix.diagonal (fun i => lam i + γ) * (Qᵀ * Q) *
@@ -520,7 +524,7 @@ theorem newton_quadratic_convergence_and_damping_interpolator :
               · simp [Matrix.diagonal_apply_ne _ h, Matrix.one_apply_ne h]
         _ = 1 := by rw [Matrix.mul_one, hQQt]
     have hmul_l : Dinv * (H + γ • (1 : Matrix (Fin n) (Fin n) ℝ)) = 1 := by
-      rw [hdiag_eq]; dsimp [dampedInv]
+      rw [hdiag_eq]; dsimp only [Dinv, dampedInv]
       calc Q * Matrix.diagonal (fun i => (lam i + γ)⁻¹) * Qᵀ *
             (Q * Matrix.diagonal (fun i => lam i + γ) * Qᵀ)
           = Q * Matrix.diagonal (fun i => (lam i + γ)⁻¹) * (Qᵀ * Q) *
@@ -537,8 +541,8 @@ theorem newton_quadratic_convergence_and_damping_interpolator :
     have hQdot_pres : ∀ x : Fin n → ℝ, dotProduct (Qᵀ *ᵥ x) (Qᵀ *ᵥ x) = dotProduct x x := by
       intro x
       calc dotProduct (Qᵀ *ᵥ x) (Qᵀ *ᵥ x)
-          = dotProduct x (Q *ᵥ (Qᵀ *ᵥ x)) := by
-              symm; rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+          = dotProduct (x ᵥ* Q) (Qᵀ *ᵥ x) := by rw [Matrix.mulVec_transpose]
+        _ = dotProduct x (Q *ᵥ (Qᵀ *ᵥ x)) := by rw [← Matrix.dotProduct_mulVec]
         _ = dotProduct x x := by rw [Matrix.mulVec_mulVec, hQQt, Matrix.one_mulVec]
     have hopt : ∀ g v : Fin n → ℝ,
         dotProduct g (-(Dinv *ᵥ g)) + (1 / 2 : ℝ) * dotProduct (-(Dinv *ᵥ g)) ((H + γ • 1) *ᵥ (-(Dinv *ᵥ g))) ≤
@@ -552,17 +556,16 @@ theorem newton_quadratic_convergence_and_damping_interpolator :
         rw [hdiag_eq]
         have heq : dotProduct w ((Q * Matrix.diagonal (fun i => lam i + γ) * Qᵀ) *ᵥ w) =
             ∑ i : Fin n, (lam i + γ) * (Qᵀ *ᵥ w) i ^ 2 := by
-          calc dotProduct w (Q *ᵥ (Matrix.diagonal (fun i => lam i + γ) *ᵥ (Qᵀ *ᵥ w)))
-              = dotProduct (w ᵥ* Q) (Matrix.diagonal (fun i => lam i + γ) *ᵥ (Qᵀ *ᵥ w)) := by
+          calc dotProduct w ((Q * Matrix.diagonal (fun i => lam i + γ) * Qᵀ) *ᵥ w)
+              = dotProduct w (Q *ᵥ (Matrix.diagonal (fun i => lam i + γ) *ᵥ (Qᵀ *ᵥ w))) := by
+                  simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
+            _ = dotProduct (w ᵥ* Q) (Matrix.diagonal (fun i => lam i + γ) *ᵥ (Qᵀ *ᵥ w)) := by
                   rw [Matrix.dotProduct_mulVec]
             _ = dotProduct (Qᵀ *ᵥ w) (Matrix.diagonal (fun i => lam i + γ) *ᵥ (Qᵀ *ᵥ w)) := by
                   rw [Matrix.mulVec_transpose]
             _ = ∑ i : Fin n, (lam i + γ) * (Qᵀ *ᵥ w) i ^ 2 := by
                   simp only [dotProduct, Matrix.mulVec_diagonal]; exact Finset.sum_congr rfl fun i _ => by ring
-        have hsimp : (Q * Matrix.diagonal (fun i => lam i + γ) * Qᵀ) *ᵥ w =
-            Q *ᵥ (Matrix.diagonal (fun i => lam i + γ) *ᵥ (Qᵀ *ᵥ w)) := by
-          simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
-        rw [hsimp, heq]
+        rw [heq]
         exact Finset.sum_nonneg fun i _ => mul_nonneg (by linarith [hlam i]) (sq_nonneg _)
       have hsym_dot : ∀ x y : Fin n → ℝ,
           dotProduct x ((H + γ • 1) *ᵥ y) = dotProduct y ((H + γ • 1) *ᵥ x) := by
@@ -577,7 +580,8 @@ theorem newton_quadratic_convergence_and_damping_interpolator :
           -(1 / 2 : ℝ) * dotProduct g (Dinv *ᵥ g) +
           (1 / 2 : ℝ) * dotProduct (v + Dinv *ᵥ g) ((H + γ • 1) *ᵥ (v + Dinv *ᵥ g)) := by
         rw [Matrix.mulVec_add, dotProduct_add, add_dotProduct, add_dotProduct,
-          hinv_g, hsym_dot (Dinv *ᵥ g) v, dotProduct_comm (Dinv *ᵥ g) g]
+          hinv_g, hsym_dot (Dinv *ᵥ g) v, dotProduct_comm (Dinv *ᵥ g) g,
+          dotProduct_comm v ((H + γ • 1) *ᵥ (Dinv *ᵥ g)), hinv_g, dotProduct_comm v g]
         ring
       have hsq0 : dotProduct g (-(Dinv *ᵥ g)) +
           (1 / 2 : ℝ) * dotProduct (-(Dinv *ᵥ g)) ((H + γ • 1) *ᵥ (-(Dinv *ᵥ g))) =
@@ -588,7 +592,9 @@ theorem newton_quadratic_convergence_and_damping_interpolator :
             (1 / 2 : ℝ) * dotProduct (-(Dinv *ᵥ g) + Dinv *ᵥ g)
               ((H + γ • 1) *ᵥ (-(Dinv *ᵥ g) + Dinv *ᵥ g)) := by
           rw [Matrix.mulVec_add, dotProduct_add, add_dotProduct, add_dotProduct,
-            hinv_g, hsym_dot (Dinv *ᵥ g) (-(Dinv *ᵥ g)), dotProduct_comm (Dinv *ᵥ g) g]
+            hinv_g, hsym_dot (Dinv *ᵥ g) (-(Dinv *ᵥ g)), dotProduct_comm (Dinv *ᵥ g) g,
+            dotProduct_comm (-(Dinv *ᵥ g)) ((H + γ • 1) *ᵥ (Dinv *ᵥ g)), hinv_g,
+            dotProduct_comm (-(Dinv *ᵥ g)) g]
           ring
         rw [h0]; simp
       linarith [hpsd (v + Dinv *ᵥ g)]
@@ -600,21 +606,24 @@ theorem newton_quadratic_convergence_and_damping_interpolator :
       have hdx1 : Qᵀ *ᵥ (dx - Dinv *ᵥ (H *ᵥ dx)) = fun i => (γ / (lam i + γ)) * z i := by
         rw [Matrix.mulVec_sub]
         have hstep : Qᵀ *ᵥ (Dinv *ᵥ (H *ᵥ dx)) = fun i => (lam i / (lam i + γ)) * z i := by
-          dsimp [dampedInv, H, z]
-          have : Qᵀ * (Q * Matrix.diagonal (fun i => (lam i + γ)⁻¹) * Qᵀ *
-              (Q * Matrix.diagonal lam * Qᵀ)) =
+          have hmat : Qᵀ * Dinv * H =
               Matrix.diagonal (fun i => (lam i + γ)⁻¹ * lam i) * Qᵀ := by
-            calc Qᵀ * (Q * Matrix.diagonal (fun i => (lam i + γ)⁻¹) * Qᵀ *
-                  (Q * Matrix.diagonal lam * Qᵀ))
+            dsimp only [Dinv, dampedInv, H]
+            calc Qᵀ * (Q * Matrix.diagonal (fun i => (lam i + γ)⁻¹) * Qᵀ) *
+                  (Q * Matrix.diagonal lam * Qᵀ)
                 = (Qᵀ * Q) * Matrix.diagonal (fun i => (lam i + γ)⁻¹) * (Qᵀ * Q) *
                     Matrix.diagonal lam * Qᵀ := by simp only [Matrix.mul_assoc]
               _ = Matrix.diagonal (fun i => (lam i + γ)⁻¹) * Matrix.diagonal lam * Qᵀ := by
                     rw [hQtQ, Matrix.one_mul, Matrix.mul_one]
               _ = Matrix.diagonal (fun i => (lam i + γ)⁻¹ * lam i) * Qᵀ := by
                     rw [Matrix.diagonal_mul_diagonal]
-          rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, this,
-            ← Matrix.mulVec_mulVec]
-          funext i; simp [Matrix.mulVec_diagonal, div_eq_inv_mul]
+          calc Qᵀ *ᵥ (Dinv *ᵥ (H *ᵥ dx))
+              = (Qᵀ * Dinv * H) *ᵥ dx := by simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
+            _ = (Matrix.diagonal (fun i => (lam i + γ)⁻¹ * lam i) * Qᵀ) *ᵥ dx := by rw [hmat]
+            _ = Matrix.diagonal (fun i => (lam i + γ)⁻¹ * lam i) *ᵥ z := by
+                  dsimp [z]; rw [Matrix.mulVec_mulVec]
+            _ = fun i => (lam i / (lam i + γ)) * z i := by
+                  funext i; simp [Matrix.mulVec_diagonal, div_eq_inv_mul]
         rw [hstep]
         funext i
         have hi := hne i
@@ -678,7 +687,7 @@ theorem newton_quadratic_convergence_and_damping_interpolator :
 /-! ### Theorem 3: `Shampoo`/`SOAP` Polar Equivalence vs. Axis-Aligned `Adam` Rank Collapse -/
 
 /-- Exact `45°`-rotated rank-2 gradient `R(π/4) diag(10, 1) R(π/4)ᵀ = !![11/2, 9/2; 9/2, 11/2]`. -/
-def gradRot45 : Matrix (Fin 2) (Fin 2) ℝ := !![11 / 2, 9 / 2; 9 / 2, 11 / 2]
+noncomputable def gradRot45 : Matrix (Fin 2) (Fin 2) ℝ := !![11 / 2, 9 / 2; 9 / 2, 11 / 2]
 
 /-- The `45°` rotation matrix `(1 / √2) • !![1, -1; 1, 1]`. -/
 noncomputable def rot45 : Matrix (Fin 2) (Fin 2) ℝ :=
@@ -726,31 +735,37 @@ theorem shampoo_soap_polar_equivalence_and_adam_rank_collapse :
   -- (a) Shampoo–Muon polar equivalence
   · intro m n r U V σ hUtU hVtV hσ G L R Linv4 Rinv4
     have hL_eq : L = U * Matrix.diagonal (fun i => σ i ^ 2) * Uᵀ := by
-      dsimp [L, G]
+      dsimp only [L, G]
       rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
         Matrix.diagonal_transpose]
-      calc U * Matrix.diagonal σ * Vᵀ * (V * Matrix.diagonal σ * Uᵀ)
+      calc U * Matrix.diagonal σ * Vᵀ * (V * (Matrix.diagonal σ * Uᵀ))
           = U * Matrix.diagonal σ * (Vᵀ * V) * Matrix.diagonal σ * Uᵀ := by simp only [Matrix.mul_assoc]
         _ = U * (Matrix.diagonal σ * Matrix.diagonal σ) * Uᵀ := by
               rw [hVtV, Matrix.mul_one]; simp only [Matrix.mul_assoc]
         _ = U * Matrix.diagonal (fun i => σ i ^ 2) * Uᵀ := by
-              rw [Matrix.diagonal_mul_diagonal]; congr 2; funext i; ring
+              rw [Matrix.diagonal_mul_diagonal]
+              have hd : Matrix.diagonal (fun i => σ i * σ i) = Matrix.diagonal (fun i => σ i ^ 2) :=
+                congr_arg Matrix.diagonal (funext fun i => by ring)
+              rw [hd]
     have hR_eq : R = V * Matrix.diagonal (fun i => σ i ^ 2) * Vᵀ := by
-      dsimp [R, G]
+      dsimp only [R, G]
       rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
         Matrix.diagonal_transpose]
-      calc V * Matrix.diagonal σ * Uᵀ * (U * Matrix.diagonal σ * Vᵀ)
+      calc V * (Matrix.diagonal σ * Uᵀ) * (U * Matrix.diagonal σ * Vᵀ)
           = V * Matrix.diagonal σ * (Uᵀ * U) * Matrix.diagonal σ * Vᵀ := by simp only [Matrix.mul_assoc]
         _ = V * (Matrix.diagonal σ * Matrix.diagonal σ) * Vᵀ := by
               rw [hUtU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
         _ = V * Matrix.diagonal (fun i => σ i ^ 2) * Vᵀ := by
-              rw [Matrix.diagonal_mul_diagonal]; congr 2; funext i; ring
+              rw [Matrix.diagonal_mul_diagonal]
+              have hd : Matrix.diagonal (fun i => σ i * σ i) = Matrix.diagonal (fun i => σ i ^ 2) :=
+                congr_arg Matrix.diagonal (funext fun i => by ring)
+              rw [hd]
     have hfourth : ∀ {k : ℕ} (W : Matrix (Fin k) (Fin r) ℝ), Wᵀ * W = 1 →
         let Winv4 := W * Matrix.diagonal (fun i => (Real.sqrt (σ i))⁻¹) * Wᵀ
         (Winv4 * Winv4) * (Winv4 * Winv4) * (W * Matrix.diagonal (fun i => σ i ^ 2) * Wᵀ) = W * Wᵀ := by
       intro k W hWtW Winv4
       have hsq : Winv4 * Winv4 = W * Matrix.diagonal (fun i => (σ i)⁻¹) * Wᵀ := by
-        dsimp [Winv4]
+        dsimp only [Winv4]
         calc W * Matrix.diagonal (fun i => (Real.sqrt (σ i))⁻¹) * Wᵀ *
               (W * Matrix.diagonal (fun i => (Real.sqrt (σ i))⁻¹) * Wᵀ)
             = W * Matrix.diagonal (fun i => (Real.sqrt (σ i))⁻¹) * (Wᵀ * W) *
@@ -759,8 +774,12 @@ theorem shampoo_soap_polar_equivalence_and_adam_rank_collapse :
                 Matrix.diagonal (fun i => (Real.sqrt (σ i))⁻¹)) * Wᵀ := by
                 rw [hWtW, Matrix.mul_one]; simp only [Matrix.mul_assoc]
           _ = W * Matrix.diagonal (fun i => (σ i)⁻¹) * Wᵀ := by
-                rw [Matrix.diagonal_mul_diagonal]; congr 2; funext i
-                rw [← mul_inv, Real.mul_self_sqrt (hσ i).le]
+                rw [Matrix.diagonal_mul_diagonal]
+                have hd : Matrix.diagonal (fun i => (Real.sqrt (σ i))⁻¹ * (Real.sqrt (σ i))⁻¹) =
+                    Matrix.diagonal (fun i => (σ i)⁻¹) :=
+                  congr_arg Matrix.diagonal (funext fun i => by
+                    rw [← mul_inv, Real.mul_self_sqrt (hσ i).le])
+                rw [hd]
       rw [hsq]
       calc W * Matrix.diagonal (fun i => (σ i)⁻¹) * Wᵀ *
             (W * Matrix.diagonal (fun i => (σ i)⁻¹) * Wᵀ) *
@@ -772,15 +791,18 @@ theorem shampoo_soap_polar_equivalence_and_adam_rank_collapse :
               Matrix.diagonal (fun i => (σ i)⁻¹) *
               Matrix.diagonal (fun i => σ i ^ 2)) * Wᵀ := by
               rw [hWtW, Matrix.mul_one, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-        _ = W * 1 * Wᵀ := by
+        _ = W * (1 : Matrix (Fin r) (Fin r) ℝ) * Wᵀ := by
               rw [Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
-              congr 2; ext i j; by_cases h : i = j
-              · subst h; simp only [Matrix.diagonal_apply_eq, Matrix.one_apply_eq]
-                field_simp [(hσ i).ne']
-              · simp [Matrix.diagonal_apply_ne _ h, Matrix.one_apply_ne h]
+              have hd : Matrix.diagonal (fun i => (σ i)⁻¹ * (σ i)⁻¹ * σ i ^ 2) =
+                  (1 : Matrix (Fin r) (Fin r) ℝ) := by
+                ext i j; by_cases h : i = j
+                · subst h; simp only [Matrix.diagonal_apply_eq, Matrix.one_apply_eq]
+                  field_simp [(hσ i).ne']
+                · simp [Matrix.diagonal_apply_ne _ h, Matrix.one_apply_ne h]
+              rw [hd]
         _ = W * Wᵀ := by rw [Matrix.mul_one]
     have hpolar : Linv4 * G * Rinv4 = U * Vᵀ := by
-      dsimp [Linv4, G, Rinv4]
+      dsimp only [Linv4, G, Rinv4]
       calc U * Matrix.diagonal (fun i => (Real.sqrt (σ i))⁻¹) * Uᵀ *
             (U * Matrix.diagonal σ * Vᵀ) *
             (V * Matrix.diagonal (fun i => (Real.sqrt (σ i))⁻¹) * Vᵀ)
@@ -791,14 +813,17 @@ theorem shampoo_soap_polar_equivalence_and_adam_rank_collapse :
               Matrix.diagonal σ *
               Matrix.diagonal (fun i => (Real.sqrt (σ i))⁻¹)) * Vᵀ := by
               rw [hUtU, hVtV, Matrix.mul_one, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-        _ = U * 1 * Vᵀ := by
+        _ = U * (1 : Matrix (Fin r) (Fin r) ℝ) * Vᵀ := by
               rw [Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
-              congr 2; ext i j; by_cases h : i = j
-              · subst h; simp only [Matrix.diagonal_apply_eq, Matrix.one_apply_eq]
-                have hs : 0 < Real.sqrt (σ i) := Real.sqrt_pos.mpr (hσ i)
-                have hsq : Real.sqrt (σ i) * Real.sqrt (σ i) = σ i := Real.mul_self_sqrt (hσ i).le
-                field_simp [hs.ne']; linarith
-              · simp [Matrix.diagonal_apply_ne _ h, Matrix.one_apply_ne h]
+              have hd : Matrix.diagonal (fun i => (Real.sqrt (σ i))⁻¹ * σ i * (Real.sqrt (σ i))⁻¹) =
+                  (1 : Matrix (Fin r) (Fin r) ℝ) := by
+                ext i j; by_cases h : i = j
+                · subst h; simp only [Matrix.diagonal_apply_eq, Matrix.one_apply_eq]
+                  have hs : 0 < Real.sqrt (σ i) := Real.sqrt_pos.mpr (hσ i)
+                  have hsq : Real.sqrt (σ i) * Real.sqrt (σ i) = σ i := Real.mul_self_sqrt (hσ i).le
+                  field_simp [hs.ne']; linarith
+                · simp [Matrix.diagonal_apply_ne _ h, Matrix.one_apply_ne h]
+              rw [hd]
         _ = U * Vᵀ := by rw [Matrix.mul_one]
     exact ⟨hL_eq ▸ hfourth U hUtU, hR_eq ▸ hfourth V hVtV, hpolar⟩
   -- (b1) SOAP Frobenius invariance & positive-scale invariance
@@ -852,7 +877,8 @@ theorem shampoo_soap_polar_equivalence_and_adam_rank_collapse :
         simp [rot45, Matrix.mul_apply, Fin.sum_univ_two] <;> nlinarith [hhalf]
     have hG_spec : gradRot45 = rot45 * Matrix.diagonal ![(10 : ℝ), 1] * rot45ᵀ := by
       ext i j; fin_cases i <;> fin_cases j <;>
-        simp [gradRot45, rot45, Matrix.mul_apply, Fin.sum_univ_two] <;> nlinarith [hhalf]
+        simp [gradRot45, rot45, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two] <;>
+        nlinarith [hhalf]
     have hG_det : gradRot45.det = 10 := by
       simp [gradRot45, Matrix.det_fin_two]; norm_num
     have hG_rank : gradRot45.rank = 2 := by
@@ -869,15 +895,14 @@ theorem shampoo_soap_polar_equivalence_and_adam_rank_collapse :
       rw [hsign_eq]; simp [Matrix.det_fin_two]
     have hsign_rank : (signMat gradRot45).rank = 1 := by
       rw [hsign_eq]
-      have hfac : (!![1, 1; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ) =
-          (fun _ _ => (1 : ℝ) : Matrix (Fin 2) (Fin 1) ℝ) *
-          (fun _ _ => (1 : ℝ) : Matrix (Fin 1) (Fin 2) ℝ) := by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]
+      let A1 : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of fun _ _ => (1 : ℝ)
+      let B1 : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of fun _ _ => (1 : ℝ)
+      have hfac : (!![1, 1; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ) = A1 * B1 := by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [A1, B1, Matrix.mul_apply]
       have hle : (!![1, 1; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ).rank ≤ 1 := by
         rw [hfac]
-        exact le_trans (Matrix.rank_mul_le_left _ _)
-          (by simpa [Fintype.card_fin] using Matrix.rank_le_card_width
-            (fun _ _ => (1 : ℝ) : Matrix (Fin 2) (Fin 1) ℝ))
+        exact le_trans (Matrix.rank_mul_le_left A1 B1)
+          (by simpa [Fintype.card_fin] using Matrix.rank_le_card_width A1)
       have hge : 1 ≤ (!![1, 1; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ).rank := by
         unfold Matrix.rank
         have hne : LinearMap.range (!![1, 1; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ).mulVecLin ≠ ⊥ := by
@@ -905,12 +930,15 @@ theorem shampoo_soap_polar_equivalence_and_adam_rank_collapse :
         _ = rot45 * (Matrix.diagonal d * Matrix.diagonal ![(10 : ℝ), 1] *
               Matrix.diagonal d) * rot45ᵀ := by
               rw [hRtR, Matrix.mul_one, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-        _ = rot45 * 1 * rot45ᵀ := by
+        _ = rot45 * (1 : Matrix (Fin 2) (Fin 2) ℝ) * rot45ᵀ := by
               rw [Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
-              congr 2; ext i j; fin_cases i <;> fin_cases j <;> simp [d]
-              · have hs : Real.sqrt (10 : ℝ) * Real.sqrt 10 = 10 := Real.mul_self_sqrt (by norm_num)
-                have hp : 0 < Real.sqrt (10 : ℝ) := Real.sqrt_pos.mpr (by norm_num)
-                field_simp [hp.ne']; linarith
+              have hd : Matrix.diagonal (fun i => d i * ![(10 : ℝ), 1] i * d i) =
+                  (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+                ext i j; fin_cases i <;> fin_cases j <;> simp [d]
+                · have hs : Real.sqrt (10 : ℝ) * Real.sqrt 10 = 10 := Real.mul_self_sqrt (by norm_num)
+                  have hp : 0 < Real.sqrt (10 : ℝ) := Real.sqrt_pos.mpr (by norm_num)
+                  field_simp [hp.ne']; linarith
+              rw [hd]
         _ = 1 := by rw [Matrix.mul_one, hRRt]
     have hsoap : rot45 * signMat (rot45ᵀ * gradRot45 * rot45) * rot45ᵀ = 1 := by
       rw [hG_spec]
@@ -965,7 +993,7 @@ theorem kfac_newton_soap_o42_witness :
     let p : Fin 4 → ℝ := fun _ => 1 / 4
     let a : Fin 4 → Fin 2 → ℝ := ![![2, 0], ![-2, 0], ![0, 1], ![0, -1]]
     let g : Fin 4 → Fin 2 → ℝ := ![![2, 0], ![-2, 0], ![0, 1], ![0, -1]]
-    refine ⟨by simp [p, Fin.sum_univ_four]; norm_num,
+    refine ⟨by simp [p, Fin.sum_univ_four],
       by funext k; fin_cases k <;> simp [p, a, Fin.sum_univ_four],
       by funext k; fin_cases k <;> simp [p, g, Fin.sum_univ_four], ?_, ?_⟩
     · rw [kfac_kronecker_expectation_error_and_nkp.{0, 0}.2.1 p a g]
@@ -991,7 +1019,7 @@ theorem kfac_newton_soap_o42_witness :
   · dsimp only
     refine ⟨fun t => ?_, by norm_num, by norm_num⟩
     have h1 := (hasDerivAt_id t).add (((hasDerivAt_id t).pow 2).div_const 2)
-    convert h1 using 1; ring
+    convert h1 using 1; dsimp only [id]; ring
   -- 3. Damped quadratic strict step-norm shrink
   · dsimp only [dampedInv]
     simp only [Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one, Matrix.mulVec_diagonal,
