@@ -306,14 +306,10 @@ theorem quadratic_xor_loss_noether_and_escape :
       simp [quadXorCoeff, symXorA, symXorU, symXorV, Fin.sum_univ_two]; ring
     refine ⟨hb, hc, ?_, ?_, ?_, ?_, ?_⟩
     · rw [hloss, hb, hc]; ring
-    · rw [hb, hc]; simp only [symXorA, symXorU, symXorV, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons]; ring
-    · rw [hb, hc]; simp only [symXorA, symXorU, symXorV, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons]
-    · rw [hb, hc]; simp only [symXorA, symXorU, symXorV, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons]; ring
-    · rw [hb, hc]; simp only [symXorA, symXorU, symXorV, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons]; ring
+    · rw [hb, hc]; simp only [symXorU, symXorV, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
+    · rw [hb, hc]; simp only [symXorA, symXorU, symXorV, Matrix.cons_val_zero]
+    · rw [hb, hc]; simp only [symXorA, symXorU, symXorV, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
+    · rw [hb, hc]; simp only [symXorA, symXorU, symXorV, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
   · -- (e) Quadratic XOR polynomial escape Θ(1/r₀)
     intro r r0 T hr0 hr0_le hT hr_init hr_end hode
     have hg_deriv : ∀ t ∈ Set.Icc 0 T,
@@ -325,27 +321,30 @@ theorem quadratic_xor_loss_noether_and_escape :
       have hfun : (fun s => -(1 / r s)) = fun s => -(r s)⁻¹ := by funext s; simp
       rw [hfun]
       exact hneg.congr_deriv (by field_simp [hpos.ne'])
+    have hd_lo : ∀ t ∈ Set.Icc 0 T,
+        HasDerivAt (fun s => -(1 / r s) - s) (2 * (1 - 4 * (r t) ^ 3) - 1) t :=
+      fun t ht => (hg_deriv t ht).sub (hasDerivAt_id t)
+    have hd_hi : ∀ t ∈ Set.Icc 0 T,
+        HasDerivAt (fun s => -(1 / r s) - 2 * s) (2 * (1 - 4 * (r t) ^ 3) - 2) t :=
+      fun t ht => (hg_deriv t ht).sub (((hasDerivAt_id t).const_mul 2).congr_deriv (by ring))
     have hlo_mono : MonotoneOn (fun s => -(1 / r s) - s) (Set.Icc 0 T) := by
       refine monotoneOn_of_deriv_nonneg (convex_Icc 0 T) ?_ ?_ ?_
-      · exact fun t ht => ((hg_deriv t ht).sub (hasDerivAt_id t)).continuousAt.continuousWithinAt
-      · exact fun t ht =>
-          (((hg_deriv t (interior_subset ht)).sub (hasDerivAt_id t)).differentiableAt).differentiableWithinAt
+      · exact fun t ht => (hd_lo t ht).continuousAt.continuousWithinAt
+      · exact fun t ht => (hd_lo t (interior_subset ht)).differentiableAt.differentiableWithinAt
       · intro t ht
         have ht' := interior_subset ht
-        rw [(((hg_deriv t ht').sub (hasDerivAt_id t)).deriv)]
+        rw [(hd_lo t ht').deriv]
         have hle := (hode t ht').2.1
         have hpos := (hode t ht').1
         have hcube : (r t) ^ 3 ≤ (1 / 2 : ℝ) ^ 3 := pow_le_pow_left₀ hpos.le hle 3
         linarith
     have hhi_anti : AntitoneOn (fun s => -(1 / r s) - 2 * s) (Set.Icc 0 T) := by
       refine antitoneOn_of_deriv_nonpos (convex_Icc 0 T) ?_ ?_ ?_
-      · exact fun t ht =>
-          ((hg_deriv t ht).sub ((hasDerivAt_id t).const_mul 2)).continuousAt.continuousWithinAt
-      · exact fun t ht =>
-          (((hg_deriv t (interior_subset ht)).sub ((hasDerivAt_id t).const_mul 2)).differentiableAt).differentiableWithinAt
+      · exact fun t ht => (hd_hi t ht).continuousAt.continuousWithinAt
+      · exact fun t ht => (hd_hi t (interior_subset ht)).differentiableAt.differentiableWithinAt
       · intro t ht
         have ht' := interior_subset ht
-        rw [(((hg_deriv t ht').sub ((hasDerivAt_id t).const_mul 2)).deriv)]
+        rw [(hd_hi t ht').deriv]
         have hpos := (hode t ht').1
         have hcube : 0 ≤ (r t) ^ 3 := pow_nonneg hpos.le 3
         linarith
@@ -353,6 +352,7 @@ theorem quadratic_xor_loss_noether_and_escape :
     have hTm : T ∈ Set.Icc 0 T := ⟨hT, le_rfl⟩
     have h1 := hlo_mono h0m hTm hT
     have h2 := hhi_anti h0m hTm hT
+    dsimp only at h1 h2
     rw [hr_init, hr_end] at h1 h2
     have hlo : 1 / (2 * r0) - 1 ≤ T := by
       have : 1 / r0 - 2 ≤ 2 * T := by linarith
@@ -367,29 +367,33 @@ theorem quadratic_xor_loss_noether_and_escape :
       intro t ht
       obtain ⟨hpos, _, hds⟩ := hode t ht
       exact ((Real.hasDerivAt_log hpos.ne').comp t hds).congr_deriv (by field_simp [hpos.ne'])
+    have hd_lo : ∀ t ∈ Set.Icc 0 T,
+        HasDerivAt (fun τ => Real.log (s τ) - τ) (2 * (1 - s t) - 1) t :=
+      fun t ht => (hg_deriv t ht).sub (hasDerivAt_id t)
+    have hd_hi : ∀ t ∈ Set.Icc 0 T,
+        HasDerivAt (fun τ => Real.log (s τ) - 2 * τ) (2 * (1 - s t) - 2) t :=
+      fun t ht => (hg_deriv t ht).sub (((hasDerivAt_id t).const_mul 2).congr_deriv (by ring))
     have hlo_mono : MonotoneOn (fun τ => Real.log (s τ) - τ) (Set.Icc 0 T) := by
       refine monotoneOn_of_deriv_nonneg (convex_Icc 0 T) ?_ ?_ ?_
-      · exact fun t ht => ((hg_deriv t ht).sub (hasDerivAt_id t)).continuousAt.continuousWithinAt
-      · exact fun t ht =>
-          (((hg_deriv t (interior_subset ht)).sub (hasDerivAt_id t)).differentiableAt).differentiableWithinAt
+      · exact fun t ht => (hd_lo t ht).continuousAt.continuousWithinAt
+      · exact fun t ht => (hd_lo t (interior_subset ht)).differentiableAt.differentiableWithinAt
       · intro t ht
         have ht' := interior_subset ht
-        rw [(((hg_deriv t ht').sub (hasDerivAt_id t)).deriv)]
+        rw [(hd_lo t ht').deriv]
         linarith [(hode t ht').2.1]
     have hhi_anti : AntitoneOn (fun τ => Real.log (s τ) - 2 * τ) (Set.Icc 0 T) := by
       refine antitoneOn_of_deriv_nonpos (convex_Icc 0 T) ?_ ?_ ?_
-      · exact fun t ht =>
-          ((hg_deriv t ht).sub ((hasDerivAt_id t).const_mul 2)).continuousAt.continuousWithinAt
-      · exact fun t ht =>
-          (((hg_deriv t (interior_subset ht)).sub ((hasDerivAt_id t).const_mul 2)).differentiableAt).differentiableWithinAt
+      · exact fun t ht => (hd_hi t ht).continuousAt.continuousWithinAt
+      · exact fun t ht => (hd_hi t (interior_subset ht)).differentiableAt.differentiableWithinAt
       · intro t ht
         have ht' := interior_subset ht
-        rw [(((hg_deriv t ht').sub ((hasDerivAt_id t).const_mul 2)).deriv)]
+        rw [(hd_hi t ht').deriv]
         linarith [(hode t ht').1]
     have h0m : (0 : ℝ) ∈ Set.Icc 0 T := ⟨le_rfl, hT⟩
     have hTm : T ∈ Set.Icc 0 T := ⟨hT, le_rfl⟩
     have h1 := hlo_mono h0m hTm hT
     have h2 := hhi_anti h0m hTm hT
+    dsimp only at h1 h2
     rw [hs_init, hs_end] at h1 h2
     have hlog_eq : Real.log (1 / 2) - Real.log r0 = Real.log (1 / (2 * r0)) := by
       rw [← Real.log_div (by norm_num) hr0.ne']
@@ -427,6 +431,7 @@ theorem quadratic_xor_loss_noether_and_escape :
         have hexp_pos : 0 < Real.exp ((3 / 2 : ℝ) * (τ - T)) := Real.exp_pos _
         nlinarith [mul_nonneg hexp_pos.le hgap]
     have hle := hanti ⟨le_rfl, hTt⟩ ⟨hTt, le_rfl⟩ hTt
+    dsimp only at hle
     rw [sub_self, mul_zero, Real.exp_zero, one_mul, hT_val] at hle
     have hpos : 0 < Real.exp ((3 / 2 : ℝ) * (t - T)) := Real.exp_pos _
     have hexp_inv : (Real.exp ((3 / 2 : ℝ) * (t - T)))⁻¹ = Real.exp (-(3 / 2 : ℝ) * (t - T)) := by
