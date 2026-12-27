@@ -113,7 +113,7 @@ private lemma klFin_nonneg_and_eq_zero_iff {K : ℕ} {Q P : Fin K → ℝ}
   · intro hqp; subst hqp
     unfold klFin
     exact Finset.sum_eq_zero fun k _ => by
-      simp [div_self (hPpos k).ne', (hPpos k).ne']
+      simp [(hPpos k).ne']
 
 def gaussKLd {d : ℕ} (μ : Fin d → ℝ) (σ σ0 : ℝ) : ℝ :=
   (1 / 2) * ((∑ i : Fin d, (μ i) ^ 2) / σ0 ^ 2 +
@@ -187,8 +187,8 @@ theorem pac_bayes_donsker_varadhan_and_mcallester :
           ring
         rw [hlog]; ring
     have hkl := klFin_nonneg_and_eq_zero_iff hQnn hQsum hQs_pos hQs_sum
-    exact ⟨hZ, hid, by linarith [hkl.1], by constructor <;> intro h <;>
-      [exact hkl.2.mp (by linarith); exact by linarith [hkl.2.mpr h]]⟩
+    exact ⟨hZ, hid, by linarith [hkl.1],
+      ⟨fun h => hkl.2.mp (by linarith), fun h => by linarith [hkl.2.mpr h]⟩⟩
   have hcat : ∀ (K : ℕ) (hK : 0 < K) (P Q R Rhat : Fin K → ℝ) (n lam δ : ℝ),
       (∀ k, 0 < P k) → ∑ k : Fin K, P k = 1 →
       (∀ k, 0 ≤ Q k) → ∑ k : Fin K, Q k = 1 →
@@ -341,7 +341,7 @@ private lemma talagrand_sum_step {n : ℕ} (S : Finset (Fin n → ℝ)) (hS : S.
         S.sup' hS (fun f => (∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i)) + G (f k)) +
         S.sup' hS (fun f => (∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i)) - G (f k)) := by
       intro σ
-      have heq_rest : ∀ f, ∑ i ∈ Finset.univ.erase k, radSign (flip σ i) * w k i (f i) =
+      have heq_rest : ∀ f : Fin n → ℝ, ∑ i ∈ Finset.univ.erase k, radSign (flip σ i) * w k i (f i) =
           ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) := fun f =>
         Finset.sum_congr rfl fun i hi => by simp [flip, Finset.ne_of_mem_erase hi]
       dsimp only [F]
@@ -388,7 +388,7 @@ private lemma radSign_sum_mul {n : ℕ} (i j : Fin n) :
     have hneg : ∀ σ : Fin n → Bool,
         radSign (flip σ i) * radSign (flip σ j) = -(radSign (σ i) * radSign (σ j)) := fun σ => by
       have hj : flip σ j = σ j := by simp [flip, Ne.symm hij]
-      rw [hj]; cases σ i <;> simp [flip, radSign]
+      rw [hj]; cases hσ : σ i <;> simp [flip, radSign, hσ]
     let eFlip : Equiv.Perm (Fin n → Bool) :=
       { toFun := flip, invFun := flip, left_inv := hinv, right_inv := hinv }
     have hperm : ∑ σ : Fin n → Bool, radSign (flip σ i) * radSign (flip σ j) =
@@ -460,7 +460,7 @@ theorem rademacher_talagrand_contraction_and_linear_ball :
       have hLHS : ∀ σ : Fin n → Bool,
           (S.image (fun f i => φ (f i))).sup' (hS.image _) (fun g => ∑ i : Fin n, radSign (σ i) * g i) =
           S.sup' hS (fun f => ∑ i : Fin n, radSign (σ i) * act 0 i (f i)) := fun σ => by
-        rw [Finset.sup'_image]; simp [act]; rfl
+        rw [Finset.sup'_image]; simp [act]
       have hRHS : ∀ σ : Fin n → Bool,
           S.sup' hS (fun f => ∑ i : Fin n, radSign (σ i) * act n i (f i)) =
           L * S.sup' hS (fun f => ∑ i : Fin n, radSign (σ i) * f i) := fun σ => by
@@ -473,7 +473,8 @@ theorem rademacher_talagrand_contraction_and_linear_ball :
         apply le_antisymm
         · rw [Finset.sup'_le_iff]
           intro f hf
-          exact mul_le_mul_of_nonneg_left (Finset.le_sup' _ hf) hL
+          exact mul_le_mul_of_nonneg_left
+            (Finset.le_sup' (s := S) (f := fun f => ∑ i : Fin n, radSign (σ i) * f i) hf) hL
         · rcases Finset.exists_mem_eq_sup' hS (fun f => ∑ i : Fin n, radSign (σ i) * f i) with ⟨fStar, hfStar, hval⟩
           rw [hval]
           exact Finset.le_sup' (s := S) (f := fun f => L * ∑ i : Fin n, radSign (σ i) * f i) hfStar
@@ -528,12 +529,15 @@ theorem rademacher_talagrand_contraction_and_linear_ball :
         have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin n → Bool))
           (fun _ => (1 : ℝ)) (fun σ => Real.sqrt (∑ j : Fin d, (v σ j) ^ 2))
         have hcard : (∑ _σ : Fin n → Bool, (1 : ℝ) ^ 2) = (2 : ℝ) ^ n := by
-          simp [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
+          simp [Fintype.card_bool, Fintype.card_fin]
         have hsq_sum : (∑ σ : Fin n → Bool, (Real.sqrt (∑ j : Fin d, (v σ j) ^ 2)) ^ 2) =
             ∑ σ : Fin n → Bool, ∑ j : Fin d, (v σ j) ^ 2 :=
           Finset.sum_congr rfl fun σ _ => Real.sq_sqrt (Finset.sum_nonneg fun j _ => sq_nonneg _)
         rw [hcard, hsq_sum] at hcs
-        simpa using Real.le_sqrt_of_sq_le (by simpa using hcs)
+        have hcs' : (∑ σ : Fin n → Bool, Real.sqrt (∑ j : Fin d, (v σ j) ^ 2)) ^ 2 ≤
+            (2 : ℝ) ^ n * ∑ σ : Fin n → Bool, ∑ j : Fin d, (v σ j) ^ 2 := by
+          simpa only [one_mul] using hcs
+        exact Real.le_sqrt_of_sq_le hcs'
       have horth : ∑ σ : Fin n → Bool, ∑ j : Fin d, (v σ j) ^ 2 =
           (2 : ℝ) ^ n * ∑ i : Fin n, ∑ j : Fin d, (x i j) ^ 2 := by
         rw [Finset.sum_comm]
@@ -669,7 +673,7 @@ theorem split_conformal_prediction_exact_coverage {n : ℕ} (hn : 0 < n)
     rw [Fin.succAbove]
     split_ifs with h
     · have : (k - 1 : ℕ) < j.val := by
-        have := (Fin.castSucc_lt_iff_succ_le (a := ⟨k - 1, by omega⟩) (b := j)).mp h
+        have := (Fin.castSucc_lt_iff_succ_le (i := ⟨k - 1, by omega⟩) (j := j)).mp h
         omega
       omega
     · simp; omega
@@ -774,7 +778,8 @@ theorem pacbayes_rademacher_conformal_m44_witness :
       (by simp [Qstar, Fin.sum_univ_two]; norm_num)).2.2.2
     have hQs_eq : Qstar = fun k => P k * Real.exp (f k) / ∑ j : Fin 2, P j * Real.exp (f j) := by
       rw [hZ]; ext k; fin_cases k <;> simp [P, f, Qstar, Real.exp_log (by norm_num : (0 : ℝ) < 3)] <;> norm_num
-    exact ⟨hZ, by rw [hZ] at hdv; exact hdv.mpr hQs_eq⟩
+    rw [hZ] at hQs_eq hdv
+    exact ⟨hZ, hdv.mpr hQs_eq⟩
   · unfold gaussKLd; simp [Fin.sum_univ_two]; norm_num
   · dsimp only
     let W : Finset (Fin 1 → ℝ) := {![1], ![-1]}
@@ -799,12 +804,18 @@ theorem pacbayes_rademacher_conformal_m44_witness :
     · dsimp only
       have hsc := (split_conformal_prediction_exact_coverage (n := 9) (by norm_num)
         (fun i : Fin 10 => (i.val : ℝ))
-        (fun i j hij => by exact_mod_cast hij) (1 / 5) (by norm_num) (by norm_num)
-        (by norm_num)).2.2.2.2.2 (fun i j hij => by exact_mod_cast hij)
+        (fun i j hij => by dsimp only; exact_mod_cast (Fin.le_iff_val_le_val.mp hij))
+        (1 / 5) (by norm_num) (by norm_num)
+        (by norm_num)).2.2.2.2.2
+        (fun i j hij => by dsimp only; exact_mod_cast (Fin.lt_iff_val_lt_val.mp hij))
+      have hceil' : Nat.ceil (((9 + 1 : ℕ) : ℝ) * (1 - 1 / 5)) = 8 := by norm_num
       have heq := hsc.2.1
-      rw [hceil] at heq
+      conv_rhs at heq => rw [hceil']
       norm_num at heq
-      exact heq
+      convert heq using 2
+      congr 1; ext j; congr 1
+      apply congrArg (fun idx => ((idx : Fin 10).val : ℝ))
+      congr 1; apply Fin.ext; simp [hceil']
     · dsimp only; simp [Finset.sum_const, nsmul_eq_mul]
 
 end
