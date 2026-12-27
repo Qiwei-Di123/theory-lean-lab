@@ -1176,7 +1176,7 @@ private lemma m42_t2_p4 :
       unfold jkoMean; field_simp [hc.ne']; ring
     have hflip : ∀ a b : ℝ, (b - a) ^ 2 = (a - b) ^ 2 := fun a b => by ring
     refine ⟨hid, ?_, fun hne => ?_⟩
-    · unfold gaussW2Sq; rw [hflip σs _, hflip σs σ]; linarith [hm_sq, hσ_sq_le]
+    · unfold gaussW2Sq; rw [hflip _ σs, hflip σ σs]; linarith [hm_sq, hσ_sq_le]
     · have hd_ne : jkoStd lam τ η σ - σs ≠ 0 := by
         intro h; rw [h, mul_zero] at hid; exact hne (sub_eq_zero.mp hid.symm)
       have hfac_lt : (1 + η * lam) ^ 2 < (1 + η * lam + η * lam * σs / jkoStd lam τ η σ) ^ 2 :=
@@ -1189,7 +1189,7 @@ private lemma m42_t2_p4 :
               mul_lt_mul_of_pos_left hfac_lt (sq_pos_of_ne_zero hd_ne)
           _ = ((1 + η * lam + η * lam * σs / jkoStd lam τ η σ) * (jkoStd lam τ η σ - σs)) ^ 2 := by ring
           _ = (σ - σs) ^ 2 := by rw [hid]
-      unfold gaussW2Sq; rw [hflip σs _, hflip σs σ]; linarith [hm_sq, hσ_sq_lt]
+      unfold gaussW2Sq; rw [hflip _ σs, hflip σ σs]; linarith [hm_sq, hσ_sq_lt]
   have hiter : ∀ (k : ℕ) (m σ : ℝ), 0 < σ →
       let pk := (jkoStep lam τ η)^[k] (m, σ)
       0 < pk.2 ∧ gaussW2Sq pk.1 pk.2 0 σs ≤ gaussW2Sq m σ 0 σs / (1 + η * lam) ^ (2 * k) := by
@@ -1681,9 +1681,8 @@ private lemma m42_t3_p5 :
       intro i
       have hd_sub := (hx t ht i).sub (hy t ht i)
       have hd_norm := (hd_sub.inner ℝ hd_sub).congr_of_eventuallyEq
-        (Filter.Eventually.of_forall fun u => by
-          change inner ℝ (x u i - y u i) (x u i - y u i) = ‖x u i - y u i‖ ^ 2
-          exact real_inner_self_eq_norm_sq _)
+        (f := fun u => ‖x u i - y u i‖ ^ 2)
+        (Filter.Eventually.of_forall fun u => (real_inner_self_eq_norm_sq (x u i - y u i)).symm)
       convert hd_norm using 1
       have heq_rhs :
           (b (x t i) + (m : ℝ)⁻¹ • ∑ j : Fin m, K (x t i) (x t j) + r t i) -
@@ -1738,7 +1737,7 @@ private lemma m42_t3_p5 :
         simp_rw [h1, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
           Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         rw [show ∑ i : Fin m, ‖d i‖ * ∑ j : Fin m, ‖d j‖ = (∑ i : Fin m, ‖d i‖) ^ 2 by
-          rw [← Finset.sum_mul, sq]]
+          rw [← Finset.sum_mul, sq], ← Finset.mul_sum]
         ring
       linarith
     have hsum_le :
