@@ -1736,7 +1736,7 @@ private lemma mpPoly_succ (n : ℕ) (γ : ℝ) :
               show r + 1 - 1 = r by (try dsimp only); omega, show r + 1 - (a.val + 2) = 0 by (try dsimp only); omega, prefDiff_zero]
           ring
         refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_⟩
-        · have := hp a.val le_rfl; rw [prefDiff_self, hprev.1] at this; omega
+        · have := hp a.val le_rfl; rw [prefDiff_self, hprev.1] at this; change A₁.card = B₁.card; omega
         · intro r hr; rw [hp r hr]; have := hm₀_min (r + 1) (by (try dsimp only); omega) (by (try dsimp only); omega); omega
       have hmem2 : (A₂, B₂) ∈ allGood (n - 1 - a.val) := by
         have h1c := (Finset.mem_filter.mp hmem1).2.1
@@ -1751,7 +1751,7 @@ private lemma mpPoly_succ (n : ℕ) (γ : ℝ) :
           rw [h1f]; ring
         refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_⟩
         · have := hp (n - 1 - a.val) le_rfl
-          rw [prefDiff_self, show n - 1 - a.val + (a.val + 2) = n + 1 by dsimp only [a]; omega, hend] at this; omega
+          rw [prefDiff_self, show n - 1 - a.val + (a.val + 2) = n + 1 by dsimp only [a]; omega, hend] at this; change A₂.card = B₂.card; omega
         · intro r hr; rw [hp r hr]; exact hnn (r + (a.val + 2)) (by (try dsimp only); omega)
       refine ⟨⟨a, ((A₁, B₁), (A₂, B₂))⟩,
         Finset.mem_sigma.mpr ⟨Finset.mem_univ _, Finset.mem_product.mpr ⟨hmem1, hmem2⟩⟩,
