@@ -20,14 +20,123 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c585abc`, committed `2026-12-27 15:39:04 +0000`)
-- **Generated**: `2026-12-27 15:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 196 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `196` Lean files (`130,072` lines), **`1296`** public `theorem` declarations, **`440`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=41 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d1a5f4a`, committed `2026-12-27 16:25:35 +0000`)
+- **Generated**: `2026-12-27 16:30 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 197 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `197` Lean files (`131,729` lines), **`1300`** public `theorem` declarations, **`451`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=41 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D41` — D41 (`D-8` | Level-2 Deepening toward `SOLID`: Self-Supervised, Contrastive & Predictive — Representation Dynamics): — Barlow Twins / VICReg Whitening & Cubic Anti-Collapse ODE, — 
+*File*: `TheoryLab/NNSubRiemannian/D41BarlowJEPAAndInfoNCESeparation.lean` (1657 lines | 4 theorems, 11 lemmas, 10 defs)
+
+**Definitions**: `barlowLoss`, `vicregVar`, `vicregCov`, `specProb`, `specEntropy`, `effectiveRank`, `lseUniformity`, `meanPairCos`, `square4`, `tetra4`
+
+```lean
+theorem barlow_vicreg_whitening_and_effective_rank :
+    (∀ (d : ℕ) {lam : ℝ}, 0 < lam → ∀ C : Matrix (Fin d) (Fin d) ℝ,
+      0 ≤ barlowLoss lam C ∧
+      (barlowLoss lam C = 0 ↔ C = 1) ∧
+      (1 : Matrix (Fin d) (Fin d) ℝ).rank = d) ∧
+    (∀ {d : ℕ}, 0 < d → ∀ {γ ε : ℝ}, 0 < γ → 0 ≤ ε →
+      (∀ σ : Fin d → ℝ, 0 ≤ vicregVar γ σ ∧ (vicregVar γ σ = 0 ↔ ∀ i, γ ≤ σ i)) ∧
+      vicregVar (d
+
+theorem mae_jepa_masked_prediction_and_ema_tracking :
+    (∀ {m d N : ℕ} (Y : Matrix (Fin m) (Fin N) ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
+      (WStar : Matrix (Fin m) (Fin d) ℝ),
+      (Y - WStar * X) * Xᵀ = 0 →
+      (∀ W : Matrix (Fin m) (Fin d) ℝ,
+        frobSq (Y - W * X) =
+          frobSq (Y - WStar * X) + ((W - WStar) * (X * Xᵀ) * (W - WStar)ᵀ).trace ∧
+        frobSq (Y - WStar * X) ≤ frobSq (Y - W * X)) ∧
+      (IsUnit (X * Xᵀ).det →
+        WStar = (Y * Xᵀ) * (X * Xᵀ)⁻¹ ∧
+        ∀ W : Matrix (Fin m) (Fin d) ℝ,
+          frobSq (Y - W * X) = frobSq (Y - WStar * X) ↔ W = WStar)) ∧
+    (∀ {m r : ℕ} (SigmaY : Matrix (Fin m) (Fin m) ℝ),
+      SigmaY.IsHermitian → (∀ x : Fin m → ℝ, 0 ≤ dotProduct x (SigmaY *ᵥ x)) → r ≤ m →
+      ∃ (Ptop : Matrix (Fin m) (Fin m) ℝ) (T : Finset (Fin m)),
+        Ptopᵀ = Ptop ∧ Ptop * Ptop = Ptop ∧ Ptop.trace = r ∧ T.card = r ∧
+        (∀ P : Matrix (Fin m) (Fin m) ℝ, Pᵀ = P → P * P = P → P.trace ≤ r →
+          (P * SigmaY).trace ≤ (Ptop * SigmaY).trace ∧
+          ((1 - Ptop) * SigmaY).trace ≤ ((1 - P) * SigmaY).trace) ∧
+        (∀ S : Finset (Fin m), S.card ≤ r →
+          ∑ i ∈ S, SigmaY i i ≤ (Ptop * SigmaY).trace)) ∧
+    (∀ {m r : ℕ} (U : Matrix (Fin m) (Fin m) ℝ) (lam : Fin m → ℝ),
+      Uᵀ * U = 1 → U * Uᵀ = 1 → Antitone lam → (∀ i, 0 ≤ lam i) →
+      ∀ P : Matrix (Fin m) (Fin m) ℝ, Pᵀ = P → P * P = P → P.trace ≤ r →
+        (P * (U * Matrix.diagonal lam * Uᵀ)).trace ≤
+          ∑ i : Fin m, if i.val < r then lam i else 0) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+      (Wt Wo : ℕ → E) {τ : ℝ}, 0 ≤ τ → τ < 1 →
+      (∀ k : ℕ, Wt (k + 1) = τ • Wt k + (1 - τ) • Wo k) →
+      (∀ wStar : E, (∀ k : ℕ, Wo k = wStar) → ∀ k : ℕ,
+        ‖Wt k - wStar‖ = τ ^ k * ‖Wt 0 - wStar‖) ∧
+      (∀ δ : ℝ, 0 ≤ δ → (∀ k : ℕ, ‖Wo (k + 1) - Wo k‖ ≤ δ) → ∀ k : ℕ,
+        ‖Wt k - Wo k‖ ≤ τ ^ k * ‖Wt 0 - Wo 0‖ + δ * (1 - τ ^ k) / (1 - τ)))
+
+theorem infonce_temperature_sharpness_and_square_vs_etf_separation :
+    (∀ {K : ℕ} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E],
+      2 ≤ K → ∀ (u : Fin K → E), (∀ i, ‖u i‖ = 1) →
+      ∃ mMax : ℝ,
+        (∀ i j : Fin K, i ≠ j → ⟪u i, u j⟫ ≤ mMax) ∧
+        (∃ i₀ j₀ : Fin K, i₀ ≠ j₀ ∧ ⟪u i₀, u j₀⟫ = mMax) ∧
+        (∀ τ : ℝ, 0 < τ →
+          mMax - τ * Real.log ((K : ℝ) * ((K : ℝ) - 1)) ≤ lseUniformity u τ ∧
+          lseUniformity u τ ≤ mMax) ∧
+        Tendsto (lseUniformity u) (𝓝[>] 0) (𝓝 mMax) ∧
+        (∀ τ : ℝ, 2 ≤ τ →
+          meanPairCos u ≤ lseUniformity u τ ∧
+          lseUniformity u τ ≤ meanPairCos u + 2 / τ) ∧
+        Tendsto (lseUniformity u) atTop (𝓝 (meanPairCos u)) ∧
+        meanPairCos u = (‖∑ i : Fin K, u i‖ ^ 2 - (K : ℝ)) / ((K : ℝ) * ((K : ℝ) - 1)) ∧
+        (meanPairCos u = -(1 / ((K : ℝ) - 1)) ↔ ∑ i : Fin K, u i = 0)) ∧
+    ((∀ i : Fin 4, ‖square4 i‖ = 1) ∧
+      (∑ i : Fin 4, square4 i = 0) ∧
+      meanPairCos square4 = -(1 / 3 : ℝ) ∧
+      Tendsto (lseUniformity square4) (𝓝[>] 0) (𝓝 0) ∧
+      Tendsto (lseUniformity square4) atTop (𝓝 (-(1 / 3 : ℝ))) ∧
+      (∀ i : Fin 4, ‖tetra4 i‖ = 1) ∧
+      (∑ i : Fin 4, tetra4 i = 0) ∧
+      meanPairCos tetra4 = -(1 / 3 : ℝ) ∧
+      Tendsto (lseUniformity tetra4) (𝓝[>] 0) (𝓝 (-(1 / 3 : ℝ))) ∧
+      Tendsto (lseUniformity tetra4) atTop (𝓝 (-(1 / 3 : ℝ))) ∧
+      (∀ τ : ℝ, 0 < τ →
+        D36.uniformity square4 τ = 4 * Real.exp (-(1 / τ)) + 8 ∧
+        D36.uniformity tetra4 τ = 12 * Real.exp (-(1 / (3 * τ))) ∧
+        D36.uniformity tetra4 τ < D36.uniformity square4 τ ∧
+        infoNCE tetra4 tetra4 τ < infoNCE square4 square4 τ))
+
+theorem ssl_barlow_jepa_infonce_d41_witness :
+    (barlowLoss 1 (1 : Matrix (Fin 2) (Fin 2) ℝ) = 0 ∧
+      barlowLoss 1 (Matrix.diagonal ![1, (0 : ℝ)]) = 1 ∧
+      vicregVar 1 ![(0 : ℝ), 0] = 1 ∧
+      vicregVar 1 ![(1 : ℝ), 1] = 0 ∧
+      effectiveRank ![(1 : ℝ), 1] = 2 ∧
+      effectiveRank ![(1 : ℝ), 0] = 1 ∧
+      (let s : ℝ → ℝ := fun t => 1 / Real.sqrt (1 + 3 * Real.exp (-8 * t))
+       s 0 = 1 / 2 ∧
+       (∀ t : ℝ, HasDerivAt s (-4 * s t * (s t ^ 2 - 1)) t) ∧
+       StrictMonoOn s (Set.Ici 0) ∧
+       Tendsto s atTop (𝓝 1))) ∧
+    (((Matrix.diagonal ![(1 : ℝ), 1, 0]) * Matrix.diagonal ![9, 4, 1]).trace = 13 ∧
+      ((Matrix.diagonal ![(0 : ℝ), 1, 1]) * Matrix.diagonal ![9, 4, 1]).trace = 5 ∧
+      let Sigma2 : Matrix (Fin 2) (Fin 2) ℝ := !![5, 3; 3, 5]
+      let Peig : Matrix (Fin 2) (Fin 2) ℝ := !![1 / 2, 1 / 2; 1 / 2, 1 / 2]
+      let Pcoord : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, 0]
+      Peigᵀ = Peig ∧ Peig * Peig = Peig ∧ Peig.trace = 1 ∧
+      (Peig * Sigma2).trace = 8 ∧ (Pcoord * Sigma2).trace = 5) ∧
+    ((let Wt : ℕ → ℝ := fun k => (1 / 2 : ℝ) ^ k * 4
+      (∀ k : ℕ, Wt (k + 1) = (1 / 2 : ℝ) • Wt k + (1 - 1 / 2) • (0 : ℝ)) ∧
+      ‖Wt 3 - 0‖ = 1 / 2)) ∧
+    (D36.uniformity tetra4 1 < D36.uniformity square4 1 ∧
+      infoNCE tetra4 tetra4 1 < infoNCE square4 square4 1 ∧
+      meanPairCos square4 = meanPairCos tetra4)
+
+```
 
 ### `A41` — A41 (`A-8` | Level-2 Deepening toward `SOLID`: Equivariant, Geometric, Graph & Multimodal Architectures): — `SO(2)`/`SO(3)` Schur Equivariance & Cross-Product Parity Separation, — 
 *File*: `TheoryLab/NNSubRiemannian/A41SO3SchurAPPNP2WLAndProcrustes.lean` (883 lines | 4 theorems, 0 lemmas, 13 defs)
@@ -600,143 +709,5 @@ theorem score_tweedie_pfode_a40_witness :
       gmmCondScoreVar ![1 / 2, 1 / 2] ![-1, 1] 1 1 0 =
         gmmPdf ![1 / 2, 1 / 2] ![-1, 1] 1 1 0) ∧
     (snrFlowTime 3 1 = 3 / 4 ∧ snrFlowTime 3 1 / (1 - snrFlowTime 3 1) = 3)
-
-```
-
-### `M40` — M40 (`M-6` | Level-2 Deepening toward `SOLID`: Random Matrix Theory & Free Probability Macro-Laws): — Wigner Semicircle / Catalan & Free Additive Convolution, Marchenko–Pastur / Na
-*File*: `TheoryLab/NNSubRiemannian/M40FreeProbNarayanaWeylDK.lean` (2856 lines | 11 theorems, 7 lemmas, 18 defs)
-
-**Definitions**: `allDyck`, `cat`, `scMoment`, `scStieltjesVar`, `scStieltjesNeg`, `scR`, `scTrunc`, `badCount`, `narayana`, `allGood`, `goodPairs`, `mpPoly`, `mpMoment`, `mpR`, `mpTrunc`, `OpBound`, `OpNormLe`, `IsOrthEigen`
-
-```lean
-theorem card_allDyck_eq_cat (k : ℕ) : (allDyck k).card = cat k
-
-theorem catalan_closed_form (k : ℕ) :
-    (k + 1) * cat k = Nat.choose (2 * k) k ∧
-    k.factorial * (k + 1).factorial * cat k = (2 * k).factorial
-
-theorem wigner_semicircle_stieltjes_and_free_additivity :
-    (∀ k : ℕ, scMoment (2 * k + 1) = 0 ∧ scMoment (2 * k) = cat k) ∧
-    (∀ k : ℕ, scMoment (2 * k + 2) = ∑ j : Fin (k + 1), scMoment (2 * j.val) * scMoment (2 * (k - j.val))) ∧
-    (∀ v z : ℝ, 0 < v → 2 * Real.sqrt v < z →
-      let G := scStieltjesVar v z
-      v * G ^ 2 - z * G + 1 = 0 ∧
-      0 < G ∧ v * G < Real.sqrt v ∧
-      v * G + 1 / G = z ∧
-      HasDerivAt (scStieltjesVar v) ((1 - z / Real.sqrt (z ^ 2 - 4 * v)) / (2 * v)) z) ∧
-    (∀ z : ℝ, 2 < z →
-      scStieltjesNeg z = -scStieltjesVar 1 z ∧
-      scStieltjesNeg z ^ 2 + z * scStieltjesNeg z + 1 = 0) ∧
-    (∀ v w : ℝ, 0 < v → 0 < w → v * w ^ 2 < 1 →
-      scStieltjesVar v (1 / w + scR v w) = w) ∧
-    (∀ v₁ v₂ w : ℝ, scR v₁ w + scR v₂ w = scR (v₁ + v₂) w) ∧
-    (∀ K : ℕ, ∀ z : ℝ, z ≠ 0 →
-      scTrunc K z ^ 2 - z * scTrunc K z + 1 =
-        ∑ j ∈ Finset.range (K + 1), ∑ l ∈ Finset.range (K + 1),
-          if K < j + l + 1 then (cat j : ℝ) * (cat l : ℝ) * (z⁻¹) ^ (2 * (j + l + 1)) else 0)
-
-theorem narayana_eq_det_and_dvd (n s : ℕ) (hs : s ≤ n) :
-    (n + 1) ∣ Nat.choose (n + 1) (s + 1) * Nat.choose (n + 1) s ∧
-    badCount n s ≤ Nat.choose n s ^ 2 ∧
-    narayana n s = Nat.choose n s ^ 2 - badCount n s
-
-theorem card_goodPairs_eq_narayana (n s : ℕ) (hs : s ≤ n) :
-    (goodPairs n s).card = narayana n s
-
-theorem mpMoment_recurrence (γ : ℝ) (k : ℕ) :
-    mpMoment γ (k + 1) =
-      γ * (∑ j : Fin (k + 1), mpMoment γ j.val * mpMoment γ (k - j.val)) - (γ - 1) * mpMoment γ k
-
-theorem marchenko_pastur_narayana_and_m36_bridge :
-    (∀ k : ℕ, mpMoment 1 k = (cat k : ℝ)) ∧
-    (∀ γ : ℝ, ∀ k : ℕ, γ ≠ 0 → 1 ≤ k → γ ^ (k - 1) * mpMoment γ⁻¹ k = mpMoment γ k) ∧
-    (∀ γ : ℝ,
-      mpMoment γ 1 = 1 ∧
-      mpMoment γ 2 = 1 + γ ∧
-      mpMoment γ 3 = 1 + 3 * γ + γ ^ 2 ∧
-      mpMoment γ 4 = 1 + 6 * γ + 6 * γ ^ 2 + γ ^ 3 ∧
-      mpMoment γ 2 - mpMoment γ 1 ^ 2 = γ ∧
-      mpMoment γ 3 - 3 * mpMoment γ 2 * mpMoment γ 1 + 2 * mpMoment γ 1 ^ 3 = γ ^ 2 ∧
-      mpMoment γ 4 - 4 * mpMoment γ 3 * mpMoment γ 1 + 6 * mpMoment γ 2 * mpMoment γ 1 ^ 2 -
-        3 * mpMoment γ 1 ^ 4 = γ ^ 3 + 2 * γ ^ 2) ∧
-    (∀ γ : ℝ, 0 < γ →
-      (mpMoment γ 3 - 3 * mpMoment γ 2 * mpMoment γ 1 + 2 * mpMoment γ 1 ^ 3) /
-        (γ * Real.sqrt γ) = Real.sqrt γ ∧
-      (mpMoment γ 3 - 3 * mpMoment γ 2 * mpMoment γ 1 + 2 * mpMoment γ 1 ^ 3) / γ = γ) ∧
-    (∀ γ z : ℝ, 0 < γ → M36.mpEdgePlus γ < z →
-      let s := M36.mpStieltjes γ z
-      γ * z * s ^ 2 - (z + γ - 1) * s + 1 = 0 ∧
-      0 < s ∧ γ * s < 1 ∧
-      1 / s + mpR γ s = z) ∧
-    (∀ γ w : ℝ, 0 < γ → 0 < w → w < 1 / (Real.sqrt γ * (1 + Real.sqrt γ)) →
-      M36.mpEdgePlus γ < 1 / w + mpR γ w ∧
-      M36.mpStieltjes γ (1 / w + mpR γ w) = w) ∧
-    (∀ γ : ℝ, ∀ K : ℕ, ∀ z : ℝ, z ≠ 0 →
-      γ * z * mpTrunc γ K z ^ 2 - (z + γ - 1) * mpTrunc γ K z + 1 =
-        γ * (∑ j ∈ Finset.range (K + 1), ∑ l ∈ Finset.range (K + 1),
-          if K < j + l + 1 then mpMoment γ j * mpMoment γ l * (z⁻¹) ^ (j + l + 1) else 0) -
-        (γ - 1) * mpMoment γ K * (z⁻¹) ^ (K + 1))
-
-theorem exists_sorted_orth_eigen {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : Aᵀ = A) :
-    ∃ (Q : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ), IsOrthEigen A Q lam ∧ Monotone lam
-
-theorem weyl_eigenvalue_stability_and_interlacing {n : ℕ}
-    {A E Q_A Q_B : Matrix (Fin n) (Fin n) ℝ} {lamA lamB : Fin n → ℝ}
-    (hEA : IsOrthEigen A Q_A lamA) (hMA : Monotone lamA)
-    (hEB : IsOrthEigen (A + E) Q_B lamB) (hMB : Monotone lamB) :
-    (∀ M : ℝ, OpBound E M → ∀ k : Fin n, |lamB k - lamA k| ≤ M) ∧
-    ((∀ v : Fin n → ℝ, 0 ≤ dotProduct v (E.mulVec v)) →
-      (∀ k : Fin n, lamA k ≤ lamB k) ∧
-      (∀ (r : ℕ) (K : Submodule ℝ (Fin n → ℝ)), n ≤ Module.finrank ℝ K + r →
-        (∀ v ∈ K, dotProduct v (E.mulVec v) = 0) →
-        ∀ (k : Fin n) (hk : k.val + r < n), lamB k ≤ lamA ⟨k.val + r, hk⟩)) ∧
-    (∀ (r : ℕ) (W : Submodule ℝ (Fin n → ℝ)) (μ : ℝ), r ≤ Module.finrank ℝ W →
-      (∀ v ∈ W, v ≠ 0 → μ * dotProduct v v < dotProduct v ((A + E).mulVec v)) →
-      ∀ k : Fin n, n - r ≤ k.val → μ < lamB k)
-
-theorem davis_kahan_sin_theta {n s r : ℕ}
-    {A E : Matrix (Fin n) (Fin n) ℝ}
-    {U : Matrix (Fin n) (Fin s) ℝ} {V : Matrix (Fin n) (Fin r) ℝ}
-    {Λ₁ : Matrix (Fin s) (Fin s) ℝ} {Λ₂ : Matrix (Fin r) (Fin r) ℝ}
-    (hA : Aᵀ = A) (hΛ₁_sym : Λ₁ᵀ = Λ₁) (hΛ₂_sym : Λ₂ᵀ = Λ₂)
-    (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1)
-    (hAU : A * U = U * Λ₁) (hBV : (A + E) * V = V * Λ₂) :
-    (∀ (Δ : ℝ), 0 < Δ →
-      (∀ (Q₁ : Matrix (Fin s) (Fin s) ℝ) (α : Fin s → ℝ)
-         (Q₂ : Matrix (Fin r) (Fin r) ℝ) (β : Fin r → ℝ),
-        IsOrthEigen Λ₁ Q₁ α → IsOrthEigen Λ₂ Q₂ β →
-        (∀ i j, Δ ≤ |β j - α i|)) →
-      Δ ^ 2 * (∑ i : Fin s, ∑ j : Fin r, (Uᵀ * V) i j ^ 2) ≤
-        ∑ i : Fin s, ∑ j : Fin r, (Uᵀ * E * V) i j ^ 2) ∧
-    (∀ (a Δ C_E : ℝ), 0 < Δ →
-      (∀ u : Fin s → ℝ, dotProduct u (Λ₁.mulVec u) ≤ a * dotProduct u u) →
-      (∀ v : Fin r → ℝ, (a + Δ) * dotProduct v v ≤ dotProduct v (Λ₂.mulVec v)) →
-      OpNormLe E C_E →
-      OpNormLe (Uᵀ * V) (C_E / Δ) ∧
-      ∀ v : Fin r → ℝ, dotProduct ((Uᵀ * V).mulVec v) ((Uᵀ * V).mulVec v) ≤
-        (C_E / Δ) ^ 2 * dotProduct v v)
-
-theorem free_prob_narayana_weyl_dk_m40_witness :
-    (cat 0 = 1 ∧ cat 1 = 1 ∧ cat 2 = 2 ∧ cat 3 = 5 ∧ cat 4 = 14) ∧
-    (scStieltjesVar 1 (5 / 2) = 1 / 2 ∧ scStieltjesNeg (5 / 2) = -(1 / 2) ∧
-      scStieltjesVar 1 (5 / 2) ^ 2 - (5 / 2) * scStieltjesVar 1 (5 / 2) + 1 = 0 ∧
-      scStieltjesNeg (5 / 2) ^ 2 + (5 / 2) * scStieltjesNeg (5 / 2) + 1 = 0 ∧
-      ∀ w : ℝ, scR 2 w + scR 3 w = scR 5 w) ∧
-    (mpMoment (1 / 2) 1 = 1 ∧ mpMoment (1 / 2) 2 = 3 / 2 ∧
-      mpMoment (1 / 2) 3 = 11 / 4 ∧ mpMoment (1 / 2) 4 = 45 / 8 ∧
-      (1 / 2 : ℝ) ^ 2 * mpMoment 2 3 = mpMoment (1 / 2) 3) ∧
-    (M36.mpStieltjes 1 (9 / 2) = 1 / 3 ∧ mpR 1 (1 / 3) = 3 / 2 ∧
-      1 / (1 / 3 : ℝ) + mpR 1 (1 / 3) = 9 / 2) ∧
-    (let Aw : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![0, 3]
-     let Ew : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 2]
-     Aw + Ew = Matrix.diagonal ![2, 5] ∧ OpBound Ew 2 ∧
-       |(2 : ℝ) - 0| = 2 ∧ |(5 : ℝ) - 3| = 2) ∧
-    (let A : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 0], ![0, 0]]
-     let E : Matrix (Fin 2) (Fin 2) ℝ := ![![-(1 / 2), 1 / 2], ![1 / 2, 1 / 2]]
-     let uperp : Matrix (Fin 2) (Fin 1) ℝ := ![![0], ![1]]
-     let vhat : Matrix (Fin 2) (Fin 1) ℝ := ![![1 / Real.sqrt 2], ![1 / Real.sqrt 2]]
-     OpNormLe E (1 / Real.sqrt 2) ∧
-     A * uperp = 0 ∧ (A + E) * vhat = vhat ∧
-     |(uperpᵀ * vhat) 0 0| = 1 / Real.sqrt 2)
 
 ```

@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "c585abc",
-  "commit_date": "2026-12-27 15:39:04 +0000",
-  "generated_at": "2026-12-27 15:44 UTC",
+  "commit_sha": "d1a5f4a",
+  "commit_date": "2026-12-27 16:25:35 +0000",
+  "generated_at": "2026-12-27 16:30 UTC",
   "integrity_passed": true,
-  "total_lean_files": 196,
-  "total_lines": 130072,
-  "total_theorems": 1296,
-  "total_lemmas": 440,
+  "total_lean_files": 197,
+  "total_lines": 131729,
+  "total_theorems": 1300,
+  "total_lemmas": 451,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 41,
     "O": 41,
-    "D": 40,
+    "D": 41,
     "M": 41
   },
   "recent_modules": [
+    {
+      "id": "D41",
+      "title": "D41 (`D-8` | Level-2 Deepening toward `SOLID`: Self-Supervised, Contrastive & Predictive — Representation Dynamics): — Barlow Twins / VICReg Whitening & Cubic Anti-Collapse ODE, — ",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/D41BarlowJEPAAndInfoNCESeparation.lean"
+    },
     {
       "id": "A41",
       "title": "A41 (`A-8` | Level-2 Deepening toward `SOLID`: Equivariant, Geometric, Graph & Multimodal Architectures): — `SO(2)`/`SO(3)` Schur Equivariance & Cross-Product Parity Separation, — ",
@@ -71,26 +77,20 @@
       "title": "A39 (`A-9` | Level-2 Frontier: Test-Time Compute, Looped / Universal Transformers & Adaptive Depth): — DEQ Fixed-Point Implicit Differentiation & `O(1)`-Memory Neumann Backward, — ",
       "theorems": 5,
       "file": "TheoryLab/NNSubRiemannian/A39LoopedDEQAndCoTScratchpad.lean"
-    },
-    {
-      "id": "M39",
-      "title": "M39 (`M-9` | Level-2 Frontier: Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws): — Best-of-`N` vs. Verifier Tree Search Scaling, CoT Error vs. Self-Correction ",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/M39TestTimeScalingAndDiffusionKL.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 76.9,
-      "est_tokens": 22049
+      "size_kb": 76.2,
+      "est_tokens": 21856
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 45.3,
-      "est_tokens": 12340
+      "size_kb": 43.9,
+      "est_tokens": 11915
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -107,8 +107,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 217.6,
-      "est_tokens": 59106
+      "size_kb": 223.8,
+      "est_tokens": 60760
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1089.4,
-      "est_tokens": 297138
+      "size_kb": 1095.6,
+      "est_tokens": 298792
     }
   }
 }

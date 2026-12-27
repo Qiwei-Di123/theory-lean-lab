@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c585abc`, committed `2026-12-27 15:39:04 +0000`)
-- **Generated**: `2026-12-27 15:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 196 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `196` Lean files (`130,072` lines), **`1296`** public `theorem` declarations, **`440`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=41 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d1a5f4a`, committed `2026-12-27 16:25:35 +0000`)
+- **Generated**: `2026-12-27 16:30 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 197 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `197` Lean files (`131,729` lines), **`1300`** public `theorem` declarations, **`451`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=41 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -152,7 +152,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`O-9`** | `O` | Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization | 🟡 PROTOTYPE | `O40` — orthogonal-eigenbasis strict-saddle trap vs PGD minimal-time exponential escape `T = ⌈log(R/r)/log(1+ηγ)⌉₊` & unconditional loss drop, inner-product-space DiLoCo/Local-SGD exact client-drift `D_H = (1-(1-ηλ)^H)² ζ²` + Pythagorean global-loss penalty + 1-sync `α*`, complete Async-SGD staleness `iff` stability shrinkage (`2 → 1 → (√5-1)/2`, exact period-6 & minimal period-10 boundary cycles, exponential blowup), and non-convex quartic double-well saddle bonus. Gap: general Hessian-Lipschitz non-convex saddle escape with isotropic noise, heterogeneous non-scalar Hessian Local-SGD bias, and stochastic gradient noise with random delays. |
 | **`D-6`** | `D` | True Multi-Step Nonlinear Feature Learning & Circuit Formation | 🟡 PROTOTYPE | `D38` — arbitrary-width 2-layer quadratic XOR exact population loss, per-neuron Noether conservation `2 a_j² - (u_j² + v_j²) = const`, `D₄`-symmetric manifold invariance, cubic-logistic ODE `ṙ = 2 r²(1 - 4 r³)` sharp polynomial `Θ(1/r₀)` escape vs linear `Θ(log(1/r₀))` & post-threshold `e^{-3/2 t}` convergence, general `d`-dim `k`-sparse parity orthonormality / low-degree `L² ≥ 1` blindness (`C(d, k)` tasks), 4-neuron ReLU XOR circuit, and all-`p ≥ 3` real Fourier-inversion + 3-phase-shift width-`3(p - 1) < p²` modular-addition circuit. Gap: Picard-Lindelöf ODE existence, coupled multi-neuron ReLU training trajectories, and full gradient-flow Grokking selection dynamics on `ℤ_p`. |
 | **`D-7`** | `D` | Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts | 🟡 PROTOTYPE | `D39` — Gaussian spurious-shortcut exact `2×2` ERM (`w_s* = 0 ↔ ρ = 0 ∨ v_c = 0`), `HasDerivAt` initial simplicity bias (`|ρ| μ_s > μ_c`), exact group-risk gap & unique global Group-DRO minimax `(μ_c/(μ_c² + v_c), 0)` strictly beating ERM; hard & soft entropy-regularized Group-DRO simplex duality (`q_τ` uniqueness + log-sum-exp sandwich); covariate-shift IW unbiasedness & Bayes invariance vs binary label-shift log-odds intercept shift & exact BBSE `C⁻¹ μ_q`; exact Brier & binary Log-Loss strict properness regrets, Murphy (1973) `REL - RES + UNC` decomposition (`REL = 0 ↔ calibrated`), and `ECE ≤ √REL`. Gap: multi-step nonlinear spurious-feature gradient trajectories, continuous-support Radon-Nikodym importance weighting, and temperature-scaling calibration optimality on multi-class logits. |
-| **`D-8`** | `D` | Self-Supervised, Contrastive & Predictive Representation Dynamics | 🟡 PROTOTYPE | `D36` — exact InfoNCE alignment-uniformity split, regular Simplex ETF global minimizer & `finrank < K - 1` collapse impossibility + existence in `ℝ^K`, symmetric no-stopgrad exponential collapse, BYOL universal Noether law `‖W‖_F² + 2 tr P = const`, & eigenmode anti-collapse invariant. Gap: full nonlinear masked-prediction/JEPA dynamics & stochastic augmentation trajectories. |
+| **`D-8`** | `D` | Self-Supervised, Contrastive & Predictive Representation Dynamics | 🟡 PROTOTYPE | `D36, D41` — exact InfoNCE alignment-uniformity split, regular Simplex ETF global minimizer & `finrank < K - 1` collapse impossibility + existence in `ℝ^K`, symmetric no-stopgrad exponential collapse, BYOL universal Noether law `‖W‖_F² + 2 tr P = const`, & eigenmode anti-collapse invariant; AND `D41` Barlow Twins unique `C = I` full-rank minimizer, VICReg variance-hinge collapse repulsion vs `γ² I` vanishing, exact cubic auto-correlation ODE Bernoulli solution `s(t)² = 1/(1+(s₀⁻²-1)e^{-8t})`, Roy–Vetterli `1 ≤ erank ≤ d` exact `iff`s, linear MAE/JEPA normal-eq Pythagorean excess risk + arbitrary-projection Ky Fan spectral optimality + moving-encoder EMA tracking in any normed space `E`, and `InfoNCE` `τ → 0⁺` vs `τ → ∞` limits + exact `K = 4` square-vs-tetrahedron separation for all `τ > 0` in both uniformity & `infoNCE`. Gap: full nonlinear masked-prediction/JEPA training dynamics & stochastic augmentation trajectories. |
 | **`D-9`** | `D` | Multi-Agent, Self-Play & Game-Theoretic Training Dynamics | 🟡 PROTOTYPE | `D37, D40` — bilinear min-max 5-way separation (Sim-GDA blowup, continuous Hamiltonian, Alt-GDA shadow invariant, Extragradient `1/L` transition, Proximal-Point) & Matching Pennies Nash; AND `D40` arbitrary finite `M`-player exact potential games (Lyapunov descent, `≤ (Φ_max-Φ_min)/δ` & `< |S|` termination, pure Nash existence), elementary Hoeffding's lemma (`η²/8`) + Hedge/MWU exact KL-Bregman regret `√(T log n / 2)` & Freund–Schapire minimax convergence, complete finite-alphabet Pinsker's inequality, continuous-time bipartite/skew replicator KL conservation, discrete MWU strict outward KL drift vs. global Mirror-Prox KL decrease (`|A_{ij}| ≤ L, η L < 1`), and exact all-`η > 0` linearized OMWU Matching Pennies phase diagram (`iff η < 1/√3`, critical damping `η* = 1/2`, boundary `1/√3` period-6). Gap: general non-convex-non-concave games, nonlinear global OMWU trajectory contraction, ODE Picard–Lindelöf existence, and multi-player non-zero-sum equilibria. |
 | **`M-6`** | `M` | Random Matrix Theory (RMT) & Free Probability Macro-Laws | 🟡 PROTOTYPE | `M36, M40` — exact finite-D additive/multiplicative rank-1 secular equations, orthogonal invariance, Cauchy interlacing, BBP phase transition (`θ_c = √γ`, `λ_out = (1+θ)(1+γ/θ)`, overlap `(1-γ/θ²)/(1+γ/θ)`), AND `M40` Catalan/Dyck reflection bijection + semicircle Stieltjes (both sign conventions) & free additive R-transform `R_{v₁}+R_{v₂}=R_{v₁+v₂}`, Narayana-MP reflection bijection bridged directly to `M36.mpStieltjes` (`γ z s² - (z+γ-1) s + 1 = 0`, R-transform `1/(1-γw)`, truncated cancellation, transpose duality `γ^{k-1} m_k(γ⁻¹) = m_k(γ)`), Weyl stability, rank-`r` PSD interlacing, outlier count lower bound, and arbitrary-`(n, s, r)` sharp constant-`1` operator-norm Davis–Kahan `sin Θ` (shifted-resolvent proof, zero `√r` loss!). Gap: asymptotic convergence `n⁻¹ X Xᵀ → μ_MP`, general non-crossing partition `NC(n)` cumulant algebra, non-Hermitian bulk, & heavy-tailed spectral exponents. |
 | **`M-7`** | `M` | Information Theory, Bottleneck, Compression & Rate-Distortion | 🟡 PROTOTYPE | `M37, M41` — exact Gaussian reverse water-filling optimality/uniqueness/pruning cutoff, finite-alphabet Shannon Data-Processing chain rule (`I(X;Y)-I(X;Z)=I(X;Y|Z)≥0` with sufficiency iff), & Gaussian Information Bottleneck 2nd-order phase transition (`β_c = 1/ρ²`); AND `M41` non-Gaussian finite-alphabet Blahut–Arimoto exact double-KL descent, Csiszár–Tusnády `O(1/T)` (`≤ log n / T`) rate & Fejér KL monotonicity, prefix-free Kraft + full Kraft–McMillan uniquely decodable bound, Shannon `H₂(p)` lower bound iff & Shannon–Fano `< H₂ + 1` ceiling, inner-product centroid Pythagorean split, monotone Lloyd–Max descent, & exact `K`-bin Bennett `Δ²/12` law. Gap: non-Gaussian Blahut–Arimoto IB, converse Kraft code construction, MDL/Kolmogorov complexity bounds, & discrete multi-layer neural quantization rate-distortion limits. |
@@ -285,7 +285,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O40`** (6 thms): O40 (`O-9` | Level-2 Frontier: Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization): — Strict-Sa…
 - **`O41`** (4 thms): O41 (`O-8` | Level-2 Deepening toward `SOLID`: RL, Post-Training & Preference Optimization Geometry): — Off-Po…
 
-### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (40 modules)
+### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (41 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -326,6 +326,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D38`** (5 thms): D38 (`D-6` | Level-2 Frontier: True Multi-Step Nonlinear Feature Learning & Circuit Formation): — 2-Layer Quad…
 - **`D39`** (5 thms): D39 (`D-7` | Level-2 Frontier: Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts): — Sp…
 - **`D40`** (6 thms): D40 (`D-9` | Level-2 Deepening toward `SOLID`: Multi-Agent & Game-Theoretic Training Dynamics): — Exact Potent…
+- **`D41`** (4 thms): D41 (`D-8` | Level-2 Deepening toward `SOLID`: Self-Supervised, Contrastive & Predictive — Representation Dyna…
 
 ### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (41 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -373,6 +374,113 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D41` — D41 (`D-8` | Level-2 Deepening toward `SOLID`: Self-Supervised, Contrastive & Predictive — Representation Dynamics): — Barlow Twins / VICReg Whitening & Cubic Anti-Collapse ODE, — 
+*File*: `TheoryLab/NNSubRiemannian/D41BarlowJEPAAndInfoNCESeparation.lean` (1657 lines | 4 theorems, 11 lemmas, 10 defs)
+
+```lean
+theorem barlow_vicreg_whitening_and_effective_rank :
+    (∀ (d : ℕ) {lam : ℝ}, 0 < lam → ∀ C : Matrix (Fin d) (Fin d) ℝ,
+      0 ≤ barlowLoss lam C ∧
+      (barlowLoss lam C = 0 ↔ C = 1) ∧
+      (1 : Matrix (Fin d) (Fin d) ℝ).rank = d) ∧
+    (∀ {d : ℕ}, 0 < d → ∀ {γ ε : ℝ}, 0 < γ → 0 ≤ ε →
+      (∀ σ : Fin d → ℝ, 0 ≤ vicregVar γ σ ∧ (vicregVar γ σ = 0 ↔ ∀ i, γ ≤ σ i)) ∧
+      vicregVar (d
+
+theorem mae_jepa_masked_prediction_and_ema_tracking :
+    (∀ {m d N : ℕ} (Y : Matrix (Fin m) (Fin N) ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
+      (WStar : Matrix (Fin m) (Fin d) ℝ),
+      (Y - WStar * X) * Xᵀ = 0 →
+      (∀ W : Matrix (Fin m) (Fin d) ℝ,
+        frobSq (Y - W * X) =
+          frobSq (Y - WStar * X) + ((W - WStar) * (X * Xᵀ) * (W - WStar)ᵀ).trace ∧
+        frobSq (Y - WStar * X) ≤ frobSq (Y - W * X)) ∧
+      (IsUnit (X * Xᵀ).det →
+        WStar = (Y * Xᵀ) * (X * Xᵀ)⁻¹ ∧
+        ∀ W : Matrix (Fin m) (Fin d) ℝ,
+          frobSq (Y - W * X) = frobSq (Y - WStar * X) ↔ W = WStar)) ∧
+    (∀ {m r : ℕ} (SigmaY : Matrix (Fin m) (Fin m) ℝ),
+      SigmaY.IsHermitian → (∀ x : Fin m → ℝ, 0 ≤ dotProduct x (SigmaY *ᵥ x)) → r ≤ m →
+      ∃ (Ptop : Matrix (Fin m) (Fin m) ℝ) (T : Finset (Fin m)),
+        Ptopᵀ = Ptop ∧ Ptop * Ptop = Ptop ∧ Ptop.trace = r ∧ T.card = r ∧
+        (∀ P : Matrix (Fin m) (Fin m) ℝ, Pᵀ = P → P * P = P → P.trace ≤ r →
+          (P * SigmaY).trace ≤ (Ptop * SigmaY).trace ∧
+          ((1 - Ptop) * SigmaY).trace ≤ ((1 - P) * SigmaY).trace) ∧
+        (∀ S : Finset (Fin m), S.card ≤ r →
+          ∑ i ∈ S, SigmaY i i ≤ (Ptop * SigmaY).trace)) ∧
+    (∀ {m r : ℕ} (U : Matrix (Fin m) (Fin m) ℝ) (lam : Fin m → ℝ),
+      Uᵀ * U = 1 → U * Uᵀ = 1 → Antitone lam → (∀ i, 0 ≤ lam i) →
+      ∀ P : Matrix (Fin m) (Fin m) ℝ, Pᵀ = P → P * P = P → P.trace ≤ r →
+        (P * (U * Matrix.diagonal lam * Uᵀ)).trace ≤
+          ∑ i : Fin m, if i.val < r then lam i else 0) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+      (Wt Wo : ℕ → E) {τ : ℝ}, 0 ≤ τ → τ < 1 →
+      (∀ k : ℕ, Wt (k + 1) = τ • Wt k + (1 - τ) • Wo k) →
+      (∀ wStar : E, (∀ k : ℕ, Wo k = wStar) → ∀ k : ℕ,
+        ‖Wt k - wStar‖ = τ ^ k * ‖Wt 0 - wStar‖) ∧
+      (∀ δ : ℝ, 0 ≤ δ → (∀ k : ℕ, ‖Wo (k + 1) - Wo k‖ ≤ δ) → ∀ k : ℕ,
+        ‖Wt k - Wo k‖ ≤ τ ^ k * ‖Wt 0 - Wo 0‖ + δ * (1 - τ ^ k) / (1 - τ)))
+
+theorem infonce_temperature_sharpness_and_square_vs_etf_separation :
+    (∀ {K : ℕ} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E],
+      2 ≤ K → ∀ (u : Fin K → E), (∀ i, ‖u i‖ = 1) →
+      ∃ mMax : ℝ,
+        (∀ i j : Fin K, i ≠ j → ⟪u i, u j⟫ ≤ mMax) ∧
+        (∃ i₀ j₀ : Fin K, i₀ ≠ j₀ ∧ ⟪u i₀, u j₀⟫ = mMax) ∧
+        (∀ τ : ℝ, 0 < τ →
+          mMax - τ * Real.log ((K : ℝ) * ((K : ℝ) - 1)) ≤ lseUniformity u τ ∧
+          lseUniformity u τ ≤ mMax) ∧
+        Tendsto (lseUniformity u) (𝓝[>] 0) (𝓝 mMax) ∧
+        (∀ τ : ℝ, 2 ≤ τ →
+          meanPairCos u ≤ lseUniformity u τ ∧
+          lseUniformity u τ ≤ meanPairCos u + 2 / τ) ∧
+        Tendsto (lseUniformity u) atTop (𝓝 (meanPairCos u)) ∧
+        meanPairCos u = (‖∑ i : Fin K, u i‖ ^ 2 - (K : ℝ)) / ((K : ℝ) * ((K : ℝ) - 1)) ∧
+        (meanPairCos u = -(1 / ((K : ℝ) - 1)) ↔ ∑ i : Fin K, u i = 0)) ∧
+    ((∀ i : Fin 4, ‖square4 i‖ = 1) ∧
+      (∑ i : Fin 4, square4 i = 0) ∧
+      meanPairCos square4 = -(1 / 3 : ℝ) ∧
+      Tendsto (lseUniformity square4) (𝓝[>] 0) (𝓝 0) ∧
+      Tendsto (lseUniformity square4) atTop (𝓝 (-(1 / 3 : ℝ))) ∧
+      (∀ i : Fin 4, ‖tetra4 i‖ = 1) ∧
+      (∑ i : Fin 4, tetra4 i = 0) ∧
+      meanPairCos tetra4 = -(1 / 3 : ℝ) ∧
+      Tendsto (lseUniformity tetra4) (𝓝[>] 0) (𝓝 (-(1 / 3 : ℝ))) ∧
+      Tendsto (lseUniformity tetra4) atTop (𝓝 (-(1 / 3 : ℝ))) ∧
+      (∀ τ : ℝ, 0 < τ →
+        D36.uniformity square4 τ = 4 * Real.exp (-(1 / τ)) + 8 ∧
+        D36.uniformity tetra4 τ = 12 * Real.exp (-(1 / (3 * τ))) ∧
+        D36.uniformity tetra4 τ < D36.uniformity square4 τ ∧
+        infoNCE tetra4 tetra4 τ < infoNCE square4 square4 τ))
+
+theorem ssl_barlow_jepa_infonce_d41_witness :
+    (barlowLoss 1 (1 : Matrix (Fin 2) (Fin 2) ℝ) = 0 ∧
+      barlowLoss 1 (Matrix.diagonal ![1, (0 : ℝ)]) = 1 ∧
+      vicregVar 1 ![(0 : ℝ), 0] = 1 ∧
+      vicregVar 1 ![(1 : ℝ), 1] = 0 ∧
+      effectiveRank ![(1 : ℝ), 1] = 2 ∧
+      effectiveRank ![(1 : ℝ), 0] = 1 ∧
+      (let s : ℝ → ℝ := fun t => 1 / Real.sqrt (1 + 3 * Real.exp (-8 * t))
+       s 0 = 1 / 2 ∧
+       (∀ t : ℝ, HasDerivAt s (-4 * s t * (s t ^ 2 - 1)) t) ∧
+       StrictMonoOn s (Set.Ici 0) ∧
+       Tendsto s atTop (𝓝 1))) ∧
+    (((Matrix.diagonal ![(1 : ℝ), 1, 0]) * Matrix.diagonal ![9, 4, 1]).trace = 13 ∧
+      ((Matrix.diagonal ![(0 : ℝ), 1, 1]) * Matrix.diagonal ![9, 4, 1]).trace = 5 ∧
+      let Sigma2 : Matrix (Fin 2) (Fin 2) ℝ := !![5, 3; 3, 5]
+      let Peig : Matrix (Fin 2) (Fin 2) ℝ := !![1 / 2, 1 / 2; 1 / 2, 1 / 2]
+      let Pcoord : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, 0]
+      Peigᵀ = Peig ∧ Peig * Peig = Peig ∧ Peig.trace = 1 ∧
+      (Peig * Sigma2).trace = 8 ∧ (Pcoord * Sigma2).trace = 5) ∧
+    ((let Wt : ℕ → ℝ := fun k => (1 / 2 : ℝ) ^ k * 4
+      (∀ k : ℕ, Wt (k + 1) = (1 / 2 : ℝ) • Wt k + (1 - 1 / 2) • (0 : ℝ)) ∧
+      ‖Wt 3 - 0‖ = 1 / 2)) ∧
+    (D36.uniformity tetra4 1 < D36.uniformity square4 1 ∧
+      infoNCE tetra4 tetra4 1 < infoNCE square4 square4 1 ∧
+      meanPairCos square4 = meanPairCos tetra4)
+
+```
 
 ### `A41` — A41 (`A-8` | Level-2 Deepening toward `SOLID`: Equivariant, Geometric, Graph & Multimodal Architectures): — `SO(2)`/`SO(3)` Schur Equivariance & Cross-Product Parity Separation, — 
 *File*: `TheoryLab/NNSubRiemannian/A41SO3SchurAPPNP2WLAndProcrustes.lean` (883 lines | 4 theorems, 0 lemmas, 13 defs)
@@ -484,145 +592,5 @@ theorem equivariant_appnp_wl2_clip_a41_witness :
      Matrix.trace ((Matrix.diagonal (![1, -1] : Fin 2 → ℝ))ᵀ * A) = 0 ∧
      (∀ Q : Matrix (Fin 2) (Fin 2) ℝ, Qᵀ * Q = 1 →
        Matrix.trace (Qᵀ * A) ≤ 4 ∧ (Matrix.trace (Qᵀ * A) = 4 ↔ Q = J2)))
-
-```
-
-### `M41` — M41 (`M-7` | Level-2 Deepening toward `SOLID`: Information Theory, Compression & Rate-Distortion): — Blahut–Arimoto Global `O(1/T)` Convergence (Csiszár–Tusnády 1984), — Finite Kra
-*File*: `TheoryLab/NNSubRiemannian/M41BlahutArimotoKraftAndLloydMax.lean` (1707 lines | 6 theorems, 0 lemmas, 16 defs)
-
-```lean
-theorem blahut_arimoto_alternating_min_and_convergence {m n : ℕ}
-    (hn : 0 < n) {p : Fin m → ℝ} (hp : IsSimplex p)
-    (d : Fin m → Fin n → ℝ) (β : ℝ)
-    {q₀ : Fin n → ℝ} (hq₀ : IsPosSimplex q₀) :
-    let qSeq := baSeq p d β q₀
-    let QSeq := fun t => baQStep d β (qSeq t)
-    let FSeq := fun t => baFreeEnergy p d β (QSeq t) (qSeq (t + 1))
-    (∀ t, IsPosSimplex (qSeq t) ∧ ∀ x, IsPosSimplex (QSeq t x)) ∧
-    (∀ t Q, (∀ x, IsSimplex (Q x)) →
-      baFreeEnergy p d β Q (qSeq t) - baFreeEnergy p d β (QSeq t) (qSeq t) =
-        ∑ x : Fin m, p x * klDiv (Q x) (QSeq t x) ∧
-      0 ≤ ∑ x : Fin m, p x * klDiv (Q x) (QSeq t x)) ∧
-    (∀ t q, IsPosSimplex q →
-      baFreeEnergy p d β (QSeq t) q - FSeq t = klDiv (qSeq (t + 1)) q ∧
-      0 ≤ klDiv (qSeq (t + 1)) q ∧
-      (klDiv (qSeq (t + 1)) q = 0 ↔ q = qSeq (t + 1))) ∧
-    (∀ t,
-      FSeq t - FSeq (t + 1) =
-        ∑ x : Fin m, p x * klDiv (QSeq t x) (QSeq (t + 1) x) +
-        klDiv (qSeq (t + 2)) (qSeq (t + 1)) ∧
-      FSeq (t + 1) ≤ FSeq t) ∧
-    (∀ QStar qStar, (∀ x, IsSimplex (QStar x)) → qStar = baMarg p QStar →
-      ∀ t, FSeq t - baFreeEnergy p d β QStar qStar ≤
-        klDiv qStar (qSeq t) - klDiv qStar (qSeq (t + 1))) ∧
-    (∀ QStar qStar, (∀ x, IsSimplex (QStar x)) → qStar = baMarg p QStar →
-      ∀ T : ℕ, 1 ≤ T →
-        FSeq (T - 1) - baFreeEnergy p d β QStar qStar ≤ klDiv qStar q₀ / (T : ℝ) ∧
-        ((∀ y, q₀ y = (n : ℝ)⁻¹) →
-          FSeq (T - 1) - baFreeEnergy p d β QStar qStar ≤ Real.log (n : ℝ) / (T : ℝ))) ∧
-    (∀ QStar qStar, (∀ x, IsSimplex (QStar x)) → qStar = baMarg p QStar →
-      (∀ t, baFreeEnergy p d β QStar qStar ≤ FSeq t) →
-      ∀ t, klDiv qStar (qSeq (t + 1)) ≤ klDiv qStar (qSeq t))
-
-theorem kraft_shannon_source_coding_optimality {n : ℕ} :
-    (∀ c : Fin n → List Bool, IsPrefixFree c →
-      ∑ i : Fin n, (2 : ℝ)⁻¹ ^ (c i).length ≤ 1) ∧
-    (∀ c : Fin n → List Bool, IsUniquelyDecodable c →
-      ∑ i : Fin n, (2 : ℝ)⁻¹ ^ (c i).length ≤ 1) ∧
-    (∀ p ℓ : Fin n → ℝ, IsSimplex p →
-      ∑ i : Fin n, (2 : ℝ) ^ (-ℓ i) ≤ 1 →
-      shannonH2 p ≤ ∑ i : Fin n, p i * ℓ i ∧
-      (∑ i : Fin n, p i * ℓ i = shannonH2 p ↔
-        ∑ i : Fin n, (2 : ℝ) ^ (-ℓ i) = 1 ∧ ∀ i, p i = (2 : ℝ) ^ (-ℓ i))) ∧
-    (∀ p : Fin n → ℝ, IsPosSimplex p →
-      let ℓ : Fin n → ℕ := fun i => Nat.ceil (-Real.log (p i) / Real.log 2)
-      ∑ i : Fin n, (2 : ℝ)⁻¹ ^ ℓ i ≤ 1 ∧
-      ∑ i : Fin n, p i * (ℓ i : ℝ) < shannonH2 p + 1)
-
-theorem voronoi_midpoint_iff {c₀ c₁ x : ℝ} (hc : c₀ < c₁) :
-    ((x - c₀) ^ 2 ≤ (x - c₁) ^ 2 ↔ x ≤ (c₀ + c₁) / 2) ∧
-    ((x - c₀) ^ 2 = (x - c₁) ^ 2 ↔ x = (c₀ + c₁) / 2) ∧
-    ((x - c₀) ^ 2 < (x - c₁) ^ 2 ↔ x < (c₀ + c₁) / 2)
-
-theorem centroid_pythagorean_inner {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {m : ℕ} (w : Fin m → ℝ) (x : Fin m → E)
-    (hW : 0 < ∑ i : Fin m, w i) (c : E) :
-    let W := ∑ i : Fin m, w i
-    let μ := W⁻¹ • ∑ i : Fin m, w i • x i
-    (∑ i : Fin m, w i * ‖x i - c‖ ^ 2 =
-      ∑ i : Fin m, w i * ‖x i - μ‖ ^ 2 + W * ‖μ - c‖ ^ 2) ∧
-    (∑ i : Fin m, w i * ‖x i - μ‖ ^ 2 ≤ ∑ i : Fin m, w i * ‖x i - c‖ ^ 2) ∧
-    (∑ i : Fin m, w i * ‖x i - c‖ ^ 2 = ∑ i : Fin m, w i * ‖x i - μ‖ ^ 2 ↔ c = μ)
-
-theorem lloyd_max_optimal_quantization :
-    (∀ {m K : ℕ} (w x : Fin m → ℝ) (_hw : ∀ i, 0 ≤ w i)
-      (a a' : Fin m → Fin K) (c : Fin K → ℝ),
-      (∀ i k, (x i - c (a' i)) ^ 2 ≤ (x i - c k) ^ 2) →
-      let c' := clusterCentroid w x a' c
-      quantMSE w x a' c ≤ quantMSE w x a c ∧
-      quantMSE w x a' c' + ∑ k : Fin K, clusterWt w a' k * (c' k - c k) ^ 2 =
-        quantMSE w x a' c ∧
-      quantMSE w x a' c' ≤ quantMSE w x a c ∧
-      ((∃ k : Fin K, 0 < clusterWt w a' k ∧ c' k ≠ c k) →
-        quantMSE w x a' c' < quantMSE w x a c)) ∧
-    (∀ {m K : ℕ} (w x : Fin m → ℝ) (_hw : ∀ i, 0 ≤ w i)
-      (a : ℕ → Fin m → Fin K) (c : ℕ → Fin K → ℝ),
-      (∀ t i k, (x i - c t (a (t + 1) i)) ^ 2 ≤ (x i - c t k) ^ 2) →
-      (∀ t, c (t + 1) = clusterCentroid w x (a (t + 1)) (c t)) →
-      ∀ t, 0 ≤ quantMSE w x (a t) (c t) ∧
-        quantMSE w x (a (t + 1)) (c (t + 1)) ≤ quantMSE w x (a t) (c t)) ∧
-    (∀ u Δ c : ℝ, 0 < Δ →
-      let mid := u + Δ / 2
-      (∫ t in u..(u + Δ), (t - c) ^ 2 = Δ ^ 3 / 12 + Δ * (c - mid) ^ 2) ∧
-      (Δ⁻¹ * ∫ t in u..(u + Δ), (t - mid) ^ 2 = Δ ^ 2 / 12)) ∧
-    (∀ (a b : ℝ) (K : ℕ), a < b → 1 ≤ K →
-      let Δ := (b - a) / (K : ℝ)
-      (∑ k : Fin K,
-        ∫ t in (a + (k.val : ℝ) * Δ)..(a + ((k.val : ℝ) + 1) * Δ),
-          (t - (a + ((k.val : ℝ) + 1 / 2) * Δ)) ^ 2 = (b - a) * Δ ^ 2 / 12) ∧
-      ((b - a)⁻¹ * ∑ k : Fin K,
-        ∫ t in (a + (k.val : ℝ) * Δ)..(a + ((k.val : ℝ) + 1) * Δ),
-          (t - (a + ((k.val : ℝ) + 1 / 2) * Δ)) ^ 2 = Δ ^ 2 / 12) ∧
-      (Δ ^ 2 / 12 = (b - a) ^ 2 / (12 * (K : ℝ) ^ 2)))
-
-theorem blahut_kraft_lloyd_m41_witness :
-    (∀ β : ℝ, 0 < β →
-      let p : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-      let d : Fin 2 → Fin 2 → ℝ := fun x y => if x = y then 0 else 1
-      let qStar : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-      let QStar : Fin 2 → Fin 2 → ℝ := fun x y =>
-        (if x = y then 1 else Real.exp (-β)) / (1 + Real.exp (-β))
-      let fStar : ℝ := -Real.log ((1 + Real.exp (-β)) / 2)
-      let q₀ : Fin 2 → ℝ := ![3 / 4, 1 / 4]
-      let qSeq := baSeq p d β q₀
-      let FSeq := fun t => baFreeEnergy p d β (baQStep d β (qSeq t)) (qSeq (t + 1))
-      baFreeEnergy p d β QStar qStar = fStar ∧
-      (∀ Q, (∀ x, IsSimplex (Q x)) → fStar ≤ baFreeEnergy p d β Q (baMarg p Q)) ∧
-      qSeq 1 0 < 3 / 4 ∧
-      FSeq 1 < FSeq 0 ∧
-      (∀ T : ℕ, 1 ≤ T → FSeq (T - 1) - fStar ≤ Real.log 2 / (T : ℝ))) ∧
-    (let c : Fin 3 → List Bool := ![[false], [true, false], [true, true]]
-     let p : Fin 3 → ℝ := ![1 / 2, 1 / 4, 1 / 4]
-     IsPrefixFree c ∧
-     ∑ i : Fin 3, (2 : ℝ)⁻¹ ^ (c i).length = 1 ∧
-     shannonH2 p = 3 / 2 ∧
-     ∑ i : Fin 3, p i * ((c i).length : ℝ) = 3 / 2) ∧
-    (((1 - 0 : ℝ)⁻¹ * ∑ k : Fin 4,
-        ∫ t in ((k.val : ℝ) * (1 / 4))..(((k.val : ℝ) + 1) * (1 / 4)),
-          (t - ((k.val : ℝ) + 1 / 2) * (1 / 4)) ^ 2 = 1 / 192) ∧
-     (∫ t in (0 : ℝ)..(1 / 4), (t - 1 / 8) ^ 2 = 1 / 768) ∧
-     ((1 / 4 : ℝ)⁻¹ * ∫ t in (0 : ℝ)..(1 / 4), (t - 1 / 8) ^ 2 = 1 / 192) ∧
-     ((1 / 4 : ℝ)⁻¹ * ∑ k : Fin 2,
-        ∫ t in ((k.val : ℝ) * (1 / 8))..(((k.val : ℝ) + 1) * (1 / 8)),
-          (t - ((k.val : ℝ) + 1 / 2) * (1 / 8)) ^ 2 = 1 / 768)) ∧
-    (let w : Fin 4 → ℝ := ![1, 1, 1, 1]
-     let x : Fin 4 → ℝ := ![0, 2, 10, 12]
-     let a₀ : Fin 4 → Fin 2 := ![0, 0, 0, 0]
-     let a₁ : Fin 4 → Fin 2 := ![0, 0, 1, 1]
-     let c₀ : Fin 2 → ℝ := ![0, 4]
-     let c₁ := clusterCentroid w x a₁ c₀
-     c₁ 0 = 1 ∧ c₁ 1 = 11 ∧
-     quantMSE w x a₁ c₀ = 104 ∧ quantMSE w x a₁ c₁ = 4 ∧
-     quantMSE w x a₁ c₁ < quantMSE w x a₀ c₀)
 
 ```

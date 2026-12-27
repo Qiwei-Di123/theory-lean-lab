@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c585abc`, committed `2026-12-27 15:39:04 +0000`)
-- **Generated**: `2026-12-27 15:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 196 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `196` Lean files (`130,072` lines), **`1296`** public `theorem` declarations, **`440`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=41 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d1a5f4a`, committed `2026-12-27 16:25:35 +0000`)
+- **Generated**: `2026-12-27 16:30 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 197 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `197` Lean files (`131,729` lines), **`1300`** public `theorem` declarations, **`451`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=41 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
 
 ---
-## All 40 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 41 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -3541,5 +3541,112 @@ theorem game_dynamics_d40_witness :
         klDiv pStar nxt.1 + klDiv pStar nxt.2 < klDiv pStar p0 + klDiv pStar q0) ∧
       ((∀ r : ℂ, omwuCharPoly (1 / 2) r = 0 ↔ r = ⟨1 / 2, -1 / 2⟩) ∧
         Complex.normSq (⟨1 / 2, -1 / 2⟩ : ℂ) = 1 / 2))
+
+```
+
+### `D41` — D41 (`D-8` | Level-2 Deepening toward `SOLID`: Self-Supervised, Contrastive & Predictive — Representation Dynamics): — Barlow Twins / VICReg Whitening & Cubic Anti-Collapse ODE, — 
+*File*: `TheoryLab/NNSubRiemannian/D41BarlowJEPAAndInfoNCESeparation.lean` (1657 lines | 4 theorems, 11 lemmas, 10 defs)
+
+```lean
+theorem barlow_vicreg_whitening_and_effective_rank :
+    (∀ (d : ℕ) {lam : ℝ}, 0 < lam → ∀ C : Matrix (Fin d) (Fin d) ℝ,
+      0 ≤ barlowLoss lam C ∧
+      (barlowLoss lam C = 0 ↔ C = 1) ∧
+      (1 : Matrix (Fin d) (Fin d) ℝ).rank = d) ∧
+    (∀ {d : ℕ}, 0 < d → ∀ {γ ε : ℝ}, 0 < γ → 0 ≤ ε →
+      (∀ σ : Fin d → ℝ, 0 ≤ vicregVar γ σ ∧ (vicregVar γ σ = 0 ↔ ∀ i, γ ≤ σ i)) ∧
+      vicregVar (d
+
+theorem mae_jepa_masked_prediction_and_ema_tracking :
+    (∀ {m d N : ℕ} (Y : Matrix (Fin m) (Fin N) ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
+      (WStar : Matrix (Fin m) (Fin d) ℝ),
+      (Y - WStar * X) * Xᵀ = 0 →
+      (∀ W : Matrix (Fin m) (Fin d) ℝ,
+        frobSq (Y - W * X) =
+          frobSq (Y - WStar * X) + ((W - WStar) * (X * Xᵀ) * (W - WStar)ᵀ).trace ∧
+        frobSq (Y - WStar * X) ≤ frobSq (Y - W * X)) ∧
+      (IsUnit (X * Xᵀ).det →
+        WStar = (Y * Xᵀ) * (X * Xᵀ)⁻¹ ∧
+        ∀ W : Matrix (Fin m) (Fin d) ℝ,
+          frobSq (Y - W * X) = frobSq (Y - WStar * X) ↔ W = WStar)) ∧
+    (∀ {m r : ℕ} (SigmaY : Matrix (Fin m) (Fin m) ℝ),
+      SigmaY.IsHermitian → (∀ x : Fin m → ℝ, 0 ≤ dotProduct x (SigmaY *ᵥ x)) → r ≤ m →
+      ∃ (Ptop : Matrix (Fin m) (Fin m) ℝ) (T : Finset (Fin m)),
+        Ptopᵀ = Ptop ∧ Ptop * Ptop = Ptop ∧ Ptop.trace = r ∧ T.card = r ∧
+        (∀ P : Matrix (Fin m) (Fin m) ℝ, Pᵀ = P → P * P = P → P.trace ≤ r →
+          (P * SigmaY).trace ≤ (Ptop * SigmaY).trace ∧
+          ((1 - Ptop) * SigmaY).trace ≤ ((1 - P) * SigmaY).trace) ∧
+        (∀ S : Finset (Fin m), S.card ≤ r →
+          ∑ i ∈ S, SigmaY i i ≤ (Ptop * SigmaY).trace)) ∧
+    (∀ {m r : ℕ} (U : Matrix (Fin m) (Fin m) ℝ) (lam : Fin m → ℝ),
+      Uᵀ * U = 1 → U * Uᵀ = 1 → Antitone lam → (∀ i, 0 ≤ lam i) →
+      ∀ P : Matrix (Fin m) (Fin m) ℝ, Pᵀ = P → P * P = P → P.trace ≤ r →
+        (P * (U * Matrix.diagonal lam * Uᵀ)).trace ≤
+          ∑ i : Fin m, if i.val < r then lam i else 0) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+      (Wt Wo : ℕ → E) {τ : ℝ}, 0 ≤ τ → τ < 1 →
+      (∀ k : ℕ, Wt (k + 1) = τ • Wt k + (1 - τ) • Wo k) →
+      (∀ wStar : E, (∀ k : ℕ, Wo k = wStar) → ∀ k : ℕ,
+        ‖Wt k - wStar‖ = τ ^ k * ‖Wt 0 - wStar‖) ∧
+      (∀ δ : ℝ, 0 ≤ δ → (∀ k : ℕ, ‖Wo (k + 1) - Wo k‖ ≤ δ) → ∀ k : ℕ,
+        ‖Wt k - Wo k‖ ≤ τ ^ k * ‖Wt 0 - Wo 0‖ + δ * (1 - τ ^ k) / (1 - τ)))
+
+theorem infonce_temperature_sharpness_and_square_vs_etf_separation :
+    (∀ {K : ℕ} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E],
+      2 ≤ K → ∀ (u : Fin K → E), (∀ i, ‖u i‖ = 1) →
+      ∃ mMax : ℝ,
+        (∀ i j : Fin K, i ≠ j → ⟪u i, u j⟫ ≤ mMax) ∧
+        (∃ i₀ j₀ : Fin K, i₀ ≠ j₀ ∧ ⟪u i₀, u j₀⟫ = mMax) ∧
+        (∀ τ : ℝ, 0 < τ →
+          mMax - τ * Real.log ((K : ℝ) * ((K : ℝ) - 1)) ≤ lseUniformity u τ ∧
+          lseUniformity u τ ≤ mMax) ∧
+        Tendsto (lseUniformity u) (𝓝[>] 0) (𝓝 mMax) ∧
+        (∀ τ : ℝ, 2 ≤ τ →
+          meanPairCos u ≤ lseUniformity u τ ∧
+          lseUniformity u τ ≤ meanPairCos u + 2 / τ) ∧
+        Tendsto (lseUniformity u) atTop (𝓝 (meanPairCos u)) ∧
+        meanPairCos u = (‖∑ i : Fin K, u i‖ ^ 2 - (K : ℝ)) / ((K : ℝ) * ((K : ℝ) - 1)) ∧
+        (meanPairCos u = -(1 / ((K : ℝ) - 1)) ↔ ∑ i : Fin K, u i = 0)) ∧
+    ((∀ i : Fin 4, ‖square4 i‖ = 1) ∧
+      (∑ i : Fin 4, square4 i = 0) ∧
+      meanPairCos square4 = -(1 / 3 : ℝ) ∧
+      Tendsto (lseUniformity square4) (𝓝[>] 0) (𝓝 0) ∧
+      Tendsto (lseUniformity square4) atTop (𝓝 (-(1 / 3 : ℝ))) ∧
+      (∀ i : Fin 4, ‖tetra4 i‖ = 1) ∧
+      (∑ i : Fin 4, tetra4 i = 0) ∧
+      meanPairCos tetra4 = -(1 / 3 : ℝ) ∧
+      Tendsto (lseUniformity tetra4) (𝓝[>] 0) (𝓝 (-(1 / 3 : ℝ))) ∧
+      Tendsto (lseUniformity tetra4) atTop (𝓝 (-(1 / 3 : ℝ))) ∧
+      (∀ τ : ℝ, 0 < τ →
+        D36.uniformity square4 τ = 4 * Real.exp (-(1 / τ)) + 8 ∧
+        D36.uniformity tetra4 τ = 12 * Real.exp (-(1 / (3 * τ))) ∧
+        D36.uniformity tetra4 τ < D36.uniformity square4 τ ∧
+        infoNCE tetra4 tetra4 τ < infoNCE square4 square4 τ))
+
+theorem ssl_barlow_jepa_infonce_d41_witness :
+    (barlowLoss 1 (1 : Matrix (Fin 2) (Fin 2) ℝ) = 0 ∧
+      barlowLoss 1 (Matrix.diagonal ![1, (0 : ℝ)]) = 1 ∧
+      vicregVar 1 ![(0 : ℝ), 0] = 1 ∧
+      vicregVar 1 ![(1 : ℝ), 1] = 0 ∧
+      effectiveRank ![(1 : ℝ), 1] = 2 ∧
+      effectiveRank ![(1 : ℝ), 0] = 1 ∧
+      (let s : ℝ → ℝ := fun t => 1 / Real.sqrt (1 + 3 * Real.exp (-8 * t))
+       s 0 = 1 / 2 ∧
+       (∀ t : ℝ, HasDerivAt s (-4 * s t * (s t ^ 2 - 1)) t) ∧
+       StrictMonoOn s (Set.Ici 0) ∧
+       Tendsto s atTop (𝓝 1))) ∧
+    (((Matrix.diagonal ![(1 : ℝ), 1, 0]) * Matrix.diagonal ![9, 4, 1]).trace = 13 ∧
+      ((Matrix.diagonal ![(0 : ℝ), 1, 1]) * Matrix.diagonal ![9, 4, 1]).trace = 5 ∧
+      let Sigma2 : Matrix (Fin 2) (Fin 2) ℝ := !![5, 3; 3, 5]
+      let Peig : Matrix (Fin 2) (Fin 2) ℝ := !![1 / 2, 1 / 2; 1 / 2, 1 / 2]
+      let Pcoord : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, 0]
+      Peigᵀ = Peig ∧ Peig * Peig = Peig ∧ Peig.trace = 1 ∧
+      (Peig * Sigma2).trace = 8 ∧ (Pcoord * Sigma2).trace = 5) ∧
+    ((let Wt : ℕ → ℝ := fun k => (1 / 2 : ℝ) ^ k * 4
+      (∀ k : ℕ, Wt (k + 1) = (1 / 2 : ℝ) • Wt k + (1 - 1 / 2) • (0 : ℝ)) ∧
+      ‖Wt 3 - 0‖ = 1 / 2)) ∧
+    (D36.uniformity tetra4 1 < D36.uniformity square4 1 ∧
+      infoNCE tetra4 tetra4 1 < infoNCE square4 square4 1 ∧
+      meanPairCos square4 = meanPairCos tetra4)
 
 ```

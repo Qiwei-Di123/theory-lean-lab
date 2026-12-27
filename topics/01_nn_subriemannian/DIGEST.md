@@ -5862,3 +5862,33 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1737` 条声明（`53526` 常量）及 `A41` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（抓出 `A.IsSymm` 前提，诚实披露 Procrustes 极分解前提及 `β = 1` 一步平衡；**第 196 个 Lean 文件，下一步轮换至 `D41` [`D-8` Barlow Twins / VICReg / JEPA / InfoNCE `K = 4` 方阵与四面体分离]！**）。
 ---
+
+## 2026-12-27 · D41 验真卡片：【Level-2 深化 `D-8` · **第 197 个 Lean 文件！**】Barlow Twins / VICReg 白化与三次抗坍缩 ODE、`MAE`/`JEPA` 谱截断最优与 EMA 跟踪、`InfoNCE` 温度锐度与 `K = 4` 方阵 vs. 正四面体严格分离
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理 + 11 条引理，0 `sorry`、0 错误、仅 3 条无害 unused-simp linter 提示、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52137366316` / `commit d1a5f4a`，`3326/3326` jobs，`D41` 编译 **`21s`**，`check_integrity.py` **197** 文件通过，全部 `1752` 条声明（`53577` 常量）核验干净，`#print axioms` 全部 **15/15** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D41BarlowJEPAAndInfoNCESeparation.lean`
+
+### 一句话白话
+**把自监督学习（SSL）三大主流范式——去相关白化（Barlow Twins / VICReg）、掩码预测（MAE / JEPA + EMA）与对比学习（InfoNCE）——的防坍缩机制与几何盲区一次锁死：**
+1. **Barlow Twins / VICReg 白化与三次抗坍缩 ODE（`barlow_vicreg_whitening_and_effective_rank`）**：Barlow Twins 损失 `∑_i (1 - C_{ii})² + λ ∑_{i≠j} C_{ij}²`（`λ > 0`）的唯一全局最小值是单位阵 **`C = I`**（满秩 `d`）；VICReg 方差合页在 `C = γ² I` 归零、在 `C = 0` 严格为正（`γ - √ε > 0`），且在激活区内对每个方差方向有严格向外的斥力导数 **`-1/(2 d √(v + ε)) < 0`**；对角自相关损失 `(1 - s²)²` 的梯度流 **`ṡ = -4 s (s² - 1)`** 拥有精确 Bernoulli 闭式解 **`s(t)² = 1 / (1 + (s(0)⁻² - 1) e^{-8t})`**（`0` 是被困但极不稳定的坍缩平衡点，一切 `s(0) > 0` 全局吸引至 `1`！）；Roy–Vetterli 熵有效秩严格满足 **`1 ≤ erank(λ) ≤ d`**（取 `1` 当且仅当 rank-1 坍缩，取 `d` 当且仅当各向同性满谱）。
+2. **`MAE`/`JEPA` 线性掩码预测、Ky Fan 谱截断最优与 EMA 跟踪（`mae_jepa_masked_prediction_and_ema_tracking`）**：任意满足正规方程 `(Y - W* X) Xᵀ = 0` 的预测器享有精确勾股超额风险 **`tr((W - W*)(X Xᵀ)(W - W*)ᵀ)`**（`X Xᵀ` 可逆时唯一）；对任意对称半正定协方差 `Σ_Y`，**前 `r` 特征子空间投影 `P_top` 击败一切秩 `≤ r` 的正交投影**（当然也击败所有 `r`-坐标投影！）；在任意实赋范空间 `E` 中，非对称 EMA 目标编码器满足静态精确收缩 **`τ^k ‖W_t(0) - w*‖`** 以及在线漂移 `δ` 下的跟踪界 **`τ^k e_0 + δ (1 - τ^k)/(1 - τ)`**。
+3. **`InfoNCE` 温度极限盲区与 `K = 4` 方阵 vs. 正四面体分离（`infonce_temperature_sharpness_and_square_vs_etf_separation`）**：归一化 log-sum-exp 均匀性 `lseUniformity u τ` 在 **`τ → 0⁺`** 锁定最难负样本余弦 **`m_max`**，而在 **`τ → ∞`** 退化为平均余弦 **`(‖∑ u_i‖² - K)/(K(K-1))`**——**任何零均值配置在 `τ → ∞` 全部并列 `-1/(K-1)`！** 典型反例：`K = 4` 降维方阵 `{±e₀, ±e₁} ⊂ ℝ²` 与满秩正四面体 `Simplex ETF ⊂ ℝ³` 拥有完全相同的平均余弦 **`-1/3`**，但对**所有 `τ > 0`**，方阵在均匀性（`4 e^{-1/τ} + 8 > 12 e^{-1/(3τ)}`）和真实 `infoNCE` 损失（`2 log(1 + e^{-1/τ}) > log(1 + 3 e^{-4/(3τ)})`）上都**严格劣于**正四面体（因 `4 a³ + 8 - 12 a = 4(a - 1)²(a + 2) > 0`），且 `τ → 0⁺` 极限差距达 `0 > -1/3`！
+
+### 成立前提（与透明边界 / 诚实审阅）
+- **明确区分线性交叉相关 vs. 二次自相关梯度流**：三次 ODE `ṡ = -4 s (s² - 1)` 严格对应对角自相关损失 `(1 - s²)²` 的梯度流（线性交叉相关 `(1 - s)²` 的梯度流是线性的 `2(1 - s)`）。
+- **诚实范围边界（评 `MINOR_DIFF`）**：
+  1. VICReg 导数公式针对光滑激活分支 `γ - √(x + ε)`（在 `v < γ² - ε` 上与 `max 0` 局部重合）证明，而非直接对不可微的 `max` 求导；
+  2. 多项结果**严格强于原猜想**：给出了三次 ODE 的精确 Bernoulli 闭式解、对**全体**正交投影（不止坐标投影）的任意对称半正定 Ky Fan / Eckart–Young 最优性、带漂移 `δ` 的移动编码器 EMA 跟踪界，以及真实 `infoNCE` 损失上的严格 `K = 4` 全 `τ > 0` 分离；
+  3. 仍为线性/单步静态预测器与特征值视角，尚未涵盖非线性多层 JEPA 训练轨迹或随机增强采样过程。
+
+### 极简具体例子（`ssl_barlow_jepa_infonce_d41_witness`）
+- **Barlow / VICReg / `erank` / 三次 ODE**：`2×2` 中 `barlowLoss 1 I₂ = 0 < 1 = barlowLoss 1 diag(1, 0)`；`vicregVar 1 ![0, 0] = 1 > 0 = vicregVar 1 ![1, 1]`；`erank ![1, 1] = 2 > 1 = erank ![1, 0]`；初值 `s(0) = 1/2` 的闭式解 **`s(t) = 1 / √(1 + 3 e^{-8t})`** 严格递增并收敛到 `1`。
+- **`JEPA` 谱截断 & `EMA`**：`diag(9, 4, 1)` 前 2 模捕获 **`13`** vs 后 2 模 **`5`**；非对角 `[[5, 3], [3, 5]]` 秩 1 特征投影捕获 **`8 > 5`**（坐标投影）；`τ = 1/2, W_t(0) = 4, W_o ≡ 0` 经 3 步精确收缩至 **`1/2`**。
+- **`K = 4` 方阵 vs. 正四面体（`τ = 1`）**：两者平均余弦同为 **`-1/3`**，但 `D36.uniformity` 满足 `12 e^{-1/3} < 4 e^{-1} + 8`，且 `infoNCE` 满足 `log(1 + 3 e^{-4/3}) < 2 log(1 + e^{-1})`。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D41BarlowJEPAAndInfoNCESeparation.lean` **4 条公开主定理 + 11 条引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `barlow_vicreg_whitening_and_effective_rank`、`mae_jepa_masked_prediction_and_ema_tracking`、`infonce_temperature_sharpness_and_square_vs_etf_separation`、`ssl_barlow_jepa_infonce_d41_witness`（及 `barlow_cubic_ode_closed_form`、`infonce_temp_limits_aux` 等 11 条引理）。
+- **Kernel 公理核查**：CI 全库 `1752` 条声明（`53577` 常量）及 `D41` 全部 **15/15** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露自相关 `(1-s²)²` 与 VICReg 光滑分支说明，多项结论严格强于原声明；**第 197 个 Lean 文件，下一步轮换至 `O42` [`O-7` K-FAC 经验 Kronecker 误差、Newton 二次收敛与阻尼、Shampoo/SOAP vs. Adam 秩坍缩]！**）。
+---
