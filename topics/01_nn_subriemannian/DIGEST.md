@@ -5002,3 +5002,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**第 166 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · M34 验真卡片：【跨支柱 `M24 × M33 × A33 × O34 × D33` · 深化 `M-1 / M-4 / M-5` · **收官第 25 轮、第 167 个 Lean 文件！**】三重对数 `SwiGLU` Jacobian 进站律、`Pre-Norm` `L` 层对数进站律与第 25 轮统一证书
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**5 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3165/3165` jobs [M34 单文件 `20s`]，`check_integrity.py` **167** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M34SwiGLUPreNormLogScalingAndUnified.lean`
+
+### 一句话白话
+**收官第 25 轮（`A33 → O34 → D33 → M34`），把 `SiLU` `5/4`-Lipschitz 律、维度无关 `SwiGLU` 方向 Jacobian、`Pre-Norm` `L` 层 `1/L` 深度一致稳定性、弯曲 `RMSNorm-ε → SwiGLU` 轨迹、矩形 `Muon` 对数进站时间律与 `PAC` 泛化合成一张端到端证书：**
+1. **三重对数 `SwiGLU` Jacobian 进站律（`muon_swiglu_triple_log_entry_scaling`）**：`W_gate, W_up, W_down` 全从严格球外启动（`1/λ_* < R_*0`），只要 **`t ≥ max_{k ∈ {g,u,d}} log((R_k0 - 1/λ_k)/ε_k)/(η_k λ_k)`**，即锁死零 `√d_ff` 因子的 **`‖D_ffn t‖ ≤ (9/4)(1/λ_d + ε_d)(1/λ_g + ε_g)(1/λ_u + ε_u) ‖u‖ ‖v‖`**！
+2. **`Pre-Norm` `L` 层栈对数进站律（`muon_prenorm_stack_log_entry_scaling`）**：矩形 `W ∈ ℝ^{m×d}` 超过 `log((R₀ - 1/λ)/ε_w)/(η λ)` 步后，锁死单块界、指数深度上限 **`≤ exp(L_F (1/λ + ε_w)/√ε)`** 与 `L` 步切向量传播！
+3. **三重对数 `RMSNorm-ε → SwiGLU` 块进站律（`muon_swiglu_prenorm_triple_log_entry_scaling`）**：沿真实弯曲归一化轨迹锁死锐界 `r`、`√ε` 一致界与 `1/L` 深度上限！
+4. **第 25 轮统一证书（`unified_round25_swiglu_prenorm_certificate`）**：单条定理同时锁死 `SiLU` 全局 `5/4`-Lipschitz、`Muon SwiGLU` 维度无关 Jacobian、`Pre-Norm` `L` 层栈、弯曲 `SwiGLU Pre-Norm` 块与有限假设类 `PAC` 泛化！
+
+### 成立前提（与审阅注记）
+- 全部定理保持完全矩形与一般维度，零额外隐藏假设；量化见证在严格非定常、严格球外轨道上显式验证 `log((R - 1/λ)/ε)/(η λ) = 2 log 2 ≤ 2`。评定为 **`MATCHES`**。
+
+### 极简具体例子（`swiglu_prenorm_m34_witness`）
+- **精确对数进站门槛**：因 `e > 2 ⇒ log 2 ≤ 1`，三路权重门槛全部为 `2 log 2 ≤ 2`，故在 **`t = 2`** 恰好同时进站！
+- **核验结果**：`W_g 0 ≠ W_u 0`、`¬ SpecLe (W_g 0) 1`、`¬ SpecLe (W_d 0) 2`，同时 **`‖D_ffn 2‖ ≤ 243/16`**、**`‖D_block 2‖ ≤ 7/4`（`(7/4)^4 ≤ e³`）**、端到端 `SwiGLU Pre-Norm` **`‖D_block 2‖ ≤ 307/64`（`(1 + 243/64)^4 ≤ e^{243/16}`）**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M34SwiGLUPreNormLogScalingAndUnified.lean` **5 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_swiglu_triple_log_entry_scaling`、`muon_prenorm_stack_log_entry_scaling`、`muon_swiglu_prenorm_triple_log_entry_scaling`、`unified_round25_swiglu_prenorm_certificate`、`swiglu_prenorm_m34_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**收官第 25 轮、第 167 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
