@@ -290,7 +290,8 @@ theorem reversible_dirichlet_and_l2_mixing :
       have hL_eq : ∀ x, markovApply (lazyKernel P) f x = (f x + markovApply P f x) / 2 := by
         intro x; unfold markovApply lazyKernel
         simp_rw [mul_add, ← Finset.mul_sum, add_mul, Finset.sum_add_distrib,
-          ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+          ite_mul, one_mul, zero_mul, Finset.sum_ite_eq]
+        simp only [Finset.mem_univ, ↓reduceIte]
         ring
       have hexp : piInner π (markovApply (lazyKernel P) f) (markovApply (lazyKernel P) f) =
           (1 / 4 : ℝ) * (piInner π f f + 2 * piInner π f (markovApply P f) +
@@ -430,7 +431,7 @@ private lemma discrete_coarea {S : Type*} [Fintype S] (π : S → ℝ) (P : S �
       have himg_ne : (A.image g).Nonempty := hAne.image g
       set δ : ℝ := (A.image g).min' himg_ne
       obtain ⟨x₀, hx₀A, hx₀eq⟩ := Finset.mem_image.mp (Finset.min'_mem (A.image g) himg_ne)
-      have hδpos : 0 < δ := by rw [hx₀eq.symm]; exact (Finset.mem_filter.mp hx₀A).2
+      have hδpos : 0 < δ := lt_of_lt_of_eq (Finset.mem_filter.mp hx₀A).2 hx₀eq
       have hδle : ∀ x ∈ A, δ ≤ g x := fun x hx => Finset.min'_le _ _ (Finset.mem_image_of_mem g hx)
       have hA_eq : A = Finset.univ.filter (fun x => δ ≤ g x) := by
         ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
@@ -921,7 +922,9 @@ private lemma eq_flipCoord_of_dist_one {d : ℕ} {x y : Fin d → Bool} (h : ham
   · ext k
     by_cases hk : k = j
     · subst hk
-      have hne : x k ≠ y k := (Finset.mem_filter.mp (by rw [hj]; exact Finset.mem_singleton_self k)).2
+      have hmem : k ∈ Finset.univ.filter (fun i => x i ≠ y i) := by
+        rw [hj]; exact Finset.mem_singleton_self k
+      have hne : x k ≠ y k := (Finset.mem_filter.mp hmem).2
       simp only [flipCoord, Function.update_self]
       cases h1 : x k <;> cases h2 : y k <;> simp_all
     · have hnot : k ∉ Finset.univ.filter (fun i => x i ≠ y i) := by rw [hj]; simp [hk]
@@ -1043,6 +1046,7 @@ private lemma sum_binom_cube {d : ℕ} (f : ℕ → ℝ) :
           rw [Finset.sum_congr rfl fun S hS => by rw [(Finset.mem_filter.mp hS).2],
               Finset.sum_const, nsmul_eq_mul, hcard k hk]
 
+set_option maxHeartbeats 400000 in
 /-- **Theorem 3 (`D-11`)**: Exact `d`-hypercube lazy random walk spectral gap, Parseval `χ²`
 formula, rigorous Aldous–Diaconis `½ d log d` cutoff upper tail (`exp(e^{-c}) - 1`) and
 distinguishing-statistic lower tail (`1 - 8 e^{-c}`)! -/
@@ -1121,7 +1125,11 @@ theorem hypercube_walsh_mixing_and_cutoff :
       intro y
       rw [Function.iterate_succ_apply']
       unfold markovPush
-      simp_rw [← ih]; unfold cubeDist
+      have hrep : ∑ x : Fin d → Bool, (markovPush (cubeLazyKernel d))^[m]
+            (fun y => if y = (fun _ => false) then 1 else 0) x * cubeLazyKernel d x y =
+          ∑ x : Fin d → Bool, cubeDist d m x * cubeLazyKernel d x y :=
+        Finset.sum_congr rfl fun x _ => by rw [← ih x]
+      rw [hrep]; unfold cubeDist
       calc ∑ x : Fin d → Bool,
               ((1 / (2 : ℝ) ^ d) * ∑ S : Fin d → Bool,
                 (1 - (hammingWeight S : ℝ) / (d : ℝ)) ^ m * walshSign S x) *
@@ -1283,8 +1291,10 @@ theorem hypercube_walsh_mixing_and_cutoff :
         have heq : ∑ x : Fin d → Bool, |cubeDist d t x - 1 / (2 : ℝ) ^ d| =
             ∑ x : Fin d → Bool, (1 / (2 : ℝ) ^ d) * |cubeDist d t x / (1 / (2 : ℝ) ^ d) - 1| :=
           Finset.sum_congr rfl fun x _ => by
-            rw [← abs_of_pos (div_pos one_pos h2pos), ← abs_mul]
-            congr 1; rw [mul_sub, mul_div_cancel₀ _ (div_pos one_pos h2pos).ne', mul_one]
+            have hmul : (1 / (2 : ℝ) ^ d) * (cubeDist d t x / (1 / (2 : ℝ) ^ d) - 1) =
+                cubeDist d t x - 1 / (2 : ℝ) ^ d := by
+              rw [mul_sub, mul_div_cancel₀ _ (div_pos one_pos h2pos).ne', mul_one]
+            rw [← hmul, abs_mul, abs_of_pos (div_pos one_pos h2pos)]
         rw [heq]; ring
       rw [h2tv]
       have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
@@ -1341,7 +1351,7 @@ theorem hypercube_walsh_mixing_and_cutoff :
           have := congrFun he i; simp [ej] at this; exact this
         rw [Finset.sum_eq_single j]
         · simp
-        · intro k _ hkj; rw [if_neg (fun he => hkj (hinj he))]
+        · intro k _ hkj; rw [if_neg (fun he => hkj (hinj he.symm))]
         · intro hj'; exact absurd (Finset.mem_univ j) hj'
       · simp only [h1, ↓reduceIte]
         refine Finset.sum_eq_zero fun j _ => ?_
@@ -1385,7 +1395,7 @@ theorem hypercube_walsh_mixing_and_cutoff :
           walshSign (ej i) x * walshSign (ej j) x =
             walshSign (fun k => xor (ej i k) (ej j k)) x := fun i j x => by
         unfold walshSign; rw [← Finset.prod_mul_distrib]
-        exact Finset.prod_congr rfl fun k _ => by cases h1 : ej i k <;> cases h2 : ej j k <;> cases h3 : x k <;> norm_num
+        exact Finset.prod_congr rfl fun k _ => by cases h1 : ej i k <;> cases h2 : ej j k <;> cases h3 : x k <;> simp [h1, h2, h3]
       have hZ2 : ∑ x : Fin d → Bool, walshSign S x * Z x ^ 2 =
           ∑ i : Fin d, ∑ j : Fin d,
             if S = (fun k => xor (ej i k) (ej j k)) then (2 : ℝ) ^ d else 0 := by
@@ -1442,27 +1452,17 @@ theorem hypercube_walsh_mixing_and_cutoff :
                 have := congrArg (k ∈ ·) hSab
                 simp [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton] at this
                 exact this
-              rcases hor with ⟨hi, hj⟩ | ⟨hi, hj⟩ <;> rw [hi, hj]
-              · by_cases hka : k = a
-                · have hkb : k ≠ b := hka ▸ hab
-                  have hs : S k = true := hmem.mpr (Or.inl hka)
-                  simp [ej, hka, hkb, hs]
+              have hxoreq : xor (ej a k) (ej b k) = S k := by
+                by_cases hka : k = a
+                · subst hka; rw [hmem.mpr (Or.inl rfl)]; simp [ej, hab]
                 · by_cases hkb : k = b
-                  · have hs : S k = true := hmem.mpr (Or.inr hkb)
-                    simp [ej, hka, hkb, hs]
+                  · subst hkb; rw [hmem.mpr (Or.inr rfl)]; simp [ej, hab.symm]
                   · have hs : S k = false := Bool.eq_false_iff.mpr (fun ht => by
                       rcases hmem.mp ht with h | h <;> contradiction)
-                    simp [ej, hka, hkb, hs]
-              · by_cases hka : k = a
-                · have hkb : k ≠ b := hka ▸ hab
-                  have hs : S k = true := hmem.mpr (Or.inl hka)
-                  simp [ej, hka, hkb, hs]
-                · by_cases hkb : k = b
-                  · have hs : S k = true := hmem.mpr (Or.inr hkb)
-                    simp [ej, hka, hkb, hs]
-                  · have hs : S k = false := Bool.eq_false_iff.mpr (fun ht => by
-                      rcases hmem.mp ht with h | h <;> contradiction)
-                    simp [ej, hka, hkb, hs]
+                    rw [hs]; simp [ej, hka, hkb]
+              rcases hor with ⟨hi, hj⟩ | ⟨hi, hj⟩
+              · rw [hi, hj]; exact hxoreq.symm
+              · rw [hi, hj, Bool.xor_comm]; exact hxoreq.symm
           simp_rw [hpair]
           have hsum_ab : ∑ i : Fin d, ∑ j : Fin d,
               (if (i = a ∧ j = b) ∨ (i = b ∧ j = a) then (2 : ℝ) ^ d else 0) = 2 * (2 : ℝ) ^ d := by
@@ -1489,36 +1489,33 @@ theorem hypercube_walsh_mixing_and_cutoff :
             · apply h2; unfold hammingWeight
               have hset : Finset.univ.filter (fun k : Fin d => xor (ej i k) (ej j k) = true) =
                   {i, j} := by
-                ext k; by_cases h1 : k = i <;> by_cases h2' : k = j <;> simp [ej, h1, h2']
+                ext k
+                by_cases h1 : k = i
+                · subst h1; simp [ej, hij]
+                · by_cases h2' : k = j
+                  · subst h2'; simp [ej, hij.symm]
+                  · simp [ej, h1, h2']
               rw [hset, Finset.card_pair hij]
           simp [hne]
     have hEZ2 : ∑ x : Fin d → Bool, cubeDist d t x * Z x ^ 2 =
         (d : ℝ) + (d : ℝ) * ((d : ℝ) - 1) * (1 - 2 / (d : ℝ)) ^ t := by
       rw [hμ_exp]; simp_rw [hZ2_orth]
-      rw [show ∑ S : Fin d → Bool, (1 - (hammingWeight S : ℝ) / (d : ℝ)) ^ t *
-            (if hammingWeight S = 0 then (d : ℝ) * (2 : ℝ) ^ d
-             else if hammingWeight S = 2 then 2 * (2 : ℝ) ^ d else 0) =
-          ∑ k ∈ Finset.range (d + 1), (Nat.choose d k : ℝ) *
-            ((1 - (k : ℝ) / (d : ℝ)) ^ t *
-              (if k = 0 then (d : ℝ) * (2 : ℝ) ^ d
-               else if k = 2 then 2 * (2 : ℝ) ^ d else 0)) from
-        sum_binom_cube _]
-      have hterm02 : ∑ k ∈ Finset.range (d + 1), (Nat.choose d k : ℝ) *
-            ((1 - (k : ℝ) / (d : ℝ)) ^ t *
-              (if k = 0 then (d : ℝ) * (2 : ℝ) ^ d
-               else if k = 2 then 2 * (2 : ℝ) ^ d else 0)) =
+      let F : ℕ → ℝ := fun k => (1 - (k : ℝ) / (d : ℝ)) ^ t *
+        (if k = 0 then (d : ℝ) * (2 : ℝ) ^ d else if k = 2 then 2 * (2 : ℝ) ^ d else 0)
+      change (1 / (2 : ℝ) ^ d) * ∑ S : Fin d → Bool, F (hammingWeight S) = _
+      rw [sum_binom_cube F]
+      have hterm02 : ∑ k ∈ Finset.range (d + 1), (Nat.choose d k : ℝ) * F k =
           (d : ℝ) * (2 : ℝ) ^ d + (Nat.choose d 2 : ℝ) * (1 - 2 / (d : ℝ)) ^ t * (2 * (2 : ℝ) ^ d) := by
         rw [← Finset.sum_erase_add _ _ (Finset.mem_range.mpr (by omega : 0 < d + 1)),
             ← Finset.sum_erase_add _ _ (Finset.mem_erase.mpr ⟨by omega, Finset.mem_range.mpr (by omega : 2 < d + 1)⟩)]
-        have hz : ∑ k ∈ ((Finset.range (d + 1)).erase 0).erase 2,
-            (Nat.choose d k : ℝ) * ((1 - (k : ℝ) / (d : ℝ)) ^ t *
-              (if k = 0 then (d : ℝ) * (2 : ℝ) ^ d
-               else if k = 2 then 2 * (2 : ℝ) ^ d else 0)) = 0 :=
+        have hz : ∑ k ∈ ((Finset.range (d + 1)).erase 0).erase 2, (Nat.choose d k : ℝ) * F k = 0 :=
           Finset.sum_eq_zero fun k hk => by
             have hk2 := (Finset.mem_erase.mp hk).1
             have hk0 := (Finset.mem_erase.mp (Finset.mem_erase.mp hk).2).1
-            simp [hk0, hk2]
-        rw [hz, zero_add]; simp [mul_assoc]; ring
+            simp [F, hk0, hk2]
+        have hF0 : F 0 = (d : ℝ) * (2 : ℝ) ^ d := by simp [F]
+        have hF2 : F 2 = (1 - 2 / (d : ℝ)) ^ t * (2 * (2 : ℝ) ^ d) := by simp [F]
+        rw [hz, zero_add, hF0, hF2, Nat.choose_zero_right, Nat.cast_one, one_mul]; ring
       rw [hterm02]
       have hch2 : (Nat.choose d 2 : ℝ) * 2 = (d : ℝ) * ((d : ℝ) - 1) := by
         have h2 : ∀ n : ℕ, Nat.choose n 2 * 2 = n * (n - 1) := by
@@ -1531,7 +1528,11 @@ theorem hypercube_walsh_mixing_and_cutoff :
             | succ r => simp only [Nat.add_sub_cancel]; ring
         have hR : ((Nat.choose d 2 * 2 : ℕ) : ℝ) = ((d * (d - 1) : ℕ) : ℝ) := by exact_mod_cast h2 d
         rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_sub hd1] at hR; simpa using hR
-      field_simp [h2pos.ne']; ring
+      have hterm2 : (Nat.choose d 2 : ℝ) * (1 - 2 / (d : ℝ)) ^ t * (2 * (2 : ℝ) ^ d) =
+          (d : ℝ) * ((d : ℝ) - 1) * (1 - 2 / (d : ℝ)) ^ t * (2 : ℝ) ^ d := by
+        rw [show (Nat.choose d 2 : ℝ) * (1 - 2 / (d : ℝ)) ^ t * (2 * (2 : ℝ) ^ d) =
+            ((Nat.choose d 2 : ℝ) * 2) * (1 - 2 / (d : ℝ)) ^ t * (2 : ℝ) ^ d by ring, hch2]
+      rw [hterm2]; field_simp [h2pos.ne']
     have hEunif_Z2 : ∑ x : Fin d → Bool, unif x * Z x ^ 2 = (d : ℝ) := by
       have h0 := hZ2_orth (fun _ => false)
       have hw0 : hammingWeight (fun _ : Fin d => false) = 0 := by simp [hammingWeight]
@@ -1701,7 +1702,8 @@ theorem markov_cheeger_cutoff_d45_witness :
       markovApply (cubeLazyKernel 2) (walshSign (fun _ => true)) x = 0) := by
   refine ⟨⟨?_, ?_, by norm_num, by norm_num⟩, ⟨?_, by norm_num⟩, ?_, ?_⟩
   · intro f; unfold piVar piMean dirichlet; simp [Fin.sum_univ_two]; ring
-  · simp only [cutFlow, setMass, show ({0} : Finset (Fin 2))ᶜ = {1} by decide, Finset.sum_singleton]; norm_num
+  · have hc : ({0} : Finset (Fin 2))ᶜ = {1} := by decide
+    unfold cutFlow setMass; rw [hc]; simp; norm_num
   · intro f; unfold piVar piMean dirichlet; simp [Fin.sum_univ_two]; ring
   · have h := (hypercube_walsh_mixing_and_cutoff.2.1 2 4 (by norm_num)).2
     norm_num [Finset.sum_range_succ, Nat.choose] at h ⊢
