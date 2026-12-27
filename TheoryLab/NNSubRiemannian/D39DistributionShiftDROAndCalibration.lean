@@ -141,15 +141,17 @@ theorem spurious_shortcut_erm_vs_invariant (mc ms vc vs ρ : ℝ)
           det * (ws - wsERM) ^ 2) / (2 * (mc ^ 2 + vc)) := by
     intro wc ws
     unfold trainRisk grpRisk
+    have hdne : (mc ^ 2 + vc) * (ms ^ 2 + vs) - ρ ^ 2 * mc ^ 2 * ms ^ 2 ≠ 0 := hdet_pos.ne'
     dsimp only [wcERM, wsERM, det]
-    field_simp [hdet_pos.ne', hA_pos.ne']
     unfold spurDet
+    field_simp [hdne, hA_pos.ne']
     ring
   have hgap : ∀ wc ws : ℝ, grpRisk mc ms vc vs (-1) wc ws - grpRisk mc ms vc vs 1 wc ws =
       2 * ws * ms * (1 - wc * mc) := by
     intro wc ws; unfold grpRisk; ring
   have h1wc : 1 - wcERM * mc = vc * (ms ^ 2 + vs) / det := by
-    dsimp only [wcERM, det]; field_simp [hdet_pos.ne']; unfold spurDet; ring
+    have hdne : (mc ^ 2 + vc) * (ms ^ 2 + vs) - ρ ^ 2 * mc ^ 2 * ms ^ 2 ≠ 0 := hdet_pos.ne'
+    dsimp only [wcERM, det]; unfold spurDet; field_simp [hdne]; ring
   have hinv_risk : grpRisk mc ms vc vs 1 wcInv 0 = vc / (2 * (mc ^ 2 + vc)) := by
     unfold grpRisk; dsimp only [wcInv]; field_simp [hA_pos.ne']; ring
   have hinv_sym : grpRisk mc ms vc vs (-1) wcInv 0 = grpRisk mc ms vc vs 1 wcInv 0 := by
@@ -416,7 +418,7 @@ theorem group_dro_simplex_duality_and_worst_group {G : ℕ} (r : Fin (G + 1) →
   · refine ⟨fun g => if g = gMax then 1 else 0,
       fun g => by dsimp only; split_ifs <;> norm_num, ?_, ?_⟩
     · simp
-    · simp [← hgMax]
+    · simp [← hgMax]; rfl
   · intro q hq hsq
     have hgibbs := gibbs_kl_nonneg_and_eq_zero q qτ hq hqτ_pos hsq hqτ_sum
     have hid := hfl q hq hsq
@@ -603,12 +605,13 @@ theorem proper_scoring_calibration_brier_and_logloss
         ∑ ω ∈ Finset.univ.filter (fun ω => bin ω = k), w ω * y ω = bk k * yk k := by
       intro k
       unfold yk binAvg
+      rw [show binMass w bin k = bk k from rfl]
       by_cases h0 : bk k = 0
-      · simp only [h0, ↓reduceIte, zero_mul]
+      · rw [if_pos h0, h0, zero_mul]
         have hall : ∀ ω ∈ Finset.univ.filter (fun ω => bin ω = k), w ω = 0 :=
           (Finset.sum_eq_zero_iff_of_nonneg (fun ω _ => hw ω)).mp h0
         exact Finset.sum_eq_zero (fun ω hω => by rw [hall ω hω, zero_mul])
-      · simp only [h0, ↓reduceIte]
+      · rw [if_neg h0]
         exact (mul_div_cancel₀ _ h0).symm
     have hby_sum : ∑ k : Fin K, bk k * yk k = ybar := by
       simp_rw [← hy_sum_bin]
