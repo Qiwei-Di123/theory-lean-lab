@@ -20,11 +20,11 @@
 
 ---
 ## 项目快照（自动机器提取）
-- **仓库**：`https://github.com/Qiwei-Di123/theory-lean-lab`（分支 `auto-explore` @ `c934250`，提交时间 `2026-12-27 06:45:05 +0000`）
-- **生成时间**：`2026-12-27 06:48 UTC`
-- **Lean 4 完整性扫描**：`PASSED: 180 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **规模统计**：`180` 个 Lean 文件（`111,932` 行），机器提取公开 `theorem` **`1205`** 条、公开 `lemma` **`392`** 条
-- **各支柱分布**：`C`=6（核心地基）｜ `E`=25（线性矩阵几何，已封箱）｜ `A`=37（架构）｜ `O`=37（优化器）｜ `D`=36（长时动力学与泛化）｜ `M`=37（宏观有效理论）｜ Base=2
+- **仓库**：`https://github.com/Qiwei-Di123/theory-lean-lab`（分支 `auto-explore` @ `18bf9ab`，提交时间 `2026-12-27 06:48:42 +0000`）
+- **生成时间**：`2026-12-27 06:51 UTC`
+- **Lean 4 完整性扫描**：`PASSED: 181 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **规模统计**：`181` 个 Lean 文件（`112,204` 行），机器提取公开 `theorem` **`1209`** 条、公开 `lemma` **`392`** 条
+- **各支柱分布**：`C`=6（核心地基）｜ `E`=25（线性矩阵几何，已封箱）｜ `A`=37（架构）｜ `O`=38（优化器）｜ `D`=36（长时动力学与泛化）｜ `M`=37（宏观有效理论）｜ Base=2
 
 ---
 ## 当前框架与覆盖地图（FRAMEWORK.md 原文）
@@ -146,7 +146,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`A-8`** | `A` | Equivariant, Geometric, Graph & Multimodal Architectures | ⬜ OPEN | Group equivariance (`G`-CNN / `SE(3)` / permutation), GNN message-passing oversmoothing & WL expressivity, cross-modal contrastive / CLIP alignment geometry. |
 | **`A-9`** | `A` | Test-Time Compute, Looped / Universal Transformers & Adaptive Depth | ⬜ OPEN | Weight-tied looped transformers, Deep Equilibrium Models (DEQ) fixed-point implicit differentiation, Chain-of-Thought scratchpad expressivity amplification. |
 | **`O-6`** | `O` | SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics | ⬜ OPEN | SGD as state-dependent anisotropic diffusion, Kramers escape from sharp vs. flat minima, non-Gibbs invariant measures, linear scaling rule breakdown. |
-| **`O-7`** | `O` | Second-Order, Natural Gradient, K-FAC & Spectral Preconditioning | ⬜ OPEN | Fisher-Rao natural gradient reparametrization invariance, Gauss-Newton vs. full Hessian, K-FAC Kronecker error, full-matrix Shampoo vs. SOAP curvature alignment. |
+| **`O-7`** | `O` | Second-Order, Natural Gradient, K-FAC & Spectral Preconditioning | 🟡 PROTOTYPE | `O38` — exact Fisher-Rao pullback SPD & inverse `J⁻¹ Gθ⁻¹ J⁻ᵀ`, contravariant natural-gradient transform & pushforward reparametrization invariance, exact 1-step `G`-quadratic solve, Gauss-Newton vs. full-Hessian decomposition & PSD gap (`r = 0` exactness, non-convex saddle witness), & exact K-FAC Kronecker inverse `(A ⊗ₖ B)⁻¹ = A⁻¹ ⊗ₖ B⁻¹`. Gap: empirical `E[aaᵀ ⊗ ggᵀ] - E[aaᵀ] ⊗ E[ggᵀ]` Kronecker error, full `C²` `fderiv` pullback chain rule, finite-step curvature drift, & Shampoo/SOAP spectral alignment. |
 | **`O-8`** | `O` | RL, Post-Training & Preference Optimization Geometry | 🟡 PROTOTYPE | `O37` — exact finite-horizon & discounted Performance-Difference Lemma, exact symmetric-KL mirror policy ascent (`KL+KL = η ΔJ`), Donsker-Varadhan optimality, & exact Goodhart reward-hacking covariance/collapse dichotomy (`β = 40` vs `1/2` vs `0⁺`). Gap: off-policy importance-sampling variance blowup, multi-step PPO clipping trust-region bounds, & continuous-action policy gradient. |
 | **`O-9`** | `O` | Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization | ⬜ OPEN | Strict-saddle escape via isotropic perturbation, Local-SGD / DiLoCo communication-drift tradeoffs, asynchronous staleness stability boundaries. |
 | **`D-6`** | `D` | True Multi-Step Nonlinear Feature Learning & Circuit Formation | ⬜ OPEN | Beyond 1D/linear: coupled multi-neuron ReLU/quadratic feature emergence, XOR / sparse parity / modular-addition Fourier circuit formation & phase-transition times. |
@@ -237,7 +237,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A36`** (5 thms): A36 (`A-7` | Level-2 Frontier: Generative Flow Matching & Rectified Flow Geometry): — Conditional Flow Matchin…
 - **`A37`** (4 thms): A37 (`A-6` | Level-2 Frontier): Permutation-Invariant Attention vs. Recurrent State-Tracking Separation
 
-### Pillar 3 (`O`) — 优化器与大步长稳定（37 篇）
+### Pillar 3 (`O`) — 优化器与大步长稳定（38 篇）
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -275,6 +275,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O35`** (4 thms): O35 (`O34 × O25 × O29 × A34 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **169th Lean file!**): — `Muo…
 - **`O36`** (4 thms): O36 (`O35 × O25 × O29 × A35 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **173rd Lean file!**): — `Lay…
 - **`O37`** (5 thms): O37 (`O-8` | Level-2 Frontier: RL Policy-Gradient, Trust-Region Monotonic Improvement & Reward Hacking): — Exa…
+- **`O38`** (4 thms): O38 (`O-7` | Level-2 Frontier): Fisher-Rao Natural Gradient Invariance, Gauss-Newton vs. Hessian PSD Gap & K-F…
 
 ### Pillar 5 (`D`) — 长时动力学与泛化（36 篇）
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -357,6 +358,76 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 
 ## 最新 2 篇模块精确 Lean 定理声明抽样（完整最近 6 篇见 `packet_recent.md`）
 
+### `A37` — A37 (`A-6` | Level-2 Frontier): Permutation-Invariant Attention vs. Recurrent State-Tracking Separation
+*File*: `TheoryLab/NNSubRiemannian/A37AttentionVsRNNStateTracking.lean` (502 lines | 4 theorems, 0 lemmas, 9 defs)
+
+```lean
+theorem perm_invariant_pooling_impossibility
+    {T : ℕ} {α β γ : Type*}
+    (pool : (Fin T → α) → β) (read : β → γ)
+    (hinv : ∀ (x : Fin T → α) (π : Equiv.Perm (Fin T)), pool (x ∘ π) = pool x) :
+    (∀ (x : Fin T → α) (π : Equiv.Perm (Fin T)), read (pool (x ∘ π)) = read (pool x)) ∧
+    (∀ (hT : 2 ≤ T) (a b : α), a ≠ b →
+      ∀ (x : Fin T → α),
+        x ⟨0, by omega⟩ = a → x ⟨1, by omega⟩ = b →
+        let π := Equiv.swap (⟨0, by omega⟩ : Fin T) ⟨1, by omega⟩
+        let x' := x ∘ π
+        x' ⟨0, by omega⟩ = b ∧ x' ⟨1, by omega⟩ = a ∧
+        x ≠ x' ∧ read (pool x) = read (pool x')) ∧
+    (∀ (v : α → ℝ) (x : Fin T → α) (π : Equiv.Perm (Fin T)),
+      unifAttn v (x ∘ π) = unifAttn v x) ∧
+    (∀ (v : α → ℝ) (x y : Fin T → α) (i₀ : Fin T),
+      (∀ i : Fin T, i ≠ i₀ → x i = y i) →
+      |unifAttn v x - unifAttn v y| = |v (x i₀) - v (y i₀)| / (T : ℝ))
+
+theorem bounded_logit_soft_attention_dilution
+    {T : ℕ} (hT : 0 < T) {α : Type*}
+    (s_x s_y : Fin T → ℝ) (v : α → ℝ) (x y : Fin T → α)
+    (i₀ : Fin T) (c B M : ℝ) (hB : 0 ≤ B) (hM : 0 ≤ M)
+    (hagree_x : ∀ i : Fin T, i ≠ i₀ → x i = y i)
+    (hagree_s : ∀ i : Fin T, i ≠ i₀ → s_x i = s_y i)
+    (hsx_lo : ∀ i : Fin T, c ≤ s_x i) (hsx_hi : ∀ i : Fin T, s_x i ≤ c + B)
+    (hsy_lo : ∀ i : Fin T, c ≤ s_y i) (hsy_hi : ∀ i : Fin T, s_y i ≤ c + B)
+    (hv_bound : ∀ a : α, |v a| ≤ M) :
+    let wx := fun i => Real.exp (s_x i) / ∑ j : Fin T, Real.exp (s_x j)
+    let wy := fun i => Real.exp (s_y i) / ∑ j : Fin T, Real.exp (s_y j)
+    (∑ i : Fin T, |wx i - wy i|) ≤ 2 * (Real.exp B - 1) / (T : ℝ) ∧
+    |softmaxAttn s_x v x - softmaxAttn s_y v y| ≤ (3 * Real.exp B - 1) * M / (T : ℝ)
+
+theorem rnn_ssm_parity_zk_and_s3_state_tracking :
+    (∀ l : List Bool, parityRun l = (-1 : ℝ) ^ (l.count true) ∧ |parityRun l| = 1) ∧
+    (∀ l₁ l₂ : List Bool, parityRun (l₁ ++ l₂) = parityRun l₁ * parityRun l₂) ∧
+    (∀ (l₁ l₂ : List Bool) (b : Bool),
+      |parityRun (l₁ ++ b :: l₂) - parityRun (l₁ ++ (!b) :: l₂)| = 2) ∧
+    (∀ (k : ℕ) (l : List (ZMod k)), modRun k l = l.sum) ∧
+    (∀ (k : ℕ), modRun k (List.replicate k (1 : ZMod k)) = 0) ∧
+    (∀ l : List (Equiv.Perm (Fin 3)),
+      s3Run l = permMat (l.foldl (fun g σ => σ * g) 1)) ∧
+    (∀ l₁ l₂ : List (Equiv.Perm (Fin 3)), s3Run (l₁ ++ l₂) = s3Run l₂ * s3Run l₁) ∧
+    (s3Run [Equiv.swap 0 1, Equiv.swap 1 2] ≠ s3Run [Equiv.swap 1 2, Equiv.swap 0 1])
+
+theorem attention_vs_rnn_a37_witness :
+    let v : Bool → ℝ := fun b => if b then -1 else 1
+    let x100 : Fin 100 → Bool := fun _ => false
+    let y100 : Fin 100 → Bool := fun i => if i = 0 then true else false
+    (|unifAttn v x100 - unifAttn v y100| = 1 / 50) ∧
+    (∀ (sx sy : Fin 100 → ℝ),
+      (∀ i : Fin 100, i ≠ 0 → sx i = sy i) →
+      (∀ i : Fin 100, 0 ≤ sx i ∧ sx i ≤ 1) →
+      (∀ i : Fin 100, 0 ≤ sy i ∧ sy i ≤ 1) →
+      |softmaxAttn sx v x100 - softmaxAttn sy v y100| ≤ (3 * Real.exp 1 - 1) / 100 ∧
+      (3 * Real.exp 1 - 1) / 100 < 8 / 100) ∧
+    (|parityRun (List.replicate 100 false) - parityRun (true :: List.replicate 99 false)| = 2) ∧
+    (let s01 : Equiv.Perm (Fin 3) := Equiv.swap 0 1
+     let s12 : Equiv.Perm (Fin 3) := Equiv.swap 1 2
+     (∀ {β γ : Type*} (pool : (Fin 2 → Equiv.Perm (Fin 3)) → β) (read : β → γ),
+       (∀ (z : Fin 2 → Equiv.Perm (Fin 3)) (π : Equiv.Perm (Fin 2)), pool (z ∘ π) = pool z) →
+       read (pool ![s01, s12]) = read (pool ![s12, s01])) ∧
+     s3Run [s01, s12] 0 1 = 1 ∧
+     s3Run [s12, s01] 0 1 = 0)
+
+```
+
 ### `M37` — M37 (`M-7` | Level-2 Frontier: Information Theory, Bottleneck & Rate-Distortion): — Gaussian Rate-Distortion Reverse Water-Filling, Shannon Data-Processing Chain Rule — & Exact Inf
 *File*: `TheoryLab/NNSubRiemannian/M37RateDistortionAndIB.lean` (611 lines | 4 theorems, 0 lemmas, 7 defs)
 
@@ -416,87 +487,5 @@ theorem info_bottleneck_waterfilling_m37_witness :
     (∀ α : ℝ, 0 ≤ α → α ≠ 2 → ibLag (1 / 2) 4 α < ibLag (1 / 2) 4 2) ∧
     ibRate 2 = (1 / 2) * Real.log 3 ∧
     ibRel (1 / 2) 2 = (1 / 2) * Real.log (3 / 2)
-
-```
-
-### `D36` — D36 (`D-8` | Level-2 Frontier: Self-Supervised / Contrastive Learning & BYOL Anti-Collapse): — Hyperspherical InfoNCE Alignment-Uniformity, Simplex ETF Optimality, Dimensional-Coll
-*File*: `TheoryLab/NNSubRiemannian/D36ContrastiveETFAndBYOL.lean` (718 lines | 5 theorems, 4 lemmas, 4 defs)
-
-```lean
-theorem infonce_alignment_uniformity_and_simplex_etf {K : ℕ} (hK : 2 ≤ K) {τ : ℝ} (hτ : 0 < τ) :
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (u v : Fin K → E),
-      (∀ i, ‖u i‖ = 1) → (∀ i, ‖v i‖ = 1) →
-      infoNCE u v τ =
-        (1 / (2 * (K : ℝ) * τ)) * (∑ i : Fin K, ‖u i - v i‖ ^ 2) - 1 / τ +
-        (1 / (K : ℝ)) * ∑ i : Fin K, Real.log (∑ j : Fin K, Real.exp (⟪u j, v i⟫ / τ))) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-      (u : Fin K → E), (∀ i, ‖u i‖ = 1) →
-      let lb := (K : ℝ) * ((K : ℝ) - 1) * Real.exp (-(1 / (((K : ℝ) - 1) * τ)))
-      lb ≤ uniformity u τ ∧
-      (uniformity u τ = lb ↔ ∀ i j : Fin K, i ≠ j → ⟪u i, u j⟫ = -(1 / ((K : ℝ) - 1))) ∧
-      ((∀ i j : Fin K, i ≠ j → ⟪u i, u j⟫ = -(1 / ((K : ℝ) - 1))) →
-        (∑ i : Fin K, u i = 0) ∧
-        LinearIndependent ℝ (fun i : Fin (K - 1) => u ⟨i.val, by omega⟩)) ∧
-      (Module.finrank ℝ E < K - 1 → lb < uniformity u τ)) ∧
-    (∃ u : Fin K → EuclideanSpace ℝ (Fin K),
-      (∀ i, ‖u i‖ = 1) ∧
-      (∀ i j : Fin K, i ≠ j → ⟪u i, u j⟫ = -(1 / ((K : ℝ) - 1))) ∧
-      uniformity u τ = (K : ℝ) * ((K : ℝ) - 1) * Real.exp (-(1 / (((K : ℝ) - 1) * τ))))
-
-theorem symmetric_no_stopgrad_collapse {m d : ℕ}
-    (W₁ W₂ : ℝ → Matrix (Fin m) (Fin d) ℝ) (SigmaM : Matrix (Fin d) (Fin d) ℝ)
-    {σMin lam : ℝ}
-    (hpsd : ∀ x : Fin d → ℝ, σMin * (∑ j : Fin d, x j ^ 2) ≤ ∑ j : Fin d, ∑ k : Fin d, x j * SigmaM j k * x k)
-    (hW₁ : ∀ t i j, HasDerivAt (fun s => W₁ s i j) (-((W₁ t - W₂ t) * SigmaM) i j - lam * W₁ t i j) t)
-    (hW₂ : ∀ t i j, HasDerivAt (fun s => W₂ s i j) (((W₁ t - W₂ t) * SigmaM) i j - lam * W₂ t i j) t) :
-    (∀ t ≥ 0, frobSq (W₁ t - W₂ t) ≤ Real.exp (-2 * (2 * σMin + lam) * t) * frobSq (W₁ 0 - W₂ 0)) ∧
-    (∀ t, W₁ = W₂ →
-      frobSq (W₁ t) = Real.exp (-2 * lam * t) * frobSq (W₁ 0))
-
-theorem byol_stopgrad_noether_and_anticollapse {m d : ℕ}
-    (W : ℝ → Matrix (Fin m) (Fin d) ℝ) (P : ℝ → Matrix (Fin m) (Fin m) ℝ)
-    (SigmaM : Matrix (Fin d) (Fin d) ℝ) (hSigmaMsym : SigmaMᵀ = SigmaM)
-    (hW : ∀ (t : ℝ) (i : Fin m) (j : Fin d),
-      HasDerivAt (fun s => W s i j) (((((P t)ᵀ - (1 : Matrix (Fin m) (Fin m) ℝ)) * W t) * SigmaM) i j) t)
-    (hP : ∀ (t : ℝ) (i j : Fin m),
-      HasDerivAt (fun s => P s i j) ((((1 : Matrix (Fin m) (Fin m) ℝ) - P t) * (W t * SigmaM * (W t)ᵀ)) i j) t) :
-    (∀ t, HasDerivAt (fun s => frobSq (W s))
-      (2 * Matrix.trace (((P t)ᵀ - 1) * (W t * SigmaM * (W t)ᵀ))) t) ∧
-    (∀ t, HasDerivAt (fun s => frobSq (W s) + 2 * Matrix.trace (P s)) 0 t) ∧
-    (∀ t, frobSq (W t) + 2 * Matrix.trace (P t) = frobSq (W 0) + 2 * Matrix.trace (P 0)) ∧
-    (∀ (t : ℝ) (lamP : ℝ) {r : ℕ} (B : Matrix (Fin d) (Fin r) ℝ),
-      SigmaM = B * Bᵀ →
-      (∀ x : Fin m → ℝ, (lamP - 1) * (∑ i : Fin m, x i ^ 2) ≤
-        ∑ i : Fin m, ∑ j : Fin m, x i * (((P t)ᵀ - 1) i j) * x j) →
-      2 * (lamP - 1) * Matrix.trace (W t * SigmaM * (W t)ᵀ) ≤
-        2 * Matrix.trace (((P t)ᵀ - 1) * (W t * SigmaM * (W t)ᵀ)))
-
-theorem byol_eigenmode_anticollapse (w p : ℝ → ℝ) {σ : ℝ} (hσ : 0 < σ)
-    (hw : ∀ t, HasDerivAt w ((p t - 1) * σ * w t) t)
-    (hp : ∀ t, HasDerivAt p ((1 - p t) * σ * w t ^ 2) t) :
-    (∀ t, p t + w t ^ 2 / 2 = p 0 + w 0 ^ 2 / 2) ∧
-    (∀ t, HasDerivAt (fun s => w s ^ 2) (2 * (p t - 1) * σ * w t ^ 2) t) ∧
-    (∀ t, 1 < p t → w t ≠ 0 → 0 < 2 * (p t - 1) * σ * w t ^ 2) ∧
-    (∀ t, 1 < p 0 + w 0 ^ 2 / 2 → p t < 1 → 2 * (p 0 + w 0 ^ 2 / 2 - 1) < w t ^ 2)
-
-theorem contrastive_etf_byol_d36_witness :
-    let e2 : ℝ × ℝ → EuclideanSpace ℝ (Fin 2) := fun p =>
-      (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![p.1, p.2]
-    let uETF : Fin 3 → EuclideanSpace ℝ (Fin 2) :=
-      ![e2 (1, 0), e2 (-1 / 2, Real.sqrt 3 / 2), e2 (-1 / 2, -(Real.sqrt 3 / 2))]
-    let uCol : Fin 3 → EuclideanSpace ℝ (Fin 1) :=
-      ![(WithLp.equiv 2 (Fin 1 → ℝ)).symm ![1],
-        (WithLp.equiv 2 (Fin 1 → ℝ)).symm ![-1],
-        (WithLp.equiv 2 (Fin 1 → ℝ)).symm ![1]]
-    let SigmaM : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 1 / 2]
-    let P0 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![3 / 2, 1 / 2]
-    let W0 : Matrix (Fin 2) (Fin 2) ℝ := 1
-    (∀ i, ‖uETF i‖ = 1) ∧
-    (∀ τ : ℝ, 0 < τ → uniformity uETF τ = 6 * Real.exp (-(1 / (2 * τ)))) ∧
-    (∀ τ : ℝ, 0 < τ → 6 * Real.exp (-(1 / (2 * τ))) < uniformity uCol τ) ∧
-    frobSq W0 + 2 * Matrix.trace P0 = 6 ∧
-    2 * Matrix.trace ((P0ᵀ - 1) * (W0 * SigmaM * W0ᵀ)) = 3 / 2 ∧
-    (2 * (P0 0 0 - 1) * SigmaM 0 0 * (W0 0 0) ^ 2 = 2) ∧
-    (2 * (P0 1 1 - 1) * SigmaM 1 1 * (W0 1 1) ^ 2 = -(1 / 2))
 
 ```

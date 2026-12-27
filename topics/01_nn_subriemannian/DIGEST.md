@@ -5391,3 +5391,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（修正了口语等计数奇偶笔误，反而将均匀注意力加强至任意有界 logit 自注意力并明确复杂度边界；**第 180 个 Lean 文件里程碑、首个 `A-6` Level-2 前沿模块！**）。
 ---
+
+## 2026-12-27 · O38 验真卡片：【Level-2 新前沿 `O-7` 首战 · 二阶优化、自然梯度与 K-FAC · **第 181 个 Lean 文件！**】Fisher-Rao 重参数化不变性、Gauss-Newton vs. 全 Hessian 正定间隙与精确 Kronecker 求逆
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3057/3057` jobs [O38 单文件 `10s`]，`check_integrity.py` **181** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O38NaturalGradGaussNewtonAndKFAC.lean`
+
+### 一句话白话
+**打响 Level-2 二阶优化与谱预处理前沿（`O-7`）第一枪——用 4 条定理锁死“为什么自然梯度不怕换坐标系”、“为什么 Gauss-Newton 永远半正定而全 Hessian 会变鞍点”以及“为什么 K-FAC 能把大矩阵求逆拆成两个小矩阵求逆”：**
+1. **Fisher-Rao 自然梯度严格重参数化不变性（`fisher_natural_gradient_reparam_invariance`）**：任意可逆坐标变换 Jacobian `J` 下，拉回度量 `G_η = Jᵀ G_θ J` 保持对称严格正定，精确逆为 **`J⁻¹ G_θ⁻¹ J⁻ᵀ`**，自然梯度方向逆变变换，推回原坐标后的更新向量 **`J (-(G_η⁻¹ g_η)) = -(G_θ⁻¹ g_θ)`** **完全不随坐标系变化**；并在任意 `G`-二次损失上 **1 步直达最优解**（与条件数无关）！
+2. **Gauss-Newton vs. 全 Hessian 精确分解与 PSD 间隙（`gauss_newton_vs_full_hessian_psd_gap`）**：精确证明二次型分解 `vᵀ H v = (Jv)ᵀ H_f (Jv) + ∑ r_j vᵀ H_{f,j} v`；只要输出损失 `H_f ⪰ 0`，无论网络 `f` 多么非凸，**Gauss-Newton 恒半正定**；零残差插值点（`r = 0`）上 **`H = GN`**；非零残差时负曲率可令全 Hessian 严格负定！
+3. **K-FAC 精确 Kronecker 乘积求逆（`kfac_kronecker_inverse`）**：任意可逆 `m×m` 的 `A` 和 `n×n` 的 `B`，严格满足 **`(A⁻¹ ⊗ₖ B⁻¹)(A ⊗ₖ B) = I`** 与 **`(A ⊗ₖ B)(A⁻¹ ⊗ₖ B⁻¹) = I`**，将 `(mn)×(mn)` 求逆降为 `m×m` 与 `n×n` 两个小求逆！
+
+### 成立前提（与审阅注记）
+- **评定 `MINOR_DIFF` 的诚实说明**：定理以逐点代数 Jacobian `J` 和 Hessian 分解 `GN + R` 形式陈述（未从 `HasFDerivAt` 从头推导非线性复合函数的二阶链式法则）；K-FAC 见证给出精确 Kronecker 求逆（未显式对比无预处理的 `99/101` 收缩因子，也未界定经验近似误差 `E[aaᵀ ⊗ ggᵀ] - E[aaᵀ] ⊗ E[ggᵀ]`）。
+
+### 极简具体例子（`natural_grad_kfac_o38_witness`）
+- **各向异性换坐标（`J = diag(2, 1/2)`，`G_θ = I₂`，`g_θ = (1, 1)`）**：自然梯度推回速度稳如磐石保持 **`(-1, -1)`**，而欧氏 GD 被拉歪成 **`(-4, -1/4)`**（两轴比例畸变 **`16×`**！）。
+- **鞍点处 GN vs. 全 Hessian（`f(x, y) = xy`，`ℓ(z) = ½(z - 2)²`，`(0, 0)` 点）**：`GN = 0`（半正定），但残差 `r = -2` 带来 `H = [[0, -2], [-2, 0]]`，沿 `(1, 1)` 曲率 **`-4 < 0`**！
+- **K-FAC 求逆**：`A = diag(10, 1), B = diag(1, 10)` 精确满足 `(A⁻¹ ⊗ₖ B⁻¹)(A ⊗ₖ B) = I₄`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O38NaturalGradGaussNewtonAndKFAC.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `fisher_natural_gradient_reparam_invariance`、`gauss_newton_vs_full_hessian_psd_gap`、`kfac_kronecker_inverse`、`natural_grad_kfac_o38_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已明确标注代数形式与未覆盖的经验 Kronecker 误差；**第 181 个 Lean 文件、首个 `O-7` Level-2 前沿模块！**）。
+---

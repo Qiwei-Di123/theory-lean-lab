@@ -19,14 +19,14 @@
 
 ---
 ## 项目快照（自动机器提取）
-- **仓库**：`https://github.com/Qiwei-Di123/theory-lean-lab`（分支 `auto-explore` @ `c934250`，提交时间 `2026-12-27 06:45:05 +0000`）
-- **生成时间**：`2026-12-27 06:48 UTC`
-- **Lean 4 完整性扫描**：`PASSED: 180 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **规模统计**：`180` 个 Lean 文件（`111,932` 行），机器提取公开 `theorem` **`1205`** 条、公开 `lemma` **`392`** 条
-- **各支柱分布**：`C`=6（核心地基）｜ `E`=25（线性矩阵几何，已封箱）｜ `A`=37（架构）｜ `O`=37（优化器）｜ `D`=36（长时动力学与泛化）｜ `M`=37（宏观有效理论）｜ Base=2
+- **仓库**：`https://github.com/Qiwei-Di123/theory-lean-lab`（分支 `auto-explore` @ `18bf9ab`，提交时间 `2026-12-27 06:48:42 +0000`）
+- **生成时间**：`2026-12-27 06:51 UTC`
+- **Lean 4 完整性扫描**：`PASSED: 181 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **规模统计**：`181` 个 Lean 文件（`112,204` 行），机器提取公开 `theorem` **`1209`** 条、公开 `lemma` **`392`** 条
+- **各支柱分布**：`C`=6（核心地基）｜ `E`=25（线性矩阵几何，已封箱）｜ `A`=37（架构）｜ `O`=38（优化器）｜ `D`=36（长时动力学与泛化）｜ `M`=37（宏观有效理论）｜ Base=2
 
 ---
-## 支柱 `O` 全部 37 个模块精确 Lean 定理声明（已剥离证明体）
+## 支柱 `O` 全部 38 个模块精确 Lean 定理声明（已剥离证明体）
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -3145,5 +3145,72 @@ theorem rl_goodhart_o37_witness :
      let π2' := tiltedPolicy π2 r2 1
      klDiv π2' π2 + klDiv π2 π2' = expect π2' r2 - 1 / 2 ∧
      1 / 2 < expect π2' r2)
+
+```
+
+### `O38` — O38 (`O-7` | Level-2 Frontier): Fisher-Rao Natural Gradient Invariance, Gauss-Newton vs. Hessian PSD Gap & K-FAC
+*File*: `TheoryLab/NNSubRiemannian/O38NaturalGradGaussNewtonAndKFAC.lean` (272 lines | 4 theorems, 0 lemmas, 3 defs)
+
+```lean
+theorem fisher_natural_gradient_reparam_invariance
+    {n : ℕ} (J Jinv Gθ GθInv : Matrix (Fin n) (Fin n) ℝ)
+    (hJL : Jinv * J = 1) (hJR : J * Jinv = 1)
+    (hGL : GθInv * Gθ = 1) (hGR : Gθ * GθInv = 1)
+    (hGsym : Gθᵀ = Gθ)
+    (hGpos : ∀ v : Fin n → ℝ, v ≠ 0 → 0 < dotProduct v (Gθ *ᵥ v)) :
+    let Gη := pullbackMetric J Gθ
+    let GηInv := Jinv * GθInv * Jinvᵀ
+    Gηᵀ = Gη ∧
+    (∀ v : Fin n → ℝ, v ≠ 0 → 0 < dotProduct v (Gη *ᵥ v)) ∧
+    GηInv * Gη = 1 ∧
+    Gη * GηInv = 1 ∧
+    (∀ gθ : Fin n → ℝ,
+      -(GηInv *ᵥ (Jᵀ *ᵥ gθ)) = Jinv *ᵥ (-(GθInv *ᵥ gθ)) ∧
+      J *ᵥ (-(GηInv *ᵥ (Jᵀ *ᵥ gθ))) = -(GθInv *ᵥ gθ)) ∧
+    (∀ (θ θStar : Fin n → ℝ),
+      θ - GθInv *ᵥ (Gθ *ᵥ (θ - θStar)) = θStar)
+
+theorem gauss_newton_vs_full_hessian_psd_gap
+    {k n : ℕ} (J : Matrix (Fin k) (Fin n) ℝ) (Hf : Matrix (Fin k) (Fin k) ℝ)
+    (r : Fin k → ℝ) (Hfk : Fin k → Matrix (Fin n) (Fin n) ℝ) :
+    let GN := gaussNewton J Hf
+    let R := resCurvature r Hfk
+    let H := GN + R
+    (∀ v : Fin n → ℝ,
+      dotProduct v (H *ᵥ v) = dotProduct (J *ᵥ v) (Hf *ᵥ (J *ᵥ v)) +
+        ∑ j : Fin k, r j * dotProduct v (Hfk j *ᵥ v)) ∧
+    ((∀ u : Fin k → ℝ, 0 ≤ dotProduct u (Hf *ᵥ u)) →
+      ∀ v : Fin n → ℝ, 0 ≤ dotProduct v (GN *ᵥ v)) ∧
+    (r = 0 → H = GN) ∧
+    (∀ v : Fin n → ℝ,
+      dotProduct (J *ᵥ v) (Hf *ᵥ (J *ᵥ v)) + ∑ j : Fin k, r j * dotProduct v (Hfk j *ᵥ v) < 0 →
+      dotProduct v (H *ᵥ v) < 0)
+
+theorem kfac_kronecker_inverse
+    {m n : ℕ} (A Ainv : Matrix (Fin m) (Fin m) ℝ) (B Binv : Matrix (Fin n) (Fin n) ℝ)
+    (hAL : Ainv * A = 1) (hAR : A * Ainv = 1)
+    (hBL : Binv * B = 1) (hBR : B * Binv = 1) :
+    (Ainv ⊗ₖ Binv) * (A ⊗ₖ B) = 1 ∧
+    (A ⊗ₖ B) * (Ainv ⊗ₖ Binv) = 1
+
+theorem natural_grad_kfac_o38_witness :
+    let J : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 1 / 2]
+    let Jinv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 2, 2]
+    let Gθ : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let gθ : Fin 2 → ℝ := ![1, 1]
+    (J *ᵥ -((Jinv * Gθ * Jinvᵀ) *ᵥ (Jᵀ *ᵥ gθ)) = ![-1, -1] ∧
+     -(J *ᵥ (Jᵀ *ᵥ gθ)) = ![-4, -(1 / 4)]) ∧
+    (let Jf : Matrix (Fin 1) (Fin 2) ℝ := 0
+     let Hf : Matrix (Fin 1) (Fin 1) ℝ := 1
+     let r : Fin 1 → ℝ := ![-2]
+     let Hfk : Fin 1 → Matrix (Fin 2) (Fin 2) ℝ := fun _ => ![![0, 1], ![1, 0]]
+     let v : Fin 2 → ℝ := ![1, 1]
+     dotProduct v (gaussNewton Jf Hf *ᵥ v) = 0 ∧
+     dotProduct v ((gaussNewton Jf Hf + resCurvature r Hfk) *ᵥ v) = -4) ∧
+    (let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![10, 1]
+     let Ainv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 10, 1]
+     let B : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 10]
+     let Binv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 1 / 10]
+     (Ainv ⊗ₖ Binv) * (A ⊗ₖ B) = 1 ∧ (A ⊗ₖ B) * (Ainv ⊗ₖ Binv) = 1)
 
 ```

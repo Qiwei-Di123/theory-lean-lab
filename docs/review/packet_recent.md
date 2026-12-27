@@ -19,14 +19,86 @@
 
 ---
 ## 项目快照（自动机器提取）
-- **仓库**：`https://github.com/Qiwei-Di123/theory-lean-lab`（分支 `auto-explore` @ `c934250`，提交时间 `2026-12-27 06:45:05 +0000`）
-- **生成时间**：`2026-12-27 06:48 UTC`
-- **Lean 4 完整性扫描**：`PASSED: 180 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **规模统计**：`180` 个 Lean 文件（`111,932` 行），机器提取公开 `theorem` **`1205`** 条、公开 `lemma` **`392`** 条
-- **各支柱分布**：`C`=6（核心地基）｜ `E`=25（线性矩阵几何，已封箱）｜ `A`=37（架构）｜ `O`=37（优化器）｜ `D`=36（长时动力学与泛化）｜ `M`=37（宏观有效理论）｜ Base=2
+- **仓库**：`https://github.com/Qiwei-Di123/theory-lean-lab`（分支 `auto-explore` @ `18bf9ab`，提交时间 `2026-12-27 06:48:42 +0000`）
+- **生成时间**：`2026-12-27 06:51 UTC`
+- **Lean 4 完整性扫描**：`PASSED: 181 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **规模统计**：`181` 个 Lean 文件（`112,204` 行），机器提取公开 `theorem` **`1209`** 条、公开 `lemma` **`392`** 条
+- **各支柱分布**：`C`=6（核心地基）｜ `E`=25（线性矩阵几何，已封箱）｜ `A`=37（架构）｜ `O`=38（优化器）｜ `D`=36（长时动力学与泛化）｜ `M`=37（宏观有效理论）｜ Base=2
 
 ---
 ## 最近 6 篇模块精确 Lean 定理声明（按提交时间从新到旧，已剥离证明体）
+
+### `A37` — A37 (`A-6` | Level-2 Frontier): Permutation-Invariant Attention vs. Recurrent State-Tracking Separation
+*File*: `TheoryLab/NNSubRiemannian/A37AttentionVsRNNStateTracking.lean` (502 lines | 4 theorems, 0 lemmas, 9 defs)
+
+**Definitions**: `unifAttn`, `softmaxAttn`, `parityStep`, `parityFrom`, `parityRun`, `modRun`, `permMat`, `s3From`, `s3Run`
+
+```lean
+theorem perm_invariant_pooling_impossibility
+    {T : ℕ} {α β γ : Type*}
+    (pool : (Fin T → α) → β) (read : β → γ)
+    (hinv : ∀ (x : Fin T → α) (π : Equiv.Perm (Fin T)), pool (x ∘ π) = pool x) :
+    (∀ (x : Fin T → α) (π : Equiv.Perm (Fin T)), read (pool (x ∘ π)) = read (pool x)) ∧
+    (∀ (hT : 2 ≤ T) (a b : α), a ≠ b →
+      ∀ (x : Fin T → α),
+        x ⟨0, by omega⟩ = a → x ⟨1, by omega⟩ = b →
+        let π := Equiv.swap (⟨0, by omega⟩ : Fin T) ⟨1, by omega⟩
+        let x' := x ∘ π
+        x' ⟨0, by omega⟩ = b ∧ x' ⟨1, by omega⟩ = a ∧
+        x ≠ x' ∧ read (pool x) = read (pool x')) ∧
+    (∀ (v : α → ℝ) (x : Fin T → α) (π : Equiv.Perm (Fin T)),
+      unifAttn v (x ∘ π) = unifAttn v x) ∧
+    (∀ (v : α → ℝ) (x y : Fin T → α) (i₀ : Fin T),
+      (∀ i : Fin T, i ≠ i₀ → x i = y i) →
+      |unifAttn v x - unifAttn v y| = |v (x i₀) - v (y i₀)| / (T : ℝ))
+
+theorem bounded_logit_soft_attention_dilution
+    {T : ℕ} (hT : 0 < T) {α : Type*}
+    (s_x s_y : Fin T → ℝ) (v : α → ℝ) (x y : Fin T → α)
+    (i₀ : Fin T) (c B M : ℝ) (hB : 0 ≤ B) (hM : 0 ≤ M)
+    (hagree_x : ∀ i : Fin T, i ≠ i₀ → x i = y i)
+    (hagree_s : ∀ i : Fin T, i ≠ i₀ → s_x i = s_y i)
+    (hsx_lo : ∀ i : Fin T, c ≤ s_x i) (hsx_hi : ∀ i : Fin T, s_x i ≤ c + B)
+    (hsy_lo : ∀ i : Fin T, c ≤ s_y i) (hsy_hi : ∀ i : Fin T, s_y i ≤ c + B)
+    (hv_bound : ∀ a : α, |v a| ≤ M) :
+    let wx := fun i => Real.exp (s_x i) / ∑ j : Fin T, Real.exp (s_x j)
+    let wy := fun i => Real.exp (s_y i) / ∑ j : Fin T, Real.exp (s_y j)
+    (∑ i : Fin T, |wx i - wy i|) ≤ 2 * (Real.exp B - 1) / (T : ℝ) ∧
+    |softmaxAttn s_x v x - softmaxAttn s_y v y| ≤ (3 * Real.exp B - 1) * M / (T : ℝ)
+
+theorem rnn_ssm_parity_zk_and_s3_state_tracking :
+    (∀ l : List Bool, parityRun l = (-1 : ℝ) ^ (l.count true) ∧ |parityRun l| = 1) ∧
+    (∀ l₁ l₂ : List Bool, parityRun (l₁ ++ l₂) = parityRun l₁ * parityRun l₂) ∧
+    (∀ (l₁ l₂ : List Bool) (b : Bool),
+      |parityRun (l₁ ++ b :: l₂) - parityRun (l₁ ++ (!b) :: l₂)| = 2) ∧
+    (∀ (k : ℕ) (l : List (ZMod k)), modRun k l = l.sum) ∧
+    (∀ (k : ℕ), modRun k (List.replicate k (1 : ZMod k)) = 0) ∧
+    (∀ l : List (Equiv.Perm (Fin 3)),
+      s3Run l = permMat (l.foldl (fun g σ => σ * g) 1)) ∧
+    (∀ l₁ l₂ : List (Equiv.Perm (Fin 3)), s3Run (l₁ ++ l₂) = s3Run l₂ * s3Run l₁) ∧
+    (s3Run [Equiv.swap 0 1, Equiv.swap 1 2] ≠ s3Run [Equiv.swap 1 2, Equiv.swap 0 1])
+
+theorem attention_vs_rnn_a37_witness :
+    let v : Bool → ℝ := fun b => if b then -1 else 1
+    let x100 : Fin 100 → Bool := fun _ => false
+    let y100 : Fin 100 → Bool := fun i => if i = 0 then true else false
+    (|unifAttn v x100 - unifAttn v y100| = 1 / 50) ∧
+    (∀ (sx sy : Fin 100 → ℝ),
+      (∀ i : Fin 100, i ≠ 0 → sx i = sy i) →
+      (∀ i : Fin 100, 0 ≤ sx i ∧ sx i ≤ 1) →
+      (∀ i : Fin 100, 0 ≤ sy i ∧ sy i ≤ 1) →
+      |softmaxAttn sx v x100 - softmaxAttn sy v y100| ≤ (3 * Real.exp 1 - 1) / 100 ∧
+      (3 * Real.exp 1 - 1) / 100 < 8 / 100) ∧
+    (|parityRun (List.replicate 100 false) - parityRun (true :: List.replicate 99 false)| = 2) ∧
+    (let s01 : Equiv.Perm (Fin 3) := Equiv.swap 0 1
+     let s12 : Equiv.Perm (Fin 3) := Equiv.swap 1 2
+     (∀ {β γ : Type*} (pool : (Fin 2 → Equiv.Perm (Fin 3)) → β) (read : β → γ),
+       (∀ (z : Fin 2 → Equiv.Perm (Fin 3)) (π : Equiv.Perm (Fin 2)), pool (z ∘ π) = pool z) →
+       read (pool ![s01, s12]) = read (pool ![s12, s01])) ∧
+     s3Run [s01, s12] 0 1 = 1 ∧
+     s3Run [s12, s01] 0 1 = 0)
+
+```
 
 ### `M37` — M37 (`M-7` | Level-2 Frontier: Information Theory, Bottleneck & Rate-Distortion): — Gaussian Rate-Distortion Reverse Water-Filling, Shannon Data-Processing Chain Rule — & Exact Inf
 *File*: `TheoryLab/NNSubRiemannian/M37RateDistortionAndIB.lean` (611 lines | 4 theorems, 0 lemmas, 7 defs)
@@ -452,115 +524,5 @@ theorem spiked_rmt_bbp_m36_witness :
     mpCompanion 1 (9 / 2) = 1 / 3 ∧
     mpStieltjes 1 (9 / 2) = 1 / 3 ∧
     bbpOverlap 1 2 = 1 / 2
-
-```
-
-### `D35` — D35 (`D34 × D24 × O36 × A35` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **174th Lean file!**): — Exponential-Rate `LayerNorm-ε → Muon` Shift Annihilation, `QuickGELU(β)`-`MLP` L
-*File*: `TheoryLab/NNSubRiemannian/D35MuonLayerNormQuickGELUExp.lean` (361 lines | 4 theorems, 0 lemmas, 0 defs)
-
-```lean
-theorem muon_layernorm_linear_exp_rate {m d : ℕ}
-    (W U : ℕ → Matrix (Fin m) (Fin d) ℝ)
-    {η lam R₀ ε : ℝ}
-    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
-    (hW0 : SpecLe (W 0) R₀) (hR₀ : 1 / lam ≤ R₀) (hU : ∀ t, SpecLe (U t) 1)
-    (hstep : ∀ t, W (t + 1) = (1 - η * lam) • W t + η • U t)
-    (hd : 1 ≤ d) (hε : 0 < ε) (x v : EuclideanSpace ℝ (Fin d)) :
-    let B : ℕ → ℝ := fun t => 1 / lam + Real.exp (-((t : ℝ) * (η * lam))) * (R₀ - 1 / lam)
-    let xc := meanCenter35 x
-    let vc := meanCenter35 v
-    let rc := Real.sqrt (‖xc‖ ^ 2 + ε)
-    let Dln := rc⁻¹ • (vc - ((rc ^ 2)⁻¹ * inner ℝ xc vc) • xc)
-    let Dlin : ℕ → EuclideanSpace ℝ (Fin m) := fun t => rectMatToEuclLin (W t) Dln
-    (∀ t : ℕ, SpecLe (W t) (B t)) ∧
-    (∀ t : ℕ,
-      HasDerivAt (fun τ : ℝ => rectMatToEuclLin (W t) (layerNormEps35 ε (x + τ • v))) (Dlin t) 0) ∧
-    (∀ c : ℝ, v = c • onesVec35 d → ∀ t : ℕ, Dlin t = 0) ∧
-    (∀ t : ℕ, ‖Dlin t‖ ≤ B t * ‖v‖ / rc) ∧
-    (∀ t : ℕ, ‖Dlin t‖ ≤ B t * ‖v‖ / Real.sqrt ε) ∧
-    (∀ t : ℕ, ∀ ε_w : ℝ, 0 < ε_w →
-      R₀ - 1 / lam ≤ ε_w * Real.exp ((t : ℝ) * (η * lam)) →
-      ‖Dlin t‖ ≤ (1 / lam + ε_w) * ‖v‖ / Real.sqrt ε)
-
-theorem muon_quickgelu_mlp_exp_rate {d d_ff : ℕ}
-    (W_1 U_1 : ℕ → Matrix (Fin d_ff) (Fin d) ℝ)
-    (W_2 U_2 : ℕ → Matrix (Fin d) (Fin d_ff) ℝ)
-    {η_1 lam_1 R_10 η_2 lam_2 R_20 β : ℝ}
-    (hη_1 : 0 < η_1) (hlam_1 : 0 < lam_1) (hηlam_1 : η_1 * lam_1 ≤ 1)
-    (hW10 : SpecLe (W_1 0) R_10) (hR10 : 1 / lam_1 ≤ R_10) (hU1 : ∀ t, SpecLe (U_1 t) 1)
-    (hstep1 : ∀ t, W_1 (t + 1) = (1 - η_1 * lam_1) • W_1 t + η_1 • U_1 t)
-    (hη_2 : 0 < η_2) (hlam_2 : 0 < lam_2) (hηlam_2 : η_2 * lam_2 ≤ 1)
-    (hW20 : SpecLe (W_2 0) R_20) (hR20 : 1 / lam_2 ≤ R_20) (hU2 : ∀ t, SpecLe (U_2 t) 1)
-    (hstep2 : ∀ t, W_2 (t + 1) = (1 - η_2 * lam_2) • W_2 t + η_2 • U_2 t)
-    (hβ : 0 < β) :
-    let e := (WithLp.equiv 2 (Fin d_ff → ℝ)).symm
-    let B_1 : ℕ → ℝ := fun t => 1 / lam_1 + Real.exp (-((t : ℝ) * (η_1 * lam_1))) * (R_10 - 1 / lam_1)
-    let B_2 : ℕ → ℝ := fun t => 1 / lam_2 + Real.exp (-((t : ℝ) * (η_2 * lam_2))) * (R_20 - 1 / lam_2)
-    let mlpQG : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) :=
-      fun t x => rectMatToEuclLin (W_2 t)
-        (e fun k => quickGelu35 β (rectMatToEuclLin (W_1 t) x k))
-    let mlpReLU : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) :=
-      fun t x => rectMatToEuclLin (W_2 t)
-        (e fun k => max (rectMatToEuclLin (W_1 t) x k) 0)
-    (∀ t : ℕ, SpecLe (W_1 t) (B_1 t) ∧ SpecLe (W_2 t) (B_2 t)) ∧
-    (∀ t : ℕ, ∀ x y : EuclideanSpace ℝ (Fin d),
-      ‖mlpQG t x - mlpQG t y‖ ≤ (5 / 4) * B_1 t * B_2 t * ‖x - y‖) ∧
-    (∀ t : ℕ, ∀ x : EuclideanSpace ℝ (Fin d),
-      ‖mlpQG t x - mlpReLU t x‖ ≤ B_2 t * Real.sqrt (d_ff : ℝ) / β) ∧
-    (∀ t : ℕ, ∀ ε_1 ε_2 : ℝ, 0 < ε_1 → 0 < ε_2 →
-      R_10 - 1 / lam_1 ≤ ε_1 * Real.exp ((t : ℝ) * (η_1 * lam_1)) →
-      R_20 - 1 / lam_2 ≤ ε_2 * Real.exp ((t : ℝ) * (η_2 * lam_2)) →
-      (∀ x y, ‖mlpQG t x - mlpQG t y‖ ≤ (5 / 4) * (1 / lam_1 + ε_1) * (1 / lam_2 + ε_2) * ‖x - y‖) ∧
-      (∀ x, ‖mlpQG t x - mlpReLU t x‖ ≤ (1 / lam_2 + ε_2) * Real.sqrt (d_ff : ℝ) / β))
-
-theorem muon_alibi_swa_slope_exp_rate {T d d_v : ℕ} (W : ℕ) (i : Fin T)
-    (W_V U_V : ℕ → Matrix (Fin d_v) (Fin d) ℝ)
-    {η_v lam_v R_v0 R_x : ℝ}
-    (hη_v : 0 < η_v) (hlam_v : 0 < lam_v) (hηlam_v : η_v * lam_v ≤ 1)
-    (hWV0 : SpecLe (W_V 0) R_v0) (hRv0 : 1 / lam_v ≤ R_v0) (hUV : ∀ t, SpecLe (U_V t) 1)
-    (hstepV : ∀ t, W_V (t + 1) = (1 - η_v * lam_v) • W_V t + η_v • U_V t)
-    (pos z₀ : Fin T → ℝ) (m δ_m : ℝ)
-    (x : Fin T → EuclideanSpace ℝ (Fin d))
-    (hpos : ∀ j ∈ swaWin W i, 0 ≤ pos i - pos j ∧ pos i - pos j ≤ (W : ℝ))
-    (hx : ∀ j ∈ swaWin W i, ‖x j‖ ≤ R_x) :
-    let Win := swaWin W i
-    let B_v : ℕ → ℝ := fun t => 1 / lam_v + Real.exp (-((t : ℝ) * (η_v * lam_v))) * (R_v0 - 1 / lam_v)
-    let z_m : Fin T → ℝ := fun j => z₀ j - m * (pos i - pos j)
-    let u : Fin T → ℝ := fun j => -(δ_m * (pos i - pos j))
-    let p : Fin T → ℝ := swaCausalSmax W z_m i
-    let μ : ℝ := ∑ j ∈ Win, p j * u j
-    let V : ℕ → Fin T → EuclideanSpace ℝ (Fin d_v) := fun t j => rectMatToEuclLin (W_V t) (x j)
-    let Dout : ℕ → EuclideanSpace ℝ (Fin d_v) := fun t => ∑ j ∈ Win, (p j * (u j - μ)) • V t j
-    (∀ t : ℕ, SpecLe (W_V t) (B_v t)) ∧
-    (∀ t : ℕ,
-      ‖Dout t‖ ≤ (R_x * B_v t * (W : ℝ) * Real.sqrt ((min T (W + 1) : ℕ) : ℝ) / Real.sqrt 2) * |δ_m|) ∧
-    (∀ t : ℕ, ∀ ε_v : ℝ, 0 < ε_v →
-      R_v0 - 1 / lam_v ≤ ε_v * Real.exp ((t : ℝ) * (η_v * lam_v)) →
-      ‖Dout t‖ ≤ (R_x * (1 / lam_v + ε_v) * (W : ℝ) *
-        Real.sqrt ((min T (W + 1) : ℕ) : ℝ) / Real.sqrt 2) * |δ_m|)
-
-theorem muon_ln_qg_alibi_d35_witness :
-    let e2 := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
-    let e3 := (WithLp.equiv 2 (Fin 3 → ℝ)).symm
-    let W1 : ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun t => (1 + (1 / 2 : ℝ) ^ t) • rectEmbed32D35
-    let W2 : ℕ → Matrix (Fin 2) (Fin 3) ℝ := fun t => (2 + 2 * (1 / 2 : ℝ) ^ t) • rectProj23D35
-    (¬ SpecLe (W1 0) 1 ∧ ¬ SpecLe (W2 0) 2) ∧
-    (∀ x y : EuclideanSpace ℝ (Fin 2),
-      ‖rectMatToEuclLin (W2 2) (e3 fun k => quickGelu35 (17 / 10) (rectMatToEuclLin (W1 2) x k)) -
-        rectMatToEuclLin (W2 2) (e3 fun k => quickGelu35 (17 / 10) (rectMatToEuclLin (W1 2) y k))‖ ≤
-        (45 / 8) * ‖x - y‖ ∧
-      ‖rectMatToEuclLin (W2 2) (e3 fun k => quickGelu35 (17 / 10) (rectMatToEuclLin (W1 2) x k)) -
-        rectMatToEuclLin (W2 2) (e3 fun k => max (rectMatToEuclLin (W1 2) x k) 0)‖ ≤
-        (30 / 17) * Real.sqrt 3) ∧
-    (let WV : ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun t => (2 + 2 * (1 / 2 : ℝ) ^ t) • rectEmbed32D35
-     let pos : Fin 5 → ℝ := ![0, 1, 2, 3, 4]
-     let z₀ : Fin 5 → ℝ := fun _ => 0
-     let x : Fin 5 → EuclideanSpace ℝ (Fin 2) := fun _ => e2 ![1, 0]
-     let Win := swaWin (T := 5) 1 3
-     let z_m : Fin 5 → ℝ := fun j => z₀ j - (1 / 2) * (pos 3 - pos j)
-     let u : Fin 5 → ℝ := fun j => -((1 : ℝ) * (pos 3 - pos j))
-     let p := swaCausalSmax 1 z_m 3
-     let μ := ∑ j ∈ Win, p j * u j
-     ‖∑ j ∈ Win, (p j * (u j - μ)) • rectMatToEuclLin (WV 2) (x j)‖ ≤ 3)
 
 ```

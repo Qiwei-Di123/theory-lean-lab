@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "c934250",
-  "commit_date": "2026-12-27 06:45:05 +0000",
-  "generated_at": "2026-12-27 06:48 UTC",
+  "commit_sha": "18bf9ab",
+  "commit_date": "2026-12-27 06:48:42 +0000",
+  "generated_at": "2026-12-27 06:51 UTC",
   "integrity_passed": true,
-  "total_lean_files": 180,
-  "total_lines": 111932,
-  "total_theorems": 1205,
+  "total_lean_files": 181,
+  "total_lines": 112204,
+  "total_theorems": 1209,
   "total_lemmas": 392,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 37,
-    "O": 37,
+    "O": 38,
     "D": 36,
     "M": 37
   },
   "recent_modules": [
+    {
+      "id": "A37",
+      "title": "A37 (`A-6` | Level-2 Frontier): Permutation-Invariant Attention vs. Recurrent State-Tracking Separation",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/A37AttentionVsRNNStateTracking.lean"
+    },
     {
       "id": "M37",
       "title": "M37 (`M-7` | Level-2 Frontier: Information Theory, Bottleneck & Rate-Distortion): — Gaussian Rate-Distortion Reverse Water-Filling, Shannon Data-Processing Chain Rule — & Exact Inf",
@@ -71,26 +77,20 @@
       "title": "M35 (`M24 × M34 × A34 × O35 × D34` | Deepens `M-1`, `M-4`, `M-5` — **closes Round 26, 171st Lean file!**): — Dual- & Triple-Log `QK-Norm + RoPE + SWA` Entry Scaling, `NTK-Aware` `R",
       "theorems": 5,
       "file": "TheoryLab/NNSubRiemannian/M35QKNormRoPELogScalingAndUnified.lean"
-    },
-    {
-      "id": "D34",
-      "title": "D34 (`D33 × D24 × O35 × A34` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **170th Lean file milestone!**): — Exponential-Rate `Muon` `QK-Norm` Score Sensitivity, Triple-Ball `QK-N",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/D34MuonQKNormRoPESWAExp.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 60.5,
-      "est_tokens": 17981
+      "size_kb": 59.7,
+      "est_tokens": 17768
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 34.4,
-      "est_tokens": 9529
+      "size_kb": 31.6,
+      "est_tokens": 8731
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,8 +101,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 185.3,
-      "est_tokens": 52908
+      "size_kb": 188.5,
+      "est_tokens": 53846
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 984.7,
-      "est_tokens": 285268
+      "size_kb": 987.9,
+      "est_tokens": 286206
     }
   }
 }
