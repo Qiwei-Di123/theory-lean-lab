@@ -158,3 +158,4 @@ import TheoryLab.NNSubRiemannian.A30CEFisherSWAAndGQAStack
 import TheoryLab.NNSubRiemannian.O31MuonZLossHessianAndSWAStack
 import TheoryLab.NNSubRiemannian.D30MuonZLossConvexifyAndSWAEntry
 import TheoryLab.NNSubRiemannian.M31ConvexifyLogSWAScalingAndUnified
+import TheoryLab.NNSubRiemannian.A31SWAScoreJacobianAndTempFisher

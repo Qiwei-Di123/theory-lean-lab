@@ -4701,3 +4701,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**收官第 22 轮、第 155 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · A31 验真卡片：【跨支柱 `A30 × O31 × A29 × A26 × A24` · 深化 `A-1 / A-4 / A-5` · **开启第 23 轮、第 156 个 Lean 文件！**】`SWA` 注意力打分→输出精确 Jacobian（`B_v / √2` Popoviciu 锐界与过期/未来双屏蔽）与逆温度 `β²` Fisher–Hessian 尖锐度缩放
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开引理/定理，0 `sorry`、0 错误、1 条无害 `unnecessarySeqFocus` 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3152/3152` jobs [A31 单文件 `16s`]，`check_integrity.py` **156** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A31SWAScoreJacobianAndTempFisher.lean`
+
+### 一句话白话
+**开启第 23 轮（`A31 → O32 → D31 → M32`），把“滑窗注意力的打分敏感度”和“温度缩放下的损失曲率放大”同时算成带精确等号的硬定理：**
+1. **`SWA` 打分→输出精确 Jacobian 与锐利 Lipschitz 常数 `B_v / √2`（`A30 × A24`）**：在滑窗 `Win = [i - W, i]` 内对打分做 `z + s u` 方向微扰时，输出的一阶导数恰好是协方差 **`D = ∑_{j ∈ Win} p_j (u_j - μ) • V_j = ∑_{j ∈ Win} p_j (u_j - μ) • (V_j - y)`**；加常数平移方向零变化，过期与未来位置扰动逐项完全屏蔽；再由 Cauchy–Schwarz + Popoviciu 直接锁死 **`‖D‖ ≤ B_v √(Var_p(u)) ≤ (B_v / √2) ‖u_{Win}‖₂`**（常数 `1/√2` 完全紧，无法再压小）！
+2. **逆温度 `β²` 交叉熵 Fisher–Hessian 与 `Z-Loss` 曲率缩放（`A30 × O31 × A29`）**：给 logits 乘上逆温度 `β > 0` 后，`ceLoss p_tgt (β (z + s v))` 的精确二阶导数是 **`β² · ceFisherQuad (β z) v ∈ [0, (β² / 2) ‖v‖₂²]`**；`Z-Loss` 平移曲率同步按 **`2 α_z β²`** 放大；合并后的 **`CE + Z-Loss` Hessian 整体齐次放大 `β²` 倍**，因此全局半正定（PSD）判据仍是无 `β²` 因子的 **`2 α_z |lse(β z)| ≤ 1`**（甚至只需 `1 + 2 α_z lse(β z) ≥ 0`）！
+
+### 成立前提（与审阅注记）
+- `swa_attn_score_jacobian_and_lipschitz` 仅要求窗口内 `‖V j‖ ≤ B_v`（`0 ≤ B_v` 由 `i ∈ Win` 自动推出，无需额外假设），且**额外证出**对任意 `t ∈ ℝ` 的逐点方向导数；
+- `temp_ce_fisher_and_zloss_scaling` 仅要求 `V ≥ 1, β > 0, α_z > 0, ∑ p_tgt = 1`，无任何隐藏前提。评定为 **`MATCHES`**。
+
+### 极简具体例子（`swa_jac_temp_fisher_a31_witness`）
+- **`SWA` Jacobian 锐界紧性 + 双屏蔽（`T = 4, W = 1, i = 2, z = (0,0,0,0), u = (999, 1, -1, 999), V = ((999,999), (1,0), (-1,0), (999,999))`）**：窗口外 `999` 全部归零，精确算出 **`D = (1, 0)`**，**`‖D‖ = 1 = (1/√2) · √(1² + (-1)²)`** 精准取等！
+- **逆温度尖锐度放大（`V = 2, β = 2, z = (0,0), v = (1,-1)`）**：精确得出 **`4 = (2² / 2) · 2`**（曲率随 `β` 平方暴涨 4 倍）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A31SWAScoreJacobianAndTempFisher.lean` **4 条公开引理/定理**，0 `sorry`、0 错误、1 条无害 `unnecessarySeqFocus` 警告（第 477 行）、0 自定义公理）：
+  - `hasDerivAt_swaCausalSmax_dir`、`swa_attn_score_jacobian_and_lipschitz`、`temp_ce_fisher_and_zloss_scaling`、`swa_jac_temp_fisher_a31_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**开启第 23 轮、第 156 个 Lean 文件！** 注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
