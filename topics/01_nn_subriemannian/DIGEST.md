@@ -5539,3 +5539,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（将原标量公式大幅加强为任意非对易矩阵 Lyapunov + 真实 Fokker-Planck PDE + Ao 环流细致平衡充要定理，并诚实纠偏 `Σ = σ² I` vs `Σ = c H` 表述；**第 185 个 Lean 文件、首个 `O-6` Level-2 前沿模块！**）。
 ---
 
+## 2026-12-27 · D38 验真卡片：【Level-2 新前沿 `D-6` 首战 · 真正多步非线性特征学习与电路形成 · **第 186 个 Lean 文件！**】双层二次网络 XOR 相变 ODE 与 Noether 守恒、`k`-稀疏奇偶正交盲区、4 神经元 ReLU XOR 与 `ℤ_p` 模加傅里叶电路
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条公开定理，0 `sorry`、0 错误、0 警告、0 info、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52090387986` / `commit 746cdcc`，`3315/3315` jobs [D38 单文件 `15s`]，`check_integrity.py` **186** 文件通过，全部 `1648` 条声明核验干净，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D38NonlinearCircuitsXORParityAndFourier.lean`
+
+### 一句话白话
+**打响 Level-2 非线性特征学习与电路形成前沿（`D-6`）第一枪——一口气证明了 XOR / 稀疏奇偶 / 模加 Grokking 背后的 4 个核心机制定理：**
+1. **双层二次网络 XOR 精确损失、Noether 守恒与多项式逃逸分离（`quadratic_xor_loss_noether_and_escape`）**：对任意宽度 `m`，精确算出 `{-1,+1}²` 上 XOR 总体损失 **`½(c₀² + (c₂ - 1)²)`** 与全部偏导；证明梯度流沿**每个神经元**精确守恒 **`2 a_j(t)² - (u_j(t)² + v_j(t)²) = const`**（无偏置 `c₀ = 0` 时还额外守恒 `u_j² - v_j²`！）；在 `D₄`-对称双神经元流形上得到精确三次-逻辑斯谛平衡 ODE **`ṙ = 2 r² (1 - 4 r³)`**，严格证明从微小初始化 `r₀` 逃逸至 `p(T) = 1/2`（即 `r(T) = 1/2`）需要多项式时间 **`1/(2 r₀) - 1 ≤ T_quad ≤ 1/r₀ - 2`**——与双层线性网络的**对数时间 `½ log(1/(2 r₀)) ≤ T_lin ≤ log(1/(2 r₀))`** 形成本质延迟分离！并证明过阈值后按 **`1 - 4 r(t)³ ≤ ½ exp(-(3/2)(t - T))`** 指数收敛。
+2. **一般 `k`-稀疏奇偶特征正交性与低阶/线性盲区（`k_sparse_parity_orthonormality_and_blindness`）**：对任意维度 `d` 和子集 `S, T ⊆ Fin d`，用比特翻转对合严格证明 **`2^{-d} ∑_x χ_S(x) χ_T(x) = δ_{S,T}`**，推出任意不含 `χ_S` 的预测器 `g`（含所有阶数 `< |S|` 的线性/低阶特征模型）的 `L²` 损失精确等于 **`𝔼[g²] + 1 ≥ 1`**，并计数出 `C(d, k)` 个两两正交的 `k`-稀疏奇偶任务。
+3. **4 神经元 ReLU XOR 精确电路 vs 线性不可能性（`relu_xor_four_neuron_exact_circuit`）**：证明 4 个 ReLU 神经元在全部 4 个角点上精确等于 `x₁ x₂`，而任何仿射模型 `w₀ + w₁ x₁ + w₂ x₂` 的 XOR 损失恒等于 `½(w₀² + w₁² + w₂² + 1) ≥ 1/2`。
+4. **任意 `p ≥ 3` 模加 `ℤ_p` 傅里叶三角二次电路（`zp_modular_addition_fourier_circuit`）**：纯实数（零复数强转！）用伸缩三角恒等式证明离散傅里叶反演 **`∑_{k=0}^{p-1} cos(2π k (a+b-c)/p) = p · 1_{(a+b)%p = c}`**，再用精确 3 相移二次恒等式 **`∑_{r=0}^2 (cos(α + 2π r/3) + cos(β - 2π r/3))² = 3 + 3 cos(α + β)`**，构造宽度仅 **`3(p - 1) < p²`** 的双层二次电路在全部 `p³` 组输入上精确计算中心化模加 `p · 1_{(a+b)%p = c} - 1`！
+
+### 成立前提（与审阅注记）
+- **评定 `MINOR_DIFF` 的诚实说明**：第 1(e)-(g) 部分的逃逸时间界与指数收敛假设满足 ODE 的 `HasDerivAt` 曲线已存在（未在 Lean 内构造 Picard-Lindelöf 解存在性）；第 1(d) 部分验证 `D₄`-对称流形上的梯度场切向封闭性；第 4 部分给出宽度 `3(p - 1)` 傅里叶电路的精确表示定理（涵盖全部 `p ≥ 3`，含偶数 `p`），完整模加训练动力学自动选择傅里叶解留待后续 `D-6` 深化。
+
+### 极简具体例子（`nonlinear_circuits_d38_witness`）
+- **微小初始化逃逸延迟（`r₀ = 1/100`）**：二次 XOR 逃逸时间 **`49 ≤ T_quad ≤ 98`**，而线性对数逃逸 **`T_lin ≤ log 50 < 4`**（慢 **12 倍以上**！）。
+- **`d = 2` XOR 与 `d = 4, k = 2` 奇偶**：所有线性模型损失 `≥ 1/2`；4 神经元 ReLU 四角全对；`d = 4` 上恰有 **`6`** 个两两正交 2-稀疏奇偶任务。
+- **`p = 5` 模加二次傅里叶电路**：宽度仅 **`12 < 25`**，`(2 + 4) % 5 = 1` 精确输出 **`4`**（`= 5 - 1`），错类 `3` 精确输出 **`-1`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D38NonlinearCircuitsXORParityAndFourier.lean` **5 条公开定理**，0 `sorry`、0 错误、0 警告、0 info、0 自定义公理）：
+  - `quadratic_xor_loss_noether_and_escape`、`k_sparse_parity_orthonormality_and_blindness`、`relu_xor_four_neuron_exact_circuit`、`zp_modular_addition_fourier_circuit`、`nonlinear_circuits_d38_witness`。
+- **Kernel 公理核查**：CI 全库 `1648` 条声明及 `D38` 全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实标注 ODE 存在性与表示 vs 动力学边界；**第 186 个 Lean 文件、首个 `D-6` Level-2 前沿模块！**）。
+---
+
+

@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ff704bb`, committed `2026-12-27 09:28:02 +0000`)
-- **Generated**: `2026-12-27 09:32 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 185 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `185` Lean files (`115,865` lines), **`1235`** public `theorem` declarations, **`407`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=39 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `746cdcc`, committed `2026-12-27 09:48:15 +0000`)
+- **Generated**: `2026-12-27 09:52 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 186 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `186` Lean files (`116,694` lines), **`1240`** public `theorem` declarations, **`407`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=39 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -150,7 +150,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`O-7`** | `O` | Second-Order, Natural Gradient, K-FAC & Spectral Preconditioning | 🟡 PROTOTYPE | `O38` — exact Fisher-Rao pullback SPD & inverse `J⁻¹ Gθ⁻¹ J⁻ᵀ`, contravariant natural-gradient transform & pushforward reparametrization invariance, exact 1-step `G`-quadratic solve, Gauss-Newton vs. full-Hessian decomposition & PSD gap (`r = 0` exactness, non-convex saddle witness), & exact K-FAC Kronecker inverse `(A ⊗ₖ B)⁻¹ = A⁻¹ ⊗ₖ B⁻¹`. Gap: empirical `E[aaᵀ ⊗ ggᵀ] - E[aaᵀ] ⊗ E[ggᵀ]` Kronecker error, full `C²` `fderiv` pullback chain rule, finite-step curvature drift, & Shampoo/SOAP spectral alignment. |
 | **`O-8`** | `O` | RL, Post-Training & Preference Optimization Geometry | 🟡 PROTOTYPE | `O37` — exact finite-horizon & discounted Performance-Difference Lemma, exact symmetric-KL mirror policy ascent (`KL+KL = η ΔJ`), Donsker-Varadhan optimality, & exact Goodhart reward-hacking covariance/collapse dichotomy (`β = 40` vs `1/2` vs `0⁺`). Gap: off-policy importance-sampling variance blowup, multi-step PPO clipping trust-region bounds, & continuous-action policy gradient. |
 | **`O-9`** | `O` | Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization | ⬜ OPEN | Strict-saddle escape via isotropic perturbation, Local-SGD / DiLoCo communication-drift tradeoffs, asynchronous staleness stability boundaries. |
-| **`D-6`** | `D` | True Multi-Step Nonlinear Feature Learning & Circuit Formation | ⬜ OPEN | Beyond 1D/linear: coupled multi-neuron ReLU/quadratic feature emergence, XOR / sparse parity / modular-addition Fourier circuit formation & phase-transition times. |
+| **`D-6`** | `D` | True Multi-Step Nonlinear Feature Learning & Circuit Formation | 🟡 PROTOTYPE | `D38` — arbitrary-width 2-layer quadratic XOR exact population loss, per-neuron Noether conservation `2 a_j² - (u_j² + v_j²) = const`, `D₄`-symmetric manifold invariance, cubic-logistic ODE `ṙ = 2 r²(1 - 4 r³)` sharp polynomial `Θ(1/r₀)` escape vs linear `Θ(log(1/r₀))` & post-threshold `e^{-3/2 t}` convergence, general `d`-dim `k`-sparse parity orthonormality / low-degree `L² ≥ 1` blindness (`C(d, k)` tasks), 4-neuron ReLU XOR circuit, and all-`p ≥ 3` real Fourier-inversion + 3-phase-shift width-`3(p - 1) < p²` modular-addition circuit. Gap: Picard-Lindelöf ODE existence, coupled multi-neuron ReLU training trajectories, and full gradient-flow Grokking selection dynamics on `ℤ_p`. |
 | **`D-7`** | `D` | Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts | ⬜ OPEN | Simplicity bias & spurious-feature shortcut dynamics, covariate/label shift invariance, group-DRO worst-group error, proper scoring & calibration geometry. |
 | **`D-8`** | `D` | Self-Supervised, Contrastive & Predictive Representation Dynamics | 🟡 PROTOTYPE | `D36` — exact InfoNCE alignment-uniformity split, regular Simplex ETF global minimizer & `finrank < K - 1` collapse impossibility + existence in `ℝ^K`, symmetric no-stopgrad exponential collapse, BYOL universal Noether law `‖W‖_F² + 2 tr P = const`, & eigenmode anti-collapse invariant. Gap: full nonlinear masked-prediction/JEPA dynamics & stochastic augmentation trajectories. |
 | **`D-9`** | `D` | Multi-Agent, Self-Play & Game-Theoretic Training Dynamics | 🟡 PROTOTYPE | `D37` — bilinear min-max 5-way separation: exact Sim-GDA Pythagorean blowup `(1+η²σ²)ᵗ`, continuous Hamiltonian conservation & unconstrained Nash iff, Alternating-GDA symplectic shadow Hamiltonian `‖x‖²+‖y‖²-η xᵀAy` conservation & uniform two-sided trapping, Extragradient exact identity / factorized contraction / `η = 1/L` phase transition (period-4 at `1`, blowup `> 1`), Proximal-Point unconditional contraction, & Matching Pennies unique mixed Nash. Gap: general non-convex-non-concave games, projected simplex / optimistic MWU dynamics, & multi-player non-zero-sum equilibria. |
@@ -280,7 +280,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O38`** (4 thms): O38 (`O-7` | Level-2 Frontier): Fisher-Rao Natural Gradient Invariance, Gauss-Newton vs. Hessian PSD Gap & K-F…
 - **`O39`** (7 thms): O39 (`O-6` | Level-2 Frontier: SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics): — Anisotropi…
 
-### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (37 modules)
+### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (38 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -318,6 +318,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D35`** (4 thms): D35 (`D34 × D24 × O36 × A35` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **174th Lean file!**): — Exponentia…
 - **`D36`** (5 thms): D36 (`D-8` | Level-2 Frontier: Self-Supervised / Contrastive Learning & BYOL Anti-Collapse): — Hyperspherical …
 - **`D37`** (8 thms): D37 (`D-9` | Level-2 Frontier: Multi-Agent, Self-Play & Game-Theoretic Training Dynamics): — Bilinear Min-Max …
+- **`D38`** (5 thms): D38 (`D-6` | Level-2 Frontier: True Multi-Step Nonlinear Feature Learning & Circuit Formation): — 2-Layer Quad…
 
 ### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (38 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -362,6 +363,113 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D38` — D38 (`D-6` | Level-2 Frontier: True Multi-Step Nonlinear Feature Learning & Circuit Formation): — 2-Layer Quadratic XOR Phase-Transition ODE, `k`-Sparse Parity Orthonormality, — 4-
+*File*: `TheoryLab/NNSubRiemannian/D38NonlinearCircuitsXORParityAndFourier.lean` (829 lines | 5 theorems, 0 lemmas, 14 defs)
+
+```lean
+theorem quadratic_xor_loss_noether_and_escape :
+    (∀ {m : ℕ} (a u v : Fin m → ℝ),
+      xorPopLoss (quadNet a u v) =
+        (1 / 2 : ℝ) * (quadBias a u v ^ 2 + (quadXorCoeff a u v - 1) ^ 2)) ∧
+    (∀ {m : ℕ} (a u v : Fin m → ℝ) (j : Fin m),
+      let c0 := quadBias a u v
+      let c2 := quadXorCoeff a u v
+      HasDerivAt (fun s => xorPopLoss (quadNet (Function.update a j s) u v))
+        (c0 * ((u j) ^ 2 + (v j) ^ 2) + 2 * (c2 - 1) * u j * v j) (a j) ∧
+      HasDerivAt (fun s => xorPopLoss (quadNet a (Function.update u j s) v))
+        (2 * a j * (c0 * u j + (c2 - 1) * v j)) (u j) ∧
+      HasDerivAt (fun s => xorPopLoss (quadNet a u (Function.update v j s)))
+        (2 * a j * (c0 * v j + (c2 - 1) * u j)) (v j)) ∧
+    (∀ {m : ℕ} (a u v : ℝ → Fin m → ℝ) (j : Fin m),
+      (∀ t,
+        let c0 := quadBias (a t) (u t) (v t)
+        let c2 := quadXorCoeff (a t) (u t) (v t)
+        HasDerivAt (fun s => a s j) (-(c0 * ((u t j) ^ 2 + (v t j) ^ 2) + 2 * (c2 - 1) * u t j * v t j)) t ∧
+        HasDerivAt (fun s => u s j) (-(2 * a t j * (c0 * u t j + (c2 - 1) * v t j))) t ∧
+        HasDerivAt (fun s => v s j) (-(2 * a t j * (c0 * v t j + (c2 - 1) * u t j))) t) →
+      (∀ t, 2 * (a t j) ^ 2 - ((u t j) ^ 2 + (v t j) ^ 2) =
+        2 * (a 0 j) ^ 2 - ((u 0 j) ^ 2 + (v 0 j) ^ 2)) ∧
+      ((∀ t, quadBias (a t) (u t) (v t) = 0) →
+        ∀ t, (u t j) ^ 2 - (v t j) ^ 2 = (u 0 j) ^ 2 - (v 0 j) ^ 2)) ∧
+    (∀ α r : ℝ,
+      let a := symXorA α
+      let u := symXorU r
+      let v := symXorV r
+      let g := 4 * α * r ^ 2 - 1
+      quadBias a u v = 0 ∧
+      quadXorCoeff a u v = 4 * α * r ^ 2 ∧
+      xorPopLoss (quadNet a u v) = (1 / 2 : ℝ) * g ^ 2 ∧
+      let ga : Fin 2 → ℝ := fun j =>
+        quadBias a u v * ((u j) ^ 2 + (v j) ^ 2) + 2 * (quadXorCoeff a u v - 1) * u j * v j
+      let gu : Fin 2 → ℝ := fun j =>
+        2 * a j * (quadBias a u v * u j + (quadXorCoeff a u v - 1) * v j)
+      let gv : Fin 2 → ℝ := fun j =>
+        2 * a j * (quadBias a u v * v j + (quadXorCoeff a u v - 1) * u j)
+      ga 1 = -ga 0 ∧ gu 0 = gv 0 ∧ gu 1 = gu 0 ∧ gv 1 = -gu 0) ∧
+    (∀ (r : ℝ → ℝ) (r0 T : ℝ),
+      0 < r0 → r0 ≤ 1 / 2 → 0 ≤ T → r 0 = r0 → r T = 1 / 2 →
+      (∀ t ∈ Set.Icc 0 T, 0 < r t ∧ r t ≤ 1 / 2 ∧
+        HasDerivAt r (2 * (r t) ^ 2 * (1 - 4 * (r t) ^ 3)) t) →
+      1 / (2 * r0) - 1 ≤ T ∧ T ≤ 1 / r0 - 2) ∧
+    (∀ (s : ℝ → ℝ) (r0 T : ℝ),
+      0 < r0 → r0 ≤ 1 / 2 → 0 ≤ T → s 0 = r0 → s T = 1 / 2 →
+      (∀ t ∈ Set.Icc 0 T, 0 < s t ∧ s t ≤ 1 / 2 ∧
+        HasDerivAt s (2 * s t * (1 - s t)) t) →
+      (1 / 2 : ℝ) * Real.log (1 / (2 * r0)) ≤ T ∧ T ≤ Real.log (1 / (2 * r0))) ∧
+    (∀ (r : ℝ → ℝ) (T t : ℝ),
+      T ≤ t → 4 * (r T) ^ 3 = 1 / 2 →
+      (∀ τ ∈ Set.Icc T t, 1 / 2 ≤ r τ ∧ 4 * (r τ) ^ 3 ≤ 1 ∧
+        HasDerivAt r (2 * (r τ) ^ 2 * (1 - 4 * (r τ) ^ 3)) τ) →
+      1 - 4 * (r t) ^ 3 ≤ (1 / 2 : ℝ) * Real.exp (-(3 / 2 : ℝ) * (t - T)))
+
+theorem k_sparse_parity_orthonormality_and_blindness {d : ℕ} :
+    (∀ (S T : Finset (Fin d)) (x : Fin d → Bool),
+      parityChar S x * parityChar T x = parityChar (symmDiffSet S T) x) ∧
+    (∀ S T : Finset (Fin d),
+      ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, parityChar S x * parityChar T x =
+        if S = T then 1 else 0) ∧
+    (∀ (S : Finset (Fin d)) (F : Finset (Finset (Fin d))) (c : Finset (Fin d) → ℝ),
+      S ∉ F →
+      let g := fun x => ∑ T ∈ F, c T * parityChar T x
+      ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, (g x - parityChar S x) ^ 2 =
+        ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, (g x) ^ 2 + 1 ∧
+      1 ≤ ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, (g x - parityChar S x) ^ 2) ∧
+    (∀ k : ℕ, (Finset.powersetCard k (Finset.univ : Finset (Fin d))).card = Nat.choose d k)
+
+theorem relu_xor_four_neuron_exact_circuit :
+    (∀ x₁ x₂ : ℝ, (x₁ = 1 ∨ x₁ = -1) → (x₂ = 1 ∨ x₂ = -1) → reluXor x₁ x₂ = x₁ * x₂) ∧
+    (∀ w₀ w₁ w₂ : ℝ,
+      xorPopLoss (fun x₁ x₂ => w₀ + w₁ * x₁ + w₂ * x₂) =
+        (1 / 2 : ℝ) * (w₀ ^ 2 + w₁ ^ 2 + w₂ ^ 2 + 1) ∧
+      (1 / 2 : ℝ) ≤ xorPopLoss (fun x₁ x₂ => w₀ + w₁ * x₁ + w₂ * x₂))
+
+theorem zp_modular_addition_fourier_circuit {p : ℕ} (hp : 3 ≤ p) :
+    (∀ a b c : Fin p,
+      ∑ k : Fin p, Real.cos (2 * Real.pi * (k.val : ℝ) * ((a.val : ℝ) + b.val - c.val) / p) =
+        if (a.val + b.val) % p = c.val then (p : ℝ) else 0) ∧
+    (∀ α β : ℝ,
+      ∑ r : Fin 3,
+        (Real.cos (α + 2 * Real.pi * (r.val : ℝ) / 3) +
+         Real.cos (β - 2 * Real.pi * (r.val : ℝ) / 3)) ^ 2 =
+        3 + 3 * Real.cos (α + β)) ∧
+    (∀ a b c : Fin p,
+      fourierQuadModAdd p a b c =
+        (if (a.val + b.val) % p = c.val then (p : ℝ) else 0) - 1) ∧
+    3 * (p - 1) < p * p
+
+theorem nonlinear_circuits_d38_witness :
+    (1 / (2 * (1 / 100 : ℝ)) - 1 = 49 ∧
+     1 / (1 / 100 : ℝ) - 2 = 98 ∧
+     Real.log (1 / (2 * (1 / 100 : ℝ))) < 4) ∧
+    ((∀ w₀ w₁ w₂ : ℝ, (1 / 2 : ℝ) ≤ xorPopLoss (fun x₁ x₂ => w₀ + w₁ * x₁ + w₂ * x₂)) ∧
+     reluXor 1 1 = 1 ∧ reluXor 1 (-1) = -1 ∧ reluXor (-1) 1 = -1 ∧ reluXor (-1) (-1) = 1) ∧
+    (Finset.powersetCard 2 (Finset.univ : Finset (Fin 4))).card = 6 ∧
+    (3 * (5 - 1) = 12 ∧ 12 < 5 * 5 ∧
+     fourierQuadModAdd 5 ⟨2, by omega⟩ ⟨4, by omega⟩ ⟨1, by omega⟩ = 4 ∧
+     fourierQuadModAdd 5 ⟨2, by omega⟩ ⟨4, by omega⟩ ⟨3, by omega⟩ = -1)
+
+```
 
 ### `O39` — O39 (`O-6` | Level-2 Frontier: SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics): — Anisotropic Discrete-SGD Stationary Covariance, Continuous OU Fokker-Planck PDE 
 *File*: `TheoryLab/NNSubRiemannian/O39AnisotropicSGDDiffusion.lean` (1512 lines | 7 theorems, 0 lemmas, 18 defs)
@@ -499,86 +607,5 @@ theorem anisotropic_sgd_diffusion_o39_witness :
      (∀ θ : Fin 2 → ℝ, fpResidual H2 SigmaM2 P2 1 θ = 0) ∧
      fpSkewCurrent H2 SigmaM2 Cou2 1 = ![![0, 1 / 6], ![-1 / 6, 0]] ∧
      fpSkewCurrent H2 SigmaM2 Cou2 1 ≠ 0)
-
-```
-
-### `A38` — A38 (`A-8` | Level-2 Frontier: Equivariant, Geometric, Graph & Multimodal Architectures): — DeepSets `S_n` Equivariance Characterization, Reynolds Group Averaging, GNN Oversmoothin
-*File*: `TheoryLab/NNSubRiemannian/A38EquivariantGNNAndWL.lean` (512 lines | 6 theorems, 0 lemmas, 6 defs)
-
-```lean
-theorem deepSets_sn_equivariance_iff {n : ℕ} (hn : 2 ≤ n) (W : Matrix (Fin n) (Fin n) ℝ) :
-    (∀ (π : Equiv.Perm (Fin n)) (x : Fin n → ℝ), W *ᵥ (x ∘ π) = (W *ᵥ x) ∘ π) ↔
-      ∃ a b : ℝ, W = deepSetsMat a b
-
-theorem reynolds_projection_and_closure {G : Type*} [Group G] [Fintype G] {n : ℕ}
-    (ρ : G → Matrix (Fin n) (Fin n) ℝ)
-    (hρ_mul : ∀ g h, ρ (g * h) = ρ g * ρ h)
-    (hρ_one : ρ 1 = 1)
-    (W : Matrix (Fin n) (Fin n) ℝ) :
-    let Wbar : Matrix (Fin n) (Fin n) ℝ :=
-      (1 / (Fintype.card G : ℝ)) • ∑ g : G, ρ g⁻¹ * W * ρ g
-    (∀ h : G, Wbar * ρ h = ρ h * Wbar) ∧
-    ((∀ h : G, W * ρ h = ρ h * W) → Wbar = W) ∧
-    (∀ (f₁ f₂ : (Fin n → ℝ) → (Fin n → ℝ)) (r : (Fin n → ℝ) → ℝ),
-      (∀ g x, f₁ (ρ g *ᵥ x) = ρ g *ᵥ f₁ x) →
-      (∀ g x, f₂ (ρ g *ᵥ x) = ρ g *ᵥ f₂ x) →
-      (∀ g x, r (ρ g *ᵥ x) = r x) →
-      (∀ g x, f₂ (f₁ (ρ g *ᵥ x)) = ρ g *ᵥ f₂ (f₁ x)) ∧
-      (∀ g x, r (f₁ (ρ g *ᵥ x)) = r (f₁ x)))
-
-theorem gnn_dirichlet_energy_oversmoothing {n : ℕ} (hn : 0 < n)
-    (w P : Matrix (Fin n) (Fin n) ℝ)
-    (hw_nn : ∀ i j, 0 ≤ w i j) (hw_sym : ∀ i j, w i j = w j i)
-    (dMax : ℝ) (hd : ∀ i, ∑ j : Fin n, w i j ≤ dMax)
-    (hP_row : P *ᵥ constVec 1 = constVec 1)
-    (hP_col : ∀ j, ∑ i : Fin n, P i j = 1)
-    (γ : ℝ) (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
-    (hgap : ∀ u : Fin n → ℝ, ∑ i : Fin n, u i = 0 →
-      sqNorm (P *ᵥ u) ≤ (1 - γ) ^ 2 * sqNorm u)
-    (α : ℝ) (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
-    (h0 : Fin n → ℝ) :
-    let step : (Fin n → ℝ) → (Fin n → ℝ) := fun h => (1 - α) • h + α • (P *ᵥ h)
-    let c : ℝ := (∑ i : Fin n, h0 i) / (n : ℝ)
-    (∀ ℓ : ℕ, ∑ i : Fin n, (step^[ℓ] h0) i = ∑ i : Fin n, h0 i) ∧
-    (∀ ℓ : ℕ, sqNorm (step^[ℓ] h0 - constVec c) ≤ (1 - α * γ) ^ (2 * ℓ) * sqNorm (h0 - constVec c)) ∧
-    (∀ ℓ : ℕ, dirichletEnergy w (step^[ℓ] h0) ≤
-      2 * dMax * (1 - α * γ) ^ (2 * ℓ) * sqNorm (h0 - constVec c)) ∧
-    (0 < α * γ → Tendsto (fun ℓ : ℕ => dirichletEnergy w (step^[ℓ] h0)) atTop (nhds 0))
-
-theorem wl1_c6_vs_two_triangles_impossibility {β : Type*} [AddCommMonoid β] :
-    (adjC6ᵀ = adjC6 ∧ adj2K3ᵀ = adj2K3) ∧
-    ((∀ i : Fin 6, adjC6 i i = 0) ∧ (∀ i : Fin 6, adj2K3 i i = 0)) ∧
-    ((∀ i : Fin 6, ∑ j : Fin 6, adjC6 i j = 2) ∧ (∀ i : Fin 6, ∑ j : Fin 6, adj2K3 i j = 2)) ∧
-    (∀ (upd : β → β → β) (c₀ : β),
-      let mp := fun (A : Matrix (Fin 6) (Fin 6) ℝ) (h : Fin 6 → β) (i : Fin 6) =>
-        upd (h i) (∑ j : Fin 6, if A i j = 1 then h j else 0)
-      ∀ L : ℕ, ∃ cL : β,
-        (∀ i : Fin 6, (mp adjC6)^[L] (fun _ => c₀) i = cL) ∧
-        (∀ i : Fin 6, (mp adj2K3)^[L] (fun _ => c₀) i = cL)) ∧
-    (Matrix.trace (adjC6 * adjC6 * adjC6) = 0 ∧ Matrix.trace (adj2K3 * adj2K3 * adj2K3) = 12)
-
-theorem clip_modality_gap_invariance {K d : ℕ} (u v : Fin K → Fin d → ℝ) (Δ : Fin d → ℝ)
-    (τ : ℝ) (horth : ∀ j : Fin K, dotProduct Δ (v j) = 0) :
-    let uShift := fun i => u i + Δ
-    let clipLoss := fun (a b : Fin K → Fin d → ℝ) =>
-      ∑ i : Fin K, -Real.log
-        (Real.exp (dotProduct (a i) (b i) / τ) /
-          ∑ j : Fin K, Real.exp (dotProduct (a i) (b j) / τ))
-    (∀ i j : Fin K, dotProduct (uShift i) (v j) = dotProduct (u i) (v j)) ∧
-    clipLoss uShift v = clipLoss u v
-
-theorem equivariant_gnn_wl_clip_a38_witness :
-    (∀ (π : Equiv.Perm (Fin 5)) (x : Fin 5 → ℝ),
-      deepSetsMat 2 3 *ᵥ (x ∘ π) = (deepSetsMat 2 3 *ᵥ x) ∘ π) ∧
-    (¬ ∀ (π : Equiv.Perm (Fin 5)) (x : Fin 5 → ℝ),
-      (fun i j : Fin 5 => if i = 0 ∧ j = 1 then (1 : ℝ) else 0) *ᵥ (x ∘ π) =
-        ((fun i j : Fin 5 => if i = 0 ∧ j = 1 then (1 : ℝ) else 0) *ᵥ x) ∘ π) ∧
-    (let wK3 : Matrix (Fin 3) (Fin 3) ℝ := fun i j => if i = j then 0 else 1
-     let PK3 : Matrix (Fin 3) (Fin 3) ℝ := fun _ _ => (1 / 3 : ℝ)
-     let step : (Fin 3 → ℝ) → (Fin 3 → ℝ) := fun h => (1 / 2 : ℝ) • h + (1 / 2 : ℝ) • (PK3 *ᵥ h)
-     ∀ ℓ : ℕ, dirichletEnergy wK3 (step^[ℓ] ![1, -1, 0]) ≤ 8 * (1 / 4 : ℝ) ^ ℓ) ∧
-    (let u : Fin 2 → Fin 3 → ℝ := ![![1, 0, 0], ![0, 1, 0]]
-     let Δ : Fin 3 → ℝ := ![0, 0, 10]
-     ∀ i j : Fin 2, dotProduct (u i + Δ) (u j) = dotProduct (u i) (u j))
 
 ```

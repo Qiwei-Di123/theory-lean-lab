@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "ff704bb",
-  "commit_date": "2026-12-27 09:28:02 +0000",
-  "generated_at": "2026-12-27 09:32 UTC",
+  "commit_sha": "746cdcc",
+  "commit_date": "2026-12-27 09:48:15 +0000",
+  "generated_at": "2026-12-27 09:52 UTC",
   "integrity_passed": true,
-  "total_lean_files": 185,
-  "total_lines": 115865,
-  "total_theorems": 1235,
+  "total_lean_files": 186,
+  "total_lines": 116694,
+  "total_theorems": 1240,
   "total_lemmas": 407,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 38,
     "O": 39,
-    "D": 37,
+    "D": 38,
     "M": 38
   },
   "recent_modules": [
+    {
+      "id": "D38",
+      "title": "D38 (`D-6` | Level-2 Frontier: True Multi-Step Nonlinear Feature Learning & Circuit Formation): — 2-Layer Quadratic XOR Phase-Transition ODE, `k`-Sparse Parity Orthonormality, — 4-",
+      "theorems": 5,
+      "file": "TheoryLab/NNSubRiemannian/D38NonlinearCircuitsXORParityAndFourier.lean"
+    },
     {
       "id": "O39",
       "title": "O39 (`O-6` | Level-2 Frontier: SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics): — Anisotropic Discrete-SGD Stationary Covariance, Continuous OU Fokker-Planck PDE ",
@@ -71,26 +77,20 @@
       "title": "O37 (`O-8` | Level-2 Frontier: RL Policy-Gradient, Trust-Region Monotonic Improvement & Reward Hacking): — Exact Performance-Difference Lemma, KL-Mirror Symmetric Ascent & Goodhart",
       "theorems": 5,
       "file": "TheoryLab/NNSubRiemannian/O37RLPolicyGradAndGoodhart.lean"
-    },
-    {
-      "id": "A36",
-      "title": "A36 (`A-7` | Level-2 Frontier: Generative Flow Matching & Rectified Flow Geometry): — Conditional Flow Matching Unbiasedness, Benamou-Brenier Straight-Line Optimality, — 1-Step Rec",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/A36FlowMatchingAndRectifiedFlow.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 68.0,
-      "est_tokens": 19555
+      "size_kb": 69.9,
+      "est_tokens": 20103
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 37.5,
-      "est_tokens": 10228
+      "size_kb": 39.5,
+      "est_tokens": 10788
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -107,8 +107,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 195.9,
-      "est_tokens": 53153
+      "size_kb": 201.7,
+      "est_tokens": 54770
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1015.0,
-      "est_tokens": 277042
+      "size_kb": 1020.8,
+      "est_tokens": 278660
     }
   }
 }

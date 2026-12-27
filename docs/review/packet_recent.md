@@ -20,14 +20,123 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ff704bb`, committed `2026-12-27 09:28:02 +0000`)
-- **Generated**: `2026-12-27 09:32 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 185 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `185` Lean files (`115,865` lines), **`1235`** public `theorem` declarations, **`407`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=39 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `746cdcc`, committed `2026-12-27 09:48:15 +0000`)
+- **Generated**: `2026-12-27 09:52 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 186 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `186` Lean files (`116,694` lines), **`1240`** public `theorem` declarations, **`407`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=39 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D38` — D38 (`D-6` | Level-2 Frontier: True Multi-Step Nonlinear Feature Learning & Circuit Formation): — 2-Layer Quadratic XOR Phase-Transition ODE, `k`-Sparse Parity Orthonormality, — 4-
+*File*: `TheoryLab/NNSubRiemannian/D38NonlinearCircuitsXORParityAndFourier.lean` (829 lines | 5 theorems, 0 lemmas, 14 defs)
+
+**Definitions**: `quadNet`, `quadBias`, `quadXorCoeff`, `xorPopLoss`, `symXorA`, `symXorU`, `symXorV`, `bitSign`, `parityChar`, `symmDiffSet`, `flipBitEquiv`, `relu`, `reluXor`, `fourierQuadModAdd`
+
+```lean
+theorem quadratic_xor_loss_noether_and_escape :
+    (∀ {m : ℕ} (a u v : Fin m → ℝ),
+      xorPopLoss (quadNet a u v) =
+        (1 / 2 : ℝ) * (quadBias a u v ^ 2 + (quadXorCoeff a u v - 1) ^ 2)) ∧
+    (∀ {m : ℕ} (a u v : Fin m → ℝ) (j : Fin m),
+      let c0 := quadBias a u v
+      let c2 := quadXorCoeff a u v
+      HasDerivAt (fun s => xorPopLoss (quadNet (Function.update a j s) u v))
+        (c0 * ((u j) ^ 2 + (v j) ^ 2) + 2 * (c2 - 1) * u j * v j) (a j) ∧
+      HasDerivAt (fun s => xorPopLoss (quadNet a (Function.update u j s) v))
+        (2 * a j * (c0 * u j + (c2 - 1) * v j)) (u j) ∧
+      HasDerivAt (fun s => xorPopLoss (quadNet a u (Function.update v j s)))
+        (2 * a j * (c0 * v j + (c2 - 1) * u j)) (v j)) ∧
+    (∀ {m : ℕ} (a u v : ℝ → Fin m → ℝ) (j : Fin m),
+      (∀ t,
+        let c0 := quadBias (a t) (u t) (v t)
+        let c2 := quadXorCoeff (a t) (u t) (v t)
+        HasDerivAt (fun s => a s j) (-(c0 * ((u t j) ^ 2 + (v t j) ^ 2) + 2 * (c2 - 1) * u t j * v t j)) t ∧
+        HasDerivAt (fun s => u s j) (-(2 * a t j * (c0 * u t j + (c2 - 1) * v t j))) t ∧
+        HasDerivAt (fun s => v s j) (-(2 * a t j * (c0 * v t j + (c2 - 1) * u t j))) t) →
+      (∀ t, 2 * (a t j) ^ 2 - ((u t j) ^ 2 + (v t j) ^ 2) =
+        2 * (a 0 j) ^ 2 - ((u 0 j) ^ 2 + (v 0 j) ^ 2)) ∧
+      ((∀ t, quadBias (a t) (u t) (v t) = 0) →
+        ∀ t, (u t j) ^ 2 - (v t j) ^ 2 = (u 0 j) ^ 2 - (v 0 j) ^ 2)) ∧
+    (∀ α r : ℝ,
+      let a := symXorA α
+      let u := symXorU r
+      let v := symXorV r
+      let g := 4 * α * r ^ 2 - 1
+      quadBias a u v = 0 ∧
+      quadXorCoeff a u v = 4 * α * r ^ 2 ∧
+      xorPopLoss (quadNet a u v) = (1 / 2 : ℝ) * g ^ 2 ∧
+      let ga : Fin 2 → ℝ := fun j =>
+        quadBias a u v * ((u j) ^ 2 + (v j) ^ 2) + 2 * (quadXorCoeff a u v - 1) * u j * v j
+      let gu : Fin 2 → ℝ := fun j =>
+        2 * a j * (quadBias a u v * u j + (quadXorCoeff a u v - 1) * v j)
+      let gv : Fin 2 → ℝ := fun j =>
+        2 * a j * (quadBias a u v * v j + (quadXorCoeff a u v - 1) * u j)
+      ga 1 = -ga 0 ∧ gu 0 = gv 0 ∧ gu 1 = gu 0 ∧ gv 1 = -gu 0) ∧
+    (∀ (r : ℝ → ℝ) (r0 T : ℝ),
+      0 < r0 → r0 ≤ 1 / 2 → 0 ≤ T → r 0 = r0 → r T = 1 / 2 →
+      (∀ t ∈ Set.Icc 0 T, 0 < r t ∧ r t ≤ 1 / 2 ∧
+        HasDerivAt r (2 * (r t) ^ 2 * (1 - 4 * (r t) ^ 3)) t) →
+      1 / (2 * r0) - 1 ≤ T ∧ T ≤ 1 / r0 - 2) ∧
+    (∀ (s : ℝ → ℝ) (r0 T : ℝ),
+      0 < r0 → r0 ≤ 1 / 2 → 0 ≤ T → s 0 = r0 → s T = 1 / 2 →
+      (∀ t ∈ Set.Icc 0 T, 0 < s t ∧ s t ≤ 1 / 2 ∧
+        HasDerivAt s (2 * s t * (1 - s t)) t) →
+      (1 / 2 : ℝ) * Real.log (1 / (2 * r0)) ≤ T ∧ T ≤ Real.log (1 / (2 * r0))) ∧
+    (∀ (r : ℝ → ℝ) (T t : ℝ),
+      T ≤ t → 4 * (r T) ^ 3 = 1 / 2 →
+      (∀ τ ∈ Set.Icc T t, 1 / 2 ≤ r τ ∧ 4 * (r τ) ^ 3 ≤ 1 ∧
+        HasDerivAt r (2 * (r τ) ^ 2 * (1 - 4 * (r τ) ^ 3)) τ) →
+      1 - 4 * (r t) ^ 3 ≤ (1 / 2 : ℝ) * Real.exp (-(3 / 2 : ℝ) * (t - T)))
+
+theorem k_sparse_parity_orthonormality_and_blindness {d : ℕ} :
+    (∀ (S T : Finset (Fin d)) (x : Fin d → Bool),
+      parityChar S x * parityChar T x = parityChar (symmDiffSet S T) x) ∧
+    (∀ S T : Finset (Fin d),
+      ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, parityChar S x * parityChar T x =
+        if S = T then 1 else 0) ∧
+    (∀ (S : Finset (Fin d)) (F : Finset (Finset (Fin d))) (c : Finset (Fin d) → ℝ),
+      S ∉ F →
+      let g := fun x => ∑ T ∈ F, c T * parityChar T x
+      ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, (g x - parityChar S x) ^ 2 =
+        ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, (g x) ^ 2 + 1 ∧
+      1 ≤ ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, (g x - parityChar S x) ^ 2) ∧
+    (∀ k : ℕ, (Finset.powersetCard k (Finset.univ : Finset (Fin d))).card = Nat.choose d k)
+
+theorem relu_xor_four_neuron_exact_circuit :
+    (∀ x₁ x₂ : ℝ, (x₁ = 1 ∨ x₁ = -1) → (x₂ = 1 ∨ x₂ = -1) → reluXor x₁ x₂ = x₁ * x₂) ∧
+    (∀ w₀ w₁ w₂ : ℝ,
+      xorPopLoss (fun x₁ x₂ => w₀ + w₁ * x₁ + w₂ * x₂) =
+        (1 / 2 : ℝ) * (w₀ ^ 2 + w₁ ^ 2 + w₂ ^ 2 + 1) ∧
+      (1 / 2 : ℝ) ≤ xorPopLoss (fun x₁ x₂ => w₀ + w₁ * x₁ + w₂ * x₂))
+
+theorem zp_modular_addition_fourier_circuit {p : ℕ} (hp : 3 ≤ p) :
+    (∀ a b c : Fin p,
+      ∑ k : Fin p, Real.cos (2 * Real.pi * (k.val : ℝ) * ((a.val : ℝ) + b.val - c.val) / p) =
+        if (a.val + b.val) % p = c.val then (p : ℝ) else 0) ∧
+    (∀ α β : ℝ,
+      ∑ r : Fin 3,
+        (Real.cos (α + 2 * Real.pi * (r.val : ℝ) / 3) +
+         Real.cos (β - 2 * Real.pi * (r.val : ℝ) / 3)) ^ 2 =
+        3 + 3 * Real.cos (α + β)) ∧
+    (∀ a b c : Fin p,
+      fourierQuadModAdd p a b c =
+        (if (a.val + b.val) % p = c.val then (p : ℝ) else 0) - 1) ∧
+    3 * (p - 1) < p * p
+
+theorem nonlinear_circuits_d38_witness :
+    (1 / (2 * (1 / 100 : ℝ)) - 1 = 49 ∧
+     1 / (1 / 100 : ℝ) - 2 = 98 ∧
+     Real.log (1 / (2 * (1 / 100 : ℝ))) < 4) ∧
+    ((∀ w₀ w₁ w₂ : ℝ, (1 / 2 : ℝ) ≤ xorPopLoss (fun x₁ x₂ => w₀ + w₁ * x₁ + w₂ * x₂)) ∧
+     reluXor 1 1 = 1 ∧ reluXor 1 (-1) = -1 ∧ reluXor (-1) 1 = -1 ∧ reluXor (-1) (-1) = 1) ∧
+    (Finset.powersetCard 2 (Finset.univ : Finset (Fin 4))).card = 6 ∧
+    (3 * (5 - 1) = 12 ∧ 12 < 5 * 5 ∧
+     fourierQuadModAdd 5 ⟨2, by omega⟩ ⟨4, by omega⟩ ⟨1, by omega⟩ = 4 ∧
+     fourierQuadModAdd 5 ⟨2, by omega⟩ ⟨4, by omega⟩ ⟨3, by omega⟩ = -1)
+
+```
 
 ### `O39` — O39 (`O-6` | Level-2 Frontier: SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics): — Anisotropic Discrete-SGD Stationary Covariance, Continuous OU Fokker-Planck PDE 
 *File*: `TheoryLab/NNSubRiemannian/O39AnisotropicSGDDiffusion.lean` (1512 lines | 7 theorems, 0 lemmas, 18 defs)
@@ -545,77 +654,5 @@ theorem natural_grad_kfac_o38_witness :
      let B : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 10]
      let Binv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 1 / 10]
      (Ainv ⊗ₖ Binv) * (A ⊗ₖ B) = 1 ∧ (A ⊗ₖ B) * (Ainv ⊗ₖ Binv) = 1)
-
-```
-
-### `A37` — A37 (`A-6` | Level-2 Frontier): Permutation-Invariant Attention vs. Recurrent State-Tracking Separation
-*File*: `TheoryLab/NNSubRiemannian/A37AttentionVsRNNStateTracking.lean` (502 lines | 4 theorems, 0 lemmas, 9 defs)
-
-**Definitions**: `unifAttn`, `softmaxAttn`, `parityStep`, `parityFrom`, `parityRun`, `modRun`, `permMat`, `s3From`, `s3Run`
-
-```lean
-theorem perm_invariant_pooling_impossibility
-    {T : ℕ} {α β γ : Type*}
-    (pool : (Fin T → α) → β) (read : β → γ)
-    (hinv : ∀ (x : Fin T → α) (π : Equiv.Perm (Fin T)), pool (x ∘ π) = pool x) :
-    (∀ (x : Fin T → α) (π : Equiv.Perm (Fin T)), read (pool (x ∘ π)) = read (pool x)) ∧
-    (∀ (hT : 2 ≤ T) (a b : α), a ≠ b →
-      ∀ (x : Fin T → α),
-        x ⟨0, by omega⟩ = a → x ⟨1, by omega⟩ = b →
-        let π := Equiv.swap (⟨0, by omega⟩ : Fin T) ⟨1, by omega⟩
-        let x' := x ∘ π
-        x' ⟨0, by omega⟩ = b ∧ x' ⟨1, by omega⟩ = a ∧
-        x ≠ x' ∧ read (pool x) = read (pool x')) ∧
-    (∀ (v : α → ℝ) (x : Fin T → α) (π : Equiv.Perm (Fin T)),
-      unifAttn v (x ∘ π) = unifAttn v x) ∧
-    (∀ (v : α → ℝ) (x y : Fin T → α) (i₀ : Fin T),
-      (∀ i : Fin T, i ≠ i₀ → x i = y i) →
-      |unifAttn v x - unifAttn v y| = |v (x i₀) - v (y i₀)| / (T : ℝ))
-
-theorem bounded_logit_soft_attention_dilution
-    {T : ℕ} (hT : 0 < T) {α : Type*}
-    (s_x s_y : Fin T → ℝ) (v : α → ℝ) (x y : Fin T → α)
-    (i₀ : Fin T) (c B M : ℝ) (hB : 0 ≤ B) (hM : 0 ≤ M)
-    (hagree_x : ∀ i : Fin T, i ≠ i₀ → x i = y i)
-    (hagree_s : ∀ i : Fin T, i ≠ i₀ → s_x i = s_y i)
-    (hsx_lo : ∀ i : Fin T, c ≤ s_x i) (hsx_hi : ∀ i : Fin T, s_x i ≤ c + B)
-    (hsy_lo : ∀ i : Fin T, c ≤ s_y i) (hsy_hi : ∀ i : Fin T, s_y i ≤ c + B)
-    (hv_bound : ∀ a : α, |v a| ≤ M) :
-    let wx := fun i => Real.exp (s_x i) / ∑ j : Fin T, Real.exp (s_x j)
-    let wy := fun i => Real.exp (s_y i) / ∑ j : Fin T, Real.exp (s_y j)
-    (∑ i : Fin T, |wx i - wy i|) ≤ 2 * (Real.exp B - 1) / (T : ℝ) ∧
-    |softmaxAttn s_x v x - softmaxAttn s_y v y| ≤ (3 * Real.exp B - 1) * M / (T : ℝ)
-
-theorem rnn_ssm_parity_zk_and_s3_state_tracking :
-    (∀ l : List Bool, parityRun l = (-1 : ℝ) ^ (l.count true) ∧ |parityRun l| = 1) ∧
-    (∀ l₁ l₂ : List Bool, parityRun (l₁ ++ l₂) = parityRun l₁ * parityRun l₂) ∧
-    (∀ (l₁ l₂ : List Bool) (b : Bool),
-      |parityRun (l₁ ++ b :: l₂) - parityRun (l₁ ++ (!b) :: l₂)| = 2) ∧
-    (∀ (k : ℕ) (l : List (ZMod k)), modRun k l = l.sum) ∧
-    (∀ (k : ℕ), modRun k (List.replicate k (1 : ZMod k)) = 0) ∧
-    (∀ l : List (Equiv.Perm (Fin 3)),
-      s3Run l = permMat (l.foldl (fun g σ => σ * g) 1)) ∧
-    (∀ l₁ l₂ : List (Equiv.Perm (Fin 3)), s3Run (l₁ ++ l₂) = s3Run l₂ * s3Run l₁) ∧
-    (s3Run [Equiv.swap 0 1, Equiv.swap 1 2] ≠ s3Run [Equiv.swap 1 2, Equiv.swap 0 1])
-
-theorem attention_vs_rnn_a37_witness :
-    let v : Bool → ℝ := fun b => if b then -1 else 1
-    let x100 : Fin 100 → Bool := fun _ => false
-    let y100 : Fin 100 → Bool := fun i => if i = 0 then true else false
-    (|unifAttn v x100 - unifAttn v y100| = 1 / 50) ∧
-    (∀ (sx sy : Fin 100 → ℝ),
-      (∀ i : Fin 100, i ≠ 0 → sx i = sy i) →
-      (∀ i : Fin 100, 0 ≤ sx i ∧ sx i ≤ 1) →
-      (∀ i : Fin 100, 0 ≤ sy i ∧ sy i ≤ 1) →
-      |softmaxAttn sx v x100 - softmaxAttn sy v y100| ≤ (3 * Real.exp 1 - 1) / 100 ∧
-      (3 * Real.exp 1 - 1) / 100 < 8 / 100) ∧
-    (|parityRun (List.replicate 100 false) - parityRun (true :: List.replicate 99 false)| = 2) ∧
-    (let s01 : Equiv.Perm (Fin 3) := Equiv.swap 0 1
-     let s12 : Equiv.Perm (Fin 3) := Equiv.swap 1 2
-     (∀ {β γ : Type*} (pool : (Fin 2 → Equiv.Perm (Fin 3)) → β) (read : β → γ),
-       (∀ (z : Fin 2 → Equiv.Perm (Fin 3)) (π : Equiv.Perm (Fin 2)), pool (z ∘ π) = pool z) →
-       read (pool ![s01, s12]) = read (pool ![s12, s01])) ∧
-     s3Run [s01, s12] 0 1 = 1 ∧
-     s3Run [s12, s01] 0 1 = 0)
 
 ```

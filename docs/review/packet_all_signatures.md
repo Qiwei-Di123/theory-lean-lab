@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ff704bb`, committed `2026-12-27 09:28:02 +0000`)
-- **Generated**: `2026-12-27 09:32 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 185 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `185` Lean files (`115,865` lines), **`1235`** public `theorem` declarations, **`407`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=39 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `746cdcc`, committed `2026-12-27 09:48:15 +0000`)
+- **Generated**: `2026-12-27 09:52 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 186 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `186` Lean files (`116,694` lines), **`1240`** public `theorem` declarations, **`407`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=39 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
 
 ---
-## All 185 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 186 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -11062,7 +11062,7 @@ theorem anisotropic_sgd_diffusion_o39_witness :
 
 ```
 
-## === Pillar `D` (37 modules) ===
+## === Pillar `D` (38 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -14208,6 +14208,113 @@ theorem minmax_five_way_d37_witness :
      totalEnergy (egStep MP (1 / 4) (![1, -1], ![0, 0])) = (13 / 16 : ℝ) * 2 ∧
      totalEnergy (egStep MP (1 / 2) (![1, -1], ![0, 0])) = 2 ∧
      totalEnergy (egStep MP 1 (![1, -1], ![0, 0])) = 13 * 2)
+
+```
+
+### `D38` — D38 (`D-6` | Level-2 Frontier: True Multi-Step Nonlinear Feature Learning & Circuit Formation): — 2-Layer Quadratic XOR Phase-Transition ODE, `k`-Sparse Parity Orthonormality, — 4-
+*File*: `TheoryLab/NNSubRiemannian/D38NonlinearCircuitsXORParityAndFourier.lean` (829 lines | 5 theorems, 0 lemmas, 14 defs)
+
+```lean
+theorem quadratic_xor_loss_noether_and_escape :
+    (∀ {m : ℕ} (a u v : Fin m → ℝ),
+      xorPopLoss (quadNet a u v) =
+        (1 / 2 : ℝ) * (quadBias a u v ^ 2 + (quadXorCoeff a u v - 1) ^ 2)) ∧
+    (∀ {m : ℕ} (a u v : Fin m → ℝ) (j : Fin m),
+      let c0 := quadBias a u v
+      let c2 := quadXorCoeff a u v
+      HasDerivAt (fun s => xorPopLoss (quadNet (Function.update a j s) u v))
+        (c0 * ((u j) ^ 2 + (v j) ^ 2) + 2 * (c2 - 1) * u j * v j) (a j) ∧
+      HasDerivAt (fun s => xorPopLoss (quadNet a (Function.update u j s) v))
+        (2 * a j * (c0 * u j + (c2 - 1) * v j)) (u j) ∧
+      HasDerivAt (fun s => xorPopLoss (quadNet a u (Function.update v j s)))
+        (2 * a j * (c0 * v j + (c2 - 1) * u j)) (v j)) ∧
+    (∀ {m : ℕ} (a u v : ℝ → Fin m → ℝ) (j : Fin m),
+      (∀ t,
+        let c0 := quadBias (a t) (u t) (v t)
+        let c2 := quadXorCoeff (a t) (u t) (v t)
+        HasDerivAt (fun s => a s j) (-(c0 * ((u t j) ^ 2 + (v t j) ^ 2) + 2 * (c2 - 1) * u t j * v t j)) t ∧
+        HasDerivAt (fun s => u s j) (-(2 * a t j * (c0 * u t j + (c2 - 1) * v t j))) t ∧
+        HasDerivAt (fun s => v s j) (-(2 * a t j * (c0 * v t j + (c2 - 1) * u t j))) t) →
+      (∀ t, 2 * (a t j) ^ 2 - ((u t j) ^ 2 + (v t j) ^ 2) =
+        2 * (a 0 j) ^ 2 - ((u 0 j) ^ 2 + (v 0 j) ^ 2)) ∧
+      ((∀ t, quadBias (a t) (u t) (v t) = 0) →
+        ∀ t, (u t j) ^ 2 - (v t j) ^ 2 = (u 0 j) ^ 2 - (v 0 j) ^ 2)) ∧
+    (∀ α r : ℝ,
+      let a := symXorA α
+      let u := symXorU r
+      let v := symXorV r
+      let g := 4 * α * r ^ 2 - 1
+      quadBias a u v = 0 ∧
+      quadXorCoeff a u v = 4 * α * r ^ 2 ∧
+      xorPopLoss (quadNet a u v) = (1 / 2 : ℝ) * g ^ 2 ∧
+      let ga : Fin 2 → ℝ := fun j =>
+        quadBias a u v * ((u j) ^ 2 + (v j) ^ 2) + 2 * (quadXorCoeff a u v - 1) * u j * v j
+      let gu : Fin 2 → ℝ := fun j =>
+        2 * a j * (quadBias a u v * u j + (quadXorCoeff a u v - 1) * v j)
+      let gv : Fin 2 → ℝ := fun j =>
+        2 * a j * (quadBias a u v * v j + (quadXorCoeff a u v - 1) * u j)
+      ga 1 = -ga 0 ∧ gu 0 = gv 0 ∧ gu 1 = gu 0 ∧ gv 1 = -gu 0) ∧
+    (∀ (r : ℝ → ℝ) (r0 T : ℝ),
+      0 < r0 → r0 ≤ 1 / 2 → 0 ≤ T → r 0 = r0 → r T = 1 / 2 →
+      (∀ t ∈ Set.Icc 0 T, 0 < r t ∧ r t ≤ 1 / 2 ∧
+        HasDerivAt r (2 * (r t) ^ 2 * (1 - 4 * (r t) ^ 3)) t) →
+      1 / (2 * r0) - 1 ≤ T ∧ T ≤ 1 / r0 - 2) ∧
+    (∀ (s : ℝ → ℝ) (r0 T : ℝ),
+      0 < r0 → r0 ≤ 1 / 2 → 0 ≤ T → s 0 = r0 → s T = 1 / 2 →
+      (∀ t ∈ Set.Icc 0 T, 0 < s t ∧ s t ≤ 1 / 2 ∧
+        HasDerivAt s (2 * s t * (1 - s t)) t) →
+      (1 / 2 : ℝ) * Real.log (1 / (2 * r0)) ≤ T ∧ T ≤ Real.log (1 / (2 * r0))) ∧
+    (∀ (r : ℝ → ℝ) (T t : ℝ),
+      T ≤ t → 4 * (r T) ^ 3 = 1 / 2 →
+      (∀ τ ∈ Set.Icc T t, 1 / 2 ≤ r τ ∧ 4 * (r τ) ^ 3 ≤ 1 ∧
+        HasDerivAt r (2 * (r τ) ^ 2 * (1 - 4 * (r τ) ^ 3)) τ) →
+      1 - 4 * (r t) ^ 3 ≤ (1 / 2 : ℝ) * Real.exp (-(3 / 2 : ℝ) * (t - T)))
+
+theorem k_sparse_parity_orthonormality_and_blindness {d : ℕ} :
+    (∀ (S T : Finset (Fin d)) (x : Fin d → Bool),
+      parityChar S x * parityChar T x = parityChar (symmDiffSet S T) x) ∧
+    (∀ S T : Finset (Fin d),
+      ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, parityChar S x * parityChar T x =
+        if S = T then 1 else 0) ∧
+    (∀ (S : Finset (Fin d)) (F : Finset (Finset (Fin d))) (c : Finset (Fin d) → ℝ),
+      S ∉ F →
+      let g := fun x => ∑ T ∈ F, c T * parityChar T x
+      ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, (g x - parityChar S x) ^ 2 =
+        ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, (g x) ^ 2 + 1 ∧
+      1 ≤ ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, (g x - parityChar S x) ^ 2) ∧
+    (∀ k : ℕ, (Finset.powersetCard k (Finset.univ : Finset (Fin d))).card = Nat.choose d k)
+
+theorem relu_xor_four_neuron_exact_circuit :
+    (∀ x₁ x₂ : ℝ, (x₁ = 1 ∨ x₁ = -1) → (x₂ = 1 ∨ x₂ = -1) → reluXor x₁ x₂ = x₁ * x₂) ∧
+    (∀ w₀ w₁ w₂ : ℝ,
+      xorPopLoss (fun x₁ x₂ => w₀ + w₁ * x₁ + w₂ * x₂) =
+        (1 / 2 : ℝ) * (w₀ ^ 2 + w₁ ^ 2 + w₂ ^ 2 + 1) ∧
+      (1 / 2 : ℝ) ≤ xorPopLoss (fun x₁ x₂ => w₀ + w₁ * x₁ + w₂ * x₂))
+
+theorem zp_modular_addition_fourier_circuit {p : ℕ} (hp : 3 ≤ p) :
+    (∀ a b c : Fin p,
+      ∑ k : Fin p, Real.cos (2 * Real.pi * (k.val : ℝ) * ((a.val : ℝ) + b.val - c.val) / p) =
+        if (a.val + b.val) % p = c.val then (p : ℝ) else 0) ∧
+    (∀ α β : ℝ,
+      ∑ r : Fin 3,
+        (Real.cos (α + 2 * Real.pi * (r.val : ℝ) / 3) +
+         Real.cos (β - 2 * Real.pi * (r.val : ℝ) / 3)) ^ 2 =
+        3 + 3 * Real.cos (α + β)) ∧
+    (∀ a b c : Fin p,
+      fourierQuadModAdd p a b c =
+        (if (a.val + b.val) % p = c.val then (p : ℝ) else 0) - 1) ∧
+    3 * (p - 1) < p * p
+
+theorem nonlinear_circuits_d38_witness :
+    (1 / (2 * (1 / 100 : ℝ)) - 1 = 49 ∧
+     1 / (1 / 100 : ℝ) - 2 = 98 ∧
+     Real.log (1 / (2 * (1 / 100 : ℝ))) < 4) ∧
+    ((∀ w₀ w₁ w₂ : ℝ, (1 / 2 : ℝ) ≤ xorPopLoss (fun x₁ x₂ => w₀ + w₁ * x₁ + w₂ * x₂)) ∧
+     reluXor 1 1 = 1 ∧ reluXor 1 (-1) = -1 ∧ reluXor (-1) 1 = -1 ∧ reluXor (-1) (-1) = 1) ∧
+    (Finset.powersetCard 2 (Finset.univ : Finset (Fin 4))).card = 6 ∧
+    (3 * (5 - 1) = 12 ∧ 12 < 5 * 5 ∧
+     fourierQuadModAdd 5 ⟨2, by omega⟩ ⟨4, by omega⟩ ⟨1, by omega⟩ = 4 ∧
+     fourierQuadModAdd 5 ⟨2, by omega⟩ ⟨4, by omega⟩ ⟨3, by omega⟩ = -1)
 
 ```
 
