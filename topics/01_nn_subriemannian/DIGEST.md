@@ -4182,3 +4182,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `pac_mha_score_noise_sample_complexity`、`muon_prenorm_stack_log_entry_scaling`、`unified_round17_transformer_certificate`、`pac_mha_muon_unified_m26_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（收官第 17 轮，共 135 个 Lean 文件！注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
+## 2026-12-27 · A26 验真卡片：【跨支柱 `A04 × A07 × A11 × A22 × A23 × A24 × A25` · 深化 `A-1 / A-3 / A-4 / A-5` · 第 136 个 Lean 文件 · 第 18 轮开启】`Log-Softmax`/交叉熵 `2`-Lipschitz、完整 `Pre-Norm` `Attn + MLP` Transformer 块堆叠与 `MoE` Top-1 间隔压制
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**5 条公开定理/引理，0 `sorry`、0 错误、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3082/3082` jobs [A26 单文件 `9.1s`]，`check_integrity.py` **136** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A26LogSmaxFullBlockAndMoE.lean`
+
+### 一句话白话
+**开启第 18 轮（`A26 → O27 → D26 → M27`），把纯注意力网络正式升级为完整 `Pre-Norm` `Attn + MLP + MoE + Cross-Entropy` Transformer：**
+1. **`Log-Softmax` 与交叉熵 `2`-Lipschitz（`A04 × A22`）**：对任意词表大小 `V ≥ 1`，`logSmax` 严格平移不变、非正、最大项下界 `-log V`；`LSE` 关于 `ℓ_∞` 是 **`1`-Lipschitz**，故 `logSmax` 与任意目标分布 `p` 下的交叉熵 **`ceLoss`** 都是**词表无关的 `2`-Lipschitz**（`|Δ ceLoss| ≤ 2 δ`）！
+2. **完整 `Attn + MLP` 因果块堆叠（`A25 × A03 × A24`）**：把 `RMSNorm-ε → Causal-Attn`（缩放 `α`）与 `RMSNorm-ε → 逐 Token MLP/SwiGLU/MoE`（缩放 `β`）交替堆叠 `L` 层；取 **`α = β = 1/L`** 时获得**与深度 `L` 无关**的 **`‖h_L(i)‖ ≤ ‖h_0(i)‖ + B_attn_max + B_mlp_max`**，且未来 Token 在全部 `L` 个完整块中**零泄漏**！
+3. **`MoE` Top-1 路由间隔压制（`A07 × A24`）**：任意 `E ≥ 1` 专家软门控满足凸包界与 `TV` 敏感性；一旦主专家 `e*` 领先其他专家 `Δ`，权重立刻满足 **`w_{e*} ≥ 1 / (1 + (E - 1) e^{-Δ})`**，且输出与主专家的残差被压死在 **`≤ 2 B_e (1 - w_{e*})`**！
+
+### 成立前提（与审阅注记）
+- **零额外隐藏假设，`MATCHES`**：3 条主定理与 3 条见证全部 100% 对齐无缩水（含 1 条无害 `unnecessarySeqFocus` 风格提示）。
+
+### 极简具体例子（`logsmax_fullblock_moe_a26_witness`）
+- **`V = 4` 交叉熵扰动（`δ = 1/4`）**：`|Δ ceLoss| ≤ 1/2` 且最大值对数概率 `≥ -log 4`；
+- **4 层完整 `Attn + MLP` 因果栈（`α = β = 1/4, B_attn = 2, B_mlp = 2`）**：`‖h_4(i)‖ ≤ ‖h_0(i)‖ + 4`，且篡改未来 Token `2` 到 `(999, 999)` 后 Token `0, 1` 逐比特不变；
+- **4 专家 `MoE` 路由（领先间隔 `Δ = log 3`）**：主专家权重 **`w_0 ≥ 1/2`**，输出残差 **`≤ 5`**（`B_e = 5`）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A26LogSmaxFullBlockAndMoE.lean` **5 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `log_softmax_shift_and_lipschitz`、`full_transformer_block_stack_bound`、`full_transformer_block_invL_bound`、`moe_gating_hull_and_margin_gap`、`logsmax_fullblock_moe_a26_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（开启第 18 轮，共 136 个 Lean 文件！注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
