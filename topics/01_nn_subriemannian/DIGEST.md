@@ -4286,4 +4286,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `pac_moe_router_noise_sample_complexity`、`muon_full_stack_dual_log_entry_scaling`、`unified_round18_full_llm_certificate`、`pac_moe_muon_unified_m27_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（收官第 18 轮，共 139 个 Lean 文件！零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
+## 2026-12-27 · A27 验真卡片：【跨支柱 `A01 × A04 × A05 × A11 × A23 × A25 × A26` · 深化 `A-1..A-5` · 第 140 个 Lean 文件里程碑！（开启第 19 轮）】Gemma-2 `Soft-Capped` 交叉熵、温度缩放 `CE = H + KL` 分解与完整 `MHA + MLP` 因果栈
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3086/3086` jobs [A27 单文件 `10s`]，`check_integrity.py` **140** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A27SoftcapCETempKLAndMHAStack.lean`
+
+### 一句话白话
+**迈入第 140 个 Lean 文件并开启第 19 轮（`A27 → O28 → D27 → M28`），一口气把 Gemma-2 截断、信息论分解和多头完整块锁死：**
+1. **Gemma-2 `Soft-Capped` 交叉熵硬顶与词表无关 `2`-Lipschitz（`A11 × A26`）**：对任意词表 `V ≥ 1` 与任意极端 logit（哪怕飙到 `100`！），套上 `c · tanh(z / c)` 后损失严格落在 **`[0, log V + 2c]`**，且扰动 `|Δz| ≤ δ` 仍满足 **`|Δ ceLoss| ≤ 2δ`**！
+2. **温度缩放 `CE = H + KL` 精确分解与 Gibbs 不等式（`A04 × A26 × M20 × D15`）**：直接复用 `M20.finEnt` 与 `D15.klDiv`，证明 **`ceLoss p z = finEnt p + klDiv p (smaxVec z)`**、`klDiv ≥ 0`（故 `H(p) ≤ ceLoss`），即使目标分布 `p` 含零分量也零额外假设成立！并证出逆温度 `β > 0` 下 **`|Δ ceLoss(β z)| ≤ 2 β δ`** 及最大值下界 **`-log V ≤ logSmax(β z)`**！
+3. **完整 `Pre-Norm` 多头因果注意力 (`H` 头) + `MLP` 块栈（`A25 × A26`）**：在 `α = β = 1/L` 下锁死深度无关界 **`‖h_L(i)‖ ≤ ‖h_0(i)‖ + L_tot · B_v + B_mlp`**、拼接投影 `√H` 紧凑版 **`L_tot_cat · √H · B_v + B_mlp`**，并穿透全部 `H` 个头与 `L` 层证明未来 Token 精确零泄漏！
+
+### 成立前提（与审阅注记）
+- 因 `A11` 导入 `A01`、`A24` 传递导入 `A19` 造成 `onesVec` 重名冲突，本文件内联定义完全等价的 `logitSoftcap27 c z = c * Real.tanh (z / c)` 并独立证明区间与 `1`-Lipschitz；同时直接复用了仓库已有的 `M20.finEnt` 与 `D15.klDiv`（零重复定义！）。如实评定为 **`MINOR_DIFF`**。
+
+### 极简具体例子（`softcap_temp_mha_a27_witness`）
+- **Gemma-2 `Soft-Cap`（`V = 4, c = 2, z_3 = 100`）**：哪怕 logit 高达 `100`，**`ceLoss ≤ log 4 + 4`** 且 `δ = 1/4 →` **`|Δ ceLoss| ≤ 1/2`**！
+- **信息论 `CE = H + KL`（`V = 2, p = (1/2, 1/2)`）**：`z = (0, 0)` 时 `H = log 2, KL = 0, CE = log 2`；`z = (1, 0)` 时严格 **`H < CE`**！
+- **2 头 4 层完整 `MHA + MLP` 因果栈（`L_head = (1/2, 1/2), B_v = B_mlp = 2`）**：**`‖h_4(i)‖ ≤ ‖h_0(i)‖ + 4`**，且篡改未来 Token `2` 到 `(999, 999)` 后 Token `0, 1` 逐比特不变！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A27SoftcapCETempKLAndMHAStack.lean` **5 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `softcap_ce_bounds_and_lipschitz`、`temp_ce_and_entropy_kl_decomp`、`full_mha_mlp_stack_bound`、`full_mha_mlp_concat_stack_bound`、`softcap_temp_mha_a27_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 140 个 Lean 文件里程碑**，开启第 19 轮！零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+
 
