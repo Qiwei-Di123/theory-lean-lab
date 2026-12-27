@@ -498,27 +498,52 @@ theorem pfode_continuity_and_vp_fokker_planck_pde :
     set σ := vpSigma β t
     set α' := -(1 / 2) * β * α
     set σ' := (1 / 2) * β * α ^ 2 / σ
-    have hpt := HasDerivAt.sum (u := (Finset.univ : Finset (Fin K))) fun k _ =>
-      (hasDerivAt_gauss1d_t hα_d hσ_d hσ_pos x).const_mul (w k)
-    have hddrift := HasDerivAt.sum (u := (Finset.univ : Finset (Fin K))) (fun k _ => by
+    have hpt_term : ∀ k ∈ (Finset.univ : Finset (Fin K)),
+        HasDerivAt (fun τ => w k * gauss1d (vpAlpha β τ * μ k) (vpSigma β τ) x)
+          (w k * (((x - α * μ k) * (α' * μ k) / σ ^ 2 +
+            (x - α * μ k) ^ 2 * σ' / σ ^ 3 - σ' / σ) * gauss1d (α * μ k) σ x)) t :=
+      fun k _ => (hasDerivAt_gauss1d_t (μ₀ := μ k) hα_d hσ_d hσ_pos x).const_mul (w k)
+    have hpt := HasDerivAt.sum hpt_term
+    have hddrift_term : ∀ k ∈ (Finset.univ : Finset (Fin K)),
+        HasDerivAt (fun y => w k * ((1 / 2) * β * y * gauss1d (α * μ k) σ y))
+          (w k * ((1 / 2) * β * gauss1d (α * μ k) σ x +
+            (1 / 2) * β * x * (-((x - α * μ k) / σ ^ 2) * gauss1d (α * μ k) σ x))) x := by
+      intro k _
       have hg := hasDerivAt_gauss1d_x (α * μ k) hσ_pos x
       have hy : HasDerivAt (fun y : ℝ => (1 / 2) * β * y) ((1 / 2) * β) x := by
         simpa using (hasDerivAt_id x).const_mul ((1 / 2) * β)
-      exact (hy.mul hg).const_mul (w k))
-    have hddiff := HasDerivAt.sum (u := (Finset.univ : Finset (Fin K))) fun k _ =>
-      (hasDerivAt_gauss1d_xx (α * μ k) hσ_pos x).const_mul (w k)
-    refine ⟨hα_d, hσ_d, hsum_sq, hcoeff, hvel_vp, _, _, _, ?_, ?_, ?_, ?_⟩
-    · convert hpt using 1; funext τ; unfold gmmPdf; simp
-    · convert hddrift using 1; funext y; unfold gmmPdf; rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ => by ring
-    · convert hddiff using 1; funext y; simp
-    · rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      dsimp only [α', σ']
-      have hαne : α ≠ 0 := hα_pos.ne'
-      have hσne : σ ≠ 0 := hσ_pos.ne'
-      have hα2 : α ^ 2 = 1 - σ ^ 2 := by linarith [hsum_sq]
-      field_simp [hαne, hσne]
-      rw [hα2]; ring
+      exact (hy.mul hg).const_mul (w k)
+    have hddrift := HasDerivAt.sum hddrift_term
+    have hddiff_term : ∀ k ∈ (Finset.univ : Finset (Fin K)),
+        HasDerivAt (fun y => w k * (-((y - α * μ k) / σ ^ 2) * gauss1d (α * μ k) σ y))
+          (w k * (((x - α * μ k) ^ 2 / σ ^ 4 - 1 / σ ^ 2) * gauss1d (α * μ k) σ x)) x :=
+      fun k _ => (hasDerivAt_gauss1d_xx (α * μ k) hσ_pos x).const_mul (w k)
+    have hddiff := HasDerivAt.sum hddiff_term
+    have hpt_vp : HasDerivAt (fun τ => gmmPdf w μ (vpAlpha β τ) (vpSigma β τ) x)
+        (∑ k : Fin K,
+          w k * (((x - α * μ k) * (α' * μ k) / σ ^ 2 +
+            (x - α * μ k) ^ 2 * σ' / σ ^ 3 - σ' / σ) * gauss1d (α * μ k) σ x)) t := by
+      convert hpt using 1; funext τ; unfold gmmPdf; simp only [Finset.sum_apply]
+    have hddrift_vp : HasDerivAt (fun y => (1 / 2) * β * y * gmmPdf w μ α σ y)
+        (∑ k : Fin K,
+          w k * ((1 / 2) * β * gauss1d (α * μ k) σ x +
+            (1 / 2) * β * x * (-((x - α * μ k) / σ ^ 2) * gauss1d (α * μ k) σ x))) x := by
+      convert hddrift using 1
+      funext y; simp only [Finset.sum_apply]; unfold gmmPdf; rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun k _ => by ring
+    have hddiff_vp : HasDerivAt
+        (fun y => ∑ k : Fin K, w k * (-((y - α * μ k) / σ ^ 2) * gauss1d (α * μ k) σ y))
+        (∑ k : Fin K, w k * (((x - α * μ k) ^ 2 / σ ^ 4 - 1 / σ ^ 2) * gauss1d (α * μ k) σ x)) x := by
+      convert hddiff using 1; funext y; simp only [Finset.sum_apply]
+    refine ⟨hα_d, hσ_d, hsum_sq, hcoeff, hvel_vp, _, _, _, hpt_vp, hddrift_vp, hddiff_vp, ?_⟩
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    dsimp only [α', σ']
+    have hαne : α ≠ 0 := hα_pos.ne'
+    have hσne : σ ≠ 0 := hσ_pos.ne'
+    have hα2 : α ^ 2 = 1 - σ ^ 2 := by linarith [hsum_sq]
+    field_simp [hαne, hσne]
+    rw [hα2]; ring
   · intro α σ hα hσ
     unfold snrFlowTime
     have hsum : 0 < α + σ := by linarith
