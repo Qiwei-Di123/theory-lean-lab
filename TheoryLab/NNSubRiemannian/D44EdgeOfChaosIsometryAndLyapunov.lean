@@ -164,7 +164,7 @@ private lemma sin_sub_mul_cos_bounds {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ ≤
           have ht2 : t ^ 2 ≤ 1 := by nlinarith [ht.1, ht.2]
           have ht3 : t ^ 3 ≤ t := by nlinarith [ht.1, ht2]
           have : 0 ≤ t * (Real.sin t - (3 / 4) * t) :=
-            mul_nonneg ht.1.le (by linarith [hsin_lb, ht3])
+            mul_nonneg ht.1.le (by linarith [hsin_lb, ht3, ht.1])
           exact this)
     have h0 : f 0 = 0 := by simp [f]
     have hge := hmono ⟨le_rfl, by norm_num⟩ ⟨hθ0, hθ1⟩ hθ0
@@ -619,7 +619,6 @@ theorem dynamical_isometry_orthogonal_vs_product :
         rw [List.range_succ, List.foldl_append]; rfl
       dsimp only
       rw [hfold]
-      dsimp only
       rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.add_apply,
         ContinuousLinearMap.id_apply, ContinuousLinearMap.smul_apply]
       have hbk : ‖α k • B k (Tk v)‖ ≤ (α k * R) * ‖Tk v‖ := by
@@ -741,10 +740,11 @@ theorem chaotic_maps_logistic_tent_and_lyapunov :
         have hk_le1 : (logistic r)^[k] x0 ≤ 1 :=
           le_trans ih.2 (by rw [div_le_one (by positivity)]; nlinarith [Nat.cast_nonneg (α := ℝ) k])
         rw [Function.iterate_succ_apply']
-        unfold logistic
+        set y := (logistic r)^[k] x0
+        change 0 ≤ r * y * (1 - y) ∧ r * y * (1 - y) ≤ x0 / (1 + ((k + 1 : ℕ) : ℝ) * x0)
         constructor
         · exact mul_nonneg (mul_nonneg hr0.le ih.1) (by linarith)
-        · set y := (logistic r)^[k] x0
+        ·
           have h1 : r * y * (1 - y) ≤ y * (1 - y) := by
             have hy1 : 0 ≤ y * (1 - y) := mul_nonneg ih.1 (by linarith)
             nlinarith [hr1, hy1]
@@ -885,7 +885,7 @@ theorem chaos_isometry_d44_witness :
      deriv (logistic 3) (2 / 3) = -1 ∧
      (logistic 4)^[2] (Real.sin (Real.pi / 8) ^ 2) = 1) := by
   have h1 := edge_of_chaos_variance_and_relu_correlation
-  have h2 := dynamical_isometry_orthogonal_vs_product
+  have h2 := dynamical_isometry_orthogonal_vs_product.{0}
   have h3 := chaotic_maps_logistic_tent_and_lyapunov
   refine ⟨⟨by norm_num [reluVarStep], by norm_num [reluVarStep],
       by norm_num [reluVarStep], by norm_num [reluVarStep]⟩, ?_, ?_, ?_⟩
