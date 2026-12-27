@@ -113,7 +113,7 @@ private lemma triple_product_eq_det (w u v : Fin 3 → ℝ) :
 private lemma mat_rows_mul_transpose (R : Matrix (Fin 3) (Fin 3) ℝ) (w u v : Fin 3 → ℝ) :
     Matrix.of ![w, u, v] * Rᵀ = Matrix.of ![R *ᵥ w, R *ᵥ u, R *ᵥ v] := by
   ext i j
-  fin_cases i <;> simp [Matrix.mul_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+  fin_cases i <;> simp [Matrix.mul_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;> ring
 
 /-- **Theorem 1 (`SO(2)` / `SO(3)` Schur Equivariance, Cross-Product Equivariance & `O(3)` Parity Failure)**. -/
 theorem so2_and_so3_equivariance_schur_law :
@@ -173,15 +173,15 @@ theorem so2_and_so3_equivariance_schur_law :
   have hRx : Rx3ᵀ * Rx3 = 1 ∧ Rx3.det = 1 := by
     constructor
     · ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, Rx3]
-    · rw [Matrix.det_fin_three]; norm_num [Rx3]
+    · rw [Matrix.det_fin_three]; simp [Rx3]
   have hRy : Ry3ᵀ * Ry3 = 1 ∧ Ry3.det = 1 := by
     constructor
     · ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, Ry3]
-    · rw [Matrix.det_fin_three]; norm_num [Ry3]
+    · rw [Matrix.det_fin_three]; simp [Ry3]
   have hRz : Rz3ᵀ * Rz3 = 1 ∧ Rz3.det = 1 := by
     constructor
     · ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, Rz3]
-    · rw [Matrix.det_fin_three]; norm_num [Rz3]
+    · rw [Matrix.det_fin_three]; simp [Rz3]
   have hSO3_gen : ∀ W : Matrix (Fin 3) (Fin 3) ℝ,
       (W * Rx3 = Rx3 * W ∧ W * Ry3 = Ry3 * W ∧ W * Rz3 = Rz3 * W) ↔
         ∃ c : ℝ, W = c • 1 := by
@@ -198,10 +198,10 @@ theorem so2_and_so3_equivariance_schur_law :
       have hx02 := congrFun (congrFun hx 0) 2
       have hx10 := congrFun (congrFun hx 1) 0
       have hx20 := congrFun (congrFun hx 2) 0
-      have hx11 := congrFun (congrFun hx 1) 1
+      have hx12 := congrFun (congrFun hx 1) 2
       simp only [Matrix.mul_apply, Fin.sum_univ_three, Rz3, Rx3, Fin.isValue,
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.tail_cons, Matrix.head_cons] at hz00 hz01 hz02 hz12 hz20 hz21 hx01 hx02 hx10 hx20 hx11
+        Matrix.tail_cons, Matrix.head_cons] at hz00 hz01 hz02 hz12 hz20 hz21 hx01 hx02 hx10 hx20 hx12
       refine ⟨W 0 0, ?_⟩
       ext i j; fin_cases i <;> fin_cases j <;> simp <;> linarith
     · rintro ⟨c, rfl⟩
@@ -223,8 +223,9 @@ theorem so2_and_so3_equivariance_schur_law :
     intro R hR
     have hdot : ∀ u v : Fin 3 → ℝ, dotProduct (R *ᵥ u) (R *ᵥ v) = dotProduct u v := by
       intro u v
-      rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, ← Matrix.mulVec_mulVec, hR,
-          Matrix.one_mulVec]
+      rw [Matrix.dotProduct_mulVec, show (R *ᵥ u) ᵥ* R = Rᵀ *ᵥ (R *ᵥ u) by
+            simpa using Matrix.vecMul_transpose Rᵀ (R *ᵥ u),
+          Matrix.mulVec_mulVec, hR, Matrix.one_mulVec]
     refine ⟨hdot, fun hdet => ?_⟩
     have hRRT : R * Rᵀ = 1 := Matrix.mul_eq_one_comm.mp hR
     have htriple : ∀ w u v : Fin 3 → ℝ,
@@ -250,8 +251,8 @@ theorem so2_and_so3_equivariance_schur_law :
           by rw [Matrix.det_fin_three]; norm_num [P], ?_⟩
   intro u v
   constructor
-  · funext i; fin_cases i <;> simp [P, cross3]
-  · funext i; fin_cases i <;> simp [P]
+  · funext i; fin_cases i <;> simp [P, cross3, Matrix.neg_mulVec]
+  · funext i; fin_cases i <;> simp [P, Matrix.neg_mulVec]
 
 /-! ## Section 2: `APPNP` Residual-Teleport Anti-Oversmoothing & `2-WL` Separation -/
 
@@ -351,11 +352,13 @@ theorem appnp_teleport_anti_oversmoothing_and_2wl_separation :
         simp_rw [hstep1, hstepk, Finset.sum_range_succ']
         simp only [pow_zero, one_smul, Matrix.one_mulVec]
         ext i
-        simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_apply,
-          Finset.mul_sum, pow_succ']
+        simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_apply, pow_succ']
         have hshift : (1 - α) * (α * ∑ k ∈ Finset.range t, (1 - α) ^ k * (P ^ (k + 1) *ᵥ h₀) i) =
-            α * ∑ k ∈ Finset.range t, (1 - α) * ((1 - α) ^ k * (P ^ (k + 1) *ᵥ h₀) i) := by
-          rw [Finset.mul_sum, Finset.mul_sum]
+            α * ∑ k ∈ Finset.range t, (1 - α) * (1 - α) ^ k * (P ^ (k + 1) *ᵥ h₀) i := by
+          rw [show (1 - α) * (α * ∑ k ∈ Finset.range t, (1 - α) ^ k * (P ^ (k + 1) *ᵥ h₀) i) =
+                α * ((1 - α) * ∑ k ∈ Finset.range t, (1 - α) ^ k * (P ^ (k + 1) *ᵥ h₀) i) by ring,
+              Finset.mul_sum]
+          congr 1
           exact Finset.sum_congr rfl fun _ _ => by ring
         rw [mul_add, hshift]
         ring
@@ -460,7 +463,7 @@ theorem appnp_teleport_anti_oversmoothing_and_2wl_separation :
       rw [mul_div_cancel₀ _ hn_pos.ne', sub_self]
     have hP_const : ∀ s : ℝ, P *ᵥ constVec s = constVec s := by
       intro s; funext i
-      simp only [P, completeProp, constVec, Matrix.mulVec, dotProduct, add_mul,
+      simp only [P, completeProp, constVec, Matrix.mulVec, dotProduct, add_mul, ite_mul, zero_mul,
         Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte,
         Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
       field_simp [hn_pos.ne']; ring
@@ -490,9 +493,12 @@ theorem appnp_teleport_anti_oversmoothing_and_2wl_separation :
           dsimp [lamStar]; field_simp [hden_pos.ne']; ring
         have hrec : (1 - α) * ((lamStar + (1 - lamStar) * r ^ t) * (1 - β)) + α =
             lamStar + (1 - lamStar) * (r ^ t * r) := by
-          change r * (lamStar + (1 - lamStar) * r ^ t) + α = _
-          linarith [hfp]
-        nlinarith [hrec]
+          have hfac : (1 - α) * ((lamStar + (1 - lamStar) * r ^ t) * (1 - β)) + α =
+              r * (lamStar + (1 - lamStar) * r ^ t) + α := by dsimp [r]; ring
+          rw [hfac]; linarith [hfp]
+        calc (1 - α) * ((lamStar + (1 - lamStar) * r ^ t) * ((1 - β) * u₀ i) + c) + α * (u₀ i + c)
+            = ((1 - α) * ((lamStar + (1 - lamStar) * r ^ t) * (1 - β)) + α) * u₀ i + c := by ring
+          _ = (lamStar + (1 - lamStar) * (r ^ t * r)) * u₀ i + c := by rw [hrec]
     have hE_eq : ∀ t : ℕ, dirichletEnergy w ((appnpStep α P h₀)^[t] h₀) =
         (lamStar + (1 - lamStar) * r ^ t) ^ 2 * dirichletEnergy w h₀ := by
       intro t
@@ -544,7 +550,7 @@ theorem appnp_teleport_anti_oversmoothing_and_2wl_separation :
       fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_six] at hij ⊢ <;> norm_num at hij ⊢
     have hc6_tri : wl2TriCount adjC6 = 0 := by
       unfold wl2TriCount wl2Common adjC6
-      simp [Fin.sum_univ_six]; norm_num
+      simp [Fin.sum_univ_six]
     have h2k3_tri : wl2TriCount adj2K3 = 12 := by
       unfold wl2TriCount wl2Common adj2K3
       simp [Fin.sum_univ_six]; norm_num
@@ -619,35 +625,39 @@ theorem symmetric_clip_gap_and_orthogonal_procrustes :
     exact ⟨hsim, hsmax_I, hsmax_T, hloss⟩
   -- (b) Orthogonal Procrustes optimality via spectral theorem
   · intro d QStar S hQS hSherm hSpsd A Q hQ
-    let U : Matrix (Fin d) (Fin d) ℝ := (hSherm.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℝ)
-    let σ : Fin d → ℝ := hSherm.eigenvalues
+    set U : Matrix (Fin d) (Fin d) ℝ := hSherm.eigenvectorUnitary.val
+    set σ : Fin d → ℝ := hSherm.eigenvalues
     have hUtU : Uᵀ * U = 1 := by
-      have h := Matrix.mem_unitaryGroup_iff'.mp hSherm.eigenvectorUnitary.prop
-      simpa [U, Matrix.conjTranspose_eq_transpose_of_trivial] using h
+      rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
+      exact Matrix.mem_unitaryGroup_iff'.mp hSherm.eigenvectorUnitary.prop
     have hUUt : U * Uᵀ = 1 := by
-      have h := Matrix.mem_unitaryGroup_iff.mp hSherm.eigenvectorUnitary.prop
-      simpa [U, Matrix.conjTranspose_eq_transpose_of_trivial] using h
+      rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
+      exact Matrix.mem_unitaryGroup_iff.mp hSherm.eigenvectorUnitary.prop
     have hspec : S = U * Matrix.diagonal σ * Uᵀ := by
       have hs := hSherm.spectral_theorem
-      simpa [U, σ, Matrix.conjTranspose_eq_transpose_of_trivial, Unitary.conjStarAlgAut_apply]
-        using hs
-    have hσ_nn : ∀ i : Fin d, 0 ≤ σ i := by
+      rw [Unitary.conjStarAlgAut_apply] at hs
+      change S = U * Matrix.diagonal (RCLike.ofReal ∘ σ) * Uᴴ at hs
+      simpa [Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.mul_assoc] using hs
+    have hval_eig : ∀ i : Fin d, dotProduct (U *ᵥ Pi.single i 1) (S *ᵥ (U *ᵥ Pi.single i 1)) = σ i := by
       intro i
       let ei : Fin d → ℝ := U *ᵥ Pi.single i 1
-      have hval : dotProduct ei (S *ᵥ ei) = σ i := by
-        rw [hspec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+      change dotProduct ei (S *ᵥ ei) = σ i
+      have hS_ei : S *ᵥ ei = σ i • ei := by
+        rw [hspec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
             show Uᵀ *ᵥ ei = Pi.single i 1 by
               dsimp [ei]; rw [Matrix.mulVec_mulVec, hUtU, Matrix.one_mulVec]]
         have hdiag : Matrix.diagonal σ *ᵥ Pi.single i (1 : ℝ) = σ i • Pi.single i 1 := by
           funext j; simp [Matrix.mulVec_diagonal, Pi.single_apply]
-        rw [hdiag, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
-        have hnorm : dotProduct ei ei = 1 := by
-          dsimp [ei]; rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose,
-            ← Matrix.mulVec_mulVec, hUtU, Matrix.one_mulVec]
-          simp [dotProduct]
-        rw [hnorm, mul_one]
-      rw [← hval]
-      exact hSpsd ei
+        rw [hdiag, Matrix.mulVec_smul]
+      rw [hS_ei, dotProduct_smul, smul_eq_mul]
+      have hnorm : dotProduct ei ei = 1 := by
+        dsimp [ei]
+        rw [Matrix.dotProduct_mulVec, show (U *ᵥ Pi.single i 1) ᵥ* U = Uᵀ *ᵥ (U *ᵥ Pi.single i 1) by
+              simpa using Matrix.vecMul_transpose Uᵀ (U *ᵥ Pi.single i 1),
+            Matrix.mulVec_mulVec, hUtU, Matrix.one_mulVec]
+        simp [dotProduct]
+      rw [hnorm, mul_one]
+    have hσ_nn : ∀ i : Fin d, 0 ≤ σ i := fun i => by rw [← hval_eig i]; exact hSpsd _
     let M : Matrix (Fin d) (Fin d) ℝ := Uᵀ * Qᵀ * QStar * U
     have hMtM : Mᵀ * M = 1 := by
       dsimp [M]
@@ -658,7 +668,7 @@ theorem symmetric_clip_gap_and_orthogonal_procrustes :
             simp [Matrix.transpose_mul, Matrix.mul_assoc]
         _ = Uᵀ * QStarᵀ * Q * (U * Uᵀ) * Qᵀ * QStar * U := by simp [Matrix.mul_assoc]
         _ = Uᵀ * QStarᵀ * (Q * Qᵀ) * QStar * U := by rw [hUUt]; simp [Matrix.mul_assoc]
-        _ = Uᵀ * (QStarᵀ * QStar) * U := by rw [hQQt]; simp [Matrix.mul_assoc]
+        _ = Uᵀ * (QStarᵀ * QStar) * U := by rw [hQQt]; simp
         _ = Uᵀ * U := by rw [hQS]; simp [Matrix.mul_assoc]
         _ = 1 := hUtU
     have hcol_norm : ∀ i : Fin d, ∑ j : Fin d, (M j i) ^ 2 = 1 := by
@@ -705,19 +715,7 @@ theorem symmetric_clip_gap_and_orthogonal_procrustes :
             dsimp [ei]; rw [Matrix.mulVec_mulVec, hUtU, Matrix.one_mulVec]
           rw [h0, Matrix.mulVec_zero] at h1
           have := congrFun h1 i; simp at this
-        have hval : dotProduct ei (S *ᵥ ei) = σ i := by
-          rw [hspec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
-              show Uᵀ *ᵥ ei = Pi.single i 1 by
-                dsimp [ei]; rw [Matrix.mulVec_mulVec, hUtU, Matrix.one_mulVec]]
-          have hdiag : Matrix.diagonal σ *ᵥ Pi.single i (1 : ℝ) = σ i • Pi.single i 1 := by
-            funext j; simp [Matrix.mulVec_diagonal, Pi.single_apply]
-          rw [hdiag, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
-          have hnorm : dotProduct ei ei = 1 := by
-            dsimp [ei]; rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose,
-              ← Matrix.mulVec_mulVec, hUtU, Matrix.one_mulVec]
-            simp [dotProduct]
-          rw [hnorm, mul_one]
-        rw [← hval]
+        rw [← hval_eig i]
         exact hSspd ei hne
       have hgap0 : ∑ i : Fin d, (1 - M i i) * σ i = 0 := by
         rw [htr_QA, htr_S] at heq
@@ -728,7 +726,8 @@ theorem symmetric_clip_gap_and_orthogonal_procrustes :
         intro i
         have hterm0 : (1 - M i i) * σ i = 0 :=
           le_antisymm
-            ((Finset.single_le_sum (fun j _ => mul_nonneg (by linarith [hMii_le1 j]) (hσ_nn j))
+            ((Finset.single_le_sum (f := fun j => (1 - M j j) * σ j)
+              (fun j _ => mul_nonneg (by linarith [hMii_le1 j]) (hσ_nn j))
               (Finset.mem_univ i)).trans hgap0.le)
             (mul_nonneg (by linarith [hMii_le1 i]) (hσ_nn i))
         have : 1 - M i i = 0 := (mul_eq_zero.mp hterm0).resolve_right (hσ_pos i).ne'
@@ -812,7 +811,7 @@ theorem equivariant_appnp_wl2_clip_a41_witness :
     · intro h
       have h12 := congrFun (congrFun h 1) 2
       simp [Matrix.mul_apply, Fin.sum_univ_three, Rx3] at h12
-    · exact (h1.2.2.2 Rz3 h1.2.1.2.2.1).2 h1.2.1.2.2.2 ![1, 0, 0] ![0, 1, 0]
+    · exact ((h1.2.2.2.1 Rz3 h1.2.1.2.2.1).2 h1.2.1.2.2.2).1 ![1, 0, 0] ![0, 1, 0]
     · intro h
       have h2 := congrFun h 2
       simp [cross3, Matrix.mulVec, dotProduct, Fin.sum_univ_three] at h2
