@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d1a5f4a`, committed `2026-12-27 16:25:35 +0000`)
-- **Generated**: `2026-12-27 16:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 197 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `197` Lean files (`131,729` lines), **`1300`** public `theorem` declarations, **`451`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=41 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b236883`, committed `2026-12-27 16:43:34 +0000`)
+- **Generated**: `2026-12-27 16:47 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 198 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `198` Lean files (`132,755` lines), **`1304`** public `theorem` declarations, **`452`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=42 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
 
 ---
-## All 197 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 198 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -8047,7 +8047,7 @@ theorem equivariant_appnp_wl2_clip_a41_witness :
 
 ```
 
-## === Pillar `O` (41 modules) ===
+## === Pillar `O` (42 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -11578,6 +11578,135 @@ theorem rl_is_ppo_rloo_o41_witness :
       (∑ j, if j = (0 : Fin 4) then cross j 0 else -(((4 : ℝ) - 1)⁻¹) * cross j 0) = 1 ∧
       (∑ j, (if j = (0 : Fin 4) then (1 : ℝ) else 0) * cross j 0) -
         (4 : ℝ)⁻¹ * ∑ j, cross j 0 = 3 / 4)
+
+```
+
+### `O42` — O42 (`O-7` | Level-2 Deepening toward `SOLID`: Second-Order, Natural Gradient, K-FAC & Spectral — Preconditioning): — Empirical K-FAC Kronecker-Expectation Error & Van Loan–Pitsian
+*File*: `TheoryLab/NNSubRiemannian/O42KFACNewtonSOAPAndRankCollapse.lean` (1026 lines | 4 theorems, 1 lemmas, 10 defs)
+
+```lean
+theorem kfac_kronecker_expectation_error_and_nkp :
+    (∀ {S₁ S₂ m n : ℕ} (pA : Fin S₁ → ℝ) (pG : Fin S₂ → ℝ)
+      (a : Fin S₁ → Fin m → ℝ) (g : Fin S₂ → Fin n → ℝ),
+      ∑ s₁ : Fin S₁, pA s₁ = 1 → ∑ s₂ : Fin S₂, pG s₂ = 1 →
+      (∑ s₁ : Fin S₁, ∑ s₂ : Fin S₂, (pA s₁ * pG s₂) • (outer (a s₁) ⊗ₖ outer (g s₂))) =
+        (∑ s₁ : Fin S₁, pA s₁ • outer (a s₁)) ⊗ₖ (∑ s₂ : Fin S₂, pG s₂ • outer (g s₂)) ∧
+      (∑ s₁ : Fin S₁, ∑ s₂ : Fin S₂, (pA s₁ * pG s₂) • outer (a s₁)) =
+        ∑ s₁ : Fin S₁, pA s₁ • outer (a s₁) ∧
+      (∑ s₁ : Fin S₁, ∑ s₂ : Fin S₂, (pA s₁ * pG s₂) • outer (g s₂)) =
+        ∑ s₂ : Fin S₂, pG s₂ • outer (g s₂)) ∧
+    (∀ {S m n : ℕ} (p : Fin S → ℝ) (a : Fin S → Fin m → ℝ) (g : Fin S → Fin n → ℝ),
+      (kfacEmp p a g - kfacFact p a g).trace =
+        (∑ s : Fin S, p s * (dotProduct (a s) (a s) * dotProduct (g s) (g s))) -
+        (∑ s : Fin S, p s * dotProduct (a s) (a s)) *
+          (∑ s : Fin S, p s * dotProduct (g s) (g s))) ∧
+    (∀ {m n : ℕ} (M : Matrix (Fin m × Fin n) (Fin m × Fin n) ℝ)
+      (A : Matrix (Fin m) (Fin m) ℝ) (B : Matrix (Fin n) (Fin n) ℝ),
+      frobSqP (M - A ⊗ₖ B) =
+        frobSqP (rearrange M - Matrix.of fun (p : Fin m × Fin m) (q : Fin n × Fin n) => A p.1 p.2 * B q.1 q.2)) ∧
+    (∀ {α β : Type*} [Fintype α] [Fintype β] (F K : Matrix α β ℝ),
+      0 < frobSqP K →
+      let cStar := frobInnerP F K / frobSqP K
+      ∀ c : ℝ,
+        frobSqP (F - c • K) = frobSqP (F - cStar • K) + (c - cStar) ^ 2 * frobSqP K ∧
+        frobSqP (F - cStar • K) ≤ frobSqP (F - c • K))
+
+theorem newton_quadratic_convergence_and_damping_interpolator :
+    (∀ {n : ℕ} (J Jinv H Hinv : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → ℝ),
+      J * Jinv = 1 → Hᵀ = H → H * Hinv = 1 →
+      (∀ w : Fin n → ℝ, 0 ≤ dotProduct w (H *ᵥ w)) →
+      let gη := Jᵀ *ᵥ g
+      let Hηinv := Jinv * Hinv * Jinvᵀ
+      dotProduct gη (Hηinv *ᵥ gη) = dotProduct g (Hinv *ᵥ g) ∧
+      Real.sqrt (dotProduct gη (Hηinv *ᵥ gη)) = Real.sqrt (dotProduct g (Hinv *ᵥ g)) ∧
+      (∀ v : Fin n → ℝ,
+        dotProduct g v + (1 / 2 : ℝ) * dotProduct v (H *ᵥ v) =
+          -(1 / 2 : ℝ) * dotProduct g (Hinv *ᵥ g) +
+          (1 / 2 : ℝ) * dotProduct (v + Hinv *ᵥ g) (H *ᵥ (v + Hinv *ᵥ g)) ∧
+        -(1 / 2 : ℝ) * dotProduct g (Hinv *ᵥ g) ≤
+          dotProduct g v + (1 / 2 : ℝ) * dotProduct v (H *ᵥ v)) ∧
+      dotProduct g (-(Hinv *ᵥ g)) + (1 / 2 : ℝ) * dotProduct (-(Hinv *ᵥ g)) (H *ᵥ (-(Hinv *ᵥ g))) =
+        -(1 / 2 : ℝ) * dotProduct g (Hinv *ᵥ g)) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+      (x g step : ℕ → E) (H Hinv : ℕ → E →ₗ[ℝ] E) (xStar : E) {μ M : ℝ},
+      0 < μ → 0 < M →
+      (∀ k : ℕ, x (k + 1) = x k - step k) →
+      (∀ k : ℕ, step k = Hinv k (g k)) →
+      (∀ k : ℕ, ∀ v : E, Hinv k (H k v) = v) →
+      (∀ k : ℕ, ∀ v : E, ‖Hinv k v‖ ≤ μ⁻¹ * ‖v‖) →
+      (∀ k : ℕ, ‖g k - H k (x k - xStar)‖ ≤ (M / 2) * ‖x k - xStar‖ ^ 2) →
+      let q := (M / (2 * μ)) * ‖x 0 - xStar‖
+      (∀ k : ℕ, ‖x (k + 1) - xStar‖ ≤ (M / (2 * μ)) * ‖x k - xStar‖ ^ 2) ∧
+      (∀ k : ℕ, ‖x k - xStar‖ ≤ (2 * μ / M) * q ^ (2 ^ k)) ∧
+      (q < 1 → Tendsto (fun k => ‖x k - xStar‖) atTop (𝓝 0))) ∧
+    (∀ {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (γ : ℝ),
+      Qᵀ * Q = 1 → Q * Qᵀ = 1 → (∀ i : Fin n, 0 < lam i) → 0 < γ →
+      let H := Q * Matrix.diagonal lam * Qᵀ
+      let Dinv := dampedInv Q lam γ
+      (H + γ • (1 : Matrix (Fin n) (Fin n) ℝ)) * Dinv = 1 ∧
+      Dinv * (H + γ • (1 : Matrix (Fin n) (Fin n) ℝ)) = 1 ∧
+      (∀ (g v : Fin n → ℝ),
+        dotProduct g (-(Dinv *ᵥ g)) + (1 / 2 : ℝ) * dotProduct (-(Dinv *ᵥ g)) ((H + γ • 1) *ᵥ (-(Dinv *ᵥ g))) ≤
+        dotProduct g v + (1 / 2 : ℝ) * dotProduct v ((H + γ • 1) *ᵥ v)) ∧
+      (∀ (lamMin : ℝ), 0 < lamMin → (∀ i : Fin n, lamMin ≤ lam i) → ∀ (dx : Fin n → ℝ),
+        let dx1 := dx - Dinv *ᵥ (H *ᵥ dx)
+        dotProduct dx1 dx1 ≤ (γ / (lamMin + γ)) ^ 2 * dotProduct dx dx) ∧
+      (∀ (γ₂ : ℝ), γ < γ₂ → ∀ (g : Fin n → ℝ), g ≠ 0 →
+        dotProduct (dampedInv Q lam γ₂ *ᵥ g) (dampedInv Q lam γ₂ *ᵥ g) <
+        dotProduct (Dinv *ᵥ g) (Dinv *ᵥ g)))
+
+theorem shampoo_soap_polar_equivalence_and_adam_rank_collapse :
+    (∀ {m n r : ℕ} (U : Matrix (Fin m) (Fin r) ℝ) (V : Matrix (Fin n) (Fin r) ℝ)
+      (σ : Fin r → ℝ),
+      Uᵀ * U = 1 → Vᵀ * V = 1 → (∀ i : Fin r, 0 < σ i) →
+      let G := U * Matrix.diagonal σ * Vᵀ
+      let L := G * Gᵀ
+      let R := Gᵀ * G
+      let Linv4 := U * Matrix.diagonal (fun i => (Real.sqrt (σ i))⁻¹) * Uᵀ
+      let Rinv4 := V * Matrix.diagonal (fun i => (Real.sqrt (σ i))⁻¹) * Vᵀ
+      (Linv4 * Linv4) * (Linv4 * Linv4) * L = U * Uᵀ ∧
+      (Rinv4 * Rinv4) * (Rinv4 * Rinv4) * R = V * Vᵀ ∧
+      Linv4 * G * Rinv4 = U * Vᵀ) ∧
+    (∀ {m n : ℕ} (U : Matrix (Fin m) (Fin m) ℝ) (V : Matrix (Fin n) (Fin n) ℝ)
+      (G : Matrix (Fin m) (Fin n) ℝ),
+      Uᵀ * U = 1 → U * Uᵀ = 1 → Vᵀ * V = 1 → V * Vᵀ = 1 →
+      frobSqP (Uᵀ * G * V) = frobSqP G ∧
+      (∀ c : ℝ, 0 < c → U * signMat (Uᵀ * (c • G) * V) * Vᵀ = U * signMat (Uᵀ * G * V) * Vᵀ)) ∧
+    (∀ {d : ℕ} (U V : Matrix (Fin d) (Fin d) ℝ) (σ : Fin d → ℝ),
+      Uᵀ * U = 1 → Vᵀ * V = 1 → (∀ i : Fin d, 0 < σ i) →
+      U * signMat (Uᵀ * (U * Matrix.diagonal σ * Vᵀ) * V) * Vᵀ = U * Vᵀ) ∧
+    (rot45ᵀ * rot45 = 1 ∧ rot45 * rot45ᵀ = 1 ∧
+      gradRot45 = rot45 * Matrix.diagonal ![(10 : ℝ), 1] * rot45ᵀ ∧
+      gradRot45.det = 10 ∧ gradRot45.rank = 2 ∧
+      signMat gradRot45 = !![1, 1; 1, 1] ∧
+      (signMat gradRot45).det = 0 ∧ (signMat gradRot45).rank = 1 ∧
+      signMat gradRot45 *ᵥ ![-1, (1 : ℝ)] = 0 ∧
+      let Linv4 := rot45 * Matrix.diagonal (fun i => (Real.sqrt (![(10 : ℝ), 1] i))⁻¹) * rot45ᵀ
+      Linv4 * gradRot45 * Linv4 = 1 ∧
+      rot45 * signMat (rot45ᵀ * gradRot45 * rot45) * rot45ᵀ = 1 ∧
+      (1 : Matrix (Fin 2) (Fin 2) ℝ).det = 1 ∧
+      (1 : Matrix (Fin 2) (Fin 2) ℝ).rank = 2)
+
+theorem kfac_newton_soap_o42_witness :
+    (let p : Fin 4 → ℝ := fun _ => 1 / 4
+     let a : Fin 4 → Fin 2 → ℝ := ![![2, 0], ![-2, 0], ![0, 1], ![0, -1]]
+     let g : Fin 4 → Fin 2 → ℝ := ![![2, 0], ![-2, 0], ![0, 1], ![0, -1]]
+     (∑ s : Fin 4, p s = 1) ∧
+     (∑ s : Fin 4, p s • a s = 0) ∧
+     (∑ s : Fin 4, p s • g s = 0) ∧
+     (kfacEmp p a g - kfacFact p a g).trace = 9 / 4 ∧
+     0 < frobSqP (kfacEmp p a g - kfacFact p a g)) ∧
+    ((let f' : ℝ → ℝ := fun x => x + x ^ 2 / 2
+      let f'' : ℝ → ℝ := fun x => 1 + x
+      let x1 : ℝ := (1 / 4 : ℝ) - f' (1 / 4) / f'' (1 / 4)
+      (∀ t : ℝ, HasDerivAt f' (f'' t) t) ∧
+      x1 = 1 / 40 ∧ |x1| ≤ 1 * (1 / 4 : ℝ) ^ 2)) ∧
+    (let Hinv1 := dampedInv (1 : Matrix (Fin 2) (Fin 2) ℝ) ![(10 : ℝ), 1] 1
+     let Hinv4 := dampedInv (1 : Matrix (Fin 2) (Fin 2) ℝ) ![(10 : ℝ), 1] 4
+     dotProduct (Hinv4 *ᵥ ![1, 1]) (Hinv4 *ᵥ ![1, 1]) <
+     dotProduct (Hinv1 *ᵥ ![1, 1]) (Hinv1 *ᵥ ![1, 1])) ∧
+    (gradRot45.rank = 2 ∧ (signMat gradRot45).rank = 1 ∧
+      rot45 * signMat (rot45ᵀ * gradRot45 * rot45) * rot45ᵀ = 1)
 
 ```
 

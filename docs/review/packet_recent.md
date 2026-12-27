@@ -20,14 +20,145 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d1a5f4a`, committed `2026-12-27 16:25:35 +0000`)
-- **Generated**: `2026-12-27 16:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 197 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `197` Lean files (`131,729` lines), **`1300`** public `theorem` declarations, **`451`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=41 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b236883`, committed `2026-12-27 16:43:34 +0000`)
+- **Generated**: `2026-12-27 16:47 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 198 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `198` Lean files (`132,755` lines), **`1304`** public `theorem` declarations, **`452`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=42 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O42` — O42 (`O-7` | Level-2 Deepening toward `SOLID`: Second-Order, Natural Gradient, K-FAC & Spectral — Preconditioning): — Empirical K-FAC Kronecker-Expectation Error & Van Loan–Pitsian
+*File*: `TheoryLab/NNSubRiemannian/O42KFACNewtonSOAPAndRankCollapse.lean` (1026 lines | 4 theorems, 1 lemmas, 10 defs)
+
+**Definitions**: `frobSqP`, `frobInnerP`, `outer`, `kfacEmp`, `kfacFact`, `rearrange`, `signMat`, `dampedInv`, `gradRot45`, `rot45`
+
+```lean
+theorem kfac_kronecker_expectation_error_and_nkp :
+    (∀ {S₁ S₂ m n : ℕ} (pA : Fin S₁ → ℝ) (pG : Fin S₂ → ℝ)
+      (a : Fin S₁ → Fin m → ℝ) (g : Fin S₂ → Fin n → ℝ),
+      ∑ s₁ : Fin S₁, pA s₁ = 1 → ∑ s₂ : Fin S₂, pG s₂ = 1 →
+      (∑ s₁ : Fin S₁, ∑ s₂ : Fin S₂, (pA s₁ * pG s₂) • (outer (a s₁) ⊗ₖ outer (g s₂))) =
+        (∑ s₁ : Fin S₁, pA s₁ • outer (a s₁)) ⊗ₖ (∑ s₂ : Fin S₂, pG s₂ • outer (g s₂)) ∧
+      (∑ s₁ : Fin S₁, ∑ s₂ : Fin S₂, (pA s₁ * pG s₂) • outer (a s₁)) =
+        ∑ s₁ : Fin S₁, pA s₁ • outer (a s₁) ∧
+      (∑ s₁ : Fin S₁, ∑ s₂ : Fin S₂, (pA s₁ * pG s₂) • outer (g s₂)) =
+        ∑ s₂ : Fin S₂, pG s₂ • outer (g s₂)) ∧
+    (∀ {S m n : ℕ} (p : Fin S → ℝ) (a : Fin S → Fin m → ℝ) (g : Fin S → Fin n → ℝ),
+      (kfacEmp p a g - kfacFact p a g).trace =
+        (∑ s : Fin S, p s * (dotProduct (a s) (a s) * dotProduct (g s) (g s))) -
+        (∑ s : Fin S, p s * dotProduct (a s) (a s)) *
+          (∑ s : Fin S, p s * dotProduct (g s) (g s))) ∧
+    (∀ {m n : ℕ} (M : Matrix (Fin m × Fin n) (Fin m × Fin n) ℝ)
+      (A : Matrix (Fin m) (Fin m) ℝ) (B : Matrix (Fin n) (Fin n) ℝ),
+      frobSqP (M - A ⊗ₖ B) =
+        frobSqP (rearrange M - Matrix.of fun (p : Fin m × Fin m) (q : Fin n × Fin n) => A p.1 p.2 * B q.1 q.2)) ∧
+    (∀ {α β : Type*} [Fintype α] [Fintype β] (F K : Matrix α β ℝ),
+      0 < frobSqP K →
+      let cStar := frobInnerP F K / frobSqP K
+      ∀ c : ℝ,
+        frobSqP (F - c • K) = frobSqP (F - cStar • K) + (c - cStar) ^ 2 * frobSqP K ∧
+        frobSqP (F - cStar • K) ≤ frobSqP (F - c • K))
+
+theorem newton_quadratic_convergence_and_damping_interpolator :
+    (∀ {n : ℕ} (J Jinv H Hinv : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → ℝ),
+      J * Jinv = 1 → Hᵀ = H → H * Hinv = 1 →
+      (∀ w : Fin n → ℝ, 0 ≤ dotProduct w (H *ᵥ w)) →
+      let gη := Jᵀ *ᵥ g
+      let Hηinv := Jinv * Hinv * Jinvᵀ
+      dotProduct gη (Hηinv *ᵥ gη) = dotProduct g (Hinv *ᵥ g) ∧
+      Real.sqrt (dotProduct gη (Hηinv *ᵥ gη)) = Real.sqrt (dotProduct g (Hinv *ᵥ g)) ∧
+      (∀ v : Fin n → ℝ,
+        dotProduct g v + (1 / 2 : ℝ) * dotProduct v (H *ᵥ v) =
+          -(1 / 2 : ℝ) * dotProduct g (Hinv *ᵥ g) +
+          (1 / 2 : ℝ) * dotProduct (v + Hinv *ᵥ g) (H *ᵥ (v + Hinv *ᵥ g)) ∧
+        -(1 / 2 : ℝ) * dotProduct g (Hinv *ᵥ g) ≤
+          dotProduct g v + (1 / 2 : ℝ) * dotProduct v (H *ᵥ v)) ∧
+      dotProduct g (-(Hinv *ᵥ g)) + (1 / 2 : ℝ) * dotProduct (-(Hinv *ᵥ g)) (H *ᵥ (-(Hinv *ᵥ g))) =
+        -(1 / 2 : ℝ) * dotProduct g (Hinv *ᵥ g)) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+      (x g step : ℕ → E) (H Hinv : ℕ → E →ₗ[ℝ] E) (xStar : E) {μ M : ℝ},
+      0 < μ → 0 < M →
+      (∀ k : ℕ, x (k + 1) = x k - step k) →
+      (∀ k : ℕ, step k = Hinv k (g k)) →
+      (∀ k : ℕ, ∀ v : E, Hinv k (H k v) = v) →
+      (∀ k : ℕ, ∀ v : E, ‖Hinv k v‖ ≤ μ⁻¹ * ‖v‖) →
+      (∀ k : ℕ, ‖g k - H k (x k - xStar)‖ ≤ (M / 2) * ‖x k - xStar‖ ^ 2) →
+      let q := (M / (2 * μ)) * ‖x 0 - xStar‖
+      (∀ k : ℕ, ‖x (k + 1) - xStar‖ ≤ (M / (2 * μ)) * ‖x k - xStar‖ ^ 2) ∧
+      (∀ k : ℕ, ‖x k - xStar‖ ≤ (2 * μ / M) * q ^ (2 ^ k)) ∧
+      (q < 1 → Tendsto (fun k => ‖x k - xStar‖) atTop (𝓝 0))) ∧
+    (∀ {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (γ : ℝ),
+      Qᵀ * Q = 1 → Q * Qᵀ = 1 → (∀ i : Fin n, 0 < lam i) → 0 < γ →
+      let H := Q * Matrix.diagonal lam * Qᵀ
+      let Dinv := dampedInv Q lam γ
+      (H + γ • (1 : Matrix (Fin n) (Fin n) ℝ)) * Dinv = 1 ∧
+      Dinv * (H + γ • (1 : Matrix (Fin n) (Fin n) ℝ)) = 1 ∧
+      (∀ (g v : Fin n → ℝ),
+        dotProduct g (-(Dinv *ᵥ g)) + (1 / 2 : ℝ) * dotProduct (-(Dinv *ᵥ g)) ((H + γ • 1) *ᵥ (-(Dinv *ᵥ g))) ≤
+        dotProduct g v + (1 / 2 : ℝ) * dotProduct v ((H + γ • 1) *ᵥ v)) ∧
+      (∀ (lamMin : ℝ), 0 < lamMin → (∀ i : Fin n, lamMin ≤ lam i) → ∀ (dx : Fin n → ℝ),
+        let dx1 := dx - Dinv *ᵥ (H *ᵥ dx)
+        dotProduct dx1 dx1 ≤ (γ / (lamMin + γ)) ^ 2 * dotProduct dx dx) ∧
+      (∀ (γ₂ : ℝ), γ < γ₂ → ∀ (g : Fin n → ℝ), g ≠ 0 →
+        dotProduct (dampedInv Q lam γ₂ *ᵥ g) (dampedInv Q lam γ₂ *ᵥ g) <
+        dotProduct (Dinv *ᵥ g) (Dinv *ᵥ g)))
+
+theorem shampoo_soap_polar_equivalence_and_adam_rank_collapse :
+    (∀ {m n r : ℕ} (U : Matrix (Fin m) (Fin r) ℝ) (V : Matrix (Fin n) (Fin r) ℝ)
+      (σ : Fin r → ℝ),
+      Uᵀ * U = 1 → Vᵀ * V = 1 → (∀ i : Fin r, 0 < σ i) →
+      let G := U * Matrix.diagonal σ * Vᵀ
+      let L := G * Gᵀ
+      let R := Gᵀ * G
+      let Linv4 := U * Matrix.diagonal (fun i => (Real.sqrt (σ i))⁻¹) * Uᵀ
+      let Rinv4 := V * Matrix.diagonal (fun i => (Real.sqrt (σ i))⁻¹) * Vᵀ
+      (Linv4 * Linv4) * (Linv4 * Linv4) * L = U * Uᵀ ∧
+      (Rinv4 * Rinv4) * (Rinv4 * Rinv4) * R = V * Vᵀ ∧
+      Linv4 * G * Rinv4 = U * Vᵀ) ∧
+    (∀ {m n : ℕ} (U : Matrix (Fin m) (Fin m) ℝ) (V : Matrix (Fin n) (Fin n) ℝ)
+      (G : Matrix (Fin m) (Fin n) ℝ),
+      Uᵀ * U = 1 → U * Uᵀ = 1 → Vᵀ * V = 1 → V * Vᵀ = 1 →
+      frobSqP (Uᵀ * G * V) = frobSqP G ∧
+      (∀ c : ℝ, 0 < c → U * signMat (Uᵀ * (c • G) * V) * Vᵀ = U * signMat (Uᵀ * G * V) * Vᵀ)) ∧
+    (∀ {d : ℕ} (U V : Matrix (Fin d) (Fin d) ℝ) (σ : Fin d → ℝ),
+      Uᵀ * U = 1 → Vᵀ * V = 1 → (∀ i : Fin d, 0 < σ i) →
+      U * signMat (Uᵀ * (U * Matrix.diagonal σ * Vᵀ) * V) * Vᵀ = U * Vᵀ) ∧
+    (rot45ᵀ * rot45 = 1 ∧ rot45 * rot45ᵀ = 1 ∧
+      gradRot45 = rot45 * Matrix.diagonal ![(10 : ℝ), 1] * rot45ᵀ ∧
+      gradRot45.det = 10 ∧ gradRot45.rank = 2 ∧
+      signMat gradRot45 = !![1, 1; 1, 1] ∧
+      (signMat gradRot45).det = 0 ∧ (signMat gradRot45).rank = 1 ∧
+      signMat gradRot45 *ᵥ ![-1, (1 : ℝ)] = 0 ∧
+      let Linv4 := rot45 * Matrix.diagonal (fun i => (Real.sqrt (![(10 : ℝ), 1] i))⁻¹) * rot45ᵀ
+      Linv4 * gradRot45 * Linv4 = 1 ∧
+      rot45 * signMat (rot45ᵀ * gradRot45 * rot45) * rot45ᵀ = 1 ∧
+      (1 : Matrix (Fin 2) (Fin 2) ℝ).det = 1 ∧
+      (1 : Matrix (Fin 2) (Fin 2) ℝ).rank = 2)
+
+theorem kfac_newton_soap_o42_witness :
+    (let p : Fin 4 → ℝ := fun _ => 1 / 4
+     let a : Fin 4 → Fin 2 → ℝ := ![![2, 0], ![-2, 0], ![0, 1], ![0, -1]]
+     let g : Fin 4 → Fin 2 → ℝ := ![![2, 0], ![-2, 0], ![0, 1], ![0, -1]]
+     (∑ s : Fin 4, p s = 1) ∧
+     (∑ s : Fin 4, p s • a s = 0) ∧
+     (∑ s : Fin 4, p s • g s = 0) ∧
+     (kfacEmp p a g - kfacFact p a g).trace = 9 / 4 ∧
+     0 < frobSqP (kfacEmp p a g - kfacFact p a g)) ∧
+    ((let f' : ℝ → ℝ := fun x => x + x ^ 2 / 2
+      let f'' : ℝ → ℝ := fun x => 1 + x
+      let x1 : ℝ := (1 / 4 : ℝ) - f' (1 / 4) / f'' (1 / 4)
+      (∀ t : ℝ, HasDerivAt f' (f'' t) t) ∧
+      x1 = 1 / 40 ∧ |x1| ≤ 1 * (1 / 4 : ℝ) ^ 2)) ∧
+    (let Hinv1 := dampedInv (1 : Matrix (Fin 2) (Fin 2) ℝ) ![(10 : ℝ), 1] 1
+     let Hinv4 := dampedInv (1 : Matrix (Fin 2) (Fin 2) ℝ) ![(10 : ℝ), 1] 4
+     dotProduct (Hinv4 *ᵥ ![1, 1]) (Hinv4 *ᵥ ![1, 1]) <
+     dotProduct (Hinv1 *ᵥ ![1, 1]) (Hinv1 *ᵥ ![1, 1])) ∧
+    (gradRot45.rank = 2 ∧ (signMat gradRot45).rank = 1 ∧
+      rot45 * signMat (rot45ᵀ * gradRot45 * rot45) * rot45ᵀ = 1)
+
+```
 
 ### `D41` — D41 (`D-8` | Level-2 Deepening toward `SOLID`: Self-Supervised, Contrastive & Predictive — Representation Dynamics): — Barlow Twins / VICReg Whitening & Cubic Anti-Collapse ODE, — 
 *File*: `TheoryLab/NNSubRiemannian/D41BarlowJEPAAndInfoNCESeparation.lean` (1657 lines | 4 theorems, 11 lemmas, 10 defs)
@@ -628,86 +759,5 @@ theorem game_dynamics_d40_witness :
         klDiv pStar nxt.1 + klDiv pStar nxt.2 < klDiv pStar p0 + klDiv pStar q0) ∧
       ((∀ r : ℂ, omwuCharPoly (1 / 2) r = 0 ↔ r = ⟨1 / 2, -1 / 2⟩) ∧
         Complex.normSq (⟨1 / 2, -1 / 2⟩ : ℂ) = 1 / 2))
-
-```
-
-### `A40` — A40 (`A-7` | Level-2 Deepening toward `SOLID`: Generative Models & Continuous-Time Flows): — Exact Tweedie Formula, Hyvärinen Score-Matching Equivalence, Probability-Flow ODE Conti
-*File*: `TheoryLab/NNSubRiemannian/A40ScoreMatchingTweedieAndPFODE.lean` (615 lines | 4 theorems, 0 lemmas, 14 defs)
-
-**Definitions**: `gauss1d`, `gmmPdf`, `gmmScore`, `gmmPostMean`, `gmmVel`, `dsmIntegrand`, `gmmCondScoreVar`, `gaussKerD`, `gmmKerD`, `gmmScoreD`, `gmmPostMeanD`, `vpAlpha`, `vpSigma`, `snrFlowTime`
-
-```lean
-theorem tweedie_formula_and_score_velocity_bridge :
-    (∀ {K : ℕ} (w μ : Fin K → ℝ) (α α' σ σ' x : ℝ),
-      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k → α ≠ 0 → 0 < σ →
-      HasDerivAt (fun y => Real.log (gmmPdf w μ α σ y)) (gmmScore w μ α σ x) x ∧
-      gmmPostMean w μ α σ x = (x + σ ^ 2 * gmmScore w μ α σ x) / α ∧
-      gmmVel w μ α α' σ σ' x = (α' / α) * x - σ * (σ' - (α' / α) * σ) * gmmScore w μ α σ x) ∧
-    (∀ {K d : ℕ} (w : Fin K → ℝ) (μ : Fin K → Fin d → ℝ) (α σ : ℝ) (x : Fin d → ℝ) (i : Fin d),
-      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k → α ≠ 0 → 0 < σ →
-      HasDerivAt (fun t => Real.log (gmmKerD w μ α σ (Function.update x i t)))
-        (gmmScoreD w μ α σ x i) (x i) ∧
-      gmmPostMeanD w μ α σ x i = (x i + σ ^ 2 * gmmScoreD w μ α σ x i) / α)
-
-theorem esm_dsm_ism_equivalence :
-    (∀ {K : ℕ} (w μ : Fin K → ℝ) (α σ x sVal : ℝ),
-      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k → 0 < σ →
-      dsmIntegrand w μ α σ x sVal =
-        gmmPdf w μ α σ x * (sVal - gmmScore w μ α σ x) ^ 2 + gmmCondScoreVar w μ α σ x ∧
-      0 ≤ gmmCondScoreVar w μ α σ x ∧
-      gmmCondScoreVar w μ α σ x ≤ dsmIntegrand w μ α σ x sVal ∧
-      (dsmIntegrand w μ α σ x sVal = gmmCondScoreVar w μ α σ x ↔ sVal = gmmScore w μ α σ x)) ∧
-    (∀ (p score s s' : ℝ → ℝ) (a b : ℝ),
-      (∀ x, HasDerivAt p (p x * score x) x) →
-      (∀ x, HasDerivAt s (s' x) x) →
-      Continuous p → Continuous score → Continuous s → Continuous s' →
-      (∫ x in a..b, p x * (s x - score x) ^ 2) =
-        (∫ x in a..b, p x * (s x ^ 2 + 2 * s' x)) +
-        (∫ x in a..b, p x * score x ^ 2) - 2 * (p b * s b - p a * s a)) ∧
-    (∀ (p s : ℝ → ℝ),
-      Tendsto (fun R : ℝ => p R * s R) atTop (nhds 0) →
-      Tendsto (fun R : ℝ => p (-R) * s (-R)) atTop (nhds 0) →
-      Tendsto (fun R : ℝ => 2 * (p R * s R - p (-R) * s (-R))) atTop (nhds 0))
-
-theorem pfode_continuity_and_vp_fokker_planck_pde :
-    (∀ {K : ℕ} (w μ : Fin K → ℝ) (α σ : ℝ → ℝ) (α' σ' t x : ℝ),
-      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k →
-      HasDerivAt α α' t → HasDerivAt σ σ' t → 0 < σ t →
-      ∃ pt dxvp : ℝ,
-        HasDerivAt (fun τ => gmmPdf w μ (α τ) (σ τ) x) pt t ∧
-        HasDerivAt (fun y => gmmVel w μ (α t) α' (σ t) σ' y * gmmPdf w μ (α t) (σ t) y) dxvp x ∧
-        pt + dxvp = 0) ∧
-    (∀ {K : ℕ} (w μ : Fin K → ℝ) (β t x : ℝ),
-      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k → 0 < β → 0 < t →
-      let α := vpAlpha β t
-      let σ := vpSigma β t
-      let α' := -(1 / 2) * β * α
-      let σ' := (1 / 2) * β * α ^ 2 / σ
-      HasDerivAt (vpAlpha β) α' t ∧
-      HasDerivAt (vpSigma β) σ' t ∧
-      α ^ 2 + σ ^ 2 = 1 ∧
-      σ * (σ' - (α' / α) * σ) = (1 / 2) * β ∧
-      gmmVel w μ α α' σ σ' x = -(1 / 2) * β * (x + gmmScore w μ α σ x) ∧
-      ∃ pt ddrift ddiff : ℝ,
-        HasDerivAt (fun τ => gmmPdf w μ (vpAlpha β τ) (vpSigma β τ) x) pt t ∧
-        HasDerivAt (fun y => (1 / 2) * β * y * gmmPdf w μ α σ y) ddrift x ∧
-        HasDerivAt (fun y => ∑ k : Fin K, w k * (-((y - α * μ k) / σ ^ 2) * gauss1d (α * μ k) σ y))
-          ddiff x ∧
-        pt = ddrift + (1 / 2) * β * ddiff) ∧
-    (∀ (α σ : ℝ), 0 < α → 0 < σ →
-      0 < snrFlowTime α σ ∧ snrFlowTime α σ < 1 ∧
-      snrFlowTime α σ / (1 - snrFlowTime α σ) = α / σ)
-
-theorem score_tweedie_pfode_a40_witness :
-    (∀ α σ x : ℝ, α ≠ 0 → 0 < σ →
-      let w : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-      let μ : Fin 2 → ℝ := ![-1, 1]
-      gmmPostMean w μ α σ x = Real.tanh (α * x / σ ^ 2) ∧
-      gmmScore w μ α σ x = (-x + α * Real.tanh (α * x / σ ^ 2)) / σ ^ 2) ∧
-    (gmmScore ![1 / 2, 1 / 2] ![-1, 1] 1 1 0 = 0 ∧
-      gmmPostMean ![1 / 2, 1 / 2] ![-1, 1] 1 1 0 = 0 ∧
-      gmmCondScoreVar ![1 / 2, 1 / 2] ![-1, 1] 1 1 0 =
-        gmmPdf ![1 / 2, 1 / 2] ![-1, 1] 1 1 0) ∧
-    (snrFlowTime 3 1 = 3 / 4 ∧ snrFlowTime 3 1 / (1 - snrFlowTime 3 1) = 3)
 
 ```

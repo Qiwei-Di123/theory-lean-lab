@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d1a5f4a`, committed `2026-12-27 16:25:35 +0000`)
-- **Generated**: `2026-12-27 16:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 197 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `197` Lean files (`131,729` lines), **`1300`** public `theorem` declarations, **`451`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=41 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b236883`, committed `2026-12-27 16:43:34 +0000`)
+- **Generated**: `2026-12-27 16:47 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 198 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `198` Lean files (`132,755` lines), **`1304`** public `theorem` declarations, **`452`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=42 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -147,7 +147,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`A-8`** | `A` | Equivariant, Geometric, Graph & Multimodal Architectures | 🟡 PROTOTYPE | `A38, A41` — exact DeepSets `S_n`-equivariance iff (`W = a I + b 1 1ᵀ`, `n² → 2` parameters, all `n ≥ 2`), finite-group Reynolds averaging projection & composition closure, doubly-stochastic GNN exponential consensus & Dirichlet-energy oversmoothing, 1-WL `C₆` vs `K₃ ⊔ K₃` depth-`L` impossibility vs `tr(A³) = 0` vs `12`, & CLIP normal-cone modality-gap shift invariance; AND `A41` exact `SO(2)` conformal `iff` (`4 → 2`, `J2` suffices), `SO(3)` Schur's lemma (`9 → 1`), `SO(3)` cross/triple-product equivariance vs `O(3)` parity-flip failure (`P = -I₃`), `APPNP` residual-teleport fixed point / `(1 - α)^(2t)` convergence / `K_n` Dirichlet floor `≥ α² E_Dir`, 1-step `2-WL` edge-level `C₆` (`0`) vs `K₃ ⊔ K₃` (`1`) separation, symmetric two-way `CLIP` modality-gap invariance (arbitrary `⟪Δ_I, Δ_T⟫ = c`), & `O(d)` orthogonal Procrustes polar optimality (unique when `S` SPD). Gap: general continuous `SE(3)`/`SO(3)` spherical harmonics irreps, higher-order `k`-WL (`k ≥ 3`), & nonlinear graph attention dynamics. |
 | **`A-9`** | `A` | Test-Time Compute, Looped / Universal Transformers & Adaptive Depth | 🟡 PROTOTYPE | `A39` — general complete-normed-space DEQ Banach fixed point, geometric convergence & sharp observable residual certificate `‖z-z*‖ ≤ ‖f z - z‖/(1-L)`, exact Neumann telescoping / `L^K/(1-L)` truncation, `HasFDerivAt` implicit differentiation `(1-J) dz* = b` & `O(1)`-memory adjoint fixed point, weight-tied SPD looped linear solver (`ρ* = (κ-1)/(κ+1)`) & 1-layer Chebyshev degree-`2^t` amplification, constant-width-4 ReLU CoT scratchpad exact `d`-bit parity vs affine `L² ≥ 1` (`d ≥ 2`), `WithTop ℝ` Bellman-Ford `t`-hop optimality / pigeonhole `n-1` stabilization / chain impossibility, and ACT early-exit savings & residual stopping guarantee. Gap: IFT existence of `z*(θ)` without assuming curve differentiability, multi-head looped attention dynamics, and stochastic/learned ACT halting policies. |
 | **`O-6`** | `O` | SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics | 🟡 PROTOTYPE | `O39` — exact arbitrary-`n` non-commuting discrete-SGD Lyapunov solution `η Σ̃_{ij}/(λ_i+λ_j-η λ_i λ_j)`, uniqueness, PSD/SPD preservation, geometric convergence, basis-free spectral wrapper, `HasDerivAt` stationary Fokker-Planck PDE `iff`, skew Ao/Onsager probability current & detailed-balance `iff` (`H Σ = Σ H`), isotropic vs Fisher (`Σ = c H`) vs finite-step non-Gibbs equipartition breaking (`(2-η λ_i)/(2-η λ_j)`), and linear scaling rule `η(B)=κ B` breakdown (`B_crit = 2/(κ λ_max)`). Gap: Itô stochastic calculus, non-convex Kramers barrier escape, heavy-tailed/non-Gaussian invariant measures. |
-| **`O-7`** | `O` | Second-Order, Natural Gradient, K-FAC & Spectral Preconditioning | 🟡 PROTOTYPE | `O38` — exact Fisher-Rao pullback SPD & inverse `J⁻¹ Gθ⁻¹ J⁻ᵀ`, contravariant natural-gradient transform & pushforward reparametrization invariance, exact 1-step `G`-quadratic solve, Gauss-Newton vs. full-Hessian decomposition & PSD gap (`r = 0` exactness, non-convex saddle witness), & exact K-FAC Kronecker inverse `(A ⊗ₖ B)⁻¹ = A⁻¹ ⊗ₖ B⁻¹`. Gap: empirical `E[aaᵀ ⊗ ggᵀ] - E[aaᵀ] ⊗ E[ggᵀ]` Kronecker error, full `C²` `fderiv` pullback chain rule, finite-step curvature drift, & Shampoo/SOAP spectral alignment. |
+| **`O-7`** | `O` | Second-Order, Natural Gradient, K-FAC & Spectral Preconditioning | 🟡 PROTOTYPE | `O38, O42` — exact Fisher-Rao pullback SPD & inverse `J⁻¹ Gθ⁻¹ J⁻ᵀ`, contravariant natural-gradient transform & pushforward reparametrization invariance, exact 1-step `G`-quadratic solve, Gauss-Newton vs. full-Hessian decomposition & PSD gap (`r = 0` exactness, non-convex saddle witness), & exact K-FAC Kronecker inverse `(A ⊗ₖ B)⁻¹ = A⁻¹ ⊗ₖ B⁻¹`; AND `O42` empirical K-FAC independence vanishing + exact trace-covariance `Cov_p(‖a‖², ‖g‖²)` + Van Loan–Pitsianis rearrangement Frobenius isometry + optimal scalar scaling Pythagorean drop, affine-invariant Newton decrement + 1D MVT Hessian-Lipschitz remainder + normed-space quadratic/doubly-exponential convergence + Levenberg–Marquardt `(H + γ I)⁻¹ g` interpolator, and thin/full SVD Shampoo–Muon polar equivalence + SOAP eigenbasis invariances + `45°`-rotated `signMat` rank collapse (`2 → 1, κ = ∞`) vs `Shampoo`/`SOAP` exact `I₂` (`rank = 2, κ = 1`). Gap: general `d`-D `C²` Taylor remainder via Bochner integrals, multi-step empirical K-FAC curvature drift, and dynamic EMA Shampoo/SOAP trajectories. |
 | **`O-8`** | `O` | RL, Post-Training & Preference Optimization Geometry | 🟡 PROTOTYPE | `O37, O41` — exact finite-horizon & discounted Performance-Difference Lemma, exact symmetric-KL mirror policy ascent (`KL+KL = η ΔJ`), Donsker-Varadhan optimality, & exact Goodhart reward-hacking covariance/collapse dichotomy (`β = 40` vs `1/2` vs `0⁺`); AND `O41` exact off-policy IS `χ²` variance, Kish `ESS`, `H`-step product-policy exponential blowup `(1 + χ²)^H`, `2 TV² ≤ χ²` & `KL ≤ log(1+χ²) ≤ χ²`, PPO clipped surrogate 3-regime `HasDerivAt` slope geometry & ratio-ball trust region (`TV ≤ ε/2, χ² ≤ ε², KL ≤ ε²`), exact Schulman/TRPO discounted occupancy-shift bound `‖d_{π'}-d_π‖₁ ≤ 2 γ δ/(1-γ)` & `J_diff - L_surr ≥ -2 M γ δ/(1-γ)²`, arbitrary inner-product-space optimal REINFORCE baseline Pythagorean identity (`b* = 𝔼[R ‖g‖²]/𝔼[‖g‖²]`), and `K ≥ 2` RLOO unbiasedness vs `(K-1)/K` batch-mean shrinkage bias. Gap: continuous-action policy gradient, multi-step stochastic PPO convergence trajectories, and `MeasureTheory` product-space RLOO variance bounds. |
 | **`O-9`** | `O` | Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization | 🟡 PROTOTYPE | `O40` — orthogonal-eigenbasis strict-saddle trap vs PGD minimal-time exponential escape `T = ⌈log(R/r)/log(1+ηγ)⌉₊` & unconditional loss drop, inner-product-space DiLoCo/Local-SGD exact client-drift `D_H = (1-(1-ηλ)^H)² ζ²` + Pythagorean global-loss penalty + 1-sync `α*`, complete Async-SGD staleness `iff` stability shrinkage (`2 → 1 → (√5-1)/2`, exact period-6 & minimal period-10 boundary cycles, exponential blowup), and non-convex quartic double-well saddle bonus. Gap: general Hessian-Lipschitz non-convex saddle escape with isotropic noise, heterogeneous non-scalar Hessian Local-SGD bias, and stochastic gradient noise with random delays. |
 | **`D-6`** | `D` | True Multi-Step Nonlinear Feature Learning & Circuit Formation | 🟡 PROTOTYPE | `D38` — arbitrary-width 2-layer quadratic XOR exact population loss, per-neuron Noether conservation `2 a_j² - (u_j² + v_j²) = const`, `D₄`-symmetric manifold invariance, cubic-logistic ODE `ṙ = 2 r²(1 - 4 r³)` sharp polynomial `Θ(1/r₀)` escape vs linear `Θ(log(1/r₀))` & post-threshold `e^{-3/2 t}` convergence, general `d`-dim `k`-sparse parity orthonormality / low-degree `L² ≥ 1` blindness (`C(d, k)` tasks), 4-neuron ReLU XOR circuit, and all-`p ≥ 3` real Fourier-inversion + 3-phase-shift width-`3(p - 1) < p²` modular-addition circuit. Gap: Picard-Lindelöf ODE existence, coupled multi-neuron ReLU training trajectories, and full gradient-flow Grokking selection dynamics on `ℤ_p`. |
@@ -242,7 +242,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A40`** (4 thms): A40 (`A-7` | Level-2 Deepening toward `SOLID`: Generative Models & Continuous-Time Flows): — Exact Tweedie For…
 - **`A41`** (4 thms): A41 (`A-8` | Level-2 Deepening toward `SOLID`: Equivariant, Geometric, Graph & Multimodal Architectures): — `S…
 
-### Pillar 3 (`O`) — Optimizers & Large-Step Stability (41 modules)
+### Pillar 3 (`O`) — Optimizers & Large-Step Stability (42 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -284,6 +284,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O39`** (7 thms): O39 (`O-6` | Level-2 Frontier: SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics): — Anisotropi…
 - **`O40`** (6 thms): O40 (`O-9` | Level-2 Frontier: Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization): — Strict-Sa…
 - **`O41`** (4 thms): O41 (`O-8` | Level-2 Deepening toward `SOLID`: RL, Post-Training & Preference Optimization Geometry): — Off-Po…
+- **`O42`** (4 thms): O42 (`O-7` | Level-2 Deepening toward `SOLID`: Second-Order, Natural Gradient, K-FAC & Spectral — Precondition…
 
 ### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (41 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -374,6 +375,135 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `O42` — O42 (`O-7` | Level-2 Deepening toward `SOLID`: Second-Order, Natural Gradient, K-FAC & Spectral — Preconditioning): — Empirical K-FAC Kronecker-Expectation Error & Van Loan–Pitsian
+*File*: `TheoryLab/NNSubRiemannian/O42KFACNewtonSOAPAndRankCollapse.lean` (1026 lines | 4 theorems, 1 lemmas, 10 defs)
+
+```lean
+theorem kfac_kronecker_expectation_error_and_nkp :
+    (∀ {S₁ S₂ m n : ℕ} (pA : Fin S₁ → ℝ) (pG : Fin S₂ → ℝ)
+      (a : Fin S₁ → Fin m → ℝ) (g : Fin S₂ → Fin n → ℝ),
+      ∑ s₁ : Fin S₁, pA s₁ = 1 → ∑ s₂ : Fin S₂, pG s₂ = 1 →
+      (∑ s₁ : Fin S₁, ∑ s₂ : Fin S₂, (pA s₁ * pG s₂) • (outer (a s₁) ⊗ₖ outer (g s₂))) =
+        (∑ s₁ : Fin S₁, pA s₁ • outer (a s₁)) ⊗ₖ (∑ s₂ : Fin S₂, pG s₂ • outer (g s₂)) ∧
+      (∑ s₁ : Fin S₁, ∑ s₂ : Fin S₂, (pA s₁ * pG s₂) • outer (a s₁)) =
+        ∑ s₁ : Fin S₁, pA s₁ • outer (a s₁) ∧
+      (∑ s₁ : Fin S₁, ∑ s₂ : Fin S₂, (pA s₁ * pG s₂) • outer (g s₂)) =
+        ∑ s₂ : Fin S₂, pG s₂ • outer (g s₂)) ∧
+    (∀ {S m n : ℕ} (p : Fin S → ℝ) (a : Fin S → Fin m → ℝ) (g : Fin S → Fin n → ℝ),
+      (kfacEmp p a g - kfacFact p a g).trace =
+        (∑ s : Fin S, p s * (dotProduct (a s) (a s) * dotProduct (g s) (g s))) -
+        (∑ s : Fin S, p s * dotProduct (a s) (a s)) *
+          (∑ s : Fin S, p s * dotProduct (g s) (g s))) ∧
+    (∀ {m n : ℕ} (M : Matrix (Fin m × Fin n) (Fin m × Fin n) ℝ)
+      (A : Matrix (Fin m) (Fin m) ℝ) (B : Matrix (Fin n) (Fin n) ℝ),
+      frobSqP (M - A ⊗ₖ B) =
+        frobSqP (rearrange M - Matrix.of fun (p : Fin m × Fin m) (q : Fin n × Fin n) => A p.1 p.2 * B q.1 q.2)) ∧
+    (∀ {α β : Type*} [Fintype α] [Fintype β] (F K : Matrix α β ℝ),
+      0 < frobSqP K →
+      let cStar := frobInnerP F K / frobSqP K
+      ∀ c : ℝ,
+        frobSqP (F - c • K) = frobSqP (F - cStar • K) + (c - cStar) ^ 2 * frobSqP K ∧
+        frobSqP (F - cStar • K) ≤ frobSqP (F - c • K))
+
+theorem newton_quadratic_convergence_and_damping_interpolator :
+    (∀ {n : ℕ} (J Jinv H Hinv : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → ℝ),
+      J * Jinv = 1 → Hᵀ = H → H * Hinv = 1 →
+      (∀ w : Fin n → ℝ, 0 ≤ dotProduct w (H *ᵥ w)) →
+      let gη := Jᵀ *ᵥ g
+      let Hηinv := Jinv * Hinv * Jinvᵀ
+      dotProduct gη (Hηinv *ᵥ gη) = dotProduct g (Hinv *ᵥ g) ∧
+      Real.sqrt (dotProduct gη (Hηinv *ᵥ gη)) = Real.sqrt (dotProduct g (Hinv *ᵥ g)) ∧
+      (∀ v : Fin n → ℝ,
+        dotProduct g v + (1 / 2 : ℝ) * dotProduct v (H *ᵥ v) =
+          -(1 / 2 : ℝ) * dotProduct g (Hinv *ᵥ g) +
+          (1 / 2 : ℝ) * dotProduct (v + Hinv *ᵥ g) (H *ᵥ (v + Hinv *ᵥ g)) ∧
+        -(1 / 2 : ℝ) * dotProduct g (Hinv *ᵥ g) ≤
+          dotProduct g v + (1 / 2 : ℝ) * dotProduct v (H *ᵥ v)) ∧
+      dotProduct g (-(Hinv *ᵥ g)) + (1 / 2 : ℝ) * dotProduct (-(Hinv *ᵥ g)) (H *ᵥ (-(Hinv *ᵥ g))) =
+        -(1 / 2 : ℝ) * dotProduct g (Hinv *ᵥ g)) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+      (x g step : ℕ → E) (H Hinv : ℕ → E →ₗ[ℝ] E) (xStar : E) {μ M : ℝ},
+      0 < μ → 0 < M →
+      (∀ k : ℕ, x (k + 1) = x k - step k) →
+      (∀ k : ℕ, step k = Hinv k (g k)) →
+      (∀ k : ℕ, ∀ v : E, Hinv k (H k v) = v) →
+      (∀ k : ℕ, ∀ v : E, ‖Hinv k v‖ ≤ μ⁻¹ * ‖v‖) →
+      (∀ k : ℕ, ‖g k - H k (x k - xStar)‖ ≤ (M / 2) * ‖x k - xStar‖ ^ 2) →
+      let q := (M / (2 * μ)) * ‖x 0 - xStar‖
+      (∀ k : ℕ, ‖x (k + 1) - xStar‖ ≤ (M / (2 * μ)) * ‖x k - xStar‖ ^ 2) ∧
+      (∀ k : ℕ, ‖x k - xStar‖ ≤ (2 * μ / M) * q ^ (2 ^ k)) ∧
+      (q < 1 → Tendsto (fun k => ‖x k - xStar‖) atTop (𝓝 0))) ∧
+    (∀ {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (γ : ℝ),
+      Qᵀ * Q = 1 → Q * Qᵀ = 1 → (∀ i : Fin n, 0 < lam i) → 0 < γ →
+      let H := Q * Matrix.diagonal lam * Qᵀ
+      let Dinv := dampedInv Q lam γ
+      (H + γ • (1 : Matrix (Fin n) (Fin n) ℝ)) * Dinv = 1 ∧
+      Dinv * (H + γ • (1 : Matrix (Fin n) (Fin n) ℝ)) = 1 ∧
+      (∀ (g v : Fin n → ℝ),
+        dotProduct g (-(Dinv *ᵥ g)) + (1 / 2 : ℝ) * dotProduct (-(Dinv *ᵥ g)) ((H + γ • 1) *ᵥ (-(Dinv *ᵥ g))) ≤
+        dotProduct g v + (1 / 2 : ℝ) * dotProduct v ((H + γ • 1) *ᵥ v)) ∧
+      (∀ (lamMin : ℝ), 0 < lamMin → (∀ i : Fin n, lamMin ≤ lam i) → ∀ (dx : Fin n → ℝ),
+        let dx1 := dx - Dinv *ᵥ (H *ᵥ dx)
+        dotProduct dx1 dx1 ≤ (γ / (lamMin + γ)) ^ 2 * dotProduct dx dx) ∧
+      (∀ (γ₂ : ℝ), γ < γ₂ → ∀ (g : Fin n → ℝ), g ≠ 0 →
+        dotProduct (dampedInv Q lam γ₂ *ᵥ g) (dampedInv Q lam γ₂ *ᵥ g) <
+        dotProduct (Dinv *ᵥ g) (Dinv *ᵥ g)))
+
+theorem shampoo_soap_polar_equivalence_and_adam_rank_collapse :
+    (∀ {m n r : ℕ} (U : Matrix (Fin m) (Fin r) ℝ) (V : Matrix (Fin n) (Fin r) ℝ)
+      (σ : Fin r → ℝ),
+      Uᵀ * U = 1 → Vᵀ * V = 1 → (∀ i : Fin r, 0 < σ i) →
+      let G := U * Matrix.diagonal σ * Vᵀ
+      let L := G * Gᵀ
+      let R := Gᵀ * G
+      let Linv4 := U * Matrix.diagonal (fun i => (Real.sqrt (σ i))⁻¹) * Uᵀ
+      let Rinv4 := V * Matrix.diagonal (fun i => (Real.sqrt (σ i))⁻¹) * Vᵀ
+      (Linv4 * Linv4) * (Linv4 * Linv4) * L = U * Uᵀ ∧
+      (Rinv4 * Rinv4) * (Rinv4 * Rinv4) * R = V * Vᵀ ∧
+      Linv4 * G * Rinv4 = U * Vᵀ) ∧
+    (∀ {m n : ℕ} (U : Matrix (Fin m) (Fin m) ℝ) (V : Matrix (Fin n) (Fin n) ℝ)
+      (G : Matrix (Fin m) (Fin n) ℝ),
+      Uᵀ * U = 1 → U * Uᵀ = 1 → Vᵀ * V = 1 → V * Vᵀ = 1 →
+      frobSqP (Uᵀ * G * V) = frobSqP G ∧
+      (∀ c : ℝ, 0 < c → U * signMat (Uᵀ * (c • G) * V) * Vᵀ = U * signMat (Uᵀ * G * V) * Vᵀ)) ∧
+    (∀ {d : ℕ} (U V : Matrix (Fin d) (Fin d) ℝ) (σ : Fin d → ℝ),
+      Uᵀ * U = 1 → Vᵀ * V = 1 → (∀ i : Fin d, 0 < σ i) →
+      U * signMat (Uᵀ * (U * Matrix.diagonal σ * Vᵀ) * V) * Vᵀ = U * Vᵀ) ∧
+    (rot45ᵀ * rot45 = 1 ∧ rot45 * rot45ᵀ = 1 ∧
+      gradRot45 = rot45 * Matrix.diagonal ![(10 : ℝ), 1] * rot45ᵀ ∧
+      gradRot45.det = 10 ∧ gradRot45.rank = 2 ∧
+      signMat gradRot45 = !![1, 1; 1, 1] ∧
+      (signMat gradRot45).det = 0 ∧ (signMat gradRot45).rank = 1 ∧
+      signMat gradRot45 *ᵥ ![-1, (1 : ℝ)] = 0 ∧
+      let Linv4 := rot45 * Matrix.diagonal (fun i => (Real.sqrt (![(10 : ℝ), 1] i))⁻¹) * rot45ᵀ
+      Linv4 * gradRot45 * Linv4 = 1 ∧
+      rot45 * signMat (rot45ᵀ * gradRot45 * rot45) * rot45ᵀ = 1 ∧
+      (1 : Matrix (Fin 2) (Fin 2) ℝ).det = 1 ∧
+      (1 : Matrix (Fin 2) (Fin 2) ℝ).rank = 2)
+
+theorem kfac_newton_soap_o42_witness :
+    (let p : Fin 4 → ℝ := fun _ => 1 / 4
+     let a : Fin 4 → Fin 2 → ℝ := ![![2, 0], ![-2, 0], ![0, 1], ![0, -1]]
+     let g : Fin 4 → Fin 2 → ℝ := ![![2, 0], ![-2, 0], ![0, 1], ![0, -1]]
+     (∑ s : Fin 4, p s = 1) ∧
+     (∑ s : Fin 4, p s • a s = 0) ∧
+     (∑ s : Fin 4, p s • g s = 0) ∧
+     (kfacEmp p a g - kfacFact p a g).trace = 9 / 4 ∧
+     0 < frobSqP (kfacEmp p a g - kfacFact p a g)) ∧
+    ((let f' : ℝ → ℝ := fun x => x + x ^ 2 / 2
+      let f'' : ℝ → ℝ := fun x => 1 + x
+      let x1 : ℝ := (1 / 4 : ℝ) - f' (1 / 4) / f'' (1 / 4)
+      (∀ t : ℝ, HasDerivAt f' (f'' t) t) ∧
+      x1 = 1 / 40 ∧ |x1| ≤ 1 * (1 / 4 : ℝ) ^ 2)) ∧
+    (let Hinv1 := dampedInv (1 : Matrix (Fin 2) (Fin 2) ℝ) ![(10 : ℝ), 1] 1
+     let Hinv4 := dampedInv (1 : Matrix (Fin 2) (Fin 2) ℝ) ![(10 : ℝ), 1] 4
+     dotProduct (Hinv4 *ᵥ ![1, 1]) (Hinv4 *ᵥ ![1, 1]) <
+     dotProduct (Hinv1 *ᵥ ![1, 1]) (Hinv1 *ᵥ ![1, 1])) ∧
+    (gradRot45.rank = 2 ∧ (signMat gradRot45).rank = 1 ∧
+      rot45 * signMat (rot45ᵀ * gradRot45 * rot45) * rot45ᵀ = 1)
+
+```
 
 ### `D41` — D41 (`D-8` | Level-2 Deepening toward `SOLID`: Self-Supervised, Contrastive & Predictive — Representation Dynamics): — Barlow Twins / VICReg Whitening & Cubic Anti-Collapse ODE, — 
 *File*: `TheoryLab/NNSubRiemannian/D41BarlowJEPAAndInfoNCESeparation.lean` (1657 lines | 4 theorems, 11 lemmas, 10 defs)
@@ -479,118 +609,5 @@ theorem ssl_barlow_jepa_infonce_d41_witness :
     (D36.uniformity tetra4 1 < D36.uniformity square4 1 ∧
       infoNCE tetra4 tetra4 1 < infoNCE square4 square4 1 ∧
       meanPairCos square4 = meanPairCos tetra4)
-
-```
-
-### `A41` — A41 (`A-8` | Level-2 Deepening toward `SOLID`: Equivariant, Geometric, Graph & Multimodal Architectures): — `SO(2)`/`SO(3)` Schur Equivariance & Cross-Product Parity Separation, — 
-*File*: `TheoryLab/NNSubRiemannian/A41SO3SchurAPPNP2WLAndProcrustes.lean` (883 lines | 4 theorems, 0 lemmas, 13 defs)
-
-```lean
-theorem so2_and_so3_equivariance_schur_law :
-    (∀ W : Matrix (Fin 2) (Fin 2) ℝ,
-      ((∀ θ : ℝ, W * rot2 θ = rot2 θ * W) ↔ ∃ a b : ℝ, W = a • 1 + b • J2) ∧
-      ((W * J2 = J2 * W) ↔ ∃ a b : ℝ, W = a • 1 + b • J2)) ∧
-    ((Rx3ᵀ * Rx3 = 1 ∧ Rx3.det = 1) ∧
-     (Ry3ᵀ * Ry3 = 1 ∧ Ry3.det = 1) ∧
-     (Rz3ᵀ * Rz3 = 1 ∧ Rz3.det = 1)) ∧
-    (∀ W : Matrix (Fin 3) (Fin 3) ℝ,
-      ((∀ R : Matrix (Fin 3) (Fin 3) ℝ, Rᵀ * R = 1 → R.det = 1 → W * R = R * W) ↔
-        ∃ c : ℝ, W = c • 1) ∧
-      ((W * Rx3 = Rx3 * W ∧ W * Ry3 = Ry3 * W ∧ W * Rz3 = Rz3 * W) ↔
-        ∃ c : ℝ, W = c • 1)) ∧
-    (∀ R : Matrix (Fin 3) (Fin 3) ℝ, Rᵀ * R = 1 →
-      (∀ u v : Fin 3 → ℝ, dotProduct (R *ᵥ u) (R *ᵥ v) = dotProduct u v) ∧
-      (R.det = 1 →
-        (∀ u v : Fin 3 → ℝ, cross3 (R *ᵥ u) (R *ᵥ v) = R *ᵥ cross3 u v) ∧
-        (∀ w u v : Fin 3 → ℝ,
-          (Matrix.of ![R *ᵥ w, R *ᵥ u, R *ᵥ v]).det = (Matrix.of ![w, u, v]).det))) ∧
-    (let P : Matrix (Fin 3) (Fin 3) ℝ := -(1 : Matrix (Fin 3) (Fin 3) ℝ)
-     Pᵀ * P = 1 ∧ P.det = -1 ∧
-     (∀ u v : Fin 3 → ℝ,
-       cross3 (P *ᵥ u) (P *ᵥ v) = cross3 u v ∧ P *ᵥ cross3 u v = -(cross3 u v)))
-
-theorem appnp_teleport_anti_oversmoothing_and_2wl_separation :
-    (∀ {n : ℕ} (P : Matrix (Fin n) (Fin n) ℝ) (α : ℝ) (h₀ : Fin n → ℝ),
-      (∀ t : ℕ, (appnpStep α P h₀)^[t] h₀ =
-        ((1 - α) ^ t) • (P ^ t *ᵥ h₀) +
-        α • ∑ k ∈ Finset.range t, ((1 - α) ^ k) • (P ^ k *ᵥ h₀)) ∧
-      (0 < α → α ≤ 1 → (∀ u : Fin n → ℝ, sqNorm (P *ᵥ u) ≤ sqNorm u) →
-        ∃ hStar : Fin n → ℝ,
-          appnpStep α P h₀ hStar = hStar ∧
-          (∀ h', appnpStep α P h₀ h' = h' → h' = hStar) ∧
-          (∀ t : ℕ, sqNorm ((appnpStep α P h₀)^[t] h₀ - hStar) ≤
-            (1 - α) ^ (2 * t) * sqNorm (h₀ - hStar)) ∧
-          Tendsto (fun t : ℕ => sqNorm ((appnpStep α P h₀)^[t] h₀ - hStar)) atTop (nhds 0))) ∧
-    (∀ {n : ℕ} (hn : 0 < n) (w : Matrix (Fin n) (Fin n) ℝ) (hw_nn : ∀ i j, 0 ≤ w i j)
-      (α β : ℝ), 0 < α → α ≤ 1 → 0 ≤ β → β ≤ 1 →
-      ∀ h₀ : Fin n → ℝ,
-        let r := (1 - α) * (1 - β)
-        let lamStar := α / (1 - r)
-        let P := completeProp n β
-        (α ≤ lamStar ∧ lamStar ≤ 1) ∧
-        (∀ t : ℕ, dirichletEnergy w ((appnpStep α P h₀)^[t] h₀) =
-          (lamStar + (1 - lamStar) * r ^ t) ^ 2 * dirichletEnergy w h₀) ∧
-        (∀ t : ℕ, α ^ 2 * dirichletEnergy w h₀ ≤
-          dirichletEnergy w ((appnpStep α P h₀)^[t] h₀)) ∧
-        Tendsto (fun t : ℕ => dirichletEnergy w ((appnpStep α P h₀)^[t] h₀))
-          atTop (nhds (lamStar ^ 2 * dirichletEnergy w h₀))) ∧
-    ((∀ A : Matrix (Fin 6) (Fin 6) ℝ, A.IsSymm → wl2TriCount A = Matrix.trace (A * A * A)) ∧
-     (∀ i j : Fin 6, adjC6 i j = 1 → wl2Common adjC6 i j = 0) ∧
-     (∀ i j : Fin 6, adj2K3 i j = 1 → wl2Common adj2K3 i j = 1) ∧
-     wl2TriCount adjC6 = 0 ∧ wl2TriCount adj2K3 = 12)
-
-theorem symmetric_clip_gap_and_orthogonal_procrustes :
-    (∀ {m d : ℕ} (u v : Fin m → Fin d → ℝ) (ΔI ΔT : Fin d → ℝ) (c : ℝ),
-      (∀ j : Fin m, dotProduct ΔI (v j) = 0) →
-      (∀ i : Fin m, dotProduct ΔT (u i) = 0) →
-      dotProduct ΔI ΔT = c →
-      let S := fun i j => dotProduct (u i) (v j)
-      let S' := fun i j => dotProduct (u i + ΔI) (v j + ΔT)
-      (∀ i j, S' i j = S i j + c) ∧
-      (∀ i j, smax (S' i) j = smax (S i) j) ∧
-      (∀ j i, smax (fun k => S' k j) i = smax (fun k => S k j) i) ∧
-      symClipLoss S' = symClipLoss S) ∧
-    (∀ {d : ℕ} (QStar S : Matrix (Fin d) (Fin d) ℝ),
-      QStarᵀ * QStar = 1 →
-      S.IsHermitian →
-      (∀ x : Fin d → ℝ, 0 ≤ dotProduct x (S *ᵥ x)) →
-      let A := QStar * S
-      ∀ Q : Matrix (Fin d) (Fin d) ℝ, Qᵀ * Q = 1 →
-        Matrix.trace (Qᵀ * A) ≤ Matrix.trace S ∧
-        Matrix.trace (QStarᵀ * A) = Matrix.trace S ∧
-        ((∀ x : Fin d → ℝ, x ≠ 0 → 0 < dotProduct x (S *ᵥ x)) →
-          (Matrix.trace (Qᵀ * A) = Matrix.trace S ↔ Q = QStar)))
-
-theorem equivariant_appnp_wl2_clip_a41_witness :
-    ((∀ θ : ℝ, ((3 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + (4 : ℝ) • J2) * rot2 θ =
-        rot2 θ * ((3 : ℝ) • 1 + (4 : ℝ) • J2)) ∧
-     Matrix.diagonal (![2, 1] : Fin 2 → ℝ) * J2 ≠ J2 * Matrix.diagonal ![2, 1]) ∧
-    (Matrix.diagonal (![1, 1, 2] : Fin 3 → ℝ) * Rx3 ≠ Rx3 * Matrix.diagonal ![1, 1, 2] ∧
-     cross3 (Rz3 *ᵥ ![1, 0, 0]) (Rz3 *ᵥ ![0, 1, 0]) = Rz3 *ᵥ cross3 ![1, 0, 0] ![0, 1, 0] ∧
-     cross3 ((-(1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ ![1, 0, 0])
-            ((-(1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ ![0, 1, 0]) ≠
-       (-(1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ cross3 ![1, 0, 0] ![0, 1, 0]) ∧
-    (let wK3 : Matrix (Fin 3) (Fin 3) ℝ := fun i j => if i = j then 0 else 1
-     let h₀ : Fin 3 → ℝ := ![1, -1, 0]
-     dirichletEnergy wK3 h₀ = 6 ∧
-     (∀ t : ℕ, 1 ≤ t → dirichletEnergy wK3 ((appnpStep (1 / 2) (completeProp 3 1) h₀)^[t] h₀) = 3 / 2) ∧
-     (∀ t : ℕ, (8 / 3 : ℝ) ≤ dirichletEnergy wK3 ((appnpStep (1 / 2) (completeProp 3 (1 / 2)) h₀)^[t] h₀))) ∧
-    (adjC6 0 1 = 1 ∧ adj2K3 0 1 = 1 ∧
-     wl2Common adjC6 0 1 = 0 ∧ wl2Common adj2K3 0 1 = 1 ∧
-     wl2TriCount adjC6 = 0 ∧ wl2TriCount adj2K3 = 12) ∧
-    (let u : Fin 2 → Fin 4 → ℝ := ![![1, 0, 0, 0], ![0, 1, 0, 0]]
-     let v : Fin 2 → Fin 4 → ℝ := ![![1, 0, 0, 0], ![0, 1, 0, 0]]
-     let ΔI : Fin 4 → ℝ := ![0, 0, 5, 0]
-     let ΔT : Fin 4 → ℝ := ![0, 0, 5, 7]
-     (∀ i j, dotProduct (u i + ΔI) (v j + ΔT) = dotProduct (u i) (v j) + 25) ∧
-     symClipLoss (fun i j => dotProduct (u i + ΔI) (v j + ΔT)) =
-       symClipLoss (fun i j => dotProduct (u i) (v j))) ∧
-    (let S : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![3, 1]
-     let A : Matrix (Fin 2) (Fin 2) ℝ := J2 * S
-     Matrix.trace (J2ᵀ * A) = 4 ∧
-     Matrix.trace ((1 : Matrix (Fin 2) (Fin 2) ℝ)ᵀ * A) = 0 ∧
-     Matrix.trace ((Matrix.diagonal (![1, -1] : Fin 2 → ℝ))ᵀ * A) = 0 ∧
-     (∀ Q : Matrix (Fin 2) (Fin 2) ℝ, Qᵀ * Q = 1 →
-       Matrix.trace (Qᵀ * A) ≤ 4 ∧ (Matrix.trace (Qᵀ * A) = 4 ↔ Q = J2)))
 
 ```

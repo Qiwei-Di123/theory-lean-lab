@@ -5892,3 +5892,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1752` 条声明（`53577` 常量）及 `D41` 全部 **15/15** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露自相关 `(1-s²)²` 与 VICReg 光滑分支说明，多项结论严格强于原声明；**第 197 个 Lean 文件，下一步轮换至 `O42` [`O-7` K-FAC 经验 Kronecker 误差、Newton 二次收敛与阻尼、Shampoo/SOAP vs. Adam 秩坍缩]！**）。
 ---
+
+## 2026-12-27 · O42 验真卡片：【Level-2 深化 `O-7` · **第 198 个 Lean 文件！**】K-FAC 经验 Kronecker 误差与 Van Loan–Pitsianis 重排、仿射不变 Newton 二次收敛与阻尼、`Shampoo`/`SOAP` 极分解等价 vs. 轴对齐 `Adam` 秩坍缩
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理 + 1 条引理，0 `sorry`、0 错误、仅 1 条无害 unused-simp linter 提示、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52139585392` / `commit b236883`，`3327/3327` jobs，`O42` 编译 **`17s`**，`check_integrity.py` **198** 文件通过，全部 `1757` 条声明（`53611` 常量）核验干净，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O42KFACNewtonSOAPAndRankCollapse.lean`
+
+### 一句话白话
+**补齐 `O38` 留下的二阶优化核心缺口，一次性锁死 K-FAC 近似误差、Newton 二次收敛/阻尼以及 `Shampoo`/`SOAP` 相比轴对齐 `Adam`/`SignSGD` 的本质优势：**
+1. **K-FAC 经验 Kronecker 误差与 Van Loan–Pitsianis 重排（`kfac_kronecker_expectation_error_and_nkp`）**：当输入激活 `a` 与梯度 `g` 独立（乘积分布）时，经验 Fisher `F = E[a aᵀ ⊗ₖ g gᵀ]` 与 K-FAC 因子化 `K = E[a aᵀ] ⊗ₖ E[g gᵀ]` **精确相等（零误差）**；一般情况下，迹误差精确等于范数平方协方差 **`tr(F - K) = Cov_p(‖a‖², ‖g‖²)`**！Van Loan–Pitsianis 重排算子 `R` 给出 Frobenius 等距 **`‖M - A ⊗ₖ B‖_F² = ‖R(M) - vec(A) vec(B)ᵀ‖_F²`**，将最优 Kronecker 逼近化归为秩-1 SVD；最佳标量缩放 `c* = ⟪F, K⟫_F / ‖K‖_F²` 享有精确勾股分解。
+2. **仿射不变 Newton 二次收敛与 Levenberg–Marquardt 阻尼（`newton_quadratic_convergence_and_damping_interpolator` + `newton_taylor_remainder_1d`）**：Newton 减量 **`√(gᵀ H⁻¹ g)`** 在一切可逆线性重参数化 `J` 下严格不变，且 `v* = -H⁻¹ g` 全局最小化局部二次模型；1D 上**零积分 MVT** 证明 `M`-Lipschitz Hessian 泰勒余项 `|f'(x) - f''(x)(x - x*)| ≤ (M/2)(x - x*)²`；在任意实赋范空间 `E` 中，由该余项与 `‖H_k⁻¹‖ ≤ 1/μ` 直接导出单步二次收敛 **`(M/(2μ)) ‖x_k - x*‖²`** 及双指数界 **`(2μ/M) q₀^{2^k}`**（`q₀ < 1 → 0`）；阻尼逆 **`(H + γ I)⁻¹ g`** 精确最小化 `γ`-正则二次模型，拥有特征收缩因子 **`γ / (λ_min + γ) ∈ (0, 1)`**，且步长范数随 `γ` 增大而严格单调缩小！
+3. **`Shampoo`/`SOAP` 极分解等价 vs. 轴对齐 `Adam` 秩坍缩（`shampoo_soap_polar_equivalence_and_adam_rank_collapse`）**：对任意薄/满 SVD `G = U diag(σ) Vᵀ`（`σ_i > 0`），**Shampoo 双侧 `-1/4` 次方预条件 `L^{-1/4} G R^{-1/4}` 精确等于 `Muon` 正交极因子 `U Vᵀ`**（且 `Linv4⁴ L = U Uᵀ`）；**SOAP**（在 `(U, V)` 特征基内做 `ε = 0` 归一化再转回）保持 Frobenius 范数与正标量缩放不变，并在对角情形下精确还原 `U Vᵀ`（`κ = 1`）；在 `45°` 旋转病态梯度 `G = [[11/2, 9/2], [9/2, 11/2]]` 上，**轴对齐 `sign(G) = [[1, 1], [1, 1]]` 直接坍缩到秩 `1`（抹杀弱特征方向 `(-1, 1)`，`κ = ∞`！）**，而 **`Shampoo` 与 `SOAP` 均精确输出 `I₂`（满秩 `2`，`κ = 1`）**！
+
+### 成立前提（与透明边界 / 诚实审阅）
+- **明确假设与诚实范围边界（评 `MINOR_DIFF`）**：
+  1. 任意赋范空间 Newton 收敛定理将泰勒余项 `‖g_k - H_k(x_k - x*)‖ ≤ (M/2) ‖x_k - x*‖²` 作为显式输入（1D 下已通过 `newton_taylor_remainder_1d` 由 `HasDerivAt` 严格推导）；
+  2. `Shampoo` 极分解等价定理假设给定 SVD `(U, V, σ > 0)`，未从任意奇异矩阵从头构造 SVD；
+  3. 二次模型最优性结论给出全局 `≤` 下界（严格正定时的唯一性 `iff` 未单独展开，可直接由余项 `(v + H⁻¹ g)ᵀ H (v + H⁻¹ g) = 0` 读出）。
+
+### 极简具体例子（`kfac_newton_soap_o42_witness`）
+- **零均值相关 K-FAC 误差**：`p = (1/4, 1/4, 1/4, 1/4)`，`a = g ∈ {±(2,0), ±(0,1)}`，满足 `E[a] = E[g] = 0`，但 **`tr(F - K) = 9/4 > 0`** 且 `(F - K)_{(0,0),(0,0)} = 4`（`‖F - K‖_F² ≥ 16 > 0`）！
+- **非线性 1D Newton & 阻尼**：`f'(x) = x + x²/2` 从 `x₀ = 1/4` 一步跳到 **`x₁ = 1/40 ≤ 1/16`**；`H = diag(10, 1), g = (1, 1)` 上 `γ = 4` 步长平方严格小于 `γ = 1`。
+- **`45°` 旋转分离**：`G = !![11/2, 9/2; 9/2, 11/2]`（`det = 10, rank = 2`），`signMat G` 退化为 `rank = 1`（`det = 0`，`signMat G · (-1, 1) = 0`），而 `Shampoo` 与 `SOAP` 均输出精确 **`I₂`（`det = 1, rank = 2`）**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O42KFACNewtonSOAPAndRankCollapse.lean` **4 条公开主定理 + 1 条引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `kfac_kronecker_expectation_error_and_nkp`、`newton_taylor_remainder_1d`、`newton_quadratic_convergence_and_damping_interpolator`、`shampoo_soap_polar_equivalence_and_adam_rank_collapse`、`kfac_newton_soap_o42_witness`。
+- **Kernel 公理核查**：CI 全库 `1757` 条声明（`53611` 常量）及 `O42` 全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露高维余项前提、SVD 前提及严格正定唯一性未单列；**第 198 个 Lean 文件，下一步轮换至 `M42` [`M-8` 熵最优传输 Sinkhorn 对偶、1D 高斯 `W₂` 位移凸性与 JKO、Log-Sobolev 衰减与粒子 Grönwall]！**）。
+---
