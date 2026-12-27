@@ -83,6 +83,7 @@ open Filter Topology
 
 lemma one_sub_pow_ge_one_sub_mul {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (n : ℕ) :
     1 - (n : ℝ) * x ≤ (1 - x) ^ n := by
+  let _ := hx0
   induction n with
   | zero => simp
   | succ n ih =>
@@ -162,7 +163,7 @@ private lemma row_sum_any_true (p : ℝ) (B : ℕ) :
         cases hb : row b
         · rfl
         · exact False.elim (h ⟨b, hb⟩)
-      simp [h, hf]
+      simp [hf]
   have hallfalse : ∑ row : Fin B → Bool,
       (if ∀ b : Fin B, row b = false then (1 : ℝ) else 0) *
         (∏ b : Fin B, if row b then p else 1 - p) = (1 - p) ^ B := by
@@ -258,8 +259,7 @@ private lemma sum_grid_bon (p : ℝ) (H B : ℕ) :
         (if ∀ b : Fin B, ∃ t : Fin H, Y b t = true then (1 : ℝ) else 0) *
           gridWeight (1 - p) B H Y := by
       intro Y
-      have he_symm : ∀ (b : Fin B) (t : Fin H), e.symm Y t b = !(Y b t) := fun b t => by
-        simp [e, boolNot, Equiv.piComm]
+      have he_symm : ∀ (b : Fin B) (t : Fin H), e.symm Y t b = !(Y b t) := fun _ _ => rfl
       have hpred : (∀ b : Fin B, ∃ t : Fin H, e.symm Y t b = false) ↔
           (∀ b : Fin B, ∃ t : Fin H, Y b t = true) := by
         refine forall_congr' fun b => exists_congr fun t => ?_
