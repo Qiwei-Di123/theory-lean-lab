@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `44bcde5`, committed `2026-12-27 19:25:13 +0000`)
-- **Generated**: `2026-12-27 19:28 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 202 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `202` Lean files (`139,107` lines), **`1320`** public `theorem` declarations, **`452`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=43 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d9b26bf`, committed `2026-12-27 19:39:34 +0000`)
+- **Generated**: `2026-12-27 19:44 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 203 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `203` Lean files (`140,125` lines), **`1324`** public `theorem` declarations, **`452`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=43 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=2
 
 ---
-## All 42 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 43 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -4065,5 +4065,129 @@ theorem ot_jko_lsi_m42_witness :
        if i = 0 then Real.exp (-(5 / 2 : ℝ) * t) else -Real.exp (-(5 / 2 : ℝ) * t)
      let y : ℝ → Fin 2 → ℝ := fun _ _ => 0
      particleMSE (x 1) (y 1) ≤ Real.exp (-2) * particleMSE (x 0) (y 0))
+
+```
+
+### `M43` — M43 (`M-9` | Level-2 Deepening): Condorcet Majority Vote & Branching-Tree Phase Transition, — UCB1 / PUCT MCTS Regret & `d`-D Reverse-Diffusion Score-Error KL / `W₂` Contraction
+*File*: `TheoryLab/NNSubRiemannian/M43CondorcetMCTSandReverseDiffusion.lean` (1018 lines | 4 theorems, 0 lemmas, 10 defs)
+
+```lean
+theorem majority_vote_condorcet_and_branching_backtracking :
+    (∀ (p : ℝ) (m : ℕ), majErr p m + majWin p m = 1) ∧
+    (∀ (p : ℝ) (m : ℕ), majErr p m + majErr (1 - p) m = 1) ∧
+    (∀ m : ℕ, majErr (1 / 2) m = 1 / 2) ∧
+    (∀ (p : ℝ) (m : ℕ), majErr p (m + 1) - majErr p m =
+      (Nat.choose (2 * m + 1) m : ℝ) * p ^ (m + 1) * (1 - p) ^ (m + 1) * (1 - 2 * p)) ∧
+    (∀ (p : ℝ), 1 / 2 < p → p ≤ 1 →
+      (∀ m : ℕ, majErr p m ≤ (1 - p) * (4 * p * (1 - p)) ^ m) ∧
+      Tendsto (majErr p) atTop (𝓝 0) ∧
+      (p < 1 → ∀ m : ℕ, 1 ≤ m → majErr p m < 1 - p ∧ p < majWin p m)) ∧
+    (∀ (p : ℝ), 0 ≤ p → p < 1 / 2 →
+      Tendsto (majErr p) atTop (𝓝 1) ∧
+      (0 < p → ∀ m : ℕ, 1 ≤ m → 1 - p < majErr p m ∧ majWin p m < p)) ∧
+    (∀ (p : ℝ) (B H : ℕ), 0 ≤ p → p ≤ 1 →
+      0 ≤ gwExtinct p B H ∧ gwExtinct p B H ≤ gwExtinct p B (H + 1) ∧ gwExtinct p B H ≤ 1 ∧
+      1 - gwExtinct p B H ≤ ((B : ℝ) * p) ^ H) ∧
+    (∀ (p : ℝ) (B : ℕ), 0 ≤ p → p ≤ 1 → (B : ℝ) * p < 1 →
+      Tendsto (fun H : ℕ => 1 - gwExtinct p B H) atTop (𝓝 0)) ∧
+    (∀ (p : ℝ) (B : ℕ), 0 < p → p < 1 → 2 ≤ B → 1 < (B : ℝ) * p →
+      ∃ qStar : ℝ, 0 < qStar ∧ qStar < 1 ∧ (1 - p + p * qStar) ^ B = qStar ∧
+        ∀ H : ℕ, 1 - qStar ≤ 1 - gwExtinct p B H) ∧
+    (∀ (p : ℝ), 1 / 2 < p → p ≤ 1 →
+      let qStar := ((1 - p) / p) ^ 2
+      qStar < 1 ∧ (1 - p + p * qStar) ^ 2 = qStar ∧
+      ∀ H : ℕ, (2 * p - 1) / p ^ 2 ≤ 1 - gwExtinct p 2 H) ∧
+    (∀ H : ℕ, 1 - gwExtinct (1 / 2) 2 H ≤ 4 / ((H : ℝ) + 4))
+
+theorem ucb1_mcts_regret_and_optimistic_allocation
+    {K : ℕ} (hK : 1 ≤ K) (iStar : Fin K) (μ : Fin K → ℝ)
+    (hμ_lo : ∀ i : Fin K, 0 ≤ μ i) (hμ_hi : ∀ i : Fin K, μ i ≤ 1)
+    (hopt : ∀ i : Fin K, μ i ≤ μ iStar)
+    {c T : ℝ} (hc : 0 < c) (hT : 1 ≤ T) :
+    let Δ := fun i : Fin K => μ iStar - μ i
+    (∀ (i : Fin K) (μhat_i μhat_star t ni nStar : ℝ),
+      1 ≤ t → 0 < ni → 0 < nStar → 0 < Δ i →
+      |μhat_i - μ i| ≤ ucbRad c t ni →
+      |μhat_star - μ iStar| ≤ ucbRad c t nStar →
+      4 * c * Real.log t / (Δ i) ^ 2 ≤ ni →
+      ucbScore μhat_i c t ni ≤ ucbScore μhat_star c t nStar ∧
+      (4 * c * Real.log t / (Δ i) ^ 2 < ni →
+        ucbScore μhat_i c t ni < ucbScore μhat_star c t nStar)) ∧
+    (∀ (N : Fin K → ℕ),
+      (∀ i ∈ Finset.univ.erase iStar, 0 < Δ i →
+        (N i : ℝ) ≤ 4 * c * Real.log T / (Δ i) ^ 2 + 1) →
+      ∑ i : Fin K, Δ i * (N i : ℝ) ≤
+        ∑ i ∈ Finset.univ.erase iStar,
+          (if 0 < Δ i then 4 * c * Real.log T / Δ i + Δ i else 0)) ∧
+    (∀ (N : Fin K → ℕ),
+      ∑ i : Fin K, (N i : ℝ) ≤ T →
+      (∀ i : Fin K, 0 < Δ i → (N i : ℝ) ≤ 4 * c * Real.log T / (Δ i) ^ 2 + 1) →
+      ∑ i : Fin K, Δ i * (N i : ℝ) ≤
+        2 * Real.sqrt (4 * c * (K : ℝ) * T * Real.log T) + (K : ℝ)) ∧
+    (∀ (N : Fin K → ℕ),
+      (∀ i ∈ Finset.univ.erase iStar, T / (K : ℝ) ≤ (N i : ℝ)) →
+      (T / (K : ℝ)) * ∑ i ∈ Finset.univ.erase iStar, Δ i ≤ ∑ i : Fin K, Δ i * (N i : ℝ)) ∧
+    (∀ (Q1 Q2 P1 P2 cpuct N_tot n1 n2 : ℝ),
+      0 < cpuct → 0 < N_tot → 0 ≤ n1 → 0 ≤ n2 →
+      (Q1 < Q2 → puctScore Q1 P1 cpuct N_tot n1 < puctScore Q2 P1 cpuct N_tot n1) ∧
+      (P1 < P2 → puctScore Q1 P1 cpuct N_tot n1 < puctScore Q1 P2 cpuct N_tot n1) ∧
+      (0 < P1 → n1 < n2 → puctScore Q1 P1 cpuct N_tot n2 < puctScore Q1 P1 cpuct N_tot n1) ∧
+      (puctScore Q1 P1 cpuct N_tot n1 = puctScore Q1 P2 cpuct N_tot n2 ↔
+        P1 / (1 + n1) = P2 / (1 + n2)))
+
+theorem multidim_reverse_diffusion_score_error_kl_and_w2
+    {d K : ℕ} {E : Type*} [SeminormedAddCommGroup E] :
+    (∀ (μ₁ μ₂ : Fin d → ℝ) (v : ℝ), 0 < v →
+      0 ≤ gaussKLVec μ₁ μ₂ v ∧ (gaussKLVec μ₁ μ₂ v = 0 ↔ μ₁ = μ₂)) ∧
+    (∀ (x sStar sHat : Fin d → ℝ) (h : ℝ), 0 < h →
+      gaussKLVec (fun i => x i + h * (x i + 2 * sStar i))
+        (fun i => x i + h * (x i + 2 * sHat i)) (2 * h) =
+      h * vecSqNorm (fun i => sStar i - sHat i)) ∧
+    (∀ (h εSq stepKL : Fin K → ℝ) (klPath klInit tv : ℝ),
+      (∀ k, 0 ≤ h k) →
+      (∀ k, stepKL k ≤ h k * εSq k) →
+      klPath ≤ klInit + ∑ k : Fin K, stepKL k →
+      0 ≤ klPath →
+      tv ≤ Real.sqrt (klPath / 2) →
+      klPath ≤ klInit + ∑ k : Fin K, h k * εSq k ∧
+      tv ≤ Real.sqrt ((klInit + ∑ k : Fin K, h k * εSq k) / 2)) ∧
+    (∀ (μ₀ v₀ : Fin d → ℝ) (β : ℝ), 0 < β → β < 1 → (∀ i, 0 < v₀ i) →
+      (∀ T : ℕ,
+        diagGaussKL (fun i => (Real.sqrt (1 - β)) ^ T * μ₀ i)
+          (fun i => (1 - β) ^ T * v₀ i + (1 - (1 - β) ^ T)) ≤
+        (1 - β) ^ T * diagGaussKL μ₀ v₀) ∧
+      Tendsto (fun T : ℕ =>
+        diagGaussKL (fun i => (Real.sqrt (1 - β)) ^ T * μ₀ i)
+          (fun i => (1 - β) ^ T * v₀ i + (1 - (1 - β) ^ T))) atTop (𝓝 0)) ∧
+    (∀ (F Fhat : E → E) (X Xhat : ℕ → E) (ξ : ℕ → E) (ρ h ε : ℝ),
+      0 ≤ ρ → 0 ≤ h → 0 ≤ ε →
+      (∀ k, X (k + 1) = F (X k) + ξ k) →
+      (∀ k, Xhat (k + 1) = Fhat (Xhat k) + ξ k) →
+      (∀ a b, ‖F a - F b‖ ≤ ρ * ‖a - b‖) →
+      (∀ y, ‖F y - Fhat y‖ ≤ 2 * h * ε) →
+      (∀ k : ℕ, ‖X k - Xhat k‖ ≤
+        ρ ^ k * ‖X 0 - Xhat 0‖ + (∑ j ∈ Finset.range k, ρ ^ j) * (2 * h * ε)) ∧
+      (ρ < 1 → ∀ k : ℕ,
+        ‖X k - Xhat k‖ ≤ ρ ^ k * ‖X 0 - Xhat 0‖ + (1 - ρ ^ k) / (1 - ρ) * (2 * h * ε) ∧
+        ‖X k - Xhat k‖ ≤ ρ ^ k * ‖X 0 - Xhat 0‖ + (2 * h * ε) / (1 - ρ)) ∧
+      (1 < ρ → ∀ k : ℕ,
+        ‖X k - Xhat k‖ ≤ ρ ^ k * ‖X 0 - Xhat 0‖ + (ρ ^ k - 1) / (ρ - 1) * (2 * h * ε)))
+
+theorem reasoning_search_diffusion_m43_witness :
+    majErr (3 / 4) 0 = 1 / 4 ∧
+    majErr (3 / 4) 1 = 5 / 32 ∧
+    majErr (1 / 4) 1 = 27 / 32 ∧
+    (∀ m : ℕ, majErr (3 / 4) m ≤ (1 / 4) * (3 / 4) ^ m) ∧
+    (∀ H : ℕ, 1 - gwExtinct (1 / 3) 2 H ≤ (2 / 3) ^ H) ∧
+    (∀ H : ℕ, (8 / 9 : ℝ) ≤ 1 - gwExtinct (3 / 4) 2 H) ∧
+    (∀ (T : ℝ) (N : Fin 2 → ℕ), 1 ≤ T →
+      (N 1 : ℝ) ≤ 32 * Real.log T + 1 →
+      (1 / 2 : ℝ) * (N 1 : ℝ) ≤ 16 * Real.log T + 1 / 2) ∧
+    puctScore (1 / 2) (2 / 3) 2 16 3 = puctScore (1 / 2) (1 / 3) 2 16 1 ∧
+    gaussKLVec (fun _ : Fin 4 => (0 : ℝ) + (1 / 10) * (0 + 2 * (1 / 10)))
+      (fun _ : Fin 4 => 0) (2 * (1 / 10)) = 1 / 250 ∧
+    (∑ _k : Fin 10, (1 / 10 : ℝ) * (1 / 25 : ℝ)) = 1 / 25 ∧
+    (1 - (1 / 2 : ℝ) ^ 10) / (1 - (1 / 2 : ℝ)) * (1 / 25) ≤ 2 / 25 ∧
+    (1 : ℝ) < ((3 / 2 : ℝ) ^ 10 - 1) / ((3 / 2 : ℝ) - 1) * (1 / 25)
 
 ```

@@ -6041,3 +6041,34 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 3 项范围边界，并在 OU 有限时间 `O(η)` 弱误差、非对称提议 Metropolis–Hastings、Arrhenius 准平稳逃逸下界及 Pareto `N^{1/α}` 裁剪缩放律上**严格强于**原声明！**第 202 个 Lean 文件，下一步轮换至 `M43` [`M-9` Condorcet 多数投票与分支推理树相变、UCB1/PUCT MCTS 遗憾界与 `d`-D 反向扩散分数误差 KL/`W₂` 收缩]！**）。
 ---
 
+## 2026-12-27 · M43 验真卡片：【Level-2 深化 `M-9` · **第 203 个 Lean 文件！ZERO Warnings！**】Condorcet 多数投票与分支推理树相变、UCB1/PUCT MCTS 遗憾界与 `d`-D 反向扩散分数误差 KL/`W₂` 收缩
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52161133118` / `commit d9b26bf`，`3332/3332` jobs，`M43` 编译 **`18s`**，`TheoryLab` **`2.2s`**，`check_integrity.py` **203** 文件通过，全部 `1777` 条声明（`54088` 常量）核验干净，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M43CondorcetMCTSandReverseDiffusion.lean`
+
+### 一句话白话
+**继 `M39` 之后全面夯实 `M-9`（测试时扩展、推理搜索与生成质量），直接复用 `M39.gaussKL` 与 `M39.discrete_markov_diffusion_kl_contraction`，把三大核心定理零警告锁死在 Lean 4 内核里：**
+1. **Condorcet 多数投票与分支推理树相变（`majority_vote_condorcet_and_branching_backtracking`）**：对奇数票 `(2m+1)` 多数投票证明精确对称性 `majErr p + majErr (1-p) = 1`、精确递推差 **`C(2m+1, m) p^{m+1}(1-p)^{m+1}(1 - 2p)`** 与锐利 `p = 1/2` 相变——`p > 1/2` 时错误率严格下降且按初等 Chernoff 指数界 **`≤ (1 - p)(4 p(1-p))^m → 0`**，`p < 1/2` 时反而越来越差 **`→ 1`**！对深度 `H`、分支度 `B` 的 Galton–Watson 回溯推理树证明**以 `B·p = 1` 为界的精确相变**：亚临界（`B p < 1`）存活率 `≤ (B p)^H → 0`；临界（`B = 2, p = 1/2`）按 **`≤ 4/(H+4)`** 慢衰减到 `0`；超临界（`B ≥ 2, B p > 1`）必有灭绝不动点 `q* ∈ (0, 1)` 使**任意深度 `H` 存活率均匀 `≥ 1 - q* > 0`**（`B = 2, p > 1/2` 精确闭式 `q* = ((1-p)/p)²`，存活率 **`≥ (2p - 1)/p²`**）！
+2. **UCB1 / AlphaZero PUCT 遗憾界与先验均衡（`ucb1_mcts_regret_and_optimistic_allocation`）**：锁死 UCB1 置信区间分离引理（`n_i ≥ 4 c log t / Δ_i²` 时劣臂得分必 `≤` 最优臂）；给出问题依赖 **`O(log T)`** 遗憾界 `∑_{i≠i*} (4 c log T / Δ_i + Δ_i)` 与无间隔 **`O(√(K T log T))`** 最坏遗憾界 `2 √(4 c K T log T) + K`（碾压均匀轮询的线性 **`Ω(T)`** 遗憾！）；同时证明 AlphaZero PUCT 对 `(Q, P)` 严格递增、对访问次数 `n` 严格递减，以及等 `Q` 时的精确先验比例均衡 **`P₁/(1+n₁) = P₂/(1+n₂)`**！
+3. **`d`-D 反向扩散分数误差 KL 与同步耦合 `W₂` 收缩（`multidim_reverse_diffusion_score_error_kl_and_w2`）**：精确证明 `d` 维各向同性高斯转移 KL = `‖μ₁ - μ₂‖₂²/(2v)`，推出一步反向扩散分数误差 KL 精确等于 **`h ‖s* - ŝ‖₂²`**，经 `K` 步链式法则得路径 KL 界 `KL_init + ∑ h_k εSq_k` 与 Pinsker TV 界，并**直接复用 `M39`** 证明 `d` 维对角 VP-DDPM 先验 KL 按 `(1 - β)^T → 0` 衰减；同时在**任意实赋范空间 `E`** 上用同步耦合展开递归，锐利区分**强对数凹收缩**（`0 ≤ ρ < 1` 时误差均匀有界 **`≤ ρ^k ‖Δ₀‖ + 2 h ε / (1 - ρ)`**，不随步数爆炸！）与**非对数凹发散**（`1 < ρ` 时指数放大 `(ρ^k - 1)/(ρ - 1) · 2 h ε`）！
+
+### 成立前提（与透明边界 / 诚实审阅）
+- **明确假设与诚实范围边界（评 `MINOR_DIFF`）**：
+  1. 定理 1 假设各票/各分支步独立同分布（未建模相关推理链或深度相关成功率）；
+  2. 定理 2 以高概率置信集中事件与拉臂次数上界 `N_i ≤ 4 c log T / Δ_i² + 1` 为条件（未在 `MeasureTheory` 概率空间上展开 Hoeffding 并集界）；
+  3. 定理 3 的路径 KL 与 TV 界以离散 Girsanov 链式不等式与 Pinsker 不等式为显式前提（未形式化连续时间 Itô Girsanov 积分），同时从零证明了 `d` 维一步高斯分数误差 KL、`d` 维 VP-DDPM 先验衰减与任意赋范空间 `W₂` 同步耦合收缩/放大！
+
+### 极简具体例子（`reasoning_search_diffusion_m43_witness`）
+- **Condorcet 投票**：`p = 3/4` 时 1 票错 `1/4` → 3 票错 **`5/32`**（且永远 `≤ (1/4)(3/4)^m`）；`p = 1/4` 时 3 票错升至 **`27/32 > 3/4`**！
+- **Galton–Watson 二叉推理树（`B = 2`）**：`p = 1/3` 亚临界存活 `≤ (2/3)^H → 0`；`p = 3/4` 超临界在**任意深度 `H`** 存活率 **`≥ 8/9`**！
+- **UCB1 & PUCT**：`K = 2, Δ = 1/2, c = 2` 时遗憾 `≤ 16 log T + 1/2`；PUCT 取 `Q = 1/2, N = 16, P = (2/3, 1/3), n = (3, 1)` 时两动作得分精确相等！
+- **`d = 4` 反向扩散**：`h = 1/10, K = 10, s* - ŝ = (1/10,…,1/10)` 时一步 KL 精确 `= 1/250`，10 步之和 `= 1/25`；`ρ = 1/2` 时误差均匀 `≤ 2/25`，而 `ρ = 3/2` 时放大系数 `> 1`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M43CondorcetMCTSandReverseDiffusion.lean` **4 条公开主定理**，0 `sorry`、0 错误、**0 警告**、0 自定义公理）：
+  - `majority_vote_condorcet_and_branching_backtracking`、`ucb1_mcts_regret_and_optimistic_allocation`、`multidim_reverse_diffusion_score_error_kl_and_w2`、`reasoning_search_diffusion_m43_witness`（直接复用 `M39`！）。
+- **Kernel 公理核查**：CI 全库 `1777` 条声明（`54088` 常量）及 `M43` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 3 项范围边界，并在临界 `O(1/H)` 衰减、无间隔 `O(√(K T log T))` 遗憾与任意赋范空间耦合展开上**严格完备**！**第 203 个 Lean 文件，下一步轮换至 `A43` [`A-9` 压缩 DEQ 参数敏感性与 IFT、锚定 vs 塌缩循环注意力与 PonderNet 几何预算 KL 律]！**）。
+---
+
+
