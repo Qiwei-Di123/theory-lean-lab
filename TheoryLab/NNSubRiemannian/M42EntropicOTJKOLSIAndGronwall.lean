@@ -129,7 +129,8 @@ noncomputable def sinkhornCol {m n : ℕ} (ν : Fin n → ℝ) (C : Fin m → Fi
 private lemma klGenTerm_nonneg_and_eq_zero {p q : ℝ} (hp : 0 ≤ p) (hq : 0 < q) :
     0 ≤ p * Real.log (p / q) - p + q ∧ (p * Real.log (p / q) - p + q = 0 ↔ p = q) := by
   by_cases hp0 : p = 0
-  · subst hp0; simp [hq.le, hq.ne.symm]
+  · subst hp0
+    exact ⟨by simp [hq.le], by constructor <;> intro h <;> linarith⟩
   · have hpos : 0 < p := lt_of_le_of_ne hp (Ne.symm hp0)
     have hrew : p * Real.log (p / q) - p + q = p * (q / p - 1 - Real.log (q / p)) := by
       rw [Real.log_div hpos.ne' hq.ne', Real.log_div hq.ne' hpos.ne']
@@ -522,13 +523,16 @@ theorem entropic_ot_sinkhorn_duality_and_limits {m n : ℕ} (hm : 0 < m) (hn : 0
       rw [show (∑ i : Fin m, ∑ j : Fin n, gibbsKernel C ε f' g i j) = 1 from htot]
       change (∑ i, f' i * μ i + ∑ j, g j * ν j - ε * (1 - 1)) -
         (∑ i, f i * μ i + ∑ j, g j * ν j - ε * (Z - 1)) = ε * klGen1D μ r
-      simp_rw [hdf, add_mul, Finset.sum_add_distrib]
-      unfold klGen1D
-      simp_rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
-      rw [hμ.2, show ∑ i : Fin m, r i = Z from rfl, mul_add, mul_sub, Finset.mul_sum]
-      have hswap : ∀ i, ε * Real.log (μ i / r i) * μ i = ε * (μ i * Real.log (μ i / r i)) :=
-        fun i => by ring
-      simp_rw [hswap]; ring
+      have hf_diff : ∑ i : Fin m, f' i * μ i - ∑ i : Fin m, f i * μ i =
+          ε * ∑ i : Fin m, μ i * Real.log (μ i / r i) := by
+        rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [hdf i]; ring
+      have hkl_exp : klGen1D μ r = (∑ i : Fin m, μ i * Real.log (μ i / r i)) - 1 + Z := by
+        unfold klGen1D
+        simp_rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
+        rw [hμ.2]
+      rw [hkl_exp]; linarith [hf_diff]
     have hkl1 := klGen1D_nonneg_and_eq_zero (fun i => (hμ.1 i).le) hr_pos
     have hDNormAsc :
         otDualNorm μ ν C ε f' g - otDualNorm μ ν C ε f g =
@@ -600,13 +604,16 @@ theorem entropic_ot_sinkhorn_duality_and_limits {m n : ℕ} (hm : 0 < m) (hn : 0
       unfold otDual
       rw [show (∑ i : Fin m, ∑ j : Fin n, gibbsKernel C ε f g' i j) = 1 from htot,
         show (∑ i : Fin m, ∑ j : Fin n, gibbsKernel C ε f g i j) = Z from hZeq]
-      simp_rw [hdg, add_mul, Finset.sum_add_distrib]
-      unfold klGen1D
-      simp_rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
-      rw [hν.2, show ∑ j : Fin n, c j = Z from rfl, mul_add, mul_sub, Finset.mul_sum]
-      have hswap : ∀ j, ε * Real.log (ν j / c j) * ν j = ε * (ν j * Real.log (ν j / c j)) :=
-        fun j => by ring
-      simp_rw [hswap]; ring
+      have hg_diff : ∑ j : Fin n, g' j * ν j - ∑ j : Fin n, g j * ν j =
+          ε * ∑ j : Fin n, ν j * Real.log (ν j / c j) := by
+        rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun j _ => ?_
+        rw [hdg j]; ring
+      have hkl_exp : klGen1D ν c = (∑ j : Fin n, ν j * Real.log (ν j / c j)) - 1 + Z := by
+        unfold klGen1D
+        simp_rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
+        rw [hν.2]
+      rw [hkl_exp]; linarith [hg_diff]
     have hkl1 := klGen1D_nonneg_and_eq_zero (fun j => (hν.1 j).le) hc_pos
     have hDNormAsc :
         otDualNorm μ ν C ε f g' - otDualNorm μ ν C ε f g =
@@ -871,9 +878,10 @@ private lemma jkoStd_contraction_identity {lam τ η σ : ℝ} (hlam : 0 < lam) 
   have ⟨hσ'_pos, hq⟩ := jkoStd_pos_and_quad hlam hτ hη hσ
   have hσs_sq : σs ^ 2 = τ / lam := Real.sq_sqrt (div_nonneg hτ.le hlam.le)
   have hτ_eq : τ = lam * σs ^ 2 := by field_simp [hlam.ne'] at hσs_sq; linarith
-  rw [hτ_eq] at hq
+  have hq' : (1 + η * lam) * σ' ^ 2 - σ * σ' - η * (lam * σs ^ 2) = 0 := by
+    rw [← hτ_eq]; exact hq
   field_simp [hσ'_pos.ne']
-  linear_combination hq
+  linear_combination hq'
 
 /-- **Theorem 2 (`M42` / `M-8`)**: Exact 1D Gaussian `W₂²` lower bound & Brenier attainment,
 McCann `λ`-strong displacement convexity (with strictness and exact 2nd derivative), closed-form
@@ -946,9 +954,8 @@ theorem gaussian_w2_displacement_convexity_and_jko :
             (σ₀ ^ 2 - σ₀ * σ₁) * (p i * (z₀ i) ^ 2) +
             (σ₁ ^ 2 - σ₀ * σ₁) * (p i * (z₁ i) ^ 2) +
             σ₀ * σ₁ * (p i * (z₀ i - z₁ i) ^ 2) := fun i => by ring
-      simp_rw [hexp, Finset.sum_add_distrib, Finset.sum_sub_distrib]
-      rw [← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum,
-        ← Finset.mul_sum, ← Finset.mul_sum, hp.2, hm0, hm1, hv0, hv1]
+      simp only [hexp, Finset.sum_add_distrib, Finset.sum_sub_distrib,
+        ← Finset.mul_sum, hp.2, hm0, hm1, hv0, hv1]
       unfold gaussW2Sq; ring
     have hnn : 0 ≤ ∑ i, p i * (z₀ i - z₁ i) ^ 2 :=
       Finset.sum_nonneg fun i _ => mul_nonneg (hp.1 i) (sq_nonneg _)
@@ -1094,14 +1101,16 @@ theorem gaussian_w2_displacement_convexity_and_jko :
       have hw0 : gaussW2Sq m σ m σ = 0 := by unfold gaussW2Sq; ring
       have hwsym : gaussW2Sq m' σ' m σ = gaussW2Sq m σ m' σ' := by unfold gaussW2Sq; ring
       rw [hw0, hwsym] at h
-      linarith
+      have hcoef : 1 / (2 * η) + lam / 2 = (1 + η * lam) / (2 * η) := by
+        field_simp [hη.ne']; ring
+      rw [hcoef]; linarith
     exact ⟨hσ'_pos, hquad, hopt, hdesc⟩
   -- (4) Unique equilibrium, no-overshoot & `k`-step `W₂` contraction
   · intro lam τ η hlam hτ hη
     dsimp only
-    set σs := Real.sqrt (τ / lam)
-    have hσs_pos : 0 < σs := Real.sqrt_pos.mpr (div_pos hτ hlam)
-    have hσs_sq : σs ^ 2 = τ / lam := Real.sq_sqrt (div_nonneg hτ.le hlam.le)
+    generalize hσs_def : Real.sqrt (τ / lam) = σs
+    have hσs_pos : 0 < σs := hσs_def ▸ Real.sqrt_pos.mpr (div_pos hτ hlam)
+    have hσs_sq : σs ^ 2 = τ / lam := hσs_def ▸ Real.sq_sqrt (div_nonneg hτ.le hlam.le)
     have hτ_eq : τ = lam * σs ^ 2 := by field_simp [hlam.ne'] at hσs_sq; linarith
     have hc : 0 < 1 + η * lam := by positivity
     have hfix : ∀ m σ : ℝ, 0 < σ → (jkoStep lam τ η (m, σ) = (m, σ) ↔ m = 0 ∧ σ = σs) := by
@@ -1112,20 +1121,22 @@ theorem gaussian_w2_displacement_convexity_and_jko :
         have hσ_eq : jkoStd lam τ η σ = σ := congrArg Prod.snd h
         have hm0 : m = 0 := by
           unfold jkoMean at hm_eq
-          have := (div_eq_iff hc.ne').mp hm_eq
-          nlinarith
+          have h1 : (1 + η * lam) * m = m := ((div_eq_iff hc.ne').mp hm_eq).symm
+          have h2 : η * lam * m = 0 := by linarith
+          exact (mul_eq_zero.mp h2).resolve_left (mul_pos hη hlam).ne'
         have hid := jkoStd_contraction_identity hlam hτ hη hσ
-        dsimp only at hid
-        rw [hσ_eq] at hid
+        dsimp only at hid; rw [hσs_def, hσ_eq] at hid
         have hpos_coef : 0 < η * lam + η * lam * σs / σ := by positivity
-        have hσ0 : σ = σs := by nlinarith [hid, hpos_coef]
+        have h2 : (η * lam + η * lam * σs / σ) * (σ - σs) = 0 := by linarith
+        have hσ0 : σ = σs := sub_eq_zero.mp ((mul_eq_zero.mp h2).resolve_left hpos_coef.ne')
         exact ⟨hm0, hσ0⟩
       · rintro ⟨rfl, rfl⟩
         have hσ'_pos := (jkoStd_pos_and_quad hlam hτ hη hσs_pos).1
         have hid := jkoStd_contraction_identity hlam hτ hη hσs_pos
-        dsimp only at hid
+        dsimp only at hid; rw [hσs_def] at hid
         have hpos_coef : 0 < 1 + η * lam + η * lam * σs / jkoStd lam τ η σs := by positivity
-        have hσ_eq : jkoStd lam τ η σs = σs := by nlinarith [hid, hpos_coef]
+        have hσ_eq : jkoStd lam τ η σs = σs :=
+          sub_eq_zero.mp ((mul_eq_zero.mp (by linarith [hid])).resolve_left hpos_coef.ne')
         exact Prod.ext (by simp [jkoMean]) hσ_eq
     have hglob : ∀ m σ : ℝ, 0 < σ →
         (lam / 2) * gaussW2Sq 0 σs m σ ≤
@@ -1140,7 +1151,7 @@ theorem gaussian_w2_displacement_convexity_and_jko :
         unfold gaussFreeEnergy gaussW2Sq
         field_simp [hσs_pos.ne']
         nlinarith [hτ_eq]
-      nlinarith [hdiff, hlog]
+      linarith [hdiff, mul_nonneg hτ.le (show 0 ≤ σ / σs - 1 - (Real.log σ - Real.log σs) by linarith)]
     have hstep : ∀ m σ : ℝ, 0 < σ →
         let p' := jkoStep lam τ η (m, σ)
         (1 + η * lam + η * lam * σs / p'.2) * (p'.2 - σs) = σ - σs ∧
@@ -1150,7 +1161,7 @@ theorem gaussian_w2_displacement_convexity_and_jko :
       dsimp only [jkoStep]
       have hσ'_pos := (jkoStd_pos_and_quad hlam hτ hη hσ).1
       have hid := jkoStd_contraction_identity hlam hτ hη hσ
-      dsimp only at hid
+      dsimp only at hid; rw [hσs_def] at hid
       have hextra : 0 < η * lam * σs / jkoStd lam τ η σ := by positivity
       have hσ_sq_le : (jkoStd lam τ η σ - σs) ^ 2 ≤ (σ - σs) ^ 2 / (1 + η * lam) ^ 2 := by
         rw [le_div_iff₀ (sq_pos_of_pos hc)]
@@ -1336,9 +1347,9 @@ theorem lsi_kl_decay_and_mckean_vlasov_gronwall :
   -- (1) 1D Gaussian KL, LSI & Talagrand `T₂`
   · intro lam τ m σ hlam hτ hσ
     dsimp only
-    set σs := Real.sqrt (τ / lam)
-    have hσs_pos : 0 < σs := Real.sqrt_pos.mpr (div_pos hτ hlam)
-    have hσs_sq : σs ^ 2 = τ / lam := Real.sq_sqrt (div_nonneg hτ.le hlam.le)
+    generalize hσs_def : Real.sqrt (τ / lam) = σs
+    have hσs_pos : 0 < σs := hσs_def ▸ Real.sqrt_pos.mpr (div_pos hτ hlam)
+    have hσs_sq : σs ^ 2 = τ / lam := hσs_def ▸ Real.sq_sqrt (div_nonneg hτ.le hlam.le)
     have hτ_eq : τ = lam * σs ^ 2 := by field_simp [hlam.ne'] at hσs_sq; linarith
     have hratio_pos : 0 < σ ^ 2 / σs ^ 2 := div_pos (sq_pos_of_pos hσ) (sq_pos_of_pos hσs_pos)
     have hlog_sq : Real.log (σ ^ 2 / σs ^ 2) = 2 * (Real.log σ - Real.log σs) := by
@@ -1361,9 +1372,8 @@ theorem lsi_kl_decay_and_mckean_vlasov_gronwall :
         unfold gaussKL at h
         have hm_nn : 0 ≤ m ^ 2 / (2 * σs ^ 2) := by positivity
         have hm0_div : m ^ 2 / (2 * σs ^ 2) = 0 := by linarith
-        have hm0 : m = 0 := by
-          have : m ^ 2 = 0 := (div_eq_zero_iff.mp hm0_div).resolve_right (by positivity)
-          nlinarith
+        have hm0 : m = 0 :=
+          sq_eq_zero_iff.mp ((div_eq_zero_iff.mp hm0_div).resolve_right (by positivity))
         have hterm0 : σ ^ 2 / σs ^ 2 - 1 - Real.log (σ ^ 2 / σs ^ 2) = 0 := by linarith
         have hr1 : σ ^ 2 / σs ^ 2 = 1 := by
           by_contra hne
@@ -1396,7 +1406,7 @@ theorem lsi_kl_decay_and_mckean_vlasov_gronwall :
           linarith [Real.log_lt_sub_one_of_pos hinv_pos hne]
         have hsq : σs ^ 2 = σ ^ 2 := (div_eq_one_iff_eq (sq_pos_of_pos hσ).ne').mp hr1
         nlinarith [hσ, hσs_pos]
-      · rintro rfl; unfold gaussFisher gaussKL; simp [hσs_pos.ne']; field_simp [hσs_pos.ne']; ring
+      · rintro rfl; unfold gaussFisher gaussKL; simp [hσs_pos.ne']; field_simp [hσs_pos.ne']
     have htal_gap :
         σs ^ 2 * gaussKL m σ σs - gaussW2Sq m σ 0 σs / 2 =
         σs ^ 2 * (σ / σs - 1 - Real.log (σ / σs)) := by
@@ -1417,7 +1427,7 @@ theorem lsi_kl_decay_and_mckean_vlasov_gronwall :
           by_contra hne
           linarith [Real.log_lt_sub_one_of_pos (div_pos hσ hσs_pos) hne]
         exact (div_eq_one_iff_eq hσs_pos.ne').mp hr1
-      · rintro rfl; unfold gaussKL gaussW2Sq; simp [hσs_pos.ne']
+      · rintro rfl; unfold gaussKL gaussW2Sq; simp [hσs_pos.ne']; field_simp [hσs_pos.ne']
     exact ⟨hkl_fe, hkl_nn, hkl_iff, hlsi, hlsi_iff, htal, htal_iff⟩
   -- (2) Abstract LSI exponential KL decay
   · intro kl fish α T hT hd
@@ -1425,9 +1435,9 @@ theorem lsi_kl_decay_and_mckean_vlasov_gronwall :
   -- (3) Exact 1D OU Fokker–Planck Gaussian flow
   · intro lam τ m₀ σ₀ T hlam hτ hσ₀ hT
     dsimp only
-    set σs := Real.sqrt (τ / lam)
-    have hσs_pos : 0 < σs := Real.sqrt_pos.mpr (div_pos hτ hlam)
-    have hσs_sq : σs ^ 2 = τ / lam := Real.sq_sqrt (div_nonneg hτ.le hlam.le)
+    generalize hσs_def : Real.sqrt (τ / lam) = σs
+    have hσs_pos : 0 < σs := hσs_def ▸ Real.sqrt_pos.mpr (div_pos hτ hlam)
+    have hσs_sq : σs ^ 2 = τ / lam := hσs_def ▸ Real.sq_sqrt (div_nonneg hτ.le hlam.le)
     have hτ_eq : τ = lam * σs ^ 2 := by field_simp [hlam.ne'] at hσs_sq; linarith
     let v : ℝ → ℝ := fun u => σs ^ 2 + Real.exp (-2 * lam * u) * (σ₀ ^ 2 - σs ^ 2)
     have hvar_pos : ∀ u, 0 ≤ u → 0 < v u := fun u hu => ouVar_pos hlam hσ₀ hσs_pos hu
@@ -1444,15 +1454,16 @@ theorem lsi_kl_decay_and_mckean_vlasov_gronwall :
         filter_upwards [(continuous_const.add ((Real.continuous_exp.comp
             (continuous_const.mul continuous_id)).mul continuous_const)).continuousAt.eventually
               (Ioi_mem_nhds hvu_pos)] with x hx
-        simp only [gaussKL, ouStd, Real.sq_sqrt hx.le, v]
+        unfold gaussKL ouStd
+        rw [Real.sq_sqrt hx.le]
       have hm_d : HasDerivAt (ouMean lam m₀) (-lam * ouMean lam m₀ u) u := by
         unfold ouMean
         have h := (((hasDerivAt_id u).const_mul (-lam)).exp).mul_const m₀
-        convert h using 1; ring
+        convert h using 1; simp only [id]; ring
       have hv_d : HasDerivAt v (-2 * lam * (v u - σs ^ 2)) u := by
         have h := (hasDerivAt_const u (σs ^ 2)).add
           ((((hasDerivAt_id u).const_mul (-2 * lam)).exp).mul_const (σ₀ ^ 2 - σs ^ 2))
-        convert h using 1; simp only [v]; ring
+        convert h using 1; simp only [v, id]; ring
       have h1 := (hm_d.pow 2).div_const (2 * σs ^ 2)
       have h2 := (((hv_d.div_const (σs ^ 2)).sub (hasDerivAt_const u (1 : ℝ))).sub
         ((hv_d.div_const (σs ^ 2)).log (div_pos hvu_pos (sq_pos_of_pos hσs_pos)).ne')).div_const 2
@@ -1480,10 +1491,19 @@ theorem lsi_kl_decay_and_mckean_vlasov_gronwall :
           field_simp [hσs_pos.ne', hσu.ne']; ring
         have hlsi : 2 * (1 / σs ^ 2) * gaussKL (ouMean lam m₀ u) (ouStd lam σ₀ σs u) σs ≤
             gaussFisher (ouMean lam m₀ u) (ouStd lam σ₀ σs u) σs := by
-          nlinarith [hlsi_gap, Real.log_le_sub_one_of_pos hinv_pos,
-            show (0 : ℝ) < 1 / σs ^ 2 by positivity]
+          have hnn : 0 ≤ σs ^ 2 / (ouStd lam σ₀ σs u) ^ 2 - 1 -
+              Real.log (σs ^ 2 / (ouStd lam σ₀ σs u) ^ 2) := by
+            linarith [Real.log_le_sub_one_of_pos hinv_pos]
+          linarith [hlsi_gap, mul_nonneg (show 0 ≤ 1 / σs ^ 2 by positivity) hnn]
         refine ⟨hderiv_at u hu.1, ?_⟩
-        rw [hτ_eq]; nlinarith [hlsi, sq_pos_of_pos hσs_pos]
+        have hmul := mul_le_mul_of_nonneg_left hlsi (sq_nonneg σs)
+        have hsimp : σs ^ 2 * (2 * (1 / σs ^ 2) *
+            gaussKL (ouMean lam m₀ u) (ouStd lam σ₀ σs u) σs) =
+            2 * gaussKL (ouMean lam m₀ u) (ouStd lam σ₀ σs u) σs := by
+          field_simp [hσs_pos.ne']
+        rw [hsimp] at hmul
+        have hmul2 := mul_le_mul_of_nonneg_left hmul hlam.le
+        rw [hτ_eq]; linarith
       have h0_eq : gaussKL (ouMean lam m₀ 0) (ouStd lam σ₀ σs 0) σs = gaussKL m₀ σ₀ σs := by
         simp [ouMean, ouStd, Real.sqrt_sq hσ₀.le]
       rwa [h0_eq] at hkl_dec
@@ -1503,9 +1523,11 @@ theorem lsi_kl_decay_and_mckean_vlasov_gronwall :
         field_simp [hσs_pos.ne']; ring
       have htal : gaussW2Sq (ouMean lam m₀ T) (ouStd lam σ₀ σs T) 0 σs / 2 ≤
           σs ^ 2 * gaussKL (ouMean lam m₀ T) (ouStd lam σ₀ σs T) σs := by
-        nlinarith [htal_gap, Real.log_le_sub_one_of_pos (div_pos hstd_T hσs_pos),
-          sq_pos_of_pos hσs_pos]
-      nlinarith [htal, hdecay, sq_pos_of_pos hσs_pos]
+        have hnn : 0 ≤ ouStd lam σ₀ σs T / σs - 1 - Real.log (ouStd lam σ₀ σs T / σs) := by
+          linarith [Real.log_le_sub_one_of_pos (div_pos hstd_T hσs_pos)]
+        linarith [htal_gap, mul_nonneg (sq_nonneg σs) hnn]
+      have hmul := mul_le_mul_of_nonneg_left hdecay (sq_nonneg σs)
+      linarith
     exact ⟨hstd_T, hderiv_at T hT, hdecay, hw2_dec⟩
   -- (4) Exact 2-point symmetric LSI & exponential decay
   · intro α s hα hs
@@ -1834,7 +1856,7 @@ theorem ot_jko_lsi_m42_witness :
     · rw [hσ'_eq]; linarith
     · rw [show (1 + (1 : ℝ) * 1) ^ 2 = 4 by norm_num] at hstep; exact hstep
   -- 3. OU Gaussian & 2-point LSI witnesses
-  · have hlsi := lsi_kl_decay_and_mckean_vlasov_gronwall
+  · have hlsi := lsi_kl_decay_and_mckean_vlasov_gronwall.{0}
     have h1 := hlsi.1 (lam := 1) (τ := 1) (m := 1) (σ := 2) (by norm_num) (by norm_num) (by norm_num)
     have h3 := hlsi.2.2.1 (lam := 1) (τ := 1) (m₀ := 1) (σ₀ := 2) (T := 1)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
