@@ -1724,12 +1724,14 @@ theorem markov_cheeger_cutoff_d45_witness :
   refine ⟨⟨?_, ?_, by norm_num, by norm_num⟩, ⟨?_, by norm_num⟩, ?_, ?_⟩
   · intro f; unfold piVar piMean dirichlet; simp [Fin.sum_univ_two]; ring
   · unfold cutFlow setMass
-    have hcomp := Finset.sum_add_sum_compl ({0} : Finset (Fin 2))
-      (fun y : Fin 2 => (1 / 2 : ℝ) * (if (0 : Fin 2) = y then 3 / 4 else 1 / 4))
-    simp only [Finset.sum_singleton, Fin.sum_univ_two] at hcomp ⊢
-    norm_num at hcomp ⊢
-    rw [div_eq_iff (by norm_num : (1 / 2 : ℝ) ≠ 0)]
-    linarith [hcomp]
+    rw [Finset.sum_singleton, Finset.sum_singleton, div_eq_iff (by norm_num : (1 / 2 : ℝ) ≠ 0)]
+    rw [Finset.sum_eq_single (1 : Fin 2)]
+    · norm_num
+    · intro y hy hne
+      fin_cases y
+      · simp at hy
+      · exact absurd rfl hne
+    · intro h1; simp at h1
   · intro f; unfold piVar piMean dirichlet; simp [Fin.sum_univ_two]; ring
   · have h := (hypercube_walsh_mixing_and_cutoff.2.1 2 4 (by norm_num)).2
     norm_num [Finset.sum_range_succ, Nat.choose] at h ⊢
