@@ -484,9 +484,11 @@ theorem welch_bound_and_superposition_phase :
           · simp [hi, hj]
           · simp [hi, hj]
           · have h1 : i.val % d = i.val - d := by
-              rw [show i.val = (i.val - d) + d by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+              have h := congrArg (· % d) (show i.val = (i.val - d) + d by omega)
+              rwa [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at h
             have h2 : j.val % d = j.val - d := by
-              rw [show j.val = (j.val - d) + d by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+              have h := congrArg (· % d) (show j.val = (j.val - d) + d by omega)
+              rwa [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at h
             omega
         · simp [hmod]
   · intro pCrit
@@ -494,16 +496,31 @@ theorem welch_bound_and_superposition_phase :
       intro p
       unfold superposRiskMB
       rw [sum_fin3_bool]
-      have hloss : ∀ x : Fin 3 → Bool,
-          superposLoss wMB (fun i => if x i then 1 else 0) =
-          ∑ i : Fin 3, ((if x i then (1 : ℝ) else 0) -
+      have hl : ∀ (b0 b1 b2 : Bool),
+          superposLoss wMB (fun i => if (![b0, b1, b2] : Fin 3 → Bool) i then 1 else 0) =
+          ∑ i : Fin 3, ((if (![b0, b1, b2] : Fin 3 → Bool) i then (1 : ℝ) else 0) -
             relu (∑ j : Fin 3, (if i = j then (1 : ℝ) else -1 / 2) *
-              (if x j then (1 : ℝ) else 0))) ^ 2 := fun x => by
-        simp only [superposLoss, wMB_gram]
-      simp only [hloss, Fin.sum_univ_three, Fin.prod_univ_three, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, relu,
-        ↓reduceIte, Bool.false_eq_true, mul_zero, mul_one, zero_add, add_zero]
-      norm_num
+              (if (![b0, b1, b2] : Fin 3 → Bool) j then (1 : ℝ) else 0))) ^ 2 :=
+        fun b0 b1 b2 => by simp only [superposLoss, wMB_gram]
+      have l000 : superposLoss wMB (fun i => if (![false, false, false] : Fin 3 → Bool) i then 1 else 0) = 0 := by
+        rw [hl]; simp [Fin.sum_univ_three, relu]
+      have l100 : superposLoss wMB (fun i => if (![true, false, false] : Fin 3 → Bool) i then 1 else 0) = 0 := by
+        rw [hl]; simp [Fin.sum_univ_three, relu]; norm_num
+      have l010 : superposLoss wMB (fun i => if (![false, true, false] : Fin 3 → Bool) i then 1 else 0) = 0 := by
+        rw [hl]; simp [Fin.sum_univ_three, relu]; norm_num
+      have l001 : superposLoss wMB (fun i => if (![false, false, true] : Fin 3 → Bool) i then 1 else 0) = 0 := by
+        rw [hl]; simp [Fin.sum_univ_three, relu]; norm_num
+      have l110 : superposLoss wMB (fun i => if (![true, true, false] : Fin 3 → Bool) i then 1 else 0) = 1 / 2 := by
+        rw [hl]; simp [Fin.sum_univ_three, relu]; norm_num
+      have l101 : superposLoss wMB (fun i => if (![true, false, true] : Fin 3 → Bool) i then 1 else 0) = 1 / 2 := by
+        rw [hl]; simp [Fin.sum_univ_three, relu]; norm_num
+      have l011 : superposLoss wMB (fun i => if (![false, true, true] : Fin 3 → Bool) i then 1 else 0) = 1 / 2 := by
+        rw [hl]; simp [Fin.sum_univ_three, relu]; norm_num
+      have l111 : superposLoss wMB (fun i => if (![true, true, true] : Fin 3 → Bool) i then 1 else 0) = 3 := by
+        rw [hl]; simp [Fin.sum_univ_three, relu]; norm_num
+      rw [l000, l100, l010, l001, l110, l101, l011, l111]
+      simp only [Fin.prod_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, ↓reduceIte, Bool.false_eq_true]
       ring
     have ho_risk : ∀ p : ℝ, orthRiskMB p = p := by
       intro p
@@ -876,7 +893,7 @@ theorem leace_oblique_concept_erasure_and_linear_mediation :
         calc _ = (∑ s : Fin d, ∑ t : Fin n, X t r * (u s * X t s)) / (n : ℝ) := by
               rw [Finset.sum_div]
               exact Finset.sum_congr rfl fun s _ => by
-                rw [Finset.sum_div, Finset.sum_mul]
+                rw [Finset.sum_div, Finset.sum_div, Finset.sum_mul]
                 exact Finset.sum_congr rfl fun _ _ => by ring
           _ = (∑ t : Fin n, X t r * ∑ s : Fin d, u s * X t s) / (n : ℝ) := by
               congr 1; rw [Finset.sum_comm]
@@ -977,8 +994,13 @@ theorem leace_oblique_concept_erasure_and_linear_mediation :
                 rw [Finset.sum_div, Finset.mul_sum]
                 refine Finset.sum_congr rfl fun s _ => ?_
                 dsimp only [covXX]
-                rw [Finset.sum_div, Finset.mul_sum, Finset.sum_mul]
-                exact Finset.sum_congr rfl fun _ _ => by ring
+                have hnum : (v r - vStar r) * (∑ t : Fin n, X t r * X t s) * vStar s =
+                    ∑ t : Fin n, (v r - vStar r) * (X t r * X t s) * vStar s := by
+                  rw [Finset.mul_sum, Finset.sum_mul]
+                  exact Finset.sum_congr rfl fun _ _ => by ring
+                calc (∑ t : Fin n, (v r - vStar r) * (X t r * X t s) * vStar s) / (n : ℝ)
+                    = ((v r - vStar r) * (∑ t : Fin n, X t r * X t s) * vStar s) / (n : ℝ) := by rw [← hnum]
+                  _ = (v r - vStar r) * ((∑ t : Fin n, X t r * X t s) / (n : ℝ) * vStar s) := by ring
         have h2 : ∑ r : Fin d, (v r - vStar r) * ∑ s : Fin d, covXX X r s * vStar s = 0 := by
           simp only [hSig_vStar]
           rw [show ∑ r : Fin d, (v r - vStar r) * (c r / α) =
@@ -1028,7 +1050,7 @@ theorem leace_oblique_concept_erasure_and_linear_mediation :
           calc _ = (∑ s : Fin d, ∑ t : Fin n, X t r * ((v s - vStar s) * X t s)) / (n : ℝ) := by
                 rw [Finset.sum_div]
                 exact Finset.sum_congr rfl fun s _ => by
-                  rw [Finset.sum_div, Finset.sum_mul]
+                  rw [Finset.sum_div, Finset.sum_div, Finset.sum_mul]
                   exact Finset.sum_congr rfl fun _ _ => by ring
             _ = (∑ t : Fin n, X t r * ∑ s : Fin d, (v s - vStar s) * X t s) / (n : ℝ) := by
                 congr 1; rw [Finset.sum_comm]
@@ -1065,31 +1087,32 @@ theorem leace_oblique_concept_erasure_and_linear_mediation :
           rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
           exact Finset.sum_congr rfl fun _ _ => by ring
         rw [hsum, hcross_y, mul_zero, sub_zero, add_div]
-      exact ⟨hmse, by linarith [div_nonneg (Finset.sum_nonneg fun t _ => sq_nonneg (∑ r : Fin d, β r * rank1Erase c vStar (X t) r)) hn_pos.le]⟩
+      exact ⟨hmse, by linarith [hmse, div_nonneg (Finset.sum_nonneg fun t _ => sq_nonneg (∑ r : Fin d, β r * rank1Erase c vStar (X t) r)) hn_pos.le]⟩
   · intro L d h0 h0' u a m a' m' S hClean hPatch
     dsimp only [hClean, hPatch]
     have hdiff_r : ∀ r : Fin d,
         (h0' r + ∑ ℓ : Fin L, ((if ℓ ∈ S then a' ℓ r else a ℓ r) + (if ℓ ∈ S then m' ℓ r else m ℓ r))) -
         (h0 r + ∑ ℓ : Fin L, (a ℓ r + m ℓ r)) =
         (h0' r - h0 r) + ∑ ℓ ∈ S, ((a' ℓ r - a ℓ r) + (m' ℓ r - m ℓ r)) := fun r => by
-      have : (∑ ℓ : Fin L, ((if ℓ ∈ S then a' ℓ r else a ℓ r) + (if ℓ ∈ S then m' ℓ r else m ℓ r))) -
+      have hsub : (∑ ℓ : Fin L, ((if ℓ ∈ S then a' ℓ r else a ℓ r) + (if ℓ ∈ S then m' ℓ r else m ℓ r))) -
           (∑ ℓ : Fin L, (a ℓ r + m ℓ r)) =
           ∑ ℓ ∈ S, ((a' ℓ r - a ℓ r) + (m' ℓ r - m ℓ r)) := by
         rw [← Finset.sum_sub_distrib,
-          show S = Finset.univ.filter (fun ℓ : Fin L => ℓ ∈ S) by simp,
-          Finset.sum_filter]
-        refine Finset.sum_congr rfl fun ℓ _ => ?_
-        split_ifs <;> ring
+          show (∑ ℓ ∈ S, ((a' ℓ r - a ℓ r) + (m' ℓ r - m ℓ r))) =
+            ∑ ℓ : Fin L, if ℓ ∈ S then ((a' ℓ r - a ℓ r) + (m' ℓ r - m ℓ r)) else 0 by
+            rw [← Finset.sum_filter]; congr 1; ext ℓ; simp]
+        exact Finset.sum_congr rfl fun ℓ _ => by split_ifs <;> ring
       linarith
-    simp only [hdiff_r, mul_add, Finset.sum_add_distrib]
+    rw [Finset.sum_congr rfl fun r _ => by rw [hdiff_r r, mul_add], Finset.sum_add_distrib]
     congr 1
     calc ∑ r : Fin d, u r * ∑ ℓ ∈ S, ((a' ℓ r - a ℓ r) + (m' ℓ r - m ℓ r))
-        = ∑ r : Fin d, ∑ ℓ ∈ S, u r * ((a' ℓ r - a ℓ r) + (m' ℓ r - m ℓ r)) :=
-            Finset.sum_congr rfl fun _ _ => Finset.mul_sum ..
-      _ = ∑ ℓ ∈ S, ∑ r : Fin d, (u r * (a' ℓ r - a ℓ r) + u r * (m' ℓ r - m ℓ r)) := by
-            rw [Finset.sum_comm]
-            exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-      _ = _ := Finset.sum_congr rfl fun _ _ => Finset.sum_add_distrib
+        = ∑ r : Fin d, ∑ ℓ ∈ S, (u r * (a' ℓ r - a ℓ r) + u r * (m' ℓ r - m ℓ r)) :=
+            Finset.sum_congr rfl fun r _ => by
+              rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
+      _ = ∑ ℓ ∈ S, ∑ r : Fin d, (u r * (a' ℓ r - a ℓ r) + u r * (m' ℓ r - m ℓ r)) :=
+            Finset.sum_comm
+      _ = ∑ ℓ ∈ S, ((∑ r : Fin d, u r * (a' ℓ r - a ℓ r)) + (∑ r : Fin d, u r * (m' ℓ r - m ℓ r))) :=
+            Finset.sum_congr rfl fun _ _ => Finset.sum_add_distrib
 
 /-! ### Part 4: Concrete Witnesses (`A44`) -/
 
