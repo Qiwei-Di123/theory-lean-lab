@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `fe99ec0`, committed `2026-12-27 11:30:06 +0000`)
-- **Generated**: `2026-12-27 11:34 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 189 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `189` Lean files (`120,736` lines), **`1256`** public `theorem` declarations, **`415`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `da6f378`, committed `2026-12-27 11:48:22 +0000`)
+- **Generated**: `2026-12-27 11:52 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 190 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `190` Lean files (`121,498` lines), **`1261`** public `theorem` declarations, **`415`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=40 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -151,7 +151,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`O-8`** | `O` | RL, Post-Training & Preference Optimization Geometry | 🟡 PROTOTYPE | `O37` — exact finite-horizon & discounted Performance-Difference Lemma, exact symmetric-KL mirror policy ascent (`KL+KL = η ΔJ`), Donsker-Varadhan optimality, & exact Goodhart reward-hacking covariance/collapse dichotomy (`β = 40` vs `1/2` vs `0⁺`). Gap: off-policy importance-sampling variance blowup, multi-step PPO clipping trust-region bounds, & continuous-action policy gradient. |
 | **`O-9`** | `O` | Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization | 🟡 PROTOTYPE | `O40` — orthogonal-eigenbasis strict-saddle trap vs PGD minimal-time exponential escape `T = ⌈log(R/r)/log(1+ηγ)⌉₊` & unconditional loss drop, inner-product-space DiLoCo/Local-SGD exact client-drift `D_H = (1-(1-ηλ)^H)² ζ²` + Pythagorean global-loss penalty + 1-sync `α*`, complete Async-SGD staleness `iff` stability shrinkage (`2 → 1 → (√5-1)/2`, exact period-6 & minimal period-10 boundary cycles, exponential blowup), and non-convex quartic double-well saddle bonus. Gap: general Hessian-Lipschitz non-convex saddle escape with isotropic noise, heterogeneous non-scalar Hessian Local-SGD bias, and stochastic gradient noise with random delays. |
 | **`D-6`** | `D` | True Multi-Step Nonlinear Feature Learning & Circuit Formation | 🟡 PROTOTYPE | `D38` — arbitrary-width 2-layer quadratic XOR exact population loss, per-neuron Noether conservation `2 a_j² - (u_j² + v_j²) = const`, `D₄`-symmetric manifold invariance, cubic-logistic ODE `ṙ = 2 r²(1 - 4 r³)` sharp polynomial `Θ(1/r₀)` escape vs linear `Θ(log(1/r₀))` & post-threshold `e^{-3/2 t}` convergence, general `d`-dim `k`-sparse parity orthonormality / low-degree `L² ≥ 1` blindness (`C(d, k)` tasks), 4-neuron ReLU XOR circuit, and all-`p ≥ 3` real Fourier-inversion + 3-phase-shift width-`3(p - 1) < p²` modular-addition circuit. Gap: Picard-Lindelöf ODE existence, coupled multi-neuron ReLU training trajectories, and full gradient-flow Grokking selection dynamics on `ℤ_p`. |
-| **`D-7`** | `D` | Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts | ⬜ OPEN | Simplicity bias & spurious-feature shortcut dynamics, covariate/label shift invariance, group-DRO worst-group error, proper scoring & calibration geometry. |
+| **`D-7`** | `D` | Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts | 🟡 PROTOTYPE | `D39` — Gaussian spurious-shortcut exact `2×2` ERM (`w_s* = 0 ↔ ρ = 0 ∨ v_c = 0`), `HasDerivAt` initial simplicity bias (`|ρ| μ_s > μ_c`), exact group-risk gap & unique global Group-DRO minimax `(μ_c/(μ_c² + v_c), 0)` strictly beating ERM; hard & soft entropy-regularized Group-DRO simplex duality (`q_τ` uniqueness + log-sum-exp sandwich); covariate-shift IW unbiasedness & Bayes invariance vs binary label-shift log-odds intercept shift & exact BBSE `C⁻¹ μ_q`; exact Brier & binary Log-Loss strict properness regrets, Murphy (1973) `REL - RES + UNC` decomposition (`REL = 0 ↔ calibrated`), and `ECE ≤ √REL`. Gap: multi-step nonlinear spurious-feature gradient trajectories, continuous-support Radon-Nikodym importance weighting, and temperature-scaling calibration optimality on multi-class logits. |
 | **`D-8`** | `D` | Self-Supervised, Contrastive & Predictive Representation Dynamics | 🟡 PROTOTYPE | `D36` — exact InfoNCE alignment-uniformity split, regular Simplex ETF global minimizer & `finrank < K - 1` collapse impossibility + existence in `ℝ^K`, symmetric no-stopgrad exponential collapse, BYOL universal Noether law `‖W‖_F² + 2 tr P = const`, & eigenmode anti-collapse invariant. Gap: full nonlinear masked-prediction/JEPA dynamics & stochastic augmentation trajectories. |
 | **`D-9`** | `D` | Multi-Agent, Self-Play & Game-Theoretic Training Dynamics | 🟡 PROTOTYPE | `D37` — bilinear min-max 5-way separation: exact Sim-GDA Pythagorean blowup `(1+η²σ²)ᵗ`, continuous Hamiltonian conservation & unconstrained Nash iff, Alternating-GDA symplectic shadow Hamiltonian `‖x‖²+‖y‖²-η xᵀAy` conservation & uniform two-sided trapping, Extragradient exact identity / factorized contraction / `η = 1/L` phase transition (period-4 at `1`, blowup `> 1`), Proximal-Point unconditional contraction, & Matching Pennies unique mixed Nash. Gap: general non-convex-non-concave games, projected simplex / optimistic MWU dynamics, & multi-player non-zero-sum equilibria. |
 | **`M-6`** | `M` | Random Matrix Theory (RMT) & Free Probability Macro-Laws | 🟡 PROTOTYPE | `M36` — exact finite-D additive/multiplicative rank-1 secular equations, orthogonal invariance, strict Cauchy interlacing, sharp emergence threshold `θ_c`, AND analytic MP Stieltjes/BBP phase transition (`θ_c = √γ`, `λ_out = (1+θ)(1+γ/θ)`, overlap `(1-γ/θ²)/(1+γ/θ)`). Gap: asymptotic convergence `n⁻¹ X Xᵀ → μ_MP`, multi-spike / non-Hermitian bulk, & heavy-tailed spectral exponents. |
@@ -282,7 +282,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O39`** (7 thms): O39 (`O-6` | Level-2 Frontier: SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics): — Anisotropi…
 - **`O40`** (6 thms): O40 (`O-9` | Level-2 Frontier: Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization): — Strict-Sa…
 
-### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (38 modules)
+### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (39 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -321,6 +321,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D36`** (5 thms): D36 (`D-8` | Level-2 Frontier: Self-Supervised / Contrastive Learning & BYOL Anti-Collapse): — Hyperspherical …
 - **`D37`** (8 thms): D37 (`D-9` | Level-2 Frontier: Multi-Agent, Self-Play & Game-Theoretic Training Dynamics): — Bilinear Min-Max …
 - **`D38`** (5 thms): D38 (`D-6` | Level-2 Frontier: True Multi-Step Nonlinear Feature Learning & Circuit Formation): — 2-Layer Quad…
+- **`D39`** (5 thms): D39 (`D-7` | Level-2 Frontier: Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts): — Sp…
 
 ### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (39 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -366,6 +367,132 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D39` — D39 (`D-7` | Level-2 Frontier: Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts): — Spurious-Shortcut ERM vs. Group-DRO Minimax Optimality, Covariate/Label-
+*File*: `TheoryLab/NNSubRiemannian/D39DistributionShiftDROAndCalibration.lean` (762 lines | 5 theorems, 0 lemmas, 7 defs)
+
+```lean
+theorem spurious_shortcut_erm_vs_invariant (mc ms vc vs ρ : ℝ)
+    (hmc : 0 < mc) (hms : 0 < ms) (hvc : 0 ≤ vc) (hvs : 0 < vs) (hρ : |ρ| < 1) :
+    let det : ℝ := spurDet mc ms vc vs ρ
+    let wcERM : ℝ := mc * (ms ^ 2 * (1 - ρ ^ 2) + vs) / det
+    let wsERM : ℝ := ρ * ms * vc / det
+    let wcInv : ℝ := mc / (mc ^ 2 + vc)
+    0 < det ∧
+    (∀ wc ws : ℝ, trainRisk mc ms vc vs ρ wcERM wsERM ≤ trainRisk mc ms vc vs ρ wc ws ∧
+      (trainRisk mc ms vc vs ρ wcERM wsERM = trainRisk mc ms vc vs ρ wc ws ↔
+        wc = wcERM ∧ ws = wsERM)) ∧
+    (wsERM = 0 ↔ ρ = 0 ∨ vc = 0) ∧
+    (0 < ρ → 0 < vc → 0 < wsERM) ∧
+    (0 < wcERM ∧ |wsERM / wcERM| = |ρ| * (ms / mc) * vc / (ms ^ 2 * (1 - ρ ^ 2) + vs)) ∧
+    (HasDerivAt (fun t : ℝ => trainRisk mc ms vc vs ρ t 0) (-mc) 0 ∧
+     HasDerivAt (fun t : ℝ => trainRisk mc ms vc vs ρ 0 t) (-(ρ * ms)) 0 ∧
+     (|-(ρ * ms)| > |-mc| ↔ |ρ| * ms > mc)) ∧
+    (∀ wc ws : ℝ, grpRisk mc ms vc vs (-1) wc ws - grpRisk mc ms vc vs 1 wc ws =
+      2 * ws * ms * (1 - wc * mc)) ∧
+    (1 - wcERM * mc = vc * (ms ^ 2 + vs) / det) ∧
+    (0 < ρ → 0 < vc → grpRisk mc ms vc vs 1 wcERM wsERM < grpRisk mc ms vc vs (-1) wcERM wsERM) ∧
+    (grpRisk mc ms vc vs 1 wcInv 0 = vc / (2 * (mc ^ 2 + vc)) ∧
+     grpRisk mc ms vc vs (-1) wcInv 0 = vc / (2 * (mc ^ 2 + vc))) ∧
+    (∀ wc ws : ℝ,
+      grpRisk mc ms vc vs 1 wcInv 0 ≤
+        max (grpRisk mc ms vc vs 1 wc ws) (grpRisk mc ms vc vs (-1) wc ws) ∧
+      (grpRisk mc ms vc vs 1 wcInv 0 =
+        max (grpRisk mc ms vc vs 1 wc ws) (grpRisk mc ms vc vs (-1) wc ws) ↔
+          wc = wcInv ∧ ws = 0)) ∧
+    (ρ ≠ 0 → 0 < vc →
+      max (grpRisk mc ms vc vs 1 wcInv 0) (grpRisk mc ms vc vs (-1) wcInv 0) <
+        max (grpRisk mc ms vc vs 1 wcERM wsERM) (grpRisk mc ms vc vs (-1) wcERM wsERM))
+
+theorem group_dro_simplex_duality_and_worst_group {G : ℕ} (r : Fin (G + 1) → ℝ)
+    (τ : ℝ) (hτ : 0 < τ) :
+    let rMax : ℝ := Finset.univ.sup' Finset.univ_nonempty r
+    let Z : ℝ := ∑ g : Fin (G + 1), Real.exp (r g / τ)
+    let qτ : Fin (G + 1) → ℝ := fun g => Real.exp (r g / τ) / Z
+    (∀ q : Fin (G + 1) → ℝ, (∀ g, 0 ≤ q g) → ∑ g, q g = 1 →
+      ∑ g, q g * r g ≤ rMax) ∧
+    (∃ q : Fin (G + 1) → ℝ, (∀ g, 0 ≤ q g) ∧ ∑ g, q g = 1 ∧
+      ∑ g, q g * r g = rMax) ∧
+    (∀ g, 0 < qτ g) ∧
+    (∑ g, qτ g = 1) ∧
+    (∀ q : Fin (G + 1) → ℝ, (∀ g, 0 ≤ q g) → ∑ g, q g = 1 →
+      softDROObj r τ q = τ * Real.log (Z / ((G + 1 : ℕ) : ℝ)) - τ * klFin q qτ ∧
+      softDROObj r τ q ≤ softDROObj r τ qτ ∧
+      (softDROObj r τ q = softDROObj r τ qτ ↔ q = qτ)) ∧
+    (rMax - τ * Real.log ((G + 1 : ℕ) : ℝ) ≤ τ * Real.log (Z / ((G + 1 : ℕ) : ℝ)) ∧
+     τ * Real.log (Z / ((G + 1 : ℕ) : ℝ)) ≤ rMax)
+
+theorem covariate_vs_label_shift_invariance_and_bbse
+    {X Y : Type*} [Fintype X] [Fintype Y]
+    (p q : X → ℝ) (hp : ∀ x, 0 < p x) (hq : ∀ x, 0 ≤ q x)
+    (cond : X → Y → ℝ) (loss : ℝ → Y → ℝ)
+    : (∀ f : X → ℝ,
+        ∑ x : X, p x * ((q x / p x) * ∑ y : Y, cond x y * loss (f x) y) =
+          ∑ x : X, q x * ∑ y : Y, cond x y * loss (f x) y) ∧
+      (∀ fStar f : X → ℝ,
+        (∀ x a, ∑ y : Y, cond x y * loss (fStar x) y ≤ ∑ y : Y, cond x y * loss a y) →
+        (∑ x : X, p x * ∑ y : Y, cond x y * loss (fStar x) y ≤
+          ∑ x : X, p x * ∑ y : Y, cond x y * loss (f x) y) ∧
+        (∑ x : X, q x * ∑ y : Y, cond x y * loss (fStar x) y ≤
+          ∑ x : X, q x * ∑ y : Y, cond x y * loss (f x) y)) ∧
+      (∀ lik1 lik0 πp πq : ℝ, 0 < lik1 → 0 < lik0 → 0 < πp → πp < 1 → 0 < πq → πq < 1 →
+        let post := fun π : ℝ => π * lik1 / (π * lik1 + (1 - π) * lik0)
+        Real.log (post πq / (1 - post πq)) =
+          Real.log (post πp / (1 - post πp)) +
+          Real.log ((πq * (1 - πp)) / ((1 - πq) * πp))) ∧
+      (∀ {k : ℕ} (C Cinv : Matrix (Fin k) (Fin k) ℝ) (πq : Fin k → ℝ),
+        Cinv * C = 1 → Cinv.mulVec (C.mulVec πq) = πq)
+
+theorem proper_scoring_calibration_brier_and_logloss
+    : (∀ η p : ℝ,
+        (η * (p - 1) ^ 2 + (1 - η) * p ^ 2) - (η * (η - 1) ^ 2 + (1 - η) * η ^ 2) =
+          (p - η) ^ 2 ∧
+        0 ≤ (p - η) ^ 2 ∧ ((p - η) ^ 2 = 0 ↔ p = η)) ∧
+      (∀ η p : ℝ, 0 ≤ η → η ≤ 1 → 0 < p → p < 1 →
+        let reg := (-η * Real.log p - (1 - η) * Real.log (1 - p)) -
+                   (-η * Real.log η - (1 - η) * Real.log (1 - η))
+        reg = klFin ![η, 1 - η] ![p, 1 - p] ∧ 0 ≤ reg ∧ (reg = 0 ↔ p = η)) ∧
+      (∀ {Ω : Type*} [Fintype Ω] {K : ℕ}
+        (w : Ω → ℝ) (hw : ∀ ω, 0 ≤ w ω) (hsw : ∑ ω, w ω = 1)
+        (y f : Ω → ℝ) (hy : ∀ ω, y ω = 0 ∨ y ω = 1)
+        (bin : Ω → Fin K) (hconst : ∀ ω, f ω = binAvg w bin f (bin ω)),
+        let bk := binMass w bin
+        let pk := binAvg w bin f
+        let yk := binAvg w bin y
+        let ybar := ∑ ω, w ω * y ω
+        let REL := ∑ k : Fin K, bk k * (pk k - yk k) ^ 2
+        let RES := ∑ k : Fin K, bk k * (yk k - ybar) ^ 2
+        let UNC := ybar * (1 - ybar)
+        let ECE := ∑ k : Fin K, bk k * |pk k - yk k|
+        ∑ ω : Ω, w ω * (f ω - y ω) ^ 2 = REL - RES + UNC ∧
+        0 ≤ REL ∧ 0 ≤ RES ∧ 0 ≤ UNC ∧
+        (REL = 0 ↔ ∀ k : Fin K, 0 < bk k → pk k = yk k) ∧
+        ECE ≤ Real.sqrt REL)
+
+theorem shift_dro_calibration_d39_witness :
+    (spurDet 1 1 1 (1 / 4) (4 / 5) = 93 / 50 ∧
+     grpRisk 1 1 1 (1 / 4) 1 (61 / 186) (40 / 93) = 3673 / 34596 ∧
+     grpRisk 1 1 1 (1 / 4) (-1) (61 / 186) (40 / 93) = 7891 / 11532 ∧
+     grpRisk 1 1 1 (1 / 4) 1 (1 / 2) 0 = 1 / 4 ∧
+     grpRisk 1 1 1 (1 / 4) 1 (1 / 2) 0 <
+       max (grpRisk 1 1 1 (1 / 4) 1 (61 / 186) (40 / 93))
+           (grpRisk 1 1 1 (1 / 4) (-1) (61 / 186) (40 / 93))) ∧
+    (let r : Fin 3 → ℝ := ![1, 3, 2]
+     let Z : ℝ := ∑ g : Fin 3, Real.exp (r g / 1)
+     3 - Real.log 3 ≤ Real.log (Z / 3) ∧ Real.log (Z / 3) ≤ 3) ∧
+    (let C : Matrix (Fin 2) (Fin 2) ℝ := ![![4 / 5, 1 / 5], ![1 / 5, 4 / 5]]
+     let Cinv : Matrix (Fin 2) (Fin 2) ℝ := ![![4 / 3, -1 / 3], ![-1 / 3, 4 / 3]]
+     Cinv * C = 1 ∧ C.mulVec ![3 / 4, 1 / 4] = ![13 / 20, 7 / 20] ∧
+     Cinv.mulVec ![13 / 20, 7 / 20] = ![3 / 4, 1 / 4] ∧
+     (((1 / 4 : ℝ) * (1 / 4 - 0) ^ 2 + (3 / 4 : ℝ) * (1 / 4 - 1) ^ 2) -
+      ((1 / 4 : ℝ) * (3 / 4 - 0) ^ 2 + (3 / 4 : ℝ) * (3 / 4 - 1) ^ 2)) = 1 / 4) ∧
+    (let w : Fin 4 → ℝ := ![1 / 8, 3 / 8, 3 / 8, 1 / 8]
+     let y : Fin 4 → ℝ := ![1, 0, 1, 0]
+     ∑ ω : Fin 4, w ω * (![1 / 4, 1 / 4, 3 / 4, 3 / 4] ω - y ω) ^ 2 = 3 / 16 ∧
+     ∑ ω : Fin 4, w ω * (![0, 0, 1, 1] ω - y ω) ^ 2 = 1 / 4 ∧
+     ∑ ω : Fin 4, w ω * (![1 / 2, 1 / 2, 1 / 2, 1 / 2] ω - y ω) ^ 2 = 1 / 4)
+
+```
 
 ### `O40` — O40 (`O-9` | Level-2 Frontier: Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization): — Strict-Saddle Perturbed-GD Escape, Local-SGD / DiLoCo Client-Drift Tradeoff, — 
 *File*: `TheoryLab/NNSubRiemannian/O40SaddleEscapeDiLoCoAndAsyncSGD.lean` (1425 lines | 6 theorems, 0 lemmas, 14 defs)
@@ -473,126 +600,5 @@ theorem saddle_diloco_async_o40_witness :
     (1 / 2 < goldenCrit ∧ goldenCrit < 1 ∧ (1 : ℝ) < 2 ∧
      ∀ r : ℝ, r ^ 3 - r ^ 2 + goldenCrit =
        (r + goldenCrit) * (r ^ 2 - (1 + goldenCrit) * r + 1))
-
-```
-
-### `A39` — A39 (`A-9` | Level-2 Frontier: Test-Time Compute, Looped / Universal Transformers & Adaptive Depth): — DEQ Fixed-Point Implicit Differentiation & `O(1)`-Memory Neumann Backward, — 
-*File*: `TheoryLab/NNSubRiemannian/A39LoopedDEQAndCoTScratchpad.lean` (1107 lines | 5 theorems, 1 lemmas, 15 defs)
-
-```lean
-theorem deq_banach_fixed_point_and_implicit_grad
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    (L : ℝ) (hL0 : 0 ≤ L) (hL1 : L < 1) :
-    (∀ f : E → E, (∀ x y, ‖f x - f y‖ ≤ L * ‖x - y‖) →
-      ∃ zStar : E,
-        f zStar = zStar ∧
-        (∀ z : E, f z = z → z = zStar) ∧
-        (∀ z₀ : E, ∀ t : ℕ, ‖f^[t] z₀ - zStar‖ ≤ L ^ t * ‖z₀ - zStar‖) ∧
-        (∀ z₀ : E, Tendsto (fun t : ℕ => f^[t] z₀) atTop (nhds zStar)) ∧
-        (∀ z : E, ‖z - zStar‖ ≤ ‖f z - z‖ / (1 - L))) ∧
-    (∀ z₀ : ℝ, |(L * z₀ - z₀)| / (1 - L) = |z₀ - 0|) ∧
-    (∀ J : E →L[ℝ] E, ‖J‖ ≤ L →
-      (∀ K : ℕ, ∀ v : E, (1 - J) (neumannSum J K v) = v - (J ^ K) v) ∧
-      (∀ K : ℕ, ∀ v : E, neumannSum J K ((1 - J) v) = v - (J ^ K) v) ∧
-      (∀ v w : E, (1 - J) w = v →
-        ‖w‖ ≤ ‖v‖ / (1 - L) ∧
-        (∀ K : ℕ, ‖neumannSum J K v - w‖ ≤ L ^ K / (1 - L) * ‖v‖) ∧
-        Tendsto (fun K : ℕ => neumannSum J K v) atTop (nhds w))) ∧
-    (∀ (F : E × ℝ → E) (zStar : ℝ → E) (θ₀ : ℝ) (F' : E × ℝ →L[ℝ] E) (dz : E),
-      HasFDerivAt F F' (zStar θ₀, θ₀) →
-      HasDerivAt zStar dz θ₀ →
-      (∀ θ : ℝ, zStar θ = F (zStar θ, θ)) →
-      let J := F'.comp (ContinuousLinearMap.inl ℝ E ℝ)
-      let b := F' (0, 1)
-      (1 - J) dz = b) ∧
-    (∀ (pair : E → E → ℝ) (J Jadj : E →L[ℝ] E) (g dz b lamStar : E),
-      (∀ x y, pair (Jadj x) y = pair x (J y)) →
-      (∀ x y z, pair (x - y) z = pair x z - pair y z) →
-      (∀ x y z, pair x (y - z) = pair x y - pair x z) →
-      (1 - J) dz = b →
-      lamStar = Jadj lamStar + g →
-      pair g dz = pair lamStar b)
-
-theorem looped_transformer_linear_solver_and_chebyshev_depth
-    {n : ℕ} (U : Matrix (Fin n) (Fin n) ℝ) (hU : IsOrthMat U)
-    (lam : Fin n → ℝ) (b h₀ : Fin n → ℝ) (lamMin lamMax η : ℝ)
-    (hmin_pos : 0 < lamMin) (hmin_le_max : lamMin ≤ lamMax)
-    (hlam_lo : ∀ i, lamMin ≤ lam i) (hlam_hi : ∀ i, lam i ≤ lamMax)
-    (hη0 : 0 < η) (hη_hi : η < 2 / lamMax) :
-    let A := U * Matrix.diagonal lam * U.transpose
-    let hStar := (U * Matrix.diagonal (fun i => (lam i)⁻¹) * U.transpose).mulVec b
-    let step : (Fin n → ℝ) → (Fin n → ℝ) := fun h => h - η • (A.mulVec h - b)
-    let ρ := max |1 - η * lamMin| |1 - η * lamMax|
-    A.mulVec hStar = b ∧
-    step hStar = hStar ∧
-    0 ≤ ρ ∧ ρ < 1 ∧
-    (∀ t : ℕ, vecNormSq (step^[t] h₀ - hStar) ≤ ρ ^ (2 * t) * vecNormSq (h₀ - hStar)) ∧
-    Tendsto (fun t : ℕ => vecNormSq (step^[t] h₀ - hStar)) atTop (nhds 0) ∧
-    (let ηOpt := 2 / (lamMin + lamMax)
-     let κ := lamMax / lamMin
-     lamMin ≤ lamMax →
-       0 < ηOpt ∧ ηOpt < 2 / lamMax ∧
-       max |1 - ηOpt * lamMin| |1 - ηOpt * lamMax| = (κ - 1) / (κ + 1) ∧
-       (lamMin = lamMax → max |1 - ηOpt * lamMin| |1 - ηOpt * lamMax| = 0)) ∧
-    (∀ t : ℕ, ∀ θ : ℝ, chebLoop t (Real.cos θ) = Real.cos ((2 ^ t : ℝ) * θ)) ∧
-    (∀ t : ℕ, (chebPoly t).natDegree = 2 ^ t ∧ ∀ x : ℝ, (chebPoly t).eval x = chebLoop t x)
-
-theorem cot_scratchpad_parity_and_bellman_ford :
-    (∀ (d : ℕ) (x : Fin d → Bool), scratchpadParity x = paritySign x) ∧
-    (∀ (d : ℕ), 2 ≤ d → ∀ (w₀ : ℝ) (w : Fin d → ℝ),
-      (2 : ℝ)⁻¹ ^ d * ∑ x : Fin d → Bool,
-        (w₀ + ∑ i : Fin d, w i * bitSign (x i) - paritySign x) ^ 2 =
-      w₀ ^ 2 + ∑ i : Fin d, w i ^ 2 + 1) ∧
-    (∀ (n : ℕ) (w : Fin n → Fin n → WithTop ℝ) (src : Fin n),
-      (∀ u v, 0 ≤ w u v) → (∀ u, w u u = 0) →
-      (∀ t v, bfDist w src (t + 1) v ≤ bfDist w src t v) ∧
-      (∀ (t : ℕ) (v : Fin n), t ≥ 1 →
-        (∀ p : List (Fin n), p.length ≤ t - 1 → bfDist w src t v ≤ walkCost w src v p)) ∧
-      (∀ (hn : 1 ≤ n) (t : ℕ) (v : Fin n), n - 1 ≤ t →
-        bfDist w src t v = bfDist w src (n - 1) v)) ∧
-    (∀ (n : ℕ) (hn : 2 ≤ n),
-      let w : Fin n → Fin n → WithTop ℝ := fun u v =>
-        if u = v then 0 else if u.val + 1 = v.val then (1 : WithTop ℝ) else ⊤
-      (∀ t : ℕ, t < n - 1 → bfDist w ⟨0, by omega⟩ t ⟨n - 1, by omega⟩ = ⊤) ∧
-      bfDist w ⟨0, by omega⟩ (n - 1) ⟨n - 1, by omega⟩ = ((n - 1 : ℕ) : WithTop ℝ))
-
-theorem adaptive_depth_halting_compute_tradeoff
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    (q tE tH L ε : ℝ)
-    (hq0 : 0 < q) (hq1 : q < 1) (htE0 : 0 < tE) (htEH : tE < tH)
-    (hL0 : 0 ≤ L) (hL1 : L < 1) :
-    tH - actAvgCompute q tE tH = (tH - tE) * (1 - q) ∧
-    actAvgCompute q tE tH < tH ∧
-    1 - actAvgCompute q tE tH / tH = (1 - q) * (1 - tE / tH) ∧
-    0 < 1 - actAvgCompute q tE tH / tH ∧
-    1 - actAvgCompute q tE tH / tH < 1 ∧
-    (∀ (f : E → E) (zStar z₀ : E) (t : ℕ),
-      (∀ x y, ‖f x - f y‖ ≤ L * ‖x - y‖) →
-      f zStar = zStar →
-      ‖f^[t + 1] z₀ - f^[t] z₀‖ ≤ (1 - L) * ε →
-      ‖f^[t] z₀ - zStar‖ ≤ ε)
-
-theorem looped_deq_cot_a39_witness :
-    (|(1 / 2 : ℝ) * 4 - 4| / (1 - 1 / 2) = |(4 : ℝ) - 0|) ∧
-    (let J : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then (if i = 0 then 1 / 2 else -1 / 3) else 0
-     let g : Fin 2 → ℝ := ![1, 1]
-     let b : Fin 2 → ℝ := ![1, 2]
-     let dz : Fin 2 → ℝ := ![2, 3 / 2]
-     let lam : Fin 2 → ℝ := ![2, 3 / 4]
-     (∀ i, dz i - ∑ j, J i j * dz j = b i) ∧
-     (∀ i, lam i = (∑ j, J j i * lam j) + g i) ∧
-     (∑ i, g i * dz i = 7 / 2 ∧ ∑ i, lam i * b i = 7 / 2)) ∧
-    (max |(1 : ℝ) - (1 / 2) * 1| |(1 : ℝ) - (1 / 2) * 3| = 1 / 2) ∧
-    ((chebPoly 3).natDegree = 8 ∧ ∀ θ : ℝ, chebLoop 3 (Real.cos θ) = Real.cos (8 * θ)) ∧
-    ((∀ x : Fin 8 → Bool, scratchpadParity x = paritySign x) ∧
-     (∀ (w₀ : ℝ) (w : Fin 8 → ℝ),
-       1 ≤ (2 : ℝ)⁻¹ ^ 8 * ∑ x : Fin 8 → Bool,
-         (w₀ + ∑ i : Fin 8, w i * bitSign (x i) - paritySign x) ^ 2)) ∧
-    (let w : Fin 4 → Fin 4 → WithTop ℝ := fun u v =>
-       if u = v then 0 else if u.val + 1 = v.val then (1 : WithTop ℝ) else ⊤
-     bfDist w 0 2 3 = ⊤ ∧ bfDist w 0 3 3 = (3 : WithTop ℝ)) ∧
-    (actAvgCompute (1 / 5) 2 10 = 18 / 5 ∧
-      10 - actAvgCompute (1 / 5) 2 10 = 32 / 5 ∧
-      1 - actAvgCompute (1 / 5) 2 10 / 10 = 16 / 25)
 
 ```

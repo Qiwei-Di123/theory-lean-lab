@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `fe99ec0`, committed `2026-12-27 11:30:06 +0000`)
-- **Generated**: `2026-12-27 11:34 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 189 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `189` Lean files (`120,736` lines), **`1256`** public `theorem` declarations, **`415`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `da6f378`, committed `2026-12-27 11:48:22 +0000`)
+- **Generated**: `2026-12-27 11:52 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 190 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `190` Lean files (`121,498` lines), **`1261`** public `theorem` declarations, **`415`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=40 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=2
 
 ---
-## All 189 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 190 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -11292,7 +11292,7 @@ theorem saddle_diloco_async_o40_witness :
 
 ```
 
-## === Pillar `D` (38 modules) ===
+## === Pillar `D` (39 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -14545,6 +14545,132 @@ theorem nonlinear_circuits_d38_witness :
     (3 * (5 - 1) = 12 ∧ 12 < 5 * 5 ∧
      fourierQuadModAdd 5 ⟨2, by omega⟩ ⟨4, by omega⟩ ⟨1, by omega⟩ = 4 ∧
      fourierQuadModAdd 5 ⟨2, by omega⟩ ⟨4, by omega⟩ ⟨3, by omega⟩ = -1)
+
+```
+
+### `D39` — D39 (`D-7` | Level-2 Frontier: Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts): — Spurious-Shortcut ERM vs. Group-DRO Minimax Optimality, Covariate/Label-
+*File*: `TheoryLab/NNSubRiemannian/D39DistributionShiftDROAndCalibration.lean` (762 lines | 5 theorems, 0 lemmas, 7 defs)
+
+```lean
+theorem spurious_shortcut_erm_vs_invariant (mc ms vc vs ρ : ℝ)
+    (hmc : 0 < mc) (hms : 0 < ms) (hvc : 0 ≤ vc) (hvs : 0 < vs) (hρ : |ρ| < 1) :
+    let det : ℝ := spurDet mc ms vc vs ρ
+    let wcERM : ℝ := mc * (ms ^ 2 * (1 - ρ ^ 2) + vs) / det
+    let wsERM : ℝ := ρ * ms * vc / det
+    let wcInv : ℝ := mc / (mc ^ 2 + vc)
+    0 < det ∧
+    (∀ wc ws : ℝ, trainRisk mc ms vc vs ρ wcERM wsERM ≤ trainRisk mc ms vc vs ρ wc ws ∧
+      (trainRisk mc ms vc vs ρ wcERM wsERM = trainRisk mc ms vc vs ρ wc ws ↔
+        wc = wcERM ∧ ws = wsERM)) ∧
+    (wsERM = 0 ↔ ρ = 0 ∨ vc = 0) ∧
+    (0 < ρ → 0 < vc → 0 < wsERM) ∧
+    (0 < wcERM ∧ |wsERM / wcERM| = |ρ| * (ms / mc) * vc / (ms ^ 2 * (1 - ρ ^ 2) + vs)) ∧
+    (HasDerivAt (fun t : ℝ => trainRisk mc ms vc vs ρ t 0) (-mc) 0 ∧
+     HasDerivAt (fun t : ℝ => trainRisk mc ms vc vs ρ 0 t) (-(ρ * ms)) 0 ∧
+     (|-(ρ * ms)| > |-mc| ↔ |ρ| * ms > mc)) ∧
+    (∀ wc ws : ℝ, grpRisk mc ms vc vs (-1) wc ws - grpRisk mc ms vc vs 1 wc ws =
+      2 * ws * ms * (1 - wc * mc)) ∧
+    (1 - wcERM * mc = vc * (ms ^ 2 + vs) / det) ∧
+    (0 < ρ → 0 < vc → grpRisk mc ms vc vs 1 wcERM wsERM < grpRisk mc ms vc vs (-1) wcERM wsERM) ∧
+    (grpRisk mc ms vc vs 1 wcInv 0 = vc / (2 * (mc ^ 2 + vc)) ∧
+     grpRisk mc ms vc vs (-1) wcInv 0 = vc / (2 * (mc ^ 2 + vc))) ∧
+    (∀ wc ws : ℝ,
+      grpRisk mc ms vc vs 1 wcInv 0 ≤
+        max (grpRisk mc ms vc vs 1 wc ws) (grpRisk mc ms vc vs (-1) wc ws) ∧
+      (grpRisk mc ms vc vs 1 wcInv 0 =
+        max (grpRisk mc ms vc vs 1 wc ws) (grpRisk mc ms vc vs (-1) wc ws) ↔
+          wc = wcInv ∧ ws = 0)) ∧
+    (ρ ≠ 0 → 0 < vc →
+      max (grpRisk mc ms vc vs 1 wcInv 0) (grpRisk mc ms vc vs (-1) wcInv 0) <
+        max (grpRisk mc ms vc vs 1 wcERM wsERM) (grpRisk mc ms vc vs (-1) wcERM wsERM))
+
+theorem group_dro_simplex_duality_and_worst_group {G : ℕ} (r : Fin (G + 1) → ℝ)
+    (τ : ℝ) (hτ : 0 < τ) :
+    let rMax : ℝ := Finset.univ.sup' Finset.univ_nonempty r
+    let Z : ℝ := ∑ g : Fin (G + 1), Real.exp (r g / τ)
+    let qτ : Fin (G + 1) → ℝ := fun g => Real.exp (r g / τ) / Z
+    (∀ q : Fin (G + 1) → ℝ, (∀ g, 0 ≤ q g) → ∑ g, q g = 1 →
+      ∑ g, q g * r g ≤ rMax) ∧
+    (∃ q : Fin (G + 1) → ℝ, (∀ g, 0 ≤ q g) ∧ ∑ g, q g = 1 ∧
+      ∑ g, q g * r g = rMax) ∧
+    (∀ g, 0 < qτ g) ∧
+    (∑ g, qτ g = 1) ∧
+    (∀ q : Fin (G + 1) → ℝ, (∀ g, 0 ≤ q g) → ∑ g, q g = 1 →
+      softDROObj r τ q = τ * Real.log (Z / ((G + 1 : ℕ) : ℝ)) - τ * klFin q qτ ∧
+      softDROObj r τ q ≤ softDROObj r τ qτ ∧
+      (softDROObj r τ q = softDROObj r τ qτ ↔ q = qτ)) ∧
+    (rMax - τ * Real.log ((G + 1 : ℕ) : ℝ) ≤ τ * Real.log (Z / ((G + 1 : ℕ) : ℝ)) ∧
+     τ * Real.log (Z / ((G + 1 : ℕ) : ℝ)) ≤ rMax)
+
+theorem covariate_vs_label_shift_invariance_and_bbse
+    {X Y : Type*} [Fintype X] [Fintype Y]
+    (p q : X → ℝ) (hp : ∀ x, 0 < p x) (hq : ∀ x, 0 ≤ q x)
+    (cond : X → Y → ℝ) (loss : ℝ → Y → ℝ)
+    : (∀ f : X → ℝ,
+        ∑ x : X, p x * ((q x / p x) * ∑ y : Y, cond x y * loss (f x) y) =
+          ∑ x : X, q x * ∑ y : Y, cond x y * loss (f x) y) ∧
+      (∀ fStar f : X → ℝ,
+        (∀ x a, ∑ y : Y, cond x y * loss (fStar x) y ≤ ∑ y : Y, cond x y * loss a y) →
+        (∑ x : X, p x * ∑ y : Y, cond x y * loss (fStar x) y ≤
+          ∑ x : X, p x * ∑ y : Y, cond x y * loss (f x) y) ∧
+        (∑ x : X, q x * ∑ y : Y, cond x y * loss (fStar x) y ≤
+          ∑ x : X, q x * ∑ y : Y, cond x y * loss (f x) y)) ∧
+      (∀ lik1 lik0 πp πq : ℝ, 0 < lik1 → 0 < lik0 → 0 < πp → πp < 1 → 0 < πq → πq < 1 →
+        let post := fun π : ℝ => π * lik1 / (π * lik1 + (1 - π) * lik0)
+        Real.log (post πq / (1 - post πq)) =
+          Real.log (post πp / (1 - post πp)) +
+          Real.log ((πq * (1 - πp)) / ((1 - πq) * πp))) ∧
+      (∀ {k : ℕ} (C Cinv : Matrix (Fin k) (Fin k) ℝ) (πq : Fin k → ℝ),
+        Cinv * C = 1 → Cinv.mulVec (C.mulVec πq) = πq)
+
+theorem proper_scoring_calibration_brier_and_logloss
+    : (∀ η p : ℝ,
+        (η * (p - 1) ^ 2 + (1 - η) * p ^ 2) - (η * (η - 1) ^ 2 + (1 - η) * η ^ 2) =
+          (p - η) ^ 2 ∧
+        0 ≤ (p - η) ^ 2 ∧ ((p - η) ^ 2 = 0 ↔ p = η)) ∧
+      (∀ η p : ℝ, 0 ≤ η → η ≤ 1 → 0 < p → p < 1 →
+        let reg := (-η * Real.log p - (1 - η) * Real.log (1 - p)) -
+                   (-η * Real.log η - (1 - η) * Real.log (1 - η))
+        reg = klFin ![η, 1 - η] ![p, 1 - p] ∧ 0 ≤ reg ∧ (reg = 0 ↔ p = η)) ∧
+      (∀ {Ω : Type*} [Fintype Ω] {K : ℕ}
+        (w : Ω → ℝ) (hw : ∀ ω, 0 ≤ w ω) (hsw : ∑ ω, w ω = 1)
+        (y f : Ω → ℝ) (hy : ∀ ω, y ω = 0 ∨ y ω = 1)
+        (bin : Ω → Fin K) (hconst : ∀ ω, f ω = binAvg w bin f (bin ω)),
+        let bk := binMass w bin
+        let pk := binAvg w bin f
+        let yk := binAvg w bin y
+        let ybar := ∑ ω, w ω * y ω
+        let REL := ∑ k : Fin K, bk k * (pk k - yk k) ^ 2
+        let RES := ∑ k : Fin K, bk k * (yk k - ybar) ^ 2
+        let UNC := ybar * (1 - ybar)
+        let ECE := ∑ k : Fin K, bk k * |pk k - yk k|
+        ∑ ω : Ω, w ω * (f ω - y ω) ^ 2 = REL - RES + UNC ∧
+        0 ≤ REL ∧ 0 ≤ RES ∧ 0 ≤ UNC ∧
+        (REL = 0 ↔ ∀ k : Fin K, 0 < bk k → pk k = yk k) ∧
+        ECE ≤ Real.sqrt REL)
+
+theorem shift_dro_calibration_d39_witness :
+    (spurDet 1 1 1 (1 / 4) (4 / 5) = 93 / 50 ∧
+     grpRisk 1 1 1 (1 / 4) 1 (61 / 186) (40 / 93) = 3673 / 34596 ∧
+     grpRisk 1 1 1 (1 / 4) (-1) (61 / 186) (40 / 93) = 7891 / 11532 ∧
+     grpRisk 1 1 1 (1 / 4) 1 (1 / 2) 0 = 1 / 4 ∧
+     grpRisk 1 1 1 (1 / 4) 1 (1 / 2) 0 <
+       max (grpRisk 1 1 1 (1 / 4) 1 (61 / 186) (40 / 93))
+           (grpRisk 1 1 1 (1 / 4) (-1) (61 / 186) (40 / 93))) ∧
+    (let r : Fin 3 → ℝ := ![1, 3, 2]
+     let Z : ℝ := ∑ g : Fin 3, Real.exp (r g / 1)
+     3 - Real.log 3 ≤ Real.log (Z / 3) ∧ Real.log (Z / 3) ≤ 3) ∧
+    (let C : Matrix (Fin 2) (Fin 2) ℝ := ![![4 / 5, 1 / 5], ![1 / 5, 4 / 5]]
+     let Cinv : Matrix (Fin 2) (Fin 2) ℝ := ![![4 / 3, -1 / 3], ![-1 / 3, 4 / 3]]
+     Cinv * C = 1 ∧ C.mulVec ![3 / 4, 1 / 4] = ![13 / 20, 7 / 20] ∧
+     Cinv.mulVec ![13 / 20, 7 / 20] = ![3 / 4, 1 / 4] ∧
+     (((1 / 4 : ℝ) * (1 / 4 - 0) ^ 2 + (3 / 4 : ℝ) * (1 / 4 - 1) ^ 2) -
+      ((1 / 4 : ℝ) * (3 / 4 - 0) ^ 2 + (3 / 4 : ℝ) * (3 / 4 - 1) ^ 2)) = 1 / 4) ∧
+    (let w : Fin 4 → ℝ := ![1 / 8, 3 / 8, 3 / 8, 1 / 8]
+     let y : Fin 4 → ℝ := ![1, 0, 1, 0]
+     ∑ ω : Fin 4, w ω * (![1 / 4, 1 / 4, 3 / 4, 3 / 4] ω - y ω) ^ 2 = 3 / 16 ∧
+     ∑ ω : Fin 4, w ω * (![0, 0, 1, 1] ω - y ω) ^ 2 = 1 / 4 ∧
+     ∑ ω : Fin 4, w ω * (![1 / 2, 1 / 2, 1 / 2, 1 / 2] ω - y ω) ^ 2 = 1 / 4)
 
 ```
 

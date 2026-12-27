@@ -5656,3 +5656,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（全面加强至正交基、一般内积空间与完整 `τ = 0/1/2` 充要条件，并诚实标注离散 `+1` 取整项与模型范围；**第 189 个 Lean 文件、首个 `O-9` Level-2 前沿模块！**）。
 ---
 
+## 2026-12-27 · D39 验真卡片：【Level-2 收官前沿 `D-7` 首战 · **16/16 Level-2 前沿全部解锁！** · **第 190 个 Lean 文件里程碑！**】虚假捷径 ERM vs Group-DRO 唯一极小极大最优、协变量/标签偏移与 BBSE 恢复、以及 Murphy (1973) Brier 校准分解
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条主定理 + 1 条 Gibbs 引理，0 `sorry`、0 错误、0 自定义公理**；仅 4 条无害 unused-binder-name 提示 `hw, hsw, hy, hconst`；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52103936900` / `commit da6f378`，`3319/3319` jobs [D39 单文件 `14s`]，`check_integrity.py` **190** 文件通过，全部 `1677` 条声明核验干净，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D39DistributionShiftDROAndCalibration.lean`
+
+### 一句话白话
+**正式解锁最后一个 Level-2 前沿 `D-7`（16/16 全满贯！），并迈过第 190 个 Lean 文件里程碑——把分布偏移、虚假相关性、Group-DRO 与模型校准四大基石一次用 Lean 锁死：**
+1. **虚假捷径（Spurious Shortcut）ERM vs 唯一不变 Group-DRO 最优解（`spurious_shortcut_erm_vs_invariant`）**：在高斯核心/虚假双特征模型中，**零微积分**用配方法锁死精确全局唯一 `2×2` ERM 解 `(w_c*, w_s*)`，证明**只要核心有噪声（`v_c > 0`）且训练相关 `ρ ≠ 0`，ERM 必然给虚假特征非零权重 `w_s* = ρ μ_s v_c / det ≠ 0`**；初始梯度流只要 **`|ρ| μ_s > μ_c`** 就优先学虚假捷径；精确组间风险差 **`R(-1) - R(+1) = 2 w_s μ_s (1 - w_c μ_c) > 0`**；而纯核心不变解 **`(μ_c / (μ_c² + v_c), 0)` 是最坏组风险 `max(R(+1), R(-1))` 的唯一全局极小极大最优解**，对一切 `ρ ≠ 0, v_c > 0` 严格击败 ERM！
+2. **Group-DRO 单纯形对偶与软熵正则三明治（`group_dro_simplex_duality_and_worst_group`）**：对任意 `G + 1` 组，硬 Group-DRO 精确达成 `max_{q ∈ Δ} ∑ q_g r_g = max_g r_g`；带熵正则 `τ > 0` 的软 Group-DRO 满足精确 Fenchel-Legendre 恒等式 **`softDROObj(q) = τ log(Z/(G+1)) - τ KL(q ‖ q_τ)`**，softmax 权重 `q_τ` 唯一最优，并被紧夹在 **`max_g r_g - τ log(G+1) ≤ F_τ ≤ max_g r_g`** 内！
+3. **协变量偏移 vs 标签偏移不变性与 BBSE 恢复（`covariate_vs_label_shift_invariance_and_bbse`）**：有限支撑下，协变量偏移时重要性加权完全无偏、贝叶斯最优函数同时最优；二分类标签偏移时贝叶斯对数几率**仅平移一个常数截距 `log((π_q(1-π_p))/((1-π_q)π_p))`**，似然比完全不变；混淆矩阵可逆时 BBSE **`C⁻¹ (C π_q) = π_q`** 精确反演目标先验！
+4. **严格恰当评分规则与 Murphy (1973) Brier 校准分解（`proper_scoring_calibration_brier_and_logloss`）**：Brier 悔值精确等于 **`(p - η)²`**、二元交叉熵悔值精确等于 **`KL(Ber(η) ‖ Ber(p))`**（均仅在 `p = η` 达零）；对分箱常预测与二元标签精确成立 **`Brier = REL - RES + UNC`**，**`REL = 0` 当且仅当完全校准**，且由 Cauchy-Schwarz 严格锁死 **`ECE ≤ √REL`**！
+
+### 成立前提（与透明范围边界）
+- **评定 `MINOR_DIFF` 的诚实说明**：虚假捷径分析针对 2 特征高斯线性模型（未涵盖多步非线性网络捷径轨迹）；协变量偏移针对有限支撑离散分布；Murphy 分解要求预测器在各箱内取常数（`f ω = binAvg w bin f (bin ω)`）且标签为二元 `{0, 1}`。
+
+### 极简具体例子（`shift_dro_calibration_d39_witness`）
+- **虚假捷径惨败（`μ_c = 1, μ_s = 1, v_c = 1, v_s = 1/4, ρ = 4/5`）**：`det = 93/50`，ERM 给出 **`w_c* = 61/186 ≈ 0.328`**、**`w_s* = 40/93 ≈ 0.430`（虚假权重反超核心！）**，多数派风险仅 `3673/34596 ≈ 0.106`，少数派暴涨至 **`7891/11532 ≈ 0.684`（6.4 倍！）**；不变解 `(1/2, 0)` 两组均稳死在 **`1/4 = 0.250`**（最坏组降损 **2.74 倍**！）。
+- **Group-DRO 软三明治（`r = [1, 3, 2], τ = 1`）**：`3 - log 3 ≤ log((e + e³ + e²)/3) ≤ 3`。
+- **BBSE 与协变量偏移**：`C = [[4/5, 1/5], [1/5, 4/5]], π_q = (3/4, 1/4)` → 观测量 `(13/20, 7/20)` 精确反演回 `(3/4, 1/4)`；错配常预测协变量偏移多出精确 **`1/4`** 误差。
+- **Murphy Brier（`w = (1/8, 3/8, 3/8, 1/8), y = (1, 0, 1, 0)`）**：校准且锐利 `[1/4, 3/4]` 达 **`3/16`**，严格击败过度自信 `[0, 1]`（**`1/4`**，罚项 `REL = 1/16`）与常预测 `[1/2, 1/2]`（**`1/4`**，零分辨率 `RES = 0`）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D39DistributionShiftDROAndCalibration.lean` **5 条公开主定理 + 1 条私有 Gibbs 引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `spurious_shortcut_erm_vs_invariant`、`group_dro_simplex_duality_and_worst_group`、`covariate_vs_label_shift_invariance_and_bbse`、`proper_scoring_calibration_brier_and_logloss`、`shift_dro_calibration_d39_witness`。
+- **Kernel 公理核查**：CI 全库 `1677` 条声明及 `D39` 全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实标注线性高斯、有限支撑与分箱常数前提；**第 190 个 Lean 文件里程碑，16/16 Level-2 前沿全部解锁，下一步进入 Level-2→SOLID 深化轮 `M40`！**）。
+---
+
+
