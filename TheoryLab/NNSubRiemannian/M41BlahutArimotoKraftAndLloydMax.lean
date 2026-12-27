@@ -148,7 +148,7 @@ private lemma gibbs_kl_nonneg_and_eq_zero {n : ℕ} {p q : Fin n → ℝ}
     unfold klDiv klTerm
     refine Finset.sum_eq_zero fun i _ => ?_
     have hpos := hq.1 i
-    simp [hpos.ne', div_self hpos.ne']
+    simp [hpos.ne']
 
 /-! ## Section 1: Blahut–Arimoto Alternating Minimization & Csiszár–Tusnády `O(1/T)` Rate -/
 
@@ -270,7 +270,7 @@ private lemma ba_Q_step_freeEnergy_eq {m n : ℕ} (hn : 0 < n)
   ring
 
 private lemma ba_Q_step_pythagorean {m n : ℕ} (hn : 0 < n)
-    {p : Fin m → ℝ} (hp : IsSimplex p) (d : Fin m → Fin n → ℝ) (β : ℝ)
+    {p : Fin m → ℝ} (_hp : IsSimplex p) (d : Fin m → Fin n → ℝ) (β : ℝ)
     {q : Fin n → ℝ} (hq : ∀ y, 0 < q y)
     {Q : Fin m → Fin n → ℝ} (hQ : ∀ x, IsSimplex (Q x)) :
     baFreeEnergy p d β Q q - baFreeEnergy p d β (baQStep d β q) q =
@@ -1172,7 +1172,7 @@ theorem kraft_shannon_source_coding_optimality {n : ℕ} :
       have hi := congrFun hpq i
       simpa [q, hZ1] using hi
     · rintro ⟨hZ1, hpℓ⟩
-      have hpq : p = q := funext fun i => by change p i = (2 : ℝ) ^ (-ℓ i) / Z; rw [hZ1, div_one]; exact hpℓ i
+      have hpq : p = q := funext fun i => by change p i = (2 : ℝ) ^ (-ℓ i) / ∑ j : Fin n, (2 : ℝ) ^ (-ℓ j); rw [hZ1, div_one]; exact hpℓ i
       have hkl0 : klDiv p q = 0 := hgibbs.2.mpr hpq
       have hlogZ0 : Real.log Z = 0 := by change Real.log (∑ i : Fin n, (2 : ℝ) ^ (-ℓ i)) = 0; rw [hZ1, Real.log_one]
       change ∑ i : Fin n, p i * ℓ i = shannonH2 p
@@ -1439,6 +1439,7 @@ theorem lloyd_max_optimal_quantization :
         rw [hend, hmid] at hs
         have hz : (a + (k.val : ℝ) * Δ + Δ / 2 - (a + (k.val : ℝ) * Δ + Δ / 2)) ^ 2 = 0 := by ring
         rw [hz, mul_zero, add_zero] at hs
+        rw [← hmid] at hs
         exact hs
       simp_rw [hterm]
       rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
@@ -1523,7 +1524,7 @@ theorem blahut_kraft_lloyd_m41_witness :
       unfold QStar baQStep baZ
       rw [Fin.sum_univ_two]
       fin_cases x <;> fin_cases y <;>
-        simp [d, qStar, ← ha_def] <;> field_simp [(by linarith : 0 < 1 + a).ne']
+        simp [d, qStar, ← ha_def] <;> field_simp [(by linarith : 0 < 1 + a).ne'] <;> ring
     have hmarg_S : baMarg p QStar = qStar := by
       funext y
       unfold baMarg
@@ -1558,7 +1559,6 @@ theorem blahut_kraft_lloyd_m41_witness :
         Matrix.cons_val_one, ↓reduceIte, neg_mul, mul_zero, neg_zero, Real.exp_zero, mul_one,
         zero_ne_one, one_ne_zero, ← ha_def]
       field_simp [(by linarith : 0 < 3 + a).ne', (by linarith : 0 < 3 * a + 1).ne']
-      ring
     have hq1_lt : qSeq 1 0 < 3 / 4 := by
       rw [hq1_0]
       have hdiff : (3 / 2) * (1 / (3 + a) + a / (3 * a + 1)) - 3 / 4 =
@@ -1700,7 +1700,7 @@ theorem blahut_kraft_lloyd_m41_witness :
     have hmse_11 : quantMSE w x a₁ c₁ = 4 := by
       unfold quantMSE; rw [Fin.sum_univ_four]
       simp [w, x, a₁, hc1_0, hc1_1]; norm_num
-    have hmse_00 : quantMSE w x a₀ c₀ = 244 := by
+    have hmse_00 : quantMSE w x a₀ c₀ = 248 := by
       unfold quantMSE; rw [Fin.sum_univ_four]; simp [w, x, a₀, c₀]; norm_num
     exact ⟨hc1_0, hc1_1, hmse_10, hmse_11, by linarith⟩
 
