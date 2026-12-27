@@ -312,9 +312,8 @@ private lemma unconstrained_ogd_eq_ftrl {E : Type*} [NormedAddCommGroup E] [Inne
         ((1 / (2 * η)) * ‖z‖ ^ 2 + ⟪S t, z⟫) -
           ((1 / (2 * η)) * ‖w t‖ ^ 2 + ⟪S t, w t⟫) =
           (1 / (2 * η)) * ‖z + η • S t‖ ^ 2 := by
-      simp only [w, norm_add_sq_real, norm_smul, Real.norm_eq_abs, abs_neg,
-        Real.norm_of_nonneg hη.le, real_inner_smul_right, real_inner_smul_left,
-        abs_of_pos hη, sq_abs]
+      simp only [w, neg_smul, norm_neg, norm_add_sq_real, norm_smul,
+        Real.norm_of_nonneg hη.le, real_inner_smul_right, inner_neg_right]
       rw [real_inner_comm z (S t)]
       field_simp [hη.ne']
       ring
@@ -434,8 +433,8 @@ theorem ftrl_be_the_leader_and_linear_regret :
             intro z hz
             have := hx_min t z hz
             simp only [← hH_eq] at this
-            simpa only [H, one_div_mul_eq_div, div_div] using this)
-        simpa only [H, one_div_mul_eq_div, div_div] using hq
+            simpa only [H, one_div_mul_eq_div, div_div, mul_comm η 2] using this)
+        simpa only [H, one_div_mul_eq_div, div_div, mul_comm η 2] using hq
       have htel :
           ∑ t ∈ Finset.range T, ((1 / (2 * η)) * ‖x (t + 1) - x t‖ ^ 2 + ⟪g t, x (t + 1)⟫) ≤
             H T (x T) - H 0 (x 0) := by
@@ -523,7 +522,7 @@ theorem ftrl_be_the_leader_and_linear_regret :
           G * ‖x (t + 1) - x t‖ - (((t : ℝ) + 1) * α / 2) * ‖x (t + 1) - x t‖ ^ 2 ≤
             (G ^ 2 / (2 * α)) * ((1 : ℝ) / ((t : ℝ) + 1)) := by
         rw [show (G ^ 2 / (2 * α)) * ((1 : ℝ) / ((t : ℝ) + 1)) =
-            G ^ 2 / (2 * α * ((t : ℝ) + 1)) by ring, le_div_iff₀ hdenom]
+            G ^ 2 / (2 * α * ((t : ℝ) + 1)) by field_simp [hα.ne', ht1.ne'], le_div_iff₀ hdenom]
         nlinarith [hsq]
       linarith
     calc ∑ t ∈ Finset.range T, (f t (x t) - f t u)
@@ -558,7 +557,7 @@ theorem ftrl_be_the_leader_and_linear_regret :
           rw [hsub, norm_add_sq_real]; ring
         have hzero : ∑ s ∈ Finset.range (k + 1), (x (k + 1) - y s) = 0 := by
           rw [Finset.sum_sub_distrib, hsum_y, Finset.sum_const, Finset.card_range,
-            nsmul_eq_smul_cast ℝ, sub_self]
+            ← Nat.cast_smul_eq_nsmul ℝ, sub_self]
         rw [← Finset.mul_sum, ← Finset.mul_sum]
         simp_rw [hexp, Finset.sum_add_distrib, ← Finset.mul_sum, ← inner_sum]
         rw [hzero, inner_zero_right, mul_zero, add_zero, Finset.sum_const, Finset.card_range,
@@ -608,14 +607,17 @@ theorem ftrl_be_the_leader_and_linear_regret :
         nlinarith
       | succ k =>
         set m : ℕ := k + 1
+        have hm_ne : m ≠ 0 := Nat.succ_ne_zero k
+        have hm1_ne : m + 1 ≠ 0 := Nat.succ_ne_zero m
         have hmpos : (0 : ℝ) < (m : ℝ) := by positivity
         have hm1pos : (0 : ℝ) < (m : ℝ) + 1 := by positivity
+        have hxm : x m = ((m : ℝ)⁻¹) • ∑ s ∈ Finset.range m, y s := if_neg hm_ne
+        have hxm1 : x (m + 1) = (((m + 1 : ℕ) : ℝ)⁻¹) • ∑ s ∈ Finset.range (m + 1), y s :=
+          if_neg hm1_ne
         have hS : ∑ s ∈ Finset.range m, y s = (m : ℝ) • x m := by
-          simp only [x, Nat.succ_ne_zero, ↓reduceIte, smul_smul]
-          rw [mul_inv_cancel₀ hmpos.ne', one_smul]
+          rw [hxm, smul_smul, mul_inv_cancel₀ hmpos.ne', one_smul]
         have hx_next : x (m + 1) = ((m : ℝ) / ((m : ℝ) + 1)) • x m + ((m : ℝ) + 1)⁻¹ • y m := by
-          simp only [x, Nat.succ_ne_zero, ↓reduceIte, Finset.sum_range_succ, hS,
-            Nat.cast_add, Nat.cast_one, smul_add, smul_smul]
+          rw [hxm1, Finset.sum_range_succ, hS, Nat.cast_add, Nat.cast_one, smul_add, smul_smul]
           congr 2
           field_simp [hm1pos.ne']
         have hrel1 : x (m + 1) - y m = ((m : ℝ) / ((m : ℝ) + 1)) • (x m - y m) := by
@@ -691,18 +693,151 @@ private lemma sqrt_diff_step_bounds {s0 s1 : ℝ} (h0 : 0 ≤ s0) (hle : s0 ≤ 
     · rw [div_le_iff₀ hr1]
       nlinarith [Real.sqrt_nonneg s0, Real.sqrt_nonneg s1]
 
+private lemma self_tuning_lemma (ε : ℝ) (hε : 0 ≤ ε) (a : ℕ → ℝ) (ha : ∀ t : ℕ, 0 ≤ a t) (T : ℕ) :
+    let S : ℕ → ℝ := fun t => ε + ∑ s ∈ Finset.range t, a s
+    Real.sqrt (S T) - Real.sqrt ε ≤ ∑ t ∈ Finset.range T, a t / Real.sqrt (S (t + 1)) ∧
+    ∑ t ∈ Finset.range T, a t / Real.sqrt (S (t + 1)) ≤ 2 * (Real.sqrt (S T) - Real.sqrt ε) := by
+  intro S
+  induction T with
+  | zero => simp [S]
+  | succ k ih =>
+    rw [Finset.sum_range_succ]
+    have hSk : 0 ≤ S k := add_nonneg hε (Finset.sum_nonneg fun s _ => ha s)
+    have hSsucc : S (k + 1) = S k + a k := by
+      simp only [S, Finset.sum_range_succ]; ring
+    have hstep := sqrt_diff_step_bounds hSk (by linarith [ha k] : S k ≤ S (k + 1))
+    rw [show S (k + 1) - S k = a k by linarith] at hstep
+    exact ⟨by linarith [ih.1, hstep.1], by linarith [ih.2, hstep.2]⟩
+
+private lemma hadagrad_lemma {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (D c ε : ℝ) (hD : 0 ≤ D) (hc : 0 < c) (hε : 0 ≤ ε)
+    (g w : ℕ → E) (u : E)
+    (hdom : ∀ t : ℕ, ‖w t - u‖ ≤ D)
+    (hstep : ∀ t : ℕ,
+      let S : ℕ → ℝ := fun k => ε + ∑ s ∈ Finset.range k, ‖g s‖ ^ 2
+      let η : ℝ := if S (t + 1) = 0 then 0 else c / Real.sqrt (S (t + 1))
+      ‖w (t + 1) - u‖ ≤ ‖(w t - η • g t) - u‖)
+    (T : ℕ) :
+    ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ ≤
+      (D ^ 2 / (2 * c) + c) * Real.sqrt (ε + ∑ t ∈ Finset.range T, ‖g t‖ ^ 2) -
+        c * Real.sqrt ε := by
+  let S : ℕ → ℝ := fun k => ε + ∑ s ∈ Finset.range k, ‖g s‖ ^ 2
+  have hS_nn : ∀ k, 0 ≤ S k := fun k =>
+    add_nonneg hε (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+  have hd_le : ∀ k, ‖w k - u‖ ^ 2 ≤ D ^ 2 := fun k =>
+    pow_le_pow_left₀ (norm_nonneg _) (hdom k) 2
+  have hinv : ∀ k : ℕ,
+      ∑ t ∈ Finset.range k, ⟪g t, w t - u⟫ ≤
+        (D ^ 2 - ‖w k - u‖ ^ 2) * (Real.sqrt (S k) / (2 * c)) +
+          c * (Real.sqrt (S k) - Real.sqrt ε) := by
+    intro k
+    induction k with
+    | zero =>
+      simp only [Finset.range_zero, Finset.sum_empty, S, add_zero, sub_self, mul_zero]
+      exact mul_nonneg (by linarith [hd_le 0]) (by positivity)
+    | succ m ih =>
+      rw [Finset.sum_range_succ]
+      have hSsucc : S (m + 1) = S m + ‖g m‖ ^ 2 := by
+        simp only [S, Finset.sum_range_succ]; ring
+      have hSle : S m ≤ S (m + 1) := by linarith [sq_nonneg ‖g m‖]
+      by_cases h0 : S (m + 1) = 0
+      · have hgm0 : g m = 0 := by
+          have hsq0 : ‖g m‖ ^ 2 = 0 := by linarith [hS_nn m, sq_nonneg ‖g m‖]
+          exact norm_eq_zero.mp (by nlinarith [norm_nonneg (g m)])
+        have hSm0 : S m = 0 := le_antisymm (by linarith) (hS_nn m)
+        simp only [hgm0, h0, Real.sqrt_zero, inner_zero_left, add_zero, zero_div, mul_zero]
+        simp only [hSm0, Real.sqrt_zero, zero_div, mul_zero] at ih
+        exact ih
+      · have hSpos : 0 < S (m + 1) := lt_of_le_of_ne (hS_nn (m + 1)) (Ne.symm h0)
+        have hroot_pos : 0 < Real.sqrt (S (m + 1)) := Real.sqrt_pos.mpr hSpos
+        set η : ℝ := c / Real.sqrt (S (m + 1))
+        have hηpos : 0 < η := div_pos hc hroot_pos
+        have hst : ‖w (m + 1) - u‖ ≤ ‖(w m - η • g m) - u‖ := by
+          simpa only [S, η, h0, ↓reduceIte] using hstep m
+        have hsq : ‖w (m + 1) - u‖ ^ 2 ≤
+            ‖w m - u‖ ^ 2 - 2 * η * ⟪g m, w m - u⟫ + η ^ 2 * ‖g m‖ ^ 2 := by
+          have hp := pow_le_pow_left₀ (norm_nonneg _) hst 2
+          have hrew : (w m - η • g m) - u = (w m - u) - η • g m := by abel
+          rw [hrew, norm_sub_sq_real (w m - u) (η • g m), norm_smul, Real.norm_of_nonneg hηpos.le,
+            real_inner_smul_right, real_inner_comm (w m - u) (g m)] at hp
+          linarith
+        have h1step :
+            ⟪g m, w m - u⟫ ≤
+              (‖w m - u‖ ^ 2 - ‖w (m + 1) - u‖ ^ 2) * (Real.sqrt (S (m + 1)) / (2 * c)) +
+                (c / 2) * (‖g m‖ ^ 2 / Real.sqrt (S (m + 1))) := by
+          have hdiv := mul_le_mul_of_nonneg_right
+            (show 2 * η * ⟪g m, w m - u⟫ ≤
+                ‖w m - u‖ ^ 2 - ‖w (m + 1) - u‖ ^ 2 + η ^ 2 * ‖g m‖ ^ 2 by linarith)
+            (by positivity : 0 ≤ 1 / (2 * η))
+          have hinv_eq : 1 / (2 * η) = Real.sqrt (S (m + 1)) / (2 * c) := by
+            simp only [η]; field_simp [hc.ne', hroot_pos.ne']
+          have hη_eq : η ^ 2 * ‖g m‖ ^ 2 * (1 / (2 * η)) =
+              (c / 2) * (‖g m‖ ^ 2 / Real.sqrt (S (m + 1))) := by
+            simp only [η]; field_simp [hc.ne', hroot_pos.ne']
+          have hlhs_eq : 2 * η * ⟪g m, w m - u⟫ * (1 / (2 * η)) = ⟪g m, w m - u⟫ := by
+            field_simp [hηpos.ne']
+          rw [hlhs_eq, add_mul, hη_eq, hinv_eq] at hdiv
+          exact hdiv
+        have htune := (sqrt_diff_step_bounds (hS_nn m) hSle).2
+        rw [show S (m + 1) - S m = ‖g m‖ ^ 2 by linarith] at htune
+        have htune_c :
+            (c / 2) * (‖g m‖ ^ 2 / Real.sqrt (S (m + 1))) ≤
+              c * (Real.sqrt (S (m + 1)) - Real.sqrt (S m)) := by nlinarith
+        have hmono :
+            0 ≤ (D ^ 2 - ‖w m - u‖ ^ 2) *
+              ((Real.sqrt (S (m + 1)) - Real.sqrt (S m)) / (2 * c)) :=
+          mul_nonneg (by linarith [hd_le m])
+            (div_nonneg (by linarith [Real.sqrt_le_sqrt hSle]) (by positivity))
+        have hcomb_rhs :
+            (D ^ 2 - ‖w m - u‖ ^ 2) * (Real.sqrt (S m) / (2 * c)) +
+              (‖w m - u‖ ^ 2 - ‖w (m + 1) - u‖ ^ 2) * (Real.sqrt (S (m + 1)) / (2 * c)) +
+              (D ^ 2 - ‖w m - u‖ ^ 2) *
+                ((Real.sqrt (S (m + 1)) - Real.sqrt (S m)) / (2 * c)) =
+              (D ^ 2 - ‖w (m + 1) - u‖ ^ 2) * (Real.sqrt (S (m + 1)) / (2 * c)) := by
+          ring
+        linarith
+  have hT := hinv T
+  have hdrop : 0 ≤ ‖w T - u‖ ^ 2 * (Real.sqrt (S T) / (2 * c)) := by positivity
+  have hrew : D ^ 2 * (Real.sqrt (S T) / (2 * c)) + c * (Real.sqrt (S T) - Real.sqrt ε) =
+      (D ^ 2 / (2 * c) + c) * Real.sqrt (S T) - c * Real.sqrt ε := by ring
+  linarith
+
+private lemma log_sum_lemma (ε : ℝ) (hε : 0 < ε) (a : ℕ → ℝ) (ha : ∀ t : ℕ, 0 ≤ a t) (T : ℕ) :
+    ∑ t ∈ Finset.range T, a t / (ε + ∑ s ∈ Finset.range (t + 1), a s) ≤
+      Real.log ((ε + ∑ s ∈ Finset.range T, a s) / ε) := by
+  let S : ℕ → ℝ := fun k => ε + ∑ s ∈ Finset.range k, a s
+  change ∑ t ∈ Finset.range T, a t / S (t + 1) ≤ Real.log (S T / ε)
+  induction T with
+  | zero => simp [S, div_self hε.ne']
+  | succ k ih =>
+    rw [Finset.sum_range_succ]
+    have hSk : 0 < S k := lt_of_lt_of_le hε (by
+      simp only [S]; linarith [Finset.sum_nonneg fun s (_ : s ∈ Finset.range k) => ha s])
+    have hSsucc : S (k + 1) = S k + a k := by
+      simp only [S, Finset.sum_range_succ]; ring
+    have hS1pos : 0 < S (k + 1) := by linarith [ha k]
+    have hlog := Real.log_le_sub_one_of_pos (div_pos hSk hS1pos)
+    rw [Real.log_div hSk.ne' hS1pos.ne'] at hlog
+    have hfrac : S k / S (k + 1) - 1 = -(a k / S (k + 1)) := by
+      field_simp [hS1pos.ne']; linarith
+    have hstep : a k / S (k + 1) ≤ Real.log (S (k + 1)) - Real.log (S k) := by
+      linarith
+    rw [Real.log_div hSk.ne' hε.ne'] at ih
+    rw [Real.log_div hS1pos.ne' hε.ne']
+    linarith
+
 /-- **Theorem 2 (`O-10`)**: Duchi–Hazan–Singer / Levy two-sided self-tuning lemma (all `ε ≥ 0`),
 data-adaptive AdaGrad-Norm regret in ANY real inner product space `E` (zero prior knowledge of `G`
 or `T`, handling `ε = 0` sparsity cleanly!), explicit `ballProj` corollary, ONS / diagonal-AdaGrad
 exact log-sum lemma, and coordinatewise Cauchy–Schwarz dominance. -/
-theorem adagrad_norm_universal_regret_and_log_sum :
+theorem adagrad_norm_universal_regret_and_log_sum.{u} :
     -- (1) Two-sided self-tuning lemma (all ε ≥ 0, using Lean's 0 / 0 = 0 convention)
     (∀ (ε : ℝ) (_hε : 0 ≤ ε) (a : ℕ → ℝ) (_ha : ∀ t : ℕ, 0 ≤ a t) (T : ℕ),
       let S : ℕ → ℝ := fun t => ε + ∑ s ∈ Finset.range t, a s
       Real.sqrt (S T) - Real.sqrt ε ≤ ∑ t ∈ Finset.range T, a t / Real.sqrt (S (t + 1)) ∧
       ∑ t ∈ Finset.range T, a t / Real.sqrt (S (t + 1)) ≤ 2 * (Real.sqrt (S T) - Real.sqrt ε)) ∧
     -- (2) Data-adaptive AdaGrad-Norm regret in arbitrary real inner product space E (all ε ≥ 0, c > 0)
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       (D c ε : ℝ) (_hD : 0 ≤ D) (_hc : 0 < c) (_hε : 0 ≤ ε)
       (g w : ℕ → E) (u : E)
       (_hdom : ∀ t : ℕ, ‖w t - u‖ ≤ D)
@@ -718,7 +853,7 @@ theorem adagrad_norm_universal_regret_and_log_sum :
         ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ ≤
           Real.sqrt 2 * D * Real.sqrt (ε + ∑ t ∈ Finset.range T, ‖g t‖ ^ 2))) ∧
     -- (3) Explicit ballProj AdaGrad-Norm instantiation (radius R, diameter D = 2R)
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       (R ε : ℝ) (_hR : 0 < R) (_hε : 0 ≤ ε) (g : ℕ → E) (u : E) (_hu : ‖u‖ ≤ R) (T : ℕ),
       let S : ℕ → ℝ := fun k => ε + ∑ s ∈ Finset.range k, ‖g s‖ ^ 2
       let c : ℝ := (2 * R) / Real.sqrt 2
@@ -739,120 +874,9 @@ theorem adagrad_norm_universal_regret_and_log_sum :
       ∑ j : Fin d, Real.sqrt (ε + ∑ t ∈ Finset.range T, (g t j) ^ 2) ≤
         Real.sqrt (d : ℝ) *
           Real.sqrt ((d : ℝ) * ε + ∑ j : Fin d, ∑ t ∈ Finset.range T, (g t j) ^ 2)) := by
-  have hself :
-      ∀ (ε : ℝ) (_hε : 0 ≤ ε) (a : ℕ → ℝ) (_ha : ∀ t : ℕ, 0 ≤ a t) (T : ℕ),
-        let S : ℕ → ℝ := fun t => ε + ∑ s ∈ Finset.range t, a s
-        Real.sqrt (S T) - Real.sqrt ε ≤ ∑ t ∈ Finset.range T, a t / Real.sqrt (S (t + 1)) ∧
-        ∑ t ∈ Finset.range T, a t / Real.sqrt (S (t + 1)) ≤ 2 * (Real.sqrt (S T) - Real.sqrt ε) := by
-    intro ε hε a ha T S
-    induction T with
-    | zero => simp [S]
-    | succ k ih =>
-      rw [Finset.sum_range_succ]
-      have hSk : 0 ≤ S k := add_nonneg hε (Finset.sum_nonneg fun s _ => ha s)
-      have hSsucc : S (k + 1) = S k + a k := by
-        simp only [S, Finset.sum_range_succ]; ring
-      have hstep := sqrt_diff_step_bounds hSk (by linarith [ha k] : S k ≤ S (k + 1))
-      rw [show S (k + 1) - S k = a k by linarith] at hstep
-      exact ⟨by linarith [ih.1, hstep.1], by linarith [ih.2, hstep.2]⟩
-  have hadagrad :
-      ∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-        (D c ε : ℝ) (_hD : 0 ≤ D) (_hc : 0 < c) (_hε : 0 ≤ ε)
-        (g w : ℕ → E) (u : E)
-        (_hdom : ∀ t : ℕ, ‖w t - u‖ ≤ D)
-        (_hstep : ∀ t : ℕ,
-          let S : ℕ → ℝ := fun k => ε + ∑ s ∈ Finset.range k, ‖g s‖ ^ 2
-          let η : ℝ := if S (t + 1) = 0 then 0 else c / Real.sqrt (S (t + 1))
-          ‖w (t + 1) - u‖ ≤ ‖(w t - η • g t) - u‖)
-        (T : ℕ),
-        ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ ≤
-          (D ^ 2 / (2 * c) + c) * Real.sqrt (ε + ∑ t ∈ Finset.range T, ‖g t‖ ^ 2) -
-            c * Real.sqrt ε := by
-    intro E _ _ D c ε hD hc hε g w u hdom hstep T
-    let S : ℕ → ℝ := fun k => ε + ∑ s ∈ Finset.range k, ‖g s‖ ^ 2
-    have hS_nn : ∀ k, 0 ≤ S k := fun k =>
-      add_nonneg hε (Finset.sum_nonneg fun _ _ => sq_nonneg _)
-    have hd_le : ∀ k, ‖w k - u‖ ^ 2 ≤ D ^ 2 := fun k =>
-      pow_le_pow_left₀ (norm_nonneg _) (hdom k) 2
-    have hinv : ∀ k : ℕ,
-        ∑ t ∈ Finset.range k, ⟪g t, w t - u⟫ ≤
-          (D ^ 2 - ‖w k - u‖ ^ 2) * (Real.sqrt (S k) / (2 * c)) +
-            c * (Real.sqrt (S k) - Real.sqrt ε) := by
-      intro k
-      induction k with
-      | zero =>
-        simp only [Finset.range_zero, Finset.sum_empty, S, Finset.sum_empty, add_zero, sub_self,
-          mul_zero]
-        exact mul_nonneg (by linarith [hd_le 0]) (by positivity)
-      | succ m ih =>
-        rw [Finset.sum_range_succ]
-        have hSsucc : S (m + 1) = S m + ‖g m‖ ^ 2 := by
-          simp only [S, Finset.sum_range_succ]; ring
-        have hSle : S m ≤ S (m + 1) := by linarith [sq_nonneg ‖g m‖]
-        by_cases h0 : S (m + 1) = 0
-        · have hgm0 : g m = 0 := by
-            have hsq0 : ‖g m‖ ^ 2 = 0 := by linarith [hS_nn m, sq_nonneg ‖g m‖]
-            exact norm_eq_zero.mp (by nlinarith [norm_nonneg (g m)])
-          have hSm0 : S m = 0 := le_antisymm (by linarith) (hS_nn m)
-          simp only [hgm0, h0, hSm0, Real.sqrt_zero, inner_zero_left, add_zero, zero_div, mul_zero]
-          simp only [hSm0, Real.sqrt_zero, zero_div, mul_zero] at ih
-          exact ih
-        · have hSpos : 0 < S (m + 1) := lt_of_le_of_ne (hS_nn (m + 1)) (Ne.symm h0)
-          have hroot_pos : 0 < Real.sqrt (S (m + 1)) := Real.sqrt_pos.mpr hSpos
-          set η : ℝ := c / Real.sqrt (S (m + 1))
-          have hηpos : 0 < η := div_pos hc hroot_pos
-          have hst : ‖w (m + 1) - u‖ ≤ ‖(w m - η • g m) - u‖ := by
-            simpa only [S, η, h0, ↓reduceIte] using hstep m
-          have hsq : ‖w (m + 1) - u‖ ^ 2 ≤
-              ‖w m - u‖ ^ 2 - 2 * η * ⟪g m, w m - u⟫ + η ^ 2 * ‖g m‖ ^ 2 := by
-            have hp := pow_le_pow_left₀ (norm_nonneg _) hst 2
-            have hrew : (w m - η • g m) - u = (w m - u) - η • g m := by abel
-            rw [hrew, norm_sub_sq_real, norm_smul, Real.norm_of_nonneg hηpos.le,
-              real_inner_smul_right, real_inner_comm (w m - u) (g m)] at hp
-            linarith
-          have h1step :
-              ⟪g m, w m - u⟫ ≤
-                (‖w m - u‖ ^ 2 - ‖w (m + 1) - u‖ ^ 2) * (Real.sqrt (S (m + 1)) / (2 * c)) +
-                  (c / 2) * (‖g m‖ ^ 2 / Real.sqrt (S (m + 1))) := by
-            have hdiv := mul_le_mul_of_nonneg_right
-              (show 2 * η * ⟪g m, w m - u⟫ ≤
-                  ‖w m - u‖ ^ 2 - ‖w (m + 1) - u‖ ^ 2 + η ^ 2 * ‖g m‖ ^ 2 by linarith)
-              (by positivity : 0 ≤ 1 / (2 * η))
-            have hinv_eq : 1 / (2 * η) = Real.sqrt (S (m + 1)) / (2 * c) := by
-              simp only [η]; field_simp [hc.ne', hroot_pos.ne']
-            have hη_eq : η ^ 2 * ‖g m‖ ^ 2 * (1 / (2 * η)) =
-                (c / 2) * (‖g m‖ ^ 2 / Real.sqrt (S (m + 1))) := by
-              simp only [η]; field_simp [hc.ne', hroot_pos.ne']
-            have hlhs_eq : 2 * η * ⟪g m, w m - u⟫ * (1 / (2 * η)) = ⟪g m, w m - u⟫ := by
-              field_simp [hηpos.ne']
-            rw [hlhs_eq, add_mul, hη_eq, hinv_eq] at hdiv
-            exact hdiv
-          have htune := (sqrt_diff_step_bounds (hS_nn m) hSle).2
-          rw [show S (m + 1) - S m = ‖g m‖ ^ 2 by linarith] at htune
-          have htune_c :
-              (c / 2) * (‖g m‖ ^ 2 / Real.sqrt (S (m + 1))) ≤
-                c * (Real.sqrt (S (m + 1)) - Real.sqrt (S m)) := by nlinarith
-          have hmono :
-              0 ≤ (D ^ 2 - ‖w m - u‖ ^ 2) *
-                ((Real.sqrt (S (m + 1)) - Real.sqrt (S m)) / (2 * c)) :=
-            mul_nonneg (by linarith [hd_le m])
-              (div_nonneg (by linarith [Real.sqrt_le_sqrt hSle]) (by positivity))
-          have hcomb_rhs :
-              (D ^ 2 - ‖w m - u‖ ^ 2) * (Real.sqrt (S m) / (2 * c)) +
-                (‖w m - u‖ ^ 2 - ‖w (m + 1) - u‖ ^ 2) * (Real.sqrt (S (m + 1)) / (2 * c)) +
-                (D ^ 2 - ‖w m - u‖ ^ 2) *
-                  ((Real.sqrt (S (m + 1)) - Real.sqrt (S m)) / (2 * c)) =
-                (D ^ 2 - ‖w (m + 1) - u‖ ^ 2) * (Real.sqrt (S (m + 1)) / (2 * c)) := by
-            ring
-          linarith
-    have hT := hinv T
-    have hdrop : 0 ≤ ‖w T - u‖ ^ 2 * (Real.sqrt (S T) / (2 * c)) := by positivity
-    have hrew : D ^ 2 * (Real.sqrt (S T) / (2 * c)) + c * (Real.sqrt (S T) - Real.sqrt ε) =
-        (D ^ 2 / (2 * c) + c) * Real.sqrt (S T) - c * Real.sqrt ε := by ring
-    linarith
-  refine ⟨hself, ?_, ?_, ?_, ?_⟩
+  refine ⟨self_tuning_lemma, ?_, ?_, log_sum_lemma, ?_⟩
   · intro E _ _ D c ε hD hc hε g w u hdom hstep T
-    have h := hadagrad D c ε hD hc hε g w u hdom hstep T
+    have h := hadagrad_lemma D c ε hD hc hε g w u hdom hstep T
     refine ⟨h, ?_⟩
     intro hDpos hceq
     have hrt2 : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
@@ -876,10 +900,11 @@ theorem adagrad_norm_universal_regret_and_log_sum :
         _ ≤ R + R := add_le_add hwn hu
         _ = 2 * R := by ring
     have hstep : ∀ t : ℕ,
-        ‖w (t + 1) - u‖ ≤
-          ‖(w t - (if S (t + 1) = 0 then 0 else c / Real.sqrt (S (t + 1))) • g t) - u‖ :=
+        let S' : ℕ → ℝ := fun k => ε + ∑ s ∈ Finset.range k, ‖g s‖ ^ 2
+        let η : ℝ := if S' (t + 1) = 0 then 0 else c / Real.sqrt (S' (t + 1))
+        ‖w (t + 1) - u‖ ≤ ‖(w t - η • g t) - u‖ :=
       fun t => (ballProj_mem_and_nonexpansive hR.le _ u hu).2
-    have h := hadagrad (2 * R) c ε (by positivity) (by positivity) hε g w u hdom hstep T
+    have h := hadagrad_lemma (2 * R) c ε (by positivity) (by positivity) hε g w u hdom hstep T
     have hrt2 : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
     have hcoef : (2 * R) ^ 2 / (2 * c) + c = 2 * Real.sqrt 2 * R := by
       simp only [c]
@@ -889,53 +914,12 @@ theorem adagrad_norm_universal_regret_and_log_sum :
     have hsub : 0 ≤ c * Real.sqrt ε := by positivity
     rw [hcoef] at h
     linarith
-  · intro ε hε a ha T S
-    induction T with
-    | zero => simp [S, div_self hε.ne']
-    | succ k ih =>
-      rw [Finset.sum_range_succ]
-      have hSk : 0 < S k := lt_of_lt_of_le hε (by
-        simp only [S]; linarith [Finset.sum_nonneg fun s (_ : s ∈ Finset.range k) => ha s])
-      have hSsucc : S (k + 1) = S k + a k := by
-        simp only [S, Finset.sum_range_succ]; ring
-      have hS1pos : 0 < S (k + 1) := by linarith [ha k]
-      have hlog := Real.log_le_sub_one_of_pos (div_pos hSk hS1pos)
-      rw [Real.log_div hSk.ne' hS1pos.ne'] at hlog
-      have hstep : a k / S (k + 1) ≤ Real.log (S (k + 1)) - Real.log (S k) := by
-        have hfrac : S k / S (k + 1) - 1 = -(a k / S (k + 1)) := by
-          field_simp [hS1pos.ne']; linarith
-        linarith
-      rw [Real.log_div hS1pos.ne' hε.ne']
-      rw [Real.log_div hSk.ne' hε.ne'] at ih
-      linarith
   · intro d ε G hε hG g T hg
-    have hlogsum :
-        ∀ (ε0 : ℝ) (_ : 0 < ε0) (a : ℕ → ℝ) (_ : ∀ t, 0 ≤ a t),
-          ∑ t ∈ Finset.range T, a t / (ε0 + ∑ s ∈ Finset.range (t + 1), a s) ≤
-            Real.log ((ε0 + ∑ t ∈ Finset.range T, a t) / ε0) := by
-      intro ε0 hε0 a ha
-      induction T with
-      | zero => simp [div_self hε0.ne']
-      | succ k ih =>
-        rw [Finset.sum_range_succ]
-        have hSk : 0 < ε0 + ∑ s ∈ Finset.range k, a s :=
-          lt_of_lt_of_le hε0 (by linarith [Finset.sum_nonneg fun s (_ : s ∈ Finset.range k) => ha s])
-        have hS1 : ε0 + ∑ s ∈ Finset.range (k + 1), a s =
-            (ε0 + ∑ s ∈ Finset.range k, a s) + a k := by rw [Finset.sum_range_succ]; ring
-        have hS1pos : 0 < ε0 + ∑ s ∈ Finset.range (k + 1), a s := by linarith [ha k]
-        have hl := Real.log_le_sub_one_of_pos (div_pos hSk hS1pos)
-        rw [Real.log_div hSk.ne' hS1pos.ne'] at hl
-        have hf : (ε0 + ∑ s ∈ Finset.range k, a s) / (ε0 + ∑ s ∈ Finset.range (k + 1), a s) - 1 =
-            -(a k / (ε0 + ∑ s ∈ Finset.range (k + 1), a s)) := by
-          field_simp [hS1pos.ne']; linarith
-        rw [Real.log_div hSk.ne' hε0.ne'] at ih
-        rw [Real.log_div hS1pos.ne' hε0.ne']
-        linarith
     constructor
     · calc ∑ j : Fin d, ∑ t ∈ Finset.range T,
               (g t j) ^ 2 / (ε + ∑ s ∈ Finset.range (t + 1), (g s j) ^ 2)
           ≤ ∑ j : Fin d, Real.log ((ε + ∑ t ∈ Finset.range T, (g t j) ^ 2) / ε) :=
-            Finset.sum_le_sum fun j _ => hlogsum ε hε (fun t => (g t j) ^ 2) (fun _ => sq_nonneg _)
+            Finset.sum_le_sum fun j _ => log_sum_lemma ε hε (fun t => (g t j) ^ 2) (fun _ => sq_nonneg _) T
         _ ≤ ∑ _j : Fin d, Real.log (1 + (T : ℝ) * G ^ 2 / ε) := by
             refine Finset.sum_le_sum fun j _ => ?_
             have hsum_le : ∑ t ∈ Finset.range T, (g t j) ^ 2 ≤ (T : ℝ) * G ^ 2 := by
@@ -943,7 +927,8 @@ theorem adagrad_norm_universal_regret_and_log_sum :
                   ≤ ∑ _t ∈ Finset.range T, G ^ 2 :=
                     Finset.sum_le_sum fun t ht => by
                       have habs := hg t (Finset.mem_range.mp ht) j
-                      nlinarith [sq_abs (g t j)]
+                      have hsq := pow_le_pow_left₀ (abs_nonneg _) habs 2
+                      rwa [sq_abs] at hsq
                 _ = (T : ℝ) * G ^ 2 := by simp
             have hpos : 0 < (ε + ∑ t ∈ Finset.range T, (g t j) ^ 2) / ε :=
               div_pos (lt_of_lt_of_le hε (by linarith [Finset.sum_nonneg fun t (_ : t ∈ Finset.range T) => sq_nonneg (g t j)])) hε
@@ -1211,7 +1196,7 @@ theorem ftl_linear_failure_and_minimax_sqrt_lower_bound :
           simp only [η]; field_simp [hsqrt_pos.ne']
         simpa only [hcoef, Real.norm_eq_abs, sq_abs, RCLike.inner_apply, conj_trivial,
           mul_comm (x t), mul_comm z] using hm)
-      T u (abs_le.mpr hu)).2 1 1 one_pos one_pos hT
+      T u (abs_le.mp hu)).2 1 1 one_pos one_pos hT
       (by simpa [Real.norm_eq_abs] using hu)
       (fun t _ => by
         simp only [Real.norm_eq_abs]
@@ -1338,7 +1323,7 @@ theorem oco_ftrl_adagrad_o45_witness :
       | succ n =>
         rw [Finset.sum_range_succ']
         simp [g]
-    have h := adagrad_norm_universal_regret_and_log_sum.2.2.1 (E := ℝ) 1 0 one_pos le_rfl g u
+    have h := adagrad_norm_universal_regret_and_log_sum.{0}.2.2.1 (E := ℝ) 1 0 one_pos le_rfl g u
       (by simpa [Real.norm_eq_abs] using hu) T
     dsimp only at h
     simp only [zero_add, Real.norm_eq_abs, sq_abs, hsum_g, Real.sqrt_one, mul_one,
