@@ -313,7 +313,8 @@ private lemma unconstrained_ogd_eq_ftrl {E : Type*} [NormedAddCommGroup E] [Inne
           ((1 / (2 * η)) * ‖w t‖ ^ 2 + ⟪S t, w t⟫) =
           (1 / (2 * η)) * ‖z + η • S t‖ ^ 2 := by
       simp only [w, neg_smul, norm_neg, norm_add_sq_real, norm_smul,
-        Real.norm_of_nonneg hη.le, real_inner_smul_right, inner_neg_right]
+        Real.norm_of_nonneg hη.le, real_inner_smul_right, inner_neg_right,
+        real_inner_self_eq_norm_sq]
       rw [real_inner_comm z (S t)]
       field_simp [hη.ne']
       ring
@@ -353,16 +354,16 @@ private lemma unconstrained_ogd_eq_ftrl {E : Type*} [NormedAddCommGroup E] [Inne
 lemma, arbitrary inner-product-space `L₂`-FTRL / OGD `O(D G √T)` regret (both constrained convex
 `K` and unconstrained exact closed form), and strongly-convex FTL `O(log T)` regret (both general
 `α`-SC and explicit quadratic `x_t = (1/t) ∑_{s < t} y_s`). -/
-theorem ftrl_be_the_leader_and_linear_regret :
+theorem ftrl_be_the_leader_and_linear_regret.{u} :
     -- (1) Kalai–Vempala Be-the-Leader (zero convexity required)
-    (∀ {X : Type*} {K : Set X} (f : ℕ → X → ℝ) (x : ℕ → X),
+    (∀ {X : Type u} {K : Set X} (f : ℕ → X → ℝ) (x : ℕ → X),
       (∀ t : ℕ, x (t + 1) ∈ K) →
       (∀ t : ℕ, ∀ u ∈ K,
         ∑ s ∈ Finset.range (t + 1), f s (x (t + 1)) ≤ ∑ s ∈ Finset.range (t + 1), f s u) →
       ∀ T : ℕ, ∀ u ∈ K,
         ∑ t ∈ Finset.range T, f t (x (t + 1)) ≤ ∑ t ∈ Finset.range T, f t u) ∧
     -- (2) Exact FTRL Master Lemma
-    (∀ {X : Type*} {K : Set X} (R : X → ℝ) (f : ℕ → X → ℝ) (x : ℕ → X),
+    (∀ {X : Type u} {K : Set X} (R : X → ℝ) (f : ℕ → X → ℝ) (x : ℕ → X),
       (∀ t : ℕ, x t ∈ K) →
       (∀ u ∈ K, R (x 0) ≤ R u) →
       (∀ t : ℕ, ∀ u ∈ K,
@@ -372,7 +373,7 @@ theorem ftrl_be_the_leader_and_linear_regret :
         ∑ t ∈ Finset.range T, (f t (x t) - f t u) ≤
           (R u - R (x 0)) + ∑ t ∈ Finset.range T, (f t (x t) - f t (x (t + 1)))) ∧
     -- (3) Constrained L₂-FTRL O(D G √T) regret on any convex K in any real inner product space E
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       {K : Set E} (_hK : Convex ℝ K) (η : ℝ) (_hη : 0 < η) (g x : ℕ → E)
       (_hx_mem : ∀ t : ℕ, x t ∈ K)
       (_hx_min : ∀ t : ℕ, ∀ z ∈ K,
@@ -385,7 +386,7 @@ theorem ftrl_be_the_leader_and_linear_regret :
         η = D / (G * Real.sqrt (T : ℝ)) →
         ∑ t ∈ Finset.range T, ⟪g t, x t - u⟫ ≤ D * G * Real.sqrt (T : ℝ))) ∧
     -- (4) Unconstrained exact L₂-FTRL = OGD identity
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       (η : ℝ) (_hη : 0 < η) (g : ℕ → E) (T : ℕ) (u : E),
       let S : ℕ → E := fun t => ∑ s ∈ Finset.range t, g s
       let w : ℕ → E := fun t => (-η) • S t
@@ -394,7 +395,7 @@ theorem ftrl_be_the_leader_and_linear_regret :
         ‖u‖ ^ 2 / (2 * η) + (η / 2) * ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 -
           ‖u + η • S T‖ ^ 2 / (2 * η)) ∧
     -- (5) General α-strongly-convex FTL O(log T) regret (Hazan–Agarwal–Kale 2007)
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       {K : Set E} (α G : ℝ) (_hα : 0 < α) (_hG : 0 ≤ G)
       (f : ℕ → E → ℝ) (g x : ℕ → E)
       (_hbtl_min : ∀ t : ℕ, ∀ u ∈ K,
@@ -409,7 +410,7 @@ theorem ftrl_be_the_leader_and_linear_regret :
       ∑ t ∈ Finset.range T, (f t (x t) - f t u) ≤
         (G ^ 2 / (2 * α)) * (1 + Real.log (T : ℝ))) ∧
     -- (6) Explicit quadratic FTL x_t = (1/t) ∑_{s < t} y_s: Regret ≤ 2 μ B² (1 + log T)
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       (μ B : ℝ) (_hμ : 0 < μ) (_hB : 0 ≤ B) (y : ℕ → E) (T : ℕ) (_hT : 1 ≤ T) (u : E),
       (∀ t < T, ‖y t‖ ≤ B) →
       let x : ℕ → E := fun t => if t = 0 then 0 else ((t : ℝ)⁻¹) • ∑ s ∈ Finset.range t, y s
@@ -759,7 +760,7 @@ private lemma hadagrad_lemma {E : Type*} [NormedAddCommGroup E] [InnerProductSpa
           have hp := pow_le_pow_left₀ (norm_nonneg _) hst 2
           have hrew : (w m - η • g m) - u = (w m - u) - η • g m := by abel
           rw [hrew, norm_sub_sq_real (w m - u) (η • g m), norm_smul, Real.norm_of_nonneg hηpos.le,
-            real_inner_smul_right, real_inner_comm (w m - u) (g m)] at hp
+            real_inner_smul_right, real_inner_comm (g m) (w m - u)] at hp
           linarith
         have h1step :
             ⟪g m, w m - u⟫ ≤
@@ -1187,7 +1188,7 @@ theorem ftl_linear_failure_and_minimax_sqrt_lower_bound :
     have hsqrt_pos : 0 < Real.sqrt (T : ℝ) := Real.sqrt_pos.mpr hTpos
     set η : ℝ := 1 / Real.sqrt (T : ℝ)
     have hη : 0 < η := div_pos one_pos hsqrt_pos
-    have h1 := (ftrl_be_the_leader_and_linear_regret.2.2.1 (E := ℝ) (K := Set.Icc (-1 : ℝ) 1)
+    have h1 := (ftrl_be_the_leader_and_linear_regret.{0}.2.2.1 (E := ℝ) (K := Set.Icc (-1 : ℝ) 1)
       (convex_Icc (-1) 1) η hη altGrad x
       (fun t => abs_le.mp (hx t))
       (fun t z hz => by
@@ -1333,7 +1334,7 @@ theorem oco_ftrl_adagrad_o45_witness :
             Finset.sum_congr rfl fun t _ => mul_comm _ _
       _ ≤ 2 * Real.sqrt 2 := h
   · intro y u hy x
-    have h := ftrl_be_the_leader_and_linear_regret.2.2.2.2.2 (E := ℝ) 2 1 (by norm_num)
+    have h := ftrl_be_the_leader_and_linear_regret.{0}.2.2.2.2.2 (E := ℝ) 2 1 (by norm_num)
       (by norm_num) y 10 (by norm_num) u (fun t ht => by simpa [Real.norm_eq_abs] using hy t ht)
     simp only [Real.norm_eq_abs, sq_abs, smul_eq_mul] at h
     norm_num at h ⊢
