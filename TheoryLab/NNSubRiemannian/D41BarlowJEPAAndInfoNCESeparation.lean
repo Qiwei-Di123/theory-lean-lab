@@ -230,15 +230,13 @@ lemma barlow_cubic_ode_closed_form {s : ℝ → ℝ}
           simpa [mul_comm] using ((hasDerivAt_id x).const_mul 8).exp
         have hinv : HasDerivAt (fun y => 1 / s y ^ 2 - 1)
             (-(8 * s x ^ 2 * (1 - s x ^ 2)) / (s x ^ 2) ^ 2) x := by
-          have h1 := ((hu x).inv hux_ne).sub_const 1
-          have hfun : (fun y => (s y ^ 2)⁻¹ - 1) = (fun y => 1 / s y ^ 2 - 1) := by
-            funext y; simp [one_div]
-          rw [hfun] at h1
-          exact h1
+          convert ((hu x).inv hux_ne).sub_const 1 using 1
+          funext y; simp [one_div]
         have hmul_d := he.mul hinv
+        have hsx_ne : s x ≠ 0 := by intro h0; apply hux_ne; simp [h0]
         have hzero : 8 * Real.exp (8 * x) * (1 / s x ^ 2 - 1) +
             Real.exp (8 * x) * (-(8 * s x ^ 2 * (1 - s x ^ 2)) / (s x ^ 2) ^ 2) = 0 := by
-          field_simp [hux_ne]; ring
+          field_simp [hux_ne, hsx_ne]; ring
         rw [hzero] at hmul_d
         exact hmul_d
       have hconst : ∀ t : ℝ, 0 ≤ t → h t = h 0 := by
@@ -282,11 +280,13 @@ lemma barlow_cubic_ode_closed_form {s : ℝ → ℝ}
     have htend_sq : Tendsto (fun t => s t ^ 2) atTop (𝓝 1) := by
       have hexp0 : Tendsto (fun t : ℝ => Real.exp (-8 * t)) atTop (𝓝 0) :=
         Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (by norm_num : (-8 : ℝ) < 0))
-      have hden : Tendsto (fun t : ℝ => 1 + (1 / s 0 ^ 2 - 1) * Real.exp (-8 * t)) atTop (𝓝 1) := by
-        simpa using (tendsto_const_nhds (x := (1 : ℝ))).add (hexp0.const_mul (1 / s 0 ^ 2 - 1))
-      have hrhs : Tendsto (fun t : ℝ => 1 / (1 + (1 / s 0 ^ 2 - 1) * Real.exp (-8 * t))) atTop (𝓝 1) := by
-        simpa using (tendsto_const_nhds (x := (1 : ℝ))).div hden one_ne_zero
-      exact hrhs.congr' (by filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht; exact (hsq_form t ht).symm)
+      have hden : Tendsto (fun t : ℝ => 1 + ((s 0 ^ 2)⁻¹ - 1) * Real.exp (-8 * t)) atTop (𝓝 1) := by
+        simpa using (tendsto_const_nhds (x := (1 : ℝ))).add (hexp0.const_mul ((s 0 ^ 2)⁻¹ - 1))
+      have hrhs : Tendsto (fun t : ℝ => (1 + ((s 0 ^ 2)⁻¹ - 1) * Real.exp (-8 * t))⁻¹) atTop (𝓝 1) := by
+        simpa using hden.inv₀ one_ne_zero
+      exact hrhs.congr' (by
+        filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+        simpa [one_div] using (hsq_form t ht).symm)
     have htend : Tendsto s atTop (𝓝 1) := by
       have hsqrt : Tendsto (fun t => Real.sqrt (s t ^ 2)) atTop (𝓝 (Real.sqrt 1)) :=
         (Real.continuous_sqrt.tendsto 1).comp htend_sq
@@ -657,10 +657,11 @@ lemma orthProj_diag_mem_Icc {m : ℕ} {Q : Matrix (Fin m) (Fin m) ℝ}
       simpa [Matrix.transpose_apply] using this
     rw [hji]; ring
   have hnn : 0 ≤ Q i i := by rw [hdiag]; exact Finset.sum_nonneg fun j _ => sq_nonneg _
-  have hsq_le : Q i i ^ 2 ≤ Q i i := by
-    rw [hdiag]
-    exact Finset.single_le_sum (f := fun j => Q i j ^ 2)
-      (fun j _ => sq_nonneg (Q i j)) (Finset.mem_univ i)
+  have hsq_le : Q i i ^ 2 ≤ Q i i :=
+    calc Q i i ^ 2 ≤ ∑ j : Fin m, Q i j ^ 2 :=
+          Finset.single_le_sum (f := fun j => Q i j ^ 2)
+            (fun j _ => sq_nonneg (Q i j)) (Finset.mem_univ i)
+      _ = Q i i := hdiag.symm
   exact ⟨hnn, by nlinarith⟩
 
 /-- Helper: existence of a top-`r` subset maximizing `σ` over `Fin m`. -/
@@ -797,7 +798,7 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
       let R : Matrix (Fin m) (Fin N) ℝ := Y - WStar * X
       let D : Matrix (Fin m) (Fin d) ℝ := W - WStar
       have hsplit : Y - W * X = R - D * X := by
-        dsimp [R, D]; rw [sub_mul]; abel
+        dsimp [R, D]; rw [Matrix.sub_mul]; abel
       have hcross : frobInner R (D * X) = 0 := by
         rw [frobInner_eq_trace_mul_transpose]
         have hrw : R * (D * X)ᵀ = (R * Xᵀ) * Dᵀ := by
@@ -836,11 +837,11 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
     · intro hunit
       have hW_eq : WStar = (Y * Xᵀ) * (X * Xᵀ)⁻¹ := by
         have hmul : WStar * (X * Xᵀ) = Y * Xᵀ := by
-          rw [sub_mul, Matrix.mul_assoc] at hnorm
+          rw [Matrix.sub_mul, Matrix.mul_assoc] at hnorm
           exact (sub_eq_zero.mp hnorm).symm
         calc WStar = WStar * ((X * Xᵀ) * (X * Xᵀ)⁻¹) := by
               rw [Matrix.mul_nonsing_inv _ hunit, Matrix.mul_one]
-          _ = (WStar * (X * Xᵀ)) * (X * Xᵀ)⁻¹ := by rw [Matrix.mul_assoc]
+          _ = (WStar * (X * Xᵀ)) * (X * Xᵀ)⁻¹ := by simp only [Matrix.mul_assoc]
           _ = (Y * Xᵀ) * (X * Xᵀ)⁻¹ := by rw [hmul]
       refine ⟨hW_eq, fun W => ⟨?_, fun h => by rw [h]⟩⟩
       intro heq
@@ -861,13 +862,13 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
         have hj := (Finset.sum_eq_zero_iff_of_nonneg (fun l _ =>
           sq_nonneg (((W - WStar) * X) i l))).mp hi j (Finset.mem_univ j)
         nlinarith
-      have hWΣ0 : (W - WStar) * (X * Xᵀ) = 0 := by
+      have hWSigma0 : (W - WStar) * (X * Xᵀ) = 0 := by
         rw [← Matrix.mul_assoc, hWX0, Matrix.zero_mul]
       have hsub0 : W - WStar = 0 := by
         calc W - WStar = (W - WStar) * ((X * Xᵀ) * (X * Xᵀ)⁻¹) := by
               rw [Matrix.mul_nonsing_inv _ hunit, Matrix.mul_one]
-          _ = ((W - WStar) * (X * Xᵀ)) * (X * Xᵀ)⁻¹ := by rw [Matrix.mul_assoc]
-          _ = 0 := by rw [hWΣ0, Matrix.zero_mul]
+          _ = ((W - WStar) * (X * Xᵀ)) * (X * Xᵀ)⁻¹ := by simp only [Matrix.mul_assoc]
+          _ = 0 := by rw [hWSigma0, Matrix.zero_mul]
       exact sub_eq_zero.mp hsub0
   -- (b) JEPA rank-r spectral-truncation optimality for arbitrary symmetric PSD SigmaY
   · intro m r SigmaY hHerm hPSD hr
@@ -887,7 +888,7 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
     have hσ_nn : ∀ i : Fin m, 0 ≤ σ i := by
       intro i
       let ei : Fin m → ℝ := U *ᵥ Pi.single i 1
-      have hΣ_ei : SigmaY *ᵥ ei = σ i • ei := by
+      have hSigma_ei : SigmaY *ᵥ ei = σ i • ei := by
         rw [hspec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
           show Uᵀ *ᵥ ei = Pi.single i 1 by
             dsimp [ei]; rw [Matrix.mulVec_mulVec, hUtU, Matrix.one_mulVec]]
@@ -896,7 +897,7 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
           funext j; by_cases hji : j = i <;> simp [Matrix.mulVec_diagonal, Pi.single_apply, hji]
         rw [hd, Matrix.mulVec_smul]
       have hdot : dotProduct ei (SigmaY *ᵥ ei) = σ i := by
-        rw [hΣ_ei, dotProduct_smul]
+        rw [hSigma_ei, dotProduct_smul]
         have hei1 : dotProduct ei ei = 1 := by
           calc dotProduct (U *ᵥ Pi.single i 1) (U *ᵥ Pi.single i 1)
               = dotProduct (Pi.single i (1 : ℝ)) (Uᵀ *ᵥ (U *ᵥ Pi.single i 1)) := by
@@ -1184,8 +1185,7 @@ lemma infoNCE_square4 (τ : ℝ) :
       field_simp [hpos.ne', hpos1.ne']
       ring
   simp_rw [hterm, Real.log_pow, Real.log_inv]
-  simp [Fin.sum_univ_four]
-  ring
+  simp
 
 lemma infoNCE_tetra4 (τ : ℝ) :
     infoNCE tetra4 tetra4 τ = Real.log (1 + 3 * Real.exp (-(4 / (3 * τ)))) := by
@@ -1377,6 +1377,7 @@ lemma infonce_temp_limits_aux {K : ℕ} {E : Type*} [NormedAddCommGroup E] [Inne
             linarith
           exact div_le_div_of_nonneg_right h1 (sq_nonneg τ)
         have he := hup_exp (⟪u p.1, u p.2⟫ / τ) habs
+        have h2sq : 2 * (1 / τ ^ 2) = 2 / τ ^ 2 := by ring
         linarith
       calc ∑ p ∈ pairs, Real.exp (⟪u p.1, u p.2⟫ / τ)
           ≤ ∑ p ∈ pairs, (1 + ⟪u p.1, u p.2⟫ / τ + 2 / τ ^ 2) := Finset.sum_le_sum hterm
@@ -1497,7 +1498,7 @@ theorem infonce_temperature_sharpness_and_square_vs_etf_separation :
       rw [← real_inner_self_eq_norm_sq, inner_tetra4, if_pos rfl]
     nlinarith [norm_nonneg (tetra4 i)]
   have hte_sum0 : ∑ i : Fin 4, tetra4 i = 0 := by
-    ext k; fin_cases k <;> simp [Fin.sum_univ_four, tetra4] <;> ring
+    ext k; fin_cases k <;> simp [Fin.sum_univ_four, tetra4]
   have hte_g := infonce_temp_limits_aux (by norm_num : 2 ≤ 4) tetra4 hte_norm
   obtain ⟨mTe, _hmTe_le, ⟨iT, jT, hneT, hmTe_eq⟩, _, hmTe_t0, _, hmTe_tinf, _, hmTe_zm⟩ := hte_g
   have hte_mean : meanPairCos tetra4 = -(1 / 3 : ℝ) := by
@@ -1571,23 +1572,21 @@ theorem ssl_barlow_jepa_infonce_d41_witness :
   -- 1. Barlow / VICReg / cubic ODE / erank
   · have hb1 : barlowLoss 1 (1 : Matrix (Fin 2) (Fin 2) ℝ) = 0 := by
       unfold barlowLoss
-      have h0 : Finset.univ.erase (0 : Fin 2) = {1} := by decide
-      have h1 : Finset.univ.erase (1 : Fin 2) = {0} := by decide
-      simp [Fin.sum_univ_two, h0, h1]
+      simp [Fin.sum_univ_two]
+      norm_num
     have hb2 : barlowLoss 1 (Matrix.diagonal ![1, (0 : ℝ)]) = 1 := by
       unfold barlowLoss
-      have h0 : Finset.univ.erase (0 : Fin 2) = {1} := by decide
-      have h1 : Finset.univ.erase (1 : Fin 2) = {0} := by decide
-      simp [Fin.sum_univ_two, h0, h1]
+      simp [Fin.sum_univ_two]
     have hv0 : vicregVar 1 ![(0 : ℝ), 0] = 1 := by
       unfold vicregVar; simp [Fin.sum_univ_two]; norm_num
     have hv1 : vicregVar 1 ![(1 : ℝ), 1] = 0 := by
       unfold vicregVar; simp [Fin.sum_univ_two]
     have her2 : effectiveRank ![(1 : ℝ), 1] = 2 := by
       unfold effectiveRank specEntropy specProb
-      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-      norm_num [Real.log_inv]
-      rw [show -(-(1 / 2 * Real.log 2) + -(1 / 2 * Real.log 2)) = Real.log 2 by ring,
+      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
+      norm_num
+      rw [show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num, Real.log_inv,
+        show -((2 : ℝ)⁻¹ * -Real.log 2) + -((2 : ℝ)⁻¹ * -Real.log 2) = Real.log 2 by ring,
         Real.exp_log (by norm_num)]
     have her1 : effectiveRank ![(1 : ℝ), 0] = 1 := by
       unfold effectiveRank specEntropy specProb
@@ -1616,8 +1615,9 @@ theorem ssl_barlow_jepa_infonce_d41_witness :
         funext x; simp [s, one_div]
       rw [hs_eq]
       convert hinv using 1
-      have hst_sq : (Real.sqrt (1 + 3 * Real.exp (-8 * t))) ^ 2 = 1 + 3 * Real.exp (-8 * t) :=
-        Real.sq_sqrt (hden_pos t).le
+      have hst_sq : (Real.sqrt (1 + 3 * Real.exp (-(8 * t)))) ^ 2 = 1 + 3 * Real.exp (-(8 * t)) := by
+        rw [show -(8 * t) = -8 * t by ring]
+        exact Real.sq_sqrt (hden_pos t).le
       field_simp [hsrt_pos.ne', (hden_pos t).ne']
       nlinarith [hst_sq]
     have hcf := (barlow_cubic_ode_closed_form hode).2.2 (by rw [hs0]; norm_num)
@@ -1632,8 +1632,8 @@ theorem ssl_barlow_jepa_infonce_d41_witness :
       · ext i j; fin_cases i <;> fin_cases j <;>
           simp [Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
       · simp [Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two]; norm_num
-      · simp [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
-      · simp [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
+      · simp [Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
+      · simp [Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two]
   -- 3. EMA witness
   · dsimp only
     exact ⟨fun k => by simp [pow_succ']; ring, by norm_num⟩
