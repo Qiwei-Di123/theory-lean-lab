@@ -166,6 +166,7 @@ theorem strict_saddle_trap_and_pgd_escape {n : ℕ} (lam : Fin (n + 1) → ℝ)
        R ≤ |(U.transpose.mulVec ((orthSaddleStep η lam U)^[T] x₀)) 0| ∧
        orthSaddleLoss lam U ((orthSaddleStep η lam U)^[T] x₀) ≤
          orthSaddleLoss lam U x₀ - (γ / 2) * (R ^ 2 - r ^ 2)) := by
+  have _ := hL
   have h1ηg_gt1 : 1 < 1 + η * γ := by nlinarith
   have h1ηg_pos : 0 < 1 + η * γ := by linarith
   have hlog_pos : 0 < Real.log (1 + η * γ) := Real.log_pos h1ηg_gt1
@@ -362,7 +363,7 @@ theorem diloco_local_sgd_drift_tradeoff {M : ℕ} (hM : 0 < M)
         Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℝ M, ← Finset.smul_sum]
     rw [hsum, smul_add, smul_smul, smul_smul]
     have h1 : (1 / (M : ℝ)) * (M : ℝ) = 1 := by field_simp [hMne]
-    rw [h1, one_smul, mul_comm (1 / (M : ℝ)) (1 - q ^ h), ← smul_smul]
+    rw [h1, one_mul, smul_smul, mul_comm (1 / (M : ℝ)) (1 - q ^ h), ← smul_smul]
   have hD : ∀ h, workerDisp (fun m => (localQuadStep η lam (xStar m))^[h] x₀) =
       (1 - q ^ h) ^ 2 * workerDisp xStar := by
     intro h
@@ -713,13 +714,14 @@ theorem async_sgd_tau0_and_tau1_iff (s : ℝ) :
           linarith
         have habs_lim : Tendsto (fun t : ℕ => |stale1Rec s x₀ x₁ t|) atTop (nhds 0) := by
           have := (Real.continuous_sqrt.tendsto 0).comp hsq_lim
-          simpa [Real.sqrt_sq_eq_abs] using this
+          simpa [Function.comp_def, Real.sqrt_sq_eq_abs] using this
         exact tendsto_zero_iff_norm_tendsto_zero.mpr habs_lim
   · intro hs; subst hs; intro x₀ x₁ t
-    have h3 : stale1Rec 1 x₀ x₁ (t + 3) = -stale1Rec 1 x₀ x₁ t := by
-      rw [show t + 3 = (t + 1) + 2 by omega, stale1Rec, stale1Rec]
+    have h3 : ∀ k : ℕ, stale1Rec 1 x₀ x₁ (k + 3) = -stale1Rec 1 x₀ x₁ k := by
+      intro k
+      rw [show k + 3 = (k + 1) + 2 by omega, stale1Rec, stale1Rec]
       ring
-    exact ⟨h3, by rw [show t + 6 = (t + 3) + 3 by omega, h3, h3, neg_neg]⟩
+    exact ⟨h3 t, by rw [show t + 6 = (t + 3) + 3 by omega, h3 (t + 3), h3 t, neg_neg]⟩
   · intro hs1 x₀ x₁ hnz
     have hs_gt : 1 / 4 < s := by linarith
     have hQ0_pos : 0 < stale1Quad s x₁ x₀ := by
@@ -963,7 +965,7 @@ private lemma exists_unstable_stale2_seq {s : ℝ} (hs : goldenCrit < s) :
     have him_eq : ∀ t : ℕ, (r ^ t).im = (px * (r ^ t).re - (r ^ (t + 1)).re) / py := by
       intro t
       have hmul : (r ^ (t + 1)).re = px * (r ^ t).re - py * (r ^ t).im := by
-        rw [pow_succ, Complex.mul_re]; rfl
+        rw [pow_succ, Complex.mul_re]; dsimp only [r]; ring
       field_simp [hpy_pos.ne']
       linarith
     have him_lim : Tendsto (fun t : ℕ => (r ^ t).im) atTop (nhds 0) := by
@@ -1084,7 +1086,7 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
       set p : ℝ := 1 - c
       set q : ℝ := -s / c
       have hp_pos : 0 < p := by dsimp only [p]; linarith
-      have hq_pos : 0 < q := div_pos (by linarith) (by linarith)
+      have hq_pos : 0 < q := div_pos_of_neg_of_neg (by linarith) hc_lt0
       set disc : ℝ := p ^ 2 - 4 * q
       have hrec : ∀ t : ℕ, stale2Rec s x₀ x₁ x₂ (t + 3) =
           stale2Rec s x₀ x₁ x₂ (t + 2) - s * stale2Rec s x₀ x₁ x₂ t := fun _ => rfl
@@ -1092,7 +1094,7 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
       · -- Double positive real root r₀ = p / 2 ∈ (0, 1)
         set r₀ : ℝ := p / 2
         have hr0_pos : 0 < r₀ := by dsimp only [r₀]; linarith
-        have hr0_quad : r₀ ^ 2 + (c - 1) * r₀ + q = 0 := by dsimp only [r₀, p, disc] at *; nlinarith
+        have hr0_quad : r₀ ^ 2 + (c - 1) * r₀ + q = 0 := by dsimp only [r₀, p, disc] at *; linear_combination -(1 / 4 : ℝ) * hd0
         have hr0_root : r₀ ^ 3 - r₀ ^ 2 + s = 0 := by rw [hfact r₀, hr0_quad, mul_zero]
         have hr0_lt1 : r₀ < 1 := by
           by_contra hge; push_neg at hge
@@ -1132,7 +1134,7 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
                     a₂ * r₀ ^ t * (2 * r₀ ^ 2) + a₃ * c ^ t * (c ^ 2 - s) := by ring
                 _ = (a₁ + a₂ * (t : ℝ)) * r₀ ^ t * r₀ ^ 3 +
                     a₂ * r₀ ^ t * (3 * r₀ ^ 3) + a₃ * c ^ t * c ^ 3 := by
-                    have h23 : 2 * r₀ ^ 2 = 3 * r₀ ^ 3 := by nlinarith [hr0_deriv, hr0_pos]
+                    have h23 : 2 * r₀ ^ 2 = 3 * r₀ ^ 3 := by linear_combination -r₀ * hr0_deriv
                     rw [hp0, hpc, h23]
                 _ = (a₁ + a₂ * ((t : ℝ) + 3)) * r₀ ^ (t + 3) + a₃ * c ^ (t + 3) := by ring
         rw [funext hclosed]
@@ -1151,8 +1153,10 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
           have hd_sq : d ^ 2 = p ^ 2 - 4 * q := Real.sq_sqrt hd_pos.le
           set r₁ : ℝ := (p + d) / 2
           set r₂ : ℝ := (p - d) / 2
-          have hr1_quad : r₁ ^ 2 + (c - 1) * r₁ + q = 0 := by dsimp only [r₁, p]; nlinarith
-          have hr2_quad : r₂ ^ 2 + (c - 1) * r₂ + q = 0 := by dsimp only [r₂, p]; nlinarith
+          have hr1_quad : r₁ ^ 2 + (c - 1) * r₁ + q = 0 := by
+            dsimp only [r₁, p]; linear_combination (1 / 4 : ℝ) * hd_sq
+          have hr2_quad : r₂ ^ 2 + (c - 1) * r₂ + q = 0 := by
+            dsimp only [r₂, p]; linear_combination (1 / 4 : ℝ) * hd_sq
           have hr1_root : r₁ ^ 3 - r₁ ^ 2 + s = 0 := by rw [hfact r₁, hr1_quad, mul_zero]
           have hr2_root : r₂ ^ 3 - r₂ ^ 2 + s = 0 := by rw [hfact r₂, hr2_quad, mul_zero]
           have hr1_pos : 0 < r₁ := by dsimp only [r₁]; linarith
@@ -1204,7 +1208,7 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
             have hce : (c : ℂ) ^ 3 - (c : ℂ) ^ 2 + (s : ℂ) = 0 := by exact_mod_cast hc_eq
             dsimp only [q]; push_cast; field_simp [hcc]; linear_combination r * hce
           have hq_eq : q ^ 3 - s * q - s ^ 2 = 0 := by
-            dsimp only [q]; field_simp [hc_ne]; linear_combination -s ^ 2 * hc_eq
+            dsimp only [q]; field_simp [hc_ne]; linear_combination -s ^ 2 * hce
           have hq_lt1 : q < 1 := by
             by_contra hge; push_neg at hge
             linarith [cubic_pos_of_ge_one hs0 hs1 hge]
@@ -1224,8 +1228,8 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
             (by intro h; have := congrArg Complex.im h; simp [r₁, r₂] at this; linarith)
             (by intro h; have := congrArg Complex.im h; simp [r₁] at this; linarith)
             (by intro h; have := congrArg Complex.im h; simp [r₂] at this; linarith)
-            (hnorm_lt r₁ (by simp [r₁]; nlinarith [hy_sq]))
-            (hnorm_lt r₂ (by simp [r₂]; nlinarith [hy_sq]))
+            (hnorm_lt r₁ (by simp [r₁]; linarith [hy_sq]))
+            (hnorm_lt r₂ (by simp [r₂]; linarith [hy_sq]))
             (by rw [Complex.norm_real, Real.norm_eq_abs, abs_lt]; constructor <;> linarith)
   · dsimp only
     refine ⟨?_, ?_, ?_⟩
@@ -1338,7 +1342,7 @@ theorem quartic_strict_saddle_nonconvex_bonus (γ L η : ℝ)
         mul_le_mul_of_nonneg_left hsq_le hxsq_pos.le
       linarith
     refine ⟨?_, hp_lt, ?_⟩
-    · rw [abs_mul, abs_of_pos (by linarith)]
+    · rw [abs_mul, abs_of_pos (show 0 < 1 + η * (γ - x₀ ^ 2) by linarith)]
       exact lt_mul_of_one_lt_right hx0 hmul_gt1
     · intro hy0; subst hy0
       unfold quarticSaddleLoss
