@@ -4234,3 +4234,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `moe_klprox_router_robustness`、`muon_full_transformer_stack_bound`、`ce_loss_muon_logit_stability`、`moe_muon_ce_o27_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（仅定理 2 采用方阵 `W_V, W_M`；零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
+## 2026-12-27 · D26 验真卡片：【跨支柱 `D23 × D24 × O27 × A26` · 深化 `D-1..D-5` · 第 138 个 Lean 文件】`MoE` 路由高概率噪声集中、双球 `Muon` 完整 `Attn + MLP` 栈指数进站与词表无关 `CE` 指数稳定
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3144/3144` jobs [D26 单文件 `14s`]，`check_integrity.py` **138** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D26MoEConcFullStackAndCERate.lean`
+
+### 一句话白话
+**把 `O27` 的完整 `Attn + MLP` 块、`MoE` 路由和 `CE` 损失全部升级为“高概率 + 球外指数收口”：**
+1. **`MoE` 路由高概率抗噪（`O27 × D23`）**：在 `n` 个 i.i.d. 有界分数噪声 `ξ ∈ [-δ, δ]` 下，坏事件概率 `≤ 2 exp(-n ε² / (2 δ²))`；好事件上专家输出漂移 **`‖Δ moeOut‖ ≤ 2 B_e √(η (|μ| + ε))`**！
+2. **双球 `Muon` 完整 `Attn + MLP` 栈指数收口（`D24 × O27 × A26`）**：就算注意力值矩阵和 MLP 矩阵**同时**初始化在各自的吸收球之外（`R_a ≥ 1/λ_a, R_m ≥ 1/λ_m`），完整 `L` 层（`α = β = 1/L`）栈的激活上界仍以双指数速度同步收缩至 **`‖h_0(i)‖ + 1/λ_a + 1/λ_m`**，并保持未来 Token 零泄漏！
+3. **词表无关的 `CE` 指数稳定界（`D24 × O27 × A26`）**：任意矩形 `W_lm ∈ ℝ^{V × d}` 从球外出发时，交叉熵扰动满足 **`|Δ ceLoss(t)| ≤ 2 ε_h (1/λ_lm + e^{-t η λ_lm}(R₀ - 1/λ_lm))`**，**完全不随词表 `V` 增长**！
+
+### 成立前提（与审阅注记）
+- 定理 1、3 及全部 3 条见证零额外假设且零警告；定理 2 沿用 `O27` 的方阵 `d × d` `W_V, W_M`。评定为 **`MINOR_DIFF`**。
+
+### 极简具体例子（`moe_muon_ce_d26_witness`）
+- **`MoE` 路由 + `Hoeffding`（`E = 4, n = 8, δ = 1, μ = 0, ε = 1/2, B_e = 5, η = 1/8`）**：好事件上 **`‖Δ moeOut‖ ≤ 5/2`**，坏事件 **`≤ 2 e^{-1}`**；
+- **4 层双球 `Muon` 完整栈（`λ_a = 1/2, R_a = 4; λ_m = 1/4, R_m = 6; η = 1/2, t = 2`）**：**`‖h_4(2, i)‖ ≤ ‖h_0(i)‖ + (2 + 2 e^{-1/2}) + (4 + 2 e^{-1/4})`** 且 Token `0` 未来零泄漏；
+- **词表 `V = 4` `Muon` 输出头（`λ_lm = 1/2, R₀ = 4, η = 1/2, ε_h = 1/4, t = 2`）**：**`|Δ ceLoss| ≤ 1 + e^{-1/2}`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D26MoEConcFullStackAndCERate.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `moe_iid_router_noise_concentration`、`muon_full_stack_dual_entry_bound`、`ce_loss_muon_exp_stability`、`moe_muon_ce_d26_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。

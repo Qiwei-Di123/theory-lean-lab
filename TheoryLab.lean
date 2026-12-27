@@ -140,3 +140,4 @@ import TheoryLab.NNSubRiemannian.D25MHAConcMuonStackRateAndRoPE
 import TheoryLab.NNSubRiemannian.M26PACMHAScoreMuonEntryAndUnified
 import TheoryLab.NNSubRiemannian.A26LogSmaxFullBlockAndMoE
 import TheoryLab.NNSubRiemannian.O27MoEKLProxMuonFullStackAndCE
+import TheoryLab.NNSubRiemannian.D26MoEConcFullStackAndCERate
