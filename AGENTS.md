@@ -18,14 +18,16 @@ Both **local interactive sessions** (`main` branch) and **cloud Remote Agents** 
   - `D` = Pillar 5 (Long-Time Dynamics: `D01`, `D02`, `D03`, `D04`, ...)
   - `M` = Macroscopic Effective Theory & Post-NTK/Mean-Field Natural Assumptions (`M01`, `M02`, `M03`, `M04`, ...)
   - `P` = Real-Paper Counterparts (`P01`, `P02`, ... — reserved for user-supplied ML papers)
-- **Coverage-Matrix Driven Uniform Exploration Rule (MANDATORY)**:
+- **Open-Ended Frontier Exploration & Anti-Boilerplate Rule (MANDATORY)**:
   1. **Active exploration tracks** are the 4 pillars **`A`**, **`O`**, **`D`**, and **`M`**. Always execute the top `⚪ QUEUED` item first.
-  2. **Measure true maturity by Capability Coverage, NOT file count**: When `CONJECTURES.md` has no remaining `⚪ QUEUED` items (or when queuing new conjectures), consult the **Capability Coverage Matrix** in `FRAMEWORK.md` Section 6:
-     - **Priority 1 (`⬜ MISSING`)**: Fill genuinely uncovered foundational capabilities first.
-     - **Priority 2 (`🟡 PROTOTYPE` → `✅ SOLID`)**: Upgrade 1D / linear / symmetric / scalar prototypes to high-dimensional, nonlinear, or general theorems.
-     - Do **NOT** write cosmetic variants inside an already `✅ SOLID` box unless a real-paper counterpart (`P01+`) specifically requires a lemma.
-  3. **No Consecutive Same-Prefix Runs**: NEVER run two consecutive modules with the same prefix (e.g., never `A04 → A05 → A06`). Rotate across `{A, O, D, M}` toward the track with the largest remaining `⬜ MISSING` / `🟡 PROTOTYPE` gap.
-  4. **Cross-Pillar Synthesis Priority**: Strongly prefer conjectures that **couple 2+ pillars** (e.g., `O × M`, `D × M`, `M × A`, `A × D`, `O × D`) so the entire framework grows as one unified, tightly interconnected theory.
+  2. **Open-Ended, Self-Expanding Capability Map (NOT a closed 20-box checklist)**: Consult `FRAMEWORK.md` Section 6 (Level 1 Foundation + Level 2+ Deep Frontiers):
+     - **Priority 1 (`⬜ OPEN` / `⬜ MISSING`)**: Explore genuinely untouched deep frontiers (`A-6..9`, `O-6..9`, `D-6..9`, `M-6..9`, and beyond).
+     - **Priority 2 (`🟡 PROTOTYPE` → `✅ SOLID`)**: Upgrade 1D / linear / static prototypes into genuine multi-step, high-dimensional, nonlinear, or stochastic theorems.
+     - **Free Frontier Expansion**: Whenever free exploration uncovers a major new theoretical direction not yet listed in Section 6, you are **actively encouraged to append a new row** (`A-10+`, `O-10+`, `D-10+`, `M-10+`) and explore it!
+  3. **STRICT ANTI-BOILERPLATE / TRUE-NOVELTY GUARDRAIL**:
+     - **EXPLICITLY BANNED**: Never repeat mechanical multi-round wrapper pipelines like Rounds 17–27 (`1-block Jacobian/Lipschitz → Muon spectral ball wrapper → exp-rate ball entry → log entry scaling → unified cert`).
+     - Every new module MUST introduce at least ONE **genuinely new mathematical object, phase transition, impossibility/separation theorem, dynamical mechanism, or exact conservation/duality law** — never just swapping an activation (`SiLU` → `QuickGELU`) or wrapping a prior Lipschitz constant into `exp(-ηλt)` / `log(...)`.
+  4. **No Consecutive Same-Prefix Runs**: NEVER run two consecutive modules with the same prefix. Rotate freely across `{A, O, D, M}` toward the most open and mathematically fertile frontiers, prioritizing **cross-pillar bridges** whenever natural.
 - **Anti-Drift & Grounding Rule**: Never queue new conjectures inside a `CLOSED` pillar (`E26+`). Every proposed conjecture must use its track's dedicated prefix (`A`/`O`/`D`/`M`/`P`), be grounded in real neural network architectures, optimizers, or training dynamics — no castles in the air — and serve as a clean reusable building block.
 - Write down the **exact mathematical intent**: assumptions, conclusion, and why it matters.
 
@@ -46,4 +48,4 @@ Both **local interactive sessions** (`main` branch) and **cloud Remote Agents** 
      - **成立前提**：必须满足哪些条件才成立？（有没有被 Lean 逼出来的隐藏假设？）
      - **极简具体例子**：用 1 个 $1\times 1$ 或 $2\times 2$ 矩阵/标量小例子算一遍直觉。
      - **审阅结论**：Lean 100% 锁死了哪部分？与原推导有无缩水？
-  3. **Honest Coverage Matrix Update (`FRAMEWORK.md` Section 6)**: After a module is marked `🟢 VERIFIED`, update the corresponding capability row(s) in `FRAMEWORK.md` Section 6 honestly: only promote a box to `✅ SOLID` if the Lean theorem genuinely covers the high-dimensional / nonlinear / general setting (otherwise mark `🟡 PROTOTYPE` and note the remaining gap clearly).
+  3. **Honest Frontier Matrix Update (`FRAMEWORK.md` Section 6)**: After a module is marked `🟢 VERIFIED`, update the corresponding capability row(s) in `FRAMEWORK.md` Section 6.2 honestly: promote `⬜ OPEN` → `🟡 PROTOTYPE` (first result) or `✅ SOLID` (only when genuinely proved in general/high-D/nonlinear form, NOT a 1-step toy wrapper!). You may also append brand-new frontier rows (`A-10+`, `O-10+`, `D-10+`, `M-10+`) whenever free exploration opens a new major theoretical territory.
