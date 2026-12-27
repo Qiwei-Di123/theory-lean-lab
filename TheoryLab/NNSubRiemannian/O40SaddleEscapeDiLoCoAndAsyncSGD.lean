@@ -986,6 +986,7 @@ private lemma exists_unstable_stale2_seq {s : ℝ} (hs : goldenCrit < s) :
     rcases (hns_lim.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1))).exists with ⟨t, ht⟩
     linarith [one_le_pow₀ hu_gt1.le (n := t)]
 
+set_option maxHeartbeats 400000 in
 theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
     -- (a) Exact golden-ratio cubic factorization at s* = (√5 - 1)/2
     (∀ r : ℝ, r ^ 3 - r ^ 2 + goldenCrit =
@@ -1186,7 +1187,7 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
             (by exact_mod_cast (by linarith : r₂ ≠ c))
             (by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr1_pos]; exact hr1_lt1)
             (by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr2_pos]; exact hr2_lt1)
-            (by rw [Complex.norm_real, Real.norm_eq_abs, abs_lt]; constructor <;> linarith)
+            (by rw [Complex.norm_real, Real.norm_eq_abs, abs_lt]; exact ⟨hc_gt, lt_trans hc_lt0 zero_lt_one⟩)
         · -- Complex conjugate roots with ‖r‖² = q < 1
           have hd_neg : disc < 0 := lt_of_le_of_ne (not_lt.mp hd_pos) hd0
           set y : ℝ := Real.sqrt (-disc) / 2
@@ -1229,12 +1230,12 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
               · rw [hfactC, hr1_quad, mul_zero]
               · rw [hfactC, hr2_quad, mul_zero]
               · exact_mod_cast hc_eq)
-            (by intro h; have := congrArg Complex.im h; simp [r₁, r₂] at this; linarith)
-            (by intro h; have := congrArg Complex.im h; simp [r₁] at this; linarith)
-            (by intro h; have := congrArg Complex.im h; simp [r₂] at this; linarith)
+            (by intro h; have := congrArg Complex.im h; simp [r₁, r₂] at this; linarith [hy_pos])
+            (by intro h; have := congrArg Complex.im h; simp [r₁] at this; exact hy_pos.ne' this)
+            (by intro h; have := congrArg Complex.im h; simp [r₂] at this; exact hy_pos.ne' this)
             (hnorm_lt r₁ (by simp [r₁]; linarith [hy_sq]))
             (hnorm_lt r₂ (by simp [r₂]; linarith [hy_sq]))
-            (by rw [Complex.norm_real, Real.norm_eq_abs, abs_lt]; constructor <;> linarith)
+            (by rw [Complex.norm_real, Real.norm_eq_abs, abs_lt]; exact ⟨hc_gt, lt_trans hc_lt0 zero_lt_one⟩)
   · dsimp only
     refine ⟨?_, ?_, ?_⟩
     · intro t
