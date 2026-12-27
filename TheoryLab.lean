@@ -184,3 +184,4 @@ import TheoryLab.NNSubRiemannian.D36ContrastiveETFAndBYOL
 import TheoryLab.NNSubRiemannian.M37RateDistortionAndIB
 import TheoryLab.NNSubRiemannian.A37AttentionVsRNNStateTracking
 import TheoryLab.NNSubRiemannian.O38NaturalGradGaussNewtonAndKFAC
+import TheoryLab.NNSubRiemannian.D37BilinearMinMaxAndExtragradient

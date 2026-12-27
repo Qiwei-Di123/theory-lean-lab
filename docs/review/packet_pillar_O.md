@@ -20,11 +20,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `42bad05`, committed `2026-12-27 06:51:35 +0000`)
-- **Generated**: `2026-12-27 08:03 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 181 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `181` Lean files (`112,204` lines), **`1209`** public `theorem` declarations, **`392`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=38 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `70a164c`, committed `2026-12-27 08:03:02 +0000`)
+- **Generated**: `2026-12-27 08:27 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 182 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `182` Lean files (`113,073` lines), **`1217`** public `theorem` declarations, **`403`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=38 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=2
 
 ---
 ## All 38 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
@@ -733,26 +733,26 @@ theorem adamw_rmsnorm_o08_witness :
 ```lean
 theorem cosineLR_profile_and_derivative {η_min η_max T : ℝ}
     (hη : η_min < η_max) (hT : 0 < T) :
-    cosineLR η_min η_max T 0 = η_max ∧
-    cosineLR η_min η_max T T = η_min ∧
-    cosineLR η_min η_max T (T / 2) = (η_max + η_min) / 2 ∧
-    (∀ t : ℝ, η_min ≤ cosineLR η_min η_max T t ∧ cosineLR η_min η_max T t ≤ η_max) ∧
-    (∀ t : ℝ, HasDerivAt (cosineLR η_min η_max T)
+    cosineLR_o09 η_min η_max T 0 = η_max ∧
+    cosineLR_o09 η_min η_max T T = η_min ∧
+    cosineLR_o09 η_min η_max T (T / 2) = (η_max + η_min) / 2 ∧
+    (∀ t : ℝ, η_min ≤ cosineLR_o09 η_min η_max T t ∧ cosineLR_o09 η_min η_max T t ≤ η_max) ∧
+    (∀ t : ℝ, HasDerivAt (cosineLR_o09 η_min η_max T)
       (-(Real.pi * (η_max - η_min) / (2 * T)) * Real.sin (Real.pi * t / T)) t) ∧
-    (HasDerivAt (cosineLR η_min η_max T) 0 0 ∧
-     HasDerivAt (cosineLR η_min η_max T) 0 T) ∧
-    StrictAntiOn (cosineLR η_min η_max T) (Set.Icc 0 T) ∧
-    (∀ t : ℝ, cosineLR η_min η_max T t + cosineLR η_min η_max T (T - t) = η_max + η_min)
+    (HasDerivAt (cosineLR_o09 η_min η_max T) 0 0 ∧
+     HasDerivAt (cosineLR_o09 η_min η_max T) 0 T) ∧
+    StrictAntiOn (cosineLR_o09 η_min η_max T) (Set.Icc 0 T) ∧
+    (∀ t : ℝ, cosineLR_o09 η_min η_max T t + cosineLR_o09 η_min η_max T (T - t) = η_max + η_min)
 
 theorem cosineLR_discrete_sum_exact {η_min η_max T : ℝ} {N : ℕ}
     (hη : η_min < η_max) (hT : 0 < T) (hN : 1 ≤ N) :
-    ∑ k ∈ Finset.range (N + 1), cosineLR η_min η_max T ((k : ℝ) * T / (N : ℝ)) =
+    ∑ k ∈ Finset.range (N + 1), cosineLR_o09 η_min η_max T ((k : ℝ) * T / (N : ℝ)) =
       ((N + 1 : ℕ) : ℝ) / 2 * (η_max + η_min)
 
 theorem cosineLR_equilibrium_radius_tracking {η_min η_max T lam c_s : ℝ} {d : ℕ}
     (hmin : 0 < η_min) (hη : η_min < η_max) (hT : 0 < T)
     (hlam : 0 < lam) (hhi2 : η_max * lam < 2) (hc : 0 ≤ c_s) (t : ℝ) :
-    let ηt := cosineLR η_min η_max T t
+    let ηt := cosineLR_o09 η_min η_max T t
     adamwEqRadius η_min lam c_s d ≤ adamwEqRadius ηt lam c_s d ∧
     adamwEqRadius ηt lam c_s d ≤ adamwEqRadius η_max lam c_s d
 
@@ -771,9 +771,9 @@ theorem eosCoupled_finite_step_self_stabilization {η x₀ u₀ : ℝ}
     ∃ N : ℕ, N ≤ K ∧ (eosCoupledIter η (x₀, u₀) N).2 ≤ 2 / η
 
 theorem cosine_eos_o09_witness :
-    (cosineLR 0 1 4 0 = 1 ∧ cosineLR 0 1 4 2 = 1 / 2 ∧ cosineLR 0 1 4 4 = 0 ∧
-     HasDerivAt (cosineLR 0 1 4) 0 0 ∧ HasDerivAt (cosineLR 0 1 4) 0 4 ∧
-     ∑ k ∈ Finset.range 5, cosineLR 0 1 4 ((k : ℝ) * 4 / 4) = 5 / 2) ∧
+    (cosineLR_o09 0 1 4 0 = 1 ∧ cosineLR_o09 0 1 4 2 = 1 / 2 ∧ cosineLR_o09 0 1 4 4 = 0 ∧
+     HasDerivAt (cosineLR_o09 0 1 4) 0 0 ∧ HasDerivAt (cosineLR_o09 0 1 4) 0 4 ∧
+     ∑ k ∈ Finset.range 5, cosineLR_o09 0 1 4 ((k : ℝ) * 4 / 4) = 5 / 2) ∧
     (eosCoupledIter 1 (2, 5 / 2) 1 = (-3, 1 / 2) ∧
      eosCoupledIter 1 (2, 5 / 2) 2 = (-3 / 2, -4))
 
@@ -942,12 +942,12 @@ theorem adafactor_marginals_rank1_and_mem :
 
 theorem gradClip_norm_inner_and_descent {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {B : ℝ} (hB : 0 < B) (g : E) :
-    ‖gradClip B g‖ = min ‖g‖ B ∧
-    ‖gradClip B g‖ ≤ B ∧
-    inner ℝ g (gradClip B g) = min ‖g‖ B * ‖g‖ ∧
-    (g ≠ 0 → 0 < inner ℝ g (gradClip B g)) ∧
+    ‖gradClip_o12 B g‖ = min ‖g‖ B ∧
+    ‖gradClip_o12 B g‖ ≤ B ∧
+    inner ℝ g (gradClip_o12 B g) = min ‖g‖ B * ‖g‖ ∧
+    (g ≠ 0 → 0 < inner ℝ g (gradClip_o12 B g)) ∧
     (∀ (fx fnext η L : ℝ), 0 < L → 0 < η → η ≤ L⁻¹ →
-      fnext ≤ fx - η * inner ℝ g (gradClip B g) + (L * η ^ 2 / 2) * ‖gradClip B g‖ ^ 2 →
+      fnext ≤ fx - η * inner ℝ g (gradClip_o12 B g) + (L * η ^ 2 / 2) * ‖gradClip_o12 B g‖ ^ 2 →
       fnext ≤ fx - (η / 2) * (min ‖g‖ B * ‖g‖))
 
 theorem cosineLR_endpoints_bounds_and_antitone {η_min η_max T : ℝ}
@@ -967,10 +967,10 @@ theorem adafactor_clip_cosine_o12_witness :
      (let I2 : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 1 else 0
       adafactorApprox I2 0 0 = 1 / 2 ∧ adafactorApprox I2 0 0 ≠ I2 0 0) ∧
      (100 * 100 = 50 * (100 + 100))) ∧
-    (‖gradClip 1 (1000 : ℝ)‖ = 1 ∧
+    (‖gradClip_o12 1 (1000 : ℝ)‖ = 1 ∧
       ∀ fx fnext : ℝ,
-        fnext ≤ fx - (1 / 2) * inner ℝ (1000 : ℝ) (gradClip 1 (1000 : ℝ)) +
-          (2 * (1 / 2 : ℝ) ^ 2 / 2) * ‖gradClip 1 (1000 : ℝ)‖ ^ 2 →
+        fnext ≤ fx - (1 / 2) * inner ℝ (1000 : ℝ) (gradClip_o12 1 (1000 : ℝ)) +
+          (2 * (1 / 2 : ℝ) ^ 2 / 2) * ‖gradClip_o12 1 (1000 : ℝ)‖ ^ 2 →
         fnext ≤ fx - 250) ∧
     (cosineLR (1 / 10) 1 100 50 = 11 / 20)
 
@@ -1015,8 +1015,8 @@ theorem linear_warmup_stability_law {η_max lam0 c : ℝ} {W : ℕ}
 theorem grad_accum_exact_vs_microclip {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {K : ℕ} (hK : 0 < K) (g : Fin K → E) {B : ℝ} (hB : 0 < B) :
     let mean : E := (K : ℝ)⁻¹ • ∑ k : Fin K, g k
-    let macroClip : E := gradClip B mean
-    let microClipMean : E := (K : ℝ)⁻¹ • ∑ k : Fin K, gradClip B (g k)
+    let macroClip : E := gradClip_o12 B mean
+    let microClipMean : E := (K : ℝ)⁻¹ • ∑ k : Fin K, gradClip_o12 B (g k)
     (∑ k : Fin K, (K : ℝ)⁻¹ • g k = mean) ∧
     (‖macroClip‖ ≤ B) ∧
     (‖microClipMean‖ ≤ B) ∧
@@ -1038,8 +1038,8 @@ theorem shampoo_warmup_accum_o13_witness :
         ∀ t, |θ (t + 1)| ≤ |θ t|)) ∧
     (let g : Fin 2 → ℝ := ![10, -2]
       let mean : ℝ := (2 : ℝ)⁻¹ * ∑ k : Fin 2, g k
-      let macroClip : ℝ := gradClip 2 mean
-      let microClipMean : ℝ := (2 : ℝ)⁻¹ * ∑ k : Fin 2, gradClip 2 (g k)
+      let macroClip : ℝ := gradClip_o12 2 mean
+      let microClipMean : ℝ := (2 : ℝ)⁻¹ * ∑ k : Fin 2, gradClip_o12 2 (g k)
       mean = 4 ∧ macroClip = 2 ∧ microClipMean = 0)
 
 ```
@@ -1096,14 +1096,14 @@ theorem polyak_adam_armijo_o14_witness :
 
 ```lean
 theorem signsgd_linf_duality {n : ℕ} (g d : Fin n → ℝ) :
-    ((∀ i, |d i| ≤ 1) → ∑ i : Fin n, g i * d i ≤ l1Norm g) ∧
-    ((∀ i, |vecSign (g i)| ≤ 1) ∧ ∑ i : Fin n, g i * vecSign (g i) = l1Norm g) ∧
-    (Real.sqrt (l2NormSq g) ≤ l1Norm g ∧ l1Norm g ≤ Real.sqrt (n : ℝ) * Real.sqrt (l2NormSq g))
+    ((∀ i, |d i| ≤ 1) → ∑ i : Fin n, g i * d i ≤ l1Norm_o15 g) ∧
+    ((∀ i, |vecSign (g i)| ≤ 1) ∧ ∑ i : Fin n, g i * vecSign (g i) = l1Norm_o15 g) ∧
+    (Real.sqrt (l2NormSq g) ≤ l1Norm_o15 g ∧ l1Norm_o15 g ≤ Real.sqrt (n : ℝ) * Real.sqrt (l2NormSq g))
 
 theorem heavy_ball_critical_damping {η lam : ℝ} (hpos : 0 < η * lam) (hlt : η * lam < 1) :
     let rStar := 1 - Real.sqrt (η * lam)
     let βStar := rStar ^ 2
-    (∀ r : ℝ, hbCharPoly η lam βStar r = (r - rStar) ^ 2) ∧
+    (∀ r : ℝ, hbCharPoly_o15 η lam βStar r = (r - rStar) ^ 2) ∧
     ((1 - η * lam + βStar) ^ 2 - 4 * βStar = 0) ∧
     (0 < rStar ∧ rStar < 1 - η * lam ∧ 1 - η * lam < 1) ∧
     (∀ x : ℕ → ℝ, x 0 = 1 → x 1 = 1 →
@@ -1122,7 +1122,7 @@ theorem decoupled_wd_absorbing_ball {E : Type*} [NormedAddCommGroup E] [NormedSp
 theorem signsgd_hb_wd_o15_witness :
     (let g : Fin 2 → ℝ := ![3, -4];
       ∑ i : Fin 2, g i * vecSign (g i) = 7 ∧ Real.sqrt (l2NormSq g) = 5 ∧
-      Real.sqrt (l2NormSq g) < l1Norm g) ∧
+      Real.sqrt (l2NormSq g) < l1Norm_o15 g) ∧
     (let rStar := 1 - Real.sqrt (1 / 4 : ℝ);
       rStar = 1 / 2 ∧ rStar ^ 2 = 1 / 4 ∧ rStar < 1 - (1 / 4 : ℝ) ∧
       ∀ x : ℕ → ℝ, x 0 = 1 → x 1 = 1 →

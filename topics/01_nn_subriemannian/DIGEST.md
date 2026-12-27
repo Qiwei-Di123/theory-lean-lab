@@ -5417,3 +5417,37 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已明确标注代数形式与未覆盖的经验 Kronecker 误差；**第 181 个 Lean 文件、首个 `O-7` Level-2 前沿模块！**）。
 ---
+
+## 2026-12-27 · D37 验真卡片：【Level-2 新前沿 `D-9` 首战 · 多智能体与博弈动力学 · **第 182 个 Lean 文件！**】双线性零和博弈 5 路动力学大分离（同步 GDA 爆炸、连续哈密顿守恒、交替 GDA 影子守恒、Extragradient `1/L` 相变与近端无条件收缩）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**19 条公开定理与引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3058/3058` jobs [D37 单文件 `11s`]，`check_integrity.py` **182** 文件通过，`#print axioms` 全部 **19/19** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；同时修复 10 个历史遗留重名符号以解锁 `TheoryLab.lean` 全局编译）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D37BilinearMinMaxAndExtragradient.lean`
+
+### 一句话白话
+**打响 Level-2 多智能体与博弈动力学前沿（`D-9`）第一枪——对任意矩形双线性零和博弈 `min_x max_y xᵀ A y`，一口气严格证明了 5 种经典更新算法的本质分离，以及 `2×2` 猜硬币博弈的唯一混合纳什均衡：**
+1. **同步 GDA 必然爆炸（`simGDA_energy_blowup`、`simGDA_orth_exact`）**：交叉项精准抵消，每一步半径平方**严格膨胀** **`E' = E + η²(‖Ay‖² + ‖Aᵀx‖²)`**；只要有 `σ > 0` 强制性，就按 **`(1 + η²σ²)ᵗ`** 指数发散到 `+∞`（正交矩阵上精确等于 **`(1 + η²)ᵗ E₀`**）。
+2. **连续时间 GDA 绕圈不收敛 + 纳什充要条件（`continuousGDA_hamiltonian_and_nash`）**：精确守恒 **`½(‖x‖² + ‖y‖²)`**，从任意非零点出发永远到不了 `(0, 0)`；且无约束鞍点等价于 **`Ay* = 0 ∧ Aᵀx* = 0`**（博弈值恒为 `0`）。
+3. **交替 GDA 精确守恒辛影子哈密顿量（`altGDA_shadow_hamiltonian_conservation`）**：先更 `x` 再用新 `x'` 更 `y` 时，居然对**任意 `m, n, A, η`** 精确守恒修正能量 **`H_η(x, y) = ‖x‖² + ‖y‖² - η xᵀ A y`**！当 `η L < 2` 时轨道被永久关在 **`[(2 - ηL)/(2 + ηL), (2 + ηL)/(2 - ηL)] · E₀`** 环形带内（既不爆炸，也不收敛！）。
+4. **Extragradient 精确能量律与 `η = 1/L` 尖锐相变（`extragradient_exact_energy_and_phase_transition`、`extragradient_orth_phase_transition`）**：精确恒等式 **`E' = E - η²(‖Aᵀx‖² + ‖Ay‖²) + η⁴(‖AAᵀx‖² + ‖AᵀAy‖²)`**；在 `0 < η < 1/L` 时给出比原猜想更紧的因子化收缩率 **`1 - η²(1 - η²L²)σ²`**，最优步长 **`η² = 1/(2L²)`**；正交矩阵在 **`η = 1`** 发生尖锐相变（`< 1` 指数收敛到 `0`，`= 1` 守恒能量且精确 **4 周期**，`> 1` 指数爆炸！）。
+5. **近端/隐式 GDA 无条件收缩（`proximal_point_unconditional_contraction`）**：满足 `E' + η²(‖Ay'‖² + ‖Aᵀx'‖²) = E`，对**所有 `η > 0`** 无 `1/L` 上限地严格收缩（速率 `1/(1 + η²σ²)`）。
+
+### 成立前提（与被 Lean 抓出的心算错误 / 隐藏假设）
+- **Lean 抓出 1 个手算小失误**：在 `A = I₂, η = 1/2` 的交替 GDA 见证中，我草稿心算误写轨道区间为 `[4/5, 4/3]`，Lean 立刻报错拦下并算出真值 **`(2 - 1/2)/(2 + 1/2) = 3/5`** 到 **`5/3`**！
+- **显式补充的退化维度假设**：`altGDA` 强制性不等式显式要求 `0 ≤ L`（防 `m = 0 ∨ n = 0` 空矩阵）；`extragradient` 推导 `σ ≤ L` 显式要求 `0 < m ∨ 0 < n`。
+- **诚实边界（故评 `MINOR_DIFF`）**：见证文件头注释提到的最优步长 `η = 1/√2` 速率 `3/4` 由定理 4 一般公式直接给出，未单列为见证合取项；近端法仅验证显式隐式方程解与收缩律，未构造一般矩阵求逆存在性；范围限于双线性博弈与 `2×2` 单纯形，未覆盖一般非凸非凹 GAN。
+
+### 极简具体例子（`minmax_five_way_d37_witness`）
+- **`A = I₂`，初值 `z₀ = ((1, 0), (0, 0))`，步长 `η = 1/2`**：
+  - 同步 GDA：`E_t = (5/4)ᵗ`（第 4 步 `625/256 > 2` 爆炸）；
+  - 连续 GDA：`(cos t, 0), (sin t, 0)` 恒在单位圆 `E(t) = 1`；
+  - 交替 GDA：第 1 步跳到 `((1, 0), (1/2, 0))`（`E₁ = 5/4 > 1`），但永久锁在 **`[3/5, 5/3]`**；
+  - Extragradient：`η = 1/2` 时按 **`(13/16)ᵗ`** 收缩（第 4 步 `< 1/2`）；`η = 1` 精确 **4 周期**；`η = 2` 按 **`13ᵗ`** 爆炸；
+  - 近端隐式 GDA：第 1 步落到 `((4/5, 0), (2/5, 0))`，`E₁ = 4/5 < 1`。
+- **`2×2` 猜硬币 `MP = ![![1, -1], ![-1, 1]]`**：`((1/2, 1/2), (1/2, 1/2))` 是仿射单纯形上**唯一**混合纳什均衡（博弈值 `0`），任意偏离 `p ≠ p*` 都会被纯策略反制至精确代价 **`|p₀ - p₁| > 0`**；活跃子空间 `(1, -1)` 上 Extragradient 在 `η = 1/4, 1/2, 1` 分别给出 **`13/16 · 2`**（收缩）、**`2`**（守恒）、**`13 · 2`**（爆炸）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D37BilinearMinMaxAndExtragradient.lean` **6 条主定理 + 13 条引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `simGDA_energy_blowup`、`simGDA_orth_exact`、`continuousGDA_hamiltonian_and_nash`、`altGDA_shadow_hamiltonian_conservation`、`extragradient_exact_energy_and_phase_transition`、`extragradient_orth_phase_transition`、`proximal_point_unconditional_contraction`、`minmax_five_way_d37_witness`。
+- **Kernel 公理核查**：全部 **19/19** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（反而将原 2 路对比大幅加强为 5 路分离 + `η = 1/L` 相变 + 唯一混合纳什均衡，并诚实记录了心算区间修正与退化维度前提；**第 182 个 Lean 文件、首个 `D-9` Level-2 前沿模块！**）。
+---

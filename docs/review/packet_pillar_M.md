@@ -20,11 +20,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `42bad05`, committed `2026-12-27 06:51:35 +0000`)
-- **Generated**: `2026-12-27 08:03 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 181 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `181` Lean files (`112,204` lines), **`1209`** public `theorem` declarations, **`392`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=38 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `70a164c`, committed `2026-12-27 08:03:02 +0000`)
+- **Generated**: `2026-12-27 08:27 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 182 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `182` Lean files (`113,073` lines), **`1217`** public `theorem` declarations, **`403`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=38 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=2
 
 ---
 ## All 37 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
@@ -841,10 +841,10 @@ theorem grpo_group_advantage_law {G : ℕ} (hG : 0 < G) (r : Fin G → ℝ) :
 
 theorem entropy_uniform_ceiling {K : ℕ} (hK : 0 < K) (p : Fin K → ℝ)
     (hp : ∀ i, 0 < p i) (hsum : ∑ i : Fin K, p i = 1) :
-    (shannonEnt p = Real.log (K : ℝ) - ∑ i : Fin K, p i * Real.log (p i / (1 / (K : ℝ)))) ∧
-    (0 ≤ shannonEnt p ∧ shannonEnt p ≤ Real.log (K : ℝ)) ∧
-    (shannonEnt (fun _ : Fin K => 1 / (K : ℝ)) = Real.log (K : ℝ)) ∧
-    (shannonEnt p = Real.log (K : ℝ) ↔ ∀ i, p i = 1 / (K : ℝ))
+    (shannonEnt_m14 p = Real.log (K : ℝ) - ∑ i : Fin K, p i * Real.log (p i / (1 / (K : ℝ)))) ∧
+    (0 ≤ shannonEnt_m14 p ∧ shannonEnt_m14 p ≤ Real.log (K : ℝ)) ∧
+    (shannonEnt_m14 (fun _ : Fin K => 1 / (K : ℝ)) = Real.log (K : ℝ)) ∧
+    (shannonEnt_m14 p = Real.log (K : ℝ) ↔ ∀ i, p i = 1 / (K : ℝ))
 
 theorem pinsker_kl_lower_bound {p q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hq0 : 0 < q) (hq1 : q < 1) :
     2 * (p - q) ^ 2 ≤ klBern p q
@@ -855,8 +855,8 @@ theorem grpo_entropy_pinsker_m14_witness :
       grpoAdv rb ⟨1, by norm_num⟩ = -Real.sqrt (1 / 3) ∧
       ∑ i : Fin 4, grpoAdv rb i = 0 ∧
       (∑ i : Fin 4, (grpoAdv rb i) ^ 2) / 4 = 1) ∧
-    (shannonEnt (fun _ : Fin 4 => (1 : ℝ) / 4) = Real.log 4 ∧
-      shannonEnt ![1 / 2, 1 / 4, 1 / 8, 1 / 8] < Real.log 4) ∧
+    (shannonEnt_m14 (fun _ : Fin 4 => (1 : ℝ) / 4) = Real.log 4 ∧
+      shannonEnt_m14 ![1 / 2, 1 / 4, 1 / 8, 1 / 8] < Real.log 4) ∧
     ((1 : ℝ) / 8 ≤ klBern (3 / 4) (1 / 2))
 
 ```
@@ -2823,7 +2823,7 @@ theorem muon_swiglu_triple_log_entry_scaling {d d_ff : ℕ}
           (Real.log ((R_d0 - 1 / lam_d) / ε_d) / (η_d * lam_d))) ≤ (t : ℝ) →
       ‖Dffn t‖ ≤ (9 / 4) * (1 / lam_d + ε_d) * (1 / lam_g + ε_g) * (1 / lam_u + ε_u) * ‖u‖ * ‖v‖
 
-theorem muon_prenorm_stack_log_entry_scaling {m d L : ℕ}
+theorem muon_prenorm_stack_log_entry_scaling_m34 {m d L : ℕ}
     (W U : ℕ → Matrix (Fin m) (Fin d) ℝ)
     (G : ℕ → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin d))
     (D_F : ℕ → EuclideanSpace ℝ (Fin d))

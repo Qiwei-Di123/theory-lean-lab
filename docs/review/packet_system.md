@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `42bad05`, committed `2026-12-27 06:51:35 +0000`)
-- **Generated**: `2026-12-27 08:03 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 181 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `181` Lean files (`112,204` lines), **`1209`** public `theorem` declarations, **`392`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=38 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `70a164c`, committed `2026-12-27 08:03:02 +0000`)
+- **Generated**: `2026-12-27 08:27 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 182 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `182` Lean files (`113,073` lines), **`1217`** public `theorem` declarations, **`403`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=38 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -153,7 +153,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`D-6`** | `D` | True Multi-Step Nonlinear Feature Learning & Circuit Formation | ⬜ OPEN | Beyond 1D/linear: coupled multi-neuron ReLU/quadratic feature emergence, XOR / sparse parity / modular-addition Fourier circuit formation & phase-transition times. |
 | **`D-7`** | `D` | Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts | ⬜ OPEN | Simplicity bias & spurious-feature shortcut dynamics, covariate/label shift invariance, group-DRO worst-group error, proper scoring & calibration geometry. |
 | **`D-8`** | `D` | Self-Supervised, Contrastive & Predictive Representation Dynamics | 🟡 PROTOTYPE | `D36` — exact InfoNCE alignment-uniformity split, regular Simplex ETF global minimizer & `finrank < K - 1` collapse impossibility + existence in `ℝ^K`, symmetric no-stopgrad exponential collapse, BYOL universal Noether law `‖W‖_F² + 2 tr P = const`, & eigenmode anti-collapse invariant. Gap: full nonlinear masked-prediction/JEPA dynamics & stochastic augmentation trajectories. |
-| **`D-9`** | `D` | Multi-Agent, Self-Play & Game-Theoretic Training Dynamics | ⬜ OPEN | Min-max / GAN / adversarial cycling vs. extragradient convergence, RLHF preference-game Nash equilibrium, non-transitive game dynamics. |
+| **`D-9`** | `D` | Multi-Agent, Self-Play & Game-Theoretic Training Dynamics | 🟡 PROTOTYPE | `D37` — bilinear min-max 5-way separation: exact Sim-GDA Pythagorean blowup `(1+η²σ²)ᵗ`, continuous Hamiltonian conservation & unconstrained Nash iff, Alternating-GDA symplectic shadow Hamiltonian `‖x‖²+‖y‖²-η xᵀAy` conservation & uniform two-sided trapping, Extragradient exact identity / factorized contraction / `η = 1/L` phase transition (period-4 at `1`, blowup `> 1`), Proximal-Point unconditional contraction, & Matching Pennies unique mixed Nash. Gap: general non-convex-non-concave games, projected simplex / optimistic MWU dynamics, & multi-player non-zero-sum equilibria. |
 | **`M-6`** | `M` | Random Matrix Theory (RMT) & Free Probability Macro-Laws | 🟡 PROTOTYPE | `M36` — exact finite-D additive/multiplicative rank-1 secular equations, orthogonal invariance, strict Cauchy interlacing, sharp emergence threshold `θ_c`, AND analytic MP Stieltjes/BBP phase transition (`θ_c = √γ`, `λ_out = (1+θ)(1+γ/θ)`, overlap `(1-γ/θ²)/(1+γ/θ)`). Gap: asymptotic convergence `n⁻¹ X Xᵀ → μ_MP`, multi-spike / non-Hermitian bulk, & heavy-tailed spectral exponents. |
 | **`M-7`** | `M` | Information Theory, Bottleneck, Compression & Rate-Distortion | 🟡 PROTOTYPE | `M37` — exact Gaussian reverse water-filling optimality/uniqueness/pruning cutoff, finite-alphabet Shannon Data-Processing chain rule (`I(X;Y)-I(X;Z)=I(X;Y|Z)≥0` with sufficiency iff), & Gaussian Information Bottleneck 2nd-order phase transition (`β_c = 1/ρ²`). Gap: non-Gaussian Blahut-Arimoto convergence, MDL/Kolmogorov complexity bounds, & discrete multi-layer neural quantization rate-distortion limits. |
 | **`M-8`** | `M` | Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges | ⬜ OPEN | Bridging finite-width `M01–M02` to 2-layer Wasserstein / McKean-Vlasov particle transport, entropic regularization & global convergence on measure space. |
@@ -278,7 +278,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O37`** (5 thms): O37 (`O-8` | Level-2 Frontier: RL Policy-Gradient, Trust-Region Monotonic Improvement & Reward Hacking): — Exa…
 - **`O38`** (4 thms): O38 (`O-7` | Level-2 Frontier): Fisher-Rao Natural Gradient Invariance, Gauss-Newton vs. Hessian PSD Gap & K-F…
 
-### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (36 modules)
+### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (37 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -315,6 +315,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D34`** (4 thms): D34 (`D33 × D24 × O35 × A34` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **170th Lean file milestone!**): — …
 - **`D35`** (4 thms): D35 (`D34 × D24 × O36 × A35` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **174th Lean file!**): — Exponentia…
 - **`D36`** (5 thms): D36 (`D-8` | Level-2 Frontier: Self-Supervised / Contrastive Learning & BYOL Anti-Collapse): — Hyperspherical …
+- **`D37`** (8 thms): D37 (`D-9` | Level-2 Frontier: Multi-Agent, Self-Play & Game-Theoretic Training Dynamics): — Bilinear Min-Max …
 
 ### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (37 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry

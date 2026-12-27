@@ -20,11 +20,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `42bad05`, committed `2026-12-27 06:51:35 +0000`)
-- **Generated**: `2026-12-27 08:03 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 181 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `181` Lean files (`112,204` lines), **`1209`** public `theorem` declarations, **`392`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=38 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `70a164c`, committed `2026-12-27 08:03:02 +0000`)
+- **Generated**: `2026-12-27 08:27 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 182 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `182` Lean files (`113,073` lines), **`1217`** public `theorem` declarations, **`403`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=38 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=2
 
 ---
 ## All 37 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
@@ -34,7 +34,7 @@
 
 ```lean
 theorem softmaxEucl_add_smul_ones {T : ℕ} (z : EuclideanSpace ℝ (Fin T)) (c : ℝ) :
-    softmaxEucl (z + c • onesVec) = softmaxEucl z
+    softmaxEucl (z + c • onesVec_a01) = softmaxEucl z
 
 theorem hasFDerivAt_softmaxEucl {T : ℕ} (hT : 0 < T) (z : EuclideanSpace ℝ (Fin T)) :
     HasFDerivAt softmaxEucl (softmaxJac (fun k => softmaxEucl z k)) z
@@ -54,7 +54,7 @@ theorem softmaxJac_symm_and_psd {T : ℕ} {p : Fin T → ℝ}
 
 theorem softmax_vertSpace_eq_span_ones {T : ℕ} (hT : 0 < T)
     (z v : EuclideanSpace ℝ (Fin T)) :
-    v ∈ vertSpace softmaxEucl z ↔ ∃ c : ℝ, v = c • onesVec
+    v ∈ vertSpace softmaxEucl z ↔ ∃ c : ℝ, v = c • onesVec_a01
 
 theorem softmax_horizField_and_ntk2 {T : ℕ} (hT : 0 < T)
     (z a b : EuclideanSpace ℝ (Fin T)) :
@@ -88,7 +88,7 @@ theorem negEntropy_hessian_and_fisherRao_duality {T : ℕ}
       softmaxJac (fun i => p i) (fisherRaoOp (fun i => p i) v) = v) ∧
     (∀ w : EuclideanSpace ℝ (Fin T),
       fisherRaoOp (fun i => p i) (softmaxJac (fun i => p i) w) =
-        w - pMean (fun i => p i) (fun i => w i) • onesVec)
+        w - pMean (fun i => p i) (fun i => w i) • onesVec_a01)
 
 theorem softmax_horizField_deriv_eq_pCum3 {T : ℕ} (hT : 0 < T)
     (z a b w : EuclideanSpace ℝ (Fin T)) :
@@ -335,12 +335,12 @@ theorem resnet_a03_witnesses :
 theorem crossEntropy_deriv_and_hessian {T : ℕ} (hT : 0 < T)
     (y z : EuclideanSpace ℝ (Fin T)) :
     ((∑ i : Fin T, y i = 1) → ∀ c : ℝ,
-      crossEntropy y (z + c • onesVec) = crossEntropy y z) ∧
+      crossEntropy y (z + c • onesVec_a01) = crossEntropy y z) ∧
     HasGradientAt (crossEntropy y) (softmaxEucl z - y) z ∧
     gradient (crossEntropy y) z = softmaxEucl z - y ∧
     fderiv ℝ (gradient (crossEntropy y)) z = softmaxJac (fun k => softmaxEucl z k) ∧
     ((∀ i : Fin T, 0 < y i) → (∑ i : Fin T, y i = 1) →
-      crossEntropy y z = klDiv (fun i => y i) (fun i => softmaxEucl z i) +
+      crossEntropy y z = klDiv_a04 (fun i => y i) (fun i => softmaxEucl z i) +
         shannonEntropy (fun i => y i)) ∧
     (∀ c : Fin T, crossEntropy (stdE c) z = -Real.log (softmaxEucl z c))
 
@@ -435,20 +435,20 @@ theorem rope_group_and_relative_invariance {F : ℕ} (θ : Fin F → ℝ) :
     (∀ α β : ℝ, ∀ v : ℝ × ℝ, ropeRot (α + β) v = ropeRot α (ropeRot β v)) ∧
     (∀ α : ℝ, ∀ v : ℝ × ℝ, pairNormSq (ropeRot α v) = pairNormSq v) ∧
     (∀ (m n : ℝ) (q k : Fin F → ℝ × ℝ),
-      ropeInner (ropeApply θ m q) (ropeApply θ n k) =
-        ropeInner q (ropeApply θ (n - m) k)) ∧
+      ropeInner_a05 (ropeApply_a05 θ m q) (ropeApply_a05 θ n k) =
+        ropeInner_a05 q (ropeApply_a05 θ (n - m) k)) ∧
     (∀ (m n t : ℝ) (q k : Fin F → ℝ × ℝ),
-      ropeInner (ropeApply θ (m + t) q) (ropeApply θ (n + t) k) =
-        ropeInner (ropeApply θ m q) (ropeApply θ n k)) ∧
+      ropeInner_a05 (ropeApply_a05 θ (m + t) q) (ropeApply_a05 θ (n + t) k) =
+        ropeInner_a05 (ropeApply_a05 θ m q) (ropeApply_a05 θ n k)) ∧
     (∀ {T : ℕ} (m t τ : ℝ) (n : Fin T → ℝ) (q : Fin F → ℝ × ℝ) (K : Fin T → Fin F → ℝ × ℝ),
-      softmaxVec (fun j => ropeInner (ropeApply θ (m + t) q) (ropeApply θ (n j + t) (K j)) / τ) =
-      softmaxVec (fun j => ropeInner (ropeApply θ m q) (ropeApply θ (n j) (K j)) / τ)) ∧
+      softmaxVec (fun j => ropeInner_a05 (ropeApply_a05 θ (m + t) q) (ropeApply_a05 θ (n j + t) (K j)) / τ) =
+      softmaxVec (fun j => ropeInner_a05 (ropeApply_a05 θ m q) (ropeApply_a05 θ (n j) (K j)) / τ)) ∧
     (∀ {T : ℕ}, 2 ≤ T → ∀ {τ R_q R_k : ℝ}, 0 < τ → 0 ≤ R_q →
       ∀ (m : ℝ) (n : Fin T → ℝ) (q : Fin F → ℝ × ℝ) (K : Fin T → Fin F → ℝ × ℝ),
         ropeNormSq q ≤ R_q ^ 2 →
         (∀ j : Fin T, ropeNormSq (K j) ≤ R_k ^ 2) →
         0 ≤ R_k →
-        let p := softmaxVec (fun j => ropeInner (ropeApply θ m q) (ropeApply θ (n j) (K j)) / τ)
+        let p := softmaxVec (fun j => ropeInner_a05 (ropeApply_a05 θ m q) (ropeApply_a05 θ (n j) (K j)) / τ)
         let floor := (1 + ((T : ℝ) - 1) * Real.exp (2 * R_q * R_k / τ))⁻¹
         0 < floor ∧
         (∀ j : Fin T, floor ≤ p j) ∧
@@ -507,8 +507,8 @@ theorem rope_a05_witnesses :
        ropeBilinScore M (Real.pi / 2) 0 0 (1, 0) (1, 0)) ∧
     (∀ (m : ℝ) (n : Fin 2 → ℝ),
       let p := softmaxVec (fun j : Fin 2 =>
-        ropeInner (ropeApply (fun _ : Fin 1 => (1 : ℝ)) m (fun _ => (1, 0)))
-                  (ropeApply (fun _ : Fin 1 => (1 : ℝ)) (n j) (fun _ => if j = 0 then (1, 0) else (-1, 0))) / 1)
+        ropeInner_a05 (ropeApply_a05 (fun _ : Fin 1 => (1 : ℝ)) m (fun _ => (1, 0)))
+                  (ropeApply_a05 (fun _ : Fin 1 => (1 : ℝ)) (n j) (fun _ => if j = 0 then (1, 0) else (-1, 0))) / 1)
       (1 + Real.exp 2)⁻¹ ≤ p 0 ∧ (1 + Real.exp 2)⁻¹ ≤ p 1 ∧
       (1 + Real.exp 2)⁻¹ ≤ shannonEntropy p)
 
@@ -924,16 +924,16 @@ theorem gqa_intragroup_shared_kv_invariance {H G T F d_v : ℕ}
     (Q_rope : Fin H → Fin F → ℝ × ℝ) (K_rope : Fin G → Fin T → Fin F → ℝ × ℝ)
     (V : Fin G → Fin T → Fin d_v → ℝ) :
     (∀ (h : Fin H) (m t τ : ℝ) (n : Fin T → ℝ),
-      softmaxVec (fun j => ropeInner (ropeApply θ (m + t) (Q_rope h))
-        (ropeApply θ (n j + t) (K_rope (g h) j)) / τ) =
-      softmaxVec (fun j => ropeInner (ropeApply θ m (Q_rope h))
-        (ropeApply θ (n j) (K_rope (g h) j)) / τ)) ∧
+      softmaxVec (fun j => ropeInner_a05 (ropeApply_a05 θ (m + t) (Q_rope h))
+        (ropeApply_a05 θ (n j + t) (K_rope (g h) j)) / τ) =
+      softmaxVec (fun j => ropeInner_a05 (ropeApply_a05 θ m (Q_rope h))
+        (ropeApply_a05 θ (n j) (K_rope (g h) j)) / τ)) ∧
     (2 ≤ T → ∀ {τ R_q R_k : ℝ}, 0 < τ → 0 ≤ R_q → 0 ≤ R_k →
       ∀ (h : Fin H) (m : ℝ) (n : Fin T → ℝ),
         ropeNormSq (Q_rope h) ≤ R_q ^ 2 →
         (∀ j : Fin T, ropeNormSq (K_rope (g h) j) ≤ R_k ^ 2) →
-        let p := softmaxVec (fun j => ropeInner (ropeApply θ m (Q_rope h))
-          (ropeApply θ (n j) (K_rope (g h) j)) / τ)
+        let p := softmaxVec (fun j => ropeInner_a05 (ropeApply_a05 θ m (Q_rope h))
+          (ropeApply_a05 θ (n j) (K_rope (g h) j)) / τ)
         let floor := (1 + ((T : ℝ) - 1) * Real.exp (2 * R_q * R_k / τ))⁻¹
         0 < floor ∧ (∀ j : Fin T, floor ≤ p j) ∧ ((T : ℝ) - 1) * floor ≤ shannonEntropy p) ∧
     (∀ (h₁ h₂ : Fin H) (c : Fin G) (z₁ z₂ : Fin T → ℝ) (w : Fin d_v → ℝ),
