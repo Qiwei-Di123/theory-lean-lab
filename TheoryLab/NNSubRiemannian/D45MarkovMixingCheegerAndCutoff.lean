@@ -217,7 +217,8 @@ theorem reversible_dirichlet_and_l2_mixing :
     have hdir_nn : 0 ≤ dirichlet P π f := by
       unfold dirichlet
       refine mul_nonneg (by norm_num) (Finset.sum_nonneg fun x _ =>
-        Finset.sum_nonneg fun y _ => by positivity)
+        Finset.sum_nonneg fun y _ =>
+          mul_nonneg (mul_nonneg (hπnn x) (hPnn x y)) (sq_nonneg _))
     have hcontr := markovApply_l2_contr hπnn hPnn hrow hrev f
     have hdir_le : dirichlet P π f ≤ 2 * piInner π f f := by
       have hnn : 0 ≤ piInner π (fun x => f x + markovApply P f x)
@@ -239,8 +240,8 @@ theorem reversible_dirichlet_and_l2_mixing :
     have hπnn : ∀ x, 0 ≤ π x := fun x => (hπpos x).le
     have hLrow : ∀ x, ∑ y : S, lazyKernel P x y = 1 := fun x => by
       unfold lazyKernel
-      rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ,
-          ↓reduceIte, hrow x]; norm_num
+      rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_ite_eq, hrow x]
+      simp only [Finset.mem_univ, ↓reduceIte]; norm_num
     have hLrev : ∀ x y, π x * lazyKernel P x y = π y * lazyKernel P y x := fun x y => by
       unfold lazyKernel
       by_cases h : x = y
@@ -429,7 +430,7 @@ private lemma discrete_coarea {S : Type*} [Fintype S] (π : S → ℝ) (P : S �
       have himg_ne : (A.image g).Nonempty := hAne.image g
       set δ : ℝ := (A.image g).min' himg_ne
       obtain ⟨x₀, hx₀A, hx₀eq⟩ := Finset.mem_image.mp (Finset.min'_mem (A.image g) himg_ne)
-      have hδpos : 0 < δ := by rw [← hx₀eq]; exact (Finset.mem_filter.mp hx₀A).2
+      have hδpos : 0 < δ := by rw [hx₀eq.symm]; exact (Finset.mem_filter.mp hx₀A).2
       have hδle : ∀ x ∈ A, δ ≤ g x := fun x hx => Finset.min'_le _ _ (Finset.mem_image_of_mem g hx)
       have hA_eq : A = Finset.univ.filter (fun x => δ ≤ g x) := by
         ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
@@ -451,7 +452,7 @@ private lemma discrete_coarea {S : Type*} [Fintype S] (π : S → ℝ) (P : S �
         · intro heq
           have hmem : x₀ ∈ Finset.univ.filter (fun x => 0 < g' x) := by rw [heq]; exact hx₀A
           have hpos : 0 < g' x₀ := (Finset.mem_filter.mp hmem).2
-          simp [g', hx₀A, hx₀eq] at hpos
+          simp only [g', hx₀A, ↓reduceIte] at hpos; linarith [hx₀eq]
       have hcard_lt : (Finset.univ.filter (fun x => 0 < g' x)).card < k := by
         rw [← hcard]; exact Finset.card_lt_card hsub
       have hcut' : ∀ t : ℝ, 0 < t →
@@ -496,15 +497,24 @@ private lemma discrete_coarea {S : Type*} [Fintype S] (π : S → ℝ) (P : S �
         · simp [g', hx, hy]
         · have hy0 : g y = 0 := le_antisymm (not_lt.mp fun h => hy
             (Finset.mem_filter.mpr ⟨Finset.mem_univ y, h⟩)) (hgnn y)
-          simp only [g', hx, hy, ↓reduceIte, ne_eq, not_true_eq_false, not_false_eq_true,
-            sub_zero, mul_one, hy0, true_iff, not_false_eq_true]
-          rw [abs_of_nonneg (hgnn x), abs_of_nonneg (by linarith [hδle x hx])]; ring
+          have hne : (x ∈ A) ≠ (y ∈ A) := by simp [hx, hy]
+          rw [if_pos hne]; dsimp only [g']
+          rw [if_pos hx, if_neg hy, hy0, sub_zero, sub_zero, mul_one,
+              abs_of_nonneg (hgnn x), abs_of_nonneg (by linarith [hδle x hx])]; ring
         · have hx0 : g x = 0 := le_antisymm (not_lt.mp fun h => hx
             (Finset.mem_filter.mpr ⟨Finset.mem_univ x, h⟩)) (hgnn x)
-          simp only [g', hx, hy, ↓reduceIte, ne_eq, false_iff, not_true_eq_false,
-            zero_sub, mul_one, hx0, abs_neg, not_false_eq_true]
-          rw [abs_of_nonneg (hgnn y), abs_of_nonneg (by linarith [hδle y hy])]; ring
-        · simp [g', hx, hy]
+          have hne : (x ∈ A) ≠ (y ∈ A) := by simp [hx, hy]
+          rw [if_pos hne]; dsimp only [g']
+          rw [if_neg hx, if_pos hy, hx0, zero_sub, zero_sub, abs_neg, abs_neg, mul_one,
+              abs_of_nonneg (hgnn y), abs_of_nonneg (by linarith [hδle y hy])]; ring
+        · have heq : (x ∈ A) = (y ∈ A) := by simp [hx, hy]
+          rw [if_neg (not_not.mpr heq)]; dsimp only [g']
+          rw [if_neg hx, if_neg hy]
+          have hx0 : g x = 0 := le_antisymm (not_lt.mp fun h => hx
+            (Finset.mem_filter.mpr ⟨Finset.mem_univ x, h⟩)) (hgnn x)
+          have hy0 : g y = 0 := le_antisymm (not_lt.mp fun h => hy
+            (Finset.mem_filter.mpr ⟨Finset.mem_univ y, h⟩)) (hgnn y)
+          simp [hx0, hy0]
       have hcross : ∑ x : S, ∑ y : S, π x * P x y * (if (x ∈ A) ≠ (y ∈ A) then 1 else 0) =
           2 * cutFlow P π A := by
         have h1 : ∑ x : S, ∑ y : S, π x * P x y * (if (x ∈ A ∧ y ∉ A) then 1 else 0) =
@@ -578,7 +588,8 @@ private lemma finite_median_exists {S : Type*} [Fintype S] (π f : S → ℝ)
       · intro h; linarith
       · intro h; exact Finset.le_max' _ _ (Finset.mem_image_of_mem f (Finset.mem_filter.mpr ⟨Finset.mem_univ x, h⟩))
     have hm'T : m' ∈ T := Finset.mem_filter.mpr
-      ⟨Finset.mem_image_of_mem f (Finset.mem_univ x₁), by rw [hset]; exact hgt.le⟩
+      ⟨by rw [← hx₁eq]; exact Finset.mem_image_of_mem f (Finset.mem_univ x₁),
+        by rw [hset]; exact hgt.le⟩
     linarith [Finset.min'_le T m' hm'T]
   · have hsplit : setMass π (Finset.univ.filter (fun x => f x ≤ m)) +
         setMass π (Finset.univ.filter (fun x => m < f x)) = 1 := by
@@ -619,7 +630,7 @@ theorem cheeger_inequality_full :
       let ind : S → ℝ := fun x => if x ∈ A then 1 else 0
       have hmean : piMean π ind = setMass π A := by
         unfold piMean setMass
-        simp [ind, Finset.filter_mem_eq_inter]
+        simp [ind]
       have hvar : piVar π ind = setMass π A * (1 - setMass π A) := by
         unfold piVar; rw [hmean]
         rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun x => x ∈ A)]
@@ -672,7 +683,8 @@ theorem cheeger_inequality_full :
       rw [hvar, hdir] at hg
       have hhalf : (1 / 2 : ℝ) * setMass π A ≤ setMass π A * (1 - setMass π A) := by nlinarith
       have hcut_nn : 0 ≤ cutFlow P π A :=
-        Finset.sum_nonneg fun x _ => Finset.sum_nonneg fun y _ => by positivity
+        Finset.sum_nonneg fun x _ => Finset.sum_nonneg fun y _ =>
+          mul_nonneg (hπnn x) (hPnn x y)
       have h1 : γ * ((1 / 2 : ℝ) * setMass π A) ≤ cutFlow P π A := by
         by_cases hγnn : 0 ≤ γ
         · exact le_trans (mul_le_mul_of_nonneg_left hhalf hγnn) hg
@@ -691,7 +703,7 @@ theorem cheeger_inequality_full :
           let At := Finset.univ.filter (fun x => t ≤ h x ^ 2)
           by_cases hAt0 : setMass π At = 0
           · rw [hAt0, mul_zero]
-            exact Finset.sum_nonneg fun x _ => Finset.sum_nonneg fun y _ => by positivity
+            exact Finset.sum_nonneg fun x _ => Finset.sum_nonneg fun y _ => mul_nonneg (hπnn x) (hPnn x y)
           · have hpos : 0 < setMass π At := lt_of_le_of_ne
               (Finset.sum_nonneg fun x _ => hπnn x) (Ne.symm hAt0)
             have hAt_sub : At ⊆ Finset.univ.filter (fun x => 0 < h x) := fun x hx => by
@@ -764,8 +776,11 @@ theorem cheeger_inequality_full :
             rw [show π x * h x * h x = π x * h x ^ 2 by ring]; exact mul_nonneg (hπnn x) (sq_nonneg _)
         have hD_nn : 0 ≤ dirichlet P π h :=
           mul_nonneg (by norm_num) (Finset.sum_nonneg fun x _ =>
-            Finset.sum_nonneg fun y _ => by positivity)
-        have hsq_lo : (2 * Φ * piInner π h h) ^ 2 ≤ W ^ 2 := by nlinarith
+            Finset.sum_nonneg fun y _ =>
+              mul_nonneg (mul_nonneg (hπnn x) (hPnn x y)) (sq_nonneg _))
+        have hsq_lo : (2 * Φ * piInner π h h) ^ 2 ≤ W ^ 2 := by
+          have hnn : 0 ≤ 2 * Φ * piInner π h h := mul_nonneg (mul_nonneg (by norm_num) hΦnn) hI_nn
+          nlinarith
         have hW_hi : W ^ 2 ≤ 8 * dirichlet P π h * piInner π h h := by
           have hd2 : ∑ x : S, ∑ y : S, π x * P x y * (h x - h y) ^ 2 = 2 * dirichlet P π h := by
             unfold dirichlet; ring
@@ -782,12 +797,12 @@ theorem cheeger_inequality_full :
       have hgp_supp : setMass π (Finset.univ.filter (fun x => 0 < gp x)) ≤ 1 / 2 := by
         have hset : Finset.univ.filter (fun x => 0 < gp x) =
             Finset.univ.filter (fun x => m < f x) := by
-          ext x; simp [gp, lt_max_iff]
+          ext x; simp [gp]
         rw [hset]; exact hmR
       have hgn_supp : setMass π (Finset.univ.filter (fun x => 0 < gn x)) ≤ 1 / 2 := by
         have hset : Finset.univ.filter (fun x => 0 < gn x) =
             Finset.univ.filter (fun x => f x < m) := by
-          ext x; simp [gn, lt_max_iff]
+          ext x; simp [gn]
         rw [hset]; exact hmL
       have h1 := hhalf_cheeg gp (fun x => le_max_right _ _) hgp_supp
       have h2 := hhalf_cheeg gn (fun x => le_max_right _ _) hgn_supp
@@ -796,7 +811,6 @@ theorem cheeger_inequality_full :
           unfold piVar
           have hexp : ∑ x : S, π x * (f x - m) ^ 2 =
               piVar π f + (piMean π f - m) ^ 2 := by
-            unfold piVar piMean
             have : ∀ x : S, π x * (f x - m) ^ 2 =
                 π x * (f x - piMean π f) ^ 2 +
                 2 * (piMean π f - m) * (π x * (f x - piMean π f)) +
@@ -808,8 +822,8 @@ theorem cheeger_inequality_full :
                 rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
                 exact Finset.sum_congr rfl fun x _ => by ring]
               rw [hπsum, one_mul]; unfold piMean; ring
-            rw [hz]; ring
-          nlinarith [sq_nonneg (piMean π f - m)]
+            rw [hz]; unfold piVar; ring
+          unfold piVar at hexp; linarith [sq_nonneg (piMean π f - m)]
         have heq : ∑ x : S, π x * (f x - m) ^ 2 = piInner π gp gp + piInner π gn gn := by
           unfold piInner; rw [← Finset.sum_add_distrib]
           refine Finset.sum_congr rfl fun x _ => ?_
@@ -897,7 +911,7 @@ private lemma hammingDist_flipCoord {d : ℕ} (x : Fin d → Bool) (j : Fin d) :
     ext k; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
     by_cases h : k = j
     · subst h; simp
-    · simp [Function.update_of_ne h, h]
+    · simp [h]
   rw [hset, Finset.card_singleton]
 
 private lemma eq_flipCoord_of_dist_one {d : ℕ} {x y : Fin d → Bool} (h : hammingDist x y = 1) :
@@ -907,7 +921,7 @@ private lemma eq_flipCoord_of_dist_one {d : ℕ} {x y : Fin d → Bool} (h : ham
   · ext k
     by_cases hk : k = j
     · subst hk
-      have hne : x k ≠ y k := (Finset.mem_filter.mp (hj ▸ Finset.mem_singleton_self k)).2
+      have hne : x k ≠ y k := (Finset.mem_filter.mp (by rw [hj]; exact Finset.mem_singleton_self k)).2
       simp only [flipCoord, Function.update_self]
       cases h1 : x k <;> cases h2 : y k <;> simp_all
     · have hnot : k ∉ Finset.univ.filter (fun i => x i ≠ y i) := by rw [hj]; simp [hk]
@@ -932,7 +946,7 @@ private lemma walshSign_orth {d : ℕ} (S T : Fin d → Bool) :
   simp_rw [h1]
   rw [← Fintype.prod_sum (fun j b => if xor (S j) (T j) && b then (-1 : ℝ) else 1)]
   by_cases hST : S = T
-  · subst hST; simp [Fintype.sum_bool]
+  · subst hST; simp
   · simp only [hST, ↓reduceIte]
     obtain ⟨j₀, hj₀⟩ : ∃ j, S j ≠ T j := by
       by_contra hall; push_neg at hall; exact hST (funext hall)
@@ -983,8 +997,8 @@ private lemma cube_walsh_eig {d : ℕ} (hd : 1 ≤ d) (S x : Fin d → Bool) :
     by_cases hxy : x = y
     · subst hxy; simp [hammingDist]
     · by_cases hd1 : hammingDist x y = 1 <;> simp [hxy, hd1]
-  simp_rw [hsplit, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_eq, Finset.mem_univ,
-    ↓reduceIte, cube_sum_neighbors, walshSign_flipCoord, ← Finset.sum_mul]
+  simp_rw [hsplit, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_eq]
+  simp only [Finset.mem_univ, ↓reduceIte, cube_sum_neighbors, walshSign_flipCoord, ← Finset.sum_mul]
   have hsum_sign : ∑ j : Fin d, (if S j then (-1 : ℝ) else 1) =
       (d : ℝ) - 2 * (hammingWeight S : ℝ) := by
     have hpt : ∀ j : Fin d, (if S j then (-1 : ℝ) else 1) = 1 - 2 * (if S j = true then 1 else 0) :=
@@ -1102,12 +1116,12 @@ theorem hypercube_walsh_mixing_and_cutoff :
               Finset.prod_const_one, mul_one]
             exact Finset.prod_congr rfl fun j _ => by simp [Bool.and_comm]
         simp_rw [hswap]; exact walshSign_orth x (fun _ => false)
-      rw [horth]; split_ifs <;> field_simp
+      rw [horth]; split_ifs <;> simp [div_self (by positivity : (2 : ℝ) ^ d ≠ 0)]
     | succ m ih =>
       intro y
       rw [Function.iterate_succ_apply']
       unfold markovPush
-      simp_rw [← ih, cubeDist]
+      simp_rw [← ih]; unfold cubeDist
       calc ∑ x : Fin d → Bool,
               ((1 / (2 : ℝ) ^ d) * ∑ S : Fin d → Bool,
                 (1 - (hammingWeight S : ℝ) / (d : ℝ)) ^ m * walshSign S x) *
@@ -1153,7 +1167,7 @@ theorem hypercube_walsh_mixing_and_cutoff :
       rw [mul_div_cancel_left₀ _ (div_pos one_pos h2pos).ne']
       have h0 : c (fun _ => false) * walshSign (fun _ => false) x = 1 := by
         simp [c, hammingWeight, walshSign]
-      rw [← h0, ← Finset.sum_erase_add Finset.univ _ (Finset.mem_univ (fun _ : Fin d => false)),
+      rw [← Finset.sum_erase_add Finset.univ _ (Finset.mem_univ (fun _ : Fin d => false)), h0,
           add_sub_cancel_right]
       symm
       rw [← Finset.sum_erase_add Finset.univ _ (Finset.mem_univ (fun _ : Fin d => false))]
@@ -1172,7 +1186,6 @@ theorem hypercube_walsh_mixing_and_cutoff :
             refine Finset.sum_congr rfl fun S _ => ?_
             rw [Finset.sum_comm]
             refine Finset.sum_congr rfl fun T _ => ?_
-            rw [Finset.mul_sum]
             exact Finset.sum_congr rfl fun x _ => by ring
       _ = ∑ S : Fin d → Bool, (if S = (fun _ => false) then 0 else c S ^ 2) := by
             simp_rw [walshSign_orth]
@@ -1181,7 +1194,7 @@ theorem hypercube_walsh_mixing_and_cutoff :
             refine Finset.sum_congr rfl fun S _ => ?_
             by_cases hS : S = (fun _ => false)
             · simp [hS]
-            · simp only [hS, ↓reduceIte]; field_simp [h2pos.ne']; ring
+            · simp only [hS, ↓reduceIte]; field_simp [h2pos.ne']
       _ = ∑ S : Fin d → Bool,
             (if hammingWeight S = 0 then 0 else (1 - (hammingWeight S : ℝ) / (d : ℝ)) ^ (2 * t)) := by
             refine Finset.sum_congr rfl fun S _ => ?_
@@ -1194,7 +1207,7 @@ theorem hypercube_walsh_mixing_and_cutoff :
                   rw [Finset.card_eq_zero.mp h]; simp
                 cases hj : S j <;> simp_all
             by_cases hS : S = (fun _ => false)
-            · simp [hS, hiff.mp hS]
+            · simp [hS, hammingWeight]
             · have hne : hammingWeight S ≠ 0 := mt hiff.mpr hS
               simp only [hS, hne, ↓reduceIte, c, ← pow_mul]; ring_nf
       _ = ∑ k ∈ Finset.range (d + 1), (Nat.choose d k : ℝ) *
@@ -1218,7 +1231,9 @@ theorem hypercube_walsh_mixing_and_cutoff :
         have : ((k + 1 : ℕ) : ℝ) / (d : ℝ) ≤ 1 := (div_le_one hdpos).mpr (by exact_mod_cast hk_le)
         linarith
       have h1 : 1 - ((k + 1 : ℕ) : ℝ) / (d : ℝ) ≤ Real.exp (-((k + 1 : ℕ) : ℝ) / (d : ℝ)) := by
-        linarith [Real.add_one_le_exp (-((k + 1 : ℕ) : ℝ) / (d : ℝ))]
+        have he := Real.add_one_le_exp (-((k + 1 : ℕ) : ℝ) / (d : ℝ))
+        rw [show -((k + 1 : ℕ) : ℝ) / (d : ℝ) = -(((k + 1 : ℕ) : ℝ) / (d : ℝ)) by ring] at he ⊢
+        linarith
       refine mul_le_mul_of_nonneg_left ?_ (by positivity)
       calc (1 - ((k + 1 : ℕ) : ℝ) / (d : ℝ)) ^ (2 * t)
           ≤ (Real.exp (-((k + 1 : ℕ) : ℝ) / (d : ℝ))) ^ (2 * t) := pow_le_pow_left₀ hbase_nn h1 _
@@ -1241,10 +1256,11 @@ theorem hypercube_walsh_mixing_and_cutoff :
                 add_sub_cancel_right]
               exact Finset.sum_congr rfl fun k _ => by ring
         _ ≤ (Real.exp (Real.exp (-2 * (t : ℝ) / (d : ℝ)))) ^ d - 1 := by
-              have := pow_le_pow_left₀ (by positivity)
-                (Real.add_one_le_exp (Real.exp (-2 * (t : ℝ) / (d : ℝ)))) d
-              linarith [show Real.exp (-2 * (t : ℝ) / (d : ℝ)) + 1 =
-                1 + Real.exp (-2 * (t : ℝ) / (d : ℝ)) by ring]
+              have hbase : 1 + Real.exp (-2 * (t : ℝ) / (d : ℝ)) ≤
+                  Real.exp (Real.exp (-2 * (t : ℝ) / (d : ℝ))) := by
+                linarith [Real.add_one_le_exp (Real.exp (-2 * (t : ℝ) / (d : ℝ)))]
+              have := pow_le_pow_left₀ (by positivity) hbase d
+              linarith
         _ = Real.exp ((d : ℝ) * Real.exp (-2 * (t : ℝ) / (d : ℝ))) - 1 := by
               rw [← Real.exp_nat_mul]
     have hexp_arg : (d : ℝ) * Real.exp (-2 * (t : ℝ) / (d : ℝ)) ≤ Real.exp (-c) := by
@@ -1263,12 +1279,12 @@ theorem hypercube_walsh_mixing_and_cutoff :
     have htv_cs : 2 * tvDist (cubeDist d t) unif ≤ Real.sqrt (chiSq (cubeDist d t) unif) := by
       have h2tv : 2 * tvDist (cubeDist d t) unif =
           ∑ x : Fin d → Bool, (1 / (2 : ℝ) ^ d) * |cubeDist d t x / (1 / (2 : ℝ) ^ d) - 1| := by
-        unfold tvDist
+        unfold tvDist; dsimp only [unif]
         have heq : ∑ x : Fin d → Bool, |cubeDist d t x - 1 / (2 : ℝ) ^ d| =
             ∑ x : Fin d → Bool, (1 / (2 : ℝ) ^ d) * |cubeDist d t x / (1 / (2 : ℝ) ^ d) - 1| :=
           Finset.sum_congr rfl fun x _ => by
             rw [← abs_of_pos (div_pos one_pos h2pos), ← abs_mul]
-            congr 1; field_simp [h2pos.ne']
+            congr 1; rw [mul_sub, mul_div_cancel₀ _ (div_pos one_pos h2pos).ne', mul_one]
         rw [heq]; ring
       rw [h2tv]
       have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
@@ -1281,11 +1297,12 @@ theorem hypercube_walsh_mixing_and_cutoff :
         Finset.sum_congr rfl fun x _ => by rw [← mul_assoc, Real.mul_self_sqrt (by positivity)]
       have hR1 : ∑ _x : Fin d → Bool, Real.sqrt (1 / (2 : ℝ) ^ d) ^ 2 = 1 := by
         simp_rw [Real.sq_sqrt (by positivity : 0 ≤ 1 / (2 : ℝ) ^ d)]
-        simp [Fintype.card_fun]; field_simp [h2pos.ne']
+        simp
       have hR2 : ∑ x : Fin d → Bool,
           (Real.sqrt (1 / (2 : ℝ) ^ d) * |cubeDist d t x / (1 / (2 : ℝ) ^ d) - 1|) ^ 2 =
-          chiSq (cubeDist d t) unif :=
-        Finset.sum_congr rfl fun x _ => by rw [mul_pow, Real.sq_sqrt (by positivity), sq_abs]
+          chiSq (cubeDist d t) unif := by
+        unfold chiSq; dsimp only [unif]
+        exact Finset.sum_congr rfl fun x _ => by rw [mul_pow, Real.sq_sqrt (by positivity), sq_abs]
       rw [hL, hR1, hR2, one_mul] at hcs
       have hcnn : 0 ≤ chiSq (cubeDist d t) unif :=
         Finset.sum_nonneg fun x _ => mul_nonneg (by positivity) (sq_nonneg _)
@@ -1324,7 +1341,7 @@ theorem hypercube_walsh_mixing_and_cutoff :
           have := congrFun he i; simp [ej] at this; exact this
         rw [Finset.sum_eq_single j]
         · simp
-        · intro k _ hkj; simp [fun he => hkj (hinj he)]
+        · intro k _ hkj; rw [if_neg (fun he => hkj (hinj he))]
         · intro hj'; exact absurd (Finset.mem_univ j) hj'
       · simp only [h1, ↓reduceIte]
         refine Finset.sum_eq_zero fun j _ => ?_
@@ -1342,7 +1359,7 @@ theorem hypercube_walsh_mixing_and_cutoff :
       simp_rw [Finset.mul_sum, Finset.sum_mul]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun S _ => ?_
-      rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun x _ => by ring
+      exact Finset.sum_congr rfl fun x _ => by ring
     have hEZ : ∑ x : Fin d → Bool, cubeDist d t x * Z x = (d : ℝ) * (1 - 1 / (d : ℝ)) ^ t := by
       rw [hμ_exp]; simp_rw [hZ_orth]
       have : ∑ S : Fin d → Bool, (1 - (hammingWeight S : ℝ) / (d : ℝ)) ^ t *
@@ -1368,7 +1385,7 @@ theorem hypercube_walsh_mixing_and_cutoff :
           walshSign (ej i) x * walshSign (ej j) x =
             walshSign (fun k => xor (ej i k) (ej j k)) x := fun i j x => by
         unfold walshSign; rw [← Finset.prod_mul_distrib]
-        exact Finset.prod_congr rfl fun k _ => by cases ej i k <;> cases ej j k <;> cases x k <;> norm_num
+        exact Finset.prod_congr rfl fun k _ => by cases h1 : ej i k <;> cases h2 : ej j k <;> cases h3 : x k <;> norm_num
       have hZ2 : ∑ x : Fin d → Bool, walshSign S x * Z x ^ 2 =
           ∑ i : Fin d, ∑ j : Fin d,
             if S = (fun k => xor (ej i k) (ej j k)) then (2 : ℝ) ^ d else 0 := by
@@ -1425,9 +1442,27 @@ theorem hypercube_walsh_mixing_and_cutoff :
                 have := congrArg (k ∈ ·) hSab
                 simp [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton] at this
                 exact this
-              rcases hor with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-                by_cases hka : k = a <;> by_cases hkb : k = b <;>
-                cases hsk : S k <;> simp_all [ej]
+              rcases hor with ⟨hi, hj⟩ | ⟨hi, hj⟩ <;> rw [hi, hj]
+              · by_cases hka : k = a
+                · have hkb : k ≠ b := hka ▸ hab
+                  have hs : S k = true := hmem.mpr (Or.inl hka)
+                  simp [ej, hka, hkb, hs]
+                · by_cases hkb : k = b
+                  · have hs : S k = true := hmem.mpr (Or.inr hkb)
+                    simp [ej, hka, hkb, hs]
+                  · have hs : S k = false := Bool.eq_false_iff.mpr (fun ht => by
+                      rcases hmem.mp ht with h | h <;> contradiction)
+                    simp [ej, hka, hkb, hs]
+              · by_cases hka : k = a
+                · have hkb : k ≠ b := hka ▸ hab
+                  have hs : S k = true := hmem.mpr (Or.inl hka)
+                  simp [ej, hka, hkb, hs]
+                · by_cases hkb : k = b
+                  · have hs : S k = true := hmem.mpr (Or.inr hkb)
+                    simp [ej, hka, hkb, hs]
+                  · have hs : S k = false := Bool.eq_false_iff.mpr (fun ht => by
+                      rcases hmem.mp ht with h | h <;> contradiction)
+                    simp [ej, hka, hkb, hs]
           simp_rw [hpair]
           have hsum_ab : ∑ i : Fin d, ∑ j : Fin d,
               (if (i = a ∧ j = b) ∨ (i = b ∧ j = a) then (2 : ℝ) ^ d else 0) = 2 * (2 : ℝ) ^ d := by
@@ -1454,7 +1489,7 @@ theorem hypercube_walsh_mixing_and_cutoff :
             · apply h2; unfold hammingWeight
               have hset : Finset.univ.filter (fun k : Fin d => xor (ej i k) (ej j k) = true) =
                   {i, j} := by
-                ext k; by_cases h1 : k = i <;> by_cases h2' : k = j <;> simp_all [ej]
+                ext k; by_cases h1 : k = i <;> by_cases h2' : k = j <;> simp [ej, h1, h2']
               rw [hset, Finset.card_pair hij]
           simp [hne]
     have hEZ2 : ∑ x : Fin d → Bool, cubeDist d t x * Z x ^ 2 =
@@ -1475,7 +1510,7 @@ theorem hypercube_walsh_mixing_and_cutoff :
           (d : ℝ) * (2 : ℝ) ^ d + (Nat.choose d 2 : ℝ) * (1 - 2 / (d : ℝ)) ^ t * (2 * (2 : ℝ) ^ d) := by
         rw [← Finset.sum_erase_add _ _ (Finset.mem_range.mpr (by omega : 0 < d + 1)),
             ← Finset.sum_erase_add _ _ (Finset.mem_erase.mpr ⟨by omega, Finset.mem_range.mpr (by omega : 2 < d + 1)⟩)]
-        have hz : ∑ k ∈ (Finset.range (d + 1)).erase 0 |>.erase 2,
+        have hz : ∑ k ∈ ((Finset.range (d + 1)).erase 0).erase 2,
             (Nat.choose d k : ℝ) * ((1 - (k : ℝ) / (d : ℝ)) ^ t *
               (if k = 0 then (d : ℝ) * (2 : ℝ) ^ d
                else if k = 2 then 2 * (2 : ℝ) ^ d else 0)) = 0 :=
@@ -1496,7 +1531,7 @@ theorem hypercube_walsh_mixing_and_cutoff :
             | succ r => simp only [Nat.add_sub_cancel]; ring
         have hR : ((Nat.choose d 2 * 2 : ℕ) : ℝ) = ((d * (d - 1) : ℕ) : ℝ) := by exact_mod_cast h2 d
         rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_sub hd1] at hR; simpa using hR
-      field_simp [h2pos.ne']; linarith [mul_comm ((1 - 2 / (d : ℝ)) ^ t) ((d : ℝ) * ((d : ℝ) - 1))]
+      field_simp [h2pos.ne']; ring
     have hEunif_Z2 : ∑ x : Fin d → Bool, unif x * Z x ^ 2 = (d : ℝ) := by
       have h0 := hZ2_orth (fun _ => false)
       have hw0 : hammingWeight (fun _ : Fin d => false) = 0 := by simp [hammingWeight]
@@ -1554,9 +1589,11 @@ theorem hypercube_walsh_mixing_and_cutoff :
         calc (a / 2) ^ 2 * ∑ x ∈ E, unif x
             = ∑ x ∈ E, unif x * (a / 2) ^ 2 := by rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun x _ => by ring
           _ ≤ ∑ x ∈ E, unif x * Z x ^ 2 := Finset.sum_le_sum fun x hx =>
-                mul_le_mul_of_nonneg_left (by nlinarith [(Finset.mem_filter.mp hx).2]) (by positivity)
+                mul_le_mul_of_nonneg_left (by nlinarith [(Finset.mem_filter.mp hx).2])
+                  (by dsimp [unif]; positivity)
           _ ≤ ∑ x : Fin d → Bool, unif x * Z x ^ 2 :=
-                Finset.sum_le_univ_sum_of_nonneg fun x => mul_nonneg (by positivity) (sq_nonneg _)
+                Finset.sum_le_univ_sum_of_nonneg fun x =>
+                  mul_nonneg (by dsimp [unif]; positivity) (sq_nonneg _)
       rw [hEunif_Z2] at h1
       exact (le_div_iff₀ (sq_pos_of_pos ha_pos)).mpr (by linarith)
     have hμEc : ∑ x ∈ Eᶜ, cubeDist d t x ≤ 4 * (d : ℝ) / a ^ 2 := by
@@ -1586,7 +1623,7 @@ theorem hypercube_walsh_mixing_and_cutoff :
         · intro S _ hS; simp [hS]
         · intro hf; exact absurd (Finset.mem_univ _) hf
       have hπsum : ∑ x : Fin d → Bool, unif x = 1 := by
-        simp [unif, Fintype.card_fun]; field_simp [h2pos.ne']
+        simp [unif]
       have htv_E : (∑ x ∈ E, cubeDist d t x) - (∑ x ∈ E, unif x) ≤ tvDist (cubeDist d t) unif := by
         have h1 : ∑ x ∈ E, (cubeDist d t x - unif x) ≤ ∑ x ∈ E, |cubeDist d t x - unif x| :=
           Finset.sum_le_sum fun x _ => le_abs_self _
@@ -1612,7 +1649,7 @@ theorem hypercube_walsh_mixing_and_cutoff :
         rw [inv_inv, ← Real.exp_neg, show -(1 / ((d : ℝ) - 1)) = -1 / ((d : ℝ) - 1) by ring] at h3
         exact h3
       have hpow_lo : Real.exp (c - Real.log d) ≤ ((1 - 1 / (d : ℝ)) ^ t) ^ 2 := by
-        rw [← pow_mul, mul_comm t 2, pow_mul]
+        rw [← pow_mul, mul_comm t 2]
         calc Real.exp (c - Real.log d)
             ≤ Real.exp (((2 * t : ℕ) : ℝ) * (-1 / ((d : ℝ) - 1))) := by
                 apply Real.exp_le_exp.mpr
@@ -1638,7 +1675,7 @@ theorem hypercube_walsh_mixing_and_cutoff :
       linarith
     linarith
 
-/-! ### Part 4: Concrete Witnesses (Sharp `2`-State Cheeger, Bottleneck, `K_4` & `d = 2` Hypercube) -/
+/-! ### Part 4: Concrete Witnesses (Sharp `2`-State Cheeger, Bottleneck & `d = 2` Hypercube) -/
 
 /-- **Theorem 4 (`D-11`)**: Concrete witnesses verifying sharp attainment `γ = 2Φ` on a 2-state
 lazy chain, bottleneck sandwich `Φ²/2 ≤ γ ≤ 2Φ` (`ε = 1/100`), `d = 2` hypercube Walsh eigenvalues
@@ -1664,7 +1701,7 @@ theorem markov_cheeger_cutoff_d45_witness :
       markovApply (cubeLazyKernel 2) (walshSign (fun _ => true)) x = 0) := by
   refine ⟨⟨?_, ?_, by norm_num, by norm_num⟩, ⟨?_, by norm_num⟩, ?_, ?_⟩
   · intro f; unfold piVar piMean dirichlet; simp [Fin.sum_univ_two]; ring
-  · unfold cutFlow setMass; simp [show ({0} : Finset (Fin 2))ᶜ = {1} by decide]; norm_num
+  · simp only [cutFlow, setMass, show ({0} : Finset (Fin 2))ᶜ = {1} by decide, Finset.sum_singleton]; norm_num
   · intro f; unfold piVar piMean dirichlet; simp [Fin.sum_univ_two]; ring
   · have h := (hypercube_walsh_mixing_and_cutoff.2.1 2 4 (by norm_num)).2
     norm_num [Finset.sum_range_succ, Nat.choose] at h ⊢
@@ -1674,7 +1711,8 @@ theorem markov_cheeger_cutoff_d45_witness :
     refine ⟨?_, ?_, ?_⟩
     · simpa [hammingWeight] using h (fun _ => false) x
     · have hw : hammingWeight (![true, false] : Fin 2 → Bool) = 1 := by decide
-      simpa [hw] using h ![true, false] x
+      have hx := h ![true, false] x
+      rw [hw] at hx; norm_num at hx; exact hx
     · have hw : hammingWeight (fun _ : Fin 2 => true) = 2 := by simp [hammingWeight]
       simpa [hw] using h (fun _ => true) x
 
