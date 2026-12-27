@@ -6222,4 +6222,34 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 3 项范围边界；Welch 等角紧框架 `iff`、Basis Pursuit 任意维度证明与奇异 `Σ_XX` 秩-1 LEACE 全部零妥协证毕！**第 208 个 Lean 文件，开辟全新 `A-10` 前沿！下一步轮换开辟全新 `D-10` 前沿 `D44` [深度信号传播、混沌边缘、动力等距与 Lyapunov 指数]！**）。
 ---
 
+## 2026-12-27 · D44 验真卡片：【开辟全新 Level-2 前沿 `D-10` · **第 209 个 Lean 文件！**】深度信号传播、混沌边缘、`Θ(1/ℓ²)` ReLU 相关性坍缩、动力等距与 Logistic/Tent Lyapunov 指数
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理，0 `sorry`、0 错误、0 警告、0 info、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52177018745` / `commit b7835d2`，`3344/3344` jobs，`D44` 编译 **`15s`**，`TheoryLab` **`2.5s`**，`check_integrity.py` **209** 文件通过，全部 `1802` 条声明（`54998` 常量）核验干净，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D44EdgeOfChaosIsometryAndLyapunov.lean`
+
+### 一句话白话
+**继 `M-10`、`A-10` 之后开辟全新前沿 `D-10`（深度信号传播、混沌边缘与动力等距），一次在 Lean 4 内核里零警告锁死深网信号传播与一维混沌三大基石：**
+1. **混沌边缘方差三分法与 `Θ(1/ℓ²)` ReLU 相关性坍缩（`edge_of_chaos_variance_and_relu_correlation`）**：在 He/Kaiming 临界线 **`σ_w² = 2`** 处精确锁死 ReLU 方差三相（`< 2` 指数收缩至 `q* = σ_b²/(1 - σ_w²/2)`，`= 2` 保方差/线性漂移 `q₀ + ℓ σ_b²`，`> 2` 指数爆炸 `≥ (σ_w²/2)^ℓ q₀`）；用介值定理给出任意有界奇光滑激活（`tanh` 类）在 `σ_w² = 1` 两侧的普遍二分法；并精确刻画 Cho–Saul `ReLU` 相关性映射 `gReLU(θ) = (sin θ + (π - θ) cos θ)/π`（端点 `(1, 1/π, 0)`、导数、严格单调 `cos θ < gReLU(θ) < 1`），对比有偏指数坍缩 `(1 - r)^ℓ` 与临界点 **`σ_w² = 2, σ_b = 0`** 处的 **Hayou–Doucet–Rousseau (2019) 双边 `Θ(1/ℓ²)` 多项式慢坍缩**！
+2. **动力等距 vs. 指数奇异值发散与残差双边包络（`dynamical_isometry_orthogonal_vs_product`）**：对**任意维度 `d` 与任意深度 `L`** 的正交矩阵链 `W_k ∈ O(d)`，证明 **`J_Lᵀ J_L = I`** 且所有向量范数精确守恒（条件数 **`κ = 1`**），鲜明对比非正交对角连乘的指数条件数爆炸 **`κ = e^{2 L a}`**；并在**任意实赋范空间 `E`** 上证毕残差链雅可比双边算子包络 **`∏ (1 - α_k R) ‖v‖ ≤ ‖J_L v‖ ≤ ∏ (1 + α_k R) ‖v‖`**，严格量化 `α = c/√L`（`≤ e^{cR√L}`）与 `α = c/L`（深度无关 `[e^{-2cR}, e^{cR}]`）的差异！
+3. **Logistic 完整分岔、Ulam–von Neumann `r = 4` 混沌共轭与链式 Lyapunov 指数（`chaotic_maps_logistic_tent_and_lyapunov`）**：证毕 `0 < r ≤ 1` 全局灭绝（`≤ x₀/(1 + n x₀) → 0`）、`1 < r` 唯一正不动点 `x* = (r-1)/r` 在 `r = 3` 处的倍周期分岔（`|2 - r| < 1 ↔ r < 3`，`r = 3` 时导数 `= -1`）；精确证毕 **`r = 4`** 的 `n` 步解析混沌共轭 **`(logistic 4)^[n](sin²(π θ)) = sin²(2^n π θ)`** 及与帐篷映射（tent map）的拓扑共轭；并由一般 1D 链式法则证毕有限时间 Lyapunov 指数可加性，给出非临界帐篷映射 **`λ = log 2 > 0`**！
+
+### 成立前提（与透明边界 / 诚实审阅）
+- **明确假设与诚实范围边界（评 `MINOR_DIFF`）**：
+  1. 定理 1 的 `tanh` 类 IVT 不动点定理取闭区间 `[δ, σ_w² M²]`（严格不等式 `δ / σ_w² < V δ` 作为局部斜率条件显式传入，其实已自动排除左端点 `q* = δ`）；`Θ(1/ℓ²)` 证明先在 `(0, 1]` 严格证毕 Cho–Saul 单步不等式 `ε - 2 ε^{3/2} ≤ ε' ≤ ε - (1/5) ε^{3/2}`，再对任意落入 `(0, 1/16]` 且满足该递推的序列证毕双边 `Θ(1/ℓ²)` 界（未在定理 4c 内直接内联 `θ_{k+1} = arccos(gReLU θ_k)`）。
+  2. 定理 2 的对角连乘直接写在已取幂阵 `diag((e^a)^L, (e^{-a})^L)` 上，未单独展开高斯随机乘积对数方差 `L σ²` 定理。
+  3. 定理 3 的帐篷映射给出了单步 `log |deriv tent x| = log 2 > 0`（因为 `tent` 在 `x = 1/2` 不可导，未把不可导点排除条件合并进 `n` 步 `C¹` 链式定理）。
+
+### 极简具体例子（`chaos_isometry_d44_witness`）
+- **ReLU 方差三相（`q₀ = 1, ℓ = 4`）**：`σ_w² = 1 → 1/16`、`σ_w² = 2 → 1`、`σ_w² = 4 → 16`，临界偏置漂移 `σ_w² = 2, σ_b² = 1/2 → 3`；且 **`gReLU(π/2) = 1/π ∈ (0, 1)`**！
+- **正交 vs 非正交 3 层链**：3 层 `90°` 旋转 `R = [[0,-1],[1,0]]` 作用在 `(3, 4)` 上仍满足 **`‖J_3 v‖₂² = 25 = ‖v‖₂²`**（`κ = 1`），而 `diag(2, 1/2)^3` 条件数暴涨至 **`64`**！
+- **Logistic 三节点**：`r = 2` 超稳定不动点 `f'(1/2) = 0`、`r = 3` 倍周期分岔 `f'(2/3) = -1`、`r = 4` 精确混沌 **`(logistic 4)^[2](sin²(π/8)) = sin²(π/2) = 1`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D44EdgeOfChaosIsometryAndLyapunov.lean` **4 条公开主定理**，0 `sorry`、0 错误、**0 警告**、0 自定义公理）：
+  - `edge_of_chaos_variance_and_relu_correlation`、`dynamical_isometry_orthogonal_vs_product`、`chaotic_maps_logistic_tent_and_lyapunov`、`chaos_isometry_d44_witness`。
+- **Kernel 公理核查**：CI 全库 `1802` 条声明（`54998` 常量）及 `D44` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 3 项范围边界；**第 209 个 Lean 文件，零警告一次通过，开辟全新 `D-10` 前沿！下一步排队开辟 `O-10` 前沿 `O45` [在线凸优化、BTL/FTRL、AdaGrad-Norm 与 `Ω(√T)` 极小极大下界]！**）。
+---
+
+
 

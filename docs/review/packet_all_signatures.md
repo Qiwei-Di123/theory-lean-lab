@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `25924a0`, committed `2026-12-27 21:38:33 +0000`)
-- **Generated**: `2026-12-27 21:43 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 210 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `210` Lean files (`146,775` lines), **`1352`** public `theorem` declarations, **`453`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b7835d2`, committed `2026-12-27 21:52:48 +0000`)
+- **Generated**: `2026-12-27 21:57 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 209 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `209` Lean files (`145,969` lines), **`1348`** public `theorem` declarations, **`453`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=44 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
 
 ---
-## All 210 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 209 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -8394,7 +8394,7 @@ theorem mech_interp_a44_witness :
 
 ```
 
-## === Pillar `O` (45 modules) ===
+## === Pillar `O` (44 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -12336,87 +12336,6 @@ theorem saddle_localsgd_async_o44_witness :
 
 ```
 
-### `O45` — O45 (`O-10` | New Level-2 Frontier: Online Convex Optimization, FTRL & Universal Regret): — BTL/FTRL Master Lemma, `O(√T)` vs. `O(log T)` Dichotomy, Data-Adaptive AdaGrad-Norm, — a
-*File*: `TheoryLab/NNSubRiemannian/O45OnlineConvexOptFTRLAndAdaGrad.lean` (834 lines | 4 theorems, 0 lemmas, 2 defs)
-
-```lean
-theorem ftrl_be_the_leader_and_linear_regret :
-    (∀ {α : Type*} (K : Set α) (f : ℕ → α → ℝ) (w : ℕ → α),
-      (∀ t : ℕ, w (t + 1) ∈ K ∧ ∀ u ∈ K, ∑ s ∈ Finset.range (t + 1), f s (w (t + 1)) ≤
-          ∑ s ∈ Finset.range (t + 1), f s u) →
-      ∀ T : ℕ, 1 ≤ T →
-        ∑ t ∈ Finset.range T, f t (w (t + 1)) ≤ ∑ t ∈ Finset.range T, f t (w T)) ∧
-    (∀ {α : Type*} (K : Set α) (ψ : α → ℝ) (f : ℕ → α → ℝ) (w : ℕ → α),
-      (∀ x ∈ K, 0 ≤ ψ x) →
-      (∀ t : ℕ, w t ∈ K ∧ ∀ u ∈ K,
-        ψ (w t) + ∑ s ∈ Finset.range t, f s (w t) ≤ ψ u + ∑ s ∈ Finset.range t, f s u) →
-      ∀ (T : ℕ) (u : α), u ∈ K →
-        ∑ t ∈ Finset.range T, (f t (w t) - f t u) ≤
-          ψ u + ∑ t ∈ Finset.range T, (f t (w t) - f t (w (t + 1)))) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (w0 u : E) (g : ℕ → E) (η D G : ℝ) (T : ℕ),
-      0 < η → 0 ≤ D → 0 ≤ G → 0 < T →
-      ‖u - w0‖ ≤ D → (∀ t < T, ‖g t‖ ≤ G) →
-      let w : ℕ → E := fun t => w0 - η • ∑ s ∈ Finset.range t, g s
-      (∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ ≤
-        ‖u - w0‖ ^ 2 / (2 * η) + (η / 2) * ∑ t ∈ Finset.range T, ‖g t‖ ^ 2) ∧
-      (0 < G → η = D / (G * Real.sqrt (T : ℝ)) →
-        ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ ≤ D * G * Real.sqrt (T : ℝ))) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (w0 u : E) (y : ℕ → E) (μ R : ℝ) (T : ℕ),
-      0 ≤ μ → 0 ≤ R → 1 ≤ T →
-      ‖w0‖ ≤ R → (∀ t < T, ‖y t‖ ≤ R) →
-      let w : ℕ → E := fun t => if t = 0 then w0 else ((t : ℝ)⁻¹) • ∑ s ∈ Finset.range t, y s
-      ∑ t ∈ Finset.range T, ((μ / 2) * ‖w t - y t‖ ^ 2 - (μ / 2) * ‖u - y t‖ ^ 2) ≤
-        4 * μ * R ^ 2 * (1 + Real.log (T : ℝ)))
-
-theorem adagrad_norm_universal_regret_and_log_sum :
-    (∀ (a : ℕ → ℝ) (ε : ℝ) (T : ℕ), 0 < ε → (∀ t < T, 0 ≤ a t) →
-      let S : ℕ → ℝ := fun t => ε + ∑ k ∈ Finset.range (t + 1), a k
-      ∑ t ∈ Finset.range T, a t / Real.sqrt (S t) ≤
-        2 * (Real.sqrt (ε + ∑ k ∈ Finset.range T, a k) - Real.sqrt ε)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (proj : E → E) (w : ℕ → E) (u : E) (g : ℕ → E) (η ε D : ℝ) (T : ℕ),
-      0 < η → 0 < ε → 0 ≤ D → 1 ≤ T →
-      (∀ x : E, ‖proj x - u‖ ≤ ‖x - u‖) →
-      (∀ t < T, ‖w t - u‖ ≤ D) →
-      let S : ℕ → ℝ := fun t => ε + ∑ k ∈ Finset.range (t + 1), ‖g k‖ ^ 2
-      (∀ t < T, w (t + 1) = proj (w t - (η / Real.sqrt (S t)) • g t)) →
-      ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ ≤
-        (D ^ 2 / (2 * η) + η) * Real.sqrt (ε + ∑ k ∈ Finset.range T, ‖g k‖ ^ 2) - η * Real.sqrt ε) ∧
-    (∀ (a : ℕ → ℝ) (ε : ℝ) (T : ℕ), 0 < ε → (∀ t < T, 0 ≤ a t) →
-      ∑ t ∈ Finset.range T, a t / (ε + ∑ k ∈ Finset.range (t + 1), a k) ≤
-        Real.log ((ε + ∑ k ∈ Finset.range T, a k) / ε))
-
-theorem ftl_linear_failure_and_minimax_sqrt_lower_bound :
-    (∀ T : ℕ, 1 ≤ T →
-      let wFTL : ℕ → ℝ := fun t => if t = 0 then 0 else if 0 < ∑ s ∈ Finset.range t, altGrad s then -1 else 1
-      (∀ t : ℕ, |altGrad t| ≤ 1 ∧ |wFTL t| ≤ 1) ∧
-      (∑ t ∈ Finset.range T, altGrad t * (wFTL t - 0) = ((T - 1 : ℕ) : ℝ)) ∧
-      (∀ u : ℝ, |u| ≤ 1 →
-        let wFTRL : ℕ → ℝ := fun t => -(1 / Real.sqrt (T : ℝ)) * ∑ s ∈ Finset.range t, altGrad s
-        ∑ t ∈ Finset.range T, altGrad t * (wFTRL t - u) ≤ Real.sqrt (T : ℝ)) ∧
-      (4 ≤ T → Real.sqrt (T : ℝ) < ((T - 1 : ℕ) : ℝ))) ∧
-    (∀ (T : ℕ), 1 ≤ T →
-      ∀ (A : (Fin T → Bool) → Fin T → ℝ),
-      (∀ (t : Fin T) (g : Fin T → Bool), A (Function.update g t (!g t)) t = A g t) →
-      ∃ g : Fin T → Bool,
-        Real.sqrt ((T : ℝ) / 3) ≤
-          (∑ t : Fin T, radSign (g t) * A g t) + |∑ t : Fin T, radSign (g t)|)
-
-theorem oco_ftrl_adagrad_o45_witness :
-    (∑ t ∈ Finset.range 10, altGrad t * ((if t = 0 then (0 : ℝ) else if 0 < ∑ s ∈ Finset.range t, altGrad s then -1 else 1) - 0) = 9 ∧
-     Real.sqrt (10 : ℝ) < 4) ∧
-    (∀ T : ℕ, 1 ≤ T →
-      ∑ t ∈ Finset.range T, (if t = 0 then (1 : ℝ) else 0) /
-          Real.sqrt (1 + ∑ k ∈ Finset.range (t + 1), if k = 0 then (1 : ℝ) else 0) ≤
-        2 * (Real.sqrt 2 - 1)) ∧
-    (∀ (A : (Fin 12 → Bool) → Fin 12 → ℝ),
-      (∀ (t : Fin 12) (g : Fin 12 → Bool), A (Function.update g t (!g t)) t = A g t) →
-      ∃ g : Fin 12 → Bool, (2 : ℝ) ≤ (∑ t : Fin 12, radSign (g t) * A g t) + |∑ t : Fin 12, radSign (g t)|)
-
-```
-
 ## === Pillar `D` (44 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -16239,7 +16158,7 @@ theorem shift_calibration_d43_witness :
 ```
 
 ### `D44` — D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Chaos Variance & Two-Sided `Θ(1/ℓ²)` ReLU Correlation Collapse, — Dynami
-*File*: `TheoryLab/NNSubRiemannian/D44EdgeOfChaosIsometryAndLyapunov.lean` (890 lines | 4 theorems, 0 lemmas, 5 defs)
+*File*: `TheoryLab/NNSubRiemannian/D44EdgeOfChaosIsometryAndLyapunov.lean` (918 lines | 4 theorems, 0 lemmas, 5 defs)
 
 ```lean
 theorem edge_of_chaos_variance_and_relu_correlation :

@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "25924a0",
-  "commit_date": "2026-12-27 21:38:33 +0000",
-  "generated_at": "2026-12-27 21:43 UTC",
+  "commit_sha": "b7835d2",
+  "commit_date": "2026-12-27 21:52:48 +0000",
+  "generated_at": "2026-12-27 21:57 UTC",
   "integrity_passed": true,
-  "total_lean_files": 210,
-  "total_lines": 146775,
-  "total_theorems": 1352,
+  "total_lean_files": 209,
+  "total_lines": 145969,
+  "total_theorems": 1348,
   "total_lemmas": 453,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 44,
-    "O": 45,
+    "O": 44,
     "D": 44,
     "M": 44
   },
   "recent_modules": [
+    {
+      "id": "D44",
+      "title": "D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Chaos Variance & Two-Sided `Θ(1/ℓ²)` ReLU Correlation Collapse, — Dynami",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/D44EdgeOfChaosIsometryAndLyapunov.lean"
+    },
     {
       "id": "A44",
       "title": "A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bound & Superposition Phase Transition, Mutual-Coherence `ℓ₁` / SAE Reco",
@@ -71,26 +77,20 @@
       "title": "A42 (`A-6` | Level-2 Deepening): Dyck-1 / `a^n b^n` vs. Finite-State Automata, Associative Recall & `IP₂` Lindsey Communication Lower Bound, and Telgarsky ReLU Sawtooth Depth–Width",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/A42DyckAssociativeRecallIP2AndTelgarsky.lean"
-    },
-    {
-      "id": "M42",
-      "title": "M42 (`M-8` | Level-2 Deepening toward `✅ SOLID`: Mean-Field / Wasserstein Gradient Flow): — Entropic Optimal Transport & Sinkhorn Duality, 1D Gaussian `W₂` Displacement Convexity &",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/M42EntropicOTJKOLSIAndGronwall.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 84.6,
-      "est_tokens": 24316
+      "size_kb": 87.5,
+      "est_tokens": 25108
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 42.6,
-      "est_tokens": 11520
+      "size_kb": 41.4,
+      "est_tokens": 11191
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,8 +101,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 238.5,
-      "est_tokens": 64535
+      "size_kb": 233.4,
+      "est_tokens": 63200
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1185.9,
-      "est_tokens": 322898
+      "size_kb": 1180.8,
+      "est_tokens": 321563
     }
   }
 }

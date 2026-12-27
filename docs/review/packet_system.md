@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `25924a0`, committed `2026-12-27 21:38:33 +0000`)
-- **Generated**: `2026-12-27 21:43 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 210 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `210` Lean files (`146,775` lines), **`1352`** public `theorem` declarations, **`453`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b7835d2`, committed `2026-12-27 21:52:48 +0000`)
+- **Generated**: `2026-12-27 21:57 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 209 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `209` Lean files (`145,969` lines), **`1348`** public `theorem` declarations, **`453`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=44 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -160,6 +160,8 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`M-9`** | `M` | Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws | 🟡 PROTOTYPE | `M39, M43` — exact Best-of-`N` exponential lower bound `N ≥ (1 - η) p^{-H}` & log-factor bound vs oracle PRM quasi-linear `B H = O((H/p) log(H/η))`, exact equal-budget pointwise dominance (`prmSuccess ≥ bonSuccess`, strict for `H, B ≥ 2`), noisy PRM horizon ceiling `qStep^H` & attainment transition, CoT 2-state error vs self-correction exact closed form / oscillation / `β > α` majority phase transition, binary noisy-verifier Best-of-`N` precision cancellation & monotonicity trichotomy + 3-type Goodhart rise-then-collapse `(1-ε)^N - (1-q-ε)^N → 0`, general finite-state Doeblin Markov KL contraction `(1 - a)^T → 0`, and 1D Gaussian VP DDPM forward KL contraction `(1 - β)^T → 0`; AND `M43` (203rd file, **0 warnings**!) exact odd-sample `(2m+1)` Condorcet majority-vote symmetry, 1-step recurrence `C(2m+1,m) p^{m+1}(1-p)^{m+1}(1-2p)`, sharp `p = 1/2` phase transition & Chernoff decay `(1-p)(4p(1-p))^m → 0`, Galton–Watson `B`-branch reasoning-tree subcritical `(Bp)^H → 0` / critical `≤ 4/(H+4)` / supercritical `q* < 1` & `B = 2` closed-form survival `≥ (2p-1)/p²`, UCB1 separation + `O(log T)` + gap-free `O(√(KT log T))` vs linear `Ω(T)` uniform + PUCT equal-`Q` equilibrium, `d`-D isotropic Gaussian reverse-diffusion score-error KL `h ‖s*-ŝ‖₂²` + `d`-D diagonal VP-DDPM prior decay (reusing `M39.gaussKL`), and normed-space synchronous-coupling `W₂` contraction (`ρ < 1`) vs drift (`ρ > 1`). Gap: correlated/non-i.i.d. reasoning trees, `MeasureTheory` stochastic UCB1 Hoeffding union bounds, and continuous-time Itô Girsanov integrals for non-Gaussian reverse diffusion. |
 | **`M-10`** | `M` | Algorithmic Statistical Learning Theory (PAC-Bayes, Rademacher & Conformal) | 🟡 PROTOTYPE | `M44` (207th Lean file!) — exact finite-alphabet Donsker–Varadhan variational inequality (allowing boundary zeros `Q k = 0`) & unique Gibbs maximizer `Q* ∝ P e^f`, Catoni/McAllester PAC-Bayes generalization bound with exact optimal `λ* = √(8(KL+log(1/δ))/n)` yielding `√((KL+log(1/δ))/(2n))`, exact `d`-D isotropic Gaussian PAC-Bayes KL nonnegativity & uniqueness (`μ = 0 ∧ (d = 0 ∨ σ = σ₀)`), full inductive-peeling finite-sample Ledoux–Talagrand Rademacher Contraction Lemma (all `n`, finite nonempty `S`, `L`-Lipschitz `φ`) + exact `ℓ₂`-ball linear-predictor bound `(B/n) √(∑‖x_i‖₂²)`, exact `(n+1)!` permutation-uniformity (`Equiv.Perm`), and distribution-free split conformal prediction coverage (`≥ k/(n+1) ≥ 1-α` for arbitrary ties, exact `= k/(n+1) < 1-α+1/(n+1)` for distinct scores, constant-score tie counterexample). Gap: `MeasureTheory` product-space Hoeffding-MGF & McDiarmid bounded-differences concentration, covering-number / Dudley entropy integrals, and adaptive/weighted conformal prediction under shift. |
 | **`A-10`** | `A` | Mechanistic Interpretability, Superposition & Concept Erasure (`SAE` / `LEACE`) | 🟡 PROTOTYPE | `A44` (208th Lean file!) — exact Welch sum-of-squares identity & tight-frame `iff` (`C = (m/d) I_d`), mutual coherence Welch bound `μ ≥ √((m-d)/(d(m-1)))` `iff` ETF, zero-loss `1`-sparse superposition for nonpositive-interference frames (`simplexVec d` & `2d` antipodal `±e_r`), exact Elhage et al. (2022) Mercedes-Benz `Bernoulli(p)` phase transition at `p_c = (√33-3)/6`, Donoho–Elad spark lower bound & exact Basis Pursuit `ℓ₁` uniqueness under `(2s-1)μ < 1`, 1-step ReLU SAE support recovery / shrinkage-bias vs JumpReLU exactness, exact rank-1 LEACE oblique concept erasure (even for singular PSD `Σ_XX`, Pythagorean optimality `iff Σ_XX(v-v*) = 0`, linear guardedness `MSE ≥ Var(y)`), and exact linear residual-stream DLA / subset activation patching. Gap: multi-class `k`-concept LEACE, RIP/convex-duality `s = O(d/log m)` compressed sensing, nonlinear multi-layer activation patching & feature-splitting SAE training dynamics. |
+| **`D-10`** | `D` | Deep Signal Propagation, Edge of Chaos & Dynamical Isometry | 🟡 PROTOTYPE | `D44` (209th Lean file, **0 warnings**!) — exact ReLU variance 3-way phase transition at He `σ_w² = 2`, general bounded odd-smooth (`tanh`-like) IVT variance dichotomy, exact Cho–Saul arc-cosine `ReLU` correlation map `gReLU θ = (sin θ + (π - θ) cos θ)/π` (endpoints, derivative, strict alignment), biased exponential collapse `(1-r)^ℓ` vs. two-sided Hayou–Doucet–Rousseau (2019) `Θ(1/ℓ²)` polynomial correlation rate at `σ_w² = 2, σ_b = 0`, arbitrary-`(d, L)` orthogonal chain dynamical isometry `Jᵀ J = 1` (`κ = 1`) vs. diagonal product `κ = e^{2 L a}`, normed-space two-sided residual Jacobian envelope (`α = c/√L` vs. `α = c/L`), complete logistic map bifurcation (`r ≤ 1` extinction, `1 < r < 3` stability, `r = 3` period-doubling), exact Ulam–von Neumann `r = 4` chaos & tent-map conjugacies, and general 1D chain-rule additive finite-time Lyapunov exponent (`λ = log 2 > 0` for tent). Gap: infinite-width Gaussian mean-field kernel propagation integrals, random orthogonal/Haar singular-value S-transform laws, and multi-dimensional Oseledets Lyapunov spectra. |
+
 
 
 ---
@@ -247,7 +249,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A43`** (4 thms): A43 (`A-9` | Level-2 Deepening): Contractive DEQ Parameter Sensitivity, — Anchored vs. Collapsing Looped Atten…
 - **`A44`** (4 thms): A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bo…
 
-### Pillar 3 (`O`) — Optimizers & Large-Step Stability (45 modules)
+### Pillar 3 (`O`) — Optimizers & Large-Step Stability (44 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -292,7 +294,6 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O42`** (4 thms): O42 (`O-7` | Level-2 Deepening toward `SOLID`: Second-Order, Natural Gradient, K-FAC & Spectral — Precondition…
 - **`O43`** (4 thms): O43 (`O-6` | Level-2 Deepening): Euler–Maruyama OU Variance Bias, Double-Well Kramers/Metropolis — Detailed-Ba…
 - **`O44`** (4 thms): O44 (`O-9` | Level-2 Deepening toward `✅ SOLID`): Hessian-Lipschitz Coupled Saddle Escape, — Heterogeneous Non…
-- **`O45`** (4 thms): O45 (`O-10` | New Level-2 Frontier: Online Convex Optimization, FTRL & Universal Regret): — BTL/FTRL Master Le…
 
 ### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (44 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -389,6 +390,111 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D44` — D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Chaos Variance & Two-Sided `Θ(1/ℓ²)` ReLU Correlation Collapse, — Dynami
+*File*: `TheoryLab/NNSubRiemannian/D44EdgeOfChaosIsometryAndLyapunov.lean` (918 lines | 4 theorems, 0 lemmas, 5 defs)
+
+```lean
+theorem edge_of_chaos_variance_and_relu_correlation :
+    (∀ (sw2 sb2 q0 : ℝ), 0 ≤ sw2 → 0 ≤ sb2 → 0 ≤ q0 →
+      let q := fun ℓ : ℕ => (reluVarStep sw2 sb2)^[ℓ] q0
+      (sw2 < 2 →
+        let qStar := sb2 / (1 - sw2 / 2)
+        reluVarStep sw2 sb2 qStar = qStar ∧
+        (∀ ℓ : ℕ, q ℓ - qStar = (sw2 / 2) ^ ℓ * (q0 - qStar)) ∧
+        Tendsto q atTop (𝓝 qStar)) ∧
+      (sw2 = 2 →
+        (∀ ℓ : ℕ, q ℓ = q0 + (ℓ : ℝ) * sb2) ∧
+        (sb2 = 0 → ∀ ℓ : ℕ, q ℓ = q0)) ∧
+      (2 < sw2 → ∀ ℓ : ℕ, (sw2 / 2) ^ ℓ * q0 ≤ q ℓ)) ∧
+    (∀ (V : ℝ → ℝ) (sw2 M2 : ℝ),
+      0 ≤ sw2 → 0 < M2 → ContinuousOn V (Set.Ici 0) → V 0 = 0 →
+      (∀ q : ℝ, 0 ≤ q → 0 ≤ V q ∧ V q ≤ q ∧ V q ≤ M2) →
+      (sw2 < 1 → ∀ (q0 : ℝ), 0 ≤ q0 → ∀ ℓ : ℕ,
+        (fun q => sw2 * V q)^[ℓ] q0 ≤ sw2 ^ ℓ * q0) ∧
+      (1 < sw2 → ∀ δ : ℝ, 0 < δ → δ / sw2 < V δ →
+        ∃ qStar ∈ Set.Icc δ (sw2 * M2), sw2 * V qStar = qStar)) ∧
+    (gReLU 0 = 1 ∧ gReLU (Real.pi / 2) = 1 / Real.pi ∧ gReLU Real.pi = 0 ∧
+     (∀ θ : ℝ, HasDerivAt gReLU (-(Real.pi - θ) * Real.sin θ / Real.pi) θ) ∧
+     (∀ θ : ℝ, 0 < θ → θ < Real.pi → Real.cos θ < gReLU θ ∧ gReLU θ < 1)) ∧
+    ((∀ (r c0 : ℝ), 0 ≤ r → r ≤ 1 → ∀ ℓ : ℕ,
+        1 - (fun c => (1 - r) * c + r)^[ℓ] c0 = (1 - r) ^ ℓ * (1 - c0)) ∧
+     (∀ (θ : ℝ), 0 < θ → θ ≤ 1 →
+        let ε := 1 - Real.cos θ
+        let ε' := 1 - gReLU θ
+        ε - 2 * ε ^ ((3 : ℝ) / 2) ≤ ε' ∧ ε' ≤ ε - (1 / 5) * ε ^ ((3 : ℝ) / 2)) ∧
+     (∀ (ε : ℕ → ℝ), (∀ k, 0 < ε k ∧ ε k ≤ 1 / 16) →
+        (∀ k, ε k - 2 * (ε k) ^ ((3 : ℝ) / 2) ≤ ε (k + 1) ∧
+              ε (k + 1) ≤ ε k - (1 / 5) * (ε k) ^ ((3 : ℝ) / 2)) →
+        ∀ ℓ : ℕ,
+          1 / (1 / Real.sqrt (ε 0) + 2 * (ℓ : ℝ)) ^ 2 ≤ ε ℓ ∧
+          ε ℓ ≤ 1 / (1 / Real.sqrt (ε 0) + (1 / 10) * (ℓ : ℝ)) ^ 2))
+
+theorem dynamical_isometry_orthogonal_vs_product :
+    (∀ (d : ℕ) (Ws : List (Matrix (Fin d) (Fin d) ℝ)),
+      (∀ W ∈ Ws, W.transpose * W = 1) →
+      let J := matProd Ws
+      J.transpose * J = 1 ∧
+      ∀ v : Fin d → ℝ, ∑ i : Fin d, (J.mulVec v i) ^ 2 = ∑ i : Fin d, (v i) ^ 2) ∧
+    (∀ (L : ℕ) (a : ℝ), 0 ≤ a →
+      let J := Matrix.diagonal ![(Real.exp a) ^ L, (Real.exp (-a)) ^ L]
+      J.mulVec ![1, 0] = ![Real.exp ((L : ℝ) * a), 0] ∧
+      J.mulVec ![0, 1] = ![0, Real.exp (-(L : ℝ) * a)] ∧
+      Real.exp ((L : ℝ) * a) / Real.exp (-(L : ℝ) * a) = Real.exp (2 * (L : ℝ) * a)) ∧
+    (∀ (E : Type*) [SeminormedAddCommGroup E] [NormedSpace ℝ E]
+      (B : ℕ → E →L[ℝ] E) (α : ℕ → ℝ) (R : ℝ) (L : ℕ) (v : E),
+      0 ≤ R → (∀ k < L, ‖B k‖ ≤ R) → (∀ k < L, 0 ≤ α k ∧ α k * R ≤ 1) →
+      let J := (List.range L).foldl (fun T k => (ContinuousLinearMap.id ℝ E + α k • B k).comp T)
+        (ContinuousLinearMap.id ℝ E)
+      (∏ k ∈ Finset.range L, (1 - α k * R)) * ‖v‖ ≤ ‖J v‖ ∧
+      ‖J v‖ ≤ (∏ k ∈ Finset.range L, (1 + α k * R)) * ‖v‖) ∧
+    (∀ (c R : ℝ) (L : ℕ), 0 ≤ c → 0 ≤ R → 1 ≤ L →
+      (1 + c * R / Real.sqrt (L : ℝ)) ^ L ≤ Real.exp (c * R * Real.sqrt (L : ℝ)) ∧
+      (1 + c * R / (L : ℝ)) ^ L ≤ Real.exp (c * R) ∧
+      (2 * c * R ≤ (L : ℝ) → Real.exp (-2 * c * R) ≤ (1 - c * R / (L : ℝ)) ^ L))
+
+theorem chaotic_maps_logistic_tent_and_lyapunov :
+    (∀ (r x0 : ℝ), 0 < r → r ≤ 1 → 0 ≤ x0 → x0 ≤ 1 →
+      (∀ n : ℕ, 0 ≤ (logistic r)^[n] x0 ∧ (logistic r)^[n] x0 ≤ x0 / (1 + (n : ℝ) * x0)) ∧
+      Tendsto (fun n : ℕ => (logistic r)^[n] x0) atTop (𝓝 0)) ∧
+    (∀ r : ℝ, 1 < r →
+      let xStar := (r - 1) / r
+      0 < xStar ∧ xStar < 1 ∧
+      logistic r xStar = xStar ∧
+      HasDerivAt (logistic r) (2 - r) xStar ∧
+      (|2 - r| < 1 ↔ r < 3) ∧
+      (r = 3 → deriv (logistic r) xStar = -1) ∧
+      (3 < r → 1 < |deriv (logistic r) xStar|)) ∧
+    ((∀ (θ : ℝ) (n : ℕ),
+        (logistic 4)^[n] (Real.sin (Real.pi * θ) ^ 2) = Real.sin ((2 : ℝ) ^ n * Real.pi * θ) ^ 2) ∧
+     (∀ x : ℝ, 0 ≤ x → x ≤ 1 →
+        logistic 4 (Real.sin (Real.pi * x / 2) ^ 2) = Real.sin (Real.pi * tent x / 2) ^ 2)) ∧
+    ((∀ (f f' : ℝ → ℝ) (n : ℕ) (x0 : ℝ), 0 < n →
+        (∀ x : ℝ, HasDerivAt f (f' x) x) →
+        (∀ k < n, f' (f^[k] x0) ≠ 0) →
+        HasDerivAt (f^[n]) (∏ k ∈ Finset.range n, f' (f^[k] x0)) x0 ∧
+        Real.log |deriv (f^[n]) x0| / (n : ℝ) =
+          (∑ k ∈ Finset.range n, Real.log |f' (f^[k] x0)|) / (n : ℝ)) ∧
+     (∀ x : ℝ, x ≠ 1 / 2 →
+        HasDerivAt tent (if x < 1 / 2 then 2 else -2) x ∧
+        Real.log |deriv tent x| = Real.log 2 ∧ 0 < Real.log 2))
+
+theorem chaos_isometry_d44_witness :
+    ((reluVarStep 1 0)^[4] 1 = 1 / 16 ∧
+     (reluVarStep 2 0)^[4] 1 = 1 ∧
+     (reluVarStep 4 0)^[4] 1 = 16 ∧
+     (reluVarStep 2 (1 / 2))^[4] 1 = 3) ∧
+    (0 < gReLU (Real.pi / 2) ∧ gReLU (Real.pi / 2) = 1 / Real.pi ∧ gReLU (Real.pi / 2) < 1) ∧
+    ((let R : Matrix (Fin 2) (Fin 2) ℝ := ![![0, -1], ![1, 0]]
+      let J := matProd [R, R, R]
+      ∑ i : Fin 2, (J.mulVec ![3, 4] i) ^ 2 = 25) ∧
+     (let D : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2 ^ 3, (2⁻¹ : ℝ) ^ 3]
+      D.mulVec ![1, 0] 0 / D.mulVec ![0, 1] 1 = 64)) ∧
+    (deriv (logistic 2) (1 / 2) = 0 ∧
+     deriv (logistic 3) (2 / 3) = -1 ∧
+     (logistic 4)^[2] (Real.sin (Real.pi / 8) ^ 2) = 1)
+
+```
 
 ### `A44` — A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bound & Superposition Phase Transition, Mutual-Coherence `ℓ₁` / SAE Reco
 *File*: `TheoryLab/NNSubRiemannian/A44SuperpositionSAERecoveryAndLEACE.lean` (1201 lines | 4 theorems, 0 lemmas, 15 defs)
@@ -521,73 +627,5 @@ theorem mech_interp_a44_witness :
      (∀ r : Fin 2, covXy (fun t => rank1Erase c vOrth (X t)) y r = 0) ∧
      avgDistSq X c vStar = 2 ∧
      avgDistSq X c vOrth = 5 / 2)
-
-```
-
-### `M44` — M44 (`M-10` | New Level-2 Frontier: Algorithmic Statistical Learning Theory): — PAC-Bayes Donsker–Varadhan / Gaussian Generalization, Exact Ledoux–Talagrand — Rademacher Contractio
-*File*: `TheoryLab/NNSubRiemannian/M44PACBayesRademacherAndConformalPrediction.lean` (842 lines | 4 theorems, 1 lemmas, 4 defs)
-
-```lean
-theorem pac_bayes_donsker_varadhan_and_mcallester :
-    (∀ (K : ℕ) (hK : 0 < K) (P Q f : Fin K → ℝ),
-      (∀ k, 0 < P k) → ∑ k : Fin K, P k = 1 →
-      (∀ k, 0 ≤ Q k) → ∑ k : Fin K, Q k = 1 →
-      let Z := ∑ k : Fin K, P k * Real.exp (f k)
-      let Qstar := fun k : Fin K => P k * Real.exp (f k) / Z
-      0 < Z ∧
-      (∑ k : Fin K, Q k * f k) - klFin Q P = Real.log Z - klFin Q Qstar ∧
-      (∑ k : Fin K, Q k * f k) - klFin Q P ≤ Real.log Z ∧
-      ((∑ k : Fin K, Q k * f k) - klFin Q P = Real.log Z ↔ Q = Qstar)) ∧
-    (∀ (K : ℕ) (hK : 0 < K) (P Q R Rhat : Fin K → ℝ) (n lam δ : ℝ),
-      (∀ k, 0 < P k) → ∑ k : Fin K, P k = 1 →
-      (∀ k, 0 ≤ Q k) → ∑ k : Fin K, Q k = 1 →
-      0 < n → 0 < lam → 0 < δ → δ ≤ 1 →
-      (∑ k : Fin K, P k * Real.exp (n * lam * (R k - Rhat k))) ≤ Real.exp (n * lam ^ 2 / 8) / δ →
-      ∑ k : Fin K, Q k * R k ≤ ∑ k : Fin K, Q k * Rhat k +
-        (klFin Q P + Real.log (1 / δ)) / (n * lam) + lam / 8) ∧
-    (∀ (K : ℕ) (hK : 0 < K) (P Q R Rhat : Fin K → ℝ) (n δ : ℝ),
-      (∀ k, 0 < P k) → ∑ k : Fin K, P k = 1 →
-      (∀ k, 0 ≤ Q k) → ∑ k : Fin K, Q k = 1 →
-      0 < n → 0 < δ → δ < 1 →
-      (∀ lam : ℝ, 0 < lam →
-        ∑ k : Fin K, P k * Real.exp (n * lam * (R k - Rhat k)) ≤ Real.exp (n * lam ^ 2 / 8) / δ) →
-      ∑ k : Fin K, Q k * R k ≤ ∑ k : Fin K, Q k * Rhat k +
-        Real.sqrt ((klFin Q P + Real.log (1 / δ)) / (2 * n))) ∧
-    (∀ (d : ℕ) (μ : Fin d → ℝ) (σ σ0 : ℝ), 0 < σ → 0 < σ0 →
-      0 ≤ gaussKLd μ σ σ0 ∧ (gaussKLd μ σ σ0 = 0 ↔ (∀ i : Fin d, μ i = 0) ∧ (d = 0 ∨ σ = σ0)))
-
-theorem rademacher_talagrand_contraction_and_linear_ball :
-    (∀ (n : ℕ) (S : Finset (Fin n → ℝ)) (hS : S.Nonempty) (φ : ℝ → ℝ) (L : ℝ),
-      0 ≤ L → (∀ x y : ℝ, |φ x - φ y| ≤ L * |x - y|) →
-      empRad (S.image (fun f i => φ (f i))) (hS.image _) ≤ L * empRad S hS) ∧
-    (∀ (n d : ℕ) (W : Finset (Fin d → ℝ)) (hW : W.Nonempty) (x : Fin n → Fin d → ℝ) (B : ℝ),
-      0 ≤ B → (∀ w ∈ W, ∑ j : Fin d, (w j) ^ 2 ≤ B ^ 2) →
-      empRad (W.image (fun w i => ∑ j : Fin d, w j * x i j)) (hW.image _) ≤
-        (B / (n : ℝ)) * Real.sqrt (∑ i : Fin n, ∑ j : Fin d, (x i j) ^ 2))
-
-theorem split_conformal_prediction_exact_coverage {n : ℕ} (hn : 0 < n)
-    (a : Fin (n + 1) → ℝ) (hmono : Monotone a) (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1)
-    (hk_le : Nat.ceil (((n + 1 : ℕ) : ℝ) * (1 - α)) ≤ n) :
-    let k : ℕ := Nat.ceil (((n + 1 : ℕ) : ℝ) * (1 - α))
-    let qHat := fun j : Fin (n + 1) => a (j.succAbove ⟨k - 1, by omega⟩)
-    (1 ≤ k ∧ k ≤ n) ∧
-    (1 - α ≤ (k : ℝ) / ((n + 1 : ℕ) : ℝ)) ∧
-    ((k : ℝ) / ((n + 1 : ℕ) : ℝ) < 1 - α + 1 / ((n + 1 : ℕ) : ℝ)) ∧
-    (∀ j : Fin (n + 1), j.val < k → a j ≤ qHat j) ∧
-    (1 - α ≤ (∑ j : Fin (n + 1), if a j ≤ qHat j then (1 : ℝ) else 0) / ((n + 1 : ℕ) : ℝ)) ∧
-    (StrictMono a →
-      (∀ j : Fin (n + 1), a j ≤ qHat j ↔ j.val < k) ∧
-      (∑ j : Fin (n + 1), if a j ≤ qHat j then (1 : ℝ) else 0) / ((n + 1 : ℕ) : ℝ) =
-        (k : ℝ) / ((n + 1 : ℕ) : ℝ) ∧
-      (∑ j : Fin (n + 1), if a j ≤ qHat j then (1 : ℝ) else 0) / ((n + 1 : ℕ) : ℝ) <
-        1 - α + 1 / ((n + 1 : ℕ) : ℝ))
-
-theorem pacbayes_rademacher_conformal_m44_witness :
-    (let P : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-     let f : Fin 2 → ℝ := ![Real.log 3, 0]
-     let Qstar : Fin 2 → ℝ := ![3 / 4, 1 / 4]
-     ∑ k : Fin 2, P k * Real.exp (f k) = 2 ∧
-     (∑ k : Fin 2, Qstar k * f k) - klFin Qstar P = Real.log 2) ∧
-    gaussKLd (d
 
 ```

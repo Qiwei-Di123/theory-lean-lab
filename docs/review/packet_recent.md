@@ -20,14 +20,121 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `25924a0`, committed `2026-12-27 21:38:33 +0000`)
-- **Generated**: `2026-12-27 21:43 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 210 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `210` Lean files (`146,775` lines), **`1352`** public `theorem` declarations, **`453`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b7835d2`, committed `2026-12-27 21:52:48 +0000`)
+- **Generated**: `2026-12-27 21:57 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 209 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `209` Lean files (`145,969` lines), **`1348`** public `theorem` declarations, **`453`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=44 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D44` — D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Chaos Variance & Two-Sided `Θ(1/ℓ²)` ReLU Correlation Collapse, — Dynami
+*File*: `TheoryLab/NNSubRiemannian/D44EdgeOfChaosIsometryAndLyapunov.lean` (918 lines | 4 theorems, 0 lemmas, 5 defs)
+
+**Definitions**: `reluVarStep`, `gReLU`, `matProd`, `logistic`, `tent`
+
+```lean
+theorem edge_of_chaos_variance_and_relu_correlation :
+    (∀ (sw2 sb2 q0 : ℝ), 0 ≤ sw2 → 0 ≤ sb2 → 0 ≤ q0 →
+      let q := fun ℓ : ℕ => (reluVarStep sw2 sb2)^[ℓ] q0
+      (sw2 < 2 →
+        let qStar := sb2 / (1 - sw2 / 2)
+        reluVarStep sw2 sb2 qStar = qStar ∧
+        (∀ ℓ : ℕ, q ℓ - qStar = (sw2 / 2) ^ ℓ * (q0 - qStar)) ∧
+        Tendsto q atTop (𝓝 qStar)) ∧
+      (sw2 = 2 →
+        (∀ ℓ : ℕ, q ℓ = q0 + (ℓ : ℝ) * sb2) ∧
+        (sb2 = 0 → ∀ ℓ : ℕ, q ℓ = q0)) ∧
+      (2 < sw2 → ∀ ℓ : ℕ, (sw2 / 2) ^ ℓ * q0 ≤ q ℓ)) ∧
+    (∀ (V : ℝ → ℝ) (sw2 M2 : ℝ),
+      0 ≤ sw2 → 0 < M2 → ContinuousOn V (Set.Ici 0) → V 0 = 0 →
+      (∀ q : ℝ, 0 ≤ q → 0 ≤ V q ∧ V q ≤ q ∧ V q ≤ M2) →
+      (sw2 < 1 → ∀ (q0 : ℝ), 0 ≤ q0 → ∀ ℓ : ℕ,
+        (fun q => sw2 * V q)^[ℓ] q0 ≤ sw2 ^ ℓ * q0) ∧
+      (1 < sw2 → ∀ δ : ℝ, 0 < δ → δ / sw2 < V δ →
+        ∃ qStar ∈ Set.Icc δ (sw2 * M2), sw2 * V qStar = qStar)) ∧
+    (gReLU 0 = 1 ∧ gReLU (Real.pi / 2) = 1 / Real.pi ∧ gReLU Real.pi = 0 ∧
+     (∀ θ : ℝ, HasDerivAt gReLU (-(Real.pi - θ) * Real.sin θ / Real.pi) θ) ∧
+     (∀ θ : ℝ, 0 < θ → θ < Real.pi → Real.cos θ < gReLU θ ∧ gReLU θ < 1)) ∧
+    ((∀ (r c0 : ℝ), 0 ≤ r → r ≤ 1 → ∀ ℓ : ℕ,
+        1 - (fun c => (1 - r) * c + r)^[ℓ] c0 = (1 - r) ^ ℓ * (1 - c0)) ∧
+     (∀ (θ : ℝ), 0 < θ → θ ≤ 1 →
+        let ε := 1 - Real.cos θ
+        let ε' := 1 - gReLU θ
+        ε - 2 * ε ^ ((3 : ℝ) / 2) ≤ ε' ∧ ε' ≤ ε - (1 / 5) * ε ^ ((3 : ℝ) / 2)) ∧
+     (∀ (ε : ℕ → ℝ), (∀ k, 0 < ε k ∧ ε k ≤ 1 / 16) →
+        (∀ k, ε k - 2 * (ε k) ^ ((3 : ℝ) / 2) ≤ ε (k + 1) ∧
+              ε (k + 1) ≤ ε k - (1 / 5) * (ε k) ^ ((3 : ℝ) / 2)) →
+        ∀ ℓ : ℕ,
+          1 / (1 / Real.sqrt (ε 0) + 2 * (ℓ : ℝ)) ^ 2 ≤ ε ℓ ∧
+          ε ℓ ≤ 1 / (1 / Real.sqrt (ε 0) + (1 / 10) * (ℓ : ℝ)) ^ 2))
+
+theorem dynamical_isometry_orthogonal_vs_product :
+    (∀ (d : ℕ) (Ws : List (Matrix (Fin d) (Fin d) ℝ)),
+      (∀ W ∈ Ws, W.transpose * W = 1) →
+      let J := matProd Ws
+      J.transpose * J = 1 ∧
+      ∀ v : Fin d → ℝ, ∑ i : Fin d, (J.mulVec v i) ^ 2 = ∑ i : Fin d, (v i) ^ 2) ∧
+    (∀ (L : ℕ) (a : ℝ), 0 ≤ a →
+      let J := Matrix.diagonal ![(Real.exp a) ^ L, (Real.exp (-a)) ^ L]
+      J.mulVec ![1, 0] = ![Real.exp ((L : ℝ) * a), 0] ∧
+      J.mulVec ![0, 1] = ![0, Real.exp (-(L : ℝ) * a)] ∧
+      Real.exp ((L : ℝ) * a) / Real.exp (-(L : ℝ) * a) = Real.exp (2 * (L : ℝ) * a)) ∧
+    (∀ (E : Type*) [SeminormedAddCommGroup E] [NormedSpace ℝ E]
+      (B : ℕ → E →L[ℝ] E) (α : ℕ → ℝ) (R : ℝ) (L : ℕ) (v : E),
+      0 ≤ R → (∀ k < L, ‖B k‖ ≤ R) → (∀ k < L, 0 ≤ α k ∧ α k * R ≤ 1) →
+      let J := (List.range L).foldl (fun T k => (ContinuousLinearMap.id ℝ E + α k • B k).comp T)
+        (ContinuousLinearMap.id ℝ E)
+      (∏ k ∈ Finset.range L, (1 - α k * R)) * ‖v‖ ≤ ‖J v‖ ∧
+      ‖J v‖ ≤ (∏ k ∈ Finset.range L, (1 + α k * R)) * ‖v‖) ∧
+    (∀ (c R : ℝ) (L : ℕ), 0 ≤ c → 0 ≤ R → 1 ≤ L →
+      (1 + c * R / Real.sqrt (L : ℝ)) ^ L ≤ Real.exp (c * R * Real.sqrt (L : ℝ)) ∧
+      (1 + c * R / (L : ℝ)) ^ L ≤ Real.exp (c * R) ∧
+      (2 * c * R ≤ (L : ℝ) → Real.exp (-2 * c * R) ≤ (1 - c * R / (L : ℝ)) ^ L))
+
+theorem chaotic_maps_logistic_tent_and_lyapunov :
+    (∀ (r x0 : ℝ), 0 < r → r ≤ 1 → 0 ≤ x0 → x0 ≤ 1 →
+      (∀ n : ℕ, 0 ≤ (logistic r)^[n] x0 ∧ (logistic r)^[n] x0 ≤ x0 / (1 + (n : ℝ) * x0)) ∧
+      Tendsto (fun n : ℕ => (logistic r)^[n] x0) atTop (𝓝 0)) ∧
+    (∀ r : ℝ, 1 < r →
+      let xStar := (r - 1) / r
+      0 < xStar ∧ xStar < 1 ∧
+      logistic r xStar = xStar ∧
+      HasDerivAt (logistic r) (2 - r) xStar ∧
+      (|2 - r| < 1 ↔ r < 3) ∧
+      (r = 3 → deriv (logistic r) xStar = -1) ∧
+      (3 < r → 1 < |deriv (logistic r) xStar|)) ∧
+    ((∀ (θ : ℝ) (n : ℕ),
+        (logistic 4)^[n] (Real.sin (Real.pi * θ) ^ 2) = Real.sin ((2 : ℝ) ^ n * Real.pi * θ) ^ 2) ∧
+     (∀ x : ℝ, 0 ≤ x → x ≤ 1 →
+        logistic 4 (Real.sin (Real.pi * x / 2) ^ 2) = Real.sin (Real.pi * tent x / 2) ^ 2)) ∧
+    ((∀ (f f' : ℝ → ℝ) (n : ℕ) (x0 : ℝ), 0 < n →
+        (∀ x : ℝ, HasDerivAt f (f' x) x) →
+        (∀ k < n, f' (f^[k] x0) ≠ 0) →
+        HasDerivAt (f^[n]) (∏ k ∈ Finset.range n, f' (f^[k] x0)) x0 ∧
+        Real.log |deriv (f^[n]) x0| / (n : ℝ) =
+          (∑ k ∈ Finset.range n, Real.log |f' (f^[k] x0)|) / (n : ℝ)) ∧
+     (∀ x : ℝ, x ≠ 1 / 2 →
+        HasDerivAt tent (if x < 1 / 2 then 2 else -2) x ∧
+        Real.log |deriv tent x| = Real.log 2 ∧ 0 < Real.log 2))
+
+theorem chaos_isometry_d44_witness :
+    ((reluVarStep 1 0)^[4] 1 = 1 / 16 ∧
+     (reluVarStep 2 0)^[4] 1 = 1 ∧
+     (reluVarStep 4 0)^[4] 1 = 16 ∧
+     (reluVarStep 2 (1 / 2))^[4] 1 = 3) ∧
+    (0 < gReLU (Real.pi / 2) ∧ gReLU (Real.pi / 2) = 1 / Real.pi ∧ gReLU (Real.pi / 2) < 1) ∧
+    ((let R : Matrix (Fin 2) (Fin 2) ℝ := ![![0, -1], ![1, 0]]
+      let J := matProd [R, R, R]
+      ∑ i : Fin 2, (J.mulVec ![3, 4] i) ^ 2 = 25) ∧
+     (let D : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2 ^ 3, (2⁻¹ : ℝ) ^ 3]
+      D.mulVec ![1, 0] 0 / D.mulVec ![0, 1] 1 = 64)) ∧
+    (deriv (logistic 2) (1 / 2) = 0 ∧
+     deriv (logistic 3) (2 / 3) = -1 ∧
+     (logistic 4)^[2] (Real.sin (Real.pi / 8) ^ 2) = 1)
+
+```
 
 ### `A44` — A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bound & Superposition Phase Transition, Mutual-Coherence `ℓ₁` / SAE Reco
 *File*: `TheoryLab/NNSubRiemannian/A44SuperpositionSAERecoveryAndLEACE.lean` (1201 lines | 4 theorems, 0 lemmas, 15 defs)
@@ -568,131 +675,5 @@ theorem deq_looped_ponder_a43_witness :
     Real.sqrt ((1 : ℝ) / 16) = 1 / 4 ∧
     (16 : ℝ) * (1 / 4) + 1 / (1 / 4) = 8 ∧
     (8 : ℝ) < 16 * 1 + 1 / 1
-
-```
-
-### `M43` — M43 (`M-9` | Level-2 Deepening): Condorcet Majority Vote & Branching-Tree Phase Transition, — UCB1 / PUCT MCTS Regret & `d`-D Reverse-Diffusion Score-Error KL / `W₂` Contraction
-*File*: `TheoryLab/NNSubRiemannian/M43CondorcetMCTSandReverseDiffusion.lean` (1018 lines | 4 theorems, 0 lemmas, 10 defs)
-
-**Definitions**: `binTerm`, `majErr`, `majWin`, `gwExtinct`, `ucbRad`, `ucbScore`, `puctScore`, `vecSqNorm`, `gaussKLVec`, `diagGaussKL`
-
-```lean
-theorem majority_vote_condorcet_and_branching_backtracking :
-    (∀ (p : ℝ) (m : ℕ), majErr p m + majWin p m = 1) ∧
-    (∀ (p : ℝ) (m : ℕ), majErr p m + majErr (1 - p) m = 1) ∧
-    (∀ m : ℕ, majErr (1 / 2) m = 1 / 2) ∧
-    (∀ (p : ℝ) (m : ℕ), majErr p (m + 1) - majErr p m =
-      (Nat.choose (2 * m + 1) m : ℝ) * p ^ (m + 1) * (1 - p) ^ (m + 1) * (1 - 2 * p)) ∧
-    (∀ (p : ℝ), 1 / 2 < p → p ≤ 1 →
-      (∀ m : ℕ, majErr p m ≤ (1 - p) * (4 * p * (1 - p)) ^ m) ∧
-      Tendsto (majErr p) atTop (𝓝 0) ∧
-      (p < 1 → ∀ m : ℕ, 1 ≤ m → majErr p m < 1 - p ∧ p < majWin p m)) ∧
-    (∀ (p : ℝ), 0 ≤ p → p < 1 / 2 →
-      Tendsto (majErr p) atTop (𝓝 1) ∧
-      (0 < p → ∀ m : ℕ, 1 ≤ m → 1 - p < majErr p m ∧ majWin p m < p)) ∧
-    (∀ (p : ℝ) (B H : ℕ), 0 ≤ p → p ≤ 1 →
-      0 ≤ gwExtinct p B H ∧ gwExtinct p B H ≤ gwExtinct p B (H + 1) ∧ gwExtinct p B H ≤ 1 ∧
-      1 - gwExtinct p B H ≤ ((B : ℝ) * p) ^ H) ∧
-    (∀ (p : ℝ) (B : ℕ), 0 ≤ p → p ≤ 1 → (B : ℝ) * p < 1 →
-      Tendsto (fun H : ℕ => 1 - gwExtinct p B H) atTop (𝓝 0)) ∧
-    (∀ (p : ℝ) (B : ℕ), 0 < p → p < 1 → 2 ≤ B → 1 < (B : ℝ) * p →
-      ∃ qStar : ℝ, 0 < qStar ∧ qStar < 1 ∧ (1 - p + p * qStar) ^ B = qStar ∧
-        ∀ H : ℕ, 1 - qStar ≤ 1 - gwExtinct p B H) ∧
-    (∀ (p : ℝ), 1 / 2 < p → p ≤ 1 →
-      let qStar := ((1 - p) / p) ^ 2
-      qStar < 1 ∧ (1 - p + p * qStar) ^ 2 = qStar ∧
-      ∀ H : ℕ, (2 * p - 1) / p ^ 2 ≤ 1 - gwExtinct p 2 H) ∧
-    (∀ H : ℕ, 1 - gwExtinct (1 / 2) 2 H ≤ 4 / ((H : ℝ) + 4))
-
-theorem ucb1_mcts_regret_and_optimistic_allocation
-    {K : ℕ} (hK : 1 ≤ K) (iStar : Fin K) (μ : Fin K → ℝ)
-    (hμ_lo : ∀ i : Fin K, 0 ≤ μ i) (hμ_hi : ∀ i : Fin K, μ i ≤ 1)
-    (hopt : ∀ i : Fin K, μ i ≤ μ iStar)
-    {c T : ℝ} (hc : 0 < c) (hT : 1 ≤ T) :
-    let Δ := fun i : Fin K => μ iStar - μ i
-    (∀ (i : Fin K) (μhat_i μhat_star t ni nStar : ℝ),
-      1 ≤ t → 0 < ni → 0 < nStar → 0 < Δ i →
-      |μhat_i - μ i| ≤ ucbRad c t ni →
-      |μhat_star - μ iStar| ≤ ucbRad c t nStar →
-      4 * c * Real.log t / (Δ i) ^ 2 ≤ ni →
-      ucbScore μhat_i c t ni ≤ ucbScore μhat_star c t nStar ∧
-      (4 * c * Real.log t / (Δ i) ^ 2 < ni →
-        ucbScore μhat_i c t ni < ucbScore μhat_star c t nStar)) ∧
-    (∀ (N : Fin K → ℕ),
-      (∀ i ∈ Finset.univ.erase iStar, 0 < Δ i →
-        (N i : ℝ) ≤ 4 * c * Real.log T / (Δ i) ^ 2 + 1) →
-      ∑ i : Fin K, Δ i * (N i : ℝ) ≤
-        ∑ i ∈ Finset.univ.erase iStar,
-          (if 0 < Δ i then 4 * c * Real.log T / Δ i + Δ i else 0)) ∧
-    (∀ (N : Fin K → ℕ),
-      ∑ i : Fin K, (N i : ℝ) ≤ T →
-      (∀ i : Fin K, 0 < Δ i → (N i : ℝ) ≤ 4 * c * Real.log T / (Δ i) ^ 2 + 1) →
-      ∑ i : Fin K, Δ i * (N i : ℝ) ≤
-        2 * Real.sqrt (4 * c * (K : ℝ) * T * Real.log T) + (K : ℝ)) ∧
-    (∀ (N : Fin K → ℕ),
-      (∀ i ∈ Finset.univ.erase iStar, T / (K : ℝ) ≤ (N i : ℝ)) →
-      (T / (K : ℝ)) * ∑ i ∈ Finset.univ.erase iStar, Δ i ≤ ∑ i : Fin K, Δ i * (N i : ℝ)) ∧
-    (∀ (Q1 Q2 P1 P2 cpuct N_tot n1 n2 : ℝ),
-      0 < cpuct → 0 < N_tot → 0 ≤ n1 → 0 ≤ n2 →
-      (Q1 < Q2 → puctScore Q1 P1 cpuct N_tot n1 < puctScore Q2 P1 cpuct N_tot n1) ∧
-      (P1 < P2 → puctScore Q1 P1 cpuct N_tot n1 < puctScore Q1 P2 cpuct N_tot n1) ∧
-      (0 < P1 → n1 < n2 → puctScore Q1 P1 cpuct N_tot n2 < puctScore Q1 P1 cpuct N_tot n1) ∧
-      (puctScore Q1 P1 cpuct N_tot n1 = puctScore Q1 P2 cpuct N_tot n2 ↔
-        P1 / (1 + n1) = P2 / (1 + n2)))
-
-theorem multidim_reverse_diffusion_score_error_kl_and_w2
-    {d K : ℕ} {E : Type*} [SeminormedAddCommGroup E] :
-    (∀ (μ₁ μ₂ : Fin d → ℝ) (v : ℝ), 0 < v →
-      0 ≤ gaussKLVec μ₁ μ₂ v ∧ (gaussKLVec μ₁ μ₂ v = 0 ↔ μ₁ = μ₂)) ∧
-    (∀ (x sStar sHat : Fin d → ℝ) (h : ℝ), 0 < h →
-      gaussKLVec (fun i => x i + h * (x i + 2 * sStar i))
-        (fun i => x i + h * (x i + 2 * sHat i)) (2 * h) =
-      h * vecSqNorm (fun i => sStar i - sHat i)) ∧
-    (∀ (h εSq stepKL : Fin K → ℝ) (klPath klInit tv : ℝ),
-      (∀ k, 0 ≤ h k) →
-      (∀ k, stepKL k ≤ h k * εSq k) →
-      klPath ≤ klInit + ∑ k : Fin K, stepKL k →
-      0 ≤ klPath →
-      tv ≤ Real.sqrt (klPath / 2) →
-      klPath ≤ klInit + ∑ k : Fin K, h k * εSq k ∧
-      tv ≤ Real.sqrt ((klInit + ∑ k : Fin K, h k * εSq k) / 2)) ∧
-    (∀ (μ₀ v₀ : Fin d → ℝ) (β : ℝ), 0 < β → β < 1 → (∀ i, 0 < v₀ i) →
-      (∀ T : ℕ,
-        diagGaussKL (fun i => (Real.sqrt (1 - β)) ^ T * μ₀ i)
-          (fun i => (1 - β) ^ T * v₀ i + (1 - (1 - β) ^ T)) ≤
-        (1 - β) ^ T * diagGaussKL μ₀ v₀) ∧
-      Tendsto (fun T : ℕ =>
-        diagGaussKL (fun i => (Real.sqrt (1 - β)) ^ T * μ₀ i)
-          (fun i => (1 - β) ^ T * v₀ i + (1 - (1 - β) ^ T))) atTop (𝓝 0)) ∧
-    (∀ (F Fhat : E → E) (X Xhat : ℕ → E) (ξ : ℕ → E) (ρ h ε : ℝ),
-      0 ≤ ρ → 0 ≤ h → 0 ≤ ε →
-      (∀ k, X (k + 1) = F (X k) + ξ k) →
-      (∀ k, Xhat (k + 1) = Fhat (Xhat k) + ξ k) →
-      (∀ a b, ‖F a - F b‖ ≤ ρ * ‖a - b‖) →
-      (∀ y, ‖F y - Fhat y‖ ≤ 2 * h * ε) →
-      (∀ k : ℕ, ‖X k - Xhat k‖ ≤
-        ρ ^ k * ‖X 0 - Xhat 0‖ + (∑ j ∈ Finset.range k, ρ ^ j) * (2 * h * ε)) ∧
-      (ρ < 1 → ∀ k : ℕ,
-        ‖X k - Xhat k‖ ≤ ρ ^ k * ‖X 0 - Xhat 0‖ + (1 - ρ ^ k) / (1 - ρ) * (2 * h * ε) ∧
-        ‖X k - Xhat k‖ ≤ ρ ^ k * ‖X 0 - Xhat 0‖ + (2 * h * ε) / (1 - ρ)) ∧
-      (1 < ρ → ∀ k : ℕ,
-        ‖X k - Xhat k‖ ≤ ρ ^ k * ‖X 0 - Xhat 0‖ + (ρ ^ k - 1) / (ρ - 1) * (2 * h * ε)))
-
-theorem reasoning_search_diffusion_m43_witness :
-    majErr (3 / 4) 0 = 1 / 4 ∧
-    majErr (3 / 4) 1 = 5 / 32 ∧
-    majErr (1 / 4) 1 = 27 / 32 ∧
-    (∀ m : ℕ, majErr (3 / 4) m ≤ (1 / 4) * (3 / 4) ^ m) ∧
-    (∀ H : ℕ, 1 - gwExtinct (1 / 3) 2 H ≤ (2 / 3) ^ H) ∧
-    (∀ H : ℕ, (8 / 9 : ℝ) ≤ 1 - gwExtinct (3 / 4) 2 H) ∧
-    (∀ (T : ℝ) (N : Fin 2 → ℕ), 1 ≤ T →
-      (N 1 : ℝ) ≤ 32 * Real.log T + 1 →
-      (1 / 2 : ℝ) * (N 1 : ℝ) ≤ 16 * Real.log T + 1 / 2) ∧
-    puctScore (1 / 2) (2 / 3) 2 16 3 = puctScore (1 / 2) (1 / 3) 2 16 1 ∧
-    gaussKLVec (fun _ : Fin 4 => (0 : ℝ) + (1 / 10) * (0 + 2 * (1 / 10)))
-      (fun _ : Fin 4 => 0) (2 * (1 / 10)) = 1 / 250 ∧
-    (∑ _k : Fin 10, (1 / 10 : ℝ) * (1 / 25 : ℝ)) = 1 / 25 ∧
-    (1 - (1 / 2 : ℝ) ^ 10) / (1 - (1 / 2 : ℝ)) * (1 / 25) ≤ 2 / 25 ∧
-    (1 : ℝ) < ((3 / 2 : ℝ) ^ 10 - 1) / ((3 / 2 : ℝ) - 1) * (1 / 25)
 
 ```
