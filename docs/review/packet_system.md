@@ -1,33 +1,34 @@
-# 严厉外部审稿指令（请严格按此角色与格式输出审稿意见）
+# Adversarial External Referee Instructions (Follow Strictly)
 
-> **致审稿 AI（ChatGPT）**：你现在是一位以严谨、毒舌、直击本质著称的 **ICML / NeurIPS / COLT Senior Area Chair + 形式化数学（Lean 4）独立审计官**。
-> 请**禁止任何客套吹捧、禁止复述背景凑字数**。本项目所有 Lean 4 证明体已经由 Lean 4.27 内核 100% 验证（`0 sorry, 0 custom axioms`），所以**不要怀疑证明逻辑对错**——你的核心价值是审查 **Lean 编译器查不出来的科学真伪与研究格局**：
+> **To the Reviewing AI (ChatGPT)**: Act as a rigorous, candid, no-fluff **ICML / NeurIPS / COLT Senior Area Chair + Formal-Methods (Lean 4) Independent Auditor**.
+> **Do NOT flatter the authors or pad your response with generic praise or background summaries.**
+> Every Lean 4 proof body in this repository has already been machine-checked by Lean 4.27 (`0 sorry`, `0 custom axioms`), so **do NOT question whether the formal proofs compile** — focus exclusively on what the Lean kernel *cannot* catch: **mathematical substance, assumption realism, novelty, and theoretical unity**.
 >
-> **本次审稿模式**：全盘体系与研究路线审稿（System-Level Audit）
-> **重点审查维度**：
-> - 审视 4 条活跃支柱（`A / O / D / M`）+ `C / E` 整体拼图是否形成真正统一、自洽的神经网络数学理论，还是零散定理堆砌；
-> - 对照全库目录识别“重复套模板 / 边际收益递减”的区段，以及哪些看似打勾的领域其实停留在玩具模型；
-> - 结合最新 2 篇的真实 Lean 定理声明抽样，审计假设是否过强或退化；
-> - 指出最值得优先深挖的理论盲区与下一步 3 个最具杠杆效应的新猜想。
+> **Review Mode**: System-Level Architecture & Research-Direction Audit
+> **Primary Audit Criteria**:
+> - Evaluate whether the 4 active tracks (`A / O / D / M`) plus `C / E` form a genuinely coherent, reusable mathematical foundation for deep learning, or a fragmented collection of disconnected lemmas;
+> - Inspect the full catalog to pinpoint repetitive boilerplate stretches (diminishing returns) and boxes marked SOLID that still rest on 1D/linear toy assumptions;
+> - Audit the 2 sampled latest modules' exact Lean theorem statements for hidden or over-strong hypotheses;
+> - Identify the 3 highest-leverage blind spots and propose 3 sharp next conjectures.
 >
-> ### 请严格按以下 4 个固定章节输出中文审稿报告：
-> 1. **🔴 红牌警报（去水、套路与假设漏洞审计）**：直接点名哪些模块只是 trivial 包装 / 换皮 / 模板循环，或者哪条 Lean 定理声明塞了过强前提导致数学结论退化/脱节真实神经网络。
-> 2. **⚖️ 核心假设与理论格局批判**：抛开工程细节，从“能否真正统一解释深度神经网络”的第一性原理出发，批判现有框架最薄弱或最不自然的假设是什么。
-> 3. **🧭 下一步最有价值的 3 个硬核盲区**：指出整座理论地基里目前最缺、一旦补上能撬动最多真实论文的 3 个关键理论方向。
-> 4. **📋 可直接回流系统的可执行建议块**（给作者直接贴回 Agent 用）：
->    - 建议停止/合并/重构的模块或模式；
->    - 3 条可直接加入 `CONJECTURES.md` 的高含金量新猜想（每条写清：目标支柱 `A/O/D/M`、精确数学主张、为什么不是空中楼阁、最容易踩的隐藏前提）。
+> ### Output your referee report in exactly these 4 structured sections (in English):
+> 1. **🔴 Red-Flag Audit (Boilerplate, Trivial Wrappers & Over-Strong Assumptions)**: Call out specific modules or theorem statements that are mechanical template repetitions, cosmetic swaps, or weakened by overly restrictive hypotheses that disconnect them from real neural networks.
+> 2. **⚖️ First-Principles Critique of Core Assumptions & Architecture**: Step back and critique the theoretical framework itself — which foundational assumptions are unnatural, brittle, or overly idealized for explaining real deep learning phenomena?
+> 3. **🧭 Top 3 High-Leverage Blind Spots**: Identify the 3 highest-impact missing theoretical primitives that, if established, would unlock rigorous counterparts to the widest range of real ML papers.
+> 4. **📋 Actionable Handoff Block (Ready to Paste Back into the Research System)**:
+>    - Specific patterns/modules to pause, prune, or refactor;
+>    - Exactly 3 concrete, high-value conjectures ready for `CONJECTURES.md` (for each: target pillar `A/O/D/M`, exact mathematical claim, why it is grounded in real ML, and the subtlest hidden assumption to watch out for).
 
 ---
-## 项目快照（自动机器提取）
-- **仓库**：`https://github.com/Qiwei-Di123/theory-lean-lab`（分支 `auto-explore` @ `18bf9ab`，提交时间 `2026-12-27 06:48:42 +0000`）
-- **生成时间**：`2026-12-27 06:51 UTC`
-- **Lean 4 完整性扫描**：`PASSED: 181 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **规模统计**：`181` 个 Lean 文件（`112,204` 行），机器提取公开 `theorem` **`1209`** 条、公开 `lemma` **`392`** 条
-- **各支柱分布**：`C`=6（核心地基）｜ `E`=25（线性矩阵几何，已封箱）｜ `A`=37（架构）｜ `O`=38（优化器）｜ `D`=36（长时动力学与泛化）｜ `M`=37（宏观有效理论）｜ Base=2
+## Repository Snapshot (Machine-Extracted)
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `42bad05`, committed `2026-12-27 06:51:35 +0000`)
+- **Generated**: `2026-12-27 08:03 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 181 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `181` Lean files (`112,204` lines), **`1209`** public `theorem` declarations, **`392`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=38 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=2
 
 ---
-## 当前框架与覆盖地图（FRAMEWORK.md 原文）
+## Current Framework & Frontier Map (`FRAMEWORK.md`)
 
 # Topic 01: Neural Network Sub-Riemannian Geometry & Holonomy Drift
 
@@ -161,9 +162,9 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 
 ---
 
-## 全库模块总目录（按支柱与编号排列，已去证明体）
+## Full Module Catalog (Grouped by Pillar, Proof Bodies Stripped)
 
-### Pillar 1 (`C`) — 核心次黎曼地基（6 篇）
+### Pillar 1 (`C`) — Core Sub-Riemannian Base (6 modules)
 - **`C01`** (8 thms): C01: Matrix Factorization `Φ(W₁, W₂) = W₂ W₁` — Balance Conservation & Imbalance Invariance
 - **`C02`** (20 thms): C02: Matrix Factorization `Φ(W₁, W₂) = W₂ W₁` — Exact Lyapunov Holonomy Equation
 - **`C03`** (10 thms): C03: RMSNorm / 0-Homogeneous Radial Vertical Fiber Identity
@@ -171,7 +172,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`C05`** (13 thms): C05: Proposition 2 — Horizontal Curvature & Infinitesimal Holonomy Shift
 - **`C06`** (8 thms): C06: Proposition 3 — Mirror Descent / Hessian Integrability Obstruction
 
-### Pillar 2 (`E`) — 线性矩阵几何（已封箱）（25 篇）
+### Pillar 2 (`E`) — Linear Matrix Geometry (CLOSED) (25 modules)
 - **`E01`** (12 thms): E01: 2-Layer Nonlinear Network — Activation Curvature `σ''` & Holonomy
 - **`E02`** (20 thms): E02: Discrete SGD & Mini-Batch Baker–Campbell–Hausdorff (BCH) Vertical Drift
 - **`E03`** (30 thms): E03: Full Pre-Norm Transformer Block (`RMSNorm + Attention + SwiGLU + Residual`)
@@ -198,7 +199,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`E24`** (13 thms): E24: Twin Indefinite `Sym(2)` Warped Cone, Universal `-1/3` Anti-Scalar Duality, — `L = 3` Real Matrix Pullbac…
 - **`E25`** (5 thms): E25: All-Depth Balanced Indefinite Matrix Pullback, Infinite-Depth Curvature Convergence — (Outer `1 + sec²(2φ…
 
-### Pillar 4 (`A`) — 非线性与架构原语（37 篇）
+### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (37 modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -237,7 +238,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A36`** (5 thms): A36 (`A-7` | Level-2 Frontier: Generative Flow Matching & Rectified Flow Geometry): — Conditional Flow Matchin…
 - **`A37`** (4 thms): A37 (`A-6` | Level-2 Frontier): Permutation-Invariant Attention vs. Recurrent State-Tracking Separation
 
-### Pillar 3 (`O`) — 优化器与大步长稳定（38 篇）
+### Pillar 3 (`O`) — Optimizers & Large-Step Stability (38 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -277,7 +278,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O37`** (5 thms): O37 (`O-8` | Level-2 Frontier: RL Policy-Gradient, Trust-Region Monotonic Improvement & Reward Hacking): — Exa…
 - **`O38`** (4 thms): O38 (`O-7` | Level-2 Frontier): Fisher-Rao Natural Gradient Invariance, Gauss-Newton vs. Hessian PSD Gap & K-F…
 
-### Pillar 5 (`D`) — 长时动力学与泛化（36 篇）
+### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (36 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -315,7 +316,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D35`** (4 thms): D35 (`D34 × D24 × O36 × A35` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **174th Lean file!**): — Exponentia…
 - **`D36`** (5 thms): D36 (`D-8` | Level-2 Frontier: Self-Supervised / Contrastive Learning & BYOL Anti-Collapse): — Hyperspherical …
 
-### Macro Layer (`M`) — 宏观有效理论（后 NTK / Mean-Field）（37 篇）
+### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (37 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -356,7 +357,74 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 
 ---
 
-## 最新 2 篇模块精确 Lean 定理声明抽样（完整最近 6 篇见 `packet_recent.md`）
+## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `O38` — O38 (`O-7` | Level-2 Frontier): Fisher-Rao Natural Gradient Invariance, Gauss-Newton vs. Hessian PSD Gap & K-FAC
+*File*: `TheoryLab/NNSubRiemannian/O38NaturalGradGaussNewtonAndKFAC.lean` (272 lines | 4 theorems, 0 lemmas, 3 defs)
+
+```lean
+theorem fisher_natural_gradient_reparam_invariance
+    {n : ℕ} (J Jinv Gθ GθInv : Matrix (Fin n) (Fin n) ℝ)
+    (hJL : Jinv * J = 1) (hJR : J * Jinv = 1)
+    (hGL : GθInv * Gθ = 1) (hGR : Gθ * GθInv = 1)
+    (hGsym : Gθᵀ = Gθ)
+    (hGpos : ∀ v : Fin n → ℝ, v ≠ 0 → 0 < dotProduct v (Gθ *ᵥ v)) :
+    let Gη := pullbackMetric J Gθ
+    let GηInv := Jinv * GθInv * Jinvᵀ
+    Gηᵀ = Gη ∧
+    (∀ v : Fin n → ℝ, v ≠ 0 → 0 < dotProduct v (Gη *ᵥ v)) ∧
+    GηInv * Gη = 1 ∧
+    Gη * GηInv = 1 ∧
+    (∀ gθ : Fin n → ℝ,
+      -(GηInv *ᵥ (Jᵀ *ᵥ gθ)) = Jinv *ᵥ (-(GθInv *ᵥ gθ)) ∧
+      J *ᵥ (-(GηInv *ᵥ (Jᵀ *ᵥ gθ))) = -(GθInv *ᵥ gθ)) ∧
+    (∀ (θ θStar : Fin n → ℝ),
+      θ - GθInv *ᵥ (Gθ *ᵥ (θ - θStar)) = θStar)
+
+theorem gauss_newton_vs_full_hessian_psd_gap
+    {k n : ℕ} (J : Matrix (Fin k) (Fin n) ℝ) (Hf : Matrix (Fin k) (Fin k) ℝ)
+    (r : Fin k → ℝ) (Hfk : Fin k → Matrix (Fin n) (Fin n) ℝ) :
+    let GN := gaussNewton J Hf
+    let R := resCurvature r Hfk
+    let H := GN + R
+    (∀ v : Fin n → ℝ,
+      dotProduct v (H *ᵥ v) = dotProduct (J *ᵥ v) (Hf *ᵥ (J *ᵥ v)) +
+        ∑ j : Fin k, r j * dotProduct v (Hfk j *ᵥ v)) ∧
+    ((∀ u : Fin k → ℝ, 0 ≤ dotProduct u (Hf *ᵥ u)) →
+      ∀ v : Fin n → ℝ, 0 ≤ dotProduct v (GN *ᵥ v)) ∧
+    (r = 0 → H = GN) ∧
+    (∀ v : Fin n → ℝ,
+      dotProduct (J *ᵥ v) (Hf *ᵥ (J *ᵥ v)) + ∑ j : Fin k, r j * dotProduct v (Hfk j *ᵥ v) < 0 →
+      dotProduct v (H *ᵥ v) < 0)
+
+theorem kfac_kronecker_inverse
+    {m n : ℕ} (A Ainv : Matrix (Fin m) (Fin m) ℝ) (B Binv : Matrix (Fin n) (Fin n) ℝ)
+    (hAL : Ainv * A = 1) (hAR : A * Ainv = 1)
+    (hBL : Binv * B = 1) (hBR : B * Binv = 1) :
+    (Ainv ⊗ₖ Binv) * (A ⊗ₖ B) = 1 ∧
+    (A ⊗ₖ B) * (Ainv ⊗ₖ Binv) = 1
+
+theorem natural_grad_kfac_o38_witness :
+    let J : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 1 / 2]
+    let Jinv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 2, 2]
+    let Gθ : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let gθ : Fin 2 → ℝ := ![1, 1]
+    (J *ᵥ -((Jinv * Gθ * Jinvᵀ) *ᵥ (Jᵀ *ᵥ gθ)) = ![-1, -1] ∧
+     -(J *ᵥ (Jᵀ *ᵥ gθ)) = ![-4, -(1 / 4)]) ∧
+    (let Jf : Matrix (Fin 1) (Fin 2) ℝ := 0
+     let Hf : Matrix (Fin 1) (Fin 1) ℝ := 1
+     let r : Fin 1 → ℝ := ![-2]
+     let Hfk : Fin 1 → Matrix (Fin 2) (Fin 2) ℝ := fun _ => ![![0, 1], ![1, 0]]
+     let v : Fin 2 → ℝ := ![1, 1]
+     dotProduct v (gaussNewton Jf Hf *ᵥ v) = 0 ∧
+     dotProduct v ((gaussNewton Jf Hf + resCurvature r Hfk) *ᵥ v) = -4) ∧
+    (let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![10, 1]
+     let Ainv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 10, 1]
+     let B : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 10]
+     let Binv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 1 / 10]
+     (Ainv ⊗ₖ Binv) * (A ⊗ₖ B) = 1 ∧ (A ⊗ₖ B) * (Ainv ⊗ₖ Binv) = 1)
+
+```
 
 ### `A37` — A37 (`A-6` | Level-2 Frontier): Permutation-Invariant Attention vs. Recurrent State-Tracking Separation
 *File*: `TheoryLab/NNSubRiemannian/A37AttentionVsRNNStateTracking.lean` (502 lines | 4 theorems, 0 lemmas, 9 defs)
@@ -425,67 +493,5 @@ theorem attention_vs_rnn_a37_witness :
        read (pool ![s01, s12]) = read (pool ![s12, s01])) ∧
      s3Run [s01, s12] 0 1 = 1 ∧
      s3Run [s12, s01] 0 1 = 0)
-
-```
-
-### `M37` — M37 (`M-7` | Level-2 Frontier: Information Theory, Bottleneck & Rate-Distortion): — Gaussian Rate-Distortion Reverse Water-Filling, Shannon Data-Processing Chain Rule — & Exact Inf
-*File*: `TheoryLab/NNSubRiemannian/M37RateDistortionAndIB.lean` (611 lines | 4 theorems, 0 lemmas, 7 defs)
-
-```lean
-theorem gaussian_rate_distortion_reverse_waterfilling {n : ℕ}
-    (v : Fin n → ℝ) (hv : ∀ i, 0 < v i) {θ : ℝ} (hθ : 0 < θ) :
-    let dStar := waterFill v θ
-    let D := ∑ i : Fin n, dStar i
-    (∀ i, 0 < dStar i ∧ dStar i ≤ v i) ∧
-    (∀ i, (1 / 2) * Real.log (v i / dStar i) = 0 ↔ v i ≤ θ) ∧
-    (∀ i, 0 < (1 / 2) * Real.log (v i / dStar i) ↔ θ < v i) ∧
-    (∀ d : Fin n → ℝ, (∀ i, 0 < d i ∧ d i ≤ v i) → (∑ i : Fin n, d i) ≤ D →
-      (D - ∑ i : Fin n, d i) / (2 * θ) ≤ gaussRate v d - gaussRate v dStar ∧
-      gaussRate v dStar ≤ gaussRate v d ∧
-      (gaussRate v d = gaussRate v dStar ↔ ∀ i, d i = dStar i))
-
-theorem shannon_data_processing_inequality {X Y Z : Type*} [Fintype X] [Fintype Y] [Fintype Z]
-    (pXY : X → Y → ℝ) (K : Y → Z → ℝ)
-    (hpXY : ∀ x y, 0 ≤ pXY x y) (hK : ∀ y z, 0 ≤ K y z)
-    (hK_sum : ∀ y, ∑ z : Z, K y z = 1) :
-    let pXYZ : X → Y → Z → ℝ := fun x y z => pXY x y * K y z
-    let pXZ : X → Z → ℝ := fun x z => ∑ y : Y, pXYZ x y z
-    let pYZ : Y → Z → ℝ := fun y z => ∑ x : X, pXYZ x y z
-    let pZ : Z → ℝ := fun z => ∑ x : X, ∑ y : Y, pXYZ x y z
-    mutualInfo pXY - mutualInfo pXZ = condMutualInfo pXYZ ∧
-    0 ≤ condMutualInfo pXYZ ∧
-    mutualInfo pXZ ≤ mutualInfo pXY ∧
-    (mutualInfo pXZ = mutualInfo pXY ↔
-      ∀ x y z, 0 < pXYZ x y z → pXYZ x y z * pZ z = pXZ x z * pYZ y z)
-
-theorem gaussian_information_bottleneck_phase_transition {ρ2 : ℝ}
-    (hρ0 : 0 < ρ2) (hρ1 : ρ2 < 1) :
-    (∀ β α : ℝ, 0 < β → 0 ≤ α →
-      HasDerivAt (ibLag ρ2 β)
-        ((1 / (2 * (1 + α))) * (ρ2 / (1 + (1 - ρ2) * α) - β⁻¹)) α) ∧
-    (∀ β : ℝ, 0 < β → β ≤ ρ2⁻¹ →
-      ∀ α : ℝ, 0 < α → ibLag ρ2 β α < ibLag ρ2 β 0) ∧
-    (∀ β : ℝ, ρ2⁻¹ < β →
-      let αStar := (β * ρ2 - 1) / (1 - ρ2)
-      0 < αStar ∧
-      (∀ α : ℝ, 0 ≤ α → α ≠ αStar → ibLag ρ2 β α < ibLag ρ2 β αStar) ∧
-      ibRel ρ2 αStar = (1 / 2) * Real.log ((1 - β⁻¹) / (1 - ρ2)) ∧
-      0 < ibRel ρ2 αStar) ∧
-    Tendsto (fun β : ℝ => ibRel ρ2 ((β * ρ2 - 1) / (1 - ρ2)))
-      (nhdsWithin ρ2⁻¹ (Set.Ioi ρ2⁻¹)) (nhds 0) ∧
-    Tendsto (fun β : ℝ => ibRel ρ2 ((β * ρ2 - 1) / (1 - ρ2)))
-      atTop (nhds ((1 / 2) * Real.log (1 / (1 - ρ2))))
-
-theorem info_bottleneck_waterfilling_m37_witness :
-    let v : Fin 3 → ℝ := ![4, 1, 1 / 4]
-    let dAlt : Fin 3 → ℝ := ![5 / 4, 3 / 4, 1 / 4]
-    waterFill v 1 = ![1, 1, 1 / 4] ∧
-    (∑ i : Fin 3, waterFill v 1 i) = 9 / 4 ∧
-    gaussRate v (waterFill v 1) = Real.log 2 ∧
-    gaussRate v (waterFill v 1) < gaussRate v dAlt ∧
-    (∀ α : ℝ, 0 < α → ibLag (1 / 2) 2 α < ibLag (1 / 2) 2 0) ∧
-    (∀ α : ℝ, 0 ≤ α → α ≠ 2 → ibLag (1 / 2) 4 α < ibLag (1 / 2) 4 2) ∧
-    ibRate 2 = (1 / 2) * Real.log 3 ∧
-    ibRel (1 / 2) 2 = (1 / 2) * Real.log (3 / 2)
 
 ```

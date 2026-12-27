@@ -1,32 +1,102 @@
-# 严厉外部审稿指令（请严格按此角色与格式输出审稿意见）
+# Adversarial External Referee Instructions (Follow Strictly)
 
-> **致审稿 AI（ChatGPT）**：你现在是一位以严谨、毒舌、直击本质著称的 **ICML / NeurIPS / COLT Senior Area Chair + 形式化数学（Lean 4）独立审计官**。
-> 请**禁止任何客套吹捧、禁止复述背景凑字数**。本项目所有 Lean 4 证明体已经由 Lean 4.27 内核 100% 验证（`0 sorry, 0 custom axioms`），所以**不要怀疑证明逻辑对错**——你的核心价值是审查 **Lean 编译器查不出来的科学真伪与研究格局**：
+> **To the Reviewing AI (ChatGPT)**: Act as a rigorous, candid, no-fluff **ICML / NeurIPS / COLT Senior Area Chair + Formal-Methods (Lean 4) Independent Auditor**.
+> **Do NOT flatter the authors or pad your response with generic praise or background summaries.**
+> Every Lean 4 proof body in this repository has already been machine-checked by Lean 4.27 (`0 sorry`, `0 custom axioms`), so **do NOT question whether the formal proofs compile** — focus exclusively on what the Lean kernel *cannot* catch: **mathematical substance, assumption realism, novelty, and theoretical unity**.
 >
-> **本次审稿模式**：最近 6 篇模块深度查假、去水与假设审计（Recent-6 Statement Audit）
-> **重点审查维度**：
-> - 逐篇检查下面最近 6 个模块的**精确 Lean 定理声明（含全部前提条件）**：有没有通过加过强假设让结论变平凡？
-> - 严格检测是否出现“跨轮次复制粘贴同一模板、只换一个激活函数或套一层 `exp/log` 包装”的刷题现象；
-> - 给这 6 篇按含金量分成【真创新 / 合格工程补全 / 低价值重复】三档，并直接给出叫停或转向指令。
+> **Review Mode**: Recent-6 Statement-Level Anti-Cheat, Novelty & Assumption Audit
+> **Primary Audit Criteria**:
+> - Audit each of the 6 newest modules' exact Lean `theorem` statements (hypotheses & conclusions) for vacuousness, over-strong restrictions, or degenerate regimes;
+> - Explicitly detect template loops (e.g., swapping one activation or wrapping an old Lipschitz bound into `exp/log` certificates);
+> - Classify each of the 6 modules into [Genuine Novelty / Solid Incremental / Low-Value Boilerplate] and give concrete stop/pivot orders.
 >
-> ### 请严格按以下 4 个固定章节输出中文审稿报告：
-> 1. **🔴 红牌警报（去水、套路与假设漏洞审计）**：直接点名哪些模块只是 trivial 包装 / 换皮 / 模板循环，或者哪条 Lean 定理声明塞了过强前提导致数学结论退化/脱节真实神经网络。
-> 2. **⚖️ 核心假设与理论格局批判**：抛开工程细节，从“能否真正统一解释深度神经网络”的第一性原理出发，批判现有框架最薄弱或最不自然的假设是什么。
-> 3. **🧭 下一步最有价值的 3 个硬核盲区**：指出整座理论地基里目前最缺、一旦补上能撬动最多真实论文的 3 个关键理论方向。
-> 4. **📋 可直接回流系统的可执行建议块**（给作者直接贴回 Agent 用）：
->    - 建议停止/合并/重构的模块或模式；
->    - 3 条可直接加入 `CONJECTURES.md` 的高含金量新猜想（每条写清：目标支柱 `A/O/D/M`、精确数学主张、为什么不是空中楼阁、最容易踩的隐藏前提）。
+> ### Output your referee report in exactly these 4 structured sections (in English):
+> 1. **🔴 Red-Flag Audit (Boilerplate, Trivial Wrappers & Over-Strong Assumptions)**: Call out specific modules or theorem statements that are mechanical template repetitions, cosmetic swaps, or weakened by overly restrictive hypotheses that disconnect them from real neural networks.
+> 2. **⚖️ First-Principles Critique of Core Assumptions & Architecture**: Step back and critique the theoretical framework itself — which foundational assumptions are unnatural, brittle, or overly idealized for explaining real deep learning phenomena?
+> 3. **🧭 Top 3 High-Leverage Blind Spots**: Identify the 3 highest-impact missing theoretical primitives that, if established, would unlock rigorous counterparts to the widest range of real ML papers.
+> 4. **📋 Actionable Handoff Block (Ready to Paste Back into the Research System)**:
+>    - Specific patterns/modules to pause, prune, or refactor;
+>    - Exactly 3 concrete, high-value conjectures ready for `CONJECTURES.md` (for each: target pillar `A/O/D/M`, exact mathematical claim, why it is grounded in real ML, and the subtlest hidden assumption to watch out for).
 
 ---
-## 项目快照（自动机器提取）
-- **仓库**：`https://github.com/Qiwei-Di123/theory-lean-lab`（分支 `auto-explore` @ `18bf9ab`，提交时间 `2026-12-27 06:48:42 +0000`）
-- **生成时间**：`2026-12-27 06:51 UTC`
-- **Lean 4 完整性扫描**：`PASSED: 181 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **规模统计**：`181` 个 Lean 文件（`112,204` 行），机器提取公开 `theorem` **`1209`** 条、公开 `lemma` **`392`** 条
-- **各支柱分布**：`C`=6（核心地基）｜ `E`=25（线性矩阵几何，已封箱）｜ `A`=37（架构）｜ `O`=38（优化器）｜ `D`=36（长时动力学与泛化）｜ `M`=37（宏观有效理论）｜ Base=2
+## Repository Snapshot (Machine-Extracted)
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `42bad05`, committed `2026-12-27 06:51:35 +0000`)
+- **Generated**: `2026-12-27 08:03 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 181 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `181` Lean files (`112,204` lines), **`1209`** public `theorem` declarations, **`392`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=38 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=2
 
 ---
-## 最近 6 篇模块精确 Lean 定理声明（按提交时间从新到旧，已剥离证明体）
+## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O38` — O38 (`O-7` | Level-2 Frontier): Fisher-Rao Natural Gradient Invariance, Gauss-Newton vs. Hessian PSD Gap & K-FAC
+*File*: `TheoryLab/NNSubRiemannian/O38NaturalGradGaussNewtonAndKFAC.lean` (272 lines | 4 theorems, 0 lemmas, 3 defs)
+
+**Definitions**: `pullbackMetric`, `gaussNewton`, `resCurvature`
+
+```lean
+theorem fisher_natural_gradient_reparam_invariance
+    {n : ℕ} (J Jinv Gθ GθInv : Matrix (Fin n) (Fin n) ℝ)
+    (hJL : Jinv * J = 1) (hJR : J * Jinv = 1)
+    (hGL : GθInv * Gθ = 1) (hGR : Gθ * GθInv = 1)
+    (hGsym : Gθᵀ = Gθ)
+    (hGpos : ∀ v : Fin n → ℝ, v ≠ 0 → 0 < dotProduct v (Gθ *ᵥ v)) :
+    let Gη := pullbackMetric J Gθ
+    let GηInv := Jinv * GθInv * Jinvᵀ
+    Gηᵀ = Gη ∧
+    (∀ v : Fin n → ℝ, v ≠ 0 → 0 < dotProduct v (Gη *ᵥ v)) ∧
+    GηInv * Gη = 1 ∧
+    Gη * GηInv = 1 ∧
+    (∀ gθ : Fin n → ℝ,
+      -(GηInv *ᵥ (Jᵀ *ᵥ gθ)) = Jinv *ᵥ (-(GθInv *ᵥ gθ)) ∧
+      J *ᵥ (-(GηInv *ᵥ (Jᵀ *ᵥ gθ))) = -(GθInv *ᵥ gθ)) ∧
+    (∀ (θ θStar : Fin n → ℝ),
+      θ - GθInv *ᵥ (Gθ *ᵥ (θ - θStar)) = θStar)
+
+theorem gauss_newton_vs_full_hessian_psd_gap
+    {k n : ℕ} (J : Matrix (Fin k) (Fin n) ℝ) (Hf : Matrix (Fin k) (Fin k) ℝ)
+    (r : Fin k → ℝ) (Hfk : Fin k → Matrix (Fin n) (Fin n) ℝ) :
+    let GN := gaussNewton J Hf
+    let R := resCurvature r Hfk
+    let H := GN + R
+    (∀ v : Fin n → ℝ,
+      dotProduct v (H *ᵥ v) = dotProduct (J *ᵥ v) (Hf *ᵥ (J *ᵥ v)) +
+        ∑ j : Fin k, r j * dotProduct v (Hfk j *ᵥ v)) ∧
+    ((∀ u : Fin k → ℝ, 0 ≤ dotProduct u (Hf *ᵥ u)) →
+      ∀ v : Fin n → ℝ, 0 ≤ dotProduct v (GN *ᵥ v)) ∧
+    (r = 0 → H = GN) ∧
+    (∀ v : Fin n → ℝ,
+      dotProduct (J *ᵥ v) (Hf *ᵥ (J *ᵥ v)) + ∑ j : Fin k, r j * dotProduct v (Hfk j *ᵥ v) < 0 →
+      dotProduct v (H *ᵥ v) < 0)
+
+theorem kfac_kronecker_inverse
+    {m n : ℕ} (A Ainv : Matrix (Fin m) (Fin m) ℝ) (B Binv : Matrix (Fin n) (Fin n) ℝ)
+    (hAL : Ainv * A = 1) (hAR : A * Ainv = 1)
+    (hBL : Binv * B = 1) (hBR : B * Binv = 1) :
+    (Ainv ⊗ₖ Binv) * (A ⊗ₖ B) = 1 ∧
+    (A ⊗ₖ B) * (Ainv ⊗ₖ Binv) = 1
+
+theorem natural_grad_kfac_o38_witness :
+    let J : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 1 / 2]
+    let Jinv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 2, 2]
+    let Gθ : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let gθ : Fin 2 → ℝ := ![1, 1]
+    (J *ᵥ -((Jinv * Gθ * Jinvᵀ) *ᵥ (Jᵀ *ᵥ gθ)) = ![-1, -1] ∧
+     -(J *ᵥ (Jᵀ *ᵥ gθ)) = ![-4, -(1 / 4)]) ∧
+    (let Jf : Matrix (Fin 1) (Fin 2) ℝ := 0
+     let Hf : Matrix (Fin 1) (Fin 1) ℝ := 1
+     let r : Fin 1 → ℝ := ![-2]
+     let Hfk : Fin 1 → Matrix (Fin 2) (Fin 2) ℝ := fun _ => ![![0, 1], ![1, 0]]
+     let v : Fin 2 → ℝ := ![1, 1]
+     dotProduct v (gaussNewton Jf Hf *ᵥ v) = 0 ∧
+     dotProduct v ((gaussNewton Jf Hf + resCurvature r Hfk) *ᵥ v) = -4) ∧
+    (let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![10, 1]
+     let Ainv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 10, 1]
+     let B : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 10]
+     let Binv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 1 / 10]
+     (Ainv ⊗ₖ Binv) * (A ⊗ₖ B) = 1 ∧ (A ⊗ₖ B) * (Ainv ⊗ₖ Binv) = 1)
+
+```
 
 ### `A37` — A37 (`A-6` | Level-2 Frontier): Permutation-Invariant Attention vs. Recurrent State-Tracking Separation
 *File*: `TheoryLab/NNSubRiemannian/A37AttentionVsRNNStateTracking.lean` (502 lines | 4 theorems, 0 lemmas, 9 defs)
@@ -414,115 +484,5 @@ theorem l1_vs_l2_cfm_separation_and_a36_witness :
      (∑ i : Fin 3, (1 / 3 : ℝ) * (u3 i - 0) ^ 2) = 1 / 3 ∧
      (∑ i : Fin 3, (1 / 3 : ℝ) * |u3 i - 0|) = 1 / 3 ∧
      (∑ i : Fin 3, (1 / 3 : ℝ) * |u3 i - 1 / 3|) = 4 / 9)
-
-```
-
-### `M36` — M36 (`M-6` | Level-2 Frontier: Random Matrix Theory & Spiked Spectral Phase Transition): — Rank-1 Spiked Perturbation Secular Law, Exact BBP-Type Outlier Threshold & Eigenvector Ov
-*File*: `TheoryLab/NNSubRiemannian/M36SpikedRMTAndBBP.lean` (1440 lines | 6 theorems, 29 lemmas, 15 defs)
-
-**Definitions**: `dot`, `normSq`, `secular`, `secularNegDeriv`, `diagPlusSpike`, `covSqrt`, `covInvSqrt`, `multSpike`, `mpEdgePlus`, `mpEdgeMinus`, `mpZ`, `mpCompanion`, `mpStieltjes`, `bbpOutlier`, `bbpOverlap`
-
-```lean
-theorem additive_rank1_secular_and_overlap {n : ℕ} (d u : Fin n → ℝ) {θ lam : ℝ}
-    (hθ : 0 < θ) (havoid : ∀ i, d i ≠ lam) :
-    HasDerivAt (secular d u) (-(secularNegDeriv d u lam)) lam ∧
-    ((∃ v : Fin n → ℝ, v ≠ 0 ∧ (diagPlusSpike d u θ).mulVec v = lam • v) ↔
-      θ * secular d u lam = 1) ∧
-    (∀ v : Fin n → ℝ, v ≠ 0 → (diagPlusSpike d u θ).mulVec v = lam • v →
-      dot v u ^ 2 / normSq v = 1 / (θ ^ 2 * secularNegDeriv d u lam)) ∧
-    (∀ Q : Matrix (Fin n) (Fin n) ℝ, Q * Qᵀ = 1 → Qᵀ * Q = 1 →
-      let M := Q * Matrix.diagonal d * Qᵀ + θ • Matrix.vecMulVec (Q.mulVec u) (Q.mulVec u)
-      ((∃ w : Fin n → ℝ, w ≠ 0 ∧ M.mulVec w = lam • w) ↔ θ * secular d u lam = 1) ∧
-      (∀ w : Fin n → ℝ, w ≠ 0 → M.mulVec w = lam • w →
-        dot w (Q.mulVec u) ^ 2 / normSq w = 1 / (θ ^ 2 * secularNegDeriv d u lam)))
-
-theorem additive_rank1_outlier_threshold_and_monotonicity {n : ℕ} [NeZero n]
-    (d u : Fin n → ℝ) (hu : normSq u = 1) :
-    let hne : (Finset.univ : Finset (Fin n)).Nonempty := Finset.univ_nonempty
-    let dMax := Finset.univ.sup' hne d
-    let dBar := ∑ i : Fin n, u i ^ 2 * d i
-    (∀ θ lam : ℝ, 0 < θ → dMax < lam → θ * secular d u lam = 1 →
-      dBar + θ ≤ lam ∧ lam ≤ dMax + θ) ∧
-    (∀ θ₁ θ₂ lam₁ lam₂ : ℝ, 0 < θ₁ → θ₁ < θ₂ → dMax < lam₁ → dMax < lam₂ →
-      θ₁ * secular d u lam₁ = 1 → θ₂ * secular d u lam₂ = 1 → lam₁ < lam₂) ∧
-    ((∀ i, d i = dMax → u i = 0) →
-      0 < secular d u dMax ∧
-      let θc := (secular d u dMax)⁻¹
-      0 < θc ∧
-      (∀ θ, 0 < θ → θ ≤ θc →
-        (¬ ∃ lam > dMax, ∃ v : Fin n → ℝ, v ≠ 0 ∧ (diagPlusSpike d u θ).mulVec v = lam • v) ∧
-        (∀ k, d k = dMax →
-          (diagPlusSpike d u θ).mulVec (Pi.single k 1 : Fin n → ℝ) =
-            dMax • (Pi.single k 1 : Fin n → ℝ) ∧
-          dot (Pi.single k 1 : Fin n → ℝ) u = 0)) ∧
-      (∀ θ, θc < θ →
-        (∃! lam : ℝ, dMax < lam ∧ θ * secular d u lam = 1) ∧
-        (∀ lam, dMax < lam → θ * secular d u lam = 1 →
-          let v : Fin n → ℝ := fun i => u i / (lam - d i)
-          v ≠ 0 ∧ (diagPlusSpike d u θ).mulVec v = lam • v ∧ 0 < dot v u ^ 2 / normSq v))) ∧
-    ((∃ i, d i = dMax ∧ u i ≠ 0) →
-      ∀ θ, 0 < θ → ∃! lam : ℝ, dMax < lam ∧ θ * secular d u lam = 1)
-
-theorem additive_rank1_cauchy_interlacing {m : ℕ} [NeZero m] (d u : Fin m → ℝ)
-    (hstrict : StrictMono d) (hu : ∀ k, u k ≠ 0) {θ : ℝ} (hθ : 0 < θ) :
-    ∃ lam : Fin m → ℝ,
-      (∀ k, d k < lam k) ∧
-      (∀ k (hk : k.val + 1 < m), lam k < d ⟨k.val + 1, hk⟩) ∧
-      (∀ k, θ * secular d u (lam k) = 1) ∧
-      (∀ k, ∃ v : Fin m → ℝ, v ≠ 0 ∧ (diagPlusSpike d u θ).mulVec v = lam k • v)
-
-theorem multiplicative_rank1_secular_and_overlap {n : ℕ} (d u : Fin n → ℝ)
-    (hu : normSq u = 1) {θ lam : ℝ} (hθ : 0 < θ) (hlam : 0 < lam)
-    (havoid : ∀ i, d i ≠ lam) :
-    ((∃ v : Fin n → ℝ, v ≠ 0 ∧ (multSpike d u θ).mulVec v = lam • v) ↔
-      lam * secular d u lam = (1 + θ) / θ) ∧
-    (∀ v : Fin n → ℝ, v ≠ 0 → (multSpike d u θ).mulVec v = lam • v →
-      dot v u ^ 2 / normSq v =
-        1 / ((θ ^ 2 / (1 + θ)) * (lam ^ 2 * secularNegDeriv d u lam) - θ))
-
-theorem mp_stieltjes_and_bbp_phase_transition {γ : ℝ} (hγ : 0 < γ) :
-    (∀ g ∈ Set.Ioo (0 : ℝ) 1,
-      mpEdgePlus γ ≤ mpZ γ g ∧ (mpZ γ g = mpEdgePlus γ ↔ g = 1 / (1 + Real.sqrt γ)) ∧
-      HasDerivAt (mpZ γ) (γ / (1 - g) ^ 2 - 1 / g ^ 2) g) ∧
-    (∀ θ, 0 < θ → θ ≤ Real.sqrt γ →
-      ¬ ∃ lam > mpEdgePlus γ, lam * mpStieltjes γ lam = (1 + θ) / θ) ∧
-    bbpOverlap γ (Real.sqrt γ) = 0 ∧
-    (∀ θ, Real.sqrt γ < θ →
-      (∃! lam : ℝ, mpEdgePlus γ < lam ∧ lam * mpStieltjes γ lam = (1 + θ) / θ) ∧
-      let lam := bbpOutlier γ θ
-      let g := mpCompanion γ lam
-      mpEdgePlus γ < lam ∧
-      lam - mpEdgePlus γ = (θ - Real.sqrt γ) ^ 2 / θ ∧
-      g = 1 / (1 + θ) ∧
-      lam * mpStieltjes γ lam = (1 + θ) / θ ∧
-      (∃ s' : ℝ, HasDerivAt (mpStieltjes γ) s' lam ∧
-        -(lam ^ 2 * s') = (1 + θ) ^ 2 / (θ ^ 2 * (1 - γ / θ ^ 2)) ∧
-        1 / ((θ ^ 2 / (1 + θ)) * (lam ^ 2 * (-s')) - θ) = bbpOverlap γ θ) ∧
-      bbpOverlap γ θ = (-(g) * (γ / (1 - g) ^ 2 - 1 / g ^ 2)) / lam ∧
-      0 < bbpOverlap γ θ ∧ bbpOverlap γ θ < 1) ∧
-    StrictMonoOn (bbpOverlap γ) (Set.Ioi (Real.sqrt γ)) ∧
-    Tendsto (bbpOverlap γ) (nhdsWithin (Real.sqrt γ) (Set.Ioi (Real.sqrt γ))) (nhds 0) ∧
-    Tendsto (bbpOverlap γ) atTop (nhds 1)
-
-theorem spiked_rmt_bbp_m36_witness :
-    let d : Fin 3 → ℝ := ![4, 1, 0]
-    let u : Fin 3 → ℝ := ![0, 1 / Real.sqrt 2, 1 / Real.sqrt 2]
-    let v : Fin 3 → ℝ := ![0, 6, 5]
-    let e0 : Fin 3 → ℝ := ![1, 0, 0]
-    normSq u = 1 ∧
-    (secular d u 4)⁻¹ = 24 / 7 ∧
-    (¬ ∃ lam : ℝ, lam > 4 ∧ ∃ w : Fin 3 → ℝ, w ≠ 0 ∧ (diagPlusSpike d u 3).mulVec w = lam • w) ∧
-    (diagPlusSpike d u 3).mulVec e0 = (4 : ℝ) • e0 ∧ dot e0 u = 0 ∧
-    (diagPlusSpike d u (60 / 11)).mulVec v = (6 : ℝ) • v ∧
-    dot v u ^ 2 / normSq v = 121 / 122 ∧
-    (6 : ℝ) * secular d u 6 = (1 + 10) / 10 ∧
-    1 / (((10 : ℝ) ^ 2 / (1 + 10)) * ((6 : ℝ) ^ 2 * secularNegDeriv d u 6) - 10) = 11 / 12 ∧
-    mpEdgePlus 1 = 4 ∧
-    (¬ ∃ lam > 4, lam * mpStieltjes 1 lam = 3) ∧
-    bbpOverlap 1 1 = 0 ∧
-    bbpOutlier 1 2 = 9 / 2 ∧
-    mpCompanion 1 (9 / 2) = 1 / 3 ∧
-    mpStieltjes 1 (9 / 2) = 1 / 3 ∧
-    bbpOverlap 1 2 = 1 / 2
 
 ```

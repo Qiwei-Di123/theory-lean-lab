@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Build lightweight, proof-stripped Markdown review packets for external AI/human referees
+Build lightweight, proof-stripped English Markdown review packets for external AI/human referees
 (designed specifically for zero-API-key ChatGPT Plus/Pro/Deep Research web subscriptions).
 
 Outputs under docs/review/:
-  - packet_system.md         : System-level architecture, roadmap, coverage & novelty audit (~30-45 KB)
-  - packet_recent.md         : Exact stripped Lean theorem statements of the 10 newest modules (~20-35 KB)
+  - packet_system.md         : System-level architecture, roadmap, coverage & novelty audit (~60 KB)
+  - packet_recent.md         : Exact stripped Lean theorem statements of the 6 newest modules (~50 KB)
   - packet_pillar_A.md       : Pillar A (Architecture) full theorem statements
   - packet_pillar_O.md       : Pillar O (Optimizers) full theorem statements
   - packet_pillar_D.md       : Pillar D (Dynamics & Generalization) full theorem statements
@@ -129,7 +129,6 @@ def extract_module_title(raw: str, fallback: str) -> str:
 
 
 def clean_signature(sig: str) -> str:
-    # Remove inline -- comments inside signatures and collapse excess blank lines
     lines = []
     for line in sig.splitlines():
         stripped = re.sub(r"\s--.*$", "", line).rstrip()
@@ -165,7 +164,6 @@ def extract_declarations(raw: str) -> tuple[list[DeclInfo], list[DeclInfo], list
             i += 1
             continue
 
-        # Only inspect top-level (0-indent) declarations
         if line[0].isspace():
             i += 1
             continue
@@ -184,7 +182,6 @@ def extract_declarations(raw: str) -> tuple[list[DeclInfo], list[DeclInfo], list
             sig_lines = [line]
             j = i
             found_end = False
-            # Scan until `:= by` or a top-level/statement-ending `:=` not belonging to `let `
             while j < n and (j - i) < 90:
                 cur = lines[j]
                 cur_nocomment = re.sub(r"--.*$", "", cur)
@@ -197,10 +194,8 @@ def extract_declarations(raw: str) -> tuple[list[DeclInfo], list[DeclInfo], list
                         sig_lines[-1] = prefix_part
                     found_end = True
                     break
-                # Handle one-line term proof `theorem foo ... : Prop := ...` when not a `let` line
                 if j > i or (":=" in cur_nocomment and not cur_nocomment.lstrip().startswith("let ")):
                     if ":=" in cur_nocomment and not re.match(r"^\s*let\b", cur_nocomment):
-                        # Only treat `:=` as proof start if it's NOT inside `let x :=`
                         before_assign = cur_nocomment.split(":=", 1)[0]
                         if not re.search(r"\blet\b", before_assign):
                             prefix_part = before_assign.rstrip()
@@ -213,7 +208,6 @@ def extract_declarations(raw: str) -> tuple[list[DeclInfo], list[DeclInfo], list
                 j += 1
                 if j < n:
                     nxt = lines[j]
-                    # Safety stop if a new top-level decl begins
                     if nxt and not nxt[0].isspace() and DECL_START_RE.match(nxt):
                         break
                     sig_lines.append(nxt)
@@ -229,7 +223,6 @@ def extract_declarations(raw: str) -> tuple[list[DeclInfo], list[DeclInfo], list
                     lemmas.append(decl)
             i = max(i + 1, j + 1)
         else:
-            # For def/structure/abbrev, capture first 1-3 header lines up to `:=` or `where`
             sig_lines = [line]
             j = i
             while j < n and (j - i) < 4:
@@ -302,7 +295,6 @@ def get_recent_modules(modules: list[ModuleInfo], limit: int = 10) -> list[Modul
             if len(ordered) >= limit:
                 break
     if len(ordered) < limit:
-        # Fallback by (number, prefix) descending
         rest = sorted(
             [m for m in modules if m.rel_path not in seen and m.prefix in {"A", "O", "D", "M"}],
             key=lambda x: (x.number, x.prefix),
@@ -313,7 +305,11 @@ def get_recent_modules(modules: list[ModuleInfo], limit: int = 10) -> list[Modul
 
 
 def format_module_signatures(m: ModuleInfo, include_lemmas: bool = False, include_defs: bool = True) -> str:
-    parts = [f"### `{m.module_id}` — {m.title}", f"*File*: `{m.rel_path}` ({m.line_count} lines | {len(m.theorems)} theorems, {len(m.lemmas)} lemmas, {len(m.defs)} defs)", ""]
+    parts = [
+        f"### `{m.module_id}` — {m.title}",
+        f"*File*: `{m.rel_path}` ({m.line_count} lines | {len(m.theorems)} theorems, {len(m.lemmas)} lemmas, {len(m.defs)} defs)",
+        "",
+    ]
     if include_defs and m.defs:
         def_names = ", ".join(f"`{d.name}`" for d in m.defs[:18])
         if len(m.defs) > 18:
@@ -336,22 +332,23 @@ def format_module_signatures(m: ModuleInfo, include_lemmas: bool = False, includ
 
 def make_referee_prompt(mode_label: str, focus_bullets: list[str]) -> str:
     bullets = "\n".join(f"> - {b}" for b in focus_bullets)
-    return f"""# 严厉外部审稿指令（请严格按此角色与格式输出审稿意见）
+    return f"""# Adversarial External Referee Instructions (Follow Strictly)
 
-> **致审稿 AI（ChatGPT）**：你现在是一位以严谨、毒舌、直击本质著称的 **ICML / NeurIPS / COLT Senior Area Chair + 形式化数学（Lean 4）独立审计官**。
-> 请**禁止任何客套吹捧、禁止复述背景凑字数**。本项目所有 Lean 4 证明体已经由 Lean 4.27 内核 100% 验证（`0 sorry, 0 custom axioms`），所以**不要怀疑证明逻辑对错**——你的核心价值是审查 **Lean 编译器查不出来的科学真伪与研究格局**：
+> **To the Reviewing AI (ChatGPT)**: Act as a rigorous, candid, no-fluff **ICML / NeurIPS / COLT Senior Area Chair + Formal-Methods (Lean 4) Independent Auditor**.
+> **Do NOT flatter the authors or pad your response with generic praise or background summaries.**
+> Every Lean 4 proof body in this repository has already been machine-checked by Lean 4.27 (`0 sorry`, `0 custom axioms`), so **do NOT question whether the formal proofs compile** — focus exclusively on what the Lean kernel *cannot* catch: **mathematical substance, assumption realism, novelty, and theoretical unity**.
 >
-> **本次审稿模式**：{mode_label}
-> **重点审查维度**：
+> **Review Mode**: {mode_label}
+> **Primary Audit Criteria**:
 {bullets}
 >
-> ### 请严格按以下 4 个固定章节输出中文审稿报告：
-> 1. **🔴 红牌警报（去水、套路与假设漏洞审计）**：直接点名哪些模块只是 trivial 包装 / 换皮 / 模板循环，或者哪条 Lean 定理声明塞了过强前提导致数学结论退化/脱节真实神经网络。
-> 2. **⚖️ 核心假设与理论格局批判**：抛开工程细节，从“能否真正统一解释深度神经网络”的第一性原理出发，批判现有框架最薄弱或最不自然的假设是什么。
-> 3. **🧭 下一步最有价值的 3 个硬核盲区**：指出整座理论地基里目前最缺、一旦补上能撬动最多真实论文的 3 个关键理论方向。
-> 4. **📋 可直接回流系统的可执行建议块**（给作者直接贴回 Agent 用）：
->    - 建议停止/合并/重构的模块或模式；
->    - 3 条可直接加入 `CONJECTURES.md` 的高含金量新猜想（每条写清：目标支柱 `A/O/D/M`、精确数学主张、为什么不是空中楼阁、最容易踩的隐藏前提）。
+> ### Output your referee report in exactly these 4 structured sections (in English):
+> 1. **🔴 Red-Flag Audit (Boilerplate, Trivial Wrappers & Over-Strong Assumptions)**: Call out specific modules or theorem statements that are mechanical template repetitions, cosmetic swaps, or weakened by overly restrictive hypotheses that disconnect them from real neural networks.
+> 2. **⚖️ First-Principles Critique of Core Assumptions & Architecture**: Step back and critique the theoretical framework itself — which foundational assumptions are unnatural, brittle, or overly idealized for explaining real deep learning phenomena?
+> 3. **🧭 Top 3 High-Leverage Blind Spots**: Identify the 3 highest-impact missing theoretical primitives that, if established, would unlock rigorous counterparts to the widest range of real ML papers.
+> 4. **📋 Actionable Handoff Block (Ready to Paste Back into the Research System)**:
+>    - Specific patterns/modules to pause, prune, or refactor;
+>    - Exactly 3 concrete, high-value conjectures ready for `CONJECTURES.md` (for each: target pillar `A/O/D/M`, exact mathematical claim, why it is grounded in real ML, and the subtlest hidden assumption to watch out for).
 
 ---
 """
@@ -383,67 +380,67 @@ def main() -> int:
         else f"FAILED ({len(violations)} issues)"
     )
 
-    header_meta = f"""## 项目快照（自动机器提取）
-- **仓库**：`https://github.com/Qiwei-Di123/theory-lean-lab`（分支 `{branch}` @ `{commit_sha}`，提交时间 `{commit_date}`）
-- **生成时间**：`{generated_at}`
-- **Lean 4 完整性扫描**：`{integrity_line}`
-- **规模统计**：`{len(all_lean)}` 个 Lean 文件（`{total_lines:,}` 行），机器提取公开 `theorem` **`{total_theorems}`** 条、公开 `lemma` **`{total_lemmas}`** 条
-- **各支柱分布**：`C`={counts['C']}（核心地基）｜ `E`={counts['E']}（线性矩阵几何，已封箱）｜ `A`={counts['A']}（架构）｜ `O`={counts['O']}（优化器）｜ `D`={counts['D']}（长时动力学与泛化）｜ `M`={counts['M']}（宏观有效理论）｜ Base={len(all_lean) - sum(counts[k] for k in 'CEADOM')}
+    header_meta = f"""## Repository Snapshot (Machine-Extracted)
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `{branch}` @ `{commit_sha}`, committed `{commit_date}`)
+- **Generated**: `{generated_at}`
+- **Lean 4 Integrity Scan**: `{integrity_line}`
+- **Scale**: `{len(all_lean)}` Lean files (`{total_lines:,}` lines), **`{total_theorems}`** public `theorem` declarations, **`{total_lemmas}`** public `lemma` declarations
+- **Pillar Breakdown**: `C`={counts['C']} (Core Base) | `E`={counts['E']} (Linear Matrix Geometry, CLOSED) | `A`={counts['A']} (Architecture) | `O`={counts['O']} (Optimizers) | `D`={counts['D']} (Dynamics & Generalization) | `M`={counts['M']} (Macro Effective Theory) | Base={len(all_lean) - sum(counts[k] for k in 'CEADOM')}
 
 ---
 """
 
     written: dict[str, Path] = {}
 
-    # 1. packet_system.md — Compact system-wide architecture, coverage matrix, full module index (~45-55 KB, fits ChatGPT Plus & web fetch!)
+    # 1. packet_system.md
     sys_prompt = make_referee_prompt(
-        "全盘体系与研究路线审稿（System-Level Audit）",
+        "System-Level Architecture & Research-Direction Audit",
         [
-            "审视 4 条活跃支柱（`A / O / D / M`）+ `C / E` 整体拼图是否形成真正统一、自洽的神经网络数学理论，还是零散定理堆砌；",
-            "对照全库目录识别“重复套模板 / 边际收益递减”的区段，以及哪些看似打勾的领域其实停留在玩具模型；",
-            "结合最新 2 篇的真实 Lean 定理声明抽样，审计假设是否过强或退化；",
-            "指出最值得优先深挖的理论盲区与下一步 3 个最具杠杆效应的新猜想。",
+            "Evaluate whether the 4 active tracks (`A / O / D / M`) plus `C / E` form a genuinely coherent, reusable mathematical foundation for deep learning, or a fragmented collection of disconnected lemmas;",
+            "Inspect the full catalog to pinpoint repetitive boilerplate stretches (diminishing returns) and boxes marked SOLID that still rest on 1D/linear toy assumptions;",
+            "Audit the 2 sampled latest modules' exact Lean theorem statements for hidden or over-strong hypotheses;",
+            "Identify the 3 highest-leverage blind spots and propose 3 sharp next conjectures.",
         ],
     )
-    index_lines = ["## 全库模块总目录（按支柱与编号排列，已去证明体）\n"]
+    index_lines = ["## Full Module Catalog (Grouped by Pillar, Proof Bodies Stripped)\n"]
     for pref, label in [
-        ("C", "Pillar 1 (`C`) — 核心次黎曼地基"),
-        ("E", "Pillar 2 (`E`) — 线性矩阵几何（已封箱）"),
-        ("A", "Pillar 4 (`A`) — 非线性与架构原语"),
-        ("O", "Pillar 3 (`O`) — 优化器与大步长稳定"),
-        ("D", "Pillar 5 (`D`) — 长时动力学与泛化"),
-        ("M", "Macro Layer (`M`) — 宏观有效理论（后 NTK / Mean-Field）"),
+        ("C", "Pillar 1 (`C`) — Core Sub-Riemannian Base"),
+        ("E", "Pillar 2 (`E`) — Linear Matrix Geometry (CLOSED)"),
+        ("A", "Pillar 4 (`A`) — Nonlinear & Architecture Primitives"),
+        ("O", "Pillar 3 (`O`) — Optimizers & Large-Step Stability"),
+        ("D", "Pillar 5 (`D`) — Long-Time Dynamics & Generalization"),
+        ("M", "Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field)"),
     ]:
         pmods = sorted([m for m in modules if m.prefix == pref], key=lambda x: x.number)
         if not pmods:
             continue
-        index_lines.append(f"### {label}（{len(pmods)} 篇）")
+        index_lines.append(f"### {label} ({len(pmods)} modules)")
         for m in pmods:
             short_title = m.title[:110] + ("…" if len(m.title) > 110 else "")
             index_lines.append(f"- **`{m.module_id}`** ({len(m.theorems)} thms): {short_title}")
         index_lines.append("")
 
-    recent2_block = ["## 最新 2 篇模块精确 Lean 定理声明抽样（完整最近 6 篇见 `packet_recent.md`）\n"]
+    recent2_block = ["## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)\n"]
     for m in recent_10[:2]:
         recent2_block.append(format_module_signatures(m, include_lemmas=False, include_defs=False))
 
     p_sys = OUT_DIR / "packet_system.md"
     p_sys.write_text(
-        sys_prompt + header_meta + "## 当前框架与覆盖地图（FRAMEWORK.md 原文）\n\n" + framework_text + "\n\n---\n\n" + "\n".join(index_lines) + "\n---\n\n" + "\n".join(recent2_block),
+        sys_prompt + header_meta + "## Current Framework & Frontier Map (`FRAMEWORK.md`)\n\n" + framework_text + "\n\n---\n\n" + "\n".join(index_lines) + "\n---\n\n" + "\n".join(recent2_block),
         encoding="utf-8",
     )
     written["system"] = p_sys
 
-    # 2. packet_recent.md — Deep statement-level audit of the 6 newest modules (~45-55 KB, zero truncation in ChatGPT Plus!)
+    # 2. packet_recent.md
     rec_prompt = make_referee_prompt(
-        "最近 6 篇模块深度查假、去水与假设审计（Recent-6 Statement Audit）",
+        "Recent-6 Statement-Level Anti-Cheat, Novelty & Assumption Audit",
         [
-            "逐篇检查下面最近 6 个模块的**精确 Lean 定理声明（含全部前提条件）**：有没有通过加过强假设让结论变平凡？",
-            "严格检测是否出现“跨轮次复制粘贴同一模板、只换一个激活函数或套一层 `exp/log` 包装”的刷题现象；",
-            "给这 6 篇按含金量分成【真创新 / 合格工程补全 / 低价值重复】三档，并直接给出叫停或转向指令。",
+            "Audit each of the 6 newest modules' exact Lean `theorem` statements (hypotheses & conclusions) for vacuousness, over-strong restrictions, or degenerate regimes;",
+            "Explicitly detect template loops (e.g., swapping one activation or wrapping an old Lipschitz bound into `exp/log` certificates);",
+            "Classify each of the 6 modules into [Genuine Novelty / Solid Incremental / Low-Value Boilerplate] and give concrete stop/pivot orders.",
         ],
     )
-    rec_body = ["## 最近 6 篇模块精确 Lean 定理声明（按提交时间从新到旧，已剥离证明体）\n"]
+    rec_body = ["## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)\n"]
     for m in recent_10[:6]:
         rec_body.append(format_module_signatures(m, include_lemmas=False, include_defs=True))
     p_rec = OUT_DIR / "packet_recent.md"
@@ -452,10 +449,10 @@ def main() -> int:
 
     # 3. Per-pillar packets (A, O, D, M)
     pillar_meta = {
-        "A": ("架构原语支柱 `A` 深度审稿", "审查现代大模型架构原语（注意力/Norm/RoPE/MLP/残差/生成流等）的覆盖深度、是否存在重复 Jacobian 包装、以及最缺的架构级本质定理。"),
-        "O": ("优化器与随机性支柱 `O` 深度审稿", "审查优化器几何（Muon/AdamW/Momentum/EoS/Mini-batch/RL 等）的定理深度、是否存在反复套 Muon 球包装，以及最缺的高维/随机动力学本质结果。"),
-        "D": ("长时动力学与泛化支柱 `D` 深度审稿", "审查长时轨迹、相变、泛化、对齐与自监督动力学是否停留在 1D/线性玩具模型，以及最缺的非线性多步/分布偏移/泛化桥梁。"),
-        "M": ("宏观有效理论层 `M` 深度审稿", "审查超越 NTK/Mean-Field 的宏观有效理论（有限宽算子、表示封闭、双时间尺度、标度律、ICL、RMT 等）是否真正构成统一的第一性原理假设体系。"),
+        "A": ("Pillar `A` (Architecture Primitives) Deep Audit", "Evaluate coverage depth across modern architectures (Attention, Norms, RoPE, MLPs, ResNets, Generative Flows, Circuits), detect repetitive Jacobian wrappers, and identify missing architectural primitives."),
+        "O": ("Pillar `O` (Optimizers & Stochasticity) Deep Audit", "Evaluate optimizer theory depth (Muon, AdamW, Momentum, EoS, Mini-batch, RL/Post-training), flag repetitive Muon-ball wrappers, and identify missing high-D/stochastic optimization theorems."),
+        "D": ("Pillar `D` (Long-Time Dynamics & Generalization) Deep Audit", "Evaluate whether dynamics, phase transitions, generalization, alignment, and SSL modules transcend 1D/linear toy models, and pinpoint missing nonlinear multi-step & OOD bridges."),
+        "M": ("Macro Effective Theory Layer `M` Deep Audit", "Evaluate whether the post-NTK/post-Mean-Field macro layer (finite-width operators, representation closure, two-timescale, scaling laws, ICL, RMT) forms a unified first-principles foundation."),
     }
     for pref, (label, focus) in pillar_meta.items():
         pmods = sorted([m for m in modules if m.prefix == pref], key=lambda x: x.number)
@@ -463,11 +460,11 @@ def main() -> int:
             label,
             [
                 focus,
-                "逐模块审视精确 Lean `theorem` 声明，点出哪些模块最有含金量、哪些模块属于重复包装或假设过窄；",
-                "为本支柱提出 3 个最值得攻克的 Level 2+ 硬核前沿问题。",
+                "Inspect the exact Lean `theorem` declarations below: highlight the strongest genuine milestones vs. repetitive wrappers or overly narrow assumptions;",
+                "Propose the 3 highest-value Level 2+ deep frontier conjectures for this pillar.",
             ],
         )
-        body = [f"## 支柱 `{pref}` 全部 {len(pmods)} 个模块精确 Lean 定理声明（已剥离证明体）\n"]
+        body = [f"## All {len(pmods)} Modules in Pillar `{pref}` — Exact Lean Theorem Signatures (Proof Bodies Stripped)\n"]
         for m in pmods:
             body.append(format_module_signatures(m, include_lemmas=False, include_defs=False))
         p_file = OUT_DIR / f"packet_pillar_{pref}.md"
@@ -478,32 +475,32 @@ def main() -> int:
     c_mods = sorted([m for m in modules if m.prefix == "C"], key=lambda x: x.number)
     e_mods = sorted([m for m in modules if m.prefix == "E"], key=lambda x: x.number)
     ce_prompt = make_referee_prompt(
-        "核心次黎曼底座（`C01–C06`）与已封箱线性矩阵几何（`E01–E25`）审计",
+        "Core Sub-Riemannian Base (`C01–C06`) & Closed Linear Matrix Geometry (`E01–E25`) Audit",
         [
-            "审计核心底座 `C01–C06` 的数学严谨性、假设完备性与可复用性；",
-            "评估已封箱的 `E01–E25` 中哪些结论真正支撑了上层非线性/优化器理论，哪些应该彻底归档不再扩展。",
+            "Audit the foundational rigor, assumption tightness, and reusability of `C01–C06`;",
+            "Assess which results from closed Pillar `E` genuinely anchor higher pillars and confirm no further pure linear matrix extensions are needed.",
         ],
     )
-    ce_body = ["## Pillar 1 (`C01–C06`) 精确 Lean 定理声明\n"]
+    ce_body = ["## Pillar 1 (`C01–C06`) Exact Lean Theorem Signatures\n"]
     for m in c_mods:
         ce_body.append(format_module_signatures(m, include_lemmas=False, include_defs=True))
-    ce_body.append("## Pillar 2 (`E01–E25`, 已封箱) 索引摘要\n")
+    ce_body.append("## Pillar 2 (`E01–E25`, CLOSED) Index Summary\n")
     for m in e_mods:
         ce_body.append(f"- **`{m.module_id}`** ({len(m.theorems)} thms): {m.title}")
     p_ce = OUT_DIR / "packet_core_CE.md"
     p_ce.write_text(ce_prompt + header_meta + "\n".join(ce_body) + "\n", encoding="utf-8")
     written["core_CE"] = p_ce
 
-    # 5. Full library stripped signatures (for ChatGPT Pro / file upload)
+    # 5. Full library stripped signatures
     all_prompt = make_referee_prompt(
-        "全库完整 Lean 定理声明总审计（适合上传给 ChatGPT Pro / Thinking / Deep Research）",
+        "Complete Library Theorem-Signature Audit (For File Upload to ChatGPT Pro / Thinking / Deep Research)",
         [
-            "通览全库所有模块的精确 Lean `theorem` 声明（零证明体），做一次无死角的系统级体检；",
-            "严厉标出重复刷题区段、假设过强的定理，以及最惊艳的硬核里程碑；",
-            "结合当前 Level 1 + Level 2 格局，给出下一阶段最核心的理论突破路线。",
+            "Perform a comprehensive audit of all machine-extracted Lean `theorem` declarations across the entire repository (zero proof bodies);",
+            "Call out repetitive template segments, overly restrictive assumptions, and the strongest foundational breakthroughs;",
+            "Recommend the highest-leverage next research trajectory across Level 2+ frontiers.",
         ],
     )
-    all_body = [f"## 全库 {len(modules)} 个模块精确 Lean 定理声明（按支柱排序，已剥离证明体）\n"]
+    all_body = [f"## All {len(modules)} Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)\n"]
     for pref in ["C", "E", "A", "O", "D", "M"]:
         pmods = sorted([m for m in modules if m.prefix == pref], key=lambda x: x.number)
         if not pmods:
@@ -515,13 +512,12 @@ def main() -> int:
     p_all.write_text(all_prompt + header_meta + "\n".join(all_body), encoding="utf-8")
     written["all_signatures"] = p_all
 
-    # 6. manifest.json for docs/index.html
+    # 6. manifest.json
     packets_meta = {}
     for key, path in written.items():
         text = path.read_text(encoding="utf-8")
         size_bytes = len(text.encode("utf-8"))
-        # Rough token estimate (~3.2 chars/token mixed EN/ZH/Lean)
-        est_tokens = max(1, round(len(text) / 3.2))
+        est_tokens = max(1, round(len(text) / 3.4))
         packets_meta[key] = {
             "filename": path.name,
             "rel_path": path.relative_to(ROOT).as_posix(),
@@ -549,7 +545,7 @@ def main() -> int:
     }
     (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    print(f"Built {len(written)} review packets in {OUT_DIR.relative_to(ROOT)}/ ({len(all_lean)} Lean files, {total_theorems} theorems):")
+    print(f"Built {len(written)} English review packets in {OUT_DIR.relative_to(ROOT)}/ ({len(all_lean)} Lean files, {total_theorems} theorems):")
     for k, info in packets_meta.items():
         print(f"  - {info['filename']:28s} {info['size_kb']:6.1f} KB  (~{info['est_tokens']:,} tokens)")
     return 0

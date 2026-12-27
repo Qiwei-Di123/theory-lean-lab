@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Theory Lean Lab · 一键 ChatGPT 审稿台</title>
+  <title>Theory Lean Lab · One-Click ChatGPT Review Portal</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -18,7 +18,7 @@
       --amber: #f59e0b;
       --radius: 14px;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
     }
     @media (prefers-color-scheme: light) {
       :root {
@@ -43,10 +43,7 @@
       line-height: 1.55;
       padding: 28px 16px 64px;
     }
-    .wrap {
-      max-width: 960px;
-      margin: 0 auto;
-    }
+    .wrap { max-width: 960px; margin: 0 auto; }
     header {
       display: flex;
       flex-wrap: wrap;
@@ -55,22 +52,9 @@
       gap: 14px;
       margin-bottom: 22px;
     }
-    h1 {
-      margin: 0 0 6px;
-      font-size: clamp(22px, 3vw, 28px);
-      letter-spacing: -0.02em;
-    }
-    .subtitle {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
-    }
-    .badge-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    h1 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 28px); letter-spacing: -0.02em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 14px; max-width: 660px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .badge {
       display: inline-flex;
       align-items: center;
@@ -94,7 +78,7 @@
       margin-bottom: 18px;
     }
     .card-title {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -125,10 +109,7 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .branch-btn.active {
-      background: var(--accent);
-      color: #fff;
-    }
+    .branch-btn.active { background: var(--accent); color: #fff; }
 
     .mode-grid {
       display: grid;
@@ -154,24 +135,24 @@
       background: rgba(79, 156, 255, 0.12);
       box-shadow: 0 0 0 1px var(--accent);
     }
-    .mode-head { font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; gap: 6px; }
+    .mode-head { font-weight: 700; font-size: 14px; }
     .mode-desc { font-size: 12px; color: var(--muted); }
     .mode-size { font-size: 11.5px; font-family: var(--mono); color: var(--accent); margin-top: 2px; }
 
     .actions {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
-      margin-top: 16px;
+      margin-top: 14px;
     }
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 14px 18px;
+      padding: 13px 16px;
       border-radius: 12px;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       border: 1.5px solid var(--border);
       cursor: pointer;
@@ -181,11 +162,7 @@
       background: var(--surface-2);
     }
     .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
-    .btn.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn.primary:hover { background: var(--accent-hover); }
     .btn.green {
       background: rgba(34, 197, 94, 0.14);
@@ -193,7 +170,6 @@
       color: var(--green);
     }
     .btn.green:hover { background: rgba(34, 197, 94, 0.22); }
-    .btn:disabled { opacity: 0.55; cursor: wait; transform: none; }
 
     .tip {
       margin-top: 12px;
@@ -216,7 +192,7 @@
     .status-toast.warn { color: var(--amber); }
 
     .raw-link-row {
-      margin-top: 10px;
+      margin-top: 8px;
       font-size: 12px;
       color: var(--muted);
       font-family: var(--mono);
@@ -224,6 +200,37 @@
     }
     .raw-link-row a { color: var(--accent); text-decoration: none; }
     .raw-link-row a:hover { text-decoration: underline; }
+
+    textarea.return-box {
+      width: 100%;
+      min-height: 135px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      resize: vertical;
+    }
+    textarea.return-box:focus { outline: none; border-color: var(--accent); }
+    .meta-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .text-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+    }
+    .text-input:focus { outline: none; border-color: var(--accent); }
 
     details {
       background: var(--surface);
@@ -253,11 +260,7 @@
       white-space: pre-wrap;
       word-break: break-word;
     }
-    .recent-list {
-      margin: 10px 0 0;
-      padding-left: 18px;
-      font-size: 13px;
-    }
+    .recent-list { margin: 10px 0 0; padding-left: 18px; font-size: 13px; }
     .recent-list li { margin-bottom: 5px; }
     .recent-list code {
       font-family: var(--mono);
@@ -266,12 +269,7 @@
       border-radius: 5px;
       font-size: 12px;
     }
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 12.5px;
-      margin-top: 26px;
-    }
+    footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 26px; }
     footer a { color: var(--accent); text-decoration: none; }
   </style>
 </head>
@@ -279,126 +277,139 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>Theory Lean Lab · 一键 ChatGPT 审稿台</h1>
-        <p class="subtitle">零 API Key · 直接使用任意 ChatGPT Plus / Pro / Deep Research 会员订阅 · 所有审稿包已剥离 Lean 证明体、仅保留精确数学声明</p>
+        <h1>Theory Lean Lab · One-Click ChatGPT Review</h1>
+        <p class="subtitle">Zero API key required · Uses any ChatGPT Plus / Pro / Deep Research subscription · Proof bodies stripped, keeping only machine-checked Lean 4 theorem statements.</p>
         <div class="badge-row" id="badges">
-          <span class="badge ok"><span class="dot"></span> 加载最新仓库状态中…</span>
+          <span class="badge ok"><span class="dot"></span> Loading repository status…</span>
         </div>
       </div>
       <div>
-        <div class="branch-toggle" role="group" aria-label="选择分支">
-          <button class="branch-btn active" data-branch="main" id="btn-branch-main">main（稳定）</button>
-          <button class="branch-btn" data-branch="auto-explore" id="btn-branch-auto">auto-explore（云端最新）</button>
+        <div class="branch-toggle" role="group" aria-label="Select branch">
+          <button class="branch-btn active" data-branch="main">main (stable)</button>
+          <button class="branch-btn" data-branch="auto-explore">auto-explore (live)</button>
         </div>
       </div>
     </header>
 
     <section class="card">
       <div class="card-title">
-        <span>1. 选择审稿模式</span>
+        <span>1. Choose Review Scope</span>
         <span id="commit-meta" style="font-family:var(--mono);font-size:12px;text-transform:none;"></span>
       </div>
       <div class="mode-grid" id="mode-grid"></div>
 
       <div class="card-title" style="margin-top:20px;">
-        <span>2. 一键发起审稿（用你自己的 ChatGPT 会员，无需 API）</span>
+        <span>2. Launch Review in ChatGPT (Subscription-Based, No API)</span>
       </div>
       <div class="actions">
         <button class="btn primary" id="btn-copy-open">
-          📋 一键复制审稿包并打开 ChatGPT
+          📋 Copy Full Packet &amp; Open ChatGPT
         </button>
         <button class="btn green" id="btn-chatgpt-url">
-          🌐 一键跳转 ChatGPT 联网直读
+          🌐 Open ChatGPT with Live URL
         </button>
         <button class="btn" id="btn-download">
-          ⬇️ 下载单文件 .md（适合拖入 Pro）
+          ⬇️ Download .md (Upload to Pro)
         </button>
       </div>
 
       <div class="status-toast" id="toast"></div>
 
-      <div class="tip" id="usage-tip">
-        <strong>最稳用法（推荐 Pro / Thinking / Deep Research）</strong>：点第一个蓝色按钮 → 在弹出的 ChatGPT 输入框直接 <code>Cmd+V</code> / 粘贴 → 回车（100% 零截断）。
-        如果用手机或不想粘贴，点绿色按钮，ChatGPT 会自动填入公开直链并联网读取（建议 <code>system</code> / <code>recent</code> / <code>core_CE</code> 模式）。
+      <div class="tip">
+        <strong>Best for ChatGPT Pro / Thinking / Deep Research</strong>: Click the blue button → paste (<code>Cmd/Ctrl+V</code>) into ChatGPT → press Enter (100% lossless, zero web truncation).
+        For quick mobile use, click the green button to pre-fill ChatGPT with a live raw URL (best for <code>system</code>, <code>recent</code>, or <code>core_CE</code>).
       </div>
 
       <div class="raw-link-row" id="raw-link-row"></div>
     </section>
 
+    <section class="card">
+      <div class="card-title">
+        <span>3. Send Review Back to Project (No Login Required)</span>
+        <span style="font-size:12px;font-weight:500;text-transform:none;color:var(--muted);">Paste ChatGPT's output below — saved straight into the author's inbox</span>
+      </div>
+      <div class="meta-inputs">
+        <input class="text-input" id="input-model" type="text" placeholder="Model used (e.g. ChatGPT Pro / o3 / GPT-5)" value="ChatGPT" />
+        <input class="text-input" id="input-reviewer" type="text" placeholder="Your name or handle (optional)" />
+      </div>
+      <textarea class="return-box" id="review-return" placeholder="Paste ChatGPT's full referee report (or a ChatGPT share link) here, then click Submit…"></textarea>
+      <div class="actions" style="margin-top:10px;">
+        <button class="btn primary" id="btn-submit-inbox">
+          🚀 Submit Review Directly (Zero Login)
+        </button>
+        <button class="btn" id="btn-copy-formatted">
+          📋 Copy Formatted Review Block
+        </button>
+      </div>
+      <div class="status-toast" id="return-toast"></div>
+    </section>
+
     <details>
-      <summary>📄 预览当前审稿包内容（已剥离 Lean 证明体，顶部自带严厉审稿 Prompt）</summary>
-      <pre class="preview" id="packet-preview">正在加载审稿包…</pre>
+      <summary>📄 Preview Current Review Packet (Adversarial Referee Prompt + Stripped Lean Signatures)</summary>
+      <pre class="preview" id="packet-preview">Loading packet…</pre>
     </details>
 
     <details>
-      <summary>🆕 最近验真的 10 个 Lean 4 模块</summary>
-      <ul class="recent-list" id="recent-list"><li>加载中…</li></ul>
+      <summary>🆕 10 Most Recently Verified Lean 4 Modules</summary>
+      <ul class="recent-list" id="recent-list"><li>Loading…</li></ul>
     </details>
 
     <details>
-      <summary>✨ 进阶：绑定到专属 Custom GPT（Plus 会员一次配置，给朋友真·按 1 下出报告）</summary>
+      <summary>✨ Optional: One-Time Custom GPT Setup (True 1-Click Starter Button for Plus Users)</summary>
       <p style="font-size:13px;color:var(--muted);margin:10px 0 8px;">
-        在 ChatGPT 的 <strong>Explore GPTs → Create</strong> 中，开启 <strong>Web Search</strong>，把下面这段粘贴到 <strong>Instructions</strong>，并添加一个 Conversation Starter「开始全盘毒舌审稿」即可：
+        In ChatGPT → <strong>Explore GPTs → Create</strong>, enable <strong>Web Search</strong>, paste the instructions below, and add a Conversation Starter like <em>"Run a strict system-level review"</em>:
       </p>
       <pre class="preview" id="custom-gpt-snippet" style="max-height:220px;"></pre>
-      <button class="btn" id="btn-copy-gpt" style="margin-top:10px;padding:9px 14px;font-size:13px;">📋 复制 Custom GPT 指令</button>
+      <button class="btn" id="btn-copy-gpt" style="margin-top:10px;padding:9px 14px;font-size:13px;">📋 Copy Custom GPT Instructions</button>
     </details>
 
     <footer>
       <a href="https://github.com/Qiwei-Di123/theory-lean-lab" target="_blank" rel="noopener">GitHub: Qiwei-Di123/theory-lean-lab</a>
-      · 由 <code>scripts/build_review_packet.py</code> 自动生成（零 CI 依赖）
+      · Auto-generated by <code>scripts/build_review_packet.py</code>
     </footer>
   </div>
 
   <script>
     const REPO = "Qiwei-Di123/theory-lean-lab";
+    const INBOX_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxAT6IsmllZh8RIPfIhPEk2QdgQhTyHDDUiMO9otQHIFV2PdCYiS_ZZB4qBH2AAy3sF/exec";
     const MODES = [
-      { key: "system",         icon: "🧭", name: "全盘体系审稿",     desc: "首选：审全局格局、盲区与模板循环",    preferUrl: true },
-      { key: "recent",         icon: "🔍", name: "最近 6 篇严查",    desc: "精确 Lean 声明查假、去水与假设审计",  preferUrl: true },
-      { key: "pillar_A",       icon: "🏗️", name: "支柱 A · 架构",    desc: "全部 A 系列定理声明深度审稿",         preferUrl: false },
-      { key: "pillar_O",       icon: "⚙️", name: "支柱 O · 优化器",  desc: "全部 O 系列定理声明深度审稿",         preferUrl: false },
-      { key: "pillar_D",       icon: "📈", name: "支柱 D · 动力学",  desc: "全部 D 系列定理声明深度审稿",         preferUrl: false },
-      { key: "pillar_M",       icon: "🌐", name: "支柱 M · 宏观层",  desc: "全部 M 系列定理声明深度审稿",         preferUrl: false },
-      { key: "core_CE",        icon: "🧱", name: "核心底座 C + E",   desc: "C01-C06 完整声明 + 已封箱 E 索引",   preferUrl: true },
-      { key: "all_signatures", icon: "📦", name: "全库完整签名集",   desc: "全库 1176 条声明（推荐下载上传 Pro）", preferUrl: false },
+      { key: "system",         icon: "🧭", name: "System-Level Audit",    desc: "Recommended: roadmap, blind spots & loop detection" },
+      { key: "recent",         icon: "🔍", name: "Recent-6 Audit",        desc: "Exact Lean statements of 6 newest modules" },
+      { key: "pillar_A",       icon: "🏗️", name: "Pillar A · Arch",       desc: "All architecture theorem signatures" },
+      { key: "pillar_O",       icon: "⚙️", name: "Pillar O · Optimizers", desc: "All optimizer theorem signatures" },
+      { key: "pillar_D",       icon: "📈", name: "Pillar D · Dynamics",   desc: "All dynamics & generalization signatures" },
+      { key: "pillar_M",       icon: "🌐", name: "Pillar M · Macro",      desc: "All macro effective-theory signatures" },
+      { key: "core_CE",        icon: "🧱", name: "Core Base C + E",       desc: "C01–C06 signatures + closed Pillar E index" },
+      { key: "all_signatures", icon: "📦", name: "Full Library (Upload)", desc: "All 1,176 theorem statements (.md upload for Pro)" },
     ];
 
-    let state = {
-      branch: "main",
-      mode: "system",
-      manifest: null,
-      packetText: "",
-      loading: false,
-    };
+    let state = { branch: "main", mode: "system", manifest: null, packetText: "" };
 
     function rawUrl(branch, relPath) {
       return `https://raw.githubusercontent.com/${REPO}/${branch}/${relPath}`;
     }
 
     function pagesUrl(relPath) {
-      // When served from GitHub Pages (/docs as root), docs/review/foo.md lives at ./review/foo.md
       return relPath.replace(/^docs\//, "./");
     }
 
-    function showToast(msg, warn = false) {
-      const el = document.getElementById("toast");
+    function showToast(msg, warn = false, id = "toast") {
+      const el = document.getElementById(id);
       el.textContent = msg;
       el.className = "status-toast" + (warn ? " warn" : "");
     }
 
     async function fetchTextSmart(branch, relPath) {
-      // Prefer raw.githubusercontent.com (always up-to-date for both main & auto-explore)
       const cacheBust = `?t=${Math.floor(Date.now() / 60000)}`;
       try {
         const res = await fetch(rawUrl(branch, relPath) + cacheBust);
         if (res.ok) return await res.text();
       } catch (_) {}
-      // Fallback to relative path when on main or local preview
       if (branch === "main") {
         const res2 = await fetch(pagesUrl(relPath) + cacheBust);
         if (res2.ok) return await res2.text();
       }
-      throw new Error(`无法从分支 ${branch} 读取 ${relPath}（可能该分支尚未同步最新审稿包脚本，请切回 main）`);
+      throw new Error(`Could not load ${relPath} from branch '${branch}'. Switch back to 'main' if '${branch}' has not synced yet.`);
     }
 
     function renderModes() {
@@ -410,7 +421,7 @@
         const btn = document.createElement("button");
         btn.className = "mode-btn" + (state.mode === m.key ? " active" : "");
         btn.innerHTML = `
-          <div class="mode-head"><span>${m.icon} ${m.name}</span></div>
+          <div class="mode-head">${m.icon} ${m.name}</div>
           <div class="mode-desc">${m.desc}</div>
           <div class="mode-size">${info ? `${info.size_kb} KB · ~${(info.est_tokens/1000).toFixed(1)}k tok` : "—"}</div>
         `;
@@ -426,34 +437,32 @@
     function renderManifest() {
       const mf = state.manifest;
       if (!mf) return;
-      const badges = document.getElementById("badges");
-      badges.innerHTML = `
-        <span class="badge ok"><span class="dot"></span>${mf.integrity_passed ? "0 sorry · 0 自定义公理" : "完整性告警"}</span>
-        <span class="badge">${mf.total_lean_files} Lean 文件</span>
-        <span class="badge">${mf.total_theorems.toLocaleString()} 条公开定理</span>
+      document.getElementById("badges").innerHTML = `
+        <span class="badge ok"><span class="dot"></span>${mf.integrity_passed ? "0 sorry · 0 custom axioms" : "Integrity Warning"}</span>
+        <span class="badge">${mf.total_lean_files} Lean files</span>
+        <span class="badge">${mf.total_theorems.toLocaleString()} public theorems</span>
         <span class="badge">A:${mf.pillar_counts.A} · O:${mf.pillar_counts.O} · D:${mf.pillar_counts.D} · M:${mf.pillar_counts.M}</span>
       `;
       document.getElementById("commit-meta").textContent =
-        `${state.branch} @ ${mf.commit_sha} · 更新于 ${mf.generated_at}`;
+        `${state.branch} @ ${mf.commit_sha} · updated ${mf.generated_at}`;
 
-      const list = document.getElementById("recent-list");
-      list.innerHTML = (mf.recent_modules || []).map(r =>
+      document.getElementById("recent-list").innerHTML = (mf.recent_modules || []).map(r =>
         `<li><code>${r.id}</code> (${r.theorems} thms) — ${r.title.replace(/</g, "&lt;")}</li>`
       ).join("");
 
       const sysUrl = rawUrl(state.branch, "docs/review/packet_system.md");
       const recUrl = rawUrl(state.branch, "docs/review/packet_recent.md");
       document.getElementById("custom-gpt-snippet").textContent =
-`你是 Theory Lean Lab 的严厉外部审稿官（ICML/NeurIPS Senior Area Chair + Lean 4 独立审计官）。
-当用户请求“全盘审稿”时，先用联网工具读取：
+`You are an adversarial external referee (ICML/NeurIPS Senior Area Chair + Lean 4 Auditor) for Theory Lean Lab.
+When asked for a system-level audit, fetch and read:
 ${sysUrl}
-当用户请求“抽查最近模块”时，先用联网工具读取：
+When asked to audit the latest modules, fetch and read:
 ${recUrl}
-严格遵守审稿包顶部的【严厉外部审稿指令】与 4 段固定中文格式输出审稿意见，禁止客套吹捧。`;
+Follow the Adversarial External Referee Instructions at the top of the packet strictly, using the 4 required sections and zero polite fluff.`;
     }
 
     async function loadManifestAndPacket() {
-      showToast("正在拉取最新审稿包…");
+      showToast("Loading latest review packet…");
       try {
         const text = await fetchTextSmart(state.branch, "docs/review/manifest.json");
         state.manifest = JSON.parse(text);
@@ -465,7 +474,7 @@ ${recUrl}
         showToast(err.message, true);
         if (state.branch !== "main") {
           document.getElementById("packet-preview").textContent =
-            "提示：auto-explore 分支需等下一次云端同步 origin/main 后才会生成 docs/review/ 审稿包；请先切换回 main 分支使用。";
+            "Note: 'auto-explore' will publish docs/review/ on its next sync with origin/main. Switch back to 'main' in the meantime.";
         }
       }
     }
@@ -473,72 +482,116 @@ ${recUrl}
     async function loadPacket() {
       const info = state.manifest?.packets?.[state.mode];
       if (!info) return;
-      state.loading = true;
-      document.getElementById("packet-preview").textContent = "加载中…";
+      document.getElementById("packet-preview").textContent = "Loading…";
       const url = rawUrl(state.branch, info.rel_path);
       document.getElementById("raw-link-row").innerHTML =
-        `公开直链：<a href="${url}" target="_blank" rel="noopener">${url}</a>`;
+        `Direct raw URL: <a href="${url}" target="_blank" rel="noopener">${url}</a>`;
       try {
         const text = await fetchTextSmart(state.branch, info.rel_path);
         state.packetText = text;
         document.getElementById("packet-preview").textContent =
-          text.length > 60000 ? text.slice(0, 60000) + "\n\n... [预览已截断；复制与下载均为 100% 完整文件]" : text;
+          text.length > 60000 ? text.slice(0, 60000) + "\n\n... [Preview truncated; Copy and Download always include the full 100% file]" : text;
         if (info.size_kb > 200) {
-          showToast(`当前包为 ${info.size_kb} KB（超大完整签名集），强烈建议点「下载 .md」直接拖进 ChatGPT Pro 附件框！`, true);
+          showToast(`Large packet (${info.size_kb} KB): click 'Download .md' and drag it directly into ChatGPT Pro for 100% lossless reading.`, true);
         } else {
           showToast("");
         }
       } catch (err) {
         showToast(err.message, true);
-      } finally {
-        state.loading = false;
       }
     }
 
-    // Button 1: Copy full packet + open ChatGPT
     document.getElementById("btn-copy-open").onclick = async () => {
-      if (!state.packetText) return showToast("审稿包尚未加载完成", true);
+      if (!state.packetText) return showToast("Packet is still loading.", true);
       const info = state.manifest?.packets?.[state.mode];
       try {
         await navigator.clipboard.writeText(state.packetText);
-        showToast(`✅ 已复制完整审稿包（${info.size_kb} KB / ~${(info.est_tokens/1000).toFixed(1)}k tokens）！正在打开 ChatGPT，直接粘贴回车即可。`);
+        showToast(`✅ Copied full packet (${info.size_kb} KB / ~${(info.est_tokens/1000).toFixed(1)}k tokens)! Opening ChatGPT — just paste and hit Enter.`);
         setTimeout(() => window.open("https://chatgpt.com/", "_blank", "noopener"), 280);
       } catch (_) {
-        showToast("浏览器禁止自动复制，请点「下载 .md」或从下方预览框手动复制。", true);
+        showToast("Clipboard blocked by browser — click 'Download .md' or copy from the preview below.", true);
       }
     };
 
-    // Button 2: Direct ChatGPT URL with web-browse prompt pointing to public raw packet
     document.getElementById("btn-chatgpt-url").onclick = () => {
       const info = state.manifest?.packets?.[state.mode];
       if (!info) return;
       const url = rawUrl(state.branch, info.rel_path);
-      const q = `请立刻使用联网工具完整读取这个公开审稿包文件（${url}），严格按照文件最顶部的【严厉外部审稿指令】与 4 段固定格式，输出一份毒舌、直击本质的中文审稿报告（不要客套吹捧）。`;
-      const target = `https://chatgpt.com/?q=${encodeURIComponent(q)}`;
-      window.open(target, "_blank", "noopener");
-      showToast("🚀 已打开 ChatGPT 并自动预填审稿指令与直链，按一下回车即可开始！");
+      const q = `Please use web browsing to read this public review packet in full (${url}) and strictly follow the Adversarial External Referee Instructions and 4-section format at the top of the file. No polite fluff.`;
+      window.open(`https://chatgpt.com/?q=${encodeURIComponent(q)}`, "_blank", "noopener");
+      showToast("🚀 Opened ChatGPT with the live packet URL pre-filled — just press Enter!");
     };
 
-    // Button 3: Download .md file
     document.getElementById("btn-download").onclick = () => {
-      if (!state.packetText) return showToast("审稿包尚未加载完成", true);
+      if (!state.packetText) return showToast("Packet is still loading.", true);
       const blob = new Blob([state.packetText], { type: "text/markdown;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `theory-lean-lab_${state.mode}_${state.branch}.md`;
       a.click();
       URL.revokeObjectURL(a.href);
-      showToast(`⬇️ 已下载 ${a.download}，直接拖入 ChatGPT 输入框并发送“请严格按文件顶部审稿指令审稿”即可！`);
+      showToast(`⬇️ Downloaded ${a.download} — drag it into ChatGPT and ask it to follow the instructions at the top!`);
     };
 
-    // Custom GPT instructions copy
+    function buildFormattedReturn() {
+      const body = document.getElementById("review-return").value.trim();
+      const sha = state.manifest?.commit_sha || "unknown";
+      const header = `**Target**: \`${state.branch} @ ${sha}\` | **Scope**: \`${state.mode}\`\n\n---\n\n`;
+      return { body, sha, full: header + body };
+    }
+
+    document.getElementById("btn-submit-inbox").onclick = async () => {
+      const btn = document.getElementById("btn-submit-inbox");
+      const { body, sha } = buildFormattedReturn();
+      if (!body) return showToast("Paste ChatGPT's review report (or share link) into the box first.", true, "return-toast");
+      const model = (document.getElementById("input-model").value || "ChatGPT").trim();
+      const reviewer = (document.getElementById("input-reviewer").value || "Anonymous").trim();
+
+      btn.disabled = true;
+      showToast("Sending review to project inbox…", false, "return-toast");
+      try {
+        const res = await fetch(INBOX_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            project: "theory-lean-lab",
+            branch: state.branch,
+            commit: sha,
+            scope: state.mode,
+            model,
+            reviewer,
+            review: body,
+          }),
+        });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          throw new Error("Inbox endpoint returned non-JSON (owner needs one-time Apps Script authorization). Use 'Copy Formatted Review Block' meanwhile.");
+        }
+        if (!data.ok) throw new Error(data.error || "Submission rejected.");
+        document.getElementById("review-return").value = "";
+        showToast(`✅ Saved directly to the project inbox (${data.file_name})! Thank you!`, false, "return-toast");
+      } catch (err) {
+        showToast(`⚠️ ${err.message}`, true, "return-toast");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    document.getElementById("btn-copy-formatted").onclick = async () => {
+      const { body, full } = buildFormattedReturn();
+      if (!body) return showToast("Paste ChatGPT's review report into the box first.", true, "return-toast");
+      await navigator.clipboard.writeText(full);
+      showToast("✅ Copied formatted review block — ready to send to the author or paste into your agent!", false, "return-toast");
+    };
+
     document.getElementById("btn-copy-gpt").onclick = async () => {
-      const txt = document.getElementById("custom-gpt-snippet").textContent;
-      await navigator.clipboard.writeText(txt);
-      showToast("✅ 已复制 Custom GPT 系统指令！");
+      await navigator.clipboard.writeText(document.getElementById("custom-gpt-snippet").textContent);
+      showToast("✅ Copied Custom GPT instructions!");
     };
 
-    // Branch switcher
     document.querySelectorAll(".branch-btn").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll(".branch-btn").forEach(b => b.classList.remove("active"));
