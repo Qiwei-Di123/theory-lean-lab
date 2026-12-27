@@ -505,10 +505,12 @@ theorem welch_bound_and_superposition_phase :
           · simp [hi, hj]
           · simp [hi, hj]
           · have h1 : i.val % d = i.val - d := by
+              have hiLt := i.isLt
               have h := congrArg (· % d) (show i.val = (i.val - d) + d by omega)
               dsimp only at h
               rwa [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at h
             have h2 : j.val % d = j.val - d := by
+              have hjLt := j.isLt
               have h := congrArg (· % d) (show j.val = (j.val - d) + d by omega)
               dsimp only at h
               rwa [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at h
@@ -549,8 +551,10 @@ theorem welch_bound_and_superposition_phase :
       have := hdiff p; nlinarith
     · have := hdiff pCrit; rw [hpc_quad] at this; linarith
     · intro p hp1 _
+      have hpc0 : 0 < pCrit := by dsimp [pCrit]; linarith
+      have hp0 : 0 < p := by linarith
       have hpos : 0 < 3 * p ^ 2 + 3 * p - 2 := by
-        rw [hfac]; nlinarith [show 0 < pCrit by dsimp [pCrit]; linarith]
+        rw [hfac]; nlinarith
       have := hdiff p; nlinarith
 
 /-! ### Part 2: Mutual-Coherence Spark, Exact Basis Pursuit `ℓ₁` Recovery & ReLU SAE -/
