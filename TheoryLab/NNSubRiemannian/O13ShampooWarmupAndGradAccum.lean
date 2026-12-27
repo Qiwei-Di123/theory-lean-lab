@@ -37,9 +37,9 @@ Formalizes three core mechanisms of large-scale LLM optimizer stacks:
 3. **Gradient Accumulation Exactness vs. Micro-Batch Clipping Asymmetry
    (`grad_accum_exact_vs_microclip`)**:
    - Over ANY real inner product space `E`, `K ≥ 1` micro-batches `g : Fin K → E`, and clipping
-     threshold `B > 0` (reusing `O12.gradClip`):
+     threshold `B > 0` (reusing `O12.gradClip_o12`):
      - Unclipped accumulation equals full-batch gradient identically: `∑ (1/K) • g_k = (1/K) • ∑ g_k`;
-     - Both macro-clip `gradClip B (mean g)` and micro-clip mean `mean (gradClip B ∘ g)` have norm `≤ B`;
+     - Both macro-clip `gradClip_o12 B (mean g)` and micro-clip mean `mean (gradClip_o12 B ∘ g)` have norm `≤ B`;
      - Exact restoration when every micro-batch satisfies `‖g_k‖ ≤ B`: `macroClip = microClipMean = mean g`!
      - Strict failure when spikes exceed `B` (captured concretely in Theorem 4: `g = (10, -2), B = 2`
        gives true mean `4`, macro-clipped `2`, micro-clipped **`0`** — 100% signal erasure!).
@@ -397,19 +397,19 @@ end LinearWarmup
 section GradAccum
 
 /-- **O13 Theorem 3 (Gradient Accumulation Linearity vs. Micro-Batch Clipping Asymmetry)**:
-Reusing `O12.gradClip`, for ANY real inner product space `E`, `K ≥ 1` micro-batches
+Reusing `O12.gradClip_o12`, for ANY real inner product space `E`, `K ≥ 1` micro-batches
 `g : Fin K → E`, and clipping threshold `B > 0`:
 1. Unclipped accumulation equals full-batch mean identically:
    `∑ k, (K : ℝ)⁻¹ • g k = (K : ℝ)⁻¹ • ∑ k, g k`;
-2. Both macro-batch clipping `gradClip B mean` and micro-batch clipped mean
-   `(K : ℝ)⁻¹ • ∑ k, gradClip B (g k)` lie inside the radius-`B` ball;
+2. Both macro-batch clipping `gradClip_o12 B mean` and micro-batch clipped mean
+   `(K : ℝ)⁻¹ • ∑ k, gradClip_o12 B (g k)` lie inside the radius-`B` ball;
 3. Whenever every micro-batch lies inside the ball (`∀ k, ‖g k‖ ≤ B`), macro- and micro-clipping
    agree identically with the unclipped mean `mean`. -/
 theorem grad_accum_exact_vs_microclip {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {K : ℕ} (hK : 0 < K) (g : Fin K → E) {B : ℝ} (hB : 0 < B) :
     let mean : E := (K : ℝ)⁻¹ • ∑ k : Fin K, g k
-    let macroClip : E := gradClip B mean
-    let microClipMean : E := (K : ℝ)⁻¹ • ∑ k : Fin K, gradClip B (g k)
+    let macroClip : E := gradClip_o12 B mean
+    let microClipMean : E := (K : ℝ)⁻¹ • ∑ k : Fin K, gradClip_o12 B (g k)
     (∑ k : Fin K, (K : ℝ)⁻¹ • g k = mean) ∧
     (‖macroClip‖ ≤ B) ∧
     (‖microClipMean‖ ≤ B) ∧
@@ -417,10 +417,10 @@ theorem grad_accum_exact_vs_microclip {E : Type*} [NormedAddCommGroup E]
   intro mean macroClip microClipMean
   have hKpos : (0 : ℝ) < (K : ℝ) := Nat.cast_pos.mpr hK
   have hKinv_nn : 0 ≤ (K : ℝ)⁻¹ := inv_nonneg.mpr hKpos.le
-  have hclip_le : ∀ x : E, ‖gradClip B x‖ ≤ B := fun x =>
+  have hclip_le : ∀ x : E, ‖gradClip_o12 B x‖ ≤ B := fun x =>
     (gradClip_norm_inner_and_descent hB x).2.1
-  have hclip_id : ∀ x : E, ‖x‖ ≤ B → gradClip B x = x := fun x hx => by
-    unfold gradClip
+  have hclip_id : ∀ x : E, ‖x‖ ≤ B → gradClip_o12 B x = x := fun x hx => by
+    unfold gradClip_o12
     by_cases hx0 : ‖x‖ = 0
     · have : x = 0 := norm_eq_zero.mp hx0
       simp [this]
@@ -429,8 +429,8 @@ theorem grad_accum_exact_vs_microclip {E : Type*} [NormedAddCommGroup E]
       simp [min_eq_left hratio]
   refine ⟨(Finset.smul_sum ..).symm, hclip_le mean, ?_, ?_⟩
   · rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hKinv_nn]
-    calc (K : ℝ)⁻¹ * ‖∑ k : Fin K, gradClip B (g k)‖
-        ≤ (K : ℝ)⁻¹ * ∑ k : Fin K, ‖gradClip B (g k)‖ :=
+    calc (K : ℝ)⁻¹ * ‖∑ k : Fin K, gradClip_o12 B (g k)‖
+        ≤ (K : ℝ)⁻¹ * ∑ k : Fin K, ‖gradClip_o12 B (g k)‖ :=
           mul_le_mul_of_nonneg_left (norm_sum_le _ _) hKinv_nn
       _ ≤ (K : ℝ)⁻¹ * ∑ _k : Fin K, B :=
           mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun k _ => hclip_le (g k)) hKinv_nn
@@ -483,8 +483,8 @@ theorem shampoo_warmup_accum_o13_witness :
         ∀ t, |θ (t + 1)| ≤ |θ t|)) ∧
     (let g : Fin 2 → ℝ := ![10, -2]
       let mean : ℝ := (2 : ℝ)⁻¹ * ∑ k : Fin 2, g k
-      let macroClip : ℝ := gradClip 2 mean
-      let microClipMean : ℝ := (2 : ℝ)⁻¹ * ∑ k : Fin 2, gradClip 2 (g k)
+      let macroClip : ℝ := gradClip_o12 2 mean
+      let microClipMean : ℝ := (2 : ℝ)⁻¹ * ∑ k : Fin 2, gradClip_o12 2 (g k)
       mean = 4 ∧ macroClip = 2 ∧ microClipMean = 0) := by
   refine ⟨?_, ?_, ?_⟩
   · intro u v Gsh
@@ -512,9 +512,9 @@ theorem shampoo_warmup_accum_o13_witness :
     have hmacro : macroClip = 2 := by
       dsimp only [macroClip]
       rw [hmean]
-      simp [gradClip]; norm_num
+      simp [gradClip_o12]; norm_num
     have hmicro : microClipMean = 0 := by
-      simp [microClipMean, g, Fin.sum_univ_two, gradClip, Real.norm_eq_abs]; norm_num
+      simp [microClipMean, g, Fin.sum_univ_two, gradClip_o12, Real.norm_eq_abs]; norm_num
     exact ⟨hmean, hmacro, hmicro⟩
 
 end Witnesses

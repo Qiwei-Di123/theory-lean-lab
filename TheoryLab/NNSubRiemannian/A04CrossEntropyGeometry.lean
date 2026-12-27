@@ -19,7 +19,7 @@ and implicit margin bias of modern LLM / classifier training:
    - Translation gauge invariance `crossEntropy y (z + c • 1) = crossEntropy y z` when `∑ y_i = 1`.
    - Exact gradient `∇ CE(y, z) = softmax(z) - y` and exact Hessian `∇² CE(y, z) = J_{softmax(z)}`
      (completely independent of `y`!).
-   - Exact KL decomposition `crossEntropy y z = klDiv y p + shannonEntropy y` for `y_i > 0`, and
+   - Exact KL decomposition `crossEntropy y z = klDiv_a04 y p + shannonEntropy y` for `y_i > 0`, and
      one-hot formula `crossEntropy e_c z = -log p_c` (strictly positive for `T ≥ 2`).
 2. **Exact Sharp Hessian/Fisher Spectral Bound (`softmaxJac_sharp_eigen_bound`)**:
    - For ALL `T ≥ 1`, ALL `p ∈ Δ_{T-1}`, with `M = max_i p_i`:
@@ -65,7 +65,7 @@ noncomputable def crossEntropy {T : ℕ} (y z : EuclideanSpace ℝ (Fin T)) : �
   logSumExp z - inner ℝ y z
 
 /-- Kullback-Leibler divergence `KL(y ‖ p) = ∑_i y_i log(y_i / p_i)`. -/
-noncomputable def klDiv {T : ℕ} (y p : Fin T → ℝ) : ℝ :=
+noncomputable def klDiv_a04 {T : ℕ} (y p : Fin T → ℝ) : ℝ :=
   ∑ i : Fin T, y i * Real.log (y i / p i)
 
 /-- Sharp adaptive upper bound on `λ_max(J_p)` as a function of `M = max_i p_i`. -/
@@ -109,12 +109,12 @@ For any target `y ∈ ℝ^T`:
 theorem crossEntropy_deriv_and_hessian {T : ℕ} (hT : 0 < T)
     (y z : EuclideanSpace ℝ (Fin T)) :
     ((∑ i : Fin T, y i = 1) → ∀ c : ℝ,
-      crossEntropy y (z + c • onesVec) = crossEntropy y z) ∧
+      crossEntropy y (z + c • onesVec_a01) = crossEntropy y z) ∧
     HasGradientAt (crossEntropy y) (softmaxEucl z - y) z ∧
     gradient (crossEntropy y) z = softmaxEucl z - y ∧
     fderiv ℝ (gradient (crossEntropy y)) z = softmaxJac (fun k => softmaxEucl z k) ∧
     ((∀ i : Fin T, 0 < y i) → (∑ i : Fin T, y i = 1) →
-      crossEntropy y z = klDiv (fun i => y i) (fun i => softmaxEucl z i) +
+      crossEntropy y z = klDiv_a04 (fun i => y i) (fun i => softmaxEucl z i) +
         shannonEntropy (fun i => y i)) ∧
     (∀ c : Fin T, crossEntropy (stdE c) z = -Real.log (softmaxEucl z c)) := by
   have hgrad_all : ∀ x : EuclideanSpace ℝ (Fin T),
@@ -165,14 +165,14 @@ theorem crossEntropy_deriv_and_hessian {T : ℕ} (hT : 0 < T)
   · intro hy c
     unfold crossEntropy logSumExp
     have hD_pos : 0 < ∑ k : Fin T, Real.exp (z k) := softmaxVec_denom_pos hT (fun k => z k)
-    have hsum_exp : ∑ k : Fin T, Real.exp ((z + c • (onesVec : EuclideanSpace ℝ (Fin T))) k) =
+    have hsum_exp : ∑ k : Fin T, Real.exp ((z + c • (onesVec_a01 : EuclideanSpace ℝ (Fin T))) k) =
         Real.exp c * ∑ k : Fin T, Real.exp (z k) := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun k _ => ?_
       simp only [PiLp.add_apply, PiLp.smul_apply, onesVec_apply, smul_eq_mul, mul_one,
         Real.exp_add, mul_comm]
     rw [hsum_exp, Real.log_mul (Real.exp_pos c).ne' hD_pos.ne', Real.log_exp]
-    have hinner : inner ℝ y (z + c • onesVec) = inner ℝ y z + c * ∑ i : Fin T, y i := by
+    have hinner : inner ℝ y (z + c • onesVec_a01) = inner ℝ y z + c * ∑ i : Fin T, y i := by
       rw [inner_add_right, inner_smul_right]
       congr 1
       rw [PiLp.inner_apply]
@@ -185,7 +185,7 @@ theorem crossEntropy_deriv_and_hessian {T : ℕ} (hT : 0 < T)
     rw [sub_zero] at hsub
     exact hsub.fderiv
   · intro hypos hysum
-    unfold crossEntropy klDiv shannonEntropy logSumExp
+    unfold crossEntropy klDiv_a04 shannonEntropy logSumExp
     have hD_pos : 0 < ∑ k : Fin T, Real.exp (z k) := softmaxVec_denom_pos hT (fun k => z k)
     have hterm : ∀ i : Fin T,
         y i * Real.log (y i / softmaxEucl z i) - y i * Real.log (y i) =

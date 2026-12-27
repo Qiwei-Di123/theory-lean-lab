@@ -45,11 +45,11 @@ namespace TheoryLab.NNSubRiemannian
 /-! ### 1. Definitions: Softmax Map, Covariance / Cumulant Tensors & Information Potentials -/
 
 /-- Constant all-ones vector `1 ∈ EuclideanSpace ℝ (Fin T)` spanning the Softmax gauge fiber. -/
-def onesVec {T : ℕ} : EuclideanSpace ℝ (Fin T) :=
+def onesVec_a01 {T : ℕ} : EuclideanSpace ℝ (Fin T) :=
   WithLp.toLp 2 (fun _ => (1 : ℝ))
 
 @[simp]
-lemma onesVec_apply {T : ℕ} (i : Fin T) : onesVec (T := T) i = 1 := rfl
+lemma onesVec_apply {T : ℕ} (i : Fin T) : onesVec_a01 (T := T) i = 1 := rfl
 
 /-- Softmax map on `EuclideanSpace ℝ (Fin T)`. -/
 noncomputable def softmaxEucl {T : ℕ} (z : EuclideanSpace ℝ (Fin T)) :
@@ -125,7 +125,7 @@ lemma fisherRaoOp_apply {T : ℕ} (p : Fin T → ℝ) (v : EuclideanSpace ℝ (F
 
 /-- Exact logit shift invariance in Euclidean coordinates: `softmax(z + c · 1) = softmax(z)`. -/
 theorem softmaxEucl_add_smul_ones {T : ℕ} (z : EuclideanSpace ℝ (Fin T)) (c : ℝ) :
-    softmaxEucl (z + c • onesVec) = softmaxEucl z := by
+    softmaxEucl (z + c • onesVec_a01) = softmaxEucl z := by
   ext i
   simp only [softmaxEucl_apply, PiLp.add_apply, PiLp.smul_apply, onesVec_apply, smul_eq_mul,
     mul_one]
@@ -288,7 +288,7 @@ theorem softmaxJac_symm_and_psd {T : ℕ} {p : Fin T → ℝ}
     exact mul_nonneg (hnonneg i) (sq_nonneg _)
 
 lemma softmaxJac_onesVec {T : ℕ} {p : Fin T → ℝ} (hsum : ∑ k : Fin T, p k = 1) :
-    softmaxJac p onesVec = 0 := by
+    softmaxJac p onesVec_a01 = 0 := by
   ext i
   simp only [softmaxJac_apply, onesVec_apply, PiLp.zero_apply, pMean, mul_one, hsum, sub_self,
     mul_zero]
@@ -296,8 +296,8 @@ lemma softmaxJac_onesVec {T : ℕ} {p : Fin T → ℝ} (hsum : ∑ k : Fin T, p 
 /-- **Exact Vertical Gauge Fiber of Softmax**: `V_z = ker J_p = span{1}` (no hidden gauge modes). -/
 theorem softmax_vertSpace_eq_span_ones {T : ℕ} (hT : 0 < T)
     (z v : EuclideanSpace ℝ (Fin T)) :
-    v ∈ vertSpace softmaxEucl z ↔ ∃ c : ℝ, v = c • onesVec := by
-  change fderiv ℝ softmaxEucl z v = 0 ↔ ∃ c : ℝ, v = c • onesVec
+    v ∈ vertSpace softmaxEucl z ↔ ∃ c : ℝ, v = c • onesVec_a01 := by
+  change fderiv ℝ softmaxEucl z v = 0 ↔ ∃ c : ℝ, v = c • onesVec_a01
   rw [fderiv_softmaxEucl hT z]
   constructor
   · intro hv
@@ -489,7 +489,7 @@ theorem negEntropy_hessian_and_fisherRao_duality {T : ℕ}
       softmaxJac (fun i => p i) (fisherRaoOp (fun i => p i) v) = v) ∧
     (∀ w : EuclideanSpace ℝ (Fin T),
       fisherRaoOp (fun i => p i) (softmaxJac (fun i => p i) w) =
-        w - pMean (fun i => p i) (fun i => w i) • onesVec) := by
+        w - pMean (fun i => p i) (fun i => w i) • onesVec_a01) := by
   have hgrad_at : ∀ q : EuclideanSpace ℝ (Fin T), (∀ i, 0 < q i) →
       gradient negEntropy q = WithLp.toLp 2 (fun i => Real.log (q i) + 1) := fun q hq => by
     have hterm : ∀ k : Fin T,
@@ -685,19 +685,19 @@ theorem softmax_vertCoupling_eq_zero {T : ℕ} (hT : 0 < T)
     have hmem : vertCoupling softmaxEucl z u v ∈ vertSpace softmaxEucl z :=
       vertProj_mem_vertSpace softmaxEucl z _
     rcases (softmax_vertSpace_eq_span_ones hT z _).mp hmem with ⟨c, hc⟩
-    have hpair : inner ℝ onesVec (vertCoupling softmaxEucl z u v) = 0 := by
-      have h1mem : onesVec ∈ vertSpace softmaxEucl z :=
-        (softmax_vertSpace_eq_span_ones hT z onesVec).mpr ⟨1, by simp⟩
+    have hpair : inner ℝ onesVec_a01 (vertCoupling softmaxEucl z u v) = 0 := by
+      have h1mem : onesVec_a01 ∈ vertSpace softmaxEucl z :=
+        (softmax_vertSpace_eq_span_ones hT z onesVec_a01).mpr ⟨1, by simp⟩
       rw [vertCoupling, inner_vertProj_of_mem softmaxEucl z h1mem, rawCoupling,
-        softmax_horizField_deriv_eq_pCum3 hT z u onesVec (horizField softmaxEucl v z)]
+        softmax_horizField_deriv_eq_pCum3 hT z u onesVec_a01 (horizField softmaxEucl v z)]
       unfold pCum3
       refine Finset.sum_eq_zero fun i _ => ?_
-      have h1m : pMean (fun k => softmaxEucl z k) (fun k => onesVec k) = 1 := by
+      have h1m : pMean (fun k => softmaxEucl z k) (fun k => onesVec_a01 k) = 1 := by
         unfold pMean; simp only [onesVec_apply, mul_one]; exact softmaxEucl_sum hT z
       dsimp only
       rw [h1m, onesVec_apply, sub_self, mul_zero, zero_mul]
     rw [hc, inner_smul_right] at hpair
-    have hnorm : inner ℝ (onesVec (T := T)) onesVec = (T : ℝ) := by
+    have hnorm : inner ℝ (onesVec_a01 (T := T)) onesVec_a01 = (T : ℝ) := by
       rw [PiLp.inner_apply]
       simp only [RCLike.inner_apply, conj_trivial, onesVec_apply, mul_one, Finset.sum_const,
         Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]

@@ -60,17 +60,17 @@ def pairInner (u v : ℝ × ℝ) : ℝ := u.1 * v.1 + u.2 * v.2
 def pairNormSq (v : ℝ × ℝ) : ℝ := pairInner v v
 
 /-- Multi-frequency RoPE action on `F` 2D frequency pairs at position `m`. -/
-noncomputable def ropeApply {F : ℕ} (θ : Fin F → ℝ) (m : ℝ) (x : Fin F → ℝ × ℝ) :
+noncomputable def ropeApply_a05 {F : ℕ} (θ : Fin F → ℝ) (m : ℝ) (x : Fin F → ℝ × ℝ) :
     Fin F → ℝ × ℝ :=
   fun f => ropeRot (m * θ f) (x f)
 
 /-- Euclidean inner product on `F` 2D frequency pairs. -/
-def ropeInner {F : ℕ} (u v : Fin F → ℝ × ℝ) : ℝ :=
+def ropeInner_a05 {F : ℕ} (u v : Fin F → ℝ × ℝ) : ℝ :=
   ∑ f : Fin F, pairInner (u f) (v f)
 
 /-- Squared Euclidean norm on `F` 2D frequency pairs. -/
 def ropeNormSq {F : ℕ} (x : Fin F → ℝ × ℝ) : ℝ :=
-  ropeInner x x
+  ropeInner_a05 x x
 
 /-- Normalized multi-frequency RoPE Toeplitz kernel `K_θ(δ) = (1/F) ∑_f cos(δ θ_f)`. -/
 noncomputable def ropeKernel {F : ℕ} (θ : Fin F → ℝ) (δ : ℝ) : ℝ :=
@@ -92,10 +92,10 @@ def ropeToEucl {F : ℕ} (x : Fin F → ℝ × ℝ) : EuclideanSpace ℝ (Fin (2
     if idx.val % 2 = 0 then (x q).1 else (x q).2)
 
 lemma ropeToEucl_inner {F : ℕ} (u v : Fin F → ℝ × ℝ) :
-    inner ℝ (ropeToEucl u) (ropeToEucl v) = ropeInner u v := by
+    inner ℝ (ropeToEucl u) (ropeToEucl v) = ropeInner_a05 u v := by
   rw [PiLp.inner_apply]
   simp only [RCLike.inner_apply, conj_trivial]
-  unfold ropeInner pairInner
+  unfold ropeInner_a05 pairInner
   let e : Fin F × Fin 2 ≃ Fin (2 * F) :=
     { toFun := fun ⟨f, b⟩ => ⟨2 * f.val + b.val, by omega⟩
       invFun := fun idx => (⟨idx.val / 2, by omega⟩, ⟨idx.val % 2, by omega⟩)
@@ -125,7 +125,7 @@ lemma ropeToEucl_norm_sq {F : ℕ} (x : Fin F → ℝ × ℝ) :
 
 /-- **A05 Theorem 1 (RoPE `SO(2)^F` Group Law, Isometry, Relative-Position Invariance & QK-Norm Lock)**:
 1. `ropeRot` is an `SO(2)` orthogonal group action preserving `pairNormSq`;
-2. `ropeInner (ropeApply θ m q) (ropeApply θ n k) = ropeInner q (ropeApply θ (n - m) k)` and is
+2. `ropeInner_a05 (ropeApply_a05 θ m q) (ropeApply_a05 θ n k) = ropeInner_a05 q (ropeApply_a05 θ (n - m) k)` and is
    strictly invariant under global position shifts `(m, n) ↦ (m + t, n + t)`;
 3. Softmax attention weights over RoPE scores are invariant under global shifts `(m, n_j) ↦ (m + t, n_j + t)`;
 4. Composing with `A01.qknorm_temperature_lock_theorem`, RoPE preserves the exact QK-Norm floor
@@ -135,20 +135,20 @@ theorem rope_group_and_relative_invariance {F : ℕ} (θ : Fin F → ℝ) :
     (∀ α β : ℝ, ∀ v : ℝ × ℝ, ropeRot (α + β) v = ropeRot α (ropeRot β v)) ∧
     (∀ α : ℝ, ∀ v : ℝ × ℝ, pairNormSq (ropeRot α v) = pairNormSq v) ∧
     (∀ (m n : ℝ) (q k : Fin F → ℝ × ℝ),
-      ropeInner (ropeApply θ m q) (ropeApply θ n k) =
-        ropeInner q (ropeApply θ (n - m) k)) ∧
+      ropeInner_a05 (ropeApply_a05 θ m q) (ropeApply_a05 θ n k) =
+        ropeInner_a05 q (ropeApply_a05 θ (n - m) k)) ∧
     (∀ (m n t : ℝ) (q k : Fin F → ℝ × ℝ),
-      ropeInner (ropeApply θ (m + t) q) (ropeApply θ (n + t) k) =
-        ropeInner (ropeApply θ m q) (ropeApply θ n k)) ∧
+      ropeInner_a05 (ropeApply_a05 θ (m + t) q) (ropeApply_a05 θ (n + t) k) =
+        ropeInner_a05 (ropeApply_a05 θ m q) (ropeApply_a05 θ n k)) ∧
     (∀ {T : ℕ} (m t τ : ℝ) (n : Fin T → ℝ) (q : Fin F → ℝ × ℝ) (K : Fin T → Fin F → ℝ × ℝ),
-      softmaxVec (fun j => ropeInner (ropeApply θ (m + t) q) (ropeApply θ (n j + t) (K j)) / τ) =
-      softmaxVec (fun j => ropeInner (ropeApply θ m q) (ropeApply θ (n j) (K j)) / τ)) ∧
+      softmaxVec (fun j => ropeInner_a05 (ropeApply_a05 θ (m + t) q) (ropeApply_a05 θ (n j + t) (K j)) / τ) =
+      softmaxVec (fun j => ropeInner_a05 (ropeApply_a05 θ m q) (ropeApply_a05 θ (n j) (K j)) / τ)) ∧
     (∀ {T : ℕ}, 2 ≤ T → ∀ {τ R_q R_k : ℝ}, 0 < τ → 0 ≤ R_q →
       ∀ (m : ℝ) (n : Fin T → ℝ) (q : Fin F → ℝ × ℝ) (K : Fin T → Fin F → ℝ × ℝ),
         ropeNormSq q ≤ R_q ^ 2 →
         (∀ j : Fin T, ropeNormSq (K j) ≤ R_k ^ 2) →
         0 ≤ R_k →
-        let p := softmaxVec (fun j => ropeInner (ropeApply θ m q) (ropeApply θ (n j) (K j)) / τ)
+        let p := softmaxVec (fun j => ropeInner_a05 (ropeApply_a05 θ m q) (ropeApply_a05 θ (n j) (K j)) / τ)
         let floor := (1 + ((T : ℝ) - 1) * Real.exp (2 * R_q * R_k / τ))⁻¹
         0 < floor ∧
         (∀ j : Fin T, floor ≤ p j) ∧
@@ -168,15 +168,15 @@ theorem rope_group_and_relative_invariance {F : ℕ} (θ : Fin F → ℝ) :
     unfold pairInner ropeRot
     rw [Real.cos_sub, Real.sin_sub]; ring
   have hrel : ∀ (m n : ℝ) (q k : Fin F → ℝ × ℝ),
-      ropeInner (ropeApply θ m q) (ropeApply θ n k) = ropeInner q (ropeApply θ (n - m) k) := by
+      ropeInner_a05 (ropeApply_a05 θ m q) (ropeApply_a05 θ n k) = ropeInner_a05 q (ropeApply_a05 θ (n - m) k) := by
     intro m n q k
-    unfold ropeInner ropeApply
+    unfold ropeInner_a05 ropeApply_a05
     refine Finset.sum_congr rfl fun f _ => ?_
     rw [hpair_rel]
     congr 2; ring
   have hshift : ∀ (m n t : ℝ) (q k : Fin F → ℝ × ℝ),
-      ropeInner (ropeApply θ (m + t) q) (ropeApply θ (n + t) k) =
-        ropeInner (ropeApply θ m q) (ropeApply θ n k) := by
+      ropeInner_a05 (ropeApply_a05 θ (m + t) q) (ropeApply_a05 θ (n + t) k) =
+        ropeInner_a05 (ropeApply_a05 θ m q) (ropeApply_a05 θ n k) := by
     intro m n t q k
     rw [hrel, hrel]
     have : (n + t) - (m + t) = n - m := by ring
@@ -186,21 +186,21 @@ theorem rope_group_and_relative_invariance {F : ℕ} (θ : Fin F → ℝ) :
     congr 1; ext j; rw [hshift]
   · intro T hT τ R_q R_k hτ hRq m n q K hqn hKn hRk
     have hnorm_apply : ∀ (pos : ℝ) (x : Fin F → ℝ × ℝ),
-        ‖ropeToEucl (ropeApply θ pos x)‖ ^ 2 = ropeNormSq x := fun pos x => by
+        ‖ropeToEucl (ropeApply_a05 θ pos x)‖ ^ 2 = ropeNormSq x := fun pos x => by
       rw [ropeToEucl_norm_sq]
-      unfold ropeNormSq ropeInner ropeApply
+      unfold ropeNormSq ropeInner_a05 ropeApply_a05
       exact Finset.sum_congr rfl fun f _ => hnorm (pos * θ f) (x f)
-    have hq_le : ‖ropeToEucl (ropeApply θ m q)‖ ≤ R_q := by
-      have hsq : ‖ropeToEucl (ropeApply θ m q)‖ ^ 2 ≤ R_q ^ 2 := by
+    have hq_le : ‖ropeToEucl (ropeApply_a05 θ m q)‖ ≤ R_q := by
+      have hsq : ‖ropeToEucl (ropeApply_a05 θ m q)‖ ^ 2 ≤ R_q ^ 2 := by
         rw [hnorm_apply]; exact hqn
-      nlinarith [norm_nonneg (ropeToEucl (ropeApply θ m q)), hRq]
-    have hK_le : ∀ j : Fin T, ‖ropeToEucl (ropeApply θ (n j) (K j))‖ ≤ R_k := fun j => by
-      have hsq : ‖ropeToEucl (ropeApply θ (n j) (K j))‖ ^ 2 ≤ R_k ^ 2 := by
+      nlinarith [norm_nonneg (ropeToEucl (ropeApply_a05 θ m q)), hRq]
+    have hK_le : ∀ j : Fin T, ‖ropeToEucl (ropeApply_a05 θ (n j) (K j))‖ ≤ R_k := fun j => by
+      have hsq : ‖ropeToEucl (ropeApply_a05 θ (n j) (K j))‖ ^ 2 ≤ R_k ^ 2 := by
         rw [hnorm_apply]; exact hKn j
-      nlinarith [norm_nonneg (ropeToEucl (ropeApply θ (n j) (K j))), hRk]
+      nlinarith [norm_nonneg (ropeToEucl (ropeApply_a05 θ (n j) (K j))), hRk]
     have hlock := qknorm_temperature_lock_theorem hT
-      (ropeToEucl (ropeApply θ m q))
-      (fun j => ropeToEucl (ropeApply θ (n j) (K j)))
+      (ropeToEucl (ropeApply_a05 θ m q))
+      (fun j => ropeToEucl (ropeApply_a05 θ (n j) (K j)))
       hτ hRq hq_le hK_le
     simpa only [ropeToEucl_inner] using hlock
 
@@ -558,8 +558,8 @@ theorem rope_a05_witnesses :
        ropeBilinScore M (Real.pi / 2) 0 0 (1, 0) (1, 0)) ∧
     (∀ (m : ℝ) (n : Fin 2 → ℝ),
       let p := softmaxVec (fun j : Fin 2 =>
-        ropeInner (ropeApply (fun _ : Fin 1 => (1 : ℝ)) m (fun _ => (1, 0)))
-                  (ropeApply (fun _ : Fin 1 => (1 : ℝ)) (n j) (fun _ => if j = 0 then (1, 0) else (-1, 0))) / 1)
+        ropeInner_a05 (ropeApply_a05 (fun _ : Fin 1 => (1 : ℝ)) m (fun _ => (1, 0)))
+                  (ropeApply_a05 (fun _ : Fin 1 => (1 : ℝ)) (n j) (fun _ => if j = 0 then (1, 0) else (-1, 0))) / 1)
       (1 + Real.exp 2)⁻¹ ≤ p 0 ∧ (1 + Real.exp 2)⁻¹ ≤ p 1 ∧
       (1 + Real.exp 2)⁻¹ ≤ shannonEntropy p) := by
   refine ⟨?_, ?_, ?_⟩
@@ -584,8 +584,8 @@ theorem rope_a05_witnesses :
     have hlock := (rope_group_and_relative_invariance (fun _ : Fin 1 => (1 : ℝ))).2.2.2.2.2
       (T := 2) (le_refl 2) (τ := 1) (R_q := 1) (R_k := 1) (by norm_num) (by norm_num)
       m n (fun _ => (1, 0)) (fun j _ => if j = 0 then (1, 0) else (-1, 0))
-      (by simp [ropeNormSq, ropeInner, pairInner])
-      (fun j => by fin_cases j <;> simp [ropeNormSq, ropeInner, pairInner])
+      (by simp [ropeNormSq, ropeInner_a05, pairInner])
+      (fun j => by fin_cases j <;> simp [ropeNormSq, ropeInner_a05, pairInner])
       (by norm_num)
     have hfloor : (1 + (((2 : ℕ) : ℝ) - 1) * Real.exp (2 * 1 * 1 / 1))⁻¹ = (1 + Real.exp 2)⁻¹ := by
       norm_num

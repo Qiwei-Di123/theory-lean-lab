@@ -52,7 +52,7 @@ namespace TheoryLab.NNSubRiemannian
 section CosineLR
 
 /-- Smooth Cosine annealing schedule `η(t) = η_min + ½ (η_max - η_min) (1 + cos(π t / T))`. -/
-noncomputable def cosineLR (η_min η_max T t : ℝ) : ℝ :=
+noncomputable def cosineLR_o09 (η_min η_max T t : ℝ) : ℝ :=
   η_min + (1 / 2 : ℝ) * (η_max - η_min) * (1 + Real.cos (Real.pi * t / T))
 
 /-- **O09 Theorem 1a (Exact Cosine Annealing Profile, Derivative & Strict Monotonicity)**:
@@ -60,39 +60,39 @@ For any `η_min < η_max` and `T > 0`:
 1. Endpoints & midpoint: `η(0) = η_max`, `η(T) = η_min`, `η(T/2) = (η_max + η_min)/2`;
 2. Global range `η_min ≤ η(t) ≤ η_max` for ALL `t : ℝ`;
 3. Exact derivative `-(π (η_max - η_min) / (2 T)) sin(π t / T)` everywhere, vanishing at `0` & `T`;
-4. Strict monotone decrease `StrictAntiOn (cosineLR η_min η_max T) (Set.Icc 0 T)`;
+4. Strict monotone decrease `StrictAntiOn (cosineLR_o09 η_min η_max T) (Set.Icc 0 T)`;
 5. Exact reflection symmetry `η(t) + η(T - t) = η_max + η_min` for ALL `t : ℝ`. -/
 theorem cosineLR_profile_and_derivative {η_min η_max T : ℝ}
     (hη : η_min < η_max) (hT : 0 < T) :
-    cosineLR η_min η_max T 0 = η_max ∧
-    cosineLR η_min η_max T T = η_min ∧
-    cosineLR η_min η_max T (T / 2) = (η_max + η_min) / 2 ∧
-    (∀ t : ℝ, η_min ≤ cosineLR η_min η_max T t ∧ cosineLR η_min η_max T t ≤ η_max) ∧
-    (∀ t : ℝ, HasDerivAt (cosineLR η_min η_max T)
+    cosineLR_o09 η_min η_max T 0 = η_max ∧
+    cosineLR_o09 η_min η_max T T = η_min ∧
+    cosineLR_o09 η_min η_max T (T / 2) = (η_max + η_min) / 2 ∧
+    (∀ t : ℝ, η_min ≤ cosineLR_o09 η_min η_max T t ∧ cosineLR_o09 η_min η_max T t ≤ η_max) ∧
+    (∀ t : ℝ, HasDerivAt (cosineLR_o09 η_min η_max T)
       (-(Real.pi * (η_max - η_min) / (2 * T)) * Real.sin (Real.pi * t / T)) t) ∧
-    (HasDerivAt (cosineLR η_min η_max T) 0 0 ∧
-     HasDerivAt (cosineLR η_min η_max T) 0 T) ∧
-    StrictAntiOn (cosineLR η_min η_max T) (Set.Icc 0 T) ∧
-    (∀ t : ℝ, cosineLR η_min η_max T t + cosineLR η_min η_max T (T - t) = η_max + η_min) := by
-  have h0 : cosineLR η_min η_max T 0 = η_max := by
-    unfold cosineLR; simp; ring
-  have hend : cosineLR η_min η_max T T = η_min := by
-    unfold cosineLR
+    (HasDerivAt (cosineLR_o09 η_min η_max T) 0 0 ∧
+     HasDerivAt (cosineLR_o09 η_min η_max T) 0 T) ∧
+    StrictAntiOn (cosineLR_o09 η_min η_max T) (Set.Icc 0 T) ∧
+    (∀ t : ℝ, cosineLR_o09 η_min η_max T t + cosineLR_o09 η_min η_max T (T - t) = η_max + η_min) := by
+  have h0 : cosineLR_o09 η_min η_max T 0 = η_max := by
+    unfold cosineLR_o09; simp; ring
+  have hend : cosineLR_o09 η_min η_max T T = η_min := by
+    unfold cosineLR_o09
     have : Real.pi * T / T = Real.pi := mul_div_cancel_right₀ Real.pi hT.ne'
     rw [this, Real.cos_pi]; ring
-  have hmid : cosineLR η_min η_max T (T / 2) = (η_max + η_min) / 2 := by
-    unfold cosineLR
+  have hmid : cosineLR_o09 η_min η_max T (T / 2) = (η_max + η_min) / 2 := by
+    unfold cosineLR_o09
     have : Real.pi * (T / 2) / T = Real.pi / 2 := by field_simp [hT.ne']
     rw [this, Real.cos_pi_div_two]; ring
-  have hrange : ∀ t : ℝ, η_min ≤ cosineLR η_min η_max T t ∧ cosineLR η_min η_max T t ≤ η_max :=
+  have hrange : ∀ t : ℝ, η_min ≤ cosineLR_o09 η_min η_max T t ∧ cosineLR_o09 η_min η_max T t ≤ η_max :=
     fun t => by
-      unfold cosineLR
+      unfold cosineLR_o09
       have hlo := Real.neg_one_le_cos (Real.pi * t / T)
       have hhi := Real.cos_le_one (Real.pi * t / T)
       constructor <;> nlinarith
-  have hderiv : ∀ t : ℝ, HasDerivAt (cosineLR η_min η_max T)
+  have hderiv : ∀ t : ℝ, HasDerivAt (cosineLR_o09 η_min η_max T)
       (-(Real.pi * (η_max - η_min) / (2 * T)) * Real.sin (Real.pi * t / T)) t := fun t => by
-    unfold cosineLR
+    unfold cosineLR_o09
     have harg : HasDerivAt (fun s : ℝ => Real.pi * s / T) (Real.pi / T) t := by
       have h := ((hasDerivAt_id t).const_mul Real.pi).div_const T
       exact h.congr_deriv (by ring)
@@ -100,16 +100,16 @@ theorem cosineLR_profile_and_derivative {η_min η_max T : ℝ}
     have hmul := ((hasDerivAt_const t (1 : ℝ)).add hcos).const_mul ((1 / 2 : ℝ) * (η_max - η_min))
     refine ((hasDerivAt_const t η_min).add hmul).congr_deriv ?_
     ring
-  have hend_slope : HasDerivAt (cosineLR η_min η_max T) 0 0 ∧
-      HasDerivAt (cosineLR η_min η_max T) 0 T := by
+  have hend_slope : HasDerivAt (cosineLR_o09 η_min η_max T) 0 0 ∧
+      HasDerivAt (cosineLR_o09 η_min η_max T) 0 T := by
     constructor
     · simpa [Real.sin_zero] using hderiv 0
     · have := hderiv T
       have harg : Real.pi * T / T = Real.pi := mul_div_cancel_right₀ Real.pi hT.ne'
       rwa [harg, Real.sin_pi, mul_zero] at this
-  have hanti : StrictAntiOn (cosineLR η_min η_max T) (Set.Icc 0 T) := by
+  have hanti : StrictAntiOn (cosineLR_o09 η_min η_max T) (Set.Icc 0 T) := by
     intro a ha b hb hab
-    unfold cosineLR
+    unfold cosineLR_o09
     have hπ : 0 < Real.pi := Real.pi_pos
     have ha_mem : Real.pi * a / T ∈ Set.Icc 0 Real.pi :=
       ⟨div_nonneg (mul_nonneg hπ.le ha.1) hT.le,
@@ -122,27 +122,27 @@ theorem cosineLR_profile_and_derivative {η_min η_max T : ℝ}
     have hcos_lt : Real.cos (Real.pi * b / T) < Real.cos (Real.pi * a / T) :=
       Real.strictAntiOn_cos ha_mem hb_mem harg_lt
     nlinarith
-  have hsym : ∀ t : ℝ, cosineLR η_min η_max T t + cosineLR η_min η_max T (T - t) = η_max + η_min :=
+  have hsym : ∀ t : ℝ, cosineLR_o09 η_min η_max T t + cosineLR_o09 η_min η_max T (T - t) = η_max + η_min :=
     fun t => by
-      unfold cosineLR
+      unfold cosineLR_o09
       have harg : Real.pi * (T - t) / T = Real.pi - Real.pi * t / T := by
         field_simp [hT.ne']
       rw [harg, Real.cos_pi_sub]; ring
   exact ⟨h0, hend, hmid, hrange, hderiv, hend_slope, hanti, hsym⟩
 
 /-- **O09 Theorem 1b (Exact Discrete Cosine LR Budget Sum)**:
-For ANY `N ≥ 1`, ANY `η_min < η_max`, and ANY `T > 0`, summing `cosineLR` over the uniform
+For ANY `N ≥ 1`, ANY `η_min < η_max`, and ANY `T > 0`, summing `cosineLR_o09` over the uniform
 `N + 1` grid `t_k = k T / N` (`k = 0, ..., N`) yields exact budget `((N + 1) / 2) * (η_max + η_min)`! -/
 theorem cosineLR_discrete_sum_exact {η_min η_max T : ℝ} {N : ℕ}
     (hη : η_min < η_max) (hT : 0 < T) (hN : 1 ≤ N) :
-    ∑ k ∈ Finset.range (N + 1), cosineLR η_min η_max T ((k : ℝ) * T / (N : ℝ)) =
+    ∑ k ∈ Finset.range (N + 1), cosineLR_o09 η_min η_max T ((k : ℝ) * T / (N : ℝ)) =
       ((N + 1 : ℕ) : ℝ) / 2 * (η_max + η_min) := by
   have hsym := (cosineLR_profile_and_derivative hη hT).2.2.2.2.2.2.2
   have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
-  have hrev : ∑ k ∈ Finset.range (N + 1), cosineLR η_min η_max T ((k : ℝ) * T / (N : ℝ)) =
-      ∑ k ∈ Finset.range (N + 1), cosineLR η_min η_max T (T - (k : ℝ) * T / (N : ℝ)) := by
+  have hrev : ∑ k ∈ Finset.range (N + 1), cosineLR_o09 η_min η_max T ((k : ℝ) * T / (N : ℝ)) =
+      ∑ k ∈ Finset.range (N + 1), cosineLR_o09 η_min η_max T (T - (k : ℝ) * T / (N : ℝ)) := by
     have hrefl := Finset.sum_range_reflect
-      (fun k => cosineLR η_min η_max T ((k : ℝ) * T / (N : ℝ))) (N + 1)
+      (fun k => cosineLR_o09 η_min η_max T ((k : ℝ) * T / (N : ℝ))) (N + 1)
     rw [← hrefl]
     refine Finset.sum_congr rfl fun k hk => ?_
     have hk_le : k ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
@@ -151,15 +151,15 @@ theorem cosineLR_discrete_sum_exact {η_min η_max T : ℝ} {N : ℕ}
       have : N + 1 - 1 - k = N - k := by omega
       rw [this, Nat.cast_sub hk_le]
     rw [hsub]; field_simp [hN_pos.ne']
-  have hdouble : 2 * ∑ k ∈ Finset.range (N + 1), cosineLR η_min η_max T ((k : ℝ) * T / (N : ℝ)) =
+  have hdouble : 2 * ∑ k ∈ Finset.range (N + 1), cosineLR_o09 η_min η_max T ((k : ℝ) * T / (N : ℝ)) =
       ((N + 1 : ℕ) : ℝ) * (η_max + η_min) := by
-    calc 2 * ∑ k ∈ Finset.range (N + 1), cosineLR η_min η_max T ((k : ℝ) * T / (N : ℝ))
-        = (∑ k ∈ Finset.range (N + 1), cosineLR η_min η_max T ((k : ℝ) * T / (N : ℝ))) +
-          (∑ k ∈ Finset.range (N + 1), cosineLR η_min η_max T (T - (k : ℝ) * T / (N : ℝ))) := by
+    calc 2 * ∑ k ∈ Finset.range (N + 1), cosineLR_o09 η_min η_max T ((k : ℝ) * T / (N : ℝ))
+        = (∑ k ∈ Finset.range (N + 1), cosineLR_o09 η_min η_max T ((k : ℝ) * T / (N : ℝ))) +
+          (∑ k ∈ Finset.range (N + 1), cosineLR_o09 η_min η_max T (T - (k : ℝ) * T / (N : ℝ))) := by
             rw [← hrev]; ring
       _ = ∑ k ∈ Finset.range (N + 1),
-            (cosineLR η_min η_max T ((k : ℝ) * T / (N : ℝ)) +
-             cosineLR η_min η_max T (T - (k : ℝ) * T / (N : ℝ))) :=
+            (cosineLR_o09 η_min η_max T ((k : ℝ) * T / (N : ℝ)) +
+             cosineLR_o09 η_min η_max T (T - (k : ℝ) * T / (N : ℝ))) :=
             (Finset.sum_add_distrib).symm
       _ = ∑ _k ∈ Finset.range (N + 1), (η_max + η_min) :=
             Finset.sum_congr rfl fun k _ => hsym _
@@ -168,13 +168,13 @@ theorem cosineLR_discrete_sum_exact {η_min η_max T : ℝ} {N : ℕ}
 
 /-- **O09 Theorem 1c (Instantaneous `O08` Equilibrium-Radius Tracking Along Cosine LR)**:
 For ANY `0 < η_min < η_max`, `0 < lam`, `η_max * lam < 2`, `0 < c_s`, `0 < d`, and ANY `t : ℝ`,
-the instantaneous `O08` equilibrium radius `adamwEqRadius (cosineLR η_min η_max T t) lam c_s d`
+the instantaneous `O08` equilibrium radius `adamwEqRadius (cosineLR_o09 η_min η_max T t) lam c_s d`
 stays monotonically sandwiched between `adamwEqRadius η_min lam c_s d` and
 `adamwEqRadius η_max lam c_s d`! -/
 theorem cosineLR_equilibrium_radius_tracking {η_min η_max T lam c_s : ℝ} {d : ℕ}
     (hmin : 0 < η_min) (hη : η_min < η_max) (hT : 0 < T)
     (hlam : 0 < lam) (hhi2 : η_max * lam < 2) (hc : 0 ≤ c_s) (t : ℝ) :
-    let ηt := cosineLR η_min η_max T t
+    let ηt := cosineLR_o09 η_min η_max T t
     adamwEqRadius η_min lam c_s d ≤ adamwEqRadius ηt lam c_s d ∧
     adamwEqRadius ηt lam c_s d ≤ adamwEqRadius η_max lam c_s d := by
   intro ηt
@@ -314,9 +314,9 @@ end NonlinearEoS
      straight across the `2/η = 2` EoS boundary!);
    - Step 2: `x₂ = -3/2` (`|x₂| = 3/2 < 3 = |x₁|`, strict contraction!). -/
 theorem cosine_eos_o09_witness :
-    (cosineLR 0 1 4 0 = 1 ∧ cosineLR 0 1 4 2 = 1 / 2 ∧ cosineLR 0 1 4 4 = 0 ∧
-     HasDerivAt (cosineLR 0 1 4) 0 0 ∧ HasDerivAt (cosineLR 0 1 4) 0 4 ∧
-     ∑ k ∈ Finset.range 5, cosineLR 0 1 4 ((k : ℝ) * 4 / 4) = 5 / 2) ∧
+    (cosineLR_o09 0 1 4 0 = 1 ∧ cosineLR_o09 0 1 4 2 = 1 / 2 ∧ cosineLR_o09 0 1 4 4 = 0 ∧
+     HasDerivAt (cosineLR_o09 0 1 4) 0 0 ∧ HasDerivAt (cosineLR_o09 0 1 4) 0 4 ∧
+     ∑ k ∈ Finset.range 5, cosineLR_o09 0 1 4 ((k : ℝ) * 4 / 4) = 5 / 2) ∧
     (eosCoupledIter 1 (2, 5 / 2) 1 = (-3, 1 / 2) ∧
      eosCoupledIter 1 (2, 5 / 2) 2 = (-3 / 2, -4)) := by
   refine ⟨?_, ?_⟩

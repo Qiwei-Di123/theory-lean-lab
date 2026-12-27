@@ -17,9 +17,9 @@ Formalizes three foundational workhorse mechanisms of modern LLM training stacks
 
 2. **Global Gradient Clipping (Pascanu et al. 2013) Descent & Trust-Region Law (`gradClip_norm_inner_and_descent`)**:
    - Over ANY real inner product space `E` and threshold `B > 0`, defines
-     `gradClip B g = min 1 (B / ‖g‖) • g` (gracefully returning `0` at `g = 0`).
-   - Proves exact norm cap `‖gradClip B g‖ = min ‖g‖ B ≤ B`, exact directional inner product
-     `⟪g, gradClip B g⟫ = min ‖g‖ B * ‖g‖ ≥ 0` (strictly positive for `g ≠ 0`), and the
+     `gradClip_o12 B g = min 1 (B / ‖g‖) • g` (gracefully returning `0` at `g = 0`).
+   - Proves exact norm cap `‖gradClip_o12 B g‖ = min ‖g‖ B ≤ B`, exact directional inner product
+     `⟪g, gradClip_o12 B g⟫ = min ‖g‖ B * ‖g‖ ≥ 0` (strictly positive for `g ≠ 0`), and the
      `L`-smooth monotonic descent inequality
      `fnext ≤ fx - (η / 2) * (min ‖g‖ B * ‖g‖)` for every `0 < η ≤ L⁻¹` — guaranteeing monotonic
      progress even under arbitrarily large gradient spikes `‖g‖ → ∞`!
@@ -119,27 +119,27 @@ end Adafactor
 section GradClip
 
 /-- Global `ℓ₂`/Hilbert gradient clipping `clip(g, B) = min(1, B / ‖g‖) • g` (zero at `g = 0`). -/
-noncomputable def gradClip {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+noncomputable def gradClip_o12 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (B : ℝ) (g : E) : E :=
   min 1 (B / ‖g‖) • g
 
 /-- **O12 Theorem 2 (Global Gradient Clipping Exact Norm, Direction & `L`-Smooth Monotonic Descent)**:
 In ANY real inner product space `E` with threshold `B > 0`:
-1. Exact norm cap: `‖gradClip B g‖ = min ‖g‖ B ≤ B`;
-2. Exact directional inner product: `⟪g, gradClip B g⟫ = min ‖g‖ B * ‖g‖ ≥ 0` (and `> 0` if `g ≠ 0`);
+1. Exact norm cap: `‖gradClip_o12 B g‖ = min ‖g‖ B ≤ B`;
+2. Exact directional inner product: `⟪g, gradClip_o12 B g⟫ = min ‖g‖ B * ‖g‖ ≥ 0` (and `> 0` if `g ≠ 0`);
 3. `L`-smooth descent for ANY `0 < η ≤ L⁻¹` and arbitrarily huge gradient spike `g`:
    `fnext ≤ fx - (η / 2) * (min ‖g‖ B * ‖g‖)`! -/
 theorem gradClip_norm_inner_and_descent {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {B : ℝ} (hB : 0 < B) (g : E) :
-    ‖gradClip B g‖ = min ‖g‖ B ∧
-    ‖gradClip B g‖ ≤ B ∧
-    inner ℝ g (gradClip B g) = min ‖g‖ B * ‖g‖ ∧
-    (g ≠ 0 → 0 < inner ℝ g (gradClip B g)) ∧
+    ‖gradClip_o12 B g‖ = min ‖g‖ B ∧
+    ‖gradClip_o12 B g‖ ≤ B ∧
+    inner ℝ g (gradClip_o12 B g) = min ‖g‖ B * ‖g‖ ∧
+    (g ≠ 0 → 0 < inner ℝ g (gradClip_o12 B g)) ∧
     (∀ (fx fnext η L : ℝ), 0 < L → 0 < η → η ≤ L⁻¹ →
-      fnext ≤ fx - η * inner ℝ g (gradClip B g) + (L * η ^ 2 / 2) * ‖gradClip B g‖ ^ 2 →
+      fnext ≤ fx - η * inner ℝ g (gradClip_o12 B g) + (L * η ^ 2 / 2) * ‖gradClip_o12 B g‖ ^ 2 →
       fnext ≤ fx - (η / 2) * (min ‖g‖ B * ‖g‖)) := by
-  have hnorm : ‖gradClip B g‖ = min ‖g‖ B := by
-    unfold gradClip
+  have hnorm : ‖gradClip_o12 B g‖ = min ‖g‖ B := by
+    unfold gradClip_o12
     by_cases hg : g = 0
     · simp [hg, hB.le]
     · have hgn : 0 < ‖g‖ := norm_pos_iff.mpr hg
@@ -150,8 +150,8 @@ theorem gradClip_norm_inner_and_descent {E : Type*} [NormedAddCommGroup E]
       · push_neg at hle
         rw [min_eq_right ((div_le_one hgn).mpr hle.le), min_eq_right hle.le,
           div_mul_cancel₀ B hgn.ne']
-  have hinner : inner ℝ g (gradClip B g) = min ‖g‖ B * ‖g‖ := by
-    unfold gradClip
+  have hinner : inner ℝ g (gradClip_o12 B g) = min ‖g‖ B * ‖g‖ := by
+    unfold gradClip_o12
     rw [inner_smul_right, real_inner_self_eq_norm_sq]
     by_cases hg : g = 0
     · simp [hg]
@@ -254,10 +254,10 @@ theorem adafactor_clip_cosine_o12_witness :
      (let I2 : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 1 else 0
       adafactorApprox I2 0 0 = 1 / 2 ∧ adafactorApprox I2 0 0 ≠ I2 0 0) ∧
      (100 * 100 = 50 * (100 + 100))) ∧
-    (‖gradClip 1 (1000 : ℝ)‖ = 1 ∧
+    (‖gradClip_o12 1 (1000 : ℝ)‖ = 1 ∧
       ∀ fx fnext : ℝ,
-        fnext ≤ fx - (1 / 2) * inner ℝ (1000 : ℝ) (gradClip 1 (1000 : ℝ)) +
-          (2 * (1 / 2 : ℝ) ^ 2 / 2) * ‖gradClip 1 (1000 : ℝ)‖ ^ 2 →
+        fnext ≤ fx - (1 / 2) * inner ℝ (1000 : ℝ) (gradClip_o12 1 (1000 : ℝ)) +
+          (2 * (1 / 2 : ℝ) ^ 2 / 2) * ‖gradClip_o12 1 (1000 : ℝ)‖ ^ 2 →
         fnext ≤ fx - 250) ∧
     (cosineLR (1 / 10) 1 100 50 = 11 / 20) := by
   refine ⟨⟨?_, ?_, by norm_num⟩, ?_, ?_⟩

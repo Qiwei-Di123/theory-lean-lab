@@ -30,7 +30,7 @@ finite-class `PAC` generalization:
      `‖D_ffn t‖ ≤ (9/4) * (1/λ_d + ε_d) * (1/λ_g + ε_g) * (1/λ_u + ε_u) * ‖u‖ * ‖v‖`
      (zero `√d_ff` factor)!
 
-2. **`muon_prenorm_stack_log_entry_scaling`**:
+2. **`muon_prenorm_stack_log_entry_scaling_m34`**:
    - Rectangular `W ∈ ℝ^{m × d}` starting strictly outside `1/λ < R₀`, `ε_w > 0`: once
      `log((R₀ - 1/λ) / ε_w) / (η * λ) ≤ t`, locks in single-block
      `1 + L_F (1/λ + ε_w) / (L √ε)`, depth cap `≤ exp (L_F (1/λ + ε_w) / √ε)`, AND `L`-step
@@ -128,7 +128,7 @@ end SwiGLUTripleLog
 section PreNormStackLog
 
 /-- **M34 Theorem 2 (Logarithmic `Muon` `Pre-Norm` `L`-Layer Stack Entry Scaling)**. -/
-theorem muon_prenorm_stack_log_entry_scaling {m d L : ℕ}
+theorem muon_prenorm_stack_log_entry_scaling_m34 {m d L : ℕ}
     (W U : ℕ → Matrix (Fin m) (Fin d) ℝ)
     (G : ℕ → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin d))
     (D_F : ℕ → EuclideanSpace ℝ (Fin d))
@@ -461,7 +461,7 @@ theorem swiglu_prenorm_m34_witness :
     have hG_bd : ∀ t : ℕ,
         ‖G t (rectMatToEuclLin (Wl t) Drms)‖ ≤ 1 * ‖rectMatToEuclLin (Wl t) Drms‖ := fun t =>
       specLe_norm_rectMatToEuclLin specLe_rectProj23_m34 _
-    have hst := muon_prenorm_stack_log_entry_scaling (L := 4) Wl (fun _ => rectEmbed32M34) G
+    have hst := muon_prenorm_stack_log_entry_scaling_m34 (L := 4) Wl (fun _ => rectEmbed32M34) G
       (fun t => G t (rectMatToEuclLin (Wl t) Drms))
       (η := 1) (lam := 1 / 2) (R₀ := 4) (ε_w := 1) (ε := 1) (L_F := 1)
       (by norm_num) (by norm_num) (by norm_num) hWl0 (by norm_num) (by norm_num)

@@ -250,16 +250,16 @@ theorem gqa_intragroup_shared_kv_invariance {H G T F d_v : ℕ}
     (Q_rope : Fin H → Fin F → ℝ × ℝ) (K_rope : Fin G → Fin T → Fin F → ℝ × ℝ)
     (V : Fin G → Fin T → Fin d_v → ℝ) :
     (∀ (h : Fin H) (m t τ : ℝ) (n : Fin T → ℝ),
-      softmaxVec (fun j => ropeInner (ropeApply θ (m + t) (Q_rope h))
-        (ropeApply θ (n j + t) (K_rope (g h) j)) / τ) =
-      softmaxVec (fun j => ropeInner (ropeApply θ m (Q_rope h))
-        (ropeApply θ (n j) (K_rope (g h) j)) / τ)) ∧
+      softmaxVec (fun j => ropeInner_a05 (ropeApply_a05 θ (m + t) (Q_rope h))
+        (ropeApply_a05 θ (n j + t) (K_rope (g h) j)) / τ) =
+      softmaxVec (fun j => ropeInner_a05 (ropeApply_a05 θ m (Q_rope h))
+        (ropeApply_a05 θ (n j) (K_rope (g h) j)) / τ)) ∧
     (2 ≤ T → ∀ {τ R_q R_k : ℝ}, 0 < τ → 0 ≤ R_q → 0 ≤ R_k →
       ∀ (h : Fin H) (m : ℝ) (n : Fin T → ℝ),
         ropeNormSq (Q_rope h) ≤ R_q ^ 2 →
         (∀ j : Fin T, ropeNormSq (K_rope (g h) j) ≤ R_k ^ 2) →
-        let p := softmaxVec (fun j => ropeInner (ropeApply θ m (Q_rope h))
-          (ropeApply θ (n j) (K_rope (g h) j)) / τ)
+        let p := softmaxVec (fun j => ropeInner_a05 (ropeApply_a05 θ m (Q_rope h))
+          (ropeApply_a05 θ (n j) (K_rope (g h) j)) / τ)
         let floor := (1 + ((T : ℝ) - 1) * Real.exp (2 * R_q * R_k / τ))⁻¹
         0 < floor ∧ (∀ j : Fin T, floor ≤ p j) ∧ ((T : ℝ) - 1) * floor ≤ shannonEntropy p) ∧
     (∀ (h₁ h₂ : Fin H) (c : Fin G) (z₁ z₂ : Fin T → ℝ) (w : Fin d_v → ℝ),

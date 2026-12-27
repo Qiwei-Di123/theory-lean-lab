@@ -22,9 +22,9 @@ Formalizes three foundational RLVR / information-theoretic alignment laws (DeepS
 
 2. **Maximum-Entropy Uniform Ceiling (`entropy_uniform_ceiling`)**:
    - For any `K ≥ 1` and positive distribution `p : Fin K → ℝ` (`∀ i, 0 < p i`, `∑ p i = 1`):
-     - Exact duality `shannonEnt p = log K - ∑ p_i log (p_i / (1/K))`;
-     - Exact bounds **`0 ≤ shannonEnt p ≤ log K`** (with `shannonEnt (fun _ => 1/K) = log K`);
-     - **Exact equality characterization**: `shannonEnt p = log K ↔ ∀ i, p i = 1 / (K : ℝ)`!
+     - Exact duality `shannonEnt_m14 p = log K - ∑ p_i log (p_i / (1/K))`;
+     - Exact bounds **`0 ≤ shannonEnt_m14 p ≤ log K`** (with `shannonEnt_m14 (fun _ => 1/K) = log K`);
+     - **Exact equality characterization**: `shannonEnt_m14 p = log K ↔ ∀ i, p i = 1 / (K : ℝ)`!
 
 3. **Exact Bernoulli `Pinsker` Inequality (`pinsker_kl_lower_bound`)**:
    - For `p, q ∈ (0, 1)`, defines `klBern p q = p log(p/q) + (1-p) log((1-p)/(1-q))`.
@@ -210,26 +210,26 @@ end GRPO
 section MaxEntropy
 
 /-- Shannon entropy `H(p) = -∑ p_i log p_i`. -/
-noncomputable def shannonEnt {K : ℕ} (p : Fin K → ℝ) : ℝ :=
+noncomputable def shannonEnt_m14 {K : ℕ} (p : Fin K → ℝ) : ℝ :=
   -∑ i : Fin K, p i * Real.log (p i)
 
 /-- **M14 Theorem 2 (Exact Maximum-Entropy Uniform Ceiling & Equality iff Uniform)**:
 For any `K ≥ 1` and positive distribution `p : Fin K → ℝ` (`∀ i, 0 < p i`, `∑ p i = 1`):
-1. Exact KL duality: `shannonEnt p = log K - ∑ p_i * log (p_i / (1 / K))`;
-2. Exact bounds: `0 ≤ shannonEnt p ∧ shannonEnt p ≤ Real.log K`;
-3. Uniform attainment: `shannonEnt (fun _ => 1 / K) = Real.log K`;
-4. Exact uniqueness: `shannonEnt p = Real.log K ↔ ∀ i, p i = 1 / (K : ℝ)`! -/
+1. Exact KL duality: `shannonEnt_m14 p = log K - ∑ p_i * log (p_i / (1 / K))`;
+2. Exact bounds: `0 ≤ shannonEnt_m14 p ∧ shannonEnt_m14 p ≤ Real.log K`;
+3. Uniform attainment: `shannonEnt_m14 (fun _ => 1 / K) = Real.log K`;
+4. Exact uniqueness: `shannonEnt_m14 p = Real.log K ↔ ∀ i, p i = 1 / (K : ℝ)`! -/
 theorem entropy_uniform_ceiling {K : ℕ} (hK : 0 < K) (p : Fin K → ℝ)
     (hp : ∀ i, 0 < p i) (hsum : ∑ i : Fin K, p i = 1) :
-    (shannonEnt p = Real.log (K : ℝ) - ∑ i : Fin K, p i * Real.log (p i / (1 / (K : ℝ)))) ∧
-    (0 ≤ shannonEnt p ∧ shannonEnt p ≤ Real.log (K : ℝ)) ∧
-    (shannonEnt (fun _ : Fin K => 1 / (K : ℝ)) = Real.log (K : ℝ)) ∧
-    (shannonEnt p = Real.log (K : ℝ) ↔ ∀ i, p i = 1 / (K : ℝ)) := by
+    (shannonEnt_m14 p = Real.log (K : ℝ) - ∑ i : Fin K, p i * Real.log (p i / (1 / (K : ℝ)))) ∧
+    (0 ≤ shannonEnt_m14 p ∧ shannonEnt_m14 p ≤ Real.log (K : ℝ)) ∧
+    (shannonEnt_m14 (fun _ : Fin K => 1 / (K : ℝ)) = Real.log (K : ℝ)) ∧
+    (shannonEnt_m14 p = Real.log (K : ℝ) ↔ ∀ i, p i = 1 / (K : ℝ)) := by
   have hKpos : (0 : ℝ) < (K : ℝ) := Nat.cast_pos.mpr hK
   have hq_pos : 0 < (1 : ℝ) / (K : ℝ) := div_pos one_pos hKpos
-  have hdual : shannonEnt p = Real.log (K : ℝ) -
+  have hdual : shannonEnt_m14 p = Real.log (K : ℝ) -
       ∑ i : Fin K, p i * Real.log (p i / (1 / (K : ℝ))) := by
-    unfold shannonEnt
+    unfold shannonEnt_m14
     have hconst : Real.log (K : ℝ) = ∑ i : Fin K, p i * Real.log (K : ℝ) := by
       rw [← Finset.sum_mul, hsum, one_mul]
     rw [hconst, ← Finset.sum_sub_distrib, ← Finset.sum_neg_distrib]
@@ -253,8 +253,8 @@ theorem entropy_uniform_ceiling {K : ℕ} (hK : 0 < K) (p : Fin K → ℝ)
           rw [Finset.sum_sub_distrib, hsum, hsum_q, sub_self]
       _ ≤ ∑ i : Fin K, p i * Real.log (p i / (1 / (K : ℝ))) :=
           Finset.sum_le_sum fun i _ => hkl_term i
-  have hH_nn : 0 ≤ shannonEnt p := by
-    unfold shannonEnt
+  have hH_nn : 0 ≤ shannonEnt_m14 p := by
+    unfold shannonEnt_m14
     rw [← Finset.sum_neg_distrib]
     refine Finset.sum_nonneg fun i _ => ?_
     have hpi_le : p i ≤ 1 := by
@@ -262,8 +262,8 @@ theorem entropy_uniform_ceiling {K : ℕ} (hK : 0 < K) (p : Fin K → ℝ)
         _ = 1 := hsum
     have hlog_le : Real.log (p i) ≤ 0 := Real.log_nonpos (hp i).le hpi_le
     nlinarith [hp i]
-  have hunif : shannonEnt (fun _ : Fin K => 1 / (K : ℝ)) = Real.log (K : ℝ) := by
-    unfold shannonEnt
+  have hunif : shannonEnt_m14 (fun _ : Fin K => 1 / (K : ℝ)) = Real.log (K : ℝ) := by
+    unfold shannonEnt_m14
     simp [Finset.sum_const, Fintype.card_fin, nsmul_eq_mul, one_div, Real.log_inv, hKpos.ne']
   refine ⟨hdual, ⟨hH_nn, by linarith⟩, hunif, ?_⟩
   constructor
@@ -417,8 +417,8 @@ theorem grpo_entropy_pinsker_m14_witness :
       grpoAdv rb ⟨1, by norm_num⟩ = -Real.sqrt (1 / 3) ∧
       ∑ i : Fin 4, grpoAdv rb i = 0 ∧
       (∑ i : Fin 4, (grpoAdv rb i) ^ 2) / 4 = 1) ∧
-    (shannonEnt (fun _ : Fin 4 => (1 : ℝ) / 4) = Real.log 4 ∧
-      shannonEnt ![1 / 2, 1 / 4, 1 / 8, 1 / 8] < Real.log 4) ∧
+    (shannonEnt_m14 (fun _ : Fin 4 => (1 : ℝ) / 4) = Real.log 4 ∧
+      shannonEnt_m14 ![1 / 2, 1 / 4, 1 / 8, 1 / 8] < Real.log 4) ∧
     ((1 : ℝ) / 8 ≤ klBern (3 / 4) (1 / 2)) := by
   refine ⟨?_, ?_, ?_⟩
   · intro rb
@@ -438,7 +438,7 @@ theorem grpo_entropy_pinsker_m14_witness :
       (fun i => by fin_cases i <;> norm_num)
       (by simp [Fin.sum_univ_four]; norm_num)
     refine ⟨by simpa using hent.2.2.1, ?_⟩
-    have hne : shannonEnt ![1 / 2, 1 / 4, 1 / 8, 1 / 8] ≠ Real.log 4 := by
+    have hne : shannonEnt_m14 ![1 / 2, 1 / 4, 1 / 8, 1 / 8] ≠ Real.log 4 := by
       intro heq
       have hall := hent.2.2.2.mp heq
       have h0 := hall ⟨0, by norm_num⟩

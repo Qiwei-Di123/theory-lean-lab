@@ -10,19 +10,19 @@ Formalizes three foundational optimization theorems connecting Finsler duality, 
 acceleration, and decoupled regularization:
 
 1. **Exact `SignSGD` `ℓ_∞`-Steepest-Descent Duality (`signsgd_linf_duality`)**:
-   - Defines `vecSign x = if 0 < x then 1 else if x < 0 then -1 else 0`, `l1Norm g = ∑ |g_i|`,
+   - Defines `vecSign x = if 0 < x then 1 else if x < 0 then -1 else 0`, `l1Norm_o15 g = ∑ |g_i|`,
      and `l2NormSq g = ∑ g_i²`.
    - Proves for ALL `g, d : Fin n → ℝ`:
-     - Hölder bound: `(∀ i, |d i| ≤ 1) → ∑ g_i d_i ≤ l1Norm g`;
+     - Hölder bound: `(∀ i, |d i| ≤ 1) → ∑ g_i d_i ≤ l1Norm_o15 g`;
      - Exact attainment inside the `ℓ_∞` unit ball: `∀ i, |vecSign (g i)| ≤ 1` and
-       `∑ g_i * vecSign (g i) = l1Norm g` (strictly `> 0` whenever `g ≠ 0`!);
-     - Exact `ℓ₁` vs. `ℓ₂` norm sandwich: `√(l2NormSq g) ≤ l1Norm g ≤ √n * √(l2NormSq g)`!
+       `∑ g_i * vecSign (g i) = l1Norm_o15 g` (strictly `> 0` whenever `g ≠ 0`!);
+     - Exact `ℓ₁` vs. `ℓ₂` norm sandwich: `√(l2NormSq g) ≤ l1Norm_o15 g ≤ √n * √(l2NormSq g)`!
 
 2. **Heavy-Ball Momentum Exact Critical Damping (`heavy_ball_critical_damping`)**:
-   - Characteristic polynomial `hbCharPoly η lam β r = r² - (1 - η * lam + β) * r + β`.
+   - Characteristic polynomial `hbCharPoly_o15 η lam β r = r² - (1 - η * lam + β) * r + β`.
    - For ANY `0 < η * lam < 1`, setting optimal momentum **`β* = (1 - √(η * lam))²`** and
      double-root rate **`r* = 1 - √(η * lam)`**:
-     - Exact factorization: `hbCharPoly η lam β* r = (r - r*)²` and discriminant `Δ = 0`;
+     - Exact factorization: `hbCharPoly_o15 η lam β* r = (r - r*)²` and discriminant `Δ = 0`;
      - Exact acceleration over GD: **`0 < r* < 1 - η * lam < 1`** (for ALL `0 < η * lam < 1`!);
      - Exact closed-form trajectory for `x_0 = 1, x_1 = 1` under Heavy-Ball recurrence
        `x (t + 2) = (1 - η * lam + β*) * x (t + 1) - β* * x t`:
@@ -56,55 +56,55 @@ noncomputable def vecSign (x : ℝ) : ℝ :=
   if 0 < x then 1 else if x < 0 then -1 else 0
 
 /-- `ℓ₁` norm `∑ |g_i|`. -/
-def l1Norm {n : ℕ} (g : Fin n → ℝ) : ℝ := ∑ i : Fin n, |g i|
+def l1Norm_o15 {n : ℕ} (g : Fin n → ℝ) : ℝ := ∑ i : Fin n, |g i|
 
 /-- Squared `ℓ₂` norm `∑ g_i²`. -/
 def l2NormSq {n : ℕ} (g : Fin n → ℝ) : ℝ := ∑ i : Fin n, g i ^ 2
 
 /-- **O15 Theorem 1 (`SignSGD` `ℓ_∞`-Unit-Ball Steepest-Descent Duality & `√n` Norm Sandwich)**:
 For ALL `g, d : Fin n → ℝ`:
-1. Hölder upper bound: `(∀ i, |d i| ≤ 1) → ∑ i, g i * d i ≤ l1Norm g`;
-2. Exact attainment by `vecSign`: `∀ i, |vecSign (g i)| ≤ 1` and `∑ i, g i * vecSign (g i) = l1Norm g`;
-3. Exact `ℓ₁–ℓ₂` norm sandwich: `√(l2NormSq g) ≤ l1Norm g ∧ l1Norm g ≤ √n * √(l2NormSq g)`! -/
+1. Hölder upper bound: `(∀ i, |d i| ≤ 1) → ∑ i, g i * d i ≤ l1Norm_o15 g`;
+2. Exact attainment by `vecSign`: `∀ i, |vecSign (g i)| ≤ 1` and `∑ i, g i * vecSign (g i) = l1Norm_o15 g`;
+3. Exact `ℓ₁–ℓ₂` norm sandwich: `√(l2NormSq g) ≤ l1Norm_o15 g ∧ l1Norm_o15 g ≤ √n * √(l2NormSq g)`! -/
 theorem signsgd_linf_duality {n : ℕ} (g d : Fin n → ℝ) :
-    ((∀ i, |d i| ≤ 1) → ∑ i : Fin n, g i * d i ≤ l1Norm g) ∧
-    ((∀ i, |vecSign (g i)| ≤ 1) ∧ ∑ i : Fin n, g i * vecSign (g i) = l1Norm g) ∧
-    (Real.sqrt (l2NormSq g) ≤ l1Norm g ∧ l1Norm g ≤ Real.sqrt (n : ℝ) * Real.sqrt (l2NormSq g)) := by
+    ((∀ i, |d i| ≤ 1) → ∑ i : Fin n, g i * d i ≤ l1Norm_o15 g) ∧
+    ((∀ i, |vecSign (g i)| ≤ 1) ∧ ∑ i : Fin n, g i * vecSign (g i) = l1Norm_o15 g) ∧
+    (Real.sqrt (l2NormSq g) ≤ l1Norm_o15 g ∧ l1Norm_o15 g ≤ Real.sqrt (n : ℝ) * Real.sqrt (l2NormSq g)) := by
   refine ⟨?_, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
   · intro hd
-    unfold l1Norm
+    unfold l1Norm_o15
     refine Finset.sum_le_sum fun i _ => ?_
     calc g i * d i ≤ |g i * d i| := le_abs_self _
       _ = |g i| * |d i| := abs_mul _ _
       _ ≤ |g i| * 1 := mul_le_mul_of_nonneg_left (hd i) (abs_nonneg _)
       _ = |g i| := mul_one _
   · intro i; unfold vecSign; split_ifs <;> norm_num
-  · unfold l1Norm vecSign
+  · unfold l1Norm_o15 vecSign
     refine Finset.sum_congr rfl fun i _ => ?_
     split_ifs with hp hn
     · rw [abs_of_pos hp, mul_one]
     · rw [abs_of_neg hn]; ring
     · have h0 : g i = 0 := by linarith
       simp [h0]
-  · have hsq : l2NormSq g ≤ l1Norm g ^ 2 := by
-      unfold l2NormSq l1Norm
+  · have hsq : l2NormSq g ≤ l1Norm_o15 g ^ 2 := by
+      unfold l2NormSq l1Norm_o15
       calc ∑ i : Fin n, g i ^ 2
           = ∑ i : Fin n, |g i| ^ 2 := Finset.sum_congr rfl fun i _ => (sq_abs _).symm
         _ ≤ (∑ i : Fin n, |g i|) ^ 2 := by
             refine Finset.sum_sq_le_sq_sum_of_nonneg fun i _ => abs_nonneg _
     calc Real.sqrt (l2NormSq g)
-        ≤ Real.sqrt (l1Norm g ^ 2) := Real.sqrt_le_sqrt hsq
-      _ = l1Norm g := Real.sqrt_sq (Finset.sum_nonneg fun i _ => abs_nonneg _)
+        ≤ Real.sqrt (l1Norm_o15 g ^ 2) := Real.sqrt_le_sqrt hsq
+      _ = l1Norm_o15 g := Real.sqrt_sq (Finset.sum_nonneg fun i _ => abs_nonneg _)
   · have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun _ : Fin n => (1 : ℝ)) (fun i => |g i|)
-    have hsq : l1Norm g ^ 2 ≤ (n : ℝ) * l2NormSq g := by
-      unfold l1Norm l2NormSq
+    have hsq : l1Norm_o15 g ^ 2 ≤ (n : ℝ) * l2NormSq g := by
+      unfold l1Norm_o15 l2NormSq
       have hlhs : ∑ i : Fin n, (1 : ℝ) * |g i| = ∑ i : Fin n, |g i| := by simp
       have hrhs1 : ∑ _i : Fin n, (1 : ℝ) ^ 2 = (n : ℝ) := by simp
       have hrhs2 : ∑ i : Fin n, |g i| ^ 2 = ∑ i : Fin n, g i ^ 2 :=
         Finset.sum_congr rfl fun i _ => sq_abs _
       rw [hlhs, hrhs1, hrhs2] at hcs
       exact hcs
-    calc l1Norm g = Real.sqrt (l1Norm g ^ 2) :=
+    calc l1Norm_o15 g = Real.sqrt (l1Norm_o15 g ^ 2) :=
           (Real.sqrt_sq (Finset.sum_nonneg fun i _ => abs_nonneg _)).symm
       _ ≤ Real.sqrt ((n : ℝ) * l2NormSq g) := Real.sqrt_le_sqrt hsq
       _ = Real.sqrt (n : ℝ) * Real.sqrt (l2NormSq g) := Real.sqrt_mul (Nat.cast_nonneg n) _
@@ -116,12 +116,12 @@ end SignSGD
 section HeavyBall
 
 /-- Heavy-Ball quadratic characteristic polynomial `r² - (1 - η * lam + β) r + β`. -/
-def hbCharPoly (η lam β r : ℝ) : ℝ :=
+def hbCharPoly_o15 (η lam β r : ℝ) : ℝ :=
   r ^ 2 - (1 - η * lam + β) * r + β
 
 /-- **O15 Theorem 2 (Heavy-Ball Exact Critical Damping & Strict Acceleration over GD)**:
 For ANY `0 < η * lam < 1`, setting `r* = 1 - √(η * lam)` and `β* = (r*)²`:
-1. Exact double-root factorization: `∀ r, hbCharPoly η lam β* r = (r - r*)²`, discriminant `= 0`;
+1. Exact double-root factorization: `∀ r, hbCharPoly_o15 η lam β* r = (r - r*)²`, discriminant `= 0`;
 2. Exact acceleration over GD: **`0 < r* ∧ r* < 1 - η * lam ∧ 1 - η * lam < 1`**;
 3. Exact critically damped trajectory for `x 0 = 1, x 1 = 1` and
    `x (t + 2) = (1 - η * lam + β*) * x (t + 1) - β* * x t`:
@@ -129,7 +129,7 @@ For ANY `0 < η * lam < 1`, setting `r* = 1 - √(η * lam)` and `β* = (r*)²`:
 theorem heavy_ball_critical_damping {η lam : ℝ} (hpos : 0 < η * lam) (hlt : η * lam < 1) :
     let rStar := 1 - Real.sqrt (η * lam)
     let βStar := rStar ^ 2
-    (∀ r : ℝ, hbCharPoly η lam βStar r = (r - rStar) ^ 2) ∧
+    (∀ r : ℝ, hbCharPoly_o15 η lam βStar r = (r - rStar) ^ 2) ∧
     ((1 - η * lam + βStar) ^ 2 - 4 * βStar = 0) ∧
     (0 < rStar ∧ rStar < 1 - η * lam ∧ 1 - η * lam < 1) ∧
     (∀ x : ℕ → ℝ, x 0 = 1 → x 1 = 1 →
@@ -149,7 +149,7 @@ theorem heavy_ball_critical_damping {η lam : ℝ} (hpos : 0 < η * lam) (hlt : 
     have : η * lam < Real.sqrt (η * lam) := by nlinarith
     linarith
   refine ⟨?_, ?_, ⟨hr_pos, hr_lt_gd, by linarith⟩, ?_⟩
-  · intro r; unfold hbCharPoly; rw [hcoeff]; dsimp only [βStar]; ring
+  · intro r; unfold hbCharPoly_o15; rw [hcoeff]; dsimp only [βStar]; ring
   · rw [hcoeff]; dsimp only [βStar]; ring
   · intro x hx0 hx1 hrec t
     have hstrong : ∀ n : ℕ, x n = rStar ^ n * (1 + (n : ℝ) * (1 - rStar) / rStar) ∧
@@ -232,7 +232,7 @@ section Witnesses
 theorem signsgd_hb_wd_o15_witness :
     (let g : Fin 2 → ℝ := ![3, -4];
       ∑ i : Fin 2, g i * vecSign (g i) = 7 ∧ Real.sqrt (l2NormSq g) = 5 ∧
-      Real.sqrt (l2NormSq g) < l1Norm g) ∧
+      Real.sqrt (l2NormSq g) < l1Norm_o15 g) ∧
     (let rStar := 1 - Real.sqrt (1 / 4 : ℝ);
       rStar = 1 / 2 ∧ rStar ^ 2 = 1 / 4 ∧ rStar < 1 - (1 / 4 : ℝ) ∧
       ∀ x : ℕ → ℝ, x 0 = 1 → x 1 = 1 →
@@ -243,7 +243,7 @@ theorem signsgd_hb_wd_o15_witness :
       |w 0| ≤ 2 → ∀ t, |w t| ≤ 2) := by
   refine ⟨?_, ?_, ?_⟩
   · intro g
-    have hl1 : l1Norm g = 7 := by simp [l1Norm, g, Fin.sum_univ_two]; norm_num
+    have hl1 : l1Norm_o15 g = 7 := by simp [l1Norm_o15, g, Fin.sum_univ_two]; norm_num
     have hl2 : l2NormSq g = 25 := by simp [l2NormSq, g, Fin.sum_univ_two]; norm_num
     have hdu := (signsgd_linf_duality g 0).2.1.2
     refine ⟨by rw [hdu, hl1], by rw [hl2]; norm_num, by rw [hl2, hl1]; norm_num⟩
