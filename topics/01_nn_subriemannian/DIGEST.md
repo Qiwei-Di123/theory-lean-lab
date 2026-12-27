@@ -4974,3 +4974,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**第 165 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · D33 验真卡片：【跨支柱 `D32 × D24 × O34 × A33` · 深化 `D-1 / D-2 / D-3 / D-4 / D-5` · **第 166 个 Lean 文件！**】指数速率 `Muon` 维度无关 `SwiGLU` Jacobian、`Pre-Norm` `L` 层残差栈进站率与端到端 `RMSNorm-ε → SwiGLU` 块收敛
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3161/3161` jobs [D33 单文件 `20s`]，`check_integrity.py` **166** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D33MuonSwiGLUPreNormExp.lean`
+
+### 一句话白话
+**继续推进第 25 轮（`A33 → O34 → D33 → M34`），把 `O34` 的全三套稳定性证书从“初始已在 `1/λ_*` 球内”升级到“任意矩形球外初始化”，并锁死指数收敛率与进站证书：**
+1. **`Muon` `SwiGLU` Jacobian 指数速率（`muon_swiglu_jacobian_exp_rate`）**：`W_gate, W_up, W_down` 全从球外出发（`1/λ_* ≤ R_*0`），随 `B_* t = 1/λ_* + e^{-t η_* λ_*}(R_*0 - 1/λ_*)` 收缩，锁死**零 `√d_ff`** 的 **`‖D_ffn t‖ ≤ (9/4) B_d(t) B_g(t) B_u(t) ‖u‖ ‖v‖`** 与三重进站界！
+2. **`Pre-Norm` `L` 层残差栈指数速率（`muon_prenorm_stack_exp_rate`）**：矩形 `W ∈ ℝ^{m×d}` 从球外出发，锁死锐界 `1 + L_F B(t)/(L r)`、一致界 `1 + L_F B(t)/(L √ε)`、深度上限 `(1 + L_F B(t)/(L √ε))^L ≤ e^{L_F B(t)/√ε}` 与进站后 `L` 步传播 **`‖v_seq L‖ ≤ e^{L_F (1/λ + ε_w)/√ε} ‖v_seq 0‖`**！
+3. **端到端 `RMSNorm-ε → SwiGLU` 块指数速率（`muon_swiglu_prenorm_block_exp_rate`）**：三套矩形权重全从球外出发，沿真实弯曲 `rmsNormEpsVec ε (x + s·v)` 轨迹求导，锁死随 `K(t) = (9/4) B_d(t) B_g(t) B_u(t)` 指数收缩的锐界、`√ε` 一致界、`1/L` 深度上限与三重进站证书！
+
+### 成立前提（与审阅注记）
+- 全部定理保持完全矩形与一般维度，零额外隐藏假设；量化见证**显式证出** `W_gate 0 ≠ W_up 0`、`¬ SpecLe (W_g 0) 1`、`¬ SpecLe (W_d 0) 2`（真正非定常几何衰减轨道、严格球外启动），并在 `t = 2` 处直接调用三条主定理核验。评定为 **`MATCHES`**。
+
+### 极简具体例子（`muon_swiglu_prenorm_d33_witness`）
+- **轨道**：`W_g(t) = (1 + 2^{-t}) E_embed`、`W_u(t) = (1 + 2^{-t}) E_swap`（`λ = 1, η = 1/2, R₀ = 2, ε = 1/2`），`W_d(t) = (2 + 2·2^{-t}) E_proj`（`λ = 1/2, η = 1, R₀ = 4, ε = 1`），`x = (1, 0), v = (0, 1)`。
+- **在 `t = 2` 时（因 `e > 2` 已触发进站）**：
+  - `SwiGLU` 方向 Jacobian：`‖D_ffn 2‖ ≤ (9/4) × 3 × (3/2) × (3/2) = 243/16`！
+  - `Pre-Norm` `L = 4` 残差栈（`W_l 0 = 4 E, L_F = 1, ε = 1`）：`‖D_block 2‖ ≤ 7/4` 且 **`(7/4)^4 ≤ e³`**！
+  - 端到端 `RMSNorm-ε → SwiGLU` 块（`α = 1/4, L = 4, ε = 1`）：`‖D_block 2‖ ≤ 1 + 243/64 = 307/64` 且 **`(1 + 243/64)^4 ≤ e^{243/16}`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D33MuonSwiGLUPreNormExp.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_swiglu_jacobian_exp_rate`、`muon_prenorm_stack_exp_rate`、`muon_swiglu_prenorm_block_exp_rate`、`muon_swiglu_prenorm_d33_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**第 166 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
