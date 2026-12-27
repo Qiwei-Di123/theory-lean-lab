@@ -1,9 +1,9 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "622fb4c",
-  "commit_date": "2026-12-27 08:27:27 +0000",
-  "generated_at": "2026-12-27 08:44 UTC",
+  "commit_sha": "deab1a5",
+  "commit_date": "2026-12-27 08:44:08 +0000",
+  "generated_at": "2026-12-27 08:48 UTC",
   "integrity_passed": true,
   "total_lean_files": 184,
   "total_lines": 114353,
@@ -18,6 +18,12 @@
     "M": 38
   },
   "recent_modules": [
+    {
+      "id": "M38",
+      "title": "M38 (`M-8` | Level-2 Frontier: Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges): — Entropic Boltzmann-Gibbs Global Optimality, Fenchel-Rockafellar Strong Duality,",
+      "theorems": 5,
+      "file": "TheoryLab/NNSubRiemannian/M38MeanFieldEntropicAndMcKeanVlasov.lean"
+    },
     {
       "id": "D37",
       "title": "D37 (`D-9` | Level-2 Frontier: Multi-Agent, Self-Play & Game-Theoretic Training Dynamics): — Bilinear Min-Max Games — Simultaneous-GDA Blowup, Continuous Hamiltonian Conservation, ",
@@ -71,26 +77,20 @@
       "title": "D35 (`D34 × D24 × O36 × A35` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **174th Lean file!**): — Exponential-Rate `LayerNorm-ε → Muon` Shift Annihilation, `QuickGELU(β)`-`MLP` L",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/D35MuonLayerNormQuickGELUExp.lean"
-    },
-    {
-      "id": "O36",
-      "title": "O36 (`O35 × O25 × O29 × A35 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **173rd Lean file!**): — `LayerNorm-ε → Muon Linear` Shift-Annihilation Chain, `Muon` `QuickGELU(β)",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/O36MuonLayerNormQuickGELUAndALiBi.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 65.7,
-      "est_tokens": 18822
+      "size_kb": 67.9,
+      "est_tokens": 19348
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 31.6,
-      "est_tokens": 8676
+      "size_kb": 32.8,
+      "est_tokens": 8894
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",

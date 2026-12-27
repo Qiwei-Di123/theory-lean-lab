@@ -5479,3 +5479,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **9/9** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实标注逐坐标 `W₁` 与不动点存在性假设；**第 183 个 Lean 文件、首个 `M-8` Level-2 前沿模块！**）。
 ---
+
+## 2026-12-27 · A38 验真卡片：【Level-2 新前沿 `A-8` 首战 · 等变/图神经网络与多模态几何 · **第 184 个 Lean 文件！**】DeepSets `S_n` 等变充要定理、Reynolds 群平均、GNN 过平滑、`C₆` vs `K₃⊔K₃` 1-WL 不可能性与 CLIP 模态间隙不变性
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**6 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** [A38 单文件 `19s`]，`check_integrity.py` **184** 文件通过，`#print axioms` 全部 **6/6** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；正在触发 GitHub Actions 热缓存 CI 核验）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A38EquivariantGNNAndWL.lean`
+
+### 一句话白话
+**打响 Level-2 等变、图与多模态架构前沿（`A-8`）第一枪——一口气用 6 条定理锁死 4 个几何深度学习基石：**
+1. **DeepSets 置换等变参数压缩充要定理（`deepSets_sn_equivariance_iff`）**：对任意 **`n ≥ 2`**，线性层 `W` 满足 `S_n` 置换等变 **当且仅当** `W = a I + b 1 1ᵀ`（从 `n²` 个参数精准压缩到 **`2`** 个自由度！）。
+2. **Reynolds 群平均投影与复合封闭（`reynolds_projection_and_closure`）**：任意有限群 `G` 下，`(1/|G|) ∑ ρ(g)⁻¹ W ρ(g)` 恒 `G`-等变，且在已等变矩阵上恒为自身（幂等投影）；等变层与不变读出复合保持对称性。
+3. **GNN 过平滑 Dirichlet 能量指数衰减（`gnn_dirichlet_energy_oversmoothing`）**：任意双随机谱隙图传播 `h' = (1-α)h + αPh` 精确保持全局均值，并把共识偏差与图 Dirichlet 能量按 **`2 d_max (1 - α γ)^{2ℓ} ‖h₀ - c 1‖² → 0`** 指数压平！
+4. **1-WL 图表达力天花板：`C₆` vs `K₃ ⊔ K₃`（`wl1_c6_vs_two_triangles_impossibility`）**：六元环 `C₆` 与两个不交三角形 `K₃ ⊔ K₃` 同为对称无自环 **2-正则图**；任意深度 `L` 的均匀初值求和聚合 1-WL/MPNN 会把两图全部 6 个节点压成**完全相同的向量 `c_L`**，但三角形计数 **`tr(adjC6³) = 0`** vs **`tr(adj2K3³) = 12`** 瞬间将其分开！
+5. **CLIP 模态间隙法向量不变性（`clip_modality_gap_invariance`）**：只要图像端平移向量 `Δ` 正交于所有文本嵌入（`∀ j, ⟨Δ, v_j⟩ = 0`），所有相似度与图像→文本 InfoNCE 损失对 **`u_i ↦ u_i + Δ`** **100% 不变**，揭示模态间隙为何能在零损失梯度下持续存在！
+
+### 成立前提（与审阅注记）
+- **评定 `MINOR_DIFF` 的诚实说明**：文件头注释提到完全图 `K_n` 上 Dirichlet 能量按 `(1 - α)^{2ℓ}` **精确**收缩，而见证定理实际证明了上界 `≤ 8 (1/4)^ℓ`；CLIP 模态间隙不变性锁定了单向（图像端平移对文本端）相似度与损失，未同时写反向转置项；范围限离散有限群与 1-WL 求和聚合，未覆盖连续 `SE(3)` 球谐表示或高阶 `k`-WL。
+
+### 极简具体例子（`equivariant_gnn_wl_clip_a38_witness`）
+- **`n = 5` DeepSets**：`2 I + 3 1 1ᵀ` 严格 `S₅`-等变（`25 → 2` 参数），仅把 `(0, 1)` 改成 `1` 而 `(0, 2) = 0` 立刻破坏等变性。
+- **`K₃` 懒惰 GNN（`α = 1/2, γ = 1`）**：`h₀ = (1, -1, 0)` 满足 **`E_Dir(h_ℓ) ≤ 8 · (1/4)^ℓ → 0`**。
+- **`C₆` vs `K₃ ⊔ K₃`**：任意深度 1-WL 全等，而 `tr(A³) = 0` vs **`12`**。
+- **`ℝ³` CLIP 模态间隙**：`u = ((1,0,0), (0,1,0))` 整体平移 **`Δ = (0, 0, 10)`**，距离拉远 `10` 而所有内积相似度**纹丝不动**。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A38EquivariantGNNAndWL.lean` **6 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `deepSets_sn_equivariance_iff`、`reynolds_projection_and_closure`、`gnn_dirichlet_energy_oversmoothing`、`wl1_c6_vs_two_triangles_impossibility`、`clip_modality_gap_invariance`、`equivariant_gnn_wl_clip_a38_witness`。
+- **Kernel 公理核查**：全部 **6/6** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实标注文件头 `K_n` 精确等式注记与单向 CLIP 损失；**第 184 个 Lean 文件、首个 `A-8` Level-2 前沿模块！**）。
+---

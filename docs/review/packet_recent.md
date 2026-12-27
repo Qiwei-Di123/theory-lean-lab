@@ -20,14 +20,101 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `622fb4c`, committed `2026-12-27 08:27:27 +0000`)
-- **Generated**: `2026-12-27 08:44 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `deab1a5`, committed `2026-12-27 08:44:08 +0000`)
+- **Generated**: `2026-12-27 08:48 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 184 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
 - **Scale**: `184` Lean files (`114,353` lines), **`1228`** public `theorem` declarations, **`407`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=38 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M38` — M38 (`M-8` | Level-2 Frontier: Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges): — Entropic Boltzmann-Gibbs Global Optimality, Fenchel-Rockafellar Strong Duality,
+*File*: `TheoryLab/NNSubRiemannian/M38MeanFieldEntropicAndMcKeanVlasov.lean` (768 lines | 5 theorems, 4 lemmas, 8 defs)
+
+**Definitions**: `sqNorm`, `IsProb`, `mfPredict`, `klDiv`, `freeEnergy`, `gibbsDist`, `dualObj`, `mfEmpirical`
+
+```lean
+theorem klDiv_nonneg_and_eq_zero_iff {Θ : Type*} [Fintype Θ] {μ ν : Θ → ℝ}
+    (hμ : IsProb μ) (hν_pos : ∀ θ, 0 < ν θ) (hν_sum : ∑ θ : Θ, ν θ = 1) :
+    0 ≤ klDiv μ ν ∧ (klDiv μ ν = 0 ↔ μ = ν)
+
+theorem meanfield_entropic_gibbs_global_optimality {Θ : Type*} [Fintype Θ] [Nonempty Θ] {d : ℕ}
+    (φ : Θ → Fin d → ℝ) (μ₀ : Θ → ℝ) (hμ₀_pos : ∀ θ, 0 < μ₀ θ)
+    (y : Fin d → ℝ) (τ : ℝ) (hτ : 0 < τ) :
+    (∀ (μ : Θ → ℝ), (∀ θ, 0 ≤ μ θ) → ∑ θ : Θ, μ θ = 1 → ∀ lam : Fin d → ℝ,
+      freeEnergy φ μ₀ y τ μ - dualObj φ μ₀ y τ lam =
+        (1 / 2 : ℝ) * sqNorm ((mfPredict φ μ - y) - lam) +
+          τ * klDiv μ (gibbsDist φ μ₀ τ lam)) ∧
+    (∀ (μ : Θ → ℝ), IsProb μ → ∀ lam : Fin d → ℝ,
+      dualObj φ μ₀ y τ lam ≤ freeEnergy φ μ₀ y τ μ) ∧
+    (∀ (μStar : Θ → ℝ),
+      let rStar := mfPredict φ μStar - y
+      μStar = gibbsDist φ μ₀ τ rStar →
+      dualObj φ μ₀ y τ rStar = freeEnergy φ μ₀ y τ μStar ∧
+      (∀ μ : Θ → ℝ, IsProb μ →
+        freeEnergy φ μ₀ y τ μ - freeEnergy φ μ₀ y τ μStar =
+          (1 / 2 : ℝ) * sqNorm (mfPredict φ μ - mfPredict φ μStar) + τ * klDiv μ μStar ∧
+        freeEnergy φ μ₀ y τ μStar ≤ freeEnergy φ μ₀ y τ μ ∧
+        (freeEnergy φ μ₀ y τ μ = freeEnergy φ μ₀ y τ μStar ↔ μ = μStar)))
+
+theorem meanfield_birth_death_dissipation {Θ : Type*} [Fintype Θ] [Nonempty Θ] {d : ℕ}
+    (φ : Θ → Fin d → ℝ) (μ₀ : Θ → ℝ) (hμ₀_pos : ∀ θ, 0 < μ₀ θ)
+    (y : Fin d → ℝ) (τ : ℝ) (hτ : 0 < τ) :
+    (∀ (μ : ℝ → Θ → ℝ) (t : ℝ),
+      let g := fun θ => dotProduct (φ θ) (mfPredict φ (μ t) - y) + τ * Real.log (μ t θ / μ₀ θ)
+      let gbar := ∑ θ : Θ, μ t θ * g θ
+      (∀ θ, 0 < μ t θ) →
+      ∑ θ : Θ, μ t θ = 1 →
+      (∀ θ, HasDerivAt (fun s => μ s θ) (-(μ t θ * (g θ - gbar))) t) →
+      HasDerivAt (fun s => ∑ θ : Θ, μ s θ) 0 t ∧
+      HasDerivAt (fun s => freeEnergy φ μ₀ y τ (μ s))
+        (-∑ θ : Θ, μ t θ * (g θ - gbar) ^ 2) t ∧
+      -∑ θ : Θ, μ t θ * (g θ - gbar) ^ 2 ≤ 0) ∧
+    (∀ (μ : Θ → ℝ),
+      let g := fun θ => dotProduct (φ θ) (mfPredict φ μ - y) + τ * Real.log (μ θ / μ₀ θ)
+      let gbar := ∑ θ : Θ, μ θ * g θ
+      (∀ θ, 0 < μ θ) → ∑ θ : Θ, μ θ = 1 →
+      (∑ θ : Θ, μ θ * (g θ - gbar) ^ 2 = 0 ↔ μ = gibbsDist φ μ₀ τ (mfPredict φ μ - y)))
+
+theorem mckean_vlasov_finite_particle_and_kantorovich {Θ : Type*} [Fintype Θ] {d m : ℕ}
+    (φ : Θ → Fin d → ℝ) :
+    (∀ (ω : Fin m → Θ) (π : Equiv.Perm (Fin m)), mfEmpirical φ (ω ∘ π) = mfEmpirical φ ω) ∧
+    (0 < m → ∀ p : Θ → ℝ, ∑ θ : Θ, p θ = 1 →
+      ∑ ω : Fin m → Θ, (∏ k : Fin m, p (ω k)) *
+        sqNorm (mfEmpirical φ ω - mfPredict φ p) =
+        (1 / (m : ℝ)) * ((∑ θ : Θ, p θ * sqNorm (φ θ)) - sqNorm (mfPredict φ p))) ∧
+    (∀ (μ ν : Θ → ℝ) (γ : Θ → Θ → ℝ) (dist : Θ → Θ → ℝ) (L : ℝ),
+      (∀ a b, 0 ≤ γ a b) →
+      (∀ a, ∑ b : Θ, γ a b = μ a) →
+      (∀ b, ∑ a : Θ, γ a b = ν b) →
+      ∀ k : Fin d, (∀ a b, |φ a k - φ b k| ≤ L * dist a b) →
+        |(mfPredict φ μ - mfPredict φ ν) k| ≤ L * ∑ a : Θ, ∑ b : Θ, γ a b * dist a b) ∧
+    (0 < m → ∀ (r : ℝ),
+      (m : ℝ) * (-(1 / (m : ℝ)) * r) = -r ∧
+      (m : ℝ) * (-(1 / Real.sqrt (m : ℝ)) * r) / (m : ℝ) = -(r / Real.sqrt (m : ℝ)))
+
+theorem meanfield_entropic_m38_witness :
+    let φ : Fin 2 → Fin 1 → ℝ := fun θ _ => if θ = 0 then 1 else -1
+    let μ₀ : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+    let μStar : Fin 2 → ℝ := ![2 / 3, 1 / 3]
+    let y : Fin 1 → ℝ := ![1 / 2]
+    let τ : ℝ := 1 / (3 * Real.log 2)
+    let g := fun θ : Fin 2 => dotProduct (φ θ) (mfPredict φ μ₀ - y) + τ * Real.log (μ₀ θ / μ₀ θ)
+    let gbar := ∑ θ : Fin 2, μ₀ θ * g θ
+    (μStar = gibbsDist φ μ₀ τ (mfPredict φ μStar - y)) ∧
+    (dualObj φ μ₀ y τ (mfPredict φ μStar - y) = freeEnergy φ μ₀ y τ μStar) ∧
+    (freeEnergy φ μ₀ y τ μ₀ - freeEnergy φ μ₀ y τ μStar = 1 / 18 + τ * klDiv μ₀ μStar ∧
+     freeEnergy φ μ₀ y τ μStar < freeEnergy φ μ₀ y τ μ₀) ∧
+    (0 < ∑ θ : Fin 2, μ₀ θ * (g θ - gbar) ^ 2 ∧
+     0 < -(μ₀ 0 * (g 0 - gbar)) ∧ -(μ₀ 1 * (g 1 - gbar)) < 0) ∧
+    (∀ m : ℕ, 0 < m →
+      ∑ ω : Fin m → Fin 2, (∏ k : Fin m, μ₀ (ω k)) *
+        sqNorm (mfEmpirical φ ω - mfPredict φ μ₀) = 1 / (m : ℝ)) ∧
+    (100 * (-(1 / (100 : ℝ)) * 1) = (-1 : ℝ) ∧
+     100 * (-(1 / Real.sqrt 100) * 1) / 100 = (-1 / 10 : ℝ))
+
+```
 
 ### `D37` — D37 (`D-9` | Level-2 Frontier: Multi-Agent, Self-Play & Game-Theoretic Training Dynamics): — Bilinear Min-Max Games — Simultaneous-GDA Blowup, Continuous Hamiltonian Conservation, 
 *File*: `TheoryLab/NNSubRiemannian/D37BilinearMinMaxAndExtragradient.lean` (869 lines | 8 theorems, 11 lemmas, 8 defs)
@@ -454,79 +541,5 @@ theorem contrastive_etf_byol_d36_witness :
     2 * Matrix.trace ((P0ᵀ - 1) * (W0 * SigmaM * W0ᵀ)) = 3 / 2 ∧
     (2 * (P0 0 0 - 1) * SigmaM 0 0 * (W0 0 0) ^ 2 = 2) ∧
     (2 * (P0 1 1 - 1) * SigmaM 1 1 * (W0 1 1) ^ 2 = -(1 / 2))
-
-```
-
-### `O37` — O37 (`O-8` | Level-2 Frontier: RL Policy-Gradient, Trust-Region Monotonic Improvement & Reward Hacking): — Exact Performance-Difference Lemma, KL-Mirror Symmetric Ascent & Goodhart
-*File*: `TheoryLab/NNSubRiemannian/O37RLPolicyGradAndGoodhart.lean` (701 lines | 5 theorems, 3 lemmas, 6 defs)
-
-**Definitions**: `klDiv`, `expect`, `tiltedZ`, `tiltedPolicy`, `finiteValue`, `stateDist`
-
-```lean
-theorem performance_difference_lemma [Fintype S] [Fintype A]
-    (r : S → A → ℝ) (P : S → A → S → ℝ) (μ : S → ℝ) (_π π' : S → A → ℝ) (γ : ℝ)
-    (V d : S → ℝ)
-    (hπ'_sum : ∀ s, ∑ a : A, π' s a = 1)
-    (hocc : ∀ s', d s' = μ s' + γ * ∑ s : S, d s * ∑ a : A, π' s a * P s a s') :
-    let Q : S → A → ℝ := fun s a => r s a + γ * ∑ s' : S, P s a s' * V s'
-    let adv : S → A → ℝ := fun s a => Q s a - V s
-    let J' : ℝ := ∑ s : S, d s * ∑ a : A, π' s a * r s a
-    let J : ℝ := ∑ s : S, μ s * V s
-    J' - J = ∑ s : S, d s * ∑ a : A, π' s a * adv s a
-
-theorem finite_horizon_performance_difference [Fintype S] [Fintype A]
-    (r : S → A → ℝ) (P : S → A → S → ℝ) (μ : S → ℝ) (π π' : S → A → ℝ) (γ : ℝ)
-    (hπ'_sum : ∀ s, ∑ a : A, π' s a = 1) (T : ℕ) :
-    (∑ s : S, μ s * finiteValue r P π' γ T s) - (∑ s : S, μ s * finiteValue r P π γ T s) =
-      ∑ t ∈ Finset.range T, γ ^ t * ∑ s : S, stateDist μ P π' t s *
-        ∑ a : A, π' s a *
-          (r s a + γ * (∑ s' : S, P s a s' * finiteValue r P π γ (T - 1 - t) s') -
-            finiteValue r P π γ (T - t) s)
-
-theorem kl_mirror_policy_improvement [Fintype A] [Nonempty A]
-    (π r : A → ℝ) (hπ : ∀ a, 0 < π a) (hsum : ∑ a : A, π a = 1) {η : ℝ} (hη : 0 < η) :
-    let π' := tiltedPolicy π r η
-    let Z := tiltedZ π r η
-    (∀ a, 0 < π' a) ∧ (∑ a : A, π' a = 1) ∧
-    klDiv π' π = η * expect π' r - Real.log Z ∧
-    klDiv π π' = Real.log Z - η * expect π r ∧
-    klDiv π' π + klDiv π π' = η * (expect π' r - expect π r) ∧
-    expect π' r - expect π r = (1 / η) * (klDiv π' π + klDiv π π') ∧
-    expect π r ≤ expect π' r ∧
-    (expect π r < expect π' r ↔ ∃ a b : A, r a ≠ r b) ∧
-    (∀ q : A → ℝ, (∀ a, 0 ≤ q a) → (∑ a : A, q a = 1) →
-      expect q r - (1 / η) * klDiv q π = (1 / η) * Real.log Z - (1 / η) * klDiv q π' ∧
-      expect q r - (1 / η) * klDiv q π ≤ (1 / η) * Real.log Z ∧
-      (expect q r - (1 / η) * klDiv q π = (1 / η) * Real.log Z ↔ q = π'))
-
-theorem goodhart_reward_hacking_dichotomy [Fintype A] [Nonempty A]
-    (πRef rTrue rHat : A → ℝ) (hπ : ∀ a, 0 < πRef a) (hsum : ∑ a : A, πRef a = 1) :
-    let baseT := expect πRef rTrue
-    let baseH := expect πRef rHat
-    let cov := expect πRef (fun a => (rTrue a - baseT) * (rHat a - baseH))
-    HasDerivAt (fun u : ℝ => expect (tiltedPolicy πRef rHat u) rTrue) cov 0 ∧
-    (0 < cov → ∃ βStar > 0, ∀ β ≥ βStar,
-      baseT < expect (tiltedPolicy πRef rHat (1 / β)) rTrue) ∧
-    (∀ aHat : A, (∀ a : A, a ≠ aHat → rHat a < rHat aHat) →
-      Tendsto (fun β : ℝ => expect (tiltedPolicy πRef rHat (1 / β)) rTrue)
-        (nhdsWithin 0 (Set.Ioi 0)) (nhds (rTrue aHat)) ∧
-      (rTrue aHat < baseT → ∃ β0 > 0, ∀ β ∈ Set.Ioo 0 β0,
-        expect (tiltedPolicy πRef rHat (1 / β)) rTrue < baseT))
-
-theorem rl_goodhart_o37_witness :
-    let πRef : Fin 3 → ℝ := ![1 / 3, 1 / 3, 1 / 3]
-    let rTrue : Fin 3 → ℝ := ![3, 0, -1]
-    let rHat : Fin 3 → ℝ := ![2, -2, 3]
-    expect πRef rTrue = 2 / 3 ∧
-    expect πRef (fun a => (rTrue a - 2 / 3) * (rHat a - 1)) = 1 / 3 ∧
-    Tendsto (fun β : ℝ => expect (tiltedPolicy πRef rHat (1 / β)) rTrue)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds (-1)) ∧
-    2 / 3 < expect (tiltedPolicy πRef rHat (1 / 40)) rTrue ∧
-    expect (tiltedPolicy πRef rHat 2) rTrue < 2 / 3 ∧
-    (let π2 : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-     let r2 : Fin 2 → ℝ := ![0, 1]
-     let π2' := tiltedPolicy π2 r2 1
-     klDiv π2' π2 + klDiv π2 π2' = expect π2' r2 - 1 / 2 ∧
-     1 / 2 < expect π2' r2)
 
 ```

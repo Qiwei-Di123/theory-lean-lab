@@ -21,8 +21,8 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `622fb4c`, committed `2026-12-27 08:27:27 +0000`)
-- **Generated**: `2026-12-27 08:44 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `deab1a5`, committed `2026-12-27 08:44:08 +0000`)
+- **Generated**: `2026-12-27 08:48 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 184 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
 - **Scale**: `184` Lean files (`114,353` lines), **`1228`** public `theorem` declarations, **`407`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=38 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
@@ -144,7 +144,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | :--- | :---: | :--- | :---: | :--- |
 | **`A-6`** | `A` | Expressivity, Circuit Complexity & Formal-Language Separations | 🟡 PROTOTYPE | `A37` — permutation-invariant pooling transposition blindness, arbitrary bounded-logit `[c, c+B]` single-layer softmax self-attention `O(M e^B / T)` sensitivity dilution (sharp `2M/T` at `B=0`), constant-state linear/matrix recurrences for `ℤ₂` parity (exact `2` gap), `ℤ_k` modular counting, & non-Abelian `S₃` word problem (`3×3` matrix SSM, `[s₀₁, s₁₂]` vs `[s₁₂, s₀₁]`). Gap: multi-layer causal positional Transformers, unbounded/hard attention, Dyck/context-free languages, & finite-precision `TC⁰` lower bounds. |
 | **`A-7`** | `A` | Generative Model & Continuous-Time Flow Architectures | 🟡 PROTOTYPE | `A36` — exact CFM Pythagorean unbiasedness & gradient identity, Benamou-Brenier straight-line uniqueness in any complete real inner product space `E`, 1-step Reflow double-deficit contraction, & `L¹` vs `L²` separation. Gap: score-matching / Fokker-Planck SDE equivalence, continuity equation PDE, & non-smooth crossing ODE construction. |
-| **`A-8`** | `A` | Equivariant, Geometric, Graph & Multimodal Architectures | ⬜ OPEN | Group equivariance (`G`-CNN / `SE(3)` / permutation), GNN message-passing oversmoothing & WL expressivity, cross-modal contrastive / CLIP alignment geometry. |
+| **`A-8`** | `A` | Equivariant, Geometric, Graph & Multimodal Architectures | 🟡 PROTOTYPE | `A38` — exact DeepSets `S_n`-equivariance iff (`W = a I + b 1 1ᵀ`, `n² → 2` parameters, all `n ≥ 2`), finite-group Reynolds averaging projection & composition closure, doubly-stochastic GNN exponential consensus & Dirichlet-energy oversmoothing, 1-WL `C₆` vs `K₃ ⊔ K₃` depth-`L` impossibility vs `tr(A³) = 0` vs `12`, & CLIP normal-cone modality-gap shift invariance. Gap: continuous `SE(3)`/`SO(3)` spherical harmonics, higher-order `k`-WL hierarchy, & nonlinear graph attention dynamics. |
 | **`A-9`** | `A` | Test-Time Compute, Looped / Universal Transformers & Adaptive Depth | ⬜ OPEN | Weight-tied looped transformers, Deep Equilibrium Models (DEQ) fixed-point implicit differentiation, Chain-of-Thought scratchpad expressivity amplification. |
 | **`O-6`** | `O` | SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics | ⬜ OPEN | SGD as state-dependent anisotropic diffusion, Kramers escape from sharp vs. flat minima, non-Gibbs invariant measures, linear scaling rule breakdown. |
 | **`O-7`** | `O` | Second-Order, Natural Gradient, K-FAC & Spectral Preconditioning | 🟡 PROTOTYPE | `O38` — exact Fisher-Rao pullback SPD & inverse `J⁻¹ Gθ⁻¹ J⁻ᵀ`, contravariant natural-gradient transform & pushforward reparametrization invariance, exact 1-step `G`-quadratic solve, Gauss-Newton vs. full-Hessian decomposition & PSD gap (`r = 0` exactness, non-convex saddle witness), & exact K-FAC Kronecker inverse `(A ⊗ₖ B)⁻¹ = A⁻¹ ⊗ₖ B⁻¹`. Gap: empirical `E[aaᵀ ⊗ ggᵀ] - E[aaᵀ] ⊗ E[ggᵀ]` Kronecker error, full `C²` `fderiv` pullback chain rule, finite-step curvature drift, & Shampoo/SOAP spectral alignment. |
@@ -362,6 +362,91 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
 
+### `M38` — M38 (`M-8` | Level-2 Frontier: Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges): — Entropic Boltzmann-Gibbs Global Optimality, Fenchel-Rockafellar Strong Duality,
+*File*: `TheoryLab/NNSubRiemannian/M38MeanFieldEntropicAndMcKeanVlasov.lean` (768 lines | 5 theorems, 4 lemmas, 8 defs)
+
+```lean
+theorem klDiv_nonneg_and_eq_zero_iff {Θ : Type*} [Fintype Θ] {μ ν : Θ → ℝ}
+    (hμ : IsProb μ) (hν_pos : ∀ θ, 0 < ν θ) (hν_sum : ∑ θ : Θ, ν θ = 1) :
+    0 ≤ klDiv μ ν ∧ (klDiv μ ν = 0 ↔ μ = ν)
+
+theorem meanfield_entropic_gibbs_global_optimality {Θ : Type*} [Fintype Θ] [Nonempty Θ] {d : ℕ}
+    (φ : Θ → Fin d → ℝ) (μ₀ : Θ → ℝ) (hμ₀_pos : ∀ θ, 0 < μ₀ θ)
+    (y : Fin d → ℝ) (τ : ℝ) (hτ : 0 < τ) :
+    (∀ (μ : Θ → ℝ), (∀ θ, 0 ≤ μ θ) → ∑ θ : Θ, μ θ = 1 → ∀ lam : Fin d → ℝ,
+      freeEnergy φ μ₀ y τ μ - dualObj φ μ₀ y τ lam =
+        (1 / 2 : ℝ) * sqNorm ((mfPredict φ μ - y) - lam) +
+          τ * klDiv μ (gibbsDist φ μ₀ τ lam)) ∧
+    (∀ (μ : Θ → ℝ), IsProb μ → ∀ lam : Fin d → ℝ,
+      dualObj φ μ₀ y τ lam ≤ freeEnergy φ μ₀ y τ μ) ∧
+    (∀ (μStar : Θ → ℝ),
+      let rStar := mfPredict φ μStar - y
+      μStar = gibbsDist φ μ₀ τ rStar →
+      dualObj φ μ₀ y τ rStar = freeEnergy φ μ₀ y τ μStar ∧
+      (∀ μ : Θ → ℝ, IsProb μ →
+        freeEnergy φ μ₀ y τ μ - freeEnergy φ μ₀ y τ μStar =
+          (1 / 2 : ℝ) * sqNorm (mfPredict φ μ - mfPredict φ μStar) + τ * klDiv μ μStar ∧
+        freeEnergy φ μ₀ y τ μStar ≤ freeEnergy φ μ₀ y τ μ ∧
+        (freeEnergy φ μ₀ y τ μ = freeEnergy φ μ₀ y τ μStar ↔ μ = μStar)))
+
+theorem meanfield_birth_death_dissipation {Θ : Type*} [Fintype Θ] [Nonempty Θ] {d : ℕ}
+    (φ : Θ → Fin d → ℝ) (μ₀ : Θ → ℝ) (hμ₀_pos : ∀ θ, 0 < μ₀ θ)
+    (y : Fin d → ℝ) (τ : ℝ) (hτ : 0 < τ) :
+    (∀ (μ : ℝ → Θ → ℝ) (t : ℝ),
+      let g := fun θ => dotProduct (φ θ) (mfPredict φ (μ t) - y) + τ * Real.log (μ t θ / μ₀ θ)
+      let gbar := ∑ θ : Θ, μ t θ * g θ
+      (∀ θ, 0 < μ t θ) →
+      ∑ θ : Θ, μ t θ = 1 →
+      (∀ θ, HasDerivAt (fun s => μ s θ) (-(μ t θ * (g θ - gbar))) t) →
+      HasDerivAt (fun s => ∑ θ : Θ, μ s θ) 0 t ∧
+      HasDerivAt (fun s => freeEnergy φ μ₀ y τ (μ s))
+        (-∑ θ : Θ, μ t θ * (g θ - gbar) ^ 2) t ∧
+      -∑ θ : Θ, μ t θ * (g θ - gbar) ^ 2 ≤ 0) ∧
+    (∀ (μ : Θ → ℝ),
+      let g := fun θ => dotProduct (φ θ) (mfPredict φ μ - y) + τ * Real.log (μ θ / μ₀ θ)
+      let gbar := ∑ θ : Θ, μ θ * g θ
+      (∀ θ, 0 < μ θ) → ∑ θ : Θ, μ θ = 1 →
+      (∑ θ : Θ, μ θ * (g θ - gbar) ^ 2 = 0 ↔ μ = gibbsDist φ μ₀ τ (mfPredict φ μ - y)))
+
+theorem mckean_vlasov_finite_particle_and_kantorovich {Θ : Type*} [Fintype Θ] {d m : ℕ}
+    (φ : Θ → Fin d → ℝ) :
+    (∀ (ω : Fin m → Θ) (π : Equiv.Perm (Fin m)), mfEmpirical φ (ω ∘ π) = mfEmpirical φ ω) ∧
+    (0 < m → ∀ p : Θ → ℝ, ∑ θ : Θ, p θ = 1 →
+      ∑ ω : Fin m → Θ, (∏ k : Fin m, p (ω k)) *
+        sqNorm (mfEmpirical φ ω - mfPredict φ p) =
+        (1 / (m : ℝ)) * ((∑ θ : Θ, p θ * sqNorm (φ θ)) - sqNorm (mfPredict φ p))) ∧
+    (∀ (μ ν : Θ → ℝ) (γ : Θ → Θ → ℝ) (dist : Θ → Θ → ℝ) (L : ℝ),
+      (∀ a b, 0 ≤ γ a b) →
+      (∀ a, ∑ b : Θ, γ a b = μ a) →
+      (∀ b, ∑ a : Θ, γ a b = ν b) →
+      ∀ k : Fin d, (∀ a b, |φ a k - φ b k| ≤ L * dist a b) →
+        |(mfPredict φ μ - mfPredict φ ν) k| ≤ L * ∑ a : Θ, ∑ b : Θ, γ a b * dist a b) ∧
+    (0 < m → ∀ (r : ℝ),
+      (m : ℝ) * (-(1 / (m : ℝ)) * r) = -r ∧
+      (m : ℝ) * (-(1 / Real.sqrt (m : ℝ)) * r) / (m : ℝ) = -(r / Real.sqrt (m : ℝ)))
+
+theorem meanfield_entropic_m38_witness :
+    let φ : Fin 2 → Fin 1 → ℝ := fun θ _ => if θ = 0 then 1 else -1
+    let μ₀ : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+    let μStar : Fin 2 → ℝ := ![2 / 3, 1 / 3]
+    let y : Fin 1 → ℝ := ![1 / 2]
+    let τ : ℝ := 1 / (3 * Real.log 2)
+    let g := fun θ : Fin 2 => dotProduct (φ θ) (mfPredict φ μ₀ - y) + τ * Real.log (μ₀ θ / μ₀ θ)
+    let gbar := ∑ θ : Fin 2, μ₀ θ * g θ
+    (μStar = gibbsDist φ μ₀ τ (mfPredict φ μStar - y)) ∧
+    (dualObj φ μ₀ y τ (mfPredict φ μStar - y) = freeEnergy φ μ₀ y τ μStar) ∧
+    (freeEnergy φ μ₀ y τ μ₀ - freeEnergy φ μ₀ y τ μStar = 1 / 18 + τ * klDiv μ₀ μStar ∧
+     freeEnergy φ μ₀ y τ μStar < freeEnergy φ μ₀ y τ μ₀) ∧
+    (0 < ∑ θ : Fin 2, μ₀ θ * (g θ - gbar) ^ 2 ∧
+     0 < -(μ₀ 0 * (g 0 - gbar)) ∧ -(μ₀ 1 * (g 1 - gbar)) < 0) ∧
+    (∀ m : ℕ, 0 < m →
+      ∑ ω : Fin m → Fin 2, (∏ k : Fin m, μ₀ (ω k)) *
+        sqNorm (mfEmpirical φ ω - mfPredict φ μ₀) = 1 / (m : ℝ)) ∧
+    (100 * (-(1 / (100 : ℝ)) * 1) = (-1 : ℝ) ∧
+     100 * (-(1 / Real.sqrt 100) * 1) / 100 = (-1 / 10 : ℝ))
+
+```
+
 ### `D37` — D37 (`D-9` | Level-2 Frontier: Multi-Agent, Self-Play & Game-Theoretic Training Dynamics): — Bilinear Min-Max Games — Simultaneous-GDA Blowup, Continuous Hamiltonian Conservation, 
 *File*: `TheoryLab/NNSubRiemannian/D37BilinearMinMaxAndExtragradient.lean` (869 lines | 8 theorems, 11 lemmas, 8 defs)
 
@@ -496,72 +581,5 @@ theorem minmax_five_way_d37_witness :
      totalEnergy (egStep MP (1 / 4) (![1, -1], ![0, 0])) = (13 / 16 : ℝ) * 2 ∧
      totalEnergy (egStep MP (1 / 2) (![1, -1], ![0, 0])) = 2 ∧
      totalEnergy (egStep MP 1 (![1, -1], ![0, 0])) = 13 * 2)
-
-```
-
-### `O38` — O38 (`O-7` | Level-2 Frontier): Fisher-Rao Natural Gradient Invariance, Gauss-Newton vs. Hessian PSD Gap & K-FAC
-*File*: `TheoryLab/NNSubRiemannian/O38NaturalGradGaussNewtonAndKFAC.lean` (272 lines | 4 theorems, 0 lemmas, 3 defs)
-
-```lean
-theorem fisher_natural_gradient_reparam_invariance
-    {n : ℕ} (J Jinv Gθ GθInv : Matrix (Fin n) (Fin n) ℝ)
-    (hJL : Jinv * J = 1) (hJR : J * Jinv = 1)
-    (hGL : GθInv * Gθ = 1) (hGR : Gθ * GθInv = 1)
-    (hGsym : Gθᵀ = Gθ)
-    (hGpos : ∀ v : Fin n → ℝ, v ≠ 0 → 0 < dotProduct v (Gθ *ᵥ v)) :
-    let Gη := pullbackMetric J Gθ
-    let GηInv := Jinv * GθInv * Jinvᵀ
-    Gηᵀ = Gη ∧
-    (∀ v : Fin n → ℝ, v ≠ 0 → 0 < dotProduct v (Gη *ᵥ v)) ∧
-    GηInv * Gη = 1 ∧
-    Gη * GηInv = 1 ∧
-    (∀ gθ : Fin n → ℝ,
-      -(GηInv *ᵥ (Jᵀ *ᵥ gθ)) = Jinv *ᵥ (-(GθInv *ᵥ gθ)) ∧
-      J *ᵥ (-(GηInv *ᵥ (Jᵀ *ᵥ gθ))) = -(GθInv *ᵥ gθ)) ∧
-    (∀ (θ θStar : Fin n → ℝ),
-      θ - GθInv *ᵥ (Gθ *ᵥ (θ - θStar)) = θStar)
-
-theorem gauss_newton_vs_full_hessian_psd_gap
-    {k n : ℕ} (J : Matrix (Fin k) (Fin n) ℝ) (Hf : Matrix (Fin k) (Fin k) ℝ)
-    (r : Fin k → ℝ) (Hfk : Fin k → Matrix (Fin n) (Fin n) ℝ) :
-    let GN := gaussNewton J Hf
-    let R := resCurvature r Hfk
-    let H := GN + R
-    (∀ v : Fin n → ℝ,
-      dotProduct v (H *ᵥ v) = dotProduct (J *ᵥ v) (Hf *ᵥ (J *ᵥ v)) +
-        ∑ j : Fin k, r j * dotProduct v (Hfk j *ᵥ v)) ∧
-    ((∀ u : Fin k → ℝ, 0 ≤ dotProduct u (Hf *ᵥ u)) →
-      ∀ v : Fin n → ℝ, 0 ≤ dotProduct v (GN *ᵥ v)) ∧
-    (r = 0 → H = GN) ∧
-    (∀ v : Fin n → ℝ,
-      dotProduct (J *ᵥ v) (Hf *ᵥ (J *ᵥ v)) + ∑ j : Fin k, r j * dotProduct v (Hfk j *ᵥ v) < 0 →
-      dotProduct v (H *ᵥ v) < 0)
-
-theorem kfac_kronecker_inverse
-    {m n : ℕ} (A Ainv : Matrix (Fin m) (Fin m) ℝ) (B Binv : Matrix (Fin n) (Fin n) ℝ)
-    (hAL : Ainv * A = 1) (hAR : A * Ainv = 1)
-    (hBL : Binv * B = 1) (hBR : B * Binv = 1) :
-    (Ainv ⊗ₖ Binv) * (A ⊗ₖ B) = 1 ∧
-    (A ⊗ₖ B) * (Ainv ⊗ₖ Binv) = 1
-
-theorem natural_grad_kfac_o38_witness :
-    let J : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 1 / 2]
-    let Jinv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 2, 2]
-    let Gθ : Matrix (Fin 2) (Fin 2) ℝ := 1
-    let gθ : Fin 2 → ℝ := ![1, 1]
-    (J *ᵥ -((Jinv * Gθ * Jinvᵀ) *ᵥ (Jᵀ *ᵥ gθ)) = ![-1, -1] ∧
-     -(J *ᵥ (Jᵀ *ᵥ gθ)) = ![-4, -(1 / 4)]) ∧
-    (let Jf : Matrix (Fin 1) (Fin 2) ℝ := 0
-     let Hf : Matrix (Fin 1) (Fin 1) ℝ := 1
-     let r : Fin 1 → ℝ := ![-2]
-     let Hfk : Fin 1 → Matrix (Fin 2) (Fin 2) ℝ := fun _ => ![![0, 1], ![1, 0]]
-     let v : Fin 2 → ℝ := ![1, 1]
-     dotProduct v (gaussNewton Jf Hf *ᵥ v) = 0 ∧
-     dotProduct v ((gaussNewton Jf Hf + resCurvature r Hfk) *ᵥ v) = -4) ∧
-    (let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![10, 1]
-     let Ainv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 10, 1]
-     let B : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 10]
-     let Binv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 1 / 10]
-     (Ainv ⊗ₖ Binv) * (A ⊗ₖ B) = 1 ∧ (A ⊗ₖ B) * (Ainv ⊗ₖ Binv) = 1)
 
 ```
