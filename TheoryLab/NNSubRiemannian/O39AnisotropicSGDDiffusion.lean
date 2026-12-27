@@ -85,25 +85,25 @@ def IsSPDMat {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   Mᵀ = M ∧ ∀ v : Fin n → ℝ, v ≠ 0 → 0 < dotProduct v (M *ᵥ v)
 
 /-- One-step discrete quadratic-SGD covariance (Lyapunov) map `C ↦ (I - η H) C (I - η H) + η² Σ`. -/
-def discreteLyapStep {n : ℕ} (H Σ : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
+def discreteLyapStep {n : ℕ} (H SigmaM : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
     (C : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
-  (1 - η • H) * C * (1 - η • H) + η ^ 2 • Σ
+  (1 - η • H) * C * (1 - η • H) + η ^ 2 • SigmaM
 
 /-- Multi-step discrete quadratic-SGD covariance sequence starting from `C₀`. -/
-def discreteLyapSeq {n : ℕ} (H Σ : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
+def discreteLyapSeq {n : ℕ} (H SigmaM : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
     (C₀ : Matrix (Fin n) (Fin n) ℝ) : ℕ → Matrix (Fin n) (Fin n) ℝ
   | 0 => C₀
-  | t + 1 => discreteLyapStep H Σ η (discreteLyapSeq H Σ η C₀ t)
+  | t + 1 => discreteLyapStep H SigmaM η (discreteLyapSeq H SigmaM η C₀ t)
 
 /-- Stationary discrete Lyapunov fixed-point equation `(I - η H) C (I - η H) + η² Σ = C`. -/
-def IsDiscreteLyapSol {n : ℕ} (H Σ : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
+def IsDiscreteLyapSol {n : ℕ} (H SigmaM : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
     (C : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  discreteLyapStep H Σ η C = C
+  discreteLyapStep H SigmaM η C = C
 
 /-- Continuous-time Ornstein–Uhlenbeck Lyapunov equation `H C + C H = η Σ`. -/
-def IsContLyapSol {n : ℕ} (H Σ : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
+def IsContLyapSol {n : ℕ} (H SigmaM : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
     (C : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  H * C + C * H = η • Σ
+  H * C + C * H = η • SigmaM
 
 /-- Exact discrete-SGD diagonal eigenmode variance `η σ² / (λ (2 - η λ))`. -/
 noncomputable def discModeCov (η lam σSq : ℝ) : ℝ :=
@@ -119,13 +119,13 @@ noncomputable def contPairCov (η lamI lamJ σIJ : ℝ) : ℝ :=
 
 /-- Reconstructed discrete-SGD stationary covariance from an eigenbasis `(Q, lam)`. -/
 noncomputable def discreteCovFromBasis {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
-    (lam : Fin n → ℝ) (Σ : Matrix (Fin n) (Fin n) ℝ) (η : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
-  Q * Matrix.of (fun i j => discPairCov η (lam i) (lam j) ((Qᵀ * Σ * Q) i j)) * Qᵀ
+    (lam : Fin n → ℝ) (SigmaM : Matrix (Fin n) (Fin n) ℝ) (η : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  Q * Matrix.of (fun i j => discPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j)) * Qᵀ
 
 /-- Reconstructed continuous-OU stationary covariance from an eigenbasis `(Q, lam)`. -/
 noncomputable def contCovFromBasis {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
-    (lam : Fin n → ℝ) (Σ : Matrix (Fin n) (Fin n) ℝ) (η : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
-  Q * Matrix.of (fun i j => contPairCov η (lam i) (lam j) ((Qᵀ * Σ * Q) i j)) * Qᵀ
+    (lam : Fin n → ℝ) (SigmaM : Matrix (Fin n) (Fin n) ℝ) (η : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  Q * Matrix.of (fun i j => contPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j)) * Qᵀ
 
 /-- Unnormalized Gaussian density `exp(-½ θᵀ P θ)`. -/
 noncomputable def gaussianDensity {n : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
@@ -133,23 +133,23 @@ noncomputable def gaussianDensity {n : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
   Real.exp (-(1 / 2 : ℝ) * dotProduct θ (P *ᵥ θ))
 
 /-- Stationary Fokker–Planck PDE operator divided by `p(θ)` for `dθ = -H θ dt + √η Σ^{1/2} dW_t`. -/
-def fpResidual {n : ℕ} (H Σ P : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
+def fpResidual {n : ℕ} (H SigmaM P : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
     (θ : Fin n → ℝ) : ℝ :=
   H.trace - dotProduct θ ((P * H) *ᵥ θ) +
-    (η / 2) * (-(Σ * P).trace + dotProduct θ ((P * Σ * P) *ᵥ θ))
+    (η / 2) * (-(SigmaM * P).trace + dotProduct θ ((P * SigmaM * P) *ᵥ θ))
 
 /-- Ao / Onsager non-equilibrium current matrix `S = (η / 2) Σ - H C`. -/
-def fpSkewCurrent {n : ℕ} (H Σ C : Matrix (Fin n) (Fin n) ℝ) (η : ℝ) :
+def fpSkewCurrent {n : ℕ} (H SigmaM C : Matrix (Fin n) (Fin n) ℝ) (η : ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
-  (η / 2) • Σ - H * C
+  (η / 2) • SigmaM - H * C
 
 /-- Stationary Fokker–Planck probability flux divided by `p(θ)`: `(-H + (η / 2) Σ P) θ`. -/
-def fpFlux {n : ℕ} (H Σ P : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
+def fpFlux {n : ℕ} (H SigmaM P : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
     (θ : Fin n → ℝ) : Fin n → ℝ :=
-  (-H + (η / 2) • (Σ * P)) *ᵥ θ
+  (-H + (η / 2) • (SigmaM * P)) *ᵥ θ
 
 /-- Expected quadratic excess loss `𝔼[½ θᵀ H θ] = ½ tr(H C)`. -/
-def expectedExcessLoss {n : ℕ} (H C : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
+noncomputable def expectedExcessLoss {n : ℕ} (H C : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   (1 / 2 : ℝ) * (H * C).trace
 
 /-- Orthogonal eigenbasis data `Qᵀ Q = 1`, `Q Qᵀ = 1`, `H = Q diag(lam) Qᵀ`. -/
@@ -181,27 +181,20 @@ private lemma dotProduct_mulVec_adj {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
-private lemma conj_diagonal_mul_conj_diagonal {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
+private lemma conj_diagonal_mul_conj_diagonal {n : ℕ} (_Q : Matrix (Fin n) (Fin n) ℝ)
     (d : Fin n → ℝ) (M : Matrix (Fin n) (Fin n) ℝ) :
     (Matrix.diagonal d * M * Matrix.diagonal d) =
       Matrix.of (fun i j => d i * d j * M i j) := by
   ext i j
-  simp only [Matrix.of_apply, Matrix.mul_apply, Matrix.diagonal_apply]
-  rw [Finset.sum_eq_single j]
-  · simp only [↓reduceIte]
-    rw [Finset.sum_eq_single i]
-    · simp only [↓reduceIte]; ring
-    · intro k _ hk; simp [Ne.symm hk]
-    · intro h; exact (h (Finset.mem_univ i)).elim
-  · intro k _ hk; simp [hk]
-  · intro h; exact (h (Finset.mem_univ j)).elim
+  simp only [Matrix.of_apply, Matrix.mul_diagonal, Matrix.diagonal_mul]
+  ring
 
-private lemma conj_discreteLyapStep {n : ℕ} {H Q Σ C : Matrix (Fin n) (Fin n) ℝ}
+private lemma conj_discreteLyapStep {n : ℕ} {H Q SigmaM C : Matrix (Fin n) (Fin n) ℝ}
     {lam : Fin n → ℝ} {η : ℝ} (hEig : IsOrthEigen H Q lam) :
-    Qᵀ * discreteLyapStep H Σ η C * Q =
+    Qᵀ * discreteLyapStep H SigmaM η C * Q =
       Matrix.of (fun i j =>
         (1 - η * lam i) * (1 - η * lam j) * (Qᵀ * C * Q) i j +
-          η ^ 2 * (Qᵀ * Σ * Q) i j) := by
+          η ^ 2 * (Qᵀ * SigmaM * Q) i j) := by
   rcases hEig with ⟨hQTQ, hQQT, hH⟩
   have hA : Qᵀ * (1 - η • H) * Q = Matrix.diagonal (fun i => 1 - η * lam i) := by
     rw [hH]
@@ -255,16 +248,11 @@ private lemma conj_contLyap {n : ℕ} {H Q C : Matrix (Fin n) (Fin n) ℝ}
       _ = (Qᵀ * C * Q) * Matrix.diagonal lam := by rw [hD]
   rw [Matrix.mul_add, Matrix.add_mul, h1, h2]
   ext i j
-  simp only [Matrix.add_apply, Matrix.of_apply, Matrix.mul_apply, Matrix.diagonal_apply]
-  rw [Finset.sum_eq_single i, Finset.sum_eq_single j]
-  · simp only [↓reduceIte]; ring
-  · intro k _ hk; simp [hk]
-  · intro h; exact (h (Finset.mem_univ j)).elim
-  · intro k _ hk; simp [Ne.symm hk]
-  · intro h; exact (h (Finset.mem_univ i)).elim
+  simp only [Matrix.add_apply, Matrix.of_apply, Matrix.diagonal_mul, Matrix.mul_diagonal]
+  ring
 
 private lemma conj_inv {n : ℕ} {Q M : Matrix (Fin n) (Fin n) ℝ}
-    (hQTQ : Qᵀ * Q = 1) (hQQT : Q * Qᵀ = 1) :
+    (hQTQ : Qᵀ * Q = 1) (_hQQT : Q * Qᵀ = 1) :
     Qᵀ * (Q * M * Qᵀ) * Q = M := by
   calc
     Qᵀ * (Q * M * Qᵀ) * Q = (Qᵀ * Q) * M * (Qᵀ * Q) := by simp only [Matrix.mul_assoc]
@@ -272,10 +260,12 @@ private lemma conj_inv {n : ℕ} {Q M : Matrix (Fin n) (Fin n) ℝ}
 
 private lemma unconj_inj {n : ℕ} {Q A B : Matrix (Fin n) (Fin n) ℝ}
     (hQQT : Q * Qᵀ = 1) (h : Qᵀ * A * Q = Qᵀ * B * Q) : A = B := by
-  have := congrArg (fun M => Q * M * Qᵀ) h
-  simpa only [Matrix.mul_assoc, hQQT, Matrix.one_mul, Matrix.mul_one,
-    show Q * (Qᵀ * A * Q) * Qᵀ = (Q * Qᵀ) * A * (Q * Qᵀ) by simp only [Matrix.mul_assoc],
-    show Q * (Qᵀ * B * Q) * Qᵀ = (Q * Qᵀ) * B * (Q * Qᵀ) by simp only [Matrix.mul_assoc]] using this
+  calc
+    A = (Q * Qᵀ) * A * (Q * Qᵀ) := by rw [hQQT, Matrix.one_mul, Matrix.mul_one]
+    _ = Q * (Qᵀ * A * Q) * Qᵀ := by simp only [Matrix.mul_assoc]
+    _ = Q * (Qᵀ * B * Q) * Qᵀ := by rw [h]
+    _ = (Q * Qᵀ) * B * (Q * Qᵀ) := by simp only [Matrix.mul_assoc]
+    _ = B := by rw [hQQT, Matrix.one_mul, Matrix.mul_one]
 
 private lemma conj_symm {n : ℕ} {Q M : Matrix (Fin n) (Fin n) ℝ} (hM : Mᵀ = M) :
     (Qᵀ * M * Q)ᵀ = Qᵀ * M * Q := by
@@ -287,14 +277,14 @@ private lemma isSymm_of_conj_symm {n : ℕ} {Q M : Matrix (Fin n) (Fin n) ℝ}
     simpa only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc] using h
   exact unconj_inj hQQT h1
 
-private lemma isPSD_discreteLyapStep {n : ℕ} {H Σ C : Matrix (Fin n) (Fin n) ℝ} {η : ℝ}
-    (hH : Hᵀ = H) (hΣ : IsPSDMat Σ) (hC : IsPSDMat C) :
-    IsPSDMat (discreteLyapStep H Σ η C) := by
+private lemma isPSD_discreteLyapStep {n : ℕ} {H SigmaM C : Matrix (Fin n) (Fin n) ℝ} {η : ℝ}
+    (hH : Hᵀ = H) (hSigmaM : IsPSDMat SigmaM) (hC : IsPSDMat C) :
+    IsPSDMat (discreteLyapStep H SigmaM η C) := by
   let A := 1 - η • H
   have hAT : Aᵀ = A := by simp [A, hH]
   refine ⟨?_, fun v => ?_⟩
   · unfold discreteLyapStep
-    simp only [Matrix.transpose_add, Matrix.transpose_mul, Matrix.transpose_smul, hΣ.1, hC.1,
+    simp only [Matrix.transpose_add, Matrix.transpose_mul, Matrix.transpose_smul, hSigmaM.1, hC.1,
       show (1 - η • H)ᵀ = 1 - η • H from hAT, Matrix.mul_assoc]
   · unfold discreteLyapStep
     rw [Matrix.add_mulVec, dotProduct_add, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
@@ -308,32 +298,32 @@ private lemma isPSD_discreteLyapStep {n : ℕ} {H Σ C : Matrix (Fin n) (Fin n) 
                 rw [dotProduct_mulVec_adj, Matrix.transpose_transpose]
         _ = dotProduct (A *ᵥ v) (C *ᵥ (A *ᵥ v)) := by rw [hAT]
     rw [h1]
-    exact add_nonneg (hC.2 (A *ᵥ v)) (mul_nonneg (sq_nonneg η) (hΣ.2 v))
+    exact add_nonneg (hC.2 (A *ᵥ v)) (mul_nonneg (sq_nonneg η) (hSigmaM.2 v))
 
-private lemma isPSD_discreteLyapSeq_zero {n : ℕ} {H Σ : Matrix (Fin n) (Fin n) ℝ} {η : ℝ}
-    (hH : Hᵀ = H) (hΣ : IsPSDMat Σ) :
-    ∀ t : ℕ, IsPSDMat (discreteLyapSeq H Σ η 0 t)
+private lemma isPSD_discreteLyapSeq_zero {n : ℕ} {H SigmaM : Matrix (Fin n) (Fin n) ℝ} {η : ℝ}
+    (hH : Hᵀ = H) (hSigmaM : IsPSDMat SigmaM) :
+    ∀ t : ℕ, IsPSDMat (discreteLyapSeq H SigmaM η 0 t)
   | 0 => ⟨by simp, fun v => by simp⟩
-  | t + 1 => isPSD_discreteLyapStep hH hΣ (isPSD_discreteLyapSeq_zero hH hΣ t)
+  | t + 1 => isPSD_discreteLyapStep hH hSigmaM (isPSD_discreteLyapSeq_zero hH hSigmaM t)
 
-private lemma isSPD_discreteCovFromBasis {n : ℕ} {H Q Σ : Matrix (Fin n) (Fin n) ℝ}
-    {lam : Fin n → ℝ} {η : ℝ} (hEig : IsOrthEigen H Q lam) (hΣ : IsSPDMat Σ)
+private lemma isSPD_discreteCovFromBasis {n : ℕ} {H Q SigmaM : Matrix (Fin n) (Fin n) ℝ}
+    {lam : Fin n → ℝ} {η : ℝ} (hEig : IsOrthEigen H Q lam) (hSigmaM : IsSPDMat SigmaM)
     (hη : 0 < η) (hpos : ∀ i, 0 < lam i) (hstab : ∀ i, η * lam i < 2) :
-    IsSPDMat (discreteCovFromBasis Q lam Σ η) := by
+    IsSPDMat (discreteCovFromBasis Q lam SigmaM η) := by
   rcases hEig with ⟨hQTQ, hQQT, hH⟩
-  let C := discreteCovFromBasis Q lam Σ η
+  let C := discreteCovFromBasis Q lam SigmaM η
   have hC_conj : Qᵀ * C * Q =
-      Matrix.of (fun i j => discPairCov η (lam i) (lam j) ((Qᵀ * Σ * Q) i j)) :=
+      Matrix.of (fun i j => discPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j)) :=
     conj_inv hQTQ hQQT
   have hC_sym : Cᵀ = C := by
     refine isSymm_of_conj_symm hQQT ?_
     rw [hC_conj]; ext i j
     simp only [Matrix.transpose_apply, Matrix.of_apply, discPairCov]
-    have hΣ_sym : (Qᵀ * Σ * Q) j i = (Qᵀ * Σ * Q) i j := by
-      have := congrFun (congrFun (conj_symm (Q := Q) hΣ.1) i) j
+    have hSigmaM_sym : (Qᵀ * SigmaM * Q) j i = (Qᵀ * SigmaM * Q) i j := by
+      have := congrFun (congrFun (conj_symm (Q := Q) hSigmaM.1) i) j
       simpa [Matrix.transpose_apply] using this
-    rw [hΣ_sym]; ring
-  have hC_step : IsDiscreteLyapSol H Σ η C := by
+    rw [hSigmaM_sym]; ring
+  have hC_step : IsDiscreteLyapSol H SigmaM η C := by
     refine unconj_inj hQQT ?_
     rw [conj_discreteLyapStep ⟨hQTQ, hQQT, hH⟩, hC_conj]
     ext i j
@@ -346,27 +336,27 @@ private lemma isSPD_discreteCovFromBasis {n : ℕ} {H Q Σ : Matrix (Fin n) (Fin
     rw [hH]; simp only [Matrix.transpose_mul, Matrix.transpose_transpose,
       Matrix.diagonal_transpose, Matrix.mul_assoc]
   -- Compare `C` with `η² • Σ`: `C = A C A + η² Σ`, and `A C A` is PSD (limit of `discreteLyapSeq 0`)!
-  have hΣ_psd : IsPSDMat Σ :=
-    ⟨hΣ.1, fun v => if hv : v = 0 then by simp [hv] else (hΣ.2 v hv).le⟩
+  have hSigmaM_psd : IsPSDMat SigmaM :=
+    ⟨hSigmaM.1, fun v => if hv : v = 0 then by simp [hv] else (hSigmaM.2 v hv).le⟩
   have hC_psd : IsPSDMat C := by
     refine ⟨hC_sym, fun v => ?_⟩
     have hlim_seq : ∀ i j,
-        Filter.Tendsto (fun t => discreteLyapSeq H Σ η 0 t i j) atTop (nhds (C i j)) := by
+        Filter.Tendsto (fun t => discreteLyapSeq H SigmaM η 0 t i j) atTop (nhds (C i j)) := by
       have hconj_err : ∀ t i j,
-          (Qᵀ * (discreteLyapSeq H Σ η 0 t - C) * Q) i j =
+          (Qᵀ * (discreteLyapSeq H SigmaM η 0 t - C) * Q) i j =
             ((1 - η * lam i) * (1 - η * lam j)) ^ t * (Qᵀ * (0 - C) * Q) i j := by
         intro t
         induction t with
         | zero => intro i j; simp [discreteLyapSeq]
         | succ t ih =>
           intro i j
-          have hsub : discreteLyapSeq H Σ η 0 (t + 1) - C =
-              discreteLyapStep H Σ η (discreteLyapSeq H Σ η 0 t) - discreteLyapStep H Σ η C := by
+          have hsub : discreteLyapSeq H SigmaM η 0 (t + 1) - C =
+              discreteLyapStep H SigmaM η (discreteLyapSeq H SigmaM η 0 t) - discreteLyapStep H SigmaM η C := by
             rw [discreteLyapSeq, hC_step]
-          have hdiff : Qᵀ * (discreteLyapSeq H Σ η 0 (t + 1) - C) * Q =
+          have hdiff : Qᵀ * (discreteLyapSeq H SigmaM η 0 (t + 1) - C) * Q =
               Matrix.of (fun a b =>
                 (1 - η * lam a) * (1 - η * lam b) *
-                  (Qᵀ * (discreteLyapSeq H Σ η 0 t - C) * Q) a b) := by
+                  (Qᵀ * (discreteLyapSeq H SigmaM η 0 t - C) * Q) a b) := by
             rw [hsub, Matrix.mul_sub, Matrix.sub_mul,
               conj_discreteLyapStep ⟨hQTQ, hQQT, hH⟩, conj_discreteLyapStep ⟨hQTQ, hQQT, hH⟩]
             ext a b
@@ -375,21 +365,21 @@ private lemma isSPD_discreteCovFromBasis {n : ℕ} {H Q Σ : Matrix (Fin n) (Fin
           rw [hdiff, Matrix.of_apply, ih i j, pow_succ']
           ring
       intro i j
-      have hre : ∀ t, discreteLyapSeq H Σ η 0 t i j =
-          C i j + (Q * (Qᵀ * (discreteLyapSeq H Σ η 0 t - C) * Q) * Qᵀ) i j := by
+      have hre : ∀ t, discreteLyapSeq H SigmaM η 0 t i j =
+          C i j + (Q * (Qᵀ * (discreteLyapSeq H SigmaM η 0 t - C) * Q) * Qᵀ) i j := by
         intro t
-        have h1 : Q * (Qᵀ * (discreteLyapSeq H Σ η 0 t - C) * Q) * Qᵀ =
-            discreteLyapSeq H Σ η 0 t - C := by
+        have h1 : Q * (Qᵀ * (discreteLyapSeq H SigmaM η 0 t - C) * Q) * Qᵀ =
+            discreteLyapSeq H SigmaM η 0 t - C := by
           calc
-            Q * (Qᵀ * (discreteLyapSeq H Σ η 0 t - C) * Q) * Qᵀ
-                = (Q * Qᵀ) * (discreteLyapSeq H Σ η 0 t - C) * (Q * Qᵀ) := by
+            Q * (Qᵀ * (discreteLyapSeq H SigmaM η 0 t - C) * Q) * Qᵀ
+                = (Q * Qᵀ) * (discreteLyapSeq H SigmaM η 0 t - C) * (Q * Qᵀ) := by
                     simp only [Matrix.mul_assoc]
-            _ = discreteLyapSeq H Σ η 0 t - C := by rw [hQQT, Matrix.one_mul, Matrix.mul_one]
+            _ = discreteLyapSeq H SigmaM η 0 t - C := by rw [hQQT, Matrix.one_mul, Matrix.mul_one]
         rw [h1, Matrix.sub_apply]; ring
       simp_rw [hre]
       have hzero : Filter.Tendsto
-          (fun t => (Q * (Qᵀ * (discreteLyapSeq H Σ η 0 t - C) * Q) * Qᵀ) i j) atTop (nhds 0) := by
-        have hsum : ∀ t, (Q * (Qᵀ * (discreteLyapSeq H Σ η 0 t - C) * Q) * Qᵀ) i j =
+          (fun t => (Q * (Qᵀ * (discreteLyapSeq H SigmaM η 0 t - C) * Q) * Qᵀ) i j) atTop (nhds 0) := by
+        have hsum : ∀ t, (Q * (Qᵀ * (discreteLyapSeq H SigmaM η 0 t - C) * Q) * Qᵀ) i j =
             ∑ a : Fin n, ∑ b : Fin n,
               Q i a * ((1 - η * lam a) * (1 - η * lam b)) ^ t *
                 (Qᵀ * (0 - C) * Q) a b * Q j b := by
@@ -414,18 +404,18 @@ private lemma isSPD_discreteCovFromBasis {n : ℕ} {H Q Σ : Matrix (Fin n) (Fin
           tendsto_finset_sum Finset.univ fun b _ => hpair a b
       simpa using (tendsto_const_nhds (x := C i j)).add hzero
     have hquad_lim : Filter.Tendsto
-        (fun t => dotProduct v (discreteLyapSeq H Σ η 0 t *ᵥ v)) atTop
+        (fun t => dotProduct v (discreteLyapSeq H SigmaM η 0 t *ᵥ v)) atTop
         (nhds (dotProduct v (C *ᵥ v))) := by
       simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
       refine tendsto_finset_sum Finset.univ fun i _ =>
         tendsto_finset_sum Finset.univ fun j _ => ?_
       exact ((hlim_seq i j).const_mul (v i)).mul_const (v j)
-    exact ge_of_tendsto hquad_lim (Eventually.of_forall fun t => (isPSD_discreteLyapSeq_zero hH_sym hΣ_psd t).2 v)
+    exact ge_of_tendsto hquad_lim (Eventually.of_forall fun t => (isPSD_discreteLyapSeq_zero hH_sym hSigmaM_psd t).2 v)
   refine ⟨hC_sym, fun v hv => ?_⟩
   let A := 1 - η • H
   have hAT : Aᵀ = A := by simp [A, hH_sym]
   have heq : dotProduct v (C *ᵥ v) =
-      dotProduct (A *ᵥ v) (C *ᵥ (A *ᵥ v)) + η ^ 2 * dotProduct v (Σ *ᵥ v) := by
+      dotProduct (A *ᵥ v) (C *ᵥ (A *ᵥ v)) + η ^ 2 * dotProduct v (SigmaM *ᵥ v) := by
     conv_lhs => rw [← hC_step]
     unfold discreteLyapStep
     rw [Matrix.add_mulVec, dotProduct_add, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
@@ -439,7 +429,7 @@ private lemma isSPD_discreteCovFromBasis {n : ℕ} {H Q Σ : Matrix (Fin n) (Fin
       _ = dotProduct (A *ᵥ v) (C *ᵥ (A *ᵥ v)) := by rw [hAT]
   rw [heq]
   have h1 : 0 ≤ dotProduct (A *ᵥ v) (C *ᵥ (A *ᵥ v)) := hC_psd.2 (A *ᵥ v)
-  have h2 : 0 < η ^ 2 * dotProduct v (Σ *ᵥ v) := mul_pos (sq_pos_of_ne_zero hη.ne') (hΣ.2 v hv)
+  have h2 : 0 < η ^ 2 * dotProduct v (SigmaM *ᵥ v) := mul_pos (sq_pos_of_ne_zero hη.ne') (hSigmaM.2 v hv)
   linarith
 
 private lemma isOrthEigen_of_isSymm {n : ℕ} {H : Matrix (Fin n) (Fin n) ℝ} (hH : Hᵀ = H) :
@@ -469,34 +459,34 @@ for any Hessian `H` with orthogonal eigenbasis `(Q, lam)` satisfying `0 < lam i`
 (d) exact multi-step eigenbasis error contraction & entrywise convergence `C_t → C_∞` from any `C₀`;
 (e) PSD preservation (`IsPSDMat Σ → IsPSDMat C_∞`) and SPD preservation (`IsSPDMat Σ → IsSPDMat C_∞`). -/
 theorem discrete_sgd_lyapunov_exact_and_convergence {n : ℕ}
-    (H Q Σ : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (η : ℝ)
-    (hEig : IsOrthEigen H Q lam) (hΣ : IsSymmMat Σ) (hη : 0 < η)
+    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (η : ℝ)
+    (hEig : IsOrthEigen H Q lam) (hSigmaM : IsSymmMat SigmaM) (hη : 0 < η)
     (hpos : ∀ i, 0 < lam i) (hstab : ∀ i, η * lam i < 2) :
-    let Cinf := discreteCovFromBasis Q lam Σ η
+    let Cinf := discreteCovFromBasis Q lam SigmaM η
     IsSymmMat Cinf ∧
-    IsDiscreteLyapSol H Σ η Cinf ∧
-    (∀ C, IsDiscreteLyapSol H Σ η C → C = Cinf) ∧
-    (∀ i, (Qᵀ * Cinf * Q) i i = discModeCov η (lam i) ((Qᵀ * Σ * Q) i i)) ∧
+    IsDiscreteLyapSol H SigmaM η Cinf ∧
+    (∀ C, IsDiscreteLyapSol H SigmaM η C → C = Cinf) ∧
+    (∀ i, (Qᵀ * Cinf * Q) i i = discModeCov η (lam i) ((Qᵀ * SigmaM * Q) i i)) ∧
     (∀ C₀ t i j,
-      (Qᵀ * (discreteLyapSeq H Σ η C₀ t - Cinf) * Q) i j =
+      (Qᵀ * (discreteLyapSeq H SigmaM η C₀ t - Cinf) * Q) i j =
         ((1 - η * lam i) * (1 - η * lam j)) ^ t * (Qᵀ * (C₀ - Cinf) * Q) i j) ∧
-    (∀ C₀ i j, Filter.Tendsto (fun t => discreteLyapSeq H Σ η C₀ t i j) atTop (nhds (Cinf i j))) ∧
-    (IsPSDMat Σ → IsPSDMat Cinf) ∧
-    (IsSPDMat Σ → IsSPDMat Cinf) := by
+    (∀ C₀ i j, Filter.Tendsto (fun t => discreteLyapSeq H SigmaM η C₀ t i j) atTop (nhds (Cinf i j))) ∧
+    (IsPSDMat SigmaM → IsPSDMat Cinf) ∧
+    (IsSPDMat SigmaM → IsSPDMat Cinf) := by
   intro Cinf
   have ⟨hQTQ, hQQT, hH⟩ := hEig
   have hC_conj : Qᵀ * Cinf * Q =
-      Matrix.of (fun i j => discPairCov η (lam i) (lam j) ((Qᵀ * Σ * Q) i j)) :=
+      Matrix.of (fun i j => discPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j)) :=
     conj_inv hQTQ hQQT
   have hsym : IsSymmMat Cinf := by
     refine isSymm_of_conj_symm hQQT ?_
     rw [hC_conj]; ext i j
     simp only [Matrix.transpose_apply, Matrix.of_apply, discPairCov]
-    have hΣ_sym : (Qᵀ * Σ * Q) j i = (Qᵀ * Σ * Q) i j := by
-      have := congrFun (congrFun (conj_symm (Q := Q) hΣ) i) j
+    have hSigmaM_sym : (Qᵀ * SigmaM * Q) j i = (Qᵀ * SigmaM * Q) i j := by
+      have := congrFun (congrFun (conj_symm (Q := Q) hSigmaM) i) j
       simpa [Matrix.transpose_apply] using this
-    rw [hΣ_sym]; ring
-  have hsol : IsDiscreteLyapSol H Σ η Cinf := by
+    rw [hSigmaM_sym]; ring
+  have hsol : IsDiscreteLyapSol H SigmaM η Cinf := by
     refine unconj_inj hQQT ?_
     rw [conj_discreteLyapStep ⟨hQTQ, hQQT, hH⟩, hC_conj]
     ext i j
@@ -505,7 +495,7 @@ theorem discrete_sgd_lyapunov_exact_and_convergence {n : ℕ}
       (disc_den_pos hη (hpos i) (hstab i) (hpos j) (hstab j)).ne'
     field_simp [hd]
     ring
-  have huniq : ∀ C, IsDiscreteLyapSol H Σ η C → C = Cinf := by
+  have huniq : ∀ C, IsDiscreteLyapSol H SigmaM η C → C = Cinf := by
     intro C hC
     refine unconj_inj hQQT ?_
     rw [hC_conj]
@@ -516,32 +506,32 @@ theorem discrete_sgd_lyapunov_exact_and_convergence {n : ℕ}
     have hd : lam i + lam j - η * lam i * lam j ≠ 0 :=
       (disc_den_pos hη (hpos i) (hstab i) (hpos j) (hstab j)).ne'
     have hlin : η * (lam i + lam j - η * lam i * lam j) * (Qᵀ * C * Q) i j =
-        η ^ 2 * (Qᵀ * Σ * Q) i j := by linarith
+        η ^ 2 * (Qᵀ * SigmaM * Q) i j := by linarith
     have hlin2 : (lam i + lam j - η * lam i * lam j) * (Qᵀ * C * Q) i j =
-        η * (Qᵀ * Σ * Q) i j := by
+        η * (Qᵀ * SigmaM * Q) i j := by
       have : η * ((lam i + lam j - η * lam i * lam j) * (Qᵀ * C * Q) i j) =
-          η * (η * (Qᵀ * Σ * Q) i j) := by linarith
+          η * (η * (Qᵀ * SigmaM * Q) i j) := by linarith
       exact mul_left_cancel₀ hη.ne' this
     exact (eq_div_iff hd).mpr (by linarith)
-  have hdiag : ∀ i, (Qᵀ * Cinf * Q) i i = discModeCov η (lam i) ((Qᵀ * Σ * Q) i i) := by
+  have hdiag : ∀ i, (Qᵀ * Cinf * Q) i i = discModeCov η (lam i) ((Qᵀ * SigmaM * Q) i i) := by
     intro i
     rw [hC_conj, Matrix.of_apply, discPairCov, discModeCov]
     congr 1; ring
   have herr : ∀ C₀ t i j,
-      (Qᵀ * (discreteLyapSeq H Σ η C₀ t - Cinf) * Q) i j =
+      (Qᵀ * (discreteLyapSeq H SigmaM η C₀ t - Cinf) * Q) i j =
         ((1 - η * lam i) * (1 - η * lam j)) ^ t * (Qᵀ * (C₀ - Cinf) * Q) i j := by
     intro C₀ t
     induction t with
     | zero => intro i j; simp [discreteLyapSeq]
     | succ t ih =>
       intro i j
-      have hsub : discreteLyapSeq H Σ η C₀ (t + 1) - Cinf =
-          discreteLyapStep H Σ η (discreteLyapSeq H Σ η C₀ t) - discreteLyapStep H Σ η Cinf := by
+      have hsub : discreteLyapSeq H SigmaM η C₀ (t + 1) - Cinf =
+          discreteLyapStep H SigmaM η (discreteLyapSeq H SigmaM η C₀ t) - discreteLyapStep H SigmaM η Cinf := by
         rw [discreteLyapSeq, hsol]
-      have hdiff : Qᵀ * (discreteLyapSeq H Σ η C₀ (t + 1) - Cinf) * Q =
+      have hdiff : Qᵀ * (discreteLyapSeq H SigmaM η C₀ (t + 1) - Cinf) * Q =
           Matrix.of (fun a b =>
             (1 - η * lam a) * (1 - η * lam b) *
-              (Qᵀ * (discreteLyapSeq H Σ η C₀ t - Cinf) * Q) a b) := by
+              (Qᵀ * (discreteLyapSeq H SigmaM η C₀ t - Cinf) * Q) a b) := by
         rw [hsub, Matrix.mul_sub, Matrix.sub_mul,
           conj_discreteLyapStep ⟨hQTQ, hQQT, hH⟩, conj_discreteLyapStep ⟨hQTQ, hQQT, hH⟩]
         ext a b
@@ -550,23 +540,23 @@ theorem discrete_sgd_lyapunov_exact_and_convergence {n : ℕ}
       rw [hdiff, Matrix.of_apply, ih i j, pow_succ']
       ring
   have hconv : ∀ C₀ i j,
-      Filter.Tendsto (fun t => discreteLyapSeq H Σ η C₀ t i j) atTop (nhds (Cinf i j)) := by
+      Filter.Tendsto (fun t => discreteLyapSeq H SigmaM η C₀ t i j) atTop (nhds (Cinf i j)) := by
     intro C₀ i j
-    have hre : ∀ t, discreteLyapSeq H Σ η C₀ t i j =
-        Cinf i j + (Q * (Qᵀ * (discreteLyapSeq H Σ η C₀ t - Cinf) * Q) * Qᵀ) i j := by
+    have hre : ∀ t, discreteLyapSeq H SigmaM η C₀ t i j =
+        Cinf i j + (Q * (Qᵀ * (discreteLyapSeq H SigmaM η C₀ t - Cinf) * Q) * Qᵀ) i j := by
       intro t
-      have h1 : Q * (Qᵀ * (discreteLyapSeq H Σ η C₀ t - Cinf) * Q) * Qᵀ =
-          discreteLyapSeq H Σ η C₀ t - Cinf := by
+      have h1 : Q * (Qᵀ * (discreteLyapSeq H SigmaM η C₀ t - Cinf) * Q) * Qᵀ =
+          discreteLyapSeq H SigmaM η C₀ t - Cinf := by
         calc
-          Q * (Qᵀ * (discreteLyapSeq H Σ η C₀ t - Cinf) * Q) * Qᵀ
-              = (Q * Qᵀ) * (discreteLyapSeq H Σ η C₀ t - Cinf) * (Q * Qᵀ) := by
+          Q * (Qᵀ * (discreteLyapSeq H SigmaM η C₀ t - Cinf) * Q) * Qᵀ
+              = (Q * Qᵀ) * (discreteLyapSeq H SigmaM η C₀ t - Cinf) * (Q * Qᵀ) := by
                   simp only [Matrix.mul_assoc]
-          _ = discreteLyapSeq H Σ η C₀ t - Cinf := by rw [hQQT, Matrix.one_mul, Matrix.mul_one]
+          _ = discreteLyapSeq H SigmaM η C₀ t - Cinf := by rw [hQQT, Matrix.one_mul, Matrix.mul_one]
       rw [h1, Matrix.sub_apply]; ring
     simp_rw [hre]
     have hzero : Filter.Tendsto
-        (fun t => (Q * (Qᵀ * (discreteLyapSeq H Σ η C₀ t - Cinf) * Q) * Qᵀ) i j) atTop (nhds 0) := by
-      have hsum : ∀ t, (Q * (Qᵀ * (discreteLyapSeq H Σ η C₀ t - Cinf) * Q) * Qᵀ) i j =
+        (fun t => (Q * (Qᵀ * (discreteLyapSeq H SigmaM η C₀ t - Cinf) * Q) * Qᵀ) i j) atTop (nhds 0) := by
+      have hsum : ∀ t, (Q * (Qᵀ * (discreteLyapSeq H SigmaM η C₀ t - Cinf) * Q) * Qᵀ) i j =
           ∑ a : Fin n, ∑ b : Fin n,
             Q i a * ((1 - η * lam a) * (1 - η * lam b)) ^ t *
               (Qᵀ * (C₀ - Cinf) * Q) a b * Q j b := by
@@ -593,29 +583,29 @@ theorem discrete_sgd_lyapunov_exact_and_convergence {n : ℕ}
   have hH_sym : Hᵀ = H := by
     rw [hH]; simp only [Matrix.transpose_mul, Matrix.transpose_transpose,
       Matrix.diagonal_transpose, Matrix.mul_assoc]
-  have hpsd : IsPSDMat Σ → IsPSDMat Cinf := by
-    intro hΣ_psd
+  have hpsd : IsPSDMat SigmaM → IsPSDMat Cinf := by
+    intro hSigmaM_psd
     refine ⟨hsym, fun v => ?_⟩
     have hquad_lim : Filter.Tendsto
-        (fun t => dotProduct v (discreteLyapSeq H Σ η 0 t *ᵥ v)) atTop
+        (fun t => dotProduct v (discreteLyapSeq H SigmaM η 0 t *ᵥ v)) atTop
         (nhds (dotProduct v (Cinf *ᵥ v))) := by
       simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
       refine tendsto_finset_sum Finset.univ fun i _ =>
         tendsto_finset_sum Finset.univ fun j _ => ?_
       exact ((hconv 0 i j).const_mul (v i)).mul_const (v j)
     exact ge_of_tendsto hquad_lim (Eventually.of_forall fun t =>
-      (isPSD_discreteLyapSeq_zero hH_sym hΣ_psd t).2 v)
-  have hspd : IsSPDMat Σ → IsSPDMat Cinf :=
-    fun hΣ_spd => isSPD_discreteCovFromBasis ⟨hQTQ, hQQT, hH⟩ hΣ_spd hη hpos hstab
+      (isPSD_discreteLyapSeq_zero hH_sym hSigmaM_psd t).2 v)
+  have hspd : IsSPDMat SigmaM → IsSPDMat Cinf :=
+    fun hSigmaM_spd => isSPD_discreteCovFromBasis ⟨hQTQ, hQQT, hH⟩ hSigmaM_spd hη hpos hstab
   exact ⟨hsym, hsol, huniq, hdiag, herr, hconv, hpsd, hspd⟩
 
 /-- Basis-free existence and uniqueness of the discrete-SGD stationary covariance via Mathlib's
 spectral theorem: holds for ANY symmetric SPD `H` satisfying `∀ v ≠ 0, vᵀ H v < (2 / η) ‖v‖²`. -/
 theorem exists_unique_discrete_sgd_stationary_cov {n : ℕ}
-    (H Σ : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
+    (H SigmaM : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
     (hH_spd : IsSPDMat H) (hH_upper : ∀ v : Fin n → ℝ, v ≠ 0 → η * dotProduct v (H *ᵥ v) < 2 * dotProduct v v)
-    (hΣ : IsPSDMat Σ) (hη : 0 < η) :
-    ∃! C : Matrix (Fin n) (Fin n) ℝ, IsDiscreteLyapSol H Σ η C ∧ IsPSDMat C := by
+    (hSigmaM : IsPSDMat SigmaM) (hη : 0 < η) :
+    ∃! C : Matrix (Fin n) (Fin n) ℝ, IsDiscreteLyapSol H SigmaM η C ∧ IsPSDMat C := by
   rcases isOrthEigen_of_isSymm hH_spd.1 with ⟨Q, lam, hEig⟩
   have hpos : ∀ i, 0 < lam i := by
     intro i
@@ -653,8 +643,8 @@ theorem exists_unique_discrete_sgd_stationary_cov {n : ℕ}
     have hu := hH_upper vi hvi_ne
     rw [hquad, hnorm, mul_one] at hu
     exact hu
-  have hT := discrete_sgd_lyapunov_exact_and_convergence H Q Σ lam η hEig hΣ.1 hη hpos hstab
-  refine ⟨discreteCovFromBasis Q lam Σ η, ⟨hT.2.1, hT.2.2.2.2.2.2.1 hΣ⟩, ?_⟩
+  have hT := discrete_sgd_lyapunov_exact_and_convergence H Q SigmaM lam η hEig hSigmaM.1 hη hpos hstab
+  refine ⟨discreteCovFromBasis Q lam SigmaM η, ⟨hT.2.1, hT.2.2.2.2.2.2.1 hSigmaM⟩, ?_⟩
   intro C hC
   exact hT.2.2.1 C hC.1
 
@@ -663,7 +653,7 @@ theorem exists_unique_discrete_sgd_stationary_cov {n : ℕ}
 /-- Exact calculus verification that the Gaussian density `p(θ) = exp(-½ θᵀ P θ)` satisfies the
 stationary Fokker–Planck PDE `∑_i ∂_i((H θ)_i p) + (η/2) ∑_{i,j} Σ_{ij} ∂_j ∂_i p = fpResidual * p`. -/
 theorem gaussian_fokker_planck_pde_identity {n : ℕ}
-    (H Σ P : Matrix (Fin n) (Fin n) ℝ) (η : ℝ) (hP : IsSymmMat P) (θ : Fin n → ℝ) :
+    (H SigmaM P : Matrix (Fin n) (Fin n) ℝ) (η : ℝ) (hP : IsSymmMat P) (θ : Fin n → ℝ) :
     let p := gaussianDensity P
     let e := fun (k : Fin n) (s : ℝ) => θ + s • Pi.single k 1
     let d1 := fun (k : Fin n) (x : Fin n → ℝ) => -(P *ᵥ x) k * p x
@@ -673,8 +663,8 @@ theorem gaussian_fokker_planck_pde_identity {n : ℕ}
     (∀ i j, HasDerivAt (fun s => d1 i (e j s))
       ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ) 0) ∧
     (∑ i : Fin n, (H i i - (H *ᵥ θ) i * (P *ᵥ θ) i) * p θ) +
-      (η / 2) * (∑ i : Fin n, ∑ j : Fin n, Σ i j * ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ)) =
-      fpResidual H Σ P η θ * p θ := by
+      (η / 2) * (∑ i : Fin n, ∑ j : Fin n, SigmaM i j * ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ)) =
+      fpResidual H SigmaM P η θ * p θ := by
   intro p e d1
   have hlin : ∀ (M : Matrix (Fin n) (Fin n) ℝ) (i k : Fin n),
       HasDerivAt (fun s => (M *ᵥ e k s) i) (M i k) 0 := by
@@ -733,10 +723,10 @@ theorem gaussian_fokker_planck_pde_identity {n : ℕ}
     convert hprod using 1
     dsimp only [d1, e]; simp; ring
   have hsum : (∑ i : Fin n, (H i i - (H *ᵥ θ) i * (P *ᵥ θ) i) * p θ) +
-      (η / 2) * (∑ i : Fin n, ∑ j : Fin n, Σ i j * ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ)) =
-      fpResidual H Σ P η θ * p θ := by
+      (η / 2) * (∑ i : Fin n, ∑ j : Fin n, SigmaM i j * ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ)) =
+      fpResidual H SigmaM P η θ * p θ := by
     have htrH : ∑ i : Fin n, H i i = H.trace := rfl
-    have htrSP : ∑ i : Fin n, ∑ j : Fin n, Σ i j * P i j = (Σ * P).trace := by
+    have htrSP : ∑ i : Fin n, ∑ j : Fin n, SigmaM i j * P i j = (SigmaM * P).trace := by
       simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
       refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
       have : P j i = P i j := by simpa [Matrix.transpose_apply] using congrFun (congrFun hP i) j
@@ -748,24 +738,24 @@ theorem gaussian_fokker_planck_pde_identity {n : ℕ}
         _ = dotProduct θ ((Pᵀ * H) *ᵥ θ) := by
           rw [dotProduct_mulVec_adj, Matrix.mulVec_mulVec]
         _ = dotProduct θ ((P * H) *ᵥ θ) := by rw [hP]
-    have hqPSP : ∑ i : Fin n, ∑ j : Fin n, Σ i j * ((P *ᵥ θ) i * (P *ᵥ θ) j) =
-        dotProduct θ ((P * Σ * P) *ᵥ θ) := by
+    have hqPSP : ∑ i : Fin n, ∑ j : Fin n, SigmaM i j * ((P *ᵥ θ) i * (P *ᵥ θ) j) =
+        dotProduct θ ((P * SigmaM * P) *ᵥ θ) := by
       calc
-        ∑ i : Fin n, ∑ j : Fin n, Σ i j * ((P *ᵥ θ) i * (P *ᵥ θ) j)
-            = dotProduct (P *ᵥ θ) (Σ *ᵥ (P *ᵥ θ)) := by
+        ∑ i : Fin n, ∑ j : Fin n, SigmaM i j * ((P *ᵥ θ) i * (P *ᵥ θ) j)
+            = dotProduct (P *ᵥ θ) (SigmaM *ᵥ (P *ᵥ θ)) := by
                 simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
                 refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-        _ = dotProduct θ ((Pᵀ * Σ * P) *ᵥ θ) := by
+        _ = dotProduct θ ((Pᵀ * SigmaM * P) *ᵥ θ) := by
                 rw [dotProduct_mulVec_adj, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
-        _ = dotProduct θ ((P * Σ * P) *ᵥ θ) := by rw [hP]
+        _ = dotProduct θ ((P * SigmaM * P) *ᵥ θ) := by rw [hP]
     have hs1 : ∑ i : Fin n, (H i i - (H *ᵥ θ) i * (P *ᵥ θ) i) * p θ =
         (H.trace - dotProduct θ ((P * H) *ᵥ θ)) * p θ := by
       rw [← Finset.sum_mul, Finset.sum_sub_distrib, htrH, hqHP]
-    have hs2 : ∑ i : Fin n, ∑ j : Fin n, Σ i j * ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ) =
-        (-(Σ * P).trace + dotProduct θ ((P * Σ * P) *ᵥ θ)) * p θ := by
+    have hs2 : ∑ i : Fin n, ∑ j : Fin n, SigmaM i j * ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ) =
+        (-(SigmaM * P).trace + dotProduct θ ((P * SigmaM * P) *ᵥ θ)) * p θ := by
       have hfactor : ∀ i j : Fin n,
-          Σ i j * ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ) =
-            (-(Σ i j * P i j) + Σ i j * ((P *ᵥ θ) i * (P *ᵥ θ) j)) * p θ := fun i j => by ring
+          SigmaM i j * ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ) =
+            (-(SigmaM i j * P i j) + SigmaM i j * ((P *ᵥ θ) i * (P *ᵥ θ) j)) * p θ := fun i j => by ring
       simp_rw [hfactor, ← Finset.sum_mul, Finset.sum_add_distrib, Finset.sum_neg_distrib,
         htrSP, hqPSP]
     rw [hs1, hs2]
@@ -776,45 +766,45 @@ theorem gaussian_fokker_planck_pde_identity {n : ℕ}
 /-- Continuous-time Ornstein–Uhlenbeck stationary covariance, `η → 0⁺` limit of discrete SGD,
 strict discrete excess factor, exact Fokker–Planck PDE `iff`, and Ao/Onsager detailed balance `iff`. -/
 theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
-    (H Q Σ : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (η : ℝ)
-    (hEig : IsOrthEigen H Q lam) (hΣ : IsSymmMat Σ) (hη : 0 < η)
+    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (η : ℝ)
+    (hEig : IsOrthEigen H Q lam) (hSigmaM : IsSymmMat SigmaM) (hη : 0 < η)
     (hpos : ∀ i, 0 < lam i) :
-    let Cou := contCovFromBasis Q lam Σ η
+    let Cou := contCovFromBasis Q lam SigmaM η
     IsSymmMat Cou ∧
-    IsContLyapSol H Σ η Cou ∧
-    (∀ C, IsContLyapSol H Σ η C → C = Cou) ∧
-    (∀ i j, Filter.Tendsto (fun step => step⁻¹ * discreteCovFromBasis Q lam Σ step i j)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds (contCovFromBasis Q lam Σ 1 i j))) ∧
+    IsContLyapSol H SigmaM η Cou ∧
+    (∀ C, IsContLyapSol H SigmaM η C → C = Cou) ∧
+    (∀ i j, Filter.Tendsto (fun step => step⁻¹ * discreteCovFromBasis Q lam SigmaM step i j)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (contCovFromBasis Q lam SigmaM 1 i j))) ∧
     (∀ i j, 0 < η * lam i → η * lam i < 2 → η * lam j < 2 →
-      discPairCov η (lam i) (lam j) ((Qᵀ * Σ * Q) i j) =
+      discPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) =
         ((lam i + lam j) / (lam i + lam j - η * lam i * lam j)) *
-          contPairCov η (lam i) (lam j) ((Qᵀ * Σ * Q) i j) ∧
-      (0 < (Qᵀ * Σ * Q) i j →
-        contPairCov η (lam i) (lam j) ((Qᵀ * Σ * Q) i j) <
-          discPairCov η (lam i) (lam j) ((Qᵀ * Σ * Q) i j))) ∧
+          contPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) ∧
+      (0 < (Qᵀ * SigmaM * Q) i j →
+        contPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) <
+          discPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j))) ∧
     (∀ C P, IsSymmMat C → IsSymmMat P → P * C = 1 → C * P = 1 →
-      ((∀ θ, fpResidual H Σ P η θ = 0) ↔ IsContLyapSol H Σ η C) ∧
-      (IsContLyapSol H Σ η C →
-        (fpSkewCurrent H Σ C η)ᵀ = -fpSkewCurrent H Σ C η ∧
-        (∀ θ, dotProduct (P *ᵥ θ) (fpFlux H Σ P η θ) = 0) ∧
-        (fpSkewCurrent H Σ C η = 0 ↔ H * Σ = Σ * H))) := by
+      ((∀ θ, fpResidual H SigmaM P η θ = 0) ↔ IsContLyapSol H SigmaM η C) ∧
+      (IsContLyapSol H SigmaM η C →
+        (fpSkewCurrent H SigmaM C η)ᵀ = -fpSkewCurrent H SigmaM C η ∧
+        (∀ θ, dotProduct (P *ᵥ θ) (fpFlux H SigmaM P η θ) = 0) ∧
+        (fpSkewCurrent H SigmaM C η = 0 ↔ H * SigmaM = SigmaM * H))) := by
   intro Cou
   have ⟨hQTQ, hQQT, hH⟩ := hEig
   have hH_sym : Hᵀ = H := by
     rw [hH]; simp only [Matrix.transpose_mul, Matrix.transpose_transpose,
       Matrix.diagonal_transpose, Matrix.mul_assoc]
   have hCou_conj : Qᵀ * Cou * Q =
-      Matrix.of (fun i j => contPairCov η (lam i) (lam j) ((Qᵀ * Σ * Q) i j)) :=
+      Matrix.of (fun i j => contPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j)) :=
     conj_inv hQTQ hQQT
   have hsym : IsSymmMat Cou := by
     refine isSymm_of_conj_symm hQQT ?_
     rw [hCou_conj]; ext i j
     simp only [Matrix.transpose_apply, Matrix.of_apply, contPairCov]
-    have hΣ_sym : (Qᵀ * Σ * Q) j i = (Qᵀ * Σ * Q) i j := by
-      have := congrFun (congrFun (conj_symm (Q := Q) hΣ) i) j
+    have hSigmaM_sym : (Qᵀ * SigmaM * Q) j i = (Qᵀ * SigmaM * Q) i j := by
+      have := congrFun (congrFun (conj_symm (Q := Q) hSigmaM) i) j
       simpa [Matrix.transpose_apply] using this
-    rw [hΣ_sym]; ring
-  have hsol : IsContLyapSol H Σ η Cou := by
+    rw [hSigmaM_sym]; ring
+  have hsol : IsContLyapSol H SigmaM η Cou := by
     refine unconj_inj hQQT ?_
     rw [conj_contLyap ⟨hQTQ, hQQT, hH⟩, hCou_conj]
     ext i j
@@ -822,7 +812,7 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
       smul_eq_mul]
     have hd : lam i + lam j ≠ 0 := (add_pos (hpos i) (hpos j)).ne'
     field_simp [hd]
-  have huniq : ∀ C, IsContLyapSol H Σ η C → C = Cou := by
+  have huniq : ∀ C, IsContLyapSol H SigmaM η C → C = Cou := by
     intro C hC
     refine unconj_inj hQQT ?_
     rw [hCou_conj]
@@ -834,34 +824,34 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
     have hd : lam i + lam j ≠ 0 := (add_pos (hpos i) (hpos j)).ne'
     exact (eq_div_iff hd).mpr (by linarith)
   have hlim : ∀ i j,
-      Filter.Tendsto (fun step => step⁻¹ * discreteCovFromBasis Q lam Σ step i j)
-        (nhdsWithin 0 (Set.Ioi 0)) (nhds (contCovFromBasis Q lam Σ 1 i j)) := by
+      Filter.Tendsto (fun step => step⁻¹ * discreteCovFromBasis Q lam SigmaM step i j)
+        (nhdsWithin 0 (Set.Ioi 0)) (nhds (contCovFromBasis Q lam SigmaM 1 i j)) := by
     intro i j
     have hsum_disc : ∀ step : ℝ, 0 < step →
-        step⁻¹ * discreteCovFromBasis Q lam Σ step i j =
+        step⁻¹ * discreteCovFromBasis Q lam SigmaM step i j =
           ∑ a : Fin n, ∑ b : Fin n,
-            Q i a * (((Qᵀ * Σ * Q) a b) / (lam a + lam b - step * lam a * lam b)) * Q j b := by
+            Q i a * (((Qᵀ * SigmaM * Q) a b) / (lam a + lam b - step * lam a * lam b)) * Q j b := by
       intro step hs
       unfold discreteCovFromBasis
       simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, discPairCov,
         Finset.sum_mul, Finset.mul_sum]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-      rw [show step * (Qᵀ * Σ * Q) a b / (lam a + lam b - step * lam a * lam b) =
-        step * ((Qᵀ * Σ * Q) a b / (lam a + lam b - step * lam a * lam b)) by ring]
+      rw [show step * (Qᵀ * SigmaM * Q) a b / (lam a + lam b - step * lam a * lam b) =
+        step * ((Qᵀ * SigmaM * Q) a b / (lam a + lam b - step * lam a * lam b)) by ring]
       field_simp [hs.ne']
-    have hsum_cont : contCovFromBasis Q lam Σ 1 i j =
+    have hsum_cont : contCovFromBasis Q lam SigmaM 1 i j =
         ∑ a : Fin n, ∑ b : Fin n,
-          Q i a * (((Qᵀ * Σ * Q) a b) / (lam a + lam b)) * Q j b := by
+          Q i a * (((Qᵀ * SigmaM * Q) a b) / (lam a + lam b)) * Q j b := by
       unfold contCovFromBasis
       simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, contPairCov,
         one_mul, Finset.sum_mul]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
     rw [hsum_cont]
-    have hev : (fun step => step⁻¹ * discreteCovFromBasis Q lam Σ step i j) =ᶠ[nhdsWithin 0 (Set.Ioi 0)]
+    have hev : (fun step => step⁻¹ * discreteCovFromBasis Q lam SigmaM step i j) =ᶠ[nhdsWithin 0 (Set.Ioi 0)]
         fun step => ∑ a : Fin n, ∑ b : Fin n,
-          Q i a * (((Qᵀ * Σ * Q) a b) / (lam a + lam b - step * lam a * lam b)) * Q j b :=
+          Q i a * (((Qᵀ * SigmaM * Q) a b) / (lam a + lam b - step * lam a * lam b)) * Q j b :=
       eventually_nhdsWithin_of_forall fun step hs => hsum_disc step hs
     refine Filter.Tendsto.congr' hev.symm ?_
     refine tendsto_finset_sum Finset.univ fun a _ =>
@@ -873,23 +863,23 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
     have hne : lam a + lam b ≠ 0 := (add_pos (hpos a) (hpos b)).ne'
     exact ((tendsto_const_nhds.div hden hne).const_mul (Q i a)).mul_const (Q j b)
   have hexcess : ∀ i j, 0 < η * lam i → η * lam i < 2 → η * lam j < 2 →
-      discPairCov η (lam i) (lam j) ((Qᵀ * Σ * Q) i j) =
+      discPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) =
         ((lam i + lam j) / (lam i + lam j - η * lam i * lam j)) *
-          contPairCov η (lam i) (lam j) ((Qᵀ * Σ * Q) i j) ∧
-      (0 < (Qᵀ * Σ * Q) i j →
-        contPairCov η (lam i) (lam j) ((Qᵀ * Σ * Q) i j) <
-          discPairCov η (lam i) (lam j) ((Qᵀ * Σ * Q) i j)) := by
+          contPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) ∧
+      (0 < (Qᵀ * SigmaM * Q) i j →
+        contPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) <
+          discPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j)) := by
     intro i j _ hi2 hj2
     have hden_cont : 0 < lam i + lam j := add_pos (hpos i) (hpos j)
     have hden_disc : 0 < lam i + lam j - η * lam i * lam j :=
       disc_den_pos hη (hpos i) hi2 (hpos j) hj2
-    have hfac_eq : discPairCov η (lam i) (lam j) ((Qᵀ * Σ * Q) i j) =
+    have hfac_eq : discPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) =
         ((lam i + lam j) / (lam i + lam j - η * lam i * lam j)) *
-          contPairCov η (lam i) (lam j) ((Qᵀ * Σ * Q) i j) := by
+          contPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) := by
       unfold discPairCov contPairCov
       field_simp [hden_cont.ne', hden_disc.ne']
     refine ⟨hfac_eq, fun hs_pos => ?_⟩
-    have hcont_pos : 0 < contPairCov η (lam i) (lam j) ((Qᵀ * Σ * Q) i j) :=
+    have hcont_pos : 0 < contPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) :=
       div_pos (mul_pos hη hs_pos) hden_cont
     have hfac_gt : 1 < (lam i + lam j) / (lam i + lam j - η * lam i * lam j) := by
       rw [one_lt_div hden_disc]
@@ -897,19 +887,19 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
       linarith
     rw [hfac_eq]; nlinarith
   have hfp_and_db : ∀ C P, IsSymmMat C → IsSymmMat P → P * C = 1 → C * P = 1 →
-      ((∀ θ, fpResidual H Σ P η θ = 0) ↔ IsContLyapSol H Σ η C) ∧
-      (IsContLyapSol H Σ η C →
-        (fpSkewCurrent H Σ C η)ᵀ = -fpSkewCurrent H Σ C η ∧
-        (∀ θ, dotProduct (P *ᵥ θ) (fpFlux H Σ P η θ) = 0) ∧
-        (fpSkewCurrent H Σ C η = 0 ↔ H * Σ = Σ * H)) := by
+      ((∀ θ, fpResidual H SigmaM P η θ = 0) ↔ IsContLyapSol H SigmaM η C) ∧
+      (IsContLyapSol H SigmaM η C →
+        (fpSkewCurrent H SigmaM C η)ᵀ = -fpSkewCurrent H SigmaM C η ∧
+        (∀ θ, dotProduct (P *ᵥ θ) (fpFlux H SigmaM P η θ) = 0) ∧
+        (fpSkewCurrent H SigmaM C η = 0 ↔ H * SigmaM = SigmaM * H)) := by
     intro C P hC_sym hP_sym hPC hCP
-    have hM_sym : (η • (P * Σ * P) - P * H - H * P)ᵀ = η • (P * Σ * P) - P * H - H * P := by
+    have hM_sym : (η • (P * SigmaM * P) - P * H - H * P)ᵀ = η • (P * SigmaM * P) - P * H - H * P := by
       simp only [Matrix.transpose_sub, Matrix.transpose_smul, Matrix.transpose_mul,
-        hP_sym, hΣ, hH_sym, Matrix.mul_assoc]
+        hP_sym, hSigmaM, hH_sym, Matrix.mul_assoc]
       abel
-    have hres_eq : ∀ θ, fpResidual H Σ P η θ =
-        (H.trace - (η / 2) * (Σ * P).trace) +
-          (1 / 2 : ℝ) * dotProduct θ ((η • (P * Σ * P) - P * H - H * P) *ᵥ θ) := by
+    have hres_eq : ∀ θ, fpResidual H SigmaM P η θ =
+        (H.trace - (η / 2) * (SigmaM * P).trace) +
+          (1 / 2 : ℝ) * dotProduct θ ((η • (P * SigmaM * P) - P * H - H * P) *ᵥ θ) := by
       intro θ
       unfold fpResidual
       have hHP : dotProduct θ ((H * P) *ᵥ θ) = dotProduct θ ((P * H) *ᵥ θ) := by
@@ -917,13 +907,13 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
       simp only [Matrix.sub_mulVec, Matrix.smul_mulVec, dotProduct_sub, dotProduct_smul,
         smul_eq_mul, hHP]
       ring
-    have hiff : (∀ θ, fpResidual H Σ P η θ = 0) ↔ IsContLyapSol H Σ η C := by
+    have hiff : (∀ θ, fpResidual H SigmaM P η θ = 0) ↔ IsContLyapSol H SigmaM η C := by
       constructor
       · intro hall
         have h0 := hall 0
         rw [hres_eq 0] at h0
-        have htr0 : H.trace - (η / 2) * (Σ * P).trace = 0 := by simpa using h0
-        let M := η • (P * Σ * P) - P * H - H * P
+        have htr0 : H.trace - (η / 2) * (SigmaM * P).trace = 0 := by simpa using h0
+        let M := η • (P * SigmaM * P) - P * H - H * P
         have hq0 : ∀ θ, dotProduct θ (M *ᵥ θ) = 0 := by
           intro θ
           have ht := hall θ
@@ -944,22 +934,22 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
           rw [hi, hj, h_ij, h_ji, hsym_ij] at hp
           linarith
         have hCMC : C * M * C = 0 := by rw [hM0, Matrix.mul_zero, Matrix.zero_mul]
-        have hcalc : C * M * C = η • Σ - H * C - C * H := by
+        have hcalc : C * M * C = η • SigmaM - H * C - C * H := by
           dsimp only [M]
           simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul]
           calc
-            η • (C * (P * Σ * P) * C) - C * (P * H) * C - C * (H * P) * C
-                = η • ((C * P) * Σ * (P * C)) - (C * P) * H * C - C * H * (P * C) := by
+            η • (C * (P * SigmaM * P) * C) - C * (P * H) * C - C * (H * P) * C
+                = η • ((C * P) * SigmaM * (P * C)) - (C * P) * H * C - C * H * (P * C) := by
                     simp only [Matrix.mul_assoc]
-            _ = η • Σ - H * C - C * H := by
+            _ = η • SigmaM - H * C - C * H := by
                     rw [hCP, hPC, Matrix.one_mul, Matrix.mul_one]
         rw [hcalc] at hCMC
         unfold IsContLyapSol
         exact (sub_eq_zero.mp (by rw [← hCMC]; abel)).symm
       · intro hLyap θ
         rw [hres_eq θ]
-        have htr : H.trace - (η / 2) * (Σ * P).trace = 0 := by
-          have hmul : H + C * H * P = η • (Σ * P) := by
+        have htr : H.trace - (η / 2) * (SigmaM * P).trace = 0 := by
+          have hmul : H + C * H * P = η • (SigmaM * P) := by
             have := congrArg (fun X => X * P) hLyap
             simp only [Matrix.add_mul, Matrix.mul_assoc, hCP, Matrix.mul_one, Matrix.smul_mul] at this
             exact this
@@ -968,7 +958,7 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
           have hcyc : (C * H * P).trace = H.trace := by
             rw [Matrix.trace_mul_comm (C * H) P, ← Matrix.mul_assoc, hPC, Matrix.one_mul]
           linarith
-        have hM0 : η • (P * Σ * P) - P * H - H * P = 0 := by
+        have hM0 : η • (P * SigmaM * P) - P * H - H * P = 0 := by
           have := congrArg (fun X => P * X * P) hLyap
           have hL : P * (H * C + C * H) * P = P * H + H * P := by
             simp only [Matrix.mul_add, Matrix.add_mul]
@@ -979,25 +969,25 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
           rw [hL, Matrix.mul_smul, Matrix.smul_mul] at this
           rw [← this]; abel
         rw [htr, hM0, Matrix.zero_mulVec, dotProduct_zero]; ring
-    have hdb : IsContLyapSol H Σ η C →
-        (fpSkewCurrent H Σ C η)ᵀ = -fpSkewCurrent H Σ C η ∧
-        (∀ θ, dotProduct (P *ᵥ θ) (fpFlux H Σ P η θ) = 0) ∧
-        (fpSkewCurrent H Σ C η = 0 ↔ H * Σ = Σ * H) := by
+    have hdb : IsContLyapSol H SigmaM η C →
+        (fpSkewCurrent H SigmaM C η)ᵀ = -fpSkewCurrent H SigmaM C η ∧
+        (∀ θ, dotProduct (P *ᵥ θ) (fpFlux H SigmaM P η θ) = 0) ∧
+        (fpSkewCurrent H SigmaM C η = 0 ↔ H * SigmaM = SigmaM * H) := by
       intro hLyap
-      let S := fpSkewCurrent H Σ C η
+      let S := fpSkewCurrent H SigmaM C η
       have hS_skew : Sᵀ = -S := by
         dsimp only [S, fpSkewCurrent]
         simp only [Matrix.transpose_sub, Matrix.transpose_smul, Matrix.transpose_mul,
-          hΣ, hC_sym, hH_sym]
-        have hsub : η • Σ = H * C + C * H := hLyap.symm
+          hSigmaM, hC_sym, hH_sym]
+        have hsub : η • SigmaM = H * C + C * H := hLyap.symm
         ext i j
         have hij := congrFun (congrFun hsub i) j
         simp only [Matrix.smul_apply, smul_eq_mul, Matrix.add_apply] at hij
         simp only [Matrix.sub_apply, Matrix.neg_apply, Matrix.smul_apply, smul_eq_mul]
         linarith
-      have horth : ∀ θ, dotProduct (P *ᵥ θ) (fpFlux H Σ P η θ) = 0 := by
+      have horth : ∀ θ, dotProduct (P *ᵥ θ) (fpFlux H SigmaM P η θ) = 0 := by
         intro θ
-        have hfl : fpFlux H Σ P η θ = S *ᵥ (P *ᵥ θ) := by
+        have hfl : fpFlux H SigmaM P η θ = S *ᵥ (P *ᵥ θ) := by
           unfold fpFlux S fpSkewCurrent
           rw [Matrix.mulVec_mulVec]
           congr 1
@@ -1014,7 +1004,7 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
             _ = -dotProduct (P *ᵥ θ) (S *ᵥ (P *ᵥ θ)) := by
                 rw [Matrix.neg_mulVec, dotProduct_neg]
         linarith
-      have hcomm : S = 0 ↔ H * Σ = Σ * H := by
+      have hcomm : S = 0 ↔ H * SigmaM = SigmaM * H := by
         have hH_inv : ∃ Hinv : Matrix (Fin n) (Fin n) ℝ, Hinv * H = 1 ∧ H * Hinv = 1 := by
           let Hinv := Q * Matrix.diagonal (fun i => (lam i)⁻¹) * Qᵀ
           refine ⟨Hinv, ?_, ?_⟩
@@ -1041,27 +1031,27 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
         rcases hH_inv with ⟨Hinv, hinvL, hinvR⟩
         constructor
         · intro hS0
-          have hHC : H * C = (η / 2) • Σ := (sub_eq_zero.mp hS0).symm
-          have hCH : C * H = (η / 2) • Σ := by
+          have hHC : H * C = (η / 2) • SigmaM := (sub_eq_zero.mp hS0).symm
+          have hCH : C * H = (η / 2) • SigmaM := by
             have := congrArg Matrix.transpose hHC
-            simpa only [Matrix.transpose_mul, Matrix.transpose_smul, hC_sym, hH_sym, hΣ] using this
-          have h1 : H * (C * H) = H * ((η / 2) • Σ) := congrArg (H * ·) hCH
-          have h2 : (H * C) * H = ((η / 2) • Σ) * H := congrArg (· * H) hHC
+            simpa only [Matrix.transpose_mul, Matrix.transpose_smul, hC_sym, hH_sym, hSigmaM] using this
+          have h1 : H * (C * H) = H * ((η / 2) • SigmaM) := congrArg (H * ·) hCH
+          have h2 : (H * C) * H = ((η / 2) • SigmaM) * H := congrArg (· * H) hHC
           rw [Matrix.mul_assoc, h2, Matrix.mul_smul, Matrix.smul_mul] at h1
-          have : (η / 2) • (H * Σ) = (η / 2) • (Σ * H) := h1.symm
+          have : (η / 2) • (H * SigmaM) = (η / 2) • (SigmaM * H) := h1.symm
           exact smul_right_injective (Matrix (Fin n) (Fin n) ℝ) (by linarith : η / 2 ≠ 0) this
-        · intro hHΣ
-          let Ccand := (η / 2) • (Hinv * Σ)
-          have hcand_sol : IsContLyapSol H Σ η Ccand := by
+        · intro hHSigmaM
+          let Ccand := (η / 2) • (Hinv * SigmaM)
+          have hcand_sol : IsContLyapSol H SigmaM η Ccand := by
             unfold IsContLyapSol Ccand
             simp only [Matrix.mul_smul, Matrix.smul_mul]
-            have h1 : H * (Hinv * Σ) = Σ := by rw [← Matrix.mul_assoc, hinvR, Matrix.one_mul]
-            have h2 : Hinv * Σ * H = Σ := by
-              rw [Matrix.mul_assoc, ← hHΣ, ← Matrix.mul_assoc, hinvL, Matrix.one_mul]
+            have h1 : H * (Hinv * SigmaM) = SigmaM := by rw [← Matrix.mul_assoc, hinvR, Matrix.one_mul]
+            have h2 : Hinv * SigmaM * H = SigmaM := by
+              rw [Matrix.mul_assoc, ← hHSigmaM, ← Matrix.mul_assoc, hinvL, Matrix.one_mul]
             rw [h1, h2, ← add_smul]
             congr 1; ring
           have hC_eq : C = Ccand := (huniq C hLyap).trans (huniq Ccand hcand_sol).symm
-          rw [show S = (η / 2) • Σ - H * C from rfl, hC_eq]
+          rw [show S = (η / 2) • SigmaM - H * C from rfl, hC_eq]
           dsimp only [Ccand]
           rw [Matrix.mul_smul, ← Matrix.mul_assoc, hinvR, Matrix.one_mul, sub_self]
       exact ⟨hS_skew, horth, hcomm⟩
@@ -1074,7 +1064,7 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
 Hessian/Fisher-proportional SGD noise (`Σ = c • H`), and finite-step discrete-SGD equipartition
 breaking (which holds **even for isotropic noise** `Σ = σSq • 1`). -/
 theorem non_gibbs_effective_temperature_and_fisher_noise {n : ℕ}
-    (H Q Σ : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (η σSq c : ℝ)
+    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (η σSq c : ℝ)
     (hEig : IsOrthEigen H Q lam) (hη : 0 < η) (hpos : ∀ i, 0 < lam i) :
     -- (a) Isotropic noise Σ = σSq • 1 gives true Gibbs OU with constant effective temp and zero flux
     (let Cgibbs := contCovFromBasis Q lam (σSq • 1) η
@@ -1083,9 +1073,9 @@ theorem non_gibbs_effective_temperature_and_fisher_noise {n : ℕ}
      fpSkewCurrent H (σSq • 1) Cgibbs η = 0) ∧
     -- (b) General OU equipartition iff constant diagonal noise variance
     (∀ i j,
-      lam i * (Qᵀ * contCovFromBasis Q lam Σ η * Q) i i =
-        lam j * (Qᵀ * contCovFromBasis Q lam Σ η * Q) j j ↔
-      (Qᵀ * Σ * Q) i i = (Qᵀ * Σ * Q) j j) ∧
+      lam i * (Qᵀ * contCovFromBasis Q lam SigmaM η * Q) i i =
+        lam j * (Qᵀ * contCovFromBasis Q lam SigmaM η * Q) j j ↔
+      (Qᵀ * SigmaM * Q) i i = (Qᵀ * SigmaM * Q) j j) ∧
     -- (c) Discrete SGD with isotropic noise breaks equipartition iff λ_i ≠ λ_j
     (0 < σSq → ∀ i j, η * lam i < 2 → η * lam j < 2 →
       (lam i * discModeCov η (lam i) σSq = lam j * discModeCov η (lam j) σSq ↔
@@ -1153,15 +1143,15 @@ theorem non_gibbs_effective_temperature_and_fisher_noise {n : ℕ}
       exact hzero
   · -- (b) General OU equipartition iff
     intro i j
-    have hconj : Qᵀ * contCovFromBasis Q lam Σ η * Q =
-        Matrix.of (fun a b => contPairCov η (lam a) (lam b) ((Qᵀ * Σ * Q) a b)) :=
+    have hconj : Qᵀ * contCovFromBasis Q lam SigmaM η * Q =
+        Matrix.of (fun a b => contPairCov η (lam a) (lam b) ((Qᵀ * SigmaM * Q) a b)) :=
       conj_inv hQTQ hQQT
     rw [hconj, Matrix.of_apply, Matrix.of_apply, contPairCov, contPairCov]
     have hli : lam i ≠ 0 := (hpos i).ne'
     have hlj : lam j ≠ 0 := (hpos j).ne'
-    have hlhs : lam i * (η * (Qᵀ * Σ * Q) i i / (lam i + lam i)) = η / 2 * (Qᵀ * Σ * Q) i i := by
+    have hlhs : lam i * (η * (Qᵀ * SigmaM * Q) i i / (lam i + lam i)) = η / 2 * (Qᵀ * SigmaM * Q) i i := by
       field_simp [hli]; ring
-    have hrhs : lam j * (η * (Qᵀ * Σ * Q) j j / (lam j + lam j)) = η / 2 * (Qᵀ * Σ * Q) j j := by
+    have hrhs : lam j * (η * (Qᵀ * SigmaM * Q) j j / (lam j + lam j)) = η / 2 * (Qᵀ * SigmaM * Q) j j := by
       field_simp [hlj]; ring
     rw [hlhs, hrhs]
     exact ⟨fun h => mul_left_cancel₀ (by linarith : η / 2 ≠ 0) h, fun h => by rw [h]⟩
@@ -1219,25 +1209,25 @@ theorem non_gibbs_effective_temperature_and_fisher_noise {n : ℕ}
 /-- Exact comparison of continuous OU invariance vs finite-step discrete-SGD breakdown under
 the linear scaling rule `η(B) = κ * B`, `Σ(B) = B⁻¹ • Σ`. -/
 theorem linear_scaling_rule_and_finite_batch_breakdown {n : ℕ}
-    (H Q Σ : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (κ : ℝ)
+    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (κ : ℝ)
     (hEig : IsOrthEigen H Q lam) (hκ : 0 < κ) (hpos : ∀ i, 0 < lam i) :
     -- (a) Continuous OU covariance is strictly invariant for ALL batch sizes B > 0
     (∀ B : ℝ, 0 < B →
-      contCovFromBasis Q lam (B⁻¹ • Σ) (κ * B) = contCovFromBasis Q lam Σ κ) ∧
+      contCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B) = contCovFromBasis Q lam SigmaM κ) ∧
     -- (b) Exact finite-batch discrete diagonal variance & expected excess loss formula
     (∀ B : ℝ, 0 < B → (∀ i, κ * B * lam i < 2) →
-      (∀ i, (Qᵀ * discreteCovFromBasis Q lam (B⁻¹ • Σ) (κ * B) * Q) i i =
-        κ * (Qᵀ * Σ * Q) i i / (lam i * (2 - κ * B * lam i))) ∧
-      expectedExcessLoss H (discreteCovFromBasis Q lam (B⁻¹ • Σ) (κ * B)) =
-        (1 / 2 : ℝ) * ∑ i : Fin n, κ * (Qᵀ * Σ * Q) i i / (2 - κ * B * lam i)) ∧
+      (∀ i, (Qᵀ * discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B) * Q) i i =
+        κ * (Qᵀ * SigmaM * Q) i i / (lam i * (2 - κ * B * lam i))) ∧
+      expectedExcessLoss H (discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B)) =
+        (1 / 2 : ℝ) * ∑ i : Fin n, κ * (Qᵀ * SigmaM * Q) i i / (2 - κ * B * lam i)) ∧
     -- (c) Strict monotonicity in B for fixed η/B = κ
-    (∀ i B₁ B₂, 0 < B₁ → B₁ < B₂ → κ * B₂ * lam i < 2 → 0 < (Qᵀ * Σ * Q) i i →
-      discModeCov (κ * B₁) (lam i) (B₁⁻¹ * (Qᵀ * Σ * Q) i i) <
-        discModeCov (κ * B₂) (lam i) (B₂⁻¹ * (Qᵀ * Σ * Q) i i)) ∧
+    (∀ i B₁ B₂, 0 < B₁ → B₁ < B₂ → κ * B₂ * lam i < 2 → 0 < (Qᵀ * SigmaM * Q) i i →
+      discModeCov (κ * B₁) (lam i) (B₁⁻¹ * (Qᵀ * SigmaM * Q) i i) <
+        discModeCov (κ * B₂) (lam i) (B₂⁻¹ * (Qᵀ * SigmaM * Q) i i)) ∧
     -- (d) Blowup to +∞ as B → B_crit⁻ = (2 / (κ λ_i))⁻ and instability for B ≥ B_crit
-    (∀ i, 0 < (Qᵀ * Σ * Q) i i →
+    (∀ i, 0 < (Qᵀ * SigmaM * Q) i i →
       Filter.Tendsto
-        (fun B : ℝ => discModeCov (κ * B) (lam i) (B⁻¹ * (Qᵀ * Σ * Q) i i))
+        (fun B : ℝ => discModeCov (κ * B) (lam i) (B⁻¹ * (Qᵀ * SigmaM * Q) i i))
         (nhdsWithin (2 / (κ * lam i)) (Set.Iio (2 / (κ * lam i)))) atTop ∧
       (∀ B : ℝ, 2 / (κ * lam i) ≤ B → 1 ≤ |1 - κ * B * lam i|)) := by
   have ⟨hQTQ, hQQT, hH⟩ := hEig
@@ -1251,9 +1241,9 @@ theorem linear_scaling_rule_and_finite_batch_breakdown {n : ℕ}
     field_simp [hB.ne']
   · -- (b) Exact finite-batch formula & excess loss
     intro B hB hstab
-    have hconj : Qᵀ * discreteCovFromBasis Q lam (B⁻¹ • Σ) (κ * B) * Q =
+    have hconj : Qᵀ * discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B) * Q =
         Matrix.of (fun i j =>
-          discPairCov (κ * B) (lam i) (lam j) (B⁻¹ * (Qᵀ * Σ * Q) i j)) := by
+          discPairCov (κ * B) (lam i) (lam j) (B⁻¹ * (Qᵀ * SigmaM * Q) i j)) := by
       unfold discreteCovFromBasis
       rw [conj_inv hQTQ hQQT]
       ext i j; simp [Matrix.mul_smul, Matrix.smul_mul]
@@ -1264,23 +1254,23 @@ theorem linear_scaling_rule_and_finite_batch_breakdown {n : ℕ}
       have hdi : 2 - κ * B * lam i ≠ 0 := by linarith [hstab i]
       field_simp [hB.ne', hli, hdi]; ring
     · unfold expectedExcessLoss
-      have htr : (H * discreteCovFromBasis Q lam (B⁻¹ • Σ) (κ * B)).trace =
-          (Qᵀ * (H * discreteCovFromBasis Q lam (B⁻¹ • Σ) (κ * B)) * Q).trace := by
+      have htr : (H * discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B)).trace =
+          (Qᵀ * (H * discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B)) * Q).trace := by
         rw [Matrix.trace_mul_comm (Qᵀ * _), ← Matrix.mul_assoc, hQQT, Matrix.one_mul]
       have hD : Qᵀ * H * Q = Matrix.diagonal lam := by
         rw [hH]; calc
           Qᵀ * (Q * Matrix.diagonal lam * Qᵀ) * Q = (Qᵀ * Q) * Matrix.diagonal lam * (Qᵀ * Q) := by
             simp only [Matrix.mul_assoc]
           _ = Matrix.diagonal lam := by rw [hQTQ, Matrix.one_mul, Matrix.mul_one]
-      have hprod : Qᵀ * (H * discreteCovFromBasis Q lam (B⁻¹ • Σ) (κ * B)) * Q =
-          Matrix.diagonal lam * (Qᵀ * discreteCovFromBasis Q lam (B⁻¹ • Σ) (κ * B) * Q) := by
+      have hprod : Qᵀ * (H * discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B)) * Q =
+          Matrix.diagonal lam * (Qᵀ * discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B) * Q) := by
         calc
-          Qᵀ * (H * discreteCovFromBasis Q lam (B⁻¹ • Σ) (κ * B)) * Q
-              = Qᵀ * H * (Q * Qᵀ) * discreteCovFromBasis Q lam (B⁻¹ • Σ) (κ * B) * Q := by
+          Qᵀ * (H * discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B)) * Q
+              = Qᵀ * H * (Q * Qᵀ) * discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B) * Q := by
                   rw [hQQT]; simp only [Matrix.mul_one, Matrix.mul_assoc]
-          _ = (Qᵀ * H * Q) * (Qᵀ * discreteCovFromBasis Q lam (B⁻¹ • Σ) (κ * B) * Q) := by
+          _ = (Qᵀ * H * Q) * (Qᵀ * discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B) * Q) := by
                   simp only [Matrix.mul_assoc]
-          _ = Matrix.diagonal lam * (Qᵀ * discreteCovFromBasis Q lam (B⁻¹ • Σ) (κ * B) * Q) := by
+          _ = Matrix.diagonal lam * (Qᵀ * discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B) * Q) := by
                   rw [hD]
       rw [htr, hprod, hconj]
       congr 1
@@ -1300,10 +1290,10 @@ theorem linear_scaling_rule_and_finite_batch_breakdown {n : ℕ}
     have hd₁ : 0 < 2 - κ * B₁ * lam i := by nlinarith [hpos i]
     have hd_lt : 2 - κ * B₂ * lam i < 2 - κ * B₁ * lam i := by nlinarith [hpos i]
     unfold discModeCov
-    have heq₁ : κ * B₁ * (B₁⁻¹ * (Qᵀ * Σ * Q) i i) / (lam i * (2 - κ * B₁ * lam i)) =
-        κ * (Qᵀ * Σ * Q) i i / (lam i * (2 - κ * B₁ * lam i)) := by field_simp [hB₁.ne']
-    have heq₂ : κ * B₂ * (B₂⁻¹ * (Qᵀ * Σ * Q) i i) / (lam i * (2 - κ * B₂ * lam i)) =
-        κ * (Qᵀ * Σ * Q) i i / (lam i * (2 - κ * B₂ * lam i)) := by field_simp [hB₂.ne']
+    have heq₁ : κ * B₁ * (B₁⁻¹ * (Qᵀ * SigmaM * Q) i i) / (lam i * (2 - κ * B₁ * lam i)) =
+        κ * (Qᵀ * SigmaM * Q) i i / (lam i * (2 - κ * B₁ * lam i)) := by field_simp [hB₁.ne']
+    have heq₂ : κ * B₂ * (B₂⁻¹ * (Qᵀ * SigmaM * Q) i i) / (lam i * (2 - κ * B₂ * lam i)) =
+        κ * (Qᵀ * SigmaM * Q) i i / (lam i * (2 - κ * B₂ * lam i)) := by field_simp [hB₂.ne']
     rw [heq₁, heq₂]
     exact div_lt_div_of_pos_left (mul_pos hκ hσ) (mul_pos (hpos i) hd₂) (by nlinarith [hpos i])
   · -- (d) Blowup at B_crit⁻ and instability for B ≥ B_crit
@@ -1314,9 +1304,9 @@ theorem linear_scaling_rule_and_finite_batch_breakdown {n : ℕ}
     constructor
     · have hIoo : Set.Ioo (0 : ℝ) Bcrit ∈ nhdsWithin Bcrit (Set.Iio Bcrit) :=
         inter_mem_nhdsWithin _ (isOpen_Ioi.mem_nhds hBcrit_pos)
-      have hev : (fun B : ℝ => discModeCov (κ * B) (lam i) (B⁻¹ * (Qᵀ * Σ * Q) i i)) =ᶠ[
+      have hev : (fun B : ℝ => discModeCov (κ * B) (lam i) (B⁻¹ * (Qᵀ * SigmaM * Q) i i)) =ᶠ[
           nhdsWithin Bcrit (Set.Iio Bcrit)]
-          fun B : ℝ => (κ * (Qᵀ * Σ * Q) i i / lam i) * (2 - κ * B * lam i)⁻¹ := by
+          fun B : ℝ => (κ * (Qᵀ * SigmaM * Q) i i / lam i) * (2 - κ * B * lam i)⁻¹ := by
         filter_upwards [hIoo] with B hB
         unfold discModeCov
         have hBne : B ≠ 0 := hB.1.ne'
@@ -1358,12 +1348,12 @@ theorem anisotropic_sgd_diffusion_o39_witness :
     -- Witness 1: H = diag(1, 10), Σ = I₂, η = 1/10 (flat vs sharp separation)
     let lam : Fin 2 → ℝ := ![1, 10]
     let H1 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal lam
-    let Σ1 : Matrix (Fin 2) (Fin 2) ℝ := 1
-    let Cou1 := contCovFromBasis 1 lam Σ1 (1 / 10)
-    let Cdisc1 := discreteCovFromBasis 1 lam Σ1 (1 / 10)
+    let SigmaM1 : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let Cou1 := contCovFromBasis 1 lam SigmaM1 (1 / 10)
+    let Cdisc1 := discreteCovFromBasis 1 lam SigmaM1 (1 / 10)
     (Cou1 0 0 = 1 / 20 ∧ Cou1 1 1 = 1 / 200 ∧
      lam 0 * Cou1 0 0 = 1 / 20 ∧ lam 1 * Cou1 1 1 = 1 / 20 ∧
-     fpSkewCurrent H1 Σ1 Cou1 (1 / 10) = 0 ∧
+     fpSkewCurrent H1 SigmaM1 Cou1 (1 / 10) = 0 ∧
      expectedExcessLoss H1 Cou1 = 1 / 20) ∧
     (Cdisc1 0 0 = 1 / 19 ∧ Cdisc1 1 1 = 1 / 100 ∧
      lam 0 * Cdisc1 0 0 = 1 / 19 ∧ lam 1 * Cdisc1 1 1 = 1 / 10 ∧
@@ -1378,15 +1368,15 @@ theorem anisotropic_sgd_diffusion_o39_witness :
      (2 : ℝ) / ((1 / 100 : ℝ) * 10) = 20) ∧
     -- Witness 2: Non-commuting noise H = diag(1, 2), Σ = [[2, 1], [1, 2]], η = 1 (NESS current)
     (let H2 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 2]
-     let Σ2 : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 2]]
+     let SigmaM2 : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 2]]
      let Cou2 : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1 / 3], ![1 / 3, 1 / 2]]
      let P2 : Matrix (Fin 2) (Fin 2) ℝ := ![![9 / 7, -6 / 7], ![-6 / 7, 18 / 7]]
-     H2 * Σ2 ≠ Σ2 * H2 ∧
-     IsContLyapSol H2 Σ2 1 Cou2 ∧
+     H2 * SigmaM2 ≠ SigmaM2 * H2 ∧
+     IsContLyapSol H2 SigmaM2 1 Cou2 ∧
      P2 * Cou2 = 1 ∧ Cou2 * P2 = 1 ∧
-     (∀ θ : Fin 2 → ℝ, fpResidual H2 Σ2 P2 1 θ = 0) ∧
-     fpSkewCurrent H2 Σ2 Cou2 1 = ![![0, 1 / 6], ![-1 / 6, 0]] ∧
-     fpSkewCurrent H2 Σ2 Cou2 1 ≠ 0) := by
+     (∀ θ : Fin 2 → ℝ, fpResidual H2 SigmaM2 P2 1 θ = 0) ∧
+     fpSkewCurrent H2 SigmaM2 Cou2 1 = ![![0, 1 / 6], ![-1 / 6, 0]] ∧
+     fpSkewCurrent H2 SigmaM2 Cou2 1 ≠ 0) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · -- Witness 1a: Gibbs OU
     have h00 : contCovFromBasis (1 : Matrix (Fin 2) (Fin 2) ℝ) ![1, 10] 1 (1 / 10) 0 0 = 1 / 20 := by
@@ -1427,32 +1417,32 @@ theorem anisotropic_sgd_diffusion_o39_witness :
     norm_num
   · -- Witness 2: Non-commuting Fokker-Planck current
     let H2 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 2]
-    let Σ2 : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 2]]
+    let SigmaM2 : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 2]]
     let Cou2 : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1 / 3], ![1 / 3, 1 / 2]]
     let P2 : Matrix (Fin 2) (Fin 2) ℝ := ![![9 / 7, -6 / 7], ![-6 / 7, 18 / 7]]
-    have hnc : H2 * Σ2 ≠ Σ2 * H2 := by
+    have hnc : H2 * SigmaM2 ≠ SigmaM2 * H2 := by
       intro h
       have h01 := congrFun (congrFun h 0) 1
-      simp [H2, Σ2, Matrix.mul_apply, Fin.sum_univ_two] at h01
+      simp [H2, SigmaM2, Matrix.mul_apply, Fin.sum_univ_two] at h01
       norm_num at h01
-    have hlyap : IsContLyapSol H2 Σ2 1 Cou2 := by
+    have hlyap : IsContLyapSol H2 SigmaM2 1 Cou2 := by
       ext i j; fin_cases i <;> fin_cases j <;>
-        simp [H2, Σ2, Cou2, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+        simp [H2, SigmaM2, Cou2, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
     have hPC : P2 * Cou2 = 1 := by
       ext i j; fin_cases i <;> fin_cases j <;>
         simp [P2, Cou2, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
     have hCP : Cou2 * P2 = 1 := by
       ext i j; fin_cases i <;> fin_cases j <;>
         simp [P2, Cou2, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
-    have hfp : ∀ θ : Fin 2 → ℝ, fpResidual H2 Σ2 P2 1 θ = 0 := by
+    have hfp : ∀ θ : Fin 2 → ℝ, fpResidual H2 SigmaM2 P2 1 θ = 0 := by
       intro θ
-      simp [fpResidual, H2, Σ2, P2, Matrix.trace, Matrix.diag, Matrix.mul_apply,
+      simp [fpResidual, H2, SigmaM2, P2, Matrix.trace, Matrix.diag, Matrix.mul_apply,
         Matrix.mulVec, dotProduct, Fin.sum_univ_two]
       ring
-    have hskew : fpSkewCurrent H2 Σ2 Cou2 1 = ![![0, 1 / 6], ![-1 / 6, 0]] := by
+    have hskew : fpSkewCurrent H2 SigmaM2 Cou2 1 = ![![0, 1 / 6], ![-1 / 6, 0]] := by
       ext i j; fin_cases i <;> fin_cases j <;>
-        simp [fpSkewCurrent, H2, Σ2, Cou2, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
-    have hskew_ne : fpSkewCurrent H2 Σ2 Cou2 1 ≠ 0 := by
+        simp [fpSkewCurrent, H2, SigmaM2, Cou2, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+    have hskew_ne : fpSkewCurrent H2 SigmaM2 Cou2 1 ≠ 0 := by
       rw [hskew]; intro h
       have h01 := congrFun (congrFun h 0) 1
       simp at h01
