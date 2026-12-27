@@ -273,11 +273,11 @@ private lemma card_allDyck_succ (k : ℕ) :
         (x.2.2.filter fun i => i.val < m - (2 * x.1.val + 2)).card := by
     intro x m _
     let a := x.1.val
-    let p0 : Finset (Fin (2 * (k + 1))) := if m = 0 then ∅ else {⟨0, by omega⟩}
+    let p0 : Finset (Fin (2 * (k + 1))) := if m = 0 then ∅ else {⟨0, by (try dsimp only); omega⟩}
     let p1 : Finset (Fin (2 * (k + 1))) :=
-      (x.2.1.filter fun i => i.val < m - 1).image fun i => ⟨i.val + 1, by omega⟩
+      (x.2.1.filter fun i => i.val < m - 1).image fun i => ⟨i.val + 1, by (try dsimp only); omega⟩
     let p2 : Finset (Fin (2 * (k + 1))) :=
-      (x.2.2.filter fun i => i.val < m - (2 * a + 2)).image fun i => ⟨i.val + (2 * a + 2), by omega⟩
+      (x.2.2.filter fun i => i.val < m - (2 * a + 2)).image fun i => ⟨i.val + (2 * a + 2), by (try dsimp only); omega⟩
     have hunion : ((emb x).filter fun i => i.val < m) = p0 ∪ (p1 ∪ p2) := by
       ext i
       simp only [Finset.mem_filter, emb, Finset.mem_univ, true_and, Finset.mem_union,
@@ -286,30 +286,30 @@ private lemma card_allDyck_succ (k : ℕ) :
       · rintro ⟨hmem, hlt⟩
         rcases hmem with h0 | ⟨hi, hge1, hle, hin⟩ | ⟨hi, hge2, hin⟩
         · left
-          rw [if_neg (by omega)]
+          rw [if_neg (by (try dsimp only); omega)]
           simp only [Finset.mem_singleton, Fin.ext_iff]; exact h0
         · right; left
-          refine ⟨⟨i.val - 1, hi⟩, ⟨hin, by omega⟩, ?_⟩
-          exact Fin.ext (by omega)
+          refine ⟨⟨i.val - 1, hi⟩, ⟨hin, by dsimp only; omega⟩, ?_⟩
+          exact Fin.ext (by dsimp only; omega)
         · right; right
-          refine ⟨⟨i.val - (2 * x.1.val + 2), hi⟩, ⟨hin, by omega⟩, ?_⟩
-          exact Fin.ext (by omega)
+          refine ⟨⟨i.val - (2 * x.1.val + 2), hi⟩, ⟨hin, by dsimp only; omega⟩, ?_⟩
+          exact Fin.ext (by dsimp only; omega)
       · rintro (h0 | ⟨j, ⟨hj, hltj⟩, rfl⟩ | ⟨j, ⟨hj, hltj⟩, rfl⟩)
         · by_cases hm0 : m = 0
           · simp [hm0] at h0
           · rw [if_neg hm0, Finset.mem_singleton] at h0
             subst h0
-            exact ⟨Or.inl rfl, by omega⟩
-        · exact ⟨Or.inr (Or.inl ⟨by omega, by omega, by omega, by simpa using hj⟩), by omega⟩
-        · exact ⟨Or.inr (Or.inr ⟨by omega, by omega, by simpa using hj⟩), by omega⟩
+            exact ⟨Or.inl rfl, by dsimp only; omega⟩
+        · have hjlt := j.isLt; exact ⟨Or.inr (Or.inl ⟨by dsimp only; omega, by dsimp only; omega, by dsimp only; omega, by simpa using hj⟩), by dsimp only; omega⟩
+        · have hjlt := j.isLt; exact ⟨Or.inr (Or.inr ⟨by dsimp only; omega, by dsimp only; omega, by simpa using hj⟩), by dsimp only; omega⟩
     have hd12 : Disjoint p1 p2 := by
       rw [Finset.disjoint_left]
       intro i hi1 hi2
       simp only [p1, p2, Finset.mem_image, Finset.mem_filter, a] at hi1 hi2
       rcases hi1 with ⟨j1, _, rfl⟩
       rcases hi2 with ⟨j2, _, heq⟩
-      have hv : j2.val + (2 * x.1.val + 2) = j1.val + 1 := congrArg Fin.val heq
-      omega
+      have hv : j2.val + (2 * x.1.val + 2) = j1.val + 1 := by simpa using congrArg Fin.val heq
+      have := j1.isLt; omega
     have hd0 : Disjoint p0 (p1 ∪ p2) := by
       rw [Finset.disjoint_left]
       intro i hi0 hi12
@@ -319,13 +319,13 @@ private lemma card_allDyck_succ (k : ℕ) :
         subst hi0
         simp only [p1, p2, Finset.mem_union, Finset.mem_image] at hi12
         rcases hi12 with ⟨j, _, heq⟩ | ⟨j, _, heq⟩ <;>
-          (have hv := congrArg Fin.val heq; omega)
+          (have hv := congrArg Fin.val heq; (try dsimp only at this); omega)
     have hc0 : p0.card = if m = 0 then 0 else 1 := by
       by_cases hm0 : m = 0 <;> simp [p0, hm0]
     have hc1 : p1.card = (x.2.1.filter fun i => i.val < m - 1).card :=
-      Finset.card_image_of_injective _ fun j₁ j₂ h => Fin.ext (by have := congrArg Fin.val h; omega)
+      Finset.card_image_of_injective _ fun j₁ j₂ h => Fin.ext (by have := congrArg Fin.val h; (try dsimp only at this); omega)
     have hc2 : p2.card = (x.2.2.filter fun i => i.val < m - (2 * a + 2)).card :=
-      Finset.card_image_of_injective _ fun j₁ j₂ h => Fin.ext (by have := congrArg Fin.val h; omega)
+      Finset.card_image_of_injective _ fun j₁ j₂ h => Fin.ext (by have := congrArg Fin.val h; (try dsimp only at this); omega)
     rw [hunion, Finset.card_union_of_disjoint hd0, Finset.card_union_of_disjoint hd12, hc0, hc1, hc2]
   let Sset : Finset S := Finset.univ.sigma fun a : Fin (k + 1) => allDyck a.val ×ˢ allDyck (k - a.val)
   have hmem_emb : ∀ x ∈ Sset, emb x ∈ allDyck (k + 1) := by
@@ -340,10 +340,10 @@ private lemma card_allDyck_succ (k : ℕ) :
       have h0 : ((emb x).filter fun i => i.val < 2 * (k + 1)) = emb x :=
         Finset.filter_true_of_mem fun i _ => i.isLt
       have h1 : (x.2.1.filter fun i => i.val < 2 * (k + 1) - 1) = x.2.1 :=
-        Finset.filter_true_of_mem fun i _ => by omega
+        Finset.filter_true_of_mem fun i _ => by (try dsimp only); omega
       have h2 : (x.2.2.filter fun i => i.val < 2 * (k + 1) - (2 * x.1.val + 2)) = x.2.2 :=
-        Finset.filter_true_of_mem fun i _ => by omega
-      rw [h0, h1, h2, if_neg (by omega), hx1.1, hx2.1] at hc
+        Finset.filter_true_of_mem fun i _ => by (try dsimp only); omega
+      rw [h0, h1, h2, if_neg (by (try dsimp only); omega), hx1.1, hx2.1] at hc
       omega
     · intro m hm
       have hc := hcard_emb x m hm
@@ -353,15 +353,15 @@ private lemma card_allDyck_succ (k : ℕ) :
       · subst hm0; simp
       · rw [if_neg hm0]
         by_cases hm1 : m ≤ 2 * x.1.val + 1
-        · have hsub : 0 ≤ dyckDiff x.2.1 (m - 1) := hx1.2 (m - 1) (by omega)
+        · have hsub : 0 ≤ dyckDiff x.2.1 (m - 1) := hx1.2 (m - 1) (by (try dsimp only); omega)
           have h2z : (x.2.2.filter fun i => i.val < m - (2 * x.1.val + 2)).card = 0 := by
-            have : m - (2 * x.1.val + 2) = 0 := by omega
+            have : m - (2 * x.1.val + 2) = 0 := by (try dsimp only); omega
             simp [this]
           rw [h2z]; unfold dyckDiff at hsub; omega
         · have h1f : (x.2.1.filter fun i => i.val < m - 1) = x.2.1 :=
-            Finset.filter_true_of_mem fun i _ => by omega
+            Finset.filter_true_of_mem fun i _ => by (try dsimp only); omega
           have hsub : 0 ≤ dyckDiff x.2.2 (m - (2 * x.1.val + 2)) :=
-            hx2.2 (m - (2 * x.1.val + 2)) (by omega)
+            hx2.2 (m - (2 * x.1.val + 2)) (by (try dsimp only); omega)
           rw [h1f, hx1.1]; unfold dyckDiff at hsub; omega
   have hfirst_eq : ∀ x ∈ Sset,
       dyckDiff (emb x) (2 * x.1.val + 2) = 0 ∧
@@ -370,20 +370,20 @@ private lemma card_allDyck_succ (k : ℕ) :
     have hx1 : x.2.1.card = x.1.val ∧ ∀ r ≤ 2 * x.1.val, 0 ≤ dyckDiff x.2.1 r :=
       (Finset.mem_filter.mp (Finset.mem_product.mp (Finset.mem_sigma.mp hxS).2).1).2
     constructor
-    · have hc := hcard_emb x (2 * x.1.val + 2) (by omega)
+    · have hc := hcard_emb x (2 * x.1.val + 2) (by (try dsimp only); omega)
       have h1f : (x.2.1.filter fun i => i.val < 2 * x.1.val + 2 - 1) = x.2.1 :=
-        Finset.filter_true_of_mem fun i _ => by omega
+        Finset.filter_true_of_mem fun i _ => by (try dsimp only); omega
       have h2z : (x.2.2.filter fun i => i.val < 2 * x.1.val + 2 - (2 * x.1.val + 2)) = ∅ := by
         simp
-      rw [if_neg (by omega), h1f, h2z, Finset.card_empty, hx1.1] at hc
+      rw [if_neg (by (try dsimp only); omega), h1f, h2z, Finset.card_empty, hx1.1] at hc
       unfold dyckDiff; rw [hc]; omega
     · intro m hm1 hm2
-      have hc := hcard_emb x m (by omega)
+      have hc := hcard_emb x m (by (try dsimp only); omega)
       have h2z : (x.2.2.filter fun i => i.val < m - (2 * x.1.val + 2)) = ∅ := by
-        have : m - (2 * x.1.val + 2) = 0 := by omega
+        have : m - (2 * x.1.val + 2) = 0 := by (try dsimp only); omega
         simp [this]
-      rw [if_neg (by omega), h2z, Finset.card_empty] at hc
-      have hsub : 0 ≤ dyckDiff x.2.1 (m - 1) := hx1.2 (m - 1) (by omega)
+      rw [if_neg (by (try dsimp only); omega), h2z, Finset.card_empty] at hc
+      have hsub : 0 ≤ dyckDiff x.2.1 (m - 1) := hx1.2 (m - 1) (by (try dsimp only); omega)
       unfold dyckDiff at hsub ⊢; rw [hc]; omega
   have hcard_S : Sset.card = ∑ a : Fin (k + 1), (allDyck a.val).card * (allDyck (k - a.val)).card := by
     dsimp only [Sset]
@@ -397,12 +397,12 @@ private lemma card_allDyck_succ (k : ℕ) :
     have ha_eq : x₁.1 = x₂.1 := by
       have hf1 := hfirst_eq x₁ hx₁
       have hf2 := hfirst_eq x₂ hx₂
-      rw [heq] at hf1
+      dsimp only at heq; rw [heq] at hf1
       by_contra hne
       rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with hlt | hgt
-      · have := hf2.2 (2 * x₁.1.val + 2) (by omega) (by omega)
+      · have := hf2.2 (2 * x₁.1.val + 2) (by (try dsimp only); omega) (by (try dsimp only); omega)
         linarith [hf1.1]
-      · have := hf1.2 (2 * x₂.1.val + 2) (by omega) (by omega)
+      · have := hf1.2 (2 * x₂.1.val + 2) (by (try dsimp only); omega) (by (try dsimp only); omega)
         linarith [hf2.1]
     rcases x₁ with ⟨a₁, b₁, c₁⟩
     rcases x₂ with ⟨a₂, b₂, c₂⟩
@@ -410,19 +410,19 @@ private lemma card_allDyck_succ (k : ℕ) :
     subst ha_eq
     have hb : b₁ = b₂ := by
       ext i
-      have hmem := congrArg (fun T => (⟨i.val + 1, by omega⟩ : Fin (2 * (k + 1))) ∈ T) heq
+      have hmem := Finset.ext_iff.mp heq (⟨i.val + 1, by have := i.isLt; have := a₁.isLt; omega⟩ : Fin (2 * (k + 1)))
       simp only [emb, Finset.mem_filter, Finset.mem_univ, true_and] at hmem
       have hi_lt : i.val < 2 * a₁.val := i.isLt
       constructor <;> intro hi
-      · have hr : (⟨i.val + 1, by omega⟩ : Fin (2 * (k + 1))) ∈ emb ⟨a₁, b₂, c₂⟩ :=
-          hmem.mp (Or.inr (Or.inl ⟨by omega, by omega, by omega, by simpa using hi⟩))
+      · have hr : (⟨i.val + 1, by (try dsimp only); omega⟩ : Fin (2 * (k + 1))) ∈ emb ⟨a₁, b₂, c₂⟩ :=
+          hmem.mp (Or.inr (Or.inl ⟨by (try dsimp only); omega, by (try dsimp only); omega, by (try dsimp only); omega, by simpa using hi⟩))
         simp only [emb, Finset.mem_filter, Finset.mem_univ, true_and] at hr
         rcases hr with h0 | ⟨_, _, _, hin⟩ | ⟨_, hge, _⟩
         · omega
         · simpa using hin
         · omega
-      · have hl : (⟨i.val + 1, by omega⟩ : Fin (2 * (k + 1))) ∈ emb ⟨a₁, b₁, c₁⟩ :=
-          hmem.mpr (Or.inr (Or.inl ⟨by omega, by omega, by omega, by simpa using hi⟩))
+      · have hl : (⟨i.val + 1, by (try dsimp only); omega⟩ : Fin (2 * (k + 1))) ∈ emb ⟨a₁, b₁, c₁⟩ :=
+          hmem.mpr (Or.inr (Or.inl ⟨by (try dsimp only); omega, by (try dsimp only); omega, by (try dsimp only); omega, by simpa using hi⟩))
         simp only [emb, Finset.mem_filter, Finset.mem_univ, true_and] at hl
         rcases hl with h0 | ⟨_, _, _, hin⟩ | ⟨_, hge, _⟩
         · omega
@@ -430,18 +430,18 @@ private lemma card_allDyck_succ (k : ℕ) :
         · omega
     have hc : c₁ = c₂ := by
       ext i
-      have hmem := congrArg (fun T => (⟨i.val + (2 * a₁.val + 2), by omega⟩ : Fin (2 * (k + 1))) ∈ T) heq
+      have hmem := Finset.ext_iff.mp heq (⟨i.val + (2 * a₁.val + 2), by have := i.isLt; have := a₁.isLt; omega⟩ : Fin (2 * (k + 1)))
       simp only [emb, Finset.mem_filter, Finset.mem_univ, true_and] at hmem
       constructor <;> intro hi
-      · have hr : (⟨i.val + (2 * a₁.val + 2), by omega⟩ : Fin (2 * (k + 1))) ∈ emb ⟨a₁, b₂, c₂⟩ :=
-          hmem.mp (Or.inr (Or.inr ⟨by omega, by omega, by simpa using hi⟩))
+      · have hr : (⟨i.val + (2 * a₁.val + 2), by (try dsimp only); omega⟩ : Fin (2 * (k + 1))) ∈ emb ⟨a₁, b₂, c₂⟩ :=
+          hmem.mp (Or.inr (Or.inr ⟨by (try dsimp only); omega, by (try dsimp only); omega, by simpa using hi⟩))
         simp only [emb, Finset.mem_filter, Finset.mem_univ, true_and] at hr
         rcases hr with h0 | ⟨_, _, hle, _⟩ | ⟨_, _, hin⟩
         · omega
         · omega
         · simpa using hin
-      · have hl : (⟨i.val + (2 * a₁.val + 2), by omega⟩ : Fin (2 * (k + 1))) ∈ emb ⟨a₁, b₁, c₁⟩ :=
-          hmem.mpr (Or.inr (Or.inr ⟨by omega, by omega, by simpa using hi⟩))
+      · have hl : (⟨i.val + (2 * a₁.val + 2), by (try dsimp only); omega⟩ : Fin (2 * (k + 1))) ∈ emb ⟨a₁, b₁, c₁⟩ :=
+          hmem.mpr (Or.inr (Or.inr ⟨by (try dsimp only); omega, by (try dsimp only); omega, by simpa using hi⟩))
         simp only [emb, Finset.mem_filter, Finset.mem_univ, true_and] at hl
         rcases hl with h0 | ⟨_, _, hle, _⟩ | ⟨_, _, hin⟩
         · omega
@@ -451,21 +451,21 @@ private lemma card_allDyck_succ (k : ℕ) :
   · intro A hA
     have ⟨hAcard, hAnonneg⟩ := (Finset.mem_filter.mp hA).2
     have hAend : dyckDiff A (2 * (k + 1)) = 0 := by rw [dyckDiff_self, hAcard]; omega
-    have h0mem : (⟨0, by omega⟩ : Fin (2 * (k + 1))) ∈ A := by
+    have h0mem : (⟨0, by (try dsimp only); omega⟩ : Fin (2 * (k + 1))) ∈ A := by
       by_contra h0
-      have := dyckDiff_succ A (m := 0) (by omega)
-      rw [dyckDiff_zero, if_neg h0] at this
-      have := hAnonneg 1 (by omega)
-      omega
+      have hst := dyckDiff_succ A (m := 0) (by (try dsimp only); omega)
+      rw [dyckDiff_zero, if_neg h0] at hst
+      have hge := hAnonneg 1 (by (try dsimp only); omega)
+      change dyckDiff A 1 = _ at hst; omega
     have hex : ∃ m : ℕ, 1 ≤ m ∧ m ≤ 2 * (k + 1) ∧ dyckDiff A m = 0 :=
-      ⟨2 * (k + 1), by omega, le_rfl, hAend⟩
+      ⟨2 * (k + 1), by (try dsimp only); omega, le_rfl, hAend⟩
     let m₀ := Nat.find hex
     have hm₀ : 1 ≤ m₀ ∧ m₀ ≤ 2 * (k + 1) ∧ dyckDiff A m₀ = 0 := Nat.find_spec hex
     have hm₀_min : ∀ m, 1 ≤ m → m < m₀ → 0 < dyckDiff A m := by
       intro m hm1 hm2
       have hnot := Nat.find_min hex hm2
-      have hne : dyckDiff A m ≠ 0 := fun h => hnot ⟨hm1, by omega, h⟩
-      have hge := hAnonneg m (by omega)
+      have hne : dyckDiff A m ≠ 0 := fun h => hnot ⟨hm1, by (try dsimp only); omega, h⟩
+      have hge := hAnonneg m (by (try dsimp only); omega)
       omega
     have hm₀_even : 2 ∣ m₀ := by
       have hd := hm₀.2.1
@@ -474,20 +474,20 @@ private lemma card_allDyck_succ (k : ℕ) :
     have hm₀_ge2 : 2 ≤ m₀ := by rcases hm₀_even with ⟨q, hq⟩; omega
     let aVal : ℕ := m₀ / 2 - 1
     have hm₀_eq : m₀ = 2 * aVal + 2 := by rcases hm₀_even with ⟨q, hq⟩; omega
-    have ha_lt : aVal < k + 1 := by omega
+    have ha_lt : aVal < k + 1 := by (try dsimp only); omega
     let a : Fin (k + 1) := ⟨aVal, ha_lt⟩
-    let A₁ : Finset (Fin (2 * a.val)) := Finset.univ.filter fun i => ⟨i.val + 1, by omega⟩ ∈ A
+    let A₁ : Finset (Fin (2 * a.val)) := Finset.univ.filter fun i => ⟨i.val + 1, by (try dsimp only); omega⟩ ∈ A
     let A₂ : Finset (Fin (2 * (k - a.val))) :=
-      Finset.univ.filter fun i => ⟨i.val + (2 * a.val + 2), by omega⟩ ∈ A
+      Finset.univ.filter fun i => ⟨i.val + (2 * a.val + 2), by (try dsimp only); omega⟩ ∈ A
     have hprev1 : dyckDiff A (2 * a.val + 1) = 1 := by
-      have hstep := dyckDiff_succ A (m := 2 * a.val + 1) (by omega)
-      have hpos := hm₀_min (2 * a.val + 1) (by omega) (by omega)
+      have hstep := dyckDiff_succ A (m := 2 * a.val + 1) (by (try dsimp only); omega)
+      have hpos := hm₀_min (2 * a.val + 1) (by (try dsimp only); omega) (by (try dsimp only); omega)
       have hzero : dyckDiff A (2 * a.val + 2) = 0 := by simpa [a, hm₀_eq] using hm₀.2.2
       change dyckDiff A (2 * a.val + 2) = _ at hstep
       split_ifs at hstep <;> omega
-    have hlast_not : (⟨2 * a.val + 1, by omega⟩ : Fin (2 * (k + 1))) ∉ A := by
+    have hlast_not : (⟨2 * a.val + 1, by (try dsimp only); omega⟩ : Fin (2 * (k + 1))) ∉ A := by
       intro hmem
-      have hstep := dyckDiff_succ A (m := 2 * a.val + 1) (by omega)
+      have hstep := dyckDiff_succ A (m := 2 * a.val + 1) (by (try dsimp only); omega)
       have hzero : dyckDiff A (2 * a.val + 2) = 0 := by simpa [a, hm₀_eq] using hm₀.2.2
       change dyckDiff A (2 * a.val + 2) = _ at hstep
       rw [if_pos hmem] at hstep; omega
@@ -496,24 +496,24 @@ private lemma card_allDyck_succ (k : ℕ) :
       have hc : (A₁.filter fun i => i.val < r).card + 1 =
           (A.filter fun i => i.val < r + 1).card := by
         have hbij : (A₁.filter fun i => i.val < r).card =
-            ((A.filter fun i => i.val < r + 1).erase ⟨0, by omega⟩).card := by
-          refine Finset.card_bij (fun i _ => ⟨i.val + 1, by omega⟩) ?_ ?_ ?_
+            ((A.filter fun i => i.val < r + 1).erase ⟨0, by (try dsimp only); omega⟩).card := by
+          refine Finset.card_bij (fun i _ => ⟨i.val + 1, by (try dsimp only); omega⟩) ?_ ?_ ?_
           · intro i hi
             simp only [A₁, Finset.mem_filter, Finset.mem_univ, true_and] at hi
-            refine Finset.mem_erase.mpr ⟨?_, Finset.mem_filter.mpr ⟨hi.1, by omega⟩⟩
-            intro heq; have := congrArg Fin.val heq; omega
-          · intro i₁ _ i₂ _ h; exact Fin.ext (by have := congrArg Fin.val h; omega)
+            refine Finset.mem_erase.mpr ⟨?_, Finset.mem_filter.mpr ⟨hi.1, by (try dsimp only); omega⟩⟩
+            intro heq; have := congrArg Fin.val heq; (try dsimp only at this); omega
+          · intro i₁ _ i₂ _ h; exact Fin.ext (by have := congrArg Fin.val h; (try dsimp only at this); omega)
           · intro j hj
             have hne := (Finset.mem_erase.mp hj).1
             have hjf := Finset.mem_filter.mp (Finset.mem_erase.mp hj).2
             have hpos : 0 < j.val := by
-              by_contra h0; exact hne (Fin.ext (by omega))
-            refine ⟨⟨j.val - 1, by omega⟩, ?_, Fin.ext (by omega)⟩
+              by_contra h0; exact hne (Fin.ext (by (try dsimp only); omega))
+            refine ⟨⟨j.val - 1, by (try dsimp only); omega⟩, ?_, Fin.ext (by (try dsimp only); omega)⟩
             simp only [A₁, Finset.mem_filter, Finset.mem_univ, true_and]
-            refine ⟨?_, by omega⟩
-            convert hjf.1 using 1; exact Fin.ext (by omega)
-        have hmem0 : (⟨0, by omega⟩ : Fin (2 * (k + 1))) ∈ A.filter fun i => i.val < r + 1 :=
-          Finset.mem_filter.mpr ⟨h0mem, by omega⟩
+            refine ⟨?_, by (try dsimp only); omega⟩
+            convert hjf.1 using 1; exact Fin.ext (by (try dsimp only); omega)
+        have hmem0 : (⟨0, by (try dsimp only); omega⟩ : Fin (2 * (k + 1))) ∈ A.filter fun i => i.val < r + 1 :=
+          Finset.mem_filter.mpr ⟨h0mem, by (try dsimp only); omega⟩
         rw [hbij, Finset.card_erase_add_one hmem0]
       unfold dyckDiff; omega
     have hA₁_mem : A₁ ∈ allDyck a.val := by
@@ -522,7 +522,7 @@ private lemma card_allDyck_succ (k : ℕ) :
         rw [hprev1, dyckDiff_self] at hd; omega
       · intro r hr
         rw [hA₁_diff r hr]
-        have := hm₀_min (r + 1) (by omega) (by omega)
+        have := hm₀_min (r + 1) (by (try dsimp only); omega) (by (try dsimp only); omega)
         omega
     have hA₁_card : A₁.card = a.val := (Finset.mem_filter.mp hA₁_mem).2.1
     have hA₂_diff : ∀ r ≤ 2 * (k - a.val), dyckDiff A₂ r = dyckDiff A (r + (2 * a.val + 2)) := by
@@ -542,43 +542,43 @@ private lemma card_allDyck_succ (k : ℕ) :
           simp only [Finset.mem_filter] at h1 h2; omega
         have hbij : (A₂.filter fun i => i.val < r).card =
             (A.filter fun i => 2 * a.val + 2 ≤ i.val ∧ i.val < r + (2 * a.val + 2)).card := by
-          refine Finset.card_bij (fun i _ => ⟨i.val + (2 * a.val + 2), by omega⟩) ?_ ?_ ?_
+          refine Finset.card_bij (fun i _ => ⟨i.val + (2 * a.val + 2), by (try dsimp only); omega⟩) ?_ ?_ ?_
           · intro i hi
             simp only [A₂, Finset.mem_filter, Finset.mem_univ, true_and] at hi
-            exact Finset.mem_filter.mpr ⟨hi.1, by omega, by omega⟩
-          · intro i₁ _ i₂ _ h; exact Fin.ext (by have := congrArg Fin.val h; omega)
+            exact Finset.mem_filter.mpr ⟨hi.1, by (try dsimp only); omega, by (try dsimp only); omega⟩
+          · intro i₁ _ i₂ _ h; exact Fin.ext (by have := congrArg Fin.val h; (try dsimp only at this); omega)
           · intro j hj
             have ⟨hjm, hge, hlt⟩ := Finset.mem_filter.mp hj
-            refine ⟨⟨j.val - (2 * a.val + 2), by omega⟩, ?_, Fin.ext (by omega)⟩
+            refine ⟨⟨j.val - (2 * a.val + 2), by (try dsimp only); omega⟩, ?_, Fin.ext (by (try dsimp only); omega)⟩
             simp only [A₂, Finset.mem_filter, Finset.mem_univ, true_and]
-            refine ⟨?_, by omega⟩
-            convert hjm using 1; exact Fin.ext (by omega)
+            refine ⟨?_, by (try dsimp only); omega⟩
+            convert hjm using 1; exact Fin.ext (by (try dsimp only); omega)
         rw [hsplit, Finset.card_union_of_disjoint hdisj, hcard_pre, ← hbij, add_comm]
       unfold dyckDiff; omega
     have hA₂_mem : A₂ ∈ allDyck (k - a.val) := by
       refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_⟩
       · have hd := hA₂_diff (2 * (k - a.val)) le_rfl
-        have htot : 2 * (k - a.val) + (2 * a.val + 2) = 2 * (k + 1) := by omega
+        have htot : 2 * (k - a.val) + (2 * a.val + 2) = 2 * (k + 1) := by (try dsimp only); omega
         rw [htot, hAend, dyckDiff_self] at hd; omega
       · intro r hr
         rw [hA₂_diff r hr]
-        exact hAnonneg (r + (2 * a.val + 2)) (by omega)
+        exact hAnonneg (r + (2 * a.val + 2)) (by (try dsimp only); omega)
     refine ⟨⟨a, (A₁, A₂)⟩, Finset.mem_sigma.mpr ⟨Finset.mem_univ _, Finset.mem_product.mpr ⟨hA₁_mem, hA₂_mem⟩⟩, ?_⟩
     ext i
     simp only [emb, Finset.mem_filter, Finset.mem_univ, true_and, A₁, A₂]
     constructor
     · rintro (h0 | ⟨hi, hge1, hle, hin⟩ | ⟨hi, hge2, hin⟩)
-      · have : i = ⟨0, by omega⟩ := Fin.ext h0; rw [this]; exact h0mem
-      · convert hin using 1; exact Fin.ext (by omega)
-      · convert hin using 1; exact Fin.ext (by omega)
+      · have : i = ⟨0, by (try dsimp only); omega⟩ := Fin.ext h0; rw [this]; exact h0mem
+      · convert hin using 1; exact Fin.ext (by (try dsimp only); omega)
+      · convert hin using 1; exact Fin.ext (by (try dsimp only); omega)
     · intro hi
       by_cases h0 : i.val = 0
       · exact Or.inl h0
       · by_cases hle : i.val ≤ 2 * a.val
-        · exact Or.inr (Or.inl ⟨by omega, by omega, hle, by convert hi using 1; exact Fin.ext (by omega)⟩)
+        · exact Or.inr (Or.inl ⟨by (try dsimp only); omega, by (try dsimp only); omega, hle, by convert hi using 1; exact Fin.ext (by (try dsimp only); omega)⟩)
         · by_cases hmid : i.val = 2 * a.val + 1
-          · exfalso; exact hlast_not (by convert hi using 1; exact Fin.ext hmid)
-          · exact Or.inr (Or.inr ⟨by omega, by omega, by convert hi using 1; exact Fin.ext (by omega)⟩)
+          · exfalso; exact hlast_not (by convert hi using 1; exact Fin.ext hmid.symm)
+          · exact Or.inr (Or.inr ⟨by (try dsimp only); omega, by (try dsimp only); omega, by convert hi using 1; exact Fin.ext (by (try dsimp only); omega)⟩)
 
 theorem card_allDyck_eq_cat (k : ℕ) : (allDyck k).card = cat k := by
   induction k using Nat.strong_induction_on with
@@ -1097,7 +1097,7 @@ theorem card_goodPairs_eq_narayana (n s : ℕ) (hs : s ≤ n) :
       Nat.find h
     let firstPos (q : Finset (Fin n) × Finset (Fin n)) (h : ∃ m ≤ n, 1 ≤ prefDiff q.1 q.2 m) : ℕ :=
       Nat.find h
-    have hspecN : ∀ p (h : ∃ m ≤ n, prefDiff p.1 p.2 m < 0),
+    have hspecN : ∀ (p : Finset (Fin n) × Finset (Fin n)) (h : ∃ m ≤ n, prefDiff p.1 p.2 m < 0),
         Nat.find h ≤ n ∧ prefDiff p.1 p.2 (Nat.find h) = -1 ∧
         ∀ r < Nat.find h, 0 ≤ prefDiff p.1 p.2 r := by
       intro p h
@@ -1114,7 +1114,7 @@ theorem card_goodPairs_eq_narayana (n s : ℕ) (hs : s ≤ n) :
       rw [hsub] at hstep
       have heq : prefDiff p.1 p.2 (Nat.find h) = -1 := by split_ifs at hstep <;> omega
       exact ⟨hs'.1, heq, hmin⟩
-    have hspecP : ∀ q (h : ∃ m ≤ n, 1 ≤ prefDiff q.1 q.2 m),
+    have hspecP : ∀ (q : Finset (Fin n) × Finset (Fin n)) (h : ∃ m ≤ n, 1 ≤ prefDiff q.1 q.2 m),
         Nat.find h ≤ n ∧ prefDiff q.1 q.2 (Nat.find h) = 1 ∧
         ∀ r < Nat.find h, prefDiff q.1 q.2 r ≤ 0 := by
       intro q h
@@ -1183,7 +1183,7 @@ theorem card_goodPairs_eq_narayana (n s : ℕ) (hs : s ≤ n) :
       change swapPrefix (firstNeg p hpn) p = q
       rw [hm_eq]; exact swapPrefix_invol m q
   rw [(narayana_eq_det_and_dvd n s hs).2.2]
-  rw [htot, halt] at hpart; rw [hbij] at hpart; omega
+  rw [htot, hbij, halt] at hpart; omega
 
 /-- Narayana polynomial `∑_{s=0}^n N(n + 1, s) γ^s` (= `mpMoment γ (n + 1)`). -/
 def mpPoly (n : ℕ) (γ : ℝ) : ℝ :=
@@ -1364,13 +1364,13 @@ private lemma mpPoly_succ (n : ℕ) (γ : ℝ) :
       have h1 : insert z0 (shiftFin p₁.1) = insert z0 (shiftFin p₂.1) := congrArg Prod.fst h
       have h2 : insert z0 (shiftFin p₁.2) = insert z0 (shiftFin p₂.2) := congrArg Prod.snd h
       have hs1 : shiftFin p₁.1 = shiftFin p₂.1 := by
-        have := congrArg (fun S => S.erase z0) h1
-        rwa [Finset.erase_insert (zero_not_mem_shiftFin p₁.1),
-             Finset.erase_insert (zero_not_mem_shiftFin p₂.1)] at this
+        ext i; by_cases hi : i = z0
+        · subst hi; simp [zero_not_mem_shiftFin]
+        · have hm := Finset.ext_iff.mp h1 i; simpa [hi] using hm
       have hs2 : shiftFin p₁.2 = shiftFin p₂.2 := by
-        have := congrArg (fun S => S.erase z0) h2
-        rwa [Finset.erase_insert (zero_not_mem_shiftFin p₁.2),
-             Finset.erase_insert (zero_not_mem_shiftFin p₂.2)] at this
+        ext i; by_cases hi : i = z0
+        · subst hi; simp [zero_not_mem_shiftFin]
+        · have hm := Finset.ext_iff.mp h2 i; simpa [hi] using hm
       exact Prod.ext
         (Finset.image_injective (Fin.succ_injective n) hs1)
         (Finset.image_injective (Fin.succ_injective n) hs2)
@@ -1382,10 +1382,10 @@ private lemma mpPoly_succ (n : ℕ) (γ : ℝ) :
       let B : Finset (Fin n) := Finset.univ.filter fun i => i.succ ∈ q.2
       have hA0 : shiftFin A = q.1.erase z0 := by
         rw [← unshift_spec (q.1.erase z0) (Finset.notMem_erase z0 q.1)]
-        congr 1; ext i; simp [Finset.mem_erase, z0, Fin.ext_iff, Fin.succ_ne_zero]
+        congr 1; ext i; simp [A, Finset.mem_erase, z0, Fin.ext_iff]
       have hB0 : shiftFin B = q.2.erase z0 := by
         rw [← unshift_spec (q.2.erase z0) (Finset.notMem_erase z0 q.2)]
-        congr 1; ext i; simp [Finset.mem_erase, z0, Fin.ext_iff, Fin.succ_ne_zero]
+        congr 1; ext i; simp [B, Finset.mem_erase, z0, Fin.ext_iff]
       have hA : insert z0 (shiftFin A) = q.1 := by rw [hA0, Finset.insert_erase hz1]
       have hB : insert z0 (shiftFin B) = q.2 := by rw [hB0, Finset.insert_erase hz2]
       refine ⟨(A, B), Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_⟩, Prod.ext hA hB⟩
@@ -1393,7 +1393,7 @@ private lemma mpPoly_succ (n : ℕ) (γ : ℝ) :
         have h2 := congrArg Finset.card hB
         rw [Finset.card_insert_of_notMem (zero_not_mem_shiftFin A), card_shiftFin] at h1
         rw [Finset.card_insert_of_notMem (zero_not_mem_shiftFin B), card_shiftFin] at h2
-        dsimp only at hcard; omega
+        omega
       · intro m hm
         rw [← prefDiff_insert_zero_shiftFin A B m, hA, hB]; exact hnn (m + 1) (by omega)
     · intro p _
@@ -1403,25 +1403,25 @@ private lemma mpPoly_succ (n : ℕ) (γ : ℝ) :
     let T := Sigma fun a : Fin n => (Finset (Fin a.val) × Finset (Fin a.val)) × (Finset (Fin (n - 1 - a.val)) × Finset (Fin (n - 1 - a.val)))
     let emb1 (a : Fin n) (A₁ : Finset (Fin a.val)) (A₂ : Finset (Fin (n - 1 - a.val))) :
         Finset (Fin (n + 1)) :=
-      {⟨a.val + 1, by omega⟩} ∪
-      (A₁.image fun i => ⟨i.val + 1, by omega⟩) ∪
-      (A₂.image fun i => ⟨i.val + (a.val + 2), by omega⟩)
+      {⟨a.val + 1, by (try dsimp only); omega⟩} ∪
+      (A₁.image fun i => ⟨i.val + 1, by (try dsimp only); omega⟩) ∪
+      (A₂.image fun i => ⟨i.val + (a.val + 2), by (try dsimp only); omega⟩)
     let emb2 (a : Fin n) (B₁ : Finset (Fin a.val)) (B₂ : Finset (Fin (n - 1 - a.val))) :
         Finset (Fin (n + 1)) :=
       {z0} ∪
-      (B₁.image fun i => ⟨i.val + 1, by omega⟩) ∪
-      (B₂.image fun i => ⟨i.val + (a.val + 2), by omega⟩)
+      (B₁.image fun i => ⟨i.val + 1, by (try dsimp only); omega⟩) ∪
+      (B₂.image fun i => ⟨i.val + (a.val + 2), by (try dsimp only); omega⟩)
     have hcard_emb1 : ∀ (a : Fin n) (A₁ : Finset (Fin a.val)) (A₂ : Finset (Fin (n - 1 - a.val))) (m : ℕ),
         ((emb1 a A₁ A₂).filter fun i => i.val < m).card =
           (if a.val + 1 < m then 1 else 0) +
           (A₁.filter fun i => i.val < m - 1).card +
           (A₂.filter fun i => i.val < m - (a.val + 2)).card := by
       intro a A₁ A₂ m
-      let p0 : Finset (Fin (n + 1)) := if a.val + 1 < m then {⟨a.val + 1, by omega⟩} else ∅
+      let p0 : Finset (Fin (n + 1)) := if a.val + 1 < m then {⟨a.val + 1, by (try dsimp only); omega⟩} else ∅
       let p1 : Finset (Fin (n + 1)) :=
-        (A₁.filter fun i => i.val < m - 1).image fun i => ⟨i.val + 1, by omega⟩
+        (A₁.filter fun i => i.val < m - 1).image fun i => ⟨i.val + 1, by (try dsimp only); omega⟩
       let p2 : Finset (Fin (n + 1)) :=
-        (A₂.filter fun i => i.val < m - (a.val + 2)).image fun i => ⟨i.val + (a.val + 2), by omega⟩
+        (A₂.filter fun i => i.val < m - (a.val + 2)).image fun i => ⟨i.val + (a.val + 2), by (try dsimp only); omega⟩
       have hun : (emb1 a A₁ A₂).filter (fun i => i.val < m) = p0 ∪ p1 ∪ p2 := by
         ext i; simp only [Finset.mem_filter, emb1, Finset.mem_union, Finset.mem_singleton,
           Finset.mem_image, p0, p1, p2]
@@ -1468,9 +1468,9 @@ private lemma mpPoly_succ (n : ℕ) (γ : ℝ) :
       intro a B₁ B₂ m
       let p0 : Finset (Fin (n + 1)) := if 0 < m then {z0} else ∅
       let p1 : Finset (Fin (n + 1)) :=
-        (B₁.filter fun i => i.val < m - 1).image fun i => ⟨i.val + 1, by omega⟩
+        (B₁.filter fun i => i.val < m - 1).image fun i => ⟨i.val + 1, by (try dsimp only); omega⟩
       let p2 : Finset (Fin (n + 1)) :=
-        (B₂.filter fun i => i.val < m - (a.val + 2)).image fun i => ⟨i.val + (a.val + 2), by omega⟩
+        (B₂.filter fun i => i.val < m - (a.val + 2)).image fun i => ⟨i.val + (a.val + 2), by (try dsimp only); omega⟩
       have hun : (emb2 a B₁ B₂).filter (fun i => i.val < m) = p0 ∪ p1 ∪ p2 := by
         ext i; simp only [Finset.mem_filter, emb2, Finset.mem_union, Finset.mem_singleton,
           Finset.mem_image, p0, p1, p2]
@@ -1531,9 +1531,11 @@ private lemma mpPoly_succ (n : ℕ) (γ : ℝ) :
             refine Finset.sum_congr rfl fun q₁ _ => ?_
             rw [Finset.mul_sum, Finset.mul_sum]
             refine Finset.sum_congr rfl fun q₂ _ => ?_
-            rw [show 1 + q₁.1.card + q₂.1.card = (q₁.1.card + q₂.1.card) + 1 by omega,
+            rw [show 1 + q₁.1.card + q₂.1.card = (q₁.1.card + q₂.1.card) + 1 by (try dsimp only); omega,
                 pow_succ', pow_add]
-        _ = ∑ x ∈ Tset, γ ^ (1 + x.2.1.1.card + x.2.2.1.card) := (Finset.sum_sigma' _ _ _).symm
+        _ = ∑ x ∈ Tset, γ ^ (1 + x.2.1.1.card + x.2.2.1.card) := by
+            dsimp only [Tset]; rw [Finset.sum_sigma]
+            exact Finset.sum_congr rfl fun a _ => (Finset.sum_product _ _ _).symm
     rw [hrhs]; symm
     refine Finset.sum_bij (fun (x : T) _ => (emb1 x.1 x.2.1.1 x.2.2.1, emb2 x.1 x.2.1.2 x.2.2.2))
       ?_ ?_ ?_ ?_
@@ -1544,29 +1546,29 @@ private lemma mpPoly_succ (n : ℕ) (γ : ℝ) :
       · have h1 := hcard_emb1 x.1 x.2.1.1 x.2.2.1 (n + 1)
         have h2 := hcard_emb2 x.1 x.2.1.2 x.2.2.2 (n + 1)
         rw [Finset.filter_true_of_mem fun i _ => i.isLt] at h1 h2
-        rw [Finset.filter_true_of_mem fun i _ => by omega] at h1 h2
-        rw [Finset.filter_true_of_mem fun i _ => by omega] at h1 h2
-        rw [if_pos (by omega)] at h1 h2
+        rw [Finset.filter_true_of_mem fun i _ => by (try dsimp only); omega] at h1 h2
+        rw [Finset.filter_true_of_mem fun i _ => by (try dsimp only); omega] at h1 h2
+        rw [if_pos (by (try dsimp only); omega)] at h1 h2
         rw [h1, h2, hx1.1, hx2.1]
       · intro m hm
         rw [hpref_emb]
         by_cases hm0 : m = 0
         · subst hm0; simp [prefDiff_zero]
         · by_cases hm1 : m ≤ x.1.val + 1
-          · rw [if_pos (by omega), if_neg (by omega)]
-            have h2z : m - (x.1.val + 2) = 0 := by omega
+          · rw [if_pos (by (try dsimp only); omega), if_neg (by (try dsimp only); omega)]
+            have h2z : m - (x.1.val + 2) = 0 := by (try dsimp only); omega
             rw [h2z, prefDiff_zero]
-            have := hx1.2 (m - 1) (by omega); omega
-          · rw [if_pos (by omega), if_pos (by omega)]
+            have := hx1.2 (m - 1) (by (try dsimp only); omega); omega
+          · rw [if_pos (by (try dsimp only); omega), if_pos (by (try dsimp only); omega)]
             have h1f : prefDiff x.2.1.1 x.2.1.2 (m - 1) = 0 := by
               have hcl : ∀ S : Finset (Fin x.1.val), (S.filter fun i => i.val < m - 1) = S :=
-                fun S => Finset.filter_true_of_mem fun i _ => by omega
+                fun S => Finset.filter_true_of_mem fun i _ => by (try dsimp only); omega
               unfold prefDiff; rw [hcl, hcl, hx1.1]; ring
             rw [h1f]
-            have := hx2.2 (m - (x.1.val + 2)) (by omega); omega
+            have := hx2.2 (m - (x.1.val + 2)) (by (try dsimp only); omega); omega
       · simp only [emb1, Finset.mem_union, Finset.mem_singleton, Finset.mem_image, z0]
-        rintro ((h | ⟨j, _, h⟩) | ⟨j, _, h⟩) <;> (have := congrArg Fin.val h; omega)
-      · simp only [emb2, Finset.mem_union, Finset.mem_singleton]; left; left; rfl
+        rintro ((h | ⟨j, _, h⟩) | ⟨j, _, h⟩) <;> (have := congrArg Fin.val h; dsimp only at this; omega)
+      · simp only [emb2, Finset.mem_union, Finset.mem_singleton, true_or]
     · intro x₁ hx₁ x₂ hx₂ heq
       have hx1₁ := (Finset.mem_filter.mp (Finset.mem_product.mp (Finset.mem_sigma.mp hx₁).2).1).2
       have hx1₂ := (Finset.mem_filter.mp (Finset.mem_product.mp (Finset.mem_sigma.mp hx₂).2).1).2
@@ -1578,18 +1580,18 @@ private lemma mpPoly_succ (n : ℕ) (γ : ℝ) :
             0 < prefDiff (emb1 x.1 x.2.1.1 x.2.2.1) (emb2 x.1 x.2.1.2 x.2.2.2) m := by
         intro x hnn hcd
         constructor
-        · rw [hpref_emb, if_pos (by omega), if_pos (by omega),
-              show x.1.val + 2 - 1 = x.1.val + 1 by omega,
-              show x.1.val + 2 - (x.1.val + 2) = 0 by omega, prefDiff_zero]
+        · rw [hpref_emb, if_pos (by (try dsimp only); omega), if_pos (by (try dsimp only); omega),
+              show x.1.val + 2 - 1 = x.1.val + 1 by (try dsimp only); omega,
+              show x.1.val + 2 - (x.1.val + 2) = 0 by (try dsimp only); omega, prefDiff_zero]
           have h1f : prefDiff x.2.1.1 x.2.1.2 (x.1.val + 1) = 0 := by
             have hcl : ∀ S : Finset (Fin x.1.val), (S.filter fun i => i.val < x.1.val + 1) = S :=
-              fun S => Finset.filter_true_of_mem fun i _ => by omega
+              fun S => Finset.filter_true_of_mem fun i _ => by (try dsimp only); omega
             unfold prefDiff; rw [hcl, hcl, hcd]; ring
           rw [h1f]; ring
         · intro m hm1 hm2
-          rw [hpref_emb, if_pos (by omega), if_neg (by omega),
-              show m - (x.1.val + 2) = 0 by omega, prefDiff_zero]
-          have := hnn (m - 1) (by omega); omega
+          rw [hpref_emb, if_pos (by (try dsimp only); omega), if_neg (by (try dsimp only); omega),
+              show m - (x.1.val + 2) = 0 by (try dsimp only); omega, prefDiff_zero]
+          have := hnn (m - 1) (by (try dsimp only); omega); omega
       have ha_eq : x₁.1 = x₂.1 := by
         have hf1 := hfirst x₁ hx1₁.2 hx1₁.1
         have hf2 := hfirst x₂ hx1₂.2 hx1₂.1
@@ -1598,61 +1600,61 @@ private lemma mpPoly_succ (n : ℕ) (γ : ℝ) :
         rw [h1eq, h2eq] at hf1
         by_contra hne
         rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with hlt | hgt
-        · have := hf2.2 (x₁.1.val + 2) (by omega) (by omega); omega
-        · have := hf1.2 (x₂.1.val + 2) (by omega) (by omega); omega
+        · have := hf2.2 (x₁.1.val + 2) (by (try dsimp only); omega) (by (try dsimp only); omega); omega
+        · have := hf1.2 (x₂.1.val + 2) (by (try dsimp only); omega) (by (try dsimp only); omega); omega
       rcases x₁ with ⟨a₁, ⟨A1, B1⟩, ⟨A2, B2⟩⟩
       rcases x₂ with ⟨a₂, ⟨A1', B1'⟩, ⟨A2', B2'⟩⟩
       dsimp only at ha_eq; subst ha_eq
       have h1eq := congrArg Prod.fst heq
       have h2eq := congrArg Prod.snd heq
       have hA1 : A1 = A1' := by
-        ext i; have hm := congrArg (fun S => (⟨i.val + 1, by omega⟩ : Fin (n + 1)) ∈ S) h1eq
+        ext i; have hm := Finset.ext_iff.mp h1eq (⟨i.val + 1, by have := i.isLt; have := a₁.isLt; omega⟩ : Fin (n + 1))
         simp only [emb1, Finset.mem_union, Finset.mem_singleton, Finset.mem_image] at hm
         constructor <;> intro hi
-        · rcases hm.mp (Or.inl (Or.inr ⟨i, hi, rfl⟩)) with h | ⟨j, hj, h⟩ | ⟨j, _, h⟩
-          · have := congrArg Fin.val h; omega
-          · have : j = i := Fin.ext (by have := congrArg Fin.val h; omega); rwa [← this]
-          · have := congrArg Fin.val h; omega
-        · rcases hm.mpr (Or.inl (Or.inr ⟨i, hi, rfl⟩)) with h | ⟨j, hj, h⟩ | ⟨j, _, h⟩
-          · have := congrArg Fin.val h; omega
-          · have : j = i := Fin.ext (by have := congrArg Fin.val h; omega); rwa [← this]
-          · have := congrArg Fin.val h; omega
+        · rcases hm.mp (Or.inl (Or.inr ⟨i, hi, rfl⟩)) with (h | ⟨j, hj, h⟩) | ⟨j, _, h⟩
+          · have := congrArg Fin.val h; dsimp only at this; have := i.isLt; omega
+          · have : j = i := Fin.ext (by have := congrArg Fin.val h; dsimp only at this; omega); rwa [← this]
+          · have := congrArg Fin.val h; dsimp only at this; have := i.isLt; omega
+        · rcases hm.mpr (Or.inl (Or.inr ⟨i, hi, rfl⟩)) with (h | ⟨j, hj, h⟩) | ⟨j, _, h⟩
+          · have := congrArg Fin.val h; dsimp only at this; have := i.isLt; omega
+          · have : j = i := Fin.ext (by have := congrArg Fin.val h; dsimp only at this; omega); rwa [← this]
+          · have := congrArg Fin.val h; dsimp only at this; have := i.isLt; omega
       have hA2 : A2 = A2' := by
-        ext i; have hm := congrArg (fun S => (⟨i.val + (a₁.val + 2), by omega⟩ : Fin (n + 1)) ∈ S) h1eq
+        ext i; have hm := Finset.ext_iff.mp h1eq (⟨i.val + (a₁.val + 2), by have := i.isLt; have := a₁.isLt; omega⟩ : Fin (n + 1))
         simp only [emb1, Finset.mem_union, Finset.mem_singleton, Finset.mem_image] at hm
         constructor <;> intro hi
-        · rcases hm.mp (Or.inr ⟨i, hi, rfl⟩) with h | ⟨j, _, h⟩ | ⟨j, hj, h⟩
-          · have := congrArg Fin.val h; omega
-          · have := congrArg Fin.val h; omega
-          · have : j = i := Fin.ext (by have := congrArg Fin.val h; omega); rwa [← this]
-        · rcases hm.mpr (Or.inr ⟨i, hi, rfl⟩) with h | ⟨j, _, h⟩ | ⟨j, hj, h⟩
-          · have := congrArg Fin.val h; omega
-          · have := congrArg Fin.val h; omega
-          · have : j = i := Fin.ext (by have := congrArg Fin.val h; omega); rwa [← this]
+        · rcases hm.mp (Or.inr ⟨i, hi, rfl⟩) with (h | ⟨j, _, h⟩) | ⟨j, hj, h⟩
+          · have := congrArg Fin.val h; dsimp only at this; omega
+          · have := congrArg Fin.val h; dsimp only at this; have := j.isLt; omega
+          · have : j = i := Fin.ext (by have := congrArg Fin.val h; dsimp only at this; omega); rwa [← this]
+        · rcases hm.mpr (Or.inr ⟨i, hi, rfl⟩) with (h | ⟨j, _, h⟩) | ⟨j, hj, h⟩
+          · have := congrArg Fin.val h; dsimp only at this; omega
+          · have := congrArg Fin.val h; dsimp only at this; have := j.isLt; omega
+          · have : j = i := Fin.ext (by have := congrArg Fin.val h; dsimp only at this; omega); rwa [← this]
       have hB1 : B1 = B1' := by
-        ext i; have hm := congrArg (fun S => (⟨i.val + 1, by omega⟩ : Fin (n + 1)) ∈ S) h2eq
+        ext i; have hm := Finset.ext_iff.mp h2eq (⟨i.val + 1, by have := i.isLt; have := a₁.isLt; omega⟩ : Fin (n + 1))
         simp only [emb2, Finset.mem_union, Finset.mem_singleton, Finset.mem_image, z0] at hm
         constructor <;> intro hi
-        · rcases hm.mp (Or.inl (Or.inr ⟨i, hi, rfl⟩)) with h | ⟨j, hj, h⟩ | ⟨j, _, h⟩
-          · have := congrArg Fin.val h; omega
-          · have : j = i := Fin.ext (by have := congrArg Fin.val h; omega); rwa [← this]
-          · have := congrArg Fin.val h; omega
-        · rcases hm.mpr (Or.inl (Or.inr ⟨i, hi, rfl⟩)) with h | ⟨j, hj, h⟩ | ⟨j, _, h⟩
-          · have := congrArg Fin.val h; omega
-          · have : j = i := Fin.ext (by have := congrArg Fin.val h; omega); rwa [← this]
-          · have := congrArg Fin.val h; omega
+        · rcases hm.mp (Or.inl (Or.inr ⟨i, hi, rfl⟩)) with (h | ⟨j, hj, h⟩) | ⟨j, _, h⟩
+          · have := congrArg Fin.val h; dsimp only at this; omega
+          · have : j = i := Fin.ext (by have := congrArg Fin.val h; dsimp only at this; omega); rwa [← this]
+          · have := congrArg Fin.val h; dsimp only at this; have := i.isLt; omega
+        · rcases hm.mpr (Or.inl (Or.inr ⟨i, hi, rfl⟩)) with (h | ⟨j, hj, h⟩) | ⟨j, _, h⟩
+          · have := congrArg Fin.val h; dsimp only at this; omega
+          · have : j = i := Fin.ext (by have := congrArg Fin.val h; dsimp only at this; omega); rwa [← this]
+          · have := congrArg Fin.val h; dsimp only at this; have := i.isLt; omega
       have hB2 : B2 = B2' := by
-        ext i; have hm := congrArg (fun S => (⟨i.val + (a₁.val + 2), by omega⟩ : Fin (n + 1)) ∈ S) h2eq
+        ext i; have hm := Finset.ext_iff.mp h2eq (⟨i.val + (a₁.val + 2), by have := i.isLt; have := a₁.isLt; omega⟩ : Fin (n + 1))
         simp only [emb2, Finset.mem_union, Finset.mem_singleton, Finset.mem_image, z0] at hm
         constructor <;> intro hi
-        · rcases hm.mp (Or.inr ⟨i, hi, rfl⟩) with h | ⟨j, _, h⟩ | ⟨j, hj, h⟩
-          · have := congrArg Fin.val h; omega
-          · have := congrArg Fin.val h; omega
-          · have : j = i := Fin.ext (by have := congrArg Fin.val h; omega); rwa [← this]
-        · rcases hm.mpr (Or.inr ⟨i, hi, rfl⟩) with h | ⟨j, _, h⟩ | ⟨j, hj, h⟩
-          · have := congrArg Fin.val h; omega
-          · have := congrArg Fin.val h; omega
-          · have : j = i := Fin.ext (by have := congrArg Fin.val h; omega); rwa [← this]
+        · rcases hm.mp (Or.inr ⟨i, hi, rfl⟩) with (h | ⟨j, _, h⟩) | ⟨j, hj, h⟩
+          · have := congrArg Fin.val h; dsimp only at this; omega
+          · have := congrArg Fin.val h; dsimp only at this; have := j.isLt; omega
+          · have : j = i := Fin.ext (by have := congrArg Fin.val h; dsimp only at this; omega); rwa [← this]
+        · rcases hm.mpr (Or.inr ⟨i, hi, rfl⟩) with (h | ⟨j, _, h⟩) | ⟨j, hj, h⟩
+          · have := congrArg Fin.val h; dsimp only at this; omega
+          · have := congrArg Fin.val h; dsimp only at this; have := j.isLt; omega
+          · have : j = i := Fin.ext (by have := congrArg Fin.val h; dsimp only at this; omega); rwa [← this]
       subst hA1; subst hA2; subst hB1; subst hB2; rfl
     · intro q hq
       have hqG := (Finset.mem_filter.mp hq).1
@@ -1663,36 +1665,36 @@ private lemma mpPoly_succ (n : ℕ) (γ : ℝ) :
         prefDiff q.1 q.2 0 + (if z0 ∈ q.2 then 1 else 0) - (if z0 ∈ q.1 then 1 else 0) at hstep0
       rw [prefDiff_zero, if_pos hz2, if_neg hz1] at hstep0
       have hend : prefDiff q.1 q.2 (n + 1) = 0 := by rw [prefDiff_self, hcard]; ring
-      have hex : ∃ m : ℕ, 1 ≤ m ∧ m ≤ n + 1 ∧ prefDiff q.1 q.2 m = 0 := ⟨n + 1, by omega, le_rfl, hend⟩
+      have hex : ∃ m : ℕ, 1 ≤ m ∧ m ≤ n + 1 ∧ prefDiff q.1 q.2 m = 0 := ⟨n + 1, by (try dsimp only); omega, le_rfl, hend⟩
       let m₀ := Nat.find hex
       have hm₀ := Nat.find_spec hex
       have hm₀_min : ∀ m, 1 ≤ m → m < m₀ → 0 < prefDiff q.1 q.2 m := fun m hm1 hm2 => by
         have hnot := Nat.find_min hex hm2
-        have hne : prefDiff q.1 q.2 m ≠ 0 := fun h => hnot ⟨hm1, by omega, h⟩
-        have := hnn m (by omega); omega
+        have hne : prefDiff q.1 q.2 m ≠ 0 := fun h => hnot ⟨hm1, by (try dsimp only); omega, h⟩
+        have := hnn m (by (try dsimp only); omega); omega
       have hm₀_ge2 : 2 ≤ m₀ := by
-        by_contra hlt; have : m₀ = 1 := by omega
-        have := hm₀.2.2; rw [this] at this; linarith [hm₀.2.2, hstep0]
-      let a : Fin n := ⟨m₀ - 2, by omega⟩
+        by_contra hlt; have hm1 : m₀ = 1 := by (try dsimp only); omega
+        have hz := hm₀.2.2; rw [hm1] at hz; linarith [hz, hstep0]
+      let a : Fin n := ⟨m₀ - 2, by (try dsimp only); omega⟩
       have hm₀_eq : m₀ = a.val + 2 := by simp [a]; omega
       have hprev : prefDiff q.1 q.2 (a.val + 1) = 1 ∧
-          (⟨a.val + 1, by omega⟩ : Fin (n + 1)) ∈ q.1 ∧
-          (⟨a.val + 1, by omega⟩ : Fin (n + 1)) ∉ q.2 := by
-        have hst := prefDiff_succ q.1 q.2 (m := a.val + 1) (by omega)
-        have hpos := hm₀_min (a.val + 1) (by omega) (by omega)
+          (⟨a.val + 1, by (try dsimp only); omega⟩ : Fin (n + 1)) ∈ q.1 ∧
+          (⟨a.val + 1, by (try dsimp only); omega⟩ : Fin (n + 1)) ∉ q.2 := by
+        have hst := prefDiff_succ q.1 q.2 (m := a.val + 1) (by (try dsimp only); omega)
+        have hpos := hm₀_min (a.val + 1) (by (try dsimp only); omega) (by (try dsimp only); omega)
         have hz : prefDiff q.1 q.2 (a.val + 2) = 0 := by rw [← hm₀_eq]; exact hm₀.2.2
         change prefDiff q.1 q.2 (a.val + 2) = _ at hst
         split_ifs at hst with hb ha
         · omega
         · omega
-        · exact ⟨by omega, ha, hb⟩
+        · exact ⟨by (try dsimp only); omega, ha, hb⟩
         · omega
-      let A₁ : Finset (Fin a.val) := Finset.univ.filter fun i => ⟨i.val + 1, by omega⟩ ∈ q.1
-      let B₁ : Finset (Fin a.val) := Finset.univ.filter fun i => ⟨i.val + 1, by omega⟩ ∈ q.2
+      let A₁ : Finset (Fin a.val) := Finset.univ.filter fun i => ⟨i.val + 1, by (try dsimp only); omega⟩ ∈ q.1
+      let B₁ : Finset (Fin a.val) := Finset.univ.filter fun i => ⟨i.val + 1, by (try dsimp only); omega⟩ ∈ q.2
       let A₂ : Finset (Fin (n - 1 - a.val)) :=
-        Finset.univ.filter fun i => ⟨i.val + (a.val + 2), by omega⟩ ∈ q.1
+        Finset.univ.filter fun i => ⟨i.val + (a.val + 2), by (try dsimp only); omega⟩ ∈ q.1
       let B₂ : Finset (Fin (n - 1 - a.val)) :=
-        Finset.univ.filter fun i => ⟨i.val + (a.val + 2), by omega⟩ ∈ q.2
+        Finset.univ.filter fun i => ⟨i.val + (a.val + 2), by (try dsimp only); omega⟩ ∈ q.2
       have h1eq : emb1 a A₁ A₂ = q.1 := by
         ext i; simp only [emb1, Finset.mem_union, Finset.mem_singleton, Finset.mem_image, A₁, A₂,
           Finset.mem_filter, Finset.mem_univ, true_and]
@@ -1705,12 +1707,12 @@ private lemma mpPoly_succ (n : ℕ) (γ : ℝ) :
           by_cases h0 : i.val = 0
           · exfalso; exact hz1 (by convert hi using 1; exact Fin.ext h0.symm)
           · by_cases hle : i.val ≤ a.val
-            · exact Or.inl (Or.inr ⟨⟨i.val - 1, by omega⟩, by convert hi using 1; exact Fin.ext (by omega),
-                Fin.ext (by omega)⟩)
+            · exact Or.inl (Or.inr ⟨⟨i.val - 1, by (try dsimp only); omega⟩, by convert hi using 1; exact Fin.ext (by (try dsimp only); omega),
+                Fin.ext (by (try dsimp only); omega)⟩)
             · by_cases hmid : i.val = a.val + 1
               · exact Or.inl (Or.inl (Fin.ext hmid))
-              · exact Or.inr ⟨⟨i.val - (a.val + 2), by omega⟩, by convert hi using 1; exact Fin.ext (by omega),
-                  Fin.ext (by omega)⟩
+              · exact Or.inr ⟨⟨i.val - (a.val + 2), by (try dsimp only); omega⟩, by convert hi using 1; exact Fin.ext (by (try dsimp only); omega),
+                  Fin.ext (by (try dsimp only); omega)⟩
       have h2eq : emb2 a B₁ B₂ = q.2 := by
         ext i; simp only [emb2, Finset.mem_union, Finset.mem_singleton, Finset.mem_image, B₁, B₂,
           Finset.mem_filter, Finset.mem_univ, true_and, z0]
@@ -1723,45 +1725,45 @@ private lemma mpPoly_succ (n : ℕ) (γ : ℝ) :
           by_cases h0 : i.val = 0
           · exact Or.inl (Or.inl (Fin.ext h0))
           · by_cases hle : i.val ≤ a.val
-            · exact Or.inl (Or.inr ⟨⟨i.val - 1, by omega⟩, by convert hi using 1; exact Fin.ext (by omega),
-                Fin.ext (by omega)⟩)
+            · exact Or.inl (Or.inr ⟨⟨i.val - 1, by (try dsimp only); omega⟩, by convert hi using 1; exact Fin.ext (by (try dsimp only); omega),
+                Fin.ext (by (try dsimp only); omega)⟩)
             · by_cases hmid : i.val = a.val + 1
               · exfalso; exact hprev.2.2 (by convert hi using 1; exact Fin.ext hmid.symm)
-              · exact Or.inr ⟨⟨i.val - (a.val + 2), by omega⟩, by convert hi using 1; exact Fin.ext (by omega),
-                  Fin.ext (by omega)⟩
+              · exact Or.inr ⟨⟨i.val - (a.val + 2), by (try dsimp only); omega⟩, by convert hi using 1; exact Fin.ext (by (try dsimp only); omega),
+                  Fin.ext (by (try dsimp only); omega)⟩
       have hmem1 : (A₁, B₁) ∈ allGood a.val := by
         have hp : ∀ r ≤ a.val, prefDiff A₁ B₁ r = prefDiff q.1 q.2 (r + 1) - 1 := by
           intro r hr
-          rw [← h1eq, ← h2eq, hpref_emb, if_pos (by omega), if_neg (by omega),
-              show r + 1 - 1 = r by omega, show r + 1 - (a.val + 2) = 0 by omega, prefDiff_zero]
+          rw [← h1eq, ← h2eq, hpref_emb, if_pos (by (try dsimp only); omega), if_neg (by (try dsimp only); omega),
+              show r + 1 - 1 = r by (try dsimp only); omega, show r + 1 - (a.val + 2) = 0 by (try dsimp only); omega, prefDiff_zero]
           ring
         refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_⟩
         · have := hp a.val le_rfl; rw [prefDiff_self, hprev.1] at this; omega
-        · intro r hr; rw [hp r hr]; have := hm₀_min (r + 1) (by omega) (by omega); omega
+        · intro r hr; rw [hp r hr]; have := hm₀_min (r + 1) (by (try dsimp only); omega) (by (try dsimp only); omega); omega
       have hmem2 : (A₂, B₂) ∈ allGood (n - 1 - a.val) := by
         have h1c := (Finset.mem_filter.mp hmem1).2.1
         have hp : ∀ r ≤ n - 1 - a.val, prefDiff A₂ B₂ r = prefDiff q.1 q.2 (r + (a.val + 2)) := by
           intro r hr
-          rw [← h1eq, ← h2eq, hpref_emb, if_pos (by omega), if_pos (by omega),
-              show r + (a.val + 2) - (a.val + 2) = r by omega]
+          rw [← h1eq, ← h2eq, hpref_emb, if_pos (by (try dsimp only); omega), if_pos (by (try dsimp only); omega),
+              show r + (a.val + 2) - (a.val + 2) = r by (try dsimp only); omega]
           have h1f : prefDiff A₁ B₁ (r + (a.val + 2) - 1) = 0 := by
             have hcl : ∀ S : Finset (Fin a.val), (S.filter fun i => i.val < r + (a.val + 2) - 1) = S :=
-              fun S => Finset.filter_true_of_mem fun i _ => by omega
+              fun S => Finset.filter_true_of_mem fun i _ => by (try dsimp only); omega
             unfold prefDiff; rw [hcl, hcl, h1c]; ring
           rw [h1f]; ring
         refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_⟩
         · have := hp (n - 1 - a.val) le_rfl
-          rw [prefDiff_self, show n - 1 - a.val + (a.val + 2) = n + 1 by omega, hend] at this; omega
-        · intro r hr; rw [hp r hr]; exact hnn (r + (a.val + 2)) (by omega)
+          rw [prefDiff_self, show n - 1 - a.val + (a.val + 2) = n + 1 by (try dsimp only); omega, hend] at this; omega
+        · intro r hr; rw [hp r hr]; exact hnn (r + (a.val + 2)) (by (try dsimp only); omega)
       refine ⟨⟨a, ((A₁, B₁), (A₂, B₂))⟩,
         Finset.mem_sigma.mpr ⟨Finset.mem_univ _, Finset.mem_product.mpr ⟨hmem1, hmem2⟩⟩,
         Prod.ext h1eq h2eq⟩
     · intro x _
       have hc := hcard_emb1 x.1 x.2.1.1 x.2.2.1 (n + 1)
       rw [Finset.filter_true_of_mem fun i _ => i.isLt,
-          Finset.filter_true_of_mem fun i _ => by omega,
-          Finset.filter_true_of_mem fun i _ => by omega,
-          if_pos (by omega)] at hc
+          Finset.filter_true_of_mem fun i _ => by (try dsimp only); omega,
+          Finset.filter_true_of_mem fun i _ => by (try dsimp only); omega,
+          if_pos (by (try dsimp only); omega)] at hc
       dsimp only; rw [hc]; congr 1; omega
   rw [hpart, hsum00, hsum11, hsum01]; ring
 
