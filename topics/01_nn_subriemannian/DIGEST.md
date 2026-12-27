@@ -5156,3 +5156,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**开启第 27 轮、第 172 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · O36 验真卡片：【跨支柱 `O35 × O25 × O29 × A35 × E08` · 深化 `O-1 / O-2 / O-3 / O-4 / O-5` · **第 173 个 Lean 文件！**】`LayerNorm-ε → Muon` 平移湮灭链、`Muon` `QuickGELU(β)`-`MLP` 无尺度 Lipschitz 与 `ReLU` 间隙及 `Muon ALiBi + SWA` 斜率灵敏度
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3157/3157` jobs [O36 单文件 `16s`]，`check_integrity.py` **173** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O36MuonLayerNormQuickGELUAndALiBi.lean`
+
+### 一句话白话
+**推进第 27 轮（`A35 → O36 → D35 → M36`），把 `A35` 的三项架构微分律与矩形 `Muon` 谱球包络全面耦合：**
+1. **`LayerNorm-ε → Muon Linear` 平移湮灭链（`muon_layernorm_linear_jacobian_chain`）**：任意矩形 `W ∈ ℝ^{m×d}` 留在 `1/λ` 球内时，常向量方向 `v = c·1` 上对一切 `t` 精确满足 **`D_lin t = 0`**，全局满足 **`‖D_lin t‖ ≤ ‖v‖/(λ r_c) ≤ ‖v‖/(λ √ε)`**！
+2. **`Muon` `QuickGELU(β)`-`MLP` 稳定与 `ReLU` 逼近（`muon_quickgelu_mlp_lipschitz_and_relu_gap`）**：任意矩形 `W_1 ∈ ℝ^{d_ff×d}, W_2 ∈ ℝ^{d×d_ff}` 留在 `1/λ_1, 1/λ_2` 球内时，对一切 `t` 与**任意 `β > 0`** 锁死 **β 无关**全局 Lipschitz **`(5/4)/(λ_1 λ_2)`**，以及与 `ReLU-MLP` 的一致逼近界 **`√d_ff / (λ_2 β)`**！
+3. **`Muon ALiBi + SWA` 斜率灵敏度（`muon_alibi_swa_slope_jacobian_bound`）**：矩形 `W_V ∈ ℝ^{d_v×d}` 留在 `1/λ_v` 球内时，锁死上下文长度无关的 **`‖D_out t‖ ≤ (R_x W √(min T (W+1)) / (√2 λ_v)) |δ_m|`**！
+
+### 成立前提（与审阅注记）
+- 全部主定理完全矩形、任意 `β > 0`，零额外隐藏假设；见证使用非零矩形矩阵 `ℝ^{3×2}` / `ℝ^{2×3}` 边界定常解。评定为 **`MATCHES`**。
+
+### 极简具体例子（`muon_ln_qg_alibi_o36_witness`）
+- **`LayerNorm-ε → W ∈ ℝ^{3×2}`（`λ = 1/2, x = 0, v = (1, 1)`）**：**`D_lin t = 0`**！
+- **`QuickGELU` `β = 17/10`（`λ_1 = 1, λ_2 = 1/2, d_ff = 3`）**：**`5/2`-Lipschitz**，距 `ReLU-MLP` 不超过 **`(20/17) √3`**！
+- **`ALiBi + SWA`（`T = 5, W = 1, i = 3, λ_v = 1/2, R_x = 1, δ_m = 1`）**：**`‖D_out t‖ ≤ 2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O36MuonLayerNormQuickGELUAndALiBi.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_layernorm_linear_jacobian_chain`、`muon_quickgelu_mlp_lipschitz_and_relu_gap`、`muon_alibi_swa_slope_jacobian_bound`、`muon_ln_qg_alibi_o36_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**第 173 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
