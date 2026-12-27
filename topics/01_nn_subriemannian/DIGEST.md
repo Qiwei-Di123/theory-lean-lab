@@ -5104,3 +5104,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**第 170 个 Lean 文件里程碑！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · M35 验真卡片：【跨支柱 `M24 × M34 × A34 × O35 × D34` · 深化 `M-1 / M-4 / M-5` · **收官第 26 轮、第 171 个 Lean 文件！**】双/三重对数 `QK-Norm + RoPE + SWA` 进站律、`NTK-Aware` `RoPE` 频谱拉伸抑制律与第 26 轮统一证书
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**5 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3164/3164` jobs [M35 单文件 `23s`]，`check_integrity.py` **171** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M35QKNormRoPELogScalingAndUnified.lean`
+
+### 一句话白话
+**收官第 26 轮（`A34 → O35 → D34 → M35`），把 `QK-Norm` 精确 Jacobian 与 `O(1/α²)` 径向消失、`RoPE` `SO(2)^F` 偏移 Lipschitz 与 `NTK`/PI 频谱拉伸、上下文无关三球 `SWA` `Q/K/V` 对数进站律与 `PAC` 泛化合成一张端到端证书：**
+1. **双对数 `QK-Norm` 分数进站律（`muon_qknorm_logit_dual_log_entry_scaling`）**：`W_Q, W_K` 全从严格球外启动，超过 `max_k log((R_k0 - 1/λ_k)/ε_k)/(η_k λ_k)` 步即锁死零 `‖x_q‖, ‖x_k‖` 界！
+2. **三重对数 `QK-Norm + RoPE + SWA` `Q/K/V` 进站律（`muon_qknorm_rope_swa_triple_log_entry_scaling`）**：三路矩形权重同时超过各自对数门槛后，锁死无 `R_k` 爆炸、上下文无关的 **`‖D_out t‖`** 上界！
+3. **`NTK-Aware` / PI `RoPE` 频谱拉伸抑制律（`rope_ntk_frequency_scaling_shift_law`）**：任意频段按 `s_f ≥ s_min ≥ 1` 拉伸后，偏移灵敏度精确下降 `s_min` 倍至 **`(ω_max / s_min) |Δ - Δ'| / s`**；因此当上下文扩展 `s_min` 倍（`|Δ - Δ'| ≤ s_min`）时，分数波动严格锁定在 **`≤ ω_max / s`**！
+4. **第 26 轮统一证书（`unified_round26_qknorm_rope_certificate`）**：单条定理同时锁死三球 `QK-Norm + RoPE + SWA`、无范数 `RoPE` 偏移稳定、`O(1/α²)` 径向消失与有限假设类 `PAC` 泛化！
+
+### 成立前提（与审阅注记）
+- 全部定理保持完全矩形与一般维度，零额外隐藏假设；`unified_round26_qknorm_rope_certificate` 通过 `O35` 与 `D34` 传递性引用 `A34.qknorm_logit_exact_jacobian_and_damping`（未重复列为冗余合取项）。评定为 **`MATCHES`**。
+
+### 极简具体例子（`qknorm_rope_m35_witness`）
+- **在 `t = 2` 时（三路门槛全为 `2 log 2 ≤ 2`）**：`W_Q 0 ≠ W_K 0`、`¬ SpecLe (W_Q 0) 1`、`¬ SpecLe (W_V 0) 2`，**`‖D_out 2‖ ≤ (9/2) √2`**！
+- **`NTK`/PI `s_min = 4` 偏移不变性**：对任意满足 **`|Δ - Δ'| ≤ 4`** 的位置差，**`|z_sc(Δ) - z_sc(Δ')| ≤ 1 / √2`**（与扩窗前 `|Δ - Δ'| ≤ 1` 的上界完全一致）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M35QKNormRoPELogScalingAndUnified.lean` **5 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_qknorm_logit_dual_log_entry_scaling`、`muon_qknorm_rope_swa_triple_log_entry_scaling`、`rope_ntk_frequency_scaling_shift_law`、`unified_round26_qknorm_rope_certificate`、`qknorm_rope_m35_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**收官第 26 轮、第 171 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
