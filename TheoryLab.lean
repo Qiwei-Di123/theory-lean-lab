@@ -187,3 +187,4 @@ import TheoryLab.NNSubRiemannian.O38NaturalGradGaussNewtonAndKFAC
 import TheoryLab.NNSubRiemannian.D37BilinearMinMaxAndExtragradient
 import TheoryLab.NNSubRiemannian.M38MeanFieldEntropicAndMcKeanVlasov
 import TheoryLab.NNSubRiemannian.A38EquivariantGNNAndWL
+import TheoryLab.NNSubRiemannian.O39AnisotropicSGDDiffusion
