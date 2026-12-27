@@ -144,6 +144,7 @@ theorem laplace_gaussian_rdp_mechanisms :
           div_le_div_of_nonneg_right (le_trans htri hac) hb.le
         have h2 : Δ₁ / b = ε := by simp only [b]; field_simp [hΔ.ne', hε.ne']
         have h3 : (|z - c| - |z - a|) / b = |z - c| / b - |z - a| / b := sub_div _ _ _
+        rw [neg_div, neg_div]
         linarith
       exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hexp_le) (by positivity)
     exact ⟨hbound x x' hdiff, hbound x' x (by rwa [abs_sub_comm])⟩
@@ -161,7 +162,7 @@ theorem laplace_gaussian_rdp_mechanisms :
         nlinarith
       have hcoef_pos : 0 < (α - 1) / (2 * α - 1) := div_pos hα1 h2α1
       have hsum_one : α / (2 * α - 1) + (α - 1) / (2 * α - 1) = 1 := by
-        field_simp [h2α1.ne']; ring
+        rw [← add_div, show α + (α - 1) = 2 * α - 1 by ring, div_self h2α1.ne']
       have hm := mul_lt_mul_of_pos_left hexp_lt hcoef_pos
       calc inner < (α / (2 * α - 1)) * Real.exp ((α - 1) * Δ / b) +
               ((α - 1) / (2 * α - 1)) * Real.exp ((α - 1) * Δ / b) := by linarith
@@ -467,8 +468,8 @@ theorem rdp_composition_conversion_and_dpsgd_utility :
       simp_rw [← Finset.mul_sum, hQ2sum, mul_one, hQ1sum]
     have hMpos : 0 < rdpMoment α (fun p : Ω₁ × Ω₂ => P₁ p.1 * P₂ p.1 p.2)
                                   (fun p : Ω₁ × Ω₂ => Q₁ p.1 * Q₂ p.1 p.2) := by
-      have hge := rdpMoment_ge_one hα (fun p => mul_nonneg (hP1nn p.1) (hP2nn p.1 p.2))
-        hPprod_sum (fun p => mul_pos (hQ1pos p.1) (hQ2pos p.1 p.2)) hQprod_sum
+      have hge := rdpMoment_ge_one hα (fun p : Ω₁ × Ω₂ => mul_nonneg (hP1nn p.1) (hP2nn p.1 p.2))
+        hPprod_sum (fun p : Ω₁ × Ω₂ => mul_pos (hQ1pos p.1) (hQ2pos p.1 p.2)) hQprod_sum
       linarith
     unfold rdpDiv
     have hlog : Real.log (rdpMoment α (fun p : Ω₁ × Ω₂ => P₁ p.1 * P₂ p.1 p.2)
@@ -526,8 +527,10 @@ theorem rdp_composition_conversion_and_dpsgd_utility :
         rw [← Real.rpow_add hApos]
         congr 1; field_simp [hαpos.ne']; ring
       have hδ_exp : δ ^ (-(1 / (α - 1))) = Real.exp (Real.log (1 / δ) / (α - 1)) := by
-        rw [Real.rpow_def_of_pos hδ0, one_div, Real.log_inv]
-        congr 1; ring
+        rw [Real.rpow_def_of_pos hδ0]
+        congr 1
+        rw [one_div, Real.log_inv]
+        ring
       have hPE_bound : PE ≤ Real.exp (εR + Real.log (1 / δ) / (α - 1)) * QE := by
         calc PE ≤ A ^ ((α - 1) / α) := hPE_A
           _ = A * A ^ (-(1 / α)) := hsplit
@@ -589,7 +592,6 @@ theorem rdp_composition_conversion_and_dpsgd_utility :
       rw [hinside, Real.sqrt_mul (sq_nonneg G), Real.sqrt_sq hG.le]
       ring
     refine ⟨heq, ?_⟩
-    rw [heq]
     have hsub :
         Real.sqrt (1 / T + 8 * d * L / (n ^ 2 * ε ^ 2)) ≤
           1 / Real.sqrt T + 2 * Real.sqrt (2 * d * L) / (n * ε) := by
@@ -691,7 +693,7 @@ theorem algorithmic_stability_and_dp_generalization :
         refine Finset.sum_congr rfl fun ⟨S, z'⟩ _ => ?_
         simp only [e, Equiv.coe_fn_mk, Function.update_self]
         rw [hw_swap S z']
-      rw [← Fintype.sum_prod_type', h1, Fintype.sum_prod_type']
+      rw [← Fintype.sum_prod_type', h1, Fintype.sum_prod_type]
       refine Finset.sum_congr rfl fun S _ => ?_
       rw [← Finset.sum_mul, show ∑ z' : Z, w S * p z' = w S by
         rw [← Finset.mul_sum, hp_sum, mul_one]]
@@ -705,19 +707,18 @@ theorem algorithmic_stability_and_dp_generalization :
           refine Finset.sum_congr rfl fun S _ => ?_
           rw [Finset.mul_sum]
           exact Finset.sum_congr rfl fun z' _ => by ring
-        simp_rw [hc, Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+        simp_rw [hc]; simp [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
       rw [hinner]; field_simp [hnpos.ne']
     have hemp_eq : empRisk =
         (1 / (n : ℝ)) * ∑ i : Fin n, ∑ S : Fin n → Z, ∑ z' : Z,
           w S * p z' * loss (Function.update S i z') z' := by
       simp_rw [hswap]
       simp only [empRisk]
-      rw [Finset.sum_comm]
       calc ∑ S : Fin n → Z, w S * ((1 / (n : ℝ)) * ∑ i : Fin n, loss S (S i))
           = (1 / (n : ℝ)) * ∑ S : Fin n → Z, ∑ i : Fin n, w S * loss S (S i) := by
               rw [Finset.mul_sum]
               refine Finset.sum_congr rfl fun S _ => ?_
-              rw [Finset.mul_sum]; rw [mul_left_comm, Finset.mul_sum]
+              rw [mul_left_comm, Finset.mul_sum]
         _ = (1 / (n : ℝ)) * ∑ i : Fin n, ∑ S : Fin n → Z, w S * loss S (S i) := by
               rw [Finset.sum_comm]
     have hid : popRisk - empRisk =
@@ -806,7 +807,7 @@ theorem algorithmic_stability_and_dp_generalization :
         refine Finset.sum_congr rfl fun ⟨S, z'⟩ _ => ?_
         simp only [e, Equiv.coe_fn_mk, Function.update_self]
         rw [hw_swap S z']
-      rw [← Fintype.sum_prod_type', h1, Fintype.sum_prod_type']
+      rw [← Fintype.sum_prod_type', h1, Fintype.sum_prod_type]
       refine Finset.sum_congr rfl fun S _ => ?_
       rw [← Finset.sum_mul, show ∑ z' : Z, w S * p z' = w S by
         rw [← Finset.mul_sum, hp_sum, mul_one]]
@@ -878,6 +879,7 @@ theorem algorithmic_stability_and_dp_generalization :
     rw [hrew]
     nlinarith [norm_nonneg ((w₁ - w₂) - η • (g₁ - g₂)), norm_nonneg (w₁ - w₂)]
   · intro E _ _ μ L η hμ hμL hη0 hη w₁ w₂ g₁ g₂ hsc
+    have hL : 0 < L := lt_of_lt_of_le hμ hμL
     have hsum_pos : 0 < L + μ := by linarith
     have hrew : (w₁ - η • g₁) - (w₂ - η • g₂) = (w₁ - w₂) - η • (g₁ - g₂) := by
       rw [smul_sub]; abel
@@ -963,7 +965,7 @@ theorem dp_stability_m45_witness :
   · intro w₁ w₂
     have h := algorithmic_stability_and_dp_generalization.{0}.2.2.2.1 (E := ℝ) 1 1 1
       one_pos le_rfl (by norm_num) (by norm_num) w₁ w₂ w₁ w₂
-      (by simp [RCLike.inner_apply, conj_trivial]; ring_nf; exact le_rfl)
+      (by rw [real_inner_self_eq_norm_sq]; linarith)
     norm_num at h ⊢; exact h
   · rw [Real.exp_log (by norm_num : (0 : ℝ) < 2)]; norm_num
 
