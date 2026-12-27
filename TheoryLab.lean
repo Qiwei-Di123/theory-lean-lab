@@ -143,3 +143,4 @@ import TheoryLab.NNSubRiemannian.O27MoEKLProxMuonFullStackAndCE
 import TheoryLab.NNSubRiemannian.D26MoEConcFullStackAndCERate
 import TheoryLab.NNSubRiemannian.M27PACMoEDualEntryAndUnified
 import TheoryLab.NNSubRiemannian.A27SoftcapCETempKLAndMHAStack
+import TheoryLab.NNSubRiemannian.O28MuonSoftcapTempKLAndMHAStack

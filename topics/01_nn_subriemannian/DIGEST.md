@@ -4312,5 +4312,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `softcap_ce_bounds_and_lipschitz`、`temp_ce_and_entropy_kl_decomp`、`full_mha_mlp_stack_bound`、`full_mha_mlp_concat_stack_bound`、`softcap_temp_mha_a27_witness`。
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 140 个 Lean 文件里程碑**，开启第 19 轮！零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
+## 2026-12-27 · O28 验真卡片：【跨支柱 `O25 × O26 × O27 × A27 × D15 × E08` · 深化 `O-1..O-5` · 第 141 个 Lean 文件】`Muon` 软截断与温度缩放 `CE`/`KL` 输出头稳定界及完整 `MHA + MLP` 双球栈
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3145/3145` jobs [O28 单文件 `9.6s`]，`check_integrity.py` **141** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O28MuonSoftcapTempKLAndMHAStack.lean`
+
+### 一句话白话
+**把 `A27` 的 Gemma-2 软截断、`CE = H + KL` 温度分解与多头完整 `MHA + MLP` 块全线接入 `Muon` 谱球保护：**
+1. **`Muon` 软截断与温度缩放 `CE` 输出头稳定（`A27 × O27`）**：任意矩形 `W_lm ∈ ℝ^{V × d}` 处于 `1/λ_lm` 球内时，隐状态漂移 `‖h - h'‖ ≤ ε_h` 下软截断损失永不破顶 **`≤ log V + 2c`**，漂移 **`|Δ ceLoss_sc| ≤ 2 ε_h / λ_lm`**，逆温度 `β > 0` 缩放后 **`|Δ ceLoss_β| ≤ 2 β ε_h / λ_lm`**（全部**与词表 `V` 无关**！）。
+2. **`KL` 散度漂移完全抵消目标熵（`A27 × O27 × D15`）**：利用 `CE = H + KL`，`finEnt p` 逐项相消，直接锁死 **`|Δ klDiv_β| ≤ 2 β ε_h / λ_lm`** 且 `klDiv_β ≥ 0`！
+3. **`Muon` 完整多头 `MHA + MLP` 双球栈（`A27 × O27 × E08`）**：全部 `H` 个注意力头的值矩阵 `W_V` 处于 `1/λ_a` 球、MLP 矩阵 `W_M` 处于 `1/λ_m` 球时，对所有训练步 `t ≥ 0`、所有深度 `L ≥ 1`（`α = β = 1/L`）都有 **`‖h_L(t, i)‖ ≤ ‖h_0(i)‖ + L_tot / λ_a + 1 / λ_m`**，并穿透全部 `H` 个头与 `L` 层实现未来 Token 零泄漏！
+
+### 成立前提（与审阅注记）
+- 定理 1、2（允许任意矩形 `V × d`）与全部见证 100% 匹配；定理 3 沿用 `O27` 的方阵 `d × d` `W_V, W_M`。评定为 **`MINOR_DIFF`**。
+
+### 极简具体例子（`muon_softcap_kl_mha_o28_witness`）
+- **词表 `V = 4` `Muon` 输出头（`c = 2, β = 3, λ_lm = 1/2, ε_h = 1/4`）**：对**所有** `t : ℕ`，**`ceLoss_sc ≤ log 4 + 4`**、**`|Δ ceLoss_sc| ≤ 1`**、**`|Δ klDiv_β| ≤ 3`**！
+- **2 头 4 层 `Muon` `MHA + MLP` 栈（`L_head = (1/2, 1/2), λ_a = 1/2, λ_m = 1/4`）**：对**所有** `t : ℕ`，**`‖h_4(t, i)‖ ≤ ‖h_0(i)‖ + 6`** 且 Token `0` 未来零泄漏！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O28MuonSoftcapTempKLAndMHAStack.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_softcap_and_temp_ce_stability`、`muon_kl_div_stability`、`muon_full_mha_mlp_stack_bound`、`muon_softcap_kl_mha_o28_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（第 141 个 Lean 文件，零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+
 
 
