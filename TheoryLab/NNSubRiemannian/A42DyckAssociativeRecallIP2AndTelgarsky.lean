@@ -192,10 +192,10 @@ private lemma sum_embV_eq_listBal (w : List Bool) :
     intro ht
     rw [Finset.sum_range_succ, ih (by omega)]
     have htake : w.take (t + 1) = w.take t ++ [w[t]'(by omega)] := by
-      simp [List.take_add_one, List.getElem?_eq_getElem (by omega : t < w.length)]
-    rw [htake]
-    simp [embV, listBal, List.getElem?_eq_getElem (by omega : t < w.length),
-      List.map_append, List.sum_append]
+      simp only [List.take_add_one, List.getElem?_eq_getElem (by omega : t < w.length), Option.toList_some]
+    unfold listBal
+    rw [htake, List.map_append, List.sum_append]
+    simp [embV, List.getElem?_eq_getElem (by omega : t < w.length)]
 
 private lemma layer1Bal_eq (w : List Bool) (t : ℕ) (ht : t ≤ w.length) :
     layer1Bal w t = (listBalInt (w.take t) : ℝ) / ((t + 1 : ℕ) : ℝ) := by
@@ -307,7 +307,7 @@ private lemma gateOrder_succ_false (w : List Bool) (j : ℕ) (hj : j < w.length)
   exact max_eq_left (by linarith)
 
 private lemma gateOrder_succ_true_zero (w : List Bool) (j : ℕ) (hj : j < w.length)
-    (ht : w[j] = true) (hprev : ∀ i : ℕ, i < j → w[i]'(by omega) = true) :
+    (ht : w[j] = true) (hprev : ∀ (i : ℕ) (_hi : i < j), w[i]'(by omega) = true) :
     gateOrder w (j + 1) = 0 := by
   have hv : embV w (j + 1) = 1 := by
     simp [embV, List.getElem?_eq_getElem hj, ht, tokVal]
@@ -350,7 +350,7 @@ private lemma gateOrder_succ_true_margin (w : List Bool) (j i : ℕ) (hj : j < w
         div_le_div_of_nonneg_right h1 hpos.le
   unfold gateOrder relu
   rw [hv]
-  exact le_trans havg (by simpa using le_max_right (0 : ℝ) (layer1SeenB w (j + 1)))
+  exact le_trans havg (by simp [le_max_right (0 : ℝ) (layer1SeenB w (j + 1))])
 
 private lemma list_eq_replicate_append_of_no_inv :
     ∀ w : List Bool,
@@ -370,7 +370,10 @@ private lemma list_eq_replicate_append_of_no_inv :
       intro b hb
       obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hb
       by_contra hbf
-      have hbt : tl[j]'hj = true := by cases tl[j]'hj <;> simp_all
+      have hbt : tl[j]'hj = true := by
+        cases hval : tl[j]'hj
+        · exact absurd hval hbf
+        · rfl
       exact hno 0 (j + 1) (by omega) (by simp) (by simp; omega) ⟨rfl, hbt⟩
     refine ⟨0, tl.length + 1, ?_⟩
     rw [List.replicate_zero, List.nil_append, List.replicate_succ]
@@ -389,8 +392,9 @@ private lemma isDyck1_anbn_pair (n : ℕ) :
       omega
     · have htake : (List.replicate n true ++ List.replicate n false).take k =
           List.replicate n true ++ List.replicate (k - n) false := by
+        have hk_le : k - n ≤ n := by simp at hk; omega
         rw [List.take_append]
-        simp [List.take_replicate, Nat.min_eq_left (by omega : n ≤ k)]
+        simp [List.take_replicate, Nat.min_eq_left (by omega : n ≤ k), Nat.min_eq_left hk_le]
       rw [htake, listBalInt_append, listBalInt_replicate_true, listBalInt_replicate_false]
       simp at hk
       omega
@@ -594,11 +598,11 @@ theorem causal_attention_dyck1_anbn_vs_fsa :
             have hj : j < (List.replicate n true ++ List.replicate n false).length := by omega
             by_cases hjn : j < n
             · apply gateOrder_succ_true_zero _ j hj
-              · simp [List.getElem_append_left (by simp [hjn])]
+              · rw [List.getElem_append_left (by simp [hjn])]; simp
               · intro i hij
-                simp [List.getElem_append_left (by simp; omega)]
+                rw [List.getElem_append_left (by simp; omega)]; simp
             · apply gateOrder_succ_false _ j hj
-              simp [List.getElem_append_right (by simp; omega)]
+              rw [List.getElem_append_right (by simp; omega)]; simp
         unfold anbnScoreSum
         unfold dyckScoreSum at hdyck0
         linarith
@@ -681,7 +685,9 @@ private lemma ip2_update_flip {k : ℕ} (x y z : Fin k → Bool) (i₀ : Fin k) 
       (f y z i₀ + ∑ i ∈ Finset.univ.erase i₀, f y z i) =
       (f x z i₀ + f y z i₀) +
       (∑ i ∈ Finset.univ.erase i₀, f x z i + ∑ i ∈ Finset.univ.erase i₀, f y z i) := by omega
-  rw [hrearr1, hrearr2, pow_add, pow_add]
+  rw [hrearr1, hrearr2,
+    pow_add (-1 : ℝ) (f x (Function.update z i₀ (!z i₀)) i₀ + f y (Function.update z i₀ (!z i₀)) i₀),
+    pow_add (-1 : ℝ) (f x z i₀ + f y z i₀)]
   have hflip0 : (-1 : ℝ) ^ (f x (Function.update z i₀ (!z i₀)) i₀ + f y (Function.update z i₀ (!z i₀)) i₀) =
       -((-1 : ℝ) ^ (f x z i₀ + f y z i₀)) := by
     cases hx : x i₀ <;> cases hy : y i₀ <;> cases hz : z i₀
@@ -699,18 +705,20 @@ private lemma ip2_update_flip {k : ℕ} (x y z : Fin k → Bool) (i₀ : Fin k) 
 private lemma hadamard_gram (k : ℕ) :
     (hadamard k).transpose * hadamard k = ((2 ^ k : ℕ) : ℝ) • (1 : Matrix (Fin k → Bool) (Fin k → Bool) ℝ) := by
   ext x y
-  simp only [Matrix.mul_apply, hadamard_transpose, hadamard, Matrix.of_apply, Matrix.smul_apply,
-    Matrix.one_apply, smul_eq_mul]
+  rw [Matrix.mul_apply, hadamard_transpose]
+  simp only [hadamard, Matrix.of_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
   by_cases hxy : x = y
   · subst hxy
     simp only [↓reduceIte, mul_one]
     calc
-      ∑ z : Fin k → Bool, (-1 : ℝ) ^ ip2 x z * (-1 : ℝ) ^ ip2 x z
+      ∑ z : Fin k → Bool, (-1 : ℝ) ^ ip2 x z * (-1 : ℝ) ^ ip2 z x
           = ∑ _z : Fin k → Bool, (1 : ℝ) := by
               refine Finset.sum_congr rfl fun z _ => ?_
-              rw [← pow_add, ← two_mul, pow_mul]
+              have hcomm_zx : ip2 z x = ip2 x z := by
+                unfold ip2; refine Finset.sum_congr rfl fun i _ => by rw [Bool.and_comm]
+              rw [hcomm_zx, ← pow_add, ← two_mul, pow_mul]
               norm_num
-      _ = ((2 ^ k : ℕ) : ℝ) := by simp [card_bool_fun]
+      _ = ((2 ^ k : ℕ) : ℝ) := by simp
   · simp only [hxy, ↓reduceIte, mul_zero]
     have hex : ∃ i₀ : Fin k, x i₀ ≠ y i₀ := Function.ne_iff.mp hxy
     obtain ⟨i₀, hi₀⟩ := hex
@@ -731,11 +739,18 @@ private lemma hadamard_gram (k : ℕ) :
               (Fintype.sum_equiv e _ _ (fun _ => rfl)).symm
         _ = ∑ z : Fin k → Bool, -((-1 : ℝ) ^ (ip2 x z + ip2 y z)) := by
               refine Finset.sum_congr rfl fun z _ => ip2_update_flip x y z i₀ hi₀
-        _ = -(∑ z : Fin k → Bool, (-1 : ℝ) ^ (ip2 x z + ip2 y z)) := Finset.sum_neg_distrib
+        _ = -(∑ z : Fin k → Bool, (-1 : ℝ) ^ (ip2 x z + ip2 y z)) := by
+              exact Finset.sum_neg_distrib (f := fun z : Fin k → Bool => (-1 : ℝ) ^ (ip2 x z + ip2 y z))
     have hpow : ∑ z : Fin k → Bool, (-1 : ℝ) ^ ip2 x z * (-1 : ℝ) ^ ip2 y z =
         ∑ z : Fin k → Bool, (-1 : ℝ) ^ (ip2 x z + ip2 y z) := by
       refine Finset.sum_congr rfl fun z _ => (pow_add _ _ _).symm
-    rw [hpow]
+    have hcomm : ∑ z : Fin k → Bool, (-1 : ℝ) ^ ip2 x z * (-1 : ℝ) ^ ip2 z y =
+        ∑ z : Fin k → Bool, (-1 : ℝ) ^ ip2 x z * (-1 : ℝ) ^ ip2 y z := by
+      refine Finset.sum_congr rfl fun z _ => ?_
+      congr 2
+      unfold ip2
+      refine Finset.sum_congr rfl fun i _ => by rw [Bool.and_comm]
+    rw [hcomm, hpow]
     linarith
 
 private lemma hadamard_lindsey (k : ℕ) (u v : (Fin k → Bool) → ℝ) :
@@ -869,6 +884,191 @@ private lemma one_way_stochastic_ip2_bound (k M : ℕ) (p : ℝ) (hp : 1 / 2 ≤
 5. Any bilinear attention approximator `⟪a(x), b(y)⟫` of arbitrary embedding dimension `r` with
    `‖a(x)‖₂ ≤ A, ‖b(y)‖₂ ≤ B` and correlation `≥ (2p - 1) · 2^{2k}` (`p ≥ 1/2`) requires
    **`A · B ≥ (2p - 1) · √(2^k)`**. -/
+private lemma hadamard_rank (k : ℕ) : (hadamard k).rank = 2 ^ k := by
+  have hNpos : ((2 ^ k : ℕ) : ℝ) ≠ 0 := by positivity
+  have hmul_inv : hadamard k * ((((2 ^ k : ℕ) : ℝ)⁻¹) • hadamard k) = 1 := by
+    rw [Matrix.mul_smul]
+    have hsq : hadamard k * hadamard k = ((2 ^ k : ℕ) : ℝ) • 1 := by
+      have hg := hadamard_gram k
+      rwa [hadamard_transpose] at hg
+    rw [hsq, smul_smul, inv_mul_cancel₀ hNpos, one_smul]
+  have hsurj : Function.Surjective (hadamard k).mulVecLin := by
+    intro y
+    refine ⟨Matrix.mulVec ((((2 ^ k : ℕ) : ℝ)⁻¹) • hadamard k) y, ?_⟩
+    change Matrix.mulVec (hadamard k) (Matrix.mulVec ((((2 ^ k : ℕ) : ℝ)⁻¹) • hadamard k) y) = y
+    rw [Matrix.mulVec_mulVec, hmul_inv, Matrix.one_mulVec]
+  unfold Matrix.rank
+  rw [LinearMap.range_eq_top.mpr hsurj, finrank_top, Module.finrank_pi, card_bool_fun]
+
+private lemma ip2_det_bound (k M : ℕ) (p : ℝ) (hp : 1 / 2 ≤ p)
+    (msg : (Fin k → Bool) → Fin M) (out : Fin M → (Fin k → Bool) → ℝ)
+    (hout_pm : ∀ m y, out m y = 1 ∨ out m y = -1)
+    (hsucc : p * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
+      ((Finset.univ.filter (fun z : (Fin k → Bool) × (Fin k → Bool) =>
+        out (msg z.1) z.2 = hadamard k z.1 z.2)).card : ℝ)) :
+    (2 * p - 1) ^ 2 * ((2 ^ k : ℕ) : ℝ) ≤ (M : ℝ) := by
+  let q : (Fin k → Bool) → Fin M → ℝ := fun x m => if msg x = m then 1 else 0
+  have hq_nn : ∀ x m, 0 ≤ q x m := fun x m => by by_cases h : msg x = m <;> simp [q, h]
+  have hq_sum : ∀ x, ∑ m : Fin M, q x m = 1 := fun x => by simp [q]
+  have hout_bd : ∀ m y, |out m y| ≤ 1 := fun m y => by
+    rcases hout_pm m y with h | h <;> rw [h] <;> norm_num
+  let goodSet : Finset ((Fin k → Bool) × (Fin k → Bool)) :=
+    Finset.univ.filter (fun z => out (msg z.1) z.2 = hadamard k z.1 z.2)
+  have hprod_pm : ∀ z : (Fin k → Bool) × (Fin k → Bool),
+      hadamard k z.1 z.2 * out (msg z.1) z.2 = if z ∈ goodSet then (1 : ℝ) else -1 := by
+    intro z
+    have hH_pm : hadamard k z.1 z.2 = 1 ∨ hadamard k z.1 z.2 = -1 := by
+      simp only [hadamard, Matrix.of_apply]
+      exact neg_one_pow_eq_or ℝ (ip2 z.1 z.2)
+    by_cases hmem : z ∈ goodSet
+    · have heq : out (msg z.1) z.2 = hadamard k z.1 z.2 := (Finset.mem_filter.mp hmem).2
+      rw [if_pos hmem, heq]
+      rcases hH_pm with h | h <;> rw [h] <;> norm_num
+    · have hne : out (msg z.1) z.2 ≠ hadamard k z.1 z.2 :=
+        fun h => hmem (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
+      rw [if_neg hmem]
+      rcases hH_pm with h1 | h1 <;> rcases hout_pm (msg z.1) z.2 with h2 | h2
+      · exact absurd (h2.trans h1.symm) hne
+      · rw [h1, h2]; norm_num
+      · rw [h1, h2]; norm_num
+      · exact absurd (h2.trans h1.symm) hne
+  have hsum_eq : ∑ x : Fin k → Bool, ∑ y : Fin k → Bool,
+      hadamard k x y * (∑ m : Fin M, q x m * out m y) =
+      2 * (goodSet.card : ℝ) - (((2 ^ k : ℕ) : ℝ) ^ 2) := by
+    calc
+      ∑ x, ∑ y, hadamard k x y * (∑ m, q x m * out m y)
+          = ∑ x, ∑ y, hadamard k x y * out (msg x) y := by
+            refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+            simp [q]
+      _ = ∑ z : (Fin k → Bool) × (Fin k → Bool), hadamard k z.1 z.2 * out (msg z.1) z.2 :=
+            (Fintype.sum_prod_type (fun z : (Fin k → Bool) × (Fin k → Bool) =>
+              hadamard k z.1 z.2 * out (msg z.1) z.2)).symm
+      _ = ∑ z : (Fin k → Bool) × (Fin k → Bool), if z ∈ goodSet then (1 : ℝ) else -1 :=
+            Finset.sum_congr rfl fun z _ => hprod_pm z
+      _ = ∑ z ∈ goodSet, (1 : ℝ) + ∑ z ∈ goodSetᶜ, (-1 : ℝ) := by
+            rw [← Finset.sum_add_sum_compl goodSet]
+            congr 1
+            · refine Finset.sum_congr rfl fun z hz => by simp [hz]
+            · refine Finset.sum_congr rfl fun z hz => by simp [Finset.mem_compl.mp hz]
+      _ = (goodSet.card : ℝ) - ((goodSetᶜ).card : ℝ) := by simp [sub_eq_add_neg]
+      _ = 2 * (goodSet.card : ℝ) - (((2 ^ k : ℕ) : ℝ) ^ 2) := by
+            have hcomp : goodSet.card + goodSetᶜ.card = (2 ^ k) * (2 ^ k) := by
+              have := Finset.card_add_card_compl goodSet
+              simpa [Fintype.card_prod, card_bool_fun] using this
+            have hcomp_r : (goodSet.card : ℝ) + (goodSetᶜ.card : ℝ) = ((2 ^ k : ℕ) : ℝ) ^ 2 := by
+              have := congrArg (fun n : ℕ => (n : ℝ)) hcomp
+              push_cast at this
+              linarith
+            linarith
+  have hcorr : (2 * p - 1) * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
+      ∑ x, ∑ y, hadamard k x y * (∑ m, q x m * out m y) := by
+    rw [hsum_eq]; linarith
+  exact one_way_stochastic_ip2_bound k M p hp q out hq_nn hq_sum hout_bd hcorr
+
+private lemma ip2_bilinear_bound (k r : ℕ) (A B p : ℝ) (hA : 0 ≤ A) (hB : 0 ≤ B) (hp : 1 / 2 ≤ p)
+    (a b : (Fin k → Bool) → Fin r → ℝ)
+    (ha : ∀ x, ∑ j, (a x j) ^ 2 ≤ A ^ 2)
+    (hb : ∀ y, ∑ j, (b y j) ^ 2 ≤ B ^ 2)
+    (hcorr : (2 * p - 1) * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
+      ∑ x, ∑ y, hadamard k x y * (∑ j, a x j * b y j)) :
+    (2 * p - 1) * Real.sqrt ((2 ^ k : ℕ) : ℝ) ≤ A * B := by
+  set N : ℝ := ((2 ^ k : ℕ) : ℝ)
+  have hNpos : 0 < N := by positivity
+  have hswap : ∑ x : Fin k → Bool, ∑ y : Fin k → Bool,
+      hadamard k x y * (∑ j : Fin r, a x j * b y j) =
+      ∑ j : Fin r, ∑ x : Fin k → Bool, ∑ y : Fin k → Bool, a x j * hadamard k x y * b y j := by
+    calc ∑ x, ∑ y, hadamard k x y * (∑ j, a x j * b y j)
+        = ∑ x, ∑ y, ∑ j, a x j * hadamard k x y * b y j := by
+          refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun j _ => by ring
+      _ = ∑ x, ∑ j, ∑ y, a x j * hadamard k x y * b y j :=
+          Finset.sum_congr rfl fun x _ => Finset.sum_comm
+      _ = ∑ j, ∑ x, ∑ y, a x j * hadamard k x y * b y j := Finset.sum_comm
+  let t : Fin r → ℝ := fun j => ∑ x, ∑ y, a x j * hadamard k x y * b y j
+  let sA : Fin r → ℝ := fun j => Real.sqrt (∑ x, (a x j) ^ 2)
+  let sB : Fin r → ℝ := fun j => Real.sqrt (∑ y, (b y j) ^ 2)
+  have ht_le : ∀ j : Fin r, t j ≤ Real.sqrt N * sA j * sB j := by
+    intro j
+    have hL := hadamard_lindsey k (fun x => a x j) (fun y => b y j)
+    have hsq : (Real.sqrt N * sA j * sB j) ^ 2 = N * (∑ x, (a x j) ^ 2) * (∑ y, (b y j) ^ 2) := by
+      rw [mul_pow, mul_pow, Real.sq_sqrt hNpos.le,
+        Real.sq_sqrt (Finset.sum_nonneg fun x _ => sq_nonneg _),
+        Real.sq_sqrt (Finset.sum_nonneg fun y _ => sq_nonneg _)]
+    have hrhs_nn : 0 ≤ Real.sqrt N * sA j * sB j := by positivity
+    nlinarith
+  have hsum_t : ∑ j : Fin r, t j ≤
+      Real.sqrt N * Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) * Real.sqrt (∑ j, ∑ y, (b y j) ^ 2) := by
+    have h1 : ∑ j : Fin r, t j ≤ Real.sqrt N * ∑ j : Fin r, sA j * sB j := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_le_sum fun j _ => by linarith [ht_le j]
+    have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ sA sB
+    have hsA_sq : ∑ j : Fin r, (sA j) ^ 2 = ∑ j : Fin r, ∑ x, (a x j) ^ 2 :=
+      Finset.sum_congr rfl fun j _ => Real.sq_sqrt (Finset.sum_nonneg fun x _ => sq_nonneg _)
+    have hsB_sq : ∑ j : Fin r, (sB j) ^ 2 = ∑ j : Fin r, ∑ y, (b y j) ^ 2 :=
+      Finset.sum_congr rfl fun j _ => Real.sq_sqrt (Finset.sum_nonneg fun y _ => sq_nonneg _)
+    rw [hsA_sq, hsB_sq] at hcs
+    have h2 : ∑ j : Fin r, sA j * sB j ≤
+        Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) * Real.sqrt (∑ j, ∑ y, (b y j) ^ 2) := by
+      have hsq : (Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) * Real.sqrt (∑ j, ∑ y, (b y j) ^ 2)) ^ 2 =
+          (∑ j, ∑ x, (a x j) ^ 2) * (∑ j, ∑ y, (b y j) ^ 2) := by
+        rw [mul_pow, Real.sq_sqrt (Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun x _ => sq_nonneg _),
+          Real.sq_sqrt (Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun y _ => sq_nonneg _)]
+      have hnn : 0 ≤ Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) * Real.sqrt (∑ j, ∑ y, (b y j) ^ 2) := by positivity
+      nlinarith
+    calc ∑ j : Fin r, t j
+        ≤ Real.sqrt N * ∑ j : Fin r, sA j * sB j := h1
+      _ ≤ Real.sqrt N * (Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) * Real.sqrt (∑ j, ∑ y, (b y j) ^ 2)) :=
+          mul_le_mul_of_nonneg_left h2 (Real.sqrt_nonneg _)
+      _ = Real.sqrt N * Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) * Real.sqrt (∑ j, ∑ y, (b y j) ^ 2) := by ring
+  have hA_tot : ∑ j : Fin r, ∑ x : Fin k → Bool, (a x j) ^ 2 ≤ N * A ^ 2 := by
+    rw [Finset.sum_comm]
+    calc ∑ x : Fin k → Bool, ∑ j : Fin r, (a x j) ^ 2
+        ≤ ∑ _x : Fin k → Bool, A ^ 2 := Finset.sum_le_sum fun x _ => ha x
+      _ = N * A ^ 2 := by simp [N, card_bool_fun]
+  have hB_tot : ∑ j : Fin r, ∑ y : Fin k → Bool, (b y j) ^ 2 ≤ N * B ^ 2 := by
+    rw [Finset.sum_comm]
+    calc ∑ y : Fin k → Bool, ∑ j : Fin r, (b y j) ^ 2
+        ≤ ∑ _y : Fin k → Bool, B ^ 2 := Finset.sum_le_sum fun y _ => hb y
+      _ = N * B ^ 2 := by simp [N, card_bool_fun]
+  have hsqrtA : Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) ≤ Real.sqrt N * A := by
+    calc Real.sqrt (∑ j, ∑ x, (a x j) ^ 2)
+        ≤ Real.sqrt (N * A ^ 2) := Real.sqrt_le_sqrt hA_tot
+      _ = Real.sqrt N * Real.sqrt (A ^ 2) := Real.sqrt_mul hNpos.le _
+      _ = Real.sqrt N * A := by rw [Real.sqrt_sq hA]
+  have hsqrtB : Real.sqrt (∑ j, ∑ y, (b y j) ^ 2) ≤ Real.sqrt N * B := by
+    calc Real.sqrt (∑ j, ∑ y, (b y j) ^ 2)
+        ≤ Real.sqrt (N * B ^ 2) := Real.sqrt_le_sqrt hB_tot
+      _ = Real.sqrt N * Real.sqrt (B ^ 2) := Real.sqrt_mul hNpos.le _
+      _ = Real.sqrt N * B := by rw [Real.sqrt_sq hB]
+  have hbound : (2 * p - 1) * N ^ 2 ≤ Real.sqrt N * N * (A * B) := by
+    rw [hswap] at hcorr
+    have hprod : Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) * Real.sqrt (∑ j, ∑ y, (b y j) ^ 2) ≤
+        (Real.sqrt N * A) * (Real.sqrt N * B) :=
+      mul_le_mul hsqrtA hsqrtB (Real.sqrt_nonneg _) (by positivity)
+    calc (2 * p - 1) * N ^ 2
+        ≤ ∑ j : Fin r, t j := hcorr
+      _ ≤ Real.sqrt N * (Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) * Real.sqrt (∑ j, ∑ y, (b y j) ^ 2)) := by
+          linarith [hsum_t]
+      _ ≤ Real.sqrt N * ((Real.sqrt N * A) * (Real.sqrt N * B)) :=
+          mul_le_mul_of_nonneg_left hprod (Real.sqrt_nonneg _)
+      _ = Real.sqrt N * (Real.sqrt N * Real.sqrt N) * (A * B) := by ring
+      _ = Real.sqrt N * N * (A * B) := by rw [Real.mul_self_sqrt hNpos.le]
+  have hlhs_nn : 0 ≤ (2 * p - 1) * Real.sqrt N := mul_nonneg (by linarith) (Real.sqrt_nonneg _)
+  have hAB_nn : 0 ≤ A * B := mul_nonneg hA hB
+  have hsq_eq : (Real.sqrt N * N * (A * B)) ^ 2 = N ^ 3 * (A * B) ^ 2 := by
+    rw [mul_pow, mul_pow, Real.sq_sqrt hNpos.le]; ring
+  have hsq_lhs : ((2 * p - 1) * N ^ 2) ^ 2 = N ^ 3 * ((2 * p - 1) * Real.sqrt N) ^ 2 := by
+    rw [mul_pow, mul_pow, Real.sq_sqrt hNpos.le]; ring
+  have hN3_pos : 0 < N ^ 3 := pow_pos hNpos 3
+  have hstep : ((2 * p - 1) * N ^ 2) ^ 2 ≤ (Real.sqrt N * N * (A * B)) ^ 2 := by
+    have h0 : 0 ≤ (2 * p - 1) * N ^ 2 := mul_nonneg (by linarith) (sq_nonneg N)
+    exact pow_le_pow_left₀ h0 hbound 2
+  rw [hsq_lhs, hsq_eq] at hstep
+  have hfin_sq : ((2 * p - 1) * Real.sqrt N) ^ 2 ≤ (A * B) ^ 2 :=
+    le_of_mul_le_mul_left hstep hN3_pos
+  nlinarith [sq_nonneg (A * B - (2 * p - 1) * Real.sqrt N)]
+
 theorem associative_recall_and_ip2_lindsey_lower_bound (k : ℕ) :
     (∀ (M : ℕ) (enc : (Fin k → Bool) → Fin M) (dec : Fin M → Fin k → Bool),
       (kvExactRecallGood enc dec).card ≤ M ∧
@@ -908,7 +1108,9 @@ theorem associative_recall_and_ip2_lindsey_lower_bound (k : ℕ) :
         (2 * p - 1) * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
           ∑ x, ∑ y, hadamard k x y * (∑ j, a x j * b y j) →
         (2 * p - 1) * Real.sqrt ((2 ^ k : ℕ) : ℝ) ≤ A * B) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ⟨hadamard_transpose k, hadamard_gram k, hadamard_rank k, hadamard_lindsey k⟩,
+    ?_, fun M p hp msg out hout hsucc => ip2_det_bound k M p hp msg out hout hsucc,
+    fun r A B p hA hB hp a b ha hb hcorr => ip2_bilinear_bound k r A B p hA hB hp a b ha hb hcorr⟩
   · intro M enc dec
     have hinj : Set.InjOn enc (kvExactRecallGood enc dec : Set (Fin k → Bool)) := by
       intro v₁ hv₁ v₂ hv₂ heq
@@ -918,7 +1120,7 @@ theorem associative_recall_and_ip2_lindsey_lower_bound (k : ℕ) :
     have hcard_le : (kvExactRecallGood enc dec).card ≤ M := by
       calc (kvExactRecallGood enc dec).card
           ≤ (Finset.univ : Finset (Fin M)).card :=
-            Finset.card_le_card_of_injOn enc (fun _ _ => Finset.mem_univ _) hinj
+            Finset.card_le_card_of_injOn enc (fun _ _ => Finset.mem_coe.mpr (Finset.mem_univ _)) hinj
         _ = M := by simp
     refine ⟨hcard_le, ?_, ?_⟩
     · exact div_le_div_of_nonneg_right (by exact_mod_cast hcard_le) (by positivity)
@@ -931,7 +1133,8 @@ theorem associative_recall_and_ip2_lindsey_lower_bound (k : ℕ) :
     have hk1 : (0 : ℝ) < (k : ℝ) - 1 := by
       have : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
       linarith
-    have harg_pos : 0 < (((k : ℝ) - 1) * (1 - δ)) / δ := by positivity
+    have harg_pos : 0 < (((k : ℝ) - 1) * (1 - δ)) / δ :=
+      div_pos (mul_pos hk1 (by linarith)) hδ0
     have hexp_ge : (((k : ℝ) - 1) * (1 - δ)) / δ ≤ Real.exp β := by
       calc (((k : ℝ) - 1) * (1 - δ)) / δ
           = Real.exp (Real.log ((((k : ℝ) - 1) * (1 - δ)) / δ)) := (Real.exp_log harg_pos).symm
@@ -949,20 +1152,6 @@ theorem associative_recall_and_ip2_lindsey_lower_bound (k : ℕ) :
     have hden_pos : 0 < 2 * (k : ℝ) + ((k : ℝ) - 1) := by linarith
     rw [le_div_iff₀ hden_pos]
     linarith
-  · refine ⟨hadamard_transpose k, hadamard_gram k, ?_, hadamard_lindsey k⟩
-    have hNpos : ((2 ^ k : ℕ) : ℝ) ≠ 0 := by positivity
-    have hmul_inv : hadamard k * ((((2 ^ k : ℕ) : ℝ)⁻¹) • hadamard k) = 1 := by
-      rw [Matrix.mul_smul]
-      have hsq : hadamard k * hadamard k = ((2 ^ k : ℕ) : ℝ) • 1 := by
-        simpa [hadamard_transpose] using hadamard_gram k
-      rw [hsq, smul_smul, inv_mul_cancel₀ hNpos, one_smul]
-    have hsurj : Function.Surjective (hadamard k).mulVecLin := by
-      intro y
-      refine ⟨((((2 ^ k : ℕ) : ℝ)⁻¹) • hadamard k) *ᵥ y, ?_⟩
-      change hadamard k *ᵥ (((((2 ^ k : ℕ) : ℝ)⁻¹) • hadamard k) *ᵥ y) = y
-      rw [Matrix.mulVec_mulVec, hmul_inv, Matrix.one_mulVec]
-    unfold Matrix.rank
-    rw [LinearMap.range_eq_top.mpr hsurj, finrank_top, Module.finrank_pi, card_bool_fun]
   · intro M R p hp μ q out hμ_nn hμ_sum hq_nn hq_sum hout_bd havg
     have hex : ∃ r₀ : Fin R, (2 * p - 1) * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
         ∑ x, ∑ y, hadamard k x y * (∑ m, q r₀ x m * out r₀ m y) := by
@@ -983,160 +1172,6 @@ theorem associative_recall_and_ip2_lindsey_lower_bound (k : ℕ) :
     obtain ⟨r₀, hr₀⟩ := hex
     exact one_way_stochastic_ip2_bound k M p hp (q r₀) (out r₀) (hq_nn r₀) (hq_sum r₀)
       (hout_bd r₀) hr₀
-  · intro M p hp msg out hout_pm hsucc
-    let q : (Fin k → Bool) → Fin M → ℝ := fun x m => if msg x = m then 1 else 0
-    have hq_nn : ∀ x m, 0 ≤ q x m := fun x m => by by_cases h : msg x = m <;> simp [q, h]
-    have hq_sum : ∀ x, ∑ m : Fin M, q x m = 1 := fun x => by simp [q]
-    have hout_bd : ∀ m y, |out m y| ≤ 1 := fun m y => by
-      rcases hout_pm m y with h | h <;> rw [h] <;> norm_num
-    let goodSet := Finset.univ.filter (fun z : (Fin k → Bool) × (Fin k → Bool) =>
-      out (msg z.1) z.2 = hadamard k z.1 z.2)
-    have hprod_pm : ∀ z : (Fin k → Bool) × (Fin k → Bool),
-        hadamard k z.1 z.2 * out (msg z.1) z.2 = if z ∈ goodSet then (1 : ℝ) else -1 := by
-      intro z
-      have hH_pm : hadamard k z.1 z.2 = 1 ∨ hadamard k z.1 z.2 = -1 := by
-        simp only [hadamard, Matrix.of_apply]
-        exact neg_one_pow_eq_or ℝ (ip2 z.1 z.2)
-      by_cases hmem : z ∈ goodSet
-      · have heq : out (msg z.1) z.2 = hadamard k z.1 z.2 := (Finset.mem_filter.mp hmem).2
-        rw [if_pos hmem, heq]
-        rcases hH_pm with h | h <;> rw [h] <;> norm_num
-      · have hne : out (msg z.1) z.2 ≠ hadamard k z.1 z.2 := fun h => hmem (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-        rw [if_neg hmem]
-        rcases hH_pm with h1 | h1 <;> rcases hout_pm (msg z.1) z.2 with h2 | h2
-        · exact absurd (h2.trans h1.symm) hne
-        · rw [h1, h2]; norm_num
-        · rw [h1, h2]; norm_num
-        · exact absurd (h2.trans h1.symm) hne
-    have hsum_eq : ∑ x : Fin k → Bool, ∑ y : Fin k → Bool,
-        hadamard k x y * (∑ m : Fin M, q x m * out m y) =
-        2 * (goodSet.card : ℝ) - (((2 ^ k : ℕ) : ℝ) ^ 2) := by
-      calc
-        ∑ x, ∑ y, hadamard k x y * (∑ m, q x m * out m y)
-            = ∑ x, ∑ y, hadamard k x y * out (msg x) y := by
-              refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
-              simp [q]
-        _ = ∑ z : (Fin k → Bool) × (Fin k → Bool), hadamard k z.1 z.2 * out (msg z.1) z.2 :=
-              (Fintype.sum_prod_type _).symm
-        _ = ∑ z : (Fin k → Bool) × (Fin k → Bool), if z ∈ goodSet then (1 : ℝ) else -1 :=
-              Finset.sum_congr rfl fun z _ => hprod_pm z
-        _ = ∑ z ∈ goodSet, (1 : ℝ) + ∑ z ∈ goodSetᶜ, (-1 : ℝ) := by
-              rw [← Finset.sum_add_sum_compl goodSet]
-              congr 1
-              · refine Finset.sum_congr rfl fun z hz => by simp [hz]
-              · refine Finset.sum_congr rfl fun z hz => by simp [Finset.mem_compl.mp hz]
-        _ = (goodSet.card : ℝ) - ((goodSetᶜ).card : ℝ) := by simp [sub_eq_add_neg]
-        _ = 2 * (goodSet.card : ℝ) - (((2 ^ k : ℕ) : ℝ) ^ 2) := by
-              have hcomp : goodSet.card + goodSetᶜ.card = (2 ^ k) * (2 ^ k) := by
-                have := Finset.card_add_card_compl goodSet
-                simpa [Fintype.card_prod, card_bool_fun] using this
-              have hcomp_r : (goodSet.card : ℝ) + (goodSetᶜ.card : ℝ) = ((2 ^ k : ℕ) : ℝ) ^ 2 := by
-                have := congrArg (fun n : ℕ => (n : ℝ)) hcomp
-                push_cast at this
-                linarith
-              linarith
-    have hcorr : (2 * p - 1) * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
-        ∑ x, ∑ y, hadamard k x y * (∑ m, q x m * out m y) := by
-      rw [hsum_eq]; linarith
-    exact one_way_stochastic_ip2_bound k M p hp q out hq_nn hq_sum hout_bd hcorr
-  · intro r A B p hA hB hp a b ha hb hcorr
-    set N : ℝ := ((2 ^ k : ℕ) : ℝ)
-    have hNpos : 0 < N := by positivity
-    have hswap : ∑ x : Fin k → Bool, ∑ y : Fin k → Bool,
-        hadamard k x y * (∑ j : Fin r, a x j * b y j) =
-        ∑ j : Fin r, ∑ x : Fin k → Bool, ∑ y : Fin k → Bool, a x j * hadamard k x y * b y j := by
-      calc ∑ x, ∑ y, hadamard k x y * (∑ j, a x j * b y j)
-          = ∑ x, ∑ y, ∑ j, a x j * hadamard k x y * b y j := by
-            refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
-            rw [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun j _ => by ring
-        _ = ∑ x, ∑ j, ∑ y, a x j * hadamard k x y * b y j :=
-            Finset.sum_congr rfl fun x _ => Finset.sum_comm
-        _ = ∑ j, ∑ x, ∑ y, a x j * hadamard k x y * b y j := Finset.sum_comm
-    let t : Fin r → ℝ := fun j => ∑ x, ∑ y, a x j * hadamard k x y * b y j
-    let sA : Fin r → ℝ := fun j => Real.sqrt (∑ x, (a x j) ^ 2)
-    let sB : Fin r → ℝ := fun j => Real.sqrt (∑ y, (b y j) ^ 2)
-    have ht_le : ∀ j : Fin r, t j ≤ Real.sqrt N * sA j * sB j := by
-      intro j
-      have hL := hadamard_lindsey k (fun x => a x j) (fun y => b y j)
-      have hsq : (Real.sqrt N * sA j * sB j) ^ 2 = N * (∑ x, (a x j) ^ 2) * (∑ y, (b y j) ^ 2) := by
-        rw [mul_pow, mul_pow, Real.sq_sqrt hNpos.le,
-          Real.sq_sqrt (Finset.sum_nonneg fun x _ => sq_nonneg _),
-          Real.sq_sqrt (Finset.sum_nonneg fun y _ => sq_nonneg _)]
-      have hrhs_nn : 0 ≤ Real.sqrt N * sA j * sB j := by positivity
-      nlinarith
-    have hsum_t : ∑ j : Fin r, t j ≤
-        Real.sqrt N * Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) * Real.sqrt (∑ j, ∑ y, (b y j) ^ 2) := by
-      have h1 : ∑ j : Fin r, t j ≤ Real.sqrt N * ∑ j : Fin r, sA j * sB j := by
-        rw [Finset.mul_sum]
-        refine Finset.sum_le_sum fun j _ => ?_
-        linarith [ht_le j]
-      have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ sA sB
-      have hsA_sq : ∑ j : Fin r, (sA j) ^ 2 = ∑ j : Fin r, ∑ x, (a x j) ^ 2 :=
-        Finset.sum_congr rfl fun j _ => Real.sq_sqrt (Finset.sum_nonneg fun x _ => sq_nonneg _)
-      have hsB_sq : ∑ j : Fin r, (sB j) ^ 2 = ∑ j : Fin r, ∑ y, (b y j) ^ 2 :=
-        Finset.sum_congr rfl fun j _ => Real.sq_sqrt (Finset.sum_nonneg fun y _ => sq_nonneg _)
-      rw [hsA_sq, hsB_sq] at hcs
-      have h2 : ∑ j : Fin r, sA j * sB j ≤
-          Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) * Real.sqrt (∑ j, ∑ y, (b y j) ^ 2) := by
-        have hsq : (Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) * Real.sqrt (∑ j, ∑ y, (b y j) ^ 2)) ^ 2 =
-            (∑ j, ∑ x, (a x j) ^ 2) * (∑ j, ∑ y, (b y j) ^ 2) := by
-          rw [mul_pow, Real.sq_sqrt (Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun x _ => sq_nonneg _),
-            Real.sq_sqrt (Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun y _ => sq_nonneg _)]
-        have hnn : 0 ≤ Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) * Real.sqrt (∑ j, ∑ y, (b y j) ^ 2) := by positivity
-        nlinarith
-      calc ∑ j : Fin r, t j
-          ≤ Real.sqrt N * ∑ j : Fin r, sA j * sB j := h1
-        _ ≤ Real.sqrt N * (Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) * Real.sqrt (∑ j, ∑ y, (b y j) ^ 2)) :=
-            mul_le_mul_of_nonneg_left h2 (Real.sqrt_nonneg _)
-        _ = Real.sqrt N * Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) * Real.sqrt (∑ j, ∑ y, (b y j) ^ 2) := by ring
-    have hA_tot : ∑ j : Fin r, ∑ x : Fin k → Bool, (a x j) ^ 2 ≤ N * A ^ 2 := by
-      rw [Finset.sum_comm]
-      calc ∑ x : Fin k → Bool, ∑ j : Fin r, (a x j) ^ 2
-          ≤ ∑ _x : Fin k → Bool, A ^ 2 := Finset.sum_le_sum fun x _ => ha x
-        _ = N * A ^ 2 := by simp [N, card_bool_fun]
-    have hB_tot : ∑ j : Fin r, ∑ y : Fin k → Bool, (b y j) ^ 2 ≤ N * B ^ 2 := by
-      rw [Finset.sum_comm]
-      calc ∑ y : Fin k → Bool, ∑ j : Fin r, (b y j) ^ 2
-          ≤ ∑ _y : Fin k → Bool, B ^ 2 := Finset.sum_le_sum fun y _ => hb y
-        _ = N * B ^ 2 := by simp [N, card_bool_fun]
-    have hsqrtA : Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) ≤ Real.sqrt N * A := by
-      calc Real.sqrt (∑ j, ∑ x, (a x j) ^ 2)
-          ≤ Real.sqrt (N * A ^ 2) := Real.sqrt_le_sqrt hA_tot
-        _ = Real.sqrt N * Real.sqrt (A ^ 2) := Real.sqrt_mul hNpos.le _
-        _ = Real.sqrt N * A := by rw [Real.sqrt_sq hA]
-    have hsqrtB : Real.sqrt (∑ j, ∑ y, (b y j) ^ 2) ≤ Real.sqrt N * B := by
-      calc Real.sqrt (∑ j, ∑ y, (b y j) ^ 2)
-          ≤ Real.sqrt (N * B ^ 2) := Real.sqrt_le_sqrt hB_tot
-        _ = Real.sqrt N * Real.sqrt (B ^ 2) := Real.sqrt_mul hNpos.le _
-        _ = Real.sqrt N * B := by rw [Real.sqrt_sq hB]
-    have hbound : (2 * p - 1) * N ^ 2 ≤ Real.sqrt N * N * (A * B) := by
-      rw [hswap] at hcorr
-      have hprod : Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) * Real.sqrt (∑ j, ∑ y, (b y j) ^ 2) ≤
-          (Real.sqrt N * A) * (Real.sqrt N * B) :=
-        mul_le_mul hsqrtA hsqrtB (Real.sqrt_nonneg _) (by positivity)
-      calc (2 * p - 1) * N ^ 2
-          ≤ ∑ j : Fin r, t j := hcorr
-        _ ≤ Real.sqrt N * (Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) * Real.sqrt (∑ j, ∑ y, (b y j) ^ 2)) := by
-            linarith [hsum_t]
-        _ ≤ Real.sqrt N * ((Real.sqrt N * A) * (Real.sqrt N * B)) :=
-            mul_le_mul_of_nonneg_left hprod (Real.sqrt_nonneg _)
-        _ = Real.sqrt N * (Real.sqrt N * Real.sqrt N) * (A * B) := by ring
-        _ = Real.sqrt N * N * (A * B) := by rw [Real.mul_self_sqrt hNpos.le]
-    have hlhs_nn : 0 ≤ (2 * p - 1) * Real.sqrt N := mul_nonneg (by linarith) (Real.sqrt_nonneg _)
-    have hAB_nn : 0 ≤ A * B := mul_nonneg hA hB
-    have hsq_eq : (Real.sqrt N * N * (A * B)) ^ 2 = N ^ 3 * (A * B) ^ 2 := by
-      rw [mul_pow, mul_pow, Real.sq_sqrt hNpos.le]; ring
-    have hsq_lhs : ((2 * p - 1) * N ^ 2) ^ 2 = N ^ 3 * ((2 * p - 1) * Real.sqrt N) ^ 2 := by
-      rw [mul_pow, mul_pow, Real.sq_sqrt hNpos.le]; ring
-    have hN3_pos : 0 < N ^ 3 := pow_pos hNpos 3
-    have hstep : ((2 * p - 1) * N ^ 2) ^ 2 ≤ (Real.sqrt N * N * (A * B)) ^ 2 := by
-      have h0 : 0 ≤ (2 * p - 1) * N ^ 2 := mul_nonneg (by linarith) (sq_nonneg N)
-      exact pow_le_pow_left₀ h0 hbound 2
-    rw [hsq_lhs, hsq_eq] at hstep
-    have hfin_sq : ((2 * p - 1) * Real.sqrt N) ^ 2 ≤ (A * B) ^ 2 :=
-      le_of_mul_le_mul_left hstep hN3_pos
-    nlinarith [sq_nonneg (A * B - (2 * p - 1) * Real.sqrt N)]
 
 /-! ### Section 3: Telgarsky ReLU Sawtooth Depth–Width Separation -/
 
@@ -1215,10 +1250,10 @@ private lemma sawtooth_dyadic :
         have hmul : 2 ^ (L + 1) = 2 * 2 ^ L := by rw [pow_succ']
         omega
       have hm'_cast : (m' : ℝ) = ((2 ^ (L + 1) : ℕ) : ℝ) - (m : ℝ) := by
-        exact_mod_cast Nat.cast_sub hm
+        rw [show m' = 2 ^ (L + 1) - m from rfl, Nat.cast_sub hm]
       have harg : 2 - 2 * ((m : ℝ) / ((2 ^ (L + 1) : ℕ) : ℝ)) = (m' : ℝ) / ((2 ^ L : ℕ) : ℝ) := by
         rw [hm'_cast, hpow_succ]; field_simp
-      rw [harg, sawtooth_dyadic L m' hm'_le]
+      rw [harg, ← sawtooth, sawtooth_dyadic L m' hm'_le]
       have heven_iff : Even m' ↔ Even m := by
         rw [Nat.even_sub hm]
         simp [pow_succ']
@@ -1230,7 +1265,7 @@ private lemma relu_midpoint_of_no_kink (w b x₀ x₂ : ℝ) (hle : x₀ ≤ x�
   by_cases hw : w = 0
   · subst hw; simp [relu]; ring
   · let r : ℝ := -b / w
-    have hr_zero : w * r + b = 0 := by simp [r]; field_simp; ring
+    have hr_zero : w * r + b = 0 := by simp [r]; field_simp
     have hr_out : r ≤ x₀ ∨ x₂ ≤ r := by
       by_contra h
       push_neg at h
@@ -1346,7 +1381,7 @@ theorem telgarsky_relu_sawtooth_depth_width_separation (L : ℕ) (hL : 1 ≤ L) 
       rw [← Finset.sum_add_distrib, Finset.sum_div]
       refine Finset.sum_congr rfl fun j _ => ?_
       by_cases hwj : w j = 0
-      · simp [hwj]; ring
+      · simp [hwj]
       · have hnokink : ∀ x : ℝ, x₀ < x → x < x₂ → w j * x + b j ≠ 0 := by
           intro x hxa hxb hz
           have hx_eq : x = kink j := by
@@ -1365,7 +1400,7 @@ theorem telgarsky_relu_sawtooth_depth_width_separation (L : ℕ) (hL : 1 ≤ L) 
     ring
   have hs0 : sawtooth L x₀ = 0 := by
     rw [sawtooth_dyadic L (2 * i.val) hm0_le]
-    simp [even_two_mul]
+    simp
   have hs1 : sawtooth L x₁ = 1 := by
     rw [sawtooth_dyadic L (2 * i.val + 1) hm1_le]
     have hodd : ¬ Even (2 * i.val + 1) := by intro ⟨r, hr⟩; omega
@@ -1375,7 +1410,7 @@ theorem telgarsky_relu_sawtooth_depth_width_separation (L : ℕ) (hL : 1 ≤ L) 
     have hev : Even (2 * i.val + 2) := ⟨i.val + 1, by omega⟩
     simp [hev]
   have hmem_Icc : ∀ m : ℕ, m ≤ 2 ^ L → ((m : ℝ) / N) ∈ Set.Icc (0 : ℝ) 1 := fun m hm =>
-    ⟨by positivity, (div_le_one hNpos).mpr (by exact_mod_cast hm)⟩
+    ⟨by positivity, (div_le_one hNpos).mpr (by dsimp only [N]; exact_mod_cast hm)⟩
   by_contra hno
   push_neg at hno
   have he0 := hno (2 * i.val) hm0_le (hmem_Icc _ hm0_le)
@@ -1489,16 +1524,17 @@ theorem expressivity_a42_witness :
         rw [← Real.exp_nat_mul]; norm_num
       rw [hpow]
       exact pow_lt_pow_left₀ he1 (by norm_num) (by norm_num)
-    have hden_pos : 0 < Real.exp 4 + ((4 : ℝ) - 1) := by linarith [Real.exp_pos 4]
+    norm_num
+    have hden_pos : 0 < Real.exp 4 + 3 := by linarith [Real.exp_pos 4]
     rw [lt_div_iff₀ hden_pos]
-    norm_num at he4 ⊢
+    norm_num at he4
     linarith
   · refine ⟨by simpa using h3.2.2.2.1.2.1, by simpa using h3.2.2.2.1.2.2.1, ?_, ?_⟩
     · intro M R μ q out hμ_nn hμ_sum hq_nn hq_sum hout_bd havg
       have hb := h3.2.2.2.2.1 M R (3 / 4) (by norm_num) μ q out hμ_nn hμ_sum hq_nn hq_sum hout_bd
         (by norm_num at havg ⊢; exact havg)
       norm_num at hb
-      exact hb
+      exact_mod_cast hb
     · intro r A B hA hB a b ha hb hcorr
       have hbil := h3.2.2.2.2.2.2 r A B (3 / 4) hA hB (by norm_num) a b ha hb
         (by norm_num at hcorr ⊢; exact hcorr)
