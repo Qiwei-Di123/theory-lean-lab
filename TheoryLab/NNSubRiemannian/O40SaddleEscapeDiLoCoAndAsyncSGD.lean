@@ -1135,7 +1135,7 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
                 _ = (a₁ + a₂ * (t : ℝ)) * r₀ ^ t * r₀ ^ 3 +
                     a₂ * r₀ ^ t * (3 * r₀ ^ 3) + a₃ * c ^ t * c ^ 3 := by
                     have h23 : 2 * r₀ ^ 2 = 3 * r₀ ^ 3 := by linear_combination -r₀ * hr0_deriv
-                    rw [hp0, hpc, h23]
+                    rw [h23, ← hp0, ← hpc]
                 _ = (a₁ + a₂ * ((t : ℝ) + 3)) * r₀ ^ (t + 3) + a₃ * c ^ (t + 3) := by ring
         rw [funext hclosed]
         have h1 := (tendsto_pow_atTop_nhds_zero_of_lt_one hr0_pos.le hr0_lt1).const_mul a₁
@@ -1181,7 +1181,7 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
               · exact_mod_cast hr1_root
               · exact_mod_cast hr2_root
               · exact_mod_cast hc_eq)
-            (by exact_mod_cast (by linarith : r₁ ≠ r₂))
+            (by exact_mod_cast (by dsimp only [r₁, r₂]; linarith : r₁ ≠ r₂))
             (by exact_mod_cast (by linarith : r₁ ≠ c))
             (by exact_mod_cast (by linarith : r₂ ≠ c))
             (by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr1_pos]; exact hr1_lt1)
@@ -1193,14 +1193,18 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
           have hy_pos : 0 < y := div_pos (Real.sqrt_pos.mpr (by linarith)) (by norm_num)
           have hy_sq : y ^ 2 = q - (p / 2) ^ 2 := by
             dsimp only [y, disc]
-            have := Real.sq_sqrt (by linarith : 0 ≤ -(p ^ 2 - 4 * q))
-            nlinarith
+            have hsr := Real.sq_sqrt (by linarith : 0 ≤ -(p ^ 2 - 4 * q))
+            linear_combination (1 / 4 : ℝ) * hsr
           set r₁ : ℂ := ⟨p / 2, y⟩
           set r₂ : ℂ := ⟨p / 2, -y⟩
           have hr1_quad : r₁ ^ 2 + ((c - 1 : ℝ) : ℂ) * r₁ + (q : ℂ) = 0 := by
-            apply Complex.ext <;> simp [r₁, pow_two] <;> dsimp only [p] at * <;> nlinarith [hy_sq]
+            apply Complex.ext
+            · simp [r₁, pow_two]; dsimp only [p] at *; linear_combination -hy_sq
+            · simp [r₁, pow_two]; dsimp only [p]; ring
           have hr2_quad : r₂ ^ 2 + ((c - 1 : ℝ) : ℂ) * r₂ + (q : ℂ) = 0 := by
-            apply Complex.ext <;> simp [r₂, pow_two] <;> dsimp only [p] at * <;> nlinarith [hy_sq]
+            apply Complex.ext
+            · simp [r₂, pow_two]; dsimp only [p] at *; linear_combination -hy_sq
+            · simp [r₂, pow_two]; dsimp only [p]; ring
           have hfactC : ∀ r : ℂ, r ^ 3 - r ^ 2 + (s : ℂ) =
               (r - (c : ℂ)) * (r ^ 2 + ((c - 1 : ℝ) : ℂ) * r + (q : ℂ)) := by
             intro r
@@ -1303,6 +1307,7 @@ theorem quartic_strict_saddle_nonconvex_bonus (γ L η : ℝ)
       let p₁ := quarticSaddleStep η γ L (x₀, y₀)
       |x₀| < |p₁.1| ∧ p₁.1 ^ 2 < 2 * γ ∧
       (y₀ = 0 → quarticSaddleLoss γ L p₁.1 p₁.2 < 0)) := by
+  have _ := hηL
   have hsqγ : Real.sqrt γ ^ 2 = γ := Real.sq_sqrt hγ.le
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro x y
