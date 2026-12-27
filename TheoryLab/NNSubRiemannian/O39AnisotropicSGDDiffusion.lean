@@ -139,12 +139,12 @@ def fpResidual {n : ℕ} (H SigmaM P : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
     (η / 2) * (-(SigmaM * P).trace + dotProduct θ ((P * SigmaM * P) *ᵥ θ))
 
 /-- Ao / Onsager non-equilibrium current matrix `S = (η / 2) Σ - H C`. -/
-def fpSkewCurrent {n : ℕ} (H SigmaM C : Matrix (Fin n) (Fin n) ℝ) (η : ℝ) :
+noncomputable def fpSkewCurrent {n : ℕ} (H SigmaM C : Matrix (Fin n) (Fin n) ℝ) (η : ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   (η / 2) • SigmaM - H * C
 
 /-- Stationary Fokker–Planck probability flux divided by `p(θ)`: `(-H + (η / 2) Σ P) θ`. -/
-def fpFlux {n : ℕ} (H SigmaM P : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
+noncomputable def fpFlux {n : ℕ} (H SigmaM P : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
     (θ : Fin n → ℝ) : Fin n → ℝ :=
   (-H + (η / 2) • (SigmaM * P)) *ᵥ θ
 
@@ -181,7 +181,7 @@ private lemma dotProduct_mulVec_adj {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
-private lemma conj_diagonal_mul_conj_diagonal {n : ℕ} (_Q : Matrix (Fin n) (Fin n) ℝ)
+private lemma conj_diagonal_mul_conj_diagonal {n : ℕ}
     (d : Fin n → ℝ) (M : Matrix (Fin n) (Fin n) ℝ) :
     (Matrix.diagonal d * M * Matrix.diagonal d) =
       Matrix.of (fun i j => d i * d j * M i j) := by
@@ -303,7 +303,7 @@ private lemma isPSD_discreteLyapStep {n : ℕ} {H SigmaM C : Matrix (Fin n) (Fin
 private lemma isPSD_discreteLyapSeq_zero {n : ℕ} {H SigmaM : Matrix (Fin n) (Fin n) ℝ} {η : ℝ}
     (hH : Hᵀ = H) (hSigmaM : IsPSDMat SigmaM) :
     ∀ t : ℕ, IsPSDMat (discreteLyapSeq H SigmaM η 0 t)
-  | 0 => ⟨by simp, fun v => by simp⟩
+  | 0 => ⟨by simp [discreteLyapSeq], fun v => by simp [discreteLyapSeq]⟩
   | t + 1 => isPSD_discreteLyapStep hH hSigmaM (isPSD_discreteLyapSeq_zero hH hSigmaM t)
 
 private lemma isSPD_discreteCovFromBasis {n : ℕ} {H Q SigmaM : Matrix (Fin n) (Fin n) ℝ}
@@ -384,10 +384,19 @@ private lemma isSPD_discreteCovFromBasis {n : ℕ} {H Q SigmaM : Matrix (Fin n) 
               Q i a * ((1 - η * lam a) * (1 - η * lam b)) ^ t *
                 (Qᵀ * (0 - C) * Q) a b * Q j b := by
           intro t
-          simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-          rw [hconj_err t a b]; ring
+          let M := Qᵀ * (discreteLyapSeq H SigmaM η 0 t - C) * Q
+          calc
+            (Q * M * Qᵀ) i j = ∑ b : Fin n, (∑ a : Fin n, Q i a * M a b) * Q j b := by
+              simp only [Matrix.mul_apply, Matrix.transpose_apply]
+            _ = ∑ a : Fin n, ∑ b : Fin n, Q i a * M a b * Q j b := by
+              simp_rw [Finset.sum_mul]; rw [Finset.sum_comm]
+            _ = ∑ a : Fin n, ∑ b : Fin n,
+                  Q i a * ((1 - η * lam a) * (1 - η * lam b)) ^ t *
+                    (Qᵀ * (0 - C) * Q) a b * Q j b := by
+              refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+              rw [show M a b = ((1 - η * lam a) * (1 - η * lam b)) ^ t *
+                (Qᵀ * (0 - C) * Q) a b from hconj_err t a b]
+              ring
         simp_rw [hsum]
         have hpair : ∀ a b : Fin n,
             Filter.Tendsto (fun t =>
@@ -409,7 +418,7 @@ private lemma isSPD_discreteCovFromBasis {n : ℕ} {H Q SigmaM : Matrix (Fin n) 
       simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
       refine tendsto_finset_sum Finset.univ fun i _ =>
         tendsto_finset_sum Finset.univ fun j _ => ?_
-      exact ((hlim_seq i j).const_mul (v i)).mul_const (v j)
+      exact ((hlim_seq i j).mul_const (v j)).const_mul (v i)
     exact ge_of_tendsto hquad_lim (Eventually.of_forall fun t => (isPSD_discreteLyapSeq_zero hH_sym hSigmaM_psd t).2 v)
   refine ⟨hC_sym, fun v hv => ?_⟩
   let A := 1 - η • H
@@ -501,6 +510,7 @@ theorem discrete_sgd_lyapunov_exact_and_convergence {n : ℕ}
     rw [hC_conj]
     ext i j
     have hij := congrFun (congrFun (congrArg (fun M => Qᵀ * M * Q) hC) i) j
+    dsimp only at hij
     rw [conj_discreteLyapStep ⟨hQTQ, hQQT, hH⟩, Matrix.of_apply] at hij
     simp only [Matrix.of_apply, discPairCov]
     have hd : lam i + lam j - η * lam i * lam j ≠ 0 :=
@@ -561,10 +571,19 @@ theorem discrete_sgd_lyapunov_exact_and_convergence {n : ℕ}
             Q i a * ((1 - η * lam a) * (1 - η * lam b)) ^ t *
               (Qᵀ * (C₀ - Cinf) * Q) a b * Q j b := by
         intro t
-        simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-        rw [herr C₀ t a b]; ring
+        let M := Qᵀ * (discreteLyapSeq H SigmaM η C₀ t - Cinf) * Q
+        calc
+          (Q * M * Qᵀ) i j = ∑ b : Fin n, (∑ a : Fin n, Q i a * M a b) * Q j b := by
+            simp only [Matrix.mul_apply, Matrix.transpose_apply]
+          _ = ∑ a : Fin n, ∑ b : Fin n, Q i a * M a b * Q j b := by
+            simp_rw [Finset.sum_mul]; rw [Finset.sum_comm]
+          _ = ∑ a : Fin n, ∑ b : Fin n,
+                Q i a * ((1 - η * lam a) * (1 - η * lam b)) ^ t *
+                  (Qᵀ * (C₀ - Cinf) * Q) a b * Q j b := by
+            refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+            rw [show M a b = ((1 - η * lam a) * (1 - η * lam b)) ^ t *
+              (Qᵀ * (C₀ - Cinf) * Q) a b from herr C₀ t a b]
+            ring
       simp_rw [hsum]
       have hpair : ∀ a b : Fin n,
           Filter.Tendsto (fun t =>
@@ -592,7 +611,7 @@ theorem discrete_sgd_lyapunov_exact_and_convergence {n : ℕ}
       simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
       refine tendsto_finset_sum Finset.univ fun i _ =>
         tendsto_finset_sum Finset.univ fun j _ => ?_
-      exact ((hconv 0 i j).const_mul (v i)).mul_const (v j)
+      exact ((hconv 0 i j).mul_const (v j)).const_mul (v i)
     exact ge_of_tendsto hquad_lim (Eventually.of_forall fun t =>
       (isPSD_discreteLyapSeq_zero hH_sym hSigmaM_psd t).2 v)
   have hspd : IsSPDMat SigmaM → IsSPDMat Cinf :=
@@ -607,42 +626,36 @@ theorem exists_unique_discrete_sgd_stationary_cov {n : ℕ}
     (hSigmaM : IsPSDMat SigmaM) (hη : 0 < η) :
     ∃! C : Matrix (Fin n) (Fin n) ℝ, IsDiscreteLyapSol H SigmaM η C ∧ IsPSDMat C := by
   rcases isOrthEigen_of_isSymm hH_spd.1 with ⟨Q, lam, hEig⟩
-  have hpos : ∀ i, 0 < lam i := by
+  have hvi_props : ∀ i,
+      let vi : Fin n → ℝ := Q *ᵥ Pi.single i 1
+      dotProduct vi vi = 1 ∧ vi ≠ 0 ∧ dotProduct vi (H *ᵥ vi) = lam i := by
     intro i
     let vi : Fin n → ℝ := Q *ᵥ Pi.single i 1
     have hnorm : dotProduct vi vi = 1 := by
       rw [dotProduct_mulVec_adj, Matrix.mulVec_mulVec, hEig.1, Matrix.one_mulVec]
       simp [dotProduct, Pi.single_apply]
     have hvi_ne : vi ≠ 0 := fun h0 => by simp [h0] at hnorm
+    have hQvi : Qᵀ *ᵥ vi = Pi.single i 1 := by
+      dsimp only [vi]; rw [Matrix.mulVec_mulVec, hEig.1, Matrix.one_mulVec]
     have hquad : dotProduct vi (H *ᵥ vi) = lam i := by
-      rw [hEig.2.2, show (Q * Matrix.diagonal lam * Qᵀ) *ᵥ vi = Q *ᵥ (Matrix.diagonal lam *ᵥ (Qᵀ *ᵥ vi))
-        by simp only [Matrix.mulVec_mulVec],
-        show Qᵀ *ᵥ vi = Pi.single i 1 by
-          dsimp only [vi]; rw [Matrix.mulVec_mulVec, hEig.1, Matrix.one_mulVec],
-        dotProduct_mulVec_adj,
-        show Qᵀ *ᵥ vi = Pi.single i 1 by
-          dsimp only [vi]; rw [Matrix.mulVec_mulVec, hEig.1, Matrix.one_mulVec]]
-      simp [dotProduct, Matrix.mulVec, Pi.single_apply]
-    rw [← hquad]; exact hH_spd.2 vi hvi_ne
-  have hstab : ∀ i, η * lam i < 2 := by
-    intro i
-    let vi : Fin n → ℝ := Q *ᵥ Pi.single i 1
-    have hnorm : dotProduct vi vi = 1 := by
-      rw [dotProduct_mulVec_adj, Matrix.mulVec_mulVec, hEig.1, Matrix.one_mulVec]
-      simp [dotProduct, Pi.single_apply]
-    have hvi_ne : vi ≠ 0 := fun h0 => by simp [h0] at hnorm
-    have hquad : dotProduct vi (H *ᵥ vi) = lam i := by
-      rw [hEig.2.2, show (Q * Matrix.diagonal lam * Qᵀ) *ᵥ vi = Q *ᵥ (Matrix.diagonal lam *ᵥ (Qᵀ *ᵥ vi))
-        by simp only [Matrix.mulVec_mulVec],
-        show Qᵀ *ᵥ vi = Pi.single i 1 by
-          dsimp only [vi]; rw [Matrix.mulVec_mulVec, hEig.1, Matrix.one_mulVec],
-        dotProduct_mulVec_adj,
-        show Qᵀ *ᵥ vi = Pi.single i 1 by
-          dsimp only [vi]; rw [Matrix.mulVec_mulVec, hEig.1, Matrix.one_mulVec]]
-      simp [dotProduct, Matrix.mulVec, Pi.single_apply]
-    have hu := hH_upper vi hvi_ne
-    rw [hquad, hnorm, mul_one] at hu
-    exact hu
+      calc
+        dotProduct vi (H *ᵥ vi)
+            = dotProduct vi ((Q * Matrix.diagonal lam * Qᵀ) *ᵥ vi) := by rw [hEig.2.2]
+        _ = dotProduct vi (Q *ᵥ (Matrix.diagonal lam *ᵥ (Qᵀ *ᵥ vi))) := by
+              rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+        _ = dotProduct (Qᵀ *ᵥ vi) (Matrix.diagonal lam *ᵥ (Qᵀ *ᵥ vi)) := by
+              rw [dotProduct_comm, dotProduct_mulVec_adj]
+        _ = dotProduct (Pi.single i (1 : ℝ)) (Matrix.diagonal lam *ᵥ Pi.single i 1) := by
+              rw [hQvi]
+        _ = lam i := by simp [dotProduct, Matrix.mulVec, Pi.single_apply]
+    exact ⟨hnorm, hvi_ne, hquad⟩
+  have hpos : ∀ i, 0 < lam i := fun i => by
+    have ⟨_, hne, hq⟩ := hvi_props i
+    rw [← hq]; exact hH_spd.2 _ hne
+  have hstab : ∀ i, η * lam i < 2 := fun i => by
+    have ⟨hnorm, hne, hq⟩ := hvi_props i
+    have hu := hH_upper _ hne
+    rw [hq, hnorm, mul_one] at hu; exact hu
   have hT := discrete_sgd_lyapunov_exact_and_convergence H Q SigmaM lam η hEig hSigmaM.1 hη hpos hstab
   refine ⟨discreteCovFromBasis Q lam SigmaM η, ⟨hT.2.1, hT.2.2.2.2.2.2.1 hSigmaM⟩, ?_⟩
   intro C hC
@@ -655,7 +668,7 @@ stationary Fokker–Planck PDE `∑_i ∂_i((H θ)_i p) + (η/2) ∑_{i,j} Σ_{i
 theorem gaussian_fokker_planck_pde_identity {n : ℕ}
     (H SigmaM P : Matrix (Fin n) (Fin n) ℝ) (η : ℝ) (hP : IsSymmMat P) (θ : Fin n → ℝ) :
     let p := gaussianDensity P
-    let e := fun (k : Fin n) (s : ℝ) => θ + s • Pi.single k 1
+    let e := fun (k : Fin n) (s : ℝ) => θ + s • (Pi.single k (1 : ℝ) : Fin n → ℝ)
     let d1 := fun (k : Fin n) (x : Fin n → ℝ) => -(P *ᵥ x) k * p x
     (∀ k, HasDerivAt (fun s => p (e k s)) (d1 k θ) 0) ∧
     (∀ i, HasDerivAt (fun s => (H *ᵥ e i s) i * p (e i s))
@@ -675,7 +688,9 @@ theorem gaussian_fokker_planck_pde_identity {n : ℕ}
         Matrix.mulVec, dotProduct, Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
         Finset.mem_univ, ↓reduceIte]
     rw [heq]
-    simpa using (hasDerivAt_const (0 : ℝ) ((M *ᵥ θ) i)).add ((hasDerivAt_id (0 : ℝ)).mul_const (M i k))
+    have hd := (hasDerivAt_const (0 : ℝ) ((M *ᵥ θ) i)).add ((hasDerivAt_id (0 : ℝ)).mul_const (M i k))
+    have hval : (0 : ℝ) + 1 * M i k = M i k := by ring
+    exact hval ▸ hd
   have hquad_deriv : ∀ k,
       HasDerivAt (fun s => -(1 / 2 : ℝ) * dotProduct (e k s) (P *ᵥ e k s)) (-(P *ᵥ θ) k) 0 := by
     intro k
@@ -686,7 +701,7 @@ theorem gaussian_fokker_planck_pde_identity {n : ℕ}
       have hsym_dot : dotProduct (Pi.single k (1 : ℝ)) (P *ᵥ θ) = (P *ᵥ θ) k := by
         simp [dotProduct, Pi.single_apply]
       have hsym_dot2 : dotProduct θ (P *ᵥ Pi.single k (1 : ℝ)) = (P *ᵥ θ) k := by
-        rw [← dotProduct_mulVec_adj, hP]
+        rw [dotProduct_comm, dotProduct_mulVec_adj, hP]
         simp [dotProduct, Pi.single_apply]
       have hkk : dotProduct (Pi.single k (1 : ℝ)) (P *ᵥ Pi.single k (1 : ℝ)) = P k k := by
         simp [dotProduct, Matrix.mulVec, Pi.single_apply]
@@ -707,21 +722,29 @@ theorem gaussian_fokker_planck_pde_identity {n : ℕ}
   have hd1 : ∀ k, HasDerivAt (fun s => p (e k s)) (d1 k θ) 0 := by
     intro k
     have hexp := (hquad_deriv k).exp
-    convert hexp using 1
-    dsimp only [d1, p, gaussianDensity]
-    simp [e]; ring
+    have he0 : e k 0 = θ := by simp [e]
+    have hval : p θ * (-(P *ᵥ θ) k) = d1 k θ := by dsimp only [d1]; ring
+    rw [he0] at hexp
+    exact hval ▸ hexp
   have hterm1 : ∀ i, HasDerivAt (fun s => (H *ᵥ e i s) i * p (e i s))
       ((H i i - (H *ᵥ θ) i * (P *ᵥ θ) i) * p θ) 0 := by
     intro i
     have hprod := (hlin H i i).mul (hd1 i)
-    convert hprod using 1
-    dsimp only [d1, e]; simp; ring
+    have he0 : e i 0 = θ := by simp [e]
+    have hval : H i i * p θ + (H *ᵥ θ) i * d1 i θ = (H i i - (H *ᵥ θ) i * (P *ᵥ θ) i) * p θ := by
+      dsimp only [d1]; ring
+    rw [he0] at hprod
+    exact hval ▸ hprod
   have hterm2 : ∀ i j, HasDerivAt (fun s => d1 i (e j s))
       ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ) 0 := by
     intro i j
     have hprod := (hlin P i j).neg.mul (hd1 j)
-    convert hprod using 1
-    dsimp only [d1, e]; simp; ring
+    have he0 : e j 0 = θ := by simp [e]
+    have hval : -P i j * p θ + -(P *ᵥ θ) i * d1 j θ =
+        (-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ := by
+      dsimp only [d1]; ring
+    rw [he0] at hprod
+    exact hval ▸ hprod
   have hsum : (∑ i : Fin n, (H i i - (H *ᵥ θ) i * (P *ᵥ θ) i) * p θ) +
       (η / 2) * (∑ i : Fin n, ∑ j : Fin n, SigmaM i j * ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ)) =
       fpResidual H SigmaM P η θ * p θ := by
@@ -818,6 +841,7 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
     rw [hCou_conj]
     ext i j
     have hij := congrFun (congrFun (congrArg (fun M => Qᵀ * M * Q) hC) i) j
+    dsimp only at hij
     rw [conj_contLyap ⟨hQTQ, hQQT, hH⟩, Matrix.of_apply, Matrix.mul_smul, Matrix.smul_mul,
       Matrix.smul_apply, smul_eq_mul] at hij
     simp only [Matrix.of_apply, contPairCov]
@@ -832,22 +856,37 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
           ∑ a : Fin n, ∑ b : Fin n,
             Q i a * (((Qᵀ * SigmaM * Q) a b) / (lam a + lam b - step * lam a * lam b)) * Q j b := by
       intro step hs
-      unfold discreteCovFromBasis
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, discPairCov,
-        Finset.sum_mul, Finset.mul_sum]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-      rw [show step * (Qᵀ * SigmaM * Q) a b / (lam a + lam b - step * lam a * lam b) =
-        step * ((Qᵀ * SigmaM * Q) a b / (lam a + lam b - step * lam a * lam b)) by ring]
-      field_simp [hs.ne']
+      let D : Matrix (Fin n) (Fin n) ℝ :=
+        Matrix.of (fun a b => discPairCov step (lam a) (lam b) ((Qᵀ * SigmaM * Q) a b))
+      calc
+        step⁻¹ * discreteCovFromBasis Q lam SigmaM step i j
+            = step⁻¹ * (Q * D * Qᵀ) i j := rfl
+        _ = step⁻¹ * ∑ b : Fin n, (∑ a : Fin n, Q i a * D a b) * Q j b := by
+              simp only [Matrix.mul_apply, Matrix.transpose_apply]
+        _ = ∑ a : Fin n, ∑ b : Fin n, step⁻¹ * (Q i a * D a b * Q j b) := by
+              simp_rw [Finset.sum_mul]; rw [Finset.sum_comm]; simp_rw [Finset.mul_sum]
+        _ = ∑ a : Fin n, ∑ b : Fin n,
+              Q i a * (((Qᵀ * SigmaM * Q) a b) / (lam a + lam b - step * lam a * lam b)) * Q j b := by
+              refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+              dsimp only [D, discPairCov]
+              rw [show step * (Qᵀ * SigmaM * Q) a b / (lam a + lam b - step * lam a * lam b) =
+                step * ((Qᵀ * SigmaM * Q) a b / (lam a + lam b - step * lam a * lam b)) by ring]
+              field_simp [hs.ne']
     have hsum_cont : contCovFromBasis Q lam SigmaM 1 i j =
         ∑ a : Fin n, ∑ b : Fin n,
           Q i a * (((Qᵀ * SigmaM * Q) a b) / (lam a + lam b)) * Q j b := by
-      unfold contCovFromBasis
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, contPairCov,
-        one_mul, Finset.sum_mul]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+      let C1 : Matrix (Fin n) (Fin n) ℝ :=
+        Matrix.of (fun a b => contPairCov 1 (lam a) (lam b) ((Qᵀ * SigmaM * Q) a b))
+      calc
+        contCovFromBasis Q lam SigmaM 1 i j = (Q * C1 * Qᵀ) i j := rfl
+        _ = ∑ b : Fin n, (∑ a : Fin n, Q i a * C1 a b) * Q j b := by
+              simp only [Matrix.mul_apply, Matrix.transpose_apply]
+        _ = ∑ a : Fin n, ∑ b : Fin n, Q i a * C1 a b * Q j b := by
+              simp_rw [Finset.sum_mul]; rw [Finset.sum_comm]
+        _ = ∑ a : Fin n, ∑ b : Fin n,
+              Q i a * (((Qᵀ * SigmaM * Q) a b) / (lam a + lam b)) * Q j b := by
+              refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+              dsimp only [C1, contPairCov]; rw [one_mul]
     rw [hsum_cont]
     have hev : (fun step => step⁻¹ * discreteCovFromBasis Q lam SigmaM step i j) =ᶠ[nhdsWithin 0 (Set.Ioi 0)]
         fun step => ∑ a : Fin n, ∑ b : Fin n,
@@ -859,7 +898,9 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
     have hden : Filter.Tendsto (fun step : ℝ => lam a + lam b - step * lam a * lam b)
         (nhdsWithin 0 (Set.Ioi 0)) (nhds (lam a + lam b)) := by
       have hc : Continuous (fun step : ℝ => lam a + lam b - step * lam a * lam b) := by fun_prop
-      simpa using hc.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+      have ht := (hc.continuousAt (x := (0 : ℝ))).tendsto.mono_left
+        (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
+      simpa using ht
     have hne : lam a + lam b ≠ 0 := (add_pos (hpos a) (hpos b)).ne'
     exact ((tendsto_const_nhds.div hden hne).const_mul (Q i a)).mul_const (Q j b)
   have hexcess : ∀ i j, 0 < η * lam i → η * lam i < 2 → η * lam j < 2 →
@@ -893,9 +934,12 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
         (∀ θ, dotProduct (P *ᵥ θ) (fpFlux H SigmaM P η θ) = 0) ∧
         (fpSkewCurrent H SigmaM C η = 0 ↔ H * SigmaM = SigmaM * H)) := by
     intro C P hC_sym hP_sym hPC hCP
+    have hCT : Cᵀ = C := hC_sym
+    have hPT : Pᵀ = P := hP_sym
+    have hST : SigmaMᵀ = SigmaM := hSigmaM
     have hM_sym : (η • (P * SigmaM * P) - P * H - H * P)ᵀ = η • (P * SigmaM * P) - P * H - H * P := by
       simp only [Matrix.transpose_sub, Matrix.transpose_smul, Matrix.transpose_mul,
-        hP_sym, hSigmaM, hH_sym, Matrix.mul_assoc]
+        hPT, hST, hH_sym, Matrix.mul_assoc]
       abel
     have hres_eq : ∀ θ, fpResidual H SigmaM P η θ =
         (H.trace - (η / 2) * (SigmaM * P).trace) +
@@ -903,7 +947,10 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
       intro θ
       unfold fpResidual
       have hHP : dotProduct θ ((H * P) *ᵥ θ) = dotProduct θ ((P * H) *ᵥ θ) := by
-        rw [dotProduct_mulVec_adj, Matrix.transpose_mul, hH_sym, hP_sym, dotProduct_comm]
+        calc
+          dotProduct θ ((H * P) *ᵥ θ) = dotProduct ((H * P) *ᵥ θ) θ := dotProduct_comm _ _
+          _ = dotProduct θ ((H * P)ᵀ *ᵥ θ) := dotProduct_mulVec_adj _ _ _
+          _ = dotProduct θ ((P * H) *ᵥ θ) := by rw [Matrix.transpose_mul, hPT, hH_sym]
       simp only [Matrix.sub_mulVec, Matrix.smul_mulVec, dotProduct_sub, dotProduct_smul,
         smul_eq_mul, hHP]
       ring
@@ -932,6 +979,7 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
           have h_ji : dotProduct (Pi.single j (1 : ℝ)) (M *ᵥ Pi.single i 1) = M j i := by
             simp [dotProduct, Matrix.mulVec, Pi.single_apply]
           rw [hi, hj, h_ij, h_ji, hsym_ij] at hp
+          change M i j = 0
           linarith
         have hCMC : C * M * C = 0 := by rw [hM0, Matrix.mul_zero, Matrix.zero_mul]
         have hcalc : C * M * C = η • SigmaM - H * C - C * H := by
@@ -942,7 +990,7 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
                 = η • ((C * P) * SigmaM * (P * C)) - (C * P) * H * C - C * H * (P * C) := by
                     simp only [Matrix.mul_assoc]
             _ = η • SigmaM - H * C - C * H := by
-                    rw [hCP, hPC, Matrix.one_mul, Matrix.mul_one]
+                    rw [hCP, hPC, Matrix.one_mul, Matrix.mul_one, Matrix.mul_one]
         rw [hcalc] at hCMC
         unfold IsContLyapSol
         exact (sub_eq_zero.mp (by rw [← hCMC]; abel)).symm
@@ -951,8 +999,9 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
         have htr : H.trace - (η / 2) * (SigmaM * P).trace = 0 := by
           have hmul : H + C * H * P = η • (SigmaM * P) := by
             have := congrArg (fun X => X * P) hLyap
+            dsimp only at this
             simp only [Matrix.add_mul, Matrix.mul_assoc, hCP, Matrix.mul_one, Matrix.smul_mul] at this
-            exact this
+            rwa [← Matrix.mul_assoc C H P] at this
           have htr_eq := congrArg Matrix.trace hmul
           rw [Matrix.trace_add, Matrix.trace_smul, smul_eq_mul] at htr_eq
           have hcyc : (C * H * P).trace = H.trace := by
@@ -960,6 +1009,7 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
           linarith
         have hM0 : η • (P * SigmaM * P) - P * H - H * P = 0 := by
           have := congrArg (fun X => P * X * P) hLyap
+          dsimp only at this
           have hL : P * (H * C + C * H) * P = P * H + H * P := by
             simp only [Matrix.mul_add, Matrix.add_mul]
             calc
@@ -978,7 +1028,7 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
       have hS_skew : Sᵀ = -S := by
         dsimp only [S, fpSkewCurrent]
         simp only [Matrix.transpose_sub, Matrix.transpose_smul, Matrix.transpose_mul,
-          hSigmaM, hC_sym, hH_sym]
+          hST, hCT, hH_sym]
         have hsub : η • SigmaM = H * C + C * H := hLyap.symm
         ext i j
         have hij := congrFun (congrFun hsub i) j
@@ -1016,7 +1066,11 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
               _ = Q * (Matrix.diagonal (fun i => (lam i)⁻¹) * Matrix.diagonal lam) * Qᵀ := by
                       rw [hQTQ, Matrix.mul_one]
               _ = Q * 1 * Qᵀ := by
-                      congr 2; ext i j; by_cases hij : i = j <;> simp [hij, (hpos i).ne']
+                      congr 2; ext i j
+                      simp only [Matrix.diagonal_mul, Matrix.diagonal_apply, Matrix.one_apply]
+                      by_cases hij : i = j
+                      · subst hij; simp [(hpos i).ne']
+                      · simp [hij]
               _ = 1 := by rw [Matrix.mul_one, hQQT]
           · dsimp only [Hinv]; rw [hH]
             calc
@@ -1026,7 +1080,11 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
               _ = Q * (Matrix.diagonal lam * Matrix.diagonal (fun i => (lam i)⁻¹)) * Qᵀ := by
                       rw [hQTQ, Matrix.mul_one]
               _ = Q * 1 * Qᵀ := by
-                      congr 2; ext i j; by_cases hij : i = j <;> simp [hij, (hpos i).ne']
+                      congr 2; ext i j
+                      simp only [Matrix.diagonal_mul, Matrix.diagonal_apply, Matrix.one_apply]
+                      by_cases hij : i = j
+                      · subst hij; simp [(hpos i).ne']
+                      · simp [hij]
               _ = 1 := by rw [Matrix.mul_one, hQQT]
         rcases hH_inv with ⟨Hinv, hinvL, hinvR⟩
         constructor
@@ -1034,10 +1092,10 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
           have hHC : H * C = (η / 2) • SigmaM := (sub_eq_zero.mp hS0).symm
           have hCH : C * H = (η / 2) • SigmaM := by
             have := congrArg Matrix.transpose hHC
-            simpa only [Matrix.transpose_mul, Matrix.transpose_smul, hC_sym, hH_sym, hSigmaM] using this
+            simpa only [Matrix.transpose_mul, Matrix.transpose_smul, hCT, hH_sym, hST] using this
           have h1 : H * (C * H) = H * ((η / 2) • SigmaM) := congrArg (H * ·) hCH
           have h2 : (H * C) * H = ((η / 2) • SigmaM) * H := congrArg (· * H) hHC
-          rw [Matrix.mul_assoc, h2, Matrix.mul_smul, Matrix.smul_mul] at h1
+          rw [← Matrix.mul_assoc H C H, h2, Matrix.mul_smul, Matrix.smul_mul] at h1
           have : (η / 2) • (H * SigmaM) = (η / 2) • (SigmaM * H) := h1.symm
           exact smul_right_injective (Matrix (Fin n) (Fin n) ℝ) (by linarith : η / 2 ≠ 0) this
         · intro hHSigmaM
@@ -1136,7 +1194,8 @@ theorem non_gibbs_effective_temperature_and_fisher_noise {n : ℕ}
         · by_cases hij : i = j
           · subst hij; simp only [↓reduceIte, Matrix.one_apply_eq, mul_one]
             have hli : lam i ≠ 0 := (hpos i).ne'
-            field_simp [hli]; ring
+            have h2l : lam i + lam i ≠ 0 := (add_pos (hpos i) (hpos i)).ne'
+            field_simp [hli, h2l]; ring
           · simp [hij, Matrix.one_apply_ne hij]
         · intro k _ hk; simp [Ne.symm hk]
         · intro h; exact (h (Finset.mem_univ i)).elim
@@ -1188,7 +1247,8 @@ theorem non_gibbs_effective_temperature_and_fisher_noise {n : ℕ}
       by_cases hij : i = j
       · subst hij; simp only [↓reduceIte, Matrix.one_apply_eq, mul_one]
         have hli : lam i ≠ 0 := (hpos i).ne'
-        field_simp [hli]; ring
+        have h2l : lam i + lam i ≠ 0 := (add_pos (hpos i) (hpos i)).ne'
+        field_simp [hli, h2l]; ring
       · simp [hij, Matrix.one_apply_ne hij]
     refine ⟨hcont_eq, ?_, ?_⟩
     · intro i
@@ -1201,6 +1261,8 @@ theorem non_gibbs_effective_temperature_and_fisher_noise {n : ℕ}
       simp only [Matrix.of_apply, discPairCov, Matrix.diagonal_apply, ↓reduceIte]
       have hli : lam i ≠ 0 := (hpos i).ne'
       have hdi : 0 < 2 - η * lam i := by linarith
+      have hden : lam i + lam i - η * lam i * lam i = lam i * (2 - η * lam i) := by ring
+      rw [hden]
       field_simp [hli, hdi.ne']
       ring
 
@@ -1246,13 +1308,15 @@ theorem linear_scaling_rule_and_finite_batch_breakdown {n : ℕ}
           discPairCov (κ * B) (lam i) (lam j) (B⁻¹ * (Qᵀ * SigmaM * Q) i j)) := by
       unfold discreteCovFromBasis
       rw [conj_inv hQTQ hQQT]
-      ext i j; simp [Matrix.mul_smul, Matrix.smul_mul]
+      ext i j; simp [Matrix.mul_smul]
     refine ⟨?_, ?_⟩
     · intro i
       rw [hconj, Matrix.of_apply, discPairCov]
       have hli : lam i ≠ 0 := (hpos i).ne'
       have hdi : 2 - κ * B * lam i ≠ 0 := by linarith [hstab i]
-      field_simp [hB.ne', hli, hdi]; ring
+      have hden : lam i + lam i - κ * B * lam i * lam i = lam i * (2 - κ * B * lam i) := by ring
+      rw [hden]
+      field_simp [hB.ne', hli, hdi]
     · unfold expectedExcessLoss
       have htr : (H * discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B)).trace =
           (Qᵀ * (H * discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B)) * Q).trace := by
@@ -1280,15 +1344,18 @@ theorem linear_scaling_rule_and_finite_batch_breakdown {n : ℕ}
       · simp only [↓reduceIte, Matrix.of_apply, discPairCov]
         have hli : lam i ≠ 0 := (hpos i).ne'
         have hdi : 2 - κ * B * lam i ≠ 0 := by linarith [hstab i]
-        field_simp [hB.ne', hli, hdi]; ring
+        have hden : lam i + lam i - κ * B * lam i * lam i = lam i * (2 - κ * B * lam i) := by ring
+        rw [hden]
+        field_simp [hB.ne', hli, hdi]
       · intro k _ hk; simp [Ne.symm hk]
       · intro h; exact (h (Finset.mem_univ i)).elim
   · -- (c) Strict monotonicity in B
     intro i B₁ B₂ hB₁ hlt hstab₂ hσ
     have hB₂ : 0 < B₂ := hB₁.trans hlt
+    have hkl : 0 < κ * lam i := mul_pos hκ (hpos i)
     have hd₂ : 0 < 2 - κ * B₂ * lam i := by linarith
-    have hd₁ : 0 < 2 - κ * B₁ * lam i := by nlinarith [hpos i]
-    have hd_lt : 2 - κ * B₂ * lam i < 2 - κ * B₁ * lam i := by nlinarith [hpos i]
+    have hd₁ : 0 < 2 - κ * B₁ * lam i := by nlinarith
+    have hd_lt : 2 - κ * B₂ * lam i < 2 - κ * B₁ * lam i := by nlinarith
     unfold discModeCov
     have heq₁ : κ * B₁ * (B₁⁻¹ * (Qᵀ * SigmaM * Q) i i) / (lam i * (2 - κ * B₁ * lam i)) =
         κ * (Qᵀ * SigmaM * Q) i i / (lam i * (2 - κ * B₁ * lam i)) := by field_simp [hB₁.ne']
@@ -1302,8 +1369,11 @@ theorem linear_scaling_rule_and_finite_batch_breakdown {n : ℕ}
     have hkl : 0 < κ * lam i := mul_pos hκ (hpos i)
     have hBcrit_pos : 0 < Bcrit := div_pos (by norm_num) hkl
     constructor
-    · have hIoo : Set.Ioo (0 : ℝ) Bcrit ∈ nhdsWithin Bcrit (Set.Iio Bcrit) :=
-        inter_mem_nhdsWithin _ (isOpen_Ioi.mem_nhds hBcrit_pos)
+    · have hIoo : Set.Ioo (0 : ℝ) Bcrit ∈ nhdsWithin Bcrit (Set.Iio Bcrit) := by
+        have heq_set : Set.Ioo (0 : ℝ) Bcrit = Set.Iio Bcrit ∩ Set.Ioi 0 := by
+          ext x; simp [and_comm]
+        rw [heq_set]
+        exact inter_mem_nhdsWithin (Set.Iio Bcrit) (isOpen_Ioi.mem_nhds hBcrit_pos)
       have hev : (fun B : ℝ => discModeCov (κ * B) (lam i) (B⁻¹ * (Qᵀ * SigmaM * Q) i i)) =ᶠ[
           nhdsWithin Bcrit (Set.Iio Bcrit)]
           fun B : ℝ => (κ * (Qᵀ * SigmaM * Q) i i / lam i) * (2 - κ * B * lam i)⁻¹ := by
@@ -1383,35 +1453,30 @@ theorem anisotropic_sgd_diffusion_o39_witness :
       simp [contCovFromBasis, contPairCov]; norm_num
     have h11 : contCovFromBasis (1 : Matrix (Fin 2) (Fin 2) ℝ) ![1, 10] 1 (1 / 10) 1 1 = 1 / 200 := by
       simp [contCovFromBasis, contPairCov]; norm_num
-    have h01 : contCovFromBasis (1 : Matrix (Fin 2) (Fin 2) ℝ) ![1, 10] 1 (1 / 10) 0 1 = 0 := by
-      simp [contCovFromBasis, contPairCov]
-    have h10 : contCovFromBasis (1 : Matrix (Fin 2) (Fin 2) ℝ) ![1, 10] 1 (1 / 10) 1 0 = 0 := by
-      simp [contCovFromBasis, contPairCov]
     refine ⟨h00, h11, ?_, ?_, ?_, ?_⟩
     · rw [h00]; norm_num
     · rw [h11]; norm_num
     · ext i j; fin_cases i <;> fin_cases j <;>
-        simp [fpSkewCurrent, Matrix.mul_apply, Fin.sum_univ_two, h00, h01, h10, h11] <;> norm_num
-    · simp [expectedExcessLoss, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two,
-        h00, h11]
+        simp [fpSkewCurrent, contCovFromBasis, contPairCov, Matrix.mul_apply, Fin.sum_univ_two] <;>
+        norm_num
+    · simp [expectedExcessLoss, contCovFromBasis, contPairCov, Matrix.trace, Matrix.diag,
+        Matrix.mul_apply, Fin.sum_univ_two]
       norm_num
   · -- Witness 1b: Discrete SGD non-Gibbs
     have h00 : discreteCovFromBasis (1 : Matrix (Fin 2) (Fin 2) ℝ) ![1, 10] 1 (1 / 10) 0 0 = 1 / 19 := by
       simp [discreteCovFromBasis, discPairCov]; norm_num
     have h11 : discreteCovFromBasis (1 : Matrix (Fin 2) (Fin 2) ℝ) ![1, 10] 1 (1 / 10) 1 1 = 1 / 100 := by
       simp [discreteCovFromBasis, discPairCov]; norm_num
-    have hO00 : contCovFromBasis (1 : Matrix (Fin 2) (Fin 2) ℝ) ![1, 10] 1 (1 / 10) 0 0 = 1 / 20 := by
-      simp [contCovFromBasis, contPairCov]; norm_num
-    have hO11 : contCovFromBasis (1 : Matrix (Fin 2) (Fin 2) ℝ) ![1, 10] 1 (1 / 10) 1 1 = 1 / 200 := by
-      simp [contCovFromBasis, contPairCov]; norm_num
     refine ⟨h00, h11, ?_, ?_, ?_, ?_, ?_⟩
     · rw [h00]; norm_num
     · rw [h11]; norm_num
     · rw [h00, h11]; norm_num
-    · simp [expectedExcessLoss, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two,
-        h00, h11]; norm_num
-    · simp [expectedExcessLoss, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two,
-        h00, h11, hO00, hO11]; norm_num
+    · simp [expectedExcessLoss, discreteCovFromBasis, discPairCov, Matrix.trace, Matrix.diag,
+        Matrix.mul_apply, Fin.sum_univ_two]
+      norm_num
+    · simp [expectedExcessLoss, discreteCovFromBasis, discPairCov, contCovFromBasis, contPairCov,
+        Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two]
+      norm_num
   · -- Linear scaling breakdown
     unfold discModeCov
     norm_num
@@ -1424,7 +1489,6 @@ theorem anisotropic_sgd_diffusion_o39_witness :
       intro h
       have h01 := congrFun (congrFun h 0) 1
       simp [H2, SigmaM2, Matrix.mul_apply, Fin.sum_univ_two] at h01
-      norm_num at h01
     have hlyap : IsContLyapSol H2 SigmaM2 1 Cou2 := by
       ext i j; fin_cases i <;> fin_cases j <;>
         simp [H2, SigmaM2, Cou2, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
