@@ -4944,3 +4944,33 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 
 
 
+
+## 2026-12-27 · O34 验真卡片：【跨支柱 `O33 × A33 × O25 × O29 × E08` · 深化 `O-1 / O-2 / O-3 / O-4 / O-5` · **第 165 个 Lean 文件！**】`Muon` 训练下维度无关 `SwiGLU` Jacobian、`Pre-Norm` `L` 层残差栈稳定性与端到端 `RMSNorm-ε → SwiGLU` 残差块界
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3157/3157` jobs [O34 单文件 `15s`]，`check_integrity.py` **165** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O34MuonSwiGLUJacAndPreNormBlock.lean`
+
+### 一句话白话
+**推进第 25 轮（`A33 → O34 → D33 → M34`），把 `A33` 的 `SwiGLU` / `Pre-Norm` 导数积木与矩形 `Muon` 谱球包络耦合，锁死全训练步 `t : ℕ` 的三张稳定证书：**
+1. **`Muon` 维度无关 `SwiGLU` 方向 Jacobian（`muon_swiglu_directional_jacobian_bound`）**：任意矩形 `W_gate, W_up ∈ ℝ^{d_ff × d}` 与 `W_down ∈ ℝ^{d × d_ff}` 留在 `1/λ_*` 球内时，对一切 `t` 锁死精确方向导数与**零 `√d_ff` 维度因子**的 **`‖D_ffn t‖ ≤ (9/4) / (λ_d λ_g λ_u) · ‖u‖ ‖v‖`**！
+2. **`Muon` `Pre-Norm` `L` 层残差栈稳定性（`muon_prenorm_residual_stack_jacobian`）**：对接 `O33.muon_rmsnorm_linear_jacobian_chain` 与 `A33.prenorm_residual_jacobian_bound`（`α = 1/L`），锁死单块锐界 **`1 + L_F / (L λ r)`**、一致界 **`1 + L_F / (L λ √ε)`**、`L` 层乘积上限 **`(1 + L_F / (L λ √ε))^L ≤ exp(L_F / (λ √ε))`**，以及任意满足逐块界的切向量序列 `L` 步传播 **`‖v_seq L‖ ≤ exp(L_F / (λ √ε)) ‖v_seq 0‖`**！
+3. **端到端 `Muon` `RMSNorm-ε → SwiGLU` 残差块（`muon_swiglu_prenorm_block_bound`）**：沿着真实的**弯曲归一化轨迹** `rmsNormEpsVec ε (x + s·v)` 逐坐标求导（非线性化近似），利用 `‖rmsNormEpsVec ε x‖ < 1`，对一切 `t` 锁死 **`‖D_block t‖ ≤ (1 + |α| K / r) ‖v‖ ≤ (1 + |α| K / √ε) ‖v‖`**（`K = (9/4)/(λ_d λ_g λ_u)`）以及 `1/L` 深度指数上限 **`(1 + K / (L √ε))^L ≤ exp(K / √ε)`**！
+
+### 成立前提（与审阅注记）
+- **无额外隐藏假设，完全矩形**：3 条主定理均对任意 `d, d_ff, m : ℕ`、`L ≥ 1`、`ε > 0`、`λ_* > 0`、`η_* λ_* ≤ 1` 及全部 `t : ℕ` 成立。
+- **审阅注记**：
+  1. `muon_prenorm_residual_stack_jacobian` 中外层分支 `G : ℕ → ℝ^m → ℝ^d` 接在矩形 `W t` 输出之后（满足 `‖D_F t‖ ≤ L_F ‖D_lin t‖`），多步传播界针对任意满足逐块放缩不等式的切向量范数序列；
+  2. `muon_swiglu_prenorm_o34_witness` 选用彼此不同的非零矩形矩阵 `W_gate ≠ W_up ∈ ℝ^{3×2}`、`W_down ∈ ℝ^{2×3}` 及非零向量 `x = (1, 0), v = (0, 1)`，轨迹取吸收球边界定常解 `W(t) ≡ (1/λ)•E`。评定为 **`MATCHES`**。
+
+### 极简具体例子（`muon_swiglu_prenorm_o34_witness`）
+- **参数**：`d = 2, d_ff = 3, λ_g = λ_u = 1, λ_d = 1/2, ε = 1, L = 4, α = 1/4, x = (1, 0), v = (0, 1)`（且 `W_gate ≠ W_up`）。
+- **`Muon SwiGLU` 方向 Jacobian**：`‖D_ffn t‖ ≤ (9/4) / ((1/2)·1·1) · 1 · 1 = 9/2`。
+- **`Pre-Norm` `L = 4` 残差栈（`λ = 1/2, L_F = 1`）**：`‖D_block t‖ ≤ 3/2` 且 **`(3/2)^4 ≤ e²`**。
+- **端到端 `RMSNorm-ε → SwiGLU` 块**：`K = 9/2`，`‖D_block t‖ ≤ 1 + (1/4)(9/2) = 17/8` 且 **`(17/8)^4 ≤ e^{9/2}`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O34MuonSwiGLUJacAndPreNormBlock.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_swiglu_directional_jacobian_bound`、`muon_prenorm_residual_stack_jacobian`、`muon_swiglu_prenorm_block_bound`、`muon_swiglu_prenorm_o34_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**第 165 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
