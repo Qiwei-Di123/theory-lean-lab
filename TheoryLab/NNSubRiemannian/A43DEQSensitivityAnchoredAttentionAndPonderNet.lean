@@ -130,7 +130,8 @@ theorem contractive_deq_param_sensitivity_and_ift
   refine ⟨?_, hsens, ?_, ?_, ?_, ?_⟩
   · intro θ z hz
     have hle : ‖z - zStar θ‖ ≤ L * ‖z - zStar θ‖ := by
-      rw [← hz, ← hfix θ]; exact hcontr θ z (zStar θ)
+      calc ‖z - zStar θ‖ = ‖f θ z - f θ (zStar θ)‖ := by rw [hz, hfix θ]
+        _ ≤ L * ‖z - zStar θ‖ := hcontr θ z (zStar θ)
     have hnn : 0 ≤ ‖z - zStar θ‖ := norm_nonneg _
     nlinarith
   · intro θ₁ θ₂ k
@@ -209,7 +210,7 @@ def dirEnergy {n : ℕ} (v : Fin n → ℝ) : ℝ :=
 private lemma supNorm_le_iff {n : ℕ} (hn : 0 < n) {v : Fin n → ℝ} {M : ℝ} :
     supNorm hn v ≤ M ↔ ∀ i : Fin n, |v i| ≤ M := by
   unfold supNorm
-  exact Finset.sup'_le_iff _ _
+  exact Finset.sup'_le_iff (f := fun i => |v i|) _
 
 private lemma attnMul_supNorm_le {n : ℕ} (hn : 0 < n) {A : Matrix (Fin n) (Fin n) ℝ}
     (hAnn : ∀ i j, 0 ≤ A i j) (hArow : ∀ i, ∑ j : Fin n, A i j = 1) (v : Fin n → ℝ) :
@@ -368,7 +369,7 @@ theorem looped_attention_anchoring_vs_collapse
             _ = (1 - α) * (1 - α) ^ t * supNorm hn (fun i => v0 i - hStar i) := by ring
       refine ⟨hiter, ?_⟩
       have hhi : Tendsto (fun t : ℕ => (1 - α) ^ t * supNorm hn (fun i => v0 i - hStar i)) atTop (𝓝 0) := by
-        simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by linarith) (by linarith)).mul_const _
+        simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by linarith : 0 ≤ 1 - α) (by linarith : 1 - α < 1)).mul_const _
       exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hhi
         (fun t => le_trans (abs_nonneg _)
           (Finset.le_sup' (fun k => |(anchorStep α A h0)^[t] v0 k - hStar k|) (Finset.mem_univ ⟨0, hn⟩)))
@@ -382,14 +383,14 @@ theorem looped_attention_anchoring_vs_collapse
           have h1 := congrFun hfp i
           have h2 := congrFun hfp' i
           have heq : α * (h0 i - h0' i) = d i - (1 - α) * attnMul A d i := by
-            unfold anchorStep at h1 h2
-            unfold attnMul d
+            unfold anchorStep attnMul at h1 h2
+            dsimp only [d]; unfold attnMul
             simp only [mul_sub, Finset.sum_sub_distrib]
             linarith
           rw [heq]
           calc |d i - (1 - α) * attnMul A d i|
               ≤ |d i| + |(1 - α) * attnMul A d i| := abs_sub _ _
-            _ = |d i| + (1 - α) * |attnMul A d i| := by rw [abs_mul, abs_of_nonneg (by linarith)]
+            _ = |d i| + (1 - α) * |attnMul A d i| := by rw [abs_mul, abs_of_nonneg (show 0 ≤ 1 - α by linarith)]
             _ ≤ supNorm hn d + (1 - α) * supNorm hn d :=
                 add_le_add
                   (Finset.le_sup' (fun k => |d k|) (Finset.mem_univ i))
@@ -418,7 +419,7 @@ theorem looped_attention_anchoring_vs_collapse
       intro v i
       unfold attnMul mean
       simp only [Alazy, add_mul, Finset.sum_add_distrib, ite_mul, zero_mul, Finset.sum_ite_eq,
-        Finset.mem_univ, ↓reduceIte, div_mul_eq_mul_div, ← Finset.sum_div]
+        Finset.mem_univ, ↓reduceIte, ← Finset.mul_sum]
       ring
     have hdir_scale : ∀ s : ℝ, ∀ v : Fin n → ℝ,
         dirEnergy (fun i => s * v i + (1 - s) * mean v) = s ^ 2 * dirEnergy v := by
@@ -440,7 +441,7 @@ theorem looped_attention_anchoring_vs_collapse
         | succ k ih =>
           rw [Function.iterate_succ_apply']
           ext i
-          rw [hmean_A, ih]
+          rw [ih, hmean_A]
           have hm : mean (fun j => (1 - β) ^ k * h0 j + (1 - (1 - β) ^ k) * mean h0) = mean h0 := by
             unfold mean
             rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
@@ -461,7 +462,7 @@ theorem looped_attention_anchoring_vs_collapse
           rw [Function.iterate_succ_apply']
           ext i
           unfold anchorStep
-          rw [hmean_A, ih]
+          rw [ih, hmean_A]
           have hm : mean (fun j => c k * h0 j + (1 - c k) * mean h0) = mean h0 := by
             unfold mean
             rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
@@ -492,6 +493,7 @@ theorem looped_attention_anchoring_vs_collapse
       have hdir_nn : 0 ≤ dirEnergy h0 :=
         Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => sq_nonneg _
       rw [hde]
+      have hcsq : α ^ 2 ≤ (c t) ^ 2 := by nlinarith
       nlinarith
 
 /-! ### Part 3: PonderNet Geometric Halting Distribution & KL Regularization -/
@@ -518,7 +520,7 @@ private lemma bernKL_nonneg_and_eq_zero_iff {a b : ℝ}
     by_cases h0 : x = 0
     · subst h0
       simp only [↓reduceIte, sub_zero]
-      exact ⟨hy.le, ⟨fun h => absurd h hy.ne, fun h => h.symm⟩⟩
+      exact ⟨hy.le, Iff.rfl⟩
     · simp only [h0, ↓reduceIte]
       have hx_pos : 0 < x := lt_of_le_of_ne hx (Ne.symm h0)
       have hrat_pos : 0 < y / x := div_pos hy hx_pos
@@ -527,14 +529,17 @@ private lemma bernKL_nonneg_and_eq_zero_iff {a b : ℝ}
         rw [show x / y = (y / x)⁻¹ by field_simp [hx_pos.ne', hy.ne'], Real.log_inv]; ring
       rw [heq]
       constructor
-      · have := mul_le_mul_of_nonneg_left hlog hx_pos.le
+      · have hmul := mul_le_mul_of_nonneg_left hlog hx_pos.le
         have hsimp : x * (y / x - 1) = y - x := by field_simp [hx_pos.ne']
+        have hsimp2 : x * Real.log (y / x) ≤ y - x := by linarith
         linarith
       · constructor
         · intro h
           have hlog_eq : Real.log (y / x) = y / x - 1 := by
             have h1 : x * Real.log (y / x) = y - x := by linarith
-            field_simp [hx_pos.ne']; linarith
+            have h2 : x * Real.log (y / x) = x * (y / x - 1) := by
+              rw [h1]; field_simp [hx_pos.ne']
+            exact mul_left_cancel₀ hx_pos.ne' h2
           by_contra hne
           have hne1 : y / x ≠ 1 := fun h1 => hne ((div_eq_one_iff_eq hx_pos.ne').mp h1).symm
           have hstrict := Real.log_lt_sub_one_of_pos hrat_pos hne1
@@ -545,7 +550,9 @@ private lemma bernKL_nonneg_and_eq_zero_iff {a b : ℝ}
   have hne1 : (1 - a = 0) ↔ (a = 1) := by constructor <;> intro h <;> linarith
   have hrew : (if 1 - a = 0 then (0 : ℝ) else (1 - a) * Real.log ((1 - a) / (1 - b))) =
       (if a = 1 then (0 : ℝ) else (1 - a) * Real.log ((1 - a) / (1 - b))) := by
-    by_cases h : a = 1 <;> simp [h, hne1.mpr, hne1.mp]
+    by_cases h : a = 1
+    · subst h; simp
+    · simp [h, show 1 - a ≠ 0 by intro h'; exact h (by linarith)]
   rw [hrew] at h2
   unfold bernKL
   refine ⟨by linarith [h1.1, h2.1], ?_⟩
@@ -630,13 +637,15 @@ theorem pondernet_geometric_halting_budget_and_kl_reg :
         rw [hpw]
         push_cast
         field_simp [hp0.ne'] at ih ⊢
+        ring_nf at ih ⊢
         linarith
     refine ⟨htail, hexp, ?_⟩
     have hpow0 : Tendsto (fun N : ℕ => (1 - p) ^ N) atTop (𝓝 0) :=
       tendsto_pow_atTop_nhds_zero_of_lt_one (by linarith) (by linarith)
     have hnpow0 : Tendsto (fun N : ℕ => (N : ℝ) * (1 - p) ^ N) atTop (𝓝 0) := by
       by_cases hp1' : p = 1
-      · subst hp1'; simp
+      · subst hp1'; simpa using (tendsto_const_nhds (x := (0 : ℝ))).congr fun N => by
+          cases N <;> simp
       · set r := 1 - p
         have hr0 : 0 < r := by linarith [lt_of_le_of_ne hp1 hp1']
         have hr1 : r < 1 := by linarith
@@ -652,10 +661,11 @@ theorem pondernet_geometric_halting_budget_and_kl_reg :
               | zero => simp
               | succ j ihj =>
                 rw [pow_succ]; push_cast
+                have hm := mul_le_mul_of_nonneg_right ihj (by linarith : 0 ≤ 1 + δ)
                 nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) j) (sq_nonneg δ)]
             rw [pow_succ]; push_cast
-            have := mul_le_mul_of_nonneg_right ih (by linarith : 0 ≤ 1 + δ)
-            nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) k) (mul_nonneg (sq_nonneg δ) hδ.le)]
+            have hm1 := mul_le_mul_of_nonneg_left hb1 hδ.le
+            nlinarith
         have hhi : Tendsto (fun N : ℕ => (2 / δ ^ 2) / ((N : ℝ) - 1)) atTop (𝓝 0) := by
           have hsub : Tendsto (fun N : ℕ => (N : ℝ) - 1) atTop atTop :=
             Filter.tendsto_atTop_add_const_right atTop (-1) tendsto_natCast_atTop_atTop
@@ -665,7 +675,8 @@ theorem pondernet_geometric_halting_budget_and_kl_reg :
         filter_upwards [Filter.eventually_ge_atTop 2] with N hN
         have hN_pos : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
         have hNm1_pos : (0 : ℝ) < (N : ℝ) - 1 := by
-          have : (2 : ℝ) ≤ N := by exact_mod_cast hN; linarith
+          have h2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
+          linarith
         have hpow_eq : r ^ N = ((1 + δ) ^ N)⁻¹ := by
           have : 1 + δ = r⁻¹ := by dsimp only [δ]; ring
           rw [this, inv_pow, inv_inv]
@@ -800,12 +811,14 @@ theorem deq_looped_ponder_a43_witness :
   have hpon := pondernet_geometric_halting_budget_and_kl_reg
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simpa using hdeq.2.1 1 0
-  · simpa using hdeq.2.2.1 0 1 3
+  · have h := hdeq.2.2.1 0 1 3
+    norm_num at h ⊢
+    exact h
   · dsimp only
     constructor
     · intro h0 t
       have h := (hloop.1 (1 / 4) (by norm_num)
-        (by intro i j; fin_cases i <;> fin_cases j <;> simp [A])).2.2.1 h0 t
+        (by intro i j; fin_cases i <;> fin_cases j <;> simp [A] <;> try norm_num)).2.2.1 h0 t
       norm_num at h ⊢; exact h
     · intro hStar hStar' hfp hfp'
       have h := (hloop.2.1 (1 / 2) (by norm_num) (by norm_num)).2.2
@@ -815,11 +828,12 @@ theorem deq_looped_ponder_a43_witness :
         apply le_antisymm
         · rw [supNorm_le_iff]; intro i; fin_cases i <;> simp
         · calc (1 : ℝ) = |((![1, 0, 0] : Fin 3 → ℝ) 0 - (![0, 0, 0] : Fin 3 → ℝ) 0)| := by simp
-            _ ≤ _ := Finset.le_sup' _ (Finset.mem_univ 0)
+            _ ≤ _ := Finset.le_sup' (s := Finset.univ) (f := fun i : Fin 3 => |((![1, 0, 0] : Fin 3 → ℝ) i - (![0, 0, 0] : Fin 3 → ℝ) i)|) (Finset.mem_univ (0 : Fin 3))
       rw [hsup1] at h; norm_num at h; exact h
   · simp [ponderProb, ponderSurvive]; norm_num
   · have h := (hpon.2.2.1 (1 / 4) (by norm_num) (by norm_num)).2.2
-    norm_num at h; exact h
+    norm_num at h
+    exact h.congr fun N => Finset.sum_congr rfl fun k _ => by push_cast; rfl
   · rw [show (1 / 16 : ℝ) = (1 / 4) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
   · norm_num
   · norm_num
