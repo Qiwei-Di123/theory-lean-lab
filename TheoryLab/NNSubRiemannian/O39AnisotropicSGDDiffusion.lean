@@ -1193,7 +1193,7 @@ theorem non_gibbs_effective_temperature_and_fisher_noise {n : ℕ}
         by_cases hij : i = j
         · subst hij; simp only [Matrix.one_apply_eq, mul_one]
           have h2l : lam i + lam i ≠ 0 := (add_pos (hpos i) (hpos i)).ne'
-          field_simp [h2l]; ring
+          field_simp [(hpos i).ne', h2l]; ring
         · simp [Matrix.one_apply_ne hij]
       exact hzero
   · -- (b) General OU equipartition iff
@@ -1303,7 +1303,7 @@ theorem linear_scaling_rule_and_finite_batch_breakdown {n : ℕ}
           discPairCov (κ * B) (lam i) (lam j) (B⁻¹ * (Qᵀ * SigmaM * Q) i j)) := by
       unfold discreteCovFromBasis
       rw [conj_inv hQTQ hQQT]
-      ext i j; simp [Matrix.mul_smul]
+      ext i j; simp
     refine ⟨?_, ?_⟩
     · intro i
       rw [hconj, Matrix.of_apply, discPairCov]
