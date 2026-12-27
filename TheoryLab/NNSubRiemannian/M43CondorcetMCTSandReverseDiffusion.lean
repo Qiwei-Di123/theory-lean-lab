@@ -97,12 +97,12 @@ private lemma majErr_one_sub (p : ℝ) (m : ℕ) :
   unfold majErr majWin
   refine Finset.sum_nbij (fun k => 2 * m + 1 - k) ?_ ?_ ?_ ?_
   · intro k hk
-    simp only [Finset.mem_coe, Finset.mem_range, Finset.mem_Ico] at hk ⊢; omega
+    simp only [Finset.mem_range, Finset.mem_Ico] at hk ⊢; omega
   · intro a ha b hb hab
-    simp only [Finset.mem_coe, Finset.mem_range] at ha hb; omega
+    simp only [Finset.mem_coe, Finset.mem_range] at ha hb; dsimp only at hab; omega
   · intro j hj
     simp only [Finset.mem_coe, Finset.mem_Ico] at hj
-    exact ⟨2 * m + 1 - j, by simp only [Finset.mem_coe, Finset.mem_range]; omega, by omega⟩
+    exact ⟨2 * m + 1 - j, by simp only [Finset.mem_coe, Finset.mem_range]; omega, by dsimp only; omega⟩
   · intro k hk
     rw [Finset.mem_range] at hk
     have hle : k ≤ 2 * m + 1 := by omega
@@ -129,7 +129,7 @@ private lemma binTerm_step_two (p : ℝ) (n k : ℕ) :
       ↓reduceIte, mul_zero, add_zero, show (0 : ℕ) ≤ 1 by omega]
     ring
   | 1 =>
-    simp only [and_false, ↓reduceIte,
+    simp only [↓reduceIte,
       Nat.sub_self, show (1 : ℕ) ≤ 1 by omega, mul_zero, add_zero, Nat.choose_one_right,
       Nat.choose_zero_right, pow_one, pow_zero, Nat.sub_zero]
     have hsub : n + 2 - 1 = n + 1 := by omega
@@ -244,10 +244,10 @@ private lemma choose_half_sum (m : ℕ) :
   have hsym : ∑ k ∈ Finset.Ico (m + 1) (2 * m + 2), Nat.choose (2 * m + 1) k =
       ∑ k ∈ Finset.range (m + 1), Nat.choose (2 * m + 1) k := by
     refine Finset.sum_nbij (fun k => 2 * m + 1 - k) ?_ ?_ ?_ ?_
-    · intro k hk; simp only [Finset.mem_coe, Finset.mem_Ico, Finset.mem_range] at hk ⊢; omega
-    · intro a ha b hb hab; simp only [Finset.mem_coe, Finset.mem_Ico] at ha hb; omega
+    · intro k hk; simp only [Finset.mem_Ico, Finset.mem_range] at hk ⊢; omega
+    · intro a ha b hb hab; simp only [Finset.mem_coe, Finset.mem_Ico] at ha hb; dsimp only at hab; omega
     · intro j hj; simp only [Finset.mem_coe, Finset.mem_range] at hj
-      exact ⟨2 * m + 1 - j, by simp only [Finset.mem_coe, Finset.mem_Ico]; omega, by omega⟩
+      exact ⟨2 * m + 1 - j, by simp only [Finset.mem_coe, Finset.mem_Ico]; omega, by dsimp only; omega⟩
     · intro k hk; rw [Finset.mem_Ico] at hk
       exact (Nat.choose_symm (by omega : k ≤ 2 * m + 1)).symm
   rw [hsym] at hsplit
@@ -528,7 +528,7 @@ theorem majority_vote_condorcet_and_branching_backtracking :
             have hdiff : 4 / ((H : ℝ) + 4) - 4 / ((H : ℝ) + 5) = 4 / (((H : ℝ) + 4) * ((H : ℝ) + 5)) := by
               field_simp [hden1.ne', (by linarith : (H : ℝ) + 5 ≠ 0)]; ring
             have hsq_eq : (4 / ((H : ℝ) + 4)) ^ 2 / 4 = 4 / ((H : ℝ) + 4) ^ 2 := by
-              field_simp [hden1.ne']; ring
+              field_simp [hden1.ne']
             have hle_sq : 4 / (((H : ℝ) + 4) * ((H : ℝ) + 5)) ≤ 4 / ((H : ℝ) + 4) ^ 2 :=
               div_le_div_of_nonneg_left (by norm_num) (by positivity) (by nlinarith)
             linarith
@@ -979,7 +979,7 @@ theorem reasoning_search_diffusion_m43_witness :
       (1 / 2 : ℝ) * (N 1 : ℝ) ≤ 16 * Real.log T + 1 / 2) ∧
     puctScore (1 / 2) (2 / 3) 2 16 3 = puctScore (1 / 2) (1 / 3) 2 16 1 ∧
     -- d = 4 reverse diffusion witnesses
-    gaussKLVec (fun i : Fin 4 => (0 : ℝ) + (1 / 10) * (0 + 2 * (1 / 10)))
+    gaussKLVec (fun _ : Fin 4 => (0 : ℝ) + (1 / 10) * (0 + 2 * (1 / 10)))
       (fun _ : Fin 4 => 0) (2 * (1 / 10)) = 1 / 250 ∧
     (∑ _k : Fin 10, (1 / 10 : ℝ) * (1 / 25 : ℝ)) = 1 / 25 ∧
     (1 - (1 / 2 : ℝ) ^ 10) / (1 - (1 / 2 : ℝ)) * (1 / 25) ≤ 2 / 25 ∧
