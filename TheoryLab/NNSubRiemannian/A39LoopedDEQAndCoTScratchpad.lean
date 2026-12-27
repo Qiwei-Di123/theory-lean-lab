@@ -614,13 +614,14 @@ theorem cot_scratchpad_parity_and_bellman_ford :
     intro n w s t x l₁ l₂
     induction l₁ generalizing s with
     | nil => simp [walkCost]
-    | cons y ys ih1 => simp [walkCost, ih1 y, add_assoc]
+    | cons y ys ih1 =>
+      rw [List.cons_append, List.cons_append, walkCost, ih1 y, walkCost, add_assoc]
   have hwalkCost_concat : ∀ {n : ℕ} (w : Fin n → Fin n → WithTop ℝ)
       (u mid v : Fin n) (q : List (Fin n)),
       walkCost w u v (q ++ [mid]) = walkCost w u mid q + w mid v := by
     intro n w u mid v q
     simpa [walkCost] using hwalkCost_split w u v mid q []
-  have hexists_snoc : ∀ {α : Type*} (l : List α), l ≠ [] → ∃ q a, l = q ++ [a] := fun l hne =>
+  have hexists_snoc : ∀ {n : ℕ} (l : List (Fin n)), l ≠ [] → ∃ q a, l = q ++ [a] := fun l hne =>
     ⟨l.dropLast, l.getLast hne, (List.dropLast_append_getLast hne).symm⟩
   have hbf_walk : ∀ (n : ℕ) (w : Fin n → Fin n → WithTop ℝ) (src : Fin n),
       (∀ u v, 0 ≤ w u v) → (∀ u, w u u = 0) →
@@ -698,7 +699,7 @@ theorem cot_scratchpad_parity_and_bellman_ford :
             · refine Finset.le_inf fun u _ => ?_
               by_cases hu : u = src <;> simp [hu]
           right; right
-          exact ⟨[], by omega, by simp [walkCost, hbf1]⟩
+          exact ⟨[], by simp, by simp [walkCost, hbf1]⟩
         · have hne_n : (Finset.univ : Finset (Fin n)).Nonempty := ⟨src, Finset.mem_univ src⟩
           obtain ⟨u, _, hu⟩ := Finset.exists_mem_eq_inf Finset.univ hne_n
             (fun u : Fin n => bfDist w src t u + w u v)
@@ -759,7 +760,7 @@ theorem cot_scratchpad_parity_and_bellman_ford :
                 have h := congr_arg List.getLast? hrest'
                 simpa using h
               rw [hlast]
-              refine ⟨[], by omega, ?_⟩
+              refine ⟨[], by simpa using hplen, ?_⟩
               simp [walkCost, hwdiag u, hwc_nonneg u u p]
             | cons c0 cs =>
               obtain ⟨c', v', hc'⟩ := hexists_snoc (c0 :: cs) (List.cons_ne_nil c0 cs)
@@ -782,7 +783,7 @@ theorem cot_scratchpad_parity_and_bellman_ford :
                 have h := List.append_inj_right' hrest' rfl
                 simpa using h
               rw [hxv, hpeq, hwalkCost_split w u x x as b]
-              refine ⟨as, by simp; omega, le_add_of_nonneg_right hwc_self⟩
+              refine ⟨as, by simp, le_add_of_nonneg_right hwc_self⟩
             | cons c0 cs =>
               obtain ⟨c', v', hc'⟩ := hexists_snoc (c0 :: cs) (List.cons_ne_nil c0 cs)
               rw [hc'] at hrest
@@ -872,7 +873,7 @@ theorem cot_scratchpad_parity_and_bellman_ford :
         have h3 : 2 * w₀ * L = 2 * w₀ * ∑ i : Fin d, w i * (1 * bitSign (x i)) := by
           dsimp [L]; simp
         rw [h2, h3]
-        simp only [one_mul]
+        simp only [one_mul, mul_one]
       simp_rw [hterm]
       rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.sum_add_distrib,
         Finset.sum_add_distrib, Finset.sum_add_distrib]
@@ -920,7 +921,6 @@ theorem cot_scratchpad_parity_and_bellman_ford :
           rw [← Finset.mul_sum, hsum_sign_pair d {i} Finset.univ]
           simp [(hne_univ_single i).symm]
       rw [hcross2, mul_zero, sub_zero]
-      simp only [↓reduceIte]
       ring
     rw [hsum_sq]
     have h2 : (2 : ℝ)⁻¹ ^ d * (2 : ℝ) ^ d = 1 := by
@@ -940,7 +940,7 @@ theorem cot_scratchpad_parity_and_bellman_ford :
         simp only [Function.iterate_zero, id_eq]
         by_cases hv : v.val = 0
         · have heq : v = ⟨0, by omega⟩ := Fin.ext hv
-          simp [heq, hv]
+          simp [heq]
         · have hne : v ≠ ⟨0, by omega⟩ := fun h => hv (by simp [h])
           have hnot : ¬ v.val ≤ 0 := by omega
           simp [hne, hnot]
