@@ -156,10 +156,12 @@ theorem pgd_hessian_lipschitz_coupling_escape :
         have hδ0 : |δ t 0| ≤ (γ / 4) * w t 0 :=
           le_trans (Finset.le_sup' (fun k => |δ t k|) (Finset.mem_univ 0)) hδ_le
         have hu_step : (1 + η * γ / 2) * w t 0 ≤ w (t + 1) 0 := by
-          have h1 := hrec0 t
+          have h1 : w (t + 1) 0 = (1 + η * γ) * w t 0 - η * δ t 0 := hrec0 t
           have h2 : δ t 0 ≤ (γ / 4) * w t 0 := (abs_le.mp hδ0).2
-          change (1 + η * γ / 2) * w t 0 ≤ x' (t + 1) 0 - x (t + 1) 0
-          nlinarith [h1, h2]
+          rw [h1]
+          have h3 : η * δ t 0 ≤ η * ((γ / 4) * w t 0) := mul_le_mul_of_nonneg_left h2 hη.le
+          have h4 : 0 ≤ η * γ * w t 0 := mul_nonneg (mul_nonneg hη.le hγ.le) hu_pos
+          linarith
         refine ⟨?_, ?_⟩
         · rw [pow_succ']
           calc (1 + η * γ / 2) * (1 + η * γ / 2) ^ t * r0
@@ -180,7 +182,9 @@ theorem pgd_hessian_lipschitz_coupling_escape :
             _ ≤ 1 * w t 0 + η * ((γ / 4) * w t 0) :=
                 add_le_add (mul_le_mul hc1 (ih'.2 j) (abs_nonneg _) zero_le_one)
                   (mul_le_mul_of_nonneg_left hδj hη.le)
-            _ ≤ (1 + η * γ / 2) * w t 0 := by nlinarith
+            _ ≤ (1 + η * γ / 2) * w t 0 := by
+                have h4 : 0 ≤ η * γ * w t 0 := mul_nonneg (mul_nonneg hη.le hγ.le) hu_pos
+                linarith
             _ ≤ w (t + 1) 0 := hu_step
     have hT := (hcone T le_rfl).1
     have htri : w T 0 ≤ supNormVec (Nat.succ_pos n) (fun i => x T i - x 0 i) +
@@ -195,7 +199,7 @@ theorem pgd_hessian_lipschitz_coupling_escape :
     linarith
   · intro η γ S r0 hη hγ hS hr0
     intro T
-    have hbase_gt1 : 1 < 1 + η * γ / 2 := by positivity
+    have hbase_gt1 : 1 < 1 + η * γ / 2 := by linarith [mul_pos hη hγ]
     have hlog_pos : 0 < Real.log (1 + η * γ / 2) := Real.log_pos hbase_gt1
     have hT_gt : Real.log (2 * S / r0) / Real.log (1 + η * γ / 2) < (T : ℝ) := by
       dsimp only [T]; push_cast
@@ -246,7 +250,11 @@ theorem pgd_hessian_lipschitz_coupling_escape :
       exact hsum T le_rfl
     have hT_pos : (0 : ℝ) < T := by exact_mod_cast hT
     rw [div_lt_iff₀ (by positivity : 0 < 2 * η * (T : ℝ))]
-    nlinarith [hdist, hsum_dist, hdrop, hη, hT_pos]
+    calc S ^ 2 < ∑ i : Fin m, (x T i - x 0 i) ^ 2 := hdist
+      _ ≤ η ^ 2 * (T : ℝ) * ∑ t ∈ Finset.range T, ∑ i : Fin m, (g t i) ^ 2 := hsum_dist
+      _ = ((η / 2) * ∑ t ∈ Finset.range T, ∑ i : Fin m, (g t i) ^ 2) * (2 * η * (T : ℝ)) := by ring
+      _ ≤ (f 0 - f T) * (2 * η * (T : ℝ)) :=
+          mul_le_mul_of_nonneg_right hdrop (by positivity)
   · intro _ _ ρ hρ δ z z' S hz hz' i
     have h0 : |z 0| ≤ S := le_trans (Finset.le_sup' (fun k => |z k|) (Finset.mem_univ 0)) hz
     have h1 : |z 1| ≤ S := le_trans (Finset.le_sup' (fun k => |z k|) (Finset.mem_univ 1)) hz
@@ -265,13 +273,27 @@ theorem pgd_hessian_lipschitz_coupling_escape :
       rw [abs_mul, abs_mul] at ht
       have hs0 : |z' 0 + z 0| ≤ 2 * S := by linarith [abs_add_le (z' 0) (z 0)]
       have hs1 : |z' 1 + z 1| ≤ 2 * S := by linarith [abs_add_le (z' 1) (z 1)]
-      nlinarith [abs_nonneg (z' 0 - z 0), abs_nonneg (z' 1 - z 1)]
+      calc (ρ / 2) * |(z' 0 + z 0) * (z' 0 - z 0) + (z' 1 + z 1) * (z' 1 - z 1)|
+          ≤ (ρ / 2) * (|z' 0 + z 0| * |z' 0 - z 0| + |z' 1 + z 1| * |z' 1 - z 1|) :=
+            mul_le_mul_of_nonneg_left ht (by positivity)
+        _ ≤ (ρ / 2) * ((2 * S) * d + (2 * S) * d) :=
+            mul_le_mul_of_nonneg_left (add_le_add
+              (mul_le_mul hs0 hd0 (abs_nonneg _) (by positivity))
+              (mul_le_mul hs1 hd1 (abs_nonneg _) (by positivity))) (by positivity)
+        _ = 2 * ρ * S * d := by ring
     · dsimp only [δ]
       have hfac : z' 0 * z' 1 - z 0 * z 1 = z' 0 * (z' 1 - z 1) + z 1 * (z' 0 - z 0) := by ring
       rw [hfac, abs_mul, abs_of_nonneg hρ]
       have ht := abs_add_le (z' 0 * (z' 1 - z 1)) (z 1 * (z' 0 - z 0))
       rw [abs_mul, abs_mul] at ht
-      nlinarith [abs_nonneg (z' 0 - z 0), abs_nonneg (z' 1 - z 1)]
+      calc ρ * |z' 0 * (z' 1 - z 1) + z 1 * (z' 0 - z 0)|
+          ≤ ρ * (|z' 0| * |z' 1 - z 1| + |z 1| * |z' 0 - z 0|) :=
+            mul_le_mul_of_nonneg_left ht hρ
+        _ ≤ ρ * (S * d + S * d) :=
+            mul_le_mul_of_nonneg_left (add_le_add
+              (mul_le_mul h0' hd1 (abs_nonneg _) hS_nn)
+              (mul_le_mul h1 hd0 (abs_nonneg _) hS_nn)) hρ
+        _ = 2 * ρ * S * d := by ring
 
 /-! ### Part 2: Heterogeneous Non-Scalar Matrix Local-SGD / DiLoCo Exact Bias -/
 
@@ -297,17 +319,17 @@ theorem heterogeneous_matrix_local_sgd_exact_bias {M n : ℕ} (hM : 0 < M)
         Matrix.mulVec ((1 - η • Hmat m) ^ H) (x0 - xOpt m)) ∧
     -- (2) Exact sync-round average fixed-point characterization
     (∀ (H : ℕ) (x0 : Fin n → ℝ),
-      ((∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[H] x0) / (M : ℝ) = x0) ↔
+      ((M : ℝ)⁻¹ • ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[H] x0 = x0) ↔
         Matrix.mulVec (effOp η Hmat H) x0 =
           ∑ m : Fin M, Matrix.mulVec (1 - (1 - η • Hmat m) ^ H) (xOpt m)) ∧
     -- (3) H = 1 exact unbiasedness for ALL heterogeneous non-commuting H_m
     (η ≠ 0 → ∀ x0 : Fin n → ℝ,
-      ((∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[1] x0) / (M : ℝ) = x0) ↔
+      ((M : ℝ)⁻¹ • ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[1] x0 = x0) ↔
         Matrix.mulVec Hsum x0 = rhsSum) ∧
     -- (4) H = 2 exact objective-inconsistency bias equation
     (η ≠ 0 → ∀ (x0 xStar : Fin n → ℝ),
       Matrix.mulVec Hsum xStar = rhsSum →
-      ((∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[2] x0) / (M : ℝ) = x0) →
+      ((M : ℝ)⁻¹ • ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[2] x0 = x0) →
       Matrix.mulVec Hsum (x0 - xStar) =
         (η / 2) • ∑ m : Fin M, Matrix.mulVec (Hmat m * Hmat m) (x0 - xOpt m)) ∧
     -- (5) H → ∞ FedAvg collapse: if (I - η H_m)^H → 0 entrywise, fixed-point limit is mean(xOpt)
@@ -332,8 +354,9 @@ theorem heterogeneous_matrix_local_sgd_exact_bias {M n : ℕ} (hM : 0 < M)
       ext i
       have h1 : localStep η (Hmat m) (xOpt m) ((localStep η (Hmat m) (xOpt m))^[H] x0) i - xOpt m i =
           Matrix.mulVec (1 - η • Hmat m) ((localStep η (Hmat m) (xOpt m))^[H] x0 - xOpt m) i := by
+        rw [Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec]
         unfold localStep
-        simp [Matrix.mulVec_sub, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec]
+        simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
         ring
       change localStep η (Hmat m) (xOpt m) ((localStep η (Hmat m) (xOpt m))^[H] x0) i - xOpt m i = _
       rw [h1, ih, Matrix.mulVec_mulVec]
@@ -347,18 +370,20 @@ theorem heterogeneous_matrix_local_sgd_exact_bias {M n : ℕ} (hM : 0 < M)
         Matrix.mulVec (1 - (1 - η • Hmat m) ^ H) (xOpt m) i -
           Matrix.mulVec (1 - (1 - η • Hmat m) ^ H) x0 i := by
       intro m
-      have hm := congrFun (hunroll m H x0) i
+      have hm : (localStep η (Hmat m) (xOpt m))^[H] x0 i - xOpt m i =
+          Matrix.mulVec ((1 - η • Hmat m) ^ H) (x0 - xOpt m) i :=
+        congrFun (hunroll m H x0) i
+      have hrhs : Matrix.mulVec (1 - (1 - η • Hmat m) ^ H) (xOpt m) i -
+            Matrix.mulVec (1 - (1 - η • Hmat m) ^ H) x0 i =
+          Matrix.mulVec (1 - (1 - η • Hmat m) ^ H) (xOpt m - x0) i := by
+        rw [Matrix.mulVec_sub]; rfl
       have hsub : Matrix.mulVec (1 - (1 - η • Hmat m) ^ H) (xOpt m - x0) i =
-          xOpt m i - x0 i - Matrix.mulVec ((1 - η • Hmat m) ^ H) (xOpt m - x0) i := by
-        simp [Matrix.sub_mulVec, Matrix.one_mulVec]
+          (xOpt m i - x0 i) - Matrix.mulVec ((1 - η • Hmat m) ^ H) (xOpt m - x0) i := by
+        rw [Matrix.sub_mulVec, Matrix.one_mulVec]; rfl
       have hneg : Matrix.mulVec ((1 - η • Hmat m) ^ H) (xOpt m - x0) i =
           -Matrix.mulVec ((1 - η • Hmat m) ^ H) (x0 - xOpt m) i := by
         rw [show xOpt m - x0 = -(x0 - xOpt m) by abel, Matrix.mulVec_neg]; rfl
-      have hsplit : Matrix.mulVec (1 - (1 - η • Hmat m) ^ H) (xOpt m - x0) i =
-          Matrix.mulVec (1 - (1 - η • Hmat m) ^ H) (xOpt m) i -
-            Matrix.mulVec (1 - (1 - η • Hmat m) ^ H) x0 i := by
-        rw [Matrix.mulVec_sub]; rfl
-      linarith [hm, hsub, hneg, hsplit]
+      linarith [hm, hrhs, hsub, hneg]
     calc (∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[H] x0) i - ((M : ℝ) • x0) i
         = ∑ m : Fin M, ((localStep η (Hmat m) (xOpt m))^[H] x0 i - x0 i) := by
             simp [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
@@ -368,53 +393,44 @@ theorem heterogeneous_matrix_local_sgd_exact_bias {M n : ℕ} (hM : 0 < M)
       _ = (∑ m : Fin M, Matrix.mulVec (1 - (1 - η • Hmat m) ^ H) (xOpt m)) i -
             Matrix.mulVec (effOp η Hmat H) x0 i := by
             unfold effOp
-            simp [Finset.sum_sub_distrib, Matrix.sum_mulVec]
+            rw [Matrix.sum_mulVec]
+            simp only [Finset.sum_sub_distrib, Finset.sum_apply]
+  have havg_iff : ∀ (v : Fin n → ℝ) (x0 : Fin n → ℝ),
+      (M : ℝ)⁻¹ • v = x0 ↔ v - (M : ℝ) • x0 = 0 := fun v x0 => by
+    constructor
+    · intro h
+      ext i
+      have hi := congrFun h i
+      simp only [Pi.smul_apply, smul_eq_mul, Pi.sub_apply, Pi.zero_apply] at hi ⊢
+      have hmul := congrArg (fun t => (M : ℝ) * t) hi
+      dsimp only at hmul
+      rw [← mul_assoc, mul_inv_cancel₀ hM_pos.ne', one_mul] at hmul
+      linarith
+    · intro h
+      ext i
+      have hi := congrFun h i
+      simp only [Pi.smul_apply, smul_eq_mul, Pi.sub_apply, Pi.zero_apply] at hi ⊢
+      have hmul : v i = (M : ℝ) * x0 i := by linarith
+      rw [hmul, ← mul_assoc, inv_mul_cancel₀ hM_pos.ne', one_mul]
   refine ⟨hunroll, ?_, ?_, ?_, ?_, ?_⟩
   · intro H x0
-    constructor
-    · intro hfp
-      have h0 : ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[H] x0 - (M : ℝ) • x0 = 0 := by
-        ext i
-        have hi := congrFun hfp i
-        simp at hi ⊢
-        have := (div_eq_iff hM_pos.ne').mp hi
-        linarith
-      rw [hsum_step H x0] at h0
-      exact (sub_eq_zero.mp h0).symm
-    · intro heq
-      have h0 : ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[H] x0 - (M : ℝ) • x0 = 0 := by
-        rw [hsum_step H x0, heq, sub_self]
-      ext i
-      have hi := congrFun h0 i
-      simp at hi ⊢
-      rw [div_eq_iff hM_pos.ne']; linarith
+    rw [havg_iff, hsum_step H x0, sub_eq_zero, eq_comm]
   · intro hη x0
-    have hfp := (fun h => h) (by
-      have heff1 : effOp η Hmat 1 = η • Hsum := by
-        unfold effOp Hsum
-        simp [Finset.smul_sum]
-      have hrhs1 : ∑ m : Fin M, Matrix.mulVec (1 - (1 - η • Hmat m) ^ 1) (xOpt m) = η • rhsSum := by
-        unfold rhsSum
-        simp [Finset.smul_sum, Matrix.smul_mulVec]
-      constructor
-      · intro h
-        have h0 : ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[1] x0 - (M : ℝ) • x0 = 0 := by
-          ext i; have hi := congrFun h i; simp at hi ⊢
-          have := (div_eq_iff hM_pos.ne').mp hi; linarith
-        rw [hsum_step 1 x0, heff1, hrhs1, Matrix.smul_mulVec] at h0
-        have heq := (sub_eq_zero.mp h0).symm
-        ext i; have hi := congrFun heq i; simp at hi ⊢
-        exact mul_left_cancel₀ hη hi
-      · intro h
-        have h0 : ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[1] x0 - (M : ℝ) • x0 = 0 := by
-          rw [hsum_step 1 x0, heff1, hrhs1, Matrix.smul_mulVec, h, sub_self]
-        ext i; have hi := congrFun h0 i; simp at hi ⊢
-        rw [div_eq_iff hM_pos.ne']; linarith)
-    exact hfp
+    have heff1 : effOp η Hmat 1 = η • Hsum := by
+      unfold effOp Hsum
+      simp [Finset.smul_sum]
+    have hrhs1 : ∑ m : Fin M, Matrix.mulVec (1 - (1 - η • Hmat m) ^ 1) (xOpt m) = η • rhsSum := by
+      unfold rhsSum
+      simp [Finset.smul_sum, Matrix.smul_mulVec]
+    rw [havg_iff, hsum_step 1 x0, heff1, hrhs1, Matrix.smul_mulVec, sub_eq_zero]
+    constructor
+    · intro heq
+      ext i; have hi := congrFun heq i
+      simp only [Pi.smul_apply, smul_eq_mul] at hi
+      exact mul_left_cancel₀ hη hi.symm
+    · intro heq; rw [heq]
   · intro hη x0 xStar hxStar hfp
-    have h0 : ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[2] x0 - (M : ℝ) • x0 = 0 := by
-      ext i; have hi := congrFun hfp i; simp at hi ⊢
-      have := (div_eq_iff hM_pos.ne').mp hi; linarith
+    have h0 := (havg_iff _ x0).mp hfp
     rw [hsum_step 2 x0] at h0
     have heq := (sub_eq_zero.mp h0).symm
     have hsq_id : ∀ m : Fin M, 1 - (1 - η • Hmat m) ^ 2 =
@@ -422,22 +438,25 @@ theorem heterogeneous_matrix_local_sgd_exact_bias {M n : ℕ} (hM : 0 < M)
       intro m
       rw [sq]
       ext i j
-      simp [sub_mul, mul_sub, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+      simp [sub_mul, mul_sub]
       ring
     have hdiff_eq : ∑ m : Fin M, Matrix.mulVec (1 - (1 - η • Hmat m) ^ 2) (x0 - xOpt m) = 0 := by
-      rw [show (∑ m : Fin M, Matrix.mulVec (1 - (1 - η • Hmat m) ^ 2) (x0 - xOpt m)) =
-        Matrix.mulVec (effOp η Hmat 2) x0 -
-          ∑ m : Fin M, Matrix.mulVec (1 - (1 - η • Hmat m) ^ 2) (xOpt m) by
-        unfold effOp; simp [Matrix.mulVec_sub, Finset.sum_sub_distrib, Matrix.sum_mulVec]]
-      rw [heq, sub_self]
+      have hsplit : ∑ m : Fin M, Matrix.mulVec (1 - (1 - η • Hmat m) ^ 2) (x0 - xOpt m) =
+          Matrix.mulVec (effOp η Hmat 2) x0 -
+            ∑ m : Fin M, Matrix.mulVec (1 - (1 - η • Hmat m) ^ 2) (xOpt m) := by
+        simp only [Matrix.mulVec_sub, Finset.sum_sub_distrib]
+        unfold effOp
+        rw [Matrix.sum_mulVec]
+      rw [hsplit, heq, sub_self]
     have hexpand : (2 * η) • (∑ m : Fin M, Matrix.mulVec (Hmat m) (x0 - xOpt m)) -
         (η ^ 2) • (∑ m : Fin M, Matrix.mulVec (Hmat m * Hmat m) (x0 - xOpt m)) = 0 := by
       rw [← hdiff_eq]
       simp only [hsq_id, Matrix.sub_mulVec, Matrix.smul_mulVec, Finset.sum_sub_distrib, Finset.smul_sum]
     have hlhs_eq : ∑ m : Fin M, Matrix.mulVec (Hmat m) (x0 - xOpt m) =
         Matrix.mulVec Hsum (x0 - xStar) := by
-      unfold Hsum
-      simp only [Matrix.mulVec_sub, Finset.sum_sub_distrib, Matrix.sum_mulVec]
+      simp only [Matrix.mulVec_sub, Finset.sum_sub_distrib]
+      rw [← Matrix.sum_mulVec]
+      change Hsum *ᵥ x0 - rhsSum = Hsum *ᵥ x0 - Hsum *ᵥ xStar
       rw [hxStar]
     rw [hlhs_eq] at hexpand
     ext i
@@ -557,21 +576,21 @@ theorem random_delay_async_sgd_moment_stability :
     unfold asyncSteadyVar
     have hne : a * (2 - a - q * a ^ 2) ≠ 0 := (mul_pos ha h2).ne'
     field_simp [hden_pos.ne', hne] at hmaster ⊢
-    linarith
+    linear_combination hmaster
   · intro q hq0 hq1
     intro aStar
-    have hdisc : 0 < 1 + 8 * q := by positivity
+    have hdisc : 0 < 1 + 8 * q := by linarith
     have hsq : (Real.sqrt (1 + 8 * q)) ^ 2 = 1 + 8 * q := Real.sq_sqrt hdisc.le
     have hquad : q * aStar ^ 2 + aStar = 2 := by
       dsimp only [aStar, asyncMSThresh]
       field_simp [hq0.ne']
-      nlinarith [hsq]
+      linear_combination hsq
     have ha_pos : 0 < aStar := by
       dsimp only [aStar, asyncMSThresh]
       have : 1 < Real.sqrt (1 + 8 * q) := by
         rw [show (1 : ℝ) = Real.sqrt 1 from Real.sqrt_one.symm]
-        exact Real.sqrt_lt_sqrt zero_le_one (by linarith)
-      exact div_pos (by linarith) (by positivity)
+        exact Real.sqrt_lt_sqrt zero_le_one (by linarith [hq0])
+      exact div_pos (by linarith) (by linarith)
     have ha_ge1 : 1 ≤ aStar := by
       by_contra hlt; push_neg at hlt
       nlinarith [mul_le_mul_of_nonneg_right hq1 (sq_nonneg aStar)]
@@ -590,24 +609,24 @@ theorem random_delay_async_sgd_moment_stability :
     · intro q₁ q₂ hq1 hq12 hq2
       have hquad1 : q₁ * (asyncMSThresh q₁) ^ 2 + asyncMSThresh q₁ = 2 := by
         unfold asyncMSThresh
-        have hsq : (Real.sqrt (1 + 8 * q₁)) ^ 2 = 1 + 8 * q₁ := Real.sq_sqrt (by positivity)
-        field_simp [hq1.ne']; nlinarith [hsq]
+        have hsq : (Real.sqrt (1 + 8 * q₁)) ^ 2 = 1 + 8 * q₁ := Real.sq_sqrt (by linarith)
+        field_simp [hq1.ne']; linear_combination hsq
       have hquad2 : q₂ * (asyncMSThresh q₂) ^ 2 + asyncMSThresh q₂ = 2 := by
         unfold asyncMSThresh
-        have hsq : (Real.sqrt (1 + 8 * q₂)) ^ 2 = 1 + 8 * q₂ := Real.sq_sqrt (by positivity)
-        field_simp [(lt_trans hq1 hq12).ne']; nlinarith [hsq]
+        have hsq : (Real.sqrt (1 + 8 * q₂)) ^ 2 = 1 + 8 * q₂ := Real.sq_sqrt (by linarith)
+        field_simp [(lt_trans hq1 hq12).ne']; linear_combination hsq
       have hpos1 : 0 < asyncMSThresh q₁ := by
         unfold asyncMSThresh
         have : 1 < Real.sqrt (1 + 8 * q₁) := by
           rw [show (1 : ℝ) = Real.sqrt 1 from Real.sqrt_one.symm]
-          exact Real.sqrt_lt_sqrt zero_le_one (by linarith)
-        exact div_pos (by linarith) (by positivity)
+          exact Real.sqrt_lt_sqrt zero_le_one (by linarith [hq1])
+        exact div_pos (by linarith) (by linarith)
       have hpos2 : 0 < asyncMSThresh q₂ := by
         unfold asyncMSThresh
         have : 1 < Real.sqrt (1 + 8 * q₂) := by
           rw [show (1 : ℝ) = Real.sqrt 1 from Real.sqrt_one.symm]
-          exact Real.sqrt_lt_sqrt zero_le_one (by linarith)
-        exact div_pos (by linarith) (by positivity)
+          exact Real.sqrt_lt_sqrt zero_le_one (by linarith [hq1, hq12])
+        exact div_pos (by linarith) (by linarith [hq1, hq12])
       by_contra hle; push_neg at hle
       have hdiff : (asyncMSThresh q₁ - asyncMSThresh q₂) *
           (q₁ * (asyncMSThresh q₁ + asyncMSThresh q₂) + 1) =
@@ -620,7 +639,8 @@ theorem random_delay_async_sgd_moment_stability :
       linarith
   · intro a q₁ q₂ nv ha hnv hq1 hq12 _ hstab2
     unfold asyncSteadyVar
-    have hnum_lt : nv * (1 + q₁ * a) < nv * (1 + q₂ * a) := by nlinarith
+    have hnum_lt : nv * (1 + q₁ * a) < nv * (1 + q₂ * a) :=
+      mul_lt_mul_of_pos_left (by linarith [mul_lt_mul_of_pos_right hq12 ha]) hnv
     have hden2_pos : 0 < a * (2 - a - q₂ * a ^ 2) := mul_pos ha (by linarith)
     have hden_lt : a * (2 - a - q₂ * a ^ 2) < a * (2 - a - q₁ * a ^ 2) := by
       have : q₁ * a ^ 2 < q₂ * a ^ 2 := mul_lt_mul_of_pos_right hq12 (sq_pos_of_pos ha)
@@ -646,7 +666,7 @@ theorem random_delay_async_sgd_moment_stability :
       have hcoeffS : 1 - a * (2 - a - q + q * a) + c * ((1 - q) * a ^ 2) = 1 - a := by
         dsimp only [c]; field_simp [ha0.ne']; ring
       have hcoeffd : q * a = (q * a ^ 2 / (1 - a)) * c := by
-        dsimp only [c]; field_simp [ha0.ne', (show 1 - a ≠ 0 by linarith)]; ring
+        dsimp only [c]; field_simp [ha0.ne', (show 1 - a ≠ 0 by linarith)]
       have hnv_eq : nv + c * nv = nv / a := by
         dsimp only [c]; field_simp [ha0.ne']; ring
       have heq : (1 - a * (2 - a - q + q * a)) * S (t + 1) - q * a * (1 - a) * S t +
@@ -734,8 +754,8 @@ theorem saddle_localsgd_async_o44_witness :
      let xOpt : Fin 2 → Fin 2 → ℝ := ![![1, 0], ![0, 0]]
      Matrix.mulVec (∑ m : Fin 2, Hmat m) ![2 / 3, 0] =
        ∑ m : Fin 2, Matrix.mulVec (Hmat m) (xOpt m) ∧
-     ((∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[1] ![2 / 3, 0]) / (2 : ℝ) = ![2 / 3, 0]) ∧
-     ((∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[2] ![4 / 7, 0]) / (2 : ℝ) = ![4 / 7, 0]) ∧
+     ((2 : ℝ)⁻¹ • ∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[1] ![2 / 3, 0] = ![2 / 3, 0]) ∧
+     ((2 : ℝ)⁻¹ • ∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[2] ![4 / 7, 0] = ![4 / 7, 0]) ∧
      (4 / 7 : ℝ) ≠ 2 / 3 ∧
      (1 / 2 : ℝ) ≠ 2 / 3) ∧
     -- Random-delay Async-SGD witness
@@ -753,17 +773,17 @@ theorem saddle_localsgd_async_o44_witness :
       ext i; fin_cases i <;>
         simp [Hmat, xOpt, Fin.sum_univ_two, Matrix.mulVec, dotProduct, Matrix.diagonal] <;> norm_num
     have hloc := heterogeneous_matrix_local_sgd_exact_bias (by norm_num) (1 / 2) Hmat xOpt
-    have hH1 : (∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[1] ![2 / 3, 0]) / (2 : ℝ) =
+    have hH1 : (2 : ℝ)⁻¹ • ∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[1] ![2 / 3, 0] =
         ![2 / 3, 0] :=
       (hloc.2.2.1 (by norm_num) ![2 / 3, 0]).mpr hglob
-    have hH2 : (∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[2] ![4 / 7, 0]) / (2 : ℝ) =
+    have hH2 : (2 : ℝ)⁻¹ • ∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[2] ![4 / 7, 0] =
         ![4 / 7, 0] := by
       ext i; fin_cases i <;>
         simp [localStep, Hmat, xOpt, Fin.sum_univ_two, Matrix.mulVec, dotProduct, Matrix.diagonal,
           Function.iterate_succ_apply'] <;> norm_num
     exact ⟨hglob, hH1, hH2, by norm_num, by norm_num⟩
   · refine ⟨?_, ?_, ?_, by norm_num⟩
-    · unfold asyncMSThresh; norm_num
+    · unfold asyncMSThresh; norm_num; ring
     · unfold asyncSteadyVar; norm_num
     · unfold asyncSteadyVar; norm_num
 
