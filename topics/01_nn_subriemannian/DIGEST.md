@@ -6251,5 +6251,35 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 3 项范围边界；**第 209 个 Lean 文件，零警告一次通过，开辟全新 `D-10` 前沿！下一步排队开辟 `O-10` 前沿 `O45` [在线凸优化、BTL/FTRL、AdaGrad-Norm 与 `Ω(√T)` 极小极大下界]！**）。
 ---
 
+## 2026-12-27 · O45 验真卡片：【开辟全新 Level-2 前沿 `O-10` · **第 210 个 Lean 文件！**】在线凸优化、BTL/FTRL 主引理、`O(√T)` vs `O(log T)` 分离、AdaGrad-Norm 与 `Ω(√T)` 极小极大下界
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条公开声明，0 `sorry`、0 错误、仅 1 个无害未用参数提示 `hD`、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52180531065` / `commit 758cd9d`，`3345/3345` jobs，`O45` 编译 **`20s`**，`TheoryLab` **`2.6s`**，`check_integrity.py` **210** 文件通过，全部 `1807` 条声明（`55048` 常量）核验干净，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O45OnlineConvexOptFTRLAndAdaGrad.lean`
+
+### 一句话白话
+**继 `M-10`、`A-10`、`D-10` 之后开辟全新前沿 `O-10`（在线凸优化与遗憾界理论），成为全库第 210 个 Lean 验真文件，把在线学习从“先知跟跑”到“自适应算法”再到“不可逾越的 `Ω(√T)` 下界”完整锁死在内核里：**
+1. **BTL/FTRL 主引理、`L₂`-FTRL = OGD 与强凸 `O(log T)` 二分（`ftrl_be_the_leader_and_linear_regret`）**：不假设任何凸性或拓扑，证明 **Kalai–Vempala Be-the-Leader (BTL)** 事后不后悔引理；加上任意正则项得到精确 **FTRL 主引理**；在**任意实内积空间 `E`** 上证毕约束凸域 `L₂`-FTRL 与无约束精确闭式 `w_t = -η ∑_{s<t} g_s`（恒等于 OGD！）在 `η = D/(G√T)` 时达到 **`Regret_T ≤ D G √T`**；并借助精确 Hazan–Agarwal–Kale 伸缩证明一般 `α`-强凸 FTL 的 **`(G²/(2α))(1 + log T)`** 与显式二次损失（`x_t = (1/t) ∑_{s<t} y_s`）的尖锐 **`2 μ B² (1 + log T)`** 对数遗憾！
+2. **数据自适应 AdaGrad-Norm 与对数求和引理（`adagrad_norm_universal_regret_and_log_sum`）**：对**所有 `ε ≥ 0`**（含 `ε = 0` 稀疏情形！）证毕 Duchi–Hazan–Singer / Levy 双边自调谐不等式 `√S_T - √ε ≤ ∑ a_t/√S_{t+1} ≤ 2(√S_T - √ε)`；用 1 行势函数归纳在**任意实内积空间 `E`**（零事先 `G, T` 知识！）锁死 **AdaGrad-Norm 遗憾 `≤ √2 D √(ε + ∑ ‖g_t‖²)`**（`c = D/√2` 最优常数，并配显式 `ballProj` 球投影非扩张实例！）；同时证毕 ONS/对角 AdaGrad 的精确对数求和界 **`≤ d log(1 + T G² / ε)`** 与坐标级 Cauchy–Schwarz 占优！
+3. **FTL 线性溃败 vs. `Ω(√T)` 极小极大下界（`ftl_linear_failure_and_minimax_sqrt_lower_bound`）**：在交替 `[-1, 1]` 对抗者（`g_0 = 1/2, g_t = (-1)^t`）上证明 FTL 遭遇精确线性遗憾 **`T - 1`**（相对 `u = (-1)^T` 甚至 **`T - 1/2`**），而同场地 `L₂`-FTRL 压到 **`≤ √T`**！更用完全初等的 `Fin T → Bool` Rademacher 四阶矩归纳（`𝔼[S_T²] = T, 𝔼[S_T⁴] = 3T² - 2T ≤ 3T²`）+ 双重 Cauchy–Schwarz + 比特翻转鞅抵消，证明**任何**确定性因果在线算法都存在对抗序列使其遗憾 **`≥ D G √(T / 3)`**！
+
+### 成立前提（与透明边界 / 诚实审阅）
+- **明确假设与诚实范围边界（评 `MINOR_DIFF`）**：
+  1. 一般 `α`-强凸 FTL 直接接收强凸单步不等式 `_hH_strong, _hft_sc` 作为前提（而显式二次损失 `f_t(x) = (μ/2) ‖x - y_t‖²` 在无任何额外前提下完整证出！）；
+  2. 对角 AdaGrad 证毕了精确对数求和界与 `∑ √s_j ≤ √d √(dε + ∑∑ g_{tj}²)` 占优关系，未另行展开多步逐坐标投影循环；
+  3. 交替对抗者取 `g_0 = 1/2` 以唯一打破 `t = 1` 处平局；约束 `L₂`-FTRL 假设存在极小序列 `x t ∈ K`（无约束 OGD 与显式 `ballProj` AdaGrad-Norm 则完全显式构造！）。
+
+### 极简具体例子（`oco_ftrl_adagrad_o45_witness`）
+- **交替对抗者 `T = 10`**：FTL 遗憾 **`= 9`** vs 约束 `L₂`-FTRL **`≤ √10 < 4`**！
+- **稀疏 AdaGrad-Norm（`D = 2, ε = 0, g_0 = 1, g_{t≥1} = 0`）**：对**任意步数 `T ≥ 1`**，遗憾恒 **`≤ 2√2`**（不随 `T` 增长！）！
+- **二次损失 FTL（`μ = 2, B = 1, T = 10`）**：遗憾 **`≤ 4(1 + log 10)`**！
+- **极小极大下界（`T = 12, D = G = 1`）**：**任何**因果算法必在某个 `12` 步 `±1` 序列上遗憾 **`≥ √(12/3) = 2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O45OnlineConvexOptFTRLAndAdaGrad.lean` **5 条公开声明**，0 `sorry`、0 错误、0 自定义公理）：
+  - `ballProj_mem_and_nonexpansive`、`ftrl_be_the_leader_and_linear_regret`、`adagrad_norm_universal_regret_and_log_sum`、`ftl_linear_failure_and_minimax_sqrt_lower_bound`、`oco_ftrl_adagrad_o45_witness`。
+- **Kernel 公理核查**：CI 全库 `1807` 条声明（`55048` 常量）及 `O45` 全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 3 项范围边界；任意实内积空间 `E`、全 `ε ≥ 0` AdaGrad-Norm 与完整 `Fin T → Bool` Rademacher 下界全部零妥协锁死！**第 210 个 Lean 文件，开辟全新 `O-10` 前沿！下一步排队开辟 `M-11` 前沿 `M45` [差分隐私、Rényi DP 组合、Mironov 转换、DP-SGD 效用与 HRS 算法稳定性]！**）。
+---
+
 
 

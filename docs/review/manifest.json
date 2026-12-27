@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "b7835d2",
-  "commit_date": "2026-12-27 21:52:48 +0000",
-  "generated_at": "2026-12-27 21:57 UTC",
-  "integrity_passed": true,
-  "total_lean_files": 209,
-  "total_lines": 145969,
-  "total_theorems": 1348,
-  "total_lemmas": 453,
+  "commit_sha": "758cd9d",
+  "commit_date": "2026-12-27 22:22:06 +0000",
+  "generated_at": "2026-12-27 22:31 UTC",
+  "integrity_passed": false,
+  "total_lean_files": 211,
+  "total_lines": 148291,
+  "total_theorems": 1356,
+  "total_lemmas": 454,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 44,
-    "O": 44,
+    "O": 45,
     "D": 44,
-    "M": 44
+    "M": 45
   },
   "recent_modules": [
+    {
+      "id": "O45",
+      "title": "O45 (`O-10` | New Level-2 Frontier: Online Convex Optimization, FTRL & Universal Regret): — BTL/FTRL Master Lemma, `O(√T)` vs. `O(log T)` Dichotomy, — Data-Adaptive AdaGrad-Norm & ",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/O45OnlineConvexOptFTRLAndAdaGrad.lean"
+    },
     {
       "id": "D44",
       "title": "D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Chaos Variance & Two-Sided `Θ(1/ℓ²)` ReLU Correlation Collapse, — Dynami",
@@ -71,62 +77,56 @@
       "title": "D42 (`D-6` | Level-2 Deepening): Exact Infinite-Width ReLU `TV¹` Representer Theorem, Homogeneous ReLU Noether Balance & Positive-Cone Coupled Flow, and Single-Frequency `ℤ_p` Grok",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/D42ReLUTV1NoetherAndGrokking.lean"
-    },
-    {
-      "id": "A42",
-      "title": "A42 (`A-6` | Level-2 Deepening): Dyck-1 / `a^n b^n` vs. Finite-State Automata, Associative Recall & `IP₂` Lindsey Communication Lower Bound, and Telgarsky ReLU Sawtooth Depth–Width",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/A42DyckAssociativeRecallIP2AndTelgarsky.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 87.5,
-      "est_tokens": 25108
+      "size_kb": 90.5,
+      "est_tokens": 25839
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 41.4,
-      "est_tokens": 11191
+      "size_kb": 44.3,
+      "est_tokens": 11947
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
       "size_kb": 211.9,
-      "est_tokens": 57188
+      "est_tokens": 57175
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 233.4,
-      "est_tokens": 63200
+      "size_kb": 242.6,
+      "est_tokens": 65629
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 241.9,
-      "est_tokens": 65579
+      "size_kb": 241.8,
+      "est_tokens": 65566
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 258.8,
-      "est_tokens": 70314
+      "size_kb": 265.7,
+      "est_tokens": 72111
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
       "rel_path": "docs/review/packet_core_CE.md",
       "size_kb": 42.2,
-      "est_tokens": 11824
+      "est_tokens": 11810
     },
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1180.8,
-      "est_tokens": 321563
+      "size_kb": 1197.1,
+      "est_tokens": 325802
     }
   }
 }

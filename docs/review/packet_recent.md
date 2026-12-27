@@ -20,14 +20,166 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b7835d2`, committed `2026-12-27 21:52:48 +0000`)
-- **Generated**: `2026-12-27 21:57 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 209 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `209` Lean files (`145,969` lines), **`1348`** public `theorem` declarations, **`453`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=44 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `758cd9d`, committed `2026-12-27 22:22:06 +0000`)
+- **Generated**: `2026-12-27 22:31 UTC`
+- **Lean 4 Integrity Scan**: `FAILED (1 issues)`
+- **Scale**: `211` Lean files (`148,291` lines), **`1356`** public `theorem` declarations, **`454`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O45` — O45 (`O-10` | New Level-2 Frontier: Online Convex Optimization, FTRL & Universal Regret): — BTL/FTRL Master Lemma, `O(√T)` vs. `O(log T)` Dichotomy, — Data-Adaptive AdaGrad-Norm & 
+*File*: `TheoryLab/NNSubRiemannian/O45OnlineConvexOptFTRLAndAdaGrad.lean` (1354 lines | 4 theorems, 1 lemmas, 5 defs)
+
+**Definitions**: `ballProj`, `altGrad`, `altFTL`, `radSign`, `radSum`
+
+```lean
+theorem ftrl_be_the_leader_and_linear_regret.{u} :
+    (∀ {X : Type u} {K : Set X} (f : ℕ → X → ℝ) (x : ℕ → X),
+      (∀ t : ℕ, x (t + 1) ∈ K) →
+      (∀ t : ℕ, ∀ u ∈ K,
+        ∑ s ∈ Finset.range (t + 1), f s (x (t + 1)) ≤ ∑ s ∈ Finset.range (t + 1), f s u) →
+      ∀ T : ℕ, ∀ u ∈ K,
+        ∑ t ∈ Finset.range T, f t (x (t + 1)) ≤ ∑ t ∈ Finset.range T, f t u) ∧
+    (∀ {X : Type u} {K : Set X} (R : X → ℝ) (f : ℕ → X → ℝ) (x : ℕ → X),
+      (∀ t : ℕ, x t ∈ K) →
+      (∀ u ∈ K, R (x 0) ≤ R u) →
+      (∀ t : ℕ, ∀ u ∈ K,
+        R (x (t + 1)) + ∑ s ∈ Finset.range (t + 1), f s (x (t + 1)) ≤
+          R u + ∑ s ∈ Finset.range (t + 1), f s u) →
+      ∀ T : ℕ, ∀ u ∈ K,
+        ∑ t ∈ Finset.range T, (f t (x t) - f t u) ≤
+          (R u - R (x 0)) + ∑ t ∈ Finset.range T, (f t (x t) - f t (x (t + 1)))) ∧
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      {K : Set E} (_hK : Convex ℝ K) (η : ℝ) (_hη : 0 < η) (g x : ℕ → E)
+      (_hx_mem : ∀ t : ℕ, x t ∈ K)
+      (_hx_min : ∀ t : ℕ, ∀ z ∈ K,
+        (1 / (2 * η)) * ‖x t‖ ^ 2 + ∑ s ∈ Finset.range t, ⟪g s, x t⟫ ≤
+          (1 / (2 * η)) * ‖z‖ ^ 2 + ∑ s ∈ Finset.range t, ⟪g s, z⟫)
+      (T : ℕ) (u : E) (_hu : u ∈ K),
+      ∑ t ∈ Finset.range T, ⟪g t, x t - u⟫ ≤
+        ‖u‖ ^ 2 / (2 * η) + (η / 2) * ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 ∧
+      (∀ D G : ℝ, 0 < D → 0 < G → 1 ≤ T → ‖u‖ ≤ D → (∀ t < T, ‖g t‖ ≤ G) →
+        η = D / (G * Real.sqrt (T : ℝ)) →
+        ∑ t ∈ Finset.range T, ⟪g t, x t - u⟫ ≤ D * G * Real.sqrt (T : ℝ))) ∧
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (η : ℝ) (_hη : 0 < η) (g : ℕ → E) (T : ℕ) (u : E),
+      let S : ℕ → E := fun t => ∑ s ∈ Finset.range t, g s
+      let w : ℕ → E := fun t => (-η) • S t
+      (∀ t : ℕ, w (t + 1) = w t - η • g t) ∧
+      ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ =
+        ‖u‖ ^ 2 / (2 * η) + (η / 2) * ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 -
+          ‖u + η • S T‖ ^ 2 / (2 * η)) ∧
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      {K : Set E} (α G : ℝ) (_hα : 0 < α) (_hG : 0 ≤ G)
+      (f : ℕ → E → ℝ) (g x : ℕ → E)
+      (_hbtl_min : ∀ t : ℕ, ∀ u ∈ K,
+        ∑ s ∈ Finset.range t, f s (x t) ≤ ∑ s ∈ Finset.range t, f s u)
+      (_hH_strong : ∀ t : ℕ,
+        ((t : ℝ) * α / 2) * ‖x (t + 1) - x t‖ ^ 2 ≤
+          ∑ s ∈ Finset.range t, f s (x (t + 1)) - ∑ s ∈ Finset.range t, f s (x t))
+      (_hft_sc : ∀ t : ℕ,
+        f t (x t) - f t (x (t + 1)) ≤ ⟪g t, x t - x (t + 1)⟫ - (α / 2) * ‖x (t + 1) - x t‖ ^ 2)
+      (_hgrad_bdd : ∀ t : ℕ, ‖g t‖ ≤ G)
+      (T : ℕ) (_hT : 1 ≤ T) (u : E) (_hu : u ∈ K),
+      ∑ t ∈ Finset.range T, (f t (x t) - f t u) ≤
+        (G ^ 2 / (2 * α)) * (1 + Real.log (T : ℝ))) ∧
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (μ B : ℝ) (_hμ : 0 < μ) (_hB : 0 ≤ B) (y : ℕ → E) (T : ℕ) (_hT : 1 ≤ T) (u : E),
+      (∀ t < T, ‖y t‖ ≤ B) →
+      let x : ℕ → E := fun t => if t = 0 then 0 else ((t : ℝ)⁻¹) • ∑ s ∈ Finset.range t, y s
+      ∑ t ∈ Finset.range T, ((μ / 2) * ‖x t - y t‖ ^ 2 - (μ / 2) * ‖u - y t‖ ^ 2) ≤
+        2 * μ * B ^ 2 * (1 + Real.log (T : ℝ)))
+
+theorem adagrad_norm_universal_regret_and_log_sum.{u} :
+    (∀ (ε : ℝ) (_hε : 0 ≤ ε) (a : ℕ → ℝ) (_ha : ∀ t : ℕ, 0 ≤ a t) (T : ℕ),
+      let S : ℕ → ℝ := fun t => ε + ∑ s ∈ Finset.range t, a s
+      Real.sqrt (S T) - Real.sqrt ε ≤ ∑ t ∈ Finset.range T, a t / Real.sqrt (S (t + 1)) ∧
+      ∑ t ∈ Finset.range T, a t / Real.sqrt (S (t + 1)) ≤ 2 * (Real.sqrt (S T) - Real.sqrt ε)) ∧
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (D c ε : ℝ) (_hD : 0 ≤ D) (_hc : 0 < c) (_hε : 0 ≤ ε)
+      (g w : ℕ → E) (u : E)
+      (_hdom : ∀ t : ℕ, ‖w t - u‖ ≤ D)
+      (_hstep : ∀ t : ℕ,
+        let S : ℕ → ℝ := fun k => ε + ∑ s ∈ Finset.range k, ‖g s‖ ^ 2
+        let η : ℝ := if S (t + 1) = 0 then 0 else c / Real.sqrt (S (t + 1))
+        ‖w (t + 1) - u‖ ≤ ‖(w t - η • g t) - u‖)
+      (T : ℕ),
+      ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ ≤
+        (D ^ 2 / (2 * c) + c) * Real.sqrt (ε + ∑ t ∈ Finset.range T, ‖g t‖ ^ 2) -
+          c * Real.sqrt ε ∧
+      (0 < D → c = D / Real.sqrt 2 →
+        ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ ≤
+          Real.sqrt 2 * D * Real.sqrt (ε + ∑ t ∈ Finset.range T, ‖g t‖ ^ 2))) ∧
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (R ε : ℝ) (_hR : 0 < R) (_hε : 0 ≤ ε) (g : ℕ → E) (u : E) (_hu : ‖u‖ ≤ R) (T : ℕ),
+      let S : ℕ → ℝ := fun k => ε + ∑ s ∈ Finset.range k, ‖g s‖ ^ 2
+      let c : ℝ := (2 * R) / Real.sqrt 2
+      let w : ℕ → E := fun k => Nat.rec 0 (fun t wt =>
+        ballProj R (wt - (if S (t + 1) = 0 then 0 else c / Real.sqrt (S (t + 1))) • g t)) k
+      ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ ≤
+        2 * Real.sqrt 2 * R * Real.sqrt (ε + ∑ t ∈ Finset.range T, ‖g t‖ ^ 2)) ∧
+    (∀ (ε : ℝ) (_hε : 0 < ε) (a : ℕ → ℝ) (_ha : ∀ t : ℕ, 0 ≤ a t) (T : ℕ),
+      let S : ℕ → ℝ := fun t => ε + ∑ s ∈ Finset.range t, a s
+      ∑ t ∈ Finset.range T, a t / S (t + 1) ≤ Real.log (S T / ε)) ∧
+    (∀ (d : ℕ) (ε G : ℝ) (_hε : 0 < ε) (_hG : 0 ≤ G)
+      (g : ℕ → Fin d → ℝ) (T : ℕ) (_hg : ∀ t < T, ∀ j : Fin d, |g t j| ≤ G),
+      ∑ j : Fin d, ∑ t ∈ Finset.range T,
+          (g t j) ^ 2 / (ε + ∑ s ∈ Finset.range (t + 1), (g s j) ^ 2) ≤
+        (d : ℝ) * Real.log (1 + (T : ℝ) * G ^ 2 / ε) ∧
+      ∑ j : Fin d, Real.sqrt (ε + ∑ t ∈ Finset.range T, (g t j) ^ 2) ≤
+        Real.sqrt (d : ℝ) *
+          Real.sqrt ((d : ℝ) * ε + ∑ j : Fin d, ∑ t ∈ Finset.range T, (g t j) ^ 2))
+
+theorem ftl_linear_failure_and_minimax_sqrt_lower_bound :
+    (∀ (T : ℕ) (_hT : 1 ≤ T),
+      (∀ t : ℕ, |altGrad t| ≤ 1 ∧ |altFTL t| ≤ 1) ∧
+      (∀ t : ℕ, ∀ z : ℝ, |z| ≤ 1 →
+        ∑ s ∈ Finset.range (t + 1), altGrad s * altFTL (t + 1) ≤
+          ∑ s ∈ Finset.range (t + 1), altGrad s * z) ∧
+      ∑ t ∈ Finset.range T, altGrad t * (altFTL t - 0) = (T : ℝ) - 1 ∧
+      ∑ t ∈ Finset.range T, altGrad t * (altFTL t - (-1 : ℝ) ^ T) = (T : ℝ) - 1 / 2) ∧
+    (∀ (T : ℕ) (_hT : 1 ≤ T) (x : ℕ → ℝ),
+      (∀ t : ℕ, |x t| ≤ 1) →
+      (∀ t : ℕ, ∀ z : ℝ, |z| ≤ 1 →
+        (Real.sqrt (T : ℝ) / 2) * (x t) ^ 2 + ∑ s ∈ Finset.range t, altGrad s * x t ≤
+          (Real.sqrt (T : ℝ) / 2) * z ^ 2 + ∑ s ∈ Finset.range t, altGrad s * z) →
+      ∀ u : ℝ, |u| ≤ 1 →
+        ∑ t ∈ Finset.range T, altGrad t * (x t - u) ≤ Real.sqrt (T : ℝ)) ∧
+    (∀ (T : ℕ) (_hT : 1 ≤ T) (D G : ℝ) (_hD : 0 ≤ D) (_hG : 0 ≤ G)
+      (A : Fin T → (Fin T → Bool) → ℝ),
+      (∀ t : Fin T, ∀ σ τ : Fin T → Bool,
+        (∀ s : Fin T, s < t → σ s = τ s) → A t σ = A t τ) →
+      ∃ σ : Fin T → Bool, ∃ u : ℝ, |u| ≤ D ∧
+        D * G * Real.sqrt ((T : ℝ) / 3) ≤
+          ∑ t : Fin T, (G * radSign (σ t)) * (A t σ - u))
+
+theorem oco_ftrl_adagrad_o45_witness :
+    (∑ t ∈ Finset.range 10, altGrad t * (altFTL t - 0) = 9 ∧
+      (∀ x : ℕ → ℝ, (∀ t, |x t| ≤ 1) →
+        (∀ t, ∀ z : ℝ, |z| ≤ 1 →
+          (Real.sqrt 10 / 2) * (x t) ^ 2 + ∑ s ∈ Finset.range t, altGrad s * x t ≤
+            (Real.sqrt 10 / 2) * z ^ 2 + ∑ s ∈ Finset.range t, altGrad s * z) →
+        ∀ u : ℝ, |u| ≤ 1 → ∑ t ∈ Finset.range 10, altGrad t * (x t - u) ≤ Real.sqrt 10) ∧
+      Real.sqrt 10 < 4) ∧
+    (∀ (T : ℕ) (_hT : 1 ≤ T) (u : ℝ) (_hu : |u| ≤ 1),
+      let g : ℕ → ℝ := fun t => if t = 0 then 1 else 0
+      let S : ℕ → ℝ := fun k => ∑ s ∈ Finset.range k, (g s) ^ 2
+      let c : ℝ := 2 / Real.sqrt 2
+      let w : ℕ → ℝ := fun k => Nat.rec 0 (fun t wt =>
+        ballProj 1 (wt - (if S (t + 1) = 0 then 0 else c / Real.sqrt (S (t + 1))) * g t)) k
+      ∑ t ∈ Finset.range T, g t * (w t - u) ≤ 2 * Real.sqrt 2) ∧
+    (∀ (y : ℕ → ℝ) (u : ℝ), (∀ t < 10, |y t| ≤ 1) →
+      let x : ℕ → ℝ := fun t => if t = 0 then 0 else ((t : ℝ)⁻¹) * ∑ s ∈ Finset.range t, y s
+      ∑ t ∈ Finset.range 10, ((x t - y t) ^ 2 - (u - y t) ^ 2) ≤ 4 * (1 + Real.log 10)) ∧
+    (∀ (A : Fin 12 → (Fin 12 → Bool) → ℝ),
+      (∀ t : Fin 12, ∀ σ τ : Fin 12 → Bool,
+        (∀ s : Fin 12, s < t → σ s = τ s) → A t σ = A t τ) →
+      ∃ σ : Fin 12 → Bool, ∃ u : ℝ, |u| ≤ 1 ∧
+        2 ≤ ∑ t : Fin 12, radSign (σ t) * (A t σ - u))
+
+```
 
 ### `D44` — D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Chaos Variance & Two-Sided `Θ(1/ℓ²)` ReLU Correlation Collapse, — Dynami
 *File*: `TheoryLab/NNSubRiemannian/D44EdgeOfChaosIsometryAndLyapunov.lean` (918 lines | 4 theorems, 0 lemmas, 5 defs)
@@ -565,115 +717,5 @@ theorem shift_calibration_d43_witness :
     (let μ : Measure Bool := (1 / 2 : ENNReal) • Measure.dirac false + (1 / 2 : ENNReal) • Measure.dirac true
      let ν : Measure Bool := μ.withDensity (fun b => if b then ENNReal.ofReal (1 / 2) else ENNReal.ofReal (3 / 2))
      chiSqDiv ν μ = 1 / 4 ∧ contESS 100 (chiSqDiv ν μ) = 80)
-
-```
-
-### `A43` — A43 (`A-9` | Level-2 Deepening): Contractive DEQ Parameter Sensitivity, — Anchored vs. Collapsing Looped Attention & PonderNet Geometric Halting Budget Law
-*File*: `TheoryLab/NNSubRiemannian/A43DEQSensitivityAnchoredAttentionAndPonderNet.lean` (849 lines | 4 theorems, 0 lemmas, 10 defs)
-
-**Definitions**: `supNorm`, `vecMax`, `vecMin`, `vecSpan`, `attnMul`, `anchorStep`, `dirEnergy`, `ponderSurvive`, `ponderProb`, `bernKL`
-
-```lean
-theorem contractive_deq_param_sensitivity_and_ift
-    {Θ E : Type*} [SeminormedAddCommGroup Θ] [SeminormedAddCommGroup E]
-    (f : Θ → E → E) (zStar : Θ → E) {L Lθ : ℝ}
-    (hL0 : 0 ≤ L) (hL1 : L < 1) (hLθ : 0 ≤ Lθ)
-    (hcontr : ∀ θ z₁ z₂, ‖f θ z₁ - f θ z₂‖ ≤ L * ‖z₁ - z₂‖)
-    (hlip : ∀ θ₁ θ₂ z, ‖f θ₁ z - f θ₂ z‖ ≤ Lθ * ‖θ₁ - θ₂‖)
-    (hfix : ∀ θ, f θ (zStar θ) = zStar θ) :
-    (∀ θ z, f θ z = z → ‖z - zStar θ‖ = 0) ∧
-    (∀ θ₁ θ₂, ‖zStar θ₁ - zStar θ₂‖ ≤ (Lθ / (1 - L)) * ‖θ₁ - θ₂‖) ∧
-    (∀ θ₁ θ₂ (k : ℕ),
-      ‖(f θ₂)^[k] (zStar θ₁) - zStar θ₂‖ ≤ L ^ k * ((Lθ / (1 - L)) * ‖θ₁ - θ₂‖)) ∧
-    (∀ (θ : ℕ → Θ) (z : ℕ → E) (η G : ℝ), 0 ≤ η → 0 ≤ G →
-      (∀ t, z (t + 1) = f (θ (t + 1)) (z t)) →
-      (∀ t, ‖θ (t + 1) - θ t‖ ≤ η * G) →
-      ∀ t : ℕ, ‖z t - zStar (θ t)‖ ≤
-        L ^ t * ‖z 0 - zStar (θ 0)‖ + Lθ * η * G / (1 - L) ^ 2) ∧
-    (∀ θ₁ θ₂, 0 < ‖θ₁ - θ₂‖ → ‖zStar θ₁ - zStar θ₂‖ / ‖θ₁ - θ₂‖ ≤ Lθ / (1 - L)) ∧
-    (∀ (g : ℝ → ℝ) (J b θ h : ℝ), J ≠ 1 → h ≠ 0 →
-      (∀ u, g u = J * g u + u * b) →
-      (g (θ + h) - g θ) / h = (1 - J)⁻¹ * b)
-
-theorem looped_attention_anchoring_vs_collapse
-    {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ)
-    (hAnn : ∀ i j, 0 ≤ A i j) (hArow : ∀ i, ∑ j : Fin n, A i j = 1) :
-    (∀ γ : ℝ, 0 < γ → (∀ i j, γ ≤ A i j) →
-      (n : ℝ) * γ ≤ 1 ∧
-      (∀ v : Fin n → ℝ, vecSpan hn (attnMul A v) ≤ (1 - (n : ℝ) * γ) * vecSpan hn v) ∧
-      (∀ h0 : Fin n → ℝ, ∀ t : ℕ,
-        vecSpan hn ((attnMul A)^[t] h0) ≤ (1 - (n : ℝ) * γ) ^ t * vecSpan hn h0) ∧
-      (∀ h0 : Fin n → ℝ, Tendsto (fun t : ℕ => vecSpan hn ((attnMul A)^[t] h0)) atTop (𝓝 0))) ∧
-    (∀ α : ℝ, 0 < α → α ≤ 1 →
-      (∀ h0 v₁ v₂ : Fin n → ℝ,
-        supNorm hn (fun i => anchorStep α A h0 v₁ i - anchorStep α A h0 v₂ i) ≤
-          (1 - α) * supNorm hn (fun i => v₁ i - v₂ i)) ∧
-      (∀ h0 hStar v0 : Fin n → ℝ, anchorStep α A h0 hStar = hStar →
-        (∀ t : ℕ, supNorm hn (fun i => (anchorStep α A h0)^[t] v0 i - hStar i) ≤
-          (1 - α) ^ t * supNorm hn (fun i => v0 i - hStar i)) ∧
-        Tendsto (fun t : ℕ => supNorm hn (fun i => (anchorStep α A h0)^[t] v0 i - hStar i))
-          atTop (𝓝 0)) ∧
-      (∀ h0 h0' hStar hStar' : Fin n → ℝ,
-        anchorStep α A h0 hStar = hStar →
-        anchorStep α A h0' hStar' = hStar' →
-        (α / (2 - α)) * supNorm hn (fun i => h0 i - h0' i) ≤
-          supNorm hn (fun i => hStar i - hStar' i))) ∧
-    (∀ α β : ℝ, 0 ≤ α → α ≤ 1 → 0 ≤ β → β ≤ 1 →
-      let Alazy : Matrix (Fin n) (Fin n) ℝ :=
-        fun i j => (if i = j then 1 - β else 0) + β / (n : ℝ)
-      let c := fun t : ℕ => α / (α + β - α * β) +
-        (1 - α / (α + β - α * β)) * ((1 - α) * (1 - β)) ^ t
-      (∀ h0 : Fin n → ℝ,
-        (α = 0 → ∀ t : ℕ, dirEnergy ((attnMul Alazy)^[t] h0) = (1 - β) ^ (2 * t) * dirEnergy h0) ∧
-        (0 < α → ∀ t : ℕ, 0 < α + β - α * β →
-          dirEnergy ((anchorStep α Alazy h0)^[t] h0) = (c t) ^ 2 * dirEnergy h0 ∧
-          α ^ 2 * dirEnergy h0 ≤ dirEnergy ((anchorStep α Alazy h0)^[t] h0))))
-
-theorem pondernet_geometric_halting_budget_and_kl_reg :
-    (∀ (lam : ℕ → ℝ) (N : ℕ),
-      (∑ k ∈ Finset.range N, ponderProb lam k) + ponderSurvive lam N = 1) ∧
-    (∀ (lam : ℕ → ℝ), (∀ k, 0 ≤ lam k ∧ lam k ≤ 1) →
-      ∀ N : ℕ, 0 ≤ ponderSurvive lam N ∧ ponderSurvive lam N ≤ 1 ∧
-        ∀ k, 0 ≤ ponderProb lam k) ∧
-    (∀ (p : ℝ), 0 < p → p ≤ 1 →
-      (∀ k : ℕ, ponderSurvive (fun _ => p) k = (1 - p) ^ k) ∧
-      (∀ N : ℕ,
-        (∑ k ∈ Finset.range N, ((k + 1 : ℕ) : ℝ) * ponderProb (fun _ => p) k) +
-          (N : ℝ) * (1 - p) ^ N = (1 - (1 - p) ^ N) / p) ∧
-      Tendsto (fun N : ℕ =>
-        ∑ k ∈ Finset.range N, ((k + 1 : ℕ) : ℝ) * ponderProb (fun _ => p) k) atTop (𝓝 (1 / p))) ∧
-    (∀ (lam : ℕ → ℝ) (pPrior : ℝ) (N : ℕ),
-      0 < pPrior → pPrior < 1 →
-      (∀ k, 0 ≤ lam k ∧ lam k < 1) →
-      let klTot := ∑ k ∈ Finset.range N, ponderSurvive lam k * bernKL (lam k) pPrior
-      0 ≤ klTot ∧ (klTot = 0 ↔ ∀ k < N, lam k = pPrior)) ∧
-    (∀ (E0 β : ℝ), 0 < E0 → 0 < β →
-      (β < E0 →
-        let pStar := Real.sqrt (β / E0)
-        0 < pStar ∧ pStar < 1 ∧ 1 / pStar = Real.sqrt (E0 / β) ∧
-        E0 * pStar + β / pStar = 2 * Real.sqrt (E0 * β) ∧
-        ∀ p : ℝ, 0 < p → p ≤ 1 → p ≠ pStar →
-          E0 * pStar + β / pStar < E0 * p + β / p) ∧
-      (E0 ≤ β → ∀ p : ℝ, 0 < p → p < 1 →
-        E0 * 1 + β / 1 < E0 * p + β / p))
-
-theorem deq_looped_ponder_a43_witness :
-    ‖(2 : ℝ) * 1 - 2 * 0‖ ≤ (1 / (1 - 1 / 2)) * ‖(1 : ℝ) - 0‖ ∧
-    ‖(fun z : ℝ => z / 2 + 1)^[3] 0 - 2‖ ≤ (1 / 2 : ℝ) ^ 3 * 2 ∧
-    (let A : Matrix (Fin 3) (Fin 3) ℝ :=
-       ![![1 / 2, 1 / 4, 1 / 4], ![1 / 4, 1 / 2, 1 / 4], ![1 / 4, 1 / 4, 1 / 2]]
-     (∀ h0 : Fin 3 → ℝ, ∀ t : ℕ,
-       vecSpan (by norm_num) ((attnMul A)^[t] h0) ≤ (1 / 4 : ℝ) ^ t * vecSpan (by norm_num) h0) ∧
-     (∀ hStar hStar' : Fin 3 → ℝ,
-       anchorStep (1 / 2) A ![1, 0, 0] hStar = hStar →
-       anchorStep (1 / 2) A ![0, 0, 0] hStar' = hStar' →
-       (1 / 3 : ℝ) ≤ supNorm (by norm_num) (fun i => hStar i - hStar' i))) ∧
-    ponderProb (fun _ => 1 / 4) 0 + ponderProb (fun _ => 1 / 4) 1 +
-      ponderSurvive (fun _ => 1 / 4) 2 = 1 ∧
-    Tendsto (fun N : ℕ =>
-      ∑ k ∈ Finset.range N, ((k + 1 : ℕ) : ℝ) * ponderProb (fun _ => 1 / 4) k) atTop (𝓝 4) ∧
-    Real.sqrt ((1 : ℝ) / 16) = 1 / 4 ∧
-    (16 : ℝ) * (1 / 4) + 1 / (1 / 4) = 8 ∧
-    (8 : ℝ) < 16 * 1 + 1 / 1
 
 ```
