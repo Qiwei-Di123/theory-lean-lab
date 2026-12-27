@@ -150,3 +150,4 @@ import TheoryLab.NNSubRiemannian.A28LabelSmoothCausalCapAndSwiGLU
 import TheoryLab.NNSubRiemannian.O29MuonLabelSmoothSwiGLUAndConcat
 import TheoryLab.NNSubRiemannian.D28MuonLSKLExpAndSwiGLURate
 import TheoryLab.NNSubRiemannian.M29QuintLogSwiGLUAndUnified
+import TheoryLab.NNSubRiemannian.A29ZLossCEGradAndGQAStack

@@ -4494,3 +4494,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（收官第 20 轮，共 147 个 Lean 文件！零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · A29 验真卡片：【跨支柱 `A04 × A08 × A22 × A26 × A28 × M22` · 深化 `A-1 / A-4 / A-5` · 第 148 个 Lean 文件（开启第 21 轮！）】`PaLM/OLMo` `Z-Loss` 防漂移、Softmax `CE` 精确梯度 `ℓ₁/ℓ₂` 硬界与 `GQA + SwiGLU` 完整因果栈
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**5 条公开引理/定理，0 `sorry`、0 错误、1 无害未使用 `simp` 参数警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3088/3088` jobs [A29 单文件 `25s`]，`check_integrity.py` **148** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A29ZLossCEGradAndGQAStack.lean`
+
+### 一句话白话
+**开启第 21 轮（`A29 → O30 → D29 → M30`），正式引入 `PaLM/OLMo/Llama-3` 现代大模型三大核心原语：**
+1. **`PaLM/OLMo` `Z-Loss` 防 logit 漂移与精确梯度（`A22 × A26`）**：定义 `zLoss α_z z = α_z · (lse z)²`，证出 BF16 漂移上界 **`|lse z| ≤ √(zLoss / α_z)`**、打破平移不变性且唯一极小平移 **`c* = -lse z`**（`zLoss = 0`），以及逐坐标精确导数 `2 α_z · lse(z) · smax(z)_j` 和精确 `ℓ₁` 梯度范数 **`2 α_z |lse z|`**！
+2. **Softmax `CE` 精确梯度与词表无关 `ℓ₁/ℓ₂` 硬界（`A04 × A26`）**：逐坐标精确导数 **`smax(z)_j - p_j`**，满足严格零和（正交于常向量 `1`）、**`‖∇ CE‖₁ = 2 TV(smax(z), p) ≤ 2`**、词表无关 **`‖∇ CE‖₂² ≤ 2`**，且 **`∇ CE = 0 ↔ smax(z) = p`**！
+3. **`GQA` 分组查询注意力 + `SwiGLU` 完整因果栈（`A08 × A28`）**：`H` 个查询头共享 `H_kv` 组 KV 头（任意映射 `grp : Fin H → Fin H_kv`），精确给出 KV 缓存压缩比 **`H_kv / H`**、无 `√d_ff` 深度一致界 **`‖h_L i‖ ≤ ‖h₀ i‖ + L_tot_cat √H B_v + D G U`** 与未来 Token 零泄漏！
+
+### 成立前提（与审阅注记）
+- 全部 3 条主定理、1 条辅助导数引理与 3 组量化见证严格对齐，无额外隐藏假设（注：第 390 行存在 1 条无害的 `unusedSimpArgs` linter 提示 `abs_mul`）。评定为 **`MATCHES`**。
+
+### 极简具体例子（`zloss_cegrad_gqa_a29_witness`）
+- **`Z-Loss`（`V = 4, α_z = 1/4, z = (2, 2, 2, 2)`）**：`lse = 2 + log 4`，平移 `-lse` 后精确归零，**`‖∇ zLoss‖₁ = (2 + log 4)/2`**！
+- **`CE` 梯度（`V = 4, p = (0, 0, 0, 1), z = (0, 0, 0, 0)`）**：**`‖∇ CE‖₁ = 3/2 ≤ 2`**、**`‖∇ CE‖₂² = 3/4 ≤ 2`**！
+- **`GQA + SwiGLU`（`H = 4, H_kv = 2, d = 2, d_v = 2, d_ff = 3, L = 4`）**：KV 缓存精确减半（**`1/2`**），**`‖h_4 i‖ ≤ ‖h₀ i‖ + 4`**，且篡改未来 Token `2` 到 `(999, 999)` 后 Token `0, 1` 逐比特不变！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A29ZLossCEGradAndGQAStack.lean` **5 条公开引理/定理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `hasDerivAt_lseVec_coord`、`palm_olmo_zloss_geometry`、`ce_softmax_grad_and_bounds`、`gqa_concat_swiglu_stack_bound`、`zloss_cegrad_gqa_a29_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（开启第 21 轮，共 148 个 Lean 文件！注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
