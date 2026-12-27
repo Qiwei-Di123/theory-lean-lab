@@ -473,7 +473,7 @@ theorem looped_attention_anchoring_vs_collapse
             dsimp only [c, lam, r]
             rw [pow_succ']
             field_simp [hden.ne']; ring
-          linarith
+          rw [← hcrec]; ring
       have hde : dirEnergy ((anchorStep α Alazy h0)^[t] h0) = (c t) ^ 2 * dirEnergy h0 := by
         rw [hform t, hdir_scale (c t) h0]
       refine ⟨hde, ?_⟩
@@ -634,15 +634,13 @@ theorem pondernet_geometric_halting_budget_and_kl_reg :
         rw [Finset.sum_range_succ, ponderProb, htail N]
         have hpw : (1 - p) ^ (N + 1) = (1 - p) ^ N * (1 - p) := pow_succ _ _
         rw [hpw]
-        push_cast
-        field_simp [hp0.ne'] at ih ⊢
-        have hsum_eq : ∑ k ∈ Finset.range N, ((k : ℝ) + 1) * ponderProb (fun _ => p) k =
-            ∑ x ∈ Finset.range N, (1 + (x : ℝ)) * ponderProb (fun _ => p) x :=
-          Finset.sum_congr rfl fun k _ => by ring
-        have hs : p * ∑ k ∈ Finset.range N, ((k : ℝ) + 1) * ponderProb (fun _ => p) k +
-            p * (N : ℝ) * (1 - p) ^ N = 1 - (1 - p) ^ N := by
-          rw [hsum_eq]; exact ih
-        nlinarith
+        calc (∑ k ∈ Finset.range N, ((k + 1 : ℕ) : ℝ) * ponderProb (fun _ => p) k) +
+              ((N + 1 : ℕ) : ℝ) * ((1 - p) ^ N * p) +
+              ((N + 1 : ℕ) : ℝ) * ((1 - p) ^ N * (1 - p))
+            = ((∑ k ∈ Finset.range N, ((k + 1 : ℕ) : ℝ) * ponderProb (fun _ => p) k) +
+                (N : ℝ) * (1 - p) ^ N) + (1 - p) ^ N := by push_cast; ring
+          _ = (1 - (1 - p) ^ N) / p + (1 - p) ^ N := by rw [ih]
+          _ = (1 - (1 - p) ^ N * (1 - p)) / p := by field_simp [hp0.ne']; ring
     refine ⟨htail, hexp, ?_⟩
     have hpow0 : Tendsto (fun N : ℕ => (1 - p) ^ N) atTop (𝓝 0) :=
       tendsto_pow_atTop_nhds_zero_of_lt_one (by linarith) (by linarith)
@@ -668,11 +666,13 @@ theorem pondernet_geometric_halting_budget_and_kl_reg :
           induction k with
           | zero => simp
           | succ k ih =>
-            rw [pow_succ]; push_cast
-            have hm1 := mul_le_mul_of_nonneg_left (hb1 k) hδ.le
-            have hstep_alg : ((k : ℝ) + 1) * ((k : ℝ) + 1 - 1) / 2 * δ ^ 2 =
-                ((k : ℝ) * ((k : ℝ) - 1) / 2) * δ ^ 2 + (k : ℝ) * δ ^ 2 := by ring
-            linarith [hstep_alg, hm1, ih, hδ]
+            have hm1 : δ * (1 + (k : ℝ) * δ) ≤ δ * (1 + δ) ^ k :=
+              mul_le_mul_of_nonneg_left (hb1 k) hδ.le
+            calc (((k + 1 : ℕ) : ℝ) * (((k + 1 : ℕ) : ℝ) - 1) / 2) * δ ^ 2
+                = ((k : ℝ) * ((k : ℝ) - 1) / 2) * δ ^ 2 + (k : ℝ) * δ ^ 2 := by push_cast; ring
+              _ ≤ (1 + δ) ^ k + δ * (1 + (k : ℝ) * δ) := add_le_add ih (by nlinarith [hδ])
+              _ ≤ (1 + δ) ^ k + δ * (1 + δ) ^ k := add_le_add le_rfl hm1
+              _ = (1 + δ) ^ (k + 1) := by rw [pow_succ]; ring
         have hhi : Tendsto (fun N : ℕ => (2 / δ ^ 2) / ((N : ℝ) - 1)) atTop (𝓝 0) := by
           have hsub : Tendsto (fun N : ℕ => (N : ℝ) - 1) atTop atTop :=
             Filter.tendsto_atTop_add_const_right atTop (-1) tendsto_natCast_atTop_atTop
