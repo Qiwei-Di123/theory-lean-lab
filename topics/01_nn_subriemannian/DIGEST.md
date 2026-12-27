@@ -5079,3 +5079,28 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**第 169 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · D34 验真卡片：【跨支柱 `D33 × D24 × O35 × A34` · 深化 `D-1 / D-2 / D-3 / D-4 / D-5` · **第 170 个 Lean 文件里程碑！**】指数速率 `Muon` `QK-Norm`、三球 `QK-Norm + RoPE + SWA` 进站率与 `QK-Norm` 径向 `O(1/α²)` 消失律
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3160/3160` jobs [D34 单文件 `22s`]，`check_integrity.py` **170** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D34MuonQKNormRoPESWAExp.lean`
+
+### 一句话白话
+**达成第 170 个 Lean 文件里程碑！把 `O35` 的 `QK-Norm + RoPE + SWA` 证书升级到任意球外矩形初始化，并锁死 `QK-Norm` 在权重范数膨胀下的 `O(1/α²)` 径向消失律：**
+1. **`Muon` `QK-Norm` 分数指数速率（`muon_qknorm_logit_exp_rate`）**：`W_Q, W_K` 从球外启动时，锁死 **`|dz t| ≤ (B_q(t) ‖δ_q‖ + B_k(t) ‖δ_k‖) / (s √ε)`** 与双进站界（零 `‖x_q‖, ‖x_k‖`！）！
+2. **三球 `QK-Norm + RoPE + SWA` 指数速率（`muon_qknorm_rope_swa_qkv_exp_rate`）**：三路矩形权重从球外启动时，锁死 **`‖D_out t‖ ≤ (R_x B_v(t) √(min T (W+1)) / (s √(2 ε))) (B_q(t) ‖δ_q‖ + B_k(t) δ_k_max)`** 与三重进站证书！
+3. **`QK-Norm` 径向 `O(1/α²)` 消失律（`qknorm_radial_scale_vanishing`）**：对任意非零 `q` 与放大倍数 `α > 0`，径向分数导数满足 **`|dz_rad(α q, k)| ≤ ε ‖α q‖ / (s r_α³) ≤ ε / (s α² ‖q‖²)`**——权重越长、径向敏感度按平方反比归零！
+
+### 成立前提（与审阅注记）
+- 全部主定理保持一般维度与任意实内积空间，零额外隐藏假设；见证显式证出 `W_Q 0 ≠ W_K 0`、`¬ SpecLe (W_Q 0) 1`、`¬ SpecLe (W_V 0) 2`（严格球外非定常轨道）。评定为 **`MATCHES`**。
+
+### 极简具体例子（`muon_qknorm_rope_swa_d34_witness`）
+- **在 `t = 2` 时（因 `e > 2` 触发三重进站）**：**`‖D_out 2‖ ≤ (9/2) √2`**！
+- **径向消失检验（`ε = 1, s = √2, ‖q‖ = 1`）**：`α = 2 ⇒ |dz_rad| ≤ 1/(4√2)`；`α = 4 ⇒ |dz_rad| ≤ 1/(16√2)`（严格按 `1/α²` 衰减 `4×`）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D34MuonQKNormRoPESWAExp.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_qknorm_logit_exp_rate`、`muon_qknorm_rope_swa_qkv_exp_rate`、`qknorm_radial_scale_vanishing`、`muon_qknorm_rope_swa_d34_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**第 170 个 Lean 文件里程碑！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
