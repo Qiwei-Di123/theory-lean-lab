@@ -664,7 +664,7 @@ theorem rl_is_ppo_rloo_o41_witness :
       (∑ j, (if j = (0 : Fin 4) then (1 : ℝ) else 0) * cross j 0) -
         (4 : ℝ)⁻¹ * ∑ j, cross j 0 = 3 / 4) := by
   have hppo := ppo_clipped_surrogate_and_trust_region
-  have hrloo := reinforce_optimal_baseline_and_rloo
+  have hrloo := reinforce_optimal_baseline_and_rloo.{0}
   refine ⟨?_, ?_, ?_, ?_⟩
   · dsimp only
     have hchi : chi2Div (![1 / 2, 1 / 2] : Fin 2 → ℝ) ![9 / 10, 1 / 10] = 16 / 9 := by
