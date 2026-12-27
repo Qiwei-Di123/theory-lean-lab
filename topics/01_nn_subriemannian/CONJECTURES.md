@@ -1372,29 +1372,15 @@ Legend:
   4. **`kfac_newton_soap_o42_witness`**: zero-mean correlated `(a, g)` (`E[a]=E[g]=0, tr(F-K)=9/4, frobSqP > 0`), nonlinear 1D Newton `f'(x) = x + x²/2` (`1/4 → 1/40 ≤ 1/16`), damped quadratic `H = diag(10, 1)` (`γ = 4 < γ = 1`), and `45°`-rotated Shampoo/SOAP vs SignSGD witness.
   *(Verified via real Lean `4.27.0-rc1` + Mathlib4 on GitHub Actions run `52139585392` [commit `b236883`]: `lake build` **3327/3327 jobs** [`O42` built in `17s`, **0 `sorry`, 0 errors**, 1 harmless unused-simp linter hint], `check_integrity.py` **198 Lean files, 0 custom axioms**, `Checked 1757 declarations (visited 53611 constants)`, **5/5** `#print axioms` verbatim `⊆ [propext, Classical.choice, Quot.sound]`. Auditor fidelity: **`MINOR_DIFF`** [normed-space Newton takes Taylor remainder as explicit hypothesis while deriving it strictly from `HasDerivAt` in 1D; Shampoo takes SVD `(U, V, σ > 0)` as input; quadratic optimality states `≤` without re-stating strict-PD uniqueness `iff`]. **198th Lean file!**)*
 
-- [ ] `⚪ QUEUED` **M42 (`M-8` | Level-2 Deepening toward `✅ SOLID`: Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges) — Entropic Optimal Transport / Sinkhorn Duality, 1D Gaussian `W₂` Displacement Convexity & JKO Proximal Step, and Log-Sobolev Exponential Free-Energy Decay / Interacting-Particle Grönwall**:
+- [x] `🟢 VERIFIED` **M42 (`M-8` | Level-2 Deepening toward `✅ SOLID`: Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges) — Entropic Optimal Transport / Sinkhorn Duality, 1D Gaussian `W₂` Displacement Convexity & JKO Proximal Step, and Log-Sobolev Exponential Free-Energy Decay / Interacting-Particle Grönwall** (`TheoryLab/NNSubRiemannian/M42EntropicOTJKOLSIAndGronwall.lean`):
   1. **`entropic_ot_sinkhorn_duality_and_limits`**: finite `(m, n)` entropic-OT primal-dual Fenchel–Kantorovich gap `L_ε(P) - D_ε(f, g) = ε KL(P ‖ K_{f,g}) ≥ 0` (uniqueness on positive marginals), alternating Sinkhorn-Knopp dual-ascent monotone KL drop, and `ε → ∞` convergence to the independent product coupling `μ ⊗ ν`.
   2. **`gaussian_w2_displacement_convexity_and_jko`**: exact 1D Gaussian `W₂²((m₀, σ₀), (m₁, σ₁)) = (m₁ - m₀)² + (σ₁ - σ₀)²`, exact McCann displacement convexity of quadratic potential + negative entropy `-τ log σ` along geodesic `(m_t, σ_t) = ((1-t) m₀ + t m₁, (1-t) σ₀ + t σ₁)` (strictly convex!), and exact 1-step JKO proximal map solving `min W₂²/(2η) + F(m, σ)` (exact equilibrium `m* = 0, σ* = √(τ/λ)` and contraction toward OU equilibrium).
   3. **`lsi_kl_decay_and_mckean_vlasov_gronwall`**: exact 2-point / Gaussian Log-Sobolev exponential KL decay `KL_t ≤ e^{-2 α t} KL_0` & Talagrand `W₂` control `½ W₂² ≤ KL / α`, plus finite-particle McKean–Vlasov mean-field Grönwall stability bound.
   4. **`ot_jko_lsi_m42_witness`**: concrete `2×2` Sinkhorn scaling step & KL drop, 1D Gaussian `W₂` geodesic / JKO step toward `σ* = √(τ/λ)`, and exponential LSI decay witness.
+  *(Verified via real Lean `4.27.0-rc1` + Mathlib4 on GitHub Actions run `52147282587` [commit `d4621be`]: `lake build` **3328/3328 jobs** [`M42` built in `32s`, `TheoryLab` in `2.2s`, **0 `sorry`, 0 errors, 0 warnings in `M42`**], `check_integrity.py` **199 Lean files, 0 custom axioms**, `Checked 1761 declarations (visited 53684 constants)`, **4/4** `#print axioms` verbatim `⊆ [propext, Classical.choice, Quot.sound]`. Auditor fidelity: **`MINOR_DIFF`** [Sinkhorn fixed-point existence assumed rather than constructed; 1D Gaussian `W₂` lower bound proved over finite standardized couplings rather than general `MeasureTheory` laws; McCann strictness splits out `σ₀ = σ₁` where the `-(λ/2)t(1-t)W₂²` slack carries strictness; McKean–Vlasov is deterministic ODE Grönwall without Itô noise]. **199th Lean file!**)*
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+- [ ] `⚪ QUEUED` **A42 (`A-6` | Level-2 Deepening toward `✅ SOLID`: Expressivity, Circuit Complexity & Formal-Language Separations) — 2-Layer Causal Uniform-Attention `Dyck-1` & `a^n b^n` vs. Finite-State Automaton Impossibility, Associative Recall `k`-KV Bottleneck vs. `O(log k)`-Logit Softmax Attention, `IP₂` Walsh–Hadamard Lindsey Communication Lower Bound, and Telgarsky ReLU Sawtooth Depth–Width Separation**:
+  1. **`causal_attention_dyck1_anbn_vs_fsa`**: explicit constant-width 2-layer causal uniform-attention + `<BOS>` + ReLU gate recognizes exact `Dyck-1` (arbitrary length `T`, exact `1/(T+1)` log-precision margin) AND exact `a^n b^n`, whereas NO `Q`-state deterministic finite automaton / finite-state RNN (for any `Q : ℕ`) can recognize either (pigeonhole on prefixes).
+  2. **`associative_recall_and_ip2_lindsey_lower_bound`**: any `M`-state bottleneck/SSM compressing `k` Boolean KV pairs achieves exact-recall accuracy `≤ M / 2^k` (requires `M ≥ 2^k`, i.e., `≥ k` bits) vs. 1-layer softmax attention hitting `e^β / (e^β + k - 1)` (`β = O(log k)`); and the `2^k × 2^k` Walsh–Hadamard `IP₂` sign matrix satisfies `H_kᵀ H_k = 2^k I`, full rank `2^k`, and Lindsey's randomized 1-way communication lower bound `M ≥ (2p - 1)² 2^k` (and bilinear attention norm blowup `A B ≥ (2p - 1) 2^{k/2}`).
+  3. **`telgarsky_relu_sawtooth_depth_width_separation`**: depth-`L`, width-`3` ReLU tent composition (`3L` neurons) hits exact alternating `{0, 1}` values on all `2^L + 1` dyadic grid points `m / 2^L`, whereas ANY 1-hidden-layer width-`K` ReLU network with `K < 2^{L-1}` must incur `max_{x ∈ [0,1]} |f(x) - sawtooth_L(x)| ≥ 1/2` (disjoint kink pigeonhole across `2^{L-1}` intervals).
+  4. **`expressivity_a42_witness`**: concrete `Dyck-1` / `a^n b^n` separation, `k = 4` associative recall (`M < 16` vs `β = 4`), `k = 3` `IP₂` Hadamard orthogonality & `p = 3/4` state bound, and `L = 4` (`12` vs `≥ 8`) / `L = 10` (`30` vs `≥ 512`) Telgarsky separation witness.

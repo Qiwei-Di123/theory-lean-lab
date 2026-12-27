@@ -5921,3 +5921,34 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1757` 条声明（`53611` 常量）及 `O42` 全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露高维余项前提、SVD 前提及严格正定唯一性未单列；**第 198 个 Lean 文件，下一步轮换至 `M42` [`M-8` 熵最优传输 Sinkhorn 对偶、1D 高斯 `W₂` 位移凸性与 JKO、Log-Sobolev 衰减与粒子 Grönwall]！**）。
 ---
+
+## 2026-12-27 · M42 验真卡片：【Level-2 深化 `M-8` · **第 199 个 Lean 文件！**】熵正则最优传输与 Sinkhorn 对偶、1D 高斯 `W₂` 位移凸性与 JKO 步、Log-Sobolev 指数衰减与粒子 Grönwall
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52147282587` / `commit d4621be`，`3328/3328` jobs，`M42` 编译 **`32s`**，`TheoryLab` **`2.2s`**，`check_integrity.py` **199** 文件通过，全部 `1761` 条声明（`53684` 常量）核验干净，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M42EntropicOTJKOLSIAndGronwall.lean`
+
+### 一句话白话
+**把 `M38` 的平均场自由能框架彻底推进到最优传输（OT）、Wasserstein-2（`W₂`）几何与指数收敛的核心武器库：**
+1. **熵正则最优传输与 Sinkhorn–Knopp 对偶（`entropic_ot_sinkhorn_duality_and_limits`）**：同时给出无约束 Fenchel–Kantorovich 广义 KL 间隙 **`L_ε(P) - D_ε(f, g) = ε · KL_gen(P ‖ K_{f,g}) ≥ 0`** 和归一化 log-sum-exp 概率 KL 间隙 **`L_ε(P) - D_ε^{norm}(f, g) = ε · KL(P ‖ K̃_{f,g}) ≥ 0`**；任一 Sinkhorn 不动点都是**零对偶间隙的唯一全局极小解**；每次 Sinkhorn 行/列半步精确恢复边缘分布与总质量 `1`，并按精确的 `ε · KL_gen(μ ‖ r)` 与 `ε · KL(μ ‖ r/Z)` 单调推高对偶目标、同步压低对任意耦合 `P` 的 KL 距离；当正则强度 `ε → ∞` 时，**不仅显式 Gibbs 核 `K̃_ε → μ ⊗ ν`，而且任意最优耦合族 `P*_ε` 都通过 `KL ≤ 2 M_C / ε` 与 `D40.finite_pinsker`（`‖P*_ε - μ ⊗ ν‖₁ ≤ 2 √(M_C / ε)`）严格收敛到独立乘积耦合 `μ ⊗ ν`！**
+2. **1D 高斯 `W₂` 位移凸性与精确 JKO 步（`gaussian_w2_displacement_convexity_and_jko`）**：在所有标准化零均值单位方差有限耦合上严格锁死 `W₂²((m₀, σ₀), (m₁, σ₁)) = (m₁ - m₀)² + (σ₁ - σ₀)²`（当且仅当 `Z₀ = Z₁` a.e. 时取等，对应单调 Brenier 仿射映射）；自由能 `F(m, σ) = (λ/2)(m² + σ²) - τ log σ` 沿 `W₂` 测地线满足 **`λ`-强 McCann 位移凸性**（二阶导数精确等于 `λ W₂² + τ(σ₁ - σ₀)² / σ_t²`）；闭式 **1 步 JKO 近端映射**（`m' = m/(1+ηλ)`，二次方程唯一正根 `σ'`）享有强凸唯一最优性、自由能单调下降、唯一平衡点 **`(0, √(τ/λ))`**、**无过冲恒等式** `(1 + ηλ + ηλ σ*/σ')(σ' - σ*) = σ - σ*` 以及 `k` 步 `W₂` 线性收缩 **`(1 + ηλ)^{-k}`**！
+3. **Log-Sobolev 指数衰减、Talagrand `T₂` 与 McKean–Vlasov Grönwall（`lsi_kl_decay_and_mckean_vlasov_gronwall`）**：锁死 1D 高斯 `τ KL = F - F*`、**高斯 LSI**（`α = 1/σ*²`，`σ = σ*` 取等，对任意均值平移保持锐利）和 **Talagrand `T₂`**（`½ W₂² ≤ σ*² KL`）；给出抽象 LSI 指数衰减引理、**精确 1D OU Fokker–Planck 流**的 `dKL/dt = -τ I(t)` 与 `e^{-2λt}` KL/`W₂` 衰减、**精确 2 点对称 LSI**（缺口直接等于 **`-α log(1 - s²) ≥ 0`**，一行证明！）及指数衰减；最后在**任意实内积空间 `E`** 上证明带单侧耗散常数 `κ_b`、交互项 Lipschitz `(L₁, L₂)` 和扰动 `δ` 的有限粒子 **McKean–Vlasov 均方误差 Grönwall 稳定界**（含 `δ = 0` 精确界以及 `κ_b + L₁ + L₂ < 0` 时的**全时间一致收缩界** `e^{-2ct} V(0) + δ²/(2cμ)`）！
+
+### 成立前提（与透明边界 / 诚实审阅）
+- **明确假设与诚实范围边界（评 `MINOR_DIFF`）**：
+  1. Sinkhorn 不动点的全局最优/唯一性以“存在满足边缘约束的 `K_{f*,g*}`”为前提（尚未在 Lean 中构造 Sinkhorn 迭代的不动点存在性）；
+  2. 1D 高斯 `W₂²` 下界在有限零均值单位方差标准化耦合族上严格证明（而非一般 `MeasureTheory` 连续概率测度空间）；
+  3. McCann 位移凸性的严格 `<` 分支在 `σ₀ = σ₁ ∧ m₀ ≠ m₁` 时单独拆出（此时 `-τ log σ` 项平坦，严格性由 `-(λ/2) t(1-t) W₂²` 强凸余项承担）；
+  4. McKean–Vlasov 粒子 Grönwall 针对确定性相互作用 ODE 扰动系统（未包含随机 Itô 布朗噪声项）。
+
+### 极简具体例子（`ot_jko_lsi_m42_witness`）
+- **`2×2` Sinkhorn 缩放**：`μ = ν = (1/2, 1/2)`，`C = [[0, 1], [1, 0]]`，初值 `f = (1, 0), g = (0, 0)`；一次 `sinkhornRow` 精确恢复行和 `(1/2, 1/2)`，且对偶目标 `otDual` **严格上升**（因原第 1 行和 `e⁻¹ + 1 ≠ 1/2`）。
+- **1D 高斯 JKO 收缩**：`λ = τ = η = 1`（平衡点 `σ* = 1`），从 `(m, σ) = (2, 2)` 出发，一步精确跳到 **`m' = 1, σ' = (2 + √12)/4 ∈ (1, 2)`**，且 `W₂²` **严格小于** `W₂² / 4`！
+- **OU & 2 点 LSI**：`t = 1` 时高斯 `KL(1) ≤ e⁻² KL(0)`（`KL(0) > 0`），2 点分布 `s₀ = 1/2` 满足 `binKL(½ e⁻²) ≤ e⁻² binKL(½)`。
+- **2 粒子强约束 McKean–Vlasov 收缩**：`b(x) = -2x, K(x, y) = (y - x)/2`（`κ_b = -2, L₁ = L₂ = 1/2, G₀ = -2`），轨迹 `x(t) = (±e^{-(5/2)t})` 满足 **`V(1) ≤ e⁻² V(0)`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M42EntropicOTJKOLSIAndGronwall.lean` **4 条公开主定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `entropic_ot_sinkhorn_duality_and_limits`、`gaussian_w2_displacement_convexity_and_jko`、`lsi_kl_decay_and_mckean_vlasov_gronwall`、`ot_jko_lsi_m42_witness`（复用了 `M38.klDiv_nonneg_and_eq_zero_iff` 与 `D40.finite_pinsker`！）。
+- **Kernel 公理核查**：CI 全库 `1761` 条声明（`53684` 常量）及 `M42` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 4 项范围边界，同时在双对偶、最优耦合 `ε → ∞` Pinsker 率、JKO 多步收缩、OU 精确导数、2 点 LSI 精确缺口与全空间 McKean–Vlasov 收缩上**严格强于**原声明！**第 199 个 Lean 文件，下一步轮换至 `A42` [`A-6` 因果注意力 `Dyck-1`/`a^n b^n` vs 自动机、`IP₂` Walsh–Hadamard 通信下界与 Telgarsky 指数深宽分离]！**）。
+---

@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b236883`, committed `2026-12-27 16:43:34 +0000`)
-- **Generated**: `2026-12-27 16:47 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 198 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `198` Lean files (`132,755` lines), **`1304`** public `theorem` declarations, **`452`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=42 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d4621be`, committed `2026-12-27 17:45:59 +0000`)
+- **Generated**: `2026-12-27 17:51 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 199 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `199` Lean files (`134,812` lines), **`1308`** public `theorem` declarations, **`452`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=42 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=2
 
 ---
-## All 41 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 42 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -3862,5 +3862,208 @@ theorem blahut_kraft_lloyd_m41_witness :
      c₁ 0 = 1 ∧ c₁ 1 = 11 ∧
      quantMSE w x a₁ c₀ = 104 ∧ quantMSE w x a₁ c₁ = 4 ∧
      quantMSE w x a₁ c₁ < quantMSE w x a₀ c₀)
+
+```
+
+### `M42` — M42 (`M-8` | Level-2 Deepening toward `✅ SOLID`: Mean-Field / Wasserstein Gradient Flow): — Entropic Optimal Transport & Sinkhorn Duality, 1D Gaussian `W₂` Displacement Convexity &
+*File*: `TheoryLab/NNSubRiemannian/M42EntropicOTJKOLSIAndGronwall.lean` (2057 lines | 4 theorems, 0 lemmas, 26 defs)
+
+```lean
+theorem entropic_ot_sinkhorn_duality_and_limits {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    {μ : Fin m → ℝ} {ν : Fin n → ℝ} (hμ : IsPosProb μ) (hν : IsPosProb ν)
+    (C : Fin m → Fin n → ℝ) :
+    (∀ {ε : ℝ} (_ : 0 < ε) (P : Fin m → Fin n → ℝ) (_ : IsCoupling μ ν P)
+        (f : Fin m → ℝ) (g : Fin n → ℝ),
+      otPrimal C ε P - otDual μ ν C ε f g = ε * klGen2D P (gibbsKernel C ε f g) ∧
+      0 ≤ klGen2D P (gibbsKernel C ε f g) ∧
+      (otPrimal C ε P = otDual μ ν C ε f g ↔ P = gibbsKernel C ε f g)) ∧
+    (∀ {ε : ℝ} (_ : 0 < ε) (P : Fin m → Fin n → ℝ) (_ : IsCoupling μ ν P)
+        (f : Fin m → ℝ) (g : Fin n → ℝ),
+      otPrimal C ε P - otDualNorm μ ν C ε f g =
+        ε * M38.klDiv (Function.uncurry P) (Function.uncurry (gibbsNorm C ε f g)) ∧
+      otDualNorm μ ν C ε f g ≤ otPrimal C ε P ∧
+      (otPrimal C ε P = otDualNorm μ ν C ε f g ↔ P = gibbsNorm C ε f g)) ∧
+    (∀ {ε : ℝ} (_ : 0 < ε) (fStar : Fin m → ℝ) (gStar : Fin n → ℝ)
+        (_ : IsCoupling μ ν (gibbsKernel C ε fStar gStar)),
+      otDual μ ν C ε fStar gStar = otPrimal C ε (gibbsKernel C ε fStar gStar) ∧
+      otDualNorm μ ν C ε fStar gStar = otPrimal C ε (gibbsKernel C ε fStar gStar) ∧
+      ∀ P : Fin m → Fin n → ℝ, IsCoupling μ ν P →
+        otPrimal C ε P - otPrimal C ε (gibbsKernel C ε fStar gStar) =
+          ε * M38.klDiv (Function.uncurry P) (Function.uncurry (gibbsKernel C ε fStar gStar)) ∧
+        otPrimal C ε (gibbsKernel C ε fStar gStar) ≤ otPrimal C ε P ∧
+        (otPrimal C ε P = otPrimal C ε (gibbsKernel C ε fStar gStar) ↔
+          P = gibbsKernel C ε fStar gStar)) ∧
+    (∀ {ε : ℝ} (_ : 0 < ε) (f : Fin m → ℝ) (g : Fin n → ℝ),
+      let f' := sinkhornRow μ C ε g
+      let K := gibbsKernel C ε f g
+      let K' := gibbsKernel C ε f' g
+      let r : Fin m → ℝ := fun i => ∑ j : Fin n, K i j
+      let Z := ∑ i : Fin m, r i
+      (∀ i, ∑ j : Fin n, K' i j = μ i) ∧
+      (∑ i : Fin m, ∑ j : Fin n, K' i j = 1) ∧
+      otDual μ ν C ε f' g - otDual μ ν C ε f g = ε * klGen1D μ r ∧
+      0 ≤ klGen1D μ r ∧
+      (otDual μ ν C ε f' g = otDual μ ν C ε f g ↔ ∀ i, r i = μ i) ∧
+      otDualNorm μ ν C ε f' g - otDualNorm μ ν C ε f g =
+        ε * M38.klDiv μ (fun i => r i / Z) ∧
+      0 ≤ M38.klDiv μ (fun i => r i / Z) ∧
+      (∀ P : Fin m → Fin n → ℝ, IsCoupling μ ν P →
+        klGen2D P K - M38.klDiv (Function.uncurry P) (Function.uncurry K') = klGen1D μ r ∧
+        M38.klDiv (Function.uncurry P) (Function.uncurry K') ≤ klGen2D P K)) ∧
+    (∀ {ε : ℝ} (_ : 0 < ε) (f : Fin m → ℝ) (g : Fin n → ℝ),
+      let g' := sinkhornCol ν C ε f
+      let K := gibbsKernel C ε f g
+      let K' := gibbsKernel C ε f g'
+      let c : Fin n → ℝ := fun j => ∑ i : Fin m, K i j
+      let Z := ∑ j : Fin n, c j
+      (∀ j, ∑ i : Fin m, K' i j = ν j) ∧
+      (∑ i : Fin m, ∑ j : Fin n, K' i j = 1) ∧
+      otDual μ ν C ε f g' - otDual μ ν C ε f g = ε * klGen1D ν c ∧
+      0 ≤ klGen1D ν c ∧
+      (otDual μ ν C ε f g' = otDual μ ν C ε f g ↔ ∀ j, c j = ν j) ∧
+      otDualNorm μ ν C ε f g' - otDualNorm μ ν C ε f g =
+        ε * M38.klDiv ν (fun j => c j / Z) ∧
+      0 ≤ M38.klDiv ν (fun j => c j / Z) ∧
+      (∀ P : Fin m → Fin n → ℝ, IsCoupling μ ν P →
+        klGen2D P K - M38.klDiv (Function.uncurry P) (Function.uncurry K') = klGen1D ν c ∧
+        M38.klDiv (Function.uncurry P) (Function.uncurry K') ≤ klGen2D P K)) ∧
+    ((∀ i j, Filter.Tendsto
+        (fun ε : ℝ => gibbsNorm C ε (fun a => ε * Real.log (μ a))
+          (fun b => ε * Real.log (ν b)) i j)
+        Filter.atTop (nhds (prodCoupling μ ν i j))) ∧
+      (∀ (MC : ℝ) (_ : ∀ i j, |C i j| ≤ MC) (P : ℝ → Fin m → Fin n → ℝ)
+          (_ : ∀ ε : ℝ, 0 < ε → IsCoupling μ ν (P ε))
+          (_ : ∀ ε : ℝ, 0 < ε → otPrimal C ε (P ε) ≤ otPrimal C ε (prodCoupling μ ν)),
+        (∀ ε : ℝ, 0 < ε →
+          M38.klDiv (Function.uncurry (P ε)) (Function.uncurry (prodCoupling μ ν)) ≤
+            2 * MC / ε) ∧
+        (∀ ε : ℝ, 0 < ε →
+          ∑ i : Fin m, ∑ j : Fin n, |P ε i j - prodCoupling μ ν i j| ≤
+            2 * Real.sqrt (MC / ε)) ∧
+        (∀ i j, Filter.Tendsto (fun ε : ℝ => P ε i j)
+          Filter.atTop (nhds (prodCoupling μ ν i j)))))
+
+theorem gaussian_w2_displacement_convexity_and_jko :
+    (∀ {k : ℕ} (p z₀ z₁ : Fin k → ℝ) (_ : M38.IsProb p)
+        (_ : ∑ i, p i * z₀ i = 0) (_ : ∑ i, p i * z₁ i = 0)
+        (_ : ∑ i, p i * (z₀ i) ^ 2 = 1) (_ : ∑ i, p i * (z₁ i) ^ 2 = 1)
+        (m₀ σ₀ m₁ σ₁ : ℝ) (_ : 0 < σ₀) (_ : 0 < σ₁),
+      gaussW2Sq m₀ σ₀ m₁ σ₁ ≤
+        ∑ i, p i * ((m₀ + σ₀ * z₀ i) - (m₁ + σ₁ * z₁ i)) ^ 2 ∧
+      (∑ i, p i * ((m₀ + σ₀ * z₀ i) - (m₁ + σ₁ * z₁ i)) ^ 2 = gaussW2Sq m₀ σ₀ m₁ σ₁ ↔
+        ∑ i, p i * (z₀ i - z₁ i) ^ 2 = 0)) ∧
+    (∀ {lam τ m₀ σ₀ m₁ σ₁ t : ℝ} (_ : 0 < lam) (_ : 0 < τ)
+        (_ : 0 < σ₀) (_ : 0 < σ₁) (_ : 0 < t) (_ : t < 1),
+      let mt := fun u => (1 - u) * m₀ + u * m₁
+      let σt := fun u => (1 - u) * σ₀ + u * σ₁
+      let g := fun u => gaussFreeEnergy lam τ (mt u) (σt u)
+      let g' := fun u => lam * (mt u * (m₁ - m₀) + σt u * (σ₁ - σ₀)) - τ * (σ₁ - σ₀) / σt u
+      0 < σt t ∧
+      g t ≤ (1 - t) * g 0 + t * g 1 - (lam / 2) * t * (1 - t) * gaussW2Sq m₀ σ₀ m₁ σ₁ ∧
+      ((m₀, σ₀) ≠ (m₁, σ₁) →
+        g t < (1 - t) * g 0 + t * g 1 - (lam / 2) * t * (1 - t) * gaussW2Sq m₀ σ₀ m₁ σ₁ ∨
+          (σ₀ = σ₁ ∧ m₀ ≠ m₁)) ∧
+      HasDerivAt g (g' t) t ∧
+      HasDerivAt g' (lam * gaussW2Sq m₀ σ₀ m₁ σ₁ + τ * (σ₁ - σ₀) ^ 2 / (σt t) ^ 2) t) ∧
+    (∀ {lam τ η m σ : ℝ} (_ : 0 < lam) (_ : 0 < τ) (_ : 0 < η) (_ : 0 < σ),
+      let m' := jkoMean lam η m
+      let σ' := jkoStd lam τ η σ
+      0 < σ' ∧
+      (1 + η * lam) * σ' ^ 2 - σ * σ' - η * τ = 0 ∧
+      (∀ m'' σ'' : ℝ, 0 < σ'' →
+        ((1 + η * lam) / (2 * η)) * gaussW2Sq m' σ' m'' σ'' ≤
+          jkoObj lam τ η m σ m'' σ'' - jkoObj lam τ η m σ m' σ' ∧
+        (jkoObj lam τ η m σ m'' σ'' = jkoObj lam τ η m σ m' σ' ↔ m'' = m' ∧ σ'' = σ')) ∧
+      gaussFreeEnergy lam τ m' σ' + (1 / (2 * η) + lam / 2) * gaussW2Sq m σ m' σ' ≤
+        gaussFreeEnergy lam τ m σ) ∧
+    (∀ {lam τ η : ℝ} (_ : 0 < lam) (_ : 0 < τ) (_ : 0 < η),
+      let σs := Real.sqrt (τ / lam)
+      (0 < σs) ∧
+      (∀ m σ : ℝ, 0 < σ →
+        (jkoStep lam τ η (m, σ) = (m, σ) ↔ m = 0 ∧ σ = σs)) ∧
+      (∀ m σ : ℝ, 0 < σ →
+        (lam / 2) * gaussW2Sq 0 σs m σ ≤
+          gaussFreeEnergy lam τ m σ - gaussFreeEnergy lam τ 0 σs) ∧
+      (∀ m σ : ℝ, 0 < σ →
+        let p' := jkoStep lam τ η (m, σ)
+        (1 + η * lam + η * lam * σs / p'.2) * (p'.2 - σs) = σ - σs ∧
+        gaussW2Sq p'.1 p'.2 0 σs ≤ gaussW2Sq m σ 0 σs / (1 + η * lam) ^ 2 ∧
+        (σ ≠ σs → gaussW2Sq p'.1 p'.2 0 σs < gaussW2Sq m σ 0 σs / (1 + η * lam) ^ 2)) ∧
+      (∀ (k : ℕ) (m σ : ℝ), 0 < σ →
+        let pk := (jkoStep lam τ η)^[k] (m, σ)
+        0 < pk.2 ∧
+        gaussW2Sq pk.1 pk.2 0 σs ≤ gaussW2Sq m σ 0 σs / (1 + η * lam) ^ (2 * k)))
+
+theorem lsi_kl_decay_and_mckean_vlasov_gronwall :
+    (∀ {lam τ m σ : ℝ} (_ : 0 < lam) (_ : 0 < τ) (_ : 0 < σ),
+      let σs := Real.sqrt (τ / lam)
+      τ * gaussKL m σ σs = gaussFreeEnergy lam τ m σ - gaussFreeEnergy lam τ 0 σs ∧
+      0 ≤ gaussKL m σ σs ∧
+      (gaussKL m σ σs = 0 ↔ m = 0 ∧ σ = σs) ∧
+      2 * (1 / σs ^ 2) * gaussKL m σ σs ≤ gaussFisher m σ σs ∧
+      (2 * (1 / σs ^ 2) * gaussKL m σ σs = gaussFisher m σ σs ↔ σ = σs) ∧
+      gaussW2Sq m σ 0 σs / 2 ≤ σs ^ 2 * gaussKL m σ σs ∧
+      (gaussW2Sq m σ 0 σs / 2 = σs ^ 2 * gaussKL m σ σs ↔ σ = σs)) ∧
+    (∀ (kl fish : ℝ → ℝ) {α T : ℝ} (_ : 0 ≤ T)
+        (_ : ∀ u ∈ Set.Icc 0 T, HasDerivAt kl (-fish u) u ∧ 2 * α * kl u ≤ fish u),
+      kl T ≤ Real.exp (-2 * α * T) * kl 0) ∧
+    (∀ {lam τ m₀ σ₀ T : ℝ} (_ : 0 < lam) (_ : 0 < τ) (_ : 0 < σ₀) (_ : 0 ≤ T),
+      let σs := Real.sqrt (τ / lam)
+      0 < ouStd lam σ₀ σs T ∧
+      HasDerivAt (fun u => gaussKL (ouMean lam m₀ u) (ouStd lam σ₀ σs u) σs)
+        (-τ * gaussFisher (ouMean lam m₀ T) (ouStd lam σ₀ σs T) σs) T ∧
+      gaussKL (ouMean lam m₀ T) (ouStd lam σ₀ σs T) σs ≤
+        Real.exp (-2 * lam * T) * gaussKL m₀ σ₀ σs ∧
+      gaussW2Sq (ouMean lam m₀ T) (ouStd lam σ₀ σs T) 0 σs / 2 ≤
+        σs ^ 2 * Real.exp (-2 * lam * T) * gaussKL m₀ σ₀ σs) ∧
+    (∀ {α s : ℝ} (_ : 0 < α) (_ : |s| < 1),
+      0 ≤ binKL s ∧
+      (binKL s = 0 ↔ s = 0) ∧
+      binDirichlet α s - 2 * α * binKL s = -α * Real.log (1 - s ^ 2) ∧
+      2 * α * binKL s ≤ binDirichlet α s ∧
+      (∀ {T : ℝ}, 0 ≤ T →
+        binKL (s * Real.exp (-2 * α * T)) ≤ Real.exp (-2 * α * T) * binKL s)) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ} (_ : 0 < m)
+        (b : E → E) (K : E → E → E) {κb L₁ L₂ δ T : ℝ}
+        (_ : 0 ≤ L₁) (_ : 0 ≤ L₂) (_ : 0 ≤ δ) (_ : 0 ≤ T)
+        (_ : ∀ u v : E, inner ℝ (u - v) (b u - b v) ≤ κb * ‖u - v‖ ^ 2)
+        (_ : ∀ u₁ u₂ v₁ v₂ : E, ‖K u₁ u₂ - K v₁ v₂‖ ≤ L₁ * ‖u₁ - v₁‖ + L₂ * ‖u₂ - v₂‖)
+        (x y r : ℝ → Fin m → E)
+        (_ : ∀ t ∈ Set.Icc 0 T, ∀ i : Fin m,
+          HasDerivAt (fun u => x u i)
+            (b (x t i) + ((m : ℝ)⁻¹ • ∑ j : Fin m, K (x t i) (x t j)) + r t i) t)
+        (_ : ∀ t ∈ Set.Icc 0 T, ∀ i : Fin m,
+          HasDerivAt (fun u => y u i)
+            (b (y t i) + (m : ℝ)⁻¹ • ∑ j : Fin m, K (y t i) (y t j)) t)
+        (_ : ∀ t ∈ Set.Icc 0 T, ∀ i : Fin m, ‖r t i‖ ≤ δ),
+      let G₀ := 2 * (κb + L₁ + L₂)
+      (δ = 0 → particleMSE (x T) (y T) ≤ Real.exp (G₀ * T) * particleMSE (x 0) (y 0)) ∧
+      (∀ μ : ℝ, 0 < μ → G₀ + μ ≠ 0 →
+        particleMSE (x T) (y T) ≤
+          Real.exp ((G₀ + μ) * T) * particleMSE (x 0) (y 0) +
+            (δ ^ 2 / (μ * (G₀ + μ))) * (Real.exp ((G₀ + μ) * T) - 1)) ∧
+      (∀ c μ : ℝ, 0 < c → 0 < μ → G₀ + μ = -2 * c →
+        particleMSE (x T) (y T) ≤
+          Real.exp (-2 * c * T) * particleMSE (x 0) (y 0) + δ ^ 2 / (2 * c * μ)))
+
+theorem ot_jko_lsi_m42_witness :
+    (let μ : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     let ν : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     let C : Fin 2 → Fin 2 → ℝ := ![![0, 1], ![1, 0]]
+     let f : Fin 2 → ℝ := ![1, 0]
+     let g : Fin 2 → ℝ := ![0, 0]
+     let f' := sinkhornRow μ C 1 g
+     (∀ i, ∑ j : Fin 2, gibbsKernel C 1 f' g i j = μ i) ∧
+     otDual μ ν C 1 f g < otDual μ ν C 1 f' g) ∧
+    (let p' := jkoStep 1 1 1 (2, 2)
+     p'.1 = 1 ∧ 1 < p'.2 ∧ p'.2 < 2 ∧ gaussW2Sq p'.1 p'.2 0 1 < gaussW2Sq 2 2 0 1 / 4) ∧
+    (0 < gaussKL 1 2 1 ∧
+     gaussKL (ouMean 1 1 1) (ouStd 1 2 1 1) 1 ≤ Real.exp (-2) * gaussKL 1 2 1 ∧
+     0 < binKL (1 / 2) ∧
+     binKL ((1 / 2) * Real.exp (-2)) ≤ Real.exp (-2) * binKL (1 / 2)) ∧
+    (let x : ℝ → Fin 2 → ℝ := fun t i =>
+       if i = 0 then Real.exp (-(5 / 2 : ℝ) * t) else -Real.exp (-(5 / 2 : ℝ) * t)
+     let y : ℝ → Fin 2 → ℝ := fun _ _ => 0
+     particleMSE (x 1) (y 1) ≤ Real.exp (-2) * particleMSE (x 0) (y 0))
 
 ```

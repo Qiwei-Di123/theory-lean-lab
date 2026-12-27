@@ -1,13 +1,13 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "b236883",
-  "commit_date": "2026-12-27 16:43:34 +0000",
-  "generated_at": "2026-12-27 16:47 UTC",
+  "commit_sha": "d4621be",
+  "commit_date": "2026-12-27 17:45:59 +0000",
+  "generated_at": "2026-12-27 17:51 UTC",
   "integrity_passed": true,
-  "total_lean_files": 198,
-  "total_lines": 132755,
-  "total_theorems": 1304,
+  "total_lean_files": 199,
+  "total_lines": 134812,
+  "total_theorems": 1308,
   "total_lemmas": 452,
   "pillar_counts": {
     "C": 6,
@@ -15,9 +15,15 @@
     "A": 41,
     "O": 42,
     "D": 41,
-    "M": 41
+    "M": 42
   },
   "recent_modules": [
+    {
+      "id": "M42",
+      "title": "M42 (`M-8` | Level-2 Deepening toward `✅ SOLID`: Mean-Field / Wasserstein Gradient Flow): — Entropic Optimal Transport & Sinkhorn Duality, 1D Gaussian `W₂` Displacement Convexity &",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/M42EntropicOTJKOLSIAndGronwall.lean"
+    },
     {
       "id": "O42",
       "title": "O42 (`O-7` | Level-2 Deepening toward `SOLID`: Second-Order, Natural Gradient, K-FAC & Spectral — Preconditioning): — Empirical K-FAC Kronecker-Expectation Error & Van Loan–Pitsian",
@@ -71,26 +77,20 @@
       "title": "D39 (`D-7` | Level-2 Frontier: Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts): — Spurious-Shortcut ERM vs. Group-DRO Minimax Optimality, Covariate/Label-",
       "theorems": 5,
       "file": "TheoryLab/NNSubRiemannian/D39DistributionShiftDROAndCalibration.lean"
-    },
-    {
-      "id": "O40",
-      "title": "O40 (`O-9` | Level-2 Frontier: Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization): — Strict-Saddle Perturbed-GD Escape, Local-SGD / DiLoCo Client-Drift Tradeoff, — ",
-      "theorems": 6,
-      "file": "TheoryLab/NNSubRiemannian/O40SaddleEscapeDiLoCoAndAsyncSGD.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 78.1,
-      "est_tokens": 22366
+      "size_kb": 84.8,
+      "est_tokens": 24146
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 47.3,
-      "est_tokens": 12806
+      "size_kb": 50.5,
+      "est_tokens": 13641
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -113,8 +113,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 235.7,
-      "est_tokens": 64143
+      "size_kb": 247.7,
+      "est_tokens": 67341
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1103.5,
-      "est_tokens": 300903
+      "size_kb": 1115.5,
+      "est_tokens": 304101
     }
   }
 }
