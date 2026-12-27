@@ -151,3 +151,4 @@ import TheoryLab.NNSubRiemannian.O29MuonLabelSmoothSwiGLUAndConcat
 import TheoryLab.NNSubRiemannian.D28MuonLSKLExpAndSwiGLURate
 import TheoryLab.NNSubRiemannian.M29QuintLogSwiGLUAndUnified
 import TheoryLab.NNSubRiemannian.A29ZLossCEGradAndGQAStack
+import TheoryLab.NNSubRiemannian.O30MuonZLossShiftAndGQAStack

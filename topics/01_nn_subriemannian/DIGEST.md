@@ -4520,3 +4520,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（开启第 21 轮，共 148 个 Lean 文件！注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · O30 验真卡片：【跨支柱 `O29 × A29 × E08` · 深化 `O-1..O-5` · 第 30 个 `O` 里程碑、第 149 个 Lean 文件！】`Muon` 训练下的 `Z-Loss` 正则化 `CE` 梯度/漂移、一步精确中心化与五球矩形 `GQA + SwiGLU` 完整栈
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3149/3149` jobs [O30 单文件 `18s`]，`check_integrity.py` **149** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O30MuonZLossShiftAndGQAStack.lean`
+
+### 一句话白话
+**达成第 30 个 `O` 模块里程碑！把 `PaLM/OLMo` 的 `Z-Loss` 和 `Llama-3` 的 `GQA` 全面接入 `Muon` 谱范数吸收球：**
+1. **`Muon` `Z-Loss` 正则化 `CE` 精确梯度与无 `√d` 漂移上界（`A29 × O29`）**：任意矩形 `W_lm ∈ ℝ^{V × d}` 在 `1/λ_lm` 球内时，逐坐标 logit 硬顶 **`|z_t(j)| ≤ R_h / λ_lm`**（完全无 `√d` 因子！），锁死 **`|lse z_t| ≤ log V + R_h / λ_lm`**、**`zLoss ≤ α_z (log V + R_h / λ_lm)²`** 以及组合目标 `CE + zLoss` 的词表无关 `ℓ₁` 梯度界 **`≤ 2 + 2 α_z |lse z_t|`**！
+2. **`Z-Loss` 平移中心化精确收缩与一步归零（`A29`）**：对全局平移参数 `c` 做步长 `η` 梯度下降时，**`lse(z + c_{t+1}) = (1 - 2 η α_z) lse(z + c_t)`**、**`zLoss_t = (1 - 2 η α_z)^{2t} zLoss_0`**，且取 **`η = 1 / (2 α_z)`** 时**一步精确归零**！
+3. **`Muon` 矩形五球 `GQA + SwiGLU` 完整因果栈（`A29 × O29 × E08`）**：共享价值矩阵 `W_V_kv` 仅按 `Fin H_kv` 索引（真省参数 **`H_kv / H`**！），全部 5 类矩形权重保持吸收球不变量，对任意 `t ∈ ℕ` 与深度 `L ≥ 1` 锁死 **`‖h_L(t, i)‖ ≤ ‖h₀ i‖ + √H / (λ_o λ_v) + 1 / (λ_d λ_g λ_u)`** 且未来 Token 零泄漏！
+
+### 成立前提（与审阅注记）
+- 全部 3 条主定理与 3 组量化见证严格对齐、完全矩形无方阵缩水。评定为 **`MATCHES`**。
+
+### 极简具体例子（`muon_zloss_gqa_o30_witness`）
+- **`Muon` `Z-Loss` 输出头（`V = 4, d = 2, α_z = 1/4, λ_lm = 1/2, R_h = 1/2`）**：全时 **`|lse z_t| ≤ log 4 + 1`**、**`‖∇ (CE + zLoss)‖₁ ≤ 2 + (log 4 + 1)/2`**！
+- **一步中心化（`V = 4, α_z = 1/4, η = 2, z = (2,2,2,2)`）**：第 1 步后 **`zLoss = 0`**！
+- **4 查询头 / 2 KV 头 4 层真实矩形 `GQA + SwiGLU`（`d = 2, d_v = 2, d_ff = 3, λ_o = λ_v = λ_g = λ_u = 1, λ_d = 1/2`）**：KV 参数比精确 **`= 1/2`**，全时 **`‖h_4(t, i)‖ ≤ ‖h₀ i‖ + 4`**，且篡改未来 Token `2` 后 Token `0` 逐比特不变！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O30MuonZLossShiftAndGQAStack.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_zloss_ce_grad_and_drift`、`zloss_shift_centering_gd_step`、`muon_gqa_concat_swiglu_stack_bound`、`muon_zloss_gqa_o30_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（第 30 个 `O` 里程碑、第 149 个 Lean 文件！零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
