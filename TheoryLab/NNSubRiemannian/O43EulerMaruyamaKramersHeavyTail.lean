@@ -294,6 +294,7 @@ theorem euler_maruyama_ou_exact_moments_and_bias
       have hpow : Tendsto (fun k : ℕ => ((1 - η * lam) ^ 2) ^ k) atTop (𝓝 0) :=
         tendsto_geom_zero_of_lt_one hr0 hr1
       have hlim := (hpow.mul_const (w0 - vInfEM lam σ η)).const_add (vInfEM lam σ η)
+      simp only [zero_mul, add_zero] at hlim
       exact hlim.congr fun k => (emVar_closed_form hlam_ne h2 k).symm
   · intro η hη heq
     have hval : ∀ k, emVar lam σ η v0 k = v0 + (k : ℝ) * (η * σ ^ 2) := by
@@ -405,7 +406,8 @@ theorem euler_maruyama_ou_exact_moments_and_bias
       exact div_le_self hprod_pos.le h2_ge1
     have hdiff_le : vInfEM lam σ η - vGibbs lam σ ≤ (σ ^ 2 / 2) * η := by
       have hdiff : vInfEM lam σ η - vGibbs lam σ = σ ^ 2 * η / (2 * (2 - η * lam)) := by
-        unfold vInfEM vGibbs; have h2' : 2 - lam * η ≠ 0 := by linarith; field_simp [hlam_ne, h2_pos.ne', h2']; ring
+        unfold vInfEM vGibbs; have h2' : 2 - lam * η ≠ 0 := by linarith
+        field_simp [hlam_ne, h2_pos.ne', h2']; ring
       rw [hdiff]
       have hden : 2 ≤ 2 * (2 - η * lam) := by linarith
       calc σ ^ 2 * η / (2 * (2 - η * lam)) ≤ σ ^ 2 * η / 2 :=
@@ -449,7 +451,8 @@ theorem euler_maruyama_ou_exact_moments_and_bias
         rw [emVar_closed_form hlam_ne h2_pos.ne' k]; unfold ouVar; ring
       have hdiff_nn : 0 ≤ vInfEM lam σ η - vGibbs lam σ := by
         have hdiff : vInfEM lam σ η - vGibbs lam σ = σ ^ 2 * η / (2 * (2 - η * lam)) := by
-          unfold vInfEM vGibbs; have h2' : 2 - lam * η ≠ 0 := by linarith; field_simp [hlam_ne, h2_pos.ne', h2']; ring
+          unfold vInfEM vGibbs; have h2' : 2 - lam * η ≠ 0 := by linarith
+        field_simp [hlam_ne, h2_pos.ne', h2']; ring
         rw [hdiff]; positivity
       have hr2k_le1 : ((1 - η * lam) ^ 2) ^ k ≤ 1 :=
         pow_le_one₀ hr2_nn (by nlinarith)
@@ -563,7 +566,7 @@ private lemma arrhenius_sum_lb {Φ : ℝ} (hΦ0 : 0 < Φ) (hΦ1 : Φ ≤ 1) :
       ← Finset.sum_mul]
     have hs : ∑ t ∈ Finset.range K, (t : ℝ) = (K : ℝ) * ((K : ℝ) - 1) / 2 := by
       linarith [sum_range_cast_two K]
-    rw [hs]
+    rw [hs]; ring
   rw [hsum, div_le_iff₀ (by positivity)]
   set u := (K : ℝ) * Φ
   set δ := 1 - u
@@ -629,10 +632,10 @@ theorem kramers_double_well_gibbs_and_detailed_balance
     have h1 : HasDerivAt (fun u : ℝ => u ^ 2 - 1) (2 * x) x := by
       simpa using (hasDerivAt_pow 2 x).sub_const 1
     have h2 := (h1.pow 2).div_const 4
-    convert h2 using 1
+    convert h2 using 1; ring
   · intro x
     have h := (hasDerivAt_pow 3 x).sub (hasDerivAt_id x)
-    convert h using 1; ring
+    convert h using 1
   · intro x
     constructor
     · intro h
@@ -800,8 +803,11 @@ theorem kramers_double_well_gibbs_and_detailed_balance
       have hΦ_ub : conductance π P S ≤ Qcross * Real.exp (-(Eb - Emin) / T) := by
         have hden_pos : 0 < Real.exp (-Emin / T) / Z := div_pos (Real.exp_pos _) hZ_pos
         calc cutFlux π P S / setMass π S
-            ≤ ((Real.exp (-Eb / T) / Z) * Qcross) / (Real.exp (-Emin / T) / Z) :=
-              div_le_div (by positivity) hflux_ub hden_pos hmass_lb
+            ≤ ((Real.exp (-Eb / T) / Z) * Qcross) / (Real.exp (-Emin / T) / Z) := by
+              rw [div_le_div_iff₀ hmass_pos hden_pos]
+              have h1 := mul_le_mul_of_nonneg_right hflux_ub hden_pos.le
+              have h2 := mul_le_mul_of_nonneg_left hmass_lb (by positivity : 0 ≤ (Real.exp (-Eb / T) / Z) * Qcross)
+              linarith
           _ = Qcross * (Real.exp (-Eb / T) / Real.exp (-Emin / T)) := by
               field_simp [hZ_pos.ne', (Real.exp_pos _).ne']
           _ = Qcross * Real.exp (-(Eb - Emin) / T) := by
@@ -858,6 +864,7 @@ theorem kramers_double_well_gibbs_and_detailed_balance
           have hpart : ∑ y ∈ S, P x y + ∑ y ∈ Sᶜ, P x y = 1 := by
             rw [Finset.sum_add_sum_compl]; exact hP_row x
           rw [← Finset.mul_sum]
+          have hmul := congrArg (killedWalk π P S t x * ·) hpart
           linarith
         rw [hsub]
         calc ∑ x ∈ S, ∑ y ∈ Sᶜ, killedWalk π P S t x * P x y
@@ -867,7 +874,7 @@ theorem kramers_double_well_gibbs_and_detailed_balance
           _ = conductance π P S := by
               unfold conductance cutFlux
               simp only [div_mul_eq_mul_div, ← Finset.sum_div]
-      have hstay_lb : ∀ t, 1 - (t : ℝ) * conductance π P S ≤ stayProb π P S t := by
+      have hstay_lb : ∀ t : ℕ, 1 - (t : ℝ) * conductance π P S ≤ stayProb π P S t := by
         intro t
         induction t with
         | zero => simp [hstay0]
@@ -887,7 +894,6 @@ theorem kramers_double_well_gibbs_and_detailed_balance
           field_simp [(Real.exp_pos _).ne']
         linarith
       · intro hΦ_pos hQc
-        dsimp only
         have h1 := arrhenius_sum_lb hΦ_pos hΦ_le1
         have h2 : ∑ t ∈ Finset.range (Nat.floor (conductance π P S)⁻¹),
             (1 - (t : ℝ) * conductance π P S) ≤
@@ -975,7 +981,7 @@ private lemma paretoTruncMom_eq {α q R : ℝ} (hR : 1 ≤ R) :
       have h := ((hasDerivAt_id x).rpow_const (p := q - α) (Or.inl hx_pos.ne')).const_mul
         (α / (q - α))
       convert h using 1
-      field_simp [hne]; dsimp only [id]; ring
+      field_simp [hne]; dsimp only [id]
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hF (hcont.intervalIntegrable)]
     rw [Real.one_rpow]
     field_simp [hne, hne']; ring
@@ -1203,7 +1209,7 @@ theorem heavy_tail_clipping_bias_variance_stabilization
       have hCC : C * C ^ (-α) = C ^ (1 - α) := by
         calc C * C ^ (-α) = C ^ (1 : ℝ) * C ^ (-α) := by rw [Real.rpow_one]
           _ = C ^ (1 + -α) := (Real.rpow_add hC_pos _ _).symm
-          _ = C ^ (1 - α) := by congr 1; ring
+          _ = C ^ (1 - α) := by congr 1
       rw [hpow1, hCC]; unfold paretoClipMean
       field_simp [hα1_pos.ne']; ring
     have hclip_m2 : ∀ C : ℝ, 1 ≤ C →
@@ -1213,7 +1219,7 @@ theorem heavy_tail_clipping_bias_variance_stabilization
       have hCC : C ^ 2 * C ^ (-α) = C ^ (2 - α) := by
         calc C ^ 2 * C ^ (-α) = C ^ ((2 : ℕ) : ℝ) * C ^ (-α) := by rw [Real.rpow_natCast]
           _ = C ^ (((2 : ℕ) : ℝ) + -α) := (Real.rpow_add hC_pos _ _).symm
-          _ = C ^ (2 - α) := by congr 1; norm_num; ring
+          _ = C ^ (2 - α) := by congr 1; norm_num
       have hpow2 : (∫ x in (1 : ℝ)..C, x ^ 2 * paretoPdf α x) = paretoTruncMom α 2 C := by
         unfold paretoTruncMom
         refine intervalIntegral.integral_congr fun x _ => by
@@ -1259,13 +1265,13 @@ theorem heavy_tail_clipping_bias_variance_stabilization
       · subst h2
         simp only [↓reduceIte, show (1 : ℝ) - 2 = -1 by norm_num, Real.rpow_neg_one]
         have h := ((Real.hasDerivAt_log hC.ne').const_mul 2).add_const 1
-        convert h using 1; ring
+        convert h using 1
       · simp only [h2, ↓reduceIte]
         have hne : 2 - α ≠ 0 := sub_ne_zero.mpr (Ne.symm h2)
         have h := ((((hasDerivAt_id C).rpow_const (p := 2 - α) (Or.inl hC.ne')).const_mul 2).sub_const α).div_const (2 - α)
         convert h using 1
         rw [show (2 : ℝ) - α - 1 = 1 - α by ring]
-        field_simp [hne]; ring
+        dsimp only [id]; field_simp [hne]; ring
     have hderiv_m1 : ∀ C : ℝ, 0 < C →
         HasDerivAt (paretoClipMean α) (C ^ (-α)) C := by
       intro C hC
@@ -1273,7 +1279,7 @@ theorem heavy_tail_clipping_bias_variance_stabilization
       have h := (((hasDerivAt_id C).rpow_const (p := 1 - α) (Or.inl hC.ne')).const_sub α).div_const (α - 1)
       convert h using 1
       rw [show (1 : ℝ) - α - 1 = -α by ring]
-      field_simp [hα1_pos.ne']; ring
+      dsimp only [id]; field_simp [hα1_pos.ne']; ring
     refine ⟨?_, ?_, ?_⟩
     · intro C hC
       have hC_pos : 0 < C := lt_of_lt_of_le zero_lt_one hC
@@ -1330,7 +1336,7 @@ theorem heavy_tail_clipping_bias_variance_stabilization
           have h := ((hasDerivAt_id C).rpow_const (p := 1 - α) (Or.inl hC.ne')).div_const (α - 1)
           convert h using 1
           rw [show (1 : ℝ) - α - 1 = -α by ring]
-          field_simp [hα1_pos.ne']; ring
+          dsimp only [id]; field_simp [hα1_pos.ne']; ring
         have h := (hb_d.pow 2).add ((hderiv_m2 C hC).div_const N)
         convert h using 1
         unfold paretoBias
@@ -1344,7 +1350,7 @@ theorem heavy_tail_clipping_bias_variance_stabilization
           have : (C ^ (1 - α) / (α - 1)) * -C ^ (-α) = -(C ^ (1 - α) * C ^ (-α)) / (α - 1) := by
             ring
           rw [mul_assoc, this, hp1]; ring
-        rw [hcalc]
+        rw [show ((2 - 1 : ℕ)) = 1 from rfl, Nat.cast_ofNat, hcalc]
         field_simp [hα1_pos.ne', hN_pos.ne']
         rw [show C ^ (1 - 2 * α) * C ^ α = C ^ (1 - α) from hp2]
         ring
@@ -1361,6 +1367,7 @@ theorem heavy_tail_clipping_bias_variance_stabilization
       · intro C _
         unfold paretoClipM2
         simp only [hα2.ne, ↓reduceIte]
+        rw [div_mul_eq_mul_div]
         exact div_le_div_of_nonneg_right (by linarith) h2α_pos.le
       · exact unique_min_of_deriv_sign hCstar_gt1.le hderiv_proxy
           (fun x hx hlt => by
@@ -1555,7 +1562,9 @@ theorem sde_kramers_heavytail_o43_witness :
     linarith
   · have hscale := ((hpar.2.2.2.2.2.2.2.2.2.2 (by norm_num)).2.2 (by norm_num) 1 (by norm_num)).2.2.2.2.1
       8 (by norm_num)
-    simpa [h8_two_thirds] using hscale
+    have h8_23 : (8 : ℝ) ^ (2 / 3 : ℝ) = 4 := by
+      rw [show (2 / 3 : ℝ) = (1 : ℝ) / (3 / 2 : ℝ) by norm_num]; exact h8_two_thirds
+    simpa [h8_23] using hscale
 
 end
 
