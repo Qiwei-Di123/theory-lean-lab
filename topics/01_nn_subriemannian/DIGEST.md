@@ -6011,3 +6011,33 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1769` 条声明（`53943` 常量）及 `D42` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述轨迹前提与静态范数交叉范围，并修正见证 `y = [0,1,0,2] → [0,1,0,3]`！**第 201 个 Lean 文件，下一步轮换至 `O43` [`O-6` Euler–Maruyama OU 方差偏差、双势阱 Kramers/Metropolis 细致平衡势垒与重尾梯度裁剪]！**）。
 ---
+
+## 2026-12-27 · O43 验真卡片：【Level-2 深化 `O-6` · **第 202 个 Lean 文件！**】Euler–Maruyama OU 方差偏差与 `O(η)` 弱误差、双势阱 Kramers/Metropolis 细致平衡与 Arrhenius 逃逸下界、重尾 Pareto 梯度裁剪稳定化
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理，0 `sorry`、0 错误、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52159422775` / `commit 44bcde5`，`3331/3331` jobs，`O43` 编译 **`24s`**，`TheoryLab` **`2.4s`**，`check_integrity.py` **202** 文件通过，全部 `1773` 条声明（`54001` 常量）核验干净，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O43EulerMaruyamaKramersHeavyTail.lean`
+
+### 一句话白话
+**继 `O39` 之后全面深化 `O-6`（SDE / Fokker–Planck 与离散随机动力学），把三大核心机制全部锁死在 Lean 4 内核里：**
+1. **Euler–Maruyama 离散 OU 偏差与有限时间 `O(η)` 弱误差（`euler_maruyama_ou_exact_moments_and_bias`）**：离散步 `v_{k+1} = (1 - η λ)² v_k + η σ²` 稳定收敛**当且仅当 `η λ < 2`**，稳态方差 **`v_∞ = σ² / (λ (2 - η λ))`** 总比连续 Gibbs 方差 `σ² / (2λ)` 偏大，相对偏差精确等于 **`η λ / (2 - η λ)`**（`η → 0⁺` 归零，`η λ = 1` 精确翻倍，`η λ → 2⁻` 爆到 `+∞`，`η λ = 2` 线性发散、`> 2` 指数发散）；且在 `0 < η λ ≤ 1` 下对**任意步数 `k : ℕ`** 都有一致的 `O(η)` 有限时间均值与方差弱误差界！
+2. **双势阱 Kramers / Metropolis–Hastings 细致平衡与 Arrhenius 势垒逃逸下界（`kramers_double_well_gibbs_and_detailed_balance`）**：锁死 1D 双势阱 `V(x) = (x² - 1)²/4`（极小点 `±1` 处 `V = 0, V'' = 2`，鞍点 `0` 处 `V = 1/4, V'' = -1`，Gibbs 概率比精确等于 `exp(1/(4T))`）；对**任意有限状态、任意（不必对称的！）提议矩阵 `Q`** 证明 Metropolis–Hastings 满足非负、行和 `1`、细致平衡 **`π(x) P(x, y) = π(y) P(y, x)`** 与平稳分布不变性；进而用瓶颈电导率 `Φ(S) ≤ Q_cross · exp(-ΔV / T)` 与准平稳次马尔可夫游走证明**逃逸概率 `1 - p_stay(t) ≤ t · Φ(S)`** 与**截断期望逃逸时间 `≥ exp(ΔV / T) / (2 Q_cross)`**（指数级势垒等待时间！）。
+3. **重尾梯度裁剪稳定化与最优批量缩放律（`heavy_tail_clipping_bias_variance_stabilization`）**：先对任意有限支撑离散分布证明裁剪 `scalarClip C₀` 必有 `Var ≤ C₀²` 且偏差 `≤ 𝔼[|g|·1_{|g|>C₀}]`；再用微积分基本定理（`[1, R]` 上 `R → ∞`）锁死连续 Pareto(`α`) 分布的精确 `q` 阶矩（`q = α` 处精确 `α log R`），证明**有限矩当且仅当 `q < α`**，`1 < α ≤ 2` 时均值有限但方差炸到 `+∞`！裁剪后方差立刻有限（`≤ C²` 且紧界 `O(C^{2-α})`），偏差 `C^{1-α}/(α-1) ≤ 𝔼[X·1_{X>C}]`；`N = 1` 真实均方误差唯一最优阈值恰为均值 **`C = μ = α/(α-1)`**，`N` 样本批代理误差 `bias² + M2_C / N` 的唯一全局最优阈值满足精确缩放律 **`C*(N) = (N / (α - 1))^{1/α} ∝ N^{1/α}`**！
+
+### 成立前提（与透明边界 / 诚实审阅）
+- **明确假设与诚实范围边界（评 `MINOR_DIFF`）**：
+  1. 定理 1 为 1D 标量 OU 离散化分析（多维非对易 Lyapunov 已在 `O39` 中完成）；
+  2. 定理 2 的 Arrhenius 逃逸下界针对**准平稳条件初始分布 `π|_S / π(S)`** 与**截断期望 `∑_{t < ⌊1/Φ⌋} p_stay(t)`**（带系数 `1 / (2 Q_cross)`；当 `Q_cross = 1/2` 时系数恰为 `1`），尚未涉及连续时间 Itô SDE 的 Eyring–Kramers 前置因子渐近式；
+  3. 定理 3 的 Pareto 矩与裁剪积分使用 `[1, R]` 上 `R → ∞` 极限（而非 `MeasureTheory.integral` 广义积分），`N`-批最优阈值针对 `bias² + M2_C / N` 代理目标（而 `N = 1` 针对精确 `𝔼[(X̂_C - μ)²]`）。
+
+### 极简具体例子（`sde_kramers_heavytail_o43_witness`）
+- **OU 偏差翻倍**：`λ = 2, σ = 2`（连续 Gibbs 方差 `1`）；`η = 1/2`（`η λ = 1`）时 `v_∞ = 2`（精确 **`2×`**，1 步直达！），`η = 1/4` 时 `v_∞ = 4/3`，`η = 1`（`η λ = 2`）发散至 `+∞`。
+- **双势阱与 3 态 Metropolis**：`T = 1/8` 时 `p(±1)/p(0) = e² > 7`；`E = ![0, 1/4, 0]`、`Q_cross = 1/2` 的 3 态链电导率精确为 `½ e⁻²`，Arrhenius 截断期望逃逸时间 **`> 7`**！
+- **Pareto `α = 3/2` 裁剪**：均值 `μ = 3`、方差 `+∞`；阈值 `C = 4` 时裁剪均值 `2`、偏差 `1 ≤ 3/2`、二阶矩 **`5 ≤ 16`**；单样本代理误差在 `C = 1` 为 `5`、`C = 4` 为 `6`，最优阈值 **`C*(1) = 2^{2/3}`** 严格 `< 5`，且 `N = 8` 时 **`C*(8) = 4 · C*(1)`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O43EulerMaruyamaKramersHeavyTail.lean` **4 条公开主定理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `euler_maruyama_ou_exact_moments_and_bias`、`kramers_double_well_gibbs_and_detailed_balance`、`heavy_tail_clipping_bias_variance_stabilization`、`sde_kramers_heavytail_o43_witness`。
+- **Kernel 公理核查**：CI 全库 `1773` 条声明（`54001` 常量）及 `O43` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 3 项范围边界，并在 OU 有限时间 `O(η)` 弱误差、非对称提议 Metropolis–Hastings、Arrhenius 准平稳逃逸下界及 Pareto `N^{1/α}` 裁剪缩放律上**严格强于**原声明！**第 202 个 Lean 文件，下一步轮换至 `M43` [`M-9` Condorcet 多数投票与分支推理树相变、UCB1/PUCT MCTS 遗憾界与 `d`-D 反向扩散分数误差 KL/`W₂` 收缩]！**）。
+---
+

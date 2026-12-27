@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "b8ad918",
-  "commit_date": "2026-12-27 18:45:23 +0000",
-  "generated_at": "2026-12-27 18:49 UTC",
+  "commit_sha": "44bcde5",
+  "commit_date": "2026-12-27 19:25:13 +0000",
+  "generated_at": "2026-12-27 19:28 UTC",
   "integrity_passed": true,
-  "total_lean_files": 201,
-  "total_lines": 137532,
-  "total_theorems": 1316,
+  "total_lean_files": 202,
+  "total_lines": 139107,
+  "total_theorems": 1320,
   "total_lemmas": 452,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 42,
-    "O": 42,
+    "O": 43,
     "D": 42,
     "M": 42
   },
   "recent_modules": [
+    {
+      "id": "O43",
+      "title": "O43 (`O-6` | Level-2 Deepening): Euler–Maruyama OU Variance Bias, Double-Well Kramers/Metropolis — Detailed-Balance Barrier Bounds & Heavy-Tailed Gradient Clipping Stabilization",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/O43EulerMaruyamaKramersHeavyTail.lean"
+    },
     {
       "id": "D42",
       "title": "D42 (`D-6` | Level-2 Deepening): Exact Infinite-Width ReLU `TV¹` Representer Theorem, Homogeneous ReLU Noether Balance & Positive-Cone Coupled Flow, and Single-Frequency `ℤ_p` Grok",
@@ -71,26 +77,20 @@
       "title": "D40 (`D-9` | Level-2 Deepening toward `SOLID`: Multi-Agent & Game-Theoretic Training Dynamics): — Exact Potential Games, Hedge/MWU Hoeffding Regret & Zero-Sum Minimax Convergence, ",
       "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/D40PotentialHedgeReplicatorAndOMWU.lean"
-    },
-    {
-      "id": "A40",
-      "title": "A40 (`A-7` | Level-2 Deepening toward `SOLID`: Generative Models & Continuous-Time Flows): — Exact Tweedie Formula, Hyvärinen Score-Matching Equivalence, Probability-Flow ODE Conti",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/A40ScoreMatchingTweedieAndPFODE.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 77.9,
-      "est_tokens": 22333
+      "size_kb": 81.2,
+      "est_tokens": 23286
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 49.1,
-      "est_tokens": 13276
+      "size_kb": 51.1,
+      "est_tokens": 13816
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,8 +101,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 217.5,
-      "est_tokens": 58901
+      "size_kb": 226.0,
+      "est_tokens": 61216
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1127.7,
-      "est_tokens": 307356
+      "size_kb": 1136.2,
+      "est_tokens": 309671
     }
   }
 }

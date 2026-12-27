@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b8ad918`, committed `2026-12-27 18:45:23 +0000`)
-- **Generated**: `2026-12-27 18:49 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 201 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `201` Lean files (`137,532` lines), **`1316`** public `theorem` declarations, **`452`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=42 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `44bcde5`, committed `2026-12-27 19:25:13 +0000`)
+- **Generated**: `2026-12-27 19:28 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 202 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `202` Lean files (`139,107` lines), **`1320`** public `theorem` declarations, **`452`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=43 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=2
 
 ---
-## All 201 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 202 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -8152,7 +8152,7 @@ theorem expressivity_a42_witness :
 
 ```
 
-## === Pillar `O` (42 modules) ===
+## === Pillar `O` (43 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -11812,6 +11812,161 @@ theorem kfac_newton_soap_o42_witness :
      dotProduct (Hinv1 *ᵥ ![1, 1]) (Hinv1 *ᵥ ![1, 1])) ∧
     (gradRot45.rank = 2 ∧ (signMat gradRot45).rank = 1 ∧
       rot45 * signMat (rot45ᵀ * gradRot45 * rot45) * rot45ᵀ = 1)
+
+```
+
+### `O43` — O43 (`O-6` | Level-2 Deepening): Euler–Maruyama OU Variance Bias, Double-Well Kramers/Metropolis — Detailed-Balance Barrier Bounds & Heavy-Tailed Gradient Clipping Stabilization
+*File*: `TheoryLab/NNSubRiemannian/O43EulerMaruyamaKramersHeavyTail.lean` (1575 lines | 4 theorems, 0 lemmas, 26 defs)
+
+```lean
+theorem euler_maruyama_ou_exact_moments_and_bias
+    {lam σ v0 m0 : ℝ} (hlam : 0 < lam) (hσ : 0 < σ) :
+    (∀ η, emMean lam η m0 0 = m0 ∧
+        ∀ k, emMean lam η m0 (k + 1) = (1 - η * lam) * emMean lam η m0 k) ∧
+    (∀ t, HasDerivAt (ouMean lam m0) (-lam * ouMean lam m0 t) t) ∧
+    (∀ t, HasDerivAt (ouVar lam σ v0) (-2 * lam * ouVar lam σ v0 t + σ ^ 2) t) ∧
+    (∀ η, η * lam ≠ 2 →
+        (1 - η * lam) ^ 2 * vInfEM lam σ η + η * σ ^ 2 = vInfEM lam σ η ∧
+        ∀ k, emVar lam σ η v0 k =
+          vInfEM lam σ η + ((1 - η * lam) ^ 2) ^ k * (v0 - vInfEM lam σ η)) ∧
+    (∀ η, 0 < η →
+        (|(1 - η * lam) ^ 2| < 1 ↔ η * lam < 2) ∧
+        ((∀ w0, Tendsto (emVar lam σ η w0) atTop (𝓝 (vInfEM lam σ η))) ↔ η * lam < 2)) ∧
+    (∀ η, 0 < η → η * lam = 2 →
+        (∀ k, emVar lam σ η v0 k = v0 + (k : ℝ) * (η * σ ^ 2)) ∧
+        Tendsto (emVar lam σ η v0) atTop atTop) ∧
+    (∀ η, 2 < η * lam → 0 ≤ v0 → Tendsto (emVar lam σ η v0) atTop atTop) ∧
+    (∀ η, 0 < η → η * lam < 2 →
+        vInfEM lam σ η - vGibbs lam σ = σ ^ 2 * η / (2 * (2 - η * lam)) ∧
+        0 < vInfEM lam σ η - vGibbs lam σ ∧
+        (vInfEM lam σ η - vGibbs lam σ) / vGibbs lam σ = emRelBias lam η ∧
+        (1 ≤ emRelBias lam η ↔ 1 ≤ η * lam)) ∧
+    Tendsto (emRelBias lam) (𝓝[>] 0) (𝓝 0) ∧
+    Tendsto (vInfEM lam σ) (𝓝[>] 0) (𝓝 (vGibbs lam σ)) ∧
+    Tendsto (emRelBias lam) (𝓝[<] (2 / lam)) atTop ∧
+    Tendsto (vInfEM lam σ) (𝓝[<] (2 / lam)) atTop ∧
+    (∀ η, 0 < η → η * lam ≤ 1 →
+        emRelBias lam η ≤ η * lam ∧
+        vInfEM lam σ η - vGibbs lam σ ≤ (σ ^ 2 / 2) * η ∧
+        ∀ k : ℕ,
+          |emMean lam η m0 k - ouMean lam m0 (k * η)| ≤
+            |m0| * (lam ^ 2 * (k * η) / 2) * η ∧
+          |emVar lam σ η v0 k - ouVar lam σ v0 (k * η)| ≤
+            (σ ^ 2 / 2 + |v0 - vGibbs lam σ| * lam ^ 2 * (k * η)) * η)
+
+theorem kramers_double_well_gibbs_and_detailed_balance
+    {n : ℕ} (hn : 0 < n) (E : Fin n → ℝ) (Q : Matrix (Fin n) (Fin n) ℝ)
+    (T : ℝ) (hT : 0 < T)
+    (hQ_nn : ∀ x y, 0 ≤ Q x y)
+    (hQ_row : ∀ x, ∑ y : Fin n, Q x y = 1)
+    (S : Finset (Fin n)) (x0 : Fin n) (hx0 : x0 ∈ S)
+    {Emin Eb : ℝ} (hEmin : E x0 ≤ Emin) :
+    (∀ x : ℝ, HasDerivAt doubleWell (x ^ 3 - x) x) ∧
+    (∀ x : ℝ, HasDerivAt (fun u : ℝ => u ^ 3 - u) (3 * x ^ 2 - 1) x) ∧
+    (∀ x : ℝ, x ^ 3 - x = 0 ↔ x = 0 ∨ x = 1 ∨ x = -1) ∧
+    (∀ x, 0 ≤ doubleWell x ∧ (doubleWell x = 0 ↔ x = 1 ∨ x = -1)) ∧
+    doubleWell 0 = 1 / 4 ∧
+    (3 * (1 : ℝ) ^ 2 - 1 = 2 ∧ 3 * (-1 : ℝ) ^ 2 - 1 = 2 ∧ 3 * (0 : ℝ) ^ 2 - 1 = -1) ∧
+    gibbsUnnorm doubleWell T 1 / gibbsUnnorm doubleWell T 0 = Real.exp (1 / (4 * T)) ∧
+    gibbsUnnorm doubleWell T (-1) / gibbsUnnorm doubleWell T 0 = Real.exp (1 / (4 * T)) ∧
+    (let π := boltzmannDist E T
+     let P := mhStep π Q
+     (∀ x, 0 < π x) ∧
+     ∑ x : Fin n, π x = 1 ∧
+     (∀ x y, 0 ≤ P x y) ∧
+     (∀ x, ∑ y : Fin n, P x y = 1) ∧
+     (∀ x y, π x * P x y = π y * P y x) ∧
+     (∀ y, ∑ x : Fin n, π x * P x y = π y) ∧
+     (∀ (hQ_sym : ∀ x y, Q x y = Q y x),
+       (∀ x y, x ≠ y → Q x y ≠ 0 →
+         P x y = Q x y * min 1 (Real.exp (-(E y - E x) / T))) ∧
+       (∀ (hBar : ∀ x ∈ S, ∀ y ∈ Sᶜ, 0 < Q x y → Eb ≤ max (E x) (E y)),
+         let Qcross := ∑ x ∈ S, ∑ y ∈ Sᶜ, Q x y
+         cutFlux π P S = cutFlux π P Sᶜ ∧
+         0 ≤ conductance π P S ∧
+         conductance π P S ≤ 1 ∧
+         conductance π P S ≤ Qcross * Real.exp (-(Eb - Emin) / T) ∧
+         stayProb π P S 0 = 1 ∧
+         (∀ t : ℕ, 1 - (t : ℝ) * conductance π P S ≤ stayProb π P S t) ∧
+         (∀ t η, η ≤ 1 - stayProb π P S t → 0 < Qcross →
+           η * Real.exp ((Eb - Emin) / T) / Qcross ≤ (t : ℝ)) ∧
+         (0 < conductance π P S → 0 < Qcross →
+           let K := Nat.floor (conductance π P S)⁻¹
+           Real.exp ((Eb - Emin) / T) / (2 * Qcross) ≤
+             ∑ t ∈ Finset.range K, stayProb π P S t))))
+
+theorem heavy_tail_clipping_bias_variance_stabilization
+    {n : ℕ} (p g : Fin n → ℝ) (hp_nn : ∀ i, 0 ≤ p i) (hp_sum : ∑ i : Fin n, p i = 1)
+    {C0 : ℝ} (hC0 : 0 ≤ C0)
+    {α : ℝ} (hα : 0 < α) :
+    (∀ x : ℝ, |scalarClip C0 x| ≤ min |x| C0 ∧
+        |scalarClip C0 x - x| ≤ if C0 < |x| then |x| else 0) ∧
+    (∑ i : Fin n, p i * (scalarClip C0 (g i)) ^ 2) -
+        (∑ i : Fin n, p i * scalarClip C0 (g i)) ^ 2 ≤ C0 ^ 2 ∧
+    |(∑ i : Fin n, p i * scalarClip C0 (g i)) - (∑ i : Fin n, p i * g i)| ≤
+        (∑ i : Fin n, if C0 < |g i| then p i * |g i| else 0) ∧
+    (∀ R : ℝ, 1 ≤ R → ∫ x in (1 : ℝ)..R, paretoPdf α x = 1 - R ^ (-α)) ∧
+    Tendsto (fun R : ℝ => ∫ x in (1 : ℝ)..R, paretoPdf α x) atTop (𝓝 1) ∧
+    (∀ q R : ℝ, 1 ≤ R →
+        paretoTruncMom α q R =
+          if q = α then α * Real.log R else (α / (α - q)) * (1 - R ^ (q - α))) ∧
+    (∀ q : ℝ, (∃ L : ℝ, Tendsto (paretoTruncMom α q) atTop (𝓝 L)) ↔ q < α) ∧
+    (∀ q : ℝ, q < α → Tendsto (paretoTruncMom α q) atTop (𝓝 (α / (α - q)))) ∧
+    (∀ q : ℝ, α ≤ q → Tendsto (paretoTruncMom α q) atTop atTop) ∧
+    (1 < α → α ≤ 2 →
+        Tendsto (paretoTruncMom α 1) atTop (𝓝 (paretoMean α)) ∧
+        Tendsto (fun R : ℝ => paretoTruncMom α 2 R - (paretoTruncMom α 1 R) ^ 2) atTop atTop) ∧
+    (1 < α →
+        (∀ C : ℝ, 1 ≤ C →
+          (∫ x in (1 : ℝ)..C, x * paretoPdf α x) + C * C ^ (-α) = paretoClipMean α C ∧
+          paretoMean α - paretoClipMean α C = paretoBias α C ∧
+          0 < paretoBias α C ∧
+          paretoBias α C ≤ paretoMean α * C ^ (1 - α) ∧
+          (∫ x in (1 : ℝ)..C, x ^ 2 * paretoPdf α x) + C ^ 2 * C ^ (-α) = paretoClipM2 α C ∧
+          paretoClipM2 α C ≤ C ^ 2 ∧
+          paretoClipM2 α C - (paretoClipMean α C) ^ 2 ≤ C ^ 2) ∧
+        (1 < paretoMean α ∧
+          ∀ C : ℝ, 1 ≤ C → C ≠ paretoMean α →
+            (paretoClipM2 α (paretoMean α) - 2 * paretoMean α * paretoClipMean α (paretoMean α) +
+              (paretoMean α) ^ 2) <
+            (paretoClipM2 α C - 2 * paretoMean α * paretoClipMean α C + (paretoMean α) ^ 2)) ∧
+        (α < 2 → ∀ N : ℝ, 1 ≤ N →
+          (∀ C : ℝ, 1 ≤ C → paretoClipM2 α C ≤ (2 / (2 - α)) * C ^ (2 - α)) ∧
+          (∀ C : ℝ, 0 < C →
+            HasDerivAt (paretoBatchMSEProxy α N)
+              (2 * C ^ (1 - 2 * α) * (C ^ α / N - 1 / (α - 1))) C) ∧
+          1 < paretoOptClip α N ∧
+          (∀ C : ℝ, 1 ≤ C → C ≠ paretoOptClip α N →
+            paretoBatchMSEProxy α N (paretoOptClip α N) < paretoBatchMSEProxy α N C) ∧
+          (∀ c : ℝ, 0 < c → paretoOptClip α (c * N) = c ^ (1 / α) * paretoOptClip α N) ∧
+          Tendsto (paretoBatchMSEProxy α N) atTop atTop))
+
+theorem sde_kramers_heavytail_o43_witness :
+    vGibbs 2 2 = 1 ∧
+    vInfEM 2 2 (1 / 2) = 2 ∧
+    emRelBias 2 (1 / 2) = 1 ∧
+    vInfEM 2 2 (1 / 4) = 4 / 3 ∧
+    emVar 2 2 (1 / 2) 0 1 = 2 ∧
+    Tendsto (emVar 2 2 1 0) atTop atTop ∧
+    gibbsUnnorm doubleWell (1 / 8) 1 / gibbsUnnorm doubleWell (1 / 8) 0 = Real.exp 2 ∧
+    (7 : ℝ) < Real.exp 2 ∧
+    (let E : Fin 3 → ℝ := ![0, 1 / 4, 0]
+     let Q : Matrix (Fin 3) (Fin 3) ℝ := ![![1 / 2, 1 / 2, 0], ![1 / 2, 0, 1 / 2], ![0, 1 / 2, 1 / 2]]
+     let π := boltzmannDist E (1 / 8)
+     let P := mhStep π Q
+     let S : Finset (Fin 3) := {0}
+     (∀ x y, π x * P x y = π y * P y x) ∧
+     (∀ y, ∑ x : Fin 3, π x * P x y = π y) ∧
+     conductance π P S = (1 / 2) * Real.exp (-2) ∧
+     (7 : ℝ) < ∑ t ∈ Finset.range (Nat.floor (conductance π P S)⁻¹), stayProb π P S t) ∧
+    paretoMean (3 / 2) = 3 ∧
+    paretoClipMean (3 / 2) 4 = 2 ∧
+    paretoBias (3 / 2) 4 = 1 ∧
+    paretoClipM2 (3 / 2) 4 = 5 ∧
+    paretoBatchMSEProxy (3 / 2) 1 1 = 5 ∧
+    paretoBatchMSEProxy (3 / 2) 1 4 = 6 ∧
+    paretoBatchMSEProxy (3 / 2) 1 (paretoOptClip (3 / 2) 1) < 5 ∧
+    paretoOptClip (3 / 2) 8 = 4 * paretoOptClip (3 / 2) 1
 
 ```
 

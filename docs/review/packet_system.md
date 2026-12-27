@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b8ad918`, committed `2026-12-27 18:45:23 +0000`)
-- **Generated**: `2026-12-27 18:49 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 201 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `201` Lean files (`137,532` lines), **`1316`** public `theorem` declarations, **`452`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=42 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `44bcde5`, committed `2026-12-27 19:25:13 +0000`)
+- **Generated**: `2026-12-27 19:28 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 202 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `202` Lean files (`139,107` lines), **`1320`** public `theorem` declarations, **`452`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=43 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -146,7 +146,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`A-7`** | `A` | Generative Model & Continuous-Time Flow Architectures | 🟡 PROTOTYPE | `A36, A40` — exact CFM Pythagorean unbiasedness & gradient identity, Benamou-Brenier straight-line uniqueness in any complete real inner product space `E`, 1-step Reflow double-deficit contraction, `L¹` vs `L²` separation; AND `A40` exact finite-GMM Tweedie posterior-mean formula (1D & arbitrary-`d` coordinatewise) + 1D velocity–score bridge, pointwise ESM/DSM Pythagorean equivalence (`J_DSM = J_ESM + gmmCondScoreVar`, unique minimizer `gmmScore`), 1D Hyvärinen integration-by-parts on `[a, b]` with `R → ∞` boundary vanishing, exact 1D PF-ODE continuity PDE `∂_t p_t + ∂_x (v_t p_t) = 0` for arbitrary differentiable `(α, σ)`, constant-`β` VP-SDE Fokker–Planck PDE equivalence, `snrFlowTime α σ = α/(α+σ)` reparametrization, & exact `tanh` 2-mode mixture witness. Gap: `d`-D improper `ℝ^d` Hyvärinen divergence & PF-ODE PDE, time-varying `β(t)`, stochastic reverse-SDE discretization KL/W₂ error bounds, & non-smooth crossing ODE construction. |
 | **`A-8`** | `A` | Equivariant, Geometric, Graph & Multimodal Architectures | 🟡 PROTOTYPE | `A38, A41` — exact DeepSets `S_n`-equivariance iff (`W = a I + b 1 1ᵀ`, `n² → 2` parameters, all `n ≥ 2`), finite-group Reynolds averaging projection & composition closure, doubly-stochastic GNN exponential consensus & Dirichlet-energy oversmoothing, 1-WL `C₆` vs `K₃ ⊔ K₃` depth-`L` impossibility vs `tr(A³) = 0` vs `12`, & CLIP normal-cone modality-gap shift invariance; AND `A41` exact `SO(2)` conformal `iff` (`4 → 2`, `J2` suffices), `SO(3)` Schur's lemma (`9 → 1`), `SO(3)` cross/triple-product equivariance vs `O(3)` parity-flip failure (`P = -I₃`), `APPNP` residual-teleport fixed point / `(1 - α)^(2t)` convergence / `K_n` Dirichlet floor `≥ α² E_Dir`, 1-step `2-WL` edge-level `C₆` (`0`) vs `K₃ ⊔ K₃` (`1`) separation, symmetric two-way `CLIP` modality-gap invariance (arbitrary `⟪Δ_I, Δ_T⟫ = c`), & `O(d)` orthogonal Procrustes polar optimality (unique when `S` SPD). Gap: general continuous `SE(3)`/`SO(3)` spherical harmonics irreps, higher-order `k`-WL (`k ≥ 3`), & nonlinear graph attention dynamics. |
 | **`A-9`** | `A` | Test-Time Compute, Looped / Universal Transformers & Adaptive Depth | 🟡 PROTOTYPE | `A39` — general complete-normed-space DEQ Banach fixed point, geometric convergence & sharp observable residual certificate `‖z-z*‖ ≤ ‖f z - z‖/(1-L)`, exact Neumann telescoping / `L^K/(1-L)` truncation, `HasFDerivAt` implicit differentiation `(1-J) dz* = b` & `O(1)`-memory adjoint fixed point, weight-tied SPD looped linear solver (`ρ* = (κ-1)/(κ+1)`) & 1-layer Chebyshev degree-`2^t` amplification, constant-width-4 ReLU CoT scratchpad exact `d`-bit parity vs affine `L² ≥ 1` (`d ≥ 2`), `WithTop ℝ` Bellman-Ford `t`-hop optimality / pigeonhole `n-1` stabilization / chain impossibility, and ACT early-exit savings & residual stopping guarantee. Gap: IFT existence of `z*(θ)` without assuming curve differentiability, multi-head looped attention dynamics, and stochastic/learned ACT halting policies. |
-| **`O-6`** | `O` | SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics | 🟡 PROTOTYPE | `O39` — exact arbitrary-`n` non-commuting discrete-SGD Lyapunov solution `η Σ̃_{ij}/(λ_i+λ_j-η λ_i λ_j)`, uniqueness, PSD/SPD preservation, geometric convergence, basis-free spectral wrapper, `HasDerivAt` stationary Fokker-Planck PDE `iff`, skew Ao/Onsager probability current & detailed-balance `iff` (`H Σ = Σ H`), isotropic vs Fisher (`Σ = c H`) vs finite-step non-Gibbs equipartition breaking (`(2-η λ_i)/(2-η λ_j)`), and linear scaling rule `η(B)=κ B` breakdown (`B_crit = 2/(κ λ_max)`). Gap: Itô stochastic calculus, non-convex Kramers barrier escape, heavy-tailed/non-Gaussian invariant measures. |
+| **`O-6`** | `O` | SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics | 🟡 PROTOTYPE | `O39, O43` — exact arbitrary-`n` non-commuting discrete-SGD Lyapunov solution `η Σ̃_{ij}/(λ_i+λ_j-η λ_i λ_j)`, uniqueness, PSD/SPD preservation, geometric convergence, basis-free spectral wrapper, `HasDerivAt` stationary Fokker-Planck PDE `iff`, skew Ao/Onsager probability current & detailed-balance `iff` (`H Σ = Σ H`), isotropic vs Fisher (`Σ = c H`) vs finite-step non-Gibbs equipartition breaking (`(2-η λ_i)/(2-η λ_j)`), and linear scaling rule `η(B)=κ B` breakdown (`B_crit = 2/(κ λ_max)`); AND `O43` (202nd file!) Euler–Maruyama OU stability `iff` (`η λ < 2`), exact bias `η λ/(2-η λ)`, boundary/supercritical divergence, uniform finite-time `O(η)` mean/var weak error, 1D double-well Gibbs ratio, general non-symmetric Metropolis–Hastings detailed balance & stationarity, Arrhenius bottleneck conductance `Φ(S) ≤ Qcross e^{-ΔV/T}` & quasi-stationary truncated expected escape `≥ e^{ΔV/T}/(2 Qcross)`, discrete & continuous Pareto(`α`) fractional-moment separation (`iff q < α`), infinite-variance `1 < α ≤ 2`, clipped variance/bias bounds, unique `N = 1` MSE minimizer `C = μ`, and `N`-batch optimal clipping scaling `C*(N) = (N/(α-1))^{1/α}`. Gap: Itô stochastic calculus, continuous-time Eyring–Kramers prefactor asymptotics, and non-Gaussian multi-dim invariant measures. |
 | **`O-7`** | `O` | Second-Order, Natural Gradient, K-FAC & Spectral Preconditioning | 🟡 PROTOTYPE | `O38, O42` — exact Fisher-Rao pullback SPD & inverse `J⁻¹ Gθ⁻¹ J⁻ᵀ`, contravariant natural-gradient transform & pushforward reparametrization invariance, exact 1-step `G`-quadratic solve, Gauss-Newton vs. full-Hessian decomposition & PSD gap (`r = 0` exactness, non-convex saddle witness), & exact K-FAC Kronecker inverse `(A ⊗ₖ B)⁻¹ = A⁻¹ ⊗ₖ B⁻¹`; AND `O42` empirical K-FAC independence vanishing + exact trace-covariance `Cov_p(‖a‖², ‖g‖²)` + Van Loan–Pitsianis rearrangement Frobenius isometry + optimal scalar scaling Pythagorean drop, affine-invariant Newton decrement + 1D MVT Hessian-Lipschitz remainder + normed-space quadratic/doubly-exponential convergence + Levenberg–Marquardt `(H + γ I)⁻¹ g` interpolator, and thin/full SVD Shampoo–Muon polar equivalence + SOAP eigenbasis invariances + `45°`-rotated `signMat` rank collapse (`2 → 1, κ = ∞`) vs `Shampoo`/`SOAP` exact `I₂` (`rank = 2, κ = 1`). Gap: general `d`-D `C²` Taylor remainder via Bochner integrals, multi-step empirical K-FAC curvature drift, and dynamic EMA Shampoo/SOAP trajectories. |
 | **`O-8`** | `O` | RL, Post-Training & Preference Optimization Geometry | 🟡 PROTOTYPE | `O37, O41` — exact finite-horizon & discounted Performance-Difference Lemma, exact symmetric-KL mirror policy ascent (`KL+KL = η ΔJ`), Donsker-Varadhan optimality, & exact Goodhart reward-hacking covariance/collapse dichotomy (`β = 40` vs `1/2` vs `0⁺`); AND `O41` exact off-policy IS `χ²` variance, Kish `ESS`, `H`-step product-policy exponential blowup `(1 + χ²)^H`, `2 TV² ≤ χ²` & `KL ≤ log(1+χ²) ≤ χ²`, PPO clipped surrogate 3-regime `HasDerivAt` slope geometry & ratio-ball trust region (`TV ≤ ε/2, χ² ≤ ε², KL ≤ ε²`), exact Schulman/TRPO discounted occupancy-shift bound `‖d_{π'}-d_π‖₁ ≤ 2 γ δ/(1-γ)` & `J_diff - L_surr ≥ -2 M γ δ/(1-γ)²`, arbitrary inner-product-space optimal REINFORCE baseline Pythagorean identity (`b* = 𝔼[R ‖g‖²]/𝔼[‖g‖²]`), and `K ≥ 2` RLOO unbiasedness vs `(K-1)/K` batch-mean shrinkage bias. Gap: continuous-action policy gradient, multi-step stochastic PPO convergence trajectories, and `MeasureTheory` product-space RLOO variance bounds. |
 | **`O-9`** | `O` | Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization | 🟡 PROTOTYPE | `O40` — orthogonal-eigenbasis strict-saddle trap vs PGD minimal-time exponential escape `T = ⌈log(R/r)/log(1+ηγ)⌉₊` & unconditional loss drop, inner-product-space DiLoCo/Local-SGD exact client-drift `D_H = (1-(1-ηλ)^H)² ζ²` + Pythagorean global-loss penalty + 1-sync `α*`, complete Async-SGD staleness `iff` stability shrinkage (`2 → 1 → (√5-1)/2`, exact period-6 & minimal period-10 boundary cycles, exponential blowup), and non-convex quartic double-well saddle bonus. Gap: general Hessian-Lipschitz non-convex saddle escape with isotropic noise, heterogeneous non-scalar Hessian Local-SGD bias, and stochastic gradient noise with random delays. |
@@ -243,7 +243,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A41`** (4 thms): A41 (`A-8` | Level-2 Deepening toward `SOLID`: Equivariant, Geometric, Graph & Multimodal Architectures): — `S…
 - **`A42`** (4 thms): A42 (`A-6` | Level-2 Deepening): Dyck-1 / `a^n b^n` vs. Finite-State Automata, Associative Recall & `IP₂` Lind…
 
-### Pillar 3 (`O`) — Optimizers & Large-Step Stability (42 modules)
+### Pillar 3 (`O`) — Optimizers & Large-Step Stability (43 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -286,6 +286,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O40`** (6 thms): O40 (`O-9` | Level-2 Frontier: Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization): — Strict-Sa…
 - **`O41`** (4 thms): O41 (`O-8` | Level-2 Deepening toward `SOLID`: RL, Post-Training & Preference Optimization Geometry): — Off-Po…
 - **`O42`** (4 thms): O42 (`O-7` | Level-2 Deepening toward `SOLID`: Second-Order, Natural Gradient, K-FAC & Spectral — Precondition…
+- **`O43`** (4 thms): O43 (`O-6` | Level-2 Deepening): Euler–Maruyama OU Variance Bias, Double-Well Kramers/Metropolis — Detailed-Ba…
 
 ### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (42 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -378,6 +379,161 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `O43` — O43 (`O-6` | Level-2 Deepening): Euler–Maruyama OU Variance Bias, Double-Well Kramers/Metropolis — Detailed-Balance Barrier Bounds & Heavy-Tailed Gradient Clipping Stabilization
+*File*: `TheoryLab/NNSubRiemannian/O43EulerMaruyamaKramersHeavyTail.lean` (1575 lines | 4 theorems, 0 lemmas, 26 defs)
+
+```lean
+theorem euler_maruyama_ou_exact_moments_and_bias
+    {lam σ v0 m0 : ℝ} (hlam : 0 < lam) (hσ : 0 < σ) :
+    (∀ η, emMean lam η m0 0 = m0 ∧
+        ∀ k, emMean lam η m0 (k + 1) = (1 - η * lam) * emMean lam η m0 k) ∧
+    (∀ t, HasDerivAt (ouMean lam m0) (-lam * ouMean lam m0 t) t) ∧
+    (∀ t, HasDerivAt (ouVar lam σ v0) (-2 * lam * ouVar lam σ v0 t + σ ^ 2) t) ∧
+    (∀ η, η * lam ≠ 2 →
+        (1 - η * lam) ^ 2 * vInfEM lam σ η + η * σ ^ 2 = vInfEM lam σ η ∧
+        ∀ k, emVar lam σ η v0 k =
+          vInfEM lam σ η + ((1 - η * lam) ^ 2) ^ k * (v0 - vInfEM lam σ η)) ∧
+    (∀ η, 0 < η →
+        (|(1 - η * lam) ^ 2| < 1 ↔ η * lam < 2) ∧
+        ((∀ w0, Tendsto (emVar lam σ η w0) atTop (𝓝 (vInfEM lam σ η))) ↔ η * lam < 2)) ∧
+    (∀ η, 0 < η → η * lam = 2 →
+        (∀ k, emVar lam σ η v0 k = v0 + (k : ℝ) * (η * σ ^ 2)) ∧
+        Tendsto (emVar lam σ η v0) atTop atTop) ∧
+    (∀ η, 2 < η * lam → 0 ≤ v0 → Tendsto (emVar lam σ η v0) atTop atTop) ∧
+    (∀ η, 0 < η → η * lam < 2 →
+        vInfEM lam σ η - vGibbs lam σ = σ ^ 2 * η / (2 * (2 - η * lam)) ∧
+        0 < vInfEM lam σ η - vGibbs lam σ ∧
+        (vInfEM lam σ η - vGibbs lam σ) / vGibbs lam σ = emRelBias lam η ∧
+        (1 ≤ emRelBias lam η ↔ 1 ≤ η * lam)) ∧
+    Tendsto (emRelBias lam) (𝓝[>] 0) (𝓝 0) ∧
+    Tendsto (vInfEM lam σ) (𝓝[>] 0) (𝓝 (vGibbs lam σ)) ∧
+    Tendsto (emRelBias lam) (𝓝[<] (2 / lam)) atTop ∧
+    Tendsto (vInfEM lam σ) (𝓝[<] (2 / lam)) atTop ∧
+    (∀ η, 0 < η → η * lam ≤ 1 →
+        emRelBias lam η ≤ η * lam ∧
+        vInfEM lam σ η - vGibbs lam σ ≤ (σ ^ 2 / 2) * η ∧
+        ∀ k : ℕ,
+          |emMean lam η m0 k - ouMean lam m0 (k * η)| ≤
+            |m0| * (lam ^ 2 * (k * η) / 2) * η ∧
+          |emVar lam σ η v0 k - ouVar lam σ v0 (k * η)| ≤
+            (σ ^ 2 / 2 + |v0 - vGibbs lam σ| * lam ^ 2 * (k * η)) * η)
+
+theorem kramers_double_well_gibbs_and_detailed_balance
+    {n : ℕ} (hn : 0 < n) (E : Fin n → ℝ) (Q : Matrix (Fin n) (Fin n) ℝ)
+    (T : ℝ) (hT : 0 < T)
+    (hQ_nn : ∀ x y, 0 ≤ Q x y)
+    (hQ_row : ∀ x, ∑ y : Fin n, Q x y = 1)
+    (S : Finset (Fin n)) (x0 : Fin n) (hx0 : x0 ∈ S)
+    {Emin Eb : ℝ} (hEmin : E x0 ≤ Emin) :
+    (∀ x : ℝ, HasDerivAt doubleWell (x ^ 3 - x) x) ∧
+    (∀ x : ℝ, HasDerivAt (fun u : ℝ => u ^ 3 - u) (3 * x ^ 2 - 1) x) ∧
+    (∀ x : ℝ, x ^ 3 - x = 0 ↔ x = 0 ∨ x = 1 ∨ x = -1) ∧
+    (∀ x, 0 ≤ doubleWell x ∧ (doubleWell x = 0 ↔ x = 1 ∨ x = -1)) ∧
+    doubleWell 0 = 1 / 4 ∧
+    (3 * (1 : ℝ) ^ 2 - 1 = 2 ∧ 3 * (-1 : ℝ) ^ 2 - 1 = 2 ∧ 3 * (0 : ℝ) ^ 2 - 1 = -1) ∧
+    gibbsUnnorm doubleWell T 1 / gibbsUnnorm doubleWell T 0 = Real.exp (1 / (4 * T)) ∧
+    gibbsUnnorm doubleWell T (-1) / gibbsUnnorm doubleWell T 0 = Real.exp (1 / (4 * T)) ∧
+    (let π := boltzmannDist E T
+     let P := mhStep π Q
+     (∀ x, 0 < π x) ∧
+     ∑ x : Fin n, π x = 1 ∧
+     (∀ x y, 0 ≤ P x y) ∧
+     (∀ x, ∑ y : Fin n, P x y = 1) ∧
+     (∀ x y, π x * P x y = π y * P y x) ∧
+     (∀ y, ∑ x : Fin n, π x * P x y = π y) ∧
+     (∀ (hQ_sym : ∀ x y, Q x y = Q y x),
+       (∀ x y, x ≠ y → Q x y ≠ 0 →
+         P x y = Q x y * min 1 (Real.exp (-(E y - E x) / T))) ∧
+       (∀ (hBar : ∀ x ∈ S, ∀ y ∈ Sᶜ, 0 < Q x y → Eb ≤ max (E x) (E y)),
+         let Qcross := ∑ x ∈ S, ∑ y ∈ Sᶜ, Q x y
+         cutFlux π P S = cutFlux π P Sᶜ ∧
+         0 ≤ conductance π P S ∧
+         conductance π P S ≤ 1 ∧
+         conductance π P S ≤ Qcross * Real.exp (-(Eb - Emin) / T) ∧
+         stayProb π P S 0 = 1 ∧
+         (∀ t : ℕ, 1 - (t : ℝ) * conductance π P S ≤ stayProb π P S t) ∧
+         (∀ t η, η ≤ 1 - stayProb π P S t → 0 < Qcross →
+           η * Real.exp ((Eb - Emin) / T) / Qcross ≤ (t : ℝ)) ∧
+         (0 < conductance π P S → 0 < Qcross →
+           let K := Nat.floor (conductance π P S)⁻¹
+           Real.exp ((Eb - Emin) / T) / (2 * Qcross) ≤
+             ∑ t ∈ Finset.range K, stayProb π P S t))))
+
+theorem heavy_tail_clipping_bias_variance_stabilization
+    {n : ℕ} (p g : Fin n → ℝ) (hp_nn : ∀ i, 0 ≤ p i) (hp_sum : ∑ i : Fin n, p i = 1)
+    {C0 : ℝ} (hC0 : 0 ≤ C0)
+    {α : ℝ} (hα : 0 < α) :
+    (∀ x : ℝ, |scalarClip C0 x| ≤ min |x| C0 ∧
+        |scalarClip C0 x - x| ≤ if C0 < |x| then |x| else 0) ∧
+    (∑ i : Fin n, p i * (scalarClip C0 (g i)) ^ 2) -
+        (∑ i : Fin n, p i * scalarClip C0 (g i)) ^ 2 ≤ C0 ^ 2 ∧
+    |(∑ i : Fin n, p i * scalarClip C0 (g i)) - (∑ i : Fin n, p i * g i)| ≤
+        (∑ i : Fin n, if C0 < |g i| then p i * |g i| else 0) ∧
+    (∀ R : ℝ, 1 ≤ R → ∫ x in (1 : ℝ)..R, paretoPdf α x = 1 - R ^ (-α)) ∧
+    Tendsto (fun R : ℝ => ∫ x in (1 : ℝ)..R, paretoPdf α x) atTop (𝓝 1) ∧
+    (∀ q R : ℝ, 1 ≤ R →
+        paretoTruncMom α q R =
+          if q = α then α * Real.log R else (α / (α - q)) * (1 - R ^ (q - α))) ∧
+    (∀ q : ℝ, (∃ L : ℝ, Tendsto (paretoTruncMom α q) atTop (𝓝 L)) ↔ q < α) ∧
+    (∀ q : ℝ, q < α → Tendsto (paretoTruncMom α q) atTop (𝓝 (α / (α - q)))) ∧
+    (∀ q : ℝ, α ≤ q → Tendsto (paretoTruncMom α q) atTop atTop) ∧
+    (1 < α → α ≤ 2 →
+        Tendsto (paretoTruncMom α 1) atTop (𝓝 (paretoMean α)) ∧
+        Tendsto (fun R : ℝ => paretoTruncMom α 2 R - (paretoTruncMom α 1 R) ^ 2) atTop atTop) ∧
+    (1 < α →
+        (∀ C : ℝ, 1 ≤ C →
+          (∫ x in (1 : ℝ)..C, x * paretoPdf α x) + C * C ^ (-α) = paretoClipMean α C ∧
+          paretoMean α - paretoClipMean α C = paretoBias α C ∧
+          0 < paretoBias α C ∧
+          paretoBias α C ≤ paretoMean α * C ^ (1 - α) ∧
+          (∫ x in (1 : ℝ)..C, x ^ 2 * paretoPdf α x) + C ^ 2 * C ^ (-α) = paretoClipM2 α C ∧
+          paretoClipM2 α C ≤ C ^ 2 ∧
+          paretoClipM2 α C - (paretoClipMean α C) ^ 2 ≤ C ^ 2) ∧
+        (1 < paretoMean α ∧
+          ∀ C : ℝ, 1 ≤ C → C ≠ paretoMean α →
+            (paretoClipM2 α (paretoMean α) - 2 * paretoMean α * paretoClipMean α (paretoMean α) +
+              (paretoMean α) ^ 2) <
+            (paretoClipM2 α C - 2 * paretoMean α * paretoClipMean α C + (paretoMean α) ^ 2)) ∧
+        (α < 2 → ∀ N : ℝ, 1 ≤ N →
+          (∀ C : ℝ, 1 ≤ C → paretoClipM2 α C ≤ (2 / (2 - α)) * C ^ (2 - α)) ∧
+          (∀ C : ℝ, 0 < C →
+            HasDerivAt (paretoBatchMSEProxy α N)
+              (2 * C ^ (1 - 2 * α) * (C ^ α / N - 1 / (α - 1))) C) ∧
+          1 < paretoOptClip α N ∧
+          (∀ C : ℝ, 1 ≤ C → C ≠ paretoOptClip α N →
+            paretoBatchMSEProxy α N (paretoOptClip α N) < paretoBatchMSEProxy α N C) ∧
+          (∀ c : ℝ, 0 < c → paretoOptClip α (c * N) = c ^ (1 / α) * paretoOptClip α N) ∧
+          Tendsto (paretoBatchMSEProxy α N) atTop atTop))
+
+theorem sde_kramers_heavytail_o43_witness :
+    vGibbs 2 2 = 1 ∧
+    vInfEM 2 2 (1 / 2) = 2 ∧
+    emRelBias 2 (1 / 2) = 1 ∧
+    vInfEM 2 2 (1 / 4) = 4 / 3 ∧
+    emVar 2 2 (1 / 2) 0 1 = 2 ∧
+    Tendsto (emVar 2 2 1 0) atTop atTop ∧
+    gibbsUnnorm doubleWell (1 / 8) 1 / gibbsUnnorm doubleWell (1 / 8) 0 = Real.exp 2 ∧
+    (7 : ℝ) < Real.exp 2 ∧
+    (let E : Fin 3 → ℝ := ![0, 1 / 4, 0]
+     let Q : Matrix (Fin 3) (Fin 3) ℝ := ![![1 / 2, 1 / 2, 0], ![1 / 2, 0, 1 / 2], ![0, 1 / 2, 1 / 2]]
+     let π := boltzmannDist E (1 / 8)
+     let P := mhStep π Q
+     let S : Finset (Fin 3) := {0}
+     (∀ x y, π x * P x y = π y * P y x) ∧
+     (∀ y, ∑ x : Fin 3, π x * P x y = π y) ∧
+     conductance π P S = (1 / 2) * Real.exp (-2) ∧
+     (7 : ℝ) < ∑ t ∈ Finset.range (Nat.floor (conductance π P S)⁻¹), stayProb π P S t) ∧
+    paretoMean (3 / 2) = 3 ∧
+    paretoClipMean (3 / 2) 4 = 2 ∧
+    paretoBias (3 / 2) 4 = 1 ∧
+    paretoClipM2 (3 / 2) 4 = 5 ∧
+    paretoBatchMSEProxy (3 / 2) 1 1 = 5 ∧
+    paretoBatchMSEProxy (3 / 2) 1 4 = 6 ∧
+    paretoBatchMSEProxy (3 / 2) 1 (paretoOptClip (3 / 2) 1) < 5 ∧
+    paretoOptClip (3 / 2) 8 = 4 * paretoOptClip (3 / 2) 1
+
+```
 
 ### `D42` — D42 (`D-6` | Level-2 Deepening): Exact Infinite-Width ReLU `TV¹` Representer Theorem, Homogeneous ReLU Noether Balance & Positive-Cone Coupled Flow, and Single-Frequency `ℤ_p` Grok
 *File*: `TheoryLab/NNSubRiemannian/D42ReLUTV1NoetherAndGrokking.lean` (1165 lines | 4 theorems, 0 lemmas, 14 defs)
@@ -475,110 +631,5 @@ theorem relu_tv1_noether_grokking_d42_witness :
       (∀ z ∈ S, 1 ≤ mem z ⟨(z.1.val + z.2.val) % 29, Nat.mod_lt _ (by norm_num)⟩) →
       421 ≤ S.card →
       fourierGenNormSq 29 < ∑ z : Fin 29 × Fin 29, ∑ c : Fin 29, (mem z c) ^ 2)
-
-```
-
-### `A42` — A42 (`A-6` | Level-2 Deepening): Dyck-1 / `a^n b^n` vs. Finite-State Automata, Associative Recall & `IP₂` Lindsey Communication Lower Bound, and Telgarsky ReLU Sawtooth Depth–Width
-*File*: `TheoryLab/NNSubRiemannian/A42DyckAssociativeRecallIP2AndTelgarsky.lean` (1555 lines | 4 theorems, 0 lemmas, 29 defs)
-
-```lean
-theorem causal_attention_dyck1_anbn_vs_fsa :
-    (∀ t : ℕ, layer1Bos t = 1 / ((t + 1 : ℕ) : ℝ)) ∧
-    (∀ w : List Bool,
-      (dyckScore w = 0 ↔ isDyck1 w) ∧
-      (dyckScoreSum w = 0 ↔ isDyck1 w) ∧
-      (¬ isDyck1 w →
-        1 / ((w.length + 1 : ℕ) : ℝ) ≤ dyckScoreSum w ∧
-        1 / (((w.length + 1 : ℕ) : ℝ) ^ 2) ≤ dyckScore w)) ∧
-    (∀ w : List Bool,
-      (anbnScore w = 0 ↔ isAnBn w) ∧
-      (anbnScoreSum w = 0 ↔ isAnBn w) ∧
-      (¬ isAnBn w →
-        1 / ((w.length + 1 : ℕ) : ℝ) ≤ anbnScoreSum w ∧
-        1 / (((w.length + 1 : ℕ) : ℝ) ^ 2) ≤ anbnScore w)) ∧
-    (∀ (Q : ℕ) (step : Fin Q → Bool → Fin Q) (q₀ : Fin Q) (accept : Fin Q → Bool),
-      ¬ (∀ w : List Bool, accept (w.foldl step q₀) = true ↔ isDyck1 w) ∧
-      ¬ (∀ w : List Bool, accept (w.foldl step q₀) = true ↔ isAnBn w))
-
-theorem associative_recall_and_ip2_lindsey_lower_bound (k : ℕ) :
-    (∀ (M : ℕ) (enc : (Fin k → Bool) → Fin M) (dec : Fin M → Fin k → Bool),
-      (kvExactRecallGood enc dec).card ≤ M ∧
-      ((kvExactRecallGood enc dec).card : ℝ) / ((2 ^ k : ℕ) : ℝ) ≤ (M : ℝ) / ((2 ^ k : ℕ) : ℝ) ∧
-      ((∀ v : Fin k → Bool, dec (enc v) = v) → 2 ^ k ≤ M)) ∧
-    (∀ (hk : 2 ≤ k) (δ : ℝ), 0 < δ → δ < 1 →
-      ∀ β : ℝ, Real.log ((((k : ℝ) - 1) * (1 - δ)) / δ) ≤ β →
-        1 - δ ≤ softmaxMatchWeight k β) ∧
-    (∀ (hk : 1 ≤ k), 2 / 3 ≤ softmaxMatchWeight k (Real.log (2 * (k : ℝ)))) ∧
-    ((hadamard k).transpose = hadamard k ∧
-     (hadamard k).transpose * hadamard k = ((2 ^ k : ℕ) : ℝ) • 1 ∧
-     (hadamard k).rank = 2 ^ k ∧
-     ∀ (u v : (Fin k → Bool) → ℝ),
-       (∑ x, ∑ y, u x * hadamard k x y * v y) ^ 2 ≤
-         ((2 ^ k : ℕ) : ℝ) * (∑ x, u x ^ 2) * (∑ y, v y ^ 2)) ∧
-    (∀ (M R : ℕ) (p : ℝ), 1 / 2 ≤ p →
-      ∀ (μ : Fin R → ℝ)
-        (q : Fin R → (Fin k → Bool) → Fin M → ℝ)
-        (out : Fin R → Fin M → (Fin k → Bool) → ℝ),
-        (∀ r, 0 ≤ μ r) → (∑ r, μ r = 1) →
-        (∀ r x m, 0 ≤ q r x m) → (∀ r x, ∑ m, q r x m = 1) →
-        (∀ r m y, |out r m y| ≤ 1) →
-        (2 * p - 1) * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
-          ∑ r, μ r * (∑ x, ∑ y, hadamard k x y * (∑ m, q r x m * out r m y)) →
-        (2 * p - 1) ^ 2 * ((2 ^ k : ℕ) : ℝ) ≤ (M : ℝ)) ∧
-    (∀ (M : ℕ) (p : ℝ), 1 / 2 ≤ p →
-      ∀ (msg : (Fin k → Bool) → Fin M) (out : Fin M → (Fin k → Bool) → ℝ),
-        (∀ m y, out m y = 1 ∨ out m y = -1) →
-        p * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
-          ((Finset.univ.filter (fun z : (Fin k → Bool) × (Fin k → Bool) =>
-            out (msg z.1) z.2 = hadamard k z.1 z.2)).card : ℝ) →
-        (2 * p - 1) ^ 2 * ((2 ^ k : ℕ) : ℝ) ≤ (M : ℝ)) ∧
-    (∀ (r : ℕ) (A B p : ℝ), 0 ≤ A → 0 ≤ B → 1 / 2 ≤ p →
-      ∀ (a b : (Fin k → Bool) → Fin r → ℝ),
-        (∀ x, ∑ j, (a x j) ^ 2 ≤ A ^ 2) →
-        (∀ y, ∑ j, (b y j) ^ 2 ≤ B ^ 2) →
-        (2 * p - 1) * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
-          ∑ x, ∑ y, hadamard k x y * (∑ j, a x j * b y j) →
-        (2 * p - 1) * Real.sqrt ((2 ^ k : ℕ) : ℝ) ≤ A * B)
-
-theorem telgarsky_relu_sawtooth_depth_width_separation (L : ℕ) (hL : 1 ≤ L) :
-    (∀ x ∈ Set.Icc (0 : ℝ) 1, sawtooth L x ∈ Set.Icc (0 : ℝ) 1) ∧
-    (∀ m : ℕ, m ≤ 2 ^ L → sawtooth L ((m : ℝ) / ((2 ^ L : ℕ) : ℝ)) = if Even m then 0 else 1) ∧
-    (∀ (K : ℕ), K < 2 ^ (L - 1) →
-      ∀ (a w b : Fin K → ℝ) (c : ℝ),
-        ∃ m : ℕ, m ≤ 2 ^ L ∧
-          (m : ℝ) / ((2 ^ L : ℕ) : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧
-          (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / ((2 ^ L : ℕ) : ℝ)) -
-            sawtooth L ((m : ℝ) / ((2 ^ L : ℕ) : ℝ))|)
-
-theorem expressivity_a42_witness :
-    let w1 := [true, true, false, false]
-    let w2 := [true, false, true, false]
-    let w3 := [false, true]
-    (isDyck1 w1 ∧ isAnBn w1 ∧ dyckScore w1 = 0 ∧ anbnScore w1 = 0) ∧
-    (isDyck1 w2 ∧ ¬ isAnBn w2 ∧ dyckScore w2 = 0 ∧ (1 / 25 : ℝ) ≤ anbnScore w2) ∧
-    (¬ isDyck1 w3 ∧ ¬ isAnBn w3 ∧ (1 / 9 : ℝ) ≤ dyckScore w3 ∧ (1 / 9 : ℝ) ≤ anbnScore w3) ∧
-    (∀ (M : ℕ) (enc : (Fin 4 → Bool) → Fin M) (dec : Fin M → Fin 4 → Bool),
-      M < 16 → ((kvExactRecallGood enc dec).card : ℝ) / 16 < 1) ∧
-    ((9 / 10 : ℝ) < softmaxMatchWeight 4 4) ∧
-    ((hadamard 3).transpose * hadamard 3 = (8 : ℝ) • 1 ∧ (hadamard 3).rank = 8 ∧
-      (∀ (M R : ℕ) (μ : Fin R → ℝ)
-        (q : Fin R → (Fin 3 → Bool) → Fin M → ℝ)
-        (out : Fin R → Fin M → (Fin 3 → Bool) → ℝ),
-        (∀ r, 0 ≤ μ r) → (∑ r, μ r = 1) →
-        (∀ r x m, 0 ≤ q r x m) → (∀ r x, ∑ m, q r x m = 1) →
-        (∀ r m y, |out r m y| ≤ 1) →
-        (1 / 2 : ℝ) * 64 ≤
-          ∑ r, μ r * (∑ x, ∑ y, hadamard 3 x y * (∑ m, q r x m * out r m y)) →
-        (2 : ℝ) ≤ (M : ℝ)) ∧
-      (∀ (r : ℕ) (A B : ℝ), 0 ≤ A → 0 ≤ B →
-        ∀ (a b : (Fin 3 → Bool) → Fin r → ℝ),
-        (∀ x, ∑ j, (a x j) ^ 2 ≤ A ^ 2) →
-        (∀ y, ∑ j, (b y j) ^ 2 ≤ B ^ 2) →
-        (1 / 2 : ℝ) * 64 ≤ ∑ x, ∑ y, hadamard 3 x y * (∑ j, a x j * b y j) →
-        Real.sqrt 2 ≤ A * B)) ∧
-    (∀ (K : ℕ), K < 8 → ∀ (a w b : Fin K → ℝ) (c : ℝ),
-      ∃ m : ℕ, m ≤ 16 ∧ (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / 16) - sawtooth 4 ((m : ℝ) / 16)|) ∧
-    (∀ (K : ℕ), K < 512 → ∀ (a w b : Fin K → ℝ) (c : ℝ),
-      ∃ m : ℕ, m ≤ 1024 ∧ (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / 1024) - sawtooth 10 ((m : ℝ) / 1024)|)
 
 ```

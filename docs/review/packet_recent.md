@@ -20,14 +20,171 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b8ad918`, committed `2026-12-27 18:45:23 +0000`)
-- **Generated**: `2026-12-27 18:49 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 201 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `201` Lean files (`137,532` lines), **`1316`** public `theorem` declarations, **`452`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=42 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `44bcde5`, committed `2026-12-27 19:25:13 +0000`)
+- **Generated**: `2026-12-27 19:28 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 202 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `202` Lean files (`139,107` lines), **`1320`** public `theorem` declarations, **`452`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=43 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O43` — O43 (`O-6` | Level-2 Deepening): Euler–Maruyama OU Variance Bias, Double-Well Kramers/Metropolis — Detailed-Balance Barrier Bounds & Heavy-Tailed Gradient Clipping Stabilization
+*File*: `TheoryLab/NNSubRiemannian/O43EulerMaruyamaKramersHeavyTail.lean` (1575 lines | 4 theorems, 0 lemmas, 26 defs)
+
+**Definitions**: `emMean`, `emVar`, `vInfEM`, `vGibbs`, `emRelBias`, `ouMean`, `ouVar`, `doubleWell`, `gibbsUnnorm`, `boltzmannDist`, `mhOff`, `mhStep`, `cutFlux`, `setMass`, `conductance`, `killedWalk`, `stayProb`, `paretoPdf`, ... (+8 more)
+
+```lean
+theorem euler_maruyama_ou_exact_moments_and_bias
+    {lam σ v0 m0 : ℝ} (hlam : 0 < lam) (hσ : 0 < σ) :
+    (∀ η, emMean lam η m0 0 = m0 ∧
+        ∀ k, emMean lam η m0 (k + 1) = (1 - η * lam) * emMean lam η m0 k) ∧
+    (∀ t, HasDerivAt (ouMean lam m0) (-lam * ouMean lam m0 t) t) ∧
+    (∀ t, HasDerivAt (ouVar lam σ v0) (-2 * lam * ouVar lam σ v0 t + σ ^ 2) t) ∧
+    (∀ η, η * lam ≠ 2 →
+        (1 - η * lam) ^ 2 * vInfEM lam σ η + η * σ ^ 2 = vInfEM lam σ η ∧
+        ∀ k, emVar lam σ η v0 k =
+          vInfEM lam σ η + ((1 - η * lam) ^ 2) ^ k * (v0 - vInfEM lam σ η)) ∧
+    (∀ η, 0 < η →
+        (|(1 - η * lam) ^ 2| < 1 ↔ η * lam < 2) ∧
+        ((∀ w0, Tendsto (emVar lam σ η w0) atTop (𝓝 (vInfEM lam σ η))) ↔ η * lam < 2)) ∧
+    (∀ η, 0 < η → η * lam = 2 →
+        (∀ k, emVar lam σ η v0 k = v0 + (k : ℝ) * (η * σ ^ 2)) ∧
+        Tendsto (emVar lam σ η v0) atTop atTop) ∧
+    (∀ η, 2 < η * lam → 0 ≤ v0 → Tendsto (emVar lam σ η v0) atTop atTop) ∧
+    (∀ η, 0 < η → η * lam < 2 →
+        vInfEM lam σ η - vGibbs lam σ = σ ^ 2 * η / (2 * (2 - η * lam)) ∧
+        0 < vInfEM lam σ η - vGibbs lam σ ∧
+        (vInfEM lam σ η - vGibbs lam σ) / vGibbs lam σ = emRelBias lam η ∧
+        (1 ≤ emRelBias lam η ↔ 1 ≤ η * lam)) ∧
+    Tendsto (emRelBias lam) (𝓝[>] 0) (𝓝 0) ∧
+    Tendsto (vInfEM lam σ) (𝓝[>] 0) (𝓝 (vGibbs lam σ)) ∧
+    Tendsto (emRelBias lam) (𝓝[<] (2 / lam)) atTop ∧
+    Tendsto (vInfEM lam σ) (𝓝[<] (2 / lam)) atTop ∧
+    (∀ η, 0 < η → η * lam ≤ 1 →
+        emRelBias lam η ≤ η * lam ∧
+        vInfEM lam σ η - vGibbs lam σ ≤ (σ ^ 2 / 2) * η ∧
+        ∀ k : ℕ,
+          |emMean lam η m0 k - ouMean lam m0 (k * η)| ≤
+            |m0| * (lam ^ 2 * (k * η) / 2) * η ∧
+          |emVar lam σ η v0 k - ouVar lam σ v0 (k * η)| ≤
+            (σ ^ 2 / 2 + |v0 - vGibbs lam σ| * lam ^ 2 * (k * η)) * η)
+
+theorem kramers_double_well_gibbs_and_detailed_balance
+    {n : ℕ} (hn : 0 < n) (E : Fin n → ℝ) (Q : Matrix (Fin n) (Fin n) ℝ)
+    (T : ℝ) (hT : 0 < T)
+    (hQ_nn : ∀ x y, 0 ≤ Q x y)
+    (hQ_row : ∀ x, ∑ y : Fin n, Q x y = 1)
+    (S : Finset (Fin n)) (x0 : Fin n) (hx0 : x0 ∈ S)
+    {Emin Eb : ℝ} (hEmin : E x0 ≤ Emin) :
+    (∀ x : ℝ, HasDerivAt doubleWell (x ^ 3 - x) x) ∧
+    (∀ x : ℝ, HasDerivAt (fun u : ℝ => u ^ 3 - u) (3 * x ^ 2 - 1) x) ∧
+    (∀ x : ℝ, x ^ 3 - x = 0 ↔ x = 0 ∨ x = 1 ∨ x = -1) ∧
+    (∀ x, 0 ≤ doubleWell x ∧ (doubleWell x = 0 ↔ x = 1 ∨ x = -1)) ∧
+    doubleWell 0 = 1 / 4 ∧
+    (3 * (1 : ℝ) ^ 2 - 1 = 2 ∧ 3 * (-1 : ℝ) ^ 2 - 1 = 2 ∧ 3 * (0 : ℝ) ^ 2 - 1 = -1) ∧
+    gibbsUnnorm doubleWell T 1 / gibbsUnnorm doubleWell T 0 = Real.exp (1 / (4 * T)) ∧
+    gibbsUnnorm doubleWell T (-1) / gibbsUnnorm doubleWell T 0 = Real.exp (1 / (4 * T)) ∧
+    (let π := boltzmannDist E T
+     let P := mhStep π Q
+     (∀ x, 0 < π x) ∧
+     ∑ x : Fin n, π x = 1 ∧
+     (∀ x y, 0 ≤ P x y) ∧
+     (∀ x, ∑ y : Fin n, P x y = 1) ∧
+     (∀ x y, π x * P x y = π y * P y x) ∧
+     (∀ y, ∑ x : Fin n, π x * P x y = π y) ∧
+     (∀ (hQ_sym : ∀ x y, Q x y = Q y x),
+       (∀ x y, x ≠ y → Q x y ≠ 0 →
+         P x y = Q x y * min 1 (Real.exp (-(E y - E x) / T))) ∧
+       (∀ (hBar : ∀ x ∈ S, ∀ y ∈ Sᶜ, 0 < Q x y → Eb ≤ max (E x) (E y)),
+         let Qcross := ∑ x ∈ S, ∑ y ∈ Sᶜ, Q x y
+         cutFlux π P S = cutFlux π P Sᶜ ∧
+         0 ≤ conductance π P S ∧
+         conductance π P S ≤ 1 ∧
+         conductance π P S ≤ Qcross * Real.exp (-(Eb - Emin) / T) ∧
+         stayProb π P S 0 = 1 ∧
+         (∀ t : ℕ, 1 - (t : ℝ) * conductance π P S ≤ stayProb π P S t) ∧
+         (∀ t η, η ≤ 1 - stayProb π P S t → 0 < Qcross →
+           η * Real.exp ((Eb - Emin) / T) / Qcross ≤ (t : ℝ)) ∧
+         (0 < conductance π P S → 0 < Qcross →
+           let K := Nat.floor (conductance π P S)⁻¹
+           Real.exp ((Eb - Emin) / T) / (2 * Qcross) ≤
+             ∑ t ∈ Finset.range K, stayProb π P S t))))
+
+theorem heavy_tail_clipping_bias_variance_stabilization
+    {n : ℕ} (p g : Fin n → ℝ) (hp_nn : ∀ i, 0 ≤ p i) (hp_sum : ∑ i : Fin n, p i = 1)
+    {C0 : ℝ} (hC0 : 0 ≤ C0)
+    {α : ℝ} (hα : 0 < α) :
+    (∀ x : ℝ, |scalarClip C0 x| ≤ min |x| C0 ∧
+        |scalarClip C0 x - x| ≤ if C0 < |x| then |x| else 0) ∧
+    (∑ i : Fin n, p i * (scalarClip C0 (g i)) ^ 2) -
+        (∑ i : Fin n, p i * scalarClip C0 (g i)) ^ 2 ≤ C0 ^ 2 ∧
+    |(∑ i : Fin n, p i * scalarClip C0 (g i)) - (∑ i : Fin n, p i * g i)| ≤
+        (∑ i : Fin n, if C0 < |g i| then p i * |g i| else 0) ∧
+    (∀ R : ℝ, 1 ≤ R → ∫ x in (1 : ℝ)..R, paretoPdf α x = 1 - R ^ (-α)) ∧
+    Tendsto (fun R : ℝ => ∫ x in (1 : ℝ)..R, paretoPdf α x) atTop (𝓝 1) ∧
+    (∀ q R : ℝ, 1 ≤ R →
+        paretoTruncMom α q R =
+          if q = α then α * Real.log R else (α / (α - q)) * (1 - R ^ (q - α))) ∧
+    (∀ q : ℝ, (∃ L : ℝ, Tendsto (paretoTruncMom α q) atTop (𝓝 L)) ↔ q < α) ∧
+    (∀ q : ℝ, q < α → Tendsto (paretoTruncMom α q) atTop (𝓝 (α / (α - q)))) ∧
+    (∀ q : ℝ, α ≤ q → Tendsto (paretoTruncMom α q) atTop atTop) ∧
+    (1 < α → α ≤ 2 →
+        Tendsto (paretoTruncMom α 1) atTop (𝓝 (paretoMean α)) ∧
+        Tendsto (fun R : ℝ => paretoTruncMom α 2 R - (paretoTruncMom α 1 R) ^ 2) atTop atTop) ∧
+    (1 < α →
+        (∀ C : ℝ, 1 ≤ C →
+          (∫ x in (1 : ℝ)..C, x * paretoPdf α x) + C * C ^ (-α) = paretoClipMean α C ∧
+          paretoMean α - paretoClipMean α C = paretoBias α C ∧
+          0 < paretoBias α C ∧
+          paretoBias α C ≤ paretoMean α * C ^ (1 - α) ∧
+          (∫ x in (1 : ℝ)..C, x ^ 2 * paretoPdf α x) + C ^ 2 * C ^ (-α) = paretoClipM2 α C ∧
+          paretoClipM2 α C ≤ C ^ 2 ∧
+          paretoClipM2 α C - (paretoClipMean α C) ^ 2 ≤ C ^ 2) ∧
+        (1 < paretoMean α ∧
+          ∀ C : ℝ, 1 ≤ C → C ≠ paretoMean α →
+            (paretoClipM2 α (paretoMean α) - 2 * paretoMean α * paretoClipMean α (paretoMean α) +
+              (paretoMean α) ^ 2) <
+            (paretoClipM2 α C - 2 * paretoMean α * paretoClipMean α C + (paretoMean α) ^ 2)) ∧
+        (α < 2 → ∀ N : ℝ, 1 ≤ N →
+          (∀ C : ℝ, 1 ≤ C → paretoClipM2 α C ≤ (2 / (2 - α)) * C ^ (2 - α)) ∧
+          (∀ C : ℝ, 0 < C →
+            HasDerivAt (paretoBatchMSEProxy α N)
+              (2 * C ^ (1 - 2 * α) * (C ^ α / N - 1 / (α - 1))) C) ∧
+          1 < paretoOptClip α N ∧
+          (∀ C : ℝ, 1 ≤ C → C ≠ paretoOptClip α N →
+            paretoBatchMSEProxy α N (paretoOptClip α N) < paretoBatchMSEProxy α N C) ∧
+          (∀ c : ℝ, 0 < c → paretoOptClip α (c * N) = c ^ (1 / α) * paretoOptClip α N) ∧
+          Tendsto (paretoBatchMSEProxy α N) atTop atTop))
+
+theorem sde_kramers_heavytail_o43_witness :
+    vGibbs 2 2 = 1 ∧
+    vInfEM 2 2 (1 / 2) = 2 ∧
+    emRelBias 2 (1 / 2) = 1 ∧
+    vInfEM 2 2 (1 / 4) = 4 / 3 ∧
+    emVar 2 2 (1 / 2) 0 1 = 2 ∧
+    Tendsto (emVar 2 2 1 0) atTop atTop ∧
+    gibbsUnnorm doubleWell (1 / 8) 1 / gibbsUnnorm doubleWell (1 / 8) 0 = Real.exp 2 ∧
+    (7 : ℝ) < Real.exp 2 ∧
+    (let E : Fin 3 → ℝ := ![0, 1 / 4, 0]
+     let Q : Matrix (Fin 3) (Fin 3) ℝ := ![![1 / 2, 1 / 2, 0], ![1 / 2, 0, 1 / 2], ![0, 1 / 2, 1 / 2]]
+     let π := boltzmannDist E (1 / 8)
+     let P := mhStep π Q
+     let S : Finset (Fin 3) := {0}
+     (∀ x y, π x * P x y = π y * P y x) ∧
+     (∀ y, ∑ x : Fin 3, π x * P x y = π y) ∧
+     conductance π P S = (1 / 2) * Real.exp (-2) ∧
+     (7 : ℝ) < ∑ t ∈ Finset.range (Nat.floor (conductance π P S)⁻¹), stayProb π P S t) ∧
+    paretoMean (3 / 2) = 3 ∧
+    paretoClipMean (3 / 2) 4 = 2 ∧
+    paretoBias (3 / 2) 4 = 1 ∧
+    paretoClipM2 (3 / 2) 4 = 5 ∧
+    paretoBatchMSEProxy (3 / 2) 1 1 = 5 ∧
+    paretoBatchMSEProxy (3 / 2) 1 4 = 6 ∧
+    paretoBatchMSEProxy (3 / 2) 1 (paretoOptClip (3 / 2) 1) < 5 ∧
+    paretoOptClip (3 / 2) 8 = 4 * paretoOptClip (3 / 2) 1
+
+```
 
 ### `D42` — D42 (`D-6` | Level-2 Deepening): Exact Infinite-Width ReLU `TV¹` Representer Theorem, Homogeneous ReLU Noether Balance & Positive-Cone Coupled Flow, and Single-Frequency `ℤ_p` Grok
 *File*: `TheoryLab/NNSubRiemannian/D42ReLUTV1NoetherAndGrokking.lean` (1165 lines | 4 theorems, 0 lemmas, 14 defs)
@@ -679,120 +836,5 @@ theorem ssl_barlow_jepa_infonce_d41_witness :
     (D36.uniformity tetra4 1 < D36.uniformity square4 1 ∧
       infoNCE tetra4 tetra4 1 < infoNCE square4 square4 1 ∧
       meanPairCos square4 = meanPairCos tetra4)
-
-```
-
-### `A41` — A41 (`A-8` | Level-2 Deepening toward `SOLID`: Equivariant, Geometric, Graph & Multimodal Architectures): — `SO(2)`/`SO(3)` Schur Equivariance & Cross-Product Parity Separation, — 
-*File*: `TheoryLab/NNSubRiemannian/A41SO3SchurAPPNP2WLAndProcrustes.lean` (883 lines | 4 theorems, 0 lemmas, 13 defs)
-
-**Definitions**: `rot2`, `J2`, `Rx3`, `Ry3`, `Rz3`, `cross3`, `appnpStep`, `completeProp`, `wl2Common`, `wl2TriCount`, `smax`, `clipDirLoss`, `symClipLoss`
-
-```lean
-theorem so2_and_so3_equivariance_schur_law :
-    (∀ W : Matrix (Fin 2) (Fin 2) ℝ,
-      ((∀ θ : ℝ, W * rot2 θ = rot2 θ * W) ↔ ∃ a b : ℝ, W = a • 1 + b • J2) ∧
-      ((W * J2 = J2 * W) ↔ ∃ a b : ℝ, W = a • 1 + b • J2)) ∧
-    ((Rx3ᵀ * Rx3 = 1 ∧ Rx3.det = 1) ∧
-     (Ry3ᵀ * Ry3 = 1 ∧ Ry3.det = 1) ∧
-     (Rz3ᵀ * Rz3 = 1 ∧ Rz3.det = 1)) ∧
-    (∀ W : Matrix (Fin 3) (Fin 3) ℝ,
-      ((∀ R : Matrix (Fin 3) (Fin 3) ℝ, Rᵀ * R = 1 → R.det = 1 → W * R = R * W) ↔
-        ∃ c : ℝ, W = c • 1) ∧
-      ((W * Rx3 = Rx3 * W ∧ W * Ry3 = Ry3 * W ∧ W * Rz3 = Rz3 * W) ↔
-        ∃ c : ℝ, W = c • 1)) ∧
-    (∀ R : Matrix (Fin 3) (Fin 3) ℝ, Rᵀ * R = 1 →
-      (∀ u v : Fin 3 → ℝ, dotProduct (R *ᵥ u) (R *ᵥ v) = dotProduct u v) ∧
-      (R.det = 1 →
-        (∀ u v : Fin 3 → ℝ, cross3 (R *ᵥ u) (R *ᵥ v) = R *ᵥ cross3 u v) ∧
-        (∀ w u v : Fin 3 → ℝ,
-          (Matrix.of ![R *ᵥ w, R *ᵥ u, R *ᵥ v]).det = (Matrix.of ![w, u, v]).det))) ∧
-    (let P : Matrix (Fin 3) (Fin 3) ℝ := -(1 : Matrix (Fin 3) (Fin 3) ℝ)
-     Pᵀ * P = 1 ∧ P.det = -1 ∧
-     (∀ u v : Fin 3 → ℝ,
-       cross3 (P *ᵥ u) (P *ᵥ v) = cross3 u v ∧ P *ᵥ cross3 u v = -(cross3 u v)))
-
-theorem appnp_teleport_anti_oversmoothing_and_2wl_separation :
-    (∀ {n : ℕ} (P : Matrix (Fin n) (Fin n) ℝ) (α : ℝ) (h₀ : Fin n → ℝ),
-      (∀ t : ℕ, (appnpStep α P h₀)^[t] h₀ =
-        ((1 - α) ^ t) • (P ^ t *ᵥ h₀) +
-        α • ∑ k ∈ Finset.range t, ((1 - α) ^ k) • (P ^ k *ᵥ h₀)) ∧
-      (0 < α → α ≤ 1 → (∀ u : Fin n → ℝ, sqNorm (P *ᵥ u) ≤ sqNorm u) →
-        ∃ hStar : Fin n → ℝ,
-          appnpStep α P h₀ hStar = hStar ∧
-          (∀ h', appnpStep α P h₀ h' = h' → h' = hStar) ∧
-          (∀ t : ℕ, sqNorm ((appnpStep α P h₀)^[t] h₀ - hStar) ≤
-            (1 - α) ^ (2 * t) * sqNorm (h₀ - hStar)) ∧
-          Tendsto (fun t : ℕ => sqNorm ((appnpStep α P h₀)^[t] h₀ - hStar)) atTop (nhds 0))) ∧
-    (∀ {n : ℕ} (hn : 0 < n) (w : Matrix (Fin n) (Fin n) ℝ) (hw_nn : ∀ i j, 0 ≤ w i j)
-      (α β : ℝ), 0 < α → α ≤ 1 → 0 ≤ β → β ≤ 1 →
-      ∀ h₀ : Fin n → ℝ,
-        let r := (1 - α) * (1 - β)
-        let lamStar := α / (1 - r)
-        let P := completeProp n β
-        (α ≤ lamStar ∧ lamStar ≤ 1) ∧
-        (∀ t : ℕ, dirichletEnergy w ((appnpStep α P h₀)^[t] h₀) =
-          (lamStar + (1 - lamStar) * r ^ t) ^ 2 * dirichletEnergy w h₀) ∧
-        (∀ t : ℕ, α ^ 2 * dirichletEnergy w h₀ ≤
-          dirichletEnergy w ((appnpStep α P h₀)^[t] h₀)) ∧
-        Tendsto (fun t : ℕ => dirichletEnergy w ((appnpStep α P h₀)^[t] h₀))
-          atTop (nhds (lamStar ^ 2 * dirichletEnergy w h₀))) ∧
-    ((∀ A : Matrix (Fin 6) (Fin 6) ℝ, A.IsSymm → wl2TriCount A = Matrix.trace (A * A * A)) ∧
-     (∀ i j : Fin 6, adjC6 i j = 1 → wl2Common adjC6 i j = 0) ∧
-     (∀ i j : Fin 6, adj2K3 i j = 1 → wl2Common adj2K3 i j = 1) ∧
-     wl2TriCount adjC6 = 0 ∧ wl2TriCount adj2K3 = 12)
-
-theorem symmetric_clip_gap_and_orthogonal_procrustes :
-    (∀ {m d : ℕ} (u v : Fin m → Fin d → ℝ) (ΔI ΔT : Fin d → ℝ) (c : ℝ),
-      (∀ j : Fin m, dotProduct ΔI (v j) = 0) →
-      (∀ i : Fin m, dotProduct ΔT (u i) = 0) →
-      dotProduct ΔI ΔT = c →
-      let S := fun i j => dotProduct (u i) (v j)
-      let S' := fun i j => dotProduct (u i + ΔI) (v j + ΔT)
-      (∀ i j, S' i j = S i j + c) ∧
-      (∀ i j, smax (S' i) j = smax (S i) j) ∧
-      (∀ j i, smax (fun k => S' k j) i = smax (fun k => S k j) i) ∧
-      symClipLoss S' = symClipLoss S) ∧
-    (∀ {d : ℕ} (QStar S : Matrix (Fin d) (Fin d) ℝ),
-      QStarᵀ * QStar = 1 →
-      S.IsHermitian →
-      (∀ x : Fin d → ℝ, 0 ≤ dotProduct x (S *ᵥ x)) →
-      let A := QStar * S
-      ∀ Q : Matrix (Fin d) (Fin d) ℝ, Qᵀ * Q = 1 →
-        Matrix.trace (Qᵀ * A) ≤ Matrix.trace S ∧
-        Matrix.trace (QStarᵀ * A) = Matrix.trace S ∧
-        ((∀ x : Fin d → ℝ, x ≠ 0 → 0 < dotProduct x (S *ᵥ x)) →
-          (Matrix.trace (Qᵀ * A) = Matrix.trace S ↔ Q = QStar)))
-
-theorem equivariant_appnp_wl2_clip_a41_witness :
-    ((∀ θ : ℝ, ((3 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + (4 : ℝ) • J2) * rot2 θ =
-        rot2 θ * ((3 : ℝ) • 1 + (4 : ℝ) • J2)) ∧
-     Matrix.diagonal (![2, 1] : Fin 2 → ℝ) * J2 ≠ J2 * Matrix.diagonal ![2, 1]) ∧
-    (Matrix.diagonal (![1, 1, 2] : Fin 3 → ℝ) * Rx3 ≠ Rx3 * Matrix.diagonal ![1, 1, 2] ∧
-     cross3 (Rz3 *ᵥ ![1, 0, 0]) (Rz3 *ᵥ ![0, 1, 0]) = Rz3 *ᵥ cross3 ![1, 0, 0] ![0, 1, 0] ∧
-     cross3 ((-(1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ ![1, 0, 0])
-            ((-(1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ ![0, 1, 0]) ≠
-       (-(1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ cross3 ![1, 0, 0] ![0, 1, 0]) ∧
-    (let wK3 : Matrix (Fin 3) (Fin 3) ℝ := fun i j => if i = j then 0 else 1
-     let h₀ : Fin 3 → ℝ := ![1, -1, 0]
-     dirichletEnergy wK3 h₀ = 6 ∧
-     (∀ t : ℕ, 1 ≤ t → dirichletEnergy wK3 ((appnpStep (1 / 2) (completeProp 3 1) h₀)^[t] h₀) = 3 / 2) ∧
-     (∀ t : ℕ, (8 / 3 : ℝ) ≤ dirichletEnergy wK3 ((appnpStep (1 / 2) (completeProp 3 (1 / 2)) h₀)^[t] h₀))) ∧
-    (adjC6 0 1 = 1 ∧ adj2K3 0 1 = 1 ∧
-     wl2Common adjC6 0 1 = 0 ∧ wl2Common adj2K3 0 1 = 1 ∧
-     wl2TriCount adjC6 = 0 ∧ wl2TriCount adj2K3 = 12) ∧
-    (let u : Fin 2 → Fin 4 → ℝ := ![![1, 0, 0, 0], ![0, 1, 0, 0]]
-     let v : Fin 2 → Fin 4 → ℝ := ![![1, 0, 0, 0], ![0, 1, 0, 0]]
-     let ΔI : Fin 4 → ℝ := ![0, 0, 5, 0]
-     let ΔT : Fin 4 → ℝ := ![0, 0, 5, 7]
-     (∀ i j, dotProduct (u i + ΔI) (v j + ΔT) = dotProduct (u i) (v j) + 25) ∧
-     symClipLoss (fun i j => dotProduct (u i + ΔI) (v j + ΔT)) =
-       symClipLoss (fun i j => dotProduct (u i) (v j))) ∧
-    (let S : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![3, 1]
-     let A : Matrix (Fin 2) (Fin 2) ℝ := J2 * S
-     Matrix.trace (J2ᵀ * A) = 4 ∧
-     Matrix.trace ((1 : Matrix (Fin 2) (Fin 2) ℝ)ᵀ * A) = 0 ∧
-     Matrix.trace ((Matrix.diagonal (![1, -1] : Fin 2 → ℝ))ᵀ * A) = 0 ∧
-     (∀ Q : Matrix (Fin 2) (Fin 2) ℝ, Qᵀ * Q = 1 →
-       Matrix.trace (Qᵀ * A) ≤ 4 ∧ (Matrix.trace (Qᵀ * A) = 4 ↔ Q = J2)))
 
 ```
