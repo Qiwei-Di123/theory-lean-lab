@@ -256,7 +256,7 @@ theorem deq_banach_fixed_point_and_implicit_grad
         ((ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) dz).prod (ContinuousLinearMap.id ℝ ℝ)) θ₀ :=
       hz.hasFDerivAt.prodMk (hasFDerivAt_id θ₀)
     have hcomp : HasDerivAt (fun θ => F (zStar θ, θ)) (F' (dz, 1)) θ₀ := by
-      have hc := (hF.comp θ₀ hpair).hasDerivAt
+      have hc := (HasFDerivAt.comp (f := fun θ : ℝ => (zStar θ, θ)) θ₀ hF hpair).hasDerivAt
       simpa using hc
     have hfun : (fun θ => F (zStar θ, θ)) = zStar := funext fun θ => (hfix θ).symm
     rw [hfun] at hcomp
@@ -561,7 +561,7 @@ theorem cot_scratchpad_parity_and_bellman_ford :
         rw [← Finset.prod_mul_distrib]
         exact Finset.prod_eq_one fun i _ => by cases x i <;> simp [bitSign]
       simp_rw [hsq]
-      simp [Fintype.card_fun]
+      simp
     · simp only [hST, ↓reduceIte]
       have hsym : ∃ i₀ : Fin d, (i₀ ∈ S ∧ i₀ ∉ T) ∨ (i₀ ∉ S ∧ i₀ ∈ T) := by
         by_contra h
@@ -605,8 +605,23 @@ theorem cot_scratchpad_parity_and_bellman_ford :
               (Equiv.sum_comp flip (fun x => (∏ i ∈ S, bitSign (x i)) * (∏ i ∈ T, bitSign (x i)))).symm
           _ = ∑ x : Fin d → Bool, -((∏ i ∈ S, bitSign (x i)) * (∏ i ∈ T, bitSign (x i))) :=
               Finset.sum_congr rfl fun x _ => hneg x
-          _ = _ := Finset.sum_neg_distrib
+          _ = -(∑ x : Fin d → Bool, (∏ i ∈ S, bitSign (x i)) * (∏ i ∈ T, bitSign (x i))) := by
+              rw [Finset.sum_neg_distrib]
       linarith
+  have hwalkCost_split : ∀ {n : ℕ} (w : Fin n → Fin n → WithTop ℝ)
+      (s t x : Fin n) (l₁ l₂ : List (Fin n)),
+      walkCost w s t (l₁ ++ [x] ++ l₂) = walkCost w s x l₁ + walkCost w x t l₂ := by
+    intro n w s t x l₁ l₂
+    induction l₁ generalizing s with
+    | nil => simp [walkCost]
+    | cons y ys ih1 => simp [walkCost, ih1 y, add_assoc]
+  have hwalkCost_concat : ∀ {n : ℕ} (w : Fin n → Fin n → WithTop ℝ)
+      (u mid v : Fin n) (q : List (Fin n)),
+      walkCost w u v (q ++ [mid]) = walkCost w u mid q + w mid v := by
+    intro n w u mid v q
+    simpa [walkCost] using hwalkCost_split w u v mid q []
+  have hexists_snoc : ∀ {α : Type*} (l : List α), l ≠ [] → ∃ q a, l = q ++ [a] := fun l hne =>
+    ⟨l.dropLast, l.getLast hne, (List.dropLast_append_getLast hne).symm⟩
   have hbf_walk : ∀ (n : ℕ) (w : Fin n → Fin n → WithTop ℝ) (src : Fin n),
       (∀ u v, 0 ≤ w u v) → (∀ u, w u u = 0) →
       (∀ t v, bfDist w src (t + 1) v ≤ bfDist w src t v) ∧
@@ -645,18 +660,10 @@ theorem cot_scratchpad_parity_and_bellman_ford :
         | cons _ _ => simp at hp
       | succ k ih =>
         intro p v hp
-        -- Split off the last vertex of p
         have hne : p ≠ [] := by intro h; simp [h] at hp
-        have hconcat : ∀ (u mid v : Fin n) (q : List (Fin n)),
-            walkCost w u v (q ++ [mid]) = walkCost w u mid q + w mid v := by
-          intro u mid v q
-          induction q generalizing u with
-          | nil => simp [walkCost]
-          | cons a rest ihr =>
-            simp only [List.cons_append, walkCost, ihr a, add_assoc]
-        obtain ⟨q, mid, rfl⟩ := List.exists_concat_of_ne_nil hne
-        simp only [List.length_concat] at hp
-        rw [List.concat_eq_append, hconcat src mid v q]
+        obtain ⟨q, mid, rfl⟩ := hexists_snoc p hne
+        simp only [List.length_append, List.length_singleton] at hp
+        rw [hwalkCost_concat w src mid v q]
         calc bfDist w src (k + 2) v
             ≤ bfDist w src (k + 1) mid + w mid v := hstep_le (k + 1) mid v
           _ ≤ walkCost w src mid q + w mid v := add_le_add_right (ih q mid (by omega)) _
@@ -664,7 +671,6 @@ theorem cot_scratchpad_parity_and_bellman_ford :
         ∀ p : List (Fin n), p.length ≤ t - 1 → bfDist w src t v ≤ walkCost w src v p := by
       intro t v ht p hp
       exact le_trans (hmono_le (show p.length + 1 ≤ t by omega) v) (hwalk p.length p v rfl)
-    -- Every bfDist src t v is either ⊤ or attained by a walk of length ≤ t - 1 (for t ≥ 1)
     have hattain : ∀ (t : ℕ) (v : Fin n),
         (t = 0 ∧ v = src ∧ bfDist w src 0 v = 0) ∨
         bfDist w src t v = ⊤ ∨
@@ -680,22 +686,19 @@ theorem cot_scratchpad_parity_and_bellman_ford :
         intro v
         by_cases ht0 : t = 0
         · subst ht0
-          unfold bfDist
-          simp only [Function.iterate_one, bfStep]
-          by_cases hinf : (Finset.univ.inf fun u : Fin n => (if u = src then (0 : WithTop ℝ) else ⊤) + w u v) = ⊤
-          · right; left; exact hinf
-          · right; right
-            refine ⟨[], by omega, ?_⟩
-            have hle : (Finset.univ.inf fun u : Fin n =>
-                (if u = src then (0 : WithTop ℝ) else ⊤) + w u v) = w src v := by
-              apply le_antisymm
-              · have h1 := Finset.inf_le
-                  (f := fun u : Fin n => (if u = src then (0 : WithTop ℝ) else ⊤) + w u v)
-                  (Finset.mem_univ src)
-                simpa using h1
-              · refine Finset.le_inf fun u _ => ?_
-                by_cases hu : u = src <;> simp [hu]
-            simp [walkCost, hle]
+          have hbf1 : bfDist w src 1 v = w src v := by
+            unfold bfDist
+            rw [Function.iterate_one]
+            unfold bfStep
+            apply le_antisymm
+            · have h1 := Finset.inf_le
+                (f := fun u : Fin n => (if u = src then (0 : WithTop ℝ) else ⊤) + w u v)
+                (Finset.mem_univ src)
+              simpa using h1
+            · refine Finset.le_inf fun u _ => ?_
+              by_cases hu : u = src <;> simp [hu]
+          right; right
+          exact ⟨[], by omega, by simp [walkCost, hbf1]⟩
         · have hne_n : (Finset.univ : Finset (Fin n)).Nonempty := ⟨src, Finset.mem_univ src⟩
           obtain ⟨u, _, hu⟩ := Finset.exists_mem_eq_inf Finset.univ hne_n
             (fun u : Fin n => bfDist w src t u + w u v)
@@ -705,14 +708,8 @@ theorem cot_scratchpad_parity_and_bellman_ford :
           · exact False.elim (ht0 h0)
           · right; left; rw [hbf_eq, htop, WithTop.top_add]
           · right; right
-            have hconcat : walkCost w src v (p ++ [u]) = walkCost w src u p + w u v := by
-              clear hbf_eq hp_cost hp_len hu
-              induction p generalizing src with
-              | nil => simp [walkCost]
-              | cons a rest ihr => simp only [List.cons_append, walkCost, ihr a, add_assoc]
             refine ⟨p ++ [u], by simp; omega, ?_⟩
-            rw [hconcat, hp_cost, hbf_eq]
-    -- Shortcut any walk with p.length ≥ n - 1 (for n ≥ 2) to length < n - 1 using pigeonhole!
+            rw [hwalkCost_concat w src u v p, hp_cost, hbf_eq]
     have hshortcut : 2 ≤ n → ∀ (k : ℕ) (u v : Fin n) (p : List (Fin n)),
         p.length = k → n - 1 ≤ p.length →
         ∃ q : List (Fin n), q.length < n - 1 ∧ walkCost w u v q ≤ walkCost w u v p := by
@@ -720,115 +717,87 @@ theorem cot_scratchpad_parity_and_bellman_ford :
       induction k using Nat.strong_induction_on with
       | _ k ih =>
         intro u v p hlen hbig
-        -- Consider the list of vertices [u] ++ p (length k + 1 ≥ n)
-        -- Actually [u] ++ p ++ [v] has length k + 2 ≥ n + 1 > Fintype.card (Fin n)!
+        have hplen : 1 ≤ p.length := by omega
         let verts : List (Fin n) := u :: (p ++ [v])
         have hvlen : verts.length = k + 2 := by simp [verts, hlen]
         have hnot_nodup : ¬ verts.Nodup := fun hnd => by
           have := hnd.length_le_card
           rw [Fintype.card_fin, hvlen] at this
           omega
-        -- Find a repeated vertex in verts
-        have hrep : ∃ (a b c : List (Fin n)) (x : Fin n),
-            verts = a ++ [x] ++ b ++ [x] ++ c := by
-          clear hvlen hnot_nodup
-          -- Helper lemma on any list that is not Nodup
-          have haux : ∀ (l : List (Fin n)), ¬ l.Nodup →
-              ∃ (a b c : List (Fin n)) (x : Fin n), l = a ++ [x] ++ b ++ [x] ++ c := by
-            intro l
-            induction l with
-            | nil => intro h; exact False.elim (h List.nodup_nil)
-            | cons x xs ihl =>
-              intro hnd
-              rw [List.nodup_cons] at hnd
-              by_cases hx : x ∈ xs
-              · obtain ⟨b, c, rfl⟩ := List.append_of_mem hx
-                exact ⟨[], b, c, x, by simp⟩
-              · have hxs : ¬ xs.Nodup := fun h => hnd ⟨hx, h⟩
-                obtain ⟨a, b, c, y, rfl⟩ := ihl hxs
-                exact ⟨x :: a, b, c, y, by simp [List.append_assoc]⟩
-          exact haux verts ‹¬ verts.Nodup›
-        -- Short-circuiting helper: walkCost of a ++ [x] ++ b ++ [x] ++ c has cycle [x] ++ b ++ [x] ≥ 0
-        have hwc_nonneg : ∀ (x y : Fin n) (r : List (Fin n)), 0 ≤ walkCost w x y r := by
-          intro x y r
-          induction r generalizing x with
-          | nil => exact hwnn x y
-          | cons a rest ihr => exact add_nonneg (hwnn x a) (ihr a)
-        have hwc_drop : ∀ (a b c : List (Fin n)) (u v x : Fin n),
-            (u :: (p ++ [v])) = a ++ [x] ++ b ++ [x] ++ c →
-            ∃ p' : List (Fin n), p'.length < p.length ∧ walkCost w u v p' ≤ walkCost w u v p := by
-          intro a b c u v x heq
-          have hcost_eq : ∀ (s t : Fin n) (l₁ l₂ : List (Fin n)),
-              walkCost w s t (l₁ ++ [x] ++ l₂) = walkCost w s x l₁ + walkCost w x t l₂ := by
-            intro s t l₁ l₂
-            induction l₁ generalizing s with
-            | nil => simp [walkCost]
-            | cons y ys ih1 => simp [walkCost, ih1 y, add_assoc]
-          have hwc_self : ∀ (l₁ : List (Fin n)), 0 ≤ walkCost w x x l₁ := hwc_nonneg x x
+        have haux : ∀ (l : List (Fin n)), ¬ l.Nodup →
+            ∃ (a b c : List (Fin n)) (x : Fin n), l = a ++ [x] ++ b ++ [x] ++ c := by
+          intro l
+          induction l with
+          | nil => intro h; exact False.elim (h List.nodup_nil)
+          | cons x xs ihl =>
+            intro hnd
+            rw [List.nodup_cons] at hnd
+            by_cases hx : x ∈ xs
+            · obtain ⟨b, c, rfl⟩ := List.append_of_mem hx
+              exact ⟨[], b, c, x, by simp⟩
+            · have hxs : ¬ xs.Nodup := fun h => hnd ⟨hx, h⟩
+              obtain ⟨a, b, c, y, rfl⟩ := ihl hxs
+              exact ⟨x :: a, b, c, y, by simp [List.append_assoc]⟩
+        obtain ⟨a, b, c, x, hrep_eq⟩ := haux verts hnot_nodup
+        have hwc_nonneg : ∀ (s t : Fin n) (r : List (Fin n)), 0 ≤ walkCost w s t r := by
+          intro s t r
+          induction r generalizing s with
+          | nil => exact hwnn s t
+          | cons z rest ihr => exact add_nonneg (hwnn s z) (ihr z)
+        have hwc_self : 0 ≤ walkCost w x x b := hwc_nonneg x x b
+        have hdrop : ∃ p' : List (Fin n), p'.length < p.length ∧ walkCost w u v p' ≤ walkCost w u v p := by
           cases a with
           | nil =>
-            -- x = u!
-            simp only [List.nil_append, List.cons_append] at heq
-            injection heq with hux hrest
+            simp only [verts, List.nil_append, List.cons_append] at hrep_eq
+            injection hrep_eq with hux hrest
             subst hux
-            -- p ++ [v] = b ++ [u] ++ c
             cases c with
             | nil =>
-              -- u = v! Empty walk p' = [] has cost 0 = w u u ≤ walkCost!
               simp only [List.append_nil] at hrest
-              have huv : u = v := by
-                have := congr_arg List.getLast? hrest
-                simp at this
-                exact this.symm
-              subst huv
+              have hrest' : p ++ [v] = (b ++ [u]) := hrest
+              have hlast : v = u := by
+                have h := congr_arg List.getLast? hrest'
+                simpa using h
+              rw [hlast]
               refine ⟨[], by omega, ?_⟩
               simp [walkCost, hwdiag u, hwc_nonneg u u p]
             | cons c0 cs =>
-              have hlast : (p ++ [v]) = (b ++ [u] ++ c0 :: cs) := hrest
-              have hne : c0 :: cs ≠ [] := List.cons_ne_nil _ _
-              obtain ⟨c', v', hc'⟩ := List.exists_concat_of_ne_nil hne
-              rw [hc', List.concat_eq_append, ← List.append_assoc] at hlast
-              have hpeq : p = b ++ [u] ++ c' ∧ v = v' := by
-                have := List.append_inj_right' hlast rfl
-                exact ⟨List.append_inj_left' hlast rfl, by simpa using this⟩
-              refine ⟨c', by rw [hpeq.1]; simp; omega, ?_⟩
-              rw [hpeq.1, hcost_eq u v b c']
-              exact le_add_of_nonneg_left (hwc_self b)
+              obtain ⟨c', v', hc'⟩ := hexists_snoc (c0 :: cs) (List.cons_ne_nil c0 cs)
+              rw [hc', ← List.append_assoc] at hrest
+              have hpeq : p = b ++ [u] ++ c' := List.append_inj_left' hrest rfl
+              refine ⟨c', by rw [hpeq]; simp; omega, ?_⟩
+              rw [hpeq, hwalkCost_split w u v u b c']
+              exact le_add_of_nonneg_left hwc_self
           | cons a0 as =>
-            simp only [List.cons_append] at heq
-            injection heq with hu0 hrest
+            simp only [verts, List.cons_append] at hrep_eq
+            injection hrep_eq with hu0 hrest
             subst hu0
-            -- p ++ [v] = as ++ [x] ++ b ++ [x] ++ c
             cases c with
             | nil =>
               simp only [List.append_nil] at hrest
-              have hxv : x = v := by
-                have := congr_arg List.getLast? hrest
-                simp at this
-                exact this.symm
-              subst hxv
-              have hpeq : p = as ++ [v] ++ b := by
-                have h := congr_arg (fun l => l.dropLast) hrest
-                simpa [List.dropLast_concat, List.append_assoc] using h
-              refine ⟨as, by rw [hpeq]; simp; omega, ?_⟩
-              rw [hpeq, hcost_eq u v as b]
-              exact le_add_of_nonneg_right (hwc_self b)
+              have hrest' : p ++ [v] = (as ++ [x] ++ b) ++ [x] := by
+                simpa [List.append_assoc] using hrest
+              have hpeq : p = as ++ [x] ++ b := List.append_inj_left' hrest' rfl
+              have hxv : v = x := by
+                have h := List.append_inj_right' hrest' rfl
+                simpa using h
+              rw [hxv, hpeq, hwalkCost_split w u x x as b]
+              refine ⟨as, by simp; omega, le_add_of_nonneg_right hwc_self⟩
             | cons c0 cs =>
-              obtain ⟨c', v', hc'⟩ := List.exists_concat_of_ne_nil (List.cons_ne_nil c0 cs)
-              rw [hc', List.concat_eq_append] at hrest
+              obtain ⟨c', v', hc'⟩ := hexists_snoc (c0 :: cs) (List.cons_ne_nil c0 cs)
+              rw [hc'] at hrest
               have hrest' : p ++ [v] = (as ++ [x] ++ b ++ [x] ++ c') ++ [v'] := by
                 simpa [List.append_assoc] using hrest
               have hpeq : p = as ++ [x] ++ b ++ [x] ++ c' := List.append_inj_left' hrest' rfl
               refine ⟨as ++ [x] ++ c', by rw [hpeq]; simp; omega, ?_⟩
-              rw [hpeq]
-              have h1 : walkCost w u v (as ++ [x] ++ b ++ [x] ++ c') =
-                  walkCost w u x as + walkCost w x x b + walkCost w x v c' := by
-                rw [show as ++ [x] ++ b ++ [x] ++ c' = (as ++ [x] ++ b) ++ [x] ++ c' by simp [List.append_assoc],
-                  hcost_eq u v (as ++ [x] ++ b) c', hcost_eq u x as b]
-              rw [h1, hcost_eq u v as c']
-              exact add_le_add_right (le_add_of_nonneg_right (hwc_self b)) _
-        obtain ⟨a, b, c, x, hrep_eq⟩ := hrep
-        obtain ⟨p', hp'_lt, hp'_le⟩ := hwc_drop a b c u v x hrep_eq
+              rw [hpeq,
+                show as ++ [x] ++ b ++ [x] ++ c' = (as ++ [x] ++ b) ++ [x] ++ c' by
+                  simp [List.append_assoc],
+                hwalkCost_split w u v x (as ++ [x] ++ b) c',
+                hwalkCost_split w u x x as b,
+                hwalkCost_split w u v x as c']
+              exact add_le_add_right (le_add_of_nonneg_right hwc_self) _
+        obtain ⟨p', hp'_lt, hp'_le⟩ := hdrop
         by_cases hsmall : p'.length < n - 1
         · exact ⟨p', hsmall, hp'_le⟩
         · obtain ⟨q, hq_lt, hq_le⟩ := ih p'.length (by omega) u v p' rfl (by omega)
@@ -837,8 +806,8 @@ theorem cot_scratchpad_parity_and_bellman_ford :
     intro hn t v ht
     by_cases hn1 : n = 1
     · have hv : v = src := Fin.ext (by omega)
-      subst hv
-      apply le_antisymm _ (hmono_le ht src)
+      rw [hv]
+      apply le_antisymm (hmono_le ht src)
       have h0_nn : ∀ s : ℕ, 0 ≤ bfDist w src s src := fun s => by
         induction s with
         | zero => simp [bfDist]
@@ -846,12 +815,12 @@ theorem cot_scratchpad_parity_and_bellman_ford :
           unfold bfDist; rw [Function.iterate_succ_apply']; unfold bfStep
           refine Finset.le_inf fun u _ => ?_
           have hu : u = src := Fin.ext (by omega)
-          subst hu
+          rw [hu]
           simpa [hwdiag src] using ihs
       rw [show n - 1 = 0 by omega]
       simpa [bfDist] using h0_nn t
     have hn2 : 2 ≤ n := by omega
-    apply le_antisymm _ (hmono_le ht v)
+    apply le_antisymm (hmono_le ht v)
     rcases hattain t v with ⟨ht0, _, _⟩ | htop | ⟨p, _, hp_cost⟩
     · omega
     · rw [htop]; exact le_top
@@ -894,9 +863,16 @@ theorem cot_scratchpad_parity_and_bellman_ford :
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [Finset.mul_sum]
           refine Finset.sum_congr rfl fun j _ => by ring
-        rw [sub_eq_add_neg, add_sq, add_sq, hlin]
-        ring_nf
-        simp [Finset.mul_sum, mul_assoc, mul_comm, mul_left_comm]
+        set L : ℝ := ∑ i : Fin d, w i * bitSign (x i)
+        set P : ℝ := ∏ i : Fin d, bitSign (x i)
+        have h1 : (w₀ + L - P) ^ 2 = w₀ ^ 2 + L ^ 2 + P ^ 2 + 2 * w₀ * L - 2 * w₀ * P - 2 * (L * P) := by ring
+        rw [h1, hlin, sq P]
+        have h2 : L * P = ∑ i : Fin d, w i * (bitSign (x i) * P) := by
+          dsimp [L]; rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun i _ => by ring
+        have h3 : 2 * w₀ * L = 2 * w₀ * ∑ i : Fin d, w i * (1 * bitSign (x i)) := by
+          dsimp [L]; simp
+        rw [h2, h3]
+        simp only [one_mul]
       simp_rw [hterm]
       rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.sum_add_distrib,
         Finset.sum_add_distrib, Finset.sum_add_distrib]
@@ -906,7 +882,14 @@ theorem cot_scratchpad_parity_and_bellman_ford :
              (∏ k ∈ ({j} : Finset (Fin d)), bitSign (x k))) =
           (2 : ℝ) ^ d * ∑ i : Fin d, w i ^ 2 := by
         rw [Finset.sum_comm]
-        simp_rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ)]
+        have hswap2 : ∀ i : Fin d,
+            ∑ x : Fin d → Bool, ∑ j : Fin d, (w i * w j) *
+              ((∏ k ∈ ({i} : Finset (Fin d)), bitSign (x k)) *
+               (∏ k ∈ ({j} : Finset (Fin d)), bitSign (x k))) =
+            ∑ j : Fin d, ∑ x : Fin d → Bool, (w i * w j) *
+              ((∏ k ∈ ({i} : Finset (Fin d)), bitSign (x k)) *
+               (∏ k ∈ ({j} : Finset (Fin d)), bitSign (x k))) := fun i => Finset.sum_comm
+        simp_rw [hswap2]
         trans ∑ i : Fin d, ∑ j : Fin d, (w i * w j) * (if ({i} : Finset (Fin d)) = {j} then (2 : ℝ) ^ d else 0)
         · refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
           rw [← Finset.mul_sum, hsum_sign_pair d {i} {j}]
