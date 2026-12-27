@@ -4156,3 +4156,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `mha_iid_score_noise_concentration`、`muon_prenorm_stack_entry_bound`、`rope_iid_qk_noise_concentration`、`mha_muon_rope_d25_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（1 条无害 unused `let U` 警告；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
+## 2026-12-27 · M26 验真卡片：【跨支柱 `M24 × M25 × A25 × O26 × D25` · 深化 `M-1 / M-4 / M-5` · 第 135 个 Lean 文件 · 第 17 轮收官】`PAC` 多头注意力样本复杂度、对数级 `Muon` `Pre-Norm` 栈进站步数律与第 17 轮统一 Transformer 稳定性证书
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3146/3146` jobs [M26 单文件 `7.8s`]，`check_integrity.py` **135** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M26PACMHAScoreMuonEntryAndUnified.lean`
+
+### 一句话白话
+**完美收官第 17 轮（`A25 → O26 → D25 → M26`），把多头注意力、多层 `Pre-Norm` 栈、`Muon` 优化器、`RoPE` 百万上下文和 `PAC` 统计泛化全部锁进一张工程预算表：**
+1. **`PAC` 多头注意力样本复杂度（`D25 × M24`）**：给定容忍误差 `ε > 0`、噪声上界 `δ > 0` 与失败预算 `γ ∈ (0, 1)`，只要 **`n ≥ 2 δ² log(2/γ) / ε²`**，至少以 **`1 - γ`** 概率保证多头输出漂移 **`‖Δ mhaOut‖ ≤ 2 B (∑ L_h) √(η₀ (|μ| + ε))`**！
+2. **对数级 `Muon` `Pre-Norm` 栈稳定步数律（`D25 × M25`）**：即使各层值矩阵初始化在吸收球 `1/λ` 之外（`R₀ > 1/λ`），只需训练 **`t ≥ log((R₀ - 1/λ) / ε_m) / (η λ)`** 步，任意深度 `L ≥ 1`（`α = 1/L`）因果栈的输出范数就全部收口进 **`‖h_0(i)‖ + 1/λ + ε_m`**！
+3. **第 17 轮统一 Transformer 证书（`A25 × O26 × D25 × M24`）**：单条定理同时锁死：多头 `√H` 拼接凸包、`Muon` 栈步数&深度双一致界与因果零泄漏、`RoPE` 位置无关高概率稳定界、以及有限假设类 `PAC` 泛化上界！
+
+### 成立前提（与审阅注记）
+- **零警告、`MATCHES`**：3 条主定理与 3 条具体见证（包含直接实例化 `muon_prenorm_stack_log_entry_scaling` 与 `mha_concat_sqrt_hull`）全部 100% 对齐无缩水！（继承 `O26/D25` 已披露的 `0 ≤ L h` 与方阵 `W_V` 适用域。）
+
+### 极简具体例子（`pac_mha_muon_unified_m26_witness`）
+- **多头 `PAC` 样本数（`δ = 1, ε = 1/2, γ = 1/10`）**：`8 log 20 ≤ 24`，只需 **`n = 24`** 样本即可达 90% 置信！
+- **4 层 `Muon` `Pre-Norm` 栈进站步数（`λ = 1/2, η = 1/2, R₀ = 4, ε_m = 1/2`）**：`4 log 4 ≤ 6`，第 **`t = 6`** 步直接锁死 **`‖h_4(6, i)‖ ≤ ‖h_0(i)‖ + 5/2`**！
+- **2 头拼接凸包（`H = 2, B = 5, L_tot = 1`）**：**`‖W_O_cat (concatHeads)‖ ≤ 5√2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M26PACMHAScoreMuonEntryAndUnified.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `pac_mha_score_noise_sample_complexity`、`muon_prenorm_stack_log_entry_scaling`、`unified_round17_transformer_certificate`、`pac_mha_muon_unified_m26_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（收官第 17 轮，共 135 个 Lean 文件！注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
