@@ -242,13 +242,13 @@ theorem so2_and_so3_equivariance_schur_law :
       funext i
       have hi := hpair (Rᵀ *ᵥ Pi.single i 1)
       rw [Matrix.mulVec_mulVec, hRRT, Matrix.one_mulVec] at hi
-      simpa [dotProduct] using hi
+      simpa [dotProduct, Pi.single_apply] using hi
     exact ⟨hcross, htriple⟩
   refine ⟨fun W => ⟨hSO2_all W, hSO2_J W⟩, ⟨hRx, hRy, hRz⟩,
           fun W => ⟨hSO3_all W, hSO3_gen W⟩, hO3, ?_⟩
   intro P
   refine ⟨by ext i j; fin_cases i <;> fin_cases j <;> simp [P],
-          by rw [Matrix.det_fin_three]; norm_num [P], ?_⟩
+          by rw [Matrix.det_fin_three]; simp [P], ?_⟩
   intro u v
   constructor
   · funext i; fin_cases i <;> simp [P, cross3, Matrix.neg_mulVec]
@@ -353,10 +353,10 @@ theorem appnp_teleport_anti_oversmoothing_and_2wl_separation :
         simp only [pow_zero, one_smul, Matrix.one_mulVec]
         ext i
         simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_apply, pow_succ']
-        have hshift : (1 - α) * (α * ∑ k ∈ Finset.range t, (1 - α) ^ k * (P ^ (k + 1) *ᵥ h₀) i) =
-            α * ∑ k ∈ Finset.range t, (1 - α) * (1 - α) ^ k * (P ^ (k + 1) *ᵥ h₀) i := by
-          rw [show (1 - α) * (α * ∑ k ∈ Finset.range t, (1 - α) ^ k * (P ^ (k + 1) *ᵥ h₀) i) =
-                α * ((1 - α) * ∑ k ∈ Finset.range t, (1 - α) ^ k * (P ^ (k + 1) *ᵥ h₀) i) by ring,
+        have hshift : (1 - α) * (α * ∑ k ∈ Finset.range t, (1 - α) ^ k * ((P * P ^ k) *ᵥ h₀) i) =
+            α * ∑ k ∈ Finset.range t, (1 - α) * (1 - α) ^ k * ((P * P ^ k) *ᵥ h₀) i := by
+          rw [show (1 - α) * (α * ∑ k ∈ Finset.range t, (1 - α) ^ k * ((P * P ^ k) *ᵥ h₀) i) =
+                α * ((1 - α) * ∑ k ∈ Finset.range t, (1 - α) ^ k * ((P * P ^ k) *ᵥ h₀) i) by ring,
               Finset.mul_sum]
           congr 1
           exact Finset.sum_congr rfl fun _ _ => by ring
@@ -646,7 +646,8 @@ theorem symmetric_clip_gap_and_orthogonal_procrustes :
         rw [hspec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
             show Uᵀ *ᵥ ei = Pi.single i 1 by
               dsimp [ei]; rw [Matrix.mulVec_mulVec, hUtU, Matrix.one_mulVec]]
-        have hdiag : Matrix.diagonal σ *ᵥ Pi.single i (1 : ℝ) = σ i • Pi.single i 1 := by
+        have hdiag : Matrix.diagonal σ *ᵥ (Pi.single i (1 : ℝ) : Fin d → ℝ) =
+            σ i • (Pi.single i (1 : ℝ) : Fin d → ℝ) := by
           funext j; simp [Matrix.mulVec_diagonal, Pi.single_apply]
         rw [hdiag, Matrix.mulVec_smul]
       rw [hS_ei, dotProduct_smul, smul_eq_mul]
@@ -655,7 +656,7 @@ theorem symmetric_clip_gap_and_orthogonal_procrustes :
         rw [Matrix.dotProduct_mulVec, show (U *ᵥ Pi.single i 1) ᵥ* U = Uᵀ *ᵥ (U *ᵥ Pi.single i 1) by
               simpa using Matrix.vecMul_transpose Uᵀ (U *ᵥ Pi.single i 1),
             Matrix.mulVec_mulVec, hUtU, Matrix.one_mulVec]
-        simp [dotProduct]
+        simp [dotProduct, Pi.single_apply]
       rw [hnorm, mul_one]
     have hσ_nn : ∀ i : Fin d, 0 ≤ σ i := fun i => by rw [← hval_eig i]; exact hSpsd _
     let M : Matrix (Fin d) (Fin d) ℝ := Uᵀ * Qᵀ * QStar * U
@@ -668,8 +669,8 @@ theorem symmetric_clip_gap_and_orthogonal_procrustes :
             simp [Matrix.transpose_mul, Matrix.mul_assoc]
         _ = Uᵀ * QStarᵀ * Q * (U * Uᵀ) * Qᵀ * QStar * U := by simp [Matrix.mul_assoc]
         _ = Uᵀ * QStarᵀ * (Q * Qᵀ) * QStar * U := by rw [hUUt]; simp [Matrix.mul_assoc]
-        _ = Uᵀ * (QStarᵀ * QStar) * U := by rw [hQQt]; simp
-        _ = Uᵀ * U := by rw [hQS]; simp [Matrix.mul_assoc]
+        _ = Uᵀ * (QStarᵀ * QStar) * U := by rw [hQQt]; simp [Matrix.mul_assoc]
+        _ = Uᵀ * U := by rw [hQS]; simp
         _ = 1 := hUtU
     have hcol_norm : ∀ i : Fin d, ∑ j : Fin d, (M j i) ^ 2 = 1 := by
       intro i
@@ -815,6 +816,7 @@ theorem equivariant_appnp_wl2_clip_a41_witness :
     · intro h
       have h2 := congrFun h 2
       simp [cross3, Matrix.mulVec, dotProduct, Fin.sum_univ_three] at h2
+      norm_num at h2
   -- 3. K₃ APPNP
   · intro wK3 h₀
     have hw_nn : ∀ i j : Fin 3, 0 ≤ wK3 i j := fun i j => by by_cases hij : i = j <;> simp [wK3, hij]
