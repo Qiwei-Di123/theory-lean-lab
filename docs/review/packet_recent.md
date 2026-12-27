@@ -20,14 +20,114 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3b522b6`, committed `2026-12-27 20:06:27 +0000`)
-- **Generated**: `2026-12-27 20:11 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 205 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `205` Lean files (`142,182` lines), **`1332`** public `theorem` declarations, **`452`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=43 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `447b64b`, committed `2026-12-27 20:28:07 +0000`)
+- **Generated**: `2026-12-27 20:34 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 208 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `208` Lean files (`144,397` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=44 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D43` — D43 (`D-7` | Level-2 Deepening toward `✅ SOLID`): Nonlinear Logistic Spurious-Shortcut — Equilibrium & Dynamics, Multi-Class Temperature-Scaling Calibration Optimality, and — Conti
+*File*: `TheoryLab/NNSubRiemannian/D43SpuriousDynamicsTempScalingAndRadonNikodym.lean` (1244 lines | 4 theorems, 0 lemmas, 19 defs)
+
+**Definitions**: `logLoss`, `sigTail`, `spurLogLoss`, `droLogLoss`, `bAsym`, `bInit`, `aFlip`, `uStar`, `bStar`, `tempSoftmax`, `tempLSE`, `pMeanK`, `pVarK`, `tempNLL`, `tempNLLGrad`, `tempNLLHess`, `iwDensity`, `chiSqDiv`, ... (+1 more)
+
+```lean
+theorem spurious_logistic_shortcut_phase_and_dro {p : ℝ} (hp1 : 1 / 2 < p) (hp2 : p < 1) :
+    0 < bAsym p ∧ bInit p = 2 * bAsym p ∧ bStar p 0 = bInit p ∧
+    (∀ a : ℝ, bAsym p < bStar p a) ∧
+    StrictAnti (bStar p) ∧
+    (∀ a : ℝ, 0 ≤ a → bAsym p < bStar p a ∧ bStar p a ≤ bInit p) ∧
+    Tendsto (bStar p) atTop (𝓝 (bAsym p)) ∧
+    (∀ a b : ℝ, b ≠ bStar p a → spurLogLoss p a (bStar p a) < spurLogLoss p a b) ∧
+    (HasDerivAt (fun x => spurLogLoss p x 0) (-(1 / 2)) 0 ∧
+     HasDerivAt (fun y => spurLogLoss p 0 y) (-(p - 1 / 2)) 0 ∧
+     (∀ a b : ℝ, (deriv (fun x => spurLogLoss p x b) a) < 0) ∧
+     (∀ a b : ℝ, 0 ≤ a → b ≤ bAsym p → deriv (fun y => spurLogLoss p a y) b < 0) ∧
+     (∀ a b : ℝ, 0 < a → bInit p ≤ b → 0 < deriv (fun y => spurLogLoss p a y) b)) ∧
+    (0 < aFlip p ∧ bStar p (aFlip p) = aFlip p ∧
+     (∀ a : ℝ, a < aFlip p → a - bStar p a < 0) ∧
+     (∀ a : ℝ, aFlip p < a → 0 < a - bStar p a)) ∧
+    (∀ a b : ℝ, droLogLoss a 0 = logLoss a ∧ (b ≠ 0 → droLogLoss a 0 < droLogLoss a b))
+
+theorem temperature_scaling_multiclass_calibration {N K : ℕ} (hN : 0 < N) (hK : 0 < K)
+    (z y : Fin N → Fin K → ℝ) (hy_sum : ∀ i, ∑ k : Fin K, y i k = 1) :
+    (∀ β : ℝ, tempNLL β z y =
+      (∑ i : Fin N, -∑ k : Fin K, y i k * Real.log (tempSoftmax β (z i) k)) / (N : ℝ)) ∧
+    tempNLL 0 z y = Real.log (K : ℝ) ∧
+    (∀ (β : ℝ) (c : Fin N → ℝ),
+      tempNLL β (fun i k => z i k + c i) y = tempNLL β z y) ∧
+    (∀ (β : ℝ), 0 < β → ∀ (i : Fin N) (k₁ k₂ : Fin K),
+      tempSoftmax β (z i) k₁ > tempSoftmax β (z i) k₂ ↔ z i k₁ > z i k₂) ∧
+    (∀ β : ℝ, HasDerivAt (fun t => tempNLL t z y) (tempNLLGrad β z y) β) ∧
+    (∀ β : ℝ, HasDerivAt (fun t => tempNLLGrad t z y) (tempNLLHess β z) β) ∧
+    (∀ β : ℝ, 0 ≤ tempNLLHess β z ∧
+      (0 < tempNLLHess β z ↔ ∃ i : Fin N, ∃ k₁ k₂ : Fin K, z i k₁ ≠ z i k₂)) ∧
+    ((∃ i : Fin N, ∃ k₁ k₂ : Fin K, z i k₁ ≠ z i k₂) →
+      StrictMono (fun β => tempNLLGrad β z y) ∧
+      (∀ βStar : ℝ, tempNLLGrad βStar z y = 0 →
+        ∀ β : ℝ, β ≠ βStar → tempNLL βStar z y < tempNLL β z y) ∧
+      (0 < tempNLLGrad 1 z y →
+        (∀ β : ℝ, 1 < β → tempNLL 1 z y < tempNLL β z y) ∧
+        (∀ βStar : ℝ, tempNLLGrad βStar z y = 0 → βStar < 1)) ∧
+      (tempNLLGrad 1 z y < 0 →
+        (∀ β : ℝ, β < 1 → tempNLL 1 z y < tempNLL β z y) ∧
+        (∀ βStar : ℝ, tempNLLGrad βStar z y = 0 → 1 < βStar))) ∧
+    ((∑ i : Fin N, (∑ k : Fin K, z i k) / (K : ℝ)) / (N : ℝ) <
+        (∑ i : Fin N, pMeanK (y i) (z i)) / (N : ℝ) →
+      (∑ i : Fin N, pMeanK (y i) (z i)) / (N : ℝ) <
+        (∑ i : Fin N, Finset.univ.sup' ⟨⟨0, hK⟩, Finset.mem_univ _⟩ (z i)) / (N : ℝ) →
+      ∃ βStar : ℝ, 0 < βStar ∧ tempNLLGrad βStar z y = 0 ∧
+        ∀ β : ℝ, β ≠ βStar → tempNLL βStar z y < tempNLL β z y)
+
+theorem covariate_shift_radon_nikodym_and_ess {α : Type*} [MeasurableSpace α]
+    (ν μ : Measure α) [IsProbabilityMeasure ν] [IsProbabilityMeasure μ] (hνμ : ν ≪ μ) :
+    let w := iwDensity ν μ
+    (∀ ℓ : α → ℝ, (Integrable (fun x => w x * ℓ x) μ ↔ Integrable ℓ ν) ∧
+      ∫ x, w x * ℓ x ∂μ = ∫ x, ℓ x ∂ν) ∧
+    (Integrable w μ ∧ ∫ x, w x ∂μ = 1) ∧
+    (Integrable (fun x => w x ^ 2) μ →
+      0 ≤ chiSqDiv ν μ ∧
+      chiSqDiv ν μ = (∫ x, w x ^ 2 ∂μ) - 1 ∧
+      (chiSqDiv ν μ = 0 ↔ ν = μ) ∧
+      ∫ x, |w x - 1| ∂μ ≤ Real.sqrt (chiSqDiv ν μ) ∧
+      (∀ (ℓ : α → ℝ) (M : ℝ), 0 ≤ M → AEStronglyMeasurable ℓ μ →
+        (∀ᵐ x ∂μ, |ℓ x| ≤ M) →
+        |∫ x, ℓ x ∂ν - ∫ x, ℓ x ∂μ| ≤ M * Real.sqrt (chiSqDiv ν μ)) ∧
+      (∀ (ℓ : α → ℝ) (M : ℝ) (n : ℝ), 0 ≤ M → 0 < n →
+        AEStronglyMeasurable ℓ μ → (∀ᵐ x ∂μ, |ℓ x| ≤ M) →
+        (∫ x, (w x * ℓ x) ^ 2 ∂μ) / n ≤ M ^ 2 / contESS n (chiSqDiv ν μ))) ∧
+    (∀ B : ℝ, (∀ᵐ x ∂μ, ν.rnDeriv μ x ≤ ENNReal.ofReal B) →
+      1 ≤ B ∧
+      (∀ ℓ : α → ℝ, Integrable ℓ μ → (∀ᵐ x ∂μ, 0 ≤ ℓ x) → ∫ x, ℓ x ∂ν ≤ B * ∫ x, ℓ x ∂μ) ∧
+      Integrable (fun x => w x ^ 2) μ ∧
+      chiSqDiv ν μ ≤ B - 1 ∧
+      (∀ n : ℝ, 0 < n → n / B ≤ contESS n (chiSqDiv ν μ) ∧ contESS n (chiSqDiv ν μ) ≤ n)) ∧
+    (∀ (C M : ℝ) (ℓ : α → ℝ), 0 < C → 0 ≤ M →
+      AEStronglyMeasurable ℓ μ → (∀ᵐ x ∂μ, |ℓ x| ≤ M) →
+      let wC := fun x => min (w x) C
+      ∫ x, (wC x) ^ 2 ∂μ ≤ C ∧
+      |∫ x, wC x * ℓ x ∂μ - ∫ x, ℓ x ∂ν| ≤ M * ∫ x, (w x - wC x) ∂μ)
+
+theorem shift_calibration_d43_witness :
+    bStar (3 / 4) 0 = Real.log 3 ∧
+    bAsym (3 / 4) = (1 / 2) * Real.log 3 ∧
+    aFlip (3 / 4) = (1 / 2) * Real.log 5 ∧
+    bStar (3 / 4) ((1 / 2) * Real.log 5) = (1 / 2) * Real.log 5 ∧
+    (1 / 2) * Real.log 3 < bStar (3 / 4) 1 ∧
+    droLogLoss 1 0 < droLogLoss 1 (bStar (3 / 4) 1) ∧
+    (let z : Fin 1 → Fin 3 → ℝ := ![![2, 0, 0]]
+     let y : Fin 1 → Fin 3 → ℝ := ![![3 / 4, 1 / 8, 1 / 8]]
+     let βStar : ℝ := (1 / 2) * Real.log 6
+     0 < βStar ∧ βStar < 1 ∧ 0 < tempNLLGrad 1 z y ∧
+     tempNLLGrad βStar z y = 0 ∧ tempNLL βStar z y < tempNLL 1 z y) ∧
+    (let μ : Measure Bool := (1 / 2 : ENNReal) • Measure.dirac false + (1 / 2 : ENNReal) • Measure.dirac true
+     let ν : Measure Bool := μ.withDensity (fun b => if b then ENNReal.ofReal (1 / 2) else ENNReal.ofReal (3 / 2))
+     chiSqDiv ν μ = 1 / 4 ∧ contESS 100 (chiSqDiv ν μ) = 80)
+
+```
 
 ### `A43` — A43 (`A-9` | Level-2 Deepening): Contractive DEQ Parameter Sensitivity, — Anchored vs. Collapsing Looped Attention & PonderNet Geometric Halting Budget Law
 *File*: `TheoryLab/NNSubRiemannian/A43DEQSensitivityAnchoredAttentionAndPonderNet.lean` (849 lines | 4 theorems, 0 lemmas, 10 defs)
@@ -627,210 +727,5 @@ theorem expressivity_a42_witness :
       ∃ m : ℕ, m ≤ 16 ∧ (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / 16) - sawtooth 4 ((m : ℝ) / 16)|) ∧
     (∀ (K : ℕ), K < 512 → ∀ (a w b : Fin K → ℝ) (c : ℝ),
       ∃ m : ℕ, m ≤ 1024 ∧ (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / 1024) - sawtooth 10 ((m : ℝ) / 1024)|)
-
-```
-
-### `M42` — M42 (`M-8` | Level-2 Deepening toward `✅ SOLID`: Mean-Field / Wasserstein Gradient Flow): — Entropic Optimal Transport & Sinkhorn Duality, 1D Gaussian `W₂` Displacement Convexity &
-*File*: `TheoryLab/NNSubRiemannian/M42EntropicOTJKOLSIAndGronwall.lean` (2057 lines | 4 theorems, 0 lemmas, 26 defs)
-
-**Definitions**: `IsPosProb`, `IsCoupling`, `prodCoupling`, `flattenMat`, `klGen1D`, `klGen2D`, `otPrimal`, `gibbsKernel`, `gibbsNorm`, `otDual`, `otDualNorm`, `sinkhornRow`, `sinkhornCol`, `gaussW2Sq`, `gaussFreeEnergy`, `jkoMean`, `jkoStd`, `jkoStep`, ... (+8 more)
-
-```lean
-theorem entropic_ot_sinkhorn_duality_and_limits {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
-    {μ : Fin m → ℝ} {ν : Fin n → ℝ} (hμ : IsPosProb μ) (hν : IsPosProb ν)
-    (C : Fin m → Fin n → ℝ) :
-    (∀ {ε : ℝ} (_ : 0 < ε) (P : Fin m → Fin n → ℝ) (_ : IsCoupling μ ν P)
-        (f : Fin m → ℝ) (g : Fin n → ℝ),
-      otPrimal C ε P - otDual μ ν C ε f g = ε * klGen2D P (gibbsKernel C ε f g) ∧
-      0 ≤ klGen2D P (gibbsKernel C ε f g) ∧
-      (otPrimal C ε P = otDual μ ν C ε f g ↔ P = gibbsKernel C ε f g)) ∧
-    (∀ {ε : ℝ} (_ : 0 < ε) (P : Fin m → Fin n → ℝ) (_ : IsCoupling μ ν P)
-        (f : Fin m → ℝ) (g : Fin n → ℝ),
-      otPrimal C ε P - otDualNorm μ ν C ε f g =
-        ε * M38.klDiv (Function.uncurry P) (Function.uncurry (gibbsNorm C ε f g)) ∧
-      otDualNorm μ ν C ε f g ≤ otPrimal C ε P ∧
-      (otPrimal C ε P = otDualNorm μ ν C ε f g ↔ P = gibbsNorm C ε f g)) ∧
-    (∀ {ε : ℝ} (_ : 0 < ε) (fStar : Fin m → ℝ) (gStar : Fin n → ℝ)
-        (_ : IsCoupling μ ν (gibbsKernel C ε fStar gStar)),
-      otDual μ ν C ε fStar gStar = otPrimal C ε (gibbsKernel C ε fStar gStar) ∧
-      otDualNorm μ ν C ε fStar gStar = otPrimal C ε (gibbsKernel C ε fStar gStar) ∧
-      ∀ P : Fin m → Fin n → ℝ, IsCoupling μ ν P →
-        otPrimal C ε P - otPrimal C ε (gibbsKernel C ε fStar gStar) =
-          ε * M38.klDiv (Function.uncurry P) (Function.uncurry (gibbsKernel C ε fStar gStar)) ∧
-        otPrimal C ε (gibbsKernel C ε fStar gStar) ≤ otPrimal C ε P ∧
-        (otPrimal C ε P = otPrimal C ε (gibbsKernel C ε fStar gStar) ↔
-          P = gibbsKernel C ε fStar gStar)) ∧
-    (∀ {ε : ℝ} (_ : 0 < ε) (f : Fin m → ℝ) (g : Fin n → ℝ),
-      let f' := sinkhornRow μ C ε g
-      let K := gibbsKernel C ε f g
-      let K' := gibbsKernel C ε f' g
-      let r : Fin m → ℝ := fun i => ∑ j : Fin n, K i j
-      let Z := ∑ i : Fin m, r i
-      (∀ i, ∑ j : Fin n, K' i j = μ i) ∧
-      (∑ i : Fin m, ∑ j : Fin n, K' i j = 1) ∧
-      otDual μ ν C ε f' g - otDual μ ν C ε f g = ε * klGen1D μ r ∧
-      0 ≤ klGen1D μ r ∧
-      (otDual μ ν C ε f' g = otDual μ ν C ε f g ↔ ∀ i, r i = μ i) ∧
-      otDualNorm μ ν C ε f' g - otDualNorm μ ν C ε f g =
-        ε * M38.klDiv μ (fun i => r i / Z) ∧
-      0 ≤ M38.klDiv μ (fun i => r i / Z) ∧
-      (∀ P : Fin m → Fin n → ℝ, IsCoupling μ ν P →
-        klGen2D P K - M38.klDiv (Function.uncurry P) (Function.uncurry K') = klGen1D μ r ∧
-        M38.klDiv (Function.uncurry P) (Function.uncurry K') ≤ klGen2D P K)) ∧
-    (∀ {ε : ℝ} (_ : 0 < ε) (f : Fin m → ℝ) (g : Fin n → ℝ),
-      let g' := sinkhornCol ν C ε f
-      let K := gibbsKernel C ε f g
-      let K' := gibbsKernel C ε f g'
-      let c : Fin n → ℝ := fun j => ∑ i : Fin m, K i j
-      let Z := ∑ j : Fin n, c j
-      (∀ j, ∑ i : Fin m, K' i j = ν j) ∧
-      (∑ i : Fin m, ∑ j : Fin n, K' i j = 1) ∧
-      otDual μ ν C ε f g' - otDual μ ν C ε f g = ε * klGen1D ν c ∧
-      0 ≤ klGen1D ν c ∧
-      (otDual μ ν C ε f g' = otDual μ ν C ε f g ↔ ∀ j, c j = ν j) ∧
-      otDualNorm μ ν C ε f g' - otDualNorm μ ν C ε f g =
-        ε * M38.klDiv ν (fun j => c j / Z) ∧
-      0 ≤ M38.klDiv ν (fun j => c j / Z) ∧
-      (∀ P : Fin m → Fin n → ℝ, IsCoupling μ ν P →
-        klGen2D P K - M38.klDiv (Function.uncurry P) (Function.uncurry K') = klGen1D ν c ∧
-        M38.klDiv (Function.uncurry P) (Function.uncurry K') ≤ klGen2D P K)) ∧
-    ((∀ i j, Filter.Tendsto
-        (fun ε : ℝ => gibbsNorm C ε (fun a => ε * Real.log (μ a))
-          (fun b => ε * Real.log (ν b)) i j)
-        Filter.atTop (nhds (prodCoupling μ ν i j))) ∧
-      (∀ (MC : ℝ) (_ : ∀ i j, |C i j| ≤ MC) (P : ℝ → Fin m → Fin n → ℝ)
-          (_ : ∀ ε : ℝ, 0 < ε → IsCoupling μ ν (P ε))
-          (_ : ∀ ε : ℝ, 0 < ε → otPrimal C ε (P ε) ≤ otPrimal C ε (prodCoupling μ ν)),
-        (∀ ε : ℝ, 0 < ε →
-          M38.klDiv (Function.uncurry (P ε)) (Function.uncurry (prodCoupling μ ν)) ≤
-            2 * MC / ε) ∧
-        (∀ ε : ℝ, 0 < ε →
-          ∑ i : Fin m, ∑ j : Fin n, |P ε i j - prodCoupling μ ν i j| ≤
-            2 * Real.sqrt (MC / ε)) ∧
-        (∀ i j, Filter.Tendsto (fun ε : ℝ => P ε i j)
-          Filter.atTop (nhds (prodCoupling μ ν i j)))))
-
-theorem gaussian_w2_displacement_convexity_and_jko :
-    (∀ {k : ℕ} (p z₀ z₁ : Fin k → ℝ) (_ : M38.IsProb p)
-        (_ : ∑ i, p i * z₀ i = 0) (_ : ∑ i, p i * z₁ i = 0)
-        (_ : ∑ i, p i * (z₀ i) ^ 2 = 1) (_ : ∑ i, p i * (z₁ i) ^ 2 = 1)
-        (m₀ σ₀ m₁ σ₁ : ℝ) (_ : 0 < σ₀) (_ : 0 < σ₁),
-      gaussW2Sq m₀ σ₀ m₁ σ₁ ≤
-        ∑ i, p i * ((m₀ + σ₀ * z₀ i) - (m₁ + σ₁ * z₁ i)) ^ 2 ∧
-      (∑ i, p i * ((m₀ + σ₀ * z₀ i) - (m₁ + σ₁ * z₁ i)) ^ 2 = gaussW2Sq m₀ σ₀ m₁ σ₁ ↔
-        ∑ i, p i * (z₀ i - z₁ i) ^ 2 = 0)) ∧
-    (∀ {lam τ m₀ σ₀ m₁ σ₁ t : ℝ} (_ : 0 < lam) (_ : 0 < τ)
-        (_ : 0 < σ₀) (_ : 0 < σ₁) (_ : 0 < t) (_ : t < 1),
-      let mt := fun u => (1 - u) * m₀ + u * m₁
-      let σt := fun u => (1 - u) * σ₀ + u * σ₁
-      let g := fun u => gaussFreeEnergy lam τ (mt u) (σt u)
-      let g' := fun u => lam * (mt u * (m₁ - m₀) + σt u * (σ₁ - σ₀)) - τ * (σ₁ - σ₀) / σt u
-      0 < σt t ∧
-      g t ≤ (1 - t) * g 0 + t * g 1 - (lam / 2) * t * (1 - t) * gaussW2Sq m₀ σ₀ m₁ σ₁ ∧
-      ((m₀, σ₀) ≠ (m₁, σ₁) →
-        g t < (1 - t) * g 0 + t * g 1 - (lam / 2) * t * (1 - t) * gaussW2Sq m₀ σ₀ m₁ σ₁ ∨
-          (σ₀ = σ₁ ∧ m₀ ≠ m₁)) ∧
-      HasDerivAt g (g' t) t ∧
-      HasDerivAt g' (lam * gaussW2Sq m₀ σ₀ m₁ σ₁ + τ * (σ₁ - σ₀) ^ 2 / (σt t) ^ 2) t) ∧
-    (∀ {lam τ η m σ : ℝ} (_ : 0 < lam) (_ : 0 < τ) (_ : 0 < η) (_ : 0 < σ),
-      let m' := jkoMean lam η m
-      let σ' := jkoStd lam τ η σ
-      0 < σ' ∧
-      (1 + η * lam) * σ' ^ 2 - σ * σ' - η * τ = 0 ∧
-      (∀ m'' σ'' : ℝ, 0 < σ'' →
-        ((1 + η * lam) / (2 * η)) * gaussW2Sq m' σ' m'' σ'' ≤
-          jkoObj lam τ η m σ m'' σ'' - jkoObj lam τ η m σ m' σ' ∧
-        (jkoObj lam τ η m σ m'' σ'' = jkoObj lam τ η m σ m' σ' ↔ m'' = m' ∧ σ'' = σ')) ∧
-      gaussFreeEnergy lam τ m' σ' + (1 / (2 * η) + lam / 2) * gaussW2Sq m σ m' σ' ≤
-        gaussFreeEnergy lam τ m σ) ∧
-    (∀ {lam τ η : ℝ} (_ : 0 < lam) (_ : 0 < τ) (_ : 0 < η),
-      let σs := Real.sqrt (τ / lam)
-      (0 < σs) ∧
-      (∀ m σ : ℝ, 0 < σ →
-        (jkoStep lam τ η (m, σ) = (m, σ) ↔ m = 0 ∧ σ = σs)) ∧
-      (∀ m σ : ℝ, 0 < σ →
-        (lam / 2) * gaussW2Sq 0 σs m σ ≤
-          gaussFreeEnergy lam τ m σ - gaussFreeEnergy lam τ 0 σs) ∧
-      (∀ m σ : ℝ, 0 < σ →
-        let p' := jkoStep lam τ η (m, σ)
-        (1 + η * lam + η * lam * σs / p'.2) * (p'.2 - σs) = σ - σs ∧
-        gaussW2Sq p'.1 p'.2 0 σs ≤ gaussW2Sq m σ 0 σs / (1 + η * lam) ^ 2 ∧
-        (σ ≠ σs → gaussW2Sq p'.1 p'.2 0 σs < gaussW2Sq m σ 0 σs / (1 + η * lam) ^ 2)) ∧
-      (∀ (k : ℕ) (m σ : ℝ), 0 < σ →
-        let pk := (jkoStep lam τ η)^[k] (m, σ)
-        0 < pk.2 ∧
-        gaussW2Sq pk.1 pk.2 0 σs ≤ gaussW2Sq m σ 0 σs / (1 + η * lam) ^ (2 * k)))
-
-theorem lsi_kl_decay_and_mckean_vlasov_gronwall :
-    (∀ {lam τ m σ : ℝ} (_ : 0 < lam) (_ : 0 < τ) (_ : 0 < σ),
-      let σs := Real.sqrt (τ / lam)
-      τ * gaussKL m σ σs = gaussFreeEnergy lam τ m σ - gaussFreeEnergy lam τ 0 σs ∧
-      0 ≤ gaussKL m σ σs ∧
-      (gaussKL m σ σs = 0 ↔ m = 0 ∧ σ = σs) ∧
-      2 * (1 / σs ^ 2) * gaussKL m σ σs ≤ gaussFisher m σ σs ∧
-      (2 * (1 / σs ^ 2) * gaussKL m σ σs = gaussFisher m σ σs ↔ σ = σs) ∧
-      gaussW2Sq m σ 0 σs / 2 ≤ σs ^ 2 * gaussKL m σ σs ∧
-      (gaussW2Sq m σ 0 σs / 2 = σs ^ 2 * gaussKL m σ σs ↔ σ = σs)) ∧
-    (∀ (kl fish : ℝ → ℝ) {α T : ℝ} (_ : 0 ≤ T)
-        (_ : ∀ u ∈ Set.Icc 0 T, HasDerivAt kl (-fish u) u ∧ 2 * α * kl u ≤ fish u),
-      kl T ≤ Real.exp (-2 * α * T) * kl 0) ∧
-    (∀ {lam τ m₀ σ₀ T : ℝ} (_ : 0 < lam) (_ : 0 < τ) (_ : 0 < σ₀) (_ : 0 ≤ T),
-      let σs := Real.sqrt (τ / lam)
-      0 < ouStd lam σ₀ σs T ∧
-      HasDerivAt (fun u => gaussKL (ouMean lam m₀ u) (ouStd lam σ₀ σs u) σs)
-        (-τ * gaussFisher (ouMean lam m₀ T) (ouStd lam σ₀ σs T) σs) T ∧
-      gaussKL (ouMean lam m₀ T) (ouStd lam σ₀ σs T) σs ≤
-        Real.exp (-2 * lam * T) * gaussKL m₀ σ₀ σs ∧
-      gaussW2Sq (ouMean lam m₀ T) (ouStd lam σ₀ σs T) 0 σs / 2 ≤
-        σs ^ 2 * Real.exp (-2 * lam * T) * gaussKL m₀ σ₀ σs) ∧
-    (∀ {α s : ℝ} (_ : 0 < α) (_ : |s| < 1),
-      0 ≤ binKL s ∧
-      (binKL s = 0 ↔ s = 0) ∧
-      binDirichlet α s - 2 * α * binKL s = -α * Real.log (1 - s ^ 2) ∧
-      2 * α * binKL s ≤ binDirichlet α s ∧
-      (∀ {T : ℝ}, 0 ≤ T →
-        binKL (s * Real.exp (-2 * α * T)) ≤ Real.exp (-2 * α * T) * binKL s)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ} (_ : 0 < m)
-        (b : E → E) (K : E → E → E) {κb L₁ L₂ δ T : ℝ}
-        (_ : 0 ≤ L₁) (_ : 0 ≤ L₂) (_ : 0 ≤ δ) (_ : 0 ≤ T)
-        (_ : ∀ u v : E, inner ℝ (u - v) (b u - b v) ≤ κb * ‖u - v‖ ^ 2)
-        (_ : ∀ u₁ u₂ v₁ v₂ : E, ‖K u₁ u₂ - K v₁ v₂‖ ≤ L₁ * ‖u₁ - v₁‖ + L₂ * ‖u₂ - v₂‖)
-        (x y r : ℝ → Fin m → E)
-        (_ : ∀ t ∈ Set.Icc 0 T, ∀ i : Fin m,
-          HasDerivAt (fun u => x u i)
-            (b (x t i) + ((m : ℝ)⁻¹ • ∑ j : Fin m, K (x t i) (x t j)) + r t i) t)
-        (_ : ∀ t ∈ Set.Icc 0 T, ∀ i : Fin m,
-          HasDerivAt (fun u => y u i)
-            (b (y t i) + (m : ℝ)⁻¹ • ∑ j : Fin m, K (y t i) (y t j)) t)
-        (_ : ∀ t ∈ Set.Icc 0 T, ∀ i : Fin m, ‖r t i‖ ≤ δ),
-      let G₀ := 2 * (κb + L₁ + L₂)
-      (δ = 0 → particleMSE (x T) (y T) ≤ Real.exp (G₀ * T) * particleMSE (x 0) (y 0)) ∧
-      (∀ μ : ℝ, 0 < μ → G₀ + μ ≠ 0 →
-        particleMSE (x T) (y T) ≤
-          Real.exp ((G₀ + μ) * T) * particleMSE (x 0) (y 0) +
-            (δ ^ 2 / (μ * (G₀ + μ))) * (Real.exp ((G₀ + μ) * T) - 1)) ∧
-      (∀ c μ : ℝ, 0 < c → 0 < μ → G₀ + μ = -2 * c →
-        particleMSE (x T) (y T) ≤
-          Real.exp (-2 * c * T) * particleMSE (x 0) (y 0) + δ ^ 2 / (2 * c * μ)))
-
-theorem ot_jko_lsi_m42_witness :
-    (let μ : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-     let ν : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-     let C : Fin 2 → Fin 2 → ℝ := ![![0, 1], ![1, 0]]
-     let f : Fin 2 → ℝ := ![1, 0]
-     let g : Fin 2 → ℝ := ![0, 0]
-     let f' := sinkhornRow μ C 1 g
-     (∀ i, ∑ j : Fin 2, gibbsKernel C 1 f' g i j = μ i) ∧
-     otDual μ ν C 1 f g < otDual μ ν C 1 f' g) ∧
-    (let p' := jkoStep 1 1 1 (2, 2)
-     p'.1 = 1 ∧ 1 < p'.2 ∧ p'.2 < 2 ∧ gaussW2Sq p'.1 p'.2 0 1 < gaussW2Sq 2 2 0 1 / 4) ∧
-    (0 < gaussKL 1 2 1 ∧
-     gaussKL (ouMean 1 1 1) (ouStd 1 2 1 1) 1 ≤ Real.exp (-2) * gaussKL 1 2 1 ∧
-     0 < binKL (1 / 2) ∧
-     binKL ((1 / 2) * Real.exp (-2)) ≤ Real.exp (-2) * binKL (1 / 2)) ∧
-    (let x : ℝ → Fin 2 → ℝ := fun t i =>
-       if i = 0 then Real.exp (-(5 / 2 : ℝ) * t) else -Real.exp (-(5 / 2 : ℝ) * t)
-     let y : ℝ → Fin 2 → ℝ := fun _ _ => 0
-     particleMSE (x 1) (y 1) ≤ Real.exp (-2) * particleMSE (x 0) (y 0))
 
 ```

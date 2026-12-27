@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3b522b6`, committed `2026-12-27 20:06:27 +0000`)
-- **Generated**: `2026-12-27 20:11 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 205 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `205` Lean files (`142,182` lines), **`1332`** public `theorem` declarations, **`452`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=43 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `447b64b`, committed `2026-12-27 20:28:07 +0000`)
+- **Generated**: `2026-12-27 20:34 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 208 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `208` Lean files (`144,397` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=44 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
 
 ---
-## All 43 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 44 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -3842,5 +3842,129 @@ theorem sde_kramers_heavytail_o43_witness :
     paretoBatchMSEProxy (3 / 2) 1 4 = 6 ∧
     paretoBatchMSEProxy (3 / 2) 1 (paretoOptClip (3 / 2) 1) < 5 ∧
     paretoOptClip (3 / 2) 8 = 4 * paretoOptClip (3 / 2) 1
+
+```
+
+### `O44` — O44 (`O-9` | Level-2 Deepening toward `✅ SOLID`): Hessian-Lipschitz Coupled Saddle Escape, — Heterogeneous Non-Scalar Matrix Local-SGD Bias & Random-Delay Async-SGD Moment Separati
+*File*: `TheoryLab/NNSubRiemannian/O44HessianLipEscapeHeteroLocalSGDAndRandomDelay.lean` (772 lines | 4 theorems, 0 lemmas, 9 defs)
+
+```lean
+theorem pgd_hessian_lipschitz_coupling_escape :
+    (∀ (n : ℕ) (η γ ρ S r0 : ℝ) (lam : Fin n → ℝ)
+      (x x' δ : ℕ → Fin (n + 1) → ℝ),
+      0 < η → 0 < γ → 0 ≤ ρ → 0 < S → 0 < r0 →
+      ρ * S ≤ γ / 4 →
+      (∀ j : Fin n, 0 ≤ lam j ∧ η * lam j ≤ 1) →
+      (x' 0 0 - x 0 0 = r0) →
+      (∀ j : Fin n, x' 0 j.succ - x 0 j.succ = 0) →
+      (∀ t : ℕ, x' (t + 1) 0 - x (t + 1) 0 =
+        (1 + η * γ) * (x' t 0 - x t 0) - η * δ t 0) →
+      (∀ t : ℕ, ∀ j : Fin n, x' (t + 1) j.succ - x (t + 1) j.succ =
+        (1 - η * lam j) * (x' t j.succ - x t j.succ) - η * δ t j.succ) →
+      (∀ t : ℕ,
+        supNormVec (Nat.succ_pos n) (fun i => x t i - x 0 i) ≤ S →
+        supNormVec (Nat.succ_pos n) (fun i => x' t i - x 0 i) ≤ S →
+        supNormVec (Nat.succ_pos n) (δ t) ≤
+          ρ * S * supNormVec (Nat.succ_pos n) (fun i => x' t i - x t i)) →
+      ∀ T : ℕ, 2 * S < (1 + η * γ / 2) ^ T * r0 →
+        (∃ t ≤ T, S < supNormVec (Nat.succ_pos n) (fun i => x t i - x 0 i) ∨
+          S < supNormVec (Nat.succ_pos n) (fun i => x' t i - x 0 i))) ∧
+    (∀ (η γ S r0 : ℝ), 0 < η → 0 < γ → 0 < S → 0 < r0 →
+      let T : ℕ := Nat.ceil (Real.log (2 * S / r0) / Real.log (1 + η * γ / 2)) + 1
+      2 * S < (1 + η * γ / 2) ^ T * r0) ∧
+    (∀ (m : ℕ) (η S : ℝ) (f : ℕ → ℝ) (g : ℕ → Fin m → ℝ) (x : ℕ → Fin m → ℝ) (T : ℕ),
+      0 < η → 0 < S → 0 < T →
+      (∀ t < T, ∀ i : Fin m, x (t + 1) i = x t i - η * g t i) →
+      (∀ t < T, f (t + 1) ≤ f t - (η / 2) * ∑ i : Fin m, (g t i) ^ 2) →
+      S ^ 2 < ∑ i : Fin m, (x T i - x 0 i) ^ 2 →
+      S ^ 2 / (2 * η * (T : ℝ)) < f 0 - f T) ∧
+    (∀ (γ lam ρ : ℝ), 0 ≤ ρ →
+      let δ := fun (z z' : Fin 2 → ℝ) (i : Fin 2) =>
+        match i with
+        | ⟨0, _⟩ => (ρ / 2) * ((z' 0 ^ 2 + z' 1 ^ 2) - (z 0 ^ 2 + z 1 ^ 2))
+        | ⟨1, _⟩ => ρ * (z' 0 * z' 1 - z 0 * z 1)
+      ∀ (z z' : Fin 2 → ℝ) (S : ℝ),
+        supNormVec (by norm_num) z ≤ S → supNormVec (by norm_num) z' ≤ S →
+        ∀ i : Fin 2, |δ z z' i| ≤ 2 * ρ * S * supNormVec (by norm_num) (fun k => z' k - z k))
+
+theorem heterogeneous_matrix_local_sgd_exact_bias {M n : ℕ} (hM : 0 < M)
+    (η : ℝ) (Hmat : Fin M → Matrix (Fin n) (Fin n) ℝ) (xOpt : Fin M → Fin n → ℝ) :
+    let Hsum : Matrix (Fin n) (Fin n) ℝ := ∑ m : Fin M, Hmat m
+    let rhsSum : Fin n → ℝ := ∑ m : Fin M, Matrix.mulVec (Hmat m) (xOpt m)
+    (∀ (m : Fin M) (H : ℕ) (x0 : Fin n → ℝ),
+      (localStep η (Hmat m) (xOpt m))^[H] x0 - xOpt m =
+        Matrix.mulVec ((1 - η • Hmat m) ^ H) (x0 - xOpt m)) ∧
+    (∀ (H : ℕ) (x0 : Fin n → ℝ),
+      ((∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[H] x0) / (M : ℝ) = x0) ↔
+        Matrix.mulVec (effOp η Hmat H) x0 =
+          ∑ m : Fin M, Matrix.mulVec (1 - (1 - η • Hmat m) ^ H) (xOpt m)) ∧
+    (η ≠ 0 → ∀ x0 : Fin n → ℝ,
+      ((∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[1] x0) / (M : ℝ) = x0) ↔
+        Matrix.mulVec Hsum x0 = rhsSum) ∧
+    (η ≠ 0 → ∀ (x0 xStar : Fin n → ℝ),
+      Matrix.mulVec Hsum xStar = rhsSum →
+      ((∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[2] x0) / (M : ℝ) = x0) →
+      Matrix.mulVec Hsum (x0 - xStar) =
+        (η / 2) • ∑ m : Fin M, Matrix.mulVec (Hmat m * Hmat m) (x0 - xOpt m)) ∧
+    (∀ (m : Fin M) (i j : Fin n),
+      Tendsto (fun H : ℕ => ((1 - η • Hmat m) ^ H) i j) atTop (𝓝 0) →
+      Tendsto (fun H : ℕ => (1 - (1 - η • Hmat m) ^ H) i j) atTop (𝓝 ((1 : Matrix (Fin n) (Fin n) ℝ) i j))) ∧
+    ((∀ (m : Fin M) (i j : Fin n),
+        Tendsto (fun H : ℕ => ((1 - η • Hmat m) ^ H) i j) atTop (𝓝 0)) →
+      ∀ (x0 : Fin n → ℝ) (i : Fin n),
+        Tendsto (fun H : ℕ => (∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[H] x0 i) / (M : ℝ))
+          atTop (𝓝 ((∑ m : Fin M, xOpt m i) / (M : ℝ))))
+
+theorem random_delay_async_sgd_moment_stability :
+    (∀ (a q noiseVar S C : ℝ), 0 < a → 0 ≤ q → q ≤ 1 → 0 < noiseVar →
+      S = asyncVarStep a q noiseVar S S C →
+      C = asyncCovStep a q S C →
+      (S * (a * (2 - a - q * a ^ 2) / (1 + q * a)) = noiseVar) ∧
+      (0 ≤ S → q * a ^ 2 + a < 2 ∧ S = asyncSteadyVar a q noiseVar)) ∧
+    (∀ q : ℝ, 0 < q → q ≤ 1 →
+      let aStar := asyncMSThresh q
+      q * aStar ^ 2 + aStar = 2 ∧ 1 ≤ aStar ∧ aStar < 2 ∧
+      (∀ a : ℝ, 0 < a → (q * a ^ 2 + a < 2 ↔ a < aStar))) ∧
+    (asyncMSThresh 1 = 1 ∧
+      ∀ q₁ q₂ : ℝ, 0 < q₁ → q₁ < q₂ → q₂ ≤ 1 → asyncMSThresh q₂ < asyncMSThresh q₁) ∧
+    (∀ (a q₁ q₂ noiseVar : ℝ), 0 < a → 0 < noiseVar →
+      0 ≤ q₁ → q₁ < q₂ → q₂ ≤ 1 → q₂ * a ^ 2 + a < 2 →
+      asyncSteadyVar a q₁ noiseVar < asyncSteadyVar a q₂ noiseVar) ∧
+    (∀ (a q noiseVar : ℝ) (S d : ℕ → ℝ),
+      0 < a → a < 1 → 0 ≤ q → q ≤ 1 → q * a ^ 2 + a < 1 → 0 ≤ noiseVar →
+      (∀ t : ℕ, 0 ≤ S t) → (∀ t : ℕ, 0 ≤ d t) →
+      (∀ t : ℕ, S (t + 2) = (1 - a * (2 - a - q + q * a)) * S (t + 1) -
+        q * a * (1 - a) * S t + q * a * d (t + 1) + noiseVar) →
+      (∀ t : ℕ, d (t + 2) = (1 - q) * a ^ 2 * S (t + 1) + q * a ^ 2 * S t + noiseVar) →
+      let c := (1 - a) / a
+      let ρ := max (1 - a) (q * a ^ 2 / (1 - a))
+      let V := fun t => S t + c * d t
+      0 < ρ ∧ ρ < 1 ∧
+      (∀ t : ℕ, V (t + 2) ≤ ρ * V (t + 1) + noiseVar / a) ∧
+      (∀ t : ℕ, V (t + 1) ≤ ρ ^ t * V 1 + noiseVar / (a * (1 - ρ)))) ∧
+    (let M := asyncMeanMat (8 / 5) (1 / 2)
+     let Vm := fun v : Fin 2 → ℝ => 25 * v 0 ^ 2 - 4 * v 0 * v 1 + 20 * v 1 ^ 2
+     (∀ v : Fin 2 → ℝ, 0 ≤ Vm v ∧ (Vm v = 0 ↔ v = 0)) ∧
+     (∀ v : Fin 2 → ℝ, Vm (Matrix.mulVec M v) ≤ (9 / 10) * Vm v) ∧
+     (2 - (8 / 5 : ℝ) - (1 / 2) * (8 / 5) ^ 2 < 0) ∧
+     (∀ (noiseVar S C : ℝ), 0 < noiseVar → 0 ≤ S →
+       ¬(S = asyncVarStep (8 / 5) (1 / 2) noiseVar S S C ∧
+         C = asyncCovStep (8 / 5) (1 / 2) S C)))
+
+theorem saddle_localsgd_async_o44_witness :
+    ((1 : ℝ) * (1 / 4) ≤ 1 / 4 ∧ 2 * (1 / 4 : ℝ) < (1 + (1 / 4) * 1 / 2) ^ 18 * (1 / 16)) ∧
+    (let Hmat : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ :=
+       ![Matrix.diagonal ![2, 1], Matrix.diagonal ![1, 2]]
+     let xOpt : Fin 2 → Fin 2 → ℝ := ![![1, 0], ![0, 0]]
+     Matrix.mulVec (∑ m : Fin 2, Hmat m) ![2 / 3, 0] =
+       ∑ m : Fin 2, Matrix.mulVec (Hmat m) (xOpt m) ∧
+     ((∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[1] ![2 / 3, 0]) / (2 : ℝ) = ![2 / 3, 0]) ∧
+     ((∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[2] ![4 / 7, 0]) / (2 : ℝ) = ![4 / 7, 0]) ∧
+     (4 / 7 : ℝ) ≠ 2 / 3 ∧
+     (1 / 2 : ℝ) ≠ 2 / 3) ∧
+    (asyncMSThresh (1 / 2) = Real.sqrt 5 - 1 ∧
+     asyncSteadyVar (1 / 2) (1 / 2) 1 = 20 / 11 ∧
+     asyncSteadyVar (1 / 2) 0 1 = 4 / 3 ∧
+     (4 / 3 : ℝ) < 20 / 11)
 
 ```

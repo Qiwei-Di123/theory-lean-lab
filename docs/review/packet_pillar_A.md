@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3b522b6`, committed `2026-12-27 20:06:27 +0000`)
-- **Generated**: `2026-12-27 20:11 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 205 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `205` Lean files (`142,182` lines), **`1332`** public `theorem` declarations, **`452`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=43 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `447b64b`, committed `2026-12-27 20:28:07 +0000`)
+- **Generated**: `2026-12-27 20:34 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 208 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `208` Lean files (`144,397` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=44 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
 
 ---
-## All 43 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 44 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -3544,5 +3544,83 @@ theorem deq_looped_ponder_a43_witness :
     Real.sqrt ((1 : ℝ) / 16) = 1 / 4 ∧
     (16 : ℝ) * (1 / 4) + 1 / (1 / 4) = 8 ∧
     (8 : ℝ) < 16 * 1 + 1 / 1
+
+```
+
+### `A44` — A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & SAEs): — Welch Bound & Toy-Models Superposition Phase Transition, Exact SAE / OMP Coherence Recove
+*File*: `TheoryLab/NNSubRiemannian/A44SuperpositionSAERecoveryAndSteering.lean` (617 lines | 4 theorems, 0 lemmas, 3 defs)
+
+```lean
+theorem superposition_welch_bound_and_phase_transition :
+    (∀ (M d : ℕ) (w : Fin M → Fin d → ℝ),
+      0 < d → d < M →
+      (∀ i : Fin M, normSqD (w i) = 1) →
+      (M : ℝ) ^ 2 / (d : ℝ) ≤ ∑ i : Fin M, ∑ j : Fin M, (dotD (w i) (w j)) ^ 2 ∧
+      (∀ μ : ℝ, 0 ≤ μ → (∀ i j : Fin M, i ≠ j → |dotD (w i) (w j)| ≤ μ) →
+        ((M : ℝ) - (d : ℝ)) / ((d : ℝ) * ((M : ℝ) - 1)) ≤ μ ^ 2 ∧
+        Real.sqrt (((M : ℝ) - (d : ℝ)) / ((d : ℝ) * ((M : ℝ) - 1))) ≤ μ)) ∧
+    (∀ (M d : ℕ) (p : ℝ),
+      0 < d → d < M → 0 ≤ p →
+      let lossOrth : ℝ := (M : ℝ) - (d : ℝ)
+      let lossSuper : ℝ := (M : ℝ) * p * (((M : ℝ) - (d : ℝ)) / (d : ℝ))
+      (lossSuper < lossOrth ↔ p < (d : ℝ) / (M : ℝ)) ∧
+      (lossSuper = lossOrth ↔ p = (d : ℝ) / (M : ℝ)) ∧
+      (lossOrth < lossSuper ↔ (d : ℝ) / (M : ℝ) < p))
+
+theorem sae_exact_recovery_and_omp_coherence_bound {M d : ℕ} (D : Fin M → Fin d → ℝ) (μ : ℝ)
+    (hμ : 0 ≤ μ) (hunit : ∀ i : Fin M, normSqD (D i) = 1)
+    (hcoh : ∀ i j : Fin M, i ≠ j → |dotD (D i) (D j)| ≤ μ) :
+    (∀ (S : Finset (Fin M)) (s : ℕ) (z : Fin M → ℝ),
+      S.card ≤ s → (∀ i : Fin M, i ∉ S → z i = 0) →
+      (1 - ((s : ℝ) - 1) * μ) * ∑ i ∈ S, (z i) ^ 2 ≤ normSqD (dictMul D z) ∧
+      normSqD (dictMul D z) ≤ (1 + ((s : ℝ) - 1) * μ) * ∑ i ∈ S, (z i) ^ 2) ∧
+    (∀ (S₁ S₂ : Finset (Fin M)) (z₁ z₂ : Fin M → ℝ),
+      (∀ i, i ∉ S₁ → z₁ i = 0) → (∀ i, i ∉ S₂ → z₂ i = 0) →
+      (((S₁ ∪ S₂).card : ℝ) - 1) * μ < 1 →
+      dictMul D z₁ = dictMul D z₂ → z₁ = z₂) ∧
+    (∀ (S : Finset (Fin M)) (s : ℕ) (z : Fin M → ℝ) (iStar : Fin M),
+      S.card ≤ s → (∀ i, i ∉ S → z i = 0) →
+      iStar ∈ S → 0 < |z iStar| → (∀ i ∈ S, |z i| ≤ |z iStar|) →
+      (2 * (s : ℝ) - 1) * μ < 1 →
+      ∀ j : Fin M, j ∉ S → |dotD (D j) (dictMul D z)| < |dotD (D iStar) (dictMul D z)|) ∧
+    (∀ (S : Finset (Fin M)) (s : ℕ) (z : Fin M → ℝ) (zMin zMax τ : ℝ),
+      S.card ≤ s → (∀ i, i ∉ S → z i = 0) →
+      (∀ i ∈ S, zMin ≤ |z i| ∧ |z i| ≤ zMax) →
+      0 ≤ zMax →
+      (s : ℝ) * μ * zMax < τ →
+      τ < (1 - ((s : ℝ) - 1) * μ) * zMin →
+      ∀ i : Fin M, τ < |dotD (D i) (dictMul D z)| ↔ i ∈ S)
+
+theorem linear_representation_steering_and_ablation {d : ℕ} :
+    (∀ (r : ℕ) (u : Fin r → Fin d → ℝ) (x : Fin d → ℝ),
+      (∀ a b : Fin r, dotD (u a) (u b) = if a = b then 1 else 0) →
+      let proj : Fin d → ℝ := fun k => ∑ a : Fin r, dotD (u a) x * u a k
+      normSqD x = (∑ a : Fin r, (dotD (u a) x) ^ 2) + normSqD (fun k => x k - proj k)) ∧
+    (∀ (u x x' : Fin d → ℝ), normSqD u = 1 →
+      let xAbl : Fin d → ℝ := fun k => x k - dotD u x * u k
+      dotD u xAbl = 0 ∧
+      (∀ v : Fin d → ℝ, dotD u v = 0 → dotD v xAbl = dotD v x) ∧
+      (dotD u x' = 0 →
+        normSqD (fun k => xAbl k - x k) ≤ normSqD (fun k => x' k - x k) ∧
+        (normSqD (fun k => xAbl k - x k) = normSqD (fun k => x' k - x k) ↔ x' = xAbl))) ∧
+    (∀ (u v x Δ : Fin d → ℝ) (t : ℝ), normSqD u = 1 →
+      let δ : ℝ := t - dotD u x
+      let ΔStar : Fin d → ℝ := fun k => δ * u k
+      dotD u (fun k => x k + ΔStar k) = t ∧
+      dotD v (fun k => x k + ΔStar k) - dotD v x = δ * dotD u v ∧
+      (δ ≠ 0 → (dotD v (fun k => x k + ΔStar k) = dotD v x ↔ dotD u v = 0)) ∧
+      (dotD u (fun k => x k + Δ k) = t →
+        normSqD ΔStar ≤ normSqD Δ ∧ (normSqD ΔStar = normSqD Δ ↔ Δ = ΔStar)))
+
+theorem superposition_sae_steering_a44_witness :
+    let D : Fin 3 → Fin 2 → ℝ :=
+      ![![1, 0], ![-1 / 2, Real.sqrt 3 / 2], ![-1 / 2, -Real.sqrt 3 / 2]]
+    (∀ i : Fin 3, normSqD (D i) = 1) ∧
+    (∀ i j : Fin 3, i ≠ j → |dotD (D i) (D j)| = 1 / 2) ∧
+    Real.sqrt (((3 : ℝ) - 2) / (2 * (3 - 1))) = 1 / 2 ∧
+    ((3 : ℝ) * (1 / 2) * ((3 - 2) / 2) < 3 - 2 ∧ 3 - 2 < (3 : ℝ) * (3 / 4) * ((3 - 2) / 2)) ∧
+    (∀ i : Fin 3, (3 / 4 : ℝ) < |dotD (D i) (dictMul D ![1, 0, 0])| ↔ i ∈ ({0} : Finset (Fin 3))) ∧
+    (dotD (![3 / 5, 4 / 5, 0] : Fin 3 → ℝ) (fun k => (0 : ℝ) + 2 * (![1, 0, 0] : Fin 3 → ℝ) k) = 6 / 5 ∧
+     dotD (![0, 0, 1] : Fin 3 → ℝ) (fun k => (0 : ℝ) + 2 * (![1, 0, 0] : Fin 3 → ℝ) k) = 0)
 
 ```

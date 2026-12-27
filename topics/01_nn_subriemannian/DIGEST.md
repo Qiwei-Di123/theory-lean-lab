@@ -6104,3 +6104,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1781` 条声明（`54114` 常量）及 `A43` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 4 项范围边界，并在无需完备性/可微性的在线单步追踪球、`ℓ_∞` 分离下界 `α/(2-α)` 及允许 `λ_k = 0` 的 KL 唯一性上**比原陈述更一般**！**第 204 个 Lean 文件，下一步轮换至 `D43` [`D-7` 非线性逻辑伪快捷方式平衡与渐近坚持、多类温度缩放校准最优性与连续测度 Radon–Nikodym 重要性加权/ESS 偏移界]！**）。
 ---
+
+## 2026-12-27 · D43 验真卡片：【Level-2 深化 `D-7` · **第 205 个 Lean 文件！**】非线性逻辑伪快捷方式平衡律、多类温度缩放校准最优性与连续测度 Radon–Nikodym 重要性加权/ESS 偏移界
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理，0 `sorry`、0 错误、仅 1 个无害未使用变量提示 `j`、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52166937232` / `commit 447b64b`，`3335/3335` jobs，`D43` 编译 **`13s`**，`TheoryLab` **`2.4s`**，`check_integrity.py` **205** 文件通过，全部 `1785` 条声明（`54808` 常量）核验干净，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D43SpuriousDynamicsTempScalingAndRadonNikodym.lean`
+
+### 一句话白话
+**继 `D39` 之后一举补齐 `D-7`（分布偏移、OOD 泛化、校准与伪快捷方式）全部 3 大缺口，并首次把真实 Mathlib `MeasureTheory.Measure.rnDeriv` 锁进 `TheoryLab` 内核：**
+1. **非线性逻辑伪快捷方式平衡律与持久化（`spurious_logistic_shortcut_phase_and_dro`）**：多数群占 `p ∈ (1/2, 1)`（间隔 `a + b`）、少数群占 `1 - p`（间隔 `a - b`）时，非线性逻辑 ERM 下对任意核心 logit `a` 都有唯一闭式最优伪特征权重 **`b*(a) = log u*(a)`**：它从初始值 `b*(0) = log(p/(1-p))` 严格下降，但**永远不会归零**——而是以恰好一半的值 **`b*(+∞) = ½ log(p/(1-p)) > 0`** 为永久下界！同时证毕核心特征梯度恒负（`a → +∞`）、少数群由错转对的精确翻转阈值 **`a_flip = ½ log((3p-1)/(1-p))`**，以及与最坏群 Group-DRO 的鲜明反差（`b*_DRO(a) = 0` 唯一！）！
+2. **多类温度缩放校准最优性与存在唯一性（`temperature_scaling_multiclass_calibration`）**：对任意样本数 `N ≥ 1`、任意类别数 `K ≥ 1`、任意 logit `z` 与归一化软/硬标签 `y`，证明负对数似然（以逆温度 `β = 1/T` 参数化）的精确一阶导数 **`𝔼_p[z] - 𝔼_y[z]`**、精确二阶导数 **`Var_p(z) ≥ 0`**（非退化 logit 下严格凸）、任意 `T > 0` 严格保序（Top-1 准确率零损失！）、平移不变性、`β = 0` 均匀上限 `log K`、围绕 `T = 1` 的过度自信/自信不足相变（过度自信时硬化 `T < 1` 必然更糟，最优必 `T* > 1`！），以及内点矩条件下由介值定理保证唯一有限正温度 **`T* = 1/β* > 0`** 存在！
+3. **连续测度 Radon–Nikodym 重要性加权与 ESS 偏移界（`covariate_shift_radon_nikodym_and_ess`）**：在任意可测空间 `(α, m)` 与任意概率测度 `ν ≪ μ` 上直接用 `w = (ν.rnDeriv μ).toReal` 锁死：连续无偏性 `∫ w ℓ dμ = ∫ ℓ dν` 与可积性等价、单位均值 `∫ w dμ = 1`、精确 `χ²` 方差公式 **`D_{χ²} = ∫ (w - 1)² dμ = ∫ w² dμ - 1 ≥ 0`** 且 **归零 `↔ ν = μ`**、初等 Cauchy–Schwarz 连续 TV 偏移界 `∫ |w - 1| dμ ≤ √D_{χ²}` 与风险差界 `≤ M √D_{χ²}`、有界密度比 `w ≤ B` 推出 `ESS(n) = n/(1+D_{χ²}) ∈ [n/B, n]`、二阶矩界 **`≤ M² / ESS(n)`**，以及截断权重 `w_C = min(w, C)` 的方差帽 `≤ C` 与偏差界 `≤ M ∫ (w - w_C) dμ`！
+
+### 成立前提（与透明边界 / 诚实审阅）
+- **明确假设与诚实范围边界（评 `MINOR_DIFF`）**：
+  1. 定理 1 在重缩放 logit 坐标 `a = w_c μ_c, b = w_s μ_s` 上锁定了精确平衡曲线 `b*(a)` 及带边界恢复梯度符号（未构造耦合 2D Picard–Lindelöf ODE 解轨迹）；
+  2. 定理 2 比原陈述**更强**（适用于任意 `K ≥ 1` 与任意和为 1 的软标签 `y`）；
+  3. 定理 3 的 `χ²` 方差恒等式显式假设 `w ∈ L²(μ)`（在密度比有界 `w ≤ B` a.e. 时自动满足），二阶矩界为单样本二阶矩除以 `n`（等于 i.i.d. 样本均值的 MSE 上界）。
+
+### 极简具体例子（`shift_calibration_d43_witness`）
+- **伪快捷方式（`p = 3/4`）**：`b*(0) = log 3` → `b*(+∞) = ½ log 3`（恰好减半但永不为零！），少数群在 **`a = ½ log 5`** 精确翻正；而 Group-DRO 在 `a = 1` 处 `b = 0` 严格击败 `b*(1)`！
+- **多类温度缩放（`K = 3, N = 1`）**：`z = [2, 0, 0], y = [3/4, 1/8, 1/8]`，因 `e² > 6` 故 `T = 1` 过度自信（`tempNLLGrad 1 > 0`），唯一全局最优 **`β* = ½ log 6 ∈ (0, 1)`**（即降温相反的软化温度 `T* = 2 / log 6 > 1` 严格击败 `T = 1`！）。
+- **连续测度 Radon–Nikodym（`Bool` 概率测度）**：`μ = (1/2, 1/2), ν = (3/4, 1/4)`，密度比 `w = (3/2, 1/2)`，精确 **`D_{χ²} = 1/4`**，100 个样本的有效样本量 **`ESS(100) = 80`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D43SpuriousDynamicsTempScalingAndRadonNikodym.lean` **4 条公开主定理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `spurious_logistic_shortcut_phase_and_dro`、`temperature_scaling_multiclass_calibration`、`covariate_shift_radon_nikodym_and_ess`、`shift_calibration_d43_witness`。
+- **Kernel 公理核查**：CI 全库 `1785` 条声明（`54808` 常量）及 `D43` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 2 项范围边界，并在 `K ≥ 1` 温度缩放、任意测度 `rnDeriv` 及 `χ² = 0 ↔ ν = μ` 充要刻画上**完全严丝合缝**！**第 205 个 Lean 文件，下一步轮换至 `O44` [`O-9` Hessian-Lipschitz 耦合鞍点逃逸、异质非标量矩阵 Local-SGD 精确偏差与随机延迟 Async-SGD 均值/均方分离]！**）。
+---
