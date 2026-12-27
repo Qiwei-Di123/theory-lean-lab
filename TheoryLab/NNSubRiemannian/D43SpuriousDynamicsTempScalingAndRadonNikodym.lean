@@ -99,7 +99,7 @@ private lemma hasDerivAt_logLoss (z : ℝ) : HasDerivAt logLoss (-sigTail z) z :
   unfold logLoss sigTail
   have h1 : HasDerivAt (fun x : ℝ => 1 + Real.exp (-x)) (-Real.exp (-z)) z := by
     have he := (hasDerivAt_neg z).exp
-    simpa using (hasDerivAt_const z (1 : ℝ)).add he
+    simpa using he.const_add (1 : ℝ)
   have hpos : 0 < 1 + Real.exp (-z) := by positivity
   have hlog := h1.log hpos.ne'
   convert hlog using 1
@@ -111,7 +111,8 @@ private lemma hasDerivAt_logLoss (z : ℝ) : HasDerivAt logLoss (-sigTail z) z :
   ring
 
 private lemma logLoss_strictAnti : StrictAnti logLoss :=
-  strictAnti_of_deriv_neg (fun z => (hasDerivAt_logLoss z).differentiableAt)
+  strictAnti_of_deriv_neg (f := logLoss)
+    (continuous_iff_continuousAt.mpr fun z => (hasDerivAt_logLoss z).differentiableAt.continuousAt)
     (fun z => by rw [(hasDerivAt_logLoss z).deriv]; linarith [sigTail_pos z])
 
 private lemma sigTail_strictAnti : StrictAnti sigTail := by
@@ -133,13 +134,17 @@ private lemma uStar_quad_eq {p : ℝ} (hp1 : 1 / 2 < p) (hp2 : p < 1) (a : ℝ) 
   have h1p : 0 < 1 - p := by linarith
   have hea : 0 < Real.exp a := Real.exp_pos a
   have hdisc_nn : 0 ≤ (2 * p - 1) ^ 2 + 4 * p * (1 - p) * Real.exp (2 * a) := by positivity
-  have hsq : (Real.sqrt ((2 * p - 1) ^ 2 + 4 * p * (1 - p) * Real.exp (2 * a))) ^ 2 =
-      (2 * p - 1) ^ 2 + 4 * p * (1 - p) * Real.exp (2 * a) := Real.sq_sqrt hdisc_nn
   have he2 : Real.exp (2 * a) = (Real.exp a) ^ 2 := by
     rw [show 2 * a = a + a by ring, Real.exp_add, sq]
+  set s := Real.sqrt ((2 * p - 1) ^ 2 + 4 * p * (1 - p) * Real.exp (2 * a))
+  have hs : s ^ 2 = (2 * p - 1) ^ 2 + 4 * p * (1 - p) * (Real.exp a) ^ 2 := by
+    rw [← he2]; exact Real.sq_sqrt hdisc_nn
   unfold uStar
+  change (1 - p) * Real.exp a * (((2 * p - 1) + s) / (2 * (1 - p) * Real.exp a)) ^ 2 -
+    (2 * p - 1) * (((2 * p - 1) + s) / (2 * (1 - p) * Real.exp a)) - p * Real.exp a = 0
   field_simp [h1p.ne', hea.ne']
-  nlinarith [hsq, he2]
+  rw [show ((2 * p - 1) + s) ^ 2 = (2 * p - 1) ^ 2 + 2 * (2 * p - 1) * s + s ^ 2 by ring, hs]
+  ring
 
 private lemma uStar_rewrite {p : ℝ} (hp1 : 1 / 2 < p) (hp2 : p < 1) (a : ℝ) :
     let q := (2 * p - 1) / (2 * (1 - p) * Real.exp a)
@@ -180,12 +185,10 @@ private lemma hasDerivAt_spurLogLoss_a (p a b : ℝ) :
       (-(p * sigTail (a + b) + (1 - p) * sigTail (a - b))) a := by
   unfold spurLogLoss
   have h1 : HasDerivAt (fun x => logLoss (x + b)) (-sigTail (a + b)) a := by
-    have ha : HasDerivAt (fun x : ℝ => x + b) 1 a := by
-      simpa using (hasDerivAt_id a).add (hasDerivAt_const a b)
+    have ha : HasDerivAt (fun x : ℝ => x + b) 1 a := (hasDerivAt_id a).add_const b
     simpa using (hasDerivAt_logLoss (a + b)).comp a ha
   have h2 : HasDerivAt (fun x => logLoss (x - b)) (-sigTail (a - b)) a := by
-    have ha : HasDerivAt (fun x : ℝ => x - b) 1 a := by
-      simpa using (hasDerivAt_id a).sub (hasDerivAt_const a b)
+    have ha : HasDerivAt (fun x : ℝ => x - b) 1 a := (hasDerivAt_id a).sub_const b
     simpa using (hasDerivAt_logLoss (a - b)).comp a ha
   convert (h1.const_mul p).add (h2.const_mul (1 - p)) using 1; ring
 
@@ -258,7 +261,8 @@ theorem spurious_logistic_shortcut_phase_and_dro {p : ℝ} (hp1 : 1 / 2 < p) (hp
     intro a
     have hrew := uStar_rewrite hp1 hp2 a
     dsimp only at hrew
-    have hq_pos : 0 < (2 * p - 1) / (2 * (1 - p) * Real.exp a) := by positivity
+    have hq_pos : 0 < (2 * p - 1) / (2 * (1 - p) * Real.exp a) :=
+      div_pos (by linarith) (by positivity)
     have hsqrt_gt : Real.sqrt (p / (1 - p)) < uStar p a := by
       rw [hrew]
       have h1 : Real.sqrt (p / (1 - p)) ≤
@@ -278,7 +282,8 @@ theorem spurious_logistic_shortcut_phase_and_dro {p : ℝ} (hp1 : 1 / 2 < p) (hp
         (2 * p - 1) / (2 * (1 - p) * Real.exp a₁) := by
       apply div_lt_div_of_pos_left (by linarith) (by positivity)
       exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr ha) (by positivity)
-    have hq2_nn : 0 ≤ (2 * p - 1) / (2 * (1 - p) * Real.exp a₂) := by positivity
+    have hq2_nn : 0 ≤ (2 * p - 1) / (2 * (1 - p) * Real.exp a₂) :=
+      div_nonneg (by linarith) (by positivity)
     have hsq_lt : Real.sqrt (((2 * p - 1) / (2 * (1 - p) * Real.exp a₂)) ^ 2 + p / (1 - p)) <
         Real.sqrt (((2 * p - 1) / (2 * (1 - p) * Real.exp a₁)) ^ 2 + p / (1 - p)) :=
       Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
@@ -320,7 +325,7 @@ theorem spurious_logistic_shortcut_phase_and_dro {p : ℝ} (hp1 : 1 / 2 < p) (hp
             rw [interior_Iic] at hx
             rw [(hasDerivAt_spurLogLoss_b p a x).deriv, ← hstat]
             exact hderiv_mono a hx)
-      exact hanti_on (le_of_lt hlt) le_rfl hlt
+      exact hanti_on (Set.mem_Iic.mpr (le_of_lt hlt)) (Set.mem_Iic.mpr (le_refl _)) hlt
     · have hmono_on : StrictMonoOn (fun x => spurLogLoss p a x) (Set.Ici (bStar p a)) :=
         strictMonoOn_of_deriv_pos (convex_Ici _)
           (fun x _ => (hasDerivAt_spurLogLoss_b p a x).differentiableAt.continuousAt.continuousWithinAt)
@@ -328,7 +333,7 @@ theorem spurious_logistic_shortcut_phase_and_dro {p : ℝ} (hp1 : 1 / 2 < p) (hp
             rw [interior_Ici] at hx
             rw [(hasDerivAt_spurLogLoss_b p a x).deriv, ← hstat]
             exact hderiv_mono a hx)
-      exact hmono_on le_rfl (le_of_lt hgt) hgt
+      exact hmono_on (Set.mem_Ici.mpr (le_refl _)) (Set.mem_Ici.mpr (le_of_lt hgt)) hgt
   have haflip_pos : 0 < aFlip p := by
     unfold aFlip
     have hgt1 : 1 < (3 * p - 1) / (1 - p) := (one_lt_div h1p).mpr (by linarith)
@@ -340,7 +345,7 @@ theorem spurious_logistic_shortcut_phase_and_dro {p : ℝ} (hp1 : 1 / 2 < p) (hp
     have he2 : Real.exp (2 * ((1 / 2) * Real.log ((3 * p - 1) / (1 - p)))) =
         (3 * p - 1) / (1 - p) := by
       rw [show 2 * ((1 / 2) * Real.log ((3 * p - 1) / (1 - p))) =
-        Real.log ((3 * p - 1) / (1 - p)) by ring, Real.exp_log (by positivity)]
+        Real.log ((3 * p - 1) / (1 - p)) by ring, Real.exp_log (div_pos (by linarith) h1p)]
     have hsub0 : (1 / 2) * Real.log ((3 * p - 1) / (1 - p)) -
         (1 / 2) * Real.log ((3 * p - 1) / (1 - p)) = 0 := by ring
     have hadd2 : (1 / 2) * Real.log ((3 * p - 1) / (1 - p)) +
@@ -384,8 +389,8 @@ theorem spurious_logistic_shortcut_phase_and_dro {p : ℝ} (hp1 : 1 / 2 < p) (hp
     unfold droLogLoss
     refine ⟨by simp, fun hb => ?_⟩
     rcases lt_or_gt_of_ne hb with hlt | hgt
-    · exact lt_of_lt_of_le (logLoss_strictAnti (by linarith)) (le_max_left _ _)
-    · exact lt_of_lt_of_le (logLoss_strictAnti (by linarith)) (le_max_right _ _)
+    · exact lt_of_lt_of_le (logLoss_strictAnti (show a + b < a by linarith)) (le_max_left _ _)
+    · exact lt_of_lt_of_le (logLoss_strictAnti (show a - b < a by linarith)) (le_max_right _ _)
 
 /-! ### Part 2: Multi-Class Temperature-Scaling Calibration Optimality -/
 
@@ -428,10 +433,11 @@ private lemma hasDerivAt_tempLSE {K : ℕ} (hK : 0 < K) (z : Fin K → ℝ) (β 
   unfold tempLSE
   have hsum : HasDerivAt (fun t => ∑ j : Fin K, Real.exp (t * z j))
       (∑ j : Fin K, Real.exp (β * z j) * z j) β := by
-    have := HasDerivAt.sum (u := Finset.univ) (fun j _ =>
+    have h1 := HasDerivAt.sum (u := Finset.univ) (fun j _ =>
       ((hasDerivAt_id β).mul_const (z j)).exp)
-    convert this using 1
-    exact Finset.sum_congr rfl fun j _ => by simp
+    convert h1 using 1
+    · ext t; simp
+    · exact Finset.sum_congr rfl fun j _ => by simp
   have hlog := hsum.log (tempSoftmax_sum_pos hK β z).ne'
   convert hlog using 1
   unfold pMeanK tempSoftmax
@@ -446,10 +452,11 @@ private lemma hasDerivAt_tempSoftmax {K : ℕ} (hK : 0 < K) (z : Fin K → ℝ) 
     simpa using ((hasDerivAt_id β).mul_const (z k)).exp
   have hden : HasDerivAt (fun t => ∑ j : Fin K, Real.exp (t * z j))
       (∑ j : Fin K, Real.exp (β * z j) * z j) β := by
-    have := HasDerivAt.sum (u := Finset.univ) (fun j _ =>
+    have h1 := HasDerivAt.sum (u := Finset.univ) (fun j _ =>
       ((hasDerivAt_id β).mul_const (z j)).exp)
-    convert this using 1
-    exact Finset.sum_congr rfl fun j _ => by simp
+    convert h1 using 1
+    · ext t; simp
+    · exact Finset.sum_congr rfl fun j _ => by simp
   have hS := tempSoftmax_sum_pos hK β z
   have hq := hnum.div hden hS.ne'
   convert hq using 1
@@ -465,23 +472,26 @@ private lemma hasDerivAt_tempSoftmax {K : ℕ} (hK : 0 < K) (z : Fin K → ℝ) 
 
 private lemma hasDerivAt_pMeanK_tempSoftmax {K : ℕ} (hK : 0 < K) (z : Fin K → ℝ) (β : ℝ) :
     HasDerivAt (fun t => pMeanK (tempSoftmax t z) z) (pVarK (tempSoftmax β z) z) β := by
-  unfold pMeanK
   have h := HasDerivAt.sum (u := Finset.univ) (fun k _ =>
     (hasDerivAt_tempSoftmax hK z k β).mul_const (z k))
+  have hvar : ∑ k : Fin K, tempSoftmax β z k * (z k - pMeanK (tempSoftmax β z) z) * z k =
+      pVarK (tempSoftmax β z) z := by
+    set p := tempSoftmax β z
+    set m := pMeanK p z
+    have hp1 : ∑ k : Fin K, p k = 1 := tempSoftmax_sum_one hK β z
+    have hm : ∑ k : Fin K, p k * z k = m := rfl
+    unfold pVarK
+    have h0 : ∑ k : Fin K, p k * (z k - m) = 0 := by
+      simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hp1, one_mul, hm, sub_self]
+    symm
+    calc ∑ k : Fin K, p k * (z k - m) ^ 2
+        = ∑ k : Fin K, p k * (z k - m) * z k - m * ∑ k : Fin K, p k * (z k - m) := by
+            rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+            exact Finset.sum_congr rfl fun k _ => by ring
+      _ = ∑ k : Fin K, p k * (z k - m) * z k := by rw [h0, mul_zero, sub_zero]
+  rw [← hvar]
   convert h using 1
-  set p := tempSoftmax β z
-  set m := pMeanK p z
-  have hp1 : ∑ k : Fin K, p k = 1 := tempSoftmax_sum_one hK β z
-  have hm : ∑ k : Fin K, p k * z k = m := rfl
-  unfold pVarK
-  calc ∑ k : Fin K, p k * (z k - m) ^ 2
-      = ∑ k : Fin K, p k * (z k - m) * z k - m * ∑ k : Fin K, p k * (z k - m) := by
-          rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-          exact Finset.sum_congr rfl fun k _ => by ring
-    _ = ∑ k : Fin K, p k * (z k - m) * z k := by
-          have h0 : ∑ k : Fin K, p k * (z k - m) = 0 := by
-            simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hp1, one_mul, hm, sub_self]
-          rw [h0, mul_zero, sub_zero]
+  ext t; unfold pMeanK; simp
 
 private lemma pVarK_nonneg_and_pos_iff {K : ℕ} (hK : 0 < K) (β : ℝ) (z : Fin K → ℝ) :
     0 ≤ pVarK (tempSoftmax β z) z ∧
@@ -497,11 +507,13 @@ private lemma pVarK_nonneg_and_pos_iff {K : ℕ} (hK : 0 < K) (β : ℝ) (z : Fi
     push_neg at hall
     have hconst : ∀ k : Fin K, z k = z ⟨0, hK⟩ := fun k => hall k ⟨0, hK⟩
     have hm_eq : m = z ⟨0, hK⟩ := by
-      dsimp only [m, pMeanK]
-      have := Finset.sum_congr rfl (fun k (_ : k ∈ Finset.univ) => by rw [hconst k])
-      rw [this, ← Finset.sum_mul, tempSoftmax_sum_one hK β z, one_mul]
-    have hz : pVarK p z = 0 :=
-      Finset.sum_eq_zero fun k _ => by rw [hconst k, hm_eq, sub_self]; ring
+      change ∑ k : Fin K, p k * z k = z ⟨0, hK⟩
+      have heq : ∑ k : Fin K, p k * z k = ∑ k : Fin K, p k * z ⟨0, hK⟩ :=
+        Finset.sum_congr rfl fun k _ => by rw [hconst k]
+      rw [heq, ← Finset.sum_mul, tempSoftmax_sum_one hK β z, one_mul]
+    have hz : pVarK p z = 0 := by
+      change ∑ k : Fin K, p k * (z k - m) ^ 2 = 0
+      exact Finset.sum_eq_zero fun k _ => by rw [hconst k, hm_eq, sub_self]; ring
     linarith
   · rintro ⟨k₁, k₂, hne⟩
     apply lt_of_le_of_ne hnn
@@ -518,26 +530,26 @@ private lemma pVarK_nonneg_and_pos_iff {K : ℕ} (hK : 0 < K) (β : ℝ) (z : Fi
       · linarith [sq_eq_zero_iff.mp hsq]
     exact hne (he1.trans he2.symm)
 
-private lemma hasDerivAt_tempNLL {N K : ℕ} (hN : 0 < N) (hK : 0 < K)
+private lemma hasDerivAt_tempNLL {N K : ℕ} (hK : 0 < K)
     (z y : Fin N → Fin K → ℝ) (β : ℝ) :
     HasDerivAt (fun t => tempNLL t z y) (tempNLLGrad β z y) β := by
-  unfold tempNLL tempNLLGrad
   have h := (HasDerivAt.sum (u := Finset.univ) (fun i _ =>
     (hasDerivAt_tempLSE hK (z i) β).sub
       (HasDerivAt.sum (u := Finset.univ) (fun k _ =>
         ((hasDerivAt_id β).mul_const (z i k)).const_mul (y i k))))).div_const (N : ℝ)
   convert h using 1
-  congr 1
-  refine Finset.sum_congr rfl fun i _ => ?_
-  unfold pMeanK
-  simp
+  · ext t; unfold tempNLL; simp
+  · unfold tempNLLGrad pMeanK; congr 1
+    exact Finset.sum_congr rfl fun i _ => by simp
 
 private lemma hasDerivAt_tempNLLGrad {N K : ℕ} (hK : 0 < K)
     (z y : Fin N → Fin K → ℝ) (β : ℝ) :
     HasDerivAt (fun t => tempNLLGrad t z y) (tempNLLHess β z) β := by
-  unfold tempNLLGrad tempNLLHess
-  exact (HasDerivAt.sum (u := Finset.univ) (fun i _ =>
+  have h := (HasDerivAt.sum (u := Finset.univ) (fun i _ =>
     (hasDerivAt_pMeanK_tempSoftmax hK (z i) β).sub_const (pMeanK (y i) (z i)))).div_const (N : ℝ)
+  convert h using 1
+  · ext t; unfold tempNLLGrad; simp
+  · unfold tempNLLHess; rfl
 
 private lemma pMeanK_tempSoftmax_tendsto_max {K : ℕ} (hK : 0 < K) (z : Fin K → ℝ) :
     let M := Finset.univ.sup' ⟨⟨0, hK⟩, Finset.mem_univ _⟩ z
@@ -567,7 +579,8 @@ private lemma pMeanK_tempSoftmax_tendsto_max {K : ℕ} (hK : 0 < K) (z : Fin K �
     intro k hk
     unfold tempSoftmax
     have hden_ge : Real.exp (β * M) ≤ ∑ j : Fin K, Real.exp (β * z j) := by
-      rw [← hkStar]
+      have : Real.exp (β * M) = Real.exp (β * z kStar) := by rw [hkStar]
+      rw [this]
       exact Finset.single_le_sum (fun j _ => (Real.exp_pos _).le) (Finset.mem_univ kStar)
     calc Real.exp (β * z k) / ∑ j : Fin K, Real.exp (β * z j)
         ≤ Real.exp (β * z k) / Real.exp (β * M) :=
@@ -705,38 +718,38 @@ theorem temperature_scaling_multiclass_calibration {N K : ℕ} (hN : 0 < N) (hK 
       rcases lt_or_gt_of_ne hne with hlt | hgt
       · have ha : StrictAntiOn (fun t => tempNLL t z y) (Set.Iic βStar) :=
           strictAntiOn_of_deriv_neg (convex_Iic _)
-            (fun x _ => (hasDerivAt_tempNLL hN hK z y x).differentiableAt.continuousAt.continuousWithinAt)
+            (fun x _ => (hasDerivAt_tempNLL hK z y x).differentiableAt.continuousAt.continuousWithinAt)
             (fun x hx => by
               rw [interior_Iic] at hx
-              rw [(hasDerivAt_tempNLL hN hK z y x).deriv, ← h0]; exact hg_mono hx)
-        exact ha (le_of_lt hlt) le_rfl hlt
+              rw [(hasDerivAt_tempNLL hK z y x).deriv, ← h0]; exact hg_mono hx)
+        exact ha (Set.mem_Iic.mpr (le_of_lt hlt)) (Set.mem_Iic.mpr (le_refl _)) hlt
       · have hm : StrictMonoOn (fun t => tempNLL t z y) (Set.Ici βStar) :=
           strictMonoOn_of_deriv_pos (convex_Ici _)
-            (fun x _ => (hasDerivAt_tempNLL hN hK z y x).differentiableAt.continuousAt.continuousWithinAt)
+            (fun x _ => (hasDerivAt_tempNLL hK z y x).differentiableAt.continuousAt.continuousWithinAt)
             (fun x hx => by
               rw [interior_Ici] at hx
-              rw [(hasDerivAt_tempNLL hN hK z y x).deriv, ← h0]; exact hg_mono hx)
-        exact hm le_rfl (le_of_lt hgt) hgt
+              rw [(hasDerivAt_tempNLL hK z y x).deriv, ← h0]; exact hg_mono hx)
+        exact hm (Set.mem_Ici.mpr (le_refl _)) (Set.mem_Ici.mpr (le_of_lt hgt)) hgt
     refine ⟨hg_mono, huniq, ?_, ?_⟩
     · intro hpos
       refine ⟨fun β hβ => ?_, fun βStar h0 => hg_mono.lt_iff_lt.mp (by linarith)⟩
       have hm : StrictMonoOn (fun t => tempNLL t z y) (Set.Ici 1) :=
         strictMonoOn_of_deriv_pos (convex_Ici _)
-          (fun x _ => (hasDerivAt_tempNLL hN hK z y x).differentiableAt.continuousAt.continuousWithinAt)
+          (fun x _ => (hasDerivAt_tempNLL hK z y x).differentiableAt.continuousAt.continuousWithinAt)
           (fun x hx => by
             rw [interior_Ici] at hx
-            rw [(hasDerivAt_tempNLL hN hK z y x).deriv]; exact lt_trans hpos (hg_mono hx))
-      exact hm le_rfl (le_of_lt hβ) hβ
+            rw [(hasDerivAt_tempNLL hK z y x).deriv]; exact lt_trans hpos (hg_mono hx))
+      exact hm (Set.mem_Ici.mpr (le_refl _)) (Set.mem_Ici.mpr (le_of_lt hβ)) hβ
     · intro hneg
       refine ⟨fun β hβ => ?_, fun βStar h0 => hg_mono.lt_iff_lt.mp (by linarith)⟩
       have ha : StrictAntiOn (fun t => tempNLL t z y) (Set.Iic 1) :=
         strictAntiOn_of_deriv_neg (convex_Iic _)
-          (fun x _ => (hasDerivAt_tempNLL hN hK z y x).differentiableAt.continuousAt.continuousWithinAt)
+          (fun x _ => (hasDerivAt_tempNLL hK z y x).differentiableAt.continuousAt.continuousWithinAt)
           (fun x hx => by
             rw [interior_Iic] at hx
-            rw [(hasDerivAt_tempNLL hN hK z y x).deriv]; exact lt_trans (hg_mono hx) hneg)
-      exact ha (le_of_lt hβ) le_rfl hβ
-  refine ⟨?_, ?_, ?_, ?_, hasDerivAt_tempNLL hN hK z y, hasDerivAt_tempNLLGrad hK z y,
+            rw [(hasDerivAt_tempNLL hK z y x).deriv]; exact lt_trans (hg_mono hx) hneg)
+      exact ha (Set.mem_Iic.mpr (le_of_lt hβ)) (Set.mem_Iic.mpr (le_refl _)) hβ
+  refine ⟨?_, ?_, ?_, ?_, hasDerivAt_tempNLL hK z y, hasDerivAt_tempNLLGrad hK z y,
     hhess_iff, hstrict_pack, ?_⟩
   · intro β; unfold tempNLL tempLSE tempSoftmax
     congr 1; refine Finset.sum_congr rfl fun i _ => ?_
@@ -767,7 +780,7 @@ theorem temperature_scaling_multiclass_calibration {N K : ℕ} (hN : 0 < N) (hK 
   · intro β hβ i k₁ k₂; unfold tempSoftmax
     have hS := tempSoftmax_sum_pos hK β (z i)
     rw [gt_iff_lt, gt_iff_lt, div_lt_div_iff_of_pos_right hS, Real.exp_lt_exp]
-    exact mul_lt_mul_left hβ
+    exact mul_lt_mul_iff_right₀ hβ
   · intro hlo hhi
     have hnc : ∃ i : Fin N, ∃ k₁ k₂ : Fin K, z i k₁ ≠ z i k₂ := by
       by_contra hall; push_neg at hall
@@ -843,16 +856,28 @@ private lemma integral_abs_le_sqrt_integral_sq {α : Type*} [MeasurableSpace α]
     intro t
     have hnn : 0 ≤ ∫ x, (|g x| - t) ^ 2 ∂μ := integral_nonneg fun x => sq_nonneg _
     have heval : ∫ x, (|g x| - t) ^ 2 ∂μ = b - 2 * a * t + t ^ 2 := by
-      have heq : (fun x => (|g x| - t) ^ 2) = fun x => g x ^ 2 - (2 * t) * |g x| + t ^ 2 := by
+      have hsub_eq : (fun x => (|g x| - t) ^ 2) = fun x => (g x ^ 2 - (2 * t) * |g x|) + t ^ 2 := by
         ext x; rw [sub_sq, sq_abs]; ring
-      rw [heq, integral_add (hg2_int.sub (hg_int.abs.const_mul (2 * t))) (integrable_const _),
+      rw [hsub_eq, integral_add (hg2_int.sub (hg_int.abs.const_mul (2 * t))) (integrable_const (t ^ 2)),
         integral_sub hg2_int (hg_int.abs.const_mul (2 * t)), integral_const_mul, integral_const]
-      simp [a, b]; ring
+      simp [a, b]
     linarith
   have hsq : a ^ 2 ≤ b := by have := hdisc a; nlinarith
   have ha_nn : 0 ≤ a := integral_nonneg fun x => abs_nonneg _
   rw [← Real.sqrt_sq ha_nn]
   exact Real.sqrt_le_sqrt hsq
+
+private lemma integrable_rnDeriv_mul_iff' {α : Type*} [MeasurableSpace α]
+    {ν μ : Measure α} [IsProbabilityMeasure ν] [IsProbabilityMeasure μ]
+    (hνμ : ν ≪ μ) {f : α → ℝ} :
+    Integrable (fun x => (ν.rnDeriv μ x).toReal * f x) μ ↔ Integrable f ν := by
+  simpa [smul_eq_mul] using (integrable_rnDeriv_smul_iff (μ := ν) (ν := μ) (f := f) hνμ)
+
+private lemma integral_rnDeriv_mul' {α : Type*} [MeasurableSpace α]
+    {ν μ : Measure α} [IsProbabilityMeasure ν] [IsProbabilityMeasure μ]
+    (hνμ : ν ≪ μ) {f : α → ℝ} :
+    ∫ x, (ν.rnDeriv μ x).toReal * f x ∂μ = ∫ x, f x ∂ν := by
+  simpa [smul_eq_mul] using (integral_rnDeriv_smul (μ := ν) (ν := μ) (f := f) hνμ)
 
 /-- **Theorem 3 (`D-7`)**: General continuous-measure Radon–Nikodym importance weighting for
 arbitrary probability measures `ν ≪ μ`: exact unbiasedness, `χ²` variance & `χ² = 0 ↔ ν = μ`,
@@ -893,7 +918,7 @@ theorem covariate_shift_radon_nikodym_and_ess {α : Type*} [MeasurableSpace α]
   intro w
   have hw_nn : ∀ x, 0 ≤ w x := fun x => ENNReal.toReal_nonneg
   have hw_int : Integrable w μ := by
-    have := (integrable_toReal_rnDeriv_mul_iff hνμ (f := fun _ : α => (1 : ℝ))).mpr (integrable_const 1)
+    have := (integrable_rnDeriv_mul_iff' hνμ (f := fun _ : α => (1 : ℝ))).mpr (integrable_const 1)
     simpa [w, iwDensity] using this
   have hw_one : ∫ x, w x ∂μ = 1 := by
     have := Measure.integral_toReal_rnDeriv (μ := ν) (ν := μ) hνμ
@@ -908,13 +933,13 @@ theorem covariate_shift_radon_nikodym_and_ess {α : Type*} [MeasurableSpace α]
       rw [heq]; exact (hw2.sub (hw_int.const_mul 2)).add (integrable_const 1)
     have hnn : 0 ≤ chiSqDiv ν μ := integral_nonneg fun x => sq_nonneg _
     have heval : chiSqDiv ν μ = (∫ x, w x ^ 2 ∂μ) - 1 := by
-      unfold chiSqDiv
-      have heq : (fun x => (w x - 1) ^ 2) = fun x => w x ^ 2 - 2 * w x + 1 := by ext x; ring
+      change ∫ x, (w x - 1) ^ 2 ∂μ = _
+      have heq : (fun x => (w x - 1) ^ 2) = fun x => (w x ^ 2 - 2 * w x) + 1 := by ext x; ring
       rw [heq, integral_add (hw2.sub (hw_int.const_mul 2)) (integrable_const 1),
         integral_sub hw2 (hw_int.const_mul 2), integral_const_mul, hw_one, integral_const]
       simp; ring
     exact ⟨hsub_int, hnn, heval⟩
-  refine ⟨fun ℓ => ⟨integrable_toReal_rnDeriv_mul_iff hνμ, integral_toReal_rnDeriv_mul hνμ⟩,
+  refine ⟨fun ℓ => ⟨integrable_rnDeriv_mul_iff' hνμ, integral_rnDeriv_mul' hνμ⟩,
     ⟨hw_int, hw_one⟩, ?_, ?_, ?_⟩
   · intro hw2
     rcases hchi_eq_and_nn hw2 with ⟨hsub_int, hchi_nn, hchi_eq⟩
@@ -930,7 +955,7 @@ theorem covariate_shift_radon_nikodym_and_ess {α : Type*} [MeasurableSpace α]
         have hrn1 : ν.rnDeriv μ =ᵐ[μ] 1 := by
           filter_upwards [hae0, hnt] with x hx hxtop
           have hw1 : (ν.rnDeriv μ x).toReal = 1 := by
-            have := sq_eq_zero_iff.mp (by simpa [w, iwDensity] using hx)
+            have h0' : (ν.rnDeriv μ x).toReal - 1 = 0 := sq_eq_zero_iff.mp (by simpa [w, iwDensity] using hx)
             linarith
           have : ν.rnDeriv μ x = ENNReal.ofReal ((ν.rnDeriv μ x).toReal) := (ENNReal.ofReal_toReal hxtop).symm
           rw [this, hw1, ENNReal.ofReal_one]; rfl
@@ -941,7 +966,7 @@ theorem covariate_shift_radon_nikodym_and_ess {α : Type*} [MeasurableSpace α]
         have hae0 : (fun x => (w x - 1) ^ 2) =ᵐ[ν] 0 := by
           filter_upwards [hrn1] with x hx
           simp [w, iwDensity, hx]
-        rw [integral_congr_ae hae0, integral_zero]
+        rw [integral_congr_ae hae0]; simp
     refine ⟨hchi_nn, hchi_eq, hiff, htv, ?_, ?_⟩
     · intro ℓ M hM hℓ_meas hℓ_bd
       have hℓ_int_μ : Integrable ℓ μ := Integrable.mono' (integrable_const M) hℓ_meas
@@ -951,21 +976,25 @@ theorem covariate_shift_radon_nikodym_and_ess {α : Type*} [MeasurableSpace α]
           (by
             filter_upwards [hℓ_bd] with x hx
             rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw_nn x)]
-            nlinarith [hw_nn x])
+            have := mul_le_mul_of_nonneg_left hx (hw_nn x)
+            linarith)
       have hdiff_eq : ∫ x, ℓ x ∂ν - ∫ x, ℓ x ∂μ = ∫ x, (w x - 1) * ℓ x ∂μ := by
-        rw [← integral_toReal_rnDeriv_mul hνμ, ← integral_sub hwℓ_int hℓ_int_μ]
+        rw [← integral_rnDeriv_mul' hνμ, ← integral_sub hwℓ_int hℓ_int_μ]
         congr 1; ext x; dsimp only [w, iwDensity]; ring
       rw [hdiff_eq]
       calc |∫ x, (w x - 1) * ℓ x ∂μ|
-          ≤ ∫ x, |(w x - 1) * ℓ x| ∂μ := by simpa [Real.norm_eq_abs] using norm_integral_le_integral_norm _
+          ≤ ∫ x, |(w x - 1) * ℓ x| ∂μ := by
+            simpa [Real.norm_eq_abs] using norm_integral_le_integral_norm (fun x => (w x - 1) * ℓ x)
         _ ≤ ∫ x, M * |w x - 1| ∂μ := by
-            apply integral_mono_ae ((hwℓ_int.sub hℓ_int_μ).congr (Eventually.of_forall fun x => by dsimp only; ring)).abs
+            apply integral_mono_ae ((hwℓ_int.sub hℓ_int_μ).congr (Eventually.of_forall fun x => by ring)).abs
               ((hw_int.sub (integrable_const 1)).abs.const_mul M)
             filter_upwards [hℓ_bd] with x hx
-            rw [abs_mul]; nlinarith [abs_nonneg (w x - 1)]
+            rw [abs_mul]
+            have := mul_le_mul_of_nonneg_left hx (abs_nonneg (w x - 1))
+            linarith
         _ = M * ∫ x, |w x - 1| ∂μ := integral_const_mul _ _
         _ ≤ M * Real.sqrt (chiSqDiv ν μ) := mul_le_mul_of_nonneg_left htv hM
-    · intro ℓ M n hM hn hℓ_meas hℓ_bd
+    · intro ℓ M n _ hn hℓ_meas hℓ_bd
       have hM2_le : ∫ x, (w x * ℓ x) ^ 2 ∂μ ≤ M ^ 2 * ∫ x, w x ^ 2 ∂μ := by
         have hwℓ2_int : Integrable (fun x => (w x * ℓ x) ^ 2) μ :=
           Integrable.mono' (hw2.const_mul (M ^ 2)) ((hw_meas.mul hℓ_meas).pow 2)
@@ -982,8 +1011,9 @@ theorem covariate_shift_radon_nikodym_and_ess {α : Type*} [MeasurableSpace α]
         nlinarith [sq_nonneg (w x)]
       unfold contESS
       have hd : 0 < 1 + chiSqDiv ν μ := by linarith
-      rw [div_div_eq_mul_div, div_le_div_iff₀ hn hd]
-      nlinarith [hM2_le, hchi_eq, hn]
+      rw [show M ^ 2 / (n / (1 + chiSqDiv ν μ)) = M ^ 2 * (1 + chiSqDiv ν μ) / n by
+        field_simp [hn.ne', hd.ne']]
+      exact div_le_div_of_nonneg_right (by nlinarith [hM2_le, hchi_eq]) hn.le
   · intro B hB
     have hB_nn : 0 ≤ B := by
       by_contra hneg; push_neg at hneg
@@ -1017,7 +1047,7 @@ theorem covariate_shift_radon_nikodym_and_ess {α : Type*} [MeasurableSpace α]
       linarith
     refine ⟨h1_le_B, ?_, hw2_int, hchi_le, ?_⟩
     · intro ℓ hℓ_int hℓ_nn
-      rw [← integral_toReal_rnDeriv_mul hνμ, ← integral_const_mul]
+      rw [← integral_rnDeriv_mul' hνμ, ← integral_const_mul]
       have hwℓ_int : Integrable (fun x => w x * ℓ x) μ :=
         Integrable.mono' (hℓ_int.const_mul B) (hw_meas.mul hℓ_int.aestronglyMeasurable)
           (by filter_upwards [hB_ae, hℓ_nn] with x hx hl
@@ -1032,7 +1062,7 @@ theorem covariate_shift_radon_nikodym_and_ess {α : Type*} [MeasurableSpace α]
       constructor
       · exact div_le_div_of_nonneg_left hn.le (by linarith) (by linarith)
       · exact div_le_self hn.le (by linarith)
-  · intro C M ℓ hC hM hℓ_meas hℓ_bd
+  · intro C M ℓ hC _ hℓ_meas hℓ_bd
     intro wC
     have hwC_nn : ∀ x, 0 ≤ wC x := fun x => le_min (hw_nn x) hC.le
     have hwC_le_C : ∀ x, wC x ≤ C := fun x => min_le_right _ _
@@ -1056,26 +1086,30 @@ theorem covariate_shift_radon_nikodym_and_ess {α : Type*} [MeasurableSpace α]
       Integrable.mono' (hw_int.const_mul M) (hw_meas.mul hℓ_meas)
         (by filter_upwards [hℓ_bd] with x hx
             rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw_nn x)]
-            nlinarith [hw_nn x])
+            have := mul_le_mul_of_nonneg_left hx (hw_nn x)
+            linarith)
     have hwCℓ_int : Integrable (fun x => wC x * ℓ x) μ :=
       Integrable.mono' (hwC_int.const_mul M) (hwC_meas.mul hℓ_meas)
         (by filter_upwards [hℓ_bd] with x hx
             rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hwC_nn x)]
-            nlinarith [hwC_nn x])
+            have := mul_le_mul_of_nonneg_left hx (hwC_nn x)
+            linarith)
     refine ⟨hwC_var, ?_⟩
     have hdiff : ∫ x, wC x * ℓ x ∂μ - ∫ x, ℓ x ∂ν = ∫ x, (wC x - w x) * ℓ x ∂μ := by
-      rw [← integral_toReal_rnDeriv_mul hνμ, ← integral_sub hwCℓ_int hwℓ_int]
+      rw [← integral_rnDeriv_mul' hνμ, ← integral_sub hwCℓ_int hwℓ_int]
       congr 1; ext x; dsimp only [w, iwDensity]; ring
     rw [hdiff]
     calc |∫ x, (wC x - w x) * ℓ x ∂μ|
-        ≤ ∫ x, |(wC x - w x) * ℓ x| ∂μ := by simpa [Real.norm_eq_abs] using norm_integral_le_integral_norm _
+        ≤ ∫ x, |(wC x - w x) * ℓ x| ∂μ := by
+          simpa [Real.norm_eq_abs] using norm_integral_le_integral_norm (fun x => (wC x - w x) * ℓ x)
       _ ≤ ∫ x, M * (w x - wC x) ∂μ := by
-          apply integral_mono_ae ((hwCℓ_int.sub hwℓ_int).congr (Eventually.of_forall fun x => by dsimp only; ring)).abs
+          apply integral_mono_ae ((hwCℓ_int.sub hwℓ_int).congr (Eventually.of_forall fun x => by ring)).abs
             ((hw_int.sub hwC_int).const_mul M)
           filter_upwards [hℓ_bd] with x hx
           rw [abs_mul, show |wC x - w x| = w x - wC x by
             rw [abs_of_nonpos (by linarith [hwC_le_w x])]; ring]
-          nlinarith [hwC_le_w x]
+          have := mul_le_mul_of_nonneg_left hx (show 0 ≤ w x - wC x by linarith [hwC_le_w x])
+          linarith
       _ = M * ∫ x, (w x - wC x) ∂μ := integral_const_mul _ _
 
 /-! ### Part 4: Concrete Witnesses (`D43`) -/
@@ -1126,24 +1160,20 @@ theorem shift_calibration_d43_witness :
     have hy_sum : ∀ i : Fin 1, ∑ k : Fin 3, y i k = 1 := fun i => by
       fin_cases i; simp [y, Fin.sum_univ_three]; norm_num
     have he2_gt6 : 6 < Real.exp 2 := by
-      have he : (2.7 : ℝ) < Real.exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
+      have hsum : (∑ i ∈ Finset.range 5, (1 : ℝ) ^ i / (i.factorial : ℝ)) ≤ Real.exp 1 :=
+        Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 1) 5
+      have he : (2.7 : ℝ) < Real.exp 1 := by
+        have hval : (∑ i ∈ Finset.range 5, (1 : ℝ) ^ i / (i.factorial : ℝ)) = 65 / 24 := by
+          norm_num [Finset.sum_range_succ, Nat.factorial]
+        linarith
       have he2 : Real.exp 2 = Real.exp 1 * Real.exp 1 := by
         rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
       nlinarith
     have hgrad1_pos : 0 < tempNLLGrad 1 z y := by
       unfold tempNLLGrad pMeanK tempSoftmax
       simp [z, y, Fin.sum_univ_three]
-      have hd : 0 < Real.exp 2 + 2 := by positivity
-      have heq : (Real.exp 2 / (Real.exp 2 + 2)) * 2 - 3 / 2 =
-          (Real.exp 2 - 6) / (2 * (Real.exp 2 + 2)) := by
-        field_simp [hd.ne']; ring
-      have hrewrite : Real.exp 2 / (Real.exp 2 + 1 + 1) * 2 - 3 / 4 * 2 =
-          (Real.exp 2 - 6) / (2 * (Real.exp 2 + 2)) := by
-        rw [show Real.exp 2 + 1 + 1 = Real.exp 2 + 2 by ring,
-            show (3 / 4 : ℝ) * 2 = 3 / 2 by norm_num]
-        exact heq
-      rw [hrewrite]
-      exact div_pos (by linarith) (by positivity)
+      rw [lt_div_iff₀ (by positivity : 0 < Real.exp 2 + 1 + 1)]
+      linarith
     have hgrad_star : tempNLLGrad βStar z y = 0 := by
       unfold tempNLLGrad pMeanK tempSoftmax
       simp [z, y, Fin.sum_univ_three]
@@ -1168,7 +1198,6 @@ theorem shift_calibration_d43_witness :
     let μ : Measure Bool := (1 / 2 : ENNReal) • Measure.dirac false + (1 / 2 : ENNReal) • Measure.dirac true
     let f : Bool → ENNReal := fun b => if b then ENNReal.ofReal (1 / 2) else ENNReal.ofReal (3 / 2)
     let ν : Measure Bool := μ.withDensity f
-    have hhalf_ne_top : (1 / 2 : ENNReal) ≠ ⊤ := by norm_num
     have hμ_prob : IsProbabilityMeasure μ := by
       constructor
       simp [μ, one_div]
@@ -1193,10 +1222,10 @@ theorem shift_calibration_d43_witness :
         intro b
         haveI : IsFiniteMeasure ((1 / 2 : ENNReal) • Measure.dirac b) := by
           constructor
-          simp [Measure.smul_apply, lt_top_iff_ne_top.mpr hhalf_ne_top]
+          simp [Measure.smul_apply]
         exact Integrable.of_finite
       rw [integral_add_measure (hdir_int false) (hdir_int true)]
-      simp only [integral_smul_measure, integral_dirac, smul_eq_mul, f, ite_true, ite_false]
+      simp only [integral_smul_measure, integral_dirac, smul_eq_mul, f, Bool.false_eq_true, ite_true, ite_false]
       rw [ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 3 / 2),
           ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 1 / 2)]
       norm_num [ENNReal.toReal_div]
