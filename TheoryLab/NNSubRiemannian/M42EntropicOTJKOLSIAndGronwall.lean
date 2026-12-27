@@ -1690,7 +1690,7 @@ private lemma m42_t3_p5 :
           (b (x t i) - b (y t i)) +
             (m : ℝ)⁻¹ • ∑ j : Fin m, (K (x t i) (x t j) - K (y t i) (y t j)) + r t i := by
         rw [Finset.sum_sub_distrib, smul_sub]; abel
-      rw [heq_rhs, real_inner_comm (b (x t i) - b (y t i) + _ + r t i) (x t i - y t i)]; ring
+      rw [heq_rhs]; simp only [Pi.sub_apply]; rw [real_inner_comm (x t i - y t i)]; ring
     have hsum := (HasDerivAt.fun_sum fun i (_ : i ∈ Finset.univ) => hi_d i).div_const (m : ℝ)
     convert hsum using 1
     rw [← Finset.mul_sum]; ring
