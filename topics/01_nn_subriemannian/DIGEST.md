@@ -4882,6 +4882,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**第 162 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
 
+## 2026-12-27 · M33 验真卡片：【跨支柱 `M24 × M32 × A32 × O33 × D32` · 深化 `M-1 / M-4 / M-5` · **收官第 24 轮、第 163 个 Lean 文件！**】`RMSNorm-ε → Muon` 对数进站律、三重对数软截断 `Q/K/V` `sech²` 阻尼进站律与第 24 轮统一证书
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3163/3163` jobs [M33 单文件 `15s`]，`check_integrity.py` **163** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M33RMSNormLogSoftcapQKVAndUnified.lean`
+
+### 一句话白话
+**收官第 24 轮（`A32 → O33 → D32 → M33`），把 Gemma-2 软截断 `SWA` `sech²` 离群阻尼、`RMSNorm-ε` 精确方向 Jacobian、矩形 `Muon` 对数进站时间律、三球上下文无关 `Q/K/V` 灵敏度与 `PAC` 泛化合成一张端到端证书：**
+1. **`RMSNorm-ε → Muon Linear` 对数进站律（`D32 × M32`）**：任意球外矩形 `W ∈ ℝ^{m×d}`（`R₀ > 1/λ`），只要 **`t ≥ log((R₀ - 1/λ)/ε_w)/(η λ)`**，即锁死 **`‖D_lin t‖ ≤ (1/λ + ε_w) ‖v‖ / r ≤ (1/λ + ε_w) ‖v‖ / √ε`**！
+2. **三重对数软截断 `SWA` `Q/K/V` 进站律（`D32 × M32`）**：三类矩形权重全从球外出发时，只要 **`t ≥ max_{k ∈ {q,k,v}} log((R_k - 1/λ_k)/ε_k)/(η_k λ_k)`**，即同时锁死**上下文长度无关**且**离群指数阻尼**的灵敏度 **`‖D_sc t‖ ≤ (R_x R_k κ √(min T (W+1)) / √2)(1/λ_v + ε_v)(1/λ_q + ε_q)(1/λ_k + ε_k) δ_q`**！
+3. **第 24 轮统一证书（`A32 × O33 × D32 × M24`）**：单条定理同时锁死 `RMSNorm-ε` 预归一化 Jacobian 链、三球软截断 `Q/K/V` 灵敏度、`sech²(x) ≤ 4 e^{-2|x|}` 离群阻尼、软截断防塌缩上界与有限假设类 `PAC` 泛化！
+
+### 成立前提（与审阅注记）
+- 全部定理保持完全矩形，零额外隐藏假设；2 组量化见证全部使用非零矩形矩阵 `ℝ^{3×2}` 并严格从各自 `1/λ_*` 球外启动，直接实例化主定理核验。评定为 **`MATCHES`**。
+
+### 极简具体例子（`softcap_rmsnorm_m33_witness`）
+- **球外 `RMSNorm-ε → W ∈ ℝ^{3×2}`（`R₀ = 4, λ = 1/2, ε_w = 1/2, η = 1/2 → t = 6`）**：由 `e³ > 16 ⇒ 4 ≤ e^{3/2}`，直接锁死 **`‖D_lin 6‖ ≤ 5 / (2√2)`**！
+- **三球全员球外软截断 `Q/K/V`（`R_* = 2, λ_* = 1, ε_* = 1/2, η_* = 1/2 → t = 2, z = (0,10,10,10,0)`）**：直接锁死 **`‖D_sc 2‖ ≤ (27/4) e^{-20}`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M33RMSNormLogSoftcapQKVAndUnified.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_rmsnorm_linear_log_entry_scaling`、`muon_softcap_swa_qkv_triple_log_entry_scaling`、`unified_round24_softcap_rmsnorm_certificate`、`softcap_rmsnorm_m33_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**收官第 24 轮、第 163 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
+
 
 
 
