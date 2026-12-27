@@ -231,10 +231,16 @@ lemma barlow_cubic_ode_closed_form {s : ℝ → ℝ}
         have hinv : HasDerivAt (fun y => 1 / s y ^ 2 - 1)
             (-(8 * s x ^ 2 * (1 - s x ^ 2)) / (s x ^ 2) ^ 2) x := by
           have h1 := ((hu x).inv hux_ne).sub_const 1
-          simpa only [one_div, neg_div] using h1
-        convert he.mul hinv using 1
-        field_simp [hux_ne]
-        ring
+          have hfun : (fun y => (s y ^ 2)⁻¹ - 1) = (fun y => 1 / s y ^ 2 - 1) := by
+            funext y; simp [one_div]
+          rw [hfun] at h1
+          exact h1
+        have hmul_d := he.mul hinv
+        have hzero : 8 * Real.exp (8 * x) * (1 / s x ^ 2 - 1) +
+            Real.exp (8 * x) * (-(8 * s x ^ 2 * (1 - s x ^ 2)) / (s x ^ 2) ^ 2) = 0 := by
+          field_simp [hux_ne]; ring
+        rw [hzero] at hmul_d
+        exact hmul_d
       have hconst : ∀ t : ℝ, 0 ≤ t → h t = h 0 := by
         intro t ht
         have hmono : MonotoneOn h (Set.Ici 0) :=
@@ -255,7 +261,6 @@ lemma barlow_cubic_ode_closed_form {s : ℝ → ℝ}
       dsimp [h] at hht
       simp only [mul_zero, Real.exp_zero, one_mul] at hht
       have hut_pos : 0 < s t ^ 2 := hu_pos t ht
-      have hu0_pos : 0 < s 0 ^ 2 := sq_pos_of_pos hpos
       have hdenom_pos : 0 < 1 + (1 / s 0 ^ 2 - 1) * Real.exp (-8 * t) := by
         have hmul : 1 / s t ^ 2 - 1 = (1 / s 0 ^ 2 - 1) * Real.exp (-8 * t) := by
           have := congr_arg (fun z => Real.exp (-8 * t) * z) hht
@@ -270,15 +275,17 @@ lemma barlow_cubic_ode_closed_form {s : ℝ → ℝ}
         rw [← mul_assoc, ← Real.exp_add] at this
         simp only [show -8 * t + 8 * t = 0 by ring, Real.exp_zero, one_mul] at this
         linarith
-      field_simp [hut_pos.ne', hdenom_pos.ne'] at hmul ⊢
-      linarith
+      rw [one_div, eq_comm]
+      have hmul' : (s t ^ 2)⁻¹ = 1 + (1 / s 0 ^ 2 - 1) * Real.exp (-8 * t) := by
+        simpa [one_div] using hmul
+      rw [← hmul', inv_inv]
     have htend_sq : Tendsto (fun t => s t ^ 2) atTop (𝓝 1) := by
       have hexp0 : Tendsto (fun t : ℝ => Real.exp (-8 * t)) atTop (𝓝 0) :=
         Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (by norm_num : (-8 : ℝ) < 0))
       have hden : Tendsto (fun t : ℝ => 1 + (1 / s 0 ^ 2 - 1) * Real.exp (-8 * t)) atTop (𝓝 1) := by
-        simpa using tendsto_const_nhds.add (hexp0.const_mul (1 / s 0 ^ 2 - 1))
+        simpa using (tendsto_const_nhds (x := (1 : ℝ))).add (hexp0.const_mul (1 / s 0 ^ 2 - 1))
       have hrhs : Tendsto (fun t : ℝ => 1 / (1 + (1 / s 0 ^ 2 - 1) * Real.exp (-8 * t))) atTop (𝓝 1) := by
-        simpa using tendsto_const_nhds.div hden one_ne_zero
+        simpa using (tendsto_const_nhds (x := (1 : ℝ))).div hden one_ne_zero
       exact hrhs.congr' (by filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht; exact (hsq_form t ht).symm)
     have htend : Tendsto s atTop (𝓝 1) := by
       have hsqrt : Tendsto (fun t => Real.sqrt (s t ^ 2)) atTop (𝓝 (Real.sqrt 1)) :=
@@ -319,9 +326,9 @@ theorem barlow_vicreg_whitening_and_effective_rank :
       (1 : Matrix (Fin d) (Fin d) ℝ).rank = d) ∧
     (∀ {d : ℕ}, 0 < d → ∀ {γ ε : ℝ}, 0 < γ → 0 ≤ ε →
       (∀ σ : Fin d → ℝ, 0 ≤ vicregVar γ σ ∧ (vicregVar γ σ = 0 ↔ ∀ i, γ ≤ σ i)) ∧
-      vicregVar γ (fun _ => Real.sqrt (γ ^ 2)) = 0 ∧
+      vicregVar (d := d) γ (fun _ => Real.sqrt (γ ^ 2)) = 0 ∧
       vicregCov (γ ^ 2 • (1 : Matrix (Fin d) (Fin d) ℝ)) = 0 ∧
-      (ε < γ ^ 2 → 0 < vicregVar γ (fun _ => Real.sqrt ε)) ∧
+      (ε < γ ^ 2 → 0 < vicregVar (d := d) γ (fun _ => Real.sqrt ε)) ∧
       (0 < ε →
         (∀ v : ℝ, 0 ≤ v → v < γ ^ 2 - ε →
           HasDerivAt (fun x => (1 / (d : ℝ)) * (γ - Real.sqrt (x + ε)))
@@ -380,7 +387,7 @@ theorem barlow_vicreg_whitening_and_effective_rank :
     have hrank : (1 : Matrix (Fin d) (Fin d) ℝ).rank = d := by
       unfold Matrix.rank
       rw [show (1 : Matrix (Fin d) (Fin d) ℝ).mulVecLin = LinearMap.id by
-        ext v i; simp [Matrix.one_mulVec],
+        ext v i; simp,
         LinearMap.range_id, finrank_top, Module.finrank_fin_fun]
     exact ⟨hnn, hiff, hrank⟩
   -- (b) VICReg variance hinge repulsion vs vanishing
@@ -464,7 +471,6 @@ theorem barlow_vicreg_whitening_and_effective_rank :
         ∑ i ∈ supp, specProb lam i * Real.log (1 / ((d : ℝ) * specProb lam i)) := by
       have hsupp_sum : ∑ i ∈ supp, specProb lam i = 1 := by
         rw [← hp_sum]
-        symm
         apply Finset.sum_subset (Finset.filter_subset _ _)
         intro i _ hi
         have hnp : specProb lam i ≤ 0 := by simpa [supp] using hi
@@ -498,7 +504,7 @@ theorem barlow_vicreg_whitening_and_effective_rank :
           ≤ specProb lam i * (1 / ((d : ℝ) * specProb lam i) - 1) := hmul
         _ = 1 / (d : ℝ) - specProb lam i := by field_simp [hd_pos.ne', hpi.ne']
     have hsupp_sum1 : ∑ i ∈ supp, specProb lam i = 1 := by
-      rw [← hp_sum]; symm
+      rw [← hp_sum]
       apply Finset.sum_subset (Finset.filter_subset _ _)
       intro i _ hi
       exact le_antisymm (by simpa [supp] using hi) (hp_nn i)
@@ -617,7 +623,9 @@ theorem barlow_vicreg_whitening_and_effective_rank :
         intro i j
         have hi := hp_unif i; have hj := hp_unif j
         unfold specProb at hi hj
-        exact div_left_injective₀ hsum_pos.ne' (hi.trans hj.symm)
+        have hdiv_eq : lam i / ∑ k : Fin d, lam k = lam j / ∑ k : Fin d, lam k := hi.trans hj.symm
+        field_simp [hsum_pos.ne'] at hdiv_eq
+        exact hdiv_eq
       · intro hconst
         have hsum_eq : ∑ j : Fin d, lam j = (d : ℝ) * lam ⟨0, hd⟩ := by
           have : ∀ j : Fin d, lam j = lam ⟨0, hd⟩ := fun j => hconst j ⟨0, hd⟩
@@ -651,7 +659,8 @@ lemma orthProj_diag_mem_Icc {m : ℕ} {Q : Matrix (Fin m) (Fin m) ℝ}
   have hnn : 0 ≤ Q i i := by rw [hdiag]; exact Finset.sum_nonneg fun j _ => sq_nonneg _
   have hsq_le : Q i i ^ 2 ≤ Q i i := by
     rw [hdiag]
-    exact Finset.single_le_sum (fun j _ => sq_nonneg (Q i j)) (Finset.mem_univ i)
+    exact Finset.single_le_sum (f := fun j => Q i j ^ 2)
+      (fun j _ => sq_nonneg (Q i j)) (Finset.mem_univ i)
   exact ⟨hnn, by nlinarith⟩
 
 /-- Helper: existence of a top-`r` subset maximizing `σ` over `Fin m`. -/
@@ -662,7 +671,7 @@ lemma exists_top_finset {m : ℕ} (σ : Fin m → ℝ) :
   induction r with
   | zero =>
     intro _
-    exact ⟨∅, rfl, fun _ h => (Finset.not_mem_empty _ h).elim⟩
+    exact ⟨∅, rfl, fun _ h => (Finset.notMem_empty _ h).elim⟩
   | succ k ih =>
     intro hkm
     obtain ⟨T, hcard, hdom⟩ := ih (Nat.le_of_succ_le hkm)
@@ -676,7 +685,7 @@ lemma exists_top_finset {m : ℕ} (σ : Fin m → ℝ) :
     obtain ⟨x, hx_mem, hx_max⟩ := Finset.exists_max_image (Finset.univ \ T) σ hrem_ne
     have hx_nT : x ∉ T := (Finset.mem_sdiff.mp hx_mem).2
     refine ⟨insert x T, ?_, ?_⟩
-    · rw [Finset.card_insert_of_not_mem hx_nT, hcard]
+    · rw [Finset.card_insert_of_notMem hx_nT, hcard]
     · intro i hi j hj
       have hj_nT : j ∉ T := fun h => hj (Finset.mem_insert_of_mem h)
       have hj_rem : j ∈ Finset.univ \ T := Finset.mem_sdiff.mpr ⟨Finset.mem_univ j, hj_nT⟩
@@ -693,9 +702,10 @@ lemma kyfan_diag_bound {m r : ℕ} (σ q : Fin m → ℝ) (T : Finset (Fin m))
   · subst hT_empty
     have hr0 : r = 0 := by simpa using hcard.symm
     subst hr0
+    simp only [Nat.cast_zero] at hqsum
     have hq_zero : ∀ i, q i = 0 := fun i =>
       le_antisymm (by
-        have := Finset.single_le_sum (fun j _ => hq0 j) (Finset.mem_univ i)
+        have := Finset.single_le_sum (f := q) (fun j _ => hq0 j) (Finset.mem_univ i)
         linarith) (hq0 i)
     simp [hq_zero]
   · have hT_ne : T.Nonempty := Finset.nonempty_iff_ne_empty.mpr hT_empty
@@ -754,16 +764,16 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
         ∀ W : Matrix (Fin m) (Fin d) ℝ,
           frobSq (Y - W * X) = frobSq (Y - WStar * X) ↔ W = WStar)) ∧
     -- (b) Rank-r JEPA spectral-truncation optimality over ALL orthogonal projections with tr P ≤ r
-    (∀ {m r : ℕ} (ΣY : Matrix (Fin m) (Fin m) ℝ),
-      ΣY.IsHermitian → (∀ x : Fin m → ℝ, 0 ≤ dotProduct x (ΣY *ᵥ x)) → r ≤ m →
+    (∀ {m r : ℕ} (SigmaY : Matrix (Fin m) (Fin m) ℝ),
+      SigmaY.IsHermitian → (∀ x : Fin m → ℝ, 0 ≤ dotProduct x (SigmaY *ᵥ x)) → r ≤ m →
       ∃ (Ptop : Matrix (Fin m) (Fin m) ℝ) (T : Finset (Fin m)),
         Ptopᵀ = Ptop ∧ Ptop * Ptop = Ptop ∧ Ptop.trace = r ∧ T.card = r ∧
         (∀ P : Matrix (Fin m) (Fin m) ℝ, Pᵀ = P → P * P = P → P.trace ≤ r →
-          (P * ΣY).trace ≤ (Ptop * ΣY).trace ∧
-          ((1 - Ptop) * ΣY).trace ≤ ((1 - P) * ΣY).trace) ∧
+          (P * SigmaY).trace ≤ (Ptop * SigmaY).trace ∧
+          ((1 - Ptop) * SigmaY).trace ≤ ((1 - P) * SigmaY).trace) ∧
         (∀ S : Finset (Fin m), S.card ≤ r →
-          ∑ i ∈ S, ΣY i i ≤ (Ptop * ΣY).trace)) ∧
-    -- (c) Ordered-eigenvalue form when ΣY = U diag(λ) Uᵀ with Antitone λ ≥ 0
+          ∑ i ∈ S, SigmaY i i ≤ (Ptop * SigmaY).trace)) ∧
+    -- (c) Ordered-eigenvalue form when SigmaY = U diag(λ) Uᵀ with Antitone λ ≥ 0
     (∀ {m r : ℕ} (U : Matrix (Fin m) (Fin m) ℝ) (lam : Fin m → ℝ),
       Uᵀ * U = 1 → U * Uᵀ = 1 → Antitone lam → (∀ i, 0 ≤ lam i) →
       ∀ P : Matrix (Fin m) (Fin m) ℝ, Pᵀ = P → P * P = P → P.trace ≤ r →
@@ -859,8 +869,8 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
           _ = ((W - WStar) * (X * Xᵀ)) * (X * Xᵀ)⁻¹ := by rw [Matrix.mul_assoc]
           _ = 0 := by rw [hWΣ0, Matrix.zero_mul]
       exact sub_eq_zero.mp hsub0
-  -- (b) JEPA rank-r spectral-truncation optimality for arbitrary symmetric PSD ΣY
-  · intro m r ΣY hHerm hPSD hr
+  -- (b) JEPA rank-r spectral-truncation optimality for arbitrary symmetric PSD SigmaY
+  · intro m r SigmaY hHerm hPSD hr
     set U : Matrix (Fin m) (Fin m) ℝ := hHerm.eigenvectorUnitary.val
     set σ : Fin m → ℝ := hHerm.eigenvalues
     have hUtU : Uᵀ * U = 1 := by
@@ -869,15 +879,15 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
     have hUUt : U * Uᵀ = 1 := by
       rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
       exact Matrix.mem_unitaryGroup_iff.mp hHerm.eigenvectorUnitary.prop
-    have hspec : ΣY = U * Matrix.diagonal σ * Uᵀ := by
+    have hspec : SigmaY = U * Matrix.diagonal σ * Uᵀ := by
       have hs := hHerm.spectral_theorem
       rw [Unitary.conjStarAlgAut_apply] at hs
-      change ΣY = U * Matrix.diagonal (RCLike.ofReal ∘ σ) * Uᴴ at hs
+      change SigmaY = U * Matrix.diagonal (RCLike.ofReal ∘ σ) * Uᴴ at hs
       simpa [Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.mul_assoc] using hs
     have hσ_nn : ∀ i : Fin m, 0 ≤ σ i := by
       intro i
       let ei : Fin m → ℝ := U *ᵥ Pi.single i 1
-      have hΣ_ei : ΣY *ᵥ ei = σ i • ei := by
+      have hΣ_ei : SigmaY *ᵥ ei = σ i • ei := by
         rw [hspec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
           show Uᵀ *ᵥ ei = Pi.single i 1 by
             dsimp [ei]; rw [Matrix.mulVec_mulVec, hUtU, Matrix.one_mulVec]]
@@ -885,7 +895,7 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
             σ i • (Pi.single i (1 : ℝ) : Fin m → ℝ) := by
           funext j; by_cases hji : j = i <;> simp [Matrix.mulVec_diagonal, Pi.single_apply, hji]
         rw [hd, Matrix.mulVec_smul]
-      have hdot : dotProduct ei (ΣY *ᵥ ei) = σ i := by
+      have hdot : dotProduct ei (SigmaY *ᵥ ei) = σ i := by
         rw [hΣ_ei, dotProduct_smul]
         have hei1 : dotProduct ei ei = 1 := by
           calc dotProduct (U *ᵥ Pi.single i 1) (U *ᵥ Pi.single i 1)
@@ -921,7 +931,7 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
       dsimp [Ptop]
       rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUtU, Matrix.one_mul, Matrix.trace_diagonal]
       simp [indT, hcard]
-    have hPtop_val : (Ptop * ΣY).trace = ∑ i ∈ T, σ i := by
+    have hPtop_val : (Ptop * SigmaY).trace = ∑ i ∈ T, σ i := by
       dsimp [Ptop]
       rw [hspec]
       calc (U * Matrix.diagonal indT * Uᵀ * (U * Matrix.diagonal σ * Uᵀ)).trace
@@ -933,8 +943,8 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
               rw [Matrix.diagonal_mul_diagonal, Matrix.trace_diagonal]
               simp [indT]
     have hopt : ∀ P : Matrix (Fin m) (Fin m) ℝ, Pᵀ = P → P * P = P → P.trace ≤ r →
-        (P * ΣY).trace ≤ (Ptop * ΣY).trace ∧
-        ((1 - Ptop) * ΣY).trace ≤ ((1 - P) * ΣY).trace := by
+        (P * SigmaY).trace ≤ (Ptop * SigmaY).trace ∧
+        ((1 - Ptop) * SigmaY).trace ≤ ((1 - P) * SigmaY).trace := by
       intro P hPs hPi hPtr
       let Q : Matrix (Fin m) (Fin m) ℝ := Uᵀ * P * U
       have hQs : Qᵀ = Q := by
@@ -952,7 +962,7 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
           rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUUt, Matrix.one_mul]
         change Q.trace ≤ r
         linarith
-      have hQval : (P * ΣY).trace = ∑ i : Fin m, Q i i * σ i := by
+      have hQval : (P * SigmaY).trace = ∑ i : Fin m, Q i i * σ i := by
         rw [hspec]
         calc (P * (U * Matrix.diagonal σ * Uᵀ)).trace
             = (Uᵀ * P * U * Matrix.diagonal σ).trace := by
@@ -962,16 +972,16 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
                 rw [Matrix.trace]
                 refine Finset.sum_congr rfl fun i _ => ?_
                 simp [Matrix.diag_apply, Matrix.mul_diagonal]
-      have hcap : (P * ΣY).trace ≤ (Ptop * ΣY).trace := by
+      have hcap : (P * SigmaY).trace ≤ (Ptop * SigmaY).trace := by
         rw [hQval, hPtop_val]
         exact kyfan_diag_bound σ (fun i => Q i i) T hσ_nn hcard hdom
           (fun i => (orthProj_diag_mem_Icc hQs hQi i).1)
           (fun i => (orthProj_diag_mem_Icc hQs hQi i).2) hQtr
-      have hres : ((1 - Ptop) * ΣY).trace ≤ ((1 - P) * ΣY).trace := by
+      have hres : ((1 - Ptop) * SigmaY).trace ≤ ((1 - P) * SigmaY).trace := by
         simp only [sub_mul, Matrix.one_mul, Matrix.trace_sub]
         linarith
       exact ⟨hcap, hres⟩
-    have hcoord : ∀ S : Finset (Fin m), S.card ≤ r → ∑ i ∈ S, ΣY i i ≤ (Ptop * ΣY).trace := by
+    have hcoord : ∀ S : Finset (Fin m), S.card ≤ r → ∑ i ∈ S, SigmaY i i ≤ (Ptop * SigmaY).trace := by
       intro S hScard
       let PS : Matrix (Fin m) (Fin m) ℝ := Matrix.diagonal (fun i => if i ∈ S then (1 : ℝ) else 0)
       have hPS_s : PSᵀ = PS := Matrix.diagonal_transpose _
@@ -985,7 +995,7 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
         dsimp [PS]; rw [Matrix.trace_diagonal]
         simp only [Finset.sum_boole, Finset.filter_mem_eq_inter, Finset.univ_inter]
         exact_mod_cast hScard
-      have hPS_val : (PS * ΣY).trace = ∑ i ∈ S, ΣY i i := by
+      have hPS_val : (PS * SigmaY).trace = ∑ i ∈ S, SigmaY i i := by
         rw [Matrix.trace]
         dsimp [PS]
         simp [Matrix.diag_apply, Matrix.diagonal_mul, Finset.sum_ite_mem, Finset.univ_inter]
@@ -1090,7 +1100,7 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
 /-- Normalized log-sum-exp uniformity `τ log (U_τ(u) / (K (K - 1)))`. -/
 noncomputable def lseUniformity {K : ℕ} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (u : Fin K → E) (τ : ℝ) : ℝ :=
-  τ * Real.log (uniformity u τ / ((K : ℝ) * ((K : ℝ) - 1)))
+  τ * Real.log (D36.uniformity u τ / ((K : ℝ) * ((K : ℝ) - 1)))
 
 /-- Mean pairwise cosine similarity `1 / (K(K-1)) ∑_{i≠j} ⟪u_i, u_j⟫`. -/
 noncomputable def meanPairCos {K : ℕ} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -1117,22 +1127,23 @@ lemma inner_square4 (i j : Fin 4) :
       | 0, 0 | 1, 1 | 2, 2 | 3, 3 => 1
       | 0, 1 | 1, 0 | 2, 3 | 3, 2 => -1
       | _, _ => 0 := by
-  fin_cases i <;> fin_cases j <;>
-    simp [square4, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]
+  rw [EuclideanSpace.inner_eq_star_dotProduct]
+  fin_cases i <;> fin_cases j <;> simp [square4, dotProduct, Fin.sum_univ_two]
 
 lemma inner_tetra4 (i j : Fin 4) :
     ⟪tetra4 i, tetra4 j⟫ = if i = j then 1 else -(1 / 3 : ℝ) := by
-  have hsq : (1 / Real.sqrt 3) * (1 / Real.sqrt 3) = (1 / 3 : ℝ) := by
-    have h3 : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
-    field_simp [(Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 3)).ne']
-    linarith
+  have h3_pos : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+  have h3 : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
+  have hsq : (Real.sqrt 3)⁻¹ * (Real.sqrt 3)⁻¹ = (1 / 3 : ℝ) := by
+    field_simp [h3_pos.ne']; linarith
+  rw [EuclideanSpace.inner_eq_star_dotProduct]
   fin_cases i <;> fin_cases j <;>
-    simp [tetra4, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three] <;>
+    simp [tetra4, dotProduct, Fin.sum_univ_three] <;>
     nlinarith [hsq]
 
 lemma uniformity_square4 (τ : ℝ) :
-    uniformity square4 τ = 4 * Real.exp (-(1 / τ)) + 8 := by
-  unfold uniformity
+    D36.uniformity square4 τ = 4 * Real.exp (-(1 / τ)) + 8 := by
+  unfold D36.uniformity
   simp only [Fin.sum_univ_four]
   have h0 : Finset.univ.erase (0 : Fin 4) = {1, 2, 3} := by decide
   have h1 : Finset.univ.erase (1 : Fin 4) = {0, 2, 3} := by decide
@@ -1143,8 +1154,8 @@ lemma uniformity_square4 (τ : ℝ) :
   ring
 
 lemma uniformity_tetra4 (τ : ℝ) :
-    uniformity tetra4 τ = 12 * Real.exp (-(1 / (3 * τ))) := by
-  unfold uniformity
+    D36.uniformity tetra4 τ = 12 * Real.exp (-(1 / (3 * τ))) := by
+  unfold D36.uniformity
   have hterm : ∀ i j : Fin 4, j ∈ Finset.univ.erase i →
       Real.exp (⟪tetra4 i, tetra4 j⟫ / τ) = Real.exp (-(1 / (3 * τ))) := by
     intro i j hj
@@ -1159,7 +1170,6 @@ lemma uniformity_tetra4 (τ : ℝ) :
 lemma infoNCE_square4 (τ : ℝ) :
     infoNCE square4 square4 τ = 2 * Real.log (1 + Real.exp (-(1 / τ))) := by
   unfold infoNCE
-  simp only [Fin.sum_univ_four]
   have hterm : ∀ i : Fin 4,
       Real.exp (⟪square4 i, square4 i⟫ / τ) / ∑ j : Fin 4, Real.exp (⟪square4 j, square4 i⟫ / τ) =
       (1 + Real.exp (-(1 / τ)))⁻¹ ^ 2 := by
@@ -1174,6 +1184,7 @@ lemma infoNCE_square4 (τ : ℝ) :
       field_simp [hpos.ne', hpos1.ne']
       ring
   simp_rw [hterm, Real.log_pow, Real.log_inv]
+  simp [Fin.sum_univ_four]
   ring
 
 lemma infoNCE_tetra4 (τ : ℝ) :
@@ -1204,9 +1215,233 @@ lemma infoNCE_tetra4 (τ : ℝ) :
   simp_rw [hterm, Real.log_inv, neg_neg, Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
   ring
 
+lemma infonce_temp_limits_aux {K : ℕ} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (hK : 2 ≤ K) (u : Fin K → E) (hnorm : ∀ i, ‖u i‖ = 1) :
+    ∃ mMax : ℝ,
+      (∀ i j : Fin K, i ≠ j → ⟪u i, u j⟫ ≤ mMax) ∧
+      (∃ i₀ j₀ : Fin K, i₀ ≠ j₀ ∧ ⟪u i₀, u j₀⟫ = mMax) ∧
+      (∀ τ : ℝ, 0 < τ →
+        mMax - τ * Real.log ((K : ℝ) * ((K : ℝ) - 1)) ≤ lseUniformity u τ ∧
+        lseUniformity u τ ≤ mMax) ∧
+      Tendsto (lseUniformity u) (𝓝[>] 0) (𝓝 mMax) ∧
+      (∀ τ : ℝ, 2 ≤ τ →
+        meanPairCos u ≤ lseUniformity u τ ∧
+        lseUniformity u τ ≤ meanPairCos u + 2 / τ) ∧
+      Tendsto (lseUniformity u) atTop (𝓝 (meanPairCos u)) ∧
+      meanPairCos u = (‖∑ i : Fin K, u i‖ ^ 2 - (K : ℝ)) / ((K : ℝ) * ((K : ℝ) - 1)) ∧
+      (meanPairCos u = -(1 / ((K : ℝ) - 1)) ↔ ∑ i : Fin K, u i = 0) := by
+  have hK_pos : (0 : ℝ) < K := Nat.cast_pos.mpr (by omega)
+  have hKm1_pos : (0 : ℝ) < (K : ℝ) - 1 := by
+    have : (2 : ℝ) ≤ K := by exact_mod_cast hK
+    linarith
+  have hM_pos : (0 : ℝ) < (K : ℝ) * ((K : ℝ) - 1) := mul_pos hK_pos hKm1_pos
+  let pairs : Finset (Fin K × Fin K) := Finset.univ.filter (fun p => p.1 ≠ p.2)
+  have hpairs_card : (pairs.card : ℝ) = (K : ℝ) * ((K : ℝ) - 1) := by
+    have hc : pairs.card = ∑ i : Fin K, (Finset.univ.erase i).card := by
+      rw [show pairs = Finset.univ.biUnion (fun i => (Finset.univ.erase i).map
+          ⟨fun j => (i, j), fun _ _ h => (Prod.mk.inj h).2⟩) by
+        ext ⟨i, j⟩; simp [pairs, ne_comm]]
+      rw [Finset.card_biUnion]
+      · exact Finset.sum_congr rfl fun i _ => Finset.card_map _
+      · intro i _ j _ hij
+        change Disjoint _ _
+        rw [Finset.disjoint_left]
+        intro p hpi hpj
+        simp only [Finset.mem_map, Function.Embedding.coeFn_mk] at hpi hpj
+        obtain ⟨_, _, h1⟩ := hpi
+        obtain ⟨_, _, h2⟩ := hpj
+        exact hij (Prod.mk.inj (h1.trans h2.symm)).1
+    have hsum : ∑ i : Fin K, (Finset.univ.erase i).card = K * (K - 1) := by
+      simp [Finset.card_erase_of_mem (Finset.mem_univ _)]
+    rw [hc, hsum, Nat.cast_mul, Nat.cast_sub (by omega : 1 ≤ K)]; norm_num
+  have hpairs_ne : pairs.Nonempty :=
+    ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), by simp [pairs]⟩
+  have hsum_pairs : ∀ f : Fin K → Fin K → ℝ,
+      ∑ p ∈ pairs, f p.1 p.2 = ∑ i : Fin K, ∑ j ∈ Finset.univ.erase i, f i j := by
+    intro f
+    rw [show pairs = Finset.univ.filter (fun p : Fin K × Fin K => p.1 ≠ p.2) from rfl,
+      Finset.sum_filter, Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    have : (Finset.univ.filter (fun j : Fin K => i ≠ j)) = Finset.univ.erase i := by
+      ext j; simp [ne_comm]
+    rw [← Finset.sum_filter, this]
+  obtain ⟨p0, hp0_mem, hp0_max⟩ :=
+    Finset.exists_max_image pairs (fun p => ⟪u p.1, u p.2⟫) hpairs_ne
+  set mMax : ℝ := ⟪u p0.1, u p0.2⟫
+  have hle_max : ∀ i j : Fin K, i ≠ j → ⟪u i, u j⟫ ≤ mMax := fun i j hij =>
+    hp0_max (i, j) (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hij⟩)
+  have hex_max : ∃ i₀ j₀ : Fin K, i₀ ≠ j₀ ∧ ⟪u i₀, u j₀⟫ = mMax :=
+    ⟨p0.1, p0.2, (Finset.mem_filter.mp hp0_mem).2, rfl⟩
+  have hunif_pos : ∀ τ : ℝ, 0 < D36.uniformity u τ := by
+    intro τ; unfold D36.uniformity; rw [← hsum_pairs]
+    exact Finset.sum_pos (fun _ _ => Real.exp_pos _) hpairs_ne
+  -- τ → 0⁺ squeeze
+  have hlo0 : ∀ τ : ℝ, 0 < τ →
+      mMax - τ * Real.log ((K : ℝ) * ((K : ℝ) - 1)) ≤ lseUniformity u τ ∧
+      lseUniformity u τ ≤ mMax := by
+    intro τ hτ
+    have hU_ge : Real.exp (mMax / τ) ≤ D36.uniformity u τ := by
+      unfold D36.uniformity; rw [← hsum_pairs]
+      exact Finset.single_le_sum (f := fun p => Real.exp (⟪u p.1, u p.2⟫ / τ))
+        (fun _ _ => (Real.exp_pos _).le) hp0_mem
+    have hU_le : D36.uniformity u τ ≤ ((K : ℝ) * ((K : ℝ) - 1)) * Real.exp (mMax / τ) := by
+      unfold D36.uniformity; rw [← hsum_pairs]
+      calc ∑ p ∈ pairs, Real.exp (⟪u p.1, u p.2⟫ / τ)
+          ≤ ∑ _p ∈ pairs, Real.exp (mMax / τ) :=
+            Finset.sum_le_sum fun p hp => Real.exp_le_exp.mpr
+              (div_le_div_of_nonneg_right (hp0_max p hp) hτ.le)
+        _ = (pairs.card : ℝ) * Real.exp (mMax / τ) := by
+            rw [Finset.sum_const, nsmul_eq_mul]
+        _ = ((K : ℝ) * ((K : ℝ) - 1)) * Real.exp (mMax / τ) := by rw [hpairs_card]
+    constructor
+    · unfold lseUniformity
+      have h1 := Real.log_le_log (div_pos (Real.exp_pos _) hM_pos)
+        (div_le_div_of_nonneg_right hU_ge hM_pos.le)
+      rw [Real.log_div (Real.exp_pos _).ne' hM_pos.ne', Real.log_exp] at h1
+      have h2 := mul_le_mul_of_nonneg_left h1 hτ.le
+      have : τ * (mMax / τ - Real.log ((K : ℝ) * ((K : ℝ) - 1))) =
+          mMax - τ * Real.log ((K : ℝ) * ((K : ℝ) - 1)) := by field_simp [hτ.ne']
+      linarith
+    · unfold lseUniformity
+      have hdiv : D36.uniformity u τ / ((K : ℝ) * ((K : ℝ) - 1)) ≤ Real.exp (mMax / τ) := by
+        rw [div_le_iff₀ hM_pos]; linarith
+      have h1 := Real.log_le_log (div_pos (hunif_pos τ) hM_pos) hdiv
+      rw [Real.log_exp] at h1
+      have h2 := mul_le_mul_of_nonneg_left h1 hτ.le
+      have : τ * (mMax / τ) = mMax := by field_simp [hτ.ne']
+      linarith
+  have htend0 : Tendsto (lseUniformity u) (𝓝[>] 0) (𝓝 mMax) := by
+    have hlower : Tendsto (fun τ : ℝ => mMax - τ * Real.log ((K : ℝ) * ((K : ℝ) - 1)))
+        (𝓝[>] 0) (𝓝 mMax) := by
+      have hc : Continuous (fun τ : ℝ => mMax - τ * Real.log ((K : ℝ) * ((K : ℝ) - 1))) := by
+        fun_prop
+      simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlower tendsto_const_nhds ?_ ?_
+    · filter_upwards [self_mem_nhdsWithin] with τ hτ; exact (hlo0 τ hτ).1
+    · filter_upwards [self_mem_nhdsWithin] with τ hτ; exact (hlo0 τ hτ).2
+  -- τ → ∞ squeeze
+  have hhi_inf : ∀ τ : ℝ, 2 ≤ τ →
+      meanPairCos u ≤ lseUniformity u τ ∧
+      lseUniformity u τ ≤ meanPairCos u + 2 / τ := by
+    intro τ hτ2
+    have hτ : 0 < τ := by linarith
+    have hj := (exp_jensen_strict pairs hpairs_ne (fun p => ⟪u p.1, u p.2⟫ / τ)).1
+    have havg_eq : (∑ p ∈ pairs, ⟪u p.1, u p.2⟫ / τ) / (pairs.card : ℝ) = meanPairCos u / τ := by
+      rw [← Finset.sum_div, hpairs_card,
+        show (∑ p ∈ pairs, ⟪u p.1, u p.2⟫) = ∑ i : Fin K, ∑ j ∈ Finset.univ.erase i, ⟪u i, u j⟫
+          from hsum_pairs (fun i j => ⟪u i, u j⟫)]
+      unfold meanPairCos; field_simp [hτ.ne', hM_pos.ne']
+    rw [show (∑ x ∈ pairs, ⟪u x.1, u x.2⟫ / τ) / (pairs.card : ℝ) = meanPairCos u / τ from havg_eq,
+      hpairs_card] at hj
+    have hU_eq : ∑ p ∈ pairs, Real.exp (⟪u p.1, u p.2⟫ / τ) = D36.uniformity u τ := by
+      unfold D36.uniformity; exact hsum_pairs (fun i j => Real.exp (⟪u i, u j⟫ / τ))
+    rw [hU_eq] at hj
+    have hlo_inf : meanPairCos u ≤ lseUniformity u τ := by
+      unfold lseUniformity
+      have hdiv : Real.exp (meanPairCos u / τ) ≤ D36.uniformity u τ / ((K : ℝ) * ((K : ℝ) - 1)) := by
+        rw [le_div_iff₀ hM_pos]; linarith
+      have hlog := Real.log_le_log (Real.exp_pos _) hdiv
+      rw [Real.log_exp] at hlog
+      have := mul_le_mul_of_nonneg_left hlog hτ.le
+      have : τ * (meanPairCos u / τ) = meanPairCos u := by field_simp [hτ.ne']
+      linarith
+    have hup_exp : ∀ x : ℝ, |x| ≤ 1 / 2 → Real.exp x ≤ 1 + x + 2 * x ^ 2 := by
+      intro x hx
+      have hax := abs_le.mp hx
+      have h1mx : 0 < 1 - x := by linarith
+      have hle : 1 - x ≤ Real.exp (-x) := by linarith [Real.add_one_le_exp (-x)]
+      have hexp_le : Real.exp x ≤ 1 / (1 - x) := by
+        rw [le_div_iff₀ h1mx]
+        have := mul_le_mul_of_nonneg_left hle (Real.exp_pos x).le
+        rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at this
+        linarith
+      have halg : 1 / (1 - x) ≤ 1 + x + 2 * x ^ 2 := by
+        rw [div_le_iff₀ h1mx]
+        nlinarith [sq_nonneg x]
+      linarith
+    have hU_up : D36.uniformity u τ ≤ ((K : ℝ) * ((K : ℝ) - 1)) * (1 + meanPairCos u / τ + 2 / τ ^ 2) := by
+      unfold D36.uniformity; rw [← hsum_pairs]
+      have hterm : ∀ p ∈ pairs,
+          Real.exp (⟪u p.1, u p.2⟫ / τ) ≤ 1 + ⟪u p.1, u p.2⟫ / τ + 2 / τ ^ 2 := by
+        intro p _
+        have hcs : |⟪u p.1, u p.2⟫| ≤ 1 := by
+          calc |⟪u p.1, u p.2⟫| ≤ ‖u p.1‖ * ‖u p.2‖ := abs_real_inner_le_norm _ _
+            _ = 1 := by rw [hnorm p.1, hnorm p.2, one_mul]
+        have habs : |⟪u p.1, u p.2⟫ / τ| ≤ 1 / 2 := by
+          rw [abs_div, abs_of_pos hτ, div_le_div_iff₀ hτ (by norm_num : (0 : ℝ) < 2)]
+          linarith
+        have hsq : (⟪u p.1, u p.2⟫ / τ) ^ 2 ≤ 1 / τ ^ 2 := by
+          rw [div_pow]
+          have h1 : ⟪u p.1, u p.2⟫ ^ 2 ≤ 1 := by
+            have := sq_le_sq.mpr (show |⟪u p.1, u p.2⟫| ≤ |1| by simpa using hcs)
+            linarith
+          exact div_le_div_of_nonneg_right h1 (sq_nonneg τ)
+        have he := hup_exp (⟪u p.1, u p.2⟫ / τ) habs
+        linarith
+      calc ∑ p ∈ pairs, Real.exp (⟪u p.1, u p.2⟫ / τ)
+          ≤ ∑ p ∈ pairs, (1 + ⟪u p.1, u p.2⟫ / τ + 2 / τ ^ 2) := Finset.sum_le_sum hterm
+        _ = (pairs.card : ℝ) * (1 + 2 / τ ^ 2) + (∑ p ∈ pairs, ⟪u p.1, u p.2⟫) / τ := by
+            simp_rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, ← Finset.sum_div]
+            ring
+        _ = ((K : ℝ) * ((K : ℝ) - 1)) * (1 + meanPairCos u / τ + 2 / τ ^ 2) := by
+            rw [hpairs_card,
+              show (∑ p ∈ pairs, ⟪u p.1, u p.2⟫) = ∑ i : Fin K, ∑ j ∈ Finset.univ.erase i, ⟪u i, u j⟫
+                from hsum_pairs (fun i j => ⟪u i, u j⟫)]
+            unfold meanPairCos; field_simp [hM_pos.ne', hτ.ne']; ring
+    have hup_inf : lseUniformity u τ ≤ meanPairCos u + 2 / τ := by
+      unfold lseUniformity
+      have hdiv : D36.uniformity u τ / ((K : ℝ) * ((K : ℝ) - 1)) ≤ 1 + meanPairCos u / τ + 2 / τ ^ 2 := by
+        rw [div_le_iff₀ hM_pos]; linarith
+      have hlog1 : Real.log (D36.uniformity u τ / ((K : ℝ) * ((K : ℝ) - 1))) ≤
+          (1 + meanPairCos u / τ + 2 / τ ^ 2) - 1 :=
+        le_trans (Real.log_le_log (div_pos (hunif_pos τ) hM_pos) hdiv)
+          (Real.log_le_sub_one_of_pos (lt_of_lt_of_le (div_pos (hunif_pos τ) hM_pos) hdiv))
+      have hmul := mul_le_mul_of_nonneg_left hlog1 hτ.le
+      have : τ * (meanPairCos u / τ + 2 / τ ^ 2) = meanPairCos u + 2 / τ := by
+        field_simp [hτ.ne']
+      linarith
+    exact ⟨hlo_inf, hup_inf⟩
+  have htend_inf : Tendsto (lseUniformity u) atTop (𝓝 (meanPairCos u)) := by
+    have hupper : Tendsto (fun τ : ℝ => meanPairCos u + 2 / τ) atTop (𝓝 (meanPairCos u)) := by
+      have h0 : Tendsto (fun τ : ℝ => 2 / τ) atTop (𝓝 0) :=
+        tendsto_const_nhds.div_atTop tendsto_id
+      simpa using tendsto_const_nhds.add h0
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hupper ?_ ?_
+    · filter_upwards [eventually_ge_atTop (2 : ℝ)] with τ hτ; exact (hhi_inf τ hτ).1
+    · filter_upwards [eventually_ge_atTop (2 : ℝ)] with τ hτ; exact (hhi_inf τ hτ).2
+  -- Mean cosine = (‖∑ u_i‖² - K) / (K(K-1))
+  have hmean_eq : meanPairCos u = (‖∑ i : Fin K, u i‖ ^ 2 - (K : ℝ)) / ((K : ℝ) * ((K : ℝ) - 1)) := by
+    unfold meanPairCos
+    congr 1
+    have hnsq : ‖∑ i : Fin K, u i‖ ^ 2 = ∑ i : Fin K, ∑ j : Fin K, ⟪u i, u j⟫ := by
+      rw [← real_inner_self_eq_norm_sq, sum_inner]
+      exact Finset.sum_congr rfl fun i _ => inner_sum _ _ _
+    have hsplit : ∑ i : Fin K, ∑ j : Fin K, ⟪u i, u j⟫ =
+        (K : ℝ) + ∑ i : Fin K, ∑ j ∈ Finset.univ.erase i, ⟪u i, u j⟫ := by
+      have hrow : ∀ i : Fin K, ∑ j : Fin K, ⟪u i, u j⟫ =
+          1 + ∑ j ∈ Finset.univ.erase i, ⟪u i, u j⟫ := by
+        intro i
+        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), real_inner_self_eq_norm_sq, hnorm i]
+        norm_num
+      simp_rw [hrow, Finset.sum_add_distrib, Finset.sum_const, Finset.card_fin, nsmul_eq_mul, mul_one]
+    linarith
+  have hzero_mean : meanPairCos u = -(1 / ((K : ℝ) - 1)) ↔ ∑ i : Fin K, u i = 0 := by
+    rw [hmean_eq]
+    constructor
+    · intro h
+      have h1 : ‖∑ i : Fin K, u i‖ ^ 2 - (K : ℝ) = -(K : ℝ) := by
+        field_simp [hK_pos.ne', hKm1_pos.ne'] at h; linarith
+      have hnsq0 : ‖∑ i : Fin K, u i‖ = 0 := by nlinarith [norm_nonneg (∑ i : Fin K, u i)]
+      exact norm_eq_zero.mp hnsq0
+    · intro h
+      rw [h, norm_zero]
+      field_simp [hK_pos.ne', hKm1_pos.ne']
+      ring
+  exact ⟨mMax, hle_max, hex_max, hlo0, htend0, hhi_inf, htend_inf, hmean_eq, hzero_mean⟩
+
 /-- Theorem 3 (`D41`): `InfoNCE` temperature-sharpness limits (`τ → 0⁺` hard-negative dominance
 vs. `τ → ∞` mean-cosine degeneracy at zero mean) and exact `K = 4` square-vs-tetrahedron
-separation across ALL `τ > 0` in both `uniformity` and `infoNCE`. -/
+separation across ALL `τ > 0` in both `D36.uniformity` and `infoNCE`. -/
 theorem infonce_temperature_sharpness_and_square_vs_etf_separation :
     (∀ {K : ℕ} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E],
       2 ≤ K → ∀ (u : Fin K → E), (∀ i, ‖u i‖ = 1) →
@@ -1235,229 +1470,11 @@ theorem infonce_temperature_sharpness_and_square_vs_etf_separation :
       Tendsto (lseUniformity tetra4) (𝓝[>] 0) (𝓝 (-(1 / 3 : ℝ))) ∧
       Tendsto (lseUniformity tetra4) atTop (𝓝 (-(1 / 3 : ℝ))) ∧
       (∀ τ : ℝ, 0 < τ →
-        uniformity square4 τ = 4 * Real.exp (-(1 / τ)) + 8 ∧
-        uniformity tetra4 τ = 12 * Real.exp (-(1 / (3 * τ))) ∧
-        uniformity tetra4 τ < uniformity square4 τ ∧
+        D36.uniformity square4 τ = 4 * Real.exp (-(1 / τ)) + 8 ∧
+        D36.uniformity tetra4 τ = 12 * Real.exp (-(1 / (3 * τ))) ∧
+        D36.uniformity tetra4 τ < D36.uniformity square4 τ ∧
         infoNCE tetra4 tetra4 τ < infoNCE square4 square4 τ)) := by
-  have hgen : ∀ {K : ℕ} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E],
-      2 ≤ K → ∀ (u : Fin K → E), (∀ i, ‖u i‖ = 1) →
-      ∃ mMax : ℝ,
-        (∀ i j : Fin K, i ≠ j → ⟪u i, u j⟫ ≤ mMax) ∧
-        (∃ i₀ j₀ : Fin K, i₀ ≠ j₀ ∧ ⟪u i₀, u j₀⟫ = mMax) ∧
-        (∀ τ : ℝ, 0 < τ →
-          mMax - τ * Real.log ((K : ℝ) * ((K : ℝ) - 1)) ≤ lseUniformity u τ ∧
-          lseUniformity u τ ≤ mMax) ∧
-        Tendsto (lseUniformity u) (𝓝[>] 0) (𝓝 mMax) ∧
-        (∀ τ : ℝ, 2 ≤ τ →
-          meanPairCos u ≤ lseUniformity u τ ∧
-          lseUniformity u τ ≤ meanPairCos u + 2 / τ) ∧
-        Tendsto (lseUniformity u) atTop (𝓝 (meanPairCos u)) ∧
-        meanPairCos u = (‖∑ i : Fin K, u i‖ ^ 2 - (K : ℝ)) / ((K : ℝ) * ((K : ℝ) - 1)) ∧
-        (meanPairCos u = -(1 / ((K : ℝ) - 1)) ↔ ∑ i : Fin K, u i = 0) := by
-    intro K E _ _ hK u hnorm
-    have hK_pos : (0 : ℝ) < K := Nat.cast_pos.mpr (by omega)
-    have hKm1_pos : (0 : ℝ) < (K : ℝ) - 1 := by
-      have : (2 : ℝ) ≤ K := by exact_mod_cast hK
-      linarith
-    have hM_pos : (0 : ℝ) < (K : ℝ) * ((K : ℝ) - 1) := mul_pos hK_pos hKm1_pos
-    let pairs : Finset (Fin K × Fin K) := Finset.univ.filter (fun p => p.1 ≠ p.2)
-    have hpairs_card : (pairs.card : ℝ) = (K : ℝ) * ((K : ℝ) - 1) := by
-      have hc : pairs.card = ∑ i : Fin K, (Finset.univ.erase i).card := by
-        rw [show pairs = Finset.univ.biUnion (fun i => (Finset.univ.erase i).map
-            ⟨fun j => (i, j), fun _ _ h => (Prod.mk.inj h).2⟩) by
-          ext ⟨i, j⟩; simp [pairs, ne_comm]]
-        rw [Finset.card_biUnion]
-        · exact Finset.sum_congr rfl fun i _ => Finset.card_map _
-        · intro i _ j _ hij
-          rw [Finset.disjoint_left]
-          intro p hpi hpj
-          simp only [Finset.mem_map, Function.Embedding.coeFn_mk] at hpi hpj
-          obtain ⟨_, _, h1⟩ := hpi
-          obtain ⟨_, _, h2⟩ := hpj
-          exact hij (Prod.mk.inj (h1.trans h2.symm)).1
-      have hsum : ∑ i : Fin K, (Finset.univ.erase i).card = K * (K - 1) := by
-        simp [Finset.card_erase_of_mem (Finset.mem_univ _)]
-      rw [hc, hsum, Nat.cast_mul, Nat.cast_sub (by omega : 1 ≤ K)]; norm_num
-    have hpairs_ne : pairs.Nonempty := by
-      exact ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), by simp [pairs]⟩
-    have hsum_pairs : ∀ f : Fin K → Fin K → ℝ,
-        ∑ p ∈ pairs, f p.1 p.2 = ∑ i : Fin K, ∑ j ∈ Finset.univ.erase i, f i j := by
-      intro f
-      rw [← Finset.sum_product']
-      rw [show pairs = Finset.univ.filter (fun p : Fin K × Fin K => p.1 ≠ p.2) from rfl,
-        Finset.sum_filter]
-      rw [Fintype.sum_prod_type]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      have : (Finset.univ.filter (fun j : Fin K => i ≠ j)) = Finset.univ.erase i := by
-        ext j; simp [ne_comm]
-      rw [← Finset.sum_filter, this]
-    obtain ⟨p0, hp0_mem, hp0_max⟩ :=
-      Finset.exists_max_image pairs (fun p => ⟪u p.1, u p.2⟫) hpairs_ne
-    set mMax : ℝ := ⟪u p0.1, u p0.2⟫
-    have hle_max : ∀ i j : Fin K, i ≠ j → ⟪u i, u j⟫ ≤ mMax := fun i j hij =>
-      hp0_max (i, j) (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hij⟩)
-    have hex_max : ∃ i₀ j₀ : Fin K, i₀ ≠ j₀ ∧ ⟪u i₀, u j₀⟫ = mMax :=
-      ⟨p0.1, p0.2, (Finset.mem_filter.mp hp0_mem).2, rfl⟩
-    have hunif_pos : ∀ τ : ℝ, 0 < uniformity u τ := by
-      intro τ; unfold uniformity; rw [← hsum_pairs]
-      exact Finset.sum_pos (fun _ _ => Real.exp_pos _) hpairs_ne
-    -- τ → 0⁺ squeeze
-    have hlo0 : ∀ τ : ℝ, 0 < τ →
-        mMax - τ * Real.log ((K : ℝ) * ((K : ℝ) - 1)) ≤ lseUniformity u τ ∧
-        lseUniformity u τ ≤ mMax := by
-      intro τ hτ
-      have hU_ge : Real.exp (mMax / τ) ≤ uniformity u τ := by
-        unfold uniformity; rw [← hsum_pairs]
-        exact Finset.single_le_sum (fun _ _ => (Real.exp_pos _).le) hp0_mem
-      have hU_le : uniformity u τ ≤ ((K : ℝ) * ((K : ℝ) - 1)) * Real.exp (mMax / τ) := by
-        unfold uniformity; rw [← hsum_pairs]
-        calc ∑ p ∈ pairs, Real.exp (⟪u p.1, u p.2⟫ / τ)
-            ≤ ∑ _p ∈ pairs, Real.exp (mMax / τ) :=
-              Finset.sum_le_sum fun p hp => Real.exp_le_exp.mpr
-                (div_le_div_of_nonneg_right (hp0_max p hp) hτ.le)
-          _ = (pairs.card : ℝ) * Real.exp (mMax / τ) := by
-              rw [Finset.sum_const, nsmul_eq_mul]
-          _ = ((K : ℝ) * ((K : ℝ) - 1)) * Real.exp (mMax / τ) := by rw [hpairs_card]
-      constructor
-      · unfold lseUniformity
-        have h1 := Real.log_le_log (div_pos (Real.exp_pos _) hM_pos)
-          (div_le_div_of_nonneg_right hU_ge hM_pos.le)
-        rw [Real.log_div (Real.exp_pos _).ne' hM_pos.ne', Real.log_exp] at h1
-        have h2 := mul_le_mul_of_nonneg_left h1 hτ.le
-        have : τ * (mMax / τ - Real.log ((K : ℝ) * ((K : ℝ) - 1))) =
-            mMax - τ * Real.log ((K : ℝ) * ((K : ℝ) - 1)) := by field_simp [hτ.ne']
-        linarith
-      · unfold lseUniformity
-        have hdiv : uniformity u τ / ((K : ℝ) * ((K : ℝ) - 1)) ≤ Real.exp (mMax / τ) := by
-          rw [div_le_iff₀ hM_pos]; linarith
-        have h1 := Real.log_le_log (div_pos (hunif_pos τ) hM_pos) hdiv
-        rw [Real.log_exp] at h1
-        have h2 := mul_le_mul_of_nonneg_left h1 hτ.le
-        have : τ * (mMax / τ) = mMax := by field_simp [hτ.ne']
-        linarith
-    have htend0 : Tendsto (lseUniformity u) (𝓝[>] 0) (𝓝 mMax) := by
-      have hlower : Tendsto (fun τ : ℝ => mMax - τ * Real.log ((K : ℝ) * ((K : ℝ) - 1)))
-          (𝓝[>] 0) (𝓝 mMax) := by
-        have hc : Continuous (fun τ : ℝ => mMax - τ * Real.log ((K : ℝ) * ((K : ℝ) - 1))) := by
-          fun_prop
-        simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlower tendsto_const_nhds ?_ ?_
-      · filter_upwards [self_mem_nhdsWithin] with τ hτ; exact (hlo0 τ hτ).1
-      · filter_upwards [self_mem_nhdsWithin] with τ hτ; exact (hlo0 τ hτ).2
-    -- τ → ∞ squeeze
-    have hhi_inf : ∀ τ : ℝ, 2 ≤ τ →
-        meanPairCos u ≤ lseUniformity u τ ∧
-        lseUniformity u τ ≤ meanPairCos u + 2 / τ := by
-      intro τ hτ2
-      have hτ : 0 < τ := by linarith
-      have hj := (exp_jensen_strict pairs hpairs_ne (fun p => ⟪u p.1, u p.2⟫ / τ)).1
-      have havg_eq : (∑ p ∈ pairs, ⟪u p.1, u p.2⟫ / τ) / (pairs.card : ℝ) = meanPairCos u / τ := by
-        rw [← Finset.sum_div, hpairs_card, hsum_pairs]
-        unfold meanPairCos; field_simp [hτ.ne', hM_pos.ne']
-      rw [hpairs_card, havg_eq] at hj
-      have hU_eq : ∑ p ∈ pairs, Real.exp (⟪u p.1, u p.2⟫ / τ) = uniformity u τ := by
-        unfold uniformity; exact hsum_pairs _
-      rw [hU_eq] at hj
-      have hlo_inf : meanPairCos u ≤ lseUniformity u τ := by
-        unfold lseUniformity
-        have hdiv : Real.exp (meanPairCos u / τ) ≤ uniformity u τ / ((K : ℝ) * ((K : ℝ) - 1)) := by
-          rw [le_div_iff₀ hM_pos]; linarith
-        have hlog := Real.log_le_log (Real.exp_pos _) hdiv
-        rw [Real.log_exp] at hlog
-        have := mul_le_mul_of_nonneg_left hlog hτ.le
-        have : τ * (meanPairCos u / τ) = meanPairCos u := by field_simp [hτ.ne']
-        linarith
-      have hup_exp : ∀ x : ℝ, |x| ≤ 1 / 2 → Real.exp x ≤ 1 + x + 2 * x ^ 2 := by
-        intro x hx
-        have hax := abs_le.mp hx
-        have h1mx : 0 < 1 - x := by linarith
-        have hle : 1 - x ≤ Real.exp (-x) := by linarith [Real.add_one_le_exp (-x)]
-        have hexp_le : Real.exp x ≤ 1 / (1 - x) := by
-          rw [le_div_iff₀ h1mx]
-          have := mul_le_mul_of_nonneg_left hle (Real.exp_pos x).le
-          rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at this
-          linarith
-        have halg : 1 / (1 - x) ≤ 1 + x + 2 * x ^ 2 := by
-          rw [div_le_iff₀ h1mx]
-          nlinarith [sq_nonneg x]
-        linarith
-      have hU_up : uniformity u τ ≤ ((K : ℝ) * ((K : ℝ) - 1)) * (1 + meanPairCos u / τ + 2 / τ ^ 2) := by
-        unfold uniformity; rw [← hsum_pairs]
-        have hterm : ∀ p ∈ pairs,
-            Real.exp (⟪u p.1, u p.2⟫ / τ) ≤ 1 + ⟪u p.1, u p.2⟫ / τ + 2 / τ ^ 2 := by
-          intro p _
-          have hcs : |⟪u p.1, u p.2⟫| ≤ 1 := by
-            calc |⟪u p.1, u p.2⟫| ≤ ‖u p.1‖ * ‖u p.2‖ := abs_real_inner_le_norm _ _
-              _ = 1 := by rw [hnorm p.1, hnorm p.2, one_mul]
-          have habs : |⟪u p.1, u p.2⟫ / τ| ≤ 1 / 2 := by
-            rw [abs_div, abs_of_pos hτ, div_le_div_iff₀ hτ (by norm_num : (0 : ℝ) < 2)]
-            linarith
-          have hsq : (⟪u p.1, u p.2⟫ / τ) ^ 2 ≤ 1 / τ ^ 2 := by
-            rw [div_pow]
-            have h1 : ⟪u p.1, u p.2⟫ ^ 2 ≤ 1 := by
-              have := sq_le_sq.mpr (show |⟪u p.1, u p.2⟫| ≤ |1| by simpa using hcs)
-              linarith
-            exact div_le_div_of_nonneg_right h1 (sq_nonneg τ)
-          have he := hup_exp (⟪u p.1, u p.2⟫ / τ) habs
-          linarith
-        calc ∑ p ∈ pairs, Real.exp (⟪u p.1, u p.2⟫ / τ)
-            ≤ ∑ p ∈ pairs, (1 + ⟪u p.1, u p.2⟫ / τ + 2 / τ ^ 2) := Finset.sum_le_sum hterm
-          _ = (pairs.card : ℝ) * (1 + 2 / τ ^ 2) + (∑ p ∈ pairs, ⟪u p.1, u p.2⟫) / τ := by
-              simp_rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, ← Finset.sum_div]
-              ring
-          _ = ((K : ℝ) * ((K : ℝ) - 1)) * (1 + meanPairCos u / τ + 2 / τ ^ 2) := by
-              rw [hpairs_card, hsum_pairs]; unfold meanPairCos; field_simp [hM_pos.ne', hτ.ne']; ring
-      have hup_inf : lseUniformity u τ ≤ meanPairCos u + 2 / τ := by
-        unfold lseUniformity
-        have hdiv : uniformity u τ / ((K : ℝ) * ((K : ℝ) - 1)) ≤ 1 + meanPairCos u / τ + 2 / τ ^ 2 := by
-          rw [div_le_iff₀ hM_pos]; linarith
-        have hlog1 : Real.log (uniformity u τ / ((K : ℝ) * ((K : ℝ) - 1))) ≤
-            (1 + meanPairCos u / τ + 2 / τ ^ 2) - 1 := by
-          exact le_trans (Real.log_le_log (div_pos (hunif_pos τ) hM_pos) hdiv)
-            (Real.log_le_sub_one_of_pos (lt_of_lt_of_le (div_pos (hunif_pos τ) hM_pos) hdiv))
-        have hmul := mul_le_mul_of_nonneg_left hlog1 hτ.le
-        have : τ * (meanPairCos u / τ + 2 / τ ^ 2) = meanPairCos u + 2 / τ := by
-          field_simp [hτ.ne']
-        linarith
-      exact ⟨hlo_inf, hup_inf⟩
-    have htend_inf : Tendsto (lseUniformity u) atTop (𝓝 (meanPairCos u)) := by
-      have hupper : Tendsto (fun τ : ℝ => meanPairCos u + 2 / τ) atTop (𝓝 (meanPairCos u)) := by
-        have h0 : Tendsto (fun τ : ℝ => 2 / τ) atTop (𝓝 0) :=
-          tendsto_const_nhds.div_atTop tendsto_id
-        simpa using tendsto_const_nhds.add h0
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hupper ?_ ?_
-      · filter_upwards [eventually_ge_atTop (2 : ℝ)] with τ hτ; exact (hhi_inf τ hτ).1
-      · filter_upwards [eventually_ge_atTop (2 : ℝ)] with τ hτ; exact (hhi_inf τ hτ).2
-    -- Mean cosine = (‖∑ u_i‖² - K) / (K(K-1))
-    have hmean_eq : meanPairCos u = (‖∑ i : Fin K, u i‖ ^ 2 - (K : ℝ)) / ((K : ℝ) * ((K : ℝ) - 1)) := by
-      unfold meanPairCos
-      congr 1
-      have hnsq : ‖∑ i : Fin K, u i‖ ^ 2 = ∑ i : Fin K, ∑ j : Fin K, ⟪u i, u j⟫ := by
-        rw [← real_inner_self_eq_norm_sq, sum_inner]
-        exact Finset.sum_congr rfl fun i _ => inner_sum _ _ _
-      have hsplit : ∑ i : Fin K, ∑ j : Fin K, ⟪u i, u j⟫ =
-          (K : ℝ) + ∑ i : Fin K, ∑ j ∈ Finset.univ.erase i, ⟪u i, u j⟫ := by
-        have hrow : ∀ i : Fin K, ∑ j : Fin K, ⟪u i, u j⟫ =
-            1 + ∑ j ∈ Finset.univ.erase i, ⟪u i, u j⟫ := by
-          intro i
-          rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), real_inner_self_eq_norm_sq, hnorm i]
-          norm_num
-        simp_rw [hrow, Finset.sum_add_distrib, Finset.sum_const, Finset.card_fin, nsmul_eq_mul, mul_one]
-      linarith
-    have hzero_mean : meanPairCos u = -(1 / ((K : ℝ) - 1)) ↔ ∑ i : Fin K, u i = 0 := by
-      rw [hmean_eq]
-      constructor
-      · intro h
-        have h1 : ‖∑ i : Fin K, u i‖ ^ 2 - (K : ℝ) = -(K : ℝ) := by
-          field_simp [hK_pos.ne', hKm1_pos.ne'] at h; linarith
-        have hnsq0 : ‖∑ i : Fin K, u i‖ = 0 := by nlinarith [norm_nonneg (∑ i : Fin K, u i)]
-        exact norm_eq_zero.mp hnsq0
-      · intro h
-        rw [h, norm_zero]
-        field_simp [hK_pos.ne', hKm1_pos.ne']
-        ring
-    exact ⟨mMax, hle_max, hex_max, hlo0, htend0, hhi_inf, htend_inf, hmean_eq, hzero_mean⟩
-  refine ⟨@hgen, ?_⟩
+  refine ⟨fun hK u hnorm => infonce_temp_limits_aux hK u hnorm, ?_⟩
   -- K = 4 square-vs-tetrahedron separation
   have hsq_norm : ∀ i : Fin 4, ‖square4 i‖ = 1 := fun i => by
     have hsq : ‖square4 i‖ ^ 2 = 1 := by
@@ -1465,7 +1482,7 @@ theorem infonce_temperature_sharpness_and_square_vs_etf_separation :
     nlinarith [norm_nonneg (square4 i)]
   have hsq_sum0 : ∑ i : Fin 4, square4 i = 0 := by
     ext k; fin_cases k <;> simp [Fin.sum_univ_four, square4]
-  have hsq_g := hgen (by norm_num : 2 ≤ 4) square4 hsq_norm
+  have hsq_g := infonce_temp_limits_aux (by norm_num : 2 ≤ 4) square4 hsq_norm
   obtain ⟨mSq, hmSq_le, ⟨iS, jS, hneS, hmSq_eq⟩, _, hmSq_t0, _, hmSq_tinf, _, hmSq_zm⟩ := hsq_g
   have hsq_mean : meanPairCos square4 = -(1 / 3 : ℝ) := by
     have := hmSq_zm.mpr hsq_sum0; norm_num at this; exact this
@@ -1481,8 +1498,8 @@ theorem infonce_temperature_sharpness_and_square_vs_etf_separation :
     nlinarith [norm_nonneg (tetra4 i)]
   have hte_sum0 : ∑ i : Fin 4, tetra4 i = 0 := by
     ext k; fin_cases k <;> simp [Fin.sum_univ_four, tetra4] <;> ring
-  have hte_g := hgen (by norm_num : 2 ≤ 4) tetra4 hte_norm
-  obtain ⟨mTe, hmTe_le, ⟨iT, jT, hneT, hmTe_eq⟩, _, hmTe_t0, _, hmTe_tinf, _, hmTe_zm⟩ := hte_g
+  have hte_g := infonce_temp_limits_aux (by norm_num : 2 ≤ 4) tetra4 hte_norm
+  obtain ⟨mTe, _hmTe_le, ⟨iT, jT, hneT, hmTe_eq⟩, _, hmTe_t0, _, hmTe_tinf, _, hmTe_zm⟩ := hte_g
   have hte_mean : meanPairCos tetra4 = -(1 / 3 : ℝ) := by
     have := hmTe_zm.mpr hte_sum0; norm_num at this; exact this
   have hmTe : mTe = -(1 / 3 : ℝ) := by
@@ -1537,17 +1554,17 @@ theorem ssl_barlow_jepa_infonce_d41_witness :
     -- 2. JEPA spectral truncation: 3-mode diagonal & non-diagonal 2×2 [[5,3],[3,5]]
     (((Matrix.diagonal ![(1 : ℝ), 1, 0]) * Matrix.diagonal ![9, 4, 1]).trace = 13 ∧
       ((Matrix.diagonal ![(0 : ℝ), 1, 1]) * Matrix.diagonal ![9, 4, 1]).trace = 5 ∧
-      let Σ2 : Matrix (Fin 2) (Fin 2) ℝ := !![5, 3; 3, 5]
+      let Sigma2 : Matrix (Fin 2) (Fin 2) ℝ := !![5, 3; 3, 5]
       let Peig : Matrix (Fin 2) (Fin 2) ℝ := !![1 / 2, 1 / 2; 1 / 2, 1 / 2]
       let Pcoord : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, 0]
       Peigᵀ = Peig ∧ Peig * Peig = Peig ∧ Peig.trace = 1 ∧
-      (Peig * Σ2).trace = 8 ∧ (Pcoord * Σ2).trace = 5) ∧
+      (Peig * Sigma2).trace = 8 ∧ (Pcoord * Sigma2).trace = 5) ∧
     -- 3. EMA tracking (τ = 1/2, Wt 0 = 4, Wo ≡ 0 → Wt 3 = 1/2)
     ((let Wt : ℕ → ℝ := fun k => (1 / 2 : ℝ) ^ k * 4
       (∀ k : ℕ, Wt (k + 1) = (1 / 2 : ℝ) • Wt k + (1 - 1 / 2) • (0 : ℝ)) ∧
       ‖Wt 3 - 0‖ = 1 / 2)) ∧
     -- 4. K = 4 square vs tetrahedron at τ = 1
-    (uniformity tetra4 1 < uniformity square4 1 ∧
+    (D36.uniformity tetra4 1 < D36.uniformity square4 1 ∧
       infoNCE tetra4 tetra4 1 < infoNCE square4 square4 1 ∧
       meanPairCos square4 = meanPairCos tetra4) := by
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -1621,7 +1638,7 @@ theorem ssl_barlow_jepa_infonce_d41_witness :
   · dsimp only
     exact ⟨fun k => by simp [pow_succ']; ring, by norm_num⟩
   -- 4. K = 4 witness at τ = 1
-  · have h := infonce_temperature_sharpness_and_square_vs_etf_separation.2
+  · have h := infonce_temperature_sharpness_and_square_vs_etf_separation.{0}.2
     exact ⟨(h.2.2.2.2.2.2.2.2.2.2 1 one_pos).2.2.1,
       (h.2.2.2.2.2.2.2.2.2.2 1 one_pos).2.2.2,
       by rw [h.2.2.1, h.2.2.2.2.2.2.2.1]⟩
