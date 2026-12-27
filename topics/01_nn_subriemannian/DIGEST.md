@@ -5303,6 +5303,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MATCHES`**（多项加强、零缩水；**第 177 个 Lean 文件、首个 `O-8` Level-2 前沿模块！**）。
 ---
 
+## 2026-12-27 · D36 验真卡片：【Level-2 新前沿 `D-8` 首战 · 自监督对比学习与 BYOL 反坍缩 · **第 178 个 Lean 文件！**】InfoNCE 单纯形 ETF 最优性、降维坍缩不可能性与停梯度预测器 Noether 守恒律
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3057/3057` jobs [D36 单文件 `25s`]，`check_integrity.py` **178** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D36ContrastiveETFAndBYOL.lean`
+
+### 一句话白话
+**打响 Level-2 自监督表示动力学前沿（`D-8`）第一枪——至此四大新前沿种子（`M36`, `A36`, `O37`, `D36`）全部通关！本模块锁死“对比学习为什么自发长出正单纯形 ETF”和“BYOL 停梯度为什么能打破对称坍缩”两条核心定律：**
+1. **InfoNCE 对齐–均匀分解与单纯形 ETF 全局最优（`infonce_alignment_uniformity_and_simplex_etf`）**：对任意 `K ≥ 2`、`τ > 0` 与任意实内积空间 `E`，把对称 InfoNCE 精确拆成对齐项 + log-sum-exp 均匀项；证明成对均匀势 `U_τ(u) = ∑_{i≠j} exp(⟪u_i, u_j⟫/τ)` 全局下界为 **`K(K-1) exp(-1/((K-1)τ))`**，取等号 **当且仅当** 正单纯形 ETF（`⟪u_i, u_j⟫ = -1/(K-1)`），且强制 `∑ u_i = 0` 并拥有 `K - 1` 个线性无关向量——因此一旦发生降维坍缩（**`dim E < K - 1`**），ETF 在数学上**绝不可能达到，必严格次优**！同时在 `ℝ^K` 中显式构造出任意 `K ≥ 2` 的正单纯形 ETF！
+2. **无停梯度对称坍缩（`symmetric_no_stopgrad_collapse`）**：双塔无停梯度流 `Ẇ₁ = -(W₁-W₂)Σ - λW₁`、`Ẇ₂ = (W₁-W₂)Σ - λW₂` 下，表示差严格指数坍缩 `‖Δ(t)‖_F² ≤ e^{-2(2σ_min + λ)t} ‖Δ(0)‖_F²`；共享编码器在 `λ > 0` 下精确指数归零 `e^{-2λt} ‖W(0)‖_F²`！
+3. **BYOL 停梯度 Noether 守恒律与反坍缩（`byol_stopgrad_noether_and_anticollapse` + `byol_eigenmode_anticollapse`）**：在任意（**甚至无需对称！**）预测器 `P` 下，停梯度 ODE `Ẇ = (Pᵀ-I)WΣ, Ṗ = (I-P)WΣWᵀ` 精确守恒 **`‖W(t)‖_F² + 2 tr P(t) = const`**！只要 `P_sym ⪰ λ_P I`（`λ_P > 1`），`‖W‖_F²` 沿主特征方向严格增长；标量特征模精确守恒 `p(t) + w(t)²/2 = C`，当 `C > 1` 且 `p(t) < 1` 时 `w(t)² > 2(C-1) > 0` 永久免疫坍缩！
+
+### 成立前提（与审阅注记）
+- **诚实审计披露（`MINOR_DIFF`）**：`byol_stopgrad_noether_and_anticollapse` 第 (c) 项增长下界显式假设协方差呈经验因子形式 `SigmaM = B * Bᵀ`（省去额外谱分解引理，覆盖一切真实样本协方差 `n⁻¹ X Xᵀ`）；其余所有定理（InfoNCE、ETF、降维不可能性、ETF 存在性、对称坍缩、Noether 守恒律、特征模相图）均在完全一般设定下成立。
+
+### 极简具体例子（`contrastive_etf_byol_d36_witness`）
+- **`K = 3` 正单纯形 ETF（`ℝ²`）vs 降维坍缩（`ℝ¹`）**：`(1, 0), (-1/2, ±√3/2)` 对所有 `τ > 0` 精确达到下界 **`6 exp(-1/(2τ))`**；而任何塞进 `ℝ¹` 的 3 个单位向量 `(1, -1, 1)` 对所有 `τ > 0` 都**严格劣于**该下界！
+- **`2×2` BYOL 特征选择**：`Σ = diag(2, 1/2)`、`P(0) = diag(3/2, 1/2)`、`W(0) = I₂`：精确守恒量 `‖W‖_F² + 2 tr P = 6`，总范数净增长 `d/dt ‖W‖_F² = 3/2 > 0`——主方向 `w₀²` 以 **`+2`** 增长，弱方向 `w₁²` 以 **`-1/2`** 收缩！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D36ContrastiveETFAndBYOL.lean` **5 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `infonce_alignment_uniformity_and_simplex_etf`、`symmetric_no_stopgrad_collapse`、`byol_stopgrad_noether_and_anticollapse`、`byol_eigenmode_anticollapse`、`contrastive_etf_byol_d36_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（仅 BYOL 第 (c) 项显式采用样本协方差因子 `SigmaM = B Bᵀ`；**第 178 个 Lean 文件、首个 `D-8` Level-2 前沿模块！**）。
+---
+
+
 
 
 
