@@ -316,9 +316,11 @@ theorem reversible_dirichlet_and_l2_mixing :
         rw [Function.iterate_succ_apply']
         unfold markovPush
         rw [Finset.sum_comm]
-        rw [show ∑ x : S, ∑ y : S, (markovPush (lazyKernel P))^[m] μ₀ x * lazyKernel P x y =
-            ∑ x : S, (markovPush (lazyKernel P))^[m] μ₀ x from
-          Finset.sum_congr rfl fun x _ => by rw [← Finset.mul_sum, hLrow x, mul_one]]
+        have h1 : ∀ y : S, ∑ x : S, (markovPush (lazyKernel P))^[m] μ₀ y * lazyKernel P y x =
+            (markovPush (lazyKernel P))^[m] μ₀ y := fun y => by
+          rw [← Finset.mul_sum, hLrow y, mul_one]
+        change ∑ y : S, ∑ x : S, (markovPush (lazyKernel P))^[m] μ₀ y * lazyKernel P y x = 1
+        rw [Finset.sum_congr rfl fun y _ => h1 y]
         exact ih
     have hchi_pow : ∀ k : ℕ, chiSq ((markovPush (lazyKernel P))^[k] μ₀) π ≤
         (1 - γ / 2) ^ k * chiSq μ₀ π := by
@@ -1726,9 +1728,8 @@ theorem markov_cheeger_cutoff_d45_witness :
       (fun y : Fin 2 => (1 / 2 : ℝ) * (if (0 : Fin 2) = y then 3 / 4 else 1 / 4))
     simp only [Finset.sum_singleton, Fin.sum_univ_two] at hcomp ⊢
     norm_num at hcomp ⊢
-    rw [show (∑ x ∈ ({0} : Finset (Fin 2))ᶜ, if (0 : Fin 2) = x then (3 / 8 : ℝ) else 1 / 8) =
-        1 / 8 by linarith]
-    norm_num
+    rw [div_eq_iff (by norm_num : (1 / 2 : ℝ) ≠ 0)]
+    linarith [hcomp]
   · intro f; unfold piVar piMean dirichlet; simp [Fin.sum_univ_two]; ring
   · have h := (hypercube_walsh_mixing_and_cutoff.2.1 2 4 (by norm_num)).2
     norm_num [Finset.sum_range_succ, Nat.choose] at h ⊢
