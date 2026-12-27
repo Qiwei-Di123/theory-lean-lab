@@ -1084,6 +1084,8 @@ private lemma m42_t2_p3 :
     simp only [zero_div, zero_add] at h
     have hcoef : 1 / (2 * η) + lam / 2 = (1 + η * lam) / (2 * η) := by
       field_simp [hη.ne']
+    have hnn_w : 0 ≤ gaussW2Sq m σ m' σ' / (2 * η) :=
+      div_nonneg (by unfold gaussW2Sq; positivity) (by positivity)
     rw [hcoef]; linarith
   exact ⟨hσ'_pos, hquad, hopt, hdesc⟩
 
@@ -1136,7 +1138,7 @@ private lemma m42_t2_p4 :
       have hpos_coef : 0 < 1 + η * lam + η * lam * σs / jkoStd lam τ η σs := by positivity
       have hσ_eq : jkoStd lam τ η σs = σs :=
         sub_eq_zero.mp ((mul_eq_zero.mp (by linarith [hid])).resolve_left hpos_coef.ne')
-      exact Prod.ext (by simp [jkoMean]) hσ_eq
+      exact Prod.ext (by simp [jkoStep, jkoMean]) (by simpa [jkoStep] using hσ_eq)
   have hglob : ∀ m σ : ℝ, 0 < σ →
       (lam / 2) * gaussW2Sq 0 σs m σ ≤
         gaussFreeEnergy lam τ m σ - gaussFreeEnergy lam τ 0 σs := by
@@ -1171,9 +1173,10 @@ private lemma m42_t2_p4 :
         _ = ((1 + η * lam + η * lam * σs / jkoStd lam τ η σ) * (jkoStd lam τ η σ - σs)) ^ 2 := by ring
         _ = (σ - σs) ^ 2 := by rw [hid]
     have hm_sq : (0 - jkoMean lam η m) ^ 2 = (0 - m) ^ 2 / (1 + η * lam) ^ 2 := by
-      unfold jkoMean; field_simp [hc.ne']
+      unfold jkoMean; field_simp [hc.ne']; ring
+    have hflip : ∀ a b : ℝ, (b - a) ^ 2 = (a - b) ^ 2 := fun a b => by ring
     refine ⟨hid, ?_, fun hne => ?_⟩
-    · unfold gaussW2Sq; linarith [hm_sq, hσ_sq_le]
+    · unfold gaussW2Sq; rw [hflip σs _, hflip σs σ]; linarith [hm_sq, hσ_sq_le]
     · have hd_ne : jkoStd lam τ η σ - σs ≠ 0 := by
         intro h; rw [h, mul_zero] at hid; exact hne (sub_eq_zero.mp hid.symm)
       have hfac_lt : (1 + η * lam) ^ 2 < (1 + η * lam + η * lam * σs / jkoStd lam τ η σ) ^ 2 :=
@@ -1186,7 +1189,7 @@ private lemma m42_t2_p4 :
               mul_lt_mul_of_pos_left hfac_lt (sq_pos_of_ne_zero hd_ne)
           _ = ((1 + η * lam + η * lam * σs / jkoStd lam τ η σ) * (jkoStd lam τ η σ - σs)) ^ 2 := by ring
           _ = (σ - σs) ^ 2 := by rw [hid]
-      unfold gaussW2Sq; linarith [hm_sq, hσ_sq_lt]
+      unfold gaussW2Sq; rw [hflip σs _, hflip σs σ]; linarith [hm_sq, hσ_sq_lt]
   have hiter : ∀ (k : ℕ) (m σ : ℝ), 0 < σ →
       let pk := (jkoStep lam τ η)^[k] (m, σ)
       0 < pk.2 ∧ gaussW2Sq pk.1 pk.2 0 σs ≤ gaussW2Sq m σ 0 σs / (1 + η * lam) ^ (2 * k) := by
@@ -1208,7 +1211,7 @@ private lemma m42_t2_p4 :
         _ ≤ (gaussW2Sq m σ 0 σs / (1 + η * lam) ^ (2 * k)) / (1 + η * lam) ^ 2 :=
             div_le_div_of_nonneg_right ih.2 (sq_nonneg _)
         _ = gaussW2Sq m σ 0 σs / (1 + η * lam) ^ (2 * (k + 1)) := by
-            rw [div_div, ← pow_add]; congr 2; ring
+            rw [div_div, ← pow_add, show 2 * k + 2 = 2 * (k + 1) by ring]
   exact ⟨hσs_pos, hfix, hglob, hstep, hiter⟩
 
 
@@ -1613,20 +1616,25 @@ private lemma m42_t3_p4 :
     have hs_d : HasDerivAt (fun x => s * Real.exp (-2 * α * x))
         (-2 * α * (s * Real.exp (-2 * α * u))) u := by
       have h := (((hasDerivAt_id u).const_mul (-2 * α)).exp).const_mul s
-      convert h using 1; ring
+      convert h using 1; simp only [id]; ring
     have hp_d : HasDerivAt (fun x => 1 + s * Real.exp (-2 * α * x))
         (-2 * α * (s * Real.exp (-2 * α * u))) u := by
-      simpa using (hasDerivAt_const u (1 : ℝ)).add hs_d
+      have h := (hasDerivAt_const u (1 : ℝ)).add hs_d
+      convert h using 1; ring
     have hm_d : HasDerivAt (fun x => 1 - s * Real.exp (-2 * α * x))
         (2 * α * (s * Real.exp (-2 * α * u))) u := by
-      convert (hasDerivAt_const u (1 : ℝ)).sub hs_d using 1; ring
+      have h := (hasDerivAt_const u (1 : ℝ)).sub hs_d
+      convert h using 1; ring
     have hkl_d : HasDerivAt (fun x => binKL (s * Real.exp (-2 * α * x)))
         (-binDirichlet α (s * Real.exp (-2 * α * u))) u := by
       unfold binKL binDirichlet
       have h := ((hp_d.mul (hp_d.log hp.ne')).add (hm_d.mul (hm_d.log hm.ne'))).div_const 2
       convert h using 1
-      rw [Real.log_div hp.ne' hm.ne']
-      field_simp [hp.ne', hm.ne']; ring
+      generalize hw_def : s * Real.exp (-2 * α * u) = w
+      have hpw : 1 + w ≠ 0 := hw_def ▸ hp.ne'
+      have hmw : 1 - w ≠ 0 := hw_def ▸ hm.ne'
+      rw [Real.log_div hpw hmw]
+      field_simp [hpw, hmw]; ring
     exact ⟨hkl_d, by linarith [(hbin _ hsu).2.2.2]⟩
   simpa using hdec
 
@@ -1673,7 +1681,9 @@ private lemma m42_t3_p5 :
       intro i
       have hd_sub := (hx t ht i).sub (hy t ht i)
       have hd_norm := (hd_sub.inner ℝ hd_sub).congr_of_eventuallyEq
-        (Filter.Eventually.of_forall fun u => by simp [real_inner_self_eq_norm_sq])
+        (Filter.Eventually.of_forall fun u => by
+          change inner ℝ (x u i - y u i) (x u i - y u i) = ‖x u i - y u i‖ ^ 2
+          exact real_inner_self_eq_norm_sq _)
       convert hd_norm using 1
       have heq_rhs :
           (b (x t i) + (m : ℝ)⁻¹ • ∑ j : Fin m, K (x t i) (x t j) + r t i) -
@@ -1718,8 +1728,19 @@ private lemma m42_t3_p5 :
               field_simp [hm_pos.ne']
       nlinarith [norm_nonneg (d i)]
     have hcs : (∑ i : Fin m, ‖d i‖) ^ 2 ≤ (m : ℝ) * ∑ i : Fin m, ‖d i‖ ^ 2 := by
-      simpa [Fintype.card_fin] using
-        (sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin m))) (f := fun i => ‖d i‖))
+      have hnn : 0 ≤ ∑ i : Fin m, ∑ j : Fin m, (‖d i‖ - ‖d j‖) ^ 2 :=
+        Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
+      have hexp : ∑ i : Fin m, ∑ j : Fin m, (‖d i‖ - ‖d j‖) ^ 2 =
+          2 * ((m : ℝ) * ∑ i : Fin m, ‖d i‖ ^ 2 - (∑ i : Fin m, ‖d i‖) ^ 2) := by
+        have h1 : ∀ i j : Fin m,
+            (‖d i‖ - ‖d j‖) ^ 2 = ‖d i‖ ^ 2 - 2 * (‖d i‖ * ‖d j‖) + ‖d j‖ ^ 2 :=
+          fun i j => by ring
+        simp_rw [h1, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+          Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+        rw [show ∑ i : Fin m, ‖d i‖ * ∑ j : Fin m, ‖d j‖ = (∑ i : Fin m, ‖d i‖) ^ 2 by
+          rw [← Finset.sum_mul, sq]]
+        ring
+      linarith
     have hsum_le :
         ∑ i : Fin m, inner ℝ (d i) ((b (x t i) - b (y t i)) +
           ((m : ℝ)⁻¹ • ∑ j : Fin m, (K (x t i) (x t j) - K (y t i) (y t j)))) ≤
@@ -1739,8 +1760,12 @@ private lemma m42_t3_p5 :
                 rwa [← mul_assoc, inv_mul_cancel₀ hm_pos.ne', one_mul] at h
               nlinarith [hL₂, this]
         _ = (κb + L₁ + L₂) * ∑ i : Fin m, ‖d i‖ ^ 2 := by ring
-    have := mul_le_mul_of_nonneg_left hsum_le (show 0 ≤ 2 / (m : ℝ) by positivity)
-    unfold particleMSE; linarith
+    have h := mul_le_mul_of_nonneg_left hsum_le (show 0 ≤ 2 / (m : ℝ) by positivity)
+    unfold particleMSE
+    have heq : G₀ * ((∑ i : Fin m, ‖x t i - y t i‖ ^ 2) / (m : ℝ)) =
+        2 / (m : ℝ) * ((κb + L₁ + L₂) * ∑ i : Fin m, ‖d i‖ ^ 2) := by
+      simp only [G₀, d]; ring
+    rw [heq]; exact h
   refine ⟨?_, ?_, ?_⟩
   -- (5a) Exact `δ = 0` stability
   · intro hδ0
@@ -1754,7 +1779,7 @@ private lemma m42_t3_p5 :
     let G := G₀ + μ
     let W : ℝ → ℝ := fun u => particleMSE (x u) (y u) + δ ^ 2 / (μ * G)
     have hW_le : W T ≤ Real.exp (G * T) * W 0 := by
-      refine gronwall_exp_upper hT fun t ht => ?_
+      refine gronwall_exp_upper (V := W) (G := G) hT fun t ht => ?_
       have hd_W : HasDerivAt W _ t := (hV_deriv t ht).add_const (δ ^ 2 / (μ * G))
       refine ⟨hd_W, ?_⟩
       have hr_bd :
@@ -1807,7 +1832,7 @@ private lemma m42_t3_p5 :
         Real.exp ((G₀ + μ) * T) * (particleMSE (x 0) (y 0) + δ ^ 2 / (μ * (G₀ + μ))) := by
       let G := G₀ + μ
       let W : ℝ → ℝ := fun u => particleMSE (x u) (y u) + δ ^ 2 / (μ * G)
-      refine gronwall_exp_upper hT fun t ht => ?_
+      refine gronwall_exp_upper (V := W) (G := G) hT fun t ht => ?_
       refine ⟨(hV_deriv t ht).add_const _, ?_⟩
       have hr_bd :
           (2 / (m : ℝ)) * ∑ i : Fin m, inner ℝ (x t i - y t i) (r t i) ≤
