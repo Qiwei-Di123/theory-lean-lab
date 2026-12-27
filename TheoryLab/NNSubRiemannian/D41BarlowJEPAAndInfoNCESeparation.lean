@@ -861,7 +861,7 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
           Finset.sum_nonneg fun l _ => sq_nonneg (((W - WStar) * X) k l))).mp hfrob0 i (Finset.mem_univ i)
         have hj := (Finset.sum_eq_zero_iff_of_nonneg (fun l _ =>
           sq_nonneg (((W - WStar) * X) i l))).mp hi j (Finset.mem_univ j)
-        nlinarith
+        exact sq_eq_zero_iff.mp hj
       have hWSigma0 : (W - WStar) * (X * Xᵀ) = 0 := by
         rw [← Matrix.mul_assoc, hWX0, Matrix.zero_mul]
       have hsub0 : W - WStar = 0 := by
@@ -894,14 +894,14 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
             dsimp [ei]; rw [Matrix.mulVec_mulVec, hUtU, Matrix.one_mulVec]]
         have hd : Matrix.diagonal σ *ᵥ (Pi.single i (1 : ℝ) : Fin m → ℝ) =
             σ i • (Pi.single i (1 : ℝ) : Fin m → ℝ) := by
-          funext j; by_cases hji : j = i <;> simp [Matrix.mulVec_diagonal, Pi.single_apply, hji]
+          funext j; by_cases hji : j = i <;> simp [Matrix.mulVec_diagonal, hji]
         rw [hd, Matrix.mulVec_smul]
       have hdot : dotProduct ei (SigmaY *ᵥ ei) = σ i := by
         rw [hSigma_ei, dotProduct_smul]
         have hei1 : dotProduct ei ei = 1 := by
           calc dotProduct (U *ᵥ Pi.single i 1) (U *ᵥ Pi.single i 1)
               = dotProduct (Pi.single i (1 : ℝ)) (Uᵀ *ᵥ (U *ᵥ Pi.single i 1)) := by
-                  rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+                  symm; rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
             _ = dotProduct (Pi.single i (1 : ℝ)) (Pi.single i 1) := by
                   rw [Matrix.mulVec_mulVec, hUtU, Matrix.one_mulVec]
             _ = 1 := by simp [dotProduct, Pi.single_apply]
@@ -936,10 +936,16 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
       dsimp [Ptop]
       rw [hspec]
       calc (U * Matrix.diagonal indT * Uᵀ * (U * Matrix.diagonal σ * Uᵀ)).trace
-          = (Uᵀ * (U * Matrix.diagonal indT * (Uᵀ * U) * Matrix.diagonal σ)).trace := by
-              rw [Matrix.trace_mul_comm]; simp only [Matrix.mul_assoc]
+          = (U * Matrix.diagonal indT * (Uᵀ * U) * Matrix.diagonal σ * Uᵀ).trace := by
+              simp only [Matrix.mul_assoc]
+        _ = (U * (Matrix.diagonal indT * Matrix.diagonal σ) * Uᵀ).trace := by
+              rw [hUtU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+        _ = (Uᵀ * (U * (Matrix.diagonal indT * Matrix.diagonal σ))).trace := by
+              rw [Matrix.trace_mul_comm]
+        _ = ((Uᵀ * U) * (Matrix.diagonal indT * Matrix.diagonal σ)).trace := by
+              rw [← Matrix.mul_assoc]
         _ = (Matrix.diagonal indT * Matrix.diagonal σ).trace := by
-              rw [hUtU, Matrix.mul_one, ← Matrix.mul_assoc Uᵀ U, hUtU, Matrix.one_mul]
+              rw [hUtU, Matrix.one_mul]
         _ = ∑ i ∈ T, σ i := by
               rw [Matrix.diagonal_mul_diagonal, Matrix.trace_diagonal]
               simp [indT]
@@ -966,10 +972,13 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
       have hQval : (P * SigmaY).trace = ∑ i : Fin m, Q i i * σ i := by
         rw [hspec]
         calc (P * (U * Matrix.diagonal σ * Uᵀ)).trace
-            = (Uᵀ * P * U * Matrix.diagonal σ).trace := by
-                rw [Matrix.trace_mul_comm]; simp only [Matrix.mul_assoc]
+            = ((P * (U * Matrix.diagonal σ)) * Uᵀ).trace := by
+                simp only [Matrix.mul_assoc]
+          _ = (Uᵀ * (P * (U * Matrix.diagonal σ))).trace := by
+                rw [Matrix.trace_mul_comm]
+          _ = (Q * Matrix.diagonal σ).trace := by
+                dsimp [Q]; simp only [Matrix.mul_assoc]
           _ = ∑ i : Fin m, Q i i * σ i := by
-                change (Q * Matrix.diagonal σ).trace = _
                 rw [Matrix.trace]
                 refine Finset.sum_congr rfl fun i _ => ?_
                 simp [Matrix.diag_apply, Matrix.mul_diagonal]
@@ -988,10 +997,8 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
       have hPS_s : PSᵀ = PS := Matrix.diagonal_transpose _
       have hPS_i : PS * PS = PS := by
         dsimp [PS]; rw [Matrix.diagonal_mul_diagonal]
-        congr 1; ext i j
-        by_cases hij : i = j
-        · subst hij; by_cases hi : i ∈ S <;> simp [hi]
-        · simp [Matrix.diagonal_apply_ne _ hij]
+        congr 1; funext i
+        by_cases hi : i ∈ S <;> simp [hi]
       have hPS_tr : PS.trace ≤ r := by
         dsimp [PS]; rw [Matrix.trace_diagonal]
         simp only [Finset.sum_boole, Finset.filter_mem_eq_inter, Finset.univ_inter]
@@ -1021,8 +1028,12 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
       change Q.trace ≤ r; linarith
     have hQval : (P * (U * Matrix.diagonal lam * Uᵀ)).trace = ∑ i : Fin m, Q i i * lam i := by
       calc (P * (U * Matrix.diagonal lam * Uᵀ)).trace
-          = (Q * Matrix.diagonal lam).trace := by
-              dsimp [Q]; rw [Matrix.trace_mul_comm]; simp only [Matrix.mul_assoc]
+          = ((P * (U * Matrix.diagonal lam)) * Uᵀ).trace := by
+              simp only [Matrix.mul_assoc]
+        _ = (Uᵀ * (P * (U * Matrix.diagonal lam))).trace := by
+              rw [Matrix.trace_mul_comm]
+        _ = (Q * Matrix.diagonal lam).trace := by
+              dsimp [Q]; simp only [Matrix.mul_assoc]
         _ = ∑ i : Fin m, Q i i * lam i := by
               rw [Matrix.trace]
               refine Finset.sum_congr rfl fun i _ => ?_
@@ -1067,7 +1078,7 @@ theorem mae_jepa_masked_prediction_and_ema_tracking :
           rw [hstep n, hstat n]
           have hrw : τ • Wt n + (1 - τ) • wStar - wStar = τ • (Wt n - wStar) := by
             rw [sub_smul, one_smul, smul_sub]; abel
-          rw [hrw, ih, pow_succ', mul_smul]
+          rw [hrw, ih, pow_succ', SemigroupAction.mul_smul]
       rw [hdiff, norm_smul, Real.norm_of_nonneg (pow_nonneg hτ0 k)]
     · intro δ _hδ hdrift k
       induction k with
