@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `501f8e3`, committed `2026-12-27 18:25:16 +0000`)
-- **Generated**: `2026-12-27 18:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 200 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `200` Lean files (`136,367` lines), **`1312`** public `theorem` declarations, **`452`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=42 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b8ad918`, committed `2026-12-27 18:45:23 +0000`)
+- **Generated**: `2026-12-27 18:49 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 201 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `201` Lean files (`137,532` lines), **`1316`** public `theorem` declarations, **`452`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=42 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -150,7 +150,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`O-7`** | `O` | Second-Order, Natural Gradient, K-FAC & Spectral Preconditioning | 🟡 PROTOTYPE | `O38, O42` — exact Fisher-Rao pullback SPD & inverse `J⁻¹ Gθ⁻¹ J⁻ᵀ`, contravariant natural-gradient transform & pushforward reparametrization invariance, exact 1-step `G`-quadratic solve, Gauss-Newton vs. full-Hessian decomposition & PSD gap (`r = 0` exactness, non-convex saddle witness), & exact K-FAC Kronecker inverse `(A ⊗ₖ B)⁻¹ = A⁻¹ ⊗ₖ B⁻¹`; AND `O42` empirical K-FAC independence vanishing + exact trace-covariance `Cov_p(‖a‖², ‖g‖²)` + Van Loan–Pitsianis rearrangement Frobenius isometry + optimal scalar scaling Pythagorean drop, affine-invariant Newton decrement + 1D MVT Hessian-Lipschitz remainder + normed-space quadratic/doubly-exponential convergence + Levenberg–Marquardt `(H + γ I)⁻¹ g` interpolator, and thin/full SVD Shampoo–Muon polar equivalence + SOAP eigenbasis invariances + `45°`-rotated `signMat` rank collapse (`2 → 1, κ = ∞`) vs `Shampoo`/`SOAP` exact `I₂` (`rank = 2, κ = 1`). Gap: general `d`-D `C²` Taylor remainder via Bochner integrals, multi-step empirical K-FAC curvature drift, and dynamic EMA Shampoo/SOAP trajectories. |
 | **`O-8`** | `O` | RL, Post-Training & Preference Optimization Geometry | 🟡 PROTOTYPE | `O37, O41` — exact finite-horizon & discounted Performance-Difference Lemma, exact symmetric-KL mirror policy ascent (`KL+KL = η ΔJ`), Donsker-Varadhan optimality, & exact Goodhart reward-hacking covariance/collapse dichotomy (`β = 40` vs `1/2` vs `0⁺`); AND `O41` exact off-policy IS `χ²` variance, Kish `ESS`, `H`-step product-policy exponential blowup `(1 + χ²)^H`, `2 TV² ≤ χ²` & `KL ≤ log(1+χ²) ≤ χ²`, PPO clipped surrogate 3-regime `HasDerivAt` slope geometry & ratio-ball trust region (`TV ≤ ε/2, χ² ≤ ε², KL ≤ ε²`), exact Schulman/TRPO discounted occupancy-shift bound `‖d_{π'}-d_π‖₁ ≤ 2 γ δ/(1-γ)` & `J_diff - L_surr ≥ -2 M γ δ/(1-γ)²`, arbitrary inner-product-space optimal REINFORCE baseline Pythagorean identity (`b* = 𝔼[R ‖g‖²]/𝔼[‖g‖²]`), and `K ≥ 2` RLOO unbiasedness vs `(K-1)/K` batch-mean shrinkage bias. Gap: continuous-action policy gradient, multi-step stochastic PPO convergence trajectories, and `MeasureTheory` product-space RLOO variance bounds. |
 | **`O-9`** | `O` | Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization | 🟡 PROTOTYPE | `O40` — orthogonal-eigenbasis strict-saddle trap vs PGD minimal-time exponential escape `T = ⌈log(R/r)/log(1+ηγ)⌉₊` & unconditional loss drop, inner-product-space DiLoCo/Local-SGD exact client-drift `D_H = (1-(1-ηλ)^H)² ζ²` + Pythagorean global-loss penalty + 1-sync `α*`, complete Async-SGD staleness `iff` stability shrinkage (`2 → 1 → (√5-1)/2`, exact period-6 & minimal period-10 boundary cycles, exponential blowup), and non-convex quartic double-well saddle bonus. Gap: general Hessian-Lipschitz non-convex saddle escape with isotropic noise, heterogeneous non-scalar Hessian Local-SGD bias, and stochastic gradient noise with random delays. |
-| **`D-6`** | `D` | True Multi-Step Nonlinear Feature Learning & Circuit Formation | 🟡 PROTOTYPE | `D38` — arbitrary-width 2-layer quadratic XOR exact population loss, per-neuron Noether conservation `2 a_j² - (u_j² + v_j²) = const`, `D₄`-symmetric manifold invariance, cubic-logistic ODE `ṙ = 2 r²(1 - 4 r³)` sharp polynomial `Θ(1/r₀)` escape vs linear `Θ(log(1/r₀))` & post-threshold `e^{-3/2 t}` convergence, general `d`-dim `k`-sparse parity orthonormality / low-degree `L² ≥ 1` blindness (`C(d, k)` tasks), 4-neuron ReLU XOR circuit, and all-`p ≥ 3` real Fourier-inversion + 3-phase-shift width-`3(p - 1) < p²` modular-addition circuit. Gap: Picard-Lindelöf ODE existence, coupled multi-neuron ReLU training trajectories, and full gradient-flow Grokking selection dynamics on `ℤ_p`. |
+| **`D-6`** | `D` | True Multi-Step Nonlinear Feature Learning & Circuit Formation | 🟡 PROTOTYPE | `D38, D42` — arbitrary-width 2-layer quadratic XOR Noether conservation, `D₄` manifold, cubic-logistic `Θ(1/r₀)` escape, `k`-sparse parity `L² ≥ 1`, 4-neuron ReLU XOR, & all-`p ≥ 3` width-`3(p-1)` `ℤ_p` Fourier circuit; AND `D42` (201st Lean file!) Savarese–Evron–Soudry–Srebro exact infinite-width `TV¹` 2-layer ReLU representer theorem (all `N ≥ 2`, all sorted `x`, all widths `m`, all off-grid knots `b`, exact `N - 1` balanced attainment), arbitrary-`(m, d, S)` non-kink homogeneous ReLU Noether conservation `a_j² - ‖W_j‖² = const` & positive-cone coupled energy dissipation, and all-`p ≥ 5` 6-neuron single-frequency `ℤ_p` Fourier circuit (`cos(2π(a+b-c)/p)`, margin `1 - cos(2π/p)`, norm² `≤ 13 p`) vs. unit-margin lookup-table memorizer Grokking crossover (`p > 13/α`). Gap: Picard-Lindelöf ODE existence across ReLU kinks, multi-dimensional `TV` Radon-norm characterization, and full two-stage `t_mem ≪ t_grok` dynamical ODE on `ℤ_p`. |
 | **`D-7`** | `D` | Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts | 🟡 PROTOTYPE | `D39` — Gaussian spurious-shortcut exact `2×2` ERM (`w_s* = 0 ↔ ρ = 0 ∨ v_c = 0`), `HasDerivAt` initial simplicity bias (`|ρ| μ_s > μ_c`), exact group-risk gap & unique global Group-DRO minimax `(μ_c/(μ_c² + v_c), 0)` strictly beating ERM; hard & soft entropy-regularized Group-DRO simplex duality (`q_τ` uniqueness + log-sum-exp sandwich); covariate-shift IW unbiasedness & Bayes invariance vs binary label-shift log-odds intercept shift & exact BBSE `C⁻¹ μ_q`; exact Brier & binary Log-Loss strict properness regrets, Murphy (1973) `REL - RES + UNC` decomposition (`REL = 0 ↔ calibrated`), and `ECE ≤ √REL`. Gap: multi-step nonlinear spurious-feature gradient trajectories, continuous-support Radon-Nikodym importance weighting, and temperature-scaling calibration optimality on multi-class logits. |
 | **`D-8`** | `D` | Self-Supervised, Contrastive & Predictive Representation Dynamics | 🟡 PROTOTYPE | `D36, D41` — exact InfoNCE alignment-uniformity split, regular Simplex ETF global minimizer & `finrank < K - 1` collapse impossibility + existence in `ℝ^K`, symmetric no-stopgrad exponential collapse, BYOL universal Noether law `‖W‖_F² + 2 tr P = const`, & eigenmode anti-collapse invariant; AND `D41` Barlow Twins unique `C = I` full-rank minimizer, VICReg variance-hinge collapse repulsion vs `γ² I` vanishing, exact cubic auto-correlation ODE Bernoulli solution `s(t)² = 1/(1+(s₀⁻²-1)e^{-8t})`, Roy–Vetterli `1 ≤ erank ≤ d` exact `iff`s, linear MAE/JEPA normal-eq Pythagorean excess risk + arbitrary-projection Ky Fan spectral optimality + moving-encoder EMA tracking in any normed space `E`, and `InfoNCE` `τ → 0⁺` vs `τ → ∞` limits + exact `K = 4` square-vs-tetrahedron separation for all `τ > 0` in both uniformity & `infoNCE`. Gap: full nonlinear masked-prediction/JEPA training dynamics & stochastic augmentation trajectories. |
 | **`D-9`** | `D` | Multi-Agent, Self-Play & Game-Theoretic Training Dynamics | 🟡 PROTOTYPE | `D37, D40` — bilinear min-max 5-way separation (Sim-GDA blowup, continuous Hamiltonian, Alt-GDA shadow invariant, Extragradient `1/L` transition, Proximal-Point) & Matching Pennies Nash; AND `D40` arbitrary finite `M`-player exact potential games (Lyapunov descent, `≤ (Φ_max-Φ_min)/δ` & `< |S|` termination, pure Nash existence), elementary Hoeffding's lemma (`η²/8`) + Hedge/MWU exact KL-Bregman regret `√(T log n / 2)` & Freund–Schapire minimax convergence, complete finite-alphabet Pinsker's inequality, continuous-time bipartite/skew replicator KL conservation, discrete MWU strict outward KL drift vs. global Mirror-Prox KL decrease (`|A_{ij}| ≤ L, η L < 1`), and exact all-`η > 0` linearized OMWU Matching Pennies phase diagram (`iff η < 1/√3`, critical damping `η* = 1/2`, boundary `1/√3` period-6). Gap: general non-convex-non-concave games, nonlinear global OMWU trajectory contraction, ODE Picard–Lindelöf existence, and multi-player non-zero-sum equilibria. |
@@ -287,7 +287,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O41`** (4 thms): O41 (`O-8` | Level-2 Deepening toward `SOLID`: RL, Post-Training & Preference Optimization Geometry): — Off-Po…
 - **`O42`** (4 thms): O42 (`O-7` | Level-2 Deepening toward `SOLID`: Second-Order, Natural Gradient, K-FAC & Spectral — Precondition…
 
-### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (41 modules)
+### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (42 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -329,6 +329,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D39`** (5 thms): D39 (`D-7` | Level-2 Frontier: Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts): — Sp…
 - **`D40`** (6 thms): D40 (`D-9` | Level-2 Deepening toward `SOLID`: Multi-Agent & Game-Theoretic Training Dynamics): — Exact Potent…
 - **`D41`** (4 thms): D41 (`D-8` | Level-2 Deepening toward `SOLID`: Self-Supervised, Contrastive & Predictive — Representation Dyna…
+- **`D42`** (4 thms): D42 (`D-6` | Level-2 Deepening): Exact Infinite-Width ReLU `TV¹` Representer Theorem, Homogeneous ReLU Noether…
 
 ### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (42 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -377,6 +378,105 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D42` — D42 (`D-6` | Level-2 Deepening): Exact Infinite-Width ReLU `TV¹` Representer Theorem, Homogeneous ReLU Noether Balance & Positive-Cone Coupled Flow, and Single-Frequency `ℤ_p` Grok
+*File*: `TheoryLab/NNSubRiemannian/D42ReLUTV1NoetherAndGrokking.lean` (1165 lines | 4 theorems, 0 lemmas, 14 defs)
+
+```lean
+theorem relu_tv1_exact_representer_theorem {N : ℕ} (hN : 2 ≤ N)
+    (x y : Fin (N + 1) → ℝ) (hx : ∀ i : Fin N, x i.castSucc < x i.succ) :
+    (∀ (m : ℕ) (a w b : Fin m → ℝ) (c d : ℝ),
+      (∀ i : Fin (N + 1), reluNet a w b c d (x i) = y i) →
+      discreteTV1 x y ≤ ∑ k : Fin m, |a k * w k| ∧
+      ∑ k : Fin m, |a k * w k| ≤ (1 / 2 : ℝ) * ∑ k : Fin m, (a k ^ 2 + w k ^ 2) ∧
+      (∑ k : Fin m, |a k * w k| = (1 / 2 : ℝ) * ∑ k : Fin m, (a k ^ 2 + w k ^ 2) ↔
+        ∀ k : Fin m, |a k| = |w k|)) ∧
+    (∃ (a w b : Fin (N - 1) → ℝ) (c d : ℝ),
+      (∀ i : Fin (N + 1), reluNet a w b c d (x i) = y i) ∧
+      (∀ j : Fin (N - 1), |a j| = |w j|) ∧
+      ∑ j : Fin (N - 1), |a j * w j| = discreteTV1 x y ∧
+      (1 / 2 : ℝ) * ∑ j : Fin (N - 1), (a j ^ 2 + w j ^ 2) = discreteTV1 x y)
+
+theorem relu_homogeneous_noether_and_positive_cone_flow :
+    (∀ z : ℝ, z ≠ 0 → HasDerivAt relu (reluDeriv z) z ∧ z * reluDeriv z = relu z) ∧
+    (∀ {m d S : ℕ} (x : Fin S → Fin d → ℝ) (r : ℝ → Fin S → ℝ)
+      (a : Fin m → ℝ → ℝ) (W : Fin m → Fin d → ℝ → ℝ) (t₀ t₁ : ℝ),
+      t₀ ≤ t₁ →
+      (∀ t ∈ Set.Icc t₀ t₁, ∀ (j : Fin m) (s : Fin S), ∑ i : Fin d, W j i t * x s i ≠ 0) →
+      (∀ t ∈ Set.Icc t₀ t₁, ∀ j : Fin m,
+        HasDerivAt (a j) (∑ s : Fin S, r t s * relu (∑ i : Fin d, W j i t * x s i)) t) →
+      (∀ t ∈ Set.Icc t₀ t₁, ∀ (j : Fin m) (i : Fin d),
+        HasDerivAt (W j i) (∑ s : Fin S,
+          r t s * a j t * reluDeriv (∑ i' : Fin d, W j i' t * x s i') * x s i) t) →
+      (∀ t ∈ Set.Icc t₀ t₁, ∀ j : Fin m,
+        HasDerivAt (fun τ => a j τ ^ 2 - ∑ i : Fin d, W j i τ ^ 2) 0 t) ∧
+      (∀ j : Fin m, a j t₁ ^ 2 - ∑ i : Fin d, W j i t₁ ^ 2 =
+        a j t₀ ^ 2 - ∑ i : Fin d, W j i t₀ ^ 2)) ∧
+    (∀ {m d : ℕ} (hd : 0 < d) (c : Fin d → ℝ)
+      (a : Fin m → ℝ → ℝ) (W : Fin m → Fin d → ℝ → ℝ) (t : ℝ),
+      let f : ℝ → Fin d → ℝ := fun τ i => ∑ j : Fin m, a j τ * W j i τ
+      let R : Fin d → ℝ := fun i => c i - f t i
+      (∀ j : Fin m,
+        HasDerivAt (a j) ((∑ i : Fin d, R i * W j i t) / (2 * (d : ℝ))) t) →
+      (∀ (j : Fin m) (i : Fin d),
+        HasDerivAt (W j i) ((a j t * R i) / (2 * (d : ℝ))) t) →
+      (∀ j : Fin m, HasDerivAt (fun τ => a j τ ^ 2 - ∑ i : Fin d, W j i τ ^ 2) 0 t) ∧
+      HasDerivAt (fun τ => (1 / 2 : ℝ) * ∑ i : Fin d, (c i - f τ i) ^ 2)
+        (-(∑ j : Fin m, ((∑ i : Fin d, W j i t * R i) ^ 2 +
+          a j t ^ 2 * ∑ i : Fin d, R i ^ 2)) / (2 * (d : ℝ))) t ∧
+      (-(∑ j : Fin m, ((∑ i : Fin d, W j i t * R i) ^ 2 +
+          a j t ^ 2 * ∑ i : Fin d, R i ^ 2)) / (2 * (d : ℝ)) ≤ 0) ∧
+      (((∃ i : Fin d, R i ≠ 0) ∧ (∃ j : Fin m, a j t ≠ 0)) →
+        -(∑ j : Fin m, ((∑ i : Fin d, W j i t * R i) ^ 2 +
+          a j t ^ 2 * ∑ i : Fin d, R i ^ 2)) / (2 * (d : ℝ)) < 0))
+
+theorem zp_grokking_fourier_vs_memorizer_norm_crossover (p : ℕ) (hp : 5 ≤ p) :
+    (∀ a b c : Fin p,
+      fourierGen p a b c =
+        Real.cos (2 * Real.pi * ((a.val : ℝ) + (b.val : ℝ) - (c.val : ℝ)) / (p : ℝ))) ∧
+    (0 < 1 - Real.cos (2 * Real.pi / (p : ℝ)) ∧
+     ∀ a b c : Fin p,
+       (c.val = (a.val + b.val) % p → fourierGen p a b c = 1) ∧
+       (c.val ≠ (a.val + b.val) % p →
+         fourierGen p a b c ≤ Real.cos (2 * Real.pi / (p : ℝ)) ∧
+         1 - Real.cos (2 * Real.pi / (p : ℝ)) ≤
+           fourierGen p a b ⟨(a.val + b.val) % p, Nat.mod_lt _ (by omega)⟩ - fourierGen p a b c)) ∧
+    fourierGenNormSq p ≤ 13 * (p : ℝ) ∧
+    (∀ (S : Finset (Fin p × Fin p)) (mem : Fin p × Fin p → Fin p → ℝ),
+      (∀ z ∉ S, ∀ c : Fin p, mem z c = 0) →
+      (∀ z ∈ S, 1 ≤ mem z ⟨(z.1.val + z.2.val) % p, Nat.mod_lt _ (by omega)⟩) →
+      (S.card : ℝ) ≤ ∑ z : Fin p × Fin p, ∑ c : Fin p, (mem z c) ^ 2 ∧
+      (∀ z ∉ S, ∀ c : Fin p, mem z c = mem z ⟨(z.1.val + z.2.val) % p, Nat.mod_lt _ (by omega)⟩) ∧
+      (∀ α : ℝ, 0 < α → α * (p : ℝ) ^ 2 ≤ (S.card : ℝ) → 13 / α < (p : ℝ) →
+        fourierGenNormSq p < ∑ z : Fin p × Fin p, ∑ c : Fin p, (mem z c) ^ 2))
+
+theorem relu_tv1_noether_grokking_d42_witness :
+    let x : Fin 4 → ℝ := ![0, 1, 2, 3]
+    let y : Fin 4 → ℝ := ![0, 1, 0, 3]
+    let cP : Fin 2 → ℝ := ![2, 1]
+    let aP : Fin 2 → ℝ → ℝ := ![fun τ => 1 + τ / 4, fun _ => 1]
+    let WP : Fin 2 → Fin 2 → ℝ → ℝ :=
+      ![![fun τ => 1 + τ / 4, fun _ => 0], ![fun τ => τ / 4, fun _ => 1]]
+    (discreteTV1 x y = 6 ∧
+     (∀ (m : ℕ) (a w b : Fin m → ℝ) (c d : ℝ),
+       (∀ i : Fin 4, reluNet a w b c d (x i) = y i) →
+       (6 : ℝ) ≤ (1 / 2 : ℝ) * ∑ k : Fin m, (a k ^ 2 + w k ^ 2)) ∧
+     (∃ (a w b : Fin 2 → ℝ) (c d : ℝ),
+       (∀ i : Fin 4, reluNet a w b c d (x i) = y i) ∧
+       (1 / 2 : ℝ) * ∑ j : Fin 2, (a j ^ 2 + w j ^ 2) = 6)) ∧
+    ((∀ j : Fin 2, HasDerivAt (fun τ => aP j τ ^ 2 - ∑ i : Fin 2, WP j i τ ^ 2) 0 0) ∧
+     HasDerivAt (fun τ => (1 / 2 : ℝ) * ∑ i : Fin 2, (cP i - ∑ j : Fin 2, aP j τ * WP j i τ) ^ 2)
+       (-3 / 4 : ℝ) 0) ∧
+    (fourierGen 5 ⟨2, by norm_num⟩ ⟨4, by norm_num⟩ ⟨1, by norm_num⟩ = 1 ∧
+     fourierGen 5 ⟨2, by norm_num⟩ ⟨4, by norm_num⟩ ⟨3, by norm_num⟩ ≤ Real.cos (2 * Real.pi / 5) ∧
+     Real.cos (2 * Real.pi / 5) < 1) ∧
+    (∀ (S : Finset (Fin 29 × Fin 29)) (mem : Fin 29 × Fin 29 → Fin 29 → ℝ),
+      (∀ z ∉ S, ∀ c : Fin 29, mem z c = 0) →
+      (∀ z ∈ S, 1 ≤ mem z ⟨(z.1.val + z.2.val) % 29, Nat.mod_lt _ (by norm_num)⟩) →
+      421 ≤ S.card →
+      fourierGenNormSq 29 < ∑ z : Fin 29 × Fin 29, ∑ c : Fin 29, (mem z c) ^ 2)
+
+```
 
 ### `A42` — A42 (`A-6` | Level-2 Deepening): Dyck-1 / `a^n b^n` vs. Finite-State Automata, Associative Recall & `IP₂` Lindsey Communication Lower Bound, and Telgarsky ReLU Sawtooth Depth–Width
 *File*: `TheoryLab/NNSubRiemannian/A42DyckAssociativeRecallIP2AndTelgarsky.lean` (1555 lines | 4 theorems, 0 lemmas, 29 defs)
@@ -480,208 +580,5 @@ theorem expressivity_a42_witness :
       ∃ m : ℕ, m ≤ 16 ∧ (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / 16) - sawtooth 4 ((m : ℝ) / 16)|) ∧
     (∀ (K : ℕ), K < 512 → ∀ (a w b : Fin K → ℝ) (c : ℝ),
       ∃ m : ℕ, m ≤ 1024 ∧ (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / 1024) - sawtooth 10 ((m : ℝ) / 1024)|)
-
-```
-
-### `M42` — M42 (`M-8` | Level-2 Deepening toward `✅ SOLID`: Mean-Field / Wasserstein Gradient Flow): — Entropic Optimal Transport & Sinkhorn Duality, 1D Gaussian `W₂` Displacement Convexity &
-*File*: `TheoryLab/NNSubRiemannian/M42EntropicOTJKOLSIAndGronwall.lean` (2057 lines | 4 theorems, 0 lemmas, 26 defs)
-
-```lean
-theorem entropic_ot_sinkhorn_duality_and_limits {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
-    {μ : Fin m → ℝ} {ν : Fin n → ℝ} (hμ : IsPosProb μ) (hν : IsPosProb ν)
-    (C : Fin m → Fin n → ℝ) :
-    (∀ {ε : ℝ} (_ : 0 < ε) (P : Fin m → Fin n → ℝ) (_ : IsCoupling μ ν P)
-        (f : Fin m → ℝ) (g : Fin n → ℝ),
-      otPrimal C ε P - otDual μ ν C ε f g = ε * klGen2D P (gibbsKernel C ε f g) ∧
-      0 ≤ klGen2D P (gibbsKernel C ε f g) ∧
-      (otPrimal C ε P = otDual μ ν C ε f g ↔ P = gibbsKernel C ε f g)) ∧
-    (∀ {ε : ℝ} (_ : 0 < ε) (P : Fin m → Fin n → ℝ) (_ : IsCoupling μ ν P)
-        (f : Fin m → ℝ) (g : Fin n → ℝ),
-      otPrimal C ε P - otDualNorm μ ν C ε f g =
-        ε * M38.klDiv (Function.uncurry P) (Function.uncurry (gibbsNorm C ε f g)) ∧
-      otDualNorm μ ν C ε f g ≤ otPrimal C ε P ∧
-      (otPrimal C ε P = otDualNorm μ ν C ε f g ↔ P = gibbsNorm C ε f g)) ∧
-    (∀ {ε : ℝ} (_ : 0 < ε) (fStar : Fin m → ℝ) (gStar : Fin n → ℝ)
-        (_ : IsCoupling μ ν (gibbsKernel C ε fStar gStar)),
-      otDual μ ν C ε fStar gStar = otPrimal C ε (gibbsKernel C ε fStar gStar) ∧
-      otDualNorm μ ν C ε fStar gStar = otPrimal C ε (gibbsKernel C ε fStar gStar) ∧
-      ∀ P : Fin m → Fin n → ℝ, IsCoupling μ ν P →
-        otPrimal C ε P - otPrimal C ε (gibbsKernel C ε fStar gStar) =
-          ε * M38.klDiv (Function.uncurry P) (Function.uncurry (gibbsKernel C ε fStar gStar)) ∧
-        otPrimal C ε (gibbsKernel C ε fStar gStar) ≤ otPrimal C ε P ∧
-        (otPrimal C ε P = otPrimal C ε (gibbsKernel C ε fStar gStar) ↔
-          P = gibbsKernel C ε fStar gStar)) ∧
-    (∀ {ε : ℝ} (_ : 0 < ε) (f : Fin m → ℝ) (g : Fin n → ℝ),
-      let f' := sinkhornRow μ C ε g
-      let K := gibbsKernel C ε f g
-      let K' := gibbsKernel C ε f' g
-      let r : Fin m → ℝ := fun i => ∑ j : Fin n, K i j
-      let Z := ∑ i : Fin m, r i
-      (∀ i, ∑ j : Fin n, K' i j = μ i) ∧
-      (∑ i : Fin m, ∑ j : Fin n, K' i j = 1) ∧
-      otDual μ ν C ε f' g - otDual μ ν C ε f g = ε * klGen1D μ r ∧
-      0 ≤ klGen1D μ r ∧
-      (otDual μ ν C ε f' g = otDual μ ν C ε f g ↔ ∀ i, r i = μ i) ∧
-      otDualNorm μ ν C ε f' g - otDualNorm μ ν C ε f g =
-        ε * M38.klDiv μ (fun i => r i / Z) ∧
-      0 ≤ M38.klDiv μ (fun i => r i / Z) ∧
-      (∀ P : Fin m → Fin n → ℝ, IsCoupling μ ν P →
-        klGen2D P K - M38.klDiv (Function.uncurry P) (Function.uncurry K') = klGen1D μ r ∧
-        M38.klDiv (Function.uncurry P) (Function.uncurry K') ≤ klGen2D P K)) ∧
-    (∀ {ε : ℝ} (_ : 0 < ε) (f : Fin m → ℝ) (g : Fin n → ℝ),
-      let g' := sinkhornCol ν C ε f
-      let K := gibbsKernel C ε f g
-      let K' := gibbsKernel C ε f g'
-      let c : Fin n → ℝ := fun j => ∑ i : Fin m, K i j
-      let Z := ∑ j : Fin n, c j
-      (∀ j, ∑ i : Fin m, K' i j = ν j) ∧
-      (∑ i : Fin m, ∑ j : Fin n, K' i j = 1) ∧
-      otDual μ ν C ε f g' - otDual μ ν C ε f g = ε * klGen1D ν c ∧
-      0 ≤ klGen1D ν c ∧
-      (otDual μ ν C ε f g' = otDual μ ν C ε f g ↔ ∀ j, c j = ν j) ∧
-      otDualNorm μ ν C ε f g' - otDualNorm μ ν C ε f g =
-        ε * M38.klDiv ν (fun j => c j / Z) ∧
-      0 ≤ M38.klDiv ν (fun j => c j / Z) ∧
-      (∀ P : Fin m → Fin n → ℝ, IsCoupling μ ν P →
-        klGen2D P K - M38.klDiv (Function.uncurry P) (Function.uncurry K') = klGen1D ν c ∧
-        M38.klDiv (Function.uncurry P) (Function.uncurry K') ≤ klGen2D P K)) ∧
-    ((∀ i j, Filter.Tendsto
-        (fun ε : ℝ => gibbsNorm C ε (fun a => ε * Real.log (μ a))
-          (fun b => ε * Real.log (ν b)) i j)
-        Filter.atTop (nhds (prodCoupling μ ν i j))) ∧
-      (∀ (MC : ℝ) (_ : ∀ i j, |C i j| ≤ MC) (P : ℝ → Fin m → Fin n → ℝ)
-          (_ : ∀ ε : ℝ, 0 < ε → IsCoupling μ ν (P ε))
-          (_ : ∀ ε : ℝ, 0 < ε → otPrimal C ε (P ε) ≤ otPrimal C ε (prodCoupling μ ν)),
-        (∀ ε : ℝ, 0 < ε →
-          M38.klDiv (Function.uncurry (P ε)) (Function.uncurry (prodCoupling μ ν)) ≤
-            2 * MC / ε) ∧
-        (∀ ε : ℝ, 0 < ε →
-          ∑ i : Fin m, ∑ j : Fin n, |P ε i j - prodCoupling μ ν i j| ≤
-            2 * Real.sqrt (MC / ε)) ∧
-        (∀ i j, Filter.Tendsto (fun ε : ℝ => P ε i j)
-          Filter.atTop (nhds (prodCoupling μ ν i j)))))
-
-theorem gaussian_w2_displacement_convexity_and_jko :
-    (∀ {k : ℕ} (p z₀ z₁ : Fin k → ℝ) (_ : M38.IsProb p)
-        (_ : ∑ i, p i * z₀ i = 0) (_ : ∑ i, p i * z₁ i = 0)
-        (_ : ∑ i, p i * (z₀ i) ^ 2 = 1) (_ : ∑ i, p i * (z₁ i) ^ 2 = 1)
-        (m₀ σ₀ m₁ σ₁ : ℝ) (_ : 0 < σ₀) (_ : 0 < σ₁),
-      gaussW2Sq m₀ σ₀ m₁ σ₁ ≤
-        ∑ i, p i * ((m₀ + σ₀ * z₀ i) - (m₁ + σ₁ * z₁ i)) ^ 2 ∧
-      (∑ i, p i * ((m₀ + σ₀ * z₀ i) - (m₁ + σ₁ * z₁ i)) ^ 2 = gaussW2Sq m₀ σ₀ m₁ σ₁ ↔
-        ∑ i, p i * (z₀ i - z₁ i) ^ 2 = 0)) ∧
-    (∀ {lam τ m₀ σ₀ m₁ σ₁ t : ℝ} (_ : 0 < lam) (_ : 0 < τ)
-        (_ : 0 < σ₀) (_ : 0 < σ₁) (_ : 0 < t) (_ : t < 1),
-      let mt := fun u => (1 - u) * m₀ + u * m₁
-      let σt := fun u => (1 - u) * σ₀ + u * σ₁
-      let g := fun u => gaussFreeEnergy lam τ (mt u) (σt u)
-      let g' := fun u => lam * (mt u * (m₁ - m₀) + σt u * (σ₁ - σ₀)) - τ * (σ₁ - σ₀) / σt u
-      0 < σt t ∧
-      g t ≤ (1 - t) * g 0 + t * g 1 - (lam / 2) * t * (1 - t) * gaussW2Sq m₀ σ₀ m₁ σ₁ ∧
-      ((m₀, σ₀) ≠ (m₁, σ₁) →
-        g t < (1 - t) * g 0 + t * g 1 - (lam / 2) * t * (1 - t) * gaussW2Sq m₀ σ₀ m₁ σ₁ ∨
-          (σ₀ = σ₁ ∧ m₀ ≠ m₁)) ∧
-      HasDerivAt g (g' t) t ∧
-      HasDerivAt g' (lam * gaussW2Sq m₀ σ₀ m₁ σ₁ + τ * (σ₁ - σ₀) ^ 2 / (σt t) ^ 2) t) ∧
-    (∀ {lam τ η m σ : ℝ} (_ : 0 < lam) (_ : 0 < τ) (_ : 0 < η) (_ : 0 < σ),
-      let m' := jkoMean lam η m
-      let σ' := jkoStd lam τ η σ
-      0 < σ' ∧
-      (1 + η * lam) * σ' ^ 2 - σ * σ' - η * τ = 0 ∧
-      (∀ m'' σ'' : ℝ, 0 < σ'' →
-        ((1 + η * lam) / (2 * η)) * gaussW2Sq m' σ' m'' σ'' ≤
-          jkoObj lam τ η m σ m'' σ'' - jkoObj lam τ η m σ m' σ' ∧
-        (jkoObj lam τ η m σ m'' σ'' = jkoObj lam τ η m σ m' σ' ↔ m'' = m' ∧ σ'' = σ')) ∧
-      gaussFreeEnergy lam τ m' σ' + (1 / (2 * η) + lam / 2) * gaussW2Sq m σ m' σ' ≤
-        gaussFreeEnergy lam τ m σ) ∧
-    (∀ {lam τ η : ℝ} (_ : 0 < lam) (_ : 0 < τ) (_ : 0 < η),
-      let σs := Real.sqrt (τ / lam)
-      (0 < σs) ∧
-      (∀ m σ : ℝ, 0 < σ →
-        (jkoStep lam τ η (m, σ) = (m, σ) ↔ m = 0 ∧ σ = σs)) ∧
-      (∀ m σ : ℝ, 0 < σ →
-        (lam / 2) * gaussW2Sq 0 σs m σ ≤
-          gaussFreeEnergy lam τ m σ - gaussFreeEnergy lam τ 0 σs) ∧
-      (∀ m σ : ℝ, 0 < σ →
-        let p' := jkoStep lam τ η (m, σ)
-        (1 + η * lam + η * lam * σs / p'.2) * (p'.2 - σs) = σ - σs ∧
-        gaussW2Sq p'.1 p'.2 0 σs ≤ gaussW2Sq m σ 0 σs / (1 + η * lam) ^ 2 ∧
-        (σ ≠ σs → gaussW2Sq p'.1 p'.2 0 σs < gaussW2Sq m σ 0 σs / (1 + η * lam) ^ 2)) ∧
-      (∀ (k : ℕ) (m σ : ℝ), 0 < σ →
-        let pk := (jkoStep lam τ η)^[k] (m, σ)
-        0 < pk.2 ∧
-        gaussW2Sq pk.1 pk.2 0 σs ≤ gaussW2Sq m σ 0 σs / (1 + η * lam) ^ (2 * k)))
-
-theorem lsi_kl_decay_and_mckean_vlasov_gronwall :
-    (∀ {lam τ m σ : ℝ} (_ : 0 < lam) (_ : 0 < τ) (_ : 0 < σ),
-      let σs := Real.sqrt (τ / lam)
-      τ * gaussKL m σ σs = gaussFreeEnergy lam τ m σ - gaussFreeEnergy lam τ 0 σs ∧
-      0 ≤ gaussKL m σ σs ∧
-      (gaussKL m σ σs = 0 ↔ m = 0 ∧ σ = σs) ∧
-      2 * (1 / σs ^ 2) * gaussKL m σ σs ≤ gaussFisher m σ σs ∧
-      (2 * (1 / σs ^ 2) * gaussKL m σ σs = gaussFisher m σ σs ↔ σ = σs) ∧
-      gaussW2Sq m σ 0 σs / 2 ≤ σs ^ 2 * gaussKL m σ σs ∧
-      (gaussW2Sq m σ 0 σs / 2 = σs ^ 2 * gaussKL m σ σs ↔ σ = σs)) ∧
-    (∀ (kl fish : ℝ → ℝ) {α T : ℝ} (_ : 0 ≤ T)
-        (_ : ∀ u ∈ Set.Icc 0 T, HasDerivAt kl (-fish u) u ∧ 2 * α * kl u ≤ fish u),
-      kl T ≤ Real.exp (-2 * α * T) * kl 0) ∧
-    (∀ {lam τ m₀ σ₀ T : ℝ} (_ : 0 < lam) (_ : 0 < τ) (_ : 0 < σ₀) (_ : 0 ≤ T),
-      let σs := Real.sqrt (τ / lam)
-      0 < ouStd lam σ₀ σs T ∧
-      HasDerivAt (fun u => gaussKL (ouMean lam m₀ u) (ouStd lam σ₀ σs u) σs)
-        (-τ * gaussFisher (ouMean lam m₀ T) (ouStd lam σ₀ σs T) σs) T ∧
-      gaussKL (ouMean lam m₀ T) (ouStd lam σ₀ σs T) σs ≤
-        Real.exp (-2 * lam * T) * gaussKL m₀ σ₀ σs ∧
-      gaussW2Sq (ouMean lam m₀ T) (ouStd lam σ₀ σs T) 0 σs / 2 ≤
-        σs ^ 2 * Real.exp (-2 * lam * T) * gaussKL m₀ σ₀ σs) ∧
-    (∀ {α s : ℝ} (_ : 0 < α) (_ : |s| < 1),
-      0 ≤ binKL s ∧
-      (binKL s = 0 ↔ s = 0) ∧
-      binDirichlet α s - 2 * α * binKL s = -α * Real.log (1 - s ^ 2) ∧
-      2 * α * binKL s ≤ binDirichlet α s ∧
-      (∀ {T : ℝ}, 0 ≤ T →
-        binKL (s * Real.exp (-2 * α * T)) ≤ Real.exp (-2 * α * T) * binKL s)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ} (_ : 0 < m)
-        (b : E → E) (K : E → E → E) {κb L₁ L₂ δ T : ℝ}
-        (_ : 0 ≤ L₁) (_ : 0 ≤ L₂) (_ : 0 ≤ δ) (_ : 0 ≤ T)
-        (_ : ∀ u v : E, inner ℝ (u - v) (b u - b v) ≤ κb * ‖u - v‖ ^ 2)
-        (_ : ∀ u₁ u₂ v₁ v₂ : E, ‖K u₁ u₂ - K v₁ v₂‖ ≤ L₁ * ‖u₁ - v₁‖ + L₂ * ‖u₂ - v₂‖)
-        (x y r : ℝ → Fin m → E)
-        (_ : ∀ t ∈ Set.Icc 0 T, ∀ i : Fin m,
-          HasDerivAt (fun u => x u i)
-            (b (x t i) + ((m : ℝ)⁻¹ • ∑ j : Fin m, K (x t i) (x t j)) + r t i) t)
-        (_ : ∀ t ∈ Set.Icc 0 T, ∀ i : Fin m,
-          HasDerivAt (fun u => y u i)
-            (b (y t i) + (m : ℝ)⁻¹ • ∑ j : Fin m, K (y t i) (y t j)) t)
-        (_ : ∀ t ∈ Set.Icc 0 T, ∀ i : Fin m, ‖r t i‖ ≤ δ),
-      let G₀ := 2 * (κb + L₁ + L₂)
-      (δ = 0 → particleMSE (x T) (y T) ≤ Real.exp (G₀ * T) * particleMSE (x 0) (y 0)) ∧
-      (∀ μ : ℝ, 0 < μ → G₀ + μ ≠ 0 →
-        particleMSE (x T) (y T) ≤
-          Real.exp ((G₀ + μ) * T) * particleMSE (x 0) (y 0) +
-            (δ ^ 2 / (μ * (G₀ + μ))) * (Real.exp ((G₀ + μ) * T) - 1)) ∧
-      (∀ c μ : ℝ, 0 < c → 0 < μ → G₀ + μ = -2 * c →
-        particleMSE (x T) (y T) ≤
-          Real.exp (-2 * c * T) * particleMSE (x 0) (y 0) + δ ^ 2 / (2 * c * μ)))
-
-theorem ot_jko_lsi_m42_witness :
-    (let μ : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-     let ν : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-     let C : Fin 2 → Fin 2 → ℝ := ![![0, 1], ![1, 0]]
-     let f : Fin 2 → ℝ := ![1, 0]
-     let g : Fin 2 → ℝ := ![0, 0]
-     let f' := sinkhornRow μ C 1 g
-     (∀ i, ∑ j : Fin 2, gibbsKernel C 1 f' g i j = μ i) ∧
-     otDual μ ν C 1 f g < otDual μ ν C 1 f' g) ∧
-    (let p' := jkoStep 1 1 1 (2, 2)
-     p'.1 = 1 ∧ 1 < p'.2 ∧ p'.2 < 2 ∧ gaussW2Sq p'.1 p'.2 0 1 < gaussW2Sq 2 2 0 1 / 4) ∧
-    (0 < gaussKL 1 2 1 ∧
-     gaussKL (ouMean 1 1 1) (ouStd 1 2 1 1) 1 ≤ Real.exp (-2) * gaussKL 1 2 1 ∧
-     0 < binKL (1 / 2) ∧
-     binKL ((1 / 2) * Real.exp (-2)) ≤ Real.exp (-2) * binKL (1 / 2)) ∧
-    (let x : ℝ → Fin 2 → ℝ := fun t i =>
-       if i = 0 then Real.exp (-(5 / 2 : ℝ) * t) else -Real.exp (-(5 / 2 : ℝ) * t)
-     let y : ℝ → Fin 2 → ℝ := fun _ _ => 0
-     particleMSE (x 1) (y 1) ≤ Real.exp (-2) * particleMSE (x 0) (y 0))
 
 ```

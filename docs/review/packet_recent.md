@@ -20,14 +20,115 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `501f8e3`, committed `2026-12-27 18:25:16 +0000`)
-- **Generated**: `2026-12-27 18:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 200 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `200` Lean files (`136,367` lines), **`1312`** public `theorem` declarations, **`452`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=42 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b8ad918`, committed `2026-12-27 18:45:23 +0000`)
+- **Generated**: `2026-12-27 18:49 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 201 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `201` Lean files (`137,532` lines), **`1316`** public `theorem` declarations, **`452`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=42 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D42` — D42 (`D-6` | Level-2 Deepening): Exact Infinite-Width ReLU `TV¹` Representer Theorem, Homogeneous ReLU Noether Balance & Positive-Cone Coupled Flow, and Single-Frequency `ℤ_p` Grok
+*File*: `TheoryLab/NNSubRiemannian/D42ReLUTV1NoetherAndGrokking.lean` (1165 lines | 4 theorems, 0 lemmas, 14 defs)
+
+**Definitions**: `relu`, `reluDeriv`, `secSlope`, `discreteTV1`, `reluNet`, `zpAngle`, `genUC`, `genVC`, `genWC`, `genUS`, `genVS`, `genWS`, `fourierGen`, `fourierGenNormSq`
+
+```lean
+theorem relu_tv1_exact_representer_theorem {N : ℕ} (hN : 2 ≤ N)
+    (x y : Fin (N + 1) → ℝ) (hx : ∀ i : Fin N, x i.castSucc < x i.succ) :
+    (∀ (m : ℕ) (a w b : Fin m → ℝ) (c d : ℝ),
+      (∀ i : Fin (N + 1), reluNet a w b c d (x i) = y i) →
+      discreteTV1 x y ≤ ∑ k : Fin m, |a k * w k| ∧
+      ∑ k : Fin m, |a k * w k| ≤ (1 / 2 : ℝ) * ∑ k : Fin m, (a k ^ 2 + w k ^ 2) ∧
+      (∑ k : Fin m, |a k * w k| = (1 / 2 : ℝ) * ∑ k : Fin m, (a k ^ 2 + w k ^ 2) ↔
+        ∀ k : Fin m, |a k| = |w k|)) ∧
+    (∃ (a w b : Fin (N - 1) → ℝ) (c d : ℝ),
+      (∀ i : Fin (N + 1), reluNet a w b c d (x i) = y i) ∧
+      (∀ j : Fin (N - 1), |a j| = |w j|) ∧
+      ∑ j : Fin (N - 1), |a j * w j| = discreteTV1 x y ∧
+      (1 / 2 : ℝ) * ∑ j : Fin (N - 1), (a j ^ 2 + w j ^ 2) = discreteTV1 x y)
+
+theorem relu_homogeneous_noether_and_positive_cone_flow :
+    (∀ z : ℝ, z ≠ 0 → HasDerivAt relu (reluDeriv z) z ∧ z * reluDeriv z = relu z) ∧
+    (∀ {m d S : ℕ} (x : Fin S → Fin d → ℝ) (r : ℝ → Fin S → ℝ)
+      (a : Fin m → ℝ → ℝ) (W : Fin m → Fin d → ℝ → ℝ) (t₀ t₁ : ℝ),
+      t₀ ≤ t₁ →
+      (∀ t ∈ Set.Icc t₀ t₁, ∀ (j : Fin m) (s : Fin S), ∑ i : Fin d, W j i t * x s i ≠ 0) →
+      (∀ t ∈ Set.Icc t₀ t₁, ∀ j : Fin m,
+        HasDerivAt (a j) (∑ s : Fin S, r t s * relu (∑ i : Fin d, W j i t * x s i)) t) →
+      (∀ t ∈ Set.Icc t₀ t₁, ∀ (j : Fin m) (i : Fin d),
+        HasDerivAt (W j i) (∑ s : Fin S,
+          r t s * a j t * reluDeriv (∑ i' : Fin d, W j i' t * x s i') * x s i) t) →
+      (∀ t ∈ Set.Icc t₀ t₁, ∀ j : Fin m,
+        HasDerivAt (fun τ => a j τ ^ 2 - ∑ i : Fin d, W j i τ ^ 2) 0 t) ∧
+      (∀ j : Fin m, a j t₁ ^ 2 - ∑ i : Fin d, W j i t₁ ^ 2 =
+        a j t₀ ^ 2 - ∑ i : Fin d, W j i t₀ ^ 2)) ∧
+    (∀ {m d : ℕ} (hd : 0 < d) (c : Fin d → ℝ)
+      (a : Fin m → ℝ → ℝ) (W : Fin m → Fin d → ℝ → ℝ) (t : ℝ),
+      let f : ℝ → Fin d → ℝ := fun τ i => ∑ j : Fin m, a j τ * W j i τ
+      let R : Fin d → ℝ := fun i => c i - f t i
+      (∀ j : Fin m,
+        HasDerivAt (a j) ((∑ i : Fin d, R i * W j i t) / (2 * (d : ℝ))) t) →
+      (∀ (j : Fin m) (i : Fin d),
+        HasDerivAt (W j i) ((a j t * R i) / (2 * (d : ℝ))) t) →
+      (∀ j : Fin m, HasDerivAt (fun τ => a j τ ^ 2 - ∑ i : Fin d, W j i τ ^ 2) 0 t) ∧
+      HasDerivAt (fun τ => (1 / 2 : ℝ) * ∑ i : Fin d, (c i - f τ i) ^ 2)
+        (-(∑ j : Fin m, ((∑ i : Fin d, W j i t * R i) ^ 2 +
+          a j t ^ 2 * ∑ i : Fin d, R i ^ 2)) / (2 * (d : ℝ))) t ∧
+      (-(∑ j : Fin m, ((∑ i : Fin d, W j i t * R i) ^ 2 +
+          a j t ^ 2 * ∑ i : Fin d, R i ^ 2)) / (2 * (d : ℝ)) ≤ 0) ∧
+      (((∃ i : Fin d, R i ≠ 0) ∧ (∃ j : Fin m, a j t ≠ 0)) →
+        -(∑ j : Fin m, ((∑ i : Fin d, W j i t * R i) ^ 2 +
+          a j t ^ 2 * ∑ i : Fin d, R i ^ 2)) / (2 * (d : ℝ)) < 0))
+
+theorem zp_grokking_fourier_vs_memorizer_norm_crossover (p : ℕ) (hp : 5 ≤ p) :
+    (∀ a b c : Fin p,
+      fourierGen p a b c =
+        Real.cos (2 * Real.pi * ((a.val : ℝ) + (b.val : ℝ) - (c.val : ℝ)) / (p : ℝ))) ∧
+    (0 < 1 - Real.cos (2 * Real.pi / (p : ℝ)) ∧
+     ∀ a b c : Fin p,
+       (c.val = (a.val + b.val) % p → fourierGen p a b c = 1) ∧
+       (c.val ≠ (a.val + b.val) % p →
+         fourierGen p a b c ≤ Real.cos (2 * Real.pi / (p : ℝ)) ∧
+         1 - Real.cos (2 * Real.pi / (p : ℝ)) ≤
+           fourierGen p a b ⟨(a.val + b.val) % p, Nat.mod_lt _ (by omega)⟩ - fourierGen p a b c)) ∧
+    fourierGenNormSq p ≤ 13 * (p : ℝ) ∧
+    (∀ (S : Finset (Fin p × Fin p)) (mem : Fin p × Fin p → Fin p → ℝ),
+      (∀ z ∉ S, ∀ c : Fin p, mem z c = 0) →
+      (∀ z ∈ S, 1 ≤ mem z ⟨(z.1.val + z.2.val) % p, Nat.mod_lt _ (by omega)⟩) →
+      (S.card : ℝ) ≤ ∑ z : Fin p × Fin p, ∑ c : Fin p, (mem z c) ^ 2 ∧
+      (∀ z ∉ S, ∀ c : Fin p, mem z c = mem z ⟨(z.1.val + z.2.val) % p, Nat.mod_lt _ (by omega)⟩) ∧
+      (∀ α : ℝ, 0 < α → α * (p : ℝ) ^ 2 ≤ (S.card : ℝ) → 13 / α < (p : ℝ) →
+        fourierGenNormSq p < ∑ z : Fin p × Fin p, ∑ c : Fin p, (mem z c) ^ 2))
+
+theorem relu_tv1_noether_grokking_d42_witness :
+    let x : Fin 4 → ℝ := ![0, 1, 2, 3]
+    let y : Fin 4 → ℝ := ![0, 1, 0, 3]
+    let cP : Fin 2 → ℝ := ![2, 1]
+    let aP : Fin 2 → ℝ → ℝ := ![fun τ => 1 + τ / 4, fun _ => 1]
+    let WP : Fin 2 → Fin 2 → ℝ → ℝ :=
+      ![![fun τ => 1 + τ / 4, fun _ => 0], ![fun τ => τ / 4, fun _ => 1]]
+    (discreteTV1 x y = 6 ∧
+     (∀ (m : ℕ) (a w b : Fin m → ℝ) (c d : ℝ),
+       (∀ i : Fin 4, reluNet a w b c d (x i) = y i) →
+       (6 : ℝ) ≤ (1 / 2 : ℝ) * ∑ k : Fin m, (a k ^ 2 + w k ^ 2)) ∧
+     (∃ (a w b : Fin 2 → ℝ) (c d : ℝ),
+       (∀ i : Fin 4, reluNet a w b c d (x i) = y i) ∧
+       (1 / 2 : ℝ) * ∑ j : Fin 2, (a j ^ 2 + w j ^ 2) = 6)) ∧
+    ((∀ j : Fin 2, HasDerivAt (fun τ => aP j τ ^ 2 - ∑ i : Fin 2, WP j i τ ^ 2) 0 0) ∧
+     HasDerivAt (fun τ => (1 / 2 : ℝ) * ∑ i : Fin 2, (cP i - ∑ j : Fin 2, aP j τ * WP j i τ) ^ 2)
+       (-3 / 4 : ℝ) 0) ∧
+    (fourierGen 5 ⟨2, by norm_num⟩ ⟨4, by norm_num⟩ ⟨1, by norm_num⟩ = 1 ∧
+     fourierGen 5 ⟨2, by norm_num⟩ ⟨4, by norm_num⟩ ⟨3, by norm_num⟩ ≤ Real.cos (2 * Real.pi / 5) ∧
+     Real.cos (2 * Real.pi / 5) < 1) ∧
+    (∀ (S : Finset (Fin 29 × Fin 29)) (mem : Fin 29 × Fin 29 → Fin 29 → ℝ),
+      (∀ z ∉ S, ∀ c : Fin 29, mem z c = 0) →
+      (∀ z ∈ S, 1 ≤ mem z ⟨(z.1.val + z.2.val) % 29, Nat.mod_lt _ (by norm_num)⟩) →
+      421 ≤ S.card →
+      fourierGenNormSq 29 < ∑ z : Fin 29 × Fin 29, ∑ c : Fin 29, (mem z c) ^ 2)
+
+```
 
 ### `A42` — A42 (`A-6` | Level-2 Deepening): Dyck-1 / `a^n b^n` vs. Finite-State Automata, Associative Recall & `IP₂` Lindsey Communication Lower Bound, and Telgarsky ReLU Sawtooth Depth–Width
 *File*: `TheoryLab/NNSubRiemannian/A42DyckAssociativeRecallIP2AndTelgarsky.lean` (1555 lines | 4 theorems, 0 lemmas, 29 defs)
@@ -693,147 +794,5 @@ theorem equivariant_appnp_wl2_clip_a41_witness :
      Matrix.trace ((Matrix.diagonal (![1, -1] : Fin 2 → ℝ))ᵀ * A) = 0 ∧
      (∀ Q : Matrix (Fin 2) (Fin 2) ℝ, Qᵀ * Q = 1 →
        Matrix.trace (Qᵀ * A) ≤ 4 ∧ (Matrix.trace (Qᵀ * A) = 4 ↔ Q = J2)))
-
-```
-
-### `M41` — M41 (`M-7` | Level-2 Deepening toward `SOLID`: Information Theory, Compression & Rate-Distortion): — Blahut–Arimoto Global `O(1/T)` Convergence (Csiszár–Tusnády 1984), — Finite Kra
-*File*: `TheoryLab/NNSubRiemannian/M41BlahutArimotoKraftAndLloydMax.lean` (1707 lines | 6 theorems, 0 lemmas, 16 defs)
-
-**Definitions**: `IsSimplex`, `IsPosSimplex`, `klTerm`, `klDiv`, `baZ`, `baQStep`, `baMarg`, `baqStep`, `baSeq`, `baFreeEnergy`, `IsPrefixFree`, `IsUniquelyDecodable`, `shannonH2`, `quantMSE`, `clusterWt`, `clusterCentroid`
-
-```lean
-theorem blahut_arimoto_alternating_min_and_convergence {m n : ℕ}
-    (hn : 0 < n) {p : Fin m → ℝ} (hp : IsSimplex p)
-    (d : Fin m → Fin n → ℝ) (β : ℝ)
-    {q₀ : Fin n → ℝ} (hq₀ : IsPosSimplex q₀) :
-    let qSeq := baSeq p d β q₀
-    let QSeq := fun t => baQStep d β (qSeq t)
-    let FSeq := fun t => baFreeEnergy p d β (QSeq t) (qSeq (t + 1))
-    (∀ t, IsPosSimplex (qSeq t) ∧ ∀ x, IsPosSimplex (QSeq t x)) ∧
-    (∀ t Q, (∀ x, IsSimplex (Q x)) →
-      baFreeEnergy p d β Q (qSeq t) - baFreeEnergy p d β (QSeq t) (qSeq t) =
-        ∑ x : Fin m, p x * klDiv (Q x) (QSeq t x) ∧
-      0 ≤ ∑ x : Fin m, p x * klDiv (Q x) (QSeq t x)) ∧
-    (∀ t q, IsPosSimplex q →
-      baFreeEnergy p d β (QSeq t) q - FSeq t = klDiv (qSeq (t + 1)) q ∧
-      0 ≤ klDiv (qSeq (t + 1)) q ∧
-      (klDiv (qSeq (t + 1)) q = 0 ↔ q = qSeq (t + 1))) ∧
-    (∀ t,
-      FSeq t - FSeq (t + 1) =
-        ∑ x : Fin m, p x * klDiv (QSeq t x) (QSeq (t + 1) x) +
-        klDiv (qSeq (t + 2)) (qSeq (t + 1)) ∧
-      FSeq (t + 1) ≤ FSeq t) ∧
-    (∀ QStar qStar, (∀ x, IsSimplex (QStar x)) → qStar = baMarg p QStar →
-      ∀ t, FSeq t - baFreeEnergy p d β QStar qStar ≤
-        klDiv qStar (qSeq t) - klDiv qStar (qSeq (t + 1))) ∧
-    (∀ QStar qStar, (∀ x, IsSimplex (QStar x)) → qStar = baMarg p QStar →
-      ∀ T : ℕ, 1 ≤ T →
-        FSeq (T - 1) - baFreeEnergy p d β QStar qStar ≤ klDiv qStar q₀ / (T : ℝ) ∧
-        ((∀ y, q₀ y = (n : ℝ)⁻¹) →
-          FSeq (T - 1) - baFreeEnergy p d β QStar qStar ≤ Real.log (n : ℝ) / (T : ℝ))) ∧
-    (∀ QStar qStar, (∀ x, IsSimplex (QStar x)) → qStar = baMarg p QStar →
-      (∀ t, baFreeEnergy p d β QStar qStar ≤ FSeq t) →
-      ∀ t, klDiv qStar (qSeq (t + 1)) ≤ klDiv qStar (qSeq t))
-
-theorem kraft_shannon_source_coding_optimality {n : ℕ} :
-    (∀ c : Fin n → List Bool, IsPrefixFree c →
-      ∑ i : Fin n, (2 : ℝ)⁻¹ ^ (c i).length ≤ 1) ∧
-    (∀ c : Fin n → List Bool, IsUniquelyDecodable c →
-      ∑ i : Fin n, (2 : ℝ)⁻¹ ^ (c i).length ≤ 1) ∧
-    (∀ p ℓ : Fin n → ℝ, IsSimplex p →
-      ∑ i : Fin n, (2 : ℝ) ^ (-ℓ i) ≤ 1 →
-      shannonH2 p ≤ ∑ i : Fin n, p i * ℓ i ∧
-      (∑ i : Fin n, p i * ℓ i = shannonH2 p ↔
-        ∑ i : Fin n, (2 : ℝ) ^ (-ℓ i) = 1 ∧ ∀ i, p i = (2 : ℝ) ^ (-ℓ i))) ∧
-    (∀ p : Fin n → ℝ, IsPosSimplex p →
-      let ℓ : Fin n → ℕ := fun i => Nat.ceil (-Real.log (p i) / Real.log 2)
-      ∑ i : Fin n, (2 : ℝ)⁻¹ ^ ℓ i ≤ 1 ∧
-      ∑ i : Fin n, p i * (ℓ i : ℝ) < shannonH2 p + 1)
-
-theorem voronoi_midpoint_iff {c₀ c₁ x : ℝ} (hc : c₀ < c₁) :
-    ((x - c₀) ^ 2 ≤ (x - c₁) ^ 2 ↔ x ≤ (c₀ + c₁) / 2) ∧
-    ((x - c₀) ^ 2 = (x - c₁) ^ 2 ↔ x = (c₀ + c₁) / 2) ∧
-    ((x - c₀) ^ 2 < (x - c₁) ^ 2 ↔ x < (c₀ + c₁) / 2)
-
-theorem centroid_pythagorean_inner {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {m : ℕ} (w : Fin m → ℝ) (x : Fin m → E)
-    (hW : 0 < ∑ i : Fin m, w i) (c : E) :
-    let W := ∑ i : Fin m, w i
-    let μ := W⁻¹ • ∑ i : Fin m, w i • x i
-    (∑ i : Fin m, w i * ‖x i - c‖ ^ 2 =
-      ∑ i : Fin m, w i * ‖x i - μ‖ ^ 2 + W * ‖μ - c‖ ^ 2) ∧
-    (∑ i : Fin m, w i * ‖x i - μ‖ ^ 2 ≤ ∑ i : Fin m, w i * ‖x i - c‖ ^ 2) ∧
-    (∑ i : Fin m, w i * ‖x i - c‖ ^ 2 = ∑ i : Fin m, w i * ‖x i - μ‖ ^ 2 ↔ c = μ)
-
-theorem lloyd_max_optimal_quantization :
-    (∀ {m K : ℕ} (w x : Fin m → ℝ) (_hw : ∀ i, 0 ≤ w i)
-      (a a' : Fin m → Fin K) (c : Fin K → ℝ),
-      (∀ i k, (x i - c (a' i)) ^ 2 ≤ (x i - c k) ^ 2) →
-      let c' := clusterCentroid w x a' c
-      quantMSE w x a' c ≤ quantMSE w x a c ∧
-      quantMSE w x a' c' + ∑ k : Fin K, clusterWt w a' k * (c' k - c k) ^ 2 =
-        quantMSE w x a' c ∧
-      quantMSE w x a' c' ≤ quantMSE w x a c ∧
-      ((∃ k : Fin K, 0 < clusterWt w a' k ∧ c' k ≠ c k) →
-        quantMSE w x a' c' < quantMSE w x a c)) ∧
-    (∀ {m K : ℕ} (w x : Fin m → ℝ) (_hw : ∀ i, 0 ≤ w i)
-      (a : ℕ → Fin m → Fin K) (c : ℕ → Fin K → ℝ),
-      (∀ t i k, (x i - c t (a (t + 1) i)) ^ 2 ≤ (x i - c t k) ^ 2) →
-      (∀ t, c (t + 1) = clusterCentroid w x (a (t + 1)) (c t)) →
-      ∀ t, 0 ≤ quantMSE w x (a t) (c t) ∧
-        quantMSE w x (a (t + 1)) (c (t + 1)) ≤ quantMSE w x (a t) (c t)) ∧
-    (∀ u Δ c : ℝ, 0 < Δ →
-      let mid := u + Δ / 2
-      (∫ t in u..(u + Δ), (t - c) ^ 2 = Δ ^ 3 / 12 + Δ * (c - mid) ^ 2) ∧
-      (Δ⁻¹ * ∫ t in u..(u + Δ), (t - mid) ^ 2 = Δ ^ 2 / 12)) ∧
-    (∀ (a b : ℝ) (K : ℕ), a < b → 1 ≤ K →
-      let Δ := (b - a) / (K : ℝ)
-      (∑ k : Fin K,
-        ∫ t in (a + (k.val : ℝ) * Δ)..(a + ((k.val : ℝ) + 1) * Δ),
-          (t - (a + ((k.val : ℝ) + 1 / 2) * Δ)) ^ 2 = (b - a) * Δ ^ 2 / 12) ∧
-      ((b - a)⁻¹ * ∑ k : Fin K,
-        ∫ t in (a + (k.val : ℝ) * Δ)..(a + ((k.val : ℝ) + 1) * Δ),
-          (t - (a + ((k.val : ℝ) + 1 / 2) * Δ)) ^ 2 = Δ ^ 2 / 12) ∧
-      (Δ ^ 2 / 12 = (b - a) ^ 2 / (12 * (K : ℝ) ^ 2)))
-
-theorem blahut_kraft_lloyd_m41_witness :
-    (∀ β : ℝ, 0 < β →
-      let p : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-      let d : Fin 2 → Fin 2 → ℝ := fun x y => if x = y then 0 else 1
-      let qStar : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-      let QStar : Fin 2 → Fin 2 → ℝ := fun x y =>
-        (if x = y then 1 else Real.exp (-β)) / (1 + Real.exp (-β))
-      let fStar : ℝ := -Real.log ((1 + Real.exp (-β)) / 2)
-      let q₀ : Fin 2 → ℝ := ![3 / 4, 1 / 4]
-      let qSeq := baSeq p d β q₀
-      let FSeq := fun t => baFreeEnergy p d β (baQStep d β (qSeq t)) (qSeq (t + 1))
-      baFreeEnergy p d β QStar qStar = fStar ∧
-      (∀ Q, (∀ x, IsSimplex (Q x)) → fStar ≤ baFreeEnergy p d β Q (baMarg p Q)) ∧
-      qSeq 1 0 < 3 / 4 ∧
-      FSeq 1 < FSeq 0 ∧
-      (∀ T : ℕ, 1 ≤ T → FSeq (T - 1) - fStar ≤ Real.log 2 / (T : ℝ))) ∧
-    (let c : Fin 3 → List Bool := ![[false], [true, false], [true, true]]
-     let p : Fin 3 → ℝ := ![1 / 2, 1 / 4, 1 / 4]
-     IsPrefixFree c ∧
-     ∑ i : Fin 3, (2 : ℝ)⁻¹ ^ (c i).length = 1 ∧
-     shannonH2 p = 3 / 2 ∧
-     ∑ i : Fin 3, p i * ((c i).length : ℝ) = 3 / 2) ∧
-    (((1 - 0 : ℝ)⁻¹ * ∑ k : Fin 4,
-        ∫ t in ((k.val : ℝ) * (1 / 4))..(((k.val : ℝ) + 1) * (1 / 4)),
-          (t - ((k.val : ℝ) + 1 / 2) * (1 / 4)) ^ 2 = 1 / 192) ∧
-     (∫ t in (0 : ℝ)..(1 / 4), (t - 1 / 8) ^ 2 = 1 / 768) ∧
-     ((1 / 4 : ℝ)⁻¹ * ∫ t in (0 : ℝ)..(1 / 4), (t - 1 / 8) ^ 2 = 1 / 192) ∧
-     ((1 / 4 : ℝ)⁻¹ * ∑ k : Fin 2,
-        ∫ t in ((k.val : ℝ) * (1 / 8))..(((k.val : ℝ) + 1) * (1 / 8)),
-          (t - ((k.val : ℝ) + 1 / 2) * (1 / 8)) ^ 2 = 1 / 768)) ∧
-    (let w : Fin 4 → ℝ := ![1, 1, 1, 1]
-     let x : Fin 4 → ℝ := ![0, 2, 10, 12]
-     let a₀ : Fin 4 → Fin 2 := ![0, 0, 0, 0]
-     let a₁ : Fin 4 → Fin 2 := ![0, 0, 1, 1]
-     let c₀ : Fin 2 → ℝ := ![0, 4]
-     let c₁ := clusterCentroid w x a₁ c₀
-     c₁ 0 = 1 ∧ c₁ 1 = 11 ∧
-     quantMSE w x a₁ c₀ = 104 ∧ quantMSE w x a₁ c₁ = 4 ∧
-     quantMSE w x a₁ c₁ < quantMSE w x a₀ c₀)
 
 ```

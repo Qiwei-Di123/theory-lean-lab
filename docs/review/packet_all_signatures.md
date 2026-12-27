@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `501f8e3`, committed `2026-12-27 18:25:16 +0000`)
-- **Generated**: `2026-12-27 18:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 200 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `200` Lean files (`136,367` lines), **`1312`** public `theorem` declarations, **`452`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=42 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b8ad918`, committed `2026-12-27 18:45:23 +0000`)
+- **Generated**: `2026-12-27 18:49 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 201 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `201` Lean files (`137,532` lines), **`1316`** public `theorem` declarations, **`452`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=42 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=2
 
 ---
-## All 200 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 201 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -11815,7 +11815,7 @@ theorem kfac_newton_soap_o42_witness :
 
 ```
 
-## === Pillar `D` (41 modules) ===
+## === Pillar `D` (42 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -15436,6 +15436,105 @@ theorem ssl_barlow_jepa_infonce_d41_witness :
     (D36.uniformity tetra4 1 < D36.uniformity square4 1 ∧
       infoNCE tetra4 tetra4 1 < infoNCE square4 square4 1 ∧
       meanPairCos square4 = meanPairCos tetra4)
+
+```
+
+### `D42` — D42 (`D-6` | Level-2 Deepening): Exact Infinite-Width ReLU `TV¹` Representer Theorem, Homogeneous ReLU Noether Balance & Positive-Cone Coupled Flow, and Single-Frequency `ℤ_p` Grok
+*File*: `TheoryLab/NNSubRiemannian/D42ReLUTV1NoetherAndGrokking.lean` (1165 lines | 4 theorems, 0 lemmas, 14 defs)
+
+```lean
+theorem relu_tv1_exact_representer_theorem {N : ℕ} (hN : 2 ≤ N)
+    (x y : Fin (N + 1) → ℝ) (hx : ∀ i : Fin N, x i.castSucc < x i.succ) :
+    (∀ (m : ℕ) (a w b : Fin m → ℝ) (c d : ℝ),
+      (∀ i : Fin (N + 1), reluNet a w b c d (x i) = y i) →
+      discreteTV1 x y ≤ ∑ k : Fin m, |a k * w k| ∧
+      ∑ k : Fin m, |a k * w k| ≤ (1 / 2 : ℝ) * ∑ k : Fin m, (a k ^ 2 + w k ^ 2) ∧
+      (∑ k : Fin m, |a k * w k| = (1 / 2 : ℝ) * ∑ k : Fin m, (a k ^ 2 + w k ^ 2) ↔
+        ∀ k : Fin m, |a k| = |w k|)) ∧
+    (∃ (a w b : Fin (N - 1) → ℝ) (c d : ℝ),
+      (∀ i : Fin (N + 1), reluNet a w b c d (x i) = y i) ∧
+      (∀ j : Fin (N - 1), |a j| = |w j|) ∧
+      ∑ j : Fin (N - 1), |a j * w j| = discreteTV1 x y ∧
+      (1 / 2 : ℝ) * ∑ j : Fin (N - 1), (a j ^ 2 + w j ^ 2) = discreteTV1 x y)
+
+theorem relu_homogeneous_noether_and_positive_cone_flow :
+    (∀ z : ℝ, z ≠ 0 → HasDerivAt relu (reluDeriv z) z ∧ z * reluDeriv z = relu z) ∧
+    (∀ {m d S : ℕ} (x : Fin S → Fin d → ℝ) (r : ℝ → Fin S → ℝ)
+      (a : Fin m → ℝ → ℝ) (W : Fin m → Fin d → ℝ → ℝ) (t₀ t₁ : ℝ),
+      t₀ ≤ t₁ →
+      (∀ t ∈ Set.Icc t₀ t₁, ∀ (j : Fin m) (s : Fin S), ∑ i : Fin d, W j i t * x s i ≠ 0) →
+      (∀ t ∈ Set.Icc t₀ t₁, ∀ j : Fin m,
+        HasDerivAt (a j) (∑ s : Fin S, r t s * relu (∑ i : Fin d, W j i t * x s i)) t) →
+      (∀ t ∈ Set.Icc t₀ t₁, ∀ (j : Fin m) (i : Fin d),
+        HasDerivAt (W j i) (∑ s : Fin S,
+          r t s * a j t * reluDeriv (∑ i' : Fin d, W j i' t * x s i') * x s i) t) →
+      (∀ t ∈ Set.Icc t₀ t₁, ∀ j : Fin m,
+        HasDerivAt (fun τ => a j τ ^ 2 - ∑ i : Fin d, W j i τ ^ 2) 0 t) ∧
+      (∀ j : Fin m, a j t₁ ^ 2 - ∑ i : Fin d, W j i t₁ ^ 2 =
+        a j t₀ ^ 2 - ∑ i : Fin d, W j i t₀ ^ 2)) ∧
+    (∀ {m d : ℕ} (hd : 0 < d) (c : Fin d → ℝ)
+      (a : Fin m → ℝ → ℝ) (W : Fin m → Fin d → ℝ → ℝ) (t : ℝ),
+      let f : ℝ → Fin d → ℝ := fun τ i => ∑ j : Fin m, a j τ * W j i τ
+      let R : Fin d → ℝ := fun i => c i - f t i
+      (∀ j : Fin m,
+        HasDerivAt (a j) ((∑ i : Fin d, R i * W j i t) / (2 * (d : ℝ))) t) →
+      (∀ (j : Fin m) (i : Fin d),
+        HasDerivAt (W j i) ((a j t * R i) / (2 * (d : ℝ))) t) →
+      (∀ j : Fin m, HasDerivAt (fun τ => a j τ ^ 2 - ∑ i : Fin d, W j i τ ^ 2) 0 t) ∧
+      HasDerivAt (fun τ => (1 / 2 : ℝ) * ∑ i : Fin d, (c i - f τ i) ^ 2)
+        (-(∑ j : Fin m, ((∑ i : Fin d, W j i t * R i) ^ 2 +
+          a j t ^ 2 * ∑ i : Fin d, R i ^ 2)) / (2 * (d : ℝ))) t ∧
+      (-(∑ j : Fin m, ((∑ i : Fin d, W j i t * R i) ^ 2 +
+          a j t ^ 2 * ∑ i : Fin d, R i ^ 2)) / (2 * (d : ℝ)) ≤ 0) ∧
+      (((∃ i : Fin d, R i ≠ 0) ∧ (∃ j : Fin m, a j t ≠ 0)) →
+        -(∑ j : Fin m, ((∑ i : Fin d, W j i t * R i) ^ 2 +
+          a j t ^ 2 * ∑ i : Fin d, R i ^ 2)) / (2 * (d : ℝ)) < 0))
+
+theorem zp_grokking_fourier_vs_memorizer_norm_crossover (p : ℕ) (hp : 5 ≤ p) :
+    (∀ a b c : Fin p,
+      fourierGen p a b c =
+        Real.cos (2 * Real.pi * ((a.val : ℝ) + (b.val : ℝ) - (c.val : ℝ)) / (p : ℝ))) ∧
+    (0 < 1 - Real.cos (2 * Real.pi / (p : ℝ)) ∧
+     ∀ a b c : Fin p,
+       (c.val = (a.val + b.val) % p → fourierGen p a b c = 1) ∧
+       (c.val ≠ (a.val + b.val) % p →
+         fourierGen p a b c ≤ Real.cos (2 * Real.pi / (p : ℝ)) ∧
+         1 - Real.cos (2 * Real.pi / (p : ℝ)) ≤
+           fourierGen p a b ⟨(a.val + b.val) % p, Nat.mod_lt _ (by omega)⟩ - fourierGen p a b c)) ∧
+    fourierGenNormSq p ≤ 13 * (p : ℝ) ∧
+    (∀ (S : Finset (Fin p × Fin p)) (mem : Fin p × Fin p → Fin p → ℝ),
+      (∀ z ∉ S, ∀ c : Fin p, mem z c = 0) →
+      (∀ z ∈ S, 1 ≤ mem z ⟨(z.1.val + z.2.val) % p, Nat.mod_lt _ (by omega)⟩) →
+      (S.card : ℝ) ≤ ∑ z : Fin p × Fin p, ∑ c : Fin p, (mem z c) ^ 2 ∧
+      (∀ z ∉ S, ∀ c : Fin p, mem z c = mem z ⟨(z.1.val + z.2.val) % p, Nat.mod_lt _ (by omega)⟩) ∧
+      (∀ α : ℝ, 0 < α → α * (p : ℝ) ^ 2 ≤ (S.card : ℝ) → 13 / α < (p : ℝ) →
+        fourierGenNormSq p < ∑ z : Fin p × Fin p, ∑ c : Fin p, (mem z c) ^ 2))
+
+theorem relu_tv1_noether_grokking_d42_witness :
+    let x : Fin 4 → ℝ := ![0, 1, 2, 3]
+    let y : Fin 4 → ℝ := ![0, 1, 0, 3]
+    let cP : Fin 2 → ℝ := ![2, 1]
+    let aP : Fin 2 → ℝ → ℝ := ![fun τ => 1 + τ / 4, fun _ => 1]
+    let WP : Fin 2 → Fin 2 → ℝ → ℝ :=
+      ![![fun τ => 1 + τ / 4, fun _ => 0], ![fun τ => τ / 4, fun _ => 1]]
+    (discreteTV1 x y = 6 ∧
+     (∀ (m : ℕ) (a w b : Fin m → ℝ) (c d : ℝ),
+       (∀ i : Fin 4, reluNet a w b c d (x i) = y i) →
+       (6 : ℝ) ≤ (1 / 2 : ℝ) * ∑ k : Fin m, (a k ^ 2 + w k ^ 2)) ∧
+     (∃ (a w b : Fin 2 → ℝ) (c d : ℝ),
+       (∀ i : Fin 4, reluNet a w b c d (x i) = y i) ∧
+       (1 / 2 : ℝ) * ∑ j : Fin 2, (a j ^ 2 + w j ^ 2) = 6)) ∧
+    ((∀ j : Fin 2, HasDerivAt (fun τ => aP j τ ^ 2 - ∑ i : Fin 2, WP j i τ ^ 2) 0 0) ∧
+     HasDerivAt (fun τ => (1 / 2 : ℝ) * ∑ i : Fin 2, (cP i - ∑ j : Fin 2, aP j τ * WP j i τ) ^ 2)
+       (-3 / 4 : ℝ) 0) ∧
+    (fourierGen 5 ⟨2, by norm_num⟩ ⟨4, by norm_num⟩ ⟨1, by norm_num⟩ = 1 ∧
+     fourierGen 5 ⟨2, by norm_num⟩ ⟨4, by norm_num⟩ ⟨3, by norm_num⟩ ≤ Real.cos (2 * Real.pi / 5) ∧
+     Real.cos (2 * Real.pi / 5) < 1) ∧
+    (∀ (S : Finset (Fin 29 × Fin 29)) (mem : Fin 29 × Fin 29 → Fin 29 → ℝ),
+      (∀ z ∉ S, ∀ c : Fin 29, mem z c = 0) →
+      (∀ z ∈ S, 1 ≤ mem z ⟨(z.1.val + z.2.val) % 29, Nat.mod_lt _ (by norm_num)⟩) →
+      421 ≤ S.card →
+      fourierGenNormSq 29 < ∑ z : Fin 29 × Fin 29, ∑ c : Fin 29, (mem z c) ^ 2)
 
 ```
 

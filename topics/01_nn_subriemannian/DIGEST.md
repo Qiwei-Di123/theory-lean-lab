@@ -5982,3 +5982,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1765` 条声明（`53837` 常量）及 `A42` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露 `1/(T+1)` vs `1/(T+1)²`、有限共享随机性与 1 隐层范围，同时强化了完整随机单向协议与任意维双线性范数下界！🎉 **达成 200 个 Lean 文件里程碑！下一步轮换至 `D42` [`D-6` Savarese `TV¹` 2 层 ReLU 无限宽表示定理、齐次 Noether 守恒与正锥耦合流、`ℤ_p` 单频傅里叶 vs 记忆表 Grokking 范数交叉]！**）。
 ---
+
+## 2026-12-27 · D42 验真卡片：【Level-2 深化 `D-6` · **第 201 个 Lean 文件！**】Savarese 无限宽 ReLU `TV¹` 精确表示定理、齐次 Noether 守恒与正锥耦合流、`ℤ_p` 单频傅里叶 vs 记忆表 Grokking 范数交叉
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理，0 `sorry`、0 错误、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52154570349` / `commit b8ad918`，`3330/3330` jobs，`D42` 编译 **`12s`**，`TheoryLab` **`1.0s`**，`check_integrity.py` **201** 文件通过，全部 `1769` 条声明（`53943` 常量）核验干净，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D42ReLUTV1NoetherAndGrokking.lean`
+
+### 一句话白话
+**把 `D-6`（非线性特征学习与电路形成）直接推进到三大核心理论里程碑：**
+1. **Savarese–Evron–Soudry–Srebro 精确无限宽 ReLU `TV¹` 表示定理（`relu_tv1_exact_representer_theorem`）**：对任意 `N ≥ 2`、严格递增网格 `x_0 < … < x_N` 与任意目标值 `y_0, …, y_N`，定义离散二阶差分总变差 `TV¹ = ∑ |s_{j+1} - s_j|`。**任意宽度 `m`、任意（哪怕不在网格上的）折点 `b_k`** 的 2 层 ReLU 网络只要拟合全部 `N + 1` 个点，就必有 **`TV¹ ≤ ∑ |a_k w_k| ≤ ½ ∑ (a_k² + w_k²)`**（AM-GM 取等当且仅当每个神经元平衡 `|a_k| = |w_k|`）；且仅需 **`m = N - 1`** 个平衡内节点 ReLU 神经元即可**精确取等**达到最小范数 `TV¹`！
+2. **2 层齐次 ReLU Noether 守恒与正锥耦合流（`relu_homogeneous_noether_and_positive_cone_flow`）**：证明非折点处 ReLU 的精确欧拉恒等式 `z · ReLU'(z) = ReLU(z)`（`z ≠ 0`），推出任意宽度 `m`、任意维度 `d`、任意数据集 `S` 与任意时变残差 `r(t, s)` 的梯度流上**每个神经元严格守恒 `a_j(t)² - ‖W_j(t)‖₂² = const`**；进一步对正锥耦合多神经元流（目标 `y(+e_i) = c_i, y(-e_i) = 0`, `W_{ji} > 0`）锁死守恒律与精确能量耗散率 **`-(∑_j (⟪W_j, R⟫² + a_j² ‖R‖₂²))/(2d) ≤ 0`**（只要 `R ≠ 0` 且有 `a_j ≠ 0` 即严格 `< 0`）！
+3. **单频 `ℤ_p` 傅里叶电路 vs 记忆表 Grokking 范数交叉（`zp_grokking_fourier_vs_memorizer_norm_crossover`）**：对**所有 `p ≥ 5`**，构造仅 **`6` 个二次神经元**（cos/sin 各 3 相移）的单频傅里叶电路，在全部 `p³` 个三元组上精确等于 **`cos(2π(a+b-c)/p)`**，对全部 `p²` 个输入取得 **100% 分类准确率**（精确间隔 `1 - cos(2π/p) > 0`），且参数 `ℓ₂` 范数平方仅 **`≤ 13 p`**；反观任何在训练集 `S` 上单位间隔、在 `Sᶜ` 上输出 `0`（测试严格分类准确率 `0%`）的查表记忆器，范数平方必 **`≥ |S|`**——一旦 `|S| ≥ α p²` 且 **`p > 13 / α`**，权重衰减（`L₂`）**严格偏爱 100% 泛化的单频傅里叶电路**！
+
+### 成立前提（与透明边界 / 诚实审阅）
+- **明确假设与诚实范围边界（评 `MINOR_DIFF`）**：
+  1. 定理 2 以给定可微无折点轨迹 `(a, W)` 为前提（未构建跨越 ReLU 折点超平面的 Picard–Lindelöf ODE 存在性）；
+  2. 定理 3 证明的是静态 **`O(p)` vs `Ω(|S|)` `L₂` 权重衰减范数交叉与间隔分离**（未构建 `t_mem ≪ t_grok` 两阶段训练时间 ODE）；
+  3. **Lean 抓出心算算术小 bug**：原草稿见证写 `[0, 1, 2, 3] → [0, 1, 0, 2]`（实际斜率 `(1, -1, 2)`、`TV¹ = 5`），已修正为 **`[0, 1, 0, 3]`**（斜率 `(1, -1, 3)`、`TV¹ = 2 + 4 = 6` 精确！）。
+
+### 极简具体例子（`relu_tv1_noether_grokking_d42_witness`）
+- **`TV¹` 极小范数**：网格 `[0, 1, 2, 3] → [0, 1, 0, 3]`（`TV¹ = 6`），**任意宽度 `m`（即使 1000 个非网格折点神经元）** 的 `½ ∑ (a² + w²) ≥ 6`，而 2 神经元平衡构造精确命中 **`= 6`**！
+- **正锥 Noether 与严格耗散**：`c = (2, 1), a = (1, 1), W = I₂` 处两神经元守恒导数皆为 `0`，损失导数精确为 **`-3/4 < 0`**！
+- **`p = 5` 单频电路与 `p = 29` Grokking 交叉**：`fourierGen 5 2 4 1 = 1 > cos(2π/5) ≥ fourierGen 5 2 4 3`；`p = 29, α = 1/2`（`|S| ≥ 421`）时 `fourierGenNormSq 29 ≤ 377 < 420.5 < memNormSq S mem`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D42ReLUTV1NoetherAndGrokking.lean` **4 条公开主定理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `relu_tv1_exact_representer_theorem`、`relu_homogeneous_noether_and_positive_cone_flow`、`zp_grokking_fourier_vs_memorizer_norm_crossover`、`relu_tv1_noether_grokking_d42_witness`。
+- **Kernel 公理核查**：CI 全库 `1769` 条声明（`53943` 常量）及 `D42` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述轨迹前提与静态范数交叉范围，并修正见证 `y = [0,1,0,2] → [0,1,0,3]`！**第 201 个 Lean 文件，下一步轮换至 `O43` [`O-6` Euler–Maruyama OU 方差偏差、双势阱 Kramers/Metropolis 细致平衡势垒与重尾梯度裁剪]！**）。
+---

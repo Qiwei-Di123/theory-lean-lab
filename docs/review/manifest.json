@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "501f8e3",
-  "commit_date": "2026-12-27 18:25:16 +0000",
-  "generated_at": "2026-12-27 18:30 UTC",
+  "commit_sha": "b8ad918",
+  "commit_date": "2026-12-27 18:45:23 +0000",
+  "generated_at": "2026-12-27 18:49 UTC",
   "integrity_passed": true,
-  "total_lean_files": 200,
-  "total_lines": 136367,
-  "total_theorems": 1312,
+  "total_lean_files": 201,
+  "total_lines": 137532,
+  "total_theorems": 1316,
   "total_lemmas": 452,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 42,
     "O": 42,
-    "D": 41,
+    "D": 42,
     "M": 42
   },
   "recent_modules": [
+    {
+      "id": "D42",
+      "title": "D42 (`D-6` | Level-2 Deepening): Exact Infinite-Width ReLU `TV¹` Representer Theorem, Homogeneous ReLU Noether Balance & Positive-Cone Coupled Flow, and Single-Frequency `ℤ_p` Grok",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/D42ReLUTV1NoetherAndGrokking.lean"
+    },
     {
       "id": "A42",
       "title": "A42 (`A-6` | Level-2 Deepening): Dyck-1 / `a^n b^n` vs. Finite-State Automata, Associative Recall & `IP₂` Lindsey Communication Lower Bound, and Telgarsky ReLU Sawtooth Depth–Width",
@@ -71,26 +77,20 @@
       "title": "A40 (`A-7` | Level-2 Deepening toward `SOLID`: Generative Models & Continuous-Time Flows): — Exact Tweedie Formula, Hyvärinen Score-Matching Equivalence, Probability-Flow ODE Conti",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/A40ScoreMatchingTweedieAndPFODE.lean"
-    },
-    {
-      "id": "M40",
-      "title": "M40 (`M-6` | Level-2 Deepening toward `SOLID`: Random Matrix Theory & Free Probability Macro-Laws): — Wigner Semicircle / Catalan & Free Additive Convolution, Marchenko–Pastur / Na",
-      "theorems": 11,
-      "file": "TheoryLab/NNSubRiemannian/M40FreeProbNarayanaWeylDK.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 83.4,
-      "est_tokens": 23765
+      "size_kb": 77.9,
+      "est_tokens": 22333
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 50.6,
-      "est_tokens": 13689
+      "size_kb": 49.1,
+      "est_tokens": 13276
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -107,8 +107,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 223.8,
-      "est_tokens": 60760
+      "size_kb": 229.9,
+      "est_tokens": 62413
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1121.6,
-      "est_tokens": 305703
+      "size_kb": 1127.7,
+      "est_tokens": 307356
     }
   }
 }
