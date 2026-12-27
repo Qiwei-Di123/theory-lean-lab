@@ -4597,3 +4597,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**第 30 个 `M` 里程碑、收官第 21 轮、第 151 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · A30 验真卡片：【跨支柱 `A04 × A12 × A23 × A28 × A29` · 深化 `A-1 / A-4 / A-5` · **第 30 个 `A` 里程碑、开启第 22 轮、第 152 个 Lean 文件！**】Softmax `CE` 精确 Fisher–Hessian `Var_p(v)` Popoviciu 曲率、`Z-Loss` 平移曲率 `2 α_z` 与 `SWA + GQA + SwiGLU` 因果栈
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**6 条公开引理/定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3089/3089` jobs [A30 单文件 `33s`]，`check_integrity.py` **152** 文件通过，`#print axioms` 全部 **6/6** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A30CEFisherSWAAndGQAStack.lean`
+
+### 一句话白话
+**达成第 30 个 `A` 里程碑并开启第 22 轮（`A30 → O31 → D30 → M31`），把损失曲率与滑窗注意力严格锁死：**
+1. **Softmax `CE` 精确 Fisher–Hessian 与 `Z-Loss` 平移曲率（`A04 × A23 × A29`）**：直接对 `ceLoss p_tgt (z + t v)` 求一、二阶方向导数，锁死 Hessian 二次型恰等于方差 **`Var_p(v) = ∑ p_i (v_i - μ)² ≥ 0`**，沿全 1 平移方向曲率严格为 **0**，并用 Popoviciu 不等式证出全局锐界 **`Var_p(v) ≤ (1/2) ‖v‖₂²`**；而 `Z-Loss` 沿平移方向具有精确正二阶导数 **`2 α_z > 0`**！
+2. **`SWA` 滑动窗口 + `GQA + SwiGLU` 完整因果栈（`A12 × A29`）**：仅保留窗口 `i - W ≤ j ≤ i`（写成 `i ≤ j + W ∧ j ≤ i` 避开自然数截断），锁死窗口内单纯形归一化、KV 缓存精确压缩比 **`(min T (W+1) / T) · (H_kv / H) ≤ ((W+1) / T) · (H_kv / H)`**、无 `√d_ff` 深度一致界 **`‖h_L i‖ ≤ ‖h₀ i‖ + L_tot_cat √H B_v + D G U`**，以及**单层未来+过期双隔离 + 多层 `K · W` 感受野隔离**！
+
+### 成立前提（与审阅注记）
+- `ce_fisher_hessian_and_zloss_shift_curvature` 仅要求 `V ≥ 1, α_z > 0, ∑ p_tgt = 1`（甚至不需要 `p_tgt ≥ 0`），且**额外证出**字面二阶方向导数等式；
+- `swa_gqa_swiglu_stack_bound` 仅要求各层在当前窗口 `[i - W, i]` 内只依赖窗口输入，并**额外证出** `K` 层感受野恰好为 `K * W` 的过期历史严格零泄漏。评定为 **`MATCHES`**。
+
+### 极简具体例子（`ce_fisher_swa_gqa_a30_witness`）
+- **Fisher–Hessian 锐界紧性（`V = 2, z = (0, 0), v = (1, -1)`）**：`p = (1/2, 1/2)`，`ceFisherQuad = 1 = (1/2) · (1² + (-1)²)` 精确取等！
+- **`Z-Loss` 平移曲率（`V = 4, α_z = 1/4`）**：`d²/dc² = 1/2 > 0`（对任意 `c ∈ ℝ` 成立）。
+- **5 Token / 窗口 `W = 1` / 4 查询头 / 2 KV 头 / 4 层真实矩形 `SWA + GQA + SwiGLU`（`d = 2, d_v = 2, d_ff = 3`）**：KV 缓存从 `40` 压至 `8`（精确 **`1/5`**），**`‖h_4 i‖ ≤ ‖h₀ i‖ + 4`**；把过期 Token `0` 篡改为 `(999, 999)` 后第 1 层 Token `2` 的 SWA 输出逐比特不变，把未来 Token `4` 篡改为 `(999, 999)` 后 4 层所有 Token `0..3` 逐比特不变！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A30CEFisherSWAAndGQAStack.lean` **6 条公开引理/定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `hasDerivAt_lseVec_dir`、`hasDerivAt_smaxVec_dir`、`ce_fisher_hessian_and_zloss_shift_curvature`、`swa_causal_softmax_isolation_and_window`、`swa_gqa_swiglu_stack_bound`、`ce_fisher_swa_gqa_a30_witness`。
+- **Kernel 公理核查**：全部 **6/6** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**第 30 个 `A` 里程碑、开启第 22 轮、第 152 个 Lean 文件！** 零警告编译；比原猜想更强地锁死了字面二阶方向导数与多层 `K·W` 感受野隔离。注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---

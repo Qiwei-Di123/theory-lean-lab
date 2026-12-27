@@ -154,3 +154,4 @@ import TheoryLab.NNSubRiemannian.A29ZLossCEGradAndGQAStack
 import TheoryLab.NNSubRiemannian.O30MuonZLossShiftAndGQAStack
 import TheoryLab.NNSubRiemannian.D29MuonZLossExpAndGQAEntry
 import TheoryLab.NNSubRiemannian.M30ZLossLogGQAScalingAndUnified
+import TheoryLab.NNSubRiemannian.A30CEFisherSWAAndGQAStack
