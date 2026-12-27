@@ -206,7 +206,7 @@ theorem pac_bayes_donsker_varadhan_and_mcallester :
       linarith
     have hsum_lin : ∑ k : Fin K, Q k * (n * lam * (R k - Rhat k)) =
         n * lam * (∑ k : Fin K, Q k * R k - ∑ k : Fin K, Q k * Rhat k) := by
-      rw [Finset.mul_sum, ← Finset.sum_sub_distrib, Finset.mul_sum]
+      rw [← Finset.sum_sub_distrib, Finset.mul_sum]
       exact Finset.sum_congr rfl fun k _ => by ring
     have hbound : n * lam * (∑ k : Fin K, Q k * R k - ∑ k : Fin K, Q k * Rhat k) ≤
         klFin Q P + Real.log (1 / δ) + n * lam ^ 2 / 8 := by
@@ -217,7 +217,7 @@ theorem pac_bayes_donsker_varadhan_and_mcallester :
         ∑ k : Fin K, Q k * R k - ∑ k : Fin K, Q k * Rhat k := by field_simp [hnl.ne']
     have hrhs : (klFin Q P + Real.log (1 / δ) + n * lam ^ 2 / 8) / (n * lam) =
         (klFin Q P + Real.log (1 / δ)) / (n * lam) + lam / 8 := by
-      field_simp [hn.ne', hlam.ne']; ring
+      field_simp [hn.ne', hlam.ne']
     rw [hlhs, hrhs] at hdiv
     linarith
   refine ⟨hdv, hcat, ?_, ?_⟩
@@ -345,15 +345,32 @@ private lemma talagrand_sum_step {n : ℕ} (S : Finset (Fin n → ℝ)) (hS : S.
           ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) := fun f =>
         Finset.sum_congr rfl fun i hi => by simp [flip, Finset.ne_of_mem_erase hi]
       dsimp only [F]
-      cases hσ : σ k
-      · have hf : flip σ k = true := by simp [flip, hσ]
-        have h1 : radSign (σ k) = -1 := by simp [radSign, hσ]
-        have h2 : radSign (flip σ k) = 1 := by simp [radSign, hf]
-        simp only [heq_rest, h1, h2, one_mul, neg_one_mul, ← sub_eq_add_neg, add_comm]
-      · have hf : flip σ k = false := by simp [flip, hσ]
-        have h1 : radSign (σ k) = 1 := by simp [radSign, hσ]
-        have h2 : radSign (flip σ k) = -1 := by simp [radSign, hf]
-        simp only [heq_rest, h1, h2, one_mul, neg_one_mul, ← sub_eq_add_neg]
+      have hr : (radSign (σ k) = -1 ∧ radSign (flip σ k) = 1) ∨
+          (radSign (σ k) = 1 ∧ radSign (flip σ k) = -1) := by
+        cases hσ : σ k
+        · left; exact ⟨by simp [radSign, hσ], by simp [flip, radSign, hσ]⟩
+        · right; exact ⟨by simp [radSign, hσ], by simp [flip, radSign, hσ]⟩
+      have hrest_rew : ∀ (c : ℝ),
+          S.sup' hS (fun f => ∑ i ∈ Finset.univ.erase k, radSign (flip σ i) * w k i (f i) + c * G (f k)) =
+          S.sup' hS (fun f => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + c * G (f k)) :=
+        fun c => congrArg (S.sup' hS) (funext fun f => by rw [heq_rest f])
+      rcases hr with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · rw [h1, h2, hrest_rew 1]
+        have hL : (fun f => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + (-1) * G (f k)) =
+            (fun f => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) - G (f k)) :=
+          funext fun f => by ring
+        have hR : (fun f => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + 1 * G (f k)) =
+            (fun f => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + G (f k)) :=
+          funext fun f => by ring
+        rw [hL, hR, add_comm]
+      · rw [h1, h2, hrest_rew (-1)]
+        have hL : (fun f => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + 1 * G (f k)) =
+            (fun f => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + G (f k)) :=
+          funext fun f => by ring
+        have hR : (fun f => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + (-1) * G (f k)) =
+            (fun f => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) - G (f k)) :=
+          funext fun f => by ring
+        rw [hL, hR]
     calc 2 * ∑ σ : Fin n → Bool, F σ = ∑ σ : Fin n → Bool, F σ + ∑ σ : Fin n → Bool, F (flip σ) := by
           rw [hperm]; ring
       _ = ∑ σ : Fin n → Bool, (F σ + F (flip σ)) := (Finset.sum_add_distrib).symm
@@ -388,7 +405,7 @@ private lemma radSign_sum_mul {n : ℕ} (i j : Fin n) :
     have hneg : ∀ σ : Fin n → Bool,
         radSign (flip σ i) * radSign (flip σ j) = -(radSign (σ i) * radSign (σ j)) := fun σ => by
       have hj : flip σ j = σ j := by simp [flip, Ne.symm hij]
-      rw [hj]; cases hσ : σ i <;> simp [flip, radSign, hσ]
+      rw [hj]; cases hσ : σ i <;> simp [flip, radSign, hσ] <;> cases σ j <;> norm_num
     let eFlip : Equiv.Perm (Fin n → Bool) :=
       { toFun := flip, invFun := flip, left_inv := hinv, right_inv := hinv }
     have hperm : ∑ σ : Fin n → Bool, radSign (flip σ i) * radSign (flip σ j) =
@@ -672,9 +689,8 @@ theorem split_conformal_prediction_exact_coverage {n : ℕ} (hn : 0 < n)
     apply Fin.ext
     rw [Fin.succAbove]
     split_ifs with h
-    · have : (k - 1 : ℕ) < j.val := by
-        have := (Fin.castSucc_lt_iff_succ_le (i := ⟨k - 1, by omega⟩) (j := j)).mp h
-        omega
+    · have hlt : k - 1 < j.val := by
+        simpa [Fin.lt_def] using h
       omega
     · simp; omega
   have hsucc_ge : ∀ j : Fin (n + 1), k ≤ j.val → j.succAbove ⟨k - 1, by omega⟩ = ⟨k - 1, by omega⟩ := by
@@ -807,15 +823,18 @@ theorem pacbayes_rademacher_conformal_m44_witness :
         (fun i j hij => by dsimp only; exact_mod_cast (Fin.le_iff_val_le_val.mp hij))
         (1 / 5) (by norm_num) (by norm_num)
         (by norm_num)).2.2.2.2.2
-        (fun i j hij => by dsimp only; exact_mod_cast (Fin.lt_iff_val_lt_val.mp hij))
+        (fun i j hij => by dsimp only; exact_mod_cast (Fin.lt_def.mp hij))
       have hceil' : Nat.ceil (((9 + 1 : ℕ) : ℝ) * (1 - 1 / 5)) = 8 := by norm_num
       have heq := hsc.2.1
-      conv_rhs at heq => rw [hceil']
-      norm_num at heq
-      convert heq using 2
-      congr 1; ext j; congr 1
-      apply congrArg (fun idx => ((idx : Fin 10).val : ℝ))
-      congr 1; apply Fin.ext; simp [hceil']
+      rw [show (∑ j : Fin 10, if (j.val : ℝ) ≤ ((j.succAbove ⟨7, by omega⟩).val : ℝ) then (1 : ℝ) else 0) =
+          (∑ j : Fin 10, if (j.val : ℝ) ≤ ((j.succAbove ⟨Nat.ceil (((9 + 1 : ℕ) : ℝ) * (1 - 1 / 5)) - 1, by omega⟩).val : ℝ) then (1 : ℝ) else 0) from
+        Finset.sum_congr rfl fun j _ => by
+          have hidx : (⟨7, by omega⟩ : Fin 9) =
+              ⟨Nat.ceil (((9 + 1 : ℕ) : ℝ) * (1 - 1 / 5)) - 1, by omega⟩ :=
+            Fin.ext (by dsimp only; rw [hceil'])
+          rw [hidx]]
+      rw [show (10 : ℝ) = ((9 + 1 : ℕ) : ℝ) by norm_num, heq, hceil']
+      norm_num
     · dsimp only; simp [Finset.sum_const, nsmul_eq_mul]
 
 end
