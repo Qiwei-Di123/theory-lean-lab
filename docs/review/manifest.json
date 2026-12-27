@@ -1,13 +1,13 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "e53fc1f",
-  "commit_date": "2026-12-27 14:47:53 +0000",
-  "generated_at": "2026-12-27 14:52 UTC",
+  "commit_sha": "42a1d86",
+  "commit_date": "2026-12-27 15:17:00 +0000",
+  "generated_at": "2026-12-27 15:22 UTC",
   "integrity_passed": true,
-  "total_lean_files": 194,
-  "total_lines": 127482,
-  "total_theorems": 1286,
+  "total_lean_files": 195,
+  "total_lines": 129189,
+  "total_theorems": 1292,
   "total_lemmas": 440,
   "pillar_counts": {
     "C": 6,
@@ -15,9 +15,15 @@
     "A": 40,
     "O": 41,
     "D": 40,
-    "M": 40
+    "M": 41
   },
   "recent_modules": [
+    {
+      "id": "M41",
+      "title": "M41 (`M-7` | Level-2 Deepening toward `SOLID`: Information Theory, Compression & Rate-Distortion): — Blahut–Arimoto Global `O(1/T)` Convergence (Csiszár–Tusnády 1984), — Finite Kra",
+      "theorems": 6,
+      "file": "TheoryLab/NNSubRiemannian/M41BlahutArimotoKraftAndLloydMax.lean"
+    },
     {
       "id": "O41",
       "title": "O41 (`O-8` | Level-2 Deepening toward `SOLID`: RL, Post-Training & Preference Optimization Geometry): — Off-Policy Importance-Sampling `χ²` / ESS Horizon Blowup, PPO Clipped Surrog",
@@ -71,26 +77,20 @@
       "title": "D38 (`D-6` | Level-2 Frontier: True Multi-Step Nonlinear Feature Learning & Circuit Formation): — 2-Layer Quadratic XOR Phase-Transition ODE, `k`-Sparse Parity Orthonormality, — 4-",
       "theorems": 5,
       "file": "TheoryLab/NNSubRiemannian/D38NonlinearCircuitsXORParityAndFourier.lean"
-    },
-    {
-      "id": "O39",
-      "title": "O39 (`O-6` | Level-2 Frontier: SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics): — Anisotropic Discrete-SGD Stationary Covariance, Continuous OU Fokker-Planck PDE ",
-      "theorems": 7,
-      "file": "TheoryLab/NNSubRiemannian/O39AnisotropicSGDDiffusion.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 76.3,
-      "est_tokens": 21790
+      "size_kb": 75.7,
+      "est_tokens": 21642
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 44.5,
-      "est_tokens": 12149
+      "size_kb": 45.8,
+      "est_tokens": 12496
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -113,8 +113,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 228.1,
-      "est_tokens": 62093
+      "size_kb": 235.7,
+      "est_tokens": 64143
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1075.2,
-      "est_tokens": 293287
+      "size_kb": 1082.8,
+      "est_tokens": 295337
     }
   }
 }

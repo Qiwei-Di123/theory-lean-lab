@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e53fc1f`, committed `2026-12-27 14:47:53 +0000`)
-- **Generated**: `2026-12-27 14:52 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 194 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `194` Lean files (`127,482` lines), **`1286`** public `theorem` declarations, **`440`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=41 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `42a1d86`, committed `2026-12-27 15:17:00 +0000`)
+- **Generated**: `2026-12-27 15:22 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 195 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `195` Lean files (`129,189` lines), **`1292`** public `theorem` declarations, **`440`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=41 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
 
 ---
-## All 194 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 195 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -14985,7 +14985,7 @@ theorem game_dynamics_d40_witness :
 
 ```
 
-## === Pillar `M` (40 modules) ===
+## === Pillar `M` (41 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -18680,5 +18680,145 @@ theorem free_prob_narayana_weyl_dk_m40_witness :
      OpNormLe E (1 / Real.sqrt 2) ∧
      A * uperp = 0 ∧ (A + E) * vhat = vhat ∧
      |(uperpᵀ * vhat) 0 0| = 1 / Real.sqrt 2)
+
+```
+
+### `M41` — M41 (`M-7` | Level-2 Deepening toward `SOLID`: Information Theory, Compression & Rate-Distortion): — Blahut–Arimoto Global `O(1/T)` Convergence (Csiszár–Tusnády 1984), — Finite Kra
+*File*: `TheoryLab/NNSubRiemannian/M41BlahutArimotoKraftAndLloydMax.lean` (1707 lines | 6 theorems, 0 lemmas, 16 defs)
+
+```lean
+theorem blahut_arimoto_alternating_min_and_convergence {m n : ℕ}
+    (hn : 0 < n) {p : Fin m → ℝ} (hp : IsSimplex p)
+    (d : Fin m → Fin n → ℝ) (β : ℝ)
+    {q₀ : Fin n → ℝ} (hq₀ : IsPosSimplex q₀) :
+    let qSeq := baSeq p d β q₀
+    let QSeq := fun t => baQStep d β (qSeq t)
+    let FSeq := fun t => baFreeEnergy p d β (QSeq t) (qSeq (t + 1))
+    (∀ t, IsPosSimplex (qSeq t) ∧ ∀ x, IsPosSimplex (QSeq t x)) ∧
+    (∀ t Q, (∀ x, IsSimplex (Q x)) →
+      baFreeEnergy p d β Q (qSeq t) - baFreeEnergy p d β (QSeq t) (qSeq t) =
+        ∑ x : Fin m, p x * klDiv (Q x) (QSeq t x) ∧
+      0 ≤ ∑ x : Fin m, p x * klDiv (Q x) (QSeq t x)) ∧
+    (∀ t q, IsPosSimplex q →
+      baFreeEnergy p d β (QSeq t) q - FSeq t = klDiv (qSeq (t + 1)) q ∧
+      0 ≤ klDiv (qSeq (t + 1)) q ∧
+      (klDiv (qSeq (t + 1)) q = 0 ↔ q = qSeq (t + 1))) ∧
+    (∀ t,
+      FSeq t - FSeq (t + 1) =
+        ∑ x : Fin m, p x * klDiv (QSeq t x) (QSeq (t + 1) x) +
+        klDiv (qSeq (t + 2)) (qSeq (t + 1)) ∧
+      FSeq (t + 1) ≤ FSeq t) ∧
+    (∀ QStar qStar, (∀ x, IsSimplex (QStar x)) → qStar = baMarg p QStar →
+      ∀ t, FSeq t - baFreeEnergy p d β QStar qStar ≤
+        klDiv qStar (qSeq t) - klDiv qStar (qSeq (t + 1))) ∧
+    (∀ QStar qStar, (∀ x, IsSimplex (QStar x)) → qStar = baMarg p QStar →
+      ∀ T : ℕ, 1 ≤ T →
+        FSeq (T - 1) - baFreeEnergy p d β QStar qStar ≤ klDiv qStar q₀ / (T : ℝ) ∧
+        ((∀ y, q₀ y = (n : ℝ)⁻¹) →
+          FSeq (T - 1) - baFreeEnergy p d β QStar qStar ≤ Real.log (n : ℝ) / (T : ℝ))) ∧
+    (∀ QStar qStar, (∀ x, IsSimplex (QStar x)) → qStar = baMarg p QStar →
+      (∀ t, baFreeEnergy p d β QStar qStar ≤ FSeq t) →
+      ∀ t, klDiv qStar (qSeq (t + 1)) ≤ klDiv qStar (qSeq t))
+
+theorem kraft_shannon_source_coding_optimality {n : ℕ} :
+    (∀ c : Fin n → List Bool, IsPrefixFree c →
+      ∑ i : Fin n, (2 : ℝ)⁻¹ ^ (c i).length ≤ 1) ∧
+    (∀ c : Fin n → List Bool, IsUniquelyDecodable c →
+      ∑ i : Fin n, (2 : ℝ)⁻¹ ^ (c i).length ≤ 1) ∧
+    (∀ p ℓ : Fin n → ℝ, IsSimplex p →
+      ∑ i : Fin n, (2 : ℝ) ^ (-ℓ i) ≤ 1 →
+      shannonH2 p ≤ ∑ i : Fin n, p i * ℓ i ∧
+      (∑ i : Fin n, p i * ℓ i = shannonH2 p ↔
+        ∑ i : Fin n, (2 : ℝ) ^ (-ℓ i) = 1 ∧ ∀ i, p i = (2 : ℝ) ^ (-ℓ i))) ∧
+    (∀ p : Fin n → ℝ, IsPosSimplex p →
+      let ℓ : Fin n → ℕ := fun i => Nat.ceil (-Real.log (p i) / Real.log 2)
+      ∑ i : Fin n, (2 : ℝ)⁻¹ ^ ℓ i ≤ 1 ∧
+      ∑ i : Fin n, p i * (ℓ i : ℝ) < shannonH2 p + 1)
+
+theorem voronoi_midpoint_iff {c₀ c₁ x : ℝ} (hc : c₀ < c₁) :
+    ((x - c₀) ^ 2 ≤ (x - c₁) ^ 2 ↔ x ≤ (c₀ + c₁) / 2) ∧
+    ((x - c₀) ^ 2 = (x - c₁) ^ 2 ↔ x = (c₀ + c₁) / 2) ∧
+    ((x - c₀) ^ 2 < (x - c₁) ^ 2 ↔ x < (c₀ + c₁) / 2)
+
+theorem centroid_pythagorean_inner {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {m : ℕ} (w : Fin m → ℝ) (x : Fin m → E)
+    (hW : 0 < ∑ i : Fin m, w i) (c : E) :
+    let W := ∑ i : Fin m, w i
+    let μ := W⁻¹ • ∑ i : Fin m, w i • x i
+    (∑ i : Fin m, w i * ‖x i - c‖ ^ 2 =
+      ∑ i : Fin m, w i * ‖x i - μ‖ ^ 2 + W * ‖μ - c‖ ^ 2) ∧
+    (∑ i : Fin m, w i * ‖x i - μ‖ ^ 2 ≤ ∑ i : Fin m, w i * ‖x i - c‖ ^ 2) ∧
+    (∑ i : Fin m, w i * ‖x i - c‖ ^ 2 = ∑ i : Fin m, w i * ‖x i - μ‖ ^ 2 ↔ c = μ)
+
+theorem lloyd_max_optimal_quantization :
+    (∀ {m K : ℕ} (w x : Fin m → ℝ) (_hw : ∀ i, 0 ≤ w i)
+      (a a' : Fin m → Fin K) (c : Fin K → ℝ),
+      (∀ i k, (x i - c (a' i)) ^ 2 ≤ (x i - c k) ^ 2) →
+      let c' := clusterCentroid w x a' c
+      quantMSE w x a' c ≤ quantMSE w x a c ∧
+      quantMSE w x a' c' + ∑ k : Fin K, clusterWt w a' k * (c' k - c k) ^ 2 =
+        quantMSE w x a' c ∧
+      quantMSE w x a' c' ≤ quantMSE w x a c ∧
+      ((∃ k : Fin K, 0 < clusterWt w a' k ∧ c' k ≠ c k) →
+        quantMSE w x a' c' < quantMSE w x a c)) ∧
+    (∀ {m K : ℕ} (w x : Fin m → ℝ) (_hw : ∀ i, 0 ≤ w i)
+      (a : ℕ → Fin m → Fin K) (c : ℕ → Fin K → ℝ),
+      (∀ t i k, (x i - c t (a (t + 1) i)) ^ 2 ≤ (x i - c t k) ^ 2) →
+      (∀ t, c (t + 1) = clusterCentroid w x (a (t + 1)) (c t)) →
+      ∀ t, 0 ≤ quantMSE w x (a t) (c t) ∧
+        quantMSE w x (a (t + 1)) (c (t + 1)) ≤ quantMSE w x (a t) (c t)) ∧
+    (∀ u Δ c : ℝ, 0 < Δ →
+      let mid := u + Δ / 2
+      (∫ t in u..(u + Δ), (t - c) ^ 2 = Δ ^ 3 / 12 + Δ * (c - mid) ^ 2) ∧
+      (Δ⁻¹ * ∫ t in u..(u + Δ), (t - mid) ^ 2 = Δ ^ 2 / 12)) ∧
+    (∀ (a b : ℝ) (K : ℕ), a < b → 1 ≤ K →
+      let Δ := (b - a) / (K : ℝ)
+      (∑ k : Fin K,
+        ∫ t in (a + (k.val : ℝ) * Δ)..(a + ((k.val : ℝ) + 1) * Δ),
+          (t - (a + ((k.val : ℝ) + 1 / 2) * Δ)) ^ 2 = (b - a) * Δ ^ 2 / 12) ∧
+      ((b - a)⁻¹ * ∑ k : Fin K,
+        ∫ t in (a + (k.val : ℝ) * Δ)..(a + ((k.val : ℝ) + 1) * Δ),
+          (t - (a + ((k.val : ℝ) + 1 / 2) * Δ)) ^ 2 = Δ ^ 2 / 12) ∧
+      (Δ ^ 2 / 12 = (b - a) ^ 2 / (12 * (K : ℝ) ^ 2)))
+
+theorem blahut_kraft_lloyd_m41_witness :
+    (∀ β : ℝ, 0 < β →
+      let p : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+      let d : Fin 2 → Fin 2 → ℝ := fun x y => if x = y then 0 else 1
+      let qStar : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+      let QStar : Fin 2 → Fin 2 → ℝ := fun x y =>
+        (if x = y then 1 else Real.exp (-β)) / (1 + Real.exp (-β))
+      let fStar : ℝ := -Real.log ((1 + Real.exp (-β)) / 2)
+      let q₀ : Fin 2 → ℝ := ![3 / 4, 1 / 4]
+      let qSeq := baSeq p d β q₀
+      let FSeq := fun t => baFreeEnergy p d β (baQStep d β (qSeq t)) (qSeq (t + 1))
+      baFreeEnergy p d β QStar qStar = fStar ∧
+      (∀ Q, (∀ x, IsSimplex (Q x)) → fStar ≤ baFreeEnergy p d β Q (baMarg p Q)) ∧
+      qSeq 1 0 < 3 / 4 ∧
+      FSeq 1 < FSeq 0 ∧
+      (∀ T : ℕ, 1 ≤ T → FSeq (T - 1) - fStar ≤ Real.log 2 / (T : ℝ))) ∧
+    (let c : Fin 3 → List Bool := ![[false], [true, false], [true, true]]
+     let p : Fin 3 → ℝ := ![1 / 2, 1 / 4, 1 / 4]
+     IsPrefixFree c ∧
+     ∑ i : Fin 3, (2 : ℝ)⁻¹ ^ (c i).length = 1 ∧
+     shannonH2 p = 3 / 2 ∧
+     ∑ i : Fin 3, p i * ((c i).length : ℝ) = 3 / 2) ∧
+    (((1 - 0 : ℝ)⁻¹ * ∑ k : Fin 4,
+        ∫ t in ((k.val : ℝ) * (1 / 4))..(((k.val : ℝ) + 1) * (1 / 4)),
+          (t - ((k.val : ℝ) + 1 / 2) * (1 / 4)) ^ 2 = 1 / 192) ∧
+     (∫ t in (0 : ℝ)..(1 / 4), (t - 1 / 8) ^ 2 = 1 / 768) ∧
+     ((1 / 4 : ℝ)⁻¹ * ∫ t in (0 : ℝ)..(1 / 4), (t - 1 / 8) ^ 2 = 1 / 192) ∧
+     ((1 / 4 : ℝ)⁻¹ * ∑ k : Fin 2,
+        ∫ t in ((k.val : ℝ) * (1 / 8))..(((k.val : ℝ) + 1) * (1 / 8)),
+          (t - ((k.val : ℝ) + 1 / 2) * (1 / 8)) ^ 2 = 1 / 768)) ∧
+    (let w : Fin 4 → ℝ := ![1, 1, 1, 1]
+     let x : Fin 4 → ℝ := ![0, 2, 10, 12]
+     let a₀ : Fin 4 → Fin 2 := ![0, 0, 0, 0]
+     let a₁ : Fin 4 → Fin 2 := ![0, 0, 1, 1]
+     let c₀ : Fin 2 → ℝ := ![0, 4]
+     let c₁ := clusterCentroid w x a₁ c₀
+     c₁ 0 = 1 ∧ c₁ 1 = 11 ∧
+     quantMSE w x a₁ c₀ = 104 ∧ quantMSE w x a₁ c₁ = 4 ∧
+     quantMSE w x a₁ c₁ < quantMSE w x a₀ c₀)
 
 ```

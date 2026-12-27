@@ -5804,3 +5804,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1727` 条声明（`53397` 常量）及 `O41` 全部 **9/9** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（抓出 Witness 基础方差漏加 `9`，诚实披露 3 处范围边界；**第 194 个 Lean 文件，下一步轮换至 `M41` [`M-7` Blahut–Arimoto / Kraft / Lloyd–Max]！**）。
 ---
+
+## 2026-12-27 · M41 验真卡片：【Level-2 深化 `M-7` · **第 195 个 Lean 文件！**】Blahut–Arimoto 全局 `O(1/T)` 收敛（Csiszár–Tusnády 1984）、有限 Kraft–McMillan 与 Shannon 信源编码最优性及 Lloyd–Max 最优标量量化与 Bennett `Δ²/12` 定律
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**6 条公开定理，0 `sorry`、0 错误、仅 2 条无害 linter 提示、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52128822706` / `commit 42a1d86`，`3324/3324` jobs，`M41` 编译 **`15s`**，`check_integrity.py` **195** 文件通过，全部 `1733` 条声明（`53496` 常量）核验干净，`#print axioms` 全部 **6/6** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M41BlahutArimotoKraftAndLloydMax.lean`
+
+### 一句话白话
+**把信息论与压缩量化（从离散率失真算法、无损编码到标量量化）的三大基石全部严格钉死：**
+1. **Blahut–Arimoto 交替极小化与全局 `O(1/T)` 收敛（`blahut_arimoto_alternating_min_and_convergence`）**：对任意有限字母表（`0 < n`）、任意失真矩阵 `d`、允许边界零点的信源 `p` 与正初始分布 `q₀`，精确证明 `Q` 步与 `q` 步各自的勾股 KL 间隙、每轮精确双 KL 下降 **`F_{t+1} ≤ F_t`**、**Csiszár–Tusnády (1984) 单步望远镜界 `F_t - F(Q*, q*) ≤ KL(q* ‖ q_t) - KL(q* ‖ q_{t+1})`**，从而对所有 `T ≥ 1` 锁死 **`F_{T-1} - F(Q*, q*) ≤ KL(q* ‖ q₀) / T`**（均匀初始化下 **`≤ log n / T`**）以及最优解处的 Fejér KL 单调性！
+2. **Kraft–McMillan 与 Shannon 信源编码最优性（`kraft_shannon_source_coding_optimality`）**：用首位比特归纳证出前缀码 **Kraft 不等式**，用 `k` 次幂长度计数母函数法证出一切唯一可译码的完整 **Kraft–McMillan 不等式 `∑ 2^{-|c_i|} ≤ 1`**；对任意 Kraft 可行实数码长锁死 **Shannon 下界 `H₂(p) ≤ ∑ p_i ℓ_i`**（取等当且仅当 `∑ 2^{-ℓ_i} = 1` 且 `p_i = 2^{-ℓ_i}`），并在正单纯形上用 Shannon–Fano 取整码长 `ℓ_i = ⌈-log₂ p_i⌉₊` 锁死 **`< H₂(p) + 1`**！
+3. **Lloyd–Max 标量量化与 Bennett `Δ²/12` 定律（`voronoi_midpoint_iff` + `centroid_pythagorean_inner` + `lloyd_max_optimal_quantization`）**：精确证明 Voronoi 中点划分 `iff`（`≤ / = / <`）、**任意实内积空间** `E` 上质心的勾股 MSE 分解（唯一全局最优）、交替 Lloyd 迭代每步带精确中心漂移平方下降项的单调递减 `D_{t+1} ≤ D_t`（任一正权簇移动即严格下降），以及 `[a, b]` 上 `K` 等分区间均匀量化的 **Bennett / Panter–Dite 精确公式 `= Δ² / 12 = (b - a)² / (12 K²)`**！
+
+### 成立前提（与被 Lean 抓出的心算纠偏 / 透明边界）
+- **Lean 当场抓出心算笔误**：在 `blahut_kraft_lloyd_m41_witness` 的辅助等式 `hmse_00` 中，草稿将 `0² + 2² + 10² + 12²` 心算为 `244`，Lean 直接报 `⊢ False` 抓获，修正为精确值 **`248`**！
+- **诚实范围边界（评 `MINOR_DIFF`）**：
+  1. Blahut–Arimoto 定理比原声明更强（不限制 `d ≥ 0` 或 `β > 0`，适用于任意满足边缘约束的可行参考对 `(Q*, q*)`）；质心定理已推广至任意实内积空间 `E`；新增完整 `Kraft–McMillan` 与 2 簇 Lloyd 数值见证；
+  2. Shannon–Fano 取整上界显式要求正单纯形 `IsPosSimplex p`（确保 `-log₂ p_i` 有限）；未形式化 Kraft 逆定理（由可行码长构造前缀码）以及 Lloyd–Max 局部极小值之外的全局最优性（其本身在非单峰分布下也不成立）。
+
+### 极简具体例子（`blahut_kraft_lloyd_m41_witness`）
+- **二元对称信源 + 汉明失真（任意 `β > 0`）**：最优 `q* = (1/2, 1/2)`，精确 **`F* = -log((1 + e^{-β})/2)`**（用 Csiszár–Tusnády 不等式直接证得全局最优！）；从偏置 **`q₀ = (3/4, 1/4)`** 启动，首步严格拉回 `q₁(0) < 3/4`、自由能严格下降 **`F₁ < F₀`**，且所有 `T ≥ 1` 满足 **`F_{T-1} - F* ≤ log 2 / T`**！
+- **紧致前缀码**：`c = ([0], [1, 0], [1, 1])` 对应 `p = (1/2, 1/4, 1/4)`，Kraft 和 **`= 1`**，熵 **`H₂ = 3/2`**，平均码长 **`= 3/2`**。
+- **Bennett 均匀量化与 Lloyd 单步**：`[0, 1]` 等分 `K = 4`（`Δ = 1/4`）平均 MSE **`= 1/192`**；`[0, 1/4]` 单箱积分 **`= 1/768`**、平均 MSE **`= 1/192`**，细分 `K = 2` 平均 MSE 骤降 4 倍至 **`1/768`**！`[0, 2, 10, 12]` 从 `c₀ = [0, 4]` 到 `c₁ = [1, 11]`，MSE 从 **`104`** 精确骤降至 **`4`**（中心移动平方惩罚正好 **`100`**）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M41BlahutArimotoKraftAndLloydMax.lean` **6 条公开定理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `blahut_arimoto_alternating_min_and_convergence`、`kraft_shannon_source_coding_optimality`、`voronoi_midpoint_iff`、`centroid_pythagorean_inner`、`lloyd_max_optimal_quantization`、`blahut_kraft_lloyd_m41_witness`。
+- **Kernel 公理核查**：CI 全库 `1733` 条声明（`53496` 常量）及 `M41` 全部 **6/6** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（多项主定理严格强于原表述，抓出 `hmse_00` `244 → 248`，诚实披露 2 处范围边界；**第 195 个 Lean 文件，下一步轮换至 `A41` [`A-8` `SO(2)/SO(3)` 等变、`APPNP`、`2-WL`、`CLIP` 与正交 Procrustes]！**）。
+---

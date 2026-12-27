@@ -20,14 +20,156 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e53fc1f`, committed `2026-12-27 14:47:53 +0000`)
-- **Generated**: `2026-12-27 14:52 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 194 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `194` Lean files (`127,482` lines), **`1286`** public `theorem` declarations, **`440`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=41 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `42a1d86`, committed `2026-12-27 15:17:00 +0000`)
+- **Generated**: `2026-12-27 15:22 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 195 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `195` Lean files (`129,189` lines), **`1292`** public `theorem` declarations, **`440`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=41 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M41` — M41 (`M-7` | Level-2 Deepening toward `SOLID`: Information Theory, Compression & Rate-Distortion): — Blahut–Arimoto Global `O(1/T)` Convergence (Csiszár–Tusnády 1984), — Finite Kra
+*File*: `TheoryLab/NNSubRiemannian/M41BlahutArimotoKraftAndLloydMax.lean` (1707 lines | 6 theorems, 0 lemmas, 16 defs)
+
+**Definitions**: `IsSimplex`, `IsPosSimplex`, `klTerm`, `klDiv`, `baZ`, `baQStep`, `baMarg`, `baqStep`, `baSeq`, `baFreeEnergy`, `IsPrefixFree`, `IsUniquelyDecodable`, `shannonH2`, `quantMSE`, `clusterWt`, `clusterCentroid`
+
+```lean
+theorem blahut_arimoto_alternating_min_and_convergence {m n : ℕ}
+    (hn : 0 < n) {p : Fin m → ℝ} (hp : IsSimplex p)
+    (d : Fin m → Fin n → ℝ) (β : ℝ)
+    {q₀ : Fin n → ℝ} (hq₀ : IsPosSimplex q₀) :
+    let qSeq := baSeq p d β q₀
+    let QSeq := fun t => baQStep d β (qSeq t)
+    let FSeq := fun t => baFreeEnergy p d β (QSeq t) (qSeq (t + 1))
+    (∀ t, IsPosSimplex (qSeq t) ∧ ∀ x, IsPosSimplex (QSeq t x)) ∧
+    (∀ t Q, (∀ x, IsSimplex (Q x)) →
+      baFreeEnergy p d β Q (qSeq t) - baFreeEnergy p d β (QSeq t) (qSeq t) =
+        ∑ x : Fin m, p x * klDiv (Q x) (QSeq t x) ∧
+      0 ≤ ∑ x : Fin m, p x * klDiv (Q x) (QSeq t x)) ∧
+    (∀ t q, IsPosSimplex q →
+      baFreeEnergy p d β (QSeq t) q - FSeq t = klDiv (qSeq (t + 1)) q ∧
+      0 ≤ klDiv (qSeq (t + 1)) q ∧
+      (klDiv (qSeq (t + 1)) q = 0 ↔ q = qSeq (t + 1))) ∧
+    (∀ t,
+      FSeq t - FSeq (t + 1) =
+        ∑ x : Fin m, p x * klDiv (QSeq t x) (QSeq (t + 1) x) +
+        klDiv (qSeq (t + 2)) (qSeq (t + 1)) ∧
+      FSeq (t + 1) ≤ FSeq t) ∧
+    (∀ QStar qStar, (∀ x, IsSimplex (QStar x)) → qStar = baMarg p QStar →
+      ∀ t, FSeq t - baFreeEnergy p d β QStar qStar ≤
+        klDiv qStar (qSeq t) - klDiv qStar (qSeq (t + 1))) ∧
+    (∀ QStar qStar, (∀ x, IsSimplex (QStar x)) → qStar = baMarg p QStar →
+      ∀ T : ℕ, 1 ≤ T →
+        FSeq (T - 1) - baFreeEnergy p d β QStar qStar ≤ klDiv qStar q₀ / (T : ℝ) ∧
+        ((∀ y, q₀ y = (n : ℝ)⁻¹) →
+          FSeq (T - 1) - baFreeEnergy p d β QStar qStar ≤ Real.log (n : ℝ) / (T : ℝ))) ∧
+    (∀ QStar qStar, (∀ x, IsSimplex (QStar x)) → qStar = baMarg p QStar →
+      (∀ t, baFreeEnergy p d β QStar qStar ≤ FSeq t) →
+      ∀ t, klDiv qStar (qSeq (t + 1)) ≤ klDiv qStar (qSeq t))
+
+theorem kraft_shannon_source_coding_optimality {n : ℕ} :
+    (∀ c : Fin n → List Bool, IsPrefixFree c →
+      ∑ i : Fin n, (2 : ℝ)⁻¹ ^ (c i).length ≤ 1) ∧
+    (∀ c : Fin n → List Bool, IsUniquelyDecodable c →
+      ∑ i : Fin n, (2 : ℝ)⁻¹ ^ (c i).length ≤ 1) ∧
+    (∀ p ℓ : Fin n → ℝ, IsSimplex p →
+      ∑ i : Fin n, (2 : ℝ) ^ (-ℓ i) ≤ 1 →
+      shannonH2 p ≤ ∑ i : Fin n, p i * ℓ i ∧
+      (∑ i : Fin n, p i * ℓ i = shannonH2 p ↔
+        ∑ i : Fin n, (2 : ℝ) ^ (-ℓ i) = 1 ∧ ∀ i, p i = (2 : ℝ) ^ (-ℓ i))) ∧
+    (∀ p : Fin n → ℝ, IsPosSimplex p →
+      let ℓ : Fin n → ℕ := fun i => Nat.ceil (-Real.log (p i) / Real.log 2)
+      ∑ i : Fin n, (2 : ℝ)⁻¹ ^ ℓ i ≤ 1 ∧
+      ∑ i : Fin n, p i * (ℓ i : ℝ) < shannonH2 p + 1)
+
+theorem voronoi_midpoint_iff {c₀ c₁ x : ℝ} (hc : c₀ < c₁) :
+    ((x - c₀) ^ 2 ≤ (x - c₁) ^ 2 ↔ x ≤ (c₀ + c₁) / 2) ∧
+    ((x - c₀) ^ 2 = (x - c₁) ^ 2 ↔ x = (c₀ + c₁) / 2) ∧
+    ((x - c₀) ^ 2 < (x - c₁) ^ 2 ↔ x < (c₀ + c₁) / 2)
+
+theorem centroid_pythagorean_inner {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {m : ℕ} (w : Fin m → ℝ) (x : Fin m → E)
+    (hW : 0 < ∑ i : Fin m, w i) (c : E) :
+    let W := ∑ i : Fin m, w i
+    let μ := W⁻¹ • ∑ i : Fin m, w i • x i
+    (∑ i : Fin m, w i * ‖x i - c‖ ^ 2 =
+      ∑ i : Fin m, w i * ‖x i - μ‖ ^ 2 + W * ‖μ - c‖ ^ 2) ∧
+    (∑ i : Fin m, w i * ‖x i - μ‖ ^ 2 ≤ ∑ i : Fin m, w i * ‖x i - c‖ ^ 2) ∧
+    (∑ i : Fin m, w i * ‖x i - c‖ ^ 2 = ∑ i : Fin m, w i * ‖x i - μ‖ ^ 2 ↔ c = μ)
+
+theorem lloyd_max_optimal_quantization :
+    (∀ {m K : ℕ} (w x : Fin m → ℝ) (_hw : ∀ i, 0 ≤ w i)
+      (a a' : Fin m → Fin K) (c : Fin K → ℝ),
+      (∀ i k, (x i - c (a' i)) ^ 2 ≤ (x i - c k) ^ 2) →
+      let c' := clusterCentroid w x a' c
+      quantMSE w x a' c ≤ quantMSE w x a c ∧
+      quantMSE w x a' c' + ∑ k : Fin K, clusterWt w a' k * (c' k - c k) ^ 2 =
+        quantMSE w x a' c ∧
+      quantMSE w x a' c' ≤ quantMSE w x a c ∧
+      ((∃ k : Fin K, 0 < clusterWt w a' k ∧ c' k ≠ c k) →
+        quantMSE w x a' c' < quantMSE w x a c)) ∧
+    (∀ {m K : ℕ} (w x : Fin m → ℝ) (_hw : ∀ i, 0 ≤ w i)
+      (a : ℕ → Fin m → Fin K) (c : ℕ → Fin K → ℝ),
+      (∀ t i k, (x i - c t (a (t + 1) i)) ^ 2 ≤ (x i - c t k) ^ 2) →
+      (∀ t, c (t + 1) = clusterCentroid w x (a (t + 1)) (c t)) →
+      ∀ t, 0 ≤ quantMSE w x (a t) (c t) ∧
+        quantMSE w x (a (t + 1)) (c (t + 1)) ≤ quantMSE w x (a t) (c t)) ∧
+    (∀ u Δ c : ℝ, 0 < Δ →
+      let mid := u + Δ / 2
+      (∫ t in u..(u + Δ), (t - c) ^ 2 = Δ ^ 3 / 12 + Δ * (c - mid) ^ 2) ∧
+      (Δ⁻¹ * ∫ t in u..(u + Δ), (t - mid) ^ 2 = Δ ^ 2 / 12)) ∧
+    (∀ (a b : ℝ) (K : ℕ), a < b → 1 ≤ K →
+      let Δ := (b - a) / (K : ℝ)
+      (∑ k : Fin K,
+        ∫ t in (a + (k.val : ℝ) * Δ)..(a + ((k.val : ℝ) + 1) * Δ),
+          (t - (a + ((k.val : ℝ) + 1 / 2) * Δ)) ^ 2 = (b - a) * Δ ^ 2 / 12) ∧
+      ((b - a)⁻¹ * ∑ k : Fin K,
+        ∫ t in (a + (k.val : ℝ) * Δ)..(a + ((k.val : ℝ) + 1) * Δ),
+          (t - (a + ((k.val : ℝ) + 1 / 2) * Δ)) ^ 2 = Δ ^ 2 / 12) ∧
+      (Δ ^ 2 / 12 = (b - a) ^ 2 / (12 * (K : ℝ) ^ 2)))
+
+theorem blahut_kraft_lloyd_m41_witness :
+    (∀ β : ℝ, 0 < β →
+      let p : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+      let d : Fin 2 → Fin 2 → ℝ := fun x y => if x = y then 0 else 1
+      let qStar : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+      let QStar : Fin 2 → Fin 2 → ℝ := fun x y =>
+        (if x = y then 1 else Real.exp (-β)) / (1 + Real.exp (-β))
+      let fStar : ℝ := -Real.log ((1 + Real.exp (-β)) / 2)
+      let q₀ : Fin 2 → ℝ := ![3 / 4, 1 / 4]
+      let qSeq := baSeq p d β q₀
+      let FSeq := fun t => baFreeEnergy p d β (baQStep d β (qSeq t)) (qSeq (t + 1))
+      baFreeEnergy p d β QStar qStar = fStar ∧
+      (∀ Q, (∀ x, IsSimplex (Q x)) → fStar ≤ baFreeEnergy p d β Q (baMarg p Q)) ∧
+      qSeq 1 0 < 3 / 4 ∧
+      FSeq 1 < FSeq 0 ∧
+      (∀ T : ℕ, 1 ≤ T → FSeq (T - 1) - fStar ≤ Real.log 2 / (T : ℝ))) ∧
+    (let c : Fin 3 → List Bool := ![[false], [true, false], [true, true]]
+     let p : Fin 3 → ℝ := ![1 / 2, 1 / 4, 1 / 4]
+     IsPrefixFree c ∧
+     ∑ i : Fin 3, (2 : ℝ)⁻¹ ^ (c i).length = 1 ∧
+     shannonH2 p = 3 / 2 ∧
+     ∑ i : Fin 3, p i * ((c i).length : ℝ) = 3 / 2) ∧
+    (((1 - 0 : ℝ)⁻¹ * ∑ k : Fin 4,
+        ∫ t in ((k.val : ℝ) * (1 / 4))..(((k.val : ℝ) + 1) * (1 / 4)),
+          (t - ((k.val : ℝ) + 1 / 2) * (1 / 4)) ^ 2 = 1 / 192) ∧
+     (∫ t in (0 : ℝ)..(1 / 4), (t - 1 / 8) ^ 2 = 1 / 768) ∧
+     ((1 / 4 : ℝ)⁻¹ * ∫ t in (0 : ℝ)..(1 / 4), (t - 1 / 8) ^ 2 = 1 / 192) ∧
+     ((1 / 4 : ℝ)⁻¹ * ∑ k : Fin 2,
+        ∫ t in ((k.val : ℝ) * (1 / 8))..(((k.val : ℝ) + 1) * (1 / 8)),
+          (t - ((k.val : ℝ) + 1 / 2) * (1 / 8)) ^ 2 = 1 / 768)) ∧
+    (let w : Fin 4 → ℝ := ![1, 1, 1, 1]
+     let x : Fin 4 → ℝ := ![0, 2, 10, 12]
+     let a₀ : Fin 4 → Fin 2 := ![0, 0, 0, 0]
+     let a₁ : Fin 4 → Fin 2 := ![0, 0, 1, 1]
+     let c₀ : Fin 2 → ℝ := ![0, 4]
+     let c₁ := clusterCentroid w x a₁ c₀
+     c₁ 0 = 1 ∧ c₁ 1 = 11 ∧
+     quantMSE w x a₁ c₀ = 104 ∧ quantMSE w x a₁ c₁ = 4 ∧
+     quantMSE w x a₁ c₁ < quantMSE w x a₀ c₀)
+
+```
 
 ### `O41` — O41 (`O-8` | Level-2 Deepening toward `SOLID`: RL, Post-Training & Preference Optimization Geometry): — Off-Policy Importance-Sampling `χ²` / ESS Horizon Blowup, PPO Clipped Surrog
 *File*: `TheoryLab/NNSubRiemannian/O41OffPolicyISPPOPolicyGradAndRLOO.lean` (691 lines | 4 theorems, 5 lemmas, 9 defs)
@@ -609,116 +751,5 @@ theorem shift_dro_calibration_d39_witness :
      ∑ ω : Fin 4, w ω * (![1 / 4, 1 / 4, 3 / 4, 3 / 4] ω - y ω) ^ 2 = 3 / 16 ∧
      ∑ ω : Fin 4, w ω * (![0, 0, 1, 1] ω - y ω) ^ 2 = 1 / 4 ∧
      ∑ ω : Fin 4, w ω * (![1 / 2, 1 / 2, 1 / 2, 1 / 2] ω - y ω) ^ 2 = 1 / 4)
-
-```
-
-### `O40` — O40 (`O-9` | Level-2 Frontier: Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization): — Strict-Saddle Perturbed-GD Escape, Local-SGD / DiLoCo Client-Drift Tradeoff, — 
-*File*: `TheoryLab/NNSubRiemannian/O40SaddleEscapeDiLoCoAndAsyncSGD.lean` (1425 lines | 6 theorems, 0 lemmas, 14 defs)
-
-**Definitions**: `diagSaddleLoss`, `diagSaddleStep`, `orthSaddleLoss`, `orthSaddleStep`, `localQuadStep`, `workerMean`, `workerDisp`, `globalQuadLoss`, `stale1Rec`, `stale1Quad`, `goldenCrit`, `stale2Rec`, `quarticSaddleLoss`, `quarticSaddleStep`
-
-```lean
-theorem strict_saddle_trap_and_pgd_escape {n : ℕ} (lam : Fin (n + 1) → ℝ)
-    (U : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (hU : U.transpose * U = 1)
-    (γ L η r R : ℝ) (hγ : 0 < γ) (hL : 0 < L) (hη : 0 < η) (hηL : η * L < 2)
-    (hlam0 : lam 0 = -γ) (hlam_pos : ∀ i : Fin (n + 1), i ≠ 0 → 0 ≤ lam i ∧ lam i ≤ L)
-    (hr : 0 < r) (hrR : r ≤ R) :
-    (∀ x₀ : Fin (n + 1) → ℝ, (U.transpose.mulVec x₀) 0 = 0 →
-      ∀ t : ℕ,
-        (U.transpose.mulVec ((orthSaddleStep η lam U)^[t] x₀)) 0 = 0 ∧
-        0 ≤ orthSaddleLoss lam U ((orthSaddleStep η lam U)^[t] x₀)) ∧
-    (let T : ℕ := Nat.ceil (Real.log (R / r) / Real.log (1 + η * γ))
-     (T : ℝ) < Real.log (R / r) / Real.log (1 + η * γ) + 1 ∧
-     (η * γ ≤ 1 → (T : ℝ) ≤ (2 / (η * γ)) * Real.log (R / r) + 1) ∧
-     (1 ≤ T → (1 + η * γ) ^ (T - 1) < R / r) ∧
-     ∀ x₀ : Fin (n + 1) → ℝ, r ≤ |(U.transpose.mulVec x₀) 0| →
-       R ≤ |(U.transpose.mulVec ((orthSaddleStep η lam U)^[T] x₀)) 0| ∧
-       orthSaddleLoss lam U ((orthSaddleStep η lam U)^[T] x₀) ≤
-         orthSaddleLoss lam U x₀ - (γ / 2) * (R ^ 2 - r ^ 2))
-
-theorem diloco_local_sgd_drift_tradeoff {M : ℕ} (hM : 0 < M)
-    (lam η : ℝ) (hlam : 0 < lam) (hη : 0 < η) (hηlam : η * lam < 1)
-    (xStar : Fin M → E) (x₀ : E) :
-    let q : ℝ := 1 - η * lam
-    let xBar : E := workerMean xStar
-    let ζ2 : ℝ := workerDisp xStar
-    let w : ℕ → Fin M → E := fun h m => (localQuadStep η lam (xStar m))^[h] x₀
-    let wBar : ℕ → E := fun h => workerMean (w h)
-    let D : ℕ → ℝ := fun h => workerDisp (w h)
-    (∀ h m, w h m = q ^ h • x₀ + (1 - q ^ h) • xStar m) ∧
-    (∀ h, wBar h = q ^ h • x₀ + (1 - q ^ h) • xBar) ∧
-    (∀ h, D h = (1 - q ^ h) ^ 2 * ζ2) ∧
-    (0 < ζ2 → ∀ h₁ h₂ : ℕ, h₁ < h₂ → D h₁ < D h₂) ∧
-    Tendsto D atTop (nhds ζ2) ∧
-    (∀ H : ℕ, (1 / (M : ℝ)) * ∑ m : Fin M, globalQuadLoss lam xStar (w H m) =
-      globalQuadLoss lam xStar (wBar H) + (lam / 2) * D H) ∧
-    (∀ H : ℕ, 1 ≤ H →
-      let sH : ℝ := 1 - q ^ H
-      let outerStep : ℝ → E → E := fun α x =>
-        x + α • (workerMean (fun m => (localQuadStep η lam (xStar m))^[H] x) - x)
-      (∀ α x, outerStep α x - xBar = (1 - α * sH) • (x - xBar)) ∧
-      (∀ α : ℝ, ∀ R : ℕ,
-        ‖(outerStep α)^[R] x₀ - xBar‖ = |1 - α * sH| ^ R * ‖x₀ - xBar‖) ∧
-      (∀ α : ℝ, |1 - α * sH| < 1 ↔ 0 < α ∧ α < 2 / sH) ∧
-      (outerStep (1 / sH) x₀ = xBar))
-
-theorem async_sgd_tau0_and_tau1_iff (s : ℝ) :
-    ((∀ x₀ : ℝ, Tendsto (fun t : ℕ => (1 - s) ^ t * x₀) atTop (nhds 0)) ↔ 0 < s ∧ s < 2) ∧
-    (s = 2 → ∀ t : ℕ, (1 - s) ^ t = (-1 : ℝ) ^ t) ∧
-    (2 < s → ∀ x₀ : ℝ, x₀ ≠ 0 → Tendsto (fun t : ℕ => |(1 - s) ^ t * x₀|) atTop atTop) ∧
-    (∀ x₀ x₁ : ℝ, ∀ t : ℕ,
-      stale1Quad s (stale1Rec s x₀ x₁ (t + 1)) (stale1Rec s x₀ x₁ t) =
-        s ^ t * stale1Quad s x₁ x₀) ∧
-    ((∀ x₀ x₁ : ℝ, Tendsto (stale1Rec s x₀ x₁) atTop (nhds 0)) ↔ 0 < s ∧ s < 1) ∧
-    (s = 1 → ∀ x₀ x₁ : ℝ, ∀ t : ℕ,
-      stale1Rec s x₀ x₁ (t + 3) = -stale1Rec s x₀ x₁ t ∧
-      stale1Rec s x₀ x₁ (t + 6) = stale1Rec s x₀ x₁ t) ∧
-    (1 < s → ∀ x₀ x₁ : ℝ, (x₀ ≠ 0 ∨ x₁ ≠ 0) →
-      ∃ c : ℝ, 0 < c ∧ ∀ t : ℕ,
-        c * s ^ t ≤ (stale1Rec s x₀ x₁ t) ^ 2 + (stale1Rec s x₀ x₁ (t + 1)) ^ 2)
-
-theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
-    (∀ r : ℝ, r ^ 3 - r ^ 2 + goldenCrit =
-      (r + goldenCrit) * (r ^ 2 - (1 + goldenCrit) * r + 1)) ∧
-    ((∀ x₀ x₁ x₂ : ℝ, Tendsto (stale2Rec s x₀ x₁ x₂) atTop (nhds 0)) ↔
-      0 < s ∧ s < goldenCrit) ∧
-    (let x : ℕ → ℝ := fun t => Real.cos ((t : ℝ) * Real.pi / 5)
-     (∀ t : ℕ, x (t + 3) = x (t + 2) - goldenCrit * x t) ∧
-     (∀ t : ℕ, x (t + 5) = -x t ∧ x (t + 10) = x t) ∧
-     (∀ k : ℕ, 1 ≤ k → k < 10 → x k ≠ x 0)) ∧
-    (goldenCrit < s → ∃ x₀ x₁ x₂ : ℝ, ¬ Tendsto (stale2Rec s x₀ x₁ x₂) atTop (nhds 0)) ∧
-    (goldenCrit < 1 ∧ (1 : ℝ) < 2)
-
-theorem quartic_strict_saddle_nonconvex_bonus (γ L η : ℝ)
-    (hγ : 0 < γ) (hL : 0 < L) (hη : 0 < η) (hηL : η * L < 2) (hηγ : η * γ ≤ 1 / 3) :
-    (∀ x y : ℝ, -γ ^ 2 / 4 ≤ quarticSaddleLoss γ L x y) ∧
-    quarticSaddleLoss γ L (Real.sqrt γ) 0 = -γ ^ 2 / 4 ∧
-    quarticSaddleLoss γ L (-Real.sqrt γ) 0 = -γ ^ 2 / 4 ∧
-    (∀ y₀ : ℝ, ∀ t : ℕ,
-      ((quarticSaddleStep η γ L)^[t] (0, y₀)).1 = 0 ∧
-      0 ≤ quarticSaddleLoss γ L ((quarticSaddleStep η γ L)^[t] (0, y₀)).1
-        ((quarticSaddleStep η γ L)^[t] (0, y₀)).2) ∧
-    (∀ x₀ y₀ : ℝ, 0 < |x₀| → |x₀| < Real.sqrt γ →
-      let p₁ := quarticSaddleStep η γ L (x₀, y₀)
-      |x₀| < |p₁.1| ∧ p₁.1 ^ 2 < 2 * γ ∧
-      (y₀ = 0 → quarticSaddleLoss γ L p₁.1 p₁.2 < 0))
-
-theorem saddle_diloco_async_o40_witness :
-    (let lam : Fin 2 → ℝ := ![-1, 2]
-     let x₀ : Fin 2 → ℝ := ![1 / 10, 1]
-     orthSaddleLoss lam 1 ((orthSaddleStep (1 / 2) lam 1)^[6] x₀) ≤
-       orthSaddleLoss lam 1 x₀ - 99 / 200 ∧
-     1 ≤ |(1 + (1 / 2 : ℝ) * 1) ^ 6 * (1 / 10 : ℝ)|) ∧
-    (let xStar : Fin 2 → ℝ := ![2, -2]
-     workerDisp (fun m => (localQuadStep (1 / 2) 1 (xStar m))^[1] (0 : ℝ)) = 1 ∧
-     workerDisp (fun m => (localQuadStep (1 / 2) 1 (xStar m))^[2] (0 : ℝ)) = 9 / 4 ∧
-     workerDisp (fun m => (localQuadStep (1 / 2) 1 (xStar m))^[3] (0 : ℝ)) = 49 / 16 ∧
-     (1 / (1 - (1 - (1 / 2 : ℝ) * 1) ^ 2) : ℝ) = 4 / 3) ∧
-    (stale1Rec 1 1 0 0 = 1 ∧ stale1Rec 1 1 0 1 = 0 ∧ stale1Rec 1 1 0 2 = -1 ∧
-     stale1Rec 1 1 0 3 = -1 ∧ stale1Rec 1 1 0 4 = 0 ∧ stale1Rec 1 1 0 5 = 1 ∧
-     stale1Rec 1 1 0 6 = 1) ∧
-    (1 / 2 < goldenCrit ∧ goldenCrit < 1 ∧ (1 : ℝ) < 2 ∧
-     ∀ r : ℝ, r ^ 3 - r ^ 2 + goldenCrit =
-       (r + goldenCrit) * (r ^ 2 - (1 + goldenCrit) * r + 1))
 
 ```
