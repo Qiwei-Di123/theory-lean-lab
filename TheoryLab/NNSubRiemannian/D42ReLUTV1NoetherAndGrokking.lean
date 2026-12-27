@@ -190,12 +190,12 @@ private lemma sum_fin_diff :
         ∑ i : Fin n, (f i.succ.castSucc - f i.castSucc.castSucc) :=
       Finset.sum_congr rfl fun i _ => by rw [Fin.succ_castSucc]
     rw [hprev, sum_fin_diff n (fun i => f i.castSucc)]
-    simp only [Fin.last_succ, Fin.castSucc_zero, Fin.succ_last]
+    simp only [Fin.castSucc_zero, Fin.succ_last]
     ring
 
 private lemma strictMono_of_step {N : ℕ} (x : Fin (N + 1) → ℝ)
     (hx : ∀ i : Fin N, x i.castSucc < x i.succ) : StrictMono x := by
-  have haux : ∀ (b : ℕ) (hb : b ≤ N) (a : ℕ), a < b → x ⟨a, by omega⟩ < x ⟨b, by omega⟩ := by
+  have haux : ∀ (b : ℕ) (hb : b ≤ N) (a : ℕ) (_ha : a < b), x ⟨a, by omega⟩ < x ⟨b, by omega⟩ := by
     intro b
     induction b with
     | zero => intro _ a ha; omega
@@ -305,14 +305,12 @@ private lemma tv1_lower_bound {N m : ℕ} (hN : 2 ≤ N)
       · have hb1 := (relu_affine_slope_props (w k) (b k) hlast_lt).1 hw
         have hb0 := (relu_affine_slope_props (w k) (b k) h0_lt).1 hw
         rw [abs_of_nonneg hw]
-        dsimp only [s]
-        change _ - _ ≤ w k
+        simp only [s, Fin.val_zero, zero_add]
         linarith [hb1.2, hb0.1]
       · have hb1 := (relu_affine_slope_props (w k) (b k) hlast_lt).2 hw.le
         have hb0 := (relu_affine_slope_props (w k) (b k) h0_lt).2 hw.le
         rw [abs_of_neg hw]
-        dsimp only [s]
-        change _ - _ ≤ -w k
+        simp only [s, Fin.val_zero, zero_add]
         linarith [hb1.2, hb0.1]
     have hmatch : ∑ j : Fin (N - 1), |a k *
         ((relu (w k * x ⟨j.val + 2, by omega⟩ + b k) - relu (w k * x ⟨j.val + 1, by omega⟩ + b k)) /
@@ -907,7 +905,7 @@ private lemma cos_mod_margin {p : ℕ} (hp : 3 ≤ p) (a b c : Fin p) :
         obtain ⟨q, hq⟩ := hdiv
         have h1 : a.val + b.val + p = p * q + c.val := by omega
         have := congrArg (· % p) h1
-        simp [Nat.add_mul_mod_self_left, Nat.mul_mod_right] at this
+        simp at this
         simpa using this
       rw [Nat.mod_eq_of_lt c.isLt] at hmod_eq
       exact hne hmod_eq.symm
@@ -1113,7 +1111,7 @@ theorem relu_tv1_noether_grokking_d42_witness :
   let WP : Fin 2 → Fin 2 → ℝ → ℝ :=
     ![![fun τ => 1 + τ / 4, fun _ => 0], ![fun τ => τ / 4, fun _ => 1]]
   have hx : ∀ i : Fin 3, x i.castSucc < x i.succ := by
-    intro i; fin_cases i <;> simp [x] <;> norm_num
+    intro i; fin_cases i <;> (simp [x]; norm_num)
   have htv : discreteTV1 x y = 6 := by
     change ∑ j : Fin 2, |secSlope x y ⟨j.val + 1, by omega⟩ - secSlope x y ⟨j.val, by omega⟩| = 6
     rw [Fin.sum_univ_two]
