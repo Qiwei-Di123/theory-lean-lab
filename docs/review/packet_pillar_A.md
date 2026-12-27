@@ -19,14 +19,14 @@
 
 ---
 ## 项目快照（自动机器提取）
-- **仓库**：`https://github.com/Qiwei-Di123/theory-lean-lab`（分支 `main` @ `f1428b9`，提交时间 `2026-12-26 22:01:08 -0800`）
-- **生成时间**：`2026-12-27 06:40 UTC`
-- **Lean 4 完整性扫描**：`PASSED: 174 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **规模统计**：`174` 个 Lean 文件（`107,309` 行），机器提取公开 `theorem` **`1176`** 条、公开 `lemma` **`353`** 条
-- **各支柱分布**：`C`=6（核心地基）｜ `E`=25（线性矩阵几何，已封箱）｜ `A`=35（架构）｜ `O`=36（优化器）｜ `D`=35（长时动力学与泛化）｜ `M`=35（宏观有效理论）｜ Base=2
+- **仓库**：`https://github.com/Qiwei-Di123/theory-lean-lab`（分支 `auto-explore` @ `c934250`，提交时间 `2026-12-27 06:45:05 +0000`）
+- **生成时间**：`2026-12-27 06:48 UTC`
+- **Lean 4 完整性扫描**：`PASSED: 180 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **规模统计**：`180` 个 Lean 文件（`111,932` 行），机器提取公开 `theorem` **`1205`** 条、公开 `lemma` **`392`** 条
+- **各支柱分布**：`C`=6（核心地基）｜ `E`=25（线性矩阵几何，已封箱）｜ `A`=37（架构）｜ `O`=37（优化器）｜ `D`=36（长时动力学与泛化）｜ `M`=37（宏观有效理论）｜ Base=2
 
 ---
-## 支柱 `A` 全部 35 个模块精确 Lean 定理声明（已剥离证明体）
+## 支柱 `A` 全部 37 个模块精确 Lean 定理声明（已剥离证明体）
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -2773,5 +2773,168 @@ theorem layernorm_quickgelu_alibi_a35_witness :
      let p := swaCausalSmax 1 z_m 2
      let μ := ∑ j ∈ Win, p j * u j
      ‖∑ j ∈ Win, (p j * (u j - μ)) • V j‖ ≤ 1)
+
+```
+
+### `A36` — A36 (`A-7` | Level-2 Frontier: Generative Flow Matching & Rectified Flow Geometry): — Conditional Flow Matching Unbiasedness, Benamou-Brenier Straight-Line Optimality, — 1-Step Rec
+*File*: `TheoryLab/NNSubRiemannian/A36FlowMatchingAndRectifiedFlow.lean` (651 lines | 5 theorems, 3 lemmas, 5 defs)
+
+```lean
+theorem cfm_pythagorean_unbiasedness_and_gradient
+    [Fintype ι] [Fintype α] [DecidableEq α]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (pos : ι → α) (u : ι → E) :
+    (∀ v : α → E, cfmLoss w pos u v = fmLoss w pos u v + condVar w pos u) ∧
+    0 ≤ condVar w pos u ∧
+    (∀ v : α → E, condVar w pos u ≤ cfmLoss w pos u v) ∧
+    (∀ v : α → E, cfmLoss w pos u v = condVar w pos u ↔
+      ∀ a : α, 0 < fiberWeight w pos a → v a = condVel w pos u a) ∧
+    (∀ v h : α → E,
+      HasDerivAt (fun s : ℝ => cfmLoss w pos u (fun a => v a + s • h a))
+        (2 * ∑ a : α, fiberWeight w pos a * ⟪v a - condVel w pos u a, h a⟫) 0 ∧
+      HasDerivAt (fun s : ℝ => fmLoss w pos u (fun a => v a + s • h a))
+        (2 * ∑ a : α, fiberWeight w pos a * ⟪v a - condVel w pos u a, h a⟫) 0) ∧
+    (0 < condVar w pos u ↔ ∃ i : ι, 0 < w i ∧ u i ≠ condVel w pos u (pos i))
+
+theorem cfm_linear_interpolant_identity [Fintype ι] [DecidableEq E]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (x₀ x₁ : ι → E) (t : ℝ) (v : E → E) :
+    let xt : ι → E := fun i => (1 - t) • x₀ i + t • x₁ i
+    let u : ι → E := fun i => x₁ i - x₀ i
+    let img := (Finset.univ.image xt)
+    let p : E → ℝ := fun x => ∑ i ∈ Finset.univ.filter (fun i => xt i = x), w i
+    let vStar : E → E := fun x => (p x)⁻¹ • ∑ i ∈ Finset.univ.filter (fun i => xt i = x), w i • u i
+    (∑ i : ι, w i * ‖v (xt i) - u i‖ ^ 2) =
+      (∑ x ∈ img, p x * ‖v x - vStar x‖ ^ 2) +
+      (∑ i : ι, w i * ‖vStar (xt i) - u i‖ ^ 2)
+
+theorem benamou_brenier_straight_line_optimality
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    (γ γ' : ℝ → E) (x₀ x₁ : E)
+    (hderiv : ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt γ (γ' t) t)
+    (hcont : ContinuousOn γ' (Set.Icc (0 : ℝ) 1))
+    (h0 : γ 0 = x₀) (h1 : γ 1 = x₁) :
+    (∫ t in (0 : ℝ)..1, ‖γ' t‖ ^ 2) =
+      ‖x₁ - x₀‖ ^ 2 + ∫ t in (0 : ℝ)..1, ‖γ' t - (x₁ - x₀)‖ ^ 2 ∧
+    ‖x₁ - x₀‖ ^ 2 ≤ ∫ t in (0 : ℝ)..1, ‖γ' t‖ ^ 2 ∧
+    ((∫ t in (0 : ℝ)..1, ‖γ' t‖ ^ 2) = ‖x₁ - x₀‖ ^ 2 ↔
+      ∀ t ∈ Set.Icc (0 : ℝ) 1, γ t = (1 - t) • x₀ + t • x₁) ∧
+    ‖x₁ - x₀‖ ≤ ∫ t in (0 : ℝ)..1, ‖γ' t‖ ∧
+    (∫ t in (0 : ℝ)..1, ‖γ' t‖) ^ 2 ≤ ∫ t in (0 : ℝ)..1, ‖γ' t‖ ^ 2
+
+theorem reflow_kinetic_energy_contraction {K : ℕ}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    (w : Fin K → ℝ) (hw : ∀ k, 0 ≤ w k)
+    (x₀ x₁ : Fin K → E) (γ γ' : Fin K → ℝ → E) (cVar : ℝ → ℝ)
+    (hderiv : ∀ k, ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt (γ k) (γ' k t) t)
+    (hcont : ∀ k, ContinuousOn (γ' k) (Set.Icc (0 : ℝ) 1))
+    (hcVar_cont : ContinuousOn cVar (Set.Icc (0 : ℝ) 1))
+    (hcVar_nn : ∀ t ∈ Set.Icc (0 : ℝ) 1, 0 ≤ cVar t)
+    (hmatch : ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      ∑ k : Fin K, w k * ‖γ' k t‖ ^ 2 = (∑ k : Fin K, w k * ‖x₁ k - x₀ k‖ ^ 2) - cVar t) :
+    let costOrig := ∑ k : Fin K, w k * ‖x₁ k - x₀ k‖ ^ 2
+    let costReflow := ∑ k : Fin K, w k * ‖γ k 1 - γ k 0‖ ^ 2
+    let bendDeficit := ∑ k : Fin K, w k * ∫ t in (0 : ℝ)..1, ‖γ' k t - (γ k 1 - γ k 0)‖ ^ 2
+    let crossDeficit := ∫ t in (0 : ℝ)..1, cVar t
+    costReflow + bendDeficit + crossDeficit = costOrig ∧
+    costReflow ≤ costOrig ∧
+    ((∃ k, 0 < w k ∧ ∃ t ∈ Set.Icc (0 : ℝ) 1, γ k t ≠ (1 - t) • γ k 0 + t • γ k 1) ∨
+      (∃ t ∈ Set.Icc (0 : ℝ) 1, 0 < cVar t) →
+      costReflow < costOrig)
+
+theorem l1_vs_l2_cfm_separation_and_a36_witness :
+    let e : ℝ × ℝ → EuclideanSpace ℝ (Fin 2) := fun p => WithLp.equiv 2 (Fin 2 → ℝ) |>.symm ![p.1, p.2]
+    let w : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+    let x₀ : Fin 2 → EuclideanSpace ℝ (Fin 2) := ![e (-1, 1), e (-1, -1)]
+    let x₁ : Fin 2 → EuclideanSpace ℝ (Fin 2) := ![e (1, -1), e (1, 1)]
+    let x₁' : Fin 2 → EuclideanSpace ℝ (Fin 2) := ![e (1, 1), e (1, -1)]
+    let xt : Fin 2 → EuclideanSpace ℝ (Fin 2) := fun i => (1 / 2 : ℝ) • x₀ i + (1 / 2 : ℝ) • x₁ i
+    let u : Fin 2 → EuclideanSpace ℝ (Fin 2) := fun i => x₁ i - x₀ i
+    let vStar : EuclideanSpace ℝ (Fin 2) := e (2, 0)
+    (∀ i : Fin 2, xt i = 0) ∧
+    (∑ i : Fin 2, w i * ‖vStar - u i‖ ^ 2) = 4 ∧
+    (∀ δ : ℝ, ∑ i : Fin 2, w i * ‖e (2, δ) - u i‖ ^ 2 = 4 + δ ^ 2) ∧
+    (∑ i : Fin 2, w i * ‖x₁ i - x₀ i‖ ^ 2) = 8 ∧
+    (∑ i : Fin 2, w i * ‖x₁' i - x₀ i‖ ^ 2) = 4 ∧
+    (let γ : ℝ → EuclideanSpace ℝ (Fin 2) := fun t => e (2 * t - 1, 4 * t * (1 - t))
+     let γ' : ℝ → EuclideanSpace ℝ (Fin 2) := fun t => e (2, 4 - 8 * t)
+     γ 0 = e (-1, 0) ∧ γ 1 = e (1, 0) ∧
+     (∫ t in (0 : ℝ)..1, ‖γ' t‖ ^ 2) = 28 / 3 ∧
+     ‖γ 1 - γ 0‖ ^ 2 = 4) ∧
+    (let u3 : Fin 3 → ℝ := ![0, 0, 1]
+     (∑ i : Fin 3, (1 / 3 : ℝ) * (u3 i - 1 / 3) ^ 2) = 2 / 9 ∧
+     (∑ i : Fin 3, (1 / 3 : ℝ) * (u3 i - 0) ^ 2) = 1 / 3 ∧
+     (∑ i : Fin 3, (1 / 3 : ℝ) * |u3 i - 0|) = 1 / 3 ∧
+     (∑ i : Fin 3, (1 / 3 : ℝ) * |u3 i - 1 / 3|) = 4 / 9)
+
+```
+
+### `A37` — A37 (`A-6` | Level-2 Frontier): Permutation-Invariant Attention vs. Recurrent State-Tracking Separation
+*File*: `TheoryLab/NNSubRiemannian/A37AttentionVsRNNStateTracking.lean` (502 lines | 4 theorems, 0 lemmas, 9 defs)
+
+```lean
+theorem perm_invariant_pooling_impossibility
+    {T : ℕ} {α β γ : Type*}
+    (pool : (Fin T → α) → β) (read : β → γ)
+    (hinv : ∀ (x : Fin T → α) (π : Equiv.Perm (Fin T)), pool (x ∘ π) = pool x) :
+    (∀ (x : Fin T → α) (π : Equiv.Perm (Fin T)), read (pool (x ∘ π)) = read (pool x)) ∧
+    (∀ (hT : 2 ≤ T) (a b : α), a ≠ b →
+      ∀ (x : Fin T → α),
+        x ⟨0, by omega⟩ = a → x ⟨1, by omega⟩ = b →
+        let π := Equiv.swap (⟨0, by omega⟩ : Fin T) ⟨1, by omega⟩
+        let x' := x ∘ π
+        x' ⟨0, by omega⟩ = b ∧ x' ⟨1, by omega⟩ = a ∧
+        x ≠ x' ∧ read (pool x) = read (pool x')) ∧
+    (∀ (v : α → ℝ) (x : Fin T → α) (π : Equiv.Perm (Fin T)),
+      unifAttn v (x ∘ π) = unifAttn v x) ∧
+    (∀ (v : α → ℝ) (x y : Fin T → α) (i₀ : Fin T),
+      (∀ i : Fin T, i ≠ i₀ → x i = y i) →
+      |unifAttn v x - unifAttn v y| = |v (x i₀) - v (y i₀)| / (T : ℝ))
+
+theorem bounded_logit_soft_attention_dilution
+    {T : ℕ} (hT : 0 < T) {α : Type*}
+    (s_x s_y : Fin T → ℝ) (v : α → ℝ) (x y : Fin T → α)
+    (i₀ : Fin T) (c B M : ℝ) (hB : 0 ≤ B) (hM : 0 ≤ M)
+    (hagree_x : ∀ i : Fin T, i ≠ i₀ → x i = y i)
+    (hagree_s : ∀ i : Fin T, i ≠ i₀ → s_x i = s_y i)
+    (hsx_lo : ∀ i : Fin T, c ≤ s_x i) (hsx_hi : ∀ i : Fin T, s_x i ≤ c + B)
+    (hsy_lo : ∀ i : Fin T, c ≤ s_y i) (hsy_hi : ∀ i : Fin T, s_y i ≤ c + B)
+    (hv_bound : ∀ a : α, |v a| ≤ M) :
+    let wx := fun i => Real.exp (s_x i) / ∑ j : Fin T, Real.exp (s_x j)
+    let wy := fun i => Real.exp (s_y i) / ∑ j : Fin T, Real.exp (s_y j)
+    (∑ i : Fin T, |wx i - wy i|) ≤ 2 * (Real.exp B - 1) / (T : ℝ) ∧
+    |softmaxAttn s_x v x - softmaxAttn s_y v y| ≤ (3 * Real.exp B - 1) * M / (T : ℝ)
+
+theorem rnn_ssm_parity_zk_and_s3_state_tracking :
+    (∀ l : List Bool, parityRun l = (-1 : ℝ) ^ (l.count true) ∧ |parityRun l| = 1) ∧
+    (∀ l₁ l₂ : List Bool, parityRun (l₁ ++ l₂) = parityRun l₁ * parityRun l₂) ∧
+    (∀ (l₁ l₂ : List Bool) (b : Bool),
+      |parityRun (l₁ ++ b :: l₂) - parityRun (l₁ ++ (!b) :: l₂)| = 2) ∧
+    (∀ (k : ℕ) (l : List (ZMod k)), modRun k l = l.sum) ∧
+    (∀ (k : ℕ), modRun k (List.replicate k (1 : ZMod k)) = 0) ∧
+    (∀ l : List (Equiv.Perm (Fin 3)),
+      s3Run l = permMat (l.foldl (fun g σ => σ * g) 1)) ∧
+    (∀ l₁ l₂ : List (Equiv.Perm (Fin 3)), s3Run (l₁ ++ l₂) = s3Run l₂ * s3Run l₁) ∧
+    (s3Run [Equiv.swap 0 1, Equiv.swap 1 2] ≠ s3Run [Equiv.swap 1 2, Equiv.swap 0 1])
+
+theorem attention_vs_rnn_a37_witness :
+    let v : Bool → ℝ := fun b => if b then -1 else 1
+    let x100 : Fin 100 → Bool := fun _ => false
+    let y100 : Fin 100 → Bool := fun i => if i = 0 then true else false
+    (|unifAttn v x100 - unifAttn v y100| = 1 / 50) ∧
+    (∀ (sx sy : Fin 100 → ℝ),
+      (∀ i : Fin 100, i ≠ 0 → sx i = sy i) →
+      (∀ i : Fin 100, 0 ≤ sx i ∧ sx i ≤ 1) →
+      (∀ i : Fin 100, 0 ≤ sy i ∧ sy i ≤ 1) →
+      |softmaxAttn sx v x100 - softmaxAttn sy v y100| ≤ (3 * Real.exp 1 - 1) / 100 ∧
+      (3 * Real.exp 1 - 1) / 100 < 8 / 100) ∧
+    (|parityRun (List.replicate 100 false) - parityRun (true :: List.replicate 99 false)| = 2) ∧
+    (let s01 : Equiv.Perm (Fin 3) := Equiv.swap 0 1
+     let s12 : Equiv.Perm (Fin 3) := Equiv.swap 1 2
+     (∀ {β γ : Type*} (pool : (Fin 2 → Equiv.Perm (Fin 3)) → β) (read : β → γ),
+       (∀ (z : Fin 2 → Equiv.Perm (Fin 3)) (π : Equiv.Perm (Fin 2)), pool (z ∘ π) = pool z) →
+       read (pool ![s01, s12]) = read (pool ![s12, s01])) ∧
+     s3Run [s01, s12] 0 1 = 1 ∧
+     s3Run [s12, s01] 0 1 = 0)
 
 ```

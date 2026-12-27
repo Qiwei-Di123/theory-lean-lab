@@ -19,14 +19,14 @@
 
 ---
 ## 项目快照（自动机器提取）
-- **仓库**：`https://github.com/Qiwei-Di123/theory-lean-lab`（分支 `main` @ `f1428b9`，提交时间 `2026-12-26 22:01:08 -0800`）
-- **生成时间**：`2026-12-27 06:40 UTC`
-- **Lean 4 完整性扫描**：`PASSED: 174 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **规模统计**：`174` 个 Lean 文件（`107,309` 行），机器提取公开 `theorem` **`1176`** 条、公开 `lemma` **`353`** 条
-- **各支柱分布**：`C`=6（核心地基）｜ `E`=25（线性矩阵几何，已封箱）｜ `A`=35（架构）｜ `O`=36（优化器）｜ `D`=35（长时动力学与泛化）｜ `M`=35（宏观有效理论）｜ Base=2
+- **仓库**：`https://github.com/Qiwei-Di123/theory-lean-lab`（分支 `auto-explore` @ `c934250`，提交时间 `2026-12-27 06:45:05 +0000`）
+- **生成时间**：`2026-12-27 06:48 UTC`
+- **Lean 4 完整性扫描**：`PASSED: 180 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **规模统计**：`180` 个 Lean 文件（`111,932` 行），机器提取公开 `theorem` **`1205`** 条、公开 `lemma` **`392`** 条
+- **各支柱分布**：`C`=6（核心地基）｜ `E`=25（线性矩阵几何，已封箱）｜ `A`=37（架构）｜ `O`=37（优化器）｜ `D`=36（长时动力学与泛化）｜ `M`=37（宏观有效理论）｜ Base=2
 
 ---
-## 支柱 `M` 全部 35 个模块精确 Lean 定理声明（已剥离证明体）
+## 支柱 `M` 全部 37 个模块精确 Lean 定理声明（已剥离证明体）
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -3213,5 +3213,175 @@ theorem qknorm_rope_m35_witness :
         inner ℝ (ropeF (fun f => ω f / 4) Δ' (rmsNormEpsVec 1 (rectMatToEuclLin (W_Q 0) x_q)))
           (rmsNormEpsVec 1 (rectMatToEuclLin (W_K 0) (x 0))) / Real.sqrt 2| ≤
         1 / Real.sqrt 2)
+
+```
+
+### `M36` — M36 (`M-6` | Level-2 Frontier: Random Matrix Theory & Spiked Spectral Phase Transition): — Rank-1 Spiked Perturbation Secular Law, Exact BBP-Type Outlier Threshold & Eigenvector Ov
+*File*: `TheoryLab/NNSubRiemannian/M36SpikedRMTAndBBP.lean` (1440 lines | 6 theorems, 29 lemmas, 15 defs)
+
+```lean
+theorem additive_rank1_secular_and_overlap {n : ℕ} (d u : Fin n → ℝ) {θ lam : ℝ}
+    (hθ : 0 < θ) (havoid : ∀ i, d i ≠ lam) :
+    HasDerivAt (secular d u) (-(secularNegDeriv d u lam)) lam ∧
+    ((∃ v : Fin n → ℝ, v ≠ 0 ∧ (diagPlusSpike d u θ).mulVec v = lam • v) ↔
+      θ * secular d u lam = 1) ∧
+    (∀ v : Fin n → ℝ, v ≠ 0 → (diagPlusSpike d u θ).mulVec v = lam • v →
+      dot v u ^ 2 / normSq v = 1 / (θ ^ 2 * secularNegDeriv d u lam)) ∧
+    (∀ Q : Matrix (Fin n) (Fin n) ℝ, Q * Qᵀ = 1 → Qᵀ * Q = 1 →
+      let M := Q * Matrix.diagonal d * Qᵀ + θ • Matrix.vecMulVec (Q.mulVec u) (Q.mulVec u)
+      ((∃ w : Fin n → ℝ, w ≠ 0 ∧ M.mulVec w = lam • w) ↔ θ * secular d u lam = 1) ∧
+      (∀ w : Fin n → ℝ, w ≠ 0 → M.mulVec w = lam • w →
+        dot w (Q.mulVec u) ^ 2 / normSq w = 1 / (θ ^ 2 * secularNegDeriv d u lam)))
+
+theorem additive_rank1_outlier_threshold_and_monotonicity {n : ℕ} [NeZero n]
+    (d u : Fin n → ℝ) (hu : normSq u = 1) :
+    let hne : (Finset.univ : Finset (Fin n)).Nonempty := Finset.univ_nonempty
+    let dMax := Finset.univ.sup' hne d
+    let dBar := ∑ i : Fin n, u i ^ 2 * d i
+    (∀ θ lam : ℝ, 0 < θ → dMax < lam → θ * secular d u lam = 1 →
+      dBar + θ ≤ lam ∧ lam ≤ dMax + θ) ∧
+    (∀ θ₁ θ₂ lam₁ lam₂ : ℝ, 0 < θ₁ → θ₁ < θ₂ → dMax < lam₁ → dMax < lam₂ →
+      θ₁ * secular d u lam₁ = 1 → θ₂ * secular d u lam₂ = 1 → lam₁ < lam₂) ∧
+    ((∀ i, d i = dMax → u i = 0) →
+      0 < secular d u dMax ∧
+      let θc := (secular d u dMax)⁻¹
+      0 < θc ∧
+      (∀ θ, 0 < θ → θ ≤ θc →
+        (¬ ∃ lam > dMax, ∃ v : Fin n → ℝ, v ≠ 0 ∧ (diagPlusSpike d u θ).mulVec v = lam • v) ∧
+        (∀ k, d k = dMax →
+          (diagPlusSpike d u θ).mulVec (Pi.single k 1 : Fin n → ℝ) =
+            dMax • (Pi.single k 1 : Fin n → ℝ) ∧
+          dot (Pi.single k 1 : Fin n → ℝ) u = 0)) ∧
+      (∀ θ, θc < θ →
+        (∃! lam : ℝ, dMax < lam ∧ θ * secular d u lam = 1) ∧
+        (∀ lam, dMax < lam → θ * secular d u lam = 1 →
+          let v : Fin n → ℝ := fun i => u i / (lam - d i)
+          v ≠ 0 ∧ (diagPlusSpike d u θ).mulVec v = lam • v ∧ 0 < dot v u ^ 2 / normSq v))) ∧
+    ((∃ i, d i = dMax ∧ u i ≠ 0) →
+      ∀ θ, 0 < θ → ∃! lam : ℝ, dMax < lam ∧ θ * secular d u lam = 1)
+
+theorem additive_rank1_cauchy_interlacing {m : ℕ} [NeZero m] (d u : Fin m → ℝ)
+    (hstrict : StrictMono d) (hu : ∀ k, u k ≠ 0) {θ : ℝ} (hθ : 0 < θ) :
+    ∃ lam : Fin m → ℝ,
+      (∀ k, d k < lam k) ∧
+      (∀ k (hk : k.val + 1 < m), lam k < d ⟨k.val + 1, hk⟩) ∧
+      (∀ k, θ * secular d u (lam k) = 1) ∧
+      (∀ k, ∃ v : Fin m → ℝ, v ≠ 0 ∧ (diagPlusSpike d u θ).mulVec v = lam k • v)
+
+theorem multiplicative_rank1_secular_and_overlap {n : ℕ} (d u : Fin n → ℝ)
+    (hu : normSq u = 1) {θ lam : ℝ} (hθ : 0 < θ) (hlam : 0 < lam)
+    (havoid : ∀ i, d i ≠ lam) :
+    ((∃ v : Fin n → ℝ, v ≠ 0 ∧ (multSpike d u θ).mulVec v = lam • v) ↔
+      lam * secular d u lam = (1 + θ) / θ) ∧
+    (∀ v : Fin n → ℝ, v ≠ 0 → (multSpike d u θ).mulVec v = lam • v →
+      dot v u ^ 2 / normSq v =
+        1 / ((θ ^ 2 / (1 + θ)) * (lam ^ 2 * secularNegDeriv d u lam) - θ))
+
+theorem mp_stieltjes_and_bbp_phase_transition {γ : ℝ} (hγ : 0 < γ) :
+    (∀ g ∈ Set.Ioo (0 : ℝ) 1,
+      mpEdgePlus γ ≤ mpZ γ g ∧ (mpZ γ g = mpEdgePlus γ ↔ g = 1 / (1 + Real.sqrt γ)) ∧
+      HasDerivAt (mpZ γ) (γ / (1 - g) ^ 2 - 1 / g ^ 2) g) ∧
+    (∀ θ, 0 < θ → θ ≤ Real.sqrt γ →
+      ¬ ∃ lam > mpEdgePlus γ, lam * mpStieltjes γ lam = (1 + θ) / θ) ∧
+    bbpOverlap γ (Real.sqrt γ) = 0 ∧
+    (∀ θ, Real.sqrt γ < θ →
+      (∃! lam : ℝ, mpEdgePlus γ < lam ∧ lam * mpStieltjes γ lam = (1 + θ) / θ) ∧
+      let lam := bbpOutlier γ θ
+      let g := mpCompanion γ lam
+      mpEdgePlus γ < lam ∧
+      lam - mpEdgePlus γ = (θ - Real.sqrt γ) ^ 2 / θ ∧
+      g = 1 / (1 + θ) ∧
+      lam * mpStieltjes γ lam = (1 + θ) / θ ∧
+      (∃ s' : ℝ, HasDerivAt (mpStieltjes γ) s' lam ∧
+        -(lam ^ 2 * s') = (1 + θ) ^ 2 / (θ ^ 2 * (1 - γ / θ ^ 2)) ∧
+        1 / ((θ ^ 2 / (1 + θ)) * (lam ^ 2 * (-s')) - θ) = bbpOverlap γ θ) ∧
+      bbpOverlap γ θ = (-(g) * (γ / (1 - g) ^ 2 - 1 / g ^ 2)) / lam ∧
+      0 < bbpOverlap γ θ ∧ bbpOverlap γ θ < 1) ∧
+    StrictMonoOn (bbpOverlap γ) (Set.Ioi (Real.sqrt γ)) ∧
+    Tendsto (bbpOverlap γ) (nhdsWithin (Real.sqrt γ) (Set.Ioi (Real.sqrt γ))) (nhds 0) ∧
+    Tendsto (bbpOverlap γ) atTop (nhds 1)
+
+theorem spiked_rmt_bbp_m36_witness :
+    let d : Fin 3 → ℝ := ![4, 1, 0]
+    let u : Fin 3 → ℝ := ![0, 1 / Real.sqrt 2, 1 / Real.sqrt 2]
+    let v : Fin 3 → ℝ := ![0, 6, 5]
+    let e0 : Fin 3 → ℝ := ![1, 0, 0]
+    normSq u = 1 ∧
+    (secular d u 4)⁻¹ = 24 / 7 ∧
+    (¬ ∃ lam : ℝ, lam > 4 ∧ ∃ w : Fin 3 → ℝ, w ≠ 0 ∧ (diagPlusSpike d u 3).mulVec w = lam • w) ∧
+    (diagPlusSpike d u 3).mulVec e0 = (4 : ℝ) • e0 ∧ dot e0 u = 0 ∧
+    (diagPlusSpike d u (60 / 11)).mulVec v = (6 : ℝ) • v ∧
+    dot v u ^ 2 / normSq v = 121 / 122 ∧
+    (6 : ℝ) * secular d u 6 = (1 + 10) / 10 ∧
+    1 / (((10 : ℝ) ^ 2 / (1 + 10)) * ((6 : ℝ) ^ 2 * secularNegDeriv d u 6) - 10) = 11 / 12 ∧
+    mpEdgePlus 1 = 4 ∧
+    (¬ ∃ lam > 4, lam * mpStieltjes 1 lam = 3) ∧
+    bbpOverlap 1 1 = 0 ∧
+    bbpOutlier 1 2 = 9 / 2 ∧
+    mpCompanion 1 (9 / 2) = 1 / 3 ∧
+    mpStieltjes 1 (9 / 2) = 1 / 3 ∧
+    bbpOverlap 1 2 = 1 / 2
+
+```
+
+### `M37` — M37 (`M-7` | Level-2 Frontier: Information Theory, Bottleneck & Rate-Distortion): — Gaussian Rate-Distortion Reverse Water-Filling, Shannon Data-Processing Chain Rule — & Exact Inf
+*File*: `TheoryLab/NNSubRiemannian/M37RateDistortionAndIB.lean` (611 lines | 4 theorems, 0 lemmas, 7 defs)
+
+```lean
+theorem gaussian_rate_distortion_reverse_waterfilling {n : ℕ}
+    (v : Fin n → ℝ) (hv : ∀ i, 0 < v i) {θ : ℝ} (hθ : 0 < θ) :
+    let dStar := waterFill v θ
+    let D := ∑ i : Fin n, dStar i
+    (∀ i, 0 < dStar i ∧ dStar i ≤ v i) ∧
+    (∀ i, (1 / 2) * Real.log (v i / dStar i) = 0 ↔ v i ≤ θ) ∧
+    (∀ i, 0 < (1 / 2) * Real.log (v i / dStar i) ↔ θ < v i) ∧
+    (∀ d : Fin n → ℝ, (∀ i, 0 < d i ∧ d i ≤ v i) → (∑ i : Fin n, d i) ≤ D →
+      (D - ∑ i : Fin n, d i) / (2 * θ) ≤ gaussRate v d - gaussRate v dStar ∧
+      gaussRate v dStar ≤ gaussRate v d ∧
+      (gaussRate v d = gaussRate v dStar ↔ ∀ i, d i = dStar i))
+
+theorem shannon_data_processing_inequality {X Y Z : Type*} [Fintype X] [Fintype Y] [Fintype Z]
+    (pXY : X → Y → ℝ) (K : Y → Z → ℝ)
+    (hpXY : ∀ x y, 0 ≤ pXY x y) (hK : ∀ y z, 0 ≤ K y z)
+    (hK_sum : ∀ y, ∑ z : Z, K y z = 1) :
+    let pXYZ : X → Y → Z → ℝ := fun x y z => pXY x y * K y z
+    let pXZ : X → Z → ℝ := fun x z => ∑ y : Y, pXYZ x y z
+    let pYZ : Y → Z → ℝ := fun y z => ∑ x : X, pXYZ x y z
+    let pZ : Z → ℝ := fun z => ∑ x : X, ∑ y : Y, pXYZ x y z
+    mutualInfo pXY - mutualInfo pXZ = condMutualInfo pXYZ ∧
+    0 ≤ condMutualInfo pXYZ ∧
+    mutualInfo pXZ ≤ mutualInfo pXY ∧
+    (mutualInfo pXZ = mutualInfo pXY ↔
+      ∀ x y z, 0 < pXYZ x y z → pXYZ x y z * pZ z = pXZ x z * pYZ y z)
+
+theorem gaussian_information_bottleneck_phase_transition {ρ2 : ℝ}
+    (hρ0 : 0 < ρ2) (hρ1 : ρ2 < 1) :
+    (∀ β α : ℝ, 0 < β → 0 ≤ α →
+      HasDerivAt (ibLag ρ2 β)
+        ((1 / (2 * (1 + α))) * (ρ2 / (1 + (1 - ρ2) * α) - β⁻¹)) α) ∧
+    (∀ β : ℝ, 0 < β → β ≤ ρ2⁻¹ →
+      ∀ α : ℝ, 0 < α → ibLag ρ2 β α < ibLag ρ2 β 0) ∧
+    (∀ β : ℝ, ρ2⁻¹ < β →
+      let αStar := (β * ρ2 - 1) / (1 - ρ2)
+      0 < αStar ∧
+      (∀ α : ℝ, 0 ≤ α → α ≠ αStar → ibLag ρ2 β α < ibLag ρ2 β αStar) ∧
+      ibRel ρ2 αStar = (1 / 2) * Real.log ((1 - β⁻¹) / (1 - ρ2)) ∧
+      0 < ibRel ρ2 αStar) ∧
+    Tendsto (fun β : ℝ => ibRel ρ2 ((β * ρ2 - 1) / (1 - ρ2)))
+      (nhdsWithin ρ2⁻¹ (Set.Ioi ρ2⁻¹)) (nhds 0) ∧
+    Tendsto (fun β : ℝ => ibRel ρ2 ((β * ρ2 - 1) / (1 - ρ2)))
+      atTop (nhds ((1 / 2) * Real.log (1 / (1 - ρ2))))
+
+theorem info_bottleneck_waterfilling_m37_witness :
+    let v : Fin 3 → ℝ := ![4, 1, 1 / 4]
+    let dAlt : Fin 3 → ℝ := ![5 / 4, 3 / 4, 1 / 4]
+    waterFill v 1 = ![1, 1, 1 / 4] ∧
+    (∑ i : Fin 3, waterFill v 1 i) = 9 / 4 ∧
+    gaussRate v (waterFill v 1) = Real.log 2 ∧
+    gaussRate v (waterFill v 1) < gaussRate v dAlt ∧
+    (∀ α : ℝ, 0 < α → ibLag (1 / 2) 2 α < ibLag (1 / 2) 2 0) ∧
+    (∀ α : ℝ, 0 ≤ α → α ≠ 2 → ibLag (1 / 2) 4 α < ibLag (1 / 2) 4 2) ∧
+    ibRate 2 = (1 / 2) * Real.log 3 ∧
+    ibRel (1 / 2) 2 = (1 / 2) * Real.log (3 / 2)
 
 ```

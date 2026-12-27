@@ -1,23 +1,53 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
-  "branch": "main",
-  "commit_sha": "f1428b9",
-  "commit_date": "2026-12-26 22:01:08 -0800",
-  "generated_at": "2026-12-27 06:40 UTC",
+  "branch": "auto-explore",
+  "commit_sha": "c934250",
+  "commit_date": "2026-12-27 06:45:05 +0000",
+  "generated_at": "2026-12-27 06:48 UTC",
   "integrity_passed": true,
-  "total_lean_files": 174,
-  "total_lines": 107309,
-  "total_theorems": 1176,
-  "total_lemmas": 353,
+  "total_lean_files": 180,
+  "total_lines": 111932,
+  "total_theorems": 1205,
+  "total_lemmas": 392,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 35,
-    "O": 36,
-    "D": 35,
-    "M": 35
+    "A": 37,
+    "O": 37,
+    "D": 36,
+    "M": 37
   },
   "recent_modules": [
+    {
+      "id": "M37",
+      "title": "M37 (`M-7` | Level-2 Frontier: Information Theory, Bottleneck & Rate-Distortion): — Gaussian Rate-Distortion Reverse Water-Filling, Shannon Data-Processing Chain Rule — & Exact Inf",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/M37RateDistortionAndIB.lean"
+    },
+    {
+      "id": "D36",
+      "title": "D36 (`D-8` | Level-2 Frontier: Self-Supervised / Contrastive Learning & BYOL Anti-Collapse): — Hyperspherical InfoNCE Alignment-Uniformity, Simplex ETF Optimality, Dimensional-Coll",
+      "theorems": 5,
+      "file": "TheoryLab/NNSubRiemannian/D36ContrastiveETFAndBYOL.lean"
+    },
+    {
+      "id": "O37",
+      "title": "O37 (`O-8` | Level-2 Frontier: RL Policy-Gradient, Trust-Region Monotonic Improvement & Reward Hacking): — Exact Performance-Difference Lemma, KL-Mirror Symmetric Ascent & Goodhart",
+      "theorems": 5,
+      "file": "TheoryLab/NNSubRiemannian/O37RLPolicyGradAndGoodhart.lean"
+    },
+    {
+      "id": "A36",
+      "title": "A36 (`A-7` | Level-2 Frontier: Generative Flow Matching & Rectified Flow Geometry): — Conditional Flow Matching Unbiasedness, Benamou-Brenier Straight-Line Optimality, — 1-Step Rec",
+      "theorems": 5,
+      "file": "TheoryLab/NNSubRiemannian/A36FlowMatchingAndRectifiedFlow.lean"
+    },
+    {
+      "id": "M36",
+      "title": "M36 (`M-6` | Level-2 Frontier: Random Matrix Theory & Spiked Spectral Phase Transition): — Rank-1 Spiked Perturbation Secular Law, Exact BBP-Type Outlier Threshold & Eigenvector Ov",
+      "theorems": 6,
+      "file": "TheoryLab/NNSubRiemannian/M36SpikedRMTAndBBP.lean"
+    },
     {
       "id": "D35",
       "title": "D35 (`D34 × D24 × O36 × A35` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **174th Lean file!**): — Exponential-Rate `LayerNorm-ε → Muon` Shift Annihilation, `QuickGELU(β)`-`MLP` L",
@@ -47,86 +77,56 @@
       "title": "D34 (`D33 × D24 × O35 × A34` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **170th Lean file milestone!**): — Exponential-Rate `Muon` `QK-Norm` Score Sensitivity, Triple-Ball `QK-N",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/D34MuonQKNormRoPESWAExp.lean"
-    },
-    {
-      "id": "O35",
-      "title": "O35 (`O34 × O25 × O29 × A34 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **169th Lean file!**): — `Muon`-Trained `QK-Norm` Score Sensitivity, `QK-Norm + RoPE + SWA` Context",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/O35MuonQKNormRoPESWA.lean"
-    },
-    {
-      "id": "A34",
-      "title": "A34 (`A01 × A05 × A24 × A31 × A32` | Deepens `A-1`, `A-2`, `A-3`, `A-5` — **opens Round 26, 168th Lean file!**): — `QK-Norm` Attention Score Jacobian & Radial Damping, `RoPE` `SO(2",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/A34QKNormRoPEJacAndSWA.lean"
-    },
-    {
-      "id": "M34",
-      "title": "M34 (`M24 × M33 × A33 × O34 × D33` | Deepens `M-1`, `M-4`, `M-5` — **closes Round 25, 167th Lean file!**): — Triple-Log `SwiGLU` Jacobian Entry Scaling, `Pre-Norm` `L`-Layer Log En",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/M34SwiGLUPreNormLogScalingAndUnified.lean"
-    },
-    {
-      "id": "D33",
-      "title": "D33 (`D32 × D24 × O34 × A33` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **166th Lean file!**): — Exponential-Rate `Muon` Dimension-Free `SwiGLU` Jacobian, `Pre-Norm` `L`-Layer S",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/D33MuonSwiGLUPreNormExp.lean"
-    },
-    {
-      "id": "O34",
-      "title": "O34 (`O33 × A33 × O25 × O29 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **165th Lean file!**): — `Muon`-Trained Dimension-Free `SwiGLU` Jacobian, `Pre-Norm` `L`-Layer Resi",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/O34MuonSwiGLUJacAndPreNormBlock.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 62.6,
-      "est_tokens": 18559
+      "size_kb": 60.5,
+      "est_tokens": 17981
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 51.9,
-      "est_tokens": 14691
+      "size_kb": 34.4,
+      "est_tokens": 9529
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 159.3,
-      "est_tokens": 45304
+      "size_kb": 168.8,
+      "est_tokens": 48041
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 181.2,
-      "est_tokens": 51740
+      "size_kb": 185.3,
+      "est_tokens": 52908
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 182.1,
-      "est_tokens": 52074
+      "size_kb": 187.3,
+      "est_tokens": 53589
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 198.6,
-      "est_tokens": 57151
+      "size_kb": 207.8,
+      "est_tokens": 59794
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
       "rel_path": "docs/review/packet_core_CE.md",
       "size_kb": 42.0,
-      "est_tokens": 12079
+      "est_tokens": 12082
     },
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 956.7,
-      "est_tokens": 277212
+      "size_kb": 984.7,
+      "est_tokens": 285268
     }
   }
 }

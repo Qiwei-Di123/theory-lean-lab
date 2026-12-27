@@ -5362,3 +5362,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 
 
 
+
+## 2026-12-27 · A37 验真卡片：【Level-2 新前沿 `A-6` 首战 · 表达力与形式语言分离 · **第 180 个 Lean 文件里程碑！**】置换不变软注意力 vs. 常状态线性/矩阵 RNN 状态追踪分离
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3058/3058` jobs [A37 单文件 `12s`]，`check_integrity.py` **180** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A37AttentionVsRNNStateTracking.lean`
+
+### 一句话白话
+**打响 Level-2 表达力与电路复杂度前沿（`A-6`）第一枪——用 4 条定理严格证明“单层有界 logit 软注意力 / 置换不变池化”和“常状态乘法/矩阵 RNN（SSM）”之间存在无法抹平的状态追踪鸿沟：**
+1. **置换不变池化的对换失明（`perm_invariant_pooling_impossibility`）**：只要网络读出经由任意置换不变摘要（`pool (x ∘ π) = pool x`），就必然对**任意两不同 token 互换**完全失明（`read (pool x) = read (pool x')`），无法区分非交换顺序 `AB` 与 `BA`；均匀软注意力还精确满足 **`|Δ| = |v(x_{i₀}) - v(y_{i₀})| / T`** 的 `1/T` 稀释。
+2. **加强版：任意有界 logit 单层 Softmax 自注意力的 `O(M e^B / T)` 稀释（`bounded_logit_soft_attention_dilution`）**：即使**允许被翻转的 token 改变自己的 key/logit**（只要 `s_x, s_y ∈ [c, c+B]` 且 `|v| ≤ M`），注意力权重的总变差偏移仍被 **`2(e^B - 1)/T`** 锁死，输出偏移被 **`(3 e^B - 1) M / T`** 锁死（在 `B = 0` 时精确退化到尖锐的 `2M/T`）！
+3. **常状态线性/矩阵 RNN 的精确状态追踪（`rnn_ssm_parity_zk_and_s3_state_tracking`）**：
+   - **`ℤ₂` 奇偶性**：`1` 个标量状态 `h ← ±h` 精确追踪 `(-1)^(count true)`，支持并行前缀扫描同态，且**任意翻转 1 个 bit 永远产生与序列长度 `T` 无关的精确距离 `2`**！
+   - **`ℤ_k` 模加计数**：`ZMod k` 状态精确追踪循环和与 `k`-周期性。
+   - **非阿贝尔 `S₃` 群乘追踪**：常数 **`3×3` 置换矩阵线性递推** `H ← permMat(σ) H` 精确追踪 `S₃` 群乘与并行扫描同态，轻松区分 `[s₀₁, s₁₂]` 与 `[s₁₂, s₀₁]`！
+
+### 成立前提（与被 Lean 审计抓出的细节注记）
+- **审阅抓出的小笔误（故评 `MINOR_DIFF`）**：原猜想口语写“等计数但奇偶性不同的串”，严格上等计数二元串奇偶性必然相同，真正被置换不变层混淆的是**非交换顺序**（如 `S₃` 中 `[s₀₁, s₁₂]` 与 `[s₁₂, s₀₁]`）。本模块已精准改为证明对换失明 + 非交换 `S₃` 分离，并把均匀 logit 稀释**大幅加强**为任意有界 logit `[c, c+B]` 自注意力稀释。
+- **诚实边界**：仅分离“置换不变池化 / 单层有界 logit 软注意力”与“常状态输入依赖线性矩阵 RNN”，不声称已形式化带位置编码的多层因果硬注意力 Transformer 或开放复杂度猜想 `TC⁰ ≠ NC¹`。
+
+### 极简具体例子（`attention_vs_rnn_a37_witness`）
+- **`T = 100` 翻转第 0 位（`false ↦ 1, true ↦ -1`）**：均匀软注意力输出仅动 **`1/50`**，`B = 1` 有界 Softmax 注意力至多动 **`(3e - 1)/100 < 8/100`**；而 `1` 标量 RNN 奇偶自动机给出精确距离 **`2`**（相对均匀注意力整整 **`100×`** 差距）！
+- **`S₃` 顺序互换（`![swap 0 1, swap 1 2]` vs `![swap 1 2, swap 0 1]`）**：所有置换不变池化输出**恒等**，而 `3×3` 矩阵递推 `s3Run` 在 `(0, 1)` 元素给出 **`1` vs `0`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A37AttentionVsRNNStateTracking.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `perm_invariant_pooling_impossibility`、`bounded_logit_soft_attention_dilution`、`rnn_ssm_parity_zk_and_s3_state_tracking`、`attention_vs_rnn_a37_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（修正了口语等计数奇偶笔误，反而将均匀注意力加强至任意有界 logit 自注意力并明确复杂度边界；**第 180 个 Lean 文件里程碑、首个 `A-6` Level-2 前沿模块！**）。
+---

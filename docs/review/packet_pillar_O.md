@@ -19,14 +19,14 @@
 
 ---
 ## 项目快照（自动机器提取）
-- **仓库**：`https://github.com/Qiwei-Di123/theory-lean-lab`（分支 `main` @ `f1428b9`，提交时间 `2026-12-26 22:01:08 -0800`）
-- **生成时间**：`2026-12-27 06:40 UTC`
-- **Lean 4 完整性扫描**：`PASSED: 174 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **规模统计**：`174` 个 Lean 文件（`107,309` 行），机器提取公开 `theorem` **`1176`** 条、公开 `lemma` **`353`** 条
-- **各支柱分布**：`C`=6（核心地基）｜ `E`=25（线性矩阵几何，已封箱）｜ `A`=35（架构）｜ `O`=36（优化器）｜ `D`=35（长时动力学与泛化）｜ `M`=35（宏观有效理论）｜ Base=2
+- **仓库**：`https://github.com/Qiwei-Di123/theory-lean-lab`（分支 `auto-explore` @ `c934250`，提交时间 `2026-12-27 06:45:05 +0000`）
+- **生成时间**：`2026-12-27 06:48 UTC`
+- **Lean 4 完整性扫描**：`PASSED: 180 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **规模统计**：`180` 个 Lean 文件（`111,932` 行），机器提取公开 `theorem` **`1205`** 条、公开 `lemma` **`392`** 条
+- **各支柱分布**：`C`=6（核心地基）｜ `E`=25（线性矩阵几何，已封箱）｜ `A`=37（架构）｜ `O`=37（优化器）｜ `D`=36（长时动力学与泛化）｜ `M`=37（宏观有效理论）｜ Base=2
 
 ---
-## 支柱 `O` 全部 36 个模块精确 Lean 定理声明（已剥离证明体）
+## 支柱 `O` 全部 37 个模块精确 Lean 定理声明（已剥离证明体）
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -3073,5 +3073,77 @@ theorem muon_ln_qg_alibi_o36_witness :
      let p := swaCausalSmax 1 z_m 3
      let μ := ∑ j ∈ Win, p j * u j
      ∀ t : ℕ, ‖∑ j ∈ Win, (p j * (u j - μ)) • rectMatToEuclLin (W t) (x j)‖ ≤ 2)
+
+```
+
+### `O37` — O37 (`O-8` | Level-2 Frontier: RL Policy-Gradient, Trust-Region Monotonic Improvement & Reward Hacking): — Exact Performance-Difference Lemma, KL-Mirror Symmetric Ascent & Goodhart
+*File*: `TheoryLab/NNSubRiemannian/O37RLPolicyGradAndGoodhart.lean` (701 lines | 5 theorems, 3 lemmas, 6 defs)
+
+```lean
+theorem performance_difference_lemma [Fintype S] [Fintype A]
+    (r : S → A → ℝ) (P : S → A → S → ℝ) (μ : S → ℝ) (_π π' : S → A → ℝ) (γ : ℝ)
+    (V d : S → ℝ)
+    (hπ'_sum : ∀ s, ∑ a : A, π' s a = 1)
+    (hocc : ∀ s', d s' = μ s' + γ * ∑ s : S, d s * ∑ a : A, π' s a * P s a s') :
+    let Q : S → A → ℝ := fun s a => r s a + γ * ∑ s' : S, P s a s' * V s'
+    let adv : S → A → ℝ := fun s a => Q s a - V s
+    let J' : ℝ := ∑ s : S, d s * ∑ a : A, π' s a * r s a
+    let J : ℝ := ∑ s : S, μ s * V s
+    J' - J = ∑ s : S, d s * ∑ a : A, π' s a * adv s a
+
+theorem finite_horizon_performance_difference [Fintype S] [Fintype A]
+    (r : S → A → ℝ) (P : S → A → S → ℝ) (μ : S → ℝ) (π π' : S → A → ℝ) (γ : ℝ)
+    (hπ'_sum : ∀ s, ∑ a : A, π' s a = 1) (T : ℕ) :
+    (∑ s : S, μ s * finiteValue r P π' γ T s) - (∑ s : S, μ s * finiteValue r P π γ T s) =
+      ∑ t ∈ Finset.range T, γ ^ t * ∑ s : S, stateDist μ P π' t s *
+        ∑ a : A, π' s a *
+          (r s a + γ * (∑ s' : S, P s a s' * finiteValue r P π γ (T - 1 - t) s') -
+            finiteValue r P π γ (T - t) s)
+
+theorem kl_mirror_policy_improvement [Fintype A] [Nonempty A]
+    (π r : A → ℝ) (hπ : ∀ a, 0 < π a) (hsum : ∑ a : A, π a = 1) {η : ℝ} (hη : 0 < η) :
+    let π' := tiltedPolicy π r η
+    let Z := tiltedZ π r η
+    (∀ a, 0 < π' a) ∧ (∑ a : A, π' a = 1) ∧
+    klDiv π' π = η * expect π' r - Real.log Z ∧
+    klDiv π π' = Real.log Z - η * expect π r ∧
+    klDiv π' π + klDiv π π' = η * (expect π' r - expect π r) ∧
+    expect π' r - expect π r = (1 / η) * (klDiv π' π + klDiv π π') ∧
+    expect π r ≤ expect π' r ∧
+    (expect π r < expect π' r ↔ ∃ a b : A, r a ≠ r b) ∧
+    (∀ q : A → ℝ, (∀ a, 0 ≤ q a) → (∑ a : A, q a = 1) →
+      expect q r - (1 / η) * klDiv q π = (1 / η) * Real.log Z - (1 / η) * klDiv q π' ∧
+      expect q r - (1 / η) * klDiv q π ≤ (1 / η) * Real.log Z ∧
+      (expect q r - (1 / η) * klDiv q π = (1 / η) * Real.log Z ↔ q = π'))
+
+theorem goodhart_reward_hacking_dichotomy [Fintype A] [Nonempty A]
+    (πRef rTrue rHat : A → ℝ) (hπ : ∀ a, 0 < πRef a) (hsum : ∑ a : A, πRef a = 1) :
+    let baseT := expect πRef rTrue
+    let baseH := expect πRef rHat
+    let cov := expect πRef (fun a => (rTrue a - baseT) * (rHat a - baseH))
+    HasDerivAt (fun u : ℝ => expect (tiltedPolicy πRef rHat u) rTrue) cov 0 ∧
+    (0 < cov → ∃ βStar > 0, ∀ β ≥ βStar,
+      baseT < expect (tiltedPolicy πRef rHat (1 / β)) rTrue) ∧
+    (∀ aHat : A, (∀ a : A, a ≠ aHat → rHat a < rHat aHat) →
+      Tendsto (fun β : ℝ => expect (tiltedPolicy πRef rHat (1 / β)) rTrue)
+        (nhdsWithin 0 (Set.Ioi 0)) (nhds (rTrue aHat)) ∧
+      (rTrue aHat < baseT → ∃ β0 > 0, ∀ β ∈ Set.Ioo 0 β0,
+        expect (tiltedPolicy πRef rHat (1 / β)) rTrue < baseT))
+
+theorem rl_goodhart_o37_witness :
+    let πRef : Fin 3 → ℝ := ![1 / 3, 1 / 3, 1 / 3]
+    let rTrue : Fin 3 → ℝ := ![3, 0, -1]
+    let rHat : Fin 3 → ℝ := ![2, -2, 3]
+    expect πRef rTrue = 2 / 3 ∧
+    expect πRef (fun a => (rTrue a - 2 / 3) * (rHat a - 1)) = 1 / 3 ∧
+    Tendsto (fun β : ℝ => expect (tiltedPolicy πRef rHat (1 / β)) rTrue)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (-1)) ∧
+    2 / 3 < expect (tiltedPolicy πRef rHat (1 / 40)) rTrue ∧
+    expect (tiltedPolicy πRef rHat 2) rTrue < 2 / 3 ∧
+    (let π2 : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     let r2 : Fin 2 → ℝ := ![0, 1]
+     let π2' := tiltedPolicy π2 r2 1
+     klDiv π2' π2 + klDiv π2 π2' = expect π2' r2 - 1 / 2 ∧
+     1 / 2 < expect π2' r2)
 
 ```

@@ -182,3 +182,4 @@ import TheoryLab.NNSubRiemannian.A36FlowMatchingAndRectifiedFlow
 import TheoryLab.NNSubRiemannian.O37RLPolicyGradAndGoodhart
 import TheoryLab.NNSubRiemannian.D36ContrastiveETFAndBYOL
 import TheoryLab.NNSubRiemannian.M37RateDistortionAndIB
+import TheoryLab.NNSubRiemannian.A37AttentionVsRNNStateTracking
