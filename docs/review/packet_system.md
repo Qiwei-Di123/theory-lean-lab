@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `dd75ef9`, committed `2026-12-27 21:10:10 +0000`)
-- **Generated**: `2026-12-27 21:16 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 208 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `208` Lean files (`145,012` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=44 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `25924a0`, committed `2026-12-27 21:38:33 +0000`)
+- **Generated**: `2026-12-27 21:43 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 210 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `210` Lean files (`146,775` lines), **`1352`** public `theorem` declarations, **`453`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -159,6 +159,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`M-8`** | `M` | Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges | 🟡 PROTOTYPE | `M38, M42` — exact Gibbs inequality (allowing boundary zeros), Fenchel-Rockafellar duality gap `F_τ(μ)-D(λ) = ½‖r-λ‖² + τ KL(μ‖G_λ)`, Boltzmann-Gibbs global optimality & strict uniqueness, Fisher-Rao birth-death dissipation `-Var_μ(g) ≤ 0` with zero spurious local minima, exact finite-particle `O(1/m)` product variance, coordinatewise Kantorovich/W₁ sensitivity, & `1/m` vs `1/√m` velocity scaling; AND `M42` finite `(m,n)` entropic-OT Fenchel–Kantorovich & log-sum-exp strong duality, Sinkhorn row/col monotone ascent & KL drop, `ε → ∞` convergence for both Gibbs kernel & ANY optimal coupling via `D40.finite_pinsker` (`≤ 2√(M_C/ε)`), 1D Gaussian `W₂²` coupling bound & Brenier iff, McCann `λ`-strong displacement convexity + exact 2nd derivative, closed-form JKO proximal optimality/uniqueness/no-overshoot/`(1+ηλ)^{-k}` contraction, 1D Gaussian LSI & Talagrand `T₂`, exact OU Fokker–Planck & 2-point symmetric LSI (`-α log(1-s²)`) exponential KL decay, & real inner-product-space McKean–Vlasov Grönwall stability (incl. uniform-in-time confining contraction). Gap: Sinkhorn & Brouwer fixed-point existence, infinite-D `MeasureTheory` Wasserstein-2 PDE existence, & stochastic Itô propagation of chaos. |
 | **`M-9`** | `M` | Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws | 🟡 PROTOTYPE | `M39, M43` — exact Best-of-`N` exponential lower bound `N ≥ (1 - η) p^{-H}` & log-factor bound vs oracle PRM quasi-linear `B H = O((H/p) log(H/η))`, exact equal-budget pointwise dominance (`prmSuccess ≥ bonSuccess`, strict for `H, B ≥ 2`), noisy PRM horizon ceiling `qStep^H` & attainment transition, CoT 2-state error vs self-correction exact closed form / oscillation / `β > α` majority phase transition, binary noisy-verifier Best-of-`N` precision cancellation & monotonicity trichotomy + 3-type Goodhart rise-then-collapse `(1-ε)^N - (1-q-ε)^N → 0`, general finite-state Doeblin Markov KL contraction `(1 - a)^T → 0`, and 1D Gaussian VP DDPM forward KL contraction `(1 - β)^T → 0`; AND `M43` (203rd file, **0 warnings**!) exact odd-sample `(2m+1)` Condorcet majority-vote symmetry, 1-step recurrence `C(2m+1,m) p^{m+1}(1-p)^{m+1}(1-2p)`, sharp `p = 1/2` phase transition & Chernoff decay `(1-p)(4p(1-p))^m → 0`, Galton–Watson `B`-branch reasoning-tree subcritical `(Bp)^H → 0` / critical `≤ 4/(H+4)` / supercritical `q* < 1` & `B = 2` closed-form survival `≥ (2p-1)/p²`, UCB1 separation + `O(log T)` + gap-free `O(√(KT log T))` vs linear `Ω(T)` uniform + PUCT equal-`Q` equilibrium, `d`-D isotropic Gaussian reverse-diffusion score-error KL `h ‖s*-ŝ‖₂²` + `d`-D diagonal VP-DDPM prior decay (reusing `M39.gaussKL`), and normed-space synchronous-coupling `W₂` contraction (`ρ < 1`) vs drift (`ρ > 1`). Gap: correlated/non-i.i.d. reasoning trees, `MeasureTheory` stochastic UCB1 Hoeffding union bounds, and continuous-time Itô Girsanov integrals for non-Gaussian reverse diffusion. |
 | **`M-10`** | `M` | Algorithmic Statistical Learning Theory (PAC-Bayes, Rademacher & Conformal) | 🟡 PROTOTYPE | `M44` (207th Lean file!) — exact finite-alphabet Donsker–Varadhan variational inequality (allowing boundary zeros `Q k = 0`) & unique Gibbs maximizer `Q* ∝ P e^f`, Catoni/McAllester PAC-Bayes generalization bound with exact optimal `λ* = √(8(KL+log(1/δ))/n)` yielding `√((KL+log(1/δ))/(2n))`, exact `d`-D isotropic Gaussian PAC-Bayes KL nonnegativity & uniqueness (`μ = 0 ∧ (d = 0 ∨ σ = σ₀)`), full inductive-peeling finite-sample Ledoux–Talagrand Rademacher Contraction Lemma (all `n`, finite nonempty `S`, `L`-Lipschitz `φ`) + exact `ℓ₂`-ball linear-predictor bound `(B/n) √(∑‖x_i‖₂²)`, exact `(n+1)!` permutation-uniformity (`Equiv.Perm`), and distribution-free split conformal prediction coverage (`≥ k/(n+1) ≥ 1-α` for arbitrary ties, exact `= k/(n+1) < 1-α+1/(n+1)` for distinct scores, constant-score tie counterexample). Gap: `MeasureTheory` product-space Hoeffding-MGF & McDiarmid bounded-differences concentration, covering-number / Dudley entropy integrals, and adaptive/weighted conformal prediction under shift. |
+| **`A-10`** | `A` | Mechanistic Interpretability, Superposition & Concept Erasure (`SAE` / `LEACE`) | 🟡 PROTOTYPE | `A44` (208th Lean file!) — exact Welch sum-of-squares identity & tight-frame `iff` (`C = (m/d) I_d`), mutual coherence Welch bound `μ ≥ √((m-d)/(d(m-1)))` `iff` ETF, zero-loss `1`-sparse superposition for nonpositive-interference frames (`simplexVec d` & `2d` antipodal `±e_r`), exact Elhage et al. (2022) Mercedes-Benz `Bernoulli(p)` phase transition at `p_c = (√33-3)/6`, Donoho–Elad spark lower bound & exact Basis Pursuit `ℓ₁` uniqueness under `(2s-1)μ < 1`, 1-step ReLU SAE support recovery / shrinkage-bias vs JumpReLU exactness, exact rank-1 LEACE oblique concept erasure (even for singular PSD `Σ_XX`, Pythagorean optimality `iff Σ_XX(v-v*) = 0`, linear guardedness `MSE ≥ Var(y)`), and exact linear residual-stream DLA / subset activation patching. Gap: multi-class `k`-concept LEACE, RIP/convex-duality `s = O(d/log m)` compressed sensing, nonlinear multi-layer activation patching & feature-splitting SAE training dynamics. |
 
 
 ---
@@ -246,7 +247,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A43`** (4 thms): A43 (`A-9` | Level-2 Deepening): Contractive DEQ Parameter Sensitivity, — Anchored vs. Collapsing Looped Atten…
 - **`A44`** (4 thms): A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bo…
 
-### Pillar 3 (`O`) — Optimizers & Large-Step Stability (44 modules)
+### Pillar 3 (`O`) — Optimizers & Large-Step Stability (45 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -291,8 +292,9 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O42`** (4 thms): O42 (`O-7` | Level-2 Deepening toward `SOLID`: Second-Order, Natural Gradient, K-FAC & Spectral — Precondition…
 - **`O43`** (4 thms): O43 (`O-6` | Level-2 Deepening): Euler–Maruyama OU Variance Bias, Double-Well Kramers/Metropolis — Detailed-Ba…
 - **`O44`** (4 thms): O44 (`O-9` | Level-2 Deepening toward `✅ SOLID`): Hessian-Lipschitz Coupled Saddle Escape, — Heterogeneous Non…
+- **`O45`** (4 thms): O45 (`O-10` | New Level-2 Frontier: Online Convex Optimization, FTRL & Universal Regret): — BTL/FTRL Master Le…
 
-### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (43 modules)
+### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (44 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -336,6 +338,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D41`** (4 thms): D41 (`D-8` | Level-2 Deepening toward `SOLID`: Self-Supervised, Contrastive & Predictive — Representation Dyna…
 - **`D42`** (4 thms): D42 (`D-6` | Level-2 Deepening): Exact Infinite-Width ReLU `TV¹` Representer Theorem, Homogeneous ReLU Noether…
 - **`D43`** (4 thms): D43 (`D-7` | Level-2 Deepening toward `✅ SOLID`): Nonlinear Logistic Spurious-Shortcut — Equilibrium & Dynamic…
+- **`D44`** (4 thms): D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Ch…
 
 ### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (44 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -386,6 +389,140 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `A44` — A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bound & Superposition Phase Transition, Mutual-Coherence `ℓ₁` / SAE Reco
+*File*: `TheoryLab/NNSubRiemannian/A44SuperpositionSAERecoveryAndLEACE.lean` (1201 lines | 4 theorems, 0 lemmas, 15 defs)
+
+```lean
+theorem welch_bound_and_superposition_phase :
+    (∀ (m d : ℕ) (hd : 0 < d) (W : Fin m → Fin d → ℝ),
+      (∀ i : Fin m, gramEntry W i i = 1) →
+      (∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, (gramEntry W i j) ^ 2) -
+          (m : ℝ) * ((m : ℝ) - (d : ℝ)) / (d : ℝ) =
+        ∑ r : Fin d, ∑ s : Fin d,
+          (frameEntry W r s - if r = s then (m : ℝ) / (d : ℝ) else 0) ^ 2 ∧
+      (m : ℝ) * ((m : ℝ) - (d : ℝ)) / (d : ℝ) ≤
+        ∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, (gramEntry W i j) ^ 2 ∧
+      (∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, (gramEntry W i j) ^ 2 =
+          (m : ℝ) * ((m : ℝ) - (d : ℝ)) / (d : ℝ) ↔
+        ∀ r s : Fin d, frameEntry W r s = if r = s then (m : ℝ) / (d : ℝ) else 0)) ∧
+    (∀ (m d : ℕ) (hd : 0 < d) (hdm : d < m) (W : Fin m → Fin d → ℝ) (μ : ℝ),
+      0 ≤ μ → (∀ i : Fin m, gramEntry W i i = 1) →
+      (∀ i j : Fin m, i ≠ j → |gramEntry W i j| ≤ μ) →
+      let wVal := Real.sqrt (((m : ℝ) - (d : ℝ)) / ((d : ℝ) * ((m : ℝ) - 1)))
+      wVal ≤ μ ∧
+      (μ = wVal ↔
+        (∀ r s : Fin d, frameEntry W r s = if r = s then (m : ℝ) / (d : ℝ) else 0) ∧
+        (∀ i j : Fin m, i ≠ j → |gramEntry W i j| = μ))) ∧
+    (∀ (m d : ℕ) (W : Fin m → Fin d → ℝ) (k : Fin m) (t : ℝ),
+      (∀ i : Fin m, gramEntry W i i = 1) →
+      (∀ i j : Fin m, i ≠ j → gramEntry W i j ≤ 0) →
+      0 ≤ t →
+      superposLoss W (fun i => if i = k then t else 0) = 0) ∧
+    (∀ (d : ℕ) (hd : 0 < d),
+      (∀ i : Fin (d + 1), ∑ j : Fin (d + 1), simplexVec d i j = 0) ∧
+      (∀ i j : Fin (d + 1), gramEntry (simplexVec d) i j = if i = j then 1 else -1 / (d : ℝ)) ∧
+      (∀ i j : Fin (2 * d),
+        gramEntry (antipodalDict d) i j =
+          if i = j then 1 else if i.val % d = j.val % d then -1 else 0)) ∧
+    (let pCrit := (Real.sqrt 33 - 3) / 6
+     (∀ p : ℝ, superposRiskMB p = (3 / 2) * p ^ 2 + (3 / 2) * p ^ 3) ∧
+     (∀ p : ℝ, orthRiskMB p = p) ∧
+     (0 < pCrit ∧ pCrit < 1 / 2) ∧
+     (∀ p : ℝ, 0 < p → p < pCrit → superposRiskMB p < orthRiskMB p) ∧
+     superposRiskMB pCrit = orthRiskMB pCrit ∧
+     (∀ p : ℝ, pCrit < p → p ≤ 1 → orthRiskMB p < superposRiskMB p))
+
+theorem mutual_coherence_exact_l1_and_sae_recovery :
+    (∀ (m d : ℕ) (W : Fin m → Fin d → ℝ) (μ : ℝ) (h : Fin m → ℝ),
+      0 ≤ μ → (∀ i : Fin m, gramEntry W i i = 1) →
+      (∀ i j : Fin m, i ≠ j → |gramEntry W i j| ≤ μ) →
+      (∀ r : Fin d, dictMul W h r = 0) → h ≠ 0 →
+      let S := Finset.univ.filter (fun i : Fin m => h i ≠ 0)
+      1 ≤ μ * ((S.card : ℝ) - 1)) ∧
+    (∀ (m d : ℕ) (W : Fin m → Fin d → ℝ) (μ : ℝ) (z z' : Fin m → ℝ),
+      0 ≤ μ → (∀ i : Fin m, gramEntry W i i = 1) →
+      (∀ i j : Fin m, i ≠ j → |gramEntry W i j| ≤ μ) →
+      let S := Finset.univ.filter (fun i : Fin m => z i ≠ 0)
+      (2 * (S.card : ℝ) - 1) * μ < 1 →
+      (∀ r : Fin d, dictMul W z' r = dictMul W z r) →
+      z' ≠ z →
+      ∑ i : Fin m, |z i| < ∑ i : Fin m, |z' i|) ∧
+    (∀ (m d : ℕ) (W : Fin m → Fin d → ℝ) (μ : ℝ) (z : Fin m → ℝ) (b zMin zMax : ℝ),
+      0 ≤ μ → 0 ≤ zMax → 0 ≤ b →
+      (∀ i : Fin m, gramEntry W i i = 1) →
+      (∀ i j : Fin m, i ≠ j → |gramEntry W i j| ≤ μ) →
+      (∀ i : Fin m, 0 ≤ z i ∧ z i ≤ zMax) →
+      let S := Finset.univ.filter (fun i : Fin m => z i ≠ 0)
+      let zHat := fun i : Fin m => relu ((∑ r : Fin d, W i r * dictMul W z r) - b)
+      (∀ i ∈ S, zMin ≤ z i) →
+      ((S.card : ℝ) * μ * zMax ≤ b → ∀ i : Fin m, i ∉ S → zHat i = 0) ∧
+      (1 ≤ S.card → b + ((S.card : ℝ) - 1) * μ * zMax < zMin →
+        ∀ i ∈ S, 0 < zHat i ∧ |zHat i - z i| ≤ b + ((S.card : ℝ) - 1) * μ * zMax) ∧
+      (μ = 0 → 0 < b → b < zMin →
+        (∀ i ∈ S, zHat i = z i - b ∧ zHat i < z i) ∧
+        (∀ θ : ℝ, 0 < θ → θ < zMin →
+          ∀ i : Fin m, jumpReLU θ (∑ r : Fin d, W i r * dictMul W z r) = z i)))
+
+theorem leace_oblique_concept_erasure_and_linear_mediation :
+    (∀ (n d : ℕ) (hn : 0 < n) (X : Fin n → Fin d → ℝ) (y : Fin n → ℝ) (u : Fin d → ℝ),
+      let c := covXy X y
+      c ≠ 0 →
+      (∀ r : Fin d, ∑ s : Fin d, covXX X r s * u s = c r) →
+      let α := ∑ r : Fin d, u r * c r
+      let vStar := fun r : Fin d => u r / α
+      0 < α ∧
+      (∀ v : Fin d → ℝ,
+        (∀ r : Fin d, covXy (fun t => rank1Erase c v (X t)) y r = 0) ↔
+          ∑ r : Fin d, v r * c r = 1) ∧
+      (∀ v : Fin d → ℝ, ∑ r : Fin d, v r * c r = 1 →
+        ∀ x : Fin d → ℝ, rank1Erase c v (rank1Erase c v x) = rank1Erase c v x) ∧
+      (∀ v : Fin d → ℝ, ∑ r : Fin d, v r * c r = 1 →
+        avgDistSq X c v = avgDistSq X c vStar +
+          (∑ r : Fin d, (c r) ^ 2) *
+            ((∑ t : Fin n, (∑ r : Fin d, (v r - vStar r) * X t r) ^ 2) / (n : ℝ)) ∧
+        avgDistSq X c vStar ≤ avgDistSq X c v ∧
+        (avgDistSq X c v = avgDistSq X c vStar ↔
+          ∀ r : Fin d, ∑ s : Fin d, covXX X r s * (v s - vStar s) = 0)) ∧
+      (∀ β : Fin d → ℝ,
+        (∑ t : Fin n, (y t - ∑ r : Fin d, β r * rank1Erase c vStar (X t) r) ^ 2) / (n : ℝ) =
+        (∑ t : Fin n, (y t) ^ 2) / (n : ℝ) +
+          (∑ t : Fin n, (∑ r : Fin d, β r * rank1Erase c vStar (X t) r) ^ 2) / (n : ℝ) ∧
+        (∑ t : Fin n, (y t) ^ 2) / (n : ℝ) ≤
+          (∑ t : Fin n, (y t - ∑ r : Fin d, β r * rank1Erase c vStar (X t) r) ^ 2) / (n : ℝ))) ∧
+    (∀ (L d : ℕ) (h0 h0' u : Fin d → ℝ) (a m a' m' : Fin L → Fin d → ℝ) (S : Finset (Fin L)),
+      let hClean := fun r : Fin d => h0 r + ∑ ℓ : Fin L, (a ℓ r + m ℓ r)
+      let hPatch := fun r : Fin d =>
+        h0' r + ∑ ℓ : Fin L, ((if ℓ ∈ S then a' ℓ r else a ℓ r) + (if ℓ ∈ S then m' ℓ r else m ℓ r))
+      (∑ r : Fin d, u r * (hPatch r - hClean r)) =
+        (∑ r : Fin d, u r * (h0' r - h0 r)) +
+        ∑ ℓ ∈ S, ((∑ r : Fin d, u r * (a' ℓ r - a ℓ r)) + (∑ r : Fin d, u r * (m' ℓ r - m ℓ r))))
+
+theorem mech_interp_a44_witness :
+    ((∀ i j : Fin 3, i ≠ j → |gramEntry wMB i j| = 1 / 2) ∧
+     (∀ r s : Fin 2, frameEntry wMB r s = if r = s then 3 / 2 else 0) ∧
+     (∀ k : Fin 3, superposLoss wMB (fun i => if i = k then (1 : ℝ) else 0) = 0) ∧
+     superposRiskMB (1 / 4) = 15 / 128 ∧ superposRiskMB (1 / 4) < orthRiskMB (1 / 4) ∧
+     superposRiskMB (1 / 2) = 9 / 16 ∧ orthRiskMB (1 / 2) < superposRiskMB (1 / 2)) ∧
+    ((∀ z' : Fin 3 → ℝ,
+        (∀ r : Fin 2, dictMul wMB z' r = dictMul wMB ![1, 0, 0] r) →
+        z' ≠ ![1, 0, 0] →
+        (1 : ℝ) < ∑ i : Fin 3, |z' i|) ∧
+     ((∀ r : Fin 2, dictMul wMB ![0, 0, -1] r = dictMul wMB ![1, 1, 0] r) ∧
+      (∑ i : Fin 3, |(![0, 0, -1] : Fin 3 → ℝ) i|) = 1 ∧
+      (∑ i : Fin 3, |(![1, 1, 0] : Fin 3 → ℝ) i|) = 2)) ∧
+    (let X : Fin 4 → Fin 2 → ℝ := ![![1, 2], ![-1, -2], ![1, 0], ![-1, 0]]
+     let y : Fin 4 → ℝ := ![1, -1, 1, -1]
+     let c : Fin 2 → ℝ := ![1, 1]
+     let vStar : Fin 2 → ℝ := ![1, 0]
+     let vOrth : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     (∀ r : Fin 2, covXy X y r = c r) ∧
+     (∀ r : Fin 2, covXy (fun t => rank1Erase c vStar (X t)) y r = 0) ∧
+     (∀ r : Fin 2, covXy (fun t => rank1Erase c vOrth (X t)) y r = 0) ∧
+     avgDistSq X c vStar = 2 ∧
+     avgDistSq X c vOrth = 5 / 2)
+
+```
 
 ### `M44` — M44 (`M-10` | New Level-2 Frontier: Algorithmic Statistical Learning Theory): — PAC-Bayes Donsker–Varadhan / Gaussian Generalization, Exact Ledoux–Talagrand — Rademacher Contractio
 *File*: `TheoryLab/NNSubRiemannian/M44PACBayesRademacherAndConformalPrediction.lean` (842 lines | 4 theorems, 1 lemmas, 4 defs)
@@ -452,129 +589,5 @@ theorem pacbayes_rademacher_conformal_m44_witness :
      ∑ k : Fin 2, P k * Real.exp (f k) = 2 ∧
      (∑ k : Fin 2, Qstar k * f k) - klFin Qstar P = Real.log 2) ∧
     gaussKLd (d
-
-```
-
-### `O44` — O44 (`O-9` | Level-2 Deepening toward `✅ SOLID`): Hessian-Lipschitz Coupled Saddle Escape, — Heterogeneous Non-Scalar Matrix Local-SGD Bias & Random-Delay Async-SGD Moment Separati
-*File*: `TheoryLab/NNSubRiemannian/O44HessianLipEscapeHeteroLocalSGDAndRandomDelay.lean` (790 lines | 4 theorems, 0 lemmas, 9 defs)
-
-```lean
-theorem pgd_hessian_lipschitz_coupling_escape :
-    (∀ (n : ℕ) (η γ ρ S r0 : ℝ) (lam : Fin n → ℝ)
-      (x x' δ : ℕ → Fin (n + 1) → ℝ),
-      0 < η → 0 < γ → 0 ≤ ρ → 0 < S → 0 < r0 →
-      ρ * S ≤ γ / 4 →
-      (∀ j : Fin n, 0 ≤ lam j ∧ η * lam j ≤ 1) →
-      (x' 0 0 - x 0 0 = r0) →
-      (∀ j : Fin n, x' 0 j.succ - x 0 j.succ = 0) →
-      (∀ t : ℕ, x' (t + 1) 0 - x (t + 1) 0 =
-        (1 + η * γ) * (x' t 0 - x t 0) - η * δ t 0) →
-      (∀ t : ℕ, ∀ j : Fin n, x' (t + 1) j.succ - x (t + 1) j.succ =
-        (1 - η * lam j) * (x' t j.succ - x t j.succ) - η * δ t j.succ) →
-      (∀ t : ℕ,
-        supNormVec (Nat.succ_pos n) (fun i => x t i - x 0 i) ≤ S →
-        supNormVec (Nat.succ_pos n) (fun i => x' t i - x 0 i) ≤ S →
-        supNormVec (Nat.succ_pos n) (δ t) ≤
-          ρ * S * supNormVec (Nat.succ_pos n) (fun i => x' t i - x t i)) →
-      ∀ T : ℕ, 2 * S < (1 + η * γ / 2) ^ T * r0 →
-        (∃ t ≤ T, S < supNormVec (Nat.succ_pos n) (fun i => x t i - x 0 i) ∨
-          S < supNormVec (Nat.succ_pos n) (fun i => x' t i - x 0 i))) ∧
-    (∀ (η γ S r0 : ℝ), 0 < η → 0 < γ → 0 < S → 0 < r0 →
-      let T : ℕ := Nat.ceil (Real.log (2 * S / r0) / Real.log (1 + η * γ / 2)) + 1
-      2 * S < (1 + η * γ / 2) ^ T * r0) ∧
-    (∀ (m : ℕ) (η S : ℝ) (f : ℕ → ℝ) (g : ℕ → Fin m → ℝ) (x : ℕ → Fin m → ℝ) (T : ℕ),
-      0 < η → 0 < S → 0 < T →
-      (∀ t < T, ∀ i : Fin m, x (t + 1) i = x t i - η * g t i) →
-      (∀ t < T, f (t + 1) ≤ f t - (η / 2) * ∑ i : Fin m, (g t i) ^ 2) →
-      S ^ 2 < ∑ i : Fin m, (x T i - x 0 i) ^ 2 →
-      S ^ 2 / (2 * η * (T : ℝ)) < f 0 - f T) ∧
-    (∀ (γ lam ρ : ℝ), 0 ≤ ρ →
-      let δ := fun (z z' : Fin 2 → ℝ) (i : Fin 2) =>
-        match i with
-        | ⟨0, _⟩ => (ρ / 2) * ((z' 0 ^ 2 + z' 1 ^ 2) - (z 0 ^ 2 + z 1 ^ 2))
-        | ⟨1, _⟩ => ρ * (z' 0 * z' 1 - z 0 * z 1)
-      ∀ (z z' : Fin 2 → ℝ) (S : ℝ),
-        supNormVec (by norm_num) z ≤ S → supNormVec (by norm_num) z' ≤ S →
-        ∀ i : Fin 2, |δ z z' i| ≤ 2 * ρ * S * supNormVec (by norm_num) (fun k => z' k - z k))
-
-theorem heterogeneous_matrix_local_sgd_exact_bias {M n : ℕ} (hM : 0 < M)
-    (η : ℝ) (Hmat : Fin M → Matrix (Fin n) (Fin n) ℝ) (xOpt : Fin M → Fin n → ℝ) :
-    let Hsum : Matrix (Fin n) (Fin n) ℝ := ∑ m : Fin M, Hmat m
-    let rhsSum : Fin n → ℝ := ∑ m : Fin M, Matrix.mulVec (Hmat m) (xOpt m)
-    (∀ (m : Fin M) (H : ℕ) (x0 : Fin n → ℝ),
-      (localStep η (Hmat m) (xOpt m))^[H] x0 - xOpt m =
-        Matrix.mulVec ((1 - η • Hmat m) ^ H) (x0 - xOpt m)) ∧
-    (∀ (H : ℕ) (x0 : Fin n → ℝ),
-      ((M : ℝ)⁻¹ • ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[H] x0 = x0) ↔
-        Matrix.mulVec (effOp η Hmat H) x0 =
-          ∑ m : Fin M, Matrix.mulVec (1 - (1 - η • Hmat m) ^ H) (xOpt m)) ∧
-    (η ≠ 0 → ∀ x0 : Fin n → ℝ,
-      ((M : ℝ)⁻¹ • ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[1] x0 = x0) ↔
-        Matrix.mulVec Hsum x0 = rhsSum) ∧
-    (η ≠ 0 → ∀ (x0 xStar : Fin n → ℝ),
-      Matrix.mulVec Hsum xStar = rhsSum →
-      ((M : ℝ)⁻¹ • ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[2] x0 = x0) →
-      Matrix.mulVec Hsum (x0 - xStar) =
-        (η / 2) • ∑ m : Fin M, Matrix.mulVec (Hmat m * Hmat m) (x0 - xOpt m)) ∧
-    (∀ (m : Fin M) (i j : Fin n),
-      Tendsto (fun H : ℕ => ((1 - η • Hmat m) ^ H) i j) atTop (𝓝 0) →
-      Tendsto (fun H : ℕ => (1 - (1 - η • Hmat m) ^ H) i j) atTop (𝓝 ((1 : Matrix (Fin n) (Fin n) ℝ) i j))) ∧
-    ((∀ (m : Fin M) (i j : Fin n),
-        Tendsto (fun H : ℕ => ((1 - η • Hmat m) ^ H) i j) atTop (𝓝 0)) →
-      ∀ (x0 : Fin n → ℝ) (i : Fin n),
-        Tendsto (fun H : ℕ => (∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[H] x0 i) / (M : ℝ))
-          atTop (𝓝 ((∑ m : Fin M, xOpt m i) / (M : ℝ))))
-
-theorem random_delay_async_sgd_moment_stability :
-    (∀ (a q noiseVar S C : ℝ), 0 < a → 0 ≤ q → q ≤ 1 → 0 < noiseVar →
-      S = asyncVarStep a q noiseVar S S C →
-      C = asyncCovStep a q S C →
-      (S * (a * (2 - a - q * a ^ 2) / (1 + q * a)) = noiseVar) ∧
-      (0 ≤ S → q * a ^ 2 + a < 2 ∧ S = asyncSteadyVar a q noiseVar)) ∧
-    (∀ q : ℝ, 0 < q → q ≤ 1 →
-      let aStar := asyncMSThresh q
-      q * aStar ^ 2 + aStar = 2 ∧ 1 ≤ aStar ∧ aStar < 2 ∧
-      (∀ a : ℝ, 0 < a → (q * a ^ 2 + a < 2 ↔ a < aStar))) ∧
-    (asyncMSThresh 1 = 1 ∧
-      ∀ q₁ q₂ : ℝ, 0 < q₁ → q₁ < q₂ → q₂ ≤ 1 → asyncMSThresh q₂ < asyncMSThresh q₁) ∧
-    (∀ (a q₁ q₂ noiseVar : ℝ), 0 < a → 0 < noiseVar →
-      0 ≤ q₁ → q₁ < q₂ → q₂ ≤ 1 → q₂ * a ^ 2 + a < 2 →
-      asyncSteadyVar a q₁ noiseVar < asyncSteadyVar a q₂ noiseVar) ∧
-    (∀ (a q noiseVar : ℝ) (S d : ℕ → ℝ),
-      0 < a → a < 1 → 0 ≤ q → q ≤ 1 → q * a ^ 2 + a < 1 → 0 ≤ noiseVar →
-      (∀ t : ℕ, 0 ≤ S t) → (∀ t : ℕ, 0 ≤ d t) →
-      (∀ t : ℕ, S (t + 2) = (1 - a * (2 - a - q + q * a)) * S (t + 1) -
-        q * a * (1 - a) * S t + q * a * d (t + 1) + noiseVar) →
-      (∀ t : ℕ, d (t + 2) = (1 - q) * a ^ 2 * S (t + 1) + q * a ^ 2 * S t + noiseVar) →
-      let c := (1 - a) / a
-      let ρ := max (1 - a) (q * a ^ 2 / (1 - a))
-      let V := fun t => S t + c * d t
-      0 < ρ ∧ ρ < 1 ∧
-      (∀ t : ℕ, V (t + 2) ≤ ρ * V (t + 1) + noiseVar / a) ∧
-      (∀ t : ℕ, V (t + 1) ≤ ρ ^ t * V 1 + noiseVar / (a * (1 - ρ)))) ∧
-    (let M := asyncMeanMat (8 / 5) (1 / 2)
-     let Vm := fun v : Fin 2 → ℝ => 25 * v 0 ^ 2 - 4 * v 0 * v 1 + 20 * v 1 ^ 2
-     (∀ v : Fin 2 → ℝ, 0 ≤ Vm v ∧ (Vm v = 0 ↔ v = 0)) ∧
-     (∀ v : Fin 2 → ℝ, Vm (Matrix.mulVec M v) ≤ (9 / 10) * Vm v) ∧
-     (2 - (8 / 5 : ℝ) - (1 / 2) * (8 / 5) ^ 2 < 0) ∧
-     (∀ (noiseVar S C : ℝ), 0 < noiseVar → 0 ≤ S →
-       ¬(S = asyncVarStep (8 / 5) (1 / 2) noiseVar S S C ∧
-         C = asyncCovStep (8 / 5) (1 / 2) S C)))
-
-theorem saddle_localsgd_async_o44_witness :
-    ((1 : ℝ) * (1 / 4) ≤ 1 / 4 ∧ 2 * (1 / 4 : ℝ) < (1 + (1 / 4) * 1 / 2) ^ 18 * (1 / 16)) ∧
-    (let Hmat : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ :=
-       ![Matrix.diagonal ![2, 1], Matrix.diagonal ![1, 2]]
-     let xOpt : Fin 2 → Fin 2 → ℝ := ![![1, 0], ![0, 0]]
-     Matrix.mulVec (∑ m : Fin 2, Hmat m) ![2 / 3, 0] =
-       ∑ m : Fin 2, Matrix.mulVec (Hmat m) (xOpt m) ∧
-     ((2 : ℝ)⁻¹ • ∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[1] ![2 / 3, 0] = ![2 / 3, 0]) ∧
-     ((2 : ℝ)⁻¹ • ∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[2] ![4 / 7, 0] = ![4 / 7, 0]) ∧
-     (4 / 7 : ℝ) ≠ 2 / 3 ∧
-     (1 / 2 : ℝ) ≠ 2 / 3) ∧
-    (asyncMSThresh (1 / 2) = Real.sqrt 5 - 1 ∧
-     asyncSteadyVar (1 / 2) (1 / 2) 1 = 20 / 11 ∧
-     asyncSteadyVar (1 / 2) 0 1 = 4 / 3 ∧
-     (4 / 3 : ℝ) < 20 / 11)
 
 ```

@@ -6193,3 +6193,33 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 3 项范围边界，并在完整任意 `n` 的 Ledoux–Talagrand 归纳剥离与 `(n+1)!` 置换双射上**零妥协全精确**！**第 207 个 Lean 文件，开辟全新 `M-10` 前沿！下一步轮换开辟全新 `A-10` 前沿 `A44` [机制可解释性、叠加表示与概念擦除：Welch 界与 Elhage 叠加相变、Donoho–Elad `ℓ₁`/SAE 恢复与秩-1 LEACE 斜交擦除]！**）。
 ---
 
+## 2026-12-27 · A44 验真卡片：【开辟全新 Level-2 前沿 `A-10` · **第 208 个 Lean 文件！**】机制可解释性、叠加表示相变、Donoho–Elad `ℓ₁`/SAE 恢复与秩-1 LEACE 斜交概念擦除
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理，0 `sorry`、0 错误、仅 6 个无害未用参数提示 `h, hd, hdm, hn` + 1 条风格提示、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52175362911` / `commit 25924a0`，`3343/3343` jobs，`A44` 编译 **`20s`**，`TheoryLab` **`1.9s`**，`check_integrity.py` **208** 文件通过，全部 `1798` 条声明（`54940` 常量）核验干净，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A44SuperpositionSAERecoveryAndLEACE.lean`
+
+### 一句话白话
+**继 `M-10` 之后开辟全新前沿 `A-10`（机制可解释性、叠加表示与稀疏自编码器），把三大线性表征几何基石一次锁死在 Lean 4 内核里：**
+1. **Welch 下界、ETF 紧致刻画与 Elhage 叠加表示相变（`welch_bound_and_superposition_phase`）**：对任意 `d ≥ 1` 维空间里的 `m` 个单位特征向量，精确证明 Gram–Frame 对偶恒等式与 Welch 平方和间隙 **`∑_{i≠j} G_{ij}² - m(m-d)/d = ‖C - (m/d) I_d‖_F² ≥ 0`**（等号 `↔` 紧框架），以及互相关界 **`μ ≥ √((m-d)/(d(m-1)))`**（等号 `↔` 等角紧框架 ETF！）；证明只要非对角 Gram 恒 `≤ 0`（如 `1^⊥ ⊂ ℝ^{d+1}` 中的 **`d+1` 单纯形 ETF** 或 `ℝ^d` 中的 **`2d` 对极向量 `±e_r`**），ReLU 即可在所有 1-稀疏非负输入上实现**零损耗叠加**！更在奔驰 Mercedes-Benz（`m=3, d=2`）ETF 上算出精确 `Bernoulli(p)` 重构风险 **`(3/2)p² + (3/2)p³`** vs 正交截断 **`p`**，锁死锐利相变点 **`p_c = (√33 - 3)/6 ≈ 0.4574`**——稀疏时叠加完胜，稠密时正交完胜！
+2. **Donoho–Elad 火花下界、Basis Pursuit `ℓ₁` 精确恢复与 ReLU SAE 权衡（`mutual_coherence_exact_l1_and_sae_recovery`）**：任意单位字典（互相关 `≤ μ`）核内非零向量必满足 **`1 ≤ μ(|supp(h)| - 1)`**；任意 `s`-稀疏真值只要满足 **`(2s - 1) μ < 1`**，就必为 Basis Pursuit **`min {‖z'‖₁ : W z' = W z}` 的严格唯一全局最小者**；对单步 ReLU SAE，证明 `b ≥ s μ z_max` 保证零假阳性、`z_min > b + (s-1) μ z_max` 保证全真阳性与 `ℓ_∞` 误差界，并揭露**正交字典下（`μ = 0, b > 0`）ReLU SAE 仍有严格收缩偏置 `z_i - b < z_i`**，而 **JumpReLU** 可零误差精确恢复！
+3. **秩-1 LEACE 斜交概念擦除与线性归因（`leace_oblique_concept_erasure_and_linear_mediation`）**：直接兼容**奇异半正定协方差 `Σ_XX`**（过参数化残差流 `n < d` 同样成立！），证毕 `⟪u, c⟫ > 0`、擦除充要条件 **`Cov(P_v X, y) = 0 ↔ ⟪v, c⟫ = 1`**、幂等性、以及在全体秩-1 擦除器上的**精确勾股失真最优性**（`avgDistSq(P_v) = avgDistSq(P*) + ‖c‖₂² · ⟪v-v*, Σ_XX(v-v*)⟫`，等号 `↔ Σ_XX(v-v*) = 0`！），证毕线性保护性 **`MSE(βᵀ P* X, y) ≥ Var(y)`** 与残差流直接 logit 归因（DLA）/ 子集激活补丁精确可加性！
+
+### 成立前提（与透明边界 / 诚实审阅）
+- **明确假设与诚实范围边界（评 `MINOR_DIFF`）**：
+  1. 定理 1 的 `Bernoulli(p)` 叠加-正交相变在经典 `m = 3, d = 2` 奔驰 ETF（`b = 0`）上完整精确证毕（一般 `m > d + 1` 的稠密 `Bernoulli(p)` 相变未枚举）；
+  2. 定理 2 的 1 步 SAE 恢复假设非负激活 `z ≥ 0`；
+  3. 定理 3 的线性保护性针对零截距探针 `βᵀ P* X`（对应中心化标签 `y`）。
+
+### 极简具体例子（`mech_interp_a44_witness`）
+- **奔驰 ETF（`m = 3, d = 2`）**：精确 `μ = 1/2`、`C = (3/2) I₂`、全部 1-稀疏输入误差 `= 0`；`p = 1/4` 时叠加风险 **`15/128 < 1/4`**（胜！），`p = 1/2` 时 **`9/16 > 1/2`**（败！）！
+- **Basis Pursuit 边界（`μ = 1/2`）**：`s = 1` 时 `![1, 0, 0]` 严格唯一最小；`s = 2` 时 `z = ![1, 1, 0]`（`‖z‖₁ = 2`）被 `z' = ![0, 0, -1]`（`W z' = W z`, `‖z'‖₁ = 1 < 2`）**当场击败**！
+- **相关 `2×2` LEACE 擦除**：`c = ![1, 1]`，斜交 **`v* = ![1, 0]`** 与朴素正交 **`v_⊥ = ![1/2, 1/2]`** 都能完全擦除 `y`，但 LEACE 平均平方失真精确为 **`2 < 5/2`**（省下 `20%` 激活扭曲！）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A44SuperpositionSAERecoveryAndLEACE.lean` **4 条公开主定理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `welch_bound_and_superposition_phase`、`mutual_coherence_exact_l1_and_sae_recovery`、`leace_oblique_concept_erasure_and_linear_mediation`、`mech_interp_a44_witness`。
+- **Kernel 公理核查**：CI 全库 `1798` 条声明（`54940` 常量）及 `A44` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 3 项范围边界；Welch 等角紧框架 `iff`、Basis Pursuit 任意维度证明与奇异 `Σ_XX` 秩-1 LEACE 全部零妥协证毕！**第 208 个 Lean 文件，开辟全新 `A-10` 前沿！下一步轮换开辟全新 `D-10` 前沿 `D44` [深度信号传播、混沌边缘、动力等距与 Lyapunov 指数]！**）。
+---
+
+

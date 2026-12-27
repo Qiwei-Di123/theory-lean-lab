@@ -20,11 +20,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `dd75ef9`, committed `2026-12-27 21:10:10 +0000`)
-- **Generated**: `2026-12-27 21:16 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 208 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `208` Lean files (`145,012` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=44 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `25924a0`, committed `2026-12-27 21:38:33 +0000`)
+- **Generated**: `2026-12-27 21:43 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 210 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `210` Lean files (`146,775` lines), **`1352`** public `theorem` declarations, **`453`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
 
 ---
 ## All 44 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
@@ -3548,7 +3548,7 @@ theorem deq_looped_ponder_a43_witness :
 ```
 
 ### `A44` — A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bound & Superposition Phase Transition, Mutual-Coherence `ℓ₁` / SAE Reco
-*File*: `TheoryLab/NNSubRiemannian/A44SuperpositionSAERecoveryAndLEACE.lean` (1162 lines | 4 theorems, 0 lemmas, 15 defs)
+*File*: `TheoryLab/NNSubRiemannian/A44SuperpositionSAERecoveryAndLEACE.lean` (1201 lines | 4 theorems, 0 lemmas, 15 defs)
 
 ```lean
 theorem welch_bound_and_superposition_phase :

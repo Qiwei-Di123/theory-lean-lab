@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `dd75ef9`, committed `2026-12-27 21:10:10 +0000`)
-- **Generated**: `2026-12-27 21:16 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 208 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `208` Lean files (`145,012` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=44 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `25924a0`, committed `2026-12-27 21:38:33 +0000`)
+- **Generated**: `2026-12-27 21:43 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 210 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `210` Lean files (`146,775` lines), **`1352`** public `theorem` declarations, **`453`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
 
 ---
-## All 43 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 44 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -3845,5 +3845,110 @@ theorem shift_calibration_d43_witness :
     (let μ : Measure Bool := (1 / 2 : ENNReal) • Measure.dirac false + (1 / 2 : ENNReal) • Measure.dirac true
      let ν : Measure Bool := μ.withDensity (fun b => if b then ENNReal.ofReal (1 / 2) else ENNReal.ofReal (3 / 2))
      chiSqDiv ν μ = 1 / 4 ∧ contESS 100 (chiSqDiv ν μ) = 80)
+
+```
+
+### `D44` — D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Chaos Variance & Two-Sided `Θ(1/ℓ²)` ReLU Correlation Collapse, — Dynami
+*File*: `TheoryLab/NNSubRiemannian/D44EdgeOfChaosIsometryAndLyapunov.lean` (890 lines | 4 theorems, 0 lemmas, 5 defs)
+
+```lean
+theorem edge_of_chaos_variance_and_relu_correlation :
+    (∀ (sw2 sb2 q0 : ℝ), 0 ≤ sw2 → 0 ≤ sb2 → 0 ≤ q0 →
+      let q := fun ℓ : ℕ => (reluVarStep sw2 sb2)^[ℓ] q0
+      (sw2 < 2 →
+        let qStar := sb2 / (1 - sw2 / 2)
+        reluVarStep sw2 sb2 qStar = qStar ∧
+        (∀ ℓ : ℕ, q ℓ - qStar = (sw2 / 2) ^ ℓ * (q0 - qStar)) ∧
+        Tendsto q atTop (𝓝 qStar)) ∧
+      (sw2 = 2 →
+        (∀ ℓ : ℕ, q ℓ = q0 + (ℓ : ℝ) * sb2) ∧
+        (sb2 = 0 → ∀ ℓ : ℕ, q ℓ = q0)) ∧
+      (2 < sw2 → ∀ ℓ : ℕ, (sw2 / 2) ^ ℓ * q0 ≤ q ℓ)) ∧
+    (∀ (V : ℝ → ℝ) (sw2 M2 : ℝ),
+      0 ≤ sw2 → 0 < M2 → ContinuousOn V (Set.Ici 0) → V 0 = 0 →
+      (∀ q : ℝ, 0 ≤ q → 0 ≤ V q ∧ V q ≤ q ∧ V q ≤ M2) →
+      (sw2 < 1 → ∀ (q0 : ℝ), 0 ≤ q0 → ∀ ℓ : ℕ,
+        (fun q => sw2 * V q)^[ℓ] q0 ≤ sw2 ^ ℓ * q0) ∧
+      (1 < sw2 → ∀ δ : ℝ, 0 < δ → δ / sw2 < V δ →
+        ∃ qStar ∈ Set.Icc δ (sw2 * M2), sw2 * V qStar = qStar)) ∧
+    (gReLU 0 = 1 ∧ gReLU (Real.pi / 2) = 1 / Real.pi ∧ gReLU Real.pi = 0 ∧
+     (∀ θ : ℝ, HasDerivAt gReLU (-(Real.pi - θ) * Real.sin θ / Real.pi) θ) ∧
+     (∀ θ : ℝ, 0 < θ → θ < Real.pi → Real.cos θ < gReLU θ ∧ gReLU θ < 1)) ∧
+    ((∀ (r c0 : ℝ), 0 ≤ r → r ≤ 1 → ∀ ℓ : ℕ,
+        1 - (fun c => (1 - r) * c + r)^[ℓ] c0 = (1 - r) ^ ℓ * (1 - c0)) ∧
+     (∀ (θ : ℝ), 0 < θ → θ ≤ 1 →
+        let ε := 1 - Real.cos θ
+        let ε' := 1 - gReLU θ
+        ε - 2 * ε ^ ((3 : ℝ) / 2) ≤ ε' ∧ ε' ≤ ε - (1 / 5) * ε ^ ((3 : ℝ) / 2)) ∧
+     (∀ (ε : ℕ → ℝ), (∀ k, 0 < ε k ∧ ε k ≤ 1 / 16) →
+        (∀ k, ε k - 2 * (ε k) ^ ((3 : ℝ) / 2) ≤ ε (k + 1) ∧
+              ε (k + 1) ≤ ε k - (1 / 5) * (ε k) ^ ((3 : ℝ) / 2)) →
+        ∀ ℓ : ℕ,
+          1 / (1 / Real.sqrt (ε 0) + 2 * (ℓ : ℝ)) ^ 2 ≤ ε ℓ ∧
+          ε ℓ ≤ 1 / (1 / Real.sqrt (ε 0) + (1 / 10) * (ℓ : ℝ)) ^ 2))
+
+theorem dynamical_isometry_orthogonal_vs_product :
+    (∀ (d : ℕ) (Ws : List (Matrix (Fin d) (Fin d) ℝ)),
+      (∀ W ∈ Ws, W.transpose * W = 1) →
+      let J := matProd Ws
+      J.transpose * J = 1 ∧
+      ∀ v : Fin d → ℝ, ∑ i : Fin d, (J.mulVec v i) ^ 2 = ∑ i : Fin d, (v i) ^ 2) ∧
+    (∀ (L : ℕ) (a : ℝ), 0 ≤ a →
+      let J := Matrix.diagonal ![(Real.exp a) ^ L, (Real.exp (-a)) ^ L]
+      J.mulVec ![1, 0] = ![Real.exp ((L : ℝ) * a), 0] ∧
+      J.mulVec ![0, 1] = ![0, Real.exp (-(L : ℝ) * a)] ∧
+      Real.exp ((L : ℝ) * a) / Real.exp (-(L : ℝ) * a) = Real.exp (2 * (L : ℝ) * a)) ∧
+    (∀ (E : Type*) [SeminormedAddCommGroup E] [NormedSpace ℝ E]
+      (B : ℕ → E →L[ℝ] E) (α : ℕ → ℝ) (R : ℝ) (L : ℕ) (v : E),
+      0 ≤ R → (∀ k < L, ‖B k‖ ≤ R) → (∀ k < L, 0 ≤ α k ∧ α k * R ≤ 1) →
+      let J := (List.range L).foldl (fun T k => (ContinuousLinearMap.id ℝ E + α k • B k).comp T)
+        (ContinuousLinearMap.id ℝ E)
+      (∏ k ∈ Finset.range L, (1 - α k * R)) * ‖v‖ ≤ ‖J v‖ ∧
+      ‖J v‖ ≤ (∏ k ∈ Finset.range L, (1 + α k * R)) * ‖v‖) ∧
+    (∀ (c R : ℝ) (L : ℕ), 0 ≤ c → 0 ≤ R → 1 ≤ L →
+      (1 + c * R / Real.sqrt (L : ℝ)) ^ L ≤ Real.exp (c * R * Real.sqrt (L : ℝ)) ∧
+      (1 + c * R / (L : ℝ)) ^ L ≤ Real.exp (c * R) ∧
+      (2 * c * R ≤ (L : ℝ) → Real.exp (-2 * c * R) ≤ (1 - c * R / (L : ℝ)) ^ L))
+
+theorem chaotic_maps_logistic_tent_and_lyapunov :
+    (∀ (r x0 : ℝ), 0 < r → r ≤ 1 → 0 ≤ x0 → x0 ≤ 1 →
+      (∀ n : ℕ, 0 ≤ (logistic r)^[n] x0 ∧ (logistic r)^[n] x0 ≤ x0 / (1 + (n : ℝ) * x0)) ∧
+      Tendsto (fun n : ℕ => (logistic r)^[n] x0) atTop (𝓝 0)) ∧
+    (∀ r : ℝ, 1 < r →
+      let xStar := (r - 1) / r
+      0 < xStar ∧ xStar < 1 ∧
+      logistic r xStar = xStar ∧
+      HasDerivAt (logistic r) (2 - r) xStar ∧
+      (|2 - r| < 1 ↔ r < 3) ∧
+      (r = 3 → deriv (logistic r) xStar = -1) ∧
+      (3 < r → 1 < |deriv (logistic r) xStar|)) ∧
+    ((∀ (θ : ℝ) (n : ℕ),
+        (logistic 4)^[n] (Real.sin (Real.pi * θ) ^ 2) = Real.sin ((2 : ℝ) ^ n * Real.pi * θ) ^ 2) ∧
+     (∀ x : ℝ, 0 ≤ x → x ≤ 1 →
+        logistic 4 (Real.sin (Real.pi * x / 2) ^ 2) = Real.sin (Real.pi * tent x / 2) ^ 2)) ∧
+    ((∀ (f f' : ℝ → ℝ) (n : ℕ) (x0 : ℝ), 0 < n →
+        (∀ x : ℝ, HasDerivAt f (f' x) x) →
+        (∀ k < n, f' (f^[k] x0) ≠ 0) →
+        HasDerivAt (f^[n]) (∏ k ∈ Finset.range n, f' (f^[k] x0)) x0 ∧
+        Real.log |deriv (f^[n]) x0| / (n : ℝ) =
+          (∑ k ∈ Finset.range n, Real.log |f' (f^[k] x0)|) / (n : ℝ)) ∧
+     (∀ x : ℝ, x ≠ 1 / 2 →
+        HasDerivAt tent (if x < 1 / 2 then 2 else -2) x ∧
+        Real.log |deriv tent x| = Real.log 2 ∧ 0 < Real.log 2))
+
+theorem chaos_isometry_d44_witness :
+    ((reluVarStep 1 0)^[4] 1 = 1 / 16 ∧
+     (reluVarStep 2 0)^[4] 1 = 1 ∧
+     (reluVarStep 4 0)^[4] 1 = 16 ∧
+     (reluVarStep 2 (1 / 2))^[4] 1 = 3) ∧
+    (0 < gReLU (Real.pi / 2) ∧ gReLU (Real.pi / 2) = 1 / Real.pi ∧ gReLU (Real.pi / 2) < 1) ∧
+    ((let R : Matrix (Fin 2) (Fin 2) ℝ := ![![0, -1], ![1, 0]]
+      let J := matProd [R, R, R]
+      ∑ i : Fin 2, (J.mulVec ![3, 4] i) ^ 2 = 25) ∧
+     (let D : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2 ^ 3, (2⁻¹ : ℝ) ^ 3]
+      D.mulVec ![1, 0] 0 / D.mulVec ![0, 1] 1 = 64)) ∧
+    (deriv (logistic 2) (1 / 2) = 0 ∧
+     deriv (logistic 3) (2 / 3) = -1 ∧
+     (logistic 4)^[2] (Real.sin (Real.pi / 8) ^ 2) = 1)
 
 ```

@@ -20,14 +20,150 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `dd75ef9`, committed `2026-12-27 21:10:10 +0000`)
-- **Generated**: `2026-12-27 21:16 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 208 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `208` Lean files (`145,012` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=44 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `25924a0`, committed `2026-12-27 21:38:33 +0000`)
+- **Generated**: `2026-12-27 21:43 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 210 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `210` Lean files (`146,775` lines), **`1352`** public `theorem` declarations, **`453`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A44` — A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bound & Superposition Phase Transition, Mutual-Coherence `ℓ₁` / SAE Reco
+*File*: `TheoryLab/NNSubRiemannian/A44SuperpositionSAERecoveryAndLEACE.lean` (1201 lines | 4 theorems, 0 lemmas, 15 defs)
+
+**Definitions**: `relu`, `gramEntry`, `frameEntry`, `dictMul`, `superposLoss`, `simplexVec`, `antipodalDict`, `wMB`, `superposRiskMB`, `orthRiskMB`, `jumpReLU`, `covXX`, `covXy`, `rank1Erase`, `avgDistSq`
+
+```lean
+theorem welch_bound_and_superposition_phase :
+    (∀ (m d : ℕ) (hd : 0 < d) (W : Fin m → Fin d → ℝ),
+      (∀ i : Fin m, gramEntry W i i = 1) →
+      (∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, (gramEntry W i j) ^ 2) -
+          (m : ℝ) * ((m : ℝ) - (d : ℝ)) / (d : ℝ) =
+        ∑ r : Fin d, ∑ s : Fin d,
+          (frameEntry W r s - if r = s then (m : ℝ) / (d : ℝ) else 0) ^ 2 ∧
+      (m : ℝ) * ((m : ℝ) - (d : ℝ)) / (d : ℝ) ≤
+        ∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, (gramEntry W i j) ^ 2 ∧
+      (∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, (gramEntry W i j) ^ 2 =
+          (m : ℝ) * ((m : ℝ) - (d : ℝ)) / (d : ℝ) ↔
+        ∀ r s : Fin d, frameEntry W r s = if r = s then (m : ℝ) / (d : ℝ) else 0)) ∧
+    (∀ (m d : ℕ) (hd : 0 < d) (hdm : d < m) (W : Fin m → Fin d → ℝ) (μ : ℝ),
+      0 ≤ μ → (∀ i : Fin m, gramEntry W i i = 1) →
+      (∀ i j : Fin m, i ≠ j → |gramEntry W i j| ≤ μ) →
+      let wVal := Real.sqrt (((m : ℝ) - (d : ℝ)) / ((d : ℝ) * ((m : ℝ) - 1)))
+      wVal ≤ μ ∧
+      (μ = wVal ↔
+        (∀ r s : Fin d, frameEntry W r s = if r = s then (m : ℝ) / (d : ℝ) else 0) ∧
+        (∀ i j : Fin m, i ≠ j → |gramEntry W i j| = μ))) ∧
+    (∀ (m d : ℕ) (W : Fin m → Fin d → ℝ) (k : Fin m) (t : ℝ),
+      (∀ i : Fin m, gramEntry W i i = 1) →
+      (∀ i j : Fin m, i ≠ j → gramEntry W i j ≤ 0) →
+      0 ≤ t →
+      superposLoss W (fun i => if i = k then t else 0) = 0) ∧
+    (∀ (d : ℕ) (hd : 0 < d),
+      (∀ i : Fin (d + 1), ∑ j : Fin (d + 1), simplexVec d i j = 0) ∧
+      (∀ i j : Fin (d + 1), gramEntry (simplexVec d) i j = if i = j then 1 else -1 / (d : ℝ)) ∧
+      (∀ i j : Fin (2 * d),
+        gramEntry (antipodalDict d) i j =
+          if i = j then 1 else if i.val % d = j.val % d then -1 else 0)) ∧
+    (let pCrit := (Real.sqrt 33 - 3) / 6
+     (∀ p : ℝ, superposRiskMB p = (3 / 2) * p ^ 2 + (3 / 2) * p ^ 3) ∧
+     (∀ p : ℝ, orthRiskMB p = p) ∧
+     (0 < pCrit ∧ pCrit < 1 / 2) ∧
+     (∀ p : ℝ, 0 < p → p < pCrit → superposRiskMB p < orthRiskMB p) ∧
+     superposRiskMB pCrit = orthRiskMB pCrit ∧
+     (∀ p : ℝ, pCrit < p → p ≤ 1 → orthRiskMB p < superposRiskMB p))
+
+theorem mutual_coherence_exact_l1_and_sae_recovery :
+    (∀ (m d : ℕ) (W : Fin m → Fin d → ℝ) (μ : ℝ) (h : Fin m → ℝ),
+      0 ≤ μ → (∀ i : Fin m, gramEntry W i i = 1) →
+      (∀ i j : Fin m, i ≠ j → |gramEntry W i j| ≤ μ) →
+      (∀ r : Fin d, dictMul W h r = 0) → h ≠ 0 →
+      let S := Finset.univ.filter (fun i : Fin m => h i ≠ 0)
+      1 ≤ μ * ((S.card : ℝ) - 1)) ∧
+    (∀ (m d : ℕ) (W : Fin m → Fin d → ℝ) (μ : ℝ) (z z' : Fin m → ℝ),
+      0 ≤ μ → (∀ i : Fin m, gramEntry W i i = 1) →
+      (∀ i j : Fin m, i ≠ j → |gramEntry W i j| ≤ μ) →
+      let S := Finset.univ.filter (fun i : Fin m => z i ≠ 0)
+      (2 * (S.card : ℝ) - 1) * μ < 1 →
+      (∀ r : Fin d, dictMul W z' r = dictMul W z r) →
+      z' ≠ z →
+      ∑ i : Fin m, |z i| < ∑ i : Fin m, |z' i|) ∧
+    (∀ (m d : ℕ) (W : Fin m → Fin d → ℝ) (μ : ℝ) (z : Fin m → ℝ) (b zMin zMax : ℝ),
+      0 ≤ μ → 0 ≤ zMax → 0 ≤ b →
+      (∀ i : Fin m, gramEntry W i i = 1) →
+      (∀ i j : Fin m, i ≠ j → |gramEntry W i j| ≤ μ) →
+      (∀ i : Fin m, 0 ≤ z i ∧ z i ≤ zMax) →
+      let S := Finset.univ.filter (fun i : Fin m => z i ≠ 0)
+      let zHat := fun i : Fin m => relu ((∑ r : Fin d, W i r * dictMul W z r) - b)
+      (∀ i ∈ S, zMin ≤ z i) →
+      ((S.card : ℝ) * μ * zMax ≤ b → ∀ i : Fin m, i ∉ S → zHat i = 0) ∧
+      (1 ≤ S.card → b + ((S.card : ℝ) - 1) * μ * zMax < zMin →
+        ∀ i ∈ S, 0 < zHat i ∧ |zHat i - z i| ≤ b + ((S.card : ℝ) - 1) * μ * zMax) ∧
+      (μ = 0 → 0 < b → b < zMin →
+        (∀ i ∈ S, zHat i = z i - b ∧ zHat i < z i) ∧
+        (∀ θ : ℝ, 0 < θ → θ < zMin →
+          ∀ i : Fin m, jumpReLU θ (∑ r : Fin d, W i r * dictMul W z r) = z i)))
+
+theorem leace_oblique_concept_erasure_and_linear_mediation :
+    (∀ (n d : ℕ) (hn : 0 < n) (X : Fin n → Fin d → ℝ) (y : Fin n → ℝ) (u : Fin d → ℝ),
+      let c := covXy X y
+      c ≠ 0 →
+      (∀ r : Fin d, ∑ s : Fin d, covXX X r s * u s = c r) →
+      let α := ∑ r : Fin d, u r * c r
+      let vStar := fun r : Fin d => u r / α
+      0 < α ∧
+      (∀ v : Fin d → ℝ,
+        (∀ r : Fin d, covXy (fun t => rank1Erase c v (X t)) y r = 0) ↔
+          ∑ r : Fin d, v r * c r = 1) ∧
+      (∀ v : Fin d → ℝ, ∑ r : Fin d, v r * c r = 1 →
+        ∀ x : Fin d → ℝ, rank1Erase c v (rank1Erase c v x) = rank1Erase c v x) ∧
+      (∀ v : Fin d → ℝ, ∑ r : Fin d, v r * c r = 1 →
+        avgDistSq X c v = avgDistSq X c vStar +
+          (∑ r : Fin d, (c r) ^ 2) *
+            ((∑ t : Fin n, (∑ r : Fin d, (v r - vStar r) * X t r) ^ 2) / (n : ℝ)) ∧
+        avgDistSq X c vStar ≤ avgDistSq X c v ∧
+        (avgDistSq X c v = avgDistSq X c vStar ↔
+          ∀ r : Fin d, ∑ s : Fin d, covXX X r s * (v s - vStar s) = 0)) ∧
+      (∀ β : Fin d → ℝ,
+        (∑ t : Fin n, (y t - ∑ r : Fin d, β r * rank1Erase c vStar (X t) r) ^ 2) / (n : ℝ) =
+        (∑ t : Fin n, (y t) ^ 2) / (n : ℝ) +
+          (∑ t : Fin n, (∑ r : Fin d, β r * rank1Erase c vStar (X t) r) ^ 2) / (n : ℝ) ∧
+        (∑ t : Fin n, (y t) ^ 2) / (n : ℝ) ≤
+          (∑ t : Fin n, (y t - ∑ r : Fin d, β r * rank1Erase c vStar (X t) r) ^ 2) / (n : ℝ))) ∧
+    (∀ (L d : ℕ) (h0 h0' u : Fin d → ℝ) (a m a' m' : Fin L → Fin d → ℝ) (S : Finset (Fin L)),
+      let hClean := fun r : Fin d => h0 r + ∑ ℓ : Fin L, (a ℓ r + m ℓ r)
+      let hPatch := fun r : Fin d =>
+        h0' r + ∑ ℓ : Fin L, ((if ℓ ∈ S then a' ℓ r else a ℓ r) + (if ℓ ∈ S then m' ℓ r else m ℓ r))
+      (∑ r : Fin d, u r * (hPatch r - hClean r)) =
+        (∑ r : Fin d, u r * (h0' r - h0 r)) +
+        ∑ ℓ ∈ S, ((∑ r : Fin d, u r * (a' ℓ r - a ℓ r)) + (∑ r : Fin d, u r * (m' ℓ r - m ℓ r))))
+
+theorem mech_interp_a44_witness :
+    ((∀ i j : Fin 3, i ≠ j → |gramEntry wMB i j| = 1 / 2) ∧
+     (∀ r s : Fin 2, frameEntry wMB r s = if r = s then 3 / 2 else 0) ∧
+     (∀ k : Fin 3, superposLoss wMB (fun i => if i = k then (1 : ℝ) else 0) = 0) ∧
+     superposRiskMB (1 / 4) = 15 / 128 ∧ superposRiskMB (1 / 4) < orthRiskMB (1 / 4) ∧
+     superposRiskMB (1 / 2) = 9 / 16 ∧ orthRiskMB (1 / 2) < superposRiskMB (1 / 2)) ∧
+    ((∀ z' : Fin 3 → ℝ,
+        (∀ r : Fin 2, dictMul wMB z' r = dictMul wMB ![1, 0, 0] r) →
+        z' ≠ ![1, 0, 0] →
+        (1 : ℝ) < ∑ i : Fin 3, |z' i|) ∧
+     ((∀ r : Fin 2, dictMul wMB ![0, 0, -1] r = dictMul wMB ![1, 1, 0] r) ∧
+      (∑ i : Fin 3, |(![0, 0, -1] : Fin 3 → ℝ) i|) = 1 ∧
+      (∑ i : Fin 3, |(![1, 1, 0] : Fin 3 → ℝ) i|) = 2)) ∧
+    (let X : Fin 4 → Fin 2 → ℝ := ![![1, 2], ![-1, -2], ![1, 0], ![-1, 0]]
+     let y : Fin 4 → ℝ := ![1, -1, 1, -1]
+     let c : Fin 2 → ℝ := ![1, 1]
+     let vStar : Fin 2 → ℝ := ![1, 0]
+     let vOrth : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     (∀ r : Fin 2, covXy X y r = c r) ∧
+     (∀ r : Fin 2, covXy (fun t => rank1Erase c vStar (X t)) y r = 0) ∧
+     (∀ r : Fin 2, covXy (fun t => rank1Erase c vOrth (X t)) y r = 0) ∧
+     avgDistSq X c vStar = 2 ∧
+     avgDistSq X c vOrth = 5 / 2)
+
+```
 
 ### `M44` — M44 (`M-10` | New Level-2 Frontier: Algorithmic Statistical Learning Theory): — PAC-Bayes Donsker–Varadhan / Gaussian Generalization, Exact Ledoux–Talagrand — Rademacher Contractio
 *File*: `TheoryLab/NNSubRiemannian/M44PACBayesRademacherAndConformalPrediction.lean` (842 lines | 4 theorems, 1 lemmas, 4 defs)
@@ -558,162 +694,5 @@ theorem reasoning_search_diffusion_m43_witness :
     (∑ _k : Fin 10, (1 / 10 : ℝ) * (1 / 25 : ℝ)) = 1 / 25 ∧
     (1 - (1 / 2 : ℝ) ^ 10) / (1 - (1 / 2 : ℝ)) * (1 / 25) ≤ 2 / 25 ∧
     (1 : ℝ) < ((3 / 2 : ℝ) ^ 10 - 1) / ((3 / 2 : ℝ) - 1) * (1 / 25)
-
-```
-
-### `O43` — O43 (`O-6` | Level-2 Deepening): Euler–Maruyama OU Variance Bias, Double-Well Kramers/Metropolis — Detailed-Balance Barrier Bounds & Heavy-Tailed Gradient Clipping Stabilization
-*File*: `TheoryLab/NNSubRiemannian/O43EulerMaruyamaKramersHeavyTail.lean` (1575 lines | 4 theorems, 0 lemmas, 26 defs)
-
-**Definitions**: `emMean`, `emVar`, `vInfEM`, `vGibbs`, `emRelBias`, `ouMean`, `ouVar`, `doubleWell`, `gibbsUnnorm`, `boltzmannDist`, `mhOff`, `mhStep`, `cutFlux`, `setMass`, `conductance`, `killedWalk`, `stayProb`, `paretoPdf`, ... (+8 more)
-
-```lean
-theorem euler_maruyama_ou_exact_moments_and_bias
-    {lam σ v0 m0 : ℝ} (hlam : 0 < lam) (hσ : 0 < σ) :
-    (∀ η, emMean lam η m0 0 = m0 ∧
-        ∀ k, emMean lam η m0 (k + 1) = (1 - η * lam) * emMean lam η m0 k) ∧
-    (∀ t, HasDerivAt (ouMean lam m0) (-lam * ouMean lam m0 t) t) ∧
-    (∀ t, HasDerivAt (ouVar lam σ v0) (-2 * lam * ouVar lam σ v0 t + σ ^ 2) t) ∧
-    (∀ η, η * lam ≠ 2 →
-        (1 - η * lam) ^ 2 * vInfEM lam σ η + η * σ ^ 2 = vInfEM lam σ η ∧
-        ∀ k, emVar lam σ η v0 k =
-          vInfEM lam σ η + ((1 - η * lam) ^ 2) ^ k * (v0 - vInfEM lam σ η)) ∧
-    (∀ η, 0 < η →
-        (|(1 - η * lam) ^ 2| < 1 ↔ η * lam < 2) ∧
-        ((∀ w0, Tendsto (emVar lam σ η w0) atTop (𝓝 (vInfEM lam σ η))) ↔ η * lam < 2)) ∧
-    (∀ η, 0 < η → η * lam = 2 →
-        (∀ k, emVar lam σ η v0 k = v0 + (k : ℝ) * (η * σ ^ 2)) ∧
-        Tendsto (emVar lam σ η v0) atTop atTop) ∧
-    (∀ η, 2 < η * lam → 0 ≤ v0 → Tendsto (emVar lam σ η v0) atTop atTop) ∧
-    (∀ η, 0 < η → η * lam < 2 →
-        vInfEM lam σ η - vGibbs lam σ = σ ^ 2 * η / (2 * (2 - η * lam)) ∧
-        0 < vInfEM lam σ η - vGibbs lam σ ∧
-        (vInfEM lam σ η - vGibbs lam σ) / vGibbs lam σ = emRelBias lam η ∧
-        (1 ≤ emRelBias lam η ↔ 1 ≤ η * lam)) ∧
-    Tendsto (emRelBias lam) (𝓝[>] 0) (𝓝 0) ∧
-    Tendsto (vInfEM lam σ) (𝓝[>] 0) (𝓝 (vGibbs lam σ)) ∧
-    Tendsto (emRelBias lam) (𝓝[<] (2 / lam)) atTop ∧
-    Tendsto (vInfEM lam σ) (𝓝[<] (2 / lam)) atTop ∧
-    (∀ η, 0 < η → η * lam ≤ 1 →
-        emRelBias lam η ≤ η * lam ∧
-        vInfEM lam σ η - vGibbs lam σ ≤ (σ ^ 2 / 2) * η ∧
-        ∀ k : ℕ,
-          |emMean lam η m0 k - ouMean lam m0 (k * η)| ≤
-            |m0| * (lam ^ 2 * (k * η) / 2) * η ∧
-          |emVar lam σ η v0 k - ouVar lam σ v0 (k * η)| ≤
-            (σ ^ 2 / 2 + |v0 - vGibbs lam σ| * lam ^ 2 * (k * η)) * η)
-
-theorem kramers_double_well_gibbs_and_detailed_balance
-    {n : ℕ} (hn : 0 < n) (E : Fin n → ℝ) (Q : Matrix (Fin n) (Fin n) ℝ)
-    (T : ℝ) (hT : 0 < T)
-    (hQ_nn : ∀ x y, 0 ≤ Q x y)
-    (hQ_row : ∀ x, ∑ y : Fin n, Q x y = 1)
-    (S : Finset (Fin n)) (x0 : Fin n) (hx0 : x0 ∈ S)
-    {Emin Eb : ℝ} (hEmin : E x0 ≤ Emin) :
-    (∀ x : ℝ, HasDerivAt doubleWell (x ^ 3 - x) x) ∧
-    (∀ x : ℝ, HasDerivAt (fun u : ℝ => u ^ 3 - u) (3 * x ^ 2 - 1) x) ∧
-    (∀ x : ℝ, x ^ 3 - x = 0 ↔ x = 0 ∨ x = 1 ∨ x = -1) ∧
-    (∀ x, 0 ≤ doubleWell x ∧ (doubleWell x = 0 ↔ x = 1 ∨ x = -1)) ∧
-    doubleWell 0 = 1 / 4 ∧
-    (3 * (1 : ℝ) ^ 2 - 1 = 2 ∧ 3 * (-1 : ℝ) ^ 2 - 1 = 2 ∧ 3 * (0 : ℝ) ^ 2 - 1 = -1) ∧
-    gibbsUnnorm doubleWell T 1 / gibbsUnnorm doubleWell T 0 = Real.exp (1 / (4 * T)) ∧
-    gibbsUnnorm doubleWell T (-1) / gibbsUnnorm doubleWell T 0 = Real.exp (1 / (4 * T)) ∧
-    (let π := boltzmannDist E T
-     let P := mhStep π Q
-     (∀ x, 0 < π x) ∧
-     ∑ x : Fin n, π x = 1 ∧
-     (∀ x y, 0 ≤ P x y) ∧
-     (∀ x, ∑ y : Fin n, P x y = 1) ∧
-     (∀ x y, π x * P x y = π y * P y x) ∧
-     (∀ y, ∑ x : Fin n, π x * P x y = π y) ∧
-     (∀ (hQ_sym : ∀ x y, Q x y = Q y x),
-       (∀ x y, x ≠ y → Q x y ≠ 0 →
-         P x y = Q x y * min 1 (Real.exp (-(E y - E x) / T))) ∧
-       (∀ (hBar : ∀ x ∈ S, ∀ y ∈ Sᶜ, 0 < Q x y → Eb ≤ max (E x) (E y)),
-         let Qcross := ∑ x ∈ S, ∑ y ∈ Sᶜ, Q x y
-         cutFlux π P S = cutFlux π P Sᶜ ∧
-         0 ≤ conductance π P S ∧
-         conductance π P S ≤ 1 ∧
-         conductance π P S ≤ Qcross * Real.exp (-(Eb - Emin) / T) ∧
-         stayProb π P S 0 = 1 ∧
-         (∀ t : ℕ, 1 - (t : ℝ) * conductance π P S ≤ stayProb π P S t) ∧
-         (∀ t η, η ≤ 1 - stayProb π P S t → 0 < Qcross →
-           η * Real.exp ((Eb - Emin) / T) / Qcross ≤ (t : ℝ)) ∧
-         (0 < conductance π P S → 0 < Qcross →
-           let K := Nat.floor (conductance π P S)⁻¹
-           Real.exp ((Eb - Emin) / T) / (2 * Qcross) ≤
-             ∑ t ∈ Finset.range K, stayProb π P S t))))
-
-theorem heavy_tail_clipping_bias_variance_stabilization
-    {n : ℕ} (p g : Fin n → ℝ) (hp_nn : ∀ i, 0 ≤ p i) (hp_sum : ∑ i : Fin n, p i = 1)
-    {C0 : ℝ} (hC0 : 0 ≤ C0)
-    {α : ℝ} (hα : 0 < α) :
-    (∀ x : ℝ, |scalarClip C0 x| ≤ min |x| C0 ∧
-        |scalarClip C0 x - x| ≤ if C0 < |x| then |x| else 0) ∧
-    (∑ i : Fin n, p i * (scalarClip C0 (g i)) ^ 2) -
-        (∑ i : Fin n, p i * scalarClip C0 (g i)) ^ 2 ≤ C0 ^ 2 ∧
-    |(∑ i : Fin n, p i * scalarClip C0 (g i)) - (∑ i : Fin n, p i * g i)| ≤
-        (∑ i : Fin n, if C0 < |g i| then p i * |g i| else 0) ∧
-    (∀ R : ℝ, 1 ≤ R → ∫ x in (1 : ℝ)..R, paretoPdf α x = 1 - R ^ (-α)) ∧
-    Tendsto (fun R : ℝ => ∫ x in (1 : ℝ)..R, paretoPdf α x) atTop (𝓝 1) ∧
-    (∀ q R : ℝ, 1 ≤ R →
-        paretoTruncMom α q R =
-          if q = α then α * Real.log R else (α / (α - q)) * (1 - R ^ (q - α))) ∧
-    (∀ q : ℝ, (∃ L : ℝ, Tendsto (paretoTruncMom α q) atTop (𝓝 L)) ↔ q < α) ∧
-    (∀ q : ℝ, q < α → Tendsto (paretoTruncMom α q) atTop (𝓝 (α / (α - q)))) ∧
-    (∀ q : ℝ, α ≤ q → Tendsto (paretoTruncMom α q) atTop atTop) ∧
-    (1 < α → α ≤ 2 →
-        Tendsto (paretoTruncMom α 1) atTop (𝓝 (paretoMean α)) ∧
-        Tendsto (fun R : ℝ => paretoTruncMom α 2 R - (paretoTruncMom α 1 R) ^ 2) atTop atTop) ∧
-    (1 < α →
-        (∀ C : ℝ, 1 ≤ C →
-          (∫ x in (1 : ℝ)..C, x * paretoPdf α x) + C * C ^ (-α) = paretoClipMean α C ∧
-          paretoMean α - paretoClipMean α C = paretoBias α C ∧
-          0 < paretoBias α C ∧
-          paretoBias α C ≤ paretoMean α * C ^ (1 - α) ∧
-          (∫ x in (1 : ℝ)..C, x ^ 2 * paretoPdf α x) + C ^ 2 * C ^ (-α) = paretoClipM2 α C ∧
-          paretoClipM2 α C ≤ C ^ 2 ∧
-          paretoClipM2 α C - (paretoClipMean α C) ^ 2 ≤ C ^ 2) ∧
-        (1 < paretoMean α ∧
-          ∀ C : ℝ, 1 ≤ C → C ≠ paretoMean α →
-            (paretoClipM2 α (paretoMean α) - 2 * paretoMean α * paretoClipMean α (paretoMean α) +
-              (paretoMean α) ^ 2) <
-            (paretoClipM2 α C - 2 * paretoMean α * paretoClipMean α C + (paretoMean α) ^ 2)) ∧
-        (α < 2 → ∀ N : ℝ, 1 ≤ N →
-          (∀ C : ℝ, 1 ≤ C → paretoClipM2 α C ≤ (2 / (2 - α)) * C ^ (2 - α)) ∧
-          (∀ C : ℝ, 0 < C →
-            HasDerivAt (paretoBatchMSEProxy α N)
-              (2 * C ^ (1 - 2 * α) * (C ^ α / N - 1 / (α - 1))) C) ∧
-          1 < paretoOptClip α N ∧
-          (∀ C : ℝ, 1 ≤ C → C ≠ paretoOptClip α N →
-            paretoBatchMSEProxy α N (paretoOptClip α N) < paretoBatchMSEProxy α N C) ∧
-          (∀ c : ℝ, 0 < c → paretoOptClip α (c * N) = c ^ (1 / α) * paretoOptClip α N) ∧
-          Tendsto (paretoBatchMSEProxy α N) atTop atTop))
-
-theorem sde_kramers_heavytail_o43_witness :
-    vGibbs 2 2 = 1 ∧
-    vInfEM 2 2 (1 / 2) = 2 ∧
-    emRelBias 2 (1 / 2) = 1 ∧
-    vInfEM 2 2 (1 / 4) = 4 / 3 ∧
-    emVar 2 2 (1 / 2) 0 1 = 2 ∧
-    Tendsto (emVar 2 2 1 0) atTop atTop ∧
-    gibbsUnnorm doubleWell (1 / 8) 1 / gibbsUnnorm doubleWell (1 / 8) 0 = Real.exp 2 ∧
-    (7 : ℝ) < Real.exp 2 ∧
-    (let E : Fin 3 → ℝ := ![0, 1 / 4, 0]
-     let Q : Matrix (Fin 3) (Fin 3) ℝ := ![![1 / 2, 1 / 2, 0], ![1 / 2, 0, 1 / 2], ![0, 1 / 2, 1 / 2]]
-     let π := boltzmannDist E (1 / 8)
-     let P := mhStep π Q
-     let S : Finset (Fin 3) := {0}
-     (∀ x y, π x * P x y = π y * P y x) ∧
-     (∀ y, ∑ x : Fin 3, π x * P x y = π y) ∧
-     conductance π P S = (1 / 2) * Real.exp (-2) ∧
-     (7 : ℝ) < ∑ t ∈ Finset.range (Nat.floor (conductance π P S)⁻¹), stayProb π P S t) ∧
-    paretoMean (3 / 2) = 3 ∧
-    paretoClipMean (3 / 2) 4 = 2 ∧
-    paretoBias (3 / 2) 4 = 1 ∧
-    paretoClipM2 (3 / 2) 4 = 5 ∧
-    paretoBatchMSEProxy (3 / 2) 1 1 = 5 ∧
-    paretoBatchMSEProxy (3 / 2) 1 4 = 6 ∧
-    paretoBatchMSEProxy (3 / 2) 1 (paretoOptClip (3 / 2) 1) < 5 ∧
-    paretoOptClip (3 / 2) 8 = 4 * paretoOptClip (3 / 2) 1
 
 ```
