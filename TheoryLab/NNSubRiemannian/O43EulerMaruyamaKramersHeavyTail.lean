@@ -808,7 +808,7 @@ theorem kramers_double_well_gibbs_and_detailed_balance
               rw [div_le_div_iff₀ hmass_pos hden_pos]
               have h1 := mul_le_mul_of_nonneg_right hflux_ub hden_pos.le
               have hQc_nn : 0 ≤ Qcross := Finset.sum_nonneg fun x _ => Finset.sum_nonneg fun y _ => hQ_nn x y
-              have h2 := mul_le_mul_of_nonneg_left hmass_lb (mul_nonneg (div_nonneg (Real.exp_pos _).le hZ_pos.le) hQc_nn)
+              have h2 := mul_le_mul_of_nonneg_left hmass_lb (mul_nonneg (div_nonneg (Real.exp_pos (-Eb / T)).le hZ_pos.le) hQc_nn)
               linarith
           _ = Qcross * (Real.exp (-Eb / T) / Real.exp (-Emin / T)) := by
               field_simp [hZ_pos.ne', (Real.exp_pos _).ne']
@@ -1221,7 +1221,7 @@ theorem heavy_tail_clipping_bias_variance_stabilization
       have hCC : C ^ 2 * C ^ (-α) = C ^ (2 - α) := by
         calc C ^ 2 * C ^ (-α) = C ^ ((2 : ℕ) : ℝ) * C ^ (-α) := by rw [Real.rpow_natCast]
           _ = C ^ (((2 : ℕ) : ℝ) + -α) := (Real.rpow_add hC_pos _ _).symm
-          _ = C ^ (2 - α) := by congr 1; push_cast; ring
+          _ = C ^ (2 - α) := by rw [show (((2 : ℕ) : ℝ) + -α) = 2 - α by push_cast; ring]
       have hpow2 : (∫ x in (1 : ℝ)..C, x ^ 2 * paretoPdf α x) = paretoTruncMom α 2 C := by
         unfold paretoTruncMom
         refine intervalIntegral.integral_congr fun x _ => by
