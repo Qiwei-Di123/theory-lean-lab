@@ -191,3 +191,4 @@ import TheoryLab.NNSubRiemannian.O39AnisotropicSGDDiffusion
 import TheoryLab.NNSubRiemannian.D38NonlinearCircuitsXORParityAndFourier
 import TheoryLab.NNSubRiemannian.M39TestTimeScalingAndDiffusionKL
 import TheoryLab.NNSubRiemannian.A39LoopedDEQAndCoTScratchpad
+import TheoryLab.NNSubRiemannian.O40SaddleEscapeDiLoCoAndAsyncSGD
