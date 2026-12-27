@@ -1,0 +1,132 @@
+{
+  "repo": "Qiwei-Di123/theory-lean-lab",
+  "branch": "main",
+  "commit_sha": "f1428b9",
+  "commit_date": "2026-12-26 22:01:08 -0800",
+  "generated_at": "2026-12-27 06:40 UTC",
+  "integrity_passed": true,
+  "total_lean_files": 174,
+  "total_lines": 107309,
+  "total_theorems": 1176,
+  "total_lemmas": 353,
+  "pillar_counts": {
+    "C": 6,
+    "E": 25,
+    "A": 35,
+    "O": 36,
+    "D": 35,
+    "M": 35
+  },
+  "recent_modules": [
+    {
+      "id": "D35",
+      "title": "D35 (`D34 × D24 × O36 × A35` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **174th Lean file!**): — Exponential-Rate `LayerNorm-ε → Muon` Shift Annihilation, `QuickGELU(β)`-`MLP` L",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/D35MuonLayerNormQuickGELUExp.lean"
+    },
+    {
+      "id": "O36",
+      "title": "O36 (`O35 × O25 × O29 × A35 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **173rd Lean file!**): — `LayerNorm-ε → Muon Linear` Shift-Annihilation Chain, `Muon` `QuickGELU(β)",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/O36MuonLayerNormQuickGELUAndALiBi.lean"
+    },
+    {
+      "id": "A35",
+      "title": "A35 (`A12 × A14 × A15 × A31 × A32 × A33` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — **opens Round 27, 172nd Lean file!**): — `LayerNorm-ε` vs `RMSNorm-ε` Shift-Annihilation Dich",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/A35LayerNormQuickGELUAndALiBi.lean"
+    },
+    {
+      "id": "M35",
+      "title": "M35 (`M24 × M34 × A34 × O35 × D34` | Deepens `M-1`, `M-4`, `M-5` — **closes Round 26, 171st Lean file!**): — Dual- & Triple-Log `QK-Norm + RoPE + SWA` Entry Scaling, `NTK-Aware` `R",
+      "theorems": 5,
+      "file": "TheoryLab/NNSubRiemannian/M35QKNormRoPELogScalingAndUnified.lean"
+    },
+    {
+      "id": "D34",
+      "title": "D34 (`D33 × D24 × O35 × A34` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **170th Lean file milestone!**): — Exponential-Rate `Muon` `QK-Norm` Score Sensitivity, Triple-Ball `QK-N",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/D34MuonQKNormRoPESWAExp.lean"
+    },
+    {
+      "id": "O35",
+      "title": "O35 (`O34 × O25 × O29 × A34 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **169th Lean file!**): — `Muon`-Trained `QK-Norm` Score Sensitivity, `QK-Norm + RoPE + SWA` Context",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/O35MuonQKNormRoPESWA.lean"
+    },
+    {
+      "id": "A34",
+      "title": "A34 (`A01 × A05 × A24 × A31 × A32` | Deepens `A-1`, `A-2`, `A-3`, `A-5` — **opens Round 26, 168th Lean file!**): — `QK-Norm` Attention Score Jacobian & Radial Damping, `RoPE` `SO(2",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/A34QKNormRoPEJacAndSWA.lean"
+    },
+    {
+      "id": "M34",
+      "title": "M34 (`M24 × M33 × A33 × O34 × D33` | Deepens `M-1`, `M-4`, `M-5` — **closes Round 25, 167th Lean file!**): — Triple-Log `SwiGLU` Jacobian Entry Scaling, `Pre-Norm` `L`-Layer Log En",
+      "theorems": 5,
+      "file": "TheoryLab/NNSubRiemannian/M34SwiGLUPreNormLogScalingAndUnified.lean"
+    },
+    {
+      "id": "D33",
+      "title": "D33 (`D32 × D24 × O34 × A33` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **166th Lean file!**): — Exponential-Rate `Muon` Dimension-Free `SwiGLU` Jacobian, `Pre-Norm` `L`-Layer S",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/D33MuonSwiGLUPreNormExp.lean"
+    },
+    {
+      "id": "O34",
+      "title": "O34 (`O33 × A33 × O25 × O29 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **165th Lean file!**): — `Muon`-Trained Dimension-Free `SwiGLU` Jacobian, `Pre-Norm` `L`-Layer Resi",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/O34MuonSwiGLUJacAndPreNormBlock.lean"
+    }
+  ],
+  "packets": {
+    "system": {
+      "filename": "packet_system.md",
+      "rel_path": "docs/review/packet_system.md",
+      "size_kb": 62.6,
+      "est_tokens": 18559
+    },
+    "recent": {
+      "filename": "packet_recent.md",
+      "rel_path": "docs/review/packet_recent.md",
+      "size_kb": 51.9,
+      "est_tokens": 14691
+    },
+    "pillar_A": {
+      "filename": "packet_pillar_A.md",
+      "rel_path": "docs/review/packet_pillar_A.md",
+      "size_kb": 159.3,
+      "est_tokens": 45304
+    },
+    "pillar_O": {
+      "filename": "packet_pillar_O.md",
+      "rel_path": "docs/review/packet_pillar_O.md",
+      "size_kb": 181.2,
+      "est_tokens": 51740
+    },
+    "pillar_D": {
+      "filename": "packet_pillar_D.md",
+      "rel_path": "docs/review/packet_pillar_D.md",
+      "size_kb": 182.1,
+      "est_tokens": 52074
+    },
+    "pillar_M": {
+      "filename": "packet_pillar_M.md",
+      "rel_path": "docs/review/packet_pillar_M.md",
+      "size_kb": 198.6,
+      "est_tokens": 57151
+    },
+    "core_CE": {
+      "filename": "packet_core_CE.md",
+      "rel_path": "docs/review/packet_core_CE.md",
+      "size_kb": 42.0,
+      "est_tokens": 12079
+    },
+    "all_signatures": {
+      "filename": "packet_all_signatures.md",
+      "rel_path": "docs/review/packet_all_signatures.md",
+      "size_kb": 956.7,
+      "est_tokens": 277212
+    }
+  }
+}
