@@ -4676,3 +4676,28 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**第 30 个 `D` 里程碑、第 154 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · M31 验真卡片：【跨支柱 `M24 × M30 × A30 × O31 × D30` · 深化 `M-1 / M-4 / M-5` · **收官第 22 轮、第 155 个 Lean 文件！**】`O(log(2 α_z |lse z|)/(η α_z))` 凸化时间律、五重对数 `SWA + GQA + SwiGLU` 进站律与第 22 轮统一证书
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3161/3161` jobs [M31 单文件 `16s`]，`check_integrity.py` **155** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M31ConvexifyLogSWAScalingAndUnified.lean`
+
+### 一句话白话
+**收官第 22 轮（`A30 → O31 → D30 → M31`），把 Fisher–Hessian 曲率、`Z-Loss` 非凸→凸相变、滑窗 `SWA + GQA + SwiGLU` 压缩栈与 `PAC` 泛化合成一张端到端证书：**
+1. **`CE + Z-Loss` 对数凸化时间律（`D30 × M30`）**：只要 **`t ≥ log(2 α_z |lse z|) / (2 η α_z)`**（`2 η α_z ≤ 1`），平移中心化即可把任意负曲率起点推进到 **`∀ v ∈ ℝ^V` 全局半正定（PSD）**！
+2. **五重对数矩形 `Muon` `SWA + GQA + SwiGLU` 进站时间律（`D30 × M30`）**：保持 KV 权重比 **`H_kv / H`** 与滑窗 KV 缓存压比 **`(min T (W+1)/T)·(H_kv/H)`**，五类矩形权重全从球外 `R_* > 1/λ_*` 启动时，只要 **`t ≥ max_{k ∈ {o,v,g,u,d}} log((R_k - 1/λ_k)/ε_k)/(η_k λ_k)`**，即锁死 **`‖h_L(t, i)‖ ≤ ‖h₀ i‖ + (1/λ_o + ε_o) √H (1/λ_v + ε_v) + (1/λ_d + ε_d)(1/λ_g + ε_g)(1/λ_u + ε_u)`**！
+3. **第 22 轮统一证书（`A30 × O31 × D30 × M24`）**：单条定理同时锁死 `CE` Fisher–Hessian `Var_p(v) ∈ [0, ‖v‖₂²/2]` 与平移零空间、`Muon` 输出头曲率天花板与全局 PSD 阈值、五球矩形 `SWA + GQA + SwiGLU` 栈（精确缓存比 + `K·W` 感受野隔离）与有限假设类 `PAC` 泛化！
+
+### 成立前提（与审阅注记）
+- 全文件完全矩形且严格共享 `Fin H_kv`；2 组量化见证均直接实例化主定理核验。评定为 **`MATCHES`**。
+
+### 极简具体例子（`fisher_swa_gqa_m31_witness`）
+- **对数凸化（`V = 2, z = (-6, -6), α_z = 1/4, η = 1/2 → t = 4`）**：由 `e³ < 32 ⇒ log 2 > 3/5 ⇒ (6 - log 2)/2 < 2.7 < e` 得 `4 log(...) ≤ 4`，直接实例化 `zloss_convexify_log_time_scaling` 锁死 **`t = 4` 全局 PSD（`∀ v ∈ ℝ²`）**！
+- **5 Token / 窗口 `W = 1` / 4/2 头 / 4 层全员球外矩形 `SWA + GQA + SwiGLU`（`d = 2, d_v = 2, d_ff = 3, R_o=R_v=R_g=R_u=2, R_d=4, ε_*=1/2, η_*=1/2 → t = 12`）**：KV 缓存 **`8/40 = 1/5`**，直接锁死 **`‖h_4(12, i)‖ ≤ ‖h₀ i‖ + 81/8`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M31ConvexifyLogSWAScalingAndUnified.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `zloss_convexify_log_time_scaling`、`muon_swa_gqa_swiglu_quint_log_entry_scaling`、`unified_round22_fisher_swa_gqa_certificate`、`fisher_swa_gqa_m31_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**收官第 22 轮、第 155 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
