@@ -178,3 +178,4 @@ import TheoryLab.NNSubRiemannian.A35LayerNormQuickGELUAndALiBi
 import TheoryLab.NNSubRiemannian.O36MuonLayerNormQuickGELUAndALiBi
 import TheoryLab.NNSubRiemannian.D35MuonLayerNormQuickGELUExp
 import TheoryLab.NNSubRiemannian.M36SpikedRMTAndBBP
+import TheoryLab.NNSubRiemannian.A36FlowMatchingAndRectifiedFlow

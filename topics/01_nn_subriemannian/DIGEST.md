@@ -5244,4 +5244,35 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（有限维加/乘性久期律、Cauchy 交错、阈值与解析 MP/BBP 均完整强证明，未声称证明高斯样本矩阵弱收敛到 MP 测度；**第 175 个 Lean 文件、首个 `M-6` Level-2 前沿模块！** 注：GitHub Actions CI 仍为 0-step 故障，已使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
 
+## 2026-12-27 · A36 验真卡片：【Level-2 新前沿 `A-7` 首战 · 生成式流匹配与 Rectified Flow 几何 · **第 176 个 Lean 文件！**】CFM 毕达哥拉斯无偏性、Benamou–Brenier 直线最优性、Reflow 双赤字收缩与 `L¹`/`L²` 分离
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3058/3058` jobs [A36 单文件 `22s`]，`check_integrity.py` **176** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A36FlowMatchingAndRectifiedFlow.lean`
+
+### 一句话白话
+**打响 Level-2 生成式模型前沿（`A-7`）第一枪——在任意完备实内积空间 `E` 里锁死现代 Flow Matching 与 Rectified Flow（SD3 / Flux 核心原理）的三条基石定律，并顺手给出一条 `L¹` 损失失效的反例：**
+1. **Conditional Flow Matching 无偏性与梯度恒等（`cfm_pythagorean_unbiasedness_and_gradient` + `cfm_linear_interpolant_identity`）**：哪怕训练时只拿带噪条件速度 `u = x₁ - x₀` 做回归，损失函数也精确满足毕达哥拉斯分解 **`L_CFM(v) = L_FM(v) + C_cond`**（`C_cond` 完全与模型 `v` 无关！），因此**全局最优解和每个方向导数（`HasDerivAt`）与不可计算的边际速度场 `v_* = 𝔼[x₁ - x₀ | x_t]` 完全一致**！且 `C_cond > 0` 当且仅当存在正权重交叉轨迹偏离 `v_*`。
+2. **Benamou–Brenier 直线动能唯一最优（`benamou_brenier_straight_line_optimality`）**：在任意完备内积空间 `E` 中，连接 `x₀` 到 `x₁` 的一切 `C¹` 曲线 `γ` 精确满足 **`∫₀¹ ‖γ'‖² dt = ‖x₁ - x₀‖² + ∫₀¹ ‖γ' - (x₁ - x₀)‖² dt ≥ ‖x₁ - x₀‖²`**，取等号 **当且仅当** `γ(t) = (1-t)x₀ + t x₁`（匀速直线是唯一极小值点！），同时锁死弧长 Cauchy–Schwarz 下界。
+3. **1 步 Reflow 双赤字传输代价收缩（`reflow_kinetic_energy_contraction`）**：重流后的 `C¹` 轨迹满足边际动能匹配时，传输代价严格服从精确守恒 **`costReflow + bendDeficit + crossDeficit = costOrig`**——只要轨迹变弯（`bendDeficit > 0`）**或**原线性路径发生交叉（`crossDeficit > 0`），期望平方传输代价就**严格下降**！
+4. **额外彩蛋——`L¹` vs `L²` 无偏性分离**：换成 `L¹` 回归后，最优解变成条件中位数而非边际平均速度 `v_*`——直接打破无偏性！
+
+### 成立前提（与被 Lean 逼出的关键细节 / 诚实注记）
+- **被 Lean 当场抓获的算术笔误**：初稿把抛物线 `γ(t) = (2t - 1, 4t(1 - t))` 的动能误写为 `16/3`（只算了 `y` 分量），Lean 在 21 秒内报错并确认精确值为 **`4 + 16/3 = 28/3`**（与直线 `4` 的精确弯曲赤字恰好是 `16/3`）！
+- **诚实审计披露（`MINOR_DIFF`）**：`reflow_kinetic_energy_contraction` 直接假设重流轨迹是 `C¹` 且在 `[0, 1]` 上满足边际动能匹配 `hmatch`，并未在 Lean 里构造交叉点处的非光滑 Filippov ODE 弱解；其余 2 条主定理均在任意（完备）实内积空间 `E` 下零缩水成立。
+
+### 极简具体例子（`l1_vs_l2_cfm_separation_and_a36_witness`）
+- **二维十字交叉轨迹**：`(-1, 1) → (1, -1)` 与 `(-1, -1) → (1, 1)`（等权 `1/2`）：
+  - 在 `t = 1/2` 两线精准撞在 `(0, 0)`，边际速度 `v_* = (2, 0)`，不可约方差 `C_cond = 4`，扰动到 `(2, δ)` 损失精确变为 **`4 + δ²`**！
+  - 1 步拉直（配对改成水平平行线 `(-1, ±1) → (1, ±1)`）：期望平方传输代价从 **`8` 直接砍半到 `4`**！
+  - 若走弯曲抛物线 `γ(t) = (2t - 1, 4t(1 - t))`：动能 **`28/3 ≈ 9.33 > 4`**（弯曲损耗 `16/3`）。
+- **`L¹` 失效见证**：3 点纤维 `u = (0, 0, 1)`（等权 `1/3`）：`L²` 损失选边际速度 `1/3`（`2/9 < 1/3`），`L¹` 损失却严格偏向 `0`（`1/3 < 4/9`）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A36FlowMatchingAndRectifiedFlow.lean` **5 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `cfm_pythagorean_unbiasedness_and_gradient`、`cfm_linear_interpolant_identity`、`benamou_brenier_straight_line_optimality`、`reflow_kinetic_energy_contraction`、`l1_vs_l2_cfm_separation_and_a36_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`E` 上 CFM/Benamou–Brenier/Reflow 守恒 + `L¹/L²` 分离全部严格锁死，仅 Reflow 显式假设 `C¹` 与边际动能匹配；**第 176 个 Lean 文件、首个 `A-7` Level-2 前沿模块！**）。
+---
+
+
 
