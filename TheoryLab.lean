@@ -189,3 +189,4 @@ import TheoryLab.NNSubRiemannian.M38MeanFieldEntropicAndMcKeanVlasov
 import TheoryLab.NNSubRiemannian.A38EquivariantGNNAndWL
 import TheoryLab.NNSubRiemannian.O39AnisotropicSGDDiffusion
 import TheoryLab.NNSubRiemannian.D38NonlinearCircuitsXORParityAndFourier
+import TheoryLab.NNSubRiemannian.M39TestTimeScalingAndDiffusionKL
