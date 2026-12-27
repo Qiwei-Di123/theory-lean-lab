@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theory Lean Lab · 一键 ChatGPT 审稿台</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #121722;
+      --surface-2: #181f2e;
+      --border: #253047;
+      --text: #e6edf7;
+      --muted: #93a3bd;
+      --accent: #4f9cff;
+      --accent-hover: #6eb0ff;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f6f8fb;
+        --surface: #ffffff;
+        --surface-2: #f0f4fa;
+        --border: #dce3ef;
+        --text: #111827;
+        --muted: #5b687d;
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --green: #16a34a;
+        --amber: #d97706;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 28px 16px 64px;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(22px, 3vw, 28px);
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .badge.ok { border-color: rgba(34, 197, 94, 0.45); color: var(--green); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .branch-toggle {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .branch-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .branch-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+      gap: 10px;
+    }
+    .mode-btn {
+      text-align: left;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 13px;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mode-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .mode-btn.active {
+      border-color: var(--accent);
+      background: rgba(79, 156, 255, 0.12);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .mode-head { font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; gap: 6px; }
+    .mode-desc { font-size: 12px; color: var(--muted); }
+    .mode-size { font-size: 11.5px; font-family: var(--mono); color: var(--accent); margin-top: 2px; }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      color: var(--text);
+      background: var(--surface-2);
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.green {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: var(--green);
+    }
+    .btn.green:hover { background: rgba(34, 197, 94, 0.22); }
+    .btn:disabled { opacity: 0.55; cursor: wait; transform: none; }
+
+    .tip {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+    }
+    .tip strong { color: var(--text); }
+
+    .status-toast {
+      margin-top: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      min-height: 20px;
+      color: var(--green);
+    }
+    .status-toast.warn { color: var(--amber); }
+
+    .raw-link-row {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+      word-break: break-all;
+    }
+    .raw-link-row a { color: var(--accent); text-decoration: none; }
+    .raw-link-row a:hover { text-decoration: underline; }
+
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      user-select: none;
+    }
+    pre.preview {
+      margin: 12px 0 0;
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      max-height: 420px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .recent-list {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+    }
+    .recent-list li { margin-bottom: 5px; }
+    .recent-list code {
+      font-family: var(--mono);
+      background: var(--surface-2);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-top: 26px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Theory Lean Lab · 一键 ChatGPT 审稿台</h1>
+        <p class="subtitle">零 API Key · 直接使用任意 ChatGPT Plus / Pro / Deep Research 会员订阅 · 所有审稿包已剥离 Lean 证明体、仅保留精确数学声明</p>
+        <div class="badge-row" id="badges">
+          <span class="badge ok"><span class="dot"></span> 加载最新仓库状态中…</span>
+        </div>
+      </div>
+      <div>
+        <div class="branch-toggle" role="group" aria-label="选择分支">
+          <button class="branch-btn active" data-branch="main" id="btn-branch-main">main（稳定）</button>
+          <button class="branch-btn" data-branch="auto-explore" id="btn-branch-auto">auto-explore（云端最新）</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="card-title">
+        <span>1. 选择审稿模式</span>
+        <span id="commit-meta" style="font-family:var(--mono);font-size:12px;text-transform:none;"></span>
+      </div>
+      <div class="mode-grid" id="mode-grid"></div>
+
+      <div class="card-title" style="margin-top:20px;">
+        <span>2. 一键发起审稿（用你自己的 ChatGPT 会员，无需 API）</span>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="btn-copy-open">
+          📋 一键复制审稿包并打开 ChatGPT
+        </button>
+        <button class="btn green" id="btn-chatgpt-url">
+          🌐 一键跳转 ChatGPT 联网直读
+        </button>
+        <button class="btn" id="btn-download">
+          ⬇️ 下载单文件 .md（适合拖入 Pro）
+        </button>
+      </div>
+
+      <div class="status-toast" id="toast"></div>
+
+      <div class="tip" id="usage-tip">
+        <strong>最稳用法（推荐 Pro / Thinking / Deep Research）</strong>：点第一个蓝色按钮 → 在弹出的 ChatGPT 输入框直接 <code>Cmd+V</code> / 粘贴 → 回车（100% 零截断）。
+        如果用手机或不想粘贴，点绿色按钮，ChatGPT 会自动填入公开直链并联网读取（建议 <code>system</code> / <code>recent</code> / <code>core_CE</code> 模式）。
+      </div>
+
+      <div class="raw-link-row" id="raw-link-row"></div>
+    </section>
+
+    <details>
+      <summary>📄 预览当前审稿包内容（已剥离 Lean 证明体，顶部自带严厉审稿 Prompt）</summary>
+      <pre class="preview" id="packet-preview">正在加载审稿包…</pre>
+    </details>
+
+    <details>
+      <summary>🆕 最近验真的 10 个 Lean 4 模块</summary>
+      <ul class="recent-list" id="recent-list"><li>加载中…</li></ul>
+    </details>
+
+    <details>
+      <summary>✨ 进阶：绑定到专属 Custom GPT（Plus 会员一次配置，给朋友真·按 1 下出报告）</summary>
+      <p style="font-size:13px;color:var(--muted);margin:10px 0 8px;">
+        在 ChatGPT 的 <strong>Explore GPTs → Create</strong> 中，开启 <strong>Web Search</strong>，把下面这段粘贴到 <strong>Instructions</strong>，并添加一个 Conversation Starter「开始全盘毒舌审稿」即可：
+      </p>
+      <pre class="preview" id="custom-gpt-snippet" style="max-height:220px;"></pre>
+      <button class="btn" id="btn-copy-gpt" style="margin-top:10px;padding:9px 14px;font-size:13px;">📋 复制 Custom GPT 指令</button>
+    </details>
+
+    <footer>
+      <a href="https://github.com/Qiwei-Di123/theory-lean-lab" target="_blank" rel="noopener">GitHub: Qiwei-Di123/theory-lean-lab</a>
+      · 由 <code>scripts/build_review_packet.py</code> 自动生成（零 CI 依赖）
+    </footer>
+  </div>
+
+  <script>
+    const REPO = "Qiwei-Di123/theory-lean-lab";
+    const MODES = [
+      { key: "system",         icon: "🧭", name: "全盘体系审稿",     desc: "首选：审全局格局、盲区与模板循环",    preferUrl: true },
+      { key: "recent",         icon: "🔍", name: "最近 6 篇严查",    desc: "精确 Lean 声明查假、去水与假设审计",  preferUrl: true },
+      { key: "pillar_A",       icon: "🏗️", name: "支柱 A · 架构",    desc: "全部 A 系列定理声明深度审稿",         preferUrl: false },
+      { key: "pillar_O",       icon: "⚙️", name: "支柱 O · 优化器",  desc: "全部 O 系列定理声明深度审稿",         preferUrl: false },
+      { key: "pillar_D",       icon: "📈", name: "支柱 D · 动力学",  desc: "全部 D 系列定理声明深度审稿",         preferUrl: false },
+      { key: "pillar_M",       icon: "🌐", name: "支柱 M · 宏观层",  desc: "全部 M 系列定理声明深度审稿",         preferUrl: false },
+      { key: "core_CE",        icon: "🧱", name: "核心底座 C + E",   desc: "C01-C06 完整声明 + 已封箱 E 索引",   preferUrl: true },
+      { key: "all_signatures", icon: "📦", name: "全库完整签名集",   desc: "全库 1176 条声明（推荐下载上传 Pro）", preferUrl: false },
+    ];
+
+    let state = {
+      branch: "main",
+      mode: "system",
+      manifest: null,
+      packetText: "",
+      loading: false,
+    };
+
+    function rawUrl(branch, relPath) {
+      return `https://raw.githubusercontent.com/${REPO}/${branch}/${relPath}`;
+    }
+
+    function pagesUrl(relPath) {
+      // When served from GitHub Pages (/docs as root), docs/review/foo.md lives at ./review/foo.md
+      return relPath.replace(/^docs\//, "./");
+    }
+
+    function showToast(msg, warn = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "status-toast" + (warn ? " warn" : "");
+    }
+
+    async function fetchTextSmart(branch, relPath) {
+      // Prefer raw.githubusercontent.com (always up-to-date for both main & auto-explore)
+      const cacheBust = `?t=${Math.floor(Date.now() / 60000)}`;
+      try {
+        const res = await fetch(rawUrl(branch, relPath) + cacheBust);
+        if (res.ok) return await res.text();
+      } catch (_) {}
+      // Fallback to relative path when on main or local preview
+      if (branch === "main") {
+        const res2 = await fetch(pagesUrl(relPath) + cacheBust);
+        if (res2.ok) return await res2.text();
+      }
+      throw new Error(`无法从分支 ${branch} 读取 ${relPath}（可能该分支尚未同步最新审稿包脚本，请切回 main）`);
+    }
+
+    function renderModes() {
+      const grid = document.getElementById("mode-grid");
+      grid.innerHTML = "";
+      const packets = state.manifest?.packets || {};
+      MODES.forEach(m => {
+        const info = packets[m.key];
+        const btn = document.createElement("button");
+        btn.className = "mode-btn" + (state.mode === m.key ? " active" : "");
+        btn.innerHTML = `
+          <div class="mode-head"><span>${m.icon} ${m.name}</span></div>
+          <div class="mode-desc">${m.desc}</div>
+          <div class="mode-size">${info ? `${info.size_kb} KB · ~${(info.est_tokens/1000).toFixed(1)}k tok` : "—"}</div>
+        `;
+        btn.onclick = () => {
+          state.mode = m.key;
+          renderModes();
+          loadPacket();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderManifest() {
+      const mf = state.manifest;
+      if (!mf) return;
+      const badges = document.getElementById("badges");
+      badges.innerHTML = `
+        <span class="badge ok"><span class="dot"></span>${mf.integrity_passed ? "0 sorry · 0 自定义公理" : "完整性告警"}</span>
+        <span class="badge">${mf.total_lean_files} Lean 文件</span>
+        <span class="badge">${mf.total_theorems.toLocaleString()} 条公开定理</span>
+        <span class="badge">A:${mf.pillar_counts.A} · O:${mf.pillar_counts.O} · D:${mf.pillar_counts.D} · M:${mf.pillar_counts.M}</span>
+      `;
+      document.getElementById("commit-meta").textContent =
+        `${state.branch} @ ${mf.commit_sha} · 更新于 ${mf.generated_at}`;
+
+      const list = document.getElementById("recent-list");
+      list.innerHTML = (mf.recent_modules || []).map(r =>
+        `<li><code>${r.id}</code> (${r.theorems} thms) — ${r.title.replace(/</g, "&lt;")}</li>`
+      ).join("");
+
+      const sysUrl = rawUrl(state.branch, "docs/review/packet_system.md");
+      const recUrl = rawUrl(state.branch, "docs/review/packet_recent.md");
+      document.getElementById("custom-gpt-snippet").textContent =
+`你是 Theory Lean Lab 的严厉外部审稿官（ICML/NeurIPS Senior Area Chair + Lean 4 独立审计官）。
+当用户请求“全盘审稿”时，先用联网工具读取：
+${sysUrl}
+当用户请求“抽查最近模块”时，先用联网工具读取：
+${recUrl}
+严格遵守审稿包顶部的【严厉外部审稿指令】与 4 段固定中文格式输出审稿意见，禁止客套吹捧。`;
+    }
+
+    async function loadManifestAndPacket() {
+      showToast("正在拉取最新审稿包…");
+      try {
+        const text = await fetchTextSmart(state.branch, "docs/review/manifest.json");
+        state.manifest = JSON.parse(text);
+        renderManifest();
+        renderModes();
+        await loadPacket();
+        showToast("");
+      } catch (err) {
+        showToast(err.message, true);
+        if (state.branch !== "main") {
+          document.getElementById("packet-preview").textContent =
+            "提示：auto-explore 分支需等下一次云端同步 origin/main 后才会生成 docs/review/ 审稿包；请先切换回 main 分支使用。";
+        }
+      }
+    }
+
+    async function loadPacket() {
+      const info = state.manifest?.packets?.[state.mode];
+      if (!info) return;
+      state.loading = true;
+      document.getElementById("packet-preview").textContent = "加载中…";
+      const url = rawUrl(state.branch, info.rel_path);
+      document.getElementById("raw-link-row").innerHTML =
+        `公开直链：<a href="${url}" target="_blank" rel="noopener">${url}</a>`;
+      try {
+        const text = await fetchTextSmart(state.branch, info.rel_path);
+        state.packetText = text;
+        document.getElementById("packet-preview").textContent =
+          text.length > 60000 ? text.slice(0, 60000) + "\n\n... [预览已截断；复制与下载均为 100% 完整文件]" : text;
+        if (info.size_kb > 200) {
+          showToast(`当前包为 ${info.size_kb} KB（超大完整签名集），强烈建议点「下载 .md」直接拖进 ChatGPT Pro 附件框！`, true);
+        } else {
+          showToast("");
+        }
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        state.loading = false;
+      }
+    }
+
+    // Button 1: Copy full packet + open ChatGPT
+    document.getElementById("btn-copy-open").onclick = async () => {
+      if (!state.packetText) return showToast("审稿包尚未加载完成", true);
+      const info = state.manifest?.packets?.[state.mode];
+      try {
+        await navigator.clipboard.writeText(state.packetText);
+        showToast(`✅ 已复制完整审稿包（${info.size_kb} KB / ~${(info.est_tokens/1000).toFixed(1)}k tokens）！正在打开 ChatGPT，直接粘贴回车即可。`);
+        setTimeout(() => window.open("https://chatgpt.com/", "_blank", "noopener"), 280);
+      } catch (_) {
+        showToast("浏览器禁止自动复制，请点「下载 .md」或从下方预览框手动复制。", true);
+      }
+    };
+
+    // Button 2: Direct ChatGPT URL with web-browse prompt pointing to public raw packet
+    document.getElementById("btn-chatgpt-url").onclick = () => {
+      const info = state.manifest?.packets?.[state.mode];
+      if (!info) return;
+      const url = rawUrl(state.branch, info.rel_path);
+      const q = `请立刻使用联网工具完整读取这个公开审稿包文件（${url}），严格按照文件最顶部的【严厉外部审稿指令】与 4 段固定格式，输出一份毒舌、直击本质的中文审稿报告（不要客套吹捧）。`;
+      const target = `https://chatgpt.com/?q=${encodeURIComponent(q)}`;
+      window.open(target, "_blank", "noopener");
+      showToast("🚀 已打开 ChatGPT 并自动预填审稿指令与直链，按一下回车即可开始！");
+    };
+
+    // Button 3: Download .md file
+    document.getElementById("btn-download").onclick = () => {
+      if (!state.packetText) return showToast("审稿包尚未加载完成", true);
+      const blob = new Blob([state.packetText], { type: "text/markdown;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `theory-lean-lab_${state.mode}_${state.branch}.md`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast(`⬇️ 已下载 ${a.download}，直接拖入 ChatGPT 输入框并发送“请严格按文件顶部审稿指令审稿”即可！`);
+    };
+
+    // Custom GPT instructions copy
+    document.getElementById("btn-copy-gpt").onclick = async () => {
+      const txt = document.getElementById("custom-gpt-snippet").textContent;
+      await navigator.clipboard.writeText(txt);
+      showToast("✅ 已复制 Custom GPT 系统指令！");
+    };
+
+    // Branch switcher
+    document.querySelectorAll(".branch-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".branch-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.branch = btn.dataset.branch;
+        loadManifestAndPacket();
+      };
+    });
+
+    loadManifestAndPacket();
+  </script>
+</body>
+</html>

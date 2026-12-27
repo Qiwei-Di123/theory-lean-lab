@@ -49,3 +49,4 @@ Both **local interactive sessions** (`main` branch) and **cloud Remote Agents** 
      - **极简具体例子**：用 1 个 $1\times 1$ 或 $2\times 2$ 矩阵/标量小例子算一遍直觉。
      - **审阅结论**：Lean 100% 锁死了哪部分？与原推导有无缩水？
   3. **Honest Frontier Matrix Update (`FRAMEWORK.md` Section 6)**: After a module is marked `🟢 VERIFIED`, update the corresponding capability row(s) in `FRAMEWORK.md` Section 6.2 honestly: promote `⬜ OPEN` → `🟡 PROTOTYPE` (first result) or `✅ SOLID` (only when genuinely proved in general/high-D/nonlinear form, NOT a 1-step toy wrapper!). You may also append brand-new frontier rows (`A-10+`, `O-10+`, `D-10+`, `M-10+`) whenever free exploration opens a new major theoretical territory.
+  4. **Refresh External Review Packets (Takes <1s)**: Before committing, run `python3 scripts/build_review_packet.py` so `docs/review/` stays up to date for the one-click ChatGPT Review Portal (zero CI quota required).

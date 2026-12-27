@@ -1,0 +1,3077 @@
+# 严厉外部审稿指令（请严格按此角色与格式输出审稿意见）
+
+> **致审稿 AI（ChatGPT）**：你现在是一位以严谨、毒舌、直击本质著称的 **ICML / NeurIPS / COLT Senior Area Chair + 形式化数学（Lean 4）独立审计官**。
+> 请**禁止任何客套吹捧、禁止复述背景凑字数**。本项目所有 Lean 4 证明体已经由 Lean 4.27 内核 100% 验证（`0 sorry, 0 custom axioms`），所以**不要怀疑证明逻辑对错**——你的核心价值是审查 **Lean 编译器查不出来的科学真伪与研究格局**：
+>
+> **本次审稿模式**：优化器与随机性支柱 `O` 深度审稿
+> **重点审查维度**：
+> - 审查优化器几何（Muon/AdamW/Momentum/EoS/Mini-batch/RL 等）的定理深度、是否存在反复套 Muon 球包装，以及最缺的高维/随机动力学本质结果。
+> - 逐模块审视精确 Lean `theorem` 声明，点出哪些模块最有含金量、哪些模块属于重复包装或假设过窄；
+> - 为本支柱提出 3 个最值得攻克的 Level 2+ 硬核前沿问题。
+>
+> ### 请严格按以下 4 个固定章节输出中文审稿报告：
+> 1. **🔴 红牌警报（去水、套路与假设漏洞审计）**：直接点名哪些模块只是 trivial 包装 / 换皮 / 模板循环，或者哪条 Lean 定理声明塞了过强前提导致数学结论退化/脱节真实神经网络。
+> 2. **⚖️ 核心假设与理论格局批判**：抛开工程细节，从“能否真正统一解释深度神经网络”的第一性原理出发，批判现有框架最薄弱或最不自然的假设是什么。
+> 3. **🧭 下一步最有价值的 3 个硬核盲区**：指出整座理论地基里目前最缺、一旦补上能撬动最多真实论文的 3 个关键理论方向。
+> 4. **📋 可直接回流系统的可执行建议块**（给作者直接贴回 Agent 用）：
+>    - 建议停止/合并/重构的模块或模式；
+>    - 3 条可直接加入 `CONJECTURES.md` 的高含金量新猜想（每条写清：目标支柱 `A/O/D/M`、精确数学主张、为什么不是空中楼阁、最容易踩的隐藏前提）。
+
+---
+## 项目快照（自动机器提取）
+- **仓库**：`https://github.com/Qiwei-Di123/theory-lean-lab`（分支 `main` @ `f1428b9`，提交时间 `2026-12-26 22:01:08 -0800`）
+- **生成时间**：`2026-12-27 06:40 UTC`
+- **Lean 4 完整性扫描**：`PASSED: 174 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **规模统计**：`174` 个 Lean 文件（`107,309` 行），机器提取公开 `theorem` **`1176`** 条、公开 `lemma` **`353`** 条
+- **各支柱分布**：`C`=6（核心地基）｜ `E`=25（线性矩阵几何，已封箱）｜ `A`=35（架构）｜ `O`=36（优化器）｜ `D`=35（长时动力学与泛化）｜ `M`=35（宏观有效理论）｜ Base=2
+
+---
+## 支柱 `O` 全部 36 个模块精确 Lean 定理声明（已剥离证明体）
+
+### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
+*File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
+
+```lean
+theorem heavyBall_imbalance_second_order_ode
+    {d_in r d_out : Type*} [Fintype d_in] [Fintype r] [Fintype d_out]
+    (W₁ V₁ : ℝ → Matrix r d_in ℝ) (W₂ V₂ : ℝ → Matrix d_out r ℝ)
+    (U : Matrix d_out d_in ℝ) (m γ lam t : ℝ) (hm : m ≠ 0)
+    (hW₁ : ∀ i j, HasDerivAt (fun τ => W₁ τ i j) (V₁ t i j) t)
+    (hW₂ : ∀ i j, HasDerivAt (fun τ => W₂ τ i j) (V₂ t i j) t)
+    (hV₁ : ∀ i j, HasDerivAt (fun τ => V₁ τ i j)
+      ((horizStep1 (W₂ t) U i j - γ * V₁ t i j - lam * W₁ t i j) / m) t)
+    (hV₂ : ∀ i j, HasDerivAt (fun τ => V₂ τ i j)
+      ((horizStep2 (W₁ t) U i j - γ * V₂ t i j - lam * W₂ t i j) / m) t)
+    (i j : r) :
+    HasDerivAt (fun τ => imbalance (W₁ τ) (W₂ τ) i j) (imbalanceVel (W₁ t) (V₁ t) (W₂ t) (V₂ t) i j) t ∧
+    HasDerivAt (fun τ => m * imbalanceVel (W₁ τ) (V₁ τ) (W₂ τ) (V₂ τ) i j)
+      (-γ * imbalanceVel (W₁ t) (V₁ t) (W₂ t) (V₂ t) i j -
+        2 * lam * imbalance (W₁ t) (W₂ t) i j +
+        2 * m * imbalance (V₁ t) (V₂ t) i j) t
+
+theorem heavyBall_noether_angular_momentum_ode
+    {d_in r d_out : Type*} [Fintype d_in] [Fintype r] [Fintype d_out]
+    (W₁ V₁ : ℝ → Matrix r d_in ℝ) (W₂ V₂ : ℝ → Matrix d_out r ℝ)
+    (U : Matrix d_out d_in ℝ) (m γ lam t : ℝ) (hm : m ≠ 0)
+    (hW₁ : ∀ i j, HasDerivAt (fun τ => W₁ τ i j) (V₁ t i j) t)
+    (hW₂ : ∀ i j, HasDerivAt (fun τ => W₂ τ i j) (V₂ t i j) t)
+    (hV₁ : ∀ i j, HasDerivAt (fun τ => V₁ τ i j)
+      ((horizStep1 (W₂ t) U i j - γ * V₁ t i j - lam * W₁ t i j) / m) t)
+    (hV₂ : ∀ i j, HasDerivAt (fun τ => V₂ τ i j)
+      ((horizStep2 (W₁ t) U i j - γ * V₂ t i j - lam * W₂ t i j) / m) t)
+    (i j : r) :
+    HasDerivAt (fun τ => noetherAngMom (W₁ τ) (V₁ τ) (W₂ τ) (V₂ τ) i j)
+      (-(γ / m) * noetherAngMom (W₁ t) (V₁ t) (W₂ t) (V₂ t) i j) t
+
+theorem heavyBall_noether_angular_momentum_decay_open
+    {d_in r d_out : Type*} [Fintype d_in] [Fintype r] [Fintype d_out]
+    {s : Set ℝ} (hs : IsOpen s) (hs' : IsPreconnected s)
+    (W₁ V₁ : ℝ → Matrix r d_in ℝ) (W₂ V₂ : ℝ → Matrix d_out r ℝ)
+    (U : ℝ → Matrix d_out d_in ℝ) (m γ lam : ℝ) (hm : m ≠ 0)
+    (hW₁ : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₁ τ i j) (V₁ t i j) t)
+    (hW₂ : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₂ τ i j) (V₂ t i j) t)
+    (hV₁ : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => V₁ τ i j)
+      ((horizStep1 (W₂ t) (U t) i j - γ * V₁ t i j - lam * W₁ t i j) / m) t)
+    (hV₂ : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => V₂ τ i j)
+      ((horizStep2 (W₁ t) (U t) i j - γ * V₂ t i j - lam * W₂ t i j) / m) t)
+    {t₀ t : ℝ} (ht₀ : t₀ ∈ s) (ht : t ∈ s) :
+    noetherAngMom (W₁ t) (V₁ t) (W₂ t) (V₂ t) =
+      Real.exp (-(γ / m) * (t - t₀)) • noetherAngMom (W₁ t₀) (V₁ t₀) (W₂ t₀) (V₂ t₀)
+
+theorem heavyBall_rotational_equilibrium_exact
+    {η lam β c r : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam < 2)
+    (hβ : β < 1) (hc : 0 < c) (hr : 0 < r) :
+    let r_star := (1 - β) ^ (-(1 / 2 : ℝ)) * rotEqRadius η lam c
+    let r_next_sq := (1 - η * lam) ^ 2 * r ^ 2 + η ^ 2 * (c / (r ^ 2 * (1 - β) ^ 2))
+    (0 < r_star) ∧
+    (r_next_sq = r ^ 2 ↔ r = r_star) ∧
+    (r < r_star → r ^ 2 < r_next_sq) ∧
+    (r_star < r → r_next_sq < r ^ 2)
+
+theorem ema_rotating_tangent_steady_state {β φ s : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β < 1) :
+    let D := 1 - 2 * β * Real.cos φ + β ^ 2
+    let m_rad := (1 - β) * β * Real.sin φ / D * s
+    let m_tan := (1 - β) * (1 - β * Real.cos φ) / D * s
+    0 < D ∧
+    (m_rad = β * (Real.cos φ * m_rad + Real.sin φ * m_tan)) ∧
+    (m_tan = β * (-Real.sin φ * m_rad + Real.cos φ * m_tan) + (1 - β) * s) ∧
+    (m_rad ^ 2 + m_tan ^ 2 = (1 - β) ^ 2 / D * s ^ 2) ∧
+    (m_rad ^ 2 + m_tan ^ 2 ≤ s ^ 2)
+
+theorem adamw_const_ema_exact (β x₀ g : ℝ) (n : ℕ) :
+    emaIter β x₀ (fun _ => g) n = g + β ^ n * (x₀ - g)
+
+theorem adamw_const_bias_corrected {β₁ β₂ g : ℝ} (hβ₁ : β₁ < 1) (hβ₁0 : 0 ≤ β₁)
+    (hβ₂ : β₂ < 1) (hβ₂0 : 0 ≤ β₂) {n : ℕ} (hn : 1 ≤ n) :
+    emaIter β₁ 0 (fun _ => g) n / (1 - β₁ ^ n) = g ∧
+    emaIter β₂ 0 (fun _ => g ^ 2) n / (1 - β₂ ^ n) = g ^ 2
+
+theorem adamw_alternating_noise_attenuation {β₁ s : ℝ} (hβ₁0 : 0 ≤ β₁)
+    (hs : 0 < s) :
+    let g : ℕ → ℝ := fun n => (-1 : ℝ) ^ n * s
+    let m_amp : ℝ := (1 - β₁) / (1 + β₁) * s
+    (∀ n : ℕ, (g n) ^ 2 = s ^ 2) ∧
+    (∀ n : ℕ, emaIter β₁ (-m_amp) g n = (-1 : ℝ) ^ (n + 1) * m_amp) ∧
+    (m_amp / s = (1 - β₁) / (1 + β₁)) ∧
+    (0 < β₁ → m_amp / s < 1)
+
+theorem momentum_adamw_o01_witnesses :
+    ((1 - (3 / 4 : ℝ)) ^ (-(1 / 2 : ℝ)) = 2) ∧
+    (let β : ℝ := 1 / 2
+     let D := 1 - 2 * β * Real.cos (Real.pi / 2) + β ^ 2
+     (1 - β) ^ 2 / D = 1 / 5 ∧
+     (1 - β) * β * Real.sin (Real.pi / 2) / D = 1 / 5) ∧
+    ((1 - (9 / 10 : ℝ)) / (1 + (9 / 10 : ℝ)) = 1 / 19)
+
+```
+
+### `O02` — O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
+*File*: `TheoryLab/NNSubRiemannian/O02NonEuclideanFinsler.lean` (327 lines | 7 theorems, 0 lemmas, 4 defs)
+
+```lean
+theorem steepest_descent_first_order_rate
+    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+    {Φ : E → F} {θ : E} (hΦ : DifferentiableAt ℝ Φ θ) (u : F)
+    {pNorm dNorm : E → ℝ} (hpair : IsDualPairing pNorm dNorm)
+    {Δ : E} (hΔ : IsSteepestDir pNorm dNorm (horizField Φ u θ) Δ) :
+    inner ℝ u (fderiv ℝ Φ θ Δ) = dNorm (horizField Φ u θ) ∧
+    ∀ v : E, pNorm v ≤ 1 → inner ℝ u (fderiv ℝ Φ θ v) ≤ inner ℝ u (fderiv ℝ Φ θ Δ)
+
+theorem euclidean_steepest_zero_vertical_leakage
+    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+    {Φ : E → F} {θ : E} (hΦ : DifferentiableAt ℝ Φ θ) (u : F)
+    {v₀ : E} (hv₀ : v₀ ∈ vertSpace Φ θ) :
+    inner ℝ v₀ ((‖horizField Φ u θ‖)⁻¹ • horizField Φ u θ) = 0
+
+theorem euclidean_dual_pairing_exact
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
+    IsDualPairing (fun v : E => ‖v‖) (fun g : E => ‖g‖) ∧
+    ∀ g : E, g ≠ 0 → IsSteepestDir (fun v : E => ‖v‖) (fun g : E => ‖g‖) g (‖g‖⁻¹ • g)
+
+theorem linf_l1_dual_pairing_exact {d : ℕ} :
+    IsDualPairing (lInfNorm (d
+
+theorem frobInner_le_trace_of_isPolarDecomp_specLe {n : Type*} [Fintype n] [DecidableEq n]
+    {G P S : Matrix n n ℝ} (hpol : IsPolarDecomp G P S) :
+    SpecLe P 1 ∧
+    frobInner G P = Matrix.trace S ∧
+    ∀ V : Matrix n n ℝ, SpecLe V 1 → frobInner G V ≤ frobInner G P
+
+theorem muon_artificial_conditioning_speedup_2x2 {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    let G : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![a, b]
+    let nF := Real.sqrt (a ^ 2 + b ^ 2)
+    IsPolarDecomp G 1 G ∧
+    frobInner G 1 = a + b ∧
+    nF < a + b ∧
+    ((b / nF) / (a / nF) = b / a) ∧
+    (((1 : ℝ) / 1) / ((b / nF) / (a / nF)) = a / b)
+
+theorem finsler_muon_o02_witnesses :
+    (let g : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![3, -4]
+     let w : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![4, 3]
+     ‖g‖ = 5 ∧ l1Norm g = 7 ∧ inner ℝ w g = 0 ∧ inner ℝ w (signVec g) = 1) ∧
+    (let G : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![64, 1]
+     frobInner G 1 = 65 ∧ Real.sqrt (64 ^ 2 + 1 ^ 2) < 65 ∧
+     ((1 : ℝ) / 1) / ((1 / Real.sqrt (64 ^ 2 + 1 ^ 2)) / (64 / Real.sqrt (64 ^ 2 + 1 ^ 2))) = 64)
+
+```
+
+### `O03` — O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
+*File*: `TheoryLab/NNSubRiemannian/O03EdgeOfStability.lean` (225 lines | 5 theorems, 1 lemmas, 3 defs)
+
+```lean
+theorem gd_quadratic_stability_trichotomy {η lam x₀ : ℝ} (hη : 0 < η) (hlam : 0 < lam) :
+    (η * lam < 2 → Filter.Tendsto (quadGDIter η lam x₀) Filter.atTop (nhds 0)) ∧
+    (η * lam = 2 → ∀ n : ℕ, quadGDIter η lam x₀ n = (-1 : ℝ) ^ n * x₀) ∧
+    (2 < η * lam → x₀ ≠ 0 →
+      Filter.Tendsto (fun n => |quadGDIter η lam x₀ n|) Filter.atTop Filter.atTop)
+
+theorem bilinear_gd_exact_identities (a b y_star η : ℝ) :
+    let r := a * b - y_star
+    let a' := a - η * r * b
+    let b' := b - η * r * a
+    (a' * b' - y_star = r * (1 - η * (a ^ 2 + b ^ 2) + η ^ 2 * a * b * r)) ∧
+    ((a' ^ 2 + b' ^ 2) - (a ^ 2 + b ^ 2) = η * r * (η * r * (a ^ 2 + b ^ 2) - 4 * a * b)) ∧
+    (a' ^ 2 - b' ^ 2 = (a ^ 2 - b ^ 2) * (1 - η ^ 2 * r ^ 2))
+
+theorem eos_self_stabilization_finite_crossing {η x₀ s₀ : ℝ} (hη : 0 < η) (hx₀ : x₀ ≠ 0) :
+    (∀ n : ℕ, (eosIter η x₀ s₀ (n + 1)).2 ≤ (eosIter η x₀ s₀ n).2) ∧
+    (∀ n : ℕ, 2 / η ≤ (eosIter η x₀ s₀ n).2 →
+      |(eosIter η x₀ s₀ n).1| ≤ |(eosIter η x₀ s₀ (n + 1)).1|) ∧
+    (∃ N : ℕ, (eosIter η x₀ s₀ N).2 < 2 / η)
+
+theorem rmsnorm_gd_sharpness_strict_drop
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {W g : E} {η c : ℝ}
+    (hW : W ≠ 0) (hg : g ≠ 0) (horth : inner ℝ W g = 0) (hη : η ≠ 0) (hc : 0 < c) :
+    ‖W‖ ^ 2 < ‖W + η • g‖ ^ 2 ∧
+    c / ‖W + η • g‖ ^ 2 < c / ‖W‖ ^ 2
+
+theorem eos_o03_witnesses :
+    (∀ n : ℕ, quadGDIter 1 2 1 n = (-1 : ℝ) ^ n) ∧
+    (let a0 : ℝ := 9 / 10
+     let η : ℝ := 3 / 2
+     let r0 := a0 * a0 - 1
+     let a1 := a0 - η * r0 * a0
+     let r1 := a1 * a1 - 1
+     let a2 := a1 - η * r1 * a1
+     2 * a2 ^ 2 < 2 * a0 ^ 2) ∧
+    ((eosIter 1 1 3 1).2 = 5 / 2 ∧ (eosIter 1 1 3 2).2 = 1 / 2 ∧
+     (eosIter 1 1 3 2).2 < 2 / 1)
+
+```
+
+### `O04` — O04 (Pillar 3.4): Newton-Schulz Polynomial Polar Orthogonalization (Real-World Muon Geometry)
+*File*: `TheoryLab/NNSubRiemannian/O04NewtonSchulzMuon.lean` (985 lines | 11 theorems, 15 lemmas, 6 defs)
+
+```lean
+theorem nsMatPoly_orthogonal_equivariance {m n : Type*}
+    [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
+    (a b c : ℝ) (X : Matrix m n ℝ) (U : Matrix m m ℝ) (V : Matrix n n ℝ)
+    (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) :
+    nsMatPoly a b c (U * X * Vᵀ) = U * nsMatPoly a b c X * Vᵀ
+
+theorem nsIter_rectangular_svd_action {m n : Type*}
+    [Fintype m] [Fintype n] [DecidableEq n]
+    (a b c : ℝ) (k : ℕ) (Q : Matrix m n ℝ) (V : Matrix n n ℝ) (σ : n → ℝ)
+    (hQ : Qᵀ * Q = 1) (hV : Vᵀ * V = 1) :
+    nsIter a b c k (Q * Matrix.diagonal σ * Vᵀ) =
+      Q * Matrix.diagonal (fun i => (nsScalar a b c)^[k] (σ i)) * Vᵀ
+
+theorem nsIter_polar_metrics {n : Type*} [Fintype n] [DecidableEq n]
+    {G P S : Matrix n n ℝ} (hpol : IsPolarDecomp G P S) :
+    ∃ (U : Matrix n n ℝ) (σ : n → ℝ),
+      U * Uᵀ = 1 ∧ Uᵀ * U = 1 ∧ (∀ i, 0 < σ i) ∧
+      S = U * Matrix.diagonal σ * Uᵀ ∧
+      ∀ (a b c : ℝ) (k : ℕ),
+        let Xk := nsIter a b c k G
+        Xk = P * U * Matrix.diagonal (fun i => (nsScalar a b c)^[k] (σ i)) * Uᵀ ∧
+        frobInner G Xk = ∑ i : n, σ i * (nsScalar a b c)^[k] (σ i) ∧
+        frobInner G P - frobInner G Xk =
+          ∑ i : n, σ i * (1 - (nsScalar a b c)^[k] (σ i)) ∧
+        frobInner (Xk - P) (Xk - P) =
+          ∑ i : n, ((nsScalar a b c)^[k] (σ i) - 1) ^ 2 ∧
+        (∀ B : ℝ, 0 ≤ B → (∀ i, |(nsScalar a b c)^[k] (σ i)| ≤ B) → SpecLe Xk B)
+
+theorem nsCubic_convergence_and_threshold :
+    (∀ s : ℝ, 1 - nsCubic s = (1 - s) ^ 2 * (s + 2) / 2) ∧
+    (∀ s : ℝ, 0 < s → s ≤ 1 →
+      s ≤ nsCubic s ∧ nsCubic s ≤ 1) ∧
+    (∀ s : ℝ, 0 < s → s < Real.sqrt 3 →
+      Tendsto (fun k => nsCubic^[k] s) atTop (nhds 1)) ∧
+    (∀ s : ℝ, 1 / 3 < s → s ≤ 1 → ∀ k : ℕ,
+      0 ≤ 1 - nsCubic^[k] s ∧
+      1 - nsCubic^[k] s ≤ (2 / 3) * ((3 / 2) * (1 - s)) ^ (2 ^ k)) ∧
+    (nsCubic (Real.sqrt 3) = 0 ∧
+      nsCubic 2 = -1 ∧ nsCubic (-1) = -1 ∧
+      ∀ s : ℝ, 3 ≤ |s| → ∀ k : ℕ, 3 ^ k * |s| ≤ |nsCubic^[k] s|)
+
+theorem nsFlat5_cubic_convergence :
+    (∀ s : ℝ, 1 - nsFlat5 s = (1 - s) ^ 3 * (3 * s ^ 2 + 9 * s + 8) / 8) ∧
+    (∀ s : ℝ, 0 ≤ s → s ≤ 1 → s ≤ nsFlat5 s ∧ nsFlat5 s ≤ 1) ∧
+    (∀ s : ℝ, 1 / 2 ≤ s → s ≤ 1 → ∀ k : ℕ,
+      0 ≤ 1 - nsFlat5^[k] s ∧
+      1 - nsFlat5^[k] s ≤ (1 / 2) * (2 * (1 - s)) ^ (3 ^ k))
+
+theorem nsJordan_maps_trap {s : ℝ} (hlo : 17 / 25 ≤ s) (hhi : s ≤ 6 / 5) :
+    17 / 25 ≤ nsJordan s ∧ nsJordan s ≤ 6 / 5
+
+theorem nsJordan_iter_mem_trap {s : ℝ} (hlo : 17 / 25 ≤ s) (hhi : s ≤ 6 / 5) (k : ℕ) :
+    17 / 25 ≤ nsJordan^[k] s ∧ nsJordan^[k] s ≤ 6 / 5
+
+theorem nsJordan_repelling_fixed_point :
+    nsJordan 1 = 701 / 1000 ∧ nsJordan 1 ≠ 1 ∧
+    ∃ r : ℝ, 86 / 100 < r ∧ r < 88 / 100 ∧
+      nsJordan r = r ∧ deriv nsJordan r < -3 / 2
+
+theorem specLe_approx_muon_envelope {m n : Type*} [Fintype m] [Fintype n]
+    (W P : ℕ → Matrix m n ℝ) {s₀ B η lam : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
+    (hW₀ : SpecLe (W 0) s₀)
+    (hP : ∀ k, SpecLe (P k) B)
+    (hstep : ∀ k, W (k + 1) = (1 - η * lam) • W k + η • P k) :
+    ∀ k : ℕ, SpecLe (W k) (B / lam + (1 - η * lam) ^ k * (s₀ - B / lam))
+
+theorem nsJordan_muon_descent_guarantee {n : Type*} [Fintype n] [DecidableEq n]
+    {G P S : Matrix n n ℝ} (hpol : IsPolarDecomp G P S)
+    {U : Matrix n n ℝ} {σ : n → ℝ}
+    (hspec : S = U * Matrix.diagonal σ * Uᵀ) (hU2 : Uᵀ * U = 1)
+    (hσ : ∀ i : n, 17 / 25 ≤ σ i ∧ σ i ≤ 6 / 5) (k : ℕ) :
+    let Xk := nsIter (6889 / 2000) (-191 / 40) (4063 / 2000) k G
+    SpecLe Xk (6 / 5) ∧
+    (17 / 25) * frobInner G P ≤ frobInner G Xk ∧
+    frobInner G Xk ≤ (6 / 5) * frobInner G P ∧
+    frobInner (Xk - P) (Xk - P) ≤ (Fintype.card n : ℝ) * (8 / 25) ^ 2
+
+theorem ns_five_step_acceleration_witness :
+    nsCubic^[5] (1 / 100) < 1 / 10 ∧
+    nsFlat5^[5] (1 / 100) < 1 / 4 ∧
+    (∀ k : ℕ, 4 ≤ k → 17 / 25 ≤ nsJordan^[k] (1 / 100) ∧ nsJordan^[k] (1 / 100) ≤ 6 / 5)
+
+```
+
+### `O05` — O05 (Pillar 3 | Fills `O-3` High-D Adaptive Preconditioning + `O-4` Critical Batch Size): — Block-Heterogeneous Curvature Dichotomy & Mini-Batch Critical Batch Size Pareto Law
+*File*: `TheoryLab/NNSubRiemannian/O05AdaptiveAndCriticalBatch.lean` (660 lines | 6 theorems, 2 lemmas, 6 defs)
+
+```lean
+theorem block_gd_kappa_lower_bound {B : ℕ} {d : Fin B → ℕ}
+    (lam : Fin B → ℝ) (hlam_pos : ∀ b, 0 < lam b)
+    (b_max b_min : Fin B) (hlam_max : ∀ b, lam b ≤ lam b_max)
+    (hκ : 2 < lam b_max / lam b_min) :
+    let κ : ℝ := lam b_max / lam b_min
+    (∀ η : ℝ, 0 < η → η < 2 / lam b_max → ∀ b : Fin B, |1 - η * lam b| < 1) ∧
+    (∀ η : ℝ, 2 / lam b_max < η → 1 < |1 - η * lam b_max|) ∧
+    (∀ η : ℝ, 0 < η → η < 2 / lam b_max →
+      0 < 1 - 2 / κ ∧ 1 - 2 / κ < 1 - η * lam b_min ∧
+      ∀ t : ℕ, Real.exp (-2 * (t : ℝ) / (κ - 2)) ≤ (1 - 2 / κ) ^ t) ∧
+    (∀ η : ℝ, 0 < η → η < 2 / lam b_max →
+      ∀ (x : (b : Fin B) → Fin (d b) → ℝ) (i : Fin (d b_min)), x b_min i ≠ 0 →
+      ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ t : ℕ,
+        (((blockGD lam η)^[t] x) b_min i) ^ 2 ≤ ε * (x b_min i) ^ 2 →
+        ((κ - 2) / 4) * Real.log (1 / ε) ≤ (t : ℝ))
+
+theorem block_sign_and_adam_kappa_independent {B : ℕ} {d : Fin B → ℕ}
+    (lam : Fin B → ℝ) (hlam_pos : ∀ b, 0 < lam b) :
+    (∀ (R : ℝ), 0 < R → ∀ x : (b : Fin B) → Fin (d b) → ℝ,
+      (∀ b i, |x b i| ≤ R) →
+      ∀ t : ℕ,
+        (∀ b i, |iterSignGeom lam R x t b i| ≤ R / (2 : ℝ) ^ t) ∧
+        blockQuadLoss lam (iterSignGeom lam R x t) ≤
+          (1 / 4 : ℝ) ^ t * ((1 / 2 : ℝ) * ∑ b : Fin B, lam b * (d b : ℝ) * R ^ 2)) ∧
+    (∀ (η : ℝ), 0 < η → ∀ x : (b : Fin B) → Fin (d b) → ℝ,
+      ∀ t : ℕ, ∀ b i,
+        |((blockSignSGD lam η)^[t] x) b i| ≤ max η (|x b i| - (t : ℝ) * η)) ∧
+    (∀ (η : ℝ) (x : (b : Fin B) → Fin (d b) → ℝ) (t : ℕ),
+      blockQuadLoss lam ((blockIdealAdam lam η)^[t] x) =
+        (1 - η) ^ (2 * t) * blockQuadLoss lam x)
+
+theorem minibatch_variance_scaling {ι_E : Type*} [Fintype ι_E] {B p : ℕ} (hB : 0 < B)
+    (wt : ι_E → ℝ) (g : Fin B → ι_E → Fin p → ℝ) (μ : Fin p → ℝ) (σSq : ℝ)
+    (hsum : ∑ ω, wt ω = 1)
+    (hmean : ∀ i : Fin B, ∀ j : Fin p, ∑ ω, wt ω * (g i ω j - μ j) = 0)
+    (hvar : ∀ i : Fin B, ∑ ω, wt ω * ((g i ω - μ) ⬝ᵥ (g i ω - μ)) = σSq)
+    (huncorr : ∀ i₁ i₂ : Fin B, i₁ ≠ i₂ →
+      ∑ ω, wt ω * ((g i₁ ω - μ) ⬝ᵥ (g i₂ ω - μ)) = 0) :
+    let gB : ι_E → Fin p → ℝ := fun ω j => (B : ℝ)⁻¹ * ∑ i : Fin B, g i ω j
+    (∀ j : Fin p, ∑ ω, wt ω * gB ω j = μ j) ∧
+    (∑ ω, wt ω * ((gB ω - μ) ⬝ᵥ (gB ω - μ)) = σSq / (B : ℝ)) ∧
+    (∑ ω, wt ω * (gB ω ⬝ᵥ gB ω) = μ ⬝ᵥ μ + σSq / (B : ℝ))
+
+theorem critical_batch_size_and_pareto_law {L gSq σSq : ℝ}
+    (hL : 0 < L) (hgSq : 0 < gSq) (hσSq : 0 ≤ σSq) :
+    let Bcrit : ℝ := σSq / gSq
+    let deltaMax : ℝ := gSq / (2 * L)
+    let etaStar : ℝ → ℝ := fun B => (1 / L) * (B / (B + Bcrit))
+    let deltaStar : ℝ → ℝ := fun B => deltaMax * (B / (B + Bcrit))
+    (∀ B : ℝ, 0 < B → ∀ η : ℝ,
+      batchDescent L gSq σSq η B =
+        deltaStar B - (L / 2) * (gSq + σSq / B) * (η - etaStar B) ^ 2 ∧
+      batchDescent L gSq σSq η B ≤ deltaStar B ∧
+      (batchDescent L gSq σSq η B = deltaStar B ↔ η = etaStar B)) ∧
+    (0 < σSq → ∀ D₀ : ℝ, 0 < D₀ →
+      let Smin : ℝ := D₀ / deltaMax
+      let Emin : ℝ := Smin * Bcrit
+      let S : ℝ → ℝ := fun B => D₀ / deltaStar B
+      let E : ℝ → ℝ := fun B => B * S B
+      (deltaStar Bcrit = deltaMax / 2 ∧ S Bcrit = 2 * Smin ∧ E Bcrit = 2 * Emin) ∧
+      (∀ B : ℝ, 0 < B →
+        S B = Smin * (1 + Bcrit / B) ∧
+        E B = Emin * (1 + B / Bcrit) ∧
+        (S B / Smin - 1) * (E B / Emin - 1) = 1) ∧
+      (∀ B : ℝ, 0 < B → B ≤ Bcrit →
+        E B ≤ 2 * Emin ∧ deltaMax / (2 * Bcrit) ≤ deltaStar B / B) ∧
+      (∀ B : ℝ, Bcrit < B →
+        S B < 2 * Smin ∧ (B / Bcrit) * Emin < E B ∧ deltaStar B / B < deltaMax / (2 * Bcrit)))
+
+theorem hessian_critical_batch_size {gSq curv noiseCurv : ℝ}
+    (hgSq : 0 < gSq) (hcurv : 0 < curv) (hnc : 0 ≤ noiseCurv) :
+    let BcritH : ℝ := noiseCurv / curv
+    (∀ B : ℝ, 0 < B → ∀ η : ℝ,
+      η * gSq - (η ^ 2 / 2) * (curv + noiseCurv / B) =
+        (gSq ^ 2 / (2 * curv)) * (B / (B + BcritH)) -
+          ((curv + noiseCurv / B) / 2) * (η - (gSq / curv) * (B / (B + BcritH))) ^ 2) ∧
+    (∀ L σSq : ℝ, 0 < L →
+      (L * σSq) / (L * gSq) = σSq / gSq)
+
+theorem adaptiveAndCriticalBatch_o05_witnesses :
+    (let lam : Fin 2 → ℝ := ![10 ^ 6, 1]
+     ((∀ η : ℝ, 0 < η → η < 2 / lam 0 →
+        ∀ (x : (b : Fin 2) → Fin 1 → ℝ), x 1 0 ≠ 0 → ∀ t : ℕ,
+          (((blockGD lam η)^[t] x) 1 0) ^ 2 ≤ Real.exp (-4) * (x 1 0) ^ 2 →
+          (999995 : ℝ) < (t : ℝ)) ∧
+      (∀ (R : ℝ), 0 < R → ∀ x : (b : Fin 2) → Fin 1 → ℝ, (∀ b i, |x b i| ≤ R) →
+        ∀ b i, (iterSignGeom lam R x 7 b i) ^ 2 ≤ (1 / 10000 : ℝ) * R ^ 2))) ∧
+    (let gSq : ℝ := 1
+     let σSq : ℝ := 100
+     let L : ℝ := 2
+     let Bcrit : ℝ := σSq / gSq
+     let deltaMax : ℝ := gSq / (2 * L)
+     let deltaStar : ℝ → ℝ := fun B => deltaMax * (B / (B + Bcrit))
+     Bcrit = 100 ∧
+     deltaStar 100 = 1 / 8 ∧
+     (9 / 10 : ℝ) * (deltaMax / Bcrit) < deltaStar 10 / 10 ∧
+     deltaStar 1000 / 1000 < (1 / 10 : ℝ) * (deltaMax / Bcrit))
+
+```
+
+### `O06` — O06 (Cross-Pillar `O01 × O03 × D04 × M03` | Upgrades `O-2` & `D-5`): — Heavy-Ball Momentum Edge of Stability (`2(1 + β)/η`) & Noise-Driven Flatness Drift
+*File*: `TheoryLab/NNSubRiemannian/O06MomentumEoSAndFlatness.lean` (501 lines | 6 theorems, 1 lemmas, 3 defs)
+
+```lean
+theorem heavyBall_schur_stability_iff {β α : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β < 1) :
+    (∀ μ : ℂ, hbCharPoly β α μ = 0 → ‖μ‖ < 1) ↔ (0 < α ∧ α < 2 * (1 + β))
+
+theorem heavyBall_boundary_and_divergence {β : ℝ} (hβ0 : 0 ≤ β) :
+    (∀ (η lam : ℝ), η * lam = 2 * (1 + β) →
+      hbCharPoly β (η * lam) (-1) = 0 ∧
+      ∀ t : ℕ, ((heavyBallStep β η lam)^[t] (1, 2)).1 = (-1 : ℝ) ^ t ∧
+        ((heavyBallStep β η lam)^[t] (1, 2)).2 = 2 * (-1 : ℝ) ^ t) ∧
+    (hbCharPoly β 0 1 = 0) ∧
+    (∀ α : ℝ, 2 * (1 + β) < α → ∃ r : ℝ, hbCharPoly β α (r : ℂ) = 0 ∧ r < -1) ∧
+    (∀ α : ℝ, α < 0 → ∃ r : ℝ, hbCharPoly β α (r : ℂ) = 0 ∧ 1 < r)
+
+theorem heavyBall_optimal_contraction_rate {β η lam : ℝ}
+    (hβ0 : 0 < β) (hβ1 : β < 1)
+    (hlo : (1 - Real.sqrt β) ^ 2 ≤ η * lam)
+    (hhi : η * lam ≤ (1 + Real.sqrt β) ^ 2) :
+    let b : ℝ := 1 + β - η * lam
+    (b ^ 2 ≤ 4 * β) ∧
+    (∀ μ : ℂ, hbCharPoly β (η * lam) μ = 0 → ‖μ‖ = Real.sqrt β) ∧
+    (∀ s : ℝ × ℝ, ∀ t : ℕ,
+      let st := (heavyBallStep β η lam)^[t] s
+      let st1 := (heavyBallStep β η lam)^[t + 1] s
+      let s1 := heavyBallStep β η lam s
+      let V : ℝ → ℝ → ℝ := fun x y => x ^ 2 - b * x * y + β * y ^ 2
+      V st1.1 st.1 = β ^ t * V s1.1 s.1 ∧
+      (b ^ 2 < 4 * β →
+        st1.1 ^ 2 ≤ (V s1.1 s.1 / (1 - b ^ 2 / (4 * β))) * β ^ t))
+
+theorem valley_label_noise_exact_2step_drift {m : ℕ} {ι : Type*} [Fintype ι]
+    (wt : ι → ℝ) (ε₀ ε₁ : ι → Fin m → ℝ) (η : ℝ) (s σSq : Fin m → ℝ)
+    (hη : 0 < η) (hs : ∀ k, 0 < s k) (hσ : ∀ k, 0 < σSq k)
+    (hvar0 : ∀ k, ∑ ω, wt ω * (ε₀ ω k) ^ 2 = σSq k)
+    (hcross : ∀ k, ∑ ω, wt ω * (ε₀ ω k * ε₁ ω k) = 0) :
+    let step1 := fun ω => valleyNoiseSGD η 0 s (ε₀ ω)
+    let step2 := fun ω => valleyNoiseSGD η (step1 ω).1 (step1 ω).2 (ε₁ ω)
+    (∀ ω k, (step1 ω).2 k = s k) ∧
+    (∀ k, ∑ ω, wt ω * ((step2 ω).2 k - s k) = -(η ^ 3 * (s k) ^ 3 * σSq k)) ∧
+    (∀ k, ∑ ω, wt ω * ((step2 ω).2 k - s k) < 0)
+
+theorem valley_equilibrium_flatness_drift {η σSq s_k : ℝ}
+    (hη : 0 < η) (hσ : 0 < σSq) (hs : 0 < s_k) (heos : η * s_k ^ 2 < 2) :
+    let vStar : ℝ := η * σSq / (2 - η * s_k ^ 2)
+    let drift : ℝ → ℝ := fun s => -(η ^ 2 * s * σSq / (2 - η * s ^ 2))
+    ((1 - η * s_k ^ 2) ^ 2 * vStar + η ^ 2 * (s_k ^ 2 * σSq) = vStar) ∧
+    (-η * s_k * vStar = drift s_k ∧ drift s_k < 0) ∧
+    (∀ v₀ : ℝ, ∀ n : ℕ,
+      noisyVarIter (fun _ => η) (s_k ^ 2) (s_k ^ 2 * σSq) v₀ n - vStar =
+        (1 - η * s_k ^ 2) ^ (2 * n) * (v₀ - vStar)) ∧
+    (∀ s_flat : ℝ, 0 < s_flat → s_flat < s_k → drift s_k < drift s_flat)
+
+theorem momentumEoSAndFlatness_o06_witnesses :
+    ((2 * (1 + (81 / 100 : ℝ)) = 181 / 50) ∧
+     (∀ μ : ℂ, hbCharPoly (81 / 100) (5 / 2) μ = 0 → ‖μ‖ = 9 / 10) ∧
+     (1 < |1 - (5 / 2 : ℝ)|) ∧
+     (∀ t : ℕ, ((heavyBallStep (81 / 100) (181 / 50) 1)^[t] (1, 2)).1 = (-1 : ℝ) ^ t)) ∧
+    (let drift : ℝ → ℝ := fun s => -((1 / 10 : ℝ) ^ 2 * s * 1 / (2 - (1 / 10 : ℝ) * s ^ 2))
+     drift 4 = -(1 / 10) ∧
+     drift 1 = -(1 / 190) ∧
+     drift 4 = 19 * drift 1)
+
+```
+
+### `O07` — O07 (`O × M01` | Upgrades `O-1 → ✅`): Modular-Norm Steepest Descent & Heterogeneous Layerwise Duality
+*File*: `TheoryLab/NNSubRiemannian/O07ModularSteepestDescent.lean` (910 lines | 7 theorems, 1 lemmas, 6 defs)
+
+```lean
+theorem exists_rect_polar_decomp {m n : ℕ} (G : Matrix (Fin m) (Fin n) ℝ) :
+    ∃ (P : Matrix (Fin m) (Fin n) ℝ) (S : Matrix (Fin n) (Fin n) ℝ), IsRectPolar G P S
+
+theorem rect_polar_vonNeumann_duality {m n : ℕ}
+    {G P : Matrix (Fin m) (Fin n) ℝ} {S : Matrix (Fin n) (Fin n) ℝ}
+    (hpol : IsRectPolar G P S) :
+    frobInner G P = Matrix.trace S ∧
+    (∀ V : Matrix (Fin m) (Fin n) ℝ, SpecLe V 1 → frobInner G V ≤ Matrix.trace S) ∧
+    (∀ {c : ℝ}, 0 ≤ c → ∀ V : Matrix (Fin m) (Fin n) ℝ, SpecLe V c →
+      frobInner G V ≤ c * Matrix.trace S)
+
+theorem rmsOpLe_muon_dual_pairing {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    {G P : Matrix (Fin m) (Fin n) ℝ} {S : Matrix (Fin n) (Fin n) ℝ}
+    (hpol : IsRectPolar G P S) :
+    let α : ℝ := Real.sqrt ((m : ℝ) / (n : ℝ))
+    let Δstar : Matrix (Fin m) (Fin n) ℝ := α • P
+    RmsOpLe Δstar 1 ∧
+    frobInner G Δstar = α * Matrix.trace S ∧
+    (∀ V : Matrix (Fin m) (Fin n) ℝ, RmsOpLe V 1 → frobInner G V ≤ frobInner G Δstar) ∧
+    (∀ {η : ℝ}, 0 ≤ η →
+      RmsOpLe (η • Δstar) η ∧
+      frobInner G (η • Δstar) = η * α * Matrix.trace S ∧
+      ∀ ΔW : Matrix (Fin m) (Fin n) ℝ, RmsOpLe ΔW η →
+        frobInner G ΔW ≤ frobInner G (η • Δstar))
+
+theorem embed_l1_to_rms_dual_pairing {V d : ℕ} (hd : 0 < d) (G : Fin V → Fin d → ℝ) :
+    (∀ (E : Fin V → Fin d → ℝ) (c : ℝ),
+      EmbedNormLe E c ↔
+        0 ≤ c ∧ ∀ x : Fin V → ℝ, rmsNormSq (∑ t : Fin V, x t • E t) ≤ c ^ 2 * (∑ t : Fin V, |x t|) ^ 2) ∧
+    EmbedNormLe (embedSteepest G) 1 ∧
+    ∑ t : Fin V, dotProduct (G t) (embedSteepest G t) = (d : ℝ) * embedDualNorm G ∧
+    (∀ (E : Fin V → Fin d → ℝ) {c : ℝ}, EmbedNormLe E c →
+      ∑ t : Fin V, dotProduct (G t) (E t) ≤ c * ((d : ℝ) * embedDualNorm G))
+
+theorem readout_rms_to_l2_dual_pairing {o d : ℕ} (hd : 0 < d)
+    {G P : Matrix (Fin o) (Fin d) ℝ} {S : Matrix (Fin d) (Fin d) ℝ}
+    (hpol : IsRectPolar G P S) :
+    let β : ℝ := 1 / Real.sqrt (d : ℝ)
+    let Δstar : Matrix (Fin o) (Fin d) ℝ := β • P
+    (∀ (R : Matrix (Fin o) (Fin d) ℝ) (c : ℝ),
+      RmsToL2Le R c ↔ SpecLe R (c / Real.sqrt (d : ℝ))) ∧
+    RmsToL2Le Δstar 1 ∧
+    frobInner G Δstar = Matrix.trace S / Real.sqrt (d : ℝ) ∧
+    (∀ V : Matrix (Fin o) (Fin d) ℝ, RmsToL2Le V 1 → frobInner G V ≤ frobInner G Δstar)
+
+theorem heterogeneous_modular_composition_bound {V o L : ℕ}
+    (ho : 0 < o) {dims : ℕ → ℕ} (hdims : ∀ k, 0 < dims k)
+    {E ΔE : Fin V → Fin (dims 0) → ℝ}
+    {W ΔW : ∀ k : ℕ, Matrix (Fin (dims (k + 1))) (Fin (dims k)) ℝ}
+    {R ΔR : Matrix (Fin o) (Fin (dims L)) ℝ}
+    {δ : ℝ}
+    (hE : EmbedNormLe E 1) (hΔE : EmbedNormLe ΔE δ)
+    (hW : ∀ k, RmsOpLe (W k) 1) (hΔW : ∀ k, RmsOpLe (ΔW k) δ)
+    (hR : RmsToL2Le R 1) (hΔR : RmsToL2Le ΔR δ)
+    (tok : Fin V) :
+    let y : Fin o → ℝ := R.mulVec ((modProd W L).mulVec (E tok))
+    let y' : Fin o → ℝ := (R + ΔR).mulVec ((modProd (fun k => W k + ΔW k) L).mulVec (E tok + ΔE tok))
+    dotProduct y y ≤ 1 ∧
+    Real.sqrt (dotProduct (y' - y) (y' - y)) ≤ (1 + δ) ^ (L + 2) - 1 ∧
+    (∀ η : ℝ, 0 ≤ η → δ = η / ((L + 2 : ℕ) : ℝ) →
+      Real.sqrt (dotProduct (y' - y) (y' - y)) ≤ Real.exp η - 1)
+
+theorem modular_steepest_o07_witnesses :
+    (let G24 : Matrix (Fin 2) (Fin 4) ℝ := Matrix.of fun i j => if i.val = j.val then 1 else 0
+     let G42 : Matrix (Fin 4) (Fin 2) ℝ := Matrix.of fun i j => if i.val = j.val then 1 else 0
+     RmsOpLe ((1 / Real.sqrt 2) • G24) 1 ∧
+     frobInner G24 ((1 / Real.sqrt 2) • G24) = Real.sqrt 2 ∧
+     RmsOpLe (Real.sqrt 2 • G42) 1 ∧
+     frobInner G42 (Real.sqrt 2 • G42) = 2 * Real.sqrt 2) ∧
+    (let Gsing : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![3, 0]
+     let Psing : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 0]
+     IsRectPolar Gsing Psing Gsing ∧ frobInner Gsing Psing = 3) ∧
+    (let GE : Fin 2 → Fin 4 → ℝ := fun t _ => if t = 0 then 3 else 4
+     embedDualNorm GE = 7 ∧
+     (1 / Real.sqrt (4 : ℝ) = 1 / 2))
+
+```
+
+### `O08` — O08 (`O01 × E04 × E07 × D04` | Upgrades `O-5 → ✅`): Discrete-Time Coupled `AdamW` + RMSNorm Effective Learning Rate & Weight-Norm Equilibrium
+*File*: `TheoryLab/NNSubRiemannian/O08AdamWRmsNormEquilibrium.lean` (1163 lines | 13 theorems, 0 lemmas, 8 defs)
+
+```lean
+theorem adamw_effective_lr_and_angular_step {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {W s : E} (hW : W ≠ 0) (η lam : ℝ) :
+    let r := ‖W‖
+    let wHat := r⁻¹ • W
+    let sPerp := s - inner ℝ wHat s • wHat
+    let W' := (1 - η * lam) • W + η • s
+    let rEff := (1 - η * lam) * r + η * inner ℝ wHat s
+    (W' = rEff • wHat + η • sPerp) ∧
+    (inner ℝ wHat sPerp = 0) ∧
+    (‖W'‖ ^ 2 = rEff ^ 2 + η ^ 2 * ‖sPerp‖ ^ 2) ∧
+    (HasDerivAt (fun t : ℝ =>
+        ‖(1 - t * lam) • W + t • s‖⁻¹ • ((1 - t * lam) • W + t • s))
+      (r⁻¹ • sPerp) 0) ∧
+    (0 ≤ η → 0 < rEff →
+      0 < ‖W'‖ ∧
+      inner ℝ (‖W'‖⁻¹ • W') wHat = rEff / ‖W'‖ ∧
+      ‖‖W'‖⁻¹ • W' - wHat‖ ≤ η * ‖sPerp‖ / rEff)
+
+theorem adamw_angular_stability_uniform {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {W s : E} (hW : W ≠ 0) {η lam α : ℝ}
+    (hη : 0 ≤ η) (hα : ‖s‖ ≤ α) (hsafe : η * α < (1 - η * lam) * ‖W‖) :
+    let wHat := ‖W‖⁻¹ • W
+    let sPerp := s - inner ℝ wHat s • wHat
+    let W' := (1 - η * lam) • W + η • s
+    (inner ℝ W s = 0 →
+      η * ‖sPerp‖ / ((1 - η * lam) * ‖W‖ + η * inner ℝ wHat s) =
+        (η / (1 - η * lam)) * (‖s‖ / ‖W‖)) ∧
+    0 < (1 - η * lam) * ‖W‖ + η * inner ℝ wHat s ∧
+    ‖‖W'‖⁻¹ • W' - wHat‖ ≤ η * α / ((1 - η * lam) * ‖W‖ - η * α)
+
+theorem emaIter_zero_eq_sum (β : ℝ) (g : ℕ → ℝ) :
+    ∀ n : ℕ, emaIter β 0 g n = (1 - β) * ∑ k ∈ Finset.range n, β ^ (n - 1 - k) * g k
+  | 0 => by simp [emaIter]
+  | n + 1 => by
+    rw [emaIter, emaIter_zero_eq_sum β g n, Finset.sum_range_succ]
+    have hsub : n + 1 - 1 - n = 0
+
+theorem adamw_zero_eps_scale_invariant (β₁ β₂ c : ℝ) (hc : 0 < c) (g : ℕ → ℝ) (n : ℕ) :
+    adamwRawCoord β₁ β₂ 0 (fun k => c⁻¹ * g k) n = adamwRawCoord β₁ β₂ 0 g n ∧
+    adamwBiasCoord β₁ β₂ 0 (fun k => c⁻¹ * g k) n = adamwBiasCoord β₁ β₂ 0 g n
+
+theorem adamw_kingmaBa_coord_bound {β₁ β₂ ε : ℝ} (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1)
+    (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1) (hγ : β₁ ^ 2 < β₂) (hε : 0 ≤ ε)
+    (g : ℕ → ℝ) (n : ℕ) :
+    let m := emaIter β₁ 0 g n
+    let v := emaIter β₂ 0 (fun k => (g k) ^ 2) n
+    let K := kingmaBaConstSq β₁ β₂
+    0 ≤ v ∧
+    0 < K ∧
+    m ^ 2 ≤ K * v ∧
+    |adamwRawCoord β₁ β₂ ε g n| ≤ Real.sqrt K ∧
+    (1 ≤ n → |adamwBiasCoord β₁ β₂ ε g n| ≤
+      (Real.sqrt (1 - β₂ ^ n) / (1 - β₁ ^ n)) * Real.sqrt K)
+
+theorem adamw_ema_vec_norm_bound {d : ℕ} {β₁ β₂ ε : ℝ} (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1)
+    (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1) (hγ : β₁ ^ 2 < β₂) (hε : 0 ≤ ε)
+    (g : ℕ → EuclideanSpace ℝ (Fin d)) (n : ℕ) :
+    ‖adamwRawVec β₁ β₂ ε g n‖ ≤ Real.sqrt (d : ℝ) * Real.sqrt (kingmaBaConstSq β₁ β₂)
+
+theorem adamw_alternating_noise_vec_norm {d : ℕ} {β₁ β₂ : ℝ} (_hβ₁0 : 0 ≤ β₁) (_hβ₁1 : β₁ < 1)
+    (u : EuclideanSpace ℝ (Fin d)) (hu : ∀ i, u i ≠ 0) (n : ℕ) :
+    let factor := (1 - β₁) / (1 + β₁)
+    let g : ℕ → EuclideanSpace ℝ (Fin d) := fun k => ((-1 : ℝ) ^ k) • u
+    let s : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 fun i =>
+      emaIter β₁ (-(factor * u i)) (fun k => g k i) n /
+        Real.sqrt (emaIter β₂ ((u i) ^ 2) (fun k => (g k i) ^ 2) n)
+    ‖s‖ ^ 2 = (d : ℝ) * factor ^ 2
+
+theorem adamw_rmsnorm_zero_leakage_equilibrium
+    {dW dR : Type*} [Fintype dW] [Fintype dR]
+    (θ s : ℕ → EuclideanSpace ℝ (dW ⊕ dR)) {η lam c_s : ℝ} {d : ℕ}
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam < 2)
+    (hc : 0 < c_s) (hd : 0 < d)
+    (hstep : ∀ n, θ (n + 1) = θ n + η • s n - (η * lam) • projW (θ n))
+    (horth : ∀ n, inner ℝ (projW (θ n)) (projW (s n)) = 0)
+    (hnorm : ∀ n, ‖projW (s n)‖ ^ 2 = c_s * (d : ℝ)) :
+    let rStar := adamwEqRadius η lam c_s d
+    (rStar ^ 2 = c_s * (d : ℝ) * η / (lam * (2 - η * lam))) ∧
+    (∀ n, ‖projW (θ n)‖ ^ 2 - rStar ^ 2 =
+      (1 - η * lam) ^ (2 * n) * (‖projW (θ 0)‖ ^ 2 - rStar ^ 2)) ∧
+    Tendsto (fun n => ‖projW (θ n)‖) atTop (𝓝 rStar) ∧
+    (effLR η rStar = Real.sqrt (η * lam * (2 - η * lam) / (c_s * (d : ℝ)))) ∧
+    (η * lam ≤ 1 →
+      Real.sqrt (c_s * (d : ℝ) * η / (2 * lam)) ≤ rStar ∧
+      rStar ≤ Real.sqrt (c_s * (d : ℝ) * η / lam) ∧
+      Real.sqrt (η * lam / (c_s * (d : ℝ))) ≤ effLR η rStar ∧
+      effLR η rStar ≤ Real.sqrt (2 * η * lam / (c_s * (d : ℝ))))
+
+theorem adamw_rmsnorm_expected_equilibrium
+    {dW dR : Type*} [Fintype dW] [Fintype dR] {M : ℕ}
+    (θ : EuclideanSpace ℝ (dW ⊕ dR)) (s : Fin M → EuclideanSpace ℝ (dW ⊕ dR))
+    (p : Fin M → ℝ) {η lam c_s : ℝ} {d : ℕ}
+    (hp_sum : ∑ i : Fin M, p i = 1)
+    (hmean_leak : ∑ i : Fin M, p i * inner ℝ (projW θ) (projW (s i)) = 0)
+    (hmean_sq : ∑ i : Fin M, p i * ‖projW (s i)‖ ^ 2 = c_s * (d : ℝ))
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam < 2) (hc : 0 < c_s) (_hd : 0 < d) :
+    let uNext := ∑ i : Fin M, p i * ‖projW (θ + η • s i - (η * lam) • projW θ)‖ ^ 2
+    let uStar := (adamwEqRadius η lam c_s d) ^ 2
+    uNext = (1 - η * lam) ^ 2 * ‖projW θ‖ ^ 2 + η ^ 2 * (c_s * (d : ℝ)) ∧
+    uNext - uStar = (1 - η * lam) ^ 2 * (‖projW θ‖ ^ 2 - uStar)
+
+theorem adamw_radial_leakage_absorbing_ball {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] (W s : ℕ → E) {η lam α δ : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam < 1)
+    (hα : 0 ≤ α) (hδ : 0 ≤ δ) (hpos : 0 < α ∨ 0 < δ)
+    (hstep : ∀ n, W (n + 1) = (1 - η * lam) • W n + η • s n)
+    (hsnorm : ∀ n, ‖s n‖ ≤ α)
+    (hleak : ∀ n, |inner ℝ (W n) (s n)| ≤ δ * ‖W n‖) :
+    let R := leakageAbsorbRadius η lam α δ
+    let ρ := (1 + (1 - η * lam) ^ 2) / 2
+    0 < R ∧
+    ((1 - η * lam) ^ 2 * R ^ 2 + 2 * η * (1 - η * lam) * δ * R + η ^ 2 * α ^ 2 = R ^ 2) ∧
+    (∀ n, ‖W n‖ ≤ R → ‖W (n + 1)‖ ≤ R) ∧
+    (∀ n, max (‖W n‖ ^ 2 - R ^ 2) 0 ≤ ρ ^ n * max (‖W 0‖ ^ 2 - R ^ 2) 0) ∧
+    (leakageAbsorbRadius η lam α 0 = normEqRadius η lam α) ∧
+    (2 * (1 - η * lam) * δ / (lam * (2 - η * lam)) ≤ R)
+
+theorem adamw_wsd_schedule_tracking {η_high η_low lam α : ℝ}
+    (hlow : 0 < η_low) (hlt : η_low < η_high) (hlam : 0 < lam)
+    (hhi1 : η_high * lam < 1) (hα : 0 < α) :
+    let rHigh := normEqRadius η_high lam α
+    let rLow := normEqRadius η_low lam α
+    let u := normSgdwIter ((1 - η_low * lam) ^ 2) (η_low ^ 2 * α ^ 2) (rHigh ^ 2)
+    rLow ^ 2 < rHigh ^ 2 ∧
+    (∀ n, rLow ^ 2 < u (n + 1) ∧ u (n + 1) < u n ∧ u n ≤ rHigh ^ 2) ∧
+    Tendsto (fun n => Real.sqrt (u n)) atTop (𝓝 rLow) ∧
+    (∀ n, effLR η_low rHigh ≤ effLR η_low (Real.sqrt (u n)) ∧
+      effLR η_low (Real.sqrt (u n)) ≤ effLR η_low rLow) ∧
+    (η_low / η_high < effLR η_low rLow / effLR η_high rHigh)
+
+theorem adamw_eps_crossover_unique {η lam g₀ ε : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam < 2) (hg₀ : 0 < g₀) (hε : 0 < ε) :
+    let R_adam := normEqRadius η lam 1
+    let R_sgd := rotEqRadius η lam ((g₀ / ε) ^ 2)
+    (∃! r : ℝ, 0 < r ∧
+      (1 - η * lam) ^ 2 * r ^ 2 + η ^ 2 * (g₀ / (g₀ + ε * r)) ^ 2 = r ^ 2) ∧
+    (∀ r : ℝ, 0 < r →
+      (1 - η * lam) ^ 2 * r ^ 2 + η ^ 2 * (g₀ / (g₀ + ε * r)) ^ 2 = r ^ 2 →
+      r < R_adam ∧
+      (ε * r ≤ g₀ → R_adam / 2 ≤ r) ∧
+      (g₀ ≤ ε * r → R_sgd / Real.sqrt 2 ≤ r ∧ r < R_sgd))
+
+theorem adamw_rmsnorm_o08_witness :
+    (kingmaBaConstSq (9 / 10) (999 / 1000) = 370 / 7) ∧
+    (adamwEqRadius (1 / 10) (1 / 10) (((1 - (9 / 10 : ℝ)) / (1 + (9 / 10 : ℝ))) ^ 2) 2 /
+      adamwEqRadius (1 / 10) (1 / 10) 1 2 = 1 / 19) ∧
+    (effLR (1 / 10) (adamwEqRadius (1 / 10) (1 / 10) (((1 - (9 / 10 : ℝ)) / (1 + (9 / 10 : ℝ))) ^ 2) 2) /
+      effLR (1 / 10) (adamwEqRadius (1 / 10) (1 / 10) 1 2) = 19) ∧
+    (let W : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun i => match i with | 0 => 2 | 1 => 1
+     let s : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun i => match i with | 0 => 1 | 1 => -1
+     let W' := (1 - (1 / 10 : ℝ) * (1 / 10)) • W + (1 / 10 : ℝ) • s
+     ‖W'‖ ^ 2 = 10237 / 2000 ∧
+     ‖‖W'‖⁻¹ • W' - ‖W‖⁻¹ • W‖ ≤ 6 / 101) ∧
+    ((1 / 40 : ℝ) / (1 / 10) <
+      effLR (1 / 40) (normEqRadius (1 / 40) 1 1) / effLR (1 / 10) (normEqRadius (1 / 10) 1 1))
+
+```
+
+### `O09` — O09 (`O03 × O06 × O08 × D04` | Deepens `O-2`, `O-5`): — Smooth Cosine LR Schedule Laws & Nonlinear Coupled EoS Sharpness Self-Stabilization
+*File*: `TheoryLab/NNSubRiemannian/O09CosineAndNonlinearEoS.lean` (333 lines | 6 theorems, 0 lemmas, 4 defs)
+
+```lean
+theorem cosineLR_profile_and_derivative {η_min η_max T : ℝ}
+    (hη : η_min < η_max) (hT : 0 < T) :
+    cosineLR η_min η_max T 0 = η_max ∧
+    cosineLR η_min η_max T T = η_min ∧
+    cosineLR η_min η_max T (T / 2) = (η_max + η_min) / 2 ∧
+    (∀ t : ℝ, η_min ≤ cosineLR η_min η_max T t ∧ cosineLR η_min η_max T t ≤ η_max) ∧
+    (∀ t : ℝ, HasDerivAt (cosineLR η_min η_max T)
+      (-(Real.pi * (η_max - η_min) / (2 * T)) * Real.sin (Real.pi * t / T)) t) ∧
+    (HasDerivAt (cosineLR η_min η_max T) 0 0 ∧
+     HasDerivAt (cosineLR η_min η_max T) 0 T) ∧
+    StrictAntiOn (cosineLR η_min η_max T) (Set.Icc 0 T) ∧
+    (∀ t : ℝ, cosineLR η_min η_max T t + cosineLR η_min η_max T (T - t) = η_max + η_min)
+
+theorem cosineLR_discrete_sum_exact {η_min η_max T : ℝ} {N : ℕ}
+    (hη : η_min < η_max) (hT : 0 < T) (hN : 1 ≤ N) :
+    ∑ k ∈ Finset.range (N + 1), cosineLR η_min η_max T ((k : ℝ) * T / (N : ℝ)) =
+      ((N + 1 : ℕ) : ℝ) / 2 * (η_max + η_min)
+
+theorem cosineLR_equilibrium_radius_tracking {η_min η_max T lam c_s : ℝ} {d : ℕ}
+    (hmin : 0 < η_min) (hη : η_min < η_max) (hT : 0 < T)
+    (hlam : 0 < lam) (hhi2 : η_max * lam < 2) (hc : 0 ≤ c_s) (t : ℝ) :
+    let ηt := cosineLR η_min η_max T t
+    adamwEqRadius η_min lam c_s d ≤ adamwEqRadius ηt lam c_s d ∧
+    adamwEqRadius ηt lam c_s d ≤ adamwEqRadius η_max lam c_s d
+
+theorem eosCoupled_exact_grad_and_threshold {η x u : ℝ} (hη : 0 < η) :
+    let p' := eosCoupledStep η (x, u)
+    HasDerivAt (fun x' => eosCoupledLoss x' u) (u * x) x ∧
+    HasDerivAt (fun u' => eosCoupledLoss x u') ((1 / 2 : ℝ) * x ^ 2) u ∧
+    (0 < η * u → η * u < 2 → x ≠ 0 → |p'.1| < |x|) ∧
+    (η * u = 2 → p'.1 = -x ∧ |p'.1| = |x|) ∧
+    (2 < η * u → x ≠ 0 → |x| < |p'.1| ∧ p'.2 < u) ∧
+    (0 ≤ p'.2 ↔ η * x ^ 2 ≤ 2 * u)
+
+theorem eosCoupled_finite_step_self_stabilization {η x₀ u₀ : ℝ}
+    (hη : 0 < η) (hx₀ : x₀ ≠ 0) (hu₀ : 2 / η < u₀) :
+    let K := Nat.ceil (2 * (u₀ - 2 / η) / (η * x₀ ^ 2)) + 1
+    ∃ N : ℕ, N ≤ K ∧ (eosCoupledIter η (x₀, u₀) N).2 ≤ 2 / η
+
+theorem cosine_eos_o09_witness :
+    (cosineLR 0 1 4 0 = 1 ∧ cosineLR 0 1 4 2 = 1 / 2 ∧ cosineLR 0 1 4 4 = 0 ∧
+     HasDerivAt (cosineLR 0 1 4) 0 0 ∧ HasDerivAt (cosineLR 0 1 4) 0 4 ∧
+     ∑ k ∈ Finset.range 5, cosineLR 0 1 4 ((k : ℝ) * 4 / 4) = 5 / 2) ∧
+    (eosCoupledIter 1 (2, 5 / 2) 1 = (-3, 1 / 2) ∧
+     eosCoupledIter 1 (2, 5 / 2) 2 = (-3 / 2, -4))
+
+```
+
+### `O10` — O10 (`O01 × O05 × O08 × O06` | Deepens `O-2`, `O-3`, `O-5`): — Exact `Adam` Bias-Correction Factor, Coupled-`L₂` vs. Decoupled-`AdamW` Non-Equivalence & `SAM` Dual-Norm Flatness Re
+*File*: `TheoryLab/NNSubRiemannian/O10AdamBiasL2AndSAM.lean` (466 lines | 7 theorems, 1 lemmas, 8 defs)
+
+```lean
+theorem adam_bias_correction_unbiased {β₁ β₂ : ℝ}
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1)
+    {t : ℕ} (ht : 1 ≤ t) :
+    (∀ g : ℝ, g ≠ 0 →
+      emaIter β₁ 0 (fun _ => g) t / (1 - β₁ ^ t) = g ∧
+      emaIter β₂ 0 (fun _ => g ^ 2) t / (1 - β₂ ^ t) = g ^ 2 ∧
+      adamwBiasCoord β₁ β₂ 0 (fun _ => g) t = g / |g|) ∧
+    (∀ g : ℕ → ℝ,
+      adamwBiasCoord β₁ β₂ 0 g t = adamBiasFactor β₁ β₂ t * adamwRawCoord β₁ β₂ 0 g t)
+
+theorem adam_bias_factor_dichotomy {β₁ β₂ : ℝ}
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1) :
+    (∀ t : ℕ, 1 ≤ t →
+      (adamBiasFactor β₁ β₂ t ≤ 1 ↔ 1 - β₂ ^ t ≤ (1 - β₁ ^ t) ^ 2) ∧
+      (1 < adamBiasFactor β₁ β₂ t ↔ (1 - β₁ ^ t) ^ 2 < 1 - β₂ ^ t)) ∧
+    adamBiasFactor β₁ β₂ 1 = Real.sqrt (1 - β₂) / (1 - β₁) ∧
+    Tendsto (adamBiasFactor β₁ β₂) atTop (nhds 1)
+
+theorem adamw_vs_coupledL2_exact_and_impossibility {d : ℕ}
+    (η lamW : ℝ) (w g s : Fin d → ℝ) :
+    (∀ (lam2 : ℝ) (i : Fin d), η ≠ 0 → w i ≠ 0 → s i ≠ 0 →
+      (coupledL2Update η lam2 (w i) (g i) (s i) = decoupledAdamWUpdate η lamW (w i) (g i) (s i) ↔
+        lam2 = s i * lamW)) ∧
+    (∀ (i j : Fin d), 0 < η → 0 < lamW → w i ≠ 0 → w j ≠ 0 → 0 < s i → 0 < s j → s i ≠ s j →
+      ¬ ∃ lam2 : ℝ,
+        coupledL2Update η lam2 (w i) (g i) (s i) = decoupledAdamWUpdate η lamW (w i) (g i) (s i) ∧
+        coupledL2Update η lam2 (w j) (g j) (s j) = decoupledAdamWUpdate η lamW (w j) (g j) (s j)) ∧
+    (∀ (lam2 : ℝ) (i j : Fin d), 0 < η → 0 < lam2 → 0 < s i → s i < s j →
+      η * lam2 / s j < η * lam2 / s i) ∧
+    (∀ (h : Fin d → ℝ) (lam2 : ℝ) (i : Fin d), 0 < h i → w i ≠ 0 →
+      coupledL2Update η lam2 (w i) (h i * w i) (h i * |w i|) =
+        (1 - η * lam2 / (h i * |w i|)) * w i - η * (w i / |w i|))
+
+theorem sam_l2_dual_perturbation {d : ℕ} {ρ : ℝ} (hρ : 0 ≤ ρ) (g : Fin d → ℝ) :
+    (∀ δ : Fin d → ℝ, vecL2Sq δ ≤ ρ ^ 2 → vecDot g δ ≤ ρ * vecL2 g) ∧
+    (0 < vecL2 g →
+      let δstar : Fin d → ℝ := fun i => (ρ / vecL2 g) * g i
+      vecL2Sq δstar = ρ ^ 2 ∧ vecDot g δstar = ρ * vecL2 g)
+
+theorem sam_linf_dual_perturbation {d : ℕ} {ρ : ℝ} (hρ : 0 ≤ ρ) (g : Fin d → ℝ) :
+    (∀ δ : Fin d → ℝ, (∀ i, |δ i| ≤ ρ) → vecDot g δ ≤ ρ * vecL1 g) ∧
+    (let δstar : Fin d → ℝ := fun i => if 0 ≤ g i then ρ else -ρ
+     (∀ i, |δstar i| ≤ ρ) ∧ vecDot g δstar = ρ * vecL1 g)
+
+theorem sam_quadratic_curvature_regularization {d : ℕ} {ρ : ℝ} (hρ : 0 ≤ ρ)
+    (h w : Fin d → ℝ) :
+    let g : Fin d → ℝ := fun i => h i * w i
+    let δstar : Fin d → ℝ := fun i => (ρ / vecL2 g) * g i
+    (0 < vecL2 g →
+      diagQuadLoss h (fun i => w i + δstar i) =
+        diagQuadLoss h w + ρ * vecL2 g +
+          (ρ ^ 2 / 2) * (∑ i : Fin d, (h i) ^ 3 * (w i) ^ 2) / (vecL2 g) ^ 2) ∧
+    (0 < ρ → 0 < vecL2 g → ∀ i j : Fin d, 0 < h j → h j < h i →
+      h i / h j < (h i * (1 + ρ * h i / vecL2 g)) / (h j * (1 + ρ * h j / vecL2 g)))
+
+theorem adam_l2_sam_o10_witness :
+    (adamBiasFactor (9 / 10) (999 / 1000) 1 < 1 ∧
+     1 < adamBiasFactor (9 / 10) (1 / 2) 1 ∧
+     ((19 / 20 : ℝ) < Real.sqrt (99 / 100) ∧ adamBiasFactor (19 / 20) (99 / 100) 1 = 2)) ∧
+    (let w : Fin 2 → ℝ := fun _ => 1
+     let g : Fin 2 → ℝ := fun _ => 1
+     let s : Fin 2 → ℝ := fun i => match i with | 0 => 1 | 1 => 10
+     (¬ ∃ lam2 : ℝ,
+       coupledL2Update (1 / 10) lam2 (w 0) (g 0) (s 0) =
+         decoupledAdamWUpdate (1 / 10) (1 / 10) (w 0) (g 0) (s 0) ∧
+       coupledL2Update (1 / 10) lam2 (w 1) (g 1) (s 1) =
+         decoupledAdamWUpdate (1 / 10) (1 / 10) (w 1) (g 1) (s 1)) ∧
+     ((1 / 10 : ℝ) * (1 / 10) / s 0 = 10 * ((1 / 10 : ℝ) * (1 / 10) / s 1))) ∧
+    (let h : Fin 2 → ℝ := fun i => match i with | 0 => 10 | 1 => 1
+     let w : Fin 2 → ℝ := fun _ => 1
+     let g : Fin 2 → ℝ := fun i => h i * w i
+     let δstar : Fin 2 → ℝ := fun i => (1 / vecL2 g) * g i
+     diagQuadLoss h w = 11 / 2 ∧
+     vecL2 g = Real.sqrt 101 ∧
+     diagQuadLoss h (fun i => w i + δstar i) = 11 / 2 + Real.sqrt 101 + 1001 / 202 ∧
+     vecL1 g = 11 ∧
+     10 < (10 * (1 + 10 / vecL2 g)) / (1 * (1 + 1 / vecL2 g)))
+
+```
+
+### `O11` — O11 (`O01 × O02 × O06 × O10` | Deepens `O-1`, `O-2`, `O-4`): — `Lion` Sign-Momentum Absorbing Box, `Nesterov` (`NAG`) Sharp EoS Limit `2(1+β)/(1+2β)` & Hybrid `Muon+AdamW` Modular 
+*File*: `TheoryLab/NNSubRiemannian/O11LionNesterovAndHybridBudget.lean` (390 lines | 5 theorems, 2 lemmas, 2 defs)
+
+```lean
+theorem lion_trust_region_and_absorbing_box {d : ℕ} {η lam β₂ G : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
+    (hβ0 : 0 ≤ β₂) (hβ1 : β₂ ≤ 1) :
+    (∀ u : Fin d → ℝ,
+      (∀ i, |η * lionSign (u i)| = η) ∧
+      vecL2 (fun i => η * lionSign (u i)) = η * Real.sqrt (d : ℝ)) ∧
+    (∀ (g δ : Fin d → ℝ), (∀ i, |δ i| ≤ η) →
+      vecDot g δ ≤ vecDot g (fun i => η * lionSign (g i)) ∧
+      vecDot g (fun i => η * lionSign (g i)) = η * vecL1 g) ∧
+    (∀ (w s : ℝ), |s| ≤ 1 →
+      (|w| ≤ 1 / lam → |(1 - η * lam) * w - η * s| ≤ 1 / lam) ∧
+      (1 / lam < |w| → |(1 - η * lam) * w - η * s| < |w|)) ∧
+    (∀ (w₀ : ℝ) (s : ℕ → ℝ), (∀ k, |s k| ≤ 1) →
+      let wseq : ℕ → ℝ := fun k => Nat.rec w₀ (fun n wn => (1 - η * lam) * wn - η * s n) k
+      ∀ k : ℕ, max 0 (|wseq k| - 1 / lam) ≤ (1 - η * lam) ^ k * max 0 (|w₀| - 1 / lam)) ∧
+    (∀ (m₀ : ℝ) (g : ℕ → ℝ), |m₀| ≤ G → (∀ k, |g k| ≤ G) →
+      let mseq : ℕ → ℝ := fun k => Nat.rec m₀ (fun n mn => β₂ * mn + (1 - β₂) * g n) k
+      ∀ k : ℕ, |mseq k| ≤ G)
+
+theorem nag_eos_jury_exact {β s : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (hs0 : 0 < s)
+    (hs_hi : s < 2 * (1 + β) / (1 + 2 * β)) :
+    (0 < nagCharPoly β s 1) ∧
+    (0 < nagCharPoly β s (-1)) ∧
+    (|β * (1 - s)| < 1) ∧
+    (∀ z : ℂ, z ^ 2 - ((1 - s) * (1 + β) : ℝ) * z + (β * (1 - s) : ℝ) = 0 → ‖z‖ < 1)
+
+theorem nag_eos_vs_heavyball_and_instability :
+    (∀ β : ℝ, 0 < β → β < 1 →
+      2 * (1 + β) / (1 + 2 * β) = 1 + 1 / (1 + 2 * β) ∧
+      (4 / 3 : ℝ) < 2 * (1 + β) / (1 + 2 * β) ∧
+      2 * (1 + β) / (1 + 2 * β) < 2 ∧
+      (2 : ℝ) < 2 * (1 + β)) ∧
+    Tendsto (fun β : ℝ => 2 * (1 + β) / (1 + 2 * β)) (𝓝 1) (𝓝 (4 / 3)) ∧
+    (∀ β : ℝ, 0 < β → β < 1 →
+      let s_b := 2 * (1 + β) / (1 + 2 * β)
+      let x : ℕ → ℝ := fun k => (-1 : ℝ) ^ k
+      ∀ k : ℕ, x (k + 2) = (1 - s_b) * (1 + β) * x (k + 1) - β * (1 - s_b) * x k) ∧
+    (∀ β s : ℝ, 0 < β → β < 1 → 2 * (1 + β) / (1 + 2 * β) < s →
+      ∃ r : ℝ, r < -1 ∧ nagCharPoly β s r = 0)
+
+theorem hybrid_modular_lipschitz_budget {L : ℕ} (η : Fin L → ℝ) {η_tot : ℝ}
+    (hnn : ∀ ℓ, 0 ≤ η ℓ) (hsum : ∑ ℓ : Fin L, η ℓ ≤ η_tot) :
+    (∏ ℓ : Fin L, (1 + η ℓ)) ≤ Real.exp (∑ ℓ : Fin L, η ℓ) ∧
+    (∏ ℓ : Fin L, (1 + η ℓ)) ≤ Real.exp η_tot ∧
+    (∏ ℓ : Fin L, (1 + η ℓ)) - 1 ≤ Real.exp η_tot - 1
+
+theorem lion_nag_hybrid_o11_witness :
+    (∀ u : Fin 100 → ℝ, vecL2 (fun i => (1 / 10 : ℝ) * lionSign (u i)) = 1) ∧
+    (∀ s : ℝ, |s| ≤ 1 → |((1 - (1 / 10 : ℝ) * (1 / 10)) * 20 - (1 / 10) * s)| < 20) ∧
+    ((4 / 3 : ℝ) < 2 * (1 + 9 / 10) / (1 + 2 * (9 / 10)) ∧
+     (2 * (1 + 9 / 10) / (1 + 2 * (9 / 10)) : ℝ) = 19 / 14 ∧
+     (19 / 14 : ℝ) < 2 ∧ (2 : ℝ) < 2 * (1 + 9 / 10) ∧
+     (∃ r : ℝ, r < -1 ∧ nagCharPoly (9 / 10) (3 / 2) r = 0)) ∧
+    (let η : Fin 3 → ℝ := fun i => match i with | 0 => 1 / 2 | 1 => 1 / 4 | 2 => 1 / 4
+     (∏ ℓ : Fin 3, (1 + η ℓ)) = 75 / 32 ∧ (75 / 32 : ℝ) ≤ Real.exp 1)
+
+```
+
+### `O12` — O12 (`O01 × O02 × O05 × O11` | Deepens `O-1`, `O-3`, `O-4`): — `Adafactor` Factored Preconditioner Exactness, Global Gradient Clipping Descent & Cosine Decay Envelope
+*File*: `TheoryLab/NNSubRiemannian/O12AdafactorClipAndCosine.lean` (287 lines | 4 theorems, 0 lemmas, 6 defs)
+
+```lean
+theorem adafactor_marginals_rank1_and_mem :
+    (∀ {m n : ℕ} (V : Fin m → Fin n → ℝ), 0 < matTotalSum V →
+      (∀ i : Fin m, matRowSum (adafactorApprox V) i = matRowSum V i) ∧
+      (∀ j : Fin n, matColSum (adafactorApprox V) j = matColSum V j) ∧
+      matTotalSum (adafactorApprox V) = matTotalSum V ∧
+      ((∀ i j, 0 ≤ V i j) → ∀ i j, 0 ≤ adafactorApprox V i j)) ∧
+    (∀ {m n : ℕ}, 0 < m → 0 < n → ∀ (u : Fin m → ℝ) (v : Fin n → ℝ),
+      (∀ i, 0 < u i) → (∀ j, 0 < v j) →
+      ∀ i j, adafactorApprox (fun a b => u a * v b) i j = u i * v j) ∧
+    (∀ m n : ℕ, 3 ≤ m → 3 ≤ n → m + n < m * n)
+
+theorem gradClip_norm_inner_and_descent {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {B : ℝ} (hB : 0 < B) (g : E) :
+    ‖gradClip B g‖ = min ‖g‖ B ∧
+    ‖gradClip B g‖ ≤ B ∧
+    inner ℝ g (gradClip B g) = min ‖g‖ B * ‖g‖ ∧
+    (g ≠ 0 → 0 < inner ℝ g (gradClip B g)) ∧
+    (∀ (fx fnext η L : ℝ), 0 < L → 0 < η → η ≤ L⁻¹ →
+      fnext ≤ fx - η * inner ℝ g (gradClip B g) + (L * η ^ 2 / 2) * ‖gradClip B g‖ ^ 2 →
+      fnext ≤ fx - (η / 2) * (min ‖g‖ B * ‖g‖))
+
+theorem cosineLR_endpoints_bounds_and_antitone {η_min η_max T : ℝ}
+    (hT : 0 < T) (hη : η_min ≤ η_max) :
+    cosineLR η_min η_max T 0 = η_max ∧
+    cosineLR η_min η_max T (T / 2) = (η_max + η_min) / 2 ∧
+    cosineLR η_min η_max T T = η_min ∧
+    AntitoneOn (cosineLR η_min η_max T) (Set.Icc 0 T) ∧
+    (∀ t ∈ Set.Icc 0 T,
+      η_min ≤ cosineLR η_min η_max T t ∧ cosineLR η_min η_max T t ≤ η_max)
+
+theorem adafactor_clip_cosine_o12_witness :
+    ((let u : Fin 3 → ℝ := fun i => match i with | 0 => 1 | 1 => 2 | 2 => 3
+      let v : Fin 3 → ℝ := fun j => match j with | 0 => 1 | 1 => 1 | 2 => 2
+      (∀ i j, adafactorApprox (fun a b => u a * v b) i j = u i * v j) ∧
+        3 + 3 < 3 * 3) ∧
+     (let I2 : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 1 else 0
+      adafactorApprox I2 0 0 = 1 / 2 ∧ adafactorApprox I2 0 0 ≠ I2 0 0) ∧
+     (100 * 100 = 50 * (100 + 100))) ∧
+    (‖gradClip 1 (1000 : ℝ)‖ = 1 ∧
+      ∀ fx fnext : ℝ,
+        fnext ≤ fx - (1 / 2) * inner ℝ (1000 : ℝ) (gradClip 1 (1000 : ℝ)) +
+          (2 * (1 / 2 : ℝ) ^ 2 / 2) * ‖gradClip 1 (1000 : ℝ)‖ ^ 2 →
+        fnext ≤ fx - 250) ∧
+    (cosineLR (1 / 10) 1 100 50 = 11 / 20)
+
+```
+
+### `O13` — O13 (`O02 × O03 × O04 × O05 × O12` | Deepens `O-1`, `O-2`, `O-3`, `O-4`): — Shampoo Rank-1 Polar Collapse, Linear-Warmup Curvature Stability & Gradient Accumulation vs. Micro-Clipp
+*File*: `TheoryLab/NNSubRiemannian/O13ShampooWarmupAndGradAccum.lean` (522 lines | 4 theorems, 0 lemmas, 5 defs)
+
+```lean
+theorem shampoo_rank1_polar_and_mem {m n : ℕ}
+    (u : Fin m → ℝ) (v : Fin n → ℝ)
+    (hu : 0 < vecNormSq u) (hv : 0 < vecNormSq v) :
+    let G := rankOneMat u v
+    let Gsh := shampooRank1Step u v
+    (G * Gᵀ = vecNormSq v • rankOneMat u u) ∧
+    (Gᵀ * G = vecNormSq u • rankOneMat v v) ∧
+    ((G * Gᵀ).mulVec u = (vecNormSq u * vecNormSq v) • u) ∧
+    ((Gᵀ * G).mulVec v = (vecNormSq u * vecNormSq v) • v) ∧
+    (Gsh = rankOneMat (fun i => u i / vecNorm u) (fun j => v j / vecNorm v)) ∧
+    (∑ i : Fin m, ∑ j : Fin n, Gsh i j ^ 2 = 1) ∧
+    (∀ x : Fin n → ℝ, vecNormSq (Gsh.mulVec x) ≤ vecNormSq x) ∧
+    (∀ c : ℝ, 0 < c → shampooRank1Step (fun i => c * u i) v = Gsh) ∧
+    (∀ m' n' : ℕ, 2 ≤ m' → 2 ≤ n' → m' ^ 2 + n' ^ 2 < (m' * n') ^ 2)
+
+theorem linear_warmup_stability_law {η_max lam0 c : ℝ} {W : ℕ}
+    (hη : 0 < η_max) (hlam : 0 < lam0) (hc : 0 < c) (hW : 1 ≤ W) :
+    (2 / η_max < lam0 → 1 < |1 - η_max * lam0|) ∧
+    ((∀ t : ℕ, ∃ r : ℝ, 1 < r ∧
+        ∀ (lamSeq : ℕ → ℝ) (θ : ℕ → ℝ),
+          (∀ k, 2 / η_max < lamSeq k) →
+          (∀ k, lam0 ≤ lamSeq k) →
+          (∀ k, θ (k + 1) = (1 - η_max * lamSeq k) * θ k) →
+          r ^ t * |θ 0| ≤ |θ t|) ∨ 2 / η_max ≥ lam0) ∧
+    ((∀ t : ℕ, t < W → warmupLR η_max W t * (lam0 / (1 + c * (t : ℝ))) ≤ 2) ↔
+      (η_max * lam0 ≤ 2 * (W : ℝ) ∧ η_max * lam0 ≤ 2 * (1 + c * ((W : ℝ) - 1)))) ∧
+    ((η_max * lam0 ≤ 2 * (W : ℝ) ∧ η_max * lam0 ≤ 2 * (1 + c * ((W : ℝ) - 1))) →
+      ∀ (lamSeq : ℕ → ℝ) (θ : ℕ → ℝ),
+        (∀ t, 0 ≤ lamSeq t ∧ lamSeq t ≤ lam0 / (1 + c * (t : ℝ))) →
+        (∀ t, θ (t + 1) = (1 - warmupLR η_max W t * lamSeq t) * θ t) →
+        ∀ t, |1 - warmupLR η_max W t * lamSeq t| ≤ 1 ∧ |θ (t + 1)| ≤ |θ t|)
+
+theorem grad_accum_exact_vs_microclip {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {K : ℕ} (hK : 0 < K) (g : Fin K → E) {B : ℝ} (hB : 0 < B) :
+    let mean : E := (K : ℝ)⁻¹ • ∑ k : Fin K, g k
+    let macroClip : E := gradClip B mean
+    let microClipMean : E := (K : ℝ)⁻¹ • ∑ k : Fin K, gradClip B (g k)
+    (∑ k : Fin K, (K : ℝ)⁻¹ • g k = mean) ∧
+    (‖macroClip‖ ≤ B) ∧
+    (‖microClipMean‖ ≤ B) ∧
+    ((∀ k : Fin K, ‖g k‖ ≤ B) → macroClip = mean ∧ microClipMean = mean)
+
+theorem shampoo_warmup_accum_o13_witness :
+    (let u : Fin 2 → ℝ := ![3, 4]
+      let v : Fin 2 → ℝ := ![1, 0]
+      let Gsh := shampooRank1Step u v
+      Gsh ⟨0, by norm_num⟩ ⟨0, by norm_num⟩ = 3 / 5 ∧
+      Gsh ⟨1, by norm_num⟩ ⟨0, by norm_num⟩ = 4 / 5 ∧
+      Gsh ⟨0, by norm_num⟩ ⟨1, by norm_num⟩ = 0 ∧
+      ∑ i : Fin 2, ∑ j : Fin 2, Gsh i j ^ 2 = 1 ∧
+      ((1024 * 1024) ^ 2 : ℕ) = 524288 * (1024 ^ 2 + 1024 ^ 2)) ∧
+    (|1 - (1 / 2 : ℝ) * 10| = 4 ∧
+      (∀ (lamSeq : ℕ → ℝ) (θ : ℕ → ℝ),
+        (∀ t, 0 ≤ lamSeq t ∧ lamSeq t ≤ 10 / (1 + (1 / 2 : ℝ) * (t : ℝ))) →
+        (∀ t, θ (t + 1) = (1 - warmupLR (1 / 2) 10 t * lamSeq t) * θ t) →
+        ∀ t, |θ (t + 1)| ≤ |θ t|)) ∧
+    (let g : Fin 2 → ℝ := ![10, -2]
+      let mean : ℝ := (2 : ℝ)⁻¹ * ∑ k : Fin 2, g k
+      let macroClip : ℝ := gradClip 2 mean
+      let microClipMean : ℝ := (2 : ℝ)⁻¹ * ∑ k : Fin 2, gradClip 2 (g k)
+      mean = 4 ∧ macroClip = 2 ∧ microClipMean = 0)
+
+```
+
+### `O14` — O14 (`O01 × O05 × O10 × O11 × D04 × D11` | Deepens `O-1`, `O-2`, `O-3`, `O-4`): — `Polyak–Ruppert` Optimal Variance (`σ² / (λ² T)`), `Adam` Scale Invariance & Armijo Line Search
+*File*: `TheoryLab/NNSubRiemannian/O14PolyakAdamScaleAndArmijo.lean` (321 lines | 4 theorems, 0 lemmas, 3 defs)
+
+```lean
+theorem polyak_ruppert_variance_law {η lam σ : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hσ : 0 < σ) (hstab : η * lam < 1) :
+    let a := 1 - η * lam
+    let vInf := sgdStatVar η lam σ
+    (0 < a ∧ a < 1) ∧
+    (vInf = η * σ ^ 2 / (lam * (2 - η * lam))) ∧
+    (vInf * ((1 + a) / (1 - a)) = σ ^ 2 / lam ^ 2) ∧
+    (∀ T : ℕ, 1 ≤ T → polyakVar T a vInf < σ ^ 2 / (lam ^ 2 * (T : ℝ))) ∧
+    (∀ T : ℕ, 1 ≤ T → (2 - η * lam) / (η * lam) < (T : ℝ) → polyakVar T a vInf < vInf)
+
+theorem adam_scale_invariance_and_damping {mHat vHat : ℝ} (hv : 0 < vHat) :
+    (∀ c : ℝ, 0 < c → adamStep (c * mHat) (c ^ 2 * vHat) 0 = adamStep mHat vHat 0) ∧
+    (|mHat| = Real.sqrt vHat → |adamStep mHat vHat 0| = 1) ∧
+    (∀ {ε : ℝ}, 0 < ε → mHat ≠ 0 →
+      (|adamStep mHat vHat ε| < |adamStep mHat vHat 0|) ∧
+      (∀ c₁ c₂ : ℝ, 0 < c₁ → c₁ < c₂ →
+        |adamStep (c₁ * mHat) (c₁ ^ 2 * vHat) ε| < |adamStep (c₂ * mHat) (c₂ ^ 2 * vHat) ε|) ∧
+      (∀ c : ℝ, 0 < c → c * Real.sqrt vHat = ε →
+        |adamStep (c * mHat) (c ^ 2 * vHat) ε| = |adamStep mHat vHat 0| / 2) ∧
+      Tendsto (fun c : ℝ => |adamStep (c * mHat) (c ^ 2 * vHat) ε|)
+        atTop (𝓝 |adamStep mHat vHat 0|))
+
+theorem armijo_backtracking_termination {L gSq c₁ η₀ ρ fx : ℝ}
+    (hL : 0 < L) (hg : 0 < gSq) (_hc1_0 : 0 < c₁) (hc1_1 : c₁ < 1)
+    (hη₀ : 0 < η₀) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) :
+    (∀ η : ℝ, 0 < η → η ≤ 2 * (1 - c₁) / L →
+      fx - η * gSq + (L * η ^ 2 / 2) * gSq ≤ fx - c₁ * η * gSq) ∧
+    (∃ k : ℕ, η₀ * ρ ^ k ≤ 2 * (1 - c₁) / L) ∧
+    (∀ k : ℕ, η₀ * ρ ^ k ≤ 2 * (1 - c₁) / L →
+      fx - (η₀ * ρ ^ k) * gSq + (L * (η₀ * ρ ^ k) ^ 2 / 2) * gSq ≤
+        fx - c₁ * (η₀ * ρ ^ k) * gSq)
+
+theorem polyak_adam_armijo_o14_witness :
+    (sgdStatVar 1 (1 / 10) 1 = 100 / 19 ∧
+      polyakVar 1000 (1 - 1 * (1 / 10)) (sgdStatVar 1 (1 / 10) 1) < 1 / 10) ∧
+    (adamStep 1 1 0 = 1 ∧ adamStep 1 1 1 = 1 / 2 ∧
+      adamStep (100 * 1) (100 ^ 2 * 1) 1 = 100 / 101) ∧
+    (∀ (fx gSq : ℝ), 0 < gSq →
+      fx - (1 * (1 / 2 : ℝ) ^ 2) * gSq + (4 * (1 * (1 / 2 : ℝ) ^ 2) ^ 2 / 2) * gSq ≤
+        fx - (1 / 2) * (1 * (1 / 2 : ℝ) ^ 2) * gSq)
+
+```
+
+### `O15` — O15 (`O02 × O03 × O05 × O11 × O12 × O14` | Deepens `O-1`, `O-2`, `O-3`, `O-5`): — `SignSGD` `ℓ_∞` Duality, `Heavy-Ball` Critical Damping & Decoupled Weight-Decay Absorbing Ball
+*File*: `TheoryLab/NNSubRiemannian/O15SignSGDCritDampAndWDEnvelope.lean` (267 lines | 4 theorems, 0 lemmas, 4 defs)
+
+```lean
+theorem signsgd_linf_duality {n : ℕ} (g d : Fin n → ℝ) :
+    ((∀ i, |d i| ≤ 1) → ∑ i : Fin n, g i * d i ≤ l1Norm g) ∧
+    ((∀ i, |vecSign (g i)| ≤ 1) ∧ ∑ i : Fin n, g i * vecSign (g i) = l1Norm g) ∧
+    (Real.sqrt (l2NormSq g) ≤ l1Norm g ∧ l1Norm g ≤ Real.sqrt (n : ℝ) * Real.sqrt (l2NormSq g))
+
+theorem heavy_ball_critical_damping {η lam : ℝ} (hpos : 0 < η * lam) (hlt : η * lam < 1) :
+    let rStar := 1 - Real.sqrt (η * lam)
+    let βStar := rStar ^ 2
+    (∀ r : ℝ, hbCharPoly η lam βStar r = (r - rStar) ^ 2) ∧
+    ((1 - η * lam + βStar) ^ 2 - 4 * βStar = 0) ∧
+    (0 < rStar ∧ rStar < 1 - η * lam ∧ 1 - η * lam < 1) ∧
+    (∀ x : ℕ → ℝ, x 0 = 1 → x 1 = 1 →
+      (∀ t : ℕ, x (t + 2) = (1 - η * lam + βStar) * x (t + 1) - βStar * x t) →
+      ∀ t : ℕ, x t = rStar ^ t * (1 + (t : ℝ) * (1 - rStar) / rStar))
+
+theorem decoupled_wd_absorbing_ball {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (w u : ℕ → E) {η lam B : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hstab : η * lam < 1) (hB : 0 ≤ B)
+    (hu : ∀ t, ‖u t‖ ≤ B)
+    (hstep : ∀ t, w (t + 1) = (1 - η * lam) • w t - η • u t) :
+    (∀ t : ℕ, ‖w t‖ ≤ (1 - η * lam) ^ t * ‖w 0‖ + (B / lam) * (1 - (1 - η * lam) ^ t)) ∧
+    (∀ t : ℕ, ‖w t‖ ≤ (1 - η * lam) ^ t * ‖w 0‖ + B / lam) ∧
+    (‖w 0‖ ≤ B / lam → ∀ t : ℕ, ‖w t‖ ≤ B / lam)
+
+theorem signsgd_hb_wd_o15_witness :
+    (let g : Fin 2 → ℝ := ![3, -4];
+      ∑ i : Fin 2, g i * vecSign (g i) = 7 ∧ Real.sqrt (l2NormSq g) = 5 ∧
+      Real.sqrt (l2NormSq g) < l1Norm g) ∧
+    (let rStar := 1 - Real.sqrt (1 / 4 : ℝ);
+      rStar = 1 / 2 ∧ rStar ^ 2 = 1 / 4 ∧ rStar < 1 - (1 / 4 : ℝ) ∧
+      ∀ x : ℕ → ℝ, x 0 = 1 → x 1 = 1 →
+        (∀ t, x (t + 2) = (1 - (1 / 4 : ℝ) + rStar ^ 2) * x (t + 1) - rStar ^ 2 * x t) →
+        x 2 = 3 / 4) ∧
+    (∀ (w u : ℕ → ℝ), (∀ t, |u t| ≤ 1) →
+      (∀ t, w (t + 1) = (1 - (1 / 4 : ℝ) * (1 / 2)) * w t - (1 / 4) * u t) →
+      |w 0| ≤ 2 → ∀ t, |w t| ≤ 2)
+
+```
+
+### `O16` — O16 (`O01 × O06 × O10 × O11 × D09` | Deepens `O-2`, `O-3`, `O-4`, `O-5`): — `LAMB` Layerwise Trust Ratio, `EMA` Bias-Correction Exactness & `NAG` vs. `Heavy-Ball` Critical-Step Pha
+*File*: `TheoryLab/NNSubRiemannian/O16LambEmaAndNagPhase.lean` (456 lines | 5 theorems, 0 lemmas, 5 defs)
+
+```lean
+theorem lamb_trust_ratio_scaling {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {w u : E} {η : ℝ} (hη : 0 ≤ η) (hw : w ≠ 0) (hu : u ≠ 0) :
+    0 < lambTrustRatio w u ∧
+    ‖lambStep η w u‖ = η * ‖w‖ ∧
+    ‖lambStep η w u‖ / ‖w‖ = η ∧
+    (∀ c : ℝ, 0 < c → lambStep η w (c • u) = lambStep η w u) ∧
+    (∀ M : ℝ, 0 < M →
+      0 < lambCappedTrust M w u ∧
+      lambCappedTrust M w u ≤ M ∧
+      ‖lambCappedStep η M w u‖ = η * min ‖w‖ (M * ‖u‖) ∧
+      ‖lambCappedStep η M w u‖ ≤ η * ‖w‖ ∧
+      ‖lambCappedStep η M w u‖ ≤ η * M * ‖u‖ ∧
+      ‖lambCappedStep η M w u‖ / ‖w‖ ≤ η ∧
+      (‖lambCappedStep η M w u‖ / ‖w‖ = η ↔ η = 0 ∨ ‖w‖ ≤ M * ‖u‖))
+
+theorem lamb_wd_orthogonal_norm_sq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {w u : E} {η lam : ℝ} (hη : 0 ≤ η) (hw : w ≠ 0) (hu : u ≠ 0) (horth : inner ℝ w u = 0) :
+    ‖(1 - η * lam) • w - lambStep η w u‖ ^ 2 = ((1 - η * lam) ^ 2 + η ^ 2) * ‖w‖ ^ 2
+
+theorem ema_bias_correction_and_variance {β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β < 1) :
+    (∀ t : ℕ, ∀ g : ℝ, emaIter β 0 (fun _ => g) t = (1 - β ^ t) * g) ∧
+    (∀ t : ℕ, 1 ≤ t → ∀ g : ℝ, emaIter β 0 (fun _ => g) t / (1 - β ^ t) = g) ∧
+    (∀ t : ℕ, 1 ≤ t → emaVarFactorFinite β t / (1 - β ^ t) ^ 2 = emaBiasCorrVarFactor β t) ∧
+    (∀ {S : Type*} [Fintype S] (p : S → ℝ) (ξ : ℕ → S → ℝ) {σsq : ℝ},
+      (∀ k, ensVar p (ξ k) = σsq) →
+      (∀ i j, i ≠ j → ∑ ω : S, p ω * (ξ i ω * ξ j ω) = 0) →
+      ∀ t : ℕ, 1 ≤ t →
+        ensVar p (fun ω => emaIter β 0 (fun k => ξ k ω) t / (1 - β ^ t)) =
+          emaBiasCorrVarFactor β t * σsq) ∧
+    (emaBiasCorrVarFactor β 1 = 1) ∧
+    (∀ t : ℕ, 1 ≤ t →
+      emaVarFactor β ≤ emaBiasCorrVarFactor β t ∧
+      emaBiasCorrVarFactor β t ≤ 1 ∧
+      (0 < β → emaVarFactor β < emaBiasCorrVarFactor β t) ∧
+      (0 < β → 2 ≤ t → emaBiasCorrVarFactor β t < 1)) ∧
+    (0 < β → ∀ t : ℕ, 1 ≤ t → emaBiasCorrVarFactor β (t + 1) < emaBiasCorrVarFactor β t) ∧
+    Tendsto (fun t : ℕ => emaBiasCorrVarFactor β t) atTop (nhds (emaVarFactor β))
+
+theorem nag_vs_heavyball_critical_step {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) :
+    (∀ z : ℝ, nagCharPoly β 1 z = z ^ 2) ∧
+    (((1 - (1 : ℝ)) * (1 + β)) ^ 2 - 4 * (β * (1 - 1)) = 0) ∧
+    (∀ z : ℂ, z ^ 2 - (((1 - (1 : ℝ)) * (1 + β) : ℝ) : ℂ) * z + ((β * (1 - 1) : ℝ) : ℂ) = 0 →
+      z = 0) ∧
+    (∀ x : ℕ → ℝ,
+      (∀ t : ℕ, x (t + 2) = (1 - 1) * (1 + β) * x (t + 1) - β * (1 - 1) * x t) →
+      ∀ t : ℕ, x (t + 2) = 0) ∧
+    (β ^ 2 - 4 * β = β * (β - 4) ∧ β ^ 2 - 4 * β < 0) ∧
+    (∀ μ : ℂ, hbCharPoly β 1 μ = 0 → μ.im ≠ 0 ∧ ‖μ‖ = Real.sqrt β) ∧
+    (0 < Real.sqrt β ∧ Real.sqrt β < 1) ∧
+    (∀ x : ℕ → ℝ, x 0 = 1 → x 1 = 0 →
+      (∀ t : ℕ, x (t + 2) = (1 + β - 1) * x (t + 1) - β * x t) →
+      x 2 = -β ∧ x 2 ≠ 0) ∧
+    (∀ s : ℝ,
+      ((1 - s) * (1 + β)) ^ 2 - 4 * (β * (1 - s)) = (1 - s) * ((1 - s) * (1 + β) ^ 2 - 4 * β) ∧
+      (1 < s → 0 < ((1 - s) * (1 + β)) ^ 2 - 4 * (β * (1 - s))))
+
+theorem lamb_ema_nag_o16_witness :
+    (let w : EuclideanSpace ℝ (Fin 2) := WithLp.equiv 2 (Fin 2 → ℝ) |>.symm ![3, 4]
+     let u : EuclideanSpace ℝ (Fin 2) := WithLp.equiv 2 (Fin 2 → ℝ) |>.symm ![6, -8]
+     lambTrustRatio w u = 1 / 2 ∧
+     ‖lambStep (1 / 10) w u‖ / ‖w‖ = 1 / 10 ∧
+     lambStep (1 / 10) w ((7 : ℝ) • u) = lambStep (1 / 10) w u ∧
+     ‖lambCappedStep (1 / 10) (1 / 4) w u‖ = 1 / 4 ∧
+     ‖lambCappedStep (1 / 10) (1 / 4) w u‖ / ‖w‖ = 1 / 20) ∧
+    (1 / (1 - (9 / 10 : ℝ) ^ 1) = 10 ∧
+     emaBiasCorrVarFactor (9 / 10) 1 = 1 ∧
+     1 / (1 - (9 / 10 : ℝ) ^ 10) = (10 : ℝ) ^ 10 / 6513215599 ∧
+     emaBiasCorrVarFactor (9 / 10) 10 =
+       ((10 : ℝ) ^ 10 + 9 ^ 10) / (19 * ((10 : ℝ) ^ 10 - 9 ^ 10)) ∧
+     (1 / 19 : ℝ) < emaBiasCorrVarFactor (9 / 10) 10 ∧
+     emaBiasCorrVarFactor (9 / 10) 10 < 1) ∧
+    ((9 / 10 : ℝ) ^ 2 - 4 * (9 / 10) = -279 / 100 ∧
+     (∀ μ : ℂ, hbCharPoly (9 / 10) 1 μ = 0 → μ.im ≠ 0 ∧ ‖μ‖ = Real.sqrt (9 / 10)) ∧
+     (∀ x : ℕ → ℝ, x 0 = 1 → x 1 = 0 →
+       (∀ t : ℕ, x (t + 2) = (1 + (9 / 10) - 1) * x (t + 1) - (9 / 10) * x t) →
+       x 2 = -(9 / 10)) ∧
+     (∀ x : ℕ → ℝ,
+       (∀ t : ℕ, x (t + 2) = (1 - 1) * (1 + (9 / 10)) * x (t + 1) - (9 / 10) * (1 - 1) * x t) →
+       x 2 = 0))
+
+```
+
+### `O17` — O17 (`O01 × O03 × O08 × O10 × O14 × O15 × O16` | Deepens `O-1`, `O-2`, `O-3`, `O-4`): — Hilbert-Space `L`-Smooth Descent & `O(1/T)` Stationarity, `Polyak` Step Size Contraction & `
+*File*: `TheoryLab/NNSubRiemannian/O17SmoothPolyakAndAdamEnv.lean` (322 lines | 4 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem hilbert_lsmooth_descent_and_stationarity {L : ℝ} (hL : 0 < L) :
+    (∀ η : ℝ, η * (1 - L * η / 2) ≤ 1 / (2 * L) ∧
+      (η * (1 - L * η / 2) = 1 / (2 * L) ↔ η = 1 / L) ∧
+      (0 < η * (1 - L * η / 2) ↔ 0 < η ∧ η < 2 / L)) ∧
+    ((2 / L) * (1 - L * (2 / L) / 2) = 0) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (f : E → ℝ) (x g : E) (η : ℝ),
+      f (x - η • g) ≤ f x - η * ‖g‖ ^ 2 + (L / 2) * ‖η • g‖ ^ 2 →
+      f (x - η • g) ≤ f x - η * (1 - L * η / 2) * ‖g‖ ^ 2) ∧
+    (∀ (fVal gNormSq : ℕ → ℝ) (fStar η : ℝ) (T : ℕ),
+      1 ≤ T → 0 < η → η < 2 / L →
+      (∀ t : ℕ, fStar ≤ fVal t) →
+      (∀ t : ℕ, fVal (t + 1) ≤ fVal t - η * (1 - L * η / 2) * gNormSq t) →
+      (∑ t ∈ Finset.range T, gNormSq t ≤ 2 * (fVal 0 - fStar) / (η * (2 - L * η))) ∧
+      (∃ t ∈ Finset.range T,
+        gNormSq t ≤ 2 * (fVal 0 - fStar) / ((T : ℝ) * η * (2 - L * η))))
+
+theorem hilbert_polyak_step_contraction {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
+    (∀ (x xStar g : E) (fx fStar : ℝ),
+      g ≠ 0 → fStar ≤ fx → fx - fStar ≤ inner ℝ g (x - xStar) →
+      let η := (fx - fStar) / ‖g‖ ^ 2
+      ‖(x - η • g) - xStar‖ ^ 2 ≤ ‖x - xStar‖ ^ 2 - (fx - fStar) ^ 2 / ‖g‖ ^ 2) ∧
+    (∀ (x : ℕ → E) (xStar : E) {ρ : ℝ}, 0 ≤ ρ → ρ ≤ 1 →
+      (∀ t : ℕ, ‖x (t + 1) - xStar‖ ^ 2 ≤ (1 - ρ) * ‖x t - xStar‖ ^ 2) →
+      ∀ T : ℕ, ‖x T - xStar‖ ^ 2 ≤ (1 - ρ) ^ T * ‖x 0 - xStar‖ ^ 2)
+
+theorem adam_ema_linf_envelope (g : ℕ → ℝ) {G β₁ β₂ ε : ℝ}
+    (hG : 0 ≤ G) (hg : ∀ k, |g k| ≤ G)
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1)
+    (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1)
+    (hε : 0 < ε) {t : ℕ} (ht : 1 ≤ t) :
+    let m := emaIter β₁ 0 g t
+    let v := emaIter β₂ 0 (fun k => (g k) ^ 2) t
+    let mHat := m / (1 - β₁ ^ t)
+    let vHat := v / (1 - β₂ ^ t)
+    |m| ≤ (1 - β₁ ^ t) * G ∧
+    |mHat| ≤ G ∧
+    0 ≤ v ∧ v ≤ (1 - β₂ ^ t) * G ^ 2 ∧
+    0 ≤ vHat ∧ vHat ≤ G ^ 2 ∧
+    |mHat| / (Real.sqrt vHat + ε) ≤ G / ε
+
+theorem smooth_polyak_adam_o17_witness :
+    ((1 / 4 : ℝ) * (1 - 4 * (1 / 4) / 2) = 1 / 8 ∧
+     (1 / 2 : ℝ) * (1 - 4 * (1 / 2) / 2) = 0 ∧
+     ∀ (fVal gNormSq : ℕ → ℝ) (fStar : ℝ),
+       (∀ t, fStar ≤ fVal t) →
+       (∀ t, fVal (t + 1) ≤ fVal t - (1 / 4) * (1 - 4 * (1 / 4) / 2) * gNormSq t) →
+       ∃ t ∈ Finset.range 10, gNormSq t ≤ (4 / 5) * (fVal 0 - fStar)) ∧
+    (let x₀ : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![3, 4]
+     let g₀ : EuclideanSpace ℝ (Fin 2) := (4 : ℝ) • x₀
+     let f₀ : ℝ := 2 * ‖x₀‖ ^ 2
+     let η₀ : ℝ := f₀ / ‖g₀‖ ^ 2
+     f₀ = 50 ∧ η₀ = 1 / 8 ∧
+     ‖x₀ - η₀ • g₀‖ ^ 2 = 25 / 4 ∧
+     ‖x₀ - η₀ • g₀‖ ^ 2 ≤ ‖x₀‖ ^ 2 - f₀ ^ 2 / ‖g₀‖ ^ 2) ∧
+    (∀ g : ℕ → ℝ, (∀ k, |g k| ≤ 5) →
+      let mHat := emaIter (9 / 10) 0 g 10 / (1 - (9 / 10 : ℝ) ^ 10)
+      let vHat := emaIter (99 / 100) 0 (fun k => (g k) ^ 2) 10 / (1 - (99 / 100 : ℝ) ^ 10)
+      vHat ≤ 25 ∧ |mHat| / (Real.sqrt vHat + 1 / 2) ≤ 10)
+
+```
+
+### `O18` — O18 (`O01 × O04 × O05 × O12 × O15 × O16 × O17` | Deepens `O-1`, `O-2`, `O-3`, `O-5`): — Hilbert `Gradient Clipping` Projection Optimality, `AdaGrad` Telescoping Bound & `Newton–Sch
+*File*: `TheoryLab/NNSubRiemannian/O18ClipAdaGradAndNS3.lean` (258 lines | 4 theorems, 0 lemmas, 3 defs)
+
+```lean
+theorem hilbert_grad_clip_projection {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {C : ℝ} (hC : 0 < C) (g : E) :
+    (‖gradClip C g‖ ≤ C ∧ (‖gradClip C g‖ = C ↔ C ≤ ‖g‖)) ∧
+    (∀ v : E, ‖v‖ ≤ C → inner ℝ (g - gradClip C g) (v - gradClip C g) ≤ 0) ∧
+    (∀ v : E, ‖v‖ ≤ C → ‖g - gradClip C g‖ ≤ ‖g - v‖ ∧
+      (C < ‖g‖ → v ≠ gradClip C g → ‖g - gradClip C g‖ < ‖g - v‖)) ∧
+    (inner ℝ g (gradClip C g) = min ‖g‖ C * ‖g‖)
+
+theorem adagrad_telescoping_bound (g : ℕ → ℝ) {ε : ℝ}
+    (hg : ∀ k, 0 ≤ g k) (hε : 0 < ε) :
+    (∀ t : ℕ, g t / Real.sqrt (ε + cumEnergy g (t + 1)) ≤
+      2 * (Real.sqrt (ε + cumEnergy g (t + 1)) - Real.sqrt (ε + cumEnergy g t))) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T, g t / Real.sqrt (ε + cumEnergy g (t + 1)) ≤
+      2 * (Real.sqrt (ε + cumEnergy g T) - Real.sqrt ε)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T, g t / Real.sqrt (ε + cumEnergy g (t + 1)) ≤
+      2 * Real.sqrt (cumEnergy g T))
+
+theorem newton_schulz_ns3_quadratic :
+    (∀ x : ℝ, 1 - ns3Step x = (1 - x) ^ 2 * (2 + x) / 2) ∧
+    (ns3Step 1 = 1) ∧
+    (∀ x : ℝ, 0 ≤ x → x ≤ 1 →
+      x ≤ ns3Step x ∧ ns3Step x ≤ 1 ∧
+      0 ≤ 1 - ns3Step x ∧ 1 - ns3Step x ≤ (3 / 2) * (1 - x) ^ 2)
+
+theorem clip_adagrad_ns3_o18_witness :
+    (let g : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![6, 8]
+     let v : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![0, 5]
+     gradClip 5 g = (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![3, 4] ∧
+     ‖g - gradClip 5 g‖ < ‖g - v‖) ∧
+    (∑ t ∈ Finset.range 4, (1 : ℝ) / Real.sqrt (1 + cumEnergy (fun _ => (1 : ℝ)) (t + 1)) ≤
+       2 * (Real.sqrt 5 - 1) ∧
+     ∑ t ∈ Finset.range 4, (1 : ℝ) / Real.sqrt (1 + cumEnergy (fun _ => (1 : ℝ)) (t + 1)) ≤ 4) ∧
+    (ns3Step (1 / 2) = 11 / 16 ∧
+     1 - ns3Step (1 / 2) = 5 / 16 ∧
+     1 - ns3Step (1 / 2) ≤ (3 / 2) * (1 - (1 / 2 : ℝ)) ^ 2)
+
+```
+
+### `O19` — O19 (`O01 × O04 × O15 × O16 × O17 × O18 × D16` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5`): — Hilbert Firm Non-Expansive Projected Subgradient `O(1/√T)` Regret, `NS-3` Multi-Step 
+*File*: `TheoryLab/NNSubRiemannian/O19ProjSubgradNS3IterAndCond.lean` (372 lines | 5 theorems, 0 lemmas, 3 defs)
+
+```lean
+theorem hilbert_grad_clip_firm_nonexp {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {C : ℝ} (hC : 0 < C) (x y : E) :
+    ‖gradClip C x - gradClip C y‖ ^ 2 +
+        ‖(x - gradClip C x) - (y - gradClip C y)‖ ^ 2 ≤ ‖x - y‖ ^ 2 ∧
+    ‖gradClip C x - gradClip C y‖ ≤ ‖x - y‖
+
+theorem hilbert_proj_subgrad_regret {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {C : ℝ} (hC : 0 < C) (x g : ℕ → E) (xStar : E) (hxStar : ‖xStar‖ ≤ C) :
+    (∀ {η : ℝ}, 0 < η → ∀ T : ℕ,
+      (∀ t < T, x (t + 1) = gradClip C (x t - η • g t)) →
+      ∑ t ∈ Finset.range T, inner ℝ (g t) (x t - xStar) ≤
+        ‖x 0 - xStar‖ ^ 2 / (2 * η) + (η / 2) * ∑ t ∈ Finset.range T, ‖g t‖ ^ 2) ∧
+    (∀ {D G : ℝ} {T : ℕ}, 0 < D → 0 < G → 1 ≤ T →
+      let η := D / (G * Real.sqrt T)
+      ‖x 0 - xStar‖ ≤ D →
+      (∀ t < T, ‖g t‖ ≤ G) →
+      (∀ t < T, x (t + 1) = gradClip C (x t - η • g t)) →
+      (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, inner ℝ (g t) (x t - xStar) ≤
+        D * G / Real.sqrt T)
+
+theorem ns3_multistep_quadratic_rate :
+    (∀ x : ℝ, 0 ≤ x → x ≤ 1 → ∀ T : ℕ,
+      x ≤ ns3Iter x T ∧ ns3Iter x T ≤ 1 ∧
+      0 ≤ 1 - ns3Iter x T ∧
+      1 - ns3Iter x T ≤ (2 / 3) * ((3 / 2) * (1 - x)) ^ (2 ^ T)) ∧
+    (∀ x : ℝ, 1 / 3 < x → x ≤ 1 →
+      0 ≤ (3 / 2) * (1 - x) ∧ (3 / 2) * (1 - x) < 1)
+
+theorem gd_vs_hb_cond_separation {κ : ℝ} (hκ : 1 < κ) :
+    (0 < hbCondRate κ ∧ hbCondRate κ < gdCondRate κ ∧ gdCondRate κ < 1) ∧
+    ((1 - hbCondRate κ) / (1 - gdCondRate κ) = (κ + 1) / (Real.sqrt κ + 1) ∧
+      Real.sqrt κ / 2 < (κ + 1) / (Real.sqrt κ + 1)) ∧
+    (∀ T : ℕ,
+      hbCondRate κ ^ T ≤ Real.exp (-2 * (T : ℝ) / (Real.sqrt κ + 1)) ∧
+      gdCondRate κ ^ T ≤ Real.exp (-2 * (T : ℝ) / (κ + 1)))
+
+theorem psgd_ns3_cond_o19_witness :
+    (let x : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![6, 8]
+     let y : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![0, 10]
+     ‖gradClip 5 x - gradClip 5 y‖ ^ 2 = 10 ∧
+     ‖(x - gradClip 5 x) - (y - gradClip 5 y)‖ ^ 2 = 10 ∧
+     ‖x - y‖ ^ 2 = 40 ∧
+     ‖gradClip 5 x - gradClip 5 y‖ ^ 2 + ‖(x - gradClip 5 x) - (y - gradClip 5 y)‖ ^ 2 ≤
+       ‖x - y‖ ^ 2) ∧
+    (ns3Iter (1 / 2) 1 = 11 / 16 ∧
+     1 - ns3Iter (1 / 2) 3 ≤ 2187 / 32768 ∧
+     (2187 / 32768 : ℝ) < 1 / 14) ∧
+    (hbCondRate 100 = 9 / 11 ∧ gdCondRate 100 = 99 / 101 ∧
+     (1 - hbCondRate 100) / (1 - gdCondRate 100) = 101 / 11 ∧
+     (9 : ℝ) < (1 - hbCondRate 100) / (1 - gdCondRate 100))
+
+```
+
+### `O20` — O20 (`O01 × O02 × O15 × O17 × O18 × O19 × D15 × D16` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5`): — Hilbert Co-Coercive `(μ, L)`-GD Contraction (Grounding `O19.gdCondRate`), Proje
+*File*: `TheoryLab/NNSubRiemannian/O20CoCoerciveFWAndKLProx.lean` (412 lines | 4 theorems, 0 lemmas, 2 defs)
+
+```lean
+theorem hilbert_sc_smooth_gd_contraction {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {μ L : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L) (g : E → E) (xStar : E) (hgStar : g xStar = 0)
+    (hcoco : ∀ x : E,
+      (μ * L / (μ + L)) * ‖x - xStar‖ ^ 2 + (1 / (μ + L)) * ‖g x - g xStar‖ ^ 2 ≤
+        inner ℝ (g x - g xStar) (x - xStar)) :
+    (∀ (η : ℝ) (x : E), 0 < η → η ≤ 2 / (L + μ) →
+      ‖(x - η • g x) - xStar‖ ^ 2 ≤ (1 - 2 * η * μ * L / (μ + L)) * ‖x - xStar‖ ^ 2) ∧
+    (∀ x : E,
+      let ηStar := 2 / (L + μ)
+      ‖(x - ηStar • g x) - xStar‖ ≤ gdCondRate (L / μ) * ‖x - xStar‖) ∧
+    (∀ (x : ℕ → E) (T : ℕ),
+      (∀ t < T, x (t + 1) = x t - (2 / (L + μ)) • g (x t)) →
+      ‖x T - xStar‖ ≤ gdCondRate (L / μ) ^ T * ‖x 0 - xStar‖)
+
+theorem hilbert_frank_wolfe_rate {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (f : E → ℝ) (g : E → E) (x s : ℕ → E) (xStar : E) {L D : ℝ} (hL : 0 < L) (hD : 0 ≤ D)
+    (T : ℕ)
+    (hsmooth : ∀ u v : E, f v ≤ f u + inner ℝ (g u) (v - u) + (L / 2) * ‖v - u‖ ^ 2)
+    (hconv : ∀ u : E, f u + inner ℝ (g u) (xStar - u) ≤ f xStar)
+    (hstep : ∀ t < T,
+      let γ := (2 : ℝ) / ((t : ℝ) + 2)
+      x (t + 1) = (1 - γ) • x t + γ • s t)
+    (hdiam : ∀ t < T, ‖s t - x t‖ ≤ D)
+    (hlmo : ∀ t < T, inner ℝ (g (x t)) (s t - x t) ≤ inner ℝ (g (x t)) (xStar - x t)) :
+    (∀ t : ℕ, 1 ≤ t → t ≤ T →
+      f (x t) - f xStar ≤ 2 * L * D ^ 2 / ((t : ℝ) + 2)) ∧
+    (1 ≤ T → f (x T) - f xStar ≤ 2 * L * D ^ 2 / ((T : ℝ) + 2))
+
+theorem kl_prox_exact_softmax {K : ℕ} (hK : 1 ≤ K) (q g : Fin K → ℝ) (η : ℝ)
+    (hq : ∀ i, 0 < q i) (hsq : ∑ i : Fin K, q i = 1) :
+    let pStar := klProxDist q g η
+    (0 < klProxZ q g η ∧ (∀ i, 0 < pStar i) ∧ ∑ i : Fin K, pStar i = 1) ∧
+    (∀ p : Fin K → ℝ, (∀ i, 0 < p i) → ∑ i : Fin K, p i = 1 →
+      ((η * ∑ i : Fin K, p i * g i + klDiv p q) -
+        (η * ∑ i : Fin K, pStar i * g i + klDiv pStar q) = klDiv p pStar) ∧
+      0 ≤ klDiv p pStar ∧
+      (klDiv p pStar = 0 ↔ p = pStar))
+
+theorem coco_fw_klprox_o20_witness :
+    (gdCondRate 3 = 1 / 2 ∧
+     let g : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+       fun v => (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![v 0, 3 * v 1]
+     let x₀ : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1, 1]
+     let x₁ : EuclideanSpace ℝ (Fin 2) := x₀ - ((2 : ℝ) / (3 + 1)) • g x₀
+     ‖x₁‖ ≤ gdCondRate (3 / 1) * ‖x₀‖ ∧
+     ‖x₁‖ ^ 2 = (1 / 4 : ℝ) * ‖x₀‖ ^ 2) ∧
+    (2 * (2 : ℝ) * 1 ^ 2 / ((8 : ℝ) + 2) = 2 / 5 ∧
+     let f : ℝ → ℝ := fun u => u ^ 2
+     let g : ℝ → ℝ := fun u => 2 * u
+     let x : ℕ → ℝ := fun t => if t = 0 then 1 else -1 / 2
+     let s : ℕ → ℝ := fun _ => -1 / 2
+     f (x 1) = 1 / 4 ∧ f (x 1) - f 0 ≤ 2 * 2 * (3 / 2 : ℝ) ^ 2 / ((1 : ℝ) + 2) ∧
+     ‖s 0 - x 0‖ ≤ 3 / 2 ∧ inner ℝ (g (x 0)) (s 0 - x 0) ≤ inner ℝ (g (x 0)) (0 - x 0)) ∧
+    (let q : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     let g : Fin 2 → ℝ := ![0, 1]
+     klProxZ q g (Real.log 2) = 3 / 4 ∧
+     klProxDist q g (Real.log 2) 0 = 2 / 3 ∧
+     klProxDist q g (Real.log 2) 1 = 1 / 3)
+
+```
+
+### `O21` — O21 (`O01 × O02 × O04 × O15 × O17 × O18 × O19 × O20 × A20` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5`): — Hilbert `Proximal-Point` Firm Non-Expansiveness & Unconditional Contracti
+*File*: `TheoryLab/NNSubRiemannian/O21ProxComplexityAndRoPEGauge.lean` (233 lines | 4 theorems, 0 lemmas, 1 defs)
+
+```lean
+theorem hilbert_proximal_firm_nonexp {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (T : E → E) {η : ℝ} (hη : 0 < η) {u v x y : E}
+    (hu : u + η • T u = x) (hv : v + η • T v = y) :
+    (0 ≤ inner ℝ (T u - T v) (u - v) →
+      ‖u - v‖ ^ 2 + ‖(x - u) - (y - v)‖ ^ 2 ≤ ‖x - y‖ ^ 2 ∧
+      ‖u - v‖ ≤ ‖x - y‖) ∧
+    (∀ {μ : ℝ}, 0 < μ → μ * ‖u - v‖ ^ 2 ≤ inner ℝ (T u - T v) (u - v) →
+      ‖u - v‖ ≤ (1 / (1 + η * μ)) * ‖x - y‖)
+
+theorem iter_complexity_sqrt_kappa_law {κ ε : ℝ} (hκ : 1 < κ) (hε0 : 0 < ε) (hε1 : ε < 1) :
+    (∀ T : ℕ, ((κ + 1) / 2) * Real.log (1 / ε) ≤ (T : ℝ) → gdCondRate κ ^ T ≤ ε) ∧
+    (∀ T : ℕ, ((Real.sqrt κ + 1) / 2) * Real.log (1 / ε) ≤ (T : ℝ) → hbCondRate κ ^ T ≤ ε) ∧
+    ((((κ + 1) / 2) * Real.log (1 / ε)) / (((Real.sqrt κ + 1) / 2) * Real.log (1 / ε)) =
+        (κ + 1) / (Real.sqrt κ + 1) ∧
+      Real.sqrt κ / 2 < (κ + 1) / (Real.sqrt κ + 1))
+
+theorem rope_gd_equivariance {F : ℕ} (ω : Fin F → ℝ) (p η : ℝ) (q g : Fin F → ℝ × ℝ) :
+    ropeApply ω p (ropeGDStep η q g) = ropeGDStep η (ropeApply ω p q) (ropeApply ω p g) ∧
+    ropeSqNorm (ropeApply ω p g) = ropeSqNorm g ∧
+    ropeSqNorm (ropeApply ω p (ropeGDStep η q g)) = ropeSqNorm (ropeGDStep η q g)
+
+theorem prox_complexity_rope_o21_witness :
+    (let x : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![3, 6]
+     let u : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1, 2]
+     ‖u‖ ≤ (1 / (1 + (1 : ℝ) * 2)) * ‖x‖ ∧ ‖u‖ ^ 2 = (1 / 9 : ℝ) * ‖x‖ ^ 2) ∧
+    (((100 + 1 : ℝ) / 2) * Real.log (1 / Real.exp (-2)) = 101 ∧
+     ((Real.sqrt 100 + 1) / 2) * Real.log (1 / Real.exp (-2)) = 11 ∧
+     gdCondRate 100 ^ 101 ≤ Real.exp (-2) ∧
+     hbCondRate 100 ^ 11 ≤ Real.exp (-2)) ∧
+    (let ω : Fin 2 → ℝ := ![1, 2]
+     let q : Fin 2 → ℝ × ℝ := ![(1, 2), (3, 4)]
+     let g : Fin 2 → ℝ × ℝ := ![(2, -1), (0, 5)]
+     ropeApply ω 3 (ropeGDStep (1 / 4) q g) =
+       ropeGDStep (1 / 4) (ropeApply ω 3 q) (ropeApply ω 3 g) ∧
+     ropeSqNorm (ropeApply ω 3 g) = 30)
+
+```
+
+### `O22` — O22 (`O01 × O02 × O15 × O17 × O18 × O19 × O20 × O21 × A21` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5`): — Hilbert `Mann–Krasnoselskii` Over-Relaxed (`λ ∈ (0, 2)`) Fejér Monotonici
+*File*: `TheoryLab/NNSubRiemannian/O22MannOverRelaxAndKLSoup.lean` (257 lines | 4 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem hilbert_mann_fejer_monotone {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (P : E → E) (x : ℕ → E) (xStar : E) {lam : ℝ} (hlam0 : 0 < lam) (hlam2 : lam < 2) (T : ℕ)
+    (hfirm : ∀ u : E, ‖P u - xStar‖ ^ 2 + ‖u - P u‖ ^ 2 ≤ ‖u - xStar‖ ^ 2)
+    (hstep : ∀ t < T, x (t + 1) = (1 - lam) • x t + lam • P (x t)) :
+    (∀ t < T, ‖x (t + 1) - xStar‖ ^ 2 ≤
+      ‖x t - xStar‖ ^ 2 - ((2 - lam) / lam) * ‖x (t + 1) - x t‖ ^ 2) ∧
+    (∑ t ∈ Finset.range T, ‖x (t + 1) - x t‖ ^ 2 ≤
+      (lam / (2 - lam)) * ‖x 0 - xStar‖ ^ 2) ∧
+    (1 ≤ T → ∃ t < T, ‖x (t + 1) - x t‖ ^ 2 ≤
+      (lam / ((2 - lam) * (T : ℝ))) * ‖x 0 - xStar‖ ^ 2)
+
+theorem gradclip_overrelaxed_fejer {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {C lam : ℝ} (hC : 0 < C) (hlam0 : 0 < lam) (hlam2 : lam < 2)
+    (x : ℕ → E) (xStar : E) (hxStar : ‖xStar‖ ≤ C) (T : ℕ)
+    (hstep : ∀ t < T, x (t + 1) = (1 - lam) • x t + lam • gradClip C (x t)) :
+    (∀ t < T, ‖x (t + 1) - xStar‖ ^ 2 ≤
+      ‖x t - xStar‖ ^ 2 - ((2 - lam) / lam) * ‖x (t + 1) - x t‖ ^ 2) ∧
+    (∑ t ∈ Finset.range T, ‖x (t + 1) - x t‖ ^ 2 ≤
+      (lam / (2 - lam)) * ‖x 0 - xStar‖ ^ 2) ∧
+    (1 ≤ T → ∃ t < T, ‖x (t + 1) - x t‖ ^ 2 ≤
+      (lam / ((2 - lam) * (T : ℝ))) * ‖x 0 - xStar‖ ^ 2)
+
+theorem lora_soup_optimal_kl_merge {M m r n : ℕ} (hM : 1 ≤ M)
+    (q ℓ : Fin M → ℝ) (η : ℝ) (hq : ∀ s, 0 < q s) (hsq : ∑ s : Fin M, q s = 1)
+    (B : Fin M → Fin m → Fin r → ℝ) (A : Fin M → Fin r → Fin n → ℝ) (x : Fin n → ℝ) :
+    let wStar := klProxDist q ℓ η
+    (∀ w : Fin M → ℝ, (∀ s, 0 < w s) → ∑ s : Fin M, w s = 1 →
+      ((η * ∑ s : Fin M, w s * ℓ s + klDiv w q) -
+        (η * ∑ s : Fin M, wStar s * ℓ s + klDiv wStar q) = klDiv w wStar) ∧
+      0 ≤ klDiv w wStar ∧ (klDiv w wStar = 0 ↔ w = wStar)) ∧
+    (∑ s : Fin M, wStar s * ∑ i : Fin m, loraAct (B s) (A s) x i ^ 2 =
+      (∑ i : Fin m, loraSoupAct wStar B A x i ^ 2) +
+        ∑ s : Fin M, wStar s * ∑ i : Fin m,
+          (loraAct (B s) (A s) x i - loraSoupAct wStar B A x i) ^ 2) ∧
+    (∑ i : Fin m, loraSoupAct wStar B A x i ^ 2 ≤
+      (∑ s : Fin M, wStar s *
+          (∑ i : Fin m, ∑ k : Fin r, B s i k ^ 2) *
+          (∑ k : Fin r, ∑ j : Fin n, A s k j ^ 2)) *
+        (∑ j : Fin n, x j ^ 2))
+
+theorem mann_mirrormerge_o22_witness :
+    (let x₀ : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![6, 8]
+     let x₁ : EuclideanSpace ℝ (Fin 2) := (1 - (3 / 2 : ℝ)) • x₀ + (3 / 2 : ℝ) • gradClip 5 x₀
+     ‖x₁‖ ^ 2 = 25 / 4 ∧ ‖x₀‖ ^ 2 = 100 ∧ ‖x₁ - x₀‖ ^ 2 = 225 / 4 ∧
+     ‖x₁‖ ^ 2 ≤ ‖x₀‖ ^ 2 - ((2 - (3 / 2 : ℝ)) / (3 / 2 : ℝ)) * ‖x₁ - x₀‖ ^ 2) ∧
+    (let q : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     let ℓ : Fin 2 → ℝ := ![0, 1]
+     klProxDist q ℓ (Real.log 2) 0 = 2 / 3 ∧
+     klProxDist q ℓ (Real.log 2) 1 = 1 / 3) ∧
+    ((3 / 2 : ℝ) / ((2 - 3 / 2) * 12) = 1 / 4)
+
+```
+
+### `O23` — O23 (`O01 × O02 × O15 × O17 × O18 × O19 × O20 × O21 × O22 × A22 × M22` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5`): — Temperature-Scaled `Boltzmann–KL` Mirror Step, `gradClip ∘ ce
+*File*: `TheoryLab/NNSubRiemannian/O23BoltzmannMirrorClipCenterAndLSEStab.lean` (270 lines | 4 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem boltzmann_kl_prox_and_shift_invariance {K : ℕ} (hK : 1 ≤ K) (z : Fin K → ℝ)
+    {β : ℝ} (hβ : 0 < β) :
+    let q : Fin K → ℝ := fun _ => 1 / (K : ℝ)
+    let bz : Fin K → ℝ := fun i => β * z i
+    klProxDist q (fun i => -z i) β = smaxVec bz ∧
+    (∀ c : ℝ, klProxDist q (fun i => -(z i + c)) β = klProxDist q (fun i => -z i) β) ∧
+    (∀ p : Fin K → ℝ, (∀ i, 0 < p i) → ∑ i : Fin K, p i = 1 →
+      lseVec bz - (β * ∑ i : Fin K, p i * z i + finEnt p) = klDiv p (smaxVec bz) ∧
+      β * ∑ i : Fin K, p i * z i + finEnt p ≤ lseVec bz ∧
+      (β * ∑ i : Fin K, p i * z i + finEnt p = lseVec bz ↔ p = smaxVec bz))
+
+theorem nonexp_comp_and_clip_center_contraction
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
+    (∀ (f g : E → E),
+      (∀ x y : E, ‖f x - f y‖ ≤ ‖x - y‖) →
+      (∀ x y : E, ‖g x - g y‖ ≤ ‖x - y‖) →
+      ∀ x y : E, ‖f (g x) - f (g y)‖ ≤ ‖x - y‖) ∧
+    (∀ {d : ℕ} (hd : 1 ≤ d) {C : ℝ} (hC : 0 < C),
+      (∀ x y : EuclideanSpace ℝ (Fin d),
+        ‖gradClip C (centerVec x) - gradClip C (centerVec y)‖ ≤ ‖x - y‖) ∧
+      (∀ x : EuclideanSpace ℝ (Fin d), ‖gradClip C (centerVec x)‖ ≤ C) ∧
+      (∀ x : EuclideanSpace ℝ (Fin d), vecMean (gradClip C (centerVec x)) = 0) ∧
+      (∀ (x : EuclideanSpace ℝ (Fin d)) (c : ℝ),
+        gradClip C (centerVec (x + c • onesVec d)) = gradClip C (centerVec x)) ∧
+      (∀ x : EuclideanSpace ℝ (Fin d), ‖x‖ ≤ C → vecMean x = 0 →
+        gradClip C (centerVec x) = x))
+
+theorem klprox_logz_linf_stability {K : ℕ} (hK : 1 ≤ K) (q g g' : Fin K → ℝ) (η δ : ℝ)
+    (hq : ∀ i, 0 < q i) (hη : 0 < η) (hdiff : ∀ i, |g i - g' i| ≤ δ) :
+    0 < klProxZ q g η ∧ 0 < klProxZ q g' η ∧
+    |Real.log (klProxZ q g η) - Real.log (klProxZ q g' η)| ≤ η * δ
+
+theorem boltzmann_clip_lse_o23_witness :
+    (let q : Fin 4 → ℝ := fun _ => 1 / 4
+     let z : Fin 4 → ℝ := ![1, 2, 3, 5]
+     klProxDist q (fun i => -z i) 10 = smaxVec (fun i => 10 * z i) ∧
+     klProxDist q (fun i => -(z i + 10)) 10 = klProxDist q (fun i => -z i) 10) ∧
+    (let e := (WithLp.equiv 2 (Fin 3 → ℝ)).symm
+     let x : EuclideanSpace ℝ (Fin 3) := e ![1, 4, 7]
+     let y : EuclideanSpace ℝ (Fin 3) := e ![2, 5, 8]
+     let v : EuclideanSpace ℝ (Fin 3) := e ![-3, 0, 3]
+     ‖gradClip 5 (centerVec x) - gradClip 5 (centerVec y)‖ = 0 ∧
+     ‖gradClip 5 (centerVec x) - gradClip 5 (centerVec y)‖ ≤ ‖x - y‖ ∧
+     gradClip 5 (centerVec v) = v) ∧
+    (let q : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     let g : Fin 2 → ℝ := ![0, 0]
+     let g' : Fin 2 → ℝ := ![2, 2]
+     |Real.log (klProxZ q g (1 / 2)) - Real.log (klProxZ q g' (1 / 2))| = 1 ∧
+     |Real.log (klProxZ q g (1 / 2)) - Real.log (klProxZ q g' (1 / 2))| ≤ 1)
+
+```
+
+### `O24` — O24 (`O02 × O04 × O15 × O20 × O23 × A23 × D21 × M23` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5`): — `PPO` Clipped Surrogate Trust Region (`Schulman 2017`), `Muon` Spectral-to-Nucl
+*File*: `TheoryLab/NNSubRiemannian/O24PPOMuonNuclearAndHedge.lean` (584 lines | 4 theorems, 0 lemmas, 1 defs)
+
+```lean
+theorem ppo_clipped_surrogate_trust_region {ε : ℝ} (hε0 : 0 < ε) (_hε1 : ε < 1) :
+    (∀ A : ℝ, ppoClip 1 ε A = A) ∧
+    (∀ r A : ℝ, ppoClip r ε A ≤ r * A) ∧
+    (∀ r A : ℝ, 1 - ε ≤ r → r ≤ 1 + ε → ppoClip r ε A = r * A) ∧
+    (∀ r A : ℝ, 0 ≤ A → ppoClip r ε A ≤ (1 + ε) * A ∧ (1 + ε ≤ r → ppoClip r ε A = (1 + ε) * A)) ∧
+    (∀ r A : ℝ, A ≤ 0 → ppoClip r ε A ≤ (1 - ε) * A ∧ (r ≤ 1 - ε → ppoClip r ε A = (1 - ε) * A)) ∧
+    (∀ r₁ r₂ A : ℝ, |ppoClip r₁ ε A - ppoClip r₂ ε A| ≤ |A| * |r₁ - r₂|)
+
+theorem muon_polar_nuclear_duality {r : Type*} [Fintype r] [DecidableEq r]
+    {G U P : Matrix r r ℝ} (hpol : IsPolarDecomp G U P) :
+    (∀ X : Matrix r r ℝ, SpecLe X 1 → (Gᵀ * X).trace ≤ P.trace) ∧
+    (Gᵀ * U).trace = P.trace
+
+theorem hedge_optimal_sqrt_regret {K T : ℕ} (hK : 2 ≤ K) (hT : 1 ≤ T) {G : ℝ} (hG : 0 < G) :
+    (∀ (η : ℝ), 0 < η → ∀ (ℓ : ℕ → Fin K → ℝ) (p : ℕ → Fin K → ℝ) (u : Fin K → ℝ),
+      p 0 = (fun _ => 1 / (K : ℝ)) →
+      (∀ i, 0 < u i) → ∑ i : Fin K, u i = 1 →
+      (∀ t < T, p (t + 1) = klProxDist (p t) (ℓ t) η) →
+      (∀ t < T, ∀ i : Fin K, 0 ≤ ℓ t i ∧ ℓ t i ≤ G) →
+      ∑ t ∈ Finset.range T, ∑ i : Fin K, (p t i - u i) * ℓ t i ≤
+        Real.log (K : ℝ) / η + (η / 8) * (T : ℝ) * G ^ 2) ∧
+    (let ηStar := Real.sqrt (8 * Real.log (K : ℝ) / ((T : ℝ) * G ^ 2))
+     0 < ηStar ∧
+     Real.log (K : ℝ) / ηStar + (ηStar / 8) * (T : ℝ) * G ^ 2 =
+       G * Real.sqrt ((T : ℝ) * Real.log (K : ℝ) / 2) ∧
+     ∀ η' : ℝ, 0 < η' →
+       G * Real.sqrt ((T : ℝ) * Real.log (K : ℝ) / 2) ≤
+         Real.log (K : ℝ) / η' + (η' / 8) * (T : ℝ) * G ^ 2) ∧
+    (let ηStd := Real.sqrt (2 * Real.log (K : ℝ) / ((T : ℝ) * G ^ 2))
+     0 < ηStd ∧
+     Real.log (K : ℝ) / ηStd + (ηStd / 2) * (T : ℝ) * G ^ 2 =
+       G * Real.sqrt (2 * (T : ℝ) * Real.log (K : ℝ)) ∧
+     ∀ η' : ℝ, 0 < η' →
+       G * Real.sqrt (2 * (T : ℝ) * Real.log (K : ℝ)) ≤
+         Real.log (K : ℝ) / η' + (η' / 2) * (T : ℝ) * G ^ 2)
+
+theorem ppo_muon_hedge_o24_witness :
+    (ppoClip 1 (1 / 5) 2 = 2 ∧
+     ppoClip (3 / 2) (1 / 5) 2 = 12 / 5 ∧
+     ppoClip (1 / 2) (1 / 5) (-2) = -(8 / 5) ∧
+     ppoClip (9 / 10) (1 / 5) 2 = 9 / 5) ∧
+    (let U : Matrix (Fin 2) (Fin 2) ℝ := ![![0, -1], ![1, 0]]
+     let P : Matrix (Fin 2) (Fin 2) ℝ := ![![3, 0], ![0, 1]]
+     let G : Matrix (Fin 2) (Fin 2) ℝ := U * P
+     IsPolarDecomp G U P ∧ (Gᵀ * U).trace = 4 ∧ (Gᵀ * 1).trace = 0 ∧
+     (∀ X : Matrix (Fin 2) (Fin 2) ℝ, SpecLe X 1 → (Gᵀ * X).trace ≤ 4)) ∧
+    (let ηStar := Real.sqrt (8 * Real.log 4 / 16)
+     let ηStd := Real.sqrt (2 * Real.log 4 / 16)
+     Real.log 4 / ηStar + (ηStar / 8) * 16 = Real.sqrt (8 * Real.log 4) ∧
+     Real.log 4 / ηStd + (ηStd / 2) * 16 = Real.sqrt (32 * Real.log 4))
+
+```
+
+### `O25` — O25 (`O02 × O15 × O18 × O20 × O23 × O24 × A24 × M23` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5`): — `Attention` Robustness Under `KL-Prox` Score Noise, Multi-Step `Muon` Spectral-
+*File*: `TheoryLab/NNSubRiemannian/O25AttnKLProxMuonEnvAndRMSLeak.lean` (251 lines | 4 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem attn_klprox_score_robustness {T d : ℕ} (hT : 1 ≤ T)
+    (q g g' : Fin T → ℝ) (V : Fin T → EuclideanSpace ℝ (Fin d)) (η δ B : ℝ)
+    (hq : ∀ j, 0 < q j) (hη : 0 < η) (hdiff : ∀ j, |g j - g' j| ≤ δ)
+    (hV : ∀ j, ‖V j‖ ≤ B) :
+    ‖(∑ j : Fin T, klProxDist q g η j • V j) - (∑ j : Fin T, klProxDist q g' η j • V j)‖ ≤
+      2 * B * Real.sqrt (η * δ)
+
+theorem muon_multistep_spectral_envelope {m n : Type*} [Fintype m] [Fintype n]
+    (W U : ℕ → Matrix m n ℝ) {η lam R₀ : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
+    (hW0 : SpecLe (W 0) R₀) (hU : ∀ t, SpecLe (U t) 1)
+    (hstep : ∀ t, W (t + 1) = (1 - η * lam) • W t + η • U t) :
+    (∀ t : ℕ, SpecLe (W t) ((1 - η * lam) ^ t * R₀ + (1 - (1 - η * lam) ^ t) / lam)) ∧
+    (R₀ ≤ 1 / lam → ∀ t : ℕ, SpecLe (W t) (1 / lam))
+
+theorem rmsnorm_eps_leakage_monotone_decay {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {ε : ℝ} (hε : 0 < ε) :
+    (∀ x : E, 0 < ε / (‖x‖ ^ 2 + ε) ∧ (x ≠ 0 → ε / (‖x‖ ^ 2 + ε) < 1)) ∧
+    (∀ x y : E, ‖x‖ ≤ ‖y‖ → ε / (‖y‖ ^ 2 + ε) ≤ ε / (‖x‖ ^ 2 + ε)) ∧
+    (∀ x y : E, ‖x‖ < ‖y‖ → ε / (‖y‖ ^ 2 + ε) < ε / (‖x‖ ^ 2 + ε)) ∧
+    (∀ x : E, HasDerivAt (fun t : ℝ => rmsNormEpsVec ε ((1 + t) • x))
+      ((ε / (‖x‖ ^ 2 + ε)) • rmsNormEpsVec ε x) 0)
+
+theorem attn_muon_rmsnorm_o25_witness :
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let q : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     let V : Fin 2 → EuclideanSpace ℝ (Fin 2) := ![e ![3, 4], e ![-4, 3]]
+     ‖(∑ j : Fin 2, klProxDist q ![0, 0] (1 / 8) j • V j) -
+       (∑ j : Fin 2, klProxDist q ![0, 2] (1 / 8) j • V j)‖ ≤ 5) ∧
+    (let env : ℕ → ℝ := fun t => (1 - (1 / 2 : ℝ) * (1 / 2)) ^ t * 4 +
+       (1 - (1 - (1 / 2 : ℝ) * (1 / 2)) ^ t) / (1 / 2)
+     env 0 = 4 ∧ env 1 = 7 / 2 ∧ env 2 = 25 / 8 ∧ env 2 < env 1 ∧ env 1 < env 0) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let x : EuclideanSpace ℝ (Fin 2) := e ![3, 4]
+     let y : EuclideanSpace ℝ (Fin 2) := e ![6, 8]
+     (1 / 4 : ℝ) / (‖x‖ ^ 2 + 1 / 4) = 1 / 101 ∧
+     (1 / 4 : ℝ) / (‖y‖ ^ 2 + 1 / 4) = 1 / 401 ∧
+     (1 / 4 : ℝ) / (‖y‖ ^ 2 + 1 / 4) < (1 / 4 : ℝ) / (‖x‖ ^ 2 + 1 / 4))
+
+```
+
+### `O26` — O26 (`O02 × O20 × O25 × A24 × A25 × M23 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5`): — `Multi-Head` `KL-Prox` Score-Noise Robustness, `Muon`-Trained `Pre-Norm` Causal Stack
+*File*: `TheoryLab/NNSubRiemannian/O26MHAKLProxMuonStackAndRoPE.lean` (426 lines | 4 theorems, 1 lemmas, 1 defs)
+
+```lean
+theorem mha_klprox_score_robustness {H T d_v d_o : ℕ}
+    (hH : 1 ≤ H) (hT : 1 ≤ T)
+    (q g g' : Fin H → Fin T → ℝ)
+    (V : Fin H → Fin T → EuclideanSpace ℝ (Fin d_v))
+    (W_O : Fin H → (EuclideanSpace ℝ (Fin d_v) →ₗ[ℝ] EuclideanSpace ℝ (Fin d_o)))
+    (L η δ : Fin H → ℝ) (B : ℝ)
+    (hq : ∀ h j, 0 < q h j)
+    (hη : ∀ h, 0 < η h)
+    (hL_nn : ∀ h, 0 ≤ L h)
+    (hWO : ∀ h u, ‖W_O h u‖ ≤ L h * ‖u‖)
+    (hV : ∀ h j, ‖V h j‖ ≤ B)
+    (hdiff : ∀ h j, |g h j - g' h j| ≤ δ h) :
+    ‖(∑ h : Fin H, W_O h (∑ j : Fin T, klProxDist (q h) (g h) (η h) j • V h j)) -
+      (∑ h : Fin H, W_O h (∑ j : Fin T, klProxDist (q h) (g' h) (η h) j • V h j))‖ ≤
+      2 * B * ∑ h : Fin H, L h * Real.sqrt (η h * δ h) ∧
+    (∀ η₀ δ₀ : ℝ, 0 < η₀ → (∀ h, η h = η₀) → (∀ h, δ h = δ₀) →
+      ‖(∑ h : Fin H, W_O h (∑ j : Fin T, klProxDist (q h) (g h) (η h) j • V h j)) -
+        (∑ h : Fin H, W_O h (∑ j : Fin T, klProxDist (q h) (g' h) (η h) j • V h j))‖ ≤
+        2 * B * (∑ h : Fin H, L h) * Real.sqrt (η₀ * δ₀))
+
+theorem muon_prenorm_causal_stack_bound {T d L : ℕ} {ε η lam R₀ : ℝ}
+    (hε : 0 < ε) (hL : 1 ≤ L) (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
+    (W_V U : ℕ → ℕ → Matrix (Fin d) (Fin d) ℝ)
+    (hW0 : ∀ ℓ, SpecLe (W_V ℓ 0) R₀) (hR₀ : R₀ ≤ 1 / lam)
+    (hU : ∀ ℓ t, SpecLe (U ℓ t) 1)
+    (hstep : ∀ ℓ t, W_V ℓ (t + 1) = (1 - η * lam) • W_V ℓ t + η • U ℓ t)
+    (z : ℕ → ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → Fin T → ℝ)
+    (hz_causal : ∀ t ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ j : Fin T, j ≤ i → z t ℓ u' i j = z t ℓ u i j)
+    (h₀ h₀' : Fin T → EuclideanSpace ℝ (Fin d)) :
+    let V_step : ℕ → ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → EuclideanSpace ℝ (Fin d) :=
+      fun t ℓ u j => matToEuclLin (W_V ℓ t) (u j)
+    let h := fun t => prenormCausalStack ε (1 / (L : ℝ)) (z t) (V_step t) h₀
+    let h' := fun t => prenormCausalStack ε (1 / (L : ℝ)) (z t) (V_step t) h₀'
+    (∀ t ℓ, SpecLe (W_V ℓ t) (1 / lam)) ∧
+    (∀ t i, ‖h t L i‖ ≤ ‖h₀ i‖ + 1 / lam) ∧
+    (∀ t i, (∀ j : Fin T, j ≤ i → h₀' j = h₀ j) → ∀ j : Fin T, j ≤ i → h' t L j = h t L j)
+
+theorem rope_qk_perturbation_and_klprox_stability {T d : ℕ} (hT : 1 ≤ T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (R_pos : ℤ → (E ≃ₗᵢ[ℝ] E))
+    (hadd : ∀ a b : ℤ, ∀ x : E, R_pos a (R_pos b x) = R_pos (a + b) x)
+    (hzero : ∀ x : E, R_pos 0 x = x)
+    (q_pr : Fin T → ℝ) (V : Fin T → EuclideanSpace ℝ (Fin d))
+    (pos : Fin T → ℤ) (q q' : E) (k k' : Fin T → E)
+    (s η δ B : ℝ)
+    (hq_pr : ∀ j, 0 < q_pr j) (hη : 0 < η) (hV : ∀ j, ‖V j‖ ≤ B)
+    (hδ : ∀ j, |s| * (‖q - q'‖ * ‖k j‖ + ‖q'‖ * ‖k j - k' j‖) ≤ δ) :
+    (∀ p r : ℤ, ∀ u u' v v' : E,
+      |inner ℝ (R_pos p u) (R_pos r v) - inner ℝ (R_pos p u') (R_pos r v')| ≤
+        ‖u - u'‖ * ‖v‖ + ‖u'‖ * ‖v - v'‖) ∧
+    (∀ Δ : ℤ,
+      let g : Fin T → ℝ := fun j => s * inner ℝ (R_pos (pos ⟨0, by omega⟩ + Δ) q) (R_pos (pos j + Δ) (k j))
+      let g' : Fin T → ℝ := fun j => s * inner ℝ (R_pos (pos ⟨0, by omega⟩ + Δ) q') (R_pos (pos j + Δ) (k' j))
+      ‖(∑ j : Fin T, klProxDist q_pr g η j • V j) - (∑ j : Fin T, klProxDist q_pr g' η j • V j)‖ ≤
+        2 * B * Real.sqrt (η * δ))
+
+theorem mha_muon_rope_o26_witness :
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let q : Fin 2 → Fin 2 → ℝ := fun _ => ![1 / 2, 1 / 2]
+     let g : Fin 2 → Fin 2 → ℝ := fun _ => ![0, 0]
+     let g' : Fin 2 → Fin 2 → ℝ := fun _ => ![0, 2]
+     let V : Fin 2 → Fin 2 → EuclideanSpace ℝ (Fin 2) :=
+       ![![e ![3, 4], e ![-4, 3]], ![e ![0, 5], e ![5, 0]]]
+     let W_O : Fin 2 → (EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2)) :=
+       fun _ => (1 / 2 : ℝ) • LinearMap.id
+     ‖(∑ h : Fin 2, W_O h (∑ j : Fin 2, klProxDist (q h) (g h) (1 / 8) j • V h j)) -
+       (∑ h : Fin 2, W_O h (∑ j : Fin 2, klProxDist (q h) (g' h) (1 / 8) j • V h j))‖ ≤ 5) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let W_V : ℕ → ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun _ _ => (2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+     let U : ℕ → ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun _ _ => (1 : Matrix (Fin 2) (Fin 2) ℝ)
+     let V_step : ℕ → ℕ → (Fin 3 → EuclideanSpace ℝ (Fin 2)) → Fin 3 → EuclideanSpace ℝ (Fin 2) :=
+       fun t ℓ u j => matToEuclLin (W_V ℓ t) (u j)
+     let z : ℕ → ℕ → (Fin 3 → EuclideanSpace ℝ (Fin 2)) → Fin 3 → Fin 3 → ℝ :=
+       fun _ _ u i j => inner ℝ (u i) (u j)
+     let h₀ : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1], e ![1, 1]]
+     let h₀' : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1], e ![999, 999]]
+     (∀ t : ℕ, ∀ i : Fin 3,
+       ‖prenormCausalStack (1 / 4) (1 / 4) (z t) (V_step t) h₀ 4 i‖ ≤ ‖h₀ i‖ + 2) ∧
+     (∀ t : ℕ,
+       prenormCausalStack (1 / 4) (1 / 4) (z t) (V_step t) h₀' 4 0 =
+         prenormCausalStack (1 / 4) (1 / 4) (z t) (V_step t) h₀ 4 0)) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let q : EuclideanSpace ℝ (Fin 2) := e ![1, 2]
+     let k : EuclideanSpace ℝ (Fin 2) := e ![3, -1]
+     inner ℝ (rot90Group 1000000 q) (rot90Group 999997 k) =
+       inner ℝ (rot90Group 3 q) (rot90Group 0 k))
+
+```
+
+### `O27` — O27 (`O20 × O25 × O26 × A26 × M23 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — 137th Lean file): — `MoE` `KL-Prox` Router Robustness, `Muon`-Trained Full `Attn + MLP` Stack
+*File*: `TheoryLab/NNSubRiemannian/O27MoEKLProxMuonFullStackAndCE.lean` (335 lines | 4 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem moe_klprox_router_robustness {E d : ℕ} (hE : 1 ≤ E)
+    (q g g' : Fin E → ℝ) (f : Fin E → EuclideanSpace ℝ (Fin d))
+    (eStar : Fin E) {η δ B_e Δ : ℝ}
+    (hq : ∀ e, 0 < q e) (hη : 0 < η) (hdiff : ∀ e, |g e - g' e| ≤ δ)
+    (hF : ∀ e, ‖f e‖ ≤ B_e)
+    (hgap : ∀ e : Fin E, e ≠ eStar →
+      (Real.log (q e) - η * g e) + Δ ≤ Real.log (q eStar) - η * g eStar) :
+    ‖(∑ e : Fin E, klProxDist q g η e • f e) -
+      (∑ e : Fin E, klProxDist q g' η e • f e)‖ ≤ 2 * B_e * Real.sqrt (η * δ) ∧
+    1 / (1 + ((E : ℝ) - 1) * Real.exp (-Δ)) ≤ klProxDist q g η eStar ∧
+    ‖(∑ e : Fin E, klProxDist q g η e • f e) - f eStar‖ ≤
+      2 * B_e * (1 - klProxDist q g η eStar)
+
+theorem muon_full_transformer_stack_bound {T d L : ℕ}
+    {ε η_a lam_a R_a η_m lam_m R_m : ℝ}
+    (hε : 0 < ε) (hL : 1 ≤ L)
+    (hη_a : 0 < η_a) (hlam_a : 0 < lam_a) (hηlam_a : η_a * lam_a ≤ 1)
+    (hη_m : 0 < η_m) (hlam_m : 0 < lam_m) (hηlam_m : η_m * lam_m ≤ 1)
+    (W_V U_V W_M U_M : ℕ → ℕ → Matrix (Fin d) (Fin d) ℝ)
+    (hWV0 : ∀ ℓ, SpecLe (W_V ℓ 0) R_a) (hRa : R_a ≤ 1 / lam_a)
+    (hUV : ∀ ℓ t, SpecLe (U_V ℓ t) 1)
+    (hstepV : ∀ ℓ t, W_V ℓ (t + 1) = (1 - η_a * lam_a) • W_V ℓ t + η_a • U_V ℓ t)
+    (hWM0 : ∀ ℓ, SpecLe (W_M ℓ 0) R_m) (hRm : R_m ≤ 1 / lam_m)
+    (hUM : ∀ ℓ t, SpecLe (U_M ℓ t) 1)
+    (hstepM : ∀ ℓ t, W_M ℓ (t + 1) = (1 - η_m * lam_m) • W_M ℓ t + η_m • U_M ℓ t)
+    (z : ℕ → ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → Fin T → ℝ)
+    (hz_causal : ∀ t ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ j : Fin T, j ≤ i → z t ℓ u' i j = z t ℓ u i j)
+    (h₀ h₀' : Fin T → EuclideanSpace ℝ (Fin d)) :
+    let V_step : ℕ → ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → EuclideanSpace ℝ (Fin d) :=
+      fun t ℓ u j => matToEuclLin (W_V ℓ t) (u j)
+    let mlp_step : ℕ → ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) :=
+      fun t ℓ u => matToEuclLin (W_M ℓ t) u
+    let h := fun t => fullBlockStack ε (1 / (L : ℝ)) (1 / (L : ℝ)) (z t) (V_step t) (mlp_step t) h₀
+    let h' := fun t => fullBlockStack ε (1 / (L : ℝ)) (1 / (L : ℝ)) (z t) (V_step t) (mlp_step t) h₀'
+    (∀ t ℓ, SpecLe (W_V ℓ t) (1 / lam_a) ∧ SpecLe (W_M ℓ t) (1 / lam_m)) ∧
+    (∀ t i, ‖h t L i‖ ≤ ‖h₀ i‖ + 1 / lam_a + 1 / lam_m) ∧
+    (∀ t i, (∀ j : Fin T, j ≤ i → h₀' j = h₀ j) → ∀ j : Fin T, j ≤ i → h' t L j = h t L j)
+
+theorem ce_loss_muon_logit_stability {V d : ℕ} (hV : 1 ≤ V)
+    (W_lm U_lm : ℕ → Matrix (Fin V) (Fin d) ℝ)
+    {η lam R₀ ε_h : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
+    (hW0 : SpecLe (W_lm 0) R₀) (hR₀ : R₀ ≤ 1 / lam) (hU : ∀ t, SpecLe (U_lm t) 1)
+    (hstep : ∀ t, W_lm (t + 1) = (1 - η * lam) • W_lm t + η • U_lm t)
+    (p : Fin V → ℝ) (hp_nn : ∀ i, 0 ≤ p i) (hp_sum : ∑ i : Fin V, p i = 1)
+    (h h' : EuclideanSpace ℝ (Fin d)) (hdiff : ‖h - h'‖ ≤ ε_h) :
+    let z : ℕ → Fin V → ℝ := fun t => (W_lm t).mulVec (WithLp.equiv 2 (Fin d → ℝ) h)
+    let z' : ℕ → Fin V → ℝ := fun t => (W_lm t).mulVec (WithLp.equiv 2 (Fin d → ℝ) h')
+    (∀ t : ℕ, SpecLe (W_lm t) (1 / lam)) ∧
+    (∀ t : ℕ, ∀ j : Fin V, |z t j - z' t j| ≤ ε_h / lam) ∧
+    (∀ t : ℕ, |ceLoss p (z t) - ceLoss p (z' t)| ≤ 2 * ε_h / lam)
+
+theorem moe_muon_ce_o27_witness :
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let q : Fin 4 → ℝ := ![1 / 4, 1 / 4, 1 / 4, 1 / 4]
+     let g : Fin 4 → ℝ := ![0, 0, 0, 0]
+     let g' : Fin 4 → ℝ := ![0, 2, 0, 2]
+     let f : Fin 4 → EuclideanSpace ℝ (Fin 2) := ![e ![3, 4], e ![0, 5], e ![-4, 3], e ![5, 0]]
+     ‖(∑ j : Fin 4, klProxDist q g (1 / 8) j • f j) -
+       (∑ j : Fin 4, klProxDist q g' (1 / 8) j • f j)‖ ≤ 5) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let W_V : ℕ → ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun _ _ => (2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+     let W_M : ℕ → ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun _ _ => (4 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+     let V_step : ℕ → ℕ → (Fin 3 → EuclideanSpace ℝ (Fin 2)) → Fin 3 → EuclideanSpace ℝ (Fin 2) :=
+       fun t ℓ u j => matToEuclLin (W_V ℓ t) (u j)
+     let mlp_step : ℕ → ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+       fun t ℓ u => matToEuclLin (W_M ℓ t) u
+     let z : ℕ → ℕ → (Fin 3 → EuclideanSpace ℝ (Fin 2)) → Fin 3 → Fin 3 → ℝ :=
+       fun _ _ u i j => inner ℝ (u i) (u j)
+     let h₀ : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1], e ![1, 1]]
+     let h₀' : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1], e ![999, 999]]
+     (∀ t : ℕ, ∀ i : Fin 3,
+       ‖fullBlockStack (1 / 4) (1 / 4) (1 / 4) (z t) (V_step t) (mlp_step t) h₀ 4 i‖ ≤
+         ‖h₀ i‖ + 6) ∧
+     (∀ t : ℕ,
+       fullBlockStack (1 / 4) (1 / 4) (1 / 4) (z t) (V_step t) (mlp_step t) h₀' 4 0 =
+         fullBlockStack (1 / 4) (1 / 4) (1 / 4) (z t) (V_step t) (mlp_step t) h₀ 4 0)) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let W_lm : ℕ → Matrix (Fin 4) (Fin 2) ℝ :=
+       fun _ => Matrix.of fun i j => if i.val = j.val then (2 : ℝ) else 0
+     let p : Fin 4 → ℝ := ![0, 0, 0, 1]
+     let h : EuclideanSpace ℝ (Fin 2) := e ![1, 1]
+     let h' : EuclideanSpace ℝ (Fin 2) := e ![1, 5 / 4]
+     ∀ t : ℕ,
+       |ceLoss p ((W_lm t).mulVec (WithLp.equiv 2 (Fin 2 → ℝ) h)) -
+         ceLoss p ((W_lm t).mulVec (WithLp.equiv 2 (Fin 2 → ℝ) h'))| ≤ 1)
+
+```
+
+### `O28` — O28 (`O25 × O26 × O27 × A27 × D15 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — 141st Lean file): — `Muon` Soft-Capped & Temperature-Scaled `CE` LM-Head Stability, `KL` Gap 
+*File*: `TheoryLab/NNSubRiemannian/O28MuonSoftcapTempKLAndMHAStack.lean` (323 lines | 4 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem muon_softcap_and_temp_ce_stability {V d : ℕ} (hV : 1 ≤ V)
+    (W_lm U_lm : ℕ → Matrix (Fin V) (Fin d) ℝ)
+    {η lam R₀ ε_h c β : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
+    (hW0 : SpecLe (W_lm 0) R₀) (hR₀ : R₀ ≤ 1 / lam) (hU : ∀ t, SpecLe (U_lm t) 1)
+    (hstep : ∀ t, W_lm (t + 1) = (1 - η * lam) • W_lm t + η • U_lm t)
+    (hc : 0 < c) (hβ : 0 < β)
+    (p : Fin V → ℝ) (hp_nn : ∀ i, 0 ≤ p i) (hp_sum : ∑ i : Fin V, p i = 1)
+    (h h' : EuclideanSpace ℝ (Fin d)) (hdiff : ‖h - h'‖ ≤ ε_h) :
+    let z : ℕ → Fin V → ℝ := fun t => (W_lm t).mulVec (WithLp.equiv 2 (Fin d → ℝ) h)
+    let z' : ℕ → Fin V → ℝ := fun t => (W_lm t).mulVec (WithLp.equiv 2 (Fin d → ℝ) h')
+    (∀ t : ℕ, SpecLe (W_lm t) (1 / lam)) ∧
+    (∀ t : ℕ, ∀ j : Fin V, |z t j - z' t j| ≤ ε_h / lam) ∧
+    (∀ t : ℕ, ceLoss p (fun j => logitSoftcap27 c (z t j)) ≤ Real.log (V : ℝ) + 2 * c) ∧
+    (∀ t : ℕ, |ceLoss p (fun j => logitSoftcap27 c (z t j)) -
+      ceLoss p (fun j => logitSoftcap27 c (z' t j))| ≤ 2 * ε_h / lam) ∧
+    (∀ t : ℕ, |ceLoss p (fun j => β * z t j) -
+      ceLoss p (fun j => β * z' t j)| ≤ 2 * β * ε_h / lam)
+
+theorem muon_kl_div_stability {V d : ℕ} (hV : 1 ≤ V)
+    (W_lm U_lm : ℕ → Matrix (Fin V) (Fin d) ℝ)
+    {η lam R₀ ε_h β : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
+    (hW0 : SpecLe (W_lm 0) R₀) (hR₀ : R₀ ≤ 1 / lam) (hU : ∀ t, SpecLe (U_lm t) 1)
+    (hstep : ∀ t, W_lm (t + 1) = (1 - η * lam) • W_lm t + η • U_lm t)
+    (hβ : 0 < β)
+    (p : Fin V → ℝ) (hp_nn : ∀ i, 0 ≤ p i) (hp_sum : ∑ i : Fin V, p i = 1)
+    (h h' : EuclideanSpace ℝ (Fin d)) (hdiff : ‖h - h'‖ ≤ ε_h) :
+    let z : ℕ → Fin V → ℝ := fun t => (W_lm t).mulVec (WithLp.equiv 2 (Fin d → ℝ) h)
+    let z' : ℕ → Fin V → ℝ := fun t => (W_lm t).mulVec (WithLp.equiv 2 (Fin d → ℝ) h')
+    (∀ t : ℕ, 0 ≤ klDiv p (smaxVec (fun j => β * z t j))) ∧
+    (∀ t : ℕ, |klDiv p (smaxVec (fun j => β * z t j)) -
+      klDiv p (smaxVec (fun j => β * z' t j))| ≤ 2 * β * ε_h / lam)
+
+theorem muon_full_mha_mlp_stack_bound {H T d L : ℕ}
+    {ε η_a lam_a R_a η_m lam_m R_m : ℝ}
+    (hε : 0 < ε) (hL : 1 ≤ L)
+    (hη_a : 0 < η_a) (hlam_a : 0 < lam_a) (hηlam_a : η_a * lam_a ≤ 1)
+    (hη_m : 0 < η_m) (hlam_m : 0 < lam_m) (hηlam_m : η_m * lam_m ≤ 1)
+    (W_V U_V : ℕ → Fin H → ℕ → Matrix (Fin d) (Fin d) ℝ)
+    (hWV0 : ∀ ℓ hd, SpecLe (W_V ℓ hd 0) R_a) (hRa : R_a ≤ 1 / lam_a)
+    (hUV : ∀ ℓ hd t, SpecLe (U_V ℓ hd t) 1)
+    (hstepV : ∀ ℓ hd t, W_V ℓ hd (t + 1) = (1 - η_a * lam_a) • W_V ℓ hd t + η_a • U_V ℓ hd t)
+    (W_M U_M : ℕ → ℕ → Matrix (Fin d) (Fin d) ℝ)
+    (hWM0 : ∀ ℓ, SpecLe (W_M ℓ 0) R_m) (hRm : R_m ≤ 1 / lam_m)
+    (hUM : ∀ ℓ t, SpecLe (U_M ℓ t) 1)
+    (hstepM : ∀ ℓ t, W_M ℓ (t + 1) = (1 - η_m * lam_m) • W_M ℓ t + η_m • U_M ℓ t)
+    (W_O : ℕ → Fin H → (EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)))
+    (L_head : Fin H → ℝ) (hLh_nn : ∀ hd, 0 ≤ L_head hd)
+    (hWO : ∀ ℓ hd u, ‖W_O ℓ hd u‖ ≤ L_head hd * ‖u‖)
+    (z : ℕ → ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → Fin H → Fin T → ℝ)
+    (hz_causal : ∀ t ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ hd : Fin H, ∀ j : Fin T, j ≤ i → z t ℓ u' i hd j = z t ℓ u i hd j)
+    (h₀ h₀' : Fin T → EuclideanSpace ℝ (Fin d)) :
+    let L_tot : ℝ := ∑ hd : Fin H, L_head hd
+    let V_step : ℕ → ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin H → Fin T → EuclideanSpace ℝ (Fin d) :=
+      fun t ℓ u hd j => matToEuclLin (W_V ℓ hd t) (u j)
+    let mlp_step : ℕ → ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) :=
+      fun t ℓ u => matToEuclLin (W_M ℓ t) u
+    let h := fun t => fullMHABlockStack ε (1 / (L : ℝ)) (1 / (L : ℝ)) (z t) (V_step t) W_O (mlp_step t) h₀
+    let h' := fun t => fullMHABlockStack ε (1 / (L : ℝ)) (1 / (L : ℝ)) (z t) (V_step t) W_O (mlp_step t) h₀'
+    (∀ t ℓ hd, SpecLe (W_V ℓ hd t) (1 / lam_a)) ∧
+    (∀ t ℓ, SpecLe (W_M ℓ t) (1 / lam_m)) ∧
+    (∀ t i, ‖h t L i‖ ≤ ‖h₀ i‖ + L_tot / lam_a + 1 / lam_m) ∧
+    (∀ t i, (∀ j : Fin T, j ≤ i → h₀' j = h₀ j) → ∀ j : Fin T, j ≤ i → h' t L j = h t L j)
+
+theorem muon_softcap_kl_mha_o28_witness :
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let W₀ : Matrix (Fin 4) (Fin 2) ℝ :=
+       fun i j => if i.val < 2 ∧ i.val = j.val then 2 else 0
+     let W_lm : ℕ → Matrix (Fin 4) (Fin 2) ℝ := fun _ => W₀
+     let p : Fin 4 → ℝ := ![0, 0, 0, 1]
+     let h : EuclideanSpace ℝ (Fin 2) := e ![1 / 4, 0]
+     let h' : EuclideanSpace ℝ (Fin 2) := e ![0, 0]
+     let z : ℕ → Fin 4 → ℝ := fun t => (W_lm t).mulVec (WithLp.equiv 2 (Fin 2 → ℝ) h)
+     let z' : ℕ → Fin 4 → ℝ := fun t => (W_lm t).mulVec (WithLp.equiv 2 (Fin 2 → ℝ) h')
+     (∀ t : ℕ, ceLoss p (fun j => logitSoftcap27 2 (z t j)) ≤ Real.log 4 + 4) ∧
+     (∀ t : ℕ, |ceLoss p (fun j => logitSoftcap27 2 (z t j)) -
+       ceLoss p (fun j => logitSoftcap27 2 (z' t j))| ≤ 1) ∧
+     (∀ t : ℕ, |klDiv p (smaxVec (fun j => 3 * z t j)) -
+       klDiv p (smaxVec (fun j => 3 * z' t j))| ≤ 3)) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let W_V : ℕ → Fin 2 → ℕ → Matrix (Fin 2) (Fin 2) ℝ :=
+       fun _ _ _ => (2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+     let W_M : ℕ → ℕ → Matrix (Fin 2) (Fin 2) ℝ :=
+       fun _ _ => (4 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+     let W_O : ℕ → Fin 2 → (EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2)) :=
+       fun _ _ => (1 / 2 : ℝ) • LinearMap.id
+     let V_step : ℕ → ℕ → (Fin 3 → EuclideanSpace ℝ (Fin 2)) → Fin 2 → Fin 3 → EuclideanSpace ℝ (Fin 2) :=
+       fun t ℓ u hd j => matToEuclLin (W_V ℓ hd t) (u j)
+     let mlp_step : ℕ → ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+       fun t ℓ u => matToEuclLin (W_M ℓ t) u
+     let z : ℕ → ℕ → (Fin 3 → EuclideanSpace ℝ (Fin 2)) → Fin 3 → Fin 2 → Fin 3 → ℝ :=
+       fun _ _ u i _ j => inner ℝ (u i) (u j)
+     let h₀ : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1], e ![1, 1]]
+     let h₀' : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1], e ![999, 999]]
+     (∀ t : ℕ, ∀ i : Fin 3,
+       ‖fullMHABlockStack (1 / 4) (1 / 4) (1 / 4) (z t) (V_step t) W_O (mlp_step t) h₀ 4 i‖ ≤
+         ‖h₀ i‖ + 6) ∧
+     (∀ t : ℕ,
+       fullMHABlockStack (1 / 4) (1 / 4) (1 / 4) (z t) (V_step t) W_O (mlp_step t) h₀' 4 0 =
+         fullMHABlockStack (1 / 4) (1 / 4) (1 / 4) (z t) (V_step t) W_O (mlp_step t) h₀ 4 0))
+
+```
+
+### `O29` — O29 (`O25 × O27 × O28 × A28 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — 145th Lean file): — `Muon`-Trained `Label-Smoothing` `CE`/`KL` Stability, `SwiGLU` Triple-Spectral-
+*File*: `TheoryLab/NNSubRiemannian/O29MuonLabelSmoothSwiGLUAndConcat.lean` (450 lines | 4 theorems, 1 lemmas, 1 defs)
+
+```lean
+theorem muon_label_smoothing_ce_kl_stability {V d : ℕ} (hV : 1 ≤ V)
+    (W_lm U_lm : ℕ → Matrix (Fin V) (Fin d) ℝ)
+    {η lam R₀ ε_h α c : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
+    (hW0 : SpecLe (W_lm 0) R₀) (hR₀ : R₀ ≤ 1 / lam) (hU : ∀ t, SpecLe (U_lm t) 1)
+    (hstep : ∀ t, W_lm (t + 1) = (1 - η * lam) • W_lm t + η • U_lm t)
+    (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hc : 0 < c)
+    (p : Fin V → ℝ) (hp_nn : ∀ i, 0 ≤ p i) (hp_sum : ∑ i : Fin V, p i = 1)
+    (h h' : EuclideanSpace ℝ (Fin d)) (hdiff : ‖h - h'‖ ≤ ε_h) :
+    let ps := smoothLabel α p
+    let z : ℕ → Fin V → ℝ := fun t => (W_lm t).mulVec (WithLp.equiv 2 (Fin d → ℝ) h)
+    let z' : ℕ → Fin V → ℝ := fun t => (W_lm t).mulVec (WithLp.equiv 2 (Fin d → ℝ) h')
+    (∀ t : ℕ, SpecLe (W_lm t) (1 / lam)) ∧
+    (∀ t : ℕ, ∀ j : Fin V, |z t j - z' t j| ≤ ε_h / lam) ∧
+    (∀ t : ℕ, |ceLoss ps (z t) - ceLoss ps (z' t)| ≤ 2 * ε_h / lam) ∧
+    (∀ t : ℕ, 0 ≤ klDiv ps (smaxVec (z t))) ∧
+    (∀ t : ℕ, |klDiv ps (smaxVec (z t)) - klDiv ps (smaxVec (z' t))| ≤ 2 * ε_h / lam) ∧
+    (∀ t : ℕ, ceLoss ps (fun j => logitSoftcap27 c (z t j)) ≤ Real.log (V : ℝ) + 2 * c) ∧
+    (∀ t : ℕ, |ceLoss ps (fun j => logitSoftcap27 c (z t j)) -
+      ceLoss ps (fun j => logitSoftcap27 c (z' t j))| ≤ 2 * ε_h / lam)
+
+theorem muon_swiglu_triple_ball_bound {d d_ff : ℕ}
+    (W_gate U_gate W_up U_up : ℕ → Matrix (Fin d_ff) (Fin d) ℝ)
+    (W_down U_down : ℕ → Matrix (Fin d) (Fin d_ff) ℝ)
+    {η_g lam_g R_g η_u lam_u R_u η_d lam_d R_d : ℝ}
+    (hη_g : 0 < η_g) (hlam_g : 0 < lam_g) (hηlam_g : η_g * lam_g ≤ 1)
+    (hη_u : 0 < η_u) (hlam_u : 0 < lam_u) (hηlam_u : η_u * lam_u ≤ 1)
+    (hη_d : 0 < η_d) (hlam_d : 0 < lam_d) (hηlam_d : η_d * lam_d ≤ 1)
+    (hWg0 : SpecLe (W_gate 0) R_g) (hRg : R_g ≤ 1 / lam_g) (hUg : ∀ t, SpecLe (U_gate t) 1)
+    (hstepG : ∀ t, W_gate (t + 1) = (1 - η_g * lam_g) • W_gate t + η_g • U_gate t)
+    (hWu0 : SpecLe (W_up 0) R_u) (hRu : R_u ≤ 1 / lam_u) (hUu : ∀ t, SpecLe (U_up t) 1)
+    (hstepU : ∀ t, W_up (t + 1) = (1 - η_u * lam_u) • W_up t + η_u • U_up t)
+    (hWd0 : SpecLe (W_down 0) R_d) (hRd : R_d ≤ 1 / lam_d) (hUd : ∀ t, SpecLe (U_down t) 1)
+    (hstepD : ∀ t, W_down (t + 1) = (1 - η_d * lam_d) • W_down t + η_d • U_down t) :
+    (∀ t : ℕ, SpecLe (W_gate t) (1 / lam_g) ∧ SpecLe (W_up t) (1 / lam_u) ∧
+      SpecLe (W_down t) (1 / lam_d)) ∧
+    (∀ t : ℕ, ∀ u : EuclideanSpace ℝ (Fin d),
+      ‖swigluFFN (rectMatToEuclLin (W_gate t)) (rectMatToEuclLin (W_up t))
+        (rectMatToEuclLin (W_down t)) u‖ ≤ (1 / (lam_d * lam_g * lam_u)) * ‖u‖ ^ 2)
+
+theorem muon_concat_mha_swiglu_stack_bound {H T d d_v d_ff L : ℕ}
+    {ε η_o lam_o R_o η_v lam_v R_v η_g lam_g R_g η_u lam_u R_u η_d lam_d R_d : ℝ}
+    (hε : 0 < ε) (hL : 1 ≤ L)
+    (hη_o : 0 < η_o) (hlam_o : 0 < lam_o) (hηlam_o : η_o * lam_o ≤ 1)
+    (hη_v : 0 < η_v) (hlam_v : 0 < lam_v) (hηlam_v : η_v * lam_v ≤ 1)
+    (hη_g : 0 < η_g) (hlam_g : 0 < lam_g) (hηlam_g : η_g * lam_g ≤ 1)
+    (hη_u : 0 < η_u) (hlam_u : 0 < lam_u) (hηlam_u : η_u * lam_u ≤ 1)
+    (hη_d : 0 < η_d) (hlam_d : 0 < lam_d) (hηlam_d : η_d * lam_d ≤ 1)
+    (W_O_cat U_O_cat : ℕ → ℕ → Matrix (Fin d) (Fin H × Fin d_v) ℝ)
+    (hWO0 : ∀ ℓ, SpecLe (W_O_cat ℓ 0) R_o) (hRo : R_o ≤ 1 / lam_o)
+    (hUO : ∀ ℓ t, SpecLe (U_O_cat ℓ t) 1)
+    (hstepO : ∀ ℓ t, W_O_cat ℓ (t + 1) = (1 - η_o * lam_o) • W_O_cat ℓ t + η_o • U_O_cat ℓ t)
+    (W_V U_V : ℕ → Fin H → ℕ → Matrix (Fin d_v) (Fin d) ℝ)
+    (hWV0 : ∀ ℓ hd, SpecLe (W_V ℓ hd 0) R_v) (hRv : R_v ≤ 1 / lam_v)
+    (hUV : ∀ ℓ hd t, SpecLe (U_V ℓ hd t) 1)
+    (hstepV : ∀ ℓ hd t, W_V ℓ hd (t + 1) = (1 - η_v * lam_v) • W_V ℓ hd t + η_v • U_V ℓ hd t)
+    (W_gate U_gate W_up U_up : ℕ → ℕ → Matrix (Fin d_ff) (Fin d) ℝ)
+    (W_down U_down : ℕ → ℕ → Matrix (Fin d) (Fin d_ff) ℝ)
+    (hWg0 : ∀ ℓ, SpecLe (W_gate ℓ 0) R_g) (hRg : R_g ≤ 1 / lam_g)
+    (hUg : ∀ ℓ t, SpecLe (U_gate ℓ t) 1)
+    (hstepG : ∀ ℓ t, W_gate ℓ (t + 1) = (1 - η_g * lam_g) • W_gate ℓ t + η_g • U_gate ℓ t)
+    (hWu0 : ∀ ℓ, SpecLe (W_up ℓ 0) R_u) (hRu : R_u ≤ 1 / lam_u)
+    (hUu : ∀ ℓ t, SpecLe (U_up ℓ t) 1)
+    (hstepU : ∀ ℓ t, W_up ℓ (t + 1) = (1 - η_u * lam_u) • W_up ℓ t + η_u • U_up ℓ t)
+    (hWd0 : ∀ ℓ, SpecLe (W_down ℓ 0) R_d) (hRd : R_d ≤ 1 / lam_d)
+    (hUd : ∀ ℓ t, SpecLe (U_down ℓ t) 1)
+    (hstepD : ∀ ℓ t, W_down ℓ (t + 1) = (1 - η_d * lam_d) • W_down ℓ t + η_d • U_down ℓ t)
+    (z : ℕ → ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → Fin H → Fin T → ℝ)
+    (hz_causal : ∀ t ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ hd : Fin H, ∀ j : Fin T, j ≤ i → z t ℓ u' i hd j = z t ℓ u i hd j)
+    (h₀ h₀' : Fin T → EuclideanSpace ℝ (Fin d)) :
+    let α : ℝ := 1 / (L : ℝ)
+    let V_step : ℕ → ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin H → Fin T → EuclideanSpace ℝ (Fin d_v) :=
+      fun t ℓ u hd j => rectMatToEuclLin (W_V ℓ hd t) (u j)
+    let WO_step : ℕ → ℕ → (EuclideanSpace ℝ (Fin H × Fin d_v) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)) :=
+      fun t ℓ => rectMatToEuclLin (W_O_cat ℓ t)
+    let mlp_step : ℕ → ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) :=
+      fun t ℓ u => swigluFFN (rectMatToEuclLin (W_gate ℓ t)) (rectMatToEuclLin (W_up ℓ t))
+        (rectMatToEuclLin (W_down ℓ t)) u
+    let h := fun t => fullMHACatBlockStack ε α α (z t) (V_step t) (WO_step t) (mlp_step t) h₀
+    let h' := fun t => fullMHACatBlockStack ε α α (z t) (V_step t) (WO_step t) (mlp_step t) h₀'
+    (∀ t ℓ, SpecLe (W_O_cat ℓ t) (1 / lam_o) ∧
+      (∀ hd, SpecLe (W_V ℓ hd t) (1 / lam_v)) ∧
+      SpecLe (W_gate ℓ t) (1 / lam_g) ∧ SpecLe (W_up ℓ t) (1 / lam_u) ∧
+      SpecLe (W_down ℓ t) (1 / lam_d)) ∧
+    (∀ t i, ‖h t L i‖ ≤
+      ‖h₀ i‖ + Real.sqrt (H : ℝ) / (lam_o * lam_v) + 1 / (lam_d * lam_g * lam_u)) ∧
+    (∀ t i, (∀ j : Fin T, j ≤ i → h₀' j = h₀ j) → ∀ j : Fin T, j ≤ i → h' t L j = h t L j)
+
+theorem muon_ls_swiglu_concat_o29_witness :
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let W₀ : Matrix (Fin 4) (Fin 2) ℝ :=
+       fun i j => if i.val < 2 ∧ i.val = j.val then 2 else 0
+     let W_lm : ℕ → Matrix (Fin 4) (Fin 2) ℝ := fun _ => W₀
+     let p : Fin 4 → ℝ := ![0, 0, 0, 1]
+     let ps := smoothLabel (1 / 4) p
+     let h : EuclideanSpace ℝ (Fin 2) := e ![1 / 4, 0]
+     let h' : EuclideanSpace ℝ (Fin 2) := e ![0, 0]
+     let z : ℕ → Fin 4 → ℝ := fun t => (W_lm t).mulVec (WithLp.equiv 2 (Fin 2 → ℝ) h)
+     let z' : ℕ → Fin 4 → ℝ := fun t => (W_lm t).mulVec (WithLp.equiv 2 (Fin 2 → ℝ) h')
+     (∀ t : ℕ, |ceLoss ps (z t) - ceLoss ps (z' t)| ≤ 1) ∧
+     (∀ t : ℕ, |klDiv ps (smaxVec (z t)) - klDiv ps (smaxVec (z' t))| ≤ 1) ∧
+     (∀ t : ℕ, ceLoss ps (fun j => logitSoftcap27 2 (z t j)) ≤ Real.log 4 + 4)) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let W_O0 : Matrix (Fin 2) (Fin 2 × Fin 2) ℝ :=
+       fun i p => if p.1.val = 0 ∧ i.val = p.2.val then 1 else 0
+     let W_O_cat : ℕ → ℕ → Matrix (Fin 2) (Fin 2 × Fin 2) ℝ := fun _ _ => W_O0
+     let W_V : ℕ → Fin 2 → ℕ → Matrix (Fin 2) (Fin 2) ℝ :=
+       fun _ _ _ => (Real.sqrt 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+     let W_gu0 : Matrix (Fin 3) (Fin 2) ℝ :=
+       fun i j => if i.val = j.val then 1 else 0
+     let W_d0 : Matrix (Fin 2) (Fin 3) ℝ :=
+       fun i j => if i.val = j.val then 2 else 0
+     let W_gate : ℕ → ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun _ _ => W_gu0
+     let W_up : ℕ → ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun _ _ => W_gu0
+     let W_down : ℕ → ℕ → Matrix (Fin 2) (Fin 3) ℝ := fun _ _ => W_d0
+     let V_step : ℕ → ℕ → (Fin 3 → EuclideanSpace ℝ (Fin 2)) → Fin 2 → Fin 3 → EuclideanSpace ℝ (Fin 2) :=
+       fun t ℓ u hd j => rectMatToEuclLin (W_V ℓ hd t) (u j)
+     let WO_step : ℕ → ℕ → (EuclideanSpace ℝ (Fin 2 × Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2)) :=
+       fun t ℓ => rectMatToEuclLin (W_O_cat ℓ t)
+     let mlp_step : ℕ → ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+       fun t ℓ u => swigluFFN (rectMatToEuclLin (W_gate ℓ t)) (rectMatToEuclLin (W_up ℓ t))
+         (rectMatToEuclLin (W_down ℓ t)) u
+     let z : ℕ → ℕ → (Fin 3 → EuclideanSpace ℝ (Fin 2)) → Fin 3 → Fin 2 → Fin 3 → ℝ :=
+       fun _ _ u i _ j => inner ℝ (u i) (u j)
+     let h₀ : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1], e ![1, 1]]
+     let h₀' : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1], e ![999, 999]]
+     (∀ t : ℕ, ∀ i : Fin 3,
+       ‖fullMHACatBlockStack (1 / 4) (1 / 4) (1 / 4) (z t) (V_step t) (WO_step t) (mlp_step t) h₀ 4 i‖ ≤
+         ‖h₀ i‖ + 4) ∧
+     (∀ t : ℕ,
+       fullMHACatBlockStack (1 / 4) (1 / 4) (1 / 4) (z t) (V_step t) (WO_step t) (mlp_step t) h₀' 4 0 =
+         fullMHACatBlockStack (1 / 4) (1 / 4) (1 / 4) (z t) (V_step t) (WO_step t) (mlp_step t) h₀ 4 0))
+
+```
+
+### `O30` — O30 (`O29 × A29 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **30th `O` milestone, 149th Lean file!**): — `Muon`-Trained `Z-Loss` Regularized `CE` Gradient/Stability, Exact
+*File*: `TheoryLab/NNSubRiemannian/O30MuonZLossShiftAndGQAStack.lean` (431 lines | 4 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem muon_zloss_ce_grad_and_drift {V d : ℕ} (hV : 1 ≤ V)
+    (W_lm U_lm : ℕ → Matrix (Fin V) (Fin d) ℝ)
+    {η lam R₀ R_h α_z : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
+    (hW0 : SpecLe (W_lm 0) R₀) (hR₀ : R₀ ≤ 1 / lam) (hU : ∀ t, SpecLe (U_lm t) 1)
+    (hstep : ∀ t, W_lm (t + 1) = (1 - η * lam) • W_lm t + η • U_lm t)
+    (hα : 0 < α_z)
+    (p : Fin V → ℝ) (hp_nn : ∀ i, 0 ≤ p i) (hp_sum : ∑ i : Fin V, p i = 1)
+    (h : EuclideanSpace ℝ (Fin d)) (hRh : ‖h‖ ≤ R_h) :
+    let z : ℕ → Fin V → ℝ := fun t => (W_lm t).mulVec (WithLp.equiv 2 (Fin d → ℝ) h)
+    (∀ t : ℕ, SpecLe (W_lm t) (1 / lam)) ∧
+    (∀ t : ℕ, ∀ j : Fin V, |z t j| ≤ R_h / lam) ∧
+    (∀ t : ℕ, |lseVec (z t)| ≤ Real.log (V : ℝ) + R_h / lam) ∧
+    (∀ t : ℕ, zLoss α_z (z t) ≤ α_z * (Real.log (V : ℝ) + R_h / lam) ^ 2) ∧
+    (∀ t : ℕ, ∀ j : Fin V,
+      HasDerivAt (fun s : ℝ =>
+        ceLoss p (Function.update (z t) j (z t j + s)) +
+          zLoss α_z (Function.update (z t) j (z t j + s)))
+        ((smaxVec (z t) j - p j) + 2 * α_z * lseVec (z t) * smaxVec (z t) j) 0) ∧
+    (∀ t : ℕ,
+      ∑ j : Fin V, |(smaxVec (z t) j - p j) + 2 * α_z * lseVec (z t) * smaxVec (z t) j| ≤
+        2 + 2 * α_z * |lseVec (z t)|)
+
+theorem zloss_shift_centering_gd_step {V : ℕ} (hV : 1 ≤ V) {α_z η : ℝ} (hα : 0 < α_z)
+    (z : Fin V → ℝ) (c : ℕ → ℝ) (hc0 : c 0 = 0)
+    (hstep : ∀ t : ℕ, c (t + 1) = c t - η * (2 * α_z * (lseVec z + c t))) :
+    (∀ t : ℕ, lseVec (fun j => z j + c (t + 1)) = (1 - 2 * η * α_z) * lseVec (fun j => z j + c t)) ∧
+    (∀ t : ℕ, lseVec (fun j => z j + c t) = (1 - 2 * η * α_z) ^ t * lseVec z) ∧
+    (∀ t : ℕ, zLoss α_z (fun j => z j + c t) = (1 - 2 * η * α_z) ^ (2 * t) * zLoss α_z z) ∧
+    (η = 1 / (2 * α_z) → zLoss α_z (fun j => z j + c 1) = 0)
+
+theorem muon_gqa_concat_swiglu_stack_bound {H H_kv T d d_v d_ff L : ℕ}
+    (hH : 1 ≤ H) (hdv : 1 ≤ d_v) (hd : 1 ≤ d)
+    (grp : Fin H → Fin H_kv)
+    {ε η_o lam_o R_o η_v lam_v R_v η_g lam_g R_g η_u lam_u R_u η_d lam_d R_d : ℝ}
+    (hε : 0 < ε) (hL : 1 ≤ L)
+    (hη_o : 0 < η_o) (hlam_o : 0 < lam_o) (hηlam_o : η_o * lam_o ≤ 1)
+    (hη_v : 0 < η_v) (hlam_v : 0 < lam_v) (hηlam_v : η_v * lam_v ≤ 1)
+    (hη_g : 0 < η_g) (hlam_g : 0 < lam_g) (hηlam_g : η_g * lam_g ≤ 1)
+    (hη_u : 0 < η_u) (hlam_u : 0 < lam_u) (hηlam_u : η_u * lam_u ≤ 1)
+    (hη_d : 0 < η_d) (hlam_d : 0 < lam_d) (hηlam_d : η_d * lam_d ≤ 1)
+    (W_O_cat U_O_cat : ℕ → ℕ → Matrix (Fin d) (Fin H × Fin d_v) ℝ)
+    (hWO0 : ∀ ℓ, SpecLe (W_O_cat ℓ 0) R_o) (hRo : R_o ≤ 1 / lam_o)
+    (hUO : ∀ ℓ t, SpecLe (U_O_cat ℓ t) 1)
+    (hstepO : ∀ ℓ t, W_O_cat ℓ (t + 1) = (1 - η_o * lam_o) • W_O_cat ℓ t + η_o • U_O_cat ℓ t)
+    (W_V_kv U_V_kv : ℕ → Fin H_kv → ℕ → Matrix (Fin d_v) (Fin d) ℝ)
+    (hWV0 : ∀ ℓ hk, SpecLe (W_V_kv ℓ hk 0) R_v) (hRv : R_v ≤ 1 / lam_v)
+    (hUV : ∀ ℓ hk t, SpecLe (U_V_kv ℓ hk t) 1)
+    (hstepV : ∀ ℓ hk t, W_V_kv ℓ hk (t + 1) = (1 - η_v * lam_v) • W_V_kv ℓ hk t + η_v • U_V_kv ℓ hk t)
+    (W_gate U_gate W_up U_up : ℕ → ℕ → Matrix (Fin d_ff) (Fin d) ℝ)
+    (W_down U_down : ℕ → ℕ → Matrix (Fin d) (Fin d_ff) ℝ)
+    (hWg0 : ∀ ℓ, SpecLe (W_gate ℓ 0) R_g) (hRg : R_g ≤ 1 / lam_g)
+    (hUg : ∀ ℓ t, SpecLe (U_gate ℓ t) 1)
+    (hstepG : ∀ ℓ t, W_gate ℓ (t + 1) = (1 - η_g * lam_g) • W_gate ℓ t + η_g • U_gate ℓ t)
+    (hWu0 : ∀ ℓ, SpecLe (W_up ℓ 0) R_u) (hRu : R_u ≤ 1 / lam_u)
+    (hUu : ∀ ℓ t, SpecLe (U_up ℓ t) 1)
+    (hstepU : ∀ ℓ t, W_up ℓ (t + 1) = (1 - η_u * lam_u) • W_up ℓ t + η_u • U_up ℓ t)
+    (hWd0 : ∀ ℓ, SpecLe (W_down ℓ 0) R_d) (hRd : R_d ≤ 1 / lam_d)
+    (hUd : ∀ ℓ t, SpecLe (U_down ℓ t) 1)
+    (hstepD : ∀ ℓ t, W_down ℓ (t + 1) = (1 - η_d * lam_d) • W_down ℓ t + η_d • U_down ℓ t)
+    (z : ℕ → ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → Fin H → Fin T → ℝ)
+    (hz_causal : ∀ t ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ hd : Fin H, ∀ j : Fin T, j ≤ i → z t ℓ u' i hd j = z t ℓ u i hd j)
+    (h₀ h₀' : Fin T → EuclideanSpace ℝ (Fin d)) :
+    let α : ℝ := 1 / (L : ℝ)
+    let V_kv_step : ℕ → ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin H_kv → Fin T → EuclideanSpace ℝ (Fin d_v) :=
+      fun t ℓ u hk j => rectMatToEuclLin (W_V_kv ℓ hk t) (u j)
+    let WO_step : ℕ → ℕ → (EuclideanSpace ℝ (Fin H × Fin d_v) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)) :=
+      fun t ℓ => rectMatToEuclLin (W_O_cat ℓ t)
+    let mlp_step : ℕ → ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) :=
+      fun t ℓ u => swigluFFN (rectMatToEuclLin (W_gate ℓ t)) (rectMatToEuclLin (W_up ℓ t))
+        (rectMatToEuclLin (W_down ℓ t)) u
+    let h := fun t => fullMHACatBlockStack ε α α (z t) (gqaLift grp (V_kv_step t)) (WO_step t) (mlp_step t) h₀
+    let h' := fun t => fullMHACatBlockStack ε α α (z t) (gqaLift grp (V_kv_step t)) (WO_step t) (mlp_step t) h₀'
+    (((H_kv * d_v * d : ℕ) : ℝ) / ((H * d_v * d : ℕ) : ℝ) = (H_kv : ℝ) / (H : ℝ)) ∧
+    (∀ t ℓ, SpecLe (W_O_cat ℓ t) (1 / lam_o) ∧
+      (∀ hk, SpecLe (W_V_kv ℓ hk t) (1 / lam_v)) ∧
+      SpecLe (W_gate ℓ t) (1 / lam_g) ∧ SpecLe (W_up ℓ t) (1 / lam_u) ∧
+      SpecLe (W_down ℓ t) (1 / lam_d)) ∧
+    (∀ t i, ‖h t L i‖ ≤
+      ‖h₀ i‖ + Real.sqrt (H : ℝ) / (lam_o * lam_v) + 1 / (lam_d * lam_g * lam_u)) ∧
+    (∀ t i, (∀ j : Fin T, j ≤ i → h₀' j = h₀ j) → ∀ j : Fin T, j ≤ i → h' t L j = h t L j)
+
+theorem muon_zloss_gqa_o30_witness :
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let W₀ : Matrix (Fin 4) (Fin 2) ℝ :=
+       fun i j => if i.val < 2 ∧ i.val = j.val then 2 else 0
+     let W_lm : ℕ → Matrix (Fin 4) (Fin 2) ℝ := fun _ => W₀
+     let p : Fin 4 → ℝ := ![0, 0, 0, 1]
+     let h : EuclideanSpace ℝ (Fin 2) := e ![1 / 2, 0]
+     let z : ℕ → Fin 4 → ℝ := fun t => (W_lm t).mulVec (WithLp.equiv 2 (Fin 2 → ℝ) h)
+     (∀ t : ℕ, |lseVec (z t)| ≤ Real.log 4 + 1) ∧
+     (∀ t : ℕ,
+       ∑ j : Fin 4, |(smaxVec (z t) j - p j) + 2 * (1 / 4 : ℝ) * lseVec (z t) * smaxVec (z t) j| ≤
+         2 + (Real.log 4 + 1) / 2)) ∧
+    (let z : Fin 4 → ℝ := ![2, 2, 2, 2]
+     let c : ℕ → ℝ := Nat.rec 0 (fun _ ct => ct - 2 * (2 * (1 / 4 : ℝ) * (lseVec z + ct)))
+     zLoss (1 / 4) (fun j => z j + c 1) = 0) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let grp : Fin 4 → Fin 2 := fun hd => ⟨hd.val / 2, by omega⟩
+     let W_O0 : Matrix (Fin 2) (Fin 4 × Fin 2) ℝ :=
+       fun i p => if p.1.val = 0 ∧ i.val = p.2.val then 1 else 0
+     let W_gu0 : Matrix (Fin 3) (Fin 2) ℝ := fun i j => if i.val = j.val then 1 else 0
+     let W_d0 : Matrix (Fin 2) (Fin 3) ℝ := fun i j => if i.val = j.val then 2 else 0
+     let W_O_cat : ℕ → ℕ → Matrix (Fin 2) (Fin 4 × Fin 2) ℝ := fun _ _ => W_O0
+     let W_V_kv : ℕ → Fin 2 → ℕ → Matrix (Fin 2) (Fin 2) ℝ :=
+       fun _ _ _ => (1 : Matrix (Fin 2) (Fin 2) ℝ)
+     let W_gate : ℕ → ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun _ _ => W_gu0
+     let W_up : ℕ → ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun _ _ => W_gu0
+     let W_down : ℕ → ℕ → Matrix (Fin 2) (Fin 3) ℝ := fun _ _ => W_d0
+     let V_kv_step : ℕ → ℕ → (Fin 3 → EuclideanSpace ℝ (Fin 2)) → Fin 2 → Fin 3 → EuclideanSpace ℝ (Fin 2) :=
+       fun t ℓ u hk j => rectMatToEuclLin (W_V_kv ℓ hk t) (u j)
+     let WO_step : ℕ → ℕ → (EuclideanSpace ℝ (Fin 4 × Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2)) :=
+       fun t ℓ => rectMatToEuclLin (W_O_cat ℓ t)
+     let mlp_step : ℕ → ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+       fun t ℓ u => swigluFFN (rectMatToEuclLin (W_gate ℓ t)) (rectMatToEuclLin (W_up ℓ t))
+         (rectMatToEuclLin (W_down ℓ t)) u
+     let z : ℕ → ℕ → (Fin 3 → EuclideanSpace ℝ (Fin 2)) → Fin 3 → Fin 4 → Fin 3 → ℝ :=
+       fun _ _ u i _ j => inner ℝ (u i) (u j)
+     let h₀ : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1], e ![1, 1]]
+     let h₀' : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1], e ![999, 999]]
+     (((2 * 2 * 2 : ℕ) : ℝ) / ((4 * 2 * 2 : ℕ) : ℝ) = 1 / 2) ∧
+     (∀ t : ℕ, ∀ i : Fin 3,
+       ‖fullMHACatBlockStack (1 / 4) (1 / 4) (1 / 4) (z t) (gqaLift grp (V_kv_step t)) (WO_step t) (mlp_step t) h₀ 4 i‖ ≤
+         ‖h₀ i‖ + 4) ∧
+     (∀ t : ℕ,
+       fullMHACatBlockStack (1 / 4) (1 / 4) (1 / 4) (z t) (gqaLift grp (V_kv_step t)) (WO_step t) (mlp_step t) h₀' 4 0 =
+         fullMHACatBlockStack (1 / 4) (1 / 4) (1 / 4) (z t) (gqaLift grp (V_kv_step t)) (WO_step t) (mlp_step t) h₀ 4 0))
+
+```
+
+### `O31` — O31 (`O30 × A30 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **153rd Lean file!**): — `Muon`-Trained `CE + Z-Loss` Full Directional Hessian (Non-Convexity vs. Global PSD Th
+*File*: `TheoryLab/NNSubRiemannian/O31MuonZLossHessianAndSWAStack.lean` (638 lines | 4 theorems, 0 lemmas, 1 defs)
+
+```lean
+theorem zloss_full_hessian_and_ce_psd_dichotomy {V : ℕ} (hV : 1 ≤ V)
+    {α_z : ℝ} (hα : 0 < α_z) (p_tgt z v : Fin V → ℝ) (hp_sum : ∑ i : Fin V, p_tgt i = 1) :
+    let p := smaxVec z
+    let μ : ℝ := ∑ i : Fin V, p i * v i
+    let μt : ℝ → ℝ := fun t => ∑ i : Fin V, smaxVec (fun k => z k + t * v k) i * v i
+    (∀ t : ℝ,
+      HasDerivAt (fun s : ℝ => zLoss α_z (fun k => z k + s * v k))
+        (2 * α_z * lseVec (fun k => z k + t * v k) * μt t) t) ∧
+    HasDerivAt
+      (fun t : ℝ => 2 * α_z * lseVec (fun k => z k + t * v k) * μt t)
+      (zLossHessQuad α_z z v) 0 ∧
+    HasDerivAt
+      (fun t : ℝ =>
+        (∑ i : Fin V, (smaxVec (fun k => z k + t * v k) i - p_tgt i) * v i) +
+          2 * α_z * lseVec (fun k => z k + t * v k) * μt t)
+      (ceFisherQuad z v + zLossHessQuad α_z z v) 0 ∧
+    (ceFisherQuad z v + zLossHessQuad α_z z v =
+      2 * α_z * μ ^ 2 + (1 + 2 * α_z * lseVec z) * ceFisherQuad z v) ∧
+    (0 ≤ lseVec z → 0 ≤ zLossHessQuad α_z z v) ∧
+    (0 ≤ 1 + 2 * α_z * lseVec z → 0 ≤ ceFisherQuad z v + zLossHessQuad α_z z v) ∧
+    (|ceFisherQuad z v + zLossHessQuad α_z z v| ≤
+      ((1 / 2) + 2 * α_z * (1 + |lseVec z|)) * ∑ i : Fin V, (v i) ^ 2)
+
+theorem muon_ce_zloss_hessian_psd_and_ceiling {V d : ℕ} (hV : 1 ≤ V)
+    (W_lm U_lm : ℕ → Matrix (Fin V) (Fin d) ℝ)
+    {η lam R₀ R_h α_z : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
+    (hW0 : SpecLe (W_lm 0) R₀) (hR₀ : R₀ ≤ 1 / lam) (hU : ∀ t, SpecLe (U_lm t) 1)
+    (hstep : ∀ t, W_lm (t + 1) = (1 - η * lam) • W_lm t + η • U_lm t)
+    (hα : 0 < α_z)
+    (p_tgt : Fin V → ℝ) (hp_nn : ∀ i, 0 ≤ p_tgt i) (hp_sum : ∑ i : Fin V, p_tgt i = 1)
+    (h : EuclideanSpace ℝ (Fin d)) (hRh : ‖h‖ ≤ R_h) :
+    let z : ℕ → Fin V → ℝ := fun t => (W_lm t).mulVec (WithLp.equiv 2 (Fin d → ℝ) h)
+    (∀ t : ℕ, |lseVec (z t)| ≤ Real.log (V : ℝ) + R_h / lam) ∧
+    (∀ t : ℕ, ∀ v : Fin V → ℝ,
+      |ceFisherQuad (z t) v + zLossHessQuad α_z (z t) v| ≤
+        ((1 / 2) + 2 * α_z * (1 + Real.log (V : ℝ) + R_h / lam)) * ∑ i : Fin V, (v i) ^ 2) ∧
+    (2 * α_z * (Real.log (V : ℝ) + R_h / lam) ≤ 1 →
+      ∀ t : ℕ, ∀ v : Fin V → ℝ, 0 ≤ ceFisherQuad (z t) v + zLossHessQuad α_z (z t) v)
+
+theorem muon_swa_gqa_swiglu_stack_bound {H H_kv T d d_v d_ff L : ℕ} (W : ℕ)
+    (hT : 1 ≤ T) (hH : 1 ≤ H) (hdv : 1 ≤ d_v) (hd : 1 ≤ d)
+    (grp : Fin H → Fin H_kv)
+    {ε η_o lam_o R_o η_v lam_v R_v η_g lam_g R_g η_u lam_u R_u η_d lam_d R_d : ℝ}
+    (hε : 0 < ε) (hL : 1 ≤ L)
+    (hη_o : 0 < η_o) (hlam_o : 0 < lam_o) (hηlam_o : η_o * lam_o ≤ 1)
+    (hη_v : 0 < η_v) (hlam_v : 0 < lam_v) (hηlam_v : η_v * lam_v ≤ 1)
+    (hη_g : 0 < η_g) (hlam_g : 0 < lam_g) (hηlam_g : η_g * lam_g ≤ 1)
+    (hη_u : 0 < η_u) (hlam_u : 0 < lam_u) (hηlam_u : η_u * lam_u ≤ 1)
+    (hη_d : 0 < η_d) (hlam_d : 0 < lam_d) (hηlam_d : η_d * lam_d ≤ 1)
+    (W_O_cat U_O_cat : ℕ → ℕ → Matrix (Fin d) (Fin H × Fin d_v) ℝ)
+    (hWO0 : ∀ ℓ, SpecLe (W_O_cat ℓ 0) R_o) (hRo : R_o ≤ 1 / lam_o)
+    (hUO : ∀ ℓ t, SpecLe (U_O_cat ℓ t) 1)
+    (hstepO : ∀ ℓ t, W_O_cat ℓ (t + 1) = (1 - η_o * lam_o) • W_O_cat ℓ t + η_o • U_O_cat ℓ t)
+    (W_V_kv U_V_kv : ℕ → Fin H_kv → ℕ → Matrix (Fin d_v) (Fin d) ℝ)
+    (hWV0 : ∀ ℓ hk, SpecLe (W_V_kv ℓ hk 0) R_v) (hRv : R_v ≤ 1 / lam_v)
+    (hUV : ∀ ℓ hk t, SpecLe (U_V_kv ℓ hk t) 1)
+    (hstepV : ∀ ℓ hk t, W_V_kv ℓ hk (t + 1) = (1 - η_v * lam_v) • W_V_kv ℓ hk t + η_v • U_V_kv ℓ hk t)
+    (W_gate U_gate W_up U_up : ℕ → ℕ → Matrix (Fin d_ff) (Fin d) ℝ)
+    (W_down U_down : ℕ → ℕ → Matrix (Fin d) (Fin d_ff) ℝ)
+    (hWg0 : ∀ ℓ, SpecLe (W_gate ℓ 0) R_g) (hRg : R_g ≤ 1 / lam_g)
+    (hUg : ∀ ℓ t, SpecLe (U_gate ℓ t) 1)
+    (hstepG : ∀ ℓ t, W_gate ℓ (t + 1) = (1 - η_g * lam_g) • W_gate ℓ t + η_g • U_gate ℓ t)
+    (hWu0 : ∀ ℓ, SpecLe (W_up ℓ 0) R_u) (hRu : R_u ≤ 1 / lam_u)
+    (hUu : ∀ ℓ t, SpecLe (U_up ℓ t) 1)
+    (hstepU : ∀ ℓ t, W_up ℓ (t + 1) = (1 - η_u * lam_u) • W_up ℓ t + η_u • U_up ℓ t)
+    (hWd0 : ∀ ℓ, SpecLe (W_down ℓ 0) R_d) (hRd : R_d ≤ 1 / lam_d)
+    (hUd : ∀ ℓ t, SpecLe (U_down ℓ t) 1)
+    (hstepD : ∀ ℓ t, W_down ℓ (t + 1) = (1 - η_d * lam_d) • W_down ℓ t + η_d • U_down ℓ t)
+    (z : ℕ → ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → Fin H → Fin T → ℝ)
+    (hz_window : ∀ t ℓ u u' i,
+      (∀ j : Fin T, (i.val ≤ j.val + W ∧ j.val ≤ i.val) → u' j = u j) →
+      ∀ hd : Fin H, ∀ j : Fin T, (i.val ≤ j.val + W ∧ j.val ≤ i.val) → z t ℓ u' i hd j = z t ℓ u i hd j)
+    (h₀ h₀' : Fin T → EuclideanSpace ℝ (Fin d)) :
+    let α : ℝ := 1 / (L : ℝ)
+    let V_kv_step : ℕ → ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin H_kv → Fin T → EuclideanSpace ℝ (Fin d_v) :=
+      fun t ℓ u hk j => rectMatToEuclLin (W_V_kv ℓ hk t) (u j)
+    let WO_step : ℕ → ℕ → (EuclideanSpace ℝ (Fin H × Fin d_v) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)) :=
+      fun t ℓ => rectMatToEuclLin (W_O_cat ℓ t)
+    let mlp_step : ℕ → ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) :=
+      fun t ℓ u => swigluFFN (rectMatToEuclLin (W_gate ℓ t)) (rectMatToEuclLin (W_up ℓ t))
+        (rectMatToEuclLin (W_down ℓ t)) u
+    let h := fun t => swaMHACatBlockStack W ε α α (z t) (gqaLift grp (V_kv_step t)) (WO_step t) (mlp_step t) h₀
+    let h' := fun t => swaMHACatBlockStack W ε α α (z t) (gqaLift grp (V_kv_step t)) (WO_step t) (mlp_step t) h₀'
+    (((H_kv * d_v * d : ℕ) : ℝ) / ((H * d_v * d : ℕ) : ℝ) = (H_kv : ℝ) / (H : ℝ)) ∧
+    (((min T (W + 1) * H_kv * d_v : ℕ) : ℝ) / ((T * H * d_v : ℕ) : ℝ) =
+      ((min T (W + 1) : ℕ) : ℝ) / (T : ℝ) * ((H_kv : ℝ) / (H : ℝ))) ∧
+    (((min T (W + 1) * H_kv * d_v : ℕ) : ℝ) / ((T * H * d_v : ℕ) : ℝ) ≤
+      ((W + 1 : ℕ) : ℝ) / (T : ℝ) * ((H_kv : ℝ) / (H : ℝ))) ∧
+    (∀ t ℓ, SpecLe (W_O_cat ℓ t) (1 / lam_o) ∧
+      (∀ hk, SpecLe (W_V_kv ℓ hk t) (1 / lam_v)) ∧
+      SpecLe (W_gate ℓ t) (1 / lam_g) ∧ SpecLe (W_up ℓ t) (1 / lam_u) ∧
+      SpecLe (W_down ℓ t) (1 / lam_d)) ∧
+    (∀ t i, ‖h t L i‖ ≤
+      ‖h₀ i‖ + Real.sqrt (H : ℝ) / (lam_o * lam_v) + 1 / (lam_d * lam_g * lam_u)) ∧
+    (∀ t K i, (∀ j : Fin T, j ≤ i → h₀' j = h₀ j) → ∀ j : Fin T, j ≤ i → h' t K j = h t K j) ∧
+    (∀ t K i, (∀ j : Fin T, (i.val ≤ j.val + K * W ∧ j.val ≤ i.val) → h₀' j = h₀ j) →
+      h' t K i = h t K i)
+
+theorem muon_zloss_hess_swa_o31_witness :
+    (let z : Fin 2 → ℝ := ![-2, -2]
+     let v : Fin 2 → ℝ := ![1, -1]
+     zLossHessQuad (1 / 4) z v < 0 ∧
+     ceFisherQuad z v + zLossHessQuad (1 / 4) z v = Real.log 2 / 2 ∧
+     0 < ceFisherQuad z v + zLossHessQuad (1 / 4) z v) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let W₀ : Matrix (Fin 4) (Fin 2) ℝ :=
+       fun i j => if i.val < 2 ∧ i.val = j.val then 2 else 0
+     let W_lm : ℕ → Matrix (Fin 4) (Fin 2) ℝ := fun _ => W₀
+     let h : EuclideanSpace ℝ (Fin 2) := e ![1 / 2, 0]
+     let z : ℕ → Fin 4 → ℝ := fun t => (W_lm t).mulVec (WithLp.equiv 2 (Fin 2 → ℝ) h)
+     2 * (1 / 8 : ℝ) * (Real.log 4 + (1 / 2 : ℝ) / (1 / 2)) ≤ 1 ∧
+     ∀ t : ℕ, ∀ v : Fin 4 → ℝ, 0 ≤ ceFisherQuad (z t) v + zLossHessQuad (1 / 8) (z t) v) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let grp : Fin 4 → Fin 2 := fun hd => ⟨hd.val / 2, by omega⟩
+     let W_O0 : Matrix (Fin 2) (Fin 4 × Fin 2) ℝ :=
+       fun i p => if p.1.val = 0 ∧ i.val = p.2.val then 1 else 0
+     let W_gu0 : Matrix (Fin 3) (Fin 2) ℝ := fun i j => if i.val = j.val then 1 else 0
+     let W_d0 : Matrix (Fin 2) (Fin 3) ℝ := fun i j => if i.val = j.val then 2 else 0
+     let W_O_cat : ℕ → ℕ → Matrix (Fin 2) (Fin 4 × Fin 2) ℝ := fun _ _ => W_O0
+     let W_V_kv : ℕ → Fin 2 → ℕ → Matrix (Fin 2) (Fin 2) ℝ :=
+       fun _ _ _ => (1 : Matrix (Fin 2) (Fin 2) ℝ)
+     let W_gate : ℕ → ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun _ _ => W_gu0
+     let W_up : ℕ → ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun _ _ => W_gu0
+     let W_down : ℕ → ℕ → Matrix (Fin 2) (Fin 3) ℝ := fun _ _ => W_d0
+     let V_kv_step : ℕ → ℕ → (Fin 5 → EuclideanSpace ℝ (Fin 2)) → Fin 2 → Fin 5 → EuclideanSpace ℝ (Fin 2) :=
+       fun t ℓ u hk j => rectMatToEuclLin (W_V_kv ℓ hk t) (u j)
+     let WO_step : ℕ → ℕ → (EuclideanSpace ℝ (Fin 4 × Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2)) :=
+       fun t ℓ => rectMatToEuclLin (W_O_cat ℓ t)
+     let mlp_step : ℕ → ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+       fun t ℓ u => swigluFFN (rectMatToEuclLin (W_gate ℓ t)) (rectMatToEuclLin (W_up ℓ t))
+         (rectMatToEuclLin (W_down ℓ t)) u
+     let z : ℕ → ℕ → (Fin 5 → EuclideanSpace ℝ (Fin 2)) → Fin 5 → Fin 4 → Fin 5 → ℝ :=
+       fun _ _ u i _ j => inner ℝ (u i) (u j)
+     let h₀ : Fin 5 → EuclideanSpace ℝ (Fin 2) :=
+       ![e ![1, 0], e ![0, 1], e ![1, 1], e ![1, 0], e ![0, 1]]
+     let h_stale : Fin 5 → EuclideanSpace ℝ (Fin 2) :=
+       ![e ![999, 999], e ![0, 1], e ![1, 1], e ![1, 0], e ![0, 1]]
+     let h_fut : Fin 5 → EuclideanSpace ℝ (Fin 2) :=
+       ![e ![1, 0], e ![0, 1], e ![1, 1], e ![1, 0], e ![999, 999]]
+     (((min 5 (1 + 1) * 2 * 2 : ℕ) : ℝ) / ((5 * 4 * 2 : ℕ) : ℝ) = 1 / 5) ∧
+     (∀ t : ℕ, ∀ i : Fin 5,
+       ‖swaMHACatBlockStack 1 (1 / 4) (1 / 4) (1 / 4) (z t) (gqaLift grp (V_kv_step t)) (WO_step t) (mlp_step t) h₀ 4 i‖ ≤
+         ‖h₀ i‖ + 4) ∧
+     (∀ t : ℕ,
+       swaMHACatBlockStack 1 (1 / 4) (1 / 4) (1 / 4) (z t) (gqaLift grp (V_kv_step t)) (WO_step t) (mlp_step t) h_stale 1 2 =
+         swaMHACatBlockStack 1 (1 / 4) (1 / 4) (1 / 4) (z t) (gqaLift grp (V_kv_step t)) (WO_step t) (mlp_step t) h₀ 1 2) ∧
+     (∀ t : ℕ, ∀ j : Fin 5, j ≤ 3 →
+       swaMHACatBlockStack 1 (1 / 4) (1 / 4) (1 / 4) (z t) (gqaLift grp (V_kv_step t)) (WO_step t) (mlp_step t) h_fut 4 j =
+         swaMHACatBlockStack 1 (1 / 4) (1 / 4) (1 / 4) (z t) (gqaLift grp (V_kv_step t)) (WO_step t) (mlp_step t) h₀ 4 j))
+
+```
+
+### `O32` — O32 (`O31 × A31 × O25 × O29 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **157th Lean file!**): — `Muon`-Trained `SWA` Score-to-Output Jacobian (`1/(√2 λ_v)`), Inverse-Temp
+*File*: `TheoryLab/NNSubRiemannian/O32MuonSWAJacTempAndQKV.lean` (518 lines | 4 theorems, 1 lemmas, 0 defs)
+
+```lean
+theorem muon_swa_score_jacobian_bound {T d d_v : ℕ} (W : ℕ) (i : Fin T)
+    (W_V U_V : ℕ → Matrix (Fin d_v) (Fin d) ℝ)
+    {η_v lam_v R_v0 R_x : ℝ}
+    (hη_v : 0 < η_v) (hlam_v : 0 < lam_v) (hηlam_v : η_v * lam_v ≤ 1)
+    (hWV0 : SpecLe (W_V 0) R_v0) (hRv0 : R_v0 ≤ 1 / lam_v)
+    (hUV : ∀ t, SpecLe (U_V t) 1)
+    (hstepV : ∀ t, W_V (t + 1) = (1 - η_v * lam_v) • W_V t + η_v • U_V t)
+    (z u : Fin T → ℝ) (x : Fin T → EuclideanSpace ℝ (Fin d))
+    (hx : ∀ j ∈ swaWin W i, ‖x j‖ ≤ R_x) :
+    let Win := swaWin W i
+    let p : Fin T → ℝ := swaCausalSmax W z i
+    let μ : ℝ := ∑ j ∈ Win, p j * u j
+    let V : ℕ → Fin T → EuclideanSpace ℝ (Fin d_v) :=
+      fun t j => rectMatToEuclLin (W_V t) (x j)
+    let D : ℕ → EuclideanSpace ℝ (Fin d_v) :=
+      fun t => ∑ j ∈ Win, (p j * (u j - μ)) • V t j
+    (∀ t : ℕ, SpecLe (W_V t) (1 / lam_v)) ∧
+    (∀ t : ℕ,
+      HasDerivAt (fun s : ℝ => swaCausalAttnOut W (fun k => z k + s * u k) (V t) i) (D t) 0) ∧
+    (∀ t : ℕ, ∀ c : ℝ, u = (fun _ => c) → D t = 0) ∧
+    (∀ t : ℕ, (∀ j ∈ Win, u j = 0) → D t = 0) ∧
+    (∀ t : ℕ, ‖D t‖ ≤ (R_x / lam_v) * Real.sqrt (∑ j ∈ Win, p j * (u j - μ) ^ 2)) ∧
+    (∀ t : ℕ, ‖D t‖ ≤ (R_x / (Real.sqrt 2 * lam_v)) * Real.sqrt (∑ j ∈ Win, (u j) ^ 2))
+
+theorem muon_temp_ce_zloss_hessian_psd_and_ceiling {V d : ℕ} (hV : 1 ≤ V)
+    (W_lm U_lm : ℕ → Matrix (Fin V) (Fin d) ℝ)
+    {η lam R₀ R_h β α_z : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
+    (hW0 : SpecLe (W_lm 0) R₀) (hR₀ : R₀ ≤ 1 / lam) (hU : ∀ t, SpecLe (U_lm t) 1)
+    (hstep : ∀ t, W_lm (t + 1) = (1 - η * lam) • W_lm t + η • U_lm t)
+    (hβ : 0 < β) (hα : 0 < α_z)
+    (p_tgt : Fin V → ℝ) (hp_sum : ∑ i : Fin V, p_tgt i = 1)
+    (h : EuclideanSpace ℝ (Fin d)) (hRh : ‖h‖ ≤ R_h) :
+    let z : ℕ → Fin V → ℝ := fun t => (W_lm t).mulVec (WithLp.equiv 2 (Fin d → ℝ) h)
+    let zβ : ℕ → Fin V → ℝ := fun t k => β * z t k
+    (∀ t : ℕ, |lseVec (zβ t)| ≤ Real.log (V : ℝ) + β * R_h / lam) ∧
+    (∀ t : ℕ, ∀ v : Fin V → ℝ,
+      |ceFisherQuad (zβ t) (fun k => β * v k) + zLossHessQuad α_z (zβ t) (fun k => β * v k)| ≤
+        β ^ 2 * ((1 / 2) + 2 * α_z * (1 + Real.log (V : ℝ) + β * R_h / lam)) *
+          ∑ i : Fin V, (v i) ^ 2) ∧
+    (2 * α_z * (Real.log (V : ℝ) + β * R_h / lam) ≤ 1 →
+      ∀ t : ℕ, ∀ v : Fin V → ℝ,
+        0 ≤ ceFisherQuad (zβ t) (fun k => β * v k) + zLossHessQuad α_z (zβ t) (fun k => β * v k))
+
+theorem muon_swa_qk_input_jacobian_bound {T d d_k d_v : ℕ} (W : ℕ) (i : Fin T)
+    (W_Q U_Q W_K U_K : ℕ → Matrix (Fin d_k) (Fin d) ℝ)
+    (W_V U_V : ℕ → Matrix (Fin d_v) (Fin d) ℝ)
+    {η_q lam_q R_q0 η_k lam_k R_k0 η_v lam_v R_v0 R_x R_k δ_q : ℝ}
+    (hη_q : 0 < η_q) (hlam_q : 0 < lam_q) (hηlam_q : η_q * lam_q ≤ 1)
+    (hWQ0 : SpecLe (W_Q 0) R_q0) (hRq0 : R_q0 ≤ 1 / lam_q) (hUQ : ∀ t, SpecLe (U_Q t) 1)
+    (hstepQ : ∀ t, W_Q (t + 1) = (1 - η_q * lam_q) • W_Q t + η_q • U_Q t)
+    (hη_k : 0 < η_k) (hlam_k : 0 < lam_k) (hηlam_k : η_k * lam_k ≤ 1)
+    (hWK0 : SpecLe (W_K 0) R_k0) (hRk0 : R_k0 ≤ 1 / lam_k) (hUK : ∀ t, SpecLe (U_K t) 1)
+    (hstepK : ∀ t, W_K (t + 1) = (1 - η_k * lam_k) • W_K t + η_k • U_K t)
+    (hη_v : 0 < η_v) (hlam_v : 0 < lam_v) (hηlam_v : η_v * lam_v ≤ 1)
+    (hWV0 : SpecLe (W_V 0) R_v0) (hRv0 : R_v0 ≤ 1 / lam_v) (hUV : ∀ t, SpecLe (U_V t) 1)
+    (hstepV : ∀ t, W_V (t + 1) = (1 - η_v * lam_v) • W_V t + η_v • U_V t)
+    (z : ℕ → Fin T → ℝ)
+    (Δq : EuclideanSpace ℝ (Fin d)) (hΔq : ‖Δq‖ ≤ δ_q)
+    (k x : Fin T → EuclideanSpace ℝ (Fin d))
+    (hk : ∀ j ∈ swaWin W i, ‖k j‖ ≤ R_k)
+    (hx : ∀ j ∈ swaWin W i, ‖x j‖ ≤ R_x) :
+    let Win := swaWin W i
+    let u : ℕ → Fin T → ℝ :=
+      fun t j => inner ℝ (rectMatToEuclLin (W_Q t) Δq) (rectMatToEuclLin (W_K t) (k j))
+    let p : ℕ → Fin T → ℝ := fun t => swaCausalSmax W (z t) i
+    let μ : ℕ → ℝ := fun t => ∑ j ∈ Win, p t j * u t j
+    let V : ℕ → Fin T → EuclideanSpace ℝ (Fin d_v) :=
+      fun t j => rectMatToEuclLin (W_V t) (x j)
+    let D : ℕ → EuclideanSpace ℝ (Fin d_v) :=
+      fun t => ∑ j ∈ Win, (p t j * (u t j - μ t)) • V t j
+    (∀ t : ℕ, ∀ j ∈ Win, |u t j| ≤ δ_q * R_k / (lam_q * lam_k)) ∧
+    (∀ t : ℕ,
+      HasDerivAt (fun s : ℝ => swaCausalAttnOut W (fun m => z t m + s * u t m) (V t) i) (D t) 0) ∧
+    (∀ t : ℕ,
+      ‖D t‖ ≤ (R_x * R_k * Real.sqrt ((min T (W + 1) : ℕ) : ℝ)) /
+        (Real.sqrt 2 * lam_v * lam_q * lam_k) * δ_q)
+
+theorem muon_swa_jac_temp_o32_witness :
+    (let e2 := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let W_V : ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun _ => (2 : ℝ) • rectEmbed32
+     let U_V : ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun _ => rectEmbed32
+     let z : Fin 4 → ℝ := ![0, 0, 0, 0]
+     let u : Fin 4 → ℝ := ![999, 1, -1, 999]
+     let x : Fin 4 → EuclideanSpace ℝ (Fin 2) := ![e2 ![999, 999], e2 ![1, 0], e2 ![0, 1], e2 ![999, 999]]
+     let Win := swaWin (T := 4) 1 2
+     let p := swaCausalSmax 1 z 2
+     let μ := ∑ j ∈ Win, p j * u j
+     ∀ t : ℕ,
+       (W_V (t + 1) = (1 - (1 : ℝ) * (1 / 2)) • W_V t + (1 : ℝ) • U_V t) ∧
+       ‖∑ j ∈ Win, (p j * (u j - μ)) • rectMatToEuclLin (W_V t) (x j)‖ ≤ 2) ∧
+    (let W_lm : ℕ → Matrix (Fin 4) (Fin 2) ℝ := fun _ => 0
+     let h : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1 / 2, 0]
+     let z : ℕ → Fin 4 → ℝ := fun t => (W_lm t).mulVec (WithLp.equiv 2 (Fin 2 → ℝ) h)
+     let z2 : ℕ → Fin 4 → ℝ := fun t k => (2 : ℝ) * z t k
+     2 * ((1 : ℝ) / 16) * (Real.log (4 : ℝ) + 2 * (1 / 2) / 1) ≤ 1 ∧
+     ∀ t : ℕ, ∀ v : Fin 4 → ℝ,
+       0 ≤ ceFisherQuad (z2 t) (fun k => (2 : ℝ) * v k) +
+         zLossHessQuad (1 / 16) (z2 t) (fun k => (2 : ℝ) * v k)) ∧
+    (let e2 := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let W_Q : ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun _ => rectEmbed32
+     let z : ℕ → Fin 5 → ℝ := fun _ _ => 0
+     let Δq : EuclideanSpace ℝ (Fin 2) := e2 ![1 / 2, 0]
+     let k : Fin 5 → EuclideanSpace ℝ (Fin 2) := fun _ => e2 ![1, 0]
+     let x : Fin 5 → EuclideanSpace ℝ (Fin 2) := fun _ => e2 ![0, 1]
+     let Win := swaWin (T := 5) 1 3
+     let u : ℕ → Fin 5 → ℝ :=
+       fun t j => inner ℝ (rectMatToEuclLin (W_Q t) Δq) (rectMatToEuclLin (W_Q t) (k j))
+     let p : ℕ → Fin 5 → ℝ := fun t => swaCausalSmax 1 (z t) 3
+     let μ : ℕ → ℝ := fun t => ∑ j ∈ Win, p t j * u t j
+     ∀ t : ℕ,
+       ‖∑ j ∈ Win, (p t j * (u t j - μ t)) • rectMatToEuclLin (W_Q t) (x j)‖ ≤ 1 / 2)
+
+```
+
+### `O33` — O33 (`O32 × A32 × O25 × O29 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **161st Lean file!**): — `Muon`-Trained Soft-Capped `SWA` `sech²`-Damped Jacobian, `RMSNorm-ε → Lin
+*File*: `TheoryLab/NNSubRiemannian/O33MuonSoftcapRMSNormAndQKV.lean` (480 lines | 4 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem muon_softcap_swa_jacobian_bound {T d d_v : ℕ} (W : ℕ) (i : Fin T)
+    (W_V U_V : ℕ → Matrix (Fin d_v) (Fin d) ℝ)
+    {η_v lam_v R_v0 c R_x κ : ℝ}
+    (hη_v : 0 < η_v) (hlam_v : 0 < lam_v) (hηlam_v : η_v * lam_v ≤ 1)
+    (hWV0 : SpecLe (W_V 0) R_v0) (hRv0 : R_v0 ≤ 1 / lam_v)
+    (hUV : ∀ t, SpecLe (U_V t) 1)
+    (hstepV : ∀ t, W_V (t + 1) = (1 - η_v * lam_v) • W_V t + η_v • U_V t)
+    (hc : 0 < c)
+    (z u : Fin T → ℝ) (x : Fin T → EuclideanSpace ℝ (Fin d))
+    (hx : ∀ j ∈ swaWin W i, ‖x j‖ ≤ R_x)
+    (hκ : ∀ j ∈ swaWin W i, 1 / Real.cosh (z j / c) ^ 2 ≤ κ) :
+    let Win := swaWin W i
+    let zsc : Fin T → ℝ := fun k => logitSoftcap27 c (z k)
+    let psc : Fin T → ℝ := swaCausalSmax W zsc i
+    let w : Fin T → ℝ := fun k => (1 / Real.cosh (z k / c) ^ 2) * u k
+    let μsc : ℝ := ∑ j ∈ Win, psc j * w j
+    let V : ℕ → Fin T → EuclideanSpace ℝ (Fin d_v) :=
+      fun t j => rectMatToEuclLin (W_V t) (x j)
+    let Dsc : ℕ → EuclideanSpace ℝ (Fin d_v) :=
+      fun t => ∑ j ∈ Win, (psc j * (w j - μsc)) • V t j
+    (∀ t : ℕ, SpecLe (W_V t) (1 / lam_v)) ∧
+    (∀ t : ℕ,
+      HasDerivAt (fun s : ℝ => swaCausalAttnOut W (fun k => logitSoftcap27 c (z k + s * u k)) (V t) i)
+        (Dsc t) 0) ∧
+    (∀ t : ℕ, ‖Dsc t‖ ≤ (R_x * κ / (Real.sqrt 2 * lam_v)) * Real.sqrt (∑ j ∈ Win, (u j) ^ 2)) ∧
+    (∀ t : ℕ, ‖Dsc t‖ ≤ (R_x / (Real.sqrt 2 * lam_v)) * Real.sqrt (∑ j ∈ Win, (u j) ^ 2)) ∧
+    (∀ x0 : ℝ, 1 / Real.cosh x0 ^ 2 ≤ 4 * Real.exp (-2 * |x0|)) ∧
+    (∀ j : Fin T,
+      psc j ≤ Real.exp (2 * c) / (Real.exp (2 * c) + ((Win.card : ℝ) - 1)))
+
+theorem muon_rmsnorm_linear_jacobian_chain {m d : ℕ}
+    (W U : ℕ → Matrix (Fin m) (Fin d) ℝ)
+    {η lam R₀ ε : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
+    (hW0 : SpecLe (W 0) R₀) (hR₀ : R₀ ≤ 1 / lam) (hU : ∀ t, SpecLe (U t) 1)
+    (hstep : ∀ t, W (t + 1) = (1 - η * lam) • W t + η • U t)
+    (hε : 0 < ε) (x v : EuclideanSpace ℝ (Fin d)) :
+    let r : ℝ := Real.sqrt (‖x‖ ^ 2 + ε)
+    let Drms : EuclideanSpace ℝ (Fin d) := r⁻¹ • (v - ((r ^ 2)⁻¹ * inner ℝ x v) • x)
+    let Dlin : ℕ → EuclideanSpace ℝ (Fin m) := fun t => rectMatToEuclLin (W t) Drms
+    (∀ t : ℕ, SpecLe (W t) (1 / lam)) ∧
+    (∀ t : ℕ,
+      HasDerivAt (fun s : ℝ => rectMatToEuclLin (W t) (rmsNormEpsVec ε (x + s • v))) (Dlin t) 0) ∧
+    (∀ t : ℕ, ‖Dlin t‖ ≤ ‖v‖ / (lam * r)) ∧
+    (∀ t : ℕ, ‖Dlin t‖ ≤ ‖v‖ / (lam * Real.sqrt ε)) ∧
+    (v = x → ∀ t : ℕ, ‖Dlin t‖ ≤ ε * ‖x‖ / (lam * r ^ 3))
+
+theorem muon_softcap_swa_qkv_jacobian_bound {T d d_k d_v : ℕ} (W : ℕ) (i : Fin T)
+    (W_Q U_Q W_K U_K : ℕ → Matrix (Fin d_k) (Fin d) ℝ)
+    (W_V U_V : ℕ → Matrix (Fin d_v) (Fin d) ℝ)
+    {η_q lam_q R_q0 η_k lam_k R_k0 η_v lam_v R_v0 c R_x R_k δ_q κ : ℝ}
+    (hη_q : 0 < η_q) (hlam_q : 0 < lam_q) (hηlam_q : η_q * lam_q ≤ 1)
+    (hWQ0 : SpecLe (W_Q 0) R_q0) (hRq0 : R_q0 ≤ 1 / lam_q) (hUQ : ∀ t, SpecLe (U_Q t) 1)
+    (hstepQ : ∀ t, W_Q (t + 1) = (1 - η_q * lam_q) • W_Q t + η_q • U_Q t)
+    (hη_k : 0 < η_k) (hlam_k : 0 < lam_k) (hηlam_k : η_k * lam_k ≤ 1)
+    (hWK0 : SpecLe (W_K 0) R_k0) (hRk0 : R_k0 ≤ 1 / lam_k) (hUK : ∀ t, SpecLe (U_K t) 1)
+    (hstepK : ∀ t, W_K (t + 1) = (1 - η_k * lam_k) • W_K t + η_k • U_K t)
+    (hη_v : 0 < η_v) (hlam_v : 0 < lam_v) (hηlam_v : η_v * lam_v ≤ 1)
+    (hWV0 : SpecLe (W_V 0) R_v0) (hRv0 : R_v0 ≤ 1 / lam_v) (hUV : ∀ t, SpecLe (U_V t) 1)
+    (hstepV : ∀ t, W_V (t + 1) = (1 - η_v * lam_v) • W_V t + η_v • U_V t)
+    (hc : 0 < c)
+    (z : ℕ → Fin T → ℝ)
+    (hκ : ∀ t : ℕ, ∀ j ∈ swaWin W i, 1 / Real.cosh (z t j / c) ^ 2 ≤ κ)
+    (Δq : EuclideanSpace ℝ (Fin d)) (hΔq : ‖Δq‖ ≤ δ_q)
+    (k x : Fin T → EuclideanSpace ℝ (Fin d))
+    (hk : ∀ j ∈ swaWin W i, ‖k j‖ ≤ R_k)
+    (hx : ∀ j ∈ swaWin W i, ‖x j‖ ≤ R_x) :
+    let Win := swaWin W i
+    let u : ℕ → Fin T → ℝ :=
+      fun t j => inner ℝ (rectMatToEuclLin (W_Q t) Δq) (rectMatToEuclLin (W_K t) (k j))
+    let psc : ℕ → Fin T → ℝ := fun t => swaCausalSmax W (fun m => logitSoftcap27 c (z t m)) i
+    let w : ℕ → Fin T → ℝ := fun t j => (1 / Real.cosh (z t j / c) ^ 2) * u t j
+    let μsc : ℕ → ℝ := fun t => ∑ j ∈ Win, psc t j * w t j
+    let V : ℕ → Fin T → EuclideanSpace ℝ (Fin d_v) :=
+      fun t j => rectMatToEuclLin (W_V t) (x j)
+    let Dsc : ℕ → EuclideanSpace ℝ (Fin d_v) :=
+      fun t => ∑ j ∈ Win, (psc t j * (w t j - μsc t)) • V t j
+    (∀ t : ℕ,
+      HasDerivAt (fun s : ℝ =>
+        swaCausalAttnOut W (fun m => logitSoftcap27 c (z t m + s * u t m)) (V t) i) (Dsc t) 0) ∧
+    (∀ t : ℕ,
+      ‖Dsc t‖ ≤ (R_x * R_k * κ * Real.sqrt ((min T (W + 1) : ℕ) : ℝ)) /
+        (Real.sqrt 2 * lam_v * lam_q * lam_k) * δ_q)
+
+theorem muon_softcap_rmsnorm_o33_witness :
+    (let e2 := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let W_V : ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun _ => (2 : ℝ) • rectEmbedO33
+     let z : Fin 4 → ℝ := ![0, 10, 10, 0]
+     let u : Fin 4 → ℝ := ![999, 1, -1, 999]
+     let x : Fin 4 → EuclideanSpace ℝ (Fin 2) := ![e2 ![999,999], e2 ![1,0], e2 ![0,1], e2 ![999,999]]
+     let Win := swaWin (T := 4) 1 2
+     let psc := swaCausalSmax 1 (fun k => logitSoftcap27 1 (z k)) 2
+     let w : Fin 4 → ℝ := fun k => (1 / Real.cosh (z k / 1) ^ 2) * u k
+     let μsc := ∑ j ∈ Win, psc j * w j
+     ∀ t : ℕ,
+       ‖∑ j ∈ Win, (psc j * (w j - μsc)) • rectMatToEuclLin (W_V t) (x j)‖ ≤
+         8 * Real.exp (-20) ∧ 8 * Real.exp (-20) < (1 : ℝ) / 500) ∧
+    (let e2 := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let W : ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun _ => (2 : ℝ) • rectEmbedO33
+     let x : EuclideanSpace ℝ (Fin 2) := e2 ![1, 0]
+     let v_orth : EuclideanSpace ℝ (Fin 2) := e2 ![0, 1]
+     let r := Real.sqrt (‖x‖ ^ 2 + (1 : ℝ))
+     let D_orth := r⁻¹ • (v_orth - ((r ^ 2)⁻¹ * inner ℝ x v_orth) • x)
+     let D_rad := r⁻¹ • (x - ((r ^ 2)⁻¹ * inner ℝ x x) • x)
+     ∀ t : ℕ,
+       ‖rectMatToEuclLin (W t) D_orth‖ ≤ Real.sqrt 2 ∧
+       ‖rectMatToEuclLin (W t) D_rad‖ ≤ 1 / Real.sqrt 2) ∧
+    (let e2 := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let W_Q : ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun _ => rectEmbedO33
+     let z : ℕ → Fin 5 → ℝ := fun _ => ![0, 10, 10, 10, 0]
+     let Δq : EuclideanSpace ℝ (Fin 2) := e2 ![1 / 2, 0]
+     let k : Fin 5 → EuclideanSpace ℝ (Fin 2) := fun _ => e2 ![1, 0]
+     let x : Fin 5 → EuclideanSpace ℝ (Fin 2) := fun _ => e2 ![0, 1]
+     let Win := swaWin (T := 5) 1 3
+     let u : ℕ → Fin 5 → ℝ :=
+       fun t j => inner ℝ (rectMatToEuclLin (W_Q t) Δq) (rectMatToEuclLin (W_Q t) (k j))
+     let psc : ℕ → Fin 5 → ℝ := fun t => swaCausalSmax 1 (fun m => logitSoftcap27 1 (z t m)) 3
+     let w : ℕ → Fin 5 → ℝ := fun t j => (1 / Real.cosh (z t j / 1) ^ 2) * u t j
+     let μsc : ℕ → ℝ := fun t => ∑ j ∈ Win, psc t j * w t j
+     ∀ t : ℕ,
+       ‖∑ j ∈ Win, (psc t j * (w t j - μsc t)) • rectMatToEuclLin (W_Q t) (x j)‖ ≤
+         2 * Real.exp (-20) ∧ 2 * Real.exp (-20) < (1 : ℝ) / 2000)
+
+```
+
+### `O34` — O34 (`O33 × A33 × O25 × O29 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **165th Lean file!**): — `Muon`-Trained Dimension-Free `SwiGLU` Jacobian, `Pre-Norm` `L`-Layer Resi
+*File*: `TheoryLab/NNSubRiemannian/O34MuonSwiGLUJacAndPreNormBlock.lean` (526 lines | 4 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem muon_swiglu_directional_jacobian_bound {d d_ff : ℕ}
+    (W_gate U_gate W_up U_up : ℕ → Matrix (Fin d_ff) (Fin d) ℝ)
+    (W_down U_down : ℕ → Matrix (Fin d) (Fin d_ff) ℝ)
+    {η_g lam_g R_g η_u lam_u R_u η_d lam_d R_d : ℝ}
+    (hη_g : 0 < η_g) (hlam_g : 0 < lam_g) (hηlam_g : η_g * lam_g ≤ 1)
+    (hη_u : 0 < η_u) (hlam_u : 0 < lam_u) (hηlam_u : η_u * lam_u ≤ 1)
+    (hη_d : 0 < η_d) (hlam_d : 0 < lam_d) (hηlam_d : η_d * lam_d ≤ 1)
+    (hWg0 : SpecLe (W_gate 0) R_g) (hRg : R_g ≤ 1 / lam_g) (hUg : ∀ t, SpecLe (U_gate t) 1)
+    (hstepG : ∀ t, W_gate (t + 1) = (1 - η_g * lam_g) • W_gate t + η_g • U_gate t)
+    (hWu0 : SpecLe (W_up 0) R_u) (hRu : R_u ≤ 1 / lam_u) (hUu : ∀ t, SpecLe (U_up t) 1)
+    (hstepU : ∀ t, W_up (t + 1) = (1 - η_u * lam_u) • W_up t + η_u • U_up t)
+    (hWd0 : SpecLe (W_down 0) R_d) (hRd : R_d ≤ 1 / lam_d) (hUd : ∀ t, SpecLe (U_down t) 1)
+    (hstepD : ∀ t, W_down (t + 1) = (1 - η_d * lam_d) • W_down t + η_d • U_down t)
+    (u v : EuclideanSpace ℝ (Fin d)) :
+    let e := (WithLp.equiv 2 (Fin d_ff → ℝ)).symm
+    let Wg : ℕ → EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d_ff) :=
+      fun t => rectMatToEuclLin (W_gate t)
+    let Wu : ℕ → EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d_ff) :=
+      fun t => rectMatToEuclLin (W_up t)
+    let Wd : ℕ → EuclideanSpace ℝ (Fin d_ff) →ₗ[ℝ] EuclideanSpace ℝ (Fin d) :=
+      fun t => rectMatToEuclLin (W_down t)
+    let Dffn : ℕ → EuclideanSpace ℝ (Fin d) := fun t =>
+      Wd t (e (fun k =>
+        siluDeriv33 (Wg t u k) * (Wg t v k) * (Wu t u k) +
+          silu28 (Wg t u k) * (Wu t v k)))
+    (∀ t : ℕ, SpecLe (W_gate t) (1 / lam_g) ∧ SpecLe (W_up t) (1 / lam_u) ∧
+      SpecLe (W_down t) (1 / lam_d)) ∧
+    (∀ t : ℕ,
+      HasDerivAt (fun s : ℝ => swigluFFN (Wg t) (Wu t) (Wd t) (u + s • v)) (Dffn t) 0) ∧
+    (∀ t : ℕ,
+      ‖Dffn t‖ ≤ (9 / 4) / (lam_d * lam_g * lam_u) * ‖u‖ * ‖v‖)
+
+theorem muon_prenorm_residual_stack_jacobian {m d L : ℕ}
+    (W U : ℕ → Matrix (Fin m) (Fin d) ℝ)
+    (G : ℕ → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin d))
+    (D_F : ℕ → EuclideanSpace ℝ (Fin d))
+    {η lam R₀ ε L_F : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
+    (hW0 : SpecLe (W 0) R₀) (hR₀ : R₀ ≤ 1 / lam) (hU : ∀ t, SpecLe (U t) 1)
+    (hstep : ∀ t, W (t + 1) = (1 - η * lam) • W t + η • U t)
+    (hε : 0 < ε) (hLF : 0 ≤ L_F) (hL : 1 ≤ L)
+    (x v : EuclideanSpace ℝ (Fin d))
+    (hG_deriv : ∀ t : ℕ,
+      HasDerivAt (fun s : ℝ => G t (rectMatToEuclLin (W t) (rmsNormEpsVec ε (x + s • v))))
+        (D_F t) 0)
+    (hG_bound : ∀ t : ℕ,
+      ‖D_F t‖ ≤ L_F * ‖rectMatToEuclLin (W t)
+        ((Real.sqrt (‖x‖ ^ 2 + ε))⁻¹ •
+          (v - ((Real.sqrt (‖x‖ ^ 2 + ε) ^ 2)⁻¹ * inner ℝ x v) • x))‖) :
+    let α : ℝ := 1 / (L : ℝ)
+    let r : ℝ := Real.sqrt (‖x‖ ^ 2 + ε)
+    let Dblock : ℕ → EuclideanSpace ℝ (Fin d) := fun t => v + α • D_F t
+    (∀ t : ℕ, SpecLe (W t) (1 / lam)) ∧
+    (∀ t : ℕ,
+      HasDerivAt (fun s : ℝ =>
+        (x + s • v) + α • G t (rectMatToEuclLin (W t) (rmsNormEpsVec ε (x + s • v))))
+        (Dblock t) 0) ∧
+    (∀ t : ℕ, ‖Dblock t‖ ≤ (1 + L_F / ((L : ℝ) * lam * r)) * ‖v‖) ∧
+    (∀ t : ℕ, ‖Dblock t‖ ≤ (1 + L_F / ((L : ℝ) * lam * Real.sqrt ε)) * ‖v‖) ∧
+    ((1 + L_F / ((L : ℝ) * lam * Real.sqrt ε)) ^ L ≤ Real.exp (L_F / (lam * Real.sqrt ε))) ∧
+    (∀ v_seq : ℕ → EuclideanSpace ℝ (Fin d),
+      (∀ ℓ < L, ‖v_seq (ℓ + 1)‖ ≤ (1 + L_F / ((L : ℝ) * lam * Real.sqrt ε)) * ‖v_seq ℓ‖) →
+      ‖v_seq L‖ ≤ Real.exp (L_F / (lam * Real.sqrt ε)) * ‖v_seq 0‖)
+
+theorem muon_swiglu_prenorm_block_bound {d d_ff : ℕ}
+    (W_gate U_gate W_up U_up : ℕ → Matrix (Fin d_ff) (Fin d) ℝ)
+    (W_down U_down : ℕ → Matrix (Fin d) (Fin d_ff) ℝ)
+    {η_g lam_g R_g η_u lam_u R_u η_d lam_d R_d ε α : ℝ} {L : ℕ}
+    (hη_g : 0 < η_g) (hlam_g : 0 < lam_g) (hηlam_g : η_g * lam_g ≤ 1)
+    (hη_u : 0 < η_u) (hlam_u : 0 < lam_u) (hηlam_u : η_u * lam_u ≤ 1)
+    (hη_d : 0 < η_d) (hlam_d : 0 < lam_d) (hηlam_d : η_d * lam_d ≤ 1)
+    (hWg0 : SpecLe (W_gate 0) R_g) (hRg : R_g ≤ 1 / lam_g) (hUg : ∀ t, SpecLe (U_gate t) 1)
+    (hstepG : ∀ t, W_gate (t + 1) = (1 - η_g * lam_g) • W_gate t + η_g • U_gate t)
+    (hWu0 : SpecLe (W_up 0) R_u) (hRu : R_u ≤ 1 / lam_u) (hUu : ∀ t, SpecLe (U_up t) 1)
+    (hstepU : ∀ t, W_up (t + 1) = (1 - η_u * lam_u) • W_up t + η_u • U_up t)
+    (hWd0 : SpecLe (W_down 0) R_d) (hRd : R_d ≤ 1 / lam_d) (hUd : ∀ t, SpecLe (U_down t) 1)
+    (hstepD : ∀ t, W_down (t + 1) = (1 - η_d * lam_d) • W_down t + η_d • U_down t)
+    (hε : 0 < ε) (hL : 1 ≤ L) (x v : EuclideanSpace ℝ (Fin d)) :
+    let e := (WithLp.equiv 2 (Fin d_ff → ℝ)).symm
+    let r : ℝ := Real.sqrt (‖x‖ ^ 2 + ε)
+    let u : EuclideanSpace ℝ (Fin d) := rmsNormEpsVec ε x
+    let Drms : EuclideanSpace ℝ (Fin d) := r⁻¹ • (v - ((r ^ 2)⁻¹ * inner ℝ x v) • x)
+    let Wg : ℕ → EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d_ff) :=
+      fun t => rectMatToEuclLin (W_gate t)
+    let Wu : ℕ → EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d_ff) :=
+      fun t => rectMatToEuclLin (W_up t)
+    let Wd : ℕ → EuclideanSpace ℝ (Fin d_ff) →ₗ[ℝ] EuclideanSpace ℝ (Fin d) :=
+      fun t => rectMatToEuclLin (W_down t)
+    let Dffn : ℕ → EuclideanSpace ℝ (Fin d) := fun t =>
+      Wd t (e (fun k =>
+        siluDeriv33 (Wg t u k) * (Wg t Drms k) * (Wu t u k) +
+          silu28 (Wg t u k) * (Wu t Drms k)))
+    let Dblock : ℕ → EuclideanSpace ℝ (Fin d) := fun t => v + α • Dffn t
+    let K : ℝ := (9 / 4) / (lam_d * lam_g * lam_u)
+    (∀ t : ℕ,
+      HasDerivAt (fun s : ℝ =>
+        (x + s • v) + α • swigluFFN (Wg t) (Wu t) (Wd t) (rmsNormEpsVec ε (x + s • v)))
+        (Dblock t) 0) ∧
+    (∀ t : ℕ, ‖Dffn t‖ ≤ K * ‖Drms‖) ∧
+    (∀ t : ℕ, ‖Dblock t‖ ≤ (1 + |α| * K / r) * ‖v‖) ∧
+    (∀ t : ℕ, ‖Dblock t‖ ≤ (1 + |α| * K / Real.sqrt ε) * ‖v‖) ∧
+    ((1 + K / ((L : ℝ) * Real.sqrt ε)) ^ L ≤ Real.exp (K / Real.sqrt ε))
+
+theorem muon_swiglu_prenorm_o34_witness :
+    let e2 := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+    let e3 := (WithLp.equiv 2 (Fin 3 → ℝ)).symm
+    let Wg : ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun _ => rectEmbed32O34
+    let Wu : ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun _ => rectSwap32O34
+    let Wd : ℕ → Matrix (Fin 2) (Fin 3) ℝ := fun _ => (2 : ℝ) • rectProj23O34
+    let x : EuclideanSpace ℝ (Fin 2) := e2 ![1, 0]
+    let v : EuclideanSpace ℝ (Fin 2) := e2 ![0, 1]
+    (Wg 0 ≠ Wu 0) ∧
+    (∀ t : ℕ,
+      let Lwg := rectMatToEuclLin (Wg t)
+      let Lwu := rectMatToEuclLin (Wu t)
+      let Lwd := rectMatToEuclLin (Wd t)
+      let Dffn := Lwd (e3 (fun k =>
+        siluDeriv33 (Lwg x k) * (Lwg v k) * (Lwu x k) + silu28 (Lwg x k) * (Lwu v k)))
+      HasDerivAt (fun s : ℝ => swigluFFN Lwg Lwu Lwd (x + s • v)) Dffn 0 ∧
+      ‖Dffn‖ ≤ 9 / 2) ∧
+    (let W : ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun _ => (2 : ℝ) • rectEmbed32O34
+     let G : ℕ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2) :=
+       fun _ y => rectMatToEuclLin rectProj23O34 y
+     let r := Real.sqrt (‖x‖ ^ 2 + (1 : ℝ))
+     let Drms := r⁻¹ • (v - ((r ^ 2)⁻¹ * inner ℝ x v) • x)
+     (∀ t : ℕ,
+       let D_F := G t (rectMatToEuclLin (W t) Drms)
+       HasDerivAt (fun s : ℝ =>
+         (x + s • v) + (1 / (4 : ℝ)) • G t (rectMatToEuclLin (W t) (rmsNormEpsVec 1 (x + s • v))))
+         (v + (1 / (4 : ℝ)) • D_F) 0 ∧
+       ‖v + (1 / (4 : ℝ)) • D_F‖ ≤ 3 / 2) ∧
+     (3 / 2 : ℝ) ^ 4 ≤ Real.exp 2) ∧
+    (let r := Real.sqrt (‖x‖ ^ 2 + (1 : ℝ))
+     let u := rmsNormEpsVec 1 x
+     let Drms := r⁻¹ • (v - ((r ^ 2)⁻¹ * inner ℝ x v) • x)
+     (∀ t : ℕ,
+       let Lwg := rectMatToEuclLin (Wg t)
+       let Lwu := rectMatToEuclLin (Wu t)
+       let Lwd := rectMatToEuclLin (Wd t)
+       let Dffn := Lwd (e3 (fun k =>
+         siluDeriv33 (Lwg u k) * (Lwg Drms k) * (Lwu u k) + silu28 (Lwg u k) * (Lwu Drms k)))
+       HasDerivAt (fun s : ℝ =>
+         (x + s • v) + (1 / (4 : ℝ)) • swigluFFN Lwg Lwu Lwd (rmsNormEpsVec 1 (x + s • v)))
+         (v + (1 / (4 : ℝ)) • Dffn) 0 ∧
+       ‖v + (1 / (4 : ℝ)) • Dffn‖ ≤ 17 / 8) ∧
+     (17 / 8 : ℝ) ^ 4 ≤ Real.exp (9 / 2))
+
+```
+
+### `O35` — O35 (`O34 × O25 × O29 × A34 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **169th Lean file!**): — `Muon`-Trained `QK-Norm` Score Sensitivity, `QK-Norm + RoPE + SWA` Context
+*File*: `TheoryLab/NNSubRiemannian/O35MuonQKNormRoPESWA.lean` (427 lines | 4 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem muon_qknorm_logit_jacobian_bound {F d : ℕ}
+    (W_Q U_Q W_K U_K : ℕ → Matrix (Fin F × Fin 2) (Fin d) ℝ)
+    {η_q lam_q R_q0 η_k lam_k R_k0 ε s : ℝ}
+    (hη_q : 0 < η_q) (hlam_q : 0 < lam_q) (hηlam_q : η_q * lam_q ≤ 1)
+    (hWQ0 : SpecLe (W_Q 0) R_q0) (hRq0 : R_q0 ≤ 1 / lam_q) (hUQ : ∀ t, SpecLe (U_Q t) 1)
+    (hstepQ : ∀ t, W_Q (t + 1) = (1 - η_q * lam_q) • W_Q t + η_q • U_Q t)
+    (hη_k : 0 < η_k) (hlam_k : 0 < lam_k) (hηlam_k : η_k * lam_k ≤ 1)
+    (hWK0 : SpecLe (W_K 0) R_k0) (hRk0 : R_k0 ≤ 1 / lam_k) (hUK : ∀ t, SpecLe (U_K t) 1)
+    (hstepK : ∀ t, W_K (t + 1) = (1 - η_k * lam_k) • W_K t + η_k • U_K t)
+    (hε : 0 < ε) (hs : 0 < s)
+    (x_q x_k δ_q δ_k : EuclideanSpace ℝ (Fin d)) :
+    let q : ℕ → EuclideanSpace ℝ (Fin F × Fin 2) := fun t => rectMatToEuclLin (W_Q t) x_q
+    let k : ℕ → EuclideanSpace ℝ (Fin F × Fin 2) := fun t => rectMatToEuclLin (W_K t) x_k
+    let u : ℕ → EuclideanSpace ℝ (Fin F × Fin 2) := fun t => rectMatToEuclLin (W_Q t) δ_q
+    let v : ℕ → EuclideanSpace ℝ (Fin F × Fin 2) := fun t => rectMatToEuclLin (W_K t) δ_k
+    let rq : ℕ → ℝ := fun t => Real.sqrt (‖q t‖ ^ 2 + ε)
+    let rk : ℕ → ℝ := fun t => Real.sqrt (‖k t‖ ^ 2 + ε)
+    let Dq : ℕ → EuclideanSpace ℝ (Fin F × Fin 2) :=
+      fun t => (rq t)⁻¹ • (u t - (((rq t) ^ 2)⁻¹ * inner ℝ (q t) (u t)) • q t)
+    let Dk : ℕ → EuclideanSpace ℝ (Fin F × Fin 2) :=
+      fun t => (rk t)⁻¹ • (v t - (((rk t) ^ 2)⁻¹ * inner ℝ (k t) (v t)) • k t)
+    let dz : ℕ → ℝ :=
+      fun t => (inner ℝ (Dq t) (rmsNormEpsVec ε (k t)) +
+        inner ℝ (rmsNormEpsVec ε (q t)) (Dk t)) / s
+    (∀ t : ℕ, SpecLe (W_Q t) (1 / lam_q) ∧ SpecLe (W_K t) (1 / lam_k)) ∧
+    (∀ t : ℕ,
+      HasDerivAt (fun τ : ℝ =>
+        inner ℝ (rmsNormEpsVec ε (rectMatToEuclLin (W_Q t) (x_q + τ • δ_q)))
+          (rmsNormEpsVec ε (rectMatToEuclLin (W_K t) (x_k + τ • δ_k))) / s) (dz t) 0) ∧
+    (∀ t : ℕ, |dz t| ≤ (‖δ_q‖ / lam_q + ‖δ_k‖ / lam_k) / (s * Real.sqrt ε))
+
+theorem muon_qknorm_rope_swa_qkv_jacobian_bound {T F d d_v : ℕ} (W : ℕ) (i : Fin T)
+    (ω : Fin F → ℝ) {ω_max ε s R_x δ_k_max : ℝ}
+    (hωmax : 0 ≤ ω_max) (hω : ∀ f : Fin F, |ω f| ≤ ω_max)
+    (hε : 0 < ε) (hs : 0 < s)
+    (W_Q U_Q W_K U_K : ℕ → Matrix (Fin F × Fin 2) (Fin d) ℝ)
+    (W_V U_V : ℕ → Matrix (Fin d_v) (Fin d) ℝ)
+    {η_q lam_q R_q0 η_k lam_k R_k0 η_v lam_v R_v0 : ℝ}
+    (hη_q : 0 < η_q) (hlam_q : 0 < lam_q) (hηlam_q : η_q * lam_q ≤ 1)
+    (hWQ0 : SpecLe (W_Q 0) R_q0) (hRq0 : R_q0 ≤ 1 / lam_q) (hUQ : ∀ t, SpecLe (U_Q t) 1)
+    (hstepQ : ∀ t, W_Q (t + 1) = (1 - η_q * lam_q) • W_Q t + η_q • U_Q t)
+    (hη_k : 0 < η_k) (hlam_k : 0 < lam_k) (hηlam_k : η_k * lam_k ≤ 1)
+    (hWK0 : SpecLe (W_K 0) R_k0) (hRk0 : R_k0 ≤ 1 / lam_k) (hUK : ∀ t, SpecLe (U_K t) 1)
+    (hstepK : ∀ t, W_K (t + 1) = (1 - η_k * lam_k) • W_K t + η_k • U_K t)
+    (hη_v : 0 < η_v) (hlam_v : 0 < lam_v) (hηlam_v : η_v * lam_v ≤ 1)
+    (hWV0 : SpecLe (W_V 0) R_v0) (hRv0 : R_v0 ≤ 1 / lam_v) (hUV : ∀ t, SpecLe (U_V t) 1)
+    (hstepV : ∀ t, W_V (t + 1) = (1 - η_v * lam_v) • W_V t + η_v • U_V t)
+    (pos : Fin T → ℝ)
+    (x_q δ_q : EuclideanSpace ℝ (Fin d))
+    (x δ_k : Fin T → EuclideanSpace ℝ (Fin d))
+    (hx : ∀ j ∈ swaWin W i, ‖x j‖ ≤ R_x)
+    (hδk : ∀ j ∈ swaWin W i, ‖δ_k j‖ ≤ δ_k_max) :
+    let Win := swaWin W i
+    let q : ℕ → EuclideanSpace ℝ (Fin F × Fin 2) := fun t => rectMatToEuclLin (W_Q t) x_q
+    let u : ℕ → EuclideanSpace ℝ (Fin F × Fin 2) := fun t => rectMatToEuclLin (W_Q t) δ_q
+    let k : ℕ → Fin T → EuclideanSpace ℝ (Fin F × Fin 2) :=
+      fun t j => rectMatToEuclLin (W_K t) (x j)
+    let v : ℕ → Fin T → EuclideanSpace ℝ (Fin F × Fin 2) :=
+      fun t j => rectMatToEuclLin (W_K t) (δ_k j)
+    let V : ℕ → Fin T → EuclideanSpace ℝ (Fin d_v) :=
+      fun t j => rectMatToEuclLin (W_V t) (x j)
+    let rq : ℕ → ℝ := fun t => Real.sqrt (‖q t‖ ^ 2 + ε)
+    let rk : ℕ → Fin T → ℝ := fun t j => Real.sqrt (‖k t j‖ ^ 2 + ε)
+    let Dq : ℕ → EuclideanSpace ℝ (Fin F × Fin 2) :=
+      fun t => (rq t)⁻¹ • (u t - (((rq t) ^ 2)⁻¹ * inner ℝ (q t) (u t)) • q t)
+    let Dk : ℕ → Fin T → EuclideanSpace ℝ (Fin F × Fin 2) :=
+      fun t j => (rk t j)⁻¹ • (v t j - (((rk t j) ^ 2)⁻¹ * inner ℝ (k t j) (v t j)) • k t j)
+    let zt : ℕ → ℝ → Fin T → ℝ := fun t τ j =>
+      inner ℝ (ropeF ω (pos i - pos j) (rmsNormEpsVec ε (q t + τ • u t)))
+        (rmsNormEpsVec ε (k t j + τ • v t j)) / s
+    let dz : ℕ → Fin T → ℝ := fun t j =>
+      (inner ℝ (ropeF ω (pos i - pos j) (Dq t)) (rmsNormEpsVec ε (k t j)) +
+        inner ℝ (ropeF ω (pos i - pos j) (rmsNormEpsVec ε (q t))) (Dk t j)) / s
+    let p : ℕ → Fin T → ℝ := fun t => swaCausalSmax W (zt t 0) i
+    let μ : ℕ → ℝ := fun t => ∑ j ∈ Win, p t j * dz t j
+    let Dout : ℕ → EuclideanSpace ℝ (Fin d_v) :=
+      fun t => ∑ j ∈ Win, (p t j * (dz t j - μ t)) • V t j
+    (∀ t : ℕ, HasDerivAt (fun τ : ℝ => swaCausalAttnOut W (zt t τ) (V t) i) (Dout t) 0) ∧
+    (∀ t : ℕ,
+      ‖Dout t‖ ≤ (R_x * Real.sqrt ((min T (W + 1) : ℕ) : ℝ) /
+        (s * lam_v * Real.sqrt (2 * ε))) * (‖δ_q‖ / lam_q + δ_k_max / lam_k))
+
+theorem muon_qknorm_rope_shift_stability {F d : ℕ}
+    (ω : Fin F → ℝ) {ω_max ε s : ℝ}
+    (hωmax : 0 ≤ ω_max) (hω : ∀ f : Fin F, |ω f| ≤ ω_max)
+    (hε : 0 < ε) (hs : 0 < s)
+    (W_Q W_K : Matrix (Fin F × Fin 2) (Fin d) ℝ)
+    (x_q x_k : EuclideanSpace ℝ (Fin d)) (Δ Δ' : ℝ) :
+    |inner ℝ (ropeF ω Δ (rmsNormEpsVec ε (rectMatToEuclLin W_Q x_q)))
+        (rmsNormEpsVec ε (rectMatToEuclLin W_K x_k)) / s -
+      inner ℝ (ropeF ω Δ' (rmsNormEpsVec ε (rectMatToEuclLin W_Q x_q)))
+        (rmsNormEpsVec ε (rectMatToEuclLin W_K x_k)) / s| ≤
+      ω_max * |Δ - Δ'| / s
+
+theorem muon_qknorm_rope_swa_o35_witness :
+    let e2 := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+    let W_Q : ℕ → Matrix (Fin 1 × Fin 2) (Fin 2) ℝ := fun _ => matId12O35
+    let W_K : ℕ → Matrix (Fin 1 × Fin 2) (Fin 2) ℝ := fun _ => matSwap12O35
+    let W_V : ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun _ => (2 : ℝ) • rectEmbed32O35
+    let ω : Fin 1 → ℝ := ![1]
+    let x_q : EuclideanSpace ℝ (Fin 2) := e2 ![1, 0]
+    let δ_q : EuclideanSpace ℝ (Fin 2) := e2 ![0, 1]
+    let x : Fin 5 → EuclideanSpace ℝ (Fin 2) := fun _ => e2 ![1, 0]
+    let δ_k : Fin 5 → EuclideanSpace ℝ (Fin 2) := fun _ => e2 ![0, 1]
+    let pos : Fin 5 → ℝ := ![0, 1, 2, 3, 4]
+    let Win := swaWin (T := 5) 1 3
+    (W_Q 0 ≠ W_K 0) ∧
+    (∀ t : ℕ,
+      let q := rectMatToEuclLin (W_Q t) x_q
+      let u := rectMatToEuclLin (W_Q t) δ_q
+      let k := fun j => rectMatToEuclLin (W_K t) (x j)
+      let v := fun j => rectMatToEuclLin (W_K t) (δ_k j)
+      let V := fun j => rectMatToEuclLin (W_V t) (x j)
+      let rq := Real.sqrt (‖q‖ ^ 2 + 1)
+      let rk := fun j => Real.sqrt (‖k j‖ ^ 2 + 1)
+      let Dq := rq⁻¹ • (u - ((rq ^ 2)⁻¹ * inner ℝ q u) • q)
+      let Dk := fun j => (rk j)⁻¹ • (v j - (((rk j) ^ 2)⁻¹ * inner ℝ (k j) (v j)) • k j)
+      let z0 := fun j =>
+        inner ℝ (ropeF ω (pos 3 - pos j) (rmsNormEpsVec 1 q)) (rmsNormEpsVec 1 (k j)) / Real.sqrt 2
+      let dz := fun j =>
+        (inner ℝ (ropeF ω (pos 3 - pos j) Dq) (rmsNormEpsVec 1 (k j)) +
+          inner ℝ (ropeF ω (pos 3 - pos j) (rmsNormEpsVec 1 q)) (Dk j)) / Real.sqrt 2
+      let p := swaCausalSmax 1 z0 3
+      let μ := ∑ j ∈ Win, p j * dz j
+      |dz 2| ≤ Real.sqrt 2 ∧
+      ‖∑ j ∈ Win, (p j * (dz j - μ)) • V j‖ ≤ 2 * Real.sqrt 2) ∧
+    (∀ Δ Δ' : ℝ,
+      |inner ℝ (ropeF ω Δ (rmsNormEpsVec 1 (rectMatToEuclLin (W_Q 0) x_q)))
+          (rmsNormEpsVec 1 (rectMatToEuclLin (W_K 0) (x 0))) / Real.sqrt 2 -
+        inner ℝ (ropeF ω Δ' (rmsNormEpsVec 1 (rectMatToEuclLin (W_Q 0) x_q)))
+          (rmsNormEpsVec 1 (rectMatToEuclLin (W_K 0) (x 0))) / Real.sqrt 2| ≤
+        |Δ - Δ'| / Real.sqrt 2)
+
+```
+
+### `O36` — O36 (`O35 × O25 × O29 × A35 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **173rd Lean file!**): — `LayerNorm-ε → Muon Linear` Shift-Annihilation Chain, `Muon` `QuickGELU(β)
+*File*: `TheoryLab/NNSubRiemannian/O36MuonLayerNormQuickGELUAndALiBi.lean` (340 lines | 4 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem muon_layernorm_linear_jacobian_chain {m d : ℕ}
+    (W U : ℕ → Matrix (Fin m) (Fin d) ℝ)
+    {η lam R₀ ε : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
+    (hW0 : SpecLe (W 0) R₀) (hR₀ : R₀ ≤ 1 / lam) (hU : ∀ t, SpecLe (U t) 1)
+    (hstep : ∀ t, W (t + 1) = (1 - η * lam) • W t + η • U t)
+    (hd : 1 ≤ d) (hε : 0 < ε) (x v : EuclideanSpace ℝ (Fin d)) :
+    let xc := meanCenter35 x
+    let vc := meanCenter35 v
+    let rc := Real.sqrt (‖xc‖ ^ 2 + ε)
+    let Dln := rc⁻¹ • (vc - ((rc ^ 2)⁻¹ * inner ℝ xc vc) • xc)
+    let Dlin : ℕ → EuclideanSpace ℝ (Fin m) := fun t => rectMatToEuclLin (W t) Dln
+    (∀ t : ℕ, SpecLe (W t) (1 / lam)) ∧
+    (∀ t : ℕ,
+      HasDerivAt (fun τ : ℝ => rectMatToEuclLin (W t) (layerNormEps35 ε (x + τ • v))) (Dlin t) 0) ∧
+    (∀ c : ℝ, v = c • onesVec35 d → ∀ t : ℕ, Dlin t = 0) ∧
+    (∀ t : ℕ, ‖Dlin t‖ ≤ ‖v‖ / (lam * rc)) ∧
+    (∀ t : ℕ, ‖Dlin t‖ ≤ ‖v‖ / (lam * Real.sqrt ε))
+
+theorem muon_quickgelu_mlp_lipschitz_and_relu_gap {d d_ff : ℕ}
+    (W_1 U_1 : ℕ → Matrix (Fin d_ff) (Fin d) ℝ)
+    (W_2 U_2 : ℕ → Matrix (Fin d) (Fin d_ff) ℝ)
+    {η_1 lam_1 R_1 η_2 lam_2 R_2 β : ℝ}
+    (hη_1 : 0 < η_1) (hlam_1 : 0 < lam_1) (hηlam_1 : η_1 * lam_1 ≤ 1)
+    (hW10 : SpecLe (W_1 0) R_1) (hR1 : R_1 ≤ 1 / lam_1) (hU1 : ∀ t, SpecLe (U_1 t) 1)
+    (hstep1 : ∀ t, W_1 (t + 1) = (1 - η_1 * lam_1) • W_1 t + η_1 • U_1 t)
+    (hη_2 : 0 < η_2) (hlam_2 : 0 < lam_2) (hηlam_2 : η_2 * lam_2 ≤ 1)
+    (hW20 : SpecLe (W_2 0) R_2) (hR2 : R_2 ≤ 1 / lam_2) (hU2 : ∀ t, SpecLe (U_2 t) 1)
+    (hstep2 : ∀ t, W_2 (t + 1) = (1 - η_2 * lam_2) • W_2 t + η_2 • U_2 t)
+    (hβ : 0 < β) :
+    let e := (WithLp.equiv 2 (Fin d_ff → ℝ)).symm
+    let mlpQG : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) :=
+      fun t x => rectMatToEuclLin (W_2 t)
+        (e fun k => quickGelu35 β (rectMatToEuclLin (W_1 t) x k))
+    let mlpReLU : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) :=
+      fun t x => rectMatToEuclLin (W_2 t)
+        (e fun k => max (rectMatToEuclLin (W_1 t) x k) 0)
+    (∀ t : ℕ, SpecLe (W_1 t) (1 / lam_1) ∧ SpecLe (W_2 t) (1 / lam_2)) ∧
+    (∀ t : ℕ, ∀ x y : EuclideanSpace ℝ (Fin d),
+      ‖mlpQG t x - mlpQG t y‖ ≤ (5 / 4) / (lam_1 * lam_2) * ‖x - y‖) ∧
+    (∀ t : ℕ, ∀ x : EuclideanSpace ℝ (Fin d),
+      ‖mlpQG t x - mlpReLU t x‖ ≤ Real.sqrt (d_ff : ℝ) / (lam_2 * β))
+
+theorem muon_alibi_swa_slope_jacobian_bound {T d d_v : ℕ} (W : ℕ) (i : Fin T)
+    (W_V U_V : ℕ → Matrix (Fin d_v) (Fin d) ℝ)
+    {η_v lam_v R_v0 R_x : ℝ}
+    (hη_v : 0 < η_v) (hlam_v : 0 < lam_v) (hηlam_v : η_v * lam_v ≤ 1)
+    (hWV0 : SpecLe (W_V 0) R_v0) (hRv0 : R_v0 ≤ 1 / lam_v) (hUV : ∀ t, SpecLe (U_V t) 1)
+    (hstepV : ∀ t, W_V (t + 1) = (1 - η_v * lam_v) • W_V t + η_v • U_V t)
+    (pos z₀ : Fin T → ℝ) (m δ_m : ℝ)
+    (x : Fin T → EuclideanSpace ℝ (Fin d))
+    (hpos : ∀ j ∈ swaWin W i, 0 ≤ pos i - pos j ∧ pos i - pos j ≤ (W : ℝ))
+    (hx : ∀ j ∈ swaWin W i, ‖x j‖ ≤ R_x) :
+    let Win := swaWin W i
+    let z_m : Fin T → ℝ := fun j => z₀ j - m * (pos i - pos j)
+    let u : Fin T → ℝ := fun j => -(δ_m * (pos i - pos j))
+    let p : Fin T → ℝ := swaCausalSmax W z_m i
+    let μ : ℝ := ∑ j ∈ Win, p j * u j
+    let V : ℕ → Fin T → EuclideanSpace ℝ (Fin d_v) := fun t j => rectMatToEuclLin (W_V t) (x j)
+    let Dout : ℕ → EuclideanSpace ℝ (Fin d_v) := fun t => ∑ j ∈ Win, (p j * (u j - μ)) • V t j
+    (∀ t : ℕ, SpecLe (W_V t) (1 / lam_v)) ∧
+    (∀ t : ℕ, HasDerivAt (fun τ : ℝ =>
+      swaCausalAttnOut W (fun j => z₀ j - (m + τ * δ_m) * (pos i - pos j)) (V t) i) (Dout t) 0) ∧
+    (∀ t : ℕ,
+      ‖Dout t‖ ≤ (R_x * (W : ℝ) * Real.sqrt ((min T (W + 1) : ℕ) : ℝ) /
+        (Real.sqrt 2 * lam_v)) * |δ_m|)
+
+theorem muon_ln_qg_alibi_o36_witness :
+    let e2 := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+    let e3 := (WithLp.equiv 2 (Fin 3 → ℝ)).symm
+    let W : ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun _ => (2 : ℝ) • rectEmbed32O36
+    let W1 : ℕ → Matrix (Fin 3) (Fin 2) ℝ := fun _ => rectEmbed32O36
+    let W2 : ℕ → Matrix (Fin 2) (Fin 3) ℝ := fun _ => (2 : ℝ) • rectProj23O36
+    (let x : EuclideanSpace ℝ (Fin 2) := 0
+     let v : EuclideanSpace ℝ (Fin 2) := onesVec35 2
+     let rc := Real.sqrt (‖meanCenter35 x‖ ^ 2 + 1)
+     let Dln := rc⁻¹ • (meanCenter35 v - ((rc ^ 2)⁻¹ * inner ℝ (meanCenter35 x) (meanCenter35 v)) • meanCenter35 x)
+     ∀ t : ℕ, rectMatToEuclLin (W t) Dln = 0) ∧
+    (∀ t : ℕ, ∀ x y : EuclideanSpace ℝ (Fin 2),
+      ‖rectMatToEuclLin (W2 t) (e3 fun k => quickGelu35 (17 / 10) (rectMatToEuclLin (W1 t) x k)) -
+        rectMatToEuclLin (W2 t) (e3 fun k => quickGelu35 (17 / 10) (rectMatToEuclLin (W1 t) y k))‖ ≤
+        (5 / 2) * ‖x - y‖ ∧
+      ‖rectMatToEuclLin (W2 t) (e3 fun k => quickGelu35 (17 / 10) (rectMatToEuclLin (W1 t) x k)) -
+        rectMatToEuclLin (W2 t) (e3 fun k => max (rectMatToEuclLin (W1 t) x k) 0)‖ ≤
+        (20 / 17) * Real.sqrt 3) ∧
+    (let pos : Fin 5 → ℝ := ![0, 1, 2, 3, 4]
+     let z₀ : Fin 5 → ℝ := fun _ => 0
+     let x : Fin 5 → EuclideanSpace ℝ (Fin 2) := fun _ => e2 ![1, 0]
+     let Win := swaWin (T := 5) 1 3
+     let z_m : Fin 5 → ℝ := fun j => z₀ j - (1 / 2) * (pos 3 - pos j)
+     let u : Fin 5 → ℝ := fun j => -((1 : ℝ) * (pos 3 - pos j))
+     let p := swaCausalSmax 1 z_m 3
+     let μ := ∑ j ∈ Win, p j * u j
+     ∀ t : ℕ, ‖∑ j ∈ Win, (p j * (u j - μ)) • rectMatToEuclLin (W t) (x j)‖ ≤ 2)
+
+```

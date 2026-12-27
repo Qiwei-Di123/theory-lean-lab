@@ -1,0 +1,2777 @@
+# 严厉外部审稿指令（请严格按此角色与格式输出审稿意见）
+
+> **致审稿 AI（ChatGPT）**：你现在是一位以严谨、毒舌、直击本质著称的 **ICML / NeurIPS / COLT Senior Area Chair + 形式化数学（Lean 4）独立审计官**。
+> 请**禁止任何客套吹捧、禁止复述背景凑字数**。本项目所有 Lean 4 证明体已经由 Lean 4.27 内核 100% 验证（`0 sorry, 0 custom axioms`），所以**不要怀疑证明逻辑对错**——你的核心价值是审查 **Lean 编译器查不出来的科学真伪与研究格局**：
+>
+> **本次审稿模式**：架构原语支柱 `A` 深度审稿
+> **重点审查维度**：
+> - 审查现代大模型架构原语（注意力/Norm/RoPE/MLP/残差/生成流等）的覆盖深度、是否存在重复 Jacobian 包装、以及最缺的架构级本质定理。
+> - 逐模块审视精确 Lean `theorem` 声明，点出哪些模块最有含金量、哪些模块属于重复包装或假设过窄；
+> - 为本支柱提出 3 个最值得攻克的 Level 2+ 硬核前沿问题。
+>
+> ### 请严格按以下 4 个固定章节输出中文审稿报告：
+> 1. **🔴 红牌警报（去水、套路与假设漏洞审计）**：直接点名哪些模块只是 trivial 包装 / 换皮 / 模板循环，或者哪条 Lean 定理声明塞了过强前提导致数学结论退化/脱节真实神经网络。
+> 2. **⚖️ 核心假设与理论格局批判**：抛开工程细节，从“能否真正统一解释深度神经网络”的第一性原理出发，批判现有框架最薄弱或最不自然的假设是什么。
+> 3. **🧭 下一步最有价值的 3 个硬核盲区**：指出整座理论地基里目前最缺、一旦补上能撬动最多真实论文的 3 个关键理论方向。
+> 4. **📋 可直接回流系统的可执行建议块**（给作者直接贴回 Agent 用）：
+>    - 建议停止/合并/重构的模块或模式；
+>    - 3 条可直接加入 `CONJECTURES.md` 的高含金量新猜想（每条写清：目标支柱 `A/O/D/M`、精确数学主张、为什么不是空中楼阁、最容易踩的隐藏前提）。
+
+---
+## 项目快照（自动机器提取）
+- **仓库**：`https://github.com/Qiwei-Di123/theory-lean-lab`（分支 `main` @ `f1428b9`，提交时间 `2026-12-26 22:01:08 -0800`）
+- **生成时间**：`2026-12-27 06:40 UTC`
+- **Lean 4 完整性扫描**：`PASSED: 174 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **规模统计**：`174` 个 Lean 文件（`107,309` 行），机器提取公开 `theorem` **`1176`** 条、公开 `lemma` **`353`** 条
+- **各支柱分布**：`C`=6（核心地基）｜ `E`=25（线性矩阵几何，已封箱）｜ `A`=35（架构）｜ `O`=36（优化器）｜ `D`=35（长时动力学与泛化）｜ `M`=35（宏观有效理论）｜ Base=2
+
+---
+## 支柱 `A` 全部 35 个模块精确 Lean 定理声明（已剥离证明体）
+
+### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
+*File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
+
+```lean
+theorem softmaxEucl_add_smul_ones {T : ℕ} (z : EuclideanSpace ℝ (Fin T)) (c : ℝ) :
+    softmaxEucl (z + c • onesVec) = softmaxEucl z
+
+theorem hasFDerivAt_softmaxEucl {T : ℕ} (hT : 0 < T) (z : EuclideanSpace ℝ (Fin T)) :
+    HasFDerivAt softmaxEucl (softmaxJac (fun k => softmaxEucl z k)) z
+
+theorem contDiff_softmaxEucl {T : ℕ} (hT : 0 < T) {n : WithTop ℕ∞} :
+    ContDiff ℝ n (softmaxEucl (T := T))
+
+theorem inner_softmaxJac_eq_pCov {T : ℕ} {p : Fin T → ℝ} (hsum : ∑ k : Fin T, p k = 1)
+    (u v : EuclideanSpace ℝ (Fin T)) :
+    inner ℝ u (softmaxJac p v) = pCov p (fun i => u i) (fun i => v i)
+
+theorem softmaxJac_symm_and_psd {T : ℕ} {p : Fin T → ℝ}
+    (hnonneg : ∀ i, 0 ≤ p i) (hsum : ∑ k : Fin T, p k = 1)
+    (u v : EuclideanSpace ℝ (Fin T)) :
+    inner ℝ u (softmaxJac p v) = inner ℝ (softmaxJac p u) v ∧
+    0 ≤ inner ℝ u (softmaxJac p u)
+
+theorem softmax_vertSpace_eq_span_ones {T : ℕ} (hT : 0 < T)
+    (z v : EuclideanSpace ℝ (Fin T)) :
+    v ∈ vertSpace softmaxEucl z ↔ ∃ c : ℝ, v = c • onesVec
+
+theorem softmax_horizField_and_ntk2 {T : ℕ} (hT : 0 < T)
+    (z a b : EuclideanSpace ℝ (Fin T)) :
+    horizField softmaxEucl a z = softmaxJac (fun k => softmaxEucl z k) a ∧
+    ntk2 softmaxEucl z a b =
+      inner ℝ (softmaxJac (fun k => softmaxEucl z k) a)
+        (softmaxJac (fun k => softmaxEucl z k) b)
+
+theorem softmaxJac_trace_and_frob_bounds {T : ℕ} (hT : 0 < T) {p : Fin T → ℝ}
+    (hnonneg : ∀ i, 0 ≤ p i) (hsum : ∑ k : Fin T, p k = 1) :
+    (∑ i : Fin T, softmaxJac p (stdE i) i = 1 - ∑ i : Fin T, p i ^ 2) ∧
+    (0 ≤ 1 - ∑ i : Fin T, p i ^ 2) ∧
+    (1 - ∑ i : Fin T, p i ^ 2 ≤ 1 - 1 / (T : ℝ)) ∧
+    ((1 - ∑ i : Fin T, p i ^ 2) -
+        ∑ i : Fin T, ∑ j : Fin T, (softmaxJac p (stdE j) i) ^ 2 =
+      ∑ i : Fin T, p i * (1 - p i) ^ 2 +
+        ∑ i : Fin T, p i * (p i - ∑ k : Fin T, p k ^ 2) ^ 2) ∧
+    (∑ i : Fin T, ∑ j : Fin T, (softmaxJac p (stdE j) i) ^ 2 ≤
+      1 - ∑ i : Fin T, p i ^ 2)
+
+theorem logSumExp_gradient_and_hessian {T : ℕ} (hT : 0 < T) (z : EuclideanSpace ℝ (Fin T)) :
+    gradient logSumExp z = softmaxEucl z ∧
+    fderiv ℝ (gradient logSumExp) z = softmaxJac (fun k => softmaxEucl z k)
+
+theorem negEntropy_hessian_and_fisherRao_duality {T : ℕ}
+    {p : EuclideanSpace ℝ (Fin T)}
+    (hpos : ∀ i, 0 < p i) :
+    (gradient negEntropy p = WithLp.toLp 2 (fun i => Real.log (p i) + 1)) ∧
+    (fderiv ℝ (gradient negEntropy) p = fisherRaoOp (fun i => p i)) ∧
+    (∀ v : EuclideanSpace ℝ (Fin T), ∑ i : Fin T, v i = 0 →
+      softmaxJac (fun i => p i) (fisherRaoOp (fun i => p i) v) = v) ∧
+    (∀ w : EuclideanSpace ℝ (Fin T),
+      fisherRaoOp (fun i => p i) (softmaxJac (fun i => p i) w) =
+        w - pMean (fun i => p i) (fun i => w i) • onesVec)
+
+theorem softmax_horizField_deriv_eq_pCum3 {T : ℕ} (hT : 0 < T)
+    (z a b w : EuclideanSpace ℝ (Fin T)) :
+    inner ℝ b (fderiv ℝ (horizField softmaxEucl a) z w) =
+      pCum3 (fun k => softmaxEucl z k) (fun k => a k) (fun k => b k) (fun k => w k)
+
+theorem softmax_vertCoupling_eq_zero {T : ℕ} (hT : 0 < T)
+    (z a b : EuclideanSpace ℝ (Fin T)) :
+    vertCoupling softmaxEucl z a b = 0 ∧
+    vertCouplingPlus softmaxEucl z a b = 0 ∧
+    vertCouplingMinus softmaxEucl z a b = 0
+
+theorem softmax_collapse_exponential_bound {T : ℕ} (hT : 0 < T)
+    (z : Fin T → ℝ) (i₀ : Fin T) (Δ : ℝ)
+    (hgap : ∀ j : Fin T, j ≠ i₀ → Δ ≤ z i₀ - z j) :
+    (∀ j : Fin T, j ≠ i₀ → softmaxVec z j ≤ Real.exp (-Δ)) ∧
+    (1 - softmaxVec z i₀ ≤ ((T : ℝ) - 1) * Real.exp (-Δ)) ∧
+    (1 - ∑ k : Fin T, softmaxVec z k ^ 2 ≤ 2 * ((T : ℝ) - 1) * Real.exp (-Δ))
+
+theorem qknorm_temperature_lock_theorem {T d : ℕ} (hT : 2 ≤ T)
+    (q : EuclideanSpace ℝ (Fin d)) (K : Fin T → EuclideanSpace ℝ (Fin d))
+    {τ R_q R_k : ℝ} (hτ : 0 < τ) (hRq : 0 ≤ R_q)
+    (hq : ‖q‖ ≤ R_q) (hK : ∀ j, ‖K j‖ ≤ R_k) :
+    let z : Fin T → ℝ := fun j => inner ℝ q (K j) / τ
+    let p : Fin T → ℝ := softmaxVec z
+    let m : ℝ := (1 + ((T : ℝ) - 1) * Real.exp (2 * R_q * R_k / τ))⁻¹
+    0 < m ∧
+    (∀ j : Fin T, m ≤ p j) ∧
+    (((T : ℝ) - 1) * m ≤ 1 - ∑ k : Fin T, p k ^ 2) ∧
+    (((T : ℝ) - 1) * m ≤ shannonEntropy p)
+
+theorem softmax_a01_witnesses :
+    let z0 : EuclideanSpace ℝ (Fin 2) := 0
+    let z1 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![Real.log 3, 0]
+    let p0 : Fin 2 → ℝ := fun k => softmaxEucl z0 k
+    let p1 : Fin 2 → ℝ := fun k => softmaxEucl z1 k
+    (p0 0 = 1 / 2 ∧ p0 1 = 1 / 2 ∧
+      ∑ i : Fin 2, softmaxJac p0 (stdE i) i = 1 / 2 ∧
+      pCum3 p0 (fun k => stdE 0 k) (fun k => stdE 0 k) (fun k => stdE 0 k) = 0 ∧
+      shannonEntropy p0 = Real.log 2) ∧
+    (p1 0 = 3 / 4 ∧ p1 1 = 1 / 4 ∧
+      ∑ i : Fin 2, softmaxJac p1 (stdE i) i = 3 / 8 ∧
+      pCum3 p1 (fun k => stdE 0 k) (fun k => stdE 0 k) (fun k => stdE 0 k) = -3 / 32) ∧
+    (let q : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
+     let K : Fin 2 → EuclideanSpace ℝ (Fin 1) :=
+       ![WithLp.toLp 2 ![1], WithLp.toLp 2 ![-1]]
+     let pK := softmaxVec (fun j : Fin 2 => inner ℝ q (K j) / 1)
+     (1 + Real.exp 2)⁻¹ ≤ pK 0 ∧ (1 + Real.exp 2)⁻¹ ≤ pK 1 ∧
+     (1 + Real.exp 2)⁻¹ ≤ 1 - ∑ k : Fin 2, pK k ^ 2 ∧
+     (1 + Real.exp 2)⁻¹ ≤ shannonEntropy pK)
+
+```
+
+### `A02` — A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
+*File*: `TheoryLab/NNSubRiemannian/A02MultiNeuronCompetition.lean` (740 lines | 8 theorems, 0 lemmas, 3 defs)
+
+```lean
+theorem twoLayer_mem_vertSpace_iff {m d N : ℕ} (σ : ℝ → ℝ)
+    (X : Fin N → EuclideanSpace ℝ (Fin d)) {θ : TwoLayerParam m d}
+    (hσ : ∀ j α, DifferentiableAt ℝ σ (preActCLM X j α θ))
+    (v : TwoLayerParam m d) :
+    v ∈ vertSpace (twoLayerNet σ X) θ ↔
+      ∀ α : Fin N,
+        ∑ j : Fin m, (v (Sum.inl j) * σ (preActCLM X j α θ) +
+          θ (Sum.inl j) * deriv σ (preActCLM X j α θ) * preActCLM X j α v) = 0
+
+theorem multiNeuron_inner_vertCouplingMinus_decomp {m d N : ℕ} (σ : ℝ → ℝ)
+    (X : Fin N → EuclideanSpace ℝ (Fin d)) {θ : TwoLayerParam m d}
+    (hσ : ∀ j α, ContDiffAt ℝ 2 σ (preActCLM X j α θ))
+    (u w : EuclideanSpace ℝ (Fin N))
+    {v : TwoLayerParam m d} (hv : v ∈ vertSpace (twoLayerNet σ X) θ) :
+    inner ℝ v (vertCouplingMinus (twoLayerNet σ X) θ u w) =
+      (2⁻¹ : ℝ) * ∑ j : Fin m, ∑ k : Fin d,
+        v (Sum.inr (j, k)) *
+          (actS σ X θ w j * featG σ X θ u j k - actS σ X θ u j * featG σ X θ w j k) +
+      (2⁻¹ : ℝ) * ∑ j : Fin m, θ (Sum.inl j) ^ 2 * ∑ k : Fin d,
+        v (Sum.inr (j, k)) *
+          ∑ k' : Fin d,
+            (curvH σ X θ u j k k' * featG σ X θ w j k' -
+              curvH σ X θ w j k k' * featG σ X θ u j k')
+
+theorem twin_neuron_splitting_mode_holonomy {m d N : ℕ} (σ : ℝ → ℝ)
+    (X : Fin N → EuclideanSpace ℝ (Fin d)) {θ : TwoLayerParam m d}
+    (hσ : ∀ j α, ContDiffAt ℝ 2 σ (preActCLM X j α θ))
+    {j₁ j₂ : Fin m} (hne : j₁ ≠ j₂)
+    (hw_eq : ∀ k : Fin d, θ (Sum.inr (j₁, k)) = θ (Sum.inr (j₂, k)))
+    (ha₁ : θ (Sum.inl j₁) ≠ 0) (ha₂ : θ (Sum.inl j₂) ≠ 0)
+    (h : Fin d → ℝ) (u w : EuclideanSpace ℝ (Fin N)) :
+    let v := splitModeVec j₁ j₂ (θ (Sum.inl j₁)) (θ (Sum.inl j₂)) h
+    v ∈ vertSpace (twoLayerNet σ X) θ ∧
+    inner ℝ v (vertCouplingMinus (twoLayerNet σ X) θ u w) =
+      (2⁻¹ : ℝ) * ((θ (Sum.inl j₁))⁻¹ - (θ (Sum.inl j₂))⁻¹) *
+        ∑ k : Fin d, h k *
+          (actS σ X θ w j₁ * featG σ X θ u j₁ k - actS σ X θ u j₁ * featG σ X θ w j₁ k) +
+      (2⁻¹ : ℝ) * (θ (Sum.inl j₁) - θ (Sum.inl j₂)) *
+        ∑ k : Fin d, h k *
+          ∑ k' : Fin d,
+            (curvH σ X θ u j₁ k k' * featG σ X θ w j₁ k' -
+              curvH σ X θ w j₁ k k' * featG σ X θ u j₁ k')
+
+theorem twin_neuron_horizField_eq {m d N : ℕ} (σ : ℝ → ℝ)
+    (X : Fin N → EuclideanSpace ℝ (Fin d)) {θ : TwoLayerParam m d}
+    (hσ : ∀ j α, DifferentiableAt ℝ σ (preActCLM X j α θ))
+    {j₁ j₂ : Fin m}
+    (ha_eq : θ (Sum.inl j₁) = θ (Sum.inl j₂))
+    (hw_eq : ∀ k : Fin d, θ (Sum.inr (j₁, k)) = θ (Sum.inr (j₂, k)))
+    (u : EuclideanSpace ℝ (Fin N)) :
+    horizField (twoLayerNet σ X) u θ (Sum.inl j₁) =
+      horizField (twoLayerNet σ X) u θ (Sum.inl j₂) ∧
+    ∀ k : Fin d,
+      horizField (twoLayerNet σ X) u θ (Sum.inr (j₁, k)) =
+        horizField (twoLayerNet σ X) u θ (Sum.inr (j₂, k))
+
+theorem twin_neuron_competition_bifurcation {m d N : ℕ} (σ : ℝ → ℝ)
+    (X : Fin N → EuclideanSpace ℝ (Fin d)) {θ : TwoLayerParam m d}
+    (hσ : ∀ j α, ContDiffAt ℝ 2 σ (preActCLM X j α θ))
+    {j₁ j₂ : Fin m} (hne : j₁ ≠ j₂)
+    (ha_eq : θ (Sum.inl j₁) = θ (Sum.inl j₂))
+    (hw_eq : ∀ k : Fin d, θ (Sum.inr (j₁, k)) = θ (Sum.inr (j₂, k)))
+    (u : EuclideanSpace ℝ (Fin N)) (δa : ℝ) (δw : Fin d → ℝ) :
+    let δ := twinPerturb j₁ j₂ δa δw
+    let Da : ℝ := ∑ k : Fin d, featG σ X θ u j₁ k * δw k
+    let Dw : Fin d → ℝ := fun k =>
+      δa * featG σ X θ u j₁ k +
+        θ (Sum.inl j₁) * ∑ k' : Fin d, curvH σ X θ u j₁ k k' * δw k'
+    HasDerivAt (fun t : ℝ =>
+        (horizField (twoLayerNet σ X) u (θ + t • δ) (Sum.inl j₁) -
+         horizField (twoLayerNet σ X) u (θ + t • δ) (Sum.inl j₂)) / 2) Da 0 ∧
+    (∀ k : Fin d, HasDerivAt (fun t : ℝ =>
+        (horizField (twoLayerNet σ X) u (θ + t • δ) (Sum.inr (j₁, k)) -
+         horizField (twoLayerNet σ X) u (θ + t • δ) (Sum.inr (j₂, k))) / 2) (Dw k) 0) ∧
+    (δa * Da + ∑ k : Fin d, δw k * Dw k =
+      2 * δa * ∑ k : Fin d, featG σ X θ u j₁ k * δw k +
+      θ (Sum.inl j₁) * ∑ α : Fin N,
+        u α * deriv (deriv σ) (preActCLM X j₁ α θ) * (∑ k : Fin d, δw k * X α k) ^ 2)
+
+theorem homogeneous_neuron_balance_hasDerivAt_zero {m d N : ℕ} (σ : ℝ → ℝ)
+    (X : Fin N → EuclideanSpace ℝ (Fin d)) (p : ℝ) (j : Fin m)
+    (θ : ℝ → TwoLayerParam m d) (u : ℝ → EuclideanSpace ℝ (Fin N)) (t : ℝ)
+    (hσ : ∀ j' α, DifferentiableAt ℝ σ (preActCLM X j' α (θ t)))
+    (hhom : ∀ α : Fin N,
+      preActCLM X j α (θ t) * deriv σ (preActCLM X j α (θ t)) = p * σ (preActCLM X j α (θ t)))
+    (hflow : HasDerivAt θ (horizField (twoLayerNet σ X) (u t) (θ t)) t) :
+    HasDerivAt (fun s => neuronBalance p (θ s) j) 0 t
+
+theorem homogeneous_neuron_balance_const_open {m d N : ℕ} (σ : ℝ → ℝ)
+    (X : Fin N → EuclideanSpace ℝ (Fin d)) (p : ℝ) (j : Fin m)
+    {s : Set ℝ} (hs : IsOpen s) (hs' : IsPreconnected s)
+    (θ : ℝ → TwoLayerParam m d) (u : ℝ → EuclideanSpace ℝ (Fin N))
+    (hσ : ∀ t ∈ s, ∀ j' α, DifferentiableAt ℝ σ (preActCLM X j' α (θ t)))
+    (hhom : ∀ t ∈ s, ∀ α : Fin N,
+      preActCLM X j α (θ t) * deriv σ (preActCLM X j α (θ t)) = p * σ (preActCLM X j α (θ t)))
+    (hflow : ∀ t ∈ s, HasDerivAt θ (horizField (twoLayerNet σ X) (u t) (θ t)) t)
+    {t₁ t₂ : ℝ} (ht₁ : t₁ ∈ s) (ht₂ : t₂ ∈ s) :
+    neuronBalance p (θ t₁) j = neuronBalance p (θ t₂) j
+
+theorem multiNeuron_a02_witnesses :
+    (let X1 : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
+       ![WithLp.toLp 2 ![1, 0], WithLp.toLp 2 ![1, 1]]
+     let θ1 : TwoLayerParam 2 2 :=
+       twoLayerVec ![2, 1] ![fun k => if k = 0 then 1 else 0, fun k => if k = 0 then 1 else 0]
+     let v1 := splitModeVec (0 : Fin 2) 1 2 1 (fun k => if k = 1 then 1 else 0)
+     v1 ∈ vertSpace (twoLayerNet id X1) θ1 ∧
+     inner ℝ v1 (vertCouplingMinus (twoLayerNet id X1) θ1 (stdE 0) (stdE 1)) = 1 / 4) ∧
+    (let X2 : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
+       ![WithLp.toLp 2 ![1, 1], WithLp.toLp 2 ![1, -1]]
+     let θ2 : TwoLayerParam 2 2 :=
+       twoLayerVec ![1, 1] ![fun k => if k = 0 then 1 else 0, fun k => if k = 0 then 1 else 0]
+     let u2 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 1]
+     let δw2 : Fin 2 → ℝ := fun k => if k = 1 then 1 else 0
+     ∀ c : ℝ,
+       let σc : ℝ → ℝ := fun z => z + (c / 2) * z ^ 2
+       (∑ k : Fin 2, featG σc X2 θ2 u2 0 k * δw2 k = 0) ∧
+       (θ2 (Sum.inl 0) * ∑ α : Fin 2,
+         u2 α * deriv (deriv σc) (preActCLM X2 0 α θ2) * (∑ k : Fin 2, δw2 k * X2 α k) ^ 2 =
+         2 * c)) ∧
+    ((∀ z : ℝ, z * deriv (fun t : ℝ => t) z = 1 * z) ∧
+     (∀ z : ℝ, z * deriv (fun t : ℝ => t ^ 2) z = 2 * z ^ 2))
+
+```
+
+### `A03` — A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
+*File*: `TheoryLab/NNSubRiemannian/A03DeepResidualChains.lean` (502 lines | 10 theorems, 4 lemmas, 7 defs)
+
+```lean
+theorem resRealize_zero_eq_one {L d : ℕ} (α : ℝ) :
+    resRealize (L := L) (d := d) α 0 = 1
+
+theorem resRealize_adjoint {L d : ℕ} (α : ℝ)
+    (W δW : Fin L → Matrix (Fin d) (Fin d) ℝ) (U : Matrix (Fin d) (Fin d) ℝ) :
+    frobInner U (resDRealize α W δW) =
+      ∑ k : Fin L, frobInner (resHorizStep α W U k) (δW k)
+
+theorem resNTK2_at_zero_vs_product {L d : ℕ} (α : ℝ) (U V : Matrix (Fin d) (Fin d) ℝ) :
+    resNTK2 (L := L) α 0 U V = (L : ℝ) * α ^ 2 * frobInner U V
+
+theorem product_horizStep_zero_at_origin {m d : ℕ} (U : Matrix (Fin d) (Fin d) ℝ)
+    (k : Fin (m + 2)) :
+    deepHorizStep (L := m + 2) (dims := fun _ => d) (0 : DeepWeights (m + 2) (fun _ => d) ℝ) U k = 0
+
+theorem resNTK2_sqrt_scaling_at_zero {L d : ℕ} (hL : 0 < L)
+    (U V : Matrix (Fin d) (Fin d) ℝ) :
+    resNTK2 (L := L) (1 / Real.sqrt (L : ℝ)) 0 U V = frobInner U V
+
+theorem nonlinear_resChain_ode_bound {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
+    {L : ℕ} (hL : 0 < L) (f : ℕ → E → E) (h₀ : E) {M B : ℝ}
+    (hM : 0 ≤ M) (hB : 0 ≤ B)
+    (hf : ∀ k < L, ∀ x : E, ‖f k x‖ ≤ M * ‖x‖ + B) :
+    ‖nonlinearResState (1 / (L : ℝ)) f h₀ L‖ ≤
+      (1 + M / (L : ℝ)) ^ L * (‖h₀‖ + B) ∧
+    ‖nonlinearResState (1 / (L : ℝ)) f h₀ L‖ ≤
+      Real.exp M * (‖h₀‖ + B)
+
+theorem resnet_aligned_branch_trichotomy {c : ℝ} (hc : 0 < c) :
+    (∀ L : ℕ, 1 + (L : ℝ) * c ≤ (1 + c) ^ L) ∧
+    (∀ L : ℕ, 0 < L → (1 + c / (L : ℝ)) ^ L ≤ Real.exp c) ∧
+    Filter.Tendsto (fun L : ℕ => (1 + c / (L : ℝ)) ^ L) Filter.atTop (nhds (Real.exp c))
+
+theorem resImbalance_expand {m d : ℕ} (α : ℝ)
+    (W : Fin (m + 1) → Matrix (Fin d) (Fin d) ℝ) (j : Fin m) :
+    resImbalance α W j =
+      α • (W j.castSucc + (W j.castSucc)ᵀ - W j.succ - (W j.succ)ᵀ) +
+      α ^ 2 • (W j.castSucc * (W j.castSucc)ᵀ - (W j.succ)ᵀ * W j.succ)
+
+theorem resImbalance_const_of_horizFlow_open {m d : ℕ} (α : ℝ)
+    {s : Set ℝ} (hs : IsOpen s) (hs' : IsPreconnected s)
+    (W : ℝ → Fin (m + 1) → Matrix (Fin d) (Fin d) ℝ)
+    (U : ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (hflow : ∀ t ∈ s, ∀ k a b,
+      HasDerivAt (fun τ => W τ k a b) (resHorizStep α (W t) (U t) k a b) t)
+    (j : Fin m) {t₁ t₂ : ℝ} (ht₁ : t₁ ∈ s) (ht₂ : t₂ ∈ s) :
+    resImbalance α (W t₁) j = resImbalance α (W t₂) j
+
+theorem resnet_a03_witnesses :
+    (let I1 : Matrix (Fin 1) (Fin 1) ℝ := 1
+     resNTK2 (L
+
+```
+
+### `A04` — A04 (Pillar 4.4): Softmax Cross-Entropy Loss Geometry, Sharp Smoothness & Implicit Margin Bias
+*File*: `TheoryLab/NNSubRiemannian/A04CrossEntropyGeometry.lean` (1057 lines | 6 theorems, 4 lemmas, 4 defs)
+
+```lean
+theorem crossEntropy_deriv_and_hessian {T : ℕ} (hT : 0 < T)
+    (y z : EuclideanSpace ℝ (Fin T)) :
+    ((∑ i : Fin T, y i = 1) → ∀ c : ℝ,
+      crossEntropy y (z + c • onesVec) = crossEntropy y z) ∧
+    HasGradientAt (crossEntropy y) (softmaxEucl z - y) z ∧
+    gradient (crossEntropy y) z = softmaxEucl z - y ∧
+    fderiv ℝ (gradient (crossEntropy y)) z = softmaxJac (fun k => softmaxEucl z k) ∧
+    ((∀ i : Fin T, 0 < y i) → (∑ i : Fin T, y i = 1) →
+      crossEntropy y z = klDiv (fun i => y i) (fun i => softmaxEucl z i) +
+        shannonEntropy (fun i => y i)) ∧
+    (∀ c : Fin T, crossEntropy (stdE c) z = -Real.log (softmaxEucl z c))
+
+theorem softmaxJac_sharp_eigen_bound {T : ℕ} (hT : 0 < T)
+    {p : Fin T → ℝ} (hnn : ∀ i : Fin T, 0 ≤ p i) (hsum : ∑ i : Fin T, p i = 1) :
+    (∃ i₀ : Fin T, (∀ i : Fin T, p i ≤ p i₀) ∧
+      ∀ v : EuclideanSpace ℝ (Fin T),
+        inner ℝ v (softmaxJac p v) ≤ effSharpness (p i₀) * ‖v‖ ^ 2) ∧
+    (∀ v : EuclideanSpace ℝ (Fin T),
+      inner ℝ v (softmaxJac p v) ≤ (1 / 2 : ℝ) * ‖v‖ ^ 2)
+
+theorem crossEntropy_descent_lemma {T : ℕ} (hT : 0 < T) (y z : EuclideanSpace ℝ (Fin T)) :
+    (∀ d : EuclideanSpace ℝ (Fin T),
+      crossEntropy y (z + d) ≤
+        crossEntropy y z + inner ℝ (softmaxEucl z - y) d + (1 / 4 : ℝ) * ‖d‖ ^ 2) ∧
+    (∀ η : ℝ,
+      let g := softmaxEucl z - y
+      crossEntropy y (z - η • g) ≤ crossEntropy y z - η * (1 - η / 4) * ‖g‖ ^ 2) ∧
+    (∀ c : Fin T,
+      let p := softmaxEucl z
+      ‖p - stdE c‖ ^ 2 ≤ 2 * (1 - p c) ^ 2 ∧
+      2 * (1 - p c) ^ 2 ≤ 2 * (1 - p c) ∧
+      2 * (1 - p c) ≤ 2 * crossEntropy (stdE c) z)
+
+theorem onehot_vs_label_smoothing {T : ℕ} (hT : 2 ≤ T) (c : Fin T) :
+    (∀ z : EuclideanSpace ℝ (Fin T), 0 < crossEntropy (stdE c) z) ∧
+    (∀ (z : EuclideanSpace ℝ (Fin T)) (γ : ℝ),
+      (∀ j : Fin T, j ≠ c → γ ≤ z c - z j) →
+      (∃ j₀ : Fin T, j₀ ≠ c ∧ z c - z j₀ = γ) →
+      Real.log (1 + Real.exp (-γ)) ≤ crossEntropy (stdE c) z ∧
+      crossEntropy (stdE c) z ≤ Real.log (1 + ((T : ℝ) - 1) * Real.exp (-γ))) ∧
+    (∀ u : EuclideanSpace ℝ (Fin T), (∀ j : Fin T, j ≠ c → u j < u c) →
+      Tendsto (fun t : ℝ => crossEntropy (stdE c) (t • u)) atTop (nhds 0)) ∧
+    (∀ z_seq : ℕ → EuclideanSpace ℝ (Fin T),
+      Tendsto (fun n => crossEntropy (stdE c) (z_seq n)) atTop (nhds 0) →
+      Tendsto (fun n => softmaxEucl (z_seq n) c) atTop (nhds 1) ∧
+      Tendsto (fun n => ∑ i : Fin T, softmaxJac (fun k => softmaxEucl (z_seq n) k) (stdE i) i)
+        atTop (nhds 0)) ∧
+    (∀ {ε : ℝ}, 0 < ε → ε < 1 →
+      let y := labelSmoothTarget c ε
+      let z_star : EuclideanSpace ℝ (Fin T) := WithLp.toLp 2 (fun i => Real.log (y i))
+      gradient (crossEntropy y) z_star = 0 ∧
+      (∀ j : Fin T, j ≠ c → z_star c - z_star j = Real.log (1 + (T : ℝ) * (1 - ε) / ε)) ∧
+      (∀ z : EuclideanSpace ℝ (Fin T), crossEntropy y z_star ≤ crossEntropy y z) ∧
+      (∀ z : EuclideanSpace ℝ (Fin T),
+        crossEntropy y z = crossEntropy y z_star ↔ softmaxEucl z = y))
+
+theorem linear_ce_separable_norm_growth {T S d : ℕ} (hT : 2 ≤ T) (hS : 0 < S)
+    (x : Fin S → EuclideanSpace ℝ (Fin d)) (c : Fin S → Fin T) :
+    let logits : (Fin T → EuclideanSpace ℝ (Fin d)) → Fin S → EuclideanSpace ℝ (Fin T) :=
+      fun W s => WithLp.toLp 2 (fun i => inner ℝ (W i) (x s))
+    let loss : (Fin T → EuclideanSpace ℝ (Fin d)) → ℝ :=
+      fun W => (S : ℝ)⁻¹ * ∑ s : Fin S, crossEntropy (stdE (c s)) (logits W s)
+    (∀ W, 0 < loss W) ∧
+    (∀ (U : Fin T → EuclideanSpace ℝ (Fin d)) (γ : ℝ), 0 < γ →
+      (∀ s : Fin S, ∀ j : Fin T, j ≠ c s → γ ≤ inner ℝ (U (c s)) (x s) - inner ℝ (U j) (x s)) →
+      (∀ t : ℝ, 0 ≤ t → loss (fun i => t • U i) ≤
+        Real.log (1 + ((T : ℝ) - 1) * Real.exp (-(t * γ)))) ∧
+      Tendsto (fun t : ℝ => loss (fun i => t • U i)) atTop (nhds 0)) ∧
+    (∀ W_seq : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)),
+      Tendsto (fun n => loss (W_seq n)) atTop (nhds 0) →
+      Tendsto (fun n => ∑ i : Fin T, ‖W_seq n i‖ ^ 2) atTop atTop)
+
+theorem crossEntropy_a04_witnesses :
+    (let p0 : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     let v : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, -1]
+     inner ℝ v (softmaxJac p0 v) = (1 / 2 : ℝ) * ‖v‖ ^ 2 ∧
+     effSharpness (1 / 2) = 1 / 2) ∧
+    (let z1 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![Real.log 3, 0]
+     let p1 := softmaxEucl z1
+     effSharpness (p1 0) = 3 / 8 ∧
+     crossEntropy (stdE 0) z1 = Real.log (4 / 3) ∧
+     ‖p1 - stdE 0‖ ^ 2 = 1 / 8 ∧
+     2 * (1 - p1 0) ^ 2 = 1 / 8) ∧
+    (let y := labelSmoothTarget (T := 2) 0 (1 / 10)
+     let z_star : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 (fun i => Real.log (y i))
+     y 0 = 19 / 20 ∧ y 1 = 1 / 20 ∧
+     z_star 0 - z_star 1 = Real.log 19 ∧
+     gradient (crossEntropy y) z_star = 0 ∧
+     (∀ t : ℝ, 0 < crossEntropy (stdE 0) (t • (WithLp.toLp 2 ![1, 0] : EuclideanSpace ℝ (Fin 2)))) ∧
+     Tendsto (fun t : ℝ =>
+       crossEntropy (stdE 0) (t • (WithLp.toLp 2 ![1, 0] : EuclideanSpace ℝ (Fin 2))))
+       atTop (nhds 0))
+
+```
+
+### `A05` — A05 (Pillar 4.5): Rotary Position Embedding (RoPE) Geometry, QK-Norm Lock & Conformal Symmetry Breaking
+*File*: `TheoryLab/NNSubRiemannian/A05RoPEGeometry.lean` (598 lines | 5 theorems, 2 lemmas, 11 defs)
+
+```lean
+theorem rope_group_and_relative_invariance {F : ℕ} (θ : Fin F → ℝ) :
+    (∀ α β : ℝ, ∀ v : ℝ × ℝ, ropeRot (α + β) v = ropeRot α (ropeRot β v)) ∧
+    (∀ α : ℝ, ∀ v : ℝ × ℝ, pairNormSq (ropeRot α v) = pairNormSq v) ∧
+    (∀ (m n : ℝ) (q k : Fin F → ℝ × ℝ),
+      ropeInner (ropeApply θ m q) (ropeApply θ n k) =
+        ropeInner q (ropeApply θ (n - m) k)) ∧
+    (∀ (m n t : ℝ) (q k : Fin F → ℝ × ℝ),
+      ropeInner (ropeApply θ (m + t) q) (ropeApply θ (n + t) k) =
+        ropeInner (ropeApply θ m q) (ropeApply θ n k)) ∧
+    (∀ {T : ℕ} (m t τ : ℝ) (n : Fin T → ℝ) (q : Fin F → ℝ × ℝ) (K : Fin T → Fin F → ℝ × ℝ),
+      softmaxVec (fun j => ropeInner (ropeApply θ (m + t) q) (ropeApply θ (n j + t) (K j)) / τ) =
+      softmaxVec (fun j => ropeInner (ropeApply θ m q) (ropeApply θ (n j) (K j)) / τ)) ∧
+    (∀ {T : ℕ}, 2 ≤ T → ∀ {τ R_q R_k : ℝ}, 0 < τ → 0 ≤ R_q →
+      ∀ (m : ℝ) (n : Fin T → ℝ) (q : Fin F → ℝ × ℝ) (K : Fin T → Fin F → ℝ × ℝ),
+        ropeNormSq q ≤ R_q ^ 2 →
+        (∀ j : Fin T, ropeNormSq (K j) ≤ R_k ^ 2) →
+        0 ≤ R_k →
+        let p := softmaxVec (fun j => ropeInner (ropeApply θ m q) (ropeApply θ (n j) (K j)) / τ)
+        let floor := (1 + ((T : ℝ) - 1) * Real.exp (2 * R_q * R_k / τ))⁻¹
+        0 < floor ∧
+        (∀ j : Fin T, floor ≤ p j) ∧
+        ((T : ℝ) - 1) * floor ≤ 1 - ∑ k : Fin T, p k ^ 2 ∧
+        ((T : ℝ) - 1) * floor ≤ shannonEntropy p)
+
+theorem rope_calculus_and_lipschitz :
+    (∀ v : ℝ × ℝ, sympJ (sympJ v) = -v ∧ pairInner v (sympJ v) = 0 ∧
+      pairNormSq (sympJ v) = pairNormSq v) ∧
+    (∀ (θ : ℝ) (q k : ℝ × ℝ) (δ : ℝ),
+      HasDerivAt (fun t : ℝ => pairInner q (ropeRot (t * θ) k))
+        (θ * pairInner q (sympJ (ropeRot (δ * θ) k))) δ ∧
+      HasDerivAt (fun t : ℝ => θ * pairInner q (sympJ (ropeRot (t * θ) k)))
+        (-(θ ^ 2) * pairInner q (ropeRot (δ * θ) k)) δ) ∧
+    (∀ (m n : ℝ) (q k : ℝ × ℝ) (θ : ℝ),
+      HasDerivAt (fun ω : ℝ => pairInner (ropeRot (m * ω) q) (ropeRot (n * ω) k))
+        ((n - m) * pairInner q (sympJ (ropeRot ((n - m) * θ) k))) θ) ∧
+    (∀ (α : ℝ) (q k : ℝ × ℝ),
+      |pairInner q (ropeRot α k) - pairInner q k| ≤
+        |α| * Real.sqrt (pairNormSq q) * Real.sqrt (pairNormSq k))
+
+theorem rope_kernel_psd_and_dirichlet {F : ℕ} (hF : 0 < F) (θ : Fin F → ℝ) :
+    ropeKernel θ 0 = 1 ∧
+    (∀ δ : ℝ, |ropeKernel θ δ| ≤ 1 ∧ ropeKernel θ (-δ) = ropeKernel θ δ) ∧
+    (∀ δ : ℝ, (∃ f : Fin F, Real.cos (δ * θ f) < 1) → ropeKernel θ δ < 1) ∧
+    (∀ {S : ℕ} (c m : Fin S → ℝ),
+      0 ≤ ∑ i : Fin S, ∑ j : Fin S, c i * c j * ropeKernel θ (m j - m i)) ∧
+    (∀ ω δ : ℝ,
+      Real.sin (δ * ω / 2) * (∑ f : Fin F, Real.cos ((f.val : ℝ) * (δ * ω))) =
+        Real.sin ((F : ℝ) * (δ * ω) / 2) * Real.cos (((F : ℝ) - 1) * (δ * ω) / 2)) ∧
+    (∀ ω δ : ℝ, Real.sin (δ * ω / 2) ≠ 0 →
+      |ropeKernel (fun f : Fin F => (f.val : ℝ) * ω) δ| ≤
+        ((F : ℝ) * |Real.sin (δ * ω / 2)|)⁻¹)
+
+theorem rope_conformal_symmetry_dichotomy (M : Matrix (Fin 2) (Fin 2) ℝ) {θ : ℝ} (hθ : θ ≠ 0) :
+    (∀ (m n : ℝ) (q k : ℝ × ℝ),
+      let a := (M 0 0 + M 1 1) / 2
+      let b := (M 0 1 - M 1 0) / 2
+      let c := (M 0 0 - M 1 1) / 2
+      let d := (M 0 1 + M 1 0) / 2
+      ropeBilinScore M θ m n q k =
+        pairInner q (ropeRot ((n - m) * θ) (a * k.1 + b * k.2, -b * k.1 + a * k.2)) +
+        pairInner q (ropeRot (-(m + n) * θ) (c * k.1 + d * k.2, d * k.1 - c * k.2))) ∧
+    ((∀ m n t : ℝ, ∀ q k : ℝ × ℝ,
+        ropeBilinScore M θ (m + t) (n + t) q k = ropeBilinScore M θ m n q k) ↔
+      (M 0 0 = M 1 1 ∧ M 0 1 = -M 1 0)) ∧
+    ((∀ v : ℝ × ℝ, sympJ (mat2Apply M v) = mat2Apply M (sympJ v)) ↔
+      (M 0 0 = M 1 1 ∧ M 0 1 = -M 1 0))
+
+theorem rope_a05_witnesses :
+    (ropeKernel (fun f : Fin 4 => (f.val : ℝ) * (Real.pi / 2)) 1 = 0) ∧
+    (let M : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 0], ![0, 1]]
+     ropeBilinScore M (Real.pi / 2) 0 0 (1, 0) (1, 0) = 2 ∧
+     ropeBilinScore M (Real.pi / 2) 1 1 (1, 0) (1, 0) = 1 ∧
+     ropeBilinScore M (Real.pi / 2) 1 1 (1, 0) (1, 0) ≠
+       ropeBilinScore M (Real.pi / 2) 0 0 (1, 0) (1, 0)) ∧
+    (∀ (m : ℝ) (n : Fin 2 → ℝ),
+      let p := softmaxVec (fun j : Fin 2 =>
+        ropeInner (ropeApply (fun _ : Fin 1 => (1 : ℝ)) m (fun _ => (1, 0)))
+                  (ropeApply (fun _ : Fin 1 => (1 : ℝ)) (n j) (fun _ => if j = 0 then (1, 0) else (-1, 0))) / 1)
+      (1 + Real.exp 2)⁻¹ ≤ p 0 ∧ (1 + Real.exp 2)⁻¹ ≤ p 1 ∧
+      (1 + Real.exp 2)⁻¹ ≤ shannonEntropy p)
+
+```
+
+### `A06` — A06 (`A03 × D03 × A02` | Upgrades `A-3` & `D-2`): Pre-Norm vs. Post-Norm Deep Residual Propagation & Attention-MLP Counter-Balance Against Rank Collapse
+*File*: `TheoryLab/NNSubRiemannian/A06PrePostNormAndRankBalance.lean` (1567 lines | 16 theorems, 5 lemmas, 6 defs)
+
+```lean
+theorem hasFDerivAt_radNorm {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (r : ℝ) {x : E} (hx : x ≠ 0) :
+    HasFDerivAt (radNorm r) (radNormDeriv r x) x
+
+theorem norm_fderiv_radNorm_props {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {r : ℝ} (hr : 0 ≤ r) {x : E} (hx : x ≠ 0) (v : E) :
+    ‖radNormDeriv r x v‖ ^ 2 =
+      (r / ‖x‖) ^ 2 * (‖v‖ ^ 2 - (inner ℝ x v) ^ 2 / ‖x‖ ^ 2) ∧
+    ‖radNormDeriv r x v‖ ≤ (r / ‖x‖) * ‖v‖ ∧
+    (inner ℝ x v = 0 → ‖radNormDeriv r x v‖ = (r / ‖x‖) * ‖v‖) ∧
+    (∀ c : ℝ, radNormDeriv r x (c • x) = 0)
+
+theorem preNorm_vs_postNorm_forward_norm {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {r : ℝ} (hr : 0 < r) (L : ℕ) (F : ℕ → E → E) (x₀ : E) :
+    ((∀ ℓ < L,
+        postNormState r F x₀ ℓ + F ℓ (postNormState r F x₀ ℓ) ≠ 0) →
+      ∀ ℓ, 1 ≤ ℓ → ℓ ≤ L → ‖postNormState r F x₀ ℓ‖ = r) ∧
+    (∀ {α B : ℝ}, 0 ≤ α → 0 ≤ B →
+      (∀ ℓ < L, preNormState r α F x₀ ℓ ≠ 0) →
+      (∀ ℓ < L, ∀ u : E, ‖u‖ = r → ‖F ℓ u‖ ≤ B) →
+      ‖preNormState r α F x₀ L‖ ≤ ‖x₀‖ + (L : ℝ) * α * B) ∧
+    (∀ {α c_lo c_hi : ℝ}, 0 ≤ c_lo → 0 ≤ c_hi →
+      (∀ ℓ < L, inner ℝ (preNormState r α F x₀ ℓ) (F ℓ (radNorm r (preNormState r α F x₀ ℓ))) = 0) →
+      (∀ ℓ < L, c_lo ≤ ‖F ℓ (radNorm r (preNormState r α F x₀ ℓ))‖ ∧
+        ‖F ℓ (radNorm r (preNormState r α F x₀ ℓ))‖ ≤ c_hi) →
+      ‖x₀‖ ^ 2 + (L : ℝ) * α ^ 2 * c_lo ^ 2 ≤ ‖preNormState r α F x₀ L‖ ^ 2 ∧
+      ‖preNormState r α F x₀ L‖ ^ 2 ≤ ‖x₀‖ ^ 2 + (L : ℝ) * α ^ 2 * c_hi ^ 2)
+
+theorem preNorm_unscaled_branch_ratio_decay {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {r c_lo c_hi : ℝ} (hr : 0 < r) (hclo : 0 < c_lo) (hchi : 0 ≤ c_hi)
+    {ℓ : ℕ} (hℓ : 0 < ℓ) (F : ℕ → E → E) (x₀ : E)
+    (horth : ∀ k < ℓ, inner ℝ (preNormState r 1 F x₀ k) (F k (radNorm r (preNormState r 1 F x₀ k))) = 0)
+    (hbd : ∀ k < ℓ, c_lo ≤ ‖F k (radNorm r (preNormState r 1 F x₀ k))‖ ∧
+      ‖F k (radNorm r (preNormState r 1 F x₀ k))‖ ≤ c_hi)
+    (hcur : ‖F ℓ (radNorm r (preNormState r 1 F x₀ ℓ))‖ ≤ c_hi) :
+    ‖F ℓ (radNorm r (preNormState r 1 F x₀ ℓ))‖ / ‖preNormState r 1 F x₀ ℓ‖ ≤
+      (c_hi / c_lo) / Real.sqrt (ℓ : ℝ)
+
+theorem hasFDerivAt_postNormLayer {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (r : ℝ) {F : E → E} {DF : E →L[ℝ] E} {x : E}
+    (hF : HasFDerivAt F DF x) (hu : x + F x ≠ 0) :
+    HasFDerivAt (fun y => radNorm r (y + F y))
+      ((radNormDeriv r (x + F x)).comp (ContinuousLinearMap.id ℝ E + DF)) x
+
+theorem hasFDerivAt_preNormLayer {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (r α : ℝ) {F : E → E} {DF : E →L[ℝ] E} {x : E}
+    (hx : x ≠ 0) (hF : HasFDerivAt F DF (radNorm r x)) :
+    HasFDerivAt (fun y => y + α • F (radNorm r y))
+      (ContinuousLinearMap.id ℝ E + α • (DF.comp (radNormDeriv r x))) x
+
+theorem postNorm_jacobian_decay_and_explosion {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {r : ℝ} (hr : 0 < r) (u : ℕ → E) (DF : ℕ → E →L[ℝ] E) :
+    let J : ℕ → E → E := fun ℓ v => radNormDeriv r (u ℓ) (v + DF ℓ v)
+    (∀ {ρ γ : ℝ}, 0 < ρ → 0 ≤ γ →
+      (∀ ℓ, u ℓ ≠ 0 ∧ ρ * r ≤ ‖u ℓ‖) →
+      (∀ ℓ v, ‖v + DF ℓ v‖ ≤ γ * ‖v‖) →
+      (∀ L v, ‖composeJac J v L‖ ≤ (γ / ρ) ^ L * ‖v‖) ∧
+      (γ < ρ → ∀ v, Tendsto (fun L : ℕ => ‖composeJac J v L‖) atTop (𝓝 0))) ∧
+    (∀ {ρ_lo : ℝ}, 0 < ρ_lo →
+      (∀ ℓ, u ℓ ≠ 0 ∧ ‖u ℓ‖ = ρ_lo * r) →
+      (∀ ℓ, DF ℓ = 0) →
+      ∀ L v, (∀ ℓ < L, inner ℝ (u ℓ) (composeJac J v ℓ) = 0) →
+        ‖composeJac J v L‖ = (ρ_lo⁻¹) ^ L * ‖v‖)
+
+theorem preNorm_jacobian_highway_bounds {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {r : ℝ} (hr : 0 < r) (x : ℕ → E) (DF : ℕ → E →L[ℝ] E) :
+    let B : ℕ → E → E := fun ℓ w => DF ℓ (radNormDeriv r (x ℓ) w)
+    let J : ℝ → ℕ → E → E := fun α ℓ w => w + α • B ℓ w
+    (∀ α L v, composeJac (J α) v L =
+      v + α • ∑ ℓ ∈ Finset.range L, B ℓ (composeJac (J α) v ℓ)) ∧
+    (∀ {L : ℕ} (hL : 0 < L) {M_F : ℝ}, 0 ≤ M_F →
+      (∀ ℓ < L, x ℓ ≠ 0 ∧ r ≤ ‖x ℓ‖) →
+      (∀ ℓ < L, ∀ w, ‖DF ℓ w‖ ≤ M_F * ‖w‖) →
+      ∀ v : E,
+        ‖composeJac (J (1 / (L : ℝ))) v L - v‖ ≤ (Real.exp M_F - 1) * ‖v‖ ∧
+        (2 - Real.exp M_F) * ‖v‖ ≤ ‖composeJac (J (1 / (L : ℝ))) v L‖ ∧
+        ‖composeJac (J (1 / (L : ℝ))) v L‖ ≤ Real.exp M_F * ‖v‖) ∧
+    (∀ {L : ℕ} (hL : 0 < L) {M : ℝ}, 0 ≤ M →
+      (∀ ℓ < L, ∀ w, inner ℝ w (B ℓ w) = 0 ∧ ‖B ℓ w‖ ≤ M * ‖w‖) →
+      ∀ v : E,
+        ‖v‖ ^ 2 ≤ ‖composeJac (J (1 / Real.sqrt (L : ℝ))) v L‖ ^ 2 ∧
+        ‖composeJac (J (1 / Real.sqrt (L : ℝ))) v L‖ ^ 2 ≤ Real.exp (M ^ 2) * ‖v‖ ^ 2)
+
+theorem rowStoch_dobrushin_contraction {T : ℕ} (hT : 0 < T) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (A : ℕ → Fin T → Fin T → ℝ) {m : ℝ} (hm0 : 0 ≤ m) (hm1 : m ≤ 1)
+    (hnn : ∀ ℓ i j, 0 ≤ A ℓ i j)
+    (hrow : ∀ ℓ i, ∑ j : Fin T, A ℓ i j = 1)
+    (hovlp : ∀ ℓ i₁ i₂, m ≤ ∑ k : Fin T, min (A ℓ i₁ k) (A ℓ i₂ k))
+    (x₀ : Fin T → E) {D₀ : ℝ} (hD₀ : ∀ i j, ‖x₀ i - x₀ j‖ ≤ D₀) :
+    let iterX : ℕ → Fin T → E := fun L => Nat.rec x₀ (fun ℓ x => attnApply (A ℓ) x) L
+    ∀ L : ℕ,
+      (∀ i j, ‖iterX L i - iterX L j‖ ≤ (1 - m) ^ L * D₀) ∧
+      tokenVar (iterX L) ≤ ((T : ℝ) / 2) * (1 - m) ^ (2 * L) * D₀ ^ 2
+
+theorem causal_sink_vector_contraction {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (S : ℕ → Matrix (Fin T) (Fin T) ℝ) {m : ℝ} (hm0 : 0 ≤ m) (hm1 : m ≤ 1)
+    (hsink : ∀ ℓ i, m ≤ causalWeight (S ℓ) i ⟨0, hT⟩)
+    (x₀ : Fin T → E) {D₀ : ℝ} (hD₀ : ∀ i j, ‖x₀ i - x₀ j‖ ≤ D₀) :
+    let iterX : ℕ → Fin T → E := fun L => Nat.rec x₀ (fun ℓ x => attnApply (causalWeight (S ℓ)) x) L
+    ∀ L : ℕ, ∀ i j, ‖iterX L i - iterX L j‖ ≤ (1 - m) ^ L * D₀
+
+theorem nonsym_l2_var_contraction {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (A : Fin T → Fin T → ℝ) (hnn : ∀ i j, 0 ≤ A i j) (hrow : ∀ i, ∑ j, A i j = 1)
+    (x : Fin T → E) :
+    (∀ {C_col : ℝ}, (∀ j, ∑ i, A i j ≤ C_col) →
+      tokenVar (attnApply A x) ≤ C_col * tokenVar x) ∧
+    ((∀ j, ∑ i, A i j = 1) → ∀ {m : ℝ}, 0 ≤ m → (∀ i j, m ≤ A i j) →
+      tokenVar (attnApply A x) ≤ (1 - (T : ℝ) * m) ^ 2 * tokenVar x)
+
+theorem resnet_skip_diversity_floor {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (A : ℕ → Fin T → Fin T → ℝ) {C_col : ℝ} (hC : 0 ≤ C_col)
+    (hnn : ∀ ℓ i j, 0 ≤ A ℓ i j) (hrow : ∀ ℓ i, ∑ j, A ℓ i j = 1)
+    (hcol : ∀ ℓ j, ∑ i, A ℓ i j ≤ C_col)
+    {L : ℕ} (hL_big : 2 * (1 + Real.sqrt C_col) ≤ (L : ℝ))
+    (x₀ : Fin T → E) :
+    let step : (Fin T → E) → ℕ → (Fin T → E) := fun x ℓ =>
+      fun i => (1 - (L : ℝ)⁻¹) • x i + (L : ℝ)⁻¹ • attnApply (A ℓ) x i
+    let iterX : ℕ → Fin T → E := fun k => Nat.rec x₀ (fun ℓ x => step x ℓ) k
+    Real.exp (-4 * (1 + Real.sqrt C_col)) * tokenVar x₀ ≤ tokenVar (iterX L)
+
+theorem attention_mlp_variance_sandwich {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {x : ℝ → Fin T → E} {A : ℝ → Fin T → Fin T → ℝ} {M : ℝ → Fin T → E}
+    (hsym : ∀ t, 0 ≤ t → ∀ i j, A t i j = A t j i)
+    (hode : ∀ t, 0 ≤ t → ∀ i,
+      HasDerivAt (fun s => x s i) (∑ j : Fin T, A t i j • (x t j - x t i) + M t i) t) :
+    (∀ t, 0 ≤ t →
+      HasDerivAt (fun s => tokenVar (x s))
+        (-(1 / 2 : ℝ) * ∑ i : Fin T, ∑ j : Fin T, A t i j * ‖x t i - x t j‖ ^ 2 +
+          ∑ i : Fin T, inner ℝ (x t i - tokenMean (x t)) (M t i - tokenMean (M t))) t) ∧
+    (∀ {m L_M : ℝ},
+      (∀ t, 0 ≤ t → ∀ i j, i ≠ j → m ≤ A t i j) →
+      (∀ t, 0 ≤ t → ∑ i : Fin T, inner ℝ (x t i - tokenMean (x t)) (M t i - tokenMean (M t)) ≤
+        2 * L_M * tokenVar (x t)) →
+      ∀ t, 0 ≤ t → tokenVar (x t) ≤ tokenVar (x 0) * Real.exp (2 * (L_M - (T : ℝ) * m) * t)) ∧
+    (∀ {M_A μ : ℝ},
+      (∀ t, 0 ≤ t → ∀ i j, i ≠ j → A t i j ≤ M_A) →
+      (∀ t, 0 ≤ t → 2 * μ * tokenVar (x t) ≤
+        ∑ i : Fin T, inner ℝ (x t i - tokenMean (x t)) (M t i - tokenMean (M t))) →
+      ∀ t, 0 ≤ t → tokenVar (x 0) * Real.exp (2 * (μ - (T : ℝ) * M_A) * t) ≤ tokenVar (x t))
+
+theorem bernoulli_diversity_equilibrium {μ ν V₀ : ℝ} (hμ : 1 < μ) (hν : 0 < ν) (hV₀ : 0 < V₀) :
+    let Vstar : ℝ := (μ - 1) / ν
+    let V : ℝ → ℝ := fun t => Vstar / (1 + (Vstar / V₀ - 1) * Real.exp (-(2 * (μ - 1)) * t))
+    V 0 = V₀ ∧
+    (∀ t : ℝ, 0 ≤ t → 0 < V t ∧ HasDerivAt V (2 * (μ - 1 - ν * V t) * V t) t) ∧
+    Tendsto V atTop (𝓝 Vstar)
+
+theorem tanh_mlp_attention_bifurcation :
+    (∀ {T d : ℕ} (hT : 0 < T) {x : ℝ → Fin T → EuclideanSpace ℝ (Fin d)}
+      {A : ℝ → Fin T → Fin T → ℝ} {m γ : ℝ}, 0 ≤ γ →
+      (∀ t, 0 ≤ t → ∀ i j, A t i j = A t j i) →
+      (∀ t, 0 ≤ t → ∀ i j, i ≠ j → m ≤ A t i j) →
+      (let M : ℝ → Fin T → EuclideanSpace ℝ (Fin d) := fun t i =>
+        WithLp.equiv 2 (Fin d → ℝ) |>.symm fun c => γ * Real.tanh (x t i c)
+       (∀ t, 0 ≤ t → ∀ i,
+         HasDerivAt (fun s => x s i) (∑ j : Fin T, A t i j • (x t j - x t i) + M t i) t) →
+       ∀ t, 0 ≤ t → tokenVar (x t) ≤ tokenVar (x 0) * Real.exp (2 * (γ - (T : ℝ) * m) * t))) ∧
+    (∀ {γ : ℝ}, 1 < γ → ∃ xstar : ℝ, 0 < xstar ∧ xstar < γ ∧ γ * Real.tanh xstar = xstar) ∧
+    (∀ {γ : ℝ}, 0 ≤ γ → γ ≤ 1 → ∀ x : ℝ, 0 < x → γ * Real.tanh x < x)
+
+theorem prePostNorm_and_rankBalance_a06_witnesses :
+    (∀ v : ℝ, (1 / Real.sqrt 2) ^ 20 * |v| = |v| / 1024) ∧
+    (0 < 2 - Real.exp (1 / 2)) ∧
+    (let A : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 0 else 1
+     let x₀ : Fin 2 → ℝ := ![1, -1]
+     (∀ i, ∑ j, A i j = 1) ∧ (∀ j, ∑ i, A i j = 1) ∧
+     (∀ α : ℝ, (fun i => (1 - α) * x₀ i + α * attnApply A x₀ i) = fun i => (1 - 2 * α) * x₀ i) ∧
+     (∀ L : ℕ, 4 ≤ L →
+       Real.exp (-8) * tokenVar x₀ ≤
+         tokenVar (Nat.rec x₀ (fun _ x i => (1 - (L : ℝ)⁻¹) * x i + (L : ℝ)⁻¹ * attnApply A x i) L))) ∧
+    ((∃ xstar : ℝ, 0 < xstar ∧ xstar < 2 ∧ 2 * Real.tanh xstar = xstar) ∧
+     (∀ x : ℝ, 0 < x → 1 * Real.tanh x < x) ∧
+     Tendsto (fun t : ℝ => (2 : ℝ) / (1 + 3 * Real.exp (-4 * t))) atTop (𝓝 2))
+
+```
+
+### `A07` — A07 (Pillar 4 | Fills `A-5` Causal/Multi-Head/MoE/SSM Duality + Upgrades `A-4` SwiGLU): — Gated MLPs, Causal Attention Sinks, Multi-Head Orthogonality, MoE Load-Balancing & SSM Dua
+*File*: `TheoryLab/NNSubRiemannian/A07GatedCausalMoE.lean` (795 lines | 11 theorems, 0 lemmas, 7 defs)
+
+```lean
+theorem gatedNeuron_scaling_invariance {d d_out : ℕ} (σ : ℝ → ℝ) (p : ℕ)
+    (hσ : ∀ c : ℝ, 0 < c → ∀ z : ℝ, σ (c * z) = c ^ p * σ z)
+    (w₁ w₂ : Fin d → ℝ) (w₃ : Fin d_out → ℝ) (x : Fin d → ℝ)
+    {s t u : ℝ} (ht : 0 < t) :
+    gatedNeuron σ (s • w₁) (t • w₂) (u • w₃) x =
+      (s * t ^ p * u) • gatedNeuron σ w₁ w₂ w₃ x
+
+theorem gatedNeuron_norm_conservation_horizFlow {d d_out : ℕ}
+    (σ σ' : ℝ → ℝ) (w₁ w₂ : ℝ → Fin d → ℝ) (w₃ : ℝ → Fin d_out → ℝ)
+    (x : ℝ → Fin d → ℝ) (a : ℝ → Fin d_out → ℝ)
+    (t : ℝ)
+    (hw₁ : ∀ i, HasDerivAt (fun τ => w₁ τ i)
+      ((a t ⬝ᵥ w₃ t) * σ (w₂ t ⬝ᵥ x t) * x t i) t)
+    (hw₂ : ∀ i, HasDerivAt (fun τ => w₂ τ i)
+      ((a t ⬝ᵥ w₃ t) * (w₁ t ⬝ᵥ x t) * σ' (w₂ t ⬝ᵥ x t) * x t i) t)
+    (hw₃ : ∀ o, HasDerivAt (fun τ => w₃ τ o)
+      ((w₁ t ⬝ᵥ x t) * σ (w₂ t ⬝ᵥ x t) * a t o) t) :
+    HasDerivAt (fun τ => (w₁ τ ⬝ᵥ w₁ τ) - (w₃ τ ⬝ᵥ w₃ τ)) 0 t ∧
+    (∀ p : ℝ, (w₂ t ⬝ᵥ x t) * σ' (w₂ t ⬝ᵥ x t) = p * σ (w₂ t ⬝ᵥ x t) →
+      HasDerivAt (fun τ => (w₂ τ ⬝ᵥ w₂ τ) - p * (w₃ τ ⬝ᵥ w₃ τ)) 0 t ∧
+      HasDerivAt (fun τ => (w₂ τ ⬝ᵥ w₂ τ) - p * (w₁ τ ⬝ᵥ w₁ τ)) 0 t)
+
+theorem gated_vs_ungated_mixed_hessian {d : ℕ}
+    (σ σ' σ'' : ℝ → ℝ)
+    (hσ : ∀ z, HasDerivAt σ (σ' z) z)
+    (hσ' : ∀ z, HasDerivAt σ' (σ'' z) z)
+    (w₁ w₂ : Fin d → ℝ) (x : Fin d → ℝ) (i j : Fin d) :
+    let shift : ℝ → ℝ → Fin d → ℝ := fun s t =>
+      fun k => x k + (if k = j then s else 0) + (if k = i then t else 0)
+    HasDerivAt (fun s : ℝ => deriv (fun t : ℝ => σ (shift s t ⬝ᵥ w₂)) 0)
+      (σ'' (x ⬝ᵥ w₂) * w₂ i * w₂ j) 0 ∧
+    HasDerivAt (fun s : ℝ =>
+      deriv (fun t : ℝ => (shift s t ⬝ᵥ w₁) * σ (shift s t ⬝ᵥ w₂)) 0)
+      (σ' (x ⬝ᵥ w₂) * (w₁ i * w₂ j + w₁ j * w₂ i) +
+        (x ⬝ᵥ w₁) * σ'' (x ⬝ᵥ w₂) * w₂ i * w₂ j) 0
+
+theorem gated_bilinear_indefinite_det_neg
+    (s' s'' a b c d_coef : ℝ) :
+    let H_ungated : Matrix (Fin 2) (Fin 2) ℝ :=
+      ![![s'' * a * a, s'' * a * b], ![s'' * b * a, s'' * b * b]]
+    let H_gated_lin : Matrix (Fin 2) (Fin 2) ℝ :=
+      ![![s' * (a * c + a * c), s' * (a * d_coef + b * c)],
+        ![s' * (b * c + a * d_coef), s' * (b * d_coef + b * d_coef)]]
+    H_ungated.det = 0 ∧
+    H_gated_lin.det = -(s' ^ 2 * (a * d_coef - b * c) ^ 2) ∧
+    (s' ≠ 0 → a * d_coef ≠ b * c → H_gated_lin.det < 0)
+
+theorem causalSoftmaxAttn_props {T d : ℕ}
+    (S S' : Matrix (Fin T) (Fin T) ℝ) (V V' : Matrix (Fin T) (Fin d) ℝ) :
+    (∀ i j, 0 ≤ causalWeight S i j) ∧
+    (∀ i, ∑ j : Fin T, causalWeight S i j = 1) ∧
+    (∀ i j, i < j → causalWeight S i j = 0) ∧
+    (∀ i₀ : Fin T,
+      (∀ i j, i ≤ i₀ → j ≤ i → S i j = S' i j) →
+      (∀ j, j ≤ i₀ → ∀ c, V j c = V' j c) →
+      ∀ i, i ≤ i₀ → ∀ c, causalSoftmaxAttn S V i c = causalSoftmaxAttn S' V' i c) ∧
+    (∀ (hT : 0 < T) (c : Fin d), causalSoftmaxAttn S V ⟨0, hT⟩ c = V ⟨0, hT⟩ c) ∧
+    (∀ (i j : Fin T) (c c' : Fin d), i < j →
+      HasDerivAt (fun t : ℝ => causalSoftmaxAttn S (fun r s =>
+        if r = j ∧ s = c' then V r s + t else V r s) i c) 0 0)
+
+theorem causal_bos_sink_contraction {T d : ℕ} (hT : 0 < T)
+    (W : ℕ → Matrix (Fin T) (Fin T) ℝ) (m : ℝ)
+    (_hm0 : 0 ≤ m) (hm1 : m ≤ 1)
+    (hnn : ∀ ℓ i j, 0 ≤ W ℓ i j)
+    (hrow : ∀ ℓ i, ∑ j : Fin T, W ℓ i j = 1)
+    (hcausal : ∀ ℓ i j, i < j → W ℓ i j = 0)
+    (hsink : ∀ ℓ i, (⟨0, hT⟩ : Fin T) < i → m ≤ W ℓ i ⟨0, hT⟩)
+    (V : Matrix (Fin T) (Fin d) ℝ) (c : Fin d) (M₀ : ℝ)
+    (hM₀ : ∀ i : Fin T, |V i c - V ⟨0, hT⟩ c| ≤ M₀) :
+    let iterV : ℕ → Matrix (Fin T) (Fin d) ℝ := fun ℓ => Nat.rec V (fun k Vk => W k * Vk) ℓ
+    ∀ ℓ : ℕ,
+      iterV ℓ ⟨0, hT⟩ c = V ⟨0, hT⟩ c ∧
+      ∀ i : Fin T, |iterV ℓ i c - V ⟨0, hT⟩ c| ≤ (1 - m) ^ ℓ * M₀
+
+theorem multiHead_orthogonal_decomposition {H T d d_h : ℕ}
+    (W_O : Fin H → Matrix (Fin d) (Fin d_h) ℝ)
+    (Z Z' : Fin H → Matrix (Fin T) (Fin d_h) ℝ)
+    (horth : ∀ h₁ h₂ : Fin H, h₁ ≠ h₂ → (W_O h₁)ᵀ * W_O h₂ = 0) :
+    let headOut : (Fin H → Matrix (Fin T) (Fin d_h) ℝ) → Fin H → Matrix (Fin T) (Fin d) ℝ :=
+      fun M h => M h * (W_O h)ᵀ
+    (∀ h₁ h₂ : Fin H, h₁ ≠ h₂ → (headOut Z h₁ * (headOut Z' h₂)ᵀ).trace = 0) ∧
+    (((∑ h : Fin H, headOut Z h) * (∑ h : Fin H, headOut Z h)ᵀ).trace =
+      ∑ h : Fin H, (headOut Z h * (headOut Z h)ᵀ).trace)
+
+theorem moe_aux_loss_variance_and_bounds {E : ℕ} (hE : 0 < E) (p : Fin E → ℝ)
+    (hp_nn : ∀ e, 0 ≤ p e) (hp_sum : ∑ e : Fin E, p e = 1) :
+    moeAuxLoss p p = 1 + (E : ℝ) * ∑ e : Fin E, (p e - (E : ℝ)⁻¹) ^ 2 ∧
+    1 ≤ moeAuxLoss p p ∧
+    (moeAuxLoss p p = 1 ↔ ∀ e : Fin E, p e = (E : ℝ)⁻¹) ∧
+    (∀ (e₀ : Fin E) (δ : ℝ), 0 ≤ δ → δ ≤ 1 → 1 - δ ≤ p e₀ →
+      (E : ℝ) * (1 - δ) ^ 2 ≤ moeAuxLoss p p)
+
+theorem moe_aux_loss_grad_and_restoring_force {E : ℕ} (hE : 0 < E) (s : Fin E → ℝ) :
+    let p : Fin E → ℝ := moeRouter s
+    let meanP : ℝ := ∑ k : Fin E, p k * p k
+    (∀ e : Fin E,
+      HasDerivAt (fun t : ℝ => moeAuxLoss p (moeRouter (Function.update s e (s e + t))))
+        ((E : ℝ) * p e * (p e - meanP)) 0) ∧
+    (∀ e_hi e_lo : Fin E,
+      (∀ k, p k ≤ p e_hi) → (∀ k, p e_lo ≤ p k) → p e_lo < p e_hi →
+      0 < (E : ℝ) * p e_hi * (p e_hi - meanP) ∧
+      (E : ℝ) * p e_lo * (p e_lo - meanP) < 0) ∧
+    ((∀ e : Fin E, (E : ℝ) * p e * (p e - meanP) = 0) ↔ ∀ e : Fin E, p e = (E : ℝ)⁻¹)
+
+theorem ssm_linear_attention_duality {d_k d_v : ℕ}
+    (a : ℕ → ℝ) (q k : ℕ → Fin d_k → ℝ) (v : ℕ → Fin d_v → ℝ) (t : ℕ) :
+    (∀ c r, ssmState a k v t c r =
+      ∑ j ∈ Finset.Iic t, causalDecay a t j * (v j c * k j r)) ∧
+    (∀ c, (ssmState a k v t *ᵥ q t) c =
+      ∑ j ∈ Finset.Iic t, causalDecay a t j * (q t ⬝ᵥ k j) * v j c) ∧
+    ((∀ m, a m = 1) → ∀ c, (ssmState a k v t *ᵥ q t) c =
+      ∑ j ∈ Finset.Iic t, (q t ⬝ᵥ k j) * v j c)
+
+theorem gatedCausalMoE_a07_witnesses :
+    (Matrix.det (![![(0 : ℝ), 0], ![0, 0]] : Matrix (Fin 2) (Fin 2) ℝ) = 0 ∧
+     Matrix.det (![![(0 : ℝ), 1], ![1, 0]] : Matrix (Fin 2) (Fin 2) ℝ) = -1 ∧
+     Matrix.det (![![(0 : ℝ), 1], ![1, 0]] : Matrix (Fin 2) (Fin 2) ℝ) < 0) ∧
+    (∀ (W : ℕ → Matrix (Fin 3) (Fin 3) ℝ),
+      (∀ ℓ i j, 0 ≤ W ℓ i j) → (∀ ℓ i, ∑ j : Fin 3, W ℓ i j = 1) →
+      (∀ ℓ i j, i < j → W ℓ i j = 0) →
+      (∀ ℓ i, (⟨0, by decide⟩ : Fin 3) < i → (1 / 2 : ℝ) ≤ W ℓ i ⟨0, by decide⟩) →
+      ∀ (V : Matrix (Fin 3) (Fin 1) ℝ) (M₀ : ℝ),
+        (∀ i : Fin 3, |V i 0 - V ⟨0, by decide⟩ 0| ≤ M₀) →
+        ∀ i : Fin 3,
+          |(Nat.rec (motive
+
+```
+
+### `A08` — A08 (`A01 × A03 × A07 × C03` | Deepens `A-1`, `A-3`, `A-5`): — Online Softmax (`FlashAttention`) Tiling Associativity & Dynamic `tanh` (`DyT`) Normalization-Free Stability
+*File*: `TheoryLab/NNSubRiemannian/A08FlashAttnAndDyT.lean` (532 lines | 7 theorems, 2 lemmas, 8 defs)
+
+```lean
+theorem mergeSummary_comm {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (s₁ s₂ : AttnSummary V) :
+    mergeSummary s₁ s₂ = mergeSummary s₂ s₁
+
+theorem mergeSummary_assoc {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (s₁ s₂ s₃ : AttnSummary V) :
+    mergeSummary (mergeSummary s₁ s₂) s₃ = mergeSummary s₁ (mergeSummary s₂ s₃)
+
+theorem onlineFold_invariants {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (a : ℝ × V) (as : List (ℝ × V)) :
+    let xs := a :: as
+    let s := onlineFold a as
+    (∀ p ∈ xs, p.1 ≤ s.m) ∧
+    (∃ p ∈ xs, p.1 = s.m) ∧
+    (∀ p ∈ xs, 0 < Real.exp (p.1 - s.m) ∧ Real.exp (p.1 - s.m) ≤ 1) ∧
+    (1 ≤ s.l ∧ s.l ≤ (xs.length : ℝ)) ∧
+    (s.l = Real.exp (-s.m) * rawDenom xs) ∧
+    (s.o = Real.exp (-s.m) • rawNumer xs) ∧
+    (s.l⁻¹ • s.o = fullSoftmaxAttn xs)
+
+theorem flashAttn_arbitrary_split_exact {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (x₀ : ℝ × V) (xs : List (ℝ × V)) (y₀ : ℝ × V) (ys : List (ℝ × V)) (c : ℝ) :
+    let s := mergeSummary (onlineFold x₀ xs) (onlineFold y₀ ys)
+    (s.l⁻¹ • s.o = fullSoftmaxAttn ((x₀ :: xs) ++ (y₀ :: ys))) ∧
+    (fullSoftmaxAttn ((x₀ :: xs).map fun p => (p.1 + c, p.2)) = fullSoftmaxAttn (x₀ :: xs))
+
+theorem dyt_bounds_and_deriv {d : ℕ} (α : ℝ) (γ β x : Fin d → ℝ) :
+    (∀ i, |γ i * Real.tanh (α * x i)| ≤ |γ i|) ∧
+    (∀ i, γ i ≠ 0 → |γ i * Real.tanh (α * x i)| < |γ i|) ∧
+    (∑ i : Fin d, (γ i * Real.tanh (α * x i)) ^ 2 ≤ ∑ i : Fin d, (γ i) ^ 2) ∧
+    (∀ i, HasDerivAt (fun t => γ i * Real.tanh (α * t) + β i)
+      (γ i * α * (1 - (Real.tanh (α * x i)) ^ 2)) (x i)) ∧
+    (∀ i, HasDerivAt (fun t => γ i * Real.tanh (α * t) + β i) (γ i * α) 0) ∧
+    (∀ i (u v : ℝ), |(γ i * Real.tanh (α * u) + β i) - (γ i * Real.tanh (α * v) + β i)| ≤
+      |α * γ i| * |u - v|)
+
+theorem dyt_l2_scale_and_depth_stability {d : ℕ} {α γ_max : ℝ} {γ β : Fin d → ℝ}
+    (hγ_max : 0 ≤ γ_max) (hγ : ∀ i, |γ i| ≤ γ_max) :
+    (∀ x y : EuclideanSpace ℝ (Fin d),
+      ‖(WithLp.toLp 2 (dyt α γ β x) : EuclideanSpace ℝ (Fin d)) -
+        WithLp.toLp 2 (dyt α γ β y)‖ ≤ |α| * γ_max * ‖x - y‖) ∧
+    (∀ (i : Fin d) (x : Fin d → ℝ) (c : ℝ),
+      α ≠ 0 → γ i ≠ 0 → x i ≠ 0 → c ≠ 1 →
+      dyt α γ (fun _ => 0) (fun j => c * x j) i ≠ dyt α γ (fun _ => 0) x i) ∧
+    (∀ (L : ℕ) (B G : ℝ), 1 ≤ L → 0 ≤ B → 0 ≤ G →
+      (1 + B * G / (L : ℝ)) ^ L ≤ Real.exp (B * G))
+
+theorem flashAttn_dyt_a08_witness :
+    (let xs : List (ℝ × ℝ) := [(1, 2), (3, 4)]
+     let ys : List (ℝ × ℝ) := [(2, -1), (3, 6)]
+     let s := mergeSummary (onlineFold (1, 2) [(3, 4)]) (onlineFold (2, -1) [(3, 6)])
+     s.m = 3 ∧ (1 ≤ s.l ∧ s.l ≤ 4) ∧ s.l⁻¹ • s.o = fullSoftmaxAttn (xs ++ ys)) ∧
+    (let γ : Fin 2 → ℝ := fun i => match i with | 0 => 2 | 1 => 1
+     let β : Fin 2 → ℝ := fun _ => 0
+     let x : Fin 2 → ℝ := fun i => match i with | 0 => 1 | 1 => 0
+     HasDerivAt (fun t => γ 0 * Real.tanh ((1 / 2 : ℝ) * t) + β 0) 1 0 ∧
+     HasDerivAt (fun t => γ 1 * Real.tanh ((1 / 2 : ℝ) * t) + β 1) (1 / 2) 0 ∧
+     dyt (1 / 2) γ β (fun j => 2 * x j) 0 ≠ dyt (1 / 2) γ β x 0 ∧
+     ∀ L : ℕ, 1 ≤ L → (1 + 1 / (L : ℝ)) ^ L ≤ Real.exp 1)
+
+```
+
+### `A09` — A09 (`A03 × A05 × A07 × A08` | Deepens `A-2`, `A-3`, `A-5`): — Grouped-Query Attention (`GQA`) Rank/KV-Cache Bounds & Pre-DyT `L`-Layer Residual `HasFDerivAt` Composition
+*File*: `TheoryLab/NNSubRiemannian/A09GQARankAndPreDyTComp.lean` (713 lines | 10 theorems, 1 lemmas, 8 defs)
+
+```lean
+theorem gqa_kvCache_and_balance (T H G d_h : ℕ) (hG : 0 < G) (hdiv : G ∣ H) :
+    kvCacheElems T H d_h = (H / G) * kvCacheElems T G d_h ∧
+    (0 < T → 0 < d_h →
+      (kvCacheElems T H d_h : ℝ) / (kvCacheElems T G d_h : ℝ) = (H : ℝ) / (G : ℝ)) ∧
+    (∀ c : Fin G,
+      (Finset.univ.filter fun h : Fin H => gqaGroup H G hG hdiv h = c).card = H / G)
+
+theorem gqa_logit_matrix_rank_le {H G T d_h : ℕ} (g : Fin H → Fin G)
+    (Q : Fin H → Fin d_h → ℝ) (K : Fin G → Fin T → Fin d_h → ℝ) :
+    (gqaLogits g Q K).rank ≤ min H (min T (G * d_h))
+
+theorem gqa_vs_mha_rank_separation {H G T d_h : ℕ}
+    (hd : 0 < d_h) (hHT : H ≤ T) (hgap : G * d_h < H) (g : Fin H → Fin G) :
+    (∀ (Q : Fin H → Fin d_h → ℝ) (K : Fin G → Fin T → Fin d_h → ℝ),
+      (gqaLogits g Q K).rank ≤ G * d_h ∧ (gqaLogits g Q K).rank < H) ∧
+    (∃ (Q_mha : Fin H → Fin d_h → ℝ) (K_mha : Fin H → Fin T → Fin d_h → ℝ),
+      (gqaLogits id Q_mha K_mha).rank = H)
+
+theorem gqa_intragroup_shared_kv_invariance {H G T F d_v : ℕ}
+    (g : Fin H → Fin G) (θ : Fin F → ℝ)
+    (Q_rope : Fin H → Fin F → ℝ × ℝ) (K_rope : Fin G → Fin T → Fin F → ℝ × ℝ)
+    (V : Fin G → Fin T → Fin d_v → ℝ) :
+    (∀ (h : Fin H) (m t τ : ℝ) (n : Fin T → ℝ),
+      softmaxVec (fun j => ropeInner (ropeApply θ (m + t) (Q_rope h))
+        (ropeApply θ (n j + t) (K_rope (g h) j)) / τ) =
+      softmaxVec (fun j => ropeInner (ropeApply θ m (Q_rope h))
+        (ropeApply θ (n j) (K_rope (g h) j)) / τ)) ∧
+    (2 ≤ T → ∀ {τ R_q R_k : ℝ}, 0 < τ → 0 ≤ R_q → 0 ≤ R_k →
+      ∀ (h : Fin H) (m : ℝ) (n : Fin T → ℝ),
+        ropeNormSq (Q_rope h) ≤ R_q ^ 2 →
+        (∀ j : Fin T, ropeNormSq (K_rope (g h) j) ≤ R_k ^ 2) →
+        let p := softmaxVec (fun j => ropeInner (ropeApply θ m (Q_rope h))
+          (ropeApply θ (n j) (K_rope (g h) j)) / τ)
+        let floor := (1 + ((T : ℝ) - 1) * Real.exp (2 * R_q * R_k / τ))⁻¹
+        0 < floor ∧ (∀ j : Fin T, floor ≤ p j) ∧ ((T : ℝ) - 1) * floor ≤ shannonEntropy p) ∧
+    (∀ (h₁ h₂ : Fin H) (c : Fin G) (z₁ z₂ : Fin T → ℝ) (w : Fin d_v → ℝ),
+      g h₁ = c → g h₂ = c →
+      (∀ j : Fin T, ∑ a : Fin d_v, w a * V c j a = 0) →
+      (∑ a : Fin d_v, w a * (∑ j : Fin T, softmaxVec z₁ j * V (g h₁) j a) = 0) ∧
+      (∑ a : Fin d_v, w a * (∑ j : Fin T, softmaxVec z₂ j * V (g h₂) j a) = 0)) ∧
+    (∀ (h₁ h₂ : Fin H) (c : Fin G) (S₁ S₂ : Matrix (Fin T) (Fin T) ℝ) (i : Fin T) (w : Fin d_v → ℝ),
+      g h₁ = c → g h₂ = c →
+      (∀ j : Fin T, j ≤ i → ∑ a : Fin d_v, w a * V c j a = 0) →
+      (∑ a : Fin d_v, w a * causalSoftmaxAttn S₁ (V (g h₁)) i a = 0) ∧
+      (∑ a : Fin d_v, w a * causalSoftmaxAttn S₂ (V (g h₂)) i a = 0) ∧
+      (∀ (hT : 0 < T) (a : Fin d_v), causalSoftmaxAttn S₁ (V (g h₁)) ⟨0, hT⟩ a = V c ⟨0, hT⟩ a))
+
+theorem hasFDerivAt_dytPi {d : ℕ} (α : ℝ) (γ β x : Fin d → ℝ) :
+    HasFDerivAt (dyt α γ β) (dytDerivPiCLM α γ x) x ∧
+    (∀ {G : ℝ}, 0 ≤ G → (∀ i, |α * γ i| ≤ G) → ‖dytDerivPiCLM α γ x‖ ≤ G)
+
+theorem hasFDerivAt_dytEucl {d : ℕ} (α : ℝ) (γ β : Fin d → ℝ)
+    (x : EuclideanSpace ℝ (Fin d)) :
+    HasFDerivAt (dytEucl α γ β) (dytDerivEuclCLM α γ x) x ∧
+    (∀ {G : ℝ}, 0 ≤ G → (∀ i, |α * γ i| ≤ G) → ‖dytDerivEuclCLM α γ x‖ ≤ G)
+
+theorem preResNet_hasFDerivAt_bounds {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {L : ℕ} {B G : ℝ} (hL : 1 ≤ L) (hB : 0 ≤ B) (hG : 0 ≤ G)
+    (normLayer : ℕ → E → E) (F : ℕ → E → E)
+    (hN : ∀ ℓ, ℓ < L → ∀ y : E, ∃ DN : E →L[ℝ] E, HasFDerivAt (normLayer ℓ) DN y ∧ ‖DN‖ ≤ G)
+    (hF : ∀ ℓ, ℓ < L → ∀ z : E, ∃ DF : E →L[ℝ] E, HasFDerivAt (F ℓ) DF z ∧ ‖DF‖ ≤ B) :
+    ∀ k, k ≤ L → ∀ x : E,
+      ∃ J : E →L[ℝ] E,
+        HasFDerivAt (preResNet L normLayer F k) J x ∧
+        ‖J‖ ≤ (1 + B * G / (L : ℝ)) ^ k ∧
+        (B * G ≤ (L : ℝ) → ∀ v : E, (1 - B * G / (L : ℝ)) ^ k * ‖v‖ ≤ ‖J v‖)
+
+theorem preDytNetPi_hasFDerivAt_and_opNorm_bound {d L : ℕ} {B G : ℝ}
+    (hL : 1 ≤ L) (hB : 0 ≤ B) (hG : 0 ≤ G)
+    (α : ℕ → ℝ) (γ β : ℕ → Fin d → ℝ)
+    (F : ℕ → (Fin d → ℝ) → (Fin d → ℝ))
+    (hαβγ : ∀ ℓ, ℓ < L → ∀ i : Fin d, |α ℓ * γ ℓ i| ≤ G)
+    (hF : ∀ ℓ, ℓ < L → ∀ z : Fin d → ℝ,
+      ∃ DF : (Fin d → ℝ) →L[ℝ] (Fin d → ℝ), HasFDerivAt (F ℓ) DF z ∧ ‖DF‖ ≤ B)
+    (x : Fin d → ℝ) :
+    ∃ J : (Fin d → ℝ) →L[ℝ] (Fin d → ℝ),
+      HasFDerivAt (preResNet L (fun ℓ => dyt (α ℓ) (γ ℓ) (β ℓ)) F L) J x ∧
+      ‖J‖ ≤ (1 + B * G / (L : ℝ)) ^ L ∧
+      ‖J‖ ≤ Real.exp (B * G) ∧
+      (B * G ≤ (L : ℝ) → ∀ v : Fin d → ℝ, (1 - B * G / (L : ℝ)) ^ L * ‖v‖ ≤ ‖J v‖)
+
+theorem preDytNetEucl_hasFDerivAt_and_opNorm_bound {d L : ℕ} {B G : ℝ}
+    (hL : 1 ≤ L) (hB : 0 ≤ B) (hG : 0 ≤ G)
+    (α : ℕ → ℝ) (γ β : ℕ → Fin d → ℝ)
+    (F : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (hαβγ : ∀ ℓ, ℓ < L → ∀ i : Fin d, |α ℓ * γ ℓ i| ≤ G)
+    (hF : ∀ ℓ, ℓ < L → ∀ z : EuclideanSpace ℝ (Fin d),
+      ∃ DF : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d),
+        HasFDerivAt (F ℓ) DF z ∧ ‖DF‖ ≤ B)
+    (x : EuclideanSpace ℝ (Fin d)) :
+    ∃ J : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d),
+      HasFDerivAt (preResNet L (fun ℓ => dytEucl (α ℓ) (γ ℓ) (β ℓ)) F L) J x ∧
+      ‖J‖ ≤ (1 + B * G / (L : ℝ)) ^ L ∧
+      ‖J‖ ≤ Real.exp (B * G) ∧
+      (B * G ≤ (L : ℝ) → ∀ v : EuclideanSpace ℝ (Fin d),
+        (1 - B * G / (L : ℝ)) ^ L * ‖v‖ ≤ ‖J v‖)
+
+theorem gqa_preDyt_a09_witness :
+    (let g := gqaGroup 8 2 (by norm_num) (by norm_num)
+     kvCacheElems 8 8 1 = 128 ∧
+     kvCacheElems 8 2 1 = 32 ∧
+     kvCacheElems 8 8 1 = 4 * kvCacheElems 8 2 1 ∧
+     (∀ c : Fin 2, (Finset.univ.filter fun h : Fin 8 => g h = c).card = 4) ∧
+     (∀ (Q : Fin 8 → Fin 1 → ℝ) (K : Fin 2 → Fin 8 → Fin 1 → ℝ),
+       (gqaLogits g Q K).rank ≤ 2) ∧
+     (∃ (Q_mha : Fin 8 → Fin 1 → ℝ) (K_mha : Fin 8 → Fin 8 → Fin 1 → ℝ),
+       (gqaLogits (id : Fin 8 → Fin 8) Q_mha K_mha).rank = 8) ∧
+     (g 0 = 0 ∧ g 1 = 0 ∧
+       let K0 : Fin 8 → ℝ := fun j => if j = 1 then 1 else 0
+       softmaxVec (fun j => (0 : ℝ) * K0 j) 1 ≠ softmaxVec (fun j => (1 : ℝ) * K0 j) 1)) ∧
+    (let α : ℕ → ℝ := fun _ => 1 / 2
+     let γ : ℕ → Fin 2 → ℝ := fun _ i => match i with | 0 => 2 | 1 => 1
+     let β : ℕ → Fin 2 → ℝ := fun _ _ => 0
+     let F : ℕ → (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun _ z => z
+     let J : (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) :=
+       LinearMap.toContinuousLinearMap
+         { toFun
+
+```
+
+### `A10` — A10 (`A03 × A06 × C01 × M01` | Deepens `A-3`, `A-4`, `A-5`): — `LoRA` Low-Rank Adapter Geometry, `rsLoRA` (`α/√r`) Rank-Stable Scaling & `DoRA` Magnitude-Direction Decoupling
+*File*: `TheoryLab/NNSubRiemannian/A10LoRArsLoRAAndDoRA.lean` (336 lines | 4 theorems, 0 lemmas, 4 defs)
+
+```lean
+theorem lora_rank_tangent_and_init_asymmetry {m n r : ℕ} (s : ℝ)
+    (W₀ G : Matrix (Fin m) (Fin n) ℝ)
+    (B dB : Matrix (Fin m) (Fin r) ℝ) (A dA : Matrix (Fin r) (Fin n) ℝ) :
+    (loraDelta s B A).rank ≤ min r (min m n) ∧
+    (loraTangent s B dB A dA).rank ≤ 2 * r ∧
+    (loraTangent s 0 dB A dA).rank ≤ r ∧
+    (Gᵀ * loraTangent s B dB A dA).trace =
+      ((s • (G * Aᵀ))ᵀ * dB).trace + ((s • (Bᵀ * G))ᵀ * dA).trace ∧
+    W₀ + loraDelta s 0 A = W₀ ∧
+    (s • ((0 : Matrix (Fin m) (Fin r) ℝ)ᵀ * G) = 0) ∧
+    (s ≠ 0 → G * Aᵀ ≠ 0 → s • (G * Aᵀ) ≠ 0)
+
+theorem rslora_vs_lora_scaling {m n r : ℕ} (s α σA σB : ℝ)
+    (B : Matrix (Fin m) (Fin r) ℝ) (A : Matrix (Fin r) (Fin n) ℝ)
+    (hA : A * Aᵀ = (σA ^ 2) • (1 : Matrix (Fin r) (Fin r) ℝ))
+    (hB : Bᵀ * B = (σB ^ 2) • (1 : Matrix (Fin r) (Fin r) ℝ)) :
+    matFrobSq (loraDelta s B A) = s ^ 2 * (r : ℝ) * σA ^ 2 * σB ^ 2 ∧
+    (1 ≤ r →
+      matFrobSq (loraDelta (α / (r : ℝ)) B A) = α ^ 2 * σA ^ 2 * σB ^ 2 / (r : ℝ)) ∧
+    (1 ≤ r →
+      matFrobSq (loraDelta (α / Real.sqrt (r : ℝ)) B A) = α ^ 2 * σA ^ 2 * σB ^ 2) ∧
+    Tendsto (fun k : ℕ => α ^ 2 * σA ^ 2 * σB ^ 2 / (k : ℝ)) atTop (𝓝 0)
+
+theorem dora_decoupling_and_pythagoras {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (m : ℝ) {v : E} (hv : v ≠ 0) :
+    let D : ℝ × E →L[ℝ] E :=
+      (ContinuousLinearMap.fst ℝ ℝ E).smulRight (radNorm 1 v) +
+        m • ((radNormDeriv 1 v).comp (ContinuousLinearMap.snd ℝ ℝ E))
+    (0 ≤ m → ‖doraVec (m, v)‖ = m) ∧
+    HasFDerivAt doraVec D (m, v) ∧
+    (∀ δv : E, inner ℝ (radNorm 1 v) (radNormDeriv 1 v δv) = 0) ∧
+    (∀ (δm : ℝ) (δv : E), ‖D (δm, δv)‖ ^ 2 = δm ^ 2 + m ^ 2 * ‖radNormDeriv 1 v δv‖ ^ 2)
+
+theorem lora_rslora_dora_a10_witness :
+    (∀ (B dB : Matrix (Fin 8) (Fin 2) ℝ) (A dA : Matrix (Fin 2) (Fin 8) ℝ),
+      (loraDelta 1 B A).rank ≤ 2 ∧ (loraTangent 1 B dB A dA).rank ≤ 4 ∧
+      (1 : ℝ) • ((0 : Matrix (Fin 8) (Fin 2) ℝ)ᵀ * (1 : Matrix (Fin 8) (Fin 8) ℝ)) = 0) ∧
+    (∃ (G : Matrix (Fin 8) (Fin 8) ℝ) (A : Matrix (Fin 2) (Fin 8) ℝ),
+      (1 : ℝ) • (G * Aᵀ) ≠ 0) ∧
+    (∀ r ∈ ({1, 16, 100} : Finset ℕ),
+      (∀ (B : Matrix (Fin r) (Fin r) ℝ) (A : Matrix (Fin r) (Fin r) ℝ),
+        A * Aᵀ = 1 → Bᵀ * B = 1 →
+        matFrobSq (loraDelta (1 / Real.sqrt (r : ℝ)) B A) = 1 ∧
+        matFrobSq (loraDelta (1 / (r : ℝ)) B A) = 1 / (r : ℝ))) ∧
+    (let v : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![3, 4]
+     let δv : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-4, 3]
+     let D : ℝ × EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
+       (ContinuousLinearMap.fst ℝ ℝ _).smulRight (radNorm 1 v) +
+         (2 : ℝ) • ((radNormDeriv 1 v).comp (ContinuousLinearMap.snd ℝ ℝ _))
+     v ≠ 0 ∧ ‖doraVec (2, v)‖ = 2 ∧ ‖D (1, δv)‖ ^ 2 = 5)
+
+```
+
+### `A11` — A11 (`A01 × A04 × A07 × M11` | Deepens `A-1`, `A-4`, `A-5`): — Gemma-2 Logit Soft-Capping Geometry, `μP` `1/d_h` vs. `1/√d_h` Attention Scaling & `SiLU`/`SwiGLU` Smooth Bounds
+*File*: `TheoryLab/NNSubRiemannian/A11SoftcapMuPAttnAndSwiGLU.lean` (344 lines | 6 theorems, 0 lemmas, 3 defs)
+
+```lean
+theorem softcap_bounds_deriv_and_lip {c : ℝ} (hc : 0 < c) :
+    (∀ z : ℝ, |logitSoftcap c z| < c) ∧
+    (∀ z : ℝ, HasDerivAt (logitSoftcap c) (logitSoftcapDeriv c z) z ∧
+      logitSoftcapDeriv c z = 1 - (Real.tanh (z / c)) ^ 2 ∧
+      0 < logitSoftcapDeriv c z ∧ logitSoftcapDeriv c z ≤ 1 ∧
+      (logitSoftcapDeriv c z = 1 ↔ z = 0)) ∧
+    (∀ x y : ℝ, |logitSoftcap c x - logitSoftcap c y| ≤ |x - y|)
+
+theorem softcap_softmax_max_weight_cap {T : ℕ} (hT : 2 ≤ T) {c : ℝ} (hc : 0 < c)
+    (z : Fin T → ℝ) (i : Fin T) :
+    softmaxVec (fun k => logitSoftcap c (z k)) i ≤
+      Real.exp (2 * c) / (Real.exp (2 * c) + ((T : ℝ) - 1)) ∧
+    Real.exp (2 * c) / (Real.exp (2 * c) + ((T : ℝ) - 1)) < 1
+
+theorem mup_attn_vs_std_scaling :
+    (∀ (d : ℕ), 1 ≤ d → ∀ (α : ℝ) (q K : Fin d → ℝ),
+      (∀ k : Fin d, q k * K k = α) →
+      (d : ℝ)⁻¹ * ∑ k : Fin d, q k * K k = α ∧
+      (Real.sqrt (d : ℝ))⁻¹ * ∑ k : Fin d, q k * K k = α * Real.sqrt (d : ℝ)) ∧
+    (∀ α : ℝ, 0 < α → Tendsto (fun d : ℕ => α * Real.sqrt (d : ℝ)) atTop atTop) ∧
+    (∀ (d : ℕ), 1 ≤ d → ∀ (q K : Fin d → ℝ),
+      (∑ k : Fin d, (q k * K k) ^ 2 = (d : ℝ)) →
+      ((Real.sqrt (d : ℝ))⁻¹) ^ 2 * ∑ k : Fin d, (q k * K k) ^ 2 = 1 ∧
+      ((d : ℝ)⁻¹) ^ 2 * ∑ k : Fin d, (q k * K k) ^ 2 = (d : ℝ)⁻¹) ∧
+    Tendsto (fun d : ℕ => ((d : ℝ)⁻¹)) atTop (𝓝 0)
+
+theorem hasDerivAt_silu_and_floor :
+    (∀ x : ℝ, 0 < sigmoid x ∧ sigmoid x < 1) ∧
+    (∀ x : ℝ, HasDerivAt sigmoid (sigmoid x * (1 - sigmoid x)) x) ∧
+    (∀ x : ℝ, HasDerivAt silu (sigmoid x * (1 + x * (1 - sigmoid x))) x) ∧
+    (∀ x : ℝ, -1 < silu x ∧ |silu x| ≤ |x|) ∧
+    (silu 0 = 0 ∧ sigmoid 0 * (1 + 0 * (1 - sigmoid 0)) = 1 / 2)
+
+theorem swiglu_gate_partial_bounds (u v : ℝ) :
+    HasDerivAt (fun t => swiglu t v) ((sigmoid u * (1 + u * (1 - sigmoid u))) * v) u ∧
+    HasDerivAt (fun s => swiglu u s) (silu u) v ∧
+    (∀ U V : ℝ, |u| ≤ U → |v| ≤ V → |swiglu u v| ≤ U * V)
+
+theorem softcap_mup_swiglu_a11_witness :
+    (|logitSoftcap 1 100| < 1 ∧
+      ∀ z : Fin 3 → ℝ, ∀ i : Fin 3,
+        softmaxVec (fun k => logitSoftcap 1 (z k)) i ≤ Real.exp 2 / (Real.exp 2 + 2) ∧
+        Real.exp 2 / (Real.exp 2 + 2) < 1) ∧
+    ((let q : Fin 64 → ℝ := fun _ => 1
+      let K : Fin 64 → ℝ := fun _ => 1
+      (64 : ℝ)⁻¹ * ∑ k : Fin 64, q k * K k = 1 ∧
+      (Real.sqrt (64 : ℝ))⁻¹ * ∑ k : Fin 64, q k * K k = 8) ∧
+     ((Real.sqrt (64 : ℝ))⁻¹) ^ 2 * (64 : ℝ) = 1 ∧
+     ((64 : ℝ)⁻¹) ^ 2 * (64 : ℝ) = 1 / 64) ∧
+    (silu 0 = 0 ∧ sigmoid 0 * (1 + 0 * (1 - sigmoid 0)) = 1 / 2 ∧ -1 < silu (-2))
+
+```
+
+### `A12` — A12 (`A01 × A04 × A05 × A07 × A09 × M12` | Deepens `A-2`, `A-5`, `M-4`): — `ALiBi` Exponential Decay, Weight-Tied Embedding/LM-Head Gradient Coupling & `KV`-Cache Arithmetic Intens
+*File*: `TheoryLab/NNSubRiemannian/A12ALiBiWeightTieAndKVAI.lean` (721 lines | 5 theorems, 0 lemmas, 10 defs)
+
+```lean
+theorem alibi_causal_decay_and_slope_hierarchy {T : ℕ}
+    (S : Matrix (Fin T) (Fin T) ℝ) {m B : ℝ} (hm : 0 < m)
+    (i : Fin T) (hB : ∀ k : Fin T, k ≤ i → |S i k| ≤ B) :
+    (∀ j : Fin T, j ≤ i →
+      0 < causalWeight (alibiLogits S m) i i ∧
+      Real.exp (-2 * B - m * ((i.val : ℝ) - (j.val : ℝ))) ≤
+        causalWeight (alibiLogits S m) i j / causalWeight (alibiLogits S m) i i ∧
+      causalWeight (alibiLogits S m) i j / causalWeight (alibiLogits S m) i i ≤
+        Real.exp (2 * B - m * ((i.val : ℝ) - (j.val : ℝ))) ∧
+      causalWeight (alibiLogits S m) i j ≤
+        Real.exp (2 * B - m * ((i.val : ℝ) - (j.val : ℝ)))) ∧
+    (∀ j : Fin T, j ≤ i →
+      causalWeight (alibiLogits (0 : Matrix (Fin T) (Fin T) ℝ) m) i j /
+        causalWeight (alibiLogits (0 : Matrix (Fin T) (Fin T) ℝ) m) i i =
+          Real.exp (-m * ((i.val : ℝ) - (j.val : ℝ)))) ∧
+    (∀ W : ℕ,
+      ∑ j ∈ Finset.univ.filter (fun j : Fin T => j ≤ i ∧ W ≤ i.val - j.val),
+        causalWeight (alibiLogits S m) i j ≤
+          Real.exp (2 * B - m * (W : ℝ)) / (1 - Real.exp (-m))) ∧
+    (∀ (j : Fin T) (m₁ m₂ : ℝ), j < i → m₁ < m₂ →
+      causalWeight (alibiLogits S m₂) i j / causalWeight (alibiLogits S m₂) i i <
+        causalWeight (alibiLogits S m₁) i j / causalWeight (alibiLogits S m₁) i i) ∧
+    (∀ (H : ℕ), 0 < H →
+      alibiSlope H 0 = 1 ∧
+      alibiSlope H H = 1 / 256 ∧
+      ∀ h : ℕ,
+        0 < alibiSlope H h ∧
+        alibiSlope H (h + 1) / alibiSlope H h = (2 : ℝ) ^ (-(8 / (H : ℝ))) ∧
+        alibiSlope H (h + 1) < alibiSlope H h)
+
+theorem diagonal_chain_rule_hasGradientAt {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    (L : E × E → ℝ) (W g_in g_out : E)
+    (hL : HasFDerivAt L
+      ((innerSL ℝ g_in).comp (ContinuousLinearMap.fst ℝ E E) +
+        (innerSL ℝ g_out).comp (ContinuousLinearMap.snd ℝ E E)) (W, W)) :
+    HasGradientAt (fun W' : E => L (W', W')) (g_in + g_out) W ∧
+    gradient (fun W' : E => L (W', W')) W = g_in + g_out
+
+theorem weight_tied_transformer_grad_and_savings {V d : ℕ} (hV : 0 < V)
+    (y : EuclideanSpace ℝ (Fin V))
+    (W : EuclideanSpace ℝ (Fin V × Fin d))
+    (x_t : Fin V)
+    (body : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (B : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
+    (hbody : HasFDerivAt body B (embedRowCLM x_t W)) :
+    let h := body (embedRowCLM x_t W)
+    let δ := softmaxEucl (lmHeadBilin W h) - y
+    let b : EuclideanSpace ℝ (Fin d) :=
+      WithLp.toLp 2 (fun j => ∑ v : Fin V, W (v, j) * δ v)
+    let a : EuclideanSpace ℝ (Fin d) :=
+      WithLp.toLp 2 (fun j => inner ℝ b (B (stdE j)))
+    let g_in : EuclideanSpace ℝ (Fin V × Fin d) :=
+      WithLp.toLp 2 (fun p => if p.1 = x_t then a p.2 else 0)
+    let g_out : EuclideanSpace ℝ (Fin V × Fin d) :=
+      WithLp.toLp 2 (fun p => δ p.1 * h p.2)
+    let L_untied : EuclideanSpace ℝ (Fin V × Fin d) × EuclideanSpace ℝ (Fin V × Fin d) → ℝ :=
+      fun pair => crossEntropy y (lmHeadBilin pair.2 (body (embedRowCLM x_t pair.1)))
+    HasGradientAt (fun W' => L_untied (W', W')) (g_in + g_out) W ∧
+    gradient (fun W' => L_untied (W', W')) W = g_in + g_out ∧
+    (∀ j : Fin d, (g_in + g_out) (x_t, j) = a j + δ x_t * h j) ∧
+    (∀ v : Fin V, v ≠ x_t → ∀ j : Fin d, (g_in + g_out) (v, j) = δ v * h j) ∧
+    untiedEmbedParams V d = 2 * tiedEmbedParams V d ∧
+    (0 < d → (untiedEmbedParams V d : ℝ) / (tiedEmbedParams V d : ℝ) = 2 ∧
+      tiedEmbedParams V d < untiedEmbedParams V d)
+
+theorem kv_cache_arithmetic_intensity {B H G T d_h b : ℕ}
+    (hB : 0 < B) (hH : 0 < H) (hG : 0 < G) (hT : 0 < T) (hd : 0 < d_h) (hb : 0 < b) :
+    let aiBase : ℝ := (2 / (b : ℝ)) * ((H : ℝ) / (G : ℝ))
+    let aiMHA : ℝ := 2 / (b : ℝ)
+    (∑ q : Fin T, 4 * B * H * (q.val + 1) * d_h = causalPrefillAttnFlops B H T d_h) ∧
+    ((attnFlops B H 1 (T + 1) d_h : ℝ) / (kvDecodeBytes B T G d_h b : ℝ) = aiBase) ∧
+    ((attnFlops B H 1 T d_h : ℝ) / (kvDecodeBytes B T G d_h b : ℝ) =
+      ((T : ℝ) / ((T : ℝ) + 1)) * aiBase) ∧
+    ((attnFlops B H 1 T d_h : ℝ) / (kvDecodeBytes B T G d_h b : ℝ) < aiBase) ∧
+    ((attnFlops B H T T d_h : ℝ) / (kvCacheBytes B T G d_h b : ℝ) = (T : ℝ) * aiBase) ∧
+    ((causalPrefillAttnFlops B H T d_h : ℝ) / (kvCacheBytes B T G d_h b : ℝ) =
+      (((T : ℝ) + 1) / 2) * aiBase) ∧
+    (2 ≤ T → aiBase < (causalPrefillAttnFlops B H T d_h : ℝ) / (kvCacheBytes B T G d_h b : ℝ)) ∧
+    (((attnFlops B H 1 (T + 1) d_h : ℝ) / (kvDecodeBytes B T G d_h b : ℝ)) /
+      ((attnFlops B H 1 (T + 1) d_h : ℝ) / (kvDecodeBytes B T H d_h b : ℝ)) = (H : ℝ) / (G : ℝ)) ∧
+    (((attnFlops B H 1 T d_h : ℝ) / (kvDecodeBytes B T G d_h b : ℝ)) /
+      ((attnFlops B H 1 T d_h : ℝ) / (kvDecodeBytes B T H d_h b : ℝ)) = (H : ℝ) / (G : ℝ)) ∧
+    (((attnFlops B H T T d_h : ℝ) / (kvCacheBytes B T G d_h b : ℝ)) /
+      ((attnFlops B H T T d_h : ℝ) / (kvCacheBytes B T H d_h b : ℝ)) = (H : ℝ) / (G : ℝ)) ∧
+    (((causalPrefillAttnFlops B H T d_h : ℝ) / (kvCacheBytes B T G d_h b : ℝ)) /
+      ((causalPrefillAttnFlops B H T d_h : ℝ) / (kvCacheBytes B T H d_h b : ℝ)) = (H : ℝ) / (G : ℝ)) ∧
+    (aiBase / aiMHA = (H : ℝ) / (G : ℝ))
+
+theorem alibi_weight_tie_kv_a12_witness :
+    (causalWeight (alibiLogits (0 : Matrix (Fin 5) (Fin 5) ℝ) (1 / 2)) ⟨4, by norm_num⟩ ⟨0, by norm_num⟩ /
+      causalWeight (alibiLogits (0 : Matrix (Fin 5) (Fin 5) ℝ) (1 / 2)) ⟨4, by norm_num⟩ ⟨4, by norm_num⟩ =
+        Real.exp (-2)) ∧
+    (alibiSlope 8 1 = 1 / 2 ∧ alibiSlope 8 8 = 1 / 256 ∧
+      alibiSlope 8 2 / alibiSlope 8 1 = 1 / 2) ∧
+    (let W : EuclideanSpace ℝ (Fin 2 × Fin 2) :=
+        WithLp.toLp 2 (fun p => if p.1 = p.2 then (1 : ℝ) else 0)
+      let y : EuclideanSpace ℝ (Fin 2) := stdE ⟨1, by norm_num⟩
+      let L_untied : EuclideanSpace ℝ (Fin 2 × Fin 2) × EuclideanSpace ℝ (Fin 2 × Fin 2) → ℝ :=
+        fun pair => crossEntropy y (lmHeadBilin pair.2 (embedRowCLM ⟨0, by norm_num⟩ pair.1))
+      gradient (fun W' => L_untied (W', W')) W (⟨0, by norm_num⟩, ⟨0, by norm_num⟩) =
+        2 * Real.exp 1 / (Real.exp 1 + 1) ∧
+      gradient (fun W' => L_untied (W', W')) W (⟨0, by norm_num⟩, ⟨1, by norm_num⟩) =
+        -Real.exp 1 / (Real.exp 1 + 1) ∧
+      gradient (fun W' => L_untied (W', W')) W (⟨1, by norm_num⟩, ⟨0, by norm_num⟩) =
+        -Real.exp 1 / (Real.exp 1 + 1) ∧
+      untiedEmbedParams 2 2 = 8 ∧ tiedEmbedParams 2 2 = 4 ∧
+      (untiedEmbedParams 2 2 : ℝ) / (tiedEmbedParams 2 2 : ℝ) = 2) ∧
+    ((attnFlops 1 32 1 1024 128 : ℝ) / (kvDecodeBytes 1 1023 8 128 2 : ℝ) = 4 ∧
+      (attnFlops 1 32 1 1024 128 : ℝ) / (kvDecodeBytes 1 1023 32 128 2 : ℝ) = 1 ∧
+      (causalPrefillAttnFlops 1 32 1023 128 : ℝ) / (kvCacheBytes 1 1023 8 128 2 : ℝ) = 2048)
+
+```
+
+### `A13` — A13 (`A03 × A05 × A09 × A12` | Deepens `A-2`, `A-3`, `A-5`): — DeepSeek `MLA` Absorption & KV Compression, `NTK`-Aware `RoPE` Scaling & Inverted Dropout Variance
+*File*: `TheoryLab/NNSubRiemannian/A13MLARoPEYaRNAndDropout.lean` (280 lines | 4 theorems, 0 lemmas, 5 defs)
+
+```lean
+theorem mla_absorption_and_kv_compression {T d_m d_h d_c nKV : ℕ}
+    (W_Q : Matrix (Fin d_h) (Fin d_m) ℝ)
+    (W_UK : Matrix (Fin d_h) (Fin d_c) ℝ)
+    (W_UV : Matrix (Fin d_h) (Fin d_c) ℝ)
+    (q : Fin d_m → ℝ) (c : Fin d_c → ℝ)
+    (w : Fin T → ℝ) (cs : Fin T → Fin d_c → ℝ) :
+    (dotProduct (W_Q.mulVec q) (W_UK.mulVec c) = dotProduct ((W_UKᵀ * W_Q).mulVec q) c) ∧
+    (∑ t : Fin T, w t • W_UV.mulVec (cs t) = W_UV.mulVec (∑ t : Fin T, w t • cs t)) ∧
+    (0 < T → 0 < d_c →
+      (kvCacheElems T nKV d_h : ℝ) / (mlaKvElems T d_c : ℝ) =
+        (2 * (nKV : ℝ) * (d_h : ℝ)) / (d_c : ℝ) ∧
+      (1 < (kvCacheElems T nKV d_h : ℝ) / (mlaKvElems T d_c : ℝ) ↔ d_c < 2 * nKV * d_h))
+
+theorem ntk_aware_rope_scaling {d : ℕ} (hd : 4 ≤ d) {b s : ℝ} (hb : 1 < b) (hs : 1 < s) :
+    let b' := ntkScaledBase b d s
+    (∀ k : ℕ, ropeFreq b' d k = ropeFreq b d k * s ^ (-(2 * (k : ℝ) / ((d : ℝ) - 2)))) ∧
+    (ropeFreq b' d 0 = 1 ∧ ropeFreq b d 0 = 1) ∧
+    (∀ k : ℕ, 2 * k = d - 2 → ropeFreq b' d k = ropeFreq b d k / s) ∧
+    (∀ k : ℕ, 0 < k → 2 * k < d - 2 →
+      ropeFreq b d k / s < ropeFreq b' d k ∧ ropeFreq b' d k < ropeFreq b d k)
+
+theorem inverted_dropout_and_stochastic_depth {p x : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
+    dropoutMean p x = x ∧
+    dropoutVar p x = ((1 - p) / p) * x ^ 2 ∧
+    (x ≠ 0 → 0 < dropoutVar p x) ∧
+    (∀ p₁ p₂ : ℝ, 0 < p₁ → p₁ < p₂ → p₂ < 1 → x ≠ 0 →
+      dropoutVar p₂ x < dropoutVar p₁ x) ∧
+    (∀ L : ℕ, 0 < p ^ L ∧ p ^ (L + 1) < p ^ L)
+
+theorem mla_rope_dropout_a13_witness :
+    (∀ T : ℕ, 0 < T →
+      (kvCacheElems T 128 128 : ℝ) / (mlaKvElems T 512 : ℝ) = 64 ∧
+      (kvCacheElems T 8 128 : ℝ) / (mlaKvElems T 512 : ℝ) = 4) ∧
+    (ropeFreq (ntkScaledBase 10000 6 8) 6 0 = 1 ∧
+      ropeFreq (ntkScaledBase 10000 6 8) 6 2 = ropeFreq 10000 6 2 / 8) ∧
+    (dropoutMean (1 / 2) 2 = 2 ∧ dropoutVar (1 / 2) 2 = 4 ∧ dropoutVar (9 / 10) 2 = 4 / 9)
+
+```
+
+### `A14` — A14 (`A01 × A03 × A06 × A09 × A13` | Deepens `A-1`, `A-3`, `A-4`, `A-5`): — Sliding-Window Attention (`SWA`) KV Cap, `LayerNorm` Affine Invariance & `ReLU`/`LeakyReLU` Geometry
+*File*: `TheoryLab/NNSubRiemannian/A14SWALayerNormAndReLU.lean` (284 lines | 4 theorems, 0 lemmas, 7 defs)
+
+```lean
+theorem swa_kv_cap_and_receptive_field (T W nKV d_h : ℕ) :
+    (swaKvElems T W nKV d_h ≤ kvCacheElems W nKV d_h) ∧
+    (W ≤ T → swaKvElems T W nKV d_h = kvCacheElems W nKV d_h) ∧
+    (0 < W → W ≤ T → 0 < nKV → 0 < d_h →
+      (kvCacheElems T nKV d_h : ℝ) / (swaKvElems T W nKV d_h : ℝ) = (T : ℝ) / (W : ℝ) ∧
+      (W < T → 1 < (kvCacheElems T nKV d_h : ℝ) / (swaKvElems T W nKV d_h : ℝ))) ∧
+    (∀ (rf : ℕ → ℕ), rf 0 = 0 → (∀ L, rf (L + 1) = rf L + W) → ∀ L, rf L = L * W)
+
+theorem layernorm_affine_invariance {d : ℕ} (hd : 0 < d) (x : Fin d → ℝ) :
+    (∑ i : Fin d, layerNorm x i = 0) ∧
+    (0 < lnVar x → (∑ i : Fin d, (layerNorm x i) ^ 2) / (d : ℝ) = 1) ∧
+    (∀ c : ℝ, layerNorm (fun i => x i + c) = layerNorm x) ∧
+    (∀ a : ℝ, 0 < a → layerNorm (fun i => a * x i) = layerNorm x)
+
+theorem relu_and_leaky_relu_laws :
+    (∀ x y : ℝ, |relu x - relu y| ≤ |x - y|) ∧
+    (∀ c x : ℝ, 0 ≤ c → relu (c * x) = c * relu x) ∧
+    (∀ x : ℝ, relu x - relu (-x) = x ∧ relu x + relu (-x) = |x|) ∧
+    (∀ α : ℝ, 0 < α →
+      StrictMono (leakyRelu α) ∧
+      (∀ x : ℝ, leakyRelu α⁻¹ (leakyRelu α x) = x) ∧
+      (∀ x : ℝ, leakyRelu α (leakyRelu α⁻¹ x) = x))
+
+theorem swa_layernorm_relu_a14_witness :
+    (∀ nKV d_h : ℕ, 0 < nKV → 0 < d_h →
+      (kvCacheElems 32768 nKV d_h : ℝ) / (swaKvElems 32768 4096 nKV d_h : ℝ) = 8) ∧
+    (let x : Fin 3 → ℝ := ![1, 3, 5];
+      layerNorm x ⟨0, by norm_num⟩ = -Real.sqrt (3 / 2) ∧
+      layerNorm x ⟨1, by norm_num⟩ = 0 ∧
+      layerNorm x ⟨2, by norm_num⟩ = Real.sqrt (3 / 2) ∧
+      layerNorm (fun i => 2 * x i + 10) = layerNorm x) ∧
+    (leakyRelu (1 / 4) (-8) = -2 ∧ leakyRelu 4 (leakyRelu (1 / 4) (-8)) = -8)
+
+```
+
+### `A15` — A15 (`A02 × A03 × A06 × A07 × A11 × A14 × M12` | Deepens `A-3`, `A-4`, `A-5`): — Mixture-of-Depths FLOP Ratio, `GELU`/`SiLU` Odd-Part Symmetry & `RMSNorm` vs. `LayerNorm`
+*File*: `TheoryLab/NNSubRiemannian/A15MoDGELURMSNorm.lean` (238 lines | 4 theorems, 0 lemmas, 5 defs)
+
+```lean
+theorem mod_sparse_flop_savings {C T d : ℕ} (L : ℕ) (hC : 0 < C) (hCT : C ≤ T) (hd : 0 < d) :
+    ((modLayerFlops C d : ℝ) / (modLayerFlops T d : ℝ) = (C : ℝ) / (T : ℝ)) ∧
+    (modLayerFlops C d < modLayerFlops T d ↔ C < T) ∧
+    (L * modLayerFlops T d - L * modLayerFlops C d = (T - C) * L * d)
+
+theorem sym_cdf_gate_odd_symmetry {Φ : ℝ → ℝ}
+    (hsym : ∀ x : ℝ, Φ x + Φ (-x) = 1)
+    (hrng : ∀ x : ℝ, 0 ≤ Φ x ∧ Φ x ≤ 1) :
+    (∀ x : ℝ, symGate Φ x - symGate Φ (-x) = x) ∧
+    (∀ x : ℝ, symGate Φ x + symGate Φ (-x) = x * (2 * Φ x - 1)) ∧
+    (∀ x : ℝ, 0 ≤ x → 0 ≤ symGate Φ x ∧ symGate Φ x ≤ x) ∧
+    (∀ x : ℝ, x ≤ 0 → x ≤ symGate Φ x ∧ symGate Φ x ≤ 0) ∧
+    (∀ x : ℝ, logisticSig x + logisticSig (-x) = 1 ∧
+      0 ≤ logisticSig x ∧ logisticSig x ≤ 1 ∧
+      symGate logisticSig x - symGate logisticSig (-x) = x)
+
+theorem rmsnorm_vs_layernorm_separation {d : ℕ} (hd : 0 < d) (x : Fin d → ℝ) :
+    (∀ a : ℝ, 0 < a → rmsNorm (fun i => a * x i) = rmsNorm x) ∧
+    (rmsSq x = lnVar x + lnMean x ^ 2) ∧
+    (lnMean x = 0 → rmsNorm x = layerNorm x)
+
+theorem mod_gelu_rmsnorm_a15_witness :
+    ((modLayerFlops 1024 16 : ℝ) / (modLayerFlops 8192 16 : ℝ) = 1 / 8) ∧
+    (symGate logisticSig 2 - symGate logisticSig (-2) = 2) ∧
+    (let x0 : Fin 3 → ℝ := ![-2, 0, 2]
+     let x : Fin 3 → ℝ := ![1, 3, 5]
+     rmsNorm x0 = layerNorm x0 ∧
+     layerNorm (fun i => x i + 2) = layerNorm x ∧
+     rmsNorm (fun i => x i + 2) 0 ≠ rmsNorm x 0)
+
+```
+
+### `A16` — A16 (`A01 × A03 × A07 × A08 × A14 × D03` | Deepens `A-1`, `A-3`, `A-4`, `A-5`): — Normed-Space Attention Dobrushin Contraction, `Sigmoid-GLU` Gradient Highway & `AdaLN-Zero` (DiT) 
+*File*: `TheoryLab/NNSubRiemannian/A16AttnDobrushinGLUAndAdaLN.lean` (399 lines | 5 theorems, 0 lemmas, 5 defs)
+
+```lean
+theorem attention_dobrushin_contraction {T : ℕ} {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (P : Fin T → Fin T → ℝ) (V : Fin T → E)
+    (hP_nn : ∀ i j, 0 ≤ P i j) (hP_row : ∀ i, ∑ j : Fin T, P i j = 1) :
+    (∀ (i : Fin T) (R : ℝ), (∀ j, ‖V j‖ ≤ R) → ‖attnOut P V i‖ ≤ R) ∧
+    (∀ (i : Fin T) (c : E), attnOut P (fun j => V j + c) i = attnOut P V i + c) ∧
+    (∀ (i₁ i₂ : Fin T) (D : ℝ), (∀ j k, ‖V j - V k‖ ≤ D) →
+      ‖attnOut P V i₁ - attnOut P V i₂‖ ≤ (1 - rowOverlap (P i₁) (P i₂)) * D)
+
+theorem attention_doubly_stochastic_energy {T : ℕ} {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (P : Fin T → Fin T → ℝ) (V : Fin T → E)
+    (hP_nn : ∀ i j, 0 ≤ P i j)
+    (hP_row : ∀ i, ∑ j : Fin T, P i j = 1)
+    (hP_col : ∀ j, ∑ i : Fin T, P i j = 1) :
+    ∑ i : Fin T, ‖attnOut P V i‖ ^ 2 ≤ ∑ j : Fin T, ‖V j‖ ^ 2
+
+theorem sigmoid_glu_highway_and_bilinear :
+    (∀ u : ℝ, 0 < sgluSig u ∧ sgluSig u < 1) ∧
+    (∀ u v : ℝ, |sigmoidGLU u v| ≤ |v| ∧ (v ≠ 0 → |sigmoidGLU u v| < |v|)) ∧
+    (∀ {d : ℕ} (u v : Fin d → ℝ),
+      ∑ i : Fin d, (sigmoidGLU (u i) (v i)) ^ 2 ≤ ∑ i : Fin d, (v i) ^ 2) ∧
+    (∀ u v : ℝ, HasDerivAt (fun x => sigmoidGLU u x) (sgluSig u) v ∧ |sgluSig u| < 1) ∧
+    (∀ u v : ℝ,
+      HasDerivAt (fun x => sigmoidGLU x v) (sgluSig u * (1 - sgluSig u) * v) u ∧
+      |sgluSig u * (1 - sgluSig u) * v| ≤ |v| / 4) ∧
+    (∀ u₁ u₂ v₁ v₂ : ℝ, |u₁ * v₁ - u₂ * v₂| ≤ |u₁| * |v₁ - v₂| + |v₂| * |u₁ - u₂|)
+
+theorem adaln_zero_identity_and_symmetry_breaking {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (h hNorm β : E) (α γ : ℝ) :
+    adaLNZero h hNorm 0 γ β = h ∧
+    HasDerivAt (fun a : ℝ => adaLNZero h hNorm a γ β) ((1 + γ) • hNorm + β) α ∧
+    HasDerivAt (fun g : ℝ => adaLNZero h hNorm α g β) (α • hNorm) γ ∧
+    (α = 0 → α • hNorm = 0) ∧
+    (α ≠ 0 → hNorm ≠ 0 → α • hNorm ≠ 0) ∧
+    HasFDerivAt (fun b : E => adaLNZero h hNorm α γ b)
+      (α • ContinuousLinearMap.id ℝ E) β ∧
+    (α = 0 → (α • ContinuousLinearMap.id ℝ E) = 0)
+
+theorem attn_glu_adaln_a16_witness :
+    (let P : Fin 2 → Fin 2 → ℝ := ![![3 / 4, 1 / 4], ![1 / 4, 3 / 4]]
+     let v0 : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![0, 0]
+     let v1 : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![4, 0]
+     let V : Fin 2 → EuclideanSpace ℝ (Fin 2) := ![v0, v1]
+     rowOverlap (P 0) (P 1) = 1 / 2 ∧
+     ‖attnOut P V 0 - attnOut P V 1‖ = 2 ∧
+     ∑ i : Fin 2, ‖attnOut P V i‖ ^ 2 = 10 ∧
+     ∑ j : Fin 2, ‖V j‖ ^ 2 = 16 ∧
+     ∑ i : Fin 2, ‖attnOut P V i‖ ^ 2 < ∑ j : Fin 2, ‖V j‖ ^ 2) ∧
+    (sgluSig 0 = 1 / 2 ∧
+     ∑ i : Fin 2, (sigmoidGLU (![0, 0] i) (![3, -4] i)) ^ 2 = 25 / 4 ∧
+     ∑ i : Fin 2, (sigmoidGLU (![0, 0] i) (![3, -4] i)) ^ 2 <
+       ∑ i : Fin 2, ((![3, -4] : Fin 2 → ℝ) i) ^ 2) ∧
+    (let h : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1, 2]
+     let hNorm : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![2, 0]
+     let β : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![0, 1]
+     adaLNZero h hNorm 0 0 β = h ∧
+     (1 / 2 : ℝ) • hNorm ≠ 0 ∧
+     ((1 / 2 : ℝ) • hNorm) 0 = 1)
+
+```
+
+### `A17` — A17 (`A01 × A03 × A05 × A11 × A13 × A15 × A16` | Deepens `A-1`, `A-2`, `A-3`, `A-5` — **100th Lean File!**): — Normed-Space `Residual` Lipschitz Envelope, Hilbert `Cosine/QK-Norm` 
+*File*: `TheoryLab/NNSubRiemannian/A17ResCosAttnAndConv1D.lean` (337 lines | 4 theorems, 0 lemmas, 4 defs)
+
+```lean
+theorem residual_chain_lipschitz_envelope {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (α M : ℕ → ℝ) (F : ℕ → E → E)
+    (hα : ∀ k, 0 ≤ α k) (hM : ∀ k, 0 ≤ M k)
+    (hLip : ∀ k x y, ‖F k x - F k y‖ ≤ M k * ‖x - y‖) (x y : E) :
+    (∀ L : ℕ, ‖resChain α F L x - resChain α F L y‖ ≤
+      (∏ k ∈ Finset.range L, (1 + α k * M k)) * ‖x - y‖) ∧
+    (∀ L : ℕ, ‖resChain α F L x - resChain α F L y‖ ≤
+      Real.exp (∑ k ∈ Finset.range L, α k * M k) * ‖x - y‖) ∧
+    (∀ (L : ℕ) (c Mmax : ℝ), 1 ≤ L → 0 ≤ c → 0 ≤ Mmax → (∀ k, M k ≤ Mmax) →
+      ‖resChain (fun _ => c / (L : ℝ)) F L x - resChain (fun _ => c / (L : ℝ)) F L y‖ ≤
+        Real.exp (c * Mmax) * ‖x - y‖)
+
+theorem cosine_qknorm_attention_bounds {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {γ : ℝ} (hγ : 0 < γ) :
+    (∀ (q k : E) (a b : ℝ), 0 < a → 0 < b →
+      cosLogit γ (a • q) (b • k) = cosLogit γ q k) ∧
+    (∀ (q k : E), q ≠ 0 → k ≠ 0 → |cosLogit γ q k| ≤ γ) ∧
+    (∀ {K : ℕ}, 1 ≤ K → ∀ (q : E) (keys : Fin K → E) (i : Fin K),
+      q ≠ 0 → (∀ j, keys j ≠ 0) →
+      1 / (1 + ((K : ℝ) - 1) * Real.exp (2 * γ)) ≤ cosAttnWeight γ q keys i ∧
+      cosAttnWeight γ q keys i ≤ Real.exp (2 * γ) / (Real.exp (2 * γ) + ((K : ℝ) - 1)))
+
+theorem depthwise_separable_conv_ratio {cIn cOut k : ℝ}
+    (hIn : 0 < cIn) (hOut : 0 < cOut) (hk : 0 < k) :
+    dsRatio cIn cOut k = 1 / cOut + 1 / k ∧
+    (dsRatio cIn cOut k < 1 ↔ cOut + k < cOut * k) ∧
+    ((2 ≤ cOut ∧ 3 ≤ k) ∨ (3 ≤ cOut ∧ 2 ≤ k) → dsRatio cIn cOut k < 1)
+
+theorem res_cosattn_dws_a17_witness :
+    (∏ _k ∈ Finset.range 10, (1 + (1 / 10 : ℝ) * 2) ≤ Real.exp 2 ∧
+     Real.exp 2 < (1 + (2 : ℝ)) ^ 10) ∧
+    (let q : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![3, 4]
+     let k₀ : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![6, 8]
+     cosLogit 1 q k₀ = 1 ∧
+     cosLogit 1 ((5 : ℝ) • q) ((7 : ℝ) • k₀) = 1 ∧
+     ∀ keys : Fin 4 → EuclideanSpace ℝ (Fin 2), (∀ j, keys j ≠ 0) →
+       cosAttnWeight 1 q keys 0 ≤ Real.exp 2 / (Real.exp 2 + 3)) ∧
+    (dsRatio 16 64 4 = 17 / 64 ∧ dsRatio 16 64 4 < 1)
+
+```
+
+### `A18` — A18 (`A03 × A09 × A13 × A14 × A15 × A16 × M16` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5`): — Hilbert Unit-Sphere `1`-Lipschitz Normalization, `Softplus` Uniform `ReLU` Sandwich &
+*File*: `TheoryLab/NNSubRiemannian/A18SphereSoftplusGQA.lean` (264 lines | 4 theorems, 0 lemmas, 2 defs)
+
+```lean
+theorem hilbert_unit_sphere_lip {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {x y : E} (hx : 1 ≤ ‖x‖) (hy : 1 ≤ ‖y‖) :
+    ‖unitProj x‖ = 1 ∧
+    ‖unitProj y‖ = 1 ∧
+    ‖x - y‖ ^ 2 - ‖unitProj x - unitProj y‖ ^ 2 =
+      (‖x‖ - ‖y‖) ^ 2 + 2 * (‖x‖ * ‖y‖ - 1) * (1 - inner ℝ (unitProj x) (unitProj y)) ∧
+    ‖unitProj x - unitProj y‖ ≤ ‖x - y‖
+
+theorem softplus_relu_sandwich_and_deriv :
+    (∀ x : ℝ, max x 0 < softplus x ∧ softplus x ≤ max x 0 + Real.log 2) ∧
+    (∀ x : ℝ, softplus x - softplus (-x) = x) ∧
+    (∀ x : ℝ, HasDerivAt softplus (sgluSig x) x) ∧
+    StrictMono softplus ∧
+    (∀ x y : ℝ, |softplus x - softplus y| ≤ |x - y|)
+
+theorem gqa_int4_kv_compression :
+    (∀ H_kv H_q : ℝ, 1 < H_kv → H_kv < H_q → 1 / H_q < H_kv / H_q ∧ H_kv / H_q < 1) ∧
+    (∀ (H_q H_kv b₀ b_q b_s : ℝ) (G : ℕ),
+      0 < H_q → 0 < H_kv → 0 < b₀ → 0 < kvEffBits b_q b_s G →
+      (H_q / H_kv) * kvCompRatio b₀ b_q b_s G = (H_q * b₀) / (H_kv * kvEffBits b_q b_s G))
+
+theorem sphere_softplus_gqa_a18_witness :
+    (let x : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![3, 4]
+     let y : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![0, 2]
+     ‖unitProj x - unitProj y‖ ^ 2 = 2 / 5 ∧
+     ‖x - y‖ ^ 2 = 13 ∧
+     ‖unitProj x - unitProj y‖ ≤ ‖x - y‖) ∧
+    (softplus 0 = Real.log 2 ∧ softplus 2 - softplus (-2) = 2) ∧
+    ((64 / 8 : ℝ) * kvCompRatio 16 4 16 128 = 1024 / 33 ∧
+     (31 : ℝ) < (64 / 8 : ℝ) * kvCompRatio 16 4 16 128)
+
+```
+
+### `A19` — A19 (`A03 × A05 × A10 × A15 × A17 × A18 × O19` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5`): — `LayerNorm` Mean-Centering Orthogonal Projection, `LoRA` `BA` Submultiplicative Norm 
+*File*: `TheoryLab/NNSubRiemannian/A19MeanCenterLoRAAndSoftplusRes.lean` (379 lines | 4 theorems, 0 lemmas, 3 defs)
+
+```lean
+theorem layernorm_center_proj {d : ℕ} (hd : 1 ≤ d) :
+    (∀ x : EuclideanSpace ℝ (Fin d), vecMean (centerVec x) = 0) ∧
+    (∀ (x : EuclideanSpace ℝ (Fin d)) (c : ℝ), centerVec (x + c • onesVec d) = centerVec x) ∧
+    (∀ x : EuclideanSpace ℝ (Fin d), centerVec (centerVec x) = centerVec x) ∧
+    (∀ x : EuclideanSpace ℝ (Fin d), inner ℝ (centerVec x) (onesVec d) = 0) ∧
+    (∀ x : EuclideanSpace ℝ (Fin d),
+      ‖x‖ ^ 2 = ‖centerVec x‖ ^ 2 + (d : ℝ) * (vecMean x) ^ 2) ∧
+    (∀ x y : EuclideanSpace ℝ (Fin d), ‖centerVec x - centerVec y‖ ≤ ‖x - y‖)
+
+theorem lora_ba_frobenius_submult {m r n : ℕ}
+    (B : Fin m → Fin r → ℝ) (A : Fin r → Fin n → ℝ) (x : Fin n → ℝ) :
+    (∑ i : Fin m, ∑ j : Fin n, (∑ k : Fin r, B i k * A k j) ^ 2 ≤
+      (∑ i : Fin m, ∑ k : Fin r, B i k ^ 2) * (∑ k : Fin r, ∑ j : Fin n, A k j ^ 2)) ∧
+    (∑ i : Fin m, (∑ k : Fin r, B i k * (∑ j : Fin n, A k j * x j)) ^ 2 ≤
+      (∑ i : Fin m, ∑ k : Fin r, B i k ^ 2) *
+        (∑ k : Fin r, ∑ j : Fin n, A k j ^ 2) *
+        (∑ j : Fin n, x j ^ 2))
+
+theorem softplus_reschain_envelope :
+    (∀ (α : ℝ) (L : ℕ) (x y : ℝ),
+      |resChain (fun _ => α) (fun _ => softplus) L x -
+        resChain (fun _ => α) (fun _ => softplus) L y| ≤
+        (1 + |α|) ^ L * |x - y|) ∧
+    (∀ (α : ℝ) (L : ℕ) (x y : ℝ),
+      |resChain (fun _ => α) (fun _ => softplus) L x -
+        resChain (fun _ => α) (fun _ => softplus) L y| ≤
+        Real.exp ((L : ℝ) * |α|) * |x - y|) ∧
+    (∀ (c : ℝ) (L : ℕ) (x y : ℝ), 1 ≤ L →
+      |resChain (fun _ => c / (L : ℝ)) (fun _ => softplus) L x -
+        resChain (fun _ => c / (L : ℝ)) (fun _ => softplus) L y| ≤
+        Real.exp |c| * |x - y|)
+
+theorem center_lora_softplus_a19_witness :
+    (let x : EuclideanSpace ℝ (Fin 3) := (WithLp.equiv 2 (Fin 3 → ℝ)).symm ![1, 4, 7]
+     vecMean x = 4 ∧
+     inner ℝ (centerVec x) (onesVec 3) = 0 ∧
+     ‖x‖ ^ 2 = 66 ∧
+     ‖centerVec x‖ ^ 2 = 18 ∧
+     ‖x‖ ^ 2 = ‖centerVec x‖ ^ 2 + 48) ∧
+    (let B : Fin 2 → Fin 1 → ℝ := ![![3], ![4]]
+     let A : Fin 1 → Fin 2 → ℝ := ![![1, 2]]
+     let x₁ : Fin 2 → ℝ := ![1, 1]
+     let x₂ : Fin 2 → ℝ := ![1, 2]
+     (∑ i : Fin 2, (∑ k : Fin 1, B i k * (∑ j : Fin 2, A k j * x₁ j)) ^ 2 = 225) ∧
+     (∑ i : Fin 2, (∑ k : Fin 1, B i k * (∑ j : Fin 2, A k j * x₁ j)) ^ 2 ≤ 250) ∧
+     (∑ i : Fin 2, (∑ k : Fin 1, B i k * (∑ j : Fin 2, A k j * x₂ j)) ^ 2 =
+       (∑ i : Fin 2, ∑ k : Fin 1, B i k ^ 2) *
+         (∑ k : Fin 1, ∑ j : Fin 2, A k j ^ 2) *
+         (∑ j : Fin 2, x₂ j ^ 2))) ∧
+    (∀ x y : ℝ,
+      |resChain (fun _ => (1 / 4 : ℝ)) (fun _ => softplus) 4 x -
+        resChain (fun _ => (1 / 4 : ℝ)) (fun _ => softplus) 4 y| ≤ (625 / 256 : ℝ) * |x - y| ∧
+      |resChain (fun _ => (-1 / 4 : ℝ)) (fun _ => softplus) 4 x -
+        resChain (fun _ => (-1 / 4 : ℝ)) (fun _ => softplus) 4 y| ≤ (625 / 256 : ℝ) * |x - y|)
+
+```
+
+### `A20` — A20 (`A01 × A03 × A05 × A10 × A15 × A17 × A18 × A19` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — **20th `A` Milestone**): — `F`-Pair `RoPE` Orthogonal Group Isometry, `MHA` Outpu
+*File*: `TheoryLab/NNSubRiemannian/A20RoPEMHAAndVecSoftplus.lean` (318 lines | 4 theorems, 0 lemmas, 5 defs)
+
+```lean
+theorem rope_nd_isometry_and_relpos {F : ℕ} (ω : Fin F → ℝ) :
+    (∀ (p : ℝ) (v : Fin F → ℝ × ℝ), ropeSqNorm (ropeApply ω p v) = ropeSqNorm v) ∧
+    (∀ v : Fin F → ℝ × ℝ, ropeApply ω 0 v = v) ∧
+    (∀ (p₁ p₂ : ℝ) (v : Fin F → ℝ × ℝ),
+      ropeApply ω p₁ (ropeApply ω p₂ v) = ropeApply ω (p₁ + p₂) v) ∧
+    (∀ (p : ℝ) (v : Fin F → ℝ × ℝ), ropeApply ω (-p) (ropeApply ω p v) = v) ∧
+    (∀ (p₁ p₂ : ℝ) (q k : Fin F → ℝ × ℝ),
+      ropeInner (ropeApply ω p₁ q) (ropeApply ω p₂ k) = ropeInner (ropeApply ω (p₁ - p₂) q) k)
+
+theorem mha_concat_and_center_bound {d H dh : ℕ} (hd : 1 ≤ d)
+    (W_O : Fin d → Fin H → Fin dh → ℝ) (z : Fin H → Fin dh → ℝ) :
+    ‖centerVec (concatProj W_O z)‖ ^ 2 ≤ ‖concatProj W_O z‖ ^ 2 ∧
+    ‖concatProj W_O z‖ ^ 2 ≤
+      (∑ i : Fin d, ∑ h : Fin H, ∑ j : Fin dh, W_O i h j ^ 2) *
+        (∑ h : Fin H, ∑ j : Fin dh, z h j ^ 2)
+
+theorem coord_softplus_reschain_hilbert {d : ℕ} :
+    (∀ x y : EuclideanSpace ℝ (Fin d), ‖vecSoftplus x - vecSoftplus y‖ ≤ ‖x - y‖) ∧
+    (∀ (α : ℝ) (L : ℕ) (x y : EuclideanSpace ℝ (Fin d)),
+      ‖resChain (fun _ => α) (fun _ => vecSoftplus) L x -
+        resChain (fun _ => α) (fun _ => vecSoftplus) L y‖ ≤
+        (1 + |α|) ^ L * ‖x - y‖) ∧
+    (∀ (α : ℝ) (L : ℕ) (x y : EuclideanSpace ℝ (Fin d)),
+      ‖resChain (fun _ => α) (fun _ => vecSoftplus) L x -
+        resChain (fun _ => α) (fun _ => vecSoftplus) L y‖ ≤
+        Real.exp ((L : ℝ) * |α|) * ‖x - y‖) ∧
+    (∀ (c : ℝ) (L : ℕ) (x y : EuclideanSpace ℝ (Fin d)), 1 ≤ L →
+      ‖resChain (fun _ => c / (L : ℝ)) (fun _ => vecSoftplus) L x -
+        resChain (fun _ => c / (L : ℝ)) (fun _ => vecSoftplus) L y‖ ≤
+        Real.exp |c| * ‖x - y‖)
+
+theorem rope_mha_vsp_a20_witness :
+    (let ω : Fin 2 → ℝ := ![1, 2]
+     let q : Fin 2 → ℝ × ℝ := ![(1, 2), (3, 4)]
+     let k : Fin 2 → ℝ × ℝ := ![(2, -1), (0, 5)]
+     ropeSqNorm (ropeApply ω 3 q) = 30 ∧
+     ropeInner (ropeApply ω 3 q) (ropeApply ω 1 k) = ropeInner (ropeApply ω 2 q) k) ∧
+    (let W_O : Fin 2 → Fin 2 → Fin 2 → ℝ := fun i h j =>
+       if i = h then (if j = 0 then 1 else 0) else 0
+     let z : Fin 2 → Fin 2 → ℝ := fun h j => if j = 0 then (if h = 0 then 2 else 4) else 0
+     ‖centerVec (concatProj W_O z)‖ ^ 2 = 2 ∧
+     ‖concatProj W_O z‖ ^ 2 = 20 ∧
+     ‖centerVec (concatProj W_O z)‖ ^ 2 ≤
+       (∑ i : Fin 2, ∑ h : Fin 2, ∑ j : Fin 2, W_O i h j ^ 2) *
+         (∑ h : Fin 2, ∑ j : Fin 2, z h j ^ 2)) ∧
+    (∀ x y : EuclideanSpace ℝ (Fin 3),
+      ‖resChain (fun _ => (-1 / 2 : ℝ)) (fun _ => vecSoftplus) 3 x -
+        resChain (fun _ => (-1 / 2 : ℝ)) (fun _ => vecSoftplus) 3 y‖ ≤
+        (27 / 8 : ℝ) * ‖x - y‖)
+
+```
+
+### `A21` — A21 (`A03 × A05 × A09 × A10 × A15 × A17 × A18 × A19 × A20 × O21` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5`): — `LoRA` Multi-Adapter Convex Merging (Pythagorean Diversity Gain), `
+*File*: `TheoryLab/NNSubRiemannian/A21LoRASoupRoPEQKAndBlock.lean` (311 lines | 4 theorems, 0 lemmas, 4 defs)
+
+```lean
+theorem lora_soup_pythagorean_and_bound {M m r n : ℕ}
+    (w : Fin M → ℝ) (hw0 : ∀ s, 0 ≤ w s) (hsw : ∑ s : Fin M, w s = 1)
+    (B : Fin M → Fin m → Fin r → ℝ) (A : Fin M → Fin r → Fin n → ℝ) (x : Fin n → ℝ) :
+    (∑ s : Fin M, w s * ∑ i : Fin m, loraAct (B s) (A s) x i ^ 2 =
+      (∑ i : Fin m, loraSoupAct w B A x i ^ 2) +
+        ∑ s : Fin M, w s * ∑ i : Fin m,
+          (loraAct (B s) (A s) x i - loraSoupAct w B A x i) ^ 2) ∧
+    (∑ i : Fin m, loraSoupAct w B A x i ^ 2 ≤
+      ∑ s : Fin M, w s * ∑ i : Fin m, loraAct (B s) (A s) x i ^ 2) ∧
+    (∑ i : Fin m, loraSoupAct w B A x i ^ 2 ≤
+      (∑ s : Fin M, w s *
+          (∑ i : Fin m, ∑ k : Fin r, B s i k ^ 2) *
+          (∑ k : Fin r, ∑ j : Fin n, A s k j ^ 2)) *
+        (∑ j : Fin n, x j ^ 2))
+
+theorem rope_qknorm_logit_invariance_and_cap {F : ℕ} (ω : Fin F → ℝ) {γ : ℝ} (hγ : 0 < γ)
+    (p₁ p₂ : ℝ) (q k : Fin F → ℝ × ℝ)
+    (hq : 0 < ropeSqNorm q) (hk : 0 < ropeSqNorm k) :
+    (∀ a b : ℝ, 0 < a → 0 < b →
+      ropeCosLogit γ ω p₁ p₂ (ropeScale a q) (ropeScale b k) =
+        ropeCosLogit γ ω (p₁ - p₂) 0 q k) ∧
+    |ropeCosLogit γ ω p₁ p₂ q k| ≤ γ
+
+theorem unitproj_vecsoftplus_block_envelope {d : ℕ} (α : ℝ) (L : ℕ)
+    {x y : EuclideanSpace ℝ (Fin d)} (hx : 1 ≤ ‖x‖) (hy : 1 ≤ ‖y‖) :
+    ‖resChain (fun _ => α) (fun _ => vecSoftplus) L (unitProj x) -
+      resChain (fun _ => α) (fun _ => vecSoftplus) L (unitProj y)‖ ≤
+      (1 + |α|) ^ L * ‖x - y‖ ∧
+    ‖resChain (fun _ => α) (fun _ => vecSoftplus) L (unitProj x) -
+      resChain (fun _ => α) (fun _ => vecSoftplus) L (unitProj y)‖ ≤
+      Real.exp ((L : ℝ) * |α|) * ‖x - y‖
+
+theorem soup_ropeattn_block_a21_witness :
+    (let w : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     let B : Fin 2 → Fin 2 → Fin 1 → ℝ := fun s i _ => if s = i then 1 else 0
+     let A : Fin 2 → Fin 1 → Fin 2 → ℝ := fun s _ j => if s = j then 2 else 0
+     let x : Fin 2 → ℝ := ![1, 1]
+     ∑ s : Fin 2, w s * ∑ i : Fin 2, loraAct (B s) (A s) x i ^ 2 = 4 ∧
+     ∑ i : Fin 2, loraSoupAct w B A x i ^ 2 = 2 ∧
+     ∑ s : Fin 2, w s * ∑ i : Fin 2, (loraAct (B s) (A s) x i - loraSoupAct w B A x i) ^ 2 = 2) ∧
+    (let ω : Fin 2 → ℝ := ![1, 2]
+     let q : Fin 2 → ℝ × ℝ := ![(1, 2), (3, 4)]
+     let k : Fin 2 → ℝ × ℝ := ![(2, -1), (0, 5)]
+     ropeCosLogit 1 ω 3 1 (ropeScale 5 q) (ropeScale 7 k) = ropeCosLogit 1 ω 2 0 q k ∧
+     |ropeCosLogit 1 ω 3 1 q k| ≤ 1) ∧
+    (∀ x y : EuclideanSpace ℝ (Fin 3), 1 ≤ ‖x‖ → 1 ≤ ‖y‖ →
+      ‖resChain (fun _ => (1 / 2 : ℝ)) (fun _ => vecSoftplus) 2 (unitProj x) -
+        resChain (fun _ => (1 / 2 : ℝ)) (fun _ => vecSoftplus) 2 (unitProj y)‖ ≤
+        (9 / 4 : ℝ) * ‖x - y‖)
+
+```
+
+### `A22` — A22 (`A01 × A04 × A06 × A17 × A18 × A19 × A20 × A21 × M22` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — **120th Lean File Milestone!**): — `LogSumExp` Shift-Equivariance & `ℓ_∞` `
+*File*: `TheoryLab/NNSubRiemannian/A22LSEShiftTropicalAndBlock.lean` (216 lines | 4 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem lse_shift_and_smax_invariance {K : ℕ} (hK : 1 ≤ K) :
+    (∀ (z : Fin K → ℝ) (c : ℝ), lseVec (fun i => z i + c) = lseVec z + c) ∧
+    (∀ (z : Fin K → ℝ) (c : ℝ), smaxVec (fun i => z i + c) = smaxVec z) ∧
+    (∀ (z w : Fin K → ℝ) (M : ℝ), (∀ i, |z i - w i| ≤ M) → |lseVec z - lseVec w| ≤ M)
+
+theorem lse_max_sandwich {K : ℕ} (hK : 1 ≤ K) (z : Fin K → ℝ) (zMax : ℝ)
+    (hle : ∀ i : Fin K, z i ≤ zMax) (heq : ∃ i₀ : Fin K, z i₀ = zMax) :
+    (zMax ≤ lseVec z ∧ lseVec z ≤ zMax + Real.log K) ∧
+    (∀ β : ℝ, 0 < β →
+      zMax ≤ lseVec (fun i => β * z i) / β ∧
+      lseVec (fun i => β * z i) / β ≤ zMax + Real.log K / β)
+
+theorem layernorm_unitproj_softplus_block {d : ℕ} (hd : 1 ≤ d) (α : ℝ) (L : ℕ) :
+    (∀ (x : EuclideanSpace ℝ (Fin d)) (c : ℝ),
+      resChain (fun _ => α) (fun _ => vecSoftplus) L (unitProj (centerVec (x + c • onesVec d))) =
+        resChain (fun _ => α) (fun _ => vecSoftplus) L (unitProj (centerVec x))) ∧
+    (∀ x y : EuclideanSpace ℝ (Fin d), 1 ≤ ‖centerVec x‖ → 1 ≤ ‖centerVec y‖ →
+      ‖resChain (fun _ => α) (fun _ => vecSoftplus) L (unitProj (centerVec x)) -
+        resChain (fun _ => α) (fun _ => vecSoftplus) L (unitProj (centerVec y))‖ ≤
+        (1 + |α|) ^ L * ‖x - y‖ ∧
+      ‖resChain (fun _ => α) (fun _ => vecSoftplus) L (unitProj (centerVec x)) -
+        resChain (fun _ => α) (fun _ => vecSoftplus) L (unitProj (centerVec y))‖ ≤
+        Real.exp ((L : ℝ) * |α|) * ‖x - y‖)
+
+theorem lse_tropical_block_a22_witness :
+    (let z : Fin 4 → ℝ := ![1, 2, 3, 5]
+     (5 ≤ lseVec z ∧ lseVec z ≤ 5 + Real.log 4) ∧
+     (5 ≤ lseVec (fun i => 10 * z i) / 10 ∧
+       lseVec (fun i => 10 * z i) / 10 ≤ 5 + Real.log 4 / 10) ∧
+     lseVec (fun i => z i + 10) = lseVec z + 10 ∧
+     smaxVec (fun i => z i + 10) = smaxVec z) ∧
+    (∀ x y : EuclideanSpace ℝ (Fin 3), 1 ≤ ‖centerVec x‖ → 1 ≤ ‖centerVec y‖ →
+      ‖resChain (fun _ => (1 / 2 : ℝ)) (fun _ => vecSoftplus) 2 (unitProj (centerVec x)) -
+        resChain (fun _ => (1 / 2 : ℝ)) (fun _ => vecSoftplus) 2 (unitProj (centerVec y))‖ ≤
+        (9 / 4 : ℝ) * ‖x - y‖)
+
+```
+
+### `A23` — A23 (`A01 × A04 × A15 × A18 × A19 × A21 × A22 × M22 × M23` | Deepens `A-1`, `A-3`, `A-4`, `A-5` — opens Round 15): — Exact `Softmax` Jacobian (`diag(p) - p pᵀ`), `Popoviciu` Varian
+*File*: `TheoryLab/NNSubRiemannian/A23SoftmaxJacobianSparsemaxAndRMS.lean` (646 lines | 4 theorems, 0 lemmas, 3 defs)
+
+```lean
+theorem softmax_jacobian_popoviciu_bound {K : ℕ} (hK : 1 ≤ K) (z v : Fin K → ℝ)
+    (vMin vMax : ℝ) (hv : ∀ i : Fin K, vMin ≤ v i ∧ v i ≤ vMax) :
+    let p := smaxVec z
+    (∀ i : Fin K,
+      HasDerivAt (fun t : ℝ => smaxVec (fun j => z j + t * v j) i) (smaxJacApp p v i) 0) ∧
+    (∑ i : Fin K, v i * smaxJacApp p v i = discVar p v ∧ 0 ≤ discVar p v) ∧
+    (discVar p v ≤ (1 / 4) * (vMax - vMin) ^ 2) ∧
+    (discVar p v ≤ (1 / 2) * ∑ i : Fin K, (v i) ^ 2) ∧
+    (∑ i : Fin K, (smaxJacApp p v i) ^ 2 ≤ (1 / 4) * ∑ i : Fin K, (v i) ^ 2 ∧
+      Real.sqrt (∑ i : Fin K, (smaxJacApp p v i) ^ 2) ≤
+        (1 / 2) * Real.sqrt (∑ i : Fin K, (v i) ^ 2))
+
+theorem sparsemax_kkt_uniqueness_and_nonexp {K : ℕ} :
+    (∀ z p q : Fin K → ℝ, IsSparsemaxKKT z p → (∀ i, 0 ≤ q i) → ∑ i : Fin K, q i = 1 →
+      0 ≤ ∑ i : Fin K, (q i - p i) * (p i - z i) ∧
+      (∑ i : Fin K, (p i - z i) ^ 2 + ∑ i : Fin K, (q i - p i) ^ 2 ≤
+        ∑ i : Fin K, (q i - z i) ^ 2) ∧
+      (∑ i : Fin K, (q i - z i) ^ 2 ≤ ∑ i : Fin K, (p i - z i) ^ 2 → q = p)) ∧
+    (∀ z p : Fin K → ℝ, ∀ c : ℝ, IsSparsemaxKKT z p → IsSparsemaxKKT (fun i => z i + c) p) ∧
+    (∀ z z' p p' : Fin K → ℝ, IsSparsemaxKKT z p → IsSparsemaxKKT z' p' →
+      ∑ i : Fin K, (p i - p' i) ^ 2 ≤ ∑ i : Fin K, (p i - p' i) * (z i - z' i) ∧
+      ∑ i : Fin K, (p i - p' i) ^ 2 ≤ ∑ i : Fin K, (z i - z' i) ^ 2 ∧
+      Real.sqrt (∑ i : Fin K, (p i - p' i) ^ 2) ≤ Real.sqrt (∑ i : Fin K, (z i - z' i) ^ 2))
+
+theorem unitproj_tangent_jacobian {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {x : E} (hx : x ≠ 0) (v : E) :
+    let u := unitProj x
+    let Jv := ‖x‖⁻¹ • (v - inner ℝ u v • u)
+    HasDerivAt (fun t : ℝ => unitProj (x + t • v)) Jv 0 ∧
+    ‖x‖⁻¹ • (x - inner ℝ u x • u) = 0 ∧
+    inner ℝ u Jv = 0 ∧
+    ‖Jv‖ ^ 2 = (‖x‖⁻¹) ^ 2 * (‖v‖ ^ 2 - (inner ℝ u v) ^ 2) ∧
+    ‖Jv‖ ≤ ‖v‖ / ‖x‖
+
+theorem softmax_sparsemax_unitproj_a23_witness :
+    (let p := smaxVec (![0, 0] : Fin 2 → ℝ)
+     let v : Fin 2 → ℝ := ![1, -1]
+     smaxJacApp p v 0 = 1 / 2 ∧ smaxJacApp p v 1 = -(1 / 2) ∧
+     discVar p v = 1 ∧
+     Real.sqrt (∑ i : Fin 2, (smaxJacApp p v i) ^ 2) =
+       (1 / 2) * Real.sqrt (∑ i : Fin 2, (v i) ^ 2)) ∧
+    (let z : Fin 3 → ℝ := ![2, 3 / 2, 0]
+     let p : Fin 3 → ℝ := ![3 / 4, 1 / 4, 0]
+     let u : Fin 3 → ℝ := ![1 / 3, 1 / 3, 1 / 3]
+     IsSparsemaxKKT z p ∧ p 2 = 0 ∧
+     ∑ i : Fin 3, (p i - z i) ^ 2 < ∑ i : Fin 3, (u i - z i) ^ 2) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let x : EuclideanSpace ℝ (Fin 2) := e ![3, 4]
+     let v : EuclideanSpace ℝ (Fin 2) := e ![-4, 3]
+     let u := unitProj x
+     let Jv := ‖x‖⁻¹ • (v - inner ℝ u v • u)
+     ‖x‖⁻¹ • (x - inner ℝ u x • u) = 0 ∧
+     Jv 0 = -(4 / 5) ∧ Jv 1 = 3 / 5 ∧ ‖Jv‖ = 1)
+
+```
+
+### `A24` — A24 (`A01 × A03 × A05 × A16 × A18 × A22 × A23 × D23 × M24` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — opens Round 16): — `Attention` Output Convex-Hull & `TV` Sensitivity, `RMSN
+*File*: `TheoryLab/NNSubRiemannian/A24AttnConvexHullRMSAndCausal.lean` (373 lines | 4 theorems, 0 lemmas, 4 defs)
+
+```lean
+theorem attn_convex_hull_value_and_tv_sensitivity {T d : ℕ} (hT : 1 ≤ T)
+    (z w : Fin T → ℝ) (V V' : Fin T → EuclideanSpace ℝ (Fin d)) (B B' : ℝ)
+    (hV : ∀ j, ‖V j‖ ≤ B) (hVV' : ∀ j, ‖V j - V' j‖ ≤ B') :
+    ‖smaxAttnOut z V‖ ≤ B ∧
+    ‖smaxAttnOut z V - smaxAttnOut z V'‖ ≤ B' ∧
+    ‖smaxAttnOut z V - smaxAttnOut w V‖ ≤ 2 * B * tvDist (smaxVec z) (smaxVec w) ∧
+    (∀ c : ℝ, smaxAttnOut (fun j => z j + c) V = smaxAttnOut z V)
+
+theorem rmsnorm_eps_contraction_and_leakage {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {ε : ℝ} (hε : 0 < ε) :
+    (∀ x : E, ‖rmsNormEpsVec ε x‖ < 1) ∧
+    (∀ x : E, HasDerivAt (fun t : ℝ => rmsNormEpsVec ε ((1 + t) • x))
+      ((ε / (‖x‖ ^ 2 + ε)) • rmsNormEpsVec ε x) 0) ∧
+    (∀ x : E, x ≠ 0 →
+      Tendsto (fun e : ℝ => ‖rmsNormEpsVec e x‖) (nhdsWithin 0 (Set.Ioi 0)) (nhds 1))
+
+theorem causal_softmax_isolation_and_shift {T d : ℕ} (z : Fin T → ℝ)
+    (V : Fin T → EuclideanSpace ℝ (Fin d)) (i : Fin T) :
+    (∀ j : Fin T, i < j → causalSmax z i j = 0) ∧
+    ((∀ j : Fin T, 0 ≤ causalSmax z i j) ∧ ∑ j : Fin T, causalSmax z i j = 1) ∧
+    (∀ c : ℝ, causalSmax (fun j => z j + c) i = causalSmax z i) ∧
+    (∀ (z' : Fin T → ℝ) (V' : Fin T → EuclideanSpace ℝ (Fin d)),
+      (∀ j : Fin T, j ≤ i → z' j = z j) → (∀ j : Fin T, j ≤ i → V' j = V j) →
+      causalSmax z' i = causalSmax z i ∧ causalAttnOut z' V' i = causalAttnOut z V i) ∧
+    (∀ B : ℝ, (∀ j : Fin T, j ≤ i → ‖V j‖ ≤ B) → ‖causalAttnOut z V i‖ ≤ B)
+
+theorem attn_rmsnorm_causal_a24_witness :
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let V : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![e ![3, 4], e ![0, 5], e ![-4, 3]]
+     ‖smaxAttnOut (![0, 1, 2] : Fin 3 → ℝ) V‖ ≤ 5 ∧
+     ‖smaxAttnOut (![0, 1, 2] : Fin 3 → ℝ) V - smaxAttnOut (![2, 1, 0] : Fin 3 → ℝ) V‖ ≤
+       10 * tvDist (smaxVec (![0, 1, 2] : Fin 3 → ℝ)) (smaxVec (![2, 1, 0] : Fin 3 → ℝ))) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let x : EuclideanSpace ℝ (Fin 2) := e ![3, 4]
+     ‖rmsNormEpsVec (1 / 4) x‖ < 1 ∧
+     HasDerivAt (fun t : ℝ => rmsNormEpsVec (1 / 4) ((1 + t) • x))
+       ((1 / 101 : ℝ) • rmsNormEpsVec (1 / 4) x) 0) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let z : Fin 4 → ℝ := ![1, 2, 0, 0]
+     let z' : Fin 4 → ℝ := ![1, 2, 0, 1000]
+     let V : Fin 4 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1], e ![2, 2], e ![0, 0]]
+     let V' : Fin 4 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1], e ![2, 2], e ![999, 999]]
+     causalSmax z 1 3 = 0 ∧ causalAttnOut z' V' 1 = causalAttnOut z V 1)
+
+```
+
+### `A25` — A25 (`A01 × A03 × A05 × A16 × A23 × A24 × O25 × D24 × M25` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — opens Round 17): — `Multi-Head` Concatenated Attention `√H` Convex-Hull & `
+*File*: `TheoryLab/NNSubRiemannian/A25MultiHeadPreNormAndRoPECausal.lean` (501 lines | 7 theorems, 0 lemmas, 5 defs)
+
+```lean
+theorem mha_convex_hull_value_and_tv_sensitivity {H T d_v d_o : ℕ}
+    (hH : 1 ≤ H) (hT : 1 ≤ T)
+    (z w : Fin H → Fin T → ℝ)
+    (V V' : Fin H → Fin T → EuclideanSpace ℝ (Fin d_v))
+    (W_O : Fin H → (EuclideanSpace ℝ (Fin d_v) →ₗ[ℝ] EuclideanSpace ℝ (Fin d_o)))
+    (L : Fin H → ℝ) (B B' : ℝ)
+    (hL_nn : ∀ h, 0 ≤ L h)
+    (hWO : ∀ h u, ‖W_O h u‖ ≤ L h * ‖u‖)
+    (hV : ∀ h j, ‖V h j‖ ≤ B)
+    (hVV' : ∀ h j, ‖V h j - V' h j‖ ≤ B') :
+    ‖mhaOut z V W_O‖ ≤ (∑ h : Fin H, L h) * B ∧
+    ‖mhaOut z V W_O - mhaOut z V' W_O‖ ≤ (∑ h : Fin H, L h) * B' ∧
+    ‖mhaOut z V W_O - mhaOut w V W_O‖ ≤
+      2 * B * ∑ h : Fin H, L h * tvDist (smaxVec (z h)) (smaxVec (w h)) ∧
+    (∀ c : Fin H → ℝ, mhaOut (fun h j => z h j + c h) V W_O = mhaOut z V W_O)
+
+theorem mha_concat_sqrt_hull {H T d_v d_o : ℕ}
+    (hH : 1 ≤ H) (hT : 1 ≤ T)
+    (z : Fin H → Fin T → ℝ)
+    (V : Fin H → Fin T → EuclideanSpace ℝ (Fin d_v))
+    (W_O_cat : EuclideanSpace ℝ (Fin H × Fin d_v) →ₗ[ℝ] EuclideanSpace ℝ (Fin d_o))
+    {L_tot B : ℝ} (hL : 0 ≤ L_tot)
+    (hWO : ∀ u, ‖W_O_cat u‖ ≤ L_tot * ‖u‖)
+    (hV : ∀ h j, ‖V h j‖ ≤ B) :
+    ‖concatHeads z V‖ ≤ Real.sqrt (H : ℝ) * B ∧
+    ‖W_O_cat (concatHeads z V)‖ ≤ L_tot * Real.sqrt (H : ℝ) * B
+
+theorem prenorm_causal_stack_growth_and_isolation {T d : ℕ} {ε α : ℝ} (hε : 0 < ε)
+    (z : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → Fin T → ℝ)
+    (V : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → EuclideanSpace ℝ (Fin d))
+    (B : ℕ → ℝ)
+    (hV_bound : ∀ ℓ u j, (∀ k : Fin T, ‖u k‖ < 1) → ‖V ℓ u j‖ ≤ B ℓ)
+    (hz_causal : ∀ ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ j : Fin T, j ≤ i → z ℓ u' i j = z ℓ u i j)
+    (hV_causal : ∀ ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ j : Fin T, j ≤ i → V ℓ u' j = V ℓ u j)
+    (h₀ h₀' : Fin T → EuclideanSpace ℝ (Fin d)) :
+    let h := prenormCausalStack ε α z V h₀
+    let h' := prenormCausalStack ε α z V h₀'
+    (∀ ℓ i, ‖h (ℓ + 1) i‖ ≤ ‖h ℓ i‖ + |α| * B ℓ) ∧
+    (∀ L i, ‖h L i‖ ≤ ‖h₀ i‖ + |α| * ∑ ℓ ∈ Finset.range L, B ℓ) ∧
+    (∀ L i, (∀ j : Fin T, j ≤ i → h₀' j = h₀ j) → ∀ j : Fin T, j ≤ i → h' L j = h L j)
+
+theorem prenorm_causal_stack_invL_uniform_bound {T d L : ℕ} {ε B_max : ℝ}
+    (hε : 0 < ε) (hL : 1 ≤ L)
+    (z : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → Fin T → ℝ)
+    (V : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → EuclideanSpace ℝ (Fin d))
+    (B : ℕ → ℝ) (hB : ∀ ℓ, ℓ < L → B ℓ ≤ B_max)
+    (hV_bound : ∀ ℓ u j, (∀ k : Fin T, ‖u k‖ < 1) → ‖V ℓ u j‖ ≤ B ℓ)
+    (hz_causal : ∀ ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ j : Fin T, j ≤ i → z ℓ u' i j = z ℓ u i j)
+    (hV_causal : ∀ ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ j : Fin T, j ≤ i → V ℓ u' j = V ℓ u j)
+    (h₀ : Fin T → EuclideanSpace ℝ (Fin d)) (i : Fin T) :
+    ‖prenormCausalStack ε (1 / (L : ℝ)) z V h₀ L i‖ ≤ ‖h₀ i‖ + B_max
+
+theorem rope_causal_attn_invariance {T d : ℕ}
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (R : E →ₗᵢ[ℝ] E) (s : ℝ)
+    (q k : Fin T → E) (V : Fin T → EuclideanSpace ℝ (Fin d)) (i : Fin T) :
+    let z : Fin T → ℝ := fun j => s * inner ℝ (q i) (k j)
+    let zR : Fin T → ℝ := fun j => s * inner ℝ (R (q i)) (R (k j))
+    (∀ j : Fin T, inner ℝ (R (q i)) (R (k j)) = inner ℝ (q i) (k j)) ∧
+    causalSmax zR i = causalSmax z i ∧
+    causalAttnOut zR V i = causalAttnOut z V i ∧
+    (∀ (k' : Fin T → E) (V' : Fin T → EuclideanSpace ℝ (Fin d)),
+      (∀ j : Fin T, j ≤ i → k' j = k j) → (∀ j : Fin T, j ≤ i → V' j = V j) →
+      causalSmax (fun j => s * inner ℝ (R (q i)) (R (k' j))) i = causalSmax z i ∧
+      causalAttnOut (fun j => s * inner ℝ (R (q i)) (R (k' j))) V' i = causalAttnOut z V i)
+
+theorem rope_relative_pos_causal_invariance {T d : ℕ}
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (R_pos : ℤ → (E ≃ₗᵢ[ℝ] E))
+    (hadd : ∀ a b : ℤ, ∀ x : E, R_pos a (R_pos b x) = R_pos (a + b) x)
+    (hzero : ∀ x : E, R_pos 0 x = x)
+    (s : ℝ) (q k : Fin T → E) (V : Fin T → EuclideanSpace ℝ (Fin d))
+    (pos : Fin T → ℤ) (i : Fin T) :
+    (∀ p r : ℤ, ∀ u v : E, inner ℝ (R_pos p u) (R_pos r v) = inner ℝ (R_pos (p - r) u) v) ∧
+    (∀ Δ : ℤ,
+      causalSmax (fun j => s * inner ℝ (R_pos (pos i + Δ) (q i)) (R_pos (pos j + Δ) (k j))) i =
+        causalSmax (fun j => s * inner ℝ (R_pos (pos i) (q i)) (R_pos (pos j) (k j))) i ∧
+      causalAttnOut (fun j => s * inner ℝ (R_pos (pos i + Δ) (q i)) (R_pos (pos j + Δ) (k j))) V i =
+        causalAttnOut (fun j => s * inner ℝ (R_pos (pos i) (q i)) (R_pos (pos j) (k j))) V i)
+
+theorem mha_prenorm_rope_a25_witness :
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let z : Fin 2 → Fin 2 → ℝ := ![![0, 1], ![2, 0]]
+     let V : Fin 2 → Fin 2 → EuclideanSpace ℝ (Fin 2) :=
+       ![![e ![3, 4], e ![0, 5]], ![e ![-4, 3], e ![5, 0]]]
+     let W_O : Fin 2 → (EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2)) :=
+       fun _ => (1 / 2 : ℝ) • LinearMap.id
+     ‖mhaOut z V W_O‖ ≤ 5 ∧ ‖concatHeads z V‖ ≤ Real.sqrt 2 * 5) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let z : ℕ → (Fin 3 → EuclideanSpace ℝ (Fin 2)) → Fin 3 → Fin 3 → ℝ :=
+       fun _ u i j => inner ℝ (u i) (u j)
+     let V : ℕ → (Fin 3 → EuclideanSpace ℝ (Fin 2)) → Fin 3 → EuclideanSpace ℝ (Fin 2) :=
+       fun _ u j => (4 : ℝ) • u j
+     let h₀ : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1], e ![1, 1]]
+     let h₀' : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1], e ![999, 999]]
+     let h := prenormCausalStack (1 / 4) (1 / 4) z V h₀
+     let h' := prenormCausalStack (1 / 4) (1 / 4) z V h₀'
+     (∀ i : Fin 3, ‖h 4 i‖ ≤ ‖h₀ i‖ + 4) ∧ h' 4 0 = h 4 0 ∧ h' 4 1 = h 4 1) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let q : Fin 2 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 2], e ![3, -1]]
+     let k : Fin 2 → EuclideanSpace ℝ (Fin 2) := ![e ![2, -1], e ![1, 4]]
+     let V : Fin 2 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1]]
+     causalSmax (fun j => inner ℝ (rot90Equiv (q 1)) (rot90Equiv (k j))) 1 =
+       causalSmax (fun j => inner ℝ (q 1) (k j)) 1 ∧
+     causalAttnOut (fun j => inner ℝ (rot90Equiv (q 1)) (rot90Equiv (k j))) V 1 =
+       causalAttnOut (fun j => inner ℝ (q 1) (k j)) V 1)
+
+```
+
+### `A26` — A26 (`A04 × A07 × A11 × A22 × A23 × A24 × A25` | Deepens `A-1`, `A-3`, `A-4`, `A-5` — opens Round 18, 136th Lean file): — `Log-Softmax` / Cross-Entropy `2`-Lipschitz Margin Bounds,
+*File*: `TheoryLab/NNSubRiemannian/A26LogSmaxFullBlockAndMoE.lean` (494 lines | 5 theorems, 0 lemmas, 5 defs)
+
+```lean
+theorem log_softmax_shift_and_lipschitz {V : ℕ} (hV : 1 ≤ V)
+    (z w p : Fin V → ℝ) {δ : ℝ}
+    (hdiff : ∀ j : Fin V, |z j - w j| ≤ δ)
+    (hp_nn : ∀ i : Fin V, 0 ≤ p i) (hp_sum : ∑ i : Fin V, p i = 1) :
+    (∀ c : ℝ, ∀ i : Fin V, logSmax (fun j => z j + c) i = logSmax z i) ∧
+    (∀ c : ℝ, ceLoss p (fun j => z j + c) = ceLoss p z) ∧
+    (∀ i : Fin V, Real.exp (logSmax z i) = smaxVec z i ∧ logSmax z i ≤ 0) ∧
+    (∀ iStar : Fin V, (∀ j : Fin V, z j ≤ z iStar) → -Real.log (V : ℝ) ≤ logSmax z iStar) ∧
+    |lseVec z - lseVec w| ≤ δ ∧
+    (∀ i : Fin V, |logSmax z i - logSmax w i| ≤ 2 * δ) ∧
+    |ceLoss p z - ceLoss p w| ≤ 2 * δ
+
+theorem full_transformer_block_stack_bound {T d : ℕ} {ε α β : ℝ} (hε : 0 < ε)
+    (z : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → Fin T → ℝ)
+    (V : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → EuclideanSpace ℝ (Fin d))
+    (mlp : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (B_attn B_mlp : ℕ → ℝ)
+    (hV_bound : ∀ ℓ u j, (∀ k : Fin T, ‖u k‖ < 1) → ‖V ℓ u j‖ ≤ B_attn ℓ)
+    (hmlp_bound : ∀ ℓ u, ‖u‖ < 1 → ‖mlp ℓ u‖ ≤ B_mlp ℓ)
+    (hz_causal : ∀ ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ j : Fin T, j ≤ i → z ℓ u' i j = z ℓ u i j)
+    (hV_causal : ∀ ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ j : Fin T, j ≤ i → V ℓ u' j = V ℓ u j)
+    (h₀ h₀' : Fin T → EuclideanSpace ℝ (Fin d)) :
+    let h := fullBlockStack ε α β z V mlp h₀
+    let h' := fullBlockStack ε α β z V mlp h₀'
+    (∀ ℓ i, ‖h (ℓ + 1) i‖ ≤ ‖h ℓ i‖ + |α| * B_attn ℓ + |β| * B_mlp ℓ) ∧
+    (∀ L i, ‖h L i‖ ≤ ‖h₀ i‖ + |α| * (∑ ℓ ∈ Finset.range L, B_attn ℓ) +
+      |β| * (∑ ℓ ∈ Finset.range L, B_mlp ℓ)) ∧
+    (∀ L i, (∀ j : Fin T, j ≤ i → h₀' j = h₀ j) → ∀ j : Fin T, j ≤ i → h' L j = h L j)
+
+theorem full_transformer_block_invL_bound {T d L : ℕ} {ε B_attn_max B_mlp_max : ℝ}
+    (hε : 0 < ε) (hL : 1 ≤ L)
+    (z : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → Fin T → ℝ)
+    (V : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → EuclideanSpace ℝ (Fin d))
+    (mlp : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (B_attn B_mlp : ℕ → ℝ)
+    (hBa : ∀ ℓ, ℓ < L → B_attn ℓ ≤ B_attn_max)
+    (hBm : ∀ ℓ, ℓ < L → B_mlp ℓ ≤ B_mlp_max)
+    (hV_bound : ∀ ℓ u j, (∀ k : Fin T, ‖u k‖ < 1) → ‖V ℓ u j‖ ≤ B_attn ℓ)
+    (hmlp_bound : ∀ ℓ u, ‖u‖ < 1 → ‖mlp ℓ u‖ ≤ B_mlp ℓ)
+    (hz_causal : ∀ ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ j : Fin T, j ≤ i → z ℓ u' i j = z ℓ u i j)
+    (hV_causal : ∀ ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ j : Fin T, j ≤ i → V ℓ u' j = V ℓ u j)
+    (h₀ : Fin T → EuclideanSpace ℝ (Fin d)) (i : Fin T) :
+    ‖fullBlockStack ε (1 / (L : ℝ)) (1 / (L : ℝ)) z V mlp h₀ L i‖ ≤
+      ‖h₀ i‖ + B_attn_max + B_mlp_max
+
+theorem moe_gating_hull_and_margin_gap {E d : ℕ} (hE : 1 ≤ E)
+    (g g' : Fin E → ℝ) (f : Fin E → EuclideanSpace ℝ (Fin d))
+    (eStar : Fin E) {B_e Δ : ℝ} (hF : ∀ e, ‖f e‖ ≤ B_e)
+    (hgap : ∀ e : Fin E, e ≠ eStar → g e + Δ ≤ g eStar) :
+    ‖moeOut g f‖ ≤ B_e ∧
+    ‖moeOut g f - moeOut g' f‖ ≤ 2 * B_e * tvDist (smaxVec g) (smaxVec g') ∧
+    1 / (1 + ((E : ℝ) - 1) * Real.exp (-Δ)) ≤ smaxVec g eStar ∧
+    ‖moeOut g f - f eStar‖ ≤ 2 * B_e * (1 - smaxVec g eStar)
+
+theorem logsmax_fullblock_moe_a26_witness :
+    (let p : Fin 4 → ℝ := ![0, 0, 0, 1]
+     let z : Fin 4 → ℝ := ![0, 1, 2, 3]
+     let w : Fin 4 → ℝ := ![1 / 4, 3 / 4, 9 / 4, 11 / 4]
+     |ceLoss p z - ceLoss p w| ≤ 1 / 2 ∧ -Real.log 4 ≤ logSmax z 3) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let z : ℕ → (Fin 3 → EuclideanSpace ℝ (Fin 2)) → Fin 3 → Fin 3 → ℝ :=
+       fun _ u i j => inner ℝ (u i) (u j)
+     let V : ℕ → (Fin 3 → EuclideanSpace ℝ (Fin 2)) → Fin 3 → EuclideanSpace ℝ (Fin 2) :=
+       fun _ u j => (2 : ℝ) • u j
+     let mlp : ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+       fun _ u => (2 : ℝ) • u
+     let h₀ : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1], e ![1, 1]]
+     let h₀' : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1], e ![999, 999]]
+     let h := fullBlockStack (1 / 4) (1 / 4) (1 / 4) z V mlp h₀
+     let h' := fullBlockStack (1 / 4) (1 / 4) (1 / 4) z V mlp h₀'
+     (∀ i : Fin 3, ‖h 4 i‖ ≤ ‖h₀ i‖ + 4) ∧ h' 4 0 = h 4 0 ∧ h' 4 1 = h 4 1) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let g : Fin 4 → ℝ := ![Real.log 3, 0, 0, 0]
+     let f : Fin 4 → EuclideanSpace ℝ (Fin 2) := ![e ![3, 4], e ![0, 5], e ![-4, 3], e ![5, 0]]
+     (1 / 2 : ℝ) ≤ smaxVec g 0 ∧ ‖moeOut g f - f 0‖ ≤ 5)
+
+```
+
+### `A27` — A27 (`A01 × A04 × A05 × A11 × A23 × A25 × A26` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — opens Round 19, 140th Lean file milestone!): — Gemma-2 `Soft-Capped` Cross-Entropy, Tem
+*File*: `TheoryLab/NNSubRiemannian/A27SoftcapCETempKLAndMHAStack.lean` (667 lines | 5 theorems, 0 lemmas, 7 defs)
+
+```lean
+theorem softcap_ce_bounds_and_lipschitz {V : ℕ} (hV : 1 ≤ V) {c δ : ℝ} (hc : 0 < c)
+    (z w p : Fin V → ℝ)
+    (hdiff : ∀ j : Fin V, |z j - w j| ≤ δ)
+    (hp_nn : ∀ i : Fin V, 0 ≤ p i) (hp_sum : ∑ i : Fin V, p i = 1) :
+    let zs : Fin V → ℝ := fun j => logitSoftcap27 c (z j)
+    let ws : Fin V → ℝ := fun j => logitSoftcap27 c (w j)
+    (∀ j : Fin V, |zs j| < c) ∧
+    (∀ x y : ℝ, |logitSoftcap27 c x - logitSoftcap27 c y| ≤ |x - y|) ∧
+    0 ≤ ceLoss p zs ∧
+    ceLoss p zs ≤ Real.log (V : ℝ) + 2 * c ∧
+    (∀ i : Fin V, |logSmax zs i - logSmax ws i| ≤ 2 * δ) ∧
+    |ceLoss p zs - ceLoss p ws| ≤ 2 * δ
+
+theorem temp_ce_and_entropy_kl_decomp {V : ℕ} (hV : 1 ≤ V) {β δ : ℝ} (hβ : 0 < β)
+    (p z w : Fin V → ℝ)
+    (hp_nn : ∀ i : Fin V, 0 ≤ p i) (hp_sum : ∑ i : Fin V, p i = 1)
+    (hdiff : ∀ j : Fin V, |z j - w j| ≤ δ) :
+    ceLoss p z = finEnt p + klDiv p (smaxVec z) ∧
+    0 ≤ klDiv p (smaxVec z) ∧
+    finEnt p ≤ ceLoss p z ∧
+    (∀ c : ℝ, ceLoss p (fun j => β * (z j + c)) = ceLoss p (fun j => β * z j)) ∧
+    (∀ iStar : Fin V, (∀ j : Fin V, z j ≤ z iStar) →
+      -Real.log (V : ℝ) ≤ logSmax (fun j => β * z j) iStar) ∧
+    |ceLoss p (fun j => β * z j) - ceLoss p (fun j => β * w j)| ≤ 2 * β * δ
+
+theorem full_mha_mlp_stack_bound {H T d d_v L : ℕ} {ε B_v B_mlp : ℝ}
+    (hε : 0 < ε) (hL : 1 ≤ L)
+    (z : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → Fin H → Fin T → ℝ)
+    (V : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin H → Fin T → EuclideanSpace ℝ (Fin d_v))
+    (W_O : ℕ → Fin H → (EuclideanSpace ℝ (Fin d_v) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)))
+    (L_head : Fin H → ℝ) (hLh_nn : ∀ hd, 0 ≤ L_head hd)
+    (hWO : ∀ ℓ hd u, ‖W_O ℓ hd u‖ ≤ L_head hd * ‖u‖)
+    (mlp : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (hV_bound : ∀ ℓ u hd j, (∀ k : Fin T, ‖u k‖ < 1) → ‖V ℓ u hd j‖ ≤ B_v)
+    (hmlp_bound : ∀ ℓ u, ‖u‖ < 1 → ‖mlp ℓ u‖ ≤ B_mlp)
+    (hz_causal : ∀ ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ hd : Fin H, ∀ j : Fin T, j ≤ i → z ℓ u' i hd j = z ℓ u i hd j)
+    (hV_causal : ∀ ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ hd : Fin H, ∀ j : Fin T, j ≤ i → V ℓ u' hd j = V ℓ u hd j)
+    (h₀ h₀' : Fin T → EuclideanSpace ℝ (Fin d)) :
+    let α : ℝ := 1 / (L : ℝ)
+    let L_tot : ℝ := ∑ hd : Fin H, L_head hd
+    let h := fullMHABlockStack ε α α z V W_O mlp h₀
+    let h' := fullMHABlockStack ε α α z V W_O mlp h₀'
+    (∀ ℓ i, ‖h (ℓ + 1) i‖ ≤ ‖h ℓ i‖ + α * (L_tot * B_v + B_mlp)) ∧
+    (∀ i : Fin T, ‖h L i‖ ≤ ‖h₀ i‖ + L_tot * B_v + B_mlp) ∧
+    (∀ K i, (∀ j : Fin T, j ≤ i → h₀' j = h₀ j) → ∀ j : Fin T, j ≤ i → h' K j = h K j)
+
+theorem full_mha_mlp_concat_stack_bound {H T d d_v L : ℕ} {ε L_tot_cat B_v B_mlp : ℝ}
+    (hε : 0 < ε) (hL : 1 ≤ L) (hLcat : 0 ≤ L_tot_cat) (hBv : 0 ≤ B_v)
+    (z : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → Fin H → Fin T → ℝ)
+    (V : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin H → Fin T → EuclideanSpace ℝ (Fin d_v))
+    (W_O_cat : ℕ → (EuclideanSpace ℝ (Fin H × Fin d_v) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)))
+    (hWO : ∀ ℓ u, ‖W_O_cat ℓ u‖ ≤ L_tot_cat * ‖u‖)
+    (mlp : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (hV_bound : ∀ ℓ u hd j, (∀ k : Fin T, ‖u k‖ < 1) → ‖V ℓ u hd j‖ ≤ B_v)
+    (hmlp_bound : ∀ ℓ u, ‖u‖ < 1 → ‖mlp ℓ u‖ ≤ B_mlp)
+    (hz_causal : ∀ ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ hd : Fin H, ∀ j : Fin T, j ≤ i → z ℓ u' i hd j = z ℓ u i hd j)
+    (hV_causal : ∀ ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ hd : Fin H, ∀ j : Fin T, j ≤ i → V ℓ u' hd j = V ℓ u hd j)
+    (h₀ h₀' : Fin T → EuclideanSpace ℝ (Fin d)) :
+    let α : ℝ := 1 / (L : ℝ)
+    let h := fullMHACatBlockStack ε α α z V W_O_cat mlp h₀
+    let h' := fullMHACatBlockStack ε α α z V W_O_cat mlp h₀'
+    (∀ i : Fin T, ‖h L i‖ ≤ ‖h₀ i‖ + L_tot_cat * Real.sqrt (H : ℝ) * B_v + B_mlp) ∧
+    (∀ K i, (∀ j : Fin T, j ≤ i → h₀' j = h₀ j) → ∀ j : Fin T, j ≤ i → h' K j = h K j)
+
+theorem softcap_temp_mha_a27_witness :
+    (let p : Fin 4 → ℝ := ![0, 0, 0, 1]
+     let z : Fin 4 → ℝ := ![0, 1, 2, 100]
+     let w : Fin 4 → ℝ := ![1 / 4, 3 / 4, 9 / 4, 399 / 4]
+     ceLoss p (fun j => logitSoftcap27 2 (z j)) ≤ Real.log 4 + 4 ∧
+     |ceLoss p (fun j => logitSoftcap27 2 (z j)) - ceLoss p (fun j => logitSoftcap27 2 (w j))| ≤ 1 / 2) ∧
+    (let p : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     let z0 : Fin 2 → ℝ := ![0, 0]
+     let z1 : Fin 2 → ℝ := ![1, 0]
+     finEnt p = Real.log 2 ∧
+     klDiv p (smaxVec z0) = 0 ∧
+     ceLoss p z0 = Real.log 2 ∧
+     finEnt p < ceLoss p z1) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let W_O : ℕ → Fin 2 → (EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2)) :=
+       fun _ _ => (1 / 2 : ℝ) • LinearMap.id
+     let z : ℕ → (Fin 3 → EuclideanSpace ℝ (Fin 2)) → Fin 3 → Fin 2 → Fin 3 → ℝ :=
+       fun _ u i _ j => inner ℝ (u i) (u j)
+     let V : ℕ → (Fin 3 → EuclideanSpace ℝ (Fin 2)) → Fin 2 → Fin 3 → EuclideanSpace ℝ (Fin 2) :=
+       fun _ u _ j => (2 : ℝ) • u j
+     let mlp : ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+       fun _ u => (2 : ℝ) • u
+     let h₀ : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1], e ![1, 1]]
+     let h₀' : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![e ![1, 0], e ![0, 1], e ![999, 999]]
+     (∀ i : Fin 3,
+       ‖fullMHABlockStack (1 / 4) (1 / 4) (1 / 4) z V W_O mlp h₀ 4 i‖ ≤ ‖h₀ i‖ + 4) ∧
+     (∀ j : Fin 3, j ≤ 1 →
+       fullMHABlockStack (1 / 4) (1 / 4) (1 / 4) z V W_O mlp h₀' 4 j =
+         fullMHABlockStack (1 / 4) (1 / 4) (1 / 4) z V W_O mlp h₀ 4 j))
+
+```
+
+### `A28` — A28 (`A11 × A24 × A25 × A26 × A27 × M20 × D15` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — opens Round 20, 144th Lean file): — `Label-Smoothing` Cross-Entropy & Entropy Bounds, C
+*File*: `TheoryLab/NNSubRiemannian/A28LabelSmoothCausalCapAndSwiGLU.lean` (361 lines | 5 theorems, 0 lemmas, 4 defs)
+
+```lean
+theorem label_smoothing_ce_and_stability {V : ℕ} (hV : 1 ≤ V) {α c δ : ℝ}
+    (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hc : 0 < c)
+    (p z w : Fin V → ℝ)
+    (hp_nn : ∀ i : Fin V, 0 ≤ p i) (hp_sum : ∑ i : Fin V, p i = 1)
+    (hdiff : ∀ j : Fin V, |z j - w j| ≤ δ) :
+    let ps := smoothLabel α p
+    (∀ i : Fin V, 0 ≤ ps i) ∧
+    (∑ i : Fin V, ps i = 1) ∧
+    ceLoss ps z = (1 - α) * ceLoss p z + α * (-(∑ i : Fin V, logSmax z i) / (V : ℝ)) ∧
+    ceLoss ps z = finEnt ps + klDiv ps (smaxVec z) ∧
+    0 ≤ klDiv ps (smaxVec z) ∧
+    |ceLoss ps z - ceLoss ps w| ≤ 2 * δ ∧
+    ceLoss ps (fun j => logitSoftcap27 c (z j)) ≤ Real.log (V : ℝ) + 2 * c
+
+theorem causal_softcap_max_weight_cap {T : ℕ} {c : ℝ} (hc : 0 < c)
+    (z : Fin T → ℝ) (i j : Fin T) (hi : 1 ≤ i.val) (hj : j ≤ i) :
+    let zs : Fin T → ℝ := fun k => logitSoftcap27 c (z k)
+    causalSmax zs i j ≤ Real.exp (2 * c) / (Real.exp (2 * c) + (i.val : ℝ)) ∧
+    Real.exp (2 * c) / (Real.exp (2 * c) + (i.val : ℝ)) < 1
+
+theorem swiglu_ffn_dim_free_bound {d d_ff : ℕ}
+    (W_gate W_up : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d_ff))
+    (W_down : EuclideanSpace ℝ (Fin d_ff) →ₗ[ℝ] EuclideanSpace ℝ (Fin d))
+    {G U D : ℝ} (hG : 0 ≤ G) (_hU : 0 ≤ U) (hD : 0 ≤ D)
+    (hWg : ∀ u, ‖W_gate u‖ ≤ G * ‖u‖)
+    (hWu : ∀ u, ‖W_up u‖ ≤ U * ‖u‖)
+    (hWd : ∀ w, ‖W_down w‖ ≤ D * ‖w‖) :
+    (∀ x : ℝ, |silu28 x| ≤ |x|) ∧
+    (∀ g v : EuclideanSpace ℝ (Fin d_ff), ‖swigluVec28 g v‖ ≤ ‖g‖ * ‖v‖) ∧
+    (∀ u : EuclideanSpace ℝ (Fin d), ‖swigluFFN W_gate W_up W_down u‖ ≤ D * G * U * ‖u‖ ^ 2)
+
+theorem full_mha_concat_swiglu_stack_bound {H T d d_v d_ff L : ℕ}
+    {ε L_tot_cat B_v G U D : ℝ}
+    (hε : 0 < ε) (hL : 1 ≤ L) (hLcat : 0 ≤ L_tot_cat) (hBv : 0 ≤ B_v)
+    (hG : 0 ≤ G) (hU : 0 ≤ U) (hD : 0 ≤ D)
+    (z : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → Fin H → Fin T → ℝ)
+    (V : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin H → Fin T → EuclideanSpace ℝ (Fin d_v))
+    (W_O_cat : ℕ → (EuclideanSpace ℝ (Fin H × Fin d_v) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)))
+    (hWO : ∀ ℓ u, ‖W_O_cat ℓ u‖ ≤ L_tot_cat * ‖u‖)
+    (W_gate W_up : ℕ → (EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d_ff)))
+    (W_down : ℕ → (EuclideanSpace ℝ (Fin d_ff) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)))
+    (hWg : ∀ ℓ u, ‖W_gate ℓ u‖ ≤ G * ‖u‖)
+    (hWu : ∀ ℓ u, ‖W_up ℓ u‖ ≤ U * ‖u‖)
+    (hWd : ∀ ℓ w, ‖W_down ℓ w‖ ≤ D * ‖w‖)
+    (hV_bound : ∀ ℓ u hd j, (∀ k : Fin T, ‖u k‖ < 1) → ‖V ℓ u hd j‖ ≤ B_v)
+    (hz_causal : ∀ ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ hd : Fin H, ∀ j : Fin T, j ≤ i → z ℓ u' i hd j = z ℓ u i hd j)
+    (hV_causal : ∀ ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ hd : Fin H, ∀ j : Fin T, j ≤ i → V ℓ u' hd j = V ℓ u hd j)
+    (h₀ h₀' : Fin T → EuclideanSpace ℝ (Fin d)) :
+    let α : ℝ := 1 / (L : ℝ)
+    let mlp : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) :=
+      fun ℓ u => swigluFFN (W_gate ℓ) (W_up ℓ) (W_down ℓ) u
+    let h := fullMHACatBlockStack ε α α z V W_O_cat mlp h₀
+    let h' := fullMHACatBlockStack ε α α z V W_O_cat mlp h₀'
+    (∀ i : Fin T, ‖h L i‖ ≤ ‖h₀ i‖ + L_tot_cat * Real.sqrt (H : ℝ) * B_v + D * G * U) ∧
+    (∀ K i, (∀ j : Fin T, j ≤ i → h₀' j = h₀ j) → ∀ j : Fin T, j ≤ i → h' K j = h K j)
+
+theorem label_smooth_softcap_swiglu_a28_witness :
+    (let p : Fin 4 → ℝ := ![0, 0, 0, 1]
+     let z : Fin 4 → ℝ := ![0, 1, 2, 3]
+     let w : Fin 4 → ℝ := ![1 / 4, 3 / 4, 9 / 4, 11 / 4]
+     (∑ i : Fin 4, smoothLabel (1 / 4) p i = 1) ∧
+     |ceLoss (smoothLabel (1 / 4) p) z - ceLoss (smoothLabel (1 / 4) p) w| ≤ 1 / 2) ∧
+    (let z : Fin 3 → ℝ := ![0, 0, 100]
+     causalSmax (fun k => logitSoftcap27 1 (z k)) 2 2 ≤ Real.exp 2 / (Real.exp 2 + 2) ∧
+     Real.exp 2 / (Real.exp 2 + 2) < 1) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let W_O_cat : ℕ → (EuclideanSpace ℝ (Fin 2 × Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2)) :=
+       fun _ =>
+         { toFun
+
+```
+
+### `A29` — A29 (`A04 × A08 × A22 × A26 × A28 × M22` | Deepens `A-1`, `A-4`, `A-5` — opens Round 21, 148th Lean file): — `PaLM/OLMo` `Z-Loss` Logit-Drift Regularizer, Exact `CE` Softmax Gradie
+*File*: `TheoryLab/NNSubRiemannian/A29ZLossCEGradAndGQAStack.lean` (418 lines | 4 theorems, 1 lemmas, 2 defs)
+
+```lean
+theorem palm_olmo_zloss_geometry {V : ℕ} (hV : 1 ≤ V) {α_z : ℝ} (hα : 0 < α_z)
+    (z : Fin V → ℝ) :
+    |lseVec z| ≤ Real.sqrt (zLoss α_z z / α_z) ∧
+    (∀ c : ℝ, zLoss α_z (fun j => z j + c) = α_z * (lseVec z + c) ^ 2) ∧
+    zLoss α_z (fun j => z j - lseVec z) = 0 ∧
+    (∀ c : ℝ, c ≠ -lseVec z → 0 < zLoss α_z (fun j => z j + c)) ∧
+    (∀ j : Fin V,
+      HasDerivAt (fun t : ℝ => zLoss α_z (Function.update z j (z j + t)))
+        (2 * α_z * lseVec z * smaxVec z j) 0) ∧
+    ∑ j : Fin V, |2 * α_z * lseVec z * smaxVec z j| = 2 * α_z * |lseVec z|
+
+theorem ce_softmax_grad_and_bounds {V : ℕ} (hV : 1 ≤ V)
+    (p z : Fin V → ℝ) (hp_nn : ∀ i : Fin V, 0 ≤ p i) (hp_sum : ∑ i : Fin V, p i = 1) :
+    (∀ j : Fin V,
+      HasDerivAt (fun t : ℝ => ceLoss p (Function.update z j (z j + t)))
+        (smaxVec z j - p j) 0) ∧
+    (∑ j : Fin V, (smaxVec z j - p j) = 0) ∧
+    (∑ j : Fin V, |smaxVec z j - p j| = 2 * tvDist (smaxVec z) p) ∧
+    (2 * tvDist (smaxVec z) p ≤ 2) ∧
+    (∑ j : Fin V, (smaxVec z j - p j) ^ 2 ≤ 2) ∧
+    ((∀ j : Fin V, smaxVec z j - p j = 0) ↔ smaxVec z = p)
+
+theorem gqa_concat_swiglu_stack_bound {H H_kv T d d_v d_ff L : ℕ}
+    (hH : 1 ≤ H) (hdv : 1 ≤ d_v)
+    (grp : Fin H → Fin H_kv)
+    {ε L_tot_cat B_v G U D : ℝ}
+    (hε : 0 < ε) (hL : 1 ≤ L) (hLcat : 0 ≤ L_tot_cat) (hBv : 0 ≤ B_v)
+    (hG : 0 ≤ G) (hU : 0 ≤ U) (hD : 0 ≤ D)
+    (z : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → Fin H → Fin T → ℝ)
+    (V_kv : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin H_kv → Fin T → EuclideanSpace ℝ (Fin d_v))
+    (W_O_cat : ℕ → (EuclideanSpace ℝ (Fin H × Fin d_v) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)))
+    (hWO : ∀ ℓ u, ‖W_O_cat ℓ u‖ ≤ L_tot_cat * ‖u‖)
+    (W_gate W_up : ℕ → (EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d_ff)))
+    (W_down : ℕ → (EuclideanSpace ℝ (Fin d_ff) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)))
+    (hWg : ∀ ℓ u, ‖W_gate ℓ u‖ ≤ G * ‖u‖)
+    (hWu : ∀ ℓ u, ‖W_up ℓ u‖ ≤ U * ‖u‖)
+    (hWd : ∀ ℓ w, ‖W_down ℓ w‖ ≤ D * ‖w‖)
+    (hV_bound : ∀ ℓ u hk j, (∀ k : Fin T, ‖u k‖ < 1) → ‖V_kv ℓ u hk j‖ ≤ B_v)
+    (hz_causal : ∀ ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ hd : Fin H, ∀ j : Fin T, j ≤ i → z ℓ u' i hd j = z ℓ u i hd j)
+    (hV_causal : ∀ ℓ u u' i, (∀ j : Fin T, j ≤ i → u' j = u j) →
+      ∀ hk : Fin H_kv, ∀ j : Fin T, j ≤ i → V_kv ℓ u' hk j = V_kv ℓ u hk j)
+    (h₀ h₀' : Fin T → EuclideanSpace ℝ (Fin d)) :
+    let α : ℝ := 1 / (L : ℝ)
+    let V := gqaLift grp V_kv
+    let mlp : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) :=
+      fun ℓ u => swigluFFN (W_gate ℓ) (W_up ℓ) (W_down ℓ) u
+    let h := fullMHACatBlockStack ε α α z V W_O_cat mlp h₀
+    let h' := fullMHACatBlockStack ε α α z V W_O_cat mlp h₀'
+    (((H_kv * d_v : ℕ) : ℝ) / ((H * d_v : ℕ) : ℝ) = (H_kv : ℝ) / (H : ℝ)) ∧
+    (∀ i : Fin T, ‖h L i‖ ≤ ‖h₀ i‖ + L_tot_cat * Real.sqrt (H : ℝ) * B_v + D * G * U) ∧
+    (∀ K i, (∀ j : Fin T, j ≤ i → h₀' j = h₀ j) → ∀ j : Fin T, j ≤ i → h' K j = h K j)
+
+theorem zloss_cegrad_gqa_a29_witness :
+    (let z : Fin 4 → ℝ := ![2, 2, 2, 2]
+     lseVec z = 2 + Real.log 4 ∧
+     zLoss (1 / 4) (fun j => z j - lseVec z) = 0 ∧
+     ∑ j : Fin 4, |2 * (1 / 4 : ℝ) * lseVec z * smaxVec z j| = (2 + Real.log 4) / 2) ∧
+    (let p : Fin 4 → ℝ := ![0, 0, 0, 1]
+     let z : Fin 4 → ℝ := ![0, 0, 0, 0]
+     ∑ j : Fin 4, |smaxVec z j - p j| = 3 / 2 ∧
+     ∑ j : Fin 4, (smaxVec z j - p j) ^ 2 = 3 / 4 ∧
+     2 * tvDist (smaxVec z) p ≤ 2) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let grp : Fin 4 → Fin 2 := fun hd => ⟨hd.val / 2, by omega⟩
+     let W_O_cat : ℕ → (EuclideanSpace ℝ (Fin 4 × Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2)) :=
+       fun _ =>
+         { toFun
+
+```
+
+### `A30` — A30 (`A04 × A12 × A23 × A28 × A29` | Deepens `A-1`, `A-4`, `A-5` — **30th `A` milestone, opens Round 22, 152nd Lean file!**): — Softmax `CE` Exact Fisher–Hessian `Var_p(v)` PSD/Pop
+*File*: `TheoryLab/NNSubRiemannian/A30CEFisherSWAAndGQAStack.lean` (732 lines | 4 theorems, 2 lemmas, 6 defs)
+
+```lean
+theorem ce_fisher_hessian_and_zloss_shift_curvature {V : ℕ} (hV : 1 ≤ V)
+    {α_z : ℝ} (hα : 0 < α_z)
+    (p_tgt z v : Fin V → ℝ) (hp_sum : ∑ i : Fin V, p_tgt i = 1) :
+    let p := smaxVec z
+    let μ : ℝ := ∑ j : Fin V, p j * v j
+    (∀ t : ℝ,
+      HasDerivAt (fun s : ℝ => ceLoss p_tgt (fun k => z k + s * v k))
+        (∑ i : Fin V, (smaxVec (fun k => z k + t * v k) i - p_tgt i) * v i) t) ∧
+    HasDerivAt
+      (fun t : ℝ => ∑ i : Fin V, (smaxVec (fun k => z k + t * v k) i - p_tgt i) * v i)
+      (ceFisherQuad z v) 0 ∧
+    (ceFisherQuad z v = ∑ i : Fin V, p i * (v i - μ) ^ 2) ∧
+    (∀ c : ℝ, ceFisherQuad z (fun _ => c) = 0) ∧
+    (0 ≤ ceFisherQuad z v) ∧
+    (ceFisherQuad z v ≤ (1 / 2) * ∑ i : Fin V, (v i) ^ 2) ∧
+    (∀ c : ℝ,
+      HasDerivAt (fun s : ℝ => zLoss α_z (fun j => z j + s)) (2 * α_z * (lseVec z + c)) c ∧
+      HasDerivAt (fun s : ℝ => 2 * α_z * (lseVec z + s)) (2 * α_z) c ∧
+      0 < 2 * α_z)
+
+theorem swa_causal_softmax_isolation_and_window {T d : ℕ} (W : ℕ) (z : Fin T → ℝ)
+    (V : Fin T → EuclideanSpace ℝ (Fin d)) (i : Fin T) :
+    (∀ j : Fin T, (i < j ∨ j.val + W < i.val) → swaCausalSmax W z i j = 0) ∧
+    ((∀ j : Fin T, 0 ≤ swaCausalSmax W z i j) ∧ ∑ j : Fin T, swaCausalSmax W z i j = 1) ∧
+    (∀ c : ℝ, swaCausalSmax W (fun j => z j + c) i = swaCausalSmax W z i) ∧
+    (∀ (z' : Fin T → ℝ) (V' : Fin T → EuclideanSpace ℝ (Fin d)),
+      (∀ j : Fin T, (i.val ≤ j.val + W ∧ j.val ≤ i.val) → z' j = z j) →
+      (∀ j : Fin T, (i.val ≤ j.val + W ∧ j.val ≤ i.val) → V' j = V j) →
+      swaCausalSmax W z' i = swaCausalSmax W z i ∧
+      swaCausalAttnOut W z' V' i = swaCausalAttnOut W z V i) ∧
+    (∀ B : ℝ, (∀ j : Fin T, (i.val ≤ j.val + W ∧ j.val ≤ i.val) → ‖V j‖ ≤ B) →
+      ‖swaCausalAttnOut W z V i‖ ≤ B)
+
+theorem swa_gqa_swiglu_stack_bound {H H_kv T d d_v d_ff L : ℕ} (W : ℕ)
+    (hT : 1 ≤ T) (hH : 1 ≤ H) (hdv : 1 ≤ d_v)
+    (grp : Fin H → Fin H_kv)
+    {ε L_tot_cat B_v G U D : ℝ}
+    (hε : 0 < ε) (hL : 1 ≤ L) (hLcat : 0 ≤ L_tot_cat) (hBv : 0 ≤ B_v)
+    (hG : 0 ≤ G) (hU : 0 ≤ U) (hD : 0 ≤ D)
+    (z : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin T → Fin H → Fin T → ℝ)
+    (V_kv : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)) → Fin H_kv → Fin T → EuclideanSpace ℝ (Fin d_v))
+    (W_O_cat : ℕ → (EuclideanSpace ℝ (Fin H × Fin d_v) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)))
+    (hWO : ∀ ℓ u, ‖W_O_cat ℓ u‖ ≤ L_tot_cat * ‖u‖)
+    (W_gate W_up : ℕ → (EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d_ff)))
+    (W_down : ℕ → (EuclideanSpace ℝ (Fin d_ff) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)))
+    (hWg : ∀ ℓ u, ‖W_gate ℓ u‖ ≤ G * ‖u‖)
+    (hWu : ∀ ℓ u, ‖W_up ℓ u‖ ≤ U * ‖u‖)
+    (hWd : ∀ ℓ w, ‖W_down ℓ w‖ ≤ D * ‖w‖)
+    (hV_bound : ∀ ℓ u hk j, (∀ k : Fin T, ‖u k‖ < 1) → ‖V_kv ℓ u hk j‖ ≤ B_v)
+    (hz_window : ∀ ℓ u u' i,
+      (∀ j : Fin T, (i.val ≤ j.val + W ∧ j.val ≤ i.val) → u' j = u j) →
+      ∀ hd : Fin H, ∀ j : Fin T, (i.val ≤ j.val + W ∧ j.val ≤ i.val) → z ℓ u' i hd j = z ℓ u i hd j)
+    (hV_window : ∀ ℓ u u' (i : Fin T),
+      (∀ j : Fin T, (i.val ≤ j.val + W ∧ j.val ≤ i.val) → u' j = u j) →
+      ∀ hk : Fin H_kv, ∀ j : Fin T, (i.val ≤ j.val + W ∧ j.val ≤ i.val) → V_kv ℓ u' hk j = V_kv ℓ u hk j)
+    (h₀ h₀' : Fin T → EuclideanSpace ℝ (Fin d)) :
+    let α : ℝ := 1 / (L : ℝ)
+    let V := gqaLift grp V_kv
+    let mlp : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) :=
+      fun ℓ u => swigluFFN (W_gate ℓ) (W_up ℓ) (W_down ℓ) u
+    let h := swaMHACatBlockStack W ε α α z V W_O_cat mlp h₀
+    let h' := swaMHACatBlockStack W ε α α z V W_O_cat mlp h₀'
+    (((min T (W + 1) * H_kv * d_v : ℕ) : ℝ) / ((T * H * d_v : ℕ) : ℝ) =
+      ((min T (W + 1) : ℕ) : ℝ) / (T : ℝ) * ((H_kv : ℝ) / (H : ℝ))) ∧
+    (((min T (W + 1) * H_kv * d_v : ℕ) : ℝ) / ((T * H * d_v : ℕ) : ℝ) ≤
+      ((W + 1 : ℕ) : ℝ) / (T : ℝ) * ((H_kv : ℝ) / (H : ℝ))) ∧
+    (∀ i : Fin T, ‖h L i‖ ≤ ‖h₀ i‖ + L_tot_cat * Real.sqrt (H : ℝ) * B_v + D * G * U) ∧
+    (∀ K i, (∀ j : Fin T, j ≤ i → h₀' j = h₀ j) → ∀ j : Fin T, j ≤ i → h' K j = h K j) ∧
+    (∀ K i, (∀ j : Fin T, (i.val ≤ j.val + K * W ∧ j.val ≤ i.val) → h₀' j = h₀ j) →
+      h' K i = h K i)
+
+theorem ce_fisher_swa_gqa_a30_witness :
+    (let z : Fin 2 → ℝ := ![0, 0]
+     let v : Fin 2 → ℝ := ![1, -1]
+     ceFisherQuad z v = 1 ∧
+     ceFisherQuad z v = (1 / 2) * ∑ i : Fin 2, (v i) ^ 2) ∧
+    (let z : Fin 4 → ℝ := ![2, 2, 2, 2]
+     ∀ c : ℝ,
+       HasDerivAt (fun s : ℝ => zLoss (1 / 4) (fun j => z j + s))
+         ((1 / 2) * (lseVec z + c)) c ∧
+       HasDerivAt (fun s : ℝ => (1 / 2) * (lseVec z + s)) (1 / 2) c) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let grp : Fin 4 → Fin 2 := fun hd => ⟨hd.val / 2, by omega⟩
+     let W_O_cat : ℕ → (EuclideanSpace ℝ (Fin 4 × Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2)) :=
+       fun _ =>
+         { toFun
+
+```
+
+### `A31` — A31 (`A30 × O31 × A29 × A26 × A24` | Deepens `A-1`, `A-4`, `A-5` — **opens Round 23, 156th Lean file!**): — `SWA` Attention Score-to-Output Exact Jacobian (`B_v / √2` Popoviciu Lip
+*File*: `TheoryLab/NNSubRiemannian/A31SWAScoreJacobianAndTempFisher.lean` (509 lines | 3 theorems, 1 lemmas, 1 defs)
+
+```lean
+theorem swa_attn_score_jacobian_and_lipschitz {T d : ℕ} (W : ℕ) (i : Fin T)
+    (z u : Fin T → ℝ) (V : Fin T → EuclideanSpace ℝ (Fin d)) {B_v : ℝ}
+    (hV : ∀ j ∈ swaWin W i, ‖V j‖ ≤ B_v) :
+    let Win := swaWin W i
+    let p : Fin T → ℝ := swaCausalSmax W z i
+    let μ : ℝ := ∑ j ∈ Win, p j * u j
+    let y : EuclideanSpace ℝ (Fin d) := swaCausalAttnOut W z V i
+    let D : EuclideanSpace ℝ (Fin d) := ∑ j ∈ Win, (p j * (u j - μ)) • V j
+    (∀ t : ℝ,
+      let pt := swaCausalSmax W (fun k => z k + t * u k) i
+      let μt := ∑ k ∈ Win, pt k * u k
+      HasDerivAt (fun s : ℝ => swaCausalAttnOut W (fun k => z k + s * u k) V i)
+        (∑ j ∈ Win, (pt j * (u j - μt)) • V j) t) ∧
+    (D = ∑ j ∈ Win, (p j * (u j - μ)) • (V j - y)) ∧
+    ((∀ c : ℝ, u = (fun _ => c) → D = 0)) ∧
+    ((∀ j ∈ Win, u j = 0) → D = 0) ∧
+    (‖D‖ ≤ B_v * Real.sqrt (∑ j ∈ Win, p j * (u j - μ) ^ 2)) ∧
+    (B_v * Real.sqrt (∑ j ∈ Win, p j * (u j - μ) ^ 2) ≤
+      (B_v / Real.sqrt 2) * Real.sqrt (∑ j ∈ Win, (u j) ^ 2))
+
+theorem temp_ce_fisher_and_zloss_scaling {V : ℕ} (hV : 1 ≤ V)
+    {β α_z : ℝ} (hβ : 0 < β) (hα : 0 < α_z)
+    (p_tgt z v : Fin V → ℝ) (hp_sum : ∑ i : Fin V, p_tgt i = 1) :
+    let zβ : Fin V → ℝ := fun k => β * z k
+    let vβ : Fin V → ℝ := fun k => β * v k
+    (ceFisherQuad zβ vβ = β ^ 2 * ceFisherQuad zβ v) ∧
+    (∀ t : ℝ,
+      HasDerivAt (fun s : ℝ => ceLoss p_tgt (fun k => β * (z k + s * v k)))
+        (∑ i : Fin V, (smaxVec (fun k => zβ k + t * vβ k) i - p_tgt i) * vβ i) t) ∧
+    HasDerivAt
+      (fun t : ℝ => ∑ i : Fin V, (smaxVec (fun k => zβ k + t * vβ k) i - p_tgt i) * vβ i)
+      (β ^ 2 * ceFisherQuad zβ v) 0 ∧
+    (0 ≤ β ^ 2 * ceFisherQuad zβ v) ∧
+    (β ^ 2 * ceFisherQuad zβ v ≤ (β ^ 2 / 2) * ∑ i : Fin V, (v i) ^ 2) ∧
+    (∀ c : ℝ,
+      HasDerivAt (fun s : ℝ => zLoss α_z (fun j => β * (z j + s)))
+        (2 * α_z * β * (lseVec zβ + β * c)) c ∧
+      HasDerivAt (fun s : ℝ => 2 * α_z * β * (lseVec zβ + β * s))
+        (2 * α_z * β ^ 2) c ∧
+      0 < 2 * α_z * β ^ 2) ∧
+    (ceFisherQuad zβ vβ + zLossHessQuad α_z zβ vβ =
+      β ^ 2 * (ceFisherQuad zβ v + zLossHessQuad α_z zβ v)) ∧
+    (0 ≤ 1 + 2 * α_z * lseVec zβ →
+      0 ≤ ceFisherQuad zβ vβ + zLossHessQuad α_z zβ vβ) ∧
+    (2 * α_z * |lseVec zβ| ≤ 1 →
+      0 ≤ ceFisherQuad zβ vβ + zLossHessQuad α_z zβ vβ)
+
+theorem swa_jac_temp_fisher_a31_witness :
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let Win := swaWin (T := 4) 1 2
+     let z : Fin 4 → ℝ := ![0, 0, 0, 0]
+     let u : Fin 4 → ℝ := ![999, 1, -1, 999]
+     let V : Fin 4 → EuclideanSpace ℝ (Fin 2) :=
+       ![e ![999, 999], e ![1, 0], e ![-1, 0], e ![999, 999]]
+     let p := swaCausalSmax 1 z 2
+     let μ := ∑ j ∈ Win, p j * u j
+     let D := ∑ j ∈ Win, (p j * (u j - μ)) • V j
+     HasDerivAt (fun s : ℝ => swaCausalAttnOut 1 (fun k => z k + s * u k) V 2) D 0 ∧
+     D = e ![1, 0] ∧
+     ‖D‖ = 1 ∧
+     (1 / Real.sqrt 2) * Real.sqrt (∑ j ∈ Win, (u j) ^ 2) = 1 ∧
+     ‖D‖ = (1 / Real.sqrt 2) * Real.sqrt (∑ j ∈ Win, (u j) ^ 2)) ∧
+    (let z : Fin 2 → ℝ := ![0, 0]
+     let v : Fin 2 → ℝ := ![1, -1]
+     let z2 : Fin 2 → ℝ := fun k => (2 : ℝ) * z k
+     (2 : ℝ) ^ 2 * ceFisherQuad z2 v = 4 ∧
+     (2 : ℝ) ^ 2 * ceFisherQuad z2 v = ((2 : ℝ) ^ 2 / 2) * ∑ i : Fin 2, (v i) ^ 2)
+
+```
+
+### `A32` — A32 (`A31 × A30 × A27 × A24` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — **opens Round 24, 160th Lean file milestone!**): — Soft-Capped `SWA` Score Jacobian (`sech²` Outlier Damp
+*File*: `TheoryLab/NNSubRiemannian/A32SoftcapSWAJacAndRMSNormJac.lean` (539 lines | 3 theorems, 2 lemmas, 0 defs)
+
+```lean
+theorem softcap_swa_score_jacobian_and_damping {T d : ℕ} (W : ℕ) (i : Fin T)
+    {c B_v κ : ℝ} (hc : 0 < c)
+    (z u : Fin T → ℝ) (V : Fin T → EuclideanSpace ℝ (Fin d))
+    (hV : ∀ j ∈ swaWin W i, ‖V j‖ ≤ B_v)
+    (hκ : ∀ j ∈ swaWin W i, 1 / Real.cosh (z j / c) ^ 2 ≤ κ) :
+    let Win := swaWin W i
+    let zsc : Fin T → ℝ := fun k => logitSoftcap27 c (z k)
+    let psc : Fin T → ℝ := swaCausalSmax W zsc i
+    let w : Fin T → ℝ := fun k => (1 / Real.cosh (z k / c) ^ 2) * u k
+    let μsc : ℝ := ∑ j ∈ Win, psc j * w j
+    let Dsc : EuclideanSpace ℝ (Fin d) := ∑ j ∈ Win, (psc j * (w j - μsc)) • V j
+    HasDerivAt (fun s : ℝ => swaCausalAttnOut W (fun k => logitSoftcap27 c (z k + s * u k)) V i)
+      Dsc 0 ∧
+    (‖Dsc‖ ≤ (B_v / Real.sqrt 2) * κ * Real.sqrt (∑ j ∈ Win, (u j) ^ 2)) ∧
+    (‖Dsc‖ ≤ (B_v / Real.sqrt 2) * Real.sqrt (∑ j ∈ Win, (u j) ^ 2)) ∧
+    (∀ x : ℝ, 1 / Real.cosh x ^ 2 ≤ 4 * Real.exp (-2 * |x|)) ∧
+    (∀ j : Fin T,
+      psc j ≤ Real.exp (2 * c) / (Real.exp (2 * c) + ((Win.card : ℝ) - 1)))
+
+theorem rmsnorm_eps_jacobian_and_contraction {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] {ε : ℝ} (hε : 0 < ε) (x v : E) :
+    let r : ℝ := Real.sqrt (‖x‖ ^ 2 + ε)
+    let D : E := r⁻¹ • (v - ((r ^ 2)⁻¹ * inner ℝ x v) • x)
+    HasDerivAt (fun s : ℝ => rmsNormEpsVec ε (x + s • v)) D 0 ∧
+    (inner ℝ x v = 0 → D = r⁻¹ • v ∧ ‖D‖ = ‖v‖ / r) ∧
+    (v = x → D = (ε / r ^ 3) • x ∧ ‖D‖ = ε * ‖x‖ / r ^ 3 ∧ (x ≠ 0 → ‖D‖ < ‖x‖ / r)) ∧
+    (‖v - ((r ^ 2)⁻¹ * inner ℝ x v) • x‖ ^ 2 =
+      ‖v‖ ^ 2 - ((‖x‖ ^ 2 + 2 * ε) / r ^ 4) * (inner ℝ x v) ^ 2) ∧
+    (‖D‖ ≤ ‖v‖ / r) ∧
+    (‖v‖ / r ≤ ‖v‖ / Real.sqrt ε)
+
+theorem softcap_swa_rmsnorm_a32_witness :
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let Win := swaWin (T := 4) 1 2
+     let z : Fin 4 → ℝ := ![0, 0, 0, 0]
+     let u : Fin 4 → ℝ := ![999, 1, -1, 999]
+     let V : Fin 4 → EuclideanSpace ℝ (Fin 2) :=
+       ![e ![999, 999], e ![1, 0], e ![-1, 0], e ![999, 999]]
+     let zsc : Fin 4 → ℝ := fun k => logitSoftcap27 1 (z k)
+     let psc := swaCausalSmax 1 zsc 2
+     let w : Fin 4 → ℝ := fun k => (1 / Real.cosh (z k / 1) ^ 2) * u k
+     let μsc := ∑ j ∈ Win, psc j * w j
+     let Dsc := ∑ j ∈ Win, (psc j * (w j - μsc)) • V j
+     HasDerivAt (fun s : ℝ => swaCausalAttnOut 1 (fun k => logitSoftcap27 1 (z k + s * u k)) V 2)
+       Dsc 0 ∧
+     Dsc = e ![1, 0] ∧
+     ‖Dsc‖ = 1 ∧
+     (∀ j : Fin 4, psc j ≤ Real.exp 2 / (Real.exp 2 + 1) ∧ Real.exp 2 / (Real.exp 2 + 1) < 1) ∧
+     1 / Real.cosh (10 : ℝ) ^ 2 ≤ 4 * Real.exp (-20) ∧
+     4 * Real.exp (-20) < (1 : ℝ) / 1000) ∧
+    (let e := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let x : EuclideanSpace ℝ (Fin 2) := e ![1, 0]
+     let v_orth : EuclideanSpace ℝ (Fin 2) := e ![0, 1]
+     let r := Real.sqrt (‖x‖ ^ 2 + (1 : ℝ))
+     let D_orth := r⁻¹ • (v_orth - ((r ^ 2)⁻¹ * inner ℝ x v_orth) • x)
+     let D_rad := r⁻¹ • (x - ((r ^ 2)⁻¹ * inner ℝ x x) • x)
+     ‖D_orth‖ = 1 / Real.sqrt 2 ∧
+     D_rad = (1 / (2 * Real.sqrt 2)) • x ∧
+     ‖D_rad‖ = 1 / (2 * Real.sqrt 2) ∧
+     ‖D_rad‖ < ‖D_orth‖)
+
+```
+
+### `A33` — A33 (`A32 × A28 × A24` | Deepens `A-1`, `A-3`, `A-4`, `A-5` — **opens Round 25, 164th Lean file!**): — `SiLU` Exact Derivative & `5/4`-Lipschitz Law, Dimension-Free `SwiGLU` Direct
+*File*: `TheoryLab/NNSubRiemannian/A33SiLUDerivSwiGLUJacAndPreNorm.lean` (409 lines | 4 theorems, 0 lemmas, 2 defs)
+
+```lean
+theorem silu_deriv_and_lipschitz :
+    (∀ x : ℝ, HasDerivAt silu28 (siluDeriv33 x) x) ∧
+    (∀ x : ℝ, |x * sigmoid33 x * (1 - sigmoid33 x)| ≤ 1 / 4) ∧
+    (∀ x : ℝ, -(1 / 4 : ℝ) ≤ siluDeriv33 x ∧ siluDeriv33 x ≤ 5 / 4) ∧
+    (∀ x : ℝ, |siluDeriv33 x| ≤ 5 / 4) ∧
+    (∀ x y : ℝ, |silu28 x - silu28 y| ≤ (5 / 4) * |x - y|)
+
+theorem swiglu_ffn_directional_jacobian {d d_ff : ℕ}
+    (W_gate W_up : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d_ff))
+    (W_down : EuclideanSpace ℝ (Fin d_ff) →ₗ[ℝ] EuclideanSpace ℝ (Fin d))
+    {G U D : ℝ} (hG : 0 ≤ G) (_hU : 0 ≤ U) (hD : 0 ≤ D)
+    (hWg : ∀ x, ‖W_gate x‖ ≤ G * ‖x‖)
+    (hWu : ∀ x, ‖W_up x‖ ≤ U * ‖x‖)
+    (hWd : ∀ w, ‖W_down w‖ ≤ D * ‖w‖)
+    (u v : EuclideanSpace ℝ (Fin d)) :
+    let e := (WithLp.equiv 2 (Fin d_ff → ℝ)).symm
+    let g := W_gate u
+    let dg := W_gate v
+    let p := W_up u
+    let dp := W_up v
+    let dmid : EuclideanSpace ℝ (Fin d_ff) :=
+      e (fun k => siluDeriv33 (g k) * dg k * p k + silu28 (g k) * dp k)
+    let Dffn : EuclideanSpace ℝ (Fin d) := W_down dmid
+    HasDerivAt (fun s : ℝ => swigluFFN W_gate W_up W_down (u + s • v)) Dffn 0 ∧
+    ‖Dffn‖ ≤ (9 / 4) * D * G * U * ‖u‖ * ‖v‖
+
+theorem prenorm_residual_jacobian_bound {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (F : E → E) (D_F : E) {ε α L_F : ℝ} {L : ℕ}
+    (hε : 0 < ε) (hLF : 0 ≤ L_F) (hL : 1 ≤ L) (x v : E)
+    (hF_deriv : HasDerivAt (fun s : ℝ => F (rmsNormEpsVec ε (x + s • v))) D_F 0)
+    (hF_bound : ‖D_F‖ ≤ L_F * ‖(Real.sqrt (‖x‖ ^ 2 + ε))⁻¹ •
+      (v - ((Real.sqrt (‖x‖ ^ 2 + ε) ^ 2)⁻¹ * inner ℝ x v) • x)‖) :
+    HasDerivAt (fun s : ℝ => (x + s • v) + α • F (rmsNormEpsVec ε (x + s • v)))
+      (v + α • D_F) 0 ∧
+    (‖v + α • D_F‖ ≤ (1 + |α| * L_F / Real.sqrt ε) * ‖v‖) ∧
+    ((1 + L_F / ((L : ℝ) * Real.sqrt ε)) ^ L ≤ Real.exp (L_F / Real.sqrt ε))
+
+theorem silu_swiglu_prenorm_a33_witness :
+    (siluDeriv33 0 = 1 / 2 ∧ ∀ x y : ℝ, |silu28 x - silu28 y| ≤ (5 / 4) * |x - y|) ∧
+    (let e2 := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let e3 := (WithLp.equiv 2 (Fin 3 → ℝ)).symm
+     let W_gu : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3) :=
+       { toFun
+
+```
+
+### `A34` — A34 (`A01 × A05 × A24 × A31 × A32` | Deepens `A-1`, `A-2`, `A-3`, `A-5` — **opens Round 26, 168th Lean file!**): — `QK-Norm` Attention Score Jacobian & Radial Damping, `RoPE` `SO(2
+*File*: `TheoryLab/NNSubRiemannian/A34QKNormRoPEJacAndSWA.lean` (614 lines | 4 theorems, 0 lemmas, 3 defs)
+
+```lean
+theorem qknorm_logit_exact_jacobian_and_damping {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {ε s : ℝ} (hε : 0 < ε) (hs : 0 < s) (q k u v : E) :
+    let rq : ℝ := Real.sqrt (‖q‖ ^ 2 + ε)
+    let rk : ℝ := Real.sqrt (‖k‖ ^ 2 + ε)
+    let qhat : E := rmsNormEpsVec ε q
+    let khat : E := rmsNormEpsVec ε k
+    let Dq : E := rq⁻¹ • (u - ((rq ^ 2)⁻¹ * inner ℝ q u) • q)
+    let Dk : E := rk⁻¹ • (v - ((rk ^ 2)⁻¹ * inner ℝ k v) • k)
+    let dz : ℝ := (inner ℝ Dq khat + inner ℝ qhat Dk) / s
+    HasDerivAt (fun t : ℝ =>
+      inner ℝ (rmsNormEpsVec ε (q + t • u)) (rmsNormEpsVec ε (k + t • v)) / s) dz 0 ∧
+    |dz| ≤ (‖u‖ / rq + ‖v‖ / rk) / s ∧
+    |dz| ≤ (‖u‖ + ‖v‖) / (s * Real.sqrt ε) ∧
+    (u = q → v = 0 → |dz| ≤ (ε * ‖q‖ / rq ^ 3) / s) ∧
+    (u = 0 → v = k → |dz| ≤ (ε * ‖k‖ / rk ^ 3) / s)
+
+theorem rope_angular_deriv_and_shift_sensitivity {F : ℕ}
+    (ω : Fin F → ℝ) {ω_max : ℝ} (hωmax : 0 ≤ ω_max) (hω : ∀ f : Fin F, |ω f| ≤ ω_max) :
+    (∀ Δ : ℝ, ∀ q : EuclideanSpace ℝ (Fin F × Fin 2), ‖ropeF ω Δ q‖ = ‖q‖) ∧
+    (∀ Δ : ℝ, ∀ q : EuclideanSpace ℝ (Fin F × Fin 2),
+      HasDerivAt (fun t : ℝ => ropeF ω t q) (ropeGenF ω Δ q) Δ) ∧
+    (∀ Δ : ℝ, ∀ q : EuclideanSpace ℝ (Fin F × Fin 2),
+      inner ℝ (ropeF ω Δ q) (ropeGenF ω Δ q) = 0) ∧
+    (∀ Δ : ℝ, ∀ q : EuclideanSpace ℝ (Fin F × Fin 2),
+      ‖ropeGenF ω Δ q‖ ≤ ω_max * ‖q‖) ∧
+    (∀ Δ Δ' : ℝ, ∀ q : EuclideanSpace ℝ (Fin F × Fin 2),
+      ‖ropeF ω Δ q - ropeF ω Δ' q‖ ≤ ω_max * |Δ - Δ'| * ‖q‖) ∧
+    (∀ Δ Δ' : ℝ, ∀ q k : EuclideanSpace ℝ (Fin F × Fin 2),
+      |inner ℝ (ropeF ω Δ q) k - inner ℝ (ropeF ω Δ' q) k| ≤
+        ω_max * |Δ - Δ'| * ‖q‖ * ‖k‖)
+
+theorem qknorm_rope_swa_output_jacobian_bound {T F d_v : ℕ} (W : ℕ) (i : Fin T)
+    (ω : Fin F → ℝ) {ω_max ε s B_v : ℝ}
+    (hωmax : 0 ≤ ω_max) (hω : ∀ f : Fin F, |ω f| ≤ ω_max)
+    (hε : 0 < ε) (hs : 0 < s)
+    (pos : Fin T → ℝ)
+    (q u : EuclideanSpace ℝ (Fin F × Fin 2))
+    (k v : Fin T → EuclideanSpace ℝ (Fin F × Fin 2))
+    (V : Fin T → EuclideanSpace ℝ (Fin d_v))
+    (hV : ∀ j ∈ swaWin W i, ‖V j‖ ≤ B_v) :
+    let Win := swaWin W i
+    let rq : ℝ := Real.sqrt (‖q‖ ^ 2 + ε)
+    let rk : Fin T → ℝ := fun j => Real.sqrt (‖k j‖ ^ 2 + ε)
+    let Dq : EuclideanSpace ℝ (Fin F × Fin 2) := rq⁻¹ • (u - ((rq ^ 2)⁻¹ * inner ℝ q u) • q)
+    let Dk : Fin T → EuclideanSpace ℝ (Fin F × Fin 2) :=
+      fun j => (rk j)⁻¹ • (v j - (((rk j) ^ 2)⁻¹ * inner ℝ (k j) (v j)) • k j)
+    let zt : ℝ → Fin T → ℝ := fun t j =>
+      inner ℝ (ropeF ω (pos i - pos j) (rmsNormEpsVec ε (q + t • u)))
+        (rmsNormEpsVec ε (k j + t • v j)) / s
+    let dz : Fin T → ℝ := fun j =>
+      (inner ℝ (ropeF ω (pos i - pos j) Dq) (rmsNormEpsVec ε (k j)) +
+        inner ℝ (ropeF ω (pos i - pos j) (rmsNormEpsVec ε q)) (Dk j)) / s
+    let p : Fin T → ℝ := swaCausalSmax W (zt 0) i
+    let μ : ℝ := ∑ j ∈ Win, p j * dz j
+    let Dout : EuclideanSpace ℝ (Fin d_v) := ∑ j ∈ Win, (p j * (dz j - μ)) • V j
+    HasDerivAt (fun t : ℝ => swaCausalAttnOut W (zt t) V i) Dout 0 ∧
+    (‖Dout‖ ≤ (B_v / (s * Real.sqrt 2)) *
+      Real.sqrt (∑ j ∈ Win, (‖u‖ / rq + ‖v j‖ / rk j) ^ 2)) ∧
+    (‖Dout‖ ≤ (B_v / (s * Real.sqrt (2 * ε))) *
+      Real.sqrt (∑ j ∈ Win, (‖u‖ + ‖v j‖) ^ 2)) ∧
+    (∀ Δ Δ' : ℝ, ∀ j : Fin T,
+      |inner ℝ (ropeF ω Δ (rmsNormEpsVec ε q)) (rmsNormEpsVec ε (k j)) / s -
+        inner ℝ (ropeF ω Δ' (rmsNormEpsVec ε q)) (rmsNormEpsVec ε (k j)) / s| ≤
+        ω_max * |Δ - Δ'| / s)
+
+theorem qknorm_rope_swa_a34_witness :
+    (let e2 := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let q : EuclideanSpace ℝ (Fin 2) := e2 ![1, 0]
+     let k : EuclideanSpace ℝ (Fin 2) := e2 ![0, 1]
+     let rq := Real.sqrt (‖q‖ ^ 2 + 1)
+     let rk := Real.sqrt (‖k‖ ^ 2 + 1)
+     let Dq_o := rq⁻¹ • (k - ((rq ^ 2)⁻¹ * inner ℝ q k) • q)
+     let Dq_r := rq⁻¹ • (q - ((rq ^ 2)⁻¹ * inner ℝ q q) • q)
+     |(inner ℝ Dq_o (rmsNormEpsVec 1 k) + inner ℝ (rmsNormEpsVec 1 q) (0 : EuclideanSpace ℝ (Fin 2))) /
+       Real.sqrt 2| ≤ 1 / 2 ∧
+     |(inner ℝ Dq_r (rmsNormEpsVec 1 k) + inner ℝ (rmsNormEpsVec 1 q) (0 : EuclideanSpace ℝ (Fin 2))) /
+       Real.sqrt 2| ≤ 1 / 4) ∧
+    (let e22 := (WithLp.equiv 2 (Fin 2 × Fin 2 → ℝ)).symm
+     let ω : Fin 2 → ℝ := ![1, 1 / 4]
+     let q : EuclideanSpace ℝ (Fin 2 × Fin 2) :=
+       e22 fun p => if p = (0, 0) ∨ p = (1, 1) then 1 else 0
+     ∀ Δ Δ' : ℝ,
+       ‖ropeF ω Δ q‖ = ‖q‖ ∧
+       inner ℝ (ropeF ω Δ q) (ropeGenF ω Δ q) = 0 ∧
+       ‖ropeGenF ω Δ q‖ ≤ ‖q‖ ∧
+       ‖ropeF ω Δ q - ropeF ω Δ' q‖ ≤ |Δ - Δ'| * ‖q‖) ∧
+    (let e12 := (WithLp.equiv 2 (Fin 1 × Fin 2 → ℝ)).symm
+     let e2 := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let ω : Fin 1 → ℝ := ![1]
+     let q : EuclideanSpace ℝ (Fin 1 × Fin 2) := e12 fun p => if p.2 = 0 then 1 else 0
+     let u : EuclideanSpace ℝ (Fin 1 × Fin 2) := e12 fun p => if p.2 = 1 then 1 else 0
+     let k : Fin 4 → EuclideanSpace ℝ (Fin 1 × Fin 2) := fun _ => u
+     let v : Fin 4 → EuclideanSpace ℝ (Fin 1 × Fin 2) := fun _ => q
+     let V : Fin 4 → EuclideanSpace ℝ (Fin 2) := ![e2 ![0, 0], e2 ![1, 0], e2 ![0, 1], e2 ![0, 0]]
+     let pos : Fin 4 → ℝ := ![0, 1, 2, 3]
+     let Win := swaWin (T := 4) 1 2
+     let rq := Real.sqrt (‖q‖ ^ 2 + 1)
+     let rk : Fin 4 → ℝ := fun j => Real.sqrt (‖k j‖ ^ 2 + 1)
+     let Dq := rq⁻¹ • (u - ((rq ^ 2)⁻¹ * inner ℝ q u) • q)
+     let Dk : Fin 4 → EuclideanSpace ℝ (Fin 1 × Fin 2) :=
+       fun j => (rk j)⁻¹ • (v j - (((rk j) ^ 2)⁻¹ * inner ℝ (k j) (v j)) • k j)
+     let z0 : Fin 4 → ℝ := fun j =>
+       inner ℝ (ropeF ω (pos 2 - pos j) (rmsNormEpsVec 1 q)) (rmsNormEpsVec 1 (k j)) / Real.sqrt 2
+     let dz : Fin 4 → ℝ := fun j =>
+       (inner ℝ (ropeF ω (pos 2 - pos j) Dq) (rmsNormEpsVec 1 (k j)) +
+         inner ℝ (ropeF ω (pos 2 - pos j) (rmsNormEpsVec 1 q)) (Dk j)) / Real.sqrt 2
+     let p := swaCausalSmax 1 z0 2
+     let μ := ∑ j ∈ Win, p j * dz j
+     ‖∑ j ∈ Win, (p j * (dz j - μ)) • V j‖ ≤ 1 ∧
+     ∀ Δ Δ' : ℝ,
+       |inner ℝ (ropeF ω Δ (rmsNormEpsVec 1 q)) (rmsNormEpsVec 1 (k 1)) / Real.sqrt 2 -
+         inner ℝ (ropeF ω Δ' (rmsNormEpsVec 1 q)) (rmsNormEpsVec 1 (k 1)) / Real.sqrt 2| ≤
+         |Δ - Δ'| / Real.sqrt 2)
+
+```
+
+### `A35` — A35 (`A12 × A14 × A15 × A31 × A32 × A33` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — **opens Round 27, 172nd Lean file!**): — `LayerNorm-ε` vs `RMSNorm-ε` Shift-Annihilation Dich
+*File*: `TheoryLab/NNSubRiemannian/A35LayerNormQuickGELUAndALiBi.lean` (383 lines | 4 theorems, 0 lemmas, 6 defs)
+
+```lean
+theorem layernorm_eps_jacobian_and_shift_annihilation {d : ℕ} {ε : ℝ}
+    (hd : 1 ≤ d) (hε : 0 < ε) (x v : EuclideanSpace ℝ (Fin d)) :
+    let xc := meanCenter35 x
+    let vc := meanCenter35 v
+    let rc := Real.sqrt (‖xc‖ ^ 2 + ε)
+    let Dln := rc⁻¹ • (vc - ((rc ^ 2)⁻¹ * inner ℝ xc vc) • xc)
+    let Drms0 := (Real.sqrt (‖(0 : EuclideanSpace ℝ (Fin d))‖ ^ 2 + ε))⁻¹ •
+      (onesVec35 d - ((Real.sqrt (‖(0 : EuclideanSpace ℝ (Fin d))‖ ^ 2 + ε) ^ 2)⁻¹ *
+        inner ℝ (0 : EuclideanSpace ℝ (Fin d)) (onesVec35 d)) • (0 : EuclideanSpace ℝ (Fin d)))
+    inner ℝ xc (onesVec35 d) = 0 ∧
+    meanCenter35 xc = xc ∧
+    ‖xc‖ ≤ ‖x‖ ∧
+    HasDerivAt (fun t : ℝ => layerNormEps35 ε (x + t • v)) Dln 0 ∧
+    (∀ c : ℝ, v = c • onesVec35 d → Dln = 0) ∧
+    ‖Dln‖ ≤ ‖v‖ / rc ∧
+    ‖Dln‖ ≤ ‖v‖ / Real.sqrt ε ∧
+    ‖Drms0‖ = Real.sqrt (d : ℝ) / Real.sqrt ε
+
+theorem quickgelu_deriv_lipschitz_and_relu_gap {β : ℝ} (hβ : 0 < β) :
+    (∀ x : ℝ, HasDerivAt (quickGelu35 β) (siluDeriv33 (β * x)) x) ∧
+    (∀ x : ℝ, |siluDeriv33 (β * x)| ≤ 5 / 4) ∧
+    (∀ x y : ℝ, |quickGelu35 β x - quickGelu35 β y| ≤ (5 / 4) * |x - y|) ∧
+    (∀ x : ℝ, |quickGelu35 β x - max x 0| ≤ 1 / β)
+
+theorem alibi_slope_swa_output_jacobian {T d_v : ℕ} (W : ℕ) (i : Fin T)
+    (pos z₀ : Fin T → ℝ) (m δ_m B_v : ℝ)
+    (V : Fin T → EuclideanSpace ℝ (Fin d_v))
+    (hpos : ∀ j ∈ swaWin W i, 0 ≤ pos i - pos j ∧ pos i - pos j ≤ (W : ℝ))
+    (hV : ∀ j ∈ swaWin W i, ‖V j‖ ≤ B_v) :
+    let Win := swaWin W i
+    let z_m : Fin T → ℝ := fun j => z₀ j - m * (pos i - pos j)
+    let u : Fin T → ℝ := fun j => -(δ_m * (pos i - pos j))
+    let p : Fin T → ℝ := swaCausalSmax W z_m i
+    let μ : ℝ := ∑ j ∈ Win, p j * u j
+    let Dout : EuclideanSpace ℝ (Fin d_v) := ∑ j ∈ Win, (p j * (u j - μ)) • V j
+    HasDerivAt (fun τ : ℝ =>
+      swaCausalAttnOut W (fun j => z₀ j - (m + τ * δ_m) * (pos i - pos j)) V i) Dout 0 ∧
+    ‖Dout‖ ≤ (B_v * (W : ℝ) * Real.sqrt ((min T (W + 1) : ℕ) : ℝ) / Real.sqrt 2) * |δ_m|
+
+theorem layernorm_quickgelu_alibi_a35_witness :
+    (let x : EuclideanSpace ℝ (Fin 3) := 0
+     let v : EuclideanSpace ℝ (Fin 3) := onesVec35 3
+     let rc := Real.sqrt (‖meanCenter35 x‖ ^ 2 + 1)
+     let Dln := rc⁻¹ • (meanCenter35 v - ((rc ^ 2)⁻¹ * inner ℝ (meanCenter35 x) (meanCenter35 v)) • meanCenter35 x)
+     let r0 := Real.sqrt (‖x‖ ^ 2 + 1)
+     let Drms := r0⁻¹ • (v - ((r0 ^ 2)⁻¹ * inner ℝ x v) • x)
+     Dln = 0 ∧ ‖Drms‖ = Real.sqrt 3) ∧
+    ((∀ x y : ℝ, |quickGelu35 (17 / 10) x - quickGelu35 (17 / 10) y| ≤ (5 / 4) * |x - y|) ∧
+     (∀ x : ℝ, |quickGelu35 (17 / 10) x - max x 0| ≤ 10 / 17)) ∧
+    (let e2 := (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+     let pos : Fin 4 → ℝ := ![0, 1, 2, 3]
+     let z₀ : Fin 4 → ℝ := ![0, 0, 0, 0]
+     let V : Fin 4 → EuclideanSpace ℝ (Fin 2) := ![e2 ![0, 0], e2 ![1, 0], e2 ![0, 1], e2 ![0, 0]]
+     let Win := swaWin (T := 4) 1 2
+     let z_m : Fin 4 → ℝ := fun j => z₀ j - (1 / 2) * (pos 2 - pos j)
+     let u : Fin 4 → ℝ := fun j => -((1 : ℝ) * (pos 2 - pos j))
+     let p := swaCausalSmax 1 z_m 2
+     let μ := ∑ j ∈ Win, p j * u j
+     ‖∑ j ∈ Win, (p j * (u j - μ)) • V j‖ ≤ 1)
+
+```
