@@ -5130,3 +5130,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**收官第 26 轮、第 171 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · A35 验真卡片：【跨支柱 `A12 × A14 × A15 × A31 × A32 × A33` · 深化 `A-1 / A-2 / A-3 / A-4 / A-5` · **开启第 27 轮、第 172 个 Lean 文件！**】`LayerNorm-ε` 与 `RMSNorm-ε` 精确平移湮灭二分律、`QuickGELU(β)` 无尺度 `5/4`-Lipschitz 与 `O(1/β)` `ReLU` 收敛及 `ALiBi` 斜率 Jacobian
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3156/3156` jobs [A35 单文件 `13s`]，`check_integrity.py` **172** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A35LayerNormQuickGELUAndALiBi.lean`
+
+### 一句话白话
+**开启第 27 轮（`A35 → O36 → D35 → M36`），一次锁死三组核心架构微分定律：**
+1. **`LayerNorm-ε` vs `RMSNorm-ε` 平移湮灭二分律（`layernorm_eps_jacobian_and_shift_annihilation`）**：对任意 `d ≥ 1` 与 `ε > 0`，均值中心化是正交幂等非扩张投影，因此 **`LayerNorm-ε` 在常向量方向 `v = c·1` 上精确满足 `D_ln = 0`**，全局满足 **`‖D_ln‖ ≤ ‖v‖/r_c ≤ ‖v‖/√ε`**；而 `RMSNorm-ε` 在 `x = 0, v = 1` 处仍有 **`‖D_rms‖ = √d / √ε > 0`**！
+2. **`QuickGELU(β)` 无尺度 `5/4`-Lipschitz 与 `O(1/β)` `ReLU` 逼近（`quickgelu_deriv_lipschitz_and_relu_gap`）**：对**任意** `β > 0`（如 CLIP/Whisper 的 `β = 1.702`），`quickGelu'(β, x) = siluDeriv33(β x)`，故**完全独立于 `β`** 满足 **`|quickGelu'| ≤ 5/4`** 与全局 `5/4`-Lipschitz；同时全实数域一致逼近 `ReLU`：**`|quickGelu(β, x) - max(x, 0)| ≤ 1/β`**！
+3. **`ALiBi` 斜率到输出 Jacobian（`alibi_slope_swa_output_jacobian`）**：在滑窗 `Win = swaWin W i` 内锁死上下文长度无关的 **`‖D_out‖ ≤ (B_v W √(min T (W+1)) / √2) |δ_m|`**！
+
+### 成立前提（与审阅注记）
+- 全部主定理保持一般维度与任意 `β > 0`，零额外隐藏假设。评定为 **`MATCHES`**。
+
+### 极简具体例子（`layernorm_quickgelu_alibi_a35_witness`）
+- **`d = 3, ε = 1, x = 0, v = (1, 1, 1)`**：**`LayerNorm-ε` `D_ln = 0`** vs **`RMSNorm-ε` `‖D_rms‖ = √3`**！
+- **`QuickGELU` `β = 17/10`**：全局 `5/4`-Lipschitz，且全实数域距 `ReLU` 不超过 **`10/17`**！
+- **`ALiBi`（`T = 4, W = 1, i = 2, B_v = 1, δ_m = 1`）**：**`‖D_out‖ ≤ 1`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A35LayerNormQuickGELUAndALiBi.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `layernorm_eps_jacobian_and_shift_annihilation`、`quickgelu_deriv_lipschitz_and_relu_gap`、`alibi_slope_swa_output_jacobian`、`layernorm_quickgelu_alibi_a35_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**开启第 27 轮、第 172 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
