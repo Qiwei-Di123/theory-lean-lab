@@ -4443,3 +4443,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（第 145 个 Lean 文件！零警告编译；完全矩形矩阵无方阵假设；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · D28 验真卡片：【跨支柱 `D24 × D27 × O29 × A28 × D15` · 深化 `D-1..D-5` · 第 146 个 Lean 文件】指数收敛 `Muon` 标签平滑 `CE`/`KL`、五球矩形 `Concat-MHA + SwiGLU` 进站率与因果软截断全时防坍缩下界
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3151/3151` jobs [D28 单文件 `38s`]，`check_integrity.py` **146** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D28MuonLSKLExpAndSwiGLURate.lean`
+
+### 一句话白话
+**把 `O29` 彻底推广到“五类矩形权重与输出头全都从吸收球外部初始化”的完整训练动态，并锁定因果软截断在整个训练轨迹上的防坍缩下界：**
+1. **指数率 `Muon` 标签平滑 `CE`/`KL`/软截断稳定（`D24 × O29 × A28`）**：矩形 `W_lm ∈ ℝ^{V × d}` 从球外 `R₀ ≥ 1/λ_lm` 出发，令 `B(t) = 1/λ_lm + e^{-t η λ_lm}(R₀ - 1/λ_lm)`，对任意 `t ∈ ℕ` 都有词表无关 **`|Δ ceLoss_smooth| ≤ 2 ε_h B(t)`**、**`0 ≤ klDiv_smooth`**、**`|Δ klDiv_smooth| ≤ 2 ε_h B(t)`**、**`ceLoss_smooth_sc ≤ log V + 2c`** 与 **`|Δ ceLoss_sc| ≤ 2 ε_h B(t)`**！
+2. **五球矩形 `Muon` `Concat-MHA + SwiGLU` 指数进站率（`D24 × O29 × A28`）**：`W_O_cat, W_V, W_gate, W_up, W_down` 五类矩形权重全从各自吸收球外出发时，对任意深度 `L ≥ 1`（`α = β = 1/L`）与任意步 `t`，有 **`‖h_L(t, i)‖ ≤ ‖h₀ i‖ + B_o(t) √H B_v(t) + B_d(t) B_g(t) B_u(t)`**、显式进站条件 **`R_* - 1/λ_* ≤ ε_* e^{t η_* λ_*}`** 及未来 Token 零泄漏！
+3. **全时因果软截断防坍缩余量（`A28`）**：任意发散 logit 轨迹 `z(t)` 下，任意位置 `i ≥ 1, j ≤ i` 对所有 `t ∈ ℕ` 均满足 **`causalSmax ≤ e^{2c}/(e^{2c} + i) < 1`** 且其余位置总质量 **`≥ i / (e^{2c} + i) > 0`**！
+
+### 成立前提（与审阅注记）
+- **完全矩形无额外缩水**：全部 5 类权重矩阵与 LM 输出头均保持一般矩形类型，无任何方阵或标量化限制。评定为 **`MATCHES`**。
+
+### 极简具体例子（`muon_ls_swiglu_d28_witness`）
+- **标签平滑球外 `Muon` 输出头（`V = 4, d = 2, α = 1/4, c = 2, λ_lm = 1/2, R₀ = 4, η = 1/2, ε_h = 1/4, t = 2`）**：**`|Δ ceLoss_smooth(2)| ≤ 1 + e^{-1/2}`**、**`|Δ klDiv_smooth(2)| ≤ 1 + e^{-1/2}`**、**`ceLoss_smooth_sc(2) ≤ log 4 + 4`**！
+- **2 头 4 层真实矩形 `Concat-MHA + SwiGLU` 全员球外初始化（`d = 2, d_v = 2, d_ff = 3, R_o = 2, R_v = 2√2, R_g = R_u = 2, R_d = 4, η_* = 1/2, t = 2`）**：`‖h_4(2, i)‖ ≤ ‖h₀ i‖ + B₁ √2 B_v + B_d B₁²` 且篡改未来 Token `2` 到 `(999, 999)` 后 Token `0` 逐比特不变！
+- **发散 logit 轨迹（`T = 3, c = 1, i = 2, z_2(t) = t + 100`）**：全时满足 **`causalSmax ≤ e² / (e² + 2) < 1`** 且其余权重之和 **`≥ 2 / (e² + 2)`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D28MuonLSKLExpAndSwiGLURate.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_ls_kl_exp_stability`、`muon_concat_mha_swiglu_exp_entry_bound`、`causal_softcap_uniform_anti_collapse`、`muon_ls_swiglu_d28_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（第 146 个 Lean 文件！零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
