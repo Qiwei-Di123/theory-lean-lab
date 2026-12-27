@@ -1266,7 +1266,7 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
       · have hle : (k : ℝ) * Real.pi / 5 ≤ Real.pi := by
           have : (k : ℝ) ≤ 5 := by exact_mod_cast h5
           nlinarith
-        exact (Real.strictAntiOn_cos ⟨le_rfl, hpi.le⟩ ⟨hk_pos.le, hle⟩ hk_pos).ne
+        rw [← Real.cos_zero]; exact (Real.strictAntiOn_cos ⟨le_rfl, hpi.le⟩ ⟨hk_pos.le, hle⟩ hk_pos).ne
       · have hk' : (10 - k : ℕ) ≤ 5 := by omega
         have hk'_pos : (0 : ℝ) < ((10 - k : ℕ) : ℝ) * Real.pi / 5 := by
           have : (0 : ℝ) < ((10 - k : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < 10 - k)
@@ -1282,7 +1282,7 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
                 rw [hk_cast]; ring]
           exact Real.cos_two_pi_sub _
         rw [heq]
-        exact (Real.strictAntiOn_cos ⟨le_rfl, hpi.le⟩ ⟨hk'_pos.le, hk'_le⟩ hk'_pos).ne
+        rw [← Real.cos_zero]; exact (Real.strictAntiOn_cos ⟨le_rfl, hpi.le⟩ ⟨hk'_pos.le, hk'_le⟩ hk'_pos).ne
 
 /-! ### Part 5: Non-Convex Quartic Double-Well Strict Saddle Bonus -/
 
