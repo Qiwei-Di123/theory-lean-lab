@@ -94,7 +94,7 @@ def rdpDiv {Ω : Type*} [Fintype Ω] (α : ℝ) (P Q : Ω → ℝ) : ℝ :=
 /-- **Theorem 1 (`M-11`)**: Exact Laplace `ε`-DP and finite-`α` strict RDP bound, exact `d`-D
 Gaussian completed-square Rényi divergence `α ‖μ₁ - μ₂‖₂² / (2 σ²)` with `k²` group scaling,
 randomized `(ε, δ)`-DP post-processing invariance, and `k`-group pure `ε`-DP scaling. -/
-theorem laplace_gaussian_rdp_mechanisms.{u} :
+theorem laplace_gaussian_rdp_mechanisms :
     -- (1) Exact Laplace ε-DP (two-sided)
     (∀ (Δ₁ ε : ℝ) (_hΔ : 0 < Δ₁) (_hε : 0 < ε) (x x' z : ℝ),
       |x - x'| ≤ Δ₁ →
@@ -370,7 +370,7 @@ private lemma rdpMoment_ge_one {Ω : Type*} [Fintype Ω] {α : ℝ} (hα : 1 < �
 /-- **Theorem 2 (`M-11`)**: Exact adaptive sequential RDP composition & `T`-step Gaussian budget,
 full finite-alphabet Mironov (2017) RDP → `(ε, δ)`-DP conversion, exact optimal order `α*` tuning,
 and exact DP-SGD privacy–utility trade-off bridging `O45`! -/
-theorem rdp_composition_conversion_and_dpsgd_utility.{u} :
+theorem rdp_composition_conversion_and_dpsgd_utility :
     -- (1) Exact product-measure additivity & adaptive sequential RDP composition
     (∀ {Ω₁ Ω₂ : Type u} [Fintype Ω₁] [Fintype Ω₂]
       (α : ℝ) (_hα : 1 < α)
@@ -613,7 +613,7 @@ theorem rdp_composition_conversion_and_dpsgd_utility.{u} :
 Dwork et al. (2015) `(ε, δ)`-DP → on-average generalization for `[0, 1]`-bounded losses, and
 Hardt–Recht–Singer (2016) smooth convex & strongly-convex GD uniform stability in any real inner
 product space `E`. -/
-theorem algorithmic_stability_and_dp_generalization.{u} :
+theorem algorithmic_stability_and_dp_generalization :
     -- (1) Exact Bousquet–Elisseeff ghost-sample identity & uniform stability bound
     (∀ {Z : Type u} [Fintype Z] (n : ℕ) (_hn : 1 ≤ n)
       (p : Z → ℝ) (_hp_nn : ∀ z, 0 ≤ p z) (_hp_sum : ∑ z : Z, p z = 1)
