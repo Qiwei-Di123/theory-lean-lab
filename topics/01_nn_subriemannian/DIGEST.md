@@ -5712,3 +5712,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1695` 条声明（`53265` 常量）及 `M40` 全部 **18/18** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（抓出并修正 MP 缺 `γ` 与符号错误、区分半圆律双符号约定，并诚实标注尚未涵盖 `NC(n)` 一般累积量格与 Wishart 弱收敛；**第 191 个 Lean 文件，下一步轮换至 `A40` [`A-7`]！**）。
 ---
+
+
+## 2026-12-27 · A40 验真卡片：【Level-2 深化 `A-7` · **第 192 个 Lean 文件！**】精确 Tweedie 公式（1D 与任意 `d` 维）、Hyvärinen 分数匹配分部积分等价（纠偏原符号！）、概率流 ODE 连续性 PDE 与 VP-SDE Fokker–Planck / Flow-Matching 重参数化
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开主定理，0 `sorry`、0 错误、0 警告、0 info、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52112291144` / `commit 8f78c0b`，`3321/3321` jobs，`A40` 编译仅 **`9.5s`**，`check_integrity.py` **192** 文件通过，全部 `1699` 条声明（`53296` 常量）核验干净，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A40ScoreMatchingTweedieAndPFODE.lean`
+
+### 一句话白话
+**把扩散模型 / 分数生成模型（Score-Based Diffusion & Flow Matching）最核心的四块微积分与 PDE 底座全部严格钉死：**
+1. **精确 Tweedie 公式与速度–分数桥接（`tweedie_formula_and_score_velocity_bridge`）**：对任意有限高斯混合分布 `p_t(x) = ∑ w_k 𝒩(x | α μ_k, σ²)`（1D 及**任意 `d` 维** `Fin d → ℝ` 逐坐标），严格证明 `∂_x log p_t(x) = gmmScore`、**`𝔼[x₀ | x_t = x] = (x + σ² ∇ log p_t(x)) / α`**，以及 1D 概率流速度与分数的精确桥接公式 **`v_t(x) = (α'/α) x - σ (σ' - (α'/α) σ) ∇ log p_t(x)`**。
+2. **ESM / DSM / Hyvärinen ISM 三等价与唯一极小解（`esm_dsm_ism_equivalence`）**：逐点证明 **`dsmIntegrand(s) = p(x)(s - score)² + gmmCondScoreVar(x)`**（`gmmCondScoreVar ≥ 0` 与 `s` 无关，等号成立当且仅当 **`s = gmmScore`**）；同时对任意正 `C¹` 密度 `p` 和候选分数 `s`，在任意区间 `[a, b]` 上用微积分基本定理严格证得 **Hyvärinen 分部积分恒等式** `∫_a^b p (s - score)² = ∫_a^b p (s² + 2 s') + ∫_a^b p score² - 2 (p(b) s(b) - p(a) s(a))`，以及当边界 `p(±R) s(±R) → 0` 时边界项精确归零！
+3. **概率流 ODE 连续性 PDE、VP-SDE Fokker–Planck 与 SNR 时间映射（`pfode_continuity_and_vp_fokker_planck_pde`）**：对任意可微噪声调度 `(α(t), σ(t))`（仅需 `σ(t) > 0`，连 `α(t) ≠ 0` 都不需要！），逐点严格验证 **`∂_t p_t + ∂_x (v_t p_t) = 0`**；对常系数 `β > 0` 的 **VP-SDE**（`α = exp(-½ β t), σ = √(1 - exp(-β t))`），严格证得 `α² + σ² = 1`、`v_t = -½ β (x + gmmScore)` 与精确 **Fokker–Planck PDE `∂_t p_t = ∂_x(½ β x p_t) + ½ β ∂_xx p_t`**；并给出保持信噪比的时间重参数化 **`u(t) = α / (α + σ) ∈ (0, 1)`** 满足 **`u / (1 - u) = α / σ`**。
+
+### 成立前提（与被 Lean 抓出的纠错 / 透明边界）
+- **抓出的符号方向差（评 `MINOR_DIFF`）**：`CONJECTURES.md` 原文写 `J_ESM = J_DSM + C`，实际上去噪方差 `C = gmmCondScoreVar ≥ 0` 加在 DSM 一侧，精确公式是 **`J_DSM = J_ESM + C`**（即 `J_ESM = J_DSM - C`）。
+- **诚实范围边界**：任意 `d` 维 Tweedie 在去归一化核 `gmmKerD` 上逐坐标证明（归一化常数在对数求导和后验均值中精确抵消）；速度–分数桥接、Hyvärinen 分部积分与 PF-ODE / VP-FP PDE 为 1D；Hyvärinen 在有限区间 `[a, b]` 上证并附带 `R → ∞` 边界项趋零（非直接反常积分 `∫_{-∞}^∞`）；VP-SDE 取常系数 `β > 0` 而非时变 `β(t)`；另注 Lean 文件第 534 行注释口误写“条件分数方差 `1`”，定理本体精确锁定的是**密度加权项** `gmmCondScoreVar = gmmPdf`（除以 `p(0)` 才是 `1`）。原第 4 条交叉/单调 1D OT 见证已在 `A36` 证毕，本文件改用 `snrFlowTime 3 1 = 3/4` 见证。
+
+### 极简具体例子（`score_tweedie_pfode_a40_witness`）
+- **对称双峰混合（`w = (1/2, 1/2), μ = (-1, 1)`）**：对任意 `α ≠ 0, σ > 0, x ∈ ℝ`，精确得到 Tweedie 后验均值 **`tanh(α x / σ²)`** 与分数 **`(-x + α tanh(α x / σ²)) / σ²`**。
+- **原点与重参数化**：当 `α = 1, σ = 1, x = 0` 时分数 `= 0`、后验均值 `= 0`、密度加权方差项 `= p(0)`（归一化条件方差 `= 1`）；当 `α = 3, σ = 1` 时 **`snrFlowTime 3 1 = 3/4`**，信噪比 `u / (1 - u) = 3 = α / σ`。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A40ScoreMatchingTweedieAndPFODE.lean` **4 条公开主定理**，0 `sorry`、0 错误、0 警告、0 info、0 自定义公理）：
+  - `tweedie_formula_and_score_velocity_bridge`、`esm_dsm_ism_equivalence`、`pfode_continuity_and_vp_fokker_planck_pde`、`score_tweedie_pfode_a40_witness`。
+- **Kernel 公理核查**：CI 全库 `1699` 条声明（`53296` 常量）及 `A40` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（纠偏 `J_DSM = J_ESM + C` 符号方向、诚实披露 1D/常 `β`/有限区间 `[a, b]` 与 line 534 注释用词细节；**第 192 个 Lean 文件，下一步轮换至 `D40` [`D-9` 博弈与多智能体]！**）。
+---
+

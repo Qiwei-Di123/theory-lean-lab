@@ -20,14 +20,95 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3d2e0c8`, committed `2026-12-27 12:38:10 +0000`)
-- **Generated**: `2026-12-27 12:42 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 191 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `191` Lean files (`124,354` lines), **`1272`** public `theorem` declarations, **`422`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=40 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8f78c0b`, committed `2026-12-27 13:00:35 +0000`)
+- **Generated**: `2026-12-27 13:04 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 192 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `192` Lean files (`124,969` lines), **`1276`** public `theorem` declarations, **`422`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=40 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A40` — A40 (`A-7` | Level-2 Deepening toward `SOLID`: Generative Models & Continuous-Time Flows): — Exact Tweedie Formula, Hyvärinen Score-Matching Equivalence, Probability-Flow ODE Conti
+*File*: `TheoryLab/NNSubRiemannian/A40ScoreMatchingTweedieAndPFODE.lean` (615 lines | 4 theorems, 0 lemmas, 14 defs)
+
+**Definitions**: `gauss1d`, `gmmPdf`, `gmmScore`, `gmmPostMean`, `gmmVel`, `dsmIntegrand`, `gmmCondScoreVar`, `gaussKerD`, `gmmKerD`, `gmmScoreD`, `gmmPostMeanD`, `vpAlpha`, `vpSigma`, `snrFlowTime`
+
+```lean
+theorem tweedie_formula_and_score_velocity_bridge :
+    (∀ {K : ℕ} (w μ : Fin K → ℝ) (α α' σ σ' x : ℝ),
+      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k → α ≠ 0 → 0 < σ →
+      HasDerivAt (fun y => Real.log (gmmPdf w μ α σ y)) (gmmScore w μ α σ x) x ∧
+      gmmPostMean w μ α σ x = (x + σ ^ 2 * gmmScore w μ α σ x) / α ∧
+      gmmVel w μ α α' σ σ' x = (α' / α) * x - σ * (σ' - (α' / α) * σ) * gmmScore w μ α σ x) ∧
+    (∀ {K d : ℕ} (w : Fin K → ℝ) (μ : Fin K → Fin d → ℝ) (α σ : ℝ) (x : Fin d → ℝ) (i : Fin d),
+      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k → α ≠ 0 → 0 < σ →
+      HasDerivAt (fun t => Real.log (gmmKerD w μ α σ (Function.update x i t)))
+        (gmmScoreD w μ α σ x i) (x i) ∧
+      gmmPostMeanD w μ α σ x i = (x i + σ ^ 2 * gmmScoreD w μ α σ x i) / α)
+
+theorem esm_dsm_ism_equivalence :
+    (∀ {K : ℕ} (w μ : Fin K → ℝ) (α σ x sVal : ℝ),
+      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k → 0 < σ →
+      dsmIntegrand w μ α σ x sVal =
+        gmmPdf w μ α σ x * (sVal - gmmScore w μ α σ x) ^ 2 + gmmCondScoreVar w μ α σ x ∧
+      0 ≤ gmmCondScoreVar w μ α σ x ∧
+      gmmCondScoreVar w μ α σ x ≤ dsmIntegrand w μ α σ x sVal ∧
+      (dsmIntegrand w μ α σ x sVal = gmmCondScoreVar w μ α σ x ↔ sVal = gmmScore w μ α σ x)) ∧
+    (∀ (p score s s' : ℝ → ℝ) (a b : ℝ),
+      (∀ x, HasDerivAt p (p x * score x) x) →
+      (∀ x, HasDerivAt s (s' x) x) →
+      Continuous p → Continuous score → Continuous s → Continuous s' →
+      (∫ x in a..b, p x * (s x - score x) ^ 2) =
+        (∫ x in a..b, p x * (s x ^ 2 + 2 * s' x)) +
+        (∫ x in a..b, p x * score x ^ 2) - 2 * (p b * s b - p a * s a)) ∧
+    (∀ (p s : ℝ → ℝ),
+      Tendsto (fun R : ℝ => p R * s R) atTop (nhds 0) →
+      Tendsto (fun R : ℝ => p (-R) * s (-R)) atTop (nhds 0) →
+      Tendsto (fun R : ℝ => 2 * (p R * s R - p (-R) * s (-R))) atTop (nhds 0))
+
+theorem pfode_continuity_and_vp_fokker_planck_pde :
+    (∀ {K : ℕ} (w μ : Fin K → ℝ) (α σ : ℝ → ℝ) (α' σ' t x : ℝ),
+      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k →
+      HasDerivAt α α' t → HasDerivAt σ σ' t → 0 < σ t →
+      ∃ pt dxvp : ℝ,
+        HasDerivAt (fun τ => gmmPdf w μ (α τ) (σ τ) x) pt t ∧
+        HasDerivAt (fun y => gmmVel w μ (α t) α' (σ t) σ' y * gmmPdf w μ (α t) (σ t) y) dxvp x ∧
+        pt + dxvp = 0) ∧
+    (∀ {K : ℕ} (w μ : Fin K → ℝ) (β t x : ℝ),
+      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k → 0 < β → 0 < t →
+      let α := vpAlpha β t
+      let σ := vpSigma β t
+      let α' := -(1 / 2) * β * α
+      let σ' := (1 / 2) * β * α ^ 2 / σ
+      HasDerivAt (vpAlpha β) α' t ∧
+      HasDerivAt (vpSigma β) σ' t ∧
+      α ^ 2 + σ ^ 2 = 1 ∧
+      σ * (σ' - (α' / α) * σ) = (1 / 2) * β ∧
+      gmmVel w μ α α' σ σ' x = -(1 / 2) * β * (x + gmmScore w μ α σ x) ∧
+      ∃ pt ddrift ddiff : ℝ,
+        HasDerivAt (fun τ => gmmPdf w μ (vpAlpha β τ) (vpSigma β τ) x) pt t ∧
+        HasDerivAt (fun y => (1 / 2) * β * y * gmmPdf w μ α σ y) ddrift x ∧
+        HasDerivAt (fun y => ∑ k : Fin K, w k * (-((y - α * μ k) / σ ^ 2) * gauss1d (α * μ k) σ y))
+          ddiff x ∧
+        pt = ddrift + (1 / 2) * β * ddiff) ∧
+    (∀ (α σ : ℝ), 0 < α → 0 < σ →
+      0 < snrFlowTime α σ ∧ snrFlowTime α σ < 1 ∧
+      snrFlowTime α σ / (1 - snrFlowTime α σ) = α / σ)
+
+theorem score_tweedie_pfode_a40_witness :
+    (∀ α σ x : ℝ, α ≠ 0 → 0 < σ →
+      let w : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+      let μ : Fin 2 → ℝ := ![-1, 1]
+      gmmPostMean w μ α σ x = Real.tanh (α * x / σ ^ 2) ∧
+      gmmScore w μ α σ x = (-x + α * Real.tanh (α * x / σ ^ 2)) / σ ^ 2) ∧
+    (gmmScore ![1 / 2, 1 / 2] ![-1, 1] 1 1 0 = 0 ∧
+      gmmPostMean ![1 / 2, 1 / 2] ![-1, 1] 1 1 0 = 0 ∧
+      gmmCondScoreVar ![1 / 2, 1 / 2] ![-1, 1] 1 1 0 =
+        gmmPdf ![1 / 2, 1 / 2] ![-1, 1] 1 1 0) ∧
+    (snrFlowTime 3 1 = 3 / 4 ∧ snrFlowTime 3 1 / (1 - snrFlowTime 3 1) = 3)
+
+```
 
 ### `M40` — M40 (`M-6` | Level-2 Deepening toward `SOLID`: Random Matrix Theory & Free Probability Macro-Laws): — Wigner Semicircle / Catalan & Free Additive Convolution, Marchenko–Pastur / Na
 *File*: `TheoryLab/NNSubRiemannian/M40FreeProbNarayanaWeylDK.lean` (2856 lines | 11 theorems, 7 lemmas, 18 defs)
@@ -645,114 +726,5 @@ theorem test_time_scaling_m39_witness :
        ∀ T : ℕ, klDiv ((markovStep K)^[T] p) ((markovStep K)^[T] q) ≤ (1 / 2) ^ T * klDiv p q) ∧
     (∀ μ v : ℝ, 0 < v →
       gaussKL (Real.sqrt (3 / 4) * μ) ((3 / 4) * v + 1 / 4) ≤ (3 / 4) * gaussKL μ v)
-
-```
-
-### `D38` — D38 (`D-6` | Level-2 Frontier: True Multi-Step Nonlinear Feature Learning & Circuit Formation): — 2-Layer Quadratic XOR Phase-Transition ODE, `k`-Sparse Parity Orthonormality, — 4-
-*File*: `TheoryLab/NNSubRiemannian/D38NonlinearCircuitsXORParityAndFourier.lean` (829 lines | 5 theorems, 0 lemmas, 14 defs)
-
-**Definitions**: `quadNet`, `quadBias`, `quadXorCoeff`, `xorPopLoss`, `symXorA`, `symXorU`, `symXorV`, `bitSign`, `parityChar`, `symmDiffSet`, `flipBitEquiv`, `relu`, `reluXor`, `fourierQuadModAdd`
-
-```lean
-theorem quadratic_xor_loss_noether_and_escape :
-    (∀ {m : ℕ} (a u v : Fin m → ℝ),
-      xorPopLoss (quadNet a u v) =
-        (1 / 2 : ℝ) * (quadBias a u v ^ 2 + (quadXorCoeff a u v - 1) ^ 2)) ∧
-    (∀ {m : ℕ} (a u v : Fin m → ℝ) (j : Fin m),
-      let c0 := quadBias a u v
-      let c2 := quadXorCoeff a u v
-      HasDerivAt (fun s => xorPopLoss (quadNet (Function.update a j s) u v))
-        (c0 * ((u j) ^ 2 + (v j) ^ 2) + 2 * (c2 - 1) * u j * v j) (a j) ∧
-      HasDerivAt (fun s => xorPopLoss (quadNet a (Function.update u j s) v))
-        (2 * a j * (c0 * u j + (c2 - 1) * v j)) (u j) ∧
-      HasDerivAt (fun s => xorPopLoss (quadNet a u (Function.update v j s)))
-        (2 * a j * (c0 * v j + (c2 - 1) * u j)) (v j)) ∧
-    (∀ {m : ℕ} (a u v : ℝ → Fin m → ℝ) (j : Fin m),
-      (∀ t,
-        let c0 := quadBias (a t) (u t) (v t)
-        let c2 := quadXorCoeff (a t) (u t) (v t)
-        HasDerivAt (fun s => a s j) (-(c0 * ((u t j) ^ 2 + (v t j) ^ 2) + 2 * (c2 - 1) * u t j * v t j)) t ∧
-        HasDerivAt (fun s => u s j) (-(2 * a t j * (c0 * u t j + (c2 - 1) * v t j))) t ∧
-        HasDerivAt (fun s => v s j) (-(2 * a t j * (c0 * v t j + (c2 - 1) * u t j))) t) →
-      (∀ t, 2 * (a t j) ^ 2 - ((u t j) ^ 2 + (v t j) ^ 2) =
-        2 * (a 0 j) ^ 2 - ((u 0 j) ^ 2 + (v 0 j) ^ 2)) ∧
-      ((∀ t, quadBias (a t) (u t) (v t) = 0) →
-        ∀ t, (u t j) ^ 2 - (v t j) ^ 2 = (u 0 j) ^ 2 - (v 0 j) ^ 2)) ∧
-    (∀ α r : ℝ,
-      let a := symXorA α
-      let u := symXorU r
-      let v := symXorV r
-      let g := 4 * α * r ^ 2 - 1
-      quadBias a u v = 0 ∧
-      quadXorCoeff a u v = 4 * α * r ^ 2 ∧
-      xorPopLoss (quadNet a u v) = (1 / 2 : ℝ) * g ^ 2 ∧
-      let ga : Fin 2 → ℝ := fun j =>
-        quadBias a u v * ((u j) ^ 2 + (v j) ^ 2) + 2 * (quadXorCoeff a u v - 1) * u j * v j
-      let gu : Fin 2 → ℝ := fun j =>
-        2 * a j * (quadBias a u v * u j + (quadXorCoeff a u v - 1) * v j)
-      let gv : Fin 2 → ℝ := fun j =>
-        2 * a j * (quadBias a u v * v j + (quadXorCoeff a u v - 1) * u j)
-      ga 1 = -ga 0 ∧ gu 0 = gv 0 ∧ gu 1 = gu 0 ∧ gv 1 = -gu 0) ∧
-    (∀ (r : ℝ → ℝ) (r0 T : ℝ),
-      0 < r0 → r0 ≤ 1 / 2 → 0 ≤ T → r 0 = r0 → r T = 1 / 2 →
-      (∀ t ∈ Set.Icc 0 T, 0 < r t ∧ r t ≤ 1 / 2 ∧
-        HasDerivAt r (2 * (r t) ^ 2 * (1 - 4 * (r t) ^ 3)) t) →
-      1 / (2 * r0) - 1 ≤ T ∧ T ≤ 1 / r0 - 2) ∧
-    (∀ (s : ℝ → ℝ) (r0 T : ℝ),
-      0 < r0 → r0 ≤ 1 / 2 → 0 ≤ T → s 0 = r0 → s T = 1 / 2 →
-      (∀ t ∈ Set.Icc 0 T, 0 < s t ∧ s t ≤ 1 / 2 ∧
-        HasDerivAt s (2 * s t * (1 - s t)) t) →
-      (1 / 2 : ℝ) * Real.log (1 / (2 * r0)) ≤ T ∧ T ≤ Real.log (1 / (2 * r0))) ∧
-    (∀ (r : ℝ → ℝ) (T t : ℝ),
-      T ≤ t → 4 * (r T) ^ 3 = 1 / 2 →
-      (∀ τ ∈ Set.Icc T t, 1 / 2 ≤ r τ ∧ 4 * (r τ) ^ 3 ≤ 1 ∧
-        HasDerivAt r (2 * (r τ) ^ 2 * (1 - 4 * (r τ) ^ 3)) τ) →
-      1 - 4 * (r t) ^ 3 ≤ (1 / 2 : ℝ) * Real.exp (-(3 / 2 : ℝ) * (t - T)))
-
-theorem k_sparse_parity_orthonormality_and_blindness {d : ℕ} :
-    (∀ (S T : Finset (Fin d)) (x : Fin d → Bool),
-      parityChar S x * parityChar T x = parityChar (symmDiffSet S T) x) ∧
-    (∀ S T : Finset (Fin d),
-      ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, parityChar S x * parityChar T x =
-        if S = T then 1 else 0) ∧
-    (∀ (S : Finset (Fin d)) (F : Finset (Finset (Fin d))) (c : Finset (Fin d) → ℝ),
-      S ∉ F →
-      let g := fun x => ∑ T ∈ F, c T * parityChar T x
-      ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, (g x - parityChar S x) ^ 2 =
-        ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, (g x) ^ 2 + 1 ∧
-      1 ≤ ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, (g x - parityChar S x) ^ 2) ∧
-    (∀ k : ℕ, (Finset.powersetCard k (Finset.univ : Finset (Fin d))).card = Nat.choose d k)
-
-theorem relu_xor_four_neuron_exact_circuit :
-    (∀ x₁ x₂ : ℝ, (x₁ = 1 ∨ x₁ = -1) → (x₂ = 1 ∨ x₂ = -1) → reluXor x₁ x₂ = x₁ * x₂) ∧
-    (∀ w₀ w₁ w₂ : ℝ,
-      xorPopLoss (fun x₁ x₂ => w₀ + w₁ * x₁ + w₂ * x₂) =
-        (1 / 2 : ℝ) * (w₀ ^ 2 + w₁ ^ 2 + w₂ ^ 2 + 1) ∧
-      (1 / 2 : ℝ) ≤ xorPopLoss (fun x₁ x₂ => w₀ + w₁ * x₁ + w₂ * x₂))
-
-theorem zp_modular_addition_fourier_circuit {p : ℕ} (hp : 3 ≤ p) :
-    (∀ a b c : Fin p,
-      ∑ k : Fin p, Real.cos (2 * Real.pi * (k.val : ℝ) * ((a.val : ℝ) + b.val - c.val) / p) =
-        if (a.val + b.val) % p = c.val then (p : ℝ) else 0) ∧
-    (∀ α β : ℝ,
-      ∑ r : Fin 3,
-        (Real.cos (α + 2 * Real.pi * (r.val : ℝ) / 3) +
-         Real.cos (β - 2 * Real.pi * (r.val : ℝ) / 3)) ^ 2 =
-        3 + 3 * Real.cos (α + β)) ∧
-    (∀ a b c : Fin p,
-      fourierQuadModAdd p a b c =
-        (if (a.val + b.val) % p = c.val then (p : ℝ) else 0) - 1) ∧
-    3 * (p - 1) < p * p
-
-theorem nonlinear_circuits_d38_witness :
-    (1 / (2 * (1 / 100 : ℝ)) - 1 = 49 ∧
-     1 / (1 / 100 : ℝ) - 2 = 98 ∧
-     Real.log (1 / (2 * (1 / 100 : ℝ))) < 4) ∧
-    ((∀ w₀ w₁ w₂ : ℝ, (1 / 2 : ℝ) ≤ xorPopLoss (fun x₁ x₂ => w₀ + w₁ * x₁ + w₂ * x₂)) ∧
-     reluXor 1 1 = 1 ∧ reluXor 1 (-1) = -1 ∧ reluXor (-1) 1 = -1 ∧ reluXor (-1) (-1) = 1) ∧
-    (Finset.powersetCard 2 (Finset.univ : Finset (Fin 4))).card = 6 ∧
-    (3 * (5 - 1) = 12 ∧ 12 < 5 * 5 ∧
-     fourierQuadModAdd 5 ⟨2, by omega⟩ ⟨4, by omega⟩ ⟨1, by omega⟩ = 4 ∧
-     fourierQuadModAdd 5 ⟨2, by omega⟩ ⟨4, by omega⟩ ⟨3, by omega⟩ = -1)
 
 ```

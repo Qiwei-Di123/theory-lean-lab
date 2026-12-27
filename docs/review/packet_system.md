@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3d2e0c8`, committed `2026-12-27 12:38:10 +0000`)
-- **Generated**: `2026-12-27 12:42 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 191 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `191` Lean files (`124,354` lines), **`1272`** public `theorem` declarations, **`422`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=40 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8f78c0b`, committed `2026-12-27 13:00:35 +0000`)
+- **Generated**: `2026-12-27 13:04 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 192 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `192` Lean files (`124,969` lines), **`1276`** public `theorem` declarations, **`422`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=40 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -143,7 +143,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | ID | Pillar | Deep Frontier Territory | Status | Suggested Core Questions & Theoretical Targets |
 | :--- | :---: | :--- | :---: | :--- |
 | **`A-6`** | `A` | Expressivity, Circuit Complexity & Formal-Language Separations | 🟡 PROTOTYPE | `A37` — permutation-invariant pooling transposition blindness, arbitrary bounded-logit `[c, c+B]` single-layer softmax self-attention `O(M e^B / T)` sensitivity dilution (sharp `2M/T` at `B=0`), constant-state linear/matrix recurrences for `ℤ₂` parity (exact `2` gap), `ℤ_k` modular counting, & non-Abelian `S₃` word problem (`3×3` matrix SSM, `[s₀₁, s₁₂]` vs `[s₁₂, s₀₁]`). Gap: multi-layer causal positional Transformers, unbounded/hard attention, Dyck/context-free languages, & finite-precision `TC⁰` lower bounds. |
-| **`A-7`** | `A` | Generative Model & Continuous-Time Flow Architectures | 🟡 PROTOTYPE | `A36` — exact CFM Pythagorean unbiasedness & gradient identity, Benamou-Brenier straight-line uniqueness in any complete real inner product space `E`, 1-step Reflow double-deficit contraction, & `L¹` vs `L²` separation. Gap: score-matching / Fokker-Planck SDE equivalence, continuity equation PDE, & non-smooth crossing ODE construction. |
+| **`A-7`** | `A` | Generative Model & Continuous-Time Flow Architectures | 🟡 PROTOTYPE | `A36, A40` — exact CFM Pythagorean unbiasedness & gradient identity, Benamou-Brenier straight-line uniqueness in any complete real inner product space `E`, 1-step Reflow double-deficit contraction, `L¹` vs `L²` separation; AND `A40` exact finite-GMM Tweedie posterior-mean formula (1D & arbitrary-`d` coordinatewise) + 1D velocity–score bridge, pointwise ESM/DSM Pythagorean equivalence (`J_DSM = J_ESM + gmmCondScoreVar`, unique minimizer `gmmScore`), 1D Hyvärinen integration-by-parts on `[a, b]` with `R → ∞` boundary vanishing, exact 1D PF-ODE continuity PDE `∂_t p_t + ∂_x (v_t p_t) = 0` for arbitrary differentiable `(α, σ)`, constant-`β` VP-SDE Fokker–Planck PDE equivalence, `snrFlowTime α σ = α/(α+σ)` reparametrization, & exact `tanh` 2-mode mixture witness. Gap: `d`-D improper `ℝ^d` Hyvärinen divergence & PF-ODE PDE, time-varying `β(t)`, stochastic reverse-SDE discretization KL/W₂ error bounds, & non-smooth crossing ODE construction. |
 | **`A-8`** | `A` | Equivariant, Geometric, Graph & Multimodal Architectures | 🟡 PROTOTYPE | `A38` — exact DeepSets `S_n`-equivariance iff (`W = a I + b 1 1ᵀ`, `n² → 2` parameters, all `n ≥ 2`), finite-group Reynolds averaging projection & composition closure, doubly-stochastic GNN exponential consensus & Dirichlet-energy oversmoothing, 1-WL `C₆` vs `K₃ ⊔ K₃` depth-`L` impossibility vs `tr(A³) = 0` vs `12`, & CLIP normal-cone modality-gap shift invariance. Gap: continuous `SE(3)`/`SO(3)` spherical harmonics, higher-order `k`-WL hierarchy, & nonlinear graph attention dynamics. |
 | **`A-9`** | `A` | Test-Time Compute, Looped / Universal Transformers & Adaptive Depth | 🟡 PROTOTYPE | `A39` — general complete-normed-space DEQ Banach fixed point, geometric convergence & sharp observable residual certificate `‖z-z*‖ ≤ ‖f z - z‖/(1-L)`, exact Neumann telescoping / `L^K/(1-L)` truncation, `HasFDerivAt` implicit differentiation `(1-J) dz* = b` & `O(1)`-memory adjoint fixed point, weight-tied SPD looped linear solver (`ρ* = (κ-1)/(κ+1)`) & 1-layer Chebyshev degree-`2^t` amplification, constant-width-4 ReLU CoT scratchpad exact `d`-bit parity vs affine `L² ≥ 1` (`d ≥ 2`), `WithTop ℝ` Bellman-Ford `t`-hop optimality / pigeonhole `n-1` stabilization / chain impossibility, and ACT early-exit savings & residual stopping guarantee. Gap: IFT existence of `z*(θ)` without assuming curve differentiability, multi-head looped attention dynamics, and stochastic/learned ACT halting policies. |
 | **`O-6`** | `O` | SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics | 🟡 PROTOTYPE | `O39` — exact arbitrary-`n` non-commuting discrete-SGD Lyapunov solution `η Σ̃_{ij}/(λ_i+λ_j-η λ_i λ_j)`, uniqueness, PSD/SPD preservation, geometric convergence, basis-free spectral wrapper, `HasDerivAt` stationary Fokker-Planck PDE `iff`, skew Ao/Onsager probability current & detailed-balance `iff` (`H Σ = Σ H`), isotropic vs Fisher (`Σ = c H`) vs finite-step non-Gibbs equipartition breaking (`(2-η λ_i)/(2-η λ_j)`), and linear scaling rule `η(B)=κ B` breakdown (`B_crit = 2/(κ λ_max)`). Gap: Itô stochastic calculus, non-convex Kramers barrier escape, heavy-tailed/non-Gaussian invariant measures. |
@@ -199,7 +199,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`E24`** (13 thms): E24: Twin Indefinite `Sym(2)` Warped Cone, Universal `-1/3` Anti-Scalar Duality, — `L = 3` Real Matrix Pullbac…
 - **`E25`** (5 thms): E25: All-Depth Balanced Indefinite Matrix Pullback, Infinite-Depth Curvature Convergence — (Outer `1 + sec²(2φ…
 
-### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (39 modules)
+### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (40 modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -239,6 +239,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A37`** (4 thms): A37 (`A-6` | Level-2 Frontier): Permutation-Invariant Attention vs. Recurrent State-Tracking Separation
 - **`A38`** (6 thms): A38 (`A-8` | Level-2 Frontier: Equivariant, Geometric, Graph & Multimodal Architectures): — DeepSets `S_n` Equ…
 - **`A39`** (5 thms): A39 (`A-9` | Level-2 Frontier: Test-Time Compute, Looped / Universal Transformers & Adaptive Depth): — DEQ Fix…
+- **`A40`** (4 thms): A40 (`A-7` | Level-2 Deepening toward `SOLID`: Generative Models & Continuous-Time Flows): — Exact Tweedie For…
 
 ### Pillar 3 (`O`) — Optimizers & Large-Step Stability (40 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
@@ -368,6 +369,85 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `A40` — A40 (`A-7` | Level-2 Deepening toward `SOLID`: Generative Models & Continuous-Time Flows): — Exact Tweedie Formula, Hyvärinen Score-Matching Equivalence, Probability-Flow ODE Conti
+*File*: `TheoryLab/NNSubRiemannian/A40ScoreMatchingTweedieAndPFODE.lean` (615 lines | 4 theorems, 0 lemmas, 14 defs)
+
+```lean
+theorem tweedie_formula_and_score_velocity_bridge :
+    (∀ {K : ℕ} (w μ : Fin K → ℝ) (α α' σ σ' x : ℝ),
+      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k → α ≠ 0 → 0 < σ →
+      HasDerivAt (fun y => Real.log (gmmPdf w μ α σ y)) (gmmScore w μ α σ x) x ∧
+      gmmPostMean w μ α σ x = (x + σ ^ 2 * gmmScore w μ α σ x) / α ∧
+      gmmVel w μ α α' σ σ' x = (α' / α) * x - σ * (σ' - (α' / α) * σ) * gmmScore w μ α σ x) ∧
+    (∀ {K d : ℕ} (w : Fin K → ℝ) (μ : Fin K → Fin d → ℝ) (α σ : ℝ) (x : Fin d → ℝ) (i : Fin d),
+      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k → α ≠ 0 → 0 < σ →
+      HasDerivAt (fun t => Real.log (gmmKerD w μ α σ (Function.update x i t)))
+        (gmmScoreD w μ α σ x i) (x i) ∧
+      gmmPostMeanD w μ α σ x i = (x i + σ ^ 2 * gmmScoreD w μ α σ x i) / α)
+
+theorem esm_dsm_ism_equivalence :
+    (∀ {K : ℕ} (w μ : Fin K → ℝ) (α σ x sVal : ℝ),
+      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k → 0 < σ →
+      dsmIntegrand w μ α σ x sVal =
+        gmmPdf w μ α σ x * (sVal - gmmScore w μ α σ x) ^ 2 + gmmCondScoreVar w μ α σ x ∧
+      0 ≤ gmmCondScoreVar w μ α σ x ∧
+      gmmCondScoreVar w μ α σ x ≤ dsmIntegrand w μ α σ x sVal ∧
+      (dsmIntegrand w μ α σ x sVal = gmmCondScoreVar w μ α σ x ↔ sVal = gmmScore w μ α σ x)) ∧
+    (∀ (p score s s' : ℝ → ℝ) (a b : ℝ),
+      (∀ x, HasDerivAt p (p x * score x) x) →
+      (∀ x, HasDerivAt s (s' x) x) →
+      Continuous p → Continuous score → Continuous s → Continuous s' →
+      (∫ x in a..b, p x * (s x - score x) ^ 2) =
+        (∫ x in a..b, p x * (s x ^ 2 + 2 * s' x)) +
+        (∫ x in a..b, p x * score x ^ 2) - 2 * (p b * s b - p a * s a)) ∧
+    (∀ (p s : ℝ → ℝ),
+      Tendsto (fun R : ℝ => p R * s R) atTop (nhds 0) →
+      Tendsto (fun R : ℝ => p (-R) * s (-R)) atTop (nhds 0) →
+      Tendsto (fun R : ℝ => 2 * (p R * s R - p (-R) * s (-R))) atTop (nhds 0))
+
+theorem pfode_continuity_and_vp_fokker_planck_pde :
+    (∀ {K : ℕ} (w μ : Fin K → ℝ) (α σ : ℝ → ℝ) (α' σ' t x : ℝ),
+      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k →
+      HasDerivAt α α' t → HasDerivAt σ σ' t → 0 < σ t →
+      ∃ pt dxvp : ℝ,
+        HasDerivAt (fun τ => gmmPdf w μ (α τ) (σ τ) x) pt t ∧
+        HasDerivAt (fun y => gmmVel w μ (α t) α' (σ t) σ' y * gmmPdf w μ (α t) (σ t) y) dxvp x ∧
+        pt + dxvp = 0) ∧
+    (∀ {K : ℕ} (w μ : Fin K → ℝ) (β t x : ℝ),
+      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k → 0 < β → 0 < t →
+      let α := vpAlpha β t
+      let σ := vpSigma β t
+      let α' := -(1 / 2) * β * α
+      let σ' := (1 / 2) * β * α ^ 2 / σ
+      HasDerivAt (vpAlpha β) α' t ∧
+      HasDerivAt (vpSigma β) σ' t ∧
+      α ^ 2 + σ ^ 2 = 1 ∧
+      σ * (σ' - (α' / α) * σ) = (1 / 2) * β ∧
+      gmmVel w μ α α' σ σ' x = -(1 / 2) * β * (x + gmmScore w μ α σ x) ∧
+      ∃ pt ddrift ddiff : ℝ,
+        HasDerivAt (fun τ => gmmPdf w μ (vpAlpha β τ) (vpSigma β τ) x) pt t ∧
+        HasDerivAt (fun y => (1 / 2) * β * y * gmmPdf w μ α σ y) ddrift x ∧
+        HasDerivAt (fun y => ∑ k : Fin K, w k * (-((y - α * μ k) / σ ^ 2) * gauss1d (α * μ k) σ y))
+          ddiff x ∧
+        pt = ddrift + (1 / 2) * β * ddiff) ∧
+    (∀ (α σ : ℝ), 0 < α → 0 < σ →
+      0 < snrFlowTime α σ ∧ snrFlowTime α σ < 1 ∧
+      snrFlowTime α σ / (1 - snrFlowTime α σ) = α / σ)
+
+theorem score_tweedie_pfode_a40_witness :
+    (∀ α σ x : ℝ, α ≠ 0 → 0 < σ →
+      let w : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+      let μ : Fin 2 → ℝ := ![-1, 1]
+      gmmPostMean w μ α σ x = Real.tanh (α * x / σ ^ 2) ∧
+      gmmScore w μ α σ x = (-x + α * Real.tanh (α * x / σ ^ 2)) / σ ^ 2) ∧
+    (gmmScore ![1 / 2, 1 / 2] ![-1, 1] 1 1 0 = 0 ∧
+      gmmPostMean ![1 / 2, 1 / 2] ![-1, 1] 1 1 0 = 0 ∧
+      gmmCondScoreVar ![1 / 2, 1 / 2] ![-1, 1] 1 1 0 =
+        gmmPdf ![1 / 2, 1 / 2] ![-1, 1] 1 1 0) ∧
+    (snrFlowTime 3 1 = 3 / 4 ∧ snrFlowTime 3 1 / (1 - snrFlowTime 3 1) = 3)
+
+```
 
 ### `M40` — M40 (`M-6` | Level-2 Deepening toward `SOLID`: Random Matrix Theory & Free Probability Macro-Laws): — Wigner Semicircle / Catalan & Free Additive Convolution, Marchenko–Pastur / Na
 *File*: `TheoryLab/NNSubRiemannian/M40FreeProbNarayanaWeylDK.lean` (2856 lines | 11 theorems, 7 lemmas, 18 defs)
@@ -502,131 +582,5 @@ theorem free_prob_narayana_weyl_dk_m40_witness :
      OpNormLe E (1 / Real.sqrt 2) ∧
      A * uperp = 0 ∧ (A + E) * vhat = vhat ∧
      |(uperpᵀ * vhat) 0 0| = 1 / Real.sqrt 2)
-
-```
-
-### `D39` — D39 (`D-7` | Level-2 Frontier: Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts): — Spurious-Shortcut ERM vs. Group-DRO Minimax Optimality, Covariate/Label-
-*File*: `TheoryLab/NNSubRiemannian/D39DistributionShiftDROAndCalibration.lean` (762 lines | 5 theorems, 0 lemmas, 7 defs)
-
-```lean
-theorem spurious_shortcut_erm_vs_invariant (mc ms vc vs ρ : ℝ)
-    (hmc : 0 < mc) (hms : 0 < ms) (hvc : 0 ≤ vc) (hvs : 0 < vs) (hρ : |ρ| < 1) :
-    let det : ℝ := spurDet mc ms vc vs ρ
-    let wcERM : ℝ := mc * (ms ^ 2 * (1 - ρ ^ 2) + vs) / det
-    let wsERM : ℝ := ρ * ms * vc / det
-    let wcInv : ℝ := mc / (mc ^ 2 + vc)
-    0 < det ∧
-    (∀ wc ws : ℝ, trainRisk mc ms vc vs ρ wcERM wsERM ≤ trainRisk mc ms vc vs ρ wc ws ∧
-      (trainRisk mc ms vc vs ρ wcERM wsERM = trainRisk mc ms vc vs ρ wc ws ↔
-        wc = wcERM ∧ ws = wsERM)) ∧
-    (wsERM = 0 ↔ ρ = 0 ∨ vc = 0) ∧
-    (0 < ρ → 0 < vc → 0 < wsERM) ∧
-    (0 < wcERM ∧ |wsERM / wcERM| = |ρ| * (ms / mc) * vc / (ms ^ 2 * (1 - ρ ^ 2) + vs)) ∧
-    (HasDerivAt (fun t : ℝ => trainRisk mc ms vc vs ρ t 0) (-mc) 0 ∧
-     HasDerivAt (fun t : ℝ => trainRisk mc ms vc vs ρ 0 t) (-(ρ * ms)) 0 ∧
-     (|-(ρ * ms)| > |-mc| ↔ |ρ| * ms > mc)) ∧
-    (∀ wc ws : ℝ, grpRisk mc ms vc vs (-1) wc ws - grpRisk mc ms vc vs 1 wc ws =
-      2 * ws * ms * (1 - wc * mc)) ∧
-    (1 - wcERM * mc = vc * (ms ^ 2 + vs) / det) ∧
-    (0 < ρ → 0 < vc → grpRisk mc ms vc vs 1 wcERM wsERM < grpRisk mc ms vc vs (-1) wcERM wsERM) ∧
-    (grpRisk mc ms vc vs 1 wcInv 0 = vc / (2 * (mc ^ 2 + vc)) ∧
-     grpRisk mc ms vc vs (-1) wcInv 0 = vc / (2 * (mc ^ 2 + vc))) ∧
-    (∀ wc ws : ℝ,
-      grpRisk mc ms vc vs 1 wcInv 0 ≤
-        max (grpRisk mc ms vc vs 1 wc ws) (grpRisk mc ms vc vs (-1) wc ws) ∧
-      (grpRisk mc ms vc vs 1 wcInv 0 =
-        max (grpRisk mc ms vc vs 1 wc ws) (grpRisk mc ms vc vs (-1) wc ws) ↔
-          wc = wcInv ∧ ws = 0)) ∧
-    (ρ ≠ 0 → 0 < vc →
-      max (grpRisk mc ms vc vs 1 wcInv 0) (grpRisk mc ms vc vs (-1) wcInv 0) <
-        max (grpRisk mc ms vc vs 1 wcERM wsERM) (grpRisk mc ms vc vs (-1) wcERM wsERM))
-
-theorem group_dro_simplex_duality_and_worst_group {G : ℕ} (r : Fin (G + 1) → ℝ)
-    (τ : ℝ) (hτ : 0 < τ) :
-    let rMax : ℝ := Finset.univ.sup' Finset.univ_nonempty r
-    let Z : ℝ := ∑ g : Fin (G + 1), Real.exp (r g / τ)
-    let qτ : Fin (G + 1) → ℝ := fun g => Real.exp (r g / τ) / Z
-    (∀ q : Fin (G + 1) → ℝ, (∀ g, 0 ≤ q g) → ∑ g, q g = 1 →
-      ∑ g, q g * r g ≤ rMax) ∧
-    (∃ q : Fin (G + 1) → ℝ, (∀ g, 0 ≤ q g) ∧ ∑ g, q g = 1 ∧
-      ∑ g, q g * r g = rMax) ∧
-    (∀ g, 0 < qτ g) ∧
-    (∑ g, qτ g = 1) ∧
-    (∀ q : Fin (G + 1) → ℝ, (∀ g, 0 ≤ q g) → ∑ g, q g = 1 →
-      softDROObj r τ q = τ * Real.log (Z / ((G + 1 : ℕ) : ℝ)) - τ * klFin q qτ ∧
-      softDROObj r τ q ≤ softDROObj r τ qτ ∧
-      (softDROObj r τ q = softDROObj r τ qτ ↔ q = qτ)) ∧
-    (rMax - τ * Real.log ((G + 1 : ℕ) : ℝ) ≤ τ * Real.log (Z / ((G + 1 : ℕ) : ℝ)) ∧
-     τ * Real.log (Z / ((G + 1 : ℕ) : ℝ)) ≤ rMax)
-
-theorem covariate_vs_label_shift_invariance_and_bbse
-    {X Y : Type*} [Fintype X] [Fintype Y]
-    (p q : X → ℝ) (hp : ∀ x, 0 < p x) (hq : ∀ x, 0 ≤ q x)
-    (cond : X → Y → ℝ) (loss : ℝ → Y → ℝ)
-    : (∀ f : X → ℝ,
-        ∑ x : X, p x * ((q x / p x) * ∑ y : Y, cond x y * loss (f x) y) =
-          ∑ x : X, q x * ∑ y : Y, cond x y * loss (f x) y) ∧
-      (∀ fStar f : X → ℝ,
-        (∀ x a, ∑ y : Y, cond x y * loss (fStar x) y ≤ ∑ y : Y, cond x y * loss a y) →
-        (∑ x : X, p x * ∑ y : Y, cond x y * loss (fStar x) y ≤
-          ∑ x : X, p x * ∑ y : Y, cond x y * loss (f x) y) ∧
-        (∑ x : X, q x * ∑ y : Y, cond x y * loss (fStar x) y ≤
-          ∑ x : X, q x * ∑ y : Y, cond x y * loss (f x) y)) ∧
-      (∀ lik1 lik0 πp πq : ℝ, 0 < lik1 → 0 < lik0 → 0 < πp → πp < 1 → 0 < πq → πq < 1 →
-        let post := fun π : ℝ => π * lik1 / (π * lik1 + (1 - π) * lik0)
-        Real.log (post πq / (1 - post πq)) =
-          Real.log (post πp / (1 - post πp)) +
-          Real.log ((πq * (1 - πp)) / ((1 - πq) * πp))) ∧
-      (∀ {k : ℕ} (C Cinv : Matrix (Fin k) (Fin k) ℝ) (πq : Fin k → ℝ),
-        Cinv * C = 1 → Cinv.mulVec (C.mulVec πq) = πq)
-
-theorem proper_scoring_calibration_brier_and_logloss
-    : (∀ η p : ℝ,
-        (η * (p - 1) ^ 2 + (1 - η) * p ^ 2) - (η * (η - 1) ^ 2 + (1 - η) * η ^ 2) =
-          (p - η) ^ 2 ∧
-        0 ≤ (p - η) ^ 2 ∧ ((p - η) ^ 2 = 0 ↔ p = η)) ∧
-      (∀ η p : ℝ, 0 ≤ η → η ≤ 1 → 0 < p → p < 1 →
-        let reg := (-η * Real.log p - (1 - η) * Real.log (1 - p)) -
-                   (-η * Real.log η - (1 - η) * Real.log (1 - η))
-        reg = klFin ![η, 1 - η] ![p, 1 - p] ∧ 0 ≤ reg ∧ (reg = 0 ↔ p = η)) ∧
-      (∀ {Ω : Type*} [Fintype Ω] {K : ℕ}
-        (w : Ω → ℝ) (hw : ∀ ω, 0 ≤ w ω) (hsw : ∑ ω, w ω = 1)
-        (y f : Ω → ℝ) (hy : ∀ ω, y ω = 0 ∨ y ω = 1)
-        (bin : Ω → Fin K) (hconst : ∀ ω, f ω = binAvg w bin f (bin ω)),
-        let bk := binMass w bin
-        let pk := binAvg w bin f
-        let yk := binAvg w bin y
-        let ybar := ∑ ω, w ω * y ω
-        let REL := ∑ k : Fin K, bk k * (pk k - yk k) ^ 2
-        let RES := ∑ k : Fin K, bk k * (yk k - ybar) ^ 2
-        let UNC := ybar * (1 - ybar)
-        let ECE := ∑ k : Fin K, bk k * |pk k - yk k|
-        ∑ ω : Ω, w ω * (f ω - y ω) ^ 2 = REL - RES + UNC ∧
-        0 ≤ REL ∧ 0 ≤ RES ∧ 0 ≤ UNC ∧
-        (REL = 0 ↔ ∀ k : Fin K, 0 < bk k → pk k = yk k) ∧
-        ECE ≤ Real.sqrt REL)
-
-theorem shift_dro_calibration_d39_witness :
-    (spurDet 1 1 1 (1 / 4) (4 / 5) = 93 / 50 ∧
-     grpRisk 1 1 1 (1 / 4) 1 (61 / 186) (40 / 93) = 3673 / 34596 ∧
-     grpRisk 1 1 1 (1 / 4) (-1) (61 / 186) (40 / 93) = 7891 / 11532 ∧
-     grpRisk 1 1 1 (1 / 4) 1 (1 / 2) 0 = 1 / 4 ∧
-     grpRisk 1 1 1 (1 / 4) 1 (1 / 2) 0 <
-       max (grpRisk 1 1 1 (1 / 4) 1 (61 / 186) (40 / 93))
-           (grpRisk 1 1 1 (1 / 4) (-1) (61 / 186) (40 / 93))) ∧
-    (let r : Fin 3 → ℝ := ![1, 3, 2]
-     let Z : ℝ := ∑ g : Fin 3, Real.exp (r g / 1)
-     3 - Real.log 3 ≤ Real.log (Z / 3) ∧ Real.log (Z / 3) ≤ 3) ∧
-    (let C : Matrix (Fin 2) (Fin 2) ℝ := ![![4 / 5, 1 / 5], ![1 / 5, 4 / 5]]
-     let Cinv : Matrix (Fin 2) (Fin 2) ℝ := ![![4 / 3, -1 / 3], ![-1 / 3, 4 / 3]]
-     Cinv * C = 1 ∧ C.mulVec ![3 / 4, 1 / 4] = ![13 / 20, 7 / 20] ∧
-     Cinv.mulVec ![13 / 20, 7 / 20] = ![3 / 4, 1 / 4] ∧
-     (((1 / 4 : ℝ) * (1 / 4 - 0) ^ 2 + (3 / 4 : ℝ) * (1 / 4 - 1) ^ 2) -
-      ((1 / 4 : ℝ) * (3 / 4 - 0) ^ 2 + (3 / 4 : ℝ) * (3 / 4 - 1) ^ 2)) = 1 / 4) ∧
-    (let w : Fin 4 → ℝ := ![1 / 8, 3 / 8, 3 / 8, 1 / 8]
-     let y : Fin 4 → ℝ := ![1, 0, 1, 0]
-     ∑ ω : Fin 4, w ω * (![1 / 4, 1 / 4, 3 / 4, 3 / 4] ω - y ω) ^ 2 = 3 / 16 ∧
-     ∑ ω : Fin 4, w ω * (![0, 0, 1, 1] ω - y ω) ^ 2 = 1 / 4 ∧
-     ∑ ω : Fin 4, w ω * (![1 / 2, 1 / 2, 1 / 2, 1 / 2] ω - y ω) ^ 2 = 1 / 4)
 
 ```

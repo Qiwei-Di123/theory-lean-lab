@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3d2e0c8`, committed `2026-12-27 12:38:10 +0000`)
-- **Generated**: `2026-12-27 12:42 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 191 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `191` Lean files (`124,354` lines), **`1272`** public `theorem` declarations, **`422`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=40 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8f78c0b`, committed `2026-12-27 13:00:35 +0000`)
+- **Generated**: `2026-12-27 13:04 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 192 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `192` Lean files (`124,969` lines), **`1276`** public `theorem` declarations, **`422`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=40 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
 
 ---
-## All 191 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 192 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (39 modules) ===
+## === Pillar `A` (40 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -7852,6 +7852,85 @@ theorem looped_deq_cot_a39_witness :
     (actAvgCompute (1 / 5) 2 10 = 18 / 5 ∧
       10 - actAvgCompute (1 / 5) 2 10 = 32 / 5 ∧
       1 - actAvgCompute (1 / 5) 2 10 / 10 = 16 / 25)
+
+```
+
+### `A40` — A40 (`A-7` | Level-2 Deepening toward `SOLID`: Generative Models & Continuous-Time Flows): — Exact Tweedie Formula, Hyvärinen Score-Matching Equivalence, Probability-Flow ODE Conti
+*File*: `TheoryLab/NNSubRiemannian/A40ScoreMatchingTweedieAndPFODE.lean` (615 lines | 4 theorems, 0 lemmas, 14 defs)
+
+```lean
+theorem tweedie_formula_and_score_velocity_bridge :
+    (∀ {K : ℕ} (w μ : Fin K → ℝ) (α α' σ σ' x : ℝ),
+      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k → α ≠ 0 → 0 < σ →
+      HasDerivAt (fun y => Real.log (gmmPdf w μ α σ y)) (gmmScore w μ α σ x) x ∧
+      gmmPostMean w μ α σ x = (x + σ ^ 2 * gmmScore w μ α σ x) / α ∧
+      gmmVel w μ α α' σ σ' x = (α' / α) * x - σ * (σ' - (α' / α) * σ) * gmmScore w μ α σ x) ∧
+    (∀ {K d : ℕ} (w : Fin K → ℝ) (μ : Fin K → Fin d → ℝ) (α σ : ℝ) (x : Fin d → ℝ) (i : Fin d),
+      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k → α ≠ 0 → 0 < σ →
+      HasDerivAt (fun t => Real.log (gmmKerD w μ α σ (Function.update x i t)))
+        (gmmScoreD w μ α σ x i) (x i) ∧
+      gmmPostMeanD w μ α σ x i = (x i + σ ^ 2 * gmmScoreD w μ α σ x i) / α)
+
+theorem esm_dsm_ism_equivalence :
+    (∀ {K : ℕ} (w μ : Fin K → ℝ) (α σ x sVal : ℝ),
+      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k → 0 < σ →
+      dsmIntegrand w μ α σ x sVal =
+        gmmPdf w μ α σ x * (sVal - gmmScore w μ α σ x) ^ 2 + gmmCondScoreVar w μ α σ x ∧
+      0 ≤ gmmCondScoreVar w μ α σ x ∧
+      gmmCondScoreVar w μ α σ x ≤ dsmIntegrand w μ α σ x sVal ∧
+      (dsmIntegrand w μ α σ x sVal = gmmCondScoreVar w μ α σ x ↔ sVal = gmmScore w μ α σ x)) ∧
+    (∀ (p score s s' : ℝ → ℝ) (a b : ℝ),
+      (∀ x, HasDerivAt p (p x * score x) x) →
+      (∀ x, HasDerivAt s (s' x) x) →
+      Continuous p → Continuous score → Continuous s → Continuous s' →
+      (∫ x in a..b, p x * (s x - score x) ^ 2) =
+        (∫ x in a..b, p x * (s x ^ 2 + 2 * s' x)) +
+        (∫ x in a..b, p x * score x ^ 2) - 2 * (p b * s b - p a * s a)) ∧
+    (∀ (p s : ℝ → ℝ),
+      Tendsto (fun R : ℝ => p R * s R) atTop (nhds 0) →
+      Tendsto (fun R : ℝ => p (-R) * s (-R)) atTop (nhds 0) →
+      Tendsto (fun R : ℝ => 2 * (p R * s R - p (-R) * s (-R))) atTop (nhds 0))
+
+theorem pfode_continuity_and_vp_fokker_planck_pde :
+    (∀ {K : ℕ} (w μ : Fin K → ℝ) (α σ : ℝ → ℝ) (α' σ' t x : ℝ),
+      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k →
+      HasDerivAt α α' t → HasDerivAt σ σ' t → 0 < σ t →
+      ∃ pt dxvp : ℝ,
+        HasDerivAt (fun τ => gmmPdf w μ (α τ) (σ τ) x) pt t ∧
+        HasDerivAt (fun y => gmmVel w μ (α t) α' (σ t) σ' y * gmmPdf w μ (α t) (σ t) y) dxvp x ∧
+        pt + dxvp = 0) ∧
+    (∀ {K : ℕ} (w μ : Fin K → ℝ) (β t x : ℝ),
+      (∀ k, 0 ≤ w k) → 0 < ∑ k : Fin K, w k → 0 < β → 0 < t →
+      let α := vpAlpha β t
+      let σ := vpSigma β t
+      let α' := -(1 / 2) * β * α
+      let σ' := (1 / 2) * β * α ^ 2 / σ
+      HasDerivAt (vpAlpha β) α' t ∧
+      HasDerivAt (vpSigma β) σ' t ∧
+      α ^ 2 + σ ^ 2 = 1 ∧
+      σ * (σ' - (α' / α) * σ) = (1 / 2) * β ∧
+      gmmVel w μ α α' σ σ' x = -(1 / 2) * β * (x + gmmScore w μ α σ x) ∧
+      ∃ pt ddrift ddiff : ℝ,
+        HasDerivAt (fun τ => gmmPdf w μ (vpAlpha β τ) (vpSigma β τ) x) pt t ∧
+        HasDerivAt (fun y => (1 / 2) * β * y * gmmPdf w μ α σ y) ddrift x ∧
+        HasDerivAt (fun y => ∑ k : Fin K, w k * (-((y - α * μ k) / σ ^ 2) * gauss1d (α * μ k) σ y))
+          ddiff x ∧
+        pt = ddrift + (1 / 2) * β * ddiff) ∧
+    (∀ (α σ : ℝ), 0 < α → 0 < σ →
+      0 < snrFlowTime α σ ∧ snrFlowTime α σ < 1 ∧
+      snrFlowTime α σ / (1 - snrFlowTime α σ) = α / σ)
+
+theorem score_tweedie_pfode_a40_witness :
+    (∀ α σ x : ℝ, α ≠ 0 → 0 < σ →
+      let w : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+      let μ : Fin 2 → ℝ := ![-1, 1]
+      gmmPostMean w μ α σ x = Real.tanh (α * x / σ ^ 2) ∧
+      gmmScore w μ α σ x = (-x + α * Real.tanh (α * x / σ ^ 2)) / σ ^ 2) ∧
+    (gmmScore ![1 / 2, 1 / 2] ![-1, 1] 1 1 0 = 0 ∧
+      gmmPostMean ![1 / 2, 1 / 2] ![-1, 1] 1 1 0 = 0 ∧
+      gmmCondScoreVar ![1 / 2, 1 / 2] ![-1, 1] 1 1 0 =
+        gmmPdf ![1 / 2, 1 / 2] ![-1, 1] 1 1 0) ∧
+    (snrFlowTime 3 1 = 3 / 4 ∧ snrFlowTime 3 1 / (1 - snrFlowTime 3 1) = 3)
 
 ```
 
