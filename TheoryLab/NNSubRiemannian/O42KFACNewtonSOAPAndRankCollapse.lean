@@ -212,15 +212,11 @@ theorem kfac_kronecker_expectation_error_and_nkp :
   · intro m n M A B
     unfold frobSqP rearrange
     simp only [Matrix.sub_apply, Matrix.kroneckerMap_apply, Matrix.of_apply, Fintype.sum_prod_type]
-    calc ∑ i₁ : Fin m, ∑ j₁ : Fin n, ∑ i₂ : Fin m, ∑ j₂ : Fin n,
-          (M (i₁, j₁) (i₂, j₂) - A i₁ i₂ * B j₁ j₂) ^ 2
-        = ∑ i₁ : Fin m, ∑ i₂ : Fin m, ∑ j₁ : Fin n, ∑ j₂ : Fin n,
-            (M (i₁, j₁) (i₂, j₂) - A i₁ i₂ * B j₁ j₂) ^ 2 :=
-          Finset.sum_congr rfl fun i₁ _ => Finset.sum_comm
+    exact Finset.sum_congr rfl fun i₁ _ => Finset.sum_comm
   -- (d) Optimal scalar scaling Pythagorean drop
   · intro α β _ _ F K hKpos
     dsimp only
-    set cStar : ℝ := frobInnerP F K / frobSqP K
+    let cStar : ℝ := frobInnerP F K / frobSqP K
     intro c
     have hpyth : frobSqP (F - c • K) =
         frobSqP (F - cStar • K) + (c - cStar) ^ 2 * frobSqP K := by
@@ -361,7 +357,7 @@ lemma newton_taylor_remainder_1d {f' f'' : ℝ → ℝ} {M xStar : ℝ}
       rw [abs_le]
       constructor <;> linarith
     have hc := hneg_core (-xStar) (-x) (by linarith) (by simp [hroot])
-    simp only [neg_neg] at hc
+    simp only [neg_neg, sub_neg_eq_add] at hc
     have habs_eq : |-f' x - f'' x * (-x + xStar)| = |f' x - f'' x * (x - xStar)| := by
       rw [← abs_neg]; congr 1; ring
     have hsq_eq : (-x + xStar) ^ 2 = (x - xStar) ^ 2 := by ring
@@ -425,12 +421,10 @@ theorem newton_quadratic_convergence_and_damping_interpolator :
         rw [Matrix.mulVec_mulVec, ← Matrix.transpose_mul, hJJinv, Matrix.transpose_one, Matrix.one_mulVec]
       calc dotProduct (Jᵀ *ᵥ g) ((Jinv * Hinv * Jinvᵀ) *ᵥ (Jᵀ *ᵥ g))
           = dotProduct (Jᵀ *ᵥ g) (Jinv *ᵥ (Hinv *ᵥ (Jinvᵀ *ᵥ (Jᵀ *ᵥ g)))) := by
-              simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
+              simp only [← Matrix.mulVec_mulVec, Matrix.mul_assoc]
         _ = dotProduct (Jᵀ *ᵥ g) (Jinv *ᵥ (Hinv *ᵥ g)) := by rw [h1]
         _ = dotProduct ((Jᵀ *ᵥ g) ᵥ* Jinv) (Hinv *ᵥ g) := by rw [Matrix.dotProduct_mulVec]
-        _ = dotProduct (Jinvᵀ *ᵥ (Jᵀ *ᵥ g)) (Hinv *ᵥ g) := by
-              rw [show (Jᵀ *ᵥ g) ᵥ* Jinv = Jinvᵀ *ᵥ (Jᵀ *ᵥ g) by
-                rw [Matrix.mulVec_transpose]]
+        _ = dotProduct (Jinvᵀ *ᵥ (Jᵀ *ᵥ g)) (Hinv *ᵥ g) := by rw [← Matrix.mulVec_transpose]
         _ = dotProduct g (Hinv *ᵥ g) := by rw [h1]
     have hquad : ∀ v : Fin n → ℝ,
         dotProduct g v + (1 / 2 : ℝ) * dotProduct v (H *ᵥ v) =
@@ -890,7 +884,7 @@ theorem shampoo_soap_polar_equivalence_and_adam_rank_collapse :
       unfold Matrix.rank
       rw [LinearMap.range_eq_top.mpr hsurj, finrank_top, Module.finrank_fin_fun]
     have hsign_eq : signMat gradRot45 = !![1, 1; 1, 1] := by
-      ext i j; fin_cases i <;> fin_cases j <;> simp [signMat, gradRot45] <;> norm_num
+      ext i j; fin_cases i <;> fin_cases j <;> simp [signMat, gradRot45]
     have hsign_det : (signMat gradRot45).det = 0 := by
       rw [hsign_eq]; simp [Matrix.det_fin_two]
     have hsign_rank : (signMat gradRot45).rank = 1 := by
@@ -949,7 +943,7 @@ theorem shampoo_soap_polar_equivalence_and_adam_rank_collapse :
                 simp only [Matrix.mul_assoc]
           _ = Matrix.diagonal ![(10 : ℝ), 1] := by rw [hRtR, Matrix.one_mul, Matrix.mul_one]
       rw [hmid, show signMat (Matrix.diagonal ![(10 : ℝ), 1]) = 1 by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [signMat] <;> norm_num,
+        ext i j; fin_cases i <;> fin_cases j <;> simp [signMat],
         Matrix.mul_one, hRRt]
     have hIrank : (1 : Matrix (Fin 2) (Fin 2) ℝ).rank = 2 := by
       unfold Matrix.rank
@@ -993,9 +987,9 @@ theorem kfac_newton_soap_o42_witness :
     let p : Fin 4 → ℝ := fun _ => 1 / 4
     let a : Fin 4 → Fin 2 → ℝ := ![![2, 0], ![-2, 0], ![0, 1], ![0, -1]]
     let g : Fin 4 → Fin 2 → ℝ := ![![2, 0], ![-2, 0], ![0, 1], ![0, -1]]
-    refine ⟨by simp [p, Fin.sum_univ_four],
-      by funext k; fin_cases k <;> simp [p, a, Fin.sum_univ_four],
-      by funext k; fin_cases k <;> simp [p, g, Fin.sum_univ_four], ?_, ?_⟩
+    refine ⟨by simp [Fin.sum_univ_four],
+      by funext k; fin_cases k <;> simp [Fin.sum_univ_four],
+      by funext k; fin_cases k <;> simp [Fin.sum_univ_four], ?_, ?_⟩
     · rw [kfac_kronecker_expectation_error_and_nkp.{0, 0}.2.1 p a g]
       simp [p, a, g, dotProduct, Fin.sum_univ_four, Fin.sum_univ_two]
       norm_num
