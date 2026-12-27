@@ -4418,3 +4418,28 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 
 
 
+
+## 2026-12-27 · O29 验真卡片：【跨支柱 `O25 × O27 × O28 × A28 × E08` · 深化 `O-1..O-5` · 第 145 个 Lean 文件】`Muon` 训练下的标签平滑 `CE`/`KL` 稳定、矩形 `SwiGLU` 三球界与五球 `Concat-MHA + SwiGLU` 完整栈
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**5 条公开引理/定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3147/3147` jobs [O29 单文件 `21s`]，`check_integrity.py` **145** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O29MuonLabelSmoothSwiGLUAndConcat.lean`
+
+### 一句话白话
+**把第 20 轮 `A28` 的标签平滑和无 `√d_ff` 依赖 `SwiGLU` 正式接入 `Muon` 谱范数吸收球，并彻底解除 `O27`/`O28` 的方阵限制（全部 5 类权重均为任意矩形矩阵！）：**
+1. **`Muon` 标签平滑 `CE`/`KL` 输出头稳定（`A28 × O28`）**：任意矩形 `W_lm ∈ ℝ^{V × d}` 在 `1/λ_lm` 吸收球内沿 `Muon` 演进，平滑目标 `smoothLabel α p`（`α ∈ [0, 1]`）在任意步 `t` 上同时满足词表无关 **`|Δ ceLoss_smooth| ≤ 2 ε_h / λ_lm`**、**`|Δ klDiv_smooth| ≤ 2 ε_h / λ_lm`**、Gemma-2 软截断硬顶 **`≤ log V + 2c`** 及 **`|Δ ceLoss_sc| ≤ 2 ε_h / λ_lm`**！
+2. **`Muon` 矩形 `SwiGLU` 三球无维度界（`A28 × O25 × E08`）**：`W_gate, W_up ∈ ℝ^{d_ff × d}` 与 `W_down ∈ ℝ^{d × d_ff}` 分别落在 `1/λ_g, 1/λ_u, 1/λ_d` 球内时，对任意 `t` 与任意 `u` 均有 **`‖swigluFFN u‖ ≤ (1 / (λ_d λ_g λ_u)) ‖u‖²`**（完全不含 `√d_ff`！）
+3. **`Muon` 五球 `Concat-MHA + SwiGLU` 完整因果栈（`A28 × O28 × E08`）**：新增任意矩形 `rectMatToEuclLin` 桥梁，同时约束 `W_O_cat`、`W_V`、`W_gate`、`W_up`、`W_down` 五类矩形权重，对任意深度 `L ≥ 1`（`α = β = 1/L`）与任意步 `t` 锁死 **`‖h_L(t, i)‖ ≤ ‖h₀ i‖ + √H / (λ_o λ_v) + 1 / (λ_d λ_g λ_u)`** 且未来 Token 零泄漏！
+
+### 成立前提（与审阅注记）
+- **零方阵缩水**：通过新增 `rectMatToEuclLin` 与 `specLe_norm_rectMatToEuclLin`，彻底取消了 `O27`/`O28` 中的方阵 `d × d` 限制；3 条主定理与 2 组量化见证（含真实矩形 `d_ff = 3 ≠ d = 2`！）均完整对齐，并额外补证 `|Δ ceLoss_sc| ≤ 2 ε_h / λ_lm`。评定为 **`MATCHES`**。
+
+### 极简具体例子（`muon_ls_swiglu_concat_o29_witness`）
+- **标签平滑 `Muon` 输出头（`V = 4, d = 2, α = 1/4, c = 2, λ_lm = 1/2, ε_h = 1/4`）**：对全部 `t ∈ ℕ` 都有 **`|Δ ceLoss_smooth| ≤ 1`**、**`|Δ klDiv_smooth| ≤ 1`**、**`ceLoss_smooth_sc ≤ log 4 + 4`**！
+- **2 头 4 层真实矩形 `Concat-MHA + SwiGLU` 栈（`d = 2, d_v = 2, d_ff = 3, λ_o = 1, λ_v = 1/√2, λ_g = λ_u = 1, λ_d = 1/2`）**：`√2/(1·1/√2) + 1/(1/2·1·1) = 2 + 2 = 4`，故对全部 `t ∈ ℕ` 有 **`‖h_4(t, i)‖ ≤ ‖h₀ i‖ + 4`**，且篡改未来 Token `2` 到 `(999, 999)` 后 Token `0` 逐比特不变！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O29MuonLabelSmoothSwiGLUAndConcat.lean` **5 条公开引理/定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `specLe_norm_rectMatToEuclLin`、`muon_label_smoothing_ce_kl_stability`、`muon_swiglu_triple_ball_bound`、`muon_concat_mha_swiglu_stack_bound`、`muon_ls_swiglu_concat_o29_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（第 145 个 Lean 文件！零警告编译；完全矩形矩阵无方阵假设；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
