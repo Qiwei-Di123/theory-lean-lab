@@ -137,7 +137,7 @@ private lemma bessel_fin {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_eq_single i]
     · simp; ring
-    · intro j _ hji; simp [hji.symm]
+    · intro j _ hji; simp [hji]
     · intro hi; exact absurd (Finset.mem_univ i) hi
   rw [norm_sub_sq_real, hcross, ← real_inner_self_eq_norm_sq v, ← real_inner_self_eq_norm_sq p, hpp] at hnn
   rw [← real_inner_self_eq_norm_sq v]
@@ -367,7 +367,7 @@ private lemma kolmogorov_width_core {E : Type u} [NormedAddCommGroup E] [InnerPr
       refine Finset.sum_congr rfl fun r _ => ?_
       rw [Finset.sum_eq_single r]
       · simp; ring
-      · intro s _ hsr; simp [hsr.symm]
+      · intro s _ hsr; simp [hsr]
       · intro hr; exact absurd (Finset.mem_univ r) hr
     have he1 : ‖e i‖ ^ 2 = 1 := by
       rw [← real_inner_self_eq_norm_sq, he i i]; simp
@@ -543,7 +543,7 @@ private lemma exists_large_gap (S : Finset ℝ) :
     by_cases hS : S = ∅
     · subst hS
       refine ⟨a, b, le_rfl, hab, le_rfl, by simp, ?_⟩
-      simp only [Finset.card_empty, Nat.cast_zero, zero_add, div_one, le_refl]
+      rw [← hn]; simp
     · obtain ⟨c, hc⟩ := Finset.nonempty_iff_ne_empty.mpr hS
       by_cases houtside : c ≤ a ∨ b ≤ c
       · have hcard : (S.erase c).card < k := by
@@ -911,7 +911,7 @@ private lemma chebPoly_degree_and_lc :
       · rw [natDegree_sub_eq_left_of_natDegree_lt]
         · rw [natDegree_C_mul_X_pow 2 2 (by norm_num)]
         · rw [natDegree_C_mul_X_pow 2 2 (by norm_num), natDegree_one]; omega
-      · rw [sub_eq_add_neg, leadingCoeff_add_of_degree_lt]
+      · rw [sub_eq_neg_add, leadingCoeff_add_of_degree_lt]
         · rw [leadingCoeff_C_mul_X_pow]; norm_num
         · rw [degree_neg, degree_C_mul_X_pow 2 (by norm_num : (2 : ℝ) ≠ 0), degree_one]; norm_num
     | k + 3 =>
@@ -943,7 +943,7 @@ private lemma chebPoly_degree_and_lc :
       constructor
       · rw [natDegree_sub_eq_left_of_natDegree_lt (by
           have h1 : (chebPoly (k + 1)).natDegree = k + 1 := hd0; omega), hdeg_left]
-      · rw [sub_eq_add_neg, leadingCoeff_add_of_degree_lt (by rwa [degree_neg]), hlc_left]
+      · rw [sub_eq_neg_add, leadingCoeff_add_of_degree_lt (by rwa [degree_neg]), hlc_left]
 
 private lemma bernstein_moments (n : ℕ) (hn : 1 ≤ n) (x : ℝ) :
     bernstein n (fun _ => 1) x = 1 ∧
@@ -1182,11 +1182,15 @@ theorem bernstein_rate_and_chebyshev_polynomial_obstruction :
       simpa [bernstein, wt, one_mul] using hm0
     have hdiff : bernstein n f x - f x =
         ∑ k ∈ Finset.range (n + 1), wt k * (f ((k : ℝ) / n) - f x) := by
+      have hfx : f x = ∑ k ∈ Finset.range (n + 1), wt k * f x := by
+        rw [← Finset.sum_mul, hwt_sum, one_mul]
       unfold bernstein
-      rw [show f x = ∑ k ∈ Finset.range (n + 1), wt k * f x by
-        rw [← Finset.sum_mul, hwt_sum, one_mul], ← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      dsimp only [wt]; ring
+      calc ∑ k ∈ Finset.range (n + 1), f ((k : ℝ) / ↑n) * ↑(n.choose k) * x ^ k * (1 - x) ^ (n - k) - f x
+          = ∑ k ∈ Finset.range (n + 1), f ((k : ℝ) / ↑n) * ↑(n.choose k) * x ^ k * (1 - x) ^ (n - k) -
+              ∑ k ∈ Finset.range (n + 1), wt k * f x := by rw [← hfx]
+        _ = ∑ k ∈ Finset.range (n + 1), wt k * (f ((k : ℝ) / n) - f x) := by
+              rw [← Finset.sum_sub_distrib]
+              exact Finset.sum_congr rfl fun k _ => by dsimp only [wt]; ring
     have hbound1 : |bernstein n f x - f x| ≤
         L * ∑ k ∈ Finset.range (n + 1), wt k * |(k : ℝ) / n - x| := by
       rw [hdiff]
