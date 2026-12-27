@@ -355,8 +355,10 @@ theorem heterogeneous_matrix_local_sgd_exact_bias {M n : ℕ} (hM : 0 < M)
       have h1 : localStep η (Hmat m) (xOpt m) ((localStep η (Hmat m) (xOpt m))^[H] x0) i - xOpt m i =
           Matrix.mulVec (1 - η • Hmat m) ((localStep η (Hmat m) (xOpt m))^[H] x0 - xOpt m) i := by
         rw [Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec]
-        unfold localStep
-        simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+        show (localStep η (Hmat m) (xOpt m))^[H] x0 i -
+            η * (Hmat m *ᵥ ((localStep η (Hmat m) (xOpt m))^[H] x0 - xOpt m)) i - xOpt m i =
+          (localStep η (Hmat m) (xOpt m))^[H] x0 i - xOpt m i -
+            η * (Hmat m *ᵥ ((localStep η (Hmat m) (xOpt m))^[H] x0 - xOpt m)) i
         ring
       change localStep η (Hmat m) (xOpt m) ((localStep η (Hmat m) (xOpt m))^[H] x0) i - xOpt m i = _
       rw [h1, ih, Matrix.mulVec_mulVec]
@@ -575,7 +577,8 @@ theorem random_delay_async_sgd_moment_stability :
     refine ⟨by linarith, ?_⟩
     unfold asyncSteadyVar
     have hne : a * (2 - a - q * a ^ 2) ≠ 0 := (mul_pos ha h2).ne'
-    field_simp [hden_pos.ne', hne] at hmaster ⊢
+    rw [eq_div_iff hne]
+    field_simp [hden_pos.ne'] at hmaster
     linear_combination hmaster
   · intro q hq0 hq1
     intro aStar
@@ -584,12 +587,11 @@ theorem random_delay_async_sgd_moment_stability :
     have hquad : q * aStar ^ 2 + aStar = 2 := by
       dsimp only [aStar, asyncMSThresh]
       field_simp [hq0.ne']
+      rw [show 1 + q * 8 = 1 + 8 * q by ring]
       linear_combination hsq
     have ha_pos : 0 < aStar := by
       dsimp only [aStar, asyncMSThresh]
-      have : 1 < Real.sqrt (1 + 8 * q) := by
-        rw [show (1 : ℝ) = Real.sqrt 1 from Real.sqrt_one.symm]
-        exact Real.sqrt_lt_sqrt zero_le_one (by linarith [hq0])
+      have : 1 < Real.sqrt (1 + 8 * q) := (Real.lt_sqrt zero_le_one).mpr (by norm_num; linarith [hq0])
       exact div_pos (by linarith) (by linarith)
     have ha_ge1 : 1 ≤ aStar := by
       by_contra hlt; push_neg at hlt
@@ -610,22 +612,18 @@ theorem random_delay_async_sgd_moment_stability :
       have hquad1 : q₁ * (asyncMSThresh q₁) ^ 2 + asyncMSThresh q₁ = 2 := by
         unfold asyncMSThresh
         have hsq : (Real.sqrt (1 + 8 * q₁)) ^ 2 = 1 + 8 * q₁ := Real.sq_sqrt (by linarith)
-        field_simp [hq1.ne']; linear_combination hsq
+        field_simp [hq1.ne']; rw [show 1 + q₁ * 8 = 1 + 8 * q₁ by ring]; linear_combination hsq
       have hquad2 : q₂ * (asyncMSThresh q₂) ^ 2 + asyncMSThresh q₂ = 2 := by
         unfold asyncMSThresh
         have hsq : (Real.sqrt (1 + 8 * q₂)) ^ 2 = 1 + 8 * q₂ := Real.sq_sqrt (by linarith)
-        field_simp [(lt_trans hq1 hq12).ne']; linear_combination hsq
+        field_simp [(lt_trans hq1 hq12).ne']; rw [show 1 + q₂ * 8 = 1 + 8 * q₂ by ring]; linear_combination hsq
       have hpos1 : 0 < asyncMSThresh q₁ := by
         unfold asyncMSThresh
-        have : 1 < Real.sqrt (1 + 8 * q₁) := by
-          rw [show (1 : ℝ) = Real.sqrt 1 from Real.sqrt_one.symm]
-          exact Real.sqrt_lt_sqrt zero_le_one (by linarith [hq1])
+        have : 1 < Real.sqrt (1 + 8 * q₁) := (Real.lt_sqrt zero_le_one).mpr (by norm_num; linarith [hq1])
         exact div_pos (by linarith) (by linarith)
       have hpos2 : 0 < asyncMSThresh q₂ := by
         unfold asyncMSThresh
-        have : 1 < Real.sqrt (1 + 8 * q₂) := by
-          rw [show (1 : ℝ) = Real.sqrt 1 from Real.sqrt_one.symm]
-          exact Real.sqrt_lt_sqrt zero_le_one (by linarith [hq1, hq12])
+        have : 1 < Real.sqrt (1 + 8 * q₂) := (Real.lt_sqrt zero_le_one).mpr (by norm_num; linarith [hq1, hq12])
         exact div_pos (by linarith) (by linarith [hq1, hq12])
       by_contra hle; push_neg at hle
       have hdiff : (asyncMSThresh q₁ - asyncMSThresh q₂) *
@@ -771,7 +769,7 @@ theorem saddle_localsgd_async_o44_witness :
     have hglob : Matrix.mulVec (∑ m : Fin 2, Hmat m) ![2 / 3, 0] =
         ∑ m : Fin 2, Matrix.mulVec (Hmat m) (xOpt m) := by
       ext i; fin_cases i <;>
-        simp [Hmat, xOpt, Fin.sum_univ_two, Matrix.mulVec, dotProduct, Matrix.diagonal] <;> norm_num
+        (simp [Hmat, xOpt, Fin.sum_univ_two, Matrix.mulVec, dotProduct, Matrix.diagonal]; try norm_num)
     have hloc := heterogeneous_matrix_local_sgd_exact_bias (by norm_num) (1 / 2) Hmat xOpt
     have hH1 : (2 : ℝ)⁻¹ • ∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[1] ![2 / 3, 0] =
         ![2 / 3, 0] :=
