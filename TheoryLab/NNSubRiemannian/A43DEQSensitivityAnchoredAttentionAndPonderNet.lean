@@ -210,7 +210,7 @@ def dirEnergy {n : ℕ} (v : Fin n → ℝ) : ℝ :=
 private lemma supNorm_le_iff {n : ℕ} (hn : 0 < n) {v : Fin n → ℝ} {M : ℝ} :
     supNorm hn v ≤ M ↔ ∀ i : Fin n, |v i| ≤ M := by
   unfold supNorm
-  exact Finset.sup'_le_iff (f := fun i => |v i|) _
+  rw [Finset.sup'_le_iff]; simp
 
 private lemma attnMul_supNorm_le {n : ℕ} (hn : 0 < n) {A : Matrix (Fin n) (Fin n) ℝ}
     (hAnn : ∀ i j, 0 ≤ A i j) (hArow : ∀ i, ∑ j : Fin n, A i j = 1) (v : Fin n → ℝ) :
@@ -461,7 +461,7 @@ theorem looped_attention_anchoring_vs_collapse
         | succ k ih =>
           rw [Function.iterate_succ_apply']
           ext i
-          unfold anchorStep
+          change (1 - α) * attnMul Alazy ((anchorStep α Alazy h0)^[k] h0) i + α * h0 i = _
           rw [ih, hmean_A]
           have hm : mean (fun j => c k * h0 j + (1 - c k) * mean h0) = mean h0 := by
             unfold mean
@@ -514,13 +514,13 @@ private lemma bernKL_nonneg_and_eq_zero_iff {a b : ℝ}
     0 ≤ bernKL a b ∧ (bernKL a b = 0 ↔ a = b) := by
   have h1b : 0 < 1 - b := by linarith
   have hterm : ∀ x y : ℝ, 0 ≤ x → 0 < y →
-      y - x ≤ (if x = 0 then 0 else x * Real.log (x / y)) ∧
-      ((if x = 0 then 0 else x * Real.log (x / y)) = y - x ↔ x = y) := by
+      x - y ≤ (if x = 0 then 0 else x * Real.log (x / y)) ∧
+      ((if x = 0 then 0 else x * Real.log (x / y)) = x - y ↔ x = y) := by
     intro x y hx hy
     by_cases h0 : x = 0
     · subst h0
-      simp only [↓reduceIte, sub_zero]
-      exact ⟨hy.le, Iff.rfl⟩
+      simp only [↓reduceIte, zero_sub]
+      exact ⟨by linarith, ⟨fun h => by linarith, fun h => by linarith⟩⟩
     · simp only [h0, ↓reduceIte]
       have hx_pos : 0 < x := lt_of_le_of_ne hx (Ne.symm h0)
       have hrat_pos : 0 < y / x := div_pos hy hx_pos
@@ -531,7 +531,6 @@ private lemma bernKL_nonneg_and_eq_zero_iff {a b : ℝ}
       constructor
       · have hmul := mul_le_mul_of_nonneg_left hlog hx_pos.le
         have hsimp : x * (y / x - 1) = y - x := by field_simp [hx_pos.ne']
-        have hsimp2 : x * Real.log (y / x) ≤ y - x := by linarith
         linarith
       · constructor
         · intro h
@@ -558,7 +557,7 @@ private lemma bernKL_nonneg_and_eq_zero_iff {a b : ℝ}
   refine ⟨by linarith [h1.1, h2.1], ?_⟩
   constructor
   · intro h0
-    have he1 : (if a = 0 then 0 else a * Real.log (a / b)) = b - a := by linarith [h1.1, h2.1]
+    have he1 : (if a = 0 then 0 else a * Real.log (a / b)) = a - b := by linarith [h1.1, h2.1]
     exact h1.2.mp he1
   · intro hab; subst hab
     rw [h1.2.mpr rfl, h2.2.mpr rfl]; ring
@@ -637,8 +636,13 @@ theorem pondernet_geometric_halting_budget_and_kl_reg :
         rw [hpw]
         push_cast
         field_simp [hp0.ne'] at ih ⊢
-        ring_nf at ih ⊢
-        linarith
+        have hsum_eq : ∑ k ∈ Finset.range N, ((k : ℝ) + 1) * ponderProb (fun _ => p) k =
+            ∑ x ∈ Finset.range N, (1 + (x : ℝ)) * ponderProb (fun _ => p) x :=
+          Finset.sum_congr rfl fun k _ => by ring
+        have hs : p * ∑ k ∈ Finset.range N, ((k : ℝ) + 1) * ponderProb (fun _ => p) k +
+            p * (N : ℝ) * (1 - p) ^ N = 1 - (1 - p) ^ N := by
+          rw [hsum_eq]; exact ih
+        nlinarith
     refine ⟨htail, hexp, ?_⟩
     have hpow0 : Tendsto (fun N : ℕ => (1 - p) ^ N) atTop (𝓝 0) :=
       tendsto_pow_atTop_nhds_zero_of_lt_one (by linarith) (by linarith)
@@ -651,21 +655,24 @@ theorem pondernet_geometric_halting_budget_and_kl_reg :
         have hr1 : r < 1 := by linarith
         set δ := r⁻¹ - 1
         have hδ : 0 < δ := by have : 1 < r⁻¹ := (one_lt_inv₀ hr0).mpr hr1; linarith
+        have hb1 : ∀ k : ℕ, 1 + (k : ℝ) * δ ≤ (1 + δ) ^ k := by
+          intro k
+          induction k with
+          | zero => simp
+          | succ j ihj =>
+            rw [pow_succ]; push_cast
+            have hm := mul_le_mul_of_nonneg_right ihj (by linarith : 0 ≤ 1 + δ)
+            nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) j) (sq_nonneg δ)]
         have hbern2 : ∀ k : ℕ, ((k : ℝ) * ((k : ℝ) - 1) / 2) * δ ^ 2 ≤ (1 + δ) ^ k := by
           intro k
           induction k with
           | zero => simp
           | succ k ih =>
-            have hb1 : 1 + (k : ℝ) * δ ≤ (1 + δ) ^ k := by
-              induction k with
-              | zero => simp
-              | succ j ihj =>
-                rw [pow_succ]; push_cast
-                have hm := mul_le_mul_of_nonneg_right ihj (by linarith : 0 ≤ 1 + δ)
-                nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) j) (sq_nonneg δ)]
             rw [pow_succ]; push_cast
-            have hm1 := mul_le_mul_of_nonneg_left hb1 hδ.le
-            nlinarith
+            have hm1 := mul_le_mul_of_nonneg_left (hb1 k) hδ.le
+            have hstep_alg : ((k : ℝ) + 1) * ((k : ℝ) + 1 - 1) / 2 * δ ^ 2 =
+                ((k : ℝ) * ((k : ℝ) - 1) / 2) * δ ^ 2 + (k : ℝ) * δ ^ 2 := by ring
+            linarith [hstep_alg, hm1, ih, hδ]
         have hhi : Tendsto (fun N : ℕ => (2 / δ ^ 2) / ((N : ℝ) - 1)) atTop (𝓝 0) := by
           have hsub : Tendsto (fun N : ℕ => (N : ℝ) - 1) atTop atTop :=
             Filter.tendsto_atTop_add_const_right atTop (-1) tendsto_natCast_atTop_atTop
@@ -813,7 +820,6 @@ theorem deq_looped_ponder_a43_witness :
   · simpa using hdeq.2.1 1 0
   · have h := hdeq.2.2.1 0 1 3
     norm_num at h ⊢
-    exact h
   · dsimp only
     constructor
     · intro h0 t
