@@ -4546,3 +4546,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（第 30 个 `O` 里程碑、第 149 个 Lean 文件！零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · D29 验真卡片：【跨支柱 `D24 × D28 × O30 × A29` · 深化 `D-1..D-5` · **第 150 个 Lean 文件里程碑！**】指数收敛 `Muon` `Z-Loss` 防漂移、`Z-Loss` 中心化几何衰减与五球矩形 `GQA + SwiGLU` 进站率
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3154/3154` jobs [D29 单文件 `35s`]，`check_integrity.py` **150** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D29MuonZLossExpAndGQAEntry.lean`
+
+### 一句话白话
+**达成第 150 个 Lean 形式化文件里程碑！把 `O30` 的 `Z-Loss` 与 `GQA + SwiGLU` 推广到全员球外初始化和指数收敛动力学：**
+1. **指数率 `Muon` `Z-Loss` 漂移与组合梯度硬界（`D24 × O30 × A29`）**：矩形 `W_lm ∈ ℝ^{V × d}` 从球外 `R₀ ≥ 1/λ_lm` 出发，令 `B(t) = 1/λ_lm + e^{-t η λ_lm}(R₀ - 1/λ_lm)`，全时有 **`|z_t(j)| ≤ R_h B(t)`**（无 `√d`）、**`|lse z_t| ≤ log V + R_h B(t)`**、**`zLoss ≤ α_z (log V + R_h B(t))²`** 与 **`‖∇ (CE + zLoss)‖₁ ≤ 2 + 2 α_z (log V + R_h B(t))`**！
+2. **`Z-Loss` 平移中心化指数衰减律（`O30 × D24`）**：`2 η α_z ≤ 1` 时，对所有 `t ∈ ℕ` 都有 **`|lse(z + c_t)| ≤ e^{-2 η α_z t} |lse z|`** 与 **`zLoss_t ≤ e^{-4 η α_z t} zLoss_0`**，并给出显式进站条件 **`|lse z| ≤ ε_z e^{2 η α_z t}`**！
+3. **五球矩形 `Muon` `GQA + SwiGLU` 指数进站率（`D24 × D28 × O30 × A29`）**：共享 `W_V_kv` 仅按 `Fin H_kv` 索引（KV 参数比 **`H_kv / H`**），五类矩形权重全从球外出发时给出 **`‖h_L(t, i)‖ ≤ ‖h₀ i‖ + B_o(t) √H B_v(t) + B_d(t) B_g(t) B_u(t)`**、五球进站条件与未来 Token 零泄漏！
+
+### 成立前提（与审阅注记）
+- 一次性零错误、零警告编译；全部 5 类权重与输出头保持完全矩形，`W_V_kv` 严格共享 `Fin H_kv`。评定为 **`MATCHES`**。
+
+### 极简具体例子（`muon_zloss_gqa_d29_witness`）
+- **球外 `Muon` `Z-Loss` 输出头（`V = 4, d = 2, α_z = 1/4, λ_lm = 1/2, R₀ = 4, η = 1/2, R_h = 1/2, t = 2`）**：**`|lse z_2| ≤ log 4 + 1 + e^{-1/2}`**！
+- **GD 中心化（`V = 4, α_z = 1/4, η = 1/2, z = (2,2,2,2), t = 4`）**：**`|lse| ≤ e^{-1} (2 + log 4)`**！
+- **4/2 头 4 层真实矩形 `GQA + SwiGLU` 全员球外（`R_o = R_v = R_g = R_u = 2, R_d = 4, η_* = 1/2, t = 2`）**：KV 比 **`1/2`**，**`‖h_4(2, i)‖ ≤ ‖h₀ i‖ + 2 B₁² + B_d B₁²`**，且 Token `0` 对 Token `2` 篡改零泄漏！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D29MuonZLossExpAndGQAEntry.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_zloss_drift_exp_rate`、`zloss_shift_centering_exp_rate`、`muon_gqa_swiglu_exp_entry_bound`、`muon_zloss_gqa_d29_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**第 150 个 Lean 文件里程碑！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
