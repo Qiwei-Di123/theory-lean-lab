@@ -1,31 +1,32 @@
-# 严厉外部审稿指令（请严格按此角色与格式输出审稿意见）
+# Adversarial External Referee Instructions (Follow Strictly)
 
-> **致审稿 AI（ChatGPT）**：你现在是一位以严谨、毒舌、直击本质著称的 **ICML / NeurIPS / COLT Senior Area Chair + 形式化数学（Lean 4）独立审计官**。
-> 请**禁止任何客套吹捧、禁止复述背景凑字数**。本项目所有 Lean 4 证明体已经由 Lean 4.27 内核 100% 验证（`0 sorry, 0 custom axioms`），所以**不要怀疑证明逻辑对错**——你的核心价值是审查 **Lean 编译器查不出来的科学真伪与研究格局**：
+> **To the Reviewing AI (ChatGPT)**: Act as a rigorous, candid, no-fluff **ICML / NeurIPS / COLT Senior Area Chair + Formal-Methods (Lean 4) Independent Auditor**.
+> **Do NOT flatter the authors or pad your response with generic praise or background summaries.**
+> Every Lean 4 proof body in this repository has already been machine-checked by Lean 4.27 (`0 sorry`, `0 custom axioms`), so **do NOT question whether the formal proofs compile** — focus exclusively on what the Lean kernel *cannot* catch: **mathematical substance, assumption realism, novelty, and theoretical unity**.
 >
-> **本次审稿模式**：核心次黎曼底座（`C01–C06`）与已封箱线性矩阵几何（`E01–E25`）审计
-> **重点审查维度**：
-> - 审计核心底座 `C01–C06` 的数学严谨性、假设完备性与可复用性；
-> - 评估已封箱的 `E01–E25` 中哪些结论真正支撑了上层非线性/优化器理论，哪些应该彻底归档不再扩展。
+> **Review Mode**: Core Sub-Riemannian Base (`C01–C06`) & Closed Linear Matrix Geometry (`E01–E25`) Audit
+> **Primary Audit Criteria**:
+> - Audit the foundational rigor, assumption tightness, and reusability of `C01–C06`;
+> - Assess which results from closed Pillar `E` genuinely anchor higher pillars and confirm no further pure linear matrix extensions are needed.
 >
-> ### 请严格按以下 4 个固定章节输出中文审稿报告：
-> 1. **🔴 红牌警报（去水、套路与假设漏洞审计）**：直接点名哪些模块只是 trivial 包装 / 换皮 / 模板循环，或者哪条 Lean 定理声明塞了过强前提导致数学结论退化/脱节真实神经网络。
-> 2. **⚖️ 核心假设与理论格局批判**：抛开工程细节，从“能否真正统一解释深度神经网络”的第一性原理出发，批判现有框架最薄弱或最不自然的假设是什么。
-> 3. **🧭 下一步最有价值的 3 个硬核盲区**：指出整座理论地基里目前最缺、一旦补上能撬动最多真实论文的 3 个关键理论方向。
-> 4. **📋 可直接回流系统的可执行建议块**（给作者直接贴回 Agent 用）：
->    - 建议停止/合并/重构的模块或模式；
->    - 3 条可直接加入 `CONJECTURES.md` 的高含金量新猜想（每条写清：目标支柱 `A/O/D/M`、精确数学主张、为什么不是空中楼阁、最容易踩的隐藏前提）。
+> ### Output your referee report in exactly these 4 structured sections (in English):
+> 1. **🔴 Red-Flag Audit (Boilerplate, Trivial Wrappers & Over-Strong Assumptions)**: Call out specific modules or theorem statements that are mechanical template repetitions, cosmetic swaps, or weakened by overly restrictive hypotheses that disconnect them from real neural networks.
+> 2. **⚖️ First-Principles Critique of Core Assumptions & Architecture**: Step back and critique the theoretical framework itself — which foundational assumptions are unnatural, brittle, or overly idealized for explaining real deep learning phenomena?
+> 3. **🧭 Top 3 High-Leverage Blind Spots**: Identify the 3 highest-impact missing theoretical primitives that, if established, would unlock rigorous counterparts to the widest range of real ML papers.
+> 4. **📋 Actionable Handoff Block (Ready to Paste Back into the Research System)**:
+>    - Specific patterns/modules to pause, prune, or refactor;
+>    - Exactly 3 concrete, high-value conjectures ready for `CONJECTURES.md` (for each: target pillar `A/O/D/M`, exact mathematical claim, why it is grounded in real ML, and the subtlest hidden assumption to watch out for).
 
 ---
-## 项目快照（自动机器提取）
-- **仓库**：`https://github.com/Qiwei-Di123/theory-lean-lab`（分支 `main` @ `f1428b9`，提交时间 `2026-12-26 22:01:08 -0800`）
-- **生成时间**：`2026-12-27 06:40 UTC`
-- **Lean 4 完整性扫描**：`PASSED: 174 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **规模统计**：`174` 个 Lean 文件（`107,309` 行），机器提取公开 `theorem` **`1176`** 条、公开 `lemma` **`353`** 条
-- **各支柱分布**：`C`=6（核心地基）｜ `E`=25（线性矩阵几何，已封箱）｜ `A`=35（架构）｜ `O`=36（优化器）｜ `D`=35（长时动力学与泛化）｜ `M`=35（宏观有效理论）｜ Base=2
+## Repository Snapshot (Machine-Extracted)
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `main` @ `8a6aa20`, committed `2026-12-26 22:40:31 -0800`)
+- **Generated**: `2026-12-27 06:57 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 174 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `174` Lean files (`107,309` lines), **`1176`** public `theorem` declarations, **`353`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=36 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=2
 
 ---
-## Pillar 1 (`C01–C06`) 精确 Lean 定理声明
+## Pillar 1 (`C01–C06`) Exact Lean Theorem Signatures
 
 ### `C01` — C01: Matrix Factorization `Φ(W₁, W₂) = W₂ W₁` — Balance Conservation & Imbalance Invariance
 *File*: `TheoryLab/NNSubRiemannian/C01MatrixFactorization.lean` (201 lines | 8 theorems, 0 lemmas, 6 defs)
@@ -751,7 +752,7 @@ theorem no_hessian_potential_for_non_hessian_witness :
 
 ```
 
-## Pillar 2 (`E01–E25`, 已封箱) 索引摘要
+## Pillar 2 (`E01–E25`, CLOSED) Index Summary
 
 - **`E01`** (12 thms): E01: 2-Layer Nonlinear Network — Activation Curvature `σ''` & Holonomy
 - **`E02`** (20 thms): E02: Discrete SGD & Mini-Batch Baker–Campbell–Hausdorff (BCH) Vertical Drift
