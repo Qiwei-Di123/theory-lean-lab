@@ -203,7 +203,7 @@
 
     textarea.return-box {
       width: 100%;
-      min-height: 120px;
+      min-height: 135px;
       padding: 12px;
       border-radius: 10px;
       border: 1.5px solid var(--border);
@@ -214,6 +214,23 @@
       resize: vertical;
     }
     textarea.return-box:focus { outline: none; border-color: var(--accent); }
+    .meta-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .text-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+    }
+    .text-input:focus { outline: none; border-color: var(--accent); }
 
     details {
       background: var(--surface);
@@ -308,13 +325,17 @@
 
     <section class="card">
       <div class="card-title">
-        <span>3. Send Review Back to Project (Optional)</span>
-        <span style="font-size:12px;font-weight:500;text-transform:none;color:var(--muted);">ChatGPT web chats are private — paste the report below to save it into the repo</span>
+        <span>3. Send Review Back to Project (No Login Required)</span>
+        <span style="font-size:12px;font-weight:500;text-transform:none;color:var(--muted);">Paste ChatGPT's output below — saved straight into the author's inbox</span>
       </div>
-      <textarea class="return-box" id="review-return" placeholder="Paste ChatGPT's review report (or a ChatGPT share link) here, then click Submit to file it directly as a GitHub Issue labeled 'external-review'…"></textarea>
+      <div class="meta-inputs">
+        <input class="text-input" id="input-model" type="text" placeholder="Model used (e.g. ChatGPT Pro / o3 / GPT-5)" value="ChatGPT" />
+        <input class="text-input" id="input-reviewer" type="text" placeholder="Your name or handle (optional)" />
+      </div>
+      <textarea class="return-box" id="review-return" placeholder="Paste ChatGPT's full referee report (or a ChatGPT share link) here, then click Submit…"></textarea>
       <div class="actions" style="margin-top:10px;">
-        <button class="btn primary" id="btn-submit-issue">
-          📥 Submit Review as GitHub Issue
+        <button class="btn primary" id="btn-submit-inbox">
+          🚀 Submit Review Directly (Zero Login)
         </button>
         <button class="btn" id="btn-copy-formatted">
           📋 Copy Formatted Review Block
@@ -350,6 +371,7 @@
 
   <script>
     const REPO = "Qiwei-Di123/theory-lean-lab";
+    const INBOX_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxAT6IsmllZh8RIPfIhPEk2QdgQhTyHDDUiMO9otQHIFV2PdCYiS_ZZB4qBH2AAy3sF/exec";
     const MODES = [
       { key: "system",         icon: "🧭", name: "System-Level Audit",    desc: "Recommended: roadmap, blind spots & loop detection" },
       { key: "recent",         icon: "🔍", name: "Recent-6 Audit",        desc: "Exact Lean statements of 6 newest modules" },
@@ -518,18 +540,43 @@ Follow the Adversarial External Referee Instructions at the top of the packet st
       return { body, sha, full: header + body };
     }
 
-    document.getElementById("btn-submit-issue").onclick = async () => {
-      const { body, sha, full } = buildFormattedReturn();
+    document.getElementById("btn-submit-inbox").onclick = async () => {
+      const btn = document.getElementById("btn-submit-inbox");
+      const { body, sha } = buildFormattedReturn();
       if (!body) return showToast("Paste ChatGPT's review report (or share link) into the box first.", true, "return-toast");
-      const title = `[External Review] ${state.mode} (${state.branch} @ ${sha})`;
-      const base = `https://github.com/${REPO}/issues/new?labels=external-review&title=${encodeURIComponent(title)}`;
-      if (encodeURIComponent(full).length <= 5500) {
-        window.open(`${base}&body=${encodeURIComponent(full)}`, "_blank", "noopener");
-        showToast("📥 Opened pre-filled GitHub Issue — click 'Create' to save it straight into the project!", false, "return-toast");
-      } else {
-        try { await navigator.clipboard.writeText(full); } catch (_) {}
-        window.open(base, "_blank", "noopener");
-        showToast("📋 Report is long, so it was copied to your clipboard — paste it into the GitHub Issue body and click 'Create'!", true, "return-toast");
+      const model = (document.getElementById("input-model").value || "ChatGPT").trim();
+      const reviewer = (document.getElementById("input-reviewer").value || "Anonymous").trim();
+
+      btn.disabled = true;
+      showToast("Sending review to project inbox…", false, "return-toast");
+      try {
+        const res = await fetch(INBOX_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            project: "theory-lean-lab",
+            branch: state.branch,
+            commit: sha,
+            scope: state.mode,
+            model,
+            reviewer,
+            review: body,
+          }),
+        });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          throw new Error("Inbox endpoint returned non-JSON (owner needs one-time Apps Script authorization). Use 'Copy Formatted Review Block' meanwhile.");
+        }
+        if (!data.ok) throw new Error(data.error || "Submission rejected.");
+        document.getElementById("review-return").value = "";
+        showToast(`✅ Saved directly to the project inbox (${data.file_name})! Thank you!`, false, "return-toast");
+      } catch (err) {
+        showToast(`⚠️ ${err.message}`, true, "return-toast");
+      } finally {
+        btn.disabled = false;
       }
     };
 
