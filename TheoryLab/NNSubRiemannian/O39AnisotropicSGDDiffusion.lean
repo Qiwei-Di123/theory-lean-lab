@@ -642,9 +642,9 @@ theorem exists_unique_discrete_sgd_stationary_cov {n : ℕ}
         dotProduct vi (H *ᵥ vi)
             = dotProduct vi ((Q * Matrix.diagonal lam * Qᵀ) *ᵥ vi) := by rw [hEig.2.2]
         _ = dotProduct vi ((Q * Matrix.diagonal lam) *ᵥ (Qᵀ *ᵥ vi)) := by
-              rw [Matrix.mulVec_mulVec (Q * Matrix.diagonal lam) Qᵀ vi]
+              rw [(Matrix.mulVec_mulVec vi (Q * Matrix.diagonal lam) Qᵀ).symm]
         _ = dotProduct vi (Q *ᵥ (Matrix.diagonal lam *ᵥ (Qᵀ *ᵥ vi))) := by
-              rw [Matrix.mulVec_mulVec Q (Matrix.diagonal lam) (Qᵀ *ᵥ vi)]
+              rw [(Matrix.mulVec_mulVec (Qᵀ *ᵥ vi) Q (Matrix.diagonal lam)).symm]
         _ = dotProduct (Qᵀ *ᵥ vi) (Matrix.diagonal lam *ᵥ (Qᵀ *ᵥ vi)) := by
               rw [dotProduct_comm, dotProduct_mulVec_adj, dotProduct_comm]
         _ = dotProduct (Pi.single i (1 : ℝ)) (Matrix.diagonal lam *ᵥ Pi.single i 1) := by
@@ -1189,12 +1189,11 @@ theorem non_gibbs_effective_temperature_and_fisher_noise {n : ℕ}
         rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, hQ_iso, hHC, hconj]
         ext i j
         simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_mul,
-          Matrix.of_apply, contPairCov, Matrix.zero_apply]
+          Matrix.of_apply, contPairCov, Matrix.mul_zero, Matrix.zero_mul, Matrix.zero_apply]
         by_cases hij : i = j
         · subst hij; simp only [Matrix.one_apply_eq, mul_one]
-          have hli : lam i ≠ 0 := (hpos i).ne'
           have h2l : lam i + lam i ≠ 0 := (add_pos (hpos i) (hpos i)).ne'
-          field_simp [hli, h2l]; ring
+          field_simp [h2l]; ring
         · simp [Matrix.one_apply_ne hij]
       exact hzero
   · -- (b) General OU equipartition iff
