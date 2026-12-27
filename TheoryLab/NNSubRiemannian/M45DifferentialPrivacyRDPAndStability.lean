@@ -852,9 +852,8 @@ theorem algorithmic_stability_and_dp_generalization :
         rw [Finset.sum_comm]
         simp only [empRisk, Finset.mul_sum]
         refine Finset.sum_congr rfl fun S _ => ?_
-        have hc : (n : ℝ) * (w S * ((1 / (n : ℝ)) * ∑ i : Fin n, eloss S (S i))) =
-            w S * ∑ i : Fin n, eloss S (S i) := by field_simp [hnpos.ne']
-        rw [← Finset.mul_sum, hc]
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun i _ => by field_simp [hnpos.ne']
       rw [hemp_sum] at havg
       have hm := mul_le_mul_of_nonneg_left havg (div_pos one_pos hnpos).le
       field_simp [hnpos.ne'] at hm ⊢
