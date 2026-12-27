@@ -4,6 +4,7 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -218,21 +219,27 @@ theorem quadratic_xor_loss_noether_and_escape :
       simp only [Function.update_eq_self] at htot
       exact htot.congr_deriv (by dsimp only [c0, c2]; ring)
     · -- ∂_{u_j} L
+      let bRest := ∑ k ∈ Finset.univ.erase j, a k * ((u k) ^ 2 + (v k) ^ 2)
+      let xRest := ∑ k ∈ Finset.univ.erase j, a k * u k * v k
       have hc0d : HasDerivAt (fun s => quadBias a (Function.update u j s) v) (2 * a j * u j) (u j) := by
         have heq : (fun s => quadBias a (Function.update u j s) v) =
-            fun s => (∑ k ∈ Finset.univ.erase j, a k * ((u k) ^ 2 + (v k) ^ 2)) + a j * (s ^ 2 + (v j) ^ 2) := by
+            fun s => bRest + a j * (s ^ 2 + (v j) ^ 2) := by
           funext s; exact hsum_upd (fun k t => a k * (t ^ 2 + (v k) ^ 2)) u s
         rw [heq]
-        have hd := (hasDerivAt_const (u j) _).add
-          ((((hasDerivAt_pow 2 (u j)).add (hasDerivAt_const (u j) ((v j) ^ 2)))).const_mul (a j))
+        have hd : HasDerivAt (fun s : ℝ => bRest + a j * (s ^ 2 + (v j) ^ 2))
+            (0 + a j * (2 * (u j) ^ (2 - 1) + 0)) (u j) :=
+          (hasDerivAt_const (u j) bRest).add
+            (((hasDerivAt_pow 2 (u j)).add (hasDerivAt_const (u j) ((v j) ^ 2))).const_mul (a j))
         exact hd.congr_deriv (by ring)
       have hc2d : HasDerivAt (fun s => quadXorCoeff a (Function.update u j s) v) (2 * a j * v j) (u j) := by
         have heq : (fun s => quadXorCoeff a (Function.update u j s) v) =
-            fun s => 2 * ((∑ k ∈ Finset.univ.erase j, a k * u k * v k) + s * (a j * v j)) := by
+            fun s => 2 * (xRest + s * (a j * v j)) := by
           funext s; unfold quadXorCoeff; congr 1
           rw [hsum_upd (fun k t => a k * t * v k) u s]; ring
         rw [heq]
-        have hd := ((hasDerivAt_const (u j) _).add ((hasDerivAt_id (u j)).mul_const (a j * v j))).const_mul 2
+        have hd : HasDerivAt (fun s : ℝ => 2 * (xRest + s * (a j * v j)))
+            (2 * (0 + 1 * (a j * v j))) (u j) :=
+          ((hasDerivAt_const (u j) xRest).add ((hasDerivAt_id (u j)).mul_const (a j * v j))).const_mul 2
         exact hd.congr_deriv (by ring)
       have htot := ((hc0d.pow 2).add ((hc2d.sub_const 1).pow 2)).const_mul (1 / 2 : ℝ)
       have hfun : (fun s => xorPopLoss (quadNet a (Function.update u j s) v)) =
@@ -243,21 +250,27 @@ theorem quadratic_xor_loss_noether_and_escape :
       simp only [Function.update_eq_self] at htot
       exact htot.congr_deriv (by dsimp only [c0, c2]; ring)
     · -- ∂_{v_j} L
+      let bRest := ∑ k ∈ Finset.univ.erase j, a k * ((u k) ^ 2 + (v k) ^ 2)
+      let xRest := ∑ k ∈ Finset.univ.erase j, a k * u k * v k
       have hc0d : HasDerivAt (fun s => quadBias a u (Function.update v j s)) (2 * a j * v j) (v j) := by
         have heq : (fun s => quadBias a u (Function.update v j s)) =
-            fun s => (∑ k ∈ Finset.univ.erase j, a k * ((u k) ^ 2 + (v k) ^ 2)) + a j * ((u j) ^ 2 + s ^ 2) := by
+            fun s => bRest + a j * ((u j) ^ 2 + s ^ 2) := by
           funext s; exact hsum_upd (fun k t => a k * ((u k) ^ 2 + t ^ 2)) v s
         rw [heq]
-        have hd := (hasDerivAt_const (v j) _).add
-          ((((hasDerivAt_const (v j) ((u j) ^ 2)).add (hasDerivAt_pow 2 (v j)))).const_mul (a j))
+        have hd : HasDerivAt (fun s : ℝ => bRest + a j * ((u j) ^ 2 + s ^ 2))
+            (0 + a j * (0 + 2 * (v j) ^ (2 - 1))) (v j) :=
+          (hasDerivAt_const (v j) bRest).add
+            (((hasDerivAt_const (v j) ((u j) ^ 2)).add (hasDerivAt_pow 2 (v j))).const_mul (a j))
         exact hd.congr_deriv (by ring)
       have hc2d : HasDerivAt (fun s => quadXorCoeff a u (Function.update v j s)) (2 * a j * u j) (v j) := by
         have heq : (fun s => quadXorCoeff a u (Function.update v j s)) =
-            fun s => 2 * ((∑ k ∈ Finset.univ.erase j, a k * u k * v k) + s * (a j * u j)) := by
+            fun s => 2 * (xRest + s * (a j * u j)) := by
           funext s; unfold quadXorCoeff; congr 1
           rw [hsum_upd (fun k t => a k * u k * t) v s]; ring
         rw [heq]
-        have hd := ((hasDerivAt_const (v j) _).add ((hasDerivAt_id (v j)).mul_const (a j * u j))).const_mul 2
+        have hd : HasDerivAt (fun s : ℝ => 2 * (xRest + s * (a j * u j)))
+            (2 * (0 + 1 * (a j * u j))) (v j) :=
+          ((hasDerivAt_const (v j) xRest).add ((hasDerivAt_id (v j)).mul_const (a j * u j))).const_mul 2
         exact hd.congr_deriv (by ring)
       have htot := ((hc0d.pow 2).add ((hc2d.sub_const 1).pow 2)).const_mul (1 / 2 : ℝ)
       have hfun : (fun s => xorPopLoss (quadNet a u (Function.update v j s))) =
@@ -288,15 +301,19 @@ theorem quadratic_xor_loss_noether_and_escape :
   · -- (d) D₄-symmetric manifold invariance
     intro α r
     have hb : quadBias (symXorA α) (symXorU r) (symXorV r) = 0 := by
-      simp [quadBias, symXorA, symXorU, symXorV, Fin.sum_univ_two]; ring
+      simp [quadBias, symXorA, symXorU, symXorV, Fin.sum_univ_two]
     have hc : quadXorCoeff (symXorA α) (symXorU r) (symXorV r) = 4 * α * r ^ 2 := by
       simp [quadXorCoeff, symXorA, symXorU, symXorV, Fin.sum_univ_two]; ring
     refine ⟨hb, hc, ?_, ?_, ?_, ?_, ?_⟩
     · rw [hloss, hb, hc]; ring
-    · simp [hb, hc, symXorA, symXorU, symXorV]; ring
-    · simp [hb, hc, symXorA, symXorU, symXorV]; ring
-    · simp [hb, hc, symXorA, symXorU, symXorV]; ring
-    · simp [hb, hc, symXorA, symXorU, symXorV]; ring
+    · rw [hb, hc]; simp only [symXorA, symXorU, symXorV, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.head_cons]; ring
+    · rw [hb, hc]; simp only [symXorA, symXorU, symXorV, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.head_cons]
+    · rw [hb, hc]; simp only [symXorA, symXorU, symXorV, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.head_cons]; ring
+    · rw [hb, hc]; simp only [symXorA, symXorU, symXorV, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.head_cons]; ring
   · -- (e) Quadratic XOR polynomial escape Θ(1/r₀)
     intro r r0 T hr0 hr0_le hT hr_init hr_end hode
     have hg_deriv : ∀ t ∈ Set.Icc 0 T,
@@ -475,7 +492,7 @@ theorem k_sparse_parity_orthonormality_and_blindness {d : ℕ} :
     rw [← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun i _ => ?_
     by_cases hS : i ∈ S <;> by_cases hT : i ∈ T <;>
-      cases hxi : x i <;> simp [symmDiffSet, bitSign, hS, hT, hxi]
+      cases hxi : x i <;> simp [symmDiffSet, bitSign, hS, hT]
   have hsum_zero : ∀ D : Finset (Fin d), D.Nonempty →
       ∑ x : Fin d → Bool, parityChar D x = 0 := by
     intro D ⟨i0, hi0⟩
@@ -502,14 +519,14 @@ theorem k_sparse_parity_orthonormality_and_blindness {d : ℕ} :
             = ∑ x : Fin d → Bool, parityChar D (flipBitEquiv i0 x) :=
                 (Equiv.sum_comp (flipBitEquiv i0) (parityChar D)).symm
         _ = ∑ x : Fin d → Bool, -parityChar D x := Finset.sum_congr rfl fun x _ => hneg x
-        _ = -∑ x : Fin d → Bool, parityChar D x := Finset.sum_neg_distrib
+        _ = -∑ x : Fin d → Bool, parityChar D x := by rw [Finset.sum_neg_distrib]
     linarith
   have horth : ∀ S T : Finset (Fin d),
       ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, parityChar S x * parityChar T x =
         if S = T then 1 else 0 := by
     intro S T
     have hcard : (Fintype.card (Fin d → Bool) : ℝ) = (2 : ℝ) ^ d := by
-      simp [Fintype.card_fun]
+      simp
     have h2ne : (2 : ℝ) ^ d ≠ 0 := by positivity
     simp_rw [hprod S T]
     by_cases hST : S = T
@@ -632,10 +649,10 @@ theorem zp_modular_addition_fourier_circuit {p : ℕ} (hp : 3 ≤ p) :
     rw [this, Real.sin_pi_sub, Real.sin_pi_div_three]
   have hcos_4pi3 : Real.cos (4 * Real.pi / 3) = -1 / 2 := by
     have : 4 * Real.pi / 3 = Real.pi + Real.pi / 3 := by ring
-    rw [this, Real.cos_pi_add, Real.cos_pi_div_three]; ring
+    rw [this, Real.cos_add, Real.cos_pi, Real.sin_pi, Real.cos_pi_div_three]; ring
   have hsin_4pi3 : Real.sin (4 * Real.pi / 3) = -(Real.sqrt 3 / 2) := by
     have : 4 * Real.pi / 3 = Real.pi + Real.pi / 3 := by ring
-    rw [this, Real.sin_pi_add, Real.sin_pi_div_three]
+    rw [this, Real.sin_add, Real.cos_pi, Real.sin_pi, Real.sin_pi_div_three]; ring
   have h3phase : ∀ α β : ℝ,
       ∑ r : Fin 3,
         (Real.cos (α + 2 * Real.pi * (r.val : ℝ) / 3) +
@@ -645,7 +662,8 @@ theorem zp_modular_addition_fourier_circuit {p : ℕ} (hp : 3 ≤ p) :
     rw [Fin.sum_univ_three]
     have h0 : 2 * Real.pi * ((0 : Fin 3).val : ℝ) / 3 = 0 := by norm_num
     have h1 : 2 * Real.pi * ((1 : Fin 3).val : ℝ) / 3 = 2 * Real.pi / 3 := by norm_num
-    have h2 : 2 * Real.pi * ((2 : Fin 3).val : ℝ) / 3 = 4 * Real.pi / 3 := by norm_num
+    have h2 : 2 * Real.pi * ((2 : Fin 3).val : ℝ) / 3 = 4 * Real.pi / 3 := by
+      simp only [Fin.val_two]; norm_cast; ring
     rw [h0, h1, h2, add_zero, sub_zero,
       Real.cos_add α (2 * Real.pi / 3), Real.cos_sub β (2 * Real.pi / 3),
       Real.cos_add α (4 * Real.pi / 3), Real.cos_sub β (4 * Real.pi / 3),
@@ -700,9 +718,10 @@ theorem zp_modular_addition_fourier_circuit {p : ℕ} (hp : 3 ≤ p) :
         have hpi_ne : Real.pi ≠ 0 := Real.pi_ne_zero
         have hm_eq : (m : ℝ) = (p : ℝ) * (q : ℝ) := by
           dsimp only [θ] at hq
-          have : (m : ℝ) / p * Real.pi = (q : ℝ) * Real.pi := by linarith
-          have : (m : ℝ) / p = (q : ℝ) := mul_right_cancel₀ hpi_ne this
-          exact (div_eq_iff hp_pos.ne').mp this |>.trans (mul_comm _ _)
+          have h1 : (m : ℝ) / p * Real.pi = (q : ℝ) * Real.pi := by
+            rw [← hq]; ring
+          have h2 : (m : ℝ) / p = (q : ℝ) := mul_right_cancel₀ hpi_ne h1
+          exact ((div_eq_iff hp_pos.ne').mp h2).trans (mul_comm _ _)
         have hm_int : m = (p : ℤ) * q := by exact_mod_cast hm_eq
         exact hcond (hdvd_iff.mp ⟨q, hm_int⟩)
       have htele : 2 * Real.sin (θ / 2) * ∑ k ∈ Finset.range p, Real.cos ((k : ℝ) * θ) =
@@ -750,7 +769,8 @@ theorem zp_modular_addition_fourier_circuit {p : ℕ} (hp : 3 ≤ p) :
     have htot := hf_inv a b c
     linarith
   · -- (d) 3(p-1) < p² for p ≥ 3
-    nlinarith
+    have hp1 : p = (p - 1) + 1 := by omega
+    rw [hp1]; nlinarith
 
 /-! ### Part 5: Concrete Numerical Witnesses -/
 
@@ -786,11 +806,11 @@ theorem nonlinear_circuits_d38_witness :
     norm_num at hpow
     linarith
   · refine ⟨fun w₀ w₁ w₂ => (relu_xor_four_neuron_exact_circuit.2 w₀ w₁ w₂).2,
-      by simp [reluXor, relu],
       by simp [reluXor, relu]; norm_num,
       by simp [reluXor, relu]; norm_num,
-      by simp [reluXor, relu]⟩
-  · simp [Finset.card_powersetCard]
+      by simp [reluXor, relu]; norm_num,
+      by simp [reluXor, relu]; norm_num⟩
+  · simp [Finset.card_powersetCard]; decide
   · have hz := (zp_modular_addition_fourier_circuit (p := 5) (by omega)).2.2.1
     refine ⟨by omega, by omega, ?_, ?_⟩
     · have h := hz ⟨2, by omega⟩ ⟨4, by omega⟩ ⟨1, by omega⟩
