@@ -258,16 +258,18 @@ private lemma sum_grid_bon (p : ℝ) (H B : ℕ) :
         (if ∀ b : Fin B, ∃ t : Fin H, Y b t = true then (1 : ℝ) else 0) *
           gridWeight (1 - p) B H Y := by
       intro Y
+      have he_symm : ∀ (b : Fin B) (t : Fin H), e.symm Y t b = !(Y b t) := fun b t => by
+        simp [e, boolNot, Equiv.piComm]
       have hpred : (∀ b : Fin B, ∃ t : Fin H, e.symm Y t b = false) ↔
           (∀ b : Fin B, ∃ t : Fin H, Y b t = true) := by
         refine forall_congr' fun b => exists_congr fun t => ?_
-        change (!(Y b t) = false) ↔ (Y b t = true)
+        rw [he_symm b t]
         cases Y b t <;> simp
       have hw : gridWeight p H B (e.symm Y) = gridWeight (1 - p) B H Y := by
         unfold gridWeight
         rw [Finset.prod_comm]
         refine Finset.prod_congr rfl fun b _ => Finset.prod_congr rfl fun t _ => ?_
-        change (if !(Y b t) then p else 1 - p) = (if Y b t then 1 - p else 1 - (1 - p))
+        rw [he_symm b t]
         cases Y b t <;> simp
       simp [hpred, hw]
     simp_rw [heq_term]
@@ -450,7 +452,7 @@ theorem bestOfN_vs_prm_tree_search_scaling
         simp [h, h']
       · simp only [h, ↓reduceIte]
         split_ifs <;> norm_num
-    · simp only [hX₀_not_bon, ↓reduceIte, hX₀_prm, zero_mul, one_mul, implies_true, forall_const]
+    · simp only [hX₀_not_bon, ↓reduceIte, hX₀_prm, zero_mul, one_mul, implies_true]
       exact hX₀_pos
   · -- (e1) Strict ceiling bound for every finite B
     intro B
@@ -588,7 +590,7 @@ theorem cot_error_vs_self_correction_phase_transition
       simp only [cotAcc, ih, pow_succ]
       ring
   have hzero_tend : Tendsto (cotAcc α 0 p₀) atTop (nhds 0) := by
-    have hpow := tendsto_pow_atTop_nhds_zero_of_lt_one (by linarith [hα1]) (by linarith [hα0])
+    have hpow := tendsto_pow_atTop_nhds_zero_of_lt_one (r := 1 - α) (by linarith) (by linarith)
     have h := hpow.mul_const p₀
     have heq : cotAcc α 0 p₀ = fun t => (1 - α) ^ t * p₀ := funext hzero_closed
     rw [heq]
@@ -766,7 +768,7 @@ theorem imperfect_verifier_best_of_n_goodhart_ceiling
     ring
   have htend_noisy : Tendsto (bonNoisyAcc q δ ε) atTop (nhds precPass) := by
     have hpow := tendsto_pow_atTop_nhds_zero_of_lt_one hsFail_pos.le hsFail_lt1
-    have h := tendsto_const_nhds.sub (hpow.mul_const (precPass - precFail))
+    have h := (tendsto_const_nhds (x := precPass)).sub (hpow.mul_const (precPass - precFail))
     have heq : bonNoisyAcc q δ ε = fun N => precPass - sFail ^ N * (precPass - precFail) :=
       funext hcurve
     rw [heq]
@@ -951,7 +953,7 @@ lemma klTerm_convex_pair {u₁ u₂ v₁ v₂ α : ℝ}
     by_cases h2 : u₂ = 0
     · subst h2; simp
     · have hu2p : 0 < u₂ := lt_of_le_of_ne hu₂ (Ne.symm h2)
-      have hne : α * 0 + (1 - α) * u₂ ≠ 0 := by positivity
+      have hne : (1 - α) * u₂ ≠ 0 := by positivity
       simp only [↓reduceIte, mul_zero, zero_add, h2, hne]
       have hratio : ((1 - α) * u₂) / (α * v₁ + (1 - α) * v₂) ≤ u₂ / v₂ := by
         rw [div_le_div_iff₀ hv_pos hv₂]
@@ -961,7 +963,7 @@ lemma klTerm_convex_pair {u₁ u₂ v₁ v₂ α : ℝ}
   · by_cases h2 : u₂ = 0
     · subst h2
       have hu1p : 0 < u₁ := lt_of_le_of_ne hu₁ (Ne.symm h1)
-      have hne : α * u₁ + (1 - α) * 0 ≠ 0 := by positivity
+      have hne : α * u₁ ≠ 0 := by positivity
       simp only [h1, ↓reduceIte, mul_zero, add_zero, hne]
       have hratio : (α * u₁) / (α * v₁ + (1 - α) * v₂) ≤ u₁ / v₁ := by
         rw [div_le_div_iff₀ hv_pos hv₁]
