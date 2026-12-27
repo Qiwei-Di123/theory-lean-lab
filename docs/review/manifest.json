@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "da6f378",
-  "commit_date": "2026-12-27 11:48:22 +0000",
-  "generated_at": "2026-12-27 11:52 UTC",
+  "commit_sha": "3d2e0c8",
+  "commit_date": "2026-12-27 12:38:10 +0000",
+  "generated_at": "2026-12-27 12:42 UTC",
   "integrity_passed": true,
-  "total_lean_files": 190,
-  "total_lines": 121498,
-  "total_theorems": 1261,
-  "total_lemmas": 415,
+  "total_lean_files": 191,
+  "total_lines": 124354,
+  "total_theorems": 1272,
+  "total_lemmas": 422,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 39,
     "O": 40,
     "D": 39,
-    "M": 39
+    "M": 40
   },
   "recent_modules": [
+    {
+      "id": "M40",
+      "title": "M40 (`M-6` | Level-2 Deepening toward `SOLID`: Random Matrix Theory & Free Probability Macro-Laws): — Wigner Semicircle / Catalan & Free Additive Convolution, Marchenko–Pastur / Na",
+      "theorems": 11,
+      "file": "TheoryLab/NNSubRiemannian/M40FreeProbNarayanaWeylDK.lean"
+    },
     {
       "id": "D39",
       "title": "D39 (`D-7` | Level-2 Frontier: Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts): — Spurious-Shortcut ERM vs. Group-DRO Minimax Optimality, Covariate/Label-",
@@ -71,26 +77,20 @@
       "title": "D37 (`D-9` | Level-2 Frontier: Multi-Agent, Self-Play & Game-Theoretic Training Dynamics): — Bilinear Min-Max Games — Simultaneous-GDA Blowup, Continuous Hamiltonian Conservation, ",
       "theorems": 8,
       "file": "TheoryLab/NNSubRiemannian/D37BilinearMinMaxAndExtragradient.lean"
-    },
-    {
-      "id": "O38",
-      "title": "O38 (`O-7` | Level-2 Frontier): Fisher-Rao Natural Gradient Invariance, Gauss-Newton vs. Hessian PSD Gap & K-FAC",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/O38NaturalGradGaussNewtonAndKFAC.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 72.3,
-      "est_tokens": 20736
+      "size_kb": 74.1,
+      "est_tokens": 21291
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 46.1,
-      "est_tokens": 12636
+      "size_kb": 45.2,
+      "est_tokens": 12369
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -113,8 +113,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 220.6,
-      "est_tokens": 60034
+      "size_kb": 228.1,
+      "est_tokens": 62093
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1048.4,
-      "est_tokens": 286081
+      "size_kb": 1055.9,
+      "est_tokens": 288140
     }
   }
 }

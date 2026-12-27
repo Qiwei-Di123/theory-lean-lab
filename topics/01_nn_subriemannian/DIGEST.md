@@ -5685,3 +5685,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 ---
 
 
+
+## 2026-12-27 · M40 验真卡片：【Level-2 深化 `M-6` · **第 191 个 Lean 文件！**】Wigner 半圆律 / Catalan 自由加性、Narayana–MP 矩与 `M36.mpStieltjes` 精确桥接（抓出原推导缺 `γ` 符号错！）、以及 Weyl 交错与常数 1 算子范数 Davis–Kahan `sin Θ`
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**18 条公开定理/引理，0 `sorry`、0 错误、0 自定义公理**；仅 `card_allDyck_succ`/`hsum01` 内含无害 `(try dsimp only)` 提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52109709067` / `commit 3d2e0c8`，`3320/3320` jobs，`check_integrity.py` **191** 文件通过，全部 `1695` 条声明核验干净，`#print axioms` 全部 **18/18** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M40FreeProbNarayanaWeylDK.lean`
+
+### 一句话白话
+**把随机矩阵与自由概率的三座大山一次用纯初等组合与线性代数彻底锁死——不依赖任何积分或外部黑盒：**
+1. **Wigner 半圆律 / Catalan 闭式与自由加性卷积（`card_allDyck_eq_cat`、`catalan_closed_form`、`wigner_semicircle_stieltjes_and_free_additivity`）**：用 Dyck 路径前缀反射双射从零证明 **`(k + 1) C_k = C(2k, k)`** 与 **`k! (k + 1)! C_k = (2k)!`**、Segner 卷积递推及奇数阶矩全 0；严格证明正尾 Stieltjes **`G_v(z) = (z - √(z² - 4v))/(2v)`** 满足 **`v G² - z G + 1 = 0`**、精确逆 **`K(w) = v w + 1/w`** 与 Voiculescu R 变换 **`R_v(w) = v w`**，从而给出自由加性卷积 **`R_{v₁} + R_{v₂} = R_{v₁+v₂}`**（方差严格相加、高阶自由累积量全 0），同时显式区分负尾约定 `G_neg² + z G_neg + 1 = 0`！
+2. **Narayana 多项式 / Marchenko–Pastur 矩与 `M36.mpStieltjes` 精确桥接（`narayana_eq_det_and_dvd`、`card_goodPairs_eq_narayana`、`mpMoment_recurrence`、`marchenko_pastur_narayana_and_m36_bridge`）**：用子集对前缀差反射对合从零证明整除性与 **`N(n+1, s) = C(n, s)² - badCount n s`**，再通过首次回零分解证明 Narayana 多项式严格服从 MP Stieltjes 二次递推！**直接纠错原推导的缺 `γ` 与符号错误**：真方程是 **`γ z s² - (z + γ - 1) s + 1 = 0`**（而非 `z s² + (z + γ - 1) s + 1 = 0`），并锁死 R 变换 **`R_MP(w) = 1/(1 - γ w)`**（`κ_n = γ^{n-1}`）精确反演 `M36.mpStieltjes`、前 `K` 阶截断级数精确抵消、`γ = 1` 退化为 Catalan、转置对偶 **`γ^{k-1} m_k(γ⁻¹) = m_k(γ)`**、均值 `1`、方差 `γ`、三阶中心矩 `γ²`、偏度 `√γ` 及四阶中心矩 `γ³ + 2γ²`！
+3. **任意维 Weyl 稳定性、秩 `r` 交错与常数 1 算子范数 Davis–Kahan `sin Θ`（`exists_sorted_orth_eigen`、`weyl_eigenvalue_stability_and_interlacing`、`davis_kahan_sin_theta`）**：用相邻对换逆序数最小化构造升序正交特征基；用鸽巢维数计数证得任意对称矩阵双边 **`|λ_k(A+E) - λ_k(A)| ≤ M`**、PSD 单调性、精确秩 `r` 交错 **`λ_k(A) ≤ λ_k(A+E) ≤ λ_{k+r}(A)`** 及多尖峰离群特征值计数下界；再用**平移预解式迭代 `X = R Q⁻¹ + P X Q⁻¹`**（零积分、零紧致性、**零 `√r` 损失**！）证得任意 `(n, s, r)` 精确常数 1 算子范数 **`‖Uᵀ V‖_op ≤ ‖E‖_op / Δ`** 以及双边谱隙 Frobenius 界 **`Δ² ‖Uᵀ V‖_F² ≤ ‖Uᵀ E V‖_F²`**！
+
+### 成立前提（与被 Lean 抓出的纠错 / 透明边界）
+- **抓出的符号/系数错误（评 `MINOR_DIFF` 的核心原因）**：原 `CONJECTURES.md` 写的是 `z s² + (z + γ - 1) s + 1 = 0`——Lean 直接锁死 `M36.mpStieltjes` 满足 **`γ z s² - (z + γ - 1) s + 1 = 0`**！且半圆律也显式拆开正尾（`G² - zG + 1 = 0`，`z=5/2` 时 `+1/2`）与负尾（`G² + zG + 1 = 0`，`z=5/2` 时 `-1/2`）。
+- **诚实范围边界**：算子范数 Davis–Kahan 证明了单边谱隙情形（反方向可由 `-A, -B, -E` 对称得到），双边中间带谱隙给出的是 Frobenius 界；自由加性卷积停留在 R 变换 / 半圆与 MP 矩级数层面，尚未形式化一般非交叉划分格 `NC(n)` 与 Wishart 随机矩阵弱收敛 `n⁻¹ X Xᵀ → μ_MP`。
+
+### 极简具体例子（`free_prob_narayana_weyl_dk_m40_witness`）
+- **Catalan 与半圆律**：`C_0..C_4 = (1, 1, 2, 5, 14)`；`z = 5/2` 时正尾 **`+1/2`**、负尾 **`-1/2`**；`R_2(w) + R_3(w) = R_5(w)`。
+- **MP 与 `M36` 桥接**：`γ = 1/2` 时 **`m_1 = 1, m_2 = 3/2, m_3 = 11/4, m_4 = 45/8`**，且 `(1/2)² m_3(2) = m_3(1/2)`；`γ = 1, z = 9/2` 时 **`M36.mpStieltjes = 1/3`**、`R_1(1/3) = 3/2`、`3 + 3/2 = 9/2`。
+- **Weyl 与 Davis–Kahan 精确取等**：`A = diag(0, 3), E = diag(2, 2)` 两特征值误差均 **`= 2 = ‖E‖_op`**；`A = diag(1, 0), E = ![[-1/2, 1/2], [1/2, 1/2]]`（`‖E‖_op = 1/√2, Δ = 1`）扰动顶特征向量 `(1/√2, 1/√2)` 满足 **`|sin θ| = 1/√2 = ‖E‖_op / Δ`**，常数 `1` 严丝合缝！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M40FreeProbNarayanaWeylDK.lean` **18 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - 核心主定理：`card_allDyck_eq_cat`、`catalan_closed_form`、`wigner_semicircle_stieltjes_and_free_additivity`、`narayana_eq_det_and_dvd`、`card_goodPairs_eq_narayana`、`mpMoment_recurrence`、`marchenko_pastur_narayana_and_m36_bridge`、`exists_sorted_orth_eigen`、`weyl_eigenvalue_stability_and_interlacing`、`davis_kahan_sin_theta`、`free_prob_narayana_weyl_dk_m40_witness`。
+- **Kernel 公理核查**：CI 全库 `1695` 条声明（`53265` 常量）及 `M40` 全部 **18/18** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（抓出并修正 MP 缺 `γ` 与符号错误、区分半圆律双符号约定，并诚实标注尚未涵盖 `NC(n)` 一般累积量格与 Wishart 弱收敛；**第 191 个 Lean 文件，下一步轮换至 `A40` [`A-7`]！**）。
+---

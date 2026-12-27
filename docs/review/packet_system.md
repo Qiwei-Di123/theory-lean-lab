@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `da6f378`, committed `2026-12-27 11:48:22 +0000`)
-- **Generated**: `2026-12-27 11:52 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 190 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `190` Lean files (`121,498` lines), **`1261`** public `theorem` declarations, **`415`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=40 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3d2e0c8`, committed `2026-12-27 12:38:10 +0000`)
+- **Generated**: `2026-12-27 12:42 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 191 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `191` Lean files (`124,354` lines), **`1272`** public `theorem` declarations, **`422`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=40 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -154,7 +154,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`D-7`** | `D` | Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts | 🟡 PROTOTYPE | `D39` — Gaussian spurious-shortcut exact `2×2` ERM (`w_s* = 0 ↔ ρ = 0 ∨ v_c = 0`), `HasDerivAt` initial simplicity bias (`|ρ| μ_s > μ_c`), exact group-risk gap & unique global Group-DRO minimax `(μ_c/(μ_c² + v_c), 0)` strictly beating ERM; hard & soft entropy-regularized Group-DRO simplex duality (`q_τ` uniqueness + log-sum-exp sandwich); covariate-shift IW unbiasedness & Bayes invariance vs binary label-shift log-odds intercept shift & exact BBSE `C⁻¹ μ_q`; exact Brier & binary Log-Loss strict properness regrets, Murphy (1973) `REL - RES + UNC` decomposition (`REL = 0 ↔ calibrated`), and `ECE ≤ √REL`. Gap: multi-step nonlinear spurious-feature gradient trajectories, continuous-support Radon-Nikodym importance weighting, and temperature-scaling calibration optimality on multi-class logits. |
 | **`D-8`** | `D` | Self-Supervised, Contrastive & Predictive Representation Dynamics | 🟡 PROTOTYPE | `D36` — exact InfoNCE alignment-uniformity split, regular Simplex ETF global minimizer & `finrank < K - 1` collapse impossibility + existence in `ℝ^K`, symmetric no-stopgrad exponential collapse, BYOL universal Noether law `‖W‖_F² + 2 tr P = const`, & eigenmode anti-collapse invariant. Gap: full nonlinear masked-prediction/JEPA dynamics & stochastic augmentation trajectories. |
 | **`D-9`** | `D` | Multi-Agent, Self-Play & Game-Theoretic Training Dynamics | 🟡 PROTOTYPE | `D37` — bilinear min-max 5-way separation: exact Sim-GDA Pythagorean blowup `(1+η²σ²)ᵗ`, continuous Hamiltonian conservation & unconstrained Nash iff, Alternating-GDA symplectic shadow Hamiltonian `‖x‖²+‖y‖²-η xᵀAy` conservation & uniform two-sided trapping, Extragradient exact identity / factorized contraction / `η = 1/L` phase transition (period-4 at `1`, blowup `> 1`), Proximal-Point unconditional contraction, & Matching Pennies unique mixed Nash. Gap: general non-convex-non-concave games, projected simplex / optimistic MWU dynamics, & multi-player non-zero-sum equilibria. |
-| **`M-6`** | `M` | Random Matrix Theory (RMT) & Free Probability Macro-Laws | 🟡 PROTOTYPE | `M36` — exact finite-D additive/multiplicative rank-1 secular equations, orthogonal invariance, strict Cauchy interlacing, sharp emergence threshold `θ_c`, AND analytic MP Stieltjes/BBP phase transition (`θ_c = √γ`, `λ_out = (1+θ)(1+γ/θ)`, overlap `(1-γ/θ²)/(1+γ/θ)`). Gap: asymptotic convergence `n⁻¹ X Xᵀ → μ_MP`, multi-spike / non-Hermitian bulk, & heavy-tailed spectral exponents. |
+| **`M-6`** | `M` | Random Matrix Theory (RMT) & Free Probability Macro-Laws | 🟡 PROTOTYPE | `M36, M40` — exact finite-D additive/multiplicative rank-1 secular equations, orthogonal invariance, Cauchy interlacing, BBP phase transition (`θ_c = √γ`, `λ_out = (1+θ)(1+γ/θ)`, overlap `(1-γ/θ²)/(1+γ/θ)`), AND `M40` Catalan/Dyck reflection bijection + semicircle Stieltjes (both sign conventions) & free additive R-transform `R_{v₁}+R_{v₂}=R_{v₁+v₂}`, Narayana-MP reflection bijection bridged directly to `M36.mpStieltjes` (`γ z s² - (z+γ-1) s + 1 = 0`, R-transform `1/(1-γw)`, truncated cancellation, transpose duality `γ^{k-1} m_k(γ⁻¹) = m_k(γ)`), Weyl stability, rank-`r` PSD interlacing, outlier count lower bound, and arbitrary-`(n, s, r)` sharp constant-`1` operator-norm Davis–Kahan `sin Θ` (shifted-resolvent proof, zero `√r` loss!). Gap: asymptotic convergence `n⁻¹ X Xᵀ → μ_MP`, general non-crossing partition `NC(n)` cumulant algebra, non-Hermitian bulk, & heavy-tailed spectral exponents. |
 | **`M-7`** | `M` | Information Theory, Bottleneck, Compression & Rate-Distortion | 🟡 PROTOTYPE | `M37` — exact Gaussian reverse water-filling optimality/uniqueness/pruning cutoff, finite-alphabet Shannon Data-Processing chain rule (`I(X;Y)-I(X;Z)=I(X;Y|Z)≥0` with sufficiency iff), & Gaussian Information Bottleneck 2nd-order phase transition (`β_c = 1/ρ²`). Gap: non-Gaussian Blahut-Arimoto convergence, MDL/Kolmogorov complexity bounds, & discrete multi-layer neural quantization rate-distortion limits. |
 | **`M-8`** | `M` | Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges | 🟡 PROTOTYPE | `M38` — exact Gibbs inequality (allowing boundary zeros), Fenchel-Rockafellar duality gap `F_τ(μ)-D(λ) = ½‖r-λ‖² + τ KL(μ‖G_λ)`, Boltzmann-Gibbs global optimality & strict uniqueness, Fisher-Rao birth-death dissipation `-Var_μ(g) ≤ 0` with zero spurious local minima, exact finite-particle `O(1/m)` product variance, coordinatewise Kantorovich/W₁ sensitivity, & `1/m` vs `1/√m` velocity scaling. Gap: infinite-D measure-space Wasserstein-2 PDE existence, Brouwer fixed-point existence, & multi-step nonlinear particle propagation of chaos. |
 | **`M-9`** | `M` | Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws | 🟡 PROTOTYPE | `M39` — exact Best-of-`N` exponential lower bound `N ≥ (1 - η) p^{-H}` & log-factor bound vs oracle PRM quasi-linear `B H = O((H/p) log(H/η))`, exact equal-budget pointwise dominance (`prmSuccess ≥ bonSuccess`, strict for `H, B ≥ 2`), noisy PRM horizon ceiling `qStep^H` & attainment transition, CoT 2-state error vs self-correction exact closed form / oscillation / `β > α` majority phase transition, binary noisy-verifier Best-of-`N` precision cancellation & monotonicity trichotomy + 3-type Goodhart rise-then-collapse `(1-ε)^N - (1-q-ε)^N → 0`, general finite-state Doeblin Markov KL contraction `(1 - a)^T → 0`, and 1D Gaussian VP DDPM forward KL contraction `(1 - β)^T → 0`. Gap: multi-beam backtracking trees, value-guided MCTS, and `d`-D non-Gaussian reverse diffusion score-error KL/W₂ discretization bounds. |
@@ -323,7 +323,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D38`** (5 thms): D38 (`D-6` | Level-2 Frontier: True Multi-Step Nonlinear Feature Learning & Circuit Formation): — 2-Layer Quad…
 - **`D39`** (5 thms): D39 (`D-7` | Level-2 Frontier: Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts): — Sp…
 
-### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (39 modules)
+### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (40 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -363,10 +363,147 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`M37`** (4 thms): M37 (`M-7` | Level-2 Frontier: Information Theory, Bottleneck & Rate-Distortion): — Gaussian Rate-Distortion R…
 - **`M38`** (5 thms): M38 (`M-8` | Level-2 Frontier: Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges): — Entropic …
 - **`M39`** (5 thms): M39 (`M-9` | Level-2 Frontier: Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws): — Best-o…
+- **`M40`** (11 thms): M40 (`M-6` | Level-2 Deepening toward `SOLID`: Random Matrix Theory & Free Probability Macro-Laws): — Wigner S…
 
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `M40` — M40 (`M-6` | Level-2 Deepening toward `SOLID`: Random Matrix Theory & Free Probability Macro-Laws): — Wigner Semicircle / Catalan & Free Additive Convolution, Marchenko–Pastur / Na
+*File*: `TheoryLab/NNSubRiemannian/M40FreeProbNarayanaWeylDK.lean` (2856 lines | 11 theorems, 7 lemmas, 18 defs)
+
+```lean
+theorem card_allDyck_eq_cat (k : ℕ) : (allDyck k).card = cat k
+
+theorem catalan_closed_form (k : ℕ) :
+    (k + 1) * cat k = Nat.choose (2 * k) k ∧
+    k.factorial * (k + 1).factorial * cat k = (2 * k).factorial
+
+theorem wigner_semicircle_stieltjes_and_free_additivity :
+    (∀ k : ℕ, scMoment (2 * k + 1) = 0 ∧ scMoment (2 * k) = cat k) ∧
+    (∀ k : ℕ, scMoment (2 * k + 2) = ∑ j : Fin (k + 1), scMoment (2 * j.val) * scMoment (2 * (k - j.val))) ∧
+    (∀ v z : ℝ, 0 < v → 2 * Real.sqrt v < z →
+      let G := scStieltjesVar v z
+      v * G ^ 2 - z * G + 1 = 0 ∧
+      0 < G ∧ v * G < Real.sqrt v ∧
+      v * G + 1 / G = z ∧
+      HasDerivAt (scStieltjesVar v) ((1 - z / Real.sqrt (z ^ 2 - 4 * v)) / (2 * v)) z) ∧
+    (∀ z : ℝ, 2 < z →
+      scStieltjesNeg z = -scStieltjesVar 1 z ∧
+      scStieltjesNeg z ^ 2 + z * scStieltjesNeg z + 1 = 0) ∧
+    (∀ v w : ℝ, 0 < v → 0 < w → v * w ^ 2 < 1 →
+      scStieltjesVar v (1 / w + scR v w) = w) ∧
+    (∀ v₁ v₂ w : ℝ, scR v₁ w + scR v₂ w = scR (v₁ + v₂) w) ∧
+    (∀ K : ℕ, ∀ z : ℝ, z ≠ 0 →
+      scTrunc K z ^ 2 - z * scTrunc K z + 1 =
+        ∑ j ∈ Finset.range (K + 1), ∑ l ∈ Finset.range (K + 1),
+          if K < j + l + 1 then (cat j : ℝ) * (cat l : ℝ) * (z⁻¹) ^ (2 * (j + l + 1)) else 0)
+
+theorem narayana_eq_det_and_dvd (n s : ℕ) (hs : s ≤ n) :
+    (n + 1) ∣ Nat.choose (n + 1) (s + 1) * Nat.choose (n + 1) s ∧
+    badCount n s ≤ Nat.choose n s ^ 2 ∧
+    narayana n s = Nat.choose n s ^ 2 - badCount n s
+
+theorem card_goodPairs_eq_narayana (n s : ℕ) (hs : s ≤ n) :
+    (goodPairs n s).card = narayana n s
+
+theorem mpMoment_recurrence (γ : ℝ) (k : ℕ) :
+    mpMoment γ (k + 1) =
+      γ * (∑ j : Fin (k + 1), mpMoment γ j.val * mpMoment γ (k - j.val)) - (γ - 1) * mpMoment γ k
+
+theorem marchenko_pastur_narayana_and_m36_bridge :
+    (∀ k : ℕ, mpMoment 1 k = (cat k : ℝ)) ∧
+    (∀ γ : ℝ, ∀ k : ℕ, γ ≠ 0 → 1 ≤ k → γ ^ (k - 1) * mpMoment γ⁻¹ k = mpMoment γ k) ∧
+    (∀ γ : ℝ,
+      mpMoment γ 1 = 1 ∧
+      mpMoment γ 2 = 1 + γ ∧
+      mpMoment γ 3 = 1 + 3 * γ + γ ^ 2 ∧
+      mpMoment γ 4 = 1 + 6 * γ + 6 * γ ^ 2 + γ ^ 3 ∧
+      mpMoment γ 2 - mpMoment γ 1 ^ 2 = γ ∧
+      mpMoment γ 3 - 3 * mpMoment γ 2 * mpMoment γ 1 + 2 * mpMoment γ 1 ^ 3 = γ ^ 2 ∧
+      mpMoment γ 4 - 4 * mpMoment γ 3 * mpMoment γ 1 + 6 * mpMoment γ 2 * mpMoment γ 1 ^ 2 -
+        3 * mpMoment γ 1 ^ 4 = γ ^ 3 + 2 * γ ^ 2) ∧
+    (∀ γ : ℝ, 0 < γ →
+      (mpMoment γ 3 - 3 * mpMoment γ 2 * mpMoment γ 1 + 2 * mpMoment γ 1 ^ 3) /
+        (γ * Real.sqrt γ) = Real.sqrt γ ∧
+      (mpMoment γ 3 - 3 * mpMoment γ 2 * mpMoment γ 1 + 2 * mpMoment γ 1 ^ 3) / γ = γ) ∧
+    (∀ γ z : ℝ, 0 < γ → M36.mpEdgePlus γ < z →
+      let s := M36.mpStieltjes γ z
+      γ * z * s ^ 2 - (z + γ - 1) * s + 1 = 0 ∧
+      0 < s ∧ γ * s < 1 ∧
+      1 / s + mpR γ s = z) ∧
+    (∀ γ w : ℝ, 0 < γ → 0 < w → w < 1 / (Real.sqrt γ * (1 + Real.sqrt γ)) →
+      M36.mpEdgePlus γ < 1 / w + mpR γ w ∧
+      M36.mpStieltjes γ (1 / w + mpR γ w) = w) ∧
+    (∀ γ : ℝ, ∀ K : ℕ, ∀ z : ℝ, z ≠ 0 →
+      γ * z * mpTrunc γ K z ^ 2 - (z + γ - 1) * mpTrunc γ K z + 1 =
+        γ * (∑ j ∈ Finset.range (K + 1), ∑ l ∈ Finset.range (K + 1),
+          if K < j + l + 1 then mpMoment γ j * mpMoment γ l * (z⁻¹) ^ (j + l + 1) else 0) -
+        (γ - 1) * mpMoment γ K * (z⁻¹) ^ (K + 1))
+
+theorem exists_sorted_orth_eigen {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : Aᵀ = A) :
+    ∃ (Q : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ), IsOrthEigen A Q lam ∧ Monotone lam
+
+theorem weyl_eigenvalue_stability_and_interlacing {n : ℕ}
+    {A E Q_A Q_B : Matrix (Fin n) (Fin n) ℝ} {lamA lamB : Fin n → ℝ}
+    (hEA : IsOrthEigen A Q_A lamA) (hMA : Monotone lamA)
+    (hEB : IsOrthEigen (A + E) Q_B lamB) (hMB : Monotone lamB) :
+    (∀ M : ℝ, OpBound E M → ∀ k : Fin n, |lamB k - lamA k| ≤ M) ∧
+    ((∀ v : Fin n → ℝ, 0 ≤ dotProduct v (E.mulVec v)) →
+      (∀ k : Fin n, lamA k ≤ lamB k) ∧
+      (∀ (r : ℕ) (K : Submodule ℝ (Fin n → ℝ)), n ≤ Module.finrank ℝ K + r →
+        (∀ v ∈ K, dotProduct v (E.mulVec v) = 0) →
+        ∀ (k : Fin n) (hk : k.val + r < n), lamB k ≤ lamA ⟨k.val + r, hk⟩)) ∧
+    (∀ (r : ℕ) (W : Submodule ℝ (Fin n → ℝ)) (μ : ℝ), r ≤ Module.finrank ℝ W →
+      (∀ v ∈ W, v ≠ 0 → μ * dotProduct v v < dotProduct v ((A + E).mulVec v)) →
+      ∀ k : Fin n, n - r ≤ k.val → μ < lamB k)
+
+theorem davis_kahan_sin_theta {n s r : ℕ}
+    {A E : Matrix (Fin n) (Fin n) ℝ}
+    {U : Matrix (Fin n) (Fin s) ℝ} {V : Matrix (Fin n) (Fin r) ℝ}
+    {Λ₁ : Matrix (Fin s) (Fin s) ℝ} {Λ₂ : Matrix (Fin r) (Fin r) ℝ}
+    (hA : Aᵀ = A) (hΛ₁_sym : Λ₁ᵀ = Λ₁) (hΛ₂_sym : Λ₂ᵀ = Λ₂)
+    (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1)
+    (hAU : A * U = U * Λ₁) (hBV : (A + E) * V = V * Λ₂) :
+    (∀ (Δ : ℝ), 0 < Δ →
+      (∀ (Q₁ : Matrix (Fin s) (Fin s) ℝ) (α : Fin s → ℝ)
+         (Q₂ : Matrix (Fin r) (Fin r) ℝ) (β : Fin r → ℝ),
+        IsOrthEigen Λ₁ Q₁ α → IsOrthEigen Λ₂ Q₂ β →
+        (∀ i j, Δ ≤ |β j - α i|)) →
+      Δ ^ 2 * (∑ i : Fin s, ∑ j : Fin r, (Uᵀ * V) i j ^ 2) ≤
+        ∑ i : Fin s, ∑ j : Fin r, (Uᵀ * E * V) i j ^ 2) ∧
+    (∀ (a Δ C_E : ℝ), 0 < Δ →
+      (∀ u : Fin s → ℝ, dotProduct u (Λ₁.mulVec u) ≤ a * dotProduct u u) →
+      (∀ v : Fin r → ℝ, (a + Δ) * dotProduct v v ≤ dotProduct v (Λ₂.mulVec v)) →
+      OpNormLe E C_E →
+      OpNormLe (Uᵀ * V) (C_E / Δ) ∧
+      ∀ v : Fin r → ℝ, dotProduct ((Uᵀ * V).mulVec v) ((Uᵀ * V).mulVec v) ≤
+        (C_E / Δ) ^ 2 * dotProduct v v)
+
+theorem free_prob_narayana_weyl_dk_m40_witness :
+    (cat 0 = 1 ∧ cat 1 = 1 ∧ cat 2 = 2 ∧ cat 3 = 5 ∧ cat 4 = 14) ∧
+    (scStieltjesVar 1 (5 / 2) = 1 / 2 ∧ scStieltjesNeg (5 / 2) = -(1 / 2) ∧
+      scStieltjesVar 1 (5 / 2) ^ 2 - (5 / 2) * scStieltjesVar 1 (5 / 2) + 1 = 0 ∧
+      scStieltjesNeg (5 / 2) ^ 2 + (5 / 2) * scStieltjesNeg (5 / 2) + 1 = 0 ∧
+      ∀ w : ℝ, scR 2 w + scR 3 w = scR 5 w) ∧
+    (mpMoment (1 / 2) 1 = 1 ∧ mpMoment (1 / 2) 2 = 3 / 2 ∧
+      mpMoment (1 / 2) 3 = 11 / 4 ∧ mpMoment (1 / 2) 4 = 45 / 8 ∧
+      (1 / 2 : ℝ) ^ 2 * mpMoment 2 3 = mpMoment (1 / 2) 3) ∧
+    (M36.mpStieltjes 1 (9 / 2) = 1 / 3 ∧ mpR 1 (1 / 3) = 3 / 2 ∧
+      1 / (1 / 3 : ℝ) + mpR 1 (1 / 3) = 9 / 2) ∧
+    (let Aw : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![0, 3]
+     let Ew : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 2]
+     Aw + Ew = Matrix.diagonal ![2, 5] ∧ OpBound Ew 2 ∧
+       |(2 : ℝ) - 0| = 2 ∧ |(5 : ℝ) - 3| = 2) ∧
+    (let A : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 0], ![0, 0]]
+     let E : Matrix (Fin 2) (Fin 2) ℝ := ![![-(1 / 2), 1 / 2], ![1 / 2, 1 / 2]]
+     let uperp : Matrix (Fin 2) (Fin 1) ℝ := ![![0], ![1]]
+     let vhat : Matrix (Fin 2) (Fin 1) ℝ := ![![1 / Real.sqrt 2], ![1 / Real.sqrt 2]]
+     OpNormLe E (1 / Real.sqrt 2) ∧
+     A * uperp = 0 ∧ (A + E) * vhat = vhat ∧
+     |(uperpᵀ * vhat) 0 0| = 1 / Real.sqrt 2)
+
+```
 
 ### `D39` — D39 (`D-7` | Level-2 Frontier: Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts): — Spurious-Shortcut ERM vs. Group-DRO Minimax Optimality, Covariate/Label-
 *File*: `TheoryLab/NNSubRiemannian/D39DistributionShiftDROAndCalibration.lean` (762 lines | 5 theorems, 0 lemmas, 7 defs)
@@ -491,114 +628,5 @@ theorem shift_dro_calibration_d39_witness :
      ∑ ω : Fin 4, w ω * (![1 / 4, 1 / 4, 3 / 4, 3 / 4] ω - y ω) ^ 2 = 3 / 16 ∧
      ∑ ω : Fin 4, w ω * (![0, 0, 1, 1] ω - y ω) ^ 2 = 1 / 4 ∧
      ∑ ω : Fin 4, w ω * (![1 / 2, 1 / 2, 1 / 2, 1 / 2] ω - y ω) ^ 2 = 1 / 4)
-
-```
-
-### `O40` — O40 (`O-9` | Level-2 Frontier: Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization): — Strict-Saddle Perturbed-GD Escape, Local-SGD / DiLoCo Client-Drift Tradeoff, — 
-*File*: `TheoryLab/NNSubRiemannian/O40SaddleEscapeDiLoCoAndAsyncSGD.lean` (1425 lines | 6 theorems, 0 lemmas, 14 defs)
-
-```lean
-theorem strict_saddle_trap_and_pgd_escape {n : ℕ} (lam : Fin (n + 1) → ℝ)
-    (U : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (hU : U.transpose * U = 1)
-    (γ L η r R : ℝ) (hγ : 0 < γ) (hL : 0 < L) (hη : 0 < η) (hηL : η * L < 2)
-    (hlam0 : lam 0 = -γ) (hlam_pos : ∀ i : Fin (n + 1), i ≠ 0 → 0 ≤ lam i ∧ lam i ≤ L)
-    (hr : 0 < r) (hrR : r ≤ R) :
-    (∀ x₀ : Fin (n + 1) → ℝ, (U.transpose.mulVec x₀) 0 = 0 →
-      ∀ t : ℕ,
-        (U.transpose.mulVec ((orthSaddleStep η lam U)^[t] x₀)) 0 = 0 ∧
-        0 ≤ orthSaddleLoss lam U ((orthSaddleStep η lam U)^[t] x₀)) ∧
-    (let T : ℕ := Nat.ceil (Real.log (R / r) / Real.log (1 + η * γ))
-     (T : ℝ) < Real.log (R / r) / Real.log (1 + η * γ) + 1 ∧
-     (η * γ ≤ 1 → (T : ℝ) ≤ (2 / (η * γ)) * Real.log (R / r) + 1) ∧
-     (1 ≤ T → (1 + η * γ) ^ (T - 1) < R / r) ∧
-     ∀ x₀ : Fin (n + 1) → ℝ, r ≤ |(U.transpose.mulVec x₀) 0| →
-       R ≤ |(U.transpose.mulVec ((orthSaddleStep η lam U)^[T] x₀)) 0| ∧
-       orthSaddleLoss lam U ((orthSaddleStep η lam U)^[T] x₀) ≤
-         orthSaddleLoss lam U x₀ - (γ / 2) * (R ^ 2 - r ^ 2))
-
-theorem diloco_local_sgd_drift_tradeoff {M : ℕ} (hM : 0 < M)
-    (lam η : ℝ) (hlam : 0 < lam) (hη : 0 < η) (hηlam : η * lam < 1)
-    (xStar : Fin M → E) (x₀ : E) :
-    let q : ℝ := 1 - η * lam
-    let xBar : E := workerMean xStar
-    let ζ2 : ℝ := workerDisp xStar
-    let w : ℕ → Fin M → E := fun h m => (localQuadStep η lam (xStar m))^[h] x₀
-    let wBar : ℕ → E := fun h => workerMean (w h)
-    let D : ℕ → ℝ := fun h => workerDisp (w h)
-    (∀ h m, w h m = q ^ h • x₀ + (1 - q ^ h) • xStar m) ∧
-    (∀ h, wBar h = q ^ h • x₀ + (1 - q ^ h) • xBar) ∧
-    (∀ h, D h = (1 - q ^ h) ^ 2 * ζ2) ∧
-    (0 < ζ2 → ∀ h₁ h₂ : ℕ, h₁ < h₂ → D h₁ < D h₂) ∧
-    Tendsto D atTop (nhds ζ2) ∧
-    (∀ H : ℕ, (1 / (M : ℝ)) * ∑ m : Fin M, globalQuadLoss lam xStar (w H m) =
-      globalQuadLoss lam xStar (wBar H) + (lam / 2) * D H) ∧
-    (∀ H : ℕ, 1 ≤ H →
-      let sH : ℝ := 1 - q ^ H
-      let outerStep : ℝ → E → E := fun α x =>
-        x + α • (workerMean (fun m => (localQuadStep η lam (xStar m))^[H] x) - x)
-      (∀ α x, outerStep α x - xBar = (1 - α * sH) • (x - xBar)) ∧
-      (∀ α : ℝ, ∀ R : ℕ,
-        ‖(outerStep α)^[R] x₀ - xBar‖ = |1 - α * sH| ^ R * ‖x₀ - xBar‖) ∧
-      (∀ α : ℝ, |1 - α * sH| < 1 ↔ 0 < α ∧ α < 2 / sH) ∧
-      (outerStep (1 / sH) x₀ = xBar))
-
-theorem async_sgd_tau0_and_tau1_iff (s : ℝ) :
-    ((∀ x₀ : ℝ, Tendsto (fun t : ℕ => (1 - s) ^ t * x₀) atTop (nhds 0)) ↔ 0 < s ∧ s < 2) ∧
-    (s = 2 → ∀ t : ℕ, (1 - s) ^ t = (-1 : ℝ) ^ t) ∧
-    (2 < s → ∀ x₀ : ℝ, x₀ ≠ 0 → Tendsto (fun t : ℕ => |(1 - s) ^ t * x₀|) atTop atTop) ∧
-    (∀ x₀ x₁ : ℝ, ∀ t : ℕ,
-      stale1Quad s (stale1Rec s x₀ x₁ (t + 1)) (stale1Rec s x₀ x₁ t) =
-        s ^ t * stale1Quad s x₁ x₀) ∧
-    ((∀ x₀ x₁ : ℝ, Tendsto (stale1Rec s x₀ x₁) atTop (nhds 0)) ↔ 0 < s ∧ s < 1) ∧
-    (s = 1 → ∀ x₀ x₁ : ℝ, ∀ t : ℕ,
-      stale1Rec s x₀ x₁ (t + 3) = -stale1Rec s x₀ x₁ t ∧
-      stale1Rec s x₀ x₁ (t + 6) = stale1Rec s x₀ x₁ t) ∧
-    (1 < s → ∀ x₀ x₁ : ℝ, (x₀ ≠ 0 ∨ x₁ ≠ 0) →
-      ∃ c : ℝ, 0 < c ∧ ∀ t : ℕ,
-        c * s ^ t ≤ (stale1Rec s x₀ x₁ t) ^ 2 + (stale1Rec s x₀ x₁ (t + 1)) ^ 2)
-
-theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
-    (∀ r : ℝ, r ^ 3 - r ^ 2 + goldenCrit =
-      (r + goldenCrit) * (r ^ 2 - (1 + goldenCrit) * r + 1)) ∧
-    ((∀ x₀ x₁ x₂ : ℝ, Tendsto (stale2Rec s x₀ x₁ x₂) atTop (nhds 0)) ↔
-      0 < s ∧ s < goldenCrit) ∧
-    (let x : ℕ → ℝ := fun t => Real.cos ((t : ℝ) * Real.pi / 5)
-     (∀ t : ℕ, x (t + 3) = x (t + 2) - goldenCrit * x t) ∧
-     (∀ t : ℕ, x (t + 5) = -x t ∧ x (t + 10) = x t) ∧
-     (∀ k : ℕ, 1 ≤ k → k < 10 → x k ≠ x 0)) ∧
-    (goldenCrit < s → ∃ x₀ x₁ x₂ : ℝ, ¬ Tendsto (stale2Rec s x₀ x₁ x₂) atTop (nhds 0)) ∧
-    (goldenCrit < 1 ∧ (1 : ℝ) < 2)
-
-theorem quartic_strict_saddle_nonconvex_bonus (γ L η : ℝ)
-    (hγ : 0 < γ) (hL : 0 < L) (hη : 0 < η) (hηL : η * L < 2) (hηγ : η * γ ≤ 1 / 3) :
-    (∀ x y : ℝ, -γ ^ 2 / 4 ≤ quarticSaddleLoss γ L x y) ∧
-    quarticSaddleLoss γ L (Real.sqrt γ) 0 = -γ ^ 2 / 4 ∧
-    quarticSaddleLoss γ L (-Real.sqrt γ) 0 = -γ ^ 2 / 4 ∧
-    (∀ y₀ : ℝ, ∀ t : ℕ,
-      ((quarticSaddleStep η γ L)^[t] (0, y₀)).1 = 0 ∧
-      0 ≤ quarticSaddleLoss γ L ((quarticSaddleStep η γ L)^[t] (0, y₀)).1
-        ((quarticSaddleStep η γ L)^[t] (0, y₀)).2) ∧
-    (∀ x₀ y₀ : ℝ, 0 < |x₀| → |x₀| < Real.sqrt γ →
-      let p₁ := quarticSaddleStep η γ L (x₀, y₀)
-      |x₀| < |p₁.1| ∧ p₁.1 ^ 2 < 2 * γ ∧
-      (y₀ = 0 → quarticSaddleLoss γ L p₁.1 p₁.2 < 0))
-
-theorem saddle_diloco_async_o40_witness :
-    (let lam : Fin 2 → ℝ := ![-1, 2]
-     let x₀ : Fin 2 → ℝ := ![1 / 10, 1]
-     orthSaddleLoss lam 1 ((orthSaddleStep (1 / 2) lam 1)^[6] x₀) ≤
-       orthSaddleLoss lam 1 x₀ - 99 / 200 ∧
-     1 ≤ |(1 + (1 / 2 : ℝ) * 1) ^ 6 * (1 / 10 : ℝ)|) ∧
-    (let xStar : Fin 2 → ℝ := ![2, -2]
-     workerDisp (fun m => (localQuadStep (1 / 2) 1 (xStar m))^[1] (0 : ℝ)) = 1 ∧
-     workerDisp (fun m => (localQuadStep (1 / 2) 1 (xStar m))^[2] (0 : ℝ)) = 9 / 4 ∧
-     workerDisp (fun m => (localQuadStep (1 / 2) 1 (xStar m))^[3] (0 : ℝ)) = 49 / 16 ∧
-     (1 / (1 - (1 - (1 / 2 : ℝ) * 1) ^ 2) : ℝ) = 4 / 3) ∧
-    (stale1Rec 1 1 0 0 = 1 ∧ stale1Rec 1 1 0 1 = 0 ∧ stale1Rec 1 1 0 2 = -1 ∧
-     stale1Rec 1 1 0 3 = -1 ∧ stale1Rec 1 1 0 4 = 0 ∧ stale1Rec 1 1 0 5 = 1 ∧
-     stale1Rec 1 1 0 6 = 1) ∧
-    (1 / 2 < goldenCrit ∧ goldenCrit < 1 ∧ (1 : ℝ) < 2 ∧
-     ∀ r : ℝ, r ^ 3 - r ^ 2 + goldenCrit =
-       (r + goldenCrit) * (r ^ 2 - (1 + goldenCrit) * r + 1))
 
 ```
