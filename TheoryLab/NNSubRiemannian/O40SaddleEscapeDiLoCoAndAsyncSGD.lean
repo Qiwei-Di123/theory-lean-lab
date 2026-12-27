@@ -175,7 +175,7 @@ theorem strict_saddle_trap_and_pgd_escape {n : ℕ} (lam : Fin (n + 1) → ℝ)
   · intro x₀ hx₀ t
     have hconj := orthSaddleStep_iter_conj η lam U hU x₀ t
     refine ⟨?_, ?_⟩
-    · rw [hconj, hx₀, mul_zero]
+    · rw [hconj]; dsimp only; rw [hx₀, mul_zero]
     · unfold orthSaddleLoss diagSaddleLoss
       rw [hconj]
       apply mul_nonneg (by norm_num)
@@ -246,27 +246,32 @@ theorem strict_saddle_trap_and_pgd_escape {n : ℕ} (lam : Fin (n + 1) → ℝ)
           have hpow1 : ((1 - η * lam i.succ) ^ T) ^ 2 ≤ 1 := by
             have h1 : |(1 - η * lam i.succ) ^ T| ≤ 1 := by
               rw [abs_pow]; exact pow_le_one₀ (abs_nonneg _) habs
-            nlinarith [sq_abs ((1 - η * lam i.succ) ^ T)]
+            rw [← sq_abs]
+            exact pow_le_one₀ (abs_nonneg _) h1
           have hsq : ((1 - η * lam i.succ) ^ T * v₀ i.succ) ^ 2 ≤ (v₀ i.succ) ^ 2 := by
-            rw [mul_pow]; nlinarith [sq_nonneg (v₀ i.succ)]
+            rw [mul_pow]
+            exact mul_le_of_le_one_left (sq_nonneg _) hpow1
           exact mul_le_mul_of_nonneg_left hsq hi.1
         have hhead : lam 0 * ((1 - η * lam 0) ^ T * v₀ 0) ^ 2 ≤
             lam 0 * (v₀ 0) ^ 2 - γ * (R ^ 2 - r ^ 2) := by
           rw [hcoef0, hlam0, mul_pow]
-          have hsq_pow : (R / r) ^ 2 ≤ ((1 + η * γ) ^ T) ^ 2 := by
-            nlinarith [div_pos (lt_of_lt_of_le hr hrR) hr]
+          have hRr_pos : 0 < R / r := div_pos (lt_of_lt_of_le hr hrR) hr
+          have hsq_pow : (R / r) ^ 2 ≤ ((1 + η * γ) ^ T) ^ 2 :=
+            pow_le_pow_left₀ hRr_pos.le hpow_ge 2
           have hsq_v : r ^ 2 ≤ (v₀ 0) ^ 2 := by
             have := mul_le_mul hx₀ hx₀ hr.le (abs_nonneg _)
             simpa [sq, sq_abs] using this
           have hdiff : R ^ 2 - r ^ 2 ≤ (((1 + η * γ) ^ T) ^ 2 - 1) * (v₀ 0) ^ 2 := by
             have h1 : (R / r) ^ 2 - 1 ≤ ((1 + η * γ) ^ T) ^ 2 - 1 := by linarith
-            have h2 : 0 ≤ (R / r) ^ 2 - 1 := by nlinarith
+            have h2 : 0 ≤ (R / r) ^ 2 - 1 := by
+              have := one_le_pow₀ hRr_ge1 (n := 2); linarith
             have h3 : ((R / r) ^ 2 - 1) * r ^ 2 = R ^ 2 - r ^ 2 := by
               field_simp [hr.ne']
             calc R ^ 2 - r ^ 2 = ((R / r) ^ 2 - 1) * r ^ 2 := h3.symm
               _ ≤ (((1 + η * γ) ^ T) ^ 2 - 1) * (v₀ 0) ^ 2 :=
                   mul_le_mul h1 hsq_v (sq_nonneg r) (by linarith)
-          nlinarith
+          have hmul := mul_le_mul_of_nonneg_left hdiff hγ.le
+          linarith
         linarith
 
 /-! ### Part 2: Local-SGD / DiLoCo Exact Communication-Drift Tradeoff -/
@@ -305,8 +310,7 @@ private lemma localQuadStep_iter (η lam : ℝ) (xStar x : E) (h : ℕ) :
             rw [pow_succ]; ring]
       rw [show (1 - ((1 - η * lam) ^ h - η * lam * (1 - η * lam) ^ h)) =
             (1 - (1 - η * lam) ^ h) + η * lam * (1 - η * lam) ^ h by ring]
-      rw [sub_smul, add_smul]
-      abel
+      module
     exact hEq
 
 theorem diloco_local_sgd_drift_tradeoff {M : ℕ} (hM : 0 < M)
@@ -334,7 +338,6 @@ theorem diloco_local_sgd_drift_tradeoff {M : ℕ} (hM : 0 < M)
       let outerStep : ℝ → E → E := fun α x =>
         x + α • (workerMean (fun m => (localQuadStep η lam (xStar m))^[H] x) - x)
       (∀ α x, outerStep α x - xBar = (1 - α * sH) • (x - xBar)) ∧
-      (∀ α x R : ℕ, True) ∧
       (∀ α : ℝ, ∀ R : ℕ,
         ‖(outerStep α)^[R] x₀ - xBar‖ = |1 - α * sH| ^ R * ‖x₀ - xBar‖) ∧
       (∀ α : ℝ, |1 - α * sH| < 1 ↔ 0 < α ∧ α < 2 / sH) ∧
@@ -354,8 +357,9 @@ theorem diloco_local_sgd_drift_tradeoff {M : ℕ} (hM : 0 < M)
     unfold workerMean
     have hsum : ∑ m : Fin M, (localQuadStep η lam (xStar m))^[h] x =
         (M : ℝ) • (q ^ h • x) + (1 - q ^ h) • ∑ m : Fin M, xStar m := by
-      simp_rw [localQuadStep_iter, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
-        Fintype.card_fin, nsmul_eq_mul, ← Finset.smul_sum]
+      simp_rw [localQuadStep_iter]
+      rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+        Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℝ M, ← Finset.smul_sum]
     rw [hsum, smul_add, smul_smul, smul_smul]
     have h1 : (1 / (M : ℝ)) * (M : ℝ) = 1 := by field_simp [hMne]
     rw [h1, one_smul, mul_comm (1 / (M : ℝ)) (1 - q ^ h), ← smul_smul]
@@ -442,23 +446,18 @@ theorem diloco_local_sgd_drift_tradeoff {M : ℕ} (hM : 0 < M)
           workerMean xStar = (1 - α * sH) • (x - workerMean xStar) := by
       intro α x
       rw [hmean_lin H x]
-      have h1 : q ^ H • x + (1 - q ^ H) • workerMean xStar - x =
-          sH • (workerMean xStar - x) := by
-        rw [smul_sub, sub_smul, one_smul]; abel
-      rw [h1, smul_smul]
-      have h2 : x - workerMean xStar + (α * sH) • (workerMean xStar - x) =
-          (1 - α * sH) • (x - workerMean xStar) := by
-        rw [sub_smul, one_smul, smul_sub, smul_sub]; abel
-      simpa [add_sub_right_comm] using h2
+      dsimp only [sH]; module
     refine ⟨houter, ?_, ?_, ?_⟩
     · intro α R
-      have hiter : (fun x => x + α • (workerMean (fun m => (localQuadStep η lam (xStar m))^[H] x) - x))^[R] x₀ -
-          workerMean xStar = (1 - α * sH) ^ R • (x₀ - workerMean xStar) := by
+      set step : E → E := fun x =>
+        x + α • (workerMean (fun m => (localQuadStep η lam (xStar m))^[H] x) - x)
+      have hiter : step^[R] x₀ - workerMean xStar = (1 - α * sH) ^ R • (x₀ - workerMean xStar) := by
         induction R with
         | zero => simp
         | succ R ih =>
-          rw [Function.iterate_succ_apply', houter, ih, smul_smul, pow_succ']
-      rw [hiter, norm_smul, Real.norm_eq_abs, abs_pow]
+          rw [Function.iterate_succ_apply', houter α (step^[R] x₀), ih, smul_smul, pow_succ']
+      rw [show (fun x => x + α • (workerMean (fun m => (localQuadStep η lam (xStar m))^[H] x) - x))^[R] x₀ =
+            step^[R] x₀ from rfl, hiter, norm_smul, Real.norm_eq_abs, abs_pow]
     · intro α
       rw [abs_lt]
       constructor
@@ -470,7 +469,7 @@ theorem diloco_local_sgd_drift_tradeoff {M : ℕ} (hM : 0 < M)
         rw [lt_div_iff₀ hsH_pos] at h2
         constructor <;> nlinarith
     · have h := houter (1 / sH) x₀
-      have hzero : 1 - (1 / sH) * sH = 0 := by field_simp [hsH_pos.ne']
+      have hzero : 1 - (1 / sH) * sH = 0 := by field_simp [hsH_pos.ne']; ring
       rw [hzero, zero_smul] at h
       exact sub_eq_zero.mp h
 
@@ -501,25 +500,24 @@ private lemma stale1Quad_iter (s x₀ x₁ : ℝ) (t : ℕ) :
     ring
 
 private lemma stale1Quad_bounds {s : ℝ} (hs : 1 / 4 < s) (u v : ℝ) :
-    ((s - 1 / 4) / (2 * s + 1)) * (u ^ 2 + v ^ 2) ≤ stale1Quad s u v ∧
+    ((s - 1 / 4) / (2 * (s + 1))) * (u ^ 2 + v ^ 2) ≤ stale1Quad s u v ∧
     stale1Quad s u v ≤ (2 * s + 2) * (u ^ 2 + v ^ 2) := by
   unfold stale1Quad
   constructor
-  · have hpos : 0 < 2 * s + 1 := by linarith
-    rw [div_mul_eq_mul_div, div_le_iff₀ hpos]
-    have hid : (u ^ 2 - u * v + s * v ^ 2) * (2 * s + 1) - (s - 1 / 4) * (u ^ 2 + v ^ 2) =
-        (s + 5 / 4) * (u - (2 * s + 1) / (2 * s + 5 / 2) * v) ^ 2 +
-        (s - 1 / 4) * (2 * s + 1 / 2) ^ 2 / (s + 5 / 4) * v ^ 2 := by
-      have hd : s + 5 / 4 ≠ 0 := by linarith
-      have hd2 : 2 * s + 5 / 2 ≠ 0 := by linarith
-      field_simp [hd, hd2]
-      ring
-    have hnn : 0 ≤ (s + 5 / 4) * (u - (2 * s + 1) / (2 * s + 5 / 2) * v) ^ 2 +
-        (s - 1 / 4) * (2 * s + 1 / 2) ^ 2 / (s + 5 / 4) * v ^ 2 := by
-      apply add_nonneg
-      · exact mul_nonneg (by linarith) (sq_nonneg _)
-      · exact mul_nonneg (div_nonneg (mul_nonneg (by linarith) (sq_nonneg _)) (by linarith)) (sq_nonneg _)
-    linarith
+  · set ε : ℝ := (s - 1 / 4) / (2 * (s + 1))
+    have hε_pos : 0 < ε := div_pos (by linarith) (by linarith)
+    have h1ε_pos : 0 < 1 - ε := by
+      dsimp only [ε]; rw [sub_pos, div_lt_one (by linarith)]; linarith
+    have hdet : 0 ≤ (1 - ε) * (s - ε) - 1 / 4 := by
+      have hmul : ε * (s + 1) = (s - 1 / 4) / 2 := by
+        dsimp only [ε]; field_simp [(by linarith : s + 1 ≠ 0)]
+      nlinarith [sq_nonneg ε]
+    have hsq : (1 - ε) * (u ^ 2 - u * v + s * v ^ 2 - ε * (u ^ 2 + v ^ 2)) =
+        ((1 - ε) * u - v / 2) ^ 2 + ((1 - ε) * (s - ε) - 1 / 4) * v ^ 2 := by ring
+    have hnn : 0 ≤ (1 - ε) * (u ^ 2 - u * v + s * v ^ 2 - ε * (u ^ 2 + v ^ 2)) := by
+      rw [hsq]
+      exact add_nonneg (sq_nonneg _) (mul_nonneg hdet (sq_nonneg _))
+    nlinarith
   · nlinarith [sq_nonneg (u + v)]
 
 private lemma tendsto_nat_mul_pow_zero {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
@@ -608,29 +606,26 @@ theorem async_sgd_tau0_and_tau1_iff (s : ℝ) :
       · by_contra hs1
         push_neg at hs1
         have hs_gt : 1 / 4 < s := by linarith
-        have hlo_pos : 0 < (s - 1 / 4) / (2 * s + 1) := div_pos (by linarith) (by linarith)
+        have hhi_pos : 0 < 2 * s + 2 := by linarith
         have hQ0 : 0 < stale1Quad s 0 1 := by unfold stale1Quad; linarith
+        set δ : ℝ := stale1Quad s 0 1 / (2 * s + 2)
+        have hδ : 0 < δ := div_pos hQ0 hhi_pos
         have hbnd : ∀ t : ℕ,
-            ((s - 1 / 4) / (2 * s + 1))⁻¹ * (s ^ t * stale1Quad s 0 1) ≤
-              (stale1Rec s 1 0 (t + 1)) ^ 2 + (stale1Rec s 1 0 t) ^ 2 := by
+            δ * s ^ t ≤ (stale1Rec s 1 0 (t + 1)) ^ 2 + (stale1Rec s 1 0 t) ^ 2 := by
           intro t
-          have hb := (stale1Quad_bounds hs_gt (stale1Rec s 1 0 (t + 1)) (stale1Rec s 1 0 t)).1
+          have hb := (stale1Quad_bounds hs_gt (stale1Rec s 1 0 (t + 1)) (stale1Rec s 1 0 t)).2
           rw [stale1Quad_iter] at hb
-          have := mul_le_mul_of_nonneg_left hb (inv_nonneg.mpr hlo_pos.le)
-          rwa [← mul_assoc, inv_mul_cancel₀ hlo_pos.ne', one_mul] at this
+          dsimp only [δ]
+          rw [div_mul_eq_mul_div, div_le_iff₀ hhi_pos]
+          linarith
         have hzero : Tendsto (fun t : ℕ =>
             (stale1Rec s 1 0 (t + 1)) ^ 2 + (stale1Rec s 1 0 t) ^ 2) atTop (nhds 0) := by
           have h1 := ((h 1 0).comp (tendsto_add_atTop_nat 1)).pow 2
           have h2 := (h 1 0).pow 2
           simpa using h1.add h2
-        set δ : ℝ := ((s - 1 / 4) / (2 * s + 1))⁻¹ * stale1Quad s 0 1
-        have hδ : 0 < δ := mul_pos (inv_pos.mpr hlo_pos) hQ0
         rcases (hzero.eventually (gt_mem_nhds hδ)).exists with ⟨t, ht⟩
         have h1 : δ ≤ δ * s ^ t := le_mul_of_one_le_right hδ.le (one_le_pow₀ hs1)
-        have h2 := hbnd t
-        have hEq : ((s - 1 / 4) / (2 * s + 1))⁻¹ * (s ^ t * stale1Quad s 0 1) = δ * s ^ t := by
-          dsimp only [δ]; ring
-        linarith
+        linarith [hbnd t]
     · intro ⟨hs0, hs1⟩ x₀ x₁
       by_cases hq : s ≤ 1 / 4
       · -- Real roots (0 < r_- ≤ r_+ < 1)
@@ -649,7 +644,7 @@ theorem async_sgd_tau0_and_tau1_iff (s : ℝ) :
                 rw [stale1Rec, ih (t + 1) (by omega), ih t (by omega)]
                 push_cast [pow_succ]
                 ring
-          have hEq : stale1Rec (1 / 4) x₀ x₁ = fun t =>
+          have hEq : stale1Rec (1 / 4) x₀ x₁ = fun t : ℕ =>
               x₀ * (1 / 2 : ℝ) ^ t + (2 * x₁ - x₀) * ((t : ℝ) * (1 / 2 : ℝ) ^ t) := by
             ext t; rw [hclosed]; ring
           rw [hEq]
@@ -667,10 +662,10 @@ theorem async_sgd_tau0_and_tau1_iff (s : ℝ) :
           have hd_lt1 : d < 1 := by nlinarith
           set r₁ : ℝ := (1 + d) / 2
           set r₂ : ℝ := (1 - d) / 2
-          have hr1_0 : 0 ≤ r₁ := by linarith
-          have hr1_1 : r₁ < 1 := by linarith
-          have hr2_0 : 0 ≤ r₂ := by linarith
-          have hr2_1 : r₂ < 1 := by linarith
+          have hr1_0 : 0 ≤ r₁ := by dsimp only [r₁]; linarith
+          have hr1_1 : r₁ < 1 := by dsimp only [r₁]; linarith
+          have hr2_0 : 0 ≤ r₂ := by dsimp only [r₂]; linarith
+          have hr2_1 : r₂ < 1 := by dsimp only [r₂]; linarith
           have hdiff : r₁ - r₂ = d := by dsimp only [r₁, r₂]; ring
           set a₁ : ℝ := (x₁ - r₂ * x₀) / d
           set a₂ : ℝ := (r₁ * x₀ - x₁) / d
@@ -700,11 +695,13 @@ theorem async_sgd_tau0_and_tau1_iff (s : ℝ) :
           simpa using h1.add h2
       · -- Complex conjugate regime (1/4 < s < 1): Lyapunov squeeze!
         push_neg at hq
-        have hlo_pos : 0 < (s - 1 / 4) / (2 * s + 1) := div_pos (by linarith) (by linarith)
+        have hlo_pos : 0 < (s - 1 / 4) / (2 * (s + 1)) := div_pos (by linarith) (by linarith)
         have hsq_lim : Tendsto (fun t : ℕ => (stale1Rec s x₀ x₁ t) ^ 2) atTop (nhds 0) := by
-          refine squeeze_zero (fun t => sq_nonneg _) ?_
-            (by simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hs0.le hs1).const_mul
-              (((s - 1 / 4) / (2 * s + 1))⁻¹ * stale1Quad s x₁ x₀))
+          have htop : Tendsto (fun t : ℕ =>
+              (((s - 1 / 4) / (2 * (s + 1)))⁻¹ * stale1Quad s x₁ x₀) * s ^ t) atTop (nhds 0) := by
+            simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hs0.le hs1).const_mul
+              (((s - 1 / 4) / (2 * (s + 1)))⁻¹ * stale1Quad s x₁ x₀)
+          refine squeeze_zero (fun t => sq_nonneg _) ?_ htop
           intro t
           have hb := (stale1Quad_bounds hq (stale1Rec s x₀ x₁ (t + 1)) (stale1Rec s x₀ x₁ t)).1
           rw [stale1Quad_iter] at hb
@@ -727,7 +724,7 @@ theorem async_sgd_tau0_and_tau1_iff (s : ℝ) :
     have hs_gt : 1 / 4 < s := by linarith
     have hQ0_pos : 0 < stale1Quad s x₁ x₀ := by
       have hlo := (stale1Quad_bounds hs_gt x₁ x₀).1
-      have hlo_pos : 0 < (s - 1 / 4) / (2 * s + 1) := div_pos (by linarith) (by linarith)
+      have hlo_pos : 0 < (s - 1 / 4) / (2 * (s + 1)) := div_pos (by linarith) (by linarith)
       have hsq_pos : 0 < x₁ ^ 2 + x₀ ^ 2 := by
         rcases hnz with h | h <;> positivity
       exact lt_of_lt_of_le (mul_pos hlo_pos hsq_pos) hlo
@@ -811,9 +808,9 @@ private lemma cubic_rec_tendsto_zero_of_distinct (s : ℝ) (x : ℕ → ℝ)
   have hd23 : r₂ - r₃ ≠ 0 := sub_ne_zero.mpr h23
   have hd31 : r₃ - r₁ ≠ 0 := sub_ne_zero.mpr h13.symm
   have hd32 : r₃ - r₂ ≠ 0 := sub_ne_zero.mpr h23.symm
-  set z0 : ℂ := x 0
-  set z1 : ℂ := x 1
-  set z2 : ℂ := x 2
+  set z0 : ℂ := (x 0 : ℂ)
+  set z1 : ℂ := (x 1 : ℂ)
+  set z2 : ℂ := (x 2 : ℂ)
   set a₁ : ℂ := (z2 - (r₂ + r₃) * z1 + r₂ * r₃ * z0) / ((r₁ - r₂) * (r₁ - r₃))
   set a₂ : ℂ := (z2 - (r₁ + r₃) * z1 + r₁ * r₃ * z0) / ((r₂ - r₁) * (r₂ - r₃))
   set a₃ : ℂ := (z2 - (r₁ + r₂) * z1 + r₁ * r₂ * z0) / ((r₃ - r₁) * (r₃ - r₂))
@@ -966,7 +963,7 @@ private lemma exists_unstable_stale2_seq {s : ℝ} (hs : goldenCrit < s) :
     have him_eq : ∀ t : ℕ, (r ^ t).im = (px * (r ^ t).re - (r ^ (t + 1)).re) / py := by
       intro t
       have hmul : (r ^ (t + 1)).re = px * (r ^ t).re - py * (r ^ t).im := by
-        rw [pow_succ]; simp [r, Complex.mul_re]
+        rw [pow_succ, Complex.mul_re]; rfl
       field_simp [hpy_pos.ne']
       linarith
     have him_lim : Tendsto (fun t : ℕ => (r ^ t).im) atTop (nhds 0) := by
@@ -1081,11 +1078,12 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
       have hc_lt0 : c < 0 := by
         by_contra hge; have hEq : c = 0 := le_antisymm hcI.2 (not_lt.mp hge); subst hEq; linarith
       have hc_ne : c ≠ 0 := hc_lt0.ne
+      have hce : c ^ 3 - c ^ 2 + s = 0 := hc_eq
       have hfact : ∀ r : ℝ, r ^ 3 - r ^ 2 + s = (r - c) * (r ^ 2 + (c - 1) * r + (-s / c)) := by
-        intro r; field_simp [hc_ne]; linear_combination -hc_eq
+        intro r; field_simp [hc_ne]; linear_combination r * hce
       set p : ℝ := 1 - c
       set q : ℝ := -s / c
-      have hp_pos : 0 < p := by linarith
+      have hp_pos : 0 < p := by dsimp only [p]; linarith
       have hq_pos : 0 < q := div_pos (by linarith) (by linarith)
       set disc : ℝ := p ^ 2 - 4 * q
       have hrec : ∀ t : ℕ, stale2Rec s x₀ x₁ x₂ (t + 3) =
@@ -1093,11 +1091,13 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
       by_cases hd0 : disc = 0
       · -- Double positive real root r₀ = p / 2 ∈ (0, 1)
         set r₀ : ℝ := p / 2
-        have hr0_pos : 0 < r₀ := by linarith
+        have hr0_pos : 0 < r₀ := by dsimp only [r₀]; linarith
         have hr0_quad : r₀ ^ 2 + (c - 1) * r₀ + q = 0 := by dsimp only [r₀, p, disc] at *; nlinarith
         have hr0_root : r₀ ^ 3 - r₀ ^ 2 + s = 0 := by rw [hfact r₀, hr0_quad, mul_zero]
         have hr0_lt1 : r₀ < 1 := by
-          by_contra hge; push_neg at hge; nlinarith
+          by_contra hge; push_neg at hge
+          have : 0 ≤ r₀ ^ 2 * (r₀ - 1) := mul_nonneg (sq_nonneg _) (by linarith)
+          linarith [hr0_root]
         have hd_ne : c - r₀ ≠ 0 := by linarith
         have hr0_deriv : 3 * r₀ ^ 2 - 2 * r₀ = 0 := by
           have hq_eq : q = r₀ ^ 2 := by dsimp only [r₀, p, disc] at *; nlinarith
@@ -1132,7 +1132,8 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
                     a₂ * r₀ ^ t * (2 * r₀ ^ 2) + a₃ * c ^ t * (c ^ 2 - s) := by ring
                 _ = (a₁ + a₂ * (t : ℝ)) * r₀ ^ t * r₀ ^ 3 +
                     a₂ * r₀ ^ t * (3 * r₀ ^ 3) + a₃ * c ^ t * c ^ 3 := by
-                    rw [hp0, hpc]; linear_combination -a₂ * r₀ ^ (t + 1) * hr0_deriv
+                    have h23 : 2 * r₀ ^ 2 = 3 * r₀ ^ 3 := by nlinarith [hr0_deriv, hr0_pos]
+                    rw [hp0, hpc, h23]
                 _ = (a₁ + a₂ * ((t : ℝ) + 3)) * r₀ ^ (t + 3) + a₃ * c ^ (t + 3) := by ring
         rw [funext hclosed]
         have h1 := (tendsto_pow_atTop_nhds_zero_of_lt_one hr0_pos.le hr0_lt1).const_mul a₁
@@ -1140,7 +1141,7 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
         have hc_abs : |c| < 1 := by rw [abs_lt]; constructor <;> linarith
         have h3 := (tendsto_pow_atTop_nhds_zero_of_abs_lt_one hc_abs).const_mul a₃
         have hEq : (fun t : ℕ => (a₁ + a₂ * (t : ℝ)) * r₀ ^ t + a₃ * c ^ t) =
-            fun t => a₁ * r₀ ^ t + a₂ * ((t : ℝ) * r₀ ^ t) + a₃ * c ^ t := by ext t; ring
+            fun t : ℕ => a₁ * r₀ ^ t + a₂ * ((t : ℝ) * r₀ ^ t) + a₃ * c ^ t := by ext t; ring
         rw [hEq]
         simpa using (h1.add h2).add h3
       · by_cases hd_pos : 0 < disc
@@ -1154,12 +1155,21 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
           have hr2_quad : r₂ ^ 2 + (c - 1) * r₂ + q = 0 := by dsimp only [r₂, p]; nlinarith
           have hr1_root : r₁ ^ 3 - r₁ ^ 2 + s = 0 := by rw [hfact r₁, hr1_quad, mul_zero]
           have hr2_root : r₂ ^ 3 - r₂ ^ 2 + s = 0 := by rw [hfact r₂, hr2_quad, mul_zero]
-          have hr1_pos : 0 < r₁ := by linarith
+          have hr1_pos : 0 < r₁ := by dsimp only [r₁]; linarith
           have hr2_pos : 0 < r₂ := by
-            have : r₁ * r₂ = q := by dsimp only [r₁, r₂]; nlinarith
-            nlinarith
-          have hr1_lt1 : r₁ < 1 := by by_contra hge; push_neg at hge; nlinarith
-          have hr2_lt1 : r₂ < 1 := by by_contra hge; push_neg at hge; nlinarith
+            have hprod : r₁ * r₂ = q := by
+              dsimp only [r₁, r₂]
+              calc (p + d) / 2 * ((p - d) / 2) = (p ^ 2 - d ^ 2) / 4 := by ring
+                _ = q := by rw [hd_sq]; ring
+            exact (mul_pos_iff_of_pos_left hr1_pos).mp (hprod.symm ▸ hq_pos)
+          have hr1_lt1 : r₁ < 1 := by
+            by_contra hge; push_neg at hge
+            have : 0 ≤ r₁ ^ 2 * (r₁ - 1) := mul_nonneg (sq_nonneg _) (by linarith)
+            linarith [hr1_root]
+          have hr2_lt1 : r₂ < 1 := by
+            by_contra hge; push_neg at hge
+            have : 0 ≤ r₂ ^ 2 * (r₂ - 1) := mul_nonneg (sq_nonneg _) (by linarith)
+            linarith [hr2_root]
           exact cubic_rec_tendsto_zero_of_distinct s _ hrec (r₁ : ℂ) (r₂ : ℂ) (c : ℂ)
             (by
               intro r hr
@@ -1192,7 +1202,7 @@ theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
             intro r
             have hcc : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hc_ne
             have hce : (c : ℂ) ^ 3 - (c : ℂ) ^ 2 + (s : ℂ) = 0 := by exact_mod_cast hc_eq
-            dsimp only [q]; push_cast; field_simp [hcc]; linear_combination -hce
+            dsimp only [q]; push_cast; field_simp [hcc]; linear_combination r * hce
           have hq_eq : q ^ 3 - s * q - s ^ 2 = 0 := by
             dsimp only [q]; field_simp [hc_ne]; linear_combination -s ^ 2 * hc_eq
           have hq_lt1 : q < 1 := by
@@ -1304,30 +1314,41 @@ theorem quartic_strict_saddle_nonconvex_bonus (γ L η : ℝ)
         rw [Function.iterate_succ_apply', ih, quarticSaddleStep]
         simp [pow_succ]; ring
     rw [hiter]
-    exact ⟨rfl, by unfold quarticSaddleLoss; positivity⟩
+    exact ⟨rfl, by
+      unfold quarticSaddleLoss
+      have hterm := mul_nonneg (div_nonneg hL.le (by norm_num : (0 : ℝ) ≤ 2))
+        (sq_nonneg ((1 - η * L) ^ t * y₀))
+      linarith⟩
   · intro x₀ y₀ hx0 hxlt
     dsimp only [quarticSaddleStep]
     have hxsq_pos : 0 < x₀ ^ 2 := by
       simpa [sq_abs] using sq_pos_of_pos hx0
     have hxsq_lt : x₀ ^ 2 < γ := by
       have := mul_self_lt_mul_self (abs_nonneg x₀) hxlt
-      simpa [sq, sq_abs, hsqγ] using this
+      have h1 : x₀ ^ 2 < Real.sqrt γ ^ 2 := by simpa [sq, sq_abs] using this
+      rwa [hsqγ] at h1
     have hfac : x₀ - η * (-γ * x₀ + x₀ ^ 3) = x₀ * (1 + η * (γ - x₀ ^ 2)) := by ring
     rw [hfac]
     have hmul_gt1 : 1 < 1 + η * (γ - x₀ ^ 2) := by nlinarith
     have hmul_le : 1 + η * (γ - x₀ ^ 2) ≤ 4 / 3 := by nlinarith
-    refine ⟨?_, ?_, ?_⟩
+    have hsq_le : (1 + η * (γ - x₀ ^ 2)) ^ 2 ≤ 16 / 9 := by nlinarith
+    have hp_lt : (x₀ * (1 + η * (γ - x₀ ^ 2))) ^ 2 < 2 * γ := by
+      rw [mul_pow]
+      have h1 : x₀ ^ 2 * (1 + η * (γ - x₀ ^ 2)) ^ 2 ≤ x₀ ^ 2 * (16 / 9) :=
+        mul_le_mul_of_nonneg_left hsq_le hxsq_pos.le
+      linarith
+    refine ⟨?_, hp_lt, ?_⟩
     · rw [abs_mul, abs_of_pos (by linarith)]
-      nlinarith
-    · rw [mul_pow]
-      nlinarith
+      exact lt_mul_of_one_lt_right hx0 hmul_gt1
     · intro hy0; subst hy0
       unfold quarticSaddleLoss
-      have hp_pos : 0 < (x₀ * (1 + η * (γ - x₀ ^ 2))) ^ 2 := by
-        rw [mul_pow]; positivity
-      have hp_lt : (x₀ * (1 + η * (γ - x₀ ^ 2))) ^ 2 < 2 * γ := by
-        rw [mul_pow]; nlinarith
-      nlinarith
+      set z : ℝ := x₀ * (1 + η * (γ - x₀ ^ 2))
+      have hz_pos : 0 < z ^ 2 := by
+        dsimp only [z]; rw [mul_pow]; exact mul_pos hxsq_pos (by nlinarith)
+      have hEq : -(γ / 2) * z ^ 2 + (1 / 4 : ℝ) * z ^ 4 = -(1 / 4 : ℝ) * z ^ 2 * (2 * γ - z ^ 2) := by
+        ring
+      have h2 : 0 < z ^ 2 * (2 * γ - z ^ 2) := mul_pos hz_pos (by linarith)
+      linarith
 
 /-! ### Part 6: Concrete Numerical Witnesses -/
 
@@ -1359,7 +1380,7 @@ theorem saddle_diloco_async_o40_witness :
         (by simp) ![1 / 10, 1] 6
       unfold orthSaddleLoss diagSaddleLoss
       rw [hconj, Matrix.transpose_one, Matrix.one_mulVec]
-      norm_num [Fin.sum_univ_two]
+      simp [Fin.sum_univ_two]; norm_num
     · norm_num
   · dsimp only
     have hD : ∀ h : ℕ, workerDisp (fun m => (localQuadStep (1 / 2) 1 (![2, -2] m))^[h] (0 : ℝ)) =
@@ -1369,7 +1390,7 @@ theorem saddle_diloco_async_o40_witness :
         (by norm_num) (by norm_num) (by norm_num) (![2, -2] : Fin 2 → ℝ) (0 : ℝ)).2.2.1 h
       have hζ : workerDisp (![2, -2] : Fin 2 → ℝ) = 4 := by
         unfold workerDisp workerMean
-        norm_num [Fin.sum_univ_two]
+        simp [Fin.sum_univ_two]; norm_num
       rw [hζ] at h0
       norm_num at h0
       exact h0
@@ -1380,7 +1401,7 @@ theorem saddle_diloco_async_o40_witness :
   · have h0 : stale1Rec 1 1 0 0 = 1 := rfl
     have h1 : stale1Rec 1 1 0 1 = 0 := rfl
     have h2 : stale1Rec 1 1 0 2 = -1 := by simp [stale1Rec]
-    have h3 : stale1Rec 1 1 0 3 = -1 := by simp [stale1Rec, h2]
+    have h3 : stale1Rec 1 1 0 3 = -1 := by simp [stale1Rec]
     have h4 : stale1Rec 1 1 0 4 = 0 := by
       change stale1Rec 1 1 0 3 - 1 * stale1Rec 1 1 0 2 = 0; rw [h3, h2]; ring
     have h5 : stale1Rec 1 1 0 5 = 1 := by
