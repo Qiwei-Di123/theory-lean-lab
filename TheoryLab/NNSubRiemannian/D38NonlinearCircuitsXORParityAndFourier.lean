@@ -724,7 +724,7 @@ theorem zp_modular_addition_fourier_circuit {p : ℕ} (hp : 3 ≤ p) :
         have hm_eq : (m : ℝ) = (p : ℝ) * (q : ℝ) := by
           dsimp only [θ] at hq
           have h1 : (m : ℝ) / p * Real.pi = (q : ℝ) * Real.pi := by
-            rw [← hq]; ring
+            rw [hq]; ring
           have h2 : (m : ℝ) / p = (q : ℝ) := mul_right_cancel₀ hpi_ne h1
           exact ((div_eq_iff hp_pos.ne').mp h2).trans (mul_comm _ _)
         have hm_int : m = (p : ℤ) * q := by exact_mod_cast hm_eq
@@ -774,8 +774,11 @@ theorem zp_modular_addition_fourier_circuit {p : ℕ} (hp : 3 ≤ p) :
     have htot := hf_inv a b c
     linarith
   · -- (d) 3(p-1) < p² for p ≥ 3
-    have hp1 : p = (p - 1) + 1 := by omega
-    rw [hp1]; nlinarith
+    let q := p - 1
+    have hq : 2 ≤ q := by omega
+    have hp_eq : p = q + 1 := by omega
+    change 3 * q < p * p
+    rw [hp_eq]; nlinarith
 
 /-! ### Part 5: Concrete Numerical Witnesses -/
 
