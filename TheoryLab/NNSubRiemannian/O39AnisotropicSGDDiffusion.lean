@@ -133,7 +133,7 @@ noncomputable def gaussianDensity {n : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
   Real.exp (-(1 / 2 : ℝ) * dotProduct θ (P *ᵥ θ))
 
 /-- Stationary Fokker–Planck PDE operator divided by `p(θ)` for `dθ = -H θ dt + √η Σ^{1/2} dW_t`. -/
-def fpResidual {n : ℕ} (H SigmaM P : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
+noncomputable def fpResidual {n : ℕ} (H SigmaM P : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
     (θ : Fin n → ℝ) : ℝ :=
   H.trace - dotProduct θ ((P * H) *ᵥ θ) +
     (η / 2) * (-(SigmaM * P).trace + dotProduct θ ((P * SigmaM * P) *ᵥ θ))
@@ -221,7 +221,7 @@ private lemma conj_discreteLyapStep {n : ℕ} {H Q SigmaM C : Matrix (Fin n) (Fi
   unfold discreteLyapStep
   rw [Matrix.mul_add, Matrix.add_mul, hstep, hA, conj_diagonal_mul_conj_diagonal]
   ext i j
-  simp [Matrix.mul_smul, Matrix.smul_mul]
+  simp
 
 private lemma conj_contLyap {n : ℕ} {H Q C : Matrix (Fin n) (Fin n) ℝ}
     {lam : Fin n → ℝ} (hEig : IsOrthEigen H Q lam) :
@@ -641,10 +641,12 @@ theorem exists_unique_discrete_sgd_stationary_cov {n : ℕ}
       calc
         dotProduct vi (H *ᵥ vi)
             = dotProduct vi ((Q * Matrix.diagonal lam * Qᵀ) *ᵥ vi) := by rw [hEig.2.2]
+        _ = dotProduct vi ((Q * Matrix.diagonal lam) *ᵥ (Qᵀ *ᵥ vi)) := by
+              rw [Matrix.mulVec_mulVec (Q * Matrix.diagonal lam) Qᵀ vi]
         _ = dotProduct vi (Q *ᵥ (Matrix.diagonal lam *ᵥ (Qᵀ *ᵥ vi))) := by
-              rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+              rw [Matrix.mulVec_mulVec Q (Matrix.diagonal lam) (Qᵀ *ᵥ vi)]
         _ = dotProduct (Qᵀ *ᵥ vi) (Matrix.diagonal lam *ᵥ (Qᵀ *ᵥ vi)) := by
-              rw [dotProduct_comm, dotProduct_mulVec_adj]
+              rw [dotProduct_comm, dotProduct_mulVec_adj, dotProduct_comm]
         _ = dotProduct (Pi.single i (1 : ℝ)) (Matrix.diagonal lam *ᵥ Pi.single i 1) := by
               rw [hQvi]
         _ = lam i := by simp [dotProduct, Matrix.mulVec, Pi.single_apply]
@@ -684,13 +686,14 @@ theorem gaussian_fokker_planck_pde_identity {n : ℕ}
     intro M i k
     have heq : (fun s => (M *ᵥ e k s) i) = fun s => (M *ᵥ θ) i + s * M i k := by
       funext s
-      simp only [e, Matrix.mulVec_add, Matrix.mulVec_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
-        Matrix.mulVec, dotProduct, Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-        Finset.mem_univ, ↓reduceIte]
+      simp only [e, Matrix.mulVec, dotProduct, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+        Pi.single_apply, mul_add, Finset.sum_add_distrib, mul_ite, mul_one, mul_zero,
+        Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+      ring
     rw [heq]
-    have hd := (hasDerivAt_const (0 : ℝ) ((M *ᵥ θ) i)).add ((hasDerivAt_id (0 : ℝ)).mul_const (M i k))
-    have hval : (0 : ℝ) + 1 * M i k = M i k := by ring
-    exact hval ▸ hd
+    have hd : HasDerivAt (fun s : ℝ => (M *ᵥ θ) i + s * M i k) (0 + 1 * M i k) 0 :=
+      (hasDerivAt_const (0 : ℝ) ((M *ᵥ θ) i)).add ((hasDerivAt_id (0 : ℝ)).mul_const (M i k))
+    exact hd.congr_deriv (by ring)
   have hquad_deriv : ∀ k,
       HasDerivAt (fun s => -(1 / 2 : ℝ) * dotProduct (e k s) (P *ᵥ e k s)) (-(P *ᵥ θ) k) 0 := by
     intro k
@@ -717,34 +720,30 @@ theorem gaussian_fokker_planck_pde_identity {n : ℕ}
       have h2 : HasDerivAt (fun s : ℝ => P k k * s ^ 2) 0 0 := by
         simpa using ((hasDerivAt_pow 2 (0 : ℝ)).const_mul (P k k))
       simpa using ((hasDerivAt_const (0 : ℝ) (dotProduct θ (P *ᵥ θ))).add h1).add h2
-    convert hpoly.const_mul (-(1 / 2 : ℝ)) using 1
-    ring
+    exact (hpoly.const_mul (-(1 / 2 : ℝ))).congr_deriv (by ring)
   have hd1 : ∀ k, HasDerivAt (fun s => p (e k s)) (d1 k θ) 0 := by
     intro k
     have hexp := (hquad_deriv k).exp
     have he0 : e k 0 = θ := by simp [e]
     have hval : p θ * (-(P *ᵥ θ) k) = d1 k θ := by dsimp only [d1]; ring
     rw [he0] at hexp
-    exact hval ▸ hexp
+    exact hexp.congr_deriv hval
   have hterm1 : ∀ i, HasDerivAt (fun s => (H *ᵥ e i s) i * p (e i s))
       ((H i i - (H *ᵥ θ) i * (P *ᵥ θ) i) * p θ) 0 := by
     intro i
     have hprod := (hlin H i i).mul (hd1 i)
     have he0 : e i 0 = θ := by simp [e]
-    have hval : H i i * p θ + (H *ᵥ θ) i * d1 i θ = (H i i - (H *ᵥ θ) i * (P *ᵥ θ) i) * p θ := by
-      dsimp only [d1]; ring
     rw [he0] at hprod
-    exact hval ▸ hprod
+    exact hprod.congr_deriv (by dsimp only [d1]; ring)
   have hterm2 : ∀ i j, HasDerivAt (fun s => d1 i (e j s))
       ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ) 0 := by
     intro i j
-    have hprod := (hlin P i j).neg.mul (hd1 j)
-    have he0 : e j 0 = θ := by simp [e]
-    have hval : -P i j * p θ + -(P *ᵥ θ) i * d1 j θ =
-        (-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ := by
-      dsimp only [d1]; ring
-    rw [he0] at hprod
-    exact hval ▸ hprod
+    have hprod : HasDerivAt (fun s => -(P *ᵥ e j s) i * p (e j s))
+        (-P i j * p θ + -(P *ᵥ θ) i * d1 j θ) 0 := by
+      have hp := (hlin P i j).neg.mul (hd1 j)
+      have he0 : e j 0 = θ := by simp [e]
+      simpa [he0] using hp
+    exact hprod.congr_deriv (by dsimp only [d1]; ring)
   have hsum : (∑ i : Fin n, (H i i - (H *ᵥ θ) i * (P *ᵥ θ) i) * p θ) +
       (η / 2) * (∑ i : Fin n, ∑ j : Fin n, SigmaM i j * ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ)) =
       fpResidual H SigmaM P η θ * p θ := by
@@ -869,8 +868,9 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
               Q i a * (((Qᵀ * SigmaM * Q) a b) / (lam a + lam b - step * lam a * lam b)) * Q j b := by
               refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
               dsimp only [D, discPairCov]
-              rw [show step * (Qᵀ * SigmaM * Q) a b / (lam a + lam b - step * lam a * lam b) =
-                step * ((Qᵀ * SigmaM * Q) a b / (lam a + lam b - step * lam a * lam b)) by ring]
+              rw [Matrix.of_apply,
+                show step * (Qᵀ * SigmaM * Q) a b / (lam a + lam b - step * lam a * lam b) =
+                  step * ((Qᵀ * SigmaM * Q) a b / (lam a + lam b - step * lam a * lam b)) by ring]
               field_simp [hs.ne']
     have hsum_cont : contCovFromBasis Q lam SigmaM 1 i j =
         ∑ a : Fin n, ∑ b : Fin n,
@@ -886,7 +886,7 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
         _ = ∑ a : Fin n, ∑ b : Fin n,
               Q i a * (((Qᵀ * SigmaM * Q) a b) / (lam a + lam b)) * Q j b := by
               refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-              dsimp only [C1, contPairCov]; rw [one_mul]
+              dsimp only [C1, contPairCov]; rw [Matrix.of_apply, one_mul]
     rw [hsum_cont]
     have hev : (fun step => step⁻¹ * discreteCovFromBasis Q lam SigmaM step i j) =ᶠ[nhdsWithin 0 (Set.Ioi 0)]
         fun step => ∑ a : Fin n, ∑ b : Fin n,
@@ -990,7 +990,7 @@ theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
                 = η • ((C * P) * SigmaM * (P * C)) - (C * P) * H * C - C * H * (P * C) := by
                     simp only [Matrix.mul_assoc]
             _ = η • SigmaM - H * C - C * H := by
-                    rw [hCP, hPC, Matrix.one_mul, Matrix.mul_one, Matrix.mul_one]
+                    rw [hCP, hPC]; simp only [Matrix.one_mul, Matrix.mul_one]
         rw [hcalc] at hCMC
         unfold IsContLyapSol
         exact (sub_eq_zero.mp (by rw [← hCMC]; abel)).symm
@@ -1188,17 +1188,14 @@ theorem non_gibbs_effective_temperature_and_fisher_noise {n : ℕ}
         unfold fpSkewCurrent
         rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, hQ_iso, hHC, hconj]
         ext i j
-        simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply,
-          Matrix.diagonal_apply, Matrix.of_apply, contPairCov, Matrix.zero_apply]
-        rw [Finset.sum_eq_single i]
-        · by_cases hij : i = j
-          · subst hij; simp only [↓reduceIte, Matrix.one_apply_eq, mul_one]
-            have hli : lam i ≠ 0 := (hpos i).ne'
-            have h2l : lam i + lam i ≠ 0 := (add_pos (hpos i) (hpos i)).ne'
-            field_simp [hli, h2l]; ring
-          · simp [hij, Matrix.one_apply_ne hij]
-        · intro k _ hk; simp [Ne.symm hk]
-        · intro h; exact (h (Finset.mem_univ i)).elim
+        simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_mul,
+          Matrix.of_apply, contPairCov, Matrix.zero_apply]
+        by_cases hij : i = j
+        · subst hij; simp only [Matrix.one_apply_eq, mul_one]
+          have hli : lam i ≠ 0 := (hpos i).ne'
+          have h2l : lam i + lam i ≠ 0 := (add_pos (hpos i) (hpos i)).ne'
+          field_simp [hli, h2l]; ring
+        · simp [Matrix.one_apply_ne hij]
       exact hzero
   · -- (b) General OU equipartition iff
     intro i j
@@ -1264,7 +1261,6 @@ theorem non_gibbs_effective_temperature_and_fisher_noise {n : ℕ}
       have hden : lam i + lam i - η * lam i * lam i = lam i * (2 - η * lam i) := by ring
       rw [hden]
       field_simp [hli, hdi.ne']
-      ring
 
 /-! ### Theorem 4: Linear Scaling Rule Exact Invariance vs Finite-Batch Breakdown -/
 
@@ -1394,7 +1390,9 @@ theorem linear_scaling_rule_and_finite_batch_breakdown {n : ℕ}
         · have hc : Continuous (fun B : ℝ => 2 - κ * B * lam i) := by fun_prop
           have hval : 2 - κ * Bcrit * lam i = 0 := by
             dsimp only [Bcrit]; field_simp [hκ.ne', (hpos i).ne']; ring
-          simpa [hval] using hc.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+          have ht := (hc.continuousAt (x := Bcrit)).tendsto.mono_left
+            (nhdsWithin_le_nhds (s := Set.Iio Bcrit))
+          simpa [hval] using ht
         · filter_upwards [self_mem_nhdsWithin] with B hB
           have : κ * B * lam i < 2 := by
             have := (lt_div_iff₀ hkl).mp hB
