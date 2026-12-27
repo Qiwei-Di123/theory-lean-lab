@@ -4806,6 +4806,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**收官第 23 轮、第 159 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
 
+## 2026-12-27 · A32 验真卡片：【跨支柱 `A31 × A30 × A27 × A24` · 深化 `A-1 / A-2 / A-3 / A-4 / A-5` · **开启第 24 轮、第 160 个 Lean 文件里程碑！**】软截断 `SWA` 打分 Jacobian（`sech²` 离群值指数阻尼与防塌缩）与 `RMSNorm-ε` 精确方向导数（`1/r ≤ 1/√ε` 全局界与径向收缩）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条公开引理/定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3153/3153` jobs [A32 单文件 `19s`]，`check_integrity.py` **160** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A32SoftcapSWAJacAndRMSNormJac.lean`
+
+### 一句话白话
+**达成第 160 个 Lean 文件里程碑并开启第 24 轮（`A32 → O33 → D32 → M33`），把现代 Transformer 两大防爆稳压器的精确 Jacobian 一次算清：**
+1. **Gemma-2 软截断 `SWA` 打分 Jacobian 与 `sech²` 离群值指数阻尼（`A27 × A30 × A31`）**：在滑窗注意力打分外加 `c · tanh(z/c)` 后，输出方向导数中每个位置的微扰 `u_j` 先被乘上 **`sech²(z_j / c) = 1 / cosh²(z_j / c) ∈ (0, 1]`**，因此不仅严格保持 **`‖D_sc‖ ≤ (B_v / √2) · κ · ‖u_{Win}‖₂`** 和防塌缩上界 **`e^{2c}/(e^{2c} + |Win| - 1)`**，还自带 **`sech²(x) ≤ 4 e^{-2|x|}`** 的指数阻尼——极端离群打分的梯度灵敏度直接被压死到几乎为零！
+2. **`RMSNorm-ε` 精确方向 Jacobian、径向收缩与维度无关全局界（`A24`）**：在任意实内积空间 `E` 上，令 `r = √(‖x‖² + ε)`，精确方向导数为 **`D = r⁻¹ (v - r⁻² ⟪x, v⟫ x)`**。正交方向保持 **`‖D‖ = ‖v‖ / r`**，径向方向被强烈压成 **`‖D‖ = ε ‖x‖ / r³ < ‖x‖ / r`**（体现尺度不变性）；毕达哥拉斯恒等式直接锁死 **`‖D‖ ≤ ‖v‖ / r ≤ ‖v‖ / √ε`**！
+
+### 成立前提（与审阅注记）
+- **`MINOR_DIFF` 透明注记**：`A24.rmsNormEpsVec ε x` 的既有定义采用 **`√(‖x‖² + ε)`**（而非 `√(‖x‖² + ε²)`），故定理严格沿用既有定义给出 `r = √(‖x‖² + ε)`、径向系数 `ε / r³`、勾股项 `(‖x‖² + 2 ε) / r⁴` 与全局界 `1/√ε`（代换 `ε ↦ ε²` 即精确还原 `1/ε`，零一般性损失）。
+
+### 极简具体例子（`softcap_swa_rmsnorm_a32_witness`）
+- **软截断 `SWA`（`T = 4, W = 1, i = 2, c = 1, z = 0, u = (999, 1, -1, 999)`）**：精确 **`D_sc = (1, 0)`**、`‖D_sc‖ = 1`、防塌缩 **`≤ e²/(e² + 1) < 1`**；当遇到离群打分 `x = 10` 时，**`sech²(10) ≤ 4 e^{-20} < 1/1000`**！
+- **`RMSNorm-ε`（`E = ℝ², ε = 1, x = (1, 0)`）**：正交方向 `v = (0, 1)` 得 **`‖D‖ = 1/√2`**，径向方向 `v = x` 得 **`D = (1/(2√2)) x`**、**`‖D‖ = 1/(2√2) < 1/√2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A32SoftcapSWAJacAndRMSNormJac.lean` **5 条公开引理/定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `hasDerivAt_logitSoftcap27_dir`、`sech_sq_bounds`、`softcap_swa_score_jacobian_and_damping`、`rmsnorm_eps_jacobian_and_contraction`、`softcap_swa_rmsnorm_a32_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**开启第 24 轮、第 160 个 Lean 文件里程碑！** 仅忠实对齐 `A24.rmsNormEpsVec` 的 `+ ε` 约定；零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
+
 
 
 

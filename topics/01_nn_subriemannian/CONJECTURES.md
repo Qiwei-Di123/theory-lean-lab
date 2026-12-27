@@ -1068,20 +1068,30 @@ Legend:
      - Triple-ball nonzero rectangular `W_Q, W_K, W_V ∈ ℝ^{3 × 2}` strictly outside (`R_* = 2, λ_* = 1, ε_* = 1/2, η_* = 1/2 → t = 2`, `2 ≤ e`): proving `‖D 2‖ ≤ 27 / 16`!
   *(Verified locally via real Lean `4.27.0-rc1` + Mathlib4 cache [GitHub Actions CI 0-step outage since `2026-12-26T04:22Z`] in `TheoryLab/NNSubRiemannian/M32TempPSDLogQKVAndUnified.lean`: `lake build TheoryLab.NNSubRiemannian.M32TempPSDLogQKVAndUnified` **3161/3161 jobs** [M32 built in `17s`, **0 errors, 0 warnings**], `check_integrity.py` **159 Lean files, 0 `sorry`, 0 custom axioms**, all **4/4** public M32 theorems `#print axioms ⊆ [propext, Classical.choice, Quot.sound]`. Auditor fidelity: **`MATCHES`** [**closes Round 23 (`A31 → O32 → D31 → M32`), 159th Lean file!**].)*
 
-- [ ] `⚪ QUEUED` **A32 (`A31 × A30 × A28 × A24 × A13` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — **opens Round 24, 160th Lean file milestone!**) — Soft-Capped `SWA` Score Jacobian (`sech²` Outlier Damping & Anti-Collapse) and Exact `RMSNorm-ε` Directional Jacobian (`1/r ≤ 1/ε` Global Lipschitz & Radial Damping)**:
+- [x] `🟢 VERIFIED` **A32 (`A31 × A30 × A27 × A24` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — **opens Round 24, 160th Lean file milestone!**) — Soft-Capped `SWA` Score Jacobian (`sech²` Outlier Damping & Anti-Collapse) and Exact `RMSNorm-ε` Directional Jacobian (`1/r ≤ 1/√ε` Global Lipschitz & Radial Damping)**:
   1. **Soft-Capped `SWA` Attention Score-to-Output Exact Jacobian & `sech²` Outlier Damping (`softcap_swa_score_jacobian_and_damping`)**: For Gemma-2 `logitSoftcap27 c z = c * tanh (z / c)` (`c > 0`), `W, T, d`, query `i : Fin T`, `‖V j‖ ≤ B_v` on `Win = swaWin W i`, scores `z`, perturbation `u`:
      - Exact directional derivative `D_sc = ∑ j ∈ Win, (p_sc j * (w j - μ_sc)) • V j` where `w j = (1 / cosh (z j / c) ^ 2) * u j`;
      - Exact `0 < sech²(z j / c) ≤ 1` damping: `‖D_sc‖ ≤ (B_v / √2) * κ * √(∑ j ∈ Win, (u j)²) ≤ (B_v / √2) * √(∑ j ∈ Win, (u j)²)` whenever `∀ j ∈ Win, 1 / cosh (z j / c) ^ 2 ≤ κ`;
      - Exponential outlier damping `1 / cosh x ^ 2 ≤ 4 * exp (-2 * |x|)` for ALL `x : ℝ`;
      - Exact sliding-window softcap anti-collapse `swaCausalSmax W (logitSoftcap27 c ∘ z) i j ≤ exp (2 * c) / (exp (2 * c) + (Win.card - 1))`!
-  2. **Exact `RMSNorm-ε` Directional Jacobian, Radial Shrinkage & Global `1/r ≤ 1/ε` Bound (`rmsnorm_eps_jacobian_and_contraction`)**: Over ANY real inner-product space `E` and `ε > 0`, let `r = √(‖x‖² + ε²)`:
+  2. **Exact `RMSNorm-ε` Directional Jacobian, Radial Shrinkage & Global `1/r ≤ 1/√ε` Bound (`rmsnorm_eps_jacobian_and_contraction`)**: Over ANY real inner-product space `E` and `ε > 0`, matching `A24.rmsNormEpsVec ε x = (√(‖x‖² + ε))⁻¹ • x` with `r = √(‖x‖² + ε)`:
      - Exact directional derivative `D = r⁻¹ • (v - (r⁻² * ⟪x, v⟫) • x)`;
-     - Orthogonal direction (`⟪x, v⟫ = 0`): `D = r⁻¹ • v`, `‖D‖ = ‖v‖ / r ≤ ‖v‖ / ε`;
-     - Radial direction (`v = x`): `D = (ε² / r³) • x`, `‖D‖ = ε² * ‖x‖ / r³` (strictly `< ‖x‖ / r` whenever `x ≠ 0`);
-     - Exact Pythagorean identity `‖v - (r⁻² * ⟪x, v⟫) • x‖² = ‖v‖² - ((‖x‖² + 2 * ε²) / r⁴) * ⟪x, v⟫² ≤ ‖v‖²`, giving global `‖D‖ ≤ ‖v‖ / r ≤ ‖v‖ / ε` for ALL `x, v : E`!
+     - Orthogonal direction (`⟪x, v⟫ = 0`): `D = r⁻¹ • v`, `‖D‖ = ‖v‖ / r ≤ ‖v‖ / √ε`;
+     - Radial direction (`v = x`): `D = (ε / r³) • x`, `‖D‖ = ε * ‖x‖ / r³` (strictly `< ‖x‖ / r` whenever `x ≠ 0`);
+     - Exact Pythagorean identity `‖v - (r⁻² * ⟪x, v⟫) • x‖² = ‖v‖² - ((‖x‖² + 2 * ε) / r⁴) * ⟪x, v⟫² ≤ ‖v‖²`, giving global `‖D‖ ≤ ‖v‖ / r ≤ ‖v‖ / √ε` for ALL `x, v : E`!
   3. **Concrete Quantitative Witnesses (`softcap_swa_rmsnorm_a32_witness`)**:
      - `T = 4, W = 1, i = 2, c = 1, z = ![0, 0, 0, 0], u = ![999, 1, -1, 999], V = ![e ![999,999], e ![1,0], e ![-1,0], e ![999,999]]`: exact `D_sc = e ![1, 0]`, anti-collapse cap `≤ e² / (e² + 1) < 1`, AND extreme outlier `x = 10` gives `1 / cosh 10 ^ 2 ≤ 4 * exp (-20) < 1 / 1000`!
      - `E = EuclideanSpace ℝ (Fin 2), ε = 1, x = e ![1, 0]`: orthogonal `v = e ![0, 1]` gives `‖D‖ = 1 / √2`, radial `v = x` gives `D = (1 / (2 √2)) • x` and `‖D‖ = 1 / (2 √2) < 1 / √2`!
+  *(Verified locally via real Lean `4.27.0-rc1` + Mathlib4 cache [GitHub Actions CI 0-step outage since `2026-12-26T04:22Z`] in `TheoryLab/NNSubRiemannian/A32SoftcapSWAJacAndRMSNormJac.lean`: `lake build TheoryLab.NNSubRiemannian.A32SoftcapSWAJacAndRMSNormJac` **3153/3153 jobs** [A32 built in `19s`, **0 errors, 0 warnings**], `check_integrity.py` **160 Lean files, 0 `sorry`, 0 custom axioms**, all **5/5** public A32 lemmas/theorems `#print axioms ⊆ [propext, Classical.choice, Quot.sound]`. Auditor fidelity: **`MINOR_DIFF`** [reconciled `A24.rmsNormEpsVec`'s existing `√(‖x‖² + ε)` convention instead of `√(‖x‖² + ε²)`; replacing `ε ↦ ε²` recovers `1/ε` identically]. **Opens Round 24, 160th Lean file milestone!**)*
+
+- [ ] `⚪ QUEUED` **O33 (`O32 × A32 × O25 × O29 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **161st Lean file!**) — `Muon`-Trained Soft-Capped `SWA` `sech²`-Damped Jacobian, `RMSNorm-ε → Linear` Pre-Norm Jacobian Chain & Triple-Ball Soft-Cap `Q/K/V` Sensitivity**:
+  1. **`Muon`-Trained Soft-Capped `SWA` Score-to-Output Jacobian (`muon_softcap_swa_jacobian_bound`)**: Couples `O25.muon_multistep_spectral_envelope` (rectangular `W_V ∈ ℝ^{d_v × d}` inside `1/λ_v`) with `A32.softcap_swa_score_jacobian_and_damping`: proves for ALL `t : ℕ`, exact `HasDerivAt`, `‖D_sc t‖ ≤ (R_x * κ / (√2 * λ_v)) * √(∑ j ∈ Win, (u j)²) ≤ (R_x / (√2 * λ_v)) * √(∑ j ∈ Win, (u j)²)`, universal `4 e^{-2|x|}` tail decay, AND sliding-window anti-collapse cap!
+  2. **End-to-End `RMSNorm-ε → Muon Linear` Pre-Norm Jacobian Chain (`muon_rmsnorm_linear_jacobian_chain`)**: Couples rectangular `W ∈ ℝ^{m × d}` inside `1/λ` with `A32.rmsnorm_eps_jacobian_and_contraction` (`ε > 0`, `r = √(‖x‖² + ε)`): proves exact `HasDerivAt (s ↦ W t (rmsNormEpsVec ε (x + s • v))) (D_lin t) 0`, global bound `‖D_lin t‖ ≤ ‖v‖ / (λ * r) ≤ ‖v‖ / (λ * √ε)` for ALL `t : ℕ`, AND radial damping `‖D_lin t‖ ≤ ε * ‖x‖ / (λ * r³)` when `v = x`!
+  3. **Triple-Ball Rectangular `Muon` Soft-Capped `SWA` `Q/K/V` Sensitivity (`muon_softcap_swa_qkv_jacobian_bound`)**: Couples `W_Q, W_K ∈ ℝ^{d_k × d}, W_V ∈ ℝ^{d_v × d}` inside `1/λ_q, 1/λ_k, 1/λ_v` with `A32.softcap_swa_score_jacobian_and_damping` (damping `κ` on `Win`): proves `‖D_sc t‖ ≤ (R_x * R_k * κ * √(min T (W + 1))) / (√2 * λ_v * λ_q * λ_k) * δ_q`!
+  4. **Concrete Quantitative Witnesses**:
+     - Nonzero rectangular `W_V ∈ ℝ^{3 × 2}` (`T = 4, W = 1, i = 2, c = 1, λ_v = 1/2, R_x = 1, z = ![0, 10, 10, 0]`): `κ = 4 e^{-20} → ‖D_sc t‖ ≤ 8 e^{-20} < 1 / 500` for ALL `t : ℕ`;
+     - Nonzero rectangular `W ∈ ℝ^{3 × 2}` (`λ = 1/2, ε = 1, x = e ![1, 0]`): orthogonal `‖D_lin t‖ ≤ √2`, radial `‖D_lin t‖ ≤ 1 / √2` for ALL `t : ℕ`;
+     - Triple-ball nonzero rectangular `W_Q, W_K, W_V ∈ ℝ^{3 × 2}` (`T = 5, W = 1, λ_* = 1, R_x = R_k = 1, δ_q = 1/2, z = ![0, 10, 10, 10, 0]`): `‖D_sc t‖ ≤ 2 e^{-20} < 1 / 2000` for ALL `t : ℕ`!
 
 
 

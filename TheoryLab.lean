@@ -162,3 +162,4 @@ import TheoryLab.NNSubRiemannian.A31SWAScoreJacobianAndTempFisher
 import TheoryLab.NNSubRiemannian.O32MuonSWAJacTempAndQKV
 import TheoryLab.NNSubRiemannian.D31MuonSWAJacTempExpAndQKV
 import TheoryLab.NNSubRiemannian.M32TempPSDLogQKVAndUnified
+import TheoryLab.NNSubRiemannian.A32SoftcapSWAJacAndRMSNormJac
