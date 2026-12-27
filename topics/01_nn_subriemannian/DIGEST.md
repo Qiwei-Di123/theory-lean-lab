@@ -4130,3 +4130,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `mha_klprox_score_robustness`、`specLe_norm_matToEuclLin`、`muon_prenorm_causal_stack_bound`、`rope_qk_perturbation_and_klprox_stability`、`mha_muon_rope_o26_witness`。
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`O26` 见证声明含 1 条无害 unused `let U` 警告；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
+## 2026-12-27 · D25 验真卡片：【跨支柱 `D23 × D24 × O26 × A25 × M24` · 深化 `D-1..D-5` · 第 134 个 Lean 文件】多头注意力高概率噪声集中、`Muon` `Pre-Norm` 因果栈球外指数收敛率与 `RoPE` 位置无关 `Hoeffding` 稳定
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理/引理，0 `sorry`、0 错误、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3142/3142` jobs [D25 单文件 `14s`]，`check_integrity.py` **134** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D25MHAConcMuonStackRateAndRoPE.lean`
+
+### 一句话白话
+**把 `D23/D24` 的统计集中与指数收敛工具升级到 `A25/O26` 的完整多头/多层/`RoPE` Transformer 架构上：**
+1. **多头注意力高概率抗噪（`O26 × D23`）**：在 `n` 个 i.i.d. 有界分数噪声 `ξ ∈ [-δ, δ]` 下，只要好事件 `|ξ̄ - μ| ≤ ε` 成立（失败概率 **`≤ 2 exp(-n ε² / (2 δ²))`**），任意逐头逐 Token 扰动都满足 **`‖Δ mhaOut‖ ≤ 2 B (∑ L_h) √(η₀ (|μ| + ε))`**！
+2. **`Muon` 球外初始化指数收口（`D24 × O26 × A25`）**：哪怕每层值矩阵 `W_V(0)` 初始化在吸收球 `1/λ` **外面**（`R₀ ≥ 1/λ`），经过 `t` 步 `Muon` 更新后，`L` 层（`α = 1/L`）因果栈的输出范数依然满足深度无关的 **`‖h_L(t, i)‖ ≤ ‖h_0(i)‖ + 1/λ + exp(-t η λ)(R₀ - 1/λ)`**，并保持未来 Token 精确零泄漏！
+3. **`RoPE` 百万上下文高概率抗噪（`O26 × D23`）**：Query/Key 的有界平均噪声导致注意力输出漂移 **`≤ 2 B √(η (|μ| + ε))`**（失败概率 `≤ 2 exp(-n ε² / (2 δ²))`），且对**任意**位置 `pos` 和**任意**全局偏移 `Δ ∈ ℤ` 一致成立！
+
+### 成立前提（与审阅注记）
+- 沿用 `O26` 的非负算子界 `0 ≤ L h` 与方阵值投影 `W_V ℓ : Matrix (Fin d) (Fin d) ℝ`；见证 3 采用 O(1) 模 4 旋转群 `rot90DGroup` 实现 `1.5M` 位置验算。评定为 **`MINOR_DIFF`**。
+
+### 极简具体例子（`mha_muon_rope_d25_witness`）
+- **多头注意力 + `Hoeffding`（`H = 2, n = 8, δ = 1, μ = 0, ε = 1/2, B = 5, L_h = 1/2, η₀ = 1/8`）**：好事件上 **`‖Δ mhaOut‖ ≤ 5/2`**，坏事件概率 **`≤ 2 e^{-1}`**；
+- **4 层 `Muon` `Pre-Norm` 栈球外收口（`λ = 1/2, η = 1/2, R₀ = 4 > 2, t = 2`）**：第 2 步 **`‖h_4(2, i)‖ ≤ ‖h_0(i)‖ + 2 + 2 e^{-1/2}`** 且 Token `0` 不受 Token `2` 篡改影响；
+- **150 万上下文 `RoPE`（`pos = [1000000, 1000001], Δ = 500000, n = 8`）**：好事件上 **`‖Δ attnOut‖ ≤ 5/2`**，坏事件概率 **`≤ 2 e^{-1}`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D25MHAConcMuonStackRateAndRoPE.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `mha_iid_score_noise_concentration`、`muon_prenorm_stack_entry_bound`、`rope_iid_qk_noise_concentration`、`mha_muon_rope_d25_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（1 条无害 unused `let U` 警告；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。

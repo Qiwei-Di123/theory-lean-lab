@@ -136,3 +136,4 @@ import TheoryLab.NNSubRiemannian.D24MuonExpRateAttnHoeffdingAndRMSDecay
 import TheoryLab.NNSubRiemannian.M25PACAttnMuonEntryAndUnified
 import TheoryLab.NNSubRiemannian.A25MultiHeadPreNormAndRoPECausal
 import TheoryLab.NNSubRiemannian.O26MHAKLProxMuonStackAndRoPE
+import TheoryLab.NNSubRiemannian.D25MHAConcMuonStackRateAndRoPE
