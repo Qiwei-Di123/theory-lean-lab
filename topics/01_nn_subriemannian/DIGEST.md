@@ -4727,3 +4727,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**开启第 23 轮、第 156 个 Lean 文件！** 注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
 
+## 2026-12-27 · O32 验真卡片：【跨支柱 `O31 × A31 × O25 × O29 × E08` · 深化 `O-1 / O-2 / O-3 / O-4 / O-5` · 第 157 个 Lean 文件！】`Muon` 训练 `SWA` 打分 Jacobian（无 `√d` `1/(√2 λ_v)`）、逆温度 `β`-缩放 `CE + Z-Loss` 全局 PSD 阈值与三球 `Q/K/V` 长度无关敏感度
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**5 条公开引理/定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3153/3153` jobs [O32 单文件 `20s`]，`check_integrity.py` **157** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O32MuonSWAJacTempAndQKV.lean`
+
+### 一句话白话
+**推进第 23 轮（`A31 → O32 → D31 → M32`），把 `A31` 的滑窗注意力 Jacobian 和温度曲率缩放接上 `Muon` 谱球控制，锁死三个可直接落地的工程上界：**
+1. **`Muon` 矩形 `W_V` 下的 `SWA` 打分 Jacobian（`O25 × O29 × A31`）**：只要 `W_V ∈ ℝ^{d_v × d}` 在 `1/λ_v` 谱球内且窗口内输入 `‖x j‖ ≤ R_x`，对所有步 `t` 一致有 **`‖D t‖ ≤ (R_x / λ_v) √(Var_p(u)) ≤ (R_x / (√2 λ_v)) ‖u_{Win}‖₂`**（完全不含 `T, d, d_v, W`），同时保留平移零空间和过期/未来扰动双屏蔽！
+2. **`Muon` 矩形输出头 + 逆温度 `β` 的 `CE + Z-Loss` 全局 PSD 阈值（`O25 × A31`）**：对所有步 `t` 有 **`|lse(β z_t)| ≤ log V + β R_h / λ_lm`**，整体曲率被 **`β² (1/2 + 2 α_z (1 + log V + β R_h / λ_lm))`** 封顶；一旦 **`2 α_z (log V + β R_h / λ_lm) ≤ 1`**，联合目标在所有方向 `v` 上永久全局半正定（PSD）！
+3. **三球矩形 `Q/K/V` 查询微扰敏感度（上下文长度无关！）**：先证滑窗基数 `|Win| ≤ min T (W + 1)`；当 `W_Q, W_K, W_V` 全在各自 `1/λ_*` 谱球内时，任意查询扰动 `‖Δq‖ ≤ δ_q` 引起的输出一阶变化满足 **`‖D t‖ ≤ (R_x R_k √(min T (W + 1))) / (√2 λ_v λ_q λ_k) · δ_q`**——一旦 `T ≥ W + 1`，敏感度天花板彻底与总上下文长度 `T` 脱钩！
+
+### 成立前提（与审阅注记）
+- 三条主定理全部采用完全矩形矩阵 `rectMatToEuclLin`，零额外隐藏假设；
+- 见证 1 与见证 3 使用非零矩形嵌入矩阵 `rectEmbed32 : ℝ^{3×2}`，见证 2 使用 `1/λ` 球内的 `W_lm = U_lm = 0`。评定为 **`MATCHES`**。
+
+### 极简具体例子（`muon_swa_jac_temp_o32_witness`）
+- **非零矩形 `W_V ∈ ℝ^{3×2}`（`T = 4, W = 1, i = 2, λ_v = 1/2, R_x = 1, u = (999, 1, -1, 999)`）**：全步一致 **`‖D t‖ ≤ 2`**（窗口外 `999` 完全屏蔽）！
+- **高温放大全局 PSD（`V = 4, d = 2, β = 2, α_z = 1/16, λ_lm = 1, R_h = 1/2`）**：由 `e > 2 ⇒ log 4 ≤ 2` 得 `2·(1/16)·(log 4 + 1) ≤ 1`，全步全方向全局 PSD！
+- **三球矩形 `Q/K/V`（`T = 5, W = 1, d = 2, d_k = d_v = 3, λ_* = 1, R_x = R_k = 1, δ_q = 1/2`）**：`√(min 5 2) / √2 = 1` 精准相消，全步一致 **`‖D t‖ ≤ 1/2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O32MuonSWAJacTempAndQKV.lean` **5 条公开引理/定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `card_swaWin_le_min`、`muon_swa_score_jacobian_bound`、`muon_temp_ce_zloss_hessian_psd_and_ceiling`、`muon_swa_qk_input_jacobian_bound`、`muon_swa_jac_temp_o32_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**第 157 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
+
