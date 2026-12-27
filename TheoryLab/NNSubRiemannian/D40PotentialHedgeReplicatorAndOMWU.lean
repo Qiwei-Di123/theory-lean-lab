@@ -139,8 +139,8 @@ lemma klDiv_nonneg_and_eq_zero_iff {n : ℕ} {u p : Fin n → ℝ}
       u i - p i ≤ if u i = 0 then 0 else u i * Real.log (u i / p i) := by
     intro i
     by_cases h : u i = 0
-    · simp only [h, ↓reduceIte, zero_sub, neg_le_zero]
-      exact (hp.1 i).le
+    · simp only [h, ↓reduceIte, zero_sub]
+      exact neg_nonpos.mpr (hp.1 i).le
     · simp only [h, ↓reduceIte]
       have hu_pos : 0 < u i := lt_of_le_of_ne (hu.1 i) (Ne.symm h)
       have hlog := Real.log_le_sub_one_of_pos (div_pos (hp.1 i) hu_pos)
@@ -237,8 +237,9 @@ lemma mwuStep_isPosSimplex {n : ℕ} {p : Fin n → ℝ} (hp : IsPosSimplex p)
     IsPosSimplex (mwuStep p ℓ η) := by
   have hZ := mwuZ_pos hp ℓ η
   refine ⟨fun i => div_pos (mul_pos (hp.1 i) (Real.exp_pos _)) hZ, ?_⟩
-  unfold mwuStep mwuZ
-  rw [← Finset.sum_div, div_self hZ.ne']
+  unfold mwuStep
+  rw [← Finset.sum_div]
+  exact div_self hZ.ne'
 
 /-- Exact KL-Bregman identity for any MWU step:
 `KL(u ‖ p') - KL(u ‖ p) = log Z + η ⟨u, ℓ⟩`. -/
@@ -262,7 +263,7 @@ lemma klDiv_mwuStep_sub {n : ℕ} {u p : Fin n → ℝ} (hu : IsSimplex u) (hp :
       have hstep_pos : 0 < mwuStep p ℓ η i := (mwuStep_isPosSimplex hp ℓ η).1 i
       have hdiv : (u i / mwuStep p ℓ η i) / (u i / p i) = mwuZ p ℓ η * Real.exp (η * ℓ i) := by
         unfold mwuStep
-        rw [Real.exp_neg]
+        rw [show -η * ℓ i = -(η * ℓ i) by ring, Real.exp_neg]
         field_simp [hu_pos.ne', hp_pos.ne', hZ.ne', (Real.exp_pos (η * ℓ i)).ne']
       rw [← mul_sub, ← Real.log_div (div_pos hu_pos hstep_pos).ne' (div_pos hu_pos hp_pos).ne',
         hdiv, Real.log_mul hZ.ne' (Real.exp_pos _).ne', Real.log_exp]
@@ -292,6 +293,7 @@ lemma mwu_three_point_identity {n : ℕ} {u p : Fin n → ℝ} (hu : IsSimplex u
       ∑ i, u i * ℓ i - ∑ i, mwuStep p ℓ η i * ℓ i := by
     rw [← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun i _ => by ring
+  rw [hsub, mul_sub]
   linarith
 
 /-! ### 1. Exact Potential Games, Lyapunov Descent & Pure Nash Existence -/
@@ -318,27 +320,27 @@ def matchingPenniesU (i : Fin 2) (s : ∀ _ : Fin 2, Fin 2) : ℝ :=
 3. Every finite nonempty exact potential game possesses at least one pure-strategy Nash equilibrium.
 4. `2×2` Matching Pennies has NO pure-strategy Nash equilibrium and admits NO exact potential. -/
 theorem potential_game_lyapunov_and_pure_nash :
-    (∀ {M : ℕ} {S : Fin M → Type*}
+    (∀ {M : ℕ} {S : Fin M → Type}
       (u : (i : Fin M) → (∀ j, S j) → ℝ) (Φ : (∀ j, S j) → ℝ),
       IsExactPotential u Φ →
       (∀ i s s', u i s < u i (Function.update s i s') → Φ s < Φ (Function.update s i s')) ∧
       (∀ i s s' δ, δ ≤ u i (Function.update s i s') - u i s →
         δ ≤ Φ (Function.update s i s') - Φ s)) ∧
-    (∀ {M : ℕ} {S : Fin M → Type*} [∀ i, Fintype (S i)]
+    (∀ {M : ℕ} {S : Fin M → Type} [∀ i, Fintype (S i)]
       (Φ : (∀ j, S j) → ℝ) (seq : ℕ → ∀ j, S j) (K : ℕ) (Φmin Φmax δ : ℝ),
       0 < δ → (∀ s, Φmin ≤ Φ s ∧ Φ s ≤ Φmax) →
       (∀ k < K, δ ≤ Φ (seq (k + 1)) - Φ (seq k)) →
       (K : ℝ) ≤ (Φmax - Φmin) / δ ∧ K ≤ Nat.floor ((Φmax - Φmin) / δ)) ∧
-    (∀ {M : ℕ} {S : Fin M → Type*} [∀ i, Fintype (S i)]
+    (∀ {M : ℕ} {S : Fin M → Type} [∀ i, Fintype (S i)]
       (Φ : (∀ j, S j) → ℝ) (seq : ℕ → ∀ j, S j) (K : ℕ),
       (∀ k < K, Φ (seq k) < Φ (seq (k + 1))) →
       K < Fintype.card (∀ j, S j)) ∧
-    (∀ {M : ℕ} {S : Fin M → Type*} [∀ i, Fintype (S i)] [∀ i, Nonempty (S i)]
+    (∀ {M : ℕ} {S : Fin M → Type} [∀ i, Fintype (S i)] [∀ i, Nonempty (S i)]
       (u : (i : Fin M) → (∀ j, S j) → ℝ) (Φ : (∀ j, S j) → ℝ),
       IsExactPotential u Φ → ∃ s, IsPureNash u s) ∧
     ((∀ s, ¬ IsPureNash matchingPenniesU s) ∧
       ¬ ∃ Φ, IsExactPotential matchingPenniesU Φ) := by
-  have hexists : ∀ {M : ℕ} {S : Fin M → Type*} [∀ i, Fintype (S i)] [∀ i, Nonempty (S i)]
+  have hexists : ∀ {M : ℕ} {S : Fin M → Type} [∀ i, Fintype (S i)] [∀ i, Nonempty (S i)]
       (u : (i : Fin M) → (∀ j, S j) → ℝ) (Φ : (∀ j, S j) → ℝ),
       IsExactPotential u Φ → ∃ s, IsPureNash u s := by
     intro M S _ _ u Φ hpot
@@ -356,15 +358,16 @@ theorem potential_game_lyapunov_and_pure_nash :
     · have h1' := h1
       simp only [matchingPenniesU, Fin.isValue, show (1 : Fin 2) ≠ 0 by decide, ↓reduceIte,
         Function.update_self, Function.update_of_ne (show (0 : Fin 2) ≠ 1 by decide), heq] at h1'
-      have hne : s 1 ≠ 1 - s 1 := by fin_cases (s 1) <;> decide
+      have hne : s 1 ≠ 1 - s 1 := by generalize s 1 = a; fin_cases a <;> decide
       simp [hne] at h1'
       norm_num at h1'
     · have h0' := h0
       simp only [matchingPenniesU, Fin.isValue, ↓reduceIte,
         Function.update_self, Function.update_of_ne (show (1 : Fin 2) ≠ 0 by decide), heq] at h0'
       have hflip : 1 - s 0 = s 1 := by
-        have hs0 := s 0; have hs1 := s 1
-        fin_cases hs0 <;> fin_cases hs1 <;> simp_all
+        generalize hs0 : s 0 = a at heq ⊢
+        generalize hs1 : s 1 = b at heq ⊢
+        fin_cases a <;> fin_cases b <;> simp_all
       simp [hflip] at h0'
       norm_num at h0'
   refine ⟨?_, ?_, ?_, hexists, hno_mp, ?_⟩
@@ -431,7 +434,7 @@ lemma hoeffding_cgf_le {n : ℕ} {p : Fin n → ℝ} (hp : IsSimplex p)
       ⟨i₀, Finset.mem_univ i₀, mul_pos hi₀ (Real.exp_pos _)⟩
   have hZ_deriv : ∀ t : ℝ, HasDerivAt Z (Z' t) t := by
     intro t
-    refine HasDerivAt.sum fun i _ => ?_
+    refine HasDerivAt.fun_sum fun i _ => ?_
     have h := (Real.hasDerivAt_exp (t * ℓ i)).comp t
       ((hasDerivAt_id t).mul_const (ℓ i))
     have hm := h.const_mul (p i)
@@ -439,7 +442,7 @@ lemma hoeffding_cgf_le {n : ℕ} {p : Fin n → ℝ} (hp : IsSimplex p)
     ring
   have hZ'_deriv : ∀ t : ℝ, HasDerivAt Z' (Z'' t) t := by
     intro t
-    refine HasDerivAt.sum fun i _ => ?_
+    refine HasDerivAt.fun_sum fun i _ => ?_
     have h := (Real.hasDerivAt_exp (t * ℓ i)).comp t
       ((hasDerivAt_id t).mul_const (ℓ i))
     have hm := h.const_mul (p i * ℓ i)
@@ -658,8 +661,10 @@ theorem hedge_hoeffding_kl_regret_and_minimax :
         Real.sqrt ((T : ℝ) * Real.log (n : ℝ) / 2) := by
       have hsq : ηStar ^ 2 = 8 * Real.log (n : ℝ) / (T : ℝ) := Real.sq_sqrt harg_pos.le
       have hterm1 : Real.log (n : ℝ) / ηStar = ηStar * (T : ℝ) / 8 := by
+        have hmul_sq : ηStar ^ 2 * (T : ℝ) = 8 * Real.log (n : ℝ) := by
+          rw [hsq]; field_simp [hTp.ne']
         field_simp [hη_pos.ne']
-        nlinarith [hsq, hTp.ne']
+        linarith [hmul_sq]
       rw [hterm1]
       have hprod : (ηStar * (T : ℝ) / 8 + ηStar * (T : ℝ) / 8) ^ 2 =
           (T : ℝ) * Real.log (n : ℝ) / 2 := by
@@ -676,7 +681,7 @@ theorem hedge_hoeffding_kl_regret_and_minimax :
       refine h.congr fun T => by ring
     have hsqrt := (Real.continuous_sqrt.tendsto 0).comp hlin
     simpa [Function.comp_def] using hsqrt
-  · intro m n A pSeq qSeq T εm εn hT hpReg hqReg pBar qBar p q hp hq
+  · intro m n _ _ A pSeq qSeq T εm εn hT hpReg hqReg pBar qBar p q hp hq
     have hTp : (0 : ℝ) < (T : ℝ) := by exact_mod_cast (show 0 < T by omega)
     have hpBar_eq : bilinearVal A pBar q =
         (∑ t ∈ Finset.range T, bilinearVal A (pSeq t) q) / (T : ℝ) := by
@@ -799,20 +804,22 @@ lemma bernoulli_pinsker {x y : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hy0 : 0 < y
       have hd1 : HasDerivAt (fun s => s * Real.log (s / y)) (Real.log (t / y) + 1) t := by
         have hlog := (Real.hasDerivAt_log (div_pos ht0 hy0).ne').comp t
           ((hasDerivAt_id t).div_const y)
-        convert (hasDerivAt_id t).mul hlog using 1
+        refine ((hasDerivAt_id t).mul hlog).congr_deriv ?_
+        dsimp only [Function.comp_def]
         field_simp [ht0.ne', hy0.ne']; ring
       have hd2 : HasDerivAt (fun s => (1 - s) * Real.log ((1 - s) / (1 - y)))
           (-Real.log ((1 - t) / (1 - y)) - 1) t := by
         have hlin : HasDerivAt (fun s => 1 - s) (-1) t := by
           simpa using (hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id t)
         have hlog := (Real.hasDerivAt_log (div_pos ht1 h1y).ne').comp t (hlin.div_const (1 - y))
-        convert hlin.mul hlog using 1
+        refine (hlin.mul hlog).congr_deriv ?_
+        dsimp only [Function.comp_def]
         field_simp [ht1.ne', h1y.ne']; ring
       have hd3 : HasDerivAt (fun s => 2 * (s - y) ^ 2) (4 * (t - y)) t := by
-        have hlin : HasDerivAt (fun s => s - y) 1 t := by
-          simpa using (hasDerivAt_id t).sub (hasDerivAt_const t y)
-        convert ((hlin.pow 2).const_mul 2) using 1; ring
-      convert (hd1.add hd2).sub hd3 using 1; ring
+        have hlin : HasDerivAt (fun s => s - y) 1 t := (hasDerivAt_id t).sub_const y
+        refine ((hlin.pow 2).const_mul 2).congr_deriv ?_
+        ring
+      exact ((hd1.add hd2).sub hd3).congr_deriv (by dsimp only [h']; ring)
     have hh'_deriv : ∀ t ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt h' (h'' t) t := by
       intro t ht
       have ht0 : 0 < t := ht.1
@@ -820,16 +827,15 @@ lemma bernoulli_pinsker {x y : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hy0 : 0 < y
       have hd1 : HasDerivAt (fun s => Real.log (s / y)) (1 / t) t := by
         have hlog := (Real.hasDerivAt_log (div_pos ht0 hy0).ne').comp t
           ((hasDerivAt_id t).div_const y)
-        convert hlog using 1; field_simp [ht0.ne', hy0.ne']
+        exact hlog.congr_deriv (by field_simp [ht0.ne', hy0.ne'])
       have hd2 : HasDerivAt (fun s => Real.log ((1 - s) / (1 - y))) (-1 / (1 - t)) t := by
         have hlin : HasDerivAt (fun s => 1 - s) (-1) t := by
           simpa using (hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id t)
         have hlog := (Real.hasDerivAt_log (div_pos ht1 h1y).ne').comp t (hlin.div_const (1 - y))
-        convert hlog using 1; field_simp [ht1.ne', h1y.ne']
+        exact hlog.congr_deriv (by field_simp [ht1.ne', h1y.ne'])
       have hd3 : HasDerivAt (fun s => 4 * (s - y)) 4 t := by
-        have hlin : HasDerivAt (fun s => s - y) 1 t := by
-          simpa using (hasDerivAt_id t).sub (hasDerivAt_const t y)
-        convert hlin.const_mul 4 using 1; ring
+        have hlin : HasDerivAt (fun s => s - y) 1 t := (hasDerivAt_id t).sub_const y
+        exact (hlin.const_mul 4).congr_deriv (by ring)
       convert (hd1.sub hd2).sub hd3 using 1; ring
     have hh'_mono : MonotoneOn h' (Set.Ioo 0 1) := by
       refine monotoneOn_of_deriv_nonneg (convex_Ioo 0 1) ?_ ?_ ?_
@@ -915,8 +921,8 @@ lemma log_sum_subset {n : ℕ} (s : Finset (Fin n)) {a b : Fin n → ℝ}
         (if a i = 0 then 0 else a i * Real.log (a i / b i)) - a i * Real.log (P / Q) := by
       intro i hi
       by_cases h : a i = 0
-      · simp only [h, ↓reduceIte, zero_sub, zero_mul, sub_zero, neg_le_zero]
-        exact mul_nonneg hP_pos.le (div_pos (hb i hi) hQ_pos).le
+      · simp only [h, ↓reduceIte, zero_sub, zero_mul, sub_zero]
+        exact neg_nonpos.mpr (mul_nonneg hP_pos.le (div_pos (hb i hi) hQ_pos).le)
       · simp only [h, ↓reduceIte]
         have hai : 0 < a i := lt_of_le_of_ne (ha i hi) (Ne.symm h)
         have hbi : 0 < b i := hb i hi
@@ -1087,7 +1093,7 @@ theorem replicator_kl_conservation_and_mwu_vs_mirrorprox :
     intro k u x dx t hx hdx
     unfold klDiv
     rw [← Finset.sum_neg_distrib]
-    refine HasDerivAt.sum fun i _ => ?_
+    refine HasDerivAt.fun_sum fun i _ => ?_
     by_cases h : u i = 0
     · simp [h, hasDerivAt_const]
     · simp only [h, ↓reduceIte]
@@ -1116,16 +1122,16 @@ theorem replicator_kl_conservation_and_mwu_vs_mirrorprox :
             bilinearVal A pStar (q t) - bilinearVal A (p t) (q t) := by
           calc ∑ i, pStar i * (p t i * (rowPayoff A (q t) i - bilinearVal A (p t) (q t)) / p t i)
               = ∑ i, (pStar i * rowPayoff A (q t) i - pStar i * bilinearVal A (p t) (q t)) :=
-                  Finset.sum_congr rfl fun i _ => by field_simp [((hpos t).1.1 i).ne']; ring
+                  Finset.sum_congr rfl fun i _ => by field_simp [((hpos t).1.1 i).ne']
             _ = bilinearVal A pStar (q t) - (∑ i, pStar i) * bilinearVal A (p t) (q t) := by
                   rw [Finset.sum_sub_distrib, ← Finset.sum_mul]; rfl
             _ = bilinearVal A pStar (q t) - bilinearVal A (p t) (q t) := by rw [hpS.2, one_mul]
         have hs2 : ∑ j, qStar j * (q t j * (-colPayoff A (p t) j + bilinearVal A (p t) (q t)) / q t j) =
             -bilinearVal A (p t) qStar + bilinearVal A (p t) (q t) := by
-          rw [bilinearVal_eq_col]
+          rw [bilinearVal_eq_col A (p t) qStar]
           calc ∑ j, qStar j * (q t j * (-colPayoff A (p t) j + bilinearVal A (p t) (q t)) / q t j)
               = ∑ j, (-(qStar j * colPayoff A (p t) j) + qStar j * bilinearVal A (p t) (q t)) :=
-                  Finset.sum_congr rfl fun j _ => by field_simp [((hpos t).2.1 j).ne']; ring
+                  Finset.sum_congr rfl fun j _ => by field_simp [((hpos t).2.1 j).ne']
             _ = -(∑ j, qStar j * colPayoff A (p t) j) + (∑ j, qStar j) * bilinearVal A (p t) (q t) := by
                   rw [Finset.sum_add_distrib, Finset.sum_neg_distrib, ← Finset.sum_mul]
             _ = -(∑ j, qStar j * colPayoff A (p t) j) + bilinearVal A (p t) (q t) := by rw [hqS.2, one_mul]
@@ -1269,13 +1275,14 @@ theorem replicator_kl_conservation_and_mwu_vs_mirrorprox :
       rw [show Real.log (mwuZ q (colPayoff A p) η) =
           -η * bilinearVal A p q + Real.log (∑ j, q j * Real.exp (η * (bilinearVal A p q - colPayoff A p j))) by
             rw [hZq_eq, Real.log_mul (Real.exp_pos _).ne' hsum2_pos.ne', Real.log_exp]] at hq_sub
+      rw [hv1] at hp_sub
+      rw [hv2] at hq_sub
       linarith
     have hmean1 : ∑ i, p i * (η * (rowPayoff A q i - bilinearVal A p q)) = 0 := by
       calc ∑ i, p i * (η * (rowPayoff A q i - bilinearVal A p q))
           = η * (bilinearVal A p q - (∑ i, p i) * bilinearVal A p q) := by
-              rw [Finset.mul_sum, Finset.sum_mul]
-              rw [show bilinearVal A p q = ∑ i, p i * rowPayoff A q i from rfl]
-              rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+              rw [show bilinearVal A p q = ∑ i, p i * rowPayoff A q i from rfl,
+                Finset.sum_mul, ← Finset.sum_sub_distrib, Finset.mul_sum]
               exact Finset.sum_congr rfl fun i _ => by ring
         _ = 0 := by rw [hp.2, one_mul, sub_self, mul_zero]
     have hmean2 : ∑ j, q j * (η * (bilinearVal A p q - colPayoff A p j)) = 0 := by
@@ -1355,6 +1362,9 @@ theorem replicator_kl_conservation_and_mwu_vs_mirrorprox :
           (∑ i, (xNxt i - xMid i) * g i) := by
         rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
         exact Finset.sum_congr rfl fun i _ => by ring
+      have h1' : klDiv u xNxt - klDiv u x + klDiv xNxt x = η * ∑ i, (u i - xNxt i) * gMid i := h1
+      have h2' : klDiv xNxt xMid - klDiv xNxt x + klDiv xMid x = η * ∑ i, (xNxt i - xMid i) * g i := h2
+      rw [halg] at h1'
       linarith
     have hid1 := hmp_id hpS hp (fun i => -rowPayoff A q i) (fun i => -rowPayoff A qMid i)
     have hid2 := hmp_id hqS hq (colPayoff A p) (colPayoff A pMid)
@@ -1468,7 +1478,7 @@ theorem omwu_matching_pennies_phase_transition :
       Complex.normSq r = (1 - Real.sqrt (1 - 4 * η ^ 2)) / 2) ∧
     (∀ r : ℂ, omwuCharPoly (1 / 2) r = 0 ↔ r = ⟨1 / 2, -1 / 2⟩) ∧
     Complex.normSq (⟨1 / 2, -1 / 2⟩ : ℂ) = 1 / 2 ∧
-    (let rB : ℂ := ⟨1 / 2, -Real.sqrt 3 / 2⟩
+    (let rB : ℂ := ⟨1 / 2, -Real.sqrt 3 / 2⟩;
       omwuCharPoly (1 / Real.sqrt 3) rB = 0 ∧ Complex.normSq rB = 1 ∧ rB ^ 6 = 1) ∧
     (∀ η : ℝ, 0 < η →
       ((∀ r : ℂ, omwuCharPoly η r = 0 → Complex.normSq r < 1) ↔ η < 1 / Real.sqrt 3)) := by
@@ -1547,7 +1557,7 @@ theorem omwu_matching_pennies_phase_transition :
       apply Complex.ext <;> simp [pow_two, Complex.mul_re, Complex.mul_im] <;> norm_num
   have hcrit_norm : Complex.normSq (⟨1 / 2, -1 / 2⟩ : ℂ) = 1 / 2 := by
     rw [Complex.normSq_apply]; norm_num
-  have hbdry : (let rB : ℂ := ⟨1 / 2, -Real.sqrt 3 / 2⟩
+  have hbdry : (let rB : ℂ := ⟨1 / 2, -Real.sqrt 3 / 2⟩;
       omwuCharPoly (1 / Real.sqrt 3) rB = 0 ∧ Complex.normSq rB = 1 ∧ rB ^ 6 = 1) := by
     dsimp only
     have hs3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
@@ -1688,15 +1698,15 @@ theorem game_dynamics_d40_witness :
       (∀ t i, HasDerivAt (fun s => p s i) (symReplicatorRHS rpsMat (p t) i) t) →
       ∀ t, -(1 / 3 : ℝ) * ∑ i, Real.log (p t i) = -(1 / 3 : ℝ) * ∑ i, Real.log (p 0 i) ∧
         p t 0 * p t 1 * p t 2 = p 0 0 * p 0 1 * p 0 2) ∧
-    (let p0 : Fin 2 → ℝ := ![3 / 4, 1 / 4]
-      let q0 : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-      let pStar : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+    (let p0 : Fin 2 → ℝ := ![3 / 4, 1 / 4];
+      let q0 : Fin 2 → ℝ := ![1 / 2, 1 / 2];
+      let pStar : Fin 2 → ℝ := ![1 / 2, 1 / 2];
       (∀ η : ℝ, 0 < η →
-        let pq' := gameMWU mpMat η p0 q0
+        let pq' := gameMWU mpMat η p0 q0;
         (klDiv pStar pq'.1 + klDiv pStar pq'.2) - (klDiv pStar p0 + klDiv pStar q0) =
           Real.log ((Real.exp (-η / 2) + Real.exp (η / 2)) / 2) ∧
         0 < (klDiv pStar pq'.1 + klDiv pStar pq'.2) - (klDiv pStar p0 + klDiv pStar q0)) ∧
-      (let nxt := mirrorProxMWU mpMat (1 / 2) p0 q0
+      (let nxt := mirrorProxMWU mpMat (1 / 2) p0 q0;
         klDiv pStar nxt.1 + klDiv pStar nxt.2 < klDiv pStar p0 + klDiv pStar q0) ∧
       ((∀ r : ℂ, omwuCharPoly (1 / 2) r = 0 ↔ r = ⟨1 / 2, -1 / 2⟩) ∧
         Complex.normSq (⟨1 / 2, -1 / 2⟩ : ℂ) = 1 / 2)) := by
