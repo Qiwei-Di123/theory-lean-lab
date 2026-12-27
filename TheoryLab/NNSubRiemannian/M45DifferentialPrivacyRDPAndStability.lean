@@ -529,7 +529,7 @@ theorem rdp_composition_conversion_and_dpsgd_utility :
       have hδ_exp : δ ^ (-(1 / (α - 1))) = Real.exp (Real.log (1 / δ) / (α - 1)) := by
         rw [Real.rpow_def_of_pos hδ0]
         congr 1
-        rw [one_div, Real.log_inv]
+        rw [one_div δ, Real.log_inv]
         ring
       have hPE_bound : PE ≤ Real.exp (εR + Real.log (1 / δ) / (α - 1)) * QE := by
         calc PE ≤ A ^ ((α - 1) / α) := hPE_A
@@ -695,6 +695,7 @@ theorem algorithmic_stability_and_dp_generalization :
         rw [hw_swap S z']
       rw [← Fintype.sum_prod_type', h1, Fintype.sum_prod_type]
       refine Finset.sum_congr rfl fun S _ => ?_
+      dsimp only
       rw [← Finset.sum_mul, show ∑ z' : Z, w S * p z' = w S by
         rw [← Finset.mul_sum, hp_sum, mul_one]]
     have hpop_eq : popRisk =
@@ -707,7 +708,9 @@ theorem algorithmic_stability_and_dp_generalization :
           refine Finset.sum_congr rfl fun S _ => ?_
           rw [Finset.mul_sum]
           exact Finset.sum_congr rfl fun z' _ => by ring
-        simp_rw [hc]; simp [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+        calc ∑ i : Fin n, ∑ S : Fin n → Z, ∑ z' : Z, w S * p z' * loss S z'
+            = ∑ _i : Fin n, popRisk := Finset.sum_congr rfl fun i _ => hc i
+          _ = (n : ℝ) * popRisk := by simp
       rw [hinner]; field_simp [hnpos.ne']
     have hemp_eq : empRisk =
         (1 / (n : ℝ)) * ∑ i : Fin n, ∑ S : Fin n → Z, ∑ z' : Z,
@@ -809,6 +812,7 @@ theorem algorithmic_stability_and_dp_generalization :
         rw [hw_swap S z']
       rw [← Fintype.sum_prod_type', h1, Fintype.sum_prod_type]
       refine Finset.sum_congr rfl fun S _ => ?_
+      dsimp only
       rw [← Finset.sum_mul, show ∑ z' : Z, w S * p z' = w S by
         rw [← Finset.mul_sum, hp_sum, mul_one]]
     have hpop_le : popRisk ≤ Real.exp ε * empRisk + δ := by
@@ -966,8 +970,9 @@ theorem dp_stability_m45_witness :
     have h := algorithmic_stability_and_dp_generalization.{0}.2.2.2.1 (E := ℝ) 1 1 1
       one_pos le_rfl (by norm_num) (by norm_num) w₁ w₂ w₁ w₂
       (by rw [real_inner_self_eq_norm_sq]; linarith)
-    norm_num at h ⊢; exact h
-  · rw [Real.exp_log (by norm_num : (0 : ℝ) < 2)]; norm_num
+    norm_num at h ⊢
+  · rw [Real.exp_log (by norm_num : (0 : ℝ) < 2)]
+    norm_num
 
 end
 
