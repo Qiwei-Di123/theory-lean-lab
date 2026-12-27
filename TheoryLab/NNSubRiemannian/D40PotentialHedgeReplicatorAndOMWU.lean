@@ -403,8 +403,8 @@ theorem potential_game_lyapunov_and_pure_nash :
       intro a b hab
       by_contra hne
       rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with hlt | hgt
-      · have := hmono a.val b.val hlt (by omega); rw [hab] at this; exact lt_irrefl _ this
-      · have := hmono b.val a.val hgt (by omega); rw [hab] at this; exact lt_irrefl _ this
+      · have := hmono a.val b.val hlt (by omega); dsimp only at hab; rw [hab] at this; exact lt_irrefl _ this
+      · have := hmono b.val a.val hgt (by omega); dsimp only at hab; rw [hab] at this; exact lt_irrefl _ this
     have hcard := Fintype.card_le_of_injective _ hinj
     simp only [Fintype.card_fin] at hcard
     omega
@@ -690,10 +690,7 @@ theorem hedge_hoeffding_kl_regret_and_minimax :
           = (∑ i, ∑ t ∈ Finset.range T, pSeq t i * rowPayoff A q i) / (T : ℝ) := by
               rw [Finset.sum_div]
               refine Finset.sum_congr rfl fun i _ => ?_
-              rw [Finset.sum_mul]
-              ring_nf
-              rw [Finset.sum_div]
-              exact Finset.sum_congr rfl fun t _ => by ring
+              rw [div_mul_eq_mul_div, Finset.sum_mul]
         _ = (∑ t ∈ Finset.range T, ∑ i, pSeq t i * rowPayoff A q i) / (T : ℝ) := by
               rw [Finset.sum_comm]
     have hqBar_eq : bilinearVal A p qBar =
@@ -704,10 +701,7 @@ theorem hedge_hoeffding_kl_regret_and_minimax :
           = (∑ j, ∑ t ∈ Finset.range T, qSeq t j * colPayoff A p j) / (T : ℝ) := by
               rw [Finset.sum_div]
               refine Finset.sum_congr rfl fun j _ => ?_
-              rw [Finset.sum_mul]
-              ring_nf
-              rw [Finset.sum_div]
-              exact Finset.sum_congr rfl fun t _ => by ring
+              rw [div_mul_eq_mul_div, Finset.sum_mul]
         _ = (∑ t ∈ Finset.range T, ∑ j, qSeq t j * colPayoff A p j) / (T : ℝ) := by
               rw [Finset.sum_comm]
         _ = (∑ t ∈ Finset.range T, bilinearVal A p (qSeq t)) / (T : ℝ) := by
@@ -805,8 +799,8 @@ lemma bernoulli_pinsker {x y : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hy0 : 0 < y
         have hlog := (Real.hasDerivAt_log (div_pos ht0 hy0).ne').comp t
           ((hasDerivAt_id t).div_const y)
         refine ((hasDerivAt_id t).mul hlog).congr_deriv ?_
-        dsimp only [Function.comp_def]
-        field_simp [ht0.ne', hy0.ne']; ring
+        change 1 * Real.log (t / y) + t * ((t / y)⁻¹ * (1 / y)) = Real.log (t / y) + 1
+        field_simp [ht0.ne', hy0.ne']
       have hd2 : HasDerivAt (fun s => (1 - s) * Real.log ((1 - s) / (1 - y)))
           (-Real.log ((1 - t) / (1 - y)) - 1) t := by
         have hlin : HasDerivAt (fun s => 1 - s) (-1) t := by
@@ -1100,7 +1094,6 @@ theorem replicator_kl_conservation_and_mwu_vs_mirrorprox :
       have hdiv : HasDerivAt (fun s => u i / x s i) (-u i * dx i / (x t i) ^ 2) t := by
         have hd := (hasDerivAt_const t (u i)).div (hdx i) (hx i).ne'
         convert hd using 1; ring
-      have hlog := (Real.hasDerivAt_log (div_pos (lt_of_le_of_ne (le_refl 0) (by exfalso; exact h (by simp))) (hx i)).ne').comp t hdiv
       have hlog' : HasDerivAt (fun s => Real.log (u i / x s i)) (-dx i / x t i) t := by
         have hxi := (hx i).ne'
         have hq : u i / x t i ≠ 0 := div_ne_zero h hxi
@@ -1489,7 +1482,6 @@ theorem omwu_matching_pennies_phase_transition :
     push_cast
     ring_nf
     simp [Complex.I_sq]
-    ring
   have hunder : ∀ η : ℝ, 0 < η → η < 1 / 2 → ∀ r : ℂ, omwuCharPoly η r = 0 →
       Complex.normSq r = (1 + Real.sqrt (1 - 4 * η ^ 2)) / 2 ∨
       Complex.normSq r = (1 - Real.sqrt (1 - 4 * η ^ 2)) / 2 := by
@@ -1507,27 +1499,19 @@ theorem omwu_matching_pennies_phase_transition :
     · left
       have hre : r.re = (1 + w) / 2 := by
         have := congrArg Complex.re h1
-        simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re, Complex.zero_re] at this
-        linarith
+        simp [Complex.mul_re, Complex.mul_im] at this; linarith
       have him : r.im = -η := by
         have := congrArg Complex.im h1
-        simp only [Complex.sub_im, Complex.add_im, Complex.mul_im, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_im, Complex.zero_im] at this
-        linarith
+        simp [Complex.mul_re, Complex.mul_im] at this; linarith
       rw [Complex.normSq_apply, hre, him]
       nlinarith [hw2]
     · right
       have hre : r.re = (1 - w) / 2 := by
         have := congrArg Complex.re h2
-        simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re, Complex.zero_re] at this
-        linarith
+        simp [Complex.mul_re, Complex.mul_im] at this; linarith
       have him : r.im = -η := by
         have := congrArg Complex.im h2
-        simp only [Complex.sub_im, Complex.add_im, Complex.mul_im, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_im, Complex.zero_im] at this
-        linarith
+        simp [Complex.mul_re, Complex.mul_im] at this; linarith
       rw [Complex.normSq_apply, hre, him]
       nlinarith [hw2]
   have hcrit : ∀ r : ℂ, omwuCharPoly (1 / 2) r = 0 ↔ r = ⟨1 / 2, -1 / 2⟩ := by
@@ -1538,19 +1522,13 @@ theorem omwu_matching_pennies_phase_transition :
     push_cast at h
     constructor
     · intro hr
-      rw [hr, mul_zero] at h
+      rw [hr, mul_zero, sub_zero] at h
       have h0 : 2 * r - 1 + 2 * Complex.I * (1 / 2) = 0 := sq_eq_zero_iff.mp h.symm
       apply Complex.ext
       · have := congrArg Complex.re h0
-        simp only [Complex.add_re, Complex.sub_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-          Complex.one_re, Complex.one_im, Complex.ofNat_re, Complex.ofNat_im, Complex.div_ofNat_re,
-          Complex.div_ofNat_im, Complex.zero_re] at this
-        linarith
+        simp [Complex.mul_re, Complex.mul_im] at this; linarith
       · have := congrArg Complex.im h0
-        simp only [Complex.add_im, Complex.sub_im, Complex.mul_im, Complex.I_re, Complex.I_im,
-          Complex.one_re, Complex.one_im, Complex.ofNat_re, Complex.ofNat_im, Complex.div_ofNat_re,
-          Complex.div_ofNat_im, Complex.zero_im] at this
-        linarith
+        simp [Complex.mul_re, Complex.mul_im] at this; linarith
     · intro hr
       subst hr
       unfold omwuCharPoly
@@ -1570,8 +1548,11 @@ theorem omwu_matching_pennies_phase_transition :
       · simp [pow_two, Complex.mul_re, Complex.mul_im]
         field_simp [hs3_ne]; linarith [hs3]
     · rw [Complex.normSq_apply]; simp; nlinarith [hs3]
-    · have h3 : (⟨1 / 2, -Real.sqrt 3 / 2⟩ : ℂ) ^ 3 = -1 := by
-        apply Complex.ext <;> simp [pow_succ, Complex.mul_re, Complex.mul_im] <;> nlinarith [hs3]
+    · have h2 : (⟨1 / 2, -Real.sqrt 3 / 2⟩ : ℂ) ^ 2 = ⟨-1 / 2, -Real.sqrt 3 / 2⟩ := by
+        apply Complex.ext <;> simp [pow_two, Complex.mul_re, Complex.mul_im] <;> nlinarith [hs3]
+      have h3 : (⟨1 / 2, -Real.sqrt 3 / 2⟩ : ℂ) ^ 3 = -1 := by
+        rw [pow_succ, h2]
+        apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im] <;> nlinarith [hs3]
       rw [show (6 : ℕ) = 3 * 2 by rfl, pow_mul, h3]; norm_num
   refine ⟨hunder, hcrit, hcrit_norm, hbdry, ?_⟩
   intro η hη
@@ -1638,30 +1619,36 @@ theorem omwu_matching_pennies_phase_transition :
       rcases mul_eq_zero.mp hfac with hf1 | hf2
       · have hre : r.re = 1 / 2 := by
           have := congrArg Complex.re hf1
-          simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-            Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re, Complex.zero_re] at this
-          linarith
+          simp [Complex.mul_re, Complex.mul_im] at this; linarith
         have him : r.im = -(η - v / 2) := by
           have := congrArg Complex.im hf1
-          simp only [Complex.sub_im, Complex.add_im, Complex.mul_im, Complex.ofReal_re,
-            Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_im, Complex.zero_im] at this
-          linarith
+          simp [Complex.mul_re, Complex.mul_im] at this; linarith
         rw [Complex.normSq_apply, hre, him]
-        nlinarith [hv2, mul_pos hη hv_pos]
+        have heq_ns : 1 / 2 * (1 / 2) + -(η - v / 2) * -(η - v / 2) = 2 * η ^ 2 - η * v := by
+          nlinarith [hv2]
+        rw [heq_ns]
+        linarith [mul_pos hη hv_pos, hη_sq_lt]
       · have hre : r.re = 1 / 2 := by
           have := congrArg Complex.re hf2
-          simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-            Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re, Complex.zero_re] at this
-          linarith
+          simp [Complex.mul_re, Complex.mul_im] at this; linarith
         have him : r.im = -(η + v / 2) := by
           have := congrArg Complex.im hf2
-          simp only [Complex.sub_im, Complex.add_im, Complex.mul_im, Complex.ofReal_re,
-            Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_im, Complex.zero_im] at this
-          linarith
+          simp [Complex.mul_re, Complex.mul_im] at this; linarith
         rw [Complex.normSq_apply, hre, him]
-        have : (η * v) ^ 2 < (1 - 2 * η ^ 2) ^ 2 := by nlinarith [hv2, hη_sq_lt]
-        have hpos_rhs : 0 < 1 - 2 * η ^ 2 := by nlinarith [hη_sq_lt]
-        nlinarith [hv2, mul_pos hη hv_pos]
+        have heq_ns : 1 / 2 * (1 / 2) + -(η + v / 2) * -(η + v / 2) = 2 * η ^ 2 + η * v := by
+          nlinarith [hv2]
+        rw [heq_ns]
+        have hsq_lt : (η * v) ^ 2 < (1 - 2 * η ^ 2) ^ 2 := by
+          have hcalc : (1 - 2 * η ^ 2) ^ 2 - (η * v) ^ 2 = 1 - 3 * η ^ 2 := by
+            linear_combination -η ^ 2 * hv2
+          linarith
+        have hpos_rhs : 0 < 1 - 2 * η ^ 2 := by linarith
+        have hprod_lt : η * v < 1 - 2 * η ^ 2 := by
+          by_contra hc
+          push_neg at hc
+          have := mul_self_le_mul_self hpos_rhs.le hc
+          linarith
+        linarith
 
 /-! ### 5. Exact Concrete Witnesses (`D40`) -/
 
@@ -1737,11 +1724,11 @@ theorem game_dynamics_d40_witness :
         -Real.log 3 - (1 / 3 : ℝ) * ∑ i, Real.log (p s i) := by
       intro s
       unfold klDiv uniformDist
-      have h3 : ∀ i : Fin 3, (3 : ℝ)⁻¹ ≠ 0 := fun _ => by norm_num
-      have hsum : ∑ i : Fin 3, (if (3 : ℝ)⁻¹ = 0 then (0 : ℝ) else (3 : ℝ)⁻¹ * Real.log ((3 : ℝ)⁻¹ / p s i)) =
+      have h3 : (3 : ℝ)⁻¹ ≠ 0 := by norm_num
+      have hsum : ∑ i : Fin 3, (if ((3 : ℕ) : ℝ)⁻¹ = 0 then (0 : ℝ) else ((3 : ℕ) : ℝ)⁻¹ * Real.log (((3 : ℕ) : ℝ)⁻¹ / p s i)) =
           ∑ i : Fin 3, ((1 / 3 : ℝ) * (-Real.log 3 - Real.log (p s i))) := by
         refine Finset.sum_congr rfl fun i _ => ?_
-        simp only [h3 i, ↓reduceIte]
+        simp only [Nat.cast_ofNat, h3, ↓reduceIte]
         rw [Real.log_div (by norm_num) ((hpos s).1 i).ne', Real.log_inv]
         ring
       rw [hsum, Fin.sum_univ_three, Fin.sum_univ_three]; ring
@@ -1795,8 +1782,10 @@ theorem game_dynamics_d40_witness :
         intro i j; fin_cases i <;> fin_cases j <;> norm_num [mpMat]
       have hN1 : ∀ p', IsSimplex p' → bilinearVal mpMat p' pStar ≤ bilinearVal mpMat pStar pStar := by
         intro p' _
-        have h1 : bilinearVal mpMat p' pStar = 0 := by simp [bilinearVal, hAq0]
-        have h2 : bilinearVal mpMat pStar pStar = 0 := by simp [bilinearVal, hAq0]
+        have h1 : bilinearVal mpMat p' pStar = 0 := by
+          change bilinearVal mpMat p' q0 = 0; simp [bilinearVal, hAq0]
+        have h2 : bilinearVal mpMat pStar pStar = 0 := by
+          change bilinearVal mpMat pStar q0 = 0; simp [bilinearVal, hAq0]
         linarith
       have hN2 : ∀ q', IsSimplex q' → bilinearVal mpMat pStar pStar ≤ bilinearVal mpMat pStar q' := by
         intro q' _
