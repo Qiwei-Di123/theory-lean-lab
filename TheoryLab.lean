@@ -141,3 +141,4 @@ import TheoryLab.NNSubRiemannian.M26PACMHAScoreMuonEntryAndUnified
 import TheoryLab.NNSubRiemannian.A26LogSmaxFullBlockAndMoE
 import TheoryLab.NNSubRiemannian.O27MoEKLProxMuonFullStackAndCE
 import TheoryLab.NNSubRiemannian.D26MoEConcFullStackAndCERate
+import TheoryLab.NNSubRiemannian.M27PACMoEDualEntryAndUnified

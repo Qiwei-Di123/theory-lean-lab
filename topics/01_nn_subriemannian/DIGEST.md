@@ -4260,3 +4260,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `moe_iid_router_noise_concentration`、`muon_full_stack_dual_entry_bound`、`ce_loss_muon_exp_stability`、`moe_muon_ce_d26_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
+## 2026-12-27 · M27 验真卡片：【跨支柱 `M24 × M25 × M26 × A26 × O27 × D26` · 深化 `M-1 / M-4 / M-5` · 第 139 个 Lean 文件（收官第 18 轮！）】`PAC` `MoE` 路由样本复杂度、双对数 `Muon` 完整 `Attn + MLP` 栈进站时间律与第 18 轮全 LLM 统一稳定证书
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3148/3148` jobs [M27 单文件 `8.1s`]，`check_integrity.py` **139** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M27PACMoEDualEntryAndUnified.lean`
+
+### 一句话白话
+**收官第 18 轮（`A26 → O27 → D26 → M27`），把 `MoE` 路由、双球 `Muon` 完整 `Attn + MLP` 堆叠、词表无关 `CE` 稳定界与有限假设类 `PAC` 泛化打包成一张端到端全 LLM 证书：**
+1. **`PAC` `MoE` 路由样本复杂度（`D26 × M24`）**：只要样本量满足 **`n ≥ 2 δ² log(2 / γ) / ε²`**（`γ ∈ (0, 1)`），坏事件概率 **`≤ γ`**、好事件概率 **`≥ 1 - γ`**，并确保专家混合输出漂移 **`‖Δ moeOut‖ ≤ 2 B_e √(η (|μ| + ε))`**！
+2. **双对数 `Muon` 完整 `Attn + MLP` 栈进站时间律（`D26 × M26`）**：当注意力值矩阵与 MLP 矩阵同时初始化在各自吸收球外（`R_a > 1/λ_a, R_m > 1/λ_m`）时，只需步数 **`t ≥ max(log((R_a - 1/λ_a)/ε_a)/(η_a λ_a), log((R_m - 1/λ_m)/ε_m)/(η_m λ_m))`**，就能对**任意深度 `L ≥ 1`**（`α = β = 1/L`）锁死 **`‖h_L(t, i)‖ ≤ ‖h_0(i)‖ + (1/λ_a + ε_a) + (1/λ_m + ε_m)`**！
+3. **第 18 轮全 LLM 统一稳定证书（`A26 × O27 × D26 × M24`）**：单条定理同时联立 `CE` 的词表无关 `2`-Lipschitz 界、`Muon` 完整 `Attn + MLP` 栈双球界与因果零泄漏、`Muon` LM-Head 词表无关 `CE` 稳定界、`MoE` 路由高概率噪声集中，以及有限假设类 `PAC` 泛化上界！
+
+### 成立前提（与审阅注记）
+- 3 条通用定理与 3 条具体数值见证全部严格对齐（见证 2 直接实例化 `muon_full_stack_dual_log_entry_scaling`）；仅继承 `O27`/`D26` 中已透明披露的方阵 `d × d` `W_V, W_M` 作用域。评定为 **`MATCHES`**。
+
+### 极简具体例子（`pac_moe_muon_unified_m27_witness`）
+- **`PAC` `MoE` 样本量（`δ = 1, ε = 1/2, γ = 1/10`）**：`8 log 20 ≤ 24`（因 `20 ≤ e³`），取 **`n = 24`** 即可担保 `90%+` 置信度！
+- **4 层双球 `Muon` 完整 `Attn + MLP` 栈（`λ_a = 1/2, R_a = 4, ε_a = 1/2; λ_m = 1/4, R_m = 6, ε_m = 1/2; η = 1/2`）**：`max(4 log 4, 8 log 4) = 8 log 4 ≤ 12`，于 **`t = 12`** 直接得出 **`‖h_4(12, i)‖ ≤ ‖h_0(i)‖ + 7`**！
+- **词表 `V = 4` `CE` 扰动（`δ = 1/4`）**：**`|Δ ceLoss| ≤ 1/2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M27PACMoEDualEntryAndUnified.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `pac_moe_router_noise_sample_complexity`、`muon_full_stack_dual_log_entry_scaling`、`unified_round18_full_llm_certificate`、`pac_moe_muon_unified_m27_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（收官第 18 轮，共 139 个 Lean 文件！零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+
