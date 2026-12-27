@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2fc8c64`, committed `2026-12-27 23:04:57 +0000`)
-- **Generated**: `2026-12-27 23:09 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 211 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `211` Lean files (`148,300` lines), **`1356`** public `theorem` declarations, **`454`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `42ca148`, committed `2026-12-27 23:24:50 +0000`)
+- **Generated**: `2026-12-27 23:29 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 212 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `212` Lean files (`149,754` lines), **`1360`** public `theorem` declarations, **`454`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
 
 ---
-## All 44 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 45 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -3678,5 +3678,112 @@ theorem mech_interp_a44_witness :
      (∀ r : Fin 2, covXy (fun t => rank1Erase c vOrth (X t)) y r = 0) ∧
      avgDistSq X c vStar = 2 ∧
      avgDistSq X c vOrth = 5 / 2)
+
+```
+
+### `A45` — A45 (`A-11` | New Level-2 Frontier: Approximation Theory, Barron Spaces & Depth-Rate Separations): — Maurey–Barron `O(1/m)` Rate, Kolmogorov `m`-Width, Yarotsky `4^{-(K+1)}` ReLU D
+*File*: `TheoryLab/NNSubRiemannian/A45ApproximationBarronAndYarotsky.lean` (1454 lines | 4 theorems, 0 lemmas, 7 defs)
+
+```lean
+theorem maurey_barron_and_kolmogorov_width :
+    (∀ {Ω E : Type u} [Fintype Ω] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (p : Ω → ℝ) (_hp_nn : ∀ ω, 0 ≤ p ω) (_hp_sum : ∑ ω : Ω, p ω = 1)
+      (g : Ω → E) (B : ℝ) (_hB : 0 ≤ B) (_hg_bdd : ∀ ω, ‖g ω‖ ≤ B)
+      (m : ℕ) (_hm : 1 ≤ m),
+      let f : E := ∑ ω : Ω, p ω • g ω
+      let w : (Fin m → Ω) → ℝ := fun s => ∏ j : Fin m, p (s j)
+      let avg : (Fin m → Ω) → E := fun s => (1 / (m : ℝ)) • ∑ j : Fin m, g (s j)
+      (∑ s : Fin m → Ω, w s * ‖avg s - f‖ ^ 2 =
+          (1 / (m : ℝ)) * ((∑ ω : Ω, p ω * ‖g ω‖ ^ 2) - ‖f‖ ^ 2)) ∧
+      (∑ s : Fin m → Ω, w s * ‖avg s - f‖ ^ 2 ≤ (B ^ 2 - ‖f‖ ^ 2) / (m : ℝ)) ∧
+      (∃ s : Fin m → Ω, ‖avg s - f‖ ^ 2 ≤ (B ^ 2 - ‖f‖ ^ 2) / (m : ℝ) ∧
+        ‖avg s - f‖ ^ 2 ≤ B ^ 2 / (m : ℝ))) ∧
+    (∀ {Ω : Type u} [Fintype Ω]
+      (p : Ω → ℝ) (_hp_nn : ∀ ω, 0 ≤ p ω) (_hp_sum : ∑ ω : Ω, p ω = 1)
+      (k : Ω → ℝ) (B : ℝ) (_hB : 0 ≤ B) (_hk_bdd : ∀ ω, |k ω| ≤ B ^ 2)
+      (m : ℕ) (_hm : 1 ≤ m),
+      let K : ℝ := ∑ ω : Ω, p ω * k ω
+      let w : (Fin m → Ω) → ℝ := fun s => ∏ j : Fin m, p (s j)
+      ∑ s : Fin m → Ω, w s * ((1 / (m : ℝ)) * (∑ j : Fin m, k (s j)) - K) ^ 2 ≤
+        (B ^ 4 - K ^ 2) / (m : ℝ)) ∧
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      {N m : ℕ} (_hN : 1 ≤ N) (_hm : m < N)
+      (e : Fin N → E) (_he : ∀ i j, ⟪e i, e j⟫ = if i = j then 1 else 0)
+      (v : Fin m → E) (_hv : ∀ r s, ⟪v r, v s⟫ = if r = s then 1 else 0),
+      let proj : E → E := fun x => ∑ r : Fin m, ⟪v r, x⟫ • v r
+      (N : ℝ) - (m : ℝ) ≤ ∑ i : Fin N, ‖e i - proj (e i)‖ ^ 2 ∧
+      ∃ i : Fin N, ∀ c : Fin m → ℝ,
+        1 - (m : ℝ) / (N : ℝ) ≤ ‖e i - ∑ r : Fin m, c r • v r‖ ^ 2) ∧
+    (∀ (d m : ℕ) (_hm : m < 2 ^ d)
+      (v : Fin m → EuclideanSpace ℝ (Fin d → Bool))
+      (_hv : ∀ r s, ⟪v r, v s⟫ = if r = s then 1 else 0),
+      ∃ S : Fin d → Bool, ∀ c : Fin m → ℝ,
+        1 - (m : ℝ) / (2 : ℝ) ^ d ≤ ‖walshBasis d S - ∑ r : Fin m, c r • v r‖ ^ 2)
+
+theorem yarotsky_exponential_depth_and_shallow_lower_bound :
+    (∀ (K : ℕ) (x : ℝ), x ∈ Set.Icc (0 : ℝ) 1 →
+      0 ≤ yarotskySq K x - x ^ 2 ∧ yarotskySq K x - x ^ 2 ≤ 1 / (4 : ℝ) ^ (K + 1)) ∧
+    (∀ (K : ℕ),
+      yarotskySq K (1 / (2 : ℝ) ^ (K + 1)) - (1 / (2 : ℝ) ^ (K + 1)) ^ 2 = 1 / (4 : ℝ) ^ (K + 1) ∧
+      ∀ (j : ℕ), j ≤ 2 ^ K →
+        yarotskySq K ((j : ℝ) / (2 : ℝ) ^ K) = ((j : ℝ) / (2 : ℝ) ^ K) ^ 2) ∧
+    (∀ (K : ℕ) (x y : ℝ), x ∈ Set.Icc (-1 : ℝ) 1 → y ∈ Set.Icc (-1 : ℝ) 1 →
+      |yarotskyMul K x y - x * y| ≤ 1 / (4 : ℝ) ^ (K + 1)) ∧
+    (∀ (m : ℕ) (c w₀ : ℝ) (a b : Fin m → ℝ),
+      let h : ℝ → ℝ := fun x => c + w₀ * x + ∑ r : Fin m, a r * relu (x - b r)
+      ∃ x ∈ Set.Icc (0 : ℝ) 1, 1 / (8 * ((m : ℝ) + 1) ^ 2) ≤ |h x - x ^ 2|) ∧
+    (∀ (M : ℕ) (t : Fin (M + 2) → ℝ) (y₀ : ℝ) (s : Fin (M + 1) → ℝ),
+      StrictMono t →
+      let f : ℝ → ℝ := fun x =>
+        y₀ + s 0 * (x - t 0) +
+          ∑ j : Fin M, (s j.succ - s j.castSucc) * relu (x - t j.succ.castSucc)
+      f (t 0) = y₀ ∧
+      ∀ (k : Fin (M + 1)) (x : ℝ), t k.castSucc ≤ x → x ≤ t k.succ →
+        f x = f (t k.castSucc) + s k * (x - t k.castSucc))
+
+theorem bernstein_rate_and_chebyshev_polynomial_obstruction :
+    (∀ (n : ℕ) (_hn : 1 ≤ n) (x : ℝ),
+      bernstein n (fun _ => 1) x = 1 ∧
+      bernstein n id x = x ∧
+      bernstein n (fun t => (t - x) ^ 2) x = x * (1 - x) / (n : ℝ)) ∧
+    (∀ (n : ℕ) (_hn : 1 ≤ n) (f : ℝ → ℝ) (L : ℝ) (_hL : 0 ≤ L)
+      (_hlip : ∀ s t, s ∈ Set.Icc (0 : ℝ) 1 → t ∈ Set.Icc (0 : ℝ) 1 → |f s - f t| ≤ L * |s - t|)
+      (x : ℝ), x ∈ Set.Icc (0 : ℝ) 1 →
+      |bernstein n f x - f x| ≤ L * Real.sqrt (x * (1 - x) / (n : ℝ)) ∧
+      |bernstein n f x - f x| ≤ L / (2 * Real.sqrt n)) ∧
+    (∀ (n : ℕ) (_hn : 1 ≤ n) (f : ℝ → ℝ) (x g M : ℝ) (_hM : 0 ≤ M)
+      (_htay : ∀ t ∈ Set.Icc (0 : ℝ) 1, |f t - f x - g * (t - x)| ≤ (M / 2) * (t - x) ^ 2),
+      x ∈ Set.Icc (0 : ℝ) 1 →
+      |bernstein n f x - f x| ≤ M / (8 * (n : ℝ))) ∧
+    (∀ (D : ℕ) (p : Polynomial ℝ), p.natDegree ≤ D →
+      ∃ j : Fin (D + 2),
+        1 ≤ |p.eval (Real.cos ((j : ℝ) * Real.pi / ((D : ℝ) + 1))) - Real.cos ((j : ℝ) * Real.pi)|) ∧
+    (∀ (D : ℕ),
+      (∀ q : Polynomial ℝ, q.natDegree ≤ D →
+        ∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 / (2 : ℝ) ^ D ≤ |x ^ (D + 1) - q.eval x|) ∧
+      ∃ qstar : Polynomial ℝ, qstar.natDegree ≤ D ∧
+        ∀ x ∈ Set.Icc (-1 : ℝ) 1, |x ^ (D + 1) - qstar.eval x| ≤ 1 / (2 : ℝ) ^ D) ∧
+    (∀ (D m : ℕ) (c : ℝ) (a w b : Fin m → ℝ) (deg : Fin m → ℕ),
+      (∀ r : Fin m, deg r ≤ D) →
+      let net : ℝ → ℝ := fun x => c + ∑ r : Fin m, a r * (w r * x + b r) ^ deg r
+      ∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 ≤ |net x - (chebPoly (D + 1)).eval x|)
+
+theorem approx_barron_yarotsky_a45_witness :
+    ((∑ s : Fin 4 → Fin 2, (∏ _j : Fin 4, (1 / 2 : ℝ)) *
+        ((1 / 4 : ℝ) * ∑ j : Fin 4, (if s j = 0 then (1 : ℝ) else -1) - 0) ^ 2) = 1 / 4) ∧
+    (∀ (v : Fin 1 → EuclideanSpace ℝ (Fin 2 → Bool)),
+      (∀ r s, ⟪v r, v s⟫ = if r = s then 1 else 0) →
+      ∃ S : Fin 2 → Bool, ∀ c : Fin 1 → ℝ,
+        3 / 4 ≤ ‖walshBasis 2 S - ∑ r : Fin 1, c r • v r‖ ^ 2) ∧
+    ((∀ x ∈ Set.Icc (0 : ℝ) 1, 0 ≤ yarotskySq 3 x - x ^ 2 ∧ yarotskySq 3 x - x ^ 2 ≤ 1 / 256) ∧
+      yarotskySq 3 (1 / 16) - (1 / 16 : ℝ) ^ 2 = 1 / 256 ∧
+      yarotskySq 3 (1 / 2) = 1 / 4) ∧
+    (∀ (c w₀ : ℝ) (a b : Fin 3 → ℝ),
+      ∃ x ∈ Set.Icc (0 : ℝ) 1,
+        1 / 128 ≤ |(c + w₀ * x + ∑ r : Fin 3, a r * relu (x - b r)) - x ^ 2|) ∧
+    (bernstein 4 (fun t => t ^ 2) (1 / 2) - (1 / 2 : ℝ) ^ 2 = 1 / 16) ∧
+    ((∀ q : Polynomial ℝ, q.natDegree ≤ 2 →
+        ∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 / 4 ≤ |x ^ 3 - q.eval x|) ∧
+      ∀ x ∈ Set.Icc (-1 : ℝ) 1, |x ^ 3 - (3 / 4 : ℝ) * x| ≤ 1 / 4)
 
 ```

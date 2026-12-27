@@ -6313,6 +6313,34 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 4 项范围边界，含 header docstring 与定理 3(2) 单边上界之差异！**第 211 个 Lean 文件，零警告通过，开辟全新 `M-11` 前沿！下一步排队开辟 `A-11` 前沿 `A45` [Maurey–Barron `O(1/m)`、Kolmogorov `m`-宽度、Yarotsky `4^{-(K+1)}` 深度分离、Bernstein 速率与 Chebyshev 多项式障碍]！**）。
 ---
 
+## 2026-12-27 · A45 验真卡片：【开辟全新 Level-2 前沿 `A-11` · **第 212 个 Lean 文件！**】Maurey–Barron `O(1/m)` 无维数率、Kolmogorov `m`-宽度下界、Yarotsky `4^{-(K+1)}` ReLU 深宽指数分离、Bernstein 逼近率与 Chebyshev 多项式障碍
 
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开主定理，0 `sorry`、0 错误、仅 1 个无害未用参数警告 `hm`、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52187790894` / `commit 42ca148`，`3346/3347` jobs，`A45` 编译 **`17s`**，`TheoryLab` **`2.2s`**，`check_integrity.py` **212** 文件通过，全部 `1815` 条声明（`55240` 常量）核验干净，`#print axioms` 全部 **4/4** 逐字 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A45ApproximationBarronAndYarotsky.lean`
 
+### 一句话白话
+**开辟全新前沿 `A-11`（逼近论、Barron 空间与深宽速率分离），成为全库第 212 个 Lean 验真文件，把“为什么浅层能破维数灾难、深层为何指数碾压浅层、以及多项式激活为何撞上切比雪夫铁墙”一次锁死在内核里：**
+1. **Maurey–Barron `O(1/m)` 无维数逼近与 Kolmogorov `m`-宽度下界（`maurey_barron_and_kolmogorov_width`）**：在**任意实内积空间 `E`** 上，对任意有限字典分布 `(p, g)`（`‖g ω‖ ≤ B`），`m` 原子等权经验均值的精确期望平方误差等于 `(1/m)(∑ p ω ‖g ω‖² - ‖f‖²) ≤ (B² - ‖f‖²)/m ≤ B²/m`，从而必存在 `m` 个原子达到 **与输入维数 `d` 完全无关的 `O(1/m)` 率**（含 Rahimi–Recht 随机特征核蒙特卡洛推论 `≤ (B⁴ - K²)/m`！）；反过来，由 Bessel 不等式证明**任意** `m` 元标准正交基逼近 `N` 元标准正交族（`m < N`）时必有某个元素平方误差 **`≥ 1 - m/N`**——实例化到 `2^d` 维 `EuclideanSpace ℝ (Fin d → Bool)` 的 **Walsh 奇偶基**上，即锁死任意 `m` 维线性子空间的维数灾难下界 **`≥ 1 - m / 2^d`**！
+2. **Yarotsky `4^{-(K+1)}` ReLU 深宽指数分离（`yarotsky_exponential_depth_and_shallow_lower_bound`）**：用 3-ReLU 帐篷函数递归构造 `yarotskySq K x`，通过精确自相似误差递推 `e_{K+1}(x) = ¼ e_K(tent x)` 证明对所有 `K : ℕ` 与 `x ∈ [0, 1]` 均有 **`0 ≤ yarotskySq K x - x² ≤ 1 / 4^(K+1)`**（在 `x = 1/2^(K+1)` 精确取等，在全部二进节点 `j/2^K` 零误差插值！），并推出 `[-1, 1]²` 乘法原语 `≤ 1/4^(K+1)`；反过来，由鸽巢间隙引理与三点 Chebyshev 等振荡证明**任意 1 隐层 `m` 个 ReLU 神经元的浅层网络**拟合 `x²` 必有误差 **`≥ 1 / (8(m + 1)²)`**（深度 `O(log(1/ε))` vs 浅层宽度 `Ω(ε^{-1/2})` 指数分离！），并顺带证明 1 隐层 ReLU 望远镜表达式精确复现任意分段线性函数！
+3. **Bernstein 量化逼近率与 Chebyshev 多项式障碍（`bernstein_rate_and_chebyshev_polynomial_obstruction`）**：对所有 `n ≥ 1` 证毕 Bernstein 多项式精确三矩（`1, x, x(1-x)/n`）、Popoviciu Lipschitz 率 **`≤ L√(x(1-x)/n) ≤ L/(2√n)`** 与 `C²` 二次泰勒余项率 **`≤ M/(8n)`**；自建 `chebPoly` 并证毕 `cos(nθ)` 求值、次数与首项系数 `2^{n-1}`，用介值定理交错根证明**任意次数 `≤ D` 的多项式**在 Chebyshev 极值点上偏离 `T_{D+1}` 必 **`≥ 1`**，由此导出首一 `x^{D+1}` 极小偏差 **`≥ 1/2^D`**（由 `X^{D+1} - 2^{-D} T_{D+1}` 精确取等）以及**任意宽度 `m`**、度数 `≤ D` 多项式激活网络拟合 `T_{D+1}` 的宽度无关下界 **`≥ 1`**！
 
+### 成立前提（与透明边界 / 诚实审阅）
+- **明确假设与诚实范围边界（评 `MINOR_DIFF`）**：
+  1. Maurey–Barron 与 Rahimi–Recht 证明于有限字母表 `Ω`（`[Fintype Ω]`），而非一般 `MeasureTheory` 连续傅里叶测度空间；Kolmogorov `m`-宽度假设 `m` 元子空间以标准正交基 `v` 给出（等价于任意 `m` 维子空间）。
+  2. Yarotsky `yarotskySq K` 通过递归 `tent` 求和定义（`3K` 个 ReLU 神经元仅作架构注释，未单独封装显式 DAG 电路大小 AST）；浅层下界严格针对 **1 隐层** ReLU 网络。
+  3. Bernstein `C²` 定理将二次泰勒余项界 `|f t - f x - g(t-x)| ≤ (M/2)(t-x)²` 直接作为前提 `htay`，定理签名输出一致上界 `M/(8n)`（中间界 `M x(1-x)/(2n)` 在证明内部得出）。
+  4. Witness (6) 给出 `q* = (3/4)X` 的一致上界 `≤ 1/4` 与全体 `q` 的下界 `≥ 1/4`（合起来锁定极值 `= 1/4`）。
+
+### 极简具体例子（`approx_barron_yarotsky_a45_witness`）
+- **Maurey–Barron（`Ω = Fin 2, g = ±1, m = 4`）**：精确经验均方误差 **`= 1/4`**；
+- **`d = 2` Walsh 宽度（`m = 1`）**：任一 1 维子空间必有某个奇偶基平方误差 **`≥ 3/4`**；
+- **Yarotsky `K = 3` vs 浅层 `m = 3`**：Yarotsky `yarotskySq 3` 全区间误差 **`≤ 1/256`**（在 `1/16` 精确 `= 1/256`，在 `1/2` 精确 `= 1/4`），而任意 1 隐层 `m = 3` ReLU 网络误差 **`≥ 1/128`**（已经劣 **2 倍**！）；
+- **Bernstein `n = 4`（`f(x) = x²` 在 `x = 1/2`）**：精确误差 **`= 1/16`**；
+- **Chebyshev `D = 2`**：任何二次多项式逼近 `x³` 误差 **`≥ 1/4`**，而 **`q*(x) = (3/4) x`** 在 `[-1, 1]` 上精确锁定 **`≤ 1/4`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A45ApproximationBarronAndYarotsky.lean` **4 条公开主定理**，0 `sorry`、0 错误、仅 1 条无害未用参数警告 `hm`、0 自定义公理）：
+  - `maurey_barron_and_kolmogorov_width`、`yarotsky_exponential_depth_and_shallow_lower_bound`、`bernstein_rate_and_chebyshev_polynomial_obstruction`、`approx_barron_yarotsky_a45_witness`。
+- **Kernel 公理核查**：CI 全库 `1815` 条声明（`55240` 常量）及 `A45` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 4 项范围边界；**第 212 个 Lean 文件，开辟全新 `A-11` 前沿！下一步轮换开辟 `D-11` 前沿 `D45` [可逆马尔可夫链谱隙、完整余面积 Cheeger 不等式 `Φ²/2 ≤ γ ≤ 2Φ`、耦合与超立方体 `½ d log d` 截断窗口]！**）。
+---

@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2fc8c64`, committed `2026-12-27 23:04:57 +0000`)
-- **Generated**: `2026-12-27 23:09 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 211 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `211` Lean files (`148,300` lines), **`1356`** public `theorem` declarations, **`454`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `42ca148`, committed `2026-12-27 23:24:50 +0000`)
+- **Generated**: `2026-12-27 23:29 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 212 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `212` Lean files (`149,754` lines), **`1360`** public `theorem` declarations, **`454`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -163,6 +163,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`D-10`** | `D` | Deep Signal Propagation, Edge of Chaos & Dynamical Isometry | 🟡 PROTOTYPE | `D44` (209th Lean file, **0 warnings**!) — exact ReLU variance 3-way phase transition at He `σ_w² = 2`, general bounded odd-smooth (`tanh`-like) IVT variance dichotomy, exact Cho–Saul arc-cosine `ReLU` correlation map `gReLU θ = (sin θ + (π - θ) cos θ)/π` (endpoints, derivative, strict alignment), biased exponential collapse `(1-r)^ℓ` vs. two-sided Hayou–Doucet–Rousseau (2019) `Θ(1/ℓ²)` polynomial correlation rate at `σ_w² = 2, σ_b = 0`, arbitrary-`(d, L)` orthogonal chain dynamical isometry `Jᵀ J = 1` (`κ = 1`) vs. diagonal product `κ = e^{2 L a}`, normed-space two-sided residual Jacobian envelope (`α = c/√L` vs. `α = c/L`), complete logistic map bifurcation (`r ≤ 1` extinction, `1 < r < 3` stability, `r = 3` period-doubling), exact Ulam–von Neumann `r = 4` chaos & tent-map conjugacies, and general 1D chain-rule additive finite-time Lyapunov exponent (`λ = log 2 > 0` for tent). Gap: infinite-width Gaussian mean-field kernel propagation integrals, random orthogonal/Haar singular-value S-transform laws, and multi-dimensional Oseledets Lyapunov spectra. |
 | **`O-10`** | `O` | Online Convex Optimization, FTRL & Universal Regret | 🟡 PROTOTYPE | `O45` (210th Lean file!) — Kalai–Vempala BTL lemma (zero convexity, arbitrary `X : Type u`), exact FTRL master lemma, arbitrary inner-product-space `E` constrained convex `L₂`-FTRL & exact unconstrained `L₂`-FTRL = OGD closed-form (`D G √T`), general `α`-SC Hazan–Agarwal–Kale `O(log T)` FTL & explicit quadratic FTL (`x_t = (1/t) ∑ y_s`, sharp `2 μ B² (1 + log T)`), two-sided Duchi–Hazan–Singer/Levy self-tuning lemma (all `ε ≥ 0`), data-adaptive AdaGrad-Norm `√2 D √(ε + ∑ ‖g_t‖²)` in arbitrary `E` + explicit `ballProj` non-expansive instantiation, exact ONS/diagonal-AdaGrad log-sum `≤ d log(1 + T G² / ε)` & CS dominance, sharp alternating `[-1, 1]` FTL linear failure (`T - 1`, `T - 1/2`) vs. `L₂`-FTRL `≤ √T`, and universal `Ω(√T)` minimax lower bound (`≥ D G √(T / 3)`) via exact `Fin T → Bool` Rademacher 2nd/4th-moment induction & bit-flip martingale cancellation. Gap: exp-concave Online Newton Step (ONS) full matrix update, dynamic/adaptive comparator regret, bandit feedback (`EXP3`), and stochastic strongly-convex multi-step AdaGrad trajectories. |
 | **`M-11`** | `M` | Differential Privacy, Rényi DP Composition & Algorithmic Stability | 🟡 PROTOTYPE | `M45` (211th Lean file, **0 warnings**!) — exact two-sided Laplace `ε`-DP & strict finite-`α` Laplace RDP `< Δ/b`, exact `d`-D Gaussian completed-square identity & closed-form `α Δ₂²/(2σ²)` (`k²` group scaling), finite-alphabet `(ε, δ)`-DP randomized post-processing invariance & `k`-group pure `ε`-DP scaling, exact adaptive sequential RDP composition (`P₁ ▷ P₂`, proving `rdpMoment ≥ 1`), full finite-alphabet event-Hölder inequality & Mironov (2017) RDP → `(ε, δ)`-DP conversion, exact optimal order `α* = 1 + √(log(1/δ)/ρ)` tuning, DP-SGD privacy–utility trade-off bridging `O45` (`D G (1/√T + 2√(2 d log(1/δ))/(n ε))`), exact Bousquet–Elisseeff (2002) ghost-sample stability identity & `|𝔼[gen]| ≤ β`, Dwork et al. (2015) on-average DP generalization upper bound (`≤ (e^ε-1) 𝔼[R̂] + δ ≤ e^ε-1+δ`), and Hardt–Recht–Singer (2016) convex non-expansiveness & `μ`-SC contraction (`1 - η μ L/(L+μ)`) + uniform-in-`T` recursion in arbitrary `E`. Gap: `MeasureTheory` Lebesgue/Gaussian integral derivations of Laplace/Gaussian RDP, subsampled Rényi privacy amplification (moments accountant), multi-step stochastic replacement SGD trajectories, and lower-bound / high-probability DP generalization. |
+| **`A-11`** | `A` | Approximation Theory, Barron Spaces & Depth-Rate Separations | 🟡 PROTOTYPE | `A45` (212th Lean file!) — exact finite-alphabet Maurey–Barron variance identity & dimension-free `O(1/m)` existence in any real inner product space `E`, Rahimi–Recht kernel Monte Carlo bound, exact Bessel Kolmogorov `m`-width lower bound `≥ 1 - m/N` in any `E` + `2^d` Walsh–parity instantiation on `EuclideanSpace ℝ (Fin d → Bool)`, Yarotsky (2017) `x²` approximation via exact self-similar tent recurrence (`0 ≤ f_K(x) - x² ≤ 1/4^(K+1)`, exact attainment at `1/2^(K+1)`, exact dyadic interpolation) & `[-1, 1]²` multiplication primitive, exact shallow 1-hidden-layer `m`-unit ReLU lower bound `≥ 1/(8(m+1)²)` & telescoping piecewise-linear expressivity, exact Bernstein moments (`1, x, x(1-x)/n`) + Popoviciu Lipschitz `L/(2√n)` & `C²` `M/(8n)` rates, custom `chebPoly` with `cos(nθ)` eval + IVT alternating-root minimal monic deviation `≥ 1/2^D` (attained by `X^(D+1) - 2^{-D} T_{D+1}`), and width-independent polynomial-activation impossibility (`≥ 1` on `T_{D+1}`). Gap: infinite-alphabet `MeasureTheory` Fourier–Barron spaces, explicit DAG/circuit-size AST accounting for Yarotsky networks, deeper-than-1-layer ReLU lower bounds for `x²`, and Sobolev `W^{s,p}` optimal neural approximation rates. |
 
 
 
@@ -205,7 +206,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`E24`** (13 thms): E24: Twin Indefinite `Sym(2)` Warped Cone, Universal `-1/3` Anti-Scalar Duality, — `L = 3` Real Matrix Pullbac…
 - **`E25`** (5 thms): E25: All-Depth Balanced Indefinite Matrix Pullback, Infinite-Depth Curvature Convergence — (Outer `1 + sec²(2φ…
 
-### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (44 modules)
+### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (45 modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -250,6 +251,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A42`** (4 thms): A42 (`A-6` | Level-2 Deepening): Dyck-1 / `a^n b^n` vs. Finite-State Automata, Associative Recall & `IP₂` Lind…
 - **`A43`** (4 thms): A43 (`A-9` | Level-2 Deepening): Contractive DEQ Parameter Sensitivity, — Anchored vs. Collapsing Looped Atten…
 - **`A44`** (4 thms): A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bo…
+- **`A45`** (4 thms): A45 (`A-11` | New Level-2 Frontier: Approximation Theory, Barron Spaces & Depth-Rate Separations): — Maurey–Ba…
 
 ### Pillar 3 (`O`) — Optimizers & Large-Step Stability (45 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
@@ -395,6 +397,113 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
 
+### `A45` — A45 (`A-11` | New Level-2 Frontier: Approximation Theory, Barron Spaces & Depth-Rate Separations): — Maurey–Barron `O(1/m)` Rate, Kolmogorov `m`-Width, Yarotsky `4^{-(K+1)}` ReLU D
+*File*: `TheoryLab/NNSubRiemannian/A45ApproximationBarronAndYarotsky.lean` (1454 lines | 4 theorems, 0 lemmas, 7 defs)
+
+```lean
+theorem maurey_barron_and_kolmogorov_width :
+    (∀ {Ω E : Type u} [Fintype Ω] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (p : Ω → ℝ) (_hp_nn : ∀ ω, 0 ≤ p ω) (_hp_sum : ∑ ω : Ω, p ω = 1)
+      (g : Ω → E) (B : ℝ) (_hB : 0 ≤ B) (_hg_bdd : ∀ ω, ‖g ω‖ ≤ B)
+      (m : ℕ) (_hm : 1 ≤ m),
+      let f : E := ∑ ω : Ω, p ω • g ω
+      let w : (Fin m → Ω) → ℝ := fun s => ∏ j : Fin m, p (s j)
+      let avg : (Fin m → Ω) → E := fun s => (1 / (m : ℝ)) • ∑ j : Fin m, g (s j)
+      (∑ s : Fin m → Ω, w s * ‖avg s - f‖ ^ 2 =
+          (1 / (m : ℝ)) * ((∑ ω : Ω, p ω * ‖g ω‖ ^ 2) - ‖f‖ ^ 2)) ∧
+      (∑ s : Fin m → Ω, w s * ‖avg s - f‖ ^ 2 ≤ (B ^ 2 - ‖f‖ ^ 2) / (m : ℝ)) ∧
+      (∃ s : Fin m → Ω, ‖avg s - f‖ ^ 2 ≤ (B ^ 2 - ‖f‖ ^ 2) / (m : ℝ) ∧
+        ‖avg s - f‖ ^ 2 ≤ B ^ 2 / (m : ℝ))) ∧
+    (∀ {Ω : Type u} [Fintype Ω]
+      (p : Ω → ℝ) (_hp_nn : ∀ ω, 0 ≤ p ω) (_hp_sum : ∑ ω : Ω, p ω = 1)
+      (k : Ω → ℝ) (B : ℝ) (_hB : 0 ≤ B) (_hk_bdd : ∀ ω, |k ω| ≤ B ^ 2)
+      (m : ℕ) (_hm : 1 ≤ m),
+      let K : ℝ := ∑ ω : Ω, p ω * k ω
+      let w : (Fin m → Ω) → ℝ := fun s => ∏ j : Fin m, p (s j)
+      ∑ s : Fin m → Ω, w s * ((1 / (m : ℝ)) * (∑ j : Fin m, k (s j)) - K) ^ 2 ≤
+        (B ^ 4 - K ^ 2) / (m : ℝ)) ∧
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      {N m : ℕ} (_hN : 1 ≤ N) (_hm : m < N)
+      (e : Fin N → E) (_he : ∀ i j, ⟪e i, e j⟫ = if i = j then 1 else 0)
+      (v : Fin m → E) (_hv : ∀ r s, ⟪v r, v s⟫ = if r = s then 1 else 0),
+      let proj : E → E := fun x => ∑ r : Fin m, ⟪v r, x⟫ • v r
+      (N : ℝ) - (m : ℝ) ≤ ∑ i : Fin N, ‖e i - proj (e i)‖ ^ 2 ∧
+      ∃ i : Fin N, ∀ c : Fin m → ℝ,
+        1 - (m : ℝ) / (N : ℝ) ≤ ‖e i - ∑ r : Fin m, c r • v r‖ ^ 2) ∧
+    (∀ (d m : ℕ) (_hm : m < 2 ^ d)
+      (v : Fin m → EuclideanSpace ℝ (Fin d → Bool))
+      (_hv : ∀ r s, ⟪v r, v s⟫ = if r = s then 1 else 0),
+      ∃ S : Fin d → Bool, ∀ c : Fin m → ℝ,
+        1 - (m : ℝ) / (2 : ℝ) ^ d ≤ ‖walshBasis d S - ∑ r : Fin m, c r • v r‖ ^ 2)
+
+theorem yarotsky_exponential_depth_and_shallow_lower_bound :
+    (∀ (K : ℕ) (x : ℝ), x ∈ Set.Icc (0 : ℝ) 1 →
+      0 ≤ yarotskySq K x - x ^ 2 ∧ yarotskySq K x - x ^ 2 ≤ 1 / (4 : ℝ) ^ (K + 1)) ∧
+    (∀ (K : ℕ),
+      yarotskySq K (1 / (2 : ℝ) ^ (K + 1)) - (1 / (2 : ℝ) ^ (K + 1)) ^ 2 = 1 / (4 : ℝ) ^ (K + 1) ∧
+      ∀ (j : ℕ), j ≤ 2 ^ K →
+        yarotskySq K ((j : ℝ) / (2 : ℝ) ^ K) = ((j : ℝ) / (2 : ℝ) ^ K) ^ 2) ∧
+    (∀ (K : ℕ) (x y : ℝ), x ∈ Set.Icc (-1 : ℝ) 1 → y ∈ Set.Icc (-1 : ℝ) 1 →
+      |yarotskyMul K x y - x * y| ≤ 1 / (4 : ℝ) ^ (K + 1)) ∧
+    (∀ (m : ℕ) (c w₀ : ℝ) (a b : Fin m → ℝ),
+      let h : ℝ → ℝ := fun x => c + w₀ * x + ∑ r : Fin m, a r * relu (x - b r)
+      ∃ x ∈ Set.Icc (0 : ℝ) 1, 1 / (8 * ((m : ℝ) + 1) ^ 2) ≤ |h x - x ^ 2|) ∧
+    (∀ (M : ℕ) (t : Fin (M + 2) → ℝ) (y₀ : ℝ) (s : Fin (M + 1) → ℝ),
+      StrictMono t →
+      let f : ℝ → ℝ := fun x =>
+        y₀ + s 0 * (x - t 0) +
+          ∑ j : Fin M, (s j.succ - s j.castSucc) * relu (x - t j.succ.castSucc)
+      f (t 0) = y₀ ∧
+      ∀ (k : Fin (M + 1)) (x : ℝ), t k.castSucc ≤ x → x ≤ t k.succ →
+        f x = f (t k.castSucc) + s k * (x - t k.castSucc))
+
+theorem bernstein_rate_and_chebyshev_polynomial_obstruction :
+    (∀ (n : ℕ) (_hn : 1 ≤ n) (x : ℝ),
+      bernstein n (fun _ => 1) x = 1 ∧
+      bernstein n id x = x ∧
+      bernstein n (fun t => (t - x) ^ 2) x = x * (1 - x) / (n : ℝ)) ∧
+    (∀ (n : ℕ) (_hn : 1 ≤ n) (f : ℝ → ℝ) (L : ℝ) (_hL : 0 ≤ L)
+      (_hlip : ∀ s t, s ∈ Set.Icc (0 : ℝ) 1 → t ∈ Set.Icc (0 : ℝ) 1 → |f s - f t| ≤ L * |s - t|)
+      (x : ℝ), x ∈ Set.Icc (0 : ℝ) 1 →
+      |bernstein n f x - f x| ≤ L * Real.sqrt (x * (1 - x) / (n : ℝ)) ∧
+      |bernstein n f x - f x| ≤ L / (2 * Real.sqrt n)) ∧
+    (∀ (n : ℕ) (_hn : 1 ≤ n) (f : ℝ → ℝ) (x g M : ℝ) (_hM : 0 ≤ M)
+      (_htay : ∀ t ∈ Set.Icc (0 : ℝ) 1, |f t - f x - g * (t - x)| ≤ (M / 2) * (t - x) ^ 2),
+      x ∈ Set.Icc (0 : ℝ) 1 →
+      |bernstein n f x - f x| ≤ M / (8 * (n : ℝ))) ∧
+    (∀ (D : ℕ) (p : Polynomial ℝ), p.natDegree ≤ D →
+      ∃ j : Fin (D + 2),
+        1 ≤ |p.eval (Real.cos ((j : ℝ) * Real.pi / ((D : ℝ) + 1))) - Real.cos ((j : ℝ) * Real.pi)|) ∧
+    (∀ (D : ℕ),
+      (∀ q : Polynomial ℝ, q.natDegree ≤ D →
+        ∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 / (2 : ℝ) ^ D ≤ |x ^ (D + 1) - q.eval x|) ∧
+      ∃ qstar : Polynomial ℝ, qstar.natDegree ≤ D ∧
+        ∀ x ∈ Set.Icc (-1 : ℝ) 1, |x ^ (D + 1) - qstar.eval x| ≤ 1 / (2 : ℝ) ^ D) ∧
+    (∀ (D m : ℕ) (c : ℝ) (a w b : Fin m → ℝ) (deg : Fin m → ℕ),
+      (∀ r : Fin m, deg r ≤ D) →
+      let net : ℝ → ℝ := fun x => c + ∑ r : Fin m, a r * (w r * x + b r) ^ deg r
+      ∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 ≤ |net x - (chebPoly (D + 1)).eval x|)
+
+theorem approx_barron_yarotsky_a45_witness :
+    ((∑ s : Fin 4 → Fin 2, (∏ _j : Fin 4, (1 / 2 : ℝ)) *
+        ((1 / 4 : ℝ) * ∑ j : Fin 4, (if s j = 0 then (1 : ℝ) else -1) - 0) ^ 2) = 1 / 4) ∧
+    (∀ (v : Fin 1 → EuclideanSpace ℝ (Fin 2 → Bool)),
+      (∀ r s, ⟪v r, v s⟫ = if r = s then 1 else 0) →
+      ∃ S : Fin 2 → Bool, ∀ c : Fin 1 → ℝ,
+        3 / 4 ≤ ‖walshBasis 2 S - ∑ r : Fin 1, c r • v r‖ ^ 2) ∧
+    ((∀ x ∈ Set.Icc (0 : ℝ) 1, 0 ≤ yarotskySq 3 x - x ^ 2 ∧ yarotskySq 3 x - x ^ 2 ≤ 1 / 256) ∧
+      yarotskySq 3 (1 / 16) - (1 / 16 : ℝ) ^ 2 = 1 / 256 ∧
+      yarotskySq 3 (1 / 2) = 1 / 4) ∧
+    (∀ (c w₀ : ℝ) (a b : Fin 3 → ℝ),
+      ∃ x ∈ Set.Icc (0 : ℝ) 1,
+        1 / 128 ≤ |(c + w₀ * x + ∑ r : Fin 3, a r * relu (x - b r)) - x ^ 2|) ∧
+    (bernstein 4 (fun t => t ^ 2) (1 / 2) - (1 / 2 : ℝ) ^ 2 = 1 / 16) ∧
+    ((∀ q : Polynomial ℝ, q.natDegree ≤ 2 →
+        ∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 / 4 ≤ |x ^ 3 - q.eval x|) ∧
+      ∀ x ∈ Set.Icc (-1 : ℝ) 1, |x ^ 3 - (3 / 4 : ℝ) * x| ≤ 1 / 4)
+
+```
+
 ### `M45` — M45 (`M-11` | New Level-2 Frontier: Differential Privacy, Rényi DP Composition & Algorithmic Stability): — Laplace/Gaussian RDP Mechanisms, Mironov `(ε, δ)`-DP Conversion, DP-SGD U
 *File*: `TheoryLab/NNSubRiemannian/M45DifferentialPrivacyRDPAndStability.lean` (977 lines | 4 theorems, 0 lemmas, 6 defs)
 
@@ -506,155 +615,5 @@ theorem dp_stability_m45_witness :
       (3 : ℝ) * 1 + 4 / (3 - 1) = 5) ∧
     (∀ w₁ w₂ : ℝ, ‖(w₁ - 1 • w₁) - (w₂ - 1 • w₂)‖ ≤ (1 / 2) * ‖w₁ - w₂‖) ∧
     (Real.exp (Real.log 2) - 1 + (1 / 10 : ℝ) = 11 / 10)
-
-```
-
-### `O45` — O45 (`O-10` | New Level-2 Frontier: Online Convex Optimization, FTRL & Universal Regret): — BTL/FTRL Master Lemma, `O(√T)` vs. `O(log T)` Dichotomy, — Data-Adaptive AdaGrad-Norm & 
-*File*: `TheoryLab/NNSubRiemannian/O45OnlineConvexOptFTRLAndAdaGrad.lean` (1354 lines | 4 theorems, 1 lemmas, 5 defs)
-
-```lean
-theorem ftrl_be_the_leader_and_linear_regret.{u} :
-    (∀ {X : Type u} {K : Set X} (f : ℕ → X → ℝ) (x : ℕ → X),
-      (∀ t : ℕ, x (t + 1) ∈ K) →
-      (∀ t : ℕ, ∀ u ∈ K,
-        ∑ s ∈ Finset.range (t + 1), f s (x (t + 1)) ≤ ∑ s ∈ Finset.range (t + 1), f s u) →
-      ∀ T : ℕ, ∀ u ∈ K,
-        ∑ t ∈ Finset.range T, f t (x (t + 1)) ≤ ∑ t ∈ Finset.range T, f t u) ∧
-    (∀ {X : Type u} {K : Set X} (R : X → ℝ) (f : ℕ → X → ℝ) (x : ℕ → X),
-      (∀ t : ℕ, x t ∈ K) →
-      (∀ u ∈ K, R (x 0) ≤ R u) →
-      (∀ t : ℕ, ∀ u ∈ K,
-        R (x (t + 1)) + ∑ s ∈ Finset.range (t + 1), f s (x (t + 1)) ≤
-          R u + ∑ s ∈ Finset.range (t + 1), f s u) →
-      ∀ T : ℕ, ∀ u ∈ K,
-        ∑ t ∈ Finset.range T, (f t (x t) - f t u) ≤
-          (R u - R (x 0)) + ∑ t ∈ Finset.range T, (f t (x t) - f t (x (t + 1)))) ∧
-    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      {K : Set E} (_hK : Convex ℝ K) (η : ℝ) (_hη : 0 < η) (g x : ℕ → E)
-      (_hx_mem : ∀ t : ℕ, x t ∈ K)
-      (_hx_min : ∀ t : ℕ, ∀ z ∈ K,
-        (1 / (2 * η)) * ‖x t‖ ^ 2 + ∑ s ∈ Finset.range t, ⟪g s, x t⟫ ≤
-          (1 / (2 * η)) * ‖z‖ ^ 2 + ∑ s ∈ Finset.range t, ⟪g s, z⟫)
-      (T : ℕ) (u : E) (_hu : u ∈ K),
-      ∑ t ∈ Finset.range T, ⟪g t, x t - u⟫ ≤
-        ‖u‖ ^ 2 / (2 * η) + (η / 2) * ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 ∧
-      (∀ D G : ℝ, 0 < D → 0 < G → 1 ≤ T → ‖u‖ ≤ D → (∀ t < T, ‖g t‖ ≤ G) →
-        η = D / (G * Real.sqrt (T : ℝ)) →
-        ∑ t ∈ Finset.range T, ⟪g t, x t - u⟫ ≤ D * G * Real.sqrt (T : ℝ))) ∧
-    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (η : ℝ) (_hη : 0 < η) (g : ℕ → E) (T : ℕ) (u : E),
-      let S : ℕ → E := fun t => ∑ s ∈ Finset.range t, g s
-      let w : ℕ → E := fun t => (-η) • S t
-      (∀ t : ℕ, w (t + 1) = w t - η • g t) ∧
-      ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ =
-        ‖u‖ ^ 2 / (2 * η) + (η / 2) * ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 -
-          ‖u + η • S T‖ ^ 2 / (2 * η)) ∧
-    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      {K : Set E} (α G : ℝ) (_hα : 0 < α) (_hG : 0 ≤ G)
-      (f : ℕ → E → ℝ) (g x : ℕ → E)
-      (_hbtl_min : ∀ t : ℕ, ∀ u ∈ K,
-        ∑ s ∈ Finset.range t, f s (x t) ≤ ∑ s ∈ Finset.range t, f s u)
-      (_hH_strong : ∀ t : ℕ,
-        ((t : ℝ) * α / 2) * ‖x (t + 1) - x t‖ ^ 2 ≤
-          ∑ s ∈ Finset.range t, f s (x (t + 1)) - ∑ s ∈ Finset.range t, f s (x t))
-      (_hft_sc : ∀ t : ℕ,
-        f t (x t) - f t (x (t + 1)) ≤ ⟪g t, x t - x (t + 1)⟫ - (α / 2) * ‖x (t + 1) - x t‖ ^ 2)
-      (_hgrad_bdd : ∀ t : ℕ, ‖g t‖ ≤ G)
-      (T : ℕ) (_hT : 1 ≤ T) (u : E) (_hu : u ∈ K),
-      ∑ t ∈ Finset.range T, (f t (x t) - f t u) ≤
-        (G ^ 2 / (2 * α)) * (1 + Real.log (T : ℝ))) ∧
-    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (μ B : ℝ) (_hμ : 0 < μ) (_hB : 0 ≤ B) (y : ℕ → E) (T : ℕ) (_hT : 1 ≤ T) (u : E),
-      (∀ t < T, ‖y t‖ ≤ B) →
-      let x : ℕ → E := fun t => if t = 0 then 0 else ((t : ℝ)⁻¹) • ∑ s ∈ Finset.range t, y s
-      ∑ t ∈ Finset.range T, ((μ / 2) * ‖x t - y t‖ ^ 2 - (μ / 2) * ‖u - y t‖ ^ 2) ≤
-        2 * μ * B ^ 2 * (1 + Real.log (T : ℝ)))
-
-theorem adagrad_norm_universal_regret_and_log_sum.{u} :
-    (∀ (ε : ℝ) (_hε : 0 ≤ ε) (a : ℕ → ℝ) (_ha : ∀ t : ℕ, 0 ≤ a t) (T : ℕ),
-      let S : ℕ → ℝ := fun t => ε + ∑ s ∈ Finset.range t, a s
-      Real.sqrt (S T) - Real.sqrt ε ≤ ∑ t ∈ Finset.range T, a t / Real.sqrt (S (t + 1)) ∧
-      ∑ t ∈ Finset.range T, a t / Real.sqrt (S (t + 1)) ≤ 2 * (Real.sqrt (S T) - Real.sqrt ε)) ∧
-    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (D c ε : ℝ) (_hD : 0 ≤ D) (_hc : 0 < c) (_hε : 0 ≤ ε)
-      (g w : ℕ → E) (u : E)
-      (_hdom : ∀ t : ℕ, ‖w t - u‖ ≤ D)
-      (_hstep : ∀ t : ℕ,
-        let S : ℕ → ℝ := fun k => ε + ∑ s ∈ Finset.range k, ‖g s‖ ^ 2
-        let η : ℝ := if S (t + 1) = 0 then 0 else c / Real.sqrt (S (t + 1))
-        ‖w (t + 1) - u‖ ≤ ‖(w t - η • g t) - u‖)
-      (T : ℕ),
-      ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ ≤
-        (D ^ 2 / (2 * c) + c) * Real.sqrt (ε + ∑ t ∈ Finset.range T, ‖g t‖ ^ 2) -
-          c * Real.sqrt ε ∧
-      (0 < D → c = D / Real.sqrt 2 →
-        ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ ≤
-          Real.sqrt 2 * D * Real.sqrt (ε + ∑ t ∈ Finset.range T, ‖g t‖ ^ 2))) ∧
-    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (R ε : ℝ) (_hR : 0 < R) (_hε : 0 ≤ ε) (g : ℕ → E) (u : E) (_hu : ‖u‖ ≤ R) (T : ℕ),
-      let S : ℕ → ℝ := fun k => ε + ∑ s ∈ Finset.range k, ‖g s‖ ^ 2
-      let c : ℝ := (2 * R) / Real.sqrt 2
-      let w : ℕ → E := fun k => Nat.rec 0 (fun t wt =>
-        ballProj R (wt - (if S (t + 1) = 0 then 0 else c / Real.sqrt (S (t + 1))) • g t)) k
-      ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ ≤
-        2 * Real.sqrt 2 * R * Real.sqrt (ε + ∑ t ∈ Finset.range T, ‖g t‖ ^ 2)) ∧
-    (∀ (ε : ℝ) (_hε : 0 < ε) (a : ℕ → ℝ) (_ha : ∀ t : ℕ, 0 ≤ a t) (T : ℕ),
-      let S : ℕ → ℝ := fun t => ε + ∑ s ∈ Finset.range t, a s
-      ∑ t ∈ Finset.range T, a t / S (t + 1) ≤ Real.log (S T / ε)) ∧
-    (∀ (d : ℕ) (ε G : ℝ) (_hε : 0 < ε) (_hG : 0 ≤ G)
-      (g : ℕ → Fin d → ℝ) (T : ℕ) (_hg : ∀ t < T, ∀ j : Fin d, |g t j| ≤ G),
-      ∑ j : Fin d, ∑ t ∈ Finset.range T,
-          (g t j) ^ 2 / (ε + ∑ s ∈ Finset.range (t + 1), (g s j) ^ 2) ≤
-        (d : ℝ) * Real.log (1 + (T : ℝ) * G ^ 2 / ε) ∧
-      ∑ j : Fin d, Real.sqrt (ε + ∑ t ∈ Finset.range T, (g t j) ^ 2) ≤
-        Real.sqrt (d : ℝ) *
-          Real.sqrt ((d : ℝ) * ε + ∑ j : Fin d, ∑ t ∈ Finset.range T, (g t j) ^ 2))
-
-theorem ftl_linear_failure_and_minimax_sqrt_lower_bound :
-    (∀ (T : ℕ) (_hT : 1 ≤ T),
-      (∀ t : ℕ, |altGrad t| ≤ 1 ∧ |altFTL t| ≤ 1) ∧
-      (∀ t : ℕ, ∀ z : ℝ, |z| ≤ 1 →
-        ∑ s ∈ Finset.range (t + 1), altGrad s * altFTL (t + 1) ≤
-          ∑ s ∈ Finset.range (t + 1), altGrad s * z) ∧
-      ∑ t ∈ Finset.range T, altGrad t * (altFTL t - 0) = (T : ℝ) - 1 ∧
-      ∑ t ∈ Finset.range T, altGrad t * (altFTL t - (-1 : ℝ) ^ T) = (T : ℝ) - 1 / 2) ∧
-    (∀ (T : ℕ) (_hT : 1 ≤ T) (x : ℕ → ℝ),
-      (∀ t : ℕ, |x t| ≤ 1) →
-      (∀ t : ℕ, ∀ z : ℝ, |z| ≤ 1 →
-        (Real.sqrt (T : ℝ) / 2) * (x t) ^ 2 + ∑ s ∈ Finset.range t, altGrad s * x t ≤
-          (Real.sqrt (T : ℝ) / 2) * z ^ 2 + ∑ s ∈ Finset.range t, altGrad s * z) →
-      ∀ u : ℝ, |u| ≤ 1 →
-        ∑ t ∈ Finset.range T, altGrad t * (x t - u) ≤ Real.sqrt (T : ℝ)) ∧
-    (∀ (T : ℕ) (_hT : 1 ≤ T) (D G : ℝ) (_hD : 0 ≤ D) (_hG : 0 ≤ G)
-      (A : Fin T → (Fin T → Bool) → ℝ),
-      (∀ t : Fin T, ∀ σ τ : Fin T → Bool,
-        (∀ s : Fin T, s < t → σ s = τ s) → A t σ = A t τ) →
-      ∃ σ : Fin T → Bool, ∃ u : ℝ, |u| ≤ D ∧
-        D * G * Real.sqrt ((T : ℝ) / 3) ≤
-          ∑ t : Fin T, (G * radSign (σ t)) * (A t σ - u))
-
-theorem oco_ftrl_adagrad_o45_witness :
-    (∑ t ∈ Finset.range 10, altGrad t * (altFTL t - 0) = 9 ∧
-      (∀ x : ℕ → ℝ, (∀ t, |x t| ≤ 1) →
-        (∀ t, ∀ z : ℝ, |z| ≤ 1 →
-          (Real.sqrt 10 / 2) * (x t) ^ 2 + ∑ s ∈ Finset.range t, altGrad s * x t ≤
-            (Real.sqrt 10 / 2) * z ^ 2 + ∑ s ∈ Finset.range t, altGrad s * z) →
-        ∀ u : ℝ, |u| ≤ 1 → ∑ t ∈ Finset.range 10, altGrad t * (x t - u) ≤ Real.sqrt 10) ∧
-      Real.sqrt 10 < 4) ∧
-    (∀ (T : ℕ) (_hT : 1 ≤ T) (u : ℝ) (_hu : |u| ≤ 1),
-      let g : ℕ → ℝ := fun t => if t = 0 then 1 else 0
-      let S : ℕ → ℝ := fun k => ∑ s ∈ Finset.range k, (g s) ^ 2
-      let c : ℝ := 2 / Real.sqrt 2
-      let w : ℕ → ℝ := fun k => Nat.rec 0 (fun t wt =>
-        ballProj 1 (wt - (if S (t + 1) = 0 then 0 else c / Real.sqrt (S (t + 1))) * g t)) k
-      ∑ t ∈ Finset.range T, g t * (w t - u) ≤ 2 * Real.sqrt 2) ∧
-    (∀ (y : ℕ → ℝ) (u : ℝ), (∀ t < 10, |y t| ≤ 1) →
-      let x : ℕ → ℝ := fun t => if t = 0 then 0 else ((t : ℝ)⁻¹) * ∑ s ∈ Finset.range t, y s
-      ∑ t ∈ Finset.range 10, ((x t - y t) ^ 2 - (u - y t) ^ 2) ≤ 4 * (1 + Real.log 10)) ∧
-    (∀ (A : Fin 12 → (Fin 12 → Bool) → ℝ),
-      (∀ t : Fin 12, ∀ σ τ : Fin 12 → Bool,
-        (∀ s : Fin 12, s < t → σ s = τ s) → A t σ = A t τ) →
-      ∃ σ : Fin 12 → Bool, ∃ u : ℝ, |u| ≤ 1 ∧
-        2 ≤ ∑ t : Fin 12, radSign (σ t) * (A t σ - u))
 
 ```

@@ -20,14 +20,123 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2fc8c64`, committed `2026-12-27 23:04:57 +0000`)
-- **Generated**: `2026-12-27 23:09 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 211 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `211` Lean files (`148,300` lines), **`1356`** public `theorem` declarations, **`454`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `42ca148`, committed `2026-12-27 23:24:50 +0000`)
+- **Generated**: `2026-12-27 23:29 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 212 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `212` Lean files (`149,754` lines), **`1360`** public `theorem` declarations, **`454`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A45` — A45 (`A-11` | New Level-2 Frontier: Approximation Theory, Barron Spaces & Depth-Rate Separations): — Maurey–Barron `O(1/m)` Rate, Kolmogorov `m`-Width, Yarotsky `4^{-(K+1)}` ReLU D
+*File*: `TheoryLab/NNSubRiemannian/A45ApproximationBarronAndYarotsky.lean` (1454 lines | 4 theorems, 0 lemmas, 7 defs)
+
+**Definitions**: `walshBasis`, `relu`, `tent`, `yarotskySq`, `yarotskyMul`, `bernstein`, `chebPoly`
+
+```lean
+theorem maurey_barron_and_kolmogorov_width :
+    (∀ {Ω E : Type u} [Fintype Ω] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (p : Ω → ℝ) (_hp_nn : ∀ ω, 0 ≤ p ω) (_hp_sum : ∑ ω : Ω, p ω = 1)
+      (g : Ω → E) (B : ℝ) (_hB : 0 ≤ B) (_hg_bdd : ∀ ω, ‖g ω‖ ≤ B)
+      (m : ℕ) (_hm : 1 ≤ m),
+      let f : E := ∑ ω : Ω, p ω • g ω
+      let w : (Fin m → Ω) → ℝ := fun s => ∏ j : Fin m, p (s j)
+      let avg : (Fin m → Ω) → E := fun s => (1 / (m : ℝ)) • ∑ j : Fin m, g (s j)
+      (∑ s : Fin m → Ω, w s * ‖avg s - f‖ ^ 2 =
+          (1 / (m : ℝ)) * ((∑ ω : Ω, p ω * ‖g ω‖ ^ 2) - ‖f‖ ^ 2)) ∧
+      (∑ s : Fin m → Ω, w s * ‖avg s - f‖ ^ 2 ≤ (B ^ 2 - ‖f‖ ^ 2) / (m : ℝ)) ∧
+      (∃ s : Fin m → Ω, ‖avg s - f‖ ^ 2 ≤ (B ^ 2 - ‖f‖ ^ 2) / (m : ℝ) ∧
+        ‖avg s - f‖ ^ 2 ≤ B ^ 2 / (m : ℝ))) ∧
+    (∀ {Ω : Type u} [Fintype Ω]
+      (p : Ω → ℝ) (_hp_nn : ∀ ω, 0 ≤ p ω) (_hp_sum : ∑ ω : Ω, p ω = 1)
+      (k : Ω → ℝ) (B : ℝ) (_hB : 0 ≤ B) (_hk_bdd : ∀ ω, |k ω| ≤ B ^ 2)
+      (m : ℕ) (_hm : 1 ≤ m),
+      let K : ℝ := ∑ ω : Ω, p ω * k ω
+      let w : (Fin m → Ω) → ℝ := fun s => ∏ j : Fin m, p (s j)
+      ∑ s : Fin m → Ω, w s * ((1 / (m : ℝ)) * (∑ j : Fin m, k (s j)) - K) ^ 2 ≤
+        (B ^ 4 - K ^ 2) / (m : ℝ)) ∧
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      {N m : ℕ} (_hN : 1 ≤ N) (_hm : m < N)
+      (e : Fin N → E) (_he : ∀ i j, ⟪e i, e j⟫ = if i = j then 1 else 0)
+      (v : Fin m → E) (_hv : ∀ r s, ⟪v r, v s⟫ = if r = s then 1 else 0),
+      let proj : E → E := fun x => ∑ r : Fin m, ⟪v r, x⟫ • v r
+      (N : ℝ) - (m : ℝ) ≤ ∑ i : Fin N, ‖e i - proj (e i)‖ ^ 2 ∧
+      ∃ i : Fin N, ∀ c : Fin m → ℝ,
+        1 - (m : ℝ) / (N : ℝ) ≤ ‖e i - ∑ r : Fin m, c r • v r‖ ^ 2) ∧
+    (∀ (d m : ℕ) (_hm : m < 2 ^ d)
+      (v : Fin m → EuclideanSpace ℝ (Fin d → Bool))
+      (_hv : ∀ r s, ⟪v r, v s⟫ = if r = s then 1 else 0),
+      ∃ S : Fin d → Bool, ∀ c : Fin m → ℝ,
+        1 - (m : ℝ) / (2 : ℝ) ^ d ≤ ‖walshBasis d S - ∑ r : Fin m, c r • v r‖ ^ 2)
+
+theorem yarotsky_exponential_depth_and_shallow_lower_bound :
+    (∀ (K : ℕ) (x : ℝ), x ∈ Set.Icc (0 : ℝ) 1 →
+      0 ≤ yarotskySq K x - x ^ 2 ∧ yarotskySq K x - x ^ 2 ≤ 1 / (4 : ℝ) ^ (K + 1)) ∧
+    (∀ (K : ℕ),
+      yarotskySq K (1 / (2 : ℝ) ^ (K + 1)) - (1 / (2 : ℝ) ^ (K + 1)) ^ 2 = 1 / (4 : ℝ) ^ (K + 1) ∧
+      ∀ (j : ℕ), j ≤ 2 ^ K →
+        yarotskySq K ((j : ℝ) / (2 : ℝ) ^ K) = ((j : ℝ) / (2 : ℝ) ^ K) ^ 2) ∧
+    (∀ (K : ℕ) (x y : ℝ), x ∈ Set.Icc (-1 : ℝ) 1 → y ∈ Set.Icc (-1 : ℝ) 1 →
+      |yarotskyMul K x y - x * y| ≤ 1 / (4 : ℝ) ^ (K + 1)) ∧
+    (∀ (m : ℕ) (c w₀ : ℝ) (a b : Fin m → ℝ),
+      let h : ℝ → ℝ := fun x => c + w₀ * x + ∑ r : Fin m, a r * relu (x - b r)
+      ∃ x ∈ Set.Icc (0 : ℝ) 1, 1 / (8 * ((m : ℝ) + 1) ^ 2) ≤ |h x - x ^ 2|) ∧
+    (∀ (M : ℕ) (t : Fin (M + 2) → ℝ) (y₀ : ℝ) (s : Fin (M + 1) → ℝ),
+      StrictMono t →
+      let f : ℝ → ℝ := fun x =>
+        y₀ + s 0 * (x - t 0) +
+          ∑ j : Fin M, (s j.succ - s j.castSucc) * relu (x - t j.succ.castSucc)
+      f (t 0) = y₀ ∧
+      ∀ (k : Fin (M + 1)) (x : ℝ), t k.castSucc ≤ x → x ≤ t k.succ →
+        f x = f (t k.castSucc) + s k * (x - t k.castSucc))
+
+theorem bernstein_rate_and_chebyshev_polynomial_obstruction :
+    (∀ (n : ℕ) (_hn : 1 ≤ n) (x : ℝ),
+      bernstein n (fun _ => 1) x = 1 ∧
+      bernstein n id x = x ∧
+      bernstein n (fun t => (t - x) ^ 2) x = x * (1 - x) / (n : ℝ)) ∧
+    (∀ (n : ℕ) (_hn : 1 ≤ n) (f : ℝ → ℝ) (L : ℝ) (_hL : 0 ≤ L)
+      (_hlip : ∀ s t, s ∈ Set.Icc (0 : ℝ) 1 → t ∈ Set.Icc (0 : ℝ) 1 → |f s - f t| ≤ L * |s - t|)
+      (x : ℝ), x ∈ Set.Icc (0 : ℝ) 1 →
+      |bernstein n f x - f x| ≤ L * Real.sqrt (x * (1 - x) / (n : ℝ)) ∧
+      |bernstein n f x - f x| ≤ L / (2 * Real.sqrt n)) ∧
+    (∀ (n : ℕ) (_hn : 1 ≤ n) (f : ℝ → ℝ) (x g M : ℝ) (_hM : 0 ≤ M)
+      (_htay : ∀ t ∈ Set.Icc (0 : ℝ) 1, |f t - f x - g * (t - x)| ≤ (M / 2) * (t - x) ^ 2),
+      x ∈ Set.Icc (0 : ℝ) 1 →
+      |bernstein n f x - f x| ≤ M / (8 * (n : ℝ))) ∧
+    (∀ (D : ℕ) (p : Polynomial ℝ), p.natDegree ≤ D →
+      ∃ j : Fin (D + 2),
+        1 ≤ |p.eval (Real.cos ((j : ℝ) * Real.pi / ((D : ℝ) + 1))) - Real.cos ((j : ℝ) * Real.pi)|) ∧
+    (∀ (D : ℕ),
+      (∀ q : Polynomial ℝ, q.natDegree ≤ D →
+        ∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 / (2 : ℝ) ^ D ≤ |x ^ (D + 1) - q.eval x|) ∧
+      ∃ qstar : Polynomial ℝ, qstar.natDegree ≤ D ∧
+        ∀ x ∈ Set.Icc (-1 : ℝ) 1, |x ^ (D + 1) - qstar.eval x| ≤ 1 / (2 : ℝ) ^ D) ∧
+    (∀ (D m : ℕ) (c : ℝ) (a w b : Fin m → ℝ) (deg : Fin m → ℕ),
+      (∀ r : Fin m, deg r ≤ D) →
+      let net : ℝ → ℝ := fun x => c + ∑ r : Fin m, a r * (w r * x + b r) ^ deg r
+      ∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 ≤ |net x - (chebPoly (D + 1)).eval x|)
+
+theorem approx_barron_yarotsky_a45_witness :
+    ((∑ s : Fin 4 → Fin 2, (∏ _j : Fin 4, (1 / 2 : ℝ)) *
+        ((1 / 4 : ℝ) * ∑ j : Fin 4, (if s j = 0 then (1 : ℝ) else -1) - 0) ^ 2) = 1 / 4) ∧
+    (∀ (v : Fin 1 → EuclideanSpace ℝ (Fin 2 → Bool)),
+      (∀ r s, ⟪v r, v s⟫ = if r = s then 1 else 0) →
+      ∃ S : Fin 2 → Bool, ∀ c : Fin 1 → ℝ,
+        3 / 4 ≤ ‖walshBasis 2 S - ∑ r : Fin 1, c r • v r‖ ^ 2) ∧
+    ((∀ x ∈ Set.Icc (0 : ℝ) 1, 0 ≤ yarotskySq 3 x - x ^ 2 ∧ yarotskySq 3 x - x ^ 2 ≤ 1 / 256) ∧
+      yarotskySq 3 (1 / 16) - (1 / 16 : ℝ) ^ 2 = 1 / 256 ∧
+      yarotskySq 3 (1 / 2) = 1 / 4) ∧
+    (∀ (c w₀ : ℝ) (a b : Fin 3 → ℝ),
+      ∃ x ∈ Set.Icc (0 : ℝ) 1,
+        1 / 128 ≤ |(c + w₀ * x + ∑ r : Fin 3, a r * relu (x - b r)) - x ^ 2|) ∧
+    (bernstein 4 (fun t => t ^ 2) (1 / 2) - (1 / 2 : ℝ) ^ 2 = 1 / 16) ∧
+    ((∀ q : Polynomial ℝ, q.natDegree ≤ 2 →
+        ∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 / 4 ≤ |x ^ 3 - q.eval x|) ∧
+      ∀ x ∈ Set.Icc (-1 : ℝ) 1, |x ^ 3 - (3 / 4 : ℝ) * x| ≤ 1 / 4)
+
+```
 
 ### `M45` — M45 (`M-11` | New Level-2 Frontier: Differential Privacy, Rényi DP Composition & Algorithmic Stability): — Laplace/Gaussian RDP Mechanisms, Mironov `(ε, δ)`-DP Conversion, DP-SGD U
 *File*: `TheoryLab/NNSubRiemannian/M45DifferentialPrivacyRDPAndStability.lean` (977 lines | 4 theorems, 0 lemmas, 6 defs)
@@ -607,131 +716,5 @@ theorem pacbayes_rademacher_conformal_m44_witness :
      ∑ k : Fin 2, P k * Real.exp (f k) = 2 ∧
      (∑ k : Fin 2, Qstar k * f k) - klFin Qstar P = Real.log 2) ∧
     gaussKLd (d
-
-```
-
-### `O44` — O44 (`O-9` | Level-2 Deepening toward `✅ SOLID`): Hessian-Lipschitz Coupled Saddle Escape, — Heterogeneous Non-Scalar Matrix Local-SGD Bias & Random-Delay Async-SGD Moment Separati
-*File*: `TheoryLab/NNSubRiemannian/O44HessianLipEscapeHeteroLocalSGDAndRandomDelay.lean` (790 lines | 4 theorems, 0 lemmas, 9 defs)
-
-**Definitions**: `supNormVec`, `localStep`, `effOp`, `asyncMeanMat`, `asyncVarStep`, `asyncCovStep`, `asyncDiffStep`, `asyncSteadyVar`, `asyncMSThresh`
-
-```lean
-theorem pgd_hessian_lipschitz_coupling_escape :
-    (∀ (n : ℕ) (η γ ρ S r0 : ℝ) (lam : Fin n → ℝ)
-      (x x' δ : ℕ → Fin (n + 1) → ℝ),
-      0 < η → 0 < γ → 0 ≤ ρ → 0 < S → 0 < r0 →
-      ρ * S ≤ γ / 4 →
-      (∀ j : Fin n, 0 ≤ lam j ∧ η * lam j ≤ 1) →
-      (x' 0 0 - x 0 0 = r0) →
-      (∀ j : Fin n, x' 0 j.succ - x 0 j.succ = 0) →
-      (∀ t : ℕ, x' (t + 1) 0 - x (t + 1) 0 =
-        (1 + η * γ) * (x' t 0 - x t 0) - η * δ t 0) →
-      (∀ t : ℕ, ∀ j : Fin n, x' (t + 1) j.succ - x (t + 1) j.succ =
-        (1 - η * lam j) * (x' t j.succ - x t j.succ) - η * δ t j.succ) →
-      (∀ t : ℕ,
-        supNormVec (Nat.succ_pos n) (fun i => x t i - x 0 i) ≤ S →
-        supNormVec (Nat.succ_pos n) (fun i => x' t i - x 0 i) ≤ S →
-        supNormVec (Nat.succ_pos n) (δ t) ≤
-          ρ * S * supNormVec (Nat.succ_pos n) (fun i => x' t i - x t i)) →
-      ∀ T : ℕ, 2 * S < (1 + η * γ / 2) ^ T * r0 →
-        (∃ t ≤ T, S < supNormVec (Nat.succ_pos n) (fun i => x t i - x 0 i) ∨
-          S < supNormVec (Nat.succ_pos n) (fun i => x' t i - x 0 i))) ∧
-    (∀ (η γ S r0 : ℝ), 0 < η → 0 < γ → 0 < S → 0 < r0 →
-      let T : ℕ := Nat.ceil (Real.log (2 * S / r0) / Real.log (1 + η * γ / 2)) + 1
-      2 * S < (1 + η * γ / 2) ^ T * r0) ∧
-    (∀ (m : ℕ) (η S : ℝ) (f : ℕ → ℝ) (g : ℕ → Fin m → ℝ) (x : ℕ → Fin m → ℝ) (T : ℕ),
-      0 < η → 0 < S → 0 < T →
-      (∀ t < T, ∀ i : Fin m, x (t + 1) i = x t i - η * g t i) →
-      (∀ t < T, f (t + 1) ≤ f t - (η / 2) * ∑ i : Fin m, (g t i) ^ 2) →
-      S ^ 2 < ∑ i : Fin m, (x T i - x 0 i) ^ 2 →
-      S ^ 2 / (2 * η * (T : ℝ)) < f 0 - f T) ∧
-    (∀ (γ lam ρ : ℝ), 0 ≤ ρ →
-      let δ := fun (z z' : Fin 2 → ℝ) (i : Fin 2) =>
-        match i with
-        | ⟨0, _⟩ => (ρ / 2) * ((z' 0 ^ 2 + z' 1 ^ 2) - (z 0 ^ 2 + z 1 ^ 2))
-        | ⟨1, _⟩ => ρ * (z' 0 * z' 1 - z 0 * z 1)
-      ∀ (z z' : Fin 2 → ℝ) (S : ℝ),
-        supNormVec (by norm_num) z ≤ S → supNormVec (by norm_num) z' ≤ S →
-        ∀ i : Fin 2, |δ z z' i| ≤ 2 * ρ * S * supNormVec (by norm_num) (fun k => z' k - z k))
-
-theorem heterogeneous_matrix_local_sgd_exact_bias {M n : ℕ} (hM : 0 < M)
-    (η : ℝ) (Hmat : Fin M → Matrix (Fin n) (Fin n) ℝ) (xOpt : Fin M → Fin n → ℝ) :
-    let Hsum : Matrix (Fin n) (Fin n) ℝ := ∑ m : Fin M, Hmat m
-    let rhsSum : Fin n → ℝ := ∑ m : Fin M, Matrix.mulVec (Hmat m) (xOpt m)
-    (∀ (m : Fin M) (H : ℕ) (x0 : Fin n → ℝ),
-      (localStep η (Hmat m) (xOpt m))^[H] x0 - xOpt m =
-        Matrix.mulVec ((1 - η • Hmat m) ^ H) (x0 - xOpt m)) ∧
-    (∀ (H : ℕ) (x0 : Fin n → ℝ),
-      ((M : ℝ)⁻¹ • ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[H] x0 = x0) ↔
-        Matrix.mulVec (effOp η Hmat H) x0 =
-          ∑ m : Fin M, Matrix.mulVec (1 - (1 - η • Hmat m) ^ H) (xOpt m)) ∧
-    (η ≠ 0 → ∀ x0 : Fin n → ℝ,
-      ((M : ℝ)⁻¹ • ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[1] x0 = x0) ↔
-        Matrix.mulVec Hsum x0 = rhsSum) ∧
-    (η ≠ 0 → ∀ (x0 xStar : Fin n → ℝ),
-      Matrix.mulVec Hsum xStar = rhsSum →
-      ((M : ℝ)⁻¹ • ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[2] x0 = x0) →
-      Matrix.mulVec Hsum (x0 - xStar) =
-        (η / 2) • ∑ m : Fin M, Matrix.mulVec (Hmat m * Hmat m) (x0 - xOpt m)) ∧
-    (∀ (m : Fin M) (i j : Fin n),
-      Tendsto (fun H : ℕ => ((1 - η • Hmat m) ^ H) i j) atTop (𝓝 0) →
-      Tendsto (fun H : ℕ => (1 - (1 - η • Hmat m) ^ H) i j) atTop (𝓝 ((1 : Matrix (Fin n) (Fin n) ℝ) i j))) ∧
-    ((∀ (m : Fin M) (i j : Fin n),
-        Tendsto (fun H : ℕ => ((1 - η • Hmat m) ^ H) i j) atTop (𝓝 0)) →
-      ∀ (x0 : Fin n → ℝ) (i : Fin n),
-        Tendsto (fun H : ℕ => (∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[H] x0 i) / (M : ℝ))
-          atTop (𝓝 ((∑ m : Fin M, xOpt m i) / (M : ℝ))))
-
-theorem random_delay_async_sgd_moment_stability :
-    (∀ (a q noiseVar S C : ℝ), 0 < a → 0 ≤ q → q ≤ 1 → 0 < noiseVar →
-      S = asyncVarStep a q noiseVar S S C →
-      C = asyncCovStep a q S C →
-      (S * (a * (2 - a - q * a ^ 2) / (1 + q * a)) = noiseVar) ∧
-      (0 ≤ S → q * a ^ 2 + a < 2 ∧ S = asyncSteadyVar a q noiseVar)) ∧
-    (∀ q : ℝ, 0 < q → q ≤ 1 →
-      let aStar := asyncMSThresh q
-      q * aStar ^ 2 + aStar = 2 ∧ 1 ≤ aStar ∧ aStar < 2 ∧
-      (∀ a : ℝ, 0 < a → (q * a ^ 2 + a < 2 ↔ a < aStar))) ∧
-    (asyncMSThresh 1 = 1 ∧
-      ∀ q₁ q₂ : ℝ, 0 < q₁ → q₁ < q₂ → q₂ ≤ 1 → asyncMSThresh q₂ < asyncMSThresh q₁) ∧
-    (∀ (a q₁ q₂ noiseVar : ℝ), 0 < a → 0 < noiseVar →
-      0 ≤ q₁ → q₁ < q₂ → q₂ ≤ 1 → q₂ * a ^ 2 + a < 2 →
-      asyncSteadyVar a q₁ noiseVar < asyncSteadyVar a q₂ noiseVar) ∧
-    (∀ (a q noiseVar : ℝ) (S d : ℕ → ℝ),
-      0 < a → a < 1 → 0 ≤ q → q ≤ 1 → q * a ^ 2 + a < 1 → 0 ≤ noiseVar →
-      (∀ t : ℕ, 0 ≤ S t) → (∀ t : ℕ, 0 ≤ d t) →
-      (∀ t : ℕ, S (t + 2) = (1 - a * (2 - a - q + q * a)) * S (t + 1) -
-        q * a * (1 - a) * S t + q * a * d (t + 1) + noiseVar) →
-      (∀ t : ℕ, d (t + 2) = (1 - q) * a ^ 2 * S (t + 1) + q * a ^ 2 * S t + noiseVar) →
-      let c := (1 - a) / a
-      let ρ := max (1 - a) (q * a ^ 2 / (1 - a))
-      let V := fun t => S t + c * d t
-      0 < ρ ∧ ρ < 1 ∧
-      (∀ t : ℕ, V (t + 2) ≤ ρ * V (t + 1) + noiseVar / a) ∧
-      (∀ t : ℕ, V (t + 1) ≤ ρ ^ t * V 1 + noiseVar / (a * (1 - ρ)))) ∧
-    (let M := asyncMeanMat (8 / 5) (1 / 2)
-     let Vm := fun v : Fin 2 → ℝ => 25 * v 0 ^ 2 - 4 * v 0 * v 1 + 20 * v 1 ^ 2
-     (∀ v : Fin 2 → ℝ, 0 ≤ Vm v ∧ (Vm v = 0 ↔ v = 0)) ∧
-     (∀ v : Fin 2 → ℝ, Vm (Matrix.mulVec M v) ≤ (9 / 10) * Vm v) ∧
-     (2 - (8 / 5 : ℝ) - (1 / 2) * (8 / 5) ^ 2 < 0) ∧
-     (∀ (noiseVar S C : ℝ), 0 < noiseVar → 0 ≤ S →
-       ¬(S = asyncVarStep (8 / 5) (1 / 2) noiseVar S S C ∧
-         C = asyncCovStep (8 / 5) (1 / 2) S C)))
-
-theorem saddle_localsgd_async_o44_witness :
-    ((1 : ℝ) * (1 / 4) ≤ 1 / 4 ∧ 2 * (1 / 4 : ℝ) < (1 + (1 / 4) * 1 / 2) ^ 18 * (1 / 16)) ∧
-    (let Hmat : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ :=
-       ![Matrix.diagonal ![2, 1], Matrix.diagonal ![1, 2]]
-     let xOpt : Fin 2 → Fin 2 → ℝ := ![![1, 0], ![0, 0]]
-     Matrix.mulVec (∑ m : Fin 2, Hmat m) ![2 / 3, 0] =
-       ∑ m : Fin 2, Matrix.mulVec (Hmat m) (xOpt m) ∧
-     ((2 : ℝ)⁻¹ • ∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[1] ![2 / 3, 0] = ![2 / 3, 0]) ∧
-     ((2 : ℝ)⁻¹ • ∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[2] ![4 / 7, 0] = ![4 / 7, 0]) ∧
-     (4 / 7 : ℝ) ≠ 2 / 3 ∧
-     (1 / 2 : ℝ) ≠ 2 / 3) ∧
-    (asyncMSThresh (1 / 2) = Real.sqrt 5 - 1 ∧
-     asyncSteadyVar (1 / 2) (1 / 2) 1 = 20 / 11 ∧
-     asyncSteadyVar (1 / 2) 0 1 = 4 / 3 ∧
-     (4 / 3 : ℝ) < 20 / 11)
 
 ```
