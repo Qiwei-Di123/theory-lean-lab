@@ -142,14 +142,14 @@ theorem spurious_shortcut_erm_vs_invariant (mc ms vc vs ρ : ℝ)
     intro wc ws
     unfold trainRisk grpRisk
     dsimp only [wcERM, wsERM, det]
-    unfold spurDet
     field_simp [hdet_pos.ne', hA_pos.ne']
+    unfold spurDet
     ring
   have hgap : ∀ wc ws : ℝ, grpRisk mc ms vc vs (-1) wc ws - grpRisk mc ms vc vs 1 wc ws =
       2 * ws * ms * (1 - wc * mc) := by
     intro wc ws; unfold grpRisk; ring
   have h1wc : 1 - wcERM * mc = vc * (ms ^ 2 + vs) / det := by
-    dsimp only [wcERM, det]; unfold spurDet; field_simp [hdet_pos.ne']; ring
+    dsimp only [wcERM, det]; field_simp [hdet_pos.ne']; unfold spurDet; ring
   have hinv_risk : grpRisk mc ms vc vs 1 wcInv 0 = vc / (2 * (mc ^ 2 + vc)) := by
     unfold grpRisk; dsimp only [wcInv]; field_simp [hA_pos.ne']; ring
   have hinv_sym : grpRisk mc ms vc vs (-1) wcInv 0 = grpRisk mc ms vc vs 1 wcInv 0 := by
@@ -391,7 +391,7 @@ theorem group_dro_simplex_duality_and_worst_group {G : ℕ} (r : Fin (G + 1) →
         field_simp [hτ.ne']
         ring
     unfold softDROObj klFin
-    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
+    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
     have hsum : ∑ g : Fin (G + 1),
         (q g * r g - τ * (q g * Real.log (q g * ((G + 1 : ℕ) : ℝ)))) =
         ∑ g : Fin (G + 1),
@@ -399,7 +399,6 @@ theorem group_dro_simplex_duality_and_worst_group {G : ℕ} (r : Fin (G + 1) →
             τ * (q g * Real.log (q g / qτ g))) :=
       Finset.sum_congr rfl (fun g _ => hterm g)
     rw [hsum, Finset.sum_sub_distrib, ← Finset.sum_mul, hsq, one_mul, ← Finset.mul_sum]
-    ring
   have hsoft_qτ : softDROObj r τ qτ = τ * Real.log (Z / ((G + 1 : ℕ) : ℝ)) := by
     have h := hfl qτ (fun g => (hqτ_pos g).le) hqτ_sum
     have hkl0 : klFin qτ qτ = 0 :=
@@ -414,9 +413,10 @@ theorem group_dro_simplex_duality_and_worst_group {G : ℕ} (r : Fin (G + 1) →
           mul_le_mul_of_nonneg_left (Finset.le_sup' r (Finset.mem_univ g)) (hq g))
       _ = (∑ g, q g) * rMax := (Finset.sum_mul _ _ _).symm
       _ = rMax := by rw [hsq, one_mul]
-  · refine ⟨fun g => if g = gMax then 1 else 0, fun g => by split_ifs <;> norm_num, ?_, ?_⟩
+  · refine ⟨fun g => if g = gMax then 1 else 0,
+      fun g => by dsimp only; split_ifs <;> norm_num, ?_, ?_⟩
     · simp
-    · simp [hgMax]
+    · simp [← hgMax]
   · intro q hq hsq
     have hgibbs := gibbs_kl_nonneg_and_eq_zero q qτ hq hqτ_pos hsq hqτ_sum
     have hid := hfl q hq hsq
@@ -433,7 +433,7 @@ theorem group_dro_simplex_duality_and_worst_group {G : ℕ} (r : Fin (G + 1) →
   · have hZ_ge : Real.exp (rMax / τ) ≤ Z := by
       have h1 := Finset.single_le_sum (f := fun g : Fin (G + 1) => Real.exp (r g / τ))
         (fun g _ => (Real.exp_pos _).le) (Finset.mem_univ gMax)
-      rwa [hgMax] at h1
+      dsimp only at h1; rwa [← hgMax] at h1
     have hZ_le : Z ≤ ((G + 1 : ℕ) : ℝ) * Real.exp (rMax / τ) := by
       calc Z ≤ ∑ _g : Fin (G + 1), Real.exp (rMax / τ) :=
             Finset.sum_le_sum (fun g _ =>
@@ -597,18 +597,18 @@ theorem proper_scoring_calibration_brier_and_logloss
       Finset.sum_nonneg (fun ω _ => hw ω)
     have hbk_sum : ∑ k : Fin K, bk k = 1 := by
       unfold bk binMass
-      rw [← Finset.sum_fiberwise_of_maps_to (g := bin) (fun ω _ => Finset.mem_univ (bin ω))]
+      rw [Finset.sum_fiberwise_of_maps_to (g := bin) (fun ω _ => Finset.mem_univ (bin ω))]
       exact hsw
     have hy_sum_bin : ∀ k : Fin K,
         ∑ ω ∈ Finset.univ.filter (fun ω => bin ω = k), w ω * y ω = bk k * yk k := by
       intro k
       unfold yk binAvg
       by_cases h0 : bk k = 0
-      · simp only [h0, if_pos, mul_zero]
+      · simp only [h0, ↓reduceIte, zero_mul]
         have hall : ∀ ω ∈ Finset.univ.filter (fun ω => bin ω = k), w ω = 0 :=
           (Finset.sum_eq_zero_iff_of_nonneg (fun ω _ => hw ω)).mp h0
         exact Finset.sum_eq_zero (fun ω hω => by rw [hall ω hω, zero_mul])
-      · simp only [h0, if_neg]
+      · simp only [h0, ↓reduceIte]
         exact (mul_div_cancel₀ _ h0).symm
     have hby_sum : ∑ k : Fin K, bk k * yk k = ybar := by
       simp_rw [← hy_sum_bin]
@@ -743,7 +743,8 @@ theorem shift_dro_calibration_d39_witness :
       · apply Finset.sup'_le; intro i _; fin_cases i <;> norm_num
       · exact Finset.le_sup' (f := (![1, 3, 2] : Fin 3 → ℝ)) (Finset.mem_univ (1 : Fin 3))
     rw [hsup] at h
-    norm_num at h
+    simp only [Nat.cast_add, Nat.cast_ofNat, Nat.cast_one, one_mul,
+      show (2 : ℝ) + 1 = 3 by norm_num] at h
     exact h
   · dsimp only
     refine ⟨?_, ?_, ?_, by norm_num⟩
