@@ -4074,3 +4074,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 
 
 
+---
+
+## 2026-12-27 · A25 验真卡片：【跨支柱 `A01 × A03 × A05 × A16 × A23 × A24 × O25 × D24 × M25` · 深化 `A-1..A-5` · 第 132 个 Lean 文件 · 第 17 轮开启】多头注意力 `√H` 凸包与 `TV` 敏感性、`Pre-Norm` 因果残差堆叠一致界与 `RoPE` 相对位置因果不变性
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**7 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3081/3081` jobs [A25 单文件 `9.1s`]，`check_integrity.py` **132** 文件通过，`#print axioms` 全部 **7/7** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A25MultiHeadPreNormAndRoPECausal.lean`
+
+### 一句话白话
+**开启第 17 轮（`A25 → O26 → D25 → M26`），把 `A24` 的单头注意力、`RMSNorm-ε` 和因果隔离真正组装成多头、多层、带 `RoPE` 的完整 Transformer 骨架：**
+1. **多头注意力输出与 `√H` 拼接凸包（`A24 × A16`）**：对任意 `H ≥ 1` 个注意力头，按头加权输出满足 **`‖mhaOut‖ ≤ (∑ L_h) B`**、值扰动 **`≤ (∑ L_h) B'`**、Logit `TV` 敏感性 **`≤ 2 B ∑ L_h TV(p_h, p'_h)`** 与逐头平移不变性；且额外证明拼接向量本身满足更紧的 **`‖concatHeads‖ ≤ √H · B`**，故整体线性投影满足 **`‖W_O_cat (concatHeads)‖ ≤ L_tot √H B`**！
+2. **`Pre-Norm` 因果残差堆叠与零未来泄漏（`A03 × A24`）**：把 `RMSNorm-ε`（`‖u_k‖ < 1`）接在每一层因果注意力前面，只要值映射在单位球内有界 `B_ℓ`，每层范数最多增加 `|α| B_ℓ`，`L` 层累积 **`≤ ‖h_0‖ + |α| ∑ B_ℓ`**；取 **`α = 1/L`** 时直接得到**与深度 `L` 无关**的 **`‖h_L‖ ≤ ‖h_0‖ + B_max`**，并且未来 Token 的任意篡改在整个 `L` 层堆叠中**精确归零泄漏**！
+3. **`RoPE` 共享等距与相对位置群因果不变性（`A05 × A24`）**：任意内积空间上的等距变换 `R` 保持 `⟪q_i, k_j⟫`、`causalSmax` 和 `causalAttnOut` 100% 不变；额外证明加法旋转群 `R_pos(a+b) = R_pos(a)∘R_pos(b)` 精确给出 **`⟪R_pos(p) q, R_pos(r) k⟫ = ⟪R_pos(p - r) q, k⟫`** 及任意全局位置平移不变性！
+
+### 成立前提（与被 Lean 逼出的隐藏假设）
+1. **`hL_nn : ∀ h, 0 ≤ L h`（及 `0 ≤ L_tot`）**：被 Lean 逼出的边界安全条件——当 `d_v = 0` 时，向量空间只有 `0`，不等式 `‖W_O h u‖ ≤ L h * ‖u‖` 对负数 `L h` 也空洞成立，必须显式要求非负算子界！
+2. **`hV_bound` 单位球形式**：要求 `∀ k, ‖u k‖ < 1 → ‖V_ℓ u j‖ ≤ B_ℓ`（对任意线性 `W_V`，只需取 `B_ℓ = ‖W_V‖_op` 即可自动满足，与 `A24` 的 `‖RMSNorm_ε(x)‖ < 1` 严丝合缝咬合）。
+3. **相对位置群律**：`rope_relative_pos_causal_invariance` 显式要求 `R_pos (a + b) = R_pos a ∘ R_pos b` 且 `R_pos 0 = id`。
+
+### 极简具体例子（`mha_prenorm_rope_a25_witness`）
+- **多头注意力（`H = 2, T = 2, d_v = d_o = 2, B = 5, L_h = 1/2`）**：两头输出界相加得 **`‖mhaOut‖ ≤ 5`**，拼接向量满足 **`‖concatHeads‖ ≤ 5√2`**；
+- **4 层 `Pre-Norm` 因果残差栈（`L = 4, α = 1/4, ε = 1/4, B_ℓ = 4`）**：`‖h_4(i)‖ ≤ ‖h_0(i)‖ + 4`，且把第 2 个未来 Token 从 `(1, 1)` 暴改到 `(999, 999)` 后，第 4 层输出在 Token `0` 和 `1` 上**逐比特完全一致**！
+- **2D `90°` 旋转（`rot90(x₀, x₁) = (-x₁, x₀)`）**：对 `q = [(1,2),(3,-1)], k = [(2,-1),(1,4)]` 旋转后，因果权重与注意力输出**精确相等**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A25MultiHeadPreNormAndRoPECausal.lean` **7 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `mha_convex_hull_value_and_tv_sensitivity`、`mha_concat_sqrt_hull`、`prenorm_causal_stack_growth_and_isolation`、`prenorm_causal_stack_invL_uniform_bound`、`rope_causal_attn_invariance`、`rope_relative_pos_causal_invariance`、`mha_prenorm_rope_a25_witness`。
+- **Kernel 公理核查**：全部 **7/7** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（显式补齐 `0 ≤ L h` 与单位球 `hV_bound` 前提，同时**加强**了原提案：补上 `√H` 拼接定理与完整 `ℤ`-相对位置群 `RoPE` 不变性。注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
