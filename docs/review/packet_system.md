@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `deab1a5`, committed `2026-12-27 08:44:08 +0000`)
-- **Generated**: `2026-12-27 08:48 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 184 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `184` Lean files (`114,353` lines), **`1228`** public `theorem` declarations, **`407`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=38 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ff704bb`, committed `2026-12-27 09:28:02 +0000`)
+- **Generated**: `2026-12-27 09:32 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 185 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `185` Lean files (`115,865` lines), **`1235`** public `theorem` declarations, **`407`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=39 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -146,7 +146,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`A-7`** | `A` | Generative Model & Continuous-Time Flow Architectures | 🟡 PROTOTYPE | `A36` — exact CFM Pythagorean unbiasedness & gradient identity, Benamou-Brenier straight-line uniqueness in any complete real inner product space `E`, 1-step Reflow double-deficit contraction, & `L¹` vs `L²` separation. Gap: score-matching / Fokker-Planck SDE equivalence, continuity equation PDE, & non-smooth crossing ODE construction. |
 | **`A-8`** | `A` | Equivariant, Geometric, Graph & Multimodal Architectures | 🟡 PROTOTYPE | `A38` — exact DeepSets `S_n`-equivariance iff (`W = a I + b 1 1ᵀ`, `n² → 2` parameters, all `n ≥ 2`), finite-group Reynolds averaging projection & composition closure, doubly-stochastic GNN exponential consensus & Dirichlet-energy oversmoothing, 1-WL `C₆` vs `K₃ ⊔ K₃` depth-`L` impossibility vs `tr(A³) = 0` vs `12`, & CLIP normal-cone modality-gap shift invariance. Gap: continuous `SE(3)`/`SO(3)` spherical harmonics, higher-order `k`-WL hierarchy, & nonlinear graph attention dynamics. |
 | **`A-9`** | `A` | Test-Time Compute, Looped / Universal Transformers & Adaptive Depth | ⬜ OPEN | Weight-tied looped transformers, Deep Equilibrium Models (DEQ) fixed-point implicit differentiation, Chain-of-Thought scratchpad expressivity amplification. |
-| **`O-6`** | `O` | SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics | ⬜ OPEN | SGD as state-dependent anisotropic diffusion, Kramers escape from sharp vs. flat minima, non-Gibbs invariant measures, linear scaling rule breakdown. |
+| **`O-6`** | `O` | SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics | 🟡 PROTOTYPE | `O39` — exact arbitrary-`n` non-commuting discrete-SGD Lyapunov solution `η Σ̃_{ij}/(λ_i+λ_j-η λ_i λ_j)`, uniqueness, PSD/SPD preservation, geometric convergence, basis-free spectral wrapper, `HasDerivAt` stationary Fokker-Planck PDE `iff`, skew Ao/Onsager probability current & detailed-balance `iff` (`H Σ = Σ H`), isotropic vs Fisher (`Σ = c H`) vs finite-step non-Gibbs equipartition breaking (`(2-η λ_i)/(2-η λ_j)`), and linear scaling rule `η(B)=κ B` breakdown (`B_crit = 2/(κ λ_max)`). Gap: Itô stochastic calculus, non-convex Kramers barrier escape, heavy-tailed/non-Gaussian invariant measures. |
 | **`O-7`** | `O` | Second-Order, Natural Gradient, K-FAC & Spectral Preconditioning | 🟡 PROTOTYPE | `O38` — exact Fisher-Rao pullback SPD & inverse `J⁻¹ Gθ⁻¹ J⁻ᵀ`, contravariant natural-gradient transform & pushforward reparametrization invariance, exact 1-step `G`-quadratic solve, Gauss-Newton vs. full-Hessian decomposition & PSD gap (`r = 0` exactness, non-convex saddle witness), & exact K-FAC Kronecker inverse `(A ⊗ₖ B)⁻¹ = A⁻¹ ⊗ₖ B⁻¹`. Gap: empirical `E[aaᵀ ⊗ ggᵀ] - E[aaᵀ] ⊗ E[ggᵀ]` Kronecker error, full `C²` `fderiv` pullback chain rule, finite-step curvature drift, & Shampoo/SOAP spectral alignment. |
 | **`O-8`** | `O` | RL, Post-Training & Preference Optimization Geometry | 🟡 PROTOTYPE | `O37` — exact finite-horizon & discounted Performance-Difference Lemma, exact symmetric-KL mirror policy ascent (`KL+KL = η ΔJ`), Donsker-Varadhan optimality, & exact Goodhart reward-hacking covariance/collapse dichotomy (`β = 40` vs `1/2` vs `0⁺`). Gap: off-policy importance-sampling variance blowup, multi-step PPO clipping trust-region bounds, & continuous-action policy gradient. |
 | **`O-9`** | `O` | Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization | ⬜ OPEN | Strict-saddle escape via isotropic perturbation, Local-SGD / DiLoCo communication-drift tradeoffs, asynchronous staleness stability boundaries. |
@@ -239,7 +239,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A37`** (4 thms): A37 (`A-6` | Level-2 Frontier): Permutation-Invariant Attention vs. Recurrent State-Tracking Separation
 - **`A38`** (6 thms): A38 (`A-8` | Level-2 Frontier: Equivariant, Geometric, Graph & Multimodal Architectures): — DeepSets `S_n` Equ…
 
-### Pillar 3 (`O`) — Optimizers & Large-Step Stability (38 modules)
+### Pillar 3 (`O`) — Optimizers & Large-Step Stability (39 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -278,6 +278,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O36`** (4 thms): O36 (`O35 × O25 × O29 × A35 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **173rd Lean file!**): — `Lay…
 - **`O37`** (5 thms): O37 (`O-8` | Level-2 Frontier: RL Policy-Gradient, Trust-Region Monotonic Improvement & Reward Hacking): — Exa…
 - **`O38`** (4 thms): O38 (`O-7` | Level-2 Frontier): Fisher-Rao Natural Gradient Invariance, Gauss-Newton vs. Hessian PSD Gap & K-F…
+- **`O39`** (7 thms): O39 (`O-6` | Level-2 Frontier: SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics): — Anisotropi…
 
 ### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (37 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -362,224 +363,222 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
 
-### `M38` — M38 (`M-8` | Level-2 Frontier: Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges): — Entropic Boltzmann-Gibbs Global Optimality, Fenchel-Rockafellar Strong Duality,
-*File*: `TheoryLab/NNSubRiemannian/M38MeanFieldEntropicAndMcKeanVlasov.lean` (768 lines | 5 theorems, 4 lemmas, 8 defs)
+### `O39` — O39 (`O-6` | Level-2 Frontier: SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics): — Anisotropic Discrete-SGD Stationary Covariance, Continuous OU Fokker-Planck PDE 
+*File*: `TheoryLab/NNSubRiemannian/O39AnisotropicSGDDiffusion.lean` (1512 lines | 7 theorems, 0 lemmas, 18 defs)
 
 ```lean
-theorem klDiv_nonneg_and_eq_zero_iff {Θ : Type*} [Fintype Θ] {μ ν : Θ → ℝ}
-    (hμ : IsProb μ) (hν_pos : ∀ θ, 0 < ν θ) (hν_sum : ∑ θ : Θ, ν θ = 1) :
-    0 ≤ klDiv μ ν ∧ (klDiv μ ν = 0 ↔ μ = ν)
+theorem discrete_sgd_lyapunov_exact_and_convergence {n : ℕ}
+    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (η : ℝ)
+    (hEig : IsOrthEigen H Q lam) (hSigmaM : IsSymmMat SigmaM) (hη : 0 < η)
+    (hpos : ∀ i, 0 < lam i) (hstab : ∀ i, η * lam i < 2) :
+    let Cinf := discreteCovFromBasis Q lam SigmaM η
+    IsSymmMat Cinf ∧
+    IsDiscreteLyapSol H SigmaM η Cinf ∧
+    (∀ C, IsDiscreteLyapSol H SigmaM η C → C = Cinf) ∧
+    (∀ i, (Qᵀ * Cinf * Q) i i = discModeCov η (lam i) ((Qᵀ * SigmaM * Q) i i)) ∧
+    (∀ C₀ t i j,
+      (Qᵀ * (discreteLyapSeq H SigmaM η C₀ t - Cinf) * Q) i j =
+        ((1 - η * lam i) * (1 - η * lam j)) ^ t * (Qᵀ * (C₀ - Cinf) * Q) i j) ∧
+    (∀ C₀ i j, Filter.Tendsto (fun t => discreteLyapSeq H SigmaM η C₀ t i j) atTop (nhds (Cinf i j))) ∧
+    (IsPSDMat SigmaM → IsPSDMat Cinf) ∧
+    (IsSPDMat SigmaM → IsSPDMat Cinf)
 
-theorem meanfield_entropic_gibbs_global_optimality {Θ : Type*} [Fintype Θ] [Nonempty Θ] {d : ℕ}
-    (φ : Θ → Fin d → ℝ) (μ₀ : Θ → ℝ) (hμ₀_pos : ∀ θ, 0 < μ₀ θ)
-    (y : Fin d → ℝ) (τ : ℝ) (hτ : 0 < τ) :
-    (∀ (μ : Θ → ℝ), (∀ θ, 0 ≤ μ θ) → ∑ θ : Θ, μ θ = 1 → ∀ lam : Fin d → ℝ,
-      freeEnergy φ μ₀ y τ μ - dualObj φ μ₀ y τ lam =
-        (1 / 2 : ℝ) * sqNorm ((mfPredict φ μ - y) - lam) +
-          τ * klDiv μ (gibbsDist φ μ₀ τ lam)) ∧
-    (∀ (μ : Θ → ℝ), IsProb μ → ∀ lam : Fin d → ℝ,
-      dualObj φ μ₀ y τ lam ≤ freeEnergy φ μ₀ y τ μ) ∧
-    (∀ (μStar : Θ → ℝ),
-      let rStar := mfPredict φ μStar - y
-      μStar = gibbsDist φ μ₀ τ rStar →
-      dualObj φ μ₀ y τ rStar = freeEnergy φ μ₀ y τ μStar ∧
-      (∀ μ : Θ → ℝ, IsProb μ →
-        freeEnergy φ μ₀ y τ μ - freeEnergy φ μ₀ y τ μStar =
-          (1 / 2 : ℝ) * sqNorm (mfPredict φ μ - mfPredict φ μStar) + τ * klDiv μ μStar ∧
-        freeEnergy φ μ₀ y τ μStar ≤ freeEnergy φ μ₀ y τ μ ∧
-        (freeEnergy φ μ₀ y τ μ = freeEnergy φ μ₀ y τ μStar ↔ μ = μStar)))
+theorem exists_unique_discrete_sgd_stationary_cov {n : ℕ}
+    (H SigmaM : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
+    (hH_spd : IsSPDMat H) (hH_upper : ∀ v : Fin n → ℝ, v ≠ 0 → η * dotProduct v (H *ᵥ v) < 2 * dotProduct v v)
+    (hSigmaM : IsPSDMat SigmaM) (hη : 0 < η) :
+    ∃! C : Matrix (Fin n) (Fin n) ℝ, IsDiscreteLyapSol H SigmaM η C ∧ IsPSDMat C
 
-theorem meanfield_birth_death_dissipation {Θ : Type*} [Fintype Θ] [Nonempty Θ] {d : ℕ}
-    (φ : Θ → Fin d → ℝ) (μ₀ : Θ → ℝ) (hμ₀_pos : ∀ θ, 0 < μ₀ θ)
-    (y : Fin d → ℝ) (τ : ℝ) (hτ : 0 < τ) :
-    (∀ (μ : ℝ → Θ → ℝ) (t : ℝ),
-      let g := fun θ => dotProduct (φ θ) (mfPredict φ (μ t) - y) + τ * Real.log (μ t θ / μ₀ θ)
-      let gbar := ∑ θ : Θ, μ t θ * g θ
-      (∀ θ, 0 < μ t θ) →
-      ∑ θ : Θ, μ t θ = 1 →
-      (∀ θ, HasDerivAt (fun s => μ s θ) (-(μ t θ * (g θ - gbar))) t) →
-      HasDerivAt (fun s => ∑ θ : Θ, μ s θ) 0 t ∧
-      HasDerivAt (fun s => freeEnergy φ μ₀ y τ (μ s))
-        (-∑ θ : Θ, μ t θ * (g θ - gbar) ^ 2) t ∧
-      -∑ θ : Θ, μ t θ * (g θ - gbar) ^ 2 ≤ 0) ∧
-    (∀ (μ : Θ → ℝ),
-      let g := fun θ => dotProduct (φ θ) (mfPredict φ μ - y) + τ * Real.log (μ θ / μ₀ θ)
-      let gbar := ∑ θ : Θ, μ θ * g θ
-      (∀ θ, 0 < μ θ) → ∑ θ : Θ, μ θ = 1 →
-      (∑ θ : Θ, μ θ * (g θ - gbar) ^ 2 = 0 ↔ μ = gibbsDist φ μ₀ τ (mfPredict φ μ - y)))
+theorem gaussian_fokker_planck_pde_identity {n : ℕ}
+    (H SigmaM P : Matrix (Fin n) (Fin n) ℝ) (η : ℝ) (hP : IsSymmMat P) (θ : Fin n → ℝ) :
+    let p := gaussianDensity P
+    let e := fun (k : Fin n) (s : ℝ) => θ + s • (Pi.single k (1 : ℝ) : Fin n → ℝ)
+    let d1 := fun (k : Fin n) (x : Fin n → ℝ) => -(P *ᵥ x) k * p x
+    (∀ k, HasDerivAt (fun s => p (e k s)) (d1 k θ) 0) ∧
+    (∀ i, HasDerivAt (fun s => (H *ᵥ e i s) i * p (e i s))
+      ((H i i - (H *ᵥ θ) i * (P *ᵥ θ) i) * p θ) 0) ∧
+    (∀ i j, HasDerivAt (fun s => d1 i (e j s))
+      ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ) 0) ∧
+    (∑ i : Fin n, (H i i - (H *ᵥ θ) i * (P *ᵥ θ) i) * p θ) +
+      (η / 2) * (∑ i : Fin n, ∑ j : Fin n, SigmaM i j * ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ)) =
+      fpResidual H SigmaM P η θ * p θ
 
-theorem mckean_vlasov_finite_particle_and_kantorovich {Θ : Type*} [Fintype Θ] {d m : ℕ}
-    (φ : Θ → Fin d → ℝ) :
-    (∀ (ω : Fin m → Θ) (π : Equiv.Perm (Fin m)), mfEmpirical φ (ω ∘ π) = mfEmpirical φ ω) ∧
-    (0 < m → ∀ p : Θ → ℝ, ∑ θ : Θ, p θ = 1 →
-      ∑ ω : Fin m → Θ, (∏ k : Fin m, p (ω k)) *
-        sqNorm (mfEmpirical φ ω - mfPredict φ p) =
-        (1 / (m : ℝ)) * ((∑ θ : Θ, p θ * sqNorm (φ θ)) - sqNorm (mfPredict φ p))) ∧
-    (∀ (μ ν : Θ → ℝ) (γ : Θ → Θ → ℝ) (dist : Θ → Θ → ℝ) (L : ℝ),
-      (∀ a b, 0 ≤ γ a b) →
-      (∀ a, ∑ b : Θ, γ a b = μ a) →
-      (∀ b, ∑ a : Θ, γ a b = ν b) →
-      ∀ k : Fin d, (∀ a b, |φ a k - φ b k| ≤ L * dist a b) →
-        |(mfPredict φ μ - mfPredict φ ν) k| ≤ L * ∑ a : Θ, ∑ b : Θ, γ a b * dist a b) ∧
-    (0 < m → ∀ (r : ℝ),
-      (m : ℝ) * (-(1 / (m : ℝ)) * r) = -r ∧
-      (m : ℝ) * (-(1 / Real.sqrt (m : ℝ)) * r) / (m : ℝ) = -(r / Real.sqrt (m : ℝ)))
+theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
+    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (η : ℝ)
+    (hEig : IsOrthEigen H Q lam) (hSigmaM : IsSymmMat SigmaM) (hη : 0 < η)
+    (hpos : ∀ i, 0 < lam i) :
+    let Cou := contCovFromBasis Q lam SigmaM η
+    IsSymmMat Cou ∧
+    IsContLyapSol H SigmaM η Cou ∧
+    (∀ C, IsContLyapSol H SigmaM η C → C = Cou) ∧
+    (∀ i j, Filter.Tendsto (fun step => step⁻¹ * discreteCovFromBasis Q lam SigmaM step i j)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (contCovFromBasis Q lam SigmaM 1 i j))) ∧
+    (∀ i j, 0 < η * lam i → η * lam i < 2 → η * lam j < 2 →
+      discPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) =
+        ((lam i + lam j) / (lam i + lam j - η * lam i * lam j)) *
+          contPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) ∧
+      (0 < (Qᵀ * SigmaM * Q) i j →
+        contPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) <
+          discPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j))) ∧
+    (∀ C P, IsSymmMat C → IsSymmMat P → P * C = 1 → C * P = 1 →
+      ((∀ θ, fpResidual H SigmaM P η θ = 0) ↔ IsContLyapSol H SigmaM η C) ∧
+      (IsContLyapSol H SigmaM η C →
+        (fpSkewCurrent H SigmaM C η)ᵀ = -fpSkewCurrent H SigmaM C η ∧
+        (∀ θ, dotProduct (P *ᵥ θ) (fpFlux H SigmaM P η θ) = 0) ∧
+        (fpSkewCurrent H SigmaM C η = 0 ↔ H * SigmaM = SigmaM * H)))
 
-theorem meanfield_entropic_m38_witness :
-    let φ : Fin 2 → Fin 1 → ℝ := fun θ _ => if θ = 0 then 1 else -1
-    let μ₀ : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-    let μStar : Fin 2 → ℝ := ![2 / 3, 1 / 3]
-    let y : Fin 1 → ℝ := ![1 / 2]
-    let τ : ℝ := 1 / (3 * Real.log 2)
-    let g := fun θ : Fin 2 => dotProduct (φ θ) (mfPredict φ μ₀ - y) + τ * Real.log (μ₀ θ / μ₀ θ)
-    let gbar := ∑ θ : Fin 2, μ₀ θ * g θ
-    (μStar = gibbsDist φ μ₀ τ (mfPredict φ μStar - y)) ∧
-    (dualObj φ μ₀ y τ (mfPredict φ μStar - y) = freeEnergy φ μ₀ y τ μStar) ∧
-    (freeEnergy φ μ₀ y τ μ₀ - freeEnergy φ μ₀ y τ μStar = 1 / 18 + τ * klDiv μ₀ μStar ∧
-     freeEnergy φ μ₀ y τ μStar < freeEnergy φ μ₀ y τ μ₀) ∧
-    (0 < ∑ θ : Fin 2, μ₀ θ * (g θ - gbar) ^ 2 ∧
-     0 < -(μ₀ 0 * (g 0 - gbar)) ∧ -(μ₀ 1 * (g 1 - gbar)) < 0) ∧
-    (∀ m : ℕ, 0 < m →
-      ∑ ω : Fin m → Fin 2, (∏ k : Fin m, μ₀ (ω k)) *
-        sqNorm (mfEmpirical φ ω - mfPredict φ μ₀) = 1 / (m : ℝ)) ∧
-    (100 * (-(1 / (100 : ℝ)) * 1) = (-1 : ℝ) ∧
-     100 * (-(1 / Real.sqrt 100) * 1) / 100 = (-1 / 10 : ℝ))
+theorem non_gibbs_effective_temperature_and_fisher_noise {n : ℕ}
+    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (η σSq c : ℝ)
+    (hEig : IsOrthEigen H Q lam) (hη : 0 < η) (hpos : ∀ i, 0 < lam i) :
+    (let Cgibbs := contCovFromBasis Q lam (σSq • 1) η
+     (∀ i, lam i * (Qᵀ * Cgibbs * Q) i i = η * σSq / 2) ∧
+     (∀ i j, i ≠ j → (Qᵀ * Cgibbs * Q) i j = 0) ∧
+     fpSkewCurrent H (σSq • 1) Cgibbs η = 0) ∧
+    (∀ i j,
+      lam i * (Qᵀ * contCovFromBasis Q lam SigmaM η * Q) i i =
+        lam j * (Qᵀ * contCovFromBasis Q lam SigmaM η * Q) j j ↔
+      (Qᵀ * SigmaM * Q) i i = (Qᵀ * SigmaM * Q) j j) ∧
+    (0 < σSq → ∀ i j, η * lam i < 2 → η * lam j < 2 →
+      (lam i * discModeCov η (lam i) σSq = lam j * discModeCov η (lam j) σSq ↔
+        lam i = lam j) ∧
+      (lam i < lam j →
+        lam i * discModeCov η (lam i) σSq < lam j * discModeCov η (lam j) σSq ∧
+        (lam j * discModeCov η (lam j) σSq) / (lam i * discModeCov η (lam i) σSq) =
+          (2 - η * lam i) / (2 - η * lam j))) ∧
+    (contCovFromBasis Q lam (c • H) η = (η * c / 2) • 1 ∧
+     (∀ i, lam i * (Qᵀ * contCovFromBasis Q lam (c • H) η * Q) i i = (η * c / 2) * lam i) ∧
+     (∀ i, η * lam i < 2 →
+       (Qᵀ * discreteCovFromBasis Q lam (c • H) η * Q) i i = η * c / (2 - η * lam i)))
+
+theorem linear_scaling_rule_and_finite_batch_breakdown {n : ℕ}
+    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (κ : ℝ)
+    (hEig : IsOrthEigen H Q lam) (hκ : 0 < κ) (hpos : ∀ i, 0 < lam i) :
+    (∀ B : ℝ, 0 < B →
+      contCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B) = contCovFromBasis Q lam SigmaM κ) ∧
+    (∀ B : ℝ, 0 < B → (∀ i, κ * B * lam i < 2) →
+      (∀ i, (Qᵀ * discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B) * Q) i i =
+        κ * (Qᵀ * SigmaM * Q) i i / (lam i * (2 - κ * B * lam i))) ∧
+      expectedExcessLoss H (discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B)) =
+        (1 / 2 : ℝ) * ∑ i : Fin n, κ * (Qᵀ * SigmaM * Q) i i / (2 - κ * B * lam i)) ∧
+    (∀ i B₁ B₂, 0 < B₁ → B₁ < B₂ → κ * B₂ * lam i < 2 → 0 < (Qᵀ * SigmaM * Q) i i →
+      discModeCov (κ * B₁) (lam i) (B₁⁻¹ * (Qᵀ * SigmaM * Q) i i) <
+        discModeCov (κ * B₂) (lam i) (B₂⁻¹ * (Qᵀ * SigmaM * Q) i i)) ∧
+    (∀ i, 0 < (Qᵀ * SigmaM * Q) i i →
+      Filter.Tendsto
+        (fun B : ℝ => discModeCov (κ * B) (lam i) (B⁻¹ * (Qᵀ * SigmaM * Q) i i))
+        (nhdsWithin (2 / (κ * lam i)) (Set.Iio (2 / (κ * lam i)))) atTop ∧
+      (∀ B : ℝ, 2 / (κ * lam i) ≤ B → 1 ≤ |1 - κ * B * lam i|))
+
+theorem anisotropic_sgd_diffusion_o39_witness :
+    let lam : Fin 2 → ℝ := ![1, 10]
+    let H1 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal lam
+    let SigmaM1 : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let Cou1 := contCovFromBasis 1 lam SigmaM1 (1 / 10)
+    let Cdisc1 := discreteCovFromBasis 1 lam SigmaM1 (1 / 10)
+    (Cou1 0 0 = 1 / 20 ∧ Cou1 1 1 = 1 / 200 ∧
+     lam 0 * Cou1 0 0 = 1 / 20 ∧ lam 1 * Cou1 1 1 = 1 / 20 ∧
+     fpSkewCurrent H1 SigmaM1 Cou1 (1 / 10) = 0 ∧
+     expectedExcessLoss H1 Cou1 = 1 / 20) ∧
+    (Cdisc1 0 0 = 1 / 19 ∧ Cdisc1 1 1 = 1 / 100 ∧
+     lam 0 * Cdisc1 0 0 = 1 / 19 ∧ lam 1 * Cdisc1 1 1 = 1 / 10 ∧
+     (lam 1 * Cdisc1 1 1) / (lam 0 * Cdisc1 0 0) = 19 / 10 ∧
+     expectedExcessLoss H1 Cdisc1 = 29 / 380 ∧
+     expectedExcessLoss H1 Cdisc1 / expectedExcessLoss H1 Cou1 = 29 / 19) ∧
+    (discModeCov ((1 / 100 : ℝ) * 1) 10 (1⁻¹ * 1) = 1 / 1900 ∧
+     discModeCov ((1 / 100 : ℝ) * 10) 10 (10⁻¹ * 1) = 1 / 1000 ∧
+     discModeCov ((1 / 100 : ℝ) * 10) 10 (10⁻¹ * 1) /
+       discModeCov ((1 / 100 : ℝ) * 1) 10 (1⁻¹ * 1) = 19 / 10 ∧
+     (2 : ℝ) / ((1 / 100 : ℝ) * 10) = 20) ∧
+    (let H2 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 2]
+     let SigmaM2 : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 2]]
+     let Cou2 : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1 / 3], ![1 / 3, 1 / 2]]
+     let P2 : Matrix (Fin 2) (Fin 2) ℝ := ![![9 / 7, -6 / 7], ![-6 / 7, 18 / 7]]
+     H2 * SigmaM2 ≠ SigmaM2 * H2 ∧
+     IsContLyapSol H2 SigmaM2 1 Cou2 ∧
+     P2 * Cou2 = 1 ∧ Cou2 * P2 = 1 ∧
+     (∀ θ : Fin 2 → ℝ, fpResidual H2 SigmaM2 P2 1 θ = 0) ∧
+     fpSkewCurrent H2 SigmaM2 Cou2 1 = ![![0, 1 / 6], ![-1 / 6, 0]] ∧
+     fpSkewCurrent H2 SigmaM2 Cou2 1 ≠ 0)
 
 ```
 
-### `D37` — D37 (`D-9` | Level-2 Frontier: Multi-Agent, Self-Play & Game-Theoretic Training Dynamics): — Bilinear Min-Max Games — Simultaneous-GDA Blowup, Continuous Hamiltonian Conservation, 
-*File*: `TheoryLab/NNSubRiemannian/D37BilinearMinMaxAndExtragradient.lean` (869 lines | 8 theorems, 11 lemmas, 8 defs)
+### `A38` — A38 (`A-8` | Level-2 Frontier: Equivariant, Geometric, Graph & Multimodal Architectures): — DeepSets `S_n` Equivariance Characterization, Reynolds Group Averaging, GNN Oversmoothin
+*File*: `TheoryLab/NNSubRiemannian/A38EquivariantGNNAndWL.lean` (512 lines | 6 theorems, 0 lemmas, 6 defs)
 
 ```lean
-theorem simGDA_energy_blowup {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (η : ℝ) :
-    (∀ z : (Fin m → ℝ) × (Fin n → ℝ),
-      totalEnergy (simStep A η z) =
-        totalEnergy z + η ^ 2 * (sqNorm (A *ᵥ z.2) + sqNorm (Aᵀ *ᵥ z.1))) ∧
-    (0 < η → ∀ z : (Fin m → ℝ) × (Fin n → ℝ), (A *ᵥ z.2 ≠ 0 ∨ Aᵀ *ᵥ z.1 ≠ 0) →
-      totalEnergy z < totalEnergy (simStep A η z)) ∧
-    (∀ σ : ℝ,
-      (∀ y, σ ^ 2 * sqNorm y ≤ sqNorm (A *ᵥ y)) →
-      (∀ x, σ ^ 2 * sqNorm x ≤ sqNorm (Aᵀ *ᵥ x)) →
-      ∀ (z₀ : (Fin m → ℝ) × (Fin n → ℝ)) (t : ℕ),
-        (1 + η ^ 2 * σ ^ 2) ^ t * totalEnergy z₀ ≤
-          totalEnergy ((simStep A η)^[t] z₀)) ∧
-    (0 < η → ∀ σ : ℝ, 0 < σ →
-      (∀ y, σ ^ 2 * sqNorm y ≤ sqNorm (A *ᵥ y)) →
-      (∀ x, σ ^ 2 * sqNorm x ≤ sqNorm (Aᵀ *ᵥ x)) →
-      ∀ z₀ : (Fin m → ℝ) × (Fin n → ℝ), 0 < totalEnergy z₀ →
-        Tendsto (fun t : ℕ => totalEnergy ((simStep A η)^[t] z₀)) atTop atTop)
+theorem deepSets_sn_equivariance_iff {n : ℕ} (hn : 2 ≤ n) (W : Matrix (Fin n) (Fin n) ℝ) :
+    (∀ (π : Equiv.Perm (Fin n)) (x : Fin n → ℝ), W *ᵥ (x ∘ π) = (W *ᵥ x) ∘ π) ↔
+      ∃ a b : ℝ, W = deepSetsMat a b
 
-theorem simGDA_orth_exact {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : IsOrthMatrix A)
-    (η : ℝ) (z₀ : (Fin n → ℝ) × (Fin n → ℝ)) (t : ℕ) :
-    totalEnergy ((simStep A η)^[t] z₀) = (1 + η ^ 2) ^ t * totalEnergy z₀
+theorem reynolds_projection_and_closure {G : Type*} [Group G] [Fintype G] {n : ℕ}
+    (ρ : G → Matrix (Fin n) (Fin n) ℝ)
+    (hρ_mul : ∀ g h, ρ (g * h) = ρ g * ρ h)
+    (hρ_one : ρ 1 = 1)
+    (W : Matrix (Fin n) (Fin n) ℝ) :
+    let Wbar : Matrix (Fin n) (Fin n) ℝ :=
+      (1 / (Fintype.card G : ℝ)) • ∑ g : G, ρ g⁻¹ * W * ρ g
+    (∀ h : G, Wbar * ρ h = ρ h * Wbar) ∧
+    ((∀ h : G, W * ρ h = ρ h * W) → Wbar = W) ∧
+    (∀ (f₁ f₂ : (Fin n → ℝ) → (Fin n → ℝ)) (r : (Fin n → ℝ) → ℝ),
+      (∀ g x, f₁ (ρ g *ᵥ x) = ρ g *ᵥ f₁ x) →
+      (∀ g x, f₂ (ρ g *ᵥ x) = ρ g *ᵥ f₂ x) →
+      (∀ g x, r (ρ g *ᵥ x) = r x) →
+      (∀ g x, f₂ (f₁ (ρ g *ᵥ x)) = ρ g *ᵥ f₂ (f₁ x)) ∧
+      (∀ g x, r (f₁ (ρ g *ᵥ x)) = r (f₁ x)))
 
-theorem continuousGDA_hamiltonian_and_nash {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
-    (∀ (x : ℝ → Fin m → ℝ) (y : ℝ → Fin n → ℝ),
-      (∀ t i, HasDerivAt (fun s => x s i) (-(A *ᵥ y t) i) t) →
-      (∀ t j, HasDerivAt (fun s => y s j) ((Aᵀ *ᵥ x t) j) t) →
-      (∀ t, HasDerivAt (fun s => (1 / 2 : ℝ) * (sqNorm (x s) + sqNorm (y s))) 0 t) ∧
-      (∀ t, totalEnergy (x t, y t) = totalEnergy (x 0, y 0)) ∧
-      (0 < totalEnergy (x 0, y 0) →
-        ¬ Tendsto (fun t : ℝ => totalEnergy (x t, y t)) atTop (nhds 0))) ∧
-    (∀ (xs : Fin m → ℝ) (ys : Fin n → ℝ),
-      ((∀ x y, bilinear A xs y ≤ bilinear A xs ys ∧ bilinear A xs ys ≤ bilinear A x ys) ↔
-        (A *ᵥ ys = 0 ∧ Aᵀ *ᵥ xs = 0)) ∧
-      (A *ᵥ ys = 0 ∧ Aᵀ *ᵥ xs = 0 → bilinear A xs ys = 0))
+theorem gnn_dirichlet_energy_oversmoothing {n : ℕ} (hn : 0 < n)
+    (w P : Matrix (Fin n) (Fin n) ℝ)
+    (hw_nn : ∀ i j, 0 ≤ w i j) (hw_sym : ∀ i j, w i j = w j i)
+    (dMax : ℝ) (hd : ∀ i, ∑ j : Fin n, w i j ≤ dMax)
+    (hP_row : P *ᵥ constVec 1 = constVec 1)
+    (hP_col : ∀ j, ∑ i : Fin n, P i j = 1)
+    (γ : ℝ) (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
+    (hgap : ∀ u : Fin n → ℝ, ∑ i : Fin n, u i = 0 →
+      sqNorm (P *ᵥ u) ≤ (1 - γ) ^ 2 * sqNorm u)
+    (α : ℝ) (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
+    (h0 : Fin n → ℝ) :
+    let step : (Fin n → ℝ) → (Fin n → ℝ) := fun h => (1 - α) • h + α • (P *ᵥ h)
+    let c : ℝ := (∑ i : Fin n, h0 i) / (n : ℝ)
+    (∀ ℓ : ℕ, ∑ i : Fin n, (step^[ℓ] h0) i = ∑ i : Fin n, h0 i) ∧
+    (∀ ℓ : ℕ, sqNorm (step^[ℓ] h0 - constVec c) ≤ (1 - α * γ) ^ (2 * ℓ) * sqNorm (h0 - constVec c)) ∧
+    (∀ ℓ : ℕ, dirichletEnergy w (step^[ℓ] h0) ≤
+      2 * dMax * (1 - α * γ) ^ (2 * ℓ) * sqNorm (h0 - constVec c)) ∧
+    (0 < α * γ → Tendsto (fun ℓ : ℕ => dirichletEnergy w (step^[ℓ] h0)) atTop (nhds 0))
 
-theorem altGDA_shadow_hamiltonian_conservation {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (η : ℝ) :
-    (∀ z : (Fin m → ℝ) × (Fin n → ℝ), altHam A η (altStep A η z) = altHam A η z) ∧
-    (∀ (z₀ : (Fin m → ℝ) × (Fin n → ℝ)) (t : ℕ),
-      altHam A η ((altStep A η)^[t] z₀) = altHam A η z₀) ∧
-    (0 ≤ η → ∀ L : ℝ, 0 ≤ L → η * L < 2 →
-      (∀ x y, |bilinear A x y| ≤ L * Real.sqrt (sqNorm x) * Real.sqrt (sqNorm y)) →
-      ∀ z : (Fin m → ℝ) × (Fin n → ℝ),
-        (1 - η * L / 2) * totalEnergy z ≤ altHam A η z ∧
-        altHam A η z ≤ (1 + η * L / 2) * totalEnergy z) ∧
-    (0 ≤ η → ∀ L : ℝ, 0 ≤ L → η * L < 2 →
-      (∀ x y, |bilinear A x y| ≤ L * Real.sqrt (sqNorm x) * Real.sqrt (sqNorm y)) →
-      ∀ (z₀ : (Fin m → ℝ) × (Fin n → ℝ)) (t : ℕ),
-        (2 - η * L) / (2 + η * L) * totalEnergy z₀ ≤ totalEnergy ((altStep A η)^[t] z₀) ∧
-        totalEnergy ((altStep A η)^[t] z₀) ≤ (2 + η * L) / (2 - η * L) * totalEnergy z₀)
+theorem wl1_c6_vs_two_triangles_impossibility {β : Type*} [AddCommMonoid β] :
+    (adjC6ᵀ = adjC6 ∧ adj2K3ᵀ = adj2K3) ∧
+    ((∀ i : Fin 6, adjC6 i i = 0) ∧ (∀ i : Fin 6, adj2K3 i i = 0)) ∧
+    ((∀ i : Fin 6, ∑ j : Fin 6, adjC6 i j = 2) ∧ (∀ i : Fin 6, ∑ j : Fin 6, adj2K3 i j = 2)) ∧
+    (∀ (upd : β → β → β) (c₀ : β),
+      let mp := fun (A : Matrix (Fin 6) (Fin 6) ℝ) (h : Fin 6 → β) (i : Fin 6) =>
+        upd (h i) (∑ j : Fin 6, if A i j = 1 then h j else 0)
+      ∀ L : ℕ, ∃ cL : β,
+        (∀ i : Fin 6, (mp adjC6)^[L] (fun _ => c₀) i = cL) ∧
+        (∀ i : Fin 6, (mp adj2K3)^[L] (fun _ => c₀) i = cL)) ∧
+    (Matrix.trace (adjC6 * adjC6 * adjC6) = 0 ∧ Matrix.trace (adj2K3 * adj2K3 * adj2K3) = 12)
 
-theorem extragradient_exact_energy_and_phase_transition {m n : ℕ}
-    (A : Matrix (Fin m) (Fin n) ℝ) (η : ℝ) :
-    (∀ z : (Fin m → ℝ) × (Fin n → ℝ),
-      totalEnergy (egStep A η z) =
-        totalEnergy z
-          - η ^ 2 * (sqNorm (Aᵀ *ᵥ z.1) + sqNorm (A *ᵥ z.2))
-          + η ^ 4 * (sqNorm (A *ᵥ (Aᵀ *ᵥ z.1)) + sqNorm (Aᵀ *ᵥ (A *ᵥ z.2)))) ∧
-    (∀ L : ℝ, 0 ≤ L →
-      (∀ v, sqNorm (A *ᵥ v) ≤ L ^ 2 * sqNorm v) →
-      (∀ u, sqNorm (Aᵀ *ᵥ u) ≤ L ^ 2 * sqNorm u) →
-      ∀ z : (Fin m → ℝ) × (Fin n → ℝ),
-        totalEnergy (egStep A η z) ≤
-          totalEnergy z - η ^ 2 * (1 - η ^ 2 * L ^ 2) *
-            (sqNorm (Aᵀ *ᵥ z.1) + sqNorm (A *ᵥ z.2))) ∧
-    (∀ L σ : ℝ, 0 < L → 0 ≤ σ → (0 < m ∨ 0 < n) → 0 < η → η < 1 / L →
-      (∀ v, sqNorm (A *ᵥ v) ≤ L ^ 2 * sqNorm v) →
-      (∀ u, sqNorm (Aᵀ *ᵥ u) ≤ L ^ 2 * sqNorm u) →
-      (∀ v, σ ^ 2 * sqNorm v ≤ sqNorm (A *ᵥ v)) →
-      (∀ u, σ ^ 2 * sqNorm u ≤ sqNorm (Aᵀ *ᵥ u)) →
-      let ρ := 1 - η ^ 2 * (1 - η ^ 2 * L ^ 2) * σ ^ 2
-      (∀ z : (Fin m → ℝ) × (Fin n → ℝ),
-        totalEnergy (egStep A η z) ≤ ρ * totalEnergy z ∧
-        ρ ≤ 1 - η ^ 2 * σ ^ 2 + η ^ 4 * L ^ 4) ∧
-      (∀ z₀ t, totalEnergy ((egStep A η)^[t] z₀) ≤ ρ ^ t * totalEnergy z₀) ∧
-      (0 < σ → ∀ z₀, Tendsto (fun t : ℕ => totalEnergy ((egStep A η)^[t] z₀)) atTop (nhds 0))) ∧
-    (∀ L : ℝ, 0 < L →
-      η ^ 2 * (1 - η ^ 2 * L ^ 2) ≤ 1 / (4 * L ^ 2) ∧
-      (η ^ 2 * (1 - η ^ 2 * L ^ 2) = 1 / (4 * L ^ 2) ↔ η ^ 2 = 1 / (2 * L ^ 2)))
+theorem clip_modality_gap_invariance {K d : ℕ} (u v : Fin K → Fin d → ℝ) (Δ : Fin d → ℝ)
+    (τ : ℝ) (horth : ∀ j : Fin K, dotProduct Δ (v j) = 0) :
+    let uShift := fun i => u i + Δ
+    let clipLoss := fun (a b : Fin K → Fin d → ℝ) =>
+      ∑ i : Fin K, -Real.log
+        (Real.exp (dotProduct (a i) (b i) / τ) /
+          ∑ j : Fin K, Real.exp (dotProduct (a i) (b j) / τ))
+    (∀ i j : Fin K, dotProduct (uShift i) (v j) = dotProduct (u i) (v j)) ∧
+    clipLoss uShift v = clipLoss u v
 
-theorem extragradient_orth_phase_transition {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
-    (hA : IsOrthMatrix A) (η : ℝ) (z₀ : (Fin n → ℝ) × (Fin n → ℝ)) :
-    (∀ t : ℕ, totalEnergy ((egStep A η)^[t] z₀) = (1 - η ^ 2 + η ^ 4) ^ t * totalEnergy z₀) ∧
-    (0 < η → η < 1 →
-      Tendsto (fun t : ℕ => totalEnergy ((egStep A η)^[t] z₀)) atTop (nhds 0)) ∧
-    ((egStep A 1)^[4] z₀ = z₀ ∧
-      ∀ t : ℕ, totalEnergy ((egStep A 1)^[t] z₀) = totalEnergy z₀) ∧
-    (1 < η → 0 < totalEnergy z₀ →
-      Tendsto (fun t : ℕ => totalEnergy ((egStep A η)^[t] z₀)) atTop atTop)
-
-theorem proximal_point_unconditional_contraction {m n : ℕ}
-    (A : Matrix (Fin m) (Fin n) ℝ) (η : ℝ)
-    (x x' : Fin m → ℝ) (y y' : Fin n → ℝ)
-    (hx : x' = x - η • (A *ᵥ y')) (hy : y' = y + η • (Aᵀ *ᵥ x')) :
-    totalEnergy (x', y') + η ^ 2 * (sqNorm (A *ᵥ y') + sqNorm (Aᵀ *ᵥ x')) = totalEnergy (x, y) ∧
-    (0 < η → (A *ᵥ y' ≠ 0 ∨ Aᵀ *ᵥ x' ≠ 0) → totalEnergy (x', y') < totalEnergy (x, y)) ∧
-    (∀ σ : ℝ,
-      (∀ v, σ ^ 2 * sqNorm v ≤ sqNorm (A *ᵥ v)) →
-      (∀ u, σ ^ 2 * sqNorm u ≤ sqNorm (Aᵀ *ᵥ u)) →
-      totalEnergy (x', y') ≤ (1 / (1 + η ^ 2 * σ ^ 2)) * totalEnergy (x, y))
-
-theorem minmax_five_way_d37_witness :
-    let I2 : Matrix (Fin 2) (Fin 2) ℝ := 1
-    let z0 : (Fin 2 → ℝ) × (Fin 2 → ℝ) := (![1, 0], ![0, 0])
-    let MP : Matrix (Fin 2) (Fin 2) ℝ := ![![1, -1], ![-1, 1]]
-    let pStar : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-    ((∀ t, totalEnergy ((simStep I2 (1 / 2))^[t] z0) = (5 / 4 : ℝ) ^ t) ∧
-     2 < totalEnergy ((simStep I2 (1 / 2))^[4] z0)) ∧
-    (∀ t : ℝ, totalEnergy (![Real.cos t, 0], ![Real.sin t, 0]) = 1) ∧
-    (altStep I2 (1 / 2) z0 = (![1, 0], ![1 / 2, 0]) ∧
-     totalEnergy (altStep I2 (1 / 2) z0) = 5 / 4 ∧
-     ∀ t : ℕ, (3 / 5 : ℝ) ≤ totalEnergy ((altStep I2 (1 / 2))^[t] z0) ∧
-              totalEnergy ((altStep I2 (1 / 2))^[t] z0) ≤ 5 / 3) ∧
-    ((∀ t, totalEnergy ((egStep I2 (1 / 2))^[t] z0) = (13 / 16 : ℝ) ^ t) ∧
-     totalEnergy ((egStep I2 (1 / 2))^[4] z0) < 1 / 2 ∧
-     (egStep I2 1)^[4] z0 = z0 ∧
-     (∀ t, totalEnergy ((egStep I2 2)^[t] z0) = (13 : ℝ) ^ t)) ∧
-    ((![4 / 5, 0] : Fin 2 → ℝ) = z0.1 - (1 / 2 : ℝ) • (I2 *ᵥ ![2 / 5, 0]) ∧
-     (![2 / 5, 0] : Fin 2 → ℝ) = z0.2 + (1 / 2 : ℝ) • (I2ᵀ *ᵥ ![4 / 5, 0]) ∧
-     totalEnergy ((![4 / 5, 0] : Fin 2 → ℝ), (![2 / 5, 0] : Fin 2 → ℝ)) = 4 / 5) ∧
-    (bilinear MP pStar pStar = 0 ∧
-     (∀ p : Fin 2 → ℝ, p 0 + p 1 = 1 → bilinear MP p pStar = 0) ∧
-     (∀ q : Fin 2 → ℝ, q 0 + q 1 = 1 → bilinear MP pStar q = 0) ∧
-     (∀ p : Fin 2 → ℝ, p 0 + p 1 = 1 → p ≠ pStar →
-       ∃ q : Fin 2 → ℝ, ((q 0 = 1 ∧ q 1 = 0) ∨ (q 0 = 0 ∧ q 1 = 1)) ∧
-         bilinear MP p q = |p 0 - p 1| ∧ 0 < bilinear MP p q) ∧
-     (∀ p : Fin 2 → ℝ, p 0 + p 1 = 1 →
-       (∀ q : Fin 2 → ℝ, q 0 + q 1 = 1 → bilinear MP p q ≤ 0) → p = pStar) ∧
-     totalEnergy (egStep MP (1 / 4) (![1, -1], ![0, 0])) = (13 / 16 : ℝ) * 2 ∧
-     totalEnergy (egStep MP (1 / 2) (![1, -1], ![0, 0])) = 2 ∧
-     totalEnergy (egStep MP 1 (![1, -1], ![0, 0])) = 13 * 2)
+theorem equivariant_gnn_wl_clip_a38_witness :
+    (∀ (π : Equiv.Perm (Fin 5)) (x : Fin 5 → ℝ),
+      deepSetsMat 2 3 *ᵥ (x ∘ π) = (deepSetsMat 2 3 *ᵥ x) ∘ π) ∧
+    (¬ ∀ (π : Equiv.Perm (Fin 5)) (x : Fin 5 → ℝ),
+      (fun i j : Fin 5 => if i = 0 ∧ j = 1 then (1 : ℝ) else 0) *ᵥ (x ∘ π) =
+        ((fun i j : Fin 5 => if i = 0 ∧ j = 1 then (1 : ℝ) else 0) *ᵥ x) ∘ π) ∧
+    (let wK3 : Matrix (Fin 3) (Fin 3) ℝ := fun i j => if i = j then 0 else 1
+     let PK3 : Matrix (Fin 3) (Fin 3) ℝ := fun _ _ => (1 / 3 : ℝ)
+     let step : (Fin 3 → ℝ) → (Fin 3 → ℝ) := fun h => (1 / 2 : ℝ) • h + (1 / 2 : ℝ) • (PK3 *ᵥ h)
+     ∀ ℓ : ℕ, dirichletEnergy wK3 (step^[ℓ] ![1, -1, 0]) ≤ 8 * (1 / 4 : ℝ) ^ ℓ) ∧
+    (let u : Fin 2 → Fin 3 → ℝ := ![![1, 0, 0], ![0, 1, 0]]
+     let Δ : Fin 3 → ℝ := ![0, 0, 10]
+     ∀ i j : Fin 2, dotProduct (u i + Δ) (u j) = dotProduct (u i) (u j))
 
 ```

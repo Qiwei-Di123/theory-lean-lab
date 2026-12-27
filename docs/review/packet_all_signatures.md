@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `deab1a5`, committed `2026-12-27 08:44:08 +0000`)
-- **Generated**: `2026-12-27 08:48 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 184 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `184` Lean files (`114,353` lines), **`1228`** public `theorem` declarations, **`407`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=38 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ff704bb`, committed `2026-12-27 09:28:02 +0000`)
+- **Generated**: `2026-12-27 09:32 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 185 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `185` Lean files (`115,865` lines), **`1235`** public `theorem` declarations, **`407`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=39 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
 
 ---
-## All 184 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 185 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -7734,7 +7734,7 @@ theorem equivariant_gnn_wl_clip_a38_witness :
 
 ```
 
-## === Pillar `O` (38 modules) ===
+## === Pillar `O` (39 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -10920,6 +10920,145 @@ theorem natural_grad_kfac_o38_witness :
      let B : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 10]
      let Binv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 1 / 10]
      (Ainv ⊗ₖ Binv) * (A ⊗ₖ B) = 1 ∧ (A ⊗ₖ B) * (Ainv ⊗ₖ Binv) = 1)
+
+```
+
+### `O39` — O39 (`O-6` | Level-2 Frontier: SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics): — Anisotropic Discrete-SGD Stationary Covariance, Continuous OU Fokker-Planck PDE 
+*File*: `TheoryLab/NNSubRiemannian/O39AnisotropicSGDDiffusion.lean` (1512 lines | 7 theorems, 0 lemmas, 18 defs)
+
+```lean
+theorem discrete_sgd_lyapunov_exact_and_convergence {n : ℕ}
+    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (η : ℝ)
+    (hEig : IsOrthEigen H Q lam) (hSigmaM : IsSymmMat SigmaM) (hη : 0 < η)
+    (hpos : ∀ i, 0 < lam i) (hstab : ∀ i, η * lam i < 2) :
+    let Cinf := discreteCovFromBasis Q lam SigmaM η
+    IsSymmMat Cinf ∧
+    IsDiscreteLyapSol H SigmaM η Cinf ∧
+    (∀ C, IsDiscreteLyapSol H SigmaM η C → C = Cinf) ∧
+    (∀ i, (Qᵀ * Cinf * Q) i i = discModeCov η (lam i) ((Qᵀ * SigmaM * Q) i i)) ∧
+    (∀ C₀ t i j,
+      (Qᵀ * (discreteLyapSeq H SigmaM η C₀ t - Cinf) * Q) i j =
+        ((1 - η * lam i) * (1 - η * lam j)) ^ t * (Qᵀ * (C₀ - Cinf) * Q) i j) ∧
+    (∀ C₀ i j, Filter.Tendsto (fun t => discreteLyapSeq H SigmaM η C₀ t i j) atTop (nhds (Cinf i j))) ∧
+    (IsPSDMat SigmaM → IsPSDMat Cinf) ∧
+    (IsSPDMat SigmaM → IsSPDMat Cinf)
+
+theorem exists_unique_discrete_sgd_stationary_cov {n : ℕ}
+    (H SigmaM : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
+    (hH_spd : IsSPDMat H) (hH_upper : ∀ v : Fin n → ℝ, v ≠ 0 → η * dotProduct v (H *ᵥ v) < 2 * dotProduct v v)
+    (hSigmaM : IsPSDMat SigmaM) (hη : 0 < η) :
+    ∃! C : Matrix (Fin n) (Fin n) ℝ, IsDiscreteLyapSol H SigmaM η C ∧ IsPSDMat C
+
+theorem gaussian_fokker_planck_pde_identity {n : ℕ}
+    (H SigmaM P : Matrix (Fin n) (Fin n) ℝ) (η : ℝ) (hP : IsSymmMat P) (θ : Fin n → ℝ) :
+    let p := gaussianDensity P
+    let e := fun (k : Fin n) (s : ℝ) => θ + s • (Pi.single k (1 : ℝ) : Fin n → ℝ)
+    let d1 := fun (k : Fin n) (x : Fin n → ℝ) => -(P *ᵥ x) k * p x
+    (∀ k, HasDerivAt (fun s => p (e k s)) (d1 k θ) 0) ∧
+    (∀ i, HasDerivAt (fun s => (H *ᵥ e i s) i * p (e i s))
+      ((H i i - (H *ᵥ θ) i * (P *ᵥ θ) i) * p θ) 0) ∧
+    (∀ i j, HasDerivAt (fun s => d1 i (e j s))
+      ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ) 0) ∧
+    (∑ i : Fin n, (H i i - (H *ᵥ θ) i * (P *ᵥ θ) i) * p θ) +
+      (η / 2) * (∑ i : Fin n, ∑ j : Fin n, SigmaM i j * ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ)) =
+      fpResidual H SigmaM P η θ * p θ
+
+theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
+    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (η : ℝ)
+    (hEig : IsOrthEigen H Q lam) (hSigmaM : IsSymmMat SigmaM) (hη : 0 < η)
+    (hpos : ∀ i, 0 < lam i) :
+    let Cou := contCovFromBasis Q lam SigmaM η
+    IsSymmMat Cou ∧
+    IsContLyapSol H SigmaM η Cou ∧
+    (∀ C, IsContLyapSol H SigmaM η C → C = Cou) ∧
+    (∀ i j, Filter.Tendsto (fun step => step⁻¹ * discreteCovFromBasis Q lam SigmaM step i j)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (contCovFromBasis Q lam SigmaM 1 i j))) ∧
+    (∀ i j, 0 < η * lam i → η * lam i < 2 → η * lam j < 2 →
+      discPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) =
+        ((lam i + lam j) / (lam i + lam j - η * lam i * lam j)) *
+          contPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) ∧
+      (0 < (Qᵀ * SigmaM * Q) i j →
+        contPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) <
+          discPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j))) ∧
+    (∀ C P, IsSymmMat C → IsSymmMat P → P * C = 1 → C * P = 1 →
+      ((∀ θ, fpResidual H SigmaM P η θ = 0) ↔ IsContLyapSol H SigmaM η C) ∧
+      (IsContLyapSol H SigmaM η C →
+        (fpSkewCurrent H SigmaM C η)ᵀ = -fpSkewCurrent H SigmaM C η ∧
+        (∀ θ, dotProduct (P *ᵥ θ) (fpFlux H SigmaM P η θ) = 0) ∧
+        (fpSkewCurrent H SigmaM C η = 0 ↔ H * SigmaM = SigmaM * H)))
+
+theorem non_gibbs_effective_temperature_and_fisher_noise {n : ℕ}
+    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (η σSq c : ℝ)
+    (hEig : IsOrthEigen H Q lam) (hη : 0 < η) (hpos : ∀ i, 0 < lam i) :
+    (let Cgibbs := contCovFromBasis Q lam (σSq • 1) η
+     (∀ i, lam i * (Qᵀ * Cgibbs * Q) i i = η * σSq / 2) ∧
+     (∀ i j, i ≠ j → (Qᵀ * Cgibbs * Q) i j = 0) ∧
+     fpSkewCurrent H (σSq • 1) Cgibbs η = 0) ∧
+    (∀ i j,
+      lam i * (Qᵀ * contCovFromBasis Q lam SigmaM η * Q) i i =
+        lam j * (Qᵀ * contCovFromBasis Q lam SigmaM η * Q) j j ↔
+      (Qᵀ * SigmaM * Q) i i = (Qᵀ * SigmaM * Q) j j) ∧
+    (0 < σSq → ∀ i j, η * lam i < 2 → η * lam j < 2 →
+      (lam i * discModeCov η (lam i) σSq = lam j * discModeCov η (lam j) σSq ↔
+        lam i = lam j) ∧
+      (lam i < lam j →
+        lam i * discModeCov η (lam i) σSq < lam j * discModeCov η (lam j) σSq ∧
+        (lam j * discModeCov η (lam j) σSq) / (lam i * discModeCov η (lam i) σSq) =
+          (2 - η * lam i) / (2 - η * lam j))) ∧
+    (contCovFromBasis Q lam (c • H) η = (η * c / 2) • 1 ∧
+     (∀ i, lam i * (Qᵀ * contCovFromBasis Q lam (c • H) η * Q) i i = (η * c / 2) * lam i) ∧
+     (∀ i, η * lam i < 2 →
+       (Qᵀ * discreteCovFromBasis Q lam (c • H) η * Q) i i = η * c / (2 - η * lam i)))
+
+theorem linear_scaling_rule_and_finite_batch_breakdown {n : ℕ}
+    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (κ : ℝ)
+    (hEig : IsOrthEigen H Q lam) (hκ : 0 < κ) (hpos : ∀ i, 0 < lam i) :
+    (∀ B : ℝ, 0 < B →
+      contCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B) = contCovFromBasis Q lam SigmaM κ) ∧
+    (∀ B : ℝ, 0 < B → (∀ i, κ * B * lam i < 2) →
+      (∀ i, (Qᵀ * discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B) * Q) i i =
+        κ * (Qᵀ * SigmaM * Q) i i / (lam i * (2 - κ * B * lam i))) ∧
+      expectedExcessLoss H (discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B)) =
+        (1 / 2 : ℝ) * ∑ i : Fin n, κ * (Qᵀ * SigmaM * Q) i i / (2 - κ * B * lam i)) ∧
+    (∀ i B₁ B₂, 0 < B₁ → B₁ < B₂ → κ * B₂ * lam i < 2 → 0 < (Qᵀ * SigmaM * Q) i i →
+      discModeCov (κ * B₁) (lam i) (B₁⁻¹ * (Qᵀ * SigmaM * Q) i i) <
+        discModeCov (κ * B₂) (lam i) (B₂⁻¹ * (Qᵀ * SigmaM * Q) i i)) ∧
+    (∀ i, 0 < (Qᵀ * SigmaM * Q) i i →
+      Filter.Tendsto
+        (fun B : ℝ => discModeCov (κ * B) (lam i) (B⁻¹ * (Qᵀ * SigmaM * Q) i i))
+        (nhdsWithin (2 / (κ * lam i)) (Set.Iio (2 / (κ * lam i)))) atTop ∧
+      (∀ B : ℝ, 2 / (κ * lam i) ≤ B → 1 ≤ |1 - κ * B * lam i|))
+
+theorem anisotropic_sgd_diffusion_o39_witness :
+    let lam : Fin 2 → ℝ := ![1, 10]
+    let H1 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal lam
+    let SigmaM1 : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let Cou1 := contCovFromBasis 1 lam SigmaM1 (1 / 10)
+    let Cdisc1 := discreteCovFromBasis 1 lam SigmaM1 (1 / 10)
+    (Cou1 0 0 = 1 / 20 ∧ Cou1 1 1 = 1 / 200 ∧
+     lam 0 * Cou1 0 0 = 1 / 20 ∧ lam 1 * Cou1 1 1 = 1 / 20 ∧
+     fpSkewCurrent H1 SigmaM1 Cou1 (1 / 10) = 0 ∧
+     expectedExcessLoss H1 Cou1 = 1 / 20) ∧
+    (Cdisc1 0 0 = 1 / 19 ∧ Cdisc1 1 1 = 1 / 100 ∧
+     lam 0 * Cdisc1 0 0 = 1 / 19 ∧ lam 1 * Cdisc1 1 1 = 1 / 10 ∧
+     (lam 1 * Cdisc1 1 1) / (lam 0 * Cdisc1 0 0) = 19 / 10 ∧
+     expectedExcessLoss H1 Cdisc1 = 29 / 380 ∧
+     expectedExcessLoss H1 Cdisc1 / expectedExcessLoss H1 Cou1 = 29 / 19) ∧
+    (discModeCov ((1 / 100 : ℝ) * 1) 10 (1⁻¹ * 1) = 1 / 1900 ∧
+     discModeCov ((1 / 100 : ℝ) * 10) 10 (10⁻¹ * 1) = 1 / 1000 ∧
+     discModeCov ((1 / 100 : ℝ) * 10) 10 (10⁻¹ * 1) /
+       discModeCov ((1 / 100 : ℝ) * 1) 10 (1⁻¹ * 1) = 19 / 10 ∧
+     (2 : ℝ) / ((1 / 100 : ℝ) * 10) = 20) ∧
+    (let H2 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 2]
+     let SigmaM2 : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 2]]
+     let Cou2 : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1 / 3], ![1 / 3, 1 / 2]]
+     let P2 : Matrix (Fin 2) (Fin 2) ℝ := ![![9 / 7, -6 / 7], ![-6 / 7, 18 / 7]]
+     H2 * SigmaM2 ≠ SigmaM2 * H2 ∧
+     IsContLyapSol H2 SigmaM2 1 Cou2 ∧
+     P2 * Cou2 = 1 ∧ Cou2 * P2 = 1 ∧
+     (∀ θ : Fin 2 → ℝ, fpResidual H2 SigmaM2 P2 1 θ = 0) ∧
+     fpSkewCurrent H2 SigmaM2 Cou2 1 = ![![0, 1 / 6], ![-1 / 6, 0]] ∧
+     fpSkewCurrent H2 SigmaM2 Cou2 1 ≠ 0)
 
 ```
 

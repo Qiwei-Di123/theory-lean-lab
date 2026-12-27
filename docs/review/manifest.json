@@ -1,23 +1,35 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "deab1a5",
-  "commit_date": "2026-12-27 08:44:08 +0000",
-  "generated_at": "2026-12-27 08:48 UTC",
+  "commit_sha": "ff704bb",
+  "commit_date": "2026-12-27 09:28:02 +0000",
+  "generated_at": "2026-12-27 09:32 UTC",
   "integrity_passed": true,
-  "total_lean_files": 184,
-  "total_lines": 114353,
-  "total_theorems": 1228,
+  "total_lean_files": 185,
+  "total_lines": 115865,
+  "total_theorems": 1235,
   "total_lemmas": 407,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 38,
-    "O": 38,
+    "O": 39,
     "D": 37,
     "M": 38
   },
   "recent_modules": [
+    {
+      "id": "O39",
+      "title": "O39 (`O-6` | Level-2 Frontier: SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics): — Anisotropic Discrete-SGD Stationary Covariance, Continuous OU Fokker-Planck PDE ",
+      "theorems": 7,
+      "file": "TheoryLab/NNSubRiemannian/O39AnisotropicSGDDiffusion.lean"
+    },
+    {
+      "id": "A38",
+      "title": "A38 (`A-8` | Level-2 Frontier: Equivariant, Geometric, Graph & Multimodal Architectures): — DeepSets `S_n` Equivariance Characterization, Reynolds Group Averaging, GNN Oversmoothin",
+      "theorems": 6,
+      "file": "TheoryLab/NNSubRiemannian/A38EquivariantGNNAndWL.lean"
+    },
     {
       "id": "M38",
       "title": "M38 (`M-8` | Level-2 Frontier: Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges): — Entropic Boltzmann-Gibbs Global Optimality, Fenchel-Rockafellar Strong Duality,",
@@ -65,32 +77,20 @@
       "title": "A36 (`A-7` | Level-2 Frontier: Generative Flow Matching & Rectified Flow Geometry): — Conditional Flow Matching Unbiasedness, Benamou-Brenier Straight-Line Optimality, — 1-Step Rec",
       "theorems": 5,
       "file": "TheoryLab/NNSubRiemannian/A36FlowMatchingAndRectifiedFlow.lean"
-    },
-    {
-      "id": "M36",
-      "title": "M36 (`M-6` | Level-2 Frontier: Random Matrix Theory & Spiked Spectral Phase Transition): — Rank-1 Spiked Perturbation Secular Law, Exact BBP-Type Outlier Threshold & Eigenvector Ov",
-      "theorems": 6,
-      "file": "TheoryLab/NNSubRiemannian/M36SpikedRMTAndBBP.lean"
-    },
-    {
-      "id": "D35",
-      "title": "D35 (`D34 × D24 × O36 × A35` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **174th Lean file!**): — Exponential-Rate `LayerNorm-ε → Muon` Shift Annihilation, `QuickGELU(β)`-`MLP` L",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/D35MuonLayerNormQuickGELUExp.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 67.9,
-      "est_tokens": 19348
+      "size_kb": 68.0,
+      "est_tokens": 19555
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 32.8,
-      "est_tokens": 8894
+      "size_kb": 37.5,
+      "est_tokens": 10228
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,8 +101,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 188.9,
-      "est_tokens": 51209
+      "size_kb": 197.2,
+      "est_tokens": 53508
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1006.7,
-      "est_tokens": 274743
+      "size_kb": 1015.0,
+      "est_tokens": 277042
     }
   }
 }

@@ -5508,3 +5508,34 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **6/6** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实标注文件头 `K_n` 精确等式注记与单向 CLIP 损失；**第 184 个 Lean 文件、首个 `A-8` Level-2 前沿模块！**）。
 ---
+
+## 2026-12-27 · O39 验真卡片：【Level-2 新前沿 `O-6` 首战 · SDE/Fokker-Planck 与连续-离散随机动力学 · **第 185 个 Lean 文件！**】各向异性离散 SGD 平稳协方差、OU Fokker-Planck PDE 与细致平衡、非 Gibbs 有效温度与线性缩放律崩溃
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**7 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52088130770` / `commit ff704bb`，`3314/3314` jobs [O39 单文件 `14s`]，`check_integrity.py` **185** 文件通过，全部 `1643` 条声明核验干净，`#print axioms` 全部 **7/7** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O39AnisotropicSGDDiffusion.lean`
+
+### 一句话白话
+**打响 Level-2 SDE / Fokker-Planck 与连续-离散随机动力学前沿（`O-6`）第一枪——对任意正定二次 Hessian `H` 与任意噪声协方差 `Σ`，把“有限步离散 SGD 平稳分布”与“连续时间 OU / Fokker-Planck 稳态”彻底算穿：**
+1. **任意非对易离散 Lyapunov 精确闭式解与几何收敛（`discrete_sgd_lyapunov_exact_and_convergence`、`exists_unique_discrete_sgd_stationary_cov`）**：只要满足稳定条件 `0 < λ_i` 且 `η λ_i < 2`，在 `H` 的正交特征基下稳态协方差精确等于 **`C̃_∞(i,j) = η Σ̃_{ij} / (λ_i + λ_j - η λ_i λ_j)`**（对角线 `η σ_i² / (λ_i (2 - η λ_i))`），在全体矩阵（不限于对称矩阵）中**唯一**，保持 PSD/SPD，且从任意初值 `C₀` 精确按 `((1 - η λ_i)(1 - η λ_j))ᵗ` 几何收敛；并用 Mathlib 谱定理给出了无特征基包装版。
+2. **真实 `HasDerivAt` 校验的 Fokker-Planck PDE 与细致平衡充要条件（`gaussian_fokker_planck_pde_identity`、`continuous_ou_fokker_planck_and_detailed_balance`）**：直接对高斯密度 `p(θ) = exp(-½ θᵀ P θ)` 求一、二阶偏导，证明其处处满足稳态 Fokker-Planck PDE **`∇·(H θ p) + (η/2) ∑ Σ_{ij} ∂_j ∂_i p = 0`** **当且仅当** **`H C + C H = η Σ`**；同时验证 **`η⁻¹ C_∞(η) → C_OU(1)`** 且离散比连续恒多出严格放大因子 **`(λ_i + λ_j)/(λ_i + λ_j - η λ_i λ_j) > 1`**。更进一步，Ao/Onsager 概率流矩阵 **`S = (η/2) Σ - H C`** 恒**反对称**（概率流沿等密度椭圆无耗散环流），且细致平衡 **`S = 0`** **当且仅当** **`H Σ = Σ H`**（Hessian 与噪声协方差对易）！
+3. **非 Gibbs 有效温度与 Fisher 噪声（`non_gibbs_effective_temperature_and_fisher_noise`）**：各向同性噪声 **`Σ = σ² I`** 才给出真正可逆 Gibbs 态（`λ_i C̃_OU(i,i) = η σ²/2` 均分，`S = 0`）；**有限步离散 SGD 哪怕在纯各向同性噪声下也会严格破坏能量均分**（`λ_i < λ_j` 时尖锐方向温度严格更高，精确倍数 **`(2 - η λ_i)/(2 - η λ_j) > 1`**！）；而 Hessian/Fisher 正比噪声 **`Σ = c H`** 在连续 OU 中给出各向同性协方差 **`(η c / 2) I`**（并非 Gibbs `H⁻¹`！），在离散下进一步放大为 **`η c / (2 - η λ_i)`**。
+4. **线性缩放律 `η(B) = κ B` 精确不变 vs 有限步崩溃（`linear_scaling_rule_and_finite_batch_breakdown`）**：连续 OU 对所有 `B > 0` **100% 与批大小无关**；但离散方差 **`κ Σ̃_{ii} / (λ_i (2 - κ B λ_i))`** 与期望超额损失 **`½ ∑ κ Σ̃_{ii} / (2 - κ B λ_i)`** 随 `B` **严格单调递增**，在 **`B → (2/(κ λ_i))⁻`** 时发散到 `+∞`，并在 `B ≥ B_crit` 时彻底失稳。
+
+### 成立前提（与被 Lean 精准纠偏的口头表述）
+- **纠偏原猜想的一处口头笔误（故评 `MINOR_DIFF`）**：原 `CONJECTURES.md` 随手写了“各向异性噪声 `Σ ≠ c H` 才破坏 Gibbs”；Lean 严格分清了三件事——**(1) `Σ = σ² I`（各向同性噪声）**才给出 Gibbs `C_OU ∝ H⁻¹` 与能量均分；**(2) `Σ = c H`（Fisher/Hessian 噪声）**给出的反而是各向同性参数协方差 `(η c / 2) I`（能量正比于 `λ_i`）；**(3) `H Σ ≠ Σ H`（非对易噪声）**才会破坏细致平衡、产生环流 `S ≠ 0`；此外离散有限步 `η > 0` 即使在 `Σ = σ² I` 下也必定破坏均分！
+- **诚实范围边界**：仅覆盖二次势 / 线性漂移 OU 过程，未形式化 Itô 随机积分、非凸势垒 Kramers 逃逸或重尾非高斯不变测度。
+
+### 极简具体例子（`anisotropic_sgd_diffusion_o39_witness`）
+- **平坦 vs 尖锐模式（`H = diag(1, 10)`, `Σ = I₂`, `η = 1/10`）**：
+  - 连续 Gibbs OU：`C_OU = diag(1/20, 1/200)`，双模温度均为 **`1/20`**，概率流 `S = 0`，超额损失 `1/20`；
+  - 离散 SGD：`C_∞ = diag(1/19, 1/100)`，温度 `T₁ = 1/19`、`T₂ = 1/10`，尖锐/平坦温度比精确等于 **`19/10`**，超额损失 **`29/380`**（是 Gibbs 的 **`29/19`** 倍！）；
+  - 线性缩放律（`κ = 1/100`）：`B = 1` 时 `C₂ = 1/1900`，`B = 10` 时 `C₂ = 1/1000`（放大 `19/10` 倍），临界崩溃批大小 **`B_crit = 20`**。
+- **非对易环流稳态（`H = diag(1, 2)`, `Σ = [[2, 1], [1, 2]]`, `η = 1`）**：`H Σ ≠ Σ H`，精确解 `C_OU = [[1, 1/3], [1/3, 1/2]]` 处处满足 Fokker-Planck PDE，但概率流矩阵 **`S = [[0, 1/6], [-1/6, 0]] ≠ 0`**（非平衡稳态持续环流！）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O39AnisotropicSGDDiffusion.lean` **7 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `discrete_sgd_lyapunov_exact_and_convergence`、`exists_unique_discrete_sgd_stationary_cov`、`gaussian_fokker_planck_pde_identity`、`continuous_ou_fokker_planck_and_detailed_balance`、`non_gibbs_effective_temperature_and_fisher_noise`、`linear_scaling_rule_and_finite_batch_breakdown`、`anisotropic_sgd_diffusion_o39_witness`。
+- **Kernel 公理核查**：CI 全库 `1643` 条声明及 `O39` 全部 **7/7** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（将原标量公式大幅加强为任意非对易矩阵 Lyapunov + 真实 Fokker-Planck PDE + Ao 环流细致平衡充要定理，并诚实纠偏 `Σ = σ² I` vs `Σ = c H` 表述；**第 185 个 Lean 文件、首个 `O-6` Level-2 前沿模块！**）。
+---
+

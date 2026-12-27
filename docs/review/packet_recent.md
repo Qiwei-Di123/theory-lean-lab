@@ -20,14 +20,238 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `deab1a5`, committed `2026-12-27 08:44:08 +0000`)
-- **Generated**: `2026-12-27 08:48 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 184 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `184` Lean files (`114,353` lines), **`1228`** public `theorem` declarations, **`407`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=38 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ff704bb`, committed `2026-12-27 09:28:02 +0000`)
+- **Generated**: `2026-12-27 09:32 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 185 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `185` Lean files (`115,865` lines), **`1235`** public `theorem` declarations, **`407`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=39 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O39` — O39 (`O-6` | Level-2 Frontier: SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics): — Anisotropic Discrete-SGD Stationary Covariance, Continuous OU Fokker-Planck PDE 
+*File*: `TheoryLab/NNSubRiemannian/O39AnisotropicSGDDiffusion.lean` (1512 lines | 7 theorems, 0 lemmas, 18 defs)
+
+**Definitions**: `IsSymmMat`, `IsPSDMat`, `IsSPDMat`, `discreteLyapStep`, `discreteLyapSeq`, `IsDiscreteLyapSol`, `IsContLyapSol`, `discModeCov`, `discPairCov`, `contPairCov`, `discreteCovFromBasis`, `contCovFromBasis`, `gaussianDensity`, `fpResidual`, `fpSkewCurrent`, `fpFlux`, `expectedExcessLoss`, `IsOrthEigen`
+
+```lean
+theorem discrete_sgd_lyapunov_exact_and_convergence {n : ℕ}
+    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (η : ℝ)
+    (hEig : IsOrthEigen H Q lam) (hSigmaM : IsSymmMat SigmaM) (hη : 0 < η)
+    (hpos : ∀ i, 0 < lam i) (hstab : ∀ i, η * lam i < 2) :
+    let Cinf := discreteCovFromBasis Q lam SigmaM η
+    IsSymmMat Cinf ∧
+    IsDiscreteLyapSol H SigmaM η Cinf ∧
+    (∀ C, IsDiscreteLyapSol H SigmaM η C → C = Cinf) ∧
+    (∀ i, (Qᵀ * Cinf * Q) i i = discModeCov η (lam i) ((Qᵀ * SigmaM * Q) i i)) ∧
+    (∀ C₀ t i j,
+      (Qᵀ * (discreteLyapSeq H SigmaM η C₀ t - Cinf) * Q) i j =
+        ((1 - η * lam i) * (1 - η * lam j)) ^ t * (Qᵀ * (C₀ - Cinf) * Q) i j) ∧
+    (∀ C₀ i j, Filter.Tendsto (fun t => discreteLyapSeq H SigmaM η C₀ t i j) atTop (nhds (Cinf i j))) ∧
+    (IsPSDMat SigmaM → IsPSDMat Cinf) ∧
+    (IsSPDMat SigmaM → IsSPDMat Cinf)
+
+theorem exists_unique_discrete_sgd_stationary_cov {n : ℕ}
+    (H SigmaM : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
+    (hH_spd : IsSPDMat H) (hH_upper : ∀ v : Fin n → ℝ, v ≠ 0 → η * dotProduct v (H *ᵥ v) < 2 * dotProduct v v)
+    (hSigmaM : IsPSDMat SigmaM) (hη : 0 < η) :
+    ∃! C : Matrix (Fin n) (Fin n) ℝ, IsDiscreteLyapSol H SigmaM η C ∧ IsPSDMat C
+
+theorem gaussian_fokker_planck_pde_identity {n : ℕ}
+    (H SigmaM P : Matrix (Fin n) (Fin n) ℝ) (η : ℝ) (hP : IsSymmMat P) (θ : Fin n → ℝ) :
+    let p := gaussianDensity P
+    let e := fun (k : Fin n) (s : ℝ) => θ + s • (Pi.single k (1 : ℝ) : Fin n → ℝ)
+    let d1 := fun (k : Fin n) (x : Fin n → ℝ) => -(P *ᵥ x) k * p x
+    (∀ k, HasDerivAt (fun s => p (e k s)) (d1 k θ) 0) ∧
+    (∀ i, HasDerivAt (fun s => (H *ᵥ e i s) i * p (e i s))
+      ((H i i - (H *ᵥ θ) i * (P *ᵥ θ) i) * p θ) 0) ∧
+    (∀ i j, HasDerivAt (fun s => d1 i (e j s))
+      ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ) 0) ∧
+    (∑ i : Fin n, (H i i - (H *ᵥ θ) i * (P *ᵥ θ) i) * p θ) +
+      (η / 2) * (∑ i : Fin n, ∑ j : Fin n, SigmaM i j * ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ)) =
+      fpResidual H SigmaM P η θ * p θ
+
+theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
+    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (η : ℝ)
+    (hEig : IsOrthEigen H Q lam) (hSigmaM : IsSymmMat SigmaM) (hη : 0 < η)
+    (hpos : ∀ i, 0 < lam i) :
+    let Cou := contCovFromBasis Q lam SigmaM η
+    IsSymmMat Cou ∧
+    IsContLyapSol H SigmaM η Cou ∧
+    (∀ C, IsContLyapSol H SigmaM η C → C = Cou) ∧
+    (∀ i j, Filter.Tendsto (fun step => step⁻¹ * discreteCovFromBasis Q lam SigmaM step i j)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (contCovFromBasis Q lam SigmaM 1 i j))) ∧
+    (∀ i j, 0 < η * lam i → η * lam i < 2 → η * lam j < 2 →
+      discPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) =
+        ((lam i + lam j) / (lam i + lam j - η * lam i * lam j)) *
+          contPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) ∧
+      (0 < (Qᵀ * SigmaM * Q) i j →
+        contPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) <
+          discPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j))) ∧
+    (∀ C P, IsSymmMat C → IsSymmMat P → P * C = 1 → C * P = 1 →
+      ((∀ θ, fpResidual H SigmaM P η θ = 0) ↔ IsContLyapSol H SigmaM η C) ∧
+      (IsContLyapSol H SigmaM η C →
+        (fpSkewCurrent H SigmaM C η)ᵀ = -fpSkewCurrent H SigmaM C η ∧
+        (∀ θ, dotProduct (P *ᵥ θ) (fpFlux H SigmaM P η θ) = 0) ∧
+        (fpSkewCurrent H SigmaM C η = 0 ↔ H * SigmaM = SigmaM * H)))
+
+theorem non_gibbs_effective_temperature_and_fisher_noise {n : ℕ}
+    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (η σSq c : ℝ)
+    (hEig : IsOrthEigen H Q lam) (hη : 0 < η) (hpos : ∀ i, 0 < lam i) :
+    (let Cgibbs := contCovFromBasis Q lam (σSq • 1) η
+     (∀ i, lam i * (Qᵀ * Cgibbs * Q) i i = η * σSq / 2) ∧
+     (∀ i j, i ≠ j → (Qᵀ * Cgibbs * Q) i j = 0) ∧
+     fpSkewCurrent H (σSq • 1) Cgibbs η = 0) ∧
+    (∀ i j,
+      lam i * (Qᵀ * contCovFromBasis Q lam SigmaM η * Q) i i =
+        lam j * (Qᵀ * contCovFromBasis Q lam SigmaM η * Q) j j ↔
+      (Qᵀ * SigmaM * Q) i i = (Qᵀ * SigmaM * Q) j j) ∧
+    (0 < σSq → ∀ i j, η * lam i < 2 → η * lam j < 2 →
+      (lam i * discModeCov η (lam i) σSq = lam j * discModeCov η (lam j) σSq ↔
+        lam i = lam j) ∧
+      (lam i < lam j →
+        lam i * discModeCov η (lam i) σSq < lam j * discModeCov η (lam j) σSq ∧
+        (lam j * discModeCov η (lam j) σSq) / (lam i * discModeCov η (lam i) σSq) =
+          (2 - η * lam i) / (2 - η * lam j))) ∧
+    (contCovFromBasis Q lam (c • H) η = (η * c / 2) • 1 ∧
+     (∀ i, lam i * (Qᵀ * contCovFromBasis Q lam (c • H) η * Q) i i = (η * c / 2) * lam i) ∧
+     (∀ i, η * lam i < 2 →
+       (Qᵀ * discreteCovFromBasis Q lam (c • H) η * Q) i i = η * c / (2 - η * lam i)))
+
+theorem linear_scaling_rule_and_finite_batch_breakdown {n : ℕ}
+    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (κ : ℝ)
+    (hEig : IsOrthEigen H Q lam) (hκ : 0 < κ) (hpos : ∀ i, 0 < lam i) :
+    (∀ B : ℝ, 0 < B →
+      contCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B) = contCovFromBasis Q lam SigmaM κ) ∧
+    (∀ B : ℝ, 0 < B → (∀ i, κ * B * lam i < 2) →
+      (∀ i, (Qᵀ * discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B) * Q) i i =
+        κ * (Qᵀ * SigmaM * Q) i i / (lam i * (2 - κ * B * lam i))) ∧
+      expectedExcessLoss H (discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B)) =
+        (1 / 2 : ℝ) * ∑ i : Fin n, κ * (Qᵀ * SigmaM * Q) i i / (2 - κ * B * lam i)) ∧
+    (∀ i B₁ B₂, 0 < B₁ → B₁ < B₂ → κ * B₂ * lam i < 2 → 0 < (Qᵀ * SigmaM * Q) i i →
+      discModeCov (κ * B₁) (lam i) (B₁⁻¹ * (Qᵀ * SigmaM * Q) i i) <
+        discModeCov (κ * B₂) (lam i) (B₂⁻¹ * (Qᵀ * SigmaM * Q) i i)) ∧
+    (∀ i, 0 < (Qᵀ * SigmaM * Q) i i →
+      Filter.Tendsto
+        (fun B : ℝ => discModeCov (κ * B) (lam i) (B⁻¹ * (Qᵀ * SigmaM * Q) i i))
+        (nhdsWithin (2 / (κ * lam i)) (Set.Iio (2 / (κ * lam i)))) atTop ∧
+      (∀ B : ℝ, 2 / (κ * lam i) ≤ B → 1 ≤ |1 - κ * B * lam i|))
+
+theorem anisotropic_sgd_diffusion_o39_witness :
+    let lam : Fin 2 → ℝ := ![1, 10]
+    let H1 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal lam
+    let SigmaM1 : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let Cou1 := contCovFromBasis 1 lam SigmaM1 (1 / 10)
+    let Cdisc1 := discreteCovFromBasis 1 lam SigmaM1 (1 / 10)
+    (Cou1 0 0 = 1 / 20 ∧ Cou1 1 1 = 1 / 200 ∧
+     lam 0 * Cou1 0 0 = 1 / 20 ∧ lam 1 * Cou1 1 1 = 1 / 20 ∧
+     fpSkewCurrent H1 SigmaM1 Cou1 (1 / 10) = 0 ∧
+     expectedExcessLoss H1 Cou1 = 1 / 20) ∧
+    (Cdisc1 0 0 = 1 / 19 ∧ Cdisc1 1 1 = 1 / 100 ∧
+     lam 0 * Cdisc1 0 0 = 1 / 19 ∧ lam 1 * Cdisc1 1 1 = 1 / 10 ∧
+     (lam 1 * Cdisc1 1 1) / (lam 0 * Cdisc1 0 0) = 19 / 10 ∧
+     expectedExcessLoss H1 Cdisc1 = 29 / 380 ∧
+     expectedExcessLoss H1 Cdisc1 / expectedExcessLoss H1 Cou1 = 29 / 19) ∧
+    (discModeCov ((1 / 100 : ℝ) * 1) 10 (1⁻¹ * 1) = 1 / 1900 ∧
+     discModeCov ((1 / 100 : ℝ) * 10) 10 (10⁻¹ * 1) = 1 / 1000 ∧
+     discModeCov ((1 / 100 : ℝ) * 10) 10 (10⁻¹ * 1) /
+       discModeCov ((1 / 100 : ℝ) * 1) 10 (1⁻¹ * 1) = 19 / 10 ∧
+     (2 : ℝ) / ((1 / 100 : ℝ) * 10) = 20) ∧
+    (let H2 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 2]
+     let SigmaM2 : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 2]]
+     let Cou2 : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1 / 3], ![1 / 3, 1 / 2]]
+     let P2 : Matrix (Fin 2) (Fin 2) ℝ := ![![9 / 7, -6 / 7], ![-6 / 7, 18 / 7]]
+     H2 * SigmaM2 ≠ SigmaM2 * H2 ∧
+     IsContLyapSol H2 SigmaM2 1 Cou2 ∧
+     P2 * Cou2 = 1 ∧ Cou2 * P2 = 1 ∧
+     (∀ θ : Fin 2 → ℝ, fpResidual H2 SigmaM2 P2 1 θ = 0) ∧
+     fpSkewCurrent H2 SigmaM2 Cou2 1 = ![![0, 1 / 6], ![-1 / 6, 0]] ∧
+     fpSkewCurrent H2 SigmaM2 Cou2 1 ≠ 0)
+
+```
+
+### `A38` — A38 (`A-8` | Level-2 Frontier: Equivariant, Geometric, Graph & Multimodal Architectures): — DeepSets `S_n` Equivariance Characterization, Reynolds Group Averaging, GNN Oversmoothin
+*File*: `TheoryLab/NNSubRiemannian/A38EquivariantGNNAndWL.lean` (512 lines | 6 theorems, 0 lemmas, 6 defs)
+
+**Definitions**: `sqNorm`, `constVec`, `dirichletEnergy`, `deepSetsMat`, `adjC6`, `adj2K3`
+
+```lean
+theorem deepSets_sn_equivariance_iff {n : ℕ} (hn : 2 ≤ n) (W : Matrix (Fin n) (Fin n) ℝ) :
+    (∀ (π : Equiv.Perm (Fin n)) (x : Fin n → ℝ), W *ᵥ (x ∘ π) = (W *ᵥ x) ∘ π) ↔
+      ∃ a b : ℝ, W = deepSetsMat a b
+
+theorem reynolds_projection_and_closure {G : Type*} [Group G] [Fintype G] {n : ℕ}
+    (ρ : G → Matrix (Fin n) (Fin n) ℝ)
+    (hρ_mul : ∀ g h, ρ (g * h) = ρ g * ρ h)
+    (hρ_one : ρ 1 = 1)
+    (W : Matrix (Fin n) (Fin n) ℝ) :
+    let Wbar : Matrix (Fin n) (Fin n) ℝ :=
+      (1 / (Fintype.card G : ℝ)) • ∑ g : G, ρ g⁻¹ * W * ρ g
+    (∀ h : G, Wbar * ρ h = ρ h * Wbar) ∧
+    ((∀ h : G, W * ρ h = ρ h * W) → Wbar = W) ∧
+    (∀ (f₁ f₂ : (Fin n → ℝ) → (Fin n → ℝ)) (r : (Fin n → ℝ) → ℝ),
+      (∀ g x, f₁ (ρ g *ᵥ x) = ρ g *ᵥ f₁ x) →
+      (∀ g x, f₂ (ρ g *ᵥ x) = ρ g *ᵥ f₂ x) →
+      (∀ g x, r (ρ g *ᵥ x) = r x) →
+      (∀ g x, f₂ (f₁ (ρ g *ᵥ x)) = ρ g *ᵥ f₂ (f₁ x)) ∧
+      (∀ g x, r (f₁ (ρ g *ᵥ x)) = r (f₁ x)))
+
+theorem gnn_dirichlet_energy_oversmoothing {n : ℕ} (hn : 0 < n)
+    (w P : Matrix (Fin n) (Fin n) ℝ)
+    (hw_nn : ∀ i j, 0 ≤ w i j) (hw_sym : ∀ i j, w i j = w j i)
+    (dMax : ℝ) (hd : ∀ i, ∑ j : Fin n, w i j ≤ dMax)
+    (hP_row : P *ᵥ constVec 1 = constVec 1)
+    (hP_col : ∀ j, ∑ i : Fin n, P i j = 1)
+    (γ : ℝ) (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
+    (hgap : ∀ u : Fin n → ℝ, ∑ i : Fin n, u i = 0 →
+      sqNorm (P *ᵥ u) ≤ (1 - γ) ^ 2 * sqNorm u)
+    (α : ℝ) (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
+    (h0 : Fin n → ℝ) :
+    let step : (Fin n → ℝ) → (Fin n → ℝ) := fun h => (1 - α) • h + α • (P *ᵥ h)
+    let c : ℝ := (∑ i : Fin n, h0 i) / (n : ℝ)
+    (∀ ℓ : ℕ, ∑ i : Fin n, (step^[ℓ] h0) i = ∑ i : Fin n, h0 i) ∧
+    (∀ ℓ : ℕ, sqNorm (step^[ℓ] h0 - constVec c) ≤ (1 - α * γ) ^ (2 * ℓ) * sqNorm (h0 - constVec c)) ∧
+    (∀ ℓ : ℕ, dirichletEnergy w (step^[ℓ] h0) ≤
+      2 * dMax * (1 - α * γ) ^ (2 * ℓ) * sqNorm (h0 - constVec c)) ∧
+    (0 < α * γ → Tendsto (fun ℓ : ℕ => dirichletEnergy w (step^[ℓ] h0)) atTop (nhds 0))
+
+theorem wl1_c6_vs_two_triangles_impossibility {β : Type*} [AddCommMonoid β] :
+    (adjC6ᵀ = adjC6 ∧ adj2K3ᵀ = adj2K3) ∧
+    ((∀ i : Fin 6, adjC6 i i = 0) ∧ (∀ i : Fin 6, adj2K3 i i = 0)) ∧
+    ((∀ i : Fin 6, ∑ j : Fin 6, adjC6 i j = 2) ∧ (∀ i : Fin 6, ∑ j : Fin 6, adj2K3 i j = 2)) ∧
+    (∀ (upd : β → β → β) (c₀ : β),
+      let mp := fun (A : Matrix (Fin 6) (Fin 6) ℝ) (h : Fin 6 → β) (i : Fin 6) =>
+        upd (h i) (∑ j : Fin 6, if A i j = 1 then h j else 0)
+      ∀ L : ℕ, ∃ cL : β,
+        (∀ i : Fin 6, (mp adjC6)^[L] (fun _ => c₀) i = cL) ∧
+        (∀ i : Fin 6, (mp adj2K3)^[L] (fun _ => c₀) i = cL)) ∧
+    (Matrix.trace (adjC6 * adjC6 * adjC6) = 0 ∧ Matrix.trace (adj2K3 * adj2K3 * adj2K3) = 12)
+
+theorem clip_modality_gap_invariance {K d : ℕ} (u v : Fin K → Fin d → ℝ) (Δ : Fin d → ℝ)
+    (τ : ℝ) (horth : ∀ j : Fin K, dotProduct Δ (v j) = 0) :
+    let uShift := fun i => u i + Δ
+    let clipLoss := fun (a b : Fin K → Fin d → ℝ) =>
+      ∑ i : Fin K, -Real.log
+        (Real.exp (dotProduct (a i) (b i) / τ) /
+          ∑ j : Fin K, Real.exp (dotProduct (a i) (b j) / τ))
+    (∀ i j : Fin K, dotProduct (uShift i) (v j) = dotProduct (u i) (v j)) ∧
+    clipLoss uShift v = clipLoss u v
+
+theorem equivariant_gnn_wl_clip_a38_witness :
+    (∀ (π : Equiv.Perm (Fin 5)) (x : Fin 5 → ℝ),
+      deepSetsMat 2 3 *ᵥ (x ∘ π) = (deepSetsMat 2 3 *ᵥ x) ∘ π) ∧
+    (¬ ∀ (π : Equiv.Perm (Fin 5)) (x : Fin 5 → ℝ),
+      (fun i j : Fin 5 => if i = 0 ∧ j = 1 then (1 : ℝ) else 0) *ᵥ (x ∘ π) =
+        ((fun i j : Fin 5 => if i = 0 ∧ j = 1 then (1 : ℝ) else 0) *ᵥ x) ∘ π) ∧
+    (let wK3 : Matrix (Fin 3) (Fin 3) ℝ := fun i j => if i = j then 0 else 1
+     let PK3 : Matrix (Fin 3) (Fin 3) ℝ := fun _ _ => (1 / 3 : ℝ)
+     let step : (Fin 3 → ℝ) → (Fin 3 → ℝ) := fun h => (1 / 2 : ℝ) • h + (1 / 2 : ℝ) • (PK3 *ᵥ h)
+     ∀ ℓ : ℕ, dirichletEnergy wK3 (step^[ℓ] ![1, -1, 0]) ≤ 8 * (1 / 4 : ℝ) ^ ℓ) ∧
+    (let u : Fin 2 → Fin 3 → ℝ := ![![1, 0, 0], ![0, 1, 0]]
+     let Δ : Fin 3 → ℝ := ![0, 0, 10]
+     ∀ i j : Fin 2, dotProduct (u i + Δ) (u j) = dotProduct (u i) (u j))
+
+```
 
 ### `M38` — M38 (`M-8` | Level-2 Frontier: Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges): — Entropic Boltzmann-Gibbs Global Optimality, Fenchel-Rockafellar Strong Duality,
 *File*: `TheoryLab/NNSubRiemannian/M38MeanFieldEntropicAndMcKeanVlasov.lean` (768 lines | 5 theorems, 4 lemmas, 8 defs)
@@ -393,153 +617,5 @@ theorem attention_vs_rnn_a37_witness :
        read (pool ![s01, s12]) = read (pool ![s12, s01])) ∧
      s3Run [s01, s12] 0 1 = 1 ∧
      s3Run [s12, s01] 0 1 = 0)
-
-```
-
-### `M37` — M37 (`M-7` | Level-2 Frontier: Information Theory, Bottleneck & Rate-Distortion): — Gaussian Rate-Distortion Reverse Water-Filling, Shannon Data-Processing Chain Rule — & Exact Inf
-*File*: `TheoryLab/NNSubRiemannian/M37RateDistortionAndIB.lean` (611 lines | 4 theorems, 0 lemmas, 7 defs)
-
-**Definitions**: `gaussRate`, `waterFill`, `mutualInfo`, `condMutualInfo`, `ibRate`, `ibRel`, `ibLag`
-
-```lean
-theorem gaussian_rate_distortion_reverse_waterfilling {n : ℕ}
-    (v : Fin n → ℝ) (hv : ∀ i, 0 < v i) {θ : ℝ} (hθ : 0 < θ) :
-    let dStar := waterFill v θ
-    let D := ∑ i : Fin n, dStar i
-    (∀ i, 0 < dStar i ∧ dStar i ≤ v i) ∧
-    (∀ i, (1 / 2) * Real.log (v i / dStar i) = 0 ↔ v i ≤ θ) ∧
-    (∀ i, 0 < (1 / 2) * Real.log (v i / dStar i) ↔ θ < v i) ∧
-    (∀ d : Fin n → ℝ, (∀ i, 0 < d i ∧ d i ≤ v i) → (∑ i : Fin n, d i) ≤ D →
-      (D - ∑ i : Fin n, d i) / (2 * θ) ≤ gaussRate v d - gaussRate v dStar ∧
-      gaussRate v dStar ≤ gaussRate v d ∧
-      (gaussRate v d = gaussRate v dStar ↔ ∀ i, d i = dStar i))
-
-theorem shannon_data_processing_inequality {X Y Z : Type*} [Fintype X] [Fintype Y] [Fintype Z]
-    (pXY : X → Y → ℝ) (K : Y → Z → ℝ)
-    (hpXY : ∀ x y, 0 ≤ pXY x y) (hK : ∀ y z, 0 ≤ K y z)
-    (hK_sum : ∀ y, ∑ z : Z, K y z = 1) :
-    let pXYZ : X → Y → Z → ℝ := fun x y z => pXY x y * K y z
-    let pXZ : X → Z → ℝ := fun x z => ∑ y : Y, pXYZ x y z
-    let pYZ : Y → Z → ℝ := fun y z => ∑ x : X, pXYZ x y z
-    let pZ : Z → ℝ := fun z => ∑ x : X, ∑ y : Y, pXYZ x y z
-    mutualInfo pXY - mutualInfo pXZ = condMutualInfo pXYZ ∧
-    0 ≤ condMutualInfo pXYZ ∧
-    mutualInfo pXZ ≤ mutualInfo pXY ∧
-    (mutualInfo pXZ = mutualInfo pXY ↔
-      ∀ x y z, 0 < pXYZ x y z → pXYZ x y z * pZ z = pXZ x z * pYZ y z)
-
-theorem gaussian_information_bottleneck_phase_transition {ρ2 : ℝ}
-    (hρ0 : 0 < ρ2) (hρ1 : ρ2 < 1) :
-    (∀ β α : ℝ, 0 < β → 0 ≤ α →
-      HasDerivAt (ibLag ρ2 β)
-        ((1 / (2 * (1 + α))) * (ρ2 / (1 + (1 - ρ2) * α) - β⁻¹)) α) ∧
-    (∀ β : ℝ, 0 < β → β ≤ ρ2⁻¹ →
-      ∀ α : ℝ, 0 < α → ibLag ρ2 β α < ibLag ρ2 β 0) ∧
-    (∀ β : ℝ, ρ2⁻¹ < β →
-      let αStar := (β * ρ2 - 1) / (1 - ρ2)
-      0 < αStar ∧
-      (∀ α : ℝ, 0 ≤ α → α ≠ αStar → ibLag ρ2 β α < ibLag ρ2 β αStar) ∧
-      ibRel ρ2 αStar = (1 / 2) * Real.log ((1 - β⁻¹) / (1 - ρ2)) ∧
-      0 < ibRel ρ2 αStar) ∧
-    Tendsto (fun β : ℝ => ibRel ρ2 ((β * ρ2 - 1) / (1 - ρ2)))
-      (nhdsWithin ρ2⁻¹ (Set.Ioi ρ2⁻¹)) (nhds 0) ∧
-    Tendsto (fun β : ℝ => ibRel ρ2 ((β * ρ2 - 1) / (1 - ρ2)))
-      atTop (nhds ((1 / 2) * Real.log (1 / (1 - ρ2))))
-
-theorem info_bottleneck_waterfilling_m37_witness :
-    let v : Fin 3 → ℝ := ![4, 1, 1 / 4]
-    let dAlt : Fin 3 → ℝ := ![5 / 4, 3 / 4, 1 / 4]
-    waterFill v 1 = ![1, 1, 1 / 4] ∧
-    (∑ i : Fin 3, waterFill v 1 i) = 9 / 4 ∧
-    gaussRate v (waterFill v 1) = Real.log 2 ∧
-    gaussRate v (waterFill v 1) < gaussRate v dAlt ∧
-    (∀ α : ℝ, 0 < α → ibLag (1 / 2) 2 α < ibLag (1 / 2) 2 0) ∧
-    (∀ α : ℝ, 0 ≤ α → α ≠ 2 → ibLag (1 / 2) 4 α < ibLag (1 / 2) 4 2) ∧
-    ibRate 2 = (1 / 2) * Real.log 3 ∧
-    ibRel (1 / 2) 2 = (1 / 2) * Real.log (3 / 2)
-
-```
-
-### `D36` — D36 (`D-8` | Level-2 Frontier: Self-Supervised / Contrastive Learning & BYOL Anti-Collapse): — Hyperspherical InfoNCE Alignment-Uniformity, Simplex ETF Optimality, Dimensional-Coll
-*File*: `TheoryLab/NNSubRiemannian/D36ContrastiveETFAndBYOL.lean` (718 lines | 5 theorems, 4 lemmas, 4 defs)
-
-**Definitions**: `infoNCE`, `uniformity`, `frobSq`, `frobInner`
-
-```lean
-theorem infonce_alignment_uniformity_and_simplex_etf {K : ℕ} (hK : 2 ≤ K) {τ : ℝ} (hτ : 0 < τ) :
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (u v : Fin K → E),
-      (∀ i, ‖u i‖ = 1) → (∀ i, ‖v i‖ = 1) →
-      infoNCE u v τ =
-        (1 / (2 * (K : ℝ) * τ)) * (∑ i : Fin K, ‖u i - v i‖ ^ 2) - 1 / τ +
-        (1 / (K : ℝ)) * ∑ i : Fin K, Real.log (∑ j : Fin K, Real.exp (⟪u j, v i⟫ / τ))) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-      (u : Fin K → E), (∀ i, ‖u i‖ = 1) →
-      let lb := (K : ℝ) * ((K : ℝ) - 1) * Real.exp (-(1 / (((K : ℝ) - 1) * τ)))
-      lb ≤ uniformity u τ ∧
-      (uniformity u τ = lb ↔ ∀ i j : Fin K, i ≠ j → ⟪u i, u j⟫ = -(1 / ((K : ℝ) - 1))) ∧
-      ((∀ i j : Fin K, i ≠ j → ⟪u i, u j⟫ = -(1 / ((K : ℝ) - 1))) →
-        (∑ i : Fin K, u i = 0) ∧
-        LinearIndependent ℝ (fun i : Fin (K - 1) => u ⟨i.val, by omega⟩)) ∧
-      (Module.finrank ℝ E < K - 1 → lb < uniformity u τ)) ∧
-    (∃ u : Fin K → EuclideanSpace ℝ (Fin K),
-      (∀ i, ‖u i‖ = 1) ∧
-      (∀ i j : Fin K, i ≠ j → ⟪u i, u j⟫ = -(1 / ((K : ℝ) - 1))) ∧
-      uniformity u τ = (K : ℝ) * ((K : ℝ) - 1) * Real.exp (-(1 / (((K : ℝ) - 1) * τ))))
-
-theorem symmetric_no_stopgrad_collapse {m d : ℕ}
-    (W₁ W₂ : ℝ → Matrix (Fin m) (Fin d) ℝ) (SigmaM : Matrix (Fin d) (Fin d) ℝ)
-    {σMin lam : ℝ}
-    (hpsd : ∀ x : Fin d → ℝ, σMin * (∑ j : Fin d, x j ^ 2) ≤ ∑ j : Fin d, ∑ k : Fin d, x j * SigmaM j k * x k)
-    (hW₁ : ∀ t i j, HasDerivAt (fun s => W₁ s i j) (-((W₁ t - W₂ t) * SigmaM) i j - lam * W₁ t i j) t)
-    (hW₂ : ∀ t i j, HasDerivAt (fun s => W₂ s i j) (((W₁ t - W₂ t) * SigmaM) i j - lam * W₂ t i j) t) :
-    (∀ t ≥ 0, frobSq (W₁ t - W₂ t) ≤ Real.exp (-2 * (2 * σMin + lam) * t) * frobSq (W₁ 0 - W₂ 0)) ∧
-    (∀ t, W₁ = W₂ →
-      frobSq (W₁ t) = Real.exp (-2 * lam * t) * frobSq (W₁ 0))
-
-theorem byol_stopgrad_noether_and_anticollapse {m d : ℕ}
-    (W : ℝ → Matrix (Fin m) (Fin d) ℝ) (P : ℝ → Matrix (Fin m) (Fin m) ℝ)
-    (SigmaM : Matrix (Fin d) (Fin d) ℝ) (hSigmaMsym : SigmaMᵀ = SigmaM)
-    (hW : ∀ (t : ℝ) (i : Fin m) (j : Fin d),
-      HasDerivAt (fun s => W s i j) (((((P t)ᵀ - (1 : Matrix (Fin m) (Fin m) ℝ)) * W t) * SigmaM) i j) t)
-    (hP : ∀ (t : ℝ) (i j : Fin m),
-      HasDerivAt (fun s => P s i j) ((((1 : Matrix (Fin m) (Fin m) ℝ) - P t) * (W t * SigmaM * (W t)ᵀ)) i j) t) :
-    (∀ t, HasDerivAt (fun s => frobSq (W s))
-      (2 * Matrix.trace (((P t)ᵀ - 1) * (W t * SigmaM * (W t)ᵀ))) t) ∧
-    (∀ t, HasDerivAt (fun s => frobSq (W s) + 2 * Matrix.trace (P s)) 0 t) ∧
-    (∀ t, frobSq (W t) + 2 * Matrix.trace (P t) = frobSq (W 0) + 2 * Matrix.trace (P 0)) ∧
-    (∀ (t : ℝ) (lamP : ℝ) {r : ℕ} (B : Matrix (Fin d) (Fin r) ℝ),
-      SigmaM = B * Bᵀ →
-      (∀ x : Fin m → ℝ, (lamP - 1) * (∑ i : Fin m, x i ^ 2) ≤
-        ∑ i : Fin m, ∑ j : Fin m, x i * (((P t)ᵀ - 1) i j) * x j) →
-      2 * (lamP - 1) * Matrix.trace (W t * SigmaM * (W t)ᵀ) ≤
-        2 * Matrix.trace (((P t)ᵀ - 1) * (W t * SigmaM * (W t)ᵀ)))
-
-theorem byol_eigenmode_anticollapse (w p : ℝ → ℝ) {σ : ℝ} (hσ : 0 < σ)
-    (hw : ∀ t, HasDerivAt w ((p t - 1) * σ * w t) t)
-    (hp : ∀ t, HasDerivAt p ((1 - p t) * σ * w t ^ 2) t) :
-    (∀ t, p t + w t ^ 2 / 2 = p 0 + w 0 ^ 2 / 2) ∧
-    (∀ t, HasDerivAt (fun s => w s ^ 2) (2 * (p t - 1) * σ * w t ^ 2) t) ∧
-    (∀ t, 1 < p t → w t ≠ 0 → 0 < 2 * (p t - 1) * σ * w t ^ 2) ∧
-    (∀ t, 1 < p 0 + w 0 ^ 2 / 2 → p t < 1 → 2 * (p 0 + w 0 ^ 2 / 2 - 1) < w t ^ 2)
-
-theorem contrastive_etf_byol_d36_witness :
-    let e2 : ℝ × ℝ → EuclideanSpace ℝ (Fin 2) := fun p =>
-      (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![p.1, p.2]
-    let uETF : Fin 3 → EuclideanSpace ℝ (Fin 2) :=
-      ![e2 (1, 0), e2 (-1 / 2, Real.sqrt 3 / 2), e2 (-1 / 2, -(Real.sqrt 3 / 2))]
-    let uCol : Fin 3 → EuclideanSpace ℝ (Fin 1) :=
-      ![(WithLp.equiv 2 (Fin 1 → ℝ)).symm ![1],
-        (WithLp.equiv 2 (Fin 1 → ℝ)).symm ![-1],
-        (WithLp.equiv 2 (Fin 1 → ℝ)).symm ![1]]
-    let SigmaM : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 1 / 2]
-    let P0 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![3 / 2, 1 / 2]
-    let W0 : Matrix (Fin 2) (Fin 2) ℝ := 1
-    (∀ i, ‖uETF i‖ = 1) ∧
-    (∀ τ : ℝ, 0 < τ → uniformity uETF τ = 6 * Real.exp (-(1 / (2 * τ)))) ∧
-    (∀ τ : ℝ, 0 < τ → 6 * Real.exp (-(1 / (2 * τ))) < uniformity uCol τ) ∧
-    frobSq W0 + 2 * Matrix.trace P0 = 6 ∧
-    2 * Matrix.trace ((P0ᵀ - 1) * (W0 * SigmaM * W0ᵀ)) = 3 / 2 ∧
-    (2 * (P0 0 0 - 1) * SigmaM 0 0 * (W0 0 0) ^ 2 = 2) ∧
-    (2 * (P0 1 1 - 1) * SigmaM 1 1 * (W0 1 1) ^ 2 = -(1 / 2))
 
 ```
