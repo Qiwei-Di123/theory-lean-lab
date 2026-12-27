@@ -1778,7 +1778,13 @@ private lemma m42_t3_p5 :
     let G := G₀ + μ
     let W : ℝ → ℝ := fun u => particleMSE (x u) (y u) + δ ^ 2 / (μ * G)
     have hW_le : W T ≤ Real.exp (G * T) * W 0 := by
-      refine gronwall_exp_upper (V := W) (G := G) hT fun t ht => ?_
+      let W' : ℝ → ℝ := fun t =>
+        (2 / (m : ℝ)) * ∑ i : Fin m,
+          inner ℝ (x t i - y t i)
+            ((b (x t i) - b (y t i)) +
+            ((m : ℝ)⁻¹ • ∑ j : Fin m, (K (x t i) (x t j) - K (y t i) (y t j))) +
+            r t i)
+      refine gronwall_exp_upper (V := W) (V' := W') (G := G) hT fun t ht => ?_
       have hd_W : HasDerivAt W _ t := (hV_deriv t ht).add_const (δ ^ 2 / (μ * G))
       refine ⟨hd_W, ?_⟩
       have hr_bd :
@@ -1831,7 +1837,13 @@ private lemma m42_t3_p5 :
         Real.exp ((G₀ + μ) * T) * (particleMSE (x 0) (y 0) + δ ^ 2 / (μ * (G₀ + μ))) := by
       let G := G₀ + μ
       let W : ℝ → ℝ := fun u => particleMSE (x u) (y u) + δ ^ 2 / (μ * G)
-      refine gronwall_exp_upper (V := W) (G := G) hT fun t ht => ?_
+      let W' : ℝ → ℝ := fun t =>
+        (2 / (m : ℝ)) * ∑ i : Fin m,
+          inner ℝ (x t i - y t i)
+            ((b (x t i) - b (y t i)) +
+            ((m : ℝ)⁻¹ • ∑ j : Fin m, (K (x t i) (x t j) - K (y t i) (y t j))) +
+            r t i)
+      refine gronwall_exp_upper (V := W) (V' := W') (G := G) hT fun t ht => ?_
       refine ⟨(hV_deriv t ht).add_const _, ?_⟩
       have hr_bd :
           (2 / (m : ℝ)) * ∑ i : Fin m, inner ℝ (x t i - y t i) (r t i) ≤
