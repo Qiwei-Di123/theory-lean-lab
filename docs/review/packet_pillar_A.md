@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d9b26bf`, committed `2026-12-27 19:39:34 +0000`)
-- **Generated**: `2026-12-27 19:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 203 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `203` Lean files (`140,125` lines), **`1324`** public `theorem` declarations, **`452`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=43 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3b522b6`, committed `2026-12-27 20:06:27 +0000`)
+- **Generated**: `2026-12-27 20:11 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 205 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `205` Lean files (`142,182` lines), **`1332`** public `theorem` declarations, **`452`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=43 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=2
 
 ---
-## All 42 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 43 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -3436,5 +3436,113 @@ theorem expressivity_a42_witness :
       ∃ m : ℕ, m ≤ 16 ∧ (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / 16) - sawtooth 4 ((m : ℝ) / 16)|) ∧
     (∀ (K : ℕ), K < 512 → ∀ (a w b : Fin K → ℝ) (c : ℝ),
       ∃ m : ℕ, m ≤ 1024 ∧ (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / 1024) - sawtooth 10 ((m : ℝ) / 1024)|)
+
+```
+
+### `A43` — A43 (`A-9` | Level-2 Deepening): Contractive DEQ Parameter Sensitivity, — Anchored vs. Collapsing Looped Attention & PonderNet Geometric Halting Budget Law
+*File*: `TheoryLab/NNSubRiemannian/A43DEQSensitivityAnchoredAttentionAndPonderNet.lean` (849 lines | 4 theorems, 0 lemmas, 10 defs)
+
+```lean
+theorem contractive_deq_param_sensitivity_and_ift
+    {Θ E : Type*} [SeminormedAddCommGroup Θ] [SeminormedAddCommGroup E]
+    (f : Θ → E → E) (zStar : Θ → E) {L Lθ : ℝ}
+    (hL0 : 0 ≤ L) (hL1 : L < 1) (hLθ : 0 ≤ Lθ)
+    (hcontr : ∀ θ z₁ z₂, ‖f θ z₁ - f θ z₂‖ ≤ L * ‖z₁ - z₂‖)
+    (hlip : ∀ θ₁ θ₂ z, ‖f θ₁ z - f θ₂ z‖ ≤ Lθ * ‖θ₁ - θ₂‖)
+    (hfix : ∀ θ, f θ (zStar θ) = zStar θ) :
+    (∀ θ z, f θ z = z → ‖z - zStar θ‖ = 0) ∧
+    (∀ θ₁ θ₂, ‖zStar θ₁ - zStar θ₂‖ ≤ (Lθ / (1 - L)) * ‖θ₁ - θ₂‖) ∧
+    (∀ θ₁ θ₂ (k : ℕ),
+      ‖(f θ₂)^[k] (zStar θ₁) - zStar θ₂‖ ≤ L ^ k * ((Lθ / (1 - L)) * ‖θ₁ - θ₂‖)) ∧
+    (∀ (θ : ℕ → Θ) (z : ℕ → E) (η G : ℝ), 0 ≤ η → 0 ≤ G →
+      (∀ t, z (t + 1) = f (θ (t + 1)) (z t)) →
+      (∀ t, ‖θ (t + 1) - θ t‖ ≤ η * G) →
+      ∀ t : ℕ, ‖z t - zStar (θ t)‖ ≤
+        L ^ t * ‖z 0 - zStar (θ 0)‖ + Lθ * η * G / (1 - L) ^ 2) ∧
+    (∀ θ₁ θ₂, 0 < ‖θ₁ - θ₂‖ → ‖zStar θ₁ - zStar θ₂‖ / ‖θ₁ - θ₂‖ ≤ Lθ / (1 - L)) ∧
+    (∀ (g : ℝ → ℝ) (J b θ h : ℝ), J ≠ 1 → h ≠ 0 →
+      (∀ u, g u = J * g u + u * b) →
+      (g (θ + h) - g θ) / h = (1 - J)⁻¹ * b)
+
+theorem looped_attention_anchoring_vs_collapse
+    {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ)
+    (hAnn : ∀ i j, 0 ≤ A i j) (hArow : ∀ i, ∑ j : Fin n, A i j = 1) :
+    (∀ γ : ℝ, 0 < γ → (∀ i j, γ ≤ A i j) →
+      (n : ℝ) * γ ≤ 1 ∧
+      (∀ v : Fin n → ℝ, vecSpan hn (attnMul A v) ≤ (1 - (n : ℝ) * γ) * vecSpan hn v) ∧
+      (∀ h0 : Fin n → ℝ, ∀ t : ℕ,
+        vecSpan hn ((attnMul A)^[t] h0) ≤ (1 - (n : ℝ) * γ) ^ t * vecSpan hn h0) ∧
+      (∀ h0 : Fin n → ℝ, Tendsto (fun t : ℕ => vecSpan hn ((attnMul A)^[t] h0)) atTop (𝓝 0))) ∧
+    (∀ α : ℝ, 0 < α → α ≤ 1 →
+      (∀ h0 v₁ v₂ : Fin n → ℝ,
+        supNorm hn (fun i => anchorStep α A h0 v₁ i - anchorStep α A h0 v₂ i) ≤
+          (1 - α) * supNorm hn (fun i => v₁ i - v₂ i)) ∧
+      (∀ h0 hStar v0 : Fin n → ℝ, anchorStep α A h0 hStar = hStar →
+        (∀ t : ℕ, supNorm hn (fun i => (anchorStep α A h0)^[t] v0 i - hStar i) ≤
+          (1 - α) ^ t * supNorm hn (fun i => v0 i - hStar i)) ∧
+        Tendsto (fun t : ℕ => supNorm hn (fun i => (anchorStep α A h0)^[t] v0 i - hStar i))
+          atTop (𝓝 0)) ∧
+      (∀ h0 h0' hStar hStar' : Fin n → ℝ,
+        anchorStep α A h0 hStar = hStar →
+        anchorStep α A h0' hStar' = hStar' →
+        (α / (2 - α)) * supNorm hn (fun i => h0 i - h0' i) ≤
+          supNorm hn (fun i => hStar i - hStar' i))) ∧
+    (∀ α β : ℝ, 0 ≤ α → α ≤ 1 → 0 ≤ β → β ≤ 1 →
+      let Alazy : Matrix (Fin n) (Fin n) ℝ :=
+        fun i j => (if i = j then 1 - β else 0) + β / (n : ℝ)
+      let c := fun t : ℕ => α / (α + β - α * β) +
+        (1 - α / (α + β - α * β)) * ((1 - α) * (1 - β)) ^ t
+      (∀ h0 : Fin n → ℝ,
+        (α = 0 → ∀ t : ℕ, dirEnergy ((attnMul Alazy)^[t] h0) = (1 - β) ^ (2 * t) * dirEnergy h0) ∧
+        (0 < α → ∀ t : ℕ, 0 < α + β - α * β →
+          dirEnergy ((anchorStep α Alazy h0)^[t] h0) = (c t) ^ 2 * dirEnergy h0 ∧
+          α ^ 2 * dirEnergy h0 ≤ dirEnergy ((anchorStep α Alazy h0)^[t] h0))))
+
+theorem pondernet_geometric_halting_budget_and_kl_reg :
+    (∀ (lam : ℕ → ℝ) (N : ℕ),
+      (∑ k ∈ Finset.range N, ponderProb lam k) + ponderSurvive lam N = 1) ∧
+    (∀ (lam : ℕ → ℝ), (∀ k, 0 ≤ lam k ∧ lam k ≤ 1) →
+      ∀ N : ℕ, 0 ≤ ponderSurvive lam N ∧ ponderSurvive lam N ≤ 1 ∧
+        ∀ k, 0 ≤ ponderProb lam k) ∧
+    (∀ (p : ℝ), 0 < p → p ≤ 1 →
+      (∀ k : ℕ, ponderSurvive (fun _ => p) k = (1 - p) ^ k) ∧
+      (∀ N : ℕ,
+        (∑ k ∈ Finset.range N, ((k + 1 : ℕ) : ℝ) * ponderProb (fun _ => p) k) +
+          (N : ℝ) * (1 - p) ^ N = (1 - (1 - p) ^ N) / p) ∧
+      Tendsto (fun N : ℕ =>
+        ∑ k ∈ Finset.range N, ((k + 1 : ℕ) : ℝ) * ponderProb (fun _ => p) k) atTop (𝓝 (1 / p))) ∧
+    (∀ (lam : ℕ → ℝ) (pPrior : ℝ) (N : ℕ),
+      0 < pPrior → pPrior < 1 →
+      (∀ k, 0 ≤ lam k ∧ lam k < 1) →
+      let klTot := ∑ k ∈ Finset.range N, ponderSurvive lam k * bernKL (lam k) pPrior
+      0 ≤ klTot ∧ (klTot = 0 ↔ ∀ k < N, lam k = pPrior)) ∧
+    (∀ (E0 β : ℝ), 0 < E0 → 0 < β →
+      (β < E0 →
+        let pStar := Real.sqrt (β / E0)
+        0 < pStar ∧ pStar < 1 ∧ 1 / pStar = Real.sqrt (E0 / β) ∧
+        E0 * pStar + β / pStar = 2 * Real.sqrt (E0 * β) ∧
+        ∀ p : ℝ, 0 < p → p ≤ 1 → p ≠ pStar →
+          E0 * pStar + β / pStar < E0 * p + β / p) ∧
+      (E0 ≤ β → ∀ p : ℝ, 0 < p → p < 1 →
+        E0 * 1 + β / 1 < E0 * p + β / p))
+
+theorem deq_looped_ponder_a43_witness :
+    ‖(2 : ℝ) * 1 - 2 * 0‖ ≤ (1 / (1 - 1 / 2)) * ‖(1 : ℝ) - 0‖ ∧
+    ‖(fun z : ℝ => z / 2 + 1)^[3] 0 - 2‖ ≤ (1 / 2 : ℝ) ^ 3 * 2 ∧
+    (let A : Matrix (Fin 3) (Fin 3) ℝ :=
+       ![![1 / 2, 1 / 4, 1 / 4], ![1 / 4, 1 / 2, 1 / 4], ![1 / 4, 1 / 4, 1 / 2]]
+     (∀ h0 : Fin 3 → ℝ, ∀ t : ℕ,
+       vecSpan (by norm_num) ((attnMul A)^[t] h0) ≤ (1 / 4 : ℝ) ^ t * vecSpan (by norm_num) h0) ∧
+     (∀ hStar hStar' : Fin 3 → ℝ,
+       anchorStep (1 / 2) A ![1, 0, 0] hStar = hStar →
+       anchorStep (1 / 2) A ![0, 0, 0] hStar' = hStar' →
+       (1 / 3 : ℝ) ≤ supNorm (by norm_num) (fun i => hStar i - hStar' i))) ∧
+    ponderProb (fun _ => 1 / 4) 0 + ponderProb (fun _ => 1 / 4) 1 +
+      ponderSurvive (fun _ => 1 / 4) 2 = 1 ∧
+    Tendsto (fun N : ℕ =>
+      ∑ k ∈ Finset.range N, ((k + 1 : ℕ) : ℝ) * ponderProb (fun _ => 1 / 4) k) atTop (𝓝 4) ∧
+    Real.sqrt ((1 : ℝ) / 16) = 1 / 4 ∧
+    (16 : ℝ) * (1 / 4) + 1 / (1 / 4) = 8 ∧
+    (8 : ℝ) < 16 * 1 + 1 / 1
 
 ```

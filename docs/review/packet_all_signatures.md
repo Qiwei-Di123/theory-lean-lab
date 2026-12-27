@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d9b26bf`, committed `2026-12-27 19:39:34 +0000`)
-- **Generated**: `2026-12-27 19:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 203 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `203` Lean files (`140,125` lines), **`1324`** public `theorem` declarations, **`452`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=43 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3b522b6`, committed `2026-12-27 20:06:27 +0000`)
+- **Generated**: `2026-12-27 20:11 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 205 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `205` Lean files (`142,182` lines), **`1332`** public `theorem` declarations, **`452`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=43 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=2
 
 ---
-## All 203 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 205 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (42 modules) ===
+## === Pillar `A` (43 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -8149,6 +8149,114 @@ theorem expressivity_a42_witness :
       ∃ m : ℕ, m ≤ 16 ∧ (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / 16) - sawtooth 4 ((m : ℝ) / 16)|) ∧
     (∀ (K : ℕ), K < 512 → ∀ (a w b : Fin K → ℝ) (c : ℝ),
       ∃ m : ℕ, m ≤ 1024 ∧ (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / 1024) - sawtooth 10 ((m : ℝ) / 1024)|)
+
+```
+
+### `A43` — A43 (`A-9` | Level-2 Deepening): Contractive DEQ Parameter Sensitivity, — Anchored vs. Collapsing Looped Attention & PonderNet Geometric Halting Budget Law
+*File*: `TheoryLab/NNSubRiemannian/A43DEQSensitivityAnchoredAttentionAndPonderNet.lean` (849 lines | 4 theorems, 0 lemmas, 10 defs)
+
+```lean
+theorem contractive_deq_param_sensitivity_and_ift
+    {Θ E : Type*} [SeminormedAddCommGroup Θ] [SeminormedAddCommGroup E]
+    (f : Θ → E → E) (zStar : Θ → E) {L Lθ : ℝ}
+    (hL0 : 0 ≤ L) (hL1 : L < 1) (hLθ : 0 ≤ Lθ)
+    (hcontr : ∀ θ z₁ z₂, ‖f θ z₁ - f θ z₂‖ ≤ L * ‖z₁ - z₂‖)
+    (hlip : ∀ θ₁ θ₂ z, ‖f θ₁ z - f θ₂ z‖ ≤ Lθ * ‖θ₁ - θ₂‖)
+    (hfix : ∀ θ, f θ (zStar θ) = zStar θ) :
+    (∀ θ z, f θ z = z → ‖z - zStar θ‖ = 0) ∧
+    (∀ θ₁ θ₂, ‖zStar θ₁ - zStar θ₂‖ ≤ (Lθ / (1 - L)) * ‖θ₁ - θ₂‖) ∧
+    (∀ θ₁ θ₂ (k : ℕ),
+      ‖(f θ₂)^[k] (zStar θ₁) - zStar θ₂‖ ≤ L ^ k * ((Lθ / (1 - L)) * ‖θ₁ - θ₂‖)) ∧
+    (∀ (θ : ℕ → Θ) (z : ℕ → E) (η G : ℝ), 0 ≤ η → 0 ≤ G →
+      (∀ t, z (t + 1) = f (θ (t + 1)) (z t)) →
+      (∀ t, ‖θ (t + 1) - θ t‖ ≤ η * G) →
+      ∀ t : ℕ, ‖z t - zStar (θ t)‖ ≤
+        L ^ t * ‖z 0 - zStar (θ 0)‖ + Lθ * η * G / (1 - L) ^ 2) ∧
+    (∀ θ₁ θ₂, 0 < ‖θ₁ - θ₂‖ → ‖zStar θ₁ - zStar θ₂‖ / ‖θ₁ - θ₂‖ ≤ Lθ / (1 - L)) ∧
+    (∀ (g : ℝ → ℝ) (J b θ h : ℝ), J ≠ 1 → h ≠ 0 →
+      (∀ u, g u = J * g u + u * b) →
+      (g (θ + h) - g θ) / h = (1 - J)⁻¹ * b)
+
+theorem looped_attention_anchoring_vs_collapse
+    {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ)
+    (hAnn : ∀ i j, 0 ≤ A i j) (hArow : ∀ i, ∑ j : Fin n, A i j = 1) :
+    (∀ γ : ℝ, 0 < γ → (∀ i j, γ ≤ A i j) →
+      (n : ℝ) * γ ≤ 1 ∧
+      (∀ v : Fin n → ℝ, vecSpan hn (attnMul A v) ≤ (1 - (n : ℝ) * γ) * vecSpan hn v) ∧
+      (∀ h0 : Fin n → ℝ, ∀ t : ℕ,
+        vecSpan hn ((attnMul A)^[t] h0) ≤ (1 - (n : ℝ) * γ) ^ t * vecSpan hn h0) ∧
+      (∀ h0 : Fin n → ℝ, Tendsto (fun t : ℕ => vecSpan hn ((attnMul A)^[t] h0)) atTop (𝓝 0))) ∧
+    (∀ α : ℝ, 0 < α → α ≤ 1 →
+      (∀ h0 v₁ v₂ : Fin n → ℝ,
+        supNorm hn (fun i => anchorStep α A h0 v₁ i - anchorStep α A h0 v₂ i) ≤
+          (1 - α) * supNorm hn (fun i => v₁ i - v₂ i)) ∧
+      (∀ h0 hStar v0 : Fin n → ℝ, anchorStep α A h0 hStar = hStar →
+        (∀ t : ℕ, supNorm hn (fun i => (anchorStep α A h0)^[t] v0 i - hStar i) ≤
+          (1 - α) ^ t * supNorm hn (fun i => v0 i - hStar i)) ∧
+        Tendsto (fun t : ℕ => supNorm hn (fun i => (anchorStep α A h0)^[t] v0 i - hStar i))
+          atTop (𝓝 0)) ∧
+      (∀ h0 h0' hStar hStar' : Fin n → ℝ,
+        anchorStep α A h0 hStar = hStar →
+        anchorStep α A h0' hStar' = hStar' →
+        (α / (2 - α)) * supNorm hn (fun i => h0 i - h0' i) ≤
+          supNorm hn (fun i => hStar i - hStar' i))) ∧
+    (∀ α β : ℝ, 0 ≤ α → α ≤ 1 → 0 ≤ β → β ≤ 1 →
+      let Alazy : Matrix (Fin n) (Fin n) ℝ :=
+        fun i j => (if i = j then 1 - β else 0) + β / (n : ℝ)
+      let c := fun t : ℕ => α / (α + β - α * β) +
+        (1 - α / (α + β - α * β)) * ((1 - α) * (1 - β)) ^ t
+      (∀ h0 : Fin n → ℝ,
+        (α = 0 → ∀ t : ℕ, dirEnergy ((attnMul Alazy)^[t] h0) = (1 - β) ^ (2 * t) * dirEnergy h0) ∧
+        (0 < α → ∀ t : ℕ, 0 < α + β - α * β →
+          dirEnergy ((anchorStep α Alazy h0)^[t] h0) = (c t) ^ 2 * dirEnergy h0 ∧
+          α ^ 2 * dirEnergy h0 ≤ dirEnergy ((anchorStep α Alazy h0)^[t] h0))))
+
+theorem pondernet_geometric_halting_budget_and_kl_reg :
+    (∀ (lam : ℕ → ℝ) (N : ℕ),
+      (∑ k ∈ Finset.range N, ponderProb lam k) + ponderSurvive lam N = 1) ∧
+    (∀ (lam : ℕ → ℝ), (∀ k, 0 ≤ lam k ∧ lam k ≤ 1) →
+      ∀ N : ℕ, 0 ≤ ponderSurvive lam N ∧ ponderSurvive lam N ≤ 1 ∧
+        ∀ k, 0 ≤ ponderProb lam k) ∧
+    (∀ (p : ℝ), 0 < p → p ≤ 1 →
+      (∀ k : ℕ, ponderSurvive (fun _ => p) k = (1 - p) ^ k) ∧
+      (∀ N : ℕ,
+        (∑ k ∈ Finset.range N, ((k + 1 : ℕ) : ℝ) * ponderProb (fun _ => p) k) +
+          (N : ℝ) * (1 - p) ^ N = (1 - (1 - p) ^ N) / p) ∧
+      Tendsto (fun N : ℕ =>
+        ∑ k ∈ Finset.range N, ((k + 1 : ℕ) : ℝ) * ponderProb (fun _ => p) k) atTop (𝓝 (1 / p))) ∧
+    (∀ (lam : ℕ → ℝ) (pPrior : ℝ) (N : ℕ),
+      0 < pPrior → pPrior < 1 →
+      (∀ k, 0 ≤ lam k ∧ lam k < 1) →
+      let klTot := ∑ k ∈ Finset.range N, ponderSurvive lam k * bernKL (lam k) pPrior
+      0 ≤ klTot ∧ (klTot = 0 ↔ ∀ k < N, lam k = pPrior)) ∧
+    (∀ (E0 β : ℝ), 0 < E0 → 0 < β →
+      (β < E0 →
+        let pStar := Real.sqrt (β / E0)
+        0 < pStar ∧ pStar < 1 ∧ 1 / pStar = Real.sqrt (E0 / β) ∧
+        E0 * pStar + β / pStar = 2 * Real.sqrt (E0 * β) ∧
+        ∀ p : ℝ, 0 < p → p ≤ 1 → p ≠ pStar →
+          E0 * pStar + β / pStar < E0 * p + β / p) ∧
+      (E0 ≤ β → ∀ p : ℝ, 0 < p → p < 1 →
+        E0 * 1 + β / 1 < E0 * p + β / p))
+
+theorem deq_looped_ponder_a43_witness :
+    ‖(2 : ℝ) * 1 - 2 * 0‖ ≤ (1 / (1 - 1 / 2)) * ‖(1 : ℝ) - 0‖ ∧
+    ‖(fun z : ℝ => z / 2 + 1)^[3] 0 - 2‖ ≤ (1 / 2 : ℝ) ^ 3 * 2 ∧
+    (let A : Matrix (Fin 3) (Fin 3) ℝ :=
+       ![![1 / 2, 1 / 4, 1 / 4], ![1 / 4, 1 / 2, 1 / 4], ![1 / 4, 1 / 4, 1 / 2]]
+     (∀ h0 : Fin 3 → ℝ, ∀ t : ℕ,
+       vecSpan (by norm_num) ((attnMul A)^[t] h0) ≤ (1 / 4 : ℝ) ^ t * vecSpan (by norm_num) h0) ∧
+     (∀ hStar hStar' : Fin 3 → ℝ,
+       anchorStep (1 / 2) A ![1, 0, 0] hStar = hStar →
+       anchorStep (1 / 2) A ![0, 0, 0] hStar' = hStar' →
+       (1 / 3 : ℝ) ≤ supNorm (by norm_num) (fun i => hStar i - hStar' i))) ∧
+    ponderProb (fun _ => 1 / 4) 0 + ponderProb (fun _ => 1 / 4) 1 +
+      ponderSurvive (fun _ => 1 / 4) 2 = 1 ∧
+    Tendsto (fun N : ℕ =>
+      ∑ k ∈ Finset.range N, ((k + 1 : ℕ) : ℝ) * ponderProb (fun _ => 1 / 4) k) atTop (𝓝 4) ∧
+    Real.sqrt ((1 : ℝ) / 16) = 1 / 4 ∧
+    (16 : ℝ) * (1 / 4) + 1 / (1 / 4) = 8 ∧
+    (8 : ℝ) < 16 * 1 + 1 / 1
 
 ```
 
@@ -11970,7 +12078,7 @@ theorem sde_kramers_heavytail_o43_witness :
 
 ```
 
-## === Pillar `D` (42 modules) ===
+## === Pillar `D` (43 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -15690,6 +15798,104 @@ theorem relu_tv1_noether_grokking_d42_witness :
       (∀ z ∈ S, 1 ≤ mem z ⟨(z.1.val + z.2.val) % 29, Nat.mod_lt _ (by norm_num)⟩) →
       421 ≤ S.card →
       fourierGenNormSq 29 < ∑ z : Fin 29 × Fin 29, ∑ c : Fin 29, (mem z c) ^ 2)
+
+```
+
+### `D43` — D43 (`D-7` | Level-2 Deepening toward `✅ SOLID`): Nonlinear Logistic Spurious-Shortcut — Equilibrium & Dynamics, Multi-Class Temperature-Scaling Calibration Optimality, and — Conti
+*File*: `TheoryLab/NNSubRiemannian/D43SpuriousDynamicsTempScalingAndRadonNikodym.lean` (1208 lines | 4 theorems, 0 lemmas, 19 defs)
+
+```lean
+theorem spurious_logistic_shortcut_phase_and_dro {p : ℝ} (hp1 : 1 / 2 < p) (hp2 : p < 1) :
+    0 < bAsym p ∧ bInit p = 2 * bAsym p ∧ bStar p 0 = bInit p ∧
+    (∀ a : ℝ, bAsym p < bStar p a) ∧
+    StrictAnti (bStar p) ∧
+    (∀ a : ℝ, 0 ≤ a → bAsym p < bStar p a ∧ bStar p a ≤ bInit p) ∧
+    Tendsto (bStar p) atTop (𝓝 (bAsym p)) ∧
+    (∀ a b : ℝ, b ≠ bStar p a → spurLogLoss p a (bStar p a) < spurLogLoss p a b) ∧
+    (HasDerivAt (fun x => spurLogLoss p x 0) (-(1 / 2)) 0 ∧
+     HasDerivAt (fun y => spurLogLoss p 0 y) (-(p - 1 / 2)) 0 ∧
+     (∀ a b : ℝ, (deriv (fun x => spurLogLoss p x b) a) < 0) ∧
+     (∀ a b : ℝ, 0 ≤ a → b ≤ bAsym p → deriv (fun y => spurLogLoss p a y) b < 0) ∧
+     (∀ a b : ℝ, 0 < a → bInit p ≤ b → 0 < deriv (fun y => spurLogLoss p a y) b)) ∧
+    (0 < aFlip p ∧ bStar p (aFlip p) = aFlip p ∧
+     (∀ a : ℝ, a < aFlip p → a - bStar p a < 0) ∧
+     (∀ a : ℝ, aFlip p < a → 0 < a - bStar p a)) ∧
+    (∀ a b : ℝ, droLogLoss a 0 = logLoss a ∧ (b ≠ 0 → droLogLoss a 0 < droLogLoss a b))
+
+theorem temperature_scaling_multiclass_calibration {N K : ℕ} (hN : 0 < N) (hK : 0 < K)
+    (z y : Fin N → Fin K → ℝ) (hy_sum : ∀ i, ∑ k : Fin K, y i k = 1) :
+    (∀ β : ℝ, tempNLL β z y =
+      (∑ i : Fin N, -∑ k : Fin K, y i k * Real.log (tempSoftmax β (z i) k)) / (N : ℝ)) ∧
+    tempNLL 0 z y = Real.log (K : ℝ) ∧
+    (∀ (β : ℝ) (c : Fin N → ℝ),
+      tempNLL β (fun i k => z i k + c i) y = tempNLL β z y) ∧
+    (∀ (β : ℝ), 0 < β → ∀ (i : Fin N) (k₁ k₂ : Fin K),
+      tempSoftmax β (z i) k₁ > tempSoftmax β (z i) k₂ ↔ z i k₁ > z i k₂) ∧
+    (∀ β : ℝ, HasDerivAt (fun t => tempNLL t z y) (tempNLLGrad β z y) β) ∧
+    (∀ β : ℝ, HasDerivAt (fun t => tempNLLGrad t z y) (tempNLLHess β z) β) ∧
+    (∀ β : ℝ, 0 ≤ tempNLLHess β z ∧
+      (0 < tempNLLHess β z ↔ ∃ i : Fin N, ∃ k₁ k₂ : Fin K, z i k₁ ≠ z i k₂)) ∧
+    ((∃ i : Fin N, ∃ k₁ k₂ : Fin K, z i k₁ ≠ z i k₂) →
+      StrictMono (fun β => tempNLLGrad β z y) ∧
+      (∀ βStar : ℝ, tempNLLGrad βStar z y = 0 →
+        ∀ β : ℝ, β ≠ βStar → tempNLL βStar z y < tempNLL β z y) ∧
+      (0 < tempNLLGrad 1 z y →
+        (∀ β : ℝ, 1 < β → tempNLL 1 z y < tempNLL β z y) ∧
+        (∀ βStar : ℝ, tempNLLGrad βStar z y = 0 → βStar < 1)) ∧
+      (tempNLLGrad 1 z y < 0 →
+        (∀ β : ℝ, β < 1 → tempNLL 1 z y < tempNLL β z y) ∧
+        (∀ βStar : ℝ, tempNLLGrad βStar z y = 0 → 1 < βStar))) ∧
+    ((∑ i : Fin N, (∑ k : Fin K, z i k) / (K : ℝ)) / (N : ℝ) <
+        (∑ i : Fin N, pMeanK (y i) (z i)) / (N : ℝ) →
+      (∑ i : Fin N, pMeanK (y i) (z i)) / (N : ℝ) <
+        (∑ i : Fin N, Finset.univ.sup' ⟨⟨0, hK⟩, Finset.mem_univ _⟩ (z i)) / (N : ℝ) →
+      ∃ βStar : ℝ, 0 < βStar ∧ tempNLLGrad βStar z y = 0 ∧
+        ∀ β : ℝ, β ≠ βStar → tempNLL βStar z y < tempNLL β z y)
+
+theorem covariate_shift_radon_nikodym_and_ess {α : Type*} [MeasurableSpace α]
+    (ν μ : Measure α) [IsProbabilityMeasure ν] [IsProbabilityMeasure μ] (hνμ : ν ≪ μ) :
+    let w := iwDensity ν μ
+    (∀ ℓ : α → ℝ, (Integrable (fun x => w x * ℓ x) μ ↔ Integrable ℓ ν) ∧
+      ∫ x, w x * ℓ x ∂μ = ∫ x, ℓ x ∂ν) ∧
+    (Integrable w μ ∧ ∫ x, w x ∂μ = 1) ∧
+    (Integrable (fun x => w x ^ 2) μ →
+      0 ≤ chiSqDiv ν μ ∧
+      chiSqDiv ν μ = (∫ x, w x ^ 2 ∂μ) - 1 ∧
+      (chiSqDiv ν μ = 0 ↔ ν = μ) ∧
+      ∫ x, |w x - 1| ∂μ ≤ Real.sqrt (chiSqDiv ν μ) ∧
+      (∀ (ℓ : α → ℝ) (M : ℝ), 0 ≤ M → AEStronglyMeasurable ℓ μ →
+        (∀ᵐ x ∂μ, |ℓ x| ≤ M) →
+        |∫ x, ℓ x ∂ν - ∫ x, ℓ x ∂μ| ≤ M * Real.sqrt (chiSqDiv ν μ)) ∧
+      (∀ (ℓ : α → ℝ) (M : ℝ) (n : ℝ), 0 ≤ M → 0 < n →
+        AEStronglyMeasurable ℓ μ → (∀ᵐ x ∂μ, |ℓ x| ≤ M) →
+        (∫ x, (w x * ℓ x) ^ 2 ∂μ) / n ≤ M ^ 2 / contESS n (chiSqDiv ν μ))) ∧
+    (∀ B : ℝ, (∀ᵐ x ∂μ, ν.rnDeriv μ x ≤ ENNReal.ofReal B) →
+      1 ≤ B ∧
+      (∀ ℓ : α → ℝ, Integrable ℓ μ → (∀ᵐ x ∂μ, 0 ≤ ℓ x) → ∫ x, ℓ x ∂ν ≤ B * ∫ x, ℓ x ∂μ) ∧
+      Integrable (fun x => w x ^ 2) μ ∧
+      chiSqDiv ν μ ≤ B - 1 ∧
+      (∀ n : ℝ, 0 < n → n / B ≤ contESS n (chiSqDiv ν μ) ∧ contESS n (chiSqDiv ν μ) ≤ n)) ∧
+    (∀ (C M : ℝ) (ℓ : α → ℝ), 0 < C → 0 ≤ M →
+      AEStronglyMeasurable ℓ μ → (∀ᵐ x ∂μ, |ℓ x| ≤ M) →
+      let wC := fun x => min (w x) C
+      ∫ x, (wC x) ^ 2 ∂μ ≤ C ∧
+      |∫ x, wC x * ℓ x ∂μ - ∫ x, ℓ x ∂ν| ≤ M * ∫ x, (w x - wC x) ∂μ)
+
+theorem shift_calibration_d43_witness :
+    bStar (3 / 4) 0 = Real.log 3 ∧
+    bAsym (3 / 4) = (1 / 2) * Real.log 3 ∧
+    aFlip (3 / 4) = (1 / 2) * Real.log 5 ∧
+    bStar (3 / 4) ((1 / 2) * Real.log 5) = (1 / 2) * Real.log 5 ∧
+    (1 / 2) * Real.log 3 < bStar (3 / 4) 1 ∧
+    droLogLoss 1 0 < droLogLoss 1 (bStar (3 / 4) 1) ∧
+    (let z : Fin 1 → Fin 3 → ℝ := ![![2, 0, 0]]
+     let y : Fin 1 → Fin 3 → ℝ := ![![3 / 4, 1 / 8, 1 / 8]]
+     let βStar : ℝ := (1 / 2) * Real.log 6
+     0 < βStar ∧ βStar < 1 ∧ 0 < tempNLLGrad 1 z y ∧
+     tempNLLGrad βStar z y = 0 ∧ tempNLL βStar z y < tempNLL 1 z y) ∧
+    (let μ : Measure Bool := (1 / 2 : ENNReal) • Measure.dirac false + (1 / 2 : ENNReal) • Measure.dirac true
+     let ν : Measure Bool := μ.withDensity (fun b => if b then ENNReal.ofReal (1 / 2) else ENNReal.ofReal (3 / 2))
+     chiSqDiv ν μ = 1 / 4 ∧ contESS 100 (chiSqDiv ν μ) = 80)
 
 ```
 

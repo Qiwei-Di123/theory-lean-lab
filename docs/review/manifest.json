@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "d9b26bf",
-  "commit_date": "2026-12-27 19:39:34 +0000",
-  "generated_at": "2026-12-27 19:44 UTC",
+  "commit_sha": "3b522b6",
+  "commit_date": "2026-12-27 20:06:27 +0000",
+  "generated_at": "2026-12-27 20:11 UTC",
   "integrity_passed": true,
-  "total_lean_files": 203,
-  "total_lines": 140125,
-  "total_theorems": 1324,
+  "total_lean_files": 205,
+  "total_lines": 142182,
+  "total_theorems": 1332,
   "total_lemmas": 452,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 42,
+    "A": 43,
     "O": 43,
-    "D": 42,
+    "D": 43,
     "M": 43
   },
   "recent_modules": [
+    {
+      "id": "A43",
+      "title": "A43 (`A-9` | Level-2 Deepening): Contractive DEQ Parameter Sensitivity, — Anchored vs. Collapsing Looped Attention & PonderNet Geometric Halting Budget Law",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/A43DEQSensitivityAnchoredAttentionAndPonderNet.lean"
+    },
     {
       "id": "M43",
       "title": "M43 (`M-9` | Level-2 Deepening): Condorcet Majority Vote & Branching-Tree Phase Transition, — UCB1 / PUCT MCTS Regret & `d`-D Reverse-Diffusion Score-Error KL / `W₂` Contraction",
@@ -71,32 +77,26 @@
       "title": "M41 (`M-7` | Level-2 Deepening toward `SOLID`: Information Theory, Compression & Rate-Distortion): — Blahut–Arimoto Global `O(1/T)` Convergence (Csiszár–Tusnády 1984), — Finite Kra",
       "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/M41BlahutArimotoKraftAndLloydMax.lean"
-    },
-    {
-      "id": "O41",
-      "title": "O41 (`O-8` | Level-2 Deepening toward `SOLID`: RL, Post-Training & Preference Optimization Geometry): — Off-Policy Importance-Sampling `χ²` / ESS Horizon Blowup, PPO Clipped Surrog",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/O41OffPolicyISPPOPolicyGradAndRLOO.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 83.1,
-      "est_tokens": 23783
+      "size_kb": 81.8,
+      "est_tokens": 23384
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 52.0,
-      "est_tokens": 14042
+      "size_kb": 50.4,
+      "est_tokens": 13586
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 197.8,
-      "est_tokens": 53418
+      "size_kb": 204.1,
+      "est_tokens": 55072
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -107,8 +107,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 229.9,
-      "est_tokens": 62413
+      "size_kb": 236.0,
+      "est_tokens": 64004
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1143.3,
-      "est_tokens": 311555
+      "size_kb": 1155.7,
+      "est_tokens": 314800
     }
   }
 }

@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d9b26bf`, committed `2026-12-27 19:39:34 +0000`)
-- **Generated**: `2026-12-27 19:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 203 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `203` Lean files (`140,125` lines), **`1324`** public `theorem` declarations, **`452`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=43 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3b522b6`, committed `2026-12-27 20:06:27 +0000`)
+- **Generated**: `2026-12-27 20:11 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 205 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `205` Lean files (`142,182` lines), **`1332`** public `theorem` declarations, **`452`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=43 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=2
 
 ---
-## All 42 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 43 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -3747,5 +3747,103 @@ theorem relu_tv1_noether_grokking_d42_witness :
       (∀ z ∈ S, 1 ≤ mem z ⟨(z.1.val + z.2.val) % 29, Nat.mod_lt _ (by norm_num)⟩) →
       421 ≤ S.card →
       fourierGenNormSq 29 < ∑ z : Fin 29 × Fin 29, ∑ c : Fin 29, (mem z c) ^ 2)
+
+```
+
+### `D43` — D43 (`D-7` | Level-2 Deepening toward `✅ SOLID`): Nonlinear Logistic Spurious-Shortcut — Equilibrium & Dynamics, Multi-Class Temperature-Scaling Calibration Optimality, and — Conti
+*File*: `TheoryLab/NNSubRiemannian/D43SpuriousDynamicsTempScalingAndRadonNikodym.lean` (1208 lines | 4 theorems, 0 lemmas, 19 defs)
+
+```lean
+theorem spurious_logistic_shortcut_phase_and_dro {p : ℝ} (hp1 : 1 / 2 < p) (hp2 : p < 1) :
+    0 < bAsym p ∧ bInit p = 2 * bAsym p ∧ bStar p 0 = bInit p ∧
+    (∀ a : ℝ, bAsym p < bStar p a) ∧
+    StrictAnti (bStar p) ∧
+    (∀ a : ℝ, 0 ≤ a → bAsym p < bStar p a ∧ bStar p a ≤ bInit p) ∧
+    Tendsto (bStar p) atTop (𝓝 (bAsym p)) ∧
+    (∀ a b : ℝ, b ≠ bStar p a → spurLogLoss p a (bStar p a) < spurLogLoss p a b) ∧
+    (HasDerivAt (fun x => spurLogLoss p x 0) (-(1 / 2)) 0 ∧
+     HasDerivAt (fun y => spurLogLoss p 0 y) (-(p - 1 / 2)) 0 ∧
+     (∀ a b : ℝ, (deriv (fun x => spurLogLoss p x b) a) < 0) ∧
+     (∀ a b : ℝ, 0 ≤ a → b ≤ bAsym p → deriv (fun y => spurLogLoss p a y) b < 0) ∧
+     (∀ a b : ℝ, 0 < a → bInit p ≤ b → 0 < deriv (fun y => spurLogLoss p a y) b)) ∧
+    (0 < aFlip p ∧ bStar p (aFlip p) = aFlip p ∧
+     (∀ a : ℝ, a < aFlip p → a - bStar p a < 0) ∧
+     (∀ a : ℝ, aFlip p < a → 0 < a - bStar p a)) ∧
+    (∀ a b : ℝ, droLogLoss a 0 = logLoss a ∧ (b ≠ 0 → droLogLoss a 0 < droLogLoss a b))
+
+theorem temperature_scaling_multiclass_calibration {N K : ℕ} (hN : 0 < N) (hK : 0 < K)
+    (z y : Fin N → Fin K → ℝ) (hy_sum : ∀ i, ∑ k : Fin K, y i k = 1) :
+    (∀ β : ℝ, tempNLL β z y =
+      (∑ i : Fin N, -∑ k : Fin K, y i k * Real.log (tempSoftmax β (z i) k)) / (N : ℝ)) ∧
+    tempNLL 0 z y = Real.log (K : ℝ) ∧
+    (∀ (β : ℝ) (c : Fin N → ℝ),
+      tempNLL β (fun i k => z i k + c i) y = tempNLL β z y) ∧
+    (∀ (β : ℝ), 0 < β → ∀ (i : Fin N) (k₁ k₂ : Fin K),
+      tempSoftmax β (z i) k₁ > tempSoftmax β (z i) k₂ ↔ z i k₁ > z i k₂) ∧
+    (∀ β : ℝ, HasDerivAt (fun t => tempNLL t z y) (tempNLLGrad β z y) β) ∧
+    (∀ β : ℝ, HasDerivAt (fun t => tempNLLGrad t z y) (tempNLLHess β z) β) ∧
+    (∀ β : ℝ, 0 ≤ tempNLLHess β z ∧
+      (0 < tempNLLHess β z ↔ ∃ i : Fin N, ∃ k₁ k₂ : Fin K, z i k₁ ≠ z i k₂)) ∧
+    ((∃ i : Fin N, ∃ k₁ k₂ : Fin K, z i k₁ ≠ z i k₂) →
+      StrictMono (fun β => tempNLLGrad β z y) ∧
+      (∀ βStar : ℝ, tempNLLGrad βStar z y = 0 →
+        ∀ β : ℝ, β ≠ βStar → tempNLL βStar z y < tempNLL β z y) ∧
+      (0 < tempNLLGrad 1 z y →
+        (∀ β : ℝ, 1 < β → tempNLL 1 z y < tempNLL β z y) ∧
+        (∀ βStar : ℝ, tempNLLGrad βStar z y = 0 → βStar < 1)) ∧
+      (tempNLLGrad 1 z y < 0 →
+        (∀ β : ℝ, β < 1 → tempNLL 1 z y < tempNLL β z y) ∧
+        (∀ βStar : ℝ, tempNLLGrad βStar z y = 0 → 1 < βStar))) ∧
+    ((∑ i : Fin N, (∑ k : Fin K, z i k) / (K : ℝ)) / (N : ℝ) <
+        (∑ i : Fin N, pMeanK (y i) (z i)) / (N : ℝ) →
+      (∑ i : Fin N, pMeanK (y i) (z i)) / (N : ℝ) <
+        (∑ i : Fin N, Finset.univ.sup' ⟨⟨0, hK⟩, Finset.mem_univ _⟩ (z i)) / (N : ℝ) →
+      ∃ βStar : ℝ, 0 < βStar ∧ tempNLLGrad βStar z y = 0 ∧
+        ∀ β : ℝ, β ≠ βStar → tempNLL βStar z y < tempNLL β z y)
+
+theorem covariate_shift_radon_nikodym_and_ess {α : Type*} [MeasurableSpace α]
+    (ν μ : Measure α) [IsProbabilityMeasure ν] [IsProbabilityMeasure μ] (hνμ : ν ≪ μ) :
+    let w := iwDensity ν μ
+    (∀ ℓ : α → ℝ, (Integrable (fun x => w x * ℓ x) μ ↔ Integrable ℓ ν) ∧
+      ∫ x, w x * ℓ x ∂μ = ∫ x, ℓ x ∂ν) ∧
+    (Integrable w μ ∧ ∫ x, w x ∂μ = 1) ∧
+    (Integrable (fun x => w x ^ 2) μ →
+      0 ≤ chiSqDiv ν μ ∧
+      chiSqDiv ν μ = (∫ x, w x ^ 2 ∂μ) - 1 ∧
+      (chiSqDiv ν μ = 0 ↔ ν = μ) ∧
+      ∫ x, |w x - 1| ∂μ ≤ Real.sqrt (chiSqDiv ν μ) ∧
+      (∀ (ℓ : α → ℝ) (M : ℝ), 0 ≤ M → AEStronglyMeasurable ℓ μ →
+        (∀ᵐ x ∂μ, |ℓ x| ≤ M) →
+        |∫ x, ℓ x ∂ν - ∫ x, ℓ x ∂μ| ≤ M * Real.sqrt (chiSqDiv ν μ)) ∧
+      (∀ (ℓ : α → ℝ) (M : ℝ) (n : ℝ), 0 ≤ M → 0 < n →
+        AEStronglyMeasurable ℓ μ → (∀ᵐ x ∂μ, |ℓ x| ≤ M) →
+        (∫ x, (w x * ℓ x) ^ 2 ∂μ) / n ≤ M ^ 2 / contESS n (chiSqDiv ν μ))) ∧
+    (∀ B : ℝ, (∀ᵐ x ∂μ, ν.rnDeriv μ x ≤ ENNReal.ofReal B) →
+      1 ≤ B ∧
+      (∀ ℓ : α → ℝ, Integrable ℓ μ → (∀ᵐ x ∂μ, 0 ≤ ℓ x) → ∫ x, ℓ x ∂ν ≤ B * ∫ x, ℓ x ∂μ) ∧
+      Integrable (fun x => w x ^ 2) μ ∧
+      chiSqDiv ν μ ≤ B - 1 ∧
+      (∀ n : ℝ, 0 < n → n / B ≤ contESS n (chiSqDiv ν μ) ∧ contESS n (chiSqDiv ν μ) ≤ n)) ∧
+    (∀ (C M : ℝ) (ℓ : α → ℝ), 0 < C → 0 ≤ M →
+      AEStronglyMeasurable ℓ μ → (∀ᵐ x ∂μ, |ℓ x| ≤ M) →
+      let wC := fun x => min (w x) C
+      ∫ x, (wC x) ^ 2 ∂μ ≤ C ∧
+      |∫ x, wC x * ℓ x ∂μ - ∫ x, ℓ x ∂ν| ≤ M * ∫ x, (w x - wC x) ∂μ)
+
+theorem shift_calibration_d43_witness :
+    bStar (3 / 4) 0 = Real.log 3 ∧
+    bAsym (3 / 4) = (1 / 2) * Real.log 3 ∧
+    aFlip (3 / 4) = (1 / 2) * Real.log 5 ∧
+    bStar (3 / 4) ((1 / 2) * Real.log 5) = (1 / 2) * Real.log 5 ∧
+    (1 / 2) * Real.log 3 < bStar (3 / 4) 1 ∧
+    droLogLoss 1 0 < droLogLoss 1 (bStar (3 / 4) 1) ∧
+    (let z : Fin 1 → Fin 3 → ℝ := ![![2, 0, 0]]
+     let y : Fin 1 → Fin 3 → ℝ := ![![3 / 4, 1 / 8, 1 / 8]]
+     let βStar : ℝ := (1 / 2) * Real.log 6
+     0 < βStar ∧ βStar < 1 ∧ 0 < tempNLLGrad 1 z y ∧
+     tempNLLGrad βStar z y = 0 ∧ tempNLL βStar z y < tempNLL 1 z y) ∧
+    (let μ : Measure Bool := (1 / 2 : ENNReal) • Measure.dirac false + (1 / 2 : ENNReal) • Measure.dirac true
+     let ν : Measure Bool := μ.withDensity (fun b => if b then ENNReal.ofReal (1 / 2) else ENNReal.ofReal (3 / 2))
+     chiSqDiv ν μ = 1 / 4 ∧ contESS 100 (chiSqDiv ν μ) = 80)
 
 ```

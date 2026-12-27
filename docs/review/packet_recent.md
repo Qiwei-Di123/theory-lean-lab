@@ -20,14 +20,124 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d9b26bf`, committed `2026-12-27 19:39:34 +0000`)
-- **Generated**: `2026-12-27 19:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 203 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `203` Lean files (`140,125` lines), **`1324`** public `theorem` declarations, **`452`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=43 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3b522b6`, committed `2026-12-27 20:06:27 +0000`)
+- **Generated**: `2026-12-27 20:11 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 205 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `205` Lean files (`142,182` lines), **`1332`** public `theorem` declarations, **`452`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=43 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A43` — A43 (`A-9` | Level-2 Deepening): Contractive DEQ Parameter Sensitivity, — Anchored vs. Collapsing Looped Attention & PonderNet Geometric Halting Budget Law
+*File*: `TheoryLab/NNSubRiemannian/A43DEQSensitivityAnchoredAttentionAndPonderNet.lean` (849 lines | 4 theorems, 0 lemmas, 10 defs)
+
+**Definitions**: `supNorm`, `vecMax`, `vecMin`, `vecSpan`, `attnMul`, `anchorStep`, `dirEnergy`, `ponderSurvive`, `ponderProb`, `bernKL`
+
+```lean
+theorem contractive_deq_param_sensitivity_and_ift
+    {Θ E : Type*} [SeminormedAddCommGroup Θ] [SeminormedAddCommGroup E]
+    (f : Θ → E → E) (zStar : Θ → E) {L Lθ : ℝ}
+    (hL0 : 0 ≤ L) (hL1 : L < 1) (hLθ : 0 ≤ Lθ)
+    (hcontr : ∀ θ z₁ z₂, ‖f θ z₁ - f θ z₂‖ ≤ L * ‖z₁ - z₂‖)
+    (hlip : ∀ θ₁ θ₂ z, ‖f θ₁ z - f θ₂ z‖ ≤ Lθ * ‖θ₁ - θ₂‖)
+    (hfix : ∀ θ, f θ (zStar θ) = zStar θ) :
+    (∀ θ z, f θ z = z → ‖z - zStar θ‖ = 0) ∧
+    (∀ θ₁ θ₂, ‖zStar θ₁ - zStar θ₂‖ ≤ (Lθ / (1 - L)) * ‖θ₁ - θ₂‖) ∧
+    (∀ θ₁ θ₂ (k : ℕ),
+      ‖(f θ₂)^[k] (zStar θ₁) - zStar θ₂‖ ≤ L ^ k * ((Lθ / (1 - L)) * ‖θ₁ - θ₂‖)) ∧
+    (∀ (θ : ℕ → Θ) (z : ℕ → E) (η G : ℝ), 0 ≤ η → 0 ≤ G →
+      (∀ t, z (t + 1) = f (θ (t + 1)) (z t)) →
+      (∀ t, ‖θ (t + 1) - θ t‖ ≤ η * G) →
+      ∀ t : ℕ, ‖z t - zStar (θ t)‖ ≤
+        L ^ t * ‖z 0 - zStar (θ 0)‖ + Lθ * η * G / (1 - L) ^ 2) ∧
+    (∀ θ₁ θ₂, 0 < ‖θ₁ - θ₂‖ → ‖zStar θ₁ - zStar θ₂‖ / ‖θ₁ - θ₂‖ ≤ Lθ / (1 - L)) ∧
+    (∀ (g : ℝ → ℝ) (J b θ h : ℝ), J ≠ 1 → h ≠ 0 →
+      (∀ u, g u = J * g u + u * b) →
+      (g (θ + h) - g θ) / h = (1 - J)⁻¹ * b)
+
+theorem looped_attention_anchoring_vs_collapse
+    {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ)
+    (hAnn : ∀ i j, 0 ≤ A i j) (hArow : ∀ i, ∑ j : Fin n, A i j = 1) :
+    (∀ γ : ℝ, 0 < γ → (∀ i j, γ ≤ A i j) →
+      (n : ℝ) * γ ≤ 1 ∧
+      (∀ v : Fin n → ℝ, vecSpan hn (attnMul A v) ≤ (1 - (n : ℝ) * γ) * vecSpan hn v) ∧
+      (∀ h0 : Fin n → ℝ, ∀ t : ℕ,
+        vecSpan hn ((attnMul A)^[t] h0) ≤ (1 - (n : ℝ) * γ) ^ t * vecSpan hn h0) ∧
+      (∀ h0 : Fin n → ℝ, Tendsto (fun t : ℕ => vecSpan hn ((attnMul A)^[t] h0)) atTop (𝓝 0))) ∧
+    (∀ α : ℝ, 0 < α → α ≤ 1 →
+      (∀ h0 v₁ v₂ : Fin n → ℝ,
+        supNorm hn (fun i => anchorStep α A h0 v₁ i - anchorStep α A h0 v₂ i) ≤
+          (1 - α) * supNorm hn (fun i => v₁ i - v₂ i)) ∧
+      (∀ h0 hStar v0 : Fin n → ℝ, anchorStep α A h0 hStar = hStar →
+        (∀ t : ℕ, supNorm hn (fun i => (anchorStep α A h0)^[t] v0 i - hStar i) ≤
+          (1 - α) ^ t * supNorm hn (fun i => v0 i - hStar i)) ∧
+        Tendsto (fun t : ℕ => supNorm hn (fun i => (anchorStep α A h0)^[t] v0 i - hStar i))
+          atTop (𝓝 0)) ∧
+      (∀ h0 h0' hStar hStar' : Fin n → ℝ,
+        anchorStep α A h0 hStar = hStar →
+        anchorStep α A h0' hStar' = hStar' →
+        (α / (2 - α)) * supNorm hn (fun i => h0 i - h0' i) ≤
+          supNorm hn (fun i => hStar i - hStar' i))) ∧
+    (∀ α β : ℝ, 0 ≤ α → α ≤ 1 → 0 ≤ β → β ≤ 1 →
+      let Alazy : Matrix (Fin n) (Fin n) ℝ :=
+        fun i j => (if i = j then 1 - β else 0) + β / (n : ℝ)
+      let c := fun t : ℕ => α / (α + β - α * β) +
+        (1 - α / (α + β - α * β)) * ((1 - α) * (1 - β)) ^ t
+      (∀ h0 : Fin n → ℝ,
+        (α = 0 → ∀ t : ℕ, dirEnergy ((attnMul Alazy)^[t] h0) = (1 - β) ^ (2 * t) * dirEnergy h0) ∧
+        (0 < α → ∀ t : ℕ, 0 < α + β - α * β →
+          dirEnergy ((anchorStep α Alazy h0)^[t] h0) = (c t) ^ 2 * dirEnergy h0 ∧
+          α ^ 2 * dirEnergy h0 ≤ dirEnergy ((anchorStep α Alazy h0)^[t] h0))))
+
+theorem pondernet_geometric_halting_budget_and_kl_reg :
+    (∀ (lam : ℕ → ℝ) (N : ℕ),
+      (∑ k ∈ Finset.range N, ponderProb lam k) + ponderSurvive lam N = 1) ∧
+    (∀ (lam : ℕ → ℝ), (∀ k, 0 ≤ lam k ∧ lam k ≤ 1) →
+      ∀ N : ℕ, 0 ≤ ponderSurvive lam N ∧ ponderSurvive lam N ≤ 1 ∧
+        ∀ k, 0 ≤ ponderProb lam k) ∧
+    (∀ (p : ℝ), 0 < p → p ≤ 1 →
+      (∀ k : ℕ, ponderSurvive (fun _ => p) k = (1 - p) ^ k) ∧
+      (∀ N : ℕ,
+        (∑ k ∈ Finset.range N, ((k + 1 : ℕ) : ℝ) * ponderProb (fun _ => p) k) +
+          (N : ℝ) * (1 - p) ^ N = (1 - (1 - p) ^ N) / p) ∧
+      Tendsto (fun N : ℕ =>
+        ∑ k ∈ Finset.range N, ((k + 1 : ℕ) : ℝ) * ponderProb (fun _ => p) k) atTop (𝓝 (1 / p))) ∧
+    (∀ (lam : ℕ → ℝ) (pPrior : ℝ) (N : ℕ),
+      0 < pPrior → pPrior < 1 →
+      (∀ k, 0 ≤ lam k ∧ lam k < 1) →
+      let klTot := ∑ k ∈ Finset.range N, ponderSurvive lam k * bernKL (lam k) pPrior
+      0 ≤ klTot ∧ (klTot = 0 ↔ ∀ k < N, lam k = pPrior)) ∧
+    (∀ (E0 β : ℝ), 0 < E0 → 0 < β →
+      (β < E0 →
+        let pStar := Real.sqrt (β / E0)
+        0 < pStar ∧ pStar < 1 ∧ 1 / pStar = Real.sqrt (E0 / β) ∧
+        E0 * pStar + β / pStar = 2 * Real.sqrt (E0 * β) ∧
+        ∀ p : ℝ, 0 < p → p ≤ 1 → p ≠ pStar →
+          E0 * pStar + β / pStar < E0 * p + β / p) ∧
+      (E0 ≤ β → ∀ p : ℝ, 0 < p → p < 1 →
+        E0 * 1 + β / 1 < E0 * p + β / p))
+
+theorem deq_looped_ponder_a43_witness :
+    ‖(2 : ℝ) * 1 - 2 * 0‖ ≤ (1 / (1 - 1 / 2)) * ‖(1 : ℝ) - 0‖ ∧
+    ‖(fun z : ℝ => z / 2 + 1)^[3] 0 - 2‖ ≤ (1 / 2 : ℝ) ^ 3 * 2 ∧
+    (let A : Matrix (Fin 3) (Fin 3) ℝ :=
+       ![![1 / 2, 1 / 4, 1 / 4], ![1 / 4, 1 / 2, 1 / 4], ![1 / 4, 1 / 4, 1 / 2]]
+     (∀ h0 : Fin 3 → ℝ, ∀ t : ℕ,
+       vecSpan (by norm_num) ((attnMul A)^[t] h0) ≤ (1 / 4 : ℝ) ^ t * vecSpan (by norm_num) h0) ∧
+     (∀ hStar hStar' : Fin 3 → ℝ,
+       anchorStep (1 / 2) A ![1, 0, 0] hStar = hStar →
+       anchorStep (1 / 2) A ![0, 0, 0] hStar' = hStar' →
+       (1 / 3 : ℝ) ≤ supNorm (by norm_num) (fun i => hStar i - hStar' i))) ∧
+    ponderProb (fun _ => 1 / 4) 0 + ponderProb (fun _ => 1 / 4) 1 +
+      ponderSurvive (fun _ => 1 / 4) 2 = 1 ∧
+    Tendsto (fun N : ℕ =>
+      ∑ k ∈ Finset.range N, ((k + 1 : ℕ) : ℝ) * ponderProb (fun _ => 1 / 4) k) atTop (𝓝 4) ∧
+    Real.sqrt ((1 : ℝ) / 16) = 1 / 4 ∧
+    (16 : ℝ) * (1 / 4) + 1 / (1 / 4) = 8 ∧
+    (8 : ℝ) < 16 * 1 + 1 / 1
+
+```
 
 ### `M43` — M43 (`M-9` | Level-2 Deepening): Condorcet Majority Vote & Branching-Tree Phase Transition, — UCB1 / PUCT MCTS Regret & `d`-D Reverse-Diffusion Score-Error KL / `W₂` Contraction
 *File*: `TheoryLab/NNSubRiemannian/M43CondorcetMCTSandReverseDiffusion.lean` (1018 lines | 4 theorems, 0 lemmas, 10 defs)
@@ -722,136 +832,5 @@ theorem ot_jko_lsi_m42_witness :
        if i = 0 then Real.exp (-(5 / 2 : ℝ) * t) else -Real.exp (-(5 / 2 : ℝ) * t)
      let y : ℝ → Fin 2 → ℝ := fun _ _ => 0
      particleMSE (x 1) (y 1) ≤ Real.exp (-2) * particleMSE (x 0) (y 0))
-
-```
-
-### `O42` — O42 (`O-7` | Level-2 Deepening toward `SOLID`: Second-Order, Natural Gradient, K-FAC & Spectral — Preconditioning): — Empirical K-FAC Kronecker-Expectation Error & Van Loan–Pitsian
-*File*: `TheoryLab/NNSubRiemannian/O42KFACNewtonSOAPAndRankCollapse.lean` (1026 lines | 4 theorems, 1 lemmas, 10 defs)
-
-**Definitions**: `frobSqP`, `frobInnerP`, `outer`, `kfacEmp`, `kfacFact`, `rearrange`, `signMat`, `dampedInv`, `gradRot45`, `rot45`
-
-```lean
-theorem kfac_kronecker_expectation_error_and_nkp :
-    (∀ {S₁ S₂ m n : ℕ} (pA : Fin S₁ → ℝ) (pG : Fin S₂ → ℝ)
-      (a : Fin S₁ → Fin m → ℝ) (g : Fin S₂ → Fin n → ℝ),
-      ∑ s₁ : Fin S₁, pA s₁ = 1 → ∑ s₂ : Fin S₂, pG s₂ = 1 →
-      (∑ s₁ : Fin S₁, ∑ s₂ : Fin S₂, (pA s₁ * pG s₂) • (outer (a s₁) ⊗ₖ outer (g s₂))) =
-        (∑ s₁ : Fin S₁, pA s₁ • outer (a s₁)) ⊗ₖ (∑ s₂ : Fin S₂, pG s₂ • outer (g s₂)) ∧
-      (∑ s₁ : Fin S₁, ∑ s₂ : Fin S₂, (pA s₁ * pG s₂) • outer (a s₁)) =
-        ∑ s₁ : Fin S₁, pA s₁ • outer (a s₁) ∧
-      (∑ s₁ : Fin S₁, ∑ s₂ : Fin S₂, (pA s₁ * pG s₂) • outer (g s₂)) =
-        ∑ s₂ : Fin S₂, pG s₂ • outer (g s₂)) ∧
-    (∀ {S m n : ℕ} (p : Fin S → ℝ) (a : Fin S → Fin m → ℝ) (g : Fin S → Fin n → ℝ),
-      (kfacEmp p a g - kfacFact p a g).trace =
-        (∑ s : Fin S, p s * (dotProduct (a s) (a s) * dotProduct (g s) (g s))) -
-        (∑ s : Fin S, p s * dotProduct (a s) (a s)) *
-          (∑ s : Fin S, p s * dotProduct (g s) (g s))) ∧
-    (∀ {m n : ℕ} (M : Matrix (Fin m × Fin n) (Fin m × Fin n) ℝ)
-      (A : Matrix (Fin m) (Fin m) ℝ) (B : Matrix (Fin n) (Fin n) ℝ),
-      frobSqP (M - A ⊗ₖ B) =
-        frobSqP (rearrange M - Matrix.of fun (p : Fin m × Fin m) (q : Fin n × Fin n) => A p.1 p.2 * B q.1 q.2)) ∧
-    (∀ {α β : Type*} [Fintype α] [Fintype β] (F K : Matrix α β ℝ),
-      0 < frobSqP K →
-      let cStar := frobInnerP F K / frobSqP K
-      ∀ c : ℝ,
-        frobSqP (F - c • K) = frobSqP (F - cStar • K) + (c - cStar) ^ 2 * frobSqP K ∧
-        frobSqP (F - cStar • K) ≤ frobSqP (F - c • K))
-
-theorem newton_quadratic_convergence_and_damping_interpolator :
-    (∀ {n : ℕ} (J Jinv H Hinv : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → ℝ),
-      J * Jinv = 1 → Hᵀ = H → H * Hinv = 1 →
-      (∀ w : Fin n → ℝ, 0 ≤ dotProduct w (H *ᵥ w)) →
-      let gη := Jᵀ *ᵥ g
-      let Hηinv := Jinv * Hinv * Jinvᵀ
-      dotProduct gη (Hηinv *ᵥ gη) = dotProduct g (Hinv *ᵥ g) ∧
-      Real.sqrt (dotProduct gη (Hηinv *ᵥ gη)) = Real.sqrt (dotProduct g (Hinv *ᵥ g)) ∧
-      (∀ v : Fin n → ℝ,
-        dotProduct g v + (1 / 2 : ℝ) * dotProduct v (H *ᵥ v) =
-          -(1 / 2 : ℝ) * dotProduct g (Hinv *ᵥ g) +
-          (1 / 2 : ℝ) * dotProduct (v + Hinv *ᵥ g) (H *ᵥ (v + Hinv *ᵥ g)) ∧
-        -(1 / 2 : ℝ) * dotProduct g (Hinv *ᵥ g) ≤
-          dotProduct g v + (1 / 2 : ℝ) * dotProduct v (H *ᵥ v)) ∧
-      dotProduct g (-(Hinv *ᵥ g)) + (1 / 2 : ℝ) * dotProduct (-(Hinv *ᵥ g)) (H *ᵥ (-(Hinv *ᵥ g))) =
-        -(1 / 2 : ℝ) * dotProduct g (Hinv *ᵥ g)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-      (x g step : ℕ → E) (H Hinv : ℕ → E →ₗ[ℝ] E) (xStar : E) {μ M : ℝ},
-      0 < μ → 0 < M →
-      (∀ k : ℕ, x (k + 1) = x k - step k) →
-      (∀ k : ℕ, step k = Hinv k (g k)) →
-      (∀ k : ℕ, ∀ v : E, Hinv k (H k v) = v) →
-      (∀ k : ℕ, ∀ v : E, ‖Hinv k v‖ ≤ μ⁻¹ * ‖v‖) →
-      (∀ k : ℕ, ‖g k - H k (x k - xStar)‖ ≤ (M / 2) * ‖x k - xStar‖ ^ 2) →
-      let q := (M / (2 * μ)) * ‖x 0 - xStar‖
-      (∀ k : ℕ, ‖x (k + 1) - xStar‖ ≤ (M / (2 * μ)) * ‖x k - xStar‖ ^ 2) ∧
-      (∀ k : ℕ, ‖x k - xStar‖ ≤ (2 * μ / M) * q ^ (2 ^ k)) ∧
-      (q < 1 → Tendsto (fun k => ‖x k - xStar‖) atTop (𝓝 0))) ∧
-    (∀ {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (γ : ℝ),
-      Qᵀ * Q = 1 → Q * Qᵀ = 1 → (∀ i : Fin n, 0 < lam i) → 0 < γ →
-      let H := Q * Matrix.diagonal lam * Qᵀ
-      let Dinv := dampedInv Q lam γ
-      (H + γ • (1 : Matrix (Fin n) (Fin n) ℝ)) * Dinv = 1 ∧
-      Dinv * (H + γ • (1 : Matrix (Fin n) (Fin n) ℝ)) = 1 ∧
-      (∀ (g v : Fin n → ℝ),
-        dotProduct g (-(Dinv *ᵥ g)) + (1 / 2 : ℝ) * dotProduct (-(Dinv *ᵥ g)) ((H + γ • 1) *ᵥ (-(Dinv *ᵥ g))) ≤
-        dotProduct g v + (1 / 2 : ℝ) * dotProduct v ((H + γ • 1) *ᵥ v)) ∧
-      (∀ (lamMin : ℝ), 0 < lamMin → (∀ i : Fin n, lamMin ≤ lam i) → ∀ (dx : Fin n → ℝ),
-        let dx1 := dx - Dinv *ᵥ (H *ᵥ dx)
-        dotProduct dx1 dx1 ≤ (γ / (lamMin + γ)) ^ 2 * dotProduct dx dx) ∧
-      (∀ (γ₂ : ℝ), γ < γ₂ → ∀ (g : Fin n → ℝ), g ≠ 0 →
-        dotProduct (dampedInv Q lam γ₂ *ᵥ g) (dampedInv Q lam γ₂ *ᵥ g) <
-        dotProduct (Dinv *ᵥ g) (Dinv *ᵥ g)))
-
-theorem shampoo_soap_polar_equivalence_and_adam_rank_collapse :
-    (∀ {m n r : ℕ} (U : Matrix (Fin m) (Fin r) ℝ) (V : Matrix (Fin n) (Fin r) ℝ)
-      (σ : Fin r → ℝ),
-      Uᵀ * U = 1 → Vᵀ * V = 1 → (∀ i : Fin r, 0 < σ i) →
-      let G := U * Matrix.diagonal σ * Vᵀ
-      let L := G * Gᵀ
-      let R := Gᵀ * G
-      let Linv4 := U * Matrix.diagonal (fun i => (Real.sqrt (σ i))⁻¹) * Uᵀ
-      let Rinv4 := V * Matrix.diagonal (fun i => (Real.sqrt (σ i))⁻¹) * Vᵀ
-      (Linv4 * Linv4) * (Linv4 * Linv4) * L = U * Uᵀ ∧
-      (Rinv4 * Rinv4) * (Rinv4 * Rinv4) * R = V * Vᵀ ∧
-      Linv4 * G * Rinv4 = U * Vᵀ) ∧
-    (∀ {m n : ℕ} (U : Matrix (Fin m) (Fin m) ℝ) (V : Matrix (Fin n) (Fin n) ℝ)
-      (G : Matrix (Fin m) (Fin n) ℝ),
-      Uᵀ * U = 1 → U * Uᵀ = 1 → Vᵀ * V = 1 → V * Vᵀ = 1 →
-      frobSqP (Uᵀ * G * V) = frobSqP G ∧
-      (∀ c : ℝ, 0 < c → U * signMat (Uᵀ * (c • G) * V) * Vᵀ = U * signMat (Uᵀ * G * V) * Vᵀ)) ∧
-    (∀ {d : ℕ} (U V : Matrix (Fin d) (Fin d) ℝ) (σ : Fin d → ℝ),
-      Uᵀ * U = 1 → Vᵀ * V = 1 → (∀ i : Fin d, 0 < σ i) →
-      U * signMat (Uᵀ * (U * Matrix.diagonal σ * Vᵀ) * V) * Vᵀ = U * Vᵀ) ∧
-    (rot45ᵀ * rot45 = 1 ∧ rot45 * rot45ᵀ = 1 ∧
-      gradRot45 = rot45 * Matrix.diagonal ![(10 : ℝ), 1] * rot45ᵀ ∧
-      gradRot45.det = 10 ∧ gradRot45.rank = 2 ∧
-      signMat gradRot45 = !![1, 1; 1, 1] ∧
-      (signMat gradRot45).det = 0 ∧ (signMat gradRot45).rank = 1 ∧
-      signMat gradRot45 *ᵥ ![-1, (1 : ℝ)] = 0 ∧
-      let Linv4 := rot45 * Matrix.diagonal (fun i => (Real.sqrt (![(10 : ℝ), 1] i))⁻¹) * rot45ᵀ
-      Linv4 * gradRot45 * Linv4 = 1 ∧
-      rot45 * signMat (rot45ᵀ * gradRot45 * rot45) * rot45ᵀ = 1 ∧
-      (1 : Matrix (Fin 2) (Fin 2) ℝ).det = 1 ∧
-      (1 : Matrix (Fin 2) (Fin 2) ℝ).rank = 2)
-
-theorem kfac_newton_soap_o42_witness :
-    (let p : Fin 4 → ℝ := fun _ => 1 / 4
-     let a : Fin 4 → Fin 2 → ℝ := ![![2, 0], ![-2, 0], ![0, 1], ![0, -1]]
-     let g : Fin 4 → Fin 2 → ℝ := ![![2, 0], ![-2, 0], ![0, 1], ![0, -1]]
-     (∑ s : Fin 4, p s = 1) ∧
-     (∑ s : Fin 4, p s • a s = 0) ∧
-     (∑ s : Fin 4, p s • g s = 0) ∧
-     (kfacEmp p a g - kfacFact p a g).trace = 9 / 4 ∧
-     0 < frobSqP (kfacEmp p a g - kfacFact p a g)) ∧
-    ((let f' : ℝ → ℝ := fun x => x + x ^ 2 / 2
-      let f'' : ℝ → ℝ := fun x => 1 + x
-      let x1 : ℝ := (1 / 4 : ℝ) - f' (1 / 4) / f'' (1 / 4)
-      (∀ t : ℝ, HasDerivAt f' (f'' t) t) ∧
-      x1 = 1 / 40 ∧ |x1| ≤ 1 * (1 / 4 : ℝ) ^ 2)) ∧
-    (let Hinv1 := dampedInv (1 : Matrix (Fin 2) (Fin 2) ℝ) ![(10 : ℝ), 1] 1
-     let Hinv4 := dampedInv (1 : Matrix (Fin 2) (Fin 2) ℝ) ![(10 : ℝ), 1] 4
-     dotProduct (Hinv4 *ᵥ ![1, 1]) (Hinv4 *ᵥ ![1, 1]) <
-     dotProduct (Hinv1 *ᵥ ![1, 1]) (Hinv1 *ᵥ ![1, 1])) ∧
-    (gradRot45.rank = 2 ∧ (signMat gradRot45).rank = 1 ∧
-      rot45 * signMat (rot45ᵀ * gradRot45 * rot45) * rot45ᵀ = 1)
 
 ```
