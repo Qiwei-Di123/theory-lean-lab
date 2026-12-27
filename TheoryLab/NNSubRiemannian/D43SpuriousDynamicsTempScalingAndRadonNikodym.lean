@@ -110,10 +110,9 @@ private lemma hasDerivAt_logLoss (z : ℝ) : HasDerivAt logLoss (-sigTail z) z :
   field_simp [hexp_pos.ne', hden1, hden2]
   ring
 
-private lemma logLoss_strictAnti : StrictAnti logLoss :=
-  strictAnti_of_deriv_neg (f := logLoss)
-    (continuous_iff_continuousAt.mpr fun z => (hasDerivAt_logLoss z).differentiableAt.continuousAt)
-    (fun z => by rw [(hasDerivAt_logLoss z).deriv]; linarith [sigTail_pos z])
+private lemma logLoss_strictAnti : StrictAnti logLoss := fun _ _ hxy => by
+  unfold logLoss
+  exact Real.log_lt_log (by positivity) (by linarith [Real.exp_lt_exp.mpr (neg_lt_neg hxy)])
 
 private lemma sigTail_strictAnti : StrictAnti sigTail := by
   intro x y hxy
@@ -143,8 +142,7 @@ private lemma uStar_quad_eq {p : ℝ} (hp1 : 1 / 2 < p) (hp2 : p < 1) (a : ℝ) 
   change (1 - p) * Real.exp a * (((2 * p - 1) + s) / (2 * (1 - p) * Real.exp a)) ^ 2 -
     (2 * p - 1) * (((2 * p - 1) + s) / (2 * (1 - p) * Real.exp a)) - p * Real.exp a = 0
   field_simp [h1p.ne', hea.ne']
-  rw [show ((2 * p - 1) + s) ^ 2 = (2 * p - 1) ^ 2 + 2 * (2 * p - 1) * s + s ^ 2 by ring, hs]
-  ring
+  linear_combination hs
 
 private lemma uStar_rewrite {p : ℝ} (hp1 : 1 / 2 < p) (hp2 : p < 1) (a : ℝ) :
     let q := (2 * p - 1) / (2 * (1 - p) * Real.exp a)
@@ -548,8 +546,7 @@ private lemma hasDerivAt_tempNLLGrad {N K : ℕ} (hK : 0 < K)
   have h := (HasDerivAt.sum (u := Finset.univ) (fun i _ =>
     (hasDerivAt_pMeanK_tempSoftmax hK (z i) β).sub_const (pMeanK (y i) (z i)))).div_const (N : ℝ)
   convert h using 1
-  · ext t; unfold tempNLLGrad; simp
-  · unfold tempNLLHess; rfl
+  ext t; unfold tempNLLGrad; simp
 
 private lemma pMeanK_tempSoftmax_tendsto_max {K : ℕ} (hK : 0 < K) (z : Fin K → ℝ) :
     let M := Finset.univ.sup' ⟨⟨0, hK⟩, Finset.mem_univ _⟩ z
@@ -579,9 +576,10 @@ private lemma pMeanK_tempSoftmax_tendsto_max {K : ℕ} (hK : 0 < K) (z : Fin K �
     intro k hk
     unfold tempSoftmax
     have hden_ge : Real.exp (β * M) ≤ ∑ j : Fin K, Real.exp (β * z j) := by
-      have : Real.exp (β * M) = Real.exp (β * z kStar) := by rw [hkStar]
-      rw [this]
-      exact Finset.single_le_sum (fun j _ => (Real.exp_pos _).le) (Finset.mem_univ kStar)
+      have hz_eq : M = z kStar := hkStar
+      rw [hz_eq]
+      exact Finset.single_le_sum (f := fun j : Fin K => Real.exp (β * z j))
+        (fun j _ => (Real.exp_pos _).le) (Finset.mem_univ kStar)
     calc Real.exp (β * z k) / ∑ j : Fin K, Real.exp (β * z j)
         ≤ Real.exp (β * z k) / Real.exp (β * M) :=
           div_le_div_of_nonneg_left (Real.exp_pos _).le (Real.exp_pos _) hden_ge
@@ -858,7 +856,9 @@ private lemma integral_abs_le_sqrt_integral_sq {α : Type*} [MeasurableSpace α]
     have heval : ∫ x, (|g x| - t) ^ 2 ∂μ = b - 2 * a * t + t ^ 2 := by
       have hsub_eq : (fun x => (|g x| - t) ^ 2) = fun x => (g x ^ 2 - (2 * t) * |g x|) + t ^ 2 := by
         ext x; rw [sub_sq, sq_abs]; ring
-      rw [hsub_eq, integral_add (hg2_int.sub (hg_int.abs.const_mul (2 * t))) (integrable_const (t ^ 2)),
+      have hgi : Integrable (fun x => g x ^ 2 - (2 * t) * |g x|) μ :=
+        hg2_int.sub (hg_int.abs.const_mul (2 * t))
+      rw [hsub_eq, integral_add hgi (integrable_const (t ^ 2)),
         integral_sub hg2_int (hg_int.abs.const_mul (2 * t)), integral_const_mul, integral_const]
       simp [a, b]
     linarith
@@ -935,7 +935,8 @@ theorem covariate_shift_radon_nikodym_and_ess {α : Type*} [MeasurableSpace α]
     have heval : chiSqDiv ν μ = (∫ x, w x ^ 2 ∂μ) - 1 := by
       change ∫ x, (w x - 1) ^ 2 ∂μ = _
       have heq : (fun x => (w x - 1) ^ 2) = fun x => (w x ^ 2 - 2 * w x) + 1 := by ext x; ring
-      rw [heq, integral_add (hw2.sub (hw_int.const_mul 2)) (integrable_const 1),
+      have hwi : Integrable (fun x => w x ^ 2 - 2 * w x) μ := hw2.sub (hw_int.const_mul 2)
+      rw [heq, integral_add hwi (integrable_const 1),
         integral_sub hw2 (hw_int.const_mul 2), integral_const_mul, hw_one, integral_const]
       simp; ring
     exact ⟨hsub_int, hnn, heval⟩
@@ -979,19 +980,22 @@ theorem covariate_shift_radon_nikodym_and_ess {α : Type*} [MeasurableSpace α]
             have := mul_le_mul_of_nonneg_left hx (hw_nn x)
             linarith)
       have hdiff_eq : ∫ x, ℓ x ∂ν - ∫ x, ℓ x ∂μ = ∫ x, (w x - 1) * ℓ x ∂μ := by
-        rw [← integral_rnDeriv_mul' hνμ, ← integral_sub hwℓ_int hℓ_int_μ]
-        congr 1; ext x; dsimp only [w, iwDensity]; ring
+        rw [← integral_rnDeriv_mul' hνμ]
+        change ∫ x, w x * ℓ x ∂μ - ∫ x, ℓ x ∂μ = ∫ x, (w x - 1) * ℓ x ∂μ
+        rw [← integral_sub hwℓ_int hℓ_int_μ]
+        congr 1; ext x; ring
       rw [hdiff_eq]
       calc |∫ x, (w x - 1) * ℓ x ∂μ|
           ≤ ∫ x, |(w x - 1) * ℓ x| ∂μ := by
             simpa [Real.norm_eq_abs] using norm_integral_le_integral_norm (fun x => (w x - 1) * ℓ x)
         _ ≤ ∫ x, M * |w x - 1| ∂μ := by
-            apply integral_mono_ae ((hwℓ_int.sub hℓ_int_μ).congr (Eventually.of_forall fun x => by ring)).abs
+            have hint_sub : Integrable (fun x => (w x - 1) * ℓ x) μ :=
+              (hwℓ_int.sub hℓ_int_μ).congr (Eventually.of_forall fun x => by change w x * ℓ x - ℓ x = _; ring)
+            apply integral_mono_ae hint_sub.abs
               ((hw_int.sub (integrable_const 1)).abs.const_mul M)
             filter_upwards [hℓ_bd] with x hx
-            rw [abs_mul]
-            have := mul_le_mul_of_nonneg_left hx (abs_nonneg (w x - 1))
-            linarith
+            rw [abs_mul, mul_comm M]
+            exact mul_le_mul_of_nonneg_left hx (abs_nonneg (w x - 1))
         _ = M * ∫ x, |w x - 1| ∂μ := integral_const_mul _ _
         _ ≤ M * Real.sqrt (chiSqDiv ν μ) := mul_le_mul_of_nonneg_left htv hM
     · intro ℓ M n _ hn hℓ_meas hℓ_bd
@@ -1096,20 +1100,23 @@ theorem covariate_shift_radon_nikodym_and_ess {α : Type*} [MeasurableSpace α]
             linarith)
     refine ⟨hwC_var, ?_⟩
     have hdiff : ∫ x, wC x * ℓ x ∂μ - ∫ x, ℓ x ∂ν = ∫ x, (wC x - w x) * ℓ x ∂μ := by
-      rw [← integral_rnDeriv_mul' hνμ, ← integral_sub hwCℓ_int hwℓ_int]
-      congr 1; ext x; dsimp only [w, iwDensity]; ring
+      rw [← integral_rnDeriv_mul' hνμ]
+      change ∫ x, wC x * ℓ x ∂μ - ∫ x, w x * ℓ x ∂μ = ∫ x, (wC x - w x) * ℓ x ∂μ
+      rw [← integral_sub hwCℓ_int hwℓ_int]
+      congr 1; ext x; ring
     rw [hdiff]
     calc |∫ x, (wC x - w x) * ℓ x ∂μ|
         ≤ ∫ x, |(wC x - w x) * ℓ x| ∂μ := by
           simpa [Real.norm_eq_abs] using norm_integral_le_integral_norm (fun x => (wC x - w x) * ℓ x)
       _ ≤ ∫ x, M * (w x - wC x) ∂μ := by
-          apply integral_mono_ae ((hwCℓ_int.sub hwℓ_int).congr (Eventually.of_forall fun x => by ring)).abs
+          have hint_sub : Integrable (fun x => (wC x - w x) * ℓ x) μ :=
+            (hwCℓ_int.sub hwℓ_int).congr (Eventually.of_forall fun x => by change wC x * ℓ x - w x * ℓ x = _; ring)
+          apply integral_mono_ae hint_sub.abs
             ((hw_int.sub hwC_int).const_mul M)
           filter_upwards [hℓ_bd] with x hx
           rw [abs_mul, show |wC x - w x| = w x - wC x by
-            rw [abs_of_nonpos (by linarith [hwC_le_w x])]; ring]
-          have := mul_le_mul_of_nonneg_left hx (show 0 ≤ w x - wC x by linarith [hwC_le_w x])
-          linarith
+            rw [abs_of_nonpos (by linarith [hwC_le_w x])]; ring, mul_comm M]
+          exact mul_le_mul_of_nonneg_left hx (show 0 ≤ w x - wC x by linarith [hwC_le_w x])
       _ = M * ∫ x, (w x - wC x) ∂μ := integral_const_mul _ _
 
 /-! ### Part 4: Concrete Witnesses (`D43`) -/
