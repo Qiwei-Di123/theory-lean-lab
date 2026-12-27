@@ -4830,6 +4830,33 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**开启第 24 轮、第 160 个 Lean 文件里程碑！** 仅忠实对齐 `A24.rmsNormEpsVec` 的 `+ ε` 约定；零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
 
+## 2026-12-27 · O33 验真卡片：【跨支柱 `O32 × A32 × O25 × O29 × E08` · 深化 `O-1 / O-2 / O-3 / O-4 / O-5` · 第 161 个 Lean 文件！】`Muon` 软截断 `SWA` `sech²` 阻尼 Jacobian、`RMSNorm-ε → Linear` 预归一化链与三球软截断 `Q/K/V` 敏感度
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3155/3155` jobs [O33 单文件 `24s`]，`check_integrity.py` **161** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O33MuonSoftcapRMSNormAndQKV.lean`
+
+### 一句话白话
+**推进第 24 轮（`A32 → O33 → D32 → M33`），把 `A32` 的两个防爆稳压器 Jacobian 全面接入矩形 `Muon` 谱球控制：**
+1. **`Muon` 软截断 `SWA` `sech²` 阻尼 Jacobian（`O25 × O29 × A32`）**：全步一致 **`‖D_sc t‖ ≤ (R_x κ / (√2 λ_v)) ‖u_{Win}‖₂`**，并保留 `4 e^{-2|x|}` 离群衰减与防塌缩上限！
+2. **`RMSNorm-ε → Muon Linear` 端到端预归一化 Jacobian 链（`O25 × O29 × A32`）**：任意 `W ∈ ℝ^{m×d}` 在 `1/λ` 谱球内时，全步一致 **`‖D_lin t‖ ≤ ‖v‖ / (λ √(‖x‖² + ε)) ≤ ‖v‖ / (λ √ε)`**，径向方向再压至 **`ε ‖x‖ / (λ r³)`**！
+3. **三球矩形软截断 `Q/K/V` 敏感度**：同时与总长度 `T ≥ W + 1` 脱钩，并乘上离群阻尼因子 **`κ`**：**`‖D_sc t‖ ≤ (R_x R_k κ √(min T (W+1))) / (√2 λ_v λ_q λ_k) · δ_q`**！
+
+### 成立前提（与审阅注记）
+- 三条主定理全部保持完全矩形，零额外隐藏假设；3 组量化见证全部使用非零矩形矩阵 `ℝ^{3×2}`。评定为 **`MATCHES`**。
+
+### 极简具体例子（`muon_softcap_rmsnorm_o33_witness`）
+- **离群阻尼 `W_V ∈ ℝ^{3×2}`（`z = (0, 10, 10, 0), λ_v = 1/2`）**：全步 **`‖D_sc t‖ ≤ 8 e^{-20} < 1/500`**（离群敏感度直接砍千倍）！
+- **`RMSNorm-ε → W ∈ ℝ^{3×2}`（`λ = 1/2, ε = 1, x = (1,0)`）**：正交方向 **`≤ √2`**，径向方向 **`≤ 1/√2`**！
+- **三球软截断 `Q/K/V`（`T = 5, W = 1, z = (0,10,10,10,0), δ_q = 1/2`）**：全步 **`‖D_sc t‖ ≤ 2 e^{-20} < 1/2000`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O33MuonSoftcapRMSNormAndQKV.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_softcap_swa_jacobian_bound`、`muon_rmsnorm_linear_jacobian_chain`、`muon_softcap_swa_qkv_jacobian_bound`、`muon_softcap_rmsnorm_o33_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**第 161 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
+
 
 
 
