@@ -104,7 +104,7 @@ private lemma klTerm_ge_sub {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) :
     have hmul : a * Real.log (b / a) ≤ a * (b / a - 1) :=
       mul_le_mul_of_nonneg_left hlog hap.le
     have hsimp : a * (b / a - 1) = b - a := by field_simp [hap.ne']
-    linarith [hflip, hmul, hsimp]
+    rw [hflip]; linarith [hmul, hsimp]
 
 private lemma klTerm_gt_sub_of_ne {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (hne : a ≠ b) :
     a - b < klTerm a b := by
@@ -122,7 +122,7 @@ private lemma klTerm_gt_sub_of_ne {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (hne :
     have hmul : a * Real.log (b / a) < a * (b / a - 1) :=
       mul_lt_mul_of_pos_left hlog hap
     have hsimp : a * (b / a - 1) = b - a := by field_simp [hap.ne']
-    linarith [hflip, hmul, hsimp]
+    rw [hflip]; linarith [hmul, hsimp]
 
 private lemma gibbs_kl_nonneg_and_eq_zero {n : ℕ} {p q : Fin n → ℝ}
     (hp : IsSimplex p) (hq : IsPosSimplex q) :
@@ -262,7 +262,7 @@ private lemma ba_Q_step_freeEnergy_eq {m n : ℕ} (hn : 0 < n)
     calc ∑ y : Fin n, (klTerm (baQStep d β q x y) (q y) + β * (baQStep d β q x y * d x y))
         = ∑ y : Fin n, -(baQStep d β q x y * Real.log (baZ d β q x)) :=
           Finset.sum_congr rfl fun y _ => hterm y
-      _ = -(∑ y : Fin n, baQStep d β q x y * Real.log (baZ d β q x)) := Finset.sum_neg_distrib
+      _ = -(∑ y : Fin n, baQStep d β q x y * Real.log (baZ d β q x)) := Finset.sum_neg_distrib _
       _ = -((∑ y : Fin n, baQStep d β q x y) * Real.log (baZ d β q x)) := by
           rw [Finset.sum_mul]
       _ = -Real.log (baZ d β q x) := by rw [hQ.2, one_mul]
@@ -299,11 +299,11 @@ private lemma ba_Q_step_pythagorean {m n : ℕ} (hn : 0 < n)
         have hratio : Q x y / baQStep d β q x y =
             (Q x y / q y) * baZ d β q x * Real.exp (β * d x y) := by
           unfold baQStep
-          rw [Real.exp_neg]
+          rw [neg_mul, Real.exp_neg]
           field_simp [hqy.ne', hZ.ne', (Real.exp_pos (β * d x y)).ne']
-        rw [hratio, Real.log_mul (mul_pos (div_pos (lt_of_le_of_ne (hQ x).1 y (Ne.symm h0)) hqy)
-              hZ).ne' (Real.exp_pos _).ne',
-            Real.log_mul (div_pos (lt_of_le_of_ne (hQ x).1 y (Ne.symm h0)) hqy).ne' hZ.ne',
+        have hQpos_xy : 0 < Q x y := lt_of_le_of_ne ((hQ x).1 y) (Ne.symm h0)
+        rw [hratio, Real.log_mul (mul_pos (div_pos hQpos_xy hqy) hZ).ne' (Real.exp_pos _).ne',
+            Real.log_mul (div_pos hQpos_xy hqy).ne' hZ.ne',
             Real.log_exp]
         ring
       rw [hlog]
@@ -449,7 +449,9 @@ private lemma kl_convexity_dpi {m n : ℕ}
     · simp only [hne, ↓reduceIte, sub_zero, zero_sub]
       have hterm0 : p x * klTerm (QStar x y) (Q x y) = 0 := by
         unfold klTerm
-        rcases mul_eq_zero.mp hne with h1 | h2 <;> simp [h1, h2]
+        rcases mul_eq_zero.mp hne with h1 | h2
+        · simp [h1]
+        · simp [h2]
       rw [hterm0]
       have hnn : 0 ≤ (baMarg p QStar y / baMarg p Q y) * (p x * Q x y) :=
         mul_nonneg (div_nonneg hmS hmQ.le) (mul_nonneg hpx hqpos.le)
@@ -527,8 +529,37 @@ private lemma kl_convexity_dpi {m n : ℕ}
         by_cases hne : p x * QStar x y = 0 <;> simp [hne]
       rw [hrew, ← Finset.sum_mul]
       rfl
-  simp_rw [Finset.sum_sub_distrib] at hsum
-  linarith [hsum, hLHS, hRHS1, hRHS2]
+  have hsum' :
+      (∑ x : Fin m, ∑ y : Fin n, p x * QStar x y) -
+        (∑ x : Fin m, ∑ y : Fin n, (baMarg p QStar y / baMarg p Q y) * (p x * Q x y)) ≤
+      (∑ x : Fin m, ∑ y : Fin n, p x * klTerm (QStar x y) (Q x y)) -
+        (∑ x : Fin m, ∑ y : Fin n,
+          if p x * QStar x y = 0 then (0 : ℝ)
+          else (p x * QStar x y) * Real.log (baMarg p QStar y / baMarg p Q y)) := by
+    have hL : ∑ x : Fin m, ∑ y : Fin n,
+        ((p x * QStar x y) - (baMarg p QStar y / baMarg p Q y) * (p x * Q x y)) =
+        (∑ x : Fin m, ∑ y : Fin n, p x * QStar x y) -
+          (∑ x : Fin m, ∑ y : Fin n, (baMarg p QStar y / baMarg p Q y) * (p x * Q x y)) := by
+      simp_rw [Finset.sum_sub_distrib]
+    have hR : ∑ x : Fin m, ∑ y : Fin n,
+        (p x * klTerm (QStar x y) (Q x y) -
+          (if p x * QStar x y = 0 then (0 : ℝ)
+            else (p x * QStar x y) * Real.log (baMarg p QStar y / baMarg p Q y))) =
+        (∑ x : Fin m, ∑ y : Fin n, p x * klTerm (QStar x y) (Q x y)) -
+          (∑ x : Fin m, ∑ y : Fin n,
+            if p x * QStar x y = 0 then (0 : ℝ)
+            else (p x * QStar x y) * Real.log (baMarg p QStar y / baMarg p Q y)) := by
+      simp_rw [Finset.sum_sub_distrib]
+    linarith [hsum, hL, hR]
+  have hLHS' : (∑ x : Fin m, ∑ y : Fin n, p x * QStar x y) -
+      (∑ x : Fin m, ∑ y : Fin n, (baMarg p QStar y / baMarg p Q y) * (p x * Q x y)) = 0 := by
+    have hL : ∑ x : Fin m, ∑ y : Fin n,
+        ((p x * QStar x y) - (baMarg p QStar y / baMarg p Q y) * (p x * Q x y)) =
+        (∑ x : Fin m, ∑ y : Fin n, p x * QStar x y) -
+          (∑ x : Fin m, ∑ y : Fin n, (baMarg p QStar y / baMarg p Q y) * (p x * Q x y)) := by
+      simp_rw [Finset.sum_sub_distrib]
+    linarith [hLHS, hL]
+  linarith [hsum', hLHS', hRHS1, hRHS2]
 
 /-- **Theorem 1 (Blahut–Arimoto Alternating Minimization & Csiszár–Tusnády `O(1/T)` Rate)**:
     Exact `Q`-step and `q`-step Pythagorean KL optimality gaps, strict monotonicity,
@@ -622,8 +653,12 @@ theorem blahut_arimoto_alternating_min_and_convergence {m n : ℕ}
     have hqstep := (hqgap t (qSeq t) (hpos t).1)
     have hQstep := (hQgap t QStar hQS).1
     have hmd := ba_marg_freeEnergy_diff hp d β hQS (hpos t).1.1
-    have hdpi := kl_convexity_dpi hp hQS (fun x y => ((hpos t).2 x).1 y) (hpos (t + 1)).1.1
-    linarith [hqstep.1, hqstep.2.1, hQstep, hmd, hdpi]
+    have hdpi : klDiv (baMarg p QStar) (qSeq (t + 1)) ≤
+        ∑ x : Fin m, p x * klDiv (QStar x) (QSeq t x) :=
+      kl_convexity_dpi hp hQS (fun x y => ((hpos t).2 x).1 y) (hpos (t + 1)).1.1
+    have hqstep1 : baFreeEnergy p d β (QSeq t) (qSeq t) - FSeq t = klDiv (qSeq (t + 1)) (qSeq t) := hqstep.1
+    have hqstep2 : 0 ≤ klDiv (qSeq (t + 1)) (qSeq t) := hqstep.2.1
+    linarith [hqstep1, hqstep2, hQstep, hmd, hdpi]
   have hrate : ∀ QStar qStar, (∀ x, IsSimplex (QStar x)) → qStar = baMarg p QStar →
       ∀ T : ℕ, 1 ≤ T →
         FSeq (T - 1) - baFreeEnergy p d β QStar qStar ≤ klDiv qStar q₀ / (T : ℝ) ∧
@@ -644,6 +679,7 @@ theorem blahut_arimoto_alternating_min_and_convergence {m n : ℕ}
         rw [← Finset.sum_neg_distrib]
         exact Finset.sum_congr rfl fun _ _ => by ring
       rw [hneg, this]
+      change -(klDiv qStar (qSeq T) - klDiv qStar q₀) = klDiv qStar q₀ - klDiv qStar (qSeq T)
       ring
     have hqS_simplex : IsSimplex qStar := by
       rw [hmarg]
@@ -688,7 +724,7 @@ theorem blahut_arimoto_alternating_min_and_convergence {m n : ℕ}
                   Finset.single_le_sum (fun y' _ => hqS_simplex.1 y') (Finset.mem_univ y)
               _ = 1 := hqS_simplex.2
           simp only [h0, ↓reduceIte]
-          have hdiv : qStar y / (n : ℝ)⁻¹ = qStar y * (n : ℝ) := by ring
+          have hdiv : qStar y / (n : ℝ)⁻¹ = qStar y * (n : ℝ) := by rw [div_eq_mul_inv, inv_inv]
           rw [hdiv, Real.log_mul hqp.ne' hn_pos.ne']
           have hlog_np : Real.log (qStar y) ≤ 0 := Real.log_nonpos hqp.le hqle1
           nlinarith
@@ -874,7 +910,7 @@ private lemma kraft_prefix_free {n : ℕ} {c : Fin n → List Bool} (hpf : IsPre
     rcases hb with ⟨j, rfl⟩
     exact hpf i j (fun h => hne (congrArg c h))
   have hsum : ∑ i : Fin n, (2 : ℝ)⁻¹ ^ (c i).length = ∑ l ∈ S, (2 : ℝ)⁻¹ ^ l.length :=
-    (Finset.sum_image (fun i _ j _ h => hinj h)).symm
+    (Finset.sum_image (f := fun l : List Bool => (2 : ℝ)⁻¹ ^ l.length) (fun i _ j _ h => hinj h)).symm
   rw [hsum]
   exact kraft_finset_prefix_free (∑ l ∈ S, l.length) S le_rfl hS_pf
 
@@ -982,7 +1018,7 @@ private lemma kraft_mcmillan {n : ℕ} {c : Fin n → List Bool} (hud : IsUnique
       have hlist : List.ofFn a = List.ofFn b := hud _ _ hab
       funext j
       have := congrArg (fun l => l[j.val]?) hlist
-      simp [List.getElem?_ofFn, j.isLt] at this
+      simp [j.isLt] at this
       exact this
     have henc_len : ∀ a : Fin k → Fin n, (enc a).length = ∑ j : Fin k, (c (a j)).length := by
       intro a
@@ -1136,10 +1172,12 @@ theorem kraft_shannon_source_coding_optimality {n : ℕ} :
       have hi := congrFun hpq i
       simpa [q, hZ1] using hi
     · rintro ⟨hZ1, hpℓ⟩
-      have hpq : p = q := funext fun i => by simp [q, hZ1, hpℓ i]
+      have hpq : p = q := funext fun i => by change p i = (2 : ℝ) ^ (-ℓ i) / Z; rw [hZ1, div_one]; exact hpℓ i
       have hkl0 : klDiv p q = 0 := hgibbs.2.mpr hpq
-      have hlogZ0 : Real.log Z = 0 := by rw [hZ1, Real.log_one]
-      linarith [hdecomp, hkl0, hlogZ0]
+      have hlogZ0 : Real.log Z = 0 := by change Real.log (∑ i : Fin n, (2 : ℝ) ^ (-ℓ i)) = 0; rw [hZ1, Real.log_one]
+      change ∑ i : Fin n, p i * ℓ i = shannonH2 p
+      have hzero : (klDiv p q - Real.log Z) / Real.log 2 = 0 := by rw [hkl0, hlogZ0]; ring
+      linarith [hdecomp, hzero]
   · intro p hp
     intro ℓ
     have hn_pos : 0 < n := by
@@ -1220,7 +1258,7 @@ theorem voronoi_midpoint_iff {c₀ c₁ x : ℝ} (hc : c₀ < c₁) :
           ⟨fun h => by nlinarith, fun h => by nlinarith⟩⟩
 
 /-- **Theorem 3b (Centroid Pythagorean MSE Split in Any Real Inner Product Space)**. -/
-theorem centroid_pythagorean_inner {E : Type*} [SeminormedAddCommGroup E] [InnerProductSpace ℝ E]
+theorem centroid_pythagorean_inner {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {m : ℕ} (w : Fin m → ℝ) (x : Fin m → E)
     (hW : 0 < ∑ i : Fin m, w i) (c : E) :
     let W := ∑ i : Fin m, w i
@@ -1399,7 +1437,9 @@ theorem lloyd_max_optimal_quantization :
         have hend : a + (k.val : ℝ) * Δ + Δ = a + ((k.val : ℝ) + 1) * Δ := by ring
         have hmid : a + ((k.val : ℝ) + 1 / 2) * Δ = a + (k.val : ℝ) * Δ + Δ / 2 := by ring
         rw [hend, hmid] at hs
-        linarith [hs]
+        have hz : (a + (k.val : ℝ) * Δ + Δ / 2 - (a + (k.val : ℝ) * Δ + Δ / 2)) ^ 2 = 0 := by ring
+        rw [hz, mul_zero, add_zero] at hs
+        exact hs
       simp_rw [hterm]
       rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
       dsimp [Δ]
@@ -1473,11 +1513,11 @@ theorem blahut_kraft_lloyd_m41_witness :
     have ha_lt1 : a < 1 := by
       have := Real.exp_lt_one_iff.mpr (by linarith : -β < 0)
       exact this
-    have hp : IsSimplex p := ⟨fun i => by fin_cases i <;> norm_num [p], by simp [Fin.sum_univ_two, p]⟩
+    have hp : IsSimplex p := ⟨fun i => by fin_cases i <;> norm_num [p], by simp [Fin.sum_univ_two, p]; norm_num⟩
     have hqS : IsPosSimplex qStar :=
-      ⟨fun i => by fin_cases i <;> norm_num [qStar], by simp [Fin.sum_univ_two, qStar]⟩
+      ⟨fun i => by fin_cases i <;> norm_num [qStar], by simp [Fin.sum_univ_two, qStar]; norm_num⟩
     have hq₀ : IsPosSimplex q₀ :=
-      ⟨fun i => by fin_cases i <;> norm_num [q₀], by simp [Fin.sum_univ_two, q₀]⟩
+      ⟨fun i => by fin_cases i <;> norm_num [q₀], by simp [Fin.sum_univ_two, q₀]; norm_num⟩
     have hQS_eq : QStar = baQStep d β qStar := by
       funext x y
       unfold QStar baQStep baZ
@@ -1515,8 +1555,8 @@ theorem blahut_kraft_lloyd_m41_witness :
       change baqStep p d β q₀ 0 = _
       unfold baqStep baMarg baQStep baZ
       simp only [Fin.sum_univ_two, p, d, q₀, Fin.isValue, Matrix.cons_val_zero,
-        Matrix.cons_val_one, ↓reduceIte, neg_mul, mul_zero, Real.exp_zero, mul_one,
-        Fin.zero_eta, Fin.mk_one, zero_ne_one, one_ne_zero, ← ha_def]
+        Matrix.cons_val_one, ↓reduceIte, neg_mul, mul_zero, neg_zero, Real.exp_zero, mul_one,
+        zero_ne_one, one_ne_zero, ← ha_def]
       field_simp [(by linarith : 0 < 3 + a).ne', (by linarith : 0 < 3 * a + 1).ne']
       ring
     have hq1_lt : qSeq 1 0 < 3 / 4 := by
@@ -1540,10 +1580,11 @@ theorem blahut_kraft_lloyd_m41_witness :
           have := (hBA.1 1).1.2; rwa [Fin.sum_univ_two] at this
         have hq1_1 : qSeq 1 1 = 1 - qSeq 1 0 := by linarith
         unfold baQStep baZ at h00
-        simp only [Fin.sum_univ_two, d, qSeq, baSeq, q₀, ↓reduceIte, neg_mul, mul_zero,
-          Real.exp_zero, mul_one, zero_ne_one, Matrix.cons_val_zero, Matrix.cons_val_one,
-          ← ha_def] at h00
-        rw [hq1_1] at h00
+        simp only [Fin.sum_univ_two, d, ↓reduceIte, neg_mul, mul_zero, neg_zero,
+          Real.exp_zero, mul_one, zero_ne_one, ← ha_def] at h00
+        have hq0_0 : qSeq 0 0 = 3 / 4 := rfl
+        have hq0_1 : qSeq 0 1 = 1 / 4 := rfl
+        rw [hq0_0, hq0_1, hq1_1] at h00
         have hd1 : 0 < (3 : ℝ) / 4 + 1 / 4 * a := by positivity
         have hd2 : 0 < qSeq 1 0 + (1 - qSeq 1 0) * a := by
           have h1 : 0 < (1 - qSeq 1 0) * a := mul_pos (by linarith) ha_pos
@@ -1595,7 +1636,7 @@ theorem blahut_kraft_lloyd_m41_witness :
   · refine ⟨?_, ?_, ?_, ?_⟩
     · intro i j hne
       fin_cases i <;> fin_cases j <;> simp_all [List.IsPrefix]
-    · rw [Fin.sum_univ_three]; norm_num
+    · rw [Fin.sum_univ_three]; simp; norm_num
     · unfold shannonH2
       rw [Fin.sum_univ_three]
       simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
@@ -1609,7 +1650,7 @@ theorem blahut_kraft_lloyd_m41_witness :
       rw [hlog2, hlog4]
       field_simp [hl]
       norm_num
-    · rw [Fin.sum_univ_three]; norm_num
+    · rw [Fin.sum_univ_three]; simp; norm_num
   -- 3. Bennett uniform quantization witnesses
   · have hb := lloyd_max_optimal_quantization
     have h4 := hb.2.2.2 0 1 4 (by norm_num) (by norm_num)
@@ -1641,7 +1682,7 @@ theorem blahut_kraft_lloyd_m41_witness :
     have hW1 : clusterWt w a₁ 1 = 2 := by
       unfold clusterWt
       rw [show (Finset.univ.filter fun i : Fin 4 => a₁ i = 1) = {2, 3} by decide]
-      norm_num [w]
+      simp [w]; norm_num
     have hc1_0 : c₁ 0 = 1 := by
       unfold c₁ clusterCentroid
       rw [hW0]
@@ -1653,16 +1694,14 @@ theorem blahut_kraft_lloyd_m41_witness :
       rw [hW1]
       simp only [show (0 : ℝ) < 2 by norm_num, ↓reduceIte]
       rw [show (Finset.univ.filter fun i : Fin 4 => a₁ i = 1) = {2, 3} by decide]
-      norm_num [w, x]
+      simp [w, x]; norm_num
     have hmse_10 : quantMSE w x a₁ c₀ = 104 := by
-      unfold quantMSE; rw [Fin.sum_univ_four]; norm_num [w, x, a₁, c₀]
+      unfold quantMSE; rw [Fin.sum_univ_four]; simp [w, x, a₁, c₀]; norm_num
     have hmse_11 : quantMSE w x a₁ c₁ = 4 := by
       unfold quantMSE; rw [Fin.sum_univ_four]
-      simp only [a₁, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.cons_val_three, hc1_0, hc1_1]
-      norm_num [w, x]
+      simp [w, x, a₁, hc1_0, hc1_1]; norm_num
     have hmse_00 : quantMSE w x a₀ c₀ = 244 := by
-      unfold quantMSE; rw [Fin.sum_univ_four]; norm_num [w, x, a₀, c₀]
+      unfold quantMSE; rw [Fin.sum_univ_four]; simp [w, x, a₀, c₀]; norm_num
     exact ⟨hc1_0, hc1_1, hmse_10, hmse_11, by linarith⟩
 
 end TheoryLab.NNSubRiemannian.M41
