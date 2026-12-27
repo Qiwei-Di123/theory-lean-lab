@@ -166,3 +166,4 @@ import TheoryLab.NNSubRiemannian.A32SoftcapSWAJacAndRMSNormJac
 import TheoryLab.NNSubRiemannian.O33MuonSoftcapRMSNormAndQKV
 import TheoryLab.NNSubRiemannian.D32MuonSoftcapRMSNormExp
 import TheoryLab.NNSubRiemannian.M33RMSNormLogSoftcapQKVAndUnified
+import TheoryLab.NNSubRiemannian.A33SiLUDerivSwiGLUJacAndPreNorm

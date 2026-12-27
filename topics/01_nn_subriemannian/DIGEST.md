@@ -4907,6 +4907,36 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**收官第 24 轮、第 163 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
 
+## 2026-12-27 · A33 验真卡片：【跨支柱 `A32 × A28 × A24` · 深化 `A-1 / A-3 / A-4 / A-5` · **开启第 25 轮、第 164 个 Lean 文件！**】`SiLU` 精确导数与全局 `5/4`-Lipschitz 律、维度无关 `SwiGLU` 方向 Jacobian 与 `Pre-Norm` 残差块 Jacobian 放大界
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3154/3154` jobs [A33 单文件 `17s`]，`check_integrity.py` **164** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A33SiLUDerivSwiGLUJacAndPreNorm.lean`
+
+### 一句话白话
+**开启第 25 轮（`A33 → O34 → D33 → M34`），把现代大模型前馈与残差主干的三块关键导数积木一次锁死：**
+1. **`SiLU` 精确导数与全局 `5/4`-Lipschitz 律（`silu_deriv_and_lipschitz`）**：证明 `silu'(x) = σ(x)(1 + x(1 - σ(x)))`，并用初等三次 Taylor 下界证出 `|x σ(x)(1 - σ(x))| ≤ 1/4`，从而全实数域 **`-1/4 ≤ silu'(x) ≤ 5/4`** 且 **`|silu(x) - silu(y)| ≤ (5/4)|x - y|`**！
+2. **维度无关 `SwiGLU` 方向 Jacobian（`swiglu_ffn_directional_jacobian`）**：任意矩形 `W_gate, W_up ∈ ℝ^{d_ff × d}` 与 `W_down ∈ ℝ^{d × d_ff}`（算子范数上界 `G, U, D`），锁死精确方向导数并给出**零 `√d_ff` 维度因子**的 **`‖D_ffn‖ ≤ (9/4) D G U ‖u‖ ‖v‖`**（其中 `9/4 = 5/4 + 1`）！
+3. **`Pre-Norm` `RMSNorm-ε → F` 残差块 Jacobian 放大界（`prenorm_residual_jacobian_bound`）**：对接 `A32.rmsnorm_eps_jacobian_and_contraction`，对任意分支 `F`（沿 `D_rms` 满足 `‖D_F‖ ≤ L_F ‖D_rms‖`），锁死单块 **`‖D_block‖ ≤ (1 + |α| L_F / √ε) ‖v‖`** 与 `L` 层 `1/L` 缩放的深度一致上界 **`(1 + L_F / (L √ε))^L ≤ exp(L_F / √ε)`**！
+
+### 成立前提（与审阅注记）
+- **主定理无缩水**：3 条主定理均保持一般维度与一般实内积空间；`prenorm_residual_jacobian_bound` 甚至比原陈述的“单位球”更强，对**全体** `x, v : E` 成立（沿用 `A24.rmsNormEpsVec` 的 `√(‖x‖² + ε)` 约定，与 `A32` 一致，替换 `ε ↦ ε²` 即得 `1/ε`）。
+- **为什么诚实标 `MINOR_DIFF`（三处细节披露）**：
+  1. 文件顶部 docstring 第 21–22 行仍写了 `exp|x| + exp(-|x|) ≥ 2 + x²` 的草图，实际 Lean 证明采用仅对 `exp y` 展开的三次 Taylor 下界加正多项式 `((y - 5/3)²(y + 19/3) + y/3 + 11/27)/6 ≥ 0`，结论更严格无缩水；
+  2. 见证 2 取了非零矩形矩阵 `ℝ^{3×2}` 但令 `W_gate = W_up = W_gu`；
+  3. 见证 3 写成 `(1 + 1 / 4 * √1)^4 ≤ exp 1`（因 `ε = 1` 数值上等同于 `1 / (4 * √1) = 1/4`），且在 `F = id, x = 0, v = 0` 处调用主定理仅提取深度乘积不等式 `(5/4)^4 ≤ e`。
+
+### 极简具体例子（`silu_swiglu_prenorm_a33_witness`）
+- **`SiLU`**：`silu'(0) = 1/2`，全局 `|silu(x) - silu(y)| ≤ (5/4)|x - y|`。
+- **矩形 `SwiGLU`（`d = 2, d_ff = 3, G = U = 1, D = 2, u = (1,0), v = (0,1)`）**：**`‖D_ffn‖ ≤ (9/4) × 2 × 1 × 1 × 1 × 1 = 9/2`**！
+- **`Pre-Norm` 深度稳定（`L = 4, α = 1/4, ε = 1, L_F = 1`）**：**`(1 + 1/4)^4 = 625/256 ≤ e`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A33SiLUDerivSwiGLUJacAndPreNorm.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `silu_deriv_and_lipschitz`、`swiglu_ffn_directional_jacobian`、`prenorm_residual_jacobian_bound`、`silu_swiglu_prenorm_a33_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**开启第 25 轮、第 164 个 Lean 文件！** 3 条主定理完全匹配甚至更一般，仅上述注释与见证细节已透明披露；零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
 
 
 
