@@ -667,7 +667,7 @@ theorem cot_scratchpad_parity_and_bellman_ford :
         rw [hwalkCost_concat w src mid v q]
         calc bfDist w src (k + 2) v
             ≤ bfDist w src (k + 1) mid + w mid v := hstep_le (k + 1) mid v
-          _ ≤ walkCost w src mid q + w mid v := add_le_add_right (ih q mid (by omega)) _
+          _ ≤ walkCost w src mid q + w mid v := add_le_add (ih q mid (by omega)) le_rfl
     have hwalk_le : ∀ (t : ℕ) (v : Fin n), t ≥ 1 →
         ∀ p : List (Fin n), p.length ≤ t - 1 → bfDist w src t v ≤ walkCost w src v p := by
       intro t v ht p hp
@@ -797,7 +797,7 @@ theorem cot_scratchpad_parity_and_bellman_ford :
                 hwalkCost_split w u v x (as ++ [x] ++ b) c',
                 hwalkCost_split w u x x as b,
                 hwalkCost_split w u v x as c']
-              exact add_le_add_right (le_add_of_nonneg_right hwc_self) _
+              exact add_le_add (le_add_of_nonneg_right hwc_self) le_rfl
         obtain ⟨p', hp'_lt, hp'_le⟩ := hdrop
         by_cases hsmall : p'.length < n - 1
         · exact ⟨p', hsmall, hp'_le⟩
