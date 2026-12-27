@@ -348,27 +348,27 @@ private lemma talagrand_sum_step {n : ℕ} (S : Finset (Fin n → ℝ)) (hS : S.
       have hr : (radSign (σ k) = -1 ∧ radSign (flip σ k) = 1) ∨
           (radSign (σ k) = 1 ∧ radSign (flip σ k) = -1) := by
         cases hσ : σ k
-        · left; exact ⟨by simp [radSign, hσ], by simp [flip, radSign, hσ]⟩
-        · right; exact ⟨by simp [radSign, hσ], by simp [flip, radSign, hσ]⟩
+        · left; exact ⟨by simp [radSign], by simp [flip, radSign, hσ]⟩
+        · right; exact ⟨by simp [radSign], by simp [flip, radSign, hσ]⟩
       have hrest_rew : ∀ (c : ℝ),
           S.sup' hS (fun f => ∑ i ∈ Finset.univ.erase k, radSign (flip σ i) * w k i (f i) + c * G (f k)) =
           S.sup' hS (fun f => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + c * G (f k)) :=
         fun c => congrArg (S.sup' hS) (funext fun f => by rw [heq_rest f])
       rcases hr with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · rw [h1, h2, hrest_rew 1]
-        have hL : (fun f => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + (-1) * G (f k)) =
-            (fun f => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) - G (f k)) :=
+        have hL : (fun f : Fin n → ℝ => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + (-1) * G (f k)) =
+            (fun f : Fin n → ℝ => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) - G (f k)) :=
           funext fun f => by ring
-        have hR : (fun f => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + 1 * G (f k)) =
-            (fun f => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + G (f k)) :=
+        have hR : (fun f : Fin n → ℝ => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + 1 * G (f k)) =
+            (fun f : Fin n → ℝ => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + G (f k)) :=
           funext fun f => by ring
         rw [hL, hR, add_comm]
       · rw [h1, h2, hrest_rew (-1)]
-        have hL : (fun f => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + 1 * G (f k)) =
-            (fun f => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + G (f k)) :=
+        have hL : (fun f : Fin n → ℝ => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + 1 * G (f k)) =
+            (fun f : Fin n → ℝ => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + G (f k)) :=
           funext fun f => by ring
-        have hR : (fun f => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + (-1) * G (f k)) =
-            (fun f => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) - G (f k)) :=
+        have hR : (fun f : Fin n → ℝ => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) + (-1) * G (f k)) =
+            (fun f : Fin n → ℝ => ∑ i ∈ Finset.univ.erase k, radSign (σ i) * w k i (f i) - G (f k)) :=
           funext fun f => by ring
         rw [hL, hR]
     calc 2 * ∑ σ : Fin n → Bool, F σ = ∑ σ : Fin n → Bool, F σ + ∑ σ : Fin n → Bool, F (flip σ) := by
