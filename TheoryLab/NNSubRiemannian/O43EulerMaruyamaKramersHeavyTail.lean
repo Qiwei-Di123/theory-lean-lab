@@ -3,6 +3,7 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -69,6 +70,8 @@ open BigOperators Filter MeasureTheory intervalIntegral
 open scoped Topology
 
 namespace TheoryLab.NNSubRiemannian.O43
+
+noncomputable section
 
 /-! ### Part 1: Euler–Maruyama OU Exact Moments, Stability, Bias & `O(η)` Weak Error -/
 
@@ -291,7 +294,7 @@ theorem euler_maruyama_ou_exact_moments_and_bias
       have hpow : Tendsto (fun k : ℕ => ((1 - η * lam) ^ 2) ^ k) atTop (𝓝 0) :=
         tendsto_geom_zero_of_lt_one hr0 hr1
       have hlim := (hpow.mul_const (w0 - vInfEM lam σ η)).const_add (vInfEM lam σ η)
-      simpa [emVar_closed_form hlam_ne h2] using hlim
+      exact hlim.congr fun k => (emVar_closed_form hlam_ne h2 k).symm
   · intro η hη heq
     have hval : ∀ k, emVar lam σ η v0 k = v0 + (k : ℝ) * (η * σ ^ 2) := by
       intro k
@@ -320,7 +323,8 @@ theorem euler_maruyama_ou_exact_moments_and_bias
     have h2_pos : 0 < 2 - η * lam := by linarith
     have hdiff : vInfEM lam σ η - vGibbs lam σ = σ ^ 2 * η / (2 * (2 - η * lam)) := by
       unfold vInfEM vGibbs
-      field_simp [hlam_ne, h2_pos.ne']
+      have h2' : 2 - lam * η ≠ 0 := by linarith
+      field_simp [hlam_ne, h2_pos.ne', h2']
       ring
     refine ⟨hdiff, ?_, ?_, ?_⟩
     · rw [hdiff]; positivity
@@ -401,7 +405,7 @@ theorem euler_maruyama_ou_exact_moments_and_bias
       exact div_le_self hprod_pos.le h2_ge1
     have hdiff_le : vInfEM lam σ η - vGibbs lam σ ≤ (σ ^ 2 / 2) * η := by
       have hdiff : vInfEM lam σ η - vGibbs lam σ = σ ^ 2 * η / (2 * (2 - η * lam)) := by
-        unfold vInfEM vGibbs; field_simp [hlam_ne, h2_pos.ne']; ring
+        unfold vInfEM vGibbs; have h2' : 2 - lam * η ≠ 0 := by linarith; field_simp [hlam_ne, h2_pos.ne', h2']; ring
       rw [hdiff]
       have hden : 2 ≤ 2 * (2 - η * lam) := by linarith
       calc σ ^ 2 * η / (2 * (2 - η * lam)) ≤ σ ^ 2 * η / 2 :=
@@ -445,7 +449,7 @@ theorem euler_maruyama_ou_exact_moments_and_bias
         rw [emVar_closed_form hlam_ne h2_pos.ne' k]; unfold ouVar; ring
       have hdiff_nn : 0 ≤ vInfEM lam σ η - vGibbs lam σ := by
         have hdiff : vInfEM lam σ η - vGibbs lam σ = σ ^ 2 * η / (2 * (2 - η * lam)) := by
-          unfold vInfEM vGibbs; field_simp [hlam_ne, h2_pos.ne']; ring
+          unfold vInfEM vGibbs; have h2' : 2 - lam * η ≠ 0 := by linarith; field_simp [hlam_ne, h2_pos.ne', h2']; ring
         rw [hdiff]; positivity
       have hr2k_le1 : ((1 - η * lam) ^ 2) ^ k ≤ 1 :=
         pow_le_one₀ hr2_nn (by nlinarith)
@@ -460,7 +464,7 @@ theorem euler_maruyama_ou_exact_moments_and_bias
       have hterm2 : |(v0 - vGibbs lam σ) *
           (((1 - η * lam) ^ 2) ^ k - Real.exp (-2 * lam * ((k : ℝ) * η)))| ≤
           |v0 - vGibbs lam σ| * (lam ^ 2 * ((k : ℝ) * η) * η) := by
-        rw [abs_mul, abs_sub_comm, hexp_2k.symm, abs_of_nonneg hpow2.1]
+        rw [abs_mul, abs_sub_comm (((1 - η * lam) ^ 2) ^ k), hexp_2k.symm, abs_of_nonneg hpow2.1]
         have hbd : ((Real.exp (-(η * lam))) ^ 2) ^ k - ((1 - η * lam) ^ 2) ^ k ≤
             lam ^ 2 * ((k : ℝ) * η) * η := by
           calc ((Real.exp (-(η * lam))) ^ 2) ^ k - ((1 - η * lam) ^ 2) ^ k
@@ -557,8 +561,9 @@ private lemma arrhenius_sum_lb {Φ : ℝ} (hΦ0 : 0 < Φ) (hΦ1 : Φ ≤ 1) :
       (K : ℝ) - Φ * ((K : ℝ) * ((K : ℝ) - 1) / 2) := by
     rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one,
       ← Finset.sum_mul]
-    have hs := sum_range_cast_two K
-    linarith
+    have hs : ∑ t ∈ Finset.range K, (t : ℝ) = (K : ℝ) * ((K : ℝ) - 1) / 2 := by
+      linarith [sum_range_cast_two K]
+    rw [hs]
   rw [hsum, div_le_iff₀ (by positivity)]
   set u := (K : ℝ) * Φ
   set δ := 1 - u
@@ -584,9 +589,9 @@ theorem kramers_double_well_gibbs_and_detailed_balance
     (S : Finset (Fin n)) (x0 : Fin n) (hx0 : x0 ∈ S)
     {Emin Eb : ℝ} (hEmin : E x0 ≤ Emin) :
     -- (1) 1D double-well calculus & Boltzmann–Gibbs ratio
-    (∀ x, HasDerivAt doubleWell (x ^ 3 - x) x) ∧
-    (∀ x, HasDerivAt (fun u : ℝ => u ^ 3 - u) (3 * x ^ 2 - 1) x) ∧
-    (∀ x, x ^ 3 - x = 0 ↔ x = 0 ∨ x = 1 ∨ x = -1) ∧
+    (∀ x : ℝ, HasDerivAt doubleWell (x ^ 3 - x) x) ∧
+    (∀ x : ℝ, HasDerivAt (fun u : ℝ => u ^ 3 - u) (3 * x ^ 2 - 1) x) ∧
+    (∀ x : ℝ, x ^ 3 - x = 0 ↔ x = 0 ∨ x = 1 ∨ x = -1) ∧
     (∀ x, 0 ≤ doubleWell x ∧ (doubleWell x = 0 ↔ x = 1 ∨ x = -1)) ∧
     doubleWell 0 = 1 / 4 ∧
     (3 * (1 : ℝ) ^ 2 - 1 = 2 ∧ 3 * (-1 : ℝ) ^ 2 - 1 = 2 ∧ 3 * (0 : ℝ) ^ 2 - 1 = -1) ∧
@@ -612,7 +617,7 @@ theorem kramers_double_well_gibbs_and_detailed_balance
          conductance π P S ≤ 1 ∧
          conductance π P S ≤ Qcross * Real.exp (-(Eb - Emin) / T) ∧
          stayProb π P S 0 = 1 ∧
-         (∀ t, 1 - (t : ℝ) * conductance π P S ≤ stayProb π P S t) ∧
+         (∀ t : ℕ, 1 - (t : ℝ) * conductance π P S ≤ stayProb π P S t) ∧
          (∀ t η, η ≤ 1 - stayProb π P S t → 0 < Qcross →
            η * Real.exp ((Eb - Emin) / T) / Qcross ≤ (t : ℝ)) ∧
          (0 < conductance π P S → 0 < Qcross →
@@ -624,7 +629,7 @@ theorem kramers_double_well_gibbs_and_detailed_balance
     have h1 : HasDerivAt (fun u : ℝ => u ^ 2 - 1) (2 * x) x := by
       simpa using (hasDerivAt_pow 2 x).sub_const 1
     have h2 := (h1.pow 2).div_const 4
-    convert h2 using 1; ring
+    convert h2 using 1
   · intro x
     have h := (hasDerivAt_pow 3 x).sub (hasDerivAt_id x)
     convert h using 1; ring
@@ -676,7 +681,7 @@ theorem kramers_double_well_gibbs_and_detailed_balance
           le_min zero_le_one (div_nonneg (mul_nonneg (hπ_pos y).le (hQ_nn y x))
             (mul_nonneg (hπ_pos x).le hqpos.le))
         exact ⟨mul_nonneg hqpos.le hmin_nn,
-          by simpa using mul_le_mul_of_nonneg_left (min_le_left _ _) hqpos.le⟩
+          by simpa [mul_one] using mul_le_mul_of_nonneg_left (min_le_left (1 : ℝ) ((π y * Q y x) / (π x * Q x y))) hqpos.le⟩
     have hP_nn : ∀ x y, 0 ≤ P x y := by
       intro x y
       change 0 ≤ mhStep π Q x y
@@ -731,7 +736,6 @@ theorem kramers_double_well_gibbs_and_detailed_balance
         rw [heq, ← Real.exp_sub]; congr 1; ring
       rw [hratio]
     · intro hBar
-      dsimp only
       set Qcross := ∑ x ∈ S, ∑ y ∈ Sᶜ, Q x y
       have hmass_pos : 0 < setMass π S :=
         Finset.sum_pos (fun x _ => hπ_pos x) ⟨x0, hx0⟩
@@ -949,7 +953,7 @@ private lemma paretoTruncMom_eq {α q R : ℝ} (hR : 1 ≤ R) :
     exact Or.inl (lt_of_lt_of_le zero_lt_one hx.1).ne'
   by_cases hqa : q = α
   · subst hqa
-    simp only [↓reduceIte, sub_self, zero_sub]
+    simp only [↓reduceIte, sub_self, zero_sub] at hcont ⊢
     have hF : ∀ x ∈ Set.uIcc (1 : ℝ) R,
         HasDerivAt (fun u : ℝ => q * Real.log u) (q * x ^ (-1 : ℝ)) x := by
       intro x hx
@@ -971,7 +975,7 @@ private lemma paretoTruncMom_eq {α q R : ℝ} (hR : 1 ≤ R) :
       have h := ((hasDerivAt_id x).rpow_const (p := q - α) (Or.inl hx_pos.ne')).const_mul
         (α / (q - α))
       convert h using 1
-      field_simp [hne]; ring
+      field_simp [hne]; dsimp only [id]; ring
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hF (hcont.intervalIntegrable)]
     rw [Real.one_rpow]
     field_simp [hne, hne']; ring
@@ -987,7 +991,8 @@ private lemma unique_min_of_deriv_sign {f f' : ℝ → ℝ} {c : ℝ} (hc : 1 �
         (fun x hx => ((hderiv x (lt_of_lt_of_le zero_lt_one hx.1)).neg).continuousAt.continuousWithinAt)
         fun x hx => ?_
       rw [interior_Icc] at hx
-      rw [((hderiv x (lt_of_lt_of_le zero_lt_one hx.1.le)).neg).deriv]
+      have hdn : HasDerivAt (fun u => -f u) (-f' x) x := (hderiv x (lt_of_lt_of_le zero_lt_one hx.1.le)).neg
+      rw [hdn.deriv]
       linarith [hneg x hx.1.le hx.2]
     intro a ha b hb hab
     linarith [hmono_neg ha hb hab]
@@ -1017,7 +1022,7 @@ theorem heavy_tail_clipping_bias_variance_stabilization
     (∑ i : Fin n, p i * (scalarClip C0 (g i)) ^ 2) -
         (∑ i : Fin n, p i * scalarClip C0 (g i)) ^ 2 ≤ C0 ^ 2 ∧
     |(∑ i : Fin n, p i * scalarClip C0 (g i)) - (∑ i : Fin n, p i * g i)| ≤
-        ∑ i : Fin n, if C0 < |g i| then p i * |g i| else 0 ∧
+        (∑ i : Fin n, if C0 < |g i| then p i * |g i| else 0) ∧
     -- (2) Continuous Pareto(α) normalization & sharp q < α moment separation
     (∀ R : ℝ, 1 ≤ R → ∫ x in (1 : ℝ)..R, paretoPdf α x = 1 - R ^ (-α)) ∧
     Tendsto (fun R : ℝ => ∫ x in (1 : ℝ)..R, paretoPdf α x) atTop (𝓝 1) ∧
@@ -1067,10 +1072,10 @@ theorem heavy_tail_clipping_bias_variance_stabilization
         · by_cases hx : 0 ≤ x
           · have : -C0 ≤ min C0 x := le_min (by linarith) (by linarith)
             rw [max_eq_right this, abs_of_nonneg hx]
-            linarith [min_le_right C0 x, le_min hC0 hx]
+            exact le_min (by linarith) (by linarith)
           · push_neg at hx
-            rw [abs_of_neg hx]
-            exact le_max_of_le_right (le_trans (by linarith) (min_le_right C0 x))
+            rw [abs_of_neg hx, neg_neg, min_eq_right (by linarith)]
+            exact le_max_right _ _
         · by_cases hx : 0 ≤ x
           · rw [abs_of_nonneg hx]
             exact max_le (by linarith) (min_le_right C0 x)
@@ -1095,7 +1100,7 @@ theorem heavy_tail_clipping_bias_variance_stabilization
     have hsimp : paretoTruncMom α 0 R = ∫ x in (1 : ℝ)..R, paretoPdf α x := by
       unfold paretoTruncMom; simp
     rw [hsimp] at h0
-    rw [h0]; simp [hα.ne', div_self hα.ne']
+    rw [h0, if_neg hα.ne'.symm, sub_zero, zero_sub, div_self hα.ne', one_mul]
   have hnorm_lim : Tendsto (fun R : ℝ => ∫ x in (1 : ℝ)..R, paretoPdf α x) atTop (𝓝 1) := by
     have h := (tendsto_rpow_neg_atTop_local hα).const_sub 1
     rw [sub_zero] at h
@@ -1118,7 +1123,7 @@ theorem heavy_tail_clipping_bias_variance_stabilization
     · have h := tendsto_log_atTop_local.const_mul_atTop hα
       refine h.congr' ?_
       filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with R hR
-      simpa using (paretoTruncMom_eq (α := q) (q := q) hR).symm
+      simpa using (paretoTruncMom_eq (α := α) (q := α) hR).symm
     · have hpos : 0 < q - α := by linarith
       have hc_pos : 0 < α / (q - α) := div_pos hα hpos
       have h1 := Filter.tendsto_atTop_add_const_left atTop (-1) (tendsto_rpow_atTop_local hpos)
@@ -1138,7 +1143,7 @@ theorem heavy_tail_clipping_bias_variance_stabilization
           ≤ ∑ i : Fin n, p i * C0 ^ 2 := Finset.sum_le_sum fun i _ => by
             apply mul_le_mul_of_nonneg_left _ (hp_nn i)
             have hab : |scalarClip C0 (g i)| ≤ C0 := le_trans (hclip_pt (g i)).1 (min_le_right _ _)
-            nlinarith [sq_abs (scalarClip C0 (g i))]
+            nlinarith [sq_abs (scalarClip C0 (g i)), abs_nonneg (scalarClip C0 (g i))]
         _ = (∑ i : Fin n, p i) * C0 ^ 2 := (Finset.sum_mul ..).symm
         _ = C0 ^ 2 := by rw [hp_sum, one_mul]
     nlinarith [sq_nonneg (∑ i : Fin n, p i * scalarClip C0 (g i))]
@@ -1506,7 +1511,7 @@ theorem sde_kramers_heavytail_o43_witness :
       have hP02 : mhStep (boltzmannDist E (1 / 8)) Q 0 2 = 0 := by
         simp [mhStep, mhOff, Q]
       rw [hP01, hP02, mul_zero, add_zero]
-      have hE01 : -((E 1 - E 0) / (1 / 8)) = -2 := by simp [E]; norm_num
+      have hE01 : -(E 1 - E 0) / (1 / 8) = -2 := by simp [E]; norm_num
       have hmin : min (1 : ℝ) (Real.exp (-2)) = Real.exp (-2) :=
         min_eq_right (Real.exp_le_one_iff.mpr (by norm_num))
       have hQ01 : Q 0 1 = 1 / 2 := by simp [Q]
@@ -1551,5 +1556,7 @@ theorem sde_kramers_heavytail_o43_witness :
   · have hscale := ((hpar.2.2.2.2.2.2.2.2.2.2 (by norm_num)).2.2 (by norm_num) 1 (by norm_num)).2.2.2.2.1
       8 (by norm_num)
     simpa [h8_two_thirds] using hscale
+
+end
 
 end TheoryLab.NNSubRiemannian.O43
