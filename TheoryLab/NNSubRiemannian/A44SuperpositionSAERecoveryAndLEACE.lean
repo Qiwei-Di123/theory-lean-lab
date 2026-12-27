@@ -224,6 +224,7 @@ theorem welch_bound_and_superposition_phase :
       have hsplit : ∀ i : Fin m, ∑ j : Fin m, (gramEntry W i j) ^ 2 =
           1 + ∑ j ∈ Finset.univ.erase i, (gramEntry W i j) ^ 2 := fun i => by
         have := Finset.add_sum_erase Finset.univ (fun j => (gramEntry W i j) ^ 2) (Finset.mem_univ i)
+        dsimp only at this
         rw [hunit i, one_pow] at this
         linarith
       simp only [hsplit, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
@@ -297,7 +298,7 @@ theorem welch_bound_and_superposition_phase :
       have h1 := le_trans hW1.2.1 hup
       have hden : 0 < (d : ℝ) * ((m : ℝ) - 1) := mul_pos hd_pos hm1_pos
       rw [div_le_iff₀ hden]
-      have h1' : (m : ℝ) * ((m : ℝ) - (d : ℝ)) ≤ (d : ℝ) * ((m : ℝ) * ((m : ℝ) - 1) * μ ^ 2) :=
+      have h1' : (m : ℝ) * ((m : ℝ) - (d : ℝ)) ≤ ((m : ℝ) * ((m : ℝ) - 1) * μ ^ 2) * (d : ℝ) :=
         (div_le_iff₀ hd_pos).mp h1
       nlinarith
     have hw_sq : (Real.sqrt (((m : ℝ) - (d : ℝ)) / ((d : ℝ) * ((m : ℝ) - 1)))) ^ 2 =
@@ -349,7 +350,7 @@ theorem welch_bound_and_superposition_phase :
       have hmu_sq_eq : μ ^ 2 = ((m : ℝ) - (d : ℝ)) / ((d : ℝ) * ((m : ℝ) - 1)) := by
         have h : (m : ℝ) * ((m : ℝ) - 1) * μ ^ 2 = (m : ℝ) * ((m : ℝ) - (d : ℝ)) / (d : ℝ) := by linarith
         field_simp [hd_pos.ne', hm1_pos.ne']
-        have h' : (d : ℝ) * ((m : ℝ) * ((m : ℝ) - 1) * μ ^ 2) = (m : ℝ) * ((m : ℝ) - (d : ℝ)) :=
+        have h' : ((m : ℝ) * ((m : ℝ) - 1) * μ ^ 2) * (d : ℝ) = (m : ℝ) * ((m : ℝ) - (d : ℝ)) :=
           (eq_div_iff hd_pos.ne').mp h
         nlinarith
       rw [← Real.sqrt_sq hμ, hmu_sq_eq]
@@ -404,7 +405,7 @@ theorem welch_bound_and_superposition_phase :
             (1 / ((d + 1 : ℕ) : ℝ)) * (if i = r then (1 : ℝ) else 0) -
             (1 / ((d + 1 : ℕ) : ℝ)) * (if j = r then (1 : ℝ) else 0) +
             (1 / ((d + 1 : ℕ) : ℝ)) ^ 2 := fun r => by
-          by_cases h1 : i = r <;> by_cases h2 : j = r <;> simp [h1, h2] <;> ring
+          by_cases h1 : i = r <;> by_cases h2 : j = r <;> simp [h1, h2] <;> field_simp [hd1_pos.ne'] <;> ring
         simp only [hexp, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
           Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, mul_one, Finset.sum_const,
           Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -416,7 +417,7 @@ theorem welch_bound_and_superposition_phase :
       push_cast
       by_cases hij : i = j
       · subst hij; simp only [↓reduceIte]; field_simp [hd_pos.ne', (show (d : ℝ) + 1 ≠ 0 by linarith)]; ring
-      · simp only [hij, ↓reduceIte]; field_simp [hd_pos.ne', (show (d : ℝ) + 1 ≠ 0 by linarith)]
+      · simp only [hij, ↓reduceIte]; field_simp [hd_pos.ne', (show (d : ℝ) + 1 ≠ 0 by linarith)]; ring
     · intro i j
       unfold gramEntry antipodalDict
       let ri : Fin d := ⟨i.val % d, Nat.mod_lt _ hd⟩
@@ -431,7 +432,8 @@ theorem welch_bound_and_superposition_phase :
         · have hmod : a.val % d = a.val - d := by
             have hlt : a.val - d < d := by omega
             have heq : a.val = (a.val - d) + d := by omega
-            rw [heq, Nat.add_mod_right, Nat.mod_eq_of_lt hlt]
+            have h1 : a.val % d = ((a.val - d) + d) % d := congrArg (· % d) heq
+            rw [h1, Nat.add_mod_right, Nat.mod_eq_of_lt hlt]
           simp [ha, hmod]
       simp only [hval]
       have hsum : ∑ r : Fin d,
@@ -460,8 +462,10 @@ theorem welch_bound_and_superposition_phase :
           have : ∑ r : Fin d, (if r = ri then c₁ else 0) * (if r = rj then c₂ else 0) =
               ∑ r : Fin d, if r = ri then (if ri = rj then c₁ * c₂ else 0) else 0 :=
             Finset.sum_congr rfl fun r _ => by
-              by_cases h1 : r = ri <;> by_cases h2 : ri = rj <;> simp_all
-          rw [this, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+              by_cases h1 : r = ri
+              · subst h1; by_cases h2 : ri = rj <;> simp [h2]
+              · simp [h1]
+          rw [this, Finset.sum_ite_eq', if_pos (Finset.mem_univ ri)]
         rw [hpick]
         by_cases hmod : ri = rj
         · have : i.val % d = j.val % d := congrArg Fin.val hmod
@@ -592,6 +596,7 @@ theorem mutual_coherence_exact_l1_and_sae_recovery :
                 Finset.sum_congr rfl fun _ _ => (Finset.sum_mul ..).symm
       linarith
     have hsplit := Finset.add_sum_erase Finset.univ (fun j => gramEntry W i j * h j) (Finset.mem_univ i)
+    dsimp only at hsplit
     rw [hunit i, one_mul, hdot] at hsplit
     have hhi : h i = -(∑ j ∈ Finset.univ.erase i, gramEntry W i j * h j) := by linarith
     have habs : |h i| ≤ μ * ∑ j ∈ Finset.univ.erase i, |h j| := by
@@ -636,9 +641,11 @@ theorem mutual_coherence_exact_l1_and_sae_recovery :
       have : ∑ i : Fin m, (z' i - z i) * W i r =
           (∑ i : Fin m, z' i * W i r) - (∑ i : Fin m, z i * W i r) := by
         rw [← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun _ _ => by ring
-      linarith [hfeq r]
+      have hf := hfeq r
+      dsimp only [dictMul] at hf
+      linarith
     have hne_h : h ≠ 0 := fun h0 => hne (funext fun i => by
-      have := congrFun h0 i; dsimp only [h] at this; linarith)
+      have := congrFun h0 i; dsimp only [h] at this; exact sub_eq_zero.mp this)
     have hnorm_pos : 0 < ∑ j : Fin m, |h j| := by
       have hex : ∃ i : Fin m, h i ≠ 0 := by
         by_contra hall; push_neg at hall; exact hne_h (funext hall)
@@ -691,6 +698,7 @@ theorem mutual_coherence_exact_l1_and_sae_recovery :
                   rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ => by ring
       rw [hswap]
       have hsplit := Finset.add_sum_erase Finset.univ (fun j => gramEntry W i j * z j) (Finset.mem_univ i)
+      dsimp only at hsplit
       rw [hunit i, one_mul] at hsplit
       have herase : ∑ j ∈ Finset.univ.erase i, gramEntry W i j * z j =
           ∑ j ∈ S.erase i, gramEntry W i j * z j := by
@@ -811,7 +819,7 @@ theorem leace_oblique_concept_erasure_and_linear_mediation :
         (∑ r : Fin d, u r * (h0' r - h0 r)) +
         ∑ ℓ ∈ S, ((∑ r : Fin d, u r * (a' ℓ r - a ℓ r)) + (∑ r : Fin d, u r * (m' ℓ r - m ℓ r)))) := by
   constructor
-  · intro n d hn X y u c hc hΣ α vStar
+  · intro n d hn X y u c hc hSig α vStar
     have hn_pos : (0 : ℝ) < n := by exact_mod_cast hn
     have hquad_cov : ∀ w : Fin d → ℝ,
         ∑ r : Fin d, w r * (∑ s : Fin d, covXX X r s * w s) =
@@ -846,7 +854,7 @@ theorem leace_oblique_concept_erasure_and_linear_mediation :
                 exact Finset.sum_congr rfl fun _ _ => (Finset.sum_div ..).symm
     have hα_eq : α = (∑ t : Fin n, (∑ r : Fin d, u r * X t r) ^ 2) / (n : ℝ) := by
       have : α = ∑ r : Fin d, u r * ∑ s : Fin d, covXX X r s * u s :=
-        Finset.sum_congr rfl fun r _ => by rw [hΣ r]
+        Finset.sum_congr rfl fun r _ => by rw [hSig r]
       rw [this, hquad_cov]
     have hα_pos : 0 < α := by
       have hnn : 0 ≤ α := by
@@ -861,7 +869,7 @@ theorem leace_oblique_concept_erasure_and_linear_mediation :
       have ht0 : ∀ t : Fin n, ∑ r : Fin d, u r * X t r = 0 := fun t =>
         sq_eq_zero_iff.mp ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ => sq_nonneg _).mp hsum0 t (Finset.mem_univ t))
       apply hc; ext r
-      rw [← hΣ r]
+      rw [← hSig r]
       dsimp only [covXX]
       have : ∑ s : Fin d, (∑ t : Fin n, X t r * X t s) / (n : ℝ) * u s =
           (∑ t : Fin n, X t r * ∑ s : Fin d, u s * X t s) / (n : ℝ) := by
@@ -922,10 +930,10 @@ theorem leace_oblique_concept_erasure_and_linear_mediation :
       rw [show ∑ r : Fin d, u r / α * c r = (∑ r : Fin d, u r * c r) / α by
         rw [Finset.sum_div]; exact Finset.sum_congr rfl fun _ _ => by ring]
       exact div_self hα_pos.ne'
-    have hΣ_vStar : ∀ r : Fin d, ∑ s : Fin d, covXX X r s * vStar s = c r / α := fun r => by
+    have hSig_vStar : ∀ r : Fin d, ∑ s : Fin d, covXX X r s * vStar s = c r / α := fun r => by
       dsimp only [vStar]
       rw [show ∑ s : Fin d, covXX X r s * (u s / α) = (∑ s : Fin d, covXX X r s * u s) / α by
-        rw [Finset.sum_div]; exact Finset.sum_congr rfl fun _ _ => by ring, hΣ r]
+        rw [Finset.sum_div]; exact Finset.sum_congr rfl fun _ _ => by ring, hSig r]
     refine ⟨hα_pos, ?_, ?_, ?_, ?_⟩
     · intro v
       constructor
@@ -972,7 +980,7 @@ theorem leace_oblique_concept_erasure_and_linear_mediation :
                 rw [Finset.sum_div, Finset.mul_sum, Finset.sum_mul]
                 exact Finset.sum_congr rfl fun _ _ => by ring
         have h2 : ∑ r : Fin d, (v r - vStar r) * ∑ s : Fin d, covXX X r s * vStar s = 0 := by
-          simp only [hΣ_vStar]
+          simp only [hSig_vStar]
           rw [show ∑ r : Fin d, (v r - vStar r) * (c r / α) =
               ((∑ r : Fin d, v r * c r) - (∑ r : Fin d, vStar r * c r)) / α by
             rw [← Finset.sum_sub_distrib, Finset.sum_div]
@@ -1151,11 +1159,11 @@ theorem mech_interp_a44_witness :
     let vStar : Fin 2 → ℝ := ![1, 0]
     let vOrth : Fin 2 → ℝ := ![1 / 2, 1 / 2]
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · intro r; fin_cases r <;> simp [covXy, X, y, c, Fin.sum_univ_four] <;> norm_num
-    · intro r; fin_cases r <;> simp [covXy, rank1Erase, X, y, c, vStar, Fin.sum_univ_four, Fin.sum_univ_two] <;> norm_num
-    · intro r; fin_cases r <;> simp [covXy, rank1Erase, X, y, c, vOrth, Fin.sum_univ_four, Fin.sum_univ_two] <;> norm_num
-    · simp [avgDistSq, rank1Erase, X, c, vStar, Fin.sum_univ_four, Fin.sum_univ_two]; norm_num
-    · simp [avgDistSq, rank1Erase, X, c, vOrth, Fin.sum_univ_four, Fin.sum_univ_two]; norm_num
+    · intro r; fin_cases r <;> simp [covXy, Fin.sum_univ_four] <;> norm_num
+    · intro r; fin_cases r <;> simp [covXy, rank1Erase, Fin.sum_univ_four, Fin.sum_univ_two] <;> norm_num
+    · intro r; fin_cases r <;> simp [covXy, rank1Erase, Fin.sum_univ_four, Fin.sum_univ_two] <;> norm_num
+    · simp [avgDistSq, rank1Erase, Fin.sum_univ_four, Fin.sum_univ_two]; norm_num
+    · simp [avgDistSq, rank1Erase, Fin.sum_univ_four, Fin.sum_univ_two]; norm_num
 
 end
 
