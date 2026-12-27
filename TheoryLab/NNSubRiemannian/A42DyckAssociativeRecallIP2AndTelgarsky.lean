@@ -393,8 +393,8 @@ private lemma isDyck1_anbn_pair (n : ℕ) :
     · have htake : (List.replicate n true ++ List.replicate n false).take k =
           List.replicate n true ++ List.replicate (k - n) false := by
         have hk_le : k - n ≤ n := by simp at hk; omega
-        rw [List.take_append]
-        simp [List.take_replicate, Nat.min_eq_left (by omega : n ≤ k), Nat.min_eq_left hk_le]
+        rw [List.take_append, List.take_replicate, List.length_replicate, List.take_replicate,
+          Nat.min_eq_right (by omega : n ≤ k), Nat.min_eq_left hk_le]
       rw [htake, listBalInt_append, listBalInt_replicate_true, listBalInt_replicate_false]
       simp at hk
       omega
@@ -835,7 +835,7 @@ private lemma one_way_stochastic_ip2_bound (k M : ℕ) (p : ℝ) (hp : 1 / 2 ≤
             refine Finset.sum_le_sum fun y _ => ?_
             have := abs_le.mp (hout_bd m y)
             nlinarith
-        _ = N := by simp [N, card_bool_fun]
+        _ = N := by simp [N]
     have hq_sum_nn : 0 ≤ ∑ x : Fin k → Bool, q x m := Finset.sum_nonneg fun x _ => hq_nn x m
     have hout_sq_nn : 0 ≤ ∑ y : Fin k → Bool, (out m y) ^ 2 := Finset.sum_nonneg fun y _ => sq_nonneg _
     have hq_sq_nn : 0 ≤ ∑ x : Fin k → Bool, (q x m) ^ 2 := Finset.sum_nonneg fun x _ => sq_nonneg _
@@ -850,7 +850,7 @@ private lemma one_way_stochastic_ip2_bound (k M : ℕ) (p : ℝ) (hp : 1 / 2 ≤
     (fun _ => (1 : ℝ)) term
   have hsum_q : ∑ m : Fin M, ∑ x : Fin k → Bool, q x m = N := by
     rw [Finset.sum_comm]
-    simp [hq_sum, N, card_bool_fun]
+    simp [hq_sum, N]
   have hsum_term_sq : ∑ m : Fin M, (term m) ^ 2 ≤ N ^ 3 := by
     calc ∑ m : Fin M, (term m) ^ 2
         ≤ ∑ m : Fin M, N ^ 2 * ∑ x : Fin k → Bool, q x m := Finset.sum_le_sum fun m _ => hterm_sq m
@@ -953,12 +953,13 @@ private lemma ip2_det_bound (k M : ℕ) (p : ℝ) (hp : 1 / 2 ≤ p)
       _ = (goodSet.card : ℝ) - ((goodSetᶜ).card : ℝ) := by simp [sub_eq_add_neg]
       _ = 2 * (goodSet.card : ℝ) - (((2 ^ k : ℕ) : ℝ) ^ 2) := by
             have hcomp : goodSet.card + goodSetᶜ.card = (2 ^ k) * (2 ^ k) := by
-              have := Finset.card_add_card_compl goodSet
-              simpa [Fintype.card_prod, card_bool_fun] using this
+              have hcard := Finset.card_add_card_compl goodSet
+              rw [Fintype.card_prod, card_bool_fun] at hcard
+              exact hcard
             have hcomp_r : (goodSet.card : ℝ) + (goodSetᶜ.card : ℝ) = ((2 ^ k : ℕ) : ℝ) ^ 2 := by
-              have := congrArg (fun n : ℕ => (n : ℝ)) hcomp
-              push_cast at this
-              linarith
+              have hcast := congrArg (fun n : ℕ => (n : ℝ)) hcomp
+              simp only [Nat.cast_add, Nat.cast_mul, ← sq] at hcast
+              exact hcast
             linarith
   have hcorr : (2 * p - 1) * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
       ∑ x, ∑ y, hadamard k x y * (∑ m, q x m * out m y) := by
@@ -1025,12 +1026,12 @@ private lemma ip2_bilinear_bound (k r : ℕ) (A B p : ℝ) (hA : 0 ≤ A) (hB : 
     rw [Finset.sum_comm]
     calc ∑ x : Fin k → Bool, ∑ j : Fin r, (a x j) ^ 2
         ≤ ∑ _x : Fin k → Bool, A ^ 2 := Finset.sum_le_sum fun x _ => ha x
-      _ = N * A ^ 2 := by simp [N, card_bool_fun]
+      _ = N * A ^ 2 := by simp [N]
   have hB_tot : ∑ j : Fin r, ∑ y : Fin k → Bool, (b y j) ^ 2 ≤ N * B ^ 2 := by
     rw [Finset.sum_comm]
     calc ∑ y : Fin k → Bool, ∑ j : Fin r, (b y j) ^ 2
         ≤ ∑ _y : Fin k → Bool, B ^ 2 := Finset.sum_le_sum fun y _ => hb y
-      _ = N * B ^ 2 := by simp [N, card_bool_fun]
+      _ = N * B ^ 2 := by simp [N]
   have hsqrtA : Real.sqrt (∑ j, ∑ x, (a x j) ^ 2) ≤ Real.sqrt N * A := by
     calc Real.sqrt (∑ j, ∑ x, (a x j) ^ 2)
         ≤ Real.sqrt (N * A ^ 2) := Real.sqrt_le_sqrt hA_tot
@@ -1263,9 +1264,9 @@ private lemma relu_midpoint_of_no_kink (w b x₀ x₂ : ℝ) (hle : x₀ ≤ x�
     (hnokink : ∀ x : ℝ, x₀ < x → x < x₂ → w * x + b ≠ 0) :
     relu (w * ((x₀ + x₂) / 2) + b) = (relu (w * x₀ + b) + relu (w * x₂ + b)) / 2 := by
   by_cases hw : w = 0
-  · subst hw; simp [relu]; ring
+  · subst hw; simp [relu]
   · let r : ℝ := -b / w
-    have hr_zero : w * r + b = 0 := by simp [r]; field_simp
+    have hr_zero : w * r + b = 0 := by simp [r]; field_simp; ring
     have hr_out : r ≤ x₀ ∨ x₂ ≤ r := by
       by_contra h
       push_neg at h
