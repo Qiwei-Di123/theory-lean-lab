@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `70a164c`, committed `2026-12-27 08:03:02 +0000`)
-- **Generated**: `2026-12-27 08:27 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 182 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `182` Lean files (`113,073` lines), **`1217`** public `theorem` declarations, **`403`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=38 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `622fb4c`, committed `2026-12-27 08:27:27 +0000`)
+- **Generated**: `2026-12-27 08:44 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 184 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `184` Lean files (`114,353` lines), **`1228`** public `theorem` declarations, **`407`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=38 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
 
 ---
-## All 182 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 184 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (37 modules) ===
+## === Pillar `A` (38 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -7650,6 +7650,87 @@ theorem attention_vs_rnn_a37_witness :
        read (pool ![s01, s12]) = read (pool ![s12, s01])) ∧
      s3Run [s01, s12] 0 1 = 1 ∧
      s3Run [s12, s01] 0 1 = 0)
+
+```
+
+### `A38` — A38 (`A-8` | Level-2 Frontier: Equivariant, Geometric, Graph & Multimodal Architectures): — DeepSets `S_n` Equivariance Characterization, Reynolds Group Averaging, GNN Oversmoothin
+*File*: `TheoryLab/NNSubRiemannian/A38EquivariantGNNAndWL.lean` (512 lines | 6 theorems, 0 lemmas, 6 defs)
+
+```lean
+theorem deepSets_sn_equivariance_iff {n : ℕ} (hn : 2 ≤ n) (W : Matrix (Fin n) (Fin n) ℝ) :
+    (∀ (π : Equiv.Perm (Fin n)) (x : Fin n → ℝ), W *ᵥ (x ∘ π) = (W *ᵥ x) ∘ π) ↔
+      ∃ a b : ℝ, W = deepSetsMat a b
+
+theorem reynolds_projection_and_closure {G : Type*} [Group G] [Fintype G] {n : ℕ}
+    (ρ : G → Matrix (Fin n) (Fin n) ℝ)
+    (hρ_mul : ∀ g h, ρ (g * h) = ρ g * ρ h)
+    (hρ_one : ρ 1 = 1)
+    (W : Matrix (Fin n) (Fin n) ℝ) :
+    let Wbar : Matrix (Fin n) (Fin n) ℝ :=
+      (1 / (Fintype.card G : ℝ)) • ∑ g : G, ρ g⁻¹ * W * ρ g
+    (∀ h : G, Wbar * ρ h = ρ h * Wbar) ∧
+    ((∀ h : G, W * ρ h = ρ h * W) → Wbar = W) ∧
+    (∀ (f₁ f₂ : (Fin n → ℝ) → (Fin n → ℝ)) (r : (Fin n → ℝ) → ℝ),
+      (∀ g x, f₁ (ρ g *ᵥ x) = ρ g *ᵥ f₁ x) →
+      (∀ g x, f₂ (ρ g *ᵥ x) = ρ g *ᵥ f₂ x) →
+      (∀ g x, r (ρ g *ᵥ x) = r x) →
+      (∀ g x, f₂ (f₁ (ρ g *ᵥ x)) = ρ g *ᵥ f₂ (f₁ x)) ∧
+      (∀ g x, r (f₁ (ρ g *ᵥ x)) = r (f₁ x)))
+
+theorem gnn_dirichlet_energy_oversmoothing {n : ℕ} (hn : 0 < n)
+    (w P : Matrix (Fin n) (Fin n) ℝ)
+    (hw_nn : ∀ i j, 0 ≤ w i j) (hw_sym : ∀ i j, w i j = w j i)
+    (dMax : ℝ) (hd : ∀ i, ∑ j : Fin n, w i j ≤ dMax)
+    (hP_row : P *ᵥ constVec 1 = constVec 1)
+    (hP_col : ∀ j, ∑ i : Fin n, P i j = 1)
+    (γ : ℝ) (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
+    (hgap : ∀ u : Fin n → ℝ, ∑ i : Fin n, u i = 0 →
+      sqNorm (P *ᵥ u) ≤ (1 - γ) ^ 2 * sqNorm u)
+    (α : ℝ) (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
+    (h0 : Fin n → ℝ) :
+    let step : (Fin n → ℝ) → (Fin n → ℝ) := fun h => (1 - α) • h + α • (P *ᵥ h)
+    let c : ℝ := (∑ i : Fin n, h0 i) / (n : ℝ)
+    (∀ ℓ : ℕ, ∑ i : Fin n, (step^[ℓ] h0) i = ∑ i : Fin n, h0 i) ∧
+    (∀ ℓ : ℕ, sqNorm (step^[ℓ] h0 - constVec c) ≤ (1 - α * γ) ^ (2 * ℓ) * sqNorm (h0 - constVec c)) ∧
+    (∀ ℓ : ℕ, dirichletEnergy w (step^[ℓ] h0) ≤
+      2 * dMax * (1 - α * γ) ^ (2 * ℓ) * sqNorm (h0 - constVec c)) ∧
+    (0 < α * γ → Tendsto (fun ℓ : ℕ => dirichletEnergy w (step^[ℓ] h0)) atTop (nhds 0))
+
+theorem wl1_c6_vs_two_triangles_impossibility {β : Type*} [AddCommMonoid β] :
+    (adjC6ᵀ = adjC6 ∧ adj2K3ᵀ = adj2K3) ∧
+    ((∀ i : Fin 6, adjC6 i i = 0) ∧ (∀ i : Fin 6, adj2K3 i i = 0)) ∧
+    ((∀ i : Fin 6, ∑ j : Fin 6, adjC6 i j = 2) ∧ (∀ i : Fin 6, ∑ j : Fin 6, adj2K3 i j = 2)) ∧
+    (∀ (upd : β → β → β) (c₀ : β),
+      let mp := fun (A : Matrix (Fin 6) (Fin 6) ℝ) (h : Fin 6 → β) (i : Fin 6) =>
+        upd (h i) (∑ j : Fin 6, if A i j = 1 then h j else 0)
+      ∀ L : ℕ, ∃ cL : β,
+        (∀ i : Fin 6, (mp adjC6)^[L] (fun _ => c₀) i = cL) ∧
+        (∀ i : Fin 6, (mp adj2K3)^[L] (fun _ => c₀) i = cL)) ∧
+    (Matrix.trace (adjC6 * adjC6 * adjC6) = 0 ∧ Matrix.trace (adj2K3 * adj2K3 * adj2K3) = 12)
+
+theorem clip_modality_gap_invariance {K d : ℕ} (u v : Fin K → Fin d → ℝ) (Δ : Fin d → ℝ)
+    (τ : ℝ) (horth : ∀ j : Fin K, dotProduct Δ (v j) = 0) :
+    let uShift := fun i => u i + Δ
+    let clipLoss := fun (a b : Fin K → Fin d → ℝ) =>
+      ∑ i : Fin K, -Real.log
+        (Real.exp (dotProduct (a i) (b i) / τ) /
+          ∑ j : Fin K, Real.exp (dotProduct (a i) (b j) / τ))
+    (∀ i j : Fin K, dotProduct (uShift i) (v j) = dotProduct (u i) (v j)) ∧
+    clipLoss uShift v = clipLoss u v
+
+theorem equivariant_gnn_wl_clip_a38_witness :
+    (∀ (π : Equiv.Perm (Fin 5)) (x : Fin 5 → ℝ),
+      deepSetsMat 2 3 *ᵥ (x ∘ π) = (deepSetsMat 2 3 *ᵥ x) ∘ π) ∧
+    (¬ ∀ (π : Equiv.Perm (Fin 5)) (x : Fin 5 → ℝ),
+      (fun i j : Fin 5 => if i = 0 ∧ j = 1 then (1 : ℝ) else 0) *ᵥ (x ∘ π) =
+        ((fun i j : Fin 5 => if i = 0 ∧ j = 1 then (1 : ℝ) else 0) *ᵥ x) ∘ π) ∧
+    (let wK3 : Matrix (Fin 3) (Fin 3) ℝ := fun i j => if i = j then 0 else 1
+     let PK3 : Matrix (Fin 3) (Fin 3) ℝ := fun _ _ => (1 / 3 : ℝ)
+     let step : (Fin 3 → ℝ) → (Fin 3 → ℝ) := fun h => (1 / 2 : ℝ) • h + (1 / 2 : ℝ) • (PK3 *ᵥ h)
+     ∀ ℓ : ℕ, dirichletEnergy wK3 (step^[ℓ] ![1, -1, 0]) ≤ 8 * (1 / 4 : ℝ) ^ ℓ) ∧
+    (let u : Fin 2 → Fin 3 → ℝ := ![![1, 0, 0], ![0, 1, 0]]
+     let Δ : Fin 3 → ℝ := ![0, 0, 10]
+     ∀ i j : Fin 2, dotProduct (u i + Δ) (u j) = dotProduct (u i) (u j))
 
 ```
 
@@ -13991,7 +14072,7 @@ theorem minmax_five_way_d37_witness :
 
 ```
 
-## === Pillar `M` (37 modules) ===
+## === Pillar `M` (38 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -17348,5 +17429,90 @@ theorem info_bottleneck_waterfilling_m37_witness :
     (∀ α : ℝ, 0 ≤ α → α ≠ 2 → ibLag (1 / 2) 4 α < ibLag (1 / 2) 4 2) ∧
     ibRate 2 = (1 / 2) * Real.log 3 ∧
     ibRel (1 / 2) 2 = (1 / 2) * Real.log (3 / 2)
+
+```
+
+### `M38` — M38 (`M-8` | Level-2 Frontier: Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges): — Entropic Boltzmann-Gibbs Global Optimality, Fenchel-Rockafellar Strong Duality,
+*File*: `TheoryLab/NNSubRiemannian/M38MeanFieldEntropicAndMcKeanVlasov.lean` (768 lines | 5 theorems, 4 lemmas, 8 defs)
+
+```lean
+theorem klDiv_nonneg_and_eq_zero_iff {Θ : Type*} [Fintype Θ] {μ ν : Θ → ℝ}
+    (hμ : IsProb μ) (hν_pos : ∀ θ, 0 < ν θ) (hν_sum : ∑ θ : Θ, ν θ = 1) :
+    0 ≤ klDiv μ ν ∧ (klDiv μ ν = 0 ↔ μ = ν)
+
+theorem meanfield_entropic_gibbs_global_optimality {Θ : Type*} [Fintype Θ] [Nonempty Θ] {d : ℕ}
+    (φ : Θ → Fin d → ℝ) (μ₀ : Θ → ℝ) (hμ₀_pos : ∀ θ, 0 < μ₀ θ)
+    (y : Fin d → ℝ) (τ : ℝ) (hτ : 0 < τ) :
+    (∀ (μ : Θ → ℝ), (∀ θ, 0 ≤ μ θ) → ∑ θ : Θ, μ θ = 1 → ∀ lam : Fin d → ℝ,
+      freeEnergy φ μ₀ y τ μ - dualObj φ μ₀ y τ lam =
+        (1 / 2 : ℝ) * sqNorm ((mfPredict φ μ - y) - lam) +
+          τ * klDiv μ (gibbsDist φ μ₀ τ lam)) ∧
+    (∀ (μ : Θ → ℝ), IsProb μ → ∀ lam : Fin d → ℝ,
+      dualObj φ μ₀ y τ lam ≤ freeEnergy φ μ₀ y τ μ) ∧
+    (∀ (μStar : Θ → ℝ),
+      let rStar := mfPredict φ μStar - y
+      μStar = gibbsDist φ μ₀ τ rStar →
+      dualObj φ μ₀ y τ rStar = freeEnergy φ μ₀ y τ μStar ∧
+      (∀ μ : Θ → ℝ, IsProb μ →
+        freeEnergy φ μ₀ y τ μ - freeEnergy φ μ₀ y τ μStar =
+          (1 / 2 : ℝ) * sqNorm (mfPredict φ μ - mfPredict φ μStar) + τ * klDiv μ μStar ∧
+        freeEnergy φ μ₀ y τ μStar ≤ freeEnergy φ μ₀ y τ μ ∧
+        (freeEnergy φ μ₀ y τ μ = freeEnergy φ μ₀ y τ μStar ↔ μ = μStar)))
+
+theorem meanfield_birth_death_dissipation {Θ : Type*} [Fintype Θ] [Nonempty Θ] {d : ℕ}
+    (φ : Θ → Fin d → ℝ) (μ₀ : Θ → ℝ) (hμ₀_pos : ∀ θ, 0 < μ₀ θ)
+    (y : Fin d → ℝ) (τ : ℝ) (hτ : 0 < τ) :
+    (∀ (μ : ℝ → Θ → ℝ) (t : ℝ),
+      let g := fun θ => dotProduct (φ θ) (mfPredict φ (μ t) - y) + τ * Real.log (μ t θ / μ₀ θ)
+      let gbar := ∑ θ : Θ, μ t θ * g θ
+      (∀ θ, 0 < μ t θ) →
+      ∑ θ : Θ, μ t θ = 1 →
+      (∀ θ, HasDerivAt (fun s => μ s θ) (-(μ t θ * (g θ - gbar))) t) →
+      HasDerivAt (fun s => ∑ θ : Θ, μ s θ) 0 t ∧
+      HasDerivAt (fun s => freeEnergy φ μ₀ y τ (μ s))
+        (-∑ θ : Θ, μ t θ * (g θ - gbar) ^ 2) t ∧
+      -∑ θ : Θ, μ t θ * (g θ - gbar) ^ 2 ≤ 0) ∧
+    (∀ (μ : Θ → ℝ),
+      let g := fun θ => dotProduct (φ θ) (mfPredict φ μ - y) + τ * Real.log (μ θ / μ₀ θ)
+      let gbar := ∑ θ : Θ, μ θ * g θ
+      (∀ θ, 0 < μ θ) → ∑ θ : Θ, μ θ = 1 →
+      (∑ θ : Θ, μ θ * (g θ - gbar) ^ 2 = 0 ↔ μ = gibbsDist φ μ₀ τ (mfPredict φ μ - y)))
+
+theorem mckean_vlasov_finite_particle_and_kantorovich {Θ : Type*} [Fintype Θ] {d m : ℕ}
+    (φ : Θ → Fin d → ℝ) :
+    (∀ (ω : Fin m → Θ) (π : Equiv.Perm (Fin m)), mfEmpirical φ (ω ∘ π) = mfEmpirical φ ω) ∧
+    (0 < m → ∀ p : Θ → ℝ, ∑ θ : Θ, p θ = 1 →
+      ∑ ω : Fin m → Θ, (∏ k : Fin m, p (ω k)) *
+        sqNorm (mfEmpirical φ ω - mfPredict φ p) =
+        (1 / (m : ℝ)) * ((∑ θ : Θ, p θ * sqNorm (φ θ)) - sqNorm (mfPredict φ p))) ∧
+    (∀ (μ ν : Θ → ℝ) (γ : Θ → Θ → ℝ) (dist : Θ → Θ → ℝ) (L : ℝ),
+      (∀ a b, 0 ≤ γ a b) →
+      (∀ a, ∑ b : Θ, γ a b = μ a) →
+      (∀ b, ∑ a : Θ, γ a b = ν b) →
+      ∀ k : Fin d, (∀ a b, |φ a k - φ b k| ≤ L * dist a b) →
+        |(mfPredict φ μ - mfPredict φ ν) k| ≤ L * ∑ a : Θ, ∑ b : Θ, γ a b * dist a b) ∧
+    (0 < m → ∀ (r : ℝ),
+      (m : ℝ) * (-(1 / (m : ℝ)) * r) = -r ∧
+      (m : ℝ) * (-(1 / Real.sqrt (m : ℝ)) * r) / (m : ℝ) = -(r / Real.sqrt (m : ℝ)))
+
+theorem meanfield_entropic_m38_witness :
+    let φ : Fin 2 → Fin 1 → ℝ := fun θ _ => if θ = 0 then 1 else -1
+    let μ₀ : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+    let μStar : Fin 2 → ℝ := ![2 / 3, 1 / 3]
+    let y : Fin 1 → ℝ := ![1 / 2]
+    let τ : ℝ := 1 / (3 * Real.log 2)
+    let g := fun θ : Fin 2 => dotProduct (φ θ) (mfPredict φ μ₀ - y) + τ * Real.log (μ₀ θ / μ₀ θ)
+    let gbar := ∑ θ : Fin 2, μ₀ θ * g θ
+    (μStar = gibbsDist φ μ₀ τ (mfPredict φ μStar - y)) ∧
+    (dualObj φ μ₀ y τ (mfPredict φ μStar - y) = freeEnergy φ μ₀ y τ μStar) ∧
+    (freeEnergy φ μ₀ y τ μ₀ - freeEnergy φ μ₀ y τ μStar = 1 / 18 + τ * klDiv μ₀ μStar ∧
+     freeEnergy φ μ₀ y τ μStar < freeEnergy φ μ₀ y τ μ₀) ∧
+    (0 < ∑ θ : Fin 2, μ₀ θ * (g θ - gbar) ^ 2 ∧
+     0 < -(μ₀ 0 * (g 0 - gbar)) ∧ -(μ₀ 1 * (g 1 - gbar)) < 0) ∧
+    (∀ m : ℕ, 0 < m →
+      ∑ ω : Fin m → Fin 2, (∏ k : Fin m, μ₀ (ω k)) *
+        sqNorm (mfEmpirical φ ω - mfPredict φ μ₀) = 1 / (m : ℝ)) ∧
+    (100 * (-(1 / (100 : ℝ)) * 1) = (-1 : ℝ) ∧
+     100 * (-(1 / Real.sqrt 100) * 1) / 100 = (-1 / 10 : ℝ))
 
 ```

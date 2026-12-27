@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `70a164c`, committed `2026-12-27 08:03:02 +0000`)
-- **Generated**: `2026-12-27 08:27 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 182 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `182` Lean files (`113,073` lines), **`1217`** public `theorem` declarations, **`403`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=38 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `622fb4c`, committed `2026-12-27 08:27:27 +0000`)
+- **Generated**: `2026-12-27 08:44 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 184 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `184` Lean files (`114,353` lines), **`1228`** public `theorem` declarations, **`407`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=38 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -156,7 +156,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`D-9`** | `D` | Multi-Agent, Self-Play & Game-Theoretic Training Dynamics | 🟡 PROTOTYPE | `D37` — bilinear min-max 5-way separation: exact Sim-GDA Pythagorean blowup `(1+η²σ²)ᵗ`, continuous Hamiltonian conservation & unconstrained Nash iff, Alternating-GDA symplectic shadow Hamiltonian `‖x‖²+‖y‖²-η xᵀAy` conservation & uniform two-sided trapping, Extragradient exact identity / factorized contraction / `η = 1/L` phase transition (period-4 at `1`, blowup `> 1`), Proximal-Point unconditional contraction, & Matching Pennies unique mixed Nash. Gap: general non-convex-non-concave games, projected simplex / optimistic MWU dynamics, & multi-player non-zero-sum equilibria. |
 | **`M-6`** | `M` | Random Matrix Theory (RMT) & Free Probability Macro-Laws | 🟡 PROTOTYPE | `M36` — exact finite-D additive/multiplicative rank-1 secular equations, orthogonal invariance, strict Cauchy interlacing, sharp emergence threshold `θ_c`, AND analytic MP Stieltjes/BBP phase transition (`θ_c = √γ`, `λ_out = (1+θ)(1+γ/θ)`, overlap `(1-γ/θ²)/(1+γ/θ)`). Gap: asymptotic convergence `n⁻¹ X Xᵀ → μ_MP`, multi-spike / non-Hermitian bulk, & heavy-tailed spectral exponents. |
 | **`M-7`** | `M` | Information Theory, Bottleneck, Compression & Rate-Distortion | 🟡 PROTOTYPE | `M37` — exact Gaussian reverse water-filling optimality/uniqueness/pruning cutoff, finite-alphabet Shannon Data-Processing chain rule (`I(X;Y)-I(X;Z)=I(X;Y|Z)≥0` with sufficiency iff), & Gaussian Information Bottleneck 2nd-order phase transition (`β_c = 1/ρ²`). Gap: non-Gaussian Blahut-Arimoto convergence, MDL/Kolmogorov complexity bounds, & discrete multi-layer neural quantization rate-distortion limits. |
-| **`M-8`** | `M` | Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges | ⬜ OPEN | Bridging finite-width `M01–M02` to 2-layer Wasserstein / McKean-Vlasov particle transport, entropic regularization & global convergence on measure space. |
+| **`M-8`** | `M` | Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges | 🟡 PROTOTYPE | `M38` — exact Gibbs inequality (allowing boundary zeros), Fenchel-Rockafellar duality gap `F_τ(μ)-D(λ) = ½‖r-λ‖² + τ KL(μ‖G_λ)`, Boltzmann-Gibbs global optimality & strict uniqueness, Fisher-Rao birth-death dissipation `-Var_μ(g) ≤ 0` with zero spurious local minima, exact finite-particle `O(1/m)` product variance, coordinatewise Kantorovich/W₁ sensitivity, & `1/m` vs `1/√m` velocity scaling. Gap: infinite-D measure-space Wasserstein-2 PDE existence, Brouwer fixed-point existence, & multi-step nonlinear particle propagation of chaos. |
 | **`M-9`** | `M` | Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws | ⬜ OPEN | Verifier/tree search vs. Best-of-`N` compute-optimal scaling, diffusion discretization & score-error KL/Wasserstein bounds, multi-step CoT error accumulation vs. self-correction. |
 
 
@@ -199,7 +199,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`E24`** (13 thms): E24: Twin Indefinite `Sym(2)` Warped Cone, Universal `-1/3` Anti-Scalar Duality, — `L = 3` Real Matrix Pullbac…
 - **`E25`** (5 thms): E25: All-Depth Balanced Indefinite Matrix Pullback, Infinite-Depth Curvature Convergence — (Outer `1 + sec²(2φ…
 
-### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (37 modules)
+### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (38 modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -237,6 +237,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A35`** (4 thms): A35 (`A12 × A14 × A15 × A31 × A32 × A33` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — **opens Round 27, 172nd…
 - **`A36`** (5 thms): A36 (`A-7` | Level-2 Frontier: Generative Flow Matching & Rectified Flow Geometry): — Conditional Flow Matchin…
 - **`A37`** (4 thms): A37 (`A-6` | Level-2 Frontier): Permutation-Invariant Attention vs. Recurrent State-Tracking Separation
+- **`A38`** (6 thms): A38 (`A-8` | Level-2 Frontier: Equivariant, Geometric, Graph & Multimodal Architectures): — DeepSets `S_n` Equ…
 
 ### Pillar 3 (`O`) — Optimizers & Large-Step Stability (38 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
@@ -317,7 +318,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D36`** (5 thms): D36 (`D-8` | Level-2 Frontier: Self-Supervised / Contrastive Learning & BYOL Anti-Collapse): — Hyperspherical …
 - **`D37`** (8 thms): D37 (`D-9` | Level-2 Frontier: Multi-Agent, Self-Play & Game-Theoretic Training Dynamics): — Bilinear Min-Max …
 
-### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (37 modules)
+### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (38 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -355,10 +356,148 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`M35`** (5 thms): M35 (`M24 × M34 × A34 × O35 × D34` | Deepens `M-1`, `M-4`, `M-5` — **closes Round 26, 171st Lean file!**): — D…
 - **`M36`** (6 thms): M36 (`M-6` | Level-2 Frontier: Random Matrix Theory & Spiked Spectral Phase Transition): — Rank-1 Spiked Pertu…
 - **`M37`** (4 thms): M37 (`M-7` | Level-2 Frontier: Information Theory, Bottleneck & Rate-Distortion): — Gaussian Rate-Distortion R…
+- **`M38`** (5 thms): M38 (`M-8` | Level-2 Frontier: Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges): — Entropic …
 
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D37` — D37 (`D-9` | Level-2 Frontier: Multi-Agent, Self-Play & Game-Theoretic Training Dynamics): — Bilinear Min-Max Games — Simultaneous-GDA Blowup, Continuous Hamiltonian Conservation, 
+*File*: `TheoryLab/NNSubRiemannian/D37BilinearMinMaxAndExtragradient.lean` (869 lines | 8 theorems, 11 lemmas, 8 defs)
+
+```lean
+theorem simGDA_energy_blowup {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (η : ℝ) :
+    (∀ z : (Fin m → ℝ) × (Fin n → ℝ),
+      totalEnergy (simStep A η z) =
+        totalEnergy z + η ^ 2 * (sqNorm (A *ᵥ z.2) + sqNorm (Aᵀ *ᵥ z.1))) ∧
+    (0 < η → ∀ z : (Fin m → ℝ) × (Fin n → ℝ), (A *ᵥ z.2 ≠ 0 ∨ Aᵀ *ᵥ z.1 ≠ 0) →
+      totalEnergy z < totalEnergy (simStep A η z)) ∧
+    (∀ σ : ℝ,
+      (∀ y, σ ^ 2 * sqNorm y ≤ sqNorm (A *ᵥ y)) →
+      (∀ x, σ ^ 2 * sqNorm x ≤ sqNorm (Aᵀ *ᵥ x)) →
+      ∀ (z₀ : (Fin m → ℝ) × (Fin n → ℝ)) (t : ℕ),
+        (1 + η ^ 2 * σ ^ 2) ^ t * totalEnergy z₀ ≤
+          totalEnergy ((simStep A η)^[t] z₀)) ∧
+    (0 < η → ∀ σ : ℝ, 0 < σ →
+      (∀ y, σ ^ 2 * sqNorm y ≤ sqNorm (A *ᵥ y)) →
+      (∀ x, σ ^ 2 * sqNorm x ≤ sqNorm (Aᵀ *ᵥ x)) →
+      ∀ z₀ : (Fin m → ℝ) × (Fin n → ℝ), 0 < totalEnergy z₀ →
+        Tendsto (fun t : ℕ => totalEnergy ((simStep A η)^[t] z₀)) atTop atTop)
+
+theorem simGDA_orth_exact {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : IsOrthMatrix A)
+    (η : ℝ) (z₀ : (Fin n → ℝ) × (Fin n → ℝ)) (t : ℕ) :
+    totalEnergy ((simStep A η)^[t] z₀) = (1 + η ^ 2) ^ t * totalEnergy z₀
+
+theorem continuousGDA_hamiltonian_and_nash {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
+    (∀ (x : ℝ → Fin m → ℝ) (y : ℝ → Fin n → ℝ),
+      (∀ t i, HasDerivAt (fun s => x s i) (-(A *ᵥ y t) i) t) →
+      (∀ t j, HasDerivAt (fun s => y s j) ((Aᵀ *ᵥ x t) j) t) →
+      (∀ t, HasDerivAt (fun s => (1 / 2 : ℝ) * (sqNorm (x s) + sqNorm (y s))) 0 t) ∧
+      (∀ t, totalEnergy (x t, y t) = totalEnergy (x 0, y 0)) ∧
+      (0 < totalEnergy (x 0, y 0) →
+        ¬ Tendsto (fun t : ℝ => totalEnergy (x t, y t)) atTop (nhds 0))) ∧
+    (∀ (xs : Fin m → ℝ) (ys : Fin n → ℝ),
+      ((∀ x y, bilinear A xs y ≤ bilinear A xs ys ∧ bilinear A xs ys ≤ bilinear A x ys) ↔
+        (A *ᵥ ys = 0 ∧ Aᵀ *ᵥ xs = 0)) ∧
+      (A *ᵥ ys = 0 ∧ Aᵀ *ᵥ xs = 0 → bilinear A xs ys = 0))
+
+theorem altGDA_shadow_hamiltonian_conservation {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (η : ℝ) :
+    (∀ z : (Fin m → ℝ) × (Fin n → ℝ), altHam A η (altStep A η z) = altHam A η z) ∧
+    (∀ (z₀ : (Fin m → ℝ) × (Fin n → ℝ)) (t : ℕ),
+      altHam A η ((altStep A η)^[t] z₀) = altHam A η z₀) ∧
+    (0 ≤ η → ∀ L : ℝ, 0 ≤ L → η * L < 2 →
+      (∀ x y, |bilinear A x y| ≤ L * Real.sqrt (sqNorm x) * Real.sqrt (sqNorm y)) →
+      ∀ z : (Fin m → ℝ) × (Fin n → ℝ),
+        (1 - η * L / 2) * totalEnergy z ≤ altHam A η z ∧
+        altHam A η z ≤ (1 + η * L / 2) * totalEnergy z) ∧
+    (0 ≤ η → ∀ L : ℝ, 0 ≤ L → η * L < 2 →
+      (∀ x y, |bilinear A x y| ≤ L * Real.sqrt (sqNorm x) * Real.sqrt (sqNorm y)) →
+      ∀ (z₀ : (Fin m → ℝ) × (Fin n → ℝ)) (t : ℕ),
+        (2 - η * L) / (2 + η * L) * totalEnergy z₀ ≤ totalEnergy ((altStep A η)^[t] z₀) ∧
+        totalEnergy ((altStep A η)^[t] z₀) ≤ (2 + η * L) / (2 - η * L) * totalEnergy z₀)
+
+theorem extragradient_exact_energy_and_phase_transition {m n : ℕ}
+    (A : Matrix (Fin m) (Fin n) ℝ) (η : ℝ) :
+    (∀ z : (Fin m → ℝ) × (Fin n → ℝ),
+      totalEnergy (egStep A η z) =
+        totalEnergy z
+          - η ^ 2 * (sqNorm (Aᵀ *ᵥ z.1) + sqNorm (A *ᵥ z.2))
+          + η ^ 4 * (sqNorm (A *ᵥ (Aᵀ *ᵥ z.1)) + sqNorm (Aᵀ *ᵥ (A *ᵥ z.2)))) ∧
+    (∀ L : ℝ, 0 ≤ L →
+      (∀ v, sqNorm (A *ᵥ v) ≤ L ^ 2 * sqNorm v) →
+      (∀ u, sqNorm (Aᵀ *ᵥ u) ≤ L ^ 2 * sqNorm u) →
+      ∀ z : (Fin m → ℝ) × (Fin n → ℝ),
+        totalEnergy (egStep A η z) ≤
+          totalEnergy z - η ^ 2 * (1 - η ^ 2 * L ^ 2) *
+            (sqNorm (Aᵀ *ᵥ z.1) + sqNorm (A *ᵥ z.2))) ∧
+    (∀ L σ : ℝ, 0 < L → 0 ≤ σ → (0 < m ∨ 0 < n) → 0 < η → η < 1 / L →
+      (∀ v, sqNorm (A *ᵥ v) ≤ L ^ 2 * sqNorm v) →
+      (∀ u, sqNorm (Aᵀ *ᵥ u) ≤ L ^ 2 * sqNorm u) →
+      (∀ v, σ ^ 2 * sqNorm v ≤ sqNorm (A *ᵥ v)) →
+      (∀ u, σ ^ 2 * sqNorm u ≤ sqNorm (Aᵀ *ᵥ u)) →
+      let ρ := 1 - η ^ 2 * (1 - η ^ 2 * L ^ 2) * σ ^ 2
+      (∀ z : (Fin m → ℝ) × (Fin n → ℝ),
+        totalEnergy (egStep A η z) ≤ ρ * totalEnergy z ∧
+        ρ ≤ 1 - η ^ 2 * σ ^ 2 + η ^ 4 * L ^ 4) ∧
+      (∀ z₀ t, totalEnergy ((egStep A η)^[t] z₀) ≤ ρ ^ t * totalEnergy z₀) ∧
+      (0 < σ → ∀ z₀, Tendsto (fun t : ℕ => totalEnergy ((egStep A η)^[t] z₀)) atTop (nhds 0))) ∧
+    (∀ L : ℝ, 0 < L →
+      η ^ 2 * (1 - η ^ 2 * L ^ 2) ≤ 1 / (4 * L ^ 2) ∧
+      (η ^ 2 * (1 - η ^ 2 * L ^ 2) = 1 / (4 * L ^ 2) ↔ η ^ 2 = 1 / (2 * L ^ 2)))
+
+theorem extragradient_orth_phase_transition {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
+    (hA : IsOrthMatrix A) (η : ℝ) (z₀ : (Fin n → ℝ) × (Fin n → ℝ)) :
+    (∀ t : ℕ, totalEnergy ((egStep A η)^[t] z₀) = (1 - η ^ 2 + η ^ 4) ^ t * totalEnergy z₀) ∧
+    (0 < η → η < 1 →
+      Tendsto (fun t : ℕ => totalEnergy ((egStep A η)^[t] z₀)) atTop (nhds 0)) ∧
+    ((egStep A 1)^[4] z₀ = z₀ ∧
+      ∀ t : ℕ, totalEnergy ((egStep A 1)^[t] z₀) = totalEnergy z₀) ∧
+    (1 < η → 0 < totalEnergy z₀ →
+      Tendsto (fun t : ℕ => totalEnergy ((egStep A η)^[t] z₀)) atTop atTop)
+
+theorem proximal_point_unconditional_contraction {m n : ℕ}
+    (A : Matrix (Fin m) (Fin n) ℝ) (η : ℝ)
+    (x x' : Fin m → ℝ) (y y' : Fin n → ℝ)
+    (hx : x' = x - η • (A *ᵥ y')) (hy : y' = y + η • (Aᵀ *ᵥ x')) :
+    totalEnergy (x', y') + η ^ 2 * (sqNorm (A *ᵥ y') + sqNorm (Aᵀ *ᵥ x')) = totalEnergy (x, y) ∧
+    (0 < η → (A *ᵥ y' ≠ 0 ∨ Aᵀ *ᵥ x' ≠ 0) → totalEnergy (x', y') < totalEnergy (x, y)) ∧
+    (∀ σ : ℝ,
+      (∀ v, σ ^ 2 * sqNorm v ≤ sqNorm (A *ᵥ v)) →
+      (∀ u, σ ^ 2 * sqNorm u ≤ sqNorm (Aᵀ *ᵥ u)) →
+      totalEnergy (x', y') ≤ (1 / (1 + η ^ 2 * σ ^ 2)) * totalEnergy (x, y))
+
+theorem minmax_five_way_d37_witness :
+    let I2 : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let z0 : (Fin 2 → ℝ) × (Fin 2 → ℝ) := (![1, 0], ![0, 0])
+    let MP : Matrix (Fin 2) (Fin 2) ℝ := ![![1, -1], ![-1, 1]]
+    let pStar : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+    ((∀ t, totalEnergy ((simStep I2 (1 / 2))^[t] z0) = (5 / 4 : ℝ) ^ t) ∧
+     2 < totalEnergy ((simStep I2 (1 / 2))^[4] z0)) ∧
+    (∀ t : ℝ, totalEnergy (![Real.cos t, 0], ![Real.sin t, 0]) = 1) ∧
+    (altStep I2 (1 / 2) z0 = (![1, 0], ![1 / 2, 0]) ∧
+     totalEnergy (altStep I2 (1 / 2) z0) = 5 / 4 ∧
+     ∀ t : ℕ, (3 / 5 : ℝ) ≤ totalEnergy ((altStep I2 (1 / 2))^[t] z0) ∧
+              totalEnergy ((altStep I2 (1 / 2))^[t] z0) ≤ 5 / 3) ∧
+    ((∀ t, totalEnergy ((egStep I2 (1 / 2))^[t] z0) = (13 / 16 : ℝ) ^ t) ∧
+     totalEnergy ((egStep I2 (1 / 2))^[4] z0) < 1 / 2 ∧
+     (egStep I2 1)^[4] z0 = z0 ∧
+     (∀ t, totalEnergy ((egStep I2 2)^[t] z0) = (13 : ℝ) ^ t)) ∧
+    ((![4 / 5, 0] : Fin 2 → ℝ) = z0.1 - (1 / 2 : ℝ) • (I2 *ᵥ ![2 / 5, 0]) ∧
+     (![2 / 5, 0] : Fin 2 → ℝ) = z0.2 + (1 / 2 : ℝ) • (I2ᵀ *ᵥ ![4 / 5, 0]) ∧
+     totalEnergy ((![4 / 5, 0] : Fin 2 → ℝ), (![2 / 5, 0] : Fin 2 → ℝ)) = 4 / 5) ∧
+    (bilinear MP pStar pStar = 0 ∧
+     (∀ p : Fin 2 → ℝ, p 0 + p 1 = 1 → bilinear MP p pStar = 0) ∧
+     (∀ q : Fin 2 → ℝ, q 0 + q 1 = 1 → bilinear MP pStar q = 0) ∧
+     (∀ p : Fin 2 → ℝ, p 0 + p 1 = 1 → p ≠ pStar →
+       ∃ q : Fin 2 → ℝ, ((q 0 = 1 ∧ q 1 = 0) ∨ (q 0 = 0 ∧ q 1 = 1)) ∧
+         bilinear MP p q = |p 0 - p 1| ∧ 0 < bilinear MP p q) ∧
+     (∀ p : Fin 2 → ℝ, p 0 + p 1 = 1 →
+       (∀ q : Fin 2 → ℝ, q 0 + q 1 = 1 → bilinear MP p q ≤ 0) → p = pStar) ∧
+     totalEnergy (egStep MP (1 / 4) (![1, -1], ![0, 0])) = (13 / 16 : ℝ) * 2 ∧
+     totalEnergy (egStep MP (1 / 2) (![1, -1], ![0, 0])) = 2 ∧
+     totalEnergy (egStep MP 1 (![1, -1], ![0, 0])) = 13 * 2)
+
+```
 
 ### `O38` — O38 (`O-7` | Level-2 Frontier): Fisher-Rao Natural Gradient Invariance, Gauss-Newton vs. Hessian PSD Gap & K-FAC
 *File*: `TheoryLab/NNSubRiemannian/O38NaturalGradGaussNewtonAndKFAC.lean` (272 lines | 4 theorems, 0 lemmas, 3 defs)
@@ -424,75 +563,5 @@ theorem natural_grad_kfac_o38_witness :
      let B : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 10]
      let Binv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 1 / 10]
      (Ainv ⊗ₖ Binv) * (A ⊗ₖ B) = 1 ∧ (A ⊗ₖ B) * (Ainv ⊗ₖ Binv) = 1)
-
-```
-
-### `A37` — A37 (`A-6` | Level-2 Frontier): Permutation-Invariant Attention vs. Recurrent State-Tracking Separation
-*File*: `TheoryLab/NNSubRiemannian/A37AttentionVsRNNStateTracking.lean` (502 lines | 4 theorems, 0 lemmas, 9 defs)
-
-```lean
-theorem perm_invariant_pooling_impossibility
-    {T : ℕ} {α β γ : Type*}
-    (pool : (Fin T → α) → β) (read : β → γ)
-    (hinv : ∀ (x : Fin T → α) (π : Equiv.Perm (Fin T)), pool (x ∘ π) = pool x) :
-    (∀ (x : Fin T → α) (π : Equiv.Perm (Fin T)), read (pool (x ∘ π)) = read (pool x)) ∧
-    (∀ (hT : 2 ≤ T) (a b : α), a ≠ b →
-      ∀ (x : Fin T → α),
-        x ⟨0, by omega⟩ = a → x ⟨1, by omega⟩ = b →
-        let π := Equiv.swap (⟨0, by omega⟩ : Fin T) ⟨1, by omega⟩
-        let x' := x ∘ π
-        x' ⟨0, by omega⟩ = b ∧ x' ⟨1, by omega⟩ = a ∧
-        x ≠ x' ∧ read (pool x) = read (pool x')) ∧
-    (∀ (v : α → ℝ) (x : Fin T → α) (π : Equiv.Perm (Fin T)),
-      unifAttn v (x ∘ π) = unifAttn v x) ∧
-    (∀ (v : α → ℝ) (x y : Fin T → α) (i₀ : Fin T),
-      (∀ i : Fin T, i ≠ i₀ → x i = y i) →
-      |unifAttn v x - unifAttn v y| = |v (x i₀) - v (y i₀)| / (T : ℝ))
-
-theorem bounded_logit_soft_attention_dilution
-    {T : ℕ} (hT : 0 < T) {α : Type*}
-    (s_x s_y : Fin T → ℝ) (v : α → ℝ) (x y : Fin T → α)
-    (i₀ : Fin T) (c B M : ℝ) (hB : 0 ≤ B) (hM : 0 ≤ M)
-    (hagree_x : ∀ i : Fin T, i ≠ i₀ → x i = y i)
-    (hagree_s : ∀ i : Fin T, i ≠ i₀ → s_x i = s_y i)
-    (hsx_lo : ∀ i : Fin T, c ≤ s_x i) (hsx_hi : ∀ i : Fin T, s_x i ≤ c + B)
-    (hsy_lo : ∀ i : Fin T, c ≤ s_y i) (hsy_hi : ∀ i : Fin T, s_y i ≤ c + B)
-    (hv_bound : ∀ a : α, |v a| ≤ M) :
-    let wx := fun i => Real.exp (s_x i) / ∑ j : Fin T, Real.exp (s_x j)
-    let wy := fun i => Real.exp (s_y i) / ∑ j : Fin T, Real.exp (s_y j)
-    (∑ i : Fin T, |wx i - wy i|) ≤ 2 * (Real.exp B - 1) / (T : ℝ) ∧
-    |softmaxAttn s_x v x - softmaxAttn s_y v y| ≤ (3 * Real.exp B - 1) * M / (T : ℝ)
-
-theorem rnn_ssm_parity_zk_and_s3_state_tracking :
-    (∀ l : List Bool, parityRun l = (-1 : ℝ) ^ (l.count true) ∧ |parityRun l| = 1) ∧
-    (∀ l₁ l₂ : List Bool, parityRun (l₁ ++ l₂) = parityRun l₁ * parityRun l₂) ∧
-    (∀ (l₁ l₂ : List Bool) (b : Bool),
-      |parityRun (l₁ ++ b :: l₂) - parityRun (l₁ ++ (!b) :: l₂)| = 2) ∧
-    (∀ (k : ℕ) (l : List (ZMod k)), modRun k l = l.sum) ∧
-    (∀ (k : ℕ), modRun k (List.replicate k (1 : ZMod k)) = 0) ∧
-    (∀ l : List (Equiv.Perm (Fin 3)),
-      s3Run l = permMat (l.foldl (fun g σ => σ * g) 1)) ∧
-    (∀ l₁ l₂ : List (Equiv.Perm (Fin 3)), s3Run (l₁ ++ l₂) = s3Run l₂ * s3Run l₁) ∧
-    (s3Run [Equiv.swap 0 1, Equiv.swap 1 2] ≠ s3Run [Equiv.swap 1 2, Equiv.swap 0 1])
-
-theorem attention_vs_rnn_a37_witness :
-    let v : Bool → ℝ := fun b => if b then -1 else 1
-    let x100 : Fin 100 → Bool := fun _ => false
-    let y100 : Fin 100 → Bool := fun i => if i = 0 then true else false
-    (|unifAttn v x100 - unifAttn v y100| = 1 / 50) ∧
-    (∀ (sx sy : Fin 100 → ℝ),
-      (∀ i : Fin 100, i ≠ 0 → sx i = sy i) →
-      (∀ i : Fin 100, 0 ≤ sx i ∧ sx i ≤ 1) →
-      (∀ i : Fin 100, 0 ≤ sy i ∧ sy i ≤ 1) →
-      |softmaxAttn sx v x100 - softmaxAttn sy v y100| ≤ (3 * Real.exp 1 - 1) / 100 ∧
-      (3 * Real.exp 1 - 1) / 100 < 8 / 100) ∧
-    (|parityRun (List.replicate 100 false) - parityRun (true :: List.replicate 99 false)| = 2) ∧
-    (let s01 : Equiv.Perm (Fin 3) := Equiv.swap 0 1
-     let s12 : Equiv.Perm (Fin 3) := Equiv.swap 1 2
-     (∀ {β γ : Type*} (pool : (Fin 2 → Equiv.Perm (Fin 3)) → β) (read : β → γ),
-       (∀ (z : Fin 2 → Equiv.Perm (Fin 3)) (π : Equiv.Perm (Fin 2)), pool (z ∘ π) = pool z) →
-       read (pool ![s01, s12]) = read (pool ![s12, s01])) ∧
-     s3Run [s01, s12] 0 1 = 1 ∧
-     s3Run [s12, s01] 0 1 = 0)
 
 ```

@@ -185,3 +185,4 @@ import TheoryLab.NNSubRiemannian.M37RateDistortionAndIB
 import TheoryLab.NNSubRiemannian.A37AttentionVsRNNStateTracking
 import TheoryLab.NNSubRiemannian.O38NaturalGradGaussNewtonAndKFAC
 import TheoryLab.NNSubRiemannian.D37BilinearMinMaxAndExtragradient
+import TheoryLab.NNSubRiemannian.M38MeanFieldEntropicAndMcKeanVlasov

@@ -5451,3 +5451,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **19/19** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（反而将原 2 路对比大幅加强为 5 路分离 + `η = 1/L` 相变 + 唯一混合纳什均衡，并诚实记录了心算区间修正与退化维度前提；**第 182 个 Lean 文件、首个 `D-9` Level-2 前沿模块！**）。
 ---
+
+## 2026-12-27 · M38 验真卡片：【Level-2 新前沿 `M-8` 首战 · 平均场与熵正则 Wasserstein 流 · **第 183 个 Lean 文件！**】Boltzmann-Gibbs 全局最优与零对偶间隙、Fisher-Rao 生灭流零伪局部极小与有限粒子 `O(1/m)` 定律
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**9 条公开定理与引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** [M38 单文件 `45s`]，`check_integrity.py` 通过，`#print axioms` 全部 **9/9** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`；正在触发 GitHub Actions 热缓存 CI 核验）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M38MeanFieldEntropicAndMcKeanVlasov.lean`
+
+### 一句话白话
+**打响 Level-2 平均场 / Wasserstein 梯度流前沿（`M-8`）第一枪——把“有限宽网络特征学习（`M01–M02`）”接到“无限宽测度空间全局凸优化”上：**
+1. **熵正则平均场全局最优与 Fenchel-Rockafellar 强对偶（`klDiv_nonneg_and_eq_zero_iff`、`meanfield_entropic_gibbs_global_optimality`）**：对任意有限特征空间 `Θ`、先验 `μ₀ > 0` 和温度 `τ > 0`，精确证明对偶间隙恒等式 **`F_τ(μ) - D(λ) = ½‖f(μ) - y - λ‖² + τ KL(μ ‖ G_λ) ≥ 0`**（允许边界零概率 `0 log 0 = 0`！）；任何 Boltzmann-Gibbs 不动点 `μ* = G_{r*}` 自动达到**零对偶间隙**、**全局唯一最优**（精确毕达哥拉斯-Bregman 间隙 `½‖f(μ) - f(μ*)‖² + τ KL(μ ‖ μ*)`）！
+2. **Fisher-Rao 生灭平均场流与无伪局部极小（`meanfield_birth_death_dissipation`）**：沿复制子/生灭 ODE `μ̇(θ) = -μ(θ)(g(θ) - 𝔼_μ[g])`，质量精确守恒（`d/dt ∑ μ = 0`）、自由能严格耗散 **`d/dt F_τ = -Var_μ(g) ≤ 0`**，且在正单纯形上 **`Var_μ(g) = 0 ↔ μ = G_{f(μ)-y}`**——**没有任何伪局部极小！**
+3. **有限粒子 `O(1/m)` 方差、Kantorovich 敏感度与 `1/m` vs `1/√m` 分离（`mckean_vlasov_finite_particle_and_kantorovich`）**：精确证明置换不变性、有限粒子乘积分布方差 **`𝔼[‖f_m - f_∞‖²] = (1/m)(𝔼[‖φ‖²] - ‖f_∞‖²)`**、逐坐标 Kantorovich/`W₁` 界 `|(f(μ) - f(ν))_k| ≤ L ∑ γ d`，以及 `1/m` 平均场速度 **`-r`**（宽度无关！）与 `1/√m` NTK 速度 **`-r/√m`** 的本质分离！
+
+### 成立前提（与审阅注记）
+- **评定 `MINOR_DIFF` 的诚实说明**：Kantorovich/W₁ 敏感度按逐坐标形式给出（未合成为欧氏向量范数）；`1/m` vs `1/√m` 为标量速度缩放恒等式（未耦合多步非线性粒子 ODE）；全局最优性与生灭流假设不动点 `μ*` 与正可微曲线已存在（未在 Lean 中构造 Brouwer 不动点或无穷维 Wasserstein-2 PDE 解存在性）。
+
+### 极简具体例子（`meanfield_entropic_m38_witness`）
+- **精确有理不动点**：`Θ = Fin 2`，`φ = ![1, -1]`，先验 `μ₀ = (1/2, 1/2)`，目标 `y = 1/2`，温度 `τ = 1 / (3 log 2)`：
+  - **`μ* = (2/3, 1/3)`** 精确解出 `μ* = G_{r*}`（`r* = -1/6`），实现**零对偶间隙** `D(r*) = F_τ(μ*)`；
+  - 均匀分布 `μ₀ = (1/2, 1/2)` 自由能严格更高，精确差 **`1/18 + τ KL(μ₀ ‖ μ*) > 0`**；
+  - 在 `μ₀` 处 Fisher-Rao 生灭流方差 `> 0`，精确把质量推向原子 `0`（`μ̇(0) > 0, μ̇(1) < 0`）；
+  - 任意 `m ≥ 1` 粒子经验方差精确为 **`1/m`**；`m = 100` 时平均场速度 **`-1`** vs NTK 速度 **`-1/10`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M38MeanFieldEntropicAndMcKeanVlasov.lean` **4 条主定理 + 5 条引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `klDiv_nonneg_and_eq_zero_iff`、`meanfield_entropic_gibbs_global_optimality`、`meanfield_birth_death_dissipation`、`mckean_vlasov_finite_particle_and_kantorovich`、`meanfield_entropic_m38_witness`。
+- **Kernel 公理核查**：全部 **9/9** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实标注逐坐标 `W₁` 与不动点存在性假设；**第 183 个 Lean 文件、首个 `M-8` Level-2 前沿模块！**）。
+---

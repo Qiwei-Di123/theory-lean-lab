@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `70a164c`, committed `2026-12-27 08:03:02 +0000`)
-- **Generated**: `2026-12-27 08:27 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 182 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `182` Lean files (`113,073` lines), **`1217`** public `theorem` declarations, **`403`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=38 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `622fb4c`, committed `2026-12-27 08:27:27 +0000`)
+- **Generated**: `2026-12-27 08:44 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 184 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `184` Lean files (`114,353` lines), **`1228`** public `theorem` declarations, **`407`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=38 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
 
 ---
-## All 37 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 38 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -2937,5 +2937,86 @@ theorem attention_vs_rnn_a37_witness :
        read (pool ![s01, s12]) = read (pool ![s12, s01])) ∧
      s3Run [s01, s12] 0 1 = 1 ∧
      s3Run [s12, s01] 0 1 = 0)
+
+```
+
+### `A38` — A38 (`A-8` | Level-2 Frontier: Equivariant, Geometric, Graph & Multimodal Architectures): — DeepSets `S_n` Equivariance Characterization, Reynolds Group Averaging, GNN Oversmoothin
+*File*: `TheoryLab/NNSubRiemannian/A38EquivariantGNNAndWL.lean` (512 lines | 6 theorems, 0 lemmas, 6 defs)
+
+```lean
+theorem deepSets_sn_equivariance_iff {n : ℕ} (hn : 2 ≤ n) (W : Matrix (Fin n) (Fin n) ℝ) :
+    (∀ (π : Equiv.Perm (Fin n)) (x : Fin n → ℝ), W *ᵥ (x ∘ π) = (W *ᵥ x) ∘ π) ↔
+      ∃ a b : ℝ, W = deepSetsMat a b
+
+theorem reynolds_projection_and_closure {G : Type*} [Group G] [Fintype G] {n : ℕ}
+    (ρ : G → Matrix (Fin n) (Fin n) ℝ)
+    (hρ_mul : ∀ g h, ρ (g * h) = ρ g * ρ h)
+    (hρ_one : ρ 1 = 1)
+    (W : Matrix (Fin n) (Fin n) ℝ) :
+    let Wbar : Matrix (Fin n) (Fin n) ℝ :=
+      (1 / (Fintype.card G : ℝ)) • ∑ g : G, ρ g⁻¹ * W * ρ g
+    (∀ h : G, Wbar * ρ h = ρ h * Wbar) ∧
+    ((∀ h : G, W * ρ h = ρ h * W) → Wbar = W) ∧
+    (∀ (f₁ f₂ : (Fin n → ℝ) → (Fin n → ℝ)) (r : (Fin n → ℝ) → ℝ),
+      (∀ g x, f₁ (ρ g *ᵥ x) = ρ g *ᵥ f₁ x) →
+      (∀ g x, f₂ (ρ g *ᵥ x) = ρ g *ᵥ f₂ x) →
+      (∀ g x, r (ρ g *ᵥ x) = r x) →
+      (∀ g x, f₂ (f₁ (ρ g *ᵥ x)) = ρ g *ᵥ f₂ (f₁ x)) ∧
+      (∀ g x, r (f₁ (ρ g *ᵥ x)) = r (f₁ x)))
+
+theorem gnn_dirichlet_energy_oversmoothing {n : ℕ} (hn : 0 < n)
+    (w P : Matrix (Fin n) (Fin n) ℝ)
+    (hw_nn : ∀ i j, 0 ≤ w i j) (hw_sym : ∀ i j, w i j = w j i)
+    (dMax : ℝ) (hd : ∀ i, ∑ j : Fin n, w i j ≤ dMax)
+    (hP_row : P *ᵥ constVec 1 = constVec 1)
+    (hP_col : ∀ j, ∑ i : Fin n, P i j = 1)
+    (γ : ℝ) (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
+    (hgap : ∀ u : Fin n → ℝ, ∑ i : Fin n, u i = 0 →
+      sqNorm (P *ᵥ u) ≤ (1 - γ) ^ 2 * sqNorm u)
+    (α : ℝ) (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
+    (h0 : Fin n → ℝ) :
+    let step : (Fin n → ℝ) → (Fin n → ℝ) := fun h => (1 - α) • h + α • (P *ᵥ h)
+    let c : ℝ := (∑ i : Fin n, h0 i) / (n : ℝ)
+    (∀ ℓ : ℕ, ∑ i : Fin n, (step^[ℓ] h0) i = ∑ i : Fin n, h0 i) ∧
+    (∀ ℓ : ℕ, sqNorm (step^[ℓ] h0 - constVec c) ≤ (1 - α * γ) ^ (2 * ℓ) * sqNorm (h0 - constVec c)) ∧
+    (∀ ℓ : ℕ, dirichletEnergy w (step^[ℓ] h0) ≤
+      2 * dMax * (1 - α * γ) ^ (2 * ℓ) * sqNorm (h0 - constVec c)) ∧
+    (0 < α * γ → Tendsto (fun ℓ : ℕ => dirichletEnergy w (step^[ℓ] h0)) atTop (nhds 0))
+
+theorem wl1_c6_vs_two_triangles_impossibility {β : Type*} [AddCommMonoid β] :
+    (adjC6ᵀ = adjC6 ∧ adj2K3ᵀ = adj2K3) ∧
+    ((∀ i : Fin 6, adjC6 i i = 0) ∧ (∀ i : Fin 6, adj2K3 i i = 0)) ∧
+    ((∀ i : Fin 6, ∑ j : Fin 6, adjC6 i j = 2) ∧ (∀ i : Fin 6, ∑ j : Fin 6, adj2K3 i j = 2)) ∧
+    (∀ (upd : β → β → β) (c₀ : β),
+      let mp := fun (A : Matrix (Fin 6) (Fin 6) ℝ) (h : Fin 6 → β) (i : Fin 6) =>
+        upd (h i) (∑ j : Fin 6, if A i j = 1 then h j else 0)
+      ∀ L : ℕ, ∃ cL : β,
+        (∀ i : Fin 6, (mp adjC6)^[L] (fun _ => c₀) i = cL) ∧
+        (∀ i : Fin 6, (mp adj2K3)^[L] (fun _ => c₀) i = cL)) ∧
+    (Matrix.trace (adjC6 * adjC6 * adjC6) = 0 ∧ Matrix.trace (adj2K3 * adj2K3 * adj2K3) = 12)
+
+theorem clip_modality_gap_invariance {K d : ℕ} (u v : Fin K → Fin d → ℝ) (Δ : Fin d → ℝ)
+    (τ : ℝ) (horth : ∀ j : Fin K, dotProduct Δ (v j) = 0) :
+    let uShift := fun i => u i + Δ
+    let clipLoss := fun (a b : Fin K → Fin d → ℝ) =>
+      ∑ i : Fin K, -Real.log
+        (Real.exp (dotProduct (a i) (b i) / τ) /
+          ∑ j : Fin K, Real.exp (dotProduct (a i) (b j) / τ))
+    (∀ i j : Fin K, dotProduct (uShift i) (v j) = dotProduct (u i) (v j)) ∧
+    clipLoss uShift v = clipLoss u v
+
+theorem equivariant_gnn_wl_clip_a38_witness :
+    (∀ (π : Equiv.Perm (Fin 5)) (x : Fin 5 → ℝ),
+      deepSetsMat 2 3 *ᵥ (x ∘ π) = (deepSetsMat 2 3 *ᵥ x) ∘ π) ∧
+    (¬ ∀ (π : Equiv.Perm (Fin 5)) (x : Fin 5 → ℝ),
+      (fun i j : Fin 5 => if i = 0 ∧ j = 1 then (1 : ℝ) else 0) *ᵥ (x ∘ π) =
+        ((fun i j : Fin 5 => if i = 0 ∧ j = 1 then (1 : ℝ) else 0) *ᵥ x) ∘ π) ∧
+    (let wK3 : Matrix (Fin 3) (Fin 3) ℝ := fun i j => if i = j then 0 else 1
+     let PK3 : Matrix (Fin 3) (Fin 3) ℝ := fun _ _ => (1 / 3 : ℝ)
+     let step : (Fin 3 → ℝ) → (Fin 3 → ℝ) := fun h => (1 / 2 : ℝ) • h + (1 / 2 : ℝ) • (PK3 *ᵥ h)
+     ∀ ℓ : ℕ, dirichletEnergy wK3 (step^[ℓ] ![1, -1, 0]) ≤ 8 * (1 / 4 : ℝ) ^ ℓ) ∧
+    (let u : Fin 2 → Fin 3 → ℝ := ![![1, 0, 0], ![0, 1, 0]]
+     let Δ : Fin 3 → ℝ := ![0, 0, 10]
+     ∀ i j : Fin 2, dotProduct (u i + Δ) (u j) = dotProduct (u i) (u j))
 
 ```

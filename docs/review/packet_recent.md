@@ -20,14 +20,153 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `70a164c`, committed `2026-12-27 08:03:02 +0000`)
-- **Generated**: `2026-12-27 08:27 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 182 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `182` Lean files (`113,073` lines), **`1217`** public `theorem` declarations, **`403`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=38 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `622fb4c`, committed `2026-12-27 08:27:27 +0000`)
+- **Generated**: `2026-12-27 08:44 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 184 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `184` Lean files (`114,353` lines), **`1228`** public `theorem` declarations, **`407`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=38 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D37` — D37 (`D-9` | Level-2 Frontier: Multi-Agent, Self-Play & Game-Theoretic Training Dynamics): — Bilinear Min-Max Games — Simultaneous-GDA Blowup, Continuous Hamiltonian Conservation, 
+*File*: `TheoryLab/NNSubRiemannian/D37BilinearMinMaxAndExtragradient.lean` (869 lines | 8 theorems, 11 lemmas, 8 defs)
+
+**Definitions**: `sqNorm`, `bilinear`, `totalEnergy`, `simStep`, `altStep`, `altHam`, `egStep`, `IsOrthMatrix`
+
+```lean
+theorem simGDA_energy_blowup {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (η : ℝ) :
+    (∀ z : (Fin m → ℝ) × (Fin n → ℝ),
+      totalEnergy (simStep A η z) =
+        totalEnergy z + η ^ 2 * (sqNorm (A *ᵥ z.2) + sqNorm (Aᵀ *ᵥ z.1))) ∧
+    (0 < η → ∀ z : (Fin m → ℝ) × (Fin n → ℝ), (A *ᵥ z.2 ≠ 0 ∨ Aᵀ *ᵥ z.1 ≠ 0) →
+      totalEnergy z < totalEnergy (simStep A η z)) ∧
+    (∀ σ : ℝ,
+      (∀ y, σ ^ 2 * sqNorm y ≤ sqNorm (A *ᵥ y)) →
+      (∀ x, σ ^ 2 * sqNorm x ≤ sqNorm (Aᵀ *ᵥ x)) →
+      ∀ (z₀ : (Fin m → ℝ) × (Fin n → ℝ)) (t : ℕ),
+        (1 + η ^ 2 * σ ^ 2) ^ t * totalEnergy z₀ ≤
+          totalEnergy ((simStep A η)^[t] z₀)) ∧
+    (0 < η → ∀ σ : ℝ, 0 < σ →
+      (∀ y, σ ^ 2 * sqNorm y ≤ sqNorm (A *ᵥ y)) →
+      (∀ x, σ ^ 2 * sqNorm x ≤ sqNorm (Aᵀ *ᵥ x)) →
+      ∀ z₀ : (Fin m → ℝ) × (Fin n → ℝ), 0 < totalEnergy z₀ →
+        Tendsto (fun t : ℕ => totalEnergy ((simStep A η)^[t] z₀)) atTop atTop)
+
+theorem simGDA_orth_exact {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : IsOrthMatrix A)
+    (η : ℝ) (z₀ : (Fin n → ℝ) × (Fin n → ℝ)) (t : ℕ) :
+    totalEnergy ((simStep A η)^[t] z₀) = (1 + η ^ 2) ^ t * totalEnergy z₀
+
+theorem continuousGDA_hamiltonian_and_nash {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
+    (∀ (x : ℝ → Fin m → ℝ) (y : ℝ → Fin n → ℝ),
+      (∀ t i, HasDerivAt (fun s => x s i) (-(A *ᵥ y t) i) t) →
+      (∀ t j, HasDerivAt (fun s => y s j) ((Aᵀ *ᵥ x t) j) t) →
+      (∀ t, HasDerivAt (fun s => (1 / 2 : ℝ) * (sqNorm (x s) + sqNorm (y s))) 0 t) ∧
+      (∀ t, totalEnergy (x t, y t) = totalEnergy (x 0, y 0)) ∧
+      (0 < totalEnergy (x 0, y 0) →
+        ¬ Tendsto (fun t : ℝ => totalEnergy (x t, y t)) atTop (nhds 0))) ∧
+    (∀ (xs : Fin m → ℝ) (ys : Fin n → ℝ),
+      ((∀ x y, bilinear A xs y ≤ bilinear A xs ys ∧ bilinear A xs ys ≤ bilinear A x ys) ↔
+        (A *ᵥ ys = 0 ∧ Aᵀ *ᵥ xs = 0)) ∧
+      (A *ᵥ ys = 0 ∧ Aᵀ *ᵥ xs = 0 → bilinear A xs ys = 0))
+
+theorem altGDA_shadow_hamiltonian_conservation {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (η : ℝ) :
+    (∀ z : (Fin m → ℝ) × (Fin n → ℝ), altHam A η (altStep A η z) = altHam A η z) ∧
+    (∀ (z₀ : (Fin m → ℝ) × (Fin n → ℝ)) (t : ℕ),
+      altHam A η ((altStep A η)^[t] z₀) = altHam A η z₀) ∧
+    (0 ≤ η → ∀ L : ℝ, 0 ≤ L → η * L < 2 →
+      (∀ x y, |bilinear A x y| ≤ L * Real.sqrt (sqNorm x) * Real.sqrt (sqNorm y)) →
+      ∀ z : (Fin m → ℝ) × (Fin n → ℝ),
+        (1 - η * L / 2) * totalEnergy z ≤ altHam A η z ∧
+        altHam A η z ≤ (1 + η * L / 2) * totalEnergy z) ∧
+    (0 ≤ η → ∀ L : ℝ, 0 ≤ L → η * L < 2 →
+      (∀ x y, |bilinear A x y| ≤ L * Real.sqrt (sqNorm x) * Real.sqrt (sqNorm y)) →
+      ∀ (z₀ : (Fin m → ℝ) × (Fin n → ℝ)) (t : ℕ),
+        (2 - η * L) / (2 + η * L) * totalEnergy z₀ ≤ totalEnergy ((altStep A η)^[t] z₀) ∧
+        totalEnergy ((altStep A η)^[t] z₀) ≤ (2 + η * L) / (2 - η * L) * totalEnergy z₀)
+
+theorem extragradient_exact_energy_and_phase_transition {m n : ℕ}
+    (A : Matrix (Fin m) (Fin n) ℝ) (η : ℝ) :
+    (∀ z : (Fin m → ℝ) × (Fin n → ℝ),
+      totalEnergy (egStep A η z) =
+        totalEnergy z
+          - η ^ 2 * (sqNorm (Aᵀ *ᵥ z.1) + sqNorm (A *ᵥ z.2))
+          + η ^ 4 * (sqNorm (A *ᵥ (Aᵀ *ᵥ z.1)) + sqNorm (Aᵀ *ᵥ (A *ᵥ z.2)))) ∧
+    (∀ L : ℝ, 0 ≤ L →
+      (∀ v, sqNorm (A *ᵥ v) ≤ L ^ 2 * sqNorm v) →
+      (∀ u, sqNorm (Aᵀ *ᵥ u) ≤ L ^ 2 * sqNorm u) →
+      ∀ z : (Fin m → ℝ) × (Fin n → ℝ),
+        totalEnergy (egStep A η z) ≤
+          totalEnergy z - η ^ 2 * (1 - η ^ 2 * L ^ 2) *
+            (sqNorm (Aᵀ *ᵥ z.1) + sqNorm (A *ᵥ z.2))) ∧
+    (∀ L σ : ℝ, 0 < L → 0 ≤ σ → (0 < m ∨ 0 < n) → 0 < η → η < 1 / L →
+      (∀ v, sqNorm (A *ᵥ v) ≤ L ^ 2 * sqNorm v) →
+      (∀ u, sqNorm (Aᵀ *ᵥ u) ≤ L ^ 2 * sqNorm u) →
+      (∀ v, σ ^ 2 * sqNorm v ≤ sqNorm (A *ᵥ v)) →
+      (∀ u, σ ^ 2 * sqNorm u ≤ sqNorm (Aᵀ *ᵥ u)) →
+      let ρ := 1 - η ^ 2 * (1 - η ^ 2 * L ^ 2) * σ ^ 2
+      (∀ z : (Fin m → ℝ) × (Fin n → ℝ),
+        totalEnergy (egStep A η z) ≤ ρ * totalEnergy z ∧
+        ρ ≤ 1 - η ^ 2 * σ ^ 2 + η ^ 4 * L ^ 4) ∧
+      (∀ z₀ t, totalEnergy ((egStep A η)^[t] z₀) ≤ ρ ^ t * totalEnergy z₀) ∧
+      (0 < σ → ∀ z₀, Tendsto (fun t : ℕ => totalEnergy ((egStep A η)^[t] z₀)) atTop (nhds 0))) ∧
+    (∀ L : ℝ, 0 < L →
+      η ^ 2 * (1 - η ^ 2 * L ^ 2) ≤ 1 / (4 * L ^ 2) ∧
+      (η ^ 2 * (1 - η ^ 2 * L ^ 2) = 1 / (4 * L ^ 2) ↔ η ^ 2 = 1 / (2 * L ^ 2)))
+
+theorem extragradient_orth_phase_transition {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
+    (hA : IsOrthMatrix A) (η : ℝ) (z₀ : (Fin n → ℝ) × (Fin n → ℝ)) :
+    (∀ t : ℕ, totalEnergy ((egStep A η)^[t] z₀) = (1 - η ^ 2 + η ^ 4) ^ t * totalEnergy z₀) ∧
+    (0 < η → η < 1 →
+      Tendsto (fun t : ℕ => totalEnergy ((egStep A η)^[t] z₀)) atTop (nhds 0)) ∧
+    ((egStep A 1)^[4] z₀ = z₀ ∧
+      ∀ t : ℕ, totalEnergy ((egStep A 1)^[t] z₀) = totalEnergy z₀) ∧
+    (1 < η → 0 < totalEnergy z₀ →
+      Tendsto (fun t : ℕ => totalEnergy ((egStep A η)^[t] z₀)) atTop atTop)
+
+theorem proximal_point_unconditional_contraction {m n : ℕ}
+    (A : Matrix (Fin m) (Fin n) ℝ) (η : ℝ)
+    (x x' : Fin m → ℝ) (y y' : Fin n → ℝ)
+    (hx : x' = x - η • (A *ᵥ y')) (hy : y' = y + η • (Aᵀ *ᵥ x')) :
+    totalEnergy (x', y') + η ^ 2 * (sqNorm (A *ᵥ y') + sqNorm (Aᵀ *ᵥ x')) = totalEnergy (x, y) ∧
+    (0 < η → (A *ᵥ y' ≠ 0 ∨ Aᵀ *ᵥ x' ≠ 0) → totalEnergy (x', y') < totalEnergy (x, y)) ∧
+    (∀ σ : ℝ,
+      (∀ v, σ ^ 2 * sqNorm v ≤ sqNorm (A *ᵥ v)) →
+      (∀ u, σ ^ 2 * sqNorm u ≤ sqNorm (Aᵀ *ᵥ u)) →
+      totalEnergy (x', y') ≤ (1 / (1 + η ^ 2 * σ ^ 2)) * totalEnergy (x, y))
+
+theorem minmax_five_way_d37_witness :
+    let I2 : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let z0 : (Fin 2 → ℝ) × (Fin 2 → ℝ) := (![1, 0], ![0, 0])
+    let MP : Matrix (Fin 2) (Fin 2) ℝ := ![![1, -1], ![-1, 1]]
+    let pStar : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+    ((∀ t, totalEnergy ((simStep I2 (1 / 2))^[t] z0) = (5 / 4 : ℝ) ^ t) ∧
+     2 < totalEnergy ((simStep I2 (1 / 2))^[4] z0)) ∧
+    (∀ t : ℝ, totalEnergy (![Real.cos t, 0], ![Real.sin t, 0]) = 1) ∧
+    (altStep I2 (1 / 2) z0 = (![1, 0], ![1 / 2, 0]) ∧
+     totalEnergy (altStep I2 (1 / 2) z0) = 5 / 4 ∧
+     ∀ t : ℕ, (3 / 5 : ℝ) ≤ totalEnergy ((altStep I2 (1 / 2))^[t] z0) ∧
+              totalEnergy ((altStep I2 (1 / 2))^[t] z0) ≤ 5 / 3) ∧
+    ((∀ t, totalEnergy ((egStep I2 (1 / 2))^[t] z0) = (13 / 16 : ℝ) ^ t) ∧
+     totalEnergy ((egStep I2 (1 / 2))^[4] z0) < 1 / 2 ∧
+     (egStep I2 1)^[4] z0 = z0 ∧
+     (∀ t, totalEnergy ((egStep I2 2)^[t] z0) = (13 : ℝ) ^ t)) ∧
+    ((![4 / 5, 0] : Fin 2 → ℝ) = z0.1 - (1 / 2 : ℝ) • (I2 *ᵥ ![2 / 5, 0]) ∧
+     (![2 / 5, 0] : Fin 2 → ℝ) = z0.2 + (1 / 2 : ℝ) • (I2ᵀ *ᵥ ![4 / 5, 0]) ∧
+     totalEnergy ((![4 / 5, 0] : Fin 2 → ℝ), (![2 / 5, 0] : Fin 2 → ℝ)) = 4 / 5) ∧
+    (bilinear MP pStar pStar = 0 ∧
+     (∀ p : Fin 2 → ℝ, p 0 + p 1 = 1 → bilinear MP p pStar = 0) ∧
+     (∀ q : Fin 2 → ℝ, q 0 + q 1 = 1 → bilinear MP pStar q = 0) ∧
+     (∀ p : Fin 2 → ℝ, p 0 + p 1 = 1 → p ≠ pStar →
+       ∃ q : Fin 2 → ℝ, ((q 0 = 1 ∧ q 1 = 0) ∨ (q 0 = 0 ∧ q 1 = 1)) ∧
+         bilinear MP p q = |p 0 - p 1| ∧ 0 < bilinear MP p q) ∧
+     (∀ p : Fin 2 → ℝ, p 0 + p 1 = 1 →
+       (∀ q : Fin 2 → ℝ, q 0 + q 1 = 1 → bilinear MP p q ≤ 0) → p = pStar) ∧
+     totalEnergy (egStep MP (1 / 4) (![1, -1], ![0, 0])) = (13 / 16 : ℝ) * 2 ∧
+     totalEnergy (egStep MP (1 / 2) (![1, -1], ![0, 0])) = 2 ∧
+     totalEnergy (egStep MP 1 (![1, -1], ![0, 0])) = 13 * 2)
+
+```
 
 ### `O38` — O38 (`O-7` | Level-2 Frontier): Fisher-Rao Natural Gradient Invariance, Gauss-Newton vs. Hessian PSD Gap & K-FAC
 *File*: `TheoryLab/NNSubRiemannian/O38NaturalGradGaussNewtonAndKFAC.lean` (272 lines | 4 theorems, 0 lemmas, 3 defs)
@@ -389,100 +528,5 @@ theorem rl_goodhart_o37_witness :
      let π2' := tiltedPolicy π2 r2 1
      klDiv π2' π2 + klDiv π2 π2' = expect π2' r2 - 1 / 2 ∧
      1 / 2 < expect π2' r2)
-
-```
-
-### `A36` — A36 (`A-7` | Level-2 Frontier: Generative Flow Matching & Rectified Flow Geometry): — Conditional Flow Matching Unbiasedness, Benamou-Brenier Straight-Line Optimality, — 1-Step Rec
-*File*: `TheoryLab/NNSubRiemannian/A36FlowMatchingAndRectifiedFlow.lean` (651 lines | 5 theorems, 3 lemmas, 5 defs)
-
-**Definitions**: `fiberWeight`, `condVel`, `cfmLoss`, `fmLoss`, `condVar`
-
-```lean
-theorem cfm_pythagorean_unbiasedness_and_gradient
-    [Fintype ι] [Fintype α] [DecidableEq α]
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (pos : ι → α) (u : ι → E) :
-    (∀ v : α → E, cfmLoss w pos u v = fmLoss w pos u v + condVar w pos u) ∧
-    0 ≤ condVar w pos u ∧
-    (∀ v : α → E, condVar w pos u ≤ cfmLoss w pos u v) ∧
-    (∀ v : α → E, cfmLoss w pos u v = condVar w pos u ↔
-      ∀ a : α, 0 < fiberWeight w pos a → v a = condVel w pos u a) ∧
-    (∀ v h : α → E,
-      HasDerivAt (fun s : ℝ => cfmLoss w pos u (fun a => v a + s • h a))
-        (2 * ∑ a : α, fiberWeight w pos a * ⟪v a - condVel w pos u a, h a⟫) 0 ∧
-      HasDerivAt (fun s : ℝ => fmLoss w pos u (fun a => v a + s • h a))
-        (2 * ∑ a : α, fiberWeight w pos a * ⟪v a - condVel w pos u a, h a⟫) 0) ∧
-    (0 < condVar w pos u ↔ ∃ i : ι, 0 < w i ∧ u i ≠ condVel w pos u (pos i))
-
-theorem cfm_linear_interpolant_identity [Fintype ι] [DecidableEq E]
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (x₀ x₁ : ι → E) (t : ℝ) (v : E → E) :
-    let xt : ι → E := fun i => (1 - t) • x₀ i + t • x₁ i
-    let u : ι → E := fun i => x₁ i - x₀ i
-    let img := (Finset.univ.image xt)
-    let p : E → ℝ := fun x => ∑ i ∈ Finset.univ.filter (fun i => xt i = x), w i
-    let vStar : E → E := fun x => (p x)⁻¹ • ∑ i ∈ Finset.univ.filter (fun i => xt i = x), w i • u i
-    (∑ i : ι, w i * ‖v (xt i) - u i‖ ^ 2) =
-      (∑ x ∈ img, p x * ‖v x - vStar x‖ ^ 2) +
-      (∑ i : ι, w i * ‖vStar (xt i) - u i‖ ^ 2)
-
-theorem benamou_brenier_straight_line_optimality
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    (γ γ' : ℝ → E) (x₀ x₁ : E)
-    (hderiv : ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt γ (γ' t) t)
-    (hcont : ContinuousOn γ' (Set.Icc (0 : ℝ) 1))
-    (h0 : γ 0 = x₀) (h1 : γ 1 = x₁) :
-    (∫ t in (0 : ℝ)..1, ‖γ' t‖ ^ 2) =
-      ‖x₁ - x₀‖ ^ 2 + ∫ t in (0 : ℝ)..1, ‖γ' t - (x₁ - x₀)‖ ^ 2 ∧
-    ‖x₁ - x₀‖ ^ 2 ≤ ∫ t in (0 : ℝ)..1, ‖γ' t‖ ^ 2 ∧
-    ((∫ t in (0 : ℝ)..1, ‖γ' t‖ ^ 2) = ‖x₁ - x₀‖ ^ 2 ↔
-      ∀ t ∈ Set.Icc (0 : ℝ) 1, γ t = (1 - t) • x₀ + t • x₁) ∧
-    ‖x₁ - x₀‖ ≤ ∫ t in (0 : ℝ)..1, ‖γ' t‖ ∧
-    (∫ t in (0 : ℝ)..1, ‖γ' t‖) ^ 2 ≤ ∫ t in (0 : ℝ)..1, ‖γ' t‖ ^ 2
-
-theorem reflow_kinetic_energy_contraction {K : ℕ}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    (w : Fin K → ℝ) (hw : ∀ k, 0 ≤ w k)
-    (x₀ x₁ : Fin K → E) (γ γ' : Fin K → ℝ → E) (cVar : ℝ → ℝ)
-    (hderiv : ∀ k, ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt (γ k) (γ' k t) t)
-    (hcont : ∀ k, ContinuousOn (γ' k) (Set.Icc (0 : ℝ) 1))
-    (hcVar_cont : ContinuousOn cVar (Set.Icc (0 : ℝ) 1))
-    (hcVar_nn : ∀ t ∈ Set.Icc (0 : ℝ) 1, 0 ≤ cVar t)
-    (hmatch : ∀ t ∈ Set.Icc (0 : ℝ) 1,
-      ∑ k : Fin K, w k * ‖γ' k t‖ ^ 2 = (∑ k : Fin K, w k * ‖x₁ k - x₀ k‖ ^ 2) - cVar t) :
-    let costOrig := ∑ k : Fin K, w k * ‖x₁ k - x₀ k‖ ^ 2
-    let costReflow := ∑ k : Fin K, w k * ‖γ k 1 - γ k 0‖ ^ 2
-    let bendDeficit := ∑ k : Fin K, w k * ∫ t in (0 : ℝ)..1, ‖γ' k t - (γ k 1 - γ k 0)‖ ^ 2
-    let crossDeficit := ∫ t in (0 : ℝ)..1, cVar t
-    costReflow + bendDeficit + crossDeficit = costOrig ∧
-    costReflow ≤ costOrig ∧
-    ((∃ k, 0 < w k ∧ ∃ t ∈ Set.Icc (0 : ℝ) 1, γ k t ≠ (1 - t) • γ k 0 + t • γ k 1) ∨
-      (∃ t ∈ Set.Icc (0 : ℝ) 1, 0 < cVar t) →
-      costReflow < costOrig)
-
-theorem l1_vs_l2_cfm_separation_and_a36_witness :
-    let e : ℝ × ℝ → EuclideanSpace ℝ (Fin 2) := fun p => WithLp.equiv 2 (Fin 2 → ℝ) |>.symm ![p.1, p.2]
-    let w : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-    let x₀ : Fin 2 → EuclideanSpace ℝ (Fin 2) := ![e (-1, 1), e (-1, -1)]
-    let x₁ : Fin 2 → EuclideanSpace ℝ (Fin 2) := ![e (1, -1), e (1, 1)]
-    let x₁' : Fin 2 → EuclideanSpace ℝ (Fin 2) := ![e (1, 1), e (1, -1)]
-    let xt : Fin 2 → EuclideanSpace ℝ (Fin 2) := fun i => (1 / 2 : ℝ) • x₀ i + (1 / 2 : ℝ) • x₁ i
-    let u : Fin 2 → EuclideanSpace ℝ (Fin 2) := fun i => x₁ i - x₀ i
-    let vStar : EuclideanSpace ℝ (Fin 2) := e (2, 0)
-    (∀ i : Fin 2, xt i = 0) ∧
-    (∑ i : Fin 2, w i * ‖vStar - u i‖ ^ 2) = 4 ∧
-    (∀ δ : ℝ, ∑ i : Fin 2, w i * ‖e (2, δ) - u i‖ ^ 2 = 4 + δ ^ 2) ∧
-    (∑ i : Fin 2, w i * ‖x₁ i - x₀ i‖ ^ 2) = 8 ∧
-    (∑ i : Fin 2, w i * ‖x₁' i - x₀ i‖ ^ 2) = 4 ∧
-    (let γ : ℝ → EuclideanSpace ℝ (Fin 2) := fun t => e (2 * t - 1, 4 * t * (1 - t))
-     let γ' : ℝ → EuclideanSpace ℝ (Fin 2) := fun t => e (2, 4 - 8 * t)
-     γ 0 = e (-1, 0) ∧ γ 1 = e (1, 0) ∧
-     (∫ t in (0 : ℝ)..1, ‖γ' t‖ ^ 2) = 28 / 3 ∧
-     ‖γ 1 - γ 0‖ ^ 2 = 4) ∧
-    (let u3 : Fin 3 → ℝ := ![0, 0, 1]
-     (∑ i : Fin 3, (1 / 3 : ℝ) * (u3 i - 1 / 3) ^ 2) = 2 / 9 ∧
-     (∑ i : Fin 3, (1 / 3 : ℝ) * (u3 i - 0) ^ 2) = 1 / 3 ∧
-     (∑ i : Fin 3, (1 / 3 : ℝ) * |u3 i - 0|) = 1 / 3 ∧
-     (∑ i : Fin 3, (1 / 3 : ℝ) * |u3 i - 1 / 3|) = 4 / 9)
 
 ```
