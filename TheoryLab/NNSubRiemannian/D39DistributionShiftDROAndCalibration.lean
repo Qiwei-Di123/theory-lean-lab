@@ -141,17 +141,19 @@ theorem spurious_shortcut_erm_vs_invariant (mc ms vc vs ρ : ℝ)
           det * (ws - wsERM) ^ 2) / (2 * (mc ^ 2 + vc)) := by
     intro wc ws
     unfold trainRisk grpRisk
-    have hdne : (mc ^ 2 + vc) * (ms ^ 2 + vs) - ρ ^ 2 * mc ^ 2 * ms ^ 2 ≠ 0 := hdet_pos.ne'
-    dsimp only [wcERM, wsERM, det]
-    unfold spurDet
+    have hdne : det ≠ 0 := hdet_pos.ne'
+    have hdd : det = (mc ^ 2 + vc) * (ms ^ 2 + vs) - ρ ^ 2 * mc ^ 2 * ms ^ 2 := rfl
+    dsimp only [wcERM, wsERM]
     field_simp [hdne, hA_pos.ne']
+    rw [hdd]
     ring
   have hgap : ∀ wc ws : ℝ, grpRisk mc ms vc vs (-1) wc ws - grpRisk mc ms vc vs 1 wc ws =
       2 * ws * ms * (1 - wc * mc) := by
     intro wc ws; unfold grpRisk; ring
   have h1wc : 1 - wcERM * mc = vc * (ms ^ 2 + vs) / det := by
-    have hdne : (mc ^ 2 + vc) * (ms ^ 2 + vs) - ρ ^ 2 * mc ^ 2 * ms ^ 2 ≠ 0 := hdet_pos.ne'
-    dsimp only [wcERM, det]; unfold spurDet; field_simp [hdne]; ring
+    have hdne : det ≠ 0 := hdet_pos.ne'
+    have hdd : det = (mc ^ 2 + vc) * (ms ^ 2 + vs) - ρ ^ 2 * mc ^ 2 * ms ^ 2 := rfl
+    dsimp only [wcERM]; field_simp [hdne]; rw [hdd]; ring
   have hinv_risk : grpRisk mc ms vc vs 1 wcInv 0 = vc / (2 * (mc ^ 2 + vc)) := by
     unfold grpRisk; dsimp only [wcInv]; field_simp [hA_pos.ne']; ring
   have hinv_sym : grpRisk mc ms vc vs (-1) wcInv 0 = grpRisk mc ms vc vs 1 wcInv 0 := by
