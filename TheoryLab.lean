@@ -176,3 +176,4 @@ import TheoryLab.NNSubRiemannian.D34MuonQKNormRoPESWAExp
 import TheoryLab.NNSubRiemannian.M35QKNormRoPELogScalingAndUnified
 import TheoryLab.NNSubRiemannian.A35LayerNormQuickGELUAndALiBi
 import TheoryLab.NNSubRiemannian.O36MuonLayerNormQuickGELUAndALiBi
+import TheoryLab.NNSubRiemannian.D35MuonLayerNormQuickGELUExp

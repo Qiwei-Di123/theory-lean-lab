@@ -5182,3 +5182,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**第 173 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · D35 验真卡片：【跨支柱 `D34 × D24 × O36 × A35` · 深化 `D-1 / D-2 / D-3 / D-4 / D-5` · **第 174 个 Lean 文件！**】指数速率 `LayerNorm-ε → Muon` 平移湮灭、`QuickGELU(β)`-`MLP` Lipschitz 与 `ReLU` 间隙入球率及 `ALiBi + SWA` 斜率入球率
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3161/3161` jobs [D35 单文件 `16s`]，`check_integrity.py` **174** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D35MuonLayerNormQuickGELUExp.lean`
+
+### 一句话白话
+**把第 27 轮 `O36` 从吸收球内推广到任意球外矩形初始化（`1/λ_* ≤ R_*0`），给出三条完整指数收敛与入球认证：**
+1. **`LayerNorm-ε → Muon` 指数入球平移湮灭（`muon_layernorm_linear_exp_rate`）**：任意球外矩形 `W ∈ ℝ^{m×d}` 在整个轨迹上保持精确 `HasDerivAt` 与常向量方向 **`D_lin t = 0`**，全局满足 **`‖D_lin t‖ ≤ B(t)‖v‖/r_c ≤ B(t)‖v‖/√ε`**，并在满足指数入球条件时锁死 **`(1/λ + ε_w)‖v‖/√ε`**！
+2. **`Muon` `QuickGELU(β)`-`MLP` 指数 Lipschitz 与 `ReLU` 间隙（`muon_quickgelu_mlp_exp_rate`）**：任意球外矩形 `W_1 ∈ ℝ^{d_ff×d}, W_2 ∈ ℝ^{d×d_ff}` 全程满足 **β 无关**全局 Lipschitz **`(5/4) B_1(t) B_2(t)`** 与 **`ReLU-MLP` 间隙 `B_2(t)√d_ff / β`**，并带双球同时入球证书！
+3. **`Muon ALiBi + SWA` 斜率指数入球率（`muon_alibi_swa_slope_exp_rate`）**：任意球外矩形 `W_V ∈ ℝ^{d_v×d}` 满足上下文无关的 **`‖D_out t‖ ≤ (R_x B_v(t) W √(min T (W+1)) / √2) |δ_m|`** 与入球证书！
+
+### 成立前提（与审阅注记）
+- 3 条主定理全部保持一般矩形维度与任意 `β > 0`，零额外隐藏假设，与原表述 100% 吻合。
+- **诚实审计披露（`MINOR_DIFF`）**：第 4 条数值见证定理 `muon_ln_qg_alibi_d35_witness` 检验了 `W_1, W_2`（`QuickGELU-MLP`）与 `W_V`（`ALiBi + SWA`），未单独附带一条 `LayerNorm` 见证合取项（该项已在后续 `M36` 中要求显式补齐）。
+
+### 极简具体例子（`muon_ln_qg_alibi_d35_witness`）
+- **严格球外非平稳几何轨迹**（`t = 0 → t = 2`，`e > 2` 触发入球）：`W_1(0) = 2 E_{32}`（`¬ SpecLe (W_1 0) 1`, `ε_1 = 1/2`）、`W_2(0) = 4 P_{23}`（`¬ SpecLe (W_2 0) 2`, `ε_2 = 1`）、`W_V(0) = 4 E_{32}`（`ε_v = 1`）：
+  - **`QuickGELU(17/10)` MLP（`t = 2`）**：全局 **`(45/8)`-Lipschitz**，距 `ReLU-MLP` 不超过 **`(30/17) √3`**！
+  - **`ALiBi + SWA`（`T = 5, W = 1, i = 3, R_x = 1, m = 1/2, δ_m = 1, t = 2`）**：**`‖D_out 2‖ ≤ 3`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D35MuonLayerNormQuickGELUExp.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_layernorm_linear_exp_rate`、`muon_quickgelu_mlp_exp_rate`、`muon_alibi_swa_slope_exp_rate`、`muon_ln_qg_alibi_d35_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（3 条主定理完全吻合；见证 `muon_ln_qg_alibi_d35_witness` 覆盖 `W_1, W_2, W_V` 未单独列出 `LayerNorm` 见证合取项；**第 174 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
