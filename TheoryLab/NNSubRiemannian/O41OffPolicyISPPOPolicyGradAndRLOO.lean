@@ -64,7 +64,7 @@ Deepens the Level-2 RL / Post-Training / Preference Optimization frontier (`O-8`
      with slope `-1`; ratio ball `|r - 1| ≤ 1/5` certifies `TV ≤ 1/10`, `χ² ≤ 1/25`, `KL ≤ 1/25`.
    - REINFORCE optimal baseline on `p = (1/2, 1/2), g = ![1, -3]` (shifted/weighted zero-mean score
      `p = (3/4, 1/4), g = ![1, -3], R = ![0, 4]`): exact `b* = 3` strictly beating `b = 0` and
-     `b = 𝔼[R] = 1` (`Var(3) = 0 < Var(1) = 12 < Var(0) = 27`).
+     `b = 𝔼[R] = 1` (`Var(3) = 9 < Var(1) = 21 < Var(0) = 36`).
    - `K = 4` RLOO unbiased (`1`) vs. full batch-mean shrinkage (`3/4 ≠ 1`).
 -/
 
@@ -638,7 +638,7 @@ theorem reinforce_optimal_baseline_and_rloo :
 2. PPO `ε = 1/5` at `r = 2`: `A = +1` clips to `6/5` with slope `0`, `A = -1` stays `-2` with
    slope `-1`; ratio ball `|r - 1| ≤ 1/5` guarantees `TV ≤ 1/10`, `χ² ≤ 1/25`, `KL ≤ 1/25`.
 3. REINFORCE optimal baseline (`p = ![3/4, 1/4], g = ![1, -3], R = ![0, 4]`): zero-mean score,
-   exact `b* = 3`, `Var(3) = 0 < Var(1) = 12 < Var(0) = 27`.
+   exact `b* = 3`, `Var(3) = 9 < Var(1) = 21 < Var(0) = 36`.
 4. `K = 4` RLOO exact unbiasedness (`1`) vs. full batch-mean shrinkage (`3/4 ≠ 1`). -/
 theorem rl_is_ppo_rloo_o41_witness :
     (let μ : Fin 2 → ℝ := ![9 / 10, 1 / 10];
@@ -656,9 +656,9 @@ theorem rl_is_ppo_rloo_o41_witness :
       let R : Fin 2 → ℝ := ![0, 4];
       ∑ i, p i • g i = 0 ∧
       (∑ i, p i * (R i * ‖g i‖ ^ 2)) / (∑ i, p i * ‖g i‖ ^ 2) = 3 ∧
-      ∑ i, p i * ‖(R i - 3) • g i‖ ^ 2 = 0 ∧
-      ∑ i, p i * ‖(R i - 1) • g i‖ ^ 2 = 12 ∧
-      ∑ i, p i * ‖(R i - 0) • g i‖ ^ 2 = 27) ∧
+      ∑ i, p i * ‖(R i - 3) • g i‖ ^ 2 = 9 ∧
+      ∑ i, p i * ‖(R i - 1) • g i‖ ^ 2 = 21 ∧
+      ∑ i, p i * ‖(R i - 0) • g i‖ ^ 2 = 36) ∧
     (let cross : Fin 4 → Fin 4 → ℝ := fun j i => if j = i then 1 else 0;
       (∑ j, if j = (0 : Fin 4) then cross j 0 else -(((4 : ℝ) - 1)⁻¹) * cross j 0) = 1 ∧
       (∑ j, (if j = (0 : Fin 4) then (1 : ℝ) else 0) * cross j 0) -
