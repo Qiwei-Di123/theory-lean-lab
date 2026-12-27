@@ -4572,3 +4572,28 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**第 150 个 Lean 文件里程碑！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · M30 验真卡片：【跨支柱 `M24 × M29 × A29 × O30 × D29` · 深化 `M-1 / M-4 / M-5` · **第 30 个 `M` 里程碑、收官第 21 轮、第 151 个 Lean 文件！**】`Z-Loss` 对数中心化时间律、五重对数 `GQA + SwiGLU` 进站律与第 21 轮 `PaLM/OLMo/Llama-3` 统一证书
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3159/3159` jobs [M30 单文件 `20s`]，`check_integrity.py` **151** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M30ZLossLogGQAScalingAndUnified.lean`
+
+### 一句话白话
+**达成第 30 个 `M` 里程碑并收官第 21 轮（`A29 → O30 → D29 → M30`），把 `PaLM/OLMo` `Z-Loss`、Softmax `CE` 精确梯度、共享 KV 的矩形 `GQA + SwiGLU` 与 `PAC` 泛化合成一张端到端证书：**
+1. **`Z-Loss` BF16 中心化对数时间律（`D29 × M29`）**：只要 **`t ≥ log(|lse z| / ε_z) / (2 η α_z)`**（`2 η α_z ≤ 1`），即可保证 **`|lse(z + c_t)| ≤ ε_z`** 与 **`zLoss ≤ α_z ε_z²`**！
+2. **五重对数矩形 `Muon` `GQA + SwiGLU` 进站时间律（`D29 × M29`）**：共享 `W_V_kv` 仅按 `Fin H_kv` 索引（KV 参数比 **`H_kv / H`**），五类矩形权重全从球外 `R_* > 1/λ_*` 出发时，只需 **`t ≥ max_{k ∈ {o,v,g,u,d}} log((R_k - 1/λ_k)/ε_k)/(η_k λ_k)`**，即锁死 **`‖h_L(t, i)‖ ≤ ‖h₀ i‖ + (1/λ_o + ε_o) √H (1/λ_v + ε_v) + (1/λ_d + ε_d)(1/λ_g + ε_g)(1/λ_u + ε_u)`**！
+3. **第 21 轮 `PaLM/OLMo/Llama-3` 统一证书（`A29 × O30 × D29 × M24`）**：单条定理同时锁死 `Z-Loss` 中心化与零点、`CE` 精确梯度 `‖∇ CE‖₁ = 2 TV ≤ 2` 与 `‖∇ CE‖₂² ≤ 2`、矩形 `Muon` 输出头漂移与组合梯度界、五球矩形 `GQA + SwiGLU` 栈（真省参数 `H_kv / H` + 因果隔离）与有限假设类 `PAC` 泛化！
+
+### 成立前提（与审阅注记）
+- 全文件完全矩形且严格共享 `Fin H_kv`；2 组量化见证均直接实例化主定理完成核验。评定为 **`MATCHES`**。
+
+### 极简具体例子（`palm_olmo_llama3_m30_witness`）
+- **`Z-Loss` 中心化（`V = 4, α_z = 1/4, η = 1/2, z = (2,2,2,2), ε_z = 1/2`）**：由 `2(2 + log 4) ≤ 7 < 20 < e³` 得 `t = 12` 足够，直接锁死 **`|lse(z + c_12)| ≤ 1/2`** 与 **`zLoss ≤ 1/16`**！
+- **4/2 头 4 层真实矩形 `GQA + SwiGLU` 全员球外（`d = 2, d_v = 2, d_ff = 3, ε_* = 1/2, η_* = 1/2, t = 12`）**：KV 参数比精确 **`= 1/2`**，直接锁死 **`‖h_4(12, i)‖ ≤ ‖h₀ i‖ + 81/8`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M30ZLossLogGQAScalingAndUnified.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `zloss_centering_log_time_scaling`、`muon_gqa_swiglu_quint_log_entry_scaling`、`unified_round21_palm_olmo_llama3_certificate`、`palm_olmo_llama3_m30_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**第 30 个 `M` 里程碑、收官第 21 轮、第 151 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
