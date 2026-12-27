@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `42a1d86`, committed `2026-12-27 15:17:00 +0000`)
-- **Generated**: `2026-12-27 15:22 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 195 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `195` Lean files (`129,189` lines), **`1292`** public `theorem` declarations, **`440`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=41 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c585abc`, committed `2026-12-27 15:39:04 +0000`)
+- **Generated**: `2026-12-27 15:44 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 196 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `196` Lean files (`130,072` lines), **`1296`** public `theorem` declarations, **`440`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=41 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -144,7 +144,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | :--- | :---: | :--- | :---: | :--- |
 | **`A-6`** | `A` | Expressivity, Circuit Complexity & Formal-Language Separations | 🟡 PROTOTYPE | `A37` — permutation-invariant pooling transposition blindness, arbitrary bounded-logit `[c, c+B]` single-layer softmax self-attention `O(M e^B / T)` sensitivity dilution (sharp `2M/T` at `B=0`), constant-state linear/matrix recurrences for `ℤ₂` parity (exact `2` gap), `ℤ_k` modular counting, & non-Abelian `S₃` word problem (`3×3` matrix SSM, `[s₀₁, s₁₂]` vs `[s₁₂, s₀₁]`). Gap: multi-layer causal positional Transformers, unbounded/hard attention, Dyck/context-free languages, & finite-precision `TC⁰` lower bounds. |
 | **`A-7`** | `A` | Generative Model & Continuous-Time Flow Architectures | 🟡 PROTOTYPE | `A36, A40` — exact CFM Pythagorean unbiasedness & gradient identity, Benamou-Brenier straight-line uniqueness in any complete real inner product space `E`, 1-step Reflow double-deficit contraction, `L¹` vs `L²` separation; AND `A40` exact finite-GMM Tweedie posterior-mean formula (1D & arbitrary-`d` coordinatewise) + 1D velocity–score bridge, pointwise ESM/DSM Pythagorean equivalence (`J_DSM = J_ESM + gmmCondScoreVar`, unique minimizer `gmmScore`), 1D Hyvärinen integration-by-parts on `[a, b]` with `R → ∞` boundary vanishing, exact 1D PF-ODE continuity PDE `∂_t p_t + ∂_x (v_t p_t) = 0` for arbitrary differentiable `(α, σ)`, constant-`β` VP-SDE Fokker–Planck PDE equivalence, `snrFlowTime α σ = α/(α+σ)` reparametrization, & exact `tanh` 2-mode mixture witness. Gap: `d`-D improper `ℝ^d` Hyvärinen divergence & PF-ODE PDE, time-varying `β(t)`, stochastic reverse-SDE discretization KL/W₂ error bounds, & non-smooth crossing ODE construction. |
-| **`A-8`** | `A` | Equivariant, Geometric, Graph & Multimodal Architectures | 🟡 PROTOTYPE | `A38` — exact DeepSets `S_n`-equivariance iff (`W = a I + b 1 1ᵀ`, `n² → 2` parameters, all `n ≥ 2`), finite-group Reynolds averaging projection & composition closure, doubly-stochastic GNN exponential consensus & Dirichlet-energy oversmoothing, 1-WL `C₆` vs `K₃ ⊔ K₃` depth-`L` impossibility vs `tr(A³) = 0` vs `12`, & CLIP normal-cone modality-gap shift invariance. Gap: continuous `SE(3)`/`SO(3)` spherical harmonics, higher-order `k`-WL hierarchy, & nonlinear graph attention dynamics. |
+| **`A-8`** | `A` | Equivariant, Geometric, Graph & Multimodal Architectures | 🟡 PROTOTYPE | `A38, A41` — exact DeepSets `S_n`-equivariance iff (`W = a I + b 1 1ᵀ`, `n² → 2` parameters, all `n ≥ 2`), finite-group Reynolds averaging projection & composition closure, doubly-stochastic GNN exponential consensus & Dirichlet-energy oversmoothing, 1-WL `C₆` vs `K₃ ⊔ K₃` depth-`L` impossibility vs `tr(A³) = 0` vs `12`, & CLIP normal-cone modality-gap shift invariance; AND `A41` exact `SO(2)` conformal `iff` (`4 → 2`, `J2` suffices), `SO(3)` Schur's lemma (`9 → 1`), `SO(3)` cross/triple-product equivariance vs `O(3)` parity-flip failure (`P = -I₃`), `APPNP` residual-teleport fixed point / `(1 - α)^(2t)` convergence / `K_n` Dirichlet floor `≥ α² E_Dir`, 1-step `2-WL` edge-level `C₆` (`0`) vs `K₃ ⊔ K₃` (`1`) separation, symmetric two-way `CLIP` modality-gap invariance (arbitrary `⟪Δ_I, Δ_T⟫ = c`), & `O(d)` orthogonal Procrustes polar optimality (unique when `S` SPD). Gap: general continuous `SE(3)`/`SO(3)` spherical harmonics irreps, higher-order `k`-WL (`k ≥ 3`), & nonlinear graph attention dynamics. |
 | **`A-9`** | `A` | Test-Time Compute, Looped / Universal Transformers & Adaptive Depth | 🟡 PROTOTYPE | `A39` — general complete-normed-space DEQ Banach fixed point, geometric convergence & sharp observable residual certificate `‖z-z*‖ ≤ ‖f z - z‖/(1-L)`, exact Neumann telescoping / `L^K/(1-L)` truncation, `HasFDerivAt` implicit differentiation `(1-J) dz* = b` & `O(1)`-memory adjoint fixed point, weight-tied SPD looped linear solver (`ρ* = (κ-1)/(κ+1)`) & 1-layer Chebyshev degree-`2^t` amplification, constant-width-4 ReLU CoT scratchpad exact `d`-bit parity vs affine `L² ≥ 1` (`d ≥ 2`), `WithTop ℝ` Bellman-Ford `t`-hop optimality / pigeonhole `n-1` stabilization / chain impossibility, and ACT early-exit savings & residual stopping guarantee. Gap: IFT existence of `z*(θ)` without assuming curve differentiability, multi-head looped attention dynamics, and stochastic/learned ACT halting policies. |
 | **`O-6`** | `O` | SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics | 🟡 PROTOTYPE | `O39` — exact arbitrary-`n` non-commuting discrete-SGD Lyapunov solution `η Σ̃_{ij}/(λ_i+λ_j-η λ_i λ_j)`, uniqueness, PSD/SPD preservation, geometric convergence, basis-free spectral wrapper, `HasDerivAt` stationary Fokker-Planck PDE `iff`, skew Ao/Onsager probability current & detailed-balance `iff` (`H Σ = Σ H`), isotropic vs Fisher (`Σ = c H`) vs finite-step non-Gibbs equipartition breaking (`(2-η λ_i)/(2-η λ_j)`), and linear scaling rule `η(B)=κ B` breakdown (`B_crit = 2/(κ λ_max)`). Gap: Itô stochastic calculus, non-convex Kramers barrier escape, heavy-tailed/non-Gaussian invariant measures. |
 | **`O-7`** | `O` | Second-Order, Natural Gradient, K-FAC & Spectral Preconditioning | 🟡 PROTOTYPE | `O38` — exact Fisher-Rao pullback SPD & inverse `J⁻¹ Gθ⁻¹ J⁻ᵀ`, contravariant natural-gradient transform & pushforward reparametrization invariance, exact 1-step `G`-quadratic solve, Gauss-Newton vs. full-Hessian decomposition & PSD gap (`r = 0` exactness, non-convex saddle witness), & exact K-FAC Kronecker inverse `(A ⊗ₖ B)⁻¹ = A⁻¹ ⊗ₖ B⁻¹`. Gap: empirical `E[aaᵀ ⊗ ggᵀ] - E[aaᵀ] ⊗ E[ggᵀ]` Kronecker error, full `C²` `fderiv` pullback chain rule, finite-step curvature drift, & Shampoo/SOAP spectral alignment. |
@@ -199,7 +199,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`E24`** (13 thms): E24: Twin Indefinite `Sym(2)` Warped Cone, Universal `-1/3` Anti-Scalar Duality, — `L = 3` Real Matrix Pullbac…
 - **`E25`** (5 thms): E25: All-Depth Balanced Indefinite Matrix Pullback, Infinite-Depth Curvature Convergence — (Outer `1 + sec²(2φ…
 
-### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (40 modules)
+### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (41 modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -240,6 +240,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A38`** (6 thms): A38 (`A-8` | Level-2 Frontier: Equivariant, Geometric, Graph & Multimodal Architectures): — DeepSets `S_n` Equ…
 - **`A39`** (5 thms): A39 (`A-9` | Level-2 Frontier: Test-Time Compute, Looped / Universal Transformers & Adaptive Depth): — DEQ Fix…
 - **`A40`** (4 thms): A40 (`A-7` | Level-2 Deepening toward `SOLID`: Generative Models & Continuous-Time Flows): — Exact Tweedie For…
+- **`A41`** (4 thms): A41 (`A-8` | Level-2 Deepening toward `SOLID`: Equivariant, Geometric, Graph & Multimodal Architectures): — `S…
 
 ### Pillar 3 (`O`) — Optimizers & Large-Step Stability (41 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
@@ -372,6 +373,119 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `A41` — A41 (`A-8` | Level-2 Deepening toward `SOLID`: Equivariant, Geometric, Graph & Multimodal Architectures): — `SO(2)`/`SO(3)` Schur Equivariance & Cross-Product Parity Separation, — 
+*File*: `TheoryLab/NNSubRiemannian/A41SO3SchurAPPNP2WLAndProcrustes.lean` (883 lines | 4 theorems, 0 lemmas, 13 defs)
+
+```lean
+theorem so2_and_so3_equivariance_schur_law :
+    (∀ W : Matrix (Fin 2) (Fin 2) ℝ,
+      ((∀ θ : ℝ, W * rot2 θ = rot2 θ * W) ↔ ∃ a b : ℝ, W = a • 1 + b • J2) ∧
+      ((W * J2 = J2 * W) ↔ ∃ a b : ℝ, W = a • 1 + b • J2)) ∧
+    ((Rx3ᵀ * Rx3 = 1 ∧ Rx3.det = 1) ∧
+     (Ry3ᵀ * Ry3 = 1 ∧ Ry3.det = 1) ∧
+     (Rz3ᵀ * Rz3 = 1 ∧ Rz3.det = 1)) ∧
+    (∀ W : Matrix (Fin 3) (Fin 3) ℝ,
+      ((∀ R : Matrix (Fin 3) (Fin 3) ℝ, Rᵀ * R = 1 → R.det = 1 → W * R = R * W) ↔
+        ∃ c : ℝ, W = c • 1) ∧
+      ((W * Rx3 = Rx3 * W ∧ W * Ry3 = Ry3 * W ∧ W * Rz3 = Rz3 * W) ↔
+        ∃ c : ℝ, W = c • 1)) ∧
+    (∀ R : Matrix (Fin 3) (Fin 3) ℝ, Rᵀ * R = 1 →
+      (∀ u v : Fin 3 → ℝ, dotProduct (R *ᵥ u) (R *ᵥ v) = dotProduct u v) ∧
+      (R.det = 1 →
+        (∀ u v : Fin 3 → ℝ, cross3 (R *ᵥ u) (R *ᵥ v) = R *ᵥ cross3 u v) ∧
+        (∀ w u v : Fin 3 → ℝ,
+          (Matrix.of ![R *ᵥ w, R *ᵥ u, R *ᵥ v]).det = (Matrix.of ![w, u, v]).det))) ∧
+    (let P : Matrix (Fin 3) (Fin 3) ℝ := -(1 : Matrix (Fin 3) (Fin 3) ℝ)
+     Pᵀ * P = 1 ∧ P.det = -1 ∧
+     (∀ u v : Fin 3 → ℝ,
+       cross3 (P *ᵥ u) (P *ᵥ v) = cross3 u v ∧ P *ᵥ cross3 u v = -(cross3 u v)))
+
+theorem appnp_teleport_anti_oversmoothing_and_2wl_separation :
+    (∀ {n : ℕ} (P : Matrix (Fin n) (Fin n) ℝ) (α : ℝ) (h₀ : Fin n → ℝ),
+      (∀ t : ℕ, (appnpStep α P h₀)^[t] h₀ =
+        ((1 - α) ^ t) • (P ^ t *ᵥ h₀) +
+        α • ∑ k ∈ Finset.range t, ((1 - α) ^ k) • (P ^ k *ᵥ h₀)) ∧
+      (0 < α → α ≤ 1 → (∀ u : Fin n → ℝ, sqNorm (P *ᵥ u) ≤ sqNorm u) →
+        ∃ hStar : Fin n → ℝ,
+          appnpStep α P h₀ hStar = hStar ∧
+          (∀ h', appnpStep α P h₀ h' = h' → h' = hStar) ∧
+          (∀ t : ℕ, sqNorm ((appnpStep α P h₀)^[t] h₀ - hStar) ≤
+            (1 - α) ^ (2 * t) * sqNorm (h₀ - hStar)) ∧
+          Tendsto (fun t : ℕ => sqNorm ((appnpStep α P h₀)^[t] h₀ - hStar)) atTop (nhds 0))) ∧
+    (∀ {n : ℕ} (hn : 0 < n) (w : Matrix (Fin n) (Fin n) ℝ) (hw_nn : ∀ i j, 0 ≤ w i j)
+      (α β : ℝ), 0 < α → α ≤ 1 → 0 ≤ β → β ≤ 1 →
+      ∀ h₀ : Fin n → ℝ,
+        let r := (1 - α) * (1 - β)
+        let lamStar := α / (1 - r)
+        let P := completeProp n β
+        (α ≤ lamStar ∧ lamStar ≤ 1) ∧
+        (∀ t : ℕ, dirichletEnergy w ((appnpStep α P h₀)^[t] h₀) =
+          (lamStar + (1 - lamStar) * r ^ t) ^ 2 * dirichletEnergy w h₀) ∧
+        (∀ t : ℕ, α ^ 2 * dirichletEnergy w h₀ ≤
+          dirichletEnergy w ((appnpStep α P h₀)^[t] h₀)) ∧
+        Tendsto (fun t : ℕ => dirichletEnergy w ((appnpStep α P h₀)^[t] h₀))
+          atTop (nhds (lamStar ^ 2 * dirichletEnergy w h₀))) ∧
+    ((∀ A : Matrix (Fin 6) (Fin 6) ℝ, A.IsSymm → wl2TriCount A = Matrix.trace (A * A * A)) ∧
+     (∀ i j : Fin 6, adjC6 i j = 1 → wl2Common adjC6 i j = 0) ∧
+     (∀ i j : Fin 6, adj2K3 i j = 1 → wl2Common adj2K3 i j = 1) ∧
+     wl2TriCount adjC6 = 0 ∧ wl2TriCount adj2K3 = 12)
+
+theorem symmetric_clip_gap_and_orthogonal_procrustes :
+    (∀ {m d : ℕ} (u v : Fin m → Fin d → ℝ) (ΔI ΔT : Fin d → ℝ) (c : ℝ),
+      (∀ j : Fin m, dotProduct ΔI (v j) = 0) →
+      (∀ i : Fin m, dotProduct ΔT (u i) = 0) →
+      dotProduct ΔI ΔT = c →
+      let S := fun i j => dotProduct (u i) (v j)
+      let S' := fun i j => dotProduct (u i + ΔI) (v j + ΔT)
+      (∀ i j, S' i j = S i j + c) ∧
+      (∀ i j, smax (S' i) j = smax (S i) j) ∧
+      (∀ j i, smax (fun k => S' k j) i = smax (fun k => S k j) i) ∧
+      symClipLoss S' = symClipLoss S) ∧
+    (∀ {d : ℕ} (QStar S : Matrix (Fin d) (Fin d) ℝ),
+      QStarᵀ * QStar = 1 →
+      S.IsHermitian →
+      (∀ x : Fin d → ℝ, 0 ≤ dotProduct x (S *ᵥ x)) →
+      let A := QStar * S
+      ∀ Q : Matrix (Fin d) (Fin d) ℝ, Qᵀ * Q = 1 →
+        Matrix.trace (Qᵀ * A) ≤ Matrix.trace S ∧
+        Matrix.trace (QStarᵀ * A) = Matrix.trace S ∧
+        ((∀ x : Fin d → ℝ, x ≠ 0 → 0 < dotProduct x (S *ᵥ x)) →
+          (Matrix.trace (Qᵀ * A) = Matrix.trace S ↔ Q = QStar)))
+
+theorem equivariant_appnp_wl2_clip_a41_witness :
+    ((∀ θ : ℝ, ((3 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + (4 : ℝ) • J2) * rot2 θ =
+        rot2 θ * ((3 : ℝ) • 1 + (4 : ℝ) • J2)) ∧
+     Matrix.diagonal (![2, 1] : Fin 2 → ℝ) * J2 ≠ J2 * Matrix.diagonal ![2, 1]) ∧
+    (Matrix.diagonal (![1, 1, 2] : Fin 3 → ℝ) * Rx3 ≠ Rx3 * Matrix.diagonal ![1, 1, 2] ∧
+     cross3 (Rz3 *ᵥ ![1, 0, 0]) (Rz3 *ᵥ ![0, 1, 0]) = Rz3 *ᵥ cross3 ![1, 0, 0] ![0, 1, 0] ∧
+     cross3 ((-(1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ ![1, 0, 0])
+            ((-(1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ ![0, 1, 0]) ≠
+       (-(1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ cross3 ![1, 0, 0] ![0, 1, 0]) ∧
+    (let wK3 : Matrix (Fin 3) (Fin 3) ℝ := fun i j => if i = j then 0 else 1
+     let h₀ : Fin 3 → ℝ := ![1, -1, 0]
+     dirichletEnergy wK3 h₀ = 6 ∧
+     (∀ t : ℕ, 1 ≤ t → dirichletEnergy wK3 ((appnpStep (1 / 2) (completeProp 3 1) h₀)^[t] h₀) = 3 / 2) ∧
+     (∀ t : ℕ, (8 / 3 : ℝ) ≤ dirichletEnergy wK3 ((appnpStep (1 / 2) (completeProp 3 (1 / 2)) h₀)^[t] h₀))) ∧
+    (adjC6 0 1 = 1 ∧ adj2K3 0 1 = 1 ∧
+     wl2Common adjC6 0 1 = 0 ∧ wl2Common adj2K3 0 1 = 1 ∧
+     wl2TriCount adjC6 = 0 ∧ wl2TriCount adj2K3 = 12) ∧
+    (let u : Fin 2 → Fin 4 → ℝ := ![![1, 0, 0, 0], ![0, 1, 0, 0]]
+     let v : Fin 2 → Fin 4 → ℝ := ![![1, 0, 0, 0], ![0, 1, 0, 0]]
+     let ΔI : Fin 4 → ℝ := ![0, 0, 5, 0]
+     let ΔT : Fin 4 → ℝ := ![0, 0, 5, 7]
+     (∀ i j, dotProduct (u i + ΔI) (v j + ΔT) = dotProduct (u i) (v j) + 25) ∧
+     symClipLoss (fun i j => dotProduct (u i + ΔI) (v j + ΔT)) =
+       symClipLoss (fun i j => dotProduct (u i) (v j))) ∧
+    (let S : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![3, 1]
+     let A : Matrix (Fin 2) (Fin 2) ℝ := J2 * S
+     Matrix.trace (J2ᵀ * A) = 4 ∧
+     Matrix.trace ((1 : Matrix (Fin 2) (Fin 2) ℝ)ᵀ * A) = 0 ∧
+     Matrix.trace ((Matrix.diagonal (![1, -1] : Fin 2 → ℝ))ᵀ * A) = 0 ∧
+     (∀ Q : Matrix (Fin 2) (Fin 2) ℝ, Qᵀ * Q = 1 →
+       Matrix.trace (Qᵀ * A) ≤ 4 ∧ (Matrix.trace (Qᵀ * A) = 4 ↔ Q = J2)))
+
+```
 
 ### `M41` — M41 (`M-7` | Level-2 Deepening toward `SOLID`: Information Theory, Compression & Rate-Distortion): — Blahut–Arimoto Global `O(1/T)` Convergence (Csiszár–Tusnády 1984), — Finite Kra
 *File*: `TheoryLab/NNSubRiemannian/M41BlahutArimotoKraftAndLloydMax.lean` (1707 lines | 6 theorems, 0 lemmas, 16 defs)
@@ -510,102 +624,5 @@ theorem blahut_kraft_lloyd_m41_witness :
      c₁ 0 = 1 ∧ c₁ 1 = 11 ∧
      quantMSE w x a₁ c₀ = 104 ∧ quantMSE w x a₁ c₁ = 4 ∧
      quantMSE w x a₁ c₁ < quantMSE w x a₀ c₀)
-
-```
-
-### `O41` — O41 (`O-8` | Level-2 Deepening toward `SOLID`: RL, Post-Training & Preference Optimization Geometry): — Off-Policy Importance-Sampling `χ²` / ESS Horizon Blowup, PPO Clipped Surrog
-*File*: `TheoryLab/NNSubRiemannian/O41OffPolicyISPPOPolicyGradAndRLOO.lean` (691 lines | 4 theorems, 5 lemmas, 9 defs)
-
-```lean
-theorem is_variance_chi2_ess_and_horizon_blowup :
-    (∀ {n : ℕ} {π μ : Fin n → ℝ} (f : Fin n → ℝ), IsSimplex π → IsPosSimplex μ →
-      (∑ i, μ i * ((π i / μ i) * f i) = ∑ i, π i * f i) ∧
-      (∑ i, μ i * (π i / μ i - 1) ^ 2 = chi2Div π μ) ∧
-      (0 ≤ chi2Div π μ ∧ (chi2Div π μ = 0 ↔ π = μ)) ∧
-      (∀ N : ℝ, 0 < N → ess N π μ ≤ N ∧ (ess N π μ = N ↔ π = μ))) ∧
-    (∀ {n : ℕ} {π μ : Fin n → ℝ} (hπ : IsSimplex π) (hμ : IsPosSimplex μ) (H : ℕ),
-      (∑ seq : Fin H → Fin n, prodDist μ H seq * (prodDist π H seq / prodDist μ H seq) ^ 2) =
-        (1 + chi2Div π μ) ^ H) ∧
-    (∀ {n : ℕ} {π μ : Fin n → ℝ} (hπ : IsSimplex π) (hμ : IsPosSimplex μ), π ≠ μ →
-      Tendsto (fun H : ℕ => (1 + chi2Div π μ) ^ H) atTop atTop ∧
-      (∀ N : ℝ, Tendsto (fun H : ℕ => N / (1 + chi2Div π μ) ^ H) atTop (nhds 0))) ∧
-    (∀ {n : ℕ} {π μ : Fin n → ℝ}, IsSimplex π → IsPosSimplex μ →
-      2 * (tvDist π μ) ^ 2 ≤ chi2Div π μ ∧
-      klDiv π μ ≤ Real.log (1 + chi2Div π μ) ∧
-      Real.log (1 + chi2Div π μ) ≤ chi2Div π μ)
-
-theorem ppo_clipped_surrogate_and_trust_region :
-    (∀ ε r A : ℝ, ppoClip ε r A ≤ r * A) ∧
-    (∀ ε r A : ℝ, 0 < ε →
-      ((1 - ε < r ∧ r < 1 + ε) →
-        ppoClip ε r A = r * A ∧ HasDerivAt (fun x => ppoClip ε x A) A r) ∧
-      ((0 < A ∧ 1 + ε < r) →
-        ppoClip ε r A = (1 + ε) * A ∧ HasDerivAt (fun x => ppoClip ε x A) 0 r) ∧
-      ((A < 0 ∧ r < 1 - ε) →
-        ppoClip ε r A = (1 - ε) * A ∧ HasDerivAt (fun x => ppoClip ε x A) 0 r) ∧
-      ((0 < A ∧ r < 1 - ε) →
-        ppoClip ε r A = r * A ∧ HasDerivAt (fun x => ppoClip ε x A) A r) ∧
-      ((A < 0 ∧ 1 + ε < r) →
-        ppoClip ε r A = r * A ∧ HasDerivAt (fun x => ppoClip ε x A) A r)) ∧
-    (∀ {n : ℕ} {π' π : Fin n → ℝ} (ε : ℝ),
-      0 ≤ ε → IsSimplex π' → IsPosSimplex π → (∀ i, |π' i / π i - 1| ≤ ε) →
-      tvDist π' π ≤ ε / 2 ∧ chi2Div π' π ≤ ε ^ 2 ∧
-      klDiv π' π ≤ Real.log (1 + ε ^ 2) ∧ Real.log (1 + ε ^ 2) ≤ ε ^ 2) ∧
-    (∀ {S A : ℕ} (P : Fin S → Fin A → Fin S → ℝ) (μ : Fin S → ℝ)
-      (π π' : Fin S → Fin A → ℝ) (dπ dπ' : Fin S → ℝ) (Aπ : Fin S → Fin A → ℝ)
-      (γ δ M : ℝ),
-      0 ≤ γ → γ < 1 → 0 ≤ M →
-      (∀ s a s', 0 ≤ P s a s') → (∀ s a, ∑ s', P s a s' = 1) →
-      (∀ s, IsSimplex (π s) ∧ IsSimplex (π' s)) →
-      IsSimplex dπ → IsSimplex dπ' →
-      (∀ s', dπ s' = (1 - γ) * μ s' + γ * ∑ s, dπ s * ∑ a, π s a * P s a s') →
-      (∀ s', dπ' s' = (1 - γ) * μ s' + γ * ∑ s, dπ' s * ∑ a, π' s a * P s a s') →
-      (∀ s, tvDist (π' s) (π s) ≤ δ) →
-      (∀ s a, |Aπ s a| ≤ M) →
-      (∑ s, |dπ' s - dπ s| ≤ 2 * γ * δ / (1 - γ)) ∧
-      ((∑ s, dπ' s * ∑ a, π' s a * Aπ s a) / (1 - γ) -
-       (∑ s, dπ s * ∑ a, π' s a * Aπ s a) / (1 - γ) ≥ -(2 * M * γ * δ / (1 - γ) ^ 2)))
-
-theorem reinforce_optimal_baseline_and_rloo :
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {n : ℕ}
-      (p : Fin n → ℝ) (g : Fin n → E) (R : Fin n → ℝ),
-      ∑ i, p i • g i = 0 →
-      (∀ b : ℝ, ∑ i, p i • ((R i - b) • g i) = ∑ i, p i • (R i • g i)) ∧
-      (0 < ∑ i, p i * ‖g i‖ ^ 2 →
-        let bStar := (∑ i, p i * (R i * ‖g i‖ ^ 2)) / (∑ i, p i * ‖g i‖ ^ 2)
-        ∀ b : ℝ,
-          ∑ i, p i * ‖(R i - b) • g i‖ ^ 2 =
-            ∑ i, p i * ‖(R i - bStar) • g i‖ ^ 2 + (b - bStar) ^ 2 * ∑ i, p i * ‖g i‖ ^ 2 ∧
-          ∑ i, p i * ‖(R i - bStar) • g i‖ ^ 2 ≤ ∑ i, p i * ‖(R i - b) • g i‖ ^ 2 ∧
-          (∑ i, p i * ‖(R i - b) • g i‖ ^ 2 = ∑ i, p i * ‖(R i - bStar) • g i‖ ^ 2 ↔ b = bStar))) ∧
-    (∀ {K : ℕ} (hK : 2 ≤ K) (i : Fin K) (cross : Fin K → Fin K → ℝ) (G : ℝ),
-      cross i i = G → (∀ j, j ≠ i → cross j i = 0) →
-      let rloo := ∑ j, if j = i then cross j i else -(((K : ℝ) - 1)⁻¹) * cross j i
-      let meanBase := ∑ j, (if j = i then (1 : ℝ) else 0) * cross j i - (K : ℝ)⁻¹ * ∑ j, cross j i
-      rloo = G ∧ meanBase = (((K : ℝ) - 1) / (K : ℝ)) * G ∧ (G ≠ 0 → meanBase ≠ G))
-
-theorem rl_is_ppo_rloo_o41_witness :
-    (let μ : Fin 2 → ℝ := ![9 / 10, 1 / 10];
-      let π : Fin 2 → ℝ := ![1 / 2, 1 / 2];
-      chi2Div π μ = 16 / 9 ∧
-      (∀ N : ℝ, ess N π μ = (9 / 25) * N) ∧
-      (1 + chi2Div π μ) ^ 5 = (25 / 9 : ℝ) ^ 5 ∧ (160 : ℝ) < (1 + chi2Div π μ) ^ 5) ∧
-    (ppoClip (1 / 5) 2 1 = 6 / 5 ∧ HasDerivAt (fun x => ppoClip (1 / 5) x 1) 0 2 ∧
-      ppoClip (1 / 5) 2 (-1) = -2 ∧ HasDerivAt (fun x => ppoClip (1 / 5) x (-1)) (-1) 2 ∧
-      (∀ {n : ℕ} {π' π : Fin n → ℝ}, IsSimplex π' → IsPosSimplex π →
-        (∀ i, |π' i / π i - 1| ≤ 1 / 5) →
-        tvDist π' π ≤ 1 / 10 ∧ chi2Div π' π ≤ 1 / 25 ∧ klDiv π' π ≤ 1 / 25)) ∧
-    (let p : Fin 2 → ℝ := ![3 / 4, 1 / 4];
-      let g : Fin 2 → ℝ := ![1, -3];
-      let R : Fin 2 → ℝ := ![0, 4];
-      ∑ i, p i • g i = 0 ∧
-      (∑ i, p i * (R i * ‖g i‖ ^ 2)) / (∑ i, p i * ‖g i‖ ^ 2) = 3 ∧
-      ∑ i, p i * ‖(R i - 3) • g i‖ ^ 2 = 9 ∧
-      ∑ i, p i * ‖(R i - 1) • g i‖ ^ 2 = 21 ∧
-      ∑ i, p i * ‖(R i - 0) • g i‖ ^ 2 = 36) ∧
-    (let cross : Fin 4 → Fin 4 → ℝ := fun j i => if j = i then 1 else 0;
-      (∑ j, if j = (0 : Fin 4) then cross j 0 else -(((4 : ℝ) - 1)⁻¹) * cross j 0) = 1 ∧
-      (∑ j, (if j = (0 : Fin 4) then (1 : ℝ) else 0) * cross j 0) -
-        (4 : ℝ)⁻¹ * ∑ j, cross j 0 = 3 / 4)
 
 ```

@@ -5833,3 +5833,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1733` 条声明（`53496` 常量）及 `M41` 全部 **6/6** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（多项主定理严格强于原表述，抓出 `hmse_00` `244 → 248`，诚实披露 2 处范围边界；**第 195 个 Lean 文件，下一步轮换至 `A41` [`A-8` `SO(2)/SO(3)` 等变、`APPNP`、`2-WL`、`CLIP` 与正交 Procrustes]！**）。
 ---
+
+## 2026-12-27 · A41 验真卡片：【Level-2 深化 `A-8` · **第 196 个 Lean 文件！**】`SO(2)`/`SO(3)` Schur 等变与叉积宇称破缺、`APPNP` 瞬移抗过平滑与 `2-WL` 边级分离、双向对称 `CLIP` 模态鸿沟与 `O(d)` 正交 Procrustes 最优性
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理，0 `sorry`、0 错误、仅 3 条无害 linter 提示、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52131586056` / `commit c585abc`，`3325/3325` jobs，`A41` 编译 **`14s`**，`check_integrity.py` **196** 文件通过，全部 `1737` 条声明（`53526` 常量）核验干净，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A41SO3SchurAPPNP2WLAndProcrustes.lean`
+
+### 一句话白话
+**把几何等变、图神经网络表达力/抗过平滑与多模态对齐的三组核心定律全部严格钉死：**
+1. **`SO(2)`/`SO(3)` Schur 等变与 `O(3)` 宇称破缺（`so2_and_so3_equivariance_schur_law`）**：2D 矩阵与所有平面旋转 `SO(2)` 可交换（甚至仅与 `90°` 旋转 `J2` 可交换）当且仅当它是共形/复数乘法矩阵 **`a I + b J`**（参数 `4 → 2`）；3D 矩阵与 `SO(3)`（甚至仅与 `{Rx, Ry, Rz}`）可交换当且仅当它是标量阵 **`c I₃`**（参数 `9 → 1`）；用行列式标量三重积直接证明一切 `SO(3)` 旋转严格保持叉积 **`(R u) × (R v) = R (u × v)`**，而反演 **`P = -I₃ ∈ O(3) \ SO(3)`** 令叉积符号翻转（轴矢量/伪矢量破缺 `O(3)` 等变！）。
+2. **`APPNP` 瞬移抗过平滑与 `2-WL` 边级分离（`appnp_teleport_anti_oversmoothing_and_2wl_separation`）**：对任意非扩张图算子 `P` 与瞬移率 `α ∈ (0, 1]`，`APPNP` 迭代 **`h_{t+1} = (1 - α) P h_t + α h₀`** 必有唯一不动点 `h*` 并以 **`(1 - α)^{2t}`** 几何收敛；在带懒惰参数 `β ∈ [0, 1]` 的完全图 `K_n` 上，Dirichlet 能量精确等于 **`(λ* + (1 - λ*) r^t)² E_Dir(h₀) ≥ α² E_Dir(h₀) > 0`**，彻底打破 `A38` 普通 GNN 指数崩塌归零的宿命！同时只需 **1 步 `2-WL` 公共邻居细化 `(A²)_{ij}`**，就在**每一条边**上将 **`K₃ ⊔ K₃`（`= 1`）** 与 **`C₆`（`= 0`）** 完全分开（全局 `tr(A³) = 12` vs `0`），正面突破 `A38` 中 `1-WL` 任意深度都无法区分的死结！
+3. **双向对称 `CLIP` 模态鸿沟与 `O(d)` 正交 Procrustes（`symmetric_clip_gap_and_orthogonal_procrustes`）**：补齐 `A38` 单向缺口——只要图像偏移 `Δ_I ⊥ v_j`、文本偏移 `Δ_T ⊥ u_i`，即使两者内积 **`⟪Δ_I, Δ_T⟫ = c ≠ 0`**，所有相似度也只平移常数 `c`，**`I→T` 与 `T→I` 两个方向的 softmax 和对称 InfoNCE 损失 100% 不变**！对任意极分解 `A = Q* S`（`Q* ∈ O(d)`, `S` 半正定），谱定理直接证明 **`∀ Q ∈ O(d), tr(Qᵀ A) ≤ tr(S) = tr(Q*ᵀ A)`**，且当 `S` 严格正定时 **`Q*` 是唯一全局最优解**！
+
+### 成立前提（与被 Lean 抓出的条件 / 透明边界）
+- **Lean 当场锁死无向图条件**：`wl2TriCount A = tr(A³)` 对一般有向图不成立，必须显式加上 **`A.IsSymm`**（无向图对称性，对 `C₆` 与 `K₃ ⊔ K₃` 自动成立）！
+- **诚实范围边界（评 `MINOR_DIFF`）**：
+  1. 正交 Procrustes 以极分解 `A = Q* S` 作为输入（未从任意奇异矩阵 `A` 重新构造 SVD/极分解），且定理结论给出了 `S` 严格正定时的唯一性 `iff`，未单独列出半正定退化时的特征空间 `M_ii = 1` 等价项；
+  2. 完全图 `K_n` 非懒惰情形（`β = 1`）在 `t = 1` 步即直达平衡态 `E_Dir = α² E_Dir(h₀)`（`β ∈ [0, 1)` 时为非平凡几何衰减轨迹）。
+
+### 极简具体例子（`equivariant_appnp_wl2_clip_a41_witness`）
+- **`SO(2)` / `SO(3)` / `O(3)`**：`3 I + 4 J` 与一切 `rot2 θ` 可交换而 `diag(2, 1)` 不满足；`diag(1, 1, 2)` 破缺 `Rx`；`P = -I₃` 下 `(-e₀) × (-e₁) = +e₂ ≠ -e₂`。
+- **`K₃` `APPNP`（`h₀ = (1, -1, 0), E_Dir = 6, α = 1/2`）**：`β = 1` 时所有 `t ≥ 1` 精确锁定 **`3/2 > 0`**；`β = 1/2` 时所有 `t ≥ 0` 锁定 **`≥ 8/3 > 0`**。
+- **`2-WL` / `CLIP` / Procrustes**：边 `(0, 1)` 在 `C₆` 与 `K₃ ⊔ K₃` 的公共邻居数为 **`0` vs `1`**（总计 `0` vs `12`）；`ℝ⁴` 中 `Δ_I = (0,0,5,0), Δ_T = (0,0,5,7)` 令所有相似度同增 **`+25`** 而对称 `CLIP` 损失纹丝不动；`2×2` `Q* = J2, S = diag(3, 1)` 取得唯一最大迹 **`4 > 0`**（击败 `I₂` 和 `diag(1, -1)`）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A41SO3SchurAPPNP2WLAndProcrustes.lean` **4 条公开定理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `so2_and_so3_equivariance_schur_law`、`appnp_teleport_anti_oversmoothing_and_2wl_separation`、`symmetric_clip_gap_and_orthogonal_procrustes`、`equivariant_appnp_wl2_clip_a41_witness`。
+- **Kernel 公理核查**：CI 全库 `1737` 条声明（`53526` 常量）及 `A41` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（抓出 `A.IsSymm` 前提，诚实披露 Procrustes 极分解前提及 `β = 1` 一步平衡；**第 196 个 Lean 文件，下一步轮换至 `D41` [`D-8` Barlow Twins / VICReg / JEPA / InfoNCE `K = 4` 方阵与四面体分离]！**）。
+---

@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "42a1d86",
-  "commit_date": "2026-12-27 15:17:00 +0000",
-  "generated_at": "2026-12-27 15:22 UTC",
+  "commit_sha": "c585abc",
+  "commit_date": "2026-12-27 15:39:04 +0000",
+  "generated_at": "2026-12-27 15:44 UTC",
   "integrity_passed": true,
-  "total_lean_files": 195,
-  "total_lines": 129189,
-  "total_theorems": 1292,
+  "total_lean_files": 196,
+  "total_lines": 130072,
+  "total_theorems": 1296,
   "total_lemmas": 440,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 40,
+    "A": 41,
     "O": 41,
     "D": 40,
     "M": 41
   },
   "recent_modules": [
+    {
+      "id": "A41",
+      "title": "A41 (`A-8` | Level-2 Deepening toward `SOLID`: Equivariant, Geometric, Graph & Multimodal Architectures): — `SO(2)`/`SO(3)` Schur Equivariance & Cross-Product Parity Separation, — ",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/A41SO3SchurAPPNP2WLAndProcrustes.lean"
+    },
     {
       "id": "M41",
       "title": "M41 (`M-7` | Level-2 Deepening toward `SOLID`: Information Theory, Compression & Rate-Distortion): — Blahut–Arimoto Global `O(1/T)` Convergence (Csiszár–Tusnády 1984), — Finite Kra",
@@ -71,32 +77,26 @@
       "title": "M39 (`M-9` | Level-2 Frontier: Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws): — Best-of-`N` vs. Verifier Tree Search Scaling, CoT Error vs. Self-Correction ",
       "theorems": 5,
       "file": "TheoryLab/NNSubRiemannian/M39TestTimeScalingAndDiffusionKL.lean"
-    },
-    {
-      "id": "D38",
-      "title": "D38 (`D-6` | Level-2 Frontier: True Multi-Step Nonlinear Feature Learning & Circuit Formation): — 2-Layer Quadratic XOR Phase-Transition ODE, `k`-Sparse Parity Orthonormality, — 4-",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/D38NonlinearCircuitsXORParityAndFourier.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 75.7,
-      "est_tokens": 21642
+      "size_kb": 76.9,
+      "est_tokens": 22049
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 45.8,
-      "est_tokens": 12496
+      "size_kb": 45.3,
+      "est_tokens": 12340
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 185.1,
-      "est_tokens": 50016
+      "size_kb": 191.7,
+      "est_tokens": 51817
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1082.8,
-      "est_tokens": 295337
+      "size_kb": 1089.4,
+      "est_tokens": 297138
     }
   }
 }

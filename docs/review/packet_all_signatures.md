@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `42a1d86`, committed `2026-12-27 15:17:00 +0000`)
-- **Generated**: `2026-12-27 15:22 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 195 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `195` Lean files (`129,189` lines), **`1292`** public `theorem` declarations, **`440`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=41 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c585abc`, committed `2026-12-27 15:39:04 +0000`)
+- **Generated**: `2026-12-27 15:44 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 196 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `196` Lean files (`130,072` lines), **`1296`** public `theorem` declarations, **`440`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=41 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=2
 
 ---
-## All 195 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 196 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (40 modules) ===
+## === Pillar `A` (41 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -7931,6 +7931,119 @@ theorem score_tweedie_pfode_a40_witness :
       gmmCondScoreVar ![1 / 2, 1 / 2] ![-1, 1] 1 1 0 =
         gmmPdf ![1 / 2, 1 / 2] ![-1, 1] 1 1 0) ∧
     (snrFlowTime 3 1 = 3 / 4 ∧ snrFlowTime 3 1 / (1 - snrFlowTime 3 1) = 3)
+
+```
+
+### `A41` — A41 (`A-8` | Level-2 Deepening toward `SOLID`: Equivariant, Geometric, Graph & Multimodal Architectures): — `SO(2)`/`SO(3)` Schur Equivariance & Cross-Product Parity Separation, — 
+*File*: `TheoryLab/NNSubRiemannian/A41SO3SchurAPPNP2WLAndProcrustes.lean` (883 lines | 4 theorems, 0 lemmas, 13 defs)
+
+```lean
+theorem so2_and_so3_equivariance_schur_law :
+    (∀ W : Matrix (Fin 2) (Fin 2) ℝ,
+      ((∀ θ : ℝ, W * rot2 θ = rot2 θ * W) ↔ ∃ a b : ℝ, W = a • 1 + b • J2) ∧
+      ((W * J2 = J2 * W) ↔ ∃ a b : ℝ, W = a • 1 + b • J2)) ∧
+    ((Rx3ᵀ * Rx3 = 1 ∧ Rx3.det = 1) ∧
+     (Ry3ᵀ * Ry3 = 1 ∧ Ry3.det = 1) ∧
+     (Rz3ᵀ * Rz3 = 1 ∧ Rz3.det = 1)) ∧
+    (∀ W : Matrix (Fin 3) (Fin 3) ℝ,
+      ((∀ R : Matrix (Fin 3) (Fin 3) ℝ, Rᵀ * R = 1 → R.det = 1 → W * R = R * W) ↔
+        ∃ c : ℝ, W = c • 1) ∧
+      ((W * Rx3 = Rx3 * W ∧ W * Ry3 = Ry3 * W ∧ W * Rz3 = Rz3 * W) ↔
+        ∃ c : ℝ, W = c • 1)) ∧
+    (∀ R : Matrix (Fin 3) (Fin 3) ℝ, Rᵀ * R = 1 →
+      (∀ u v : Fin 3 → ℝ, dotProduct (R *ᵥ u) (R *ᵥ v) = dotProduct u v) ∧
+      (R.det = 1 →
+        (∀ u v : Fin 3 → ℝ, cross3 (R *ᵥ u) (R *ᵥ v) = R *ᵥ cross3 u v) ∧
+        (∀ w u v : Fin 3 → ℝ,
+          (Matrix.of ![R *ᵥ w, R *ᵥ u, R *ᵥ v]).det = (Matrix.of ![w, u, v]).det))) ∧
+    (let P : Matrix (Fin 3) (Fin 3) ℝ := -(1 : Matrix (Fin 3) (Fin 3) ℝ)
+     Pᵀ * P = 1 ∧ P.det = -1 ∧
+     (∀ u v : Fin 3 → ℝ,
+       cross3 (P *ᵥ u) (P *ᵥ v) = cross3 u v ∧ P *ᵥ cross3 u v = -(cross3 u v)))
+
+theorem appnp_teleport_anti_oversmoothing_and_2wl_separation :
+    (∀ {n : ℕ} (P : Matrix (Fin n) (Fin n) ℝ) (α : ℝ) (h₀ : Fin n → ℝ),
+      (∀ t : ℕ, (appnpStep α P h₀)^[t] h₀ =
+        ((1 - α) ^ t) • (P ^ t *ᵥ h₀) +
+        α • ∑ k ∈ Finset.range t, ((1 - α) ^ k) • (P ^ k *ᵥ h₀)) ∧
+      (0 < α → α ≤ 1 → (∀ u : Fin n → ℝ, sqNorm (P *ᵥ u) ≤ sqNorm u) →
+        ∃ hStar : Fin n → ℝ,
+          appnpStep α P h₀ hStar = hStar ∧
+          (∀ h', appnpStep α P h₀ h' = h' → h' = hStar) ∧
+          (∀ t : ℕ, sqNorm ((appnpStep α P h₀)^[t] h₀ - hStar) ≤
+            (1 - α) ^ (2 * t) * sqNorm (h₀ - hStar)) ∧
+          Tendsto (fun t : ℕ => sqNorm ((appnpStep α P h₀)^[t] h₀ - hStar)) atTop (nhds 0))) ∧
+    (∀ {n : ℕ} (hn : 0 < n) (w : Matrix (Fin n) (Fin n) ℝ) (hw_nn : ∀ i j, 0 ≤ w i j)
+      (α β : ℝ), 0 < α → α ≤ 1 → 0 ≤ β → β ≤ 1 →
+      ∀ h₀ : Fin n → ℝ,
+        let r := (1 - α) * (1 - β)
+        let lamStar := α / (1 - r)
+        let P := completeProp n β
+        (α ≤ lamStar ∧ lamStar ≤ 1) ∧
+        (∀ t : ℕ, dirichletEnergy w ((appnpStep α P h₀)^[t] h₀) =
+          (lamStar + (1 - lamStar) * r ^ t) ^ 2 * dirichletEnergy w h₀) ∧
+        (∀ t : ℕ, α ^ 2 * dirichletEnergy w h₀ ≤
+          dirichletEnergy w ((appnpStep α P h₀)^[t] h₀)) ∧
+        Tendsto (fun t : ℕ => dirichletEnergy w ((appnpStep α P h₀)^[t] h₀))
+          atTop (nhds (lamStar ^ 2 * dirichletEnergy w h₀))) ∧
+    ((∀ A : Matrix (Fin 6) (Fin 6) ℝ, A.IsSymm → wl2TriCount A = Matrix.trace (A * A * A)) ∧
+     (∀ i j : Fin 6, adjC6 i j = 1 → wl2Common adjC6 i j = 0) ∧
+     (∀ i j : Fin 6, adj2K3 i j = 1 → wl2Common adj2K3 i j = 1) ∧
+     wl2TriCount adjC6 = 0 ∧ wl2TriCount adj2K3 = 12)
+
+theorem symmetric_clip_gap_and_orthogonal_procrustes :
+    (∀ {m d : ℕ} (u v : Fin m → Fin d → ℝ) (ΔI ΔT : Fin d → ℝ) (c : ℝ),
+      (∀ j : Fin m, dotProduct ΔI (v j) = 0) →
+      (∀ i : Fin m, dotProduct ΔT (u i) = 0) →
+      dotProduct ΔI ΔT = c →
+      let S := fun i j => dotProduct (u i) (v j)
+      let S' := fun i j => dotProduct (u i + ΔI) (v j + ΔT)
+      (∀ i j, S' i j = S i j + c) ∧
+      (∀ i j, smax (S' i) j = smax (S i) j) ∧
+      (∀ j i, smax (fun k => S' k j) i = smax (fun k => S k j) i) ∧
+      symClipLoss S' = symClipLoss S) ∧
+    (∀ {d : ℕ} (QStar S : Matrix (Fin d) (Fin d) ℝ),
+      QStarᵀ * QStar = 1 →
+      S.IsHermitian →
+      (∀ x : Fin d → ℝ, 0 ≤ dotProduct x (S *ᵥ x)) →
+      let A := QStar * S
+      ∀ Q : Matrix (Fin d) (Fin d) ℝ, Qᵀ * Q = 1 →
+        Matrix.trace (Qᵀ * A) ≤ Matrix.trace S ∧
+        Matrix.trace (QStarᵀ * A) = Matrix.trace S ∧
+        ((∀ x : Fin d → ℝ, x ≠ 0 → 0 < dotProduct x (S *ᵥ x)) →
+          (Matrix.trace (Qᵀ * A) = Matrix.trace S ↔ Q = QStar)))
+
+theorem equivariant_appnp_wl2_clip_a41_witness :
+    ((∀ θ : ℝ, ((3 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + (4 : ℝ) • J2) * rot2 θ =
+        rot2 θ * ((3 : ℝ) • 1 + (4 : ℝ) • J2)) ∧
+     Matrix.diagonal (![2, 1] : Fin 2 → ℝ) * J2 ≠ J2 * Matrix.diagonal ![2, 1]) ∧
+    (Matrix.diagonal (![1, 1, 2] : Fin 3 → ℝ) * Rx3 ≠ Rx3 * Matrix.diagonal ![1, 1, 2] ∧
+     cross3 (Rz3 *ᵥ ![1, 0, 0]) (Rz3 *ᵥ ![0, 1, 0]) = Rz3 *ᵥ cross3 ![1, 0, 0] ![0, 1, 0] ∧
+     cross3 ((-(1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ ![1, 0, 0])
+            ((-(1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ ![0, 1, 0]) ≠
+       (-(1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ cross3 ![1, 0, 0] ![0, 1, 0]) ∧
+    (let wK3 : Matrix (Fin 3) (Fin 3) ℝ := fun i j => if i = j then 0 else 1
+     let h₀ : Fin 3 → ℝ := ![1, -1, 0]
+     dirichletEnergy wK3 h₀ = 6 ∧
+     (∀ t : ℕ, 1 ≤ t → dirichletEnergy wK3 ((appnpStep (1 / 2) (completeProp 3 1) h₀)^[t] h₀) = 3 / 2) ∧
+     (∀ t : ℕ, (8 / 3 : ℝ) ≤ dirichletEnergy wK3 ((appnpStep (1 / 2) (completeProp 3 (1 / 2)) h₀)^[t] h₀))) ∧
+    (adjC6 0 1 = 1 ∧ adj2K3 0 1 = 1 ∧
+     wl2Common adjC6 0 1 = 0 ∧ wl2Common adj2K3 0 1 = 1 ∧
+     wl2TriCount adjC6 = 0 ∧ wl2TriCount adj2K3 = 12) ∧
+    (let u : Fin 2 → Fin 4 → ℝ := ![![1, 0, 0, 0], ![0, 1, 0, 0]]
+     let v : Fin 2 → Fin 4 → ℝ := ![![1, 0, 0, 0], ![0, 1, 0, 0]]
+     let ΔI : Fin 4 → ℝ := ![0, 0, 5, 0]
+     let ΔT : Fin 4 → ℝ := ![0, 0, 5, 7]
+     (∀ i j, dotProduct (u i + ΔI) (v j + ΔT) = dotProduct (u i) (v j) + 25) ∧
+     symClipLoss (fun i j => dotProduct (u i + ΔI) (v j + ΔT)) =
+       symClipLoss (fun i j => dotProduct (u i) (v j))) ∧
+    (let S : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![3, 1]
+     let A : Matrix (Fin 2) (Fin 2) ℝ := J2 * S
+     Matrix.trace (J2ᵀ * A) = 4 ∧
+     Matrix.trace ((1 : Matrix (Fin 2) (Fin 2) ℝ)ᵀ * A) = 0 ∧
+     Matrix.trace ((Matrix.diagonal (![1, -1] : Fin 2 → ℝ))ᵀ * A) = 0 ∧
+     (∀ Q : Matrix (Fin 2) (Fin 2) ℝ, Qᵀ * Q = 1 →
+       Matrix.trace (Qᵀ * A) ≤ 4 ∧ (Matrix.trace (Qᵀ * A) = 4 ↔ Q = J2)))
 
 ```
 
