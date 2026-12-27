@@ -117,18 +117,18 @@ private lemma sum_range_telescope (a : ℕ → ℝ) (T : ℕ) :
   | zero => simp
   | succ k ih => rw [Finset.sum_range_succ, ih]; ring
 
-/-- First-order strong-convexity optimality for `x ↦ (α/2) ‖x‖² + ⟪v, x⟫_ℝ` on a convex set `K`. -/
+/-- First-order strong-convexity optimality for `x ↦ (α/2) ‖x‖² + ⟪v, x⟫` on a convex set `K`. -/
 private lemma quad_opt_ge_norm_sq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {K : Set E} (hK : Convex ℝ K) {α : ℝ} (hα : 0 < α) {v x y : E}
     (hx : x ∈ K) (hy : y ∈ K)
-    (hmin : ∀ z ∈ K, (α / 2) * ‖x‖ ^ 2 + ⟪v, x⟫_ℝ ≤ (α / 2) * ‖z‖ ^ 2 + ⟪v, z⟫_ℝ) :
+    (hmin : ∀ z ∈ K, (α / 2) * ‖x‖ ^ 2 + ⟪v, x⟫ ≤ (α / 2) * ‖z‖ ^ 2 + ⟪v, z⟫) :
     (α / 2) * ‖y - x‖ ^ 2 ≤
-      ((α / 2) * ‖y‖ ^ 2 + ⟪v, y⟫_ℝ) - ((α / 2) * ‖x‖ ^ 2 + ⟪v, x⟫_ℝ) := by
+      ((α / 2) * ‖y‖ ^ 2 + ⟪v, y⟫) - ((α / 2) * ‖x‖ ^ 2 + ⟪v, x⟫) := by
   set d : E := y - x
-  have hfirst : 0 ≤ α * ⟪x, d⟫_ℝ + ⟪v, d⟫_ℝ := by
+  have hfirst : 0 ≤ α * ⟪x, d⟫ + ⟪v, d⟫ := by
     by_contra hneg
     push_neg at hneg
-    set c : ℝ := -(α * ⟪x, d⟫_ℝ + ⟪v, d⟫_ℝ)
+    set c : ℝ := -(α * ⟪x, d⟫ + ⟪v, d⟫)
     have hc : 0 < c := by linarith
     by_cases hd0 : ‖d‖ = 0
     · have hdeq : d = 0 := norm_eq_zero.mp hd0
@@ -148,8 +148,8 @@ private lemma quad_opt_ge_norm_sq {E : Type*} [NormedAddCommGroup E] [InnerProdu
         exact hK hx hy (by linarith) hs0.le (by ring)
       have hopt := hmin (x + s • d) hmem
       have hexp :
-          ((α / 2) * ‖x + s • d‖ ^ 2 + ⟪v, x + s • d⟫_ℝ) -
-            ((α / 2) * ‖x‖ ^ 2 + ⟪v, x⟫_ℝ) =
+          ((α / 2) * ‖x + s • d‖ ^ 2 + ⟪v, x + s • d⟫) -
+            ((α / 2) * ‖x‖ ^ 2 + ⟪v, x⟫) =
             s * (-c + (s / 2) * (α * ‖d‖ ^ 2)) := by
         rw [norm_add_sq_real, inner_add_right, real_inner_smul_right,
           real_inner_smul_right, norm_smul, Real.norm_of_nonneg hs0.le]
@@ -159,8 +159,8 @@ private lemma quad_opt_ge_norm_sq {E : Type*} [NormedAddCommGroup E] [InnerProdu
         mul_neg_of_pos_of_neg hs0 (by linarith)
       linarith
   have hdiff :
-      ((α / 2) * ‖y‖ ^ 2 + ⟪v, y⟫_ℝ) - ((α / 2) * ‖x‖ ^ 2 + ⟪v, x⟫_ℝ) =
-        (α * ⟪x, d⟫_ℝ + ⟪v, d⟫_ℝ) + (α / 2) * ‖d‖ ^ 2 := by
+      ((α / 2) * ‖y‖ ^ 2 + ⟪v, y⟫) - ((α / 2) * ‖x‖ ^ 2 + ⟪v, x⟫) =
+        (α * ⟪x, d⟫ + ⟪v, d⟫) + (α / 2) * ‖d‖ ^ 2 := by
     have hyx : y = x + d := by simp [d]
     rw [hyx, norm_add_sq_real, inner_add_right]
     ring
@@ -191,10 +191,10 @@ lemma ballProj_mem_and_nonexpansive {E : Type*} [NormedAddCommGroup E] [InnerPro
       have hvp : v - p = ((1 - α) / α) • p := by
         simp only [p, smul_smul]
         rw [show ((1 - α) / α) * α = 1 - α by field_simp [hαpos.ne'], sub_smul, one_smul]
-      have hinner_nn : 0 ≤ ⟪v - p, p - u⟫_ℝ := by
+      have hinner_nn : 0 ≤ ⟪v - p, p - u⟫ := by
         rw [hvp, real_inner_smul_left, inner_sub_right, real_inner_self_eq_norm_sq, hnorm]
-        have hcs : ⟪p, u⟫_ℝ ≤ R * R := by
-          calc ⟪p, u⟫_ℝ ≤ |⟪p, u⟫_ℝ| := le_abs_self _
+        have hcs : ⟪p, u⟫ ≤ R * R := by
+          calc ⟪p, u⟫ ≤ |⟪p, u⟫| := le_abs_self _
             _ ≤ ‖p‖ * ‖u‖ := abs_real_inner_le_norm p u
             _ = R * ‖u‖ := by rw [hnorm]
             _ ≤ R * R := mul_le_mul_of_nonneg_left hu hR
@@ -297,9 +297,9 @@ private lemma unconstrained_ogd_eq_ftrl {E : Type*} [NormedAddCommGroup E] [Inne
     let w : ℕ → E := fun t => (-η) • S t
     (∀ t : ℕ, w (t + 1) = w t - η • g t) ∧
     (∀ t : ℕ, ∀ z : E,
-      (1 / (2 * η)) * ‖w t‖ ^ 2 + ⟪S t, w t⟫_ℝ ≤
-        (1 / (2 * η)) * ‖z‖ ^ 2 + ⟪S t, z⟫_ℝ) ∧
-    ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫_ℝ =
+      (1 / (2 * η)) * ‖w t‖ ^ 2 + ⟪S t, w t⟫ ≤
+        (1 / (2 * η)) * ‖z‖ ^ 2 + ⟪S t, z⟫) ∧
+    ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ =
       ‖u‖ ^ 2 / (2 * η) + (η / 2) * ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 -
         ‖u + η • S T‖ ^ 2 / (2 * η) := by
   intro S w
@@ -309,8 +309,8 @@ private lemma unconstrained_ogd_eq_ftrl {E : Type*} [NormedAddCommGroup E] [Inne
     abel
   · intro t z
     have hcomp :
-        ((1 / (2 * η)) * ‖z‖ ^ 2 + ⟪S t, z⟫_ℝ) -
-          ((1 / (2 * η)) * ‖w t‖ ^ 2 + ⟪S t, w t⟫_ℝ) =
+        ((1 / (2 * η)) * ‖z‖ ^ 2 + ⟪S t, z⟫) -
+          ((1 / (2 * η)) * ‖w t‖ ^ 2 + ⟪S t, w t⟫) =
           (1 / (2 * η)) * ‖z + η • S t‖ ^ 2 := by
       simp only [w, norm_add_sq_real, norm_smul, Real.norm_eq_abs, abs_neg,
         Real.norm_of_nonneg hη.le, real_inner_smul_right, real_inner_smul_left,
@@ -321,7 +321,7 @@ private lemma unconstrained_ogd_eq_ftrl {E : Type*} [NormedAddCommGroup E] [Inne
     have hnn : 0 ≤ (1 / (2 * η)) * ‖z + η • S t‖ ^ 2 := by positivity
     linarith
   · have hnorm_tel :
-        ‖S T‖ ^ 2 = ∑ t ∈ Finset.range T, (2 * ⟪g t, S t⟫_ℝ + ‖g t‖ ^ 2) := by
+        ‖S T‖ ^ 2 = ∑ t ∈ Finset.range T, (2 * ⟪g t, S t⟫ + ‖g t‖ ^ 2) := by
       induction T with
       | zero => simp [S]
       | succ k ih =>
@@ -330,18 +330,18 @@ private lemma unconstrained_ogd_eq_ftrl {E : Type*} [NormedAddCommGroup E] [Inne
         rw [hS, norm_add_sq_real, real_inner_comm (S k) (g k)]
         ring
     have hsum_inner :
-        ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫_ℝ =
-          (-η) * (∑ t ∈ Finset.range T, ⟪g t, S t⟫_ℝ) - ⟪S T, u⟫_ℝ := by
+        ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ =
+          (-η) * (∑ t ∈ Finset.range T, ⟪g t, S t⟫) - ⟪S T, u⟫ := by
       have h1 :
-          ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫_ℝ =
-            ∑ t ∈ Finset.range T, ((-η) * ⟪g t, S t⟫_ℝ - ⟪g t, u⟫_ℝ) := by
+          ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ =
+            ∑ t ∈ Finset.range T, ((-η) * ⟪g t, S t⟫ - ⟪g t, u⟫) := by
         refine Finset.sum_congr rfl fun t _ => ?_
         rw [inner_sub_right]
         simp only [w, real_inner_smul_right]
       rw [h1, Finset.sum_sub_distrib, ← Finset.mul_sum, ← sum_inner]
     rw [hsum_inner]
     have hsum_sq :
-        ∑ t ∈ Finset.range T, ⟪g t, S t⟫_ℝ =
+        ∑ t ∈ Finset.range T, ⟪g t, S t⟫ =
           (‖S T‖ ^ 2 - ∑ t ∈ Finset.range T, ‖g t‖ ^ 2) / 2 := by
       rw [hnorm_tel, Finset.sum_add_distrib, ← Finset.mul_sum]
       ring
@@ -377,21 +377,21 @@ theorem ftrl_be_the_leader_and_linear_regret :
       {K : Set E} (_hK : Convex ℝ K) (η : ℝ) (_hη : 0 < η) (g x : ℕ → E)
       (_hx_mem : ∀ t : ℕ, x t ∈ K)
       (_hx_min : ∀ t : ℕ, ∀ z ∈ K,
-        (1 / (2 * η)) * ‖x t‖ ^ 2 + ∑ s ∈ Finset.range t, ⟪g s, x t⟫_ℝ ≤
-          (1 / (2 * η)) * ‖z‖ ^ 2 + ∑ s ∈ Finset.range t, ⟪g s, z⟫_ℝ)
+        (1 / (2 * η)) * ‖x t‖ ^ 2 + ∑ s ∈ Finset.range t, ⟪g s, x t⟫ ≤
+          (1 / (2 * η)) * ‖z‖ ^ 2 + ∑ s ∈ Finset.range t, ⟪g s, z⟫)
       (T : ℕ) (u : E) (_hu : u ∈ K),
-      ∑ t ∈ Finset.range T, ⟪g t, x t - u⟫_ℝ ≤
+      ∑ t ∈ Finset.range T, ⟪g t, x t - u⟫ ≤
         ‖u‖ ^ 2 / (2 * η) + (η / 2) * ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 ∧
       (∀ D G : ℝ, 0 < D → 0 < G → 1 ≤ T → ‖u‖ ≤ D → (∀ t < T, ‖g t‖ ≤ G) →
         η = D / (G * Real.sqrt (T : ℝ)) →
-        ∑ t ∈ Finset.range T, ⟪g t, x t - u⟫_ℝ ≤ D * G * Real.sqrt (T : ℝ))) ∧
+        ∑ t ∈ Finset.range T, ⟪g t, x t - u⟫ ≤ D * G * Real.sqrt (T : ℝ))) ∧
     -- (4) Unconstrained exact L₂-FTRL = OGD identity
     (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       (η : ℝ) (_hη : 0 < η) (g : ℕ → E) (T : ℕ) (u : E),
       let S : ℕ → E := fun t => ∑ s ∈ Finset.range t, g s
       let w : ℕ → E := fun t => (-η) • S t
       (∀ t : ℕ, w (t + 1) = w t - η • g t) ∧
-      ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫_ℝ =
+      ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ =
         ‖u‖ ^ 2 / (2 * η) + (η / 2) * ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 -
           ‖u + η • S T‖ ^ 2 / (2 * η)) ∧
     -- (5) General α-strongly-convex FTL O(log T) regret (Hazan–Agarwal–Kale 2007)
@@ -404,7 +404,7 @@ theorem ftrl_be_the_leader_and_linear_regret :
         ((t : ℝ) * α / 2) * ‖x (t + 1) - x t‖ ^ 2 ≤
           ∑ s ∈ Finset.range t, f s (x (t + 1)) - ∑ s ∈ Finset.range t, f s (x t))
       (_hft_sc : ∀ t : ℕ,
-        f t (x t) - f t (x (t + 1)) ≤ ⟪g t, x t - x (t + 1)⟫_ℝ - (α / 2) * ‖x (t + 1) - x t‖ ^ 2)
+        f t (x t) - f t (x (t + 1)) ≤ ⟪g t, x t - x (t + 1)⟫ - (α / 2) * ‖x (t + 1) - x t‖ ^ 2)
       (_hgrad_bdd : ∀ t : ℕ, ‖g t‖ ≤ G)
       (T : ℕ) (_hT : 1 ≤ T) (u : E) (_hu : u ∈ K),
       ∑ t ∈ Finset.range T, (f t (x t) - f t u) ≤
@@ -420,11 +420,11 @@ theorem ftrl_be_the_leader_and_linear_regret :
           fun R f x hm h0 hmin => ftrl_master_lemma R f x hm h0 hmin,
           ?_, ?_, ?_, ?_⟩
   · intro E _ _ K hK η hη g x hx_mem hx_min T u hu
-    have hreg : ∑ t ∈ Finset.range T, ⟪g t, x t - u⟫_ℝ ≤
+    have hreg : ∑ t ∈ Finset.range T, ⟪g t, x t - u⟫ ≤
         ‖u‖ ^ 2 / (2 * η) + (η / 2) * ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 := by
       let S : ℕ → E := fun t => ∑ s ∈ Finset.range t, g s
-      let H : ℕ → E → ℝ := fun t z => (1 / (2 * η)) * ‖z‖ ^ 2 + ⟪S t, z⟫_ℝ
-      have hH_eq : ∀ t z, H t z = (1 / (2 * η)) * ‖z‖ ^ 2 + ∑ s ∈ Finset.range t, ⟪g s, z⟫_ℝ := by
+      let H : ℕ → E → ℝ := fun t z => (1 / (2 * η)) * ‖z‖ ^ 2 + ⟪S t, z⟫
+      have hH_eq : ∀ t z, H t z = (1 / (2 * η)) * ‖z‖ ^ 2 + ∑ s ∈ Finset.range t, ⟪g s, z⟫ := by
         intro t z; simp only [H, S, sum_inner]
       have hH_step : ∀ t : ℕ,
           (1 / (2 * η)) * ‖x (t + 1) - x t‖ ^ 2 ≤ H t (x (t + 1)) - H t (x t) := by
@@ -437,24 +437,24 @@ theorem ftrl_be_the_leader_and_linear_regret :
             simpa only [H, one_div_mul_eq_div, div_div] using this)
         simpa only [H, one_div_mul_eq_div, div_div] using hq
       have htel :
-          ∑ t ∈ Finset.range T, ((1 / (2 * η)) * ‖x (t + 1) - x t‖ ^ 2 + ⟪g t, x (t + 1)⟫_ℝ) ≤
+          ∑ t ∈ Finset.range T, ((1 / (2 * η)) * ‖x (t + 1) - x t‖ ^ 2 + ⟪g t, x (t + 1)⟫) ≤
             H T (x T) - H 0 (x 0) := by
         rw [← sum_range_telescope (fun t => H t (x t)) T]
         refine Finset.sum_le_sum fun t _ => ?_
-        have hadd : H (t + 1) (x (t + 1)) = H t (x (t + 1)) + ⟪g t, x (t + 1)⟫_ℝ := by
+        have hadd : H (t + 1) (x (t + 1)) = H t (x (t + 1)) + ⟪g t, x (t + 1)⟫ := by
           simp only [H, S, Finset.sum_range_succ, inner_add_left]; ring
         linarith [hH_step t]
       have hHT_le : H T (x T) ≤ H T u := by
         rw [hH_eq, hH_eq]; exact hx_min T u hu
       have hH0_nn : 0 ≤ H 0 (x 0) := by simp [H, S]; positivity
-      have hHT_u : H T u = ‖u‖ ^ 2 / (2 * η) + ∑ t ∈ Finset.range T, ⟪g t, u⟫_ℝ := by
+      have hHT_u : H T u = ‖u‖ ^ 2 / (2 * η) + ∑ t ∈ Finset.range T, ⟪g t, u⟫ := by
         rw [hH_eq]; ring
       have hamgm : ∀ t : ℕ,
-          ⟪g t, x t - x (t + 1)⟫_ℝ - (1 / (2 * η)) * ‖x (t + 1) - x t‖ ^ 2 ≤
+          ⟪g t, x t - x (t + 1)⟫ - (1 / (2 * η)) * ‖x (t + 1) - x t‖ ^ 2 ≤
             (η / 2) * ‖g t‖ ^ 2 := by
         intro t
-        have hcs : ⟪g t, x t - x (t + 1)⟫_ℝ ≤ ‖g t‖ * ‖x (t + 1) - x t‖ := by
-          calc ⟪g t, x t - x (t + 1)⟫_ℝ ≤ |⟪g t, x t - x (t + 1)⟫_ℝ| := le_abs_self _
+        have hcs : ⟪g t, x t - x (t + 1)⟫ ≤ ‖g t‖ * ‖x (t + 1) - x t‖ := by
+          calc ⟪g t, x t - x (t + 1)⟫ ≤ |⟪g t, x t - x (t + 1)⟫| := le_abs_self _
             _ ≤ ‖g t‖ * ‖x t - x (t + 1)‖ := abs_real_inner_le_norm _ _
             _ = ‖g t‖ * ‖x (t + 1) - x t‖ := by rw [norm_sub_rev]
         have hsq : 0 ≤ (η * ‖g t‖ - ‖x (t + 1) - x t‖) ^ 2 := sq_nonneg _
@@ -467,16 +467,16 @@ theorem ftrl_be_the_leader_and_linear_regret :
           linarith
         linarith
       have hcomb :
-          ∑ t ∈ Finset.range T, ⟪g t, x t - u⟫_ℝ =
-            ∑ t ∈ Finset.range T, ((1 / (2 * η)) * ‖x (t + 1) - x t‖ ^ 2 + ⟪g t, x (t + 1)⟫_ℝ) -
-              ∑ t ∈ Finset.range T, ⟪g t, u⟫_ℝ +
-              ∑ t ∈ Finset.range T, (⟪g t, x t - x (t + 1)⟫_ℝ - (1 / (2 * η)) * ‖x (t + 1) - x t‖ ^ 2) := by
+          ∑ t ∈ Finset.range T, ⟪g t, x t - u⟫ =
+            ∑ t ∈ Finset.range T, ((1 / (2 * η)) * ‖x (t + 1) - x t‖ ^ 2 + ⟪g t, x (t + 1)⟫) -
+              ∑ t ∈ Finset.range T, ⟪g t, u⟫ +
+              ∑ t ∈ Finset.range T, (⟪g t, x t - x (t + 1)⟫ - (1 / (2 * η)) * ‖x (t + 1) - x t‖ ^ 2) := by
         simp only [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun t _ => ?_
         rw [inner_sub_right, inner_sub_right]
         ring
       have hsum_amgm :
-          ∑ t ∈ Finset.range T, (⟪g t, x t - x (t + 1)⟫_ℝ - (1 / (2 * η)) * ‖x (t + 1) - x t‖ ^ 2) ≤
+          ∑ t ∈ Finset.range T, (⟪g t, x t - x (t + 1)⟫ - (1 / (2 * η)) * ‖x (t + 1) - x t‖ ^ 2) ≤
             (η / 2) * ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 := by
         rw [Finset.mul_sum]; exact Finset.sum_le_sum fun t _ => hamgm t
       linarith
@@ -491,7 +491,7 @@ theorem ftrl_be_the_leader_and_linear_regret :
               pow_le_pow_left₀ (norm_nonneg _) (hgG t (Finset.mem_range.mp ht)) 2
         _ = (T : ℝ) * G ^ 2 := by simp
     have hu_sq : ‖u‖ ^ 2 ≤ D ^ 2 := pow_le_pow_left₀ (norm_nonneg _) huD 2
-    calc ∑ t ∈ Finset.range T, ⟪g t, x t - u⟫_ℝ
+    calc ∑ t ∈ Finset.range T, ⟪g t, x t - u⟫
         ≤ ‖u‖ ^ 2 / (2 * η) + (η / 2) * ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 := hreg
       _ ≤ D ^ 2 / (2 * η) + (η / 2) * ((T : ℝ) * G ^ 2) := by gcongr
       _ = D * G * Real.sqrt (T : ℝ) := by
@@ -511,8 +511,8 @@ theorem ftrl_be_the_leader_and_linear_regret :
       intro t
       have h1 := hft_sc t
       have h2 := hH_strong t
-      have h3 : ⟪g t, x t - x (t + 1)⟫_ℝ ≤ G * ‖x (t + 1) - x t‖ := by
-        calc ⟪g t, x t - x (t + 1)⟫_ℝ ≤ |⟪g t, x t - x (t + 1)⟫_ℝ| := le_abs_self _
+      have h3 : ⟪g t, x t - x (t + 1)⟫ ≤ G * ‖x (t + 1) - x t‖ := by
+        calc ⟪g t, x t - x (t + 1)⟫ ≤ |⟪g t, x t - x (t + 1)⟫| := le_abs_self _
           _ ≤ ‖g t‖ * ‖x t - x (t + 1)‖ := abs_real_inner_le_norm _ _
           _ = ‖g t‖ * ‖x (t + 1) - x t‖ := by rw [norm_sub_rev]
           _ ≤ G * ‖x (t + 1) - x t‖ := mul_le_mul_of_nonneg_right (hgrad_bdd t) (norm_nonneg _)
@@ -552,7 +552,7 @@ theorem ftrl_be_the_leader_and_linear_regret :
         have hexp : ∀ s,
             ‖z - y s‖ ^ 2 =
               ‖x (k + 1) - y s‖ ^ 2 + ‖z - x (k + 1)‖ ^ 2 +
-                2 * ⟪z - x (k + 1), x (k + 1) - y s⟫_ℝ := by
+                2 * ⟪z - x (k + 1), x (k + 1) - y s⟫ := by
           intro s
           have hsub : z - y s = (z - x (k + 1)) + (x (k + 1) - y s) := by abel
           rw [hsub, norm_add_sq_real]; ring
@@ -711,11 +711,11 @@ theorem adagrad_norm_universal_regret_and_log_sum :
         let η : ℝ := if S (t + 1) = 0 then 0 else c / Real.sqrt (S (t + 1))
         ‖w (t + 1) - u‖ ≤ ‖(w t - η • g t) - u‖)
       (T : ℕ),
-      ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫_ℝ ≤
+      ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ ≤
         (D ^ 2 / (2 * c) + c) * Real.sqrt (ε + ∑ t ∈ Finset.range T, ‖g t‖ ^ 2) -
           c * Real.sqrt ε ∧
       (0 < D → c = D / Real.sqrt 2 →
-        ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫_ℝ ≤
+        ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ ≤
           Real.sqrt 2 * D * Real.sqrt (ε + ∑ t ∈ Finset.range T, ‖g t‖ ^ 2))) ∧
     -- (3) Explicit ballProj AdaGrad-Norm instantiation (radius R, diameter D = 2R)
     (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -724,7 +724,7 @@ theorem adagrad_norm_universal_regret_and_log_sum :
       let c : ℝ := (2 * R) / Real.sqrt 2
       let w : ℕ → E := fun k => Nat.rec 0 (fun t wt =>
         ballProj R (wt - (if S (t + 1) = 0 then 0 else c / Real.sqrt (S (t + 1))) • g t)) k
-      ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫_ℝ ≤
+      ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ ≤
         2 * Real.sqrt 2 * R * Real.sqrt (ε + ∑ t ∈ Finset.range T, ‖g t‖ ^ 2)) ∧
     -- (4) Exact ONS / Diagonal-AdaGrad Log-Sum Lemma
     (∀ (ε : ℝ) (_hε : 0 < ε) (a : ℕ → ℝ) (_ha : ∀ t : ℕ, 0 ≤ a t) (T : ℕ),
@@ -765,7 +765,7 @@ theorem adagrad_norm_universal_regret_and_log_sum :
           let η : ℝ := if S (t + 1) = 0 then 0 else c / Real.sqrt (S (t + 1))
           ‖w (t + 1) - u‖ ≤ ‖(w t - η • g t) - u‖)
         (T : ℕ),
-        ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫_ℝ ≤
+        ∑ t ∈ Finset.range T, ⟪g t, w t - u⟫ ≤
           (D ^ 2 / (2 * c) + c) * Real.sqrt (ε + ∑ t ∈ Finset.range T, ‖g t‖ ^ 2) -
             c * Real.sqrt ε := by
     intro E _ _ D c ε hD hc hε g w u hdom hstep T
@@ -775,7 +775,7 @@ theorem adagrad_norm_universal_regret_and_log_sum :
     have hd_le : ∀ k, ‖w k - u‖ ^ 2 ≤ D ^ 2 := fun k =>
       pow_le_pow_left₀ (norm_nonneg _) (hdom k) 2
     have hinv : ∀ k : ℕ,
-        ∑ t ∈ Finset.range k, ⟪g t, w t - u⟫_ℝ ≤
+        ∑ t ∈ Finset.range k, ⟪g t, w t - u⟫ ≤
           (D ^ 2 - ‖w k - u‖ ^ 2) * (Real.sqrt (S k) / (2 * c)) +
             c * (Real.sqrt (S k) - Real.sqrt ε) := by
       intro k
@@ -804,18 +804,18 @@ theorem adagrad_norm_universal_regret_and_log_sum :
           have hst : ‖w (m + 1) - u‖ ≤ ‖(w m - η • g m) - u‖ := by
             simpa only [S, η, h0, ↓reduceIte] using hstep m
           have hsq : ‖w (m + 1) - u‖ ^ 2 ≤
-              ‖w m - u‖ ^ 2 - 2 * η * ⟪g m, w m - u⟫_ℝ + η ^ 2 * ‖g m‖ ^ 2 := by
+              ‖w m - u‖ ^ 2 - 2 * η * ⟪g m, w m - u⟫ + η ^ 2 * ‖g m‖ ^ 2 := by
             have hp := pow_le_pow_left₀ (norm_nonneg _) hst 2
             have hrew : (w m - η • g m) - u = (w m - u) - η • g m := by abel
             rw [hrew, norm_sub_sq_real, norm_smul, Real.norm_of_nonneg hηpos.le,
               real_inner_smul_right, real_inner_comm (w m - u) (g m)] at hp
             linarith
           have h1step :
-              ⟪g m, w m - u⟫_ℝ ≤
+              ⟪g m, w m - u⟫ ≤
                 (‖w m - u‖ ^ 2 - ‖w (m + 1) - u‖ ^ 2) * (Real.sqrt (S (m + 1)) / (2 * c)) +
                   (c / 2) * (‖g m‖ ^ 2 / Real.sqrt (S (m + 1))) := by
             have hdiv := mul_le_mul_of_nonneg_right
-              (show 2 * η * ⟪g m, w m - u⟫_ℝ ≤
+              (show 2 * η * ⟪g m, w m - u⟫ ≤
                   ‖w m - u‖ ^ 2 - ‖w (m + 1) - u‖ ^ 2 + η ^ 2 * ‖g m‖ ^ 2 by linarith)
               (by positivity : 0 ≤ 1 / (2 * η))
             have hinv_eq : 1 / (2 * η) = Real.sqrt (S (m + 1)) / (2 * c) := by
@@ -823,7 +823,7 @@ theorem adagrad_norm_universal_regret_and_log_sum :
             have hη_eq : η ^ 2 * ‖g m‖ ^ 2 * (1 / (2 * η)) =
                 (c / 2) * (‖g m‖ ^ 2 / Real.sqrt (S (m + 1))) := by
               simp only [η]; field_simp [hc.ne', hroot_pos.ne']
-            have hlhs_eq : 2 * η * ⟪g m, w m - u⟫_ℝ * (1 / (2 * η)) = ⟪g m, w m - u⟫_ℝ := by
+            have hlhs_eq : 2 * η * ⟪g m, w m - u⟫ * (1 / (2 * η)) = ⟪g m, w m - u⟫ := by
               field_simp [hηpos.ne']
             rw [hlhs_eq, add_mul, hη_eq, hinv_eq] at hdiv
             exact hdiv
@@ -1176,8 +1176,8 @@ theorem ftl_linear_failure_and_minimax_sqrt_lower_bound :
         have htail : ∑ k ∈ Finset.range n, altGrad (k + 1) * (altFTL (k + 1) - 0) = (n : ℝ) := by
           calc ∑ k ∈ Finset.range n, altGrad (k + 1) * (altFTL (k + 1) - 0)
               = ∑ _k ∈ Finset.range n, (1 : ℝ) := Finset.sum_congr rfl fun k _ => by
-                  simp only [altGrad, altFTL, Nat.succ_ne_zero, ↓reduceIte, sub_zero, ← pow_mul]
-                  norm_num
+                  simp only [altGrad, altFTL, Nat.succ_ne_zero, ↓reduceIte, sub_zero]
+                  rw [← mul_pow]; norm_num
             _ = (n : ℝ) := by simp
         rw [h0, htail]; push_cast; ring
     · cases T with
@@ -1188,7 +1188,7 @@ theorem ftl_linear_failure_and_minimax_sqrt_lower_bound :
           simp only [altGrad, altFTL, ↓reduceIte, mul_zero, add_zero, Nat.succ_ne_zero]
           calc ∑ k ∈ Finset.range n, (-1 : ℝ) ^ (k + 1) * (-1 : ℝ) ^ (k + 1)
               = ∑ _k ∈ Finset.range n, (1 : ℝ) := Finset.sum_congr rfl fun k _ => by
-                  rw [← pow_mul]; norm_num
+                  rw [← mul_pow]; norm_num
             _ = (n : ℝ) := by simp
         have hcomp : ∑ t ∈ Finset.range (n + 1), altGrad t * (-1 : ℝ) ^ (n + 1) = -1 / 2 := by
           rw [← Finset.sum_mul, altGrad_cumSum n, pow_succ]
@@ -1238,7 +1238,8 @@ theorem ftl_linear_failure_and_minimax_sqrt_lower_bound :
                   simp only [bitFlip, Equiv.coe_fn_mk, Function.update_self, radSign]
                   cases σ t <;> norm_num
                 rw [hA, hsgn]; ring
-          _ = -(∑ σ : Fin T → Bool, radSign (σ t) * A t σ) := Finset.sum_neg_distrib
+          _ = -(∑ σ : Fin T → Bool, radSign (σ t) * A t σ) :=
+                Finset.sum_neg_distrib (fun σ => radSign (σ t) * A t σ)
       linarith
     let reg : (Fin T → Bool) → ℝ := fun σ =>
       ∑ t : Fin T, G * radSign (σ t) * A t σ + D * G * |radSum T σ|
@@ -1331,7 +1332,7 @@ theorem oco_ftrl_adagrad_o45_witness :
     · have : (10 : ℝ) < 4 ^ 2 := by norm_num
       nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 10), Real.sqrt_nonneg 10]
   · intro T hT u hu g S c w
-    have hsum_g : ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 = 1 := by
+    have hsum_g : ∑ t ∈ Finset.range T, (g t) ^ 2 = 1 := by
       cases T with
       | zero => omega
       | succ n =>
@@ -1339,10 +1340,13 @@ theorem oco_ftrl_adagrad_o45_witness :
         simp [g]
     have h := adagrad_norm_universal_regret_and_log_sum.2.2.1 (E := ℝ) 1 0 one_pos le_rfl g u
       (by simpa [Real.norm_eq_abs] using hu) T
+    dsimp only at h
     simp only [zero_add, Real.norm_eq_abs, sq_abs, hsum_g, Real.sqrt_one, mul_one,
       RCLike.inner_apply, conj_trivial] at h
-    convert h using 2 with t _
-    ring
+    calc ∑ t ∈ Finset.range T, g t * (w t - u)
+        = ∑ t ∈ Finset.range T, (w t - u) * g t :=
+            Finset.sum_congr rfl fun t _ => mul_comm _ _
+      _ ≤ 2 * Real.sqrt 2 := h
   · intro y u hy x
     have h := ftrl_be_the_leader_and_linear_regret.2.2.2.2.2 (E := ℝ) 2 1 (by norm_num)
       (by norm_num) y 10 (by norm_num) u (fun t ht => by simpa [Real.norm_eq_abs] using hy t ht)
