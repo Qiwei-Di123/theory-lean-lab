@@ -384,8 +384,9 @@ theorem spurious_logistic_shortcut_phase_and_dro {p : ℝ} (hp1 : 1 / 2 < p) (hp
       have h1 : bStar p a < bStar p (aFlip p) := hanti ha
       linarith [hflip_eq]
   · intro a b
+    refine ⟨by unfold droLogLoss; simp, fun hb => ?_⟩
+    rw [show droLogLoss a 0 = logLoss a by unfold droLogLoss; simp]
     unfold droLogLoss
-    refine ⟨by simp, fun hb => ?_⟩
     rcases lt_or_gt_of_ne hb with hlt | hgt
     · exact lt_of_lt_of_le (logLoss_strictAnti (show a + b < a by linarith)) (le_max_left _ _)
     · exact lt_of_lt_of_le (logLoss_strictAnti (show a - b < a by linarith)) (le_max_right _ _)
@@ -860,7 +861,7 @@ private lemma integral_abs_le_sqrt_integral_sq {α : Type*} [MeasurableSpace α]
         hg2_int.sub (hg_int.abs.const_mul (2 * t))
       rw [hsub_eq, integral_add hgi (integrable_const (t ^ 2)),
         integral_sub hg2_int (hg_int.abs.const_mul (2 * t)), integral_const_mul, integral_const]
-      simp [a, b]
+      simp [a, b]; ring
     linarith
   have hsq : a ^ 2 ≤ b := by have := hdisc a; nlinarith
   have ha_nn : 0 ≤ a := integral_nonneg fun x => abs_nonneg _
@@ -1066,8 +1067,7 @@ theorem covariate_shift_radon_nikodym_and_ess {α : Type*} [MeasurableSpace α]
       constructor
       · exact div_le_div_of_nonneg_left hn.le (by linarith) (by linarith)
       · exact div_le_self hn.le (by linarith)
-  · intro C M ℓ hC _ hℓ_meas hℓ_bd
-    intro wC
+  · intro C M ℓ hC _ hℓ_meas hℓ_bd wC
     have hwC_nn : ∀ x, 0 ≤ wC x := fun x => le_min (hw_nn x) hC.le
     have hwC_le_C : ∀ x, wC x ≤ C := fun x => min_le_right _ _
     have hwC_le_w : ∀ x, wC x ≤ w x := fun x => min_le_left _ _
