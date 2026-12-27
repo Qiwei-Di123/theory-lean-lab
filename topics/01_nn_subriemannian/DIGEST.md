@@ -5054,3 +5054,28 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**开启第 26 轮、第 168 个 Lean 文件！** 注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · O35 验真卡片：【跨支柱 `O34 × O25 × O29 × A34 × E08` · 深化 `O-1 / O-2 / O-3 / O-4 / O-5` · **第 169 个 Lean 文件！**】`Muon` 训练下 `QK-Norm` 分数灵敏度、`QK-Norm + RoPE + SWA` 上下文无关 `Q/K/V` Jacobian 与无范数 `RoPE` 偏移稳定律
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3156/3156` jobs [O35 单文件 `20s`]，`check_integrity.py` **169** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O35MuonQKNormRoPESWA.lean`
+
+### 一句话白话
+**推进第 26 轮（`A34 → O35 → D34 → M35`），把 `A34` 的 `QK-Norm + RoPE + SWA` 精确微分与矩形 `Muon` 谱球耦合，一举消除 `R_k` 输入范数爆炸与上下文长度 `T` 爆炸：**
+1. **`Muon` `QK-Norm` 分数灵敏度（`muon_qknorm_logit_jacobian_bound`）**：矩形 `W_Q, W_K ∈ ℝ^{(F×2) × d}` 留在 `1/λ_q, 1/λ_k` 球内时，对一切 `t` 锁死 **`|z'(t)| ≤ (‖δ_q‖/λ_q + ‖δ_k‖/λ_k)/(s √ε)`**（零 `‖x_q‖, ‖x_k‖` 输入范数因子！）！
+2. **三球 `QK-Norm + RoPE + SWA` 输出 Jacobian（`muon_qknorm_rope_swa_qkv_jacobian_bound`）**：矩形 `W_Q, W_K, W_V` 留在 `1/λ_*` 球内时，对一切 `t` 锁死 **`‖D_out t‖ ≤ (R_x √(min T (W+1)) / (s λ_v √(2 ε))) (‖δ_q‖/λ_q + δ_k_max/λ_k)`**（既消除了 `O32/O33` 中的 `R_k` 因子，又在 `T ≥ W + 1` 后彻底与上下文长度无关！）！
+3. **无权范数、无输入范数的 `RoPE` 偏移稳定律（`muon_qknorm_rope_shift_stability`）**：对**任意**（甚至无界！）矩形 `W_Q, W_K` 与任意输入 `x_q, x_k`，锁死 **`|z(Δ) - z(Δ')| ≤ ω_max |Δ - Δ'| / s`**！
+
+### 成立前提（与审阅注记）
+- 全部主定理完全矩形、零额外隐藏假设；量化见证选用彼此不同的非零矩形矩阵 `W_Q ≠ W_K ∈ ℝ^{(1×2)×2}` 与 `W_V ∈ ℝ^{3×2}`（边界定常解）。评定为 **`MATCHES`**。
+
+### 极简具体例子（`muon_qknorm_rope_swa_o35_witness`）
+- **参数**：`T = 5, W = 1, i = 3, F = 1, ω = (1), s = √2, ε = 1, λ_q = λ_k = 1, λ_v = 1/2, R_x = 1, ‖δ_q‖ = δ_k_max = 1`。
+- **结论**：**`|dz 2| ≤ √2`**、**`‖D_out t‖ ≤ 2√2`**（`min 5 2 = 2`）、位置偏移分数差 **`≤ |Δ - Δ'| / √2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O35MuonQKNormRoPESWA.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_qknorm_logit_jacobian_bound`、`muon_qknorm_rope_swa_qkv_jacobian_bound`、`muon_qknorm_rope_shift_stability`、`muon_qknorm_rope_swa_o35_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**第 169 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---

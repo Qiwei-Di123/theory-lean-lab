@@ -171,3 +171,4 @@ import TheoryLab.NNSubRiemannian.O34MuonSwiGLUJacAndPreNormBlock
 import TheoryLab.NNSubRiemannian.D33MuonSwiGLUPreNormExp
 import TheoryLab.NNSubRiemannian.M34SwiGLUPreNormLogScalingAndUnified
 import TheoryLab.NNSubRiemannian.A34QKNormRoPEJacAndSWA
+import TheoryLab.NNSubRiemannian.O35MuonQKNormRoPESWA
