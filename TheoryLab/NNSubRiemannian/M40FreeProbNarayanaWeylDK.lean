@@ -327,7 +327,7 @@ private lemma card_allDyck_succ (k : ℕ) :
       Finset.card_image_of_injective _ fun j₁ j₂ h => Fin.ext (by have := congrArg Fin.val h; (try dsimp only at this); omega)
     have hc2 : p2.card = (x.2.2.filter fun i => i.val < m - (2 * a + 2)).card :=
       Finset.card_image_of_injective _ fun j₁ j₂ h => Fin.ext (by have := congrArg Fin.val h; (try dsimp only at this); omega)
-    rw [hunion, Finset.card_union_of_disjoint hd0, Finset.card_union_of_disjoint hd12, hc0, hc1, hc2]
+    rw [hunion, Finset.card_union_of_disjoint hd0, Finset.card_union_of_disjoint hd12, hc0, hc1, hc2, ← add_assoc]
   let Sset : Finset S := Finset.univ.sigma fun a : Fin (k + 1) => allDyck a.val ×ˢ allDyck (k - a.val)
   have hmem_emb : ∀ x ∈ Sset, emb x ∈ allDyck (k + 1) := by
     intro x hxS
@@ -415,30 +415,30 @@ private lemma card_allDyck_succ (k : ℕ) :
       simp only [emb, Finset.mem_filter, Finset.mem_univ, true_and] at hmem
       have hi_lt : i.val < 2 * a₁.val := i.isLt
       constructor <;> intro hi
-      · have hr := hmem.mp (Or.inr (Or.inl ⟨by dsimp only; omega, by dsimp only; omega, by dsimp only; omega, by simpa using hi⟩))
+      · have hr := hmem.mp (Or.inr (Or.inl ⟨by omega, by omega, by omega, by simpa using hi⟩))
         rcases hr with h0 | ⟨_, _, _, hin⟩ | ⟨_, hge, _⟩
-        · dsimp only at h0; omega
+        · omega
         · simpa using hin
-        · dsimp only at hge; omega
-      · have hl := hmem.mpr (Or.inr (Or.inl ⟨by dsimp only; omega, by dsimp only; omega, by dsimp only; omega, by simpa using hi⟩))
+        · omega
+      · have hl := hmem.mpr (Or.inr (Or.inl ⟨by omega, by omega, by omega, by simpa using hi⟩))
         rcases hl with h0 | ⟨_, _, _, hin⟩ | ⟨_, hge, _⟩
-        · dsimp only at h0; omega
+        · omega
         · simpa using hin
-        · dsimp only at hge; omega
+        · omega
     have hc : c₁ = c₂ := by
       ext i
       have hmem := Finset.ext_iff.mp heq (⟨i.val + (2 * a₁.val + 2), by have := i.isLt; have := a₁.isLt; omega⟩ : Fin (2 * (k + 1)))
       simp only [emb, Finset.mem_filter, Finset.mem_univ, true_and] at hmem
       constructor <;> intro hi
-      · have hr := hmem.mp (Or.inr (Or.inr ⟨by dsimp only; omega, by dsimp only; omega, by simpa using hi⟩))
+      · have hr := hmem.mp (Or.inr (Or.inr ⟨by omega, by omega, by simpa using hi⟩))
         rcases hr with h0 | ⟨_, _, hle, _⟩ | ⟨_, _, hin⟩
-        · dsimp only at h0; omega
-        · dsimp only at hle; omega
+        · omega
+        · omega
         · simpa using hin
-      · have hl := hmem.mpr (Or.inr (Or.inr ⟨by dsimp only; omega, by dsimp only; omega, by simpa using hi⟩))
+      · have hl := hmem.mpr (Or.inr (Or.inr ⟨by omega, by omega, by simpa using hi⟩))
         rcases hl with h0 | ⟨_, _, hle, _⟩ | ⟨_, _, hin⟩
-        · dsimp only at h0; omega
-        · dsimp only at hle; omega
+        · omega
+        · omega
         · simpa using hin
     subst hb; subst hc; rfl
   · intro A hA
@@ -1151,8 +1151,8 @@ theorem card_goodPairs_eq_narayana (n s : ℕ) (hs : s ≤ n) :
         dsimp only at heq; rw [heq] at hf1
         by_contra hne
         rcases lt_or_gt_of_ne hne with hlt | hgt
-        · have a1 := hf1 _ le_rfl; have a2 := hf2 _ (le_of_lt hlt); have a3 := hmin2 _ hlt; change prefDiff _ _ (firstNeg p₁ h1) = _ at a1; change _ = -prefDiff _ _ (firstNeg p₁ h1) at a2; omega
-        · have a1 := hf2 _ le_rfl; have a2 := hf1 _ (le_of_lt hgt); have a3 := hmin1 _ hgt; change prefDiff _ _ (firstNeg p₂ h2) = _ at a1; change _ = -prefDiff _ _ (firstNeg p₂ h2) at a2; omega
+        · have a1 := hf1 _ le_rfl; have a2 := hf2 _ (le_of_lt hlt); have a3 := hmin2 (firstNeg p₁ h1) hlt; have hv1' : prefDiff p₁.1 p₁.2 (firstNeg p₁ h1) = -1 := hv1; omega
+        · have a1 := hf2 _ le_rfl; have a2 := hf1 _ (le_of_lt hgt); have a3 := hmin1 (firstNeg p₂ h2) hgt; have hv2' : prefDiff p₂.1 p₂.2 (firstNeg p₂ h2) = -1 := hv2; omega
       dsimp only at heq; rw [hm_eq] at heq
       calc p₁ = swapPrefix (firstNeg p₂ h2) (swapPrefix (firstNeg p₂ h2) p₁) :=
             (swapPrefix_invol _ _).symm
@@ -1362,11 +1362,11 @@ private lemma mpPoly_succ (n : ℕ) (γ : ℝ) :
       have h2 : insert z0 (shiftFin p₁.2) = insert z0 (shiftFin p₂.2) := congrArg Prod.snd h
       have hs1 : shiftFin p₁.1 = shiftFin p₂.1 := by
         ext i; by_cases hi : i = z0
-        · subst hi; simp [zero_not_mem_shiftFin]
+        · subst hi; exact ⟨fun h => False.elim (zero_not_mem_shiftFin _ h), fun h => False.elim (zero_not_mem_shiftFin _ h)⟩
         · have hm := Finset.ext_iff.mp h1 i; simp only [Finset.mem_insert, hi, false_or] at hm; exact hm
       have hs2 : shiftFin p₁.2 = shiftFin p₂.2 := by
         ext i; by_cases hi : i = z0
-        · subst hi; simp [zero_not_mem_shiftFin]
+        · subst hi; exact ⟨fun h => False.elim (zero_not_mem_shiftFin _ h), fun h => False.elim (zero_not_mem_shiftFin _ h)⟩
         · have hm := Finset.ext_iff.mp h2 i; simp only [Finset.mem_insert, hi, false_or] at hm; exact hm
       exact Prod.ext
         (Finset.image_injective (Fin.succ_injective n) hs1)
@@ -1390,7 +1390,7 @@ private lemma mpPoly_succ (n : ℕ) (γ : ℝ) :
         have h2 := congrArg Finset.card hB
         rw [Finset.card_insert_of_notMem (zero_not_mem_shiftFin A), card_shiftFin] at h1
         rw [Finset.card_insert_of_notMem (zero_not_mem_shiftFin B), card_shiftFin] at h2
-        have hcd : q.1.card = q.2.card := hcard; omega
+        change A.card = B.card; have hcd : q.1.card = q.2.card := hcard; omega
       · intro m hm
         rw [← prefDiff_insert_zero_shiftFin A B m, hA, hB]; exact hnn (m + 1) (by omega)
     · intro p _
@@ -1736,7 +1736,7 @@ private lemma mpPoly_succ (n : ℕ) (γ : ℝ) :
               show r + 1 - 1 = r by (try dsimp only); omega, show r + 1 - (a.val + 2) = 0 by (try dsimp only); omega, prefDiff_zero]
           ring
         refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_⟩
-        · have := hp a.val le_rfl; rw [prefDiff_self, hprev.1] at this; dsimp only at this; omega
+        · have := hp a.val le_rfl; rw [prefDiff_self, hprev.1] at this; omega
         · intro r hr; rw [hp r hr]; have := hm₀_min (r + 1) (by (try dsimp only); omega) (by (try dsimp only); omega); omega
       have hmem2 : (A₂, B₂) ∈ allGood (n - 1 - a.val) := by
         have h1c := (Finset.mem_filter.mp hmem1).2.1
@@ -1751,7 +1751,7 @@ private lemma mpPoly_succ (n : ℕ) (γ : ℝ) :
           rw [h1f]; ring
         refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_⟩
         · have := hp (n - 1 - a.val) le_rfl
-          rw [prefDiff_self, show n - 1 - a.val + (a.val + 2) = n + 1 by dsimp only [a]; omega, hend] at this; dsimp only at this; omega
+          rw [prefDiff_self, show n - 1 - a.val + (a.val + 2) = n + 1 by dsimp only [a]; omega, hend] at this; omega
         · intro r hr; rw [hp r hr]; exact hnn (r + (a.val + 2)) (by (try dsimp only); omega)
       refine ⟨⟨a, ((A₁, B₁), (A₂, B₂))⟩,
         Finset.mem_sigma.mpr ⟨Finset.mem_univ _, Finset.mem_product.mpr ⟨hmem1, hmem2⟩⟩,
@@ -1771,7 +1771,7 @@ theorem mpMoment_recurrence (γ : ℝ) (k : ℕ) :
       γ * (∑ j : Fin (k + 1), mpMoment γ j.val * mpMoment γ (k - j.val)) - (γ - 1) * mpMoment γ k := by
   cases k with
   | zero =>
-    simp [mpMoment, mpPoly_zero]; ring
+    simp [mpMoment, mpPoly_zero]
   | succ k =>
     cases k with
     | zero =>
@@ -1853,7 +1853,7 @@ theorem marchenko_pastur_narayana_and_m36_bridge :
             ih (k - j.val) (Nat.lt_succ_of_le (Nat.sub_le k j.val))]
   · intro γ k hγ hk
     obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-    simp only [Nat.add_sub_cancel, mpMoment, mpPoly, Finset.mul_sum]
+    simp only [mpMoment, mpPoly, Finset.mul_sum]
     rw [← Finset.sum_range_reflect]
     refine Finset.sum_congr rfl fun s hs => ?_
     have hle : s ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hs)
@@ -1861,7 +1861,7 @@ theorem marchenko_pastur_narayana_and_m36_bridge :
     rw [hsub, narayana_symm n s hle]
     have hpow : γ ^ n * (γ⁻¹) ^ (n - s) = γ ^ s := by
       calc γ ^ n * (γ⁻¹) ^ (n - s) = γ ^ s * (γ ^ (n - s) * (γ⁻¹) ^ (n - s)) := by
-              conv_lhs => rw [show n = s + (n - s) by omega, pow_add]; rw [mul_assoc]
+              conv_lhs => rw [show n = s + (n - s) by omega, pow_add]; rw [mul_assoc, Nat.add_sub_cancel_left]
         _ = γ ^ s * (γ * γ⁻¹) ^ (n - s) := by rw [← mul_pow]
         _ = γ ^ s := by rw [mul_inv_cancel₀ hγ, one_pow, mul_one]
     calc γ ^ n * ((narayana n s : ℝ) * (γ⁻¹) ^ (n - s))
@@ -1925,7 +1925,8 @@ theorem marchenko_pastur_narayana_and_m36_bridge :
     have hinv : 1 / s + mpR γ s = z := by
       unfold mpR
       have h1gs : 1 - γ * s ≠ 0 := (sub_pos.mpr hgs_lt1).ne'
-      field_simp [hs_pos.ne', h1gs]
+      have h1sg : 1 - s * γ ≠ 0 := by linarith
+      field_simp [hs_pos.ne', h1gs, h1sg]
       nlinarith [hquad_s]
     exact ⟨hquad_s, hs_pos, hgs_lt1, hinv⟩
   · intro γ w hγ hw hw_lt
@@ -1944,10 +1945,12 @@ theorem marchenko_pastur_narayana_and_m36_bridge :
       have hsub : z - M36.mpEdgePlus γ =
           (1 - (1 + Real.sqrt γ) * (Real.sqrt γ * w)) ^ 2 / (w * (1 - γ * w)) := by
         unfold z mpR M36.mpEdgePlus
-        field_simp [hw.ne', h1γw_pos.ne']
+        have h1wγ : 1 - w * γ ≠ 0 := by linarith
+        field_simp [hw.ne', h1γw_pos.ne', h1wγ]
+        have hsq3 : Real.sqrt γ ^ 3 = γ * Real.sqrt γ := by nlinarith [hsq]
         have hsq4 : Real.sqrt γ ^ 4 = γ ^ 2 := by nlinarith [hsq]
         have hep : (1 + Real.sqrt γ) ^ 2 = 1 + 2 * Real.sqrt γ + γ := by nlinarith [hsq]
-        rw [hep]; ring_nf; rw [hsq]; ring
+        rw [hep]; ring_nf; rw [hsq4, hsq3, hsq]; ring
       have hnum : 0 < 1 - (1 + Real.sqrt γ) * (Real.sqrt γ * w) := by
         have : w * (Real.sqrt γ * (1 + Real.sqrt γ)) < 1 := by
           rwa [lt_div_iff₀ (by positivity)] at hw_lt
@@ -1961,18 +1964,19 @@ theorem marchenko_pastur_narayana_and_m36_bridge :
         (z + γ - 1 - 2 * γ * z * w) ^ 2 := by
       have hd := M36.mp_disc_eq (γ := γ) (lam := z) hγ
       have hfac : (z + γ - 1) ^ 2 - 4 * γ * z =
-          (z + γ - 1 - 2 * γ * z * w) ^ 2 + 4 * γ * z * (γ * z * w ^ 2 - (z + γ - 1) * w + 1) := by
+          (z + γ - 1 - 2 * γ * z * w) ^ 2 - 4 * γ * z * (γ * z * w ^ 2 - (z + γ - 1) * w + 1) := by
         ring
       rw [hd.2, hfac, hquad_w]; ring
     have hsign_pos : 0 < z + γ - 1 - 2 * γ * z * w := by
       have heq2 : z + γ - 1 - 2 * γ * z * w = ((1 - γ * w) ^ 2 - γ * w ^ 2) / (w * (1 - γ * w)) := by
-        unfold z mpR; field_simp [hw.ne', h1γw_pos.ne']; ring
+        have h1wγ : 1 - w * γ ≠ 0 := by linarith
+        unfold z mpR; field_simp [hw.ne', h1γw_pos.ne', h1wγ]; ring
       have hsq_pos : 0 < (1 - γ * w) ^ 2 - γ * w ^ 2 := by
         have hfac : (1 - γ * w) ^ 2 - γ * w ^ 2 =
             (1 - (Real.sqrt γ + γ) * w) * (1 + (Real.sqrt γ - γ) * w) := by
-          ring_nf; rw [← hsq]; ring
+          linear_combination w ^ 2 * hsq
         have hsr : Real.sqrt γ + γ = Real.sqrt γ * (1 + Real.sqrt γ) := by
-          ring_nf; rw [hsq]; ring
+          linear_combination -hsq
         have hf1 : 0 < 1 - (Real.sqrt γ + γ) * w := by
           have hw1 : w * (Real.sqrt γ * (1 + Real.sqrt γ)) < 1 := by
             rwa [lt_div_iff₀ (by positivity)] at hw_lt
