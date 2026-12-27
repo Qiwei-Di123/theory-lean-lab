@@ -20,14 +20,133 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `746cdcc`, committed `2026-12-27 09:48:15 +0000`)
-- **Generated**: `2026-12-27 09:52 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 186 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `186` Lean files (`116,694` lines), **`1240`** public `theorem` declarations, **`407`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=39 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `aad6e4b`, committed `2026-12-27 10:18:04 +0000`)
+- **Generated**: `2026-12-27 10:22 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 187 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `187` Lean files (`118,204` lines), **`1245`** public `theorem` declarations, **`414`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=39 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M39` — M39 (`M-9` | Level-2 Frontier: Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws): — Best-of-`N` vs. Verifier Tree Search Scaling, CoT Error vs. Self-Correction 
+*File*: `TheoryLab/NNSubRiemannian/M39TestTimeScalingAndDiffusionKL.lean` (1510 lines | 5 theorems, 7 lemmas, 12 defs)
+
+**Definitions**: `bonSuccess`, `prmSuccess`, `prmStepPass`, `verifierPrecision`, `noisyPrmSuccess`, `cotAcc`, `bonNoisyAcc`, `bonHackAcc`, `klTerm`, `klDiv`, `markovStep`, `gaussKL`
+
+```lean
+theorem bestOfN_vs_prm_tree_search_scaling
+    (p η δ ε : ℝ) (H : ℕ)
+    (hp0 : 0 < p) (hp1 : p < 1) (hH : 1 ≤ H) (hη0 : 0 < η) (hη1 : η < 1)
+    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hε0 : 0 ≤ ε) (hε1 : ε < 1) :
+    (∀ N : ℕ, 1 - η ≤ bonSuccess p H N → (1 - η) * (p ^ H)⁻¹ ≤ (N : ℝ)) ∧
+    (∀ N : ℕ, 1 - η ≤ bonSuccess p H N →
+      (1 - p ^ H) * (p ^ H)⁻¹ * Real.log (η⁻¹) ≤ (N : ℝ)) ∧
+    (∀ N : ℕ, (p ^ H)⁻¹ * Real.log (η⁻¹) ≤ (N : ℝ) → 1 - η ≤ bonSuccess p H N) ∧
+    (∀ B : ℕ, p⁻¹ * Real.log ((H : ℝ) / η) ≤ (B : ℝ) → 1 - η ≤ prmSuccess p H B) ∧
+    (∀ B : ℕ, bonSuccess p H B ≤ prmSuccess p H B) ∧
+    (∀ B : ℕ, 2 ≤ H → 2 ≤ B → bonSuccess p H B < prmSuccess p H B) ∧
+    (0 < prmStepPass p δ ε ∧ prmStepPass p δ ε < 1) ∧
+    (0 < verifierPrecision p δ ε ∧ verifierPrecision p δ ε ≤ 1) ∧
+    (0 < ε → verifierPrecision p δ ε < 1) ∧
+    (∀ B : ℕ, noisyPrmSuccess p δ ε H B < (verifierPrecision p δ ε) ^ H) ∧
+    Tendsto (fun B : ℕ => noisyPrmSuccess p δ ε H B) atTop (nhds ((verifierPrecision p δ ε) ^ H)) ∧
+    ((verifierPrecision p δ ε) ^ H ≤ 1 - η → ∀ B : ℕ, noisyPrmSuccess p δ ε H B < 1 - η) ∧
+    (1 - η < (verifierPrecision p δ ε) ^ H →
+      ∀ B : ℕ, (prmStepPass p δ ε)⁻¹ * Real.log ((H : ℝ) / (1 - (1 - η) / (verifierPrecision p δ ε) ^ H)) ≤ (B : ℝ) →
+        1 - η ≤ noisyPrmSuccess p δ ε H B)
+
+theorem cot_error_vs_self_correction_phase_transition
+    (α β p₀ : ℝ) (hα0 : 0 < α) (hα1 : α < 1) (hβ0 : 0 < β) (hβ1 : β < 1) :
+    let pStar := β / (α + β)
+    (∀ t : ℕ, cotAcc α β p₀ t = pStar + (1 - α - β) ^ t * (p₀ - pStar)) ∧
+    |1 - α - β| < 1 ∧
+    Tendsto (cotAcc α β p₀) atTop (nhds pStar) ∧
+    (α + β ≤ 1 → ∀ t : ℕ, |cotAcc α β p₀ (t + 1) - pStar| ≤ |cotAcc α β p₀ t - pStar| ∧
+      0 ≤ (cotAcc α β p₀ t - pStar) * (cotAcc α β p₀ (t + 1) - pStar)) ∧
+    (1 < α + β → ∀ t : ℕ,
+      (cotAcc α β p₀ t - pStar) * (cotAcc α β p₀ (t + 1) - pStar) =
+        (1 - α - β) * (cotAcc α β p₀ t - pStar) ^ 2 ∧
+      (cotAcc α β p₀ t ≠ pStar → (cotAcc α β p₀ t - pStar) * (cotAcc α β p₀ (t + 1) - pStar) < 0)) ∧
+    ((1 / 2 < pStar ↔ α < β) ∧ (pStar = 1 / 2 ↔ α = β) ∧ (pStar < 1 / 2 ↔ β < α)) ∧
+    (α < β → ∀ᶠ t in atTop, 1 / 2 < cotAcc α β p₀ t) ∧
+    (β < α → ∀ᶠ t in atTop, cotAcc α β p₀ t < 1 / 2) ∧
+    (∀ t : ℕ, cotAcc α 0 p₀ t = (1 - α) ^ t * p₀) ∧
+    Tendsto (cotAcc α 0 p₀) atTop (nhds 0) ∧
+    (0 ≤ p₀ → p₀ ≤ 1 → ∀ t : ℕ, cotAcc α 0 p₀ t ≤ cotAcc α β p₀ t) ∧
+    (0 ≤ p₀ → p₀ < 1 → ∀ t : ℕ, 1 ≤ t → cotAcc α 0 p₀ t < cotAcc α β p₀ t) ∧
+    (0 ≤ p₀ → p₀ ≤ 1 → ∀ t : ℕ, 2 ≤ t → cotAcc α 0 p₀ t < cotAcc α β p₀ t)
+
+theorem imperfect_verifier_best_of_n_goodhart_ceiling
+    (q δ ε : ℝ)
+    (hq0 : 0 < q) (hq1 : q < 1) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hε0 : 0 < ε) (hε1 : ε < 1) :
+    let sPass := q * (1 - δ) + (1 - q) * ε
+    let sFail := 1 - sPass
+    let precPass := verifierPrecision q δ ε
+    let precFail := q * δ / sFail
+    (∀ N : ℕ, 1 ≤ N →
+      (q * (1 - δ) * (∑ k ∈ Finset.range N, sFail ^ k)) / (1 - sFail ^ N) = precPass) ∧
+    precPass < 1 ∧
+    (bonNoisyAcc q δ ε 1 = q) ∧
+    (∀ N : ℕ, bonNoisyAcc q δ ε N = precPass - sFail ^ N * (precPass - precFail)) ∧
+    Tendsto (bonNoisyAcc q δ ε) atTop (nhds precPass) ∧
+    (precPass - q = q * (1 - q) * (1 - δ - ε) / sPass) ∧
+    (precPass - precFail = q * (1 - q) * (1 - δ - ε) / (sPass * sFail)) ∧
+    (ε < 1 - δ → StrictMono (bonNoisyAcc q δ ε) ∧ ∀ N : ℕ, 1 ≤ N → q ≤ bonNoisyAcc q δ ε N) ∧
+    (1 - δ = ε → ∀ N : ℕ, bonNoisyAcc q δ ε N = q) ∧
+    (1 - δ < ε → StrictAnti (bonNoisyAcc q δ ε) ∧ precPass < q ∧
+      ∀ N : ℕ, 2 ≤ N → bonNoisyAcc q δ ε N < q) ∧
+    (q + ε < 1 →
+      (q < bonHackAcc q ε 2 ↔ q + 2 * ε < 1) ∧
+      (∀ N : ℕ, bonHackAcc q ε N < bonHackAcc q ε (N + 1) ↔
+        ((1 - ε) / (1 - q - ε)) ^ N < (q + ε) / ε) ∧
+      (∀ N : ℕ, bonHackAcc q ε (N + 1) < bonHackAcc q ε N ↔
+        (q + ε) / ε < ((1 - ε) / (1 - q - ε)) ^ N) ∧
+      Tendsto (bonHackAcc q ε) atTop (nhds 0) ∧
+      (∀ᶠ N in atTop, bonHackAcc q ε N < q) ∧
+      Tendsto (bonHackAcc q 0) atTop (nhds 1))
+
+theorem discrete_markov_diffusion_kl_contraction {α : Type*} [Fintype α]
+    (K : α → α → ℝ) (ν : α → ℝ) (a : ℝ)
+    (hα0 : 0 < a) (hα1 : a < 1)
+    (hνnn : ∀ y, 0 ≤ ν y) (hνsum : ∑ y, ν y = 1)
+    (hKrow : ∀ x, ∑ y, K x y = 1)
+    (hdoeblin : ∀ x y, a * ν y ≤ K x y) :
+    (∀ p q : α → ℝ, (∀ x, 0 < p x) → (∀ x, 0 < q x) → ∑ x, p x = 1 → ∑ x, q x = 1 →
+      klDiv (markovStep K p) (markovStep K q) ≤ (1 - a) * klDiv p q) ∧
+    (∀ p q : α → ℝ, (∀ x, 0 < p x) → (∀ x, 0 < q x) → ∑ x, p x = 1 → ∑ x, q x = 1 →
+      (∀ T : ℕ, klDiv ((markovStep K)^[T] p) ((markovStep K)^[T] q) ≤ (1 - a) ^ T * klDiv p q) ∧
+      Tendsto (fun T : ℕ => klDiv ((markovStep K)^[T] p) ((markovStep K)^[T] q)) atTop (nhds 0)) ∧
+    (∀ β μ v : ℝ, 0 < β → β < 1 → 0 < v →
+      gaussKL (Real.sqrt (1 - β) * μ) ((1 - β) * v + β) ≤ (1 - β) * gaussKL μ v) ∧
+    (∀ β μ₀ v₀ : ℝ, 0 < β → β < 1 → 0 < v₀ →
+      let step : ℝ × ℝ → ℝ × ℝ := fun s => (Real.sqrt (1 - β) * s.1, (1 - β) * s.2 + β)
+      (∀ T : ℕ, gaussKL (step^[T] (μ₀, v₀)).1 (step^[T] (μ₀, v₀)).2 ≤
+        (1 - β) ^ T * gaussKL μ₀ v₀) ∧
+      Tendsto (fun T : ℕ => gaussKL (step^[T] (μ₀, v₀)).1 (step^[T] (μ₀, v₀)).2) atTop (nhds 0))
+
+theorem test_time_scaling_m39_witness :
+    (∀ N : ℕ, 3 / 4 ≤ bonSuccess (1 / 2) 6 N → 48 ≤ N ∧ 288 ≤ N * 6) ∧
+    (3 / 4 < prmSuccess (1 / 2) 6 7 ∧ 7 * 6 = 42) ∧
+    (bonSuccess (1 / 2) 2 2 = 7 / 16 ∧ prmSuccess (1 / 2) 2 2 = 9 / 16) ∧
+    (Tendsto (cotAcc (1 / 10) (1 / 5) 0) atTop (nhds (2 / 3)) ∧
+      cotAcc (1 / 10) (1 / 5) 0 1 = 1 / 5 ∧
+      cotAcc (1 / 10) 0 1 10 = (9 / 10) ^ 10 ∧
+      cotAcc (1 / 10) 0 1 10 < 2 / 3) ∧
+    (verifierPrecision (1 / 2) (1 / 10) (1 / 5) = 9 / 11 ∧
+      verifierPrecision (1 / 2) (3 / 5) (3 / 5) = 2 / 5 ∧
+      bonNoisyAcc (1 / 2) (3 / 5) (3 / 5) 2 < 1 / 2) ∧
+    (bonHackAcc (1 / 2) (1 / 10) 1 = 1 / 2 ∧
+      bonHackAcc (1 / 2) (1 / 10) 2 = 65 / 100 ∧
+      bonHackAcc (1 / 2) (1 / 10) 10 < 1 / 2 ∧
+      Tendsto (bonHackAcc (1 / 2) (1 / 10)) atTop (nhds 0)) ∧
+    (let K : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 3 / 4 else 1 / 4
+     ∀ p q : Fin 2 → ℝ, (∀ x, 0 < p x) → (∀ x, 0 < q x) → ∑ x, p x = 1 → ∑ x, q x = 1 →
+       ∀ T : ℕ, klDiv ((markovStep K)^[T] p) ((markovStep K)^[T] q) ≤ (1 / 2) ^ T * klDiv p q) ∧
+    (∀ μ v : ℝ, 0 < v →
+      gaussKL (Real.sqrt (3 / 4) * μ) ((3 / 4) * v + 1 / 4) ≤ (3 / 4) * gaussKL μ v)
+
+```
 
 ### `D38` — D38 (`D-6` | Level-2 Frontier: True Multi-Step Nonlinear Feature Learning & Circuit Formation): — 2-Layer Quadratic XOR Phase-Transition ODE, `k`-Sparse Parity Orthonormality, — 4-
 *File*: `TheoryLab/NNSubRiemannian/D38NonlinearCircuitsXORParityAndFourier.lean` (829 lines | 5 theorems, 0 lemmas, 14 defs)
@@ -585,74 +704,5 @@ theorem minmax_five_way_d37_witness :
      totalEnergy (egStep MP (1 / 4) (![1, -1], ![0, 0])) = (13 / 16 : ℝ) * 2 ∧
      totalEnergy (egStep MP (1 / 2) (![1, -1], ![0, 0])) = 2 ∧
      totalEnergy (egStep MP 1 (![1, -1], ![0, 0])) = 13 * 2)
-
-```
-
-### `O38` — O38 (`O-7` | Level-2 Frontier): Fisher-Rao Natural Gradient Invariance, Gauss-Newton vs. Hessian PSD Gap & K-FAC
-*File*: `TheoryLab/NNSubRiemannian/O38NaturalGradGaussNewtonAndKFAC.lean` (272 lines | 4 theorems, 0 lemmas, 3 defs)
-
-**Definitions**: `pullbackMetric`, `gaussNewton`, `resCurvature`
-
-```lean
-theorem fisher_natural_gradient_reparam_invariance
-    {n : ℕ} (J Jinv Gθ GθInv : Matrix (Fin n) (Fin n) ℝ)
-    (hJL : Jinv * J = 1) (hJR : J * Jinv = 1)
-    (hGL : GθInv * Gθ = 1) (hGR : Gθ * GθInv = 1)
-    (hGsym : Gθᵀ = Gθ)
-    (hGpos : ∀ v : Fin n → ℝ, v ≠ 0 → 0 < dotProduct v (Gθ *ᵥ v)) :
-    let Gη := pullbackMetric J Gθ
-    let GηInv := Jinv * GθInv * Jinvᵀ
-    Gηᵀ = Gη ∧
-    (∀ v : Fin n → ℝ, v ≠ 0 → 0 < dotProduct v (Gη *ᵥ v)) ∧
-    GηInv * Gη = 1 ∧
-    Gη * GηInv = 1 ∧
-    (∀ gθ : Fin n → ℝ,
-      -(GηInv *ᵥ (Jᵀ *ᵥ gθ)) = Jinv *ᵥ (-(GθInv *ᵥ gθ)) ∧
-      J *ᵥ (-(GηInv *ᵥ (Jᵀ *ᵥ gθ))) = -(GθInv *ᵥ gθ)) ∧
-    (∀ (θ θStar : Fin n → ℝ),
-      θ - GθInv *ᵥ (Gθ *ᵥ (θ - θStar)) = θStar)
-
-theorem gauss_newton_vs_full_hessian_psd_gap
-    {k n : ℕ} (J : Matrix (Fin k) (Fin n) ℝ) (Hf : Matrix (Fin k) (Fin k) ℝ)
-    (r : Fin k → ℝ) (Hfk : Fin k → Matrix (Fin n) (Fin n) ℝ) :
-    let GN := gaussNewton J Hf
-    let R := resCurvature r Hfk
-    let H := GN + R
-    (∀ v : Fin n → ℝ,
-      dotProduct v (H *ᵥ v) = dotProduct (J *ᵥ v) (Hf *ᵥ (J *ᵥ v)) +
-        ∑ j : Fin k, r j * dotProduct v (Hfk j *ᵥ v)) ∧
-    ((∀ u : Fin k → ℝ, 0 ≤ dotProduct u (Hf *ᵥ u)) →
-      ∀ v : Fin n → ℝ, 0 ≤ dotProduct v (GN *ᵥ v)) ∧
-    (r = 0 → H = GN) ∧
-    (∀ v : Fin n → ℝ,
-      dotProduct (J *ᵥ v) (Hf *ᵥ (J *ᵥ v)) + ∑ j : Fin k, r j * dotProduct v (Hfk j *ᵥ v) < 0 →
-      dotProduct v (H *ᵥ v) < 0)
-
-theorem kfac_kronecker_inverse
-    {m n : ℕ} (A Ainv : Matrix (Fin m) (Fin m) ℝ) (B Binv : Matrix (Fin n) (Fin n) ℝ)
-    (hAL : Ainv * A = 1) (hAR : A * Ainv = 1)
-    (hBL : Binv * B = 1) (hBR : B * Binv = 1) :
-    (Ainv ⊗ₖ Binv) * (A ⊗ₖ B) = 1 ∧
-    (A ⊗ₖ B) * (Ainv ⊗ₖ Binv) = 1
-
-theorem natural_grad_kfac_o38_witness :
-    let J : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 1 / 2]
-    let Jinv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 2, 2]
-    let Gθ : Matrix (Fin 2) (Fin 2) ℝ := 1
-    let gθ : Fin 2 → ℝ := ![1, 1]
-    (J *ᵥ -((Jinv * Gθ * Jinvᵀ) *ᵥ (Jᵀ *ᵥ gθ)) = ![-1, -1] ∧
-     -(J *ᵥ (Jᵀ *ᵥ gθ)) = ![-4, -(1 / 4)]) ∧
-    (let Jf : Matrix (Fin 1) (Fin 2) ℝ := 0
-     let Hf : Matrix (Fin 1) (Fin 1) ℝ := 1
-     let r : Fin 1 → ℝ := ![-2]
-     let Hfk : Fin 1 → Matrix (Fin 2) (Fin 2) ℝ := fun _ => ![![0, 1], ![1, 0]]
-     let v : Fin 2 → ℝ := ![1, 1]
-     dotProduct v (gaussNewton Jf Hf *ᵥ v) = 0 ∧
-     dotProduct v ((gaussNewton Jf Hf + resCurvature r Hfk) *ᵥ v) = -4) ∧
-    (let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![10, 1]
-     let Ainv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 10, 1]
-     let B : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 10]
-     let Binv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 1 / 10]
-     (Ainv ⊗ₖ Binv) * (A ⊗ₖ B) = 1 ∧ (A ⊗ₖ B) * (Ainv ⊗ₖ Binv) = 1)
 
 ```

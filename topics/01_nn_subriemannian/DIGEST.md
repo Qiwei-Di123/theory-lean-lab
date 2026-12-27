@@ -5567,3 +5567,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 ---
 
 
+
+## 2026-12-27 · M39 验真卡片：【Level-2 新前沿 `M-9` 首战 · 测试时扩展、推理搜索与扩散 KL 收缩 · **第 187 个 Lean 文件！**】Best-of-`N` vs PRM 树搜索分离、CoT 自我纠错相变、验证器 Goodhart 崩塌与 Doeblin / DDPM KL 收缩
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条主定理 + 7 条引理，0 `sorry`、0 错误、0 自定义公理**；仅 1 条无害 unused-var 提示 `hη1`；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52093782816` / `commit aad6e4b`，`3316/3316` jobs [M39 单文件 `11s`]，`check_integrity.py` **187** 文件通过，全部 `1660` 条声明核验干净，`#print axioms` 全部 **12/12** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M39TestTimeScalingAndDiffusionKL.lean`
+
+### 一句话白话
+**打响 Level-2 测试时扩展、推理搜索与生成质量前沿（`M-9`）第一枪——一口气证明了现代推理模型与扩散模型背后的 4 个定量相变定律：**
+1. **Flat Best-of-`N` vs 逐步验证器/PRM 搜索的指数-多项式算力分离（`bestOfN_vs_prm_tree_search_scaling`）**：每步成功率 `p`、长度 `H` 时，扁平 Best-of-`N` 达到 `1 - η` 必须满足指数下界 **`N ≥ (1 - η) p^{-H}`**（含对数因子下界 `(1 - p^H) p^{-H} log(1/η)`），而逐步 Oracle PRM 只需准线性分支 **`B ≥ p^{-1} log(H/η)`**（总步数 `O((H/p) log(H/η))`）；在任意等算力预算 `B = N` 下逐样本点组合证明 **`P_PRM ≥ P_BoN`**（`H, B ≥ 2` 严格大于！）；带误报 `ε > 0` 的噪声 PRM 存在严格上限 `qStep^H < 1`，低于目标即无论多大分枝都不可达。
+2. **多步思维链（CoT）错误累积 vs 自我纠错相变（`cot_error_vs_self_correction_phase_transition`）**：二元推理马尔可夫链（出错率 `α`，自纠率 `β`）精确闭式解 **`p_t = β/(α+β) + (1 - α - β)^t (p₀ - β/(α+β))`**，全局收敛至 `β/(α+β)`，精确区分单调（`α + β ≤ 1`）与交错震荡（`α + β > 1`）区，长期超过随机猜测 `1/2` 的充要条件是 **`β > α`**；对比不可纠错（`β = 0`）按 `(1 - α)^t → 0` 指数崩溃。
+3. **不完美验证器的 Best-of-`N` Goodhart 上限与先升后崩曲线（`imperfect_verifier_best_of_n_goodhart_ceiling`）**：二元噪声验证器下 `(1 - sFail^N)` 精确消去，条件精度恒锁在 **`q(1-δ)/(q(1-δ)+(1-q)ε) < 1`**；无条件回退曲线从 `N = 1` 的 `q` 出发，**`1 - δ > ε` 时严格上升，`1 - δ < ε` 时严格劣于随机采样！** 额外证明经典三类代理奖励 Goodhart 曲线 **`(1 - ε)^N - (1 - q - ε)^N`**：小 `N` 可冲高（`q + 2ε < 1`），过峰值后严格回落到随机基线以下并最终归零 `→ 0`！
+4. **离散时间马尔可夫 Doeblin 与 DDPM 扩散 KL 收缩（`discrete_markov_diffusion_kl_contraction`）**：完整证明允许边界零点的有限态 Gibbs 不等式、KL 联合凸性、任意随机核单调不增、Doeblin 条件下的 **`T` 步指数收缩 `(1 - a)^T KL(p ‖ q) → 0`**，以及 1D 高斯保方差 DDPM 前向加噪精确收缩 **`≤ (1 - β)^T gaussKL(μ₀, v₀) → 0`**。
+
+### 成立前提（与被 Lean 精准锁死的边界）
+- **Lean 抓到的精确边界条件**：在 CoT `β > 0` 与 `β = 0` 对比中，必须要求 `p₀ ∈ [0, 1]`，且当 `p₀ = 1, t = 1` 时两者恰好相等（均为 `1 - α`），严格优于需要 `p₀ < 1`（`t ≥ 1`）或 `t ≥ 2`（含 `p₀ = 1`）。
+- **诚实范围边界（故评 `MINOR_DIFF`）**：PRM 刻画的是每步独立 Best-of-`B` 筛选（`beam = 1`、错误吸收），未覆盖多束回溯树 / MCTS；DDPM 为 1D 高斯保方差前向核，未覆盖 `d` 维非高斯反向去噪得分误差的 KL/W₂ 离散化界。
+
+### 极简具体例子（`test_time_scaling_m39_witness`）
+- **`p = 1/2, H = 6, η = 1/4`**：Flat BoN 至少需 **`N ≥ 48`**（步预算 **`≥ 288`**），而 Oracle PRM `B = 7` 步预算仅 **`42`**（成功率 **`> 3/4`**，省近 **7 倍**！）；等预算 `H = 2, B = 2` 时 PRM **`9/16` >** BoN **`7/16`**。
+- **CoT（`α = 1/10, β = 1/5`）**：稳定准确率 **`2/3 > 1/2`**，对比无纠错 `(9/10)^10 < 2/3`。
+- **验证器 Goodhart**：二元 `q = 1/2` 时正常验证器饱和在 **`9/11`**，反转验证器跌到 **`2/5 < 1/2`**；三类代理奖励（`q = 1/2, ε = 1/10`）从 `N = 1` 的 **`1/2`** 升至 `N = 2` 的 **`65/100`**，再在 `N = 10` 崩塌至 **`< 1/2`** 并趋向 `0`。
+- **扩散收缩**：二态核 `α = 1/2` 按 **`(1/2)^T`** 收缩；DDPM `β = 1/4` 按 **`(3/4)^T`** 收缩。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M39TestTimeScalingAndDiffusionKL.lean` **5 条公开主定理 + 7 条辅助引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `bestOfN_vs_prm_tree_search_scaling`、`cot_error_vs_self_correction_phase_transition`、`imperfect_verifier_best_of_n_goodhart_ceiling`、`discrete_markov_diffusion_kl_contraction`、`test_time_scaling_m39_witness`。
+- **Kernel 公理核查**：CI 全库 `1660` 条声明及 `M39` 全部 **12/12** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（全面加强原猜想并诚实标注 `beam = 1` PRM 与 1D 前向 DDPM 范围；**第 187 个 Lean 文件、首个 `M-9` Level-2 前沿模块！**）。
+---

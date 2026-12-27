@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `746cdcc`, committed `2026-12-27 09:48:15 +0000`)
-- **Generated**: `2026-12-27 09:52 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 186 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `186` Lean files (`116,694` lines), **`1240`** public `theorem` declarations, **`407`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=39 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `aad6e4b`, committed `2026-12-27 10:18:04 +0000`)
+- **Generated**: `2026-12-27 10:22 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 187 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `187` Lean files (`118,204` lines), **`1245`** public `theorem` declarations, **`414`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=39 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -157,7 +157,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`M-6`** | `M` | Random Matrix Theory (RMT) & Free Probability Macro-Laws | 🟡 PROTOTYPE | `M36` — exact finite-D additive/multiplicative rank-1 secular equations, orthogonal invariance, strict Cauchy interlacing, sharp emergence threshold `θ_c`, AND analytic MP Stieltjes/BBP phase transition (`θ_c = √γ`, `λ_out = (1+θ)(1+γ/θ)`, overlap `(1-γ/θ²)/(1+γ/θ)`). Gap: asymptotic convergence `n⁻¹ X Xᵀ → μ_MP`, multi-spike / non-Hermitian bulk, & heavy-tailed spectral exponents. |
 | **`M-7`** | `M` | Information Theory, Bottleneck, Compression & Rate-Distortion | 🟡 PROTOTYPE | `M37` — exact Gaussian reverse water-filling optimality/uniqueness/pruning cutoff, finite-alphabet Shannon Data-Processing chain rule (`I(X;Y)-I(X;Z)=I(X;Y|Z)≥0` with sufficiency iff), & Gaussian Information Bottleneck 2nd-order phase transition (`β_c = 1/ρ²`). Gap: non-Gaussian Blahut-Arimoto convergence, MDL/Kolmogorov complexity bounds, & discrete multi-layer neural quantization rate-distortion limits. |
 | **`M-8`** | `M` | Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges | 🟡 PROTOTYPE | `M38` — exact Gibbs inequality (allowing boundary zeros), Fenchel-Rockafellar duality gap `F_τ(μ)-D(λ) = ½‖r-λ‖² + τ KL(μ‖G_λ)`, Boltzmann-Gibbs global optimality & strict uniqueness, Fisher-Rao birth-death dissipation `-Var_μ(g) ≤ 0` with zero spurious local minima, exact finite-particle `O(1/m)` product variance, coordinatewise Kantorovich/W₁ sensitivity, & `1/m` vs `1/√m` velocity scaling. Gap: infinite-D measure-space Wasserstein-2 PDE existence, Brouwer fixed-point existence, & multi-step nonlinear particle propagation of chaos. |
-| **`M-9`** | `M` | Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws | ⬜ OPEN | Verifier/tree search vs. Best-of-`N` compute-optimal scaling, diffusion discretization & score-error KL/Wasserstein bounds, multi-step CoT error accumulation vs. self-correction. |
+| **`M-9`** | `M` | Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws | 🟡 PROTOTYPE | `M39` — exact Best-of-`N` exponential lower bound `N ≥ (1 - η) p^{-H}` & log-factor bound vs oracle PRM quasi-linear `B H = O((H/p) log(H/η))`, exact equal-budget pointwise dominance (`prmSuccess ≥ bonSuccess`, strict for `H, B ≥ 2`), noisy PRM horizon ceiling `qStep^H` & attainment transition, CoT 2-state error vs self-correction exact closed form / oscillation / `β > α` majority phase transition, binary noisy-verifier Best-of-`N` precision cancellation & monotonicity trichotomy + 3-type Goodhart rise-then-collapse `(1-ε)^N - (1-q-ε)^N → 0`, general finite-state Doeblin Markov KL contraction `(1 - a)^T → 0`, and 1D Gaussian VP DDPM forward KL contraction `(1 - β)^T → 0`. Gap: multi-beam backtracking trees, value-guided MCTS, and `d`-D non-Gaussian reverse diffusion score-error KL/W₂ discretization bounds. |
 
 
 ---
@@ -320,7 +320,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D37`** (8 thms): D37 (`D-9` | Level-2 Frontier: Multi-Agent, Self-Play & Game-Theoretic Training Dynamics): — Bilinear Min-Max …
 - **`D38`** (5 thms): D38 (`D-6` | Level-2 Frontier: True Multi-Step Nonlinear Feature Learning & Circuit Formation): — 2-Layer Quad…
 
-### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (38 modules)
+### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (39 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -359,10 +359,128 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`M36`** (6 thms): M36 (`M-6` | Level-2 Frontier: Random Matrix Theory & Spiked Spectral Phase Transition): — Rank-1 Spiked Pertu…
 - **`M37`** (4 thms): M37 (`M-7` | Level-2 Frontier: Information Theory, Bottleneck & Rate-Distortion): — Gaussian Rate-Distortion R…
 - **`M38`** (5 thms): M38 (`M-8` | Level-2 Frontier: Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges): — Entropic …
+- **`M39`** (5 thms): M39 (`M-9` | Level-2 Frontier: Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws): — Best-o…
 
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `M39` — M39 (`M-9` | Level-2 Frontier: Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws): — Best-of-`N` vs. Verifier Tree Search Scaling, CoT Error vs. Self-Correction 
+*File*: `TheoryLab/NNSubRiemannian/M39TestTimeScalingAndDiffusionKL.lean` (1510 lines | 5 theorems, 7 lemmas, 12 defs)
+
+```lean
+theorem bestOfN_vs_prm_tree_search_scaling
+    (p η δ ε : ℝ) (H : ℕ)
+    (hp0 : 0 < p) (hp1 : p < 1) (hH : 1 ≤ H) (hη0 : 0 < η) (hη1 : η < 1)
+    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hε0 : 0 ≤ ε) (hε1 : ε < 1) :
+    (∀ N : ℕ, 1 - η ≤ bonSuccess p H N → (1 - η) * (p ^ H)⁻¹ ≤ (N : ℝ)) ∧
+    (∀ N : ℕ, 1 - η ≤ bonSuccess p H N →
+      (1 - p ^ H) * (p ^ H)⁻¹ * Real.log (η⁻¹) ≤ (N : ℝ)) ∧
+    (∀ N : ℕ, (p ^ H)⁻¹ * Real.log (η⁻¹) ≤ (N : ℝ) → 1 - η ≤ bonSuccess p H N) ∧
+    (∀ B : ℕ, p⁻¹ * Real.log ((H : ℝ) / η) ≤ (B : ℝ) → 1 - η ≤ prmSuccess p H B) ∧
+    (∀ B : ℕ, bonSuccess p H B ≤ prmSuccess p H B) ∧
+    (∀ B : ℕ, 2 ≤ H → 2 ≤ B → bonSuccess p H B < prmSuccess p H B) ∧
+    (0 < prmStepPass p δ ε ∧ prmStepPass p δ ε < 1) ∧
+    (0 < verifierPrecision p δ ε ∧ verifierPrecision p δ ε ≤ 1) ∧
+    (0 < ε → verifierPrecision p δ ε < 1) ∧
+    (∀ B : ℕ, noisyPrmSuccess p δ ε H B < (verifierPrecision p δ ε) ^ H) ∧
+    Tendsto (fun B : ℕ => noisyPrmSuccess p δ ε H B) atTop (nhds ((verifierPrecision p δ ε) ^ H)) ∧
+    ((verifierPrecision p δ ε) ^ H ≤ 1 - η → ∀ B : ℕ, noisyPrmSuccess p δ ε H B < 1 - η) ∧
+    (1 - η < (verifierPrecision p δ ε) ^ H →
+      ∀ B : ℕ, (prmStepPass p δ ε)⁻¹ * Real.log ((H : ℝ) / (1 - (1 - η) / (verifierPrecision p δ ε) ^ H)) ≤ (B : ℝ) →
+        1 - η ≤ noisyPrmSuccess p δ ε H B)
+
+theorem cot_error_vs_self_correction_phase_transition
+    (α β p₀ : ℝ) (hα0 : 0 < α) (hα1 : α < 1) (hβ0 : 0 < β) (hβ1 : β < 1) :
+    let pStar := β / (α + β)
+    (∀ t : ℕ, cotAcc α β p₀ t = pStar + (1 - α - β) ^ t * (p₀ - pStar)) ∧
+    |1 - α - β| < 1 ∧
+    Tendsto (cotAcc α β p₀) atTop (nhds pStar) ∧
+    (α + β ≤ 1 → ∀ t : ℕ, |cotAcc α β p₀ (t + 1) - pStar| ≤ |cotAcc α β p₀ t - pStar| ∧
+      0 ≤ (cotAcc α β p₀ t - pStar) * (cotAcc α β p₀ (t + 1) - pStar)) ∧
+    (1 < α + β → ∀ t : ℕ,
+      (cotAcc α β p₀ t - pStar) * (cotAcc α β p₀ (t + 1) - pStar) =
+        (1 - α - β) * (cotAcc α β p₀ t - pStar) ^ 2 ∧
+      (cotAcc α β p₀ t ≠ pStar → (cotAcc α β p₀ t - pStar) * (cotAcc α β p₀ (t + 1) - pStar) < 0)) ∧
+    ((1 / 2 < pStar ↔ α < β) ∧ (pStar = 1 / 2 ↔ α = β) ∧ (pStar < 1 / 2 ↔ β < α)) ∧
+    (α < β → ∀ᶠ t in atTop, 1 / 2 < cotAcc α β p₀ t) ∧
+    (β < α → ∀ᶠ t in atTop, cotAcc α β p₀ t < 1 / 2) ∧
+    (∀ t : ℕ, cotAcc α 0 p₀ t = (1 - α) ^ t * p₀) ∧
+    Tendsto (cotAcc α 0 p₀) atTop (nhds 0) ∧
+    (0 ≤ p₀ → p₀ ≤ 1 → ∀ t : ℕ, cotAcc α 0 p₀ t ≤ cotAcc α β p₀ t) ∧
+    (0 ≤ p₀ → p₀ < 1 → ∀ t : ℕ, 1 ≤ t → cotAcc α 0 p₀ t < cotAcc α β p₀ t) ∧
+    (0 ≤ p₀ → p₀ ≤ 1 → ∀ t : ℕ, 2 ≤ t → cotAcc α 0 p₀ t < cotAcc α β p₀ t)
+
+theorem imperfect_verifier_best_of_n_goodhart_ceiling
+    (q δ ε : ℝ)
+    (hq0 : 0 < q) (hq1 : q < 1) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hε0 : 0 < ε) (hε1 : ε < 1) :
+    let sPass := q * (1 - δ) + (1 - q) * ε
+    let sFail := 1 - sPass
+    let precPass := verifierPrecision q δ ε
+    let precFail := q * δ / sFail
+    (∀ N : ℕ, 1 ≤ N →
+      (q * (1 - δ) * (∑ k ∈ Finset.range N, sFail ^ k)) / (1 - sFail ^ N) = precPass) ∧
+    precPass < 1 ∧
+    (bonNoisyAcc q δ ε 1 = q) ∧
+    (∀ N : ℕ, bonNoisyAcc q δ ε N = precPass - sFail ^ N * (precPass - precFail)) ∧
+    Tendsto (bonNoisyAcc q δ ε) atTop (nhds precPass) ∧
+    (precPass - q = q * (1 - q) * (1 - δ - ε) / sPass) ∧
+    (precPass - precFail = q * (1 - q) * (1 - δ - ε) / (sPass * sFail)) ∧
+    (ε < 1 - δ → StrictMono (bonNoisyAcc q δ ε) ∧ ∀ N : ℕ, 1 ≤ N → q ≤ bonNoisyAcc q δ ε N) ∧
+    (1 - δ = ε → ∀ N : ℕ, bonNoisyAcc q δ ε N = q) ∧
+    (1 - δ < ε → StrictAnti (bonNoisyAcc q δ ε) ∧ precPass < q ∧
+      ∀ N : ℕ, 2 ≤ N → bonNoisyAcc q δ ε N < q) ∧
+    (q + ε < 1 →
+      (q < bonHackAcc q ε 2 ↔ q + 2 * ε < 1) ∧
+      (∀ N : ℕ, bonHackAcc q ε N < bonHackAcc q ε (N + 1) ↔
+        ((1 - ε) / (1 - q - ε)) ^ N < (q + ε) / ε) ∧
+      (∀ N : ℕ, bonHackAcc q ε (N + 1) < bonHackAcc q ε N ↔
+        (q + ε) / ε < ((1 - ε) / (1 - q - ε)) ^ N) ∧
+      Tendsto (bonHackAcc q ε) atTop (nhds 0) ∧
+      (∀ᶠ N in atTop, bonHackAcc q ε N < q) ∧
+      Tendsto (bonHackAcc q 0) atTop (nhds 1))
+
+theorem discrete_markov_diffusion_kl_contraction {α : Type*} [Fintype α]
+    (K : α → α → ℝ) (ν : α → ℝ) (a : ℝ)
+    (hα0 : 0 < a) (hα1 : a < 1)
+    (hνnn : ∀ y, 0 ≤ ν y) (hνsum : ∑ y, ν y = 1)
+    (hKrow : ∀ x, ∑ y, K x y = 1)
+    (hdoeblin : ∀ x y, a * ν y ≤ K x y) :
+    (∀ p q : α → ℝ, (∀ x, 0 < p x) → (∀ x, 0 < q x) → ∑ x, p x = 1 → ∑ x, q x = 1 →
+      klDiv (markovStep K p) (markovStep K q) ≤ (1 - a) * klDiv p q) ∧
+    (∀ p q : α → ℝ, (∀ x, 0 < p x) → (∀ x, 0 < q x) → ∑ x, p x = 1 → ∑ x, q x = 1 →
+      (∀ T : ℕ, klDiv ((markovStep K)^[T] p) ((markovStep K)^[T] q) ≤ (1 - a) ^ T * klDiv p q) ∧
+      Tendsto (fun T : ℕ => klDiv ((markovStep K)^[T] p) ((markovStep K)^[T] q)) atTop (nhds 0)) ∧
+    (∀ β μ v : ℝ, 0 < β → β < 1 → 0 < v →
+      gaussKL (Real.sqrt (1 - β) * μ) ((1 - β) * v + β) ≤ (1 - β) * gaussKL μ v) ∧
+    (∀ β μ₀ v₀ : ℝ, 0 < β → β < 1 → 0 < v₀ →
+      let step : ℝ × ℝ → ℝ × ℝ := fun s => (Real.sqrt (1 - β) * s.1, (1 - β) * s.2 + β)
+      (∀ T : ℕ, gaussKL (step^[T] (μ₀, v₀)).1 (step^[T] (μ₀, v₀)).2 ≤
+        (1 - β) ^ T * gaussKL μ₀ v₀) ∧
+      Tendsto (fun T : ℕ => gaussKL (step^[T] (μ₀, v₀)).1 (step^[T] (μ₀, v₀)).2) atTop (nhds 0))
+
+theorem test_time_scaling_m39_witness :
+    (∀ N : ℕ, 3 / 4 ≤ bonSuccess (1 / 2) 6 N → 48 ≤ N ∧ 288 ≤ N * 6) ∧
+    (3 / 4 < prmSuccess (1 / 2) 6 7 ∧ 7 * 6 = 42) ∧
+    (bonSuccess (1 / 2) 2 2 = 7 / 16 ∧ prmSuccess (1 / 2) 2 2 = 9 / 16) ∧
+    (Tendsto (cotAcc (1 / 10) (1 / 5) 0) atTop (nhds (2 / 3)) ∧
+      cotAcc (1 / 10) (1 / 5) 0 1 = 1 / 5 ∧
+      cotAcc (1 / 10) 0 1 10 = (9 / 10) ^ 10 ∧
+      cotAcc (1 / 10) 0 1 10 < 2 / 3) ∧
+    (verifierPrecision (1 / 2) (1 / 10) (1 / 5) = 9 / 11 ∧
+      verifierPrecision (1 / 2) (3 / 5) (3 / 5) = 2 / 5 ∧
+      bonNoisyAcc (1 / 2) (3 / 5) (3 / 5) 2 < 1 / 2) ∧
+    (bonHackAcc (1 / 2) (1 / 10) 1 = 1 / 2 ∧
+      bonHackAcc (1 / 2) (1 / 10) 2 = 65 / 100 ∧
+      bonHackAcc (1 / 2) (1 / 10) 10 < 1 / 2 ∧
+      Tendsto (bonHackAcc (1 / 2) (1 / 10)) atTop (nhds 0)) ∧
+    (let K : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 3 / 4 else 1 / 4
+     ∀ p q : Fin 2 → ℝ, (∀ x, 0 < p x) → (∀ x, 0 < q x) → ∑ x, p x = 1 → ∑ x, q x = 1 →
+       ∀ T : ℕ, klDiv ((markovStep K)^[T] p) ((markovStep K)^[T] q) ≤ (1 / 2) ^ T * klDiv p q) ∧
+    (∀ μ v : ℝ, 0 < v →
+      gaussKL (Real.sqrt (3 / 4) * μ) ((3 / 4) * v + 1 / 4) ≤ (3 / 4) * gaussKL μ v)
+
+```
 
 ### `D38` — D38 (`D-6` | Level-2 Frontier: True Multi-Step Nonlinear Feature Learning & Circuit Formation): — 2-Layer Quadratic XOR Phase-Transition ODE, `k`-Sparse Parity Orthonormality, — 4-
 *File*: `TheoryLab/NNSubRiemannian/D38NonlinearCircuitsXORParityAndFourier.lean` (829 lines | 5 theorems, 0 lemmas, 14 defs)
@@ -468,144 +586,5 @@ theorem nonlinear_circuits_d38_witness :
     (3 * (5 - 1) = 12 ∧ 12 < 5 * 5 ∧
      fourierQuadModAdd 5 ⟨2, by omega⟩ ⟨4, by omega⟩ ⟨1, by omega⟩ = 4 ∧
      fourierQuadModAdd 5 ⟨2, by omega⟩ ⟨4, by omega⟩ ⟨3, by omega⟩ = -1)
-
-```
-
-### `O39` — O39 (`O-6` | Level-2 Frontier: SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics): — Anisotropic Discrete-SGD Stationary Covariance, Continuous OU Fokker-Planck PDE 
-*File*: `TheoryLab/NNSubRiemannian/O39AnisotropicSGDDiffusion.lean` (1512 lines | 7 theorems, 0 lemmas, 18 defs)
-
-```lean
-theorem discrete_sgd_lyapunov_exact_and_convergence {n : ℕ}
-    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (η : ℝ)
-    (hEig : IsOrthEigen H Q lam) (hSigmaM : IsSymmMat SigmaM) (hη : 0 < η)
-    (hpos : ∀ i, 0 < lam i) (hstab : ∀ i, η * lam i < 2) :
-    let Cinf := discreteCovFromBasis Q lam SigmaM η
-    IsSymmMat Cinf ∧
-    IsDiscreteLyapSol H SigmaM η Cinf ∧
-    (∀ C, IsDiscreteLyapSol H SigmaM η C → C = Cinf) ∧
-    (∀ i, (Qᵀ * Cinf * Q) i i = discModeCov η (lam i) ((Qᵀ * SigmaM * Q) i i)) ∧
-    (∀ C₀ t i j,
-      (Qᵀ * (discreteLyapSeq H SigmaM η C₀ t - Cinf) * Q) i j =
-        ((1 - η * lam i) * (1 - η * lam j)) ^ t * (Qᵀ * (C₀ - Cinf) * Q) i j) ∧
-    (∀ C₀ i j, Filter.Tendsto (fun t => discreteLyapSeq H SigmaM η C₀ t i j) atTop (nhds (Cinf i j))) ∧
-    (IsPSDMat SigmaM → IsPSDMat Cinf) ∧
-    (IsSPDMat SigmaM → IsSPDMat Cinf)
-
-theorem exists_unique_discrete_sgd_stationary_cov {n : ℕ}
-    (H SigmaM : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
-    (hH_spd : IsSPDMat H) (hH_upper : ∀ v : Fin n → ℝ, v ≠ 0 → η * dotProduct v (H *ᵥ v) < 2 * dotProduct v v)
-    (hSigmaM : IsPSDMat SigmaM) (hη : 0 < η) :
-    ∃! C : Matrix (Fin n) (Fin n) ℝ, IsDiscreteLyapSol H SigmaM η C ∧ IsPSDMat C
-
-theorem gaussian_fokker_planck_pde_identity {n : ℕ}
-    (H SigmaM P : Matrix (Fin n) (Fin n) ℝ) (η : ℝ) (hP : IsSymmMat P) (θ : Fin n → ℝ) :
-    let p := gaussianDensity P
-    let e := fun (k : Fin n) (s : ℝ) => θ + s • (Pi.single k (1 : ℝ) : Fin n → ℝ)
-    let d1 := fun (k : Fin n) (x : Fin n → ℝ) => -(P *ᵥ x) k * p x
-    (∀ k, HasDerivAt (fun s => p (e k s)) (d1 k θ) 0) ∧
-    (∀ i, HasDerivAt (fun s => (H *ᵥ e i s) i * p (e i s))
-      ((H i i - (H *ᵥ θ) i * (P *ᵥ θ) i) * p θ) 0) ∧
-    (∀ i j, HasDerivAt (fun s => d1 i (e j s))
-      ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ) 0) ∧
-    (∑ i : Fin n, (H i i - (H *ᵥ θ) i * (P *ᵥ θ) i) * p θ) +
-      (η / 2) * (∑ i : Fin n, ∑ j : Fin n, SigmaM i j * ((-P i j + (P *ᵥ θ) i * (P *ᵥ θ) j) * p θ)) =
-      fpResidual H SigmaM P η θ * p θ
-
-theorem continuous_ou_fokker_planck_and_detailed_balance {n : ℕ}
-    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (η : ℝ)
-    (hEig : IsOrthEigen H Q lam) (hSigmaM : IsSymmMat SigmaM) (hη : 0 < η)
-    (hpos : ∀ i, 0 < lam i) :
-    let Cou := contCovFromBasis Q lam SigmaM η
-    IsSymmMat Cou ∧
-    IsContLyapSol H SigmaM η Cou ∧
-    (∀ C, IsContLyapSol H SigmaM η C → C = Cou) ∧
-    (∀ i j, Filter.Tendsto (fun step => step⁻¹ * discreteCovFromBasis Q lam SigmaM step i j)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds (contCovFromBasis Q lam SigmaM 1 i j))) ∧
-    (∀ i j, 0 < η * lam i → η * lam i < 2 → η * lam j < 2 →
-      discPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) =
-        ((lam i + lam j) / (lam i + lam j - η * lam i * lam j)) *
-          contPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) ∧
-      (0 < (Qᵀ * SigmaM * Q) i j →
-        contPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j) <
-          discPairCov η (lam i) (lam j) ((Qᵀ * SigmaM * Q) i j))) ∧
-    (∀ C P, IsSymmMat C → IsSymmMat P → P * C = 1 → C * P = 1 →
-      ((∀ θ, fpResidual H SigmaM P η θ = 0) ↔ IsContLyapSol H SigmaM η C) ∧
-      (IsContLyapSol H SigmaM η C →
-        (fpSkewCurrent H SigmaM C η)ᵀ = -fpSkewCurrent H SigmaM C η ∧
-        (∀ θ, dotProduct (P *ᵥ θ) (fpFlux H SigmaM P η θ) = 0) ∧
-        (fpSkewCurrent H SigmaM C η = 0 ↔ H * SigmaM = SigmaM * H)))
-
-theorem non_gibbs_effective_temperature_and_fisher_noise {n : ℕ}
-    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (η σSq c : ℝ)
-    (hEig : IsOrthEigen H Q lam) (hη : 0 < η) (hpos : ∀ i, 0 < lam i) :
-    (let Cgibbs := contCovFromBasis Q lam (σSq • 1) η
-     (∀ i, lam i * (Qᵀ * Cgibbs * Q) i i = η * σSq / 2) ∧
-     (∀ i j, i ≠ j → (Qᵀ * Cgibbs * Q) i j = 0) ∧
-     fpSkewCurrent H (σSq • 1) Cgibbs η = 0) ∧
-    (∀ i j,
-      lam i * (Qᵀ * contCovFromBasis Q lam SigmaM η * Q) i i =
-        lam j * (Qᵀ * contCovFromBasis Q lam SigmaM η * Q) j j ↔
-      (Qᵀ * SigmaM * Q) i i = (Qᵀ * SigmaM * Q) j j) ∧
-    (0 < σSq → ∀ i j, η * lam i < 2 → η * lam j < 2 →
-      (lam i * discModeCov η (lam i) σSq = lam j * discModeCov η (lam j) σSq ↔
-        lam i = lam j) ∧
-      (lam i < lam j →
-        lam i * discModeCov η (lam i) σSq < lam j * discModeCov η (lam j) σSq ∧
-        (lam j * discModeCov η (lam j) σSq) / (lam i * discModeCov η (lam i) σSq) =
-          (2 - η * lam i) / (2 - η * lam j))) ∧
-    (contCovFromBasis Q lam (c • H) η = (η * c / 2) • 1 ∧
-     (∀ i, lam i * (Qᵀ * contCovFromBasis Q lam (c • H) η * Q) i i = (η * c / 2) * lam i) ∧
-     (∀ i, η * lam i < 2 →
-       (Qᵀ * discreteCovFromBasis Q lam (c • H) η * Q) i i = η * c / (2 - η * lam i)))
-
-theorem linear_scaling_rule_and_finite_batch_breakdown {n : ℕ}
-    (H Q SigmaM : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) (κ : ℝ)
-    (hEig : IsOrthEigen H Q lam) (hκ : 0 < κ) (hpos : ∀ i, 0 < lam i) :
-    (∀ B : ℝ, 0 < B →
-      contCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B) = contCovFromBasis Q lam SigmaM κ) ∧
-    (∀ B : ℝ, 0 < B → (∀ i, κ * B * lam i < 2) →
-      (∀ i, (Qᵀ * discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B) * Q) i i =
-        κ * (Qᵀ * SigmaM * Q) i i / (lam i * (2 - κ * B * lam i))) ∧
-      expectedExcessLoss H (discreteCovFromBasis Q lam (B⁻¹ • SigmaM) (κ * B)) =
-        (1 / 2 : ℝ) * ∑ i : Fin n, κ * (Qᵀ * SigmaM * Q) i i / (2 - κ * B * lam i)) ∧
-    (∀ i B₁ B₂, 0 < B₁ → B₁ < B₂ → κ * B₂ * lam i < 2 → 0 < (Qᵀ * SigmaM * Q) i i →
-      discModeCov (κ * B₁) (lam i) (B₁⁻¹ * (Qᵀ * SigmaM * Q) i i) <
-        discModeCov (κ * B₂) (lam i) (B₂⁻¹ * (Qᵀ * SigmaM * Q) i i)) ∧
-    (∀ i, 0 < (Qᵀ * SigmaM * Q) i i →
-      Filter.Tendsto
-        (fun B : ℝ => discModeCov (κ * B) (lam i) (B⁻¹ * (Qᵀ * SigmaM * Q) i i))
-        (nhdsWithin (2 / (κ * lam i)) (Set.Iio (2 / (κ * lam i)))) atTop ∧
-      (∀ B : ℝ, 2 / (κ * lam i) ≤ B → 1 ≤ |1 - κ * B * lam i|))
-
-theorem anisotropic_sgd_diffusion_o39_witness :
-    let lam : Fin 2 → ℝ := ![1, 10]
-    let H1 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal lam
-    let SigmaM1 : Matrix (Fin 2) (Fin 2) ℝ := 1
-    let Cou1 := contCovFromBasis 1 lam SigmaM1 (1 / 10)
-    let Cdisc1 := discreteCovFromBasis 1 lam SigmaM1 (1 / 10)
-    (Cou1 0 0 = 1 / 20 ∧ Cou1 1 1 = 1 / 200 ∧
-     lam 0 * Cou1 0 0 = 1 / 20 ∧ lam 1 * Cou1 1 1 = 1 / 20 ∧
-     fpSkewCurrent H1 SigmaM1 Cou1 (1 / 10) = 0 ∧
-     expectedExcessLoss H1 Cou1 = 1 / 20) ∧
-    (Cdisc1 0 0 = 1 / 19 ∧ Cdisc1 1 1 = 1 / 100 ∧
-     lam 0 * Cdisc1 0 0 = 1 / 19 ∧ lam 1 * Cdisc1 1 1 = 1 / 10 ∧
-     (lam 1 * Cdisc1 1 1) / (lam 0 * Cdisc1 0 0) = 19 / 10 ∧
-     expectedExcessLoss H1 Cdisc1 = 29 / 380 ∧
-     expectedExcessLoss H1 Cdisc1 / expectedExcessLoss H1 Cou1 = 29 / 19) ∧
-    (discModeCov ((1 / 100 : ℝ) * 1) 10 (1⁻¹ * 1) = 1 / 1900 ∧
-     discModeCov ((1 / 100 : ℝ) * 10) 10 (10⁻¹ * 1) = 1 / 1000 ∧
-     discModeCov ((1 / 100 : ℝ) * 10) 10 (10⁻¹ * 1) /
-       discModeCov ((1 / 100 : ℝ) * 1) 10 (1⁻¹ * 1) = 19 / 10 ∧
-     (2 : ℝ) / ((1 / 100 : ℝ) * 10) = 20) ∧
-    (let H2 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 2]
-     let SigmaM2 : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 2]]
-     let Cou2 : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1 / 3], ![1 / 3, 1 / 2]]
-     let P2 : Matrix (Fin 2) (Fin 2) ℝ := ![![9 / 7, -6 / 7], ![-6 / 7, 18 / 7]]
-     H2 * SigmaM2 ≠ SigmaM2 * H2 ∧
-     IsContLyapSol H2 SigmaM2 1 Cou2 ∧
-     P2 * Cou2 = 1 ∧ Cou2 * P2 = 1 ∧
-     (∀ θ : Fin 2 → ℝ, fpResidual H2 SigmaM2 P2 1 θ = 0) ∧
-     fpSkewCurrent H2 SigmaM2 Cou2 1 = ![![0, 1 / 6], ![-1 / 6, 0]] ∧
-     fpSkewCurrent H2 SigmaM2 Cou2 1 ≠ 0)
 
 ```

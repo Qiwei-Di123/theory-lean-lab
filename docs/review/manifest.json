@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "746cdcc",
-  "commit_date": "2026-12-27 09:48:15 +0000",
-  "generated_at": "2026-12-27 09:52 UTC",
+  "commit_sha": "aad6e4b",
+  "commit_date": "2026-12-27 10:18:04 +0000",
+  "generated_at": "2026-12-27 10:22 UTC",
   "integrity_passed": true,
-  "total_lean_files": 186,
-  "total_lines": 116694,
-  "total_theorems": 1240,
-  "total_lemmas": 407,
+  "total_lean_files": 187,
+  "total_lines": 118204,
+  "total_theorems": 1245,
+  "total_lemmas": 414,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 38,
     "O": 39,
     "D": 38,
-    "M": 38
+    "M": 39
   },
   "recent_modules": [
+    {
+      "id": "M39",
+      "title": "M39 (`M-9` | Level-2 Frontier: Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws): — Best-of-`N` vs. Verifier Tree Search Scaling, CoT Error vs. Self-Correction ",
+      "theorems": 5,
+      "file": "TheoryLab/NNSubRiemannian/M39TestTimeScalingAndDiffusionKL.lean"
+    },
     {
       "id": "D38",
       "title": "D38 (`D-6` | Level-2 Frontier: True Multi-Step Nonlinear Feature Learning & Circuit Formation): — 2-Layer Quadratic XOR Phase-Transition ODE, `k`-Sparse Parity Orthonormality, — 4-",
@@ -71,26 +77,20 @@
       "title": "D36 (`D-8` | Level-2 Frontier: Self-Supervised / Contrastive Learning & BYOL Anti-Collapse): — Hyperspherical InfoNCE Alignment-Uniformity, Simplex ETF Optimality, Dimensional-Coll",
       "theorems": 5,
       "file": "TheoryLab/NNSubRiemannian/D36ContrastiveETFAndBYOL.lean"
-    },
-    {
-      "id": "O37",
-      "title": "O37 (`O-8` | Level-2 Frontier: RL Policy-Gradient, Trust-Region Monotonic Improvement & Reward Hacking): — Exact Performance-Difference Lemma, KL-Mirror Symmetric Ascent & Goodhart",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/O37RLPolicyGradAndGoodhart.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 69.9,
-      "est_tokens": 20103
+      "size_kb": 69.8,
+      "est_tokens": 19984
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 39.5,
-      "est_tokens": 10788
+      "size_kb": 43.8,
+      "est_tokens": 11892
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -113,8 +113,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 213.2,
-      "est_tokens": 58083
+      "size_kb": 220.6,
+      "est_tokens": 60034
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1020.8,
-      "est_tokens": 278660
+      "size_kb": 1028.2,
+      "est_tokens": 280611
     }
   }
 }
