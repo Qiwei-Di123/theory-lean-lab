@@ -145,3 +145,4 @@ import TheoryLab.NNSubRiemannian.M27PACMoEDualEntryAndUnified
 import TheoryLab.NNSubRiemannian.A27SoftcapCETempKLAndMHAStack
 import TheoryLab.NNSubRiemannian.O28MuonSoftcapTempKLAndMHAStack
 import TheoryLab.NNSubRiemannian.D27MuonSoftcapKLExpAndMHARate
+import TheoryLab.NNSubRiemannian.M28DualLogMHAKLEntryAndUnified

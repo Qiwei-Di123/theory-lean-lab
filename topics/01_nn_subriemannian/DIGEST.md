@@ -4361,6 +4361,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `muon_softcap_kl_exp_stability`、`muon_full_mha_mlp_dual_entry_bound`、`muon_softcap_kl_mha_d27_witness`。
 - **Kernel 公理核查**：全部 **3/3** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（第 142 个 Lean 文件，零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
+## 2026-12-27 · M28 验真卡片：【跨支柱 `M24 × M26 × M27 × A27 × O28 × D27` · 深化 `M-1 / M-4 / M-5` · 第 143 个 Lean 文件（收官第 19 轮！）】双对数 `Muon` 完整 `MHA + MLP` 栈进站、`KL` 输出头对数进站与第 19 轮 Gemma-2 全栈统一证书
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3154/3154` jobs [M28 单文件 `9.1s`]，`check_integrity.py` **143** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M28DualLogMHAKLEntryAndUnified.lean`
+
+### 一句话白话
+**收官第 19 轮（`A27 → O28 → D27 → M28`），把多头 `MHA + MLP` 双球进站、Gemma-2 软截断、信息论 `KL` 与有限假设类 `PAC` 泛化合成一张端到端证书：**
+1. **双对数 `Muon` 完整多头 `MHA + MLP` 进站时间律（`D27 × M27`）**：当注意力值矩阵与 MLP 矩阵同时初始化在吸收球外时，只需 **`t ≥ max(log((R_a - 1/λ_a)/ε_a)/(η_a λ_a), log((R_m - 1/λ_m)/ε_m)/(η_m λ_m))`**，即可对任意深度 `L ≥ 1`（`α = β = 1/L`）锁死 **`‖h_L(t, i)‖ ≤ ‖h_0(i)‖ + L_tot (1/λ_a + ε_a) + (1/λ_m + ε_m)`**！
+2. **矩形 `Muon` 输出头 `Soft-Cap CE` / `KL` 对数进站时间律（`D27 × M26`）**：只需 **`t ≥ log((R₀ - 1/λ_lm)/ε_lm)/(η λ_lm)`**，即保证词表无关的 **`ceLoss_sc ≤ log V + 2c`**、**`|Δ ceLoss_sc(t)| ≤ 2 ε_h (1/λ_lm + ε_lm)`** 与 **`|Δ klDiv_β(t)| ≤ 2 β ε_h (1/λ_lm + ε_lm)`**！
+3. **第 19 轮 Gemma-2 全栈统一稳定证书（`A27 × O28 × D27 × M24`）**：单条定理联立 Gemma-2 软截断硬顶与 `2`-Lipschitz、`CE = H + KL` 分解与 Gibbs 不等式、`Muon` 完整多头 `MHA + MLP` 栈双球界与因果零泄漏、词表无关 `KL` 稳定界与有限假设类 `PAC` 泛化！
+
+### 成立前提（与审阅注记）
+- 3 条通用定理与 2 条直接实例化见证全部严格对齐；仅继承 `O27`/`O28`/`D27` 已披露的方阵 `d × d` `W_V, W_M` 作用域。评定为 **`MATCHES`**。
+
+### 极简具体例子（`mha_gemma2_unified_m28_witness`）
+- **2 头 4 层双球 `Muon` `MHA + MLP` 栈（`L_head = (1/2, 1/2), λ_a = 1/2, R_a = 4, ε_a = 1/2; λ_m = 1/4, R_m = 6, ε_m = 1/2; η = 1/2`）**：`max(4 log 4, 8 log 4) ≤ 12`，直接导出 **`‖h_4(12, i)‖ ≤ ‖h_0(i)‖ + 7`**！
+- **词表 `V = 4` `Muon` 输出头（`λ_lm = 1/2, R₀ = 4, ε_lm = 1/2, η = 1/2, β = 3, ε_h = 1/4`）**：`4 log 4 ≤ 6`，于 **`t = 6`** 直接得出 **`|Δ klDiv_β(6)| ≤ 15/4`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M28DualLogMHAKLEntryAndUnified.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_full_mha_mlp_dual_log_entry_scaling`、`muon_lm_head_softcap_kl_log_entry_scaling`、`unified_round19_full_mha_gemma2_certificate`、`mha_gemma2_unified_m28_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（收官第 19 轮，共 143 个 Lean 文件！零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+
 
 
 
