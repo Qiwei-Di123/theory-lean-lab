@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "aad6e4b",
-  "commit_date": "2026-12-27 10:18:04 +0000",
-  "generated_at": "2026-12-27 10:22 UTC",
+  "commit_sha": "8447b73",
+  "commit_date": "2026-12-27 10:40:50 +0000",
+  "generated_at": "2026-12-27 10:44 UTC",
   "integrity_passed": true,
-  "total_lean_files": 187,
-  "total_lines": 118204,
-  "total_theorems": 1245,
-  "total_lemmas": 414,
+  "total_lean_files": 188,
+  "total_lines": 119311,
+  "total_theorems": 1250,
+  "total_lemmas": 415,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 38,
+    "A": 39,
     "O": 39,
     "D": 38,
     "M": 39
   },
   "recent_modules": [
+    {
+      "id": "A39",
+      "title": "A39 (`A-9` | Level-2 Frontier: Test-Time Compute, Looped / Universal Transformers & Adaptive Depth): — DEQ Fixed-Point Implicit Differentiation & `O(1)`-Memory Neumann Backward, — ",
+      "theorems": 5,
+      "file": "TheoryLab/NNSubRiemannian/A39LoopedDEQAndCoTScratchpad.lean"
+    },
     {
       "id": "M39",
       "title": "M39 (`M-9` | Level-2 Frontier: Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws): — Best-of-`N` vs. Verifier Tree Search Scaling, CoT Error vs. Self-Correction ",
@@ -71,32 +77,26 @@
       "title": "M37 (`M-7` | Level-2 Frontier: Information Theory, Bottleneck & Rate-Distortion): — Gaussian Rate-Distortion Reverse Water-Filling, Shannon Data-Processing Chain Rule — & Exact Inf",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/M37RateDistortionAndIB.lean"
-    },
-    {
-      "id": "D36",
-      "title": "D36 (`D-8` | Level-2 Frontier: Self-Supervised / Contrastive Learning & BYOL Anti-Collapse): — Hyperspherical InfoNCE Alignment-Uniformity, Simplex ETF Optimality, Dimensional-Coll",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/D36ContrastiveETFAndBYOL.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 69.8,
-      "est_tokens": 19984
+      "size_kb": 71.4,
+      "est_tokens": 20397
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 43.8,
-      "est_tokens": 11892
+      "size_kb": 42.2,
+      "est_tokens": 11498
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 173.9,
-      "est_tokens": 47017
+      "size_kb": 180.6,
+      "est_tokens": 48817
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1028.2,
-      "est_tokens": 280611
+      "size_kb": 1034.9,
+      "est_tokens": 282411
     }
   }
 }

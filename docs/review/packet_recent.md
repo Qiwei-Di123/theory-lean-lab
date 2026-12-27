@@ -20,14 +20,137 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `aad6e4b`, committed `2026-12-27 10:18:04 +0000`)
-- **Generated**: `2026-12-27 10:22 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 187 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `187` Lean files (`118,204` lines), **`1245`** public `theorem` declarations, **`414`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=39 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8447b73`, committed `2026-12-27 10:40:50 +0000`)
+- **Generated**: `2026-12-27 10:44 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 188 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `188` Lean files (`119,311` lines), **`1250`** public `theorem` declarations, **`415`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=39 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A39` — A39 (`A-9` | Level-2 Frontier: Test-Time Compute, Looped / Universal Transformers & Adaptive Depth): — DEQ Fixed-Point Implicit Differentiation & `O(1)`-Memory Neumann Backward, — 
+*File*: `TheoryLab/NNSubRiemannian/A39LoopedDEQAndCoTScratchpad.lean` (1107 lines | 5 theorems, 1 lemmas, 15 defs)
+
+**Definitions**: `neumannSum`, `vecNormSq`, `IsOrthMat`, `chebLoop`, `chebPoly`, `relu`, `reluXor`, `bitSign`, `paritySign`, `scratchpadFold`, `scratchpadParity`, `bfStep`, `bfDist`, `walkCost`, `actAvgCompute`
+
+```lean
+theorem deq_banach_fixed_point_and_implicit_grad
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    (L : ℝ) (hL0 : 0 ≤ L) (hL1 : L < 1) :
+    (∀ f : E → E, (∀ x y, ‖f x - f y‖ ≤ L * ‖x - y‖) →
+      ∃ zStar : E,
+        f zStar = zStar ∧
+        (∀ z : E, f z = z → z = zStar) ∧
+        (∀ z₀ : E, ∀ t : ℕ, ‖f^[t] z₀ - zStar‖ ≤ L ^ t * ‖z₀ - zStar‖) ∧
+        (∀ z₀ : E, Tendsto (fun t : ℕ => f^[t] z₀) atTop (nhds zStar)) ∧
+        (∀ z : E, ‖z - zStar‖ ≤ ‖f z - z‖ / (1 - L))) ∧
+    (∀ z₀ : ℝ, |(L * z₀ - z₀)| / (1 - L) = |z₀ - 0|) ∧
+    (∀ J : E →L[ℝ] E, ‖J‖ ≤ L →
+      (∀ K : ℕ, ∀ v : E, (1 - J) (neumannSum J K v) = v - (J ^ K) v) ∧
+      (∀ K : ℕ, ∀ v : E, neumannSum J K ((1 - J) v) = v - (J ^ K) v) ∧
+      (∀ v w : E, (1 - J) w = v →
+        ‖w‖ ≤ ‖v‖ / (1 - L) ∧
+        (∀ K : ℕ, ‖neumannSum J K v - w‖ ≤ L ^ K / (1 - L) * ‖v‖) ∧
+        Tendsto (fun K : ℕ => neumannSum J K v) atTop (nhds w))) ∧
+    (∀ (F : E × ℝ → E) (zStar : ℝ → E) (θ₀ : ℝ) (F' : E × ℝ →L[ℝ] E) (dz : E),
+      HasFDerivAt F F' (zStar θ₀, θ₀) →
+      HasDerivAt zStar dz θ₀ →
+      (∀ θ : ℝ, zStar θ = F (zStar θ, θ)) →
+      let J := F'.comp (ContinuousLinearMap.inl ℝ E ℝ)
+      let b := F' (0, 1)
+      (1 - J) dz = b) ∧
+    (∀ (pair : E → E → ℝ) (J Jadj : E →L[ℝ] E) (g dz b lamStar : E),
+      (∀ x y, pair (Jadj x) y = pair x (J y)) →
+      (∀ x y z, pair (x - y) z = pair x z - pair y z) →
+      (∀ x y z, pair x (y - z) = pair x y - pair x z) →
+      (1 - J) dz = b →
+      lamStar = Jadj lamStar + g →
+      pair g dz = pair lamStar b)
+
+theorem looped_transformer_linear_solver_and_chebyshev_depth
+    {n : ℕ} (U : Matrix (Fin n) (Fin n) ℝ) (hU : IsOrthMat U)
+    (lam : Fin n → ℝ) (b h₀ : Fin n → ℝ) (lamMin lamMax η : ℝ)
+    (hmin_pos : 0 < lamMin) (hmin_le_max : lamMin ≤ lamMax)
+    (hlam_lo : ∀ i, lamMin ≤ lam i) (hlam_hi : ∀ i, lam i ≤ lamMax)
+    (hη0 : 0 < η) (hη_hi : η < 2 / lamMax) :
+    let A := U * Matrix.diagonal lam * U.transpose
+    let hStar := (U * Matrix.diagonal (fun i => (lam i)⁻¹) * U.transpose).mulVec b
+    let step : (Fin n → ℝ) → (Fin n → ℝ) := fun h => h - η • (A.mulVec h - b)
+    let ρ := max |1 - η * lamMin| |1 - η * lamMax|
+    A.mulVec hStar = b ∧
+    step hStar = hStar ∧
+    0 ≤ ρ ∧ ρ < 1 ∧
+    (∀ t : ℕ, vecNormSq (step^[t] h₀ - hStar) ≤ ρ ^ (2 * t) * vecNormSq (h₀ - hStar)) ∧
+    Tendsto (fun t : ℕ => vecNormSq (step^[t] h₀ - hStar)) atTop (nhds 0) ∧
+    (let ηOpt := 2 / (lamMin + lamMax)
+     let κ := lamMax / lamMin
+     lamMin ≤ lamMax →
+       0 < ηOpt ∧ ηOpt < 2 / lamMax ∧
+       max |1 - ηOpt * lamMin| |1 - ηOpt * lamMax| = (κ - 1) / (κ + 1) ∧
+       (lamMin = lamMax → max |1 - ηOpt * lamMin| |1 - ηOpt * lamMax| = 0)) ∧
+    (∀ t : ℕ, ∀ θ : ℝ, chebLoop t (Real.cos θ) = Real.cos ((2 ^ t : ℝ) * θ)) ∧
+    (∀ t : ℕ, (chebPoly t).natDegree = 2 ^ t ∧ ∀ x : ℝ, (chebPoly t).eval x = chebLoop t x)
+
+theorem cot_scratchpad_parity_and_bellman_ford :
+    (∀ (d : ℕ) (x : Fin d → Bool), scratchpadParity x = paritySign x) ∧
+    (∀ (d : ℕ), 2 ≤ d → ∀ (w₀ : ℝ) (w : Fin d → ℝ),
+      (2 : ℝ)⁻¹ ^ d * ∑ x : Fin d → Bool,
+        (w₀ + ∑ i : Fin d, w i * bitSign (x i) - paritySign x) ^ 2 =
+      w₀ ^ 2 + ∑ i : Fin d, w i ^ 2 + 1) ∧
+    (∀ (n : ℕ) (w : Fin n → Fin n → WithTop ℝ) (src : Fin n),
+      (∀ u v, 0 ≤ w u v) → (∀ u, w u u = 0) →
+      (∀ t v, bfDist w src (t + 1) v ≤ bfDist w src t v) ∧
+      (∀ (t : ℕ) (v : Fin n), t ≥ 1 →
+        (∀ p : List (Fin n), p.length ≤ t - 1 → bfDist w src t v ≤ walkCost w src v p)) ∧
+      (∀ (hn : 1 ≤ n) (t : ℕ) (v : Fin n), n - 1 ≤ t →
+        bfDist w src t v = bfDist w src (n - 1) v)) ∧
+    (∀ (n : ℕ) (hn : 2 ≤ n),
+      let w : Fin n → Fin n → WithTop ℝ := fun u v =>
+        if u = v then 0 else if u.val + 1 = v.val then (1 : WithTop ℝ) else ⊤
+      (∀ t : ℕ, t < n - 1 → bfDist w ⟨0, by omega⟩ t ⟨n - 1, by omega⟩ = ⊤) ∧
+      bfDist w ⟨0, by omega⟩ (n - 1) ⟨n - 1, by omega⟩ = ((n - 1 : ℕ) : WithTop ℝ))
+
+theorem adaptive_depth_halting_compute_tradeoff
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    (q tE tH L ε : ℝ)
+    (hq0 : 0 < q) (hq1 : q < 1) (htE0 : 0 < tE) (htEH : tE < tH)
+    (hL0 : 0 ≤ L) (hL1 : L < 1) :
+    tH - actAvgCompute q tE tH = (tH - tE) * (1 - q) ∧
+    actAvgCompute q tE tH < tH ∧
+    1 - actAvgCompute q tE tH / tH = (1 - q) * (1 - tE / tH) ∧
+    0 < 1 - actAvgCompute q tE tH / tH ∧
+    1 - actAvgCompute q tE tH / tH < 1 ∧
+    (∀ (f : E → E) (zStar z₀ : E) (t : ℕ),
+      (∀ x y, ‖f x - f y‖ ≤ L * ‖x - y‖) →
+      f zStar = zStar →
+      ‖f^[t + 1] z₀ - f^[t] z₀‖ ≤ (1 - L) * ε →
+      ‖f^[t] z₀ - zStar‖ ≤ ε)
+
+theorem looped_deq_cot_a39_witness :
+    (|(1 / 2 : ℝ) * 4 - 4| / (1 - 1 / 2) = |(4 : ℝ) - 0|) ∧
+    (let J : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then (if i = 0 then 1 / 2 else -1 / 3) else 0
+     let g : Fin 2 → ℝ := ![1, 1]
+     let b : Fin 2 → ℝ := ![1, 2]
+     let dz : Fin 2 → ℝ := ![2, 3 / 2]
+     let lam : Fin 2 → ℝ := ![2, 3 / 4]
+     (∀ i, dz i - ∑ j, J i j * dz j = b i) ∧
+     (∀ i, lam i = (∑ j, J j i * lam j) + g i) ∧
+     (∑ i, g i * dz i = 7 / 2 ∧ ∑ i, lam i * b i = 7 / 2)) ∧
+    (max |(1 : ℝ) - (1 / 2) * 1| |(1 : ℝ) - (1 / 2) * 3| = 1 / 2) ∧
+    ((chebPoly 3).natDegree = 8 ∧ ∀ θ : ℝ, chebLoop 3 (Real.cos θ) = Real.cos (8 * θ)) ∧
+    ((∀ x : Fin 8 → Bool, scratchpadParity x = paritySign x) ∧
+     (∀ (w₀ : ℝ) (w : Fin 8 → ℝ),
+       1 ≤ (2 : ℝ)⁻¹ ^ 8 * ∑ x : Fin 8 → Bool,
+         (w₀ + ∑ i : Fin 8, w i * bitSign (x i) - paritySign x) ^ 2)) ∧
+    (let w : Fin 4 → Fin 4 → WithTop ℝ := fun u v =>
+       if u = v then 0 else if u.val + 1 = v.val then (1 : WithTop ℝ) else ⊤
+     bfDist w 0 2 3 = ⊤ ∧ bfDist w 0 3 3 = (3 : WithTop ℝ)) ∧
+    (actAvgCompute (1 / 5) 2 10 = 18 / 5 ∧
+      10 - actAvgCompute (1 / 5) 2 10 = 32 / 5 ∧
+      1 - actAvgCompute (1 / 5) 2 10 / 10 = 16 / 25)
+
+```
 
 ### `M39` — M39 (`M-9` | Level-2 Frontier: Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws): — Best-of-`N` vs. Verifier Tree Search Scaling, CoT Error vs. Self-Correction 
 *File*: `TheoryLab/NNSubRiemannian/M39TestTimeScalingAndDiffusionKL.lean` (1510 lines | 5 theorems, 7 lemmas, 12 defs)
@@ -565,144 +688,5 @@ theorem meanfield_entropic_m38_witness :
         sqNorm (mfEmpirical φ ω - mfPredict φ μ₀) = 1 / (m : ℝ)) ∧
     (100 * (-(1 / (100 : ℝ)) * 1) = (-1 : ℝ) ∧
      100 * (-(1 / Real.sqrt 100) * 1) / 100 = (-1 / 10 : ℝ))
-
-```
-
-### `D37` — D37 (`D-9` | Level-2 Frontier: Multi-Agent, Self-Play & Game-Theoretic Training Dynamics): — Bilinear Min-Max Games — Simultaneous-GDA Blowup, Continuous Hamiltonian Conservation, 
-*File*: `TheoryLab/NNSubRiemannian/D37BilinearMinMaxAndExtragradient.lean` (869 lines | 8 theorems, 11 lemmas, 8 defs)
-
-**Definitions**: `sqNorm`, `bilinear`, `totalEnergy`, `simStep`, `altStep`, `altHam`, `egStep`, `IsOrthMatrix`
-
-```lean
-theorem simGDA_energy_blowup {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (η : ℝ) :
-    (∀ z : (Fin m → ℝ) × (Fin n → ℝ),
-      totalEnergy (simStep A η z) =
-        totalEnergy z + η ^ 2 * (sqNorm (A *ᵥ z.2) + sqNorm (Aᵀ *ᵥ z.1))) ∧
-    (0 < η → ∀ z : (Fin m → ℝ) × (Fin n → ℝ), (A *ᵥ z.2 ≠ 0 ∨ Aᵀ *ᵥ z.1 ≠ 0) →
-      totalEnergy z < totalEnergy (simStep A η z)) ∧
-    (∀ σ : ℝ,
-      (∀ y, σ ^ 2 * sqNorm y ≤ sqNorm (A *ᵥ y)) →
-      (∀ x, σ ^ 2 * sqNorm x ≤ sqNorm (Aᵀ *ᵥ x)) →
-      ∀ (z₀ : (Fin m → ℝ) × (Fin n → ℝ)) (t : ℕ),
-        (1 + η ^ 2 * σ ^ 2) ^ t * totalEnergy z₀ ≤
-          totalEnergy ((simStep A η)^[t] z₀)) ∧
-    (0 < η → ∀ σ : ℝ, 0 < σ →
-      (∀ y, σ ^ 2 * sqNorm y ≤ sqNorm (A *ᵥ y)) →
-      (∀ x, σ ^ 2 * sqNorm x ≤ sqNorm (Aᵀ *ᵥ x)) →
-      ∀ z₀ : (Fin m → ℝ) × (Fin n → ℝ), 0 < totalEnergy z₀ →
-        Tendsto (fun t : ℕ => totalEnergy ((simStep A η)^[t] z₀)) atTop atTop)
-
-theorem simGDA_orth_exact {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : IsOrthMatrix A)
-    (η : ℝ) (z₀ : (Fin n → ℝ) × (Fin n → ℝ)) (t : ℕ) :
-    totalEnergy ((simStep A η)^[t] z₀) = (1 + η ^ 2) ^ t * totalEnergy z₀
-
-theorem continuousGDA_hamiltonian_and_nash {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
-    (∀ (x : ℝ → Fin m → ℝ) (y : ℝ → Fin n → ℝ),
-      (∀ t i, HasDerivAt (fun s => x s i) (-(A *ᵥ y t) i) t) →
-      (∀ t j, HasDerivAt (fun s => y s j) ((Aᵀ *ᵥ x t) j) t) →
-      (∀ t, HasDerivAt (fun s => (1 / 2 : ℝ) * (sqNorm (x s) + sqNorm (y s))) 0 t) ∧
-      (∀ t, totalEnergy (x t, y t) = totalEnergy (x 0, y 0)) ∧
-      (0 < totalEnergy (x 0, y 0) →
-        ¬ Tendsto (fun t : ℝ => totalEnergy (x t, y t)) atTop (nhds 0))) ∧
-    (∀ (xs : Fin m → ℝ) (ys : Fin n → ℝ),
-      ((∀ x y, bilinear A xs y ≤ bilinear A xs ys ∧ bilinear A xs ys ≤ bilinear A x ys) ↔
-        (A *ᵥ ys = 0 ∧ Aᵀ *ᵥ xs = 0)) ∧
-      (A *ᵥ ys = 0 ∧ Aᵀ *ᵥ xs = 0 → bilinear A xs ys = 0))
-
-theorem altGDA_shadow_hamiltonian_conservation {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (η : ℝ) :
-    (∀ z : (Fin m → ℝ) × (Fin n → ℝ), altHam A η (altStep A η z) = altHam A η z) ∧
-    (∀ (z₀ : (Fin m → ℝ) × (Fin n → ℝ)) (t : ℕ),
-      altHam A η ((altStep A η)^[t] z₀) = altHam A η z₀) ∧
-    (0 ≤ η → ∀ L : ℝ, 0 ≤ L → η * L < 2 →
-      (∀ x y, |bilinear A x y| ≤ L * Real.sqrt (sqNorm x) * Real.sqrt (sqNorm y)) →
-      ∀ z : (Fin m → ℝ) × (Fin n → ℝ),
-        (1 - η * L / 2) * totalEnergy z ≤ altHam A η z ∧
-        altHam A η z ≤ (1 + η * L / 2) * totalEnergy z) ∧
-    (0 ≤ η → ∀ L : ℝ, 0 ≤ L → η * L < 2 →
-      (∀ x y, |bilinear A x y| ≤ L * Real.sqrt (sqNorm x) * Real.sqrt (sqNorm y)) →
-      ∀ (z₀ : (Fin m → ℝ) × (Fin n → ℝ)) (t : ℕ),
-        (2 - η * L) / (2 + η * L) * totalEnergy z₀ ≤ totalEnergy ((altStep A η)^[t] z₀) ∧
-        totalEnergy ((altStep A η)^[t] z₀) ≤ (2 + η * L) / (2 - η * L) * totalEnergy z₀)
-
-theorem extragradient_exact_energy_and_phase_transition {m n : ℕ}
-    (A : Matrix (Fin m) (Fin n) ℝ) (η : ℝ) :
-    (∀ z : (Fin m → ℝ) × (Fin n → ℝ),
-      totalEnergy (egStep A η z) =
-        totalEnergy z
-          - η ^ 2 * (sqNorm (Aᵀ *ᵥ z.1) + sqNorm (A *ᵥ z.2))
-          + η ^ 4 * (sqNorm (A *ᵥ (Aᵀ *ᵥ z.1)) + sqNorm (Aᵀ *ᵥ (A *ᵥ z.2)))) ∧
-    (∀ L : ℝ, 0 ≤ L →
-      (∀ v, sqNorm (A *ᵥ v) ≤ L ^ 2 * sqNorm v) →
-      (∀ u, sqNorm (Aᵀ *ᵥ u) ≤ L ^ 2 * sqNorm u) →
-      ∀ z : (Fin m → ℝ) × (Fin n → ℝ),
-        totalEnergy (egStep A η z) ≤
-          totalEnergy z - η ^ 2 * (1 - η ^ 2 * L ^ 2) *
-            (sqNorm (Aᵀ *ᵥ z.1) + sqNorm (A *ᵥ z.2))) ∧
-    (∀ L σ : ℝ, 0 < L → 0 ≤ σ → (0 < m ∨ 0 < n) → 0 < η → η < 1 / L →
-      (∀ v, sqNorm (A *ᵥ v) ≤ L ^ 2 * sqNorm v) →
-      (∀ u, sqNorm (Aᵀ *ᵥ u) ≤ L ^ 2 * sqNorm u) →
-      (∀ v, σ ^ 2 * sqNorm v ≤ sqNorm (A *ᵥ v)) →
-      (∀ u, σ ^ 2 * sqNorm u ≤ sqNorm (Aᵀ *ᵥ u)) →
-      let ρ := 1 - η ^ 2 * (1 - η ^ 2 * L ^ 2) * σ ^ 2
-      (∀ z : (Fin m → ℝ) × (Fin n → ℝ),
-        totalEnergy (egStep A η z) ≤ ρ * totalEnergy z ∧
-        ρ ≤ 1 - η ^ 2 * σ ^ 2 + η ^ 4 * L ^ 4) ∧
-      (∀ z₀ t, totalEnergy ((egStep A η)^[t] z₀) ≤ ρ ^ t * totalEnergy z₀) ∧
-      (0 < σ → ∀ z₀, Tendsto (fun t : ℕ => totalEnergy ((egStep A η)^[t] z₀)) atTop (nhds 0))) ∧
-    (∀ L : ℝ, 0 < L →
-      η ^ 2 * (1 - η ^ 2 * L ^ 2) ≤ 1 / (4 * L ^ 2) ∧
-      (η ^ 2 * (1 - η ^ 2 * L ^ 2) = 1 / (4 * L ^ 2) ↔ η ^ 2 = 1 / (2 * L ^ 2)))
-
-theorem extragradient_orth_phase_transition {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
-    (hA : IsOrthMatrix A) (η : ℝ) (z₀ : (Fin n → ℝ) × (Fin n → ℝ)) :
-    (∀ t : ℕ, totalEnergy ((egStep A η)^[t] z₀) = (1 - η ^ 2 + η ^ 4) ^ t * totalEnergy z₀) ∧
-    (0 < η → η < 1 →
-      Tendsto (fun t : ℕ => totalEnergy ((egStep A η)^[t] z₀)) atTop (nhds 0)) ∧
-    ((egStep A 1)^[4] z₀ = z₀ ∧
-      ∀ t : ℕ, totalEnergy ((egStep A 1)^[t] z₀) = totalEnergy z₀) ∧
-    (1 < η → 0 < totalEnergy z₀ →
-      Tendsto (fun t : ℕ => totalEnergy ((egStep A η)^[t] z₀)) atTop atTop)
-
-theorem proximal_point_unconditional_contraction {m n : ℕ}
-    (A : Matrix (Fin m) (Fin n) ℝ) (η : ℝ)
-    (x x' : Fin m → ℝ) (y y' : Fin n → ℝ)
-    (hx : x' = x - η • (A *ᵥ y')) (hy : y' = y + η • (Aᵀ *ᵥ x')) :
-    totalEnergy (x', y') + η ^ 2 * (sqNorm (A *ᵥ y') + sqNorm (Aᵀ *ᵥ x')) = totalEnergy (x, y) ∧
-    (0 < η → (A *ᵥ y' ≠ 0 ∨ Aᵀ *ᵥ x' ≠ 0) → totalEnergy (x', y') < totalEnergy (x, y)) ∧
-    (∀ σ : ℝ,
-      (∀ v, σ ^ 2 * sqNorm v ≤ sqNorm (A *ᵥ v)) →
-      (∀ u, σ ^ 2 * sqNorm u ≤ sqNorm (Aᵀ *ᵥ u)) →
-      totalEnergy (x', y') ≤ (1 / (1 + η ^ 2 * σ ^ 2)) * totalEnergy (x, y))
-
-theorem minmax_five_way_d37_witness :
-    let I2 : Matrix (Fin 2) (Fin 2) ℝ := 1
-    let z0 : (Fin 2 → ℝ) × (Fin 2 → ℝ) := (![1, 0], ![0, 0])
-    let MP : Matrix (Fin 2) (Fin 2) ℝ := ![![1, -1], ![-1, 1]]
-    let pStar : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-    ((∀ t, totalEnergy ((simStep I2 (1 / 2))^[t] z0) = (5 / 4 : ℝ) ^ t) ∧
-     2 < totalEnergy ((simStep I2 (1 / 2))^[4] z0)) ∧
-    (∀ t : ℝ, totalEnergy (![Real.cos t, 0], ![Real.sin t, 0]) = 1) ∧
-    (altStep I2 (1 / 2) z0 = (![1, 0], ![1 / 2, 0]) ∧
-     totalEnergy (altStep I2 (1 / 2) z0) = 5 / 4 ∧
-     ∀ t : ℕ, (3 / 5 : ℝ) ≤ totalEnergy ((altStep I2 (1 / 2))^[t] z0) ∧
-              totalEnergy ((altStep I2 (1 / 2))^[t] z0) ≤ 5 / 3) ∧
-    ((∀ t, totalEnergy ((egStep I2 (1 / 2))^[t] z0) = (13 / 16 : ℝ) ^ t) ∧
-     totalEnergy ((egStep I2 (1 / 2))^[4] z0) < 1 / 2 ∧
-     (egStep I2 1)^[4] z0 = z0 ∧
-     (∀ t, totalEnergy ((egStep I2 2)^[t] z0) = (13 : ℝ) ^ t)) ∧
-    ((![4 / 5, 0] : Fin 2 → ℝ) = z0.1 - (1 / 2 : ℝ) • (I2 *ᵥ ![2 / 5, 0]) ∧
-     (![2 / 5, 0] : Fin 2 → ℝ) = z0.2 + (1 / 2 : ℝ) • (I2ᵀ *ᵥ ![4 / 5, 0]) ∧
-     totalEnergy ((![4 / 5, 0] : Fin 2 → ℝ), (![2 / 5, 0] : Fin 2 → ℝ)) = 4 / 5) ∧
-    (bilinear MP pStar pStar = 0 ∧
-     (∀ p : Fin 2 → ℝ, p 0 + p 1 = 1 → bilinear MP p pStar = 0) ∧
-     (∀ q : Fin 2 → ℝ, q 0 + q 1 = 1 → bilinear MP pStar q = 0) ∧
-     (∀ p : Fin 2 → ℝ, p 0 + p 1 = 1 → p ≠ pStar →
-       ∃ q : Fin 2 → ℝ, ((q 0 = 1 ∧ q 1 = 0) ∨ (q 0 = 0 ∧ q 1 = 1)) ∧
-         bilinear MP p q = |p 0 - p 1| ∧ 0 < bilinear MP p q) ∧
-     (∀ p : Fin 2 → ℝ, p 0 + p 1 = 1 →
-       (∀ q : Fin 2 → ℝ, q 0 + q 1 = 1 → bilinear MP p q ≤ 0) → p = pStar) ∧
-     totalEnergy (egStep MP (1 / 4) (![1, -1], ![0, 0])) = (13 / 16 : ℝ) * 2 ∧
-     totalEnergy (egStep MP (1 / 2) (![1, -1], ![0, 0])) = 2 ∧
-     totalEnergy (egStep MP 1 (![1, -1], ![0, 0])) = 13 * 2)
 
 ```

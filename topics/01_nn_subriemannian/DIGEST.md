@@ -5596,3 +5596,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1660` 条声明及 `M39` 全部 **12/12** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（全面加强原猜想并诚实标注 `beam = 1` PRM 与 1D 前向 DDPM 范围；**第 187 个 Lean 文件、首个 `M-9` Level-2 前沿模块！**）。
 ---
+
+## 2026-12-27 · A39 验真卡片：【Level-2 新前沿 `A-9` 首战 · 测试时计算、循环 Transformer 与自适应深度 · **第 188 个 Lean 文件！**】DEQ 隐式微分与 `O(1)` 内存 Neumann 伴随、循环求解器/指数阶放大、CoT 草稿纸奇偶与 Bellman-Ford 及 ACT 早退
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条主定理 + 1 条引理，0 `sorry`、0 错误、0 自定义公理**；仅 2 条无害 unused-var 提示 `hn, hL0`；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52096371397` / `commit 8447b73`，`3317/3317` jobs [A39 单文件 `11s`]，`check_integrity.py` **188** 文件通过，全部 `1666` 条声明核验干净，`#print axioms` 全部 **6/6** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A39LoopedDEQAndCoTScratchpad.lean`
+
+### 一句话白话
+**打响 Level-2 测试时计算、循环/通用 Transformer 与自适应深度前沿（`A-9`）第一枪——把 DEQ、Looped Transformer、CoT 草稿纸与 ACT 早退统一锁死在 Lean 4 中：**
+1. **DEQ 压缩不动点、精确隐式微分与 `O(1)` 内存伴随（`deq_banach_fixed_point_and_implicit_grad`）**：在**任意完备实赋范空间 `E`** 中证明 `L < 1` 权重共享层存在唯一平衡点 `z*`，前向几何收敛 `L^t ‖z₀ - z*‖`，且**可观测步残差严格认证真误差 `‖z - z*‖ ≤ ‖f z - z‖ / (1 - L)`**（在 `f(z) = L z` 上取等！）；对 Jacobian `‖J‖ ≤ L < 1` 证明 Neumann 级数精确望远镜恒等式、截断误差 `≤ L^K/(1-L) ‖v‖`、`HasFDerivAt` 隐式微分 `(1 - J) dz* = b`，以及无需保存 `O(T)` 中间激活的伴随不动点恒等式 `pair g dz = pair lamStar b`！
+2. **权重共享循环线性求解器与指数次数放大（`looped_transformer_linear_solver_and_chebyshev_depth`）**：仅用 **1 个共享层**做 `t` 次循环求解任意正定系统 `A x = b`，按 `ρ^{2t}` 几何收敛（最优步长 `η* = 2/(λ_min + λ_max)` 达 `(κ-1)/(κ+1)`）；单个二次 Chebyshev 共享块 `h_{t+1} = 2 h_t² - 1` 迭代 `t` 次精确生成 `cos(2^t θ)` 与 **精确 `2^t` 次多项式**！
+3. **CoT 草稿纸表达力放大：`d` 位奇偶与 Bellman-Ford 最短路（`cot_scratchpad_parity_and_bellman_ford`）**：仅用**常数宽度 `4`** 的共享 ReLU 门逐步读写草稿纸，即可在全部 `2^d` 输入上**零误差**算出任意 `d` 位奇偶校验；对比任何直接仿射读出在 **`d ≥ 2`** 时 `L²` 损失恒 `≥ 1`！对任意非负边权有限图（`WithTop ℝ`），证明 Bellman-Ford 循环单调递减、`t` 跳最优性、鸽巢去环在 `n - 1` 步精确稳定（含 `n = 1`），并在有向 `n` 节点单位链上证明 `< n - 1` 步必定失败（`= ⊤`）。
+4. **ACT 自适应早退算力节省与残差停机证书（`adaptive_depth_halting_compute_tradeoff`）**：在易/难查询混合分布下证明平均算力节省 `(t_H - t_E)(1 - q) > 0`（节省比例 `(1 - q)(1 - t_E/t_H) ∈ (0, 1)`），并给出可执行停机证书：只要 `‖z_{t+1} - z_t‖ ≤ (1 - L) ε`，立即保证 `‖z_t - z*‖ ≤ ε`！
+
+### 成立前提（与被 Lean 精准抓出的边界）
+- **Lean 抓到的两个精确边界（故评 `MINOR_DIFF`）**：(1) 仿射直接预测奇偶损失 `≥ 1` 必须要求 **`d ≥ 2`**（`d = 1` 时奇偶就是线性函数 `x₀`！）；(2) 循环线性求解器显式补充 **`lamMin ≤ lamMax`** 以排除 `n = 0` 空矩阵退化。
+- **诚实范围边界**：DEQ 隐式微分假设存在可微平衡曲线 `z*(θ)`（未从零构造隐函数定理存在性）；CoT 与 Bellman-Ford 为确定性电路/松弛模型，未覆盖随机/可学习的 ACT 停机策略。
+
+### 极简具体例子（`looped_deq_cot_a39_witness`）
+- **DEQ 残差锐度与伴随**：`f(z) = z/2, z₀ = 4` 时 **`|f z₀ - z₀|/(1 - 1/2) = 4 = |z₀ - 0|`** 精确取等；`2×2` `J = diag(1/2, -1/3)`、`g = (1, 1), b = (1, 2)` 时前向 `dz = (2, 3/2)` 与伴随 `λ* = (2, 3/4)` 配对双双等于 **`7/2`**。
+- **循环求解与指数放大**：`A = diag(1, 3)` 最优 `η* = 1/2` 达 **`ρ* = 1/2`**；Chebyshev 仅 `t = 3` 次循环达到 **`8` 次**（`cos 8θ`）。
+- **CoT 与最短路**：`d = 8` 奇偶宽度 `4` **零误差** vs 任意仿射损失 **`≥ 1`**；`4` 节点有向链 **`t = 2` 输出 `⊤`（失败）**、**`t = 3` 输出 `3`（精确）**。
+- **ACT**：`q = 1/5, t_E = 2, t_H = 10` → 平均算力 **`18/5 = 3.6`**，节省 **`64%`**（`16/25`）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A39LoopedDEQAndCoTScratchpad.lean` **5 条公开主定理 + 1 条引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `deq_banach_fixed_point_and_implicit_grad`、`looped_transformer_linear_solver_and_chebyshev_depth`、`cot_scratchpad_parity_and_bellman_ford`、`adaptive_depth_halting_compute_tradeoff`、`looped_deq_cot_a39_witness`（+ `reluXor_mul`）。
+- **Kernel 公理核查**：CI 全库 `1666` 条声明及 `A39` 全部 **6/6** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（将 DEQ 加强至任意完备赋范空间，并诚实标注 `d ≥ 2`、`lamMin ≤ lamMax` 与曲线可微性假设；**第 188 个 Lean 文件、首个 `A-9` Level-2 前沿模块！**）。
+---
