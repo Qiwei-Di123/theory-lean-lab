@@ -6162,3 +6162,34 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1789` 条声明（`54841` 常量）及 `O44` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 3 项范围边界；且 Async-SGD Lyapunov 因子实际更紧。**第 206 个 Lean 文件，至此 16 个 Level-2 前沿全部达到 ≥ 2 模块！下一步开辟全新前沿 `M44` [`M-10` 算法统计学习理论：PAC-Bayes Donsker–Varadhan / 高斯 KL、完整 Ledoux–Talagrand Rademacher 收缩与有限样本 Split Conformal Prediction]！**）。
 ---
+
+## 2026-12-27 · M44 验真卡片：【开辟全新 Level-2 前沿 `M-10` · **第 207 个 Lean 文件！**】PAC-Bayes Donsker–Varadhan / 高斯泛化、完整 Ledoux–Talagrand Rademacher 收缩与有限样本 Split Conformal Prediction
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条公开定理/引理，0 `sorry`、0 错误、仅 4 个无害未用参数提示 `hK, hα0` + 1 条风格提示、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52171973921` / `commit dd75ef9`，`3342/3342` jobs，`M44` 编译 **`7.0s`**，`TheoryLab` **`1.8s`**，`check_integrity.py` **207** 文件通过，全部 `1794` 条声明（`54891` 常量）核验干净，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M44PACBayesRademacherAndConformalPrediction.lean`
+
+### 一句话白话
+**继 16 个 Level-2 前沿全部达成 ≥ 2 模块后，开辟全新前沿 `M-10`（算法统计学习理论），把三大分布无关与后验依赖泛化基石一次锁死在 Lean 4 内核里：**
+1. **PAC-Bayes Donsker–Varadhan 对偶与高斯权重 KL 泛化界（`pac_bayes_donsker_varadhan_and_mcallester`）**：在任意有限假设集（允许后验边界零概率 `Q k = 0`）上证毕精确 Donsker–Varadhan 等式 **`𝔼_Q[f] - KL(Q‖P) = log Z - KL(Q‖Q*) ≤ log Z`** 与唯一 Gibbs 达到者 `Q* ∝ P e^f`；由此直接导出 Catoni/McAllester PAC-Bayes 泛化界及精确最优温度 **`λ* = √(8(KL + log(1/δ))/n)`** 对应的经典根号界 **`√((KL(Q‖P) + log(1/δ))/(2n))`**；并精确证明 `d` 维各向同性高斯权重后验 `KL(𝒩(μ, σ²I) ‖ 𝒩(0, σ₀²I)) ≥ 0`，归零当且仅当 **`μ = 0` 且（`d = 0` 或 `σ = σ₀`）**！
+2. **完整有限样本 Ledoux–Talagrand Rademacher 收缩引理与线性 `ℓ₂` 球界（`rademacher_talagrand_contraction_and_linear_ball`）**：对**任意样本数 `n`**、**任意有限非空假设类 `S`** 与**任意 `L`-Lipschitz 激活/损失 `φ`**，通过逐坐标归纳剥离（`flip` 对合 + `peel_one_coord`）完整证毕 **`empRad(φ ∘ S) ≤ L · empRad(S)`**；再通过 Cauchy–Schwarz、离散 Jensen 与精确 Rademacher 符号正交性 `∑_σ σ_i σ_k = δ_{ik} 2^n`，锁死线性 `ℓ₂` 球复杂度上界 **`(B / n) √(∑_i ‖x_i‖₂²)`**！
+3. **有限样本分布无关 Split Conformal Prediction 覆盖率定理（`perm_last_uniform_prob` & `split_conformal_prediction_exact_coverage`）**：在全体 **`(n + 1)!` 个置换 `Equiv.Perm (Fin (n + 1))`** 上用对换双射证毕末位完全均匀性；在任意有序非一致性得分（**允许任意平局！**）与 `k = ⌈(n+1)(1-α)⌉`（`1 ≤ k ≤ n`）下，锁死**普适分布无关下界 `覆盖率 ≥ k/(n+1) ≥ 1 - α`**；若得分严格互异（无平局），则精确给出 **`覆盖率 = k/(n+1) < 1 - α + 1/(n+1)`**（而常数平局反例会突破上界达到 `1`！）！
+
+### 成立前提（与透明边界 / 诚实审阅）
+- **明确假设与诚实范围边界（评 `MINOR_DIFF`）**：
+  1. 定理 1 的 Catoni/McAllester 界以 Hoeffding-MGF 集中不等式 `𝔼_P[exp(nλ(R-R̂))] ≤ exp(nλ²/8)/δ` 为显式假设（未在 `MeasureTheory` 乘积空间内从头推导 i.i.d. Hoeffding）；McAllester 界显式要求 `δ < 1`（保证 `log(1/δ) > 0`、`λ* > 0`）及对所有 `λ > 0` 成立；高斯 KL 额外精准处理了 `d = 0` 退化边界。
+  2. 定理 3 的 `split_conformal_prediction_exact_coverage` 显式要求 `k ≤ n`（即 `α ≥ 1/(n+1)`，否则 `k = n+1` 时校准集不足），且与置换均匀引理 `perm_last_uniform_prob` 作为两条独立定理给出（未在文件内合成为单一未排序向量 `s ∘ π` 推论）。
+  3. 见证定理第 3 项实际证明 `empRad ≤ 1`（经 `√2/2 ≤ 1`），文件头注释中写 `= 1/2`（实际精确值确为 `1/2`，`ℓ₂` 球上界为 `√2/2 ≤ 1`）。
+
+### 极简具体例子（`pacbayes_rademacher_conformal_m44_witness`）
+- **Donsker–Varadhan**：先验 `P = (1/2, 1/2)`、`f = (log 3, 0)` ⇒ 精确配分函数 **`Z = 2`**，唯一最优后验 **`Q* = (3/4, 1/4)`**，精确达到上界 **`log 2`**！
+- **`d = 2` 高斯 PAC-Bayes KL**：`μ = (1, 1), σ = σ₀ = 1` ⇒ **`KL = 1`**。
+- **2 点线性 Rademacher**：`W = {+1, -1}, x = (1, -1), B = 1` ⇒ `empRad ≤ √2/2 ≤ 1`。
+- **Split Conformal（`n = 9, α = 1/5` ⇒ `k = 8`）**：互异得分 `a_i = i` 精确覆盖 **`4/5 ∈ [4/5, 9/10)`**；全平局常数得分 `a_i = 0` 覆盖率飙升至 **`1 > 9/10`**（直观揭示平局为何只保下界不保上界）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M44PACBayesRademacherAndConformalPrediction.lean` **5 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `pac_bayes_donsker_varadhan_and_mcallester`、`rademacher_talagrand_contraction_and_linear_ball`、`perm_last_uniform_prob`、`split_conformal_prediction_exact_coverage`、`pacbayes_rademacher_conformal_m44_witness`。
+- **Kernel 公理核查**：CI 全库 `1794` 条声明（`54891` 常量）及 `M44` 全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 3 项范围边界，并在完整任意 `n` 的 Ledoux–Talagrand 归纳剥离与 `(n+1)!` 置换双射上**零妥协全精确**！**第 207 个 Lean 文件，开辟全新 `M-10` 前沿！下一步轮换开辟全新 `A-10` 前沿 `A44` [机制可解释性、叠加表示与概念擦除：Welch 界与 Elhage 叠加相变、Donoho–Elad `ℓ₁`/SAE 恢复与秩-1 LEACE 斜交擦除]！**）。
+---
+

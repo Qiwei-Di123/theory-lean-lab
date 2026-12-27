@@ -20,14 +20,84 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `19fe5d7`, committed `2026-12-27 20:43:53 +0000`)
-- **Generated**: `2026-12-27 20:47 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `dd75ef9`, committed `2026-12-27 21:10:10 +0000`)
+- **Generated**: `2026-12-27 21:16 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 208 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `208` Lean files (`144,437` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
+- **Scale**: `208` Lean files (`145,012` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=44 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M44` — M44 (`M-10` | New Level-2 Frontier: Algorithmic Statistical Learning Theory): — PAC-Bayes Donsker–Varadhan / Gaussian Generalization, Exact Ledoux–Talagrand — Rademacher Contractio
+*File*: `TheoryLab/NNSubRiemannian/M44PACBayesRademacherAndConformalPrediction.lean` (842 lines | 4 theorems, 1 lemmas, 4 defs)
+
+**Definitions**: `klFin`, `gaussKLd`, `radSign`, `empRad`
+
+```lean
+theorem pac_bayes_donsker_varadhan_and_mcallester :
+    (∀ (K : ℕ) (hK : 0 < K) (P Q f : Fin K → ℝ),
+      (∀ k, 0 < P k) → ∑ k : Fin K, P k = 1 →
+      (∀ k, 0 ≤ Q k) → ∑ k : Fin K, Q k = 1 →
+      let Z := ∑ k : Fin K, P k * Real.exp (f k)
+      let Qstar := fun k : Fin K => P k * Real.exp (f k) / Z
+      0 < Z ∧
+      (∑ k : Fin K, Q k * f k) - klFin Q P = Real.log Z - klFin Q Qstar ∧
+      (∑ k : Fin K, Q k * f k) - klFin Q P ≤ Real.log Z ∧
+      ((∑ k : Fin K, Q k * f k) - klFin Q P = Real.log Z ↔ Q = Qstar)) ∧
+    (∀ (K : ℕ) (hK : 0 < K) (P Q R Rhat : Fin K → ℝ) (n lam δ : ℝ),
+      (∀ k, 0 < P k) → ∑ k : Fin K, P k = 1 →
+      (∀ k, 0 ≤ Q k) → ∑ k : Fin K, Q k = 1 →
+      0 < n → 0 < lam → 0 < δ → δ ≤ 1 →
+      (∑ k : Fin K, P k * Real.exp (n * lam * (R k - Rhat k))) ≤ Real.exp (n * lam ^ 2 / 8) / δ →
+      ∑ k : Fin K, Q k * R k ≤ ∑ k : Fin K, Q k * Rhat k +
+        (klFin Q P + Real.log (1 / δ)) / (n * lam) + lam / 8) ∧
+    (∀ (K : ℕ) (hK : 0 < K) (P Q R Rhat : Fin K → ℝ) (n δ : ℝ),
+      (∀ k, 0 < P k) → ∑ k : Fin K, P k = 1 →
+      (∀ k, 0 ≤ Q k) → ∑ k : Fin K, Q k = 1 →
+      0 < n → 0 < δ → δ < 1 →
+      (∀ lam : ℝ, 0 < lam →
+        ∑ k : Fin K, P k * Real.exp (n * lam * (R k - Rhat k)) ≤ Real.exp (n * lam ^ 2 / 8) / δ) →
+      ∑ k : Fin K, Q k * R k ≤ ∑ k : Fin K, Q k * Rhat k +
+        Real.sqrt ((klFin Q P + Real.log (1 / δ)) / (2 * n))) ∧
+    (∀ (d : ℕ) (μ : Fin d → ℝ) (σ σ0 : ℝ), 0 < σ → 0 < σ0 →
+      0 ≤ gaussKLd μ σ σ0 ∧ (gaussKLd μ σ σ0 = 0 ↔ (∀ i : Fin d, μ i = 0) ∧ (d = 0 ∨ σ = σ0)))
+
+theorem rademacher_talagrand_contraction_and_linear_ball :
+    (∀ (n : ℕ) (S : Finset (Fin n → ℝ)) (hS : S.Nonempty) (φ : ℝ → ℝ) (L : ℝ),
+      0 ≤ L → (∀ x y : ℝ, |φ x - φ y| ≤ L * |x - y|) →
+      empRad (S.image (fun f i => φ (f i))) (hS.image _) ≤ L * empRad S hS) ∧
+    (∀ (n d : ℕ) (W : Finset (Fin d → ℝ)) (hW : W.Nonempty) (x : Fin n → Fin d → ℝ) (B : ℝ),
+      0 ≤ B → (∀ w ∈ W, ∑ j : Fin d, (w j) ^ 2 ≤ B ^ 2) →
+      empRad (W.image (fun w i => ∑ j : Fin d, w j * x i j)) (hW.image _) ≤
+        (B / (n : ℝ)) * Real.sqrt (∑ i : Fin n, ∑ j : Fin d, (x i j) ^ 2))
+
+theorem split_conformal_prediction_exact_coverage {n : ℕ} (hn : 0 < n)
+    (a : Fin (n + 1) → ℝ) (hmono : Monotone a) (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1)
+    (hk_le : Nat.ceil (((n + 1 : ℕ) : ℝ) * (1 - α)) ≤ n) :
+    let k : ℕ := Nat.ceil (((n + 1 : ℕ) : ℝ) * (1 - α))
+    let qHat := fun j : Fin (n + 1) => a (j.succAbove ⟨k - 1, by omega⟩)
+    (1 ≤ k ∧ k ≤ n) ∧
+    (1 - α ≤ (k : ℝ) / ((n + 1 : ℕ) : ℝ)) ∧
+    ((k : ℝ) / ((n + 1 : ℕ) : ℝ) < 1 - α + 1 / ((n + 1 : ℕ) : ℝ)) ∧
+    (∀ j : Fin (n + 1), j.val < k → a j ≤ qHat j) ∧
+    (1 - α ≤ (∑ j : Fin (n + 1), if a j ≤ qHat j then (1 : ℝ) else 0) / ((n + 1 : ℕ) : ℝ)) ∧
+    (StrictMono a →
+      (∀ j : Fin (n + 1), a j ≤ qHat j ↔ j.val < k) ∧
+      (∑ j : Fin (n + 1), if a j ≤ qHat j then (1 : ℝ) else 0) / ((n + 1 : ℕ) : ℝ) =
+        (k : ℝ) / ((n + 1 : ℕ) : ℝ) ∧
+      (∑ j : Fin (n + 1), if a j ≤ qHat j then (1 : ℝ) else 0) / ((n + 1 : ℕ) : ℝ) <
+        1 - α + 1 / ((n + 1 : ℕ) : ℝ))
+
+theorem pacbayes_rademacher_conformal_m44_witness :
+    (let P : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     let f : Fin 2 → ℝ := ![Real.log 3, 0]
+     let Qstar : Fin 2 → ℝ := ![3 / 4, 1 / 4]
+     ∑ k : Fin 2, P k * Real.exp (f k) = 2 ∧
+     (∑ k : Fin 2, Qstar k * f k) - klFin Qstar P = Real.log 2) ∧
+    gaussKLd (d
+
+```
 
 ### `O44` — O44 (`O-9` | Level-2 Deepening toward `✅ SOLID`): Hessian-Lipschitz Coupled Saddle Escape, — Heterogeneous Non-Scalar Matrix Local-SGD Bias & Random-Delay Async-SGD Moment Separati
 *File*: `TheoryLab/NNSubRiemannian/O44HessianLipEscapeHeteroLocalSGDAndRandomDelay.lean` (790 lines | 4 theorems, 0 lemmas, 9 defs)
@@ -645,106 +715,5 @@ theorem sde_kramers_heavytail_o43_witness :
     paretoBatchMSEProxy (3 / 2) 1 4 = 6 ∧
     paretoBatchMSEProxy (3 / 2) 1 (paretoOptClip (3 / 2) 1) < 5 ∧
     paretoOptClip (3 / 2) 8 = 4 * paretoOptClip (3 / 2) 1
-
-```
-
-### `D42` — D42 (`D-6` | Level-2 Deepening): Exact Infinite-Width ReLU `TV¹` Representer Theorem, Homogeneous ReLU Noether Balance & Positive-Cone Coupled Flow, and Single-Frequency `ℤ_p` Grok
-*File*: `TheoryLab/NNSubRiemannian/D42ReLUTV1NoetherAndGrokking.lean` (1165 lines | 4 theorems, 0 lemmas, 14 defs)
-
-**Definitions**: `relu`, `reluDeriv`, `secSlope`, `discreteTV1`, `reluNet`, `zpAngle`, `genUC`, `genVC`, `genWC`, `genUS`, `genVS`, `genWS`, `fourierGen`, `fourierGenNormSq`
-
-```lean
-theorem relu_tv1_exact_representer_theorem {N : ℕ} (hN : 2 ≤ N)
-    (x y : Fin (N + 1) → ℝ) (hx : ∀ i : Fin N, x i.castSucc < x i.succ) :
-    (∀ (m : ℕ) (a w b : Fin m → ℝ) (c d : ℝ),
-      (∀ i : Fin (N + 1), reluNet a w b c d (x i) = y i) →
-      discreteTV1 x y ≤ ∑ k : Fin m, |a k * w k| ∧
-      ∑ k : Fin m, |a k * w k| ≤ (1 / 2 : ℝ) * ∑ k : Fin m, (a k ^ 2 + w k ^ 2) ∧
-      (∑ k : Fin m, |a k * w k| = (1 / 2 : ℝ) * ∑ k : Fin m, (a k ^ 2 + w k ^ 2) ↔
-        ∀ k : Fin m, |a k| = |w k|)) ∧
-    (∃ (a w b : Fin (N - 1) → ℝ) (c d : ℝ),
-      (∀ i : Fin (N + 1), reluNet a w b c d (x i) = y i) ∧
-      (∀ j : Fin (N - 1), |a j| = |w j|) ∧
-      ∑ j : Fin (N - 1), |a j * w j| = discreteTV1 x y ∧
-      (1 / 2 : ℝ) * ∑ j : Fin (N - 1), (a j ^ 2 + w j ^ 2) = discreteTV1 x y)
-
-theorem relu_homogeneous_noether_and_positive_cone_flow :
-    (∀ z : ℝ, z ≠ 0 → HasDerivAt relu (reluDeriv z) z ∧ z * reluDeriv z = relu z) ∧
-    (∀ {m d S : ℕ} (x : Fin S → Fin d → ℝ) (r : ℝ → Fin S → ℝ)
-      (a : Fin m → ℝ → ℝ) (W : Fin m → Fin d → ℝ → ℝ) (t₀ t₁ : ℝ),
-      t₀ ≤ t₁ →
-      (∀ t ∈ Set.Icc t₀ t₁, ∀ (j : Fin m) (s : Fin S), ∑ i : Fin d, W j i t * x s i ≠ 0) →
-      (∀ t ∈ Set.Icc t₀ t₁, ∀ j : Fin m,
-        HasDerivAt (a j) (∑ s : Fin S, r t s * relu (∑ i : Fin d, W j i t * x s i)) t) →
-      (∀ t ∈ Set.Icc t₀ t₁, ∀ (j : Fin m) (i : Fin d),
-        HasDerivAt (W j i) (∑ s : Fin S,
-          r t s * a j t * reluDeriv (∑ i' : Fin d, W j i' t * x s i') * x s i) t) →
-      (∀ t ∈ Set.Icc t₀ t₁, ∀ j : Fin m,
-        HasDerivAt (fun τ => a j τ ^ 2 - ∑ i : Fin d, W j i τ ^ 2) 0 t) ∧
-      (∀ j : Fin m, a j t₁ ^ 2 - ∑ i : Fin d, W j i t₁ ^ 2 =
-        a j t₀ ^ 2 - ∑ i : Fin d, W j i t₀ ^ 2)) ∧
-    (∀ {m d : ℕ} (hd : 0 < d) (c : Fin d → ℝ)
-      (a : Fin m → ℝ → ℝ) (W : Fin m → Fin d → ℝ → ℝ) (t : ℝ),
-      let f : ℝ → Fin d → ℝ := fun τ i => ∑ j : Fin m, a j τ * W j i τ
-      let R : Fin d → ℝ := fun i => c i - f t i
-      (∀ j : Fin m,
-        HasDerivAt (a j) ((∑ i : Fin d, R i * W j i t) / (2 * (d : ℝ))) t) →
-      (∀ (j : Fin m) (i : Fin d),
-        HasDerivAt (W j i) ((a j t * R i) / (2 * (d : ℝ))) t) →
-      (∀ j : Fin m, HasDerivAt (fun τ => a j τ ^ 2 - ∑ i : Fin d, W j i τ ^ 2) 0 t) ∧
-      HasDerivAt (fun τ => (1 / 2 : ℝ) * ∑ i : Fin d, (c i - f τ i) ^ 2)
-        (-(∑ j : Fin m, ((∑ i : Fin d, W j i t * R i) ^ 2 +
-          a j t ^ 2 * ∑ i : Fin d, R i ^ 2)) / (2 * (d : ℝ))) t ∧
-      (-(∑ j : Fin m, ((∑ i : Fin d, W j i t * R i) ^ 2 +
-          a j t ^ 2 * ∑ i : Fin d, R i ^ 2)) / (2 * (d : ℝ)) ≤ 0) ∧
-      (((∃ i : Fin d, R i ≠ 0) ∧ (∃ j : Fin m, a j t ≠ 0)) →
-        -(∑ j : Fin m, ((∑ i : Fin d, W j i t * R i) ^ 2 +
-          a j t ^ 2 * ∑ i : Fin d, R i ^ 2)) / (2 * (d : ℝ)) < 0))
-
-theorem zp_grokking_fourier_vs_memorizer_norm_crossover (p : ℕ) (hp : 5 ≤ p) :
-    (∀ a b c : Fin p,
-      fourierGen p a b c =
-        Real.cos (2 * Real.pi * ((a.val : ℝ) + (b.val : ℝ) - (c.val : ℝ)) / (p : ℝ))) ∧
-    (0 < 1 - Real.cos (2 * Real.pi / (p : ℝ)) ∧
-     ∀ a b c : Fin p,
-       (c.val = (a.val + b.val) % p → fourierGen p a b c = 1) ∧
-       (c.val ≠ (a.val + b.val) % p →
-         fourierGen p a b c ≤ Real.cos (2 * Real.pi / (p : ℝ)) ∧
-         1 - Real.cos (2 * Real.pi / (p : ℝ)) ≤
-           fourierGen p a b ⟨(a.val + b.val) % p, Nat.mod_lt _ (by omega)⟩ - fourierGen p a b c)) ∧
-    fourierGenNormSq p ≤ 13 * (p : ℝ) ∧
-    (∀ (S : Finset (Fin p × Fin p)) (mem : Fin p × Fin p → Fin p → ℝ),
-      (∀ z ∉ S, ∀ c : Fin p, mem z c = 0) →
-      (∀ z ∈ S, 1 ≤ mem z ⟨(z.1.val + z.2.val) % p, Nat.mod_lt _ (by omega)⟩) →
-      (S.card : ℝ) ≤ ∑ z : Fin p × Fin p, ∑ c : Fin p, (mem z c) ^ 2 ∧
-      (∀ z ∉ S, ∀ c : Fin p, mem z c = mem z ⟨(z.1.val + z.2.val) % p, Nat.mod_lt _ (by omega)⟩) ∧
-      (∀ α : ℝ, 0 < α → α * (p : ℝ) ^ 2 ≤ (S.card : ℝ) → 13 / α < (p : ℝ) →
-        fourierGenNormSq p < ∑ z : Fin p × Fin p, ∑ c : Fin p, (mem z c) ^ 2))
-
-theorem relu_tv1_noether_grokking_d42_witness :
-    let x : Fin 4 → ℝ := ![0, 1, 2, 3]
-    let y : Fin 4 → ℝ := ![0, 1, 0, 3]
-    let cP : Fin 2 → ℝ := ![2, 1]
-    let aP : Fin 2 → ℝ → ℝ := ![fun τ => 1 + τ / 4, fun _ => 1]
-    let WP : Fin 2 → Fin 2 → ℝ → ℝ :=
-      ![![fun τ => 1 + τ / 4, fun _ => 0], ![fun τ => τ / 4, fun _ => 1]]
-    (discreteTV1 x y = 6 ∧
-     (∀ (m : ℕ) (a w b : Fin m → ℝ) (c d : ℝ),
-       (∀ i : Fin 4, reluNet a w b c d (x i) = y i) →
-       (6 : ℝ) ≤ (1 / 2 : ℝ) * ∑ k : Fin m, (a k ^ 2 + w k ^ 2)) ∧
-     (∃ (a w b : Fin 2 → ℝ) (c d : ℝ),
-       (∀ i : Fin 4, reluNet a w b c d (x i) = y i) ∧
-       (1 / 2 : ℝ) * ∑ j : Fin 2, (a j ^ 2 + w j ^ 2) = 6)) ∧
-    ((∀ j : Fin 2, HasDerivAt (fun τ => aP j τ ^ 2 - ∑ i : Fin 2, WP j i τ ^ 2) 0 0) ∧
-     HasDerivAt (fun τ => (1 / 2 : ℝ) * ∑ i : Fin 2, (cP i - ∑ j : Fin 2, aP j τ * WP j i τ) ^ 2)
-       (-3 / 4 : ℝ) 0) ∧
-    (fourierGen 5 ⟨2, by norm_num⟩ ⟨4, by norm_num⟩ ⟨1, by norm_num⟩ = 1 ∧
-     fourierGen 5 ⟨2, by norm_num⟩ ⟨4, by norm_num⟩ ⟨3, by norm_num⟩ ≤ Real.cos (2 * Real.pi / 5) ∧
-     Real.cos (2 * Real.pi / 5) < 1) ∧
-    (∀ (S : Finset (Fin 29 × Fin 29)) (mem : Fin 29 × Fin 29 → Fin 29 → ℝ),
-      (∀ z ∉ S, ∀ c : Fin 29, mem z c = 0) →
-      (∀ z ∈ S, 1 ≤ mem z ⟨(z.1.val + z.2.val) % 29, Nat.mod_lt _ (by norm_num)⟩) →
-      421 ≤ S.card →
-      fourierGenNormSq 29 < ∑ z : Fin 29 × Fin 29, ∑ c : Fin 29, (mem z c) ^ 2)
 
 ```

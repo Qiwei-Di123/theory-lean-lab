@@ -21,10 +21,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `19fe5d7`, committed `2026-12-27 20:43:53 +0000`)
-- **Generated**: `2026-12-27 20:47 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `dd75ef9`, committed `2026-12-27 21:10:10 +0000`)
+- **Generated**: `2026-12-27 21:16 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 208 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `208` Lean files (`144,437` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
+- **Scale**: `208` Lean files (`145,012` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=44 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
 
 ---
@@ -158,6 +158,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`M-7`** | `M` | Information Theory, Bottleneck, Compression & Rate-Distortion | 🟡 PROTOTYPE | `M37, M41` — exact Gaussian reverse water-filling optimality/uniqueness/pruning cutoff, finite-alphabet Shannon Data-Processing chain rule (`I(X;Y)-I(X;Z)=I(X;Y|Z)≥0` with sufficiency iff), & Gaussian Information Bottleneck 2nd-order phase transition (`β_c = 1/ρ²`); AND `M41` non-Gaussian finite-alphabet Blahut–Arimoto exact double-KL descent, Csiszár–Tusnády `O(1/T)` (`≤ log n / T`) rate & Fejér KL monotonicity, prefix-free Kraft + full Kraft–McMillan uniquely decodable bound, Shannon `H₂(p)` lower bound iff & Shannon–Fano `< H₂ + 1` ceiling, inner-product centroid Pythagorean split, monotone Lloyd–Max descent, & exact `K`-bin Bennett `Δ²/12` law. Gap: non-Gaussian Blahut–Arimoto IB, converse Kraft code construction, MDL/Kolmogorov complexity bounds, & discrete multi-layer neural quantization rate-distortion limits. |
 | **`M-8`** | `M` | Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges | 🟡 PROTOTYPE | `M38, M42` — exact Gibbs inequality (allowing boundary zeros), Fenchel-Rockafellar duality gap `F_τ(μ)-D(λ) = ½‖r-λ‖² + τ KL(μ‖G_λ)`, Boltzmann-Gibbs global optimality & strict uniqueness, Fisher-Rao birth-death dissipation `-Var_μ(g) ≤ 0` with zero spurious local minima, exact finite-particle `O(1/m)` product variance, coordinatewise Kantorovich/W₁ sensitivity, & `1/m` vs `1/√m` velocity scaling; AND `M42` finite `(m,n)` entropic-OT Fenchel–Kantorovich & log-sum-exp strong duality, Sinkhorn row/col monotone ascent & KL drop, `ε → ∞` convergence for both Gibbs kernel & ANY optimal coupling via `D40.finite_pinsker` (`≤ 2√(M_C/ε)`), 1D Gaussian `W₂²` coupling bound & Brenier iff, McCann `λ`-strong displacement convexity + exact 2nd derivative, closed-form JKO proximal optimality/uniqueness/no-overshoot/`(1+ηλ)^{-k}` contraction, 1D Gaussian LSI & Talagrand `T₂`, exact OU Fokker–Planck & 2-point symmetric LSI (`-α log(1-s²)`) exponential KL decay, & real inner-product-space McKean–Vlasov Grönwall stability (incl. uniform-in-time confining contraction). Gap: Sinkhorn & Brouwer fixed-point existence, infinite-D `MeasureTheory` Wasserstein-2 PDE existence, & stochastic Itô propagation of chaos. |
 | **`M-9`** | `M` | Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws | 🟡 PROTOTYPE | `M39, M43` — exact Best-of-`N` exponential lower bound `N ≥ (1 - η) p^{-H}` & log-factor bound vs oracle PRM quasi-linear `B H = O((H/p) log(H/η))`, exact equal-budget pointwise dominance (`prmSuccess ≥ bonSuccess`, strict for `H, B ≥ 2`), noisy PRM horizon ceiling `qStep^H` & attainment transition, CoT 2-state error vs self-correction exact closed form / oscillation / `β > α` majority phase transition, binary noisy-verifier Best-of-`N` precision cancellation & monotonicity trichotomy + 3-type Goodhart rise-then-collapse `(1-ε)^N - (1-q-ε)^N → 0`, general finite-state Doeblin Markov KL contraction `(1 - a)^T → 0`, and 1D Gaussian VP DDPM forward KL contraction `(1 - β)^T → 0`; AND `M43` (203rd file, **0 warnings**!) exact odd-sample `(2m+1)` Condorcet majority-vote symmetry, 1-step recurrence `C(2m+1,m) p^{m+1}(1-p)^{m+1}(1-2p)`, sharp `p = 1/2` phase transition & Chernoff decay `(1-p)(4p(1-p))^m → 0`, Galton–Watson `B`-branch reasoning-tree subcritical `(Bp)^H → 0` / critical `≤ 4/(H+4)` / supercritical `q* < 1` & `B = 2` closed-form survival `≥ (2p-1)/p²`, UCB1 separation + `O(log T)` + gap-free `O(√(KT log T))` vs linear `Ω(T)` uniform + PUCT equal-`Q` equilibrium, `d`-D isotropic Gaussian reverse-diffusion score-error KL `h ‖s*-ŝ‖₂²` + `d`-D diagonal VP-DDPM prior decay (reusing `M39.gaussKL`), and normed-space synchronous-coupling `W₂` contraction (`ρ < 1`) vs drift (`ρ > 1`). Gap: correlated/non-i.i.d. reasoning trees, `MeasureTheory` stochastic UCB1 Hoeffding union bounds, and continuous-time Itô Girsanov integrals for non-Gaussian reverse diffusion. |
+| **`M-10`** | `M` | Algorithmic Statistical Learning Theory (PAC-Bayes, Rademacher & Conformal) | 🟡 PROTOTYPE | `M44` (207th Lean file!) — exact finite-alphabet Donsker–Varadhan variational inequality (allowing boundary zeros `Q k = 0`) & unique Gibbs maximizer `Q* ∝ P e^f`, Catoni/McAllester PAC-Bayes generalization bound with exact optimal `λ* = √(8(KL+log(1/δ))/n)` yielding `√((KL+log(1/δ))/(2n))`, exact `d`-D isotropic Gaussian PAC-Bayes KL nonnegativity & uniqueness (`μ = 0 ∧ (d = 0 ∨ σ = σ₀)`), full inductive-peeling finite-sample Ledoux–Talagrand Rademacher Contraction Lemma (all `n`, finite nonempty `S`, `L`-Lipschitz `φ`) + exact `ℓ₂`-ball linear-predictor bound `(B/n) √(∑‖x_i‖₂²)`, exact `(n+1)!` permutation-uniformity (`Equiv.Perm`), and distribution-free split conformal prediction coverage (`≥ k/(n+1) ≥ 1-α` for arbitrary ties, exact `= k/(n+1) < 1-α+1/(n+1)` for distinct scores, constant-score tie counterexample). Gap: `MeasureTheory` product-space Hoeffding-MGF & McDiarmid bounded-differences concentration, covering-number / Dudley entropy integrals, and adaptive/weighted conformal prediction under shift. |
 
 
 ---
@@ -243,7 +244,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A41`** (4 thms): A41 (`A-8` | Level-2 Deepening toward `SOLID`: Equivariant, Geometric, Graph & Multimodal Architectures): — `S…
 - **`A42`** (4 thms): A42 (`A-6` | Level-2 Deepening): Dyck-1 / `a^n b^n` vs. Finite-State Automata, Associative Recall & `IP₂` Lind…
 - **`A43`** (4 thms): A43 (`A-9` | Level-2 Deepening): Contractive DEQ Parameter Sensitivity, — Anchored vs. Collapsing Looped Atten…
-- **`A44`** (4 thms): A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & SAEs): — Welch Bound & Toy-M…
+- **`A44`** (4 thms): A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bo…
 
 ### Pillar 3 (`O`) — Optimizers & Large-Step Stability (44 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
@@ -386,6 +387,74 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
 
+### `M44` — M44 (`M-10` | New Level-2 Frontier: Algorithmic Statistical Learning Theory): — PAC-Bayes Donsker–Varadhan / Gaussian Generalization, Exact Ledoux–Talagrand — Rademacher Contractio
+*File*: `TheoryLab/NNSubRiemannian/M44PACBayesRademacherAndConformalPrediction.lean` (842 lines | 4 theorems, 1 lemmas, 4 defs)
+
+```lean
+theorem pac_bayes_donsker_varadhan_and_mcallester :
+    (∀ (K : ℕ) (hK : 0 < K) (P Q f : Fin K → ℝ),
+      (∀ k, 0 < P k) → ∑ k : Fin K, P k = 1 →
+      (∀ k, 0 ≤ Q k) → ∑ k : Fin K, Q k = 1 →
+      let Z := ∑ k : Fin K, P k * Real.exp (f k)
+      let Qstar := fun k : Fin K => P k * Real.exp (f k) / Z
+      0 < Z ∧
+      (∑ k : Fin K, Q k * f k) - klFin Q P = Real.log Z - klFin Q Qstar ∧
+      (∑ k : Fin K, Q k * f k) - klFin Q P ≤ Real.log Z ∧
+      ((∑ k : Fin K, Q k * f k) - klFin Q P = Real.log Z ↔ Q = Qstar)) ∧
+    (∀ (K : ℕ) (hK : 0 < K) (P Q R Rhat : Fin K → ℝ) (n lam δ : ℝ),
+      (∀ k, 0 < P k) → ∑ k : Fin K, P k = 1 →
+      (∀ k, 0 ≤ Q k) → ∑ k : Fin K, Q k = 1 →
+      0 < n → 0 < lam → 0 < δ → δ ≤ 1 →
+      (∑ k : Fin K, P k * Real.exp (n * lam * (R k - Rhat k))) ≤ Real.exp (n * lam ^ 2 / 8) / δ →
+      ∑ k : Fin K, Q k * R k ≤ ∑ k : Fin K, Q k * Rhat k +
+        (klFin Q P + Real.log (1 / δ)) / (n * lam) + lam / 8) ∧
+    (∀ (K : ℕ) (hK : 0 < K) (P Q R Rhat : Fin K → ℝ) (n δ : ℝ),
+      (∀ k, 0 < P k) → ∑ k : Fin K, P k = 1 →
+      (∀ k, 0 ≤ Q k) → ∑ k : Fin K, Q k = 1 →
+      0 < n → 0 < δ → δ < 1 →
+      (∀ lam : ℝ, 0 < lam →
+        ∑ k : Fin K, P k * Real.exp (n * lam * (R k - Rhat k)) ≤ Real.exp (n * lam ^ 2 / 8) / δ) →
+      ∑ k : Fin K, Q k * R k ≤ ∑ k : Fin K, Q k * Rhat k +
+        Real.sqrt ((klFin Q P + Real.log (1 / δ)) / (2 * n))) ∧
+    (∀ (d : ℕ) (μ : Fin d → ℝ) (σ σ0 : ℝ), 0 < σ → 0 < σ0 →
+      0 ≤ gaussKLd μ σ σ0 ∧ (gaussKLd μ σ σ0 = 0 ↔ (∀ i : Fin d, μ i = 0) ∧ (d = 0 ∨ σ = σ0)))
+
+theorem rademacher_talagrand_contraction_and_linear_ball :
+    (∀ (n : ℕ) (S : Finset (Fin n → ℝ)) (hS : S.Nonempty) (φ : ℝ → ℝ) (L : ℝ),
+      0 ≤ L → (∀ x y : ℝ, |φ x - φ y| ≤ L * |x - y|) →
+      empRad (S.image (fun f i => φ (f i))) (hS.image _) ≤ L * empRad S hS) ∧
+    (∀ (n d : ℕ) (W : Finset (Fin d → ℝ)) (hW : W.Nonempty) (x : Fin n → Fin d → ℝ) (B : ℝ),
+      0 ≤ B → (∀ w ∈ W, ∑ j : Fin d, (w j) ^ 2 ≤ B ^ 2) →
+      empRad (W.image (fun w i => ∑ j : Fin d, w j * x i j)) (hW.image _) ≤
+        (B / (n : ℝ)) * Real.sqrt (∑ i : Fin n, ∑ j : Fin d, (x i j) ^ 2))
+
+theorem split_conformal_prediction_exact_coverage {n : ℕ} (hn : 0 < n)
+    (a : Fin (n + 1) → ℝ) (hmono : Monotone a) (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1)
+    (hk_le : Nat.ceil (((n + 1 : ℕ) : ℝ) * (1 - α)) ≤ n) :
+    let k : ℕ := Nat.ceil (((n + 1 : ℕ) : ℝ) * (1 - α))
+    let qHat := fun j : Fin (n + 1) => a (j.succAbove ⟨k - 1, by omega⟩)
+    (1 ≤ k ∧ k ≤ n) ∧
+    (1 - α ≤ (k : ℝ) / ((n + 1 : ℕ) : ℝ)) ∧
+    ((k : ℝ) / ((n + 1 : ℕ) : ℝ) < 1 - α + 1 / ((n + 1 : ℕ) : ℝ)) ∧
+    (∀ j : Fin (n + 1), j.val < k → a j ≤ qHat j) ∧
+    (1 - α ≤ (∑ j : Fin (n + 1), if a j ≤ qHat j then (1 : ℝ) else 0) / ((n + 1 : ℕ) : ℝ)) ∧
+    (StrictMono a →
+      (∀ j : Fin (n + 1), a j ≤ qHat j ↔ j.val < k) ∧
+      (∑ j : Fin (n + 1), if a j ≤ qHat j then (1 : ℝ) else 0) / ((n + 1 : ℕ) : ℝ) =
+        (k : ℝ) / ((n + 1 : ℕ) : ℝ) ∧
+      (∑ j : Fin (n + 1), if a j ≤ qHat j then (1 : ℝ) else 0) / ((n + 1 : ℕ) : ℝ) <
+        1 - α + 1 / ((n + 1 : ℕ) : ℝ))
+
+theorem pacbayes_rademacher_conformal_m44_witness :
+    (let P : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     let f : Fin 2 → ℝ := ![Real.log 3, 0]
+     let Qstar : Fin 2 → ℝ := ![3 / 4, 1 / 4]
+     ∑ k : Fin 2, P k * Real.exp (f k) = 2 ∧
+     (∑ k : Fin 2, Qstar k * f k) - klFin Qstar P = Real.log 2) ∧
+    gaussKLd (d
+
+```
+
 ### `O44` — O44 (`O-9` | Level-2 Deepening toward `✅ SOLID`): Hessian-Lipschitz Coupled Saddle Escape, — Heterogeneous Non-Scalar Matrix Local-SGD Bias & Random-Delay Async-SGD Moment Separati
 *File*: `TheoryLab/NNSubRiemannian/O44HessianLipEscapeHeteroLocalSGDAndRandomDelay.lean` (790 lines | 4 theorems, 0 lemmas, 9 defs)
 
@@ -507,103 +576,5 @@ theorem saddle_localsgd_async_o44_witness :
      asyncSteadyVar (1 / 2) (1 / 2) 1 = 20 / 11 ∧
      asyncSteadyVar (1 / 2) 0 1 = 4 / 3 ∧
      (4 / 3 : ℝ) < 20 / 11)
-
-```
-
-### `D43` — D43 (`D-7` | Level-2 Deepening toward `✅ SOLID`): Nonlinear Logistic Spurious-Shortcut — Equilibrium & Dynamics, Multi-Class Temperature-Scaling Calibration Optimality, and — Conti
-*File*: `TheoryLab/NNSubRiemannian/D43SpuriousDynamicsTempScalingAndRadonNikodym.lean` (1244 lines | 4 theorems, 0 lemmas, 19 defs)
-
-```lean
-theorem spurious_logistic_shortcut_phase_and_dro {p : ℝ} (hp1 : 1 / 2 < p) (hp2 : p < 1) :
-    0 < bAsym p ∧ bInit p = 2 * bAsym p ∧ bStar p 0 = bInit p ∧
-    (∀ a : ℝ, bAsym p < bStar p a) ∧
-    StrictAnti (bStar p) ∧
-    (∀ a : ℝ, 0 ≤ a → bAsym p < bStar p a ∧ bStar p a ≤ bInit p) ∧
-    Tendsto (bStar p) atTop (𝓝 (bAsym p)) ∧
-    (∀ a b : ℝ, b ≠ bStar p a → spurLogLoss p a (bStar p a) < spurLogLoss p a b) ∧
-    (HasDerivAt (fun x => spurLogLoss p x 0) (-(1 / 2)) 0 ∧
-     HasDerivAt (fun y => spurLogLoss p 0 y) (-(p - 1 / 2)) 0 ∧
-     (∀ a b : ℝ, (deriv (fun x => spurLogLoss p x b) a) < 0) ∧
-     (∀ a b : ℝ, 0 ≤ a → b ≤ bAsym p → deriv (fun y => spurLogLoss p a y) b < 0) ∧
-     (∀ a b : ℝ, 0 < a → bInit p ≤ b → 0 < deriv (fun y => spurLogLoss p a y) b)) ∧
-    (0 < aFlip p ∧ bStar p (aFlip p) = aFlip p ∧
-     (∀ a : ℝ, a < aFlip p → a - bStar p a < 0) ∧
-     (∀ a : ℝ, aFlip p < a → 0 < a - bStar p a)) ∧
-    (∀ a b : ℝ, droLogLoss a 0 = logLoss a ∧ (b ≠ 0 → droLogLoss a 0 < droLogLoss a b))
-
-theorem temperature_scaling_multiclass_calibration {N K : ℕ} (hN : 0 < N) (hK : 0 < K)
-    (z y : Fin N → Fin K → ℝ) (hy_sum : ∀ i, ∑ k : Fin K, y i k = 1) :
-    (∀ β : ℝ, tempNLL β z y =
-      (∑ i : Fin N, -∑ k : Fin K, y i k * Real.log (tempSoftmax β (z i) k)) / (N : ℝ)) ∧
-    tempNLL 0 z y = Real.log (K : ℝ) ∧
-    (∀ (β : ℝ) (c : Fin N → ℝ),
-      tempNLL β (fun i k => z i k + c i) y = tempNLL β z y) ∧
-    (∀ (β : ℝ), 0 < β → ∀ (i : Fin N) (k₁ k₂ : Fin K),
-      tempSoftmax β (z i) k₁ > tempSoftmax β (z i) k₂ ↔ z i k₁ > z i k₂) ∧
-    (∀ β : ℝ, HasDerivAt (fun t => tempNLL t z y) (tempNLLGrad β z y) β) ∧
-    (∀ β : ℝ, HasDerivAt (fun t => tempNLLGrad t z y) (tempNLLHess β z) β) ∧
-    (∀ β : ℝ, 0 ≤ tempNLLHess β z ∧
-      (0 < tempNLLHess β z ↔ ∃ i : Fin N, ∃ k₁ k₂ : Fin K, z i k₁ ≠ z i k₂)) ∧
-    ((∃ i : Fin N, ∃ k₁ k₂ : Fin K, z i k₁ ≠ z i k₂) →
-      StrictMono (fun β => tempNLLGrad β z y) ∧
-      (∀ βStar : ℝ, tempNLLGrad βStar z y = 0 →
-        ∀ β : ℝ, β ≠ βStar → tempNLL βStar z y < tempNLL β z y) ∧
-      (0 < tempNLLGrad 1 z y →
-        (∀ β : ℝ, 1 < β → tempNLL 1 z y < tempNLL β z y) ∧
-        (∀ βStar : ℝ, tempNLLGrad βStar z y = 0 → βStar < 1)) ∧
-      (tempNLLGrad 1 z y < 0 →
-        (∀ β : ℝ, β < 1 → tempNLL 1 z y < tempNLL β z y) ∧
-        (∀ βStar : ℝ, tempNLLGrad βStar z y = 0 → 1 < βStar))) ∧
-    ((∑ i : Fin N, (∑ k : Fin K, z i k) / (K : ℝ)) / (N : ℝ) <
-        (∑ i : Fin N, pMeanK (y i) (z i)) / (N : ℝ) →
-      (∑ i : Fin N, pMeanK (y i) (z i)) / (N : ℝ) <
-        (∑ i : Fin N, Finset.univ.sup' ⟨⟨0, hK⟩, Finset.mem_univ _⟩ (z i)) / (N : ℝ) →
-      ∃ βStar : ℝ, 0 < βStar ∧ tempNLLGrad βStar z y = 0 ∧
-        ∀ β : ℝ, β ≠ βStar → tempNLL βStar z y < tempNLL β z y)
-
-theorem covariate_shift_radon_nikodym_and_ess {α : Type*} [MeasurableSpace α]
-    (ν μ : Measure α) [IsProbabilityMeasure ν] [IsProbabilityMeasure μ] (hνμ : ν ≪ μ) :
-    let w := iwDensity ν μ
-    (∀ ℓ : α → ℝ, (Integrable (fun x => w x * ℓ x) μ ↔ Integrable ℓ ν) ∧
-      ∫ x, w x * ℓ x ∂μ = ∫ x, ℓ x ∂ν) ∧
-    (Integrable w μ ∧ ∫ x, w x ∂μ = 1) ∧
-    (Integrable (fun x => w x ^ 2) μ →
-      0 ≤ chiSqDiv ν μ ∧
-      chiSqDiv ν μ = (∫ x, w x ^ 2 ∂μ) - 1 ∧
-      (chiSqDiv ν μ = 0 ↔ ν = μ) ∧
-      ∫ x, |w x - 1| ∂μ ≤ Real.sqrt (chiSqDiv ν μ) ∧
-      (∀ (ℓ : α → ℝ) (M : ℝ), 0 ≤ M → AEStronglyMeasurable ℓ μ →
-        (∀ᵐ x ∂μ, |ℓ x| ≤ M) →
-        |∫ x, ℓ x ∂ν - ∫ x, ℓ x ∂μ| ≤ M * Real.sqrt (chiSqDiv ν μ)) ∧
-      (∀ (ℓ : α → ℝ) (M : ℝ) (n : ℝ), 0 ≤ M → 0 < n →
-        AEStronglyMeasurable ℓ μ → (∀ᵐ x ∂μ, |ℓ x| ≤ M) →
-        (∫ x, (w x * ℓ x) ^ 2 ∂μ) / n ≤ M ^ 2 / contESS n (chiSqDiv ν μ))) ∧
-    (∀ B : ℝ, (∀ᵐ x ∂μ, ν.rnDeriv μ x ≤ ENNReal.ofReal B) →
-      1 ≤ B ∧
-      (∀ ℓ : α → ℝ, Integrable ℓ μ → (∀ᵐ x ∂μ, 0 ≤ ℓ x) → ∫ x, ℓ x ∂ν ≤ B * ∫ x, ℓ x ∂μ) ∧
-      Integrable (fun x => w x ^ 2) μ ∧
-      chiSqDiv ν μ ≤ B - 1 ∧
-      (∀ n : ℝ, 0 < n → n / B ≤ contESS n (chiSqDiv ν μ) ∧ contESS n (chiSqDiv ν μ) ≤ n)) ∧
-    (∀ (C M : ℝ) (ℓ : α → ℝ), 0 < C → 0 ≤ M →
-      AEStronglyMeasurable ℓ μ → (∀ᵐ x ∂μ, |ℓ x| ≤ M) →
-      let wC := fun x => min (w x) C
-      ∫ x, (wC x) ^ 2 ∂μ ≤ C ∧
-      |∫ x, wC x * ℓ x ∂μ - ∫ x, ℓ x ∂ν| ≤ M * ∫ x, (w x - wC x) ∂μ)
-
-theorem shift_calibration_d43_witness :
-    bStar (3 / 4) 0 = Real.log 3 ∧
-    bAsym (3 / 4) = (1 / 2) * Real.log 3 ∧
-    aFlip (3 / 4) = (1 / 2) * Real.log 5 ∧
-    bStar (3 / 4) ((1 / 2) * Real.log 5) = (1 / 2) * Real.log 5 ∧
-    (1 / 2) * Real.log 3 < bStar (3 / 4) 1 ∧
-    droLogLoss 1 0 < droLogLoss 1 (bStar (3 / 4) 1) ∧
-    (let z : Fin 1 → Fin 3 → ℝ := ![![2, 0, 0]]
-     let y : Fin 1 → Fin 3 → ℝ := ![![3 / 4, 1 / 8, 1 / 8]]
-     let βStar : ℝ := (1 / 2) * Real.log 6
-     0 < βStar ∧ βStar < 1 ∧ 0 < tempNLLGrad 1 z y ∧
-     tempNLLGrad βStar z y = 0 ∧ tempNLL βStar z y < tempNLL 1 z y) ∧
-    (let μ : Measure Bool := (1 / 2 : ENNReal) • Measure.dirac false + (1 / 2 : ENNReal) • Measure.dirac true
-     let ν : Measure Bool := μ.withDensity (fun b => if b then ENNReal.ofReal (1 / 2) else ENNReal.ofReal (3 / 2))
-     chiSqDiv ν μ = 1 / 4 ∧ contESS 100 (chiSqDiv ν μ) = 80)
 
 ```

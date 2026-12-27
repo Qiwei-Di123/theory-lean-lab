@@ -20,10 +20,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `19fe5d7`, committed `2026-12-27 20:43:53 +0000`)
-- **Generated**: `2026-12-27 20:47 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `dd75ef9`, committed `2026-12-27 21:10:10 +0000`)
+- **Generated**: `2026-12-27 21:16 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 208 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `208` Lean files (`144,437` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
+- **Scale**: `208` Lean files (`145,012` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=44 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
 
 ---
@@ -8260,81 +8260,137 @@ theorem deq_looped_ponder_a43_witness :
 
 ```
 
-### `A44` — A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & SAEs): — Welch Bound & Toy-Models Superposition Phase Transition, Exact SAE / OMP Coherence Recove
-*File*: `TheoryLab/NNSubRiemannian/A44SuperpositionSAERecoveryAndSteering.lean` (617 lines | 4 theorems, 0 lemmas, 3 defs)
+### `A44` — A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bound & Superposition Phase Transition, Mutual-Coherence `ℓ₁` / SAE Reco
+*File*: `TheoryLab/NNSubRiemannian/A44SuperpositionSAERecoveryAndLEACE.lean` (1162 lines | 4 theorems, 0 lemmas, 15 defs)
 
 ```lean
-theorem superposition_welch_bound_and_phase_transition :
-    (∀ (M d : ℕ) (w : Fin M → Fin d → ℝ),
-      0 < d → d < M →
-      (∀ i : Fin M, normSqD (w i) = 1) →
-      (M : ℝ) ^ 2 / (d : ℝ) ≤ ∑ i : Fin M, ∑ j : Fin M, (dotD (w i) (w j)) ^ 2 ∧
-      (∀ μ : ℝ, 0 ≤ μ → (∀ i j : Fin M, i ≠ j → |dotD (w i) (w j)| ≤ μ) →
-        ((M : ℝ) - (d : ℝ)) / ((d : ℝ) * ((M : ℝ) - 1)) ≤ μ ^ 2 ∧
-        Real.sqrt (((M : ℝ) - (d : ℝ)) / ((d : ℝ) * ((M : ℝ) - 1))) ≤ μ)) ∧
-    (∀ (M d : ℕ) (p : ℝ),
-      0 < d → d < M → 0 ≤ p →
-      let lossOrth : ℝ := (M : ℝ) - (d : ℝ)
-      let lossSuper : ℝ := (M : ℝ) * p * (((M : ℝ) - (d : ℝ)) / (d : ℝ))
-      (lossSuper < lossOrth ↔ p < (d : ℝ) / (M : ℝ)) ∧
-      (lossSuper = lossOrth ↔ p = (d : ℝ) / (M : ℝ)) ∧
-      (lossOrth < lossSuper ↔ (d : ℝ) / (M : ℝ) < p))
+theorem welch_bound_and_superposition_phase :
+    (∀ (m d : ℕ) (hd : 0 < d) (W : Fin m → Fin d → ℝ),
+      (∀ i : Fin m, gramEntry W i i = 1) →
+      (∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, (gramEntry W i j) ^ 2) -
+          (m : ℝ) * ((m : ℝ) - (d : ℝ)) / (d : ℝ) =
+        ∑ r : Fin d, ∑ s : Fin d,
+          (frameEntry W r s - if r = s then (m : ℝ) / (d : ℝ) else 0) ^ 2 ∧
+      (m : ℝ) * ((m : ℝ) - (d : ℝ)) / (d : ℝ) ≤
+        ∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, (gramEntry W i j) ^ 2 ∧
+      (∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, (gramEntry W i j) ^ 2 =
+          (m : ℝ) * ((m : ℝ) - (d : ℝ)) / (d : ℝ) ↔
+        ∀ r s : Fin d, frameEntry W r s = if r = s then (m : ℝ) / (d : ℝ) else 0)) ∧
+    (∀ (m d : ℕ) (hd : 0 < d) (hdm : d < m) (W : Fin m → Fin d → ℝ) (μ : ℝ),
+      0 ≤ μ → (∀ i : Fin m, gramEntry W i i = 1) →
+      (∀ i j : Fin m, i ≠ j → |gramEntry W i j| ≤ μ) →
+      let wVal := Real.sqrt (((m : ℝ) - (d : ℝ)) / ((d : ℝ) * ((m : ℝ) - 1)))
+      wVal ≤ μ ∧
+      (μ = wVal ↔
+        (∀ r s : Fin d, frameEntry W r s = if r = s then (m : ℝ) / (d : ℝ) else 0) ∧
+        (∀ i j : Fin m, i ≠ j → |gramEntry W i j| = μ))) ∧
+    (∀ (m d : ℕ) (W : Fin m → Fin d → ℝ) (k : Fin m) (t : ℝ),
+      (∀ i : Fin m, gramEntry W i i = 1) →
+      (∀ i j : Fin m, i ≠ j → gramEntry W i j ≤ 0) →
+      0 ≤ t →
+      superposLoss W (fun i => if i = k then t else 0) = 0) ∧
+    (∀ (d : ℕ) (hd : 0 < d),
+      (∀ i : Fin (d + 1), ∑ j : Fin (d + 1), simplexVec d i j = 0) ∧
+      (∀ i j : Fin (d + 1), gramEntry (simplexVec d) i j = if i = j then 1 else -1 / (d : ℝ)) ∧
+      (∀ i j : Fin (2 * d),
+        gramEntry (antipodalDict d) i j =
+          if i = j then 1 else if i.val % d = j.val % d then -1 else 0)) ∧
+    (let pCrit := (Real.sqrt 33 - 3) / 6
+     (∀ p : ℝ, superposRiskMB p = (3 / 2) * p ^ 2 + (3 / 2) * p ^ 3) ∧
+     (∀ p : ℝ, orthRiskMB p = p) ∧
+     (0 < pCrit ∧ pCrit < 1 / 2) ∧
+     (∀ p : ℝ, 0 < p → p < pCrit → superposRiskMB p < orthRiskMB p) ∧
+     superposRiskMB pCrit = orthRiskMB pCrit ∧
+     (∀ p : ℝ, pCrit < p → p ≤ 1 → orthRiskMB p < superposRiskMB p))
 
-theorem sae_exact_recovery_and_omp_coherence_bound {M d : ℕ} (D : Fin M → Fin d → ℝ) (μ : ℝ)
-    (hμ : 0 ≤ μ) (hunit : ∀ i : Fin M, normSqD (D i) = 1)
-    (hcoh : ∀ i j : Fin M, i ≠ j → |dotD (D i) (D j)| ≤ μ) :
-    (∀ (S : Finset (Fin M)) (s : ℕ) (z : Fin M → ℝ),
-      S.card ≤ s → (∀ i : Fin M, i ∉ S → z i = 0) →
-      (1 - ((s : ℝ) - 1) * μ) * ∑ i ∈ S, (z i) ^ 2 ≤ normSqD (dictMul D z) ∧
-      normSqD (dictMul D z) ≤ (1 + ((s : ℝ) - 1) * μ) * ∑ i ∈ S, (z i) ^ 2) ∧
-    (∀ (S₁ S₂ : Finset (Fin M)) (z₁ z₂ : Fin M → ℝ),
-      (∀ i, i ∉ S₁ → z₁ i = 0) → (∀ i, i ∉ S₂ → z₂ i = 0) →
-      (((S₁ ∪ S₂).card : ℝ) - 1) * μ < 1 →
-      dictMul D z₁ = dictMul D z₂ → z₁ = z₂) ∧
-    (∀ (S : Finset (Fin M)) (s : ℕ) (z : Fin M → ℝ) (iStar : Fin M),
-      S.card ≤ s → (∀ i, i ∉ S → z i = 0) →
-      iStar ∈ S → 0 < |z iStar| → (∀ i ∈ S, |z i| ≤ |z iStar|) →
-      (2 * (s : ℝ) - 1) * μ < 1 →
-      ∀ j : Fin M, j ∉ S → |dotD (D j) (dictMul D z)| < |dotD (D iStar) (dictMul D z)|) ∧
-    (∀ (S : Finset (Fin M)) (s : ℕ) (z : Fin M → ℝ) (zMin zMax τ : ℝ),
-      S.card ≤ s → (∀ i, i ∉ S → z i = 0) →
-      (∀ i ∈ S, zMin ≤ |z i| ∧ |z i| ≤ zMax) →
-      0 ≤ zMax →
-      (s : ℝ) * μ * zMax < τ →
-      τ < (1 - ((s : ℝ) - 1) * μ) * zMin →
-      ∀ i : Fin M, τ < |dotD (D i) (dictMul D z)| ↔ i ∈ S)
+theorem mutual_coherence_exact_l1_and_sae_recovery :
+    (∀ (m d : ℕ) (W : Fin m → Fin d → ℝ) (μ : ℝ) (h : Fin m → ℝ),
+      0 ≤ μ → (∀ i : Fin m, gramEntry W i i = 1) →
+      (∀ i j : Fin m, i ≠ j → |gramEntry W i j| ≤ μ) →
+      (∀ r : Fin d, dictMul W h r = 0) → h ≠ 0 →
+      let S := Finset.univ.filter (fun i : Fin m => h i ≠ 0)
+      1 ≤ μ * ((S.card : ℝ) - 1)) ∧
+    (∀ (m d : ℕ) (W : Fin m → Fin d → ℝ) (μ : ℝ) (z z' : Fin m → ℝ),
+      0 ≤ μ → (∀ i : Fin m, gramEntry W i i = 1) →
+      (∀ i j : Fin m, i ≠ j → |gramEntry W i j| ≤ μ) →
+      let S := Finset.univ.filter (fun i : Fin m => z i ≠ 0)
+      (2 * (S.card : ℝ) - 1) * μ < 1 →
+      (∀ r : Fin d, dictMul W z' r = dictMul W z r) →
+      z' ≠ z →
+      ∑ i : Fin m, |z i| < ∑ i : Fin m, |z' i|) ∧
+    (∀ (m d : ℕ) (W : Fin m → Fin d → ℝ) (μ : ℝ) (z : Fin m → ℝ) (b zMin zMax : ℝ),
+      0 ≤ μ → 0 ≤ zMax → 0 ≤ b →
+      (∀ i : Fin m, gramEntry W i i = 1) →
+      (∀ i j : Fin m, i ≠ j → |gramEntry W i j| ≤ μ) →
+      (∀ i : Fin m, 0 ≤ z i ∧ z i ≤ zMax) →
+      let S := Finset.univ.filter (fun i : Fin m => z i ≠ 0)
+      let zHat := fun i : Fin m => relu ((∑ r : Fin d, W i r * dictMul W z r) - b)
+      (∀ i ∈ S, zMin ≤ z i) →
+      ((S.card : ℝ) * μ * zMax ≤ b → ∀ i : Fin m, i ∉ S → zHat i = 0) ∧
+      (1 ≤ S.card → b + ((S.card : ℝ) - 1) * μ * zMax < zMin →
+        ∀ i ∈ S, 0 < zHat i ∧ |zHat i - z i| ≤ b + ((S.card : ℝ) - 1) * μ * zMax) ∧
+      (μ = 0 → 0 < b → b < zMin →
+        (∀ i ∈ S, zHat i = z i - b ∧ zHat i < z i) ∧
+        (∀ θ : ℝ, 0 < θ → θ < zMin →
+          ∀ i : Fin m, jumpReLU θ (∑ r : Fin d, W i r * dictMul W z r) = z i)))
 
-theorem linear_representation_steering_and_ablation {d : ℕ} :
-    (∀ (r : ℕ) (u : Fin r → Fin d → ℝ) (x : Fin d → ℝ),
-      (∀ a b : Fin r, dotD (u a) (u b) = if a = b then 1 else 0) →
-      let proj : Fin d → ℝ := fun k => ∑ a : Fin r, dotD (u a) x * u a k
-      normSqD x = (∑ a : Fin r, (dotD (u a) x) ^ 2) + normSqD (fun k => x k - proj k)) ∧
-    (∀ (u x x' : Fin d → ℝ), normSqD u = 1 →
-      let xAbl : Fin d → ℝ := fun k => x k - dotD u x * u k
-      dotD u xAbl = 0 ∧
-      (∀ v : Fin d → ℝ, dotD u v = 0 → dotD v xAbl = dotD v x) ∧
-      (dotD u x' = 0 →
-        normSqD (fun k => xAbl k - x k) ≤ normSqD (fun k => x' k - x k) ∧
-        (normSqD (fun k => xAbl k - x k) = normSqD (fun k => x' k - x k) ↔ x' = xAbl))) ∧
-    (∀ (u v x Δ : Fin d → ℝ) (t : ℝ), normSqD u = 1 →
-      let δ : ℝ := t - dotD u x
-      let ΔStar : Fin d → ℝ := fun k => δ * u k
-      dotD u (fun k => x k + ΔStar k) = t ∧
-      dotD v (fun k => x k + ΔStar k) - dotD v x = δ * dotD u v ∧
-      (δ ≠ 0 → (dotD v (fun k => x k + ΔStar k) = dotD v x ↔ dotD u v = 0)) ∧
-      (dotD u (fun k => x k + Δ k) = t →
-        normSqD ΔStar ≤ normSqD Δ ∧ (normSqD ΔStar = normSqD Δ ↔ Δ = ΔStar)))
+theorem leace_oblique_concept_erasure_and_linear_mediation :
+    (∀ (n d : ℕ) (hn : 0 < n) (X : Fin n → Fin d → ℝ) (y : Fin n → ℝ) (u : Fin d → ℝ),
+      let c := covXy X y
+      c ≠ 0 →
+      (∀ r : Fin d, ∑ s : Fin d, covXX X r s * u s = c r) →
+      let α := ∑ r : Fin d, u r * c r
+      let vStar := fun r : Fin d => u r / α
+      0 < α ∧
+      (∀ v : Fin d → ℝ,
+        (∀ r : Fin d, covXy (fun t => rank1Erase c v (X t)) y r = 0) ↔
+          ∑ r : Fin d, v r * c r = 1) ∧
+      (∀ v : Fin d → ℝ, ∑ r : Fin d, v r * c r = 1 →
+        ∀ x : Fin d → ℝ, rank1Erase c v (rank1Erase c v x) = rank1Erase c v x) ∧
+      (∀ v : Fin d → ℝ, ∑ r : Fin d, v r * c r = 1 →
+        avgDistSq X c v = avgDistSq X c vStar +
+          (∑ r : Fin d, (c r) ^ 2) *
+            ((∑ t : Fin n, (∑ r : Fin d, (v r - vStar r) * X t r) ^ 2) / (n : ℝ)) ∧
+        avgDistSq X c vStar ≤ avgDistSq X c v ∧
+        (avgDistSq X c v = avgDistSq X c vStar ↔
+          ∀ r : Fin d, ∑ s : Fin d, covXX X r s * (v s - vStar s) = 0)) ∧
+      (∀ β : Fin d → ℝ,
+        (∑ t : Fin n, (y t - ∑ r : Fin d, β r * rank1Erase c vStar (X t) r) ^ 2) / (n : ℝ) =
+        (∑ t : Fin n, (y t) ^ 2) / (n : ℝ) +
+          (∑ t : Fin n, (∑ r : Fin d, β r * rank1Erase c vStar (X t) r) ^ 2) / (n : ℝ) ∧
+        (∑ t : Fin n, (y t) ^ 2) / (n : ℝ) ≤
+          (∑ t : Fin n, (y t - ∑ r : Fin d, β r * rank1Erase c vStar (X t) r) ^ 2) / (n : ℝ))) ∧
+    (∀ (L d : ℕ) (h0 h0' u : Fin d → ℝ) (a m a' m' : Fin L → Fin d → ℝ) (S : Finset (Fin L)),
+      let hClean := fun r : Fin d => h0 r + ∑ ℓ : Fin L, (a ℓ r + m ℓ r)
+      let hPatch := fun r : Fin d =>
+        h0' r + ∑ ℓ : Fin L, ((if ℓ ∈ S then a' ℓ r else a ℓ r) + (if ℓ ∈ S then m' ℓ r else m ℓ r))
+      (∑ r : Fin d, u r * (hPatch r - hClean r)) =
+        (∑ r : Fin d, u r * (h0' r - h0 r)) +
+        ∑ ℓ ∈ S, ((∑ r : Fin d, u r * (a' ℓ r - a ℓ r)) + (∑ r : Fin d, u r * (m' ℓ r - m ℓ r))))
 
-theorem superposition_sae_steering_a44_witness :
-    let D : Fin 3 → Fin 2 → ℝ :=
-      ![![1, 0], ![-1 / 2, Real.sqrt 3 / 2], ![-1 / 2, -Real.sqrt 3 / 2]]
-    (∀ i : Fin 3, normSqD (D i) = 1) ∧
-    (∀ i j : Fin 3, i ≠ j → |dotD (D i) (D j)| = 1 / 2) ∧
-    Real.sqrt (((3 : ℝ) - 2) / (2 * (3 - 1))) = 1 / 2 ∧
-    ((3 : ℝ) * (1 / 2) * ((3 - 2) / 2) < 3 - 2 ∧ 3 - 2 < (3 : ℝ) * (3 / 4) * ((3 - 2) / 2)) ∧
-    (∀ i : Fin 3, (3 / 4 : ℝ) < |dotD (D i) (dictMul D ![1, 0, 0])| ↔ i ∈ ({0} : Finset (Fin 3))) ∧
-    (dotD (![3 / 5, 4 / 5, 0] : Fin 3 → ℝ) (fun k => (0 : ℝ) + 2 * (![1, 0, 0] : Fin 3 → ℝ) k) = 6 / 5 ∧
-     dotD (![0, 0, 1] : Fin 3 → ℝ) (fun k => (0 : ℝ) + 2 * (![1, 0, 0] : Fin 3 → ℝ) k) = 0)
+theorem mech_interp_a44_witness :
+    ((∀ i j : Fin 3, i ≠ j → |gramEntry wMB i j| = 1 / 2) ∧
+     (∀ r s : Fin 2, frameEntry wMB r s = if r = s then 3 / 2 else 0) ∧
+     (∀ k : Fin 3, superposLoss wMB (fun i => if i = k then (1 : ℝ) else 0) = 0) ∧
+     superposRiskMB (1 / 4) = 15 / 128 ∧ superposRiskMB (1 / 4) < orthRiskMB (1 / 4) ∧
+     superposRiskMB (1 / 2) = 9 / 16 ∧ orthRiskMB (1 / 2) < superposRiskMB (1 / 2)) ∧
+    ((∀ z' : Fin 3 → ℝ,
+        (∀ r : Fin 2, dictMul wMB z' r = dictMul wMB ![1, 0, 0] r) →
+        z' ≠ ![1, 0, 0] →
+        (1 : ℝ) < ∑ i : Fin 3, |z' i|) ∧
+     ((∀ r : Fin 2, dictMul wMB ![0, 0, -1] r = dictMul wMB ![1, 1, 0] r) ∧
+      (∑ i : Fin 3, |(![0, 0, -1] : Fin 3 → ℝ) i|) = 1 ∧
+      (∑ i : Fin 3, |(![1, 1, 0] : Fin 3 → ℝ) i|) = 2)) ∧
+    (let X : Fin 4 → Fin 2 → ℝ := ![![1, 2], ![-1, -2], ![1, 0], ![-1, 0]]
+     let y : Fin 4 → ℝ := ![1, -1, 1, -1]
+     let c : Fin 2 → ℝ := ![1, 1]
+     let vStar : Fin 2 → ℝ := ![1, 0]
+     let vOrth : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     (∀ r : Fin 2, covXy X y r = c r) ∧
+     (∀ r : Fin 2, covXy (fun t => rank1Erase c vStar (X t)) y r = 0) ∧
+     (∀ r : Fin 2, covXy (fun t => rank1Erase c vOrth (X t)) y r = 0) ∧
+     avgDistSq X c vStar = 2 ∧
+     avgDistSq X c vOrth = 5 / 2)
 
 ```
 
@@ -20267,7 +20323,7 @@ theorem reasoning_search_diffusion_m43_witness :
 ```
 
 ### `M44` — M44 (`M-10` | New Level-2 Frontier: Algorithmic Statistical Learning Theory): — PAC-Bayes Donsker–Varadhan / Gaussian Generalization, Exact Ledoux–Talagrand — Rademacher Contractio
-*File*: `TheoryLab/NNSubRiemannian/M44PACBayesRademacherAndConformalPrediction.lean` (812 lines | 4 theorems, 1 lemmas, 4 defs)
+*File*: `TheoryLab/NNSubRiemannian/M44PACBayesRademacherAndConformalPrediction.lean` (842 lines | 4 theorems, 1 lemmas, 4 defs)
 
 ```lean
 theorem pac_bayes_donsker_varadhan_and_mcallester :
