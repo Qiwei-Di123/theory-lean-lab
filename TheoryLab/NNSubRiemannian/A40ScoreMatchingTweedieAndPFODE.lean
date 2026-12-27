@@ -179,6 +179,9 @@ private lemma hasDerivAt_gauss1d_t {α σ : ℝ → ℝ} {α' σ' μ₀ t : ℝ}
   have hexp := harg.exp
   convert hc.mul hexp using 1
   unfold gauss1d
+  have harg_eq : ((fun τ => -(x - α τ * μ₀) ^ 2) / fun τ => 2 * σ τ ^ 2) t =
+      -(x - α t * μ₀) ^ 2 / (2 * σ t ^ 2) := rfl
+  rw [harg_eq]
   field_simp [hσpos.ne', hpi.ne']
   ring
 
@@ -352,9 +355,10 @@ theorem esm_dsm_ism_equivalence :
         unfold gmmPdf
         rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
         exact Finset.sum_congr rfl fun k _ => by ring
-      rw [hexp, hcross]; ring
-    have hvar_nn : 0 ≤ gmmCondScoreVar w μ α σ x :=
-      Finset.sum_nonneg fun k _ => mul_nonneg (mul_nonneg (hw k) (gauss1d_pos _ hσ x).le) (sq_nonneg _)
+      rw [hexp, hcross]; dsimp only [gmmCondScoreVar, dsmIntegrand, sc]; ring
+    have hvar_nn : 0 ≤ gmmCondScoreVar w μ α σ x := by
+      unfold gmmCondScoreVar dsmIntegrand
+      exact Finset.sum_nonneg fun k _ => mul_nonneg (mul_nonneg (hw k) (gauss1d_pos _ hσ x).le) (sq_nonneg _)
     refine ⟨hpyth, hvar_nn, by nlinarith [hpyth, hp_pos, sq_nonneg (sVal - sc)], ?_⟩
     constructor
     · intro h
@@ -370,7 +374,7 @@ theorem esm_dsm_ism_equivalence :
       continuous_const.mul ((hcp.mul hcscore |>.mul hcs).add (hcp.mul hcs'))
     have hftc : (∫ x in a..b, 2 * (p x * score x * s x + p x * s' x)) =
         2 * (p b * s b - p a * s a) := by
-      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hF hcont_d.intervalIntegrable]; ring
+      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hF (hcont_d.intervalIntegrable a b)]; ring
     have hi1 : IntervalIntegrable (fun x => p x * (s x ^ 2 + 2 * s' x)) volume a b :=
       (hcp.mul ((hcs.pow 2).add (continuous_const.mul hcs'))).intervalIntegrable a b
     have hi2 : IntervalIntegrable (fun x => p x * score x ^ 2) volume a b :=
@@ -441,8 +445,7 @@ theorem pfode_continuity_and_vp_fokker_planck_pde :
       intro k _
       have hg := hasDerivAt_gauss1d_x (α t * μ k) hσpos x
       have hv : HasDerivAt (fun y => α' * μ k + (σ' / σ t) * (y - α t * μ k)) (σ' / σ t) x := by
-        simpa using (hasDerivAt_const x (α' * μ k)).add
-          (((hasDerivAt_id x).sub_const (α t * μ k)).const_mul (σ' / σ t))
+        simpa using (((hasDerivAt_id x).sub_const (α t * μ k)).const_mul (σ' / σ t)).const_add (α' * μ k)
       convert (hg.mul hv).const_mul (w k) using 1
       field_simp [hσpos.ne']; ring
     have hdx := HasDerivAt.sum hdx_term
@@ -556,7 +559,7 @@ theorem score_tweedie_pfode_a40_witness :
       field_simp [hc_pos.ne', hsum_pos.ne']; ring
     have htw := (tweedie_formula_and_score_velocity_bridge.1 w μ α 0 σ 0 x
       (fun k => by fin_cases k <;> norm_num [w])
-      (by simp [Fin.sum_univ_two, w]; norm_num) hα hσ).2.1
+      (by simp [Fin.sum_univ_two, w]) hα hσ).2.1
     have hsc : gmmScore w μ α σ x = (-x + α * Real.tanh u) / σ ^ 2 := by
       rw [hmean] at htw
       field_simp [hα, hσ.ne'] at htw ⊢
