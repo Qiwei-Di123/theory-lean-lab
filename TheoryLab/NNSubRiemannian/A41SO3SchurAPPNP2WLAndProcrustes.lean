@@ -158,7 +158,7 @@ theorem so2_and_so3_equivariance_schur_law :
       ext i j; fin_cases i <;> fin_cases j <;>
         simp [J2] <;> linarith
     · rintro ⟨a, b, rfl⟩
-      ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, J2] <;> ring
+      ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, J2]
   have hSO2_all : ∀ W : Matrix (Fin 2) (Fin 2) ℝ,
       (∀ θ : ℝ, W * rot2 θ = rot2 θ * W) ↔ ∃ a b : ℝ, W = a • 1 + b • J2 := by
     intro W
@@ -543,11 +543,11 @@ theorem appnp_teleport_anti_oversmoothing_and_2wl_separation :
     have hc6_edge : ∀ i j : Fin 6, adjC6 i j = 1 → wl2Common adjC6 i j = 0 := by
       intro i j hij
       unfold wl2Common adjC6 at hij ⊢
-      fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_six] at hij ⊢ <;> norm_num at hij ⊢
+      fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_six] at hij ⊢
     have h2k3_edge : ∀ i j : Fin 6, adj2K3 i j = 1 → wl2Common adj2K3 i j = 1 := by
       intro i j hij
       unfold wl2Common adj2K3 at hij ⊢
-      fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_six] at hij ⊢ <;> norm_num at hij ⊢
+      fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_six] at hij ⊢
     have hc6_tri : wl2TriCount adjC6 = 0 := by
       unfold wl2TriCount wl2Common adjC6
       simp [Fin.sum_univ_six]
@@ -648,7 +648,7 @@ theorem symmetric_clip_gap_and_orthogonal_procrustes :
               dsimp [ei]; rw [Matrix.mulVec_mulVec, hUtU, Matrix.one_mulVec]]
         have hdiag : Matrix.diagonal σ *ᵥ (Pi.single i (1 : ℝ) : Fin d → ℝ) =
             σ i • (Pi.single i (1 : ℝ) : Fin d → ℝ) := by
-          funext j; simp [Matrix.mulVec_diagonal, Pi.single_apply]
+          funext j; by_cases hji : j = i <;> simp [Matrix.mulVec_diagonal, Pi.single_apply, hji]
         rw [hdiag, Matrix.mulVec_smul]
       rw [hS_ei, dotProduct_smul, smul_eq_mul]
       have hnorm : dotProduct ei ei = 1 := by
