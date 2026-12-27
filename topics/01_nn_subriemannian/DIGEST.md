@@ -4386,6 +4386,33 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `muon_full_mha_mlp_dual_log_entry_scaling`、`muon_lm_head_softcap_kl_log_entry_scaling`、`unified_round19_full_mha_gemma2_certificate`、`mha_gemma2_unified_m28_witness`。
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（收官第 19 轮，共 143 个 Lean 文件！零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
+## 2026-12-27 · A28 验真卡片：【跨支柱 `A11 × A24 × A25 × A26 × A27 × M20 × D15` · 深化 `A-1..A-5` · 第 144 个 Lean 文件（开启第 20 轮！）】标签平滑 `CE`/`KL`、因果软截断防坍缩与无维度依赖 `SwiGLU` 完整块栈
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3087/3087` jobs [A28 单文件 `13s`]，`check_integrity.py` **144** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A28LabelSmoothCausalCapAndSwiGLU.lean`
+
+### 一句话白话
+**开启第 20 轮（`A28 → O29 → D28 → M29`），把标签平滑、Gemma-2 因果防坍缩和 Llama `SwiGLU` 的“无 `√d_ff` 维度依赖”硬界一次锁死：**
+1. **标签平滑（`Label Smoothing`）`CE = H + KL` 与稳定界（`A26 × A27 × M20 × D15`）**：平滑目标 `smoothLabel α p_i = (1 - α) p_i + α/V` 严格保单纯形、线性拆解为数据 `CE` + 均匀对数惩罚、满足 `CE = H + KL` 与 Gibbs 不等式、保持词表无关 **`2`-Lipschitz** 及 Gemma-2 软截断硬顶 **`≤ log V + 2c`**！
+2. **因果软截断防 One-Hot 坍缩（`A11 × A24 × A27`）**：任意长度 `T` 上，对任意查询位置 `i ≥ 1` 与历史键 `j ≤ i`，软截断后的因果注意力权重严格被压死在 **`≤ e^{2c} / (e^{2c} + i) < 1`**，哪怕某个 logit 冲到 `100` 也绝不会坍缩成 one-hot！
+3. **Llama `SwiGLU` 无维度依赖范数界（`A11 × A27`）**：利用 `|silu(x)| ≤ |x|` 和 Hadamard 乘积 `‖g ⊙ v‖₂ ≤ ‖g‖₂ ‖v‖₂`，彻底消去隐藏维度 `d_ff`，证出 **`‖swigluFFN u‖ ≤ D · G · U · ‖u‖²`**，直接插进 `Concat-MHA` 完整栈锁死 **`‖h_L(i)‖ ≤ ‖h_0(i)‖ + L_tot_cat · √H · B_v + D · G · U`** 与未来 Token 零泄漏！
+
+### 成立前提（与审阅注记）
+- 因 `A01`/`A19` 传递 `onesVec` 重名冲突，本文件内联等价 `silu28` 并复用 `logitSoftcap27`，同时直接复用 `M20.finEnt` 与 `D15.klDiv`。如实评定为 **`MINOR_DIFF`**。
+
+### 极简具体例子（`label_smooth_softcap_swiglu_a28_witness`）
+- **标签平滑（`V = 4, α = 1/4, δ = 1/4`）**：权重之和 `= 1`，**`|Δ ceLoss_smooth| ≤ 1/2`**！
+- **因果软截断（`T = 3, c = 1, i = 2, z_2 = 100`）**：哪怕第 2 项飙至 `100`，注意力权重仍 **`≤ e² / (e² + 2) < 1`**！
+- **2 头 4 层 `Concat-MHA + SwiGLU` 栈（`G = U = 1, D = 2, L_tot_cat = 1, B_v = √2`）**：**`‖h_4(i)‖ ≤ ‖h_0(i)‖ + 4`**，且篡改未来 Token `2` 到 `(999, 999)` 后 Token `0, 1` 逐比特不变！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A28LabelSmoothCausalCapAndSwiGLU.lean` **5 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `label_smoothing_ce_and_stability`、`causal_softcap_max_weight_cap`、`swiglu_ffn_dim_free_bound`、`full_mha_concat_swiglu_stack_bound`、`label_smooth_softcap_swiglu_a28_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（开启第 20 轮，共 144 个 Lean 文件！零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+
 
 
 

@@ -146,3 +146,4 @@ import TheoryLab.NNSubRiemannian.A27SoftcapCETempKLAndMHAStack
 import TheoryLab.NNSubRiemannian.O28MuonSoftcapTempKLAndMHAStack
 import TheoryLab.NNSubRiemannian.D27MuonSoftcapKLExpAndMHARate
 import TheoryLab.NNSubRiemannian.M28DualLogMHAKLEntryAndUnified
+import TheoryLab.NNSubRiemannian.A28LabelSmoothCausalCapAndSwiGLU
