@@ -4754,4 +4754,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**第 157 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
 
+## 2026-12-27 · D31 验真卡片：【跨支柱 `D30 × D24 × O32 × A31` · 深化 `D-1 / D-2 / D-3 / D-4 / D-5` · 第 158 个 Lean 文件！】指数率 `Muon` `SWA` 打分 Jacobian、球外 `β`-缩放 `CE + Z-Loss` 有限时间 PSD 进站与三球 `Q/K/V` 指数敏感度
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**5 条公开引理/定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3157/3157` jobs [D31 单文件 `16s`]，`check_integrity.py` **158** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D31MuonSWAJacTempExpAndQKV.lean`
+
+### 一句话白话
+**把 `O32` 的三条稳态界全面推广到任意球外矩形初始化（`R_* ≥ 1/λ_*`），锁死指数收敛进站速度：**
+1. **球外 `Muon` `W_V` 的 `SWA` 打分 Jacobian 指数包络（`D24 × O32 × A31`）**：令 `B_v(t) = 1/λ_v + e^{-t η_v λ_v}(R_v0 - 1/λ_v)`，全步保留精确导数、平移零空间、过期/未来双屏蔽，且 **`‖D t‖ ≤ (R_x B_v(t) / √2) ‖u_{Win}‖₂`**，并给出显式进站条件！
+2. **球外 `Muon` 矩形输出头 + 逆温度 `β` 的有限时间全局 PSD 进站（`D24 × O32 × A31`）**：哪怕输出头 `W_lm` 从球外 `R₀ > 1/λ` 启动，只要渐近裕量 **`2 α_z (log V + β R_h / λ) < 1`**，一跨过 **`2 α_z β R_h (R₀ - 1/λ) ≤ (1 - 2 α_z (log V + β R_h / λ)) e^{t η λ}`**，联合 Hessian 立刻对**所有**方向 `v` 永久全局半正定（PSD）！
+3. **三球矩形 `Q/K/V` 指数敏感度（上下文长度无关！）**：`W_Q, W_K, W_V` 全从球外出发时，任意查询微扰满足 **`‖D t‖ ≤ (R_x R_k √(min T (W+1)) / √2) · B_v(t) B_q(t) B_k(t) · δ_q`**，并提供三球同步进站证书！
+
+### 成立前提（与审阅注记）
+- 新增可复用引理 `abs_lseVec_le_of_specLe`（直接从 `SpecLe` 推出 `|lse(β z)| ≤ log V + β R_h B`）；
+- 三组量化见证**全部**使用非零矩形矩阵并严格从各自 `1/λ_*` 球外初始化（`4·E`、`2·E`、`2·E`），无任何退化特例。评定为 **`MATCHES`**。
+
+### 极简具体例子（`muon_swa_jac_temp_d31_witness`）
+- **球外 `W_V ∈ ℝ^{3×2}`（`λ_v = 1/2, R_v0 = 4, η_v = 1/2, t = 2`）**：**`‖D 2‖ ≤ 2 + 2 e^{-1/2}`**！
+- **球外 `W_lm ∈ ℝ^{4×2}`（`V = 4, β = 2, α_z = 1/16, λ = 1, R₀ = 2, R_h = 1/2, η = 1/2, t = 2`）**：仅 2 步后锁死**全方向全局 PSD（`∀ v ∈ ℝ⁴`）**！
+- **三球全员球外 `W_Q, W_K, W_V ∈ ℝ^{3×2}`（`R_* = 2, λ_* = 1, η_* = 1/2, t = 2, T = 5, W = 1, δ_q = 1/2`）**：`√(min 5 2)/√2 = 1`，**`‖D 2‖ ≤ (1 + e^{-1})³ / 2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D31MuonSWAJacTempExpAndQKV.lean` **5 条公开引理/定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `abs_lseVec_le_of_specLe`、`muon_swa_score_jacobian_exp_rate`、`muon_temp_ce_zloss_hessian_exp_rate`、`muon_swa_qk_input_jacobian_exp_rate`、`muon_swa_jac_temp_d31_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**第 158 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
+
 
