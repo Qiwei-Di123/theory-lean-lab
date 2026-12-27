@@ -4208,3 +4208,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `log_softmax_shift_and_lipschitz`、`full_transformer_block_stack_bound`、`full_transformer_block_invL_bound`、`moe_gating_hull_and_margin_gap`、`logsmax_fullblock_moe_a26_witness`。
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（开启第 18 轮，共 136 个 Lean 文件！注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
+## 2026-12-27 · O27 验真卡片：【跨支柱 `O20 × O25 × O26 × A26 × M23 × E08` · 深化 `O-1..O-5` · 第 137 个 Lean 文件】`MoE` `KL-Prox` 路由鲁棒性、`Muon` 完整 `Attn + MLP` 栈双球一致界与词表无关 `CE` 稳定界
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3140/3140` jobs [O27 单文件 `10s`]，`check_integrity.py` **137** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O27MoEKLProxMuonFullStackAndCE.lean`
+
+### 一句话白话
+**把 `A26` 的完整 `Attn + MLP` 块、`MoE` 路由与交叉熵损失彻底焊接上 `Muon` 谱球优化器：**
+1. **`MoE` `KL-Prox` 路由抗噪与 Top-1 支配（`A26 × M23 × O25`）**：在任意正先验 `q` 与路由分数噪声 `|g_e - g'_e| ≤ δ` 下，专家混合输出漂移 **`‖Δ moeOut‖ ≤ 2 B_e √(η δ)`**，且主专家领先 `Δ` 时权重保持 **`≥ 1 / (1 + (E - 1) e^{-Δ})`**！
+2. **`Muon` 完整 `Attn + MLP` 栈双球一致界（`O25 × A26 × E08`）**：当注意力值矩阵 `W_V` 处于 `1/λ_a` 吸收球、MLP 矩阵 `W_M` 处于 `1/λ_m` 吸收球时，任意训练步 `t ≥ 0` 与任意深度 `L ≥ 1`（`α = β = 1/L`）下都有 **`‖h_L(t, i)‖ ≤ ‖h_0(i)‖ + 1/λ_a + 1/λ_m`**，并保持未来 Token 精确零泄漏！
+3. **词表无关的交叉熵 `Muon` LM-Head 稳定界（`A26 × O25`）**：只要矩形输出头 `W_lm ∈ ℝ^{V × d}` 处于 `1/λ_lm` 吸收球，隐状态漂移 `‖h - h'‖ ≤ ε_h` 造成的交叉熵变化 **`|Δ ceLoss| ≤ 2 ε_h / λ_lm`** **完全与词表大小 `V` 无关**（哪怕 `V = 128000`！）！
+
+### 成立前提（与审阅注记）
+- 定理 1 与定理 3 零额外假设且 100% 匹配（定理 3 允许任意矩形 `V × d`）；定理 2 采用方阵 `d × d` 的 `W_V, W_M`（与 `fullBlockStack` 残差端自映射一致）。评定为 **`MINOR_DIFF`**。
+
+### 极简具体例子（`moe_muon_ce_o27_witness`）
+- **`MoE` `KL-Prox`（`E = 4, B_e = 5, η = 1/8, δ = 2`）**：**`‖Δ moeOut‖ ≤ 5`**；
+- **4 层完整 `Muon` `Attn + MLP` 栈（`λ_a = 1/2, λ_m = 1/4, W_V = 2 I₂, W_M = 4 I₂`）**：对**所有** `t : ℕ`，**`‖h_4(t, i)‖ ≤ ‖h_0(i)‖ + 6`** 且 Token `0` 不受 Token `2` 篡改影响；
+- **词表 `V = 4` `Muon` 输出头（`λ_lm = 1/2, ‖h - h'‖ ≤ 1/4`）**：对**所有** `t : ℕ`，**`|Δ ceLoss| ≤ 1`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O27MoEKLProxMuonFullStackAndCE.lean` **4 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `moe_klprox_router_robustness`、`muon_full_transformer_stack_bound`、`ce_loss_muon_logit_stability`、`moe_muon_ce_o27_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（仅定理 2 采用方阵 `W_V, W_M`；零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
