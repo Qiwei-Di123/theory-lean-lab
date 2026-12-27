@@ -5740,3 +5740,36 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（纠偏 `J_DSM = J_ESM + C` 符号方向、诚实披露 1D/常 `β`/有限区间 `[a, b]` 与 line 534 注释用词细节；**第 192 个 Lean 文件，下一步轮换至 `D40` [`D-9` 博弈与多智能体]！**）。
 ---
 
+
+
+## 2026-12-27 · D40 验真卡片：【Level-2 深化 `D-9` · **第 193 个 Lean 文件！**】精确势博弈纯纳什与有限终止、Hedge/MWU Hoeffding 遗憾界与零和极小极大收敛、复制子 KL 守恒、离散 MWU 外漂 vs. Mirror-Prox 全局 KL 下降与 OMWU 全步长相变
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**19 条公开定理/引理，0 `sorry`、0 错误、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52122394473` / `commit 3f7263d`，`3322/3322` jobs，`D40` 编译 `25s`，`check_integrity.py` **193** 文件通过，全部 `1718` 条声明（`53366` 常量）核验干净，`#print axioms` 全部 **19/19** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D40PotentialHedgeReplicatorAndOMWU.lean`
+
+### 一句话白话
+**把多智能体/自我博弈与在线学习的四套核心机制一次性严格锁死：**
+1. **精确势博弈与纯策略纳什存在（`potential_game_lyapunov_and_pure_nash`）**：对任意有限 `M` 人精确势博弈，每次改进响应必严格抬高势函数 `Φ`，`δ`-改进步数必不超过 `(Φ_max - Φ_min) / δ`（无需 `δ` 也必 `< |S|` 步终止），全局最大值必为纯策略纳什均衡；反之猜硬币（Matching Pennies）无纯纳什、故必无精确势函数。
+2. **Hedge / MWU 尖锐 Hoeffding 遗憾界与零和极小极大收敛（`hedge_hoeffding_kl_regret_and_minimax`）**：从零用单变量微积分 + Popoviciu 方差界完整证出 **Hoeffding 引理**（`η²(b-a)²/8`），得出精确 KL-Bregman 单步恒等式、`T` 步遗憾 **`≤ log n / η + η T / 8`**、最优步长 `η* = √(8 log n / T)` 下的 **`√(T log n / 2)`** 界、Hannan 一致性（平均遗憾 `→ 0`）以及 Freund–Schapire 双方对弈经验均值逼近零和纳什价值 `≤ (ε_m + ε_n) / T`。
+3. **连续复制子 KL 守恒、离散 MWU 外漂 vs. Mirror-Prox 全局 KL 下降（`finite_pinsker` + `replicator_kl_conservation_and_mwu_vs_mirrorprox`）**：从零证出一般有限字母表 **Pinsker 不等式** `½ ‖a - b‖₁² ≤ KL(a ‖ b)`；连续双人零和（及斜对称 `Aᵀ = -A`）复制子动力学精确守恒 **`KL(p* ‖ p(t)) + KL(q* ‖ q(t))`**（偏离纳什就永不收敛）；离散 MWU 的单步 KL 增量恰为两个中心化累积量生成函数之和，只要未到无差异点且 `η ≠ 0` 必**严格外漂（`> 0`）**；而 **Mirror-Prox / Extra-MWU** 对任意 `|A_{ij}| ≤ L`、任意纳什 `(p*, q*)`、任意 `η ≥ 0` 满足 **`KL(x* ‖ x') ≤ KL(x* ‖ x) - ½(1 - ηL)(‖p_{1/2}-p‖₁² + ‖p'-p_{1/2}‖₁² + ‖q_{1/2}-q‖₁² + ‖q'-q_{1/2}‖₁²)`**，在 `η L < 1` 时全局压制发散！
+4. **乐观 MWU（OMWU）在猜硬币上的全步长 `η > 0` 精确相变（`omwu_matching_pennies_phase_transition`）**：线性化特征方程 `r² - (1 - 2iη)r - iη = 0` 配方得 `(2r - 1 + 2iη)² = 1 - 4η²`，完整刻画五段相图：欠阻尼 `0 < η < 1/2`、**临界阻尼 `η = 1/2` 唯一重根 `(1 - i)/2`（全球最小 `‖r‖² = 1/2`）**、过阻尼稳定 `1/2 < η < 1/√3`、周期 6 稳定边界 `η = 1/√3`（`r = 1/2 - i√3/2, r⁶ = 1`）、发散区 `η > 1/√3`——**Schur 稳定当且仅当 `η < 1/√3`**！
+
+### 成立前提（与透明审阅边界）
+- **一般性与边界（评 `MINOR_DIFF`）**：所有核心结论均成立且多项超越原猜想（新增完整初等 Hoeffding、有限 Pinsker、一般矩阵 Mirror-Prox 全局 KL 下降与 OMWU 全 `η` 稳定 `iff`）。诚实记录以下 docstring 与定理合取项的细微差异：
+  1. 离散 MWU 定理精确保证“两项中心化 CGF 之和、`≥ 0` 及严格 `> 0`”，未将 `g''(0) = Var_p(Aq) + Var_q(Aᵀp)` 单独列为合取项；
+  2. Mirror-Prox 证明了一般单步下降不等式，其 `O(1/T)` 望远镜求和推论未单独封装为独立合取项；
+  3. Witness 中 Hedge 只校验了 `T = 8`（`≤ 2 √(log 2)`），未单独附带文件头提到的 `T = 1` 数值；
+  4. 连续复制子假设给定可微正单纯形轨迹（未形式化 Picard–Lindelöf 解存在性）；OMWU 相图针对纳什附近的线性化特征多项式（非线性全局收敛由 Mirror-Prox 定理覆盖）。
+- `omwu_matching_pennies_phase_transition` 使用 `set_option maxHeartbeats 800000` 以容纳五分支累加检查。
+
+### 极简具体例子（`game_dynamics_d40_witness`）
+- **协调博弈 vs. 猜硬币**：`Φ = [[2, 0], [0, 1]]` 拥有纯纳什 `(0, 0)` 与 `(1, 1)`，猜硬币无任何纯纳什。
+- **Hedge 与石头剪刀布（RPS）**：`n = 2, T = 8` 时最优步长遗憾 **`≤ 2 √(log 2)`**；`3×3` RPS 复制子动力学精确守恒 **`-(1/3) ∑ log p_i`** 与乘积 **`p₀ p₁ p₂`**。
+- **猜硬币三方对决（`p = (3/4, 1/4), q = (1/2, 1/2)`）**：任意 `η > 0` 下普通 MWU 令 KL **严格增大 `log((e^{-η/2} + e^{η/2})/2) > 0`**；`η = 1/2` 下 Mirror-Prox 令 KL **严格减小**；线性化 OMWU 在 `η = 1/2` 取临界阻尼重根 `(1 - i)/2`（`‖r‖² = 1/2 < 1`）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D40PotentialHedgeReplicatorAndOMWU.lean` **19 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `potential_game_lyapunov_and_pure_nash`、`hoeffding_cgf_le`、`hedge_hoeffding_kl_regret_and_minimax`、`bernoulli_pinsker`、`log_sum_subset`、`finite_pinsker`、`replicator_kl_conservation_and_mwu_vs_mirrorprox`、`omwu_matching_pennies_phase_transition`、`game_dynamics_d40_witness` 等。
+- **Kernel 公理核查**：CI 全库 `1718` 条声明（`53366` 常量）及 `D40` 全部 **19/19** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（诚实标注 4 处 docstring/范围细节；**第 193 个 Lean 文件，下一步轮换至 `O41` [`O-8` RL/PPO/IS/RLOO]！**）。
+---

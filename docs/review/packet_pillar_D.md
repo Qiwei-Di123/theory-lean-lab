@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8f78c0b`, committed `2026-12-27 13:00:35 +0000`)
-- **Generated**: `2026-12-27 13:04 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 192 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `192` Lean files (`124,969` lines), **`1276`** public `theorem` declarations, **`422`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=40 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3f7263d`, committed `2026-12-27 14:24:41 +0000`)
+- **Generated**: `2026-12-27 14:29 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 194 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `194` Lean files (`127,481` lines), **`1286`** public `theorem` declarations, **`440`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=41 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
 
 ---
-## All 39 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 40 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -3406,5 +3406,140 @@ theorem shift_dro_calibration_d39_witness :
      ∑ ω : Fin 4, w ω * (![1 / 4, 1 / 4, 3 / 4, 3 / 4] ω - y ω) ^ 2 = 3 / 16 ∧
      ∑ ω : Fin 4, w ω * (![0, 0, 1, 1] ω - y ω) ^ 2 = 1 / 4 ∧
      ∑ ω : Fin 4, w ω * (![1 / 2, 1 / 2, 1 / 2, 1 / 2] ω - y ω) ^ 2 = 1 / 4)
+
+```
+
+### `D40` — D40 (`D-9` | Level-2 Deepening toward `SOLID`: Multi-Agent & Game-Theoretic Training Dynamics): — Exact Potential Games, Hedge/MWU Hoeffding Regret & Zero-Sum Minimax Convergence, 
+*File*: `TheoryLab/NNSubRiemannian/D40PotentialHedgeReplicatorAndOMWU.lean` (1822 lines | 6 theorems, 13 lemmas, 23 defs)
+
+```lean
+theorem potential_game_lyapunov_and_pure_nash :
+    (∀ {M : ℕ} {S : Fin M → Type}
+      (u : (i : Fin M) → (∀ j, S j) → ℝ) (Φ : (∀ j, S j) → ℝ),
+      IsExactPotential u Φ →
+      (∀ i s s', u i s < u i (Function.update s i s') → Φ s < Φ (Function.update s i s')) ∧
+      (∀ i s s' δ, δ ≤ u i (Function.update s i s') - u i s →
+        δ ≤ Φ (Function.update s i s') - Φ s)) ∧
+    (∀ {M : ℕ} {S : Fin M → Type} [∀ i, Fintype (S i)]
+      (Φ : (∀ j, S j) → ℝ) (seq : ℕ → ∀ j, S j) (K : ℕ) (Φmin Φmax δ : ℝ),
+      0 < δ → (∀ s, Φmin ≤ Φ s ∧ Φ s ≤ Φmax) →
+      (∀ k < K, δ ≤ Φ (seq (k + 1)) - Φ (seq k)) →
+      (K : ℝ) ≤ (Φmax - Φmin) / δ ∧ K ≤ Nat.floor ((Φmax - Φmin) / δ)) ∧
+    (∀ {M : ℕ} {S : Fin M → Type} [∀ i, Fintype (S i)]
+      (Φ : (∀ j, S j) → ℝ) (seq : ℕ → ∀ j, S j) (K : ℕ),
+      (∀ k < K, Φ (seq k) < Φ (seq (k + 1))) →
+      K < Fintype.card (∀ j, S j)) ∧
+    (∀ {M : ℕ} {S : Fin M → Type} [∀ i, Fintype (S i)] [∀ i, Nonempty (S i)]
+      (u : (i : Fin M) → (∀ j, S j) → ℝ) (Φ : (∀ j, S j) → ℝ),
+      IsExactPotential u Φ → ∃ s, IsPureNash u s) ∧
+    ((∀ s, ¬ IsPureNash matchingPenniesU s) ∧
+      ¬ ∃ Φ, IsExactPotential matchingPenniesU Φ)
+
+theorem hedge_hoeffding_kl_regret_and_minimax :
+    (∀ {n : ℕ} {p u : Fin n → ℝ} (hp : IsPosSimplex p) (hu : IsSimplex u)
+      (ℓ : Fin n → ℝ) (η : ℝ),
+      η * (∑ i, p i * ℓ i - ∑ i, u i * ℓ i) =
+        klDiv u p - klDiv u (mwuStep p ℓ η) + (Real.log (mwuZ p ℓ η) + η * ∑ i, p i * ℓ i)) ∧
+    (∀ {n : ℕ} (hn : 0 < n) (ℓ : ℕ → Fin n → ℝ) (η : ℝ) (T : ℕ) {u : Fin n → ℝ},
+      0 < η → IsSimplex u → (∀ t < T, ∀ i, 0 ≤ ℓ t i ∧ ℓ t i ≤ 1) →
+      hedgeRegret ℓ η T u ≤ Real.log (n : ℝ) / η + η * (T : ℝ) / 8) ∧
+    (∀ {n : ℕ} (hn : 2 ≤ n) (T : ℕ) (hT : 1 ≤ T) (ℓ : ℕ → Fin n → ℝ) {u : Fin n → ℝ},
+      IsSimplex u → (∀ t < T, ∀ i, 0 ≤ ℓ t i ∧ ℓ t i ≤ 1) →
+      let ηStar := Real.sqrt (8 * Real.log (n : ℝ) / (T : ℝ))
+      hedgeRegret ℓ ηStar T u ≤ Real.sqrt ((T : ℝ) * Real.log (n : ℝ) / 2)) ∧
+    (∀ n : ℕ, Tendsto (fun T : ℕ => Real.sqrt (Real.log (n : ℝ) / (2 * (T : ℝ)))) atTop (nhds 0)) ∧
+    (∀ {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (A : Matrix (Fin m) (Fin n) ℝ)
+      (pSeq : ℕ → Fin m → ℝ) (qSeq : ℕ → Fin n → ℝ) (T : ℕ) (εm εn : ℝ),
+      1 ≤ T →
+      (∀ p, IsSimplex p →
+        (∑ t ∈ Finset.range T, bilinearVal A (pSeq t) (qSeq t)) -
+        (∑ t ∈ Finset.range T, bilinearVal A p (qSeq t)) ≤ εm) →
+      (∀ q, IsSimplex q →
+        (∑ t ∈ Finset.range T, bilinearVal A (pSeq t) q) -
+        (∑ t ∈ Finset.range T, bilinearVal A (pSeq t) (qSeq t)) ≤ εn) →
+      let pBar : Fin m → ℝ := fun i => (∑ t ∈ Finset.range T, pSeq t i) / (T : ℝ)
+      let qBar : Fin n → ℝ := fun j => (∑ t ∈ Finset.range T, qSeq t j) / (T : ℝ)
+      ∀ p q, IsSimplex p → IsSimplex q →
+        bilinearVal A pBar q - bilinearVal A p qBar ≤ (εm + εn) / (T : ℝ))
+
+theorem finite_pinsker {n : ℕ} {a b : Fin n → ℝ} (ha : IsSimplex a) (hb : IsPosSimplex b) :
+    (l1Dist a b) ^ 2 / 2 ≤ klDiv a b
+
+theorem replicator_kl_conservation_and_mwu_vs_mirrorprox :
+    (∀ {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+      (p : ℝ → Fin m → ℝ) (q : ℝ → Fin n → ℝ) (pStar : Fin m → ℝ) (qStar : Fin n → ℝ) (vStar : ℝ),
+      IsSimplex pStar → IsSimplex qStar →
+      (∀ i, rowPayoff A qStar i = vStar) → (∀ j, colPayoff A pStar j = vStar) →
+      (∀ t, IsPosSimplex (p t) ∧ IsPosSimplex (q t)) →
+      (∀ t i, HasDerivAt (fun s => p s i) (p t i * (rowPayoff A (q t) i - bilinearVal A (p t) (q t))) t) →
+      (∀ t j, HasDerivAt (fun s => q s j) (q t j * (-colPayoff A (p t) j + bilinearVal A (p t) (q t))) t) →
+      (∀ t, HasDerivAt (fun s => klDiv pStar (p s) + klDiv qStar (q s)) 0 t) ∧
+      (∀ t, klDiv pStar (p t) + klDiv qStar (q t) = klDiv pStar (p 0) + klDiv qStar (q 0)) ∧
+      ((p 0 ≠ pStar ∨ q 0 ≠ qStar) → ∀ t, 0 < klDiv pStar (p t) + klDiv qStar (q t))) ∧
+    (∀ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (p : ℝ → Fin n → ℝ) (pStar : Fin n → ℝ),
+      (∀ i j, A j i = -A i j) → IsSimplex pStar → (∀ i, rowPayoff A pStar i = 0) →
+      (∀ t, IsPosSimplex (p t)) →
+      (∀ t i, HasDerivAt (fun s => p s i) (symReplicatorRHS A (p t) i) t) →
+      (∀ t, klDiv pStar (p t) = klDiv pStar (p 0)) ∧
+      (∀ t, HasDerivAt (fun s => ∑ i, p s i) 0 t)) ∧
+    (∀ {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (p pStar : Fin m → ℝ) (q qStar : Fin n → ℝ)
+      (vStar η : ℝ),
+      IsPosSimplex p → IsPosSimplex q → IsSimplex pStar → IsSimplex qStar →
+      (∀ i, rowPayoff A qStar i = vStar) → (∀ j, colPayoff A pStar j = vStar) →
+      let pq' := gameMWU A η p q
+      (klDiv pStar pq'.1 + klDiv qStar pq'.2) - (klDiv pStar p + klDiv qStar q) =
+        Real.log (∑ i, p i * Real.exp (η * (rowPayoff A q i - bilinearVal A p q))) +
+        Real.log (∑ j, q j * Real.exp (η * (bilinearVal A p q - colPayoff A p j))) ∧
+      0 ≤ (klDiv pStar pq'.1 + klDiv qStar pq'.2) - (klDiv pStar p + klDiv qStar q) ∧
+      (η ≠ 0 → ((∃ i, rowPayoff A q i ≠ bilinearVal A p q) ∨ (∃ j, colPayoff A p j ≠ bilinearVal A p q)) →
+        0 < (klDiv pStar pq'.1 + klDiv qStar pq'.2) - (klDiv pStar p + klDiv qStar q))) ∧
+    (∀ {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (p pStar : Fin m → ℝ) (q qStar : Fin n → ℝ)
+      (L η : ℝ),
+      (∀ i j, |A i j| ≤ L) → 0 ≤ η →
+      IsPosSimplex p → IsPosSimplex q → IsSimplex pStar → IsSimplex qStar →
+      (∀ p', IsSimplex p' → bilinearVal A p' qStar ≤ bilinearVal A pStar qStar) →
+      (∀ q', IsSimplex q' → bilinearVal A pStar qStar ≤ bilinearVal A pStar q') →
+      let mid := gameMWU A η p q
+      let nxt := mirrorProxMWU A η p q
+      klDiv pStar nxt.1 + klDiv qStar nxt.2 ≤
+        klDiv pStar p + klDiv qStar q -
+        ((1 - η * L) / 2) *
+          ((l1Dist mid.1 p) ^ 2 + (l1Dist nxt.1 mid.1) ^ 2 +
+           (l1Dist mid.2 q) ^ 2 + (l1Dist nxt.2 mid.2) ^ 2))
+
+theorem omwu_matching_pennies_phase_transition :
+    (∀ η : ℝ, 0 < η → η < 1 / 2 → ∀ r : ℂ, omwuCharPoly η r = 0 →
+      Complex.normSq r = (1 + Real.sqrt (1 - 4 * η ^ 2)) / 2 ∨
+      Complex.normSq r = (1 - Real.sqrt (1 - 4 * η ^ 2)) / 2) ∧
+    (∀ r : ℂ, omwuCharPoly (1 / 2) r = 0 ↔ r = ⟨1 / 2, -1 / 2⟩) ∧
+    Complex.normSq (⟨1 / 2, -1 / 2⟩ : ℂ) = 1 / 2 ∧
+    (let rB : ℂ := ⟨1 / 2, -Real.sqrt 3 / 2⟩;
+      omwuCharPoly (1 / Real.sqrt 3) rB = 0 ∧ Complex.normSq rB = 1 ∧ rB ^ 6 = 1) ∧
+    (∀ η : ℝ, 0 < η →
+      ((∀ r : ℂ, omwuCharPoly η r = 0 → Complex.normSq r < 1) ↔ η < 1 / Real.sqrt 3))
+
+theorem game_dynamics_d40_witness :
+    (IsExactPotential coordU coordPot ∧
+      IsPureNash coordU (fun _ => 0) ∧ IsPureNash coordU (fun _ => 1) ∧
+      ∀ s, ¬ IsPureNash matchingPenniesU s) ∧
+    (∀ (ℓ : ℕ → Fin 2 → ℝ) {u : Fin 2 → ℝ}, IsSimplex u →
+      (∀ t < 8, ∀ i, 0 ≤ ℓ t i ∧ ℓ t i ≤ 1) →
+      hedgeRegret ℓ (Real.sqrt (8 * Real.log 2 / 8)) 8 u ≤ 2 * Real.sqrt (Real.log 2)) ∧
+    (∀ (p : ℝ → Fin 3 → ℝ), (∀ t, IsPosSimplex (p t)) →
+      (∀ t i, HasDerivAt (fun s => p s i) (symReplicatorRHS rpsMat (p t) i) t) →
+      ∀ t, -(1 / 3 : ℝ) * ∑ i, Real.log (p t i) = -(1 / 3 : ℝ) * ∑ i, Real.log (p 0 i) ∧
+        p t 0 * p t 1 * p t 2 = p 0 0 * p 0 1 * p 0 2) ∧
+    (let p0 : Fin 2 → ℝ := ![3 / 4, 1 / 4];
+      let q0 : Fin 2 → ℝ := ![1 / 2, 1 / 2];
+      let pStar : Fin 2 → ℝ := ![1 / 2, 1 / 2];
+      (∀ η : ℝ, 0 < η →
+        let pq' := gameMWU mpMat η p0 q0;
+        (klDiv pStar pq'.1 + klDiv pStar pq'.2) - (klDiv pStar p0 + klDiv pStar q0) =
+          Real.log ((Real.exp (-η / 2) + Real.exp (η / 2)) / 2) ∧
+        0 < (klDiv pStar pq'.1 + klDiv pStar pq'.2) - (klDiv pStar p0 + klDiv pStar q0)) ∧
+      (let nxt := mirrorProxMWU mpMat (1 / 2) p0 q0;
+        klDiv pStar nxt.1 + klDiv pStar nxt.2 < klDiv pStar p0 + klDiv pStar q0) ∧
+      ((∀ r : ℂ, omwuCharPoly (1 / 2) r = 0 ↔ r = ⟨1 / 2, -1 / 2⟩) ∧
+        Complex.normSq (⟨1 / 2, -1 / 2⟩ : ℂ) = 1 / 2))
 
 ```

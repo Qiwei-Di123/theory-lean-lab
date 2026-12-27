@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8f78c0b`, committed `2026-12-27 13:00:35 +0000`)
-- **Generated**: `2026-12-27 13:04 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 192 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `192` Lean files (`124,969` lines), **`1276`** public `theorem` declarations, **`422`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=40 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3f7263d`, committed `2026-12-27 14:24:41 +0000`)
+- **Generated**: `2026-12-27 14:29 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 194 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `194` Lean files (`127,481` lines), **`1286`** public `theorem` declarations, **`440`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=41 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
 
 ---
-## All 40 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 41 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -3461,5 +3461,102 @@ theorem saddle_diloco_async_o40_witness :
     (1 / 2 < goldenCrit ∧ goldenCrit < 1 ∧ (1 : ℝ) < 2 ∧
      ∀ r : ℝ, r ^ 3 - r ^ 2 + goldenCrit =
        (r + goldenCrit) * (r ^ 2 - (1 + goldenCrit) * r + 1))
+
+```
+
+### `O41` — O41 (`O-8` | Level-2 Deepening toward `SOLID`: RL, Post-Training & Preference Optimization Geometry): — Off-Policy Importance-Sampling `χ²` / ESS Horizon Blowup, PPO Clipped Surrog
+*File*: `TheoryLab/NNSubRiemannian/O41OffPolicyISPPOPolicyGradAndRLOO.lean` (690 lines | 4 theorems, 5 lemmas, 9 defs)
+
+```lean
+theorem is_variance_chi2_ess_and_horizon_blowup :
+    (∀ {n : ℕ} {π μ : Fin n → ℝ} (f : Fin n → ℝ), IsSimplex π → IsPosSimplex μ →
+      (∑ i, μ i * ((π i / μ i) * f i) = ∑ i, π i * f i) ∧
+      (∑ i, μ i * (π i / μ i - 1) ^ 2 = chi2Div π μ) ∧
+      (0 ≤ chi2Div π μ ∧ (chi2Div π μ = 0 ↔ π = μ)) ∧
+      (∀ N : ℝ, 0 < N → ess N π μ ≤ N ∧ (ess N π μ = N ↔ π = μ))) ∧
+    (∀ {n : ℕ} {π μ : Fin n → ℝ} (hπ : IsSimplex π) (hμ : IsPosSimplex μ) (H : ℕ),
+      (∑ seq : Fin H → Fin n, prodDist μ H seq * (prodDist π H seq / prodDist μ H seq) ^ 2) =
+        (1 + chi2Div π μ) ^ H) ∧
+    (∀ {n : ℕ} {π μ : Fin n → ℝ} (hπ : IsSimplex π) (hμ : IsPosSimplex μ), π ≠ μ →
+      Tendsto (fun H : ℕ => (1 + chi2Div π μ) ^ H) atTop atTop ∧
+      (∀ N : ℝ, Tendsto (fun H : ℕ => N / (1 + chi2Div π μ) ^ H) atTop (nhds 0))) ∧
+    (∀ {n : ℕ} {π μ : Fin n → ℝ}, IsSimplex π → IsPosSimplex μ →
+      2 * (tvDist π μ) ^ 2 ≤ chi2Div π μ ∧
+      klDiv π μ ≤ Real.log (1 + chi2Div π μ) ∧
+      Real.log (1 + chi2Div π μ) ≤ chi2Div π μ)
+
+theorem ppo_clipped_surrogate_and_trust_region :
+    (∀ ε r A : ℝ, ppoClip ε r A ≤ r * A) ∧
+    (∀ ε r A : ℝ, 0 < ε →
+      ((1 - ε < r ∧ r < 1 + ε) →
+        ppoClip ε r A = r * A ∧ HasDerivAt (fun x => ppoClip ε x A) A r) ∧
+      ((0 < A ∧ 1 + ε < r) →
+        ppoClip ε r A = (1 + ε) * A ∧ HasDerivAt (fun x => ppoClip ε x A) 0 r) ∧
+      ((A < 0 ∧ r < 1 - ε) →
+        ppoClip ε r A = (1 - ε) * A ∧ HasDerivAt (fun x => ppoClip ε x A) 0 r) ∧
+      ((0 < A ∧ r < 1 - ε) →
+        ppoClip ε r A = r * A ∧ HasDerivAt (fun x => ppoClip ε x A) A r) ∧
+      ((A < 0 ∧ 1 + ε < r) →
+        ppoClip ε r A = r * A ∧ HasDerivAt (fun x => ppoClip ε x A) A r)) ∧
+    (∀ {n : ℕ} {π' π : Fin n → ℝ} (ε : ℝ),
+      0 ≤ ε → IsSimplex π' → IsPosSimplex π → (∀ i, |π' i / π i - 1| ≤ ε) →
+      tvDist π' π ≤ ε / 2 ∧ chi2Div π' π ≤ ε ^ 2 ∧
+      klDiv π' π ≤ Real.log (1 + ε ^ 2) ∧ Real.log (1 + ε ^ 2) ≤ ε ^ 2) ∧
+    (∀ {S A : ℕ} (P : Fin S → Fin A → Fin S → ℝ) (μ : Fin S → ℝ)
+      (π π' : Fin S → Fin A → ℝ) (dπ dπ' : Fin S → ℝ) (Aπ : Fin S → Fin A → ℝ)
+      (γ δ M : ℝ),
+      0 ≤ γ → γ < 1 → 0 ≤ M →
+      (∀ s a s', 0 ≤ P s a s') → (∀ s a, ∑ s', P s a s' = 1) →
+      (∀ s, IsSimplex (π s) ∧ IsSimplex (π' s)) →
+      IsSimplex dπ → IsSimplex dπ' →
+      (∀ s', dπ s' = (1 - γ) * μ s' + γ * ∑ s, dπ s * ∑ a, π s a * P s a s') →
+      (∀ s', dπ' s' = (1 - γ) * μ s' + γ * ∑ s, dπ' s * ∑ a, π' s a s') →
+      (∀ s, tvDist (π' s) (π s) ≤ δ) →
+      (∀ s a, |Aπ s a| ≤ M) →
+      (∑ s, |dπ' s - dπ s| ≤ 2 * γ * δ / (1 - γ)) ∧
+      ((∑ s, dπ' s * ∑ a, π' s a * Aπ s a) / (1 - γ) -
+       (∑ s, dπ s * ∑ a, π' s a * Aπ s a) / (1 - γ) ≥ -(2 * M * γ * δ / (1 - γ) ^ 2)))
+
+theorem reinforce_optimal_baseline_and_rloo :
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {n : ℕ}
+      (p : Fin n → ℝ) (g : Fin n → E) (R : Fin n → ℝ),
+      ∑ i, p i • g i = 0 →
+      (∀ b : ℝ, ∑ i, p i • ((R i - b) • g i) = ∑ i, p i • (R i • g i)) ∧
+      (0 < ∑ i, p i * ‖g i‖ ^ 2 →
+        let bStar := (∑ i, p i * (R i * ‖g i‖ ^ 2)) / (∑ i, p i * ‖g i‖ ^ 2)
+        ∀ b : ℝ,
+          ∑ i, p i * ‖(R i - b) • g i‖ ^ 2 =
+            ∑ i, p i * ‖(R i - bStar) • g i‖ ^ 2 + (b - bStar) ^ 2 * ∑ i, p i * ‖g i‖ ^ 2 ∧
+          ∑ i, p i * ‖(R i - bStar) • g i‖ ^ 2 ≤ ∑ i, p i * ‖(R i - b) • g i‖ ^ 2 ∧
+          (∑ i, p i * ‖(R i - b) • g i‖ ^ 2 = ∑ i, p i * ‖(R i - bStar) • g i‖ ^ 2 ↔ b = bStar))) ∧
+    (∀ {K : ℕ} (hK : 2 ≤ K) (i : Fin K) (cross : Fin K → Fin K → ℝ) (G : ℝ),
+      cross i i = G → (∀ j, j ≠ i → cross j i = 0) →
+      let rloo := ∑ j, if j = i then cross j i else -(((K : ℝ) - 1)⁻¹) * cross j i
+      let meanBase := ∑ j, (if j = i then (1 : ℝ) else 0) * cross j i - (K : ℝ)⁻¹ * ∑ j, cross j i
+      rloo = G ∧ meanBase = (((K : ℝ) - 1) / (K : ℝ)) * G ∧ (G ≠ 0 → meanBase ≠ G))
+
+theorem rl_is_ppo_rloo_o41_witness :
+    (let μ : Fin 2 → ℝ := ![9 / 10, 1 / 10];
+      let π : Fin 2 → ℝ := ![1 / 2, 1 / 2];
+      chi2Div π μ = 16 / 9 ∧
+      (∀ N : ℝ, ess N π μ = (9 / 25) * N) ∧
+      (1 + chi2Div π μ) ^ 5 = (25 / 9 : ℝ) ^ 5 ∧ (160 : ℝ) < (1 + chi2Div π μ) ^ 5) ∧
+    (ppoClip (1 / 5) 2 1 = 6 / 5 ∧ HasDerivAt (fun x => ppoClip (1 / 5) x 1) 0 2 ∧
+      ppoClip (1 / 5) 2 (-1) = -2 ∧ HasDerivAt (fun x => ppoClip (1 / 5) x (-1)) (-1) 2 ∧
+      (∀ {n : ℕ} {π' π : Fin n → ℝ}, IsSimplex π' → IsPosSimplex π →
+        (∀ i, |π' i / π i - 1| ≤ 1 / 5) →
+        tvDist π' π ≤ 1 / 10 ∧ chi2Div π' π ≤ 1 / 25 ∧ klDiv π' π ≤ 1 / 25)) ∧
+    (let p : Fin 2 → ℝ := ![3 / 4, 1 / 4];
+      let g : Fin 2 → ℝ := ![1, -3];
+      let R : Fin 2 → ℝ := ![0, 4];
+      ∑ i, p i • g i = 0 ∧
+      (∑ i, p i * (R i * ‖g i‖ ^ 2)) / (∑ i, p i * ‖g i‖ ^ 2) = 3 ∧
+      ∑ i, p i * ‖(R i - 3) • g i‖ ^ 2 = 0 ∧
+      ∑ i, p i * ‖(R i - 1) • g i‖ ^ 2 = 12 ∧
+      ∑ i, p i * ‖(R i - 0) • g i‖ ^ 2 = 27) ∧
+    (let cross : Fin 4 → Fin 4 → ℝ := fun j i => if j = i then 1 else 0;
+      (∑ j, if j = (0 : Fin 4) then cross j 0 else -(((4 : ℝ) - 1)⁻¹) * cross j 0) = 1 ∧
+      (∑ j, (if j = (0 : Fin 4) then (1 : ℝ) else 0) * cross j 0) -
+        (4 : ℝ)⁻¹ * ∑ j, cross j 0 = 3 / 4)
 
 ```

@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "8f78c0b",
-  "commit_date": "2026-12-27 13:00:35 +0000",
-  "generated_at": "2026-12-27 13:04 UTC",
+  "commit_sha": "3f7263d",
+  "commit_date": "2026-12-27 14:24:41 +0000",
+  "generated_at": "2026-12-27 14:29 UTC",
   "integrity_passed": true,
-  "total_lean_files": 192,
-  "total_lines": 124969,
-  "total_theorems": 1276,
-  "total_lemmas": 422,
+  "total_lean_files": 194,
+  "total_lines": 127481,
+  "total_theorems": 1286,
+  "total_lemmas": 440,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 40,
-    "O": 40,
-    "D": 39,
+    "O": 41,
+    "D": 40,
     "M": 40
   },
   "recent_modules": [
+    {
+      "id": "D40",
+      "title": "D40 (`D-9` | Level-2 Deepening toward `SOLID`: Multi-Agent & Game-Theoretic Training Dynamics): — Exact Potential Games, Hedge/MWU Hoeffding Regret & Zero-Sum Minimax Convergence, ",
+      "theorems": 6,
+      "file": "TheoryLab/NNSubRiemannian/D40PotentialHedgeReplicatorAndOMWU.lean"
+    },
     {
       "id": "A40",
       "title": "A40 (`A-7` | Level-2 Deepening toward `SOLID`: Generative Models & Continuous-Time Flows): — Exact Tweedie Formula, Hyvärinen Score-Matching Equivalence, Probability-Flow ODE Conti",
@@ -71,26 +77,20 @@
       "title": "A38 (`A-8` | Level-2 Frontier: Equivariant, Geometric, Graph & Multimodal Architectures): — DeepSets `S_n` Equivariance Characterization, Reynolds Group Averaging, GNN Oversmoothin",
       "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/A38EquivariantGNNAndWL.lean"
-    },
-    {
-      "id": "M38",
-      "title": "M38 (`M-8` | Level-2 Frontier: Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges): — Entropic Boltzmann-Gibbs Global Optimality, Fenchel-Rockafellar Strong Duality,",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/M38MeanFieldEntropicAndMcKeanVlasov.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 72.2,
-      "est_tokens": 20734
+      "size_kb": 74.0,
+      "est_tokens": 21229
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 43.8,
-      "est_tokens": 11951
+      "size_kb": 45.2,
+      "est_tokens": 12388
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,14 +101,14 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 203.5,
-      "est_tokens": 55203
+      "size_kb": 209.6,
+      "est_tokens": 56789
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 208.9,
-      "est_tokens": 56745
+      "size_kb": 217.6,
+      "est_tokens": 59106
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1060.4,
-      "est_tokens": 289339
+      "size_kb": 1075.2,
+      "est_tokens": 293285
     }
   }
 }

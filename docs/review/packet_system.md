@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8f78c0b`, committed `2026-12-27 13:00:35 +0000`)
-- **Generated**: `2026-12-27 13:04 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 192 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `192` Lean files (`124,969` lines), **`1276`** public `theorem` declarations, **`422`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=40 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3f7263d`, committed `2026-12-27 14:24:41 +0000`)
+- **Generated**: `2026-12-27 14:29 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 194 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `194` Lean files (`127,481` lines), **`1286`** public `theorem` declarations, **`440`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=41 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -153,7 +153,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`D-6`** | `D` | True Multi-Step Nonlinear Feature Learning & Circuit Formation | 🟡 PROTOTYPE | `D38` — arbitrary-width 2-layer quadratic XOR exact population loss, per-neuron Noether conservation `2 a_j² - (u_j² + v_j²) = const`, `D₄`-symmetric manifold invariance, cubic-logistic ODE `ṙ = 2 r²(1 - 4 r³)` sharp polynomial `Θ(1/r₀)` escape vs linear `Θ(log(1/r₀))` & post-threshold `e^{-3/2 t}` convergence, general `d`-dim `k`-sparse parity orthonormality / low-degree `L² ≥ 1` blindness (`C(d, k)` tasks), 4-neuron ReLU XOR circuit, and all-`p ≥ 3` real Fourier-inversion + 3-phase-shift width-`3(p - 1) < p²` modular-addition circuit. Gap: Picard-Lindelöf ODE existence, coupled multi-neuron ReLU training trajectories, and full gradient-flow Grokking selection dynamics on `ℤ_p`. |
 | **`D-7`** | `D` | Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts | 🟡 PROTOTYPE | `D39` — Gaussian spurious-shortcut exact `2×2` ERM (`w_s* = 0 ↔ ρ = 0 ∨ v_c = 0`), `HasDerivAt` initial simplicity bias (`|ρ| μ_s > μ_c`), exact group-risk gap & unique global Group-DRO minimax `(μ_c/(μ_c² + v_c), 0)` strictly beating ERM; hard & soft entropy-regularized Group-DRO simplex duality (`q_τ` uniqueness + log-sum-exp sandwich); covariate-shift IW unbiasedness & Bayes invariance vs binary label-shift log-odds intercept shift & exact BBSE `C⁻¹ μ_q`; exact Brier & binary Log-Loss strict properness regrets, Murphy (1973) `REL - RES + UNC` decomposition (`REL = 0 ↔ calibrated`), and `ECE ≤ √REL`. Gap: multi-step nonlinear spurious-feature gradient trajectories, continuous-support Radon-Nikodym importance weighting, and temperature-scaling calibration optimality on multi-class logits. |
 | **`D-8`** | `D` | Self-Supervised, Contrastive & Predictive Representation Dynamics | 🟡 PROTOTYPE | `D36` — exact InfoNCE alignment-uniformity split, regular Simplex ETF global minimizer & `finrank < K - 1` collapse impossibility + existence in `ℝ^K`, symmetric no-stopgrad exponential collapse, BYOL universal Noether law `‖W‖_F² + 2 tr P = const`, & eigenmode anti-collapse invariant. Gap: full nonlinear masked-prediction/JEPA dynamics & stochastic augmentation trajectories. |
-| **`D-9`** | `D` | Multi-Agent, Self-Play & Game-Theoretic Training Dynamics | 🟡 PROTOTYPE | `D37` — bilinear min-max 5-way separation: exact Sim-GDA Pythagorean blowup `(1+η²σ²)ᵗ`, continuous Hamiltonian conservation & unconstrained Nash iff, Alternating-GDA symplectic shadow Hamiltonian `‖x‖²+‖y‖²-η xᵀAy` conservation & uniform two-sided trapping, Extragradient exact identity / factorized contraction / `η = 1/L` phase transition (period-4 at `1`, blowup `> 1`), Proximal-Point unconditional contraction, & Matching Pennies unique mixed Nash. Gap: general non-convex-non-concave games, projected simplex / optimistic MWU dynamics, & multi-player non-zero-sum equilibria. |
+| **`D-9`** | `D` | Multi-Agent, Self-Play & Game-Theoretic Training Dynamics | 🟡 PROTOTYPE | `D37, D40` — bilinear min-max 5-way separation (Sim-GDA blowup, continuous Hamiltonian, Alt-GDA shadow invariant, Extragradient `1/L` transition, Proximal-Point) & Matching Pennies Nash; AND `D40` arbitrary finite `M`-player exact potential games (Lyapunov descent, `≤ (Φ_max-Φ_min)/δ` & `< |S|` termination, pure Nash existence), elementary Hoeffding's lemma (`η²/8`) + Hedge/MWU exact KL-Bregman regret `√(T log n / 2)` & Freund–Schapire minimax convergence, complete finite-alphabet Pinsker's inequality, continuous-time bipartite/skew replicator KL conservation, discrete MWU strict outward KL drift vs. global Mirror-Prox KL decrease (`|A_{ij}| ≤ L, η L < 1`), and exact all-`η > 0` linearized OMWU Matching Pennies phase diagram (`iff η < 1/√3`, critical damping `η* = 1/2`, boundary `1/√3` period-6). Gap: general non-convex-non-concave games, nonlinear global OMWU trajectory contraction, ODE Picard–Lindelöf existence, and multi-player non-zero-sum equilibria. |
 | **`M-6`** | `M` | Random Matrix Theory (RMT) & Free Probability Macro-Laws | 🟡 PROTOTYPE | `M36, M40` — exact finite-D additive/multiplicative rank-1 secular equations, orthogonal invariance, Cauchy interlacing, BBP phase transition (`θ_c = √γ`, `λ_out = (1+θ)(1+γ/θ)`, overlap `(1-γ/θ²)/(1+γ/θ)`), AND `M40` Catalan/Dyck reflection bijection + semicircle Stieltjes (both sign conventions) & free additive R-transform `R_{v₁}+R_{v₂}=R_{v₁+v₂}`, Narayana-MP reflection bijection bridged directly to `M36.mpStieltjes` (`γ z s² - (z+γ-1) s + 1 = 0`, R-transform `1/(1-γw)`, truncated cancellation, transpose duality `γ^{k-1} m_k(γ⁻¹) = m_k(γ)`), Weyl stability, rank-`r` PSD interlacing, outlier count lower bound, and arbitrary-`(n, s, r)` sharp constant-`1` operator-norm Davis–Kahan `sin Θ` (shifted-resolvent proof, zero `√r` loss!). Gap: asymptotic convergence `n⁻¹ X Xᵀ → μ_MP`, general non-crossing partition `NC(n)` cumulant algebra, non-Hermitian bulk, & heavy-tailed spectral exponents. |
 | **`M-7`** | `M` | Information Theory, Bottleneck, Compression & Rate-Distortion | 🟡 PROTOTYPE | `M37` — exact Gaussian reverse water-filling optimality/uniqueness/pruning cutoff, finite-alphabet Shannon Data-Processing chain rule (`I(X;Y)-I(X;Z)=I(X;Y|Z)≥0` with sufficiency iff), & Gaussian Information Bottleneck 2nd-order phase transition (`β_c = 1/ρ²`). Gap: non-Gaussian Blahut-Arimoto convergence, MDL/Kolmogorov complexity bounds, & discrete multi-layer neural quantization rate-distortion limits. |
 | **`M-8`** | `M` | Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges | 🟡 PROTOTYPE | `M38` — exact Gibbs inequality (allowing boundary zeros), Fenchel-Rockafellar duality gap `F_τ(μ)-D(λ) = ½‖r-λ‖² + τ KL(μ‖G_λ)`, Boltzmann-Gibbs global optimality & strict uniqueness, Fisher-Rao birth-death dissipation `-Var_μ(g) ≤ 0` with zero spurious local minima, exact finite-particle `O(1/m)` product variance, coordinatewise Kantorovich/W₁ sensitivity, & `1/m` vs `1/√m` velocity scaling. Gap: infinite-D measure-space Wasserstein-2 PDE existence, Brouwer fixed-point existence, & multi-step nonlinear particle propagation of chaos. |
@@ -241,7 +241,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A39`** (5 thms): A39 (`A-9` | Level-2 Frontier: Test-Time Compute, Looped / Universal Transformers & Adaptive Depth): — DEQ Fix…
 - **`A40`** (4 thms): A40 (`A-7` | Level-2 Deepening toward `SOLID`: Generative Models & Continuous-Time Flows): — Exact Tweedie For…
 
-### Pillar 3 (`O`) — Optimizers & Large-Step Stability (40 modules)
+### Pillar 3 (`O`) — Optimizers & Large-Step Stability (41 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -282,8 +282,9 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O38`** (4 thms): O38 (`O-7` | Level-2 Frontier): Fisher-Rao Natural Gradient Invariance, Gauss-Newton vs. Hessian PSD Gap & K-F…
 - **`O39`** (7 thms): O39 (`O-6` | Level-2 Frontier: SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics): — Anisotropi…
 - **`O40`** (6 thms): O40 (`O-9` | Level-2 Frontier: Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization): — Strict-Sa…
+- **`O41`** (4 thms): O41 (`O-8` | Level-2 Deepening toward `SOLID`: RL, Post-Training & Preference Optimization Geometry): — Off-Po…
 
-### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (39 modules)
+### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (40 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -323,6 +324,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D37`** (8 thms): D37 (`D-9` | Level-2 Frontier: Multi-Agent, Self-Play & Game-Theoretic Training Dynamics): — Bilinear Min-Max …
 - **`D38`** (5 thms): D38 (`D-6` | Level-2 Frontier: True Multi-Step Nonlinear Feature Learning & Circuit Formation): — 2-Layer Quad…
 - **`D39`** (5 thms): D39 (`D-7` | Level-2 Frontier: Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts): — Sp…
+- **`D40`** (6 thms): D40 (`D-9` | Level-2 Deepening toward `SOLID`: Multi-Agent & Game-Theoretic Training Dynamics): — Exact Potent…
 
 ### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (40 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -369,6 +371,141 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D40` — D40 (`D-9` | Level-2 Deepening toward `SOLID`: Multi-Agent & Game-Theoretic Training Dynamics): — Exact Potential Games, Hedge/MWU Hoeffding Regret & Zero-Sum Minimax Convergence, 
+*File*: `TheoryLab/NNSubRiemannian/D40PotentialHedgeReplicatorAndOMWU.lean` (1822 lines | 6 theorems, 13 lemmas, 23 defs)
+
+```lean
+theorem potential_game_lyapunov_and_pure_nash :
+    (∀ {M : ℕ} {S : Fin M → Type}
+      (u : (i : Fin M) → (∀ j, S j) → ℝ) (Φ : (∀ j, S j) → ℝ),
+      IsExactPotential u Φ →
+      (∀ i s s', u i s < u i (Function.update s i s') → Φ s < Φ (Function.update s i s')) ∧
+      (∀ i s s' δ, δ ≤ u i (Function.update s i s') - u i s →
+        δ ≤ Φ (Function.update s i s') - Φ s)) ∧
+    (∀ {M : ℕ} {S : Fin M → Type} [∀ i, Fintype (S i)]
+      (Φ : (∀ j, S j) → ℝ) (seq : ℕ → ∀ j, S j) (K : ℕ) (Φmin Φmax δ : ℝ),
+      0 < δ → (∀ s, Φmin ≤ Φ s ∧ Φ s ≤ Φmax) →
+      (∀ k < K, δ ≤ Φ (seq (k + 1)) - Φ (seq k)) →
+      (K : ℝ) ≤ (Φmax - Φmin) / δ ∧ K ≤ Nat.floor ((Φmax - Φmin) / δ)) ∧
+    (∀ {M : ℕ} {S : Fin M → Type} [∀ i, Fintype (S i)]
+      (Φ : (∀ j, S j) → ℝ) (seq : ℕ → ∀ j, S j) (K : ℕ),
+      (∀ k < K, Φ (seq k) < Φ (seq (k + 1))) →
+      K < Fintype.card (∀ j, S j)) ∧
+    (∀ {M : ℕ} {S : Fin M → Type} [∀ i, Fintype (S i)] [∀ i, Nonempty (S i)]
+      (u : (i : Fin M) → (∀ j, S j) → ℝ) (Φ : (∀ j, S j) → ℝ),
+      IsExactPotential u Φ → ∃ s, IsPureNash u s) ∧
+    ((∀ s, ¬ IsPureNash matchingPenniesU s) ∧
+      ¬ ∃ Φ, IsExactPotential matchingPenniesU Φ)
+
+theorem hedge_hoeffding_kl_regret_and_minimax :
+    (∀ {n : ℕ} {p u : Fin n → ℝ} (hp : IsPosSimplex p) (hu : IsSimplex u)
+      (ℓ : Fin n → ℝ) (η : ℝ),
+      η * (∑ i, p i * ℓ i - ∑ i, u i * ℓ i) =
+        klDiv u p - klDiv u (mwuStep p ℓ η) + (Real.log (mwuZ p ℓ η) + η * ∑ i, p i * ℓ i)) ∧
+    (∀ {n : ℕ} (hn : 0 < n) (ℓ : ℕ → Fin n → ℝ) (η : ℝ) (T : ℕ) {u : Fin n → ℝ},
+      0 < η → IsSimplex u → (∀ t < T, ∀ i, 0 ≤ ℓ t i ∧ ℓ t i ≤ 1) →
+      hedgeRegret ℓ η T u ≤ Real.log (n : ℝ) / η + η * (T : ℝ) / 8) ∧
+    (∀ {n : ℕ} (hn : 2 ≤ n) (T : ℕ) (hT : 1 ≤ T) (ℓ : ℕ → Fin n → ℝ) {u : Fin n → ℝ},
+      IsSimplex u → (∀ t < T, ∀ i, 0 ≤ ℓ t i ∧ ℓ t i ≤ 1) →
+      let ηStar := Real.sqrt (8 * Real.log (n : ℝ) / (T : ℝ))
+      hedgeRegret ℓ ηStar T u ≤ Real.sqrt ((T : ℝ) * Real.log (n : ℝ) / 2)) ∧
+    (∀ n : ℕ, Tendsto (fun T : ℕ => Real.sqrt (Real.log (n : ℝ) / (2 * (T : ℝ)))) atTop (nhds 0)) ∧
+    (∀ {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (A : Matrix (Fin m) (Fin n) ℝ)
+      (pSeq : ℕ → Fin m → ℝ) (qSeq : ℕ → Fin n → ℝ) (T : ℕ) (εm εn : ℝ),
+      1 ≤ T →
+      (∀ p, IsSimplex p →
+        (∑ t ∈ Finset.range T, bilinearVal A (pSeq t) (qSeq t)) -
+        (∑ t ∈ Finset.range T, bilinearVal A p (qSeq t)) ≤ εm) →
+      (∀ q, IsSimplex q →
+        (∑ t ∈ Finset.range T, bilinearVal A (pSeq t) q) -
+        (∑ t ∈ Finset.range T, bilinearVal A (pSeq t) (qSeq t)) ≤ εn) →
+      let pBar : Fin m → ℝ := fun i => (∑ t ∈ Finset.range T, pSeq t i) / (T : ℝ)
+      let qBar : Fin n → ℝ := fun j => (∑ t ∈ Finset.range T, qSeq t j) / (T : ℝ)
+      ∀ p q, IsSimplex p → IsSimplex q →
+        bilinearVal A pBar q - bilinearVal A p qBar ≤ (εm + εn) / (T : ℝ))
+
+theorem finite_pinsker {n : ℕ} {a b : Fin n → ℝ} (ha : IsSimplex a) (hb : IsPosSimplex b) :
+    (l1Dist a b) ^ 2 / 2 ≤ klDiv a b
+
+theorem replicator_kl_conservation_and_mwu_vs_mirrorprox :
+    (∀ {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+      (p : ℝ → Fin m → ℝ) (q : ℝ → Fin n → ℝ) (pStar : Fin m → ℝ) (qStar : Fin n → ℝ) (vStar : ℝ),
+      IsSimplex pStar → IsSimplex qStar →
+      (∀ i, rowPayoff A qStar i = vStar) → (∀ j, colPayoff A pStar j = vStar) →
+      (∀ t, IsPosSimplex (p t) ∧ IsPosSimplex (q t)) →
+      (∀ t i, HasDerivAt (fun s => p s i) (p t i * (rowPayoff A (q t) i - bilinearVal A (p t) (q t))) t) →
+      (∀ t j, HasDerivAt (fun s => q s j) (q t j * (-colPayoff A (p t) j + bilinearVal A (p t) (q t))) t) →
+      (∀ t, HasDerivAt (fun s => klDiv pStar (p s) + klDiv qStar (q s)) 0 t) ∧
+      (∀ t, klDiv pStar (p t) + klDiv qStar (q t) = klDiv pStar (p 0) + klDiv qStar (q 0)) ∧
+      ((p 0 ≠ pStar ∨ q 0 ≠ qStar) → ∀ t, 0 < klDiv pStar (p t) + klDiv qStar (q t))) ∧
+    (∀ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (p : ℝ → Fin n → ℝ) (pStar : Fin n → ℝ),
+      (∀ i j, A j i = -A i j) → IsSimplex pStar → (∀ i, rowPayoff A pStar i = 0) →
+      (∀ t, IsPosSimplex (p t)) →
+      (∀ t i, HasDerivAt (fun s => p s i) (symReplicatorRHS A (p t) i) t) →
+      (∀ t, klDiv pStar (p t) = klDiv pStar (p 0)) ∧
+      (∀ t, HasDerivAt (fun s => ∑ i, p s i) 0 t)) ∧
+    (∀ {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (p pStar : Fin m → ℝ) (q qStar : Fin n → ℝ)
+      (vStar η : ℝ),
+      IsPosSimplex p → IsPosSimplex q → IsSimplex pStar → IsSimplex qStar →
+      (∀ i, rowPayoff A qStar i = vStar) → (∀ j, colPayoff A pStar j = vStar) →
+      let pq' := gameMWU A η p q
+      (klDiv pStar pq'.1 + klDiv qStar pq'.2) - (klDiv pStar p + klDiv qStar q) =
+        Real.log (∑ i, p i * Real.exp (η * (rowPayoff A q i - bilinearVal A p q))) +
+        Real.log (∑ j, q j * Real.exp (η * (bilinearVal A p q - colPayoff A p j))) ∧
+      0 ≤ (klDiv pStar pq'.1 + klDiv qStar pq'.2) - (klDiv pStar p + klDiv qStar q) ∧
+      (η ≠ 0 → ((∃ i, rowPayoff A q i ≠ bilinearVal A p q) ∨ (∃ j, colPayoff A p j ≠ bilinearVal A p q)) →
+        0 < (klDiv pStar pq'.1 + klDiv qStar pq'.2) - (klDiv pStar p + klDiv qStar q))) ∧
+    (∀ {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (p pStar : Fin m → ℝ) (q qStar : Fin n → ℝ)
+      (L η : ℝ),
+      (∀ i j, |A i j| ≤ L) → 0 ≤ η →
+      IsPosSimplex p → IsPosSimplex q → IsSimplex pStar → IsSimplex qStar →
+      (∀ p', IsSimplex p' → bilinearVal A p' qStar ≤ bilinearVal A pStar qStar) →
+      (∀ q', IsSimplex q' → bilinearVal A pStar qStar ≤ bilinearVal A pStar q') →
+      let mid := gameMWU A η p q
+      let nxt := mirrorProxMWU A η p q
+      klDiv pStar nxt.1 + klDiv qStar nxt.2 ≤
+        klDiv pStar p + klDiv qStar q -
+        ((1 - η * L) / 2) *
+          ((l1Dist mid.1 p) ^ 2 + (l1Dist nxt.1 mid.1) ^ 2 +
+           (l1Dist mid.2 q) ^ 2 + (l1Dist nxt.2 mid.2) ^ 2))
+
+theorem omwu_matching_pennies_phase_transition :
+    (∀ η : ℝ, 0 < η → η < 1 / 2 → ∀ r : ℂ, omwuCharPoly η r = 0 →
+      Complex.normSq r = (1 + Real.sqrt (1 - 4 * η ^ 2)) / 2 ∨
+      Complex.normSq r = (1 - Real.sqrt (1 - 4 * η ^ 2)) / 2) ∧
+    (∀ r : ℂ, omwuCharPoly (1 / 2) r = 0 ↔ r = ⟨1 / 2, -1 / 2⟩) ∧
+    Complex.normSq (⟨1 / 2, -1 / 2⟩ : ℂ) = 1 / 2 ∧
+    (let rB : ℂ := ⟨1 / 2, -Real.sqrt 3 / 2⟩;
+      omwuCharPoly (1 / Real.sqrt 3) rB = 0 ∧ Complex.normSq rB = 1 ∧ rB ^ 6 = 1) ∧
+    (∀ η : ℝ, 0 < η →
+      ((∀ r : ℂ, omwuCharPoly η r = 0 → Complex.normSq r < 1) ↔ η < 1 / Real.sqrt 3))
+
+theorem game_dynamics_d40_witness :
+    (IsExactPotential coordU coordPot ∧
+      IsPureNash coordU (fun _ => 0) ∧ IsPureNash coordU (fun _ => 1) ∧
+      ∀ s, ¬ IsPureNash matchingPenniesU s) ∧
+    (∀ (ℓ : ℕ → Fin 2 → ℝ) {u : Fin 2 → ℝ}, IsSimplex u →
+      (∀ t < 8, ∀ i, 0 ≤ ℓ t i ∧ ℓ t i ≤ 1) →
+      hedgeRegret ℓ (Real.sqrt (8 * Real.log 2 / 8)) 8 u ≤ 2 * Real.sqrt (Real.log 2)) ∧
+    (∀ (p : ℝ → Fin 3 → ℝ), (∀ t, IsPosSimplex (p t)) →
+      (∀ t i, HasDerivAt (fun s => p s i) (symReplicatorRHS rpsMat (p t) i) t) →
+      ∀ t, -(1 / 3 : ℝ) * ∑ i, Real.log (p t i) = -(1 / 3 : ℝ) * ∑ i, Real.log (p 0 i) ∧
+        p t 0 * p t 1 * p t 2 = p 0 0 * p 0 1 * p 0 2) ∧
+    (let p0 : Fin 2 → ℝ := ![3 / 4, 1 / 4];
+      let q0 : Fin 2 → ℝ := ![1 / 2, 1 / 2];
+      let pStar : Fin 2 → ℝ := ![1 / 2, 1 / 2];
+      (∀ η : ℝ, 0 < η →
+        let pq' := gameMWU mpMat η p0 q0;
+        (klDiv pStar pq'.1 + klDiv pStar pq'.2) - (klDiv pStar p0 + klDiv pStar q0) =
+          Real.log ((Real.exp (-η / 2) + Real.exp (η / 2)) / 2) ∧
+        0 < (klDiv pStar pq'.1 + klDiv pStar pq'.2) - (klDiv pStar p0 + klDiv pStar q0)) ∧
+      (let nxt := mirrorProxMWU mpMat (1 / 2) p0 q0;
+        klDiv pStar nxt.1 + klDiv pStar nxt.2 < klDiv pStar p0 + klDiv pStar q0) ∧
+      ((∀ r : ℂ, omwuCharPoly (1 / 2) r = 0 ↔ r = ⟨1 / 2, -1 / 2⟩) ∧
+        Complex.normSq (⟨1 / 2, -1 / 2⟩ : ℂ) = 1 / 2))
+
+```
 
 ### `A40` — A40 (`A-7` | Level-2 Deepening toward `SOLID`: Generative Models & Continuous-Time Flows): — Exact Tweedie Formula, Hyvärinen Score-Matching Equivalence, Probability-Flow ODE Conti
 *File*: `TheoryLab/NNSubRiemannian/A40ScoreMatchingTweedieAndPFODE.lean` (615 lines | 4 theorems, 0 lemmas, 14 defs)
@@ -446,141 +583,5 @@ theorem score_tweedie_pfode_a40_witness :
       gmmCondScoreVar ![1 / 2, 1 / 2] ![-1, 1] 1 1 0 =
         gmmPdf ![1 / 2, 1 / 2] ![-1, 1] 1 1 0) ∧
     (snrFlowTime 3 1 = 3 / 4 ∧ snrFlowTime 3 1 / (1 - snrFlowTime 3 1) = 3)
-
-```
-
-### `M40` — M40 (`M-6` | Level-2 Deepening toward `SOLID`: Random Matrix Theory & Free Probability Macro-Laws): — Wigner Semicircle / Catalan & Free Additive Convolution, Marchenko–Pastur / Na
-*File*: `TheoryLab/NNSubRiemannian/M40FreeProbNarayanaWeylDK.lean` (2856 lines | 11 theorems, 7 lemmas, 18 defs)
-
-```lean
-theorem card_allDyck_eq_cat (k : ℕ) : (allDyck k).card = cat k
-
-theorem catalan_closed_form (k : ℕ) :
-    (k + 1) * cat k = Nat.choose (2 * k) k ∧
-    k.factorial * (k + 1).factorial * cat k = (2 * k).factorial
-
-theorem wigner_semicircle_stieltjes_and_free_additivity :
-    (∀ k : ℕ, scMoment (2 * k + 1) = 0 ∧ scMoment (2 * k) = cat k) ∧
-    (∀ k : ℕ, scMoment (2 * k + 2) = ∑ j : Fin (k + 1), scMoment (2 * j.val) * scMoment (2 * (k - j.val))) ∧
-    (∀ v z : ℝ, 0 < v → 2 * Real.sqrt v < z →
-      let G := scStieltjesVar v z
-      v * G ^ 2 - z * G + 1 = 0 ∧
-      0 < G ∧ v * G < Real.sqrt v ∧
-      v * G + 1 / G = z ∧
-      HasDerivAt (scStieltjesVar v) ((1 - z / Real.sqrt (z ^ 2 - 4 * v)) / (2 * v)) z) ∧
-    (∀ z : ℝ, 2 < z →
-      scStieltjesNeg z = -scStieltjesVar 1 z ∧
-      scStieltjesNeg z ^ 2 + z * scStieltjesNeg z + 1 = 0) ∧
-    (∀ v w : ℝ, 0 < v → 0 < w → v * w ^ 2 < 1 →
-      scStieltjesVar v (1 / w + scR v w) = w) ∧
-    (∀ v₁ v₂ w : ℝ, scR v₁ w + scR v₂ w = scR (v₁ + v₂) w) ∧
-    (∀ K : ℕ, ∀ z : ℝ, z ≠ 0 →
-      scTrunc K z ^ 2 - z * scTrunc K z + 1 =
-        ∑ j ∈ Finset.range (K + 1), ∑ l ∈ Finset.range (K + 1),
-          if K < j + l + 1 then (cat j : ℝ) * (cat l : ℝ) * (z⁻¹) ^ (2 * (j + l + 1)) else 0)
-
-theorem narayana_eq_det_and_dvd (n s : ℕ) (hs : s ≤ n) :
-    (n + 1) ∣ Nat.choose (n + 1) (s + 1) * Nat.choose (n + 1) s ∧
-    badCount n s ≤ Nat.choose n s ^ 2 ∧
-    narayana n s = Nat.choose n s ^ 2 - badCount n s
-
-theorem card_goodPairs_eq_narayana (n s : ℕ) (hs : s ≤ n) :
-    (goodPairs n s).card = narayana n s
-
-theorem mpMoment_recurrence (γ : ℝ) (k : ℕ) :
-    mpMoment γ (k + 1) =
-      γ * (∑ j : Fin (k + 1), mpMoment γ j.val * mpMoment γ (k - j.val)) - (γ - 1) * mpMoment γ k
-
-theorem marchenko_pastur_narayana_and_m36_bridge :
-    (∀ k : ℕ, mpMoment 1 k = (cat k : ℝ)) ∧
-    (∀ γ : ℝ, ∀ k : ℕ, γ ≠ 0 → 1 ≤ k → γ ^ (k - 1) * mpMoment γ⁻¹ k = mpMoment γ k) ∧
-    (∀ γ : ℝ,
-      mpMoment γ 1 = 1 ∧
-      mpMoment γ 2 = 1 + γ ∧
-      mpMoment γ 3 = 1 + 3 * γ + γ ^ 2 ∧
-      mpMoment γ 4 = 1 + 6 * γ + 6 * γ ^ 2 + γ ^ 3 ∧
-      mpMoment γ 2 - mpMoment γ 1 ^ 2 = γ ∧
-      mpMoment γ 3 - 3 * mpMoment γ 2 * mpMoment γ 1 + 2 * mpMoment γ 1 ^ 3 = γ ^ 2 ∧
-      mpMoment γ 4 - 4 * mpMoment γ 3 * mpMoment γ 1 + 6 * mpMoment γ 2 * mpMoment γ 1 ^ 2 -
-        3 * mpMoment γ 1 ^ 4 = γ ^ 3 + 2 * γ ^ 2) ∧
-    (∀ γ : ℝ, 0 < γ →
-      (mpMoment γ 3 - 3 * mpMoment γ 2 * mpMoment γ 1 + 2 * mpMoment γ 1 ^ 3) /
-        (γ * Real.sqrt γ) = Real.sqrt γ ∧
-      (mpMoment γ 3 - 3 * mpMoment γ 2 * mpMoment γ 1 + 2 * mpMoment γ 1 ^ 3) / γ = γ) ∧
-    (∀ γ z : ℝ, 0 < γ → M36.mpEdgePlus γ < z →
-      let s := M36.mpStieltjes γ z
-      γ * z * s ^ 2 - (z + γ - 1) * s + 1 = 0 ∧
-      0 < s ∧ γ * s < 1 ∧
-      1 / s + mpR γ s = z) ∧
-    (∀ γ w : ℝ, 0 < γ → 0 < w → w < 1 / (Real.sqrt γ * (1 + Real.sqrt γ)) →
-      M36.mpEdgePlus γ < 1 / w + mpR γ w ∧
-      M36.mpStieltjes γ (1 / w + mpR γ w) = w) ∧
-    (∀ γ : ℝ, ∀ K : ℕ, ∀ z : ℝ, z ≠ 0 →
-      γ * z * mpTrunc γ K z ^ 2 - (z + γ - 1) * mpTrunc γ K z + 1 =
-        γ * (∑ j ∈ Finset.range (K + 1), ∑ l ∈ Finset.range (K + 1),
-          if K < j + l + 1 then mpMoment γ j * mpMoment γ l * (z⁻¹) ^ (j + l + 1) else 0) -
-        (γ - 1) * mpMoment γ K * (z⁻¹) ^ (K + 1))
-
-theorem exists_sorted_orth_eigen {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : Aᵀ = A) :
-    ∃ (Q : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ), IsOrthEigen A Q lam ∧ Monotone lam
-
-theorem weyl_eigenvalue_stability_and_interlacing {n : ℕ}
-    {A E Q_A Q_B : Matrix (Fin n) (Fin n) ℝ} {lamA lamB : Fin n → ℝ}
-    (hEA : IsOrthEigen A Q_A lamA) (hMA : Monotone lamA)
-    (hEB : IsOrthEigen (A + E) Q_B lamB) (hMB : Monotone lamB) :
-    (∀ M : ℝ, OpBound E M → ∀ k : Fin n, |lamB k - lamA k| ≤ M) ∧
-    ((∀ v : Fin n → ℝ, 0 ≤ dotProduct v (E.mulVec v)) →
-      (∀ k : Fin n, lamA k ≤ lamB k) ∧
-      (∀ (r : ℕ) (K : Submodule ℝ (Fin n → ℝ)), n ≤ Module.finrank ℝ K + r →
-        (∀ v ∈ K, dotProduct v (E.mulVec v) = 0) →
-        ∀ (k : Fin n) (hk : k.val + r < n), lamB k ≤ lamA ⟨k.val + r, hk⟩)) ∧
-    (∀ (r : ℕ) (W : Submodule ℝ (Fin n → ℝ)) (μ : ℝ), r ≤ Module.finrank ℝ W →
-      (∀ v ∈ W, v ≠ 0 → μ * dotProduct v v < dotProduct v ((A + E).mulVec v)) →
-      ∀ k : Fin n, n - r ≤ k.val → μ < lamB k)
-
-theorem davis_kahan_sin_theta {n s r : ℕ}
-    {A E : Matrix (Fin n) (Fin n) ℝ}
-    {U : Matrix (Fin n) (Fin s) ℝ} {V : Matrix (Fin n) (Fin r) ℝ}
-    {Λ₁ : Matrix (Fin s) (Fin s) ℝ} {Λ₂ : Matrix (Fin r) (Fin r) ℝ}
-    (hA : Aᵀ = A) (hΛ₁_sym : Λ₁ᵀ = Λ₁) (hΛ₂_sym : Λ₂ᵀ = Λ₂)
-    (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1)
-    (hAU : A * U = U * Λ₁) (hBV : (A + E) * V = V * Λ₂) :
-    (∀ (Δ : ℝ), 0 < Δ →
-      (∀ (Q₁ : Matrix (Fin s) (Fin s) ℝ) (α : Fin s → ℝ)
-         (Q₂ : Matrix (Fin r) (Fin r) ℝ) (β : Fin r → ℝ),
-        IsOrthEigen Λ₁ Q₁ α → IsOrthEigen Λ₂ Q₂ β →
-        (∀ i j, Δ ≤ |β j - α i|)) →
-      Δ ^ 2 * (∑ i : Fin s, ∑ j : Fin r, (Uᵀ * V) i j ^ 2) ≤
-        ∑ i : Fin s, ∑ j : Fin r, (Uᵀ * E * V) i j ^ 2) ∧
-    (∀ (a Δ C_E : ℝ), 0 < Δ →
-      (∀ u : Fin s → ℝ, dotProduct u (Λ₁.mulVec u) ≤ a * dotProduct u u) →
-      (∀ v : Fin r → ℝ, (a + Δ) * dotProduct v v ≤ dotProduct v (Λ₂.mulVec v)) →
-      OpNormLe E C_E →
-      OpNormLe (Uᵀ * V) (C_E / Δ) ∧
-      ∀ v : Fin r → ℝ, dotProduct ((Uᵀ * V).mulVec v) ((Uᵀ * V).mulVec v) ≤
-        (C_E / Δ) ^ 2 * dotProduct v v)
-
-theorem free_prob_narayana_weyl_dk_m40_witness :
-    (cat 0 = 1 ∧ cat 1 = 1 ∧ cat 2 = 2 ∧ cat 3 = 5 ∧ cat 4 = 14) ∧
-    (scStieltjesVar 1 (5 / 2) = 1 / 2 ∧ scStieltjesNeg (5 / 2) = -(1 / 2) ∧
-      scStieltjesVar 1 (5 / 2) ^ 2 - (5 / 2) * scStieltjesVar 1 (5 / 2) + 1 = 0 ∧
-      scStieltjesNeg (5 / 2) ^ 2 + (5 / 2) * scStieltjesNeg (5 / 2) + 1 = 0 ∧
-      ∀ w : ℝ, scR 2 w + scR 3 w = scR 5 w) ∧
-    (mpMoment (1 / 2) 1 = 1 ∧ mpMoment (1 / 2) 2 = 3 / 2 ∧
-      mpMoment (1 / 2) 3 = 11 / 4 ∧ mpMoment (1 / 2) 4 = 45 / 8 ∧
-      (1 / 2 : ℝ) ^ 2 * mpMoment 2 3 = mpMoment (1 / 2) 3) ∧
-    (M36.mpStieltjes 1 (9 / 2) = 1 / 3 ∧ mpR 1 (1 / 3) = 3 / 2 ∧
-      1 / (1 / 3 : ℝ) + mpR 1 (1 / 3) = 9 / 2) ∧
-    (let Aw : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![0, 3]
-     let Ew : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 2]
-     Aw + Ew = Matrix.diagonal ![2, 5] ∧ OpBound Ew 2 ∧
-       |(2 : ℝ) - 0| = 2 ∧ |(5 : ℝ) - 3| = 2) ∧
-    (let A : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 0], ![0, 0]]
-     let E : Matrix (Fin 2) (Fin 2) ℝ := ![![-(1 / 2), 1 / 2], ![1 / 2, 1 / 2]]
-     let uperp : Matrix (Fin 2) (Fin 1) ℝ := ![![0], ![1]]
-     let vhat : Matrix (Fin 2) (Fin 1) ℝ := ![![1 / Real.sqrt 2], ![1 / Real.sqrt 2]]
-     OpNormLe E (1 / Real.sqrt 2) ∧
-     A * uperp = 0 ∧ (A + E) * vhat = vhat ∧
-     |(uperpᵀ * vhat) 0 0| = 1 / Real.sqrt 2)
 
 ```

@@ -20,14 +20,151 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8f78c0b`, committed `2026-12-27 13:00:35 +0000`)
-- **Generated**: `2026-12-27 13:04 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 192 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `192` Lean files (`124,969` lines), **`1276`** public `theorem` declarations, **`422`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=40 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3f7263d`, committed `2026-12-27 14:24:41 +0000`)
+- **Generated**: `2026-12-27 14:29 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 194 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `194` Lean files (`127,481` lines), **`1286`** public `theorem` declarations, **`440`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=41 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D40` — D40 (`D-9` | Level-2 Deepening toward `SOLID`: Multi-Agent & Game-Theoretic Training Dynamics): — Exact Potential Games, Hedge/MWU Hoeffding Regret & Zero-Sum Minimax Convergence, 
+*File*: `TheoryLab/NNSubRiemannian/D40PotentialHedgeReplicatorAndOMWU.lean` (1822 lines | 6 theorems, 13 lemmas, 23 defs)
+
+**Definitions**: `IsSimplex`, `IsPosSimplex`, `klDiv`, `l1Dist`, `uniformDist`, `rowPayoff`, `colPayoff`, `bilinearVal`, `mwuZ`, `mwuStep`, `IsExactPotential`, `IsPureNash`, `matchingPenniesU`, `hedgeSeq`, `bernKL`, `symReplicatorRHS`, `gameMWU`, `mirrorProxMWU`, ... (+5 more)
+
+```lean
+theorem potential_game_lyapunov_and_pure_nash :
+    (∀ {M : ℕ} {S : Fin M → Type}
+      (u : (i : Fin M) → (∀ j, S j) → ℝ) (Φ : (∀ j, S j) → ℝ),
+      IsExactPotential u Φ →
+      (∀ i s s', u i s < u i (Function.update s i s') → Φ s < Φ (Function.update s i s')) ∧
+      (∀ i s s' δ, δ ≤ u i (Function.update s i s') - u i s →
+        δ ≤ Φ (Function.update s i s') - Φ s)) ∧
+    (∀ {M : ℕ} {S : Fin M → Type} [∀ i, Fintype (S i)]
+      (Φ : (∀ j, S j) → ℝ) (seq : ℕ → ∀ j, S j) (K : ℕ) (Φmin Φmax δ : ℝ),
+      0 < δ → (∀ s, Φmin ≤ Φ s ∧ Φ s ≤ Φmax) →
+      (∀ k < K, δ ≤ Φ (seq (k + 1)) - Φ (seq k)) →
+      (K : ℝ) ≤ (Φmax - Φmin) / δ ∧ K ≤ Nat.floor ((Φmax - Φmin) / δ)) ∧
+    (∀ {M : ℕ} {S : Fin M → Type} [∀ i, Fintype (S i)]
+      (Φ : (∀ j, S j) → ℝ) (seq : ℕ → ∀ j, S j) (K : ℕ),
+      (∀ k < K, Φ (seq k) < Φ (seq (k + 1))) →
+      K < Fintype.card (∀ j, S j)) ∧
+    (∀ {M : ℕ} {S : Fin M → Type} [∀ i, Fintype (S i)] [∀ i, Nonempty (S i)]
+      (u : (i : Fin M) → (∀ j, S j) → ℝ) (Φ : (∀ j, S j) → ℝ),
+      IsExactPotential u Φ → ∃ s, IsPureNash u s) ∧
+    ((∀ s, ¬ IsPureNash matchingPenniesU s) ∧
+      ¬ ∃ Φ, IsExactPotential matchingPenniesU Φ)
+
+theorem hedge_hoeffding_kl_regret_and_minimax :
+    (∀ {n : ℕ} {p u : Fin n → ℝ} (hp : IsPosSimplex p) (hu : IsSimplex u)
+      (ℓ : Fin n → ℝ) (η : ℝ),
+      η * (∑ i, p i * ℓ i - ∑ i, u i * ℓ i) =
+        klDiv u p - klDiv u (mwuStep p ℓ η) + (Real.log (mwuZ p ℓ η) + η * ∑ i, p i * ℓ i)) ∧
+    (∀ {n : ℕ} (hn : 0 < n) (ℓ : ℕ → Fin n → ℝ) (η : ℝ) (T : ℕ) {u : Fin n → ℝ},
+      0 < η → IsSimplex u → (∀ t < T, ∀ i, 0 ≤ ℓ t i ∧ ℓ t i ≤ 1) →
+      hedgeRegret ℓ η T u ≤ Real.log (n : ℝ) / η + η * (T : ℝ) / 8) ∧
+    (∀ {n : ℕ} (hn : 2 ≤ n) (T : ℕ) (hT : 1 ≤ T) (ℓ : ℕ → Fin n → ℝ) {u : Fin n → ℝ},
+      IsSimplex u → (∀ t < T, ∀ i, 0 ≤ ℓ t i ∧ ℓ t i ≤ 1) →
+      let ηStar := Real.sqrt (8 * Real.log (n : ℝ) / (T : ℝ))
+      hedgeRegret ℓ ηStar T u ≤ Real.sqrt ((T : ℝ) * Real.log (n : ℝ) / 2)) ∧
+    (∀ n : ℕ, Tendsto (fun T : ℕ => Real.sqrt (Real.log (n : ℝ) / (2 * (T : ℝ)))) atTop (nhds 0)) ∧
+    (∀ {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (A : Matrix (Fin m) (Fin n) ℝ)
+      (pSeq : ℕ → Fin m → ℝ) (qSeq : ℕ → Fin n → ℝ) (T : ℕ) (εm εn : ℝ),
+      1 ≤ T →
+      (∀ p, IsSimplex p →
+        (∑ t ∈ Finset.range T, bilinearVal A (pSeq t) (qSeq t)) -
+        (∑ t ∈ Finset.range T, bilinearVal A p (qSeq t)) ≤ εm) →
+      (∀ q, IsSimplex q →
+        (∑ t ∈ Finset.range T, bilinearVal A (pSeq t) q) -
+        (∑ t ∈ Finset.range T, bilinearVal A (pSeq t) (qSeq t)) ≤ εn) →
+      let pBar : Fin m → ℝ := fun i => (∑ t ∈ Finset.range T, pSeq t i) / (T : ℝ)
+      let qBar : Fin n → ℝ := fun j => (∑ t ∈ Finset.range T, qSeq t j) / (T : ℝ)
+      ∀ p q, IsSimplex p → IsSimplex q →
+        bilinearVal A pBar q - bilinearVal A p qBar ≤ (εm + εn) / (T : ℝ))
+
+theorem finite_pinsker {n : ℕ} {a b : Fin n → ℝ} (ha : IsSimplex a) (hb : IsPosSimplex b) :
+    (l1Dist a b) ^ 2 / 2 ≤ klDiv a b
+
+theorem replicator_kl_conservation_and_mwu_vs_mirrorprox :
+    (∀ {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+      (p : ℝ → Fin m → ℝ) (q : ℝ → Fin n → ℝ) (pStar : Fin m → ℝ) (qStar : Fin n → ℝ) (vStar : ℝ),
+      IsSimplex pStar → IsSimplex qStar →
+      (∀ i, rowPayoff A qStar i = vStar) → (∀ j, colPayoff A pStar j = vStar) →
+      (∀ t, IsPosSimplex (p t) ∧ IsPosSimplex (q t)) →
+      (∀ t i, HasDerivAt (fun s => p s i) (p t i * (rowPayoff A (q t) i - bilinearVal A (p t) (q t))) t) →
+      (∀ t j, HasDerivAt (fun s => q s j) (q t j * (-colPayoff A (p t) j + bilinearVal A (p t) (q t))) t) →
+      (∀ t, HasDerivAt (fun s => klDiv pStar (p s) + klDiv qStar (q s)) 0 t) ∧
+      (∀ t, klDiv pStar (p t) + klDiv qStar (q t) = klDiv pStar (p 0) + klDiv qStar (q 0)) ∧
+      ((p 0 ≠ pStar ∨ q 0 ≠ qStar) → ∀ t, 0 < klDiv pStar (p t) + klDiv qStar (q t))) ∧
+    (∀ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (p : ℝ → Fin n → ℝ) (pStar : Fin n → ℝ),
+      (∀ i j, A j i = -A i j) → IsSimplex pStar → (∀ i, rowPayoff A pStar i = 0) →
+      (∀ t, IsPosSimplex (p t)) →
+      (∀ t i, HasDerivAt (fun s => p s i) (symReplicatorRHS A (p t) i) t) →
+      (∀ t, klDiv pStar (p t) = klDiv pStar (p 0)) ∧
+      (∀ t, HasDerivAt (fun s => ∑ i, p s i) 0 t)) ∧
+    (∀ {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (p pStar : Fin m → ℝ) (q qStar : Fin n → ℝ)
+      (vStar η : ℝ),
+      IsPosSimplex p → IsPosSimplex q → IsSimplex pStar → IsSimplex qStar →
+      (∀ i, rowPayoff A qStar i = vStar) → (∀ j, colPayoff A pStar j = vStar) →
+      let pq' := gameMWU A η p q
+      (klDiv pStar pq'.1 + klDiv qStar pq'.2) - (klDiv pStar p + klDiv qStar q) =
+        Real.log (∑ i, p i * Real.exp (η * (rowPayoff A q i - bilinearVal A p q))) +
+        Real.log (∑ j, q j * Real.exp (η * (bilinearVal A p q - colPayoff A p j))) ∧
+      0 ≤ (klDiv pStar pq'.1 + klDiv qStar pq'.2) - (klDiv pStar p + klDiv qStar q) ∧
+      (η ≠ 0 → ((∃ i, rowPayoff A q i ≠ bilinearVal A p q) ∨ (∃ j, colPayoff A p j ≠ bilinearVal A p q)) →
+        0 < (klDiv pStar pq'.1 + klDiv qStar pq'.2) - (klDiv pStar p + klDiv qStar q))) ∧
+    (∀ {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (p pStar : Fin m → ℝ) (q qStar : Fin n → ℝ)
+      (L η : ℝ),
+      (∀ i j, |A i j| ≤ L) → 0 ≤ η →
+      IsPosSimplex p → IsPosSimplex q → IsSimplex pStar → IsSimplex qStar →
+      (∀ p', IsSimplex p' → bilinearVal A p' qStar ≤ bilinearVal A pStar qStar) →
+      (∀ q', IsSimplex q' → bilinearVal A pStar qStar ≤ bilinearVal A pStar q') →
+      let mid := gameMWU A η p q
+      let nxt := mirrorProxMWU A η p q
+      klDiv pStar nxt.1 + klDiv qStar nxt.2 ≤
+        klDiv pStar p + klDiv qStar q -
+        ((1 - η * L) / 2) *
+          ((l1Dist mid.1 p) ^ 2 + (l1Dist nxt.1 mid.1) ^ 2 +
+           (l1Dist mid.2 q) ^ 2 + (l1Dist nxt.2 mid.2) ^ 2))
+
+theorem omwu_matching_pennies_phase_transition :
+    (∀ η : ℝ, 0 < η → η < 1 / 2 → ∀ r : ℂ, omwuCharPoly η r = 0 →
+      Complex.normSq r = (1 + Real.sqrt (1 - 4 * η ^ 2)) / 2 ∨
+      Complex.normSq r = (1 - Real.sqrt (1 - 4 * η ^ 2)) / 2) ∧
+    (∀ r : ℂ, omwuCharPoly (1 / 2) r = 0 ↔ r = ⟨1 / 2, -1 / 2⟩) ∧
+    Complex.normSq (⟨1 / 2, -1 / 2⟩ : ℂ) = 1 / 2 ∧
+    (let rB : ℂ := ⟨1 / 2, -Real.sqrt 3 / 2⟩;
+      omwuCharPoly (1 / Real.sqrt 3) rB = 0 ∧ Complex.normSq rB = 1 ∧ rB ^ 6 = 1) ∧
+    (∀ η : ℝ, 0 < η →
+      ((∀ r : ℂ, omwuCharPoly η r = 0 → Complex.normSq r < 1) ↔ η < 1 / Real.sqrt 3))
+
+theorem game_dynamics_d40_witness :
+    (IsExactPotential coordU coordPot ∧
+      IsPureNash coordU (fun _ => 0) ∧ IsPureNash coordU (fun _ => 1) ∧
+      ∀ s, ¬ IsPureNash matchingPenniesU s) ∧
+    (∀ (ℓ : ℕ → Fin 2 → ℝ) {u : Fin 2 → ℝ}, IsSimplex u →
+      (∀ t < 8, ∀ i, 0 ≤ ℓ t i ∧ ℓ t i ≤ 1) →
+      hedgeRegret ℓ (Real.sqrt (8 * Real.log 2 / 8)) 8 u ≤ 2 * Real.sqrt (Real.log 2)) ∧
+    (∀ (p : ℝ → Fin 3 → ℝ), (∀ t, IsPosSimplex (p t)) →
+      (∀ t i, HasDerivAt (fun s => p s i) (symReplicatorRHS rpsMat (p t) i) t) →
+      ∀ t, -(1 / 3 : ℝ) * ∑ i, Real.log (p t i) = -(1 / 3 : ℝ) * ∑ i, Real.log (p 0 i) ∧
+        p t 0 * p t 1 * p t 2 = p 0 0 * p 0 1 * p 0 2) ∧
+    (let p0 : Fin 2 → ℝ := ![3 / 4, 1 / 4];
+      let q0 : Fin 2 → ℝ := ![1 / 2, 1 / 2];
+      let pStar : Fin 2 → ℝ := ![1 / 2, 1 / 2];
+      (∀ η : ℝ, 0 < η →
+        let pq' := gameMWU mpMat η p0 q0;
+        (klDiv pStar pq'.1 + klDiv pStar pq'.2) - (klDiv pStar p0 + klDiv pStar q0) =
+          Real.log ((Real.exp (-η / 2) + Real.exp (η / 2)) / 2) ∧
+        0 < (klDiv pStar pq'.1 + klDiv pStar pq'.2) - (klDiv pStar p0 + klDiv pStar q0)) ∧
+      (let nxt := mirrorProxMWU mpMat (1 / 2) p0 q0;
+        klDiv pStar nxt.1 + klDiv pStar nxt.2 < klDiv pStar p0 + klDiv pStar q0) ∧
+      ((∀ r : ℂ, omwuCharPoly (1 / 2) r = 0 ↔ r = ⟨1 / 2, -1 / 2⟩) ∧
+        Complex.normSq (⟨1 / 2, -1 / 2⟩ : ℂ) = 1 / 2))
+
+```
 
 ### `A40` — A40 (`A-7` | Level-2 Deepening toward `SOLID`: Generative Models & Continuous-Time Flows): — Exact Tweedie Formula, Hyvärinen Score-Matching Equivalence, Probability-Flow ODE Conti
 *File*: `TheoryLab/NNSubRiemannian/A40ScoreMatchingTweedieAndPFODE.lean` (615 lines | 4 theorems, 0 lemmas, 14 defs)
@@ -607,124 +744,5 @@ theorem looped_deq_cot_a39_witness :
     (actAvgCompute (1 / 5) 2 10 = 18 / 5 ∧
       10 - actAvgCompute (1 / 5) 2 10 = 32 / 5 ∧
       1 - actAvgCompute (1 / 5) 2 10 / 10 = 16 / 25)
-
-```
-
-### `M39` — M39 (`M-9` | Level-2 Frontier: Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws): — Best-of-`N` vs. Verifier Tree Search Scaling, CoT Error vs. Self-Correction 
-*File*: `TheoryLab/NNSubRiemannian/M39TestTimeScalingAndDiffusionKL.lean` (1510 lines | 5 theorems, 7 lemmas, 12 defs)
-
-**Definitions**: `bonSuccess`, `prmSuccess`, `prmStepPass`, `verifierPrecision`, `noisyPrmSuccess`, `cotAcc`, `bonNoisyAcc`, `bonHackAcc`, `klTerm`, `klDiv`, `markovStep`, `gaussKL`
-
-```lean
-theorem bestOfN_vs_prm_tree_search_scaling
-    (p η δ ε : ℝ) (H : ℕ)
-    (hp0 : 0 < p) (hp1 : p < 1) (hH : 1 ≤ H) (hη0 : 0 < η) (hη1 : η < 1)
-    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hε0 : 0 ≤ ε) (hε1 : ε < 1) :
-    (∀ N : ℕ, 1 - η ≤ bonSuccess p H N → (1 - η) * (p ^ H)⁻¹ ≤ (N : ℝ)) ∧
-    (∀ N : ℕ, 1 - η ≤ bonSuccess p H N →
-      (1 - p ^ H) * (p ^ H)⁻¹ * Real.log (η⁻¹) ≤ (N : ℝ)) ∧
-    (∀ N : ℕ, (p ^ H)⁻¹ * Real.log (η⁻¹) ≤ (N : ℝ) → 1 - η ≤ bonSuccess p H N) ∧
-    (∀ B : ℕ, p⁻¹ * Real.log ((H : ℝ) / η) ≤ (B : ℝ) → 1 - η ≤ prmSuccess p H B) ∧
-    (∀ B : ℕ, bonSuccess p H B ≤ prmSuccess p H B) ∧
-    (∀ B : ℕ, 2 ≤ H → 2 ≤ B → bonSuccess p H B < prmSuccess p H B) ∧
-    (0 < prmStepPass p δ ε ∧ prmStepPass p δ ε < 1) ∧
-    (0 < verifierPrecision p δ ε ∧ verifierPrecision p δ ε ≤ 1) ∧
-    (0 < ε → verifierPrecision p δ ε < 1) ∧
-    (∀ B : ℕ, noisyPrmSuccess p δ ε H B < (verifierPrecision p δ ε) ^ H) ∧
-    Tendsto (fun B : ℕ => noisyPrmSuccess p δ ε H B) atTop (nhds ((verifierPrecision p δ ε) ^ H)) ∧
-    ((verifierPrecision p δ ε) ^ H ≤ 1 - η → ∀ B : ℕ, noisyPrmSuccess p δ ε H B < 1 - η) ∧
-    (1 - η < (verifierPrecision p δ ε) ^ H →
-      ∀ B : ℕ, (prmStepPass p δ ε)⁻¹ * Real.log ((H : ℝ) / (1 - (1 - η) / (verifierPrecision p δ ε) ^ H)) ≤ (B : ℝ) →
-        1 - η ≤ noisyPrmSuccess p δ ε H B)
-
-theorem cot_error_vs_self_correction_phase_transition
-    (α β p₀ : ℝ) (hα0 : 0 < α) (hα1 : α < 1) (hβ0 : 0 < β) (hβ1 : β < 1) :
-    let pStar := β / (α + β)
-    (∀ t : ℕ, cotAcc α β p₀ t = pStar + (1 - α - β) ^ t * (p₀ - pStar)) ∧
-    |1 - α - β| < 1 ∧
-    Tendsto (cotAcc α β p₀) atTop (nhds pStar) ∧
-    (α + β ≤ 1 → ∀ t : ℕ, |cotAcc α β p₀ (t + 1) - pStar| ≤ |cotAcc α β p₀ t - pStar| ∧
-      0 ≤ (cotAcc α β p₀ t - pStar) * (cotAcc α β p₀ (t + 1) - pStar)) ∧
-    (1 < α + β → ∀ t : ℕ,
-      (cotAcc α β p₀ t - pStar) * (cotAcc α β p₀ (t + 1) - pStar) =
-        (1 - α - β) * (cotAcc α β p₀ t - pStar) ^ 2 ∧
-      (cotAcc α β p₀ t ≠ pStar → (cotAcc α β p₀ t - pStar) * (cotAcc α β p₀ (t + 1) - pStar) < 0)) ∧
-    ((1 / 2 < pStar ↔ α < β) ∧ (pStar = 1 / 2 ↔ α = β) ∧ (pStar < 1 / 2 ↔ β < α)) ∧
-    (α < β → ∀ᶠ t in atTop, 1 / 2 < cotAcc α β p₀ t) ∧
-    (β < α → ∀ᶠ t in atTop, cotAcc α β p₀ t < 1 / 2) ∧
-    (∀ t : ℕ, cotAcc α 0 p₀ t = (1 - α) ^ t * p₀) ∧
-    Tendsto (cotAcc α 0 p₀) atTop (nhds 0) ∧
-    (0 ≤ p₀ → p₀ ≤ 1 → ∀ t : ℕ, cotAcc α 0 p₀ t ≤ cotAcc α β p₀ t) ∧
-    (0 ≤ p₀ → p₀ < 1 → ∀ t : ℕ, 1 ≤ t → cotAcc α 0 p₀ t < cotAcc α β p₀ t) ∧
-    (0 ≤ p₀ → p₀ ≤ 1 → ∀ t : ℕ, 2 ≤ t → cotAcc α 0 p₀ t < cotAcc α β p₀ t)
-
-theorem imperfect_verifier_best_of_n_goodhart_ceiling
-    (q δ ε : ℝ)
-    (hq0 : 0 < q) (hq1 : q < 1) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hε0 : 0 < ε) (hε1 : ε < 1) :
-    let sPass := q * (1 - δ) + (1 - q) * ε
-    let sFail := 1 - sPass
-    let precPass := verifierPrecision q δ ε
-    let precFail := q * δ / sFail
-    (∀ N : ℕ, 1 ≤ N →
-      (q * (1 - δ) * (∑ k ∈ Finset.range N, sFail ^ k)) / (1 - sFail ^ N) = precPass) ∧
-    precPass < 1 ∧
-    (bonNoisyAcc q δ ε 1 = q) ∧
-    (∀ N : ℕ, bonNoisyAcc q δ ε N = precPass - sFail ^ N * (precPass - precFail)) ∧
-    Tendsto (bonNoisyAcc q δ ε) atTop (nhds precPass) ∧
-    (precPass - q = q * (1 - q) * (1 - δ - ε) / sPass) ∧
-    (precPass - precFail = q * (1 - q) * (1 - δ - ε) / (sPass * sFail)) ∧
-    (ε < 1 - δ → StrictMono (bonNoisyAcc q δ ε) ∧ ∀ N : ℕ, 1 ≤ N → q ≤ bonNoisyAcc q δ ε N) ∧
-    (1 - δ = ε → ∀ N : ℕ, bonNoisyAcc q δ ε N = q) ∧
-    (1 - δ < ε → StrictAnti (bonNoisyAcc q δ ε) ∧ precPass < q ∧
-      ∀ N : ℕ, 2 ≤ N → bonNoisyAcc q δ ε N < q) ∧
-    (q + ε < 1 →
-      (q < bonHackAcc q ε 2 ↔ q + 2 * ε < 1) ∧
-      (∀ N : ℕ, bonHackAcc q ε N < bonHackAcc q ε (N + 1) ↔
-        ((1 - ε) / (1 - q - ε)) ^ N < (q + ε) / ε) ∧
-      (∀ N : ℕ, bonHackAcc q ε (N + 1) < bonHackAcc q ε N ↔
-        (q + ε) / ε < ((1 - ε) / (1 - q - ε)) ^ N) ∧
-      Tendsto (bonHackAcc q ε) atTop (nhds 0) ∧
-      (∀ᶠ N in atTop, bonHackAcc q ε N < q) ∧
-      Tendsto (bonHackAcc q 0) atTop (nhds 1))
-
-theorem discrete_markov_diffusion_kl_contraction {α : Type*} [Fintype α]
-    (K : α → α → ℝ) (ν : α → ℝ) (a : ℝ)
-    (hα0 : 0 < a) (hα1 : a < 1)
-    (hνnn : ∀ y, 0 ≤ ν y) (hνsum : ∑ y, ν y = 1)
-    (hKrow : ∀ x, ∑ y, K x y = 1)
-    (hdoeblin : ∀ x y, a * ν y ≤ K x y) :
-    (∀ p q : α → ℝ, (∀ x, 0 < p x) → (∀ x, 0 < q x) → ∑ x, p x = 1 → ∑ x, q x = 1 →
-      klDiv (markovStep K p) (markovStep K q) ≤ (1 - a) * klDiv p q) ∧
-    (∀ p q : α → ℝ, (∀ x, 0 < p x) → (∀ x, 0 < q x) → ∑ x, p x = 1 → ∑ x, q x = 1 →
-      (∀ T : ℕ, klDiv ((markovStep K)^[T] p) ((markovStep K)^[T] q) ≤ (1 - a) ^ T * klDiv p q) ∧
-      Tendsto (fun T : ℕ => klDiv ((markovStep K)^[T] p) ((markovStep K)^[T] q)) atTop (nhds 0)) ∧
-    (∀ β μ v : ℝ, 0 < β → β < 1 → 0 < v →
-      gaussKL (Real.sqrt (1 - β) * μ) ((1 - β) * v + β) ≤ (1 - β) * gaussKL μ v) ∧
-    (∀ β μ₀ v₀ : ℝ, 0 < β → β < 1 → 0 < v₀ →
-      let step : ℝ × ℝ → ℝ × ℝ := fun s => (Real.sqrt (1 - β) * s.1, (1 - β) * s.2 + β)
-      (∀ T : ℕ, gaussKL (step^[T] (μ₀, v₀)).1 (step^[T] (μ₀, v₀)).2 ≤
-        (1 - β) ^ T * gaussKL μ₀ v₀) ∧
-      Tendsto (fun T : ℕ => gaussKL (step^[T] (μ₀, v₀)).1 (step^[T] (μ₀, v₀)).2) atTop (nhds 0))
-
-theorem test_time_scaling_m39_witness :
-    (∀ N : ℕ, 3 / 4 ≤ bonSuccess (1 / 2) 6 N → 48 ≤ N ∧ 288 ≤ N * 6) ∧
-    (3 / 4 < prmSuccess (1 / 2) 6 7 ∧ 7 * 6 = 42) ∧
-    (bonSuccess (1 / 2) 2 2 = 7 / 16 ∧ prmSuccess (1 / 2) 2 2 = 9 / 16) ∧
-    (Tendsto (cotAcc (1 / 10) (1 / 5) 0) atTop (nhds (2 / 3)) ∧
-      cotAcc (1 / 10) (1 / 5) 0 1 = 1 / 5 ∧
-      cotAcc (1 / 10) 0 1 10 = (9 / 10) ^ 10 ∧
-      cotAcc (1 / 10) 0 1 10 < 2 / 3) ∧
-    (verifierPrecision (1 / 2) (1 / 10) (1 / 5) = 9 / 11 ∧
-      verifierPrecision (1 / 2) (3 / 5) (3 / 5) = 2 / 5 ∧
-      bonNoisyAcc (1 / 2) (3 / 5) (3 / 5) 2 < 1 / 2) ∧
-    (bonHackAcc (1 / 2) (1 / 10) 1 = 1 / 2 ∧
-      bonHackAcc (1 / 2) (1 / 10) 2 = 65 / 100 ∧
-      bonHackAcc (1 / 2) (1 / 10) 10 < 1 / 2 ∧
-      Tendsto (bonHackAcc (1 / 2) (1 / 10)) atTop (nhds 0)) ∧
-    (let K : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 3 / 4 else 1 / 4
-     ∀ p q : Fin 2 → ℝ, (∀ x, 0 < p x) → (∀ x, 0 < q x) → ∑ x, p x = 1 → ∑ x, q x = 1 →
-       ∀ T : ℕ, klDiv ((markovStep K)^[T] p) ((markovStep K)^[T] q) ≤ (1 / 2) ^ T * klDiv p q) ∧
-    (∀ μ v : ℝ, 0 < v →
-      gaussKL (Real.sqrt (3 / 4) * μ) ((3 / 4) * v + 1 / 4) ≤ (3 / 4) * gaussKL μ v)
 
 ```
