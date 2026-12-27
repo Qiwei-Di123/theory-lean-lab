@@ -214,3 +214,5 @@ import TheoryLab.NNSubRiemannian.A44SuperpositionSAERecoveryAndLEACE
 import TheoryLab.NNSubRiemannian.D44EdgeOfChaosIsometryAndLyapunov
 import TheoryLab.NNSubRiemannian.O45OnlineConvexOptFTRLAndAdaGrad
 import TheoryLab.NNSubRiemannian.M45DifferentialPrivacyRDPAndStability
+import TheoryLab.NNSubRiemannian.A45ApproximationBarronAndYarotsky
+
