@@ -4469,3 +4469,28 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（第 146 个 Lean 文件！零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · M29 验真卡片：【跨支柱 `M24 × M26 × M28 × A28 × O29 × D28` · 深化 `M-1 / M-4 / M-5` · 第 147 个 Lean 文件（收官第 20 轮！）】五重对数 `Muon` 矩形 `Concat-MHA + SwiGLU` 进站、标签平滑 `KL` 输出头进站与第 20 轮统一证书
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3155/3155` jobs [M29 单文件 `24s`]，`check_integrity.py` **147** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M29QuintLogSwiGLUAndUnified.lean`
+
+### 一句话白话
+**收官第 20 轮（`A28 → O29 → D28 → M29`），把全程无方阵假设的 Llama `SwiGLU`、Gemma-2 因果软截断、标签平滑 `CE`/`KL` 与 `PAC` 泛化合成一张端到端证书：**
+1. **五重对数 `Muon` 矩形 `Concat-MHA + SwiGLU` 进站时间律（`D28 × M28`）**：当 `W_O_cat, W_V, W_gate, W_up, W_down` 五类矩形权重全从球外 `R_* > 1/λ_*` 出发时，只需 **`t ≥ max_{k ∈ {o,v,g,u,d}} log((R_k - 1/λ_k)/ε_k)/(η_k λ_k)`**，即可对任意深度 `L ≥ 1`（`α = β = 1/L`）锁死 **`‖h_L(t, i)‖ ≤ ‖h₀ i‖ + (1/λ_o + ε_o) √H (1/λ_v + ε_v) + (1/λ_d + ε_d)(1/λ_g + ε_g)(1/λ_u + ε_u)`**！
+2. **矩形 `Muon` 标签平滑 `CE`/`KL`/软截断对数进站时间律（`D28 × M28`）**：只需 **`t ≥ log((R₀ - 1/λ_lm)/ε_lm)/(η λ_lm)`**，即保证词表无关 **`|Δ ceLoss_smooth(t)| ≤ 2 ε_h (1/λ_lm + ε_lm)`**、**`|Δ klDiv_smooth(t)| ≤ 2 ε_h (1/λ_lm + ε_lm)`**、**`ceLoss_smooth_sc(t) ≤ log V + 2c`** 与 **`|Δ ceLoss_sc(t)| ≤ 2 ε_h (1/λ_lm + ε_lm)`**！
+3. **第 20 轮统一证书（`A28 × O29 × D28 × M24`）**：单条定理联立标签平滑 `CE = H + KL` 与 Gibbs、`2`-Lipschitz、全时因果软截断防坍缩、五球矩形 `Concat-MHA + SwiGLU` 栈与因果隔离、标签平滑 `Muon` 稳定界与有限假设类 `PAC` 泛化！
+
+### 成立前提（与审阅注记）
+- **完全矩形、零隐藏缩水**：所有 5 类权重家族与输出头均保持一般矩形矩阵类型；2 组量化见证均直接调用 Theorem 1 / Theorem 2 完成核验。评定为 **`MATCHES`**。
+
+### 极简具体例子（`llama_gemma2_ls_m29_witness`）
+- **标签平滑球外 `Muon` 输出头（`V = 4, d = 2, α = 1/4, c = 2, λ_lm = 1/2, R₀ = 4, ε_lm = 1/2, η = 1/2, ε_h = 1/4`）**：由 `4 ≤ e^{3/2}` 得 `t = 6` 足够，直接锁死 **`|Δ ceLoss_smooth(6)| ≤ 5/4`**、**`|Δ klDiv_smooth(6)| ≤ 5/4`**、**`ceLoss_smooth_sc(6) ≤ log 4 + 4`**！
+- **2 头 4 层真实矩形 `Concat-MHA + SwiGLU` 全员球外（`d = 2, d_v = 2, d_ff = 3, ε_* = 1/2, η_* = 1/2`）**：由 `2^8 = 256 ≤ e^{12}` 得 `t = 12` 足够，直接锁死 **`‖h_4(12, i)‖ ≤ ‖h₀ i‖ + 69/8 + 3√2/4`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M29QuintLogSwiGLUAndUnified.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_concat_mha_swiglu_quint_log_entry_scaling`、`muon_ls_lm_head_log_entry_scaling`、`unified_round20_llama_gemma2_ls_certificate`、`llama_gemma2_ls_m29_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（收官第 20 轮，共 147 个 Lean 文件！零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
