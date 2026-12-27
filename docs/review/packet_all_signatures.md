@@ -20,10 +20,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `758cd9d`, committed `2026-12-27 22:22:06 +0000`)
-- **Generated**: `2026-12-27 22:31 UTC`
-- **Lean 4 Integrity Scan**: `FAILED (1 issues)`
-- **Scale**: `211` Lean files (`148,291` lines), **`1356`** public `theorem` declarations, **`454`** public `lemma` declarations
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2fc8c64`, committed `2026-12-27 23:04:57 +0000`)
+- **Generated**: `2026-12-27 23:09 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 211 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `211` Lean files (`148,300` lines), **`1356`** public `theorem` declarations, **`454`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
 
 ---
@@ -20646,7 +20646,7 @@ theorem pacbayes_rademacher_conformal_m44_witness :
 ```
 
 ### `M45` — M45 (`M-11` | New Level-2 Frontier: Differential Privacy, Rényi DP Composition & Algorithmic Stability): — Laplace/Gaussian RDP Mechanisms, Mironov `(ε, δ)`-DP Conversion, DP-SGD U
-*File*: `TheoryLab/NNSubRiemannian/M45DifferentialPrivacyRDPAndStability.lean` (968 lines | 4 theorems, 0 lemmas, 6 defs)
+*File*: `TheoryLab/NNSubRiemannian/M45DifferentialPrivacyRDPAndStability.lean` (977 lines | 4 theorems, 0 lemmas, 6 defs)
 
 ```lean
 theorem laplace_gaussian_rdp_mechanisms :
@@ -20681,9 +20681,10 @@ theorem rdp_composition_conversion_and_dpsgd_utility :
     (∀ {Ω₁ Ω₂ : Type u} [Fintype Ω₁] [Fintype Ω₂]
       (α : ℝ) (_hα : 1 < α)
       (P₁ Q₁ : Ω₁ → ℝ) (P₂ Q₂ : Ω₁ → Ω₂ → ℝ) (ε₁ ε₂ : ℝ),
-      (∀ x, 0 ≤ P₁ x) → (∀ x, 0 < Q₁ x) →
-      (∀ x y, 0 ≤ P₂ x y) → (∀ x y, 0 < Q₂ x y) →
-      0 < rdpMoment α P₁ Q₁ →
+      (∀ x, 0 ≤ P₁ x) → (∑ x : Ω₁, P₁ x = 1) →
+      (∀ x, 0 < Q₁ x) → (∑ x : Ω₁, Q₁ x = 1) →
+      (∀ x y, 0 ≤ P₂ x y) → (∀ x, ∑ y : Ω₂, P₂ x y = 1) →
+      (∀ x y, 0 < Q₂ x y) → (∀ x, ∑ y : Ω₂, Q₂ x y = 1) →
       rdpDiv α P₁ Q₁ ≤ ε₁ →
       (∀ x, rdpDiv α (P₂ x) (Q₂ x) ≤ ε₂) →
       rdpDiv α (fun p : Ω₁ × Ω₂ => P₁ p.1 * P₂ p.1 p.2)

@@ -21,10 +21,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `758cd9d`, committed `2026-12-27 22:22:06 +0000`)
-- **Generated**: `2026-12-27 22:31 UTC`
-- **Lean 4 Integrity Scan**: `FAILED (1 issues)`
-- **Scale**: `211` Lean files (`148,291` lines), **`1356`** public `theorem` declarations, **`454`** public `lemma` declarations
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2fc8c64`, committed `2026-12-27 23:04:57 +0000`)
+- **Generated**: `2026-12-27 23:09 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 211 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `211` Lean files (`148,300` lines), **`1356`** public `theorem` declarations, **`454`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
 
 ---
@@ -162,6 +162,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`A-10`** | `A` | Mechanistic Interpretability, Superposition & Concept Erasure (`SAE` / `LEACE`) | 🟡 PROTOTYPE | `A44` (208th Lean file!) — exact Welch sum-of-squares identity & tight-frame `iff` (`C = (m/d) I_d`), mutual coherence Welch bound `μ ≥ √((m-d)/(d(m-1)))` `iff` ETF, zero-loss `1`-sparse superposition for nonpositive-interference frames (`simplexVec d` & `2d` antipodal `±e_r`), exact Elhage et al. (2022) Mercedes-Benz `Bernoulli(p)` phase transition at `p_c = (√33-3)/6`, Donoho–Elad spark lower bound & exact Basis Pursuit `ℓ₁` uniqueness under `(2s-1)μ < 1`, 1-step ReLU SAE support recovery / shrinkage-bias vs JumpReLU exactness, exact rank-1 LEACE oblique concept erasure (even for singular PSD `Σ_XX`, Pythagorean optimality `iff Σ_XX(v-v*) = 0`, linear guardedness `MSE ≥ Var(y)`), and exact linear residual-stream DLA / subset activation patching. Gap: multi-class `k`-concept LEACE, RIP/convex-duality `s = O(d/log m)` compressed sensing, nonlinear multi-layer activation patching & feature-splitting SAE training dynamics. |
 | **`D-10`** | `D` | Deep Signal Propagation, Edge of Chaos & Dynamical Isometry | 🟡 PROTOTYPE | `D44` (209th Lean file, **0 warnings**!) — exact ReLU variance 3-way phase transition at He `σ_w² = 2`, general bounded odd-smooth (`tanh`-like) IVT variance dichotomy, exact Cho–Saul arc-cosine `ReLU` correlation map `gReLU θ = (sin θ + (π - θ) cos θ)/π` (endpoints, derivative, strict alignment), biased exponential collapse `(1-r)^ℓ` vs. two-sided Hayou–Doucet–Rousseau (2019) `Θ(1/ℓ²)` polynomial correlation rate at `σ_w² = 2, σ_b = 0`, arbitrary-`(d, L)` orthogonal chain dynamical isometry `Jᵀ J = 1` (`κ = 1`) vs. diagonal product `κ = e^{2 L a}`, normed-space two-sided residual Jacobian envelope (`α = c/√L` vs. `α = c/L`), complete logistic map bifurcation (`r ≤ 1` extinction, `1 < r < 3` stability, `r = 3` period-doubling), exact Ulam–von Neumann `r = 4` chaos & tent-map conjugacies, and general 1D chain-rule additive finite-time Lyapunov exponent (`λ = log 2 > 0` for tent). Gap: infinite-width Gaussian mean-field kernel propagation integrals, random orthogonal/Haar singular-value S-transform laws, and multi-dimensional Oseledets Lyapunov spectra. |
 | **`O-10`** | `O` | Online Convex Optimization, FTRL & Universal Regret | 🟡 PROTOTYPE | `O45` (210th Lean file!) — Kalai–Vempala BTL lemma (zero convexity, arbitrary `X : Type u`), exact FTRL master lemma, arbitrary inner-product-space `E` constrained convex `L₂`-FTRL & exact unconstrained `L₂`-FTRL = OGD closed-form (`D G √T`), general `α`-SC Hazan–Agarwal–Kale `O(log T)` FTL & explicit quadratic FTL (`x_t = (1/t) ∑ y_s`, sharp `2 μ B² (1 + log T)`), two-sided Duchi–Hazan–Singer/Levy self-tuning lemma (all `ε ≥ 0`), data-adaptive AdaGrad-Norm `√2 D √(ε + ∑ ‖g_t‖²)` in arbitrary `E` + explicit `ballProj` non-expansive instantiation, exact ONS/diagonal-AdaGrad log-sum `≤ d log(1 + T G² / ε)` & CS dominance, sharp alternating `[-1, 1]` FTL linear failure (`T - 1`, `T - 1/2`) vs. `L₂`-FTRL `≤ √T`, and universal `Ω(√T)` minimax lower bound (`≥ D G √(T / 3)`) via exact `Fin T → Bool` Rademacher 2nd/4th-moment induction & bit-flip martingale cancellation. Gap: exp-concave Online Newton Step (ONS) full matrix update, dynamic/adaptive comparator regret, bandit feedback (`EXP3`), and stochastic strongly-convex multi-step AdaGrad trajectories. |
+| **`M-11`** | `M` | Differential Privacy, Rényi DP Composition & Algorithmic Stability | 🟡 PROTOTYPE | `M45` (211th Lean file, **0 warnings**!) — exact two-sided Laplace `ε`-DP & strict finite-`α` Laplace RDP `< Δ/b`, exact `d`-D Gaussian completed-square identity & closed-form `α Δ₂²/(2σ²)` (`k²` group scaling), finite-alphabet `(ε, δ)`-DP randomized post-processing invariance & `k`-group pure `ε`-DP scaling, exact adaptive sequential RDP composition (`P₁ ▷ P₂`, proving `rdpMoment ≥ 1`), full finite-alphabet event-Hölder inequality & Mironov (2017) RDP → `(ε, δ)`-DP conversion, exact optimal order `α* = 1 + √(log(1/δ)/ρ)` tuning, DP-SGD privacy–utility trade-off bridging `O45` (`D G (1/√T + 2√(2 d log(1/δ))/(n ε))`), exact Bousquet–Elisseeff (2002) ghost-sample stability identity & `|𝔼[gen]| ≤ β`, Dwork et al. (2015) on-average DP generalization upper bound (`≤ (e^ε-1) 𝔼[R̂] + δ ≤ e^ε-1+δ`), and Hardt–Recht–Singer (2016) convex non-expansiveness & `μ`-SC contraction (`1 - η μ L/(L+μ)`) + uniform-in-`T` recursion in arbitrary `E`. Gap: `MeasureTheory` Lebesgue/Gaussian integral derivations of Laplace/Gaussian RDP, subsampled Rényi privacy amplification (moments accountant), multi-step stochastic replacement SGD trajectories, and lower-bound / high-probability DP generalization. |
 
 
 
@@ -394,6 +395,120 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
 
+### `M45` — M45 (`M-11` | New Level-2 Frontier: Differential Privacy, Rényi DP Composition & Algorithmic Stability): — Laplace/Gaussian RDP Mechanisms, Mironov `(ε, δ)`-DP Conversion, DP-SGD U
+*File*: `TheoryLab/NNSubRiemannian/M45DifferentialPrivacyRDPAndStability.lean` (977 lines | 4 theorems, 0 lemmas, 6 defs)
+
+```lean
+theorem laplace_gaussian_rdp_mechanisms :
+    (∀ (Δ₁ ε : ℝ) (_hΔ : 0 < Δ₁) (_hε : 0 < ε) (x x' z : ℝ),
+      |x - x'| ≤ Δ₁ →
+      let b : ℝ := Δ₁ / ε
+      laplacePDF x b z ≤ Real.exp ε * laplacePDF x' b z ∧
+      laplacePDF x' b z ≤ Real.exp ε * laplacePDF x b z) ∧
+    (∀ (α Δ b : ℝ) (_hα : 1 < α) (_hΔ : 0 < Δ) (_hb : 0 < b),
+      laplaceRDP α Δ b < Δ / b) ∧
+    (∀ (d : ℕ) (α σ : ℝ) (_hα : 1 < α) (_hσ : 0 < σ) (μ₁ μ₂ z : Fin d → ℝ),
+      let m : Fin d → ℝ := fun i => α * μ₁ i + (1 - α) * μ₂ i
+      α * (-(∑ i : Fin d, (z i - μ₁ i) ^ 2) / (2 * σ ^ 2)) +
+        (1 - α) * (-(∑ i : Fin d, (z i - μ₂ i) ^ 2) / (2 * σ ^ 2)) =
+        -(∑ i : Fin d, (z i - m i) ^ 2) / (2 * σ ^ 2) +
+          α * (α - 1) * (∑ i : Fin d, (μ₁ i - μ₂ i) ^ 2) / (2 * σ ^ 2) ∧
+      (1 / (α - 1)) * Real.log
+          (Real.exp (α * (α - 1) * (∑ i : Fin d, (μ₁ i - μ₂ i) ^ 2) / (2 * σ ^ 2))) =
+        gaussRDP α (Real.sqrt (∑ i : Fin d, (μ₁ i - μ₂ i) ^ 2)) σ) ∧
+    (∀ (k : ℕ) (α Δ₂ σ : ℝ), gaussRDP α ((k : ℝ) * Δ₂) σ = (k : ℝ) ^ 2 * gaussRDP α Δ₂ σ) ∧
+    (∀ {Ω Ω' : Type u} [Fintype Ω] [Fintype Ω']
+      (P Q : Ω → ℝ) (K : Ω → Ω' → ℝ) (ε δ : ℝ),
+      isEDP P Q ε δ →
+      (∀ ω ω', 0 ≤ K ω ω') →
+      (∀ ω, ∑ ω' : Ω', K ω ω' = 1) →
+      isEDP (fun ω' => ∑ ω : Ω, P ω * K ω ω') (fun ω' => ∑ ω : Ω, Q ω * K ω ω') ε δ) ∧
+    (∀ {Ω : Type u} [Fintype Ω] (ε : ℝ) (k : ℕ) (D : Fin (k + 1) → Ω → ℝ),
+      (∀ j : Fin k, isEDP (D j.castSucc) (D j.succ) ε 0) →
+      isEDP (D 0) (D (Fin.last k)) ((k : ℝ) * ε) 0)
+
+theorem rdp_composition_conversion_and_dpsgd_utility :
+    (∀ {Ω₁ Ω₂ : Type u} [Fintype Ω₁] [Fintype Ω₂]
+      (α : ℝ) (_hα : 1 < α)
+      (P₁ Q₁ : Ω₁ → ℝ) (P₂ Q₂ : Ω₁ → Ω₂ → ℝ) (ε₁ ε₂ : ℝ),
+      (∀ x, 0 ≤ P₁ x) → (∑ x : Ω₁, P₁ x = 1) →
+      (∀ x, 0 < Q₁ x) → (∑ x : Ω₁, Q₁ x = 1) →
+      (∀ x y, 0 ≤ P₂ x y) → (∀ x, ∑ y : Ω₂, P₂ x y = 1) →
+      (∀ x y, 0 < Q₂ x y) → (∀ x, ∑ y : Ω₂, Q₂ x y = 1) →
+      rdpDiv α P₁ Q₁ ≤ ε₁ →
+      (∀ x, rdpDiv α (P₂ x) (Q₂ x) ≤ ε₂) →
+      rdpDiv α (fun p : Ω₁ × Ω₂ => P₁ p.1 * P₂ p.1 p.2)
+               (fun p : Ω₁ × Ω₂ => Q₁ p.1 * Q₂ p.1 p.2) ≤ ε₁ + ε₂) ∧
+    (∀ (T : ℕ) (α Δ₂ σ : ℝ), (T : ℝ) * gaussRDP α Δ₂ σ = α * ((T : ℝ) * Δ₂ ^ 2) / (2 * σ ^ 2)) ∧
+    (∀ {Ω : Type u} [Fintype Ω] (α εR δ : ℝ) (_hα : 1 < α) (_hδ0 : 0 < δ) (_hδ1 : δ < 1)
+      (P Q : Ω → ℝ),
+      (∀ ω, 0 ≤ P ω) → (∀ ω, 0 < Q ω) →
+      rdpMoment α P Q ≤ Real.exp ((α - 1) * εR) →
+      isEDP P Q (εR + Real.log (1 / δ) / (α - 1)) δ) ∧
+    (∀ (ρ L : ℝ) (_hρ : 0 < ρ) (_hL : 0 < L),
+      (∀ α : ℝ, 1 < α → ρ + 2 * Real.sqrt (ρ * L) ≤ α * ρ + L / (α - 1)) ∧
+      (1 + Real.sqrt (L / ρ)) * ρ + L / ((1 + Real.sqrt (L / ρ)) - 1) =
+        ρ + 2 * Real.sqrt (ρ * L)) ∧
+    (∀ (D G n ε L d T : ℝ) (_hD : 0 < D) (_hG : 0 < G) (_hn : 0 < n) (_hε : 0 < ε)
+      (_hL : 0 < L) (_hd : 0 < d) (_hT : 1 ≤ T),
+      let σ : ℝ := 2 * G * Real.sqrt (2 * T * L) / (n * ε)
+      let η : ℝ := D / (Real.sqrt T * Real.sqrt (G ^ 2 + d * σ ^ 2))
+      (D ^ 2 / (2 * η * T) + (η / 2) * (G ^ 2 + d * σ ^ 2)) =
+        D * G * Real.sqrt (1 / T + 8 * d * L / (n ^ 2 * ε ^ 2)) ∧
+      D * G * Real.sqrt (1 / T + 8 * d * L / (n ^ 2 * ε ^ 2)) ≤
+        D * G * (1 / Real.sqrt T + 2 * Real.sqrt (2 * d * L) / (n * ε)))
+
+theorem algorithmic_stability_and_dp_generalization :
+    (∀ {Z : Type u} [Fintype Z] (n : ℕ) (_hn : 1 ≤ n)
+      (p : Z → ℝ) (_hp_nn : ∀ z, 0 ≤ p z) (_hp_sum : ∑ z : Z, p z = 1)
+      (loss : (Fin n → Z) → Z → ℝ) (β : ℝ)
+      (_hstab : ∀ (S : Fin n → Z) (i : Fin n) (z' : Z),
+        |loss S z' - loss (Function.update S i z') z'| ≤ β),
+      let w : (Fin n → Z) → ℝ := fun S => ∏ j : Fin n, p (S j)
+      let empRisk : ℝ := ∑ S : Fin n → Z, w S * ((1 / (n : ℝ)) * ∑ i : Fin n, loss S (S i))
+      let popRisk : ℝ := ∑ S : Fin n → Z, w S * (∑ z' : Z, p z' * loss S z')
+      popRisk - empRisk =
+        (1 / (n : ℝ)) * ∑ i : Fin n, ∑ S : Fin n → Z, ∑ z' : Z,
+          w S * p z' * (loss S z' - loss (Function.update S i z') z') ∧
+      |popRisk - empRisk| ≤ β) ∧
+    (∀ {Z : Type u} [Fintype Z] (n : ℕ) (_hn : 1 ≤ n)
+      (p : Z → ℝ) (_hp_nn : ∀ z, 0 ≤ p z) (_hp_sum : ∑ z : Z, p z = 1)
+      (eloss : (Fin n → Z) → Z → ℝ) (ε δ : ℝ) (_hε : 0 ≤ ε) (_hδ : 0 ≤ δ),
+      (∀ S z, 0 ≤ eloss S z ∧ eloss S z ≤ 1) →
+      (∀ S i z', eloss S z' ≤ Real.exp ε * eloss (Function.update S i z') z' + δ) →
+      let w : (Fin n → Z) → ℝ := fun S => ∏ j : Fin n, p (S j)
+      let empRisk : ℝ := ∑ S : Fin n → Z, w S * ((1 / (n : ℝ)) * ∑ i : Fin n, eloss S (S i))
+      let popRisk : ℝ := ∑ S : Fin n → Z, w S * (∑ z' : Z, p z' * eloss S z')
+      popRisk - empRisk ≤ (Real.exp ε - 1) * empRisk + δ ∧
+      popRisk - empRisk ≤ Real.exp ε - 1 + δ) ∧
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (L η : ℝ) (_hL : 0 < L) (_hη0 : 0 ≤ η) (_hηL : η ≤ 2 / L)
+      (w₁ w₂ g₁ g₂ : E),
+      (1 / L) * ‖g₁ - g₂‖ ^ 2 ≤ ⟪g₁ - g₂, w₁ - w₂⟫ →
+      ‖(w₁ - η • g₁) - (w₂ - η • g₂)‖ ≤ ‖w₁ - w₂‖) ∧
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (μ L η : ℝ) (_hμ : 0 < μ) (_hμL : μ ≤ L) (_hη0 : 0 ≤ η) (_hη : η ≤ 2 / (L + μ))
+      (w₁ w₂ g₁ g₂ : E),
+      (μ * L / (L + μ)) * ‖w₁ - w₂‖ ^ 2 + (1 / (L + μ)) * ‖g₁ - g₂‖ ^ 2 ≤ ⟪g₁ - g₂, w₁ - w₂⟫ →
+      ‖(w₁ - η • g₁) - (w₂ - η • g₂)‖ ≤ (1 - η * μ * L / (L + μ)) * ‖w₁ - w₂‖) ∧
+    (∀ (ρ c : ℝ) (_hρ0 : 0 ≤ ρ) (_hρ1 : ρ < 1) (_hc : 0 ≤ c) (b : ℕ → ℝ),
+      b 0 = 0 → (∀ t : ℕ, b (t + 1) ≤ ρ * b t + c) →
+      ∀ T : ℕ, b T ≤ c / (1 - ρ))
+
+theorem dp_stability_m45_witness :
+    ((∀ x x' z : ℝ, |x - x'| ≤ 1 →
+        laplacePDF x 2 z ≤ Real.exp (1 / 2) * laplacePDF x' 2 z) ∧
+      laplaceRDP 2 1 1 < 1) ∧
+    (gaussRDP 5 1 2 = 5 / 8 ∧
+      (16 : ℝ) * gaussRDP 5 1 2 = 10 ∧
+      gaussRDP 5 (2 * 1) 2 = 5 / 2) ∧
+    ((∀ α : ℝ, 1 < α → 5 ≤ α * 1 + 4 / (α - 1)) ∧
+      (3 : ℝ) * 1 + 4 / (3 - 1) = 5) ∧
+    (∀ w₁ w₂ : ℝ, ‖(w₁ - 1 • w₁) - (w₂ - 1 • w₂)‖ ≤ (1 / 2) * ‖w₁ - w₂‖) ∧
+    (Real.exp (Real.log 2) - 1 + (1 / 10 : ℝ) = 11 / 10)
+
+```
+
 ### `O45` — O45 (`O-10` | New Level-2 Frontier: Online Convex Optimization, FTRL & Universal Regret): — BTL/FTRL Master Lemma, `O(√T)` vs. `O(log T)` Dichotomy, — Data-Adaptive AdaGrad-Norm & 
 *File*: `TheoryLab/NNSubRiemannian/O45OnlineConvexOptFTRLAndAdaGrad.lean` (1354 lines | 4 theorems, 1 lemmas, 5 defs)
 
@@ -541,110 +656,5 @@ theorem oco_ftrl_adagrad_o45_witness :
         (∀ s : Fin 12, s < t → σ s = τ s) → A t σ = A t τ) →
       ∃ σ : Fin 12 → Bool, ∃ u : ℝ, |u| ≤ 1 ∧
         2 ≤ ∑ t : Fin 12, radSign (σ t) * (A t σ - u))
-
-```
-
-### `D44` — D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Chaos Variance & Two-Sided `Θ(1/ℓ²)` ReLU Correlation Collapse, — Dynami
-*File*: `TheoryLab/NNSubRiemannian/D44EdgeOfChaosIsometryAndLyapunov.lean` (918 lines | 4 theorems, 0 lemmas, 5 defs)
-
-```lean
-theorem edge_of_chaos_variance_and_relu_correlation :
-    (∀ (sw2 sb2 q0 : ℝ), 0 ≤ sw2 → 0 ≤ sb2 → 0 ≤ q0 →
-      let q := fun ℓ : ℕ => (reluVarStep sw2 sb2)^[ℓ] q0
-      (sw2 < 2 →
-        let qStar := sb2 / (1 - sw2 / 2)
-        reluVarStep sw2 sb2 qStar = qStar ∧
-        (∀ ℓ : ℕ, q ℓ - qStar = (sw2 / 2) ^ ℓ * (q0 - qStar)) ∧
-        Tendsto q atTop (𝓝 qStar)) ∧
-      (sw2 = 2 →
-        (∀ ℓ : ℕ, q ℓ = q0 + (ℓ : ℝ) * sb2) ∧
-        (sb2 = 0 → ∀ ℓ : ℕ, q ℓ = q0)) ∧
-      (2 < sw2 → ∀ ℓ : ℕ, (sw2 / 2) ^ ℓ * q0 ≤ q ℓ)) ∧
-    (∀ (V : ℝ → ℝ) (sw2 M2 : ℝ),
-      0 ≤ sw2 → 0 < M2 → ContinuousOn V (Set.Ici 0) → V 0 = 0 →
-      (∀ q : ℝ, 0 ≤ q → 0 ≤ V q ∧ V q ≤ q ∧ V q ≤ M2) →
-      (sw2 < 1 → ∀ (q0 : ℝ), 0 ≤ q0 → ∀ ℓ : ℕ,
-        (fun q => sw2 * V q)^[ℓ] q0 ≤ sw2 ^ ℓ * q0) ∧
-      (1 < sw2 → ∀ δ : ℝ, 0 < δ → δ / sw2 < V δ →
-        ∃ qStar ∈ Set.Icc δ (sw2 * M2), sw2 * V qStar = qStar)) ∧
-    (gReLU 0 = 1 ∧ gReLU (Real.pi / 2) = 1 / Real.pi ∧ gReLU Real.pi = 0 ∧
-     (∀ θ : ℝ, HasDerivAt gReLU (-(Real.pi - θ) * Real.sin θ / Real.pi) θ) ∧
-     (∀ θ : ℝ, 0 < θ → θ < Real.pi → Real.cos θ < gReLU θ ∧ gReLU θ < 1)) ∧
-    ((∀ (r c0 : ℝ), 0 ≤ r → r ≤ 1 → ∀ ℓ : ℕ,
-        1 - (fun c => (1 - r) * c + r)^[ℓ] c0 = (1 - r) ^ ℓ * (1 - c0)) ∧
-     (∀ (θ : ℝ), 0 < θ → θ ≤ 1 →
-        let ε := 1 - Real.cos θ
-        let ε' := 1 - gReLU θ
-        ε - 2 * ε ^ ((3 : ℝ) / 2) ≤ ε' ∧ ε' ≤ ε - (1 / 5) * ε ^ ((3 : ℝ) / 2)) ∧
-     (∀ (ε : ℕ → ℝ), (∀ k, 0 < ε k ∧ ε k ≤ 1 / 16) →
-        (∀ k, ε k - 2 * (ε k) ^ ((3 : ℝ) / 2) ≤ ε (k + 1) ∧
-              ε (k + 1) ≤ ε k - (1 / 5) * (ε k) ^ ((3 : ℝ) / 2)) →
-        ∀ ℓ : ℕ,
-          1 / (1 / Real.sqrt (ε 0) + 2 * (ℓ : ℝ)) ^ 2 ≤ ε ℓ ∧
-          ε ℓ ≤ 1 / (1 / Real.sqrt (ε 0) + (1 / 10) * (ℓ : ℝ)) ^ 2))
-
-theorem dynamical_isometry_orthogonal_vs_product :
-    (∀ (d : ℕ) (Ws : List (Matrix (Fin d) (Fin d) ℝ)),
-      (∀ W ∈ Ws, W.transpose * W = 1) →
-      let J := matProd Ws
-      J.transpose * J = 1 ∧
-      ∀ v : Fin d → ℝ, ∑ i : Fin d, (J.mulVec v i) ^ 2 = ∑ i : Fin d, (v i) ^ 2) ∧
-    (∀ (L : ℕ) (a : ℝ), 0 ≤ a →
-      let J := Matrix.diagonal ![(Real.exp a) ^ L, (Real.exp (-a)) ^ L]
-      J.mulVec ![1, 0] = ![Real.exp ((L : ℝ) * a), 0] ∧
-      J.mulVec ![0, 1] = ![0, Real.exp (-(L : ℝ) * a)] ∧
-      Real.exp ((L : ℝ) * a) / Real.exp (-(L : ℝ) * a) = Real.exp (2 * (L : ℝ) * a)) ∧
-    (∀ (E : Type*) [SeminormedAddCommGroup E] [NormedSpace ℝ E]
-      (B : ℕ → E →L[ℝ] E) (α : ℕ → ℝ) (R : ℝ) (L : ℕ) (v : E),
-      0 ≤ R → (∀ k < L, ‖B k‖ ≤ R) → (∀ k < L, 0 ≤ α k ∧ α k * R ≤ 1) →
-      let J := (List.range L).foldl (fun T k => (ContinuousLinearMap.id ℝ E + α k • B k).comp T)
-        (ContinuousLinearMap.id ℝ E)
-      (∏ k ∈ Finset.range L, (1 - α k * R)) * ‖v‖ ≤ ‖J v‖ ∧
-      ‖J v‖ ≤ (∏ k ∈ Finset.range L, (1 + α k * R)) * ‖v‖) ∧
-    (∀ (c R : ℝ) (L : ℕ), 0 ≤ c → 0 ≤ R → 1 ≤ L →
-      (1 + c * R / Real.sqrt (L : ℝ)) ^ L ≤ Real.exp (c * R * Real.sqrt (L : ℝ)) ∧
-      (1 + c * R / (L : ℝ)) ^ L ≤ Real.exp (c * R) ∧
-      (2 * c * R ≤ (L : ℝ) → Real.exp (-2 * c * R) ≤ (1 - c * R / (L : ℝ)) ^ L))
-
-theorem chaotic_maps_logistic_tent_and_lyapunov :
-    (∀ (r x0 : ℝ), 0 < r → r ≤ 1 → 0 ≤ x0 → x0 ≤ 1 →
-      (∀ n : ℕ, 0 ≤ (logistic r)^[n] x0 ∧ (logistic r)^[n] x0 ≤ x0 / (1 + (n : ℝ) * x0)) ∧
-      Tendsto (fun n : ℕ => (logistic r)^[n] x0) atTop (𝓝 0)) ∧
-    (∀ r : ℝ, 1 < r →
-      let xStar := (r - 1) / r
-      0 < xStar ∧ xStar < 1 ∧
-      logistic r xStar = xStar ∧
-      HasDerivAt (logistic r) (2 - r) xStar ∧
-      (|2 - r| < 1 ↔ r < 3) ∧
-      (r = 3 → deriv (logistic r) xStar = -1) ∧
-      (3 < r → 1 < |deriv (logistic r) xStar|)) ∧
-    ((∀ (θ : ℝ) (n : ℕ),
-        (logistic 4)^[n] (Real.sin (Real.pi * θ) ^ 2) = Real.sin ((2 : ℝ) ^ n * Real.pi * θ) ^ 2) ∧
-     (∀ x : ℝ, 0 ≤ x → x ≤ 1 →
-        logistic 4 (Real.sin (Real.pi * x / 2) ^ 2) = Real.sin (Real.pi * tent x / 2) ^ 2)) ∧
-    ((∀ (f f' : ℝ → ℝ) (n : ℕ) (x0 : ℝ), 0 < n →
-        (∀ x : ℝ, HasDerivAt f (f' x) x) →
-        (∀ k < n, f' (f^[k] x0) ≠ 0) →
-        HasDerivAt (f^[n]) (∏ k ∈ Finset.range n, f' (f^[k] x0)) x0 ∧
-        Real.log |deriv (f^[n]) x0| / (n : ℝ) =
-          (∑ k ∈ Finset.range n, Real.log |f' (f^[k] x0)|) / (n : ℝ)) ∧
-     (∀ x : ℝ, x ≠ 1 / 2 →
-        HasDerivAt tent (if x < 1 / 2 then 2 else -2) x ∧
-        Real.log |deriv tent x| = Real.log 2 ∧ 0 < Real.log 2))
-
-theorem chaos_isometry_d44_witness :
-    ((reluVarStep 1 0)^[4] 1 = 1 / 16 ∧
-     (reluVarStep 2 0)^[4] 1 = 1 ∧
-     (reluVarStep 4 0)^[4] 1 = 16 ∧
-     (reluVarStep 2 (1 / 2))^[4] 1 = 3) ∧
-    (0 < gReLU (Real.pi / 2) ∧ gReLU (Real.pi / 2) = 1 / Real.pi ∧ gReLU (Real.pi / 2) < 1) ∧
-    ((let R : Matrix (Fin 2) (Fin 2) ℝ := ![![0, -1], ![1, 0]]
-      let J := matProd [R, R, R]
-      ∑ i : Fin 2, (J.mulVec ![3, 4] i) ^ 2 = 25) ∧
-     (let D : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2 ^ 3, (2⁻¹ : ℝ) ^ 3]
-      D.mulVec ![1, 0] 0 / D.mulVec ![0, 1] 1 = 64)) ∧
-    (deriv (logistic 2) (1 / 2) = 0 ∧
-     deriv (logistic 3) (2 / 3) = -1 ∧
-     (logistic 4)^[2] (Real.sin (Real.pi / 8) ^ 2) = 1)
 
 ```

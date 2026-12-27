@@ -6281,5 +6281,38 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 3 项范围边界；任意实内积空间 `E`、全 `ε ≥ 0` AdaGrad-Norm 与完整 `Fin T → Bool` Rademacher 下界全部零妥协锁死！**第 210 个 Lean 文件，开辟全新 `O-10` 前沿！下一步排队开辟 `M-11` 前沿 `M45` [差分隐私、Rényi DP 组合、Mironov 转换、DP-SGD 效用与 HRS 算法稳定性]！**）。
 ---
 
+## 2026-12-27 · M45 验真卡片：【开辟全新 Level-2 前沿 `M-11` · **第 211 个 Lean 文件！**】差分隐私、Rényi DP 组合、Mironov 转换、DP-SGD 效用与 HRS 算法稳定性
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开主定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52185470196` / `commit 2fc8c64`，`3346/3346` jobs，`M45` 编译 **`9.3s`**，`TheoryLab` **`1.7s`**，`check_integrity.py` **211** 文件通过，全部 `1811` 条声明（`55069` 常量）核验干净，`#print axioms` 全部 **4/4** 逐字 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M45DifferentialPrivacyRDPAndStability.lean`
+
+### 一句话白话
+**开辟全新前沿 `M-11`（差分隐私、Rényi 散度组合与算法稳定性），成为全库第 211 个 Lean 验真文件，把隐私保护机制、组合记账、隐私—效用权衡与“隐私即泛化”统一锁死在内核里：**
+1. **Laplace / Gaussian 机制与后处理/群隐私（`laplace_gaussian_rdp_mechanisms`）**：证明 Laplace 机制在 `b = Δ₁/ε` 下严格满足双边纯 `ε`-DP，且有限阶 `α > 1` 的 Rényi 散度公式 `laplaceRDP α Δ b < Δ/b`（严格优于纯 `ε` 界！）；证明任意 `d` 维高斯机制的逐点配平方密度恒等式与精确闭式 RDP **`α ‖μ₁ - μ₂‖₂² / (2 σ²)`**（`k`-群隐私呈 `k²` 缩放！）；证明任意有限字母表马尔可夫核的 `(ε, δ)`-DP 随机后处理不变性与纯 `ε`-DP 的 `k`-群线性缩放。
+2. **自适应 RDP 组合、Mironov 转换与 DP-SGD 效用（`rdp_composition_conversion_and_dpsgd_utility`）**：从概率归一化自动推出 `rdpMoment ≥ 1`，证毕自适应序贯组合 `D_α(P₁ ▷ P₂ ‖ Q₁ ▷ Q₂) ≤ ε₁ + ε₂` 与 `T` 步高斯预算；用加权 AM–GM 从零证毕允许边界零点 `P ω = 0` 的有限字母表事件 Hölder 不等式及 **Mironov (2017) RDP → `(ε, δ)`-DP 转换**；求得精确最优阶 **`α* = 1 + √(log(1/δ)/ρ)`** 及其唯一极小值 `ρ + 2√(ρ log(1/δ))`；并跨支柱桥接 `O45` OGD，给出校准噪声下 DP-SGD 遗憾界 **`D G (1/√T + 2√(2 d log(1/δ)) / (n ε))`**！
+3. **Bousquet–Elisseeff 稳定性、Dwork DP 泛化与 HRS 收缩（`algorithmic_stability_and_dp_generalization`）**：用对合双射 `Equiv.sum_comp` 证毕精确 **Bousquet–Elisseeff (2002) 幽灵样本恒等式** 与 `|𝔼[gen]| ≤ β`；在 `[0, 1]` 有界损失下证毕 **Dwork et al. (2015) DP 泛化上界** `popRisk - empRisk ≤ (e^ε - 1) empRisk + δ ≤ e^ε - 1 + δ`；并在**任意实内积空间 `E`** 上证毕 **Hardt–Recht–Singer (2016)** 光滑凸 GD 非扩张性（`0 ≤ η ≤ 2/L`）、`μ`-强凸收缩率 **`1 - η μ L / (L + μ)`**（`0 ≤ η ≤ 2/(L+μ)`）以及与步数 `T` 无关的统一稳定性递推上界 `c / (1 - ρ)`！
+
+### 成立前提（与透明边界 / 诚实审阅）
+- **明确假设与防作弊审计 catch（评 `MINOR_DIFF`）**：
+  1. `laplaceRDP` 和 `d` 维高斯 RDP 分别锁死了精确闭式公式的严格不等式与逐点配平方指数恒等式 + `log-exp` 化简，未引入 `MeasureTheory` 无穷勒贝格积分重新推导归一化常数。
+  2. DP-SGD 定理直接对 `O45` 带噪 OGD 代数遗憾式代入校准噪声 `σ` 和最优 `η` 证出效用界，未展开独立随机鞅循环。
+  3. **文档与定理陈述差异如实披露**：文件头部 docstring 第 48 行写有 `"and symmetric two-sided lower bound"`，但定理 3(2) 的 Lean 签名**仅证出了单边上界** `popRisk - empRisk ≤ (e^ε - 1) empRisk + δ ≤ e^ε - 1 + δ`（且将单坐标替换不等式 `eloss S z' ≤ e^ε eloss (update S i z') z' + δ` 直接作为前提 `hdp` 传入，未再套一层 `(ε, δ)`-DP 到有界期望的引理）。
+  4. HRS 定理在任意 `E` 上以 Baillon–Haddad / 强凸余强制性为前提证出了单步非扩张与收缩，并独立证出了 `b(t+1) ≤ ρ b(t) + c ⇒ b(T) ≤ c/(1-ρ)` 递推，未合成为显式多步随机替换 SGD 轨迹定理。
+
+### 极简具体例子（`dp_stability_m45_witness`）
+- **Laplace (`Δ₁ = 1, ε = 1/2, b = 2`)**：满足精确 `1/2`-DP，且 `laplaceRDP 2 1 1 < 1`；
+- **Gaussian (`d = 2, Δ₂ = 1, σ = 2, α = 5`)**：单步 RDP **`= 5/8`**、`T = 16` 步 **`= 10`**、`k = 2` 群隐私 **`= 5/2`**；
+- **Mironov 最优阶 (`ρ = 1, L = 4`)**：**`α* = 3`** 取得全局最小 **`ε* = 5`**（严格击败所有 `α > 1`）；
+- **HRS 一维二次 (`μ = L = 1, η = 1`)**：收缩 **`≤ (1/2) |w₁ - w₂|`**（实际 `= 0`）；
+- **DP 泛化 (`ε = log 2, δ = 1/10`)**：期望泛化差 **`≤ 11/10`**。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M45DifferentialPrivacyRDPAndStability.lean` **4 条公开主定理**，0 `sorry`、0 错误、**0 警告**、0 自定义公理）：
+  - `laplace_gaussian_rdp_mechanisms`、`rdp_composition_conversion_and_dpsgd_utility`、`algorithmic_stability_and_dp_generalization`、`dp_stability_m45_witness`。
+- **Kernel 公理核查**：CI 全库 `1811` 条声明（`55069` 常量）及 `M45` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 4 项范围边界，含 header docstring 与定理 3(2) 单边上界之差异！**第 211 个 Lean 文件，零警告通过，开辟全新 `M-11` 前沿！下一步排队开辟 `A-11` 前沿 `A45` [Maurey–Barron `O(1/m)`、Kolmogorov `m`-宽度、Yarotsky `4^{-(K+1)}` 深度分离、Bernstein 速率与 Chebyshev 多项式障碍]！**）。
+---
+
+
 
 

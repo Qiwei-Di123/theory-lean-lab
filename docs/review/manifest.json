@@ -1,12 +1,12 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "758cd9d",
-  "commit_date": "2026-12-27 22:22:06 +0000",
-  "generated_at": "2026-12-27 22:31 UTC",
-  "integrity_passed": false,
+  "commit_sha": "2fc8c64",
+  "commit_date": "2026-12-27 23:04:57 +0000",
+  "generated_at": "2026-12-27 23:09 UTC",
+  "integrity_passed": true,
   "total_lean_files": 211,
-  "total_lines": 148291,
+  "total_lines": 148300,
   "total_theorems": 1356,
   "total_lemmas": 454,
   "pillar_counts": {
@@ -18,6 +18,12 @@
     "M": 45
   },
   "recent_modules": [
+    {
+      "id": "M45",
+      "title": "M45 (`M-11` | New Level-2 Frontier: Differential Privacy, Rényi DP Composition & Algorithmic Stability): — Laplace/Gaussian RDP Mechanisms, Mironov `(ε, δ)`-DP Conversion, DP-SGD U",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/M45DifferentialPrivacyRDPAndStability.lean"
+    },
     {
       "id": "O45",
       "title": "O45 (`O-10` | New Level-2 Frontier: Online Convex Optimization, FTRL & Universal Regret): — BTL/FTRL Master Lemma, `O(√T)` vs. `O(log T)` Dichotomy, — Data-Adaptive AdaGrad-Norm & ",
@@ -71,62 +77,56 @@
       "title": "O43 (`O-6` | Level-2 Deepening): Euler–Maruyama OU Variance Bias, Double-Well Kramers/Metropolis — Detailed-Balance Barrier Bounds & Heavy-Tailed Gradient Clipping Stabilization",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/O43EulerMaruyamaKramersHeavyTail.lean"
-    },
-    {
-      "id": "D42",
-      "title": "D42 (`D-6` | Level-2 Deepening): Exact Infinite-Width ReLU `TV¹` Representer Theorem, Homogeneous ReLU Noether Balance & Positive-Cone Coupled Flow, and Single-Frequency `ℤ_p` Grok",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/D42ReLUTV1NoetherAndGrokking.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 90.5,
-      "est_tokens": 25839
+      "size_kb": 93.0,
+      "est_tokens": 26496
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 44.3,
-      "est_tokens": 11947
+      "size_kb": 45.3,
+      "est_tokens": 12161
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
       "size_kb": 211.9,
-      "est_tokens": 57175
+      "est_tokens": 57188
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 242.6,
-      "est_tokens": 65629
+      "size_kb": 242.7,
+      "est_tokens": 65642
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 241.8,
-      "est_tokens": 65566
+      "size_kb": 241.9,
+      "est_tokens": 65579
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 265.7,
-      "est_tokens": 72111
+      "size_kb": 265.9,
+      "est_tokens": 72150
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
       "rel_path": "docs/review/packet_core_CE.md",
       "size_kb": 42.2,
-      "est_tokens": 11810
+      "est_tokens": 11824
     },
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1197.1,
-      "est_tokens": 325802
+      "size_kb": 1197.2,
+      "est_tokens": 325841
     }
   }
 }

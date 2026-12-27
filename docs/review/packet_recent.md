@@ -20,14 +20,130 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `758cd9d`, committed `2026-12-27 22:22:06 +0000`)
-- **Generated**: `2026-12-27 22:31 UTC`
-- **Lean 4 Integrity Scan**: `FAILED (1 issues)`
-- **Scale**: `211` Lean files (`148,291` lines), **`1356`** public `theorem` declarations, **`454`** public `lemma` declarations
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2fc8c64`, committed `2026-12-27 23:04:57 +0000`)
+- **Generated**: `2026-12-27 23:09 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 211 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `211` Lean files (`148,300` lines), **`1356`** public `theorem` declarations, **`454`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M45` — M45 (`M-11` | New Level-2 Frontier: Differential Privacy, Rényi DP Composition & Algorithmic Stability): — Laplace/Gaussian RDP Mechanisms, Mironov `(ε, δ)`-DP Conversion, DP-SGD U
+*File*: `TheoryLab/NNSubRiemannian/M45DifferentialPrivacyRDPAndStability.lean` (977 lines | 4 theorems, 0 lemmas, 6 defs)
+
+**Definitions**: `laplacePDF`, `gaussRDP`, `laplaceRDP`, `isEDP`, `rdpMoment`, `rdpDiv`
+
+```lean
+theorem laplace_gaussian_rdp_mechanisms :
+    (∀ (Δ₁ ε : ℝ) (_hΔ : 0 < Δ₁) (_hε : 0 < ε) (x x' z : ℝ),
+      |x - x'| ≤ Δ₁ →
+      let b : ℝ := Δ₁ / ε
+      laplacePDF x b z ≤ Real.exp ε * laplacePDF x' b z ∧
+      laplacePDF x' b z ≤ Real.exp ε * laplacePDF x b z) ∧
+    (∀ (α Δ b : ℝ) (_hα : 1 < α) (_hΔ : 0 < Δ) (_hb : 0 < b),
+      laplaceRDP α Δ b < Δ / b) ∧
+    (∀ (d : ℕ) (α σ : ℝ) (_hα : 1 < α) (_hσ : 0 < σ) (μ₁ μ₂ z : Fin d → ℝ),
+      let m : Fin d → ℝ := fun i => α * μ₁ i + (1 - α) * μ₂ i
+      α * (-(∑ i : Fin d, (z i - μ₁ i) ^ 2) / (2 * σ ^ 2)) +
+        (1 - α) * (-(∑ i : Fin d, (z i - μ₂ i) ^ 2) / (2 * σ ^ 2)) =
+        -(∑ i : Fin d, (z i - m i) ^ 2) / (2 * σ ^ 2) +
+          α * (α - 1) * (∑ i : Fin d, (μ₁ i - μ₂ i) ^ 2) / (2 * σ ^ 2) ∧
+      (1 / (α - 1)) * Real.log
+          (Real.exp (α * (α - 1) * (∑ i : Fin d, (μ₁ i - μ₂ i) ^ 2) / (2 * σ ^ 2))) =
+        gaussRDP α (Real.sqrt (∑ i : Fin d, (μ₁ i - μ₂ i) ^ 2)) σ) ∧
+    (∀ (k : ℕ) (α Δ₂ σ : ℝ), gaussRDP α ((k : ℝ) * Δ₂) σ = (k : ℝ) ^ 2 * gaussRDP α Δ₂ σ) ∧
+    (∀ {Ω Ω' : Type u} [Fintype Ω] [Fintype Ω']
+      (P Q : Ω → ℝ) (K : Ω → Ω' → ℝ) (ε δ : ℝ),
+      isEDP P Q ε δ →
+      (∀ ω ω', 0 ≤ K ω ω') →
+      (∀ ω, ∑ ω' : Ω', K ω ω' = 1) →
+      isEDP (fun ω' => ∑ ω : Ω, P ω * K ω ω') (fun ω' => ∑ ω : Ω, Q ω * K ω ω') ε δ) ∧
+    (∀ {Ω : Type u} [Fintype Ω] (ε : ℝ) (k : ℕ) (D : Fin (k + 1) → Ω → ℝ),
+      (∀ j : Fin k, isEDP (D j.castSucc) (D j.succ) ε 0) →
+      isEDP (D 0) (D (Fin.last k)) ((k : ℝ) * ε) 0)
+
+theorem rdp_composition_conversion_and_dpsgd_utility :
+    (∀ {Ω₁ Ω₂ : Type u} [Fintype Ω₁] [Fintype Ω₂]
+      (α : ℝ) (_hα : 1 < α)
+      (P₁ Q₁ : Ω₁ → ℝ) (P₂ Q₂ : Ω₁ → Ω₂ → ℝ) (ε₁ ε₂ : ℝ),
+      (∀ x, 0 ≤ P₁ x) → (∑ x : Ω₁, P₁ x = 1) →
+      (∀ x, 0 < Q₁ x) → (∑ x : Ω₁, Q₁ x = 1) →
+      (∀ x y, 0 ≤ P₂ x y) → (∀ x, ∑ y : Ω₂, P₂ x y = 1) →
+      (∀ x y, 0 < Q₂ x y) → (∀ x, ∑ y : Ω₂, Q₂ x y = 1) →
+      rdpDiv α P₁ Q₁ ≤ ε₁ →
+      (∀ x, rdpDiv α (P₂ x) (Q₂ x) ≤ ε₂) →
+      rdpDiv α (fun p : Ω₁ × Ω₂ => P₁ p.1 * P₂ p.1 p.2)
+               (fun p : Ω₁ × Ω₂ => Q₁ p.1 * Q₂ p.1 p.2) ≤ ε₁ + ε₂) ∧
+    (∀ (T : ℕ) (α Δ₂ σ : ℝ), (T : ℝ) * gaussRDP α Δ₂ σ = α * ((T : ℝ) * Δ₂ ^ 2) / (2 * σ ^ 2)) ∧
+    (∀ {Ω : Type u} [Fintype Ω] (α εR δ : ℝ) (_hα : 1 < α) (_hδ0 : 0 < δ) (_hδ1 : δ < 1)
+      (P Q : Ω → ℝ),
+      (∀ ω, 0 ≤ P ω) → (∀ ω, 0 < Q ω) →
+      rdpMoment α P Q ≤ Real.exp ((α - 1) * εR) →
+      isEDP P Q (εR + Real.log (1 / δ) / (α - 1)) δ) ∧
+    (∀ (ρ L : ℝ) (_hρ : 0 < ρ) (_hL : 0 < L),
+      (∀ α : ℝ, 1 < α → ρ + 2 * Real.sqrt (ρ * L) ≤ α * ρ + L / (α - 1)) ∧
+      (1 + Real.sqrt (L / ρ)) * ρ + L / ((1 + Real.sqrt (L / ρ)) - 1) =
+        ρ + 2 * Real.sqrt (ρ * L)) ∧
+    (∀ (D G n ε L d T : ℝ) (_hD : 0 < D) (_hG : 0 < G) (_hn : 0 < n) (_hε : 0 < ε)
+      (_hL : 0 < L) (_hd : 0 < d) (_hT : 1 ≤ T),
+      let σ : ℝ := 2 * G * Real.sqrt (2 * T * L) / (n * ε)
+      let η : ℝ := D / (Real.sqrt T * Real.sqrt (G ^ 2 + d * σ ^ 2))
+      (D ^ 2 / (2 * η * T) + (η / 2) * (G ^ 2 + d * σ ^ 2)) =
+        D * G * Real.sqrt (1 / T + 8 * d * L / (n ^ 2 * ε ^ 2)) ∧
+      D * G * Real.sqrt (1 / T + 8 * d * L / (n ^ 2 * ε ^ 2)) ≤
+        D * G * (1 / Real.sqrt T + 2 * Real.sqrt (2 * d * L) / (n * ε)))
+
+theorem algorithmic_stability_and_dp_generalization :
+    (∀ {Z : Type u} [Fintype Z] (n : ℕ) (_hn : 1 ≤ n)
+      (p : Z → ℝ) (_hp_nn : ∀ z, 0 ≤ p z) (_hp_sum : ∑ z : Z, p z = 1)
+      (loss : (Fin n → Z) → Z → ℝ) (β : ℝ)
+      (_hstab : ∀ (S : Fin n → Z) (i : Fin n) (z' : Z),
+        |loss S z' - loss (Function.update S i z') z'| ≤ β),
+      let w : (Fin n → Z) → ℝ := fun S => ∏ j : Fin n, p (S j)
+      let empRisk : ℝ := ∑ S : Fin n → Z, w S * ((1 / (n : ℝ)) * ∑ i : Fin n, loss S (S i))
+      let popRisk : ℝ := ∑ S : Fin n → Z, w S * (∑ z' : Z, p z' * loss S z')
+      popRisk - empRisk =
+        (1 / (n : ℝ)) * ∑ i : Fin n, ∑ S : Fin n → Z, ∑ z' : Z,
+          w S * p z' * (loss S z' - loss (Function.update S i z') z') ∧
+      |popRisk - empRisk| ≤ β) ∧
+    (∀ {Z : Type u} [Fintype Z] (n : ℕ) (_hn : 1 ≤ n)
+      (p : Z → ℝ) (_hp_nn : ∀ z, 0 ≤ p z) (_hp_sum : ∑ z : Z, p z = 1)
+      (eloss : (Fin n → Z) → Z → ℝ) (ε δ : ℝ) (_hε : 0 ≤ ε) (_hδ : 0 ≤ δ),
+      (∀ S z, 0 ≤ eloss S z ∧ eloss S z ≤ 1) →
+      (∀ S i z', eloss S z' ≤ Real.exp ε * eloss (Function.update S i z') z' + δ) →
+      let w : (Fin n → Z) → ℝ := fun S => ∏ j : Fin n, p (S j)
+      let empRisk : ℝ := ∑ S : Fin n → Z, w S * ((1 / (n : ℝ)) * ∑ i : Fin n, eloss S (S i))
+      let popRisk : ℝ := ∑ S : Fin n → Z, w S * (∑ z' : Z, p z' * eloss S z')
+      popRisk - empRisk ≤ (Real.exp ε - 1) * empRisk + δ ∧
+      popRisk - empRisk ≤ Real.exp ε - 1 + δ) ∧
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (L η : ℝ) (_hL : 0 < L) (_hη0 : 0 ≤ η) (_hηL : η ≤ 2 / L)
+      (w₁ w₂ g₁ g₂ : E),
+      (1 / L) * ‖g₁ - g₂‖ ^ 2 ≤ ⟪g₁ - g₂, w₁ - w₂⟫ →
+      ‖(w₁ - η • g₁) - (w₂ - η • g₂)‖ ≤ ‖w₁ - w₂‖) ∧
+    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (μ L η : ℝ) (_hμ : 0 < μ) (_hμL : μ ≤ L) (_hη0 : 0 ≤ η) (_hη : η ≤ 2 / (L + μ))
+      (w₁ w₂ g₁ g₂ : E),
+      (μ * L / (L + μ)) * ‖w₁ - w₂‖ ^ 2 + (1 / (L + μ)) * ‖g₁ - g₂‖ ^ 2 ≤ ⟪g₁ - g₂, w₁ - w₂⟫ →
+      ‖(w₁ - η • g₁) - (w₂ - η • g₂)‖ ≤ (1 - η * μ * L / (L + μ)) * ‖w₁ - w₂‖) ∧
+    (∀ (ρ c : ℝ) (_hρ0 : 0 ≤ ρ) (_hρ1 : ρ < 1) (_hc : 0 ≤ c) (b : ℕ → ℝ),
+      b 0 = 0 → (∀ t : ℕ, b (t + 1) ≤ ρ * b t + c) →
+      ∀ T : ℕ, b T ≤ c / (1 - ρ))
+
+theorem dp_stability_m45_witness :
+    ((∀ x x' z : ℝ, |x - x'| ≤ 1 →
+        laplacePDF x 2 z ≤ Real.exp (1 / 2) * laplacePDF x' 2 z) ∧
+      laplaceRDP 2 1 1 < 1) ∧
+    (gaussRDP 5 1 2 = 5 / 8 ∧
+      (16 : ℝ) * gaussRDP 5 1 2 = 10 ∧
+      gaussRDP 5 (2 * 1) 2 = 5 / 2) ∧
+    ((∀ α : ℝ, 1 < α → 5 ≤ α * 1 + 4 / (α - 1)) ∧
+      (3 : ℝ) * 1 + 4 / (3 - 1) = 5) ∧
+    (∀ w₁ w₂ : ℝ, ‖(w₁ - 1 • w₁) - (w₂ - 1 • w₂)‖ ≤ (1 / 2) * ‖w₁ - w₂‖) ∧
+    (Real.exp (Real.log 2) - 1 + (1 / 10 : ℝ) = 11 / 10)
+
+```
 
 ### `O45` — O45 (`O-10` | New Level-2 Frontier: Online Convex Optimization, FTRL & Universal Regret): — BTL/FTRL Master Lemma, `O(√T)` vs. `O(log T)` Dichotomy, — Data-Adaptive AdaGrad-Norm & 
 *File*: `TheoryLab/NNSubRiemannian/O45OnlineConvexOptFTRLAndAdaGrad.lean` (1354 lines | 4 theorems, 1 lemmas, 5 defs)
@@ -617,105 +733,5 @@ theorem saddle_localsgd_async_o44_witness :
      asyncSteadyVar (1 / 2) (1 / 2) 1 = 20 / 11 ∧
      asyncSteadyVar (1 / 2) 0 1 = 4 / 3 ∧
      (4 / 3 : ℝ) < 20 / 11)
-
-```
-
-### `D43` — D43 (`D-7` | Level-2 Deepening toward `✅ SOLID`): Nonlinear Logistic Spurious-Shortcut — Equilibrium & Dynamics, Multi-Class Temperature-Scaling Calibration Optimality, and — Conti
-*File*: `TheoryLab/NNSubRiemannian/D43SpuriousDynamicsTempScalingAndRadonNikodym.lean` (1244 lines | 4 theorems, 0 lemmas, 19 defs)
-
-**Definitions**: `logLoss`, `sigTail`, `spurLogLoss`, `droLogLoss`, `bAsym`, `bInit`, `aFlip`, `uStar`, `bStar`, `tempSoftmax`, `tempLSE`, `pMeanK`, `pVarK`, `tempNLL`, `tempNLLGrad`, `tempNLLHess`, `iwDensity`, `chiSqDiv`, ... (+1 more)
-
-```lean
-theorem spurious_logistic_shortcut_phase_and_dro {p : ℝ} (hp1 : 1 / 2 < p) (hp2 : p < 1) :
-    0 < bAsym p ∧ bInit p = 2 * bAsym p ∧ bStar p 0 = bInit p ∧
-    (∀ a : ℝ, bAsym p < bStar p a) ∧
-    StrictAnti (bStar p) ∧
-    (∀ a : ℝ, 0 ≤ a → bAsym p < bStar p a ∧ bStar p a ≤ bInit p) ∧
-    Tendsto (bStar p) atTop (𝓝 (bAsym p)) ∧
-    (∀ a b : ℝ, b ≠ bStar p a → spurLogLoss p a (bStar p a) < spurLogLoss p a b) ∧
-    (HasDerivAt (fun x => spurLogLoss p x 0) (-(1 / 2)) 0 ∧
-     HasDerivAt (fun y => spurLogLoss p 0 y) (-(p - 1 / 2)) 0 ∧
-     (∀ a b : ℝ, (deriv (fun x => spurLogLoss p x b) a) < 0) ∧
-     (∀ a b : ℝ, 0 ≤ a → b ≤ bAsym p → deriv (fun y => spurLogLoss p a y) b < 0) ∧
-     (∀ a b : ℝ, 0 < a → bInit p ≤ b → 0 < deriv (fun y => spurLogLoss p a y) b)) ∧
-    (0 < aFlip p ∧ bStar p (aFlip p) = aFlip p ∧
-     (∀ a : ℝ, a < aFlip p → a - bStar p a < 0) ∧
-     (∀ a : ℝ, aFlip p < a → 0 < a - bStar p a)) ∧
-    (∀ a b : ℝ, droLogLoss a 0 = logLoss a ∧ (b ≠ 0 → droLogLoss a 0 < droLogLoss a b))
-
-theorem temperature_scaling_multiclass_calibration {N K : ℕ} (hN : 0 < N) (hK : 0 < K)
-    (z y : Fin N → Fin K → ℝ) (hy_sum : ∀ i, ∑ k : Fin K, y i k = 1) :
-    (∀ β : ℝ, tempNLL β z y =
-      (∑ i : Fin N, -∑ k : Fin K, y i k * Real.log (tempSoftmax β (z i) k)) / (N : ℝ)) ∧
-    tempNLL 0 z y = Real.log (K : ℝ) ∧
-    (∀ (β : ℝ) (c : Fin N → ℝ),
-      tempNLL β (fun i k => z i k + c i) y = tempNLL β z y) ∧
-    (∀ (β : ℝ), 0 < β → ∀ (i : Fin N) (k₁ k₂ : Fin K),
-      tempSoftmax β (z i) k₁ > tempSoftmax β (z i) k₂ ↔ z i k₁ > z i k₂) ∧
-    (∀ β : ℝ, HasDerivAt (fun t => tempNLL t z y) (tempNLLGrad β z y) β) ∧
-    (∀ β : ℝ, HasDerivAt (fun t => tempNLLGrad t z y) (tempNLLHess β z) β) ∧
-    (∀ β : ℝ, 0 ≤ tempNLLHess β z ∧
-      (0 < tempNLLHess β z ↔ ∃ i : Fin N, ∃ k₁ k₂ : Fin K, z i k₁ ≠ z i k₂)) ∧
-    ((∃ i : Fin N, ∃ k₁ k₂ : Fin K, z i k₁ ≠ z i k₂) →
-      StrictMono (fun β => tempNLLGrad β z y) ∧
-      (∀ βStar : ℝ, tempNLLGrad βStar z y = 0 →
-        ∀ β : ℝ, β ≠ βStar → tempNLL βStar z y < tempNLL β z y) ∧
-      (0 < tempNLLGrad 1 z y →
-        (∀ β : ℝ, 1 < β → tempNLL 1 z y < tempNLL β z y) ∧
-        (∀ βStar : ℝ, tempNLLGrad βStar z y = 0 → βStar < 1)) ∧
-      (tempNLLGrad 1 z y < 0 →
-        (∀ β : ℝ, β < 1 → tempNLL 1 z y < tempNLL β z y) ∧
-        (∀ βStar : ℝ, tempNLLGrad βStar z y = 0 → 1 < βStar))) ∧
-    ((∑ i : Fin N, (∑ k : Fin K, z i k) / (K : ℝ)) / (N : ℝ) <
-        (∑ i : Fin N, pMeanK (y i) (z i)) / (N : ℝ) →
-      (∑ i : Fin N, pMeanK (y i) (z i)) / (N : ℝ) <
-        (∑ i : Fin N, Finset.univ.sup' ⟨⟨0, hK⟩, Finset.mem_univ _⟩ (z i)) / (N : ℝ) →
-      ∃ βStar : ℝ, 0 < βStar ∧ tempNLLGrad βStar z y = 0 ∧
-        ∀ β : ℝ, β ≠ βStar → tempNLL βStar z y < tempNLL β z y)
-
-theorem covariate_shift_radon_nikodym_and_ess {α : Type*} [MeasurableSpace α]
-    (ν μ : Measure α) [IsProbabilityMeasure ν] [IsProbabilityMeasure μ] (hνμ : ν ≪ μ) :
-    let w := iwDensity ν μ
-    (∀ ℓ : α → ℝ, (Integrable (fun x => w x * ℓ x) μ ↔ Integrable ℓ ν) ∧
-      ∫ x, w x * ℓ x ∂μ = ∫ x, ℓ x ∂ν) ∧
-    (Integrable w μ ∧ ∫ x, w x ∂μ = 1) ∧
-    (Integrable (fun x => w x ^ 2) μ →
-      0 ≤ chiSqDiv ν μ ∧
-      chiSqDiv ν μ = (∫ x, w x ^ 2 ∂μ) - 1 ∧
-      (chiSqDiv ν μ = 0 ↔ ν = μ) ∧
-      ∫ x, |w x - 1| ∂μ ≤ Real.sqrt (chiSqDiv ν μ) ∧
-      (∀ (ℓ : α → ℝ) (M : ℝ), 0 ≤ M → AEStronglyMeasurable ℓ μ →
-        (∀ᵐ x ∂μ, |ℓ x| ≤ M) →
-        |∫ x, ℓ x ∂ν - ∫ x, ℓ x ∂μ| ≤ M * Real.sqrt (chiSqDiv ν μ)) ∧
-      (∀ (ℓ : α → ℝ) (M : ℝ) (n : ℝ), 0 ≤ M → 0 < n →
-        AEStronglyMeasurable ℓ μ → (∀ᵐ x ∂μ, |ℓ x| ≤ M) →
-        (∫ x, (w x * ℓ x) ^ 2 ∂μ) / n ≤ M ^ 2 / contESS n (chiSqDiv ν μ))) ∧
-    (∀ B : ℝ, (∀ᵐ x ∂μ, ν.rnDeriv μ x ≤ ENNReal.ofReal B) →
-      1 ≤ B ∧
-      (∀ ℓ : α → ℝ, Integrable ℓ μ → (∀ᵐ x ∂μ, 0 ≤ ℓ x) → ∫ x, ℓ x ∂ν ≤ B * ∫ x, ℓ x ∂μ) ∧
-      Integrable (fun x => w x ^ 2) μ ∧
-      chiSqDiv ν μ ≤ B - 1 ∧
-      (∀ n : ℝ, 0 < n → n / B ≤ contESS n (chiSqDiv ν μ) ∧ contESS n (chiSqDiv ν μ) ≤ n)) ∧
-    (∀ (C M : ℝ) (ℓ : α → ℝ), 0 < C → 0 ≤ M →
-      AEStronglyMeasurable ℓ μ → (∀ᵐ x ∂μ, |ℓ x| ≤ M) →
-      let wC := fun x => min (w x) C
-      ∫ x, (wC x) ^ 2 ∂μ ≤ C ∧
-      |∫ x, wC x * ℓ x ∂μ - ∫ x, ℓ x ∂ν| ≤ M * ∫ x, (w x - wC x) ∂μ)
-
-theorem shift_calibration_d43_witness :
-    bStar (3 / 4) 0 = Real.log 3 ∧
-    bAsym (3 / 4) = (1 / 2) * Real.log 3 ∧
-    aFlip (3 / 4) = (1 / 2) * Real.log 5 ∧
-    bStar (3 / 4) ((1 / 2) * Real.log 5) = (1 / 2) * Real.log 5 ∧
-    (1 / 2) * Real.log 3 < bStar (3 / 4) 1 ∧
-    droLogLoss 1 0 < droLogLoss 1 (bStar (3 / 4) 1) ∧
-    (let z : Fin 1 → Fin 3 → ℝ := ![![2, 0, 0]]
-     let y : Fin 1 → Fin 3 → ℝ := ![![3 / 4, 1 / 8, 1 / 8]]
-     let βStar : ℝ := (1 / 2) * Real.log 6
-     0 < βStar ∧ βStar < 1 ∧ 0 < tempNLLGrad 1 z y ∧
-     tempNLLGrad βStar z y = 0 ∧ tempNLL βStar z y < tempNLL 1 z y) ∧
-    (let μ : Measure Bool := (1 / 2 : ENNReal) • Measure.dirac false + (1 / 2 : ENNReal) • Measure.dirac true
-     let ν : Measure Bool := μ.withDensity (fun b => if b then ENNReal.ofReal (1 / 2) else ENNReal.ofReal (3 / 2))
-     chiSqDiv ν μ = 1 / 4 ∧ contESS 100 (chiSqDiv ν μ) = 80)
 
 ```
