@@ -88,7 +88,8 @@ lemma one_sub_pow_ge_one_sub_mul {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (n : 
   | succ n ih =>
     push_cast
     calc 1 - ((n : ℝ) + 1) * x
-        ≤ (1 - (n : ℝ) * x) * (1 - x) := by nlinarith
+        ≤ (1 - (n : ℝ) * x) * (1 - x) := by
+          nlinarith [mul_nonneg (Nat.cast_nonneg n) (sq_nonneg x)]
       _ ≤ (1 - x) ^ n * (1 - x) := by
           apply mul_le_mul_of_nonneg_right ih (by linarith)
       _ = (1 - x) ^ (n + 1) := by ring
@@ -122,9 +123,9 @@ def prmSuccess (p : ℝ) (H B : ℕ) : ℝ := (1 - (1 - p) ^ B) ^ H
 
 def prmStepPass (p δ ε : ℝ) : ℝ := p * (1 - δ) + (1 - p) * ε
 
-def verifierPrecision (q δ ε : ℝ) : ℝ := q * (1 - δ) / (q * (1 - δ) + (1 - q) * ε)
+noncomputable def verifierPrecision (q δ ε : ℝ) : ℝ := q * (1 - δ) / (q * (1 - δ) + (1 - q) * ε)
 
-def noisyPrmSuccess (p δ ε : ℝ) (H B : ℕ) : ℝ :=
+noncomputable def noisyPrmSuccess (p δ ε : ℝ) (H B : ℕ) : ℝ :=
   ((1 - (1 - prmStepPass p δ ε) ^ B) * verifierPrecision p δ ε) ^ H
 
 /-- Bernoulli matrix weight for an `H × B` i.i.d. Bernoulli(`p`) grid. -/
@@ -201,7 +202,9 @@ private lemma sum_grid_prm (p : ℝ) (H B : ℕ) :
         exact ht₀ b hb
       simp [hn]
   simp_rw [hfactor]
-  rw [← Fintype.prod_sum]
+  rw [← Fintype.prod_sum (fun (_ : Fin H) (row : Fin B → Bool) =>
+    (if ∃ b : Fin B, row b = true then (1 : ℝ) else 0) *
+      ∏ b : Fin B, if row b then p else 1 - p)]
   simp_rw [row_sum_any_true]
   simp [prmSuccess]
 
@@ -211,7 +214,8 @@ private lemma sum_grid_bon (p : ℝ) (H B : ℕ) :
     bonSuccess p H B := by
   have htotal : ∑ X : Fin H → Fin B → Bool, gridWeight p H B X = 1 := by
     unfold gridWeight
-    rw [← Fintype.prod_sum]
+    rw [← Fintype.prod_sum (fun (_ : Fin H) (row : Fin B → Bool) =>
+      ∏ b : Fin B, if row b then p else 1 - p)]
     simp_rw [row_sum_weight]
     simp
   have hsplit : ∑ X : Fin H → Fin B → Bool, gridWeight p H B X =
@@ -239,8 +243,9 @@ private lemma sum_grid_bon (p : ℝ) (H B : ℕ) :
         · exact False.elim (hb t htb)
         · rfl
       simp [h, hf]
+  let boolNot : Bool ≃ Bool := ⟨Bool.not, Bool.not, Bool.not_not, Bool.not_not⟩
   let e : (Fin H → Fin B → Bool) ≃ (Fin B → Fin H → Bool) :=
-    (Equiv.piComm _).trans (Equiv.piCongrRight fun _ => Equiv.piCongrRight fun _ => Equiv.boolNot)
+    (Equiv.piComm _).trans (Equiv.piCongrRight fun _ => Equiv.piCongrRight fun _ => boolNot)
   have hcomp : ∑ X : Fin H → Fin B → Bool,
       (if ∀ b : Fin B, ∃ t : Fin H, X t b = false then (1 : ℝ) else 0) * gridWeight p H B X =
       (1 - p ^ H) ^ B := by
@@ -256,13 +261,13 @@ private lemma sum_grid_bon (p : ℝ) (H B : ℕ) :
       have hpred : (∀ b : Fin B, ∃ t : Fin H, e.symm Y t b = false) ↔
           (∀ b : Fin B, ∃ t : Fin H, Y b t = true) := by
         refine forall_congr' fun b => exists_congr fun t => ?_
-        simp [e, Equiv.piComm, Equiv.boolNot]
+        change (!(Y b t) = false) ↔ (Y b t = true)
+        cases Y b t <;> simp
       have hw : gridWeight p H B (e.symm Y) = gridWeight (1 - p) B H Y := by
         unfold gridWeight
         rw [Finset.prod_comm]
         refine Finset.prod_congr rfl fun b _ => Finset.prod_congr rfl fun t _ => ?_
-        simp only [e, Equiv.symm_trans_apply, Equiv.piCongrRight_symm_apply,
-          Equiv.piComm_symm, Equiv.piComm_apply, Equiv.boolNot_symm_apply]
+        change (if !(Y b t) then p else 1 - p) = (if Y b t then 1 - p else 1 - (1 - p))
         cases Y b t <;> simp
       simp [hpred, hw]
     simp_rw [heq_term]
@@ -310,12 +315,14 @@ theorem bestOfN_vs_prm_tree_search_scaling
     linarith
   have hprec_pos : 0 < verifierPrecision p δ ε := div_pos hq_num_pos hpass_pos
   have hprec_le1 : verifierPrecision p δ ε ≤ 1 := by
-    unfold verifierPrecision
+    change p * (1 - δ) / prmStepPass p δ ε ≤ 1
     rw [div_le_one hpass_pos]
+    unfold prmStepPass
     linarith
   have hprec_lt1 : 0 < ε → verifierPrecision p δ ε < 1 := fun hεp => by
-    unfold verifierPrecision
+    change p * (1 - δ) / prmStepPass p δ ε < 1
     rw [div_lt_one hpass_pos]
+    unfold prmStepPass
     have : 0 < (1 - p) * ε := mul_pos h1mp_pos hεp
     linarith
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ⟨hpass_pos, hpass_lt1⟩, ⟨hprec_pos, hprec_le1⟩, hprec_lt1, ?_, ?_, ?_, ?_⟩
@@ -443,7 +450,7 @@ theorem bestOfN_vs_prm_tree_search_scaling
         simp [h, h']
       · simp only [h, ↓reduceIte]
         split_ifs <;> norm_num
-    · simp only [hX₀_not_bon, ↓reduceIte, hX₀_prm, zero_mul, one_mul]
+    · simp only [hX₀_not_bon, ↓reduceIte, hX₀_prm, zero_mul, one_mul, implies_true, forall_const]
       exact hX₀_pos
   · -- (e1) Strict ceiling bound for every finite B
     intro B
@@ -506,8 +513,10 @@ theorem bestOfN_vs_prm_tree_search_scaling
           ≤ Real.exp (-((B : ℝ) * prmStepPass p δ ε)) := hle_exp
         _ ≤ Real.exp (Real.log (η' / (H : ℝ))) := Real.exp_le_exp.mpr hneg
         _ = η' / (H : ℝ) := Real.exp_log (div_pos hη'_pos hHpos)
+    have h1mp_nn : 0 ≤ 1 - prmStepPass p δ ε := by linarith [hpass_lt1]
+    have h1mp_le1 : 1 - prmStepPass p δ ε ≤ 1 := by linarith [hpass_pos]
     have hbern := one_sub_pow_ge_one_sub_mul
-      (pow_nonneg (by linarith) B) (pow_le_one₀ (by linarith) (by linarith)) H
+      (pow_nonneg h1mp_nn B) (pow_le_one₀ h1mp_nn h1mp_le1) H
     have hHmul : (H : ℝ) * (1 - prmStepPass p δ ε) ^ B ≤ η' := by
       have := mul_le_mul_of_nonneg_left h2 hHpos.le
       field_simp [hHpos.ne'] at this
@@ -579,7 +588,7 @@ theorem cot_error_vs_self_correction_phase_transition
       simp only [cotAcc, ih, pow_succ]
       ring
   have hzero_tend : Tendsto (cotAcc α 0 p₀) atTop (nhds 0) := by
-    have hpow := tendsto_pow_atTop_nhds_zero_of_lt_one (by linarith) (by linarith)
+    have hpow := tendsto_pow_atTop_nhds_zero_of_lt_one (by linarith [hα1]) (by linarith [hα0])
     have h := hpow.mul_const p₀
     have heq : cotAcc α 0 p₀ = fun t => (1 - α) ^ t * p₀ := funext hzero_closed
     rw [heq]
@@ -662,7 +671,10 @@ theorem cot_error_vs_self_correction_phase_transition
       · subst ht1
         have h1_lt : cotAcc α β p₀ 1 < 1 := by
           simp only [cotAcc]
-          nlinarith
+          by_cases hpeq : p₀ = 1
+          · subst hpeq; linarith
+          · have : p₀ < 1 := lt_of_le_of_ne hp1 hpeq
+            nlinarith
         have hle1 := hle_zero hp0 hp1 1
         nlinarith
       · have hprev := ih (by omega)
@@ -671,7 +683,7 @@ theorem cot_error_vs_self_correction_phase_transition
 
 /-! ### Part 3: Imperfect-Verifier Best-of-`N` Goodhart Ceiling & Rise-Then-Collapse -/
 
-def bonNoisyAcc (q δ ε : ℝ) (N : ℕ) : ℝ :=
+noncomputable def bonNoisyAcc (q δ ε : ℝ) (N : ℕ) : ℝ :=
   let sPass := q * (1 - δ) + (1 - q) * ε
   let sFail := 1 - sPass
   let precPass := q * (1 - δ) / sPass
@@ -730,8 +742,10 @@ theorem imperfect_verifier_best_of_n_goodhart_ceiling
     have : 0 < (1 - q) * ε := mul_pos h1mq hε0
     linarith
   have hdiff_q : precPass - q = q * (1 - q) * (1 - δ - ε) / sPass := by
-    dsimp [precPass, verifierPrecision, sPass]
+    have h1 : precPass = q * (1 - δ) / sPass := rfl
+    rw [h1]
     field_simp [hsPass_pos.ne']
+    dsimp [sPass]
     ring
   have hdiff_pf : precPass - precFail = q * (1 - q) * (1 - δ - ε) / (sPass * sFail) := by
     dsimp [precPass, verifierPrecision, precFail, sFail, sPass]
@@ -783,8 +797,8 @@ theorem imperfect_verifier_best_of_n_goodhart_ceiling
       have hpow : sFail ^ n < sFail ^ m := pow_lt_pow_right_of_lt_one₀ hsFail_pos hsFail_lt1 hmn
       nlinarith
     refine ⟨hmono, fun N hN => ?_⟩
-    rw [← hbon1]
-    exact hmono.monotone hN
+    calc q = bonNoisyAcc q δ ε 1 := hbon1.symm
+      _ ≤ bonNoisyAcc q δ ε N := hmono.monotone hN
   · -- Uninformative verifier: constant q
     intro heq N
     have hgap0 : precPass - precFail = 0 := by rw [hdiff_pf]; simp [show 1 - δ - ε = 0 by linarith]
@@ -809,8 +823,8 @@ theorem imperfect_verifier_best_of_n_goodhart_ceiling
       have hpow : sFail ^ n < sFail ^ m := pow_lt_pow_right_of_lt_one₀ hsFail_pos hsFail_lt1 hmn
       nlinarith
     refine ⟨hanti, hpq_lt, fun N hN => ?_⟩
-    rw [← hbon1]
-    exact hanti (by omega)
+    calc bonNoisyAcc q δ ε N < bonNoisyAcc q δ ε 1 := hanti (show 1 < N by omega)
+      _ = q := hbon1
   · -- 3-type Goodhart rise-then-collapse
     intro hsum
     have h1m_pos : 0 < 1 - q - ε := by linarith
@@ -826,7 +840,7 @@ theorem imperfect_verifier_best_of_n_goodhart_ceiling
       have h2 := tendsto_pow_atTop_nhds_zero_of_lt_one h1m_pos.le (by linarith)
       simpa [bonHackAcc] using h1.sub h2
     have htend1 : Tendsto (bonHackAcc q 0) atTop (nhds 1) := by
-      have h2 := tendsto_pow_atTop_nhds_zero_of_lt_one (by linarith) (by linarith)
+      have h2 := tendsto_pow_atTop_nhds_zero_of_lt_one h1mq.le (by linarith [hq0])
       have heq : bonHackAcc q 0 = fun N => 1 - (1 - q) ^ N := by
         ext N; simp [bonHackAcc]
       rw [heq]
@@ -838,11 +852,11 @@ theorem imperfect_verifier_best_of_n_goodhart_ceiling
     · intro N
       have hp : 0 < (1 - q - ε) ^ N := pow_pos h1m_pos N
       rw [div_pow, div_lt_div_iff₀ hp hε0]
-      linarith [hstep_diff N]
+      constructor <;> intro h <;> linarith [hstep_diff N]
     · intro N
       have hp : 0 < (1 - q - ε) ^ N := pow_pos h1m_pos N
       rw [div_pow, div_lt_div_iff₀ hε0 hp]
-      linarith [hstep_diff N]
+      constructor <;> intro h <;> linarith [hstep_diff N]
 
 /-! ### Part 4: Discrete-Time Markov / Doeblin & DDPM Gaussian Diffusion KL Contraction -/
 
@@ -924,41 +938,41 @@ lemma klTerm_convex_pair {u₁ u₂ v₁ v₂ α : ℝ}
     (hα0 : 0 ≤ α) (hα1 : α ≤ 1) :
     klTerm (α * u₁ + (1 - α) * u₂) (α * v₁ + (1 - α) * v₂) ≤
       α * klTerm u₁ v₁ + (1 - α) * klTerm u₂ v₂ := by
-  have hv_pos : 0 < α * v₁ + (1 - α) * v₂ := by nlinarith
+  by_cases hαz : α = 0
+  · subst hαz; simp
+  by_cases hαo : α = 1
+  · subst hαo; simp
+  have hαp : 0 < α := lt_of_le_of_ne hα0 (Ne.symm hαz)
+  have h1mαp : 0 < 1 - α := by linarith [lt_of_le_of_ne hα1 hαo]
+  have hv_pos : 0 < α * v₁ + (1 - α) * v₂ := by positivity
   unfold klTerm
   by_cases h1 : u₁ = 0
   · subst h1
     by_cases h2 : u₂ = 0
     · subst h2; simp
-    · by_cases hαeq : α = 1
-      · subst hαeq; simp
-      · have hαlt : α < 1 := lt_of_le_of_ne hα1 hαeq
-        have hu2p : 0 < u₂ := lt_of_le_of_ne hu₂ (Ne.symm h2)
-        have hne : α * 0 + (1 - α) * u₂ ≠ 0 := by nlinarith
-        simp only [↓reduceIte, mul_zero, zero_add, h2, hne]
-        have hratio : ((1 - α) * u₂) / (α * v₁ + (1 - α) * v₂) ≤ u₂ / v₂ := by
-          rw [div_le_div_iff₀ hv_pos hv₂]
-          nlinarith
-        have hlog := Real.log_le_log (div_pos (by nlinarith) hv_pos) hratio
-        nlinarith
+    · have hu2p : 0 < u₂ := lt_of_le_of_ne hu₂ (Ne.symm h2)
+      have hne : α * 0 + (1 - α) * u₂ ≠ 0 := by positivity
+      simp only [↓reduceIte, mul_zero, zero_add, h2, hne]
+      have hratio : ((1 - α) * u₂) / (α * v₁ + (1 - α) * v₂) ≤ u₂ / v₂ := by
+        rw [div_le_div_iff₀ hv_pos hv₂]
+        nlinarith [mul_pos (mul_pos hαp hv₁) hu2p]
+      have hlog := Real.log_le_log (div_pos (mul_pos h1mαp hu2p) hv_pos) hratio
+      nlinarith [mul_pos h1mαp hu2p]
   · by_cases h2 : u₂ = 0
     · subst h2
-      by_cases hαeq : α = 0
-      · subst hαeq; simp
-      · have hαgt : 0 < α := lt_of_le_of_ne hα0 (Ne.symm hαeq)
-        have hu1p : 0 < u₁ := lt_of_le_of_ne hu₁ (Ne.symm h1)
-        have hne : α * u₁ + (1 - α) * 0 ≠ 0 := by nlinarith
-        simp only [h1, ↓reduceIte, mul_zero, add_zero, hne]
-        have hratio : (α * u₁) / (α * v₁ + (1 - α) * v₂) ≤ u₁ / v₁ := by
-          rw [div_le_div_iff₀ hv_pos hv₁]
-          nlinarith
-        have hlog := Real.log_le_log (div_pos (by nlinarith) hv_pos) hratio
-        nlinarith
+      have hu1p : 0 < u₁ := lt_of_le_of_ne hu₁ (Ne.symm h1)
+      have hne : α * u₁ + (1 - α) * 0 ≠ 0 := by positivity
+      simp only [h1, ↓reduceIte, mul_zero, add_zero, hne]
+      have hratio : (α * u₁) / (α * v₁ + (1 - α) * v₂) ≤ u₁ / v₁ := by
+        rw [div_le_div_iff₀ hv_pos hv₁]
+        nlinarith [mul_pos (mul_pos h1mαp hv₂) hu1p]
+      have hlog := Real.log_le_log (div_pos (mul_pos hαp hu1p) hv_pos) hratio
+      nlinarith [mul_pos hαp hu1p]
     · have hu1p : 0 < u₁ := lt_of_le_of_ne hu₁ (Ne.symm h1)
       have hu2p : 0 < u₂ := lt_of_le_of_ne hu₂ (Ne.symm h2)
       set u := α * u₁ + (1 - α) * u₂
       set v := α * v₁ + (1 - α) * v₂
-      have hup : 0 < u := by dsimp [u]; nlinarith
+      have hup : 0 < u := by dsimp [u]; positivity
       simp only [h1, h2, hup.ne', ↓reduceIte]
       have hl1 := Real.log_le_sub_one_of_pos (show 0 < (u * v₁) / (v * u₁) by positivity)
       have hl2 := Real.log_le_sub_one_of_pos (show 0 < (u * v₂) / (v * u₂) by positivity)
@@ -975,7 +989,7 @@ lemma klTerm_convex_pair {u₁ u₂ v₁ v₂ α : ℝ}
       rw [hsplit1] at hl1
       rw [hsplit2] at hl2
       have hm1 := mul_le_mul_of_nonneg_left hl1 (mul_nonneg hα0 hu1p.le)
-      have hm2 := mul_le_mul_of_nonneg_left hl2 (mul_nonneg (by linarith) hu2p.le)
+      have hm2 := mul_le_mul_of_nonneg_left hl2 (mul_nonneg h1mαp.le hu2p.le)
       have hc1 : α * u₁ * ((u * v₁) / (v * u₁) - 1) = α * (u * v₁ / v - u₁) := by
         field_simp [hv_pos.ne', hu1p.ne']
       have hc2 : (1 - α) * u₂ * ((u * v₂) / (v * u₂) - 1) = (1 - α) * (u * v₂ / v - u₂) := by
@@ -1183,8 +1197,10 @@ theorem discrete_markov_diffusion_kl_contraction {α : Type*} [Fintype α]
                     by_contra hqn
                     have hpnz : p x ≠ 0 := fun hpx => hqn ((hsupp x).mp hpx)
                     exact mul_ne_zero hpnz hrx (hall x)
-                  simp [(hsupp x).mpr hqnz, klTerm]
-            simp [klTerm, hpz, hsum_nn]
+                  unfold klTerm
+                  simp [(hsupp x).mpr hqnz]
+            simp only [klTerm, hpz, ↓reduceIte]
+            exact hsum_nn
           · have hqpos : 0 < markovStep R q y :=
               lt_of_le_of_ne (Finset.sum_nonneg fun x _ => mul_nonneg (hq x) (hRnn x y)) (Ne.symm hqz)
             have hex : ∃ x : α, 0 < q x * R x y := by
@@ -1375,8 +1391,8 @@ theorem discrete_markov_diffusion_kl_contraction {α : Type*} [Fintype α]
                 (fun z _ => mul_nonneg (hqt z) (hKnn z y))).mp hqz x (Finset.mem_univ x)) with h | h
               · simp [(hst x).mpr h]
               · simp [h]
-          · unfold markovStep; rw [Finset.sum_comm]; simp_rw [← Finset.mul_sum, hKrow, mul_one, hspt]
-          · unfold markovStep; rw [Finset.sum_comm]; simp_rw [← Finset.mul_sum, hKrow, mul_one, hsqt]
+          · unfold markovStep; rw [Finset.sum_comm]; simp_rw [← Finset.mul_sum, hKrow, mul_one]; exact hspt
+          · unfold markovStep; rw [Finset.sum_comm]; simp_rw [← Finset.mul_sum, hKrow, mul_one]; exact hsqt
       rcases hinv with ⟨hpt, hqt, hst, hspt, hsqt⟩
       have hterm : ∀ x, (markovStep K)^[T] p x - (markovStep K)^[T] q x ≤
           klTerm ((markovStep K)^[T] p x) ((markovStep K)^[T] q x) := fun x => by
@@ -1456,23 +1472,23 @@ theorem test_time_scaling_m39_witness :
   have hdiff := discrete_markov_diffusion_kl_contraction K ν (1 / 2)
     (by norm_num) (by norm_num)
     (fun _ => by norm_num)
-    (by simp [Fin.sum_univ_two, ν]; norm_num)
+    (by simp [ν])
     (fun i => by fin_cases i <;> simp [Fin.sum_univ_two, K] <;> norm_num)
     (fun i j => by fin_cases i <;> fin_cases j <;> simp [K, ν] <;> norm_num)
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro N hN
-    have hlow : (1 - 1 / 4 : ℝ) * (((1 / 2 : ℝ) ^ 6)⁻¹) ≤ (N : ℝ) := hm.1 N hN
+    have hlow : (1 - 1 / 4 : ℝ) * (((1 / 2 : ℝ) ^ 6)⁻¹) ≤ (N : ℝ) := hm.1 N (by linarith)
     norm_num at hlow
     have hN48 : 48 ≤ N := by exact_mod_cast hlow
     exact ⟨hN48, by omega⟩
   · exact ⟨by unfold prmSuccess; norm_num, by norm_num⟩
   · exact ⟨by unfold bonSuccess; norm_num, by unfold prmSuccess; norm_num⟩
   · refine ⟨?_, ?_, ?_, ?_⟩
-    · simpa [show (1 / 5 : ℝ) / (1 / 10 + 1 / 5) = 2 / 3 by norm_num] using hc.2.2.1
+    · convert hc.2.2.1 using 2; norm_num
     · simp [cotAcc]
     · have hz := (cot_error_vs_self_correction_phase_transition (1 / 10) (1 / 5) 1
         (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.2.2.2.2.2.2.2.1 10
-      simpa [show (1 - 1 / 10 : ℝ) = 9 / 10 by norm_num] using hz
+      rw [hz]; norm_num
     · have hz := (cot_error_vs_self_correction_phase_transition (1 / 10) (1 / 5) 1
         (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.2.2.2.2.2.2.2.1 10
       rw [hz]
@@ -1482,9 +1498,11 @@ theorem test_time_scaling_m39_witness :
   · refine ⟨by unfold bonHackAcc; norm_num, by unfold bonHackAcc; norm_num, ?_, ?_⟩
     · unfold bonHackAcc; norm_num
     · exact (hgh.2.2.2.2.2.2.2.2.2.2 (by norm_num)).2.2.2.1
-  · intro p q hp hq hsp hsq T
-    simpa [show (1 - 1 / 2 : ℝ) = 1 / 2 by norm_num] using (hdiff.2.1 p q hp hq hsp hsq).1 T
+  · dsimp only
+    intro p q hp hq hsp hsq T
+    convert (hdiff.2.1 p q hp hq hsp hsq).1 T using 2
+    norm_num
   · intro μ v hv
-    simpa [show (1 - 1 / 4 : ℝ) = 3 / 4 by norm_num] using hdiff.2.2.1 (1 / 4) μ v (by norm_num) (by norm_num) hv
+    convert hdiff.2.2.1 (1 / 4) μ v (by norm_num) (by norm_num) hv using 2 <;> norm_num
 
 end TheoryLab.NNSubRiemannian.M39
