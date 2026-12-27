@@ -5773,3 +5773,34 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1718` 条声明（`53366` 常量）及 `D40` 全部 **19/19** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（诚实标注 4 处 docstring/范围细节；**第 193 个 Lean 文件，下一步轮换至 `O41` [`O-8` RL/PPO/IS/RLOO]！**）。
 ---
+
+
+## 2026-12-27 · O41 验真卡片：【Level-2 深化 `O-8` · **第 194 个 Lean 文件！**】离策略重要性采样 `χ²` / ESS 指数崩塌、PPO 截断代理与 TRPO 占用度漂移界、REINFORCE 最优基线与 RLOO 无偏性分离
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**9 条公开定理/引理，0 `sorry`、0 错误、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52125217667` / `commit e53fc1f`，`3323/3323` jobs，`O41` 编译仅 **`6.0s`**，`check_integrity.py` **194** 文件通过，全部 `1727` 条声明（`53397` 常量）核验干净，`#print axioms` 全部 **9/9** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O41OffPolicyISPPOPolicyGradAndRLOO.lean`
+
+### 一句话白话
+**把大模型后训练与强化学习（RLVR / PPO / TRPO / REINFORCE / RLOO）最关键的三道数学边界全部严格钉死：**
+1. **离策略重要性采样的 `χ²` 方差与地平线指数崩塌（`is_variance_chi2_ess_and_horizon_blowup`）**：严格证明重要性加权无偏、比值方差恰好等于 **`χ²(π ‖ μ)`**、Kish 有效样本量 **`ESS(N) = N / (1 + χ²) ≤ N`**（取等当且仅当 `π = μ`）；在长度 `H` 的轨迹乘积策略下满足精确乘法律 **`1 + χ²(π^H ‖ μ^H) = (1 + χ²(π ‖ μ))^H`**，只要 `π ≠ μ`，`ESS` 就以指数速度崩塌归零；同时证出 **`2 TV² ≤ χ²`** 与 **`KL ≤ log(1 + χ²) ≤ χ²`** 散度链。
+2. **PPO 截断代理梯度几何与 TRPO/Schulman 占用度漂移界（`ppo_clipped_surrogate_and_trpo_bound`）**：`ppoClip ε r A` 对所有 `r, A` 始终给出悲观下界 `≤ r A`，并对 `ε > 0` 严格算出三区斜率：区间 `(1 - ε, 1 + ε)` 内斜率为 `A`；**有利超调区**（`A > 0, r > 1 + ε` 或 `A < 0, r < 1 - ε`）变平、斜率 `= 0`（锁死盲目外推）；**不利超调区**保持原斜率 `A`（继续惩罚走错方向）。若比值球满足 `|π'/π - 1| ≤ ε`，则严格保证 **`TV ≤ ε/2`、`χ² ≤ ε²`、`KL ≤ log(1 + ε²) ≤ ε²`**；在任意有限状态 MDP 中，若每步 `TV ≤ δ`，则稳态折现占用度漂移 **`‖d_{π'} - d_π‖₁ ≤ 2 γ δ / (1 - γ)`**，精确恢复 Schulman (2015) 下界 **`J_diff - L_surr ≥ -2 M γ δ / (1 - γ)²`**！
+3. **REINFORCE 最优基线与 RLOO 无偏 vs. 批均值收缩偏差（`reinforce_optimal_baseline_and_rloo`）**：在**任意实内积空间** `E` 上，只要 `𝔼[g] = 0`，任何常数基线都不改期望梯度；且二阶矩绕着 **`b* = 𝔼[R ‖g‖²] / 𝔼[‖g‖²]`** 满足精确勾股恒等式 `Var(b) = Var(b*) + (b - b*)² 𝔼[‖g‖²]`，证明 `b*` 是**唯一全局最小方差基线**。对 `K ≥ 2` 个互不相关样本，**RLOO 留一基线严格无偏（`= G`）**，而包含自身的批均值基线会产生精确 **`(K - 1) / K`** 收缩偏差！
+
+### 成立前提（与被 Lean 抓出的心算纠偏 / 透明边界）
+- **Lean 当场抓出心算漏项**：草稿 Witness 中写 `Var(3) = 0 < Var(1) = 12 < Var(0) = 27`，漏加了基础方差 `9`；Lean 直接报 `⊢ False` 抓获，修正为精确的 **`Var(3) = 9 < Var(1) = 21 < Var(0) = 36`**！
+- **诚实范围边界（评 `MINOR_DIFF`）**：
+  1. `O41` 直接证明 `2 TV² ≤ χ²` 与 `KL ≤ log(1 + χ²) ≤ χ²`，中间环 `2 TV² ≤ KL` 已在 `D40.finite_pinsker` 证毕；
+  2. TRPO 界将归一化稳态占用度 `d_π, d_{π'}` 作为满足 Bellman 流方程的不动点输入（与 `O37` 一致）；
+  3. RLOO 定理在抽象交叉期望表 `cross j i = 𝔼[R_j g_i]`（`cross i i = G`, `j ≠ i ⇒ 0`）上证明，未构造 `MeasureTheory` 乘积积分。
+
+### 极简具体例子（`rl_is_ppo_rloo_o41_witness`）
+- **离策略崩塌**：`μ = (9/10, 1/10), π = (1/2, 1/2)` 时 `χ² = 16/9`、单步 **`ESS = (9/25) N`**；地平线 **`H = 5`** 时 **`1 + χ²_5 = (25/9)^5 > 160`**（有效样本暴跌逾 160 倍！）。
+- **PPO 截断**：`ε = 1/5, r = 2` 时 `A = +1` 被截在 **`6/5`（斜率 `0`）**，而 `A = -1` 保留 **`-2`（斜率 `-1`）**；比值球 `|r - 1| ≤ 1/5` 锁死 `TV ≤ 1/10, χ² ≤ 1/25, KL ≤ 1/25`。
+- **REINFORCE 与 RLOO**：`p = (3/4, 1/4), g = (1, -3), R = (0, 4)` 时最优基线 **`b* = 3`**，二阶矩 **`9 < 21 (b=1) < 36 (b=0)`**；`K = 4` 时 RLOO 无偏得 **`1`**，批均值基线收缩为 **`3/4`**。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O41OffPolicyISPPOPolicyGradAndRLOO.lean` **9 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `is_variance_chi2_ess_and_horizon_blowup`、`ppo_clipped_surrogate_and_trust_region`、`reinforce_optimal_baseline_and_rloo`、`rl_is_ppo_rloo_o41_witness` 等。
+- **Kernel 公理核查**：CI 全库 `1727` 条声明（`53397` 常量）及 `O41` 全部 **9/9** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（抓出 Witness 基础方差漏加 `9`，诚实披露 3 处范围边界；**第 194 个 Lean 文件，下一步轮换至 `M41` [`M-7` Blahut–Arimoto / Kraft / Lloyd–Max]！**）。
+---

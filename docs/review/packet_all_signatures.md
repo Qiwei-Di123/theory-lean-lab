@@ -20,10 +20,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3f7263d`, committed `2026-12-27 14:24:41 +0000`)
-- **Generated**: `2026-12-27 14:29 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e53fc1f`, committed `2026-12-27 14:47:53 +0000`)
+- **Generated**: `2026-12-27 14:52 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 194 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `194` Lean files (`127,481` lines), **`1286`** public `theorem` declarations, **`440`** public `lemma` declarations
+- **Scale**: `194` Lean files (`127,482` lines), **`1286`** public `theorem` declarations, **`440`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=41 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
 
 ---
@@ -11372,7 +11372,7 @@ theorem saddle_diloco_async_o40_witness :
 ```
 
 ### `O41` — O41 (`O-8` | Level-2 Deepening toward `SOLID`: RL, Post-Training & Preference Optimization Geometry): — Off-Policy Importance-Sampling `χ²` / ESS Horizon Blowup, PPO Clipped Surrog
-*File*: `TheoryLab/NNSubRiemannian/O41OffPolicyISPPOPolicyGradAndRLOO.lean` (690 lines | 4 theorems, 5 lemmas, 9 defs)
+*File*: `TheoryLab/NNSubRiemannian/O41OffPolicyISPPOPolicyGradAndRLOO.lean` (691 lines | 4 theorems, 5 lemmas, 9 defs)
 
 ```lean
 theorem is_variance_chi2_ess_and_horizon_blowup :
@@ -11417,7 +11417,7 @@ theorem ppo_clipped_surrogate_and_trust_region :
       (∀ s, IsSimplex (π s) ∧ IsSimplex (π' s)) →
       IsSimplex dπ → IsSimplex dπ' →
       (∀ s', dπ s' = (1 - γ) * μ s' + γ * ∑ s, dπ s * ∑ a, π s a * P s a s') →
-      (∀ s', dπ' s' = (1 - γ) * μ s' + γ * ∑ s, dπ' s * ∑ a, π' s a s') →
+      (∀ s', dπ' s' = (1 - γ) * μ s' + γ * ∑ s, dπ' s * ∑ a, π' s a * P s a s') →
       (∀ s, tvDist (π' s) (π s) ≤ δ) →
       (∀ s a, |Aπ s a| ≤ M) →
       (∑ s, |dπ' s - dπ s| ≤ 2 * γ * δ / (1 - γ)) ∧
@@ -11458,9 +11458,9 @@ theorem rl_is_ppo_rloo_o41_witness :
       let R : Fin 2 → ℝ := ![0, 4];
       ∑ i, p i • g i = 0 ∧
       (∑ i, p i * (R i * ‖g i‖ ^ 2)) / (∑ i, p i * ‖g i‖ ^ 2) = 3 ∧
-      ∑ i, p i * ‖(R i - 3) • g i‖ ^ 2 = 0 ∧
-      ∑ i, p i * ‖(R i - 1) • g i‖ ^ 2 = 12 ∧
-      ∑ i, p i * ‖(R i - 0) • g i‖ ^ 2 = 27) ∧
+      ∑ i, p i * ‖(R i - 3) • g i‖ ^ 2 = 9 ∧
+      ∑ i, p i * ‖(R i - 1) • g i‖ ^ 2 = 21 ∧
+      ∑ i, p i * ‖(R i - 0) • g i‖ ^ 2 = 36) ∧
     (let cross : Fin 4 → Fin 4 → ℝ := fun j i => if j = i then 1 else 0;
       (∑ j, if j = (0 : Fin 4) then cross j 0 else -(((4 : ℝ) - 1)⁻¹) * cross j 0) = 1 ∧
       (∑ j, (if j = (0 : Fin 4) then (1 : ℝ) else 0) * cross j 0) -

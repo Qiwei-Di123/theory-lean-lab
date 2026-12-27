@@ -20,14 +20,113 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3f7263d`, committed `2026-12-27 14:24:41 +0000`)
-- **Generated**: `2026-12-27 14:29 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e53fc1f`, committed `2026-12-27 14:47:53 +0000`)
+- **Generated**: `2026-12-27 14:52 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 194 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `194` Lean files (`127,481` lines), **`1286`** public `theorem` declarations, **`440`** public `lemma` declarations
+- **Scale**: `194` Lean files (`127,482` lines), **`1286`** public `theorem` declarations, **`440`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=41 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O41` — O41 (`O-8` | Level-2 Deepening toward `SOLID`: RL, Post-Training & Preference Optimization Geometry): — Off-Policy Importance-Sampling `χ²` / ESS Horizon Blowup, PPO Clipped Surrog
+*File*: `TheoryLab/NNSubRiemannian/O41OffPolicyISPPOPolicyGradAndRLOO.lean` (691 lines | 4 theorems, 5 lemmas, 9 defs)
+
+**Definitions**: `IsSimplex`, `IsPosSimplex`, `klDiv`, `chi2Div`, `tvDist`, `ess`, `prodDist`, `clipRatio`, `ppoClip`
+
+```lean
+theorem is_variance_chi2_ess_and_horizon_blowup :
+    (∀ {n : ℕ} {π μ : Fin n → ℝ} (f : Fin n → ℝ), IsSimplex π → IsPosSimplex μ →
+      (∑ i, μ i * ((π i / μ i) * f i) = ∑ i, π i * f i) ∧
+      (∑ i, μ i * (π i / μ i - 1) ^ 2 = chi2Div π μ) ∧
+      (0 ≤ chi2Div π μ ∧ (chi2Div π μ = 0 ↔ π = μ)) ∧
+      (∀ N : ℝ, 0 < N → ess N π μ ≤ N ∧ (ess N π μ = N ↔ π = μ))) ∧
+    (∀ {n : ℕ} {π μ : Fin n → ℝ} (hπ : IsSimplex π) (hμ : IsPosSimplex μ) (H : ℕ),
+      (∑ seq : Fin H → Fin n, prodDist μ H seq * (prodDist π H seq / prodDist μ H seq) ^ 2) =
+        (1 + chi2Div π μ) ^ H) ∧
+    (∀ {n : ℕ} {π μ : Fin n → ℝ} (hπ : IsSimplex π) (hμ : IsPosSimplex μ), π ≠ μ →
+      Tendsto (fun H : ℕ => (1 + chi2Div π μ) ^ H) atTop atTop ∧
+      (∀ N : ℝ, Tendsto (fun H : ℕ => N / (1 + chi2Div π μ) ^ H) atTop (nhds 0))) ∧
+    (∀ {n : ℕ} {π μ : Fin n → ℝ}, IsSimplex π → IsPosSimplex μ →
+      2 * (tvDist π μ) ^ 2 ≤ chi2Div π μ ∧
+      klDiv π μ ≤ Real.log (1 + chi2Div π μ) ∧
+      Real.log (1 + chi2Div π μ) ≤ chi2Div π μ)
+
+theorem ppo_clipped_surrogate_and_trust_region :
+    (∀ ε r A : ℝ, ppoClip ε r A ≤ r * A) ∧
+    (∀ ε r A : ℝ, 0 < ε →
+      ((1 - ε < r ∧ r < 1 + ε) →
+        ppoClip ε r A = r * A ∧ HasDerivAt (fun x => ppoClip ε x A) A r) ∧
+      ((0 < A ∧ 1 + ε < r) →
+        ppoClip ε r A = (1 + ε) * A ∧ HasDerivAt (fun x => ppoClip ε x A) 0 r) ∧
+      ((A < 0 ∧ r < 1 - ε) →
+        ppoClip ε r A = (1 - ε) * A ∧ HasDerivAt (fun x => ppoClip ε x A) 0 r) ∧
+      ((0 < A ∧ r < 1 - ε) →
+        ppoClip ε r A = r * A ∧ HasDerivAt (fun x => ppoClip ε x A) A r) ∧
+      ((A < 0 ∧ 1 + ε < r) →
+        ppoClip ε r A = r * A ∧ HasDerivAt (fun x => ppoClip ε x A) A r)) ∧
+    (∀ {n : ℕ} {π' π : Fin n → ℝ} (ε : ℝ),
+      0 ≤ ε → IsSimplex π' → IsPosSimplex π → (∀ i, |π' i / π i - 1| ≤ ε) →
+      tvDist π' π ≤ ε / 2 ∧ chi2Div π' π ≤ ε ^ 2 ∧
+      klDiv π' π ≤ Real.log (1 + ε ^ 2) ∧ Real.log (1 + ε ^ 2) ≤ ε ^ 2) ∧
+    (∀ {S A : ℕ} (P : Fin S → Fin A → Fin S → ℝ) (μ : Fin S → ℝ)
+      (π π' : Fin S → Fin A → ℝ) (dπ dπ' : Fin S → ℝ) (Aπ : Fin S → Fin A → ℝ)
+      (γ δ M : ℝ),
+      0 ≤ γ → γ < 1 → 0 ≤ M →
+      (∀ s a s', 0 ≤ P s a s') → (∀ s a, ∑ s', P s a s' = 1) →
+      (∀ s, IsSimplex (π s) ∧ IsSimplex (π' s)) →
+      IsSimplex dπ → IsSimplex dπ' →
+      (∀ s', dπ s' = (1 - γ) * μ s' + γ * ∑ s, dπ s * ∑ a, π s a * P s a s') →
+      (∀ s', dπ' s' = (1 - γ) * μ s' + γ * ∑ s, dπ' s * ∑ a, π' s a * P s a s') →
+      (∀ s, tvDist (π' s) (π s) ≤ δ) →
+      (∀ s a, |Aπ s a| ≤ M) →
+      (∑ s, |dπ' s - dπ s| ≤ 2 * γ * δ / (1 - γ)) ∧
+      ((∑ s, dπ' s * ∑ a, π' s a * Aπ s a) / (1 - γ) -
+       (∑ s, dπ s * ∑ a, π' s a * Aπ s a) / (1 - γ) ≥ -(2 * M * γ * δ / (1 - γ) ^ 2)))
+
+theorem reinforce_optimal_baseline_and_rloo :
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {n : ℕ}
+      (p : Fin n → ℝ) (g : Fin n → E) (R : Fin n → ℝ),
+      ∑ i, p i • g i = 0 →
+      (∀ b : ℝ, ∑ i, p i • ((R i - b) • g i) = ∑ i, p i • (R i • g i)) ∧
+      (0 < ∑ i, p i * ‖g i‖ ^ 2 →
+        let bStar := (∑ i, p i * (R i * ‖g i‖ ^ 2)) / (∑ i, p i * ‖g i‖ ^ 2)
+        ∀ b : ℝ,
+          ∑ i, p i * ‖(R i - b) • g i‖ ^ 2 =
+            ∑ i, p i * ‖(R i - bStar) • g i‖ ^ 2 + (b - bStar) ^ 2 * ∑ i, p i * ‖g i‖ ^ 2 ∧
+          ∑ i, p i * ‖(R i - bStar) • g i‖ ^ 2 ≤ ∑ i, p i * ‖(R i - b) • g i‖ ^ 2 ∧
+          (∑ i, p i * ‖(R i - b) • g i‖ ^ 2 = ∑ i, p i * ‖(R i - bStar) • g i‖ ^ 2 ↔ b = bStar))) ∧
+    (∀ {K : ℕ} (hK : 2 ≤ K) (i : Fin K) (cross : Fin K → Fin K → ℝ) (G : ℝ),
+      cross i i = G → (∀ j, j ≠ i → cross j i = 0) →
+      let rloo := ∑ j, if j = i then cross j i else -(((K : ℝ) - 1)⁻¹) * cross j i
+      let meanBase := ∑ j, (if j = i then (1 : ℝ) else 0) * cross j i - (K : ℝ)⁻¹ * ∑ j, cross j i
+      rloo = G ∧ meanBase = (((K : ℝ) - 1) / (K : ℝ)) * G ∧ (G ≠ 0 → meanBase ≠ G))
+
+theorem rl_is_ppo_rloo_o41_witness :
+    (let μ : Fin 2 → ℝ := ![9 / 10, 1 / 10];
+      let π : Fin 2 → ℝ := ![1 / 2, 1 / 2];
+      chi2Div π μ = 16 / 9 ∧
+      (∀ N : ℝ, ess N π μ = (9 / 25) * N) ∧
+      (1 + chi2Div π μ) ^ 5 = (25 / 9 : ℝ) ^ 5 ∧ (160 : ℝ) < (1 + chi2Div π μ) ^ 5) ∧
+    (ppoClip (1 / 5) 2 1 = 6 / 5 ∧ HasDerivAt (fun x => ppoClip (1 / 5) x 1) 0 2 ∧
+      ppoClip (1 / 5) 2 (-1) = -2 ∧ HasDerivAt (fun x => ppoClip (1 / 5) x (-1)) (-1) 2 ∧
+      (∀ {n : ℕ} {π' π : Fin n → ℝ}, IsSimplex π' → IsPosSimplex π →
+        (∀ i, |π' i / π i - 1| ≤ 1 / 5) →
+        tvDist π' π ≤ 1 / 10 ∧ chi2Div π' π ≤ 1 / 25 ∧ klDiv π' π ≤ 1 / 25)) ∧
+    (let p : Fin 2 → ℝ := ![3 / 4, 1 / 4];
+      let g : Fin 2 → ℝ := ![1, -3];
+      let R : Fin 2 → ℝ := ![0, 4];
+      ∑ i, p i • g i = 0 ∧
+      (∑ i, p i * (R i * ‖g i‖ ^ 2)) / (∑ i, p i * ‖g i‖ ^ 2) = 3 ∧
+      ∑ i, p i * ‖(R i - 3) • g i‖ ^ 2 = 9 ∧
+      ∑ i, p i * ‖(R i - 1) • g i‖ ^ 2 = 21 ∧
+      ∑ i, p i * ‖(R i - 0) • g i‖ ^ 2 = 36) ∧
+    (let cross : Fin 4 → Fin 4 → ℝ := fun j i => if j = i then 1 else 0;
+      (∑ j, if j = (0 : Fin 4) then cross j 0 else -(((4 : ℝ) - 1)⁻¹) * cross j 0) = 1 ∧
+      (∑ j, (if j = (0 : Fin 4) then (1 : ℝ) else 0) * cross j 0) -
+        (4 : ℝ)⁻¹ * ∑ j, cross j 0 = 3 / 4)
+
+```
 
 ### `D40` — D40 (`D-9` | Level-2 Deepening toward `SOLID`: Multi-Agent & Game-Theoretic Training Dynamics): — Exact Potential Games, Hedge/MWU Hoeffding Regret & Zero-Sum Minimax Convergence, 
 *File*: `TheoryLab/NNSubRiemannian/D40PotentialHedgeReplicatorAndOMWU.lean` (1822 lines | 6 theorems, 13 lemmas, 23 defs)
@@ -621,128 +720,5 @@ theorem saddle_diloco_async_o40_witness :
     (1 / 2 < goldenCrit ∧ goldenCrit < 1 ∧ (1 : ℝ) < 2 ∧
      ∀ r : ℝ, r ^ 3 - r ^ 2 + goldenCrit =
        (r + goldenCrit) * (r ^ 2 - (1 + goldenCrit) * r + 1))
-
-```
-
-### `A39` — A39 (`A-9` | Level-2 Frontier: Test-Time Compute, Looped / Universal Transformers & Adaptive Depth): — DEQ Fixed-Point Implicit Differentiation & `O(1)`-Memory Neumann Backward, — 
-*File*: `TheoryLab/NNSubRiemannian/A39LoopedDEQAndCoTScratchpad.lean` (1107 lines | 5 theorems, 1 lemmas, 15 defs)
-
-**Definitions**: `neumannSum`, `vecNormSq`, `IsOrthMat`, `chebLoop`, `chebPoly`, `relu`, `reluXor`, `bitSign`, `paritySign`, `scratchpadFold`, `scratchpadParity`, `bfStep`, `bfDist`, `walkCost`, `actAvgCompute`
-
-```lean
-theorem deq_banach_fixed_point_and_implicit_grad
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    (L : ℝ) (hL0 : 0 ≤ L) (hL1 : L < 1) :
-    (∀ f : E → E, (∀ x y, ‖f x - f y‖ ≤ L * ‖x - y‖) →
-      ∃ zStar : E,
-        f zStar = zStar ∧
-        (∀ z : E, f z = z → z = zStar) ∧
-        (∀ z₀ : E, ∀ t : ℕ, ‖f^[t] z₀ - zStar‖ ≤ L ^ t * ‖z₀ - zStar‖) ∧
-        (∀ z₀ : E, Tendsto (fun t : ℕ => f^[t] z₀) atTop (nhds zStar)) ∧
-        (∀ z : E, ‖z - zStar‖ ≤ ‖f z - z‖ / (1 - L))) ∧
-    (∀ z₀ : ℝ, |(L * z₀ - z₀)| / (1 - L) = |z₀ - 0|) ∧
-    (∀ J : E →L[ℝ] E, ‖J‖ ≤ L →
-      (∀ K : ℕ, ∀ v : E, (1 - J) (neumannSum J K v) = v - (J ^ K) v) ∧
-      (∀ K : ℕ, ∀ v : E, neumannSum J K ((1 - J) v) = v - (J ^ K) v) ∧
-      (∀ v w : E, (1 - J) w = v →
-        ‖w‖ ≤ ‖v‖ / (1 - L) ∧
-        (∀ K : ℕ, ‖neumannSum J K v - w‖ ≤ L ^ K / (1 - L) * ‖v‖) ∧
-        Tendsto (fun K : ℕ => neumannSum J K v) atTop (nhds w))) ∧
-    (∀ (F : E × ℝ → E) (zStar : ℝ → E) (θ₀ : ℝ) (F' : E × ℝ →L[ℝ] E) (dz : E),
-      HasFDerivAt F F' (zStar θ₀, θ₀) →
-      HasDerivAt zStar dz θ₀ →
-      (∀ θ : ℝ, zStar θ = F (zStar θ, θ)) →
-      let J := F'.comp (ContinuousLinearMap.inl ℝ E ℝ)
-      let b := F' (0, 1)
-      (1 - J) dz = b) ∧
-    (∀ (pair : E → E → ℝ) (J Jadj : E →L[ℝ] E) (g dz b lamStar : E),
-      (∀ x y, pair (Jadj x) y = pair x (J y)) →
-      (∀ x y z, pair (x - y) z = pair x z - pair y z) →
-      (∀ x y z, pair x (y - z) = pair x y - pair x z) →
-      (1 - J) dz = b →
-      lamStar = Jadj lamStar + g →
-      pair g dz = pair lamStar b)
-
-theorem looped_transformer_linear_solver_and_chebyshev_depth
-    {n : ℕ} (U : Matrix (Fin n) (Fin n) ℝ) (hU : IsOrthMat U)
-    (lam : Fin n → ℝ) (b h₀ : Fin n → ℝ) (lamMin lamMax η : ℝ)
-    (hmin_pos : 0 < lamMin) (hmin_le_max : lamMin ≤ lamMax)
-    (hlam_lo : ∀ i, lamMin ≤ lam i) (hlam_hi : ∀ i, lam i ≤ lamMax)
-    (hη0 : 0 < η) (hη_hi : η < 2 / lamMax) :
-    let A := U * Matrix.diagonal lam * U.transpose
-    let hStar := (U * Matrix.diagonal (fun i => (lam i)⁻¹) * U.transpose).mulVec b
-    let step : (Fin n → ℝ) → (Fin n → ℝ) := fun h => h - η • (A.mulVec h - b)
-    let ρ := max |1 - η * lamMin| |1 - η * lamMax|
-    A.mulVec hStar = b ∧
-    step hStar = hStar ∧
-    0 ≤ ρ ∧ ρ < 1 ∧
-    (∀ t : ℕ, vecNormSq (step^[t] h₀ - hStar) ≤ ρ ^ (2 * t) * vecNormSq (h₀ - hStar)) ∧
-    Tendsto (fun t : ℕ => vecNormSq (step^[t] h₀ - hStar)) atTop (nhds 0) ∧
-    (let ηOpt := 2 / (lamMin + lamMax)
-     let κ := lamMax / lamMin
-     lamMin ≤ lamMax →
-       0 < ηOpt ∧ ηOpt < 2 / lamMax ∧
-       max |1 - ηOpt * lamMin| |1 - ηOpt * lamMax| = (κ - 1) / (κ + 1) ∧
-       (lamMin = lamMax → max |1 - ηOpt * lamMin| |1 - ηOpt * lamMax| = 0)) ∧
-    (∀ t : ℕ, ∀ θ : ℝ, chebLoop t (Real.cos θ) = Real.cos ((2 ^ t : ℝ) * θ)) ∧
-    (∀ t : ℕ, (chebPoly t).natDegree = 2 ^ t ∧ ∀ x : ℝ, (chebPoly t).eval x = chebLoop t x)
-
-theorem cot_scratchpad_parity_and_bellman_ford :
-    (∀ (d : ℕ) (x : Fin d → Bool), scratchpadParity x = paritySign x) ∧
-    (∀ (d : ℕ), 2 ≤ d → ∀ (w₀ : ℝ) (w : Fin d → ℝ),
-      (2 : ℝ)⁻¹ ^ d * ∑ x : Fin d → Bool,
-        (w₀ + ∑ i : Fin d, w i * bitSign (x i) - paritySign x) ^ 2 =
-      w₀ ^ 2 + ∑ i : Fin d, w i ^ 2 + 1) ∧
-    (∀ (n : ℕ) (w : Fin n → Fin n → WithTop ℝ) (src : Fin n),
-      (∀ u v, 0 ≤ w u v) → (∀ u, w u u = 0) →
-      (∀ t v, bfDist w src (t + 1) v ≤ bfDist w src t v) ∧
-      (∀ (t : ℕ) (v : Fin n), t ≥ 1 →
-        (∀ p : List (Fin n), p.length ≤ t - 1 → bfDist w src t v ≤ walkCost w src v p)) ∧
-      (∀ (hn : 1 ≤ n) (t : ℕ) (v : Fin n), n - 1 ≤ t →
-        bfDist w src t v = bfDist w src (n - 1) v)) ∧
-    (∀ (n : ℕ) (hn : 2 ≤ n),
-      let w : Fin n → Fin n → WithTop ℝ := fun u v =>
-        if u = v then 0 else if u.val + 1 = v.val then (1 : WithTop ℝ) else ⊤
-      (∀ t : ℕ, t < n - 1 → bfDist w ⟨0, by omega⟩ t ⟨n - 1, by omega⟩ = ⊤) ∧
-      bfDist w ⟨0, by omega⟩ (n - 1) ⟨n - 1, by omega⟩ = ((n - 1 : ℕ) : WithTop ℝ))
-
-theorem adaptive_depth_halting_compute_tradeoff
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    (q tE tH L ε : ℝ)
-    (hq0 : 0 < q) (hq1 : q < 1) (htE0 : 0 < tE) (htEH : tE < tH)
-    (hL0 : 0 ≤ L) (hL1 : L < 1) :
-    tH - actAvgCompute q tE tH = (tH - tE) * (1 - q) ∧
-    actAvgCompute q tE tH < tH ∧
-    1 - actAvgCompute q tE tH / tH = (1 - q) * (1 - tE / tH) ∧
-    0 < 1 - actAvgCompute q tE tH / tH ∧
-    1 - actAvgCompute q tE tH / tH < 1 ∧
-    (∀ (f : E → E) (zStar z₀ : E) (t : ℕ),
-      (∀ x y, ‖f x - f y‖ ≤ L * ‖x - y‖) →
-      f zStar = zStar →
-      ‖f^[t + 1] z₀ - f^[t] z₀‖ ≤ (1 - L) * ε →
-      ‖f^[t] z₀ - zStar‖ ≤ ε)
-
-theorem looped_deq_cot_a39_witness :
-    (|(1 / 2 : ℝ) * 4 - 4| / (1 - 1 / 2) = |(4 : ℝ) - 0|) ∧
-    (let J : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then (if i = 0 then 1 / 2 else -1 / 3) else 0
-     let g : Fin 2 → ℝ := ![1, 1]
-     let b : Fin 2 → ℝ := ![1, 2]
-     let dz : Fin 2 → ℝ := ![2, 3 / 2]
-     let lam : Fin 2 → ℝ := ![2, 3 / 4]
-     (∀ i, dz i - ∑ j, J i j * dz j = b i) ∧
-     (∀ i, lam i = (∑ j, J j i * lam j) + g i) ∧
-     (∑ i, g i * dz i = 7 / 2 ∧ ∑ i, lam i * b i = 7 / 2)) ∧
-    (max |(1 : ℝ) - (1 / 2) * 1| |(1 : ℝ) - (1 / 2) * 3| = 1 / 2) ∧
-    ((chebPoly 3).natDegree = 8 ∧ ∀ θ : ℝ, chebLoop 3 (Real.cos θ) = Real.cos (8 * θ)) ∧
-    ((∀ x : Fin 8 → Bool, scratchpadParity x = paritySign x) ∧
-     (∀ (w₀ : ℝ) (w : Fin 8 → ℝ),
-       1 ≤ (2 : ℝ)⁻¹ ^ 8 * ∑ x : Fin 8 → Bool,
-         (w₀ + ∑ i : Fin 8, w i * bitSign (x i) - paritySign x) ^ 2)) ∧
-    (let w : Fin 4 → Fin 4 → WithTop ℝ := fun u v =>
-       if u = v then 0 else if u.val + 1 = v.val then (1 : WithTop ℝ) else ⊤
-     bfDist w 0 2 3 = ⊤ ∧ bfDist w 0 3 3 = (3 : WithTop ℝ)) ∧
-    (actAvgCompute (1 / 5) 2 10 = 18 / 5 ∧
-      10 - actAvgCompute (1 / 5) 2 10 = 32 / 5 ∧
-      1 - actAvgCompute (1 / 5) 2 10 / 10 = 16 / 25)
 
 ```
