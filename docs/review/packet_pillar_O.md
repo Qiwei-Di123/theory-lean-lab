@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8447b73`, committed `2026-12-27 10:40:50 +0000`)
-- **Generated**: `2026-12-27 10:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 188 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `188` Lean files (`119,311` lines), **`1250`** public `theorem` declarations, **`415`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=39 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `fe99ec0`, committed `2026-12-27 11:30:06 +0000`)
+- **Generated**: `2026-12-27 11:34 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 189 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `189` Lean files (`120,736` lines), **`1256`** public `theorem` declarations, **`415`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=2
 
 ---
-## All 39 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 40 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -3352,5 +3352,114 @@ theorem anisotropic_sgd_diffusion_o39_witness :
      (∀ θ : Fin 2 → ℝ, fpResidual H2 SigmaM2 P2 1 θ = 0) ∧
      fpSkewCurrent H2 SigmaM2 Cou2 1 = ![![0, 1 / 6], ![-1 / 6, 0]] ∧
      fpSkewCurrent H2 SigmaM2 Cou2 1 ≠ 0)
+
+```
+
+### `O40` — O40 (`O-9` | Level-2 Frontier: Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization): — Strict-Saddle Perturbed-GD Escape, Local-SGD / DiLoCo Client-Drift Tradeoff, — 
+*File*: `TheoryLab/NNSubRiemannian/O40SaddleEscapeDiLoCoAndAsyncSGD.lean` (1425 lines | 6 theorems, 0 lemmas, 14 defs)
+
+```lean
+theorem strict_saddle_trap_and_pgd_escape {n : ℕ} (lam : Fin (n + 1) → ℝ)
+    (U : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (hU : U.transpose * U = 1)
+    (γ L η r R : ℝ) (hγ : 0 < γ) (hL : 0 < L) (hη : 0 < η) (hηL : η * L < 2)
+    (hlam0 : lam 0 = -γ) (hlam_pos : ∀ i : Fin (n + 1), i ≠ 0 → 0 ≤ lam i ∧ lam i ≤ L)
+    (hr : 0 < r) (hrR : r ≤ R) :
+    (∀ x₀ : Fin (n + 1) → ℝ, (U.transpose.mulVec x₀) 0 = 0 →
+      ∀ t : ℕ,
+        (U.transpose.mulVec ((orthSaddleStep η lam U)^[t] x₀)) 0 = 0 ∧
+        0 ≤ orthSaddleLoss lam U ((orthSaddleStep η lam U)^[t] x₀)) ∧
+    (let T : ℕ := Nat.ceil (Real.log (R / r) / Real.log (1 + η * γ))
+     (T : ℝ) < Real.log (R / r) / Real.log (1 + η * γ) + 1 ∧
+     (η * γ ≤ 1 → (T : ℝ) ≤ (2 / (η * γ)) * Real.log (R / r) + 1) ∧
+     (1 ≤ T → (1 + η * γ) ^ (T - 1) < R / r) ∧
+     ∀ x₀ : Fin (n + 1) → ℝ, r ≤ |(U.transpose.mulVec x₀) 0| →
+       R ≤ |(U.transpose.mulVec ((orthSaddleStep η lam U)^[T] x₀)) 0| ∧
+       orthSaddleLoss lam U ((orthSaddleStep η lam U)^[T] x₀) ≤
+         orthSaddleLoss lam U x₀ - (γ / 2) * (R ^ 2 - r ^ 2))
+
+theorem diloco_local_sgd_drift_tradeoff {M : ℕ} (hM : 0 < M)
+    (lam η : ℝ) (hlam : 0 < lam) (hη : 0 < η) (hηlam : η * lam < 1)
+    (xStar : Fin M → E) (x₀ : E) :
+    let q : ℝ := 1 - η * lam
+    let xBar : E := workerMean xStar
+    let ζ2 : ℝ := workerDisp xStar
+    let w : ℕ → Fin M → E := fun h m => (localQuadStep η lam (xStar m))^[h] x₀
+    let wBar : ℕ → E := fun h => workerMean (w h)
+    let D : ℕ → ℝ := fun h => workerDisp (w h)
+    (∀ h m, w h m = q ^ h • x₀ + (1 - q ^ h) • xStar m) ∧
+    (∀ h, wBar h = q ^ h • x₀ + (1 - q ^ h) • xBar) ∧
+    (∀ h, D h = (1 - q ^ h) ^ 2 * ζ2) ∧
+    (0 < ζ2 → ∀ h₁ h₂ : ℕ, h₁ < h₂ → D h₁ < D h₂) ∧
+    Tendsto D atTop (nhds ζ2) ∧
+    (∀ H : ℕ, (1 / (M : ℝ)) * ∑ m : Fin M, globalQuadLoss lam xStar (w H m) =
+      globalQuadLoss lam xStar (wBar H) + (lam / 2) * D H) ∧
+    (∀ H : ℕ, 1 ≤ H →
+      let sH : ℝ := 1 - q ^ H
+      let outerStep : ℝ → E → E := fun α x =>
+        x + α • (workerMean (fun m => (localQuadStep η lam (xStar m))^[H] x) - x)
+      (∀ α x, outerStep α x - xBar = (1 - α * sH) • (x - xBar)) ∧
+      (∀ α : ℝ, ∀ R : ℕ,
+        ‖(outerStep α)^[R] x₀ - xBar‖ = |1 - α * sH| ^ R * ‖x₀ - xBar‖) ∧
+      (∀ α : ℝ, |1 - α * sH| < 1 ↔ 0 < α ∧ α < 2 / sH) ∧
+      (outerStep (1 / sH) x₀ = xBar))
+
+theorem async_sgd_tau0_and_tau1_iff (s : ℝ) :
+    ((∀ x₀ : ℝ, Tendsto (fun t : ℕ => (1 - s) ^ t * x₀) atTop (nhds 0)) ↔ 0 < s ∧ s < 2) ∧
+    (s = 2 → ∀ t : ℕ, (1 - s) ^ t = (-1 : ℝ) ^ t) ∧
+    (2 < s → ∀ x₀ : ℝ, x₀ ≠ 0 → Tendsto (fun t : ℕ => |(1 - s) ^ t * x₀|) atTop atTop) ∧
+    (∀ x₀ x₁ : ℝ, ∀ t : ℕ,
+      stale1Quad s (stale1Rec s x₀ x₁ (t + 1)) (stale1Rec s x₀ x₁ t) =
+        s ^ t * stale1Quad s x₁ x₀) ∧
+    ((∀ x₀ x₁ : ℝ, Tendsto (stale1Rec s x₀ x₁) atTop (nhds 0)) ↔ 0 < s ∧ s < 1) ∧
+    (s = 1 → ∀ x₀ x₁ : ℝ, ∀ t : ℕ,
+      stale1Rec s x₀ x₁ (t + 3) = -stale1Rec s x₀ x₁ t ∧
+      stale1Rec s x₀ x₁ (t + 6) = stale1Rec s x₀ x₁ t) ∧
+    (1 < s → ∀ x₀ x₁ : ℝ, (x₀ ≠ 0 ∨ x₁ ≠ 0) →
+      ∃ c : ℝ, 0 < c ∧ ∀ t : ℕ,
+        c * s ^ t ≤ (stale1Rec s x₀ x₁ t) ^ 2 + (stale1Rec s x₀ x₁ (t + 1)) ^ 2)
+
+theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
+    (∀ r : ℝ, r ^ 3 - r ^ 2 + goldenCrit =
+      (r + goldenCrit) * (r ^ 2 - (1 + goldenCrit) * r + 1)) ∧
+    ((∀ x₀ x₁ x₂ : ℝ, Tendsto (stale2Rec s x₀ x₁ x₂) atTop (nhds 0)) ↔
+      0 < s ∧ s < goldenCrit) ∧
+    (let x : ℕ → ℝ := fun t => Real.cos ((t : ℝ) * Real.pi / 5)
+     (∀ t : ℕ, x (t + 3) = x (t + 2) - goldenCrit * x t) ∧
+     (∀ t : ℕ, x (t + 5) = -x t ∧ x (t + 10) = x t) ∧
+     (∀ k : ℕ, 1 ≤ k → k < 10 → x k ≠ x 0)) ∧
+    (goldenCrit < s → ∃ x₀ x₁ x₂ : ℝ, ¬ Tendsto (stale2Rec s x₀ x₁ x₂) atTop (nhds 0)) ∧
+    (goldenCrit < 1 ∧ (1 : ℝ) < 2)
+
+theorem quartic_strict_saddle_nonconvex_bonus (γ L η : ℝ)
+    (hγ : 0 < γ) (hL : 0 < L) (hη : 0 < η) (hηL : η * L < 2) (hηγ : η * γ ≤ 1 / 3) :
+    (∀ x y : ℝ, -γ ^ 2 / 4 ≤ quarticSaddleLoss γ L x y) ∧
+    quarticSaddleLoss γ L (Real.sqrt γ) 0 = -γ ^ 2 / 4 ∧
+    quarticSaddleLoss γ L (-Real.sqrt γ) 0 = -γ ^ 2 / 4 ∧
+    (∀ y₀ : ℝ, ∀ t : ℕ,
+      ((quarticSaddleStep η γ L)^[t] (0, y₀)).1 = 0 ∧
+      0 ≤ quarticSaddleLoss γ L ((quarticSaddleStep η γ L)^[t] (0, y₀)).1
+        ((quarticSaddleStep η γ L)^[t] (0, y₀)).2) ∧
+    (∀ x₀ y₀ : ℝ, 0 < |x₀| → |x₀| < Real.sqrt γ →
+      let p₁ := quarticSaddleStep η γ L (x₀, y₀)
+      |x₀| < |p₁.1| ∧ p₁.1 ^ 2 < 2 * γ ∧
+      (y₀ = 0 → quarticSaddleLoss γ L p₁.1 p₁.2 < 0))
+
+theorem saddle_diloco_async_o40_witness :
+    (let lam : Fin 2 → ℝ := ![-1, 2]
+     let x₀ : Fin 2 → ℝ := ![1 / 10, 1]
+     orthSaddleLoss lam 1 ((orthSaddleStep (1 / 2) lam 1)^[6] x₀) ≤
+       orthSaddleLoss lam 1 x₀ - 99 / 200 ∧
+     1 ≤ |(1 + (1 / 2 : ℝ) * 1) ^ 6 * (1 / 10 : ℝ)|) ∧
+    (let xStar : Fin 2 → ℝ := ![2, -2]
+     workerDisp (fun m => (localQuadStep (1 / 2) 1 (xStar m))^[1] (0 : ℝ)) = 1 ∧
+     workerDisp (fun m => (localQuadStep (1 / 2) 1 (xStar m))^[2] (0 : ℝ)) = 9 / 4 ∧
+     workerDisp (fun m => (localQuadStep (1 / 2) 1 (xStar m))^[3] (0 : ℝ)) = 49 / 16 ∧
+     (1 / (1 - (1 - (1 / 2 : ℝ) * 1) ^ 2) : ℝ) = 4 / 3) ∧
+    (stale1Rec 1 1 0 0 = 1 ∧ stale1Rec 1 1 0 1 = 0 ∧ stale1Rec 1 1 0 2 = -1 ∧
+     stale1Rec 1 1 0 3 = -1 ∧ stale1Rec 1 1 0 4 = 0 ∧ stale1Rec 1 1 0 5 = 1 ∧
+     stale1Rec 1 1 0 6 = 1) ∧
+    (1 / 2 < goldenCrit ∧ goldenCrit < 1 ∧ (1 : ℝ) < 2 ∧
+     ∀ r : ℝ, r ^ 3 - r ^ 2 + goldenCrit =
+       (r + goldenCrit) * (r ^ 2 - (1 + goldenCrit) * r + 1))
 
 ```

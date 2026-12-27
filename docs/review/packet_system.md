@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8447b73`, committed `2026-12-27 10:40:50 +0000`)
-- **Generated**: `2026-12-27 10:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 188 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `188` Lean files (`119,311` lines), **`1250`** public `theorem` declarations, **`415`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=39 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `fe99ec0`, committed `2026-12-27 11:30:06 +0000`)
+- **Generated**: `2026-12-27 11:34 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 189 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `189` Lean files (`120,736` lines), **`1256`** public `theorem` declarations, **`415`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -149,7 +149,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`O-6`** | `O` | SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics | 🟡 PROTOTYPE | `O39` — exact arbitrary-`n` non-commuting discrete-SGD Lyapunov solution `η Σ̃_{ij}/(λ_i+λ_j-η λ_i λ_j)`, uniqueness, PSD/SPD preservation, geometric convergence, basis-free spectral wrapper, `HasDerivAt` stationary Fokker-Planck PDE `iff`, skew Ao/Onsager probability current & detailed-balance `iff` (`H Σ = Σ H`), isotropic vs Fisher (`Σ = c H`) vs finite-step non-Gibbs equipartition breaking (`(2-η λ_i)/(2-η λ_j)`), and linear scaling rule `η(B)=κ B` breakdown (`B_crit = 2/(κ λ_max)`). Gap: Itô stochastic calculus, non-convex Kramers barrier escape, heavy-tailed/non-Gaussian invariant measures. |
 | **`O-7`** | `O` | Second-Order, Natural Gradient, K-FAC & Spectral Preconditioning | 🟡 PROTOTYPE | `O38` — exact Fisher-Rao pullback SPD & inverse `J⁻¹ Gθ⁻¹ J⁻ᵀ`, contravariant natural-gradient transform & pushforward reparametrization invariance, exact 1-step `G`-quadratic solve, Gauss-Newton vs. full-Hessian decomposition & PSD gap (`r = 0` exactness, non-convex saddle witness), & exact K-FAC Kronecker inverse `(A ⊗ₖ B)⁻¹ = A⁻¹ ⊗ₖ B⁻¹`. Gap: empirical `E[aaᵀ ⊗ ggᵀ] - E[aaᵀ] ⊗ E[ggᵀ]` Kronecker error, full `C²` `fderiv` pullback chain rule, finite-step curvature drift, & Shampoo/SOAP spectral alignment. |
 | **`O-8`** | `O` | RL, Post-Training & Preference Optimization Geometry | 🟡 PROTOTYPE | `O37` — exact finite-horizon & discounted Performance-Difference Lemma, exact symmetric-KL mirror policy ascent (`KL+KL = η ΔJ`), Donsker-Varadhan optimality, & exact Goodhart reward-hacking covariance/collapse dichotomy (`β = 40` vs `1/2` vs `0⁺`). Gap: off-policy importance-sampling variance blowup, multi-step PPO clipping trust-region bounds, & continuous-action policy gradient. |
-| **`O-9`** | `O` | Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization | ⬜ OPEN | Strict-saddle escape via isotropic perturbation, Local-SGD / DiLoCo communication-drift tradeoffs, asynchronous staleness stability boundaries. |
+| **`O-9`** | `O` | Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization | 🟡 PROTOTYPE | `O40` — orthogonal-eigenbasis strict-saddle trap vs PGD minimal-time exponential escape `T = ⌈log(R/r)/log(1+ηγ)⌉₊` & unconditional loss drop, inner-product-space DiLoCo/Local-SGD exact client-drift `D_H = (1-(1-ηλ)^H)² ζ²` + Pythagorean global-loss penalty + 1-sync `α*`, complete Async-SGD staleness `iff` stability shrinkage (`2 → 1 → (√5-1)/2`, exact period-6 & minimal period-10 boundary cycles, exponential blowup), and non-convex quartic double-well saddle bonus. Gap: general Hessian-Lipschitz non-convex saddle escape with isotropic noise, heterogeneous non-scalar Hessian Local-SGD bias, and stochastic gradient noise with random delays. |
 | **`D-6`** | `D` | True Multi-Step Nonlinear Feature Learning & Circuit Formation | 🟡 PROTOTYPE | `D38` — arbitrary-width 2-layer quadratic XOR exact population loss, per-neuron Noether conservation `2 a_j² - (u_j² + v_j²) = const`, `D₄`-symmetric manifold invariance, cubic-logistic ODE `ṙ = 2 r²(1 - 4 r³)` sharp polynomial `Θ(1/r₀)` escape vs linear `Θ(log(1/r₀))` & post-threshold `e^{-3/2 t}` convergence, general `d`-dim `k`-sparse parity orthonormality / low-degree `L² ≥ 1` blindness (`C(d, k)` tasks), 4-neuron ReLU XOR circuit, and all-`p ≥ 3` real Fourier-inversion + 3-phase-shift width-`3(p - 1) < p²` modular-addition circuit. Gap: Picard-Lindelöf ODE existence, coupled multi-neuron ReLU training trajectories, and full gradient-flow Grokking selection dynamics on `ℤ_p`. |
 | **`D-7`** | `D` | Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts | ⬜ OPEN | Simplicity bias & spurious-feature shortcut dynamics, covariate/label shift invariance, group-DRO worst-group error, proper scoring & calibration geometry. |
 | **`D-8`** | `D` | Self-Supervised, Contrastive & Predictive Representation Dynamics | 🟡 PROTOTYPE | `D36` — exact InfoNCE alignment-uniformity split, regular Simplex ETF global minimizer & `finrank < K - 1` collapse impossibility + existence in `ℝ^K`, symmetric no-stopgrad exponential collapse, BYOL universal Noether law `‖W‖_F² + 2 tr P = const`, & eigenmode anti-collapse invariant. Gap: full nonlinear masked-prediction/JEPA dynamics & stochastic augmentation trajectories. |
@@ -240,7 +240,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A38`** (6 thms): A38 (`A-8` | Level-2 Frontier: Equivariant, Geometric, Graph & Multimodal Architectures): — DeepSets `S_n` Equ…
 - **`A39`** (5 thms): A39 (`A-9` | Level-2 Frontier: Test-Time Compute, Looped / Universal Transformers & Adaptive Depth): — DEQ Fix…
 
-### Pillar 3 (`O`) — Optimizers & Large-Step Stability (39 modules)
+### Pillar 3 (`O`) — Optimizers & Large-Step Stability (40 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -280,6 +280,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O37`** (5 thms): O37 (`O-8` | Level-2 Frontier: RL Policy-Gradient, Trust-Region Monotonic Improvement & Reward Hacking): — Exa…
 - **`O38`** (4 thms): O38 (`O-7` | Level-2 Frontier): Fisher-Rao Natural Gradient Invariance, Gauss-Newton vs. Hessian PSD Gap & K-F…
 - **`O39`** (7 thms): O39 (`O-6` | Level-2 Frontier: SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics): — Anisotropi…
+- **`O40`** (6 thms): O40 (`O-9` | Level-2 Frontier: Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization): — Strict-Sa…
 
 ### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (38 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -365,6 +366,115 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `O40` — O40 (`O-9` | Level-2 Frontier: Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization): — Strict-Saddle Perturbed-GD Escape, Local-SGD / DiLoCo Client-Drift Tradeoff, — 
+*File*: `TheoryLab/NNSubRiemannian/O40SaddleEscapeDiLoCoAndAsyncSGD.lean` (1425 lines | 6 theorems, 0 lemmas, 14 defs)
+
+```lean
+theorem strict_saddle_trap_and_pgd_escape {n : ℕ} (lam : Fin (n + 1) → ℝ)
+    (U : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (hU : U.transpose * U = 1)
+    (γ L η r R : ℝ) (hγ : 0 < γ) (hL : 0 < L) (hη : 0 < η) (hηL : η * L < 2)
+    (hlam0 : lam 0 = -γ) (hlam_pos : ∀ i : Fin (n + 1), i ≠ 0 → 0 ≤ lam i ∧ lam i ≤ L)
+    (hr : 0 < r) (hrR : r ≤ R) :
+    (∀ x₀ : Fin (n + 1) → ℝ, (U.transpose.mulVec x₀) 0 = 0 →
+      ∀ t : ℕ,
+        (U.transpose.mulVec ((orthSaddleStep η lam U)^[t] x₀)) 0 = 0 ∧
+        0 ≤ orthSaddleLoss lam U ((orthSaddleStep η lam U)^[t] x₀)) ∧
+    (let T : ℕ := Nat.ceil (Real.log (R / r) / Real.log (1 + η * γ))
+     (T : ℝ) < Real.log (R / r) / Real.log (1 + η * γ) + 1 ∧
+     (η * γ ≤ 1 → (T : ℝ) ≤ (2 / (η * γ)) * Real.log (R / r) + 1) ∧
+     (1 ≤ T → (1 + η * γ) ^ (T - 1) < R / r) ∧
+     ∀ x₀ : Fin (n + 1) → ℝ, r ≤ |(U.transpose.mulVec x₀) 0| →
+       R ≤ |(U.transpose.mulVec ((orthSaddleStep η lam U)^[T] x₀)) 0| ∧
+       orthSaddleLoss lam U ((orthSaddleStep η lam U)^[T] x₀) ≤
+         orthSaddleLoss lam U x₀ - (γ / 2) * (R ^ 2 - r ^ 2))
+
+theorem diloco_local_sgd_drift_tradeoff {M : ℕ} (hM : 0 < M)
+    (lam η : ℝ) (hlam : 0 < lam) (hη : 0 < η) (hηlam : η * lam < 1)
+    (xStar : Fin M → E) (x₀ : E) :
+    let q : ℝ := 1 - η * lam
+    let xBar : E := workerMean xStar
+    let ζ2 : ℝ := workerDisp xStar
+    let w : ℕ → Fin M → E := fun h m => (localQuadStep η lam (xStar m))^[h] x₀
+    let wBar : ℕ → E := fun h => workerMean (w h)
+    let D : ℕ → ℝ := fun h => workerDisp (w h)
+    (∀ h m, w h m = q ^ h • x₀ + (1 - q ^ h) • xStar m) ∧
+    (∀ h, wBar h = q ^ h • x₀ + (1 - q ^ h) • xBar) ∧
+    (∀ h, D h = (1 - q ^ h) ^ 2 * ζ2) ∧
+    (0 < ζ2 → ∀ h₁ h₂ : ℕ, h₁ < h₂ → D h₁ < D h₂) ∧
+    Tendsto D atTop (nhds ζ2) ∧
+    (∀ H : ℕ, (1 / (M : ℝ)) * ∑ m : Fin M, globalQuadLoss lam xStar (w H m) =
+      globalQuadLoss lam xStar (wBar H) + (lam / 2) * D H) ∧
+    (∀ H : ℕ, 1 ≤ H →
+      let sH : ℝ := 1 - q ^ H
+      let outerStep : ℝ → E → E := fun α x =>
+        x + α • (workerMean (fun m => (localQuadStep η lam (xStar m))^[H] x) - x)
+      (∀ α x, outerStep α x - xBar = (1 - α * sH) • (x - xBar)) ∧
+      (∀ α : ℝ, ∀ R : ℕ,
+        ‖(outerStep α)^[R] x₀ - xBar‖ = |1 - α * sH| ^ R * ‖x₀ - xBar‖) ∧
+      (∀ α : ℝ, |1 - α * sH| < 1 ↔ 0 < α ∧ α < 2 / sH) ∧
+      (outerStep (1 / sH) x₀ = xBar))
+
+theorem async_sgd_tau0_and_tau1_iff (s : ℝ) :
+    ((∀ x₀ : ℝ, Tendsto (fun t : ℕ => (1 - s) ^ t * x₀) atTop (nhds 0)) ↔ 0 < s ∧ s < 2) ∧
+    (s = 2 → ∀ t : ℕ, (1 - s) ^ t = (-1 : ℝ) ^ t) ∧
+    (2 < s → ∀ x₀ : ℝ, x₀ ≠ 0 → Tendsto (fun t : ℕ => |(1 - s) ^ t * x₀|) atTop atTop) ∧
+    (∀ x₀ x₁ : ℝ, ∀ t : ℕ,
+      stale1Quad s (stale1Rec s x₀ x₁ (t + 1)) (stale1Rec s x₀ x₁ t) =
+        s ^ t * stale1Quad s x₁ x₀) ∧
+    ((∀ x₀ x₁ : ℝ, Tendsto (stale1Rec s x₀ x₁) atTop (nhds 0)) ↔ 0 < s ∧ s < 1) ∧
+    (s = 1 → ∀ x₀ x₁ : ℝ, ∀ t : ℕ,
+      stale1Rec s x₀ x₁ (t + 3) = -stale1Rec s x₀ x₁ t ∧
+      stale1Rec s x₀ x₁ (t + 6) = stale1Rec s x₀ x₁ t) ∧
+    (1 < s → ∀ x₀ x₁ : ℝ, (x₀ ≠ 0 ∨ x₁ ≠ 0) →
+      ∃ c : ℝ, 0 < c ∧ ∀ t : ℕ,
+        c * s ^ t ≤ (stale1Rec s x₀ x₁ t) ^ 2 + (stale1Rec s x₀ x₁ (t + 1)) ^ 2)
+
+theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
+    (∀ r : ℝ, r ^ 3 - r ^ 2 + goldenCrit =
+      (r + goldenCrit) * (r ^ 2 - (1 + goldenCrit) * r + 1)) ∧
+    ((∀ x₀ x₁ x₂ : ℝ, Tendsto (stale2Rec s x₀ x₁ x₂) atTop (nhds 0)) ↔
+      0 < s ∧ s < goldenCrit) ∧
+    (let x : ℕ → ℝ := fun t => Real.cos ((t : ℝ) * Real.pi / 5)
+     (∀ t : ℕ, x (t + 3) = x (t + 2) - goldenCrit * x t) ∧
+     (∀ t : ℕ, x (t + 5) = -x t ∧ x (t + 10) = x t) ∧
+     (∀ k : ℕ, 1 ≤ k → k < 10 → x k ≠ x 0)) ∧
+    (goldenCrit < s → ∃ x₀ x₁ x₂ : ℝ, ¬ Tendsto (stale2Rec s x₀ x₁ x₂) atTop (nhds 0)) ∧
+    (goldenCrit < 1 ∧ (1 : ℝ) < 2)
+
+theorem quartic_strict_saddle_nonconvex_bonus (γ L η : ℝ)
+    (hγ : 0 < γ) (hL : 0 < L) (hη : 0 < η) (hηL : η * L < 2) (hηγ : η * γ ≤ 1 / 3) :
+    (∀ x y : ℝ, -γ ^ 2 / 4 ≤ quarticSaddleLoss γ L x y) ∧
+    quarticSaddleLoss γ L (Real.sqrt γ) 0 = -γ ^ 2 / 4 ∧
+    quarticSaddleLoss γ L (-Real.sqrt γ) 0 = -γ ^ 2 / 4 ∧
+    (∀ y₀ : ℝ, ∀ t : ℕ,
+      ((quarticSaddleStep η γ L)^[t] (0, y₀)).1 = 0 ∧
+      0 ≤ quarticSaddleLoss γ L ((quarticSaddleStep η γ L)^[t] (0, y₀)).1
+        ((quarticSaddleStep η γ L)^[t] (0, y₀)).2) ∧
+    (∀ x₀ y₀ : ℝ, 0 < |x₀| → |x₀| < Real.sqrt γ →
+      let p₁ := quarticSaddleStep η γ L (x₀, y₀)
+      |x₀| < |p₁.1| ∧ p₁.1 ^ 2 < 2 * γ ∧
+      (y₀ = 0 → quarticSaddleLoss γ L p₁.1 p₁.2 < 0))
+
+theorem saddle_diloco_async_o40_witness :
+    (let lam : Fin 2 → ℝ := ![-1, 2]
+     let x₀ : Fin 2 → ℝ := ![1 / 10, 1]
+     orthSaddleLoss lam 1 ((orthSaddleStep (1 / 2) lam 1)^[6] x₀) ≤
+       orthSaddleLoss lam 1 x₀ - 99 / 200 ∧
+     1 ≤ |(1 + (1 / 2 : ℝ) * 1) ^ 6 * (1 / 10 : ℝ)|) ∧
+    (let xStar : Fin 2 → ℝ := ![2, -2]
+     workerDisp (fun m => (localQuadStep (1 / 2) 1 (xStar m))^[1] (0 : ℝ)) = 1 ∧
+     workerDisp (fun m => (localQuadStep (1 / 2) 1 (xStar m))^[2] (0 : ℝ)) = 9 / 4 ∧
+     workerDisp (fun m => (localQuadStep (1 / 2) 1 (xStar m))^[3] (0 : ℝ)) = 49 / 16 ∧
+     (1 / (1 - (1 - (1 / 2 : ℝ) * 1) ^ 2) : ℝ) = 4 / 3) ∧
+    (stale1Rec 1 1 0 0 = 1 ∧ stale1Rec 1 1 0 1 = 0 ∧ stale1Rec 1 1 0 2 = -1 ∧
+     stale1Rec 1 1 0 3 = -1 ∧ stale1Rec 1 1 0 4 = 0 ∧ stale1Rec 1 1 0 5 = 1 ∧
+     stale1Rec 1 1 0 6 = 1) ∧
+    (1 / 2 < goldenCrit ∧ goldenCrit < 1 ∧ (1 : ℝ) < 2 ∧
+     ∀ r : ℝ, r ^ 3 - r ^ 2 + goldenCrit =
+       (r + goldenCrit) * (r ^ 2 - (1 + goldenCrit) * r + 1))
+
+```
 
 ### `A39` — A39 (`A-9` | Level-2 Frontier: Test-Time Compute, Looped / Universal Transformers & Adaptive Depth): — DEQ Fixed-Point Implicit Differentiation & `O(1)`-Memory Neumann Backward, — 
 *File*: `TheoryLab/NNSubRiemannian/A39LoopedDEQAndCoTScratchpad.lean` (1107 lines | 5 theorems, 1 lemmas, 15 defs)
@@ -484,122 +594,5 @@ theorem looped_deq_cot_a39_witness :
     (actAvgCompute (1 / 5) 2 10 = 18 / 5 ∧
       10 - actAvgCompute (1 / 5) 2 10 = 32 / 5 ∧
       1 - actAvgCompute (1 / 5) 2 10 / 10 = 16 / 25)
-
-```
-
-### `M39` — M39 (`M-9` | Level-2 Frontier: Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws): — Best-of-`N` vs. Verifier Tree Search Scaling, CoT Error vs. Self-Correction 
-*File*: `TheoryLab/NNSubRiemannian/M39TestTimeScalingAndDiffusionKL.lean` (1510 lines | 5 theorems, 7 lemmas, 12 defs)
-
-```lean
-theorem bestOfN_vs_prm_tree_search_scaling
-    (p η δ ε : ℝ) (H : ℕ)
-    (hp0 : 0 < p) (hp1 : p < 1) (hH : 1 ≤ H) (hη0 : 0 < η) (hη1 : η < 1)
-    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hε0 : 0 ≤ ε) (hε1 : ε < 1) :
-    (∀ N : ℕ, 1 - η ≤ bonSuccess p H N → (1 - η) * (p ^ H)⁻¹ ≤ (N : ℝ)) ∧
-    (∀ N : ℕ, 1 - η ≤ bonSuccess p H N →
-      (1 - p ^ H) * (p ^ H)⁻¹ * Real.log (η⁻¹) ≤ (N : ℝ)) ∧
-    (∀ N : ℕ, (p ^ H)⁻¹ * Real.log (η⁻¹) ≤ (N : ℝ) → 1 - η ≤ bonSuccess p H N) ∧
-    (∀ B : ℕ, p⁻¹ * Real.log ((H : ℝ) / η) ≤ (B : ℝ) → 1 - η ≤ prmSuccess p H B) ∧
-    (∀ B : ℕ, bonSuccess p H B ≤ prmSuccess p H B) ∧
-    (∀ B : ℕ, 2 ≤ H → 2 ≤ B → bonSuccess p H B < prmSuccess p H B) ∧
-    (0 < prmStepPass p δ ε ∧ prmStepPass p δ ε < 1) ∧
-    (0 < verifierPrecision p δ ε ∧ verifierPrecision p δ ε ≤ 1) ∧
-    (0 < ε → verifierPrecision p δ ε < 1) ∧
-    (∀ B : ℕ, noisyPrmSuccess p δ ε H B < (verifierPrecision p δ ε) ^ H) ∧
-    Tendsto (fun B : ℕ => noisyPrmSuccess p δ ε H B) atTop (nhds ((verifierPrecision p δ ε) ^ H)) ∧
-    ((verifierPrecision p δ ε) ^ H ≤ 1 - η → ∀ B : ℕ, noisyPrmSuccess p δ ε H B < 1 - η) ∧
-    (1 - η < (verifierPrecision p δ ε) ^ H →
-      ∀ B : ℕ, (prmStepPass p δ ε)⁻¹ * Real.log ((H : ℝ) / (1 - (1 - η) / (verifierPrecision p δ ε) ^ H)) ≤ (B : ℝ) →
-        1 - η ≤ noisyPrmSuccess p δ ε H B)
-
-theorem cot_error_vs_self_correction_phase_transition
-    (α β p₀ : ℝ) (hα0 : 0 < α) (hα1 : α < 1) (hβ0 : 0 < β) (hβ1 : β < 1) :
-    let pStar := β / (α + β)
-    (∀ t : ℕ, cotAcc α β p₀ t = pStar + (1 - α - β) ^ t * (p₀ - pStar)) ∧
-    |1 - α - β| < 1 ∧
-    Tendsto (cotAcc α β p₀) atTop (nhds pStar) ∧
-    (α + β ≤ 1 → ∀ t : ℕ, |cotAcc α β p₀ (t + 1) - pStar| ≤ |cotAcc α β p₀ t - pStar| ∧
-      0 ≤ (cotAcc α β p₀ t - pStar) * (cotAcc α β p₀ (t + 1) - pStar)) ∧
-    (1 < α + β → ∀ t : ℕ,
-      (cotAcc α β p₀ t - pStar) * (cotAcc α β p₀ (t + 1) - pStar) =
-        (1 - α - β) * (cotAcc α β p₀ t - pStar) ^ 2 ∧
-      (cotAcc α β p₀ t ≠ pStar → (cotAcc α β p₀ t - pStar) * (cotAcc α β p₀ (t + 1) - pStar) < 0)) ∧
-    ((1 / 2 < pStar ↔ α < β) ∧ (pStar = 1 / 2 ↔ α = β) ∧ (pStar < 1 / 2 ↔ β < α)) ∧
-    (α < β → ∀ᶠ t in atTop, 1 / 2 < cotAcc α β p₀ t) ∧
-    (β < α → ∀ᶠ t in atTop, cotAcc α β p₀ t < 1 / 2) ∧
-    (∀ t : ℕ, cotAcc α 0 p₀ t = (1 - α) ^ t * p₀) ∧
-    Tendsto (cotAcc α 0 p₀) atTop (nhds 0) ∧
-    (0 ≤ p₀ → p₀ ≤ 1 → ∀ t : ℕ, cotAcc α 0 p₀ t ≤ cotAcc α β p₀ t) ∧
-    (0 ≤ p₀ → p₀ < 1 → ∀ t : ℕ, 1 ≤ t → cotAcc α 0 p₀ t < cotAcc α β p₀ t) ∧
-    (0 ≤ p₀ → p₀ ≤ 1 → ∀ t : ℕ, 2 ≤ t → cotAcc α 0 p₀ t < cotAcc α β p₀ t)
-
-theorem imperfect_verifier_best_of_n_goodhart_ceiling
-    (q δ ε : ℝ)
-    (hq0 : 0 < q) (hq1 : q < 1) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hε0 : 0 < ε) (hε1 : ε < 1) :
-    let sPass := q * (1 - δ) + (1 - q) * ε
-    let sFail := 1 - sPass
-    let precPass := verifierPrecision q δ ε
-    let precFail := q * δ / sFail
-    (∀ N : ℕ, 1 ≤ N →
-      (q * (1 - δ) * (∑ k ∈ Finset.range N, sFail ^ k)) / (1 - sFail ^ N) = precPass) ∧
-    precPass < 1 ∧
-    (bonNoisyAcc q δ ε 1 = q) ∧
-    (∀ N : ℕ, bonNoisyAcc q δ ε N = precPass - sFail ^ N * (precPass - precFail)) ∧
-    Tendsto (bonNoisyAcc q δ ε) atTop (nhds precPass) ∧
-    (precPass - q = q * (1 - q) * (1 - δ - ε) / sPass) ∧
-    (precPass - precFail = q * (1 - q) * (1 - δ - ε) / (sPass * sFail)) ∧
-    (ε < 1 - δ → StrictMono (bonNoisyAcc q δ ε) ∧ ∀ N : ℕ, 1 ≤ N → q ≤ bonNoisyAcc q δ ε N) ∧
-    (1 - δ = ε → ∀ N : ℕ, bonNoisyAcc q δ ε N = q) ∧
-    (1 - δ < ε → StrictAnti (bonNoisyAcc q δ ε) ∧ precPass < q ∧
-      ∀ N : ℕ, 2 ≤ N → bonNoisyAcc q δ ε N < q) ∧
-    (q + ε < 1 →
-      (q < bonHackAcc q ε 2 ↔ q + 2 * ε < 1) ∧
-      (∀ N : ℕ, bonHackAcc q ε N < bonHackAcc q ε (N + 1) ↔
-        ((1 - ε) / (1 - q - ε)) ^ N < (q + ε) / ε) ∧
-      (∀ N : ℕ, bonHackAcc q ε (N + 1) < bonHackAcc q ε N ↔
-        (q + ε) / ε < ((1 - ε) / (1 - q - ε)) ^ N) ∧
-      Tendsto (bonHackAcc q ε) atTop (nhds 0) ∧
-      (∀ᶠ N in atTop, bonHackAcc q ε N < q) ∧
-      Tendsto (bonHackAcc q 0) atTop (nhds 1))
-
-theorem discrete_markov_diffusion_kl_contraction {α : Type*} [Fintype α]
-    (K : α → α → ℝ) (ν : α → ℝ) (a : ℝ)
-    (hα0 : 0 < a) (hα1 : a < 1)
-    (hνnn : ∀ y, 0 ≤ ν y) (hνsum : ∑ y, ν y = 1)
-    (hKrow : ∀ x, ∑ y, K x y = 1)
-    (hdoeblin : ∀ x y, a * ν y ≤ K x y) :
-    (∀ p q : α → ℝ, (∀ x, 0 < p x) → (∀ x, 0 < q x) → ∑ x, p x = 1 → ∑ x, q x = 1 →
-      klDiv (markovStep K p) (markovStep K q) ≤ (1 - a) * klDiv p q) ∧
-    (∀ p q : α → ℝ, (∀ x, 0 < p x) → (∀ x, 0 < q x) → ∑ x, p x = 1 → ∑ x, q x = 1 →
-      (∀ T : ℕ, klDiv ((markovStep K)^[T] p) ((markovStep K)^[T] q) ≤ (1 - a) ^ T * klDiv p q) ∧
-      Tendsto (fun T : ℕ => klDiv ((markovStep K)^[T] p) ((markovStep K)^[T] q)) atTop (nhds 0)) ∧
-    (∀ β μ v : ℝ, 0 < β → β < 1 → 0 < v →
-      gaussKL (Real.sqrt (1 - β) * μ) ((1 - β) * v + β) ≤ (1 - β) * gaussKL μ v) ∧
-    (∀ β μ₀ v₀ : ℝ, 0 < β → β < 1 → 0 < v₀ →
-      let step : ℝ × ℝ → ℝ × ℝ := fun s => (Real.sqrt (1 - β) * s.1, (1 - β) * s.2 + β)
-      (∀ T : ℕ, gaussKL (step^[T] (μ₀, v₀)).1 (step^[T] (μ₀, v₀)).2 ≤
-        (1 - β) ^ T * gaussKL μ₀ v₀) ∧
-      Tendsto (fun T : ℕ => gaussKL (step^[T] (μ₀, v₀)).1 (step^[T] (μ₀, v₀)).2) atTop (nhds 0))
-
-theorem test_time_scaling_m39_witness :
-    (∀ N : ℕ, 3 / 4 ≤ bonSuccess (1 / 2) 6 N → 48 ≤ N ∧ 288 ≤ N * 6) ∧
-    (3 / 4 < prmSuccess (1 / 2) 6 7 ∧ 7 * 6 = 42) ∧
-    (bonSuccess (1 / 2) 2 2 = 7 / 16 ∧ prmSuccess (1 / 2) 2 2 = 9 / 16) ∧
-    (Tendsto (cotAcc (1 / 10) (1 / 5) 0) atTop (nhds (2 / 3)) ∧
-      cotAcc (1 / 10) (1 / 5) 0 1 = 1 / 5 ∧
-      cotAcc (1 / 10) 0 1 10 = (9 / 10) ^ 10 ∧
-      cotAcc (1 / 10) 0 1 10 < 2 / 3) ∧
-    (verifierPrecision (1 / 2) (1 / 10) (1 / 5) = 9 / 11 ∧
-      verifierPrecision (1 / 2) (3 / 5) (3 / 5) = 2 / 5 ∧
-      bonNoisyAcc (1 / 2) (3 / 5) (3 / 5) 2 < 1 / 2) ∧
-    (bonHackAcc (1 / 2) (1 / 10) 1 = 1 / 2 ∧
-      bonHackAcc (1 / 2) (1 / 10) 2 = 65 / 100 ∧
-      bonHackAcc (1 / 2) (1 / 10) 10 < 1 / 2 ∧
-      Tendsto (bonHackAcc (1 / 2) (1 / 10)) atTop (nhds 0)) ∧
-    (let K : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 3 / 4 else 1 / 4
-     ∀ p q : Fin 2 → ℝ, (∀ x, 0 < p x) → (∀ x, 0 < q x) → ∑ x, p x = 1 → ∑ x, q x = 1 →
-       ∀ T : ℕ, klDiv ((markovStep K)^[T] p) ((markovStep K)^[T] q) ≤ (1 / 2) ^ T * klDiv p q) ∧
-    (∀ μ v : ℝ, 0 < v →
-      gaussKL (Real.sqrt (3 / 4) * μ) ((3 / 4) * v + 1 / 4) ≤ (3 / 4) * gaussKL μ v)
 
 ```

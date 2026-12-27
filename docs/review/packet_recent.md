@@ -20,14 +20,125 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8447b73`, committed `2026-12-27 10:40:50 +0000`)
-- **Generated**: `2026-12-27 10:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 188 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `188` Lean files (`119,311` lines), **`1250`** public `theorem` declarations, **`415`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=39 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `fe99ec0`, committed `2026-12-27 11:30:06 +0000`)
+- **Generated**: `2026-12-27 11:34 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 189 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `189` Lean files (`120,736` lines), **`1256`** public `theorem` declarations, **`415`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O40` — O40 (`O-9` | Level-2 Frontier: Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization): — Strict-Saddle Perturbed-GD Escape, Local-SGD / DiLoCo Client-Drift Tradeoff, — 
+*File*: `TheoryLab/NNSubRiemannian/O40SaddleEscapeDiLoCoAndAsyncSGD.lean` (1425 lines | 6 theorems, 0 lemmas, 14 defs)
+
+**Definitions**: `diagSaddleLoss`, `diagSaddleStep`, `orthSaddleLoss`, `orthSaddleStep`, `localQuadStep`, `workerMean`, `workerDisp`, `globalQuadLoss`, `stale1Rec`, `stale1Quad`, `goldenCrit`, `stale2Rec`, `quarticSaddleLoss`, `quarticSaddleStep`
+
+```lean
+theorem strict_saddle_trap_and_pgd_escape {n : ℕ} (lam : Fin (n + 1) → ℝ)
+    (U : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (hU : U.transpose * U = 1)
+    (γ L η r R : ℝ) (hγ : 0 < γ) (hL : 0 < L) (hη : 0 < η) (hηL : η * L < 2)
+    (hlam0 : lam 0 = -γ) (hlam_pos : ∀ i : Fin (n + 1), i ≠ 0 → 0 ≤ lam i ∧ lam i ≤ L)
+    (hr : 0 < r) (hrR : r ≤ R) :
+    (∀ x₀ : Fin (n + 1) → ℝ, (U.transpose.mulVec x₀) 0 = 0 →
+      ∀ t : ℕ,
+        (U.transpose.mulVec ((orthSaddleStep η lam U)^[t] x₀)) 0 = 0 ∧
+        0 ≤ orthSaddleLoss lam U ((orthSaddleStep η lam U)^[t] x₀)) ∧
+    (let T : ℕ := Nat.ceil (Real.log (R / r) / Real.log (1 + η * γ))
+     (T : ℝ) < Real.log (R / r) / Real.log (1 + η * γ) + 1 ∧
+     (η * γ ≤ 1 → (T : ℝ) ≤ (2 / (η * γ)) * Real.log (R / r) + 1) ∧
+     (1 ≤ T → (1 + η * γ) ^ (T - 1) < R / r) ∧
+     ∀ x₀ : Fin (n + 1) → ℝ, r ≤ |(U.transpose.mulVec x₀) 0| →
+       R ≤ |(U.transpose.mulVec ((orthSaddleStep η lam U)^[T] x₀)) 0| ∧
+       orthSaddleLoss lam U ((orthSaddleStep η lam U)^[T] x₀) ≤
+         orthSaddleLoss lam U x₀ - (γ / 2) * (R ^ 2 - r ^ 2))
+
+theorem diloco_local_sgd_drift_tradeoff {M : ℕ} (hM : 0 < M)
+    (lam η : ℝ) (hlam : 0 < lam) (hη : 0 < η) (hηlam : η * lam < 1)
+    (xStar : Fin M → E) (x₀ : E) :
+    let q : ℝ := 1 - η * lam
+    let xBar : E := workerMean xStar
+    let ζ2 : ℝ := workerDisp xStar
+    let w : ℕ → Fin M → E := fun h m => (localQuadStep η lam (xStar m))^[h] x₀
+    let wBar : ℕ → E := fun h => workerMean (w h)
+    let D : ℕ → ℝ := fun h => workerDisp (w h)
+    (∀ h m, w h m = q ^ h • x₀ + (1 - q ^ h) • xStar m) ∧
+    (∀ h, wBar h = q ^ h • x₀ + (1 - q ^ h) • xBar) ∧
+    (∀ h, D h = (1 - q ^ h) ^ 2 * ζ2) ∧
+    (0 < ζ2 → ∀ h₁ h₂ : ℕ, h₁ < h₂ → D h₁ < D h₂) ∧
+    Tendsto D atTop (nhds ζ2) ∧
+    (∀ H : ℕ, (1 / (M : ℝ)) * ∑ m : Fin M, globalQuadLoss lam xStar (w H m) =
+      globalQuadLoss lam xStar (wBar H) + (lam / 2) * D H) ∧
+    (∀ H : ℕ, 1 ≤ H →
+      let sH : ℝ := 1 - q ^ H
+      let outerStep : ℝ → E → E := fun α x =>
+        x + α • (workerMean (fun m => (localQuadStep η lam (xStar m))^[H] x) - x)
+      (∀ α x, outerStep α x - xBar = (1 - α * sH) • (x - xBar)) ∧
+      (∀ α : ℝ, ∀ R : ℕ,
+        ‖(outerStep α)^[R] x₀ - xBar‖ = |1 - α * sH| ^ R * ‖x₀ - xBar‖) ∧
+      (∀ α : ℝ, |1 - α * sH| < 1 ↔ 0 < α ∧ α < 2 / sH) ∧
+      (outerStep (1 / sH) x₀ = xBar))
+
+theorem async_sgd_tau0_and_tau1_iff (s : ℝ) :
+    ((∀ x₀ : ℝ, Tendsto (fun t : ℕ => (1 - s) ^ t * x₀) atTop (nhds 0)) ↔ 0 < s ∧ s < 2) ∧
+    (s = 2 → ∀ t : ℕ, (1 - s) ^ t = (-1 : ℝ) ^ t) ∧
+    (2 < s → ∀ x₀ : ℝ, x₀ ≠ 0 → Tendsto (fun t : ℕ => |(1 - s) ^ t * x₀|) atTop atTop) ∧
+    (∀ x₀ x₁ : ℝ, ∀ t : ℕ,
+      stale1Quad s (stale1Rec s x₀ x₁ (t + 1)) (stale1Rec s x₀ x₁ t) =
+        s ^ t * stale1Quad s x₁ x₀) ∧
+    ((∀ x₀ x₁ : ℝ, Tendsto (stale1Rec s x₀ x₁) atTop (nhds 0)) ↔ 0 < s ∧ s < 1) ∧
+    (s = 1 → ∀ x₀ x₁ : ℝ, ∀ t : ℕ,
+      stale1Rec s x₀ x₁ (t + 3) = -stale1Rec s x₀ x₁ t ∧
+      stale1Rec s x₀ x₁ (t + 6) = stale1Rec s x₀ x₁ t) ∧
+    (1 < s → ∀ x₀ x₁ : ℝ, (x₀ ≠ 0 ∨ x₁ ≠ 0) →
+      ∃ c : ℝ, 0 < c ∧ ∀ t : ℕ,
+        c * s ^ t ≤ (stale1Rec s x₀ x₁ t) ^ 2 + (stale1Rec s x₀ x₁ (t + 1)) ^ 2)
+
+theorem async_sgd_tau2_golden_ratio_iff (s : ℝ) :
+    (∀ r : ℝ, r ^ 3 - r ^ 2 + goldenCrit =
+      (r + goldenCrit) * (r ^ 2 - (1 + goldenCrit) * r + 1)) ∧
+    ((∀ x₀ x₁ x₂ : ℝ, Tendsto (stale2Rec s x₀ x₁ x₂) atTop (nhds 0)) ↔
+      0 < s ∧ s < goldenCrit) ∧
+    (let x : ℕ → ℝ := fun t => Real.cos ((t : ℝ) * Real.pi / 5)
+     (∀ t : ℕ, x (t + 3) = x (t + 2) - goldenCrit * x t) ∧
+     (∀ t : ℕ, x (t + 5) = -x t ∧ x (t + 10) = x t) ∧
+     (∀ k : ℕ, 1 ≤ k → k < 10 → x k ≠ x 0)) ∧
+    (goldenCrit < s → ∃ x₀ x₁ x₂ : ℝ, ¬ Tendsto (stale2Rec s x₀ x₁ x₂) atTop (nhds 0)) ∧
+    (goldenCrit < 1 ∧ (1 : ℝ) < 2)
+
+theorem quartic_strict_saddle_nonconvex_bonus (γ L η : ℝ)
+    (hγ : 0 < γ) (hL : 0 < L) (hη : 0 < η) (hηL : η * L < 2) (hηγ : η * γ ≤ 1 / 3) :
+    (∀ x y : ℝ, -γ ^ 2 / 4 ≤ quarticSaddleLoss γ L x y) ∧
+    quarticSaddleLoss γ L (Real.sqrt γ) 0 = -γ ^ 2 / 4 ∧
+    quarticSaddleLoss γ L (-Real.sqrt γ) 0 = -γ ^ 2 / 4 ∧
+    (∀ y₀ : ℝ, ∀ t : ℕ,
+      ((quarticSaddleStep η γ L)^[t] (0, y₀)).1 = 0 ∧
+      0 ≤ quarticSaddleLoss γ L ((quarticSaddleStep η γ L)^[t] (0, y₀)).1
+        ((quarticSaddleStep η γ L)^[t] (0, y₀)).2) ∧
+    (∀ x₀ y₀ : ℝ, 0 < |x₀| → |x₀| < Real.sqrt γ →
+      let p₁ := quarticSaddleStep η γ L (x₀, y₀)
+      |x₀| < |p₁.1| ∧ p₁.1 ^ 2 < 2 * γ ∧
+      (y₀ = 0 → quarticSaddleLoss γ L p₁.1 p₁.2 < 0))
+
+theorem saddle_diloco_async_o40_witness :
+    (let lam : Fin 2 → ℝ := ![-1, 2]
+     let x₀ : Fin 2 → ℝ := ![1 / 10, 1]
+     orthSaddleLoss lam 1 ((orthSaddleStep (1 / 2) lam 1)^[6] x₀) ≤
+       orthSaddleLoss lam 1 x₀ - 99 / 200 ∧
+     1 ≤ |(1 + (1 / 2 : ℝ) * 1) ^ 6 * (1 / 10 : ℝ)|) ∧
+    (let xStar : Fin 2 → ℝ := ![2, -2]
+     workerDisp (fun m => (localQuadStep (1 / 2) 1 (xStar m))^[1] (0 : ℝ)) = 1 ∧
+     workerDisp (fun m => (localQuadStep (1 / 2) 1 (xStar m))^[2] (0 : ℝ)) = 9 / 4 ∧
+     workerDisp (fun m => (localQuadStep (1 / 2) 1 (xStar m))^[3] (0 : ℝ)) = 49 / 16 ∧
+     (1 / (1 - (1 - (1 / 2 : ℝ) * 1) ^ 2) : ℝ) = 4 / 3) ∧
+    (stale1Rec 1 1 0 0 = 1 ∧ stale1Rec 1 1 0 1 = 0 ∧ stale1Rec 1 1 0 2 = -1 ∧
+     stale1Rec 1 1 0 3 = -1 ∧ stale1Rec 1 1 0 4 = 0 ∧ stale1Rec 1 1 0 5 = 1 ∧
+     stale1Rec 1 1 0 6 = 1) ∧
+    (1 / 2 < goldenCrit ∧ goldenCrit < 1 ∧ (1 : ℝ) < 2 ∧
+     ∀ r : ℝ, r ^ 3 - r ^ 2 + goldenCrit =
+       (r + goldenCrit) * (r ^ 2 - (1 + goldenCrit) * r + 1))
+
+```
 
 ### `A39` — A39 (`A-9` | Level-2 Frontier: Test-Time Compute, Looped / Universal Transformers & Adaptive Depth): — DEQ Fixed-Point Implicit Differentiation & `O(1)`-Memory Neumann Backward, — 
 *File*: `TheoryLab/NNSubRiemannian/A39LoopedDEQAndCoTScratchpad.lean` (1107 lines | 5 theorems, 1 lemmas, 15 defs)
@@ -601,92 +712,5 @@ theorem equivariant_gnn_wl_clip_a38_witness :
     (let u : Fin 2 → Fin 3 → ℝ := ![![1, 0, 0], ![0, 1, 0]]
      let Δ : Fin 3 → ℝ := ![0, 0, 10]
      ∀ i j : Fin 2, dotProduct (u i + Δ) (u j) = dotProduct (u i) (u j))
-
-```
-
-### `M38` — M38 (`M-8` | Level-2 Frontier: Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges): — Entropic Boltzmann-Gibbs Global Optimality, Fenchel-Rockafellar Strong Duality,
-*File*: `TheoryLab/NNSubRiemannian/M38MeanFieldEntropicAndMcKeanVlasov.lean` (768 lines | 5 theorems, 4 lemmas, 8 defs)
-
-**Definitions**: `sqNorm`, `IsProb`, `mfPredict`, `klDiv`, `freeEnergy`, `gibbsDist`, `dualObj`, `mfEmpirical`
-
-```lean
-theorem klDiv_nonneg_and_eq_zero_iff {Θ : Type*} [Fintype Θ] {μ ν : Θ → ℝ}
-    (hμ : IsProb μ) (hν_pos : ∀ θ, 0 < ν θ) (hν_sum : ∑ θ : Θ, ν θ = 1) :
-    0 ≤ klDiv μ ν ∧ (klDiv μ ν = 0 ↔ μ = ν)
-
-theorem meanfield_entropic_gibbs_global_optimality {Θ : Type*} [Fintype Θ] [Nonempty Θ] {d : ℕ}
-    (φ : Θ → Fin d → ℝ) (μ₀ : Θ → ℝ) (hμ₀_pos : ∀ θ, 0 < μ₀ θ)
-    (y : Fin d → ℝ) (τ : ℝ) (hτ : 0 < τ) :
-    (∀ (μ : Θ → ℝ), (∀ θ, 0 ≤ μ θ) → ∑ θ : Θ, μ θ = 1 → ∀ lam : Fin d → ℝ,
-      freeEnergy φ μ₀ y τ μ - dualObj φ μ₀ y τ lam =
-        (1 / 2 : ℝ) * sqNorm ((mfPredict φ μ - y) - lam) +
-          τ * klDiv μ (gibbsDist φ μ₀ τ lam)) ∧
-    (∀ (μ : Θ → ℝ), IsProb μ → ∀ lam : Fin d → ℝ,
-      dualObj φ μ₀ y τ lam ≤ freeEnergy φ μ₀ y τ μ) ∧
-    (∀ (μStar : Θ → ℝ),
-      let rStar := mfPredict φ μStar - y
-      μStar = gibbsDist φ μ₀ τ rStar →
-      dualObj φ μ₀ y τ rStar = freeEnergy φ μ₀ y τ μStar ∧
-      (∀ μ : Θ → ℝ, IsProb μ →
-        freeEnergy φ μ₀ y τ μ - freeEnergy φ μ₀ y τ μStar =
-          (1 / 2 : ℝ) * sqNorm (mfPredict φ μ - mfPredict φ μStar) + τ * klDiv μ μStar ∧
-        freeEnergy φ μ₀ y τ μStar ≤ freeEnergy φ μ₀ y τ μ ∧
-        (freeEnergy φ μ₀ y τ μ = freeEnergy φ μ₀ y τ μStar ↔ μ = μStar)))
-
-theorem meanfield_birth_death_dissipation {Θ : Type*} [Fintype Θ] [Nonempty Θ] {d : ℕ}
-    (φ : Θ → Fin d → ℝ) (μ₀ : Θ → ℝ) (hμ₀_pos : ∀ θ, 0 < μ₀ θ)
-    (y : Fin d → ℝ) (τ : ℝ) (hτ : 0 < τ) :
-    (∀ (μ : ℝ → Θ → ℝ) (t : ℝ),
-      let g := fun θ => dotProduct (φ θ) (mfPredict φ (μ t) - y) + τ * Real.log (μ t θ / μ₀ θ)
-      let gbar := ∑ θ : Θ, μ t θ * g θ
-      (∀ θ, 0 < μ t θ) →
-      ∑ θ : Θ, μ t θ = 1 →
-      (∀ θ, HasDerivAt (fun s => μ s θ) (-(μ t θ * (g θ - gbar))) t) →
-      HasDerivAt (fun s => ∑ θ : Θ, μ s θ) 0 t ∧
-      HasDerivAt (fun s => freeEnergy φ μ₀ y τ (μ s))
-        (-∑ θ : Θ, μ t θ * (g θ - gbar) ^ 2) t ∧
-      -∑ θ : Θ, μ t θ * (g θ - gbar) ^ 2 ≤ 0) ∧
-    (∀ (μ : Θ → ℝ),
-      let g := fun θ => dotProduct (φ θ) (mfPredict φ μ - y) + τ * Real.log (μ θ / μ₀ θ)
-      let gbar := ∑ θ : Θ, μ θ * g θ
-      (∀ θ, 0 < μ θ) → ∑ θ : Θ, μ θ = 1 →
-      (∑ θ : Θ, μ θ * (g θ - gbar) ^ 2 = 0 ↔ μ = gibbsDist φ μ₀ τ (mfPredict φ μ - y)))
-
-theorem mckean_vlasov_finite_particle_and_kantorovich {Θ : Type*} [Fintype Θ] {d m : ℕ}
-    (φ : Θ → Fin d → ℝ) :
-    (∀ (ω : Fin m → Θ) (π : Equiv.Perm (Fin m)), mfEmpirical φ (ω ∘ π) = mfEmpirical φ ω) ∧
-    (0 < m → ∀ p : Θ → ℝ, ∑ θ : Θ, p θ = 1 →
-      ∑ ω : Fin m → Θ, (∏ k : Fin m, p (ω k)) *
-        sqNorm (mfEmpirical φ ω - mfPredict φ p) =
-        (1 / (m : ℝ)) * ((∑ θ : Θ, p θ * sqNorm (φ θ)) - sqNorm (mfPredict φ p))) ∧
-    (∀ (μ ν : Θ → ℝ) (γ : Θ → Θ → ℝ) (dist : Θ → Θ → ℝ) (L : ℝ),
-      (∀ a b, 0 ≤ γ a b) →
-      (∀ a, ∑ b : Θ, γ a b = μ a) →
-      (∀ b, ∑ a : Θ, γ a b = ν b) →
-      ∀ k : Fin d, (∀ a b, |φ a k - φ b k| ≤ L * dist a b) →
-        |(mfPredict φ μ - mfPredict φ ν) k| ≤ L * ∑ a : Θ, ∑ b : Θ, γ a b * dist a b) ∧
-    (0 < m → ∀ (r : ℝ),
-      (m : ℝ) * (-(1 / (m : ℝ)) * r) = -r ∧
-      (m : ℝ) * (-(1 / Real.sqrt (m : ℝ)) * r) / (m : ℝ) = -(r / Real.sqrt (m : ℝ)))
-
-theorem meanfield_entropic_m38_witness :
-    let φ : Fin 2 → Fin 1 → ℝ := fun θ _ => if θ = 0 then 1 else -1
-    let μ₀ : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-    let μStar : Fin 2 → ℝ := ![2 / 3, 1 / 3]
-    let y : Fin 1 → ℝ := ![1 / 2]
-    let τ : ℝ := 1 / (3 * Real.log 2)
-    let g := fun θ : Fin 2 => dotProduct (φ θ) (mfPredict φ μ₀ - y) + τ * Real.log (μ₀ θ / μ₀ θ)
-    let gbar := ∑ θ : Fin 2, μ₀ θ * g θ
-    (μStar = gibbsDist φ μ₀ τ (mfPredict φ μStar - y)) ∧
-    (dualObj φ μ₀ y τ (mfPredict φ μStar - y) = freeEnergy φ μ₀ y τ μStar) ∧
-    (freeEnergy φ μ₀ y τ μ₀ - freeEnergy φ μ₀ y τ μStar = 1 / 18 + τ * klDiv μ₀ μStar ∧
-     freeEnergy φ μ₀ y τ μStar < freeEnergy φ μ₀ y τ μ₀) ∧
-    (0 < ∑ θ : Fin 2, μ₀ θ * (g θ - gbar) ^ 2 ∧
-     0 < -(μ₀ 0 * (g 0 - gbar)) ∧ -(μ₀ 1 * (g 1 - gbar)) < 0) ∧
-    (∀ m : ℕ, 0 < m →
-      ∑ ω : Fin m → Fin 2, (∏ k : Fin m, μ₀ (ω k)) *
-        sqNorm (mfEmpirical φ ω - mfPredict φ μ₀) = 1 / (m : ℝ)) ∧
-    (100 * (-(1 / (100 : ℝ)) * 1) = (-1 : ℝ) ∧
-     100 * (-(1 / Real.sqrt 100) * 1) / 100 = (-1 / 10 : ℝ))
 
 ```

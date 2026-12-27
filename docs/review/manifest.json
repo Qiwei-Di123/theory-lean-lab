@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "8447b73",
-  "commit_date": "2026-12-27 10:40:50 +0000",
-  "generated_at": "2026-12-27 10:44 UTC",
+  "commit_sha": "fe99ec0",
+  "commit_date": "2026-12-27 11:30:06 +0000",
+  "generated_at": "2026-12-27 11:34 UTC",
   "integrity_passed": true,
-  "total_lean_files": 188,
-  "total_lines": 119311,
-  "total_theorems": 1250,
+  "total_lean_files": 189,
+  "total_lines": 120736,
+  "total_theorems": 1256,
   "total_lemmas": 415,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 39,
-    "O": 39,
+    "O": 40,
     "D": 38,
     "M": 39
   },
   "recent_modules": [
+    {
+      "id": "O40",
+      "title": "O40 (`O-9` | Level-2 Frontier: Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization): — Strict-Saddle Perturbed-GD Escape, Local-SGD / DiLoCo Client-Drift Tradeoff, — ",
+      "theorems": 6,
+      "file": "TheoryLab/NNSubRiemannian/O40SaddleEscapeDiLoCoAndAsyncSGD.lean"
+    },
     {
       "id": "A39",
       "title": "A39 (`A-9` | Level-2 Frontier: Test-Time Compute, Looped / Universal Transformers & Adaptive Depth): — DEQ Fixed-Point Implicit Differentiation & `O(1)`-Memory Neumann Backward, — ",
@@ -71,26 +77,20 @@
       "title": "A37 (`A-6` | Level-2 Frontier): Permutation-Invariant Attention vs. Recurrent State-Tracking Separation",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/A37AttentionVsRNNStateTracking.lean"
-    },
-    {
-      "id": "M37",
-      "title": "M37 (`M-7` | Level-2 Frontier: Information Theory, Bottleneck & Rate-Distortion): — Gaussian Rate-Distortion Reverse Water-Filling, Shannon Data-Processing Chain Rule — & Exact Inf",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/M37RateDistortionAndIB.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 71.4,
-      "est_tokens": 20397
+      "size_kb": 71.0,
+      "est_tokens": 20330
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 42.2,
-      "est_tokens": 11498
+      "size_kb": 43.6,
+      "est_tokens": 11925
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,8 +101,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 197.2,
-      "est_tokens": 53508
+      "size_kb": 203.5,
+      "est_tokens": 55203
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1034.9,
-      "est_tokens": 282411
+      "size_kb": 1041.2,
+      "est_tokens": 284107
     }
   }
 }
