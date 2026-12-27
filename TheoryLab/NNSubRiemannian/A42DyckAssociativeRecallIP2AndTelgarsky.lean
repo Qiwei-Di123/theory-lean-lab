@@ -957,9 +957,7 @@ private lemma ip2_det_bound (k M : ℕ) (p : ℝ) (hp : 1 / 2 ≤ p)
               rw [Fintype.card_prod, card_bool_fun] at hcard
               exact hcard
             have hcomp_r : (goodSet.card : ℝ) + (goodSetᶜ.card : ℝ) = ((2 ^ k : ℕ) : ℝ) ^ 2 := by
-              have hcast := congrArg (fun n : ℕ => (n : ℝ)) hcomp
-              rw [Nat.cast_add, Nat.cast_mul, ← sq] at hcast
-              exact hcast
+              rw [← Nat.cast_add, hcomp, Nat.cast_mul, sq]
             linarith
   have hcorr : (2 * p - 1) * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
       ∑ x, ∑ y, hadamard k x y * (∑ m, q x m * out m y) := by
