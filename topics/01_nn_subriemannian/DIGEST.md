@@ -5028,3 +5028,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**收官第 25 轮、第 167 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · A34 验真卡片：【跨支柱 `A01 × A05 × A24 × A31 × A32` · 深化 `A-1 / A-2 / A-3 / A-5` · **开启第 26 轮、第 168 个 Lean 文件！**】`QK-Norm` 注意力分数精确 Jacobian 与径向阻尼、`RoPE` `SO(2)^F` 角导数与位置偏移灵敏度及端到端 `QK-Norm + RoPE + SWA` 输出 Jacobian
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、1 条见证中无害未使用 `let rk` 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3154/3154` jobs [A34 单文件 `22s`]，`check_integrity.py` **168** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A34QKNormRoPEJacAndSWA.lean`
+
+### 一句话白话
+**开启第 26 轮（`A34 → O35 → D34 → M35`），把现代大模型注意力核心（Gemma-2/3、Qwen-3、OLMo-2 通用的 `QK-Norm + RoPE + SWA`）的精确微分一次锁死：**
+1. **`QK-Norm` 注意力分数 Jacobian 与径向阻尼（`qknorm_logit_exact_jacobian_and_damping`）**：在任意实内积空间 `E` 上，对 `z(q, k) = ⟨rmsNormEpsVec ε q, rmsNormEpsVec ε k⟩ / s`，锁死精确方向导数、与 `‖q‖, ‖k‖` 无关的 **`|z'(0)| ≤ (‖u‖/r_q + ‖v‖/r_k)/s ≤ (‖u‖ + ‖v‖)/(s √ε)`**，以及纯径向扰动下 **`ε ‖q‖ / (s r_q³)`**（随 `‖q‖ → ∞` 衰减！）的阻尼界！
+2. **`RoPE` `SO(2)^F` 角导数与位置偏移 Lipschitz 律（`rope_angular_deriv_and_shift_sensitivity`）**：对任意频段数 `F` 与频谱 `|ω f| ≤ ω_max`，锁死精确保范 **`‖ropeF ω Δ q‖ = ‖q‖`**、斜对称生成元 **`⟨ropeF, ropeGenF⟩ = 0`** 与 **`‖ropeGenF‖ ≤ ω_max ‖q‖`**，以及全局向量/内积位置偏移界 **`≤ ω_max |Δ - Δ'| ‖q‖ ‖k‖`**！
+3. **端到端 `QK-Norm + RoPE + SWA` 输出 Jacobian（`qknorm_rope_swa_output_jacobian_bound`）**：沿真实弯曲的 `rmsNormEpsVec` + `ropeF` 轨迹对 `(q + t u, k j + t v j)` 同步求导，锁死 **`‖D_out‖ ≤ (B_v / (s √(2 ε))) √(∑_{j ∈ Win} (‖u‖ + ‖v j‖)²)`**，以及完全不依赖 `‖q‖, ‖k j‖` 的位置偏移分数界 **`ω_max |Δ - Δ'| / s`**！
+
+### 成立前提（与审阅注记）
+- 全部主定理保持一般维度 / 任意内积空间 / 任意 `F` 与频谱 `ω`，零额外隐藏假设；仅 Witness 1 保留 1 个无害 `let rk` linter 提示。评定为 **`MATCHES`**。
+
+### 极简具体例子（`qknorm_rope_swa_a34_witness`）
+- **`QK-Norm` 正交 vs 径向（`ε = 1, s = √2, q = (1, 0), k = (0, 1)`）**：正交扰动 `u = (0, 1)` 给出 **`|dz| ≤ 1/2`**；径向扰动 `u = q` 给出 **`|dz| ≤ 1/4`**（严格减半）！
+- **双频 `RoPE`（`F = 2, ω = (1, 1/4), ω_max = 1, q = (1, 0, 0, 1)`）**：精确保范、生成元正交、偏移 Lipschitz 常数 `= 1`！
+- **`QK-Norm + RoPE + SWA`（`T = 4, W = 1, i = 2, ε = 1, s = √2, B_v = 1`）**：**`‖D_out‖ ≤ 1`**，位置偏移分数差 **`≤ |Δ - Δ'| / √2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A34QKNormRoPEJacAndSWA.lean` **4 条公开定理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `qknorm_logit_exact_jacobian_and_damping`、`rope_angular_deriv_and_shift_sensitivity`、`qknorm_rope_swa_output_jacobian_bound`、`qknorm_rope_swa_a34_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**开启第 26 轮、第 168 个 Lean 文件！** 注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
