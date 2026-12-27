@@ -187,7 +187,7 @@ lemma klDiv_le_log_one_add_chi2 {n : ℕ} {π μ : Fin n → ℝ}
           μ i * (π i / μ i) ^ 2 / (1 + chi2Div π μ) - π i := by
         field_simp [hμi.ne', hM_pos.ne']
       linarith
-  have hsum := Finset.sum_le_sum fun i _ => hterm i
+  have hsum := Finset.sum_le_sum (s := Finset.univ) fun i _ => hterm i
   rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hπ.2, one_mul,
     Finset.sum_sub_distrib, ← Finset.sum_div, ← hM_eq, div_self hM_pos.ne', hπ.2, sub_self] at hsum
   have hlog_le : Real.log (1 + chi2Div π μ) ≤ chi2Div π μ := by
@@ -680,9 +680,9 @@ theorem rl_is_ppo_rloo_o41_witness :
   · dsimp only
     refine ⟨by rw [Fin.sum_univ_two]; simp; norm_num,
       by rw [Fin.sum_univ_two, Fin.sum_univ_two]; simp [Real.norm_eq_abs, abs_of_neg (show (-3 : ℝ) < 0 by norm_num)]; norm_num,
-      by rw [Fin.sum_univ_two]; simp [Real.norm_eq_abs, smul_eq_mul, abs_of_neg (show (-3 : ℝ) < 0 by norm_num)]; norm_num,
-      by rw [Fin.sum_univ_two]; simp [Real.norm_eq_abs, smul_eq_mul, abs_of_neg (show (-3 : ℝ) < 0 by norm_num)]; norm_num,
-      by rw [Fin.sum_univ_two]; simp [Real.norm_eq_abs, smul_eq_mul, abs_of_neg (show (-3 : ℝ) < 0 by norm_num)]; norm_num⟩
+      by rw [Fin.sum_univ_two]; simp [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]; norm_num,
+      by rw [Fin.sum_univ_two]; simp [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]; norm_num,
+      by rw [Fin.sum_univ_two]; simp [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]; norm_num⟩
   · dsimp only
     have h := hrloo.2 (by norm_num : 2 ≤ 4) (0 : Fin 4) (fun j i => if j = i then (1 : ℝ) else 0) 1
       (by simp) (fun j hj => by simp [hj])
