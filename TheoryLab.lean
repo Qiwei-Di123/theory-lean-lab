@@ -200,3 +200,4 @@ import TheoryLab.NNSubRiemannian.O41OffPolicyISPPOPolicyGradAndRLOO
 import TheoryLab.NNSubRiemannian.M41BlahutArimotoKraftAndLloydMax
 import TheoryLab.NNSubRiemannian.A41SO3SchurAPPNP2WLAndProcrustes
 import TheoryLab.NNSubRiemannian.D41BarlowJEPAAndInfoNCESeparation
+import TheoryLab.NNSubRiemannian.O42KFACNewtonSOAPAndRankCollapse
