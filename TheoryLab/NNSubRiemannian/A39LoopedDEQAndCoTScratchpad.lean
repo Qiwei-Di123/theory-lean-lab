@@ -157,9 +157,10 @@ theorem deq_banach_fixed_point_and_implicit_grad
       induction t with
       | zero => simp
       | succ t ih =>
-        rw [Function.iterate_succ_apply', ← hfix, pow_succ]
-        calc ‖f (f^[t] z₀) - f zStar‖
-            ≤ L * ‖f^[t] z₀ - zStar‖ := hLip _ _
+        rw [Function.iterate_succ_apply', pow_succ]
+        calc ‖f (f^[t] z₀) - zStar‖
+            = ‖f (f^[t] z₀) - f zStar‖ := by rw [hfix]
+          _ ≤ L * ‖f^[t] z₀ - zStar‖ := hLip _ _
           _ ≤ L * (L ^ t * ‖z₀ - zStar‖) := mul_le_mul_of_nonneg_left ih hL0
           _ = L ^ t * L * ‖z₀ - zStar‖ := by ring
     have htend : ∀ z₀ : E, Tendsto (fun t : ℕ => f^[t] z₀) atTop (nhds zStar) := fun z₀ => by
@@ -188,7 +189,7 @@ theorem deq_banach_fixed_point_and_implicit_grad
       induction k with
       | zero =>
         change ‖(1 : E →L[ℝ] E)‖ ≤ 1
-        exact norm_id_le
+        exact ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => by simp
       | succ k ih =>
         rw [pow_succ, pow_succ]
         calc ‖J ^ k * J‖ ≤ ‖J ^ k‖ * ‖J‖ := ContinuousLinearMap.opNorm_comp_le _ _
@@ -215,10 +216,8 @@ theorem deq_banach_fixed_point_and_implicit_grad
         unfold neumannSum at ih ⊢
         rw [Finset.sum_range_succ, ih]
         have hstep : (J ^ K) ((1 - J) v) = (J ^ K) v - (J ^ (K + 1)) v := by
-          have : (1 - J) v = v - J v := rfl
-          rw [this, map_sub]
-          congr 1
-          rw [pow_succ]
+          change (J ^ K) (v - J v) = (J ^ K) v - (J ^ (K + 1)) v
+          rw [map_sub, pow_succ]
           rfl
         rw [hstep]
         abel
@@ -253,8 +252,12 @@ theorem deq_banach_fixed_point_and_implicit_grad
     exact ⟨hw_bound, htrunc, htend⟩
   · -- (c) Exact DEQ implicit differentiation
     intro F zStar θ₀ F' dz hF hz hfix J b
-    have hcomp : HasDerivAt (fun θ => F (zStar θ, θ)) (F' (dz, 1)) θ₀ :=
-      hF.comp_hasDerivAt θ₀ (hz.prodMk (hasDerivAt_id θ₀))
+    have hpair : HasFDerivAt (fun θ : ℝ => (zStar θ, θ))
+        ((ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) dz).prod (ContinuousLinearMap.id ℝ ℝ)) θ₀ :=
+      hz.hasFDerivAt.prodMk (hasFDerivAt_id θ₀)
+    have hcomp : HasDerivAt (fun θ => F (zStar θ, θ)) (F' (dz, 1)) θ₀ := by
+      have hc := (hF.comp θ₀ hpair).hasDerivAt
+      simpa using hc
     have hfun : (fun θ => F (zStar θ, θ)) = zStar := funext fun θ => (hfix θ).symm
     rw [hfun] at hcomp
     have huniq : dz = F' (dz, 1) := hz.unique hcomp
@@ -262,9 +265,10 @@ theorem deq_banach_fixed_point_and_implicit_grad
       have hp : (dz, (1 : ℝ)) = (dz, (0 : ℝ)) + (0, (1 : ℝ)) := by ext <;> simp
       rw [hp, map_add]
       rfl
+    have heq : dz = J dz + b := huniq.trans hsplit
     change dz - J dz = b
-    rw [huniq, hsplit]
-    abel
+    rw [sub_eq_iff_eq_add]
+    exact heq.trans (add_comm _ _)
   · -- (d) Reverse-mode adjoint fixed-point identity
     intro pair J Jadj g dz b lamStar hadj hsubL hsubR hfwd hlam
     have hg : g = lamStar - Jadj lamStar := by
@@ -295,7 +299,7 @@ noncomputable def chebPoly : ℕ → Polynomial ℝ
 theorem looped_transformer_linear_solver_and_chebyshev_depth
     {n : ℕ} (U : Matrix (Fin n) (Fin n) ℝ) (hU : IsOrthMat U)
     (lam : Fin n → ℝ) (b h₀ : Fin n → ℝ) (lamMin lamMax η : ℝ)
-    (hmin_pos : 0 < lamMin) (hmax_pos : 0 < lamMax)
+    (hmin_pos : 0 < lamMin) (hmin_le_max : lamMin ≤ lamMax)
     (hlam_lo : ∀ i, lamMin ≤ lam i) (hlam_hi : ∀ i, lam i ≤ lamMax)
     (hη0 : 0 < η) (hη_hi : η < 2 / lamMax) :
     let A := U * Matrix.diagonal lam * U.transpose
@@ -346,14 +350,11 @@ theorem looped_transformer_linear_solver_and_chebyshev_depth
     rw [hmul, Matrix.one_mulVec]
   have hfix : step hStar = hStar := by dsimp [step]; rw [hAhStar, sub_self, smul_zero, sub_zero]
   have hρ_nn : 0 ≤ ρ := le_trans (abs_nonneg _) (le_max_left _ _)
+  have hmax_pos : 0 < lamMax := lt_of_lt_of_le hmin_pos hmin_le_max
   have hη_mul : η * lamMax < 2 := (lt_div_iff₀ hmax_pos).mp hη_hi
   have hρ_lt1 : ρ < 1 := by
     refine max_lt (abs_lt.mpr ⟨?_, ?_⟩) (abs_lt.mpr ⟨?_, ?_⟩)
-    · have : lamMin ≤ lamMax := by
-        by_cases hn : 0 < n
-        · exact le_trans (hlam_lo ⟨0, hn⟩) (hlam_hi ⟨0, hn⟩)
-        · linarith [hmax_pos]
-      nlinarith
+    · nlinarith [hmin_le_max]
     · nlinarith
     · nlinarith
     · nlinarith
@@ -425,9 +426,10 @@ theorem looped_transformer_linear_solver_and_chebyshev_depth
     induction t with
     | zero => simp [chebLoop]
     | succ t ih =>
-      simp only [chebLoop, ih]
+      rw [chebLoop, ih]
       have h2 := Real.cos_two_mul ((2 ^ t : ℝ) * θ)
-      rw [pow_succ, show ((2 ^ t : ℝ) * 2) * θ = 2 * ((2 ^ t : ℝ) * θ) by ring]
+      have harg : (2 ^ (t + 1) : ℝ) * θ = 2 * ((2 ^ t : ℝ) * θ) := by rw [pow_succ]; ring
+      rw [harg]
       exact h2.symm
   have hcheb_poly : ∀ t : ℕ, (chebPoly t).natDegree = 2 ^ t ∧
       ∀ x : ℝ, (chebPoly t).eval x = chebLoop t x := by
@@ -598,10 +600,10 @@ theorem cot_scratchpad_parity_and_bellman_ford :
         rcases hi₀ with ⟨hS, hT⟩ | ⟨hS, hT⟩ <;> simp [hS, hT]
       have hself : ∑ x : Fin d → Bool, (∏ i ∈ S, bitSign (x i)) * (∏ i ∈ T, bitSign (x i)) =
           -(∑ x : Fin d → Bool, (∏ i ∈ S, bitSign (x i)) * (∏ i ∈ T, bitSign (x i))) := by
-        calc ∑ x, (∏ i ∈ S, bitSign (x i)) * (∏ i ∈ T, bitSign (x i))
-            = ∑ x, (∏ i ∈ S, bitSign (flip x i)) * (∏ i ∈ T, bitSign (flip x i)) :=
-              (Equiv.sum_comp flip _).symm
-          _ = ∑ x, -((∏ i ∈ S, bitSign (x i)) * (∏ i ∈ T, bitSign (x i))) :=
+        calc ∑ x : Fin d → Bool, (∏ i ∈ S, bitSign (x i)) * (∏ i ∈ T, bitSign (x i))
+            = ∑ x : Fin d → Bool, (∏ i ∈ S, bitSign (flip x i)) * (∏ i ∈ T, bitSign (flip x i)) :=
+              (Equiv.sum_comp flip (fun x => (∏ i ∈ S, bitSign (x i)) * (∏ i ∈ T, bitSign (x i)))).symm
+          _ = ∑ x : Fin d → Bool, -((∏ i ∈ S, bitSign (x i)) * (∏ i ∈ T, bitSign (x i))) :=
               Finset.sum_congr rfl fun x _ => hneg x
           _ = _ := Finset.sum_neg_distrib
       linarith
@@ -645,8 +647,6 @@ theorem cot_scratchpad_parity_and_bellman_ford :
         intro p v hp
         -- Split off the last vertex of p
         have hne : p ≠ [] := by intro h; simp [h] at hp
-        have hsplit : ∀ (u : Fin n) (q : List (Fin n)) (v : Fin n),
-            walkCost w u v (q ++ [v]) = walkCost w u v q + w v v := fun _ _ _ => by simp [walkCost]
         have hconcat : ∀ (u mid v : Fin n) (q : List (Fin n)),
             walkCost w u v (q ++ [mid]) = walkCost w u mid q + w mid v := by
           intro u mid v q
@@ -687,11 +687,14 @@ theorem cot_scratchpad_parity_and_bellman_ford :
           · right; right
             refine ⟨[], by omega, ?_⟩
             have hle : (Finset.univ.inf fun u : Fin n =>
-                (if u = src then (0 : WithTop ℝ) else ⊤) + w u v) = w src v :=
-              le_antisymm (by simpa using Finset.inf_le (s := Finset.univ)
+                (if u = src then (0 : WithTop ℝ) else ⊤) + w u v) = w src v := by
+              apply le_antisymm
+              · have h1 := Finset.inf_le
                   (f := fun u : Fin n => (if u = src then (0 : WithTop ℝ) else ⊤) + w u v)
-                  (Finset.mem_univ src))
-                (Finset.le_inf fun u _ => by by_cases hu : u = src <;> simp [hu])
+                  (Finset.mem_univ src)
+                simpa using h1
+              · refine Finset.le_inf fun u _ => ?_
+                by_cases hu : u = src <;> simp [hu]
             simp [walkCost, hle]
         · have hne_n : (Finset.univ : Finset (Fin n)).Nonempty := ⟨src, Finset.mem_univ src⟩
           obtain ⟨u, _, hu⟩ := Finset.exists_mem_eq_inf Finset.univ hne_n
@@ -1100,12 +1103,13 @@ theorem looped_deq_cot_a39_witness :
     (by norm_num) (by norm_num)
   refine ⟨by norm_num, ?_, by norm_num, ?_, ?_, ?_, ?_⟩
   · dsimp only
-    refine ⟨fun i => by fin_cases i <;> simp [Fin.sum_univ_two] <;> norm_num,
-      fun i => by fin_cases i <;> simp [Fin.sum_univ_two] <;> norm_num,
+    refine ⟨fun i => by fin_cases i <;> simp <;> norm_num,
+      fun i => by fin_cases i <;> simp <;> norm_num,
       by simp [Fin.sum_univ_two]; norm_num,
       by simp [Fin.sum_univ_two]; norm_num⟩
   · refine ⟨by simpa using (hcheb.2.2.2.2.2.2.2.2 3).1, fun θ => ?_⟩
-    simpa using hcheb.2.2.2.2.2.2.2.1 3 θ
+    convert hcheb.2.2.2.2.2.2.2.1 3 θ using 2
+    norm_num
   · refine ⟨hcot.1 8, fun w₀ w => ?_⟩
     rw [hcot.2.1 8 (by omega) w₀ w]
     have hs : 0 ≤ ∑ i : Fin 8, w i ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
