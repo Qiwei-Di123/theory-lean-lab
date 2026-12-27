@@ -197,3 +197,4 @@ import TheoryLab.NNSubRiemannian.M40FreeProbNarayanaWeylDK
 import TheoryLab.NNSubRiemannian.A40ScoreMatchingTweedieAndPFODE
 import TheoryLab.NNSubRiemannian.D40PotentialHedgeReplicatorAndOMWU
 import TheoryLab.NNSubRiemannian.O41OffPolicyISPPOPolicyGradAndRLOO
+import TheoryLab.NNSubRiemannian.M41BlahutArimotoKraftAndLloydMax
