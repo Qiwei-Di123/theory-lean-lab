@@ -1819,9 +1819,11 @@ private lemma m42_t3_p5 :
           (2 / (m : ℝ)) * ∑ i : Fin m, inner ℝ (x t i - y t i) (r t i) := by
         simp_rw [inner_add_right, Finset.sum_add_distrib]; ring
       have hcancel : G * (δ ^ 2 / (μ * G)) = δ ^ 2 / μ := by
-        field_simp [hμ.ne', hGne]
+        have hGne' : G ≠ 0 := hGne
+        field_simp [hμ.ne', hGne']
+      dsimp only [W', W]
       rw [hsplit]
-      dsimp only [W, G]
+      dsimp only [G] at hcancel ⊢
       linarith [hV_core t ht, hr_bd, hcancel]
     dsimp only [W] at hW_le
     have hring :
@@ -1876,9 +1878,12 @@ private lemma m42_t3_p5 :
               ((m : ℝ)⁻¹ • ∑ j : Fin m, (K (x t i) (x t j) - K (y t i) (y t j)))) +
           (2 / (m : ℝ)) * ∑ i : Fin m, inner ℝ (x t i - y t i) (r t i) := by
         simp_rw [inner_add_right, Finset.sum_add_distrib]; ring
-      have hcancel : G * (δ ^ 2 / (μ * G)) = δ ^ 2 / μ := by field_simp [hμ.ne', hGne]
+      have hcancel : G * (δ ^ 2 / (μ * G)) = δ ^ 2 / μ := by
+        have hGne' : G ≠ 0 := hGne
+        field_simp [hμ.ne', hGne']
+      dsimp only [W', W]
       rw [hsplit]
-      dsimp only [W, G]
+      dsimp only [G] at hcancel ⊢
       linarith [hV_core t ht, hr_bd, hcancel]
     rw [hGeq] at hW_le
     have he_nn : 0 ≤ Real.exp (-2 * c * T) := (Real.exp_pos _).le
