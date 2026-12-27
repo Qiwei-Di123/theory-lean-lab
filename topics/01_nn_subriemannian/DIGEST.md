@@ -4781,5 +4781,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**第 158 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
 
+## 2026-12-27 · M32 验真卡片：【跨支柱 `M24 × M31 × A31 × O32 × D31` · 深化 `M-1 / M-4 / M-5` · **收官第 23 轮、第 159 个 Lean 文件！**】`β`-缩放 `CE + Z-Loss` 对数 PSD 进站时间律、三重对数 `Q/K/V` 敏感度进站律与第 23 轮统一证书
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3161/3161` jobs [M32 单文件 `17s`]，`check_integrity.py` **159** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M32TempPSDLogQKVAndUnified.lean`
+
+### 一句话白话
+**收官第 23 轮（`A31 → O32 → D31 → M32`），把 `SWA` 注意力 Jacobian 敏感度、逆温度 `β²` Fisher–Hessian 缩放、`Muon` 输出头有限时间 PSD 相变、三球矩形 `Q/K/V` 上下文无关上界与 `PAC` 泛化合成一张端到端证书：**
+1. **`β`-缩放 `Muon` `CE + Z-Loss` 对数 PSD 进站律（`D31 × M31`）**：令渐近裕量 `m = 1 - 2 α_z (log V + β R_h / λ) > 0`；哪怕输出头 `W_lm` 从球外 `R₀ > 1/λ` 启动，只要 **`t ≥ log((2 α_z β R_h (R₀ - 1/λ)) / m) / (η λ)`**，联合目标立即进入**全方向全局 PSD**！
+2. **三重对数矩形 `Q/K/V` 敏感度进站律（`D31 × M31`）**：`W_Q, W_K, W_V` 全员球外启动时，只要 **`t ≥ max_{k ∈ {q,k,v}} log((R_k - 1/λ_k)/ε_k)/(η_k λ_k)`**，即锁死与总长度 `T ≥ W + 1` 无关的窗口级灵敏度 **`‖D t‖ ≤ (R_x R_k √(min T (W+1)) / √2)(1/λ_v + ε_v)(1/λ_q + ε_q)(1/λ_k + ε_k) δ_q`**！
+3. **第 23 轮统一证书（`A31 × O32 × D31 × M24`）**：单条定理同时锁死 `β²` Fisher–Hessian 齐次缩放与 `1/2` 锐界、`Muon` 输出头 `|lse(β z_t)|` 天花板与全局 PSD、三球矩形 `Q/K/V` `SWA` 敏感度与有限假设类 `PAC` 泛化！
+
+### 成立前提（与审阅注记）
+- 全部定理保持完全矩形，零额外隐藏假设；2 组量化见证全部使用非零矩形矩阵并严格从各自 `1/λ_*` 球外启动，直接实例化主定理核验。评定为 **`MATCHES`**。
+
+### 极简具体例子（`swa_jac_temp_m32_witness`）
+- **对数 PSD 进站（`V = 4, d = 2, β = 2, α_z = 1/16, λ = 1, R₀ = 10, R_h = 1/2, η = 1/2 → t = 2`）**：`m ∈ [5/8, 7/8) < 9/8` 且 `9/8 ≤ (5/8) e ≤ m e`，直接实例化 `muon_temp_psd_log_time_scaling` 锁死 **`t = 2` 全方向全局 PSD（`∀ v ∈ ℝ⁴`）**！
+- **三球全员球外 `W_Q, W_K, W_V ∈ ℝ^{3×2}`（`R_* = 2, λ_* = 1, ε_* = 1/2, η_* = 1/2 → t = 2, T = 5, W = 1, δ_q = 1/2`）**：`2 log 2 ≤ 2`，直接锁死 **`‖D 2‖ ≤ 27 / 16`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M32TempPSDLogQKVAndUnified.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_temp_psd_log_time_scaling`、`muon_swa_qkv_triple_log_entry_scaling`、`unified_round23_swa_jac_temp_certificate`、`swa_jac_temp_m32_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**收官第 23 轮、第 159 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
+
 
 
