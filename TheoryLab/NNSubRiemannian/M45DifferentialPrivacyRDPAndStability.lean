@@ -845,7 +845,7 @@ theorem algorithmic_stability_and_dp_generalization :
                   simp_rw [← Finset.mul_sum, hp_sum, mul_one, hw_sum]
                 rw [hprob1, mul_one]
           _ = Real.exp ε * (∑ S : Fin n → Z, w S * eloss S (S i)) + δ := by rw [hswap i]
-      have havg := Finset.sum_le_sum fun (i : Fin n) _ => hper i
+      have havg := Finset.sum_le_sum (s := Finset.univ) fun (i : Fin n) _ => hper i
       simp only [Finset.sum_const, Finset.card_fin, nsmul_eq_mul, Finset.sum_add_distrib,
         ← Finset.mul_sum] at havg
       have hemp_sum : ∑ i : Fin n, ∑ S : Fin n → Z, w S * eloss S (S i) = (n : ℝ) * empRisk := by
