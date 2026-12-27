@@ -1184,7 +1184,7 @@ theorem replicator_kl_conservation_and_mwu_vs_mirrorprox :
         (fun s => (hH_deriv s).deriv) t 0
     have hmass : ∀ t, HasDerivAt (fun s => ∑ i, p s i) 0 t := by
       intro t
-      have hs := HasDerivAt.sum fun i _ => hdp t i
+      have hs := HasDerivAt.fun_sum fun i _ => hdp t i
       have hz : ∑ i, symReplicatorRHS A (p t) i = 0 := by
         unfold symReplicatorRHS rowPayoff
         have hskew_sum : ∑ i, p t i * ∑ j, A i j * p t j = -(∑ i, p t i * ∑ j, A i j * p t j) := by
@@ -1625,7 +1625,7 @@ theorem omwu_matching_pennies_phase_transition :
           simp [Complex.mul_re, Complex.mul_im] at this; linarith
         rw [Complex.normSq_apply, hre, him]
         have heq_ns : 1 / 2 * (1 / 2) + -(η - v / 2) * -(η - v / 2) = 2 * η ^ 2 - η * v := by
-          nlinarith [hv2]
+          linear_combination (1 / 4 : ℝ) * hv2
         rw [heq_ns]
         linarith [mul_pos hη hv_pos, hη_sq_lt]
       · have hre : r.re = 1 / 2 := by
@@ -1636,7 +1636,7 @@ theorem omwu_matching_pennies_phase_transition :
           simp [Complex.mul_re, Complex.mul_im] at this; linarith
         rw [Complex.normSq_apply, hre, him]
         have heq_ns : 1 / 2 * (1 / 2) + -(η + v / 2) * -(η + v / 2) = 2 * η ^ 2 + η * v := by
-          nlinarith [hv2]
+          linear_combination (1 / 4 : ℝ) * hv2
         rw [heq_ns]
         have hsq_lt : (η * v) ^ 2 < (1 - 2 * η ^ 2) ^ 2 := by
           have hcalc : (1 - 2 * η ^ 2) ^ 2 - (η * v) ^ 2 = 1 - 3 * η ^ 2 := by
@@ -1774,7 +1774,7 @@ theorem game_dynamics_d40_witness :
       have hsum2 : ∑ j : Fin 2, q0 j * Real.exp (η * (bilinearVal mpMat p0 q0 - colPayoff mpMat p0 j)) =
           (Real.exp (-η / 2) + Real.exp (η / 2)) / 2 := by
         rw [Fin.sum_univ_two, hval0, hATp0.1, hATp0.2]
-        simp only [q0, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+        simp only [q0, Matrix.cons_val_zero, Matrix.cons_val_one]
         ring_nf
       refine ⟨by rw [hdrift.1, hsum1, Real.log_one, zero_add, hsum2],
         hdrift.2.2 hη.ne' (Or.inr ⟨0, by rw [hATp0.1, hval0]; norm_num⟩)⟩
@@ -1798,7 +1798,7 @@ theorem game_dynamics_d40_witness :
         have hneq : (gameMWU mpMat (1 / 2) p0 q0).2 0 ≠ q0 0 := by
           dsimp only [gameMWU, mwuStep, mwuZ]
           rw [Fin.sum_univ_two, hATp0.1, hATp0.2]
-          simp only [q0, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+          simp only [q0, Matrix.cons_val_zero, Matrix.cons_val_one]
           have hlt : Real.exp (-(1 / 2 : ℝ) * (1 / 2)) < Real.exp (-(1 / 2 : ℝ) * (-1 / 2)) :=
             Real.exp_lt_exp.mpr (by norm_num)
           have hposZ : 0 < (1 / 2 : ℝ) * Real.exp (-(1 / 2 : ℝ) * (1 / 2)) +
