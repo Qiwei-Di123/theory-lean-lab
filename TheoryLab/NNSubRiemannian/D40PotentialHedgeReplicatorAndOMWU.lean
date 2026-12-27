@@ -1184,7 +1184,7 @@ theorem replicator_kl_conservation_and_mwu_vs_mirrorprox :
         (fun s => (hH_deriv s).deriv) t 0
     have hmass : ∀ t, HasDerivAt (fun s => ∑ i, p s i) 0 t := by
       intro t
-      have hs := HasDerivAt.fun_sum fun i _ => hdp t i
+      have hs := HasDerivAt.fun_sum (u := Finset.univ) fun i _ => hdp t i
       have hz : ∑ i, symReplicatorRHS A (p t) i = 0 := by
         unfold symReplicatorRHS rowPayoff
         have hskew_sum : ∑ i, p t i * ∑ j, A i j * p t j = -(∑ i, p t i * ∑ j, A i j * p t j) := by
@@ -1457,6 +1457,7 @@ on `2×2` Matching Pennies: `r² - (1 - 2iη) r - iη`. -/
 def omwuCharPoly (η : ℝ) (r : ℂ) : ℂ :=
   r ^ 2 - (1 - 2 * Complex.I * (η : ℂ)) * r - Complex.I * (η : ℂ)
 
+set_option maxHeartbeats 800000 in
 /-- **D40 Theorem 4 (Exact All-`η` Linearized OMWU Phase Transition on Matching Pennies)**:
 Completing the square `(2r - 1 + 2iη)² = 1 - 4η²` reveals the exact 5-regime spectrum:
 1. Underdamped `0 < η < 1/2`: `‖r‖² ∈ {(1 + √(1 - 4η²))/2, (1 - √(1 - 4η²))/2} ⊂ (0, 1)`.
