@@ -172,7 +172,7 @@ lemma klDiv_le_log_one_add_chi2 {n : ℕ} {π μ : Fin n → ℝ}
       μ i * (π i / μ i) ^ 2 / (1 + chi2Div π μ) - π i := by
     intro i
     by_cases h : π i = 0
-    · simp only [h, ↓reduceIte, zero_mul, sub_zero, zero_div, mul_zero]; exact le_rfl
+    · simp [h]
     · simp only [h, ↓reduceIte]
       have hπi : 0 < π i := lt_of_le_of_ne (hπ.1 i) (Ne.symm h)
       have hμi : 0 < μ i := hμ.1 i
@@ -261,9 +261,10 @@ theorem is_variance_chi2_ess_and_horizon_blowup :
         have hμi : 0 < μ i := hμ.1 i
         have hsq : Real.sqrt (μ i) * Real.sqrt (μ i) = μ i := Real.mul_self_sqrt hμi.le
         have hmul : μ i * |π i / μ i - 1| = |π i - μ i| := by
-          rw [← abs_of_pos hμi, ← abs_mul]
-          congr 1; field_simp [hμi.ne']
-        nlinarith [hsq, hmul]
+          calc μ i * |π i / μ i - 1| = |μ i| * |π i / μ i - 1| := by rw [abs_of_pos hμi]
+            _ = |μ i * (π i / μ i - 1)| := (abs_mul _ _).symm
+            _ = |π i - μ i| := by congr 1; field_simp [hμi.ne']
+        rw [← mul_assoc, hsq, hmul]
       rw [habs]
       have h := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin n))
         (fun i => Real.sqrt (μ i)) (fun i => Real.sqrt (μ i) * |π i / μ i - 1|)
@@ -329,7 +330,7 @@ theorem ppo_clipped_surrogate_and_trust_region :
       (∀ s, IsSimplex (π s) ∧ IsSimplex (π' s)) →
       IsSimplex dπ → IsSimplex dπ' →
       (∀ s', dπ s' = (1 - γ) * μ s' + γ * ∑ s, dπ s * ∑ a, π s a * P s a s') →
-      (∀ s', dπ' s' = (1 - γ) * μ s' + γ * ∑ s, dπ' s * ∑ a, π' s a s') →
+      (∀ s', dπ' s' = (1 - γ) * μ s' + γ * ∑ s, dπ' s * ∑ a, π' s a * P s a s') →
       (∀ s, tvDist (π' s) (π s) ≤ δ) →
       (∀ s a, |Aπ s a| ≤ M) →
       (∑ s, |dπ' s - dπ s| ≤ 2 * γ * δ / (1 - γ)) ∧
@@ -348,11 +349,11 @@ theorem ppo_clipped_surrogate_and_trust_region :
     have heq_neg_lo : ∀ x, A < 0 → x < 1 - ε → ppoClip ε x A = (1 - ε) * A := by
       intro x hA hx
       unfold ppoClip clipRatio
-      rw [min_eq_right (by linarith), max_eq_left hx.le, min_eq_right (by nlinarith)]
+      rw [min_eq_right (show x ≤ 1 + ε by linarith), max_eq_left hx.le, min_eq_right (by nlinarith)]
     have heq_pos_lo : ∀ x, 0 < A → x < 1 - ε → ppoClip ε x A = x * A := by
       intro x hA hx
       unfold ppoClip clipRatio
-      rw [min_eq_right (by linarith), max_eq_left hx.le, min_eq_left (by nlinarith)]
+      rw [min_eq_right (show x ≤ 1 + ε by linarith), max_eq_left hx.le, min_eq_left (by nlinarith)]
     have heq_neg_hi : ∀ x, A < 0 → 1 + ε < x → ppoClip ε x A = x * A := by
       intro x hA hx
       unfold ppoClip clipRatio
@@ -388,7 +389,9 @@ theorem ppo_clipped_surrogate_and_trust_region :
             = ∑ i, π i * |π' i / π i - 1| := by
                 refine Finset.sum_congr rfl fun i _ => ?_
                 have hπi : 0 < π i := hπ.1 i
-                rw [← abs_of_pos hπi, ← abs_mul]; congr 1; field_simp [hπi.ne']
+                calc |π' i - π i| = |π i * (π' i / π i - 1)| := by congr 1; field_simp [hπi.ne']
+                  _ = |π i| * |π' i / π i - 1| := abs_mul _ _
+                  _ = π i * |π' i / π i - 1| := by rw [abs_of_pos hπi]
           _ ≤ ∑ i, π i * ε := Finset.sum_le_sum fun i _ =>
                 mul_le_mul_of_nonneg_left (hrat i) (hπ.1 i).le
           _ = (∑ i, π i) * ε := (Finset.sum_mul _ _ _).symm
@@ -430,7 +433,7 @@ theorem ppo_clipped_surrogate_and_trust_region :
             exact Finset.sum_congr rfl fun a _ => by ring
           linarith [mul_sub (dπ s) (∑ a, π' s a * P s a s') (∑ a, π s a * P s a s'),
             congrArg (dπ s * ·) hinner]
-        linarith
+        linear_combination γ * halg
       calc ∑ s', |dπ' s' - dπ s'|
           = γ * ∑ s', |∑ s, (dπ' s - dπ s) * ∑ a, π' s a * P s a s' +
                        ∑ s, dπ s * ∑ a, (π' s a - π s a) * P s a s'| := by
@@ -480,7 +483,7 @@ theorem ppo_clipped_surrogate_and_trust_region :
                 refine Finset.sum_congr rfl fun a _ => ?_
                 rw [← Finset.mul_sum, hPsum s a, mul_one]
         _ ≤ γ * (∑ s, |dπ' s - dπ s| + 2 * δ) := by
-              refine mul_le_mul_of_nonneg_left (add_le_add_left ?_ _) hγ0
+              refine mul_le_mul_of_nonneg_left (add_le_add le_rfl ?_) hγ0
               calc ∑ s, dπ s * ∑ a, |π' s a - π s a|
                   ≤ ∑ s, dπ s * (2 * δ) := Finset.sum_le_sum fun s _ =>
                       mul_le_mul_of_nonneg_left (by have := htv s; unfold tvDist at this; linarith) (hdπ.1 s)
@@ -676,10 +679,10 @@ theorem rl_is_ppo_rloo_o41_witness :
     exact ⟨by linarith [htr.1], by linarith [htr.2.1], by linarith [htr.2.2.1, htr.2.2.2]⟩
   · dsimp only
     refine ⟨by rw [Fin.sum_univ_two]; simp; norm_num,
-      by rw [Fin.sum_univ_two, Fin.sum_univ_two]; simp [Real.norm_eq_abs]; norm_num,
-      by rw [Fin.sum_univ_two]; simp [Real.norm_eq_abs]; norm_num,
-      by rw [Fin.sum_univ_two]; simp [Real.norm_eq_abs]; norm_num,
-      by rw [Fin.sum_univ_two]; simp [Real.norm_eq_abs]; norm_num⟩
+      by rw [Fin.sum_univ_two, Fin.sum_univ_two]; simp [Real.norm_eq_abs, abs_of_neg (show (-3 : ℝ) < 0 by norm_num)]; norm_num,
+      by rw [Fin.sum_univ_two]; simp [Real.norm_eq_abs, smul_eq_mul, abs_of_neg (show (-3 : ℝ) < 0 by norm_num)]; norm_num,
+      by rw [Fin.sum_univ_two]; simp [Real.norm_eq_abs, smul_eq_mul, abs_of_neg (show (-3 : ℝ) < 0 by norm_num)]; norm_num,
+      by rw [Fin.sum_univ_two]; simp [Real.norm_eq_abs, smul_eq_mul, abs_of_neg (show (-3 : ℝ) < 0 by norm_num)]; norm_num⟩
   · dsimp only
     have h := hrloo.2 (by norm_num : 2 ≤ 4) (0 : Fin 4) (fun j i => if j = i then (1 : ℝ) else 0) 1
       (by simp) (fun j hj => by simp [hj])
