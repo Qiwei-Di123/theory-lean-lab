@@ -185,50 +185,28 @@ private lemma sum_fin_diff :
       ∑ j : Fin n, (f j.succ - f j.castSucc) = f (Fin.last n) - f 0
   | 0, f => by simp
   | n + 1, f => by
-    rw [Fin.sum_univ_castSucc, sum_fin_diff n (fun i => f i.castSucc)]
-    simp only [Fin.succ_castSucc, Fin.last_succ, Fin.castSucc_zero, Fin.succ_last]
+    rw [Fin.sum_univ_castSucc]
+    have hprev : ∑ i : Fin n, (f i.castSucc.succ - f i.castSucc.castSucc) =
+        ∑ i : Fin n, (f i.succ.castSucc - f i.castSucc.castSucc) :=
+      Finset.sum_congr rfl fun i _ => by rw [Fin.succ_castSucc]
+    rw [hprev, sum_fin_diff n (fun i => f i.castSucc)]
+    simp only [Fin.last_succ, Fin.castSucc_zero, Fin.succ_last]
     ring
 
 private lemma strictMono_of_step {N : ℕ} (x : Fin (N + 1) → ℝ)
     (hx : ∀ i : Fin N, x i.castSucc < x i.succ) : StrictMono x := by
+  have haux : ∀ (b : ℕ) (hb : b ≤ N) (a : ℕ), a < b → x ⟨a, by omega⟩ < x ⟨b, by omega⟩ := by
+    intro b
+    induction b with
+    | zero => intro _ a ha; omega
+    | succ b ih =>
+      intro hb a ha
+      have hstep : x ⟨b, by omega⟩ < x ⟨b + 1, by omega⟩ := hx ⟨b, by omega⟩
+      rcases eq_or_lt_of_le (Nat.lt_succ_iff.mp ha) with rfl | hlt
+      · exact hstep
+      · exact lt_trans (ih (by omega) a hlt) hstep
   intro i j hij
-  have haux : ∀ k : ℕ, ∀ hk : i.val + k ≤ N, i.val + k = j.val → x i < x j := by
-    intro k
-    induction k with
-    | zero =>
-      intro _ heq
-      exact absurd (Fin.ext (by omega : i.val = j.val)) hij.ne
-    | succ k ih =>
-      intro hk heq
-      rcases eq_or_ne k 0 with rfl | hk0
-      · have hstep := hx ⟨i.val, by omega⟩
-        have h1 : (⟨i.val, by omega⟩ : Fin N).castSucc = i := Fin.ext rfl
-        have h2 : (⟨i.val, by omega⟩ : Fin N).succ = j := Fin.ext (by simp; omega)
-        rwa [h1, h2] at hstep
-      · let mid : Fin (N + 1) := ⟨i.val + k, by omega⟩
-        have h1 : x i < x mid := by
-          have : ∀ k', 1 ≤ k' → i.val + k' ≤ N → x i < x ⟨i.val + k', by omega⟩ := by
-            intro k'
-            induction k' with
-            | zero => intro h0; omega
-            | succ k'' ih' =>
-              intro _ hle
-              rcases eq_or_ne k'' 0 with rfl | hne
-              · have hs := hx ⟨i.val, by omega⟩
-                have ha : (⟨i.val, by omega⟩ : Fin N).castSucc = i := Fin.ext rfl
-                have hb : (⟨i.val, by omega⟩ : Fin N).succ = ⟨i.val + 1, by omega⟩ := Fin.ext rfl
-                rwa [ha, hb] at hs
-              · have hprev := ih' (by omega) (by omega)
-                have hs := hx ⟨i.val + k'', by omega⟩
-                exact lt_trans hprev hs
-          exact this k (by omega) (by omega)
-        have h2 : x mid < x j := by
-          have hs := hx ⟨i.val + k, by omega⟩
-          have ha : (⟨i.val + k, by omega⟩ : Fin N).castSucc = mid := Fin.ext rfl
-          have hb : (⟨i.val + k, by omega⟩ : Fin N).succ = j := Fin.ext (by simp; omega)
-          rwa [ha, hb] at hs
-        exact lt_trans h1 h2
-  exact haux (j.val - i.val) (by omega) (by omega)
+  exact haux j.val (by omega) i.val hij
 
 private lemma relu_mul_nonneg {w z : ℝ} (hw : 0 ≤ w) : relu (w * z) = w * relu z := by
   unfold relu
@@ -327,10 +305,14 @@ private lemma tv1_lower_bound {N m : ℕ} (hN : 2 ≤ N)
       · have hb1 := (relu_affine_slope_props (w k) (b k) hlast_lt).1 hw
         have hb0 := (relu_affine_slope_props (w k) (b k) h0_lt).1 hw
         rw [abs_of_nonneg hw]
+        dsimp only [s]
+        change _ - _ ≤ w k
         linarith [hb1.2, hb0.1]
       · have hb1 := (relu_affine_slope_props (w k) (b k) hlast_lt).2 hw.le
         have hb0 := (relu_affine_slope_props (w k) (b k) h0_lt).2 hw.le
         rw [abs_of_neg hw]
+        dsimp only [s]
+        change _ - _ ≤ -w k
         linarith [hb1.2, hb0.1]
     have hmatch : ∑ j : Fin (N - 1), |a k *
         ((relu (w k * x ⟨j.val + 2, by omega⟩ + b k) - relu (w k * x ⟨j.val + 1, by omega⟩ + b k)) /
@@ -380,8 +362,11 @@ private lemma tv1_lower_bound {N m : ℕ} (hN : 2 ≤ N)
     · intro hbal
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun k _ => ?_
-      rw [abs_mul, hbal k]
-      nlinarith [sq_abs (a k), sq_abs (w k), hbal k]
+      have hsq_eq : a k ^ 2 = w k ^ 2 := by
+        have h1 : |a k| ^ 2 = |w k| ^ 2 := congrArg (· ^ 2) (hbal k)
+        rwa [sq_abs, sq_abs] at h1
+      rw [abs_mul, hbal k, ← sq, sq_abs, hsq_eq]
+      ring
 
 /-- **Theorem 1 (Savarese–Evron–Soudry–Srebro Exact Infinite-Width ReLU `TV¹` Representer Theorem)**:
 For every `N ≥ 2`, every strictly increasing grid `x : Fin (N + 1) → ℝ`, and every target vector
@@ -448,7 +433,7 @@ theorem relu_tv1_exact_representer_theorem {N : ℕ} (hN : 2 ≤ N)
       have hz : ∑ j : Fin (N - 1), δ j * relu (x 0 - x ⟨j.val + 1, by omega⟩) = 0 := by
         refine Finset.sum_eq_zero fun j _ => ?_
         have hle : x 0 ≤ x ⟨j.val + 1, by omega⟩ :=
-          (hx_sm (show (0 : Fin (N + 1)) < ⟨j.val + 1, by omega⟩ by simp)).le
+          (hx_sm (show (0 : Fin (N + 1)) < ⟨j.val + 1, by omega⟩ by simp [Fin.lt_def])).le
         unfold relu
         rw [max_eq_left (by linarith), mul_zero]
       have h0 : (⟨0, by omega⟩ : Fin (N + 1)) = 0 := Fin.ext rfl
@@ -520,7 +505,9 @@ theorem relu_tv1_exact_representer_theorem {N : ℕ} (hN : 2 ≤ N)
               refine Finset.sum_bij
                 (fun j hj => (⟨j.val, (Finset.mem_filter.mp hj).2⟩ : Fin k))
                 (fun _ _ => Finset.mem_univ _)
-                (fun j₁ _ j₂ _ h => Fin.ext (congrArg Fin.val h))
+                (fun j₁ _ j₂ _ h => Fin.ext (by
+                  have hv := congrArg (fun z : Fin k => z.val) h
+                  exact hv))
                 (fun i _ => ⟨⟨i.val, by omega⟩,
                   Finset.mem_filter.mpr ⟨Finset.mem_univ _, i.isLt⟩, Fin.ext rfl⟩)
                 (fun _ _ => rfl)
@@ -726,7 +713,10 @@ theorem relu_homogeneous_noether_and_positive_cone_flow :
           have : -(∑ j : Fin m, 2 * R i * (((∑ i' : Fin d, R i' * W j i' t) / (2 * (d : ℝ))) * W j i t +
               a j t * ((a j t * R i) / (2 * (d : ℝ))))) =
               ∑ j : Fin m, -(2 * R i * (((∑ i' : Fin d, R i' * W j i' t) / (2 * (d : ℝ))) * W j i t +
-              a j t * ((a j t * R i) / (2 * (d : ℝ))))) := Finset.sum_neg_distrib.symm
+              a j t * ((a j t * R i) / (2 * (d : ℝ))))) :=
+                (Finset.sum_neg_distrib (f := fun j : Fin m =>
+                  2 * R i * (((∑ i' : Fin d, R i' * W j i' t) / (2 * (d : ℝ))) * W j i t +
+                  a j t * ((a j t * R i) / (2 * (d : ℝ)))))).symm
           rw [this]
           refine Finset.sum_congr rfl fun j _ => by ring
         calc ∑ i : Fin d, 2 * R i * (-(∑ j : Fin m,
@@ -748,28 +738,29 @@ theorem relu_homogeneous_noether_and_positive_cone_flow :
               rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
               have hcomm : ∑ i' : Fin d, R i' * W j i' t = ∑ i : Fin d, W j i t * R i :=
                 Finset.sum_congr rfl fun i _ => mul_comm _ _
-              rw [hcomm, sq]
+              rw [hcomm, ← sq]
           _ = -(2 * (∑ j : Fin m, ((∑ i : Fin d, W j i t * R i) ^ 2 +
               a j t ^ 2 * ∑ i : Fin d, R i ^ 2)) / (2 * (d : ℝ))) := by ring
       rw [hrearr]; ring
-    have hnn : 0 ≤ ∑ j : Fin m, ((∑ i : Fin d, W j i t * R i) ^ 2 +
-        a j t ^ 2 * ∑ i : Fin d, R i ^ 2) :=
-      Finset.sum_nonneg fun j _ => add_nonneg (sq_nonneg _)
-        (mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ => sq_nonneg _))
-    refine ⟨hbal, hloss, by rw [neg_div]; exact neg_nonpos.mpr (div_nonneg hnn hd_pos.le), ?_⟩
-    rintro ⟨⟨i₀, hi₀⟩, ⟨j₀, hj₀⟩⟩
-    have hR2_pos : 0 < ∑ i : Fin d, R i ^ 2 := by
-      have hterm : 0 < R i₀ ^ 2 := sq_pos_of_ne_zero hi₀
-      exact lt_of_lt_of_le hterm (Finset.single_le_sum (fun i _ => sq_nonneg (R i)) (Finset.mem_univ i₀))
-    have hterm_pos : 0 < (∑ i : Fin d, W j₀ i t * R i) ^ 2 + a j₀ t ^ 2 * ∑ i : Fin d, R i ^ 2 :=
-      add_pos_of_nonneg_of_pos (sq_nonneg _) (mul_pos (sq_pos_of_ne_zero hj₀) hR2_pos)
-    have hsum_pos : 0 < ∑ j : Fin m, ((∑ i : Fin d, W j i t * R i) ^ 2 +
-        a j t ^ 2 * ∑ i : Fin d, R i ^ 2) :=
-      lt_of_lt_of_le hterm_pos
-        (Finset.single_le_sum (fun j _ => add_nonneg (sq_nonneg _)
-          (mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ => sq_nonneg _))) (Finset.mem_univ j₀))
-    rw [neg_div]
-    exact neg_lt_zero.mpr (div_pos hsum_pos hd_pos)
+    let termE : Fin m → ℝ := fun j =>
+      (∑ i : Fin d, W j i t * R i) ^ 2 + a j t ^ 2 * ∑ i : Fin d, R i ^ 2
+    have htermE_nn : ∀ j : Fin m, 0 ≤ termE j := fun j =>
+      add_nonneg (sq_nonneg _) (mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ => sq_nonneg (R i)))
+    have hnn : 0 ≤ ∑ j : Fin m, termE j := Finset.sum_nonneg fun j _ => htermE_nn j
+    refine ⟨hbal, hloss, ?_, ?_⟩
+    · rw [neg_div]
+      exact neg_nonpos.mpr (div_nonneg hnn hd_pos.le)
+    · rintro ⟨⟨i₀, hi₀⟩, ⟨j₀, hj₀⟩⟩
+      have hR2_pos : 0 < ∑ i : Fin d, R i ^ 2 :=
+        lt_of_lt_of_le (sq_pos_of_ne_zero hi₀)
+          (Finset.single_le_sum (fun i _ => sq_nonneg (R i)) (Finset.mem_univ i₀))
+      have hterm_pos : 0 < termE j₀ :=
+        add_pos_of_nonneg_of_pos (sq_nonneg _) (mul_pos (sq_pos_of_ne_zero hj₀) hR2_pos)
+      have hsum_pos : 0 < ∑ j : Fin m, termE j :=
+        lt_of_lt_of_le hterm_pos
+          (Finset.single_le_sum (fun j _ => htermE_nn j) (Finset.mem_univ j₀))
+      rw [neg_div]
+      exact neg_lt_zero.mpr (div_pos hsum_pos hd_pos)
 
 /-! ### Section 3: Single-Frequency `ℤ_p` Fourier Circuit vs. Memorizer Grokking Norm Crossover -/
 
@@ -958,7 +949,7 @@ private lemma cos_mod_margin {p : ℕ} (hp : 3 ≤ p) (a b c : Fin p) :
         have hd'_cast : (d' : ℝ) = (p : ℝ) - (d : ℝ) := by
           rw [show d' = p - d from rfl, Nat.cast_sub hd_lt.le]
         have harg : 2 * Real.pi * (d : ℝ) / (p : ℝ) = 2 * Real.pi - 2 * Real.pi * (d' : ℝ) / (p : ℝ) := by
-          rw [hd'_cast]; field_simp [hp_pos.ne']
+          rw [hd'_cast]; field_simp [hp_pos.ne']; ring
         rw [harg, Real.cos_two_pi_sub]
       rw [hflip]
       have hlo : 2 * Real.pi / (p : ℝ) ≤ 2 * Real.pi * (d' : ℝ) / (p : ℝ) := by
@@ -1083,7 +1074,7 @@ theorem zp_grokking_fourier_vs_memorizer_norm_crossover (p : ℕ) (hp : 5 ≤ p)
 /-! ### Section 4: Concrete Witnesses (`D42`) -/
 
 /-- **Theorem 4 (Concrete `D42` Witnesses)**:
-1. `TV¹` Representer on `[0, 1, 2, 3] → [0, 1, 0, 2]` (`TV¹ = 6`): EVERY width-`m` ReLU net fitting
+1. `TV¹` Representer on `[0, 1, 2, 3] → [0, 1, 0, 3]` (`TV¹ = 6`): EVERY width-`m` ReLU net fitting
    the 4 points has `(1/2) ∑ (a_k² + w_k²) ≥ 6`, while an explicit 2-neuron balanced net attains `6`.
 2. 2-neuron coupled positive-cone ReLU Noether conservation & strict loss dissipation witness
    (`a_0 = 1, W_0 = (1, 0), a_1 = 1, W_1 = (0, 1), c = (2, 1)`).
@@ -1092,7 +1083,7 @@ theorem zp_grokking_fourier_vs_memorizer_norm_crossover (p : ℕ) (hp : 5 ≤ p)
    for any training set `S` of size `|S| ≥ 421`. -/
 theorem relu_tv1_noether_grokking_d42_witness :
     let x : Fin 4 → ℝ := ![0, 1, 2, 3]
-    let y : Fin 4 → ℝ := ![0, 1, 0, 2]
+    let y : Fin 4 → ℝ := ![0, 1, 0, 3]
     let cP : Fin 2 → ℝ := ![2, 1]
     let aP : Fin 2 → ℝ → ℝ := ![fun τ => 1 + τ / 4, fun _ => 1]
     let WP : Fin 2 → Fin 2 → ℝ → ℝ :=
@@ -1116,17 +1107,18 @@ theorem relu_tv1_noether_grokking_d42_witness :
       421 ≤ S.card →
       fourierGenNormSq 29 < ∑ z : Fin 29 × Fin 29, ∑ c : Fin 29, (mem z c) ^ 2) := by
   let x : Fin 4 → ℝ := ![0, 1, 2, 3]
-  let y : Fin 4 → ℝ := ![0, 1, 0, 2]
+  let y : Fin 4 → ℝ := ![0, 1, 0, 3]
   let cP : Fin 2 → ℝ := ![2, 1]
   let aP : Fin 2 → ℝ → ℝ := ![fun τ => 1 + τ / 4, fun _ => 1]
   let WP : Fin 2 → Fin 2 → ℝ → ℝ :=
     ![![fun τ => 1 + τ / 4, fun _ => 0], ![fun τ => τ / 4, fun _ => 1]]
   have hx : ∀ i : Fin 3, x i.castSucc < x i.succ := by
-    intro i; fin_cases i <;> norm_num [x]
+    intro i; fin_cases i <;> simp [x] <;> norm_num
   have htv : discreteTV1 x y = 6 := by
-    unfold discreteTV1 secSlope
-    rw [show (3 - 1 : ℕ) = 2 from rfl, Fin.sum_univ_two]
-    norm_num [x, y]
+    change ∑ j : Fin 2, |secSlope x y ⟨j.val + 1, by omega⟩ - secSlope x y ⟨j.val, by omega⟩| = 6
+    rw [Fin.sum_univ_two]
+    simp [secSlope, x, y]
+    norm_num
   have hrep := relu_tv1_exact_representer_theorem (N := 3) (by norm_num) x y hx
   have hnoeth := relu_homogeneous_noether_and_positive_cone_flow.2.2 (m := 2) (d := 2) (by norm_num)
     cP aP WP 0
