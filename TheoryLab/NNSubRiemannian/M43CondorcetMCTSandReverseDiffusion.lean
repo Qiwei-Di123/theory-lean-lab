@@ -97,14 +97,12 @@ private lemma majErr_one_sub (p : ℝ) (m : ℕ) :
   unfold majErr majWin
   refine Finset.sum_nbij (fun k => 2 * m + 1 - k) ?_ ?_ ?_ ?_
   · intro k hk
-    rw [Finset.mem_range] at hk
-    rw [Finset.mem_Ico]; omega
+    simp only [Finset.mem_coe, Finset.mem_range, Finset.mem_Ico] at hk ⊢; omega
   · intro a ha b hb hab
-    rw [Finset.mem_range] at ha hb
-    omega
+    simp only [Finset.mem_coe, Finset.mem_range] at ha hb; omega
   · intro j hj
-    rw [Finset.mem_Ico] at hj
-    exact ⟨2 * m + 1 - j, by rw [Finset.mem_range]; omega, by omega⟩
+    simp only [Finset.mem_coe, Finset.mem_Ico] at hj
+    exact ⟨2 * m + 1 - j, by simp only [Finset.mem_coe, Finset.mem_range]; omega, by omega⟩
   · intro k hk
     rw [Finset.mem_range] at hk
     have hle : k ≤ 2 * m + 1 := by omega
@@ -131,7 +129,7 @@ private lemma binTerm_step_two (p : ℝ) (n k : ℕ) :
       ↓reduceIte, mul_zero, add_zero, show (0 : ℕ) ≤ 1 by omega]
     ring
   | 1 =>
-    simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
+    simp only [and_false, ↓reduceIte,
       Nat.sub_self, show (1 : ℕ) ≤ 1 by omega, mul_zero, add_zero, Nat.choose_one_right,
       Nat.choose_zero_right, pow_one, pow_zero, Nat.sub_zero]
     have hsub : n + 2 - 1 = n + 1 := by omega
@@ -139,7 +137,7 @@ private lemma binTerm_step_two (p : ℝ) (n k : ℕ) :
     rw [hsub]
     push_cast
     by_cases hn : n = 0
-    · subst hn; simp; ring
+    · subst hn; simp
     · have : n - 1 + 1 = n := by omega
       have hpw : (1 - p) ^ n = (1 - p) ^ (n - 1) * (1 - p) := by
         conv_lhs => rw [← this]
@@ -153,10 +151,8 @@ private lemma binTerm_step_two (p : ℝ) (n k : ℕ) :
       show j + 2 - 2 = j by omega]
     have hch : Nat.choose (n + 2) (j + 2) =
         Nat.choose n (j + 2) + 2 * Nat.choose n (j + 1) + Nat.choose n j := by
-      have h1 := Nat.choose_succ_succ (n + 1) (j + 1)
-      have h2 := Nat.choose_succ_succ n (j + 1)
-      have h3 := Nat.choose_succ_succ n j
-      omega
+      rw [Nat.choose_succ_succ (n + 1) (j + 1), Nat.choose_succ_succ n (j + 1),
+        Nat.choose_succ_succ n j]; ring
     have hchR : (Nat.choose (n + 2) (j + 2) : ℝ) =
         (Nat.choose n (j + 2) : ℝ) + 2 * (Nat.choose n (j + 1) : ℝ) + (Nat.choose n j : ℝ) := by
       exact_mod_cast hch
@@ -216,10 +212,12 @@ private lemma majErr_succ_sub (p : ℝ) (m : ℕ) :
       | zero => simp [Finset.sum_range_succ]
       | succ m' =>
         rw [Finset.sum_range_succ', Finset.sum_range_succ']
-        simp only [Nat.zero_le, ↓reduceIte, add_zero, show (1 : ℕ) ≤ 1 by omega,
+        simp only [show (0 : ℕ) ≤ 1 by omega, show (0 : ℕ) + 1 ≤ 1 by omega,
+          ↓reduceIte, add_zero,
           show ∀ k : ℕ, ¬ (k + 1 + 1 ≤ 1) by intro k; omega,
           show ∀ k : ℕ, k + 1 + 1 - 2 = k by intro k; omega]
-        rw [Finset.sum_range_succ]
+        rw [show 2 * (m' + 1) + 1 = 2 * m' + 3 by omega]
+        rw [Finset.sum_range_succ _ (m' + 1)]
         ring
     rw [hs1, hs2, hs3]
   have hch : Nat.choose (2 * m + 1) (m + 1) = Nat.choose (2 * m + 1) m := by
@@ -246,10 +244,10 @@ private lemma choose_half_sum (m : ℕ) :
   have hsym : ∑ k ∈ Finset.Ico (m + 1) (2 * m + 2), Nat.choose (2 * m + 1) k =
       ∑ k ∈ Finset.range (m + 1), Nat.choose (2 * m + 1) k := by
     refine Finset.sum_nbij (fun k => 2 * m + 1 - k) ?_ ?_ ?_ ?_
-    · intro k hk; rw [Finset.mem_Ico] at hk; rw [Finset.mem_range]; omega
-    · intro a ha b hb hab; rw [Finset.mem_Ico] at ha hb; omega
-    · intro j hj; rw [Finset.mem_range] at hj
-      exact ⟨2 * m + 1 - j, by rw [Finset.mem_Ico]; omega, by omega⟩
+    · intro k hk; simp only [Finset.mem_coe, Finset.mem_Ico, Finset.mem_range] at hk ⊢; omega
+    · intro a ha b hb hab; simp only [Finset.mem_coe, Finset.mem_Ico] at ha hb; omega
+    · intro j hj; simp only [Finset.mem_coe, Finset.mem_range] at hj
+      exact ⟨2 * m + 1 - j, by simp only [Finset.mem_coe, Finset.mem_Ico]; omega, by omega⟩
     · intro k hk; rw [Finset.mem_Ico] at hk
       exact (Nat.choose_symm (by omega : k ≤ 2 * m + 1)).symm
   rw [hsym] at hsplit
@@ -258,7 +256,7 @@ private lemma choose_half_sum (m : ℕ) :
   have hnat : ∑ k ∈ Finset.range (m + 1), Nat.choose (2 * m + 1) k = 2 ^ (2 * m) := by omega
   exact_mod_cast hnat
 
-private lemma one_sub_mul_le_pow_local {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (B : ℕ) :
+private lemma one_sub_mul_le_pow_local {x : ℝ} (_hx0 : 0 ≤ x) (hx1 : x ≤ 1) (B : ℕ) :
     1 - (B : ℝ) * x ≤ (1 - x) ^ B := by
   induction B with
   | zero => simp
@@ -435,7 +433,7 @@ theorem majority_vote_condorcet_and_branching_backtracking :
         simpa using ((hasDerivAt_id q).const_mul p).const_add (1 - p)
       have hpow := hlin.pow B
       convert hpow.sub (hasDerivAt_id q) using 1; ring
-    have hg1 : g 1 = 0 := by simp [g]; ring
+    have hg1 : g 1 = 0 := by simp [g]
     have hg0 : 0 < g 0 := by
       simp only [g, mul_zero, add_zero, sub_zero]
       exact pow_pos (by linarith) B
@@ -478,7 +476,7 @@ theorem majority_vote_condorcet_and_branching_backtracking :
         simp only [gwExtinct]
         calc (1 - p + p * gwExtinct p B H) ^ B
             ≤ (1 - p + p * qStar) ^ B :=
-              pow_le_pow_left₀ (by nlinarith [(gwExtinct_bounds hp0 hp1 B H).1]) (by nlinarith) B
+              pow_le_pow_left₀ (by nlinarith [(gwExtinct_bounds hp0.le hp1.le B H).1]) (by nlinarith) B
           _ = qStar := hfp
     linarith
   · intro p hp1 hp2
@@ -517,20 +515,20 @@ theorem majority_vote_condorcet_and_branching_backtracking :
       rw [hstep]
       have hden1 : 0 < (H : ℝ) + 4 := by positivity
       have hden2 : 0 < ((H + 1 : ℕ) : ℝ) + 4 := by positivity
-      have hmono_quad : ∀ u : ℝ, 0 ≤ u → u ≤ 1 → u - u ^ 2 / 4 ≤
+      have hmono_quad : ∀ u : ℝ, 0 ≤ u → u ≤ 1 → u ≤ 4 / ((H : ℝ) + 4) → u - u ^ 2 / 4 ≤
           4 / ((H : ℝ) + 4) - (4 / ((H : ℝ) + 4)) ^ 2 / 4 := by
-        intro u hu0 hu1
-        have hle_bd : u ≤ 4 / ((H : ℝ) + 4) := ih
+        intro u hu0 hu1 hle_bd
         have hbd_le1 : 4 / ((H : ℝ) + 4) ≤ 1 := (div_le_one hden1).mpr (by linarith [Nat.cast_nonneg (α := ℝ) H])
         nlinarith
       calc s - s ^ 2 / 4
-          ≤ 4 / ((H : ℝ) + 4) - (4 / ((H : ℝ) + 4)) ^ 2 / 4 := hmono_quad s hs0 hs1
+          ≤ 4 / ((H : ℝ) + 4) - (4 / ((H : ℝ) + 4)) ^ 2 / 4 := hmono_quad s hs0 hs1 ih
         _ ≤ 4 / (((H + 1 : ℕ) : ℝ) + 4) := by
-            push_cast
+            rw [show (((H + 1 : ℕ) : ℝ) + 4) = (H : ℝ) + 5 by push_cast; ring]
             rw [sub_le_iff_le_add]
             have hdiff : 4 / ((H : ℝ) + 4) - 4 / ((H : ℝ) + 5) = 4 / (((H : ℝ) + 4) * ((H : ℝ) + 5)) := by
               field_simp [hden1.ne', (by linarith : (H : ℝ) + 5 ≠ 0)]; ring
-            have hsq_eq : (4 / ((H : ℝ) + 4)) ^ 2 / 4 = 4 / ((H : ℝ) + 4) ^ 2 := by ring
+            have hsq_eq : (4 / ((H : ℝ) + 4)) ^ 2 / 4 = 4 / ((H : ℝ) + 4) ^ 2 := by
+              field_simp [hden1.ne']; ring
             have hle_sq : 4 / (((H : ℝ) + 4) * ((H : ℝ) + 5)) ≤ 4 / ((H : ℝ) + 4) ^ 2 :=
               div_le_div_of_nonneg_left (by norm_num) (by positivity) (by nlinarith)
             linarith
@@ -660,7 +658,7 @@ theorem ucb1_mcts_regret_and_optimistic_allocation
           (∑ i ∈ small, (μ iStar - μ i) * (N i : ℝ)) +
           (∑ i ∈ big, (μ iStar - μ i) * (N i : ℝ)) := by
         rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun i => μ iStar - μ i ≤ δ)]
-        congr 1; exact Finset.sum_congr (by ext i; simp [big, not_le]) fun _ _ => rfl
+        congr 1; exact Finset.sum_congr (by ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, big, not_le]) fun _ _ => rfl
       have hsm : ∑ i ∈ small, (μ iStar - μ i) * (N i : ℝ) ≤
           Real.sqrt (4 * c * (K : ℝ) * T * Real.log T) := by
         calc ∑ i ∈ small, (μ iStar - μ i) * (N i : ℝ)
@@ -673,9 +671,10 @@ theorem ucb1_mcts_regret_and_optimistic_allocation
                 (Finset.sum_le_univ_sum_of_nonneg fun i => Nat.cast_nonneg _) hδ_pos.le
           _ ≤ δ * T := mul_le_mul_of_nonneg_left hsumN hδ_pos.le
           _ = Real.sqrt (4 * c * (K : ℝ) * T * Real.log T) := by
-              rw [show T = Real.sqrt (T ^ 2) from (Real.sqrt_sq hT_pos.le).symm,
-                ← Real.sqrt_mul (by positivity : 0 ≤ 4 * c * (K : ℝ) * Real.log T / T)]
-              congr 1; field_simp [hT_pos.ne']
+              calc δ * T = δ * Real.sqrt (T ^ 2) := by rw [Real.sqrt_sq hT_pos.le]
+                _ = Real.sqrt ((4 * c * (K : ℝ) * Real.log T / T) * T ^ 2) :=
+                    (Real.sqrt_mul (by positivity : 0 ≤ 4 * c * (K : ℝ) * Real.log T / T) _).symm
+                _ = Real.sqrt (4 * c * (K : ℝ) * T * Real.log T) := by congr 1; field_simp [hT_pos.ne']
       have hbg : ∑ i ∈ big, (μ iStar - μ i) * (N i : ℝ) ≤
           Real.sqrt (4 * c * (K : ℝ) * T * Real.log T) + (K : ℝ) := by
         have hstep : ∑ i ∈ big, (μ iStar - μ i) * (N i : ℝ) ≤
@@ -727,6 +726,8 @@ theorem ucb1_mcts_regret_and_optimistic_allocation
     refine ⟨fun hQ => by linarith, fun hP => ?_, fun hP hn => ?_, ?_⟩
     · have hfac : 0 < cpuct * Real.sqrt N_tot / (1 + n1) := by positivity
       have hsub : 0 < (P2 - P1) * (cpuct * Real.sqrt N_tot / (1 + n1)) := mul_pos (by linarith) hfac
+      have heq : (P2 - P1) * (cpuct * Real.sqrt N_tot / (1 + n1)) =
+          cpuct * P2 * Real.sqrt N_tot / (1 + n1) - cpuct * P1 * Real.sqrt N_tot / (1 + n1) := by ring
       linarith
     · have hnum : 0 < cpuct * P1 * Real.sqrt N_tot := by positivity
       have hlt := div_lt_div_of_pos_left hnum h1_pos (by linarith : 1 + n1 < 1 + n2)
@@ -808,10 +809,13 @@ private lemma coupling_unroll {E : Type*} [SeminormedAddCommGroup E]
           linarith [mul_le_mul_of_nonneg_left ih hρ]
       _ = ρ ^ (k + 1) * ‖X 0 - Xhat 0‖ +
             (1 + ∑ j ∈ Finset.range k, ρ ^ (j + 1)) * δ := by
-          rw [pow_succ', Finset.mul_sum]
-          have : ∑ x ∈ Finset.range k, ρ * ρ ^ x = ∑ x ∈ Finset.range k, ρ ^ (x + 1) :=
-            Finset.sum_congr rfl fun j _ => (pow_succ' ρ j).symm
-          rw [mul_add, ← mul_assoc, this]; ring
+          have hsum_eq : ρ * (∑ j ∈ Finset.range k, ρ ^ j) = ∑ j ∈ Finset.range k, ρ ^ (j + 1) := by
+            rw [Finset.mul_sum]
+            exact Finset.sum_congr rfl fun j _ => (pow_succ' ρ j).symm
+          calc ρ * (ρ ^ k * ‖X 0 - Xhat 0‖ + (∑ j ∈ Finset.range k, ρ ^ j) * δ) + δ
+              = (ρ * ρ ^ k) * ‖X 0 - Xhat 0‖ + (1 + ρ * (∑ j ∈ Finset.range k, ρ ^ j)) * δ := by ring
+            _ = ρ ^ (k + 1) * ‖X 0 - Xhat 0‖ + (1 + ∑ j ∈ Finset.range k, ρ ^ (j + 1)) * δ := by
+                rw [← pow_succ', hsum_eq]
       _ = ρ ^ (k + 1) * ‖X 0 - Xhat 0‖ + (∑ j ∈ Finset.range (k + 1), ρ ^ j) * δ := by
           rw [Finset.sum_range_succ']; simp [add_comm]
 
@@ -890,7 +894,7 @@ theorem multidim_reverse_diffusion_score_error_kl_and_w2
     have hkl : klPath ≤ klInit + ∑ k : Fin K, h k * εSq k := by
       calc klPath ≤ klInit + ∑ k : Fin K, stepKL k := hpath
         _ ≤ klInit + ∑ k : Fin K, h k * εSq k :=
-            add_le_add_left (Finset.sum_le_sum fun k _ => hstep k) klInit
+            add_le_add le_rfl (Finset.sum_le_sum fun k _ => hstep k)
     exact ⟨hkl, le_trans htv (Real.sqrt_le_sqrt (div_le_div_of_nonneg_right hkl (by norm_num)))⟩
   · intro μ₀ v₀ β hβ0 hβ1 hv₀
     have hbd : ∀ T : ℕ,
@@ -1005,7 +1009,7 @@ theorem reasoning_search_diffusion_m43_witness :
     simp only [vecSqNorm, mul_zero, add_zero, zero_add, sub_zero, Finset.sum_const,
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h ⊢
     norm_num at h ⊢; exact h
-  · simp; norm_num
+  · simp
   · norm_num
   · norm_num
 
