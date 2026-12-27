@@ -541,9 +541,8 @@ theorem pfode_continuity_and_vp_fokker_planck_pde :
     dsimp only [α', σ']
     have hαne : α ≠ 0 := hα_pos.ne'
     have hσne : σ ≠ 0 := hσ_pos.ne'
-    have hα2 : α ^ 2 = 1 - σ ^ 2 := by linarith [hsum_sq]
     field_simp [hαne, hσne]
-    rw [hα2]; ring
+    linear_combination w k * gauss1d (α * μ k) σ x * ((x - α * μ k) ^ 2 - σ ^ 2) * hsum_sq
   · intro α σ hα hσ
     unfold snrFlowTime
     have hsum : 0 < α + σ := by linarith
