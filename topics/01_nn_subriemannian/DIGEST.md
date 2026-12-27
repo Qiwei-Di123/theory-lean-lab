@@ -5328,6 +5328,36 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（仅 BYOL 第 (c) 项显式采用样本协方差因子 `SigmaM = B Bᵀ`；**第 178 个 Lean 文件、首个 `D-8` Level-2 前沿模块！**）。
 ---
 
+## 2026-12-27 · M37 验真卡片：【Level-2 新前沿 `M-7` 首战 · 信息论、率失真与信息瓶颈相变 · **第 179 个 Lean 文件！**】高斯逆注水定理、Shannon 数据处理链式法则与信息瓶颈二阶相变
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3057/3057` jobs [M37 单文件 `14s`]，`check_integrity.py` **179** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M37RateDistortionAndIB.lean`
+
+### 一句话白话
+**打响 Level-2 信息论、压缩与率失真前沿（`M-7`）第一枪——用 4 条定理锁死“最优有损压缩怎么自动剪掉低方差噪声模态”、“中间层绝不可能无中生有创造互信息”以及“信息瓶颈在临界 `β_c = 1/ρ²` 处怎么发生二阶相变”：**
+1. **高斯率失真精确逆注水定理（`gaussian_rate_distortion_reverse_waterfilling`）**：对任意 `n` 维方差 `v_i > 0` 与水位 `θ > 0`，分配 `d^*_i = min(θ, v_i)` 给出精确赤字界 **`(D - ∑ d_i)/(2θ) ≤ R(d) - R(d^*)`**、**唯一全局最优充要条件**，以及精确模态剪枝开关：**`v_i ≤ θ` 时比特率为 `0`（整维剪掉），`v_i > θ` 时比特率为 `½ log(v_i/θ) > 0`！**
+2. **Shannon 数据处理不等式与充分统计量（`shannon_data_processing_inequality`）**：对任意有限 Markov 链 `X → Y → Z`（`pXY ≥ 0`、`K` 行随机），精确证明链式法则 **`I(X; Y) - I(X; Z) = I(X; Y | Z) ≥ 0`**，故 `I(X; Z) ≤ I(X; Y)`，且无损等号成立 **当且仅当** `X ⊥ Y | Z`（`Z` 是 `X` 的充分统计量）！
+3. **高斯信息瓶颈精确二阶相变（`gaussian_information_bottleneck_phase_transition`）**：任意信号相关性 `ρ² ∈ (0, 1)` 下，对 `L_β(α) = I(T; Y) - β⁻¹ R(α)` 精确求导，锁死锐利临界点 **`β_c = 1/ρ²`**：
+   - 亚临界与临界 **`0 < β ≤ 1/ρ²`**：完全压缩 **`α* = 0`** 严格唯一最优（`R = I(T; Y) = 0`）！
+   - 超临界 **`β > 1/ρ²`**：唯一内点最优 **`α*(β) = (βρ² - 1)/(1 - ρ²) > 0`**，精确相关信息 **`½ log((1 - β⁻¹)/(1 - ρ²)) > 0`**，在 `β → (1/ρ²)⁺` 处连续归零（二阶相变），在 `β → ∞` 处趋近无损互信息 `½ log(1/(1 - ρ²))`！
+
+### 成立前提（与审阅注记）
+- 全部 3 条主定理均在任意维度 / 任意有限字母表 / 任意 `ρ² ∈ (0, 1)` 下零缩水成立（`shannon_data_processing_inequality` 甚至无需假设 `∑ pXY = 1`！）。评定为 **`MATCHES`**！
+
+### 极简具体例子（`info_bottleneck_waterfilling_m37_witness`）
+- **3 模态逆注水（`v = (4, 1, 1/4)`，水位 `θ = 1`，总失真 `D = 9/4`）**：最优分配 **`(1, 1, 1/4)`**——仅保留第 0 维（码率 **`log 2`**），第 1、2 维直接剪掉（码率 **`0`**），严格击败可行方案 `(5/4, 3/4, 1/4)`！
+- **高斯信息瓶颈相变（`ρ² = 1/2`，临界点 `β_c = 2`）**：
+  - `β = 2`：对所有 `α > 0` 均有 `L_2(α) < L_2(0) = 0`（完全坍缩为 `α* = 0`）；
+  - `β = 4`：唯一最优解 **`α* = 2`**，码率 `R* = ½ log 3`，相关度 `I* = ½ log(3/2)`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M37RateDistortionAndIB.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `gaussian_rate_distortion_reverse_waterfilling`、`shannon_data_processing_inequality`、`gaussian_information_bottleneck_phase_transition`、`info_bottleneck_waterfilling_m37_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（零缩水、零警告；**第 179 个 Lean 文件、首个 `M-7` Level-2 前沿模块！**）。
+---
+
+
 
 
 
