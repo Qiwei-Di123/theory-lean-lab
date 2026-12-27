@@ -4102,3 +4102,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `mha_convex_hull_value_and_tv_sensitivity`、`mha_concat_sqrt_hull`、`prenorm_causal_stack_growth_and_isolation`、`prenorm_causal_stack_invL_uniform_bound`、`rope_causal_attn_invariance`、`rope_relative_pos_causal_invariance`、`mha_prenorm_rope_a25_witness`。
 - **Kernel 公理核查**：全部 **7/7** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（显式补齐 `0 ≤ L h` 与单位球 `hV_bound` 前提，同时**加强**了原提案：补上 `√H` 拼接定理与完整 `ℤ`-相对位置群 `RoPE` 不变性。注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
+## 2026-12-27 · O26 验真卡片：【跨支柱 `O02 × O20 × O25 × A24 × A25 × M23 × E08` · 深化 `O-1..O-5` · 第 133 个 Lean 文件】多头 `KL-Prox` 分数噪声鲁棒性、`Muon` 训练 `Pre-Norm` 因果栈步数与深度双一致界及 `RoPE` 位置无关扰动
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条公开定理/引理，0 `sorry`、0 错误、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3138/3138` jobs [O26 单文件 `10s`]，`check_integrity.py` **133** 文件通过，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O26MHAKLProxMuonStackAndRoPE.lean`
+
+### 一句话白话
+**把 `A25` 的多头/多层/`RoPE` 骨架与 `O25` 的 `Muon` 谱球与 `KL-Prox` 稳定性直接焊死：**
+1. **多头 `KL-Prox` 分数噪声鲁棒性（`A25 × M23`）**：允许任意未归一化正先验 `q_h`、每头独立步长 `η_h` 和噪声上界 `δ_h`，多头输出漂移 **`‖Δ mhaOut‖ ≤ 2 B ∑ L_h √(η_h δ_h)`**（一致情形 `≤ 2 B (∑ L_h) √(η₀ δ₀)`）！
+2. **`Muon` 训练 `Pre-Norm` 因果栈双一致输出界（`O25 × A25 × E08`）**：只要各层值矩阵 `W_V^{(ℓ)}` 按 `Muon` 更新且初始谱范数 `≤ 1/λ`，那么对**任意训练步 `t ≥ 0`、任意网络深度 `L ≥ 1`（取 `α = 1/L`）和任意位置 `i`**，激活范数永远被锁死在 **`‖h_L(t, i)‖ ≤ ‖h_0(i)‖ + 1/λ`**——同时与训练步数和深度无关，且未来 Token 零泄漏！
+3. **`RoPE` 位置无关的 `QK` 扰动与 `KL-Prox` 稳定界（`A25 × O25`）**：在任意位置 `(p, r) ∈ ℤ²`（哪怕第 100 万个 Token！），旋转后的内积扰动 **`|⟪R_p q, R_r k⟫ - ⟪R_p q', R_r k'⟫| ≤ ‖q - q'‖ ‖k‖ + ‖q'‖ ‖k - k'‖`** 完全不随上下文长度增长，并直接传导为 `KL-Prox` 注意力输出漂移界 `2 B √(η δ)`！
+
+### 成立前提（与审阅注记）
+1. 定理 1 显式保留 `0 ≤ L h`（防止 `d_v = 0` 空洞负界）；
+2. 定理 2 采用方阵值投影 `W_V ℓ : Matrix (Fin d) (Fin d) ℝ`（与 `prenormCausalStack` 同维残差端自映射一致），且要求 `0 < η, 0 < λ, ηλ ≤ 1`；
+3. 见证 3 直接验证了 `p = 1000000, r = 999997` 与 `p = 3, r = 0` 的内积精确相等。评定为 **`MINOR_DIFF`**。
+
+### 极简具体例子（`mha_muon_rope_o26_witness`）
+- **多头 `KL-Prox`（`H = 2, B = 5, L_h = 1/2, η = 1/8, δ = 2`）**：总输出漂移 **`≤ 5`**（比暴力上界 `2B = 10` 紧一半）；
+- **4 层 `Muon` `Pre-Norm` 因果栈（`λ = 1/2, η = 1/2, W_V(0) = 2 I₂, U(t) = I₂`）**：刚好站在吸收球边界 `1/λ = 2` 上，对**所有** `t : ℕ` 都有 **`‖h_4(t, i)‖ ≤ ‖h_0(i)‖ + 2`** 且 Token `0` 完全不受 Token `2` 篡改影响；
+- **百万级上下文 `RoPE`（`rot90Group`）**：位置 `(1000000, 999997)` 的内积与 `(3, 0)` **逐比特相等**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O26MHAKLProxMuonStackAndRoPE.lean` **5 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `mha_klprox_score_robustness`、`specLe_norm_matToEuclLin`、`muon_prenorm_causal_stack_bound`、`rope_qk_perturbation_and_klprox_stability`、`mha_muon_rope_o26_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`O26` 见证声明含 1 条无害 unused `let U` 警告；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起无可用 runner，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
