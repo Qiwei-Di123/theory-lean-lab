@@ -1111,7 +1111,8 @@ theorem relu_tv1_noether_grokking_d42_witness :
   let WP : Fin 2 → Fin 2 → ℝ → ℝ :=
     ![![fun τ => 1 + τ / 4, fun _ => 0], ![fun τ => τ / 4, fun _ => 1]]
   have hx : ∀ i : Fin 3, x i.castSucc < x i.succ := by
-    intro i; fin_cases i <;> (simp [x]; norm_num)
+    intro i; fin_cases i <;> simp [x]
+    norm_num
   have htv : discreteTV1 x y = 6 := by
     change ∑ j : Fin 2, |secSlope x y ⟨j.val + 1, by omega⟩ - secSlope x y ⟨j.val, by omega⟩| = 6
     rw [Fin.sum_univ_two]
