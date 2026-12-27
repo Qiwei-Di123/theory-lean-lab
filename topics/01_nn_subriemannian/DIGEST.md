@@ -4650,3 +4650,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**第 153 个 Lean 文件！** 零警告编译；比原猜想更强地锁死了 `CE + Z-Loss` 字面二阶方向导数与五类权重显式 `SpecLe` 包络。注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · D30 验真卡片：【跨支柱 `D29 × O31 × A30` · 深化 `D-1 / D-2 / D-3 / D-4 / D-5` · **第 30 个 `D` 里程碑、第 154 个 Lean 文件！**】球外 `Muon` `CE + Z-Loss` Hessian 有限时间半正定进站律、平移中心化凸化律与五球矩形 `SWA + GQA + SwiGLU` 指数进站律
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3157/3157` jobs [D30 单文件 `15s`]，`check_integrity.py` **154** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D30MuonZLossConvexifyAndSWAEntry.lean`
+
+### 一句话白话
+**达成第 30 个 `D` 里程碑，把 `O31` 从“球内稳态”推广到“任意球外初始化”，并亲眼锁死一个“非凸变全局凸”的有限时间相变：**
+1. **球外 `Muon` `CE + Z-Loss` Hessian 指数包络与有限时间 PSD 进站（`D29 × O31`）**：哪怕矩形输出头 `W_lm` 从 `R₀ > 1/λ` 球外启动，曲率上界仍按 `B(t) = 1/λ + e^{-t η λ}(R₀ - 1/λ)` 指数收敛；且只要渐近裕量 **`2 α_z (log V + R_h / λ) < 1`**，一跨过 **`2 α_z R_h (R₀ - 1/λ) ≤ (1 - 2 α_z (log V + R_h/λ)) e^{t η λ}`**，联合 Hessian 立刻在**所有**方向 `v` 上永久全局半正定（PSD）！
+2. **`Z-Loss` 平移中心化指数凸化律（`D29 × O31 × A30`）**：对全局平移 `c_t` 做梯度下降时，Fisher 项 **`ceFisherQuad` 逐点保持不变**，而 `|lse(z + c_t)|` 指数衰减，所以一旦 **`2 α_z |lse(z)| ≤ e^{t (2 η α_z)}`**，原本可能非凸的 **`CE + Z-Loss` 立刻变回全局 PSD**！
+3. **五球矩形 `Muon` `SWA + GQA + SwiGLU` 指数进站律（`D29 × O31 × A30`）**：保留权重比 `H_kv/H`、KV 缓存压比 `(min T (W+1)/T)·(H_kv/H)`、未来 Token 零泄漏及多层 **`K·W`** 感受野过期隔离，并锁死五球外启动时的全步包络 **`‖h_L(t, i)‖ ≤ ‖h₀ i‖ + B_o(t) √H B_v(t) + B_d(t) B_g(t) B_u(t)`**！
+
+### 成立前提（与审阅注记）
+- 全部定理与 `CONJECTURES.md` 声明完全一致，均允许任意球外初始化 `1/λ_* ≤ R_*` 且完全矩形共享 `Fin H_kv`。评定为 **`MATCHES`**。
+
+### 极简具体例子（`muon_zloss_convexify_swa_d30_witness`）
+- **球外 `Muon` 输出头（`V = 4, d = 2, R₀ = 4, λ = 1/2, R_h = 1/2, α_z = 1/8, η = 1/2, t = 2`）**：仅 2 步后即锁死显式曲率天花板与**全局 PSD**（`∀ v ∈ ℝ⁴`）！
+- **非凸 → 全局凸相变（`V = 2, z = (-6, -6), v = (1, -1), α_z = 1/4, η = 1/2`）**：`t = 0` 时联合 Hessian 精确 **`= (log 2)/2 - 3 + 1 = (log 2)/2 - 2 < 0`**（真非凸！），经过 `t = 4` 步平移中心化后，由 `e³ < 32 ⇒ log 2 > 3/5 ⇒ (6 - log 2)/2 < 2.7 < e` 锁死 **`∀ w ∈ ℝ²` 全局 PSD**！
+- **5 Token / 窗口 `W = 1` / 4/2 头 / 4 层全员球外矩形 `SWA + GQA + SwiGLU`（`d = 2, d_v = 2, d_ff = 3, R_o=R_v=R_g=R_u=2, R_d=4, η_*=1/2, t=2`）**：KV 缓存 **`8/40 = 1/5`**，**`‖h_4(2, i)‖ ≤ ‖h₀ i‖ + 2 B₁² + B_d B₁²`**，并保持过期 Token `0` 与未来 Token `4` 严格零泄漏！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D30MuonZLossConvexifyAndSWAEntry.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_ce_zloss_hessian_exp_rate`、`zloss_shift_convexification_exp_rate`、`muon_swa_gqa_swiglu_exp_entry_bound`、`muon_zloss_convexify_swa_d30_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**第 30 个 `D` 里程碑、第 154 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
