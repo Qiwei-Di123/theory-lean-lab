@@ -155,6 +155,27 @@ private lemma wMB_frame (r s : Fin 2) :
   fin_cases r <;> fin_cases s <;>
     simp [frameEntry, wMB, Fin.sum_univ_three] <;> nlinarith [hsq]
 
+private lemma superposLoss_wMB_triple (b0 b1 b2 : Bool) :
+    superposLoss wMB (fun i => if (![b0, b1, b2] : Fin 3 → Bool) i then 1 else 0) =
+      match b0, b1, b2 with
+      | false, false, false => 0
+      | true, false, false => 0
+      | false, true, false => 0
+      | false, false, true => 0
+      | true, true, false => 1 / 2
+      | true, false, true => 1 / 2
+      | false, true, true => 1 / 2
+      | true, true, true => 3 := by
+  have hl : superposLoss wMB (fun i => if (![b0, b1, b2] : Fin 3 → Bool) i then 1 else 0) =
+      ∑ i : Fin 3, ((if (![b0, b1, b2] : Fin 3 → Bool) i then (1 : ℝ) else 0) -
+        relu (∑ j : Fin 3, (if i = j then (1 : ℝ) else -1 / 2) *
+          (if (![b0, b1, b2] : Fin 3 → Bool) j then (1 : ℝ) else 0))) ^ 2 := by
+    simp only [superposLoss, wMB_gram]
+  rw [hl]
+  cases b0 <;> cases b1 <;> cases b2 <;>
+    simp [Fin.sum_univ_three, relu] <;>
+    norm_num
+
 /-- **Theorem 1 (`A-10`)**: Exact Welch bound & tight-frame/ETF equality characterization,
 zero-loss `1`-sparse superposition for nonpositive-interference dictionaries (Simplex ETF &
 `2d` antipodal pairs), and exact Elhage et al. (2022) `Bernoulli(p)` phase transition
@@ -485,9 +506,11 @@ theorem welch_bound_and_superposition_phase :
           · simp [hi, hj]
           · have h1 : i.val % d = i.val - d := by
               have h := congrArg (· % d) (show i.val = (i.val - d) + d by omega)
+              dsimp only at h
               rwa [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at h
             have h2 : j.val % d = j.val - d := by
               have h := congrArg (· % d) (show j.val = (j.val - d) + d by omega)
+              dsimp only at h
               rwa [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at h
             omega
         · simp [hmod]
@@ -496,31 +519,9 @@ theorem welch_bound_and_superposition_phase :
       intro p
       unfold superposRiskMB
       rw [sum_fin3_bool]
-      have hl : ∀ (b0 b1 b2 : Bool),
-          superposLoss wMB (fun i => if (![b0, b1, b2] : Fin 3 → Bool) i then 1 else 0) =
-          ∑ i : Fin 3, ((if (![b0, b1, b2] : Fin 3 → Bool) i then (1 : ℝ) else 0) -
-            relu (∑ j : Fin 3, (if i = j then (1 : ℝ) else -1 / 2) *
-              (if (![b0, b1, b2] : Fin 3 → Bool) j then (1 : ℝ) else 0))) ^ 2 :=
-        fun b0 b1 b2 => by simp only [superposLoss, wMB_gram]
-      have l000 : superposLoss wMB (fun i => if (![false, false, false] : Fin 3 → Bool) i then 1 else 0) = 0 := by
-        rw [hl]; simp [Fin.sum_univ_three, relu]
-      have l100 : superposLoss wMB (fun i => if (![true, false, false] : Fin 3 → Bool) i then 1 else 0) = 0 := by
-        rw [hl]; simp [Fin.sum_univ_three, relu]; norm_num
-      have l010 : superposLoss wMB (fun i => if (![false, true, false] : Fin 3 → Bool) i then 1 else 0) = 0 := by
-        rw [hl]; simp [Fin.sum_univ_three, relu]; norm_num
-      have l001 : superposLoss wMB (fun i => if (![false, false, true] : Fin 3 → Bool) i then 1 else 0) = 0 := by
-        rw [hl]; simp [Fin.sum_univ_three, relu]; norm_num
-      have l110 : superposLoss wMB (fun i => if (![true, true, false] : Fin 3 → Bool) i then 1 else 0) = 1 / 2 := by
-        rw [hl]; simp [Fin.sum_univ_three, relu]; norm_num
-      have l101 : superposLoss wMB (fun i => if (![true, false, true] : Fin 3 → Bool) i then 1 else 0) = 1 / 2 := by
-        rw [hl]; simp [Fin.sum_univ_three, relu]; norm_num
-      have l011 : superposLoss wMB (fun i => if (![false, true, true] : Fin 3 → Bool) i then 1 else 0) = 1 / 2 := by
-        rw [hl]; simp [Fin.sum_univ_three, relu]; norm_num
-      have l111 : superposLoss wMB (fun i => if (![true, true, true] : Fin 3 → Bool) i then 1 else 0) = 3 := by
-        rw [hl]; simp [Fin.sum_univ_three, relu]; norm_num
-      rw [l000, l100, l010, l001, l110, l101, l011, l111]
-      simp only [Fin.prod_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, ↓reduceIte, Bool.false_eq_true]
+      simp only [superposLoss_wMB_triple, Fin.prod_univ_three, Fin.isValue,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+        Matrix.head_cons, Matrix.tail_cons, ↓reduceIte, Bool.false_eq_true]
       ring
     have ho_risk : ∀ p : ℝ, orthRiskMB p = p := by
       intro p
@@ -997,7 +998,6 @@ theorem leace_oblique_concept_erasure_and_linear_mediation :
                 have hnum : (v r - vStar r) * (∑ t : Fin n, X t r * X t s) * vStar s =
                     ∑ t : Fin n, (v r - vStar r) * (X t r * X t s) * vStar s := by
                   rw [Finset.mul_sum, Finset.sum_mul]
-                  exact Finset.sum_congr rfl fun _ _ => by ring
                 calc (∑ t : Fin n, (v r - vStar r) * (X t r * X t s) * vStar s) / (n : ℝ)
                     = ((v r - vStar r) * (∑ t : Fin n, X t r * X t s) * vStar s) / (n : ℝ) := by rw [← hnum]
                   _ = (v r - vStar r) * ((∑ t : Fin n, X t r * X t s) / (n : ℝ) * vStar s) := by ring
@@ -1087,7 +1087,9 @@ theorem leace_oblique_concept_erasure_and_linear_mediation :
           rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
           exact Finset.sum_congr rfl fun _ _ => by ring
         rw [hsum, hcross_y, mul_zero, sub_zero, add_div]
-      exact ⟨hmse, by linarith [hmse, div_nonneg (Finset.sum_nonneg fun t _ => sq_nonneg (∑ r : Fin d, β r * rank1Erase c vStar (X t) r)) hn_pos.le]⟩
+      exact ⟨hmse, by
+        rw [hmse]
+        exact le_add_of_nonneg_right (div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) hn_pos.le)⟩
   · intro L d h0 h0' u a m a' m' S hClean hPatch
     dsimp only [hClean, hPatch]
     have hdiff_r : ∀ r : Fin d,
