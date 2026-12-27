@@ -4856,6 +4856,33 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**第 161 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
 
+## 2026-12-27 · D32 验真卡片：【跨支柱 `D31 × D24 × O33 × A32` · 深化 `D-1 / D-2 / D-3 / D-4 / D-5` · 第 162 个 Lean 文件！】指数率 `Muon` 软截断 `SWA` `sech²` 阻尼 Jacobian、`RMSNorm-ε → Linear` 链与三球软截断 `Q/K/V` 进站率
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3159/3159` jobs [D32 单文件 `17s`]，`check_integrity.py` **162** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D32MuonSoftcapRMSNormExp.lean`
+
+### 一句话白话
+**把 `O33` 全部三条稳态敏感度界推广到任意球外矩形初始化（`R_* ≥ 1/λ_*`）：**
+1. **球外 `Muon` 软截断 `SWA` Jacobian（`D24 × O33 × A32`）**：全步 **`‖D_sc t‖ ≤ (R_x κ B_v(t) / √2) ‖u_{Win}‖₂`**，并给出显式进站条件！
+2. **球外 `RMSNorm-ε → Muon Linear` 预归一化链**：全步 **`‖D_lin t‖ ≤ B(t) ‖v‖ / r ≤ B(t) ‖v‖ / √ε`**，径向再压至 **`B(t) ε ‖x‖ / r³`**，并给出显式进站条件！
+3. **三球全员球外软截断 `Q/K/V`**：全步 **`‖D_sc t‖ ≤ (R_x R_k κ √(min T (W+1)) / √2) B_v(t) B_q(t) B_k(t) δ_q`**，并提供三球同步进站证书！
+
+### 成立前提（与审阅注记）
+- 三组量化见证全部使用非零矩形矩阵 `ℝ^{3×2}` 并严格从各自 `1/λ_*` 球外启动（`4·E` / `2·E`，`t = 2`），无任何额外隐藏假设。评定为 **`MATCHES`**。
+
+### 极简具体例子（`muon_softcap_rmsnorm_d32_witness`）
+- **球外 `W_V ∈ ℝ^{3×2}`（`λ_v = 1/2, R_v0 = 4, η_v = 1/2, t = 2, z = (0,10,10,0)`）**：**`‖D_sc 2‖ ≤ 4 e^{-20}(2 + 2 e^{-1/2})`**！
+- **球外 `RMSNorm-ε → W`（`λ = 1/2, R₀ = 4, ε = 1, x = (1,0), t = 2`）**：正交 **`≤ (2 + 2 e^{-1/2})/√2`**，径向 **`≤ (2 + 2 e^{-1/2})/(2√2)`**！
+- **三球全员球外软截断 `Q/K/V`（`R_* = 2, λ_* = 1, η_* = 1/2, t = 2, z = (0,10,10,10,0)`）**：**`‖D_sc 2‖ ≤ 2 e^{-20}(1 + e^{-1})³`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D32MuonSoftcapRMSNormExp.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `muon_softcap_swa_jacobian_exp_rate`、`muon_rmsnorm_linear_jacobian_exp_rate`、`muon_softcap_swa_qkv_exp_rate`、`muon_softcap_rmsnorm_d32_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**第 162 个 Lean 文件！** 零警告编译；注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
+
+
 
 
 
