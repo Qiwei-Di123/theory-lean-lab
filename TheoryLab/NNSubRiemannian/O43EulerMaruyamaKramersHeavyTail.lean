@@ -451,8 +451,9 @@ theorem euler_maruyama_ou_exact_moments_and_bias
         rw [emVar_closed_form hlam_ne h2_pos.ne' k]; unfold ouVar; ring
       have hdiff_nn : 0 ≤ vInfEM lam σ η - vGibbs lam σ := by
         have hdiff : vInfEM lam σ η - vGibbs lam σ = σ ^ 2 * η / (2 * (2 - η * lam)) := by
-          unfold vInfEM vGibbs; have h2' : 2 - lam * η ≠ 0 := by linarith
-        field_simp [hlam_ne, h2_pos.ne', h2']; ring
+          unfold vInfEM vGibbs
+          have h2' : 2 - lam * η ≠ 0 := by linarith
+          field_simp [hlam_ne, h2_pos.ne', h2']; ring
         rw [hdiff]; positivity
       have hr2k_le1 : ((1 - η * lam) ^ 2) ^ k ≤ 1 :=
         pow_le_one₀ hr2_nn (by nlinarith)
@@ -806,7 +807,8 @@ theorem kramers_double_well_gibbs_and_detailed_balance
             ≤ ((Real.exp (-Eb / T) / Z) * Qcross) / (Real.exp (-Emin / T) / Z) := by
               rw [div_le_div_iff₀ hmass_pos hden_pos]
               have h1 := mul_le_mul_of_nonneg_right hflux_ub hden_pos.le
-              have h2 := mul_le_mul_of_nonneg_left hmass_lb (by positivity : 0 ≤ (Real.exp (-Eb / T) / Z) * Qcross)
+              have hQc_nn : 0 ≤ Qcross := Finset.sum_nonneg fun x _ => Finset.sum_nonneg fun y _ => hQ_nn x y
+              have h2 := mul_le_mul_of_nonneg_left hmass_lb (mul_nonneg (div_nonneg (Real.exp_pos _).le hZ_pos.le) hQc_nn)
               linarith
           _ = Qcross * (Real.exp (-Eb / T) / Real.exp (-Emin / T)) := by
               field_simp [hZ_pos.ne', (Real.exp_pos _).ne']
@@ -1122,7 +1124,7 @@ theorem heavy_tail_clipping_bias_variance_stabilization
     filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with R hR
     have heq := paretoTruncMom_eq (α := α) (q := q) hR
     simp only [hq.ne, ↓reduceIte] at heq
-    rw [heq]; congr 2; ring
+    rw [heq, show -(α - q) = q - α by ring]
   have hmom_ge : ∀ q : ℝ, α ≤ q → Tendsto (paretoTruncMom α q) atTop atTop := by
     intro q hq
     rcases eq_or_lt_of_le hq with rfl | hgt
@@ -1219,7 +1221,7 @@ theorem heavy_tail_clipping_bias_variance_stabilization
       have hCC : C ^ 2 * C ^ (-α) = C ^ (2 - α) := by
         calc C ^ 2 * C ^ (-α) = C ^ ((2 : ℕ) : ℝ) * C ^ (-α) := by rw [Real.rpow_natCast]
           _ = C ^ (((2 : ℕ) : ℝ) + -α) := (Real.rpow_add hC_pos _ _).symm
-          _ = C ^ (2 - α) := by congr 1; norm_num
+          _ = C ^ (2 - α) := by congr 1; push_cast; ring
       have hpow2 : (∫ x in (1 : ℝ)..C, x ^ 2 * paretoPdf α x) = paretoTruncMom α 2 C := by
         unfold paretoTruncMom
         refine intervalIntegral.integral_congr fun x _ => by
@@ -1271,7 +1273,7 @@ theorem heavy_tail_clipping_bias_variance_stabilization
         have h := ((((hasDerivAt_id C).rpow_const (p := 2 - α) (Or.inl hC.ne')).const_mul 2).sub_const α).div_const (2 - α)
         convert h using 1
         rw [show (2 : ℝ) - α - 1 = 1 - α by ring]
-        dsimp only [id]; field_simp [hne]; ring
+        dsimp only [id]; field_simp [hne]
     have hderiv_m1 : ∀ C : ℝ, 0 < C →
         HasDerivAt (paretoClipMean α) (C ^ (-α)) C := by
       intro C hC
@@ -1352,8 +1354,10 @@ theorem heavy_tail_clipping_bias_variance_stabilization
           rw [mul_assoc, this, hp1]; ring
         rw [show ((2 - 1 : ℕ)) = 1 from rfl, Nat.cast_ofNat, hcalc]
         field_simp [hα1_pos.ne', hN_pos.ne']
-        rw [show C ^ (1 - 2 * α) * C ^ α = C ^ (1 - α) from hp2]
-        ring
+        calc C ^ (1 - 2 * α) * (C ^ α * (α - 1) - N)
+            = (C ^ (1 - 2 * α) * C ^ α) * (α - 1) - C ^ (1 - 2 * α) * N := by ring
+          _ = C ^ (1 - α) * (α - 1) - C ^ (1 - 2 * α) * N := by rw [hp2]
+          _ = -(C ^ (1 - 2 * α) * N) + (α - 1) * C ^ (1 - α) := by ring
       have hratio_gt1 : 1 < N / (α - 1) := by
         rw [one_lt_div hα1_pos]; linarith
       have hCstar_gt1 : 1 < paretoOptClip α N := by
@@ -1489,7 +1493,7 @@ theorem sde_kramers_heavytail_o43_witness :
     let E : Fin 3 → ℝ := ![0, 1 / 4, 0]
     let Q : Matrix (Fin 3) (Fin 3) ℝ := ![![1 / 2, 1 / 2, 0], ![1 / 2, 0, 1 / 2], ![0, 1 / 2, 1 / 2]]
     have hQ_nn : ∀ x y : Fin 3, 0 ≤ Q x y := by
-      intro x y; fin_cases x <;> fin_cases y <;> simp [Q] <;> norm_num
+      intro x y; fin_cases x <;> fin_cases y <;> simp [Q]
     have hQ_row : ∀ x : Fin 3, ∑ y : Fin 3, Q x y = 1 := by
       intro x; fin_cases x <;> simp [Fin.sum_univ_three, Q] <;> norm_num
     have hQ_sym : ∀ x y : Fin 3, Q x y = Q y x := by
