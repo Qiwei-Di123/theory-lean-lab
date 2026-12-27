@@ -6133,3 +6133,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1785` 条声明（`54808` 常量）及 `D43` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 2 项范围边界，并在 `K ≥ 1` 温度缩放、任意测度 `rnDeriv` 及 `χ² = 0 ↔ ν = μ` 充要刻画上**完全严丝合缝**！**第 205 个 Lean 文件，下一步轮换至 `O44` [`O-9` Hessian-Lipschitz 耦合鞍点逃逸、异质非标量矩阵 Local-SGD 精确偏差与随机延迟 Async-SGD 均值/均方分离]！**）。
 ---
+
+## 2026-12-27 · O44 验真卡片：【Level-2 深化 `O-9` · **第 206 个 Lean 文件！**】Hessian-Lipschitz 耦合鞍点逃逸、异质非标量矩阵 Local-SGD 精确偏差与随机延迟 Async-SGD 均值/均方分离
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理，0 `sorry`、0 错误、仅 2 个无害未使用参数提示 + 4 条代码风格建议、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52168815113` / `commit 19fe5d7`，`3341/3341` jobs，`O44` 编译 **`16s`**，`TheoryLab` **`2.5s`**，`check_integrity.py` **206** 文件通过，全部 `1789` 条声明（`54841` 常量）核验干净，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O44HessianLipEscapeHeteroLocalSGDAndRandomDelay.lean`
+
+### 一句话白话
+**继 `O40` 之后把 `O-9`（非凸鞍点逃逸与分布式优化）补全至 Level-2 全部 16 个前沿均 ≥ 2 个模块，给出三大核心非线性/矩阵/随机机制：**
+1. **Jin et al. (2017) Hessian-Lipschitz 耦合鞍点逃逸（`pgd_hessian_lipschitz_coupling_escape`）**：在任意 `n + 1` 维空间中，只要扰动半径满足 `ρ S ≤ γ/4`，用 `sup`-范数构造的耦合双轨迹不变锥 **`‖v_t‖_∞ ≤ u_t`** 就能彻底消掉 `√2` 开销，迫使逃逸方向按 **`(1 + η γ / 2)^t r₀`** 指数膨胀，在 **`T = ⌈log(2 S / r₀) / log(1 + η γ / 2)⌉₊ + 1`** 步内必然有一条轨迹跳出球 `B(x₀, S)`；配合 Cauchy–Schwarz 下降引理，一旦离开半径 `S` 必然带来 **`f(x₀) - f(x_T) > S² / (2 η T)`** 的严格目标下降！同时直接验证了 2D 非线性三次鞍点的精确 `2 ρ S` 残差界。
+2. **异质非标量矩阵 Local-SGD / FedAvg / DiLoCo 精确偏差（`heterogeneous_matrix_local_sgd_exact_bias`）**：对任意客户端数 `M ≥ 1`、任意维度 `n` 和任意**可能互不对易**的矩阵 `H_m ∈ ℝ^{n×n}`，精确展开 `H` 步本地迭代，证明：**`H = 1` 时零偏差**（精确还原真实加权全局最优 `(∑ H_m) x* = ∑ H_m x_m*`）；**`H = 2` 时出现精确目标不一致偏差 `(∑ H_m)(x₀ - x*) = (η/2) ∑ H_m²(x₀ - x_m*)`**；而 **`H → ∞`**（当 `(I - η H_m)^H → 0` 时）FedAvg 退化为**无权客户端均值 `(1/M) ∑ x_m*`**，完全丢失曲率权重！
+3. **随机延迟 Async-SGD 精确稳态方差与均值/均方分离（`random_delay_async_sgd_moment_stability`）**：二元随机延迟 `D_t ∈ {0, 1}`（延迟概率 `q ∈ [0, 1]`、`a = η λ > 0`）下，锁定闭式稳态方差 **`S* = η² σ² (1 + q a) / (a (2 - a - q a²))`**，证明 **`q a² + a < 2`** 是非负稳态存在的严格必要条件，精确阈值 **`a_MS(q) = (-1 + √(1 + 8q)) / (2q)`** 随 `q` 从 `2` 严格下降至 `1`，且方差随 `q` 严格膨胀；对于 `0 < a < 1, q a² + a < 1` 给出更紧的 Lyapunov 收缩因子 **`ρ = max(1 - a, q a² / (1 - a)) < 1`**；并展示尖锐的**均值稳定 ≠ 均方稳定分离**——在 `q = 1/2, a = 8/5` 时均值按 `9/10` 几何收敛到 0，但均方稳态方差因 `2 - a - q a² = -22/25 < 0` 彻底发散！
+
+### 成立前提（与透明边界 / 诚实审阅）
+- **明确假设与诚实范围边界（评 `MINOR_DIFF`）**：
+  1. 定理 1 显式假设对角化鞍点特征基 `(−γ, λ_j ∈ [0, 1/η])`、Hessian-Lipschitz 差值界 `supNorm(δ_t) ≤ ρ S supNorm(w_t)` 及下降引理 `f(t+1) ≤ f(t) - (η/2)‖g_t‖₂²`，且在 `⌈log(2S/r₀)/log(1+ηγ/2)⌉₊` 上加了 `+1` 以保证严格 `<`，2D 三次鞍点残差常数为 `2 ρ S`；
+  2. 定理 2 `H → ∞` 退化结论显式假设 `(I - η H_m)^H → 0` 逐元素成立；具体见证矩阵 `diag(2,1), diag(1,2)` 展示了异质非标量情形的 `H = 1, 2` 不动点及 `1/2 ≠ 2/3`（未在见证定理内重复调用 `Tendsto`）；
+  3. 定理 3 在精确的代数矩递推 `(S_t, C_t, d_t)` 上证毕（未建立 i.i.d. Bernoulli 延迟的概率测度空间），且实际证出的 Lyapunov 收缩因子 `max(1 - a, q a²/(1 - a))` **比文件头注释写的 `max(1 - a + q a², ...)` 更强**！
+
+### 极简具体例子（`saddle_localsgd_async_o44_witness`）
+- **2D 耦合鞍点逃逸**：`γ = 1, ρ = 1, η = 1/4, S = 1/4, r₀ = 1/16`，恰好踩在边界 `ρ S = γ/4`，每步放大 `9/8`，`T = 18` 步即有 `(9/8)^18 · (1/16) > 1/2`。
+- **异质 `2×2` Local-SGD**：`H₀ = diag(2, 1), H₁ = diag(1, 2)`、`x₀* = (1, 0), x₁* = (0, 0)`、`η = 1/2`：真实全局最优 **`x* = (2/3, 0)`**，`H = 1` 精确击中 `(2/3, 0)`，而 `H = 2` 偏到 **`(4/7, 0)`**（偏差 `-2/21`），`H → ∞` 塌缩到 **`(1/2, 0)`**！
+- **随机延迟 Async-SGD（`q = 1/2`）**：精确均方阈值 **`a_MS(1/2) = √5 - 1 ≈ 1.236`**；在 `a = 1/2` 时稳态方差从零延迟的 **`4/3`** 膨胀到 **`20/11`**；而在 `a = 8/5 > √5 - 1` 时均值按 `9/10` 收敛、均方却彻底发散！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O44HessianLipEscapeHeteroLocalSGDAndRandomDelay.lean` **4 条公开主定理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `pgd_hessian_lipschitz_coupling_escape`、`heterogeneous_matrix_local_sgd_exact_bias`、`random_delay_async_sgd_moment_stability`、`saddle_localsgd_async_o44_witness`。
+- **Kernel 公理核查**：CI 全库 `1789` 条声明（`54841` 常量）及 `O44` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 3 项范围边界；且 Async-SGD Lyapunov 因子实际更紧。**第 206 个 Lean 文件，至此 16 个 Level-2 前沿全部达到 ≥ 2 模块！下一步开辟全新前沿 `M44` [`M-10` 算法统计学习理论：PAC-Bayes Donsker–Varadhan / 高斯 KL、完整 Ledoux–Talagrand Rademacher 收缩与有限样本 Split Conformal Prediction]！**）。
+---

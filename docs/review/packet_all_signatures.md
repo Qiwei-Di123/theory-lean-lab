@@ -20,10 +20,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `447b64b`, committed `2026-12-27 20:28:07 +0000`)
-- **Generated**: `2026-12-27 20:34 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `19fe5d7`, committed `2026-12-27 20:43:53 +0000`)
+- **Generated**: `2026-12-27 20:47 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 208 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `208` Lean files (`144,397` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
+- **Scale**: `208` Lean files (`144,437` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=44 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
 
 ---
@@ -12157,7 +12157,7 @@ theorem sde_kramers_heavytail_o43_witness :
 ```
 
 ### `O44` — O44 (`O-9` | Level-2 Deepening toward `✅ SOLID`): Hessian-Lipschitz Coupled Saddle Escape, — Heterogeneous Non-Scalar Matrix Local-SGD Bias & Random-Delay Async-SGD Moment Separati
-*File*: `TheoryLab/NNSubRiemannian/O44HessianLipEscapeHeteroLocalSGDAndRandomDelay.lean` (772 lines | 4 theorems, 0 lemmas, 9 defs)
+*File*: `TheoryLab/NNSubRiemannian/O44HessianLipEscapeHeteroLocalSGDAndRandomDelay.lean` (790 lines | 4 theorems, 0 lemmas, 9 defs)
 
 ```lean
 theorem pgd_hessian_lipschitz_coupling_escape :
@@ -12206,15 +12206,15 @@ theorem heterogeneous_matrix_local_sgd_exact_bias {M n : ℕ} (hM : 0 < M)
       (localStep η (Hmat m) (xOpt m))^[H] x0 - xOpt m =
         Matrix.mulVec ((1 - η • Hmat m) ^ H) (x0 - xOpt m)) ∧
     (∀ (H : ℕ) (x0 : Fin n → ℝ),
-      ((∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[H] x0) / (M : ℝ) = x0) ↔
+      ((M : ℝ)⁻¹ • ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[H] x0 = x0) ↔
         Matrix.mulVec (effOp η Hmat H) x0 =
           ∑ m : Fin M, Matrix.mulVec (1 - (1 - η • Hmat m) ^ H) (xOpt m)) ∧
     (η ≠ 0 → ∀ x0 : Fin n → ℝ,
-      ((∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[1] x0) / (M : ℝ) = x0) ↔
+      ((M : ℝ)⁻¹ • ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[1] x0 = x0) ↔
         Matrix.mulVec Hsum x0 = rhsSum) ∧
     (η ≠ 0 → ∀ (x0 xStar : Fin n → ℝ),
       Matrix.mulVec Hsum xStar = rhsSum →
-      ((∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[2] x0) / (M : ℝ) = x0) →
+      ((M : ℝ)⁻¹ • ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[2] x0 = x0) →
       Matrix.mulVec Hsum (x0 - xStar) =
         (η / 2) • ∑ m : Fin M, Matrix.mulVec (Hmat m * Hmat m) (x0 - xOpt m)) ∧
     (∀ (m : Fin M) (i j : Fin n),
@@ -12269,8 +12269,8 @@ theorem saddle_localsgd_async_o44_witness :
      let xOpt : Fin 2 → Fin 2 → ℝ := ![![1, 0], ![0, 0]]
      Matrix.mulVec (∑ m : Fin 2, Hmat m) ![2 / 3, 0] =
        ∑ m : Fin 2, Matrix.mulVec (Hmat m) (xOpt m) ∧
-     ((∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[1] ![2 / 3, 0]) / (2 : ℝ) = ![2 / 3, 0]) ∧
-     ((∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[2] ![4 / 7, 0]) / (2 : ℝ) = ![4 / 7, 0]) ∧
+     ((2 : ℝ)⁻¹ • ∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[1] ![2 / 3, 0] = ![2 / 3, 0]) ∧
+     ((2 : ℝ)⁻¹ • ∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[2] ![4 / 7, 0] = ![4 / 7, 0]) ∧
      (4 / 7 : ℝ) ≠ 2 / 3 ∧
      (1 / 2 : ℝ) ≠ 2 / 3) ∧
     (asyncMSThresh (1 / 2) = Real.sqrt 5 - 1 ∧
@@ -20267,7 +20267,7 @@ theorem reasoning_search_diffusion_m43_witness :
 ```
 
 ### `M44` — M44 (`M-10` | New Level-2 Frontier: Algorithmic Statistical Learning Theory): — PAC-Bayes Donsker–Varadhan / Gaussian Generalization, Exact Ledoux–Talagrand — Rademacher Contractio
-*File*: `TheoryLab/NNSubRiemannian/M44PACBayesRademacherAndConformalPrediction.lean` (790 lines | 4 theorems, 1 lemmas, 4 defs)
+*File*: `TheoryLab/NNSubRiemannian/M44PACBayesRademacherAndConformalPrediction.lean` (812 lines | 4 theorems, 1 lemmas, 4 defs)
 
 ```lean
 theorem pac_bayes_donsker_varadhan_and_mcallester :

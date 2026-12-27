@@ -20,14 +20,140 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `447b64b`, committed `2026-12-27 20:28:07 +0000`)
-- **Generated**: `2026-12-27 20:34 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `19fe5d7`, committed `2026-12-27 20:43:53 +0000`)
+- **Generated**: `2026-12-27 20:47 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 208 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `208` Lean files (`144,397` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
+- **Scale**: `208` Lean files (`144,437` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=44 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O44` — O44 (`O-9` | Level-2 Deepening toward `✅ SOLID`): Hessian-Lipschitz Coupled Saddle Escape, — Heterogeneous Non-Scalar Matrix Local-SGD Bias & Random-Delay Async-SGD Moment Separati
+*File*: `TheoryLab/NNSubRiemannian/O44HessianLipEscapeHeteroLocalSGDAndRandomDelay.lean` (790 lines | 4 theorems, 0 lemmas, 9 defs)
+
+**Definitions**: `supNormVec`, `localStep`, `effOp`, `asyncMeanMat`, `asyncVarStep`, `asyncCovStep`, `asyncDiffStep`, `asyncSteadyVar`, `asyncMSThresh`
+
+```lean
+theorem pgd_hessian_lipschitz_coupling_escape :
+    (∀ (n : ℕ) (η γ ρ S r0 : ℝ) (lam : Fin n → ℝ)
+      (x x' δ : ℕ → Fin (n + 1) → ℝ),
+      0 < η → 0 < γ → 0 ≤ ρ → 0 < S → 0 < r0 →
+      ρ * S ≤ γ / 4 →
+      (∀ j : Fin n, 0 ≤ lam j ∧ η * lam j ≤ 1) →
+      (x' 0 0 - x 0 0 = r0) →
+      (∀ j : Fin n, x' 0 j.succ - x 0 j.succ = 0) →
+      (∀ t : ℕ, x' (t + 1) 0 - x (t + 1) 0 =
+        (1 + η * γ) * (x' t 0 - x t 0) - η * δ t 0) →
+      (∀ t : ℕ, ∀ j : Fin n, x' (t + 1) j.succ - x (t + 1) j.succ =
+        (1 - η * lam j) * (x' t j.succ - x t j.succ) - η * δ t j.succ) →
+      (∀ t : ℕ,
+        supNormVec (Nat.succ_pos n) (fun i => x t i - x 0 i) ≤ S →
+        supNormVec (Nat.succ_pos n) (fun i => x' t i - x 0 i) ≤ S →
+        supNormVec (Nat.succ_pos n) (δ t) ≤
+          ρ * S * supNormVec (Nat.succ_pos n) (fun i => x' t i - x t i)) →
+      ∀ T : ℕ, 2 * S < (1 + η * γ / 2) ^ T * r0 →
+        (∃ t ≤ T, S < supNormVec (Nat.succ_pos n) (fun i => x t i - x 0 i) ∨
+          S < supNormVec (Nat.succ_pos n) (fun i => x' t i - x 0 i))) ∧
+    (∀ (η γ S r0 : ℝ), 0 < η → 0 < γ → 0 < S → 0 < r0 →
+      let T : ℕ := Nat.ceil (Real.log (2 * S / r0) / Real.log (1 + η * γ / 2)) + 1
+      2 * S < (1 + η * γ / 2) ^ T * r0) ∧
+    (∀ (m : ℕ) (η S : ℝ) (f : ℕ → ℝ) (g : ℕ → Fin m → ℝ) (x : ℕ → Fin m → ℝ) (T : ℕ),
+      0 < η → 0 < S → 0 < T →
+      (∀ t < T, ∀ i : Fin m, x (t + 1) i = x t i - η * g t i) →
+      (∀ t < T, f (t + 1) ≤ f t - (η / 2) * ∑ i : Fin m, (g t i) ^ 2) →
+      S ^ 2 < ∑ i : Fin m, (x T i - x 0 i) ^ 2 →
+      S ^ 2 / (2 * η * (T : ℝ)) < f 0 - f T) ∧
+    (∀ (γ lam ρ : ℝ), 0 ≤ ρ →
+      let δ := fun (z z' : Fin 2 → ℝ) (i : Fin 2) =>
+        match i with
+        | ⟨0, _⟩ => (ρ / 2) * ((z' 0 ^ 2 + z' 1 ^ 2) - (z 0 ^ 2 + z 1 ^ 2))
+        | ⟨1, _⟩ => ρ * (z' 0 * z' 1 - z 0 * z 1)
+      ∀ (z z' : Fin 2 → ℝ) (S : ℝ),
+        supNormVec (by norm_num) z ≤ S → supNormVec (by norm_num) z' ≤ S →
+        ∀ i : Fin 2, |δ z z' i| ≤ 2 * ρ * S * supNormVec (by norm_num) (fun k => z' k - z k))
+
+theorem heterogeneous_matrix_local_sgd_exact_bias {M n : ℕ} (hM : 0 < M)
+    (η : ℝ) (Hmat : Fin M → Matrix (Fin n) (Fin n) ℝ) (xOpt : Fin M → Fin n → ℝ) :
+    let Hsum : Matrix (Fin n) (Fin n) ℝ := ∑ m : Fin M, Hmat m
+    let rhsSum : Fin n → ℝ := ∑ m : Fin M, Matrix.mulVec (Hmat m) (xOpt m)
+    (∀ (m : Fin M) (H : ℕ) (x0 : Fin n → ℝ),
+      (localStep η (Hmat m) (xOpt m))^[H] x0 - xOpt m =
+        Matrix.mulVec ((1 - η • Hmat m) ^ H) (x0 - xOpt m)) ∧
+    (∀ (H : ℕ) (x0 : Fin n → ℝ),
+      ((M : ℝ)⁻¹ • ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[H] x0 = x0) ↔
+        Matrix.mulVec (effOp η Hmat H) x0 =
+          ∑ m : Fin M, Matrix.mulVec (1 - (1 - η • Hmat m) ^ H) (xOpt m)) ∧
+    (η ≠ 0 → ∀ x0 : Fin n → ℝ,
+      ((M : ℝ)⁻¹ • ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[1] x0 = x0) ↔
+        Matrix.mulVec Hsum x0 = rhsSum) ∧
+    (η ≠ 0 → ∀ (x0 xStar : Fin n → ℝ),
+      Matrix.mulVec Hsum xStar = rhsSum →
+      ((M : ℝ)⁻¹ • ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[2] x0 = x0) →
+      Matrix.mulVec Hsum (x0 - xStar) =
+        (η / 2) • ∑ m : Fin M, Matrix.mulVec (Hmat m * Hmat m) (x0 - xOpt m)) ∧
+    (∀ (m : Fin M) (i j : Fin n),
+      Tendsto (fun H : ℕ => ((1 - η • Hmat m) ^ H) i j) atTop (𝓝 0) →
+      Tendsto (fun H : ℕ => (1 - (1 - η • Hmat m) ^ H) i j) atTop (𝓝 ((1 : Matrix (Fin n) (Fin n) ℝ) i j))) ∧
+    ((∀ (m : Fin M) (i j : Fin n),
+        Tendsto (fun H : ℕ => ((1 - η • Hmat m) ^ H) i j) atTop (𝓝 0)) →
+      ∀ (x0 : Fin n → ℝ) (i : Fin n),
+        Tendsto (fun H : ℕ => (∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[H] x0 i) / (M : ℝ))
+          atTop (𝓝 ((∑ m : Fin M, xOpt m i) / (M : ℝ))))
+
+theorem random_delay_async_sgd_moment_stability :
+    (∀ (a q noiseVar S C : ℝ), 0 < a → 0 ≤ q → q ≤ 1 → 0 < noiseVar →
+      S = asyncVarStep a q noiseVar S S C →
+      C = asyncCovStep a q S C →
+      (S * (a * (2 - a - q * a ^ 2) / (1 + q * a)) = noiseVar) ∧
+      (0 ≤ S → q * a ^ 2 + a < 2 ∧ S = asyncSteadyVar a q noiseVar)) ∧
+    (∀ q : ℝ, 0 < q → q ≤ 1 →
+      let aStar := asyncMSThresh q
+      q * aStar ^ 2 + aStar = 2 ∧ 1 ≤ aStar ∧ aStar < 2 ∧
+      (∀ a : ℝ, 0 < a → (q * a ^ 2 + a < 2 ↔ a < aStar))) ∧
+    (asyncMSThresh 1 = 1 ∧
+      ∀ q₁ q₂ : ℝ, 0 < q₁ → q₁ < q₂ → q₂ ≤ 1 → asyncMSThresh q₂ < asyncMSThresh q₁) ∧
+    (∀ (a q₁ q₂ noiseVar : ℝ), 0 < a → 0 < noiseVar →
+      0 ≤ q₁ → q₁ < q₂ → q₂ ≤ 1 → q₂ * a ^ 2 + a < 2 →
+      asyncSteadyVar a q₁ noiseVar < asyncSteadyVar a q₂ noiseVar) ∧
+    (∀ (a q noiseVar : ℝ) (S d : ℕ → ℝ),
+      0 < a → a < 1 → 0 ≤ q → q ≤ 1 → q * a ^ 2 + a < 1 → 0 ≤ noiseVar →
+      (∀ t : ℕ, 0 ≤ S t) → (∀ t : ℕ, 0 ≤ d t) →
+      (∀ t : ℕ, S (t + 2) = (1 - a * (2 - a - q + q * a)) * S (t + 1) -
+        q * a * (1 - a) * S t + q * a * d (t + 1) + noiseVar) →
+      (∀ t : ℕ, d (t + 2) = (1 - q) * a ^ 2 * S (t + 1) + q * a ^ 2 * S t + noiseVar) →
+      let c := (1 - a) / a
+      let ρ := max (1 - a) (q * a ^ 2 / (1 - a))
+      let V := fun t => S t + c * d t
+      0 < ρ ∧ ρ < 1 ∧
+      (∀ t : ℕ, V (t + 2) ≤ ρ * V (t + 1) + noiseVar / a) ∧
+      (∀ t : ℕ, V (t + 1) ≤ ρ ^ t * V 1 + noiseVar / (a * (1 - ρ)))) ∧
+    (let M := asyncMeanMat (8 / 5) (1 / 2)
+     let Vm := fun v : Fin 2 → ℝ => 25 * v 0 ^ 2 - 4 * v 0 * v 1 + 20 * v 1 ^ 2
+     (∀ v : Fin 2 → ℝ, 0 ≤ Vm v ∧ (Vm v = 0 ↔ v = 0)) ∧
+     (∀ v : Fin 2 → ℝ, Vm (Matrix.mulVec M v) ≤ (9 / 10) * Vm v) ∧
+     (2 - (8 / 5 : ℝ) - (1 / 2) * (8 / 5) ^ 2 < 0) ∧
+     (∀ (noiseVar S C : ℝ), 0 < noiseVar → 0 ≤ S →
+       ¬(S = asyncVarStep (8 / 5) (1 / 2) noiseVar S S C ∧
+         C = asyncCovStep (8 / 5) (1 / 2) S C)))
+
+theorem saddle_localsgd_async_o44_witness :
+    ((1 : ℝ) * (1 / 4) ≤ 1 / 4 ∧ 2 * (1 / 4 : ℝ) < (1 + (1 / 4) * 1 / 2) ^ 18 * (1 / 16)) ∧
+    (let Hmat : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ :=
+       ![Matrix.diagonal ![2, 1], Matrix.diagonal ![1, 2]]
+     let xOpt : Fin 2 → Fin 2 → ℝ := ![![1, 0], ![0, 0]]
+     Matrix.mulVec (∑ m : Fin 2, Hmat m) ![2 / 3, 0] =
+       ∑ m : Fin 2, Matrix.mulVec (Hmat m) (xOpt m) ∧
+     ((2 : ℝ)⁻¹ • ∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[1] ![2 / 3, 0] = ![2 / 3, 0]) ∧
+     ((2 : ℝ)⁻¹ • ∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[2] ![4 / 7, 0] = ![4 / 7, 0]) ∧
+     (4 / 7 : ℝ) ≠ 2 / 3 ∧
+     (1 / 2 : ℝ) ≠ 2 / 3) ∧
+    (asyncMSThresh (1 / 2) = Real.sqrt 5 - 1 ∧
+     asyncSteadyVar (1 / 2) (1 / 2) 1 = 20 / 11 ∧
+     asyncSteadyVar (1 / 2) 0 1 = 4 / 3 ∧
+     (4 / 3 : ℝ) < 20 / 11)
+
+```
 
 ### `D43` — D43 (`D-7` | Level-2 Deepening toward `✅ SOLID`): Nonlinear Logistic Spurious-Shortcut — Equilibrium & Dynamics, Multi-Class Temperature-Scaling Calibration Optimality, and — Conti
 *File*: `TheoryLab/NNSubRiemannian/D43SpuriousDynamicsTempScalingAndRadonNikodym.lean` (1244 lines | 4 theorems, 0 lemmas, 19 defs)
@@ -620,112 +746,5 @@ theorem relu_tv1_noether_grokking_d42_witness :
       (∀ z ∈ S, 1 ≤ mem z ⟨(z.1.val + z.2.val) % 29, Nat.mod_lt _ (by norm_num)⟩) →
       421 ≤ S.card →
       fourierGenNormSq 29 < ∑ z : Fin 29 × Fin 29, ∑ c : Fin 29, (mem z c) ^ 2)
-
-```
-
-### `A42` — A42 (`A-6` | Level-2 Deepening): Dyck-1 / `a^n b^n` vs. Finite-State Automata, Associative Recall & `IP₂` Lindsey Communication Lower Bound, and Telgarsky ReLU Sawtooth Depth–Width
-*File*: `TheoryLab/NNSubRiemannian/A42DyckAssociativeRecallIP2AndTelgarsky.lean` (1555 lines | 4 theorems, 0 lemmas, 29 defs)
-
-**Definitions**: `relu`, `tokInt`, `tokVal`, `tokIsB`, `listBalInt`, `listBal`, `isDyck1`, `isAnBn`, `embBos`, `embV`, `embB`, `causalAvg`, `layer1Bos`, `layer1Bal`, `layer1SeenB`, `gateDyck`, `gateOrder`, `gateEnd`, ... (+11 more)
-
-```lean
-theorem causal_attention_dyck1_anbn_vs_fsa :
-    (∀ t : ℕ, layer1Bos t = 1 / ((t + 1 : ℕ) : ℝ)) ∧
-    (∀ w : List Bool,
-      (dyckScore w = 0 ↔ isDyck1 w) ∧
-      (dyckScoreSum w = 0 ↔ isDyck1 w) ∧
-      (¬ isDyck1 w →
-        1 / ((w.length + 1 : ℕ) : ℝ) ≤ dyckScoreSum w ∧
-        1 / (((w.length + 1 : ℕ) : ℝ) ^ 2) ≤ dyckScore w)) ∧
-    (∀ w : List Bool,
-      (anbnScore w = 0 ↔ isAnBn w) ∧
-      (anbnScoreSum w = 0 ↔ isAnBn w) ∧
-      (¬ isAnBn w →
-        1 / ((w.length + 1 : ℕ) : ℝ) ≤ anbnScoreSum w ∧
-        1 / (((w.length + 1 : ℕ) : ℝ) ^ 2) ≤ anbnScore w)) ∧
-    (∀ (Q : ℕ) (step : Fin Q → Bool → Fin Q) (q₀ : Fin Q) (accept : Fin Q → Bool),
-      ¬ (∀ w : List Bool, accept (w.foldl step q₀) = true ↔ isDyck1 w) ∧
-      ¬ (∀ w : List Bool, accept (w.foldl step q₀) = true ↔ isAnBn w))
-
-theorem associative_recall_and_ip2_lindsey_lower_bound (k : ℕ) :
-    (∀ (M : ℕ) (enc : (Fin k → Bool) → Fin M) (dec : Fin M → Fin k → Bool),
-      (kvExactRecallGood enc dec).card ≤ M ∧
-      ((kvExactRecallGood enc dec).card : ℝ) / ((2 ^ k : ℕ) : ℝ) ≤ (M : ℝ) / ((2 ^ k : ℕ) : ℝ) ∧
-      ((∀ v : Fin k → Bool, dec (enc v) = v) → 2 ^ k ≤ M)) ∧
-    (∀ (hk : 2 ≤ k) (δ : ℝ), 0 < δ → δ < 1 →
-      ∀ β : ℝ, Real.log ((((k : ℝ) - 1) * (1 - δ)) / δ) ≤ β →
-        1 - δ ≤ softmaxMatchWeight k β) ∧
-    (∀ (hk : 1 ≤ k), 2 / 3 ≤ softmaxMatchWeight k (Real.log (2 * (k : ℝ)))) ∧
-    ((hadamard k).transpose = hadamard k ∧
-     (hadamard k).transpose * hadamard k = ((2 ^ k : ℕ) : ℝ) • 1 ∧
-     (hadamard k).rank = 2 ^ k ∧
-     ∀ (u v : (Fin k → Bool) → ℝ),
-       (∑ x, ∑ y, u x * hadamard k x y * v y) ^ 2 ≤
-         ((2 ^ k : ℕ) : ℝ) * (∑ x, u x ^ 2) * (∑ y, v y ^ 2)) ∧
-    (∀ (M R : ℕ) (p : ℝ), 1 / 2 ≤ p →
-      ∀ (μ : Fin R → ℝ)
-        (q : Fin R → (Fin k → Bool) → Fin M → ℝ)
-        (out : Fin R → Fin M → (Fin k → Bool) → ℝ),
-        (∀ r, 0 ≤ μ r) → (∑ r, μ r = 1) →
-        (∀ r x m, 0 ≤ q r x m) → (∀ r x, ∑ m, q r x m = 1) →
-        (∀ r m y, |out r m y| ≤ 1) →
-        (2 * p - 1) * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
-          ∑ r, μ r * (∑ x, ∑ y, hadamard k x y * (∑ m, q r x m * out r m y)) →
-        (2 * p - 1) ^ 2 * ((2 ^ k : ℕ) : ℝ) ≤ (M : ℝ)) ∧
-    (∀ (M : ℕ) (p : ℝ), 1 / 2 ≤ p →
-      ∀ (msg : (Fin k → Bool) → Fin M) (out : Fin M → (Fin k → Bool) → ℝ),
-        (∀ m y, out m y = 1 ∨ out m y = -1) →
-        p * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
-          ((Finset.univ.filter (fun z : (Fin k → Bool) × (Fin k → Bool) =>
-            out (msg z.1) z.2 = hadamard k z.1 z.2)).card : ℝ) →
-        (2 * p - 1) ^ 2 * ((2 ^ k : ℕ) : ℝ) ≤ (M : ℝ)) ∧
-    (∀ (r : ℕ) (A B p : ℝ), 0 ≤ A → 0 ≤ B → 1 / 2 ≤ p →
-      ∀ (a b : (Fin k → Bool) → Fin r → ℝ),
-        (∀ x, ∑ j, (a x j) ^ 2 ≤ A ^ 2) →
-        (∀ y, ∑ j, (b y j) ^ 2 ≤ B ^ 2) →
-        (2 * p - 1) * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
-          ∑ x, ∑ y, hadamard k x y * (∑ j, a x j * b y j) →
-        (2 * p - 1) * Real.sqrt ((2 ^ k : ℕ) : ℝ) ≤ A * B)
-
-theorem telgarsky_relu_sawtooth_depth_width_separation (L : ℕ) (hL : 1 ≤ L) :
-    (∀ x ∈ Set.Icc (0 : ℝ) 1, sawtooth L x ∈ Set.Icc (0 : ℝ) 1) ∧
-    (∀ m : ℕ, m ≤ 2 ^ L → sawtooth L ((m : ℝ) / ((2 ^ L : ℕ) : ℝ)) = if Even m then 0 else 1) ∧
-    (∀ (K : ℕ), K < 2 ^ (L - 1) →
-      ∀ (a w b : Fin K → ℝ) (c : ℝ),
-        ∃ m : ℕ, m ≤ 2 ^ L ∧
-          (m : ℝ) / ((2 ^ L : ℕ) : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧
-          (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / ((2 ^ L : ℕ) : ℝ)) -
-            sawtooth L ((m : ℝ) / ((2 ^ L : ℕ) : ℝ))|)
-
-theorem expressivity_a42_witness :
-    let w1 := [true, true, false, false]
-    let w2 := [true, false, true, false]
-    let w3 := [false, true]
-    (isDyck1 w1 ∧ isAnBn w1 ∧ dyckScore w1 = 0 ∧ anbnScore w1 = 0) ∧
-    (isDyck1 w2 ∧ ¬ isAnBn w2 ∧ dyckScore w2 = 0 ∧ (1 / 25 : ℝ) ≤ anbnScore w2) ∧
-    (¬ isDyck1 w3 ∧ ¬ isAnBn w3 ∧ (1 / 9 : ℝ) ≤ dyckScore w3 ∧ (1 / 9 : ℝ) ≤ anbnScore w3) ∧
-    (∀ (M : ℕ) (enc : (Fin 4 → Bool) → Fin M) (dec : Fin M → Fin 4 → Bool),
-      M < 16 → ((kvExactRecallGood enc dec).card : ℝ) / 16 < 1) ∧
-    ((9 / 10 : ℝ) < softmaxMatchWeight 4 4) ∧
-    ((hadamard 3).transpose * hadamard 3 = (8 : ℝ) • 1 ∧ (hadamard 3).rank = 8 ∧
-      (∀ (M R : ℕ) (μ : Fin R → ℝ)
-        (q : Fin R → (Fin 3 → Bool) → Fin M → ℝ)
-        (out : Fin R → Fin M → (Fin 3 → Bool) → ℝ),
-        (∀ r, 0 ≤ μ r) → (∑ r, μ r = 1) →
-        (∀ r x m, 0 ≤ q r x m) → (∀ r x, ∑ m, q r x m = 1) →
-        (∀ r m y, |out r m y| ≤ 1) →
-        (1 / 2 : ℝ) * 64 ≤
-          ∑ r, μ r * (∑ x, ∑ y, hadamard 3 x y * (∑ m, q r x m * out r m y)) →
-        (2 : ℝ) ≤ (M : ℝ)) ∧
-      (∀ (r : ℕ) (A B : ℝ), 0 ≤ A → 0 ≤ B →
-        ∀ (a b : (Fin 3 → Bool) → Fin r → ℝ),
-        (∀ x, ∑ j, (a x j) ^ 2 ≤ A ^ 2) →
-        (∀ y, ∑ j, (b y j) ^ 2 ≤ B ^ 2) →
-        (1 / 2 : ℝ) * 64 ≤ ∑ x, ∑ y, hadamard 3 x y * (∑ j, a x j * b y j) →
-        Real.sqrt 2 ≤ A * B)) ∧
-    (∀ (K : ℕ), K < 8 → ∀ (a w b : Fin K → ℝ) (c : ℝ),
-      ∃ m : ℕ, m ≤ 16 ∧ (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / 16) - sawtooth 4 ((m : ℝ) / 16)|) ∧
-    (∀ (K : ℕ), K < 512 → ∀ (a w b : Fin K → ℝ) (c : ℝ),
-      ∃ m : ℕ, m ≤ 1024 ∧ (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / 1024) - sawtooth 10 ((m : ℝ) / 1024)|)
 
 ```

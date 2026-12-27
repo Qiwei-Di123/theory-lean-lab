@@ -21,10 +21,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `447b64b`, committed `2026-12-27 20:28:07 +0000`)
-- **Generated**: `2026-12-27 20:34 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `19fe5d7`, committed `2026-12-27 20:43:53 +0000`)
+- **Generated**: `2026-12-27 20:47 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 208 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `208` Lean files (`144,397` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
+- **Scale**: `208` Lean files (`144,437` lines), **`1344`** public `theorem` declarations, **`453`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=44 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=2
 
 ---
@@ -149,7 +149,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`O-6`** | `O` | SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics | 🟡 PROTOTYPE | `O39, O43` — exact arbitrary-`n` non-commuting discrete-SGD Lyapunov solution `η Σ̃_{ij}/(λ_i+λ_j-η λ_i λ_j)`, uniqueness, PSD/SPD preservation, geometric convergence, basis-free spectral wrapper, `HasDerivAt` stationary Fokker-Planck PDE `iff`, skew Ao/Onsager probability current & detailed-balance `iff` (`H Σ = Σ H`), isotropic vs Fisher (`Σ = c H`) vs finite-step non-Gibbs equipartition breaking (`(2-η λ_i)/(2-η λ_j)`), and linear scaling rule `η(B)=κ B` breakdown (`B_crit = 2/(κ λ_max)`); AND `O43` (202nd file!) Euler–Maruyama OU stability `iff` (`η λ < 2`), exact bias `η λ/(2-η λ)`, boundary/supercritical divergence, uniform finite-time `O(η)` mean/var weak error, 1D double-well Gibbs ratio, general non-symmetric Metropolis–Hastings detailed balance & stationarity, Arrhenius bottleneck conductance `Φ(S) ≤ Qcross e^{-ΔV/T}` & quasi-stationary truncated expected escape `≥ e^{ΔV/T}/(2 Qcross)`, discrete & continuous Pareto(`α`) fractional-moment separation (`iff q < α`), infinite-variance `1 < α ≤ 2`, clipped variance/bias bounds, unique `N = 1` MSE minimizer `C = μ`, and `N`-batch optimal clipping scaling `C*(N) = (N/(α-1))^{1/α}`. Gap: Itô stochastic calculus, continuous-time Eyring–Kramers prefactor asymptotics, and non-Gaussian multi-dim invariant measures. |
 | **`O-7`** | `O` | Second-Order, Natural Gradient, K-FAC & Spectral Preconditioning | 🟡 PROTOTYPE | `O38, O42` — exact Fisher-Rao pullback SPD & inverse `J⁻¹ Gθ⁻¹ J⁻ᵀ`, contravariant natural-gradient transform & pushforward reparametrization invariance, exact 1-step `G`-quadratic solve, Gauss-Newton vs. full-Hessian decomposition & PSD gap (`r = 0` exactness, non-convex saddle witness), & exact K-FAC Kronecker inverse `(A ⊗ₖ B)⁻¹ = A⁻¹ ⊗ₖ B⁻¹`; AND `O42` empirical K-FAC independence vanishing + exact trace-covariance `Cov_p(‖a‖², ‖g‖²)` + Van Loan–Pitsianis rearrangement Frobenius isometry + optimal scalar scaling Pythagorean drop, affine-invariant Newton decrement + 1D MVT Hessian-Lipschitz remainder + normed-space quadratic/doubly-exponential convergence + Levenberg–Marquardt `(H + γ I)⁻¹ g` interpolator, and thin/full SVD Shampoo–Muon polar equivalence + SOAP eigenbasis invariances + `45°`-rotated `signMat` rank collapse (`2 → 1, κ = ∞`) vs `Shampoo`/`SOAP` exact `I₂` (`rank = 2, κ = 1`). Gap: general `d`-D `C²` Taylor remainder via Bochner integrals, multi-step empirical K-FAC curvature drift, and dynamic EMA Shampoo/SOAP trajectories. |
 | **`O-8`** | `O` | RL, Post-Training & Preference Optimization Geometry | 🟡 PROTOTYPE | `O37, O41` — exact finite-horizon & discounted Performance-Difference Lemma, exact symmetric-KL mirror policy ascent (`KL+KL = η ΔJ`), Donsker-Varadhan optimality, & exact Goodhart reward-hacking covariance/collapse dichotomy (`β = 40` vs `1/2` vs `0⁺`); AND `O41` exact off-policy IS `χ²` variance, Kish `ESS`, `H`-step product-policy exponential blowup `(1 + χ²)^H`, `2 TV² ≤ χ²` & `KL ≤ log(1+χ²) ≤ χ²`, PPO clipped surrogate 3-regime `HasDerivAt` slope geometry & ratio-ball trust region (`TV ≤ ε/2, χ² ≤ ε², KL ≤ ε²`), exact Schulman/TRPO discounted occupancy-shift bound `‖d_{π'}-d_π‖₁ ≤ 2 γ δ/(1-γ)` & `J_diff - L_surr ≥ -2 M γ δ/(1-γ)²`, arbitrary inner-product-space optimal REINFORCE baseline Pythagorean identity (`b* = 𝔼[R ‖g‖²]/𝔼[‖g‖²]`), and `K ≥ 2` RLOO unbiasedness vs `(K-1)/K` batch-mean shrinkage bias. Gap: continuous-action policy gradient, multi-step stochastic PPO convergence trajectories, and `MeasureTheory` product-space RLOO variance bounds. |
-| **`O-9`** | `O` | Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization | 🟡 PROTOTYPE | `O40` — orthogonal-eigenbasis strict-saddle trap vs PGD minimal-time exponential escape `T = ⌈log(R/r)/log(1+ηγ)⌉₊` & unconditional loss drop, inner-product-space DiLoCo/Local-SGD exact client-drift `D_H = (1-(1-ηλ)^H)² ζ²` + Pythagorean global-loss penalty + 1-sync `α*`, complete Async-SGD staleness `iff` stability shrinkage (`2 → 1 → (√5-1)/2`, exact period-6 & minimal period-10 boundary cycles, exponential blowup), and non-convex quartic double-well saddle bonus. Gap: general Hessian-Lipschitz non-convex saddle escape with isotropic noise, heterogeneous non-scalar Hessian Local-SGD bias, and stochastic gradient noise with random delays. |
+| **`O-9`** | `O` | Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization | 🟡 PROTOTYPE | `O40, O44` — orthogonal-eigenbasis strict-saddle trap vs PGD minimal-time exponential escape `T = ⌈log(R/r)/log(1+ηγ)⌉₊` & unconditional loss drop, inner-product-space DiLoCo/Local-SGD exact client-drift `D_H = (1-(1-ηλ)^H)² ζ²` + Pythagorean global-loss penalty + 1-sync `α*`, complete Async-SGD staleness `iff` stability shrinkage (`2 → 1 → (√5-1)/2`, exact period-6 & minimal period-10 boundary cycles, exponential blowup), and non-convex quartic double-well saddle bonus; AND `O44` (206th file!) Jin et al. (2017) Hessian-Lipschitz coupled-sequence escape in `Fin (n+1) → ℝ` (`ρ S ≤ γ/4`, invariant cone `supNorm(v_t) ≤ u_t`, `⌈log(2S/r₀)/log(1+ηγ/2)⌉₊ + 1`, Cauchy–Schwarz `S²/(2ηT)` loss drop, 2D cubic-saddle check), arbitrary `M ≥ 1` non-commuting `n × n` matrix Local-SGD (`H = 1` exact unbiasedness, `H = 2` exact `(η/2) ∑ H_m²(x₀-x_m*)` bias, `H → ∞` FedAvg collapse to unweighted mean `(1/M) ∑ x_m*`), and binary random-delay Async-SGD exact steady variance `η²σ²(1+qa)/(a(2-a-qa²))`, necessity `qa²+a < 2`, sharp `a_MS(q) = (-1+√(1+8q))/(2q)` decreasing `2 → 1`, strict variance inflation, Lyapunov `ρ = max(1-a, qa²/(1-a)) < 1`, & mean-vs-MS separation at `q = 1/2, a = 8/5`. Gap: probability-space isotropic-noise PGD coupling & random-delay stochastic processes, and non-scalar non-commuting Local-SGD dynamical trajectories. |
 | **`D-6`** | `D` | True Multi-Step Nonlinear Feature Learning & Circuit Formation | 🟡 PROTOTYPE | `D38, D42` — arbitrary-width 2-layer quadratic XOR Noether conservation, `D₄` manifold, cubic-logistic `Θ(1/r₀)` escape, `k`-sparse parity `L² ≥ 1`, 4-neuron ReLU XOR, & all-`p ≥ 3` width-`3(p-1)` `ℤ_p` Fourier circuit; AND `D42` (201st Lean file!) Savarese–Evron–Soudry–Srebro exact infinite-width `TV¹` 2-layer ReLU representer theorem (all `N ≥ 2`, all sorted `x`, all widths `m`, all off-grid knots `b`, exact `N - 1` balanced attainment), arbitrary-`(m, d, S)` non-kink homogeneous ReLU Noether conservation `a_j² - ‖W_j‖² = const` & positive-cone coupled energy dissipation, and all-`p ≥ 5` 6-neuron single-frequency `ℤ_p` Fourier circuit (`cos(2π(a+b-c)/p)`, margin `1 - cos(2π/p)`, norm² `≤ 13 p`) vs. unit-margin lookup-table memorizer Grokking crossover (`p > 13/α`). Gap: Picard-Lindelöf ODE existence across ReLU kinks, multi-dimensional `TV` Radon-norm characterization, and full two-stage `t_mem ≪ t_grok` dynamical ODE on `ℤ_p`. |
 | **`D-7`** | `D` | Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts | 🟡 PROTOTYPE | `D39, D43` — Gaussian spurious-shortcut exact `2×2` ERM (`w_s* = 0 ↔ ρ = 0 ∨ v_c = 0`), `HasDerivAt` initial simplicity bias (`|ρ| μ_s > μ_c`), exact group-risk gap & unique global Group-DRO minimax `(μ_c/(μ_c² + v_c), 0)` strictly beating ERM; hard & soft entropy-regularized Group-DRO simplex duality (`q_τ` uniqueness + log-sum-exp sandwich); covariate-shift IW unbiasedness & Bayes invariance vs binary label-shift log-odds intercept shift & exact BBSE `C⁻¹ μ_q`; exact Brier & binary Log-Loss strict properness regrets, Murphy (1973) `REL - RES + UNC` decomposition (`REL = 0 ↔ calibrated`), and `ECE ≤ √REL`; AND `D43` (205th file!) nonlinear logistic spurious-shortcut exact closed-form `b*(a) = log u*(a)` dropping by exact factor `2` from `log(p/(1-p))` to persistent `½ log(p/(1-p)) > 0`, unique minority sign-flip `a_flip = ½ log((3p-1)/(1-p))`, vs Group-DRO unique `b*_DRO = 0`; arbitrary-`(N, K)` multi-class temperature scaling exact `1st/2nd` derivs (`𝔼_p[z]-𝔼_y[z]`, `Var_p(z)`), Top-1 lock, over/underconfidence phase transition around `T = 1`, & IVT existence of unique finite `T* = 1/β* > 0`; and true Mathlib `MeasureTheory.Measure.rnDeriv` continuous-measure covariate shift (unbiasedness, `χ² = ∫ w² - 1`, `χ² = 0 ↔ ν = μ`, Cauchy–Schwarz TV/risk shift, bounded density-ratio `ESS(n) ∈ [n/B, n]`, & clipped-weight `min(w, C)` bias-variance trade-off). Gap: coupled Picard–Lindelöf nonlinear spurious-feature ODE trajectories, multi-class post-hoc ECE bounds, and finite-sample concentration of empirical Radon–Nikodym ratios. |
 | **`D-8`** | `D` | Self-Supervised, Contrastive & Predictive Representation Dynamics | 🟡 PROTOTYPE | `D36, D41` — exact InfoNCE alignment-uniformity split, regular Simplex ETF global minimizer & `finrank < K - 1` collapse impossibility + existence in `ℝ^K`, symmetric no-stopgrad exponential collapse, BYOL universal Noether law `‖W‖_F² + 2 tr P = const`, & eigenmode anti-collapse invariant; AND `D41` Barlow Twins unique `C = I` full-rank minimizer, VICReg variance-hinge collapse repulsion vs `γ² I` vanishing, exact cubic auto-correlation ODE Bernoulli solution `s(t)² = 1/(1+(s₀⁻²-1)e^{-8t})`, Roy–Vetterli `1 ≤ erank ≤ d` exact `iff`s, linear MAE/JEPA normal-eq Pythagorean excess risk + arbitrary-projection Ky Fan spectral optimality + moving-encoder EMA tracking in any normed space `E`, and `InfoNCE` `τ → 0⁺` vs `τ → ∞` limits + exact `K = 4` square-vs-tetrahedron separation for all `τ > 0` in both uniformity & `infoNCE`. Gap: full nonlinear masked-prediction/JEPA training dynamics & stochastic augmentation trajectories. |
@@ -386,6 +386,130 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
 
+### `O44` — O44 (`O-9` | Level-2 Deepening toward `✅ SOLID`): Hessian-Lipschitz Coupled Saddle Escape, — Heterogeneous Non-Scalar Matrix Local-SGD Bias & Random-Delay Async-SGD Moment Separati
+*File*: `TheoryLab/NNSubRiemannian/O44HessianLipEscapeHeteroLocalSGDAndRandomDelay.lean` (790 lines | 4 theorems, 0 lemmas, 9 defs)
+
+```lean
+theorem pgd_hessian_lipschitz_coupling_escape :
+    (∀ (n : ℕ) (η γ ρ S r0 : ℝ) (lam : Fin n → ℝ)
+      (x x' δ : ℕ → Fin (n + 1) → ℝ),
+      0 < η → 0 < γ → 0 ≤ ρ → 0 < S → 0 < r0 →
+      ρ * S ≤ γ / 4 →
+      (∀ j : Fin n, 0 ≤ lam j ∧ η * lam j ≤ 1) →
+      (x' 0 0 - x 0 0 = r0) →
+      (∀ j : Fin n, x' 0 j.succ - x 0 j.succ = 0) →
+      (∀ t : ℕ, x' (t + 1) 0 - x (t + 1) 0 =
+        (1 + η * γ) * (x' t 0 - x t 0) - η * δ t 0) →
+      (∀ t : ℕ, ∀ j : Fin n, x' (t + 1) j.succ - x (t + 1) j.succ =
+        (1 - η * lam j) * (x' t j.succ - x t j.succ) - η * δ t j.succ) →
+      (∀ t : ℕ,
+        supNormVec (Nat.succ_pos n) (fun i => x t i - x 0 i) ≤ S →
+        supNormVec (Nat.succ_pos n) (fun i => x' t i - x 0 i) ≤ S →
+        supNormVec (Nat.succ_pos n) (δ t) ≤
+          ρ * S * supNormVec (Nat.succ_pos n) (fun i => x' t i - x t i)) →
+      ∀ T : ℕ, 2 * S < (1 + η * γ / 2) ^ T * r0 →
+        (∃ t ≤ T, S < supNormVec (Nat.succ_pos n) (fun i => x t i - x 0 i) ∨
+          S < supNormVec (Nat.succ_pos n) (fun i => x' t i - x 0 i))) ∧
+    (∀ (η γ S r0 : ℝ), 0 < η → 0 < γ → 0 < S → 0 < r0 →
+      let T : ℕ := Nat.ceil (Real.log (2 * S / r0) / Real.log (1 + η * γ / 2)) + 1
+      2 * S < (1 + η * γ / 2) ^ T * r0) ∧
+    (∀ (m : ℕ) (η S : ℝ) (f : ℕ → ℝ) (g : ℕ → Fin m → ℝ) (x : ℕ → Fin m → ℝ) (T : ℕ),
+      0 < η → 0 < S → 0 < T →
+      (∀ t < T, ∀ i : Fin m, x (t + 1) i = x t i - η * g t i) →
+      (∀ t < T, f (t + 1) ≤ f t - (η / 2) * ∑ i : Fin m, (g t i) ^ 2) →
+      S ^ 2 < ∑ i : Fin m, (x T i - x 0 i) ^ 2 →
+      S ^ 2 / (2 * η * (T : ℝ)) < f 0 - f T) ∧
+    (∀ (γ lam ρ : ℝ), 0 ≤ ρ →
+      let δ := fun (z z' : Fin 2 → ℝ) (i : Fin 2) =>
+        match i with
+        | ⟨0, _⟩ => (ρ / 2) * ((z' 0 ^ 2 + z' 1 ^ 2) - (z 0 ^ 2 + z 1 ^ 2))
+        | ⟨1, _⟩ => ρ * (z' 0 * z' 1 - z 0 * z 1)
+      ∀ (z z' : Fin 2 → ℝ) (S : ℝ),
+        supNormVec (by norm_num) z ≤ S → supNormVec (by norm_num) z' ≤ S →
+        ∀ i : Fin 2, |δ z z' i| ≤ 2 * ρ * S * supNormVec (by norm_num) (fun k => z' k - z k))
+
+theorem heterogeneous_matrix_local_sgd_exact_bias {M n : ℕ} (hM : 0 < M)
+    (η : ℝ) (Hmat : Fin M → Matrix (Fin n) (Fin n) ℝ) (xOpt : Fin M → Fin n → ℝ) :
+    let Hsum : Matrix (Fin n) (Fin n) ℝ := ∑ m : Fin M, Hmat m
+    let rhsSum : Fin n → ℝ := ∑ m : Fin M, Matrix.mulVec (Hmat m) (xOpt m)
+    (∀ (m : Fin M) (H : ℕ) (x0 : Fin n → ℝ),
+      (localStep η (Hmat m) (xOpt m))^[H] x0 - xOpt m =
+        Matrix.mulVec ((1 - η • Hmat m) ^ H) (x0 - xOpt m)) ∧
+    (∀ (H : ℕ) (x0 : Fin n → ℝ),
+      ((M : ℝ)⁻¹ • ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[H] x0 = x0) ↔
+        Matrix.mulVec (effOp η Hmat H) x0 =
+          ∑ m : Fin M, Matrix.mulVec (1 - (1 - η • Hmat m) ^ H) (xOpt m)) ∧
+    (η ≠ 0 → ∀ x0 : Fin n → ℝ,
+      ((M : ℝ)⁻¹ • ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[1] x0 = x0) ↔
+        Matrix.mulVec Hsum x0 = rhsSum) ∧
+    (η ≠ 0 → ∀ (x0 xStar : Fin n → ℝ),
+      Matrix.mulVec Hsum xStar = rhsSum →
+      ((M : ℝ)⁻¹ • ∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[2] x0 = x0) →
+      Matrix.mulVec Hsum (x0 - xStar) =
+        (η / 2) • ∑ m : Fin M, Matrix.mulVec (Hmat m * Hmat m) (x0 - xOpt m)) ∧
+    (∀ (m : Fin M) (i j : Fin n),
+      Tendsto (fun H : ℕ => ((1 - η • Hmat m) ^ H) i j) atTop (𝓝 0) →
+      Tendsto (fun H : ℕ => (1 - (1 - η • Hmat m) ^ H) i j) atTop (𝓝 ((1 : Matrix (Fin n) (Fin n) ℝ) i j))) ∧
+    ((∀ (m : Fin M) (i j : Fin n),
+        Tendsto (fun H : ℕ => ((1 - η • Hmat m) ^ H) i j) atTop (𝓝 0)) →
+      ∀ (x0 : Fin n → ℝ) (i : Fin n),
+        Tendsto (fun H : ℕ => (∑ m : Fin M, (localStep η (Hmat m) (xOpt m))^[H] x0 i) / (M : ℝ))
+          atTop (𝓝 ((∑ m : Fin M, xOpt m i) / (M : ℝ))))
+
+theorem random_delay_async_sgd_moment_stability :
+    (∀ (a q noiseVar S C : ℝ), 0 < a → 0 ≤ q → q ≤ 1 → 0 < noiseVar →
+      S = asyncVarStep a q noiseVar S S C →
+      C = asyncCovStep a q S C →
+      (S * (a * (2 - a - q * a ^ 2) / (1 + q * a)) = noiseVar) ∧
+      (0 ≤ S → q * a ^ 2 + a < 2 ∧ S = asyncSteadyVar a q noiseVar)) ∧
+    (∀ q : ℝ, 0 < q → q ≤ 1 →
+      let aStar := asyncMSThresh q
+      q * aStar ^ 2 + aStar = 2 ∧ 1 ≤ aStar ∧ aStar < 2 ∧
+      (∀ a : ℝ, 0 < a → (q * a ^ 2 + a < 2 ↔ a < aStar))) ∧
+    (asyncMSThresh 1 = 1 ∧
+      ∀ q₁ q₂ : ℝ, 0 < q₁ → q₁ < q₂ → q₂ ≤ 1 → asyncMSThresh q₂ < asyncMSThresh q₁) ∧
+    (∀ (a q₁ q₂ noiseVar : ℝ), 0 < a → 0 < noiseVar →
+      0 ≤ q₁ → q₁ < q₂ → q₂ ≤ 1 → q₂ * a ^ 2 + a < 2 →
+      asyncSteadyVar a q₁ noiseVar < asyncSteadyVar a q₂ noiseVar) ∧
+    (∀ (a q noiseVar : ℝ) (S d : ℕ → ℝ),
+      0 < a → a < 1 → 0 ≤ q → q ≤ 1 → q * a ^ 2 + a < 1 → 0 ≤ noiseVar →
+      (∀ t : ℕ, 0 ≤ S t) → (∀ t : ℕ, 0 ≤ d t) →
+      (∀ t : ℕ, S (t + 2) = (1 - a * (2 - a - q + q * a)) * S (t + 1) -
+        q * a * (1 - a) * S t + q * a * d (t + 1) + noiseVar) →
+      (∀ t : ℕ, d (t + 2) = (1 - q) * a ^ 2 * S (t + 1) + q * a ^ 2 * S t + noiseVar) →
+      let c := (1 - a) / a
+      let ρ := max (1 - a) (q * a ^ 2 / (1 - a))
+      let V := fun t => S t + c * d t
+      0 < ρ ∧ ρ < 1 ∧
+      (∀ t : ℕ, V (t + 2) ≤ ρ * V (t + 1) + noiseVar / a) ∧
+      (∀ t : ℕ, V (t + 1) ≤ ρ ^ t * V 1 + noiseVar / (a * (1 - ρ)))) ∧
+    (let M := asyncMeanMat (8 / 5) (1 / 2)
+     let Vm := fun v : Fin 2 → ℝ => 25 * v 0 ^ 2 - 4 * v 0 * v 1 + 20 * v 1 ^ 2
+     (∀ v : Fin 2 → ℝ, 0 ≤ Vm v ∧ (Vm v = 0 ↔ v = 0)) ∧
+     (∀ v : Fin 2 → ℝ, Vm (Matrix.mulVec M v) ≤ (9 / 10) * Vm v) ∧
+     (2 - (8 / 5 : ℝ) - (1 / 2) * (8 / 5) ^ 2 < 0) ∧
+     (∀ (noiseVar S C : ℝ), 0 < noiseVar → 0 ≤ S →
+       ¬(S = asyncVarStep (8 / 5) (1 / 2) noiseVar S S C ∧
+         C = asyncCovStep (8 / 5) (1 / 2) S C)))
+
+theorem saddle_localsgd_async_o44_witness :
+    ((1 : ℝ) * (1 / 4) ≤ 1 / 4 ∧ 2 * (1 / 4 : ℝ) < (1 + (1 / 4) * 1 / 2) ^ 18 * (1 / 16)) ∧
+    (let Hmat : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ :=
+       ![Matrix.diagonal ![2, 1], Matrix.diagonal ![1, 2]]
+     let xOpt : Fin 2 → Fin 2 → ℝ := ![![1, 0], ![0, 0]]
+     Matrix.mulVec (∑ m : Fin 2, Hmat m) ![2 / 3, 0] =
+       ∑ m : Fin 2, Matrix.mulVec (Hmat m) (xOpt m) ∧
+     ((2 : ℝ)⁻¹ • ∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[1] ![2 / 3, 0] = ![2 / 3, 0]) ∧
+     ((2 : ℝ)⁻¹ • ∑ m : Fin 2, (localStep (1 / 2) (Hmat m) (xOpt m))^[2] ![4 / 7, 0] = ![4 / 7, 0]) ∧
+     (4 / 7 : ℝ) ≠ 2 / 3 ∧
+     (1 / 2 : ℝ) ≠ 2 / 3) ∧
+    (asyncMSThresh (1 / 2) = Real.sqrt 5 - 1 ∧
+     asyncSteadyVar (1 / 2) (1 / 2) 1 = 20 / 11 ∧
+     asyncSteadyVar (1 / 2) 0 1 = 4 / 3 ∧
+     (4 / 3 : ℝ) < 20 / 11)
+
+```
+
 ### `D43` — D43 (`D-7` | Level-2 Deepening toward `✅ SOLID`): Nonlinear Logistic Spurious-Shortcut — Equilibrium & Dynamics, Multi-Class Temperature-Scaling Calibration Optimality, and — Conti
 *File*: `TheoryLab/NNSubRiemannian/D43SpuriousDynamicsTempScalingAndRadonNikodym.lean` (1244 lines | 4 theorems, 0 lemmas, 19 defs)
 
@@ -481,113 +605,5 @@ theorem shift_calibration_d43_witness :
     (let μ : Measure Bool := (1 / 2 : ENNReal) • Measure.dirac false + (1 / 2 : ENNReal) • Measure.dirac true
      let ν : Measure Bool := μ.withDensity (fun b => if b then ENNReal.ofReal (1 / 2) else ENNReal.ofReal (3 / 2))
      chiSqDiv ν μ = 1 / 4 ∧ contESS 100 (chiSqDiv ν μ) = 80)
-
-```
-
-### `A43` — A43 (`A-9` | Level-2 Deepening): Contractive DEQ Parameter Sensitivity, — Anchored vs. Collapsing Looped Attention & PonderNet Geometric Halting Budget Law
-*File*: `TheoryLab/NNSubRiemannian/A43DEQSensitivityAnchoredAttentionAndPonderNet.lean` (849 lines | 4 theorems, 0 lemmas, 10 defs)
-
-```lean
-theorem contractive_deq_param_sensitivity_and_ift
-    {Θ E : Type*} [SeminormedAddCommGroup Θ] [SeminormedAddCommGroup E]
-    (f : Θ → E → E) (zStar : Θ → E) {L Lθ : ℝ}
-    (hL0 : 0 ≤ L) (hL1 : L < 1) (hLθ : 0 ≤ Lθ)
-    (hcontr : ∀ θ z₁ z₂, ‖f θ z₁ - f θ z₂‖ ≤ L * ‖z₁ - z₂‖)
-    (hlip : ∀ θ₁ θ₂ z, ‖f θ₁ z - f θ₂ z‖ ≤ Lθ * ‖θ₁ - θ₂‖)
-    (hfix : ∀ θ, f θ (zStar θ) = zStar θ) :
-    (∀ θ z, f θ z = z → ‖z - zStar θ‖ = 0) ∧
-    (∀ θ₁ θ₂, ‖zStar θ₁ - zStar θ₂‖ ≤ (Lθ / (1 - L)) * ‖θ₁ - θ₂‖) ∧
-    (∀ θ₁ θ₂ (k : ℕ),
-      ‖(f θ₂)^[k] (zStar θ₁) - zStar θ₂‖ ≤ L ^ k * ((Lθ / (1 - L)) * ‖θ₁ - θ₂‖)) ∧
-    (∀ (θ : ℕ → Θ) (z : ℕ → E) (η G : ℝ), 0 ≤ η → 0 ≤ G →
-      (∀ t, z (t + 1) = f (θ (t + 1)) (z t)) →
-      (∀ t, ‖θ (t + 1) - θ t‖ ≤ η * G) →
-      ∀ t : ℕ, ‖z t - zStar (θ t)‖ ≤
-        L ^ t * ‖z 0 - zStar (θ 0)‖ + Lθ * η * G / (1 - L) ^ 2) ∧
-    (∀ θ₁ θ₂, 0 < ‖θ₁ - θ₂‖ → ‖zStar θ₁ - zStar θ₂‖ / ‖θ₁ - θ₂‖ ≤ Lθ / (1 - L)) ∧
-    (∀ (g : ℝ → ℝ) (J b θ h : ℝ), J ≠ 1 → h ≠ 0 →
-      (∀ u, g u = J * g u + u * b) →
-      (g (θ + h) - g θ) / h = (1 - J)⁻¹ * b)
-
-theorem looped_attention_anchoring_vs_collapse
-    {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ)
-    (hAnn : ∀ i j, 0 ≤ A i j) (hArow : ∀ i, ∑ j : Fin n, A i j = 1) :
-    (∀ γ : ℝ, 0 < γ → (∀ i j, γ ≤ A i j) →
-      (n : ℝ) * γ ≤ 1 ∧
-      (∀ v : Fin n → ℝ, vecSpan hn (attnMul A v) ≤ (1 - (n : ℝ) * γ) * vecSpan hn v) ∧
-      (∀ h0 : Fin n → ℝ, ∀ t : ℕ,
-        vecSpan hn ((attnMul A)^[t] h0) ≤ (1 - (n : ℝ) * γ) ^ t * vecSpan hn h0) ∧
-      (∀ h0 : Fin n → ℝ, Tendsto (fun t : ℕ => vecSpan hn ((attnMul A)^[t] h0)) atTop (𝓝 0))) ∧
-    (∀ α : ℝ, 0 < α → α ≤ 1 →
-      (∀ h0 v₁ v₂ : Fin n → ℝ,
-        supNorm hn (fun i => anchorStep α A h0 v₁ i - anchorStep α A h0 v₂ i) ≤
-          (1 - α) * supNorm hn (fun i => v₁ i - v₂ i)) ∧
-      (∀ h0 hStar v0 : Fin n → ℝ, anchorStep α A h0 hStar = hStar →
-        (∀ t : ℕ, supNorm hn (fun i => (anchorStep α A h0)^[t] v0 i - hStar i) ≤
-          (1 - α) ^ t * supNorm hn (fun i => v0 i - hStar i)) ∧
-        Tendsto (fun t : ℕ => supNorm hn (fun i => (anchorStep α A h0)^[t] v0 i - hStar i))
-          atTop (𝓝 0)) ∧
-      (∀ h0 h0' hStar hStar' : Fin n → ℝ,
-        anchorStep α A h0 hStar = hStar →
-        anchorStep α A h0' hStar' = hStar' →
-        (α / (2 - α)) * supNorm hn (fun i => h0 i - h0' i) ≤
-          supNorm hn (fun i => hStar i - hStar' i))) ∧
-    (∀ α β : ℝ, 0 ≤ α → α ≤ 1 → 0 ≤ β → β ≤ 1 →
-      let Alazy : Matrix (Fin n) (Fin n) ℝ :=
-        fun i j => (if i = j then 1 - β else 0) + β / (n : ℝ)
-      let c := fun t : ℕ => α / (α + β - α * β) +
-        (1 - α / (α + β - α * β)) * ((1 - α) * (1 - β)) ^ t
-      (∀ h0 : Fin n → ℝ,
-        (α = 0 → ∀ t : ℕ, dirEnergy ((attnMul Alazy)^[t] h0) = (1 - β) ^ (2 * t) * dirEnergy h0) ∧
-        (0 < α → ∀ t : ℕ, 0 < α + β - α * β →
-          dirEnergy ((anchorStep α Alazy h0)^[t] h0) = (c t) ^ 2 * dirEnergy h0 ∧
-          α ^ 2 * dirEnergy h0 ≤ dirEnergy ((anchorStep α Alazy h0)^[t] h0))))
-
-theorem pondernet_geometric_halting_budget_and_kl_reg :
-    (∀ (lam : ℕ → ℝ) (N : ℕ),
-      (∑ k ∈ Finset.range N, ponderProb lam k) + ponderSurvive lam N = 1) ∧
-    (∀ (lam : ℕ → ℝ), (∀ k, 0 ≤ lam k ∧ lam k ≤ 1) →
-      ∀ N : ℕ, 0 ≤ ponderSurvive lam N ∧ ponderSurvive lam N ≤ 1 ∧
-        ∀ k, 0 ≤ ponderProb lam k) ∧
-    (∀ (p : ℝ), 0 < p → p ≤ 1 →
-      (∀ k : ℕ, ponderSurvive (fun _ => p) k = (1 - p) ^ k) ∧
-      (∀ N : ℕ,
-        (∑ k ∈ Finset.range N, ((k + 1 : ℕ) : ℝ) * ponderProb (fun _ => p) k) +
-          (N : ℝ) * (1 - p) ^ N = (1 - (1 - p) ^ N) / p) ∧
-      Tendsto (fun N : ℕ =>
-        ∑ k ∈ Finset.range N, ((k + 1 : ℕ) : ℝ) * ponderProb (fun _ => p) k) atTop (𝓝 (1 / p))) ∧
-    (∀ (lam : ℕ → ℝ) (pPrior : ℝ) (N : ℕ),
-      0 < pPrior → pPrior < 1 →
-      (∀ k, 0 ≤ lam k ∧ lam k < 1) →
-      let klTot := ∑ k ∈ Finset.range N, ponderSurvive lam k * bernKL (lam k) pPrior
-      0 ≤ klTot ∧ (klTot = 0 ↔ ∀ k < N, lam k = pPrior)) ∧
-    (∀ (E0 β : ℝ), 0 < E0 → 0 < β →
-      (β < E0 →
-        let pStar := Real.sqrt (β / E0)
-        0 < pStar ∧ pStar < 1 ∧ 1 / pStar = Real.sqrt (E0 / β) ∧
-        E0 * pStar + β / pStar = 2 * Real.sqrt (E0 * β) ∧
-        ∀ p : ℝ, 0 < p → p ≤ 1 → p ≠ pStar →
-          E0 * pStar + β / pStar < E0 * p + β / p) ∧
-      (E0 ≤ β → ∀ p : ℝ, 0 < p → p < 1 →
-        E0 * 1 + β / 1 < E0 * p + β / p))
-
-theorem deq_looped_ponder_a43_witness :
-    ‖(2 : ℝ) * 1 - 2 * 0‖ ≤ (1 / (1 - 1 / 2)) * ‖(1 : ℝ) - 0‖ ∧
-    ‖(fun z : ℝ => z / 2 + 1)^[3] 0 - 2‖ ≤ (1 / 2 : ℝ) ^ 3 * 2 ∧
-    (let A : Matrix (Fin 3) (Fin 3) ℝ :=
-       ![![1 / 2, 1 / 4, 1 / 4], ![1 / 4, 1 / 2, 1 / 4], ![1 / 4, 1 / 4, 1 / 2]]
-     (∀ h0 : Fin 3 → ℝ, ∀ t : ℕ,
-       vecSpan (by norm_num) ((attnMul A)^[t] h0) ≤ (1 / 4 : ℝ) ^ t * vecSpan (by norm_num) h0) ∧
-     (∀ hStar hStar' : Fin 3 → ℝ,
-       anchorStep (1 / 2) A ![1, 0, 0] hStar = hStar →
-       anchorStep (1 / 2) A ![0, 0, 0] hStar' = hStar' →
-       (1 / 3 : ℝ) ≤ supNorm (by norm_num) (fun i => hStar i - hStar' i))) ∧
-    ponderProb (fun _ => 1 / 4) 0 + ponderProb (fun _ => 1 / 4) 1 +
-      ponderSurvive (fun _ => 1 / 4) 2 = 1 ∧
-    Tendsto (fun N : ℕ =>
-      ∑ k ∈ Finset.range N, ((k + 1 : ℕ) : ℝ) * ponderProb (fun _ => 1 / 4) k) atTop (𝓝 4) ∧
-    Real.sqrt ((1 : ℝ) / 16) = 1 / 4 ∧
-    (16 : ℝ) * (1 / 4) + 1 / (1 / 4) = 8 ∧
-    (8 : ℝ) < 16 * 1 + 1 / 1
 
 ```

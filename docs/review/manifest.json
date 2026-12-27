@@ -1,12 +1,12 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "447b64b",
-  "commit_date": "2026-12-27 20:28:07 +0000",
-  "generated_at": "2026-12-27 20:34 UTC",
+  "commit_sha": "19fe5d7",
+  "commit_date": "2026-12-27 20:43:53 +0000",
+  "generated_at": "2026-12-27 20:47 UTC",
   "integrity_passed": true,
   "total_lean_files": 208,
-  "total_lines": 144397,
+  "total_lines": 144437,
   "total_theorems": 1344,
   "total_lemmas": 453,
   "pillar_counts": {
@@ -18,6 +18,12 @@
     "M": 44
   },
   "recent_modules": [
+    {
+      "id": "O44",
+      "title": "O44 (`O-9` | Level-2 Deepening toward `✅ SOLID`): Hessian-Lipschitz Coupled Saddle Escape, — Heterogeneous Non-Scalar Matrix Local-SGD Bias & Random-Delay Async-SGD Moment Separati",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/O44HessianLipEscapeHeteroLocalSGDAndRandomDelay.lean"
+    },
     {
       "id": "D43",
       "title": "D43 (`D-7` | Level-2 Deepening toward `✅ SOLID`): Nonlinear Logistic Spurious-Shortcut — Equilibrium & Dynamics, Multi-Class Temperature-Scaling Calibration Optimality, and — Conti",
@@ -71,26 +77,20 @@
       "title": "D41 (`D-8` | Level-2 Deepening toward `SOLID`: Self-Supervised, Contrastive & Predictive — Representation Dynamics): — Barlow Twins / VICReg Whitening & Cubic Anti-Collapse ODE, — ",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/D41BarlowJEPAAndInfoNCESeparation.lean"
-    },
-    {
-      "id": "A41",
-      "title": "A41 (`A-8` | Level-2 Deepening toward `SOLID`: Equivariant, Geometric, Graph & Multimodal Architectures): — `SO(2)`/`SO(3)` Schur Equivariance & Cross-Product Parity Separation, — ",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/A41SO3SchurAPPNP2WLAndProcrustes.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 81.9,
-      "est_tokens": 23429
+      "size_kb": 83.7,
+      "est_tokens": 23963
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 44.4,
-      "est_tokens": 11971
+      "size_kb": 45.6,
+      "est_tokens": 12329
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,7 +101,7 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 233.3,
+      "size_kb": 233.4,
       "est_tokens": 63200
     },
     "pillar_D": {
