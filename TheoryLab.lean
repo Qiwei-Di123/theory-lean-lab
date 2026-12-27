@@ -195,3 +195,4 @@ import TheoryLab.NNSubRiemannian.O40SaddleEscapeDiLoCoAndAsyncSGD
 import TheoryLab.NNSubRiemannian.D39DistributionShiftDROAndCalibration
 import TheoryLab.NNSubRiemannian.M40FreeProbNarayanaWeylDK
 import TheoryLab.NNSubRiemannian.A40ScoreMatchingTweedieAndPFODE
+import TheoryLab.NNSubRiemannian.D40PotentialHedgeReplicatorAndOMWU
