@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d4621be`, committed `2026-12-27 17:45:59 +0000`)
-- **Generated**: `2026-12-27 17:51 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 199 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `199` Lean files (`134,812` lines), **`1308`** public `theorem` declarations, **`452`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=42 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `501f8e3`, committed `2026-12-27 18:25:16 +0000`)
+- **Generated**: `2026-12-27 18:30 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 200 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `200` Lean files (`136,367` lines), **`1312`** public `theorem` declarations, **`452`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=42 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=2
 
 ---
-## All 199 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 200 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (41 modules) ===
+## === Pillar `A` (42 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -8044,6 +8044,111 @@ theorem equivariant_appnp_wl2_clip_a41_witness :
      Matrix.trace ((Matrix.diagonal (![1, -1] : Fin 2 → ℝ))ᵀ * A) = 0 ∧
      (∀ Q : Matrix (Fin 2) (Fin 2) ℝ, Qᵀ * Q = 1 →
        Matrix.trace (Qᵀ * A) ≤ 4 ∧ (Matrix.trace (Qᵀ * A) = 4 ↔ Q = J2)))
+
+```
+
+### `A42` — A42 (`A-6` | Level-2 Deepening): Dyck-1 / `a^n b^n` vs. Finite-State Automata, Associative Recall & `IP₂` Lindsey Communication Lower Bound, and Telgarsky ReLU Sawtooth Depth–Width
+*File*: `TheoryLab/NNSubRiemannian/A42DyckAssociativeRecallIP2AndTelgarsky.lean` (1555 lines | 4 theorems, 0 lemmas, 29 defs)
+
+```lean
+theorem causal_attention_dyck1_anbn_vs_fsa :
+    (∀ t : ℕ, layer1Bos t = 1 / ((t + 1 : ℕ) : ℝ)) ∧
+    (∀ w : List Bool,
+      (dyckScore w = 0 ↔ isDyck1 w) ∧
+      (dyckScoreSum w = 0 ↔ isDyck1 w) ∧
+      (¬ isDyck1 w →
+        1 / ((w.length + 1 : ℕ) : ℝ) ≤ dyckScoreSum w ∧
+        1 / (((w.length + 1 : ℕ) : ℝ) ^ 2) ≤ dyckScore w)) ∧
+    (∀ w : List Bool,
+      (anbnScore w = 0 ↔ isAnBn w) ∧
+      (anbnScoreSum w = 0 ↔ isAnBn w) ∧
+      (¬ isAnBn w →
+        1 / ((w.length + 1 : ℕ) : ℝ) ≤ anbnScoreSum w ∧
+        1 / (((w.length + 1 : ℕ) : ℝ) ^ 2) ≤ anbnScore w)) ∧
+    (∀ (Q : ℕ) (step : Fin Q → Bool → Fin Q) (q₀ : Fin Q) (accept : Fin Q → Bool),
+      ¬ (∀ w : List Bool, accept (w.foldl step q₀) = true ↔ isDyck1 w) ∧
+      ¬ (∀ w : List Bool, accept (w.foldl step q₀) = true ↔ isAnBn w))
+
+theorem associative_recall_and_ip2_lindsey_lower_bound (k : ℕ) :
+    (∀ (M : ℕ) (enc : (Fin k → Bool) → Fin M) (dec : Fin M → Fin k → Bool),
+      (kvExactRecallGood enc dec).card ≤ M ∧
+      ((kvExactRecallGood enc dec).card : ℝ) / ((2 ^ k : ℕ) : ℝ) ≤ (M : ℝ) / ((2 ^ k : ℕ) : ℝ) ∧
+      ((∀ v : Fin k → Bool, dec (enc v) = v) → 2 ^ k ≤ M)) ∧
+    (∀ (hk : 2 ≤ k) (δ : ℝ), 0 < δ → δ < 1 →
+      ∀ β : ℝ, Real.log ((((k : ℝ) - 1) * (1 - δ)) / δ) ≤ β →
+        1 - δ ≤ softmaxMatchWeight k β) ∧
+    (∀ (hk : 1 ≤ k), 2 / 3 ≤ softmaxMatchWeight k (Real.log (2 * (k : ℝ)))) ∧
+    ((hadamard k).transpose = hadamard k ∧
+     (hadamard k).transpose * hadamard k = ((2 ^ k : ℕ) : ℝ) • 1 ∧
+     (hadamard k).rank = 2 ^ k ∧
+     ∀ (u v : (Fin k → Bool) → ℝ),
+       (∑ x, ∑ y, u x * hadamard k x y * v y) ^ 2 ≤
+         ((2 ^ k : ℕ) : ℝ) * (∑ x, u x ^ 2) * (∑ y, v y ^ 2)) ∧
+    (∀ (M R : ℕ) (p : ℝ), 1 / 2 ≤ p →
+      ∀ (μ : Fin R → ℝ)
+        (q : Fin R → (Fin k → Bool) → Fin M → ℝ)
+        (out : Fin R → Fin M → (Fin k → Bool) → ℝ),
+        (∀ r, 0 ≤ μ r) → (∑ r, μ r = 1) →
+        (∀ r x m, 0 ≤ q r x m) → (∀ r x, ∑ m, q r x m = 1) →
+        (∀ r m y, |out r m y| ≤ 1) →
+        (2 * p - 1) * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
+          ∑ r, μ r * (∑ x, ∑ y, hadamard k x y * (∑ m, q r x m * out r m y)) →
+        (2 * p - 1) ^ 2 * ((2 ^ k : ℕ) : ℝ) ≤ (M : ℝ)) ∧
+    (∀ (M : ℕ) (p : ℝ), 1 / 2 ≤ p →
+      ∀ (msg : (Fin k → Bool) → Fin M) (out : Fin M → (Fin k → Bool) → ℝ),
+        (∀ m y, out m y = 1 ∨ out m y = -1) →
+        p * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
+          ((Finset.univ.filter (fun z : (Fin k → Bool) × (Fin k → Bool) =>
+            out (msg z.1) z.2 = hadamard k z.1 z.2)).card : ℝ) →
+        (2 * p - 1) ^ 2 * ((2 ^ k : ℕ) : ℝ) ≤ (M : ℝ)) ∧
+    (∀ (r : ℕ) (A B p : ℝ), 0 ≤ A → 0 ≤ B → 1 / 2 ≤ p →
+      ∀ (a b : (Fin k → Bool) → Fin r → ℝ),
+        (∀ x, ∑ j, (a x j) ^ 2 ≤ A ^ 2) →
+        (∀ y, ∑ j, (b y j) ^ 2 ≤ B ^ 2) →
+        (2 * p - 1) * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
+          ∑ x, ∑ y, hadamard k x y * (∑ j, a x j * b y j) →
+        (2 * p - 1) * Real.sqrt ((2 ^ k : ℕ) : ℝ) ≤ A * B)
+
+theorem telgarsky_relu_sawtooth_depth_width_separation (L : ℕ) (hL : 1 ≤ L) :
+    (∀ x ∈ Set.Icc (0 : ℝ) 1, sawtooth L x ∈ Set.Icc (0 : ℝ) 1) ∧
+    (∀ m : ℕ, m ≤ 2 ^ L → sawtooth L ((m : ℝ) / ((2 ^ L : ℕ) : ℝ)) = if Even m then 0 else 1) ∧
+    (∀ (K : ℕ), K < 2 ^ (L - 1) →
+      ∀ (a w b : Fin K → ℝ) (c : ℝ),
+        ∃ m : ℕ, m ≤ 2 ^ L ∧
+          (m : ℝ) / ((2 ^ L : ℕ) : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧
+          (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / ((2 ^ L : ℕ) : ℝ)) -
+            sawtooth L ((m : ℝ) / ((2 ^ L : ℕ) : ℝ))|)
+
+theorem expressivity_a42_witness :
+    let w1 := [true, true, false, false]
+    let w2 := [true, false, true, false]
+    let w3 := [false, true]
+    (isDyck1 w1 ∧ isAnBn w1 ∧ dyckScore w1 = 0 ∧ anbnScore w1 = 0) ∧
+    (isDyck1 w2 ∧ ¬ isAnBn w2 ∧ dyckScore w2 = 0 ∧ (1 / 25 : ℝ) ≤ anbnScore w2) ∧
+    (¬ isDyck1 w3 ∧ ¬ isAnBn w3 ∧ (1 / 9 : ℝ) ≤ dyckScore w3 ∧ (1 / 9 : ℝ) ≤ anbnScore w3) ∧
+    (∀ (M : ℕ) (enc : (Fin 4 → Bool) → Fin M) (dec : Fin M → Fin 4 → Bool),
+      M < 16 → ((kvExactRecallGood enc dec).card : ℝ) / 16 < 1) ∧
+    ((9 / 10 : ℝ) < softmaxMatchWeight 4 4) ∧
+    ((hadamard 3).transpose * hadamard 3 = (8 : ℝ) • 1 ∧ (hadamard 3).rank = 8 ∧
+      (∀ (M R : ℕ) (μ : Fin R → ℝ)
+        (q : Fin R → (Fin 3 → Bool) → Fin M → ℝ)
+        (out : Fin R → Fin M → (Fin 3 → Bool) → ℝ),
+        (∀ r, 0 ≤ μ r) → (∑ r, μ r = 1) →
+        (∀ r x m, 0 ≤ q r x m) → (∀ r x, ∑ m, q r x m = 1) →
+        (∀ r m y, |out r m y| ≤ 1) →
+        (1 / 2 : ℝ) * 64 ≤
+          ∑ r, μ r * (∑ x, ∑ y, hadamard 3 x y * (∑ m, q r x m * out r m y)) →
+        (2 : ℝ) ≤ (M : ℝ)) ∧
+      (∀ (r : ℕ) (A B : ℝ), 0 ≤ A → 0 ≤ B →
+        ∀ (a b : (Fin 3 → Bool) → Fin r → ℝ),
+        (∀ x, ∑ j, (a x j) ^ 2 ≤ A ^ 2) →
+        (∀ y, ∑ j, (b y j) ^ 2 ≤ B ^ 2) →
+        (1 / 2 : ℝ) * 64 ≤ ∑ x, ∑ y, hadamard 3 x y * (∑ j, a x j * b y j) →
+        Real.sqrt 2 ≤ A * B)) ∧
+    (∀ (K : ℕ), K < 8 → ∀ (a w b : Fin K → ℝ) (c : ℝ),
+      ∃ m : ℕ, m ≤ 16 ∧ (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / 16) - sawtooth 4 ((m : ℝ) / 16)|) ∧
+    (∀ (K : ℕ), K < 512 → ∀ (a w b : Fin K → ℝ) (c : ℝ),
+      ∃ m : ℕ, m ≤ 1024 ∧ (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / 1024) - sawtooth 10 ((m : ℝ) / 1024)|)
 
 ```
 

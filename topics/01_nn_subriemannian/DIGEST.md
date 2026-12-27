@@ -5952,3 +5952,33 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1761` 条声明（`53684` 常量）及 `M42` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 4 项范围边界，同时在双对偶、最优耦合 `ε → ∞` Pinsker 率、JKO 多步收缩、OU 精确导数、2 点 LSI 精确缺口与全空间 McKean–Vlasov 收缩上**严格强于**原声明！**第 199 个 Lean 文件，下一步轮换至 `A42` [`A-6` 因果注意力 `Dyck-1`/`a^n b^n` vs 自动机、`IP₂` Walsh–Hadamard 通信下界与 Telgarsky 指数深宽分离]！**）。
 ---
+
+## 2026-12-27 · A42 验真卡片：【Level-2 深化 `A-6` · 🎉 **第 200 个 Lean 文件里程碑！**】2 层因果注意力识别 `Dyck-1`/`a^n b^n` vs 自动机不可能、关联召回与 `IP₂` Lindsey 通信下界、Telgarsky ReLU 锯齿深宽分离
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理，0 `sorry`、0 错误、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52152127154` / `commit 501f8e3`，`3329/3329` jobs，`A42` 编译 **`10s`**，`TheoryLab` **`1.9s`**，`check_integrity.py` **200** 文件通过，全部 `1765` 条声明（`53837` 常量）核验干净，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A42DyckAssociativeRecallIP2AndTelgarsky.lean`
+
+### 一句话白话
+**继 `A37` 之后全面夯实 `A-6`（表达能力与电路下界），一口气把三大经典架构分离定理全部锁死在 Lean 4 内核里：**
+1. **`Dyck-1` / `a^n b^n` 因果注意力 vs 有限自动机（`causal_attention_dyck1_anbn_vs_fsa`）**：用显式常数宽度 2 层因果均匀注意力 + `<BOS>`（精确分母 `1/(t+1)`）+ 3 个 ReLU 违规门（`gateDyck`, `gateOrder`, `gateEnd`），对**任意长度 `T`** 精确识别括号匹配 `Dyck-1` 和上下文无关语言 `a^n b^n`（第 1 层与未归一化求和读出精确间隔 **`≥ 1/(T+1)`**，第 2 层因果平均读出精确间隔 **`≥ 1/(T+1)²`**，均只需 `O(log T)` 精度比特）；反过来，用 Myhill–Nerode 鸽巢原理证明**没有任何 `Q` 状态有限自动机 / 有限状态 RNN**（包括 `Q = 0`）能识别二者中的任何一个！
+2. **关联召回瓶颈与 `IP₂` Lindsey 通信/双线性范数下界（`associative_recall_and_ip2_lindsey_lower_bound`）**：任何 `M` 状态瓶颈/SSM 压缩 `k` 对布尔 KV 的精确联合召回率 **`≤ M / 2^k`**（满分必须 `M ≥ 2^k`，至少 `k` 比特），而 1 层 softmax 注意力只需 `β = O(log k)` 即可达到 `e^β / (e^β + k - 1)`（`β = log(2k)` 即 `≥ 2/3`，`β ≥ log((k-1)(1-δ)/δ)` 即 `≥ 1 - δ`）。进一步构造 `2^k × 2^k` Walsh–Hadamard 符号矩阵 `H_k`（对称、`H_kᵀ H_k = 2^k I`、满秩 `2^k`、Lindsey 不等式 `(uᵀ H_k v)² ≤ 2^k ‖u‖₂² ‖v‖₂²`），推出**任意随机单向 `M` 消息通信协议**（有限共享随机性 + 随机化 Alice/Bob `[-1, 1]` 输出）只要平均准确率 `p ≥ 1/2` 就必满足 **`M ≥ (2p - 1)² · 2^k`**，并且**任意嵌入维数 `r`** 的双线性注意力逼近器必有范数爆炸 **`A · B ≥ (2p - 1) · √(2^k)`**！
+3. **Telgarsky ReLU 锯齿深宽指数分离（`telgarsky_relu_sawtooth_depth_width_separation`）**：深度 `L`、每层仅 `3` 个 ReLU 神经元复合的锯齿函数 `sawtooth L = tent^[L]`（总共 **`3L`** 个神经元）把 `[0, 1]` 映入 `[0, 1]`，并在全部 `2^L + 1` 个二进网格点 `m / 2^L` 上精确交替命中 `{0, 1}`；反过来，**任何 1 隐层宽度 `K < 2^{L-1}` 的 ReLU 网络**必有一段开区间 `(2i/2^L, (2i+2)/2^L)` 不含任何折点（鸽巢原理），导致中点仿射线性、`f(x₁) = (f(x₀) + f(x₂))/2`，从而**一致性误差 `≥ 1/2`**！
+
+### 成立前提（与透明边界 / 诚实审阅）
+- **明确假设与诚实范围边界（评 `MINOR_DIFF`）**：
+  1. 定理 1 使用精确因果均匀注意力与实数运算；精确 `1/(T+1)` 间隔在 **Layer-1 门 / 未归一化求和读出**上成立，而 **Layer-2 因果平均读出**的精确间隔为 **`1/(T+1)²`**（两者皆为 `O(log T)` 比特精度）；
+  2. 定理 2 随机单向协议在有限共享随机分布 `μ` 上刻画，覆盖任意随机化 Alice 消息分布与 Bob `[-1, 1]` 软输出（同时给出确定性 `±1` 推论）；
+  3. 定理 3 下界针对**1 隐层浅层 ReLU 网络**（`K < 2^{L-1}`）对比深度 `L` 宽度 `3` 锯齿（未扩展到任意更浅多层 `L_s < L` 电路）。
+
+### 极简具体例子（`expressivity_a42_witness`）
+- **`Dyck-1` vs `a^n b^n`**：`"(())"` 两者皆 `0` 接受；`"()()"` `Dyck-1` 接受（`0`）而 `a^n b^n` 拒绝（`≥ 1/25`）；`")("` 两者皆拒绝（`≥ 1/9`）。
+- **`k = 4` 关联召回**：`M < 16` 必不能满分（准确率 `< 1`），softmax 在 `β = 4` 时权重 **`> 9/10`**（由 `e > 2.7 ⇒ e⁴ > 53.14` 锁死）。
+- **`k = 3` `IP₂` Hadamard**：`H₃ᵀ H₃ = 8 I`、`rank = 8`、`p = 3/4` 随机单向协议必有 **`M ≥ 2`**，任意维度双线性注意力必有 **`A · B ≥ √2`**！
+- **Telgarsky 深宽鸿沟**：`L = 4`（`12` 个神经元 vs 浅层 `K < 8` 误差 `≥ 1/2`）与 `L = 10`（**`30` 个神经元 vs 浅层 `K < 512` 误差 `≥ 1/2`**）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A42DyckAssociativeRecallIP2AndTelgarsky.lean` **4 条公开主定理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `causal_attention_dyck1_anbn_vs_fsa`、`associative_recall_and_ip2_lindsey_lower_bound`、`telgarsky_relu_sawtooth_depth_width_separation`、`expressivity_a42_witness`。
+- **Kernel 公理核查**：CI 全库 `1765` 条声明（`53837` 常量）及 `A42` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露 `1/(T+1)` vs `1/(T+1)²`、有限共享随机性与 1 隐层范围，同时强化了完整随机单向协议与任意维双线性范数下界！🎉 **达成 200 个 Lean 文件里程碑！下一步轮换至 `D42` [`D-6` Savarese `TV¹` 2 层 ReLU 无限宽表示定理、齐次 Noether 守恒与正锥耦合流、`ℤ_p` 单频傅里叶 vs 记忆表 Grokking 范数交叉]！**）。
+---

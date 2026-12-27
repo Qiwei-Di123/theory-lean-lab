@@ -20,14 +20,121 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d4621be`, committed `2026-12-27 17:45:59 +0000`)
-- **Generated**: `2026-12-27 17:51 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 199 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `199` Lean files (`134,812` lines), **`1308`** public `theorem` declarations, **`452`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=42 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `501f8e3`, committed `2026-12-27 18:25:16 +0000`)
+- **Generated**: `2026-12-27 18:30 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 200 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `200` Lean files (`136,367` lines), **`1312`** public `theorem` declarations, **`452`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=42 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A42` — A42 (`A-6` | Level-2 Deepening): Dyck-1 / `a^n b^n` vs. Finite-State Automata, Associative Recall & `IP₂` Lindsey Communication Lower Bound, and Telgarsky ReLU Sawtooth Depth–Width
+*File*: `TheoryLab/NNSubRiemannian/A42DyckAssociativeRecallIP2AndTelgarsky.lean` (1555 lines | 4 theorems, 0 lemmas, 29 defs)
+
+**Definitions**: `relu`, `tokInt`, `tokVal`, `tokIsB`, `listBalInt`, `listBal`, `isDyck1`, `isAnBn`, `embBos`, `embV`, `embB`, `causalAvg`, `layer1Bos`, `layer1Bal`, `layer1SeenB`, `gateDyck`, `gateOrder`, `gateEnd`, ... (+11 more)
+
+```lean
+theorem causal_attention_dyck1_anbn_vs_fsa :
+    (∀ t : ℕ, layer1Bos t = 1 / ((t + 1 : ℕ) : ℝ)) ∧
+    (∀ w : List Bool,
+      (dyckScore w = 0 ↔ isDyck1 w) ∧
+      (dyckScoreSum w = 0 ↔ isDyck1 w) ∧
+      (¬ isDyck1 w →
+        1 / ((w.length + 1 : ℕ) : ℝ) ≤ dyckScoreSum w ∧
+        1 / (((w.length + 1 : ℕ) : ℝ) ^ 2) ≤ dyckScore w)) ∧
+    (∀ w : List Bool,
+      (anbnScore w = 0 ↔ isAnBn w) ∧
+      (anbnScoreSum w = 0 ↔ isAnBn w) ∧
+      (¬ isAnBn w →
+        1 / ((w.length + 1 : ℕ) : ℝ) ≤ anbnScoreSum w ∧
+        1 / (((w.length + 1 : ℕ) : ℝ) ^ 2) ≤ anbnScore w)) ∧
+    (∀ (Q : ℕ) (step : Fin Q → Bool → Fin Q) (q₀ : Fin Q) (accept : Fin Q → Bool),
+      ¬ (∀ w : List Bool, accept (w.foldl step q₀) = true ↔ isDyck1 w) ∧
+      ¬ (∀ w : List Bool, accept (w.foldl step q₀) = true ↔ isAnBn w))
+
+theorem associative_recall_and_ip2_lindsey_lower_bound (k : ℕ) :
+    (∀ (M : ℕ) (enc : (Fin k → Bool) → Fin M) (dec : Fin M → Fin k → Bool),
+      (kvExactRecallGood enc dec).card ≤ M ∧
+      ((kvExactRecallGood enc dec).card : ℝ) / ((2 ^ k : ℕ) : ℝ) ≤ (M : ℝ) / ((2 ^ k : ℕ) : ℝ) ∧
+      ((∀ v : Fin k → Bool, dec (enc v) = v) → 2 ^ k ≤ M)) ∧
+    (∀ (hk : 2 ≤ k) (δ : ℝ), 0 < δ → δ < 1 →
+      ∀ β : ℝ, Real.log ((((k : ℝ) - 1) * (1 - δ)) / δ) ≤ β →
+        1 - δ ≤ softmaxMatchWeight k β) ∧
+    (∀ (hk : 1 ≤ k), 2 / 3 ≤ softmaxMatchWeight k (Real.log (2 * (k : ℝ)))) ∧
+    ((hadamard k).transpose = hadamard k ∧
+     (hadamard k).transpose * hadamard k = ((2 ^ k : ℕ) : ℝ) • 1 ∧
+     (hadamard k).rank = 2 ^ k ∧
+     ∀ (u v : (Fin k → Bool) → ℝ),
+       (∑ x, ∑ y, u x * hadamard k x y * v y) ^ 2 ≤
+         ((2 ^ k : ℕ) : ℝ) * (∑ x, u x ^ 2) * (∑ y, v y ^ 2)) ∧
+    (∀ (M R : ℕ) (p : ℝ), 1 / 2 ≤ p →
+      ∀ (μ : Fin R → ℝ)
+        (q : Fin R → (Fin k → Bool) → Fin M → ℝ)
+        (out : Fin R → Fin M → (Fin k → Bool) → ℝ),
+        (∀ r, 0 ≤ μ r) → (∑ r, μ r = 1) →
+        (∀ r x m, 0 ≤ q r x m) → (∀ r x, ∑ m, q r x m = 1) →
+        (∀ r m y, |out r m y| ≤ 1) →
+        (2 * p - 1) * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
+          ∑ r, μ r * (∑ x, ∑ y, hadamard k x y * (∑ m, q r x m * out r m y)) →
+        (2 * p - 1) ^ 2 * ((2 ^ k : ℕ) : ℝ) ≤ (M : ℝ)) ∧
+    (∀ (M : ℕ) (p : ℝ), 1 / 2 ≤ p →
+      ∀ (msg : (Fin k → Bool) → Fin M) (out : Fin M → (Fin k → Bool) → ℝ),
+        (∀ m y, out m y = 1 ∨ out m y = -1) →
+        p * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
+          ((Finset.univ.filter (fun z : (Fin k → Bool) × (Fin k → Bool) =>
+            out (msg z.1) z.2 = hadamard k z.1 z.2)).card : ℝ) →
+        (2 * p - 1) ^ 2 * ((2 ^ k : ℕ) : ℝ) ≤ (M : ℝ)) ∧
+    (∀ (r : ℕ) (A B p : ℝ), 0 ≤ A → 0 ≤ B → 1 / 2 ≤ p →
+      ∀ (a b : (Fin k → Bool) → Fin r → ℝ),
+        (∀ x, ∑ j, (a x j) ^ 2 ≤ A ^ 2) →
+        (∀ y, ∑ j, (b y j) ^ 2 ≤ B ^ 2) →
+        (2 * p - 1) * (((2 ^ k : ℕ) : ℝ) ^ 2) ≤
+          ∑ x, ∑ y, hadamard k x y * (∑ j, a x j * b y j) →
+        (2 * p - 1) * Real.sqrt ((2 ^ k : ℕ) : ℝ) ≤ A * B)
+
+theorem telgarsky_relu_sawtooth_depth_width_separation (L : ℕ) (hL : 1 ≤ L) :
+    (∀ x ∈ Set.Icc (0 : ℝ) 1, sawtooth L x ∈ Set.Icc (0 : ℝ) 1) ∧
+    (∀ m : ℕ, m ≤ 2 ^ L → sawtooth L ((m : ℝ) / ((2 ^ L : ℕ) : ℝ)) = if Even m then 0 else 1) ∧
+    (∀ (K : ℕ), K < 2 ^ (L - 1) →
+      ∀ (a w b : Fin K → ℝ) (c : ℝ),
+        ∃ m : ℕ, m ≤ 2 ^ L ∧
+          (m : ℝ) / ((2 ^ L : ℕ) : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧
+          (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / ((2 ^ L : ℕ) : ℝ)) -
+            sawtooth L ((m : ℝ) / ((2 ^ L : ℕ) : ℝ))|)
+
+theorem expressivity_a42_witness :
+    let w1 := [true, true, false, false]
+    let w2 := [true, false, true, false]
+    let w3 := [false, true]
+    (isDyck1 w1 ∧ isAnBn w1 ∧ dyckScore w1 = 0 ∧ anbnScore w1 = 0) ∧
+    (isDyck1 w2 ∧ ¬ isAnBn w2 ∧ dyckScore w2 = 0 ∧ (1 / 25 : ℝ) ≤ anbnScore w2) ∧
+    (¬ isDyck1 w3 ∧ ¬ isAnBn w3 ∧ (1 / 9 : ℝ) ≤ dyckScore w3 ∧ (1 / 9 : ℝ) ≤ anbnScore w3) ∧
+    (∀ (M : ℕ) (enc : (Fin 4 → Bool) → Fin M) (dec : Fin M → Fin 4 → Bool),
+      M < 16 → ((kvExactRecallGood enc dec).card : ℝ) / 16 < 1) ∧
+    ((9 / 10 : ℝ) < softmaxMatchWeight 4 4) ∧
+    ((hadamard 3).transpose * hadamard 3 = (8 : ℝ) • 1 ∧ (hadamard 3).rank = 8 ∧
+      (∀ (M R : ℕ) (μ : Fin R → ℝ)
+        (q : Fin R → (Fin 3 → Bool) → Fin M → ℝ)
+        (out : Fin R → Fin M → (Fin 3 → Bool) → ℝ),
+        (∀ r, 0 ≤ μ r) → (∑ r, μ r = 1) →
+        (∀ r x m, 0 ≤ q r x m) → (∀ r x, ∑ m, q r x m = 1) →
+        (∀ r m y, |out r m y| ≤ 1) →
+        (1 / 2 : ℝ) * 64 ≤
+          ∑ r, μ r * (∑ x, ∑ y, hadamard 3 x y * (∑ m, q r x m * out r m y)) →
+        (2 : ℝ) ≤ (M : ℝ)) ∧
+      (∀ (r : ℕ) (A B : ℝ), 0 ≤ A → 0 ≤ B →
+        ∀ (a b : (Fin 3 → Bool) → Fin r → ℝ),
+        (∀ x, ∑ j, (a x j) ^ 2 ≤ A ^ 2) →
+        (∀ y, ∑ j, (b y j) ^ 2 ≤ B ^ 2) →
+        (1 / 2 : ℝ) * 64 ≤ ∑ x, ∑ y, hadamard 3 x y * (∑ j, a x j * b y j) →
+        Real.sqrt 2 ≤ A * B)) ∧
+    (∀ (K : ℕ), K < 8 → ∀ (a w b : Fin K → ℝ) (c : ℝ),
+      ∃ m : ℕ, m ≤ 16 ∧ (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / 16) - sawtooth 4 ((m : ℝ) / 16)|) ∧
+    (∀ (K : ℕ), K < 512 → ∀ (a w b : Fin K → ℝ) (c : ℝ),
+      ∃ m : ℕ, m ≤ 1024 ∧ (1 / 2 : ℝ) ≤ |shallowReLU a w b c ((m : ℝ) / 1024) - sawtooth 10 ((m : ℝ) / 1024)|)
+
+```
 
 ### `M42` — M42 (`M-8` | Level-2 Deepening toward `✅ SOLID`: Mean-Field / Wasserstein Gradient Flow): — Entropic Optimal Transport & Sinkhorn Duality, 1D Gaussian `W₂` Displacement Convexity &
 *File*: `TheoryLab/NNSubRiemannian/M42EntropicOTJKOLSIAndGronwall.lean` (2057 lines | 4 theorems, 0 lemmas, 26 defs)
@@ -728,104 +835,5 @@ theorem blahut_kraft_lloyd_m41_witness :
      c₁ 0 = 1 ∧ c₁ 1 = 11 ∧
      quantMSE w x a₁ c₀ = 104 ∧ quantMSE w x a₁ c₁ = 4 ∧
      quantMSE w x a₁ c₁ < quantMSE w x a₀ c₀)
-
-```
-
-### `O41` — O41 (`O-8` | Level-2 Deepening toward `SOLID`: RL, Post-Training & Preference Optimization Geometry): — Off-Policy Importance-Sampling `χ²` / ESS Horizon Blowup, PPO Clipped Surrog
-*File*: `TheoryLab/NNSubRiemannian/O41OffPolicyISPPOPolicyGradAndRLOO.lean` (691 lines | 4 theorems, 5 lemmas, 9 defs)
-
-**Definitions**: `IsSimplex`, `IsPosSimplex`, `klDiv`, `chi2Div`, `tvDist`, `ess`, `prodDist`, `clipRatio`, `ppoClip`
-
-```lean
-theorem is_variance_chi2_ess_and_horizon_blowup :
-    (∀ {n : ℕ} {π μ : Fin n → ℝ} (f : Fin n → ℝ), IsSimplex π → IsPosSimplex μ →
-      (∑ i, μ i * ((π i / μ i) * f i) = ∑ i, π i * f i) ∧
-      (∑ i, μ i * (π i / μ i - 1) ^ 2 = chi2Div π μ) ∧
-      (0 ≤ chi2Div π μ ∧ (chi2Div π μ = 0 ↔ π = μ)) ∧
-      (∀ N : ℝ, 0 < N → ess N π μ ≤ N ∧ (ess N π μ = N ↔ π = μ))) ∧
-    (∀ {n : ℕ} {π μ : Fin n → ℝ} (hπ : IsSimplex π) (hμ : IsPosSimplex μ) (H : ℕ),
-      (∑ seq : Fin H → Fin n, prodDist μ H seq * (prodDist π H seq / prodDist μ H seq) ^ 2) =
-        (1 + chi2Div π μ) ^ H) ∧
-    (∀ {n : ℕ} {π μ : Fin n → ℝ} (hπ : IsSimplex π) (hμ : IsPosSimplex μ), π ≠ μ →
-      Tendsto (fun H : ℕ => (1 + chi2Div π μ) ^ H) atTop atTop ∧
-      (∀ N : ℝ, Tendsto (fun H : ℕ => N / (1 + chi2Div π μ) ^ H) atTop (nhds 0))) ∧
-    (∀ {n : ℕ} {π μ : Fin n → ℝ}, IsSimplex π → IsPosSimplex μ →
-      2 * (tvDist π μ) ^ 2 ≤ chi2Div π μ ∧
-      klDiv π μ ≤ Real.log (1 + chi2Div π μ) ∧
-      Real.log (1 + chi2Div π μ) ≤ chi2Div π μ)
-
-theorem ppo_clipped_surrogate_and_trust_region :
-    (∀ ε r A : ℝ, ppoClip ε r A ≤ r * A) ∧
-    (∀ ε r A : ℝ, 0 < ε →
-      ((1 - ε < r ∧ r < 1 + ε) →
-        ppoClip ε r A = r * A ∧ HasDerivAt (fun x => ppoClip ε x A) A r) ∧
-      ((0 < A ∧ 1 + ε < r) →
-        ppoClip ε r A = (1 + ε) * A ∧ HasDerivAt (fun x => ppoClip ε x A) 0 r) ∧
-      ((A < 0 ∧ r < 1 - ε) →
-        ppoClip ε r A = (1 - ε) * A ∧ HasDerivAt (fun x => ppoClip ε x A) 0 r) ∧
-      ((0 < A ∧ r < 1 - ε) →
-        ppoClip ε r A = r * A ∧ HasDerivAt (fun x => ppoClip ε x A) A r) ∧
-      ((A < 0 ∧ 1 + ε < r) →
-        ppoClip ε r A = r * A ∧ HasDerivAt (fun x => ppoClip ε x A) A r)) ∧
-    (∀ {n : ℕ} {π' π : Fin n → ℝ} (ε : ℝ),
-      0 ≤ ε → IsSimplex π' → IsPosSimplex π → (∀ i, |π' i / π i - 1| ≤ ε) →
-      tvDist π' π ≤ ε / 2 ∧ chi2Div π' π ≤ ε ^ 2 ∧
-      klDiv π' π ≤ Real.log (1 + ε ^ 2) ∧ Real.log (1 + ε ^ 2) ≤ ε ^ 2) ∧
-    (∀ {S A : ℕ} (P : Fin S → Fin A → Fin S → ℝ) (μ : Fin S → ℝ)
-      (π π' : Fin S → Fin A → ℝ) (dπ dπ' : Fin S → ℝ) (Aπ : Fin S → Fin A → ℝ)
-      (γ δ M : ℝ),
-      0 ≤ γ → γ < 1 → 0 ≤ M →
-      (∀ s a s', 0 ≤ P s a s') → (∀ s a, ∑ s', P s a s' = 1) →
-      (∀ s, IsSimplex (π s) ∧ IsSimplex (π' s)) →
-      IsSimplex dπ → IsSimplex dπ' →
-      (∀ s', dπ s' = (1 - γ) * μ s' + γ * ∑ s, dπ s * ∑ a, π s a * P s a s') →
-      (∀ s', dπ' s' = (1 - γ) * μ s' + γ * ∑ s, dπ' s * ∑ a, π' s a * P s a s') →
-      (∀ s, tvDist (π' s) (π s) ≤ δ) →
-      (∀ s a, |Aπ s a| ≤ M) →
-      (∑ s, |dπ' s - dπ s| ≤ 2 * γ * δ / (1 - γ)) ∧
-      ((∑ s, dπ' s * ∑ a, π' s a * Aπ s a) / (1 - γ) -
-       (∑ s, dπ s * ∑ a, π' s a * Aπ s a) / (1 - γ) ≥ -(2 * M * γ * δ / (1 - γ) ^ 2)))
-
-theorem reinforce_optimal_baseline_and_rloo :
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {n : ℕ}
-      (p : Fin n → ℝ) (g : Fin n → E) (R : Fin n → ℝ),
-      ∑ i, p i • g i = 0 →
-      (∀ b : ℝ, ∑ i, p i • ((R i - b) • g i) = ∑ i, p i • (R i • g i)) ∧
-      (0 < ∑ i, p i * ‖g i‖ ^ 2 →
-        let bStar := (∑ i, p i * (R i * ‖g i‖ ^ 2)) / (∑ i, p i * ‖g i‖ ^ 2)
-        ∀ b : ℝ,
-          ∑ i, p i * ‖(R i - b) • g i‖ ^ 2 =
-            ∑ i, p i * ‖(R i - bStar) • g i‖ ^ 2 + (b - bStar) ^ 2 * ∑ i, p i * ‖g i‖ ^ 2 ∧
-          ∑ i, p i * ‖(R i - bStar) • g i‖ ^ 2 ≤ ∑ i, p i * ‖(R i - b) • g i‖ ^ 2 ∧
-          (∑ i, p i * ‖(R i - b) • g i‖ ^ 2 = ∑ i, p i * ‖(R i - bStar) • g i‖ ^ 2 ↔ b = bStar))) ∧
-    (∀ {K : ℕ} (hK : 2 ≤ K) (i : Fin K) (cross : Fin K → Fin K → ℝ) (G : ℝ),
-      cross i i = G → (∀ j, j ≠ i → cross j i = 0) →
-      let rloo := ∑ j, if j = i then cross j i else -(((K : ℝ) - 1)⁻¹) * cross j i
-      let meanBase := ∑ j, (if j = i then (1 : ℝ) else 0) * cross j i - (K : ℝ)⁻¹ * ∑ j, cross j i
-      rloo = G ∧ meanBase = (((K : ℝ) - 1) / (K : ℝ)) * G ∧ (G ≠ 0 → meanBase ≠ G))
-
-theorem rl_is_ppo_rloo_o41_witness :
-    (let μ : Fin 2 → ℝ := ![9 / 10, 1 / 10];
-      let π : Fin 2 → ℝ := ![1 / 2, 1 / 2];
-      chi2Div π μ = 16 / 9 ∧
-      (∀ N : ℝ, ess N π μ = (9 / 25) * N) ∧
-      (1 + chi2Div π μ) ^ 5 = (25 / 9 : ℝ) ^ 5 ∧ (160 : ℝ) < (1 + chi2Div π μ) ^ 5) ∧
-    (ppoClip (1 / 5) 2 1 = 6 / 5 ∧ HasDerivAt (fun x => ppoClip (1 / 5) x 1) 0 2 ∧
-      ppoClip (1 / 5) 2 (-1) = -2 ∧ HasDerivAt (fun x => ppoClip (1 / 5) x (-1)) (-1) 2 ∧
-      (∀ {n : ℕ} {π' π : Fin n → ℝ}, IsSimplex π' → IsPosSimplex π →
-        (∀ i, |π' i / π i - 1| ≤ 1 / 5) →
-        tvDist π' π ≤ 1 / 10 ∧ chi2Div π' π ≤ 1 / 25 ∧ klDiv π' π ≤ 1 / 25)) ∧
-    (let p : Fin 2 → ℝ := ![3 / 4, 1 / 4];
-      let g : Fin 2 → ℝ := ![1, -3];
-      let R : Fin 2 → ℝ := ![0, 4];
-      ∑ i, p i • g i = 0 ∧
-      (∑ i, p i * (R i * ‖g i‖ ^ 2)) / (∑ i, p i * ‖g i‖ ^ 2) = 3 ∧
-      ∑ i, p i * ‖(R i - 3) • g i‖ ^ 2 = 9 ∧
-      ∑ i, p i * ‖(R i - 1) • g i‖ ^ 2 = 21 ∧
-      ∑ i, p i * ‖(R i - 0) • g i‖ ^ 2 = 36) ∧
-    (let cross : Fin 4 → Fin 4 → ℝ := fun j i => if j = i then 1 else 0;
-      (∑ j, if j = (0 : Fin 4) then cross j 0 else -(((4 : ℝ) - 1)⁻¹) * cross j 0) = 1 ∧
-      (∑ j, (if j = (0 : Fin 4) then (1 : ℝ) else 0) * cross j 0) -
-        (4 : ℝ)⁻¹ * ∑ j, cross j 0 = 3 / 4)
 
 ```
