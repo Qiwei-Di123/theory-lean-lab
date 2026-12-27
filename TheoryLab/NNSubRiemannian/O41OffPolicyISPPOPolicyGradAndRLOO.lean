@@ -70,7 +70,7 @@ Deepens the Level-2 RL / Post-Training / Preference Optimization frontier (`O-8`
 
 namespace TheoryLab.NNSubRiemannian.O41
 
-open BigOperators Filter Real
+open BigOperators Filter
 
 /-- Probability simplex on `Fin n`. -/
 def IsSimplex {n : ℕ} (p : Fin n → ℝ) : Prop :=
@@ -613,15 +613,11 @@ theorem reinforce_optimal_baseline_and_rloo :
               Finset.sum_eq_single i (fun j _ hj => hoff j hj) (by simp)
         _ = G := hdiag
     have hrloo : ∑ j, (if j = i then cross j i else -(((K : ℝ) - 1)⁻¹) * cross j i) = G := by
-      calc ∑ j, (if j = i then cross j i else -(((K : ℝ) - 1)⁻¹) * cross j i)
-          = cross i i :=
-              Finset.sum_eq_single i (fun j _ hj => by simp [hj, hoff j hj]) (by simp)
-        _ = G := hdiag
+      rw [Finset.sum_eq_single i (fun j _ hj => by simp [hj, hoff j hj]) (by simp)]
+      simp [hdiag]
     have hfirst : ∑ j, (if j = i then (1 : ℝ) else 0) * cross j i = G := by
-      calc ∑ j, (if j = i then (1 : ℝ) else 0) * cross j i
-          = 1 * cross i i :=
-              Finset.sum_eq_single i (fun j _ hj => by simp [hj]) (by simp)
-        _ = G := by rw [one_mul, hdiag]
+      rw [Finset.sum_eq_single i (fun j _ hj => by simp [hj]) (by simp)]
+      simp [hdiag]
     have hmean : (∑ j, (if j = i then (1 : ℝ) else 0) * cross j i) -
         (K : ℝ)⁻¹ * ∑ j, cross j i = (((K : ℝ) - 1) / (K : ℝ)) * G := by
       rw [hfirst, hsum_cross]; field_simp [hKp.ne']
