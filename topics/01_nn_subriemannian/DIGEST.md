@@ -5274,5 +5274,35 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`E` 上 CFM/Benamou–Brenier/Reflow 守恒 + `L¹/L²` 分离全部严格锁死，仅 Reflow 显式假设 `C¹` 与边际动能匹配；**第 176 个 Lean 文件、首个 `A-7` Level-2 前沿模块！**）。
 ---
 
+## 2026-12-27 · O37 验真卡片：【Level-2 新前沿 `O-8` 首战 · RL 策略梯度与 Goodhart 奖励黑客 · **第 177 个 Lean 文件！**】精确性能差引理、KL 镜像对称单调提升与 RLHF 惩罚 `β` 倒 U 型相变
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**5 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3057/3057` jobs [O37 单文件 `19s`]，`check_integrity.py` **0 `sorry`, 0 自定义公理**，`#print axioms` 全部 **5/5** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O37RLPolicyGradAndGoodhart.lean`
+
+### 一句话白话
+**打响 Level-2 强化学习与后训练对齐前沿（`O-8`）第一枪——用 5 条定理彻底锁死“策略更新为什么稳赚不赔，以及为什么过度优化代理奖励（`β → 0⁺`）反而会越练越烂”：**
+1. **精确性能差引理（`performance_difference_lemma` + `finite_horizon_performance_difference`）**：对任意有限 `(S, A)` 与折扣因子 `γ`，锁死经典 Kakade–Langford 恒等式 **`J(π') - J(π) = ∑_s d_{π'}(s) ∑_a π'(a|s) A_π(s, a)`**，并额外给出无需假设 Bellman/占有率存在的 `T` 步归纳构造版！
+2. **KL 镜像策略提升与 Donsker–Varadhan（`kl_mirror_policy_improvement`）**：对任意正概率单纯形策略 `π` 与步长 `η > 0`，`π'(a) ∝ π(a) exp(η r(a))` 不仅满足不等式，而且精确满足 **`log Z` 抵消后的对称 KL 等式：`KL(π'‖π) + KL(π‖π') = η (𝔼_{π'}[r] - 𝔼_π[r])`**！从零证明 Gibbs 不等式（`= 0 ↔ p = q`），严格提升当且仅当奖励非常数，且 `π'` 是 `𝔼_q[r] - (1/η) KL(q‖π)` 的唯一全局最优解！
+3. **Goodhart 奖励黑客二分法（`goodhart_reward_hacking_dichotomy`）**：在逆 KL 惩罚 `u = 1/β` 下，真实奖励在 `u = 0` 处的精确导数等于参考策略下的协方差 **`Cov_{π_ref}(r_true, r_hat)`**——只要正相关（`Cov > 0`），就必存在有限阈值 **`β_* > 0`** 使所有 `β ≥ β_*` 严格跑赢基线；但若代理奖励唯一最大值点 `aHat` 的真实奖励低于基线（`r_true(aHat) < 𝔼_{π_ref}[r_true]`），当 `β → 0⁺` 时真实奖励精确坍缩到 `r_true(aHat)`——过度优化反而严格变差！
+
+### 成立前提（与审阅注记）
+- **毫无缩水且多项加强**：对称 KL 关系从 `≥` 加强为**精确等式**；性能差引理补齐了构造性有限视界归纳版；RLHF 变分最优性补齐了精确 Donsker–Varadhan 恒等式；所有主定理零额外隐藏假设，评定为 **`MATCHES`**！
+- 小彩蛋：编写 `β = 20` 见证时发现初等界 `1 + x ≤ e^x ≤ 1/(1 - x)` 的余量差 `-0.0001`，换用 `β = 40` 后直接干净放缩过关（`+0.0133 > 0`）。
+
+### 极简具体例子（`rl_goodhart_o37_witness`）
+- **3 动作 Goodhart 倒 U 型崩塌**：`π_ref = (1/3, 1/3, 1/3)`，真实奖励 `r_true = (3, 0, -1)`（基线 **`2/3`**），代理奖励 `r_hat = (2, -2, 3)`（`Cov = 1/3 > 0`，但代理第一名是真实最差动作 **`-1`**！）：
+  - **适度 KL 惩罚 `β = 40`**：真实奖励严格 **`> 2/3`**（正相关驱动先涨！）；
+  - **过小 KL 惩罚 `β = 1/2`**：真实奖励已严格跌破 **`< 2/3`**；
+  - **`β → 0⁺` 极限**：彻底坍缩到 **`-1`**（被黑客动作吃满！）。
+- **2 动作 KL 镜像一步提升**：`π = (1/2, 1/2)`，`r = (0, 1)`，`η = 1`：精确满足 `KL(π'‖π) + KL(π‖π') = 𝔼_{π'}[r] - 1/2 > 0`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O37RLPolicyGradAndGoodhart.lean` **5 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `performance_difference_lemma`、`finite_horizon_performance_difference`、`kl_mirror_policy_improvement`、`goodhart_reward_hacking_dichotomy`、`rl_goodhart_o37_witness`。
+- **Kernel 公理核查**：全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（多项加强、零缩水；**第 177 个 Lean 文件、首个 `O-8` Level-2 前沿模块！**）。
+---
+
+
 
 
