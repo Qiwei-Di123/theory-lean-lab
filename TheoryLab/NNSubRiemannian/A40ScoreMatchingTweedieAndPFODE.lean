@@ -175,13 +175,13 @@ private lemma hasDerivAt_gauss1d_t {α σ : ℝ → ℝ} {α' σ' μ₀ t : ℝ}
   have hden : HasDerivAt (fun τ => 2 * (σ τ) ^ 2) (4 * σ t * σ') t := by
     have hsq := (hasDerivAt_pow 2 (σ t)).comp t hσ
     convert hsq.const_mul 2 using 1; ring
-  have harg := hnum.div hden (by positivity)
+  have harg : HasDerivAt (fun τ : ℝ => -(x - α τ * μ₀) ^ 2 / (2 * (σ τ) ^ 2))
+      ((2 * (x - α t * μ₀) * (α' * μ₀) * (2 * (σ t) ^ 2) -
+        -(x - α t * μ₀) ^ 2 * (4 * σ t * σ')) / (2 * (σ t) ^ 2) ^ 2) t := by
+    convert hnum.div hden (by positivity) using 1
   have hexp := harg.exp
   convert hc.mul hexp using 1
   unfold gauss1d
-  have harg_eq : ((fun τ => -(x - α τ * μ₀) ^ 2) / fun τ => 2 * σ τ ^ 2) t =
-      -(x - α t * μ₀) ^ 2 / (2 * σ t ^ 2) := rfl
-  rw [harg_eq]
   field_simp [hσpos.ne', hpi.ne']
   ring
 
@@ -449,11 +449,19 @@ theorem pfode_continuity_and_vp_fokker_planck_pde :
       convert (hg.mul hv).const_mul (w k) using 1
       field_simp [hσpos.ne']; ring
     have hdx := HasDerivAt.sum hdx_term
-    refine ⟨_, _, ?_, ?_, ?_⟩
-    · convert hpt using 1; funext τ; unfold gmmPdf; simp
-    · rw [hflux_eq]; convert hdx using 1; funext y; simp
-    · rw [← Finset.sum_add_distrib]
-      exact Finset.sum_eq_zero fun k _ => by ring
+    have hpt' : HasDerivAt (fun τ => gmmPdf w μ (α τ) (σ τ) x)
+        (∑ k : Fin K,
+          w k * (((x - α t * μ k) * (α' * μ k) / (σ t) ^ 2 +
+            (x - α t * μ k) ^ 2 * σ' / (σ t) ^ 3 - σ' / σ t) * gauss1d (α t * μ k) (σ t) x)) t := by
+      convert hpt using 1; funext τ; unfold gmmPdf; simp
+    have hdx' : HasDerivAt (fun y => gmmVel w μ (α t) α' (σ t) σ' y * gmmPdf w μ (α t) (σ t) y)
+        (∑ k : Fin K,
+          w k * (-(((x - α t * μ k) * (α' * μ k) / (σ t) ^ 2 +
+            (x - α t * μ k) ^ 2 * σ' / (σ t) ^ 3 - σ' / σ t) * gauss1d (α t * μ k) (σ t) x))) x := by
+      rw [hflux_eq]; convert hdx using 1; funext y; simp
+    refine ⟨_, _, hpt', hdx', ?_⟩
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_eq_zero fun k _ => by ring
   · intro K w μ β t x hw hws hβ ht
     have hα_pos : 0 < vpAlpha β t := Real.exp_pos _
     have hexp_lt : Real.exp (-β * t) < 1 := Real.exp_lt_one_iff.mpr (by nlinarith)
