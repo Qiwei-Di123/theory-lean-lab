@@ -4623,3 +4623,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：全部 **6/6** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**第 30 个 `A` 里程碑、开启第 22 轮、第 152 个 Lean 文件！** 零警告编译；比原猜想更强地锁死了字面二阶方向导数与多层 `K·W` 感受野隔离。注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
 ---
+
+## 2026-12-27 · O31 验真卡片：【跨支柱 `O30 × A30 × E08` · 深化 `O-1 / O-2 / O-3 / O-4 / O-5` · 第 153 个 Lean 文件！】`Muon` 训练下 `CE + Z-Loss` 完整方向 Hessian（负曲率反例 vs. 全局半正定阈值）与五球矩形 `SWA + GQA + SwiGLU` 因果栈
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条公开定理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**本机真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `3151/3151` jobs [O31 单文件 `11s`]，`check_integrity.py` **153** 文件通过，`#print axioms` 全部 **4/4** 逐字干净 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O31MuonZLossHessianAndSWAStack.lean`
+
+### 一句话白话
+**把 `A30` 的损失曲率与滑窗注意力接上 `Muon` 谱球控制，同时锁死两个工程关键边界：**
+1. **`Z-Loss` 其实并非处处凸，但只要 `α_z` 满足显式阈值就能保证 `CE + Z-Loss` 全局凸（`A30 × O30`）**：完整方向二阶导给出 **`H_{CE+Z}(v) = 2 α_z μ² + (1 + 2 α_z · lse(z)) · Var_p(v)`**。当 `lse(z) < 0` 时单独的 `Z-Loss` 可以出现负曲率；但配上矩形 `Muon` 输出头（`|lse(z_t)| ≤ log V + R_h / λ`）后，只要 **`2 α_z (log V + R_h / λ) ≤ 1`**，联合目标 **`CE + Z-Loss` 在所有步 `t`、所有方向 `v` 上都严格半正定（PSD）**，且曲率全局有界 **`≤ (1/2 + 2 α_z (1 + log V + R_h / λ)) ‖v‖₂²`**！
+2. **`Muon` 五球矩形 `SWA + GQA + SwiGLU` 全因果栈（`A30 × O30 × E08`）**：共享 KV 头（权重比 `H_kv / H`）+ 滑窗 `W`（KV 缓存压至 **`(min T (W+1)/T) · (H_kv/H)`**），五类矩形权重全锁在 `1/λ_*` 球内时，对**所有**训练步 `t : ℕ` 一致满足 **`‖h_L(t, i)‖ ≤ ‖h₀ i‖ + √H/(λ_o λ_v) + 1/(λ_d λ_g λ_u)`**，同时锁死未来 Token 零泄漏与多层 **`K·W`** 感受野过期历史零泄漏！
+
+### 成立前提（与审阅注记）
+- `zloss_full_hessian_and_ce_psd_dichotomy` 仅需 `V ≥ 1, α_z > 0, ∑ p_tgt = 1`（额外锁死了 `CE + Z-Loss` 的字面二阶方向导数）；
+- `muon_ce_zloss_hessian_psd_and_ceiling` 要求矩形 `W_lm` 处于 `1/λ` absorbing ball 内、`‖h‖ ≤ R_h`、`p_tgt` 为单纯形；
+- `muon_swa_gqa_swiglu_stack_bound` 仅需 `T, H, d_v, d, L ≥ 1, ε > 0`、五类权重在 `1/λ_*` 球内及打分函数窗口因果性 `hz_window`（额外显式输出全部 5 类 `SpecLe` 包络）。评定为 **`MATCHES`**。
+
+### 极简具体例子（`muon_zloss_hess_swa_o31_witness`）
+- **单独 `Z-Loss` 负曲率 vs. 联合 PSD（`V = 2, z = (-2, -2), v = (1, -1), α_z = 1/4`）**：`lse = log 2 - 2 < 0` 导致 **`zLossHessQuad = (log 2)/2 - 1 < 0`**，但加上 `CE` 的 `Var_p(v) = 1` 后联合曲率精确 **`= (log 2)/2 > 0`**！
+- **`Muon` 输出头全局 PSD（`V = 4, d = 2, α_z = 1/8, λ = 1/2, R_h = 1/2`）**：`2·(1/8)·(log 4 + 1) = (log 4 + 1)/4 ≤ 5/8 ≤ 1`，对**所有** `t : ℕ` 与**所有** `v ∈ ℝ⁴` 严格 PSD！
+- **5 Token / 窗口 `W = 1` / 4 查询头 / 2 KV 头 / 4 层真实矩形 `SWA + GQA + SwiGLU`（`d = 2, d_v = 2, d_ff = 3, λ_o = λ_v = λ_g = λ_u = 1, λ_d = 1/2`）**：KV 缓存 **`8/40 = 1/5`**，全步一致 **`‖h_4(t, i)‖ ≤ ‖h₀ i‖ + 4`**；把过期 Token `0` 改为 `(999, 999)` 对第 1 层 Token `2` 零影响，把未来 Token `4` 改为 `(999, 999)` 对全部 4 层 Token `0..3` 零影响！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O31MuonZLossHessianAndSWAStack.lean` **4 条公开定理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `zloss_full_hessian_and_ce_psd_dichotomy`、`muon_ce_zloss_hessian_psd_and_ceiling`、`muon_swa_gqa_swiglu_stack_bound`、`muon_zloss_hess_swa_o31_witness`。
+- **Kernel 公理核查**：全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**第 153 个 Lean 文件！** 零警告编译；比原猜想更强地锁死了 `CE + Z-Loss` 字面二阶方向导数与五类权重显式 `SpecLe` 包络。注明 GitHub Actions CI 自 `2026-12-26T04:22Z` 起仍为 0-step 失败，本轮使用本机真实 Lean `4.27.0-rc1` + Mathlib4 编译验收）。
+---
