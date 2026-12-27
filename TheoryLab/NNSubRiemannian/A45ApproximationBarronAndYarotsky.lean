@@ -71,7 +71,7 @@ Bernstein (1912) / Popoviciu quantitative Weierstrass, and Chebyshev equioscilla
 
 open BigOperators Polynomial
 
-universe u
+universe u v
 
 namespace TheoryLab.NNSubRiemannian.A45
 
@@ -93,10 +93,11 @@ private lemma walshBasis_orthonormal (d : ℕ) (S T : Fin d → Bool) :
       (∑ x : Fin d → Bool,
         ∏ j : Fin d, if xor (S j) (T j) && x j then (-1 : ℝ) else 1) / (2 : ℝ) ^ d := by
     rw [EuclideanSpace.inner_eq_star_dotProduct]
-    simp only [dotProduct, star_trivial, walshBasis, Equiv.symm_apply_apply,
-      WithLp.equiv_symm_pi_apply]
+    simp only [dotProduct, star_trivial, walshBasis]
     rw [Finset.sum_div]
     refine Finset.sum_congr rfl fun x _ => ?_
+    change ((∏ j : Fin d, if T j && x j then (-1 : ℝ) else 1) / Real.sqrt ((2 : ℝ) ^ d)) *
+        ((∏ j : Fin d, if S j && x j then (-1 : ℝ) else 1) / Real.sqrt ((2 : ℝ) ^ d)) = _
     have hsq : Real.sqrt ((2 : ℝ) ^ d) * Real.sqrt ((2 : ℝ) ^ d) = (2 : ℝ) ^ d :=
       Real.mul_self_sqrt (by positivity)
     rw [div_mul_div_comm, hsq, ← Finset.prod_mul_distrib]
@@ -134,12 +135,15 @@ private lemma bessel_fin {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
   have hpp : ⟪p, p⟫ = ∑ i : Fin N, ⟪v, e i⟫ ^ 2 := by
     simp only [p, sum_inner, inner_sum, real_inner_smul_left, real_inner_smul_right, horth]
     refine Finset.sum_congr rfl fun i _ => ?_
-    simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-    ring
-  rw [norm_sub_sq_real, hcross, ← real_inner_self_eq_norm_sq, hpp] at hnn
+    rw [Finset.sum_eq_single i]
+    · simp; ring
+    · intro j _ hji; simp [hji.symm]
+    · intro hi; exact absurd (Finset.mem_univ i) hi
+  rw [norm_sub_sq_real, hcross, ← real_inner_self_eq_norm_sq v, ← real_inner_self_eq_norm_sq p, hpp] at hnn
+  rw [← real_inner_self_eq_norm_sq v]
   linarith
 
-private lemma maurey_barron_core {Ω E : Type u} [Fintype Ω] [NormedAddCommGroup E]
+private lemma maurey_barron_core {Ω : Type u} {E : Type v} [Fintype Ω] [NormedAddCommGroup E]
     [InnerProductSpace ℝ E]
     (p : Ω → ℝ) (hp_nn : ∀ ω, 0 ≤ p ω) (hp_sum : ∑ ω : Ω, p ω = 1)
     (g : Ω → E) (B : ℝ) (_hB : 0 ≤ B) (hg_bdd : ∀ ω, ‖g ω‖ ≤ B)
@@ -170,10 +174,10 @@ private lemma maurey_barron_core {Ω E : Type u} [Fintype Ω] [NormedAddCommGrou
       rw [norm_sub_sq_real, real_inner_smul_left]
       ring
     simp only [d, hexp, Finset.sum_add_distrib, Finset.sum_sub_distrib,
-      ← Finset.mul_sum, ← sum_inner, hp_sum, one_mul]
-    change ∑ ω : Ω, p ω * ‖g ω‖ ^ 2 - 2 * ⟪f, f⟫ + ‖f‖ ^ 2 =
-      ∑ ω : Ω, p ω * ‖g ω‖ ^ 2 - ‖f‖ ^ 2
-    rw [real_inner_self_eq_norm_sq]
+      ← Finset.mul_sum, ← sum_inner]
+    have hfsum : ∑ x : Ω, p x * ‖f‖ ^ 2 = ‖f‖ ^ 2 := by
+      rw [← Finset.sum_mul, hp_sum, one_mul]
+    rw [hfsum, show ∑ i : Ω, p i • g i = f from rfl, real_inner_self_eq_norm_sq]
     ring
   have hdiag : ∀ j : Fin m,
       ∑ s : Fin m → Ω, w s * ‖d (s j)‖ ^ 2 = ∑ ω : Ω, p ω * ‖d ω‖ ^ 2 := by
@@ -218,6 +222,7 @@ private lemma maurey_barron_core {Ω E : Type u} [Fintype Ω] [NormedAddCommGrou
                           else if r = k then p (s r) * ⟪d ω, d (s r)⟫
                           else p (s r)) := by
         intro s
+        simp only [w]
         have hmem : k ∈ Finset.univ.erase j := Finset.mem_erase.mpr ⟨hjk.symm, Finset.mem_univ k⟩
         rw [← Finset.mul_prod_erase Finset.univ (fun r => p (s r)) (Finset.mem_univ j),
             ← Finset.mul_prod_erase (Finset.univ.erase j) (fun r => p (s r)) hmem,
@@ -260,7 +265,7 @@ private lemma maurey_barron_core {Ω E : Type u} [Fintype Ω] [NormedAddCommGrou
     calc ∑ s : Fin m → Ω, w s * ⟪d (s j), d (s k)⟫
         = ∑ s : Fin m → Ω, ∑ ω : Ω, w s * (if s j = ω then ⟪d ω, d (s k)⟫ else 0) := by
             refine Finset.sum_congr rfl fun s _ => ?_
-            simp [← Finset.mul_sum]
+            simp
       _ = ∑ ω : Ω, ∑ s : Fin m → Ω, w s * (if s j = ω then ⟪d ω, d (s k)⟫ else 0) :=
             Finset.sum_comm
       _ = ∑ ω : Ω, p ω * ⟪d ω, ∑ ω' : Ω, p ω' • d ω'⟫ :=
@@ -271,8 +276,9 @@ private lemma maurey_barron_core {Ω E : Type u} [Fintype Ω] [NormedAddCommGrou
         (1 / (m : ℝ)) * ((∑ ω : Ω, p ω * ‖g ω‖ ^ 2) - ‖f‖ ^ 2) := by
     have havg_sub : ∀ s : Fin m → Ω, avg s - f = (1 / (m : ℝ)) • ∑ j : Fin m, d (s j) := by
       intro s
-      simp only [avg, d, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_fin,
-        nsmul_eq_smul_cast ℝ, smul_sub, smul_smul, one_div_mul_cancel hmpos.ne', one_smul]
+      simp only [avg, d, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_fin, smul_sub]
+      congr 1
+      rw [← Nat.cast_smul_eq_nsmul ℝ m f, smul_smul, one_div_mul_cancel hmpos.ne', one_smul]
     have hnorm : ∀ s : Fin m → Ω,
         ‖avg s - f‖ ^ 2 = (1 / (m : ℝ) ^ 2) * ∑ j : Fin m, ∑ k : Fin m, ⟪d (s j), d (s k)⟫ := by
       intro s
@@ -298,7 +304,7 @@ private lemma maurey_barron_core {Ω E : Type u} [Fintype Ω] [NormedAddCommGrou
             congr 1
             refine Finset.sum_congr rfl fun j _ => ?_
             rw [Finset.sum_eq_single j]
-            · simp [real_inner_self_eq_norm_sq]
+            · simp
             · intro k _ hkj; exact hoff j k hkj.symm
             · intro hj; exact absurd (Finset.mem_univ j) hj
       _ = (1 / (m : ℝ) ^ 2) * ((m : ℝ) * ∑ ω : Ω, p ω * ‖d ω‖ ^ 2) := by
@@ -359,11 +365,13 @@ private lemma kolmogorov_width_core {E : Type u} [NormedAddCommGroup E] [InnerPr
     have hpp : ⟪proj (e i), proj (e i)⟫ = ∑ r : Fin m, ⟪v r, e i⟫ ^ 2 := by
       simp only [proj, sum_inner, inner_sum, real_inner_smul_left, real_inner_smul_right, hv]
       refine Finset.sum_congr rfl fun r _ => ?_
-      simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-      ring
+      rw [Finset.sum_eq_single r]
+      · simp; ring
+      · intro s _ hsr; simp [hsr.symm]
+      · intro hr; exact absurd (Finset.mem_univ r) hr
     have he1 : ‖e i‖ ^ 2 = 1 := by
       rw [← real_inner_self_eq_norm_sq, he i i]; simp
-    rw [norm_sub_sq_real, he1, hcross, ← real_inner_self_eq_norm_sq, hpp]
+    rw [norm_sub_sq_real, he1, hcross, ← real_inner_self_eq_norm_sq (proj (e i)), hpp]
     ring
   have htrace : (N : ℝ) - (m : ℝ) ≤ ∑ i : Fin N, ‖e i - proj (e i)‖ ^ 2 := by
     simp_rw [hpyth, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_fin,
@@ -452,7 +460,7 @@ theorem maurey_barron_and_kolmogorov_width :
       maurey_barron_core p hp_nn hp_sum g B hB hg_bdd m hm, ?_,
     fun hN hm e he v hv => kolmogorov_width_core hN hm e he v hv, ?_⟩
   · intro Ω _ p hp_nn hp_sum k B _hB hk_bdd m hm K w
-    have h := (maurey_barron_core (E := ℝ) p hp_nn hp_sum k (B ^ 2)
+    have h := (maurey_barron_core.{u, 0} (E := ℝ) p hp_nn hp_sum k (B ^ 2)
       (sq_nonneg B) (fun ω => by simpa [Real.norm_eq_abs] using hk_bdd ω) m hm).2.1
     have hrew : ∀ s : Fin m → Ω,
         ‖(1 / (m : ℝ)) • ∑ j : Fin m, k (s j) - ∑ ω : Ω, p ω • k ω‖ ^ 2 =
@@ -534,7 +542,8 @@ private lemma exists_large_gap (S : Finset ℝ) :
     intro a b hab
     by_cases hS : S = ∅
     · subst hS
-      refine ⟨a, b, le_rfl, hab, le_rfl, by simp, by simp⟩
+      refine ⟨a, b, le_rfl, hab, le_rfl, by simp, ?_⟩
+      simp only [Finset.card_empty, Nat.cast_zero, zero_add, div_one, le_refl]
     · obtain ⟨c, hc⟩ := Finset.nonempty_iff_ne_empty.mpr hS
       by_cases houtside : c ≤ a ∨ b ≤ c
       · have hcard : (S.erase c).card < k := by
@@ -546,6 +555,7 @@ private lemma exists_large_gap (S : Finset ℝ) :
           · exact havoid s (Finset.mem_erase.mpr ⟨hsc, hs⟩) hmem
         · have hle : ((S.erase c).card : ℝ) + 1 ≤ (S.card : ℝ) + 1 := by
             exact_mod_cast Nat.add_le_add_right (Finset.card_erase_le (s := S) (a := c)) 1
+          rw [← hn]
           exact le_trans (div_le_div_of_nonneg_left (by linarith) (by positivity) hle) hlen
       · push_neg at houtside
         let SL : Finset ℝ := S.filter (fun s => s < c)
@@ -567,9 +577,10 @@ private lemma exists_large_gap (S : Finset ℝ) :
         set r : ℝ := (b - a) / ((S.card : ℝ) + 1)
         by_cases hleft : r ≤ (c - a) / ((SL.card : ℝ) + 1)
         · obtain ⟨u, v, hau, huv, hvc, havoid, hlen⟩ := ih _ hSL_lt SL rfl houtside.1.le
-          refine ⟨u, v, hau, huv, le_trans hvc houtside.2.le, fun s hs hmem => ?_, le_trans hleft hlen⟩
-          have hlt : s < c := lt_of_lt_of_le hmem.2 hvc
-          exact havoid s (Finset.mem_filter.mpr ⟨hs, hlt⟩) hmem
+          refine ⟨u, v, hau, huv, le_trans hvc houtside.2.le, fun s hs hmem => ?_, ?_⟩
+          · have hlt : s < c := lt_of_lt_of_le hmem.2 hvc
+            exact havoid s (Finset.mem_filter.mpr ⟨hs, hlt⟩) hmem
+          · rw [← hn]; exact le_trans hleft hlen
         · have hright : r ≤ (b - c) / ((SR.card : ℝ) + 1) := by
             push_neg at hleft
             have h1 : c - a < r * ((SL.card : ℝ) + 1) :=
@@ -581,9 +592,10 @@ private lemma exists_large_gap (S : Finset ℝ) :
             have hr_nn : 0 ≤ r := div_nonneg (by linarith) (by positivity)
             exact (le_div_iff₀ (by positivity)).mpr (by nlinarith)
           obtain ⟨u, v, hcu, huv, hvb, havoid, hlen⟩ := ih _ hSR_lt SR rfl houtside.2.le
-          refine ⟨u, v, le_trans houtside.1.le hcu, huv, hvb, fun s hs hmem => ?_, le_trans hright hlen⟩
-          have hgt : c < s := lt_of_le_of_lt hcu hmem.1
-          exact havoid s (Finset.mem_filter.mpr ⟨hs, hgt⟩) hmem
+          refine ⟨u, v, le_trans houtside.1.le hcu, huv, hvb, fun s hs hmem => ?_, ?_⟩
+          · have hgt : c < s := lt_of_le_of_lt hcu hmem.1
+            exact havoid s (Finset.mem_filter.mpr ⟨hs, hgt⟩) hmem
+          · rw [← hn]; exact le_trans hright hlen
 
 /-- Exact Chebyshev 3-point equioscillation lower bound for affine approximation of `x²` on `[u, v]`. -/
 private lemma affine_sq_error_ge {u v p q : ℝ} (huv : u ≤ v) :
@@ -707,7 +719,7 @@ theorem yarotsky_exponential_depth_and_shallow_lower_bound :
             have heq : 2 - 2 * ((j : ℝ) / (2 : ℝ) ^ (k + 1)) =
                 ((2 ^ (k + 1) - j : ℕ) : ℝ) / (2 : ℝ) ^ k := by
               rw [Nat.cast_sub hj, Nat.cast_pow, Nat.cast_ofNat, pow_succ]
-              field_simp [show (2 : ℝ) ^ k ≠ 0 by positivity]; ring
+              field_simp [show (2 : ℝ) ^ k ≠ 0 by positivity]
             rw [heq, ih (2 ^ (k + 1) - j) hle, sub_self]
         linarith
   · intro K x y ⟨hx0, hx1⟩ ⟨hy0, hy1⟩
@@ -753,11 +765,15 @@ theorem yarotsky_exponential_depth_and_shallow_lower_bound :
     rw [haff x hx]
     have hsq : 1 / ((m : ℝ) + 1) ^ 2 ≤ (v - u) ^ 2 := by
       have hm := mul_self_le_mul_self (by positivity : 0 ≤ 1 / ((m : ℝ) + 1)) hgap
-      have hl : (1 / ((m : ℝ) + 1)) * (1 / ((m : ℝ) + 1)) = 1 / ((m : ℝ) + 1) ^ 2 := by ring
+      have hmpos : (m : ℝ) + 1 ≠ 0 := by positivity
+      have hl : (1 / ((m : ℝ) + 1)) * (1 / ((m : ℝ) + 1)) = 1 / ((m : ℝ) + 1) ^ 2 := by
+        field_simp [hmpos]
       have hr : (v - u) * (v - u) = (v - u) ^ 2 := by ring
       linarith
     have hdiv : 1 / (8 * ((m : ℝ) + 1) ^ 2) ≤ (v - u) ^ 2 / 8 := by
-      have : 1 / (8 * ((m : ℝ) + 1) ^ 2) = (1 / ((m : ℝ) + 1) ^ 2) / 8 := by ring
+      have hmpos : (m : ℝ) + 1 ≠ 0 := by positivity
+      have he : 1 / (8 * ((m : ℝ) + 1) ^ 2) = (1 / ((m : ℝ) + 1) ^ 2) / 8 := by
+        field_simp [hmpos]
       linarith
     exact le_trans hdiv herr_x
   · intro M t y₀ s ht f
@@ -765,7 +781,8 @@ theorem yarotsky_exponential_depth_and_shallow_lower_bound :
     · simp only [f, sub_self, mul_zero, add_zero]
       have hz : ∑ j : Fin M, (s j.succ - s j.castSucc) * relu (t 0 - t j.succ.castSucc) = 0 :=
         Finset.sum_eq_zero fun j _ => by
-          have hlt : t 0 < t j.succ.castSucc := ht (Fin.pos j.succ.castSucc)
+          have hlt : t 0 < t j.succ.castSucc := ht (show (0 : Fin (M + 2)) < j.succ.castSucc by
+            change 0 < j.val + 1; omega)
           simp only [relu, max_eq_right (by linarith : t 0 - t j.succ.castSucc ≤ 0), mul_zero]
       rw [hz, add_zero]
     · intro k x htk hxk
@@ -829,16 +846,18 @@ theorem yarotsky_exponential_depth_and_shallow_lower_bound :
                   (if j = ⟨m, by omega⟩ then s ⟨m + 1, by omega⟩ - s ⟨m, by omega⟩ else 0) := by
               intro j
               by_cases h1 : j.val < m
-              · have hne : j ≠ ⟨m, by omega⟩ := fun he => by rw [he] at h1; omega
+              · have hne : j ≠ ⟨m, by omega⟩ := fun he => by
+                  have := congrArg Fin.val he; dsimp at this; omega
                 have h2 : j.val < m + 1 := by omega
                 simp [h1, h2, hne]
               · by_cases h2 : j.val = m
                 · have heq : j = ⟨m, by omega⟩ := Fin.ext h2
-                  subst heq; simp
+                  rw [heq]; simp
                 · have h3 : ¬j.val < m + 1 := by omega
                   have hne : j ≠ ⟨m, by omega⟩ := fun he => h2 (congrArg Fin.val he)
                   simp [h1, h3, hne]
-            simp_rw [hpt, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+            simp_rw [hpt, Finset.sum_add_distrib]
+            simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
           rw [hsplit, ← add_assoc, ih (by omega)]
           ring
       have hs := htelescope k.val (by omega)
@@ -885,35 +904,36 @@ private lemma chebPoly_degree_and_lc :
     | 0 => omega
     | 1 => simp [chebPoly]
     | 2 =>
-      have hdef : chebPoly 2 = C 2 * X ^ 2 - 1 := by simp [chebPoly, sq, mul_assoc]
+      have hdef : chebPoly 2 = C (2 : ℝ) * X ^ 2 - 1 := by
+        simp [chebPoly, sq, mul_assoc, ← C_ofNat]
       rw [hdef]
       constructor
       · rw [natDegree_sub_eq_left_of_natDegree_lt]
         · rw [natDegree_C_mul_X_pow 2 2 (by norm_num)]
         · rw [natDegree_C_mul_X_pow 2 2 (by norm_num), natDegree_one]; omega
-      · rw [leadingCoeff_sub_of_degree_lt']
+      · rw [sub_eq_add_neg, leadingCoeff_add_of_degree_lt]
         · rw [leadingCoeff_C_mul_X_pow]; norm_num
-        · rw [degree_C_mul_X_pow 2 (by norm_num : (2 : ℝ) ≠ 0), degree_one]; norm_num
+        · rw [degree_neg, degree_C_mul_X_pow 2 (by norm_num : (2 : ℝ) ≠ 0), degree_one]; norm_num
     | k + 3 =>
       have ⟨hd1, hlc1⟩ := ih (k + 2) (by omega) (by omega)
       have ⟨hd0, _⟩ := ih (k + 1) (by omega) (by omega)
-      have hne1 : chebPoly (k + 2) ≠ 0 := fun h0 => by rw [h0, leadingCoeff_zero] at hlc1; positivity
+      have hne1 : chebPoly (k + 2) ≠ 0 := fun h0 => by
+        rw [h0, leadingCoeff_zero] at hlc1
+        exact absurd hlc1.symm (by positivity)
+      have h2X_eq : (2 * X : Polynomial ℝ) = C (2 : ℝ) * X ^ 1 := by simp [← C_ofNat]
       have hdeg_left : (2 * X * chebPoly (k + 2)).natDegree = k + 3 := by
         have h2X : (2 * X : Polynomial ℝ) ≠ 0 := by
           intro h0; have := congrArg (eval 1) h0; norm_num at this
-        rw [natDegree_mul h2X hne1, hd1]
-        have h2X_d : (2 * X : Polynomial ℝ).natDegree = 1 := by
-          rw [show (2 * X : Polynomial ℝ) = C 2 * X ^ 1 by simp,
-              natDegree_C_mul_X_pow 1 2 (by norm_num)]
+        rw [natDegree_mul h2X hne1, hd1, h2X_eq, natDegree_C_mul_X_pow 1 2 (by norm_num)]
         omega
       have hlc_left : (2 * X * chebPoly (k + 2)).leadingCoeff = (2 : ℝ) ^ (k + 2) := by
-        rw [leadingCoeff_mul, hlc1]
-        have hlc2X : (2 * X : Polynomial ℝ).leadingCoeff = 2 := by
-          rw [show (2 * X : Polynomial ℝ) = C 2 * X ^ 1 by simp, leadingCoeff_C_mul_X_pow]
-        rw [hlc2X, pow_succ]; ring
+        rw [leadingCoeff_mul, hlc1, h2X_eq, leadingCoeff_C_mul_X_pow]
+        have he : k + 2 - 1 = k + 1 := by omega
+        rw [he, pow_succ]; ring
       have hlt : (chebPoly (k + 1)).degree < (2 * X * chebPoly (k + 2)).degree := by
         have hne_l : 2 * X * chebPoly (k + 2) ≠ 0 := fun h0 => by
-          rw [h0, leadingCoeff_zero] at hlc_left; positivity
+          rw [h0, leadingCoeff_zero] at hlc_left
+          exact absurd hlc_left.symm (by positivity)
         rw [degree_eq_natDegree hne_l, hdeg_left]
         by_cases h0 : chebPoly (k + 1) = 0
         · rw [h0, degree_zero]; exact WithBot.bot_lt_coe _
@@ -923,7 +943,7 @@ private lemma chebPoly_degree_and_lc :
       constructor
       · rw [natDegree_sub_eq_left_of_natDegree_lt (by
           have h1 : (chebPoly (k + 1)).natDegree = k + 1 := hd0; omega), hdeg_left]
-      · rw [leadingCoeff_sub_of_degree_lt' hlt, hlc_left]
+      · rw [sub_eq_add_neg, leadingCoeff_add_of_degree_lt (by rwa [degree_neg]), hlc_left]
 
 private lemma bernstein_moments (n : ℕ) (hn : 1 ≤ n) (x : ℝ) :
     bernstein n (fun _ => 1) x = 1 ∧
@@ -935,8 +955,10 @@ private lemma bernstein_moments (n : ℕ) (hn : 1 ≤ n) (x : ℝ) :
     unfold bernstein
     have hbin := add_pow x (1 - x) m
     rw [show x + (1 - x) = 1 by ring, one_pow] at hbin
-    rw [hbin.symm]
-    exact Finset.sum_congr rfl fun k _ => by ring
+    calc ∑ k ∈ Finset.range (m + 1), (1 : ℝ) * (Nat.choose m k : ℝ) * x ^ k * (1 - x) ^ (m - k)
+        = ∑ k ∈ Finset.range (m + 1), x ^ k * (1 - x) ^ (m - k) * (Nat.choose m k : ℝ) :=
+            Finset.sum_congr rfl fun k _ => by ring
+      _ = 1 := hbin.symm
   have h1 : ∀ m : ℕ, 1 ≤ m → bernstein m id x = x := by
     intro m hm
     obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : m ≠ 0)
@@ -978,7 +1000,12 @@ private lemma bernstein_moments (n : ℕ) (hn : 1 ≤ n) (x : ℝ) :
               x ^ k * (1 - x) ^ (r + 2 - k) =
             ((r + 2 : ℕ) : ℝ) * ((r + 1 : ℕ) : ℝ) * x ^ 2 := by
           rw [Finset.sum_range_succ', Finset.sum_range_succ']
-          simp only [Nat.cast_zero, zero_mul, Nat.cast_one, sub_self, mul_zero, add_zero]
+          have hz0 : ((0 : ℕ) : ℝ) * (((0 : ℕ) : ℝ) - 1) * (Nat.choose (r + 2) 0 : ℝ) *
+              x ^ 0 * (1 - x) ^ (r + 2 - 0) = 0 := by norm_num
+          have hz1 : (((0 + 1 : ℕ) : ℝ) * (((0 + 1 : ℕ) : ℝ) - 1)) *
+              (Nat.choose (r + 2) (0 + 1) : ℝ) * x ^ (0 + 1) * (1 - x) ^ (r + 2 - (0 + 1)) = 0 := by
+            norm_num
+          rw [hz0, hz1, add_zero, add_zero]
           have hrew : ∑ k ∈ Finset.range (r + 1),
               (((k + 2 : ℕ) : ℝ) * (((k + 2 : ℕ) : ℝ) - 1)) * (Nat.choose (r + 2) (k + 2) : ℝ) *
                 x ^ (k + 2) * (1 - x) ^ (r + 2 - (k + 2)) =
@@ -988,10 +1015,14 @@ private lemma bernstein_moments (n : ℕ) (hn : 1 ≤ n) (x : ℝ) :
             refine Finset.sum_congr rfl fun k _ => ?_
             have h1c : ((k + 2 : ℕ) : ℝ) * (Nat.choose (r + 2) (k + 2) : ℝ) =
                 ((r + 2 : ℕ) : ℝ) * (Nat.choose (r + 1) (k + 1) : ℝ) := by
-              exact_mod_cast (by simpa [mul_comm] using (Nat.add_one_mul_choose_eq (r + 1) (k + 1)).symm)
+              have hc : (k + 2) * Nat.choose (r + 2) (k + 2) = (r + 2) * Nat.choose (r + 1) (k + 1) := by
+                linarith [Nat.add_one_mul_choose_eq (r + 1) (k + 1)]
+              exact_mod_cast hc
             have h2c : ((k + 1 : ℕ) : ℝ) * (Nat.choose (r + 1) (k + 1) : ℝ) =
                 ((r + 1 : ℕ) : ℝ) * (Nat.choose r k : ℝ) := by
-              exact_mod_cast (by simpa [mul_comm] using (Nat.add_one_mul_choose_eq r k).symm)
+              have hc : (k + 1) * Nat.choose (r + 1) (k + 1) = (r + 1) * Nat.choose r k := by
+                linarith [Nat.add_one_mul_choose_eq r k]
+              exact_mod_cast hc
             have hsub1 : ((k + 2 : ℕ) : ℝ) - 1 = ((k + 1 : ℕ) : ℝ) := by push_cast; ring
             rw [hsub1, show ((k + 2 : ℕ) : ℝ) * ((k + 1 : ℕ) : ℝ) * (Nat.choose (r + 2) (k + 2) : ℝ) =
                 ((k + 1 : ℕ) : ℝ) * (((k + 2 : ℕ) : ℝ) * (Nat.choose (r + 2) (k + 2) : ℝ)) by ring,
@@ -1144,6 +1175,7 @@ theorem bernstein_rate_and_chebyshev_polynomial_obstruction :
     have ⟨hm0, _, hm2⟩ := bernstein_moments n hn x
     have hnpos : (0 : ℝ) < (n : ℝ) := by positivity
     let wt : ℕ → ℝ := fun k => (Nat.choose n k : ℝ) * x ^ k * (1 - x) ^ (n - k)
+    have h1mx : 0 ≤ 1 - x := by linarith
     have hwt_nn : ∀ k, 0 ≤ wt k := fun k => by
       dsimp [wt]; positivity
     have hwt_sum : ∑ k ∈ Finset.range (n + 1), wt k = 1 := by
@@ -1153,7 +1185,8 @@ theorem bernstein_rate_and_chebyshev_polynomial_obstruction :
       unfold bernstein
       rw [show f x = ∑ k ∈ Finset.range (n + 1), wt k * f x by
         rw [← Finset.sum_mul, hwt_sum, one_mul], ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun k _ => by simp only [wt]; ring
+      refine Finset.sum_congr rfl fun k _ => ?_
+      dsimp only [wt]; ring
     have hbound1 : |bernstein n f x - f x| ≤
         L * ∑ k ∈ Finset.range (n + 1), wt k * |(k : ℝ) / n - x| := by
       rw [hdiff]
@@ -1209,6 +1242,7 @@ theorem bernstein_rate_and_chebyshev_polynomial_obstruction :
     have ⟨hm0, hm1, hm2⟩ := bernstein_moments n hn x
     have hnpos : (0 : ℝ) < (n : ℝ) := by positivity
     let wt : ℕ → ℝ := fun k => (Nat.choose n k : ℝ) * x ^ k * (1 - x) ^ (n - k)
+    have h1mx : 0 ≤ 1 - x := by linarith
     have hwt_nn : ∀ k, 0 ≤ wt k := fun k => by dsimp [wt]; positivity
     have hwt_sum : ∑ k ∈ Finset.range (n + 1), wt k = 1 := by
       simpa [bernstein, wt, one_mul] using hm0
@@ -1268,7 +1302,7 @@ theorem bernstein_rate_and_chebyshev_polynomial_obstruction :
       have hterm_deg : (C (1 / (2 : ℝ) ^ D) * chebPoly (D + 1)).natDegree = D + 1 := by
         rw [natDegree_C_mul (by positivity : (1 / (2 : ℝ) ^ D) ≠ 0), hdeg]
       have hterm_lc : (C (1 / (2 : ℝ) ^ D) * chebPoly (D + 1)).leadingCoeff = 1 := by
-        rw [leadingCoeff_C_mul, hlc]
+        rw [leadingCoeff_mul, leadingCoeff_C, hlc]
         simp only [Nat.add_sub_cancel]
         field_simp [h2pos.ne']
       have hlt_deg : ∀ (a b : Polynomial ℝ), a.natDegree = D + 1 → b.natDegree = D + 1 →
@@ -1306,7 +1340,8 @@ theorem bernstein_rate_and_chebyshev_polynomial_obstruction :
     · refine ⟨qstar, hqstar_deg, fun x ⟨hx0, hx1⟩ => ?_⟩
       have hcos : Real.cos (Real.arccos x) = x := Real.cos_arccos hx0 hx1
       have hcheb : (chebPoly (D + 1)).eval x = Real.cos (((D + 1 : ℕ) : ℝ) * Real.arccos x) := by
-        rw [← hcos, chebPoly_eval_cos]
+        conv_lhs => rw [← hcos]
+        exact chebPoly_eval_cos (D + 1) (Real.arccos x)
       have heval : x ^ (D + 1) - qstar.eval x =
           (1 / (2 : ℝ) ^ D) * (chebPoly (D + 1)).eval x := by
         simp only [qstar, eval_sub, eval_pow, eval_X, eval_mul, eval_C]; ring
@@ -1368,13 +1403,13 @@ theorem approx_barron_yarotsky_a45_witness :
       ∀ x ∈ Set.Icc (-1 : ℝ) 1, |x ^ 3 - (3 / 4 : ℝ) * x| ≤ 1 / 4) := by
   refine ⟨?_, ?_, ⟨?_, ?_, ?_⟩, ?_, ?_, ⟨?_, ?_⟩⟩
   · have h := (maurey_barron_and_kolmogorov_width.{0}.1 (Ω := Fin 2) (E := ℝ)
-      (fun _ => (1 / 2 : ℝ)) (fun _ => by norm_num) (by simp [Fin.sum_univ_two]; norm_num)
+      (fun _ => (1 / 2 : ℝ)) (fun _ => by norm_num) (by simp)
       (fun i => if i = 0 then (1 : ℝ) else -1) 1 (by norm_num)
       (fun i => by fin_cases i <;> norm_num) 4 (by norm_num)).1
     have hmean : ∑ ω : Fin 2, (1 / 2 : ℝ) • (if ω = 0 then (1 : ℝ) else -1) = 0 := by
       simp [Fin.sum_univ_two]
     have hsq : ∑ ω : Fin 2, (1 / 2 : ℝ) * ‖if ω = 0 then (1 : ℝ) else -1‖ ^ 2 = 1 := by
-      simp [Fin.sum_univ_two]; norm_num
+      simp
     rw [hmean, hsq] at h
     simp only [smul_eq_mul, Real.norm_eq_abs, sq_abs] at h ⊢
     norm_num at h ⊢
@@ -1401,9 +1436,10 @@ theorem approx_barron_yarotsky_a45_witness :
   · intro x ⟨hx0, hx1⟩
     have hcos : Real.cos (Real.arccos x) = x := Real.cos_arccos hx0 hx1
     have h3 : (chebPoly 3).eval x = 4 * x ^ 3 - 3 * x := by
-      simp only [chebPoly, eval_sub, eval_mul, eval_ofNat, eval_X]; ring
+      simp only [chebPoly, eval_sub, eval_mul, eval_ofNat, eval_X, eval_one]; ring
     have hev : (chebPoly 3).eval x = Real.cos (3 * Real.arccos x) := by
-      rw [← hcos, chebPoly_eval_cos]; norm_num
+      conv_lhs => rw [← hcos]
+      simpa using chebPoly_eval_cos 3 (Real.arccos x)
     have hrew : x ^ 3 - (3 / 4 : ℝ) * x = (1 / 4 : ℝ) * Real.cos (3 * Real.arccos x) := by
       linarith
     rw [hrew, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)]
