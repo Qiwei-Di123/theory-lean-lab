@@ -504,16 +504,18 @@ theorem welch_bound_and_superposition_phase :
           · rw [Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj] at hmod; omega
           · simp [hi, hj]
           · simp [hi, hj]
-          · have h1 : i.val % d = i.val - d := by
-              have hiLt := i.isLt
+          · have hi_lt : i.val - d < d := by have := i.isLt; omega
+            have hj_lt : j.val - d < d := by have := j.isLt; omega
+            have h1 : i.val % d = i.val - d := by
               have h := congrArg (· % d) (show i.val = (i.val - d) + d by omega)
               dsimp only at h
-              rwa [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at h
+              rw [Nat.add_mod_right, Nat.mod_eq_of_lt hi_lt] at h
+              exact h
             have h2 : j.val % d = j.val - d := by
-              have hjLt := j.isLt
               have h := congrArg (· % d) (show j.val = (j.val - d) + d by omega)
               dsimp only at h
-              rwa [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at h
+              rw [Nat.add_mod_right, Nat.mod_eq_of_lt hj_lt] at h
+              exact h
             omega
         · simp [hmod]
   · intro pCrit
