@@ -882,7 +882,14 @@ lemma tridiagQ_sub_quad {d k : ℕ} (hk : k < d) (x y : Fin d → ℝ) :
     exact hlhs.trans hrhs
   rw [hreidx] at hdiff_q
   have hv_eq : tridiagQ k v = tridiagQ k (x - y) := rfl
-  linarith [hdiff_q, hv_eq]
+  have hsum_v : (∑ i : Fin d, if i.val ≤ k then
+      (2 * y i - (if hi : 0 < i.val then y ⟨i.val - 1, by omega⟩ else 0) -
+        (if hi : i.val + 1 < d ∧ i.val < k then y ⟨i.val + 1, hi.1⟩ else 0)) * v i else 0) =
+      (∑ i : Fin d, if i.val ≤ k then
+      (2 * y i - (if hi : 0 < i.val then y ⟨i.val - 1, by omega⟩ else 0) -
+        (if hi : i.val + 1 < d ∧ i.val < k then y ⟨i.val + 1, hi.1⟩ else 0)) * (x i - y i) else 0) := rfl
+  rw [hv_eq, hsum_v] at hdiff_q
+  linarith
 
 lemma nesterovChain_exact_taylor {d k : ℕ} {L : ℝ} (hk : k < d) (x y : Fin d → ℝ) :
     nesterovChain L k x =
@@ -907,7 +914,7 @@ lemma nesterovChain_exact_taylor {d k : ℕ} {L : ℝ} (hk : k < d) (x y : Fin d
       · simp
       · intro i _ hne
         have : i.val ≠ 0 := fun h => hne (Fin.ext h)
-        split_ifs <;> simp [this]
+        split_ifs <;> simp
       · intro h; exact (h (Finset.mem_univ _)).elim
     rw [← h0_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -1114,7 +1121,7 @@ theorem nesterov_tridiagonal_lower_bounds :
               (∑ j ∈ Finset.range r, if hj : j + 1 < d then (x ⟨j, by omega⟩ - x ⟨j + 1, hj⟩) ^ 2 else 0) +
               (x ⟨r, hr⟩) ^ 2 := fun r hr => by unfold tridiagQ; rw [dif_pos hd, dif_pos hr]
           rw [hdef m hTm, hdef (2 * (m + 1)) h2T]
-          have hxm : x ⟨2 * (m + 1), h2T⟩ = 0 := hx ⟨2 * (m + 1), h2T⟩ (by omega)
+          have hxm : x ⟨2 * (m + 1), h2T⟩ = 0 := hx ⟨2 * (m + 1), h2T⟩ (by dsimp only; omega)
           rw [hxm, zero_pow two_ne_zero, add_zero]
           have hsub : Finset.range m ⊆ Finset.range (2 * (m + 1)) := Finset.range_mono (by omega)
           have hsum_split : ∑ j ∈ Finset.range (2 * (m + 1)),
@@ -1184,7 +1191,7 @@ theorem nesterov_tridiagonal_lower_bounds :
       have hden : (s - 1) * (s + 1) = L / μ - 1 := by linarith [hsq]
       have hq_eq : q = (s - 1) / (s + 1) := rfl
       rw [hq_eq, one_div_div]
-      rw [div_add_div _ _ (by linarith) (by linarith), hnum, hden]
+      rw [div_add_div _ _ (by linarith) (by linarith), ← sq, ← sq, mul_comm (s + 1) (s - 1), hnum, hden]
       field_simp [hμ.ne', show L - μ ≠ 0 by linarith]
     have hq_quad : 2 * q + 4 * μ / (L - μ) * q - q ^ 2 = 1 := by
       have h1 : q * (q + 1 / q) = q ^ 2 + 1 := by field_simp [hq_pos.ne']
@@ -1301,54 +1308,53 @@ theorem nesterov_tridiagonal_lower_bounds :
         have hsum_eq : ∑ i : Fin d, ((x - y) i) ^ 2 = ∑ i : Fin d, (x i - y i) ^ 2 := rfl
         linarith [hb.2, hsum_eq]
       constructor <;> nlinarith [ht, hQ_nn, hQ_ub, hμL]
-    have hgrad0 : scNesterovChainGrad μ L q x_star = 0 := by
+    have hgrad_aux : ∀ (r : ℝ), 2 * r + 4 * μ / (L - μ) * r - r ^ 2 = 1 →
+        scNesterovChainGrad μ L r (fun i : Fin d => r ^ (i.val + 1)) = 0 := by
+      intro r hr
       ext i
-      unfold scNesterovChainGrad x_star
+      unfold scNesterovChainGrad
       simp only [Pi.zero_apply]
       have hLmμ : (L - μ) ≠ 0 := by linarith
-      have hμ_eq : μ = ((L - μ) / 4) * (4 * μ / (L - μ)) := by field_simp [hLmμ]
-      have hμ_r : ∀ r : ℝ, μ * r = ((L - μ) / 4) * (4 * μ / (L - μ)) * r := fun r => by
-        rw [← hμ_eq]
-      by_cases hd1 : d = 1
-      · have hi0 : i.val = 0 := by omega
-        have hdm1 : d - 1 = 0 := by omega
-        rw [hi0, hdm1, dif_neg (by omega), dif_neg (by omega), if_pos rfl, if_pos rfl]
-        simp only [zero_add, pow_one, sub_zero]
-        rw [hμ_r q]
-        have hcalc : ((L - μ) / 4) * (2 * q - q * q - 1) + ((L - μ) / 4) * (4 * μ / (L - μ)) * q =
-            ((L - μ) / 4) * ((2 * q + 4 * μ / (L - μ) * q - q ^ 2) - 1) := by ring
-        rw [hcalc, hq_quad]; ring
-      · by_cases hi0 : i.val = 0
-        · rw [hi0, dif_neg (by omega), dif_pos (by omega : 0 + 1 < d), if_neg (by omega), if_pos rfl]
+      have hμ_r : ∀ a : ℝ, μ * a = ((L - μ) / 4) * (4 * μ / (L - μ)) * a := fun a => by
+        have h : μ = ((L - μ) / 4) * (4 * μ / (L - μ)) := by field_simp [hLmμ]
+        rw [← h]
+      by_cases hi0 : i.val = 0
+      · by_cases hd1 : d = 1
+        · rw [hi0, show d - 1 = 0 by omega, dif_neg (by omega), dif_neg (by omega),
+            if_pos rfl, if_pos rfl]
           simp only [zero_add, pow_one, sub_zero]
-          have hq2 : q ^ (1 + 1) = q ^ 2 := by ring
-          rw [hq2, hμ_r q]
-          have hcalc : ((L - μ) / 4) * (2 * q - q ^ 2 - 1) + ((L - μ) / 4) * (4 * μ / (L - μ)) * q =
-              ((L - μ) / 4) * ((2 * q + 4 * μ / (L - μ) * q - q ^ 2) - 1) := by ring
-          rw [hcalc, hq_quad]; ring
-        · by_cases hid : i.val = d - 1
-          · rw [dif_pos (by omega : 0 < i.val), dif_neg (by omega : ¬ i.val + 1 < d),
-              if_pos hid, if_neg hi0]
-            have hpm : q ^ (i.val + 1) = q * q ^ (i.val - 1 + 1) := by
-              rw [show i.val - 1 + 1 = i.val by omega, pow_succ']
-            rw [hpm, sub_zero, sub_zero, hμ_r (q * q ^ (i.val - 1 + 1))]
-            have hcalc : ((L - μ) / 4) * (2 * (q * q ^ (i.val - 1 + 1)) - q ^ (i.val - 1 + 1) -
-                  q * (q * q ^ (i.val - 1 + 1))) +
-                ((L - μ) / 4) * (4 * μ / (L - μ)) * (q * q ^ (i.val - 1 + 1)) =
-                ((L - μ) / 4) * q ^ (i.val - 1 + 1) * ((2 * q + 4 * μ / (L - μ) * q - q ^ 2) - 1) := by ring
-            rw [hcalc, hq_quad]; ring
-          · rw [dif_pos (by omega : 0 < i.val), dif_pos (by omega : i.val + 1 < d),
-              if_neg hid, if_neg hi0]
-            have hp1 : q ^ (i.val + 1) = q * q ^ (i.val - 1 + 1) := by
-              rw [show i.val - 1 + 1 = i.val by omega, pow_succ']
-            have hp2 : q ^ (i.val + 1 + 1) = q ^ 2 * q ^ (i.val - 1 + 1) := by
-              rw [show i.val - 1 + 1 = i.val by omega]; ring
-            rw [hp2, hp1, sub_zero, sub_zero, hμ_r (q * q ^ (i.val - 1 + 1))]
-            have hcalc : ((L - μ) / 4) * (2 * (q * q ^ (i.val - 1 + 1)) - q ^ (i.val - 1 + 1) -
-                  q ^ 2 * q ^ (i.val - 1 + 1)) +
-                ((L - μ) / 4) * (4 * μ / (L - μ)) * (q * q ^ (i.val - 1 + 1)) =
-                ((L - μ) / 4) * q ^ (i.val - 1 + 1) * ((2 * q + 4 * μ / (L - μ) * q - q ^ 2) - 1) := by ring
-            rw [hcalc, hq_quad]; ring
+          rw [hμ_r r]
+          have : ((L - μ) / 4) * (2 * r - r * r - 1) + ((L - μ) / 4) * (4 * μ / (L - μ)) * r =
+              ((L - μ) / 4) * ((2 * r + 4 * μ / (L - μ) * r - r ^ 2) - 1) := by ring
+          rw [this, hr]; ring
+        · rw [hi0, dif_neg (by omega), dif_pos (by omega : 0 + 1 < d),
+            if_neg (by omega : 0 ≠ d - 1), if_pos rfl]
+          simp only [zero_add, pow_one, sub_zero]
+          rw [show r ^ (1 + 1) = r ^ 2 by ring, hμ_r r]
+          have : ((L - μ) / 4) * (2 * r - r ^ 2 - 1) + ((L - μ) / 4) * (4 * μ / (L - μ)) * r =
+              ((L - μ) / 4) * ((2 * r + 4 * μ / (L - μ) * r - r ^ 2) - 1) := by ring
+          rw [this, hr]; ring
+      · have hpos : 0 < i.val := by omega
+        have hp1 : r ^ (i.val + 1) = r * r ^ (i.val - 1 + 1) := by
+          rw [show i.val - 1 + 1 = i.val by omega, pow_succ']
+        by_cases hid : i.val = d - 1
+        · rw [dif_pos hpos, dif_neg (by omega : ¬ i.val + 1 < d), if_pos hid, if_neg hi0]
+          rw [hp1, sub_zero, sub_zero, hμ_r (r * r ^ (i.val - 1 + 1))]
+          have : ((L - μ) / 4) * (2 * (r * r ^ (i.val - 1 + 1)) - r ^ (i.val - 1 + 1) -
+                r * (r * r ^ (i.val - 1 + 1))) +
+              ((L - μ) / 4) * (4 * μ / (L - μ)) * (r * r ^ (i.val - 1 + 1)) =
+              ((L - μ) / 4) * r ^ (i.val - 1 + 1) * ((2 * r + 4 * μ / (L - μ) * r - r ^ 2) - 1) := by ring
+          rw [this, hr]; ring
+        · rw [dif_pos hpos, dif_pos (by omega : i.val + 1 < d), if_neg hid, if_neg hi0]
+          have hp2 : r ^ (i.val + 1 + 1) = r ^ 2 * r ^ (i.val - 1 + 1) := by
+            rw [show i.val - 1 + 1 = i.val by omega]; ring
+          rw [hp2, hp1, sub_zero, sub_zero, hμ_r (r * r ^ (i.val - 1 + 1))]
+          have : ((L - μ) / 4) * (2 * (r * r ^ (i.val - 1 + 1)) - r ^ (i.val - 1 + 1) -
+                r ^ 2 * r ^ (i.val - 1 + 1)) +
+              ((L - μ) / 4) * (4 * μ / (L - μ)) * (r * r ^ (i.val - 1 + 1)) =
+              ((L - μ) / 4) * r ^ (i.val - 1 + 1) * ((2 * r + 4 * μ / (L - μ) * r - r ^ 2) - 1) := by ring
+          rw [this, hr]; ring
+    have hgrad0 : scNesterovChainGrad μ L q x_star = 0 := hgrad_aux q hq_quad
     have hkry : ∀ (t : ℕ) (x : Fin d → ℝ), (∀ i : Fin d, t ≤ i.val → x i = 0) →
         ∀ i : Fin d, t + 1 ≤ i.val → scNesterovChainGrad μ L q x i = 0 := by
       intro t x hx i hi
