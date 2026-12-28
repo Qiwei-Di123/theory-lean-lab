@@ -224,7 +224,7 @@ lemma quadBilin_centeredInd {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} {d : ℝ}
           if u ∈ S then ∑ v ∈ T, A u v else 0 := by
       intro u
       by_cases hu : u ∈ S
-      · simp [hu, ← Finset.sum_filter]
+      · simp [hu]
       · simp [hu]
     simp_rw [hinner]
     rw [Finset.sum_ite_mem, Finset.univ_inter]
@@ -254,10 +254,13 @@ lemma quadBilin_centeredInd {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} {d : ℝ}
   have h4 : quadBilin A (fun _ => (1 : ℝ)) (fun _ => (1 : ℝ)) = (n : ℝ) * d := by
     unfold quadBilin
     simpa using htot
-  change quadBilin A
-    (fun u => (if u ∈ S then (1 : ℝ) else 0) - ((S.card : ℝ) / (n : ℝ)) * 1)
-    (fun v => (if v ∈ T then (1 : ℝ) else 0) - ((T.card : ℝ) / (n : ℝ)) * 1) = _
-  rw [quadBilin_sub_left, quadBilin_sub_right, quadBilin_sub_right,
+  have hcS : centeredInd S =
+      fun u => (if u ∈ S then (1 : ℝ) else 0) - ((S.card : ℝ) / (n : ℝ)) * 1 := by
+    ext u; simp [centeredInd]
+  have hcT : centeredInd T =
+      fun v => (if v ∈ T then (1 : ℝ) else 0) - ((T.card : ℝ) / (n : ℝ)) * 1 := by
+    ext v; simp [centeredInd]
+  rw [hcS, hcT, quadBilin_sub_left, quadBilin_sub_right, quadBilin_sub_right,
     quadBilin_smul_left, quadBilin_smul_right, quadBilin_smul_left, quadBilin_smul_right,
     h1, h2, h3, h4]
   field_simp [hn']
@@ -437,7 +440,7 @@ lemma nilliVec_nonneg {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} {c u : Fin n}
   unfold nilliVec
   refine Finset.sum_nonneg fun k _ => ?_
   split_ifs
-  · cases k <;> simp [radWeight, pow_nonneg (inv_nonneg.mpr hq)]
+  · cases k <;> simp [radWeight] <;> positivity
   · norm_num
 
 lemma nilli_ball_dirichlet_le {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} {d r : ℕ}
@@ -500,7 +503,8 @@ lemma nilli_ball_dirichlet_le {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} {d r : 
           ≤ ∑ _u ∈ bfsLayer A c k, ((d : ℝ) - 1) :=
             Finset.sum_le_sum fun u hu => h_out_deg k hk (le_of_lt hkr) u hu _
               (bfsLayer_disjoint (by omega))
-        _ = ((d : ℝ) - 1) * ((bfsLayer A c k).card : ℝ) := by simp [mul_comm]
+        _ = ((d : ℝ) - 1) * ((bfsLayer A c k).card : ℝ) := by
+          simp only [Finset.sum_const, nsmul_eq_mul]; ring
     linarith
   -- Weighted layer mass `a k = |S_k| * radWeight q k ^ 2`
   let a : ℕ → ℝ := fun k => ((bfsLayer A c k).card : ℝ) * (radWeight q k) ^ 2
@@ -516,7 +520,6 @@ lemma nilli_ball_dirichlet_le {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} {d r : 
     rw [hw_sq]
     have hcard := h_layer_card k hk hkr
     rw [← hq_sq] at hcard
-    have hw_nn : 0 ≤ (radWeight q k) ^ 2 := sq_nonneg _
     have hq2_pos : 0 < q ^ 2 := sq_pos_of_pos hq_pos
     calc ((bfsLayer A c (k + 1)).card : ℝ) * ((q ^ 2)⁻¹ * (radWeight q k) ^ 2)
         ≤ (q ^ 2 * ((bfsLayer A c k).card : ℝ)) * ((q ^ 2)⁻¹ * (radWeight q k) ^ 2) := by
@@ -525,10 +528,17 @@ lemma nilli_ball_dirichlet_le {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} {d r : 
           field_simp [ne_of_gt hq2_pos]
   have ha_le_r : ∀ k, 1 ≤ k → k ≤ r → a r ≤ a k := by
     intro k hk hkr
-    induction hkr with
-    | refl => exact le_refl _
-    | @step m hm ih =>
-      exact le_trans (ha_step m (le_trans hk hm) (Nat.lt_succ_self m)) (ih hk)
+    have haux : ∀ t, k + t ≤ r → a (k + t) ≤ a k := by
+      intro t
+      induction t with
+      | zero => intro _; simp
+      | succ m ih =>
+        intro hm
+        calc a (k + (m + 1)) = a ((k + m) + 1) := by ring_nf
+          _ ≤ a (k + m) := ha_step (k + m) (by omega) (by omega)
+          _ ≤ a k := ih (by omega)
+    have h := haux (r - k) (by omega)
+    rwa [Nat.add_sub_cancel' hkr] at h
   -- Express `normSq f` as `∑_{k=0}^r a k`
   have hnorm : normSq f = ∑ k ∈ Finset.range (r + 1), a k := by
     unfold normSq
@@ -553,7 +563,8 @@ lemma nilli_ball_dirichlet_le {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} {d r : 
       have hkr : k < r + 1 := Finset.mem_range.mp hk
       calc ∑ u ∈ bfsLayer A c k, (f u) ^ 2
           = ∑ _u ∈ bfsLayer A c k, (radWeight q k) ^ 2 :=
-            Finset.sum_congr rfl fun u hu => by rw [nilliVec_eq_of_mem_layer hkr hu]
+            Finset.sum_congr rfl fun u hu => by
+              dsimp only [f]; rw [nilliVec_eq_of_mem_layer hkr hu]
         _ = a k := by simp [a]
     · intro j _ k _ hjk
       exact bfsLayer_disjoint hjk
@@ -653,6 +664,7 @@ lemma nilli_ball_dirichlet_le {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} {d r : 
           have hfu : f u = 1 := by
             simpa [radWeight] using nilliVec_eq_of_mem_layer (r := r) (k := 0) (q := q) hkr hu
           have hfv : f v = 1 := by
+            dsimp only [f]
             rw [nilliVec_eq_of_mem_layer hjr hj]
             interval_cases j <;> simp [radWeight]
           linarith
@@ -660,6 +672,22 @@ lemma nilli_ball_dirichlet_le {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} {d r : 
           simp [edgeTerm, h0]
       · simp [hlt]
     · simp only [hk0, ↓reduceIte]
+      have hrad_anti : ∀ a b, a ≤ b → radWeight q b ≤ radWeight q a := by
+        intro a b hab
+        have hinv_le : q⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hq_ge1
+        cases a with
+        | zero =>
+          cases b with
+          | zero => simp [radWeight]
+          | succ m =>
+            simp only [radWeight]
+            exact pow_le_one₀ (inv_nonneg.mpr (le_of_lt hq_pos)) hinv_le
+        | succ ma =>
+          cases b with
+          | zero => omega
+          | succ mb =>
+            simp only [radWeight]
+            exact pow_le_pow_of_le_one (inv_nonneg.mpr (le_of_lt hq_pos)) hinv_le (by omega)
       by_cases hkl : k < r
       · simp only [hkl, ↓reduceIte]
         have hsum_le : ∑ u ∈ bfsLayer A c k, ∑ v : Fin n, (if f v < f u then edgeTerm u v else 0) ≤
@@ -683,23 +711,6 @@ lemma nilli_ball_dirichlet_le {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} {d r : 
                   rcases (mem_bfsLayer_iff.mp hj).2 with h0 | hnot
                   · omega
                   · exact hnot (distLe_mono (by omega) hv1)
-                have hrad_anti : ∀ a b, a ≤ b → radWeight q b ≤ radWeight q a := by
-                  intro a b hab
-                  have hinv_le : q⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hq_ge1
-                  cases a with
-                  | zero =>
-                    cases b with
-                    | zero => simp [radWeight]
-                    | succ m =>
-                      simp [radWeight]
-                      exact pow_le_one₀ (inv_nonneg.mpr (le_of_lt hq_pos)) hinv_le
-                  | succ ma =>
-                    cases b with
-                    | zero => omega
-                    | succ mb =>
-                      simp [radWeight]
-                      exact pow_le_pow_of_le_one (inv_nonneg.mpr (le_of_lt hq_pos)) hinv_le
-                        (by omega)
                 have hj_eq : j = k + 1 := by
                   by_contra hne
                   have : radWeight q k ≤ radWeight q j := hrad_anti j k (by omega)
@@ -744,10 +755,9 @@ lemma nilli_ball_dirichlet_le {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} {d r : 
           _ = (q - 1) ^ 2 * a k := by
               simp only [Finset.sum_const, nsmul_eq_mul, a]
               field_simp [hq_ne]
-              ring
       · -- `k = r`
         have hkeq : k = r := by omega
-        subst hkeq
+        subst k
         simp only [lt_self_iff_false, ↓reduceIte]
         have hsum_le : ∑ u ∈ bfsLayer A c r, ∑ v : Fin n, (if f v < f u then edgeTerm u v else 0) ≤
             ∑ u ∈ bfsLayer A c r,
@@ -763,22 +773,7 @@ lemma nilli_ball_dirichlet_le {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} {d r : 
                 intro hvb
                 obtain ⟨j, hjr, hj⟩ := exists_unique_bfsLayer_of_mem_ball hvb
                 have hfv : f v = radWeight q j := nilliVec_eq_of_mem_layer hjr hj
-                have hrad_anti : radWeight q r ≤ radWeight q j := by
-                  have hinv_le : q⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hq_ge1
-                  cases j with
-                  | zero =>
-                    cases r with
-                    | zero => omega
-                    | succ mr =>
-                      simp [radWeight]
-                      exact pow_le_one₀ (inv_nonneg.mpr (le_of_lt hq_pos)) hinv_le
-                  | succ mj =>
-                    cases r with
-                    | zero => omega
-                    | succ mr =>
-                      simp [radWeight]
-                      exact pow_le_pow_of_le_one (inv_nonneg.mpr (le_of_lt hq_pos)) hinv_le
-                        (by omega)
+                have : radWeight q r ≤ radWeight q j := hrad_anti j r (by omega)
                 linarith
               have hfv : f v = 0 := nilliVec_eq_zero_of_not_mem_ball hnot_ball
               have hmemc : v ∈ (bfsBall A c r)ᶜ := Finset.mem_compl.mpr hnot_ball
@@ -822,9 +817,12 @@ lemma nilli_ball_dirichlet_le {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} {d r : 
         refine Finset.sum_le_sum fun k hk => ?_
         have hkr : k < r + 1 := Finset.mem_range.mp hk
         have ha_nn : 0 ≤ a k := by dsimp [a]; positivity
-        split_ifs <;> try (nlinarith)
-        · omega
-        · omega
+        by_cases hk0 : k = 0
+        · subst hk0; simp [show (0 : ℕ) ≠ r by omega]; positivity
+        · by_cases hkl : k < r
+          · simp [hk0, hkl, ne_of_lt hkl]
+          · have hkeq : k = r := by omega
+            subst k; simp [hk0]; nlinarith
     _ = (q - 1) ^ 2 * normSq f + (2 * q - 1) * a r := by
         rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← hnorm, Finset.sum_ite_eq']
         simp
@@ -962,6 +960,7 @@ theorem expander_mixing_and_alon_boppana :
         rw [← hpol]; exact abs_sub _ _
       rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4)] at this
       linarith
+    rw [hRHS] at h4
     linarith
   -- 2. One-sided EML (uses only `λ₂`)
   · intro n hn A d lam2 hreg hspec S
@@ -1020,7 +1019,7 @@ theorem expander_mixing_and_alon_boppana :
           linarith
         exact (le_div_iff₀' hdl_pos).mpr hstep2
   -- 4. Finite-diameter Alon–Boppana (Nilli 1991)
-  · intro A d r hG hd hr u₀ v₀ hdist
+  · intro n A d r hG hd hr u₀ v₀ hdist
     set q := Real.sqrt ((d : ℝ) - 1)
     have hq_nn : 0 ≤ q := Real.sqrt_nonneg _
     let f₁ := nilliVec A u₀ r q
@@ -1349,7 +1348,7 @@ lemma spectralPinverse_props {n : ℕ} {L : Matrix (Fin n) (Fin n) ℝ} (hL : L.
     · subst hij; by_cases h0 : lam i = 0 <;> simp [h0]
     · simp [hij]
   have hsum : L * Lp + P0 = 1 := by
-    rw [hLLp, hP0_def, ← Matrix.add_mul, ← Matrix.mul_add, ← Matrix.diagonal_add]
+    rw [hLLp, hP0_def, ← Matrix.add_mul, ← Matrix.mul_add, Matrix.diagonal_add]
     have h1 : (fun i => (if lam i = 0 then (0 : ℝ) else 1) +
         (if lam i = 0 then 1 else 0)) = fun _ => 1 := by
       ext i; by_cases h0 : lam i = 0 <;> simp [h0]
@@ -1387,7 +1386,7 @@ lemma spectralPinverse_unique {n : ℕ} {L M : Matrix (Fin n) (Fin n) ℝ} (hL :
     calc L * M = (L * Lp * L) * M := by rw [hLp1]
       _ = L * Lp * (L * M) := by simp only [Matrix.mul_assoc]
       _ = (L * Lp)ᵀ * (L * M)ᵀ := by rw [ht2, ht]
-      _ = (L * M * (L * Lp))ᵀ := by rw [Matrix.transpose_mul]
+      _ = ((L * M) * (L * Lp))ᵀ := by rw [Matrix.transpose_mul (L * M) (L * Lp)]
       _ = (L * M * L * Lp)ᵀ := by simp only [Matrix.mul_assoc]
       _ = (L * Lp)ᵀ := by rw [h1]
       _ = L * Lp := ht2
@@ -1417,16 +1416,24 @@ lemma spectralPinverse_psd {n : ℕ} {W : Matrix (Fin n) (Fin n) ℝ} (hW : IsWe
     let ei := stdBasis i
     have hp := graphLap_psd hW (U *ᵥ ei)
     have hval : dotProduct (U *ᵥ ei) (graphLap W *ᵥ (U *ᵥ ei)) = lam i := by
-      rw [hspec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc, hU1, Matrix.mul_one,
-        ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose,
-        Matrix.mulVec_mulVec, hU1, Matrix.one_mulVec]
+      have hmul : graphLap W *ᵥ (U *ᵥ ei) = U *ᵥ (Matrix.diagonal lam *ᵥ ei) := by
+        calc graphLap W *ᵥ (U *ᵥ ei)
+            = (U * Matrix.diagonal lam * Uᵀ) *ᵥ (U *ᵥ ei) := by rw [hspec]
+          _ = (U * Matrix.diagonal lam * (Uᵀ * U)) *ᵥ ei := by
+              rw [Matrix.mulVec_mulVec]; simp only [Matrix.mul_assoc]
+          _ = (U * Matrix.diagonal lam) *ᵥ ei := by rw [hU1, Matrix.mul_one]
+          _ = U *ᵥ (Matrix.diagonal lam *ᵥ ei) := (Matrix.mulVec_mulVec ei U _).symm
+      rw [hmul, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, Matrix.mulVec_mulVec, hU1,
+        Matrix.one_mulVec]
       simp [ei, stdBasis, dotProduct, Matrix.mulVec_diagonal]
     linarith
   have hquad : dotProduct x (spectralPinverse hL *ᵥ x) =
       ∑ i : Fin n, (if lam i = 0 then 0 else (lam i)⁻¹) * ((Uᵀ *ᵥ x) i) ^ 2 := by
     unfold spectralPinverse
-    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
-      Matrix.vecMul_eq_mulVec_transpose]
+    have hmul : (U * Matrix.diagonal (fun i => if lam i = 0 then 0 else (lam i)⁻¹) * Uᵀ) *ᵥ x =
+        U *ᵥ (Matrix.diagonal (fun i => if lam i = 0 then 0 else (lam i)⁻¹) *ᵥ (Uᵀ *ᵥ x)) := by
+      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+    rw [hmul, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
     simp [dotProduct, Matrix.mulVec_diagonal, sq, mul_assoc, mul_left_comm, mul_comm]
   rw [hquad]
   refine Finset.sum_nonneg fun i _ => ?_
@@ -1450,11 +1457,8 @@ lemma trace_spectralKerProj_eq_numComps {n : ℕ} {W : Matrix (Fin n) (Fin n) �
       (Q *ᵥ x) u = ((compSet W u).card : ℝ)⁻¹ * ∑ w ∈ compSet W u, x w := by
     intro x u
     simp only [Q, Matrix.mulVec, dotProduct, Matrix.of_apply, ite_mul, zero_mul, Finset.mul_sum]
-    have hsplit : ∑ w : Fin n, (if sameComp W u w then ((compSet W u).card : ℝ)⁻¹ * x w else 0) =
-        ∑ w ∈ compSet W u, ((compSet W u).card : ℝ)⁻¹ * x w := by
-      rw [← Finset.sum_filter]
-      congr 1; ext w; simp [mem_compSet_iff]
-    exact hsplit
+    rw [← Finset.sum_filter]
+    congr 1; ext w; simp [mem_compSet_iff]
   have hQP0 : Q * P0 = P0 := by
     ext u v
     have hv : (Q *ᵥ (fun a => P0 a v)) u = P0 u v := by
@@ -1475,8 +1479,9 @@ lemma trace_spectralKerProj_eq_numComps {n : ℕ} {W : Matrix (Fin n) (Fin n) �
     ext u v
     have hv : (Q *ᵥ (L *ᵥ (fun a => Lp a v))) u = 0 := by
       rw [hQ_mulVec, sum_compSet_graphLap_mulVec hW, mul_zero]
-    rw [Matrix.mul_assoc]
-    simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct, Matrix.mulVec_mulVec] using hv
+    have hmul : (Q * (L * Lp)) u v = (Q *ᵥ (L *ᵥ (fun a => Lp a v))) u := by
+      rw [Matrix.mulVec_mulVec]; simp [Matrix.mul_apply, Matrix.mulVec, dotProduct]
+    rw [hmul, hv, Matrix.zero_apply]
   have hQ_eq : Q = P0 := by
     calc Q = Q * 1 := (Matrix.mul_one Q).symm
       _ = Q * (L * Lp + P0) := by rw [hsum]
@@ -1522,7 +1527,7 @@ lemma graphLap_pinv_voltage {n : ℕ} {W : Matrix (Fin n) (Fin n) ℝ} (hW : IsW
     have hL_d : ∀ u, (spectralKerProj hL *ᵥ d) u =
         spectralKerProj hL u s - spectralKerProj hL u t := by
       intro u; simp [d, stdBasis, Matrix.mulVec, dotProduct, mul_sub]
-    ext u; rw [hL_d]
+    ext u; rw [hL_d, Pi.zero_apply]
     have hker : graphLap W *ᵥ (fun a => spectralKerProj hL a u) = 0 := by
       ext a; have := congrFun (congrFun hLP0 a) u
       simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct] using this
@@ -1645,8 +1650,10 @@ theorem effective_resistance_and_foster_theorem {n : ℕ}
         (Lp *ᵥ (fun x => stdBasis u x - stdBasis v x)) u -
         (Lp *ᵥ (fun x => stdBasis u x - stdBasis v x)) v := by
     intro u v _
-    unfold effRes
-    simp [dotProduct, stdBasis, sub_mul, Finset.sum_sub_distrib]
+    change dotProduct (fun x => stdBasis u x - stdBasis v x)
+      (Lp *ᵥ (fun x => stdBasis u x - stdBasis v x)) = _
+    simp only [dotProduct, stdBasis, sub_mul, Finset.sum_sub_distrib, ite_mul, one_mul,
+      zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
   have hThomson : ∀ s t, sameComp W s t → ∀ f : Matrix (Fin n) (Fin n) ℝ,
       (∀ u v, f u v = -f v u) →
       (∀ u v, W u v = 0 → f u v = 0) →
@@ -1712,7 +1719,9 @@ theorem effective_resistance_and_foster_theorem {n : ℕ}
           exact Finset.sum_congr rfl fun u _ => by rw [hskew_g u v]; ring
         rw [h1, sub_eq_add_neg, h2]
       rw [hsplit]
-      simp [hrow_g]
+      have hz1 : ∀ u, φ u * ∑ v : Fin n, (f u v - fStar u v) = 0 := fun u => by
+        rw [hrow_g u, mul_zero]
+      simp [hz1]
     have hpyth : (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n,
           (if W u v = 0 then 0 else (f u v) ^ 2 / W u v) =
         (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n,
@@ -1751,9 +1760,8 @@ theorem effective_resistance_and_foster_theorem {n : ℕ}
   · intro u v
     unfold effRes
     have hneg : (fun x => stdBasis v x - stdBasis u x) =
-        fun x => -(stdBasis u x - stdBasis v x) := by ext x; ring
-    rw [hneg]
-    simp [Matrix.mulVec_neg, dotProduct_neg, neg_dotProduct]
+        -(fun x => stdBasis u x - stdBasis v x) := by ext x; simp
+    rw [hneg, Matrix.mulVec_neg, dotProduct_neg, neg_dotProduct, neg_neg]
   -- 2. Nonnegativity
   · intro u v
     exact spectralPinverse_psd hW _
@@ -1796,8 +1804,8 @@ theorem effective_resistance_and_foster_theorem {n : ℕ}
     set φ₂ := Lp *ᵥ (fun x => stdBasis v x - stdBasis w x)
     have hsplit : Lp *ᵥ (fun x => stdBasis u x - stdBasis w x) = fun x => φ₁ x + φ₂ x := by
       have hd : (fun x => stdBasis u x - stdBasis w x) =
-          (fun x => (stdBasis u x - stdBasis v x) + (stdBasis v x - stdBasis w x)) := by
-        ext x; ring
+          (fun x => stdBasis u x - stdBasis v x) + (fun x => stdBasis v x - stdBasis w x) := by
+        ext x; simp
       rw [hd, Matrix.mulVec_add]; rfl
     have hm1 := harmonic_max_principle hW huv (graphLap_pinv_voltage hW huv) w huw
     have hm2 := harmonic_max_principle hW hvw (graphLap_pinv_voltage hW hvw) u
@@ -1835,13 +1843,9 @@ theorem effective_resistance_and_foster_theorem {n : ℕ}
           mul_le_mul_of_nonneg_right (hle u v) (mul_nonneg (hW.2.2 u v) (sq_nonneg _))
         linarith
     -- Invoke Thomson principle for `W₂` directly!
-    let fStar₂ : Matrix (Fin n) (Fin n) ℝ :=
-      Matrix.of fun u v => W₂ u v * ((spectralPinverse (graphLap_isHermitian hW₂) *ᵥ
-        (fun x => stdBasis s x - stdBasis t x)) u -
-        (spectralPinverse (graphLap_isHermitian hW₂) *ᵥ
-        (fun x => stdBasis s x - stdBasis t x)) v)
     set φ₂ := spectralPinverse (graphLap_isHermitian hW₂) *ᵥ
       (fun x => stdBasis s x - stdBasis t x)
+    let fStar₂ : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun u v => W₂ u v * (φ₂ u - φ₂ v)
     have hcross₂ : ∑ u : Fin n, ∑ v : Fin n,
         (if W₂ u v = 0 then 0 else (fStar u v - fStar₂ u v) * (φ₂ u - φ₂ v)) = 0 := by
       have hpt : ∀ u v, (if W₂ u v = 0 then 0 else (fStar u v - fStar₂ u v) * (φ₂ u - φ₂ v)) =
@@ -1872,7 +1876,10 @@ theorem effective_resistance_and_foster_theorem {n : ℕ}
           rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
           exact Finset.sum_congr rfl fun u _ => by rw [hskew_g u v]; ring
         rw [h1, sub_eq_add_neg, h2]
-      rw [hsp]; simp [hrow_g]
+      rw [hsp]
+      have hz1 : ∀ u, φ₂ u * ∑ v : Fin n, (fStar u v - fStar₂ u v) = 0 := fun u => by
+        rw [hrow_g u, mul_zero]
+      simp [hz1]
     have hpyth₂ : (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n,
           (if W₂ u v = 0 then 0 else (fStar u v) ^ 2 / W₂ u v) =
         effRes hW₂ s t + (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n,
@@ -1919,9 +1926,13 @@ theorem effective_resistance_and_foster_theorem {n : ℕ}
         intro u v
         have hvu : Lp v u = Lp u v := by
           simpa [Matrix.transpose_apply] using congrFun (congrFun hLpsym u) v
-        unfold effRes
-        simp [dotProduct, Matrix.mulVec, stdBasis, sub_mul, mul_sub, Finset.sum_sub_distrib, hvu]
-        ring
+        change dotProduct (fun x => stdBasis u x - stdBasis v x)
+          (Lp *ᵥ (fun x => stdBasis u x - stdBasis v x)) = _
+        have hmv : ∀ a, (Lp *ᵥ (fun x => stdBasis u x - stdBasis v x)) a = Lp a u - Lp a v := by
+          intro a; simp [Matrix.mulVec, dotProduct, stdBasis, mul_sub]
+        simp only [dotProduct, hmv, stdBasis, sub_mul, Finset.sum_sub_distrib, ite_mul, one_mul,
+          zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+        linarith [hvu]
       simp_rw [hre, mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
       have hs1 : ∑ u : Fin n, ∑ v : Fin n, W u v * Lp v v =
           ∑ u : Fin n, ∑ v : Fin n, W u v * Lp u u := by
@@ -2002,7 +2013,7 @@ theorem spectral_graph_a47_witness :
       quadBilin cycle4Adj ![1, -1, 1, -1] ![1, -1, 1, -1] = -2 * normSq ![1, -1, 1, -1]) ∧
     (have hK33 : IsWeightedGraph k33Adj := by
         refine ⟨?_, ?_, ?_⟩
-        · intro u v; simp [k33Adj, eq_comm]
+        · intro u v; simp [k33Adj, iff_comm]
         · intro u; simp [k33Adj]
         · intro u v; simp [k33Adj]; split_ifs <;> norm_num
       let S : Finset (Fin 6) := {0, 1, 2}
@@ -2030,7 +2041,10 @@ theorem spectral_graph_a47_witness :
     have hreg : IsRegularAdj (completeAdj n) ((n : ℝ) - 1) := by
       refine ⟨hW.1, fun u => ?_⟩
       simp only [completeAdj, Matrix.of_apply]
-      rw [← Finset.sum_filter]
+      have hflip : ∑ v : Fin n, (if u = v then (0 : ℝ) else 1) =
+          ∑ v : Fin n, (if u ≠ v then (1 : ℝ) else 0) :=
+        Finset.sum_congr rfl fun v _ => by by_cases h : u = v <;> simp [h]
+      rw [hflip, ← Finset.sum_filter]
       have hcard : (Finset.univ.filter (fun v : Fin n => u ≠ v)).card = n - 1 := by
         have : Finset.univ.filter (fun v : Fin n => u ≠ v) = Finset.univ.erase u := by
           ext v; simp [ne_comm]
@@ -2078,10 +2092,10 @@ theorem spectral_graph_a47_witness :
         by_cases h1 : k = u <;> by_cases h2 : k = v
         · subst h1; subst h2; simp; ring
         · subst h1; simp [h2]; ring
-        · subst h2; simp [h1, Ne.symm h1]; ring
+        · subst h2; simp [h1, Ne.symm h1]
         · simp [h1, h2, Ne.symm h1]; ring
       simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
-        Fintype.card_fin, nsmul_eq_mul, mul_one, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+        Fintype.card_fin, nsmul_eq_mul, mul_one, Finset.sum_ite_eq']
       by_cases huv : u = v
       · subst huv; simp; ring
       · simp [huv]; ring
@@ -2193,7 +2207,7 @@ theorem spectral_graph_a47_witness :
   -- 3. Bipartite K_{3,3}
   · have hK33 : IsWeightedGraph k33Adj := by
       refine ⟨?_, ?_, ?_⟩
-      · intro u v; simp [k33Adj, eq_comm]
+      · intro u v; simp [k33Adj, iff_comm]
       · intro u; simp [k33Adj]
       · intro u v; simp [k33Adj]; split_ifs <;> norm_num
     let S : Finset (Fin 6) := {0, 1, 2}
