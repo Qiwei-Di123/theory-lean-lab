@@ -249,3 +249,4 @@ import TheoryLab.NNSubRiemannian.A55SheafCayleyQRTensorAndFrames
 import TheoryLab.NNSubRiemannian.D55BirkhoffTuringSymbolicAndSBC
 import TheoryLab.NNSubRiemannian.O55SMWBFGSSinkhornCubicEllipsoid
 import TheoryLab.NNSubRiemannian.M55ShearerRenyiKWAndKirchhoff
+import TheoryLab.NNSubRiemannian.A56HyperbolicQuaternionStiefelChebyshev
