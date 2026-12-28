@@ -2365,7 +2365,7 @@ theorem kaczmarz_cg_huber_blackwell_o54_witness :
     constructor
     · intro T
       set A : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 1 else 0
-      have h := (randomized_kaczmarz_and_alt_proj.1 A ![1, 1] ![1, 1] 0 1 (by norm_num)
+      have h := (randomized_kaczmarz_and_alt_proj.{0}.1 A ![1, 1] ![1, 1] 0 1 (by norm_num)
         (fun i => by fin_cases i <;> simp [A, dotProduct])
         (fun i => by fin_cases i <;> simp [A, dotProduct, Matrix.cons_val_zero, Matrix.cons_val_one])
         (by
@@ -2434,7 +2434,7 @@ theorem kaczmarz_cg_huber_blackwell_o54_witness :
         norm_smul, Real.norm_of_nonneg (by positivity), heN_norm, mul_one]
       congr 1
   · -- (3) Huber, Median & Geometric Median witnesses
-    have hhub := huber_median_and_geometric_median_breakdown.1 (δ := 1) one_pos
+    have hhub := huber_median_and_geometric_median_breakdown.{0}.1 (δ := 1) one_pos
     have hd1 : HasDerivAt (huber 1) 1 1 := by
       have := hhub.1 1; simpa [huberGrad] using this
     refine ⟨by norm_num [huber], by norm_num [huber], hd1, ?_, ?_, by norm_num⟩
