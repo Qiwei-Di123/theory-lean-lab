@@ -293,7 +293,7 @@ theorem vcg_myerson_and_bulow_klemperer :
     refine ⟨?_, ?_, ?_⟩
     · unfold vcgPay; rw [hother_upd b ωB, hother_upd t ωT]
       have h := hmax ωB; rw [htot_split t ωB, htot_split t ωT] at h; linarith
-    · unfold vcgPay; rw [hother_upd t ωT]
+    · unfold vcgPay; rw [hother_upd t ωT]; dsimp only [hP]
       have h := hmax ωP; rw [htot_split t ωP, htot_split t ωT] at h; linarith
     · unfold vcgPay; rw [hother_upd t ωT]; dsimp only [hP]; linarith [hPmax ωT]
   · intro t b M
@@ -326,7 +326,7 @@ theorem vcg_myerson_and_bulow_klemperer :
       have hpow : v ^ n = v * v ^ (n - 1) := by
         cases n with | zero => omega | succ m => simp [pow_succ, mul_comm]
       simp only [Nat.add_sub_cancel]
-      rw [hpow]; push_cast; field_simp; ring
+      rw [hpow]; push_cast; field_simp
     have hd2 : ∀ v : ℝ,
         HasDerivAt (fun t : ℝ => (2 / ((n : ℝ) + 2)) * t ^ (n + 2) - (1 / ((n : ℝ) + 1)) * t ^ (n + 1))
           ((2 * v - 1) * v ^ n) v := by
@@ -336,7 +336,7 @@ theorem vcg_myerson_and_bulow_klemperer :
       refine (hA.sub hB).congr_deriv ?_
       have hpow : v ^ (n + 1) = v * v ^ n := by rw [pow_succ, mul_comm]
       simp only [Nat.add_sub_cancel]
-      rw [show n + 2 - 1 = n + 1 by omega, hpow]; push_cast; field_simp; ring
+      rw [show n + 2 - 1 = n + 1 by omega, hpow]; push_cast; field_simp
     have hI1 : (n : ℝ) * (∫ v in (1 / 2 : ℝ)..1, (2 * v - 1) * v ^ (n - 1)) = myersonRevOpt n := by
       rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun v _ => hd1 v)
         (Continuous.intervalIntegrable (by continuity) _ _)]
@@ -706,7 +706,9 @@ theorem gale_shapley_stable_matching {n : ℕ} (mRank wRank : Fin n → Fin n �
           exact hτ m w ⟨by simpa [m] using hmlt, hlt⟩
   let s0 : GSState n := ⟨fun _ => 0, fun _ => none⟩
   have hinv0 : GSInv mRank wRank s0 := by
-    refine ⟨fun _ => Nat.zero_le n, fun _ _ h => by cases h, fun _ _ _ h _ => by cases h, ?_, ?_⟩
+    refine ⟨fun _ => Nat.zero_le n, ?_, ?_, ?_, ?_⟩
+    · intro _ _ h; simp [s0] at h
+    · intro _ _ _ h _; simp [s0] at h
     · intro _ _ h; simp [s0] at h
     · intro _ _ _ _ h; simp [s0] at h
   exact hrun (gsBudget s0) s0 hinv0 (le_refl _)
@@ -787,7 +789,9 @@ theorem dro_chi2_tv_and_wasserstein_duality {n : ℕ} (hn : 0 < n) :
       have hvar_eq : ∑ i : Fin n, (ℓ i - empMean ℓ) ^ 2 = (n : ℝ) * empVar ℓ := by
         unfold empVar; field_simp
       have hchi_eq : ∑ i : Fin n, (p i - 1 / (n : ℝ)) ^ 2 = chi2Unif p / (n : ℝ) := by
-        unfold chi2Unif; field_simp; congr 1; exact Finset.sum_congr rfl fun i _ => by ring
+        calc ∑ i : Fin n, (p i - 1 / (n : ℝ)) ^ 2
+            = ((n : ℝ) * ∑ i : Fin n, (p i - 1 / (n : ℝ)) ^ 2) / (n : ℝ) := by field_simp
+          _ = chi2Unif p / (n : ℝ) := by unfold chi2Unif; rfl
       rw [hvar_eq, hchi_eq] at hcs
       have hsimp : (chi2Unif p / (n : ℝ)) * ((n : ℝ) * empVar ℓ) = chi2Unif p * empVar ℓ := by
         field_simp
@@ -950,8 +954,8 @@ def IsHereditary {n : ℕ} (I : Finset (Fin n) → Prop) : Prop :=
 def HasExchange {n : ℕ} (I : Finset (Fin n) → Prop) : Prop :=
   ∀ A B : Finset (Fin n), I A → I B → A.card < B.card → ∃ e ∈ B \ A, I (insert e A)
 
-/-- Greedy set built in the order `ord 0, ord 1, ..., ord (k - 1)`. -/
 open Classical in
+/-- Greedy set built in the order `ord 0, ord 1, ..., ord (k - 1)`. -/
 noncomputable def greedyPrefix {n : ℕ} (I : Finset (Fin n) → Prop) (ord : Equiv.Perm (Fin n)) :
     ℕ → Finset (Fin n)
   | 0 => ∅
@@ -1146,7 +1150,8 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
               ∑ i : Fin n, (if j.val ≤ i.val then wExt i.val - wExt (i.val + 1) else 0) =
                 ∑ k ∈ Finset.range n, (if j.val ≤ k then wExt k - wExt (k + 1) else 0) :=
             Fin.sum_univ_eq_sum_range (fun k => if j.val ≤ k then wExt k - wExt (k + 1) else 0) n
-          rw [hfin_eq, show n = (n - 1) + 1 by omega, htel (n - 1) (by omega)]
+          rw [hfin_eq, show Finset.range n = Finset.range ((n - 1) + 1) by congr 1; omega,
+            htel (n - 1) (by omega)]
           have hw_end : wExt ((n - 1) + 1) = 0 := by
             rw [show (n - 1) + 1 = n by omega]; simp [wExt]
           rw [hw_end, sub_zero]
@@ -1312,10 +1317,11 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
                 have : ord.symm x = ⟨k, hkn⟩ := Fin.ext hval
                 simpa [e] using congrArg ord this)
               split_ifs with heA
-              · simp only [Finset.mem_insert, Finset.mem_inter, prefixFinset, Finset.mem_filter,
+              · simp only [Finset.mem_insert, Finset.mem_inter, Finset.mem_filter,
                   Finset.mem_univ, true_and, hx, false_or]
                 exact ⟨fun ⟨h1, h2⟩ => ⟨h1, by omega⟩, fun ⟨h1, h2⟩ => ⟨h1, by omega⟩⟩
-              · exact ⟨fun ⟨h1, h2⟩ => ⟨h1, by omega⟩, fun ⟨h1, h2⟩ => ⟨h1, by omega⟩⟩
+              · simp only [Finset.mem_inter, Finset.mem_filter, Finset.mem_univ, true_and]
+                exact ⟨fun ⟨h1, h2⟩ => ⟨h1, by omega⟩, fun ⟨h1, h2⟩ => ⟨h1, by omega⟩⟩
           have hA_sub_of_notA : e ∉ A → A ⊆ prefixFinset ord k := fun heA a ha => by
             simp only [prefixFinset, Finset.mem_filter, Finset.mem_univ, true_and]
             by_contra hge; push_neg at hge
@@ -1324,7 +1330,7 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
               rw [← this] at ha; exact heA ha
             have hlt : (⟨k, hkn⟩ : Fin n) < ord.symm a := lt_of_le_of_ne hge hne
             have hrk := hrel_rk ⟨k, hkn⟩ (ord.symm a) hlt
-            simp only [Equiv.apply_symm_apply, e] at hrk
+            simp only [Equiv.apply_symm_apply] at hrk
             dsimp [rankKey] at hrk; rw [if_pos ha, if_neg heA] at hrk
             split_ifs at hrk <;> omega
           simp only [greedyPrefix, hkn, dite_true]
@@ -1335,7 +1341,7 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
               have hx_pre := greedyPrefix_subset_prefix ord k hx
               simp only [prefixFinset, Finset.mem_filter, Finset.mem_univ, true_and] at hx_pre
               have hrk := hrel_rk (ord.symm x) ⟨k, hkn⟩ hx_pre
-              simp only [Equiv.apply_symm_apply, e] at hrk
+              simp only [Equiv.apply_symm_apply] at hrk
               dsimp [rankKey] at hrk; rw [if_pos heA] at hrk
               by_contra hxA; rw [if_neg hxA] at hrk; split_ifs at hrk <;> omega
             have hsub : insert e (greedyPrefix I ord k) ⊆ A := Finset.insert_subset heA hGk_eq
@@ -1367,12 +1373,12 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
           have hnotB : e ∉ B := fun hb => hnotAB (Finset.mem_union_right A hb)
           dsimp [w]; rw [if_neg hnotA, if_neg hnotB]
         have hpre_all : prefixFinset ord n = Finset.univ := by
-          ext x; simp [prefixFinset, (ord.symm x).isLt]
+          ext x; simp [prefixFinset]
         rw [hdrop, show greedySet I ord ∩ (A ∪ B) = A by
           simpa [greedySet, hpre_all] using hG_inter n (le_refl n)]
         have hsumA : ∑ e ∈ A, w e = (A.card : ℝ) * (1 + ε) := by
           calc ∑ e ∈ A, w e = ∑ _ ∈ A, (1 + ε) := Finset.sum_congr rfl fun e he => if_pos he
-            _ = (A.card : ℝ) * (1 + ε) := by simp
+            _ = (A.card : ℝ) * (1 + ε) := by simp [mul_add]
         rw [hsumA]
         have hpos : (0 : ℝ) < (A.card : ℝ) + 1 := by positivity
         dsimp [ε]
@@ -1420,16 +1426,23 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
     · let I0 : Finset (Fin 3) → Prop := fun S => S = ∅ ∨ S = {0} ∨ S = {1} ∨ S = {2} ∨ S = {1, 2}
       have hG0 : greedyPrefix I0 (Equiv.refl (Fin 3)) 0 = ∅ := rfl
       have hG1 : greedyPrefix I0 (Equiv.refl (Fin 3)) 1 = {0} := by
-        simp [greedyPrefix, hG0, I0]
+        rw [greedyPrefix]
+        simp only [show (0 : ℕ) < 3 by decide, dite_true, Equiv.refl_apply, hG0]
+        rw [if_pos (Or.inr (Or.inl (by decide)))]
+        decide
       have hG2 : greedyPrefix I0 (Equiv.refl (Fin 3)) 2 = {0} := by
         have hnot1 : ¬ I0 (insert (1 : Fin 3) {0}) := by
           intro h; rcases h with h | h | h | h | h <;> exact absurd h (by decide)
-        simp [greedyPrefix, hG1, hnot1]
+        rw [greedyPrefix]
+        simp only [show (1 : ℕ) < 3 by decide, dite_true, Equiv.refl_apply, hG1]
+        exact if_neg hnot1
       have hG3 : greedySet I0 (Equiv.refl (Fin 3)) = {0} := by
         have hnot2 : ¬ I0 (insert (2 : Fin 3) {0}) := by
           intro h; rcases h with h | h | h | h | h <;> exact absurd h (by decide)
         show greedyPrefix I0 (Equiv.refl (Fin 3)) 3 = {0}
-        simp [greedyPrefix, hG2, hnot2]
+        rw [greedyPrefix]
+        simp only [show (2 : ℕ) < 3 by decide, dite_true, Equiv.refl_apply, hG2]
+        exact if_neg hnot2
       refine ⟨?_, ?_, hG3, ?_, ?_⟩
       · refine ⟨Or.inl rfl, fun A B hAB hB => ?_⟩
         rcases hB with rfl | rfl | rfl | rfl | rfl
