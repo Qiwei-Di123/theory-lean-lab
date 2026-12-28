@@ -1126,7 +1126,7 @@ private lemma secretary_finite_le_ten {n r : ℕ} (hn3 : 3 ≤ n) (hn10 : n ≤ 
     (hgt : 1 < ∑ k ∈ Finset.Icc (r - 1) n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ)) :
     1 / Real.exp 1 - 1 / (n : ℝ) ≤
       (((r - 1 : ℕ) : ℝ) / (n : ℝ)) * ∑ k ∈ Finset.Icc r n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) := by
-  have hinv_e : 1 / Real.exp 1 < 10 / 27 := by
+  have hinv_e : (Real.exp 1)⁻¹ < 10 / 27 := by
     have h := one_div_lt_one_div_of_lt (by norm_num : (0 : ℝ) < 27 / 10)
       (by linarith [Real.exp_one_gt_d9] : (27 : ℝ) / 10 < Real.exp 1)
     norm_num at h; exact h
