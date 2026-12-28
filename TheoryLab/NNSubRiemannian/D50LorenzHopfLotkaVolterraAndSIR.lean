@@ -290,7 +290,7 @@ theorem lorenz_dissipation_absorbing_and_hopf
           rw [← Real.exp_log harg_pos]
           exact Real.exp_le_exp.mpr htL
         have h2 : lorenzLyapW σ ρ (x 0, y 0, z 0) + 1 ≤ ε * Real.exp (2 * c * t) := by
-          rwa [div_le_iff₀ hε] at h1
+          rw [div_le_iff₀ hε] at h1; linarith
         have h3 := mul_le_mul_of_nonneg_left h2 (Real.exp_pos (-2 * c * t)).le
         have hcan : Real.exp (-2 * c * t) * Real.exp (2 * c * t) = 1 := by
           rw [← Real.exp_add]; simp
@@ -371,17 +371,18 @@ theorem lorenz_dissipation_absorbing_and_hopf
       have hyx : y = x := by
         have := (mul_eq_zero.mp h1).resolve_left hσ.ne'
         linarith
-      subst hyx
+      subst y
       by_cases hx0 : x = 0
-      · subst hx0
+      · subst x
         have hz0 : z = 0 := by nlinarith
         simp [hz0]
       · have hz : z = ρ - 1 := by
           have : x * (ρ - 1 - z) = 0 := by linarith
           have := (mul_eq_zero.mp this).resolve_left hx0
           linarith
+        rw [hz] at h3
         nlinarith [sq_pos_of_ne_zero hx0]
-    · rintro rfl; simp [lorenzField]
+    · intro h; rw [h]; simp [lorenzField]
   · -- (4b) symmetric equilibria C± and characteristic polynomial for ρ > 1
     intro hρ1 r
     have hr_pos : 0 < r := Real.sqrt_pos.mpr (mul_pos hβ (by linarith))
@@ -394,11 +395,11 @@ theorem lorenz_dissipation_absorbing_and_hopf
     · intro lam
       rw [Matrix.det_fin_three]
       simp [lorenzJac, lorenzCharPoly]
-      linear_combination (2 * σ) * hr_sq
+      linear_combination (lam + 2 * σ) * hr_sq
     · intro lam
       rw [Matrix.det_fin_three]
       simp [lorenzJac, lorenzCharPoly]
-      linear_combination (2 * σ) * hr_sq
+      linear_combination (lam + 2 * σ) * hr_sq
   · -- (5a) exact Routh–Hurwitz Hopf iff
     intro ρ' hρ'
     constructor
@@ -520,7 +521,6 @@ theorem hopf_supercritical_and_subcritical_normal_forms :
       have hden : 0 < 1 + 2 * u 0 * t := by nlinarith
       have hut : u t ≠ 0 := (hupos t ht).ne'
       have hfrac : 1 / u t = (1 + 2 * u 0 * t) / u 0 := by
-        rw [add_div, mul_div_cancel_left₀ _ hu0.ne'] at *
         have : 1 / u t = 1 / u 0 + 2 * t := by linarith
         rw [this]; field_simp [hu0.ne']
       field_simp [hut, hu0.ne', hden.ne'] at hfrac ⊢
@@ -545,7 +545,8 @@ theorem hopf_supercritical_and_subcritical_normal_forms :
         have hcan : Real.exp (-2 * μ * t) * Real.exp (2 * μ * t) = 1 := by
           rw [← Real.exp_add]; simp
         have hmu_u : μ / u t = 1 + (μ / u 0 - 1) * Real.exp (-2 * μ * t) := by
-          have h1 := congrArg (fun v => Real.exp (-2 * μ * t) * v) heq
+          have h1 : Real.exp (-2 * μ * t) * (Real.exp (2 * μ * t) * (μ / u t - 1)) =
+              Real.exp (-2 * μ * t) * (μ / u 0 - 1) := congrArg (Real.exp (-2 * μ * t) * ·) heq
           rw [← mul_assoc, hcan, one_mul] at h1
           linarith
         have hden_pos : 0 < 1 + (μ / u 0 - 1) * Real.exp (-2 * μ * t) := by
@@ -574,10 +575,10 @@ theorem hopf_supercritical_and_subcritical_normal_forms :
     constructor
     · exact (hr.mul hθ.cos).congr_deriv (by
         simp only [x, y]
-        linear_combination -(r t) ^ 3 * Real.cos (ω * t + θ₀) * hsc)
+        linear_combination (r t) ^ 3 * Real.cos (ω * t + θ₀) * hsc)
     · exact (hr.mul hθ.sin).congr_deriv (by
         simp only [x, y]
-        linear_combination -(r t) ^ 3 * Real.sin (ω * t + θ₀) * hsc)
+        linear_combination (r t) ^ 3 * Real.sin (ω * t + θ₀) * hsc)
   · -- (3) Subcritical fold at μ = -1/4
     intro u hu
     constructor
@@ -597,10 +598,21 @@ theorem hopf_supercritical_and_subcritical_normal_forms :
     have hs_lt1 : Real.sqrt (1 + 4 * μ) < 1 := by nlinarith
     have hfac : ∀ u : ℝ, μ + u - u ^ 2 = (u - uMinus) * (uPlus - u) := fun u => by
       simp only [uMinus, uPlus]; linear_combination -(1 / 4 : ℝ) * hs_sq
-    refine ⟨by simp only [uMinus]; linarith, by simp only [uMinus, uPlus]; linarith, ?_, ?_, ?_⟩
-    · intro u hu hlt; rw [hfac]; nlinarith
-    · intro u h1 h2; rw [hfac]; nlinarith [show 0 < u by simp only [uMinus] at h1; linarith]
-    · intro u hgt; rw [hfac]; nlinarith [show 0 < u by simp only [uPlus] at hgt; linarith]
+    refine ⟨by change 0 < (1 - Real.sqrt (1 + 4 * μ)) / 2; linarith,
+      by change (1 - Real.sqrt (1 + 4 * μ)) / 2 < (1 + Real.sqrt (1 + 4 * μ)) / 2; linarith,
+      ?_, ?_, ?_⟩
+    · intro u hu hlt; rw [hfac]
+      have h1 : u - uMinus < 0 := by linarith
+      have h2 : 0 < uPlus - u := by change u < (1 + Real.sqrt (1 + 4 * μ)) / 2 at *; linarith
+      nlinarith
+    · intro u h1 h2; rw [hfac]
+      have hu : 0 < u := by change (1 - Real.sqrt (1 + 4 * μ)) / 2 < u at h1; linarith
+      nlinarith
+    · intro u hgt; rw [hfac]
+      have hu : 0 < u := by change (1 + Real.sqrt (1 + 4 * μ)) / 2 < u at hgt; linarith
+      have h1 : 0 < u - uMinus := by
+        change (1 - Real.sqrt (1 + 4 * μ)) / 2 < u; linarith [hgt]
+      nlinarith
   · -- (5) Subcritical μ ≥ 0
     intro μ hμ uPlus
     set uMinus := (1 - Real.sqrt (1 + 4 * μ)) / 2
@@ -609,10 +621,14 @@ theorem hopf_supercritical_and_subcritical_normal_forms :
     have hs_ge1 : 1 ≤ Real.sqrt (1 + 4 * μ) := by nlinarith [Real.sqrt_nonneg (1 + 4 * μ)]
     have hfac : ∀ u : ℝ, μ + u - u ^ 2 = (u - uMinus) * (uPlus - u) := fun u => by
       simp only [uMinus, uPlus]; linear_combination -(1 / 4 : ℝ) * hs_sq
-    refine ⟨by simp only [uPlus]; linarith, ?_, ?_⟩
-    · intro u hu hlt; rw [hfac]; nlinarith [show uMinus ≤ 0 by simp only [uMinus]; linarith]
-    · intro u hgt; rw [hfac]; nlinarith [show uMinus ≤ 0 by simp only [uMinus]; linarith,
-        show 0 < u by simp only [uPlus] at hgt; linarith]
+    refine ⟨by change 0 < (1 + Real.sqrt (1 + 4 * μ)) / 2; linarith, ?_, ?_⟩
+    · intro u hu hlt; rw [hfac]
+      have h1 : uMinus ≤ 0 := by change (1 - Real.sqrt (1 + 4 * μ)) / 2 ≤ 0; linarith
+      nlinarith
+    · intro u hgt; rw [hfac]
+      have h1 : uMinus ≤ 0 := by change (1 - Real.sqrt (1 + 4 * μ)) / 2 ≤ 0; linarith
+      have hu : 0 < u := by change (1 + Real.sqrt (1 + 4 * μ)) / 2 < u at hgt; linarith
+      nlinarith
 
 /-! ### Section 3: Lotka–Volterra Conservation/Time-Average & Kermack–McKendrick SIR/SIS `R₀ = 1` -/
 
@@ -804,7 +820,7 @@ theorem lotka_volterra_and_sir_sis_thresholds :
             Real.log_mul hR0_pos.ne' (hSpos 0 le_rfl).ne']
         have hS0 : S t + I t = S 0 + I 0 + (γ / β) * (Real.log (S t) - Real.log (S 0)) := by linarith
         have hR0γ : (γ / β) * R₀ = 1 := by simp only [R₀]; field_simp [hβ.ne', hγ.ne']
-        linear_combination -hS0 + S t * hR0γ
+        linear_combination -hS0 - S t * hR0γ
       have hgb_pos : 0 < γ / β := div_pos hγ hβ
       refine ⟨by nlinarith [sub_one_sub_log_nonneg hu], ?_⟩
       constructor
@@ -825,8 +841,10 @@ theorem lotka_volterra_and_sir_sis_thresholds :
       have heq := eq_of_hasDerivAt_zero_Ici hgd ht
       simp only [g, sub_self, mul_zero, Real.exp_zero, mul_one] at heq
       have hcan : Real.exp (R₀ * (R t - R 0)) * Real.exp (-R₀ * (R t - R 0)) = 1 := by
-        rw [← Real.exp_add]; simp
-      have h1 := congrArg (fun v => v * Real.exp (-R₀ * (R t - R 0))) heq
+        rw [← Real.exp_add, show R₀ * (R t - R 0) + -R₀ * (R t - R 0) = 0 by ring, Real.exp_zero]
+      have h1 : (S t * Real.exp (R₀ * (R t - R 0))) * Real.exp (-R₀ * (R t - R 0)) =
+          S 0 * Real.exp (-R₀ * (R t - R 0)) :=
+        congrArg (· * Real.exp (-R₀ * (R t - R 0))) heq
       rw [mul_assoc, hcan, mul_one] at h1
       exact h1
     exact ⟨hpop, hinv, hthr, hpeak, hfinal⟩
@@ -849,18 +867,24 @@ theorem lotka_volterra_and_sir_sis_thresholds :
         have heq := eq_of_hasDerivAt_zero_Ici hgd ht
         simp only [g, mul_zero, Real.exp_zero, one_mul] at heq
         have hcan : Real.exp (-(β - γ) * t) * Real.exp ((β - γ) * t) = 1 := by
-          rw [← Real.exp_add]; simp
+          rw [← Real.exp_add, show -(β - γ) * t + (β - γ) * t = 0 by ring, Real.exp_zero]
         have hrat : (R₀ - 1) / I t =
             R₀ + ((R₀ - 1) / I 0 - R₀) * Real.exp (-(β - γ) * t) := by
-          have h1 := congrArg (fun v => Real.exp (-(β - γ) * t) * v) heq
+          have h1 : Real.exp (-(β - γ) * t) * (Real.exp ((β - γ) * t) * ((R₀ - 1) / I t - R₀)) =
+              Real.exp (-(β - γ) * t) * ((R₀ - 1) / I 0 - R₀) :=
+            congrArg (Real.exp (-(β - γ) * t) * ·) heq
           rw [← mul_assoc, hcan, one_mul] at h1
           linarith
         have hden_ne : R₀ + ((R₀ - 1) / I 0 - R₀) * Real.exp (-(β - γ) * t) ≠ 0 := by
           rw [← hrat]
           exact div_ne_zero (sub_ne_zero.mpr hne) (hIpos t ht).ne'
         have hIt := (hIpos t ht).ne'
-        field_simp [hIt, hden_ne] at hrat ⊢
-        linarith
+        have hmul : R₀ - 1 = I t * (R₀ + ((R₀ - 1) / I 0 - R₀) * Real.exp (-(β - γ) * t)) := by
+          have := congrArg (I t * ·) hrat
+          field_simp [hIt] at this
+          linarith
+        rw [eq_div_iff hden_ne]
+        exact hmul.symm
     have hsub : R₀ < 1 → Tendsto I atTop (nhds 0) := fun hlt => by
       have hβγ : β - γ < 0 := by
         have := (div_lt_one hγ).mp hlt; linarith
@@ -878,21 +902,9 @@ theorem lotka_volterra_and_sir_sis_thresholds :
       rw [hcf hlt.ne t ht]
       have hpos_e : Real.exp (-(β - γ) * t) = Real.exp ((γ - β) * t) := by congr 1; ring
       rw [hpos_e]
-      have hne1 : R₀ + ((R₀ - 1) / I 0 - R₀) * Real.exp ((γ - β) * t) ≠ 0 := by
-        have : -(((1 - R₀) / I 0 + R₀) * Real.exp ((γ - β) * t) - R₀) =
-            R₀ + ((R₀ - 1) / I 0 - R₀) * Real.exp ((γ - β) * t) := by ring
-        rw [← this]
-        have hgt : 1 ≤ Real.exp ((γ - β) * t) := Real.one_le_exp (by nlinarith)
-        have hgt2 : R₀ < ((1 - R₀) / I 0 + R₀) * Real.exp ((γ - β) * t) := by
-          nlinarith [div_pos h1R0_pos (hIpos 0 le_rfl)]
-        linarith
-      have hne2 : ((1 - R₀) / I 0 + R₀) * Real.exp ((γ - β) * t) - R₀ ≠ 0 := by
-        have hgt : 1 ≤ Real.exp ((γ - β) * t) := Real.one_le_exp (by nlinarith)
-        have hgt2 : R₀ < ((1 - R₀) / I 0 + R₀) * Real.exp ((γ - β) * t) := by
-          nlinarith [div_pos h1R0_pos (hIpos 0 le_rfl)]
-        linarith
-      field_simp [hne1, hne2]
-      ring
+      have hden_eq : R₀ + ((R₀ - 1) / I 0 - R₀) * Real.exp ((γ - β) * t) =
+          -(((1 - R₀) / I 0 + R₀) * Real.exp ((γ - β) * t) - R₀) := by ring
+      rw [hden_eq, div_neg, ← neg_div, neg_sub]
     have hcrit : R₀ = 1 → (∀ t : ℝ, 0 ≤ t → I t = I 0 / (1 + β * I 0 * t)) ∧
         Tendsto I atTop (nhds 0) := fun heq1 => by
       have hβγ : β = γ := by rw [show R₀ = β / γ from rfl, div_eq_one_iff_eq hγ.ne'] at heq1; exact heq1
@@ -908,12 +920,17 @@ theorem lotka_volterra_and_sir_sis_thresholds :
         simp only [g, mul_zero, sub_zero] at heq
         have hI0 := (hIpos 0 le_rfl).ne'
         have hIt := (hIpos t ht).ne'
-        have hden : 0 < 1 + β * I 0 * t := by nlinarith [hIpos 0 le_rfl]
-        field_simp [hI0, hIt] at heq
-        field_simp [hden.ne']
+        have hprod_nn : 0 ≤ β * I 0 * t := mul_nonneg (mul_nonneg hβ.le (hIpos 0 le_rfl).le) ht
+        have hden : 0 < 1 + β * I 0 * t := by linarith
+        rw [eq_div_iff hden.ne']
+        have hfrac : 1 / I t = (1 + β * I 0 * t) / I 0 := by
+          have : 1 / I t = 1 / I 0 + β * t := by linarith
+          rw [this]; field_simp [hI0]
+        field_simp [hIt, hI0] at hfrac
         linarith
       have hden_top : Tendsto (fun t : ℝ => 1 + β * I 0 * t) atTop atTop :=
-        tendsto_const_nhds.atTop_add (Tendsto.const_mul_atTop (mul_pos hβ (hIpos 0 le_rfl)) tendsto_id)
+        tendsto_atTop_add_const_left atTop 1
+          (Tendsto.const_mul_atTop (mul_pos hβ (hIpos 0 le_rfl)) tendsto_id)
       have htend : Tendsto I atTop (nhds 0) :=
         (tendsto_const_nhds.div_atTop hden_top).congr'
           ((eventually_ge_atTop 0).mono fun t ht => (hsol t ht).symm)
@@ -944,7 +961,7 @@ theorem lotka_volterra_and_sir_sis_thresholds :
 3. Subcritical Hopf fold `μ = -1/4` (`u* = 1/2`) and rational hysteresis `μ = -3/16` (`1/4, 3/4`).
 4. Lotka–Volterra Fishing Principle shift `(1, 2) → (3/2, 3/2)` at `(2, 1, 1, 1), ε = 1/2`.
 5. SIR `R₀ = 2, S₀ = 1, I₀ = 0` peak `1 - (1 + log 2)/2 > 0` at `S = 1/2`, and SIS `R₀ = 2`
-   endemic `1/2` (`1/(2 + 2 e^{-t})`) vs. critical `R₀ = 1` (`1/(4 + 8t)`). -/
+   endemic `1/2` (`1/(2 + 2 e^{-t})`) vs. critical `R₀ = 1` (`1/(4 + 2t)`). -/
 theorem chaos_hopf_sir_d50_witness :
     -- (1) Classic Lorenz (10, 28, 8/3)
     (Matrix.trace (lorenzJac 10 28 (8 / 3) 0 0 0) = -(41 / 3 : ℝ) ∧
@@ -975,16 +992,17 @@ theorem chaos_hopf_sir_d50_witness :
       Real.tendsto_exp_atBot.comp (Tendsto.const_mul_atTop_of_neg (by norm_num) tendsto_id)
     have hden : Tendsto (fun t : ℝ => 1 - (3 / 4 : ℝ) * Real.exp (-2 * t)) atTop (nhds 1) := by
       simpa using tendsto_const_nhds.sub (ht.const_mul (3 / 4 : ℝ))
-    simpa using tendsto_const_nhds.div hden one_ne_zero
+    simpa [one_div] using hden.inv₀ one_ne_zero
   · have hsq : Real.sqrt (1 + 4 * (-(3 / 16 : ℝ))) = 1 / 2 := by
       rw [show (1 : ℝ) + 4 * -(3 / 16) = (1 / 2) ^ 2 by norm_num,
           Real.sqrt_sq (by norm_num)]
     exact ⟨by norm_num, by rw [hsq]; norm_num, by rw [hsq]; norm_num⟩
   · norm_num
-  · refine ⟨by norm_num, ?_, fun t => by ring, fun t => by ring⟩
-    have hlog2 : Real.log 2 < 1 := by
-      have := Real.log_lt_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num) (by norm_num)
+  · refine ⟨by field_simp; ring, ?_, fun t => by norm_num; ring, fun t => ?_⟩
+    · have hlog2 : Real.log 2 < 1 := by
+        have := Real.log_lt_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num) (by norm_num)
+        linarith
       linarith
-    linarith
+    · field_simp; ring
 
 end TheoryLab.NNSubRiemannian.D50
