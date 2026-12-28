@@ -146,10 +146,11 @@ lemma isPD_isUnit_det {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} (hM : IsPD M) :
       rw [← Matrix.mulVec_mulVec]
       change M.mulVecLin (N.mulVecLin (Pi.single j 1)) = Pi.single j 1
       have hN : N.mulVecLin (Pi.single j 1) = e.symm (Pi.single j 1) := by
-        simp [N, Matrix.toLin'_toMatrix']
+        change Matrix.toLin' (LinearMap.toMatrix' e.symm.toLinearMap) (Pi.single j 1) = _
+        rw [Matrix.toLin'_toMatrix']; rfl
       rw [hN]
       exact e.apply_symm_apply (Pi.single j 1)
-    simpa [Matrix.mulVec_single_one, Matrix.one_apply] using congrFun h1 i
+    simpa [Matrix.mulVec, dotProduct, Pi.single_apply, Matrix.one_apply] using congrFun h1 i
   exact isUnit_iff_exists_inv.mpr ⟨N.det, by rw [← Matrix.det_mul, hMN, Matrix.det_one]⟩
 
 lemma isSymm_inv {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.IsSymm) : M⁻¹.IsSymm := by
@@ -228,10 +229,16 @@ lemma loewnerLe_of_quad {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
 lemma continuous_matrix_det {n : ℕ} :
     Continuous (fun M : Matrix (Fin n) (Fin n) ℝ => M.det) := by
   unfold Matrix.det
-  refine continuous_finset_sum _ fun σ _ => ?_
-  refine continuous_const.smul ?_
-  refine continuous_finset_prod _ fun i _ => ?_
-  exact (continuous_apply i).comp (continuous_apply (σ i))
+  have : (fun M : Matrix (Fin n) (Fin n) ℝ =>
+      ∑ σ : Equiv.Perm (Fin n), Equiv.Perm.sign σ • ∏ i : Fin n, M (σ i) i) =
+      fun M => ∑ σ : Equiv.Perm (Fin n),
+        ((Equiv.Perm.sign σ : ℤ) : ℝ) * ∏ i : Fin n, M (σ i) i := by
+    ext M; refine Finset.sum_congr rfl fun σ _ => ?_
+    simp [Units.smul_def, zsmul_eq_mul]
+  rw [this]
+  exact continuous_finset_sum Finset.univ fun σ _ =>
+    continuous_const.mul (continuous_finset_prod Finset.univ fun i _ =>
+      (continuous_apply i).comp (continuous_apply (σ i)))
 
 /-- Entrywise continuity of matrix adjugate. -/
 lemma continuous_matrix_adjugate {n : ℕ} :
@@ -322,7 +329,8 @@ lemma lqr_stage_complete_square {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
   set S := lqrS B R P
   set K := lqrGain A B R P
   have hSK : S * K = Bᵀ * P * A := by
-    simp only [K, lqrGain, ← Matrix.mul_assoc, Matrix.mul_nonsing_inv _ huS, Matrix.one_mul]
+    change S * (S⁻¹ * (Bᵀ * P * A)) = Bᵀ * P * A
+    rw [← Matrix.mul_assoc, Matrix.mul_nonsing_inv _ huS, Matrix.one_mul]
   have hcross1 : dotProduct (A *ᵥ x) (P *ᵥ (B *ᵥ u)) = dotProduct u ((Bᵀ * P * A) *ᵥ x) := by
     rw [symm_quad_comm hP.1, mulVec_dotProduct_eq, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
   have hcross2 : dotProduct (B *ᵥ u) (P *ᵥ (A *ᵥ x)) = dotProduct u ((Bᵀ * P * A) *ᵥ x) := by
@@ -332,8 +340,10 @@ lemma lqr_stage_complete_square {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
   have hKx_term : dotProduct (K *ᵥ x) (S *ᵥ (K *ᵥ x)) =
       dotProduct x (((Aᵀ * P * B) * S⁻¹ * (Bᵀ * P * A)) *ᵥ x) := by
     have hKT : Kᵀ = (Aᵀ * P * B) * S⁻¹ := by
-      simp only [K, lqrGain, Matrix.transpose_mul, Matrix.transpose_transpose, hP.1.eq,
-        (isSymm_inv hS.1).eq, Matrix.mul_assoc]
+      change (S⁻¹ * (Bᵀ * P * A))ᵀ = (Aᵀ * P * B) * S⁻¹
+      rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_mul,
+        Matrix.transpose_transpose, hP.1.eq, (isSymm_inv hS.1).eq]
+      simp only [Matrix.mul_assoc]
     rw [Matrix.mulVec_mulVec, hSK, mulVec_dotProduct_eq, hKT, Matrix.mulVec_mulVec]
   have huKx : dotProduct u (S *ᵥ (K *ᵥ x)) = dotProduct u ((Bᵀ * P * A) *ᵥ x) := by
     rw [Matrix.mulVec_mulVec, hSK]
@@ -550,6 +560,7 @@ theorem lqr_bellman_riccati_and_dare {n m : ℕ}
                   (u (t + 1) + lqrGain A B R (riccatiSeq A B Q R P_f (T - (t + 1))) *ᵥ
                     lqrState A B x₀ u (t + 1))) :=
           Finset.sum_congr rfl fun t ht => by simp only [hidx t ht]
+        dsimp only
         rw [← hsum_eq]
         ring
     intro x₀ u
@@ -711,6 +722,8 @@ theorem lqr_bellman_riccati_and_dare {n m : ℕ}
             have hcs := lqr_stage_complete_square A B Q hR (hP_psd k) z (v 0)
             have hnn := (isPD_isPSD (lqrS_isPD B hR (hP_psd k))).2
               (v 0 + lqrGain A B R (P k) *ᵥ z)
+            have hPk1 : P (k + 1) = riccatiStep A B Q R (P k) := rfl
+            rw [hPk1]
             linarith [ihk (A *ᵥ z + B *ᵥ v 0) v']
         exact aux T x₀ u
       exact hfin.trans (hB T)
@@ -763,7 +776,7 @@ theorem lqr_bellman_riccati_and_dare {n m : ℕ}
             have h1 := Finset.sum_le_sum (s := Finset.range T) fun t ht =>
               le_add_of_nonneg_right (hRnn t ht)
             rw [htel_cl T] at h1
-            linarith [hPstar_psd.2 (Acl ^ T *ᵥ x₀)])
+            exact h1.trans (sub_le_self _ (hPstar_psd.2 (Acl ^ T *ᵥ x₀))))
       have htend_q0 : Tendsto (fun t => dotProduct (Acl ^ t *ᵥ x₀) (Q *ᵥ (Acl ^ t *ᵥ x₀)))
           atTop (nhds 0) := hsumm.tendsto_atTop_zero
       -- On finite-dim unit sphere, continuous strictly positive xᵀ Q x attains λ_min > 0
@@ -773,7 +786,7 @@ theorem lqr_bellman_riccati_and_dare {n m : ℕ}
         let S : Set (Fin n → ℝ) := Metric.sphere 0 1
         have hSc : IsCompact S := isCompact_sphere 0 1
         have hSne : S.Nonempty := ⟨Pi.single ⟨0, Nat.pos_of_ne_zero hn⟩ 1, by
-          simp [S, Metric.mem_sphere, dist_zero_right, Pi.norm_single]⟩
+          simp [S, Pi.norm_single]⟩
         have hcontQ : Continuous (fun v : Fin n → ℝ => dotProduct v (Q *ᵥ v)) := by
           simp only [dotProduct, Matrix.mulVec]
           exact continuous_finset_sum _ fun i _ =>
@@ -788,16 +801,19 @@ theorem lqr_bellman_riccati_and_dare {n m : ℕ}
           · simp [hv]
           · have hn_pos : 0 < ‖v‖ := norm_pos_iff.mpr hv
             have hu : (‖v‖⁻¹ • v) ∈ S := by
-              simp [S, Metric.mem_sphere, dist_zero_right, norm_smul, inv_mul_cancel₀ hn_pos.ne']
+              simp [S, norm_smul, inv_mul_cancel₀ hn_pos.ne']
             have hle := hvmin hu
             simp only [Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul] at hle
             have hmul := mul_le_mul_of_nonneg_left hle (sq_nonneg ‖v‖)
             have hsimp : ‖v‖ ^ 2 * (‖v‖⁻¹ * (‖v‖⁻¹ * dotProduct v (Q *ᵥ v))) =
                 dotProduct v (Q *ᵥ v) := by field_simp [hn_pos.ne']
+            dsimp only [lam]
+            rw [hsimp] at hmul
             linarith
         have hnorm_sq : Tendsto (fun t => ‖Acl ^ t *ᵥ x₀‖ ^ 2) atTop (nhds 0) :=
           squeeze_zero (fun t => sq_nonneg _)
-            (fun t => (le_div_iff₀ hlam_pos).mpr (by linarith [hcoerc (Acl ^ t *ᵥ x₀)]))
+            (fun t => (le_div_iff₀ hlam_pos).mpr (by
+              have hc := hcoerc (Acl ^ t *ᵥ x₀); linarith))
             (by simpa using htend_q0.div_const lam)
         have hnorm : Tendsto (fun t => ‖Acl ^ t *ᵥ x₀‖) atTop (nhds 0) := by
           have := hnorm_sq.sqrt
@@ -881,7 +897,8 @@ theorem kalman_lqr_duality_and_joseph :
     have hSK : IsPD SK := isPD_add_isPSD hRv (isPSD_conj_right hPcov C)
     have huSK : IsUnit SK.det := isPD_isUnit_det hSK
     have hLSK : L * SK = Pcov * Cᵀ := by
-      simp only [L, kalmanGain, Matrix.mul_assoc, Matrix.nonsing_inv_mul _ huSK, Matrix.mul_one]
+      change (Pcov * Cᵀ * SK⁻¹) * SK = Pcov * Cᵀ
+      rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ huSK, Matrix.mul_one]
     have hSKLT : SK * Lᵀ = C * Pcov := by
       have := congrArg Matrix.transpose hLSK
       simpa [Matrix.transpose_mul, hSK.1.eq, hPcov.1.eq] using this
@@ -927,30 +944,32 @@ theorem kalman_lqr_duality_and_joseph :
           refine isPSD_eq_zero_of_quad_eq_zero hSK ?_
           have := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ =>
             dotProduct (Pi.single i 1) (M *ᵥ Pi.single i 1)) h0
-          simpa [Matrix.mul_assoc, Matrix.mulVec_mulVec, dotProduct_mulVec_eq] using this
+          rw [dotProduct_zero, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+            dotProduct_mulVec_eq] at this
+          exact this
         have hent : ((G - L)ᵀ *ᵥ Pi.single i 1) j = 0 := congrFun hv0 j
         simp [Matrix.mulVec, dotProduct, Pi.single_apply, sub_eq_zero] at hent
         exact hent
       · rintro rfl; rfl
     have hclassic : josephCov Pcov C R_v L = Pcov - Pcov * Cᵀ * SK⁻¹ * C * Pcov := by
-      have hLSK_LT : L * SK * Lᵀ = Pcov * Cᵀ * SK⁻¹ * C * Pcov := by
-        rw [hLSK]; simp only [L, kalmanGain, Matrix.transpose_mul, Matrix.transpose_transpose,
+      have hLT : Lᵀ = SK⁻¹ * (C * Pcov) := by
+        change (Pcov * Cᵀ * SK⁻¹)ᵀ = SK⁻¹ * (C * Pcov)
+        rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
           (isSymm_inv hSK.1).eq, hPcov.1.eq, Matrix.mul_assoc]
-      have h1 : L * (C * Pcov) = Pcov * Cᵀ * SK⁻¹ * C * Pcov := by
-        simp only [L, kalmanGain, Matrix.mul_assoc]
-      have h2 : Pcov * Cᵀ * Lᵀ = Pcov * Cᵀ * SK⁻¹ * C * Pcov := by
-        simp only [L, kalmanGain, Matrix.transpose_mul, Matrix.transpose_transpose,
-          (isSymm_inv hSK.1).eq, hPcov.1.eq, Matrix.mul_assoc]
-      have hL : L * R_v * Lᵀ + L * C * Pcov * Cᵀ * Lᵀ = L * SK * Lᵀ := by
+      have hLSK_LT : L * (SK * Lᵀ) = Pcov * (Cᵀ * (SK⁻¹ * (C * Pcov))) := by
+        rw [← Matrix.mul_assoc, hLSK, hLT]; simp only [Matrix.mul_assoc]
+      have h1 : L * (C * Pcov) = Pcov * (Cᵀ * (SK⁻¹ * (C * Pcov))) := by
+        change (Pcov * Cᵀ * SK⁻¹) * (C * Pcov) = _; simp only [Matrix.mul_assoc]
+      have h2 : Pcov * (Cᵀ * Lᵀ) = Pcov * (Cᵀ * (SK⁻¹ * (C * Pcov))) := by
+        rw [hLT]
+      have hL : L * (R_v * Lᵀ) + L * (C * (Pcov * (Cᵀ * Lᵀ))) = L * (SK * Lᵀ) := by
         simp only [SK, kalmanS, Matrix.mul_add, Matrix.add_mul, Matrix.mul_assoc]
       simp only [josephCov, Matrix.transpose_sub, Matrix.transpose_mul, Matrix.transpose_one,
         Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one, Matrix.mul_assoc]
-      simp only [Matrix.mul_assoc] at hL h1 h2 hLSK_LT
       calc Pcov - L * (C * Pcov) - (Pcov * (Cᵀ * Lᵀ) - L * (C * (Pcov * (Cᵀ * Lᵀ)))) + L * (R_v * Lᵀ)
           = Pcov - L * (C * Pcov) - Pcov * (Cᵀ * Lᵀ) + (L * (R_v * Lᵀ) + L * (C * (Pcov * (Cᵀ * Lᵀ)))) := by abel
         _ = Pcov - L * (C * Pcov) - Pcov * (Cᵀ * Lᵀ) + L * (SK * Lᵀ) := by rw [hL]
-        _ = Pcov - Pcov * Cᵀ * SK⁻¹ * C * Pcov := by
-          rw [h1, h2, hLSK_LT]; simp only [Matrix.mul_assoc]; abel
+        _ = Pcov - Pcov * (Cᵀ * (SK⁻¹ * (C * Pcov))) := by rw [h1, h2, hLSK_LT]; abel
     have hwood : IsPD Pcov → IsPD (josephCov Pcov C R_v L) ∧
         (josephCov Pcov C R_v L)⁻¹ = Pcov⁻¹ + Cᵀ * R_v⁻¹ * C := fun hPcovpd => by
       have huPcov := isPD_isUnit_det hPcovpd
@@ -1006,25 +1025,26 @@ theorem kalman_lqr_duality_and_joseph :
       set L := kalmanGain Pcov C R_v
       set SK := kalmanS Pcov C R_v
       have hLSK : L * SK = Pcov * Cᵀ := by
-        simp only [L, kalmanGain, Matrix.mul_assoc, Matrix.nonsing_inv_mul _ huSK, Matrix.mul_one]
-      have hLSK_LT : L * SK * Lᵀ = Pcov * Cᵀ * SK⁻¹ * C * Pcov := by
-        rw [hLSK]; simp only [L, kalmanGain, Matrix.transpose_mul, Matrix.transpose_transpose,
+        change (Pcov * Cᵀ * SK⁻¹) * SK = Pcov * Cᵀ
+        rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ huSK, Matrix.mul_one]
+      have hLT : Lᵀ = SK⁻¹ * (C * Pcov) := by
+        change (Pcov * Cᵀ * SK⁻¹)ᵀ = SK⁻¹ * (C * Pcov)
+        rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
           (isSymm_inv hSK.1).eq, hPcov.1.eq, Matrix.mul_assoc]
-      have h1 : L * (C * Pcov) = Pcov * Cᵀ * SK⁻¹ * C * Pcov := by
-        simp only [L, kalmanGain, Matrix.mul_assoc]
-      have h2 : Pcov * Cᵀ * Lᵀ = Pcov * Cᵀ * SK⁻¹ * C * Pcov := by
-        simp only [L, kalmanGain, Matrix.transpose_mul, Matrix.transpose_transpose,
-          (isSymm_inv hSK.1).eq, hPcov.1.eq, Matrix.mul_assoc]
-      have hL : L * R_v * Lᵀ + L * C * Pcov * Cᵀ * Lᵀ = L * SK * Lᵀ := by
+      have hLSK_LT : L * (SK * Lᵀ) = Pcov * (Cᵀ * (SK⁻¹ * (C * Pcov))) := by
+        rw [← Matrix.mul_assoc, hLSK, hLT]; simp only [Matrix.mul_assoc]
+      have h1 : L * (C * Pcov) = Pcov * (Cᵀ * (SK⁻¹ * (C * Pcov))) := by
+        change (Pcov * Cᵀ * SK⁻¹) * (C * Pcov) = _; simp only [Matrix.mul_assoc]
+      have h2 : Pcov * (Cᵀ * Lᵀ) = Pcov * (Cᵀ * (SK⁻¹ * (C * Pcov))) := by
+        rw [hLT]
+      have hL : L * (R_v * Lᵀ) + L * (C * (Pcov * (Cᵀ * Lᵀ))) = L * (SK * Lᵀ) := by
         simp only [SK, kalmanS, Matrix.mul_add, Matrix.add_mul, Matrix.mul_assoc]
       simp only [josephCov, Matrix.transpose_sub, Matrix.transpose_mul, Matrix.transpose_one,
         Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one, Matrix.mul_assoc]
-      simp only [Matrix.mul_assoc] at hL h1 h2 hLSK_LT
       calc Pcov - L * (C * Pcov) - (Pcov * (Cᵀ * Lᵀ) - L * (C * (Pcov * (Cᵀ * Lᵀ)))) + L * (R_v * Lᵀ)
           = Pcov - L * (C * Pcov) - Pcov * (Cᵀ * Lᵀ) + (L * (R_v * Lᵀ) + L * (C * (Pcov * (Cᵀ * Lᵀ)))) := by abel
         _ = Pcov - L * (C * Pcov) - Pcov * (Cᵀ * Lᵀ) + L * (SK * Lᵀ) := by rw [hL]
-        _ = Pcov - Pcov * Cᵀ * SK⁻¹ * C * Pcov := by
-          rw [h1, h2, hLSK_LT]; simp only [Matrix.mul_assoc]; abel
+        _ = Pcov - Pcov * (Cᵀ * (SK⁻¹ * (C * Pcov))) := by rw [h1, h2, hLSK_LT]; abel
     constructor
     · simp only [kalmanStep, hclassic, riccatiStep, ← hSeq, Matrix.transpose_transpose,
         Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]
@@ -1046,7 +1066,7 @@ theorem kalman_lqr_duality_and_joseph :
       have hden : r + p ≠ 0 := by linarith
       have hq2 : p ^ 2 - q * p - q * r = 0 := by field_simp [hden] at hpeq; linarith
       have hfac : (p - pStar) * (p - (q - Real.sqrt (q ^ 2 + 4 * q * r)) / 2) = 0 := by
-        dsimp only [pStar]; linear_combination hq2 + (1 / 4 : ℝ) * hs_sq
+        dsimp only [pStar]; linear_combination hq2 - (1 / 4 : ℝ) * hs_sq
       have hs_gt : q < Real.sqrt (q ^ 2 + 4 * q * r) := by nlinarith
       have hneg : p - (q - Real.sqrt (q ^ 2 + 4 * q * r)) / 2 > 0 := by linarith
       linarith [(mul_eq_zero.mp hfac).resolve_right hneg.ne']
@@ -1055,7 +1075,7 @@ theorem kalman_lqr_duality_and_joseph :
       have hsqrt_scale : Real.sqrt (q ^ 2 + 4 * q * r) =
           r * Real.sqrt ((q / r) ^ 2 + 4 * (q / r)) := by
         rw [show q ^ 2 + 4 * q * r = r ^ 2 * ((q / r) ^ 2 + 4 * (q / r)) by
-          field_simp [hr.ne']; ring, Real.sqrt_mul (sq_nonneg r), Real.sqrt_sq hr.le]
+          field_simp [hr.ne'], Real.sqrt_mul (sq_nonneg r), Real.sqrt_sq hr.le]
       dsimp only [kStar, pStar]
       rw [hsqrt_scale]
       have hd1 : (q + r * Real.sqrt ((q / r) ^ 2 + 4 * (q / r))) / 2 + r ≠ 0 := by
@@ -1069,7 +1089,7 @@ theorem kalman_lqr_duality_and_joseph :
   · -- (4) High-SNR limit s = q/r → ∞ ⇒ k* → 1
     have hdiv : Tendsto (fun s : ℝ => 2 / (2 + s + Real.sqrt (s ^ 2 + 4 * s))) atTop (nhds 0) :=
       tendsto_const_nhds.div_atTop <|
-        Filter.tendsto_atTop_mono (fun s => by linarith [Real.sqrt_nonneg (s ^ 2 + 4 * s)])
+        Filter.tendsto_atTop_mono (fun s => by dsimp only [id]; linarith [Real.sqrt_nonneg (s ^ 2 + 4 * s)])
           (tendsto_atTop_add_const_left atTop 2 tendsto_id)
     have h1 : Tendsto (fun s : ℝ => 1 - 2 / (2 + s + Real.sqrt (s ^ 2 + 4 * s)))
         atTop (nhds 1) := by
@@ -1227,7 +1247,7 @@ theorem continuous_care_pontryagin_and_hinfty :
           (-sympJ n) = (lam • (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) + H)ᵀ := by
         rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
           hJmul, hJH, Matrix.neg_mul, Matrix.neg_mul, Matrix.mul_neg, neg_neg,
-          Matrix.mul_assoc, hJmul, Matrix.mul_one, sub_neg_eq_add]
+          Matrix.mul_assoc, sympJ_mul_self, Matrix.mul_neg, Matrix.mul_one, sub_neg_eq_add]
         simp [Matrix.transpose_add, Matrix.transpose_smul]
       have hJdet : (sympJ n).det = 1 := sympJ_det n
       have hcard_even : (-1 : ℝ) ^ Fintype.card (Fin n ⊕ Fin n) = 1 := by
@@ -1262,7 +1282,7 @@ theorem continuous_care_pontryagin_and_hinfty :
         simp [Acl, sub_eq_add_neg, Matrix.neg_mul]
       have h21 : -Q * 1 + -Aᵀ * P = P * Acl := by
         simpa [sub_eq_add_neg, Matrix.neg_mul] using hbl
-      ext i j; cases i <;> cases j <;> simp [h11, h21]
+      ext i j; cases i <;> cases j <;> simp [Matrix.mul_one, h11, h21]
     exact ⟨hsp, hsym_det, hinv⟩
   · -- (2) Continuous-time LQR integral completing the square
     intro n m A B Q P R _hQ hR hP hcare K T x u hT hxd hix hiu
@@ -1287,7 +1307,7 @@ theorem continuous_care_pontryagin_and_hinfty :
         rw [symm_quad_comm hP, mulVec_dotProduct_eq, Matrix.mulVec_mulVec]
       have hKx_term : dotProduct (K *ᵥ x t) (R *ᵥ (K *ᵥ x t)) =
           dotProduct (x t) ((P * (B * R⁻¹ * Bᵀ) * P) *ᵥ x t) := by
-        rw [Matrix.mulVec_mulVec, hRK, mulVec_dotProduct_eq, hKT_BP, Matrix.mulVec_mulVec]
+        rw [Matrix.mulVec_mulVec, hRK, mulVec_dotProduct_eq, Matrix.mulVec_mulVec, hKT_BP]
       have huKx : dotProduct (u t) (R *ᵥ (K *ᵥ x t)) = dotProduct (u t) ((Bᵀ * P) *ᵥ x t) := by
         rw [Matrix.mulVec_mulVec, hRK]
       have hKxu : dotProduct (K *ᵥ x t) (R *ᵥ u t) = dotProduct (u t) ((Bᵀ * P) *ᵥ x t) := by
@@ -1337,7 +1357,7 @@ theorem continuous_care_pontryagin_and_hinfty :
         rw [symm_quad_comm hP, mulVec_dotProduct_eq, Matrix.mulVec_mulVec]
       have hKx_term : dotProduct (K *ᵥ x t) (R *ᵥ (K *ᵥ x t)) =
           dotProduct (x t) ((P * (B * R⁻¹ * Bᵀ) * P) *ᵥ x t) := by
-        rw [Matrix.mulVec_mulVec, hRK, mulVec_dotProduct_eq, hKT_BP, Matrix.mulVec_mulVec]
+        rw [Matrix.mulVec_mulVec, hRK, mulVec_dotProduct_eq, Matrix.mulVec_mulVec, hKT_BP]
       have huKx : dotProduct (u t) (R *ᵥ (K *ᵥ x t)) = dotProduct (u t) ((Bᵀ * P) *ᵥ x t) := by
         rw [Matrix.mulVec_mulVec, hRK]
       have hKxu : dotProduct (K *ᵥ x t) (R *ᵥ u t) = dotProduct (u t) ((Bᵀ * P) *ᵥ x t) := by
@@ -1348,8 +1368,13 @@ theorem continuous_care_pontryagin_and_hinfty :
         simp only [Kw, Matrix.smul_mulVec, smul_dotProduct, dotProduct_smul, smul_eq_mul]
         have hDP : dotProduct ((Dᵀ * P) *ᵥ x t) ((Dᵀ * P) *ᵥ x t) =
             dotProduct (x t) ((P * (D * Dᵀ) * P) *ᵥ x t) := by
-          rw [← Matrix.one_mulVec ((Dᵀ * P) *ᵥ x t), quad_conj_eq (Dᵀ * P) 1 (x t)]
-          simp [Matrix.transpose_mul, Matrix.transpose_transpose, hP.eq, Matrix.mul_assoc]
+          calc dotProduct ((Dᵀ * P) *ᵥ x t) ((Dᵀ * P) *ᵥ x t)
+              = dotProduct ((Dᵀ * P) *ᵥ x t) ((1 : Matrix (Fin q) (Fin q) ℝ) *ᵥ ((Dᵀ * P) *ᵥ x t)) := by
+                  rw [Matrix.one_mulVec]
+            _ = dotProduct (x t) (((Dᵀ * P)ᵀ * 1 * (Dᵀ * P)) *ᵥ x t) :=
+                  quad_conj_eq (Dᵀ * P) 1 (x t)
+            _ = dotProduct (x t) ((P * (D * Dᵀ) * P) *ᵥ x t) := by
+                  simp [Matrix.transpose_mul, Matrix.transpose_transpose, hP.eq, Matrix.mul_assoc]
         rw [hDP]; field_simp [hγ2_ne]
       have hwKw : γ ^ 2 * dotProduct (w t) (Kw *ᵥ x t) = dotProduct (w t) ((Dᵀ * P) *ᵥ x t) := by
         simp only [Kw, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
@@ -1367,7 +1392,7 @@ theorem continuous_care_pontryagin_and_hinfty :
       intervalIntegral.integral_eq_sub_of_hasDerivAt
         (fun t ht => (hasDerivAt_quad_symm hP (hxd t ht)).congr_deriv (by
           have hp := hpt t ht
-          rw [hu t ht, neg_add_cancel, Matrix.mulVec_zero, dotProduct_zero] at hp
+          rw [hu t ht, neg_add_cancel, Matrix.mulVec_zero, zero_dotProduct] at hp
           linarith))
         (((hiw.const_mul (γ ^ 2)).sub (hiwd.const_mul (γ ^ 2))).sub hiq)
     rw [intervalIntegral.integral_sub ((hiw.const_mul (γ ^ 2)).sub (hiwd.const_mul (γ ^ 2))) hiq,
@@ -1444,7 +1469,8 @@ theorem lqr_kalman_hinfty_o51_witness :
      (1 / φ)⁻¹ = φ ∧
      φ⁻¹ + 1 = φ) ∧
     -- (3) Continuous sp(2) Hamiltonian matrix & H_∞ breakdown at γ = 1
-    (let H : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ := lqrHam 0 1 1 1
+    (let H : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ :=
+       lqrHam (0 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ) 1 1
      Hᵀ * sympJ 1 + sympJ 1 * H = 0 ∧
      H * (Matrix.fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 1 0 :
        Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ) =
