@@ -521,7 +521,7 @@ theorem group_equivariant_maschke_schur_and_dim.{u} {G : Type u} [Group G] [Fint
       ext i j; simp only [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
       exact Finset.sum_congr rfl fun k _ => by ring]
     congr 1
-    rw [Finset.sum_mul, Finset.mul_sum]
+    rw [Matrix.sum_mul, Matrix.mul_sum]
     have hrew : ∀ g : G, σ g * A * (ρ g)ᴴ * ρ g₀ = σ g₀ * (σ (g₀⁻¹ * g) * A * (ρ (g₀⁻¹ * g))ᴴ) := by
       intro g
       rw [hρ_inv g, hρ_inv (g₀⁻¹ * g), mul_inv_rev, inv_inv, map_mul, map_mul]
@@ -823,9 +823,10 @@ theorem group_equivariant_maschke_schur_and_dim.{u} {G : Type u} [Group G] [Fint
         simp_rw [h1]; simp
       simp_rw [hentry, ← Finset.mul_sum, Fintype.sum_prod_type]
       congr 1
-      simp only [Matrix.trace, Matrix.diag_apply, star_sum, Finset.sum_mul, Finset.mul_sum]
+      simp only [Matrix.diag_apply, star_sum, Finset.sum_mul, Finset.mul_sum]
+      rw [Finset.sum_comm]
       conv_rhs => rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun i _ => Finset.sum_comm
+      refine Finset.sum_congr rfl fun j _ => Finset.sum_comm
     refine ⟨htr_dim.symm.trans htr_comp, fun T => ⟨?_, ?_⟩⟩
     · rintro ⟨A, rfl⟩ g; exact hrey_int ρ σ hρu A g
     · intro hT; exact ⟨T, hrey_fix ρ σ hρu T hT⟩
@@ -989,13 +990,20 @@ theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
       · have hv := congrArg Fin.val h1; simp [h1, hv]
       · have hv : a.val ≠ b.val := fun h => h1 (Fin.ext h)
         by_cases h2 : (a.val < d ∧ b.val < d) ∨ (d ≤ a.val ∧ d ≤ b.val)
-        · rw [if_neg h1, if_pos h2]; simp [hv, h2]
-        · rw [if_neg h1, if_neg h2]; simp [hv, h2]
+        · rw [if_neg h1, if_pos h2]; simp only [true_iff, hv, ne_eq, not_false_eq_true, true_and]
+          rcases h2 with h2l | h2r
+          · exact Or.inl h2l
+          · exact Or.inr (Or.inl h2r)
+        · rw [if_neg h1, if_neg h2]; simp only [hv, ne_eq, not_false_eq_true, true_and, decide_eq_true_eq]
+          tauto
+    have hu0 : u0.val = 0 := rfl
+    have hu1 : u1.val = 1 := rfl
+    have hud : ud.val = d := rfl
     have hdeg0 : gdeg (dumbbellAdj d) u0 = d := by
       have : Finset.univ.filter (fun w : Fin (2 * d) => dumbbellAdj d u0 w) =
           insert ud ((Finset.univ.filter (fun w : Fin (2 * d) => w.val < d)).erase u0) := by
         ext w; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-          Finset.mem_erase, hdb_iff, u0, ud, Fin.ext_iff, Fin.val_mk]
+          Finset.mem_erase, hdb_iff, Fin.ext_iff, hu0, hud]
         omega
       rw [gdeg, this, Finset.card_insert_of_notMem (by simp [ud, u0])]
       rw [Finset.card_erase_of_mem (by simp [u0]; omega), hcard_lt]; omega
@@ -1003,7 +1011,7 @@ theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
       have : Finset.univ.filter (fun w : Fin (2 * d) => dumbbellAdj d ud w) =
           insert u0 ((Finset.univ.filter (fun w : Fin (2 * d) => d ≤ w.val)).erase ud) := by
         ext w; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-          Finset.mem_erase, hdb_iff, u0, ud, Fin.ext_iff, Fin.val_mk]
+          Finset.mem_erase, hdb_iff, Fin.ext_iff, hu0, hud]
         omega
       rw [gdeg, this, Finset.card_insert_of_notMem (by simp [ud, u0]; omega)]
       rw [Finset.card_erase_of_mem (by simp [ud]), hcard_ge]; omega
@@ -1011,19 +1019,19 @@ theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
       have : Finset.univ.filter (fun w : Fin (2 * d) => dumbbellAdj d u1 w) =
           (Finset.univ.filter (fun w : Fin (2 * d) => w.val < d)).erase u1 := by
         ext w; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase,
-          hdb_iff, u1, Fin.ext_iff, Fin.val_mk]
+          hdb_iff, Fin.ext_iff, hu1]
         omega
       rw [gdeg, this, Finset.card_erase_of_mem (by simp [u1]; omega), hcard_lt]
     have htri0d : triCount (dumbbellAdj d) u0 ud = 0 := by
       rw [triCount, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
       intro w _
-      simp only [Bool.and_eq_true, hdb_iff, u0, ud]
+      simp only [Bool.and_eq_true, hdb_iff, hu0, hud]
       omega
     have htri01 : triCount (dumbbellAdj d) u0 u1 = d - 2 := by
       have : Finset.univ.filter (fun w : Fin (2 * d) => dumbbellAdj d u0 w && dumbbellAdj d u1 w) =
           ((Finset.univ.filter (fun w : Fin (2 * d) => w.val < d)).erase u0).erase u1 := by
         ext w; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase,
-          Bool.and_eq_true, hdb_iff, u0, u1, Fin.ext_iff, Fin.val_mk]
+          Bool.and_eq_true, hdb_iff, Fin.ext_iff, hu0, hu1]
         omega
       rw [triCount, this,
         Finset.card_erase_of_mem (by simp [u1, u0]; omega),
@@ -1125,7 +1133,7 @@ theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
             rw [Finset.sum_eq_zero]
             · simp [μK]
             · intro a _; dsimp only [π]
-              by_cases ha : a = v <;> simp [ha, huv.symm, Ne.symm huv.symm]
+              by_cases ha : a = b <;> simp [ha, huv.symm, huv]
           · rw [Finset.sum_eq_single b]
             · simp [π, μK, hbu, hbv, Ne.symm hbv]
             · intro a _ ha; dsimp only [π]; simp [ha, hbu, hbv]
@@ -1348,7 +1356,7 @@ theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
           · exfalso; exact hxy (Fin.ext (by omega))
           · simp [hx0, hy0]
           · simp [hx0, hy0]
-          · simp [hx0, hy0]; norm_num
+          · simp [hx0, hy0]
         · have hdy : d ≤ y.val := by omega
           simp only [hx, hy, hdy, show ¬(d ≤ x.val) by omega, and_false, false_and, if_true, if_false]
           by_cases hx0 : x.val = 0 <;> by_cases hyd : y.val = d <;> simp [hx0, hyd] <;> norm_num
@@ -1360,9 +1368,9 @@ theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
           simp only [hx, hy, hdx, hdy, and_false, true_and, if_true, if_false]
           by_cases hxd : x.val = d <;> by_cases hyd : y.val = d
           · exfalso; exact hxy (Fin.ext (by omega))
-          · simp [hxd, hyd]
-          · simp [hxd, hyd]
           · simp [hxd, hyd]; norm_num
+          · simp [hxd, hyd]; norm_num
+          · simp [hxd, hyd]
     have hπs : IsCoupling μv μu (fun a b => π' b a) := ⟨fun a b => hπ'.1 b a, hπ'.2.2, hπ'.2.1⟩
     have hlb := hweak_gen dT μv μu _ f hπs hlip
     have hrhs : ∑ a, ∑ b, π' b a * dT a b = ∑ a, ∑ b, π' a b * dT a b := by
@@ -1405,7 +1413,9 @@ theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
           · simp [h0, show 0 < d by omega, show ¬(d < 0) by omega]
           · by_cases hr : d < x.val ∧ x.val < 2 * d
             · simp [h0, hr, show ¬(x.val < d) by omega, show ¬(x.val = d) by omega]; ring
-            · by_cases hxd : x.val = d <;> simp [h0, hr, hxd]
+            · by_cases hxd : x.val = d
+              · simp [h0, hxd, show ¬(d < d) by omega]
+              · simp [h0, hr, hxd]
       rw [h1', Finset.sum_add_distrib]
       have ha : ∑ x : Fin (2 * d), (if x.val = 0 then 1 / (d : ℝ) else 0) = 1 / (d : ℝ) := by
         rw [Finset.sum_eq_single u0]
@@ -1679,8 +1689,8 @@ theorem kalman_controllability_and_cayley_hamilton {n m p : ℕ}
               (((A ^ (T - 1 - k.val) * B) * (A ^ (T - 1 - k.val) * B)ᵀ).mulVec (Wc⁻¹.mulVec xf)) :=
             Finset.sum_congr rfl fun k _ => by
               simp only [uStar, k.isLt, if_true]
-              symm; rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_mulVec, ← Matrix.dotProduct_mulVec,
-                ← Matrix.vecMul_transpose]
+              rw [← Matrix.dotProduct_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
+                ← Matrix.mulVec_transpose]
         _ = dotProduct (Wc⁻¹.mulVec xf) (Wc.mulVec (Wc⁻¹.mulVec xf)) := by
             rw [← dotProduct_sum, ← Matrix.sum_mulVec, hrev_gram]
         _ = dotProduct xf (Wc⁻¹.mulVec xf) := by
