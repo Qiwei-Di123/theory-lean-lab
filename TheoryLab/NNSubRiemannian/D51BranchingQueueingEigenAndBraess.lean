@@ -1230,7 +1230,7 @@ theorem queueing_mm1_mmc_and_little_law :
           have : mmcWeight c a (k + 1) / mmcZ c a * ((min (k + 1) c : ℝ) * μ) =
               mmcWeight c a k / mmcZ c a * lam := by
             rw [div_mul_eq_mul_div, div_mul_eq_mul_div, hstep]
-          exact this.symm
+          push_cast; exact this.symm
         exact (hasSum_iff_tendsto_nat_of_nonneg
           (fun n => mul_nonneg (hpi_nn n) (by positivity)) lam).mpr
           ((tendsto_add_atTop_iff_nat 1).mp hlim)
