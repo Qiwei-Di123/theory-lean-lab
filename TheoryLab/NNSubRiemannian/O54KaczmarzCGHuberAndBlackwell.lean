@@ -867,7 +867,7 @@ theorem conjugate_gradient_krylov_and_chebyshev {n : ℕ}
             rw [Matrix.mulVec_mulVec]
         _ = dotProduct (Pi.single i 1) ((Matrix.diagonal lam).mulVec (Pi.single i 1)) := by
             rw [hU1, Matrix.one_mulVec]
-        _ = lam i := by simp [dotProduct, Matrix.mulVec_diagonal]
+        _ = lam i := by simp [dotProduct, Matrix.mulVec_diagonal, Pi.single_apply]
     rw [← hquad]; exact hApd vi hvi_ne
   -- Helper: spectral formula for `aNormSq A ((aeval A q) *ᵥ v)`
   have hspec_norm : ∀ (q : Polynomial ℝ) (v : Fin n → ℝ),
@@ -1154,8 +1154,7 @@ theorem randomized_kaczmarz_and_alt_proj :
               dotProduct ((ri / ni) • A i) (d - (ri / ni) • A i) := sub_dotProduct _ _ _
         _ = (dotProduct d d - (ri / ni) * dotProduct d (A i)) -
               ((ri / ni) * (dotProduct (A i) d - (ri / ni) * dotProduct (A i) (A i))) := by
-            rw [dotProduct_sub, dotProduct_smul, smul_dotProduct, dotProduct_sub, dotProduct_smul]
-            simp only [smul_eq_mul]
+            simp only [dotProduct_sub, dotProduct_smul, smul_dotProduct, smul_eq_mul]
         _ = dotProduct d d - ri ^ 2 / ni := by
             rw [hcomm]; change dotProduct d d - ri / ni * ri - ri / ni * (ri - ri / ni * ni) = _
             field_simp [hni_ne]; ring
@@ -1368,7 +1367,7 @@ theorem randomized_kaczmarz_and_alt_proj :
           rw [show (2 * (0 + 1) - 1 : ℕ) = 1 by norm_num, pow_one]
           change ‖PN (PM x) - PI x‖ ≤ cF * ‖x - PI x‖
           have h1eq : PN (PM x) - PI x = PN (PM (x - PI x)) := by
-            rw [← hPI_zero_PM x, hPN_sub, hPM_sub]
+            rw [← hPI_zero_PM x, hPN_sub, hPI_zero_PM x, hPM_sub]
           have h1PI : PI (PM (x - PI x)) = 0 := by rw [hPI_zero_PM, hPI_sub]
           rw [h1eq]
           calc ‖PN (PM (x - PI x))‖
@@ -1380,7 +1379,7 @@ theorem randomized_kaczmarz_and_alt_proj :
           have hstep_eq : (PN ∘ PM)^[r + 2] x - PI x = PN (PM (y - PI y)) := by
             rw [Function.iterate_succ_apply', Function.comp_apply, ← hPIy]
             change PN (PM y) - PI y = PN (PM (y - PI y))
-            rw [← hPI_zero_PM y, hPN_sub, hPM_sub]
+            rw [← hPI_zero_PM y, hPN_sub, hPI_zero_PM y, hPM_sub]
           rw [hstep_eq]
           have hy_N : y - PI y ∈ N := by rw [hPIy]; exact hiter_N x (r + 1) (by omega)
           have hPM_PI0 : PI (PM (y - PI y)) = 0 := by rw [hPI_zero_PM, hPI_sub]
@@ -1410,7 +1409,7 @@ theorem randomized_kaczmarz_and_alt_proj :
         have hstep : (PM ∘ PN)^[s + 1] u - PI u = PM (PN (y - PI y)) := by
           rw [Function.iterate_succ_apply', Function.comp_apply, ← hyPI]
           change PM (PN y) - PI y = PM (PN (y - PI y))
-          rw [← hPI_zero_PN y, hPM_sub, hPN_sub]
+          rw [← hPI_zero_PN y, hPM_sub, hPI_zero_PN y, hPN_sub]
         rw [hstep]
         calc ‖PM (PN (y - PI y))‖
             ≤ cF * ‖PN (y - PI y)‖ :=
@@ -1436,6 +1435,29 @@ def huberGrad (δ t : ℝ) : ℝ :=
 def IsSampleMedian {n : ℕ} (x : Fin n → ℝ) (m : ℝ) : Prop :=
   2 * (Finset.univ.filter fun i => x i < m).card ≤ n ∧
   2 * (Finset.univ.filter fun i => m < x i).card ≤ n
+
+private lemma list_filter_length_eq_fin_card {α : Type*} (l : List α) (p : α → Bool) :
+    (l.filter p).length = (Finset.univ.filter fun i : Fin l.length => p (l.get i) = true).card := by
+  induction l with
+  | nil => simp
+  | cons a t ih =>
+    have hsplit : (Finset.univ.filter fun i : Fin (a :: t).length => p ((a :: t).get i) = true).card =
+        (if p a = true then 1 else 0) +
+          (Finset.univ.filter fun i : Fin t.length => p (t.get i) = true).card := by
+      rw [Fin.univ_succ, Finset.filter_cons]
+      have hmap : (Finset.univ.map (Fin.succEmb t.length)).filter
+            (fun i : Fin (t.length + 1) => p ((a :: t).get i) = true) =
+          (Finset.univ.filter fun i : Fin t.length => p (t.get i) = true).map
+            (Fin.succEmb t.length) := by
+        ext i; simp only [Finset.mem_filter, Finset.mem_map, Finset.mem_univ, true_and]
+        constructor
+        · rintro ⟨⟨j, rfl⟩, hj⟩; exact ⟨j, hj, rfl⟩
+        · rintro ⟨j, hj, rfl⟩; exact ⟨⟨j, rfl⟩, hj⟩
+      split_ifs with hpa
+      · rw [Finset.card_insert_of_notMem (by simp), hmap, Finset.card_map]; omega
+      · rw [hmap, Finset.card_map]; omega
+    rw [List.filter_cons, hsplit, ih]
+    cases h : p a <;> simp [h, add_comm]
 
 private lemma exists_sample_median {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) :
     ∃ m : ℝ, IsSampleMedian x m := by
@@ -1491,13 +1513,8 @@ private lemma exists_sample_median {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) :
             -- prove directly via Finset bijection
             have heq_list : (sorted.filter (fun t => decide (t < m))).length =
                 (Finset.univ.filter fun i : Fin sorted.length => sorted.get i < m).card := by
-              rw [show sorted = List.ofFn sorted.get from (List.ofFn_get sorted).symm]
-              rw [List.ofFn_eq_map, List.filter_map, List.length_map]
-              change ((List.finRange sorted.length).filter (fun i => sorted.get i < m)).length = _
-              have hnodup := List.nodup_finRange sorted.length
-              rw [← List.toFinset_card_of_nodup (hnodup.filter _)]
-              apply congrArg Finset.card; ext i
-              simp [List.mem_filter, List.get_eq_getElem]
+              rw [list_filter_length_eq_fin_card]
+              congr 1; ext i; simp
             exact heq_list.le
         _ ≤ n / 2 := hcard_fin.trans hfin_lt.le
     omega
@@ -1517,12 +1534,8 @@ private lemma exists_sample_median {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) :
       have hsorted := (Finset.univ.val.map x).pairwise_sort (· ≤ ·)
       have hheq : (sorted.filter (fun t => decide (m < t))).length =
           (Finset.univ.filter fun i : Fin sorted.length => m < sorted.get i).card := by
-        rw [show sorted = List.ofFn sorted.get from (List.ofFn_get sorted).symm]
-        rw [List.ofFn_eq_map, List.filter_map, List.length_map]
-        change ((List.finRange sorted.length).filter (fun i => m < sorted.get i)).length = _
-        rw [← List.toFinset_card_of_nodup ((List.nodup_finRange _).filter _)]
-        apply congrArg Finset.card; ext i
-        simp [List.mem_filter, List.get_eq_getElem]
+        rw [list_filter_length_eq_fin_card]
+        congr 1; ext i; simp
       rw [hheq]
       have hcard_fin : (Finset.univ.filter fun i : Fin sorted.length => m < sorted.get i).card ≤
           (Finset.univ.filter fun i : Fin sorted.length => n / 2 < i.val).card :=
@@ -2325,7 +2338,7 @@ theorem kaczmarz_cg_huber_blackwell_o54_witness :
     have hApd : ∀ v : Fin 2 → ℝ, v ≠ 0 → 0 < aNormSq A v := fun v hv => by
       have hpos : 0 < dotProduct v v := dotProduct_self_pos hv
       simp only [aNormSq, A, dotProduct, Matrix.mulVec_diagonal, Fin.sum_univ_two,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at hpos ⊢
+        Matrix.cons_val_zero, Matrix.cons_val_one] at hpos ⊢
       nlinarith
     have hxstar : A.mulVec xstar = b := by
       ext i; fin_cases i <;> simp [A, b, xstar, Matrix.mulVec_diagonal]
@@ -2386,6 +2399,7 @@ theorem kaczmarz_cg_huber_blackwell_o54_witness :
           ∑ j : Fin 2, dotProduct (A j) (A j)) ![1, 1] T 0 =
           rkExpect A ![1, 1] (fun _ => 1 / 2) ![1, 1] T 0 := by rw [hprob]
       rw [hrew, hfrob, hd0] at h
+      norm_num at h
       exact h
     · intro t ht
       let e1 : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1, 0]
@@ -2428,7 +2442,6 @@ theorem kaczmarz_cg_huber_blackwell_o54_witness :
       dsimp only
       rw [show (PN ∘ PM)^[s + 1] e1 = ((1 / 2 : ℝ) ^ (2 * s + 1)) • eN from hiter s,
         norm_smul, Real.norm_of_nonneg (by positivity), heN_norm, mul_one]
-      congr 1; omega
   · -- (3) Huber, Median & Geometric Median witnesses
     have hhub := huber_median_and_geometric_median_breakdown.1 (δ := 1) one_pos
     have hd1 : HasDerivAt (huber 1) 1 1 := by
