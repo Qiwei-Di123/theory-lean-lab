@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "f0901f0",
-  "commit_date": "2026-12-28 13:33:20 +0000",
-  "generated_at": "2026-12-28 13:37 UTC",
+  "commit_sha": "a69a4c0",
+  "commit_date": "2026-12-28 14:14:29 +0000",
+  "generated_at": "2026-12-28 14:18 UTC",
   "integrity_passed": true,
-  "total_lean_files": 235,
-  "total_lines": 183922,
-  "total_theorems": 1463,
-  "total_lemmas": 769,
+  "total_lean_files": 238,
+  "total_lines": 188633,
+  "total_theorems": 1494,
+  "total_lemmas": 791,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 50,
-    "O": 51,
-    "D": 50,
+    "A": 51,
+    "O": 52,
+    "D": 51,
     "M": 51
   },
   "recent_modules": [
+    {
+      "id": "A52",
+      "title": "A52 (`A-17` | NEW Level-2 Frontier: RKHS/Kernel Geometry, Zaslavsky ReLU Linear-Region Bounds, Tropical Rational Equivalence & Achlioptas/JL Embeddings)",
+      "theorems": 15,
+      "file": "TheoryLab/NNSubRiemannian/A52RKHSZaslavskyTropicalAndJL.lean"
+    },
     {
       "id": "M52",
       "title": "M52 (`M-17` | NEW Level-2 Frontier: Extremal Combinatorics, Probabilistic Method & Polynomial Method)",
@@ -71,44 +77,38 @@
       "title": "M50 (`M-15` | NEW Level-2 Frontier: High-Dimensional Sparsity, Compressed Sensing (`NSP iff` / `RIP`), Lasso Fast Rate & Nuclear-Norm SVT)",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/M50SparseRecoveryRIPLassoAndNuclearSVT.lean"
-    },
-    {
-      "id": "O50",
-      "title": "O50 (`O-14` | NEW Level-2 Frontier: Conic/LP Duality, Zero-Sum Minimax, Submodular `(1 - 1/e)` & Adversarial `ℓ_p`–`ℓ_q` Duality)",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/O50FarkasMinimaxSubmodularAndAdversarial.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 126.6,
-      "est_tokens": 36368
+      "size_kb": 129.2,
+      "est_tokens": 37161
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 43.5,
-      "est_tokens": 11974
+      "size_kb": 42.6,
+      "est_tokens": 11711
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 248.7,
-      "est_tokens": 67089
+      "size_kb": 255.1,
+      "est_tokens": 68848
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 284.9,
-      "est_tokens": 76940
+      "size_kb": 290.9,
+      "est_tokens": 78563
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 279.3,
-      "est_tokens": 75514
+      "size_kb": 284.7,
+      "est_tokens": 76959
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1355.8,
-      "est_tokens": 368309
+      "size_kb": 1373.6,
+      "est_tokens": 373136
     }
   }
 }

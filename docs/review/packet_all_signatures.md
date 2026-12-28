@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f0901f0`, committed `2026-12-28 13:33:20 +0000`)
-- **Generated**: `2026-12-28 13:37 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 235 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `235` Lean files (`183,922` lines), **`1463`** public `theorem` declarations, **`769`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=51 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `a69a4c0`, committed `2026-12-28 14:14:29 +0000`)
+- **Generated**: `2026-12-28 14:18 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 238 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `238` Lean files (`188,633` lines), **`1494`** public `theorem` declarations, **`791`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
 
 ---
-## All 235 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 238 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (50 modules) ===
+## === Pillar `A` (51 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -9013,7 +9013,124 @@ theorem boolean_fourier_arrow_a51_witness :
 
 ```
 
-## === Pillar `O` (51 modules) ===
+### `A52` — A52 (`A-17` | NEW Level-2 Frontier: RKHS/Kernel Geometry, Zaslavsky ReLU Linear-Region Bounds, Tropical Rational Equivalence & Achlioptas/JL Embeddings)
+*File*: `TheoryLab/NNSubRiemannian/A52RKHSZaslavskyTropicalAndJL.lean` (1913 lines | 15 theorems, 13 lemmas, 20 defs)
+
+```lean
+theorem schur_hadamard_psd {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
+    (hA : IsSymPSD A) (hB : IsSymPSD B) : IsSymPSD (hadamard A B)
+
+theorem gaussian_rbf_kernel_psd {n d : ℕ} (x : Fin n → Fin d → ℝ) {γ : ℝ} (hγ : 0 ≤ γ) :
+    IsSymPSD (fun i j => Real.exp (-γ * ∑ r : Fin d, (x i r - x j r) ^ 2))
+
+theorem aronszajn_representer_theorem {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    {n : ℕ} (x : Fin n → H) (ℓ : (Fin n → ℝ) → ℝ) (g : ℝ → ℝ) (hg : StrictMono g)
+    (fstar : H)
+    (hmin : ∀ f : H,
+      ℓ (fun i => inner ℝ fstar (x i)) + g (‖fstar‖ ^ 2) ≤
+      ℓ (fun i => inner ℝ f (x i)) + g (‖f‖ ^ 2)) :
+    fstar ∈ Submodule.span ℝ (Set.range x)
+
+theorem krr_optimal_and_unique_pred {n : ℕ} {K : Matrix (Fin n) (Fin n) ℝ}
+    (hK : IsSymPSD K) {lam : ℝ} (hlam : 0 < lam) (y : Fin n → ℝ) :
+    IsUnit (K + lam • (1 : Matrix (Fin n) (Fin n) ℝ)) ∧
+    let αstar := (K + lam • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹.mulVec y
+    ∀ α : Fin n → ℝ,
+      ((∑ i, (K.mulVec αstar i - y i) ^ 2) + lam * ∑ i, ∑ j, αstar i * K i j * αstar j ≤
+       (∑ i, (K.mulVec α i - y i) ^ 2) + lam * ∑ i, ∑ j, α i * K i j * α j) ∧
+      ((∑ i, (K.mulVec αstar i - y i) ^ 2) + lam * ∑ i, ∑ j, αstar i * K i j * αstar j =
+       (∑ i, (K.mulVec α i - y i) ^ 2) + lam * ∑ i, ∑ j, α i * K i j * α j →
+       K.mulVec α = K.mulVec αstar)
+
+theorem zmod_bochner_iff {N : ℕ} [NeZero N] (h : ZMod N → ℂ)
+    (hherm : ∀ k : ZMod N, h (-k) = starRingEnd ℂ (h k)) :
+    (∀ x : ZMod N → ℂ, 0 ≤ (∑ n : ZMod N, circConv N h x n * starRingEnd ℂ (x n)).re) ↔
+      (∀ k : ZMod N, (dft N h k).im = 0 ∧ 0 ≤ (dft N h k).re)
+
+theorem rkhs_schur_bochner_and_representer :
+    (∀ {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ},
+      IsSymPSD A → IsSymPSD B → IsSymPSD (hadamard A B)) ∧
+    (∀ {n d : ℕ} (x : Fin n → Fin d → ℝ) {γ : ℝ}, 0 ≤ γ →
+      IsSymPSD (fun i j => Real.exp (-γ * ∑ r : Fin d, (x i r - x j r) ^ 2))) ∧
+    (∀ {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] {n : ℕ}
+      (x : Fin n → H) (ℓ : (Fin n → ℝ) → ℝ) (g : ℝ → ℝ), StrictMono g →
+      ∀ fstar : H,
+        (∀ f : H, ℓ (fun i => inner ℝ fstar (x i)) + g (‖fstar‖ ^ 2) ≤
+          ℓ (fun i => inner ℝ f (x i)) + g (‖f‖ ^ 2)) →
+        fstar ∈ Submodule.span ℝ (Set.range x)) ∧
+    (∀ {N : ℕ} [NeZero N] (h : ZMod N → ℂ),
+      (∀ k, h (-k) = starRingEnd ℂ (h k)) →
+      ((∀ x : ZMod N → ℂ, 0 ≤ (∑ n, circConv N h x n * starRingEnd ℂ (x n)).re) ↔
+        (∀ k, (dft N h k).im = 0 ∧ 0 ≤ (dft N h k).re)))
+
+theorem hyperplane_regions_le_buck :
+    ∀ (m d : ℕ) (H : Fin m → (Fin d → ℝ) × ℝ), (signVecs m d H).card ≤ buck m d
+
+theorem hyperplane_regions_1d_tight {m : ℕ} (t : Fin m → ℝ) (ht : StrictMono t) :
+    let H : Fin m → (Fin 1 → ℝ) × ℝ := fun i => (fun _ => 1, -t i)
+    (signVecs m 1 H).card = m + 1
+
+theorem tent_iter_alternating_extrema :
+    ∀ L : ℕ, ∀ k : ℕ, k ≤ 2 ^ L →
+      tent^[L] ((k : ℝ) / (2 : ℝ) ^ L) = if Even k then 0 else 1
+
+theorem zaslavsky_and_relu_linear_regions :
+    (∀ (m d : ℕ) (H : Fin m → (Fin d → ℝ) × ℝ), (signVecs m d H).card ≤ buck m d) ∧
+    (∀ {m : ℕ} (t : Fin m → ℝ), StrictMono t →
+      (signVecs m 1 (fun i => (fun _ => 1, -t i))).card = m + 1) ∧
+    (∀ L k : ℕ, k ≤ 2 ^ L → tent^[L] ((k : ℝ) / (2 : ℝ) ^ L) = if Even k then 0 else 1)
+
+theorem relu_tropical_rational_equiv {d : ℕ} :
+    (∀ f : ReLUNet d, ∃ P Q : TropPoly d, ∀ x : Fin d → ℝ, f.eval x = P.eval x - Q.eval x) ∧
+    (∀ P Q : TropPoly d, ∃ f : ReLUNet d, ∀ x : Fin d → ℝ, f.eval x = P.eval x - Q.eval x) ∧
+    (∀ P : TropPoly d,
+      (∀ {t : ℝ}, 0 ≤ t → t ≤ 1 → ∀ x y,
+        P.eval (fun i => t * x i + (1 - t) * y i) ≤ t * P.eval x + (1 - t) * P.eval y) ∧
+      (∀ x, ∃ ab ∈ P.terms, P.eval x = vdot ab.1 x + ab.2))
+
+theorem rademacher_subgaussian_mgf :
+    ∀ {d : ℕ} (x : Fin d → ℝ) (s : ℝ),
+      ((1 : ℝ) / (2 : ℝ) ^ d) * ∑ r : Fin d → Bool, Real.exp (s * ∑ j : Fin d, rSign (r j) * x j) =
+        ∏ j : Fin d, Real.cosh (s * x j) ∧
+      ∏ j : Fin d, Real.cosh (s * x j) ≤ Real.exp (s ^ 2 * (∑ j : Fin d, (x j) ^ 2) / 2)
+
+theorem achlioptas_unbiased_and_variance {k d : ℕ} (hk : 1 ≤ k) (x : Fin d → ℝ) :
+    let Ω := Fin k → Fin d → Bool
+    let w : ℝ := 1 / (2 : ℝ) ^ (k * d)
+    let s2 : ℝ := ∑ j : Fin d, (x j) ^ 2
+    let s4 : ℝ := ∑ j : Fin d, (x j) ^ 4
+    w * ∑ R : Ω, achlioptasNormSq R x = s2 ∧
+    w * ∑ R : Ω, (achlioptasNormSq R x - s2) ^ 2 = (2 / (k : ℝ)) * (s2 ^ 2 - s4) ∧
+    (2 / (k : ℝ)) * (s2 ^ 2 - s4) ≤ (2 / (k : ℝ)) * s2 ^ 2
+
+theorem achlioptas_jl_chebyshev_existence {N d k : ℕ} (x : Fin N → Fin d → ℝ)
+    {ε : ℝ} (hε : 0 < ε) (hk : ((N * (N - 1) : ℕ) : ℝ) < (k : ℝ) * ε ^ 2) :
+    ∃ R : Fin k → Fin d → Bool, ∀ i j : Fin N,
+      (1 - ε) * (∑ r : Fin d, (x i r - x j r) ^ 2) ≤
+        achlioptasNormSq R (fun r => x i r - x j r) ∧
+      achlioptasNormSq R (fun r => x i r - x j r) ≤
+        (1 + ε) * (∑ r : Fin d, (x i r - x j r) ^ 2)
+
+theorem achlioptas_jl_and_a52_witness :
+    (let pts : Fin 3 → Fin 2 → ℝ := ![![0, 0], ![1, 0], ![0, 1]]
+     IsSymPSD (fun i j => Real.exp (-1 * ∑ r : Fin 2, (pts i r - pts j r) ^ 2))) ∧
+    (let H : Fin 3 → (Fin 2 → ℝ) × ℝ :=
+       ![(fun i => if i = 0 then 1 else 0, 0),
+         (fun i => if i = 1 then 1 else 0, 0),
+         (fun _ => 1, -1)]
+     (signVecs 3 2 H).card = 7 ∧ buck 3 2 = 7) ∧
+    (let P : TropPoly 1 := (TropPoly.coord 0).tmax ⟨{(fun _ => -1, 0)}, Finset.singleton_nonempty _⟩
+     let Q : TropPoly 1 := TropPoly.const 0
+     ∀ x : Fin 1 → ℝ, P.eval x - Q.eval x = |x 0|) ∧
+    (let x : Fin 2 → ℝ := ![1, 1]
+     let w : ℝ := 1 / (2 : ℝ) ^ (4 * 2)
+     w * ∑ R : Fin 4 → Fin 2 → Bool, achlioptasNormSq R x = 2 ∧
+     w * ∑ R : Fin 4 → Fin 2 → Bool, (achlioptasNormSq R x - 2) ^ 2 = 1 ∧
+     (1 : ℝ) < (2 / (4 : ℝ)) * (2 : ℝ) ^ 2)
+
+```
+
+## === Pillar `O` (52 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -13831,7 +13948,109 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
 
 ```
 
-## === Pillar `D` (50 modules) ===
+### `O53` — O53 (`O-17` | NEW Level-2 Frontier: EXP3 Adversarial Bandits, SVRG Variance Reduction, Zeroth-Order Smoothing & Prophet / Secretary Online Selection)
+*File*: `TheoryLab/NNSubRiemannian/O53EXP3SVRGZerothOrderAndProphet.lean` (1454 lines | 6 theorems, 2 lemmas, 12 defs)
+
+```lean
+theorem exp3_adversarial_bandit_regret {K : ℕ} (hK : 1 ≤ K) :
+    (∀ (T : ℕ) (η : ℝ), 0 < η → ∀ (ℓ : ℕ → Fin K → ℝ),
+      (∀ t i, 0 ≤ ℓ t i) → (∀ t i, ℓ t i ≤ 1) →
+      ∀ iStar : Fin K,
+        exp3Loss η ℓ T 0 - (∑ t ∈ Finset.range T, ℓ t iStar) ≤
+          Real.log (K : ℝ) / η + η * (K : ℝ) * (T : ℝ) / 2) ∧
+    (2 ≤ K → ∀ (T : ℕ), 1 ≤ T → ∀ (ℓ : ℕ → Fin K → ℝ),
+      (∀ t i, 0 ≤ ℓ t i) → (∀ t i, ℓ t i ≤ 1) →
+      ∀ iStar : Fin K,
+        let ηstar := Real.sqrt (2 * Real.log (K : ℝ) / ((K : ℝ) * (T : ℝ)))
+        exp3Loss ηstar ℓ T 0 - (∑ t ∈ Finset.range T, ℓ t iStar) ≤
+          Real.sqrt (2 * (T : ℝ) * (K : ℝ) * Real.log (K : ℝ)))
+
+theorem svrg_linear_convergence {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} (hn : 1 ≤ n)
+    (f : Fin n → E → ℝ) (g : Fin n → E → E) (xstar : E) {L μ : ℝ}
+    (hL : 0 < L) (hμ : 0 < μ)
+    (hcoco : ∀ (i : Fin n) (x : E),
+      ‖g i x - g i xstar‖ ^ 2 ≤ 2 * L * (f i x - f i xstar - inner ℝ (g i xstar) (x - xstar)))
+    (hopt : ∑ i : Fin n, g i xstar = 0)
+    (hsc : ∀ x : E,
+      (μ / 2) * ‖x - xstar‖ ^ 2 ≤ (1 / (n : ℝ)) * ∑ i : Fin n, (f i x - f i xstar)) :
+    let F : E → ℝ := fun x => (1 / (n : ℝ)) * ∑ i : Fin n, f i x
+    let gF : E → E := fun x => (1 / (n : ℝ)) • ∑ i : Fin n, g i x
+    let v : E → E → Fin n → E := fun x xtilde i => g i x - g i xtilde + gF xtilde
+    (∀ x xtilde : E,
+      (1 / (n : ℝ)) • ∑ i : Fin n, v x xtilde i = gF x ∧
+      (1 / (n : ℝ)) * ∑ i : Fin n, ‖v x xtilde i‖ ^ 2 ≤
+        4 * L * ((F x - F xstar) + (F xtilde - F xstar))) ∧
+    (∀ (η : ℝ), 0 < η → η < 1 / (2 * L) → ∀ (m : ℕ), 1 ≤ m →
+      ∀ (xtilde : E) (traj : ℕ → E) (h0 : traj 0 = xtilde)
+        (hstep : ∀ k < m,
+          ‖traj (k + 1) - xstar‖ ^ 2 ≤
+            ‖traj k - xstar‖ ^ 2 - 2 * η * inner ℝ (gF (traj k)) (traj k - xstar) +
+              η ^ 2 * ((1 / (n : ℝ)) * ∑ i : Fin n, ‖v (traj k) xtilde i‖ ^ 2))
+        (hconv : ∀ k < m, F (traj k) - F xstar ≤ inner ℝ (gF (traj k)) (traj k - xstar)),
+      (1 / (m : ℝ)) * ∑ k ∈ Finset.range m, (F (traj k) - F xstar) ≤
+        (1 / (μ * η * (1 - 2 * L * η) * (m : ℝ)) + 2 * L * η / (1 - 2 * L * η)) *
+          (F xtilde - F xstar)) ∧
+    (∀ (m : ℕ), 50 * L / μ ≤ (m : ℝ) →
+      1 / (μ * (1 / (10 * L)) * (1 - 2 * L * (1 / (10 * L))) * (m : ℝ)) +
+        2 * L * (1 / (10 * L)) / (1 - 2 * L * (1 / (10 * L))) ≤ 1 / 2)
+
+theorem zeroth_order_smoothing_bounds {d : ℕ} (μ : ℝ) (hμ : 0 < μ) :
+    (∀ (f : (Fin d → ℝ) → ℝ) {L : ℝ}, 0 ≤ L →
+      (∀ x y, |f x - f y| ≤ L * Real.sqrt (∑ j : Fin d, (x j - y j) ^ 2)) →
+      ∀ x, |radSmooth f μ x - f x| ≤ μ * Real.sqrt (d : ℝ) * L) ∧
+    (∀ (f : (Fin d → ℝ) → ℝ) (grad : Fin d → ℝ) (x : Fin d → ℝ) {L1 : ℝ}, 0 ≤ L1 →
+      (∀ h : Fin d → ℝ,
+        |f (fun j => x j + h j) - f x - ∑ j : Fin d, grad j * h j| ≤
+          (L1 / 2) * ∑ j : Fin d, (h j) ^ 2) →
+      (|radSmooth f μ x - f x| ≤ (L1 / 2) * (d : ℝ) * μ ^ 2) ∧
+      (∑ j : Fin d, (radExp (fun r => zoGradFwd f μ x r j) - grad j) ^ 2 ≤
+        ((L1 / 2) * (d : ℝ) * μ) ^ 2) ∧
+      (radExp (fun r => ∑ j : Fin d, (zoGradFwd f μ x r j) ^ 2) ≤
+        2 * (d : ℝ) * (∑ j : Fin d, (grad j) ^ 2) + (L1 ^ 2 / 2) * (d : ℝ) ^ 3 * μ ^ 2)) ∧
+    (∀ (A : Fin d → Fin d → ℝ) (hA : ∀ i j, A j i = A i j) (b : Fin d → ℝ) (c : ℝ)
+      (x : Fin d → ℝ) (j : Fin d),
+      let q : (Fin d → ℝ) → ℝ := fun z =>
+        (1 / 2) * (∑ i, ∑ k, z i * A i k * z k) + (∑ i, b i * z i) + c
+      radExp (fun r => zoGradCent q μ x r j) = (∑ k, A j k * x k) + b j)
+
+theorem samuel_cahn_prophet_inequality {n : ℕ} (m : Fin n → ℕ)
+    (p : ∀ i, Fin (m i) → ℝ) (x : ∀ i, Fin (m i) → ℝ)
+    (hp_nn : ∀ i s, 0 ≤ p i s) (hp_sum : ∀ i, ∑ s : Fin (m i), p i s = 1)
+    (hx_nn : ∀ i s, 0 ≤ x i s) :
+    let exMax : ℝ := ∑ ω : ∀ i : Fin n, Fin (m i),
+      (∏ i : Fin n, p i (ω i)) * (Finset.univ.fold max (0 : ℝ) fun i => x i (ω i))
+    let τ : ℝ := exMax / 2
+    exMax / 2 ≤ prophetAlgVal m p x τ
+
+theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
+    (∀ r : ℕ, 1 ≤ r → r < n →
+      (secProb n r ≤ secProb n (r + 1) ↔
+        1 ≤ ∑ k ∈ Finset.Icc (r + 1) n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ))) ∧
+    (∀ r : ℕ, 2 ≤ r → r ≤ n →
+      (∑ k ∈ Finset.Icc r n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ)) ≤ 1 →
+      1 < ∑ k ∈ Finset.Icc (r - 1) n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) →
+      1 / Real.exp 1 - 1 / (n : ℝ) ≤ secProb n r)
+
+theorem prophet_secretary_and_o53_witness :
+    (∀ (ℓ : ℕ → Fin 2 → ℝ), (∀ t i, 0 ≤ ℓ t i) → (∀ t i, ℓ t i ≤ 1) → ∀ iStar : Fin 2,
+      exp3Loss (Real.sqrt (2 * Real.log 2 / 16)) ℓ 8 0 - ∑ t ∈ Finset.range 8, ℓ t iStar ≤
+        4 * Real.sqrt (Real.log 2)) ∧
+    (1 / ((1 : ℝ) * (1 / (10 * 10)) * (1 - 2 * 10 * (1 / (10 * 10))) * 500) +
+      2 * 10 * (1 / (10 * 10)) / (1 - 2 * 10 * (1 / (10 * 10))) = 1 / 2) ∧
+    (let A : Fin 2 → Fin 2 → ℝ := ![![2, 1], ![1, 2]]
+     let b : Fin 2 → ℝ := ![-1, 0]
+     let q : (Fin 2 → ℝ) → ℝ := fun z =>
+       (1 / 2) * (∑ i, ∑ k, z i * A i k * z k) + (∑ i, b i * z i)
+     radExp (fun r => zoGradCent q 1 ![3, 4] r 0) = 9) ∧
+    (let p : ∀ _ : Fin 2, Fin 2 → ℝ := ![fun _ => 1 / 2, ![1 / 10, 9 / 10]]
+     let x : ∀ _ : Fin 2, Fin 2 → ℝ := ![fun _ => 1, ![10, 0]]
+     prophetAlgVal (fun _ => 2) p x (19 / 20) = 1) ∧
+    (secProb 3 2 = 1 / 2 ∧ secProb 4 2 = 11 / 24)
+
+```
+
+## === Pillar `D` (51 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -18410,6 +18629,104 @@ theorem braess_paradox_and_d51_witness :
        braessTotalLatency (1 / 4) (1 / 4) (1 / 4) (1 / 2) = 7 / 4 ∧
      IsBraessWardrop (1 / 2) (1 / 2) (1 / 2) 0 ∧
        braessTotalLatency (1 / 2) (1 / 2) (1 / 2) 0 = 3 / 2)
+
+```
+
+### `D52` — D52 (`D-17` | NEW Level-2 Frontier: Li–Yorke Period-3 Chaos, Derrida REM Freezing Transition, Harris–FKG/Russo/Self-Duality Percolation & Abelian Sandpile / Moran Voter Dynamics)
+*File*: `TheoryLab/NNSubRiemannian/D52LiYorkeREMFKGSandpile.lean` (1344 lines | 10 theorems, 7 lemmas, 18 defs)
+
+```lean
+theorem li_yorke_period_three_chaos {f : ℝ → ℝ} (hf : Continuous f) {p : ℝ}
+    (hp3 : f^[3] p = p) (hp1 : f p ≠ p) :
+    (∀ k : ℕ, 1 ≤ k → ∃ x : ℝ, f^[k] x = x ∧ ∀ d : ℕ, 1 ≤ d → d < k → f^[d] x ≠ x) ∧
+    (∃ x y : ℝ,
+      (∃ δ : ℝ, 0 < δ ∧ ∀ N : ℕ, ∃ t : ℕ, N ≤ t ∧ δ ≤ |f^[t] x - f^[t] y|) ∧
+      (∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ t : ℕ, N ≤ t ∧ |f^[t] x - f^[t] y| < ε))
+
+theorem derrida_rem_freezing_transition :
+    (0 < remBetaC) ∧
+    (∀ β : ℝ, 0 < β →
+      IsLeast ((fun e => e - (1 / β) * remEntropy e) ''
+        Set.Icc (-Real.sqrt (Real.log 2)) (Real.sqrt (Real.log 2))) (remFreeEnergy β)) ∧
+    (∀ β : ℝ, 0 < β → HasDerivAt remFreeEnergy (remFreeEnergyDeriv β) β) ∧
+    (remFreeEnergyDeriv remBetaC = 0) ∧
+    (∀ β : ℝ, 0 < β → β < remBetaC → HasDerivAt remInternalEnergy (-1 / 2) β) ∧
+    (∀ β : ℝ, remBetaC < β → HasDerivAt remInternalEnergy 0 β) ∧
+    (∀ β : ℝ, remBetaC < β →
+      remFreeEnergy β - remAnnealedFreeEnergy β = (β - remBetaC) ^ 2 / (4 * β) ∧
+      0 < remFreeEnergy β - remAnnealedFreeEnergy β) ∧
+    (∀ {M : ℕ} (hM : 1 ≤ M) (E : Fin M → ℝ) (β : ℝ),
+      1 / (M : ℝ) ≤ ipr β E ∧ ipr β E ≤ 1 ∧
+      HasDerivAt (fun t => ipr t E)
+        (∑ i : Fin M, ∑ j : Fin M,
+          gibbsProb β E i * gibbsProb β E j * (gibbsProb β E i - gibbsProb β E j) * (E j - E i)) β ∧
+      (0 ≤ β → 0 ≤ ∑ i : Fin M, ∑ j : Fin M,
+          gibbsProb β E i * gibbsProb β E j * (gibbsProb β E i - gibbsProb β E j) * (E j - E i)))
+
+theorem harris_fkg_inequality :
+    ∀ {n : ℕ} {p : ℝ}, 0 ≤ p → p ≤ 1 →
+      ∀ {f g : (Fin n → Bool) → ℝ}, IsBoolMono f → IsBoolMono g →
+        bernExp p f * bernExp p g ≤ bernExp p (fun ω => f ω * g ω)
+  | 0, p, _, _, f, g, _, _ => by
+    simp only [bernExp, bernWeight, Finset.prod_empty, one_mul, Fintype.sum_unique]
+    exact le_of_eq (by ring)
+  | n + 1, p, hp0, hp1, f, g, hf, hg => by
+    let f0 : (Fin n → Bool) → ℝ := fun ω' => f (Fin.cons false ω')
+    let f1 : (Fin n → Bool) → ℝ := fun ω' => f (Fin.cons true ω')
+    let g0 : (Fin n → Bool) → ℝ := fun ω' => g (Fin.cons false ω')
+    let g1 : (Fin n → Bool) → ℝ := fun ω' => g (Fin.cons true ω')
+    have hf0 : IsBoolMono f0
+
+theorem russo_differential_formula {n : ℕ} (f : (Fin n → Bool) → ℝ) (p : ℝ) :
+    HasDerivAt (fun t => bernExp t f)
+      (∑ i : Fin n, bernExp p (fun ω => f (Function.update ω i true) - f (Function.update ω i false))) p
+
+theorem self_dual_crossing_half {n : ℕ} (C : (Fin n → Bool) → Bool)
+    (hdual : ∀ ω : Fin n → Bool, C (fun i => !ω i) = !(C ω)) :
+    let pr : ℝ → ℝ := fun p => bernExp p (fun ω => if C ω then 1 else 0)
+    pr (1 / 2) = 1 / 2 ∧
+    (IsBoolMono (fun ω => if C ω then 1 else 0) →
+      ∀ p : ℝ, 0 ≤ p → p ≤ 1 / 2 → pr p ≤ 1 / 2 ∧ 1 / 2 ≤ pr (1 - p))
+
+theorem harris_fkg_russo_and_duality :
+    (∀ {n : ℕ} {p : ℝ}, 0 ≤ p → p ≤ 1 →
+      ∀ {f g : (Fin n → Bool) → ℝ}, IsBoolMono f → IsBoolMono g →
+        bernExp p f * bernExp p g ≤ bernExp p (fun ω => f ω * g ω)) ∧
+    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ) (p : ℝ),
+      HasDerivAt (fun t => bernExp t f)
+        (∑ i : Fin n, bernExp p (fun ω => f (Function.update ω i true) - f (Function.update ω i false))) p) ∧
+    (∀ {n : ℕ} (C : (Fin n → Bool) → Bool),
+      (∀ ω, C (fun i => !ω i) = !(C ω)) →
+      bernExp (1 / 2) (fun ω => if C ω then 1 else 0) = 1 / 2)
+
+theorem sandpile_confluence {n : ℕ} (G : SandpileGraph n) :
+    ∀ (k : ℕ) {c s₁ s₂ : Fin n → ℕ},
+      SandpileReachN G k c s₁ → G.IsStable s₁ →
+      SandpileReach G c s₂ → G.IsStable s₂ → s₁ = s₂
+
+theorem sandpile_terminates_unique {n : ℕ} (G : SandpileGraph n) (h : Fin n → ℕ)
+    (hh : ∀ i : Fin n, ∑ j : Fin n, G.adj i j * h j + 1 ≤ G.deg i * h i) :
+    ∀ c : Fin n → ℕ, ∃! s : Fin n → ℕ, SandpileReach G c s ∧ G.IsStable s
+
+theorem moran_voter_exact {n : ℕ} (hn : 2 ≤ n) :
+    (∀ k : ℕ, 1 ≤ k → k < n →
+      moranP n k * ((k + 1 : ℕ) : ℝ) / n + moranP n k * ((k - 1 : ℕ) : ℝ) / n +
+        (1 - 2 * moranP n k) * (k : ℝ) / n = (k : ℝ) / n) ∧
+    (moranTime n 0 = 0 ∧ moranTime n n = 0) ∧
+    (∀ k : ℕ, 1 ≤ k → k < n →
+      1 + moranP n k * moranTime n (k + 1) + moranP n k * moranTime n (k - 1) +
+        (1 - 2 * moranP n k) * moranTime n k = moranTime n k)
+
+theorem sandpile_moran_and_d52_witness :
+    (let t : ℝ → ℝ := fun x => 1 - |2 * x - 1|
+     t^[3] (2 / 9) = 2 / 9 ∧ t (2 / 9) ≠ 2 / 9) ∧
+    (remFreeEnergy (2 * remBetaC) - remAnnealedFreeEnergy (2 * remBetaC) =
+      Real.sqrt (Real.log 2) / 4) ∧
+    (bernExp (1 / 2) (fun ω : Fin 3 → Bool =>
+      if (2 ≤ (if ω 0 then 1 else 0) + (if ω 1 then 1 else 0) + (if ω 2 then 1 else 0))
+      then 1 else 0) = 1 / 2) ∧
+    (let G : SandpileGraph 2 :=
+       { adj
 
 ```
 

@@ -20,14 +20,133 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f0901f0`, committed `2026-12-28 13:33:20 +0000`)
-- **Generated**: `2026-12-28 13:37 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 235 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `235` Lean files (`183,922` lines), **`1463`** public `theorem` declarations, **`769`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=51 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `a69a4c0`, committed `2026-12-28 14:14:29 +0000`)
+- **Generated**: `2026-12-28 14:18 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 238 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `238` Lean files (`188,633` lines), **`1494`** public `theorem` declarations, **`791`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A52` — A52 (`A-17` | NEW Level-2 Frontier: RKHS/Kernel Geometry, Zaslavsky ReLU Linear-Region Bounds, Tropical Rational Equivalence & Achlioptas/JL Embeddings)
+*File*: `TheoryLab/NNSubRiemannian/A52RKHSZaslavskyTropicalAndJL.lean` (1913 lines | 15 theorems, 13 lemmas, 20 defs)
+
+**Definitions**: `hadamard`, `hadamardPow`, `IsSymPSD`, `gsProj`, `vdot`, `buck`, `signVecs`, `tent`, `TropPoly`, `TropPoly`, `TropPoly`, `TropPoly`, `TropPoly`, `TropPoly`, `TropPoly`, `ReLUNet`, `affineNet`, `reluOfTropList`, ... (+2 more)
+
+```lean
+theorem schur_hadamard_psd {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
+    (hA : IsSymPSD A) (hB : IsSymPSD B) : IsSymPSD (hadamard A B)
+
+theorem gaussian_rbf_kernel_psd {n d : ℕ} (x : Fin n → Fin d → ℝ) {γ : ℝ} (hγ : 0 ≤ γ) :
+    IsSymPSD (fun i j => Real.exp (-γ * ∑ r : Fin d, (x i r - x j r) ^ 2))
+
+theorem aronszajn_representer_theorem {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    {n : ℕ} (x : Fin n → H) (ℓ : (Fin n → ℝ) → ℝ) (g : ℝ → ℝ) (hg : StrictMono g)
+    (fstar : H)
+    (hmin : ∀ f : H,
+      ℓ (fun i => inner ℝ fstar (x i)) + g (‖fstar‖ ^ 2) ≤
+      ℓ (fun i => inner ℝ f (x i)) + g (‖f‖ ^ 2)) :
+    fstar ∈ Submodule.span ℝ (Set.range x)
+
+theorem krr_optimal_and_unique_pred {n : ℕ} {K : Matrix (Fin n) (Fin n) ℝ}
+    (hK : IsSymPSD K) {lam : ℝ} (hlam : 0 < lam) (y : Fin n → ℝ) :
+    IsUnit (K + lam • (1 : Matrix (Fin n) (Fin n) ℝ)) ∧
+    let αstar := (K + lam • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹.mulVec y
+    ∀ α : Fin n → ℝ,
+      ((∑ i, (K.mulVec αstar i - y i) ^ 2) + lam * ∑ i, ∑ j, αstar i * K i j * αstar j ≤
+       (∑ i, (K.mulVec α i - y i) ^ 2) + lam * ∑ i, ∑ j, α i * K i j * α j) ∧
+      ((∑ i, (K.mulVec αstar i - y i) ^ 2) + lam * ∑ i, ∑ j, αstar i * K i j * αstar j =
+       (∑ i, (K.mulVec α i - y i) ^ 2) + lam * ∑ i, ∑ j, α i * K i j * α j →
+       K.mulVec α = K.mulVec αstar)
+
+theorem zmod_bochner_iff {N : ℕ} [NeZero N] (h : ZMod N → ℂ)
+    (hherm : ∀ k : ZMod N, h (-k) = starRingEnd ℂ (h k)) :
+    (∀ x : ZMod N → ℂ, 0 ≤ (∑ n : ZMod N, circConv N h x n * starRingEnd ℂ (x n)).re) ↔
+      (∀ k : ZMod N, (dft N h k).im = 0 ∧ 0 ≤ (dft N h k).re)
+
+theorem rkhs_schur_bochner_and_representer :
+    (∀ {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ},
+      IsSymPSD A → IsSymPSD B → IsSymPSD (hadamard A B)) ∧
+    (∀ {n d : ℕ} (x : Fin n → Fin d → ℝ) {γ : ℝ}, 0 ≤ γ →
+      IsSymPSD (fun i j => Real.exp (-γ * ∑ r : Fin d, (x i r - x j r) ^ 2))) ∧
+    (∀ {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] {n : ℕ}
+      (x : Fin n → H) (ℓ : (Fin n → ℝ) → ℝ) (g : ℝ → ℝ), StrictMono g →
+      ∀ fstar : H,
+        (∀ f : H, ℓ (fun i => inner ℝ fstar (x i)) + g (‖fstar‖ ^ 2) ≤
+          ℓ (fun i => inner ℝ f (x i)) + g (‖f‖ ^ 2)) →
+        fstar ∈ Submodule.span ℝ (Set.range x)) ∧
+    (∀ {N : ℕ} [NeZero N] (h : ZMod N → ℂ),
+      (∀ k, h (-k) = starRingEnd ℂ (h k)) →
+      ((∀ x : ZMod N → ℂ, 0 ≤ (∑ n, circConv N h x n * starRingEnd ℂ (x n)).re) ↔
+        (∀ k, (dft N h k).im = 0 ∧ 0 ≤ (dft N h k).re)))
+
+theorem hyperplane_regions_le_buck :
+    ∀ (m d : ℕ) (H : Fin m → (Fin d → ℝ) × ℝ), (signVecs m d H).card ≤ buck m d
+
+theorem hyperplane_regions_1d_tight {m : ℕ} (t : Fin m → ℝ) (ht : StrictMono t) :
+    let H : Fin m → (Fin 1 → ℝ) × ℝ := fun i => (fun _ => 1, -t i)
+    (signVecs m 1 H).card = m + 1
+
+theorem tent_iter_alternating_extrema :
+    ∀ L : ℕ, ∀ k : ℕ, k ≤ 2 ^ L →
+      tent^[L] ((k : ℝ) / (2 : ℝ) ^ L) = if Even k then 0 else 1
+
+theorem zaslavsky_and_relu_linear_regions :
+    (∀ (m d : ℕ) (H : Fin m → (Fin d → ℝ) × ℝ), (signVecs m d H).card ≤ buck m d) ∧
+    (∀ {m : ℕ} (t : Fin m → ℝ), StrictMono t →
+      (signVecs m 1 (fun i => (fun _ => 1, -t i))).card = m + 1) ∧
+    (∀ L k : ℕ, k ≤ 2 ^ L → tent^[L] ((k : ℝ) / (2 : ℝ) ^ L) = if Even k then 0 else 1)
+
+theorem relu_tropical_rational_equiv {d : ℕ} :
+    (∀ f : ReLUNet d, ∃ P Q : TropPoly d, ∀ x : Fin d → ℝ, f.eval x = P.eval x - Q.eval x) ∧
+    (∀ P Q : TropPoly d, ∃ f : ReLUNet d, ∀ x : Fin d → ℝ, f.eval x = P.eval x - Q.eval x) ∧
+    (∀ P : TropPoly d,
+      (∀ {t : ℝ}, 0 ≤ t → t ≤ 1 → ∀ x y,
+        P.eval (fun i => t * x i + (1 - t) * y i) ≤ t * P.eval x + (1 - t) * P.eval y) ∧
+      (∀ x, ∃ ab ∈ P.terms, P.eval x = vdot ab.1 x + ab.2))
+
+theorem rademacher_subgaussian_mgf :
+    ∀ {d : ℕ} (x : Fin d → ℝ) (s : ℝ),
+      ((1 : ℝ) / (2 : ℝ) ^ d) * ∑ r : Fin d → Bool, Real.exp (s * ∑ j : Fin d, rSign (r j) * x j) =
+        ∏ j : Fin d, Real.cosh (s * x j) ∧
+      ∏ j : Fin d, Real.cosh (s * x j) ≤ Real.exp (s ^ 2 * (∑ j : Fin d, (x j) ^ 2) / 2)
+
+theorem achlioptas_unbiased_and_variance {k d : ℕ} (hk : 1 ≤ k) (x : Fin d → ℝ) :
+    let Ω := Fin k → Fin d → Bool
+    let w : ℝ := 1 / (2 : ℝ) ^ (k * d)
+    let s2 : ℝ := ∑ j : Fin d, (x j) ^ 2
+    let s4 : ℝ := ∑ j : Fin d, (x j) ^ 4
+    w * ∑ R : Ω, achlioptasNormSq R x = s2 ∧
+    w * ∑ R : Ω, (achlioptasNormSq R x - s2) ^ 2 = (2 / (k : ℝ)) * (s2 ^ 2 - s4) ∧
+    (2 / (k : ℝ)) * (s2 ^ 2 - s4) ≤ (2 / (k : ℝ)) * s2 ^ 2
+
+theorem achlioptas_jl_chebyshev_existence {N d k : ℕ} (x : Fin N → Fin d → ℝ)
+    {ε : ℝ} (hε : 0 < ε) (hk : ((N * (N - 1) : ℕ) : ℝ) < (k : ℝ) * ε ^ 2) :
+    ∃ R : Fin k → Fin d → Bool, ∀ i j : Fin N,
+      (1 - ε) * (∑ r : Fin d, (x i r - x j r) ^ 2) ≤
+        achlioptasNormSq R (fun r => x i r - x j r) ∧
+      achlioptasNormSq R (fun r => x i r - x j r) ≤
+        (1 + ε) * (∑ r : Fin d, (x i r - x j r) ^ 2)
+
+theorem achlioptas_jl_and_a52_witness :
+    (let pts : Fin 3 → Fin 2 → ℝ := ![![0, 0], ![1, 0], ![0, 1]]
+     IsSymPSD (fun i j => Real.exp (-1 * ∑ r : Fin 2, (pts i r - pts j r) ^ 2))) ∧
+    (let H : Fin 3 → (Fin 2 → ℝ) × ℝ :=
+       ![(fun i => if i = 0 then 1 else 0, 0),
+         (fun i => if i = 1 then 1 else 0, 0),
+         (fun _ => 1, -1)]
+     (signVecs 3 2 H).card = 7 ∧ buck 3 2 = 7) ∧
+    (let P : TropPoly 1 := (TropPoly.coord 0).tmax ⟨{(fun _ => -1, 0)}, Finset.singleton_nonempty _⟩
+     let Q : TropPoly 1 := TropPoly.const 0
+     ∀ x : Fin 1 → ℝ, P.eval x - Q.eval x = |x 0|) ∧
+    (let x : Fin 2 → ℝ := ![1, 1]
+     let w : ℝ := 1 / (2 : ℝ) ^ (4 * 2)
+     w * ∑ R : Fin 4 → Fin 2 → Bool, achlioptasNormSq R x = 2 ∧
+     w * ∑ R : Fin 4 → Fin 2 → Bool, (achlioptasNormSq R x - 2) ^ 2 = 1 ∧
+     (1 : ℝ) < (2 / (4 : ℝ)) * (2 : ℝ) ^ 2)
+
+```
 
 ### `M52` — M52 (`M-17` | NEW Level-2 Frontier: Extremal Combinatorics, Probabilistic Method & Polynomial Method)
 *File*: `TheoryLab/NNSubRiemannian/M52ExtremalProbabilisticAndPolynomial.lean` (2373 lines | 14 theorems, 11 lemmas, 20 defs)
@@ -583,132 +702,5 @@ theorem coding_bell_quantum_m51_witness :
      cInner ket0 ketP ≠ 0 ∧ cInner ket0 ketP ≠ 1 ∧
      cInner ket0 ketP ≠ cInner ket0 ketP * cInner ket0 ketP ∧
      Real.sqrt (1 - Complex.normSq (cInner ket0 ketP)) = (Real.sqrt 2)⁻¹)
-
-```
-
-### `O51` — O51 (`O-15` | NEW Level-2 Frontier: Optimal Control, Discrete LQR/DARE, Kalman Duality & `H_∞` Riccati)
-*File*: `TheoryLab/NNSubRiemannian/O51LQRRiccatiKalmanAndPontryagin.lean` (1559 lines | 3 theorems, 29 lemmas, 15 defs)
-
-**Definitions**: `IsPSD`, `IsPD`, `LoewnerLe`, `LoewnerLt`, `lqrS`, `lqrGain`, `riccatiStep`, `riccatiSeq`, `lqrState`, `lqrCost`, `josephCov`, `kalmanS`, `kalmanGain`, `kalmanStep`, `lqrHam`
-
-```lean
-theorem kalman_lqr_duality_and_joseph :
-    (∀ {n p : ℕ} (Pcov : Matrix (Fin n) (Fin n) ℝ) (C : Matrix (Fin p) (Fin n) ℝ)
-       (R_v : Matrix (Fin p) (Fin p) ℝ), IsPSD Pcov → IsPD R_v →
-       let L := kalmanGain Pcov C R_v
-       let SK := kalmanS Pcov C R_v
-       (∀ G : Matrix (Fin n) (Fin p) ℝ,
-         josephCov Pcov C R_v G = josephCov Pcov C R_v L + (G - L) * SK * (G - L)ᵀ ∧
-         LoewnerLe (josephCov Pcov C R_v L) (josephCov Pcov C R_v G) ∧
-         (josephCov Pcov C R_v G = josephCov Pcov C R_v L ↔ G = L)) ∧
-       josephCov Pcov C R_v L = Pcov - Pcov * Cᵀ * SK⁻¹ * C * Pcov ∧
-       (IsPD Pcov → IsPD (josephCov Pcov C R_v L) ∧
-         (josephCov Pcov C R_v L)⁻¹ = Pcov⁻¹ + Cᵀ * R_v⁻¹ * C)) ∧
-    (∀ {n p : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (C : Matrix (Fin p) (Fin n) ℝ)
-       (Q_w : Matrix (Fin n) (Fin n) ℝ) (R_v : Matrix (Fin p) (Fin p) ℝ)
-       (Pcov : Matrix (Fin n) (Fin n) ℝ), IsPSD Pcov → IsPD R_v →
-       kalmanStep A C Q_w R_v Pcov = riccatiStep Aᵀ Cᵀ Q_w R_v Pcov ∧
-       (A * kalmanGain Pcov C R_v)ᵀ = lqrGain Aᵀ Cᵀ R_v Pcov) ∧
-    (∀ (q r : ℝ), 0 < q → 0 < r →
-      let pStar := (q + Real.sqrt (q ^ 2 + 4 * q * r)) / 2
-      let kStar := pStar / (pStar + r)
-      0 < pStar ∧
-      pStar = q + pStar * r / (r + pStar) ∧
-      (∀ p : ℝ, 0 < p → p = q + p * r / (r + p) → p = pStar) ∧
-      0 < kStar ∧ kStar < 1 ∧
-      kStar = (q / r + Real.sqrt ((q / r) ^ 2 + 4 * (q / r))) /
-        (2 + q / r + Real.sqrt ((q / r) ^ 2 + 4 * (q / r)))) ∧
-    Tendsto (fun s : ℝ => (s + Real.sqrt (s ^ 2 + 4 * s)) / (2 + s + Real.sqrt (s ^ 2 + 4 * s)))
-      atTop (nhds 1) ∧
-    Tendsto (fun s : ℝ => (s + Real.sqrt (s ^ 2 + 4 * s)) / (2 + s + Real.sqrt (s ^ 2 + 4 * s)))
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
-
-theorem continuous_care_pontryagin_and_hinfty :
-    (∀ {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
-       (Q : Matrix (Fin n) (Fin n) ℝ) (R : Matrix (Fin m) (Fin m) ℝ),
-       Q.IsSymm → R.IsSymm →
-       let H := lqrHam A B Q R
-       Hᵀ * sympJ n + sympJ n * H = 0 ∧
-       (∀ lam : ℝ, (lam • (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) - H).det =
-         ((-lam) • (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) - H).det) ∧
-       (∀ P : Matrix (Fin n) (Fin n) ℝ,
-         Aᵀ * P + P * A - P * (B * R⁻¹ * Bᵀ) * P + Q = 0 →
-         H * (Matrix.fromBlocks (1 : Matrix (Fin n) (Fin n) ℝ) 0 P 0 :
-           Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) =
-           Matrix.fromBlocks (A - B * R⁻¹ * Bᵀ * P) 0 (P * (A - B * R⁻¹ * Bᵀ * P)) 0)) ∧
-    (∀ {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
-       (Q P : Matrix (Fin n) (Fin n) ℝ) (R : Matrix (Fin m) (Fin m) ℝ),
-       Q.IsSymm → IsPD R → P.IsSymm →
-       Aᵀ * P + P * A - P * (B * R⁻¹ * Bᵀ) * P + Q = 0 →
-       let K := R⁻¹ * Bᵀ * P
-       ∀ (T : ℝ) (x : ℝ → Fin n → ℝ) (u : ℝ → Fin m → ℝ),
-         0 ≤ T →
-         (∀ t ∈ Set.uIcc 0 T, ∀ i, HasDerivAt (fun s => x s i) ((A *ᵥ x t + B *ᵥ u t) i) t) →
-         IntervalIntegrable (fun t => dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))
-           MeasureTheory.volume 0 T →
-         IntervalIntegrable (fun t => dotProduct (u t + K *ᵥ x t) (R *ᵥ (u t + K *ᵥ x t)))
-           MeasureTheory.volume 0 T →
-         (∫ t in (0 : ℝ)..T, (dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))) =
-           dotProduct (x 0) (P *ᵥ x 0) - dotProduct (x T) (P *ᵥ x T) +
-           ∫ t in (0 : ℝ)..T, dotProduct (u t + K *ᵥ x t) (R *ᵥ (u t + K *ᵥ x t)) ∧
-         dotProduct (x 0) (P *ᵥ x 0) - dotProduct (x T) (P *ᵥ x T) ≤
-           ∫ t in (0 : ℝ)..T, (dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))) ∧
-    (∀ {n m q : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
-       (D : Matrix (Fin n) (Fin q) ℝ) (Q P : Matrix (Fin n) (Fin n) ℝ)
-       (R : Matrix (Fin m) (Fin m) ℝ) (γ : ℝ),
-       0 < γ → IsPD R → P.IsSymm →
-       Aᵀ * P + P * A - P * (B * R⁻¹ * Bᵀ - (γ ^ 2)⁻¹ • (D * Dᵀ)) * P + Q = 0 →
-       let K := R⁻¹ * Bᵀ * P
-       let Kw := (γ ^ 2)⁻¹ • (Dᵀ * P)
-       ∀ (T : ℝ) (x : ℝ → Fin n → ℝ) (u : ℝ → Fin m → ℝ) (w : ℝ → Fin q → ℝ),
-         0 ≤ T →
-         (∀ t ∈ Set.uIcc 0 T, ∀ i,
-           HasDerivAt (fun s => x s i) ((A *ᵥ x t + B *ᵥ u t + D *ᵥ w t) i) t) →
-         (∀ t ∈ Set.uIcc 0 T,
-           dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t) - γ ^ 2 * dotProduct (w t) (w t) +
-             2 * dotProduct (x t) (P *ᵥ (A *ᵥ x t + B *ᵥ u t + D *ᵥ w t)) =
-           dotProduct (u t + K *ᵥ x t) (R *ᵥ (u t + K *ᵥ x t)) -
-             γ ^ 2 * dotProduct (w t - Kw *ᵥ x t) (w t - Kw *ᵥ x t)) ∧
-         (∀ (hu : ∀ t ∈ Set.uIcc 0 T, u t = -(K *ᵥ x t)),
-           IntervalIntegrable (fun t => dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))
-             MeasureTheory.volume 0 T →
-           IntervalIntegrable (fun t => dotProduct (w t) (w t)) MeasureTheory.volume 0 T →
-           IntervalIntegrable (fun t => dotProduct (w t - Kw *ᵥ x t) (w t - Kw *ᵥ x t))
-             MeasureTheory.volume 0 T →
-           (∫ t in (0 : ℝ)..T, (dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))) +
-             dotProduct (x T) (P *ᵥ x T) ≤
-             dotProduct (x 0) (P *ᵥ x 0) + γ ^ 2 * ∫ t in (0 : ℝ)..T, dotProduct (w t) (w t))) ∧
-    (∀ γ : ℝ, 0 < γ →
-      ((∃ p : ℝ, 0 < p ∧ -p ^ 2 * (1 - (γ ^ 2)⁻¹) + 1 = 0) ↔ 1 < γ) ∧
-      (1 < γ → ∀ p : ℝ, 0 < p → -p ^ 2 * (1 - (γ ^ 2)⁻¹) + 1 = 0 →
-        p = 1 / Real.sqrt (1 - (γ ^ 2)⁻¹)))
-
-theorem lqr_kalman_hinfty_o51_witness :
-    (let A : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![0, 1]]
-     let B : Matrix (Fin 2) (Fin 1) ℝ := ![![0], ![1]]
-     let Q : Matrix (Fin 2) (Fin 2) ℝ := 1
-     let R : Matrix (Fin 1) (Fin 1) ℝ := 1
-     let P2 : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 5 / 2]]
-     riccatiSeq A B Q R 0 1 = 1 ∧
-     riccatiSeq A B Q R 0 2 = P2 ∧
-     LoewnerLt 1 P2 ∧
-     lqrCost A B Q R 0 ![0, 1] (fun _ => ![0]) 2 = 3 ∧
-     dotProduct (![0, 1] : Fin 2 → ℝ) (P2 *ᵥ ![0, 1]) = 5 / 2 ∧
-     lqrCost A B Q R 0 ![0, 1] (fun t => if t = 0 then ![-(1 / 2)] else ![0]) 2 = 5 / 2) ∧
-    (let φ : ℝ := (1 + Real.sqrt 5) / 2
-     let K : ℝ := φ / (1 + φ)
-     φ = 1 + φ - φ ^ 2 / (1 + φ) ∧
-     K = 1 / φ ∧
-     0 < 1 - K ∧ 1 - K < 1 ∧
-     (1 / φ)⁻¹ = φ ∧
-     φ⁻¹ + 1 = φ) ∧
-    (let H : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ :=
-       lqrHam (0 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ) 1 1
-     Hᵀ * sympJ 1 + sympJ 1 * H = 0 ∧
-     H * (Matrix.fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 1 0 :
-       Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ) =
-       Matrix.fromBlocks (-1) 0 (-1) 0 ∧
-     -((Real.sqrt 2) ^ 2) * (1 - ((Real.sqrt 2) ^ 2)⁻¹) + 1 = 0 ∧
-     ∀ p : ℝ, -p ^ 2 * (1 - ((1 : ℝ) ^ 2)⁻¹) + 1 ≠ 0)
 
 ```

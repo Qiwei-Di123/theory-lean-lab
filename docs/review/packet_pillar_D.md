@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f0901f0`, committed `2026-12-28 13:33:20 +0000`)
-- **Generated**: `2026-12-28 13:37 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 235 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `235` Lean files (`183,922` lines), **`1463`** public `theorem` declarations, **`769`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=51 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `a69a4c0`, committed `2026-12-28 14:14:29 +0000`)
+- **Generated**: `2026-12-28 14:18 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 238 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `238` Lean files (`188,633` lines), **`1494`** public `theorem` declarations, **`791`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
 
 ---
-## All 50 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 51 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -4606,5 +4606,103 @@ theorem braess_paradox_and_d51_witness :
        braessTotalLatency (1 / 4) (1 / 4) (1 / 4) (1 / 2) = 7 / 4 ∧
      IsBraessWardrop (1 / 2) (1 / 2) (1 / 2) 0 ∧
        braessTotalLatency (1 / 2) (1 / 2) (1 / 2) 0 = 3 / 2)
+
+```
+
+### `D52` — D52 (`D-17` | NEW Level-2 Frontier: Li–Yorke Period-3 Chaos, Derrida REM Freezing Transition, Harris–FKG/Russo/Self-Duality Percolation & Abelian Sandpile / Moran Voter Dynamics)
+*File*: `TheoryLab/NNSubRiemannian/D52LiYorkeREMFKGSandpile.lean` (1344 lines | 10 theorems, 7 lemmas, 18 defs)
+
+```lean
+theorem li_yorke_period_three_chaos {f : ℝ → ℝ} (hf : Continuous f) {p : ℝ}
+    (hp3 : f^[3] p = p) (hp1 : f p ≠ p) :
+    (∀ k : ℕ, 1 ≤ k → ∃ x : ℝ, f^[k] x = x ∧ ∀ d : ℕ, 1 ≤ d → d < k → f^[d] x ≠ x) ∧
+    (∃ x y : ℝ,
+      (∃ δ : ℝ, 0 < δ ∧ ∀ N : ℕ, ∃ t : ℕ, N ≤ t ∧ δ ≤ |f^[t] x - f^[t] y|) ∧
+      (∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ t : ℕ, N ≤ t ∧ |f^[t] x - f^[t] y| < ε))
+
+theorem derrida_rem_freezing_transition :
+    (0 < remBetaC) ∧
+    (∀ β : ℝ, 0 < β →
+      IsLeast ((fun e => e - (1 / β) * remEntropy e) ''
+        Set.Icc (-Real.sqrt (Real.log 2)) (Real.sqrt (Real.log 2))) (remFreeEnergy β)) ∧
+    (∀ β : ℝ, 0 < β → HasDerivAt remFreeEnergy (remFreeEnergyDeriv β) β) ∧
+    (remFreeEnergyDeriv remBetaC = 0) ∧
+    (∀ β : ℝ, 0 < β → β < remBetaC → HasDerivAt remInternalEnergy (-1 / 2) β) ∧
+    (∀ β : ℝ, remBetaC < β → HasDerivAt remInternalEnergy 0 β) ∧
+    (∀ β : ℝ, remBetaC < β →
+      remFreeEnergy β - remAnnealedFreeEnergy β = (β - remBetaC) ^ 2 / (4 * β) ∧
+      0 < remFreeEnergy β - remAnnealedFreeEnergy β) ∧
+    (∀ {M : ℕ} (hM : 1 ≤ M) (E : Fin M → ℝ) (β : ℝ),
+      1 / (M : ℝ) ≤ ipr β E ∧ ipr β E ≤ 1 ∧
+      HasDerivAt (fun t => ipr t E)
+        (∑ i : Fin M, ∑ j : Fin M,
+          gibbsProb β E i * gibbsProb β E j * (gibbsProb β E i - gibbsProb β E j) * (E j - E i)) β ∧
+      (0 ≤ β → 0 ≤ ∑ i : Fin M, ∑ j : Fin M,
+          gibbsProb β E i * gibbsProb β E j * (gibbsProb β E i - gibbsProb β E j) * (E j - E i)))
+
+theorem harris_fkg_inequality :
+    ∀ {n : ℕ} {p : ℝ}, 0 ≤ p → p ≤ 1 →
+      ∀ {f g : (Fin n → Bool) → ℝ}, IsBoolMono f → IsBoolMono g →
+        bernExp p f * bernExp p g ≤ bernExp p (fun ω => f ω * g ω)
+  | 0, p, _, _, f, g, _, _ => by
+    simp only [bernExp, bernWeight, Finset.prod_empty, one_mul, Fintype.sum_unique]
+    exact le_of_eq (by ring)
+  | n + 1, p, hp0, hp1, f, g, hf, hg => by
+    let f0 : (Fin n → Bool) → ℝ := fun ω' => f (Fin.cons false ω')
+    let f1 : (Fin n → Bool) → ℝ := fun ω' => f (Fin.cons true ω')
+    let g0 : (Fin n → Bool) → ℝ := fun ω' => g (Fin.cons false ω')
+    let g1 : (Fin n → Bool) → ℝ := fun ω' => g (Fin.cons true ω')
+    have hf0 : IsBoolMono f0
+
+theorem russo_differential_formula {n : ℕ} (f : (Fin n → Bool) → ℝ) (p : ℝ) :
+    HasDerivAt (fun t => bernExp t f)
+      (∑ i : Fin n, bernExp p (fun ω => f (Function.update ω i true) - f (Function.update ω i false))) p
+
+theorem self_dual_crossing_half {n : ℕ} (C : (Fin n → Bool) → Bool)
+    (hdual : ∀ ω : Fin n → Bool, C (fun i => !ω i) = !(C ω)) :
+    let pr : ℝ → ℝ := fun p => bernExp p (fun ω => if C ω then 1 else 0)
+    pr (1 / 2) = 1 / 2 ∧
+    (IsBoolMono (fun ω => if C ω then 1 else 0) →
+      ∀ p : ℝ, 0 ≤ p → p ≤ 1 / 2 → pr p ≤ 1 / 2 ∧ 1 / 2 ≤ pr (1 - p))
+
+theorem harris_fkg_russo_and_duality :
+    (∀ {n : ℕ} {p : ℝ}, 0 ≤ p → p ≤ 1 →
+      ∀ {f g : (Fin n → Bool) → ℝ}, IsBoolMono f → IsBoolMono g →
+        bernExp p f * bernExp p g ≤ bernExp p (fun ω => f ω * g ω)) ∧
+    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ) (p : ℝ),
+      HasDerivAt (fun t => bernExp t f)
+        (∑ i : Fin n, bernExp p (fun ω => f (Function.update ω i true) - f (Function.update ω i false))) p) ∧
+    (∀ {n : ℕ} (C : (Fin n → Bool) → Bool),
+      (∀ ω, C (fun i => !ω i) = !(C ω)) →
+      bernExp (1 / 2) (fun ω => if C ω then 1 else 0) = 1 / 2)
+
+theorem sandpile_confluence {n : ℕ} (G : SandpileGraph n) :
+    ∀ (k : ℕ) {c s₁ s₂ : Fin n → ℕ},
+      SandpileReachN G k c s₁ → G.IsStable s₁ →
+      SandpileReach G c s₂ → G.IsStable s₂ → s₁ = s₂
+
+theorem sandpile_terminates_unique {n : ℕ} (G : SandpileGraph n) (h : Fin n → ℕ)
+    (hh : ∀ i : Fin n, ∑ j : Fin n, G.adj i j * h j + 1 ≤ G.deg i * h i) :
+    ∀ c : Fin n → ℕ, ∃! s : Fin n → ℕ, SandpileReach G c s ∧ G.IsStable s
+
+theorem moran_voter_exact {n : ℕ} (hn : 2 ≤ n) :
+    (∀ k : ℕ, 1 ≤ k → k < n →
+      moranP n k * ((k + 1 : ℕ) : ℝ) / n + moranP n k * ((k - 1 : ℕ) : ℝ) / n +
+        (1 - 2 * moranP n k) * (k : ℝ) / n = (k : ℝ) / n) ∧
+    (moranTime n 0 = 0 ∧ moranTime n n = 0) ∧
+    (∀ k : ℕ, 1 ≤ k → k < n →
+      1 + moranP n k * moranTime n (k + 1) + moranP n k * moranTime n (k - 1) +
+        (1 - 2 * moranP n k) * moranTime n k = moranTime n k)
+
+theorem sandpile_moran_and_d52_witness :
+    (let t : ℝ → ℝ := fun x => 1 - |2 * x - 1|
+     t^[3] (2 / 9) = 2 / 9 ∧ t (2 / 9) ≠ 2 / 9) ∧
+    (remFreeEnergy (2 * remBetaC) - remAnnealedFreeEnergy (2 * remBetaC) =
+      Real.sqrt (Real.log 2) / 4) ∧
+    (bernExp (1 / 2) (fun ω : Fin 3 → Bool =>
+      if (2 ≤ (if ω 0 then 1 else 0) + (if ω 1 then 1 else 0) + (if ω 2 then 1 else 0))
+      then 1 else 0) = 1 / 2) ∧
+    (let G : SandpileGraph 2 :=
+       { adj
 
 ```

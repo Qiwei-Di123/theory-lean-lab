@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f0901f0`, committed `2026-12-28 13:33:20 +0000`)
-- **Generated**: `2026-12-28 13:37 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 235 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `235` Lean files (`183,922` lines), **`1463`** public `theorem` declarations, **`769`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=51 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `a69a4c0`, committed `2026-12-28 14:14:29 +0000`)
+- **Generated**: `2026-12-28 14:18 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 238 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `238` Lean files (`188,633` lines), **`1494`** public `theorem` declarations, **`791`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -187,6 +187,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`D-16`** | `D` | Branching Processes, Queueing Networks (`M/M/1`/`M/M/c`/Burke), Eigen Error Threshold & Braess Paradox | 🟡 PROTOTYPE | `D51` (233rd Lean file, **2,205 verified declarations!**) — exact finite-support Galton–Watson `pgf` (1st/2nd derivs, strict convexity when `∃ k ≥ 2, p k > 0`), sharp extinction threshold (`m < 1 ∨ (m = 1 ∧ p 1 < 1) ⇒ q_t → 1`, isolating degenerate exception `p 1 = 1 ⇒ q_t = 0`; `m > 1 ⇒ ∃! q* ∈ [0, 1)` least fixed point & `q_t → q*`), & Erdős–Rényi/Poisson `q* = exp(c(q* - 1))` threshold at `c = 1`; `M/M/1` detailed balance, `ρ < 1` normalizability iff (non-existence for `ρ ≥ 1`), exact `L, Var, W, L_q, W_q`, Little's Law, general finite-job `intervalIntegral` sample-path Little's Law, `M/M/c` Erlang-C normalization iff `ρ < 1`, non-existence for `ρ ≥ 1`, mean departure flux `= λ`, & exact finite-path CTMC time-reversibility (Kelly's formulation of Burke's theorem); Eigen replicator–mutator 3-regime Bernoulli ODE transition at `Q σ = 1` (`e^{(Qσ-1)t}`, exact `Θ(1/t)`, logistic `→ x*`), exact `L_max = log σ / (-log(1 - μ))` (`≤ log σ / μ`), & `2×2` quasispecies matrix crossing; parameterized Braess network (`c ≥ 0`) phase transition at `c_crit = 1/2` (`PoA = 2(2 - c)/3 ∈ (1, 4/3]` vs `1`) & exact social-optimum gap `½(x-y)² + ½z² + cz`; plus binary `m = 3/2, q* = 1/3`, cubic `m = 2, q* = (√3-1)/2`, Poisson `c = 2`, `M/M/1` (`ρ = 1/2`), `M/M/2`, Eigen (`σ = 4, μ = 1/2`), & Braess (`c = 0, 1/4, 1/2`) witnesses. Gap: infinite-support Galton–Watson & Kesten–Stigum `L log L`, continuous-time Poisson departure-process filtration for Burke, full multi-sequence Hamming-space Eigen quasispecies, & general Pigou/roughness Price-of-Anarchy bounds. |
 | **`O-16`** | `O` | Mechanism Design (VCG/Myerson/Bulow–Klemperer), Gale–Shapley Stable Matching, DRO (`χ²`/`TV`/`W₁`) & Rado–Edmonds Matroid Greedy `iff` | 🟡 PROTOTYPE | `O52` (234th Lean file, **2,210 verified declarations!** — completes Tier-16 quartet `{M-16, A-16, D-16, O-16}`!) — exact VCG DSIC, IR (**capturing missing hypothesis `0 ≤ t ωP`!**), & nonnegative Clarke-pivot payments over arbitrary `Ω` & `n` agents (+ Vickrey 2nd-price dominance), exact Myerson 1D Lemma (`IsDSIC1D ↔ MonotoneOn ∧ p(v) = p(0) + v x(v) - ∫_0^v x`) via elementary Riemann-sum squeeze, Revenue Equivalence up to `p(0)`, `Uniform[0, 1]` optimal reserve `r* = 1/2`, & strict `n`-bidder Bulow–Klemperer dominance (`myersonRevOpt n < vickreyRevNoRes n`, all `n ≥ 1`); complete deferred-acceptance Gale–Shapley on arbitrary `Fin n` bijective strict rankings (termination, bijection, zero blocking pairs, proposer-optimality, & receiver-pessimality); Namkoong–Duchi `χ²`-DRO upper bound `empMean + √(ρ empVar)`, Lagrange dual variance-regularized bound, exact interior attainment (`0 < empVar`, `∀ i, √(ρ/V)(μ - ℓ_i) ≤ 1`), exact `TV`-DRO range bound & mass-shift attainment, & finite-metric `W₁`-DRO Kantorovich–Rubinstein coupling bound; full **Rado–Edmonds `iff`** on arbitrary finite hereditary `(Fin n, I)` (`HasExchange I ↔ ∀ w ≥ 0, greedy max-weight`, invariant `greedyPrefix ∩ (A ∪ B) = A ∩ prefixFinset`); plus `n = 1, 2` Bulow–Klemperer (`1/4 < 1/3`, `5/12 < 1/2`), `n = 2` GS lattice, 3-point `χ²`-DRO equality (`4/3`), & 3-element non-matroid failure (`3/2 < 2`) witnesses. Gap: general regular-distribution Myerson optimality & Bulow–Klemperer, optimal-coupling existence for finite `W₁`-DRO & continuous `MeasureTheory` Kantorovich duality, and matroid intersection / Edmonds' polynomial-time algorithm. |
 | **`M-17`** | `M` | Extremal Combinatorics, Probabilistic Method & Polynomial Method (Turán/Mantel, LYM/Sperner, EKR, Ramsey, LLL & Schwartz–Zippel) | 🟡 PROTOTYPE | `M52` (235th Lean file, **2,235 verified declarations!** — opens Tier-17!) — full **Turán's Theorem** (`K_{r+1}`-free ⇒ `e(G) ≤ e(T(n, r))`, all `n, r ≥ 1`, via `K_r`-removal induction), exact quadratic variance identity `2 e(T(n,r)) + ∑ a_i² = n²`, classical real bound `(1 - 1/r) n²/2`, & **Mantel's Theorem** (`e(G) ≤ n²/4`, `T(n, 2)` tightness); exact **LYM inequality** (`∑ 1/C(n, |A|) ≤ 1` via maximal-chain permutation counting) & **Sperner's Theorem** (`|ℱ| ≤ C(n, ⌊n/2⌋)` + middle-layer tightness); exact **Erdős–Ko–Rado** (`k ≥ 1, n ≥ 2k`, `|ℱ| ≤ C(n-1, k-1)` via Katona cyclic-arc pairing + star attainment); exact **Ramsey `R(3, 3) = 6`** (`IsRamsey33 n ↔ 6 ≤ n` via pigeonhole + `C₅`) & **Erdős (1947) probabilistic bound** (`C(n, k)·2 < 2^{C(k,2)}` ⇒ `R(k, k) > ⌊2^{(k-1)/2}⌋` for all `k ≥ 3`); strictly stronger **Lopsided Asymmetric LLL** (`≤` condition, `∏(1 - x_i) > 0`), **Symmetric LLL** (`e p_max (d + 1) ≤ 1`, incl. `d = 0, m = 0`), & exact **Schwartz–Zippel Lemma** over ANY integral domain `K` and ANY `n : ℕ` (incl. `n = 0`, via self-contained `peelVar`/`unpeelVar` + `Polynomial.card_roots'`) + PIT probability/nonvanishing corollaries; plus `T(6,2)=9`, `T(6,3)=12`, Sperner `6`, EKR `4`, `C₅`, `R(4,4) ≥ 7` (`30 < 64`), & `X₀X₁-1` over `ZMod 5` (`4 ≤ 10`) witnesses. Gap: stability/supersaturation (Erdős–Stone–Simonovits), algorithmic Moser–Tardos LLL, Combinatorial Nullstellensatz, & off-diagonal Ramsey/Zarankiewicz bounds. |
+| **`A-17`** | `A` | RKHS/Kernel Geometry, Zaslavsky ReLU Regions, Tropical Equivalence & JL/Achlioptas Embeddings | 🟡 PROTOTYPE | `A52` (236th Lean file, **2,263 verified declarations!**) — self-contained **Schur Hadamard-product PSD theorem** (`A, B ⪰ 0 ⇒ A ⊙ B ⪰ 0`), Hadamard-power & entrywise `exp(c K)` PSD closure, **Gaussian RBF kernel** PSD for all `γ ≥ 0`, **Aronszajn Finite-Sample Representer Theorem** in ANY real inner product space `H` (via self-contained `gsProj`, zero completeness), exact **KRR** `(K + λ I)⁻¹ y` optimality & prediction uniqueness (`λ > 0`), & **finite Bochner's theorem on `ZMod N`**; exact **Buck/Zaslavsky hyperplane-arrangement bound** `|signVecs m d H| ≤ ∑_{j=0}^d C(m, j)` (all `m, d`, NO general position!), 1D tightness `m + 1`, & depth-`L` tent `2^L + 1` alternating `0/1` extrema; exact **Zhang–Naitzat–Lim (2018) tropical max-plus rational equivalence** (bidirectional `ReLUNet d ↔ P - Q`, convexity & `≤ |terms|` affine-piece covering); exact `cosh u ≤ exp(u²/2)` & Rademacher sub-Gaussian MGF, Achlioptas projection unbiasedness & exact variance `(2/k)(‖x‖₂⁴ - ∑ x_j⁴) ≤ (2/k)‖x‖₂⁴`, & Chebyshev JL `(1 ± ε)` existence (`k ε² > N(N-1)`); plus 3×3 RBF PSD, 2D 3-line `7`, `|x|` tropical split, & `d=2, k=4` variance `1 < 2` witnesses. Gap: multi-layer Montúfar composition upper bound, universal `s₄ < s₂²` theorem, Chernoff-based `O(ε⁻² log N)` JL bound, & infinite-D continuous Bochner/RKHS. |
 
 
 ---
@@ -228,7 +229,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`E24`** (13 thms): E24: Twin Indefinite `Sym(2)` Warped Cone, Universal `-1/3` Anti-Scalar Duality, — `L = 3` Real Matrix Pullbac…
 - **`E25`** (5 thms): E25: All-Depth Balanced Indefinite Matrix Pullback, Infinite-Depth Curvature Convergence — (Outer `1 + sec²(2φ…
 
-### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (50 modules)
+### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (51 modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -279,8 +280,9 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A49`** (4 thms): A49 — Harmonic Analysis, Circulant/CNN Equivariance, Donoho–Stark Uncertainty, Aliasing & Haar/FNO (`A-14`)
 - **`A50`** (4 thms): A50 (`A-15` | NEW Level-2 Frontier: Hamiltonian/Symplectic Neural Nets, Continuous Adjoint ODEs & RealNVP Flow…
 - **`A51`** (4 thms): A51 (`A-16` | NEW Level-2 Frontier: Boolean Walsh–Fourier Analysis, Bonami–Beckner Hypercontractivity, Noise S…
+- **`A52`** (15 thms): A52 (`A-17` | NEW Level-2 Frontier: RKHS/Kernel Geometry, Zaslavsky ReLU Linear-Region Bounds, Tropical Ration…
 
-### Pillar 3 (`O`) — Optimizers & Large-Step Stability (51 modules)
+### Pillar 3 (`O`) — Optimizers & Large-Step Stability (52 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -332,8 +334,9 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O50`** (4 thms): O50 (`O-14` | NEW Level-2 Frontier: Conic/LP Duality, Zero-Sum Minimax, Submodular `(1 - 1/e)` & Adversarial `…
 - **`O51`** (3 thms): O51 (`O-15` | NEW Level-2 Frontier: Optimal Control, Discrete LQR/DARE, Kalman Duality & `H_∞` Riccati)
 - **`O52`** (4 thms): O52 (`O-16` | NEW Level-2 Frontier: Mechanism Design, Gale–Shapley Stable Matching, DRO Dualities & Rado–Edmon…
+- **`O53`** (6 thms): O53 (`O-17` | NEW Level-2 Frontier: EXP3 Adversarial Bandits, SVRG Variance Reduction, Zeroth-Order Smoothing …
 
-### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (50 modules)
+### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (51 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -384,6 +387,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D49`** (4 thms): D49 — Ergodic Theory (Kac, Koopman, Weyl), Robbins–Monro `O(1/t)` & TD(0) On- vs. Off-Policy Dichotomy (`D-14`…
 - **`D50`** (4 thms): D50 (`D-15` | NEW Level-2 Frontier: Lorenz Dissipative Chaos, Hopf Bifurcations, Lotka–Volterra & SIR/SIS `R₀ …
 - **`D51`** (4 thms): D51 (`D-16` | NEW Level-2 Frontier: Branching Processes & Percolation Threshold, Queueing Theory, Eigen Error …
+- **`D52`** (10 thms): D52 (`D-17` | NEW Level-2 Frontier: Li–Yorke Period-3 Chaos, Derrida REM Freezing Transition, Harris–FKG/Russo…
 
 ### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (51 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -441,6 +445,123 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `A52` — A52 (`A-17` | NEW Level-2 Frontier: RKHS/Kernel Geometry, Zaslavsky ReLU Linear-Region Bounds, Tropical Rational Equivalence & Achlioptas/JL Embeddings)
+*File*: `TheoryLab/NNSubRiemannian/A52RKHSZaslavskyTropicalAndJL.lean` (1913 lines | 15 theorems, 13 lemmas, 20 defs)
+
+```lean
+theorem schur_hadamard_psd {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
+    (hA : IsSymPSD A) (hB : IsSymPSD B) : IsSymPSD (hadamard A B)
+
+theorem gaussian_rbf_kernel_psd {n d : ℕ} (x : Fin n → Fin d → ℝ) {γ : ℝ} (hγ : 0 ≤ γ) :
+    IsSymPSD (fun i j => Real.exp (-γ * ∑ r : Fin d, (x i r - x j r) ^ 2))
+
+theorem aronszajn_representer_theorem {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    {n : ℕ} (x : Fin n → H) (ℓ : (Fin n → ℝ) → ℝ) (g : ℝ → ℝ) (hg : StrictMono g)
+    (fstar : H)
+    (hmin : ∀ f : H,
+      ℓ (fun i => inner ℝ fstar (x i)) + g (‖fstar‖ ^ 2) ≤
+      ℓ (fun i => inner ℝ f (x i)) + g (‖f‖ ^ 2)) :
+    fstar ∈ Submodule.span ℝ (Set.range x)
+
+theorem krr_optimal_and_unique_pred {n : ℕ} {K : Matrix (Fin n) (Fin n) ℝ}
+    (hK : IsSymPSD K) {lam : ℝ} (hlam : 0 < lam) (y : Fin n → ℝ) :
+    IsUnit (K + lam • (1 : Matrix (Fin n) (Fin n) ℝ)) ∧
+    let αstar := (K + lam • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹.mulVec y
+    ∀ α : Fin n → ℝ,
+      ((∑ i, (K.mulVec αstar i - y i) ^ 2) + lam * ∑ i, ∑ j, αstar i * K i j * αstar j ≤
+       (∑ i, (K.mulVec α i - y i) ^ 2) + lam * ∑ i, ∑ j, α i * K i j * α j) ∧
+      ((∑ i, (K.mulVec αstar i - y i) ^ 2) + lam * ∑ i, ∑ j, αstar i * K i j * αstar j =
+       (∑ i, (K.mulVec α i - y i) ^ 2) + lam * ∑ i, ∑ j, α i * K i j * α j →
+       K.mulVec α = K.mulVec αstar)
+
+theorem zmod_bochner_iff {N : ℕ} [NeZero N] (h : ZMod N → ℂ)
+    (hherm : ∀ k : ZMod N, h (-k) = starRingEnd ℂ (h k)) :
+    (∀ x : ZMod N → ℂ, 0 ≤ (∑ n : ZMod N, circConv N h x n * starRingEnd ℂ (x n)).re) ↔
+      (∀ k : ZMod N, (dft N h k).im = 0 ∧ 0 ≤ (dft N h k).re)
+
+theorem rkhs_schur_bochner_and_representer :
+    (∀ {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ},
+      IsSymPSD A → IsSymPSD B → IsSymPSD (hadamard A B)) ∧
+    (∀ {n d : ℕ} (x : Fin n → Fin d → ℝ) {γ : ℝ}, 0 ≤ γ →
+      IsSymPSD (fun i j => Real.exp (-γ * ∑ r : Fin d, (x i r - x j r) ^ 2))) ∧
+    (∀ {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] {n : ℕ}
+      (x : Fin n → H) (ℓ : (Fin n → ℝ) → ℝ) (g : ℝ → ℝ), StrictMono g →
+      ∀ fstar : H,
+        (∀ f : H, ℓ (fun i => inner ℝ fstar (x i)) + g (‖fstar‖ ^ 2) ≤
+          ℓ (fun i => inner ℝ f (x i)) + g (‖f‖ ^ 2)) →
+        fstar ∈ Submodule.span ℝ (Set.range x)) ∧
+    (∀ {N : ℕ} [NeZero N] (h : ZMod N → ℂ),
+      (∀ k, h (-k) = starRingEnd ℂ (h k)) →
+      ((∀ x : ZMod N → ℂ, 0 ≤ (∑ n, circConv N h x n * starRingEnd ℂ (x n)).re) ↔
+        (∀ k, (dft N h k).im = 0 ∧ 0 ≤ (dft N h k).re)))
+
+theorem hyperplane_regions_le_buck :
+    ∀ (m d : ℕ) (H : Fin m → (Fin d → ℝ) × ℝ), (signVecs m d H).card ≤ buck m d
+
+theorem hyperplane_regions_1d_tight {m : ℕ} (t : Fin m → ℝ) (ht : StrictMono t) :
+    let H : Fin m → (Fin 1 → ℝ) × ℝ := fun i => (fun _ => 1, -t i)
+    (signVecs m 1 H).card = m + 1
+
+theorem tent_iter_alternating_extrema :
+    ∀ L : ℕ, ∀ k : ℕ, k ≤ 2 ^ L →
+      tent^[L] ((k : ℝ) / (2 : ℝ) ^ L) = if Even k then 0 else 1
+
+theorem zaslavsky_and_relu_linear_regions :
+    (∀ (m d : ℕ) (H : Fin m → (Fin d → ℝ) × ℝ), (signVecs m d H).card ≤ buck m d) ∧
+    (∀ {m : ℕ} (t : Fin m → ℝ), StrictMono t →
+      (signVecs m 1 (fun i => (fun _ => 1, -t i))).card = m + 1) ∧
+    (∀ L k : ℕ, k ≤ 2 ^ L → tent^[L] ((k : ℝ) / (2 : ℝ) ^ L) = if Even k then 0 else 1)
+
+theorem relu_tropical_rational_equiv {d : ℕ} :
+    (∀ f : ReLUNet d, ∃ P Q : TropPoly d, ∀ x : Fin d → ℝ, f.eval x = P.eval x - Q.eval x) ∧
+    (∀ P Q : TropPoly d, ∃ f : ReLUNet d, ∀ x : Fin d → ℝ, f.eval x = P.eval x - Q.eval x) ∧
+    (∀ P : TropPoly d,
+      (∀ {t : ℝ}, 0 ≤ t → t ≤ 1 → ∀ x y,
+        P.eval (fun i => t * x i + (1 - t) * y i) ≤ t * P.eval x + (1 - t) * P.eval y) ∧
+      (∀ x, ∃ ab ∈ P.terms, P.eval x = vdot ab.1 x + ab.2))
+
+theorem rademacher_subgaussian_mgf :
+    ∀ {d : ℕ} (x : Fin d → ℝ) (s : ℝ),
+      ((1 : ℝ) / (2 : ℝ) ^ d) * ∑ r : Fin d → Bool, Real.exp (s * ∑ j : Fin d, rSign (r j) * x j) =
+        ∏ j : Fin d, Real.cosh (s * x j) ∧
+      ∏ j : Fin d, Real.cosh (s * x j) ≤ Real.exp (s ^ 2 * (∑ j : Fin d, (x j) ^ 2) / 2)
+
+theorem achlioptas_unbiased_and_variance {k d : ℕ} (hk : 1 ≤ k) (x : Fin d → ℝ) :
+    let Ω := Fin k → Fin d → Bool
+    let w : ℝ := 1 / (2 : ℝ) ^ (k * d)
+    let s2 : ℝ := ∑ j : Fin d, (x j) ^ 2
+    let s4 : ℝ := ∑ j : Fin d, (x j) ^ 4
+    w * ∑ R : Ω, achlioptasNormSq R x = s2 ∧
+    w * ∑ R : Ω, (achlioptasNormSq R x - s2) ^ 2 = (2 / (k : ℝ)) * (s2 ^ 2 - s4) ∧
+    (2 / (k : ℝ)) * (s2 ^ 2 - s4) ≤ (2 / (k : ℝ)) * s2 ^ 2
+
+theorem achlioptas_jl_chebyshev_existence {N d k : ℕ} (x : Fin N → Fin d → ℝ)
+    {ε : ℝ} (hε : 0 < ε) (hk : ((N * (N - 1) : ℕ) : ℝ) < (k : ℝ) * ε ^ 2) :
+    ∃ R : Fin k → Fin d → Bool, ∀ i j : Fin N,
+      (1 - ε) * (∑ r : Fin d, (x i r - x j r) ^ 2) ≤
+        achlioptasNormSq R (fun r => x i r - x j r) ∧
+      achlioptasNormSq R (fun r => x i r - x j r) ≤
+        (1 + ε) * (∑ r : Fin d, (x i r - x j r) ^ 2)
+
+theorem achlioptas_jl_and_a52_witness :
+    (let pts : Fin 3 → Fin 2 → ℝ := ![![0, 0], ![1, 0], ![0, 1]]
+     IsSymPSD (fun i j => Real.exp (-1 * ∑ r : Fin 2, (pts i r - pts j r) ^ 2))) ∧
+    (let H : Fin 3 → (Fin 2 → ℝ) × ℝ :=
+       ![(fun i => if i = 0 then 1 else 0, 0),
+         (fun i => if i = 1 then 1 else 0, 0),
+         (fun _ => 1, -1)]
+     (signVecs 3 2 H).card = 7 ∧ buck 3 2 = 7) ∧
+    (let P : TropPoly 1 := (TropPoly.coord 0).tmax ⟨{(fun _ => -1, 0)}, Finset.singleton_nonempty _⟩
+     let Q : TropPoly 1 := TropPoly.const 0
+     ∀ x : Fin 1 → ℝ, P.eval x - Q.eval x = |x 0|) ∧
+    (let x : Fin 2 → ℝ := ![1, 1]
+     let w : ℝ := 1 / (2 : ℝ) ^ (4 * 2)
+     w * ∑ R : Fin 4 → Fin 2 → Bool, achlioptasNormSq R x = 2 ∧
+     w * ∑ R : Fin 4 → Fin 2 → Bool, (achlioptasNormSq R x - 2) ^ 2 = 1 ∧
+     (1 : ℝ) < (2 / (4 : ℝ)) * (2 : ℝ) ^ 2)
+
+```
 
 ### `M52` — M52 (`M-17` | NEW Level-2 Frontier: Extremal Combinatorics, Probabilistic Method & Polynomial Method)
 *File*: `TheoryLab/NNSubRiemannian/M52ExtremalProbabilisticAndPolynomial.lean` (2373 lines | 14 theorems, 11 lemmas, 20 defs)
@@ -567,99 +688,5 @@ theorem extremal_prob_poly_m52_witness :
      p ≠ 0 ∧ p.totalDegree ≤ 2 ∧
        ((Fintype.piFinset fun _ : Fin 2 => (Finset.univ : Finset (ZMod 5))).filter
          (fun x => MvPolynomial.eval x p = 0)).card = 4 ∧ 4 ≤ 2 * 5)
-
-```
-
-### `O52` — O52 (`O-16` | NEW Level-2 Frontier: Mechanism Design, Gale–Shapley Stable Matching, DRO Dualities & Rado–Edmonds Matroid `iff`)
-*File*: `TheoryLab/NNSubRiemannian/O52MechanismStableMatchingDROAndMatroid.lean` (1487 lines | 4 theorems, 1 lemmas, 21 defs)
-
-```lean
-theorem vcg_myerson_and_bulow_klemperer :
-    (∀ {n : ℕ} {Ω : Type*} (v : Fin n → Ω → ℝ) (i : Fin n) (t b : Ω → ℝ)
-        (ωT ωB ωP : Ω),
-      (∀ ω, totalWelfare (updateVal v i t) ω ≤ totalWelfare (updateVal v i t) ωT) →
-      (∀ ω, otherWelfare v i ω ≤ otherWelfare v i ωP) →
-      0 ≤ t ωP →
-      let hP := otherWelfare v i ωP
-      t ωB - vcgPay (updateVal v i b) i ωB hP ≤ t ωT - vcgPay (updateVal v i t) i ωT hP ∧
-      0 ≤ t ωT - vcgPay (updateVal v i t) i ωT hP ∧
-      0 ≤ vcgPay (updateVal v i t) i ωT hP) ∧
-    (∀ (t b M : ℝ),
-      (if b ≥ M then t - M else 0) ≤ (if t ≥ M then t - M else 0) ∧
-      0 ≤ (if t ≥ M then t - M else 0)) ∧
-    (∀ {B : ℝ} (x p : ℝ → ℝ), 0 ≤ B →
-      IntervalIntegrable x MeasureTheory.volume 0 B →
-      (IsDSIC1D x p B ↔
-        MonotoneOn x (Set.Icc 0 B) ∧
-        ∀ v ∈ Set.Icc 0 B, p v = p 0 + v * x v - ∫ t in (0 : ℝ)..v, x t)) ∧
-    (∀ {B : ℝ} (x p₁ p₂ : ℝ → ℝ), 0 ≤ B →
-      IntervalIntegrable x MeasureTheory.volume 0 B →
-      IsDSIC1D x p₁ B → IsDSIC1D x p₂ B → p₁ 0 = p₂ 0 →
-      ∀ v ∈ Set.Icc 0 B, p₁ v = p₂ v) ∧
-    (∀ (r : ℝ), r ∈ Set.Icc 0 1 →
-      (∫ v in r..1, (2 * v - 1)) = r * (1 - r) ∧ r * (1 - r) ≤ 1 / 4 ∧
-      (r * (1 - r) = 1 / 4 ↔ r = 1 / 2)) ∧
-    (∀ (n : ℕ), 1 ≤ n →
-      (n : ℝ) * (∫ v in (1 / 2 : ℝ)..1, (2 * v - 1) * v ^ (n - 1)) = myersonRevOpt n ∧
-      ((n : ℝ) + 1) * (∫ v in (0 : ℝ)..1, (2 * v - 1) * v ^ n) = vickreyRevNoRes n ∧
-      myersonRevOpt n < vickreyRevNoRes n)
-
-theorem gale_shapley_stable_matching {n : ℕ} (mRank wRank : Fin n → Fin n → Fin n)
-    (hm : ∀ m, Function.Bijective (mRank m))
-    (hw : ∀ w, Function.Bijective (wRank w)) :
-    ∃ σ : Equiv.Perm (Fin n),
-      IsStableMatching mRank wRank σ ∧
-      (∀ τ : Equiv.Perm (Fin n), IsStableMatching mRank wRank τ →
-        (∀ m : Fin n, mRank m (σ m) ≤ mRank m (τ m)) ∧
-        (∀ w : Fin n, wRank w (τ.symm w) ≤ wRank w (σ.symm w)))
-
-theorem dro_chi2_tv_and_wasserstein_duality {n : ℕ} (hn : 0 < n) :
-    (∀ (ℓ p : Fin n → ℝ) (ρ : ℝ), 0 ≤ ρ → (∑ i, p i = 1) → chi2Unif p ≤ ρ →
-      ∑ i, p i * ℓ i ≤ empMean ℓ + Real.sqrt (ρ * empVar ℓ)) ∧
-    (∀ (ℓ p : Fin n → ℝ) (ρ lam η : ℝ), 0 < lam → (∑ i, p i = 1) → chi2Unif p ≤ ρ →
-      ∑ i, p i * ℓ i ≤ empMean ℓ + lam * ρ + (1 / (4 * lam * (n : ℝ))) * ∑ i, (ℓ i - η) ^ 2) ∧
-    (∀ (ℓ : Fin n → ℝ) (ρ : ℝ), 0 ≤ ρ → 0 < empVar ℓ →
-      (∀ i, Real.sqrt (ρ / empVar ℓ) * (empMean ℓ - ℓ i) ≤ 1) →
-      let pStar : Fin n → ℝ := fun i => (1 / (n : ℝ)) * (1 + Real.sqrt (ρ / empVar ℓ) * (ℓ i - empMean ℓ))
-      (∀ i, 0 ≤ pStar i) ∧ (∑ i, pStar i = 1) ∧ chi2Unif pStar = ρ ∧
-      ∑ i, pStar i * ℓ i = empMean ℓ + Real.sqrt (ρ * empVar ℓ)) ∧
-    (∀ (ℓ p q : Fin n → ℝ) (ρ Lmin Lmax : ℝ),
-      (∑ i, p i = 1) → (∑ i, q i = 1) → finTV p q ≤ ρ →
-      (∀ i, Lmin ≤ ℓ i ∧ ℓ i ≤ Lmax) →
-      ∑ i, p i * ℓ i ≤ ∑ i, q i * ℓ i + ρ * (Lmax - Lmin)) ∧
-    (∀ (ℓ q : Fin n → ℝ) (ρ : ℝ) (iMin iMax : Fin n),
-      0 ≤ ρ → (∀ i, 0 ≤ q i) → (∑ i, q i = 1) → ρ ≤ q iMin → iMin ≠ iMax →
-      let pStar : Fin n → ℝ := fun i =>
-        if i = iMax then q i + ρ else if i = iMin then q i - ρ else q i
-      (∀ i, 0 ≤ pStar i) ∧ (∑ i, pStar i = 1) ∧ finTV pStar q = ρ ∧
-      ∑ i, pStar i * ℓ i = ∑ i, q i * ℓ i + ρ * (ℓ iMax - ℓ iMin)) ∧
-    (∀ (d : Fin n → Fin n → ℝ) (f p q : Fin n → ℝ) (π : Fin n → Fin n → ℝ) (L ε : ℝ),
-      0 ≤ L → (∀ x y, 0 ≤ π x y) →
-      (∀ x, ∑ y, π x y = p x) → (∀ y, ∑ x, π x y = q y) →
-      (∀ x y, |f x - f y| ≤ L * d x y) →
-      (∑ x, ∑ y, π x y * d x y ≤ ε) →
-      ∑ x, p x * f x - ∑ y, q y * f y ≤ L * ε)
-
-theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
-    (∀ {n : ℕ} (I : Finset (Fin n) → Prop), IsHereditary I →
-      (HasExchange I ↔
-        ∀ (w : Fin n → ℝ) (ord : Equiv.Perm (Fin n)),
-          (∀ e, 0 ≤ w e) →
-          (∀ i j : Fin n, i ≤ j → w (ord j) ≤ w (ord i)) →
-          ∀ B : Finset (Fin n), I B → ∑ e ∈ B, w e ≤ ∑ e ∈ greedySet I ord, w e)) ∧
-    (myersonRevOpt 1 = 1 / 4 ∧ vickreyRevNoRes 1 = 1 / 3 ∧ myersonRevOpt 1 < vickreyRevNoRes 1 ∧
-     myersonRevOpt 2 = 5 / 12 ∧ vickreyRevNoRes 2 = 1 / 2 ∧ myersonRevOpt 2 < vickreyRevNoRes 2 ∧
-     (let mR : Fin 2 → Fin 2 → Fin 2 := ![id, Equiv.swap 0 1]
-      let wR : Fin 2 → Fin 2 → Fin 2 := ![Equiv.swap 0 1, id]
-      IsStableMatching mR wR (Equiv.refl _) ∧ IsStableMatching mR wR (Equiv.swap 0 1)) ∧
-     (let ℓ : Fin 3 → ℝ := ![0, 1, 2]; let p : Fin 3 → ℝ := ![1 / 6, 1 / 3, 1 / 2]
-      empMean ℓ = 1 ∧ empVar ℓ = 2 / 3 ∧ chi2Unif p = 1 / 6 ∧
-      ∑ i, p i * ℓ i = 4 / 3 ∧ empMean ℓ + Real.sqrt ((1 / 6) * empVar ℓ) = 4 / 3) ∧
-     (let I : Finset (Fin 3) → Prop := fun S => S = ∅ ∨ S = {0} ∨ S = {1} ∨ S = {2} ∨ S = {1, 2}
-      let w : Fin 3 → ℝ := ![3 / 2, 1, 1]
-      IsHereditary I ∧ ¬ HasExchange I ∧
-      greedySet I (Equiv.refl _) = {0} ∧
-      ∑ e ∈ greedySet I (Equiv.refl _), w e = 3 / 2 ∧
-      ∑ e ∈ ({1, 2} : Finset (Fin 3)), w e = 2))
 
 ```

@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f0901f0`, committed `2026-12-28 13:33:20 +0000`)
-- **Generated**: `2026-12-28 13:37 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 235 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `235` Lean files (`183,922` lines), **`1463`** public `theorem` declarations, **`769`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=51 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `a69a4c0`, committed `2026-12-28 14:14:29 +0000`)
+- **Generated**: `2026-12-28 14:18 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 238 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `238` Lean files (`188,633` lines), **`1494`** public `theorem` declarations, **`791`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
 
 ---
-## All 51 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 52 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -4842,5 +4842,107 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
       greedySet I (Equiv.refl _) = {0} ∧
       ∑ e ∈ greedySet I (Equiv.refl _), w e = 3 / 2 ∧
       ∑ e ∈ ({1, 2} : Finset (Fin 3)), w e = 2))
+
+```
+
+### `O53` — O53 (`O-17` | NEW Level-2 Frontier: EXP3 Adversarial Bandits, SVRG Variance Reduction, Zeroth-Order Smoothing & Prophet / Secretary Online Selection)
+*File*: `TheoryLab/NNSubRiemannian/O53EXP3SVRGZerothOrderAndProphet.lean` (1454 lines | 6 theorems, 2 lemmas, 12 defs)
+
+```lean
+theorem exp3_adversarial_bandit_regret {K : ℕ} (hK : 1 ≤ K) :
+    (∀ (T : ℕ) (η : ℝ), 0 < η → ∀ (ℓ : ℕ → Fin K → ℝ),
+      (∀ t i, 0 ≤ ℓ t i) → (∀ t i, ℓ t i ≤ 1) →
+      ∀ iStar : Fin K,
+        exp3Loss η ℓ T 0 - (∑ t ∈ Finset.range T, ℓ t iStar) ≤
+          Real.log (K : ℝ) / η + η * (K : ℝ) * (T : ℝ) / 2) ∧
+    (2 ≤ K → ∀ (T : ℕ), 1 ≤ T → ∀ (ℓ : ℕ → Fin K → ℝ),
+      (∀ t i, 0 ≤ ℓ t i) → (∀ t i, ℓ t i ≤ 1) →
+      ∀ iStar : Fin K,
+        let ηstar := Real.sqrt (2 * Real.log (K : ℝ) / ((K : ℝ) * (T : ℝ)))
+        exp3Loss ηstar ℓ T 0 - (∑ t ∈ Finset.range T, ℓ t iStar) ≤
+          Real.sqrt (2 * (T : ℝ) * (K : ℝ) * Real.log (K : ℝ)))
+
+theorem svrg_linear_convergence {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} (hn : 1 ≤ n)
+    (f : Fin n → E → ℝ) (g : Fin n → E → E) (xstar : E) {L μ : ℝ}
+    (hL : 0 < L) (hμ : 0 < μ)
+    (hcoco : ∀ (i : Fin n) (x : E),
+      ‖g i x - g i xstar‖ ^ 2 ≤ 2 * L * (f i x - f i xstar - inner ℝ (g i xstar) (x - xstar)))
+    (hopt : ∑ i : Fin n, g i xstar = 0)
+    (hsc : ∀ x : E,
+      (μ / 2) * ‖x - xstar‖ ^ 2 ≤ (1 / (n : ℝ)) * ∑ i : Fin n, (f i x - f i xstar)) :
+    let F : E → ℝ := fun x => (1 / (n : ℝ)) * ∑ i : Fin n, f i x
+    let gF : E → E := fun x => (1 / (n : ℝ)) • ∑ i : Fin n, g i x
+    let v : E → E → Fin n → E := fun x xtilde i => g i x - g i xtilde + gF xtilde
+    (∀ x xtilde : E,
+      (1 / (n : ℝ)) • ∑ i : Fin n, v x xtilde i = gF x ∧
+      (1 / (n : ℝ)) * ∑ i : Fin n, ‖v x xtilde i‖ ^ 2 ≤
+        4 * L * ((F x - F xstar) + (F xtilde - F xstar))) ∧
+    (∀ (η : ℝ), 0 < η → η < 1 / (2 * L) → ∀ (m : ℕ), 1 ≤ m →
+      ∀ (xtilde : E) (traj : ℕ → E) (h0 : traj 0 = xtilde)
+        (hstep : ∀ k < m,
+          ‖traj (k + 1) - xstar‖ ^ 2 ≤
+            ‖traj k - xstar‖ ^ 2 - 2 * η * inner ℝ (gF (traj k)) (traj k - xstar) +
+              η ^ 2 * ((1 / (n : ℝ)) * ∑ i : Fin n, ‖v (traj k) xtilde i‖ ^ 2))
+        (hconv : ∀ k < m, F (traj k) - F xstar ≤ inner ℝ (gF (traj k)) (traj k - xstar)),
+      (1 / (m : ℝ)) * ∑ k ∈ Finset.range m, (F (traj k) - F xstar) ≤
+        (1 / (μ * η * (1 - 2 * L * η) * (m : ℝ)) + 2 * L * η / (1 - 2 * L * η)) *
+          (F xtilde - F xstar)) ∧
+    (∀ (m : ℕ), 50 * L / μ ≤ (m : ℝ) →
+      1 / (μ * (1 / (10 * L)) * (1 - 2 * L * (1 / (10 * L))) * (m : ℝ)) +
+        2 * L * (1 / (10 * L)) / (1 - 2 * L * (1 / (10 * L))) ≤ 1 / 2)
+
+theorem zeroth_order_smoothing_bounds {d : ℕ} (μ : ℝ) (hμ : 0 < μ) :
+    (∀ (f : (Fin d → ℝ) → ℝ) {L : ℝ}, 0 ≤ L →
+      (∀ x y, |f x - f y| ≤ L * Real.sqrt (∑ j : Fin d, (x j - y j) ^ 2)) →
+      ∀ x, |radSmooth f μ x - f x| ≤ μ * Real.sqrt (d : ℝ) * L) ∧
+    (∀ (f : (Fin d → ℝ) → ℝ) (grad : Fin d → ℝ) (x : Fin d → ℝ) {L1 : ℝ}, 0 ≤ L1 →
+      (∀ h : Fin d → ℝ,
+        |f (fun j => x j + h j) - f x - ∑ j : Fin d, grad j * h j| ≤
+          (L1 / 2) * ∑ j : Fin d, (h j) ^ 2) →
+      (|radSmooth f μ x - f x| ≤ (L1 / 2) * (d : ℝ) * μ ^ 2) ∧
+      (∑ j : Fin d, (radExp (fun r => zoGradFwd f μ x r j) - grad j) ^ 2 ≤
+        ((L1 / 2) * (d : ℝ) * μ) ^ 2) ∧
+      (radExp (fun r => ∑ j : Fin d, (zoGradFwd f μ x r j) ^ 2) ≤
+        2 * (d : ℝ) * (∑ j : Fin d, (grad j) ^ 2) + (L1 ^ 2 / 2) * (d : ℝ) ^ 3 * μ ^ 2)) ∧
+    (∀ (A : Fin d → Fin d → ℝ) (hA : ∀ i j, A j i = A i j) (b : Fin d → ℝ) (c : ℝ)
+      (x : Fin d → ℝ) (j : Fin d),
+      let q : (Fin d → ℝ) → ℝ := fun z =>
+        (1 / 2) * (∑ i, ∑ k, z i * A i k * z k) + (∑ i, b i * z i) + c
+      radExp (fun r => zoGradCent q μ x r j) = (∑ k, A j k * x k) + b j)
+
+theorem samuel_cahn_prophet_inequality {n : ℕ} (m : Fin n → ℕ)
+    (p : ∀ i, Fin (m i) → ℝ) (x : ∀ i, Fin (m i) → ℝ)
+    (hp_nn : ∀ i s, 0 ≤ p i s) (hp_sum : ∀ i, ∑ s : Fin (m i), p i s = 1)
+    (hx_nn : ∀ i s, 0 ≤ x i s) :
+    let exMax : ℝ := ∑ ω : ∀ i : Fin n, Fin (m i),
+      (∏ i : Fin n, p i (ω i)) * (Finset.univ.fold max (0 : ℝ) fun i => x i (ω i))
+    let τ : ℝ := exMax / 2
+    exMax / 2 ≤ prophetAlgVal m p x τ
+
+theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
+    (∀ r : ℕ, 1 ≤ r → r < n →
+      (secProb n r ≤ secProb n (r + 1) ↔
+        1 ≤ ∑ k ∈ Finset.Icc (r + 1) n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ))) ∧
+    (∀ r : ℕ, 2 ≤ r → r ≤ n →
+      (∑ k ∈ Finset.Icc r n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ)) ≤ 1 →
+      1 < ∑ k ∈ Finset.Icc (r - 1) n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) →
+      1 / Real.exp 1 - 1 / (n : ℝ) ≤ secProb n r)
+
+theorem prophet_secretary_and_o53_witness :
+    (∀ (ℓ : ℕ → Fin 2 → ℝ), (∀ t i, 0 ≤ ℓ t i) → (∀ t i, ℓ t i ≤ 1) → ∀ iStar : Fin 2,
+      exp3Loss (Real.sqrt (2 * Real.log 2 / 16)) ℓ 8 0 - ∑ t ∈ Finset.range 8, ℓ t iStar ≤
+        4 * Real.sqrt (Real.log 2)) ∧
+    (1 / ((1 : ℝ) * (1 / (10 * 10)) * (1 - 2 * 10 * (1 / (10 * 10))) * 500) +
+      2 * 10 * (1 / (10 * 10)) / (1 - 2 * 10 * (1 / (10 * 10))) = 1 / 2) ∧
+    (let A : Fin 2 → Fin 2 → ℝ := ![![2, 1], ![1, 2]]
+     let b : Fin 2 → ℝ := ![-1, 0]
+     let q : (Fin 2 → ℝ) → ℝ := fun z =>
+       (1 / 2) * (∑ i, ∑ k, z i * A i k * z k) + (∑ i, b i * z i)
+     radExp (fun r => zoGradCent q 1 ![3, 4] r 0) = 9) ∧
+    (let p : ∀ _ : Fin 2, Fin 2 → ℝ := ![fun _ => 1 / 2, ![1 / 10, 9 / 10]]
+     let x : ∀ _ : Fin 2, Fin 2 → ℝ := ![fun _ => 1, ![10, 0]]
+     prophetAlgVal (fun _ => 2) p x (19 / 20) = 1) ∧
+    (secProb 3 2 = 1 / 2 ∧ secProb 4 2 = 11 / 24)
 
 ```

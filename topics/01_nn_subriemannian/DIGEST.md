@@ -7181,3 +7181,45 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 ---
 
 
+## 2026-12-28 · A52 验真卡片：【开辟全新 Level-2 前沿 `A-17` · **第 236 个 Lean 文件！**】RKHS 核几何（Schur/RBF/Representer/KRR/Bochner）、Zaslavsky 超平面排列与 ReLU 区域界、热带极大加有理等价与 Achlioptas/JL 嵌入
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条打包/主定理 + 24 条公开引理与定义声明 = 28 条全内核核查通过，0 `sorry`、0 错误、0 自定义公理**，仅 2 条无害 `unusedSimpArgs` 提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52312847306` / `job 161787522890` / `commit a69a4c0`，`7981/7981` jobs，`A52` 编译 **`34s`**，`TheoryLab` **`4.1s`**，`check_integrity.py` **236** 文件通过，`Checked 2263 declarations (visited 62248 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **28/28 逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A52RKHSZaslavskyTropicalAndJL.lean`
+
+### 一句话白话
+**开辟 Tier-17 的 `A-17` 新前沿，一次性锁死表示学习、深度网络表达力与降维几何的四大基石定理：① RKHS 核几何（Schur 逐点乘积保半正定、高斯 RBF 核全 `γ ≥ 0` 半正定、任意实内积空间上的 Aronszajn 表示定理、核岭回归最优性与预测唯一性、以及 `ZMod N` 有限 Bochner 定理）；② 不要求一般位置的 Buck/Zaslavsky 超平面排列严格符号区域上界 `≤ ∑_{j=0}^d C(m, j)`（含 1D `m + 1` 紧性与深度 `L` 锯齿波 `2^L + 1` 交替极值）；③ Zhang–Naitzat–Lim 热带极大加有理等价（任意深度宽度 ReLU 网络精确等价于两个热带多项式之差 `P - Q`）；④ Achlioptas/Rademacher 随机投影的精确无偏性、精确方差 `(2/k)(‖x‖₂⁴ - ∑ x_j⁴)`、精确 `cosh` 亚高斯矩母函数及 Chebyshev 并界 `N`-点 `(1 ± ε)` Johnson–Lindenstrauss 存在性！**
+1. **RKHS / 核岭回归 / 有限 Bochner（`rkhs_schur_bochner_and_representer` + `krr_optimal_and_unique_pred`）**：
+   - 通过谱分解自证 **Schur Hadamard 乘积定理** `A, B ⪰ 0 ⇒ A ⊙ B ⪰ 0`，推出逐点幂次与指数 `exp(c K)` 半正定封闭性，从而完整证出高斯 RBF 核 `exp(-γ ‖x_i - x_j‖₂²) ⪰ 0`；
+   - 通过自建 **Gram–Schmidt 正交投影 `gsProj`**（无需完备性！），对任意实内积空间 `H` 证出 **Aronszajn 有限样本表示定理** `f* ∈ span {x_i}`；
+   - 独立导出 `λ > 0` 时核岭回归 `K + λ I` 可逆、闭式解 `α* = (K + λ I)⁻¹ y` 全局最优且预测值 `K α*` 唯一；
+   - 复用 `A49` DFT/Plancherel 证出 `ZMod N` 有限 Bochner 定理（Hermite 循环核半正定 ⟺ 所有 DFT 系数实非负）。
+2. **Zaslavsky/Buck 超平面排列与锯齿波极值（`zaslavsky_and_relu_linear_regions`）**：
+   - 无需任何一般位置假设！通过凸组合过零点降维 `t = (-h_-)/(h_+ - h_-)` 与 `Fin.insertNth` 归纳锁死任意 `m, d : ℕ` 下 `|signVecs m d H| ≤ ∑_{j=0}^d C(m, j)`；
+   - 证明 1D 严格递增阈值精确达 `m + 1`，以及 `L` 次帐篷映射复合在 `[0, 1]` 上精确达到 `2^L + 1` 个交替 `0/1` 极值点。
+3. **热带极大加代数与 ReLU 网络等价（`relu_tropical_rational_equiv`）**：
+   - 证出 `TropPoly d` 在 `const`、`coord`、`max`、`+`、`c ≥ 0` 数乘下封闭，全局凸且每点必被某个仿射项命中；双向完整证明任意深度/宽度 `ReLUNet d` AST ⟺ `P.eval - Q.eval`。
+4. **Achlioptas 随机投影与 JL 嵌入（`achlioptas_unbiased_and_variance` / `rademacher_subgaussian_mgf` / `achlioptas_jl_chebyshev_existence`）**：
+   - 自证 `cosh u ≤ exp(u²/2)` 与精确 `∏ cosh(s x_j)` 亚高斯矩母函数；
+   - 自证 Rademacher 2 阶与 4 阶矩恒等式，得出精确无偏性 `𝔼[‖A x‖₂²] = ‖x‖₂²` 与精确方差 `(2/k)(‖x‖₂⁴ - ∑ x_j⁴) ≤ (2/k)‖x‖₂⁴`；
+   - 由 Chebyshev 并界导出 `k ε² > N(N - 1)` 时存在确定性 `{±1}^{k×d}` 矩阵保全体 `N` 点成对距离在 `(1 ± ε)` 内。
+
+### 成立前提（与诚实审阅注记）
+- **评级为 `MINOR_DIFF` 的透明说明**：
+  - ① `krr_optimal_and_unique_pred`、`hadamardPow_psd`、`exp_kernel_psd` 均作为独立公开定理/引理编译并通过内核公理核查（28/28 全干净），但未打包进 4 合取的 `rkhs_schur_bochner_and_representer` 元组中；
+  - ② `zaslavsky_and_relu_linear_regions` 锁死了 Buck 上界、1D 紧性与深度 `L` 锯齿波 `2^L` 交替极值，但未额外写出独立的 Montúfar 多层乘积上界定理或宽度-`m` `ReLUNet` 到 `signVecs` 的显式包装定理；
+  - ③ 方差严格低于高斯（`s₄ < s₂²`）在见证定理中对 `d = 2, k = 4, x = (1, 1)` 给出显式严格不等式 `1 < 2`，未在主定理中单独量化“至少 2 个非零分量”的充要条件。
+- **核心部分零缩水**：Schur 乘积、RBF 核、任意实内积空间表示定理、有限 Bochner、无一般位置假设的 Buck/Zaslavsky 上界、热带多项式双向等价、亚高斯 `cosh` MGF 与 Chebyshev JL 存在性均为完整一般形式！
+
+### 极简具体例子（`achlioptas_jl_and_a52_witness`）
+- **3×3 高斯 RBF 核**：`ℝ²` 上三点 `(0,0), (1,0), (0,1)`、`γ = 1` 的 RBF 核矩阵对称半正定；
+- **2D 三线排列**：`x₀ = 0, x₁ = 0, x₀ + x₁ = 1` 恰切出 **`7 = C(3,0) + C(3,1) + C(3,2)`** 个严格符号区域；
+- **热带拆分**：`|x₀| = max(x₀, -x₀) - 0` 精确表达为两项热带多项式之差；
+- **Achlioptas 方差下降**：`d = 2, k = 4, x = (1, 1)` 时 `‖x‖₂² = 2`、`∑ x_j⁴ = 2`，精确方差 **`1 = (2/4)(4 - 2) < 2 = (2/4)·4`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A52RKHSZaslavskyTropicalAndJL.lean` **28/28 公开声明**，0 `sorry`、0 错误、0 自定义公理，仅 2 条无害 `unusedSimpArgs` 提示）：
+  - `schur_hadamard_psd`、`gaussian_rbf_kernel_psd`、`aronszajn_representer_theorem`、`krr_optimal_and_unique_pred`、`zmod_bochner_iff`、`rkhs_schur_bochner_and_representer`、`hyperplane_regions_le_buck`、`hyperplane_regions_1d_tight`、`tent_iter_alternating_extrema`、`zaslavsky_and_relu_linear_regions`、`relu_tropical_rational_equiv`、`cosh_le_exp_half_sq`、`rademacher_subgaussian_mgf`、`rademacher_row_moments`、`achlioptas_unbiased_and_variance`、`achlioptas_jl_chebyshev_existence`、`achlioptas_jl_and_a52_witness` 及全部辅助引理。
+- **Kernel 公理核查**：CI 全库 **`2263`** 条声明（`62248` 常量），`A52` 新增 **`28/28`**（`2235 + 28 = 2263`），逐字仅依赖 `[propext, Quot.sound, Classical.choice]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 236 个 Lean 文件，开辟全新 `A-17` 前沿！已队列化 `D52` [`D-17`：Li–Yorke 周期 3 混沌、Derrida REM 冻结相变、Harris–FKG/Russo/自对偶渗流与阿贝尔沙堆/Moran 投票动力学] 供下一轮轮换执行！**）。
+---
+

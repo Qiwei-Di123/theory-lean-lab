@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f0901f0`, committed `2026-12-28 13:33:20 +0000`)
-- **Generated**: `2026-12-28 13:37 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 235 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `235` Lean files (`183,922` lines), **`1463`** public `theorem` declarations, **`769`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=51 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `a69a4c0`, committed `2026-12-28 14:14:29 +0000`)
+- **Generated**: `2026-12-28 14:18 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 238 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `238` Lean files (`188,633` lines), **`1494`** public `theorem` declarations, **`791`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
 
 ---
-## All 50 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 51 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -4297,5 +4297,122 @@ theorem boolean_fourier_arrow_a51_witness :
      ∃ p : Fin 2 → Fin 6,
        and2 (fun i => voteX (p i)) = and2 (fun i => voteY (p i)) ∧
        and2 (fun i => voteY (p i)) = or2 (fun i => voteZ (p i)))
+
+```
+
+### `A52` — A52 (`A-17` | NEW Level-2 Frontier: RKHS/Kernel Geometry, Zaslavsky ReLU Linear-Region Bounds, Tropical Rational Equivalence & Achlioptas/JL Embeddings)
+*File*: `TheoryLab/NNSubRiemannian/A52RKHSZaslavskyTropicalAndJL.lean` (1913 lines | 15 theorems, 13 lemmas, 20 defs)
+
+```lean
+theorem schur_hadamard_psd {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
+    (hA : IsSymPSD A) (hB : IsSymPSD B) : IsSymPSD (hadamard A B)
+
+theorem gaussian_rbf_kernel_psd {n d : ℕ} (x : Fin n → Fin d → ℝ) {γ : ℝ} (hγ : 0 ≤ γ) :
+    IsSymPSD (fun i j => Real.exp (-γ * ∑ r : Fin d, (x i r - x j r) ^ 2))
+
+theorem aronszajn_representer_theorem {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    {n : ℕ} (x : Fin n → H) (ℓ : (Fin n → ℝ) → ℝ) (g : ℝ → ℝ) (hg : StrictMono g)
+    (fstar : H)
+    (hmin : ∀ f : H,
+      ℓ (fun i => inner ℝ fstar (x i)) + g (‖fstar‖ ^ 2) ≤
+      ℓ (fun i => inner ℝ f (x i)) + g (‖f‖ ^ 2)) :
+    fstar ∈ Submodule.span ℝ (Set.range x)
+
+theorem krr_optimal_and_unique_pred {n : ℕ} {K : Matrix (Fin n) (Fin n) ℝ}
+    (hK : IsSymPSD K) {lam : ℝ} (hlam : 0 < lam) (y : Fin n → ℝ) :
+    IsUnit (K + lam • (1 : Matrix (Fin n) (Fin n) ℝ)) ∧
+    let αstar := (K + lam • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹.mulVec y
+    ∀ α : Fin n → ℝ,
+      ((∑ i, (K.mulVec αstar i - y i) ^ 2) + lam * ∑ i, ∑ j, αstar i * K i j * αstar j ≤
+       (∑ i, (K.mulVec α i - y i) ^ 2) + lam * ∑ i, ∑ j, α i * K i j * α j) ∧
+      ((∑ i, (K.mulVec αstar i - y i) ^ 2) + lam * ∑ i, ∑ j, αstar i * K i j * αstar j =
+       (∑ i, (K.mulVec α i - y i) ^ 2) + lam * ∑ i, ∑ j, α i * K i j * α j →
+       K.mulVec α = K.mulVec αstar)
+
+theorem zmod_bochner_iff {N : ℕ} [NeZero N] (h : ZMod N → ℂ)
+    (hherm : ∀ k : ZMod N, h (-k) = starRingEnd ℂ (h k)) :
+    (∀ x : ZMod N → ℂ, 0 ≤ (∑ n : ZMod N, circConv N h x n * starRingEnd ℂ (x n)).re) ↔
+      (∀ k : ZMod N, (dft N h k).im = 0 ∧ 0 ≤ (dft N h k).re)
+
+theorem rkhs_schur_bochner_and_representer :
+    (∀ {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ},
+      IsSymPSD A → IsSymPSD B → IsSymPSD (hadamard A B)) ∧
+    (∀ {n d : ℕ} (x : Fin n → Fin d → ℝ) {γ : ℝ}, 0 ≤ γ →
+      IsSymPSD (fun i j => Real.exp (-γ * ∑ r : Fin d, (x i r - x j r) ^ 2))) ∧
+    (∀ {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] {n : ℕ}
+      (x : Fin n → H) (ℓ : (Fin n → ℝ) → ℝ) (g : ℝ → ℝ), StrictMono g →
+      ∀ fstar : H,
+        (∀ f : H, ℓ (fun i => inner ℝ fstar (x i)) + g (‖fstar‖ ^ 2) ≤
+          ℓ (fun i => inner ℝ f (x i)) + g (‖f‖ ^ 2)) →
+        fstar ∈ Submodule.span ℝ (Set.range x)) ∧
+    (∀ {N : ℕ} [NeZero N] (h : ZMod N → ℂ),
+      (∀ k, h (-k) = starRingEnd ℂ (h k)) →
+      ((∀ x : ZMod N → ℂ, 0 ≤ (∑ n, circConv N h x n * starRingEnd ℂ (x n)).re) ↔
+        (∀ k, (dft N h k).im = 0 ∧ 0 ≤ (dft N h k).re)))
+
+theorem hyperplane_regions_le_buck :
+    ∀ (m d : ℕ) (H : Fin m → (Fin d → ℝ) × ℝ), (signVecs m d H).card ≤ buck m d
+
+theorem hyperplane_regions_1d_tight {m : ℕ} (t : Fin m → ℝ) (ht : StrictMono t) :
+    let H : Fin m → (Fin 1 → ℝ) × ℝ := fun i => (fun _ => 1, -t i)
+    (signVecs m 1 H).card = m + 1
+
+theorem tent_iter_alternating_extrema :
+    ∀ L : ℕ, ∀ k : ℕ, k ≤ 2 ^ L →
+      tent^[L] ((k : ℝ) / (2 : ℝ) ^ L) = if Even k then 0 else 1
+
+theorem zaslavsky_and_relu_linear_regions :
+    (∀ (m d : ℕ) (H : Fin m → (Fin d → ℝ) × ℝ), (signVecs m d H).card ≤ buck m d) ∧
+    (∀ {m : ℕ} (t : Fin m → ℝ), StrictMono t →
+      (signVecs m 1 (fun i => (fun _ => 1, -t i))).card = m + 1) ∧
+    (∀ L k : ℕ, k ≤ 2 ^ L → tent^[L] ((k : ℝ) / (2 : ℝ) ^ L) = if Even k then 0 else 1)
+
+theorem relu_tropical_rational_equiv {d : ℕ} :
+    (∀ f : ReLUNet d, ∃ P Q : TropPoly d, ∀ x : Fin d → ℝ, f.eval x = P.eval x - Q.eval x) ∧
+    (∀ P Q : TropPoly d, ∃ f : ReLUNet d, ∀ x : Fin d → ℝ, f.eval x = P.eval x - Q.eval x) ∧
+    (∀ P : TropPoly d,
+      (∀ {t : ℝ}, 0 ≤ t → t ≤ 1 → ∀ x y,
+        P.eval (fun i => t * x i + (1 - t) * y i) ≤ t * P.eval x + (1 - t) * P.eval y) ∧
+      (∀ x, ∃ ab ∈ P.terms, P.eval x = vdot ab.1 x + ab.2))
+
+theorem rademacher_subgaussian_mgf :
+    ∀ {d : ℕ} (x : Fin d → ℝ) (s : ℝ),
+      ((1 : ℝ) / (2 : ℝ) ^ d) * ∑ r : Fin d → Bool, Real.exp (s * ∑ j : Fin d, rSign (r j) * x j) =
+        ∏ j : Fin d, Real.cosh (s * x j) ∧
+      ∏ j : Fin d, Real.cosh (s * x j) ≤ Real.exp (s ^ 2 * (∑ j : Fin d, (x j) ^ 2) / 2)
+
+theorem achlioptas_unbiased_and_variance {k d : ℕ} (hk : 1 ≤ k) (x : Fin d → ℝ) :
+    let Ω := Fin k → Fin d → Bool
+    let w : ℝ := 1 / (2 : ℝ) ^ (k * d)
+    let s2 : ℝ := ∑ j : Fin d, (x j) ^ 2
+    let s4 : ℝ := ∑ j : Fin d, (x j) ^ 4
+    w * ∑ R : Ω, achlioptasNormSq R x = s2 ∧
+    w * ∑ R : Ω, (achlioptasNormSq R x - s2) ^ 2 = (2 / (k : ℝ)) * (s2 ^ 2 - s4) ∧
+    (2 / (k : ℝ)) * (s2 ^ 2 - s4) ≤ (2 / (k : ℝ)) * s2 ^ 2
+
+theorem achlioptas_jl_chebyshev_existence {N d k : ℕ} (x : Fin N → Fin d → ℝ)
+    {ε : ℝ} (hε : 0 < ε) (hk : ((N * (N - 1) : ℕ) : ℝ) < (k : ℝ) * ε ^ 2) :
+    ∃ R : Fin k → Fin d → Bool, ∀ i j : Fin N,
+      (1 - ε) * (∑ r : Fin d, (x i r - x j r) ^ 2) ≤
+        achlioptasNormSq R (fun r => x i r - x j r) ∧
+      achlioptasNormSq R (fun r => x i r - x j r) ≤
+        (1 + ε) * (∑ r : Fin d, (x i r - x j r) ^ 2)
+
+theorem achlioptas_jl_and_a52_witness :
+    (let pts : Fin 3 → Fin 2 → ℝ := ![![0, 0], ![1, 0], ![0, 1]]
+     IsSymPSD (fun i j => Real.exp (-1 * ∑ r : Fin 2, (pts i r - pts j r) ^ 2))) ∧
+    (let H : Fin 3 → (Fin 2 → ℝ) × ℝ :=
+       ![(fun i => if i = 0 then 1 else 0, 0),
+         (fun i => if i = 1 then 1 else 0, 0),
+         (fun _ => 1, -1)]
+     (signVecs 3 2 H).card = 7 ∧ buck 3 2 = 7) ∧
+    (let P : TropPoly 1 := (TropPoly.coord 0).tmax ⟨{(fun _ => -1, 0)}, Finset.singleton_nonempty _⟩
+     let Q : TropPoly 1 := TropPoly.const 0
+     ∀ x : Fin 1 → ℝ, P.eval x - Q.eval x = |x 0|) ∧
+    (let x : Fin 2 → ℝ := ![1, 1]
+     let w : ℝ := 1 / (2 : ℝ) ^ (4 * 2)
+     w * ∑ R : Fin 4 → Fin 2 → Bool, achlioptasNormSq R x = 2 ∧
+     w * ∑ R : Fin 4 → Fin 2 → Bool, (achlioptasNormSq R x - 2) ^ 2 = 1 ∧
+     (1 : ℝ) < (2 / (4 : ℝ)) * (2 : ℝ) ^ 2)
 
 ```
