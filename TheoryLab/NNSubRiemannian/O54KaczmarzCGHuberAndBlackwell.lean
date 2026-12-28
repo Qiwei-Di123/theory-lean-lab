@@ -108,7 +108,12 @@ noncomputable def cgIter {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (b x₀ : Fi
 private lemma dotProduct_mulVec_symm {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hAsym : A.IsSymm)
     (u v : Fin n → ℝ) :
     dotProduct (A.mulVec u) v = dotProduct u (A.mulVec v) := by
-  rw [Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose, hAsym.eq]
+  simp only [dotProduct, Matrix.mulVec, Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  have hij := congrFun (congrFun hAsym.eq i) j
+  simp only [Matrix.transpose_apply] at hij
+  rw [hij]; ring
 
 private lemma aInner_symm {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hAsym : A.IsSymm)
     (u v : Fin n → ℝ) :
@@ -139,7 +144,9 @@ private lemma aeval_mulVec_eq_mulVec_aeval {n : ℕ} (A : Matrix (Fin n) (Fin n)
     (p : Polynomial ℝ) (v : Fin n → ℝ) :
     (Polynomial.aeval A p).mulVec (A.mulVec v) =
       (Polynomial.aeval A (Polynomial.X * p)).mulVec v := by
-  rw [map_mul, Polynomial.aeval_X, Matrix.mulVec_mulVec, mul_comm A, ← Matrix.mulVec_mulVec]
+  have hcomm : Polynomial.aeval A p * A = A * Polynomial.aeval A p := by
+    rw [← Polynomial.aeval_X (R := ℝ) A, ← map_mul, ← map_mul, mul_comm p Polynomial.X]
+  rw [map_mul, Polynomial.aeval_X, Matrix.mulVec_mulVec, hcomm, ← Matrix.mulVec_mulVec]
 
 private lemma aeval_mulVec_X_mul {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (p : Polynomial ℝ) (v : Fin n → ℝ) :
@@ -181,7 +188,7 @@ private lemma aeval_symm {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hAsym : A.I
     | succ k ih =>
       unfold Matrix.IsSymm
       rw [pow_succ', Matrix.transpose_mul, hAsym.eq, ih.eq]
-      exact (Commute.pow_self A k).eq.symm
+      exact (Commute.pow_self A k).eq
 
 private lemma aeval_spectral {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hAh : A.IsHermitian)
     (p : Polynomial ℝ) :
@@ -216,7 +223,7 @@ private lemma aeval_spectral {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hAh : A
             rw [hU1, mul_one]
         _ = U * Matrix.diagonal (fun i => lam i ^ (k + 1)) * Uᵀ := by
             rw [Matrix.diagonal_mul_diagonal]
-            congr 2; ext i; exact (pow_succ (lam i) k).symm
+            simp only [pow_succ]
   induction p using Polynomial.induction_on' with
   | add p q hp hq =>
     rw [map_add, hp, hq]
@@ -416,7 +423,7 @@ private lemma cg_invariants {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
           have hp_rel : (cgIter A b x₀ (j + 1)).p =
               (cgIter A b x₀ (j + 1)).r +
                 (dotProduct (cgIter A b x₀ (j + 1)).r (cgIter A b x₀ (j + 1)).r /
-                  dotProduct (cgIter A b x₀ j).r (cgIter A b x₀ j)) •
+                  dotProduct (cgIter A b x₀ j).r (cgIter A b x₀ j).r) •
                 (cgIter A b x₀ j).p := by
             rw [hstep] at hj1_nz ⊢
             unfold cgStep at hj1_nz ⊢
@@ -516,8 +523,11 @@ private lemma cg_invariants {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
         · exact ih.e_poly i hik
         · obtain rfl : i = k + 1 := by omega
           rw [hnext]; dsimp only [x', pr']
-          rw [aeval_mulVec_sub, mul_assoc (Polynomial.C α), aeval_mulVec_C_mul, ← aeval_mulVec_eq_mulVec_aeval,
-            ← hr₀_eq, ← ih.p_poly k le_rfl, ← ih.e_poly k le_rfl]
+          have hr₀_eq' : -A.mulVec (x₀ - xstar) = b - A.mulVec x₀ := hr₀_eq.symm
+          have hterm : (Polynomial.aeval A (Polynomial.X * s.pp)).mulVec (x₀ - xstar) =
+              -((Polynomial.aeval A s.pp).mulVec (b - A.mulVec x₀)) := by
+            rw [← aeval_mulVec_eq_mulVec_aeval, ← hr₀_eq', Matrix.mulVec_neg]
+          rw [aeval_mulVec_sub, mul_assoc (Polynomial.C α), aeval_mulVec_C_mul, hterm, smul_neg, sub_neg_eq_add, ← ih.p_poly k le_rfl, ← ih.e_poly k le_rfl]
           abel
       · intro i hi h0; by_cases hik : i < k
         · exact ih.stop_step i hik h0
@@ -557,7 +567,8 @@ private lemma cg_invariants {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
               rw [hpp0, mul_zero, add_zero, hAp_rel j hjk, dotProduct_smul, smul_eq_mul,
                 dotProduct_sub, horth_rr_all j (by omega), horth_rr_all (j + 1) (by omega),
                 sub_self, mul_zero]
-            · obtain rfl : j = k := by omega
+            · have hjk_eq : j = k := by omega
+              rw [hjk_eq]
               unfold aInner
               rw [add_dotProduct, smul_dotProduct, smul_eq_mul]
               have hα_rel : A.mulVec s.p = α⁻¹ • (s.r - r') := by
@@ -620,8 +631,8 @@ private lemma chebPoly_natDegree_le (n : ℕ) : (A45.chebPoly n).natDegree ≤ n
             omega
         _ ≤ (0 + 1) + (k + 1) := by
             have h2 : (2 : Polynomial ℝ).natDegree = 0 := by
-              rw [show (2 : Polynomial ℝ) = Polynomial.C (2 : ℝ) by norm_num]
-              exact Polynomial.natDegree_C 2
+              change ((2 : ℕ) : Polynomial ℝ).natDegree = 0
+              exact Polynomial.natDegree_natCast 2
             have hX := Polynomial.natDegree_X_le (R := ℝ)
             omega
         _ = k + 2 := by omega
@@ -647,7 +658,9 @@ private lemma poly_expand_in_triangular' {k : ℕ} (P : ℕ → Polynomial ℝ)
           Polynomial.eq_C_of_natDegree_eq_zero (by omega)
         have hP_eq : P 0 = Polynomial.C ((P 0).coeff 0) :=
           Polynomial.eq_C_of_natDegree_eq_zero (hdeg 0 h0).1
-        rw [hq_eq, hP_eq, ← Polynomial.C_mul, div_mul_cancel₀ _ (hdeg 0 h0).2]
+        conv_lhs => rw [hq_eq]
+        conv_rhs => rw [hP_eq]
+        rw [← Polynomial.C_mul, div_mul_cancel₀ _ (hdeg 0 h0).2]
       · intro j _ hj; have : j.val ≠ 0 := fun h => hj (Fin.ext h); simp [this]
       · intro habs; exact absurd (Finset.mem_univ _) habs
   | succ d ih =>
@@ -680,8 +693,7 @@ private lemma poly_expand_in_triangular' {k : ℕ} (P : ℕ → Polynomial ℝ)
         Finset.sum_congr rfl fun x hx => by
           have : x.val ≠ d + 1 := fun h => (Finset.mem_erase.mp hx).1 (Fin.ext h)
           simp [this]
-      rw [hrest, show (if (⟨d + 1, hdk⟩ : Fin k).val = d + 1 then α else c ⟨d + 1, hdk⟩) = α
-        by simp]
+      rw [hrest, if_pos (by rfl : (⟨d + 1, hdk⟩ : Fin k).val = d + 1)]
       have hc0 : c ⟨d + 1, hdk⟩ = 0 := hcz ⟨d + 1, hdk⟩ (by omega)
       have hsum_c : ∑ x ∈ Finset.univ.erase (⟨d + 1, hdk⟩ : Fin k),
             Polynomial.C (c x) * P x = ∑ x : Fin k, Polynomial.C (c x) * P x := by
@@ -823,20 +835,21 @@ theorem conjugate_gradient_krylov_and_chebyshev {n : ℕ}
         rw [← Matrix.mulVec_mulVec]; change Uᵀ.mulVec vi = 0; rw [h0, Matrix.mulVec_zero]
       rw [hU1, Matrix.one_mulVec] at this
       have := congrFun this i; simp at this
+    have hdot_Ut : ∀ x y : Fin n → ℝ, dotProduct (U.mulVec x) y = dotProduct x (Uᵀ.mulVec y) := by
+      intro x y
+      simp only [dotProduct, Matrix.mulVec, Matrix.transpose_apply, Finset.sum_mul, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
     have hquad : aNormSq A vi = lam i := by
       have hspec : A = U * Matrix.diagonal lam * Uᵀ := by
-        simpa [Polynomial.aeval_X, Matrix.diagonal_id] using aeval_spectral hAh Polynomial.X
+        simpa [Polynomial.aeval_X] using aeval_spectral hAh Polynomial.X
       unfold aNormSq
-      have hAv : A.mulVec vi = U.mulVec (Matrix.diagonal lam |>.mulVec (Pi.single i 1)) := by
-        change A.mulVec (U.mulVec _) = _
-        rw [hspec, Matrix.mulVec_mulVec, Matrix.mul_assoc, Matrix.mul_assoc, ← Matrix.mul_assoc Uᵀ,
-          hU1, one_mul, Matrix.mulVec_mulVec]
-      rw [hAv, Matrix.dotProduct_mulVec]
-      change dotProduct ((Uᵀ * U).mulVec (Pi.single i 1)) _ = _
-      rw [show dotProduct (U.mulVec (Pi.single i 1)) (U.mulVec _) =
-          dotProduct (Pi.single i 1) ((Uᵀ * U).mulVec _) by
-        rw [Matrix.mulVec_mulVec, ← Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]]
-      rw [hU1, Matrix.one_mulVec]
+      have hAv : A.mulVec vi = U.mulVec ((Matrix.diagonal lam).mulVec (Pi.single i 1)) := by
+        have hstep : A * U = U * Matrix.diagonal lam := by
+          rw [hspec, Matrix.mul_assoc, hU1, mul_one]
+        change A.mulVec (U.mulVec (Pi.single i 1)) = _
+        rw [Matrix.mulVec_mulVec, hstep, ← Matrix.mulVec_mulVec]
+      rw [hAv, hdot_Ut, Matrix.mulVec_mulVec, hU1, Matrix.one_mulVec]
       simp [dotProduct, Matrix.mulVec_diagonal]
     rw [← hquad]; exact hApd vi hvi_ne
   -- Helper: spectral formula for `aNormSq A ((aeval A q) *ᵥ v)`
@@ -844,37 +857,50 @@ theorem conjugate_gradient_krylov_and_chebyshev {n : ℕ}
       aNormSq A ((Polynomial.aeval A q).mulVec v) =
         ∑ i : Fin n, lam i * (q.eval (lam i)) ^ 2 * (Uᵀ.mulVec v i) ^ 2 := by
     intro q v
+    have hdot_Ut : ∀ x y : Fin n → ℝ, dotProduct (U.mulVec x) y = dotProduct x (Uᵀ.mulVec y) := by
+      intro x y
+      simp only [dotProduct, Matrix.mulVec, Matrix.transpose_apply, Finset.sum_mul, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+    have hdot_Ut' : ∀ x y : Fin n → ℝ, dotProduct x (U.mulVec y) = dotProduct (Uᵀ.mulVec x) y := by
+      intro x y; rw [dotProduct_comm, hdot_Ut, dotProduct_comm]
     have hA : A = U * Matrix.diagonal lam * Uᵀ := by
       simpa [Polynomial.aeval_X] using aeval_spectral hAh Polynomial.X
-    have hq := aeval_spectral hAh q
+    have hq : Polynomial.aeval A q =
+        U * Matrix.diagonal (fun i => q.eval (lam i)) * Uᵀ := aeval_spectral hAh q
     set M := Polynomial.aeval A q
     have hmat : M * A * M = U * Matrix.diagonal (fun i => lam i * (q.eval (lam i)) ^ 2) * Uᵀ := by
-      rw [hq, hA]
-      calc (U * Matrix.diagonal (fun i => q.eval (lam i)) * Uᵀ) *
-              (U * Matrix.diagonal lam * Uᵀ) *
+      have h1m : M * A = U * Matrix.diagonal (fun i => q.eval (lam i) * lam i) * Uᵀ := by
+        rw [hq, hA]
+        calc (U * Matrix.diagonal (fun i => q.eval (lam i)) * Uᵀ) * (U * Matrix.diagonal lam * Uᵀ)
+            = U * (Matrix.diagonal (fun i => q.eval (lam i)) * (Uᵀ * U) * Matrix.diagonal lam) * Uᵀ := by
+              simp only [Matrix.mul_assoc]
+          _ = U * Matrix.diagonal (fun i => q.eval (lam i) * lam i) * Uᵀ := by
+              rw [hU1, mul_one, Matrix.diagonal_mul_diagonal]
+      rw [h1m, hq]
+      calc (U * Matrix.diagonal (fun i => q.eval (lam i) * lam i) * Uᵀ) *
               (U * Matrix.diagonal (fun i => q.eval (lam i)) * Uᵀ)
-          = U * (Matrix.diagonal (fun i => q.eval (lam i)) * (Uᵀ * U) *
-              Matrix.diagonal lam * (Uᵀ * U) *
+          = U * (Matrix.diagonal (fun i => q.eval (lam i) * lam i) * (Uᵀ * U) *
               Matrix.diagonal (fun i => q.eval (lam i))) * Uᵀ := by
             simp only [Matrix.mul_assoc]
         _ = U * Matrix.diagonal (fun i => lam i * (q.eval (lam i)) ^ 2) * Uᵀ := by
-            rw [hU1, mul_one, mul_one, Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
+            rw [hU1, mul_one, Matrix.diagonal_mul_diagonal]
             congr 2; ext i; ring
     have hsymM : M.IsSymm := aeval_symm hAsym q
     unfold aNormSq
     calc dotProduct (M.mulVec v) (A.mulVec (M.mulVec v))
-        = dotProduct v (M.mulVec (A.mulVec (M.mulVec v))) := by
-          rw [dotProduct_mulVec_symm hsymM]
+        = dotProduct v (M.mulVec (A.mulVec (M.mulVec v))) := dotProduct_mulVec_symm hsymM _ _
       _ = dotProduct v ((M * A * M).mulVec v) := by
-          simp only [Matrix.mulVec_mulVec]
-      _ = dotProduct (Uᵀ.mulVec v)
-            ((Matrix.diagonal (fun i => lam i * (q.eval (lam i)) ^ 2)).mulVec (Uᵀ.mulVec v)) := by
+          rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+      _ = dotProduct v (U.mulVec ((Matrix.diagonal (fun i => lam i * (q.eval (lam i)) ^ 2)).mulVec
+            (Uᵀ.mulVec v))) := by
           rw [hmat, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-          rw [Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose]
-          rfl
+      _ = dotProduct (Uᵀ.mulVec v)
+            ((Matrix.diagonal (fun i => lam i * (q.eval (lam i)) ^ 2)).mulVec (Uᵀ.mulVec v)) :=
+          hdot_Ut' _ _
       _ = ∑ i : Fin n, lam i * (q.eval (lam i)) ^ 2 * (Uᵀ.mulVec v i) ^ 2 := by
           simp only [dotProduct, Matrix.mulVec_diagonal]
-          refine Finset.sum_congr rfl fun i _ => by ring
+          exact Finset.sum_congr rfl fun i _ => by ring
   -- (3) Exact finite termination in `≤ |distinct eigenvalues|` steps and `≤ n` steps
   have hterm : ∀ m : ℕ, (Finset.univ.image lam).card ≤ m → (cgIter A b x₀ m).x = xstar := by
     intro m hm
@@ -1056,9 +1082,9 @@ theorem randomized_kaczmarz_and_alt_proj :
       0 < m →
       (∀ i : Fin m, 0 < dotProduct (A i) (A i)) →
       (∀ i : Fin m, dotProduct (A i) xstar = b i) →
-      let rowSpace := Submodule.span ℝ (Set.range A)
-      let frobSq := ∑ i : Fin m, dotProduct (A i) (A i)
-      let p : Fin m → ℝ := fun i => dotProduct (A i) (A i) / frobSq
+      let rowSpace := Submodule.span ℝ (Set.range A);
+      let frobSq := ∑ i : Fin m, dotProduct (A i) (A i);
+      let p : Fin m → ℝ := fun i => dotProduct (A i) (A i) / frobSq;
       x₀ - xstar ∈ rowSpace →
       0 ≤ lam_min →
       (∀ v ∈ rowSpace, lam_min * dotProduct v v ≤ ∑ i : Fin m, (dotProduct (A i) v) ^ 2) →
@@ -1085,7 +1111,7 @@ theorem randomized_kaczmarz_and_alt_proj :
       (∀ u ∈ M, ∀ t : ℕ,
         ‖(PM ∘ PN)^[t] u - PI u‖ ≤ cF ^ (2 * t) * ‖u - PI u‖)) := by
   constructor
-  · intro m n A b xstar x₀ lam_min hm hrow hxstar rowSpace frobSq p hmem0 hλ_nn hλ
+  · intro m n A b xstar x₀ lam_min hm hrow hxstar rowSpace frobSq p hmem0 hlam_nn hlam
     have hfrob_pos : 0 < frobSq :=
       Finset.sum_pos (fun i _ => hrow i) ⟨⟨0, hm⟩, Finset.mem_univ _⟩
     have hpyth : ∀ i : Fin m, ∀ x : Fin n → ℝ,
@@ -1138,12 +1164,12 @@ theorem randomized_kaczmarz_and_alt_proj :
               (dotProduct (A i) (A ⟨0, hm⟩)) ^ 2 := by
           field_simp [hne]; ring
         linarith
-      have h1 := hλ (A ⟨0, hm⟩) hv_mem
+      have h1 := hlam (A ⟨0, hm⟩) hv_mem
       have h2 : ∑ i : Fin m, (dotProduct (A i) (A ⟨0, hm⟩)) ^ 2 ≤
           frobSq * dotProduct (A ⟨0, hm⟩) (A ⟨0, hm⟩) := by
         rw [Finset.sum_mul]; exact Finset.sum_le_sum fun i _ => hcs i
-      have hλ_le : lam_min ≤ frobSq := by nlinarith
-      have : lam_min / frobSq ≤ 1 := (div_le_one hfrob_pos).mpr hλ_le
+      have hlam_le : lam_min ≤ frobSq := by nlinarith
+      have : lam_min / frobSq ≤ 1 := (div_le_one hfrob_pos).mpr hlam_le
       linarith
     have hstep_mem : ∀ i : Fin m, ∀ x, x - xstar ∈ rowSpace →
         kaczStep A b i x - xstar ∈ rowSpace := by
@@ -1196,7 +1222,7 @@ theorem randomized_kaczmarz_and_alt_proj :
                         (∑ i : Fin m, (dotProduct (A i) (x - xstar)) ^ 2) / frobSq := by
                       rw [hsum_p, one_mul, Finset.sum_div]
               rw [heval]
-              have := div_le_div_of_nonneg_right (hλ (x - xstar) hx) hfrob_pos.le
+              have := div_le_div_of_nonneg_right (hlam (x - xstar) hx) hfrob_pos.le
               linarith
           _ = (1 - lam_min / frobSq) ^ (T + 1) * dotProduct (x - xstar) (x - xstar) := by
               rw [pow_succ]; ring
@@ -1390,13 +1416,13 @@ private lemma exists_sample_median {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) :
   · have hlt_count : (Finset.univ.filter fun i => x i < m).card ≤ n / 2 := by
       have hcard_eq : (Finset.univ.filter fun i => x i < m).card =
           (sorted.filter (fun t => decide (t < m))).length := by
-        have hperm : sorted ~ (Finset.univ.val.map x).toList := by
+        have hperm : List.Perm sorted (Finset.univ.val.map x).toList := by
           rw [← Multiset.coe_eq_coe, Multiset.coe_toList]
           exact Multiset.sort_eq _ _
         have hf := (hperm.filter (fun t => decide (t < m))).length_eq
         rw [hf]
         have : ((Finset.univ.val.map x).toList.filter (fun t => decide (t < m))).length =
-            ((Finset.univ.val.map x).filter (· < m)).card := by
+            ((Finset.univ.val.map x).filter (fun t => t < m)).card := by
           rw [← Multiset.coe_card, Multiset.coe_filter, Multiset.coe_toList]
         rw [this, Multiset.filter_map, Multiset.card_map]
         rfl
@@ -1445,13 +1471,13 @@ private lemma exists_sample_median {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) :
   · have hgt_count : (Finset.univ.filter fun i => m < x i).card ≤ n - (n / 2 + 1) := by
       have hcard_eq : (Finset.univ.filter fun i => m < x i).card =
           (sorted.filter (fun t => decide (m < t))).length := by
-        have hperm : sorted ~ (Finset.univ.val.map x).toList := by
+        have hperm : List.Perm sorted (Finset.univ.val.map x).toList := by
           rw [← Multiset.coe_eq_coe, Multiset.coe_toList]
           exact Multiset.sort_eq _ _
         have hf := (hperm.filter (fun t => decide (m < t))).length_eq
         rw [hf]
         have : ((Finset.univ.val.map x).toList.filter (fun t => decide (m < t))).length =
-            ((Finset.univ.val.map x).filter (m < ·)).card := by
+            ((Finset.univ.val.map x).filter (fun t => m < t)).card := by
           rw [← Multiset.coe_card, Multiset.coe_filter, Multiset.coe_toList]
         rw [this, Multiset.filter_map, Multiset.card_map]; rfl
       rw [hcard_eq]
@@ -1643,7 +1669,7 @@ theorem huber_median_and_geometric_median_breakdown :
                   simp [huber, abs_of_neg hun, not_le.mpr (by linarith : δ < -u)]
               have hright' : HasDerivWithinAt (huber δ) (-δ) (Set.Icc (-δ) 0) (-δ) := by
                 have hd : HasDerivWithinAt (fun u : ℝ => u ^ 2 / 2) (-δ) (Set.Icc (-δ) 0) (-δ) := by
-                  by convert ((hasDerivAt_pow 2 (-δ)).div_const 2).hasDerivWithinAt (s := Set.Icc (-δ) 0) using 1; ring
+                  convert ((hasDerivAt_pow 2 (-δ)).div_const 2).hasDerivWithinAt (s := Set.Icc (-δ) 0) using 1; ring
                 exact hd.congr (fun u hu => by
                   simp [huber, abs_of_nonpos hu.2, neg_le.mp hu.1])
                   (by simp [huber, abs_of_neg (neg_lt_zero.mpr hδ)])
@@ -1910,10 +1936,10 @@ theorem blackwell_approachability_and_regret_matching :
           ‖sumV (t + 1) - ((t + 1 : ℕ) : ℝ) • proj (avgV t)‖ ^ 2 := by
         have h1 : sumV (t + 1) - ((t + 1 : ℕ) : ℝ) • proj (avgV (t + 1)) =
             ((t + 1 : ℕ) : ℝ) • (avgV (t + 1) - proj (avgV (t + 1))) := by
-          simp [avgV, smul_sub, smul_smul, mul_inv_cancel₀ (ne_of_gt ht1_pos)]
+          simp only [avgV, smul_sub, smul_smul]; rw [mul_inv_cancel₀ (ne_of_gt ht1_pos), one_smul]
         have h2 : sumV (t + 1) - ((t + 1 : ℕ) : ℝ) • proj (avgV t) =
             ((t + 1 : ℕ) : ℝ) • (avgV (t + 1) - proj (avgV t)) := by
-          simp [avgV, smul_sub, smul_smul, mul_inv_cancel₀ (ne_of_gt ht1_pos)]
+          simp only [avgV, smul_sub, smul_smul]; rw [mul_inv_cancel₀ (ne_of_gt ht1_pos), one_smul]
         rw [h1, h2, norm_smul, norm_smul, Real.norm_of_nonneg ht1_pos.le, mul_pow, mul_pow]
         exact mul_le_mul_of_nonneg_left hmin (sq_nonneg _)
       obtain ⟨s_t, hs_t, hbt⟩ := hblack t ht
@@ -1950,9 +1976,9 @@ theorem blackwell_approachability_and_regret_matching :
           rw [hsum1, havg1]
           nlinarith [hdiam 0 (proj (v 0)) (hVI (v 0)).1, norm_nonneg (v 0 - proj (v 0))]
         | succ r =>
-          have := hrec (r + 1) (by omega)
-          have := ih (by omega)
-          push_cast at this ⊢; linarith
+          have hr1 := hrec (r + 1) (by omega)
+          have hih := ih (by omega)
+          push_cast at hr1 hih ⊢; linarith
     have hT_pos : (0 : ℝ) < T := Nat.cast_pos.mpr hT
     have hsq : ‖avgV T - proj (avgV T)‖ ^ 2 ≤ D ^ 2 / (T : ℝ) := by
       have h1 : sumV T - (T : ℝ) • proj (avgV T) = (T : ℝ) • (avgV T - proj (avgV T)) := by
@@ -1980,8 +2006,9 @@ theorem blackwell_approachability_and_regret_matching :
       | zero =>
         have hsum0 : sumV 0 = 0 := by simp [sumV]
         have hproj0 : proj 0 = 0 := by
-          have := hcone_orth 0; rw [zero_sub, inner_neg_left] at this
-          exact inner_self_eq_zero.mp (by linarith)
+          have h0 := hcone_orth 0; rw [zero_sub, inner_neg_left] at h0
+          have h0' : ⟪proj 0, proj 0⟫ = 0 := by linarith
+          exact inner_self_eq_zero.mp h0'
         simp [hsum0, hproj0]
       | succ t ih =>
         have hmin : ‖sumV (t + 1) - proj (sumV (t + 1))‖ ^ 2 ≤
@@ -2048,7 +2075,7 @@ theorem blackwell_approachability_and_regret_matching :
       _ ≤ Real.sqrt (D ^ 2 / (T : ℝ)) := Real.sqrt_le_sqrt hsq
       _ = D / Real.sqrt (T : ℝ) := by rw [Real.sqrt_div (sq_nonneg D), Real.sqrt_sq hD]
   · -- (3) Hart–Mas-Colell Regret Matching (direct corollary on `(-∞, 0]^d`!)
-    intro hd ℓ p L hL hℓ hp T hT iStar
+    intro d hd ℓ p L hL hℓ hp T hT iStar
     let S : Set (EuclideanSpace ℝ (Fin d)) := {z | ∀ i, z i ≤ 0}
     let proj : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) :=
       fun z => (WithLp.equiv 2 (Fin d → ℝ)).symm fun i => min (z i) 0
