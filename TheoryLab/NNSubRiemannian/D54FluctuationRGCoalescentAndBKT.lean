@@ -1811,7 +1811,11 @@ theorem ness_rg_coalescent_bkt_d54_witness :
     refine ⟨hval, ?_⟩
     have h := (fluctuation_jarzynski_schnakenberg_and_tur (Ω := Fin 1) (S := Fin 1)).2.2.2
       3 2 1 (by omega) (by norm_num) (by norm_num) (by norm_num)
-    have h2 := h.2; dsimp only at h2; norm_num at h2; linarith
+    have h2 : 2 < (2 - 1) * Real.log (2 / 1) * (2 * ((2 + 1) / (2 * (3 : ℝ) ^ 2))) / (((2 - 1) / (3 : ℝ)) ^ 2) := by
+      simpa using h.2
+    have hnum : (2 - 1) * Real.log (2 / 1) * (2 * ((2 + 1) / (2 * (3 : ℝ) ^ 2))) / (((2 - 1) / (3 : ℝ)) ^ 2) =
+        3 * Real.log 2 := by rw [div_one]; ring
+    linarith
   · intro K
     rw [pow_two]
     simp only [isingT, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two,
