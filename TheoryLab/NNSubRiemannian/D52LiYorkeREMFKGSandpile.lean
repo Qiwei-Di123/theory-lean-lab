@@ -782,13 +782,13 @@ theorem derrida_rem_freezing_transition :
     have hZd : HasDerivAt Z (∑ j : Fin M, -(E j) * Real.exp (-β * E j)) β :=
       HasDerivAt.fun_sum fun j _ => by
         have h := ((hasDerivAt_id β).neg.mul_const (E j)).exp
-        refine h.congr_deriv ?_; dsimp only [id]; ring
+        refine h.congr_deriv ?_; simp only [Pi.neg_apply, id_eq]; ring
     have hp_deriv : ∀ i : Fin M, HasDerivAt (fun t => gibbsProb t E i)
         (gibbsProb β E i * ((∑ j : Fin M, gibbsProb β E j * E j) - E i)) β := by
       intro i
       have hnum : HasDerivAt (fun t => Real.exp (-t * E i)) (-(E i) * Real.exp (-β * E i)) β := by
         have h := ((hasDerivAt_id β).neg.mul_const (E i)).exp
-        refine h.congr_deriv ?_; dsimp only [id]; ring
+        refine h.congr_deriv ?_; simp only [Pi.neg_apply, id_eq]; ring
       have hd := hnum.div hZd (ne_of_gt (hZpos β))
       refine hd.congr_deriv ?_
       unfold gibbsProb
@@ -991,9 +991,11 @@ theorem russo_differential_formula {n : ℕ} (f : (Fin n → Bool) → ℝ) (p :
     simp [e]
   have hupd : ∀ (b b' : Bool) (g : rest → Bool),
       Function.update (e (b, g)) i b' = e (b', g) := by
-    intro b b' g; funext j; by_cases hj : j = i <;> simp [e, hj]
+    intro b b' g; funext j; by_cases hj : j = i
+    · subst hj; simp [e]
+    · simp [e, hj]
   simp_rw [hwt_rest, hwt_full, hupd]
-  simp only [ite_true, Bool.false_eq_true, ite_false, one_mul, neg_one_mul]
+  simp only [e, Equiv.coe_fn_mk, dite_true, ite_true, Bool.false_eq_true, ite_false]
   rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun g _ => ?_
   ring
