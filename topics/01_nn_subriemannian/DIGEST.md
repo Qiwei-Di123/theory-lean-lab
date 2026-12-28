@@ -7099,3 +7099,46 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 **`2205`** 条声明（`61453` 常量），`D51` 新增 **`27/27`** 公开定理/引理（`2178 + 27 = 2205`），逐字仅依赖 `[propext, Quot.sound, Classical.choice]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 233 个 Lean 文件，开辟全新 `D-16` 前沿！已队列化 `O52` [`O-16`：VCG/Myerson 机制设计与 Bulow–Klemperer、Gale–Shapley 稳定匹配、`χ²`/`TV`/`W₁`-DRO 对偶与 Rado–Edmonds 拟阵贪心 `iff`] 立即续跑！**）。
 ---
+## 2026-12-28 · O52 验真卡片：【开辟全新 Level-2 前沿 `O-16` · **第 234 个 Lean 文件！集齐 Tier-16 四件套 `{M-16, A-16, D-16, O-16}`！**】VCG/Myerson 机制设计与 Bulow–Klemperer、Gale–Shapley 稳定匹配、`χ²`/`TV`/`W₁`-DRO 对偶与 Rado–Edmonds 拟阵贪心 `iff`
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理 + 1 条独立引理 `myerson_1d_iff`，0 `sorry`、0 错误、0 自定义公理**，仅 1 条无害 `unnecessarySeqFocus` lint 提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52288849958` / `job 161707088072` / `commit 1d3c081`，`7979/7979` jobs，`O52` 编译 **`98s`**，`TheoryLab` **`15s`**，`check_integrity.py` **234** 文件通过，`Checked 2210 declarations (visited 61586 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **5/5 全部逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O52MechanismStableMatchingDROAndMatroid.lean`
+
+### 一句话白话
+**开辟全新前沿 `O-16`（机制设计 × 稳定匹配 × 分布鲁棒优化 × 组合拟阵），一次锁死 4 条运筹/经济/ML 经典铁律：① VCG 占优策略激励相容（DSIC）+ 个体理性（**抓住并补齐隐藏前提 `0 ≤ t ωP`！**）+ 完整版 Myerson 一维引理 + `Uniform[0, 1]` 最优保留价 `r* = 1/2` 与任意 `n ≥ 1` 严格 Bulow–Klemperer 定理（多拉 1 个免费竞拍者永远打败最优保留价！）；② 任意规模 `n` 的 Gale–Shapley 延迟接受算法保证有限终止、双射完美匹配、零阻塞对稳定，以及“提议方最优、接受方最差”；③ `χ²`-DRO 精确方差正则化上界与内点等号达成、`TV`-DRO 极差平移上界与达成，以及 `W₁`-DRO Kantorovich–Rubinstein 耦合上界；④ 完整双向 **Rado–Edmonds 拟阵贪心 `iff` 定理**——一个遗传集族满足交换公理，当且仅当贪心算法对一切非负权重都算出全局最大权独立集！**
+1. **VCG、Myerson 一维引理与 Bulow–Klemperer（`vcg_myerson_and_bulow_klemperer` + `myerson_1d_iff`）**：
+   - 任意结果空间 `Ω` 与 `n` 个智能体：Clarke 枢轴 VCG 严格满足 DSIC、付费非负，以及在枢轴估值非负 `0 ≤ t ωP` 下满足个体理性（IR）；并涵盖 Vickrey 二价拍卖特例；
+   - Myerson 一维充要条件（初等黎曼和夹逼证明，无需绝对连续性重型机器！）：`IsDSIC1D x p B ↔ MonotoneOn x ∧ ∀ v ∈ [0, B], p(v) = p(0) + v x(v) - ∫_0^v x(t) dt`，直接推出收益等价定理（`p₁(0) = p₂(0) ⇒ p₁ ≡ p₂`）；
+   - `Uniform[0, 1]` 虚拟价值 `2v - 1` 给出唯一最优保留价 `r* = 1/2` 与任意 `n ≥ 1` 严格占优 `myersonRevOpt n < vickreyRevNoRes n`！
+2. **Gale–Shapley 稳定匹配（`gale_shapley_stable_matching`）**：
+   - 对任意 `n : ℕ` 和任意双射严格偏好排序 `mRank, wRank`，用精确提案预算 `gsBudget ≤ n²` 与不变量“从不拒绝任何稳定匹配合法对”，证出存在双射稳定匹配 `σ`，且对一切稳定匹配 `τ` 均满足提议方最优 `mRank m (σ m) ≤ mRank m (τ m)` 与接受方最差 `wRank w (τ⁻¹ w) ≤ wRank w (σ⁻¹ w)`！
+3. **`χ²`/`TV`/`W₁`-DRO 对偶（`dro_chi2_tv_and_wasserstein_duality`）**：
+   - Namkoong–Duchi `χ²`-DRO：`∑ p_i ℓ_i ≤ 𝔼[ℓ] + √(ρ Var(ℓ))`，Lagrange 方差正则化对偶上界，及内点条件 `∀ i, √(ρ/V)(μ - ℓ_i) ≤ 1` 下精确取等的最差分布 `p*`；
+   - `TV`-DRO：`∑ p_i ℓ_i ≤ ∑ q_i ℓ_i + ρ (L_max - L_min)`，及 `ρ ≤ q_{min}` 时最小到最大质量搬运精确取等；
+   - `W₁`-DRO：任意边际为 `(p, q)` 且传输代价 `≤ ε` 的耦合 `π` 下满足 `∑ p f - ∑ q f ≤ L ε`。
+4. **Rado–Edmonds 拟阵贪心 `iff`（`rado_edmonds_matroid_greedy_iff_and_o52_witness`）**：
+   - 充分性：按权重降序的分部求和 + 交换公理推出前缀基数优势 `|B ∩ P_k| ≤ |G_k|`；
+   - 必要性：反设存在违背交换公理的 `(A, B)`，显式构造三段排序 `A.toList ++ (B \ A).toList ++ rest.toList` 与权重 `1+ε / 1 / 0`，配合精确不变量 `greedyPrefix ∩ (A ∪ B) = A ∩ prefixFinset`（处理权重 0 无关元素），强推贪心权重 `< |A| + 1 ≤ |B|` 产生矛盾！
+
+### 成立前提（与诚实审阅注记）
+- **捕获并修复了 1 处真实隐藏前提（Role-2 大收获！）**：
+  - 原先非形式化陈述未写 `0 ≤ t ωP`，Lean 在第 297 行精准卡住：若竞拍者在排除自己后的枢轴结果 `ωP` 上估值为负（例如 `t ωP = -10`），则 Clarke 枢轴 VCG 甚至不能保证参与人效用非负！补齐 `0 ≤ t ωP` 后完全闭环。
+- **透明范围注记（`MINOR_DIFF`）**：
+  1. `myerson_1d_iff` 显式要求 `IntervalIntegrable x MeasureTheory.volume 0 B`；
+  2. Bulow–Klemperer 与最优保留价特化于 `Uniform[0, 1]` 分布（未推广至任意正则分布 `F`）；
+  3. Gale–Shapley 的 `≤ n²` 提案上界在证明内部通过 `gsBudget` 驱动终止，未单独导出为返回合取项；
+  4. `W₁`-DRO 显式接收耦合 `π`（未在 Lean 中重新构造有限最优传输耦合存在性，亦未单独导出 `f(x) = L·d(x, x₀)` 紧性见证）；`χ²`-DRO 内点条件直接表述为 `∀ i, √(ρ/V)(μ - ℓ_i) ≤ 1`。
+
+### 极简具体例子（`rado_edmonds_matroid_greedy_iff_and_o52_witness`）
+- **Bulow–Klemperer（`Uniform[0, 1]`）**：`n = 1` 时最优保留价收益 **`1/4 < 1/3`**（2 人无保留价）；`n = 2` 时 **`5/12 < 1/2`**（3 人无保留价）！
+- **2×2 Gale–Shapley 稳定匹配格**：偏好互补 `mR = ![id, swap]`, `wR = ![swap, id]` 时，`id`（提议方最优）与 `swap`（接受方最优）同为稳定匹配！
+- **3 点 `χ²`-DRO 精确取等**：`ℓ = (0, 1, 2)`, `p = (1/6, 1/3, 1/2)` 得 `μ = 1`, `V = 2/3`, `χ² = 1/6`，精确命中 `∑ p ℓ = 4/3 = 1 + √((1/6)·(2/3))`！
+- **3 元非拟阵贪心失灵**：`I = {∅, {0}, {1}, {2}, {1, 2}}` 遗传但违背交换公理，权重 `w = (3/2, 1, 1)` 下贪心先拿 `{0}` 卡死在 **`3/2`**，严格输给 `{1, 2}` 的 **`2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O52MechanismStableMatchingDROAndMatroid.lean` **4 条主定理 + 1 条引理**，0 `sorry`、0 错误、0 自定义公理，仅 1 条无害 `unnecessarySeqFocus` 提示）：
+  - `myerson_1d_iff`、`vcg_myerson_and_bulow_klemperer`、`gale_shapley_stable_matching`、`dro_chi2_tv_and_wasserstein_duality`、`rado_edmonds_matroid_greedy_iff_and_o52_witness`。
+- **Kernel 公理核查**：CI 全库 **`2210`** 条声明（`61586` 常量），`O52` 新增 **`5/5`** 公开定理/引理（`2205 + 5 = 2210`），逐字仅依赖 `[propext, Quot.sound, Classical.choice]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 234 个 Lean 文件，开辟全新 `O-16` 前沿并集齐 Tier-16 四件套 `{M-16, A-16, D-16, O-16}`！已队列化 `M52` [`M-17`：极值组合、概率方法与多项式方法——Turán/Mantel、Sperner/LYM、Erdős–Ko–Rado、Ramsey `R(3,3)=6` 与 probabilistic 下界、LLL、Schwartz–Zippel] 开启 Tier-17！**）。
+---
+

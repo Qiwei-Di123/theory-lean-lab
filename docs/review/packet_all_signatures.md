@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2e6aec4`, committed `2026-12-28 11:25:55 +0000`)
-- **Generated**: `2026-12-28 11:31 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 233 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `233` Lean files (`180,062` lines), **`1445`** public `theorem` declarations, **`757`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=50 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1d3c081`, committed `2026-12-28 11:50:01 +0000`)
+- **Generated**: `2026-12-28 12:04 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 234 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `234` Lean files (`181,549` lines), **`1449`** public `theorem` declarations, **`758`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=51 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=2
 
 ---
-## All 233 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 234 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -9013,7 +9013,7 @@ theorem boolean_fourier_arrow_a51_witness :
 
 ```
 
-## === Pillar `O` (50 modules) ===
+## === Pillar `O` (51 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -13734,6 +13734,100 @@ theorem lqr_kalman_hinfty_o51_witness :
        Matrix.fromBlocks (-1) 0 (-1) 0 ∧
      -((Real.sqrt 2) ^ 2) * (1 - ((Real.sqrt 2) ^ 2)⁻¹) + 1 = 0 ∧
      ∀ p : ℝ, -p ^ 2 * (1 - ((1 : ℝ) ^ 2)⁻¹) + 1 ≠ 0)
+
+```
+
+### `O52` — O52 (`O-16` | NEW Level-2 Frontier: Mechanism Design, Gale–Shapley Stable Matching, DRO Dualities & Rado–Edmonds Matroid `iff`)
+*File*: `TheoryLab/NNSubRiemannian/O52MechanismStableMatchingDROAndMatroid.lean` (1487 lines | 4 theorems, 1 lemmas, 21 defs)
+
+```lean
+theorem vcg_myerson_and_bulow_klemperer :
+    (∀ {n : ℕ} {Ω : Type*} (v : Fin n → Ω → ℝ) (i : Fin n) (t b : Ω → ℝ)
+        (ωT ωB ωP : Ω),
+      (∀ ω, totalWelfare (updateVal v i t) ω ≤ totalWelfare (updateVal v i t) ωT) →
+      (∀ ω, otherWelfare v i ω ≤ otherWelfare v i ωP) →
+      0 ≤ t ωP →
+      let hP := otherWelfare v i ωP
+      t ωB - vcgPay (updateVal v i b) i ωB hP ≤ t ωT - vcgPay (updateVal v i t) i ωT hP ∧
+      0 ≤ t ωT - vcgPay (updateVal v i t) i ωT hP ∧
+      0 ≤ vcgPay (updateVal v i t) i ωT hP) ∧
+    (∀ (t b M : ℝ),
+      (if b ≥ M then t - M else 0) ≤ (if t ≥ M then t - M else 0) ∧
+      0 ≤ (if t ≥ M then t - M else 0)) ∧
+    (∀ {B : ℝ} (x p : ℝ → ℝ), 0 ≤ B →
+      IntervalIntegrable x MeasureTheory.volume 0 B →
+      (IsDSIC1D x p B ↔
+        MonotoneOn x (Set.Icc 0 B) ∧
+        ∀ v ∈ Set.Icc 0 B, p v = p 0 + v * x v - ∫ t in (0 : ℝ)..v, x t)) ∧
+    (∀ {B : ℝ} (x p₁ p₂ : ℝ → ℝ), 0 ≤ B →
+      IntervalIntegrable x MeasureTheory.volume 0 B →
+      IsDSIC1D x p₁ B → IsDSIC1D x p₂ B → p₁ 0 = p₂ 0 →
+      ∀ v ∈ Set.Icc 0 B, p₁ v = p₂ v) ∧
+    (∀ (r : ℝ), r ∈ Set.Icc 0 1 →
+      (∫ v in r..1, (2 * v - 1)) = r * (1 - r) ∧ r * (1 - r) ≤ 1 / 4 ∧
+      (r * (1 - r) = 1 / 4 ↔ r = 1 / 2)) ∧
+    (∀ (n : ℕ), 1 ≤ n →
+      (n : ℝ) * (∫ v in (1 / 2 : ℝ)..1, (2 * v - 1) * v ^ (n - 1)) = myersonRevOpt n ∧
+      ((n : ℝ) + 1) * (∫ v in (0 : ℝ)..1, (2 * v - 1) * v ^ n) = vickreyRevNoRes n ∧
+      myersonRevOpt n < vickreyRevNoRes n)
+
+theorem gale_shapley_stable_matching {n : ℕ} (mRank wRank : Fin n → Fin n → Fin n)
+    (hm : ∀ m, Function.Bijective (mRank m))
+    (hw : ∀ w, Function.Bijective (wRank w)) :
+    ∃ σ : Equiv.Perm (Fin n),
+      IsStableMatching mRank wRank σ ∧
+      (∀ τ : Equiv.Perm (Fin n), IsStableMatching mRank wRank τ →
+        (∀ m : Fin n, mRank m (σ m) ≤ mRank m (τ m)) ∧
+        (∀ w : Fin n, wRank w (τ.symm w) ≤ wRank w (σ.symm w)))
+
+theorem dro_chi2_tv_and_wasserstein_duality {n : ℕ} (hn : 0 < n) :
+    (∀ (ℓ p : Fin n → ℝ) (ρ : ℝ), 0 ≤ ρ → (∑ i, p i = 1) → chi2Unif p ≤ ρ →
+      ∑ i, p i * ℓ i ≤ empMean ℓ + Real.sqrt (ρ * empVar ℓ)) ∧
+    (∀ (ℓ p : Fin n → ℝ) (ρ lam η : ℝ), 0 < lam → (∑ i, p i = 1) → chi2Unif p ≤ ρ →
+      ∑ i, p i * ℓ i ≤ empMean ℓ + lam * ρ + (1 / (4 * lam * (n : ℝ))) * ∑ i, (ℓ i - η) ^ 2) ∧
+    (∀ (ℓ : Fin n → ℝ) (ρ : ℝ), 0 ≤ ρ → 0 < empVar ℓ →
+      (∀ i, Real.sqrt (ρ / empVar ℓ) * (empMean ℓ - ℓ i) ≤ 1) →
+      let pStar : Fin n → ℝ := fun i => (1 / (n : ℝ)) * (1 + Real.sqrt (ρ / empVar ℓ) * (ℓ i - empMean ℓ))
+      (∀ i, 0 ≤ pStar i) ∧ (∑ i, pStar i = 1) ∧ chi2Unif pStar = ρ ∧
+      ∑ i, pStar i * ℓ i = empMean ℓ + Real.sqrt (ρ * empVar ℓ)) ∧
+    (∀ (ℓ p q : Fin n → ℝ) (ρ Lmin Lmax : ℝ),
+      (∑ i, p i = 1) → (∑ i, q i = 1) → finTV p q ≤ ρ →
+      (∀ i, Lmin ≤ ℓ i ∧ ℓ i ≤ Lmax) →
+      ∑ i, p i * ℓ i ≤ ∑ i, q i * ℓ i + ρ * (Lmax - Lmin)) ∧
+    (∀ (ℓ q : Fin n → ℝ) (ρ : ℝ) (iMin iMax : Fin n),
+      0 ≤ ρ → (∀ i, 0 ≤ q i) → (∑ i, q i = 1) → ρ ≤ q iMin → iMin ≠ iMax →
+      let pStar : Fin n → ℝ := fun i =>
+        if i = iMax then q i + ρ else if i = iMin then q i - ρ else q i
+      (∀ i, 0 ≤ pStar i) ∧ (∑ i, pStar i = 1) ∧ finTV pStar q = ρ ∧
+      ∑ i, pStar i * ℓ i = ∑ i, q i * ℓ i + ρ * (ℓ iMax - ℓ iMin)) ∧
+    (∀ (d : Fin n → Fin n → ℝ) (f p q : Fin n → ℝ) (π : Fin n → Fin n → ℝ) (L ε : ℝ),
+      0 ≤ L → (∀ x y, 0 ≤ π x y) →
+      (∀ x, ∑ y, π x y = p x) → (∀ y, ∑ x, π x y = q y) →
+      (∀ x y, |f x - f y| ≤ L * d x y) →
+      (∑ x, ∑ y, π x y * d x y ≤ ε) →
+      ∑ x, p x * f x - ∑ y, q y * f y ≤ L * ε)
+
+theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
+    (∀ {n : ℕ} (I : Finset (Fin n) → Prop), IsHereditary I →
+      (HasExchange I ↔
+        ∀ (w : Fin n → ℝ) (ord : Equiv.Perm (Fin n)),
+          (∀ e, 0 ≤ w e) →
+          (∀ i j : Fin n, i ≤ j → w (ord j) ≤ w (ord i)) →
+          ∀ B : Finset (Fin n), I B → ∑ e ∈ B, w e ≤ ∑ e ∈ greedySet I ord, w e)) ∧
+    (myersonRevOpt 1 = 1 / 4 ∧ vickreyRevNoRes 1 = 1 / 3 ∧ myersonRevOpt 1 < vickreyRevNoRes 1 ∧
+     myersonRevOpt 2 = 5 / 12 ∧ vickreyRevNoRes 2 = 1 / 2 ∧ myersonRevOpt 2 < vickreyRevNoRes 2 ∧
+     (let mR : Fin 2 → Fin 2 → Fin 2 := ![id, Equiv.swap 0 1]
+      let wR : Fin 2 → Fin 2 → Fin 2 := ![Equiv.swap 0 1, id]
+      IsStableMatching mR wR (Equiv.refl _) ∧ IsStableMatching mR wR (Equiv.swap 0 1)) ∧
+     (let ℓ : Fin 3 → ℝ := ![0, 1, 2]; let p : Fin 3 → ℝ := ![1 / 6, 1 / 3, 1 / 2]
+      empMean ℓ = 1 ∧ empVar ℓ = 2 / 3 ∧ chi2Unif p = 1 / 6 ∧
+      ∑ i, p i * ℓ i = 4 / 3 ∧ empMean ℓ + Real.sqrt ((1 / 6) * empVar ℓ) = 4 / 3) ∧
+     (let I : Finset (Fin 3) → Prop := fun S => S = ∅ ∨ S = {0} ∨ S = {1} ∨ S = {2} ∨ S = {1, 2}
+      let w : Fin 3 → ℝ := ![3 / 2, 1, 1]
+      IsHereditary I ∧ ¬ HasExchange I ∧
+      greedySet I (Equiv.refl _) = {0} ∧
+      ∑ e ∈ greedySet I (Equiv.refl _), w e = 3 / 2 ∧
+      ∑ e ∈ ({1, 2} : Finset (Fin 3)), w e = 2))
 
 ```
 

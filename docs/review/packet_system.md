@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2e6aec4`, committed `2026-12-28 11:25:55 +0000`)
-- **Generated**: `2026-12-28 11:31 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 233 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `233` Lean files (`180,062` lines), **`1445`** public `theorem` declarations, **`757`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=50 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1d3c081`, committed `2026-12-28 11:50:01 +0000`)
+- **Generated**: `2026-12-28 12:04 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 234 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `234` Lean files (`181,549` lines), **`1449`** public `theorem` declarations, **`758`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=51 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -185,6 +185,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`M-16`** | `M` | Coding Bounds, Reed–Solomon MDS, Bell–CHSH Tsirelson `2√2` & Quantum Information | 🟡 PROTOTYPE | `M51` (231st Lean file, **2,143 verified declarations!** — opens Tier-16!) — exact `q`-ary Hamming metric, sphere/ball volume `∑_{j≤t} C(n,j)(q-1)^j`, sphere-packing Hamming bound (`|C| · V(q,n,t) ≤ q^n`), Singleton bound (`|C| ≤ q^{n-d+1}`), binary Plotkin bound (`n < 2d ⇒ |C|(2d - n) ≤ 2d`), greedy Gilbert–Varshamov existence (`q^n ≤ |C| · V(q,n,d-1)`), & Reed–Solomon MDS exact Singleton attainment over ANY finite field `K` (`α : Fin n → K` injective, `1 ≤ k ≤ n`); classical LHV Bell–CHSH `≤ 2`, arbitrary-`d` complex Hermitian Landau–Tsirelson identity `S² = 4I - [A₀,A₁][B₀,B₁]` & exact SOS certificate `2√2 I - S = (1/√2)(M₀ᴴ M₀ + M₁ᴴ M₁)` proving `|⟨ψ, S ψ⟩.re| ≤ 2√2`, & exact 2-qubit Pauli/Bell `|Φ⁺⟩` violation **`2√2 > 2`** (via `ℤ → ℂ` `RingHom.mapMatrix` lifts); Wootters–Zurek No-Cloning (`⟨ψ, φ⟩ = 0 ∨ 1`), arbitrary-`d` Robertson–Schrödinger uncertainty principle, exact Helstrom minimum-error discrimination with positive spectral projector attainment (even dropping PSD on `ρ₀, ρ₁`), & exact pure-state Fuchs–van de Graaf `½ tr||ψ⟩⟨ψ|-|φ⟩⟨φ|| = √(1 - |⟨ψ, φ⟩|²)` (explicitly handling `ψ ⊥ φ`); plus `[7,4,3]_2` Hamming perfection (`16·8=128`), Plotkin-tight `n=3, d=2, |C|=4`, `[3,2,2]_3` RS-MDS, & `|0⟩, |+⟩` witnesses. Gap: CSS/stabilizer quantum error-correcting codes, continuous/mixed-state Uhlmann fidelity & Fuchs–van de Graaf inequalities, and linear-code MacWilliams duality / LP (Delsarte) coding bounds. |
 | **`A-16`** | `A` | Boolean Walsh–Fourier Analysis, Bonami–Beckner Hypercontractivity & Arrow's Impossibility Theorem | 🟡 PROTOTYPE | `A51` (232nd Lean file, **2,178 verified declarations!**) — exact `Fin n → Bool` Walsh–Fourier basis, multiplication law, orthonormality, inversion, Plancherel, Parseval, variance, coordinate derivative `D_i`, exact Boolean influence `Inf_i(f) = ∑_{S ∋ i} f̂(S)²` & flip-probability equivalence, total influence, **Boolean Poincaré inequality** `Var(f) ≤ I[f]`, & exact degree-1 Boolean classification (`±1 ∨ ±x_i`); noise operator `T_ρ` pointwise kernel equivalence & stochasticity on `[-1, 1]`, semigroup laws (`noiseOp_comp`, `noiseOp_one`), exact `Stab_ρ(f)` & monotonicity, **Bonami–Beckner `(2, 4)` hypercontractivity** `𝔼[(T_{1/√3} f)⁴] ≤ (𝔼[f²])²` (all `n`, all `f`, pure 1-coordinate induction), degree-`d` `9^d` 4th-moment bound, & dual `L^{4/3} → L²` small-set expansion `Stab_{1/3}(1_A) ≤ √(μ³)`; exact `S₃^n` Condorcet cycle Fourier formula, neutral formula & quantitative Kalai bound `≥ f̂(∅)² + (2/9) W_{≥2}`, neutral `= 0 ↔ dictator ∨ anti-dictator`, & **full non-neutral Arrow's Impossibility Theorem** (`unanimity + IIA + no-3-cycle ⇒ ∃! dictator`); plus `Maj_3` (`Var=1, I=3/2, Stab_{1/3}=7/27, Pr[cycle]=1/18`), `Parity_3` (`2/9`), `AND_2` (`1/9 ≤ 1/8`), & 2-voter `(AND_2, AND_2, OR_2)` Condorcet cycle witnesses. Gap: general `(p, q)` Beckner hypercontractivity & KKL `Ω(log n / n)` max-influence theorem, Bourgain's sharp-threshold / Friedgut's junta theorem, and Mossel–O'Donnell–Oleszkiewicz Majority-Is-Stablest invariance principle. |
 | **`D-16`** | `D` | Branching Processes, Queueing Networks (`M/M/1`/`M/M/c`/Burke), Eigen Error Threshold & Braess Paradox | 🟡 PROTOTYPE | `D51` (233rd Lean file, **2,205 verified declarations!**) — exact finite-support Galton–Watson `pgf` (1st/2nd derivs, strict convexity when `∃ k ≥ 2, p k > 0`), sharp extinction threshold (`m < 1 ∨ (m = 1 ∧ p 1 < 1) ⇒ q_t → 1`, isolating degenerate exception `p 1 = 1 ⇒ q_t = 0`; `m > 1 ⇒ ∃! q* ∈ [0, 1)` least fixed point & `q_t → q*`), & Erdős–Rényi/Poisson `q* = exp(c(q* - 1))` threshold at `c = 1`; `M/M/1` detailed balance, `ρ < 1` normalizability iff (non-existence for `ρ ≥ 1`), exact `L, Var, W, L_q, W_q`, Little's Law, general finite-job `intervalIntegral` sample-path Little's Law, `M/M/c` Erlang-C normalization iff `ρ < 1`, non-existence for `ρ ≥ 1`, mean departure flux `= λ`, & exact finite-path CTMC time-reversibility (Kelly's formulation of Burke's theorem); Eigen replicator–mutator 3-regime Bernoulli ODE transition at `Q σ = 1` (`e^{(Qσ-1)t}`, exact `Θ(1/t)`, logistic `→ x*`), exact `L_max = log σ / (-log(1 - μ))` (`≤ log σ / μ`), & `2×2` quasispecies matrix crossing; parameterized Braess network (`c ≥ 0`) phase transition at `c_crit = 1/2` (`PoA = 2(2 - c)/3 ∈ (1, 4/3]` vs `1`) & exact social-optimum gap `½(x-y)² + ½z² + cz`; plus binary `m = 3/2, q* = 1/3`, cubic `m = 2, q* = (√3-1)/2`, Poisson `c = 2`, `M/M/1` (`ρ = 1/2`), `M/M/2`, Eigen (`σ = 4, μ = 1/2`), & Braess (`c = 0, 1/4, 1/2`) witnesses. Gap: infinite-support Galton–Watson & Kesten–Stigum `L log L`, continuous-time Poisson departure-process filtration for Burke, full multi-sequence Hamming-space Eigen quasispecies, & general Pigou/roughness Price-of-Anarchy bounds. |
+| **`O-16`** | `O` | Mechanism Design (VCG/Myerson/Bulow–Klemperer), Gale–Shapley Stable Matching, DRO (`χ²`/`TV`/`W₁`) & Rado–Edmonds Matroid Greedy `iff` | 🟡 PROTOTYPE | `O52` (234th Lean file, **2,210 verified declarations!** — completes Tier-16 quartet `{M-16, A-16, D-16, O-16}`!) — exact VCG DSIC, IR (**capturing missing hypothesis `0 ≤ t ωP`!**), & nonnegative Clarke-pivot payments over arbitrary `Ω` & `n` agents (+ Vickrey 2nd-price dominance), exact Myerson 1D Lemma (`IsDSIC1D ↔ MonotoneOn ∧ p(v) = p(0) + v x(v) - ∫_0^v x`) via elementary Riemann-sum squeeze, Revenue Equivalence up to `p(0)`, `Uniform[0, 1]` optimal reserve `r* = 1/2`, & strict `n`-bidder Bulow–Klemperer dominance (`myersonRevOpt n < vickreyRevNoRes n`, all `n ≥ 1`); complete deferred-acceptance Gale–Shapley on arbitrary `Fin n` bijective strict rankings (termination, bijection, zero blocking pairs, proposer-optimality, & receiver-pessimality); Namkoong–Duchi `χ²`-DRO upper bound `empMean + √(ρ empVar)`, Lagrange dual variance-regularized bound, exact interior attainment (`0 < empVar`, `∀ i, √(ρ/V)(μ - ℓ_i) ≤ 1`), exact `TV`-DRO range bound & mass-shift attainment, & finite-metric `W₁`-DRO Kantorovich–Rubinstein coupling bound; full **Rado–Edmonds `iff`** on arbitrary finite hereditary `(Fin n, I)` (`HasExchange I ↔ ∀ w ≥ 0, greedy max-weight`, invariant `greedyPrefix ∩ (A ∪ B) = A ∩ prefixFinset`); plus `n = 1, 2` Bulow–Klemperer (`1/4 < 1/3`, `5/12 < 1/2`), `n = 2` GS lattice, 3-point `χ²`-DRO equality (`4/3`), & 3-element non-matroid failure (`3/2 < 2`) witnesses. Gap: general regular-distribution Myerson optimality & Bulow–Klemperer, optimal-coupling existence for finite `W₁`-DRO & continuous `MeasureTheory` Kantorovich duality, and matroid intersection / Edmonds' polynomial-time algorithm. |
 
 
 ---
@@ -278,7 +279,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A50`** (4 thms): A50 (`A-15` | NEW Level-2 Frontier: Hamiltonian/Symplectic Neural Nets, Continuous Adjoint ODEs & RealNVP Flow…
 - **`A51`** (4 thms): A51 (`A-16` | NEW Level-2 Frontier: Boolean Walsh–Fourier Analysis, Bonami–Beckner Hypercontractivity, Noise S…
 
-### Pillar 3 (`O`) — Optimizers & Large-Step Stability (50 modules)
+### Pillar 3 (`O`) — Optimizers & Large-Step Stability (51 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -329,6 +330,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O48`** (4 thms): O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)
 - **`O50`** (4 thms): O50 (`O-14` | NEW Level-2 Frontier: Conic/LP Duality, Zero-Sum Minimax, Submodular `(1 - 1/e)` & Adversarial `…
 - **`O51`** (3 thms): O51 (`O-15` | NEW Level-2 Frontier: Optimal Control, Discrete LQR/DARE, Kalman Duality & `H_∞` Riccati)
+- **`O52`** (4 thms): O52 (`O-16` | NEW Level-2 Frontier: Mechanism Design, Gale–Shapley Stable Matching, DRO Dualities & Rado–Edmon…
 
 ### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (50 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -437,6 +439,100 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `O52` — O52 (`O-16` | NEW Level-2 Frontier: Mechanism Design, Gale–Shapley Stable Matching, DRO Dualities & Rado–Edmonds Matroid `iff`)
+*File*: `TheoryLab/NNSubRiemannian/O52MechanismStableMatchingDROAndMatroid.lean` (1487 lines | 4 theorems, 1 lemmas, 21 defs)
+
+```lean
+theorem vcg_myerson_and_bulow_klemperer :
+    (∀ {n : ℕ} {Ω : Type*} (v : Fin n → Ω → ℝ) (i : Fin n) (t b : Ω → ℝ)
+        (ωT ωB ωP : Ω),
+      (∀ ω, totalWelfare (updateVal v i t) ω ≤ totalWelfare (updateVal v i t) ωT) →
+      (∀ ω, otherWelfare v i ω ≤ otherWelfare v i ωP) →
+      0 ≤ t ωP →
+      let hP := otherWelfare v i ωP
+      t ωB - vcgPay (updateVal v i b) i ωB hP ≤ t ωT - vcgPay (updateVal v i t) i ωT hP ∧
+      0 ≤ t ωT - vcgPay (updateVal v i t) i ωT hP ∧
+      0 ≤ vcgPay (updateVal v i t) i ωT hP) ∧
+    (∀ (t b M : ℝ),
+      (if b ≥ M then t - M else 0) ≤ (if t ≥ M then t - M else 0) ∧
+      0 ≤ (if t ≥ M then t - M else 0)) ∧
+    (∀ {B : ℝ} (x p : ℝ → ℝ), 0 ≤ B →
+      IntervalIntegrable x MeasureTheory.volume 0 B →
+      (IsDSIC1D x p B ↔
+        MonotoneOn x (Set.Icc 0 B) ∧
+        ∀ v ∈ Set.Icc 0 B, p v = p 0 + v * x v - ∫ t in (0 : ℝ)..v, x t)) ∧
+    (∀ {B : ℝ} (x p₁ p₂ : ℝ → ℝ), 0 ≤ B →
+      IntervalIntegrable x MeasureTheory.volume 0 B →
+      IsDSIC1D x p₁ B → IsDSIC1D x p₂ B → p₁ 0 = p₂ 0 →
+      ∀ v ∈ Set.Icc 0 B, p₁ v = p₂ v) ∧
+    (∀ (r : ℝ), r ∈ Set.Icc 0 1 →
+      (∫ v in r..1, (2 * v - 1)) = r * (1 - r) ∧ r * (1 - r) ≤ 1 / 4 ∧
+      (r * (1 - r) = 1 / 4 ↔ r = 1 / 2)) ∧
+    (∀ (n : ℕ), 1 ≤ n →
+      (n : ℝ) * (∫ v in (1 / 2 : ℝ)..1, (2 * v - 1) * v ^ (n - 1)) = myersonRevOpt n ∧
+      ((n : ℝ) + 1) * (∫ v in (0 : ℝ)..1, (2 * v - 1) * v ^ n) = vickreyRevNoRes n ∧
+      myersonRevOpt n < vickreyRevNoRes n)
+
+theorem gale_shapley_stable_matching {n : ℕ} (mRank wRank : Fin n → Fin n → Fin n)
+    (hm : ∀ m, Function.Bijective (mRank m))
+    (hw : ∀ w, Function.Bijective (wRank w)) :
+    ∃ σ : Equiv.Perm (Fin n),
+      IsStableMatching mRank wRank σ ∧
+      (∀ τ : Equiv.Perm (Fin n), IsStableMatching mRank wRank τ →
+        (∀ m : Fin n, mRank m (σ m) ≤ mRank m (τ m)) ∧
+        (∀ w : Fin n, wRank w (τ.symm w) ≤ wRank w (σ.symm w)))
+
+theorem dro_chi2_tv_and_wasserstein_duality {n : ℕ} (hn : 0 < n) :
+    (∀ (ℓ p : Fin n → ℝ) (ρ : ℝ), 0 ≤ ρ → (∑ i, p i = 1) → chi2Unif p ≤ ρ →
+      ∑ i, p i * ℓ i ≤ empMean ℓ + Real.sqrt (ρ * empVar ℓ)) ∧
+    (∀ (ℓ p : Fin n → ℝ) (ρ lam η : ℝ), 0 < lam → (∑ i, p i = 1) → chi2Unif p ≤ ρ →
+      ∑ i, p i * ℓ i ≤ empMean ℓ + lam * ρ + (1 / (4 * lam * (n : ℝ))) * ∑ i, (ℓ i - η) ^ 2) ∧
+    (∀ (ℓ : Fin n → ℝ) (ρ : ℝ), 0 ≤ ρ → 0 < empVar ℓ →
+      (∀ i, Real.sqrt (ρ / empVar ℓ) * (empMean ℓ - ℓ i) ≤ 1) →
+      let pStar : Fin n → ℝ := fun i => (1 / (n : ℝ)) * (1 + Real.sqrt (ρ / empVar ℓ) * (ℓ i - empMean ℓ))
+      (∀ i, 0 ≤ pStar i) ∧ (∑ i, pStar i = 1) ∧ chi2Unif pStar = ρ ∧
+      ∑ i, pStar i * ℓ i = empMean ℓ + Real.sqrt (ρ * empVar ℓ)) ∧
+    (∀ (ℓ p q : Fin n → ℝ) (ρ Lmin Lmax : ℝ),
+      (∑ i, p i = 1) → (∑ i, q i = 1) → finTV p q ≤ ρ →
+      (∀ i, Lmin ≤ ℓ i ∧ ℓ i ≤ Lmax) →
+      ∑ i, p i * ℓ i ≤ ∑ i, q i * ℓ i + ρ * (Lmax - Lmin)) ∧
+    (∀ (ℓ q : Fin n → ℝ) (ρ : ℝ) (iMin iMax : Fin n),
+      0 ≤ ρ → (∀ i, 0 ≤ q i) → (∑ i, q i = 1) → ρ ≤ q iMin → iMin ≠ iMax →
+      let pStar : Fin n → ℝ := fun i =>
+        if i = iMax then q i + ρ else if i = iMin then q i - ρ else q i
+      (∀ i, 0 ≤ pStar i) ∧ (∑ i, pStar i = 1) ∧ finTV pStar q = ρ ∧
+      ∑ i, pStar i * ℓ i = ∑ i, q i * ℓ i + ρ * (ℓ iMax - ℓ iMin)) ∧
+    (∀ (d : Fin n → Fin n → ℝ) (f p q : Fin n → ℝ) (π : Fin n → Fin n → ℝ) (L ε : ℝ),
+      0 ≤ L → (∀ x y, 0 ≤ π x y) →
+      (∀ x, ∑ y, π x y = p x) → (∀ y, ∑ x, π x y = q y) →
+      (∀ x y, |f x - f y| ≤ L * d x y) →
+      (∑ x, ∑ y, π x y * d x y ≤ ε) →
+      ∑ x, p x * f x - ∑ y, q y * f y ≤ L * ε)
+
+theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
+    (∀ {n : ℕ} (I : Finset (Fin n) → Prop), IsHereditary I →
+      (HasExchange I ↔
+        ∀ (w : Fin n → ℝ) (ord : Equiv.Perm (Fin n)),
+          (∀ e, 0 ≤ w e) →
+          (∀ i j : Fin n, i ≤ j → w (ord j) ≤ w (ord i)) →
+          ∀ B : Finset (Fin n), I B → ∑ e ∈ B, w e ≤ ∑ e ∈ greedySet I ord, w e)) ∧
+    (myersonRevOpt 1 = 1 / 4 ∧ vickreyRevNoRes 1 = 1 / 3 ∧ myersonRevOpt 1 < vickreyRevNoRes 1 ∧
+     myersonRevOpt 2 = 5 / 12 ∧ vickreyRevNoRes 2 = 1 / 2 ∧ myersonRevOpt 2 < vickreyRevNoRes 2 ∧
+     (let mR : Fin 2 → Fin 2 → Fin 2 := ![id, Equiv.swap 0 1]
+      let wR : Fin 2 → Fin 2 → Fin 2 := ![Equiv.swap 0 1, id]
+      IsStableMatching mR wR (Equiv.refl _) ∧ IsStableMatching mR wR (Equiv.swap 0 1)) ∧
+     (let ℓ : Fin 3 → ℝ := ![0, 1, 2]; let p : Fin 3 → ℝ := ![1 / 6, 1 / 3, 1 / 2]
+      empMean ℓ = 1 ∧ empVar ℓ = 2 / 3 ∧ chi2Unif p = 1 / 6 ∧
+      ∑ i, p i * ℓ i = 4 / 3 ∧ empMean ℓ + Real.sqrt ((1 / 6) * empVar ℓ) = 4 / 3) ∧
+     (let I : Finset (Fin 3) → Prop := fun S => S = ∅ ∨ S = {0} ∨ S = {1} ∨ S = {2} ∨ S = {1, 2}
+      let w : Fin 3 → ℝ := ![3 / 2, 1, 1]
+      IsHereditary I ∧ ¬ HasExchange I ∧
+      greedySet I (Equiv.refl _) = {0} ∧
+      ∑ e ∈ greedySet I (Equiv.refl _), w e = 3 / 2 ∧
+      ∑ e ∈ ({1, 2} : Finset (Fin 3)), w e = 2))
+
+```
 
 ### `D51` — D51 (`D-16` | NEW Level-2 Frontier: Branching Processes & Percolation Threshold, Queueing Theory, Eigen Error Threshold & Braess's Paradox)
 *File*: `TheoryLab/NNSubRiemannian/D51BranchingQueueingEigenAndBraess.lean` (1749 lines | 4 theorems, 23 lemmas, 20 defs)
@@ -562,98 +658,5 @@ theorem braess_paradox_and_d51_witness :
        braessTotalLatency (1 / 4) (1 / 4) (1 / 4) (1 / 2) = 7 / 4 ∧
      IsBraessWardrop (1 / 2) (1 / 2) (1 / 2) 0 ∧
        braessTotalLatency (1 / 2) (1 / 2) (1 / 2) 0 = 3 / 2)
-
-```
-
-### `A51` — A51 (`A-16` | NEW Level-2 Frontier: Boolean Walsh–Fourier Analysis, Bonami–Beckner Hypercontractivity, Noise Stability & Kalai's Fourier Proof of Arrow's Impossibility Theorem)
-*File*: `TheoryLab/NNSubRiemannian/A51BooleanFourierHypercontractivityAndArrow.lean` (1617 lines | 4 theorems, 31 lemmas, 24 defs)
-
-```lean
-theorem boolean_fourier_parseval_and_poincare :
-    (∀ {n : ℕ} (f g : (Fin n → Bool) → ℝ),
-      bInner f g = ∑ S : Finset (Fin n), bHat f S * bHat g S) ∧
-    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ),
-      bExp (fun x => f x ^ 2) = ∑ S : Finset (Fin n), bHat f S ^ 2) ∧
-    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ),
-      bVar f = ∑ S ∈ Finset.univ.erase ∅, bHat f S ^ 2) ∧
-    (∀ {n : ℕ} (i : Fin n) (f : (Fin n → Bool) → ℝ),
-      bInf i f = ∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) => i ∈ S), bHat f S ^ 2) ∧
-    (∀ {n : ℕ} (i : Fin n) (f : (Fin n → Bool) → Bool),
-      bInf i (fun x => sgnB (f x)) =
-        ((2 : ℝ) ^ n)⁻¹ * ((Finset.univ.filter fun x : Fin n → Bool =>
-          f (setCoord i x false) ≠ f (setCoord i x true)).card : ℝ)) ∧
-    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ),
-      bTotalInf f = ∑ S : Finset (Fin n), (S.card : ℝ) * bHat f S ^ 2) ∧
-    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ), bVar f ≤ bTotalInf f) ∧
-    (∀ {n : ℕ} (f : (Fin n → Bool) → Bool),
-      (∀ S : Finset (Fin n), 2 ≤ S.card → bHat (fun x => sgnB (f x)) S = 0) →
-      (∀ x, f x = false) ∨ (∀ x, f x = true) ∨
-        ∃ i : Fin n, (∀ x, f x = x i) ∨ (∀ x, f x = !x i))
-
-theorem noise_stability_and_bonami_hypercontractivity :
-    (∀ {n : ℕ} (ρ : ℝ) (f : (Fin n → Bool) → ℝ) (x : Fin n → Bool),
-      noiseOp ρ f x = ∑ y : Fin n → Bool, noiseKernel ρ x y * f y) ∧
-    (∀ {n : ℕ} (ρ : ℝ) (x y : Fin n → Bool),
-      -1 ≤ ρ → ρ ≤ 1 → 0 ≤ noiseKernel ρ x y ∧ ∑ z : Fin n → Bool, noiseKernel ρ x z = 1) ∧
-    (∀ {n : ℕ} (ρ : ℝ) (f : (Fin n → Bool) → ℝ),
-      noiseStab ρ f = ∑ S : Finset (Fin n), ρ ^ S.card * bHat f S ^ 2) ∧
-    (∀ {n : ℕ} (ρ σ : ℝ) (f : (Fin n → Bool) → ℝ),
-      0 ≤ ρ → ρ ≤ σ → noiseStab ρ f ≤ noiseStab σ f) ∧
-    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ),
-      bExp (fun x => noiseOp ((Real.sqrt 3)⁻¹) f x ^ 4) ≤ (bExp (fun x => f x ^ 2)) ^ 2) ∧
-    (∀ {n d : ℕ} (f : (Fin n → Bool) → ℝ),
-      (∀ S : Finset (Fin n), d < S.card → bHat f S = 0) →
-      bExp (fun x => f x ^ 4) ≤ (9 : ℝ) ^ d * (bExp (fun x => f x ^ 2)) ^ 2) ∧
-    (∀ {n : ℕ} (A : Finset (Fin n → Bool)),
-      let indA : (Fin n → Bool) → ℝ := fun x => if x ∈ A then 1 else 0
-      let μ : ℝ := (A.card : ℝ) / (2 : ℝ) ^ n
-      noiseStab (1 / 3) indA ≤ Real.sqrt (μ ^ 3))
-
-theorem kalai_arrow_impossibility_theorem :
-    (∀ {n : ℕ} (f g h : (Fin n → Bool) → Bool),
-      let fR : (Fin n → Bool) → ℝ := fun x => sgnB (f x)
-      let gR : (Fin n → Bool) → ℝ := fun x => sgnB (g x)
-      let hR : (Fin n → Bool) → ℝ := fun x => sgnB (h x)
-      condorcetCycleProb f g h =
-        (1 / 4 : ℝ) + (1 / 4 : ℝ) * ∑ S : Finset (Fin n),
-          (-1 / 3 : ℝ) ^ S.card *
-            (bHat fR S * bHat gR S + bHat gR S * bHat hR S + bHat hR S * bHat fR S)) ∧
-    (∀ {n : ℕ} (f : (Fin n → Bool) → Bool),
-      let fR : (Fin n → Bool) → ℝ := fun x => sgnB (f x)
-      condorcetCycleProb f f f =
-        (3 / 4 : ℝ) * ∑ S : Finset (Fin n),
-          ((1 / 3 : ℝ) + (-1 / 3 : ℝ) ^ S.card) * bHat fR S ^ 2 ∧
-      condorcetCycleProb f f f ≥
-        bHat fR ∅ ^ 2 + (2 / 9 : ℝ) *
-          ∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) => 2 ≤ S.card), bHat fR S ^ 2) ∧
-    (∀ {n : ℕ} (f : (Fin n → Bool) → Bool),
-      condorcetCycleProb f f f = 0 ↔
-        ∃ i : Fin n, (∀ x, f x = x i) ∨ (∀ x, f x = !x i)) ∧
-    (∀ {n : ℕ} (f g h : (Fin n → Bool) → Bool),
-      f (fun _ => false) = false → f (fun _ => true) = true →
-      g (fun _ => false) = false → g (fun _ => true) = true →
-      h (fun _ => false) = false → h (fun _ => true) = true →
-      (∀ p : Fin n → Fin 6,
-        ¬(f (fun i => voteX (p i)) = g (fun i => voteY (p i)) ∧
-          g (fun i => voteY (p i)) = h (fun i => voteZ (p i)))) →
-      ∃! i : Fin n, (∀ x, f x = x i) ∧ (∀ y, g y = y i) ∧ (∀ z, h z = z i))
-
-theorem boolean_fourier_arrow_a51_witness :
-    let maj3R : (Fin 3 → Bool) → ℝ := fun x => sgnB (maj3 x)
-    let par3R : (Fin 3 → Bool) → ℝ := fun x => sgnB (parity3 x)
-    let Aand : Finset (Fin 2 → Bool) := Finset.univ.filter fun x => and2 x = true
-    let indAnd : (Fin 2 → Bool) → ℝ := fun x => if x ∈ Aand then 1 else 0
-    (bVar maj3R = 1 ∧ bTotalInf maj3R = 3 / 2 ∧
-     noiseStab (1 / 3) maj3R = 7 / 27 ∧
-     condorcetCycleProb maj3 maj3 maj3 = 1 / 18) ∧
-    (bTotalInf par3R = 3 ∧ noiseStab (1 / 3) par3R = 1 / 27 ∧
-     condorcetCycleProb parity3 parity3 parity3 = 2 / 9) ∧
-    (Aand.card = 1 ∧ noiseStab (1 / 3) indAnd = 1 / 9 ∧
-     noiseStab (1 / 3) indAnd ≤ Real.sqrt (((1 / 4 : ℝ) ^ 3))) ∧
-    (and2 (fun _ => false) = false ∧ and2 (fun _ => true) = true ∧
-     or2 (fun _ => false) = false ∧ or2 (fun _ => true) = true ∧
-     ∃ p : Fin 2 → Fin 6,
-       and2 (fun i => voteX (p i)) = and2 (fun i => voteY (p i)) ∧
-       and2 (fun i => voteY (p i)) = or2 (fun i => voteZ (p i)))
 
 ```
