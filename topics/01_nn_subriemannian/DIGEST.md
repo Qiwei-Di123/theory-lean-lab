@@ -7518,3 +7518,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 **`2363`** 条声明（`70023` 常量），`A55` 新增 **`4/4`**（`2359 + 4 = 2363`），逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 244 个 Lean 文件，开辟全新 `A-19` 前沿！已队列化 `D55` [`D-19`：Birkhoff–Hilbert 射影压缩与 Perron–Frobenius、Turing (1952) 扩散驱动失稳、子移位拓扑熵与 Artin–Mazur Zeta 函数、以及广义 Su–Boyd–Candès `r ≥ 3` / Heavy-Ball ODE]！**）。
 ---
+
+## 2026-12-28 · D55 验真卡片：【开辟全新 Level-2 前沿 `D-19` · **第 245 个 Lean 文件！**】Birkhoff–Hilbert 射影压缩与 Perron–Frobenius、Turing (1952) 扩散驱动失稳、子移位拓扑熵 / Artin–Mazur Zeta 函数与广义 Su–Boyd–Candès `r ≥ 3` / Heavy-Ball ODE
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5/5 公开主定理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**，仅无害 `unusedSimpArgs` 提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52390016204` / `job 162051890206` / `commit bfd8c4f`，`7990/7990` jobs，`TheoryLab` **`4.2s`**，`check_integrity.py` **245** 文件通过，`Checked 2368 declarations (visited 70193 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **5/5 逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D55BirkhoffTuringSymbolicAndSBC.lean`
+
+### 一句话白话
+**开辟全新 `D-19` 正算子–图灵斑图–符号动力–加速 ODE 前沿，一次性锁死四大经典动力学基石：① 任意 `n ≥ 1` 正象限 `ℝ_{>0}^n` 上的 Hilbert 射影伪度量、Birkhoff 锐利压缩定理 `d_H(Ax, Ay) ≤ tanh(Δ(A)/4) d_H(x, y)` 与纯自证单纯形 Cauchy 完备版 Perron–Frobenius（存在、唯一、几何 `κ^t` 收敛与 Collatz–Wielandt 夹逼）；② 1952 年 Turing 扩散驱动失稳充要条件 `2√(D₁D₂ detA) < D₂a + D₁d`（证明了激活–抑制异号、非等扩散必要性、最不稳定波数 `q*` 与正实特征值指数发散解，以及等扩散永不失稳）；③ 有限型子移位（SFT）词数次可乘与跨模块复用 `D54.fekete` 熵极限、黄金均值移位（`F_{n+3}`、`φ^n + ψ^n`、`log φ < log 2`）及一般实可对角化矩阵的 Artin–Mazur Zeta 函数 `exp(∑ Tr(M^n) z^n / n) = det(1 - z M)⁻¹`（自证积分版 `-log(1-x)` 展开）；④ 任意实内积空间广义 Su–Boyd–Candès / ACPR `r ≥ 3` 加速 ODE（`ℰ_r' ≤ -(r-3) t (f - f*) ≤ 0` 与全局 `O(1/t²)` 界），以及非凸 Heavy-Ball 能量耗散与 1D 二次型临界阻尼 `γ* = 2√μ` 三相严格优胜定理！**
+
+### 成立前提（与诚实审阅注记）
+- **定理 1、2、5 全部 `MATCHES`（零隐藏假设、零缩水）**；整体评定 **`MINOR_DIFF`** 含 3 条透明打包注记：
+  - ① **Turing 离散图 Laplacian**：未单独包一层图矩阵外壳，直接将任意特征值 `q = λ_m ≥ 0` 代入已证的开带 `(q_-, q_+)` 充要条件即可；
+  - ② **SFT 词计数**：使用矩阵幂和 `wordCount M n = ∑ (M^n)_{ij}`（对 `0/1` 矩阵即为允许路径数），未单独构造 `Fin (n+1) → Fin k` 路径集合双射；
+  - ③ **ACPR 积分项**：锁死了微分不等式 `d ≤ -(r-3) t (f(x t) - f x*) ≤ 0` 与全局 `O(1/t²)` 速率，未额外导出积分版 `(r-3) ∫ t (f - f*) ≤ Efun t0`。
+- **排错与工程亮点**：用 `(s²-1)(t²-1)(stu-v)² ≥ 0` 一行代数恒等式证明 Birkhoff 锐利压缩比，用 `nlinarith only [...]` 彻底消除 `birkhoff_ratio_bound` 的 `getTableauImp` 200k-heartbeat 超时，并用 `[0, x]` 区间积分自证 `∑ x^{n+1}/(n+1) = -log(1-x)`（零 Mathlib 命名猜测）。
+
+### 极简具体例子（`birkhoff_turing_symbolic_sbc_d55_witness`）
+- **正矩阵 `A = [[2, 1], [1, 2]]`**：交叉比 `ψ = (2·2)/(1·1) = 4`，Birkhoff 压缩系数精确 **`tanh(log 4 / 4) = 1/3`**，PF 特征值 **`3`**、特征向量 `(1/2, 1/2)`！
+- **Turing 失稳 `A = [[1, -2], [2, -2]], D = diag(1, 16)`**：均匀态 `tr = -1 < 0, det = 2 > 0` 稳定；加上慢激活+快抑制扩散后，最不稳定波数 **`q* = 7/16`** 处 **`det M(q*) = -17/16 < 0`**（自发涌现空间斑图！）
+- **黄金均值移位**：禁止 `11` 的长 `3` 词数精确 **`8 = F₆`**，周期 `4` 点数 **`7 = L₄`**，`z = 1/2` 处 Zeta 函数精确 **`exp(∑ L_n (1/2)^n / n) = 4`**！
+- **Heavy-Ball (`μ = 1`)**：临界阻尼 `γ* = 2` 衰减率 `1`，严格胜过欠阻尼 `γ = 1`（`1/2 < 1`）与过阻尼 `γ = 4`（`-1 < -2 + √3`）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D55BirkhoffTuringSymbolicAndSBC.lean` **5/5 公开定理**，0 `sorry`、0 错误、0 自定义公理）：`birkhoff_hilbert_and_perron_frobenius`、`turing_instability_1952`、`symbolic_dynamics_and_zeta`、`sbc_nesterov_ode_and_heavy_ball`、`birkhoff_turing_symbolic_sbc_d55_witness`。
+- **Kernel 公理核查**：CI 全库 **`2368`** 条声明（`70193` 常量），`D55` 新增 **`5/5`**（`2363 + 5 = 2368`），逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 245 个 Lean 文件，开辟全新 `D-19` 前沿！已队列化 `O55` [`O-19`：Sherman–Morrison–Woodbury 与 BFGS、跨支柱 `O55 × D55` Sinkhorn–Knopp 存在性与 `κ²` 收敛（关闭 `M42` 缺口！）、Nesterov–Polyak 三次正则牛顿法、与 Khachiyan 椭球法] 冲击集齐 Tier-19 四件套！**）。
+---
