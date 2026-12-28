@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5902582`, committed `2026-12-28 07:19:08 +0000`)
-- **Generated**: `2026-12-28 07:25 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 226 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `226` Lean files (`169,247` lines), **`1418`** public `theorem` declarations, **`608`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=49 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8e7cdb8`, committed `2026-12-28 07:54:10 +0000`)
+- **Generated**: `2026-12-28 07:58 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 227 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `227` Lean files (`171,197` lines), **`1422`** public `theorem` declarations, **`624`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=49 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=2
 
 ---
-## All 48 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 49 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -4746,5 +4746,129 @@ theorem martingale_concentration_m48_witness :
      9 * (2 * (5 : ℝ) ^ 2 / 100) < (5 : ℝ) ^ 2 / (2 * (1 + 1 * 5 / 3))) ∧
     (kellyLogGrowth (3 / 4) (1 / 2) = (3 / 4 : ℝ) * Real.log (3 / 2) + (1 / 4 : ℝ) * Real.log (1 / 2) ∧
      0 < kellyLogGrowth (3 / 4) (1 / 2))
+
+```
+
+### `M50` — M50 (`M-15` | NEW Level-2 Frontier: High-Dimensional Sparsity, Compressed Sensing (`NSP iff` / `RIP`), Lasso Fast Rate & Nuclear-Norm SVT)
+*File*: `TheoryLab/NNSubRiemannian/M50SparseRecoveryRIPLassoAndNuclearSVT.lean` (1950 lines | 4 theorems, 16 lemmas, 10 defs)
+
+```lean
+theorem nsp_iff_and_rip_recovery :
+    (∀ {m d : ℕ} (A : Fin m → Fin d → ℝ) (s : ℕ),
+      (∀ xstar : Fin d → ℝ, (supp xstar).card ≤ s →
+        ∀ h : Fin d → ℝ, h ≠ 0 → (∀ i, ∑ j, A i j * h j = 0) →
+          l1Norm xstar < l1Norm (xstar + h)) ↔
+      (∀ S : Finset (Fin d), S.card ≤ s →
+        ∀ h : Fin d → ℝ, h ≠ 0 → (∀ i, ∑ j, A i j * h j = 0) →
+          ∑ j ∈ S, |h j| < ∑ j ∈ Sᶜ, |h j|)) ∧
+    (∀ {m d : ℕ} (A : Fin m → Fin d → ℝ) (s : ℕ) {ρ : ℝ}, 0 ≤ ρ → ρ < 1 →
+      (∀ S : Finset (Fin d), S.card ≤ s →
+        ∀ h : Fin d → ℝ, (∀ i, ∑ j, A i j * h j = 0) →
+          ∑ j ∈ S, |h j| ≤ ρ * ∑ j ∈ Sᶜ, |h j|) →
+      ∀ (x xhat : Fin d → ℝ),
+        (∀ i, ∑ j, A i j * xhat j = ∑ j, A i j * x j) →
+        l1Norm xhat ≤ l1Norm x →
+        ∀ S : Finset (Fin d), S.card ≤ s →
+          l1Norm (xhat - x) ≤ (2 * (1 + ρ) / (1 - ρ)) * ∑ j ∈ Sᶜ, |x j|) ∧
+    (∀ {m d : ℕ} (A : Fin m → Fin d → ℝ) {s : ℕ} {δ : ℝ}, HasRIP A (2 * s) δ →
+      ∀ u v : Fin d → ℝ, (supp u).card ≤ s → (supp v).card ≤ s →
+        Disjoint (supp u) (supp v) →
+        |∑ i : Fin m, (∑ j : Fin d, A i j * u j) * (∑ j : Fin d, A i j * v j)| ≤
+          δ * l2Norm u * l2Norm v) ∧
+    (∀ {m d : ℕ} (A : Fin m → Fin d → ℝ) {s : ℕ} {δ : ℝ}, 0 < s →
+      HasRIP A (2 * s) δ → δ < Real.sqrt 2 - 1 →
+      let ρ := δ * Real.sqrt 2 / (1 - δ)
+      0 ≤ ρ ∧ ρ < 1 ∧
+      (∀ S : Finset (Fin d), S.card ≤ s →
+        ∀ h : Fin d → ℝ, (∀ i, ∑ j, A i j * h j = 0) →
+          ∑ j ∈ S, |h j| ≤ ρ * ∑ j ∈ Sᶜ, |h j|) ∧
+      (∀ xstar : Fin d → ℝ, (supp xstar).card ≤ s →
+        ∀ xhat : Fin d → ℝ, (∀ i, ∑ j, A i j * xhat j = ∑ j, A i j * xstar j) →
+          l1Norm xhat ≤ l1Norm xstar → xhat = xstar))
+
+theorem lasso_re_rate_and_irrepresentable :
+    (∀ {τ z : ℝ}, 0 ≤ τ →
+      (∀ β : ℝ, (1 / 2 : ℝ) * (softThresh τ z - z) ^ 2 + τ * |softThresh τ z| ≤
+          (1 / 2 : ℝ) * (β - z) ^ 2 + τ * |β| ∧
+        ((1 / 2 : ℝ) * (softThresh τ z - z) ^ 2 + τ * |softThresh τ z| =
+          (1 / 2 : ℝ) * (β - z) ^ 2 + τ * |β| → β = softThresh τ z)) ∧
+      |softThresh τ z - z| ≤ τ) ∧
+    (∀ {m d : ℕ} (X : Fin m → Fin d → ℝ) (y : Fin m → ℝ) {lam : ℝ}, 0 ≤ lam →
+      ∀ (β : Fin d → ℝ) (S : Finset (Fin d)),
+        let g : Fin d → ℝ := fun j => ∑ i : Fin m, X i j * (∑ k : Fin d, X i k * β k - y i)
+        (∀ j, |g j| ≤ lam) →
+        (∀ j, β j ≠ 0 → g j = -lam * (if 0 ≤ β j then 1 else -1)) →
+        (∀ β' : Fin d → ℝ, lassoObj X y lam β ≤ lassoObj X y lam β') ∧
+        ((∀ j ∉ S, |g j| < lam) → (∀ j ∉ S, β j = 0) →
+          ∀ β' : Fin d → ℝ, (∀ β'', lassoObj X y lam β' ≤ lassoObj X y lam β'') →
+            ∀ j ∉ S, β' j = 0)) ∧
+    (∀ {m d : ℕ} (X : Fin m → Fin d → ℝ) (βstar ε : Fin d → ℝ) (r_eps : Fin m → ℝ)
+        {lam κ : ℝ}, 0 < lam → 0 < κ →
+      let y : Fin m → ℝ := fun i => ∑ j : Fin d, X i j * βstar j + r_eps i
+      let S := supp βstar
+      (∀ j, |∑ i : Fin m, X i j * r_eps i| ≤ lam / 2) →
+      ∀ βhat : Fin d → ℝ, (∀ β', lassoObj X y lam βhat ≤ lassoObj X y lam β') →
+        let h : Fin d → ℝ := βhat - βstar
+        (∑ i : Fin m, (∑ j : Fin d, X i j * h j) ^ 2 + lam * ∑ j ∈ Sᶜ, |h j| ≤
+          3 * lam * ∑ j ∈ S, |h j|) ∧
+        ((κ * ∑ j ∈ S, (h j) ^ 2 ≤ ∑ i : Fin m, (∑ j : Fin d, X i j * h j) ^ 2) →
+          ∑ i : Fin m, (∑ j : Fin d, X i j * h j) ^ 2 ≤ 9 * (S.card : ℝ) * lam ^ 2 / κ ∧
+          l1Norm h ≤ 12 * (S.card : ℝ) * lam / κ)) ∧
+    (∀ {m d : ℕ} (X : Fin m → Fin d → ℝ) (S : Finset (Fin d))
+        (βstar : Fin d → ℝ) (r_eps : Fin m → ℝ) {lam : ℝ}, 0 < lam →
+      let y : Fin m → ℝ := fun i => ∑ j : Fin d, X i j * βstar j + r_eps i
+      let z : Fin d → ℝ := fun j => if 0 < βstar j then 1 else -1
+      (∀ j ∉ S, βstar j = 0) →
+      (∀ j ∈ S, βstar j ≠ 0) →
+      (∀ u : Fin d → ℝ, (∀ j ∉ S, u j = 0) → (∀ i, ∑ j, X i j * u j = 0) → u = 0) →
+      ∀ βtilde : Fin d → ℝ,
+        (∀ j ∉ S, βtilde j = 0) →
+        (∀ j ∈ S, ∑ i : Fin m, X i j * (∑ k : Fin d, X i k * (βtilde k - βstar k)) =
+          ∑ i : Fin m, X i j * r_eps i - lam * z j) →
+        (∀ j ∈ S, |βtilde j - βstar j| < |βstar j|) →
+        (∀ j ∉ S, |∑ i : Fin m, X i j * (∑ k : Fin d, X i k * (βtilde k - βstar k) - r_eps i)| < lam) →
+        ((∀ j ∈ S, (0 < βstar j → 0 < βtilde j) ∧ (βstar j < 0 → βtilde j < 0)) ∧
+         (∀ β' : Fin d → ℝ, lassoObj X y lam βtilde ≤ lassoObj X y lam β' ∧
+           (lassoObj X y lam β' = lassoObj X y lam βtilde → β' = βtilde)))) ∧
+    (∀ {m d : ℕ} (X : Fin m → Fin d → ℝ) (S : Finset (Fin d))
+        (βstar βhat : Fin d → ℝ) {lam : ℝ}, 0 < lam →
+      let y : Fin m → ℝ := fun i => ∑ j : Fin d, X i j * βstar j
+      let z : Fin d → ℝ := fun j => if 0 < βhat j then 1 else -1
+      (∀ j ∉ S, βstar j = 0) → (∀ j ∉ S, βhat j = 0) → (∀ j ∈ S, βhat j ≠ 0) →
+      (∀ β', lassoObj X y lam βhat ≤ lassoObj X y lam β') →
+      ∀ (j : Fin d) (w : Fin d → ℝ), j ∉ S → (∀ k ∉ S, w k = 0) →
+        (∀ k ∈ S, ∑ i : Fin m, X i k * (∑ l : Fin d, X i l * w l) =
+          ∑ i : Fin m, X i k * X i j) →
+        |∑ k ∈ S, w k * z k| ≤ 1)
+
+theorem nuclear_norm_duality_and_svt :
+    (∀ {n : ℕ} (M B : Matrix (Fin n) (Fin n) ℝ) (hM : M.IsHermitian) (hB : B.IsHermitian),
+      |frobInner M B| ≤ symNucNorm M hM * symOpNorm B hB) ∧
+    (∀ {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (hM : M.IsHermitian),
+      ∃ (D : Matrix (Fin n) (Fin n) ℝ) (hD : D.IsHermitian),
+        symOpNorm D hD ≤ 1 ∧ frobInner M D = symNucNorm M hM) ∧
+    (∀ {n : ℕ} {τ : ℝ} (hτ : 0 ≤ τ) (M : Matrix (Fin n) (Fin n) ℝ) (hM : M.IsHermitian),
+      let X := svtSym τ M hM
+      let hX : X.IsHermitian := sym_orth_diag_isHerm _ _
+      symNucNorm X hX = ∑ i : Fin n, |softThresh τ (hM.eigenvalues i)| ∧
+      ∀ (Y : Matrix (Fin n) (Fin n) ℝ) (hY : Y.IsHermitian),
+        (1 / 2 : ℝ) * frobInner (X - M) (X - M) + τ * symNucNorm X hX ≤
+          (1 / 2 : ℝ) * frobInner (Y - M) (Y - M) + τ * symNucNorm Y hY ∧
+        ((1 / 2 : ℝ) * frobInner (X - M) (X - M) + τ * symNucNorm X hX =
+          (1 / 2 : ℝ) * frobInner (Y - M) (Y - M) + τ * symNucNorm Y hY → Y = X))
+
+theorem sparse_rip_lasso_svt_m50_witness :
+    ((2 / 5 : ℝ) < Real.sqrt 2 - 1 ∧
+      (2 / 5 : ℝ) * Real.sqrt 2 / (1 - 2 / 5) < 1) ∧
+    (let X : Fin 2 → Fin 2 → ℝ := ![![1, 2], ![0, 0]]
+     let S : Finset (Fin 2) := {0}
+     let βstar : Fin 2 → ℝ := ![1, 0]
+     ∀ (lam : ℝ), 0 < lam → ∀ (βhat : Fin 2 → ℝ),
+       βhat 1 = 0 → 0 < βhat 0 →
+       ¬(∀ β' : Fin 2 → ℝ,
+         lassoObj X (fun i => ∑ j, X i j * βstar j) lam βhat ≤
+         lassoObj X (fun i => ∑ j, X i j * βstar j) lam β')) ∧
+    (let M : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 3], ![3, 0]]
+     let hM : M.IsHermitian
 
 ```

@@ -6824,3 +6824,40 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 **`2028`** 条声明（`56683` 常量）及 `O50` 全部 **20/20** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**第 226 个 Lean 文件，开辟全新 `O-14` 前沿！已队列化 `M50` [`M-15`：稀疏恢复 `NSP iff`、Candès RIP `δ_{2s} < √2 - 1`、Lasso RE 快速率、Zhao–Yu 不可表征条件与核范数 SVT]！**）。
 ---
+
+## 2026-12-28 · M50 验真卡片：【开辟全新 Level-2 前沿 `M-15` · **第 227 个 Lean 文件！**】高维稀疏恢复（`NSP iff` / Candès `RIP` `δ_{2s} < √2 - 1`）、Lasso RE 快速率、Zhao–Yu 不可表征条件与核范数 SVT
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理 + 16 条引理，0 `sorry`、0 错误、0 自定义公理**；29 条无害 linter 警告 [`List.Chain'` 弃用、`ε`/`hτ`/`S` 未使用及 `unusedSimpArgs`]；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52251747562` / `job 161584404605` / `commit 8e7cdb8`，`7972/7972` jobs，`M50` 编译 **`47s`**，`check_integrity.py` **227** 文件通过，`Checked 2048 declarations (visited 56745 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **20/20 全部干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M50SparseRecoveryRIPLassoAndNuclearSVT.lean`
+
+### 一句话白话
+**开辟全新前沿 `M-15`（高维稀疏统计、压缩感知与低秩核范数正则化），把现代高维统计与低秩矩阵恢复的四大支柱一次性在 Lean 4 内核中锁死：Basis Pursuit 精确恢复 `s`-稀疏信号的充要条件是零空间性质（`NSP iff`）、Candès 的经典 `δ_{2s} < √2 - 1` 等距常数界足以推出精确与稳定恢复、Lasso 在受限特征值（RE）条件下必达 `O(s λ² / κ)` 快速率且 Zhao–Yu 不可表征条件刻画了符号支撑恢复的成败边界、以及对称矩阵核范数近端算子精确等于特征值软阈值收缩（SVT）且唯一！**
+1. **零空间性质充要定理与 Candès (2008) RIP 恢复（`nsp_iff_and_rip_recovery`）**：
+   - 对任意矩阵 `A : Fin m → Fin d → ℝ` 与任意稀疏度 `s`，证明 `ℓ₁` 最小化唯一恢复一切 `s`-稀疏向量 **`iff`** 严格 `s`-NSP；
+   - `(ρ, s)`-NSP（`0 ≤ ρ < 1`）推出稳健 `ℓ₁` 误差界 **`‖x̂ - x‖₁ ≤ (2(1+ρ)/(1-ρ)) ∑_{Sᶜ} |x_j|`**；
+   - 自建纯 `Finset` top-`s` 分块分解 `finset_top_blocks`（零排序库负担），证明 **`HasRIP A (2s) δ ∧ δ < √2 - 1 ⇒ (δ√2/(1-δ), s)-NSP`** 且 `ρ < 1`，立即推导出精确 `s`-稀疏恢复！
+2. **Lasso KKT、RE 快速率与 Zhao–Yu 不可表征条件（`lasso_re_rate_and_irrepresentable`）**：
+   - 证明 1D 软阈值 `softThresh τ z` 全局最优、严格唯一及 `|S_τ(z) - z| ≤ τ`；
+   - 证明 Lasso KKT 充分性、严格对偶可行性对 `Sᶜ` 的强迫归零、基础锥不等式 **`‖X h‖₂² + λ ‖h_{Sᶜ}‖₁ ≤ 3 λ ‖h_S‖₁`**，以及 RE 条件下 **`‖X(β̂ - β*)‖₂² ≤ 9 s λ² / κ`** 和 **`‖β̂ - β*‖₁ ≤ 12 s λ / κ`**；
+   - 证明 Zhao–Yu / Wainwright 原对偶见证唯一符号支撑恢复，以及**无需矩阵可逆**的无噪（`ε = 0`）必要性 **`|∑_{k ∈ S} w_k z_k| ≤ 1`**（任意满足 `X_Sᵀ X_S w = X_Sᵀ X_j` 的 `w`）！
+3. **对称核范数 ↔ 算子范数对偶与精确 SVT（`nuclear_norm_duality_and_svt`）**：
+   - 对任意实对称 `M, B`，证明 **von Neumann 迹不等式** `|⟨M, B⟩_F| ≤ ‖M‖_* ‖B‖_op`、对偶矩阵精确可达 `‖D‖_op ≤ 1, ⟨M, D⟩_F = ‖M‖_*`、谱基无关性 `‖svtSym τ M‖_* = ∑ |S_τ(λ_i)|`，以及 **`svtSym τ M`** 对 `½ ‖X - M‖_F² + τ ‖X‖_*` 在全部实对称矩阵上的全局**唯一**最优性！
+
+### 成立前提（与诚实审阅注记）
+- 评定为 **`MINOR_DIFF`**（3 条透明说明 + 形式化抓出的 1 个真实符号笔误）：
+  - **形式化抓出的符号错误**：在无噪 Zhao–Yu 必要性 `hgj_le` 中，沿违背对偶界方向扰动应取 `t = -σ (c/(a+1))`（非 `+σ`），已在 Lean 证明中修正；
+  - (a) Part 3 参数列表中保留了未使用的 `ε : Fin d → ℝ`（实际噪声向量为 `r_eps : Fin m → ℝ`），且 RE 假设直接作用在最小化误差 `h = β̂ - β*` 上（比要求整条锥成立更强/更一般）；
+  - (b) Candès 推论显式需要 `0 < s`，`lasso_re_rate_and_irrepresentable` 使用 `set_option maxHeartbeats 600000`；
+  - (c) 核范数 SVT 覆盖全部实对称矩阵（任意矩形 SVD 留作 `M-15` 后续扩展）。
+
+### 极简具体例子（`sparse_rip_lasso_svt_m50_witness`）
+- **Candès 常数检验**：`δ = 2/5 < √2 - 1 ≈ 0.4142` 精确给出 `ρ = (2/5)√2 / (3/5) < 1`；
+- **纯整数双变量相关 Lasso 失败反例**：`X = ![![1, 2], ![0, 0]]`，`β* = (1, 0)`，`w = (2, 0)` 满足 `X_Sᵀ X_S w = X_Sᵀ X_1`，`|wᵀ z| = 2 > 1`，因此对**一切** `λ > 0` 没有任何 Lasso 全局最优解能维持精确符号支撑 `({0}, +1)`！
+- **非对角 `2×2` 对称 SVT**：`M = ![![0, 3], ![3, 0]]`（特征值 `±3`）在 `τ = 1` 下精确收缩为 **`![![0, 2], ![2, 0]]`**（特征值 `±2`）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M50SparseRecoveryRIPLassoAndNuclearSVT.lean` **4 条主定理 + 16 条引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `softThresh_opt_and_unique`、`abs_softThresh_sub_le`、`softThresh_comp_mul`、`finset_top_blocks`、`nsp_iff_and_rip_recovery`、`lasso_re_rate_and_irrepresentable`、`sym_quad_le_opNorm`、`symOpNorm_le_of_quad`、`sym_orth_diag_isHerm`、`sym_orth_diag_quad_le`、`nuclear_norm_duality_and_svt`、`sparse_rip_lasso_svt_m50_witness`。
+- **Kernel 公理核查**：CI 全库 **`2048`** 条声明（`56745` 常量）及 `M50` 全部 **20/20** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 227 个 Lean 文件，开辟全新 `M-15` 前沿！本轮已连破 `O-14` / `M-15` 两大全新前沿，已队列化 `A50` [`A-15`：Hamiltonian/辛神经网络、Leapfrog vs Euler 爆炸、连续伴随 ODE 与 RealNVP 可逆流] 供下一小时自动接续！**）。
+---

@@ -20,14 +20,140 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5902582`, committed `2026-12-28 07:19:08 +0000`)
-- **Generated**: `2026-12-28 07:25 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 226 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `226` Lean files (`169,247` lines), **`1418`** public `theorem` declarations, **`608`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=49 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8e7cdb8`, committed `2026-12-28 07:54:10 +0000`)
+- **Generated**: `2026-12-28 07:58 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 227 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `227` Lean files (`171,197` lines), **`1422`** public `theorem` declarations, **`624`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=49 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M50` — M50 (`M-15` | NEW Level-2 Frontier: High-Dimensional Sparsity, Compressed Sensing (`NSP iff` / `RIP`), Lasso Fast Rate & Nuclear-Norm SVT)
+*File*: `TheoryLab/NNSubRiemannian/M50SparseRecoveryRIPLassoAndNuclearSVT.lean` (1950 lines | 4 theorems, 16 lemmas, 10 defs)
+
+**Definitions**: `l1Norm`, `l2Norm`, `supp`, `softThresh`, `HasRIP`, `lassoObj`, `frobInner`, `symNucNorm`, `symOpNorm`, `svtSym`
+
+```lean
+theorem nsp_iff_and_rip_recovery :
+    (∀ {m d : ℕ} (A : Fin m → Fin d → ℝ) (s : ℕ),
+      (∀ xstar : Fin d → ℝ, (supp xstar).card ≤ s →
+        ∀ h : Fin d → ℝ, h ≠ 0 → (∀ i, ∑ j, A i j * h j = 0) →
+          l1Norm xstar < l1Norm (xstar + h)) ↔
+      (∀ S : Finset (Fin d), S.card ≤ s →
+        ∀ h : Fin d → ℝ, h ≠ 0 → (∀ i, ∑ j, A i j * h j = 0) →
+          ∑ j ∈ S, |h j| < ∑ j ∈ Sᶜ, |h j|)) ∧
+    (∀ {m d : ℕ} (A : Fin m → Fin d → ℝ) (s : ℕ) {ρ : ℝ}, 0 ≤ ρ → ρ < 1 →
+      (∀ S : Finset (Fin d), S.card ≤ s →
+        ∀ h : Fin d → ℝ, (∀ i, ∑ j, A i j * h j = 0) →
+          ∑ j ∈ S, |h j| ≤ ρ * ∑ j ∈ Sᶜ, |h j|) →
+      ∀ (x xhat : Fin d → ℝ),
+        (∀ i, ∑ j, A i j * xhat j = ∑ j, A i j * x j) →
+        l1Norm xhat ≤ l1Norm x →
+        ∀ S : Finset (Fin d), S.card ≤ s →
+          l1Norm (xhat - x) ≤ (2 * (1 + ρ) / (1 - ρ)) * ∑ j ∈ Sᶜ, |x j|) ∧
+    (∀ {m d : ℕ} (A : Fin m → Fin d → ℝ) {s : ℕ} {δ : ℝ}, HasRIP A (2 * s) δ →
+      ∀ u v : Fin d → ℝ, (supp u).card ≤ s → (supp v).card ≤ s →
+        Disjoint (supp u) (supp v) →
+        |∑ i : Fin m, (∑ j : Fin d, A i j * u j) * (∑ j : Fin d, A i j * v j)| ≤
+          δ * l2Norm u * l2Norm v) ∧
+    (∀ {m d : ℕ} (A : Fin m → Fin d → ℝ) {s : ℕ} {δ : ℝ}, 0 < s →
+      HasRIP A (2 * s) δ → δ < Real.sqrt 2 - 1 →
+      let ρ := δ * Real.sqrt 2 / (1 - δ)
+      0 ≤ ρ ∧ ρ < 1 ∧
+      (∀ S : Finset (Fin d), S.card ≤ s →
+        ∀ h : Fin d → ℝ, (∀ i, ∑ j, A i j * h j = 0) →
+          ∑ j ∈ S, |h j| ≤ ρ * ∑ j ∈ Sᶜ, |h j|) ∧
+      (∀ xstar : Fin d → ℝ, (supp xstar).card ≤ s →
+        ∀ xhat : Fin d → ℝ, (∀ i, ∑ j, A i j * xhat j = ∑ j, A i j * xstar j) →
+          l1Norm xhat ≤ l1Norm xstar → xhat = xstar))
+
+theorem lasso_re_rate_and_irrepresentable :
+    (∀ {τ z : ℝ}, 0 ≤ τ →
+      (∀ β : ℝ, (1 / 2 : ℝ) * (softThresh τ z - z) ^ 2 + τ * |softThresh τ z| ≤
+          (1 / 2 : ℝ) * (β - z) ^ 2 + τ * |β| ∧
+        ((1 / 2 : ℝ) * (softThresh τ z - z) ^ 2 + τ * |softThresh τ z| =
+          (1 / 2 : ℝ) * (β - z) ^ 2 + τ * |β| → β = softThresh τ z)) ∧
+      |softThresh τ z - z| ≤ τ) ∧
+    (∀ {m d : ℕ} (X : Fin m → Fin d → ℝ) (y : Fin m → ℝ) {lam : ℝ}, 0 ≤ lam →
+      ∀ (β : Fin d → ℝ) (S : Finset (Fin d)),
+        let g : Fin d → ℝ := fun j => ∑ i : Fin m, X i j * (∑ k : Fin d, X i k * β k - y i)
+        (∀ j, |g j| ≤ lam) →
+        (∀ j, β j ≠ 0 → g j = -lam * (if 0 ≤ β j then 1 else -1)) →
+        (∀ β' : Fin d → ℝ, lassoObj X y lam β ≤ lassoObj X y lam β') ∧
+        ((∀ j ∉ S, |g j| < lam) → (∀ j ∉ S, β j = 0) →
+          ∀ β' : Fin d → ℝ, (∀ β'', lassoObj X y lam β' ≤ lassoObj X y lam β'') →
+            ∀ j ∉ S, β' j = 0)) ∧
+    (∀ {m d : ℕ} (X : Fin m → Fin d → ℝ) (βstar ε : Fin d → ℝ) (r_eps : Fin m → ℝ)
+        {lam κ : ℝ}, 0 < lam → 0 < κ →
+      let y : Fin m → ℝ := fun i => ∑ j : Fin d, X i j * βstar j + r_eps i
+      let S := supp βstar
+      (∀ j, |∑ i : Fin m, X i j * r_eps i| ≤ lam / 2) →
+      ∀ βhat : Fin d → ℝ, (∀ β', lassoObj X y lam βhat ≤ lassoObj X y lam β') →
+        let h : Fin d → ℝ := βhat - βstar
+        (∑ i : Fin m, (∑ j : Fin d, X i j * h j) ^ 2 + lam * ∑ j ∈ Sᶜ, |h j| ≤
+          3 * lam * ∑ j ∈ S, |h j|) ∧
+        ((κ * ∑ j ∈ S, (h j) ^ 2 ≤ ∑ i : Fin m, (∑ j : Fin d, X i j * h j) ^ 2) →
+          ∑ i : Fin m, (∑ j : Fin d, X i j * h j) ^ 2 ≤ 9 * (S.card : ℝ) * lam ^ 2 / κ ∧
+          l1Norm h ≤ 12 * (S.card : ℝ) * lam / κ)) ∧
+    (∀ {m d : ℕ} (X : Fin m → Fin d → ℝ) (S : Finset (Fin d))
+        (βstar : Fin d → ℝ) (r_eps : Fin m → ℝ) {lam : ℝ}, 0 < lam →
+      let y : Fin m → ℝ := fun i => ∑ j : Fin d, X i j * βstar j + r_eps i
+      let z : Fin d → ℝ := fun j => if 0 < βstar j then 1 else -1
+      (∀ j ∉ S, βstar j = 0) →
+      (∀ j ∈ S, βstar j ≠ 0) →
+      (∀ u : Fin d → ℝ, (∀ j ∉ S, u j = 0) → (∀ i, ∑ j, X i j * u j = 0) → u = 0) →
+      ∀ βtilde : Fin d → ℝ,
+        (∀ j ∉ S, βtilde j = 0) →
+        (∀ j ∈ S, ∑ i : Fin m, X i j * (∑ k : Fin d, X i k * (βtilde k - βstar k)) =
+          ∑ i : Fin m, X i j * r_eps i - lam * z j) →
+        (∀ j ∈ S, |βtilde j - βstar j| < |βstar j|) →
+        (∀ j ∉ S, |∑ i : Fin m, X i j * (∑ k : Fin d, X i k * (βtilde k - βstar k) - r_eps i)| < lam) →
+        ((∀ j ∈ S, (0 < βstar j → 0 < βtilde j) ∧ (βstar j < 0 → βtilde j < 0)) ∧
+         (∀ β' : Fin d → ℝ, lassoObj X y lam βtilde ≤ lassoObj X y lam β' ∧
+           (lassoObj X y lam β' = lassoObj X y lam βtilde → β' = βtilde)))) ∧
+    (∀ {m d : ℕ} (X : Fin m → Fin d → ℝ) (S : Finset (Fin d))
+        (βstar βhat : Fin d → ℝ) {lam : ℝ}, 0 < lam →
+      let y : Fin m → ℝ := fun i => ∑ j : Fin d, X i j * βstar j
+      let z : Fin d → ℝ := fun j => if 0 < βhat j then 1 else -1
+      (∀ j ∉ S, βstar j = 0) → (∀ j ∉ S, βhat j = 0) → (∀ j ∈ S, βhat j ≠ 0) →
+      (∀ β', lassoObj X y lam βhat ≤ lassoObj X y lam β') →
+      ∀ (j : Fin d) (w : Fin d → ℝ), j ∉ S → (∀ k ∉ S, w k = 0) →
+        (∀ k ∈ S, ∑ i : Fin m, X i k * (∑ l : Fin d, X i l * w l) =
+          ∑ i : Fin m, X i k * X i j) →
+        |∑ k ∈ S, w k * z k| ≤ 1)
+
+theorem nuclear_norm_duality_and_svt :
+    (∀ {n : ℕ} (M B : Matrix (Fin n) (Fin n) ℝ) (hM : M.IsHermitian) (hB : B.IsHermitian),
+      |frobInner M B| ≤ symNucNorm M hM * symOpNorm B hB) ∧
+    (∀ {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (hM : M.IsHermitian),
+      ∃ (D : Matrix (Fin n) (Fin n) ℝ) (hD : D.IsHermitian),
+        symOpNorm D hD ≤ 1 ∧ frobInner M D = symNucNorm M hM) ∧
+    (∀ {n : ℕ} {τ : ℝ} (hτ : 0 ≤ τ) (M : Matrix (Fin n) (Fin n) ℝ) (hM : M.IsHermitian),
+      let X := svtSym τ M hM
+      let hX : X.IsHermitian := sym_orth_diag_isHerm _ _
+      symNucNorm X hX = ∑ i : Fin n, |softThresh τ (hM.eigenvalues i)| ∧
+      ∀ (Y : Matrix (Fin n) (Fin n) ℝ) (hY : Y.IsHermitian),
+        (1 / 2 : ℝ) * frobInner (X - M) (X - M) + τ * symNucNorm X hX ≤
+          (1 / 2 : ℝ) * frobInner (Y - M) (Y - M) + τ * symNucNorm Y hY ∧
+        ((1 / 2 : ℝ) * frobInner (X - M) (X - M) + τ * symNucNorm X hX =
+          (1 / 2 : ℝ) * frobInner (Y - M) (Y - M) + τ * symNucNorm Y hY → Y = X))
+
+theorem sparse_rip_lasso_svt_m50_witness :
+    ((2 / 5 : ℝ) < Real.sqrt 2 - 1 ∧
+      (2 / 5 : ℝ) * Real.sqrt 2 / (1 - 2 / 5) < 1) ∧
+    (let X : Fin 2 → Fin 2 → ℝ := ![![1, 2], ![0, 0]]
+     let S : Finset (Fin 2) := {0}
+     let βstar : Fin 2 → ℝ := ![1, 0]
+     ∀ (lam : ℝ), 0 < lam → ∀ (βhat : Fin 2 → ℝ),
+       βhat 1 = 0 → 0 < βhat 0 →
+       ¬(∀ β' : Fin 2 → ℝ,
+         lassoObj X (fun i => ∑ j, X i j * βstar j) lam βhat ≤
+         lassoObj X (fun i => ∑ j, X i j * βstar j) lam β')) ∧
+    (let M : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 3], ![3, 0]]
+     let hM : M.IsHermitian
+
+```
 
 ### `O50` — O50 (`O-14` | NEW Level-2 Frontier: Conic/LP Duality, Zero-Sum Minimax, Submodular `(1 - 1/e)` & Adversarial `ℓ_p`–`ℓ_q` Duality)
 *File*: `TheoryLab/NNSubRiemannian/O50FarkasMinimaxSubmodularAndAdversarial.lean` (1770 lines | 4 theorems, 16 lemmas, 6 defs)
@@ -579,109 +705,5 @@ theorem kkt_sc_fw_o48_witness :
       (∀ i, 0 ≤ x i) → (∑ i : Fin 8, x i = 1) → (∀ i, i ∉ S → x i = 0) →
       (1 / 16 : ℝ) ≤ (1 / 2 : ℝ) * ∑ i : Fin 8, (x i - 1 / 8) ^ 2 ∧
       (2 * (1 : ℝ) * 2 / ((3 : ℝ) + 2) = 4 / 5))
-
-```
-
-### `D47` — D47 (`D-13` | NEW Level-2 Frontier: Contraction Theory, Planar Non-Oscillation & Kuramoto Synchronization)
-*File*: `TheoryLab/NNSubRiemannian/D47ContractionKuramotoAndAdler.lean` (997 lines | 4 theorems, 2 lemmas, 5 defs)
-
-**Definitions**: `kuramotoField`, `kuramotoPot`, `orderParamSq`, `phaseVar`, `adlerAntideriv`
-
-```lean
-theorem contraction_entrainment_and_bendixson :
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (F : ℝ → E → E) (c : ℝ) (x y : ℝ → E),
-      (∀ t : ℝ, 0 ≤ t → ∀ a b : E, inner ℝ (a - b) (F t a - F t b) ≤ -c * ‖a - b‖ ^ 2) →
-      (∀ t : ℝ, 0 ≤ t → HasDerivAt x (F t (x t)) t) →
-      (∀ t : ℝ, 0 ≤ t → HasDerivAt y (F t (y t)) t) →
-      ∀ t : ℝ, 0 ≤ t → ‖x t - y t‖ ^ 2 ≤ Real.exp (-2 * c * t) * ‖x 0 - y 0‖ ^ 2) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (F : E → E) (c : ℝ) (xStar yStar : E),
-      0 < c →
-      (∀ a b : E, inner ℝ (a - b) (F a - F b) ≤ -c * ‖a - b‖ ^ 2) →
-      F xStar = 0 → F yStar = 0 → xStar = yStar) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (F : ℝ → E → E) (d : ℝ → E) (c D : ℝ) (x y : ℝ → E),
-      0 < c → 0 ≤ D →
-      (∀ t : ℝ, 0 ≤ t → ∀ a b : E, inner ℝ (a - b) (F t a - F t b) ≤ -c * ‖a - b‖ ^ 2) →
-      (∀ t : ℝ, 0 ≤ t → ‖d t‖ ≤ D) →
-      (∀ t : ℝ, 0 ≤ t → HasDerivAt x (F t (x t) + d t) t) →
-      (∀ t : ℝ, 0 ≤ t → HasDerivAt y (F t (y t)) t) →
-      ∀ t : ℝ, 0 ≤ t →
-        ‖x t - y t‖ ≤ Real.exp (-c * t) * ‖x 0 - y 0‖ + (D / c) * (1 - Real.exp (-c * t))) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-      (Φ : E → E) (c T : ℝ),
-      0 < c → 0 < T →
-      (∀ a b : E, ‖Φ a - Φ b‖ ≤ Real.exp (-c * T) * ‖a - b‖) →
-      ∃! xStar : E, Φ xStar = xStar ∧
-        ∀ x₀ : E, ∀ k : ℕ, ‖Φ^[k] x₀ - xStar‖ ≤ Real.exp (-c * (k : ℝ) * T) * ‖x₀ - xStar‖) ∧
-    (∀ (f₁ f₂ ρ divRhoF : ℝ × ℝ → ℝ) (I : ℝ) (T : ℝ) (γ : ℝ → ℝ × ℝ),
-      0 < T →
-      (∀ t ∈ Set.Icc 0 T,
-        HasDerivAt (fun s => (γ s).1) (f₁ (γ t)) t ∧
-        HasDerivAt (fun s => (γ s).2) (f₂ (γ t)) t) →
-      I < 0 →
-      (I = ∫ t in (0 : ℝ)..T,
-        ρ (γ t) * (f₁ (γ t) * f₂ (γ t) - f₂ (γ t) * f₁ (γ t))) → False)
-
-theorem kuramoto_gradient_order_and_hemisphere_locking {N : ℕ} (hN : 0 < N)
-    (K : ℝ) (ω : Fin N → ℝ) (θ : ℝ → Fin N → ℝ)
-    (hODE : ∀ t : ℝ, ∀ i : Fin N, HasDerivAt (fun s => θ s i) (kuramotoField N K ω (θ t) i) t) :
-    (∀ t : ℝ,
-      HasDerivAt (fun s => (1 / (N : ℝ)) * ∑ i : Fin N, θ s i)
-        ((1 / (N : ℝ)) * ∑ i : Fin N, ω i) t) ∧
-    (∀ t : ℝ,
-      HasDerivAt (fun s => kuramotoPot N K ω (θ s))
-        (-(∑ i : Fin N, (kuramotoField N K ω (θ t) i) ^ 2)) t) ∧
-    (∀ ω₀ : ℝ, 0 < K → ω = (fun _ => ω₀) → ∀ t : ℝ,
-      HasDerivAt (fun s => orderParamSq N (θ s))
-        ((2 / ((N : ℝ) * K)) * ∑ i : Fin N, (kuramotoField N K ω (θ t) i - ω₀) ^ 2) t ∧
-      0 ≤ (2 / ((N : ℝ) * K)) * ∑ i : Fin N, (kuramotoField N K ω (θ t) i - ω₀) ^ 2) ∧
-    (∀ ω₀ δ : ℝ, 0 < K → 0 < δ → δ < Real.pi → ω = (fun _ => ω₀) →
-      ∀ t : ℝ, 0 ≤ t →
-      (∀ s ∈ Set.Icc 0 t, ∀ i j : Fin N, |θ s i - θ s j| ≤ Real.pi - δ) →
-      phaseVar N (θ t) ≤
-        Real.exp (-2 * K * (Real.sin δ / (Real.pi - δ)) * t) * phaseVar N (θ 0))
-
-theorem adler_bifurcation_and_two_oscillator_period :
-    (∀ (K : ℝ) (ω : Fin 2 → ℝ) (θ : ℝ → Fin 2 → ℝ),
-      (∀ t i, HasDerivAt (fun s => θ s i) (kuramotoField 2 K ω (θ t) i) t) →
-      ∀ t, HasDerivAt (fun s => θ s 0 - θ s 1)
-        ((ω 0 - ω 1) - K * Real.sin (θ t 0 - θ t 1)) t) ∧
-    (∀ dω K : ℝ, |dω| < K →
-      let φStar := Real.arcsin (dω / K)
-      let lam := Real.sqrt (K ^ 2 - dω ^ 2)
-      0 < lam ∧
-      (-Real.pi / 2 < φStar ∧ φStar < Real.pi / 2) ∧
-      (dω - K * Real.sin φStar = 0 ∧
-       HasDerivAt (fun φ => dω - K * Real.sin φ) (-lam) φStar) ∧
-      (dω - K * Real.sin (Real.pi - φStar) = 0 ∧
-       HasDerivAt (fun φ => dω - K * Real.sin φ) lam (Real.pi - φStar))) ∧
-    (∀ dω K : ℝ, 0 < K → |dω| = K →
-      let φc := if 0 ≤ dω then Real.pi / 2 else -Real.pi / 2
-      dω - K * Real.sin φc = 0 ∧
-      HasDerivAt (fun φ => dω - K * Real.sin φ) 0 φc) ∧
-    (∀ dω K : ℝ, 0 ≤ K → K < dω →
-      (∀ φ : ℝ, dω - K ≤ dω - K * Real.sin φ ∧ 0 < dω - K) ∧
-      (∀ φ : ℝ, -Real.pi < φ → φ < Real.pi →
-        HasDerivAt (adlerAntideriv dω K) (1 / (dω - K * Real.sin φ)) φ) ∧
-      Tendsto (fun ε : ℝ => ∫ φ in (-Real.pi + ε)..(Real.pi - ε),
-          1 / (dω - K * Real.sin φ))
-        (𝓝[>] 0) (𝓝 (2 * Real.pi / Real.sqrt (dω ^ 2 - K ^ 2))))
-
-theorem contraction_kuramoto_d47_witness :
-    (∀ x y : ℝ × ℝ,
-      (x.1 - y.1) * ((-x.1 - x.2) - (-y.1 - y.2)) +
-      (x.2 - y.2) * ((x.1 - x.2) - (y.1 - y.2)) =
-      -((x.1 - y.1) ^ 2 + (x.2 - y.2) ^ 2)) ∧
-    (let θSplay : Fin 3 → ℝ := ![0, 2 * Real.pi / 3, 4 * Real.pi / 3]
-     orderParamSq 3 θSplay = 0 ∧
-     ∀ i : Fin 3, kuramotoField 3 1 (fun _ => 0) θSplay i = 0) ∧
-    (Real.sin (Real.pi / 2) / (Real.pi - Real.pi / 2) = 2 / Real.pi) ∧
-    (1 - 2 * Real.sin (Real.pi / 6) = 0 ∧
-     HasDerivAt (fun φ => 1 - 2 * Real.sin φ) (-Real.sqrt 3) (Real.pi / 6) ∧
-     1 - 2 * Real.sin (5 * Real.pi / 6) = 0 ∧
-     HasDerivAt (fun φ => 1 - 2 * Real.sin φ) (Real.sqrt 3) (5 * Real.pi / 6) ∧
-     2 * Real.pi / Real.sqrt ((2 : ℝ) ^ 2 - (1 : ℝ) ^ 2) = 2 * Real.pi / Real.sqrt 3)
 
 ```

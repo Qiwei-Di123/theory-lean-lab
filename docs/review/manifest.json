@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "5902582",
-  "commit_date": "2026-12-28 07:19:08 +0000",
-  "generated_at": "2026-12-28 07:25 UTC",
+  "commit_sha": "8e7cdb8",
+  "commit_date": "2026-12-28 07:54:10 +0000",
+  "generated_at": "2026-12-28 07:58 UTC",
   "integrity_passed": true,
-  "total_lean_files": 226,
-  "total_lines": 169247,
-  "total_theorems": 1418,
-  "total_lemmas": 608,
+  "total_lean_files": 227,
+  "total_lines": 171197,
+  "total_theorems": 1422,
+  "total_lemmas": 624,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 48,
     "O": 49,
     "D": 48,
-    "M": 48
+    "M": 49
   },
   "recent_modules": [
+    {
+      "id": "M50",
+      "title": "M50 (`M-15` | NEW Level-2 Frontier: High-Dimensional Sparsity, Compressed Sensing (`NSP iff` / `RIP`), Lasso Fast Rate & Nuclear-Norm SVT)",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/M50SparseRecoveryRIPLassoAndNuclearSVT.lean"
+    },
     {
       "id": "O50",
       "title": "O50 (`O-14` | NEW Level-2 Frontier: Conic/LP Duality, Zero-Sum Minimax, Submodular `(1 - 1/e)` & Adversarial `ℓ_p`–`ℓ_q` Duality)",
@@ -71,26 +77,20 @@
       "title": "O47 (`O-12` | NEW Level-2 Frontier: Monotone Operators, Splitting, ADMM & Primal–Dual Optimization)",
       "theorems": 5,
       "file": "TheoryLab/NNSubRiemannian/O47MonotoneOperatorsSplittingAndADMM.lean"
-    },
-    {
-      "id": "D46",
-      "title": "D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landau Critical Exponents & Glauber Critical Slowing Down)",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/D46CurieWeissIsingLandauAndCriticalSlowing.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 108.9,
-      "est_tokens": 31192
+      "size_kb": 114.0,
+      "est_tokens": 32584
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 40.9,
-      "est_tokens": 10976
+      "size_kb": 42.8,
+      "est_tokens": 11472
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -113,8 +113,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 287.0,
-      "est_tokens": 77781
+      "size_kb": 294.6,
+      "est_tokens": 79786
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1290.8,
-      "est_tokens": 350804
+      "size_kb": 1298.4,
+      "est_tokens": 352810
     }
   }
 }
