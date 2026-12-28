@@ -135,58 +135,35 @@ lemma card_hammingSphere {q n : ℕ} (hq : 0 < q) (x : Fin n → Fin q) (j : ℕ
         (Finset.univ.filter fun i : Fin n => x i ≠ y i) = S).card = (q - 1) ^ j := by
     intro S hS
     have hcardS : S.card = j := (Finset.mem_powersetCard.mp hS).2
-    let fiberType := ∀ i : Fin n, if i ∈ S then {a : Fin q // a ≠ x i} else Unit
-    have hcard_type : Fintype.card fiberType = (q - 1) ^ j := by
-      rw [Fintype.card_pi]
-      calc ∏ i : Fin n, Fintype.card (if i ∈ S then {a : Fin q // a ≠ x i} else Unit)
-          = ∏ i : Fin n, if i ∈ S then q - 1 else 1 := by
-            refine Finset.prod_congr rfl fun i _ => ?_
-            split_ifs
-            · rw [Fintype.card_subtype_compl, Fintype.card_fin]
-              have : Fintype.card {a : Fin q // a = x i} = 1 := Fintype.card_unique
-              omega
-            · simp
-        _ = ∏ _i ∈ S, (q - 1) := by simp [Finset.prod_ite, Finset.filter_mem_eq_inter]
-        _ = (q - 1) ^ S.card := Finset.prod_const (q - 1)
-        _ = (q - 1) ^ j := by rw [hcardS]
     let e : {y : Fin n → Fin q // (Finset.univ.filter fun i : Fin n => x i ≠ y i) = S} ≃
-        fiberType :=
-      { toFun := fun ⟨y, hy⟩ i => by
-          by_cases hi : i ∈ S
-          · rw [if_pos hi]
-            refine ⟨y i, ?_⟩
+        (∀ i : S, {a : Fin q // a ≠ x i.val}) :=
+      { toFun := fun ⟨y, hy⟩ ⟨i, hi⟩ =>
+          ⟨y i, by
             have : i ∈ Finset.univ.filter (fun k => x k ≠ y k) := hy.symm ▸ hi
-            exact (Finset.mem_filter.mp this).2.symm
-          · rw [if_neg hi]; exact ()
+            exact (Finset.mem_filter.mp this).2.symm⟩
         invFun := fun f =>
-          ⟨fun i => if hi : i ∈ S then ((by simpa [hi] using f i : {a : Fin q // a ≠ x i}).val)
-            else x i, by
-            ext i
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+          ⟨fun i => if hi : i ∈ S then (f ⟨i, hi⟩).val else x i, by
+            ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
             by_cases hi : i ∈ S
-            · simp only [dif_pos hi, hi, iff_true]
-              exact (by simpa [hi] using f i : {a : Fin q // a ≠ x i}).prop.symm
+            · simp only [dif_pos hi, hi, iff_true]; exact (f ⟨i, hi⟩).prop.symm
             · simp [hi]⟩
-        left_inv := fun ⟨y, hy⟩ => by
-          apply Subtype.ext; funext i
+        left_inv := fun ⟨y, hy⟩ => Subtype.ext <| funext fun i => by
           by_cases hi : i ∈ S
           · simp [hi]
           · simp only [dif_neg hi]
             have : i ∉ Finset.univ.filter (fun k => x k ≠ y k) := hy.symm ▸ hi
             simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_not] at this
             exact this
-        right_inv := fun f => by
-          funext i
-          by_cases hi : i ∈ S
-          · dsimp only; split_ifs with h
-            · apply Subtype.ext; simp [h]
-            · exact absurd hi h
-          · dsimp only; split_ifs with h
-            · exact absurd h hi
-            · rfl }
-    have := Fintype.card_congr e
-    rw [Fintype.card_coe] at this
-    simpa [Fintype.card_subtype] using this.trans hcard_type
+        right_inv := fun f => funext fun ⟨i, hi⟩ => Subtype.ext (by simp [hi]) }
+    have hcard_f : ∀ i : S, Fintype.card {a : Fin q // a ≠ x i.val} = q - 1 := fun i => by
+      rw [Fintype.card_subtype_compl, Fintype.card_fin]
+      have : Fintype.card {a : Fin q // a = x i.val} = 1 := Fintype.card_unique
+      omega
+    have htot : Fintype.card (∀ i : S, {a : Fin q // a ≠ x i.val}) = (q - 1) ^ j := by
+      rw [Fintype.card_pi, Finset.prod_congr rfl fun i _ => hcard_f i,
+        Finset.prod_const, Finset.card_univ, Fintype.card_coe, hcardS]
+    have h := (Fintype.card_congr e).trans htot
+    rwa [Fintype.card_subtype] at h
   rw [Finset.sum_congr rfl hfiber, Finset.sum_const, Finset.card_powersetCard,
     Finset.card_univ, Fintype.card_fin, smul_eq_mul]
 
@@ -201,6 +178,7 @@ lemma card_hammingBall {q n t : ℕ} (hq : 0 < q) (x : Fin n → Fin q) :
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_biUnion,
       Finset.mem_range, Nat.lt_succ_iff]
     exact ⟨fun h => ⟨hammingDist x y, h, rfl⟩, fun ⟨j, hj, hEq⟩ => hEq ▸ hj⟩
+  rw [hpart]
   have hdisj : Set.PairwiseDisjoint (Finset.range (t + 1) : Set ℕ)
       (fun j => Finset.univ.filter fun y : Fin n → Fin q => hammingDist x y = j) := by
     intro j₁ _ j₂ _ hne
@@ -208,7 +186,7 @@ lemma card_hammingBall {q n t : ℕ} (hq : 0 < q) (x : Fin n → Fin q) :
     intro y hy₁ hy₂
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hy₁ hy₂
     exact hne (hy₁.symm.trans hy₂)
-  rw [hpart, Finset.card_biUnion hdisj, hammingBallVol]
+  rw [Finset.card_biUnion hdisj, hammingBallVol]
   exact Finset.sum_congr rfl fun j _ => card_hammingSphere hq x j
 
 /-- **Theorem 1 (`coding_bounds_hamming_singleton_plotkin_gv`)**:
@@ -280,20 +258,31 @@ theorem coding_bounds_hamming_singleton_plotkin_gv :
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
         by_contra hlt; push_neg at hlt
         exact hi (congrFun heq ⟨i.val, hlt⟩)
-      have hcard_rhs : (Finset.univ.filter fun i : Fin n => n - d + 1 ≤ i.val).card = d - 1 := by
-        have heq_img : (Finset.univ.filter fun i : Fin n => n - d + 1 ≤ i.val) =
-            (Finset.range (d - 1)).image fun k =>
-              (⟨n - d + 1 + k, by omega⟩ : Fin n) := by
-          ext i
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image,
-            Finset.mem_range]
-          constructor
-          · intro hi; refine ⟨i.val - (n - d + 1), by omega, Fin.ext (by omega)⟩
-          · rintro ⟨k, hk, rfl⟩; omega
-        rw [heq_img, Finset.card_image_of_injective]
-        · exact Finset.card_range _
-        · intro a b hab; have := congrArg Fin.val hab; dsimp at this; omega
-      have := (Finset.card_le_card hsub).trans_eq hcard_rhs
+      have hcard_rhs : (Finset.univ.filter fun i : Fin n => n - d + 1 ≤ i.val).card ≤ d - 1 := by
+        let g : Fin n → Fin (d - 1) := fun i =>
+          if h : n - d + 1 ≤ i.val then ⟨i.val - (n - d + 1), by omega⟩
+          else ⟨0, by
+            by_cases hd2 : 1 < d
+            · omega
+            · exact absurd (by omega : d = 1) (by omega)⟩
+        by_cases hd1' : d = 1
+        · subst hd1'
+          have : (Finset.univ.filter fun i : Fin n => n - 1 + 1 ≤ i.val) = ∅ := by
+            ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.not_mem_empty,
+              iff_false]; omega
+          simp [this]
+        · have hd2 : 0 < d - 1 := by omega
+          let g' : Fin n → Fin (d - 1) := fun i =>
+            if h : n - d + 1 ≤ i.val then ⟨i.val - (n - d + 1), by omega⟩ else ⟨0, hd2⟩
+          have hinjg : Set.InjOn g' (Finset.univ.filter fun i : Fin n => n - d + 1 ≤ i.val) := by
+            intro a ha b hb hab
+            have ha' : n - d + 1 ≤ a.val := (Finset.mem_filter.mp ha).2
+            have hb' : n - d + 1 ≤ b.val := (Finset.mem_filter.mp hb).2
+            simp only [g', dif_pos ha', dif_pos hb', Fin.mk.injEq] at hab
+            exact Fin.ext (by omega)
+          have hle := Finset.card_le_card_of_injOn g' (fun _ _ => Finset.mem_univ _) hinjg
+          simpa [Fintype.card_fin] using hle
+      have := (Finset.card_le_card hsub).trans hcard_rhs
       omega
     have hle := Finset.card_le_card_of_injOn proj (fun _ _ => Finset.mem_univ _) hinj
     simpa [Fintype.card_fun, Fintype.card_fin] using hle
@@ -356,9 +345,13 @@ theorem coding_bounds_hamming_singleton_plotkin_gv :
     · have hcomb : 2 * (M * (M - 1) * d) ≤ n * (M * M) :=
         (Nat.mul_le_mul_left 2 hlow).trans hupp
       have hdiv : 2 * (M - 1) * d ≤ n * M := by
-        have h1 : M * (2 * (M - 1) * d) ≤ M * (n * M) := by linarith
+        have h1 : M * (2 * (M - 1) * d) ≤ M * (n * M) := by
+          calc M * (2 * (M - 1) * d) = 2 * (M * (M - 1) * d) := by ring
+            _ ≤ n * (M * M) := hcomb
+            _ = M * (n * M) := by ring
         exact Nat.le_of_mul_le_mul_left h1 (Nat.pos_of_ne_zero hM)
-      zify [Nat.le_of_lt (show 0 < M from Nat.pos_of_ne_zero hM), hnd.le] at hdiv ⊢
+      have hM1 : 1 ≤ M := Nat.pos_of_ne_zero hM
+      zify [hM1, hnd.le] at hdiv ⊢
       nlinarith
   · -- (4) Gilbert–Varshamov existence via maximal packing
     intro q n d hq hd
@@ -471,7 +464,7 @@ theorem coding_bounds_hamming_singleton_plotkin_gv :
 /-! ### Section 2: Bell–CHSH Classical Bound `2` vs. Tsirelson Quantum Bound `2√2` -/
 
 /-- Complex standard Hermitian inner product `⟨u, v⟩ = ∑ i, conj(u i) * v i`. -/
-def cInner {d : ℕ} (u v : Fin d → ℂ) : ℂ :=
+noncomputable def cInner {d : ℕ} (u v : Fin d → ℂ) : ℂ :=
   ∑ i : Fin d, starRingEnd ℂ (u i) * v i
 
 lemma cInner_add_right {d : ℕ} (u v w : Fin d → ℂ) :
@@ -522,7 +515,7 @@ lemma cInner_sub_right {d : ℕ} (u v w : Fin d → ℂ) :
 lemma cInner_mulVec_adj {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) (u v : Fin d → ℂ) :
     cInner u (M *ᵥ v) = cInner (Mᴴ *ᵥ u) v := by
   simp only [cInner, Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply, map_sum, map_mul,
-    Finset.mul_sum, Finset.sum_mul, star_def, RingHomCompTriple.comp_apply, RingHom.id_apply]
+    Finset.mul_sum, Finset.sum_mul, RCLike.star_def, RingHomCompTriple.comp_apply, RingHom.id_apply]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
@@ -575,7 +568,6 @@ lemma cInner_cauchy_schwarz {d : ℕ} (u v : Fin d → ℂ) :
         field_simp [hne]; ring
       rw [h1, h2, h3]
       simp [Complex.sub_re, Complex.add_re]
-      ring
     rw [hre] at hnn
     have := mul_le_mul_of_nonneg_left hnn hupos.le
     rw [mul_sub, mul_div_cancel₀ _ hupos.ne', mul_zero] at this
@@ -670,12 +662,12 @@ theorem bell_chsh_and_tsirelson_bound :
     have hsqrt2 : (Real.sqrt 2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
     have hsqrt2_ne : (Real.sqrt 2 : ℝ) ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
     have hcsq : c * c = (1 / 2 : ℂ) := by
-      have : ((Real.sqrt 2)⁻¹ : ℝ) * (Real.sqrt 2)⁻¹ = 1 / 2 := by
+      have h1 : ((Real.sqrt 2)⁻¹ : ℝ) * (Real.sqrt 2)⁻¹ = 1 / 2 := by
         field_simp [hsqrt2_ne]; linarith
-      exact_mod_cast this
+      simpa [c, Complex.ofReal_mul] using congrArg Complex.ofReal h1
     have hc2 : (2 : ℂ) * c = ((Real.sqrt 2 : ℝ) : ℂ) := by
-      have : 2 * (Real.sqrt 2)⁻¹ = Real.sqrt 2 := by field_simp [hsqrt2_ne]; linarith
-      exact_mod_cast this
+      have h1 : (2 : ℝ) * (Real.sqrt 2)⁻¹ = Real.sqrt 2 := by field_simp [hsqrt2_ne]; linarith
+      simpa [c, Complex.ofReal_mul] using congrArg Complex.ofReal h1
     have hlandau : S * S = (4 : ℂ) • 1 - (A0 * A1 - A1 * A0) * (B0 * B1 - B1 * B0) := by
       -- Expand S² using pairwise commutativity [A_i, B_j] = 0 and A_i² = B_j² = 1
       have hBA00 : B0 * A0 = A0 * B0 := h00.symm
@@ -691,18 +683,18 @@ theorem bell_chsh_and_tsirelson_bound :
           ht A1 A0 B0 B0 hBA00, ht A1 A0 B0 B1 hBA00, ht A1 A1 B0 B0 hBA01, ht A1 A1 B0 B1 hBA01,
           ht A1 A0 B1 B0 hBA10, ht A1 A0 B1 B1 hBA10, ht A1 A1 B1 B0 hBA11, ht A1 A1 B1 B1 hBA11]
       simp only [hA0sq, hA1sq, hB0sq, hB1sq, Matrix.one_mul, Matrix.mul_one,
-        Matrix.sub_mul, Matrix.mul_sub]
+        Matrix.sub_mul, Matrix.mul_sub, Matrix.add_mul, Matrix.mul_add]
       rw [show (4 : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) = 1 + 1 + 1 + 1 by
-        ext i j; simp; ring]
+        ext i j; simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]; ring]
       abel
     have hsos_eq : ((2 * Real.sqrt 2 : ℝ) : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) - S =
         c • (M0ᴴ * M0 + M1ᴴ * M1) := by
       have hM0H : M0ᴴ = M0 := by
         simp only [M0, Matrix.conjTranspose_sub, Matrix.conjTranspose_smul,
-          Matrix.conjTranspose_add, hA0.eq, hB0.eq, hB1.eq, star_def, Complex.conj_ofReal]
+          Matrix.conjTranspose_add, hA0.eq, hB0.eq, hB1.eq, RCLike.star_def, Complex.conj_ofReal]
       have hM1H : M1ᴴ = M1 := by
         simp only [M1, Matrix.conjTranspose_sub, Matrix.conjTranspose_smul,
-          Matrix.conjTranspose_sub, hA1.eq, hB0.eq, hB1.eq, star_def, Complex.conj_ofReal]
+          Matrix.conjTranspose_sub, hA1.eq, hB0.eq, hB1.eq, RCLike.star_def, Complex.conj_ofReal]
       rw [hM0H, hM1H]
       have hexp0 : M0 * M0 = (2 : ℂ) • 1 + (1 / 2 : ℂ) • (B0 * B1 + B1 * B0) -
           ((2 : ℂ) * c) • (A0 * B0 + A0 * B1) := by
@@ -723,12 +715,13 @@ theorem bell_chsh_and_tsirelson_bound :
           ((2 * Real.sqrt 2 : ℝ) : ℂ) • 1 := by
         ext i j; simp only [Matrix.smul_apply, Matrix.add_apply, Matrix.one_apply, smul_eq_mul]
         have : ((Real.sqrt 2)⁻¹ : ℝ) * 4 = 2 * Real.sqrt 2 := by field_simp [hsqrt2_ne]; linarith
-        have hcast : c * 4 = ((2 * Real.sqrt 2 : ℝ) : ℂ) := by exact_mod_cast this
-        ring_nf; rw [mul_assoc, hcast]; ring
+        have hcast : c * 4 = ((2 * Real.sqrt 2 : ℝ) : ℂ) := by
+          simpa [c, Complex.ofReal_mul] using congrArg Complex.ofReal this
+        linear_combination (1 : Matrix (Fin d) (Fin d) ℂ) i j * hcast
       have hS1 : c • (((Real.sqrt 2 : ℝ) : ℂ) • S) = S := by
         rw [smul_smul]
         have : c * ((Real.sqrt 2 : ℝ) : ℂ) = 1 := by
-          exact_mod_cast inv_mul_cancel₀ hsqrt2_ne
+          simpa [c, Complex.ofReal_mul] using congrArg Complex.ofReal (inv_mul_cancel₀ hsqrt2_ne)
         rw [this, one_smul]
       calc ((2 * Real.sqrt 2 : ℝ) : ℂ) • 1 - S
           = c • ((2 : ℂ) • 1 + (2 : ℂ) • 1) - c • (((Real.sqrt 2 : ℝ) : ℂ) • S) := by rw [h4, hS1]
@@ -777,11 +770,11 @@ theorem bell_chsh_and_tsirelson_bound :
         have hM0H : M0'ᴴ = M0' := by
           simp only [M0', Matrix.conjTranspose_sub, Matrix.conjTranspose_neg,
             Matrix.conjTranspose_smul, Matrix.conjTranspose_add, hA0.eq, hB0.eq, hB1.eq,
-            star_def, Complex.conj_ofReal]
+            RCLike.star_def, Complex.conj_ofReal]
         have hM1H : M1'ᴴ = M1' := by
           simp only [M1', Matrix.conjTranspose_sub, Matrix.conjTranspose_neg,
             Matrix.conjTranspose_smul, Matrix.conjTranspose_sub, hA1.eq, hB0.eq, hB1.eq,
-            star_def, Complex.conj_ofReal]
+            RCLike.star_def, Complex.conj_ofReal]
         rw [hM0H, hM1H]
         have hexp0 : M0' * M0' = (2 : ℂ) • 1 + (1 / 2 : ℂ) • (B0 * B1 + B1 * B0) +
             ((2 : ℂ) * c) • (A0 * B0 + A0 * B1) := by
@@ -803,9 +796,9 @@ theorem bell_chsh_and_tsirelson_bound :
         have h1 : ((Real.sqrt 2)⁻¹ : ℝ) * 4 = 2 * Real.sqrt 2 := by field_simp [hsqrt2_ne]; linarith
         have h2 : ((Real.sqrt 2)⁻¹ : ℝ) * Real.sqrt 2 = 1 := inv_mul_cancel₀ hsqrt2_ne
         have h1c : (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) * 4 = ((2 * Real.sqrt 2 : ℝ) : ℂ) := by
-          exact_mod_cast h1
+          simpa [Complex.ofReal_mul] using congrArg Complex.ofReal h1
         have h2c : (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) * ((Real.sqrt 2 : ℝ) : ℂ) = 1 := by
-          exact_mod_cast h2
+          simpa [Complex.ofReal_mul] using congrArg Complex.ofReal h2
         linear_combination (-(1 : Matrix (Fin d) (Fin d) ℂ) i j) * h1c +
           ((A0 * B0) i j + (A0 * B1) i j + (A1 * B0) i j - (A1 * B1) i j) * h2c
       have heq := congrArg (fun M : Matrix (Fin d) (Fin d) ℂ => (cInner ψ (M *ᵥ ψ)).re) hsos_neg
@@ -832,48 +825,86 @@ theorem bell_chsh_and_tsirelson_bound :
     have hinv_sq : ((Real.sqrt 2)⁻¹ : ℝ) * (Real.sqrt 2)⁻¹ = 1 / 2 := by
       field_simp [hne]; linarith
     have hinv_sq_c : (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) * (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) = 1 / 2 := by
-      exact_mod_cast hinv_sq
+      simpa [Complex.ofReal_mul] using congrArg Complex.ofReal hinv_sq
+    let s2 : ℂ := ((Real.sqrt 2)⁻¹ : ℝ)
+    let M_B0 : Matrix (Fin 4) (Fin 4) ℂ :=
+      !![1, 1, 0, 0; 1, -1, 0, 0; 0, 0, 1, 1; 0, 0, 1, -1]
+    let M_B1 : Matrix (Fin 4) (Fin 4) ℂ :=
+      !![1, -1, 0, 0; -1, -1, 0, 0; 0, 0, 1, -1; 0, 0, -1, -1]
+    have hB0_def : pauliB0 = s2 • M_B0 := rfl
+    have hB1_def : pauliB1 = s2 • M_B1 := rfl
+    have hMB0_sq : M_B0 * M_B0 = (2 : ℂ) • 1 := by
+      ext i j; fin_cases i <;> fin_cases j <;>
+        simp [M_B0, Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
+    have hMB1_sq : M_B1 * M_B1 = (2 : ℂ) • 1 := by
+      ext i j; fin_cases i <;> fin_cases j <;>
+        simp [M_B1, Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · ext i j; fin_cases i <;> fin_cases j <;> simp [pauliA0]
     · ext i j; fin_cases i <;> fin_cases j <;> simp [pauliA1]
-    · ext i j; fin_cases i <;> fin_cases j <;> simp [pauliB0]
-    · ext i j; fin_cases i <;> fin_cases j <;> simp [pauliB1]
+    · rw [hB0_def, Matrix.IsHermitian, Matrix.conjTranspose_smul,
+        show star s2 = s2 by simp [s2, RCLike.star_def]]
+      congr 1; ext i j; fin_cases i <;> fin_cases j <;> simp [M_B0]
+    · rw [hB1_def, Matrix.IsHermitian, Matrix.conjTranspose_smul,
+        show star s2 = s2 by simp [s2, RCLike.star_def]]
+      congr 1; ext i j; fin_cases i <;> fin_cases j <;> simp [M_B1]
     · ext i j; fin_cases i <;> fin_cases j <;> simp [pauliA0, Matrix.mul_apply, Fin.sum_univ_four]
     · ext i j; fin_cases i <;> fin_cases j <;> simp [pauliA1, Matrix.mul_apply, Fin.sum_univ_four]
-    · ext i j; fin_cases i <;> fin_cases j <;>
-        simp [pauliB0, Matrix.mul_apply, Fin.sum_univ_four, hinv_sq_c] <;> norm_num
-    · ext i j; fin_cases i <;> fin_cases j <;>
-        simp [pauliB1, Matrix.mul_apply, Fin.sum_univ_four, hinv_sq_c] <;> norm_num
-    · ext i j; fin_cases i <;> fin_cases j <;>
-        simp [pauliA0, pauliB0, Matrix.mul_apply, Fin.sum_univ_four]
-    · ext i j; fin_cases i <;> fin_cases j <;>
-        simp [pauliA0, pauliB1, Matrix.mul_apply, Fin.sum_univ_four]
-    · ext i j; fin_cases i <;> fin_cases j <;>
-        simp [pauliA1, pauliB0, Matrix.mul_apply, Fin.sum_univ_four]
-    · ext i j; fin_cases i <;> fin_cases j <;>
-        simp [pauliA1, pauliB1, Matrix.mul_apply, Fin.sum_univ_four]
+    · rw [hB0_def, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hinv_sq_c, hMB0_sq, smul_smul]
+      norm_num
+    · rw [hB1_def, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hinv_sq_c, hMB1_sq, smul_smul]
+      norm_num
+    · rw [hB0_def, Matrix.mul_smul, Matrix.smul_mul]; congr 1
+      ext i j; fin_cases i <;> fin_cases j <;>
+        simp [pauliA0, M_B0, Matrix.mul_apply, Fin.sum_univ_four]
+    · rw [hB1_def, Matrix.mul_smul, Matrix.smul_mul]; congr 1
+      ext i j; fin_cases i <;> fin_cases j <;>
+        simp [pauliA0, M_B1, Matrix.mul_apply, Fin.sum_univ_four]
+    · rw [hB0_def, Matrix.mul_smul, Matrix.smul_mul]; congr 1
+      ext i j; fin_cases i <;> fin_cases j <;>
+        simp [pauliA1, M_B0, Matrix.mul_apply, Fin.sum_univ_four]
+    · rw [hB1_def, Matrix.mul_smul, Matrix.smul_mul]; congr 1
+      ext i j; fin_cases i <;> fin_cases j <;>
+        simp [pauliA1, M_B1, Matrix.mul_apply, Fin.sum_univ_four]
     · rw [cInner_self_re_eq_sum_normSq]
       simp [bellPhiPlus, Fin.sum_univ_four, Complex.normSq_ofReal]
       field_simp [hne]; linarith
-    · simp only [cInner, Matrix.mulVec, dotProduct, bellPhiPlus, pauliA0, pauliA1, pauliB0,
-        pauliB1, Matrix.add_apply, Matrix.sub_apply, Matrix.mul_apply, Matrix.smul_apply,
-        smul_eq_mul, Fin.sum_univ_four, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        map_mul, Complex.conj_ofReal, Complex.re_sum, Complex.add_re, Complex.sub_re,
-        Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im]
-      norm_num
-      field_simp [hne]; nlinarith
+    · have hS_eq : pauliA0 * pauliB0 + pauliA0 * pauliB1 + pauliA1 * pauliB0 - pauliA1 * pauliB1 =
+          s2 • (pauliA0 * (M_B0 + M_B1) + pauliA1 * (M_B0 - M_B1)) := by
+        rw [hB0_def, hB1_def]; simp only [Matrix.mul_smul, Matrix.mul_add, Matrix.mul_sub,
+          smul_add, smul_sub]
+      have hM_plus : M_B0 + M_B1 = ![![2, 0, 0, 0], ![0, -2, 0, 0], ![0, 0, 2, 0], ![0, 0, 0, -2]] := by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [M_B0, M_B1] <;> norm_num
+      have hM_minus : M_B0 - M_B1 = ![![0, 2, 0, 0], ![2, 0, 0, 0], ![0, 0, 0, 2], ![0, 0, 2, 0]] := by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [M_B0, M_B1] <;> norm_num
+      have hS_mat : pauliA0 * (M_B0 + M_B1) + pauliA1 * (M_B0 - M_B1) =
+          !![2, 0, 0, 2; 0, -2, 2, 0; 0, 2, -2, 0; 2, 0, 0, 2] := by
+        rw [hM_plus, hM_minus]; ext i j; fin_cases i <;> fin_cases j <;>
+          simp [pauliA0, pauliA1, Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
+      rw [hS_eq, hS_mat, Matrix.smul_mulVec, cInner_smul_right]
+      have hvec : (!![2, 0, 0, 2; 0, -2, 2, 0; 0, 2, -2, 0; 2, 0, 0, 2] : Matrix (Fin 4) (Fin 4) ℂ) *ᵥ
+          bellPhiPlus = (4 : ℂ) • bellPhiPlus := by
+        ext i; fin_cases i <;> simp [bellPhiPlus, Matrix.mulVec, dotProduct, Fin.sum_univ_four] <;> ring
+      rw [hvec, cInner_smul_right]
+      have hnorm : cInner bellPhiPlus bellPhiPlus = 1 := by
+        apply Complex.ext
+        · rw [cInner_self_re_eq_sum_normSq]
+          simp [bellPhiPlus, Fin.sum_univ_four, Complex.normSq_ofReal]; field_simp [hne]; linarith
+        · simp [cInner, Fin.sum_univ_four, bellPhiPlus]
+      rw [hnorm, mul_one]
+      have hval : (Real.sqrt 2)⁻¹ * 4 = 2 * Real.sqrt 2 := by field_simp [hne]; linarith
+      simpa [s2, Complex.mul_re] using hval
     · nlinarith [Real.sqrt_nonneg 2]
 
 /-! ### Section 3: No-Cloning, Robertson–Schrödinger, Helstrom & Fuchs–van de Graaf -/
 
 /-- Matrix trace over `Fin d`. -/
-def matTrace {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) : ℂ :=
+noncomputable def matTrace {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) : ℂ :=
   ∑ i : Fin d, M i i
 
 private lemma isHerm_smul_real {d : ℕ} {M : Matrix (Fin d) (Fin d) ℂ}
     (hM : M.IsHermitian) (r : ℝ) : ((r : ℂ) • M).IsHermitian := by
-  rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, hM.eq, star_def, Complex.conj_ofReal]
+  rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, hM.eq, RCLike.star_def, Complex.conj_ofReal]
 
 /-- Complex PSD matrix predicate via `cInner`. -/
 def IsCPSDs {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) : Prop :=
@@ -884,7 +915,7 @@ noncomputable def hermTraceNorm {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) (hM :
   ∑ i : Fin d, |hM.eigenvalues i|
 
 /-- Rank-1 pure-state density projector `|ψ⟩⟨ψ|`. -/
-def pureProj {d : ℕ} (ψ : Fin d → ℂ) : Matrix (Fin d) (Fin d) ℂ :=
+noncomputable def pureProj {d : ℕ} (ψ : Fin d → ℂ) : Matrix (Fin d) (Fin d) ℂ :=
   fun i j => ψ i * starRingEnd ℂ (ψ j)
 
 lemma pureProj_isHerm {d : ℕ} (ψ : Fin d → ℂ) : (pureProj ψ).IsHermitian := by
@@ -992,7 +1023,7 @@ theorem quantum_no_cloning_helstrom_and_fvdg :
     have hU_mul : U * Uᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hΔ.eigenvectorUnitary.prop
     have hU_mul' : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hΔ.eigenvectorUnitary.prop
     have hspec : Δ = U * Matrix.diagonal (fun i : Fin d => (hΔ.eigenvalues i : ℂ)) * Uᴴ := by
-      simpa [U, Unitary.conjStarAlgAut_apply, Function.comp_def, Complex.ofReal_eq_coe] using
+      simpa [U, Unitary.conjStarAlgAut_apply, Function.comp_def] using
         hΔ.spectral_theorem
     have htr_cyc : ∀ (X Y : Matrix (Fin d) (Fin d) ℂ), matTrace (X * Y) = matTrace (Y * X) :=
       fun X Y => by
@@ -1058,9 +1089,9 @@ theorem quantum_no_cloning_helstrom_and_fvdg :
           ∑ i : Fin d, max 0 (hΔ.eigenvalues i) :=
         Finset.sum_le_sum fun i _ => by
           have ⟨h0, h1⟩ := hF_bd i
-          by_cases hλ : 0 ≤ hΔ.eigenvalues i
-          · rw [max_eq_right hλ]; nlinarith
-          · push_neg at hλ; rw [max_eq_left hλ.le]; nlinarith
+          by_cases hlam : 0 ≤ hΔ.eigenvalues i
+          · rw [max_eq_right hlam]; nlinarith
+          · push_neg at hlam; rw [max_eq_left hlam.le]; nlinarith
       linarith [hsum_pos]
     · -- Attained by positive spectral projector E0* = U * diag(1_{λ_i ≥ 0}) * Uᴴ
       let ind : Fin d → ℝ := fun i => if 0 ≤ hΔ.eigenvalues i then 1 else 0
@@ -1068,7 +1099,7 @@ theorem quantum_no_cloning_helstrom_and_fvdg :
       have hE0_herm : E0.IsHermitian := by
         simp only [E0, Matrix.IsHermitian, Matrix.conjTranspose_mul,
           Matrix.conjTranspose_conjTranspose, Matrix.diagonal_conjTranspose, Matrix.mul_assoc]
-        congr 2; ext i j; simp [Matrix.diagonal_apply, star_def]
+        congr 2; ext i j; simp [Matrix.diagonal_apply, RCLike.star_def]
       have hE0_idem : E0 * E0 = E0 := by
         simp only [E0, Matrix.mul_assoc]
         rw [← Matrix.mul_assoc Uᴴ U, hU_mul', Matrix.one_mul,
@@ -1105,9 +1136,9 @@ theorem quantum_no_cloning_helstrom_and_fvdg :
               simp only [Matrix.mul_assoc], htr_cyc, ← Matrix.mul_assoc, hU_mul', Matrix.one_mul]
         simp only [matTrace, Matrix.diagonal_apply_eq, Complex.re_sum, ind]
         refine Finset.sum_congr rfl fun i _ => ?_
-        split_ifs with hλ
-        · simp [max_eq_right hλ]
-        · push_neg at hλ; simp [max_eq_left hλ.le]
+        split_ifs with hlam
+        · simp [max_eq_right hlam]
+        · push_neg at hlam; simp [max_eq_left hlam.le]
       linarith [hsum_pos]
   · -- (4) Pure-state Fuchs–van de Graaf identity
     intro d ψ φ hψ hφ Δ hΔ
@@ -1132,7 +1163,7 @@ theorem quantum_no_cloning_helstrom_and_fvdg :
       let U : Matrix (Fin d) (Fin d) ℂ := hΔ.eigenvectorUnitary.val
       have hU_mul' : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hΔ.eigenvectorUnitary.prop
       have hspec : Δ = U * Matrix.diagonal (fun i : Fin d => (hΔ.eigenvalues i : ℂ)) * Uᴴ := by
-        simpa [U, Unitary.conjStarAlgAut_apply, Function.comp_def, Complex.ofReal_eq_coe] using
+        simpa [U, Unitary.conjStarAlgAut_apply, Function.comp_def] using
           hΔ.spectral_theorem
       have htr_eig : (matTrace (Δ * Δ)).re = ∑ i : Fin d, (hΔ.eigenvalues i) ^ 2 := by
         rw [hspec]
@@ -1167,7 +1198,7 @@ theorem quantum_no_cloning_helstrom_and_fvdg :
       let U : Matrix (Fin d) (Fin d) ℂ := hΔ.eigenvectorUnitary.val
       have hU_mul' : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hΔ.eigenvectorUnitary.prop
       have hspec : Δ = U * Matrix.diagonal (fun i : Fin d => (hΔ.eigenvalues i : ℂ)) * Uᴴ := by
-        simpa [U, Unitary.conjStarAlgAut_apply, Function.comp_def, Complex.ofReal_eq_coe] using
+        simpa [U, Unitary.conjStarAlgAut_apply, Function.comp_def] using
           hΔ.spectral_theorem
       have h1 : (matTrace Δ).re = ∑ i : Fin d, hΔ.eigenvalues i := by
         rw [hspec, htr_cyc, ← Matrix.mul_assoc, hU_mul', Matrix.one_mul]
@@ -1188,7 +1219,7 @@ theorem quantum_no_cloning_helstrom_and_fvdg :
       let U : Matrix (Fin d) (Fin d) ℂ := hΔ.eigenvectorUnitary.val
       have hU_mul' : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hΔ.eigenvectorUnitary.prop
       have hspec : Δ = U * Matrix.diagonal (fun k : Fin d => (hΔ.eigenvalues k : ℂ)) * Uᴴ := by
-        simpa [U, Unitary.conjStarAlgAut_apply, Function.comp_def, Complex.ofReal_eq_coe] using
+        simpa [U, Unitary.conjStarAlgAut_apply, Function.comp_def] using
           hΔ.spectral_theorem
       let v : Fin d → ℂ := U *ᵥ Pi.single i 1
       have hv_unit : (cInner v v).re = 1 := by
@@ -1209,8 +1240,8 @@ theorem quantum_no_cloning_helstrom_and_fvdg :
           _ = (hΔ.eigenvalues i : ℂ) • v := Matrix.mulVec_smul _ _ _
       have hv_eq : cInner ψ v • ψ - cInner φ v • φ = (hΔ.eigenvalues i : ℂ) • v := by
         simpa [Δ, Matrix.sub_mulVec, pureProj_mulVec] using hv_eig
-      by_cases hλ : hΔ.eigenvalues i = 0
-      · exact Or.inl hλ
+      by_cases hlam : hΔ.eigenvalues i = 0
+      · exact Or.inl hlam
       · right
         set lam : ℝ := hΔ.eigenvalues i
         set a : ℂ := cInner ψ v
@@ -1249,7 +1280,7 @@ theorem quantum_no_cloning_helstrom_and_fvdg :
               rw [ha0, hb0', zero_smul, zero_smul, sub_zero] at hv_eq
               have hv0 : v = 0 := by
                 have := congrArg (((lam : ℂ)⁻¹) • ·) hv_eq.symm
-                simpa [smul_smul, Complex.ofReal_ne_zero.mpr hλ] using this
+                simpa [smul_smul, Complex.ofReal_ne_zero.mpr hlam] using this
               exact hv_ne hv0
             have hc0 : c = 0 := (mul_eq_zero.mp hbc).resolve_left hb_ne
             rw [hs_sq, hlm, hc0]; simp
@@ -1258,7 +1289,7 @@ theorem quantum_no_cloning_helstrom_and_fvdg :
             rw [ha0, hb0', zero_smul, zero_smul, sub_zero] at hv_eq
             have hv0 : v = 0 := by
               have := congrArg (((lam : ℂ)⁻¹) • ·) hv_eq.symm
-              simpa [smul_smul, Complex.ofReal_ne_zero.mpr hλ] using this
+              simpa [smul_smul, Complex.ofReal_ne_zero.mpr hlam] using this
             exact hv_ne hv0
         have hchar : (1 - (lam : ℂ)) * (1 + (lam : ℂ)) - ((Complex.normSq c : ℝ) : ℂ) = 0 :=
           (mul_eq_zero.mp hsys).resolve_right ha_ne
@@ -1351,13 +1382,13 @@ theorem coding_bell_quantum_m51_witness :
             (xor (xor a₁ b₁) c₁ ≠ xor (xor a₂ b₂) c₂) ↔
               xor (xor (xor a₁ a₂) (xor b₁ b₂)) (xor c₁ c₂) ≠ false := by decide
         fin_cases i
-        · exact hx (m₁ 0) (m₂ 0)
-        · exact hx (m₁ 1) (m₂ 1)
-        · exact hx (m₁ 2) (m₂ 2)
-        · exact hx (m₁ 3) (m₂ 3)
-        · exact hx3 (m₁ 0) (m₂ 0) (m₁ 1) (m₂ 1) (m₁ 3) (m₂ 3)
-        · exact hx3 (m₁ 0) (m₂ 0) (m₁ 2) (m₂ 2) (m₁ 3) (m₂ 3)
-        · exact hx3 (m₁ 1) (m₂ 1) (m₁ 2) (m₂ 2) (m₁ 3) (m₂ 3)
+        · exact propext (hx (m₁ 0) (m₂ 0))
+        · exact propext (hx (m₁ 1) (m₂ 1))
+        · exact propext (hx (m₁ 2) (m₂ 2))
+        · exact propext (hx (m₁ 3) (m₂ 3))
+        · exact propext (hx3 (m₁ 0) (m₂ 0) (m₁ 1) (m₂ 1) (m₁ 3) (m₂ 3))
+        · exact propext (hx3 (m₁ 0) (m₂ 0) (m₁ 2) (m₂ 2) (m₁ 3) (m₂ 3))
+        · exact propext (hx3 (m₁ 1) (m₂ 1) (m₁ 2) (m₂ 2) (m₁ 3) (m₂ 3))
       rw [heq]; exact hwt d hd_ne
     exact ⟨hcard, hdist, by rw [hcard]; decide, by decide⟩
   · refine ⟨by decide, ?_, by decide⟩
