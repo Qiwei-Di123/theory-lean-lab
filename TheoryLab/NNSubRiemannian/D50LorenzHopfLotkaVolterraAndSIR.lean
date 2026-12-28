@@ -552,10 +552,7 @@ theorem hopf_supercritical_and_subcritical_normal_forms :
         have hden_pos : 0 < 1 + (μ / u 0 - 1) * Real.exp (-2 * μ * t) := by
           rw [← hmu_u]; exact div_pos hμ (hupos t ht)
         have hut : u t ≠ 0 := (hupos t ht).ne'
-        rw [eq_div_iff hden_pos.ne']
-        have h1 := congrArg (u t * ·) hmu_u
-        rw [mul_div_cancel₀ _ hut] at h1
-        exact h1.symm
+        rw [eq_div_iff hden_pos.ne', ← hmu_u, mul_div_cancel₀ _ hut]
       have htend : Tendsto u atTop (nhds μ) := by
         have ht_exp : Tendsto (fun t : ℝ => Real.exp (-2 * μ * t)) atTop (nhds 0) :=
           Real.tendsto_exp_atBot.comp (Tendsto.const_mul_atTop_of_neg (by linarith) tendsto_id)
@@ -878,8 +875,7 @@ theorem lotka_volterra_and_sir_sis_thresholds :
           exact div_ne_zero (sub_ne_zero.mpr hne) (hIpos t ht).ne'
         have hIt := (hIpos t ht).ne'
         have hmul : R₀ - 1 = I t * (R₀ + ((R₀ - 1) / I 0 - R₀) * Real.exp (-(β - γ) * t)) := by
-          have h1 := congrArg (I t * ·) hrat
-          rwa [mul_div_cancel₀ _ hIt] at h1
+          rw [← hrat, mul_div_cancel₀ _ hIt]
         rw [eq_div_iff hden_ne]
         exact hmul.symm
     have hsub : R₀ < 1 → Tendsto I atTop (nhds 0) := fun hlt => by
