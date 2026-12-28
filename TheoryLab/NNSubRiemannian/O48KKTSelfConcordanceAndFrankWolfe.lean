@@ -438,12 +438,35 @@ lemma sc_hessian_sandwich_pos {f f' f'' f''' : ℝ → ℝ} {t : ℝ}
     have hsq_pos : 0 < Real.sqrt (f'' u) := Real.sqrt_pos.mpr hpos
     have hsq_sq : Real.sqrt (f'' u) ^ 2 = f'' u := Real.sq_sqrt (le_of_lt hpos)
     have hinv_d : HasDerivAt s (-(f''' u) / (2 * f'' u * Real.sqrt (f'' u))) u := by
+      have hsq_self : HasDerivAt Real.sqrt (1 / (2 * Real.sqrt (f'' u))) (f'' u) := by
+        rw [hasDerivAt_iff_tendsto_slope]
+        have htend : Tendsto (fun y : ℝ => (Real.sqrt y + Real.sqrt (f'' u))⁻¹)
+            (𝓝[≠] (f'' u)) (𝓝 ((Real.sqrt (f'' u) + Real.sqrt (f'' u))⁻¹)) := by
+          have hc : Continuous (fun y : ℝ => Real.sqrt y + Real.sqrt (f'' u)) := by fun_prop
+          exact (hc.continuousAt.inv₀ (by linarith)).tendsto.mono_left
+            (nhdsWithin_le_nhds (s := {f'' u}ᶜ))
+        have hlim : Tendsto (fun y : ℝ => (Real.sqrt y + Real.sqrt (f'' u))⁻¹)
+            (𝓝[≠] (f'' u)) (𝓝 (1 / (2 * Real.sqrt (f'' u)))) := by
+          convert htend using 1; ring
+        refine hlim.congr' ?_
+        filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds hpos), self_mem_nhdsWithin] with y hy hyne
+        have hy_nn : 0 ≤ y := le_of_lt hy
+        have hsum_pos : 0 < Real.sqrt y + Real.sqrt (f'' u) := by
+          linarith [Real.sqrt_pos.mpr hy]
+        have hdiff_sq : (Real.sqrt y - Real.sqrt (f'' u)) * (Real.sqrt y + Real.sqrt (f'' u)) =
+            y - f'' u := by
+          have h1 := Real.sq_sqrt hy_nn
+          nlinarith [hsq_sq]
+        have hne : y - f'' u ≠ 0 := sub_ne_zero.mpr hyne
+        rw [slope_def_field]
+        field_simp [ne_of_gt hsum_pos, hne]
+        linarith
       have hsq_d : HasDerivAt (fun z => Real.sqrt (f'' z)) (1 / (2 * Real.sqrt (f'' u)) * f''' u) u :=
-        (Real.hasDerivAt_sqrt (ne_of_gt hpos)).comp u hf''d
+        hsq_self.comp u hf''d
       have h1 := hsq_d.inv (ne_of_gt hsq_pos)
       convert h1 using 1
       field_simp [ne_of_gt hsq_pos, ne_of_gt hpos]
-      nlinarith [hsq_sq]
+      rw [hsq_sq]
     have hden_pos : 0 < 2 * f'' u * Real.sqrt (f'' u) := by positivity
     have habs := abs_le.mp hsc
     refine ⟨hinv_d, (le_div_iff₀ hden_pos).mpr (by linarith), (div_le_iff₀ hden_pos).mpr (by linarith)⟩
@@ -600,7 +623,8 @@ private lemma sc_damped_newton_neg {f f' f'' f''' : ℝ → ℝ}
       have := (Real.hasDerivAt_log hden).comp u ((hasDerivAt_const u (1 : ℝ)).sub hd_lin2)
       convert this using 1; field_simp [hden]; ring
     convert (hself u hu).1.sub ((hd_lin1.sub hd_lin2).sub hd_log) using 1
-    field_simp [hden]; nlinarith [hsqH2]
+    have hden' : 1 - Real.sqrt (f'' 0) * u ≠ 0 := by linarith
+    field_simp [hden, hden']; ring
   have hanti_h : AntitoneOn h (Set.Icc 0 xPlus) :=
     antitoneOn_of_deriv_nonpos (convex_Icc 0 xPlus)
       (fun u hu => (hhd u hu).continuousAt.continuousWithinAt)
@@ -853,6 +877,7 @@ theorem self_concordant_barriers_and_newton :
       have hsr : s * Real.sqrt (g'' 0) = l := by
         simp only [s, l]; field_simp [ne_of_gt hsgH, ne_of_gt hg_H]; rw [hsgH2]
       have hsand_s := sc_hessian_sandwich_pos hs_nn hg_sc (by rwa [hsr])
+      dsimp only at hsand_s
       rw [hsr] at hsand_s
       have hupper_g' : g' s ≤ g' 0 + Real.sqrt (g'' 0) * (l / (1 - l)) := by
         let φ : ℝ → ℝ := fun w =>
@@ -948,10 +973,15 @@ theorem self_concordant_barriers_and_newton :
             (fun x => -f''' (-x)) (by simpa using hgt) (by simpa using hH0)
             (by simpa [lam, habs] using hlam_lt) (by simpa [d, neg_div] using hrev)
           simpa [lam, habs, d, neg_div, abs_neg] using hstep
-    refine ⟨hmain, ?_, ?_⟩
-    · have : lam ^ 2 * (1 + lam) / (1 - lam) ≤ lam ^ 2 / (1 - lam) ^ 2 := by
-        rw [div_le_div_iff₀ h1ml (pow_pos h1ml 2)]; nlinarith [sq_nonneg lam]
-      rwa [div_pow]
+    have hmid : lam ^ 2 * (1 + lam) / (1 - lam) ≤ (lam / (1 - lam)) ^ 2 := by
+      rw [show (lam / (1 - lam)) ^ 2 = lam ^ 2 / (1 - lam) ^ 2 by ring]
+      rw [div_le_div_iff₀ h1ml (pow_pos h1ml 2)]
+      have hprod : (1 + lam) * (1 - lam) ≤ 1 := by nlinarith [sq_nonneg lam]
+      have hfact : lam ^ 2 * (1 + lam) * (1 - lam) ^ 2 =
+          (lam ^ 2 * (1 - lam)) * ((1 + lam) * (1 - lam)) := by ring
+      rw [hfact]
+      nlinarith [mul_nonneg (sq_nonneg lam) (le_of_lt h1ml)]
+    refine ⟨hmain, hmid, ?_⟩
     · intro hlam_pos hthresh
       have hsq5 : 2 < Real.sqrt 5 := by
         have : (2 : ℝ) ^ 2 < (Real.sqrt 5) ^ 2 := by rw [Real.sq_sqrt (by norm_num)]; norm_num
@@ -962,9 +992,9 @@ theorem self_concordant_barriers_and_newton :
           nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5), Real.sqrt_nonneg 5]
         nlinarith
       have hlt_lam : (lam / (1 - lam)) ^ 2 < lam := by
-        rw [div_pow, div_lt_iff₀ (pow_pos h1ml 2)]; nlinarith
-      have hmid : lam ^ 2 * (1 + lam) / (1 - lam) ≤ (lam / (1 - lam)) ^ 2 := by
-        rw [div_pow, div_le_div_iff₀ h1ml (pow_pos h1ml 2)]; nlinarith [sq_nonneg lam]
+        rw [show (lam / (1 - lam)) ^ 2 = lam ^ 2 / (1 - lam) ^ 2 by ring,
+          div_lt_iff₀ (pow_pos h1ml 2)]
+        nlinarith
       linarith
   -- 7. Central-path duality gap `f(x_μ) - f(x) ≤ m μ`
   · intro E _ _ m f gradF a b xMu x μ hμ hfeas_mu hfeas_x hconv hstat
@@ -988,13 +1018,6 @@ theorem self_concordant_barriers_and_newton :
 
 /-! ### 3. Frank–Wolfe `O(1/T)` Rate, Vertex Sparsity & Jaggi `Ω(1/T)` Lower Bound -/
 
-/-- **Theorem 3 (`frank_wolfe_rate_sparsity_and_lower_bound`)**:
-1. Observable Frank–Wolfe duality-gap certificate `f(x) - f(x*) ≤ ⟪∇f(x), x - s⟫`.
-2. Open-loop `γ_t = 2 / (t + 2)` smooth convex rate `f(x_T) - f(x*) ≤ 2 L D² / (T + 2)` (`T ≥ 1`).
-3. Exact vertex-support sparsity `|supp_T| ≤ T + 1` with explicit convex-combination weights.
-4. **Jaggi (2013) universal `Ω(1/T)` lower bound** on `Δ_d`: ANY `k`-sparse point (`1 ≤ k ≤ d`)
-   satisfies `½ ∑ (x_i - 1/d)² ≥ (d - k) / (2 d k)`, and hence `≥ 1 / (4 (T + 1))` for all
-   `k ≤ T + 1` and `d ≥ 2 (T + 1)`. -/
 /-- Jaggi (2013) universal `Ω(1/T)` simplex lower bound for `f(x) = ½ ∑ (x_i - 1/d)²`. -/
 lemma fw_simplex_l2_lower_bound (d k : ℕ) (S : Finset (Fin d)) (x : Fin d → ℝ)
     (hcard : S.card = k) (hk1 : 1 ≤ k) (hkd : k ≤ d)
@@ -1057,6 +1080,13 @@ lemma fw_simplex_l2_lower_bound (d k : ℕ) (S : Finset (Fin d)) (x : Fin d → 
     nlinarith
   linarith
 
+/-- **Theorem 3 (`frank_wolfe_rate_sparsity_and_lower_bound`)**:
+1. Observable Frank–Wolfe duality-gap certificate `f(x) - f(x*) ≤ ⟪∇f(x), x - s⟫`.
+2. Open-loop `γ_t = 2 / (t + 2)` smooth convex rate `f(x_T) - f(x*) ≤ 2 L D² / (T + 2)` (`T ≥ 1`).
+3. Exact vertex-support sparsity `|supp_T| ≤ T + 1` with explicit convex-combination weights.
+4. **Jaggi (2013) universal `Ω(1/T)` lower bound** on `Δ_d`: ANY `k`-sparse point (`1 ≤ k ≤ d`)
+   satisfies `½ ∑ (x_i - 1/d)² ≥ (d - k) / (2 d k)`, and hence `≥ 1 / (4 (T + 1))` for all
+   `k ≤ T + 1` and `d ≥ 2 (T + 1)`. -/
 theorem frank_wolfe_rate_sparsity_and_lower_bound :
     (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       (f : E → ℝ) (gradF : E → E) (C : Set E) (x s xStar : E),
@@ -1187,7 +1217,7 @@ theorem frank_wolfe_rate_sparsity_and_lower_bound :
           rw [← Finset.sum_filter, hfilt_eq]
           exact (Finset.mul_sum _ _ _).symm
         have hs2 : ∑ v ∈ supp', (if v = s t then γ t else 0) = γ t := by
-          simp [supp', Finset.mem_insert_self]
+          simp [supp']
         rw [hs1, hs2, hw_sum]; ring
       have hw'_eq : ∑ v ∈ supp', w' v • v = x (t + 1) := by
         dsimp only [w']
@@ -1204,7 +1234,7 @@ theorem frank_wolfe_rate_sparsity_and_lower_bound :
               if v = s t then γ t • v else 0 := by
             intro v; split_ifs <;> simp
           simp_rw [this]
-          simp [supp', Finset.mem_insert_self]
+          simp [supp']
         rw [hs1, hs2, hw_eq, hupd t]
       exact ⟨supp', w', hcard', hw'_nn, hw'_sum, hw'_eq⟩
 
@@ -1239,7 +1269,7 @@ theorem kkt_sc_fw_o48_witness :
     by_cases hx : 0 ≤ x
     · rw [max_eq_right hx]; linarith
     · rw [max_eq_left (le_of_lt (not_le.mp hx))]; linarith
-  · unfold exactL1Penalty; simp [Fin.sum_univ_one]; norm_num
+  · unfold exactL1Penalty; simp; norm_num
   · intro rho hrho
     refine ⟨?_, div_neg_of_neg_of_pos (by norm_num) hrho⟩
     unfold quadL2Penalty
