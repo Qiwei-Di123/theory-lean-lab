@@ -2563,7 +2563,9 @@ theorem ahlswede_winter_matrix_hoeffding {d : ℕ}
         (d : ℝ) * Real.exp (θ ^ 2 * V / 2) := by
       rw [Finset.mul_sum]
       refine le_trans (Finset.sum_le_sum fun ω _ => ?_) (h1 θ)
-      have := mul_le_mul_of_nonneg_left (hpt_ind ω) (Finset.prod_nonneg fun k _ => hp_nn k (ω k))
+      have hpw : 0 ≤ ∏ k : Fin ms.length, ps k (ω k) :=
+        Finset.prod_nonneg (s := Finset.univ) fun k _ => hp_nn k (ω k)
+      have := mul_le_mul_of_nonneg_left (hpt_ind ω) hpw
       split_ifs at this ⊢ <;> linarith
     have hexp_pos : 0 < Real.exp ((s / V) * s) := Real.exp_pos _
     have hres := (le_div_iff₀' hexp_pos).mpr hmul
