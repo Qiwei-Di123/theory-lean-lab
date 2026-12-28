@@ -398,7 +398,7 @@ private lemma birkhoff_ratio_bound {n : ℕ} (hn : 0 < n) (α β u : Fin n → �
     set a_star := b * M + (1 - b) * m
     have hc_eq : c = (ψ - 1) * b := by dsimp only [b]; field_simp [show ψ - 1 ≠ 0 by linarith]
     have has_pos : 0 < a_star := by
-      dsimp only [a_star]; nlinarith
+      dsimp only [a_star]; nlinarith only [hm, hmM, hb0, hb1]
     have hrat_star :
         (a_star + c * M) / (a_star * (1 + c)) ≤ (s * t + 1) ^ 2 / (s + t) ^ 2 := by
       have hM_eq : M = r * m := by dsimp only [r]; field_simp [ne_of_gt hm]
@@ -407,8 +407,8 @@ private lemma birkhoff_ratio_bound {n : ℕ} (hn : 0 < n) (α β u : Fin n → �
       have hden_eq : a_star * (1 + c) = m * (r * b + (1 - b)) * (ψ * b + (1 - b)) := by
         rw [hc_eq]; dsimp only [a_star]; rw [hM_eq]; ring
       rw [hnum_eq, hden_eq]
-      have hd1 : 0 < r * b + (1 - b) := by nlinarith
-      have hd2 : 0 < ψ * b + (1 - b) := by nlinarith
+      have hd1 : 0 < r * b + (1 - b) := by nlinarith only [hr, hb0, hb1]
+      have hd2 : 0 < ψ * b + (1 - b) := by nlinarith only [hψ, hb0, hb1]
       rw [div_le_div_iff₀ (mul_pos (mul_pos hm hd1) hd2) hRHS_pos]
       have hp := hbound_poly b (1 - b) hb0 (by linarith)
       have hsum : b + (1 - b) = 1 := by ring
@@ -429,8 +429,13 @@ private lemma birkhoff_ratio_bound {n : ℕ} (hn : 0 < n) (α β u : Fin n → �
       have hB2_mono : (ψ * a - ((ψ - 1) - c) * m) / (a * (1 + c)) ≤
           (ψ * a_star - ((ψ - 1) - c) * m) / (a_star * (1 + c)) := by
         rw [div_le_div_iff₀ (mul_pos ha_pos h1c) (mul_pos has_pos h1c)]
-        have : 0 ≤ (ψ - 1) - c := by linarith
-        nlinarith
+        have hsub_nn : 0 ≤ (ψ - 1) - c := by linarith only [hc_le]
+        have hdiff : (ψ * a_star - ((ψ - 1) - c) * m) * (a * (1 + c)) -
+            (ψ * a - ((ψ - 1) - c) * m) * (a_star * (1 + c)) =
+            ((ψ - 1) - c) * m * (1 + c) * (a_star - a) := by ring
+        have hnn : 0 ≤ ((ψ - 1) - c) * m * (1 + c) * (a_star - a) :=
+          mul_nonneg (mul_nonneg (mul_nonneg hsub_nn (le_of_lt hm)) (le_of_lt h1c)) (by linarith only [ha_cmp])
+        linarith only [hdiff, hnn]
       exact le_trans hB2 (le_trans hB2_mono (hB2_eq ▸ hrat_star))
 
 private lemma birkhoffPsi_ge_one {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ)
@@ -776,7 +781,8 @@ theorem birkhoff_hilbert_and_perron_frobenius {n : ℕ} (hn : 0 < n) :
     have h0 : A.mulVec w ⟨0, hn⟩ = mu * w ⟨0, hn⟩ := congrFun hAw ⟨0, hn⟩
     rw [hwc, Matrix.mulVec_smul, hAv_eq] at h0
     simp only [Pi.smul_apply, smul_eq_mul] at h0
-    nlinarith [hv_pos ⟨0, hn⟩, hc]
+    have hne : c * v ⟨0, hn⟩ ≠ 0 := ne_of_gt (mul_pos hc (hv_pos ⟨0, hn⟩))
+    exact mul_right_cancel₀ hne (by linarith only [h0])
   · intro x hx
     have hiter_pos : ∀ t i, 0 < (A.mulVec)^[t] x i := by
       intro t; induction t with
@@ -786,15 +792,16 @@ theorem birkhoff_hilbert_and_perron_frobenius {n : ℕ} (hn : 0 < n) :
       intro t; induction t with
       | zero => simp
       | succ t ih =>
-        rw [Function.iterate_succ_apply', ih, Matrix.mulVec_smul, hAv_eq, smul_smul, pow_succ']
+        rw [Function.iterate_succ_apply', ih, Matrix.mulVec_smul, hAv_eq, smul_smul, pow_succ']; congr 1; ring
     refine ⟨fun t => ?_, ?_, ?_⟩
     · induction t with
       | zero => simp
       | succ t ih =>
         calc hilbertDist hn ((A.mulVec)^[t + 1] x) v
             = hilbertDist hn (A.mulVec ((A.mulVec)^[t] x)) (A.mulVec v) := by
-                rw [Function.iterate_succ_apply', hAv_eq,
-                  hilbertDist_smul hn (hiter_pos (t + 1)) hv_pos zero_lt_one hlam_pos]
+                have hstep := hilbertDist_smul hn (hiter_pos (t + 1)) hv_pos zero_lt_one hlam_pos
+                rw [one_smul] at hstep
+                rw [Function.iterate_succ_apply', hAv_eq]; exact hstep.symm
           _ ≤ κ * hilbertDist hn ((A.mulVec)^[t] x) v := hcon _ _ (hiter_pos t) hv_pos
           _ ≤ κ * (κ ^ t * hilbertDist hn x v) := mul_le_mul_of_nonneg_left ih hκ0
           _ = κ ^ (t + 1) * hilbertDist hn x v := by ring
@@ -805,7 +812,8 @@ theorem birkhoff_hilbert_and_perron_frobenius {n : ℕ} (hn : 0 < n) :
         rw [hi0] at this; exact (div_le_iff₀ (hv_pos k)).mp this
       have hAx_le : A.mulVec x i0 ≤ lam * x i0 := by
         calc A.mulVec x i0
-            ≤ ∑ k, A i0 k * ((x i0 / v i0) * v k) := Finset.sum_le_sum fun k _ =>
+            = ∑ k, A i0 k * x k := rfl
+          _ ≤ ∑ k, A i0 k * ((x i0 / v i0) * v k) := Finset.sum_le_sum fun k _ =>
                 mul_le_mul_of_nonneg_left (hM_le k) (le_of_lt (hA i0 k))
           _ = (x i0 / v i0) * A.mulVec v i0 := by
                 rw [Matrix.mulVec, dotProduct, Finset.mul_sum]
@@ -910,8 +918,9 @@ theorem turing_instability_1952 (a b c d D1 D2 : ℝ) (hD1 : 0 < D1) (hD2 : 0 < 
       have hdisc : 4 * D1 * D2 * detA < β ^ 2 := by
         rw [hmin_eq] at hneg'
         have h1 : detA - β ^ 2 / (4 * D1 * D2) < 0 := by nlinarith [sq_nonneg (q - qStar), mul_pos hD1 hD2]
-        have := (div_lt_iff₀ (show 0 < 4 * D1 * D2 by positivity)).mp (by linarith)
-        linarith
+        have hlt : detA < β ^ 2 / (4 * D1 * D2) := by linarith only [h1]
+        have := (lt_div_iff₀ (show 0 < 4 * D1 * D2 by positivity)).mp hlt
+        linarith only [this]
       exact ⟨hβ, hdisc⟩
     · rintro ⟨hβ, hdisc⟩
       refine ⟨qStar, div_pos hβ (by positivity), ?_⟩
@@ -1312,8 +1321,10 @@ theorem symbolic_dynamics_and_zeta :
       | succ m =>
         simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
           Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
-        rw [show m + 1 + 3 = (m + 2) + 2 by omega, Nat.fib_add_two,
-            show m + 2 = m + 1 + 1 by omega, Nat.fib_add_two]
+        have h1 := Nat.fib_add_two (n := m + 2)
+        have h2 := Nat.fib_add_two (n := m + 1)
+        have h3 := Nat.fib_add_two (n := m)
+        rw [show m + 1 + 3 = m + 4 by omega, show m + 4 = (m + 2) + 2 by omega]
         omega
     have htr_lucas : ∀ n : ℕ, ((goldenMat ^ n).trace : ℝ) = φ ^ n + ψ ^ n := by
       intro n
@@ -1332,10 +1343,12 @@ theorem symbolic_dynamics_and_zeta :
             | zero => norm_num [Matrix.trace, Matrix.diag, Fin.sum_univ_two, Nat.fib]
             | succ r =>
               simp only [Matrix.trace, Matrix.diag, Fin.sum_univ_two, Matrix.cons_val_zero,
-                Matrix.cons_val_one, Matrix.head_cons, Nat.add_one_ne_zero, ↓reduceIte,
-                Nat.add_sub_cancel, show r + 1 + 2 = (r + 1) + 2 by omega, Nat.fib_add_two]
-              have hf1 := Nat.fib_add_two (n := r + 1)
-              have hf0 := Nat.fib_add_two (n := r)
+                Matrix.cons_val_one, Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
+              have hf2 := Nat.fib_add_two (n := r + 1)
+              have hf1 := Nat.fib_add_two (n := r)
+              have hf3 := Nat.fib_add_two (n := r + 2)
+              rw [show r + 1 + 2 - 1 = r + 2 by omega, show r + 1 + 1 = r + 2 by omega,
+                  show r + 1 + 2 = r + 3 by omega]
               omega
           rw [hrec, Nat.cast_add, ih.2, ih.1]
           have : φ ^ (m + 2) = φ ^ (m + 1) + φ ^ m := by
@@ -1690,10 +1703,12 @@ theorem sbc_nesterov_ode_and_heavy_ball :
       have hfac : ((-Real.sqrt μ * c2 - Real.sqrt μ * (c2 - Real.sqrt μ * (c1 + c2 * t))) +
           2 * Real.sqrt μ * (c2 - Real.sqrt μ * (c1 + c2 * t)) + μ * (c1 + c2 * t)) = 0 := by
         nlinarith only [hsq]
-      have hmul : ((-Real.sqrt μ * c2 - Real.sqrt μ * (c2 - Real.sqrt μ * (c1 + c2 * t))) +
+      rw [show (-Real.sqrt μ * c2 - Real.sqrt μ * (c2 - Real.sqrt μ * (c1 + c2 * t))) * Real.exp (-Real.sqrt μ * t) +
+          2 * Real.sqrt μ * ((c2 - Real.sqrt μ * (c1 + c2 * t)) * Real.exp (-Real.sqrt μ * t)) +
+          μ * ((c1 + c2 * t) * Real.exp (-Real.sqrt μ * t)) =
+          ((-Real.sqrt μ * c2 - Real.sqrt μ * (c2 - Real.sqrt μ * (c1 + c2 * t))) +
           2 * Real.sqrt μ * (c2 - Real.sqrt μ * (c1 + c2 * t)) + μ * (c1 + c2 * t)) *
-          Real.exp (-Real.sqrt μ * t) = 0 := by rw [hfac, zero_mul]
-      linarith
+          Real.exp (-Real.sqrt μ * t) by ring, hfac, zero_mul]
     · intro hlt ω xUnd
       have hdisc : 0 < 4 * μ - γ ^ 2 := by nlinarith [Real.sq_sqrt (le_of_lt hμ)]
       have hω_pos : 0 < ω := div_pos (Real.sqrt_pos.mpr hdisc) two_pos
@@ -1708,10 +1723,10 @@ theorem sbc_nesterov_ode_and_heavy_ball :
           simpa [mul_comm] using ((hasDerivAt_id s).const_mul (-(γ / 2))).exp
         have hc : HasDerivAt (fun r => Real.cos (ω * r)) (-ω * Real.sin (ω * s)) s := by
           have hlin : HasDerivAt (fun r : ℝ => ω * r) ω s := by simpa using (hasDerivAt_id s).const_mul ω
-          simpa [mul_comm] using (Real.hasDerivAt_cos (ω * s)).comp s hlin
+          exact ((Real.hasDerivAt_cos (ω * s)).comp s hlin).congr_deriv (by ring)
         have hs : HasDerivAt (fun r => Real.sin (ω * r)) (ω * Real.cos (ω * s)) s := by
           have hlin : HasDerivAt (fun r : ℝ => ω * r) ω s := by simpa using (hasDerivAt_id s).const_mul ω
-          simpa [mul_comm] using (Real.hasDerivAt_sin (ω * s)).comp s hlin
+          exact ((Real.hasDerivAt_sin (ω * s)).comp s hlin).congr_deriv (by ring)
         exact (he.mul ((hc.const_mul c1).add (hs.const_mul c2))).congr_deriv (by simp only [Pi.add_apply]; ring)
       have hd1 : deriv xUnd = fun s => Real.exp (-(γ / 2) * s) *
           ((-(γ / 2) * c1 + ω * c2) * Real.cos (ω * s) +
