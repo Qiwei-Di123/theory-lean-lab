@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `209d994`, committed `2026-12-28 18:42:36 +0000`)
-- **Generated**: `2026-12-28 18:47 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 242 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `242` Lean files (`197,710` lines), **`1515`** public `theorem` declarations, **`836`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=53 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `6bee398`, committed `2026-12-28 19:29:05 +0000`)
+- **Generated**: `2026-12-28 19:34 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 243 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `243` Lean files (`199,872` lines), **`1519`** public `theorem` declarations, **`836`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=53 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -158,7 +158,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`M-7`** | `M` | Information Theory, Bottleneck, Compression & Rate-Distortion | 🟡 PROTOTYPE | `M37, M41` — exact Gaussian reverse water-filling optimality/uniqueness/pruning cutoff, finite-alphabet Shannon Data-Processing chain rule (`I(X;Y)-I(X;Z)=I(X;Y|Z)≥0` with sufficiency iff), & Gaussian Information Bottleneck 2nd-order phase transition (`β_c = 1/ρ²`); AND `M41` non-Gaussian finite-alphabet Blahut–Arimoto exact double-KL descent, Csiszár–Tusnády `O(1/T)` (`≤ log n / T`) rate & Fejér KL monotonicity, prefix-free Kraft + full Kraft–McMillan uniquely decodable bound, Shannon `H₂(p)` lower bound iff & Shannon–Fano `< H₂ + 1` ceiling, inner-product centroid Pythagorean split, monotone Lloyd–Max descent, & exact `K`-bin Bennett `Δ²/12` law. Gap: non-Gaussian Blahut–Arimoto IB, converse Kraft code construction, MDL/Kolmogorov complexity bounds, & discrete multi-layer neural quantization rate-distortion limits. |
 | **`M-8`** | `M` | Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges | 🟡 PROTOTYPE | `M38, M42` — exact Gibbs inequality (allowing boundary zeros), Fenchel-Rockafellar duality gap `F_τ(μ)-D(λ) = ½‖r-λ‖² + τ KL(μ‖G_λ)`, Boltzmann-Gibbs global optimality & strict uniqueness, Fisher-Rao birth-death dissipation `-Var_μ(g) ≤ 0` with zero spurious local minima, exact finite-particle `O(1/m)` product variance, coordinatewise Kantorovich/W₁ sensitivity, & `1/m` vs `1/√m` velocity scaling; AND `M42` finite `(m,n)` entropic-OT Fenchel–Kantorovich & log-sum-exp strong duality, Sinkhorn row/col monotone ascent & KL drop, `ε → ∞` convergence for both Gibbs kernel & ANY optimal coupling via `D40.finite_pinsker` (`≤ 2√(M_C/ε)`), 1D Gaussian `W₂²` coupling bound & Brenier iff, McCann `λ`-strong displacement convexity + exact 2nd derivative, closed-form JKO proximal optimality/uniqueness/no-overshoot/`(1+ηλ)^{-k}` contraction, 1D Gaussian LSI & Talagrand `T₂`, exact OU Fokker–Planck & 2-point symmetric LSI (`-α log(1-s²)`) exponential KL decay, & real inner-product-space McKean–Vlasov Grönwall stability (incl. uniform-in-time confining contraction). Gap: Sinkhorn & Brouwer fixed-point existence, infinite-D `MeasureTheory` Wasserstein-2 PDE existence, & stochastic Itô propagation of chaos. |
 | **`M-9`** | `M` | Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws | 🟡 PROTOTYPE | `M39, M43` — exact Best-of-`N` exponential lower bound `N ≥ (1 - η) p^{-H}` & log-factor bound vs oracle PRM quasi-linear `B H = O((H/p) log(H/η))`, exact equal-budget pointwise dominance (`prmSuccess ≥ bonSuccess`, strict for `H, B ≥ 2`), noisy PRM horizon ceiling `qStep^H` & attainment transition, CoT 2-state error vs self-correction exact closed form / oscillation / `β > α` majority phase transition, binary noisy-verifier Best-of-`N` precision cancellation & monotonicity trichotomy + 3-type Goodhart rise-then-collapse `(1-ε)^N - (1-q-ε)^N → 0`, general finite-state Doeblin Markov KL contraction `(1 - a)^T → 0`, and 1D Gaussian VP DDPM forward KL contraction `(1 - β)^T → 0`; AND `M43` (203rd file, **0 warnings**!) exact odd-sample `(2m+1)` Condorcet majority-vote symmetry, 1-step recurrence `C(2m+1,m) p^{m+1}(1-p)^{m+1}(1-2p)`, sharp `p = 1/2` phase transition & Chernoff decay `(1-p)(4p(1-p))^m → 0`, Galton–Watson `B`-branch reasoning-tree subcritical `(Bp)^H → 0` / critical `≤ 4/(H+4)` / supercritical `q* < 1` & `B = 2` closed-form survival `≥ (2p-1)/p²`, UCB1 separation + `O(log T)` + gap-free `O(√(KT log T))` vs linear `Ω(T)` uniform + PUCT equal-`Q` equilibrium, `d`-D isotropic Gaussian reverse-diffusion score-error KL `h ‖s*-ŝ‖₂²` + `d`-D diagonal VP-DDPM prior decay (reusing `M39.gaussKL`), and normed-space synchronous-coupling `W₂` contraction (`ρ < 1`) vs drift (`ρ > 1`). Gap: correlated/non-i.i.d. reasoning trees, `MeasureTheory` stochastic UCB1 Hoeffding union bounds, and continuous-time Itô Girsanov integrals for non-Gaussian reverse diffusion. |
-| **`M-10`** | `M` | Algorithmic Statistical Learning Theory (PAC-Bayes, Rademacher & Conformal) | 🟡 PROTOTYPE | `M44` (207th Lean file!) — exact finite-alphabet Donsker–Varadhan variational inequality (allowing boundary zeros `Q k = 0`) & unique Gibbs maximizer `Q* ∝ P e^f`, Catoni/McAllester PAC-Bayes generalization bound with exact optimal `λ* = √(8(KL+log(1/δ))/n)` yielding `√((KL+log(1/δ))/(2n))`, exact `d`-D isotropic Gaussian PAC-Bayes KL nonnegativity & uniqueness (`μ = 0 ∧ (d = 0 ∨ σ = σ₀)`), full inductive-peeling finite-sample Ledoux–Talagrand Rademacher Contraction Lemma (all `n`, finite nonempty `S`, `L`-Lipschitz `φ`) + exact `ℓ₂`-ball linear-predictor bound `(B/n) √(∑‖x_i‖₂²)`, exact `(n+1)!` permutation-uniformity (`Equiv.Perm`), and distribution-free split conformal prediction coverage (`≥ k/(n+1) ≥ 1-α` for arbitrary ties, exact `= k/(n+1) < 1-α+1/(n+1)` for distinct scores, constant-score tie counterexample). Gap: `MeasureTheory` infinite-product Hoeffding-MGF (**finite-product McDiarmid closed by `M48`!**), covering-number / Dudley entropy integrals, and adaptive/weighted conformal prediction under shift. |
+| **`M-10`** | `M` | Algorithmic Statistical Learning Theory (PAC-Bayes, Rademacher & Conformal) | 🟡 PROTOTYPE | `M44` (207th Lean file!) — exact finite-alphabet Donsker–Varadhan variational inequality (allowing boundary zeros `Q k = 0`) & unique Gibbs maximizer `Q* ∝ P e^f`, Catoni/McAllester PAC-Bayes generalization bound with exact optimal `λ* = √(8(KL+log(1/δ))/n)` yielding `√((KL+log(1/δ))/(2n))`, exact `d`-D isotropic Gaussian PAC-Bayes KL nonnegativity & uniqueness (`μ = 0 ∧ (d = 0 ∨ σ = σ₀)`), full inductive-peeling finite-sample Ledoux–Talagrand Rademacher Contraction Lemma (all `n`, finite nonempty `S`, `L`-Lipschitz `φ`) + exact `ℓ₂`-ball linear-predictor bound `(B/n) √(∑‖x_i‖₂²)`, exact `(n+1)!` permutation-uniformity (`Equiv.Perm`), and distribution-free split conformal prediction coverage (`≥ k/(n+1) ≥ 1-α` for arbitrary ties, exact `= k/(n+1) < 1-α+1/(n+1)` for distinct scores, constant-score tie counterexample). Gap: `MeasureTheory` infinite-product Hoeffding-MGF (**finite-product McDiarmid closed by `M48`!**), continuous-time `ℝ^d` Dudley entropy integrals (**finite multi-scale Dudley chaining closed by `M54`!**), and adaptive/weighted conformal prediction under shift. |
 | **`A-10`** | `A` | Mechanistic Interpretability, Superposition & Concept Erasure (`SAE` / `LEACE`) | 🟡 PROTOTYPE | `A44` (208th Lean file!) — exact Welch sum-of-squares identity & tight-frame `iff` (`C = (m/d) I_d`), mutual coherence Welch bound `μ ≥ √((m-d)/(d(m-1)))` `iff` ETF, zero-loss `1`-sparse superposition for nonpositive-interference frames (`simplexVec d` & `2d` antipodal `±e_r`), exact Elhage et al. (2022) Mercedes-Benz `Bernoulli(p)` phase transition at `p_c = (√33-3)/6`, Donoho–Elad spark lower bound & exact Basis Pursuit `ℓ₁` uniqueness under `(2s-1)μ < 1`, 1-step ReLU SAE support recovery / shrinkage-bias vs JumpReLU exactness, exact rank-1 LEACE oblique concept erasure (even for singular PSD `Σ_XX`, Pythagorean optimality `iff Σ_XX(v-v*) = 0`, linear guardedness `MSE ≥ Var(y)`), and exact linear residual-stream DLA / subset activation patching. Gap: multi-class `k`-concept LEACE, RIP/convex-duality `s = O(d/log m)` compressed sensing, nonlinear multi-layer activation patching & feature-splitting SAE training dynamics. |
 | **`D-10`** | `D` | Deep Signal Propagation, Edge of Chaos & Dynamical Isometry | 🟡 PROTOTYPE | `D44` (209th Lean file, **0 warnings**!) — exact ReLU variance 3-way phase transition at He `σ_w² = 2`, general bounded odd-smooth (`tanh`-like) IVT variance dichotomy, exact Cho–Saul arc-cosine `ReLU` correlation map `gReLU θ = (sin θ + (π - θ) cos θ)/π` (endpoints, derivative, strict alignment), biased exponential collapse `(1-r)^ℓ` vs. two-sided Hayou–Doucet–Rousseau (2019) `Θ(1/ℓ²)` polynomial correlation rate at `σ_w² = 2, σ_b = 0`, arbitrary-`(d, L)` orthogonal chain dynamical isometry `Jᵀ J = 1` (`κ = 1`) vs. diagonal product `κ = e^{2 L a}`, normed-space two-sided residual Jacobian envelope (`α = c/√L` vs. `α = c/L`), complete logistic map bifurcation (`r ≤ 1` extinction, `1 < r < 3` stability, `r = 3` period-doubling), exact Ulam–von Neumann `r = 4` chaos & tent-map conjugacies, and general 1D chain-rule additive finite-time Lyapunov exponent (`λ = log 2 > 0` for tent). Gap: infinite-width Gaussian mean-field kernel propagation integrals, random orthogonal/Haar singular-value S-transform laws, and multi-dimensional Oseledets Lyapunov spectra. |
 | **`O-10`** | `O` | Online Convex Optimization, FTRL & Universal Regret | 🟡 PROTOTYPE | `O45` (210th Lean file!) — Kalai–Vempala BTL lemma (zero convexity, arbitrary `X : Type u`), exact FTRL master lemma, arbitrary inner-product-space `E` constrained convex `L₂`-FTRL & exact unconstrained `L₂`-FTRL = OGD closed-form (`D G √T`), general `α`-SC Hazan–Agarwal–Kale `O(log T)` FTL & explicit quadratic FTL (`x_t = (1/t) ∑ y_s`, sharp `2 μ B² (1 + log T)`), two-sided Duchi–Hazan–Singer/Levy self-tuning lemma (all `ε ≥ 0`), data-adaptive AdaGrad-Norm `√2 D √(ε + ∑ ‖g_t‖²)` in arbitrary `E` + explicit `ballProj` non-expansive instantiation, exact ONS/diagonal-AdaGrad log-sum `≤ d log(1 + T G² / ε)` & CS dominance, sharp alternating `[-1, 1]` FTL linear failure (`T - 1`, `T - 1/2`) vs. `L₂`-FTRL `≤ √T`, and universal `Ω(√T)` minimax lower bound (`≥ D G √(T / 3)`) via exact `Fin T → Bool` Rademacher 2nd/4th-moment induction & bit-flip martingale cancellation. Gap: exp-concave Online Newton Step (ONS) full matrix update, dynamic/adaptive comparator regret, bandit feedback (`EXP3`), and stochastic strongly-convex multi-step AdaGrad trajectories. |
@@ -194,6 +194,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`A-18`** | `A` | Simplicial Hodge Decomposition, Finite-Group `G`-CNN Reps, Forman/Ollivier–Ricci Curvature & SSM Kalman Controllability | 🟡 PROTOTYPE | `A54` (240th Lean file, **2,344 verified declarations!**) — 3-term simplicial **Hodge Decomposition** (`Δ₁ = B₁ᵀ B₁ + B₂ B₂ᵀ` symmetric PSD, `L_down L_up = 0 = L_up L_down`, `ker Δ₁ = ker B₁ ∩ ker B₂ᵀ`, unique orthogonal `x = u + v + h` + Pythagorean norm, 3-term & arbitrary `L`-term **Euler–Poincaré**); arbitrary finite-group `G` **Weyl unitarization, Maschke's Theorem, complex Schur's Lemma, Schur matrix-element/character orthogonality & exact `G`-CNN equivariant layer dimension** `(1/|G|) ∑_g χ_σ(g) conj(χ_ρ(g))` via idempotent trace; triangle-augmented **Forman–Ricci** (`K_n = n`, triangle-free `≤ 0`, `K_d+K_d` bridge `4-2d` vs intra-clique `d-1`), weak Kantorovich duality, **Discrete Bonnet–Myers** `d ≤ 2 J_max/κ₀`, exact `K_n` **Ollivier–Ricci** `κ = (n-2)/(n-1)` & `d`-regular tree `W₁ = 3-4/d, κ = 4/d-2`; **Cayley–Hamilton** SSM horizon collapse (`T ≥ n`), **Kalman Gramian `iff`**, unique minimum-energy steering `(A^{T-1-k} B)ᵀ W_c⁻¹ x_f`, & observability duality; plus hollow/filled `K₃`, `ℤ₂` irreps, `K₄`/dumbbell/`3`-tree, & `n=2` Jordan-shift vs collision witnesses. Gap: `L`-term matrix-chain construction of `r k = rank B_k`, nonlinear simplicial/sheaf message passing, continuous-group compact Peter–Weyl reps, & full graph-metric Ollivier–Ricci on general graphs. |
 | **`D-18`** | `D` | Fluctuation Theorems (`Crooks`/`Jarzynski`/`TUR`), 1D/2D Ising & Wilson–Fisher RG, Fekete/Renewal/Kingman & BKT / LV Competition | 🟡 PROTOTYPE | `D54` (241st Lean file, **2,350 verified declarations!**) — finite path-space **Crooks Fluctuation Theorem** (`σ_F` vs `σ_R`), **IFT** `𝔼[e^{-σ_F}] = 1`, **2nd Law** `iff`, full `K`-step path-space **Jarzynski Equality** & work dissipation, **Schnakenberg EP & CTMC H-theorem** (`d/dt KL = -σ̇`), & sharp **Barato–Seifert TUR** `2(t-1)² ≤ (t²-1) log t` (`σ̇·2D/J² > 2` all `N`); exact `2×2` **1D Ising** `tr(T^N) = λ₊^N + λ₋^N` (all `N`), `ξ(K) ∈ [(1/4)e^{2K}, (1/2)e^{2K}] → ∞`, exact **decimation RG** (`tanh K' = tanh² K`, `K^[t] → 0`), exact **2D Kramers–Wannier** self-duality (`K_c = ½ log(1+√2)`), & 3-regime **Wilson–Fisher `φ⁴` RG ODE** (`ε < 0 / = 0 / > 0`, eigenvalue `-ε`); **Fekete's Subadditive Lemma**, **Renewal Inspection Paradox** (`μ + Var/μ`, uniform residual, geometric `t p`), & **Kingman's `n`-Coalescent** (`2(1-1/n) → 2`, `Var ≤ 4/3`, `2 H_{n-1}`); exact 3-regime **BKT hyperbolic RG** (`x²-Ay² = const`, superfluid `coth/csch`, separatrix `Θ(1/ℓ)`, vortex-plasma finite-scale blowup) & 4-regime **Lotka–Volterra competition** (global Goh–Volterra Lyapunov, bistable saddle, unconditional `α < 1 < β` exclusion); plus TUR `3 log 2`, `tr(T²)=4 cosh(2K)`, `(1,3)` paradox `5/2`, Kingman `n=4` (`3/2, 11/3`), & LV `±1/3` witnesses. Gap: continuous-state overdamped Langevin TUR, 2D Ising Onsager exact solution, Kingman stochastic coalescent coupling, & multi-species LV May complexity–stability. |
 | **`O-18`** | `O` | Conjugate Gradient (`A45` Chebyshev Rate), Randomized Kaczmarz & Alternating Projections, Huber/Median/Geom-Median Breakdown & Blackwell / Regret Matching | 🟡 PROTOTYPE | `O54` (242nd Lean file, **2,355 verified declarations!** — completes Tier-18 quartet `{M-18, A-18, D-18, O-18}`!) — Hestenes–Stiefel **CG** exact orthogonality/`A`-conjugacy, exact `A`-norm Krylov optimality (`deg q ≤ k, q(0)=1`), exact finite termination in `≤ |distinct eigenvalues|` (and `≤ n`) steps, & cross-pillar **`A45.chebPoly` sharp Chebyshev rate** `2((√κ-1)/(√κ+1))^t`; Strohmer–Vershynin (2009) **Randomized Kaczmarz** exact Pythagorean step, Cauchy–Schwarz factor nonnegativity, row-space preservation, & `T`-step `(1-lam_min/‖A‖_F²)^T` rate (incl. rank-deficient consistent systems), plus **Von Neumann alternating projections** in ANY real inner product space `E` with sharp Friedrichs-angle `c_F^{2t-1}` for `(P_N ∘ P_M)^[t] x` & `c_F^{2t}` for `(P_M ∘ P_N)^[t] u` (`u ∈ M`, catching exact starting-order nuance!); **Huber loss** `C¹` derivative (incl. knots `±δ`), self-contained MVT global convexity, `δ`-Lip, `1`-smooth, finite-sample **mean `1/n` vs median `⌊(n+1)/2⌋/n` breakdown** (all `n ≥ 1` odd/even via inductive `list_filter_length_eq_fin_card`), & **Geometric Median** `(2|G|/(2|G|-n)) R` resilience in ANY real seminormed space; sharp-constant-1 **`D/√T` Blackwell approachability** (bounded convex sets & convex cones in ANY `E`) & **Hart–Mas-Colell Regret Matching** `L√(d/T)` external regret on `(-∞, 0]^d`; plus `diag(1,4)` CG (`√(36/325) < 2/3`), `I₂` Kaczmarz, `π/3` lines exact `(1/2)^{2t-1}`, `huber 1` knot, `n=3` median/geom-median (`4`), & `d=2, T=100` (`√2/10`) witnesses. Gap: inexact/restarted CG & Lanczos backward stability, Hilbert-space closed-convex-set projection existence, & randomized/adaptive internal (swap) regret matching. |
+| **`M-19`** | `M` | Covering–Packing / `volume` Ball Bounds & Dudley Chaining, Ford–Fulkerson Max-Flow Min-Cut & Dilworth/Mirsky, Berlekamp–Welch RS Decoding & Shamir `(t, n)` Secret Sharing, and Gumbel–Max / Gaussian EPI–De Bruijn–Stam | 🟡 PROTOTYPE | `M54` (243rd Lean file, **2,359 verified declarations!** — opens Tier-19!) — arbitrary pseudo-metric `M(2ε) ≤ N(ε) ≤ N_int(ε) ≤ M(ε)`, true `MeasureTheory.volume` unit-ball bounds `(1/ε)^d ≤ N(ε, B₂^d) ≤ N_int(ε, B₂^d) ≤ (1+2/ε)^d` on `EuclideanSpace ℝ (Fin d)`, finite sub-Gaussian maximal inequality `σ √(2 log |S|)` (all `σ ≥ 0`), full multi-scale finite **Dudley chaining** (tree + metric `ε_k`-cover corollary, closing `M-10`'s finite chaining gap!), GEV max-stability (Gumbel/Fréchet/Weibull), & exact continuous `MeasureTheory.integral` **Gumbel–Max Softmax** + LSE Gumbel-max CDF; real weak duality + full **Ford–Fulkerson Max-Flow Min-Cut** & integrality (incl. nonnegative `fPos : ℕ` conversion), **Mirsky**, & **Dilworth** (Galvin 1994, disjoint nonempty chains); extending `M51` RS-MDS: **Berlekamp–Welch (1986)** key-equation existence/uniqueness (`Q' = E' P`, `Q' / E' = P`) over ANY field `K` (`1 ≤ k, k + 2t ≤ n`) + **Shamir `(t, n)` secret sharing** over ANY finite field `K` (Lagrange reconstruction, `(t-1)`-share bijection, exact `|K|^(t-1-|T|)` uniform fibers for all `|T| ≤ t-1`); exact 1D **Gaussian EPI**, **De Bruijn**, **1D heat equation** `∂_v g = ½ ∂_x² g`, `∫ (-y/v)² g = 1/v`, exact **Stam** equality & variational Cauchy–Schwarz bound; plus `B₂²` (`4..25`), `4`-node flow=cut=`3`, `[5,2,4]_7` RS, `(2,3)` Shamir/`ZMod 5`, `softmax(0, log 3) = (1/4, 3/4)`, & `(3, 1)` EPI/Stam witnesses. Gap: infinite-process continuous Dudley entropy integrals, non-Gaussian score-projection Stam proof (`s_{X+Y} = 𝔼[s_X | X+Y]`), & list decoding (Guruswami–Sudan) beyond `(n-k)/2`. |
 
 
 ---
@@ -398,7 +399,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D52`** (10 thms): D52 (`D-17` | NEW Level-2 Frontier: Li–Yorke Period-3 Chaos, Derrida REM Freezing Transition, Harris–FKG/Russo…
 - **`D54`** (4 thms): D54 (`D-18` | NEW Level-2 Frontier: Fluctuation Theorems & TUR, 1D/2D Ising & Wilson–Fisher RG, Fekete/Renewal…
 
-### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (52 modules)
+### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (53 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -451,10 +452,159 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`M51`** (4 thms): M51 (`M-16` | NEW Level-2 Frontier: Coding Bounds, Reed–Solomon MDS, Bell–CHSH Tsirelson `2√2` & Quantum Infor…
 - **`M52`** (14 thms): M52 (`M-17` | NEW Level-2 Frontier: Extremal Combinatorics, Probabilistic Method & Polynomial Method)
 - **`M53`** (7 thms): M53 (`M-18` | NEW Level-2 Frontier: Sauer–Shelah–Perles / VC-NFL, Golden–Thompson Trace Inequality, Ahlswede–W…
+- **`M54`** (4 thms): M54 (`M-19` | NEW Level-2 Frontier: Covering–Packing & Volumetric `ℝ^d` Bounds, Multi-Scale Dudley Chaining, F…
 
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `M54` — M54 (`M-19` | NEW Level-2 Frontier: Covering–Packing & Volumetric `ℝ^d` Bounds, Multi-Scale Dudley Chaining, Ford–Fulkerson Max-Flow Min-Cut & Dilworth/Mirsky, Berlekamp–Welch RS D
+*File*: `TheoryLab/NNSubRiemannian/M54CoveringDudleyFlowRSAndShamir.lean` (2162 lines | 4 theorems, 0 lemmas, 19 defs)
+
+```lean
+theorem covering_packing_dudley_and_gumbel_max :
+    (∀ {X : Type*} [PseudoMetricSpace X] (S : Set X) (ε : ℝ),
+      TotallyBounded S → 0 < ε →
+      packNum S (2 * ε) ≤ covNum S ε ∧ covNum S ε ≤ intCovNum S ε ∧
+        intCovNum S ε ≤ packNum S ε) ∧
+    (∀ (d : ℕ) (ε : ℝ), 0 < ε →
+      (1 / ε) ^ d ≤ (covNum (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) 1) ε : ℝ) ∧
+      (intCovNum (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) 1) ε : ℝ) ≤
+        (1 + 2 / ε) ^ d) ∧
+    (∀ {Ω α : Type*} [Fintype Ω] (p : Ω → ℝ) (S : Finset α) (hS : S.Nonempty)
+       (X : α → Ω → ℝ) (σ : ℝ),
+      (∀ ω, 0 ≤ p ω) → ∑ ω, p ω = 1 → 0 ≤ σ →
+      (∀ a ∈ S, ∀ lam : ℝ, 0 < lam →
+        ∑ ω, p ω * Real.exp (lam * X a ω) ≤ Real.exp (lam ^ 2 * σ ^ 2 / 2)) →
+      ∑ ω, p ω * S.sup' hS (fun a => X a ω) ≤ σ * Real.sqrt (2 * Real.log (S.card : ℝ))) ∧
+    (∀ {Ω α : Type*} [Fintype Ω] [PseudoMetricSpace α] (K : ℕ) (p : Ω → ℝ)
+       (S : Finset α) (hS : S.Nonempty) (T : Fin (K + 1) → Finset α) (hT_ne : ∀ k, (T k).Nonempty)
+       (x₀ : α) (ε : Fin (K + 1) → ℝ) (X : α → Ω → ℝ) (σ : ℝ),
+      (∀ ω, 0 ≤ p ω) → ∑ ω, p ω = 1 → 0 ≤ σ → (∀ k, 0 ≤ ε k) →
+      T 0 = {x₀} → T (Fin.last K) = S →
+      (∀ k, IsInternalEpsCover (S : Set α) (T k) (ε k)) →
+      (∀ x ∈ S, ∀ y ∈ S, ∀ lam : ℝ, 0 < lam →
+        ∑ ω, p ω * Real.exp (lam * (X x ω - X y ω)) ≤
+          Real.exp (lam ^ 2 * (σ * dist x y) ^ 2 / 2)) →
+      ∑ ω, p ω * S.sup' hS (fun x => X x ω) ≤
+        (∑ ω, p ω * X x₀ ω) +
+          ∑ k : Fin K, σ * ε k.castSucc * Real.sqrt (2 * Real.log ((T k.succ).card : ℝ))) ∧
+    (∀ (n : ℕ), 0 < n →
+      (∀ x : ℝ, gumbelCdf (x + Real.log (n : ℝ)) ^ n = gumbelCdf x) ∧
+      (∀ α x : ℝ, 0 < α → 0 < x → frechetCdf α ((n : ℝ) ^ α⁻¹ * x) ^ n = frechetCdf α x) ∧
+      (∀ α x : ℝ, 0 < α → x < 0 → weibullCdf α ((n : ℝ) ^ (-α⁻¹) * x) ^ n = weibullCdf α x)) ∧
+    (∀ (d : ℕ) (z : Fin d → ℝ) (i : Fin d),
+      (∫ x : ℝ, gumbelPdf x = 1) ∧
+      Integrable (fun x : ℝ =>
+        gumbelPdf x * ∏ j ∈ Finset.univ.erase i, gumbelCdf (x + z i - z j)) ∧
+      (∫ x : ℝ, gumbelPdf x * ∏ j ∈ Finset.univ.erase i, gumbelCdf (x + z i - z j)) =
+        Real.exp (z i) / ∑ j : Fin d, Real.exp (z j) ∧
+      (∀ y : ℝ, ∏ j : Fin d, gumbelCdf (y - z j) =
+        gumbelCdf (y - Real.log (∑ j : Fin d, Real.exp (z j)))))
+
+theorem max_flow_min_cut_and_dilworth_mirsky :
+    (∀ (n : ℕ) (cap : Fin n → Fin n → ℝ) (s t : Fin n) (f : Fin n → Fin n → ℝ)
+       (S : Finset (Fin n)),
+      IsSkewFlow cap s t f → IsCut s t S → flowVal s f ≤ cutCap cap S) ∧
+    (∀ (n : ℕ) (cap : Fin n → Fin n → ℕ) (s t : Fin n), s ≠ t →
+      ∃ (f : Fin n → Fin n → ℤ) (fPos : Fin n → Fin n → ℕ) (S : Finset (Fin n)),
+        IsSkewFlow (fun u v => (cap u v : ℤ)) s t f ∧
+        IsCut s t S ∧
+        flowVal s f = cutCap (fun u v => (cap u v : ℤ)) S ∧
+        (∀ u v, fPos u v ≤ cap u v) ∧
+        (∀ v, v ≠ s → v ≠ t → ∑ u, (fPos u v : ℤ) = ∑ w, (fPos v w : ℤ)) ∧
+        (∑ w, (fPos s w : ℤ) - ∑ u, (fPos u s : ℤ) = flowVal s f) ∧
+        (∀ g : Fin n → Fin n → ℝ, IsSkewFlow (fun u v => (cap u v : ℝ)) s t g →
+          flowVal s g ≤ ((flowVal s f : ℤ) : ℝ))) ∧
+    (∀ {α : Type*} [Fintype α] [PartialOrder α] [DecidableEq α]
+       [DecidableRel (· ≤ · : α → α → Prop)],
+      ∃ (H : ℕ) (As : Fin H → Finset α) (C : Finset α),
+        (∀ i, IsAntichain (· ≤ ·) (As i : Set α)) ∧
+        (∀ x : α, ∃ i, x ∈ As i) ∧
+        IsChain (· ≤ ·) (C : Set α) ∧ C.card = H) ∧
+    (∀ {α : Type*} [Fintype α] [PartialOrder α] [DecidableEq α]
+       [DecidableRel (· ≤ · : α → α → Prop)],
+      ∃ (w : ℕ) (A : Finset α) (Cs : Fin w → Finset α),
+        IsAntichain (· ≤ ·) (A : Set α) ∧ A.card = w ∧
+        (∀ i, (Cs i).Nonempty ∧ IsChain (· ≤ ·) (Cs i : Set α)) ∧
+        (∀ i j, i ≠ j → Disjoint (Cs i) (Cs j)) ∧
+        (∀ x : α, ∃ i, x ∈ Cs i) ∧
+        (∀ (B : Finset α), IsAntichain (· ≤ ·) (B : Set α) → B.card ≤ w) ∧
+        (∀ (k : ℕ) (Ds : Fin k → Finset α),
+          (∀ i, IsChain (· ≤ ·) (Ds i : Set α)) → (∀ x : α, ∃ i, x ∈ Ds i) → w ≤ k))
+
+theorem berlekamp_welch_and_shamir_secret_sharing :
+    (∀ {K : Type*} [Field K] [DecidableEq K] (n k t : ℕ)
+       (α : Fin n → K) (P : K[X]) (r : Fin n → K),
+      Function.Injective α → 1 ≤ k → k + 2 * t ≤ n →
+      (P = 0 ∨ P.natDegree < k) →
+      (Finset.univ.filter fun i : Fin n => r i ≠ P.eval (α i)).card ≤ t →
+      (∃ (Q E : K[X]), E.Monic ∧ E.natDegree ≤ t ∧
+        (Q = 0 ∨ Q.natDegree < k + t) ∧
+        (∀ i : Fin n, Q.eval (α i) = r i * E.eval (α i)) ∧ Q = E * P) ∧
+      (∀ (Q' E' : K[X]), E' ≠ 0 → E'.natDegree ≤ t →
+        (Q' = 0 ∨ Q'.natDegree < k + t) →
+        (∀ i : Fin n, Q'.eval (α i) = r i * E'.eval (α i)) →
+        Q' = E' * P ∧ Q' / E' = P) ∧
+      (∀ P₂ : K[X], (P₂ = 0 ∨ P₂.natDegree < k) →
+        (Finset.univ.filter fun i : Fin n => r i ≠ P₂.eval (α i)).card ≤ t →
+        P₂ = P) ∧
+      (∀ c : Fin k → K, ∀ i : Fin n,
+        (∑ j : Fin k, Polynomial.C (c j) * Polynomial.X ^ (j : ℕ)).eval (α i) =
+          ∑ j : Fin k, c j * (α i) ^ (j : ℕ))) ∧
+    (∀ {K : Type*} [Field K] [Fintype K] [DecidableEq K] (n t : ℕ)
+       (α : Fin n → K),
+      Function.Injective α → (∀ i : Fin n, α i ≠ 0) → 1 ≤ t → t ≤ n →
+      (∀ (s : K) (r : Fin (t - 1) → K) (S : Finset (Fin n)), S.card = t →
+        ∑ i ∈ S, (shamirPoly s r).eval (α i) * lagrangeZeroCoeff α S i = s) ∧
+      (∀ (s : K) (T : Finset (Fin n)), T.card = t - 1 →
+        Function.Bijective (fun (r : Fin (t - 1) → K) (i : T) =>
+          (shamirPoly s r).eval (α i))) ∧
+      (∀ (s : K) (T : Finset (Fin n)) (y : T → K), T.card ≤ t - 1 →
+        (Finset.univ.filter fun r : Fin (t - 1) → K =>
+          ∀ i : T, (shamirPoly s r).eval (α i) = y i).card =
+          Fintype.card K ^ (t - 1 - T.card)))
+
+theorem gaussian_epi_debruijn_stam_and_m54_witness :
+    (∀ v₁ v₂ a b : ℝ, 0 < v₁ → 0 < v₂ →
+      Real.exp (2 * gaussEntropy (v₁ + v₂)) =
+        Real.exp (2 * gaussEntropy v₁) + Real.exp (2 * gaussEntropy v₂) ∧
+      (0 < a ^ 2 * v₁ + b ^ 2 * v₂ →
+        Real.exp (2 * gaussEntropy (a ^ 2 * v₁ + b ^ 2 * v₂)) =
+          a ^ 2 * Real.exp (2 * gaussEntropy v₁) + b ^ 2 * Real.exp (2 * gaussEntropy v₂))) ∧
+    (∀ v x : ℝ, 0 < v →
+      (∀ t : ℝ, 0 < v + t →
+        HasDerivAt (fun s => gaussEntropy (v + s)) ((1 / 2) * gaussFisher (v + t)) t) ∧
+      HasDerivAt (fun s => gaussPdf s x) ((1 / 2) * ((x ^ 2 / v ^ 2 - 1 / v) * gaussPdf v x)) v ∧
+      HasDerivAt (fun y => deriv (gaussPdf v) y)
+        ((x ^ 2 / v ^ 2 - 1 / v) * gaussPdf v x) x ∧
+      (∫ y : ℝ, gaussPdf v y = 1) ∧
+      (∫ y : ℝ, (-y / v) ^ 2 * gaussPdf v y = gaussFisher v)) ∧
+    (∀ v₁ v₂ : ℝ, 0 < v₁ → 0 < v₂ →
+      1 / gaussFisher (v₁ + v₂) = 1 / gaussFisher v₁ + 1 / gaussFisher v₂) ∧
+    (∀ I₁ I₂ a b : ℝ, 0 < I₁ → 0 < I₂ → a + b = 1 →
+      I₁ * I₂ / (I₁ + I₂) ≤ a ^ 2 * I₁ + b ^ 2 * I₂) ∧
+    (4 ≤ (covNum (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1) (1 / 2) : ℝ) ∧
+     (intCovNum (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1) (1 / 2) : ℝ) ≤ 25 ∧
+     (let cap4 : Fin 4 → Fin 4 → ℕ :=
+        ![![0, 2, 1, 0], ![0, 0, 1, 1], ![0, 0, 0, 2], ![0, 0, 0, 0]]
+      ∃ (f : Fin 4 → Fin 4 → ℤ) (S : Finset (Fin 4)),
+        IsSkewFlow (fun u v => (cap4 u v : ℤ)) 0 3 f ∧ IsCut 0 3 S ∧
+        flowVal 0 f = 3 ∧ cutCap (fun u v => (cap4 u v : ℤ)) S = 3) ∧
+     (let α5 : Fin 5 → ZMod 7 := ![0, 1, 2, 3, 4]
+      let P : (ZMod 7)[X] := Polynomial.C 3 + Polynomial.C 2 * Polynomial.X
+      let r5 : Fin 5 → ZMod 7 := ![3, 5, 6, 2, 4]
+      ∀ Q' E' : (ZMod 7)[X], E' ≠ 0 → E'.natDegree ≤ 1 →
+        (Q' = 0 ∨ Q'.natDegree < 3) →
+        (∀ i : Fin 5, Q'.eval (α5 i) = r5 i * E'.eval (α5 i)) → Q' / E' = P) ∧
+     (let α3 : Fin 3 → ZMod 5 := ![1, 2, 3]
+      let shares := fun i : Fin 3 => (shamirPoly (t := 2) (4 : ZMod 5) ![2]).eval (α3 i)
+      ∑ i ∈ ({0, 2} : Finset (Fin 3)), shares i * lagrangeZeroCoeff α3 {0, 2} i = (4 : ZMod 5) ∧
+      ∀ s : ZMod 5, ∀ y : ({1} : Finset (Fin 3)) → ZMod 5,
+        (Finset.univ.filter fun r : Fin 1 → ZMod 5 =>
+          ∀ i : ({1} : Finset (Fin 3)), (shamirPoly (t
+
+```
 
 ### `O54` — O54 (`O-18` | NEW Level-2 Frontier: Conjugate Gradient & `A45` Chebyshev Rate, Randomized Kaczmarz & Alternating Projections, Huber / Median / Geometric-Median Breakdown & Blackwel
 *File*: `TheoryLab/NNSubRiemannian/O54KaczmarzCGHuberAndBlackwell.lean` (2460 lines | 5 theorems, 0 lemmas, 10 defs)
@@ -580,158 +730,5 @@ theorem kaczmarz_cg_huber_blackwell_o54_witness :
          (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1 / 2, Real.sqrt 3 / 2]
        let PM : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2) :=
          { toFun
-
-```
-
-### `D54` — D54 (`D-18` | NEW Level-2 Frontier: Fluctuation Theorems & TUR, 1D/2D Ising & Wilson–Fisher RG, Fekete/Renewal/Kingman Coalescent & BKT / Lotka–Volterra Competition)
-*File*: `TheoryLab/NNSubRiemannian/D54FluctuationRGCoalescentAndBKT.lean` (1834 lines | 4 theorems, 1 lemmas, 16 defs)
-
-```lean
-theorem ising_rg_kramers_wannier_and_wilson_fisher :
-    (∀ K h : ℝ,
-      isingLamP K h + isingLamM K h = (isingT K h).trace ∧
-      isingLamP K h * isingLamM K h = (isingT K h).det ∧
-      (isingT K h).det = 2 * Real.sinh (2 * K) ∧
-      ∀ N : ℕ, ((isingT K h) ^ N).trace = isingLamP K h ^ N + isingLamM K h ^ N) ∧
-    (∀ K : ℝ, 0 < K →
-      isingLamP K 0 = 2 * Real.cosh K ∧
-      isingLamM K 0 = 2 * Real.sinh K ∧
-      isingLamM K 0 / isingLamP K 0 = Real.tanh K ∧
-      0 < isingXi K ∧
-      isingXi K ≤ (1 / 2 : ℝ) * Real.exp (2 * K) ∧
-      (Real.exp (-2 * K) ≤ 1 / 2 → (1 / 4 : ℝ) * Real.exp (2 * K) ≤ isingXi K) ∧
-      (∀ r : ℕ, Real.exp (-(r : ℝ) / isingXi K) = Real.tanh K ^ r)) ∧
-    Tendsto isingXi atTop atTop ∧
-    (∀ K : ℝ,
-      isingT K 0 * isingT K 0 = (2 * Real.sqrt (Real.cosh (2 * K))) • isingT (isingRG K) 0 ∧
-      Real.tanh (isingRG K) = Real.tanh K ^ 2 ∧
-      (∀ t : ℕ, Real.tanh (isingRG^[t] K) = Real.tanh K ^ (2 ^ t)) ∧
-      (0 ≤ K → Tendsto (fun t : ℕ => isingRG^[t] K) atTop (nhds 0))) ∧
-    (∀ K : ℝ, 0 < K →
-      0 < kwDual K ∧
-      Real.sinh (2 * K) * Real.sinh (2 * kwDual K) = 1 ∧
-      kwDual (kwDual K) = K ∧
-      (kwDual K = K ↔ K = (1 / 2 : ℝ) * Real.log (1 + Real.sqrt 2))) ∧
-    (∀ ε b u0 : ℝ, 0 < b → 0 < u0 →
-      (ε < 0 →
-        let u : ℝ → ℝ := fun t => u0 * Real.exp (ε * t) / (1 + (b * u0 / (-ε)) * (1 - Real.exp (ε * t)))
-        (∀ t ≥ 0, 0 < u t ∧ u t ≤ u0 * Real.exp (ε * t) ∧ HasDerivAt u (ε * u t - b * u t ^ 2) t) ∧
-        Tendsto u atTop (nhds 0)) ∧
-      (ε = 0 →
-        let u : ℝ → ℝ := fun t => u0 / (1 + b * u0 * t)
-        (∀ t ≥ 0, 0 < u t ∧ HasDerivAt u (-b * u t ^ 2) t) ∧
-        Tendsto u atTop (nhds 0)) ∧
-      (0 < ε →
-        let u : ℝ → ℝ := fun t => (ε / b) / (1 + (ε / (b * u0) - 1) * Real.exp (-ε * t))
-        (∀ t ≥ 0, 0 < u t ∧ HasDerivAt u (ε * u t - b * u t ^ 2) t) ∧
-        Tendsto u atTop (nhds (ε / b)) ∧
-        HasDerivAt (fun v => ε * v - b * v ^ 2) (-ε) (ε / b)))
-
-theorem fekete_renewal_and_kingman_coalescent.{u} {S : Type u} [Fintype S] :
-    (∀ (a : ℕ → ℝ) (L : ℝ),
-      (∀ m n, 1 ≤ m → 1 ≤ n → a (m + n) ≤ a m + a n) →
-      (∀ n, 1 ≤ n → L ≤ a n / (n : ℝ)) →
-      Tendsto (fun n : ℕ => a n / (n : ℝ)) atTop
-        (nhds (sInf {x : ℝ | ∃ m : ℕ, 1 ≤ m ∧ x = a m / (m : ℝ)}))) ∧
-    (∀ (p len : S → ℝ),
-      (∀ s, 0 ≤ p s) → ∑ s, p s = 1 → (∀ s, 0 < len s) →
-      let μ := ∑ s, p s * len s
-      let V := ∑ s, p s * (len s - μ) ^ 2
-      let pBias := fun s => p s * len s / μ
-      0 < μ ∧
-      (∀ s, 0 ≤ pBias s) ∧ ∑ s, pBias s = 1 ∧
-      ∑ s, pBias s * len s = μ + V / μ ∧
-      μ ≤ ∑ s, pBias s * len s ∧
-      ((∑ s, pBias s * len s = μ) ↔ ∀ s, 0 < p s → len s = μ) ∧
-      ∑ s, pBias s * (len s / 2) = μ / 2 + V / (2 * μ)) ∧
-    (∀ (p : ℝ) (t : ℕ), geomRenewalCount p t = (t : ℝ) * p) ∧
-    (∀ n : ℕ, 1 ≤ n → kingmanTMRCA n = 2 * (1 - 1 / (n : ℝ))) ∧
-    Tendsto kingmanTMRCA atTop (nhds 2) ∧
-    (∀ n : ℕ, kingmanVar n ≤ 4 / 3) ∧
-    (∀ n : ℕ, 1 ≤ n →
-      kingmanTotalBranch n = 2 * ∑ j ∈ Finset.range (n - 1), (1 : ℝ) / ((j : ℝ) + 1))
-
-theorem bkt_rg_and_lotka_volterra_competition :
-    (∀ (A : ℝ) (x y : ℝ → ℝ),
-      (∀ ℓ, HasDerivAt x (-A * y ℓ ^ 2) ℓ) → (∀ ℓ, HasDerivAt y (-x ℓ * y ℓ) ℓ) →
-      ∀ ℓ, x ℓ ^ 2 - A * y ℓ ^ 2 = x 0 ^ 2 - A * y 0 ^ 2) ∧
-    (∀ A a c : ℝ, 0 < A → 0 < a → 0 < c →
-      let x : ℝ → ℝ := fun ℓ => a * Real.cosh (a * ℓ + c) / Real.sinh (a * ℓ + c)
-      let y : ℝ → ℝ := fun ℓ => (a / Real.sqrt A) / Real.sinh (a * ℓ + c)
-      (∀ ℓ ≥ 0,
-        0 < y ℓ ∧ x ℓ ^ 2 - A * y ℓ ^ 2 = a ^ 2 ∧
-        HasDerivAt x (-A * y ℓ ^ 2) ℓ ∧ HasDerivAt y (-x ℓ * y ℓ) ℓ) ∧
-      Tendsto x atTop (nhds a) ∧ Tendsto y atTop (nhds 0)) ∧
-    (∀ A x0 : ℝ, 0 < A → 0 < x0 →
-      let x : ℝ → ℝ := fun ℓ => x0 / (1 + x0 * ℓ)
-      let y : ℝ → ℝ := fun ℓ => (x0 / Real.sqrt A) / (1 + x0 * ℓ)
-      (∀ ℓ ≥ 0,
-        x ℓ ^ 2 - A * y ℓ ^ 2 = 0 ∧
-        HasDerivAt x (-A * y ℓ ^ 2) ℓ ∧ HasDerivAt y (-x ℓ * y ℓ) ℓ) ∧
-      Tendsto x atTop (nhds 0) ∧ Tendsto y atTop (nhds 0)) ∧
-    (∀ A b θ0 : ℝ, 0 < A → 0 < b → 0 < θ0 → θ0 < Real.pi →
-      let x : ℝ → ℝ := fun ℓ => b * Real.cos (b * ℓ + θ0) / Real.sin (b * ℓ + θ0)
-      let y : ℝ → ℝ := fun ℓ => (b / Real.sqrt A) / Real.sin (b * ℓ + θ0)
-      let ℓStar := (Real.pi - θ0) / b
-      (∀ ℓ, 0 ≤ ℓ → ℓ < ℓStar →
-        0 < y ℓ ∧ x ℓ ^ 2 - A * y ℓ ^ 2 = -b ^ 2 ∧
-        HasDerivAt x (-A * y ℓ ^ 2) ℓ ∧ HasDerivAt y (-x ℓ * y ℓ) ℓ) ∧
-      Tendsto y (nhdsWithin ℓStar (Set.Iio ℓStar)) atTop) ∧
-    (∀ r1 r2 α β : ℝ, 0 < r1 → 0 < r2 → 0 < α → 0 < β →
-      (lvCompJac r1 r2 α β 0 0).trace = r1 + r2 ∧
-      (lvCompJac r1 r2 α β 0 0).det = r1 * r2 ∧
-      (lvCompJac r1 r2 α β 1 0).det = r1 * r2 * (β - 1) ∧
-      (lvCompJac r1 r2 α β 0 1).det = r1 * r2 * (α - 1) ∧
-      (α < 1 → β < 1 →
-        let xStar := (1 - α) / (1 - α * β)
-        let yStar := (1 - β) / (1 - α * β)
-        0 < xStar ∧ 0 < yStar ∧
-        (lvCompJac r1 r2 α β xStar yStar).trace < 0 ∧
-        0 < (lvCompJac r1 r2 α β xStar yStar).det ∧
-        ∀ (x y : ℝ → ℝ) (t : ℝ), 0 < x t → 0 < y t →
-          HasDerivAt x (r1 * x t * (1 - x t - α * y t)) t →
-          HasDerivAt y (r2 * y t * (1 - y t - β * x t)) t →
-          let V := fun s =>
-            (β / r1) * (x s - xStar - xStar * Real.log (x s / xStar)) +
-            (α / r2) * (y s - yStar - yStar * Real.log (y s / yStar))
-          0 ≤ V t ∧ (V t = 0 ↔ x t = xStar ∧ y t = yStar) ∧
-          HasDerivAt V
-            (-(β * (x t - xStar) ^ 2 + 2 * α * β * (x t - xStar) * (y t - yStar) +
-              α * (y t - yStar) ^ 2)) t ∧
-          (β * (x t - xStar) ^ 2 + 2 * α * β * (x t - xStar) * (y t - yStar) +
-            α * (y t - yStar) ^ 2) ≥
-            (1 - Real.sqrt (α * β)) * (β * (x t - xStar) ^ 2 + α * (y t - yStar) ^ 2)) ∧
-      (1 < α → 1 < β →
-        let xStar := (1 - α) / (1 - α * β)
-        let yStar := (1 - β) / (1 - α * β)
-        0 < xStar ∧ 0 < yStar ∧
-        (lvCompJac r1 r2 α β xStar yStar).det < 0 ∧
-        (lvCompJac r1 r2 α β 1 0).trace < 0 ∧ 0 < (lvCompJac r1 r2 α β 1 0).det ∧
-        (lvCompJac r1 r2 α β 0 1).trace < 0 ∧ 0 < (lvCompJac r1 r2 α β 0 1).det) ∧
-      (α < 1 → 1 < β →
-        (lvCompJac r1 r2 α β 1 0).trace < 0 ∧ 0 < (lvCompJac r1 r2 α β 1 0).det ∧
-        (lvCompJac r1 r2 α β 0 1).det < 0 ∧
-        ∃ γ κ : ℝ, 0 < γ ∧ 0 < κ ∧
-          ∀ (x y : ℝ → ℝ) (t : ℝ), 0 < x t → 0 < y t →
-            HasDerivAt x (r1 * x t * (1 - x t - α * y t)) t →
-            HasDerivAt y (r2 * y t * (1 - y t - β * x t)) t →
-            HasDerivAt (fun s => Real.log (y s) - γ * Real.log (x s))
-              ((r2 * (1 - y t - β * x t)) - γ * (r1 * (1 - x t - α * y t))) t ∧
-            (r2 * (1 - y t - β * x t)) - γ * (r1 * (1 - x t - α * y t)) ≤ -κ))
-
-theorem ness_rg_coalescent_bkt_d54_witness :
-    (let J := ((2 : ℝ) - 1) / 3
-     let D := ((2 : ℝ) + 1) / (2 * 9)
-     let σdot := ((2 : ℝ) - 1) * Real.log (2 / 1)
-     σdot * (2 * D) / J ^ 2 = 3 * Real.log 2 ∧ 2 < 3 * Real.log 2) ∧
-    (∀ K : ℝ, ((isingT K 0) ^ 2).trace = 4 * Real.cosh (2 * K)) ∧
-    (kwDual ((1 / 2 : ℝ) * Real.log (1 + Real.sqrt 2)) = (1 / 2 : ℝ) * Real.log (1 + Real.sqrt 2)) ∧
-    (let p : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-     let len : Fin 2 → ℝ := ![1, 3]
-     ∑ s : Fin 2, p s * len s = 2 ∧
-     ∑ s : Fin 2, (p s * len s / 2) * len s = 5 / 2) ∧
-    (kingmanTMRCA 4 = 3 / 2 ∧ kingmanVar 4 ≤ 4 / 3 ∧ kingmanTotalBranch 4 = 11 / 3) ∧
-    ((lvCompJac 1 1 (1 / 2) (1 / 2) (2 / 3) (2 / 3)).det = 1 / 3 ∧
-     (lvCompJac 1 1 2 2 (1 / 3) (1 / 3)).det = -1 / 3)
 
 ```

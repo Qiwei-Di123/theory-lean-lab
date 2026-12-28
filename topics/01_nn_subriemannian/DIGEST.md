@@ -7459,3 +7459,33 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 242 个 Lean 文件，开辟全新 `O-18` 前沿并集齐 Tier-18 四件套 `{M-18, A-18, D-18, O-18}`！已队列化 `M54` [`M-19`：Covering–Packing `MeasureTheory.volume` 球体积界与多尺度 Dudley Chaining（关闭 `M-10` 缺口！）、Ford–Fulkerson 最大流最小割与 Dilworth/Mirsky、Berlekamp–Welch RS 纠错译码与 Shamir `(t, n)` 门限秘密共享、1D 高斯 EPI / De Bruijn / Stam 与精确 Gumbel–Max Softmax 积分] 开启 Tier-19！**）。
 ---
 
+
+## 2026-12-28 · M54 验真卡片：【开辟全新 Level-2 前沿 `M-19` · **第 243 个 Lean 文件！开启 Tier-19！**】覆盖–填充与 `ℝ^d` 体积球界、多尺度 Dudley 链（补齐 `M-10` 有限链缺口）、Ford–Fulkerson 最大流最小割与 Dilworth/Mirsky、Berlekamp–Welch RS 译码与 Shamir `(t, n)` 门限秘密共享、Gumbel–Max Softmax 积分及 1D 高斯 EPI / De Bruijn / Stam
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4/4 公开主定理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**，仅 8 条无害 lint 提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52368888320` / `job 161979651040` / `commit 6bee398`，`7988/7988` jobs，`M54` 编译仅 **`17s`**，`TheoryLab` **`4.2s`**，`check_integrity.py` **243** 文件通过，`Checked 2359 declarations (visited 69960 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **4/4 逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M54CoveringDudleyFlowRSAndShamir.lean`
+
+### 一句话白话
+**开启 Tier-19 并开辟全新 `M-19` 宏观信息–组合–编码–熵力前沿，一次性锁死四大跨领域经典基石：① 任意伪度量空间的覆盖–填充对偶 `M(2ε) ≤ N(ε) ≤ N_int(ε) ≤ M(ε)`、真实 `MeasureTheory.volume` 欧氏单位球体积夹逼 `(1/ε)^d ≤ N(ε, B₂^d) ≤ (1+2/ε)^d`、有限次高斯极大值界 `σ√(2 log |S|)` 与完整多尺度 Dudley 链（正式关闭 `M-10` 的有限链缺口！），并接上 GEV 极值稳定性与真实连续积分版 Gumbel–Max Softmax；② 任意有限整数容量网络的 Ford–Fulkerson 增广路最大流最小割与整数性（含非负整数流转换并压倒一切实流！）及任意有限偏序集的 Mirsky / Dilworth（Galvin 1994 归纳）对偶；③ 承接 `M51` RS-MDS，证明任意域 `K` 上 Berlekamp–Welch (1986) 纠错关键方程存在唯一解（`Q' = E' P`、`Q'/E' = P`）与任意有限域上 Shamir `(t, n)` 门限秘密共享（Lagrange 精确恢复 + 任意 `< t` 份的完美均匀零泄漏纤维 `|K|^(t-1-|T|)`）；④ 1D 高斯熵力不等式（EPI）、De Bruijn 导数、**真实 1D 热传导方程 `∂_v g = ½ ∂_x² g`**、Fisher 积分 `∫(-y/v)² g = 1/v` 与 Stam 等式/变分 Cauchy–Schwarz 下界！**
+
+### 成立前提（与诚实审阅注记）
+- **相比原队列多处强化**：① 覆盖–填充中额外插入内部覆盖数 `intCovNum`；② Ford–Fulkerson 同时给出斜对称整数流与等价非负整数流 `fPos : ℕ`；③ Shamir 除 `(t-1)`-份双射外，证明了全部 `|T| ≤ t - 1` 子集的精确均匀纤维数 `|K|^(t-1-|T|)`；④ 高斯 De Bruijn 不仅证了 `∂_t h(v+t) = ½ I(v+t)`，还用真实微积分与积分证明了 `∂_v g = ½ ∂_x² g`、`∫ g = 1` 及 `∫(-y/v)² g = 1/v`。
+- **整体评定 `MINOR_DIFF` 的 3 条透明注记**：
+  - ① 关闭的是 `M-10` 的**有限**多尺度 Dudley 链缺口（连续时间无限指标 `ℝ^d` Dudley 熵积分仍保留在 `M-10` 缺口中）；
+  - ② 非高斯 Stam 给出了精确变分 Cauchy–Schwarz 下界 `I₁ I₂ / (I₁ + I₂) ≤ a² I₁ + b² I₂`（未从卷积得分投影 `s_{X+Y} = 𝔼[s_X | X+Y]` 推导 `I(X+Y) ≤ a² I₁ + b² I₂`）；
+  - ③ `4` 节点网络见证直接校验了可行流与割 `flowVal = 3 = cutCap`（全局最优性由弱对偶定理立刻保证）。
+- **排错亮点**：修复了 `ZMod 5 / ZMod 7` 局部 `Fact (Nat.Prime)` 实例重复引发的 `isDefEq` 钻石超时、用 `Measure.measurePreserving_neg` 从 `Ioi 0` 优雅推出 Gumbel 负半轴 `Iic 0` 可积性，并用 `antichain_hits_chain` + `finset_exists_maximal` 把 Galvin 1994 Dilworth 证明压成干净清晰的模块化归纳。
+
+### 极简具体例子（`gaussian_epi_debruijn_stam_and_m54_witness`）
+- **`ℝ²` 单位球 `B₂²` (`ε = 1/2`)**：真实 `volume` 定理直接锁死 **`4 ≤ N(1/2, B₂²) ≤ N_int(1/2, B₂²) ≤ 25`**！
+- **`4` 节点有向网络 (`0→1:2, 0→2:1, 1→2:1, 1→3:1, 2→3:2`)**：整数流值 **`3`** 精确等于割 `{0, 1}` 容量 **`1 + 1 + 1 = 3`**！
+- **`[5, 2, 4]_7` Reed–Solomon 纠错**：真实多项式 `P(x) = 3 + 2x`，在 `α = (0,1,2,3,4)` 处把第 `2` 位从 `0` 改成 `6` 得 `r = (3,5,6,2,4)`，任意满足 `E' ≠ 0, deg E' ≤ 1, deg Q' < 3` 的关键方程解都必有 **`Q' / E' = 3 + 2x`**！
+- **`(2, 3)` Shamir 秘密共享 (`ZMod 5`)**：秘密 `4`、掩码 `2`、份额 `(1, 3, 0)`，从 `{0, 2}` 做 Lagrange 插值精确还原 **`4`**；任意只看 `{1}` 1 份的人对任意秘密 `s` 都刚好有 **`1`** 个匹配掩码（完美零泄漏）！
+- **Gumbel–Max Softmax (`z = (0, log 3)`)**：真实连续积分算出两类胜出概率精确等于 **`(1/4, 3/4)`**！
+- **1D 高斯 EPI & Stam (`v₁ = 3, v₂ = 1`)**：`e^{2h(X+Y)} = 8πe = 6πe + 2πe`，且 `1/I(X+Y) = 4 = 3 + 1`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M54CoveringDudleyFlowRSAndShamir.lean` **4/4 公开定理**，0 `sorry`、0 错误、0 自定义公理）：`covering_packing_dudley_and_gumbel_max`、`max_flow_min_cut_and_dilworth_mirsky`、`berlekamp_welch_and_shamir_secret_sharing`、`gaussian_epi_debruijn_stam_and_m54_witness`。
+- **Kernel 公理核查**：CI 全库 **`2359`** 条声明（`69960` 常量），`M54` 新增 **`4/4`**（`2355 + 4 = 2359`），逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 243 个 Lean 文件，开辟全新 `M-19` 前沿开启 Tier-19！已队列化 `A55` [`A-19`：胞腔层 Laplacian 与扭曲环抗过平滑、`Cayley`/`Householder QR`/`GroupSort` 1-Lip 正交层、`HOSVD` `√d` / `W`-张量边界秩 2<3 / Strassen 7、以及有限 Parseval 框架与 Naimark 扩张]！**）。
+---
