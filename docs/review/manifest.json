@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "1d3c081",
-  "commit_date": "2026-12-28 11:50:01 +0000",
-  "generated_at": "2026-12-28 12:04 UTC",
+  "commit_sha": "f0901f0",
+  "commit_date": "2026-12-28 13:33:20 +0000",
+  "generated_at": "2026-12-28 13:37 UTC",
   "integrity_passed": true,
-  "total_lean_files": 234,
-  "total_lines": 181549,
-  "total_theorems": 1449,
-  "total_lemmas": 758,
+  "total_lean_files": 235,
+  "total_lines": 183922,
+  "total_theorems": 1463,
+  "total_lemmas": 769,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 50,
     "O": 51,
     "D": 50,
-    "M": 50
+    "M": 51
   },
   "recent_modules": [
+    {
+      "id": "M52",
+      "title": "M52 (`M-17` | NEW Level-2 Frontier: Extremal Combinatorics, Probabilistic Method & Polynomial Method)",
+      "theorems": 14,
+      "file": "TheoryLab/NNSubRiemannian/M52ExtremalProbabilisticAndPolynomial.lean"
+    },
     {
       "id": "O52",
       "title": "O52 (`O-16` | NEW Level-2 Frontier: Mechanism Design, Gale–Shapley Stable Matching, DRO Dualities & Rado–Edmonds Matroid `iff`)",
@@ -71,26 +77,20 @@
       "title": "O50 (`O-14` | NEW Level-2 Frontier: Conic/LP Duality, Zero-Sum Minimax, Submodular `(1 - 1/e)` & Adversarial `ℓ_p`–`ℓ_q` Duality)",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/O50FarkasMinimaxSubmodularAndAdversarial.lean"
-    },
-    {
-      "id": "D49",
-      "title": "D49 — Ergodic Theory (Kac, Koopman, Weyl), Robbins–Monro `O(1/t)` & TD(0) On- vs. Off-Policy Dichotomy (`D-14`)",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/D49ErgodicWeylRobbinsMonroAndTD0.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 124.5,
-      "est_tokens": 35736
+      "size_kb": 126.6,
+      "est_tokens": 36368
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 45.2,
-      "est_tokens": 12299
+      "size_kb": 43.5,
+      "est_tokens": 11974
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -113,8 +113,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 300.8,
-      "est_tokens": 81466
+      "size_kb": 308.1,
+      "est_tokens": 83484
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1348.5,
-      "est_tokens": 366291
+      "size_kb": 1355.8,
+      "est_tokens": 368309
     }
   }
 }

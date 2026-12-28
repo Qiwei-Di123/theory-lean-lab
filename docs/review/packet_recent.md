@@ -20,14 +20,144 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1d3c081`, committed `2026-12-28 11:50:01 +0000`)
-- **Generated**: `2026-12-28 12:04 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 234 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `234` Lean files (`181,549` lines), **`1449`** public `theorem` declarations, **`758`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=51 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f0901f0`, committed `2026-12-28 13:33:20 +0000`)
+- **Generated**: `2026-12-28 13:37 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 235 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `235` Lean files (`183,922` lines), **`1463`** public `theorem` declarations, **`769`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=51 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M52` — M52 (`M-17` | NEW Level-2 Frontier: Extremal Combinatorics, Probabilistic Method & Polynomial Method)
+*File*: `TheoryLab/NNSubRiemannian/M52ExtremalProbabilisticAndPolynomial.lean` (2373 lines | 14 theorems, 11 lemmas, 20 defs)
+
+**Definitions**: `IsClique`, `IsCliqueFree`, `IsIndepSet`, `IsIndepFree`, `numEdges`, `numEdgesOn`, `turanGraph`, `turanEdges`, `turanPart`, `IsAntichain`, `prefixSet`, `IsUniform`, `IsIntersecting`, `rotPerm`, `cyclicArc`, `cycle5`, `EdgeSlot`, `graphOfColoring`, ... (+2 more)
+
+```lean
+theorem turan_theorem : ∀ (r : ℕ), 1 ≤ r → ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+    IsCliqueFree G (r + 1) → numEdges G ≤ turanEdges n r
+
+theorem mantel_theorem {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (htf : IsCliqueFree G 3) :
+    numEdges G ≤ n ^ 2 / 4
+
+theorem lym_inequality {n : ℕ} (ℱ : Finset (Finset (Fin n))) (hanti : IsAntichain ℱ) :
+    ∑ A ∈ ℱ, (1 : ℝ) / (Nat.choose n A.card : ℝ) ≤ 1
+
+theorem sperner_theorem {n : ℕ} (ℱ : Finset (Finset (Fin n))) (hanti : IsAntichain ℱ) :
+    ℱ.card ≤ Nat.choose n (n / 2)
+
+theorem turan_mantel_and_sperner_lym (n r : ℕ) (hr : 1 ≤ r) :
+    (IsCliqueFree (turanGraph n r) (r + 1) ∧
+      ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+        IsCliqueFree G (r + 1) →
+          numEdges G ≤ turanEdges n r ∧
+          (numEdges G : ℝ) ≤ (1 - 1 / (r : ℝ)) * (n : ℝ) ^ 2 / 2) ∧
+    (IsCliqueFree (turanGraph n 2) 3 ∧ turanEdges n 2 = n ^ 2 / 4 ∧
+      ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+        IsCliqueFree G 3 → numEdges G ≤ n ^ 2 / 4) ∧
+    (∀ (ℱ : Finset (Finset (Fin n))), IsAntichain ℱ →
+      (∑ A ∈ ℱ, (1 : ℝ) / (Nat.choose n A.card : ℝ) ≤ 1) ∧
+      ℱ.card ≤ Nat.choose n (n / 2)) ∧
+    let mid : Finset (Finset (Fin n)) := Finset.univ.powersetCard (n / 2)
+    IsAntichain mid ∧ mid.card = Nat.choose n (n / 2)
+
+theorem erdos_ko_rado {n k : ℕ} (hk : 1 ≤ k) (hnk : 2 * k ≤ n)
+    (ℱ : Finset (Finset (Fin n))) (huni : IsUniform k ℱ) (hint : IsIntersecting ℱ) :
+    ℱ.card ≤ Nat.choose (n - 1) (k - 1)
+
+theorem erdos_ramsey_prob_bound {n k : ℕ} (hcond : n.choose k * 2 < 2 ^ k.choose 2) :
+    ∃ G : SimpleGraph (Fin n), IsCliqueFree G k ∧ IsIndepFree G k
+
+theorem erdos_ramsey_exp_lower {k n : ℕ} (hk : 3 ≤ k)
+    (hn : (n : ℝ) ≤ (2 : ℝ) ^ (((k : ℝ) - 1) / 2)) :
+    ∃ G : SimpleGraph (Fin n), IsCliqueFree G k ∧ IsIndepFree G k
+
+theorem erdos_ko_rado_and_ramsey_bounds :
+    (∀ {n k : ℕ}, 1 ≤ k → 2 * k ≤ n →
+      (∀ (ℱ : Finset (Finset (Fin n))), IsUniform k ℱ → IsIntersecting ℱ →
+        ℱ.card ≤ Nat.choose (n - 1) (k - 1)) ∧
+      ∃ 𝒮 : Finset (Finset (Fin n)),
+        IsUniform k 𝒮 ∧ IsIntersecting 𝒮 ∧ 𝒮.card = Nat.choose (n - 1) (k - 1)) ∧
+    (∀ n : ℕ,
+      (∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+        (∃ s, IsClique G 3 s) ∨ (∃ s, IsIndepSet G 3 s)) ↔ 6 ≤ n) ∧
+    (∀ {k n : ℕ}, 3 ≤ k → (n : ℝ) ≤ (2 : ℝ) ^ ((k : ℝ) / 2 - 1) →
+      ∃ G : SimpleGraph (Fin n), IsCliqueFree G k ∧ IsIndepFree G k)
+
+theorem asymmetric_lll {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {m : ℕ}
+    (p : Ω → ℝ) (hp_nn : ∀ ω, 0 ≤ p ω) (hp_sum : ∑ ω : Ω, p ω = 1)
+    (A : Fin m → Finset Ω) (Γ : Fin m → Finset (Fin m)) (x : Fin m → ℝ)
+    (hx_nn : ∀ i, 0 ≤ x i) (hx_lt : ∀ i, x i < 1)
+    (hindep : ∀ i : Fin m, ∀ S : Finset (Fin m),
+      Disjoint S (insert i (Γ i)) → 0 < finProb p (avoidSet A S) →
+        finProb p (A i ∩ avoidSet A S) ≤ finProb p (A i) * finProb p (avoidSet A S))
+    (hbound : ∀ i : Fin m, finProb p (A i) ≤ x i * ∏ j ∈ Γ i, (1 - x j)) :
+    (∏ i : Fin m, (1 - x i)) ≤ finProb p (avoidSet A Finset.univ) ∧
+    0 < finProb p (avoidSet A Finset.univ)
+
+theorem symmetric_lll {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {m d : ℕ}
+    (p : Ω → ℝ) (hp_nn : ∀ ω, 0 ≤ p ω) (hp_sum : ∑ ω : Ω, p ω = 1)
+    (A : Fin m → Finset Ω) (Γ : Fin m → Finset (Fin m)) (pmax : ℝ)
+    (hdeg : ∀ i, (Γ i).card ≤ d) (hpmax : ∀ i, finProb p (A i) ≤ pmax)
+    (hcond : Real.exp 1 * pmax * ((d : ℝ) + 1) ≤ 1)
+    (hindep : ∀ i : Fin m, ∀ S : Finset (Fin m),
+      Disjoint S (insert i (Γ i)) → 0 < finProb p (avoidSet A S) →
+        finProb p (A i ∩ avoidSet A S) ≤ finProb p (A i) * finProb p (avoidSet A S)) :
+    0 < finProb p (avoidSet A Finset.univ)
+
+theorem schwartz_zippel {K : Type*} [CommRing K] [IsDomain K] [DecidableEq K] :
+    ∀ (n : ℕ) (p : MvPolynomial (Fin n) K) (S : Finset K) (d : ℕ),
+      p ≠ 0 → p.totalDegree ≤ d →
+      ((Fintype.piFinset fun _ : Fin n => S).filter (fun x => MvPolynomial.eval x p = 0)).card ≤
+        d * S.card ^ (n - 1)
+
+theorem lovasz_local_lemma_and_schwartz_zippel :
+    (∀ {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {m : ℕ} (p : Ω → ℝ),
+      (∀ ω, 0 ≤ p ω) → ∑ ω : Ω, p ω = 1 →
+      ∀ (A : Fin m → Finset Ω) (Γ : Fin m → Finset (Fin m)) (x : Fin m → ℝ),
+        (∀ i, 0 ≤ x i) → (∀ i, x i < 1) →
+        (∀ i S, Disjoint S (insert i (Γ i)) → 0 < finProb p (avoidSet A S) →
+          finProb p (A i ∩ avoidSet A S) ≤ finProb p (A i) * finProb p (avoidSet A S)) →
+        (∀ i, finProb p (A i) ≤ x i * ∏ j ∈ Γ i, (1 - x j)) →
+        (∏ i : Fin m, (1 - x i)) ≤ finProb p (avoidSet A Finset.univ) ∧
+          0 < finProb p (avoidSet A Finset.univ)) ∧
+    (∀ {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {m d : ℕ} (p : Ω → ℝ),
+      (∀ ω, 0 ≤ p ω) → ∑ ω : Ω, p ω = 1 →
+      ∀ (A : Fin m → Finset Ω) (Γ : Fin m → Finset (Fin m)) (pmax : ℝ),
+        (∀ i, (Γ i).card ≤ d) → (∀ i, finProb p (A i) ≤ pmax) →
+        Real.exp 1 * pmax * ((d : ℝ) + 1) ≤ 1 →
+        (∀ i S, Disjoint S (insert i (Γ i)) → 0 < finProb p (avoidSet A S) →
+          finProb p (A i ∩ avoidSet A S) ≤ finProb p (A i) * finProb p (avoidSet A S)) →
+        0 < finProb p (avoidSet A Finset.univ)) ∧
+    (∀ {K : Type*} [CommRing K] [IsDomain K] [DecidableEq K] (n : ℕ)
+      (p : MvPolynomial (Fin n) K) (S : Finset K) (d : ℕ),
+      p ≠ 0 → p.totalDegree ≤ d →
+      (((Fintype.piFinset fun _ : Fin n => S).filter (fun x => MvPolynomial.eval x p = 0)).card ≤
+          d * S.card ^ (n - 1)) ∧
+      (1 ≤ n → 0 < S.card →
+        (((Fintype.piFinset fun _ : Fin n => S).filter (fun x => MvPolynomial.eval x p = 0)).card : ℝ) /
+          (S.card : ℝ) ^ n ≤ (d : ℝ) / (S.card : ℝ)) ∧
+      (d < S.card → ∃ x ∈ (Fintype.piFinset fun _ : Fin n => S), MvPolynomial.eval x p ≠ 0))
+
+theorem extremal_prob_poly_m52_witness :
+    (turanEdges 6 2 = 9 ∧ IsCliqueFree (turanGraph 6 2) 3) ∧
+    (turanEdges 6 3 = 12 ∧ IsCliqueFree (turanGraph 6 3) 4) ∧
+    (let mid4 : Finset (Finset (Fin 4)) := Finset.univ.powersetCard 2
+     IsAntichain mid4 ∧ mid4.card = 6) ∧
+    (let star5 : Finset (Finset (Fin 5)) :=
+       ((Finset.univ : Finset (Fin 5)).erase 0).powersetCard 1 |>.image (insert 0)
+     IsUniform 2 star5 ∧ IsIntersecting star5 ∧ star5.card = 4) ∧
+    (IsCliqueFree cycle5 3 ∧ IsIndepFree cycle5 3) ∧
+    (Nat.choose 6 4 * 2 = 30 ∧ 30 < 2 ^ Nat.choose 4 2 ∧
+      ∃ G : SimpleGraph (Fin 6), IsCliqueFree G 4 ∧ IsIndepFree G 4) ∧
+    (let p : MvPolynomial (Fin 2) (ZMod 5) := MvPolynomial.X 0 * MvPolynomial.X 1 - 1
+     p ≠ 0 ∧ p.totalDegree ≤ 2 ∧
+       ((Fintype.piFinset fun _ : Fin 2 => (Finset.univ : Finset (ZMod 5))).filter
+         (fun x => MvPolynomial.eval x p = 0)).card = 4 ∧ 4 ≤ 2 * 5)
+
+```
 
 ### `O52` — O52 (`O-16` | NEW Level-2 Frontier: Mechanism Design, Gale–Shapley Stable Matching, DRO Dualities & Rado–Edmonds Matroid `iff`)
 *File*: `TheoryLab/NNSubRiemannian/O52MechanismStableMatchingDROAndMatroid.lean` (1487 lines | 4 theorems, 1 lemmas, 21 defs)
@@ -580,164 +710,5 @@ theorem lqr_kalman_hinfty_o51_witness :
        Matrix.fromBlocks (-1) 0 (-1) 0 ∧
      -((Real.sqrt 2) ^ 2) * (1 - ((Real.sqrt 2) ^ 2)⁻¹) + 1 = 0 ∧
      ∀ p : ℝ, -p ^ 2 * (1 - ((1 : ℝ) ^ 2)⁻¹) + 1 ≠ 0)
-
-```
-
-### `D50` — D50 (`D-15` | NEW Level-2 Frontier: Lorenz Dissipative Chaos, Hopf Bifurcations, Lotka–Volterra & SIR/SIS `R₀ = 1`)
-*File*: `TheoryLab/NNSubRiemannian/D50LorenzHopfLotkaVolterraAndSIR.lean` (1001 lines | 4 theorems, 2 lemmas, 7 defs)
-
-**Definitions**: `lorenzField`, `lorenzJac`, `lorenzCharPoly`, `lorenzLyapW`, `lorenzLyapOrigin`, `lvH`, `sirInv`
-
-```lean
-theorem lorenz_dissipation_absorbing_and_hopf
-    (σ ρ β : ℝ) (hσ : 0 < σ) (hβ : 0 < β) :
-    (∀ x y z : ℝ,
-      deriv (fun u => (lorenzField σ ρ β (u, y, z)).1) x +
-      deriv (fun u => (lorenzField σ ρ β (x, u, z)).2.1) y +
-      deriv (fun u => (lorenzField σ ρ β (x, y, u)).2.2) z = -(σ + 1 + β) ∧
-      Matrix.trace (lorenzJac σ ρ β x y z) = -(σ + 1 + β)) ∧
-    -(σ + 1 + β) < 0 ∧
-    (∀ V₀ : ℝ, 0 < V₀ →
-      Tendsto (fun t : ℝ => V₀ * Real.exp (-(σ + 1 + β) * t)) atTop (nhds 0)) ∧
-    (let c := min σ (min 1 (β / 2))
-     let M := β * (ρ + σ) ^ 2
-     0 < c ∧
-     ∀ (x y z : ℝ → ℝ),
-       (∀ τ : ℝ, 0 ≤ τ → HasDerivAt x (σ * (y τ - x τ)) τ) →
-       (∀ τ : ℝ, 0 ≤ τ → HasDerivAt y (x τ * (ρ - z τ) - y τ) τ) →
-       (∀ τ : ℝ, 0 ≤ τ → HasDerivAt z (x τ * y τ - β * z τ) τ) →
-       (∀ τ : ℝ, 0 ≤ τ →
-         HasDerivAt (fun r => lorenzLyapW σ ρ (x r, y r, z r))
-           (-2 * (σ * (x τ) ^ 2 + (y τ) ^ 2 + β * (z τ - (ρ + σ) / 2) ^ 2 -
-             β * (ρ + σ) ^ 2 / 4)) τ) ∧
-       (∀ t : ℝ, 0 ≤ t →
-         lorenzLyapW σ ρ (x t, y t, z t) ≤
-           Real.exp (-2 * c * t) * lorenzLyapW σ ρ (x 0, y 0, z 0) +
-             (M / (2 * c)) * (1 - Real.exp (-2 * c * t))) ∧
-       (lorenzLyapW σ ρ (x 0, y 0, z 0) ≤ M / (2 * c) →
-         ∀ t : ℝ, 0 ≤ t → lorenzLyapW σ ρ (x t, y t, z t) ≤ M / (2 * c)) ∧
-       (∀ ε : ℝ, 0 < ε → ∃ T : ℝ, 0 ≤ T ∧
-         ∀ t : ℝ, T ≤ t → lorenzLyapW σ ρ (x t, y t, z t) ≤ M / (2 * c) + ε)) ∧
-    (0 ≤ ρ → ρ < 1 →
-      let c₀ := min (σ * (1 - ρ) / 2) (min ((1 - ρ) / 2) β)
-      0 < c₀ ∧
-      ∀ (x y z : ℝ → ℝ),
-        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt x (σ * (y τ - x τ)) τ) →
-        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt y (x τ * (ρ - z τ) - y τ) τ) →
-        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt z (x τ * y τ - β * z τ) τ) →
-        (∀ t : ℝ, 0 ≤ t →
-          lorenzLyapOrigin σ (x t, y t, z t) ≤
-            Real.exp (-2 * c₀ * t) * lorenzLyapOrigin σ (x 0, y 0, z 0)) ∧
-        Tendsto (fun t : ℝ => lorenzLyapOrigin σ (x t, y t, z t)) atTop (nhds 0)) ∧
-    (ρ ≤ 1 → ∀ w : ℝ × ℝ × ℝ, lorenzField σ ρ β w = (0, 0, 0) ↔ w = (0, 0, 0)) ∧
-    (1 < ρ →
-      let r := Real.sqrt (β * (ρ - 1))
-      lorenzField σ ρ β (r, r, ρ - 1) = (0, 0, 0) ∧
-      lorenzField σ ρ β (-r, -r, ρ - 1) = (0, 0, 0) ∧
-      r ≠ 0 ∧
-      (∀ lam : ℝ, (lam • (1 : Matrix (Fin 3) (Fin 3) ℝ) - lorenzJac σ ρ β r r (ρ - 1)).det =
-        lorenzCharPoly σ ρ β lam) ∧
-      (∀ lam : ℝ, (lam • (1 : Matrix (Fin 3) (Fin 3) ℝ) - lorenzJac σ ρ β (-r) (-r) (ρ - 1)).det =
-        lorenzCharPoly σ ρ β lam)) ∧
-    (∀ ρ' : ℝ, 1 < ρ' →
-      ((∃ ω : ℝ, 0 < ω ∧
-        -ω ^ 3 + β * (σ + ρ') * ω = 0 ∧
-        -(σ + β + 1) * ω ^ 2 + 2 * σ * β * (ρ' - 1) = 0) ↔
-       β + 1 < σ ∧ ρ' = σ * (σ + β + 3) / (σ - β - 1))) ∧
-    (β + 1 < σ → 1 < σ * (σ + β + 3) / (σ - β - 1))
-
-theorem hopf_supercritical_and_subcritical_normal_forms :
-    (∀ (μ ω : ℝ) (x y : ℝ → ℝ),
-      (∀ τ : ℝ, 0 ≤ τ → HasDerivAt x (μ * x τ - ω * y τ - x τ * ((x τ) ^ 2 + (y τ) ^ 2)) τ) →
-      (∀ τ : ℝ, 0 ≤ τ → HasDerivAt y (ω * x τ + μ * y τ - y τ * ((x τ) ^ 2 + (y τ) ^ 2)) τ) →
-      let u : ℝ → ℝ := fun r => (x r) ^ 2 + (y r) ^ 2
-      (∀ τ : ℝ, 0 ≤ τ → HasDerivAt u (2 * u τ * (μ - u τ)) τ) ∧
-      (μ < 0 → ∀ t : ℝ, 0 ≤ t → u t ≤ Real.exp (2 * μ * t) * u 0) ∧
-      (μ = 0 → 0 < u 0 → (∀ τ : ℝ, 0 ≤ τ → 0 < u τ) →
-        ∀ t : ℝ, 0 ≤ t → u t = u 0 / (1 + 2 * u 0 * t)) ∧
-      (0 < μ → 0 < u 0 → (∀ τ : ℝ, 0 ≤ τ → 0 < u τ) →
-        (∀ t : ℝ, 0 ≤ t → u t = μ / (1 + (μ / u 0 - 1) * Real.exp (-2 * μ * t))) ∧
-        Tendsto u atTop (nhds μ))) ∧
-    (∀ (μ ω θ₀ : ℝ) (r : ℝ → ℝ) (t : ℝ),
-      HasDerivAt r (r t * (μ - (r t) ^ 2)) t →
-      let x := fun s => r s * Real.cos (ω * s + θ₀)
-      let y := fun s => r s * Real.sin (ω * s + θ₀)
-      HasDerivAt x (μ * x t - ω * y t - x t * ((x t) ^ 2 + (y t) ^ 2)) t ∧
-      HasDerivAt y (ω * x t + μ * y t - y t * ((x t) ^ 2 + (y t) ^ 2)) t) ∧
-    (∀ u : ℝ, 0 < u → 2 * u * (-(1 / 4 : ℝ) + u - u ^ 2) ≤ 0 ∧
-      (2 * u * (-(1 / 4 : ℝ) + u - u ^ 2) = 0 ↔ u = 1 / 2)) ∧
-    (∀ μ : ℝ, -(1 / 4 : ℝ) < μ → μ < 0 →
-      let uMinus := (1 - Real.sqrt (1 + 4 * μ)) / 2
-      let uPlus := (1 + Real.sqrt (1 + 4 * μ)) / 2
-      0 < uMinus ∧ uMinus < uPlus ∧
-      (∀ u : ℝ, 0 < u → u < uMinus → 2 * u * (μ + u - u ^ 2) < 0) ∧
-      (∀ u : ℝ, uMinus < u → u < uPlus → 0 < 2 * u * (μ + u - u ^ 2)) ∧
-      (∀ u : ℝ, uPlus < u → 2 * u * (μ + u - u ^ 2) < 0)) ∧
-    (∀ μ : ℝ, 0 ≤ μ →
-      let uPlus := (1 + Real.sqrt (1 + 4 * μ)) / 2
-      0 < uPlus ∧
-      (∀ u : ℝ, 0 < u → u < uPlus → 0 < 2 * u * (μ + u - u ^ 2)) ∧
-      (∀ u : ℝ, uPlus < u → 2 * u * (μ + u - u ^ 2) < 0))
-
-theorem lotka_volterra_and_sir_sis_thresholds :
-    (∀ (α β γ δ : ℝ), 0 < α → 0 < β → 0 < γ → 0 < δ →
-      (∀ x y : ℝ, 0 < x → 0 < y →
-        lvH α β γ δ (γ / δ) (α / β) ≤ lvH α β γ δ x y ∧
-        (lvH α β γ δ x y = lvH α β γ δ (γ / δ) (α / β) ↔ x = γ / δ ∧ y = α / β)) ∧
-      (∀ (x y : ℝ → ℝ) (T : ℝ), 0 < T →
-        (∀ τ ∈ Set.uIcc (0 : ℝ) T, 0 < x τ ∧ 0 < y τ) →
-        (∀ τ ∈ Set.uIcc (0 : ℝ) T, HasDerivAt x (x τ * (α - β * y τ)) τ) →
-        (∀ τ ∈ Set.uIcc (0 : ℝ) T, HasDerivAt y (y τ * (δ * x τ - γ)) τ) →
-        IntervalIntegrable x MeasureTheory.volume 0 T →
-        IntervalIntegrable y MeasureTheory.volume 0 T →
-        (∀ τ ∈ Set.uIcc (0 : ℝ) T, lvH α β γ δ (x τ) (y τ) = lvH α β γ δ (x 0) (y 0)) ∧
-        (x T = x 0 → y T = y 0 →
-          (1 / T) * (∫ t in (0 : ℝ)..T, x t) = γ / δ ∧
-          (1 / T) * (∫ t in (0 : ℝ)..T, y t) = α / β)) ∧
-      (∀ ε : ℝ, 0 < ε → ε < α → γ / δ < (γ + ε) / δ ∧ (α - ε) / β < α / β)) ∧
-    (∀ (β γ : ℝ), 0 < β → 0 < γ →
-      let R₀ := β / γ
-      ∀ (S I R : ℝ → ℝ),
-        (∀ τ : ℝ, 0 ≤ τ → 0 < S τ) →
-        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt S (-β * S τ * I τ) τ) →
-        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt I (β * S τ * I τ - γ * I τ) τ) →
-        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt R (γ * I τ) τ) →
-        (∀ t : ℝ, 0 ≤ t → S t + I t + R t = S 0 + I 0 + R 0) ∧
-        (∀ t : ℝ, 0 ≤ t → sirInv β γ (S t) (I t) = sirInv β γ (S 0) (I 0)) ∧
-        (0 < I 0 → (0 < β * S 0 * I 0 - γ * I 0 ↔ 1 < R₀ * S 0)) ∧
-        (1 < R₀ * S 0 → ∀ t : ℝ, 0 ≤ t →
-          I t ≤ S 0 + I 0 - (γ / β) * (1 + Real.log (R₀ * S 0)) ∧
-          (I t = S 0 + I 0 - (γ / β) * (1 + Real.log (R₀ * S 0)) ↔ S t = 1 / R₀)) ∧
-        (∀ t : ℝ, 0 ≤ t → S t = S 0 * Real.exp (-R₀ * (R t - R 0)))) ∧
-    (∀ (β γ : ℝ), 0 < β → 0 < γ →
-      let R₀ := β / γ
-      ∀ (I : ℝ → ℝ),
-        (∀ τ : ℝ, 0 ≤ τ → 0 < I τ) →
-        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt I (β * (1 - I τ) * I τ - γ * I τ) τ) →
-        (R₀ ≠ 1 →
-          ∀ t : ℝ, 0 ≤ t →
-            I t = (R₀ - 1) / (R₀ + ((R₀ - 1) / I 0 - R₀) * Real.exp (-(β - γ) * t))) ∧
-        (R₀ < 1 → Tendsto I atTop (nhds 0)) ∧
-        (R₀ = 1 → (∀ t : ℝ, 0 ≤ t → I t = I 0 / (1 + β * I 0 * t)) ∧
-          Tendsto I atTop (nhds 0)) ∧
-        (1 < R₀ → Tendsto I atTop (nhds (1 - 1 / R₀))))
-
-theorem chaos_hopf_sir_d50_witness :
-    (Matrix.trace (lorenzJac 10 28 (8 / 3) 0 0 0) = -(41 / 3 : ℝ) ∧
-     (10 : ℝ) * (10 + 8 / 3 + 3) / (10 - 8 / 3 - 1) = 470 / 19 ∧
-     (470 / 19 : ℝ) < 28) ∧
-    ((∀ t : ℝ, (1 : ℝ) / (1 + (1 / 4 - 1) * Real.exp (-2 * t)) =
-       1 / (1 - (3 / 4 : ℝ) * Real.exp (-2 * t))) ∧
-     Tendsto (fun t : ℝ => (1 : ℝ) / (1 - (3 / 4 : ℝ) * Real.exp (-2 * t))) atTop (nhds 1) ∧
-     (∀ t : ℝ, (1 : ℝ) / (1 + 2 * 1 * t) = 1 / (1 + 2 * t))) ∧
-    (2 * (1 / 2 : ℝ) * (-(1 / 4) + 1 / 2 - (1 / 2) ^ 2) = 0 ∧
-     (1 - Real.sqrt (1 + 4 * (-(3 / 16 : ℝ)))) / 2 = 1 / 4 ∧
-     (1 + Real.sqrt (1 + 4 * (-(3 / 16 : ℝ)))) / 2 = 3 / 4) ∧
-    ((1 : ℝ) / 1 < (1 + 1 / 2) / 1 ∧ (2 - 1 / 2 : ℝ) / 1 < 2 / 1) ∧
-    ((1 : ℝ) + 0 - (1 / 2) * (1 + Real.log (2 * 1)) = 1 - (1 + Real.log 2) / 2 ∧
-     0 < 1 - (1 + Real.log 2) / 2 ∧
-     (∀ t : ℝ, (2 - 1 : ℝ) / (2 + ((2 - 1) / (1 / 4) - 2) * Real.exp (-(2 - 1) * t)) =
-       1 / (2 + 2 * Real.exp (-t))) ∧
-     (∀ t : ℝ, (1 / 4 : ℝ) / (1 + 2 * (1 / 4) * t) = 1 / (4 + 2 * t)))
 
 ```

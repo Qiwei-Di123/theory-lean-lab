@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1d3c081`, committed `2026-12-28 11:50:01 +0000`)
-- **Generated**: `2026-12-28 12:04 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 234 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `234` Lean files (`181,549` lines), **`1449`** public `theorem` declarations, **`758`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=51 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f0901f0`, committed `2026-12-28 13:33:20 +0000`)
+- **Generated**: `2026-12-28 13:37 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 235 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `235` Lean files (`183,922` lines), **`1463`** public `theorem` declarations, **`769`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=51 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -186,6 +186,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`A-16`** | `A` | Boolean Walsh–Fourier Analysis, Bonami–Beckner Hypercontractivity & Arrow's Impossibility Theorem | 🟡 PROTOTYPE | `A51` (232nd Lean file, **2,178 verified declarations!**) — exact `Fin n → Bool` Walsh–Fourier basis, multiplication law, orthonormality, inversion, Plancherel, Parseval, variance, coordinate derivative `D_i`, exact Boolean influence `Inf_i(f) = ∑_{S ∋ i} f̂(S)²` & flip-probability equivalence, total influence, **Boolean Poincaré inequality** `Var(f) ≤ I[f]`, & exact degree-1 Boolean classification (`±1 ∨ ±x_i`); noise operator `T_ρ` pointwise kernel equivalence & stochasticity on `[-1, 1]`, semigroup laws (`noiseOp_comp`, `noiseOp_one`), exact `Stab_ρ(f)` & monotonicity, **Bonami–Beckner `(2, 4)` hypercontractivity** `𝔼[(T_{1/√3} f)⁴] ≤ (𝔼[f²])²` (all `n`, all `f`, pure 1-coordinate induction), degree-`d` `9^d` 4th-moment bound, & dual `L^{4/3} → L²` small-set expansion `Stab_{1/3}(1_A) ≤ √(μ³)`; exact `S₃^n` Condorcet cycle Fourier formula, neutral formula & quantitative Kalai bound `≥ f̂(∅)² + (2/9) W_{≥2}`, neutral `= 0 ↔ dictator ∨ anti-dictator`, & **full non-neutral Arrow's Impossibility Theorem** (`unanimity + IIA + no-3-cycle ⇒ ∃! dictator`); plus `Maj_3` (`Var=1, I=3/2, Stab_{1/3}=7/27, Pr[cycle]=1/18`), `Parity_3` (`2/9`), `AND_2` (`1/9 ≤ 1/8`), & 2-voter `(AND_2, AND_2, OR_2)` Condorcet cycle witnesses. Gap: general `(p, q)` Beckner hypercontractivity & KKL `Ω(log n / n)` max-influence theorem, Bourgain's sharp-threshold / Friedgut's junta theorem, and Mossel–O'Donnell–Oleszkiewicz Majority-Is-Stablest invariance principle. |
 | **`D-16`** | `D` | Branching Processes, Queueing Networks (`M/M/1`/`M/M/c`/Burke), Eigen Error Threshold & Braess Paradox | 🟡 PROTOTYPE | `D51` (233rd Lean file, **2,205 verified declarations!**) — exact finite-support Galton–Watson `pgf` (1st/2nd derivs, strict convexity when `∃ k ≥ 2, p k > 0`), sharp extinction threshold (`m < 1 ∨ (m = 1 ∧ p 1 < 1) ⇒ q_t → 1`, isolating degenerate exception `p 1 = 1 ⇒ q_t = 0`; `m > 1 ⇒ ∃! q* ∈ [0, 1)` least fixed point & `q_t → q*`), & Erdős–Rényi/Poisson `q* = exp(c(q* - 1))` threshold at `c = 1`; `M/M/1` detailed balance, `ρ < 1` normalizability iff (non-existence for `ρ ≥ 1`), exact `L, Var, W, L_q, W_q`, Little's Law, general finite-job `intervalIntegral` sample-path Little's Law, `M/M/c` Erlang-C normalization iff `ρ < 1`, non-existence for `ρ ≥ 1`, mean departure flux `= λ`, & exact finite-path CTMC time-reversibility (Kelly's formulation of Burke's theorem); Eigen replicator–mutator 3-regime Bernoulli ODE transition at `Q σ = 1` (`e^{(Qσ-1)t}`, exact `Θ(1/t)`, logistic `→ x*`), exact `L_max = log σ / (-log(1 - μ))` (`≤ log σ / μ`), & `2×2` quasispecies matrix crossing; parameterized Braess network (`c ≥ 0`) phase transition at `c_crit = 1/2` (`PoA = 2(2 - c)/3 ∈ (1, 4/3]` vs `1`) & exact social-optimum gap `½(x-y)² + ½z² + cz`; plus binary `m = 3/2, q* = 1/3`, cubic `m = 2, q* = (√3-1)/2`, Poisson `c = 2`, `M/M/1` (`ρ = 1/2`), `M/M/2`, Eigen (`σ = 4, μ = 1/2`), & Braess (`c = 0, 1/4, 1/2`) witnesses. Gap: infinite-support Galton–Watson & Kesten–Stigum `L log L`, continuous-time Poisson departure-process filtration for Burke, full multi-sequence Hamming-space Eigen quasispecies, & general Pigou/roughness Price-of-Anarchy bounds. |
 | **`O-16`** | `O` | Mechanism Design (VCG/Myerson/Bulow–Klemperer), Gale–Shapley Stable Matching, DRO (`χ²`/`TV`/`W₁`) & Rado–Edmonds Matroid Greedy `iff` | 🟡 PROTOTYPE | `O52` (234th Lean file, **2,210 verified declarations!** — completes Tier-16 quartet `{M-16, A-16, D-16, O-16}`!) — exact VCG DSIC, IR (**capturing missing hypothesis `0 ≤ t ωP`!**), & nonnegative Clarke-pivot payments over arbitrary `Ω` & `n` agents (+ Vickrey 2nd-price dominance), exact Myerson 1D Lemma (`IsDSIC1D ↔ MonotoneOn ∧ p(v) = p(0) + v x(v) - ∫_0^v x`) via elementary Riemann-sum squeeze, Revenue Equivalence up to `p(0)`, `Uniform[0, 1]` optimal reserve `r* = 1/2`, & strict `n`-bidder Bulow–Klemperer dominance (`myersonRevOpt n < vickreyRevNoRes n`, all `n ≥ 1`); complete deferred-acceptance Gale–Shapley on arbitrary `Fin n` bijective strict rankings (termination, bijection, zero blocking pairs, proposer-optimality, & receiver-pessimality); Namkoong–Duchi `χ²`-DRO upper bound `empMean + √(ρ empVar)`, Lagrange dual variance-regularized bound, exact interior attainment (`0 < empVar`, `∀ i, √(ρ/V)(μ - ℓ_i) ≤ 1`), exact `TV`-DRO range bound & mass-shift attainment, & finite-metric `W₁`-DRO Kantorovich–Rubinstein coupling bound; full **Rado–Edmonds `iff`** on arbitrary finite hereditary `(Fin n, I)` (`HasExchange I ↔ ∀ w ≥ 0, greedy max-weight`, invariant `greedyPrefix ∩ (A ∪ B) = A ∩ prefixFinset`); plus `n = 1, 2` Bulow–Klemperer (`1/4 < 1/3`, `5/12 < 1/2`), `n = 2` GS lattice, 3-point `χ²`-DRO equality (`4/3`), & 3-element non-matroid failure (`3/2 < 2`) witnesses. Gap: general regular-distribution Myerson optimality & Bulow–Klemperer, optimal-coupling existence for finite `W₁`-DRO & continuous `MeasureTheory` Kantorovich duality, and matroid intersection / Edmonds' polynomial-time algorithm. |
+| **`M-17`** | `M` | Extremal Combinatorics, Probabilistic Method & Polynomial Method (Turán/Mantel, LYM/Sperner, EKR, Ramsey, LLL & Schwartz–Zippel) | 🟡 PROTOTYPE | `M52` (235th Lean file, **2,235 verified declarations!** — opens Tier-17!) — full **Turán's Theorem** (`K_{r+1}`-free ⇒ `e(G) ≤ e(T(n, r))`, all `n, r ≥ 1`, via `K_r`-removal induction), exact quadratic variance identity `2 e(T(n,r)) + ∑ a_i² = n²`, classical real bound `(1 - 1/r) n²/2`, & **Mantel's Theorem** (`e(G) ≤ n²/4`, `T(n, 2)` tightness); exact **LYM inequality** (`∑ 1/C(n, |A|) ≤ 1` via maximal-chain permutation counting) & **Sperner's Theorem** (`|ℱ| ≤ C(n, ⌊n/2⌋)` + middle-layer tightness); exact **Erdős–Ko–Rado** (`k ≥ 1, n ≥ 2k`, `|ℱ| ≤ C(n-1, k-1)` via Katona cyclic-arc pairing + star attainment); exact **Ramsey `R(3, 3) = 6`** (`IsRamsey33 n ↔ 6 ≤ n` via pigeonhole + `C₅`) & **Erdős (1947) probabilistic bound** (`C(n, k)·2 < 2^{C(k,2)}` ⇒ `R(k, k) > ⌊2^{(k-1)/2}⌋` for all `k ≥ 3`); strictly stronger **Lopsided Asymmetric LLL** (`≤` condition, `∏(1 - x_i) > 0`), **Symmetric LLL** (`e p_max (d + 1) ≤ 1`, incl. `d = 0, m = 0`), & exact **Schwartz–Zippel Lemma** over ANY integral domain `K` and ANY `n : ℕ` (incl. `n = 0`, via self-contained `peelVar`/`unpeelVar` + `Polynomial.card_roots'`) + PIT probability/nonvanishing corollaries; plus `T(6,2)=9`, `T(6,3)=12`, Sperner `6`, EKR `4`, `C₅`, `R(4,4) ≥ 7` (`30 < 64`), & `X₀X₁-1` over `ZMod 5` (`4 ≤ 10`) witnesses. Gap: stability/supersaturation (Erdős–Stone–Simonovits), algorithmic Moser–Tardos LLL, Combinatorial Nullstellensatz, & off-diagonal Ramsey/Zarankiewicz bounds. |
 
 
 ---
@@ -384,7 +385,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D50`** (4 thms): D50 (`D-15` | NEW Level-2 Frontier: Lorenz Dissipative Chaos, Hopf Bifurcations, Lotka–Volterra & SIR/SIS `R₀ …
 - **`D51`** (4 thms): D51 (`D-16` | NEW Level-2 Frontier: Branching Processes & Percolation Threshold, Queueing Theory, Eigen Error …
 
-### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (50 modules)
+### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (51 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -435,10 +436,139 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`M48`** (4 thms): M48 (`M-14` | NEW Level-2 Frontier: Martingales, Ville/E-Values & Sharp Concentration)
 - **`M50`** (4 thms): M50 (`M-15` | NEW Level-2 Frontier: High-Dimensional Sparsity, Compressed Sensing (`NSP iff` / `RIP`), Lasso F…
 - **`M51`** (4 thms): M51 (`M-16` | NEW Level-2 Frontier: Coding Bounds, Reed–Solomon MDS, Bell–CHSH Tsirelson `2√2` & Quantum Infor…
+- **`M52`** (14 thms): M52 (`M-17` | NEW Level-2 Frontier: Extremal Combinatorics, Probabilistic Method & Polynomial Method)
 
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `M52` — M52 (`M-17` | NEW Level-2 Frontier: Extremal Combinatorics, Probabilistic Method & Polynomial Method)
+*File*: `TheoryLab/NNSubRiemannian/M52ExtremalProbabilisticAndPolynomial.lean` (2373 lines | 14 theorems, 11 lemmas, 20 defs)
+
+```lean
+theorem turan_theorem : ∀ (r : ℕ), 1 ≤ r → ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+    IsCliqueFree G (r + 1) → numEdges G ≤ turanEdges n r
+
+theorem mantel_theorem {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (htf : IsCliqueFree G 3) :
+    numEdges G ≤ n ^ 2 / 4
+
+theorem lym_inequality {n : ℕ} (ℱ : Finset (Finset (Fin n))) (hanti : IsAntichain ℱ) :
+    ∑ A ∈ ℱ, (1 : ℝ) / (Nat.choose n A.card : ℝ) ≤ 1
+
+theorem sperner_theorem {n : ℕ} (ℱ : Finset (Finset (Fin n))) (hanti : IsAntichain ℱ) :
+    ℱ.card ≤ Nat.choose n (n / 2)
+
+theorem turan_mantel_and_sperner_lym (n r : ℕ) (hr : 1 ≤ r) :
+    (IsCliqueFree (turanGraph n r) (r + 1) ∧
+      ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+        IsCliqueFree G (r + 1) →
+          numEdges G ≤ turanEdges n r ∧
+          (numEdges G : ℝ) ≤ (1 - 1 / (r : ℝ)) * (n : ℝ) ^ 2 / 2) ∧
+    (IsCliqueFree (turanGraph n 2) 3 ∧ turanEdges n 2 = n ^ 2 / 4 ∧
+      ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+        IsCliqueFree G 3 → numEdges G ≤ n ^ 2 / 4) ∧
+    (∀ (ℱ : Finset (Finset (Fin n))), IsAntichain ℱ →
+      (∑ A ∈ ℱ, (1 : ℝ) / (Nat.choose n A.card : ℝ) ≤ 1) ∧
+      ℱ.card ≤ Nat.choose n (n / 2)) ∧
+    let mid : Finset (Finset (Fin n)) := Finset.univ.powersetCard (n / 2)
+    IsAntichain mid ∧ mid.card = Nat.choose n (n / 2)
+
+theorem erdos_ko_rado {n k : ℕ} (hk : 1 ≤ k) (hnk : 2 * k ≤ n)
+    (ℱ : Finset (Finset (Fin n))) (huni : IsUniform k ℱ) (hint : IsIntersecting ℱ) :
+    ℱ.card ≤ Nat.choose (n - 1) (k - 1)
+
+theorem erdos_ramsey_prob_bound {n k : ℕ} (hcond : n.choose k * 2 < 2 ^ k.choose 2) :
+    ∃ G : SimpleGraph (Fin n), IsCliqueFree G k ∧ IsIndepFree G k
+
+theorem erdos_ramsey_exp_lower {k n : ℕ} (hk : 3 ≤ k)
+    (hn : (n : ℝ) ≤ (2 : ℝ) ^ (((k : ℝ) - 1) / 2)) :
+    ∃ G : SimpleGraph (Fin n), IsCliqueFree G k ∧ IsIndepFree G k
+
+theorem erdos_ko_rado_and_ramsey_bounds :
+    (∀ {n k : ℕ}, 1 ≤ k → 2 * k ≤ n →
+      (∀ (ℱ : Finset (Finset (Fin n))), IsUniform k ℱ → IsIntersecting ℱ →
+        ℱ.card ≤ Nat.choose (n - 1) (k - 1)) ∧
+      ∃ 𝒮 : Finset (Finset (Fin n)),
+        IsUniform k 𝒮 ∧ IsIntersecting 𝒮 ∧ 𝒮.card = Nat.choose (n - 1) (k - 1)) ∧
+    (∀ n : ℕ,
+      (∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+        (∃ s, IsClique G 3 s) ∨ (∃ s, IsIndepSet G 3 s)) ↔ 6 ≤ n) ∧
+    (∀ {k n : ℕ}, 3 ≤ k → (n : ℝ) ≤ (2 : ℝ) ^ ((k : ℝ) / 2 - 1) →
+      ∃ G : SimpleGraph (Fin n), IsCliqueFree G k ∧ IsIndepFree G k)
+
+theorem asymmetric_lll {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {m : ℕ}
+    (p : Ω → ℝ) (hp_nn : ∀ ω, 0 ≤ p ω) (hp_sum : ∑ ω : Ω, p ω = 1)
+    (A : Fin m → Finset Ω) (Γ : Fin m → Finset (Fin m)) (x : Fin m → ℝ)
+    (hx_nn : ∀ i, 0 ≤ x i) (hx_lt : ∀ i, x i < 1)
+    (hindep : ∀ i : Fin m, ∀ S : Finset (Fin m),
+      Disjoint S (insert i (Γ i)) → 0 < finProb p (avoidSet A S) →
+        finProb p (A i ∩ avoidSet A S) ≤ finProb p (A i) * finProb p (avoidSet A S))
+    (hbound : ∀ i : Fin m, finProb p (A i) ≤ x i * ∏ j ∈ Γ i, (1 - x j)) :
+    (∏ i : Fin m, (1 - x i)) ≤ finProb p (avoidSet A Finset.univ) ∧
+    0 < finProb p (avoidSet A Finset.univ)
+
+theorem symmetric_lll {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {m d : ℕ}
+    (p : Ω → ℝ) (hp_nn : ∀ ω, 0 ≤ p ω) (hp_sum : ∑ ω : Ω, p ω = 1)
+    (A : Fin m → Finset Ω) (Γ : Fin m → Finset (Fin m)) (pmax : ℝ)
+    (hdeg : ∀ i, (Γ i).card ≤ d) (hpmax : ∀ i, finProb p (A i) ≤ pmax)
+    (hcond : Real.exp 1 * pmax * ((d : ℝ) + 1) ≤ 1)
+    (hindep : ∀ i : Fin m, ∀ S : Finset (Fin m),
+      Disjoint S (insert i (Γ i)) → 0 < finProb p (avoidSet A S) →
+        finProb p (A i ∩ avoidSet A S) ≤ finProb p (A i) * finProb p (avoidSet A S)) :
+    0 < finProb p (avoidSet A Finset.univ)
+
+theorem schwartz_zippel {K : Type*} [CommRing K] [IsDomain K] [DecidableEq K] :
+    ∀ (n : ℕ) (p : MvPolynomial (Fin n) K) (S : Finset K) (d : ℕ),
+      p ≠ 0 → p.totalDegree ≤ d →
+      ((Fintype.piFinset fun _ : Fin n => S).filter (fun x => MvPolynomial.eval x p = 0)).card ≤
+        d * S.card ^ (n - 1)
+
+theorem lovasz_local_lemma_and_schwartz_zippel :
+    (∀ {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {m : ℕ} (p : Ω → ℝ),
+      (∀ ω, 0 ≤ p ω) → ∑ ω : Ω, p ω = 1 →
+      ∀ (A : Fin m → Finset Ω) (Γ : Fin m → Finset (Fin m)) (x : Fin m → ℝ),
+        (∀ i, 0 ≤ x i) → (∀ i, x i < 1) →
+        (∀ i S, Disjoint S (insert i (Γ i)) → 0 < finProb p (avoidSet A S) →
+          finProb p (A i ∩ avoidSet A S) ≤ finProb p (A i) * finProb p (avoidSet A S)) →
+        (∀ i, finProb p (A i) ≤ x i * ∏ j ∈ Γ i, (1 - x j)) →
+        (∏ i : Fin m, (1 - x i)) ≤ finProb p (avoidSet A Finset.univ) ∧
+          0 < finProb p (avoidSet A Finset.univ)) ∧
+    (∀ {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {m d : ℕ} (p : Ω → ℝ),
+      (∀ ω, 0 ≤ p ω) → ∑ ω : Ω, p ω = 1 →
+      ∀ (A : Fin m → Finset Ω) (Γ : Fin m → Finset (Fin m)) (pmax : ℝ),
+        (∀ i, (Γ i).card ≤ d) → (∀ i, finProb p (A i) ≤ pmax) →
+        Real.exp 1 * pmax * ((d : ℝ) + 1) ≤ 1 →
+        (∀ i S, Disjoint S (insert i (Γ i)) → 0 < finProb p (avoidSet A S) →
+          finProb p (A i ∩ avoidSet A S) ≤ finProb p (A i) * finProb p (avoidSet A S)) →
+        0 < finProb p (avoidSet A Finset.univ)) ∧
+    (∀ {K : Type*} [CommRing K] [IsDomain K] [DecidableEq K] (n : ℕ)
+      (p : MvPolynomial (Fin n) K) (S : Finset K) (d : ℕ),
+      p ≠ 0 → p.totalDegree ≤ d →
+      (((Fintype.piFinset fun _ : Fin n => S).filter (fun x => MvPolynomial.eval x p = 0)).card ≤
+          d * S.card ^ (n - 1)) ∧
+      (1 ≤ n → 0 < S.card →
+        (((Fintype.piFinset fun _ : Fin n => S).filter (fun x => MvPolynomial.eval x p = 0)).card : ℝ) /
+          (S.card : ℝ) ^ n ≤ (d : ℝ) / (S.card : ℝ)) ∧
+      (d < S.card → ∃ x ∈ (Fintype.piFinset fun _ : Fin n => S), MvPolynomial.eval x p ≠ 0))
+
+theorem extremal_prob_poly_m52_witness :
+    (turanEdges 6 2 = 9 ∧ IsCliqueFree (turanGraph 6 2) 3) ∧
+    (turanEdges 6 3 = 12 ∧ IsCliqueFree (turanGraph 6 3) 4) ∧
+    (let mid4 : Finset (Finset (Fin 4)) := Finset.univ.powersetCard 2
+     IsAntichain mid4 ∧ mid4.card = 6) ∧
+    (let star5 : Finset (Finset (Fin 5)) :=
+       ((Finset.univ : Finset (Fin 5)).erase 0).powersetCard 1 |>.image (insert 0)
+     IsUniform 2 star5 ∧ IsIntersecting star5 ∧ star5.card = 4) ∧
+    (IsCliqueFree cycle5 3 ∧ IsIndepFree cycle5 3) ∧
+    (Nat.choose 6 4 * 2 = 30 ∧ 30 < 2 ^ Nat.choose 4 2 ∧
+      ∃ G : SimpleGraph (Fin 6), IsCliqueFree G 4 ∧ IsIndepFree G 4) ∧
+    (let p : MvPolynomial (Fin 2) (ZMod 5) := MvPolynomial.X 0 * MvPolynomial.X 1 - 1
+     p ≠ 0 ∧ p.totalDegree ≤ 2 ∧
+       ((Fintype.piFinset fun _ : Fin 2 => (Finset.univ : Finset (ZMod 5))).filter
+         (fun x => MvPolynomial.eval x p = 0)).card = 4 ∧ 4 ≤ 2 * 5)
+
+```
 
 ### `O52` — O52 (`O-16` | NEW Level-2 Frontier: Mechanism Design, Gale–Shapley Stable Matching, DRO Dualities & Rado–Edmonds Matroid `iff`)
 *File*: `TheoryLab/NNSubRiemannian/O52MechanismStableMatchingDROAndMatroid.lean` (1487 lines | 4 theorems, 1 lemmas, 21 defs)
@@ -531,132 +661,5 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
       greedySet I (Equiv.refl _) = {0} ∧
       ∑ e ∈ greedySet I (Equiv.refl _), w e = 3 / 2 ∧
       ∑ e ∈ ({1, 2} : Finset (Fin 3)), w e = 2))
-
-```
-
-### `D51` — D51 (`D-16` | NEW Level-2 Frontier: Branching Processes & Percolation Threshold, Queueing Theory, Eigen Error Threshold & Braess's Paradox)
-*File*: `TheoryLab/NNSubRiemannian/D51BranchingQueueingEigenAndBraess.lean` (1749 lines | 4 theorems, 23 lemmas, 20 defs)
-
-```lean
-theorem galton_watson_extinction_phase_transition :
-    (∀ {K : ℕ} (p : Fin (K + 1) → ℝ), IsOffspringPMF p →
-      (∃ k : Fin (K + 1), 2 ≤ (k : ℕ) ∧ 0 < p k) →
-      StrictConvexOn ℝ (Set.Icc 0 1) (pgf p)) ∧
-    (∀ {K : ℕ} (p : Fin (K + 1) → ℝ), IsOffspringPMF p →
-      (gwMean p < 1 ∨ (gwMean p = 1 ∧ ∃ k : Fin (K + 1), (k : ℕ) ≠ 1 ∧ 0 < p k)) →
-      (∀ s ∈ Set.Ico 0 1, s < pgf p s) ∧
-      (∀ r ∈ Set.Icc 0 1, pgf p r = r ↔ r = 1) ∧
-      Tendsto (gwIter p) atTop (nhds 1)) ∧
-    (∀ {K : ℕ} (p : Fin (K + 1) → ℝ), IsOffspringPMF p →
-      1 < gwMean p →
-      ∃! q : ℝ, q ∈ Set.Ico 0 1 ∧ pgf p q = q ∧
-        (q = 0 ↔ p ⟨0, Nat.succ_pos K⟩ = 0) ∧
-        (∀ r ∈ Set.Icc 0 1, pgf p r = r → q ≤ r) ∧
-        Tendsto (gwIter p) atTop (nhds q)) ∧
-    (∀ (c : ℝ), 0 < c → c ≤ 1 →
-      (∀ s ∈ Set.Ico 0 1, s < poisPgf c s) ∧
-      (∀ r ∈ Set.Icc 0 1, poisPgf c r = r ↔ r = 1) ∧
-      Tendsto (poisIter c) atTop (nhds 1)) ∧
-    (∀ (c : ℝ), 1 < c →
-      ∃! q : ℝ, q ∈ Set.Ioo 0 1 ∧ poisPgf c q = q ∧
-        (∀ r ∈ Set.Icc 0 1, poisPgf c r = r → q ≤ r) ∧
-        Tendsto (poisIter c) atTop (nhds q))
-
-theorem queueing_mm1_mmc_and_little_law :
-    (∀ (lam μ : ℝ), 0 < lam → 0 < μ →
-      let ρ := lam / μ
-      (∀ n, mm1Pi ρ n * lam = mm1Pi ρ (n + 1) * μ) ∧
-      (ρ < 1 →
-        HasSum (mm1Pi ρ) 1 ∧
-        HasSum (fun n : ℕ => (n : ℝ) * mm1Pi ρ n) (ρ / (1 - ρ)) ∧
-        HasSum (fun n : ℕ => ((n : ℝ) - ρ / (1 - ρ)) ^ 2 * mm1Pi ρ n) (ρ / (1 - ρ) ^ 2) ∧
-        HasSum (fun n : ℕ => mm1Pi ρ n * (if 0 < n then μ else 0)) lam ∧
-        (let L := ρ / (1 - ρ); let W := 1 / (μ - lam)
-         let Lq := ρ ^ 2 / (1 - ρ); let Wq := ρ / (μ - lam)
-         L = lam * W ∧ Lq = lam * Wq ∧ W = Wq + 1 / μ ∧ L = Lq + ρ)) ∧
-      (1 ≤ ρ → ¬ ∃ π : ℕ → ℝ, (∀ n, 0 ≤ π n) ∧
-        (∀ n, π n * lam = π (n + 1) * μ) ∧ HasSum π 1)) ∧
-    (∀ (c : ℕ) (lam μ : ℝ), 0 < c → 0 < lam → 0 < μ →
-      let a := lam / μ; let ρ := lam / ((c : ℝ) * μ)
-      (∀ n, mmcWeight c a n * lam = mmcWeight c a (n + 1) * ((min (n + 1) c : ℝ) * μ)) ∧
-      (ρ < 1 →
-        0 < mmcZ c a ∧
-        HasSum (mmcPi c a) 1 ∧
-        HasSum (fun n : ℕ => mmcPi c a (c + n)) (erlangC c a) ∧
-        HasSum (fun n : ℕ => mmcPi c a n * ((min n c : ℝ) * μ)) lam ∧
-        (let Lq := erlangC c a * ρ / (1 - ρ); let L := Lq + a
-         L = lam * (L / lam) ∧ Lq = lam * (Lq / lam))) ∧
-      (1 ≤ ρ → ¬ ∃ π : ℕ → ℝ, (∀ n, 0 ≤ π n) ∧
-        (∀ n, π n * lam = π (n + 1) * ((min (n + 1) c : ℝ) * μ)) ∧ HasSum π 1) ∧
-      (∀ m n : ℕ, mmcWeight c a m * mmcRate c lam μ m n =
-        mmcWeight c a n * mmcRate c lam μ n m) ∧
-      (∀ (path : List ℕ) (s₀ s₁ : ℕ),
-        mmcWeight c a s₀ * (List.zipWith (mmcRate c lam μ) (s₀ :: path) (path ++ [s₁])).prod =
-        mmcWeight c a s₁ * (List.zipWith (mmcRate c lam μ) (s₁ :: path.reverse) (path.reverse ++ [s₀])).prod))
-
-theorem eigen_replicator_mutator_error_threshold {σ μ : ℝ} (hσ : 1 < σ) (hμ0 : 0 < μ) (hμ1 : μ < 1) :
-    (∀ (L : ℕ), let Q := (1 - μ) ^ L
-      ((Q * σ > 1 ↔ (L : ℝ) < eigenLmax σ μ) ∧
-       (Q * σ ≤ 1 ↔ eigenLmax σ μ ≤ (L : ℝ)))) ∧
-    eigenLmax σ μ ≤ Real.log σ / μ ∧
-    (∀ (Q : ℝ) (x : ℝ → ℝ) (t : ℝ), 0 < Q → Q ≤ 1 → 0 ≤ t →
-      (∀ s ∈ Set.Icc 0 t, HasDerivAt x (eigenField σ Q (x s)) s) →
-      (Q * σ < 1 → (∀ s ∈ Set.Icc 0 t, 0 ≤ x s) →
-        x t ≤ x 0 * Real.exp ((Q * σ - 1) * t)) ∧
-      (Q * σ = 1 → (∀ s ∈ Set.Icc 0 t, 0 < x s) →
-        x t = x 0 / (1 + (σ - 1) * x 0 * t)) ∧
-      (1 < Q * σ → (∀ s ∈ Set.Icc 0 t, 0 < x s) →
-        let xStar := (Q * σ - 1) / (σ - 1)
-        xStar ∈ Set.Ioc 0 1 ∧
-        x t = xStar / (1 + (xStar / x 0 - 1) * Real.exp (-(Q * σ - 1) * t)))) ∧
-    (∀ (Q : ℝ), 1 < Q * σ →
-      let xStar := (Q * σ - 1) / (σ - 1)
-      HasDerivAt (eigenField σ Q) (Q * σ - 1) 0 ∧
-      HasDerivAt (eigenField σ Q) (-(Q * σ - 1)) xStar ∧
-      Tendsto (fun t : ℝ => xStar / (1 + (xStar / (1 / 2) - 1) * Real.exp (-(Q * σ - 1) * t)))
-        atTop (nhds xStar)) ∧
-    (∀ (Q : ℝ), 0 < Q → Q ≤ 1 →
-      (eigenMat σ Q).det = Q * σ ∧
-      (eigenMat σ Q).trace = Q * σ + 1 ∧
-      (∀ lam : ℝ, (Matrix.of ![![Q * σ - lam, 0], ![(1 - Q) * σ, 1 - lam]]).det =
-        (Q * σ - lam) * (1 - lam)) ∧
-      (eigenMat σ Q).mulVec ![0, 1] = ![0, 1] ∧
-      (let xStar := (Q * σ - 1) / (σ - 1)
-       (eigenMat σ Q).mulVec ![xStar, 1 - xStar] = (Q * σ) • ![xStar, 1 - xStar]))
-
-theorem braess_paradox_and_d51_witness :
-    (∀ (c x y z : ℝ), 0 ≤ c → IsBraessFlow x y z →
-      braessTotalLatency c x y z - 3 / 2 = (x - y) ^ 2 / 2 + z ^ 2 / 2 + c * z ∧
-      3 / 2 ≤ braessTotalLatency c x y z ∧
-      (braessTotalLatency c x y z = 3 / 2 ↔ x = 1 / 2 ∧ y = 1 / 2 ∧ z = 0)) ∧
-    (∀ (c : ℝ), 0 ≤ c → c < 1 / 2 →
-      (∀ x y z : ℝ, IsBraessWardrop c x y z ↔ x = c ∧ y = c ∧ z = 1 - 2 * c) ∧
-      braessTotalLatency c c c (1 - 2 * c) = 2 - c ∧
-      3 / 2 < 2 - c ∧
-      (2 - c) / (3 / 2) = 2 * (2 - c) / 3 ∧
-      1 < 2 * (2 - c) / 3 ∧ 2 * (2 - c) / 3 ≤ 4 / 3) ∧
-    (∀ (c : ℝ), 1 / 2 ≤ c →
-      (∀ x y z : ℝ, IsBraessWardrop c x y z ↔ x = 1 / 2 ∧ y = 1 / 2 ∧ z = 0) ∧
-      braessTotalLatency c (1 / 2) (1 / 2) 0 = 3 / 2) ∧
-    (let pBin : Fin 3 → ℝ := ![1 / 4, 0, 3 / 4]
-     let pCub : Fin 4 → ℝ := ![1 / 3, 0, 0, 2 / 3]
-     let pCrit : Fin 3 → ℝ := ![1 / 2, 0, 1 / 2]
-     IsOffspringPMF pBin ∧ gwMean pBin = 3 / 2 ∧ pgf pBin (1 / 3) = 1 / 3 ∧
-     IsOffspringPMF pCub ∧ gwMean pCub = 2 ∧
-       pgf pCub ((Real.sqrt 3 - 1) / 2) = (Real.sqrt 3 - 1) / 2 ∧
-       (Real.sqrt 3 - 1) / 2 ∈ Set.Ioo 0 1 ∧
-     IsOffspringPMF pCrit ∧ gwMean pCrit = 1 ∧ (∀ r ∈ Set.Icc 0 1, pgf pCrit r = r ↔ r = 1) ∧
-     poisPgf 2 (1 / 2) < 1 / 2 ∧
-     mm1Pi (1 / 2) 0 = 1 / 2 ∧ ((1 / 2 : ℝ) / (1 - 1 / 2) = 1) ∧
-       ((1 / 2 : ℝ) / (1 - 1 / 2) ^ 2 = 2) ∧
-     mmcZ 2 1 = 3 ∧ erlangC 2 1 = 1 / 3 ∧
-     eigenLmax 4 (1 / 2) = 2 ∧
-     ((1 - (1 / 2 : ℝ)) ^ 1 * 4 = 2) ∧ ((1 - (1 / 2 : ℝ)) ^ 2 * 4 = 1) ∧
-       ((1 - (1 / 2 : ℝ)) ^ 3 * 4 = 1 / 2) ∧
-     IsBraessWardrop 0 0 0 1 ∧ braessTotalLatency 0 0 0 1 = 2 ∧
-     IsBraessWardrop (1 / 4) (1 / 4) (1 / 4) (1 / 2) ∧
-       braessTotalLatency (1 / 4) (1 / 4) (1 / 4) (1 / 2) = 7 / 4 ∧
-     IsBraessWardrop (1 / 2) (1 / 2) (1 / 2) 0 ∧
-       braessTotalLatency (1 / 2) (1 / 2) (1 / 2) 0 = 3 / 2)
 
 ```

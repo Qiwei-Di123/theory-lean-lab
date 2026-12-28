@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1d3c081`, committed `2026-12-28 11:50:01 +0000`)
-- **Generated**: `2026-12-28 12:04 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 234 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `234` Lean files (`181,549` lines), **`1449`** public `theorem` declarations, **`758`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=51 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f0901f0`, committed `2026-12-28 13:33:20 +0000`)
+- **Generated**: `2026-12-28 13:37 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 235 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `235` Lean files (`183,922` lines), **`1463`** public `theorem` declarations, **`769`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=51 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
 
 ---
-## All 234 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 235 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -18413,7 +18413,7 @@ theorem braess_paradox_and_d51_witness :
 
 ```
 
-## === Pillar `M` (50 modules) ===
+## === Pillar `M` (51 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -23361,5 +23361,133 @@ theorem coding_bell_quantum_m51_witness :
      cInner ket0 ketP ≠ 0 ∧ cInner ket0 ketP ≠ 1 ∧
      cInner ket0 ketP ≠ cInner ket0 ketP * cInner ket0 ketP ∧
      Real.sqrt (1 - Complex.normSq (cInner ket0 ketP)) = (Real.sqrt 2)⁻¹)
+
+```
+
+### `M52` — M52 (`M-17` | NEW Level-2 Frontier: Extremal Combinatorics, Probabilistic Method & Polynomial Method)
+*File*: `TheoryLab/NNSubRiemannian/M52ExtremalProbabilisticAndPolynomial.lean` (2373 lines | 14 theorems, 11 lemmas, 20 defs)
+
+```lean
+theorem turan_theorem : ∀ (r : ℕ), 1 ≤ r → ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+    IsCliqueFree G (r + 1) → numEdges G ≤ turanEdges n r
+
+theorem mantel_theorem {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (htf : IsCliqueFree G 3) :
+    numEdges G ≤ n ^ 2 / 4
+
+theorem lym_inequality {n : ℕ} (ℱ : Finset (Finset (Fin n))) (hanti : IsAntichain ℱ) :
+    ∑ A ∈ ℱ, (1 : ℝ) / (Nat.choose n A.card : ℝ) ≤ 1
+
+theorem sperner_theorem {n : ℕ} (ℱ : Finset (Finset (Fin n))) (hanti : IsAntichain ℱ) :
+    ℱ.card ≤ Nat.choose n (n / 2)
+
+theorem turan_mantel_and_sperner_lym (n r : ℕ) (hr : 1 ≤ r) :
+    (IsCliqueFree (turanGraph n r) (r + 1) ∧
+      ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+        IsCliqueFree G (r + 1) →
+          numEdges G ≤ turanEdges n r ∧
+          (numEdges G : ℝ) ≤ (1 - 1 / (r : ℝ)) * (n : ℝ) ^ 2 / 2) ∧
+    (IsCliqueFree (turanGraph n 2) 3 ∧ turanEdges n 2 = n ^ 2 / 4 ∧
+      ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+        IsCliqueFree G 3 → numEdges G ≤ n ^ 2 / 4) ∧
+    (∀ (ℱ : Finset (Finset (Fin n))), IsAntichain ℱ →
+      (∑ A ∈ ℱ, (1 : ℝ) / (Nat.choose n A.card : ℝ) ≤ 1) ∧
+      ℱ.card ≤ Nat.choose n (n / 2)) ∧
+    let mid : Finset (Finset (Fin n)) := Finset.univ.powersetCard (n / 2)
+    IsAntichain mid ∧ mid.card = Nat.choose n (n / 2)
+
+theorem erdos_ko_rado {n k : ℕ} (hk : 1 ≤ k) (hnk : 2 * k ≤ n)
+    (ℱ : Finset (Finset (Fin n))) (huni : IsUniform k ℱ) (hint : IsIntersecting ℱ) :
+    ℱ.card ≤ Nat.choose (n - 1) (k - 1)
+
+theorem erdos_ramsey_prob_bound {n k : ℕ} (hcond : n.choose k * 2 < 2 ^ k.choose 2) :
+    ∃ G : SimpleGraph (Fin n), IsCliqueFree G k ∧ IsIndepFree G k
+
+theorem erdos_ramsey_exp_lower {k n : ℕ} (hk : 3 ≤ k)
+    (hn : (n : ℝ) ≤ (2 : ℝ) ^ (((k : ℝ) - 1) / 2)) :
+    ∃ G : SimpleGraph (Fin n), IsCliqueFree G k ∧ IsIndepFree G k
+
+theorem erdos_ko_rado_and_ramsey_bounds :
+    (∀ {n k : ℕ}, 1 ≤ k → 2 * k ≤ n →
+      (∀ (ℱ : Finset (Finset (Fin n))), IsUniform k ℱ → IsIntersecting ℱ →
+        ℱ.card ≤ Nat.choose (n - 1) (k - 1)) ∧
+      ∃ 𝒮 : Finset (Finset (Fin n)),
+        IsUniform k 𝒮 ∧ IsIntersecting 𝒮 ∧ 𝒮.card = Nat.choose (n - 1) (k - 1)) ∧
+    (∀ n : ℕ,
+      (∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+        (∃ s, IsClique G 3 s) ∨ (∃ s, IsIndepSet G 3 s)) ↔ 6 ≤ n) ∧
+    (∀ {k n : ℕ}, 3 ≤ k → (n : ℝ) ≤ (2 : ℝ) ^ ((k : ℝ) / 2 - 1) →
+      ∃ G : SimpleGraph (Fin n), IsCliqueFree G k ∧ IsIndepFree G k)
+
+theorem asymmetric_lll {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {m : ℕ}
+    (p : Ω → ℝ) (hp_nn : ∀ ω, 0 ≤ p ω) (hp_sum : ∑ ω : Ω, p ω = 1)
+    (A : Fin m → Finset Ω) (Γ : Fin m → Finset (Fin m)) (x : Fin m → ℝ)
+    (hx_nn : ∀ i, 0 ≤ x i) (hx_lt : ∀ i, x i < 1)
+    (hindep : ∀ i : Fin m, ∀ S : Finset (Fin m),
+      Disjoint S (insert i (Γ i)) → 0 < finProb p (avoidSet A S) →
+        finProb p (A i ∩ avoidSet A S) ≤ finProb p (A i) * finProb p (avoidSet A S))
+    (hbound : ∀ i : Fin m, finProb p (A i) ≤ x i * ∏ j ∈ Γ i, (1 - x j)) :
+    (∏ i : Fin m, (1 - x i)) ≤ finProb p (avoidSet A Finset.univ) ∧
+    0 < finProb p (avoidSet A Finset.univ)
+
+theorem symmetric_lll {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {m d : ℕ}
+    (p : Ω → ℝ) (hp_nn : ∀ ω, 0 ≤ p ω) (hp_sum : ∑ ω : Ω, p ω = 1)
+    (A : Fin m → Finset Ω) (Γ : Fin m → Finset (Fin m)) (pmax : ℝ)
+    (hdeg : ∀ i, (Γ i).card ≤ d) (hpmax : ∀ i, finProb p (A i) ≤ pmax)
+    (hcond : Real.exp 1 * pmax * ((d : ℝ) + 1) ≤ 1)
+    (hindep : ∀ i : Fin m, ∀ S : Finset (Fin m),
+      Disjoint S (insert i (Γ i)) → 0 < finProb p (avoidSet A S) →
+        finProb p (A i ∩ avoidSet A S) ≤ finProb p (A i) * finProb p (avoidSet A S)) :
+    0 < finProb p (avoidSet A Finset.univ)
+
+theorem schwartz_zippel {K : Type*} [CommRing K] [IsDomain K] [DecidableEq K] :
+    ∀ (n : ℕ) (p : MvPolynomial (Fin n) K) (S : Finset K) (d : ℕ),
+      p ≠ 0 → p.totalDegree ≤ d →
+      ((Fintype.piFinset fun _ : Fin n => S).filter (fun x => MvPolynomial.eval x p = 0)).card ≤
+        d * S.card ^ (n - 1)
+
+theorem lovasz_local_lemma_and_schwartz_zippel :
+    (∀ {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {m : ℕ} (p : Ω → ℝ),
+      (∀ ω, 0 ≤ p ω) → ∑ ω : Ω, p ω = 1 →
+      ∀ (A : Fin m → Finset Ω) (Γ : Fin m → Finset (Fin m)) (x : Fin m → ℝ),
+        (∀ i, 0 ≤ x i) → (∀ i, x i < 1) →
+        (∀ i S, Disjoint S (insert i (Γ i)) → 0 < finProb p (avoidSet A S) →
+          finProb p (A i ∩ avoidSet A S) ≤ finProb p (A i) * finProb p (avoidSet A S)) →
+        (∀ i, finProb p (A i) ≤ x i * ∏ j ∈ Γ i, (1 - x j)) →
+        (∏ i : Fin m, (1 - x i)) ≤ finProb p (avoidSet A Finset.univ) ∧
+          0 < finProb p (avoidSet A Finset.univ)) ∧
+    (∀ {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {m d : ℕ} (p : Ω → ℝ),
+      (∀ ω, 0 ≤ p ω) → ∑ ω : Ω, p ω = 1 →
+      ∀ (A : Fin m → Finset Ω) (Γ : Fin m → Finset (Fin m)) (pmax : ℝ),
+        (∀ i, (Γ i).card ≤ d) → (∀ i, finProb p (A i) ≤ pmax) →
+        Real.exp 1 * pmax * ((d : ℝ) + 1) ≤ 1 →
+        (∀ i S, Disjoint S (insert i (Γ i)) → 0 < finProb p (avoidSet A S) →
+          finProb p (A i ∩ avoidSet A S) ≤ finProb p (A i) * finProb p (avoidSet A S)) →
+        0 < finProb p (avoidSet A Finset.univ)) ∧
+    (∀ {K : Type*} [CommRing K] [IsDomain K] [DecidableEq K] (n : ℕ)
+      (p : MvPolynomial (Fin n) K) (S : Finset K) (d : ℕ),
+      p ≠ 0 → p.totalDegree ≤ d →
+      (((Fintype.piFinset fun _ : Fin n => S).filter (fun x => MvPolynomial.eval x p = 0)).card ≤
+          d * S.card ^ (n - 1)) ∧
+      (1 ≤ n → 0 < S.card →
+        (((Fintype.piFinset fun _ : Fin n => S).filter (fun x => MvPolynomial.eval x p = 0)).card : ℝ) /
+          (S.card : ℝ) ^ n ≤ (d : ℝ) / (S.card : ℝ)) ∧
+      (d < S.card → ∃ x ∈ (Fintype.piFinset fun _ : Fin n => S), MvPolynomial.eval x p ≠ 0))
+
+theorem extremal_prob_poly_m52_witness :
+    (turanEdges 6 2 = 9 ∧ IsCliqueFree (turanGraph 6 2) 3) ∧
+    (turanEdges 6 3 = 12 ∧ IsCliqueFree (turanGraph 6 3) 4) ∧
+    (let mid4 : Finset (Finset (Fin 4)) := Finset.univ.powersetCard 2
+     IsAntichain mid4 ∧ mid4.card = 6) ∧
+    (let star5 : Finset (Finset (Fin 5)) :=
+       ((Finset.univ : Finset (Fin 5)).erase 0).powersetCard 1 |>.image (insert 0)
+     IsUniform 2 star5 ∧ IsIntersecting star5 ∧ star5.card = 4) ∧
+    (IsCliqueFree cycle5 3 ∧ IsIndepFree cycle5 3) ∧
+    (Nat.choose 6 4 * 2 = 30 ∧ 30 < 2 ^ Nat.choose 4 2 ∧
+      ∃ G : SimpleGraph (Fin 6), IsCliqueFree G 4 ∧ IsIndepFree G 4) ∧
+    (let p : MvPolynomial (Fin 2) (ZMod 5) := MvPolynomial.X 0 * MvPolynomial.X 1 - 1
+     p ≠ 0 ∧ p.totalDegree ≤ 2 ∧
+       ((Fintype.piFinset fun _ : Fin 2 => (Finset.univ : Finset (ZMod 5))).filter
+         (fun x => MvPolynomial.eval x p = 0)).card = 4 ∧ 4 ≤ 2 * 5)
 
 ```

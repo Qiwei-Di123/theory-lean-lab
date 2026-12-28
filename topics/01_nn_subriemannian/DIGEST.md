@@ -7141,4 +7141,43 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 **`2210`** 条声明（`61586` 常量），`O52` 新增 **`5/5`** 公开定理/引理（`2205 + 5 = 2210`），逐字仅依赖 `[propext, Quot.sound, Classical.choice]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 234 个 Lean 文件，开辟全新 `O-16` 前沿并集齐 Tier-16 四件套 `{M-16, A-16, D-16, O-16}`！已队列化 `M52` [`M-17`：极值组合、概率方法与多项式方法——Turán/Mantel、Sperner/LYM、Erdős–Ko–Rado、Ramsey `R(3,3)=6` 与 probabilistic 下界、LLL、Schwartz–Zippel] 开启 Tier-17！**）。
 ---
+## 2026-12-28 · M52 验真卡片：【开辟全新 Level-2 前沿 `M-17` · **第 235 个 Lean 文件！开启 Tier-17！**】极值组合、概率方法与多项式方法（Turán/Mantel、LYM/Sperner、Erdős–Ko–Rado、Ramsey `R(3,3)=6` & Erdős 下界、Lovász 局部引理与 Schwartz–Zippel）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**3 条打包主定理 + 21 条公开引理/子定理 + 1 条综合见证 = 25 条公开声明，0 `sorry`、0 错误、0 自定义公理**，仅 12 条无害 lint 提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52305774286` / `job 161763623578` / `commit f0901f0`，`7980/7980` jobs，`M52` 编译 **`29s`**，`TheoryLab` **`4.2s`**，`check_integrity.py` **235** 文件通过，`Checked 2235 declarations (visited 62070 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **25/25 全部逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M52ExtremalProbabilisticAndPolynomial.lean`
+
+### 一句话白话
+**开启 Tier-17 全新前沿 `M-17`（极值组合 × 概率方法 × 多项式方法），一次性用零 `sorry`、零缩水的 Lean 4 内核锁死了组合数学与理论计算机最经典的 7 大基石定理：① Turán/Mantel 极值图论（不含 `K_{r+1}` 的边数紧上限是平衡 `r` 部图 `T(n,r)`，无三角形紧上限 `⌊n²/4⌋`）；② LYM 与 Sperner 反链定理（最大反链就是正中间那一层 `C(n, ⌊n/2⌋)`）；③ Erdős–Ko–Rado 相交族定理（`n ≥ 2k` 时两两相交的 `k`-子集最多 `C(n-1, k-1)` 个，用 Katona 环排列双计数证出）；④ Ramsey 精确值 `R(3,3) = 6` 与 Erdős (1947) 概率方法指数下界 `R(k,k) > ⌊2^{(k-1)/2}⌋`；⑤ 严格更强的 Lopsided（单边不等式）非对称与对称 Lovász 局部引理；⑥ 任意整环 `K` 上任意维度的 Schwartz–Zippel 多元多项式零点上界与多项式恒等检验（PIT）推论！**
+1. **Turán、Mantel、LYM 与 Sperner（`turan_mantel_and_sperner_lym`）**：
+   - 完整证明 Turán 定理（全部 `n`、全部 `r ≥ 1`，通过摘除 `K_r` 强归纳法），同步证出精确二次恒等式 `2 e(T(n,r)) + ∑ a_i² = n²`、经典实界 `e(G) ≤ (1 - 1/r) n² / 2`、`T(n,r)` 无 `K_{r+1}` 紧性，以及 `r = 2` 的 Mantel 定理 `e(G) ≤ ⌊n²/4⌋`；
+   - 通过计数极大链排列（`|A|!(n - |A|)!`）证出 LYM 不等式 `∑ 1/C(n,|A|) ≤ 1` 与 Sperner 定理 `|ℱ| ≤ C(n, ⌊n/2⌋)`（含中间层等号达成）。
+2. **Erdős–Ko–Rado 与 Ramsey（`erdos_ko_rado_and_ramsey_bounds`）**：
+   - Katona 环排列双计数：任一循环排列上至多 `k` 个长度为 `k` 的连续弧属于相交族（`t ↔ n - k + t` 配对不相交），推得 `|ℱ| ≤ C(n-1, k-1)`，并构造星族 `{A | |A|=k, 0 ∈ A}` 精确取等；
+   - 精确充要刻画 `R(3,3) = 6`（`n ≥ 6` 抽屉原理必出红/蓝三角形，`C₅` 无 3-团且无 3-独立集）；
+   - Erdős 概率法：`C(n,k)·2 < 2^{C(k,2)} ⇒ ∃` 无 `K_k` 且无 `I_k` 的图，并推出对**所有 `k ≥ 3`** 成立的闭式指数下界 `n ≤ 2^{(k-1)/2}`（严格强于队列中的 `2^{k/2 - 1}`！）。
+3. **Lopsided Lovász 局部引理与 Schwartz–Zippel（`lovasz_local_lemma_and_schwartz_zippel`）**：
+   - **非对称 Lopsided LLL**：只需单边不等式 `Pr[A_i ∩ ⋂_{S} A_jᶜ] ≤ Pr[A_i]·Pr[⋂_{S} A_jᶜ]`（比独立等式严格更强！）与 `Pr[A_i] ≤ x_i ∏_{j ∈ Γ(i)} (1 - x_j)`，强归纳直接锁死 `Pr[⋂ A_iᶜ] ≥ ∏ (1 - x_i) > 0`；并推得 `e·p_max·(d+1) ≤ 1` 的对称 LLL（含 `d = 0`、`m = 0` 边界情形！）；
+   - **Schwartz–Zippel 引理**：自建极简变量剥离同态 `peelVar`/`unpeelVar`（零脆性 Mathlib 内部引理依赖！）结合 `Polynomial.card_roots'`，对任意整环 `K`、任意变量数 `n`（含 `n = 0`！）证出非零多项式在 `S^n` 上零点数 `≤ d |S|^{n-1}`，并导出 PIT 概率界 `≤ d/|S|` 及 `d < |S|` 必存在非零点。
+
+### 成立前提（与诚实审阅注记）
+- **完全无隐藏假设、无缩水（`MATCHES`！）**：
+  - 甚至在多处严格强于原队列目标：① LLL 证到了单边 Lopsided 版本并涵盖 `d = 0, m = 0`；② Erdős 下界闭式达 `2^{(k-1)/2}`（优于 `2^{k/2 - 1}`）；③ Schwartz–Zippel 涵盖 `n = 0` 与任意整环 `[CommRing K] [IsDomain K]`。
+- **工程化透明说明**：
+  - `asymmetric_lll` / `symmetric_lll` 与 `schwartz_zippel` 分别显式要求可计算 `[DecidableEq Ω]` 与 `[DecidableEq K]`（标准 `Finset` 操作前提）；
+  - 图边数 `numEdges` 通过 `p.1 < p.2 ∧ G.Adj p.1 p.2` 定义，`IsCliqueFree` 显式定义为无 `k`-团子集（均与 Mathlib `SimpleGraph` 概念逐字等价）。
+
+### 极简具体例子（`extremal_prob_poly_m52_witness`）
+- **Turán `n = 6`**：`T(6, 2) = K_{3,3}` 恰 **`9`** 条边且无三角形；`T(6, 3) = K_{2,2,2}` 恰 **`12`** 条边且无 `K₄`！
+- **Sperner `n = 4`**：中间层 `{A | |A| = 2}` 为反链，大小恰 **`6 = C(4, 2)`**！
+- **EKR `n = 5, k = 2`**：含元素 `0` 的星族为 2-均匀相交族，大小恰 **`4 = C(4, 1)`**！
+- **Ramsey**：`C₅` 无 3-团且无 3-独立集（`R(3,3) > 5`）；`k = 4, n = 6` 时 `C(6,4)·2 = 30 < 64 = 2⁶`，直接证出 **`R(4,4) ≥ 7`**！
+- **Schwartz–Zippel**：`ZMod 5` 上二元多项式 `X₀ X₁ - 1`（总次数 `≤ 2`），在 `5×5 = 25` 个网格点中恰有 **`4`** 个零点（`{(1,1),(2,3),(3,2),(4,4)}`），`4 ≤ 2 × 5 = 10`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M52ExtremalProbabilisticAndPolynomial.lean` **3 条打包主定理 + 21 条引理/子定理 + 1 条见证 = 25 条公开声明**，0 `sorry`、0 错误、0 自定义公理，仅 12 条无害 lint 提示）：
+  - `turan_mantel_and_sperner_lym`、`erdos_ko_rado_and_ramsey_bounds`、`lovasz_local_lemma_and_schwartz_zippel`、`extremal_prob_poly_m52_witness` 及全部 21 条 Turán/LYM/EKR/Ramsey/LLL/SZ 独立引理。
+- **Kernel 公理核查**：CI 全库 **`2235`** 条声明（`62070` 常量），`M52` 新增 **`25/25`** 公开定理/引理（`2210 + 25 = 2235`），逐字仅依赖 `[propext, Quot.sound, Classical.choice]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**第 235 个 Lean 文件，开辟全新 `M-17` 前沿开启 Tier-17！已队列化 `A52` [`A-17`：RKHS/Schur 核函数与 Representer、Zaslavsky 超平面排列与 ReLU 线性区域界、热带极大加有理等价与 Johnson–Lindenstrauss/Achlioptas 嵌入] 供下一轮轮换执行！**）。
+---
+
 
