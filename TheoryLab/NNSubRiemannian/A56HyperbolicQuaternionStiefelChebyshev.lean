@@ -196,7 +196,7 @@ private lemma lorentz_rev_cs {d : ℕ} {u v : Fin (d + 1) → ℝ}
         = ∑ i : Fin d, (u i.succ ^ 2 - 2 * (u i.succ * v i.succ) + v i.succ ^ 2) :=
           Finset.sum_congr rfl fun _ _ => by ring
       _ = Su - 2 * Suv + Sv := by
-          simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+          simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]; rfl
   have hdiff_nn : 0 ≤ ∑ i : Fin d, (u i.succ - v i.succ) ^ 2 :=
     Finset.sum_nonneg fun _ _ => sq_nonneg _
   have hmain : (1 + Suv) ^ 2 ≤ (u 0 * v 0) ^ 2 := by nlinarith [hu0_sq, hv0_sq, hcs, hdiff, hdiff_nn]
@@ -254,7 +254,7 @@ private lemma lorentzBoost_spec {d : ℕ} {w : Fin (d + 1) → ℝ} (hw : IsHype
           lorentzInner_comm u (v - cv • r), lorentzInner_comm r (v - cv • r),
           lorentzInner_sub_left, lorentzInner_sub_left,
           lorentzInner_smul_left, lorentzInner_smul_left,
-          lorentzInner_comm r u, lorentzInner_comm r v]
+          lorentzInner_comm r u, lorentzInner_comm v r, lorentzInner_comm v u]
       dsimp only [cu, cv]; field_simp [hrr_ne]; ring
   have hbw : lorentzBoost w w = e0 := by
     unfold lorentzBoost
@@ -294,6 +294,7 @@ private lemma lorentzBoost_spec {d : ℕ} {w : Fin (d + 1) → ℝ} (hw : IsHype
   linarith [(lorentz_rev_cs hu hw).1]
 
 /-- 4-pair `S^d` lift proving `√(1 - a · c) ≤ √(1 - a · b) + √(1 - b · c)` on the closed unit ball. -/
+set_option maxHeartbeats 800000 in
 private lemma klein_sqrt_triangle {d : ℕ} (a b c : Fin d → ℝ)
     (ha : ∑ i : Fin d, a i ^ 2 ≤ 1) (hb : ∑ i : Fin d, b i ^ 2 ≤ 1)
     (hc : ∑ i : Fin d, c i ^ 2 ≤ 1) :
@@ -333,11 +334,13 @@ private lemma klein_sqrt_triangle {d : ℕ} (a b c : Fin d → ℝ)
     have hBnn : 0 ≤ B := Finset.sum_nonneg fun _ _ => sq_nonneg _
     have hcs' : (C + (sx - sy) * (sy - sz)) ^ 2 ≤ dSq x sx y sy * dSq y sy z sz := by
       dsimp only [dSq]
-      have h2 : (C * ((sx - sy) * (sy - sz))) ^ 2 ≤ (A * (sy - sz) ^ 2) * (B * (sx - sy) ^ 2) := by
-        nlinarith [hcs, sq_nonneg (sx - sy), sq_nonneg (sy - sz)]
       have hcross : 2 * C * ((sx - sy) * (sy - sz)) ≤ A * (sy - sz) ^ 2 + B * (sx - sy) ^ 2 := by
-        nlinarith [h2, sq_nonneg (Real.sqrt (A * (sy - sz) ^ 2) - Real.sqrt (B * (sx - sy) ^ 2)),
-          mul_nonneg hAnn (sq_nonneg (sy - sz)), mul_nonneg hBnn (sq_nonneg (sx - sy))]
+        have hsq_diff : 0 ≤ (A * (sy - sz) ^ 2 - B * (sx - sy) ^ 2) ^ 2 +
+            4 * (A * B - C ^ 2) * (sy - sz) ^ 2 * (sx - sy) ^ 2 := by
+          have hAB : 0 ≤ A * B - C ^ 2 := by linarith [hcs]
+          positivity
+        have hsum_nn : 0 ≤ A * (sy - sz) ^ 2 + B * (sx - sy) ^ 2 := by positivity
+        nlinarith [hsq_diff, hsum_nn]
       nlinarith [hcs, hcross]
     have hdot : dSq x sx z sz = dSq x sx y sy + dSq y sy z sz + 2 * (C + (sx - sy) * (sy - sz)) := by
       unfold dSq
@@ -345,7 +348,7 @@ private lemma klein_sqrt_triangle {d : ℕ} (a b c : Fin d → ℝ)
         calc ∑ i : Fin d, (x i - z i) ^ 2
             = ∑ i : Fin d, ((x i - y i) ^ 2 + (y i - z i) ^ 2 + 2 * ((x i - y i) * (y i - z i))) :=
               Finset.sum_congr rfl fun _ _ => by ring
-          _ = A + B + 2 * C := by simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
+          _ = A + B + 2 * C := by simp only [Finset.sum_add_distrib, ← Finset.mul_sum]; rfl
       linarith
     have hprod_nn : 0 ≤ dSq x sx y sy * dSq y sy z sz := mul_nonneg (hnn ..) (hnn ..)
     have hsqrt_sq := Real.sq_sqrt hprod_nn
@@ -370,18 +373,23 @@ private lemma klein_sqrt_triangle {d : ℕ} (a b c : Fin d → ℝ)
   have hP2 : ∑ k : Fin 4, P k ^ 2 = 8 * (1 - ∑ i, a i * b i) := by
     simp only [Fin.sum_univ_four, P, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.cons_val_three, Real.sq_sqrt (hnn ..)]
-    rw [hdSq_eq _ _ _ _ hsa hsb, hdSq_eq _ _ _ _ hsa (by linarith [hsb]),
-        hdSq_eq _ _ _ _ (by linarith [hsa]) (by linarith [hsb]),
-        hdSq_eq _ _ _ _ (by linarith [hsa]) hsb]; ring
+    have hsa' : (∑ i : Fin d, a i ^ 2) + (-s a) ^ 2 = 1 := by rw [neg_sq]; exact hsa
+    have hsb' : (∑ i : Fin d, b i ^ 2) + (-s b) ^ 2 = 1 := by rw [neg_sq]; exact hsb
+    rw [hdSq_eq _ _ _ _ hsa hsb, hdSq_eq _ _ _ _ hsa hsb',
+        hdSq_eq _ _ _ _ hsa' hsb', hdSq_eq _ _ _ _ hsa' hsb]; ring
   have hQ2 : ∑ k : Fin 4, Q k ^ 2 = 8 * (1 - ∑ i, b i * c i) := by
+    have hsb' : (∑ i : Fin d, b i ^ 2) + (-s b) ^ 2 = 1 := by rw [neg_sq]; exact hsb
+    have hsc' : (∑ i : Fin d, c i ^ 2) + (-s c) ^ 2 = 1 := by rw [neg_sq]; exact hsc
     simp only [Fin.sum_univ_four, Q, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.cons_val_three, Real.sq_sqrt (hnn ..)]
-    rw [hdSq_eq _ _ _ _ hsb hsc, hdSq_eq _ _ _ _ (by linarith [hsb]) (by linarith [hsc]),
-        hdSq_eq _ _ _ _ (by linarith [hsb]) hsc, hdSq_eq _ _ _ _ hsb (by linarith [hsc])]; ring
+    rw [hdSq_eq _ _ _ _ hsb hsc, hdSq_eq _ _ _ _ hsb' hsc',
+        hdSq_eq _ _ _ _ hsb' hsc, hdSq_eq _ _ _ _ hsb hsc']; ring
   have hU2 : dSq a (s a) c (s c) + dSq a (s a) c (-s c) +
       dSq a (-s a) c (s c) + dSq a (-s a) c (-s c) = 8 * (1 - ∑ i, a i * c i) := by
-    rw [hdSq_eq _ _ _ _ hsa hsc, hdSq_eq _ _ _ _ hsa (by linarith [hsc]),
-        hdSq_eq _ _ _ _ (by linarith [hsa]) hsc, hdSq_eq _ _ _ _ (by linarith [hsa]) (by linarith [hsc])]
+    have hsa' : (∑ i : Fin d, a i ^ 2) + (-s a) ^ 2 = 1 := by rw [neg_sq]; exact hsa
+    have hsc' : (∑ i : Fin d, c i ^ 2) + (-s c) ^ 2 = 1 := by rw [neg_sq]; exact hsc
+    rw [hdSq_eq _ _ _ _ hsa hsc, hdSq_eq _ _ _ _ hsa hsc',
+        hdSq_eq _ _ _ _ hsa' hsc, hdSq_eq _ _ _ _ hsa' hsc']
     ring
   have hPQ_cs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ P Q
   have h1_ac : 0 ≤ 1 - ∑ i, a i * c i := by
@@ -422,6 +430,7 @@ private lemma klein_sqrt_triangle {d : ℕ} (a b c : Fin d → ℝ)
 
 /-- **Theorem 1 (`A56` / `A-20`): Hyperbolic Geometry (`ℍ^d`), Poincaré Ball Isometry (`𝔹^d`),
 Hyperbolic Ptolemy Inequality, and Gromov `2 log 2`-Hyperbolicity vs. Star Trees & `ℝ²`**. -/
+set_option maxHeartbeats 800000 in
 theorem hyperbolic_lorentz_poincare_and_gromov :
     -- (1) Metric axioms (incl. reversed CS & full triangle inequality) on ℍ^d for ALL d : ℕ
     (∀ {d : ℕ} (u v w : Fin (d + 1) → ℝ),
@@ -522,8 +531,9 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
         rw [Real.cosh_add, hypDist, hypDist, cosh_arcoshR ha1, cosh_arcoshR hb1,
             sinh_arcoshR ha1, sinh_arcoshR hb1]
       rw [← hcosh_add] at hbound
-      have := arcoshR_mono hc1 hbound
-      rwa [arcoshR_cosh (add_nonneg (arcoshR_nonneg ha1) (arcoshR_nonneg hb1))] at this
+      have hmono := arcoshR_mono hc1 hbound
+      rw [arcoshR_cosh (add_nonneg (arcoshR_nonneg ha1) (arcoshR_nonneg hb1))] at hmono
+      exact hmono
   have hl2p : ∀ {d : ℕ} (u : Fin (d + 1) → ℝ), IsHyperboloid u →
       ∑ i : Fin d, (lorentzToPoincare u i) ^ 2 < 1 ∧
       poincareToLorentz (lorentzToPoincare u) = u := by
@@ -538,7 +548,7 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
     have hnorm : ∑ i : Fin d, (lorentzToPoincare u i) ^ 2 = (u 0 - 1) / (u 0 + 1) := by
       calc ∑ i : Fin d, (u i.succ / (1 + u 0)) ^ 2
           = (∑ i : Fin d, u i.succ ^ 2) / (1 + u 0) ^ 2 := by
-            rw [Finset.sum_div]; exact Finset.sum_congr rfl fun _ _ => by ring
+            simp only [div_pow, ← Finset.sum_div]; congr 1; ring
         _ = (u 0 - 1) / (u 0 + 1) := by rw [hSu]; field_simp [hden_pos.ne']; ring
     have hlt : ∑ i : Fin d, (lorentzToPoincare u i) ^ 2 < 1 := by
       rw [hnorm, div_lt_one (by linarith)]; linarith
@@ -551,7 +561,7 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
     · simp only [poincareToLorentz, Fin.cons_zero, h1p, h1m]
       field_simp [(by linarith : u 0 + 1 ≠ 0)]
     · simp only [poincareToLorentz, Fin.cons_succ, lorentzToPoincare, h1m]
-      field_simp [(by linarith : u 0 + 1 ≠ 0)]
+      field_simp [(by linarith : u 0 + 1 ≠ 0), (by linarith : 1 + u 0 ≠ 0)]; ring
   have hp2l : ∀ {d : ℕ} (x y : Fin d → ℝ),
       ∑ i : Fin d, x i ^ 2 < 1 → ∑ i : Fin d, y i ^ 2 < 1 →
       IsHyperboloid (poincareToLorentz x) ∧
@@ -568,23 +578,23 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
       simp only [lorentzInner, poincareToLorentz, Fin.cons_zero, Fin.cons_succ]
       have hsum : ∑ i : Fin d, (2 * x i / (1 - rx)) * (2 * x i / (1 - rx)) =
           4 * rx / (1 - rx) ^ 2 := by
-        rw [Finset.sum_div, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
+        rw [Finset.mul_sum, Finset.sum_div]; exact Finset.sum_congr rfl fun _ _ => by ring
       rw [hsum]; field_simp [hdx.ne']; ring
     have hinv : lorentzToPoincare (poincareToLorentz x) = x := by
       funext i; simp only [lorentzToPoincare, poincareToLorentz, Fin.cons_zero, Fin.cons_succ]
-      field_simp [hdx.ne']; ring
+      field_simp [hdx.ne']; try ring
     have hdist : hypDist (poincareToLorentz x) (poincareToLorentz y) = poincareDist x y := by
       unfold hypDist poincareDist; congr 1
       simp only [lorentzInner, poincareToLorentz, Fin.cons_zero, Fin.cons_succ]
       have hxy : ∑ i : Fin d, (2 * x i / (1 - rx)) * (2 * y i / (1 - ry)) =
           4 * (∑ i : Fin d, x i * y i) / ((1 - rx) * (1 - ry)) := by
-        rw [Finset.sum_div, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
+        rw [Finset.mul_sum, Finset.sum_div]; exact Finset.sum_congr rfl fun _ _ => by ring
       have hdiff : ∑ i : Fin d, (x i - y i) ^ 2 = rx + ry - 2 * ∑ i : Fin d, x i * y i := by
         calc ∑ i : Fin d, (x i - y i) ^ 2
             = ∑ i : Fin d, (x i ^ 2 + y i ^ 2 - 2 * (x i * y i)) :=
               Finset.sum_congr rfl fun _ _ => by ring
           _ = rx + ry - 2 * ∑ i : Fin d, x i * y i := by
-              simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
+              simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]; rfl
       rw [hxy, hdiff]; field_simp [hdx.ne', hdy.ne']; ring
     exact ⟨hhyp, hinv, hdist⟩
   have hsinh_half : ∀ {d : ℕ} (x y : Fin d → ℝ),
@@ -598,7 +608,7 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
     have hAnn : 0 ≤ A := div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _)
       (mul_nonneg (by linarith) (by linarith))
     have hcosh : Real.cosh (poincareDist x y) = 1 + 2 * A := by
-      unfold poincareDist; rw [cosh_arcoshR (by linarith)]; dsimp [A]; ring
+      unfold poincareDist; rw [cosh_arcoshR (by dsimp [A]; linarith [hAnn])]; dsimp [A]; ring
     have hhalf_sq : Real.sinh (poincareDist x y / 2) ^ 2 = A := by
       have hid : Real.cosh (2 * (poincareDist x y / 2)) = 1 + 2 * Real.sinh (poincareDist x y / 2) ^ 2 := by
         rw [show 2 * (poincareDist x y / 2) = poincareDist x y / 2 + poincareDist x y / 2 by ring,
@@ -607,7 +617,7 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
       rw [show 2 * (poincareDist x y / 2) = poincareDist x y by ring, hcosh] at hid
       linarith
     have hsnn : 0 ≤ Real.sinh (poincareDist x y / 2) :=
-      Real.sinh_nonneg_iff.mpr (by unfold poincareDist; linarith [arcoshR_nonneg (show 1 ≤ 1 + 2 * A by linarith)])
+      Real.sinh_nonneg_iff.mpr (by unfold poincareDist; have := arcoshR_nonneg (show 1 ≤ 1 + 2 * A by linarith); dsimp [A] at this; linarith)
     rw [← Real.sqrt_div (Finset.sum_nonneg fun _ _ => sq_nonneg _)]
     exact ((Real.sqrt_eq_iff_eq_sq hAnn hsnn).mpr hhalf_sq.symm).symm
   have hptolemy : ∀ {d : ℕ} (u v z w : Fin (d + 1) → ℝ),
@@ -622,8 +632,8 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
     have hs := (hl2p z hz).1; have ht := (hl2p w hw).1
     have hd_eq : ∀ a b, IsHyperboloid a → IsHyperboloid b →
         hypDist a b = poincareDist (lorentzToPoincare a) (lorentzToPoincare b) := fun a b ha hb => by
-      rw [← (hl2p a ha).2, ← (hl2p b hb).2]
-      exact (hp2l _ _ (hl2p a ha).1 (hl2p b hb).1).2.2
+      have h1 := (hp2l (lorentzToPoincare a) (lorentzToPoincare b) (hl2p a ha).1 (hl2p b hb).1).2.2
+      rwa [(hl2p a ha).2, (hl2p b hb).2] at h1
     rw [hd_eq u z hu hz, hd_eq v w hv hw, hd_eq u v hu hv, hd_eq z w hz hw,
         hd_eq u w hu hw, hd_eq v z hv hz,
         hsinh_half x s hx hs, hsinh_half y t hy ht,
@@ -919,6 +929,7 @@ def quatToMat (q : Quat4) : Matrix (Fin 3) (Fin 3) ℝ :=
 /-- **Theorem 2 (`A56` / `A-20` — Closes `A55` Converse-Cayley Gap!): Converse Cayley Transform
 `O(n) \ {-1} ↔ so(n)`, Lie Isomorphism `(ℝ³, ×) ≃ so(3)`, Rodrigues' `SO(3)` Formula, and Unit
 Quaternion `S³ → SO(3)` Double Cover**. -/
+set_option maxHeartbeats 800000 in
 theorem converse_cayley_rodrigues_and_quaternion_so3 :
     -- (1) Converse Cayley: every Q ∈ O(n) with -1 ∉ spec(Q) comes uniquely from A ∈ so(n)
     (∀ {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ),
@@ -934,7 +945,7 @@ theorem converse_cayley_rodrigues_and_quaternion_so3 :
     -- (3) Rodrigues' rotation formula on SO(3)
     (∀ (u : Fin 3 → ℝ) (θ θ₁ θ₂ : ℝ), u ⬝ᵥ u = 1 →
       (∀ v : Fin 3 → ℝ, (rodrigues u θ).mulVec v =
-        Real.cos θ • v + Real.sin θ • cross3 u v + (1 - Real.cos θ) * (u ⬝ᵥ v) • u) ∧
+        Real.cos θ • v + Real.sin θ • cross3 u v + ((1 - Real.cos θ) * (u ⬝ᵥ v)) • u) ∧
       (rodrigues u θ)ᵀ * rodrigues u θ = 1 ∧ (rodrigues u θ).det = 1 ∧
       rodrigues u 0 = 1 ∧
       rodrigues u θ₁ * rodrigues u θ₂ = rodrigues u (θ₁ + θ₂) ∧
@@ -967,7 +978,7 @@ theorem converse_cayley_rodrigues_and_quaternion_so3 :
         _ = (1 + Q)⁻¹ * ((1 - Q) * (1 + Q)) * (1 + Q)⁻¹ := by
             congr 2; noncomm_ring
         _ = (1 + Q)⁻¹ * (1 - Q) := by
-            rw [Matrix.mul_assoc ((1 + Q)⁻¹) (1 - Q), Matrix.mul_assoc (1 - Q), hinv_r, Matrix.mul_one]
+            rw [Matrix.mul_assoc (1 + Q)⁻¹ (1 - Q), Matrix.mul_assoc (1 + Q)⁻¹ _ (1 + Q)⁻¹, Matrix.mul_assoc (1 - Q), hinv_r, Matrix.mul_one]
     have h1Qt_inv : (1 + Qᵀ)⁻¹ = (1 + Q)⁻¹ * Q := by
       apply Matrix.inv_eq_right_inv
       calc (1 + Qᵀ) * ((1 + Q)⁻¹ * Q)
@@ -1017,8 +1028,10 @@ theorem converse_cayley_rodrigues_and_quaternion_so3 :
         rw [← Matrix.det_transpose, Matrix.transpose_sub, Matrix.transpose_one, hAskew, sub_neg_eq_add]
       have hdet_ne : (1 + A55.cayley Q).det ≠ 0 :=
         ((Matrix.isUnit_iff_isUnit_det _).mp hUA).ne_zero
-      rw [← hback, A55.cayley, Matrix.det_mul, Matrix.det_nonsing_inv, hdet_num,
-          mul_inv_cancel₀ hdet_ne]
+      have hdet_b : (A55.cayley (A55.cayley Q)).det = 1 := by
+        rw [A55.cayley, Matrix.det_mul, Matrix.det_nonsing_inv, Ring.inverse_eq_inv',
+            hdet_num, mul_inv_cancel₀ hdet_ne]
+      rw [hback] at hdet_b; exact hdet_b
     exact ⟨hAskew, hUA, hback, hdet1⟩
   have hhat : ∀ u v : Fin 3 → ℝ,
       (hat3 u)ᵀ = -hat3 u ∧
@@ -1036,7 +1049,7 @@ theorem converse_cayley_rodrigues_and_quaternion_so3 :
     refine ⟨![A 2 1, A 0 2, A 1 0], ?_, ?_⟩
     · ext i j; fin_cases i <;> fin_cases j <;>
         simp only [hat3, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Fin.isValue] <;> linarith [hent 0 0, hent 1 1, hent 2 2, hent 0 1, hent 0 2, hent 1 2]
+          Matrix.head_cons, Fin.isValue] <;> linarith [hent 0 0, hent 1 1, hent 2 2, hent 0 1, hent 0 2, hent 1 2]
     · intro u hu; funext k; fin_cases k
       · have := congrArg (fun M => M 2 1) hu; simpa [hat3] using this
       · have := congrArg (fun M => M 0 2) hu; simpa [hat3] using this
@@ -1297,7 +1310,7 @@ theorem stiefel_and_grassmannian_geometry :
       frobNormSq G = frobNormSq (stiefelProj U G) + frobNormSq (G - stiefelProj U G) := by
     intro n p U G H Z hU
     have hsym_t : ∀ M : Matrix (Fin p) (Fin p) ℝ, (symPart M)ᵀ = symPart M := fun M => by
-      simp [symPart, Matrix.transpose_smul, add_comm]
+      simp [symPart, Matrix.transpose_smul, Matrix.transpose_add, add_comm]
     have hUtP : Uᵀ * stiefelProj U G = Uᵀ * G - symPart (Uᵀ * G) := by
       simp [stiefelProj, Matrix.mul_sub, ← Matrix.mul_assoc, hU]
     have htan : IsStiefelTan U (stiefelProj U G) := by
@@ -1309,7 +1322,8 @@ theorem stiefel_and_grassmannian_geometry :
     have hsym_skew : ∀ M : Matrix (Fin p) (Fin p) ℝ, symPart (M - symPart M) = 0 := fun M => by
       ext i j; simp [symPart]; ring
     have hidemp : stiefelProj U (stiefelProj U G) = stiefelProj U G := by
-      unfold stiefelProj; rw [hUtP, hsym_skew, Matrix.mul_zero, sub_zero]
+      conv_lhs => unfold stiefelProj
+      rw [hUtP, hsym_skew, Matrix.mul_zero, sub_zero]
     have hself : frobInner (stiefelProj U G) H = frobInner G (stiefelProj U H) := by
       unfold frobInner stiefelProj
       rw [Matrix.transpose_sub, Matrix.sub_mul, Matrix.trace_sub, Matrix.mul_sub, Matrix.trace_sub]
@@ -1324,14 +1338,13 @@ theorem stiefel_and_grassmannian_geometry :
               show (Aᵀ * B).trace = (Bᵀ * A).trace by
                 rw [← Matrix.trace_transpose (Aᵀ * B), Matrix.transpose_mul, Matrix.transpose_transpose],
               Matrix.trace_mul_comm Bᵀ A]
-          congr 1; rw [Matrix.trace_mul_comm B A, Matrix.trace_mul_comm Bᵀ A, add_comm]
         have : (symPart (Uᵀ * H) * (Gᵀ * U)).trace = (symPart (Uᵀ * G) * (Uᵀ * H)).trace := by
           calc (symPart (Uᵀ * H) * (Gᵀ * U)).trace
               = (symPart (Uᵀ * H) * (Uᵀ * G)ᵀ).trace := by
                 rw [Matrix.transpose_mul, Matrix.transpose_transpose]
             _ = (Uᵀ * H * symPart (Uᵀ * G)ᵀ).trace := htr _ _
             _ = (symPart (Uᵀ * G) * (Uᵀ * H)).trace := by
-                rw [hsym_t, Matrix.trace_mul_comm]
+                rw [Matrix.trace_mul_comm]; congr 1; ext i j; simp [symPart]; ring
         exact this
       rw [this, Matrix.trace_mul_comm]
     have horth : IsStiefelTan U Z → frobInner (G - stiefelProj U G) Z = 0 := fun hZ => by
@@ -1342,8 +1355,8 @@ theorem stiefel_and_grassmannian_geometry :
       have hMt : Mᵀ = -M := by
         have := congrArg (fun X => X - Zᵀ * U) hZ
         simp only [zero_sub] at this
-        have : Zᵀ * U = Mᵀ := by dsimp [M]; rw [Matrix.transpose_mul, Matrix.transpose_transpose]
-        linarith
+        have hMt' : Zᵀ * U = Mᵀ := by dsimp [M]; rw [Matrix.transpose_mul, Matrix.transpose_transpose]
+        ext i j; have h1 := congrArg (fun X => X i j) hZ; have h2 := congrArg (fun X => X i j) hMt'; simp at h1 h2 ⊢; linarith
       have htr : (S * M).trace = -(S * M).trace := by
         calc (S * M).trace = (S * M)ᵀ.trace := (Matrix.trace_transpose _).symm
           _ = (Mᵀ * Sᵀ).trace := by rw [Matrix.transpose_mul]
@@ -1411,6 +1424,7 @@ theorem stiefel_and_grassmannian_geometry :
           show (Qᵀ * (Q * S)).trace = S.trace by rw [← Matrix.mul_assoc, hQ, Matrix.one_mul],
           show (Sᵀ * (Qᵀ * Q)).trace = S.trace by
             rw [hQ, Matrix.mul_one, Matrix.trace_transpose],
+          show (Qᵀ * Q * S).trace = S.trace by rw [hQ, Matrix.one_mul],
           show ((Q * S)ᵀ * (Q * S)).trace = ((Q * S)ᵀ * (Q * S)).trace from rfl,
           Matrix.sub_mul, Matrix.one_mul, Matrix.trace_sub]
       ring
@@ -1428,7 +1442,8 @@ theorem stiefel_and_grassmannian_geometry :
           ∑ r : Fin n, ((W * U) r i - (Q * U) r i) ^ 2 := by
       have h1 : (((1 : Matrix (Fin p) (Fin p) ℝ) - Wᵀ * Q) * S).trace =
           ∑ i : Fin p, hS.eigenvalues i * ((1 : Matrix (Fin p) (Fin p) ℝ) - (W * U)ᵀ * (Q * U)) i i := by
-        rw [hspec, show ((1 : Matrix (Fin p) (Fin p) ℝ) - Wᵀ * Q) * (U * Matrix.diagonal hS.eigenvalues * Uᵀ) =
+        conv_lhs => rw [hspec]
+        rw [show ((1 : Matrix (Fin p) (Fin p) ℝ) - Wᵀ * Q) * (U * Matrix.diagonal hS.eigenvalues * Uᵀ) =
               (((1 - Wᵀ * Q) * U) * Matrix.diagonal hS.eigenvalues) * Uᵀ by simp [Matrix.mul_assoc],
             Matrix.trace_mul_comm _ Uᵀ, ← Matrix.mul_assoc Uᵀ,
             show Uᵀ * (1 - Wᵀ * Q) * U = 1 - (W * U)ᵀ * (Q * U) by
@@ -1460,15 +1475,16 @@ theorem stiefel_and_grassmannian_geometry :
                       2 * ((W * U) r i * (Q * U) r i)) := Finset.sum_congr rfl fun _ _ => by ring
                 _ = _ := by simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
           _ = 2 - 2 * ((W * U)ᵀ * (Q * U)) i i := by
-              rw [hWUi, hQUi]; simp [Matrix.mul_apply, Matrix.transpose_apply]; ring
+              rw [hWUi, hQUi]; simp only [Matrix.mul_apply, Matrix.transpose_apply]; ring
       rw [hsq]; simp only [Matrix.sub_apply, Matrix.one_apply_eq]; ring
     have heig_nn : ∀ i : Fin p, 0 ≤ hS.eigenvalues i := fun i => by
       have hMv := hS.mulVec_eigenvectorBasis i
       have hnn := hpsd (hS.eigenvectorBasis i)
       rw [hMv, dotProduct_smul, smul_eq_mul] at hnn
       have hnorm : (hS.eigenvectorBasis i : Fin p → ℝ) ⬝ᵥ (hS.eigenvectorBasis i : Fin p → ℝ) = 1 := by
-        have := hS.eigenvectorBasis.orthonormal.1 i
-        simpa [EuclideanSpace.norm_eq, Real.sqrt_eq_one, dotProduct, sq] using this
+        have h := hS.eigenvectorBasis.orthonormal.1 i
+        rw [EuclideanSpace.norm_eq, Real.sqrt_eq_one] at h
+        simpa [dotProduct, sq] using h
       linarith
     have hgap : frobNormSq (W - Q * S) - frobNormSq (Q - Q * S) =
         ∑ i : Fin p, hS.eigenvalues i * ∑ r : Fin n, ((W * U) r i - (Q * U) r i) ^ 2 := by
@@ -1495,8 +1511,9 @@ theorem stiefel_and_grassmannian_geometry :
         have hpos := hpd (hS.eigenvectorBasis i) hvne
         rw [hMv, dotProduct_smul, smul_eq_mul] at hpos
         have hnorm : (hS.eigenvectorBasis i : Fin p → ℝ) ⬝ᵥ (hS.eigenvectorBasis i : Fin p → ℝ) = 1 := by
-          have := hS.eigenvectorBasis.orthonormal.1 i
-          simpa [EuclideanSpace.norm_eq, Real.sqrt_eq_one, dotProduct, sq] using this
+          have h := hS.eigenvectorBasis.orthonormal.1 i
+          rw [EuclideanSpace.norm_eq, Real.sqrt_eq_one] at h
+          simpa [dotProduct, sq] using h
         linarith
       have hrow0 : ∑ r' : Fin n, ((W * U) r' i - (Q * U) r' i) ^ 2 = 0 :=
         (mul_eq_zero.mp hi).resolve_left heig_pos.ne'
@@ -1542,7 +1559,7 @@ theorem stiefel_and_grassmannian_geometry :
       simp
     have hcross : frobInner (U * Uᵀ) (V * Vᵀ) = frobNormSq (Uᵀ * V) := by
       unfold frobInner frobNormSq
-      rw [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_mul, Matrix.transpose_transpose,
+      rw [Matrix.transpose_mul U Uᵀ, Matrix.transpose_transpose,
           show (U * Uᵀ * (V * Vᵀ)).trace = (Vᵀ * U * (Uᵀ * V)).trace by
             rw [show U * Uᵀ * (V * Vᵀ) = U * (Uᵀ * V) * Vᵀ by simp [Matrix.mul_assoc],
                 Matrix.trace_mul_comm _ Vᵀ, ← Matrix.mul_assoc]]
@@ -1682,7 +1699,8 @@ private lemma chebT_deg_lc : ∀ n : ℕ, 1 ≤ n →
     | 1 => simp [chebT]
     | 2 =>
       have heq : chebT 2 = Polynomial.C (2 : ℝ) * Polynomial.X ^ 2 - 1 := by
-        simp [chebT]; ring
+        show 2 * Polynomial.X * Polynomial.X - 1 = Polynomial.C (2 : ℝ) * Polynomial.X ^ 2 - 1
+        rw [show (2 : Polynomial ℝ) = Polynomial.C 2 by simp]; ring
       rw [heq]
       have hd : (Polynomial.C (2 : ℝ) * Polynomial.X ^ 2 - 1).natDegree = 2 := by
         compute_degree!
@@ -1694,11 +1712,11 @@ private lemma chebT_deg_lc : ∀ n : ℕ, 1 ≤ n →
       have h0 := ih (k + 1) (by omega) (by omega)
       have hdegA : (2 * Polynomial.X * chebT (k + 2)).natDegree = k + 3 := by
         have hlcA : (2 * Polynomial.X : Polynomial ℝ).leadingCoeff * (chebT (k + 2)).leadingCoeff ≠ 0 := by
-          rw [show (2 * Polynomial.X : Polynomial ℝ) = Polynomial.C 2 * Polynomial.X by simp,
-              Polynomial.leadingCoeff_C_mul_X, h1.2]; positivity
+          rw [show (2 * Polynomial.X : Polynomial ℝ) = Polynomial.C (2 : ℝ) * Polynomial.X by simp,
+              Polynomial.leadingCoeff_mul, Polynomial.leadingCoeff_C, Polynomial.leadingCoeff_X, h1.2]; positivity
         rw [Polynomial.natDegree_mul' hlcA,
-            show (2 * Polynomial.X : Polynomial ℝ) = Polynomial.C 2 * Polynomial.X by simp,
-            Polynomial.natDegree_C_mul_X (by norm_num : (2 : ℝ) ≠ 0), h1.1]; omega
+            show (2 * Polynomial.X : Polynomial ℝ) = Polynomial.C (2 : ℝ) * Polynomial.X by simp,
+            Polynomial.natDegree_C_mul (by norm_num : (2 : ℝ) ≠ 0), Polynomial.natDegree_X, h1.1]; omega
       have hlt : (chebT (k + 1)).natDegree < (2 * Polynomial.X * chebT (k + 2)).natDegree := by
         omega
       have hdeg : (chebT (k + 3)).natDegree = k + 3 := by
@@ -1760,7 +1778,7 @@ private lemma ivt_open_root (q : Polynomial ℝ) {a b : ℝ} (hab : a < b)
     obtain ⟨r, ⟨hra, hrb⟩, hr⟩ := intermediate_value_Icc hab.le hcont ⟨ha.le, hb.le⟩
     refine ⟨r, ⟨lt_of_le_of_ne hra (fun h => by subst h; linarith),
                 lt_of_le_of_ne hrb (fun h => by subst h; linarith)⟩, hr⟩
-  · have ha' : 0 < q.eval a := by nlinarith [lt_or_eq_of_le (not_lt.mp ha)]
+  · have ha' : 0 < q.eval a := by rcases lt_or_eq_of_le (not_lt.mp ha) with h | h; · exact h; · rw [← h] at hneg; simp at hneg
     have hb : q.eval b < 0 := by nlinarith
     obtain ⟨r, ⟨hra, hrb⟩, hr⟩ := intermediate_value_Icc' hab.le hcont ⟨hb.le, ha'.le⟩
     refine ⟨r, ⟨lt_of_le_of_ne hra (fun h => by subst h; linarith),
@@ -1849,7 +1867,7 @@ theorem chebyshev_minimax_and_christoffel_darboux :
       have hc0 : q.coeff n = 0 := by
         dsimp only [q]
         rw [Polynomial.coeff_sub,
-            show (Polynomial.C M * chebT n).coeff n = 1 by rw [← hMT_deg]; exact hMT_lc,
+            show (Polynomial.C M * chebT n).coeff n = 1 by rw [Polynomial.leadingCoeff, hMT_deg] at hMT_lc; exact hMT_lc,
             show p.coeff n = 1 by rw [← hdeg]; exact hmon.leadingCoeff, sub_self]
       have hqne : q ≠ 0 := fun h0 => by simp [h0] at hqn; omega
       exact Polynomial.leadingCoeff_ne_zero.mpr hqne (by rw [Polynomial.leadingCoeff, hqn, hc0])
@@ -1869,7 +1887,7 @@ theorem chebyshev_minimax_and_christoffel_darboux :
         set t : ℝ := ((n - k : ℕ) : ℝ) * Real.pi / n
         have hn_pos : (0 : ℝ) < n := by exact_mod_cast hn
         have ht_pos : 0 < t := by
-          dsimp [t]; positivity
+          dsimp [t]; exact div_pos (mul_pos (by exact_mod_cast (by omega : 0 < n - k)) Real.pi_pos) hn_pos
         have ht_lt : t < Real.pi := by
           dsimp [t]; rw [div_lt_iff₀ hn_pos]
           have : ((n - k : ℕ) : ℝ) < n := by exact_mod_cast (by omega)
@@ -1907,7 +1925,7 @@ theorem chebyshev_minimax_and_christoffel_darboux :
             | succ j ih =>
               by_cases hj : j = 0
               · subst hj; exact hz_strict 0 (by omega)
-              · exact (ih (by omega) (by omega)).trans (hz_strict j (by omega))
+              · exact lt_trans (ih (by omega) (by omega)) (hz_strict j (by omega))
           have hnn : z k < z n := by
             clear hsk hq0 hpval
             obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt hkn
@@ -1922,11 +1940,11 @@ theorem chebyshev_minimax_and_christoffel_darboux :
           rcases neg_one_pow_eq_or ℝ (n - k) with h1 | h1
           · have hmax : IsLocalMax (fun x => p.eval x) (z k) := by
               refine Filter.mem_of_superset (Ioo_mem_nhds hz_oo.1 hz_oo.2) fun x hx => ?_
-              rw [hpval, h1, mul_one]; exact (abs_le.mp (hall x ⟨hx.1.le, hx.2.le⟩)).2
+              change p.eval x ≤ p.eval (z k); rw [hpval, h1, mul_one]; exact (abs_le.mp (hall x ⟨hx.1.le, hx.2.le⟩)).2
             exact hmax.hasDerivAt_eq_zero (p.hasDerivAt (z k))
           · have hmin : IsLocalMin (fun x => p.eval x) (z k) := by
               refine Filter.mem_of_superset (Ioo_mem_nhds hz_oo.1 hz_oo.2) fun x hx => ?_
-              rw [hpval, h1, mul_neg_one]; exact (abs_le.mp (hall x ⟨hx.1.le, hx.2.le⟩)).1
+              change p.eval (z k) ≤ p.eval x; rw [hpval, h1, mul_neg_one]; exact (abs_le.mp (hall x ⟨hx.1.le, hx.2.le⟩)).1
             exact hmin.hasDerivAt_eq_zero (p.hasDerivAt (z k))
         have hqd0 : q.derivative.eval (z k) = 0 := by
           dsimp [q]; simp [Polynomial.derivative_sub, Polynomial.derivative_mul, hT_deriv0 k hk1 hkn, hpd0]
@@ -1982,14 +2000,14 @@ theorem chebyshev_minimax_and_christoffel_darboux :
               · simp [hlt, m_fn]; split_ifs <;> omega
             refine ⟨insert (z (m + 1)) S, fun r hr => ?_, ?_⟩
             · rcases Finset.mem_insert.mp hr with rfl | hrS
-              · exact ⟨⟨le_of_lt (lt_of_le_of_lt (by
-                  clear hs1 hq1 hdvd1 hgain hnotmem hmono hSprop hSsum
-                  induction m with
-                  | zero => exact le_rfl
-                  | succ j ihj => exact le_trans (ihj (by omega)) (hz_strict j (by omega)).le) hzm), le_rfl⟩, hdvd1⟩
+              · have hz0_le : ∀ t, t ≤ n → z 0 ≤ z t := fun t => by
+                    induction t with
+                    | zero => intro _; exact le_rfl
+                    | succ j ihj => intro hj; exact le_trans (ihj (by omega)) (hz_strict j (by omega)).le
+                exact ⟨⟨le_of_lt (lt_of_le_of_lt (hz0_le m (by omega)) hzm), le_rfl⟩, hdvd1⟩
               · exact ⟨⟨(hSprop r hrS).1.1, le_trans (hSprop r hrS).1.2 hzm.le⟩, (hSprop r hrS).2⟩
             · rw [Finset.sum_insert hnotmem]
-              split_ifs at hSsum ⊢ <;> omega
+              by_cases h1 : m < n <;> by_cases h2 : s m = 0 <;> by_cases h3 : m + 1 < n <;> simp_all [m_fn] <;> omega
           · by_cases hs0 : s m = 0
             · refine ⟨S, fun r hr => ⟨⟨(hSprop r hr).1.1, le_trans (hSprop r hr).1.2 hzm.le⟩,
                 (hSprop r hr).2⟩, ?_⟩
@@ -2018,12 +2036,11 @@ theorem chebyshev_minimax_and_christoffel_darboux :
               have hm_pos : 1 ≤ m_fn r₀ := by dsimp [m_fn]; split_ifs <;> omega
               refine ⟨insert r₀ S, fun r hr => ?_, ?_⟩
               · rcases Finset.mem_insert.mp hr with rfl | hrS
-                · have hz0_le : z 0 ≤ z m := by
-                    clear hs1 hs0 hs0_pos hs1_pos hneg hr_gt hr_lt hr0 hr_notmem hdvd0 hm_pos hmono hSprop hSsum
-                    induction m with
-                    | zero => exact le_rfl
-                    | succ j ihj => exact le_trans (ihj (by omega)) (hz_strict j (by omega)).le
-                  exact ⟨⟨le_trans hz0_le hr_gt.le, hr_lt.le⟩, hdvd0⟩
+                · have hz0_le : ∀ t, t ≤ n → z 0 ≤ z t := fun t => by
+                    induction t with
+                    | zero => intro _; exact le_rfl
+                    | succ j ihj => intro hj; exact le_trans (ihj (by omega)) (hz_strict j (by omega)).le
+                  exact ⟨⟨le_trans (hz0_le m (by omega)) hr_gt.le, hr_lt.le⟩, hdvd0⟩
                 · exact ⟨⟨(hSprop r hrS).1.1, le_trans (hSprop r hrS).1.2 hzm.le⟩, (hSprop r hrS).2⟩
               · rw [Finset.sum_insert hr_notmem]
                 simp only [hs0, and_false, ↓reduceIte] at hSsum
@@ -2058,15 +2075,16 @@ theorem chebyshev_minimax_and_christoffel_darboux :
     have hTge : 1 ≤ |(chebT n).eval y| := by
       have habs : |(chebT n).eval y| = (chebT n).eval |y| := by
         rcases le_or_gt 0 y with hy0 | hy0
-        · rw [abs_of_nonneg hy0, abs_of_nonneg]
-          rw [← cosh_arcoshR hy, chebT_eval_cosh]; exact (Real.cosh_pos _).le
-        · rw [abs_of_neg hy0, show y = -(-y) by ring, chebT_eval_neg, abs_mul, abs_pow,
+        · have hge1 : 1 ≤ y := by rwa [abs_of_nonneg hy0] at hy
+          rw [abs_of_nonneg hy0, abs_of_nonneg]
+          rw [← cosh_arcoshR hge1, chebT_eval_cosh]; exact (Real.cosh_pos _).le
+        · have hge1 : 1 ≤ -y := by rwa [abs_of_neg hy0] at hy
+          rw [abs_of_neg hy0, show y = -(-y) by ring, chebT_eval_neg, abs_mul, abs_pow,
               abs_neg, abs_one, one_pow, one_mul, abs_of_nonneg]
-          rw [← cosh_arcoshR (by linarith [abs_of_neg hy0]), chebT_eval_cosh]
-          exact (Real.cosh_pos _).le
+          rw [← cosh_arcoshR hge1, chebT_eval_cosh]; exact (Real.cosh_pos _).le
       rw [habs, ← cosh_arcoshR hy, chebT_eval_cosh]; exact Real.one_le_cosh _
     by_contra hlt; push_neg at hlt
-    have hTne : (chebT n).eval y ≠ 0 := fun h0 => by simp [h0] at hTge
+    have hTne : (chebT n).eval y ≠ 0 := fun h0 => by rw [h0, abs_zero] at hTge; linarith
     set c := p.eval y / (chebT n).eval y
     have hc_gt : 1 < |c| := by
       dsimp [c]; rw [abs_div, one_lt_div (by linarith)]; exact hlt
@@ -2121,7 +2139,11 @@ theorem chebyshev_minimax_and_christoffel_darboux :
       have heq : ((-1 : ℝ) ^ (n - k) * (if 0 ≤ c then 1 else -1) * r.eval (z k)) *
           ((-1 : ℝ) ^ (n - (k + 1)) * (if 0 ≤ c then 1 else -1) * r.eval (z (k + 1))) =
           -(r.eval (z k) * r.eval (z (k + 1))) := by
-        linear_combination (r.eval (z k) * r.eval (z (k + 1))) * (hpow * hsq + (hsq - 1))
+        calc ((-1 : ℝ) ^ (n - k) * (if 0 ≤ c then 1 else -1) * r.eval (z k)) *
+            ((-1 : ℝ) ^ (n - (k + 1)) * (if 0 ≤ c then 1 else -1) * r.eval (z (k + 1)))
+            = ((-1 : ℝ) ^ (n - k) * (-1 : ℝ) ^ (n - (k + 1))) *
+              ((if 0 ≤ c then (1 : ℝ) else -1) ^ 2) * (r.eval (z k) * r.eval (z (k + 1))) := by ring
+          _ = -(r.eval (z k) * r.eval (z (k + 1))) := by rw [hpow, hsq]; ring
       linarith
     choose ρ hρ_mem hρ0 using hroots
     have hρ_inj : ∀ i j (hi : i < n) (hj : j < n), ρ i hi = ρ j hj → i = j := by
@@ -2151,8 +2173,7 @@ theorem chebyshev_minimax_and_christoffel_darboux :
     have hynot : y ∉ Finset.univ.image f := by
       intro hm; obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hm
       have hz0_eq : z 0 = -1 := by
-        dsimp [z]; rw [Nat.sub_zero, mul_div_cancel₀ _ (by exact_mod_cast (by omega : n ≠ 0) : (n : ℝ) ≠ 0),
-          Real.cos_pi]
+        dsimp [z]; rw [mul_div_cancel₀ _ (by exact_mod_cast (by omega : n ≠ 0) : (n : ℝ) ≠ 0), Real.cos_pi]
       have hzn_eq : z n = 1 := by simp [z]
       have hz_le : ∀ a, a ≤ n → -1 ≤ z a ∧ z a ≤ 1 := fun a _ =>
         ⟨Real.neg_one_le_cos _, Real.cos_le_one _⟩
@@ -2187,8 +2208,8 @@ theorem chebyshev_minimax_and_christoffel_darboux :
     induction n with
     | zero =>
       simp only [Finset.sum_range_one, orthPoly, orthNorm, Polynomial.eval_one,
-        Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C]
-      field_simp [hh0.ne']; ring
+        Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, mul_one, one_mul]
+      ring
     | succ n ih =>
       rw [Finset.sum_range_succ, mul_add, ih]
       have hn : 0 < orthNorm h0 β n := hnorm_pos h0 β hh0 hβ n
@@ -2214,13 +2235,14 @@ theorem chebyshev_minimax_and_christoffel_darboux :
       have hterm0 : 0 < ((orthPoly α β 0).eval x) ^ 2 / orthNorm h0 β 0 := by
         simp [orthPoly, orthNorm, hh0]
       exact lt_of_lt_of_le hterm0 (Finset.single_le_sum
+        (f := fun k => ((orthPoly α β k).eval x) ^ 2 / orthNorm h0 β k)
         (fun k _ => div_nonneg (sq_nonneg _) (hnorm_pos h0 β hh0 hβ k).le)
         (Finset.mem_range.mpr (Nat.zero_lt_succ n)))
     let Sfn : ℝ → ℝ := fun t => ∑ k ∈ Finset.range (n + 1),
       (orthPoly α β k).eval t * (orthPoly α β k).eval x / orthNorm h0 β k
     have hSdiff : DifferentiableAt ℝ Sfn x := by
       dsimp only [Sfn]
-      exact DifferentiableAt.sum fun k _ =>
+      exact DifferentiableAt.fun_sum fun k _ =>
         (((orthPoly α β k).hasDerivAt x).differentiableAt.mul_const _).div_const _
     have hdL : HasDerivAt (fun t : ℝ => (t - x) * Sfn t) (Sfn x) x := by
       have h1 : HasDerivAt (fun t : ℝ => t - x) 1 x := (hasDerivAt_id x).sub_const x
@@ -2275,8 +2297,8 @@ theorem chebyshev_minimax_and_christoffel_darboux :
         calc ∑ k ∈ Finset.range N, 2 * Real.sin θ * Real.cos ((2 * (k : ℝ) + 1) * θ)
             = ∑ k ∈ Finset.range N, (Real.sin (2 * ((k + 1 : ℕ) : ℝ) * θ) - Real.sin (2 * (k : ℝ) * θ)) :=
               Finset.sum_congr rfl fun k _ => hstep k
-          _ = Real.sin (2 * (N : ℝ) * θ) - Real.sin (2 * (0 : ℝ) * θ) :=
-              Finset.sum_range_sub (fun k : ℕ => Real.sin (2 * (k : ℝ) * θ)) N
+          _ = Real.sin (2 * (N : ℝ) * θ) - Real.sin (2 * (0 : ℝ) * θ) := by
+              simpa using Finset.sum_range_sub (fun k : ℕ => Real.sin (2 * (k : ℝ) * θ)) N
           _ = Real.sin (2 * (N : ℝ) * θ) - Real.sin 0 := by simp
       have hsin_end : Real.sin (2 * (N : ℝ) * θ) = 0 := by
         dsimp [θ]; rw [show 2 * (N : ℝ) * ((m : ℝ) * Real.pi / (2 * N)) = (m : ℝ) * Real.pi by
@@ -2377,6 +2399,6 @@ theorem hyperbolic_quat_stiefel_cheb_a56_witness :
         chebT, Polynomial.eval_X]
       have hc1 : Real.cos (Real.pi / 4) ^ 2 = 1 / 2 := by
         rw [Real.cos_pi_div_four, div_pow, Real.sq_sqrt (by norm_num)]; norm_num
-      norm_num [hc3, hc1]
+      rw [hc3, neg_sq, hc1]; norm_num
 
 end TheoryLab.NNSubRiemannian.A56
