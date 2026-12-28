@@ -661,7 +661,7 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
     set s := lorentzToPoincare z; set t := lorentzToPoincare w
     have hx := (hl2p u hu).1; have hy := (hl2p v hv).1
     have hs := (hl2p z hz).1; have ht := (hl2p w hw).1
-    have hd_eq : ∀ a b, IsHyperboloid a → IsHyperboloid b →
+    have hd_eq : ∀ (a b : Fin (d + 1) → ℝ), IsHyperboloid a → IsHyperboloid b →
         hypDist a b = poincareDist (lorentzToPoincare a) (lorentzToPoincare b) := fun a b ha hb =>
       let h1 := (hp2l (lorentzToPoincare a) (lorentzToPoincare b) (hl2p a ha).1 (hl2p b hb).1).2.2
       ((congrArg₂ hypDist (hl2p a ha).2 (hl2p b hb).2).symm).trans h1
@@ -882,37 +882,43 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
     have hrad : ∀ a, 0 ≤ rad a := fun a => by cases a with | none => exact le_rfl | some i => exact hw i
     have hsd : ∀ a b, starDist w a b = if a = b then 0 else rad a + rad b := by
       intro a b; cases a <;> cases b <;> simp [starDist, rad]
+    have hsd_self : ∀ a, starDist w a a = 0 := fun a => by rw [hsd, if_pos rfl]
+    have hsd_ne : ∀ a b, a ≠ b → starDist w a b = rad a + rad b := fun a b h => by rw [hsd, if_neg h]
+    have hsd_symm : ∀ a b, starDist w a b = starDist w b a := fun a b => by
+      rw [hsd, hsd]; by_cases h : a = b
+      · subst h; rw [if_pos rfl, if_pos rfl]
+      · rw [if_neg h, if_neg (Ne.symm h), add_comm]
     have hsd_nn : ∀ a b, 0 ≤ starDist w a b := fun a b => by
       rw [hsd]; split_ifs; exact le_rfl; linarith [hrad a, hrad b]
     rw [le_max_iff]
     by_cases hxz : x = z
     · subst hxz
       by_cases hyt : y = t
-      · subst hyt; left; rw [hsd, if_pos rfl, hsd, if_pos rfl]; linarith [hsd_nn x y, hsd_nn x t]
+      · subst hyt; left; rw [hsd_self, hsd_self]; linarith [hsd_nn x y, hsd_nn x y]
       · by_cases hxy : x = y
-        · subst hxy; left; rw [hsd, if_pos rfl, hsd, if_pos rfl, zero_add, zero_add]
+        · subst hxy; left; rw [hsd_self, hsd_self, zero_add, zero_add]
         · by_cases hxt : x = t
-          · subst hxt; right; rw [hsd, if_pos rfl, hsd, if_pos rfl, zero_add, add_zero, hsd, if_neg (Ne.symm hyt), hsd, if_neg hyt]; linarith
-          · left; rw [hsd, if_pos rfl, zero_add, hsd, if_neg hyt, hsd, if_neg hxy, hsd, if_neg hxt]; linarith [hrad x]
+          · subst hxt; right; rw [hsd_self, hsd_self, zero_add, add_zero, hsd_symm y x]
+          · left; rw [hsd_self, zero_add, hsd_ne y t hyt, hsd_ne x y hxy, hsd_ne x t hxt]; linarith [hrad x]
     · by_cases hyt : y = t
       · subst hyt
         by_cases hxy : x = y
-        · subst hxy; left; rw [hsd, if_pos rfl, hsd, if_pos rfl, add_zero, zero_add]
+        · subst hxy; left; rw [hsd_self, hsd_self, add_zero, zero_add]
         · by_cases hzy : z = y
-          · subst hzy; right; rw [hsd, if_pos rfl, hsd, if_pos rfl, add_zero, add_zero]
-          · left; rw [hsd, if_pos rfl, add_zero, hsd, if_neg hxz, hsd, if_neg hxy, hsd, if_neg hzy]; linarith [hrad y]
+          · subst hzy; right; rw [hsd_self, hsd_self, add_zero, add_zero, hsd_symm x z]
+          · left; rw [hsd_self, add_zero, hsd_ne x z hxz, hsd_ne x y hxy, hsd_ne z y hzy]; linarith [hrad y]
       · by_cases h1 : x ≠ y ∧ z ≠ t
-        · left; rw [hsd, if_neg hxz, hsd, if_neg hyt, hsd, if_neg h1.1, hsd, if_neg h1.2]; linarith
+        · left; rw [hsd_ne x z hxz, hsd_ne y t hyt, hsd_ne x y h1.1, hsd_ne z t h1.2]; linarith
         · right
-          have h2 : x ≠ t ∧ y ≠ z := by
+          have h2 : x ≠ t ∧ z ≠ y := by
             constructor <;> intro h
             · rcases not_and_or.mp h1 with h' | h'
               · exact hyt ((not_not.mp h').symm.trans h)
               · exact hxz (h.trans (not_not.mp h').symm)
             · rcases not_and_or.mp h1 with h' | h'
-              · exact hxz ((not_not.mp h').trans h)
-              · exact hyt (h.trans (not_not.mp h'))
-          rw [hsd, if_neg hxz, hsd, if_neg hyt, hsd, if_neg h2.1, hsd, if_neg h2.2]; linarith
+              · exact hxz ((not_not.mp h').trans h.symm)
+              · exact hyt (h.symm.trans (not_not.mp h'))
+          rw [hsd_ne x z hxz, hsd_ne y t hyt, hsd_ne x t h2.1, hsd_ne z y h2.2]; linarith
   have heuc_not : ∀ δ : ℝ, 0 ≤ δ → ¬ IsGromovHyperbolic eucDist2 δ := by
     intro δ hδ hG
     set R := 5 * δ + 1
@@ -1024,7 +1030,15 @@ private lemma quat_orth_det_aux (q : Quat4) (hq : qNormSq q = 1) :
       simp only [Matrix.transpose_apply, Matrix.one_apply, Fin.zero_eta, Fin.mk_one,
         Fin.reduceFinMk, Fin.reduceEq, ↓reduceIte,
         qm00, qm01, qm02, qm10, qm11, qm12, qm20, qm21, qm22]
-    all_goals first | ring | (rw [← hn2]; ring)
+    · rw [← hn2]; ring
+    · ring
+    · ring
+    · ring
+    · rw [← hn2]; ring
+    · ring
+    · ring
+    · ring
+    · rw [← hn2]; ring
   · rw [Matrix.det_fin_three, qm00, qm01, qm02, qm10, qm11, qm12, qm20, qm21, qm22, ← hn3]
     ring
 
