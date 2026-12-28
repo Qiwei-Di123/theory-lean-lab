@@ -144,7 +144,6 @@ private lemma convex_finset_avg {E : Type*} [AddCommGroup E] [Module ℝ E]
           have hc : (k : ℝ) * t * (k : ℝ)⁻¹ = t := by field_simp [hk_pos.ne']
           rw [hc]
         rw [hstep1, ← mul_add, ← Finset.sum_range_succ]
-        rfl
       linarith [mul_le_mul_of_nonneg_left hih h1mt_nn]
 
 /-! ### 1. Firm Non-Expansiveness, Resolvents & Minty–Moreau Duality -/
@@ -1362,8 +1361,8 @@ theorem monotone_splitting_o47_witness :
       | zero => simp; nlinarith [sq_nonneg (u - 1 / 2)]
       | succ m =>
         simp only [Nat.succ_ne_zero, ite_false]
-        have hlin : (-(1 / 2 : ℝ) + (1 / 2) ^ (m + 1 + 1)) +
-            ((1 / 2 : ℝ) + -(-1 / 2 + (1 / 2) ^ (m + 1 + 1)) - 1) = -1 / 2 := by ring
+        have hlin : (-1 / 2 + (1 / 2 : ℝ) ^ (m + 1 + 1)) +
+            ((1 / 2 : ℝ) + -(-1 / 2 + (1 / 2 : ℝ) ^ (m + 1 + 1)) - 1) = -1 / 2 := by ring
         rw [hlin]; nlinarith [sq_nonneg (u - 1 / 2)]
     have hadmm_Z : ∀ k v, (1 / 2 : ℝ) * (z (k + 1)) ^ 2 - (1 / 2 : ℝ) * v ^ 2 ≤
         -inner ℝ (y k + (1 : ℝ) • (idL (x (k + 1)) + negIdL (z (k + 1)) - 1))
