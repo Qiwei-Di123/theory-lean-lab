@@ -898,14 +898,14 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
       · by_cases hxy : x = y
         · subst hxy; left; rw [hsd_self, hsd_self, zero_add, zero_add]
         · by_cases hxt : x = t
-          · subst hxt; right; rw [hsd_self, hsd_self, zero_add, add_zero, hsd_symm y x]
+          · subst hxt; right; rw [hsd_self, hsd_self, zero_add, zero_add, hsd_symm y x]
           · left; rw [hsd_self, zero_add, hsd_ne y t hyt, hsd_ne x y hxy, hsd_ne x t hxt]; linarith [hrad x]
     · by_cases hyt : y = t
       · subst hyt
         by_cases hxy : x = y
-        · subst hxy; left; rw [hsd_self, hsd_self, add_zero, zero_add]
+        · subst hxy; left; rw [hsd_self, hsd_self, add_zero, zero_add, hsd_symm y z]
         · by_cases hzy : z = y
-          · subst hzy; right; rw [hsd_self, hsd_self, add_zero, add_zero, hsd_symm x z]
+          · subst hzy; right; rw [hsd_self, hsd_self, add_zero, add_zero]
           · left; rw [hsd_self, add_zero, hsd_ne x z hxz, hsd_ne x y hxy, hsd_ne z y hzy]; linarith [hrad y]
       · by_cases h1 : x ≠ y ∧ z ≠ t
         · left; rw [hsd_ne x z hxz, hsd_ne y t hyt, hsd_ne x y h1.1, hsd_ne z t h1.2]; linarith
