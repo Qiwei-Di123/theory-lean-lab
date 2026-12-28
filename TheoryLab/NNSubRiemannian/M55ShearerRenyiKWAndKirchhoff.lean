@@ -691,9 +691,11 @@ theorem shearer_han_and_loomis_whitney {n : ℕ} {α : Type*} [Fintype α] [Deci
                     ← Fintype.prod_subtype_mul_prod_subtype (p := fun i : Fin n => i ∈ S)]
                 congr 1
                 · rw [← Finset.prod_coe_sort S (fun i => marg1 p i (x i))]
-                  refine Finset.prod_congr rfl fun i _ => ?_
-                  exact congrArg (marg1 p i.1)
-                    (congrFun (congrArg Prod.fst (e.apply_symm_apply (restrict S x, w))) i)
+                  exact Fintype.prod_equiv (Equiv.refl {i : Fin n // i ∈ S})
+                    (fun i => marg1 p i.1 (e.symm (restrict S x, w) i.1))
+                    (fun i => marg1 p i.1 (x i.1)) fun i =>
+                    congrArg (marg1 p i.1)
+                      (congrFun (congrArg Prod.fst (e.apply_symm_apply (restrict S x, w))) i)
                 · refine Fintype.prod_equiv
                     (Equiv.subtypeEquivRight fun i : Fin n => (Finset.mem_compl (s := S) (a := i)).symm)
                     (fun i : {i : Fin n // i ∉ S} => marg1 p i.1 (e.symm (restrict S x, w) i.1))
@@ -2246,7 +2248,8 @@ theorem kirchhoff_matrix_tree_and_cayley :
           let s2 : {ed // ed ∈ S.erase ed0} := ⟨(e (j0.succAbove j₂)).1, Finset.mem_erase.mpr ⟨hne2, (e (j0.succAbove j₂)).2⟩⟩
           have hval : mapEdge s1 = mapEdge s2 := congrArg Subtype.val h
           have h1 : s1 = s2 := @hmap_inj s1 s2 hval
-          have h1val : (e (j0.succAbove j₁)).1 = (e (j0.succAbove j₂)).1 := congrArg Subtype.val h1
+          have h1val : (e (j0.succAbove j₁)).1 = (e (j0.succAbove j₂)).1 :=
+            congrArg (fun z : {ed // ed ∈ S.erase ed0} => z.1) h1
           have hsucc : j0.succAbove j₁ = j0.succAbove j₂ := e.injective (Subtype.ext h1val)
           exact Fin.succAbove_right_injective hsucc
         have hcard_eq : Fintype.card (Fin k) = Fintype.card S' := by simp [hS'_card]
