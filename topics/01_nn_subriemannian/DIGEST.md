@@ -6674,3 +6674,40 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1954` 条声明（`55859` 常量）及 `O48` 全部 **11/11** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 222 个 Lean 文件，开辟全新 `O-13` 前沿！下一步按 `{M, A, D, O}` 轮换开辟全新 `M-14` 前沿 `M48` [鞅论、可选停时、Ville/`e`-值、Doob `L²`、Azuma–Hoeffding、Freedman/Bernstein、McDiarmid、Wald 与 Kelly]！**）。
 ---
+
+## 2026-12-28 · M48 验真卡片：【开辟全新 Level-2 前沿 `M-14` · **第 223 个 Lean 文件！**】鞅论、可选停时、Ville/`e`-值、Doob `L²`、Azuma–Hoeffding、Bernstein、McDiarmid、Wald 与 Kelly
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理 + 21 条引理，0 `sorry`、0 错误、0 自定义公理**；1 条无害未使用变量警告 `hc`；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52237152735` / `job 161538003658` / `commit 9d9cacb`，`3358/3358` jobs，`M48` 编译 **`13s`**，`check_integrity.py` **223** 文件通过，`Checked 1979 declarations (visited 55967 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **25/25 全部干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M48MartingalesVilleAndConcentration.lean`
+
+### 一句话白话
+**开辟全新前沿 `M-14`（鞅论与锐利集中不等式），在有限划分过滤上零公理锁死了序列统计与在线学习的四大引擎：可随意偷看的 Ville/`e`-值极大不等式与 Doob `L²` 极大不等式、打通 `D40` Hoeffding 引理的 Azuma–Hoeffding + 方差感知 Bernstein + 补齐 `M-10` 缺口的 McDiarmid 有界差分、Wald 一二阶停时恒等式，以及唯一对数最优 Kelly 押注 `e`-过程！**
+1. **塔式法则、可选停时、Ville 与 Doob `L²`（`martingale_optional_stopping_ville_and_doob`）**：
+   - 基于有限划分过滤 `tag : ℕ → Ω → α`（安全处理零概率原子！），证出无条件塔式法则与有界停时 `τ ≤ T` 下 Doob 可选停时定理（上鞅 `𝔼[S_τ] ≤ 𝔼[S_0]`、鞅相等、下鞅 `≥`）；
+   - **Ville 极大上鞅不等式**：对任意非负 `E_0 ≡ 1` 上鞅及任意 `α > 0`，**`P(∃ t ≤ T, E_t ≥ 1/α) ≤ α`**（现代 anytime-valid 安全测试与 `e`-值的基石！）；
+   - **Doob 极大下鞅不等式** 与 **精确 Doob `L²` 极大不等式** `𝔼[(max_{t ≤ T} S_t)²] ≤ 4 𝔼[S_T²]`（通过有限层蛋糕恒等式 + Cauchy–Schwarz 零测度论硬证！）。
+2. **Azuma–Hoeffding、Bernstein 与 McDiarmid（`azuma_bernstein_and_mcdiarmid`）**：
+   - 直接复用 `D40.hoeffding_cgf_le`，证出可预测适应界 Azuma–Hoeffding `exp(-2 ε² / ∑ c_t²)`；
+   - 初等证出全区间 `x < 3` 的 Bernstein MGF 界 `exp x ≤ 1 + x + x² / (2(1 - x/3))`，推出方差感知鞅 Bernstein 不等式 **`exp(-ε² / (2(V + K ε / 3)))`**；
+   - **完整补齐 `M-10` 缺口**：在任意有限积空间 `Fin n → A` 上构造 Doob 暴露鞅并严格证出 **McDiarmid 有界差分不等式** `P(f(X) - 𝔼[f(X)] ≥ ε) ≤ exp(-2 ε² / ∑ c_i²)`！
+3. **Wald 一二阶恒等式与 Kelly 对数最优 `e`-过程（`wald_identities_and_kelly_evalue`）**：
+   - 对有界停时 `τ ≤ T` 与常条件均值/方差增量，证出 `𝔼[S_τ] = μ 𝔼[τ]` 与 `𝔼[(S_τ - μ τ)²] = σ² 𝔼[τ]`；
+   - 在公平零假设 `p₀ = 1/2` 下 `1 ± λ` 对所有 `λ ∈ (-1, 1)` 均构成合法 `e`-值；在偏置硬币 `1/2 < p < 1` 下 **`λ* = 2p - 1`** 是对数增长率在 `(-1, 1)` 上的**唯一严格全局极大点**，精确达到 **`D_KL(p ‖ 1/2) > 0`**！
+
+### 成立前提（与诚实审阅注记）
+- 评定为 **`MINOR_DIFF`**（3 条透明说明）：
+  - **(a) Bernstein vs. 随机 Freedman**：当前形式化的是**确定性可预测方差上界** `∑ v_t ≤ V` 的鞅 Bernstein 不等式，而非停时事件 `{M_t - M_0 ≥ ε ∧ ⟨M⟩_t ≤ V}` 上的随机二次变差 Freedman 版本；
+  - **(b) 零测度原子处理**：`IsMartingale`/`IsSupermartingale`/`IsSubmartingale` 在 `∑ p = 0` 的零测度纤维上因 `condExp` 除零约定为 `0` 而要求 `M_t = 0`；但 `hazuma_core`、`mcdiarmid` 与 `wald_identities` 已显式仅在正测度纤维上要求条件等式；
+  - **(c) 有界停时**：Wald 一二阶恒等式假设有界停时 `τ ≤ T`（而非一般可积停时 `𝔼[τ] < ∞`）。
+
+### 极简具体例子（`martingale_concentration_m48_witness`）
+- **2 步公平硬币翻倍鞅（`1 → {2, 0} → {4, 0}`）**：随时偷看的 `P(max_{t ≤ 2} M_t ≥ 2) = 1/2` 精确打满 Ville 上界（比固定终点 `P(M_2 ≥ 2) = 1/4` 整整翻倍，量化了 p-hacking 偏差！）；Doob `L²` 核验 **`11/2 ≤ 16`**；
+- **Bernstein vs. Hoeffding（`p = 1/100, T = 100, ε = 5`）**：指数 `75/16 = 4.6875 > 9 · (1/2) = 4.5`（尖锐超过 **`9×`**！）；
+- **Kelly `e`-过程（`p = 3/4`）**：`λ* = 1/2`，精确增长率 `3/4 log(3/2) + 1/4 log(1/2) > 0`。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M48MartingalesVilleAndConcentration.lean` **4 条主定理 + 21 条引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `martingale_optional_stopping_ville_and_doob`、`azuma_bernstein_and_mcdiarmid`、`wald_identities_and_kelly_evalue`、`martingale_concentration_m48_witness` 及 `tower_mul`、`tower_exp`、`hitTime_isStoppingTime`、`exp_le_bernstein`、`condExp_exp_hoeffding`、`margExp_bounded_diff`、`margExp_condExp_eq`、`kelly_evalue_optimal` 等全部 25 条声明。
+- **Kernel 公理核查**：CI 全库 `1979` 条声明（`55967` 常量）及 `M48` 全部 **25/25** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 223 个 Lean 文件，开辟全新 `M-14` 前沿！下一步按 `{A, D, O, M}` 轮换开辟全新 `A-14` 前沿 `A49` [调和分析、循环卷积/CNN 等变充要性、Donoho–Stark 不确定性原理、Nyquist 混叠折叠、FNO 投影、NeRF 核与 Haar 小波多分辨]！**）。
+---

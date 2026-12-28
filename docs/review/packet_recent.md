@@ -20,14 +20,110 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `acbc7ca`, committed `2026-12-28 05:34:17 +0000`)
-- **Generated**: `2026-12-28 05:39 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 222 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `222` Lean files (`163,610` lines), **`1402`** public `theorem` declarations, **`550`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=48 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9d9cacb`, committed `2026-12-28 06:09:46 +0000`)
+- **Generated**: `2026-12-28 06:14 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 223 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `223` Lean files (`165,436` lines), **`1406`** public `theorem` declarations, **`571`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=48 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M48` — M48 (`M-14` | NEW Level-2 Frontier: Martingales, Ville/E-Values & Sharp Concentration)
+*File*: `TheoryLab/NNSubRiemannian/M48MartingalesVilleAndConcentration.lean` (1826 lines | 4 theorems, 21 lemmas, 15 defs)
+
+**Definitions**: `fExp`, `fProb`, `fiber`, `condExp`, `Adapted`, `Refines`, `IsMartingale`, `IsSupermartingale`, `IsSubmartingale`, `IsStoppingTime`, `hitTime`, `prodWeight`, `exposureTag`, `margExp`, `kellyLogGrowth`
+
+```lean
+theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
+    {p : Ω → ℝ} (hp : ∀ ω, 0 ≤ p ω) {tag : ℕ → Ω → α} {T : ℕ} (href : Refines tag) :
+    (∀ (S : ℕ → Ω → ℝ) (τ : Ω → ℕ),
+      IsSupermartingale p tag T S → IsStoppingTime tag T τ → fExp p (fun ω => S (τ ω) ω) ≤ fExp p (S 0)) ∧
+    (∀ (M : ℕ → Ω → ℝ) (τ : Ω → ℕ),
+      IsMartingale p tag T M → IsStoppingTime tag T τ → fExp p (fun ω => M (τ ω) ω) = fExp p (M 0)) ∧
+    (∀ (S : ℕ → Ω → ℝ) (τ : Ω → ℕ),
+      IsSubmartingale p tag T S → IsStoppingTime tag T τ → fExp p (S 0) ≤ fExp p (fun ω => S (τ ω) ω)) ∧
+    (∀ (E : ℕ → Ω → ℝ) (a : ℝ),
+      IsSupermartingale p tag T E →
+      (∀ t ≤ T, ∀ ω, 0 ≤ E t ω) →
+      (∀ ω, E 0 ω = 1) →
+      (∑ ω : Ω, p ω = 1) →
+      0 < a →
+      fProb p (fun ω => ∃ t ≤ T, 1 / a ≤ E t ω) ≤ a) ∧
+    (∀ (S : ℕ → Ω → ℝ) (c : ℝ),
+      IsSubmartingale p tag T S →
+      0 < c →
+      letI
+
+theorem azuma_bernstein_and_mcdiarmid :
+    (∀ {Ω α : Type*} [Fintype Ω] {p : Ω → ℝ} {tag : ℕ → Ω → α} {T : ℕ}
+      (M : ℕ → Ω → ℝ) (a b : ℕ → Ω → ℝ) (c : ℕ → ℝ) (ε : ℝ),
+      (∀ ω, 0 ≤ p ω) → (∑ ω, p ω = 1) → Refines tag →
+      IsMartingale p tag T M →
+      (∀ t < T, Adapted tag t (a t) ∧ Adapted tag t (b t)) →
+      (∀ t < T, ∀ ω, a t ω ≤ M (t + 1) ω - M t ω ∧ M (t + 1) ω - M t ω ≤ b t ω) →
+      (∀ t < T, 0 ≤ c t ∧ ∀ ω, b t ω - a t ω ≤ c t) →
+      0 ≤ ε → 0 < ∑ t ∈ Finset.range T, (c t) ^ 2 →
+      fProb p (fun ω => ε ≤ M T ω - M 0 ω) ≤
+        Real.exp (-2 * ε ^ 2 / ∑ t ∈ Finset.range T, (c t) ^ 2)) ∧
+    (∀ {Ω α : Type*} [Fintype Ω] {p : Ω → ℝ} {tag : ℕ → Ω → α} {T : ℕ}
+      (M : ℕ → Ω → ℝ) (v : ℕ → ℝ) (K V ε : ℝ),
+      (∀ ω, 0 ≤ p ω) → (∑ ω, p ω = 1) → Refines tag →
+      IsMartingale p tag T M →
+      0 < K → 0 < V → 0 ≤ ε →
+      (∀ t < T, ∀ ω, M (t + 1) ω - M t ω ≤ K) →
+      (∀ t < T, 0 ≤ v t ∧ ∀ ω, condExp p tag t (fun ω' => (M (t + 1) ω' - M t ω') ^ 2) ω ≤ v t) →
+      ∑ t ∈ Finset.range T, v t ≤ V →
+      fProb p (fun ω => ε ≤ M T ω - M 0 ω) ≤
+        Real.exp (-(ε ^ 2) / (2 * (V + K * ε / 3)))) ∧
+    (∀ {n : ℕ} {A : Type*} [Fintype A] (q : Fin n → A → ℝ) (f : (Fin n → A) → ℝ)
+      (c : Fin n → ℝ) (ε : ℝ),
+      (∀ i a, 0 ≤ q i a) → (∀ i, ∑ a : A, q i a = 1) →
+      (∀ i, 0 ≤ c i) →
+      (∀ (i : Fin n) (x : Fin n → A) (a : A),
+        |f x - f (Function.update x i a)| ≤ c i) →
+      0 ≤ ε → 0 < ∑ i : Fin n, (c i) ^ 2 →
+      fProb (prodWeight q) (fun x => ε ≤ f x - fExp (prodWeight q) f) ≤
+        Real.exp (-2 * ε ^ 2 / ∑ i : Fin n, (c i) ^ 2))
+
+theorem wald_identities_and_kelly_evalue :
+    (∀ {Ω α : Type*} [Fintype Ω] {p : Ω → ℝ} {tag : ℕ → Ω → α} {T : ℕ}
+      (S d : ℕ → Ω → ℝ) (τ : Ω → ℕ) (μ σSq : ℝ),
+      (∀ ω, 0 ≤ p ω) → Refines tag → IsStoppingTime tag T τ →
+      (∀ ω, S 0 ω = 0) →
+      (∀ t < T, ∀ ω, S (t + 1) ω = S t ω + d t ω) →
+      Adapted tag 0 (S 0) →
+      (∀ t < T, Adapted tag (t + 1) (d t)) →
+      (∀ t < T, ∀ ω, ∑ ω' ∈ fiber tag t ω, p ω' ≠ 0 → condExp p tag t (d t) ω = μ) →
+      (∀ t < T, ∀ ω, ∑ ω' ∈ fiber tag t ω, p ω' ≠ 0 →
+        condExp p tag t (fun ω' => (d t ω' - μ) ^ 2) ω = σSq) →
+      fExp p (fun ω => S (τ ω) ω) = μ * fExp p (fun ω => (τ ω : ℝ)) ∧
+      fExp p (fun ω => (S (τ ω) ω - (τ ω : ℝ) * μ) ^ 2) = σSq * fExp p (fun ω => (τ ω : ℝ))) ∧
+    (∀ p lam : ℝ, 1 / 2 < p → p < 1 → -1 < lam → lam < 1 →
+      (0 ≤ 1 + lam ∧ 0 ≤ 1 - lam ∧ (1 / 2 : ℝ) * (1 + lam) + (1 / 2 : ℝ) * (1 - lam) = 1) ∧
+      (lam ≠ 2 * p - 1 → kellyLogGrowth p lam < kellyLogGrowth p (2 * p - 1)) ∧
+      kellyLogGrowth p (2 * p - 1) =
+        p * Real.log (2 * p) + (1 - p) * Real.log (2 * (1 - p)) ∧
+      0 < kellyLogGrowth p (2 * p - 1))
+
+theorem martingale_concentration_m48_witness :
+    (let p : Fin 4 → ℝ := fun _ => 1 / 4
+     let M : ℕ → Fin 4 → ℝ := fun t ω =>
+       match t, ω with
+       | 0, _ => 1
+       | 1, 0 => 2 | 1, 1 => 2 | 1, 2 => 0 | 1, 3 => 0
+       | _, 0 => 4 | _, 1 => 0 | _, 2 => 0 | _, 3 => 0
+     fProb p (fun ω => ∃ t ≤ 2, (2 : ℝ) ≤ M t ω) = 1 / 2 ∧
+     fProb p (fun ω => (2 : ℝ) ≤ M 2 ω) = 1 / 4 ∧
+     fExp p (fun ω => ((Finset.range 3).sup' (by simp) (fun t => M t ω)) ^ 2) = 11 / 2 ∧
+     4 * fExp p (fun ω => (M 2 ω) ^ 2) = 16) ∧
+    ((5 : ℝ) ^ 2 / (2 * (1 + 1 * 5 / 3)) = 75 / 16 ∧
+     2 * (5 : ℝ) ^ 2 / 100 = 1 / 2 ∧
+     9 * (2 * (5 : ℝ) ^ 2 / 100) < (5 : ℝ) ^ 2 / (2 * (1 + 1 * 5 / 3))) ∧
+    (kellyLogGrowth (3 / 4) (1 / 2) = (3 / 4 : ℝ) * Real.log (3 / 2) + (1 / 4 : ℝ) * Real.log (1 / 2) ∧
+     0 < kellyLogGrowth (3 / 4) (1 / 2))
+
+```
 
 ### `O48` — O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)
 *File*: `TheoryLab/NNSubRiemannian/O48KKTSelfConcordanceAndFrankWolfe.lean` (1296 lines | 4 theorems, 7 lemmas, 6 defs)
@@ -639,108 +735,5 @@ theorem monotone_splitting_o47_witness :
      (∀ k : ℕ, 1 ≤ k → V k = 2 * (1 / 4 : ℝ) ^ (k + 1)) ∧
      V 1 = 1 / 8 ∧ V 2 = 1 / 32 ∧
      V 2 ≤ V 1 - (x 2 - z 2 - 1) ^ 2 - (-(z 2 - z 1)) ^ 2)
-
-```
-
-### `D46` — D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landau Critical Exponents & Glauber Critical Slowing Down)
-*File*: `TheoryLab/NNSubRiemannian/D46CurieWeissIsingLandauAndCriticalSlowing.lean` (1359 lines | 4 theorems, 19 lemmas, 5 defs)
-
-**Definitions**: `cwTanh`, `cwArtanh`, `binaryEntropyTerm`, `curieWeissFreeEnergy`, `curieWeissZ`
-
-```lean
-theorem curie_weiss_free_energy_and_self_consistency {β J h : ℝ} (hβ : 0 < β) :
-    (∀ m ∈ Set.Ioo (-1 : ℝ) 1,
-      HasDerivAt (curieWeissFreeEnergy β J h) (-J * m - h + β⁻¹ * cwArtanh m) m ∧
-      HasDerivAt (fun x => -J * x - h + β⁻¹ * cwArtanh x) (-J + β⁻¹ / (1 - m ^ 2)) m ∧
-      (-J * m - h + β⁻¹ * cwArtanh m = 0 ↔ m = cwTanh (β * (J * m + h)))) ∧
-    (∀ {N : ℕ}, 0 < N →
-      ∀ fMin : ℝ,
-      (∀ k ∈ Finset.range (N + 1),
-        fMin ≤ curieWeissFreeEnergy β J h ((2 * (k : ℝ) - (N : ℝ)) / (N : ℝ))) →
-      curieWeissZ N β J h ≤ ((N + 1 : ℕ) : ℝ) * Real.exp (-β * (N : ℝ) * fMin)) ∧
-    (∀ {N : ℕ}, 0 < N →
-      ∀ k ∈ Finset.range (N + 1),
-        ((N + 1 : ℕ) : ℝ)⁻¹ *
-          Real.exp (-β * (N : ℝ) * curieWeissFreeEnergy β J h ((2 * (k : ℝ) - (N : ℝ)) / (N : ℝ))) ≤
-        curieWeissZ N β J h)
-
-theorem curie_weiss_phase_transition_and_landau_exponents {β J : ℝ}
-    (hβ : 0 < β) (hJ : 0 < J) :
-    (β * J ≤ 1 →
-      (∀ m ∈ Set.Ioo (-1 : ℝ) 1, m ≠ 0 →
-        curieWeissFreeEnergy β J 0 0 < curieWeissFreeEnergy β J 0 m) ∧
-      (∀ m : ℝ, m = cwTanh (β * J * m) → m = 0)) ∧
-    (1 < β * J →
-      ∃ m_star ∈ Set.Ioo (0 : ℝ) 1,
-        m_star = cwTanh (β * J * m_star) ∧
-        (∀ m ∈ Set.Ioo (0 : ℝ) 1, m = cwTanh (β * J * m) → m = m_star) ∧
-        (∀ m ∈ Set.Ioo (-1 : ℝ) 1, curieWeissFreeEnergy β J 0 m_star ≤ curieWeissFreeEnergy β J 0 m) ∧
-        curieWeissFreeEnergy β J 0 (-m_star) = curieWeissFreeEnergy β J 0 m_star ∧
-        curieWeissFreeEnergy β J 0 m_star < curieWeissFreeEnergy β J 0 0 ∧
-        m_star ^ 2 ≤ 3 * (β * J - 1) ∧
-        (β * J - 1 ≤ 1 / 4 →
-          3 * (β * J - 1) / (1 + 36 * (β * J - 1) / 5) ≤ m_star ^ 2)) ∧
-    (β * J = 1 →
-      let f' : ℝ → ℝ := fun m => -J * m + β⁻¹ * cwArtanh m
-      let f'' : ℝ → ℝ := fun m => -J + β⁻¹ / (1 - m ^ 2)
-      let f''' : ℝ → ℝ := fun m => 2 * β⁻¹ * m / (1 - m ^ 2) ^ 2
-      (f' 0 = 0 ∧ f'' 0 = 0 ∧ f''' 0 = 0 ∧
-        HasDerivAt f''' (2 * β⁻¹) 0) ∧
-      (∀ m ∈ Set.Ico (0 : ℝ) 1,
-        (β⁻¹ / 3) * m ^ 3 ≤ β⁻¹ * cwArtanh m - J * m ∧
-        β⁻¹ * cwArtanh m - J * m ≤ (β⁻¹ / 3) * m ^ 3 + β⁻¹ * m ^ 5 / (5 * (1 - m ^ 2)))) ∧
-    (β * J < 1 →
-      ∀ (mFn : ℝ → ℝ) (χ : ℝ),
-        mFn 0 = 0 → HasDerivAt mFn χ 0 →
-        (∀ᶠ h in nhds (0 : ℝ), mFn h = cwTanh (β * (J * mFn h + h))) →
-        χ = β / (1 - β * J) ∧ χ = 1 / (β⁻¹ - J)) ∧
-    (1 < β * J →
-      let m_sp : ℝ := Real.sqrt (1 - (β * J)⁻¹)
-      let h_sp : ℝ := J * m_sp - β⁻¹ * cwArtanh m_sp
-      m_sp ∈ Set.Ioo (0 : ℝ) 1 ∧
-      0 < h_sp ∧
-      (∀ h : ℝ, |h| < h_sp →
-        ∃ m_neg ∈ Set.Ioo (-1 : ℝ) (-m_sp), ∃ m_pos ∈ Set.Ioo m_sp 1,
-          (-J * m_neg - h + β⁻¹ * cwArtanh m_neg = 0 ∧
-            0 < -J + β⁻¹ / (1 - m_neg ^ 2)) ∧
-          (-J * m_pos - h + β⁻¹ * cwArtanh m_pos = 0 ∧
-            0 < -J + β⁻¹ / (1 - m_pos ^ 2))) ∧
-      (∀ h : ℝ, h_sp < |h| →
-        ∀ m₁ ∈ Set.Ioo (-1 : ℝ) 1, ∀ m₂ ∈ Set.Ioo (-1 : ℝ) 1,
-          -J * m₁ - h + β⁻¹ * cwArtanh m₁ = 0 →
-          -J * m₂ - h + β⁻¹ * cwArtanh m₂ = 0 → m₁ = m₂))
-
-theorem glauber_critical_slowing_down_trichotomy :
-    (∀ {κ : ℝ}, 0 ≤ κ → κ < 1 → ∀ (m : ℝ → ℝ),
-      (∀ t : ℝ, 0 ≤ t → HasDerivAt m (-m t + cwTanh (κ * m t)) t) →
-      (∀ t : ℝ, 0 ≤ t → 0 ≤ m t) →
-      ∀ t : ℝ, 0 ≤ t → m t ≤ m 0 * Real.exp (-(1 - κ) * t)) ∧
-    (∀ (m : ℝ → ℝ),
-      (∀ t : ℝ, 0 ≤ t → HasDerivAt m (-m t + cwTanh (m t)) t) →
-      (∀ t : ℝ, 0 ≤ t → 0 < m t ∧ m t ≤ 1) →
-      ∀ t : ℝ, 0 ≤ t →
-        1 / Real.sqrt ((m 0)⁻¹ ^ 2 + (2 / 3) * t) ≤ m t ∧
-        m t ≤ 1 / Real.sqrt ((m 0)⁻¹ ^ 2 + (2 / 7) * t)) ∧
-    (∀ {κ m_star : ℝ}, 1 < κ → m_star ∈ Set.Ioo (0 : ℝ) 1 → m_star = cwTanh (κ * m_star) →
-      (κ * (1 - m_star ^ 2) - 1 < 0) ∧
-      (∀ (m : ℝ → ℝ) (t : ℝ), 0 ≤ t →
-        (∀ s ∈ Set.Icc (0 : ℝ) t, HasDerivAt m (-m s + cwTanh (κ * m s)) s) →
-        (∀ s ∈ Set.Icc (0 : ℝ) t, 0 < m s ∧ m s ≤ m_star / 2) →
-        let c : ℝ := cwTanh (κ * (m_star / 2)) / (m_star / 2) - 1
-        0 < c ∧ m 0 * Real.exp (c * t) ≤ m t))
-
-theorem curie_weiss_d46_witness :
-    (HasDerivAt (fun m : ℝ => 2 * (1 : ℝ)⁻¹ * m / (1 - m ^ 2) ^ 2) 2 0 ∧
-      (1 / 24 : ℝ) ≤ (1 : ℝ)⁻¹ * cwArtanh (1 / 2) - 1 * (1 / 2) ∧
-      (1 : ℝ)⁻¹ * cwArtanh (1 / 2) - 1 * (1 / 2) ≤ 1 / 24 + 1 / 120) ∧
-    (0 < (1 : ℝ) * Real.sqrt (1 - ((2 : ℝ) * 1)⁻¹) -
-      (2 : ℝ)⁻¹ * cwArtanh (Real.sqrt (1 - ((2 : ℝ) * 1)⁻¹)) ∧
-      ∃ m_star ∈ Set.Ioo (0 : ℝ) 1,
-        m_star = cwTanh (2 * m_star) ∧
-        curieWeissFreeEnergy 2 1 0 m_star < curieWeissFreeEnergy 2 1 0 0) ∧
-    (Real.exp (-(1 / 2 : ℝ) * 20) < 1 / 1000 ∧
-      (1 / 4 : ℝ) < 1 / Real.sqrt ((1 : ℝ)⁻¹ ^ 2 + (2 / 3) * 20)) ∧
-    (curieWeissZ 2 1 1 0 = 2 + 2 * Real.exp 1 ∧
-      (3 : ℝ)⁻¹ * Real.exp (-2 * curieWeissFreeEnergy 1 1 0 0) ≤ curieWeissZ 2 1 1 0)
 
 ```

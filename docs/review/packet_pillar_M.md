@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `acbc7ca`, committed `2026-12-28 05:34:17 +0000`)
-- **Generated**: `2026-12-28 05:39 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 222 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `222` Lean files (`163,610` lines), **`1402`** public `theorem` declarations, **`550`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=48 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9d9cacb`, committed `2026-12-28 06:09:46 +0000`)
+- **Generated**: `2026-12-28 06:14 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 223 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `223` Lean files (`165,436` lines), **`1406`** public `theorem` declarations, **`571`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=48 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=2
 
 ---
-## All 47 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 48 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -4652,5 +4652,99 @@ theorem estimation_lower_bounds_m47_witness :
        w (-x) * ‖(0 : EuclideanSpace ℝ (Fin 3)) - x‖ ^ 2 <
      w x * ‖(1 - (2 : ℝ)) • x - x‖ ^ 2 +
        w (-x) * ‖(1 - (2 : ℝ)) • (-x) - x‖ ^ 2)
+
+```
+
+### `M48` — M48 (`M-14` | NEW Level-2 Frontier: Martingales, Ville/E-Values & Sharp Concentration)
+*File*: `TheoryLab/NNSubRiemannian/M48MartingalesVilleAndConcentration.lean` (1826 lines | 4 theorems, 21 lemmas, 15 defs)
+
+```lean
+theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
+    {p : Ω → ℝ} (hp : ∀ ω, 0 ≤ p ω) {tag : ℕ → Ω → α} {T : ℕ} (href : Refines tag) :
+    (∀ (S : ℕ → Ω → ℝ) (τ : Ω → ℕ),
+      IsSupermartingale p tag T S → IsStoppingTime tag T τ → fExp p (fun ω => S (τ ω) ω) ≤ fExp p (S 0)) ∧
+    (∀ (M : ℕ → Ω → ℝ) (τ : Ω → ℕ),
+      IsMartingale p tag T M → IsStoppingTime tag T τ → fExp p (fun ω => M (τ ω) ω) = fExp p (M 0)) ∧
+    (∀ (S : ℕ → Ω → ℝ) (τ : Ω → ℕ),
+      IsSubmartingale p tag T S → IsStoppingTime tag T τ → fExp p (S 0) ≤ fExp p (fun ω => S (τ ω) ω)) ∧
+    (∀ (E : ℕ → Ω → ℝ) (a : ℝ),
+      IsSupermartingale p tag T E →
+      (∀ t ≤ T, ∀ ω, 0 ≤ E t ω) →
+      (∀ ω, E 0 ω = 1) →
+      (∑ ω : Ω, p ω = 1) →
+      0 < a →
+      fProb p (fun ω => ∃ t ≤ T, 1 / a ≤ E t ω) ≤ a) ∧
+    (∀ (S : ℕ → Ω → ℝ) (c : ℝ),
+      IsSubmartingale p tag T S →
+      0 < c →
+      letI
+
+theorem azuma_bernstein_and_mcdiarmid :
+    (∀ {Ω α : Type*} [Fintype Ω] {p : Ω → ℝ} {tag : ℕ → Ω → α} {T : ℕ}
+      (M : ℕ → Ω → ℝ) (a b : ℕ → Ω → ℝ) (c : ℕ → ℝ) (ε : ℝ),
+      (∀ ω, 0 ≤ p ω) → (∑ ω, p ω = 1) → Refines tag →
+      IsMartingale p tag T M →
+      (∀ t < T, Adapted tag t (a t) ∧ Adapted tag t (b t)) →
+      (∀ t < T, ∀ ω, a t ω ≤ M (t + 1) ω - M t ω ∧ M (t + 1) ω - M t ω ≤ b t ω) →
+      (∀ t < T, 0 ≤ c t ∧ ∀ ω, b t ω - a t ω ≤ c t) →
+      0 ≤ ε → 0 < ∑ t ∈ Finset.range T, (c t) ^ 2 →
+      fProb p (fun ω => ε ≤ M T ω - M 0 ω) ≤
+        Real.exp (-2 * ε ^ 2 / ∑ t ∈ Finset.range T, (c t) ^ 2)) ∧
+    (∀ {Ω α : Type*} [Fintype Ω] {p : Ω → ℝ} {tag : ℕ → Ω → α} {T : ℕ}
+      (M : ℕ → Ω → ℝ) (v : ℕ → ℝ) (K V ε : ℝ),
+      (∀ ω, 0 ≤ p ω) → (∑ ω, p ω = 1) → Refines tag →
+      IsMartingale p tag T M →
+      0 < K → 0 < V → 0 ≤ ε →
+      (∀ t < T, ∀ ω, M (t + 1) ω - M t ω ≤ K) →
+      (∀ t < T, 0 ≤ v t ∧ ∀ ω, condExp p tag t (fun ω' => (M (t + 1) ω' - M t ω') ^ 2) ω ≤ v t) →
+      ∑ t ∈ Finset.range T, v t ≤ V →
+      fProb p (fun ω => ε ≤ M T ω - M 0 ω) ≤
+        Real.exp (-(ε ^ 2) / (2 * (V + K * ε / 3)))) ∧
+    (∀ {n : ℕ} {A : Type*} [Fintype A] (q : Fin n → A → ℝ) (f : (Fin n → A) → ℝ)
+      (c : Fin n → ℝ) (ε : ℝ),
+      (∀ i a, 0 ≤ q i a) → (∀ i, ∑ a : A, q i a = 1) →
+      (∀ i, 0 ≤ c i) →
+      (∀ (i : Fin n) (x : Fin n → A) (a : A),
+        |f x - f (Function.update x i a)| ≤ c i) →
+      0 ≤ ε → 0 < ∑ i : Fin n, (c i) ^ 2 →
+      fProb (prodWeight q) (fun x => ε ≤ f x - fExp (prodWeight q) f) ≤
+        Real.exp (-2 * ε ^ 2 / ∑ i : Fin n, (c i) ^ 2))
+
+theorem wald_identities_and_kelly_evalue :
+    (∀ {Ω α : Type*} [Fintype Ω] {p : Ω → ℝ} {tag : ℕ → Ω → α} {T : ℕ}
+      (S d : ℕ → Ω → ℝ) (τ : Ω → ℕ) (μ σSq : ℝ),
+      (∀ ω, 0 ≤ p ω) → Refines tag → IsStoppingTime tag T τ →
+      (∀ ω, S 0 ω = 0) →
+      (∀ t < T, ∀ ω, S (t + 1) ω = S t ω + d t ω) →
+      Adapted tag 0 (S 0) →
+      (∀ t < T, Adapted tag (t + 1) (d t)) →
+      (∀ t < T, ∀ ω, ∑ ω' ∈ fiber tag t ω, p ω' ≠ 0 → condExp p tag t (d t) ω = μ) →
+      (∀ t < T, ∀ ω, ∑ ω' ∈ fiber tag t ω, p ω' ≠ 0 →
+        condExp p tag t (fun ω' => (d t ω' - μ) ^ 2) ω = σSq) →
+      fExp p (fun ω => S (τ ω) ω) = μ * fExp p (fun ω => (τ ω : ℝ)) ∧
+      fExp p (fun ω => (S (τ ω) ω - (τ ω : ℝ) * μ) ^ 2) = σSq * fExp p (fun ω => (τ ω : ℝ))) ∧
+    (∀ p lam : ℝ, 1 / 2 < p → p < 1 → -1 < lam → lam < 1 →
+      (0 ≤ 1 + lam ∧ 0 ≤ 1 - lam ∧ (1 / 2 : ℝ) * (1 + lam) + (1 / 2 : ℝ) * (1 - lam) = 1) ∧
+      (lam ≠ 2 * p - 1 → kellyLogGrowth p lam < kellyLogGrowth p (2 * p - 1)) ∧
+      kellyLogGrowth p (2 * p - 1) =
+        p * Real.log (2 * p) + (1 - p) * Real.log (2 * (1 - p)) ∧
+      0 < kellyLogGrowth p (2 * p - 1))
+
+theorem martingale_concentration_m48_witness :
+    (let p : Fin 4 → ℝ := fun _ => 1 / 4
+     let M : ℕ → Fin 4 → ℝ := fun t ω =>
+       match t, ω with
+       | 0, _ => 1
+       | 1, 0 => 2 | 1, 1 => 2 | 1, 2 => 0 | 1, 3 => 0
+       | _, 0 => 4 | _, 1 => 0 | _, 2 => 0 | _, 3 => 0
+     fProb p (fun ω => ∃ t ≤ 2, (2 : ℝ) ≤ M t ω) = 1 / 2 ∧
+     fProb p (fun ω => (2 : ℝ) ≤ M 2 ω) = 1 / 4 ∧
+     fExp p (fun ω => ((Finset.range 3).sup' (by simp) (fun t => M t ω)) ^ 2) = 11 / 2 ∧
+     4 * fExp p (fun ω => (M 2 ω) ^ 2) = 16) ∧
+    ((5 : ℝ) ^ 2 / (2 * (1 + 1 * 5 / 3)) = 75 / 16 ∧
+     2 * (5 : ℝ) ^ 2 / 100 = 1 / 2 ∧
+     9 * (2 * (5 : ℝ) ^ 2 / 100) < (5 : ℝ) ^ 2 / (2 * (1 + 1 * 5 / 3))) ∧
+    (kellyLogGrowth (3 / 4) (1 / 2) = (3 / 4 : ℝ) * Real.log (3 / 2) + (1 / 4 : ℝ) * Real.log (1 / 2) ∧
+     0 < kellyLogGrowth (3 / 4) (1 / 2))
 
 ```
