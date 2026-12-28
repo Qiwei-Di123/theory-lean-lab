@@ -217,13 +217,13 @@ lemma hasDerivAt_mulVec {ι κ : Type*} [Fintype κ]
 
 /-- Derivative of `dotProduct (u t) (v t)`. -/
 lemma hasDerivAt_dotProduct {ι : Type*} [Fintype ι]
-    {u u' v v' : ℝ → ι → ℝ} {t : ℝ}
-    (hu : ∀ i, HasDerivAt (fun s => u s i) (u' t i) t)
-    (hv : ∀ i, HasDerivAt (fun s => v s i) (v' t i) t) :
+    {u v : ℝ → ι → ℝ} {u' v' : ι → ℝ} {t : ℝ}
+    (hu : ∀ i, HasDerivAt (fun s => u s i) (u' i) t)
+    (hv : ∀ i, HasDerivAt (fun s => v s i) (v' i) t) :
     HasDerivAt (fun s => dotProduct (u s) (v s))
-      (dotProduct (u' t) (v t) + dotProduct (u t) (v' t)) t := by
+      (dotProduct u' (v t) + dotProduct (u t) v') t := by
   have hsum : HasDerivAt (fun s => ∑ i : ι, u s i * v s i)
-      (∑ i : ι, (u' t i * v t i + u t i * v' t i)) t :=
+      (∑ i : ι, (u' i * v t i + u t i * v' i)) t :=
     HasDerivAt.fun_sum fun i _ => (hu i).mul (hv i)
   refine hsum.congr_deriv ?_
   simp [dotProduct, Finset.sum_add_distrib]
@@ -248,10 +248,10 @@ def hamField (d : ℕ) (gH : (Fin d ⊕ Fin d → ℝ) → (Fin d ⊕ Fin d → 
   sympJ d *ᵥ gH z
 
 lemma sympJ_transpose (d : ℕ) : (sympJ d)ᵀ = -sympJ d := by
-  ext i j; cases i <;> cases j <;> simp [sympJ]
+  ext i j; cases i <;> cases j <;> simp [sympJ, Matrix.one_apply, eq_comm]
 
 lemma sympJ_mul_self (d : ℕ) : sympJ d * sympJ d = -1 := by
-  ext i j; cases i <;> cases j <;> simp [sympJ, Matrix.fromBlocks_multiply]
+  ext i j; cases i <;> cases j <;> simp [sympJ, Matrix.fromBlocks_multiply, Matrix.one_apply]
 
 lemma sympJ_transpose_mul_self (d : ℕ) : (sympJ d)ᵀ * sympJ d = 1 := by
   rw [sympJ_transpose, Matrix.neg_mul, sympJ_mul_self, neg_neg]
@@ -756,6 +756,12 @@ noncomputable def eulerHarm (ω h : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
 def eulerHarmMat (ω h : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   ![![1, h], ![-h * ω ^ 2, 1]]
 
+private lemma matCLM_comp {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
+    (M : Matrix γ β ℝ) (N : Matrix β α ℝ) :
+    (matCLM M).comp (matCLM N) = matCLM (M * N) := by
+  ext v i
+  simp [Matrix.mulVec_mulVec]
+
 /-- **Theorem 2 (`leapfrog_symplectic_vs_euler_blowup`)**:
 1. Arbitrary-`d` kick-drift-kick Störmer–Verlet map `leapfrogStep h F`: exact Fréchet derivative
    `DF = kickJac (h/2) A₁ * driftJac d h * kickJac (h/2) A₀`, exact `det DF = 1`, exact
@@ -795,20 +801,19 @@ theorem leapfrog_symplectic_vs_euler_blowup
       (∀ t : ℕ, harmH ω ((eulerHarm ω h')^[t] z₀) = (1 + h' ^ 2 * ω ^ 2) ^ t * harmH ω z₀) ∧
       (h' ≠ 0 → 0 < harmH ω z₀ →
         Tendsto (fun t : ℕ => harmH ω ((eulerHarm ω h')^[t] z₀)) atTop atTop)) := by
-  have hcomp_clm : ∀ {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
-      (M : Matrix γ β ℝ) (N : Matrix β α ℝ), (matCLM M).comp (matCLM N) = matCLM (M * N) := by
-    intro α β γ _ _ _ M N; ext v i; simp [Matrix.mulVec_mulVec]
   have hdf : HasFDerivAt (leapfrogStep h F)
       (matCLM (kickJac (h / 2) A₁ * driftJac d h * kickJac (h / 2) A₀)) z := by
     have hk₀ := hasFDerivAt_kickStep (h / 2) F A₀ z hF₀
     have hd := hasFDerivAt_driftStep d h (kickStep (h / 2) F z)
     have hdk : HasFDerivAt (fun w => driftStep h (kickStep (h / 2) F w))
         (matCLM (driftJac d h * kickJac (h / 2) A₀)) z := by
-      simpa [hcomp_clm] using hd.comp z hk₀
+      rw [← matCLM_comp]
+      exact hd.comp z hk₀
     have hk₁ := hasFDerivAt_kickStep (h / 2) F A₁
       (driftStep h (kickStep (h / 2) F z)) hF₁
     have hall := hk₁.comp z hdk
-    simpa [leapfrogStep, hcomp_clm, Matrix.mul_assoc] using hall
+    rw [matCLM_comp, ← Matrix.mul_assoc] at hall
+    exact hall
   have hsymp : IsSymplectic d (kickJac (h / 2) A₁ * driftJac d h * kickJac (h / 2) A₀) :=
     isSymplectic_mul
       (isSymplectic_mul ((kickJac_isSymplectic_iff (h / 2) A₁).2 (Or.inr hA₁))
@@ -817,24 +822,29 @@ theorem leapfrog_symplectic_vs_euler_blowup
   have hdet : (kickJac (h / 2) A₁ * driftJac d h * kickJac (h / 2) A₀).det = 1 := by
     rw [Matrix.det_mul, Matrix.det_mul, kickJac_det, driftJac_det, kickJac_det, mul_one, mul_one]
   have hrev : leapfrogStep (-h) F (flipP (leapfrogStep h F z)) = flipP z := by
-    ext idx
-    cases idx with
-    | inl i =>
-        simp [leapfrogStep, kickStep, driftStep, flipP]
-        ring
-    | inr i =>
-        simp only [leapfrogStep, kickStep, driftStep, flipP, Sum.elim_inl, Sum.elim_inr]
-        have hq : (fun j =>
-            z (Sum.inl j) + h * (z (Sum.inr j) + h / 2 * F (fun k => z (Sum.inl k)) j) +
-            -h * (-(z (Sum.inr j) + h / 2 * F (fun k => z (Sum.inl k)) j +
-              h / 2 * F (fun k => z (Sum.inl k) +
-                h * (z (Sum.inr k) + h / 2 * F (fun l => z (Sum.inl l)) k)) j) +
-              -h / 2 * F (fun k => z (Sum.inl k) +
-                h * (z (Sum.inr k) + h / 2 * F (fun l => z (Sum.inl l)) k)) j)) =
-            (fun j => z (Sum.inl j)) := by
-          funext j; ring
-        rw [hq]
-        ring
+    let q₀ : Fin d → ℝ := fun j => z (Sum.inl j)
+    let p₀ : Fin d → ℝ := fun j => z (Sum.inr j)
+    let pH : Fin d → ℝ := fun j => p₀ j + h / 2 * F q₀ j
+    let q₁ : Fin d → ℝ := fun j => q₀ j + h * pH j
+    have hstep1 : leapfrogStep h F z = Sum.elim q₁ (fun j => pH j + h / 2 * F q₁ j) := rfl
+    have hflip : flipP (leapfrogStep h F z) =
+        Sum.elim q₁ (fun j => -(pH j + h / 2 * F q₁ j)) := by
+      rw [hstep1]; ext idx; cases idx <;> rfl
+    have hk1 : kickStep (-h / 2) F (flipP (leapfrogStep h F z)) =
+        Sum.elim q₁ (fun j => -pH j) := by
+      rw [hflip]; ext idx; cases idx with
+      | inl i => rfl
+      | inr i => simp only [kickStep, Sum.elim_inl, Sum.elim_inr]; ring
+    have hd1 : driftStep (-h) (kickStep (-h / 2) F (flipP (leapfrogStep h F z))) =
+        Sum.elim q₀ (fun j => -pH j) := by
+      rw [hk1]; ext idx; cases idx with
+      | inl i => simp only [driftStep, Sum.elim_inl, Sum.elim_inr, q₁]; ring
+      | inr i => rfl
+    unfold leapfrogStep
+    rw [hd1]
+    ext idx; cases idx with
+    | inl i => rfl
+    | inr i => simp only [kickStep, flipP, Sum.elim_inl, Sum.elim_inr, pH]; ring
   refine ⟨hdf, hsymp, hdet, fun t => ⟨isSymplectic_pow hsymp t, by rw [Matrix.det_pow, hdet, one_pow]⟩,
     hrev, ?_⟩
   intro ω h' z₀ hω
@@ -849,17 +859,18 @@ theorem leapfrog_symplectic_vs_euler_blowup
       (1 - h' ^ 2 * ω ^ 2 / 4) * harmH ω z₀ ≤ harmH ω ((leapfrogHarm ω h')^[t] z₀) ∧
       harmH ω ((leapfrogHarm ω h')^[t] z₀) ≤ harmH ω z₀ / (1 - h' ^ 2 * ω ^ 2 / 4) := by
     intro hlt t
+    have hnn : 0 ≤ |h'| * ω := mul_nonneg (abs_nonneg h') hω.le
     have hsq : h' ^ 2 * ω ^ 2 < 4 := by
-      have h1 : (|h'| * ω) ^ 2 < 2 ^ 2 := by nlinarith [abs_nonneg h']
-      simpa [mul_pow, sq_abs] using h1
+      have h1 : (|h'| * ω) ^ 2 < 4 := by nlinarith
+      rw [mul_pow, sq_abs] at h1; exact h1
     set c : ℝ := 1 - h' ^ 2 * ω ^ 2 / 4
-    have hc_pos : 0 < c := by dsimp [c]; linarith
+    have hc_pos : 0 < c := by linarith
     have hlow : ∀ w : ℝ × ℝ, c * harmH ω w ≤ shadowHarmH ω h' w := fun ⟨q, p⟩ => by
       simp only [harmH, shadowHarmH, c]
-      nlinarith [sq_nonneg p, sq_nonneg (ω * q)]
+      nlinarith [sq_nonneg p, sq_nonneg (ω * q), sq_nonneg (h' * ω * q)]
     have hhigh : ∀ w : ℝ × ℝ, shadowHarmH ω h' w ≤ harmH ω w := fun ⟨q, p⟩ => by
       simp only [harmH, shadowHarmH]
-      nlinarith [sq_nonneg (ω * q), sq_nonneg (h' * ω * q)]
+      nlinarith [mul_nonneg (sq_nonneg (h' * ω)) (sq_nonneg (ω * q))]
     have hinv := hshadow_iter t
     constructor
     · calc c * harmH ω z₀ ≤ shadowHarmH ω h' z₀ := hlow z₀
@@ -878,14 +889,15 @@ theorem leapfrog_symplectic_vs_euler_blowup
     have hh' : h' = 2 / ω := by field_simp [hω.ne']; linarith
     induction t with
     | zero =>
-        simp only [Function.iterate_one, leapfrogHarm, hh', pow_zero, pow_one, Nat.cast_zero]
-        constructor <;> field_simp [hω.ne'] <;> ring
+        rw [show (0 : ℕ) + 1 = 1 from rfl, Function.iterate_one]
+        simp only [leapfrogHarm, hh', pow_zero, pow_one, Nat.cast_zero]
+        constructor <;> (field_simp [hω.ne']; ring)
     | succ k ih =>
         rw [Function.iterate_succ_apply']
         set wk := (leapfrogHarm ω h')^[k + 1] (1, ω)
         have hstep : leapfrogHarm ω h' wk = (-wk.1 + 2 * wk.2 / ω, -wk.2) := by
           simp only [leapfrogHarm, hh']
-          constructor <;> field_simp [hω.ne'] <;> ring
+          exact Prod.ext (by field_simp [hω.ne']; ring) (by field_simp [hω.ne']; ring)
         rw [hstep, ih.1, ih.2]
         constructor
         · push_cast; rw [pow_succ]; field_simp [hω.ne']; ring
@@ -893,31 +905,27 @@ theorem leapfrog_symplectic_vs_euler_blowup
   have hblow : 2 < |h'| * ω → ∃ v : ℝ × ℝ, 0 < harmH ω v ∧
       Tendsto (fun t : ℕ => harmH ω ((leapfrogHarm ω h')^[t] v)) atTop atTop := by
     intro hgt
-    set s : ℝ := |h'| * ω
+    set s : ℝ := |h'| * ω with hs_def
     have hs2 : 2 < s := hgt
-    have hs_pos : 0 < s := by linarith
     have hdisc_pos : 0 < s ^ 2 - 4 := by nlinarith
     set rad : ℝ := Real.sqrt (s ^ 2 - 4)
     have hrad_pos : 0 < rad := Real.sqrt_pos.mpr hdisc_pos
     have hrad_sq : rad ^ 2 = s ^ 2 - 4 := Real.sq_sqrt hdisc_pos.le
-    set μ : ℝ := (2 - s ^ 2 - s * rad) / 2
-    have hμ_lt : μ < -1 := by dsimp [μ]; nlinarith
+    set μ : ℝ := (2 - s ^ 2 - s * rad) / 2 with hμ_def
+    have hμ_lt : μ < -1 := by rw [hμ_def]; nlinarith
     have hμ_sq_gt : 1 < μ ^ 2 := by nlinarith
-    have hh'_ne : h' ≠ 0 := by intro he; simp [s, he] at hs2
+    have hh'_ne : h' ≠ 0 := by intro he; rw [hs_def, he, abs_zero, zero_mul] at hs2; linarith
     -- Exact division-free eigenvector valid for both positive and negative h'
-    set v0 : ℝ × ℝ := (h', -(s * rad) / 2)
+    set v0 : ℝ × ℝ := (h', -(s * rad) / 2) with hv0_def
     have hv0_step : leapfrogHarm ω h' v0 = (μ * v0.1, μ * v0.2) := by
-      have hsq : h' ^ 2 * ω ^ 2 = s ^ 2 := by simp [s, mul_pow, sq_abs]
+      have hsq : h' ^ 2 * ω ^ 2 = s ^ 2 := by rw [hs_def, mul_pow, sq_abs]
       have hq' : v0.1 + h' * (v0.2 - (h' / 2) * ω ^ 2 * v0.1) = μ * v0.1 := by
-        simp only [v0, μ]
+        rw [hv0_def, hμ_def]
         linear_combination -(h' / 2) * hsq
       have hp' : v0.2 - (h' / 2) * ω ^ 2 * v0.1 -
           (h' / 2) * ω ^ 2 * (v0.1 + h' * (v0.2 - (h' / 2) * ω ^ 2 * v0.1)) = μ * v0.2 := by
-        rw [hq']
-        simp only [v0, μ]
-        have hr : rad ^ 2 - (s ^ 2 - 4) = 0 := sub_eq_zero.mpr hrad_sq
-        have hsq' : h' ^ 2 * ω ^ 2 - s ^ 2 = 0 := sub_eq_zero.mpr hsq
-        linear_combination -((2 + (2 - s ^ 2 - s * rad) / 2) / 2) * hsq' - (s ^ 2 / 4) * hr
+        rw [hq', hv0_def, hμ_def]
+        linear_combination -((1 + (2 - s ^ 2 - s * rad) / 2) / 2) * hsq - (s ^ 2 / 4) * hrad_sq
       exact Prod.ext hq' hp'
     have hiter : ∀ t : ℕ, (leapfrogHarm ω h')^[t] v0 = (μ ^ t * v0.1, μ ^ t * v0.2) := by
       intro t
@@ -926,10 +934,10 @@ theorem leapfrog_symplectic_vs_euler_blowup
       | succ k ih =>
           rw [Function.iterate_succ_apply', ih]
           have hlin : ∀ c : ℝ, leapfrogHarm ω h' (c * v0.1, c * v0.2) =
-              (c * (leapfrogHarm ω h' v0).1, c * (leapfrogHarm ω h' v0).2) := fun c => by
-            simp only [leapfrogHarm]; constructor <;> ring
+              (c * (leapfrogHarm ω h' v0).1, c * (leapfrogHarm ω h' v0).2) := fun c =>
+            Prod.ext (by simp only [leapfrogHarm]; ring) (by simp only [leapfrogHarm]; ring)
           rw [hlin, hv0_step]
-          constructor <;> simp only [pow_succ] <;> ring
+          exact Prod.ext (by rw [pow_succ]; ring) (by rw [pow_succ]; ring)
     have hHv0 : 0 < harmH ω v0 := by
       simp only [harmH]
       have hqpos : 0 < ω ^ 2 * v0.1 ^ 2 := mul_pos (sq_pos_of_pos hω) (sq_pos_of_ne_zero hh'_ne)
@@ -1158,8 +1166,7 @@ theorem continuous_adjoint_and_realnvp_flows
         | inl i =>
             refine (hasFDerivAt_apply (Sum.inl i) x).congr_fderiv ?_
             ext v
-            simp [matCLM, realNVPJac, Matrix.mulVec, dotProduct, Matrix.one_apply,
-              Fintype.sum_sum_type]
+            simp [realNVPJac, dotProduct, Matrix.one_apply, Fintype.sum_sum_type]
         | inr j =>
             have hsj := (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d₂ => ℝ) j).hasFDerivAt.comp x hsc
             have htj := (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d₂ => ℝ) j).hasFDerivAt.comp x htc
@@ -1167,16 +1174,25 @@ theorem continuous_adjoint_and_realnvp_flows
             have hmul := (hasFDerivAt_apply (Sum.inr j) x).mul hexp
             refine (hmul.add htj).congr_fderiv ?_
             ext v
-            simp [matCLM, realNVPJac, Matrix.mulVec, dotProduct, Matrix.diagonal_apply,
-              Fintype.sum_sum_type, Finset.mul_sum, Finset.sum_add_distrib]
-            congr 1
-            · refine Finset.sum_congr rfl fun i _ => by ring
-            · ring
+            simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+              ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply,
+              ContinuousLinearMap.pi_apply, matCLM_apply, Matrix.mulVec, dotProduct,
+              realNVPJac, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,
+              Matrix.of_apply, Matrix.diagonal_apply, Fintype.sum_sum_type,
+              Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, smul_eq_mul,
+              Finset.mul_sum, Finset.sum_add_distrib, add_mul, dotCLM_apply]
+            have hsum_eq : ∑ i : Fin d₁,
+                x (Sum.inr j) * Real.exp (s (fun k => x (Sum.inl k)) j) * Js j i * v (Sum.inl i) =
+                ∑ i : Fin d₁,
+                x (Sum.inr j) * (Real.exp (s (fun k => x (Sum.inl k)) j) * (Js j i * v (Sum.inl i))) :=
+              Finset.sum_congr rfl fun i _ => by ring
+            rw [hsum_eq]
+            ring
       exact ⟨hfd, realNVPJac_det s Js Jt x, realNVPJac_det_pos s Js Jt x,
         log_abs_det_realNVPJac s Js Jt x⟩
     refine ⟨hinv1, hinv2, hjac, ?_, ?_⟩
     · simp [realNVPJac_det]
-    · simp [log_abs_det_realNVPJac]
+    · rw [log_abs_det_realNVPJac]; simp
   · -- Part 4: Multi-layer composition with permutations
     intro d₁ d₂ L sLayers JsLayers JtLayers σLayers xs pZ hpZ
     let stepLog : Fin L → ℝ := fun k => ∑ j : Fin d₂, sLayers k (fun i => xs k (Sum.inl i)) j
@@ -1214,8 +1230,7 @@ theorem continuous_adjoint_and_realnvp_flows
         | cons a as ih => simp [Real.exp_add, ih]
       rw [this, ← Fin.sum_univ_def]
     dsimp only
-    rw [hdet_eq, hprod_exp, Real.log_mul hpZ.ne' (Real.exp_pos _).ne',
-      abs_of_pos (Real.exp_pos _), Real.log_exp]
+    rw [hdet_eq, hprod_exp, Real.log_mul hpZ.ne' (Real.exp_pos _).ne', Real.log_exp]
 
 /-! ### Section 4: Concrete Witnesses -/
 
@@ -1296,10 +1311,10 @@ theorem symplectic_realnvp_a50_witness :
       | succ k ih => rw [Function.iterate_succ_apply', hstep, ih, pow_succ]; ring
     exact ⟨hlf, heu, by rw [heu 10]; norm_num⟩
   · -- (2) 2-step residual Euler adjoint
-    dsimp only
+    intro JxD JθD gL δθ
     constructor
-    · simp [resFwd, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.add_apply,
-        Matrix.smul_apply, Matrix.one_apply]; norm_num
+    · simp [resFwd, JxD, JθD, gL, δθ, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
+        Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply]; norm_num
     · have ha2 : resAdj (1 / 2) JxD gL 2 2 = gL := by rw [resAdj, dif_neg (by omega)]
       have ha1 : resAdj (1 / 2) JxD gL 2 1 = (1 + (1 / 2 : ℝ) • JxD 1)ᵀ *ᵥ gL := by
         rw [resAdj, dif_pos (by omega), ha2]
@@ -1323,35 +1338,31 @@ theorem symplectic_realnvp_a50_witness :
     · rw [log_abs_det_realNVPJac]; simp [Fin.sum_univ_two]; norm_num
     · rw [realNVPJac_det]; simp
   · -- (4) 2-body 2D circular orbit
-    dsimp only
-    intro τ
+    intro m φ φ' q p τ
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · intro i α
       fin_cases i <;> fin_cases α
-      · simpa using Real.hasDerivAt_cos τ
-      · simpa using Real.hasDerivAt_sin τ
-      · simpa using (Real.hasDerivAt_cos τ).neg
-      · simpa using (Real.hasDerivAt_sin τ).neg
+      · simpa [q, p, m] using Real.hasDerivAt_cos τ
+      · simpa [q, p, m] using Real.hasDerivAt_sin τ
+      · simpa [q, p, m] using (Real.hasDerivAt_cos τ).neg
+      · simpa [q, p, m] using (Real.hasDerivAt_sin τ).neg
     · intro i α
-      fin_cases i <;> fin_cases α <;>
-        simp only [nBodyForce, Fin.sum_univ_two, Fin.isValue, ↓reduceIte,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-          one_ne_zero, zero_ne_one]
-      · exact (Real.hasDerivAt_sin τ).neg.congr_deriv (by ring)
-      · exact (Real.hasDerivAt_cos τ).congr_deriv (by ring)
-      · exact (Real.hasDerivAt_sin τ).congr_deriv (by ring)
-      · exact (Real.hasDerivAt_cos τ).neg.congr_deriv (by ring)
-    · simp only [nBodyEnergy, Fin.sum_univ_two]
-      have hsc : Real.cos τ ^ 2 + Real.sin τ ^ 2 = 1 := Real.cos_sq_add_sin_sq τ
-      simp only [Fin.isValue, ↓reduceIte, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, one_ne_zero, zero_ne_one]
+      fin_cases i <;> fin_cases α
+      · refine (Real.hasDerivAt_sin τ).neg.congr_deriv ?_
+        norm_num [nBodyForce, φ', q, Fin.sum_univ_two]; ring
+      · refine (Real.hasDerivAt_cos τ).congr_deriv ?_
+        norm_num [nBodyForce, φ', q, Fin.sum_univ_two]; ring
+      · refine (Real.hasDerivAt_sin τ).congr_deriv ?_
+        norm_num [nBodyForce, φ', q, Fin.sum_univ_two]; ring
+      · refine (Real.hasDerivAt_cos τ).neg.congr_deriv ?_
+        norm_num [nBodyForce, φ', q, Fin.sum_univ_two]; ring
+    · have hsc : Real.cos τ ^ 2 + Real.sin τ ^ 2 = 1 := Real.cos_sq_add_sin_sq τ
+      norm_num [nBodyEnergy, m, φ, q, p, Fin.sum_univ_two]
       nlinarith [hsc]
     · intro α
-      fin_cases α <;> simp [nBodyLinMom, Fin.sum_univ_two]
-    · simp only [nBodyAngMom, Fin.sum_univ_two]
-      have hsc : Real.cos τ ^ 2 + Real.sin τ ^ 2 = 1 := Real.cos_sq_add_sin_sq τ
-      simp only [Fin.isValue, ↓reduceIte, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, one_ne_zero]
+      fin_cases α <;> norm_num [nBodyLinMom, p, Fin.sum_univ_two]
+    · have hsc : Real.cos τ ^ 2 + Real.sin τ ^ 2 = 1 := Real.cos_sq_add_sin_sq τ
+      norm_num [nBodyAngMom, q, p, Fin.sum_univ_two]
       nlinarith [hsc]
 
 end TheoryLab.NNSubRiemannian.A50
