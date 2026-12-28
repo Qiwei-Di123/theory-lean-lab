@@ -74,7 +74,9 @@ open Filter Topology
 lemma dotProduct_mulVec_eq {ι κ : Type*} [Fintype ι] [Fintype κ]
     (u : κ → ℝ) (M : Matrix κ ι ℝ) (v : ι → ℝ) :
     dotProduct u (M *ᵥ v) = dotProduct (Mᵀ *ᵥ u) v := by
-  rw [Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose]
+  simp only [dotProduct, Matrix.mulVec, Matrix.transpose_apply, Finset.mul_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => by ring
 
 /-- Continuous linear map `v ↦ ∑ i, g i * v i` on `ι → ℝ`. -/
 noncomputable def dotCLM {ι : Type*} [Fintype ι] (g : ι → ℝ) : (ι → ℝ) →L[ℝ] ℝ :=
@@ -155,8 +157,10 @@ private lemma partDeriv2_eq_sndFDeriv {ι : Type*} [Fintype ι] [DecidableEq ι]
     line_eventually i hev
   change deriv (fun t => partDeriv j f (Function.update x₀ i t)) (x₀ i) = _
   rw [hline_ev.deriv_eq]
+  have hpd := partDeriv_eq_fderiv (f := fun y =>
+    (ContinuousLinearMap.apply ℝ ℝ (basisVec j)) (fderiv ℝ f y)) i hcomp.differentiableAt
   change partDeriv i (fun y => (ContinuousLinearMap.apply ℝ ℝ (basisVec j)) (fderiv ℝ f y)) x₀ = _
-  rw [partDeriv_eq_fderiv i hcomp.differentiableAt]
+  rw [hpd]
   have hfdeq := congrArg (fun L : (ι → ℝ) →L[ℝ] ℝ => L (basisVec i)) hcomp.fderiv
   simpa [Function.comp_def] using hfdeq
 
@@ -178,20 +182,14 @@ lemma hessMat_transpose_eq_self {ι : Type*} [Fintype ι] [DecidableEq ι]
   ext i j
   simp [hessMat, partDeriv2_comm i j hf]
 
-/-- A vector-valued derivative identity `HasDerivAt γ v t` implies `γ` is constant when `v = 0`
-on a preconnected set `s`. -/
-lemma eq_const_of_hasDerivAt_zero_on {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {γ : ℝ → E} {s : Set ℝ} (hs_open : IsOpen s) (hs_conn : IsPreconnected s)
+/-- A real curve with zero derivative on an open preconnected set `s` is constant on `s`. -/
+lemma eq_const_of_hasDerivAt_zero_on {γ : ℝ → ℝ} {s : Set ℝ}
+    (hs_open : IsOpen s) (hs_conn : IsPreconnected s)
     (hγ : ∀ t ∈ s, HasDerivAt γ 0 t) {t₀ t : ℝ} (ht₀ : t₀ ∈ s) (ht : t ∈ s) :
-    γ t = γ t₀ := by
-  have hd : DifferentiableOn ℝ γ s := fun u hu => (hγ u hu).differentiableAt.differentiableWithinAt
-  have hf : ∀ u ∈ s, fderivWithin ℝ γ s u = 0 := fun u hu => by
-    rw [fderivWithin_of_isOpen hs_open hu]
-    ext v
-    have h1 := (hγ u hu).hasFDerivAt.fderiv
-    rw [h1]
-    simp
-  exact IsOpen.is_const_of_fderivWithin_eq_zero hs_open hs_conn hd hf ht ht₀
+    γ t = γ t₀ :=
+  hs_open.is_const_of_deriv_eq_zero hs_conn
+    (fun u hu => (hγ u hu).differentiableAt.differentiableWithinAt)
+    (fun u hu => (hγ u hu).deriv) ht ht₀
 
 /-- Matrix-entry derivative helper for a product of differentiable matrix curves. -/
 lemma hasDerivAt_matrix_mul {ι κ μ : Type*} [Fintype κ]
@@ -201,7 +199,7 @@ lemma hasDerivAt_matrix_mul {ι κ μ : Type*} [Fintype κ]
     HasDerivAt (fun s => (A s * C s) i j) ((B t * C t + A t * D t) i j) t := by
   have hsum : HasDerivAt (fun s => ∑ k : κ, A s i k * C s k j)
       (∑ k : κ, (B t i k * C t k j + A t i k * D t k j)) t :=
-    HasDerivAt.sum fun k _ => (hA i k).mul (hC k j)
+    HasDerivAt.fun_sum fun k _ => (hA i k).mul (hC k j)
   refine hsum.congr_deriv ?_
   simp [Matrix.mul_apply, Finset.sum_add_distrib]
 
@@ -213,7 +211,7 @@ lemma hasDerivAt_mulVec {ι κ : Type*} [Fintype κ]
     HasDerivAt (fun s => (M s *ᵥ v s) i) ((M' t *ᵥ v t + M t *ᵥ v' t) i) t := by
   have hsum : HasDerivAt (fun s => ∑ k : κ, M s i k * v s k)
       (∑ k : κ, (M' t i k * v t k + M t i k * v' t k)) t :=
-    HasDerivAt.sum fun k _ => (hM i k).mul (hv k)
+    HasDerivAt.fun_sum fun k _ => (hM i k).mul (hv k)
   refine hsum.congr_deriv ?_
   simp [Matrix.mulVec, dotProduct, Finset.sum_add_distrib]
 
@@ -226,7 +224,7 @@ lemma hasDerivAt_dotProduct {ι : Type*} [Fintype ι]
       (dotProduct (u' t) (v t) + dotProduct (u t) (v' t)) t := by
   have hsum : HasDerivAt (fun s => ∑ i : ι, u s i * v s i)
       (∑ i : ι, (u' t i * v t i + u t i * v' t i)) t :=
-    HasDerivAt.sum fun i _ => (hu i).mul (hv i)
+    HasDerivAt.fun_sum fun i _ => (hu i).mul (hv i)
   refine hsum.congr_deriv ?_
   simp [dotProduct, Finset.sum_add_distrib]
 
@@ -250,10 +248,10 @@ def hamField (d : ℕ) (gH : (Fin d ⊕ Fin d → ℝ) → (Fin d ⊕ Fin d → 
   sympJ d *ᵥ gH z
 
 lemma sympJ_transpose (d : ℕ) : (sympJ d)ᵀ = -sympJ d := by
-  simp [sympJ, Matrix.fromBlocks_transpose, Matrix.fromBlocks_neg]
+  ext i j; cases i <;> cases j <;> simp [sympJ]
 
 lemma sympJ_mul_self (d : ℕ) : sympJ d * sympJ d = -1 := by
-  simp [sympJ, Matrix.fromBlocks_multiply, Matrix.fromBlocks_neg, Matrix.fromBlocks_one]
+  ext i j; cases i <;> cases j <;> simp [sympJ, Matrix.fromBlocks_multiply]
 
 lemma sympJ_transpose_mul_self (d : ℕ) : (sympJ d)ᵀ * sympJ d = 1 := by
   rw [sympJ_transpose, Matrix.neg_mul, sympJ_mul_self, neg_neg]
@@ -340,8 +338,8 @@ theorem hamiltonian_conservation_and_liouville
        (u v : ℝ → Fin d ⊕ Fin d → ℝ)
        (Φ : ℝ → Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin d) ℝ),
       (∀ τ ∈ s, (Hmat τ)ᵀ = Hmat τ) →
-      (∀ τ ∈ s, ∀ i, HasDerivAt (fun r => u r i) ((sympJ d * Hmat τ *ᵥ u τ) i) τ) →
-      (∀ τ ∈ s, ∀ i, HasDerivAt (fun r => v r i) ((sympJ d * Hmat τ *ᵥ v τ) i) τ) →
+      (∀ τ ∈ s, ∀ i, HasDerivAt (fun r => u r i) (((sympJ d * Hmat τ) *ᵥ u τ) i) τ) →
+      (∀ τ ∈ s, ∀ i, HasDerivAt (fun r => v r i) (((sympJ d * Hmat τ) *ᵥ v τ) i) τ) →
       (∀ τ ∈ s, ∀ i j, HasDerivAt (fun r => Φ r i j) ((sympJ d * Hmat τ * Φ τ) i j) τ) →
       Φ t₀ = 1 →
       (∀ τ ∈ s, HasDerivAt (fun r => sympForm d (u r) (v r)) 0 τ) ∧
@@ -384,23 +382,23 @@ theorem hamiltonian_conservation_and_liouville
     intro Hmat u v Φ hHsym hu hv hΦ hΦ0
     have hω : ∀ τ ∈ s, HasDerivAt (fun r => sympForm d (u r) (v r)) 0 τ := fun τ hτ => by
       have hJv : ∀ i, HasDerivAt (fun r => (sympJ d *ᵥ v r) i)
-          ((sympJ d *ᵥ (sympJ d * Hmat τ *ᵥ v τ)) i) τ := fun i => by
+          ((sympJ d *ᵥ ((sympJ d * Hmat τ) *ᵥ v τ)) i) τ := fun i => by
         have h := hasDerivAt_mulVec (M := fun _ => sympJ d) (M' := fun _ => 0)
-          (v := v) (v' := fun r => sympJ d * Hmat r *ᵥ v r)
+          (v := v) (v' := fun r => (sympJ d * Hmat r) *ᵥ v r)
           (fun a b => hasDerivAt_const τ (sympJ d a b)) (hv τ hτ) i
         simpa [Matrix.zero_mulVec] using h
       have hd := hasDerivAt_dotProduct (hu τ hτ) hJv
       refine hd.congr_deriv ?_
-      have h1 : dotProduct (sympJ d * Hmat τ *ᵥ u τ) (sympJ d *ᵥ v τ) =
+      have h1 : dotProduct ((sympJ d * Hmat τ) *ᵥ u τ) (sympJ d *ᵥ v τ) =
           dotProduct (u τ) (Hmat τ *ᵥ v τ) := by
-        calc dotProduct (sympJ d * Hmat τ *ᵥ u τ) (sympJ d *ᵥ v τ)
+        calc dotProduct ((sympJ d * Hmat τ) *ᵥ u τ) (sympJ d *ᵥ v τ)
             = dotProduct (u τ) ((sympJ d * Hmat τ)ᵀ *ᵥ (sympJ d *ᵥ v τ)) := by
                 rw [dotProduct_comm, dotProduct_mulVec_eq, dotProduct_comm]
           _ = dotProduct (u τ) ((Hmat τ * ((sympJ d)ᵀ * sympJ d)) *ᵥ v τ) := by
                 rw [Matrix.transpose_mul, hHsym τ hτ, Matrix.mulVec_mulVec, Matrix.mul_assoc]
           _ = dotProduct (u τ) (Hmat τ *ᵥ v τ) := by
                 rw [sympJ_transpose_mul_self, Matrix.mul_one]
-      have h2 : dotProduct (u τ) (sympJ d *ᵥ (sympJ d * Hmat τ *ᵥ v τ)) =
+      have h2 : dotProduct (u τ) (sympJ d *ᵥ ((sympJ d * Hmat τ) *ᵥ v τ)) =
           -dotProduct (u τ) (Hmat τ *ᵥ v τ) := by
         rw [Matrix.mulVec_mulVec, ← Matrix.mul_assoc, sympJ_mul_self,
           Matrix.neg_mul, Matrix.one_mul, Matrix.neg_mulVec, dotProduct_neg]
@@ -441,7 +439,7 @@ theorem hamiltonian_conservation_and_liouville
             ← Matrix.mul_assoc (sympJ d) (sympJ d) (Hmat τ),
             sympJ_mul_self, Matrix.neg_mul, Matrix.one_mul, Matrix.neg_mul, Matrix.mul_neg]
         rw [ht1, ht2, add_neg_cancel]
-      simp [hzero]
+      exact congrFun (congrFun hzero i) j
     have hΦ_const : IsSymplectic d (Φ t) := by
       ext i j
       have h := eq_const_of_hasDerivAt_zero_on hs_open hs_conn
@@ -460,21 +458,22 @@ theorem hamiltonian_conservation_and_liouville
       exact deriv.neg
     calc ∑ i : Fin d, partDeriv (Sum.inl i) (partDeriv (Sum.inr i) H) z +
             ∑ i : Fin d, partDeriv (Sum.inr i) (fun w => -partDeriv (Sum.inl i) H w) z
-        = ∑ i : Fin d, (partDeriv (Sum.inl i) (partDeriv (Sum.inr i) H) z -
-            partDeriv (Sum.inr i) (partDeriv (Sum.inl i) H) z) := by
-            simp only [hneg, Finset.sum_neg_distrib, sub_eq_add_neg]
+        = ∑ i : Fin d, (partDeriv (Sum.inl i) (partDeriv (Sum.inr i) H) z +
+            -partDeriv (Sum.inr i) (partDeriv (Sum.inl i) H) z) := by
+            simp_rw [hneg, Finset.sum_add_distrib]
       _ = 0 := by
             refine Finset.sum_eq_zero fun i _ => ?_
-            rw [partDeriv2_comm (Sum.inl i) (Sum.inr i) hC2, sub_self]
+            rw [partDeriv2_comm (Sum.inl i) (Sum.inr i) hC2, add_neg_cancel]
   · -- Part 4: Exact N-body conservation laws
-    intro N D m φ φ' q p hm hφsym hφ'sym hφd hqd hpd
+    intro N D m φ φ' q p _hm hφsym hφ'sym hφd hqd hpd
+    have _ := hφsym
     have hE_nb : ∀ τ ∈ s, HasDerivAt (fun r => nBodyEnergy m φ (q r) (p r)) 0 τ := fun τ hτ => by
       have hkin : HasDerivAt
           (fun r => (1 / 2 : ℝ) * ∑ i : Fin N, (∑ α : Fin D, (p r i α) ^ 2) / m i)
           ((1 / 2 : ℝ) * ∑ i : Fin N,
             (∑ α : Fin D, 2 * p τ i α * nBodyForce φ' (q τ) i α) / m i) τ := by
-        refine (HasDerivAt.sum fun i _ => ?_).const_mul (1 / 2 : ℝ)
-        refine (HasDerivAt.sum fun α _ => ?_).div_const (m i)
+        refine (HasDerivAt.fun_sum fun i _ => ?_).const_mul (1 / 2 : ℝ)
+        refine (HasDerivAt.fun_sum fun α _ => ?_).div_const (m i)
         simpa [pow_one, mul_assoc] using (hpd τ hτ i α).pow 2
       have hpot : HasDerivAt
           (fun r => (1 / 2 : ℝ) *
@@ -483,10 +482,10 @@ theorem hamiltonian_conservation_and_liouville
             φ' i j (∑ α : Fin D, (q τ i α - q τ j α) ^ 2) *
             ∑ α : Fin D, 2 * (q τ i α - q τ j α) *
               (p τ i α / m i - p τ j α / m j)) τ := by
-        refine (HasDerivAt.sum fun i _ => HasDerivAt.sum fun j _ => ?_).const_mul (1 / 2 : ℝ)
+        refine (HasDerivAt.fun_sum fun i _ => HasDerivAt.fun_sum fun j _ => ?_).const_mul (1 / 2 : ℝ)
         have hdist : HasDerivAt (fun r => ∑ α : Fin D, (q r i α - q r j α) ^ 2)
             (∑ α : Fin D, 2 * (q τ i α - q τ j α) * (p τ i α / m i - p τ j α / m j)) τ :=
-          HasDerivAt.sum fun α _ => by
+          HasDerivAt.fun_sum fun α _ => by
             simpa [pow_one, mul_assoc] using ((hqd τ hτ i α).sub (hqd τ hτ j α)).pow 2
         exact (hφd i j _).comp τ hdist
       refine (hkin.add hpot).congr_deriv ?_
@@ -550,15 +549,9 @@ theorem hamiltonian_conservation_and_liouville
           rw [← Finset.sum_add_distrib, Finset.mul_sum]
           refine Finset.sum_congr rfl fun j _ => ?_
           dsimp [A]
-          rw [← mul_add, ← Finset.sum_add_distrib]
-          calc φ' i j (∑ α : Fin D, (q τ i α - q τ j α) ^ 2) *
-                ∑ α : Fin D, 2 * (q τ i α - q τ j α) * (p τ i α / m i - p τ j α / m j)
-              = 2 * (φ' i j (∑ α : Fin D, (q τ i α - q τ j α) ^ 2) *
-                  ∑ α : Fin D, (q τ i α - q τ j α) * (p τ i α / m i - p τ j α / m j)) := by
-                  rw [← mul_assoc, mul_comm 2, mul_assoc, Finset.mul_sum]
-                  congr 1; refine Finset.sum_congr rfl fun α _ => by ring
-            _ = _ := by
-                  congr 2; refine Finset.sum_congr rfl fun α _ => by ring
+          rw [← mul_add, ← Finset.sum_add_distrib, ← mul_assoc, mul_comm 2, mul_assoc,
+            Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun α _ => by ring
         rw [hsplit, hswap]
         dsimp [A]
         ring
@@ -567,7 +560,7 @@ theorem hamiltonian_conservation_and_liouville
     have hP_nb : ∀ α, ∀ τ ∈ s, HasDerivAt (fun r => nBodyLinMom (p r) α) 0 τ := fun α τ hτ => by
       have hd : HasDerivAt (fun r => ∑ i : Fin N, p r i α)
           (∑ i : Fin N, nBodyForce φ' (q τ) i α) τ :=
-        HasDerivAt.sum fun i _ => hpd τ hτ i α
+        HasDerivAt.fun_sum fun i _ => hpd τ hτ i α
       refine hd.congr_deriv ?_
       let F : Fin N → Fin N → ℝ := fun i j =>
         φ' i j (∑ β : Fin D, (q τ i β - q τ j β) ^ 2) * (q τ i α - q τ j α)
@@ -593,7 +586,7 @@ theorem hamiltonian_conservation_and_liouville
         have hd : HasDerivAt (fun r => ∑ i : Fin N, (q r i α * p r i β - q r i β * p r i α))
             (∑ i : Fin N, ((p τ i α / m i) * p τ i β + q τ i α * nBodyForce φ' (q τ) i β -
               ((p τ i β / m i) * p τ i α + q τ i β * nBodyForce φ' (q τ) i α))) τ :=
-          HasDerivAt.sum fun i _ =>
+          HasDerivAt.fun_sum fun i _ =>
             ((hqd τ hτ i α).mul (hpd τ hτ i β)).sub ((hqd τ hτ i β).mul (hpd τ hτ i α))
         refine hd.congr_deriv ?_
         let T : Fin N → Fin N → ℝ := fun i j =>
@@ -631,7 +624,7 @@ theorem hamiltonian_conservation_and_liouville
               q τ i β * (-2 * (φ' i j (∑ γ : Fin D, (q τ i γ - q τ j γ) ^ 2) *
                 (q τ i α - q τ j α)))) := by
             rw [Finset.sum_sub_distrib]; linarith
-          rw [this, Finset.mul_sum]
+          rw [this]
           refine Finset.sum_congr rfl fun j _ => by ring
         rw [hrewrite, hT0, mul_zero]
     exact ⟨hE_nb, eq_const_of_hasDerivAt_zero_on hs_open hs_conn hE_nb ht₀ ht,
@@ -641,12 +634,12 @@ theorem hamiltonian_conservation_and_liouville
 /-! ### Section 2: Störmer–Verlet / Leapfrog Symplecticity vs. Explicit Euler Blowup -/
 
 /-- Kick step `(q, p) ↦ (q, p + τ F(q))`. -/
-def kickStep {d : ℕ} (τ : ℝ) (F : (Fin d → ℝ) → (Fin d → ℝ))
+noncomputable def kickStep {d : ℕ} (τ : ℝ) (F : (Fin d → ℝ) → (Fin d → ℝ))
     (z : Fin d ⊕ Fin d → ℝ) : Fin d ⊕ Fin d → ℝ :=
   Sum.elim (fun i => z (Sum.inl i)) (fun i => z (Sum.inr i) + τ * F (fun j => z (Sum.inl j)) i)
 
 /-- Drift step `(q, p) ↦ (q + τ p, p)`. -/
-def driftStep {d : ℕ} (τ : ℝ) (z : Fin d ⊕ Fin d → ℝ) : Fin d ⊕ Fin d → ℝ :=
+noncomputable def driftStep {d : ℕ} (τ : ℝ) (z : Fin d ⊕ Fin d → ℝ) : Fin d ⊕ Fin d → ℝ :=
   Sum.elim (fun i => z (Sum.inl i) + τ * z (Sum.inr i)) (fun i => z (Sum.inr i))
 
 /-- Momentum reversal `(q, p) ↦ (q, -p)`. -/
@@ -654,7 +647,7 @@ def flipP {d : ℕ} (z : Fin d ⊕ Fin d → ℝ) : Fin d ⊕ Fin d → ℝ :=
   Sum.elim (fun i => z (Sum.inl i)) (fun i => -z (Sum.inr i))
 
 /-- Kick-drift-kick Störmer–Verlet / Leapfrog step of size `h`. -/
-def leapfrogStep {d : ℕ} (h : ℝ) (F : (Fin d → ℝ) → (Fin d → ℝ))
+noncomputable def leapfrogStep {d : ℕ} (h : ℝ) (F : (Fin d → ℝ) → (Fin d → ℝ))
     (z : Fin d ⊕ Fin d → ℝ) : Fin d ⊕ Fin d → ℝ :=
   kickStep (h / 2) F (driftStep h (kickStep (h / 2) F z))
 
@@ -669,10 +662,10 @@ def driftJac (d : ℕ) (τ : ℝ) : Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin d) �
 
 lemma kickJac_det {d : ℕ} (τ : ℝ) (A : Matrix (Fin d) (Fin d) ℝ) :
     (kickJac τ A).det = 1 := by
-  simp [kickJac, Matrix.det_fromBlocks_zero₁₂]
+  simp [kickJac]
 
 lemma driftJac_det (d : ℕ) (τ : ℝ) : (driftJac d τ).det = 1 := by
-  simp [driftJac, Matrix.det_fromBlocks_zero₂₁]
+  simp [driftJac]
 
 /-- Kick Jacobian is symplectic **iff** `τ = 0` or `A` is symmetric (`F = -∇V` necessity!). -/
 lemma kickJac_isSymplectic_iff {d : ℕ} (τ : ℝ) (A : Matrix (Fin d) (Fin d) ℝ) :
@@ -714,7 +707,7 @@ lemma hasFDerivAt_kickStep {d : ℕ} (τ : ℝ) (F : (Fin d → ℝ) → (Fin d 
   | inl i =>
       refine (hasFDerivAt_apply (Sum.inl i) z).congr_fderiv ?_
       ext v
-      simp [matCLM, kickJac, Matrix.mulVec, dotProduct, Matrix.one_apply, Fintype.sum_sum_type]
+      simp [kickJac, dotProduct, Matrix.one_apply, Fintype.sum_sum_type]
   | inr i =>
       have hFi : HasFDerivAt (fun w => F (fun j => w (Sum.inl j)) i)
           ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d => ℝ) i).comp
@@ -723,8 +716,8 @@ lemma hasFDerivAt_kickStep {d : ℕ} (τ : ℝ) (F : (Fin d → ℝ) → (Fin d 
         (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d => ℝ) i).hasFDerivAt.comp z hFc
       refine ((hasFDerivAt_apply (Sum.inr i) z).add (hFi.const_mul τ)).congr_fderiv ?_
       ext v
-      simp [matCLM, kickJac, Matrix.mulVec, dotProduct, Matrix.one_apply,
-        Fintype.sum_sum_type, Finset.mul_sum, add_comm]
+      simp [matCLM, kickJac, dotProduct, Matrix.one_apply,
+        Fintype.sum_sum_type, Finset.mul_sum, add_comm, mul_assoc]
 
 /-- Exact Fréchet derivative of `driftStep`. -/
 lemma hasFDerivAt_driftStep (d : ℕ) (τ : ℝ) (z : Fin d ⊕ Fin d → ℝ) :
@@ -735,28 +728,28 @@ lemma hasFDerivAt_driftStep (d : ℕ) (τ : ℝ) (z : Fin d ⊕ Fin d → ℝ) :
       refine ((hasFDerivAt_apply (Sum.inl i) z).add
         ((hasFDerivAt_apply (Sum.inr i) z).const_mul τ)).congr_fderiv ?_
       ext v
-      simp [matCLM, driftJac, Matrix.mulVec, dotProduct, Matrix.one_apply, Fintype.sum_sum_type]
+      simp [driftJac, dotProduct, Matrix.one_apply, Fintype.sum_sum_type]
   | inr i =>
       refine (hasFDerivAt_apply (Sum.inr i) z).congr_fderiv ?_
       ext v
-      simp [matCLM, driftJac, Matrix.mulVec, dotProduct, Matrix.one_apply, Fintype.sum_sum_type]
+      simp [driftJac, dotProduct, Matrix.one_apply, Fintype.sum_sum_type]
 
 /-- Exact harmonic oscillator Hamiltonian `½ (p² + ω² q²)`. -/
-def harmH (ω : ℝ) (z : ℝ × ℝ) : ℝ := (1 / 2 : ℝ) * (z.2 ^ 2 + ω ^ 2 * z.1 ^ 2)
+noncomputable def harmH (ω : ℝ) (z : ℝ × ℝ) : ℝ := (1 / 2 : ℝ) * (z.2 ^ 2 + ω ^ 2 * z.1 ^ 2)
 
 /-- Exact leapfrog shadow / modified Hamiltonian `½ (p² + ω² (1 - h² ω² / 4) q²)`. -/
-def shadowHarmH (ω h : ℝ) (z : ℝ × ℝ) : ℝ :=
+noncomputable def shadowHarmH (ω h : ℝ) (z : ℝ × ℝ) : ℝ :=
   (1 / 2 : ℝ) * (z.2 ^ 2 + ω ^ 2 * (1 - h ^ 2 * ω ^ 2 / 4) * z.1 ^ 2)
 
 /-- 1-step Störmer–Verlet / leapfrog map on the harmonic oscillator `q'' = -ω² q`. -/
-def leapfrogHarm (ω h : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
+noncomputable def leapfrogHarm (ω h : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
   let pHalf := z.2 - (h / 2) * ω ^ 2 * z.1
   let qNext := z.1 + h * pHalf
   let pNext := pHalf - (h / 2) * ω ^ 2 * qNext
   (qNext, pNext)
 
 /-- 1-step explicit Euler map on the harmonic oscillator `q' = p, p' = -ω² q`. -/
-def eulerHarm (ω h : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
+noncomputable def eulerHarm (ω h : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
   (z.1 + h * z.2, z.2 - h * ω ^ 2 * z.1)
 
 /-- 2×2 matrix of explicit Euler on the harmonic oscillator. -/
@@ -765,7 +758,7 @@ def eulerHarmMat (ω h : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 
 /-- **Theorem 2 (`leapfrog_symplectic_vs_euler_blowup`)**:
 1. Arbitrary-`d` kick-drift-kick Störmer–Verlet map `leapfrogStep h F`: exact Fréchet derivative
-   `DF = kickJac (h/2) A₁ * driftJac h * kickJac (h/2) A₀`, exact `det DF = 1`, exact
+   `DF = kickJac (h/2) A₁ * driftJac d h * kickJac (h/2) A₀`, exact `det DF = 1`, exact
    symplecticity `DFᵀ J DF = J` (whenever `A₀, A₁` are symmetric, i.e., `F = -∇V`), `t`-step
    symplectic & volume closure, and exact momentum-flip time reversibility.
 2. Harmonic oscillator (`ω > 0`) leapfrog shadow Hamiltonian `shadowHarmH ω h` preserved identically
@@ -781,7 +774,7 @@ theorem leapfrog_symplectic_vs_euler_blowup
     (hF₁ : HasFDerivAt F (matCLM A₁)
       (fun j => driftStep h (kickStep (h / 2) F z) (Sum.inl j)))
     (hA₀ : A₀ᵀ = A₀) (hA₁ : A₁ᵀ = A₁) :
-    let DF := kickJac (h / 2) A₁ * driftJac h * kickJac (h / 2) A₀
+    let DF := kickJac (h / 2) A₁ * driftJac d h * kickJac (h / 2) A₀
     HasFDerivAt (leapfrogStep h F) (matCLM DF) z ∧
     IsSymplectic d DF ∧
     DF.det = 1 ∧
@@ -806,22 +799,22 @@ theorem leapfrog_symplectic_vs_euler_blowup
       (M : Matrix γ β ℝ) (N : Matrix β α ℝ), (matCLM M).comp (matCLM N) = matCLM (M * N) := by
     intro α β γ _ _ _ M N; ext v i; simp [Matrix.mulVec_mulVec]
   have hdf : HasFDerivAt (leapfrogStep h F)
-      (matCLM (kickJac (h / 2) A₁ * driftJac h * kickJac (h / 2) A₀)) z := by
+      (matCLM (kickJac (h / 2) A₁ * driftJac d h * kickJac (h / 2) A₀)) z := by
     have hk₀ := hasFDerivAt_kickStep (h / 2) F A₀ z hF₀
     have hd := hasFDerivAt_driftStep d h (kickStep (h / 2) F z)
     have hdk : HasFDerivAt (fun w => driftStep h (kickStep (h / 2) F w))
-        (matCLM (driftJac h * kickJac (h / 2) A₀)) z := by
+        (matCLM (driftJac d h * kickJac (h / 2) A₀)) z := by
       simpa [hcomp_clm] using hd.comp z hk₀
     have hk₁ := hasFDerivAt_kickStep (h / 2) F A₁
       (driftStep h (kickStep (h / 2) F z)) hF₁
     have hall := hk₁.comp z hdk
     simpa [leapfrogStep, hcomp_clm, Matrix.mul_assoc] using hall
-  have hsymp : IsSymplectic d (kickJac (h / 2) A₁ * driftJac h * kickJac (h / 2) A₀) :=
+  have hsymp : IsSymplectic d (kickJac (h / 2) A₁ * driftJac d h * kickJac (h / 2) A₀) :=
     isSymplectic_mul
       (isSymplectic_mul ((kickJac_isSymplectic_iff (h / 2) A₁).2 (Or.inr hA₁))
         (driftJac_isSymplectic d h))
       ((kickJac_isSymplectic_iff (h / 2) A₀).2 (Or.inr hA₀))
-  have hdet : (kickJac (h / 2) A₁ * driftJac h * kickJac (h / 2) A₀).det = 1 := by
+  have hdet : (kickJac (h / 2) A₁ * driftJac d h * kickJac (h / 2) A₀).det = 1 := by
     rw [Matrix.det_mul, Matrix.det_mul, kickJac_det, driftJac_det, kickJac_det, mul_one, mul_one]
   have hrev : leapfrogStep (-h) F (flipP (leapfrogStep h F z)) = flipP z := by
     ext idx
@@ -1025,13 +1018,14 @@ def resFwd {d p : ℕ} (h : ℝ) (Jx : ℕ → Matrix (Fin d) (Fin d) ℝ)
   | 0 => 0
   | k + 1 => (1 + h • Jx k) *ᵥ resFwd h Jx Jθ δθ k + h • (Jθ k *ᵥ δθ)
 
-/-- Exact discrete residual-Euler backward adjoint (backpropagation) `a_k = (I + h Jx_k)ᵀ a_{k+1}`. -/
+/-- Exact discrete residual-Euler backward adjoint (backpropagation) `a_k = (I + h Jx_k)ᵀ a_{k+1}`
+with terminal condition `a_k = gL` for `k ≥ K`. -/
 def resAdj {d : ℕ} (h : ℝ) (Jx : ℕ → Matrix (Fin d) (Fin d) ℝ)
-    (gL : Fin d → ℝ) : ℕ → ℕ → Fin d → ℝ
-  | 0, _ => 0
-  | K + 1, k =>
-      if k = K then gL
-      else (1 + h • Jx k)ᵀ *ᵥ resAdj h Jx gL (K + 1) (k + 1)
+    (gL : Fin d → ℝ) (K k : ℕ) : Fin d → ℝ :=
+  if _hk : k < K then
+    (1 + h • Jx k)ᵀ *ᵥ resAdj h Jx gL K (k + 1)
+  else gL
+termination_by K - k
 
 /-- **Theorem 3 (`continuous_adjoint_and_realnvp_flows`)**:
 1. **Neural-ODE continuous adjoint sensitivity identity** (sign-audited!): along `δx' = J_x δx + J_θ δθ`
@@ -1066,7 +1060,7 @@ theorem continuous_adjoint_and_realnvp_flows
     (∀ (K : ℕ) (h : ℝ) (JxD : ℕ → Matrix (Fin d) (Fin d) ℝ)
        (JθD : ℕ → Matrix (Fin d) (Fin p) ℝ),
       dotProduct gL (resFwd h JxD JθD δθ K) =
-      dotProduct (∑ k ∈ Finset.range K, h • ((JθD k)ᵀ *ᵥ resAdj h JxD gL (K + 1) (k + 1))) δθ) ∧
+      dotProduct (∑ k ∈ Finset.range K, h • ((JθD k)ᵀ *ᵥ resAdj h JxD gL K (k + 1))) δθ) ∧
     -- (3) RealNVP exact bijection, Jacobian, log-density & NICE volume preservation
     (∀ {d₁ d₂ : ℕ} (s t : (Fin d₁ → ℝ) → (Fin d₂ → ℝ))
        (Js Jt : Matrix (Fin d₂) (Fin d₁) ℝ) (x y : Fin d₁ ⊕ Fin d₂ → ℝ),
@@ -1078,8 +1072,8 @@ theorem continuous_adjoint_and_realnvp_flows
        (realNVPJac s Js Jt x).det = ∏ j : Fin d₂, Real.exp (s (fun i => x (Sum.inl i)) j) ∧
        0 < (realNVPJac s Js Jt x).det ∧
        Real.log |(realNVPJac s Js Jt x).det| = ∑ j : Fin d₂, s (fun i => x (Sum.inl i)) j) ∧
-      (realNVPJac (fun _ : Fin d₁ => (0 : Fin d₂ → ℝ)) 0 Jt x).det = 1 ∧
-      Real.log |(realNVPJac (fun _ : Fin d₁ => (0 : Fin d₂ → ℝ)) 0 Jt x).det| = 0) ∧
+      (realNVPJac (fun _ : Fin d₁ → ℝ => (0 : Fin d₂ → ℝ)) 0 Jt x).det = 1 ∧
+      Real.log |(realNVPJac (fun _ : Fin d₁ → ℝ => (0 : Fin d₂ → ℝ)) 0 Jt x).det| = 0) ∧
     -- (4) Multi-layer RealNVP + permutation composition exact log-density change of variables
     (∀ {d₁ d₂ : ℕ} (L : ℕ)
        (sLayers : Fin L → (Fin d₁ → ℝ) → (Fin d₂ → ℝ))
@@ -1107,25 +1101,25 @@ theorem continuous_adjoint_and_realnvp_flows
   have hdisc : ∀ (K : ℕ) (h : ℝ) (JxD : ℕ → Matrix (Fin d) (Fin d) ℝ)
       (JθD : ℕ → Matrix (Fin d) (Fin p) ℝ),
       dotProduct gL (resFwd h JxD JθD δθ K) =
-      dotProduct (∑ k ∈ Finset.range K, h • ((JθD k)ᵀ *ᵥ resAdj h JxD gL (K + 1) (k + 1))) δθ := by
+      dotProduct (∑ k ∈ Finset.range K, h • ((JθD k)ᵀ *ᵥ resAdj h JxD gL K (k + 1))) δθ := by
     intro K h JxD JθD
     have htel : ∀ m : ℕ, m ≤ K →
-        dotProduct (resAdj h JxD gL (K + 1) m) (resFwd h JxD JθD δθ m) =
-        ∑ k ∈ Finset.range m, dotProduct (h • ((JθD k)ᵀ *ᵥ resAdj h JxD gL (K + 1) (k + 1))) δθ := by
+        dotProduct (resAdj h JxD gL K m) (resFwd h JxD JθD δθ m) =
+        ∑ k ∈ Finset.range m, dotProduct (h • ((JθD k)ᵀ *ᵥ resAdj h JxD gL K (k + 1))) δθ := by
       intro m
       induction m with
       | zero => intro _; simp [resFwd]
       | succ k ih =>
           intro hk
           have hk_lt : k < K := Nat.lt_of_succ_le hk
-          have hadj_step : resAdj h JxD gL (K + 1) k =
-              (1 + h • JxD k)ᵀ *ᵥ resAdj h JxD gL (K + 1) (k + 1) := by
-            simp [resAdj, hk_lt.ne]
+          have hadj_step : resAdj h JxD gL K k =
+              (1 + h • JxD k)ᵀ *ᵥ resAdj h JxD gL K (k + 1) := by
+            rw [resAdj, dif_pos hk_lt]
           rw [Finset.sum_range_succ, ← ih hk_lt.le, resFwd, dotProduct_add,
             dotProduct_mulVec_eq, ← hadj_step, dotProduct_smul, smul_dotProduct,
             dotProduct_mulVec_eq]
     have hfin := htel K le_rfl
-    have haK : resAdj h JxD gL (K + 1) K = gL := by simp [resAdj]
+    have haK : resAdj h JxD gL K K = gL := by rw [resAdj, dif_neg (lt_irrefl K)]
     rw [haK] at hfin
     rw [hfin, sum_dotProduct]
   refine ⟨hpt, hftc, hftc_rev, hdisc, ?_, ?_⟩
@@ -1249,7 +1243,7 @@ theorem symplectic_realnvp_a50_witness :
      let gL : Fin 2 → ℝ := ![1, 1]
      let δθ : Fin 1 → ℝ := ![1]
      dotProduct gL (resFwd (1 / 2) JxD JθD δθ 2) = 5 / 4 ∧
-     dotProduct (∑ k ∈ Finset.range 2, (1 / 2 : ℝ) • ((JθD k)ᵀ *ᵥ resAdj (1 / 2) JxD gL 3 (k + 1))) δθ = 5 / 4) ∧
+     dotProduct (∑ k ∈ Finset.range 2, (1 / 2 : ℝ) • ((JθD k)ᵀ *ᵥ resAdj (1 / 2) JxD gL 2 (k + 1))) δθ = 5 / 4) ∧
     -- (3) 4D RealNVP round-trip, det = exp(-1), log|det| = -1, and NICE det = 1
     (let s : (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun u => ![u 0, -u 1]
      let t : (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun u => ![u 0 + 1, u 1 ^ 2]
@@ -1257,7 +1251,7 @@ theorem symplectic_realnvp_a50_witness :
      realNVPInv s t (realNVP s t x) = x ∧
      (realNVPJac s ![![1, 0], ![0, -1]] ![![1, 0], ![0, 4]] x).det = Real.exp (-1) ∧
      Real.log |(realNVPJac s ![![1, 0], ![0, -1]] ![![1, 0], ![0, 4]] x).det| = -1 ∧
-     (realNVPJac (fun _ : Fin 2 => (0 : Fin 2 → ℝ)) 0 0 x).det = 1) ∧
+     (realNVPJac (fun _ : Fin 2 → ℝ => (0 : Fin 2 → ℝ)) 0 0 x).det = 1) ∧
     -- (4) 2-body 2D circular orbit: H = 2, P = 0, L_{01} = 2 for ALL τ ∈ ℝ!
     (let m : Fin 2 → ℝ := fun _ => 1
      let φ : Fin 2 → Fin 2 → ℝ → ℝ := fun i j r => if i = j then 0 else r / 4
@@ -1306,8 +1300,14 @@ theorem symplectic_realnvp_a50_witness :
     constructor
     · simp [resFwd, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.add_apply,
         Matrix.smul_apply, Matrix.one_apply]; norm_num
-    · simp [resAdj, Matrix.mulVec, dotProduct, Finset.sum_range_succ, Fin.sum_univ_two,
-        Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply]; norm_num
+    · have ha2 : resAdj (1 / 2) JxD gL 2 2 = gL := by rw [resAdj, dif_neg (by omega)]
+      have ha1 : resAdj (1 / 2) JxD gL 2 1 = (1 + (1 / 2 : ℝ) • JxD 1)ᵀ *ᵥ gL := by
+        rw [resAdj, dif_pos (by omega), ha2]
+      simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add]
+      rw [ha1, ha2]
+      simp [JxD, JθD, gL, δθ, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
+        Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply]
+      norm_num
   · -- (3) 4D RealNVP
     dsimp only
     refine ⟨?_, ?_, ?_, ?_⟩
