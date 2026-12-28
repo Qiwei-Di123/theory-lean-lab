@@ -1438,7 +1438,7 @@ lemma spectralPinverse_psd {n : ℕ} {W : Matrix (Fin n) (Fin n) ℝ} (hW : IsWe
         U *ᵥ (Matrix.diagonal (fun i => if lam i = 0 then 0 else (lam i)⁻¹) *ᵥ (Uᵀ *ᵥ x)) := by
       rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     rw [hmul, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
-    simp [dotProduct, Matrix.mulVec_diagonal, sq, mul_assoc, mul_left_comm, mul_comm]
+    simp [dotProduct, Matrix.mulVec_diagonal, sq, mul_left_comm, mul_comm]
   rw [hquad]
   refine Finset.sum_nonneg fun i _ => ?_
   split_ifs
@@ -2105,7 +2105,7 @@ theorem spectral_graph_a47_witness :
         by_cases h1 : k = u <;> by_cases h2 : k = v
         · subst h1; subst h2; simp; ring
         · subst h1; simp [h2]; ring
-        · subst h2; simp [h1, Ne.symm h1]
+        · subst h2; simp [h1, Ne.symm h1]; ring
         · simp [h1, h2, Ne.symm h1]
       simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
         Fintype.card_fin, nsmul_eq_mul, mul_one, Finset.sum_ite_eq']
@@ -2203,10 +2203,16 @@ theorem spectral_graph_a47_witness :
       have hd : ∑ w : Fin 4, cycle4Adj u w = 2 := by
         have h := congrArg (fun k : ℤ => (k : ℝ)) (hdeg u)
         simpa [cycle4Adj] using h
-      simp only [graphLap, Matrix.sub_apply, Matrix.diagonal_apply, hd, L4, Matrix.of_apply,
+      simp only [graphLap, Matrix.sub_apply, Matrix.diagonal_apply, L4, Matrix.of_apply,
         cycle4Adj]
       by_cases huv : u = v
-      · subst huv; simp; fin_cases u <;> norm_num
+      · subst huv
+        simp only [↓reduceIte]
+        have hd' : (∑ v : Fin 4, if (u.val + 1) % 4 = v.val ∨ (v.val + 1) % 4 = u.val
+            then (1 : ℝ) else 0) = 2 := by simpa [cycle4Adj] using hd
+        have hdiag0 : (if (u.val + 1) % 4 = u.val ∨ (u.val + 1) % 4 = u.val
+            then (1 : ℝ) else 0) = 0 := by simpa [cycle4Adj] using hC4.2.1 u
+        rw [hd', hdiag0, sub_zero]
       · simp only [huv, ↓reduceIte]
         have hcheck : ∀ a b : Fin 4, a ≠ b →
             (if (a.val + 1) % 4 = b.val ∨ (b.val + 1) % 4 = a.val then (1 : ℤ) else 0) =
@@ -2321,10 +2327,13 @@ theorem spectral_graph_a47_witness :
         if u = v then 1 / 4 else if (u.val < 3) = (v.val < 3) then -1 / 12 else -1 / 36
     have hL6 : graphLap k33Adj = L6 := by
       ext u v
-      simp only [graphLap, Matrix.sub_apply, Matrix.diagonal_apply, hreg.2 u, L6, Matrix.of_apply,
-        k33Adj]
+      simp only [graphLap, Matrix.sub_apply, Matrix.diagonal_apply, L6, Matrix.of_apply, k33Adj]
       by_cases huv : u = v
-      · subst huv; simp
+      · subst huv
+        simp only [↓reduceIte]
+        have hd' : (∑ v : Fin 6, if (u.val < 3) = (v.val < 3) then (0 : ℝ) else 1) = 3 := by
+          simpa [k33Adj] using hreg.2 u
+        rw [hd']; norm_num
       · simp only [huv, ↓reduceIte]
         by_cases hp : (u.val < 3) = (v.val < 3) <;> simp [hp]
     let l6i : Fin 6 → Fin 6 → ℤ := fun u v =>
@@ -2393,7 +2402,8 @@ theorem spectral_graph_a47_witness :
         simp [quadBilin, k33Adj, Fin.sum_univ_six]; ring
       have hsum : z 0 + z 1 + z 2 + (z 3 + z 4 + z 5) = 0 := by
         have := hz; simp [Fin.sum_univ_six] at this; linarith
-      rw [hq, zero_mul]; nlinarith [sq_nonneg (z 0 + z 1 + z 2)]
+      have hb : z 3 + z 4 + z 5 = -(z 0 + z 1 + z 2) := by linarith
+      rw [hq, zero_mul, hb]; nlinarith [sq_nonneg (z 0 + z 1 + z 2)]
     have hS_card : S.card = 3 := by decide
     have hT_card : T.card = 3 := by decide
     have heST : edgeWeight k33Adj S T = 9 := by
