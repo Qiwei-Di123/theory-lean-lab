@@ -1023,6 +1023,7 @@ lemma nesterovChainOpt_value_and_norm {d k : ℕ} {L : ℝ} (hk : k < d) :
     nlinarith
   exact ⟨hval, hnorm⟩
 
+set_option maxHeartbeats 800000 in
 /-- **O46 Theorem 3 (Exact Tridiagonal Black-Box Complexity Lower Bounds)**:
 1. **Smooth Convex `Ω(L ‖x₀ - x*‖² / (T + 1)²)` Lower Bound**:
    For ANY `d, k` with `k < d` and `L > 0`:
@@ -1039,7 +1040,6 @@ lemma nesterovChainOpt_value_and_norm {d k : ℕ} {L : ℝ} (hk : k < d) :
    - For ANY `T < d` and ANY `x` with `∀ i, T ≤ i.val → x i = 0`:
      **`∑ (x i - x* i)² ≥ q^(2T) * ((1 - q^(2(d - T))) / (1 - q^(2d))) * ∑ (x* i)²`**, and
      `h x - h x* ≥ (μ / 2) * ∑ (x i - x* i)²`! -/
-set_option maxHeartbeats 800000 in
 theorem nesterov_tridiagonal_lower_bounds :
     (∀ {d k : ℕ} {L : ℝ}, k < d → 0 < L →
       (∀ x y : Fin d → ℝ,
