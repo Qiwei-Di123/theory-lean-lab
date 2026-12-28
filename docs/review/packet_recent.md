@@ -20,14 +20,142 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ff4ac34`, committed `2026-12-28 06:49:40 +0000`)
-- **Generated**: `2026-12-28 06:54 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 225 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `225` Lean files (`167,477` lines), **`1414`** public `theorem` declarations, **`592`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=48 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5902582`, committed `2026-12-28 07:19:08 +0000`)
+- **Generated**: `2026-12-28 07:25 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 226 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `226` Lean files (`169,247` lines), **`1418`** public `theorem` declarations, **`608`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=49 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O50` — O50 (`O-14` | NEW Level-2 Frontier: Conic/LP Duality, Zero-Sum Minimax, Submodular `(1 - 1/e)` & Adversarial `ℓ_p`–`ℓ_q` Duality)
+*File*: `TheoryLab/NNSubRiemannian/O50FarkasMinimaxSubmodularAndAdversarial.lean` (1770 lines | 4 theorems, 16 lemmas, 6 defs)
+
+**Definitions**: `inSimplex`, `inCone`, `IsNormMonoSubmod`, `l1Norm`, `l2Norm`, `linfNorm`
+
+```lean
+theorem minimax_and_lp_duality :
+    (∀ {m n : ℕ}, 0 < m → 0 < n → ∀ (A : Fin m → Fin n → ℝ),
+      ∃ (xstar : Fin n → ℝ) (ystar : Fin m → ℝ) (v : ℝ),
+        inSimplex xstar ∧ inSimplex ystar ∧
+        (∀ i : Fin m, v ≤ ∑ j : Fin n, A i j * xstar j) ∧
+        (∀ j : Fin n, ∑ i : Fin m, ystar i * A i j ≤ v) ∧
+        (∀ x : Fin n → ℝ, inSimplex x → ∃ i : Fin m, ∑ j : Fin n, A i j * x j ≤ v) ∧
+        (∀ y : Fin m → ℝ, inSimplex y → ∃ j : Fin n, v ≤ ∑ i : Fin m, y i * A i j) ∧
+        (∀ (x' : Fin n → ℝ) (y' : Fin m → ℝ) (v' : ℝ),
+          inSimplex x' → inSimplex y' →
+          (∀ i, v' ≤ ∑ j, A i j * x' j) →
+          (∀ j, ∑ i, y' i * A i j ≤ v') → v' = v)) ∧
+    (∀ {m n : ℕ} (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ)
+        (x : Fin n → ℝ) (y : Fin m → ℝ),
+      (∀ j, 0 ≤ x j) → (∀ i, b i ≤ ∑ j, A i j * x j) →
+      (∀ i, 0 ≤ y i) → (∀ j, ∑ i, A i j * y i ≤ c j) →
+      (∑ j, c j * x j - ∑ i, b i * y i =
+        ∑ i, y i * (∑ j, A i j * x j - b i) +
+        ∑ j, x j * (c j - ∑ i, A i j * y i)) ∧
+      (∑ i, b i * y i ≤ ∑ j, c j * x j) ∧
+      (∑ j, c j * x j = ∑ i, b i * y i ↔
+        (∀ i, y i * (∑ j, A i j * x j - b i) = 0) ∧
+        (∀ j, x j * (c j - ∑ i, A i j * y i) = 0))) ∧
+    (∀ {m n : ℕ} (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ),
+      let K : (Fin n ⊕ Fin m ⊕ Unit) → (Fin n ⊕ Fin m ⊕ Unit) → ℝ := fun p q =>
+        match p, q with
+        | Sum.inl j, Sum.inr (Sum.inl i) => -A i j
+        | Sum.inl j, Sum.inr (Sum.inr ()) => c j
+        | Sum.inr (Sum.inl i), Sum.inl j => A i j
+        | Sum.inr (Sum.inl i), Sum.inr (Sum.inr ()) => -b i
+        | Sum.inr (Sum.inr ()), Sum.inl j => -c j
+        | Sum.inr (Sum.inr ()), Sum.inr (Sum.inl i) => b i
+        | _, _ => 0
+      (∀ p q, K p q = -K q p) ∧
+      (∀ w : Fin n ⊕ Fin m ⊕ Unit → ℝ,
+        (∀ p, 0 ≤ w p) → (∀ p, 0 ≤ ∑ q, K p q * w q) →
+        (∀ p, 0 < w p + ∑ q, K p q * w q) →
+        0 < w (Sum.inr (Sum.inr ())) →
+        let t := w (Sum.inr (Sum.inr ()))
+        let xstar : Fin n → ℝ := fun j => w (Sum.inl j) / t
+        let ystar : Fin m → ℝ := fun i => w (Sum.inr (Sum.inl i)) / t
+        (∀ j, 0 ≤ xstar j) ∧ (∀ i, b i ≤ ∑ j, A i j * xstar j) ∧
+        (∀ i, 0 ≤ ystar i) ∧ (∀ j, ∑ i, A i j * ystar i ≤ c j) ∧
+        (∑ j, c j * xstar j = ∑ i, b i * ystar i) ∧
+        (∀ i, 0 < ystar i + (∑ j, A i j * xstar j - b i)) ∧
+        (∀ j, 0 < xstar j + (c j - ∑ i, A i j * ystar i)))) ∧
+    (∀ {m n : ℕ} (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ),
+      (∃ x₀ : Fin n → ℝ, (∀ j, 0 ≤ x₀ j) ∧ ∀ i, b i ≤ ∑ j, A i j * x₀ j) →
+      (∃ y₀ : Fin m → ℝ, (∀ i, 0 ≤ y₀ i) ∧ ∀ j, ∑ i, A i j * y₀ i ≤ c j) →
+      ∃ (xstar : Fin n → ℝ) (ystar : Fin m → ℝ),
+        (∀ j, 0 ≤ xstar j) ∧ (∀ i, b i ≤ ∑ j, A i j * xstar j) ∧
+        (∀ i, 0 ≤ ystar i) ∧ (∀ j, ∑ i, A i j * ystar i ≤ c j) ∧
+        (∑ j, c j * xstar j = ∑ i, b i * ystar i) ∧
+        (∀ i, 0 < ystar i + (∑ j, A i j * xstar j - b i)) ∧
+        (∀ j, 0 < xstar j + (c j - ∑ i, A i j * ystar i)))
+
+theorem submodular_greedy_and_curvature_bound {Ω : Type*} [DecidableEq Ω]
+    (f : Finset Ω → ℝ) (hf : IsNormMonoSubmod f) {k : ℕ} (hk : 0 < k)
+    (Sstar : Finset Ω) (hcard : Sstar.card ≤ k) :
+    (∀ (S : ℕ → Finset Ω), S 0 = ∅ → (∀ t, S t ⊆ S (t + 1)) →
+      (∀ t < k, ∀ e : Ω, f (insert e (S t)) - f (S t) ≤ f (S (t + 1)) - f (S t)) →
+      (1 - (1 - 1 / (k : ℝ)) ^ k) * f Sstar ≤ f (S k) ∧
+      (1 - Real.exp (-1)) * f Sstar ≤ f (S k)) ∧
+    (∀ {c : ℝ}, 0 < c → c ≤ 1 →
+      (∀ (S : Finset Ω) (e : Ω), e ∉ S → (1 - c) * f {e} ≤ f (insert e S) - f S) →
+      ∀ (S : ℕ → Finset Ω) (e : ℕ → Ω), S 0 = ∅ →
+        (∀ j, S (j + 1) = insert (e j) (S j)) → (∀ j, e j ∉ S j) →
+        (∀ t < k, ∀ x : Ω, f (insert x (S t)) - f (S t) ≤ f (S (t + 1)) - f (S t)) →
+        Disjoint (S k) Sstar →
+        (1 / c) * (1 - (1 - c / (k : ℝ)) ^ k) * f Sstar ≤ f (S k) ∧
+        (1 / c) * (1 - Real.exp (-c)) * f Sstar ≤ f (S k)) ∧
+    ((∀ (S : Finset Ω) (x : Ω), x ∉ S → f (insert x S) - f S = f {x}) →
+      ∀ (S : ℕ → Finset Ω) (e : ℕ → Ω), S 0 = ∅ →
+        (∀ j, S (j + 1) = insert (e j) (S j)) → (∀ j, e j ∉ S j) →
+        (∀ t < k, ∀ x : Ω, f (insert x (S t)) - f (S t) ≤ f (S (t + 1)) - f (S t)) →
+        f Sstar ≤ f (S k))
+
+theorem adversarial_lp_lq_duality :
+    (∀ {n : ℕ} (w : Fin n → ℝ) {ε : ℝ}, 0 ≤ ε →
+      (∀ δ : Fin n → ℝ, linfNorm δ ≤ ε → ∑ j, w j * δ j ≤ ε * l1Norm w) ∧
+      (∃ δ : Fin n → ℝ, linfNorm δ ≤ ε ∧ ∑ j, w j * δ j = ε * l1Norm w)) ∧
+    (∀ {n : ℕ} (w : Fin n → ℝ) {ε : ℝ}, 0 ≤ ε →
+      (∀ δ : Fin n → ℝ, l2Norm δ ≤ ε → ∑ j, w j * δ j ≤ ε * l2Norm w) ∧
+      (∃ δ : Fin n → ℝ, l2Norm δ ≤ ε ∧ ∑ j, w j * δ j = ε * l2Norm w)) ∧
+    (∀ {n : ℕ}, 0 < n → ∀ (w : Fin n → ℝ) {ε : ℝ}, 0 ≤ ε →
+      (∀ δ : Fin n → ℝ, l1Norm δ ≤ ε → ∑ j, w j * δ j ≤ ε * linfNorm w) ∧
+      (∃ δ : Fin n → ℝ, l1Norm δ ≤ ε ∧ ∑ j, w j * δ j = ε * linfNorm w)) ∧
+    (∀ {n : ℕ} (ℓ : ℝ → ℝ), Antitone ℓ → ∀ (w x : Fin n → ℝ) (b y ε : ℝ),
+      (y = 1 ∨ y = -1) → 0 ≤ ε →
+      IsGreatest ((fun δ : Fin n → ℝ => ℓ (y * (∑ j, w j * (x j + δ j) + b))) ''
+          {δ | linfNorm δ ≤ ε})
+        (ℓ (y * (∑ j, w j * x j + b) - ε * l1Norm w)) ∧
+      IsGreatest ((fun δ : Fin n → ℝ => ℓ (y * (∑ j, w j * (x j + δ j) + b))) ''
+          {δ | l2Norm δ ≤ ε})
+        (ℓ (y * (∑ j, w j * x j + b) - ε * l2Norm w)) ∧
+      (0 < n →
+        IsGreatest ((fun δ : Fin n → ℝ => ℓ (y * (∑ j, w j * (x j + δ j) + b))) ''
+            {δ | l1Norm δ ≤ ε})
+          (ℓ (y * (∑ j, w j * x j + b) - ε * linfNorm w))))
+
+theorem duality_submodular_adv_o50_witness :
+    (let A : Fin 2 → Fin 2 → ℝ := ![![1, -1], ![-1, 1]]
+     let p : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     inSimplex p ∧
+     (∀ i : Fin 2, (0 : ℝ) ≤ ∑ j : Fin 2, A i j * p j) ∧
+     (∀ j : Fin 2, ∑ i : Fin 2, p i * A i j ≤ 0) ∧
+     (∀ (x' y' : Fin 2 → ℝ) (v' : ℝ), inSimplex x' → inSimplex y' →
+       (∀ i, v' ≤ ∑ j, A i j * x' j) → (∀ j, ∑ i, y' i * A i j ≤ v') → v' = 0)) ∧
+    (let cov : Fin 3 → Finset (Fin 4) := ![{0, 2}, {0, 1}, {2, 3}]
+     let f : Finset (Fin 3) → ℝ := fun S => ((S.biUnion cov).card : ℝ) / 4
+     IsNormMonoSubmod f ∧
+     f ({0, 1} : Finset (Fin 3)) = 3 / 4 ∧
+     f ({1, 2} : Finset (Fin 3)) = 1 ∧
+     f ({0, 1} : Finset (Fin 3)) = (1 - (1 - 1 / (2 : ℝ)) ^ 2) * f ({1, 2} : Finset (Fin 3))) ∧
+    (∀ d : ℕ, 0 < d →
+      let w : Fin d → ℝ := fun _ => 1
+      l1Norm w = (d : ℝ) ∧ l2Norm w = Real.sqrt (d : ℝ) ∧ linfNorm w = 1 ∧
+      l1Norm w = Real.sqrt (d : ℝ) * l2Norm w ∧
+      (2 ≤ d → l2Norm w < l1Norm w))
+
+```
 
 ### `D49` — D49 — Ergodic Theory (Kac, Koopman, Weyl), Robbins–Monro `O(1/t)` & TD(0) On- vs. Off-Policy Dichotomy (`D-14`)
 *File*: `TheoryLab/NNSubRiemannian/D49ErgodicWeylRobbinsMonroAndTD0.lean` (774 lines | 4 theorems, 3 lemmas, 2 defs)
@@ -555,73 +683,5 @@ theorem contraction_kuramoto_d47_witness :
      1 - 2 * Real.sin (5 * Real.pi / 6) = 0 ∧
      HasDerivAt (fun φ => 1 - 2 * Real.sin φ) (Real.sqrt 3) (5 * Real.pi / 6) ∧
      2 * Real.pi / Real.sqrt ((2 : ℝ) ^ 2 - (1 : ℝ) ^ 2) = 2 * Real.pi / Real.sqrt 3)
-
-```
-
-### `A47` — A47 (`A-13` | NEW Level-2 Frontier: Spectral Graph Theory, Expanders & Electrical Flows)
-*File*: `TheoryLab/NNSubRiemannian/A47ExpanderMixingAlonBoppanaAndResistance.lean` (2420 lines | 3 theorems, 46 lemmas, 24 defs)
-
-**Definitions**: `quadBilin`, `normSq`, `edgeWeight`, `centeredInd`, `IsRegularAdj`, `IsSimpleRegular`, `IsWeightedGraph`, `stdBasis`, `graphLap`, `adjWalk`, `distLe`, `bfsLayer`, `bfsBall`, `radWeight`, `nilliVec`, `sameComp`, `compSet`, `numComps`, ... (+6 more)
-
-```lean
-theorem expander_mixing_and_alon_boppana :
-    (∀ {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ) (d lam : ℝ),
-      IsRegularAdj A d → 0 ≤ lam →
-      (∀ z : Fin n → ℝ, ∑ u, z u = 0 → |quadBilin A z z| ≤ lam * normSq z) →
-      ∀ S T : Finset (Fin n),
-        |edgeWeight A S T - (d / (n : ℝ)) * (S.card : ℝ) * (T.card : ℝ)| ≤
-          lam * Real.sqrt ((S.card : ℝ) * (T.card : ℝ) *
-            (1 - (S.card : ℝ) / (n : ℝ)) * (1 - (T.card : ℝ) / (n : ℝ)))) ∧
-    (∀ {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ) (d lam2 : ℝ),
-      IsRegularAdj A d →
-      (∀ z : Fin n → ℝ, ∑ u, z u = 0 → quadBilin A z z ≤ lam2 * normSq z) →
-      ∀ S : Finset (Fin n),
-        edgeWeight A S S - (d / (n : ℝ)) * (S.card : ℝ) ^ 2 ≤
-          lam2 * (S.card : ℝ) * (1 - (S.card : ℝ) / (n : ℝ))) ∧
-    (∀ {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ) (d lamMin : ℝ),
-      IsRegularAdj A d → 0 < d → lamMin ≤ 0 →
-      (∀ z : Fin n → ℝ, ∑ u, z u = 0 → lamMin * normSq z ≤ quadBilin A z z) →
-      (2 ≤ n → (∀ u, A u u = 0) → lamMin ≤ -d / ((n : ℝ) - 1)) ∧
-      ∀ S : Finset (Fin n), (∀ u ∈ S, ∀ v ∈ S, A u v = 0) →
-        (S.card : ℝ) ≤ (n : ℝ) * (-lamMin) / (d - lamMin)) ∧
-    (∀ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (d r : ℕ),
-      IsSimpleRegular A d → 2 ≤ d → 1 ≤ r →
-      ∀ u₀ v₀ : Fin n, ¬ distLe A (2 * r + 1) u₀ v₀ →
-        ∃ g : Fin n → ℝ, ∑ u, g u = 0 ∧ 0 < normSq g ∧
-          (2 * Real.sqrt ((d : ℝ) - 1) - (2 * Real.sqrt ((d : ℝ) - 1) - 1) / (r : ℝ)) *
-            normSq g ≤ quadBilin A g g)
-
-theorem effective_resistance_and_foster_theorem {n : ℕ}
-    (W : Matrix (Fin n) (Fin n) ℝ) (hW : IsWeightedGraph W) :
-    (∀ u v, effRes hW u v = effRes hW v u) ∧
-    (∀ u v, 0 ≤ effRes hW u v) ∧
-    (∀ u v, sameComp W u v → (effRes hW u v = 0 ↔ u = v)) ∧
-    (∀ u v w, sameComp W u v → sameComp W v w →
-      effRes hW u w ≤ effRes hW u v + effRes hW v w) ∧
-    (∀ s t, sameComp W s t → ∀ f : Matrix (Fin n) (Fin n) ℝ,
-      (∀ u v, f u v = -f v u) →
-      (∀ u v, W u v = 0 → f u v = 0) →
-      (∀ x, ∑ y : Fin n, f x y = stdBasis s x - stdBasis t x) →
-      let φ := spectralPinverse (graphLap_isHermitian hW) *ᵥ
-        (fun x => stdBasis s x - stdBasis t x)
-      let fStar : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun u v => W u v * (φ u - φ v)
-      (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n,
-          (if W u v = 0 then 0 else (f u v) ^ 2 / W u v) =
-        effRes hW s t + (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n,
-          (if W u v = 0 then 0 else (f u v - fStar u v) ^ 2 / W u v) ∧
-      effRes hW s t ≤ (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n,
-          (if W u v = 0 then 0 else (f u v) ^ 2 / W u v)) ∧
-    (∀ W₂ : Matrix (Fin n) (Fin n) ℝ, ∀ hW₂ : IsWeightedGraph W₂,
-      (∀ u v, W u v ≤ W₂ u v) →
-      ∀ s t, sameComp W s t → effRes hW₂ s t ≤ effRes hW s t) ∧
-    ((1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n, W u v * effRes hW u v =
-      Matrix.trace (graphLap W * spectralPinverse (graphLap_isHermitian hW)) ∧
-     (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n, W u v * effRes hW u v =
-      (n : ℝ) - (numComps W : ℝ))
-
-theorem spectral_graph_a47_witness :
-    (∀ (n : ℕ) (hn : 2 ≤ n),
-      let W := completeAdj n
-      have hW : IsWeightedGraph W
 
 ```

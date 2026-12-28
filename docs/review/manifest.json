@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "ff4ac34",
-  "commit_date": "2026-12-28 06:49:40 +0000",
-  "generated_at": "2026-12-28 06:54 UTC",
+  "commit_sha": "5902582",
+  "commit_date": "2026-12-28 07:19:08 +0000",
+  "generated_at": "2026-12-28 07:25 UTC",
   "integrity_passed": true,
-  "total_lean_files": 225,
-  "total_lines": 167477,
-  "total_theorems": 1414,
-  "total_lemmas": 592,
+  "total_lean_files": 226,
+  "total_lines": 169247,
+  "total_theorems": 1418,
+  "total_lemmas": 608,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 48,
-    "O": 48,
+    "O": 49,
     "D": 48,
     "M": 48
   },
   "recent_modules": [
+    {
+      "id": "O50",
+      "title": "O50 (`O-14` | NEW Level-2 Frontier: Conic/LP Duality, Zero-Sum Minimax, Submodular `(1 - 1/e)` & Adversarial `ℓ_p`–`ℓ_q` Duality)",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/O50FarkasMinimaxSubmodularAndAdversarial.lean"
+    },
     {
       "id": "D49",
       "title": "D49 — Ergodic Theory (Kac, Koopman, Weyl), Robbins–Monro `O(1/t)` & TD(0) On- vs. Off-Policy Dichotomy (`D-14`)",
@@ -71,26 +77,20 @@
       "title": "D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landau Critical Exponents & Glauber Critical Slowing Down)",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/D46CurieWeissIsingLandauAndCriticalSlowing.lean"
-    },
-    {
-      "id": "A46",
-      "title": "A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence)",
-      "theorems": 6,
-      "file": "TheoryLab/NNSubRiemannian/A46ModernHopfieldAndAssociativeMemory.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 105.5,
-      "est_tokens": 30333
+      "size_kb": 108.9,
+      "est_tokens": 31192
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 37.1,
-      "est_tokens": 10045
+      "size_kb": 40.9,
+      "est_tokens": 10976
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,8 +101,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 264.2,
-      "est_tokens": 71406
+      "size_kb": 271.8,
+      "est_tokens": 73393
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1283.2,
-      "est_tokens": 348817
+      "size_kb": 1290.8,
+      "est_tokens": 350804
     }
   }
 }

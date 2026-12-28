@@ -6786,3 +6786,41 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 **`2008`** 条声明（`56536` 常量）及 `D49` 全部 **7/7** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 225 个 Lean 文件，开辟全新 `D-14` 前沿！本轮已连破 `M-14` / `A-14` / `D-14` 三大全新前沿，已队列化 `O50` [`O-14`：Gordan/Ville/Minimax、LP 对偶、子模 `(1 - 1/e)` 与对抗 `ℓ_p`–`ℓ_q` 对偶] 供下一小时自动接续！**）。
 ---
+
+## 2026-12-28 · O50 验真卡片：【开辟全新 Level-2 前沿 `O-14` · **第 226 个 Lean 文件！**】锥/线性规划强对偶（Farkas/Gordan/Ville/Tucker）、Von Neumann 极小极大、子模贪心 `(1 - 1/e)` 与对抗鲁棒 `ℓ_p`–`ℓ_q` 对偶
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条主定理 + 16 条引理，0 `sorry`、0 错误、0 自定义公理**；38 条无害 linter 警告 [`unusedSimpArgs` + `hm` 未使用]；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52246756391` / `job 161568488716` / `commit 5902582`，`7971/7971` jobs，`O50` 编译 **`21s`**，`check_integrity.py` **226** 文件通过，`Checked 2028 declarations (visited 56683 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **20/20 全部干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O50FarkasMinimaxSubmodularAndAdversarial.lean`
+
+### 一句话白话
+**开辟全新前沿 `O-14`（锥/线性规划对偶、零和博弈极小极大、子模优化与对抗鲁棒性），用完全自包含的初等几何与凸分析一次锁死优化与机器学习的四大对偶基石：零和博弈必有唯一价值与鞍点（Von Neumann）、任意可行的线性规划必有零间隙强对偶与严格互补（Tucker + Farkas）、单调子模贪心算法必保 `(1 - 1/e)` 且曲率越低越逼近最优（Nemhauser–Wolsey–Fisher + Conforti–Cornuéjols）、以及线性分类器在 `ℓ_p` 对抗扰动下的最坏损失精确等价于 `ℓ_q` 边界正则化！**
+1. **凸包分离、Farkas/Gordan/Ville、Tucker 与完整 LP 强对偶（`minimax_and_lp_duality`）**：
+   - 在任意实内积空间 `E`（无需完备/有限维）自证紧凸包与原点严格分离 `strict_sep_zero_convexHull`，并经 Carathéodory 锥分解自证有限生成锥闭性 `cone_isClosed` 与完整 **Farkas 引理**（`farkas_cone`）；
+   - 推出互斥的 **Gordan** 与 **Ville** 择一定理，并由 Farkas 推出完整 **Tucker 反对称存在定理**（`Kᵀ = -K ⇒ ∃ w ≥ 0, K w ≥ 0, ∀ i, w_i + (K w)_i > 0`）；
+   - 对任意 `m, n ≥ 1` 矩阵 `A` 证明精确 **Von Neumann 极小极大定理**（鞍点、值唯一、`max-min = min-max`），以及**完整 LP 强对偶与严格互补**（不仅覆盖了原猜想的弱对偶与 `t > 0` 推论，还完整证明了任意原/对偶可行 LP 必达 `cᵀ x* = bᵀ y*` 且严格互补！）。
+2. **子模贪心最大化（`submodular_greedy_and_curvature_bound`）**：
+   - 精确锁死 **Nemhauser–Wolsey–Fisher (1978)**：`(1 - (1 - 1/k)^k) f(S*) ≤ f(S_k)` 与 `(1 - e⁻¹) f(S*) ≤ f(S_k)`；
+   - 精确锁死 **Conforti–Cornuéjols (1984)** 曲率改进：曲率 `c ∈ (0, 1]` 且 `Disjoint (S k) S*` 时 `(1/c)(1 - (1 - c/k)^k) f(S*) ≤ f(S_k)`；
+   - **模函数精确最优**：无需不相交条件，直接证明 `f(S*) ≤ f(S_k)`！
+3. **对抗鲁棒 `ℓ_p`–`ℓ_q` 对偶与正则化等价（`adversarial_lp_lq_duality`）**：
+   - 完整证明三组经典对偶范数上界**及精确可达性**：`ℓ_∞ ↔ ℓ_1`、`ℓ_2 ↔ ℓ_2`、`ℓ_1 ↔ ℓ_∞`（`n ≥ 1`）；
+   - 对**任意**单调递减损失 `ℓ` 与任意标签 `y ∈ {-1, 1}`，证明 `ε`-球内最坏对抗损失的 `IsGreatest` 精确等于正则化边界损失 **`ℓ(y(wᵀx + b) - ε‖w‖_q)`**！
+
+### 成立前提（与诚实审阅注记）
+- 评定为 **`MATCHES`**（比原排队规格更强：`strict_sep_zero_convexHull` 去掉了完备性前提，新增了完整 `farkas_cone`、完整 `tucker_skew_symmetric` 存在定理以及完整 LP 强对偶 + 严格互补！）：
+  - **透明前提说明**：
+    1. 子模 Part 2（Conforti–Cornuéjols）显式要求 `0 < c ≤ 1`（因公式含 `1/c`）与 `Disjoint (S k) S*`；Part 2 与 Part 3 均显式要求贪心每步插入新元素 `e j ∉ S j`（对应未耗尽的 `k ≤ |Ω|` 情形）；
+    2. `ℓ_1 ↔ ℓ_∞` 对偶需要 `0 < n`（保证 `Fin n` 非空从而 `sup'` 取得最大分量）；
+    3. `farkas_cone` 使用 `[FiniteDimensional ℝ E]` 以保证闭球紧性（足以覆盖所有有限维 `EuclideanSpace ℝ (Fin d)`）。
+
+### 极简具体例子（`duality_submodular_adv_o50_witness`）
+- **Matching Pennies `![![1, -1], ![-1, 1]]`**：最优混合策略 `x* = y* = (1/2, 1/2)`，唯一博弈价值 **`v* = 0`**；
+- **锋利 `k = 2` 子模覆盖反例**：`Ω = {0, 1, 2}` 覆盖 `U = {0, 1, 2, 3}`（`cov = [{0, 2}, {0, 1}, {2, 3}]`），`f(S) = |⋃ cov| / 4`，贪心选 `{0, 1}` 得 **`3/4`**，而最优 `{1, 2}` 得 **`1`**，精确打平 **`(1 - (1 - 1/2)²) = 3/4`**；
+- **`d` 维 `w = 𝟏` 对抗惩罚间隙**：`‖w‖₁ = d`、`‖w‖₂ = √d`、`‖w‖_∞ = 1`，`ℓ_∞` 与 `ℓ_2` 惩罚精确相差 **`√d`** 倍（`d ≥ 2` 时严格更大）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O50FarkasMinimaxSubmodularAndAdversarial.lean` **4 条主定理 + 16 条引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `strict_sep_zero_convexHull`、`conic_caratheodory`、`cone_isClosed`、`farkas_cone`、`gordan_alternative`、`ville_alternative`、`tucker_skew_symmetric`、`minimax_and_lp_duality`、`submod_telescope_bound`、`submod_curvature_lower`、`submodular_greedy_and_curvature_bound`、`adversarial_lp_lq_duality`、`duality_submodular_adv_o50_witness`。
+- **Kernel 公理核查**：CI 全库 **`2028`** 条声明（`56683` 常量）及 `O50` 全部 **20/20** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**第 226 个 Lean 文件，开辟全新 `O-14` 前沿！已队列化 `M50` [`M-15`：稀疏恢复 `NSP iff`、Candès RIP `δ_{2s} < √2 - 1`、Lasso RE 快速率、Zhao–Yu 不可表征条件与核范数 SVT]！**）。
+---

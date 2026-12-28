@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ff4ac34`, committed `2026-12-28 06:49:40 +0000`)
-- **Generated**: `2026-12-28 06:54 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 225 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `225` Lean files (`167,477` lines), **`1414`** public `theorem` declarations, **`592`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=48 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5902582`, committed `2026-12-28 07:19:08 +0000`)
+- **Generated**: `2026-12-28 07:25 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 226 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `226` Lean files (`169,247` lines), **`1418`** public `theorem` declarations, **`608`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=49 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=2
 
 ---
-## All 48 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 49 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -4497,5 +4497,131 @@ theorem kkt_sc_fw_o48_witness :
       (∀ i, 0 ≤ x i) → (∑ i : Fin 8, x i = 1) → (∀ i, i ∉ S → x i = 0) →
       (1 / 16 : ℝ) ≤ (1 / 2 : ℝ) * ∑ i : Fin 8, (x i - 1 / 8) ^ 2 ∧
       (2 * (1 : ℝ) * 2 / ((3 : ℝ) + 2) = 4 / 5))
+
+```
+
+### `O50` — O50 (`O-14` | NEW Level-2 Frontier: Conic/LP Duality, Zero-Sum Minimax, Submodular `(1 - 1/e)` & Adversarial `ℓ_p`–`ℓ_q` Duality)
+*File*: `TheoryLab/NNSubRiemannian/O50FarkasMinimaxSubmodularAndAdversarial.lean` (1770 lines | 4 theorems, 16 lemmas, 6 defs)
+
+```lean
+theorem minimax_and_lp_duality :
+    (∀ {m n : ℕ}, 0 < m → 0 < n → ∀ (A : Fin m → Fin n → ℝ),
+      ∃ (xstar : Fin n → ℝ) (ystar : Fin m → ℝ) (v : ℝ),
+        inSimplex xstar ∧ inSimplex ystar ∧
+        (∀ i : Fin m, v ≤ ∑ j : Fin n, A i j * xstar j) ∧
+        (∀ j : Fin n, ∑ i : Fin m, ystar i * A i j ≤ v) ∧
+        (∀ x : Fin n → ℝ, inSimplex x → ∃ i : Fin m, ∑ j : Fin n, A i j * x j ≤ v) ∧
+        (∀ y : Fin m → ℝ, inSimplex y → ∃ j : Fin n, v ≤ ∑ i : Fin m, y i * A i j) ∧
+        (∀ (x' : Fin n → ℝ) (y' : Fin m → ℝ) (v' : ℝ),
+          inSimplex x' → inSimplex y' →
+          (∀ i, v' ≤ ∑ j, A i j * x' j) →
+          (∀ j, ∑ i, y' i * A i j ≤ v') → v' = v)) ∧
+    (∀ {m n : ℕ} (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ)
+        (x : Fin n → ℝ) (y : Fin m → ℝ),
+      (∀ j, 0 ≤ x j) → (∀ i, b i ≤ ∑ j, A i j * x j) →
+      (∀ i, 0 ≤ y i) → (∀ j, ∑ i, A i j * y i ≤ c j) →
+      (∑ j, c j * x j - ∑ i, b i * y i =
+        ∑ i, y i * (∑ j, A i j * x j - b i) +
+        ∑ j, x j * (c j - ∑ i, A i j * y i)) ∧
+      (∑ i, b i * y i ≤ ∑ j, c j * x j) ∧
+      (∑ j, c j * x j = ∑ i, b i * y i ↔
+        (∀ i, y i * (∑ j, A i j * x j - b i) = 0) ∧
+        (∀ j, x j * (c j - ∑ i, A i j * y i) = 0))) ∧
+    (∀ {m n : ℕ} (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ),
+      let K : (Fin n ⊕ Fin m ⊕ Unit) → (Fin n ⊕ Fin m ⊕ Unit) → ℝ := fun p q =>
+        match p, q with
+        | Sum.inl j, Sum.inr (Sum.inl i) => -A i j
+        | Sum.inl j, Sum.inr (Sum.inr ()) => c j
+        | Sum.inr (Sum.inl i), Sum.inl j => A i j
+        | Sum.inr (Sum.inl i), Sum.inr (Sum.inr ()) => -b i
+        | Sum.inr (Sum.inr ()), Sum.inl j => -c j
+        | Sum.inr (Sum.inr ()), Sum.inr (Sum.inl i) => b i
+        | _, _ => 0
+      (∀ p q, K p q = -K q p) ∧
+      (∀ w : Fin n ⊕ Fin m ⊕ Unit → ℝ,
+        (∀ p, 0 ≤ w p) → (∀ p, 0 ≤ ∑ q, K p q * w q) →
+        (∀ p, 0 < w p + ∑ q, K p q * w q) →
+        0 < w (Sum.inr (Sum.inr ())) →
+        let t := w (Sum.inr (Sum.inr ()))
+        let xstar : Fin n → ℝ := fun j => w (Sum.inl j) / t
+        let ystar : Fin m → ℝ := fun i => w (Sum.inr (Sum.inl i)) / t
+        (∀ j, 0 ≤ xstar j) ∧ (∀ i, b i ≤ ∑ j, A i j * xstar j) ∧
+        (∀ i, 0 ≤ ystar i) ∧ (∀ j, ∑ i, A i j * ystar i ≤ c j) ∧
+        (∑ j, c j * xstar j = ∑ i, b i * ystar i) ∧
+        (∀ i, 0 < ystar i + (∑ j, A i j * xstar j - b i)) ∧
+        (∀ j, 0 < xstar j + (c j - ∑ i, A i j * ystar i)))) ∧
+    (∀ {m n : ℕ} (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ),
+      (∃ x₀ : Fin n → ℝ, (∀ j, 0 ≤ x₀ j) ∧ ∀ i, b i ≤ ∑ j, A i j * x₀ j) →
+      (∃ y₀ : Fin m → ℝ, (∀ i, 0 ≤ y₀ i) ∧ ∀ j, ∑ i, A i j * y₀ i ≤ c j) →
+      ∃ (xstar : Fin n → ℝ) (ystar : Fin m → ℝ),
+        (∀ j, 0 ≤ xstar j) ∧ (∀ i, b i ≤ ∑ j, A i j * xstar j) ∧
+        (∀ i, 0 ≤ ystar i) ∧ (∀ j, ∑ i, A i j * ystar i ≤ c j) ∧
+        (∑ j, c j * xstar j = ∑ i, b i * ystar i) ∧
+        (∀ i, 0 < ystar i + (∑ j, A i j * xstar j - b i)) ∧
+        (∀ j, 0 < xstar j + (c j - ∑ i, A i j * ystar i)))
+
+theorem submodular_greedy_and_curvature_bound {Ω : Type*} [DecidableEq Ω]
+    (f : Finset Ω → ℝ) (hf : IsNormMonoSubmod f) {k : ℕ} (hk : 0 < k)
+    (Sstar : Finset Ω) (hcard : Sstar.card ≤ k) :
+    (∀ (S : ℕ → Finset Ω), S 0 = ∅ → (∀ t, S t ⊆ S (t + 1)) →
+      (∀ t < k, ∀ e : Ω, f (insert e (S t)) - f (S t) ≤ f (S (t + 1)) - f (S t)) →
+      (1 - (1 - 1 / (k : ℝ)) ^ k) * f Sstar ≤ f (S k) ∧
+      (1 - Real.exp (-1)) * f Sstar ≤ f (S k)) ∧
+    (∀ {c : ℝ}, 0 < c → c ≤ 1 →
+      (∀ (S : Finset Ω) (e : Ω), e ∉ S → (1 - c) * f {e} ≤ f (insert e S) - f S) →
+      ∀ (S : ℕ → Finset Ω) (e : ℕ → Ω), S 0 = ∅ →
+        (∀ j, S (j + 1) = insert (e j) (S j)) → (∀ j, e j ∉ S j) →
+        (∀ t < k, ∀ x : Ω, f (insert x (S t)) - f (S t) ≤ f (S (t + 1)) - f (S t)) →
+        Disjoint (S k) Sstar →
+        (1 / c) * (1 - (1 - c / (k : ℝ)) ^ k) * f Sstar ≤ f (S k) ∧
+        (1 / c) * (1 - Real.exp (-c)) * f Sstar ≤ f (S k)) ∧
+    ((∀ (S : Finset Ω) (x : Ω), x ∉ S → f (insert x S) - f S = f {x}) →
+      ∀ (S : ℕ → Finset Ω) (e : ℕ → Ω), S 0 = ∅ →
+        (∀ j, S (j + 1) = insert (e j) (S j)) → (∀ j, e j ∉ S j) →
+        (∀ t < k, ∀ x : Ω, f (insert x (S t)) - f (S t) ≤ f (S (t + 1)) - f (S t)) →
+        f Sstar ≤ f (S k))
+
+theorem adversarial_lp_lq_duality :
+    (∀ {n : ℕ} (w : Fin n → ℝ) {ε : ℝ}, 0 ≤ ε →
+      (∀ δ : Fin n → ℝ, linfNorm δ ≤ ε → ∑ j, w j * δ j ≤ ε * l1Norm w) ∧
+      (∃ δ : Fin n → ℝ, linfNorm δ ≤ ε ∧ ∑ j, w j * δ j = ε * l1Norm w)) ∧
+    (∀ {n : ℕ} (w : Fin n → ℝ) {ε : ℝ}, 0 ≤ ε →
+      (∀ δ : Fin n → ℝ, l2Norm δ ≤ ε → ∑ j, w j * δ j ≤ ε * l2Norm w) ∧
+      (∃ δ : Fin n → ℝ, l2Norm δ ≤ ε ∧ ∑ j, w j * δ j = ε * l2Norm w)) ∧
+    (∀ {n : ℕ}, 0 < n → ∀ (w : Fin n → ℝ) {ε : ℝ}, 0 ≤ ε →
+      (∀ δ : Fin n → ℝ, l1Norm δ ≤ ε → ∑ j, w j * δ j ≤ ε * linfNorm w) ∧
+      (∃ δ : Fin n → ℝ, l1Norm δ ≤ ε ∧ ∑ j, w j * δ j = ε * linfNorm w)) ∧
+    (∀ {n : ℕ} (ℓ : ℝ → ℝ), Antitone ℓ → ∀ (w x : Fin n → ℝ) (b y ε : ℝ),
+      (y = 1 ∨ y = -1) → 0 ≤ ε →
+      IsGreatest ((fun δ : Fin n → ℝ => ℓ (y * (∑ j, w j * (x j + δ j) + b))) ''
+          {δ | linfNorm δ ≤ ε})
+        (ℓ (y * (∑ j, w j * x j + b) - ε * l1Norm w)) ∧
+      IsGreatest ((fun δ : Fin n → ℝ => ℓ (y * (∑ j, w j * (x j + δ j) + b))) ''
+          {δ | l2Norm δ ≤ ε})
+        (ℓ (y * (∑ j, w j * x j + b) - ε * l2Norm w)) ∧
+      (0 < n →
+        IsGreatest ((fun δ : Fin n → ℝ => ℓ (y * (∑ j, w j * (x j + δ j) + b))) ''
+            {δ | l1Norm δ ≤ ε})
+          (ℓ (y * (∑ j, w j * x j + b) - ε * linfNorm w))))
+
+theorem duality_submodular_adv_o50_witness :
+    (let A : Fin 2 → Fin 2 → ℝ := ![![1, -1], ![-1, 1]]
+     let p : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     inSimplex p ∧
+     (∀ i : Fin 2, (0 : ℝ) ≤ ∑ j : Fin 2, A i j * p j) ∧
+     (∀ j : Fin 2, ∑ i : Fin 2, p i * A i j ≤ 0) ∧
+     (∀ (x' y' : Fin 2 → ℝ) (v' : ℝ), inSimplex x' → inSimplex y' →
+       (∀ i, v' ≤ ∑ j, A i j * x' j) → (∀ j, ∑ i, y' i * A i j ≤ v') → v' = 0)) ∧
+    (let cov : Fin 3 → Finset (Fin 4) := ![{0, 2}, {0, 1}, {2, 3}]
+     let f : Finset (Fin 3) → ℝ := fun S => ((S.biUnion cov).card : ℝ) / 4
+     IsNormMonoSubmod f ∧
+     f ({0, 1} : Finset (Fin 3)) = 3 / 4 ∧
+     f ({1, 2} : Finset (Fin 3)) = 1 ∧
+     f ({0, 1} : Finset (Fin 3)) = (1 - (1 - 1 / (2 : ℝ)) ^ 2) * f ({1, 2} : Finset (Fin 3))) ∧
+    (∀ d : ℕ, 0 < d →
+      let w : Fin d → ℝ := fun _ => 1
+      l1Norm w = (d : ℝ) ∧ l2Norm w = Real.sqrt (d : ℝ) ∧ linfNorm w = 1 ∧
+      l1Norm w = Real.sqrt (d : ℝ) * l2Norm w ∧
+      (2 ≤ d → l2Norm w < l1Norm w))
 
 ```
