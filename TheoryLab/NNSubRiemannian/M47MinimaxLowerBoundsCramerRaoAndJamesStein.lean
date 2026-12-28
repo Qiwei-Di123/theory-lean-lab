@@ -652,11 +652,14 @@ theorem le_cam_fano_and_assouad_lower_bounds {ι : Type*} [Fintype ι] :
         exact Finset.sum_congr rfl fun j _ => by split_ifs <;> norm_num
       simp_rw [hham, Finset.mul_sum]
       have hswap : ∀ v : Fin d → Bool,
-          ∑ x, ∑ j : Fin d, P v x * (if T x j ≠ v j then (1 : ℝ) else 0) =
-          ∑ j : Fin d, ∑ x, P v x * (if T x j ≠ v j then (1 : ℝ) else 0) :=
-        fun _ => Finset.sum_comm
+          ∑ x, ∑ j : Fin d, ((2 : ℝ) ^ d)⁻¹ * (P v x * (if T x j ≠ v j then (1 : ℝ) else 0)) =
+          ∑ j : Fin d, ((2 : ℝ) ^ d)⁻¹ * ∑ x, P v x * (if T x j ≠ v j then (1 : ℝ) else 0) :=
+        fun v => by
+          rw [Finset.sum_comm]
+          exact Finset.sum_congr rfl fun j _ => (Finset.mul_sum _ _ _).symm
       simp_rw [hswap]
-      rw [Finset.sum_comm, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun j _ => (Finset.mul_sum _ _ _).symm
     rw [havg_eq]
     constructor
     · calc ((d : ℝ) / 2) * (1 - δ) = ∑ _j : Fin d, (1 / 2 : ℝ) * (1 - δ) := by
@@ -922,7 +925,7 @@ theorem james_stein_inadmissibility_and_positive_part :
     have hmul := congrArg (fun t => σ ^ 2 * t) hcomb
     dsimp only at hmul
     rw [mul_sub, ← mul_assoc, mul_inv_cancel₀ (pow_ne_zero 2 hσ.ne'), one_mul] at hmul
-    linarith
+    linear_combination -hmul
   · -- (3) SURE / James–Stein risk identity
     intro d σ c E_invNormSq E_cross hσ hEpos hStein
     have hσ4 : 0 < σ ^ 4 := by positivity
