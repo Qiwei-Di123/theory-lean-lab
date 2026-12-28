@@ -691,14 +691,12 @@ theorem shearer_han_and_loomis_whitney {n : ℕ} {α : Type*} [Fintype α] [Deci
                     ← Fintype.prod_subtype_mul_prod_subtype (p := fun i : Fin n => i ∈ S)]
                 congr 1
                 · rw [← Finset.prod_coe_sort S (fun i => marg1 p i (x i))]
-                  refine Finset.prod_congr rfl fun i _ => ?_
+                  refine Fintype.prod_congr _ _ fun i => ?_
                   congr 1
-                  have h1 := congrFun (congrArg Prod.fst (e.apply_symm_apply (restrict S x, w))) i
-                  exact h1
-                · refine Finset.prod_congr rfl fun i _ => ?_
+                  exact congrFun (congrArg Prod.fst (e.apply_symm_apply (restrict S x, w))) i
+                · refine Fintype.prod_congr _ _ fun i => ?_
                   congr 1
-                  have h2 := congrFun (congrArg Prod.snd (e.apply_symm_apply (restrict S x, w))) i
-                  exact h2
+                  exact congrFun (congrArg Prod.snd (e.apply_symm_apply (restrict S x, w))) i
           _ = (∏ i ∈ S, marg1 p i (x i)) * ∑ w : ↑(Sᶜ) → α, _ := (Finset.mul_sum ..).symm
           _ = ∏ i ∈ S, marg1 p i (x i) := by rw [hsum_compl, mul_one]
       have hm_prod_fn : ∀ (S : Finset (Fin n)) (y : S → α),
@@ -718,7 +716,7 @@ theorem shearer_han_and_loomis_whitney {n : ℕ} {α : Type*} [Fintype α] [Deci
         have hsplit := Fintype.prod_subtype_mul_prod_subtype
           (p := fun j : ↑(insert i (pref n i.val)) => j.1 = i)
           (f := fun j => marg1 p j.1 (z j))
-        rw [← hsplit, mul_comm]; congr 1
+        rw [← hsplit]; congr 1
         · refine Finset.prod_bij
             (fun (j : ↥(insert i ∅)) _ =>
               (⟨⟨j.1, by
@@ -758,8 +756,12 @@ theorem shearer_han_and_loomis_whitney {n : ℕ} {α : Type*} [Fintype α] [Deci
       calc - ∑ x : Fin n → α, (if x ∈ A then (A.card : ℝ)⁻¹ else 0) *
               Real.log (if x ∈ A then (A.card : ℝ)⁻¹ else 0)
           = - ∑ x ∈ A, (A.card : ℝ)⁻¹ * Real.log ((A.card : ℝ)⁻¹) := by
-              congr 1; rw [← Finset.sum_filter]
-              refine Finset.sum_congr (by ext x; simp) fun x hx => by simp [hx]
+              congr 1
+              rw [show ∑ x : Fin n → α, (if x ∈ A then (A.card : ℝ)⁻¹ else 0) *
+                    Real.log (if x ∈ A then (A.card : ℝ)⁻¹ else 0) =
+                  ∑ x : Fin n → α, if x ∈ A then (A.card : ℝ)⁻¹ * Real.log (A.card : ℝ)⁻¹ else 0 from
+                Finset.sum_congr rfl fun x _ => by split_ifs <;> simp,
+                ← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.univ_inter]
         _ = - ((A.card : ℝ) * ((A.card : ℝ)⁻¹ * (- Real.log (A.card : ℝ)))) := by
               rw [Finset.sum_const, nsmul_eq_mul, Real.log_inv]
         _ = Real.log (A.card : ℝ) := by field_simp [hApos.ne']
@@ -953,7 +955,7 @@ private lemma weighted_power_mean_mono_pos {ι : Type*} [Fintype ι]
           simp only [mul_add, mul_one, Finset.sum_add_distrib]; congr 1
           · rw [Finset.sum_div, Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by ring
           · rw [Finset.mul_sum]
-            exact Finset.sum_congr rfl fun i _ => rfl
+            exact Finset.sum_congr rfl fun i _ => mul_comm _ _
       _ = 1 := by rw [div_self hZt.ne', hsw]; ring
   have hZs_le : ∑ i, w i * (r i) ^ s ≤ Zt ^ θ := by
     have heq : ∑ i, w i * ((r i) ^ s / Zt ^ θ) = (∑ i, w i * (r i) ^ s) / Zt ^ θ := by
@@ -2069,7 +2071,7 @@ theorem kirchhoff_matrix_tree_and_cayley :
             · exact h
           rcases Relation.ReflTransGen.cases_head (hconn u v) with heq | ⟨_, ⟨ed, hedS, hinc⟩, _⟩
           · exact (huv heq).elim
-          · exact Finset.card_pos.mpr ⟨ed, Finset.mem_filter.mpr ⟨hedS, hinc.imp And.left And.left⟩⟩
+          · exact Finset.card_pos.mpr ⟨ed, Finset.mem_filter.mpr ⟨hedS, hinc.imp And.left And.right⟩⟩
         obtain ⟨v, hv0, hvdeg⟩ : ∃ v : Fin (k + 2), v ≠ 0 ∧ edgeDeg S v = 1 := by
           by_contra hall; push_neg at hall
           have hrest : 2 * (k + 1) ≤ ∑ u ∈ Finset.univ.erase (0 : Fin (k + 2)), edgeDeg S u :=
@@ -2078,7 +2080,10 @@ theorem kirchhoff_matrix_tree_and_cayley :
               _ ≤ _ := Finset.sum_le_sum fun u hu => by
                   have := hdeg_pos u; have := hall u (Finset.ne_of_mem_erase hu); omega
           have hsp := Finset.add_sum_erase Finset.univ (edgeDeg S) (Finset.mem_univ (0 : Fin (k + 2)))
-          have hsd := sum_edgeDeg S; rw [hS] at hsd; have := hdeg_pos 0; omega
+          have hsd := sum_edgeDeg S; rw [hS] at hsd
+          have htot : edgeDeg S 0 + ∑ u ∈ Finset.univ.erase (0 : Fin (k + 2)), edgeDeg S u = 2 * (k + 1) := by
+            rw [hsp, hsd]
+          have := hdeg_pos 0; omega
         obtain ⟨ed0, hed0_eq⟩ := Finset.card_eq_one.mp hvdeg
         have hed0_f : ed0 ∈ S.filter (fun ed => ed.1.1 = v ∨ ed.1.2 = v) := by
           rw [hed0_eq]; exact Finset.mem_singleton_self ed0
@@ -2095,8 +2100,12 @@ theorem kirchhoff_matrix_tree_and_cayley :
           dsimp only [M, redInc, Matrix.submatrix_apply, id_eq]
           rw [Fin.succ_pred v hv0]
           split_ifs with h1 h2
-          · exact (hj (e.symm_apply_eq.mp (Subtype.ext (huniq_inc (e j).1 (e j).2 (Or.inl h1.symm)).symm))).elim
-          · exact (hj (e.symm_apply_eq.mp (Subtype.ext (huniq_inc (e j).1 (e j).2 (Or.inr h2.symm)).symm))).elim
+          · exact (hj (e.injective (Subtype.ext (by
+              rw [show (e j0).1 = ed0 from congrArg Subtype.val (e.apply_symm_apply _)]
+              exact huniq_inc (e j).1 (e j).2 (Or.inl h1.symm))))).elim
+          · exact (hj (e.injective (Subtype.ext (by
+              rw [show (e j0).1 = ed0 from congrArg Subtype.val (e.apply_symm_apply _)]
+              exact huniq_inc (e j).1 (e j).2 (Or.inr h2.symm))))).elim
           · rfl
         have hrow_j0 : M i0 j0 ^ 2 = 1 := by
           dsimp only [M, redInc, Matrix.submatrix_apply, id_eq]
@@ -2109,11 +2118,19 @@ theorem kirchhoff_matrix_tree_and_cayley :
             (M.submatrix i0.succAbove j0.succAbove).det := by
           rw [Matrix.det_succ_row M i0,
               Finset.sum_eq_single j0 (fun j _ hj => by simp [hrow_zero j hj])
-                (fun h => (h (Finset.mem_univ j0)).elim)]; ring
+                (fun h => (h (Finset.mem_univ j0)).elim)]
         have hvmap_succ : ∀ i : Fin k, v.succAbove i.succ = (i0.succAbove i).succ := fun i => by
           apply Fin.ext
-          dsimp only [Fin.succAbove, Fin.lt_def, Fin.val_castSucc, Fin.val_succ, i0, Fin.val_pred]
-          split_ifs <;> omega
+          simp only [Fin.succAbove]
+          by_cases h : i.castSucc < i0
+          · have hv : i.succ.castSucc < v := by
+              rw [Fin.lt_def] at h ⊢
+              simp only [Fin.val_castSucc, Fin.val_succ, i0, Fin.val_pred] at h ⊢; omega
+            simp [h, hv]
+          · have hv : ¬ i.succ.castSucc < v := by
+              rw [Fin.lt_def] at h ⊢
+              simp only [Fin.val_castSucc, Fin.val_succ, i0, Fin.val_pred] at h ⊢; omega
+            simp [h, hv]
         let mapEdge : {ed // ed ∈ S.erase ed0} → GraphEdge (k + 1) := fun ⟨ed, hed⟩ =>
           have hmemS := (Finset.mem_erase.mp hed).2
           have hne_ed0 := (Finset.mem_erase.mp hed).1
@@ -2121,11 +2138,9 @@ theorem kirchhoff_matrix_tree_and_cayley :
           have hne2 : ed.1.2 ≠ v := fun h => hne_ed0 (huniq_inc ed hmemS (Or.inr h))
           let hex1 := Fin.exists_succAbove_eq hne1
           let hex2 := Fin.exists_succAbove_eq hne2
-          ⟨(hex1.choose, hex2.choose), by
-            by_contra hge; push_neg at hge
-            have := Fin.succAbove_le_succAbove_iff.mpr hge
-            rw [hex1.choose_spec, hex2.choose_spec] at this
-            exact not_le_of_gt ed.2 this⟩
+          ⟨(hex1.choose, hex2.choose),
+            Fin.succAbove_lt_succAbove_iff.mp (by
+              rw [hex1.choose_spec, hex2.choose_spec]; exact ed.2)⟩
         have hmap_spec : ∀ ed : {ed // ed ∈ S.erase ed0},
             v.succAbove (mapEdge ed).1.1 = ed.1.1.1 ∧ v.succAbove (mapEdge ed).1.2 = ed.1.1.2 :=
           fun ⟨ed, hed⟩ => by
@@ -2149,18 +2164,22 @@ theorem kirchhoff_matrix_tree_and_cayley :
           have hstep_proj : ∀ x y, edgeRel S x y → Relation.ReflTransGen avoidRel (proj x) (proj y) := by
             intro x y ⟨ed, hedS, hinc⟩
             by_cases he : ed = ed0
-            · subst he
+            · rw [he] at hinc
               have hp_eq : proj x = proj y := by
-                rcases hinc with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> subst h1 <;> subst h2 <;>
+                rcases hinc with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rw [← h1, ← h2] <;>
                   rcases hed0_inc with hv1 | hv2 <;>
                   simp [proj, a0, hv1, hv2, ne_of_lt ed0.2, ne_of_gt ed0.2]
-              rw [hp_eq]; exact Relation.ReflTransGen.refl
+              rw [hp_eq]
             · have hne1 : ed.1.1 ≠ v := fun h => he (huniq_inc ed hedS (Or.inl h))
               have hne2 : ed.1.2 ≠ v := fun h => he (huniq_inc ed hedS (Or.inr h))
               have hx : proj x = x := by
-                rcases hinc with ⟨h1, _⟩ | ⟨_, h2⟩ <;> simp [proj, ← h1, ← h2, hne1, hne2]
+                rcases hinc with ⟨h1, _⟩ | ⟨_, h2⟩
+                · simp [proj, ← h1, hne1]
+                · simp [proj, ← h2, hne2]
               have hy : proj y = y := by
-                rcases hinc with ⟨_, h2⟩ | ⟨h1, _⟩ <;> simp [proj, ← h1, ← h2, hne1, hne2]
+                rcases hinc with ⟨_, h2⟩ | ⟨h1, _⟩
+                · simp [proj, ← h2, hne2]
+                · simp [proj, ← h1, hne1]
               rw [hx, hy]
               exact Relation.ReflTransGen.single ⟨ed, Finset.mem_erase.mpr ⟨he, hedS⟩, hinc⟩
           have hwalk_avoid : ∀ x y, Relation.ReflTransGen avoidRel x y →
@@ -2170,15 +2189,15 @@ theorem kirchhoff_matrix_tree_and_cayley :
             induction hxy with
             | refl =>
               intro u w hu hw; rw [Fin.succAbove_right_injective (hu.trans hw.symm)]
-              exact Relation.ReflTransGen.refl
             | @tail b c _ hstep ihp =>
               intro u w hu hw
               obtain ⟨ed, hedE, hinc⟩ := hstep
               have hmemS := (Finset.mem_erase.mp hedE).2
               have hne_ed0 := (Finset.mem_erase.mp hedE).1
               have hbv : b ≠ v := by
-                rcases hinc with ⟨_, h2⟩ | ⟨h1, _⟩ <;> [exact fun h => hne_ed0 (huniq_inc ed hmemS (Or.inr (h2.trans h)));
-                  exact fun h => hne_ed0 (huniq_inc ed hmemS (Or.inl (h1.trans h)))]
+                rcases hinc with ⟨h1, _⟩ | ⟨_, h2⟩
+                · exact fun h => hne_ed0 (huniq_inc ed hmemS (Or.inl (h1.trans h)))
+                · exact fun h => hne_ed0 (huniq_inc ed hmemS (Or.inr (h2.trans h)))
               obtain ⟨u', hu'⟩ := Fin.exists_succAbove_eq hbv
               let edSub : {ed // ed ∈ S.erase ed0} := ⟨ed, hedE⟩
               refine (ihp u u' hu hu').tail
@@ -2189,10 +2208,12 @@ theorem kirchhoff_matrix_tree_and_cayley :
               · exact Or.inr ⟨Fin.succAbove_right_injective ((hmap_spec edSub).1.trans (h1.trans hw.symm)),
                               Fin.succAbove_right_injective ((hmap_spec edSub).2.trans (h2.trans hu'.symm))⟩
           intro u w
-          have havoid : Relation.ReflTransGen avoidRel (proj (v.succAbove u)) (proj (v.succAbove w)) := by
-            induction hconn (v.succAbove u) (v.succAbove w) with
+          have hproj_walk : ∀ x y, Relation.ReflTransGen (edgeRel S) x y →
+              Relation.ReflTransGen avoidRel (proj x) (proj y) := fun x y hxy => by
+            induction hxy with
             | refl => exact Relation.ReflTransGen.refl
             | tail _ hstep ihp => exact ihp.trans (hstep_proj _ _ hstep)
+          have havoid := hproj_walk _ _ (hconn (v.succAbove u) (v.succAbove w))
           rw [show proj (v.succAbove u) = v.succAbove u by simp [proj, Fin.succAbove_ne],
               show proj (v.succAbove w) = v.succAbove w by simp [proj, Fin.succAbove_ne]] at havoid
           exact hwalk_avoid _ _ havoid u w rfl rfl
@@ -2203,6 +2224,7 @@ theorem kirchhoff_matrix_tree_and_cayley :
           ⟨mapEdge ⟨ed.1, Finset.mem_erase.mpr ⟨hne, ed.2⟩⟩,
             Finset.mem_image_of_mem _ (Finset.mem_attach _ _)⟩
         have he'inj : Function.Injective e'fun := fun j₁ j₂ h => by
+          dsimp only [e'fun] at h
           have h1 := hmap_inj (congrArg Subtype.val h)
           exact Fin.succAbove_right_injective (e.injective (Subtype.ext (congrArg Subtype.val h1)))
         have hcard_eq : Fintype.card (Fin k) = Fintype.card S' := by simp [hS'_card]
@@ -2216,7 +2238,8 @@ theorem kirchhoff_matrix_tree_and_cayley :
           have hs := hmap_spec ⟨(e (j0.succAbove j)).1, Finset.mem_erase.mpr ⟨fun h =>
             Fin.succAbove_ne j0 j (e.injective ((Subtype.ext h).trans (e.apply_symm_apply _).symm)),
             (e (j0.succAbove j)).2⟩⟩
-          simp only [← hs.1, ← hs.2, Fin.succAbove_right_injective.eq_iff]
+          rw [← hs.1, ← hs.2]
+          simp only [Fin.succAbove_right_injective.eq_iff]
         have hih := ih S' hS'_card e'
         rw [if_pos ⟨hS'_card, hS'_conn⟩] at hih
         rw [hlap, mul_pow, mul_pow,
@@ -2302,7 +2325,7 @@ theorem kirchhoff_matrix_tree_and_cayley :
     have hmul : redLap k w = A * C := by
       ext i r
       simp only [redLap, Matrix.mul_apply, Matrix.diagonal_apply, Matrix.transpose_apply, A, C,
-        ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+        mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
       rw [← eqE.sum_comp (fun e : GraphEdge (k + 1) =>
         redInc k i e * w e * redInc k r e)]
       exact Finset.sum_congr rfl fun j _ => by ring
@@ -2396,7 +2419,7 @@ theorem kirchhoff_matrix_tree_and_cayley :
                 by_cases h1 : i.succ = e.1.1
                 · simp [h1]
                 · by_cases h2 : i.succ = e.1.2
-                  · simp [h1, h2, ne_of_lt e.2]; norm_num
+                  · rw [if_neg h1, if_pos h2, if_pos (Or.inr h2.symm)]; norm_num
                   · simp [h1, h2, Ne.symm h1, Ne.symm h2]
           _ = ((Finset.univ.filter (fun e : GraphEdge (k + 1) => e.1.1 = i.succ ∨ e.1.2 = i.succ)).card : ℝ) := by
               rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one]
@@ -2613,7 +2636,9 @@ theorem shearer_renyi_kw_kirchhoff_m55_witness :
       by simp [Fin.sum_univ_three, wStar]; norm_num⟩
     have hDopt := (hkw.2.1 wStar hsim hspd).1.mpr (fun i => by rw [hlev i]; norm_num)
     exact ⟨hM, hlev, hDopt⟩
-  · refine ⟨?_, fun a b c => by rw [Matrix.det_fin_two_of]; ring⟩
+  · refine ⟨?_, fun a b c => by
+      simp only [Matrix.det_fin_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+      ring⟩
     exact kirchhoff_matrix_tree_and_cayley.2 3 (by norm_num)
 
 end Witnesses
