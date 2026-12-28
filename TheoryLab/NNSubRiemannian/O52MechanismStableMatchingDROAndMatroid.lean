@@ -254,6 +254,7 @@ theorem vcg_myerson_and_bulow_klemperer :
         (ωT ωB ωP : Ω),
       (∀ ω, totalWelfare (updateVal v i t) ω ≤ totalWelfare (updateVal v i t) ωT) →
       (∀ ω, otherWelfare v i ω ≤ otherWelfare v i ωP) →
+      0 ≤ t ωP →
       let hP := otherWelfare v i ωP
       t ωB - vcgPay (updateVal v i b) i ωB hP ≤ t ωT - vcgPay (updateVal v i t) i ωT hP ∧
       0 ≤ t ωT - vcgPay (updateVal v i t) i ωT hP ∧
@@ -278,7 +279,7 @@ theorem vcg_myerson_and_bulow_klemperer :
       ((n : ℝ) + 1) * (∫ v in (0 : ℝ)..1, (2 * v - 1) * v ^ n) = vickreyRevNoRes n ∧
       myersonRevOpt n < vickreyRevNoRes n) := by
   refine ⟨?_, ?_, fun x p hB hint => myerson_1d_iff x p hB hint, ?_, ?_, ?_⟩
-  · intro n Ω v i t b ωT ωB ωP hmax hPmax hP
+  · intro n Ω v i t b ωT ωB ωP hmax hPmax htP hP
     have hother_upd : ∀ (f : Ω → ℝ) (ω : Ω), otherWelfare (updateVal v i f) i ω = otherWelfare v i ω := by
       intro f ω; unfold otherWelfare updateVal
       exact Finset.sum_congr rfl fun j hj => by
@@ -790,7 +791,8 @@ theorem dro_chi2_tv_and_wasserstein_duality {n : ℕ} (hn : 0 < n) :
         unfold empVar; field_simp
       have hchi_eq : ∑ i : Fin n, (p i - 1 / (n : ℝ)) ^ 2 = chi2Unif p / (n : ℝ) := by
         calc ∑ i : Fin n, (p i - 1 / (n : ℝ)) ^ 2
-            = ((n : ℝ) * ∑ i : Fin n, (p i - 1 / (n : ℝ)) ^ 2) / (n : ℝ) := by field_simp
+            = ((n : ℝ) * ∑ i : Fin n, (p i - 1 / (n : ℝ)) ^ 2) / (n : ℝ) :=
+              (mul_div_cancel_left₀ _ hnR.ne').symm
           _ = chi2Unif p / (n : ℝ) := by unfold chi2Unif; rfl
       rw [hvar_eq, hchi_eq] at hcs
       have hsimp : (chi2Unif p / (n : ℝ)) * ((n : ℝ) * empVar ℓ) = chi2Unif p * empVar ℓ := by
@@ -1458,13 +1460,17 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
           · exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
         · by_cases h1 : (1 : Fin 3) ∈ A <;> by_cases h2 : (2 : Fin 3) ∈ A
           · right; right; right; right
-            ext x; have hx := fun h => hAB h; fin_cases x <;> simp_all
+            ext x; have hx : x ∈ A → x ∈ ({1, 2} : Finset (Fin 3)) := fun h => hAB h
+            fin_cases x <;> simp_all
           · right; right; left
-            ext x; have hx := fun h => hAB h; fin_cases x <;> simp_all
+            ext x; have hx : x ∈ A → x ∈ ({1, 2} : Finset (Fin 3)) := fun h => hAB h
+            fin_cases x <;> simp_all
           · right; right; right; left
-            ext x; have hx := fun h => hAB h; fin_cases x <;> simp_all
+            ext x; have hx : x ∈ A → x ∈ ({1, 2} : Finset (Fin 3)) := fun h => hAB h
+            fin_cases x <;> simp_all
           · left
-            ext x; have hx := fun h => hAB h; fin_cases x <;> simp_all
+            ext x; have hx : x ∈ A → x ∈ ({1, 2} : Finset (Fin 3)) := fun h => hAB h
+            fin_cases x <;> simp_all
       · intro hEx
         obtain ⟨e, he, hI⟩ := hEx {0} {1, 2} (Or.inr (Or.inl rfl))
           (Or.inr (Or.inr (Or.inr (Or.inr rfl)))) (by decide)
