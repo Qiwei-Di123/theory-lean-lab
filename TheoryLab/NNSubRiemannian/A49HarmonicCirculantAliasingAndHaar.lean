@@ -647,7 +647,10 @@ theorem donoho_stark_uncertainty_and_tightness {N : ℕ} [NeZero N] :
               _ = m * d * q := by rw [hN]
               _ = m * q * d := by ring)⟩
         · rintro ⟨q, hq⟩
-          exact ⟨q, by rw [hN, hq]; ring⟩
+          exact ⟨q, by
+            calc k.val * d = (m * q) * d := by rw [hq]
+              _ = (m * d) * q := by ring
+              _ = N * q := by rw [← hN]⟩
       by_cases hdiv : m ∣ k.val
       · rw [if_pos hdiv]
         have hr1 : r = 1 := (eChar_mul_eq_one_iff N _).mpr (hkd_zero.mpr hdiv)
@@ -965,7 +968,7 @@ theorem nyquist_aliasing_folding_and_fno_truncation :
           simpa [map_sum, map_mul, mul_comm] using this
         rw [horth, horth2]
         rw [add_zero, sub_zero, Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
-        ring
+        push_cast; ring
       exact_mod_cast hsumc
     exact ⟨hsub, horth, hdiff⟩
   -- 4. FNO spectral mode-truncation projection
@@ -1205,7 +1208,11 @@ theorem haar_mra_orthogonal_unet_and_a49_witness :
   · exact (donoho_stark_uncertainty_and_tightness (N := 6)).2 2 3 (by norm_num) (by norm_num) (by norm_num)
   · have halias := (nyquist_aliasing_folding_and_fno_truncation.2.2.1 (N := 4) (s := 2) (M := 2)
       (by norm_num) (by norm_num) (1 : ZMod 2))
-    exact ⟨halias.1, by linarith [halias.2.2]⟩
+    refine ⟨halias.1, ?_⟩
+    have h2 := halias.2.2
+    dsimp only at h2
+    have hcast : (2 : ℝ) * (4 : ℕ) = 8 := by norm_num
+    exact h2.trans hcast
   · intro h
     constructor
     · unfold dft
