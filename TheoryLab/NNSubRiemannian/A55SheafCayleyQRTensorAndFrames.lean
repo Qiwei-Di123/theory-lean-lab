@@ -464,7 +464,7 @@ private lemma isUnit_one_add_skew {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA
       calc w ⬝ᵥ A.mulVec w
           = (Aᵀ.mulVec w) ⬝ᵥ w := by
               rw [Matrix.dotProduct_mulVec, vecMul_eq_mulVec_t]
-        _ = -(A.mulVec w) ⬝ᵥ w := by rw [hA, Matrix.neg_mulVec, neg_dotProduct]
+        _ = -(A.mulVec w ⬝ᵥ w) := by rw [hA, Matrix.neg_mulVec, neg_dotProduct]
         _ = -(w ⬝ᵥ A.mulVec w) := by rw [dotProduct_comm]
     linarith
   have h0 : w ⬝ᵥ w = 0 := by
@@ -756,7 +756,7 @@ theorem cayley_householder_qr_and_groupsort :
         refine Finset.sum_congr rfl fun σ _ => ?_
         simp [Units.smul_def, zsmul_eq_mul]
       rw [this]
-      exact DifferentiableAt.sum fun σ _ =>
+      exact DifferentiableAt.fun_sum fun σ _ =>
         (diffAt_finset_prod Finset.univ (fun r t => M t (σ r) r) 0
           fun r _ => (hM_deriv (σ r) r).differentiableAt).const_mul _
     have hadj_diff : ∀ r c, DifferentiableAt ℝ (fun t => (M t).adjugate r c) 0 := by
@@ -769,7 +769,7 @@ theorem cayley_householder_qr_and_groupsort :
         refine Finset.sum_congr rfl fun σ _ => ?_
         simp [Units.smul_def, zsmul_eq_mul]
       rw [this]
-      refine DifferentiableAt.sum fun σ _ =>
+      refine DifferentiableAt.fun_sum fun σ _ =>
         (diffAt_finset_prod Finset.univ
           (fun k t => (M t).updateRow c (Pi.single r 1) (σ k) k) 0 fun k _ => ?_).const_mul _
       by_cases hk : σ k = c
@@ -793,7 +793,7 @@ theorem cayley_householder_qr_and_groupsort :
           ∑ k : Fin n, (1 - (A + t • H)) r k * (M t)⁻¹ k c := by
         ext t; simp [cayley, M, Matrix.mul_apply]
       rw [this]
-      refine DifferentiableAt.sum fun k _ => ?_
+      refine DifferentiableAt.fun_sum fun k _ => ?_
       have h1 : DifferentiableAt ℝ (fun t => (1 - (A + t • H)) r k) 0 := by
         have heq : (fun t : ℝ => (1 - (A + t • H)) r k) = fun t => (1 - A) r k - t * H r k := by
           ext t; simp [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]; ring
@@ -807,7 +807,7 @@ theorem cayley_householder_qr_and_groupsort :
           ((Q' * (1 + A) + Q * H) r c) 0 := by
         have hsum : HasDerivAt (fun t : ℝ => ∑ k : Fin n, cayley (A + t • H) r k * M t k c)
             (∑ k : Fin n, (Q' r k * M 0 k c + cayley (A + (0 : ℝ) • H) r k * H k c)) 0 :=
-          HasDerivAt.sum fun k _ => (hQ_diff r k).hasDerivAt.mul (hM_deriv k c)
+          HasDerivAt.fun_sum fun k _ => (hQ_diff r k).hasDerivAt.mul (hM_deriv k c)
         refine hsum.congr_deriv ?_
         simp [M, Q, Matrix.add_apply, Matrix.mul_apply, Finset.sum_add_distrib]
       have hrhs : HasDerivAt (fun t : ℝ => (1 - (A + t • H)) r c) (-H r c) 0 := by
@@ -1554,7 +1554,7 @@ theorem parseval_frames_naimark_and_a55_witness :
       change (1 - A0) * (1 + A0)⁻¹ = ![![0, 1], ![-1, 0]]
       rw [hinv]
       ext i j; fin_cases i <;> fin_cases j <;>
-        norm_num [A0, B0, Matrix.mul_apply, Fin.sum_univ_two]
+        simp [A0, B0, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
     · constructor <;> norm_num [maxMin]
     · constructor
       · ext i j; fin_cases i <;> fin_cases j <;> norm_num [strassenMul]
