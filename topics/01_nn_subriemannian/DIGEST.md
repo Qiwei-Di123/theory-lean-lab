@@ -6457,3 +6457,35 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1854` 条声明（`55508` 常量）及 `A46` 全部 **17/17** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**0 编译警告！第 216 个 Lean 文件，开辟全新 `A-12` 前沿！下一步排队开辟 `D-12` 前沿 `D46` [Curie–Weiss 平均场伊辛模型、Landau 临界指数、磁滞旋节线与 Glauber `Θ(1/√t)` 临界慢化]！**）。
 ---
+
+## 2026-12-27 · D46 验真卡片：【开辟全新 Level-2 前沿 `D-12` · **第 217 个 Lean 文件！**】Curie–Weiss 平均场伊辛模型、Landau 临界指数、磁滞旋节线与 Glauber `Θ(1/√t)` 临界慢化
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**23 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52211612834` / `commit 1f1a628`，`3352/3352` jobs，`D46` 编译 **`34s`**，`TheoryLab` **`2.2s`**，`check_integrity.py` **217** 文件通过，全部 `1877` 条声明（`55547` 常量）核验干净，`#print axioms` 全部 **23/23** 逐字 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D46CurieWeissIsingLandauAndCriticalSlowing.lean`
+
+### 一句话白话
+**开辟全新前沿 `D-12`（统计物理相变、平均场伊辛与临界慢化），直接承接 `A46` 的 Hopfield 能量视角，成为全库第 217 个零警告 Lean 验真文件，把“能量-熵竞争如何产生二级相变、三大 Landau 临界指数、磁滞回线与临界慢化”一次证透：**
+1. **自由能、自洽方程与免 Stirling 有限 `N` 配分函数夹逼（`curie_weiss_free_energy_and_self_consistency`）**：严格算出 `f'(m) = -J m - h + β⁻¹ artanh m`、`f''(m) = -J + β⁻¹/(1 - m²)` 与自洽方程 **`f'(m) = 0 ↔ m = tanh(β(J m + h))`**；并且**完全不用 Stirling 近似**，只靠二项分布 `(p + (1-p))^N = 1` 的最大项单峰性，证出对一切 `N ≥ 1` 精确成立的夹逼 **`(N+1)⁻¹ e^{-β N f(m_k)} ≤ Z_N ≤ (N+1) e^{-β N fMin}`**！
+2. **二级铁磁相变、三大 Landau 临界指数与磁滞旋节线（`curie_weiss_phase_transition_and_landau_exponents`）**：
+   - 顺磁相 `β J ≤ 1`：`m = 0` 是唯一全局极小与唯一不动点；铁磁相 `β J > 1`：原点失稳，叉式分岔出**唯一对称自发磁化 `±m* ∈ (0, 1)`** 且 `f(±m*) < f(0)`；
+   - **Landau 指数 `β = 1/2`**（精确振幅 **`√3`**）：一切 `t = β J - 1 > 0` 有 `(m*)² ≤ 3 t`，且 `0 < t ≤ 1/4` 时 **`3 t/(1 + 36t/5) ≤ (m*)² ≤ 3 t`**；
+   - **临界点四次势与 `δ = 3`**：`β J = 1` 处 `f' = f'' = f''' = 0`、`f''''(0) = 2 β⁻¹ > 0`，等温线 `h(m) ∈ [(β⁻¹/3) m³, (β⁻¹/3) m³ + β⁻¹ m⁵/(5(1 - m²))]`；
+   - **Curie–Weiss 磁化率 `γ = 1`**：`β J < 1` 时 **`χ = β/(1 - β J) = 1/(T - J)`**；
+   - **磁滞旋节线**（**推导过程中 Lean 直接帮我们抓正了符号！**）：`m_sp = √(1 - (β J)⁻¹)`、**`h_sp = J m_sp - β⁻¹ artanh m_sp > 0`**，证毕 `|h| < h_sp` 严格双稳态（两个 `f'' > 0` 极小）vs `|h| > h_sp` 驻点唯一！
+3. **Glauber 平均场 ODE 三分律与 `Θ(1/√t)` 临界慢化（`glauber_critical_slowing_down_trichotomy`）**：亚临界 `κ < 1` 指数衰减 `m(t) ≤ m₀ e^{-(1-κ)t}`；临界 `κ = 1` 精确代数慢化 **`1/√(m₀⁻² + 2t/3) ≤ m(t) ≤ 1/√(m₀⁻² + 2t/7)`**；超临界 `κ > 1` 原点指数排斥且吸引子线性特征值 `κ(1 - (m*)²) - 1 < 0`！
+
+### 成立前提（与诚实审阅注记）
+- 评定为 **`MINOR_DIFF`**（零数学缩水，**0 编译警告**）：(a) `cwTanh`/`cwArtanh` 直接以 `exp`/`log` 定义；(b) `γ = 1` 假设局部可微分支 `mFn` 存在（未额外构造隐函数存在性）；(c) Glauber ODE 显式传入轨迹不变性 `0 ≤ m t` / `0 < m t ≤ 1`；(d) `curie_weiss_phase_transition_and_landau_exponents` 使用 `set_option maxHeartbeats 600000`。
+
+### 极简具体例子（`curie_weiss_d46_witness`）
+- **临界点 `β = 1, J = 1`**：`f''''(0) = 2`，`m = 1/2` 处等温线 **`h(1/2) ∈ [1/24, 1/24 + 1/120]`**；
+- **铁磁相 `β = 2, J = 1`**：旋节场 `h_sp > 0`，存在自发磁化 `m* ∈ (0, 1)` 严格低于 `f(0)`；
+- **超 250 倍临界慢化（`m₀ = 1, t = 20`）**：亚临界 `κ = 1/2` 衰减至 **`≤ e^{-10} < 1/1000`**，而临界 `κ = 1` 仍高悬于 **`≥ 1/√(43/3) > 1/4`**；
+- **有限 `N = 2` 配分函数**：`Z₂(1, 1, 0) = 2 + 2 e ≥ (1/3) e^{-2 f(0)}`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D46CurieWeissIsingLandauAndCriticalSlowing.lean` **23 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `cwTanh_zero`、`cwTanh_neg`、`cwArtanh_zero`、`cwArtanh_neg`、`binaryEntropyTerm_neg`、`cwTanh_mem_Ioo`、`cwTanh_pos`、`cwTanh_nonneg`、`hasDerivAt_cwTanh`、`cwTanh_strictMono`、`cwArtanh_cwTanh`、`cwTanh_cwArtanh`、`cwArtanh_iff_cwTanh`、`hasDerivAt_cwArtanh`、`hasDerivAt_binaryEntropyTerm`、`cwTanh_le_self`、`self_sub_cube_div_three_le_cwTanh`、`cwTanh_le_self_sub_cube_div_seven`、`cwArtanh_bounds`、`curie_weiss_free_energy_and_self_consistency`、`curie_weiss_phase_transition_and_landau_exponents`、`glauber_critical_slowing_down_trichotomy`、`curie_weiss_d46_witness`。
+- **Kernel 公理核查**：CI 全库 `1877` 条声明（`55547` 常量）及 `D46` 全部 **23/23** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**0 编译警告！第 217 个 Lean 文件，开辟全新 `D-12` 前沿！下一步排队开辟 `O-12` 前沿 `O47` [单调算子、Firm Non-Expansiveness、Douglas–Rachford / ADMM 分裂与循环反例]！**）。
+---

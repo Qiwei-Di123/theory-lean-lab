@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b12a83d`, committed `2026-12-28 02:26:01 +0000`)
-- **Generated**: `2026-12-28 02:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 216 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `216` Lean files (`155,032` lines), **`1378`** public `theorem` declarations, **`475`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=46 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1f1a628`, committed `2026-12-28 02:43:48 +0000`)
+- **Generated**: `2026-12-28 02:50 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 217 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `217` Lean files (`156,391` lines), **`1382`** public `theorem` declarations, **`494`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=46 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -168,6 +168,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`O-11`** | `O` | Acceleration, Composite FISTA & Black-Box Complexity Lower Bounds | 🟡 PROTOTYPE | `O46` (214th Lean file, **0 warnings**!) — exact Beck–Teboulle (`t_{k+1}²-t_{k+1}=t_k²`) & simple `t_k=(k+2)/2` sequences, composite 3-point prox-gradient inequality (no smoothness on `g`) & smooth `g=0` optimality, Tseng–FISTA `O(1/(T+2)²)` convergence in any real inner product space `E`, constant-momentum `μ`-SC `L`-smooth AGD `(1-√(μ/L))^T` contraction in any `E`, exact Polyak step Fejér contraction / `G`-Lipschitz `O(1/√T)` / `μ`-SC `(1-μ/(2L))` rate, exact smooth convex tridiagonal chain `(3L/32)‖x₀-x*‖²/(T+1)²` lower bound (all `2T<d`), and transparent-boundary `μ`-SC `L`-smooth `q_κ^{2T}(1-q^{2(d-T)})/(1-q^{2d})` tail-ratio lower bound on `Fin d → ℝ`. Gap: stochastic/inexact-oracle AGD, adaptive restart convergence, and non-quadratic/non-Euclidean mirror-prox lower bounds. |
 | **`M-12`** | `M` | Causal Inference, Structural Equations, Instrumental Variables & Invariant Prediction | 🟡 PROTOTYPE | `M46` (215th Lean file, **0 warnings**!) — exact finite-alphabet discrete SCM back-door adjustment, unconfoundedness sufficiency & Simpson's paradox necessary dependence, exact Pearl front-door identification (eliminating unobserved `U`), linear SEM exact OLS confounding bias `iff`, Wald/IV recovery & `1/π` exclusion-violation blowup + `R²_{X~Z}` variance ratio, arbitrary-dimension matrix IV & overidentified 2SLS, and Arjovsky et al. (2019) Theorem 9 exact 3-environment IRM causal recovery (`(0,0)` and `(β,0)` uniquely scale-stationary across any 3 distinct `α_e`, pooled ERM spurious failure, unbounded OOD risk). Gap: general DAG `d`-separation / `do`-calculus completeness, asymptotic IV/2SLS weak-instrument distributions (Staiger–Stock), nonlinear iVAE/ICA identifiability, and multi-feature heterogeneous-variance IRM. |
 | **`A-12`** | `A` | Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence | 🟡 PROTOTYPE | `A46` (216th Lean file, **0 warnings**!) — continuous Ramsauer et al. (2021) Hopfield energy in ANY real inner product space `E`, exact Fréchet derivative `ξ - X softmax(β Xᵀ ξ)` (stationary iff Transformer self-attention fixed point), Gibbs/KL convexity of `hopfieldLSE`, Ramsauer nonnegative shifted energy sandwich & global ball invariance `‖T ξ‖ ≤ R`, exact CCCP descent `E(T ξ) ≤ E(ξ) - ½‖T ξ - ξ‖²` & finite-horizon summable step-size bound, Banach metastable fixed-point uniqueness/contraction (`L = 4 β R² (M-1) e^{-βΔ'} < 1`, retrieval error `≤ 2 R (M-1) e^{-βΔ'}`), non-asymptotic hypercube Hoeffding–Chernoff greedy packing `M - 1 < exp(d ρ² / 2)` vs. orthogonal linear bound `K ≤ d`, and classical discrete binary Hopfield flip identity, finite termination at local min, antipodal spurious symmetry, & exact `((n-p)/n)` Hebbian orthogonal storage (`p = n` self-suppression collapse). Gap: random-pattern `0.138 d` spin-glass Hebbian threshold, continuous spherical-cap Kabatiansky–Levenshtein packing, and multi-layer / multi-head hierarchical Hopfield pooling dynamics. |
+| **`D-12`** | `D` | Statistical-Physics Phase Transitions, Mean-Field Ising & Critical Slowing Down | 🟡 PROTOTYPE | `D46` (217th Lean file, **0 warnings**!) — exact Curie–Weiss free-energy 1st/2nd derivatives, mean-field self-consistency `f'(m) = 0 ↔ m = tanh(β(J m + h))`, exact non-asymptotic finite-`N` partition-function sandwich `(N+1)⁻¹ exp(-β N f(m_k)) ≤ Z_N ≤ (N+1) exp(-β N fMin)` (pure binomial-mode proof, NO Stirling!), paramagnetic (`β J ≤ 1`) vs. ferromagnetic (`β J > 1`) pitchfork bifurcation into unique `±m* ∈ (0, 1)`, exact Landau critical exponents (`β = 1/2` with amplitude `√3`: `3t/(1+36t/5) ≤ (m*)² ≤ 3t`, `δ = 3` critical isotherm, `γ = 1` Curie–Weiss susceptibility `1/(T - J)`, quartic `f''''(0) = 2 β⁻¹`), metastable hysteresis spinodal `h_sp = J m_sp - β⁻¹ artanh m_sp > 0` (bistability for `|h| < h_sp` vs. uniqueness for `|h| > h_sp`), and exact Glauber ODE trichotomy (subcritical `e^{-(1-κ)t}`, critical **`Θ(1/√t)`** slowing down, supercritical origin repulsion & negative attractor eigenvalue). Gap: finite-dimensional lattice Ising (Peierls contour argument for `T_c > 0`), stochastic Glauber Markov-chain metastability / nucleation, and disordered Sherrington–Kirkpatrick / spin-glass replica symmetry breaking. |
 
 
 ---
@@ -305,7 +306,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O45`** (4 thms): O45 (`O-10` | New Level-2 Frontier: Online Convex Optimization, FTRL & Universal Regret): — BTL/FTRL Master Le…
 - **`O46`** (4 thms): O46 (`O-11` | NEW Level-2 Frontier: Acceleration, Composite FISTA & Black-Box Complexity Lower Bounds)
 
-### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (45 modules)
+### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (46 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -351,6 +352,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D43`** (4 thms): D43 (`D-7` | Level-2 Deepening toward `✅ SOLID`): Nonlinear Logistic Spurious-Shortcut — Equilibrium & Dynamic…
 - **`D44`** (4 thms): D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Ch…
 - **`D45`** (4 thms): D45 (`D-11` | New Level-2 Frontier: Reversible Markov Mixing, Cheeger's Inequality & Cutoff Phenomena): — Diri…
+- **`D46`** (4 thms): D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landa…
 
 ### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (46 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -403,6 +405,107 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D46` — D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landau Critical Exponents & Glauber Critical Slowing Down)
+*File*: `TheoryLab/NNSubRiemannian/D46CurieWeissIsingLandauAndCriticalSlowing.lean` (1359 lines | 4 theorems, 19 lemmas, 5 defs)
+
+```lean
+theorem curie_weiss_free_energy_and_self_consistency {β J h : ℝ} (hβ : 0 < β) :
+    (∀ m ∈ Set.Ioo (-1 : ℝ) 1,
+      HasDerivAt (curieWeissFreeEnergy β J h) (-J * m - h + β⁻¹ * cwArtanh m) m ∧
+      HasDerivAt (fun x => -J * x - h + β⁻¹ * cwArtanh x) (-J + β⁻¹ / (1 - m ^ 2)) m ∧
+      (-J * m - h + β⁻¹ * cwArtanh m = 0 ↔ m = cwTanh (β * (J * m + h)))) ∧
+    (∀ {N : ℕ}, 0 < N →
+      ∀ fMin : ℝ,
+      (∀ k ∈ Finset.range (N + 1),
+        fMin ≤ curieWeissFreeEnergy β J h ((2 * (k : ℝ) - (N : ℝ)) / (N : ℝ))) →
+      curieWeissZ N β J h ≤ ((N + 1 : ℕ) : ℝ) * Real.exp (-β * (N : ℝ) * fMin)) ∧
+    (∀ {N : ℕ}, 0 < N →
+      ∀ k ∈ Finset.range (N + 1),
+        ((N + 1 : ℕ) : ℝ)⁻¹ *
+          Real.exp (-β * (N : ℝ) * curieWeissFreeEnergy β J h ((2 * (k : ℝ) - (N : ℝ)) / (N : ℝ))) ≤
+        curieWeissZ N β J h)
+
+theorem curie_weiss_phase_transition_and_landau_exponents {β J : ℝ}
+    (hβ : 0 < β) (hJ : 0 < J) :
+    (β * J ≤ 1 →
+      (∀ m ∈ Set.Ioo (-1 : ℝ) 1, m ≠ 0 →
+        curieWeissFreeEnergy β J 0 0 < curieWeissFreeEnergy β J 0 m) ∧
+      (∀ m : ℝ, m = cwTanh (β * J * m) → m = 0)) ∧
+    (1 < β * J →
+      ∃ m_star ∈ Set.Ioo (0 : ℝ) 1,
+        m_star = cwTanh (β * J * m_star) ∧
+        (∀ m ∈ Set.Ioo (0 : ℝ) 1, m = cwTanh (β * J * m) → m = m_star) ∧
+        (∀ m ∈ Set.Ioo (-1 : ℝ) 1, curieWeissFreeEnergy β J 0 m_star ≤ curieWeissFreeEnergy β J 0 m) ∧
+        curieWeissFreeEnergy β J 0 (-m_star) = curieWeissFreeEnergy β J 0 m_star ∧
+        curieWeissFreeEnergy β J 0 m_star < curieWeissFreeEnergy β J 0 0 ∧
+        m_star ^ 2 ≤ 3 * (β * J - 1) ∧
+        (β * J - 1 ≤ 1 / 4 →
+          3 * (β * J - 1) / (1 + 36 * (β * J - 1) / 5) ≤ m_star ^ 2)) ∧
+    (β * J = 1 →
+      let f' : ℝ → ℝ := fun m => -J * m + β⁻¹ * cwArtanh m
+      let f'' : ℝ → ℝ := fun m => -J + β⁻¹ / (1 - m ^ 2)
+      let f''' : ℝ → ℝ := fun m => 2 * β⁻¹ * m / (1 - m ^ 2) ^ 2
+      (f' 0 = 0 ∧ f'' 0 = 0 ∧ f''' 0 = 0 ∧
+        HasDerivAt f''' (2 * β⁻¹) 0) ∧
+      (∀ m ∈ Set.Ico (0 : ℝ) 1,
+        (β⁻¹ / 3) * m ^ 3 ≤ β⁻¹ * cwArtanh m - J * m ∧
+        β⁻¹ * cwArtanh m - J * m ≤ (β⁻¹ / 3) * m ^ 3 + β⁻¹ * m ^ 5 / (5 * (1 - m ^ 2)))) ∧
+    (β * J < 1 →
+      ∀ (mFn : ℝ → ℝ) (χ : ℝ),
+        mFn 0 = 0 → HasDerivAt mFn χ 0 →
+        (∀ᶠ h in nhds (0 : ℝ), mFn h = cwTanh (β * (J * mFn h + h))) →
+        χ = β / (1 - β * J) ∧ χ = 1 / (β⁻¹ - J)) ∧
+    (1 < β * J →
+      let m_sp : ℝ := Real.sqrt (1 - (β * J)⁻¹)
+      let h_sp : ℝ := J * m_sp - β⁻¹ * cwArtanh m_sp
+      m_sp ∈ Set.Ioo (0 : ℝ) 1 ∧
+      0 < h_sp ∧
+      (∀ h : ℝ, |h| < h_sp →
+        ∃ m_neg ∈ Set.Ioo (-1 : ℝ) (-m_sp), ∃ m_pos ∈ Set.Ioo m_sp 1,
+          (-J * m_neg - h + β⁻¹ * cwArtanh m_neg = 0 ∧
+            0 < -J + β⁻¹ / (1 - m_neg ^ 2)) ∧
+          (-J * m_pos - h + β⁻¹ * cwArtanh m_pos = 0 ∧
+            0 < -J + β⁻¹ / (1 - m_pos ^ 2))) ∧
+      (∀ h : ℝ, h_sp < |h| →
+        ∀ m₁ ∈ Set.Ioo (-1 : ℝ) 1, ∀ m₂ ∈ Set.Ioo (-1 : ℝ) 1,
+          -J * m₁ - h + β⁻¹ * cwArtanh m₁ = 0 →
+          -J * m₂ - h + β⁻¹ * cwArtanh m₂ = 0 → m₁ = m₂))
+
+theorem glauber_critical_slowing_down_trichotomy :
+    (∀ {κ : ℝ}, 0 ≤ κ → κ < 1 → ∀ (m : ℝ → ℝ),
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt m (-m t + cwTanh (κ * m t)) t) →
+      (∀ t : ℝ, 0 ≤ t → 0 ≤ m t) →
+      ∀ t : ℝ, 0 ≤ t → m t ≤ m 0 * Real.exp (-(1 - κ) * t)) ∧
+    (∀ (m : ℝ → ℝ),
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt m (-m t + cwTanh (m t)) t) →
+      (∀ t : ℝ, 0 ≤ t → 0 < m t ∧ m t ≤ 1) →
+      ∀ t : ℝ, 0 ≤ t →
+        1 / Real.sqrt ((m 0)⁻¹ ^ 2 + (2 / 3) * t) ≤ m t ∧
+        m t ≤ 1 / Real.sqrt ((m 0)⁻¹ ^ 2 + (2 / 7) * t)) ∧
+    (∀ {κ m_star : ℝ}, 1 < κ → m_star ∈ Set.Ioo (0 : ℝ) 1 → m_star = cwTanh (κ * m_star) →
+      (κ * (1 - m_star ^ 2) - 1 < 0) ∧
+      (∀ (m : ℝ → ℝ) (t : ℝ), 0 ≤ t →
+        (∀ s ∈ Set.Icc (0 : ℝ) t, HasDerivAt m (-m s + cwTanh (κ * m s)) s) →
+        (∀ s ∈ Set.Icc (0 : ℝ) t, 0 < m s ∧ m s ≤ m_star / 2) →
+        let c : ℝ := cwTanh (κ * (m_star / 2)) / (m_star / 2) - 1
+        0 < c ∧ m 0 * Real.exp (c * t) ≤ m t))
+
+theorem curie_weiss_d46_witness :
+    (HasDerivAt (fun m : ℝ => 2 * (1 : ℝ)⁻¹ * m / (1 - m ^ 2) ^ 2) 2 0 ∧
+      (1 / 24 : ℝ) ≤ (1 : ℝ)⁻¹ * cwArtanh (1 / 2) - 1 * (1 / 2) ∧
+      (1 : ℝ)⁻¹ * cwArtanh (1 / 2) - 1 * (1 / 2) ≤ 1 / 24 + 1 / 120) ∧
+    (0 < (1 : ℝ) * Real.sqrt (1 - ((2 : ℝ) * 1)⁻¹) -
+      (2 : ℝ)⁻¹ * cwArtanh (Real.sqrt (1 - ((2 : ℝ) * 1)⁻¹)) ∧
+      ∃ m_star ∈ Set.Ioo (0 : ℝ) 1,
+        m_star = cwTanh (2 * m_star) ∧
+        curieWeissFreeEnergy 2 1 0 m_star < curieWeissFreeEnergy 2 1 0 0) ∧
+    (Real.exp (-(1 / 2 : ℝ) * 20) < 1 / 1000 ∧
+      (1 / 4 : ℝ) < 1 / Real.sqrt ((1 : ℝ)⁻¹ ^ 2 + (2 / 3) * 20)) ∧
+    (curieWeissZ 2 1 1 0 = 2 + 2 * Real.exp 1 ∧
+      (3 : ℝ)⁻¹ * Real.exp (-2 * curieWeissFreeEnergy 1 1 0 0) ≤ curieWeissZ 2 1 1 0)
+
+```
 
 ### `A46` — A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence)
 *File*: `TheoryLab/NNSubRiemannian/A46ModernHopfieldAndAssociativeMemory.lean` (1454 lines | 6 theorems, 11 lemmas, 11 defs)
@@ -501,154 +604,5 @@ theorem hopfield_memory_a46_witness :
       classicalHopfieldEnergy W (ξ2 0) = -1 ∧
       classicalHopfieldEnergy W (ξ2 0) - classicalHopfieldEnergy W sBad = -1 ∧
       (∀ i : Fin 4, localField (hebbianWeights ξ4) (ξ4 0) i = 0))
-
-```
-
-### `M46` — M46 (`M-12` | NEW Level-2 Frontier: Causal Inference, Structural Equations, Instrumental Variables & Invariant Prediction)
-*File*: `TheoryLab/NNSubRiemannian/M46CausalSCMIVAndIRM.lean` (587 lines | 4 theorems, 1 lemmas, 3 defs)
-
-```lean
-theorem discrete_scm_backdoor_frontdoor_and_simpson :
-    (∀ {Z X Y : Type*} [Fintype Z] [Fintype X] [Fintype Y]
-      (pZ : Z → ℝ) (pX : X → Z → ℝ) (pY : Y → X → Z → ℝ),
-      (∑ z : Z, pZ z = 1) →
-      (∀ z : Z, ∑ x : X, pX x z = 1) →
-      (∀ x : X, ∀ z : Z, ∑ y : Y, pY y x z = 1) →
-      (∀ z : Z, 0 < pZ z) →
-      (∀ x : X, ∀ z : Z, 0 < pX x z) →
-      let p : Z → X → Y → ℝ := fun z x y => pZ z * pX x z * pY y x z
-      let pDo : X → Y → ℝ := fun x y => ∑ z : Z, pZ z * pY y x z
-      (∀ x : X, ∑ y : Y, pDo x y = 1) ∧
-      (∀ x : X, ∀ y : Y,
-        ∑ z : Z, (∑ x' : X, ∑ y' : Y, p z x' y') * (p z x y / ∑ y' : Y, p z x y') = pDo x y)) ∧
-    (∀ {Z Y : Type*} [Fintype Z] [Fintype Y] [Nonempty Z]
-      (pZ : Z → ℝ) (pX : Bool → Z → ℝ) (pY : Y → Bool → Z → ℝ) (r : Y → ℝ),
-      (∑ z : Z, pZ z = 1) →
-      (∀ x : Bool, ∀ z : Z, ∑ y : Y, pY y x z = 1) →
-      (∀ z : Z, 0 < pZ z) →
-      (∀ x : Bool, ∀ z : Z, 0 < pX x z) →
-      let p : Z → Bool → Y → ℝ := fun z x y => pZ z * pX x z * pY y x z
-      let μ : Bool → Z → ℝ := fun x z => ∑ y : Y, pY y x z * r y
-      let ace : ℝ := ∑ z : Z, pZ z * (μ true z - μ false z)
-      let eCond : Bool → ℝ := fun x =>
-        (∑ z : Z, ∑ y : Y, p z x y * r y) / (∑ z : Z, ∑ y : Y, p z x y)
-      ((∀ x : Bool, ∀ z₁ z₂ : Z, pX x z₁ = pX x z₂) → eCond true - eCond false = ace) ∧
-      ((∀ z : Z, μ false z < μ true z) → eCond true < eCond false →
-        ¬ (∀ x : Bool, ∀ z₁ z₂ : Z, pX x z₁ = pX x z₂))) ∧
-    (∀ {U X M Y : Type*} [Fintype U] [Fintype X] [Fintype M] [Fintype Y]
-      (pU : U → ℝ) (pX : X → U → ℝ) (pM : M → X → ℝ) (pY : Y → M → U → ℝ),
-      (∀ u : U, ∑ x : X, pX x u = 1) →
-      (∀ x : X, ∑ m : M, pM m x = 1) →
-      (∀ m : M, ∀ u : U, ∑ y : Y, pY y m u = 1) →
-      (∀ x : X, 0 < ∑ u : U, pU u * pX x u) →
-      (∀ m : M, ∀ x : X, 0 < pM m x) →
-      let p : U → X → M → Y → ℝ := fun u x m y => pU u * pX x u * pM m x * pY y m u
-      let pX_m : X → ℝ := fun x => ∑ u : U, ∑ m : M, ∑ y : Y, p u x m y
-      let pM_g_X : M → X → ℝ := fun m x => (∑ u : U, ∑ y : Y, p u x m y) / pX_m x
-      let pY_g_MX : Y → M → X → ℝ := fun y m x =>
-        (∑ u : U, p u x m y) / (∑ u : U, ∑ y' : Y, p u x m y')
-      let pDoFD : X → Y → ℝ := fun x y => ∑ u : U, pU u * ∑ m : M, pM m x * pY y m u
-      ∀ x : X, ∀ y : Y,
-        ∑ m : M, pM_g_X m x * ∑ x' : X, pY_g_MX y m x' * pX_m x' = pDoFD x y)
-
-theorem linear_sem_ols_bias_iv_and_2sls :
-    (∀ {Ω : Type*} [Fintype Ω] (p X U ε : Ω → ℝ) (β γ : ℝ),
-      let Y : Ω → ℝ := fun ω => β * X ω + γ * U ω + ε ω
-      wExp p (fun ω => X ω * ε ω) = 0 →
-      0 < wExp p (fun ω => X ω * X ω) →
-      let β_ols : ℝ := wExp p (fun ω => X ω * Y ω) / wExp p (fun ω => X ω * X ω)
-      β_ols = β + γ * (wExp p (fun ω => X ω * U ω) / wExp p (fun ω => X ω * X ω)) ∧
-      (β_ols = β ↔ γ = 0 ∨ wExp p (fun ω => X ω * U ω) = 0)) ∧
-    (∀ {Ω : Type*} [Fintype Ω] (p Z X U ε η : Ω → ℝ) (β γ π : ℝ),
-      let Y : Ω → ℝ := fun ω => β * X ω + γ * U ω + ε ω
-      (∀ ω : Ω, X ω = π * Z ω + η ω) →
-      wExp p (fun ω => Z ω * η ω) = 0 →
-      wExp p (fun ω => Z ω * ε ω) = 0 →
-      π ≠ 0 →
-      0 < wExp p (fun ω => Z ω * Z ω) →
-      let β_iv : ℝ := wExp p (fun ω => Z ω * Y ω) / wExp p (fun ω => Z ω * X ω)
-      wExp p (fun ω => Z ω * X ω) = π * wExp p (fun ω => Z ω * Z ω) ∧
-      β_iv = β + γ * wExp p (fun ω => Z ω * U ω) / (π * wExp p (fun ω => Z ω * Z ω)) ∧
-      (wExp p (fun ω => Z ω * U ω) = 0 → β_iv = β)) ∧
-    (∀ (σ VarX VarZ π : ℝ), 0 < σ → 0 < VarX → 0 < VarZ → π ≠ 0 → π ^ 2 * VarZ ≤ VarX →
-      let R2 : ℝ := π ^ 2 * VarZ / VarX
-      0 < R2 ∧ R2 ≤ 1 ∧
-      σ ^ 2 / VarX = R2 * (σ ^ 2 / (π ^ 2 * VarZ)) ∧
-      σ ^ 2 / VarX ≤ σ ^ 2 / (π ^ 2 * VarZ)) ∧
-    (∀ {n d : ℕ} (X Z : Matrix (Fin n) (Fin d) ℝ) (β : Fin d → ℝ) (e : Fin n → ℝ),
-      IsUnit (Zᵀ * X) → Zᵀ.mulVec e = 0 →
-      (Zᵀ * X)⁻¹.mulVec (Zᵀ.mulVec (X.mulVec β + e)) = β) ∧
-    (∀ {n d m : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) (Z : Matrix (Fin n) (Fin m) ℝ)
-      (β : Fin d → ℝ) (e : Fin n → ℝ),
-      let PZ : Matrix (Fin n) (Fin n) ℝ := Z * (Zᵀ * Z)⁻¹ * Zᵀ
-      IsUnit (Xᵀ * PZ * X) →
-      (Xᵀ * PZ * X)⁻¹.mulVec (Xᵀ.mulVec (PZ.mulVec (X.mulVec β + e))) =
-        β + (Xᵀ * PZ * X)⁻¹.mulVec (Xᵀ.mulVec (PZ.mulVec e)) ∧
-      (Zᵀ.mulVec e = 0 →
-        (Xᵀ * PZ * X)⁻¹.mulVec (Xᵀ.mulVec (PZ.mulVec (X.mulVec β + e))) = β))
-
-theorem irm_environment_invariance_and_causal_recovery {β v_c σ_ε σ_η : ℝ}
-    (hβ : β ≠ 0) (hv : 0 < v_c) (hε : 0 < σ_ε) (hη : 0 < σ_η) :
-    (∀ α : ℝ, irmRisk β v_c σ_ε σ_η α β 0 = σ_ε) ∧
-    (∀ α : ℝ, α ≠ 0 →
-      let w_s_opt : ℝ := α * σ_ε / (α ^ 2 * σ_ε + σ_η)
-      let w_c_opt : ℝ := β * (1 - α * w_s_opt)
-      w_s_opt ≠ 0 ∧
-      irmRisk β v_c σ_ε σ_η α w_c_opt w_s_opt = σ_ε * σ_η / (α ^ 2 * σ_ε + σ_η) ∧
-      irmRisk β v_c σ_ε σ_η α w_c_opt w_s_opt < irmRisk β v_c σ_ε σ_η α β 0) ∧
-    (∀ {E : ℕ} (p α : Fin E → ℝ),
-      (∀ e : Fin E, 0 ≤ p e) → (∑ e : Fin E, p e * α e) ≠ 0 →
-      ∃ w_s : ℝ, w_s ≠ 0 ∧
-        ∑ e : Fin E, p e * irmRisk β v_c σ_ε σ_η (α e) β w_s <
-        ∑ e : Fin E, p e * irmRisk β v_c σ_ε σ_η (α e) β 0) ∧
-    (∀ w_c w_s : ℝ, w_s ≠ 0 → ∀ M : ℝ, ∃ α : ℝ, M < irmRisk β v_c σ_ε σ_η α w_c w_s) ∧
-    (∀ α₀ α₁ α₂ w_c w_s : ℝ, α₀ ≠ α₁ → α₀ ≠ α₂ → α₁ ≠ α₂ →
-      ((irmScaleStationary β v_c σ_ε σ_η α₀ w_c w_s ∧
-        irmScaleStationary β v_c σ_ε σ_η α₁ w_c w_s ∧
-        irmScaleStationary β v_c σ_ε σ_η α₂ w_c w_s) ↔
-       ((w_c = 0 ∧ w_s = 0) ∨ (w_c = β ∧ w_s = 0))))
-
-theorem causal_scm_iv_irm_m46_witness (w_c w_s : ℝ) :
-    let pZ : Bool → ℝ := fun _ => 1 / 2
-    let pX : Bool → Bool → ℝ := fun x z =>
-      match x, z with
-      | true, false => 1 / 5 | false, false => 4 / 5
-      | true, true => 4 / 5 | false, true => 1 / 5
-    let pY : Bool → Bool → Bool → ℝ := fun y x z =>
-      let prob := match x, z with
-        | true, false => (4 / 5 : ℝ) | false, false => 3 / 5
-        | true, true => 2 / 5 | false, true => 1 / 5
-      if y then prob else 1 - prob
-    let p : Bool → Bool → Bool → ℝ := fun z x y => pZ z * pX x z * pY y x z
-    let pDo : Bool → Bool → ℝ := fun x y => ∑ z : Bool, pZ z * pY y x z
-    let eCond : Bool → ℝ := fun x =>
-      (∑ z : Bool, ∑ y : Bool, p z x y * (if y then 1 else 0)) / (∑ z : Bool, ∑ y : Bool, p z x y)
-    (pDo true true - pDo false true = 1 / 5 ∧ eCond true - eCond false = -1 / 25) ∧
-    (let pU : Bool → ℝ := fun _ => 1 / 2
-     let pXf : Bool → Bool → ℝ := fun x u => if x = u then 4 / 5 else 1 / 5
-     let pMf : Bool → Bool → ℝ := fun m x => if m = x then 3 / 4 else 1 / 4
-     let pYf : Bool → Bool → Bool → ℝ := fun y m u =>
-       let pr := match m, u with
-         | true, false => (4 / 5 : ℝ) | false, false => 2 / 5
-         | true, true => 3 / 5 | false, true => 1 / 5
-       if y then pr else 1 - pr
-     let pF : Bool → Bool → Bool → Bool → ℝ := fun u x m y => pU u * pXf x u * pMf m x * pYf y m u
-     let pX_m : Bool → ℝ := fun x => ∑ u : Bool, ∑ m : Bool, ∑ y : Bool, pF u x m y
-     let pM_g_X : Bool → Bool → ℝ := fun m x => (∑ u : Bool, ∑ y : Bool, pF u x m y) / pX_m x
-     let pY_g_MX : Bool → Bool → Bool → ℝ := fun y m x =>
-       (∑ u : Bool, pF u x m y) / (∑ u : Bool, ∑ y' : Bool, pF u x m y')
-     (∑ m : Bool, pM_g_X m true * ∑ x' : Bool, pY_g_MX true m x' * pX_m x') = 3 / 5 ∧
-     (∑ m : Bool, pM_g_X m false * ∑ x' : Bool, pY_g_MX true m x' * pX_m x') = 2 / 5) ∧
-    ((2 : ℝ) + 3 * (1 / 2) = 7 / 2 ∧
-     (2 : ℝ) + 3 * 0 / ((1 / 2) * 4) = 2 ∧
-     (2 : ℝ) + 3 * (1 / 2) / ((1 / 2) * 4) = 11 / 4 ∧
-     (1 / 2 : ℝ) ^ 2 * 4 / 2 = 1 / 2) ∧
-    (((irmScaleStationary 1 1 1 1 0 w_c w_s ∧
-       irmScaleStationary 1 1 1 1 1 w_c w_s ∧
-       irmScaleStationary 1 1 1 1 (-1) w_c w_s) ↔
-      ((w_c = 0 ∧ w_s = 0) ∨ (w_c = 1 ∧ w_s = 0))) ∧
-     irmRisk 1 1 1 1 1 (1 / 2) (1 / 2) = 1 / 2 ∧
-     irmRisk 1 1 1 1 5 (1 / 2) (1 / 2) = 13 / 2 ∧
-     irmRisk 1 1 1 1 5 1 0 = 1)
 
 ```

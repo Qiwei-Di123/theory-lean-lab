@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "b12a83d",
-  "commit_date": "2026-12-28 02:26:01 +0000",
-  "generated_at": "2026-12-28 02:30 UTC",
+  "commit_sha": "1f1a628",
+  "commit_date": "2026-12-28 02:43:48 +0000",
+  "generated_at": "2026-12-28 02:50 UTC",
   "integrity_passed": true,
-  "total_lean_files": 216,
-  "total_lines": 155032,
-  "total_theorems": 1378,
-  "total_lemmas": 475,
+  "total_lean_files": 217,
+  "total_lines": 156391,
+  "total_theorems": 1382,
+  "total_lemmas": 494,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 46,
     "O": 46,
-    "D": 45,
+    "D": 46,
     "M": 46
   },
   "recent_modules": [
+    {
+      "id": "D46",
+      "title": "D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landau Critical Exponents & Glauber Critical Slowing Down)",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/D46CurieWeissIsingLandauAndCriticalSlowing.lean"
+    },
     {
       "id": "A46",
       "title": "A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence)",
@@ -71,26 +77,20 @@
       "title": "A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bound & Superposition Phase Transition, Mutual-Coherence `ℓ₁` / SAE Reco",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/A44SuperpositionSAERecoveryAndLEACE.lean"
-    },
-    {
-      "id": "M44",
-      "title": "M44 (`M-10` | New Level-2 Frontier: Algorithmic Statistical Learning Theory): — PAC-Bayes Donsker–Varadhan / Gaussian Generalization, Exact Ledoux–Talagrand — Rademacher Contractio",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/M44PACBayesRademacherAndConformalPrediction.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 97.6,
-      "est_tokens": 27971
+      "size_kb": 95.7,
+      "est_tokens": 27497
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 42.6,
-      "est_tokens": 11457
+      "size_kb": 41.1,
+      "est_tokens": 11106
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -107,8 +107,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 247.7,
-      "est_tokens": 67146
+      "size_kb": 253.3,
+      "est_tokens": 68627
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1228.8,
-      "est_tokens": 334287
+      "size_kb": 1234.4,
+      "est_tokens": 335769
     }
   }
 }

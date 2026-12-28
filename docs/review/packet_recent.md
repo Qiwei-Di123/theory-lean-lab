@@ -20,14 +20,117 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b12a83d`, committed `2026-12-28 02:26:01 +0000`)
-- **Generated**: `2026-12-28 02:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 216 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `216` Lean files (`155,032` lines), **`1378`** public `theorem` declarations, **`475`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=46 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1f1a628`, committed `2026-12-28 02:43:48 +0000`)
+- **Generated**: `2026-12-28 02:50 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 217 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `217` Lean files (`156,391` lines), **`1382`** public `theorem` declarations, **`494`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=46 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D46` — D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landau Critical Exponents & Glauber Critical Slowing Down)
+*File*: `TheoryLab/NNSubRiemannian/D46CurieWeissIsingLandauAndCriticalSlowing.lean` (1359 lines | 4 theorems, 19 lemmas, 5 defs)
+
+**Definitions**: `cwTanh`, `cwArtanh`, `binaryEntropyTerm`, `curieWeissFreeEnergy`, `curieWeissZ`
+
+```lean
+theorem curie_weiss_free_energy_and_self_consistency {β J h : ℝ} (hβ : 0 < β) :
+    (∀ m ∈ Set.Ioo (-1 : ℝ) 1,
+      HasDerivAt (curieWeissFreeEnergy β J h) (-J * m - h + β⁻¹ * cwArtanh m) m ∧
+      HasDerivAt (fun x => -J * x - h + β⁻¹ * cwArtanh x) (-J + β⁻¹ / (1 - m ^ 2)) m ∧
+      (-J * m - h + β⁻¹ * cwArtanh m = 0 ↔ m = cwTanh (β * (J * m + h)))) ∧
+    (∀ {N : ℕ}, 0 < N →
+      ∀ fMin : ℝ,
+      (∀ k ∈ Finset.range (N + 1),
+        fMin ≤ curieWeissFreeEnergy β J h ((2 * (k : ℝ) - (N : ℝ)) / (N : ℝ))) →
+      curieWeissZ N β J h ≤ ((N + 1 : ℕ) : ℝ) * Real.exp (-β * (N : ℝ) * fMin)) ∧
+    (∀ {N : ℕ}, 0 < N →
+      ∀ k ∈ Finset.range (N + 1),
+        ((N + 1 : ℕ) : ℝ)⁻¹ *
+          Real.exp (-β * (N : ℝ) * curieWeissFreeEnergy β J h ((2 * (k : ℝ) - (N : ℝ)) / (N : ℝ))) ≤
+        curieWeissZ N β J h)
+
+theorem curie_weiss_phase_transition_and_landau_exponents {β J : ℝ}
+    (hβ : 0 < β) (hJ : 0 < J) :
+    (β * J ≤ 1 →
+      (∀ m ∈ Set.Ioo (-1 : ℝ) 1, m ≠ 0 →
+        curieWeissFreeEnergy β J 0 0 < curieWeissFreeEnergy β J 0 m) ∧
+      (∀ m : ℝ, m = cwTanh (β * J * m) → m = 0)) ∧
+    (1 < β * J →
+      ∃ m_star ∈ Set.Ioo (0 : ℝ) 1,
+        m_star = cwTanh (β * J * m_star) ∧
+        (∀ m ∈ Set.Ioo (0 : ℝ) 1, m = cwTanh (β * J * m) → m = m_star) ∧
+        (∀ m ∈ Set.Ioo (-1 : ℝ) 1, curieWeissFreeEnergy β J 0 m_star ≤ curieWeissFreeEnergy β J 0 m) ∧
+        curieWeissFreeEnergy β J 0 (-m_star) = curieWeissFreeEnergy β J 0 m_star ∧
+        curieWeissFreeEnergy β J 0 m_star < curieWeissFreeEnergy β J 0 0 ∧
+        m_star ^ 2 ≤ 3 * (β * J - 1) ∧
+        (β * J - 1 ≤ 1 / 4 →
+          3 * (β * J - 1) / (1 + 36 * (β * J - 1) / 5) ≤ m_star ^ 2)) ∧
+    (β * J = 1 →
+      let f' : ℝ → ℝ := fun m => -J * m + β⁻¹ * cwArtanh m
+      let f'' : ℝ → ℝ := fun m => -J + β⁻¹ / (1 - m ^ 2)
+      let f''' : ℝ → ℝ := fun m => 2 * β⁻¹ * m / (1 - m ^ 2) ^ 2
+      (f' 0 = 0 ∧ f'' 0 = 0 ∧ f''' 0 = 0 ∧
+        HasDerivAt f''' (2 * β⁻¹) 0) ∧
+      (∀ m ∈ Set.Ico (0 : ℝ) 1,
+        (β⁻¹ / 3) * m ^ 3 ≤ β⁻¹ * cwArtanh m - J * m ∧
+        β⁻¹ * cwArtanh m - J * m ≤ (β⁻¹ / 3) * m ^ 3 + β⁻¹ * m ^ 5 / (5 * (1 - m ^ 2)))) ∧
+    (β * J < 1 →
+      ∀ (mFn : ℝ → ℝ) (χ : ℝ),
+        mFn 0 = 0 → HasDerivAt mFn χ 0 →
+        (∀ᶠ h in nhds (0 : ℝ), mFn h = cwTanh (β * (J * mFn h + h))) →
+        χ = β / (1 - β * J) ∧ χ = 1 / (β⁻¹ - J)) ∧
+    (1 < β * J →
+      let m_sp : ℝ := Real.sqrt (1 - (β * J)⁻¹)
+      let h_sp : ℝ := J * m_sp - β⁻¹ * cwArtanh m_sp
+      m_sp ∈ Set.Ioo (0 : ℝ) 1 ∧
+      0 < h_sp ∧
+      (∀ h : ℝ, |h| < h_sp →
+        ∃ m_neg ∈ Set.Ioo (-1 : ℝ) (-m_sp), ∃ m_pos ∈ Set.Ioo m_sp 1,
+          (-J * m_neg - h + β⁻¹ * cwArtanh m_neg = 0 ∧
+            0 < -J + β⁻¹ / (1 - m_neg ^ 2)) ∧
+          (-J * m_pos - h + β⁻¹ * cwArtanh m_pos = 0 ∧
+            0 < -J + β⁻¹ / (1 - m_pos ^ 2))) ∧
+      (∀ h : ℝ, h_sp < |h| →
+        ∀ m₁ ∈ Set.Ioo (-1 : ℝ) 1, ∀ m₂ ∈ Set.Ioo (-1 : ℝ) 1,
+          -J * m₁ - h + β⁻¹ * cwArtanh m₁ = 0 →
+          -J * m₂ - h + β⁻¹ * cwArtanh m₂ = 0 → m₁ = m₂))
+
+theorem glauber_critical_slowing_down_trichotomy :
+    (∀ {κ : ℝ}, 0 ≤ κ → κ < 1 → ∀ (m : ℝ → ℝ),
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt m (-m t + cwTanh (κ * m t)) t) →
+      (∀ t : ℝ, 0 ≤ t → 0 ≤ m t) →
+      ∀ t : ℝ, 0 ≤ t → m t ≤ m 0 * Real.exp (-(1 - κ) * t)) ∧
+    (∀ (m : ℝ → ℝ),
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt m (-m t + cwTanh (m t)) t) →
+      (∀ t : ℝ, 0 ≤ t → 0 < m t ∧ m t ≤ 1) →
+      ∀ t : ℝ, 0 ≤ t →
+        1 / Real.sqrt ((m 0)⁻¹ ^ 2 + (2 / 3) * t) ≤ m t ∧
+        m t ≤ 1 / Real.sqrt ((m 0)⁻¹ ^ 2 + (2 / 7) * t)) ∧
+    (∀ {κ m_star : ℝ}, 1 < κ → m_star ∈ Set.Ioo (0 : ℝ) 1 → m_star = cwTanh (κ * m_star) →
+      (κ * (1 - m_star ^ 2) - 1 < 0) ∧
+      (∀ (m : ℝ → ℝ) (t : ℝ), 0 ≤ t →
+        (∀ s ∈ Set.Icc (0 : ℝ) t, HasDerivAt m (-m s + cwTanh (κ * m s)) s) →
+        (∀ s ∈ Set.Icc (0 : ℝ) t, 0 < m s ∧ m s ≤ m_star / 2) →
+        let c : ℝ := cwTanh (κ * (m_star / 2)) / (m_star / 2) - 1
+        0 < c ∧ m 0 * Real.exp (c * t) ≤ m t))
+
+theorem curie_weiss_d46_witness :
+    (HasDerivAt (fun m : ℝ => 2 * (1 : ℝ)⁻¹ * m / (1 - m ^ 2) ^ 2) 2 0 ∧
+      (1 / 24 : ℝ) ≤ (1 : ℝ)⁻¹ * cwArtanh (1 / 2) - 1 * (1 / 2) ∧
+      (1 : ℝ)⁻¹ * cwArtanh (1 / 2) - 1 * (1 / 2) ≤ 1 / 24 + 1 / 120) ∧
+    (0 < (1 : ℝ) * Real.sqrt (1 - ((2 : ℝ) * 1)⁻¹) -
+      (2 : ℝ)⁻¹ * cwArtanh (Real.sqrt (1 - ((2 : ℝ) * 1)⁻¹)) ∧
+      ∃ m_star ∈ Set.Ioo (0 : ℝ) 1,
+        m_star = cwTanh (2 * m_star) ∧
+        curieWeissFreeEnergy 2 1 0 m_star < curieWeissFreeEnergy 2 1 0 0) ∧
+    (Real.exp (-(1 / 2 : ℝ) * 20) < 1 / 1000 ∧
+      (1 / 4 : ℝ) < 1 / Real.sqrt ((1 : ℝ)⁻¹ ^ 2 + (2 / 3) * 20)) ∧
+    (curieWeissZ 2 1 1 0 = 2 + 2 * Real.exp 1 ∧
+      (3 : ℝ)⁻¹ * Real.exp (-2 * curieWeissFreeEnergy 1 1 0 0) ≤ curieWeissZ 2 1 1 0)
+
+```
 
 ### `A46` — A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence)
 *File*: `TheoryLab/NNSubRiemannian/A46ModernHopfieldAndAssociativeMemory.lean` (1454 lines | 6 theorems, 11 lemmas, 11 defs)
@@ -566,121 +669,5 @@ theorem approx_barron_yarotsky_a45_witness :
     ((∀ q : Polynomial ℝ, q.natDegree ≤ 2 →
         ∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 / 4 ≤ |x ^ 3 - q.eval x|) ∧
       ∀ x ∈ Set.Icc (-1 : ℝ) 1, |x ^ 3 - (3 / 4 : ℝ) * x| ≤ 1 / 4)
-
-```
-
-### `M45` — M45 (`M-11` | New Level-2 Frontier: Differential Privacy, Rényi DP Composition & Algorithmic Stability): — Laplace/Gaussian RDP Mechanisms, Mironov `(ε, δ)`-DP Conversion, DP-SGD U
-*File*: `TheoryLab/NNSubRiemannian/M45DifferentialPrivacyRDPAndStability.lean` (977 lines | 4 theorems, 0 lemmas, 6 defs)
-
-**Definitions**: `laplacePDF`, `gaussRDP`, `laplaceRDP`, `isEDP`, `rdpMoment`, `rdpDiv`
-
-```lean
-theorem laplace_gaussian_rdp_mechanisms :
-    (∀ (Δ₁ ε : ℝ) (_hΔ : 0 < Δ₁) (_hε : 0 < ε) (x x' z : ℝ),
-      |x - x'| ≤ Δ₁ →
-      let b : ℝ := Δ₁ / ε
-      laplacePDF x b z ≤ Real.exp ε * laplacePDF x' b z ∧
-      laplacePDF x' b z ≤ Real.exp ε * laplacePDF x b z) ∧
-    (∀ (α Δ b : ℝ) (_hα : 1 < α) (_hΔ : 0 < Δ) (_hb : 0 < b),
-      laplaceRDP α Δ b < Δ / b) ∧
-    (∀ (d : ℕ) (α σ : ℝ) (_hα : 1 < α) (_hσ : 0 < σ) (μ₁ μ₂ z : Fin d → ℝ),
-      let m : Fin d → ℝ := fun i => α * μ₁ i + (1 - α) * μ₂ i
-      α * (-(∑ i : Fin d, (z i - μ₁ i) ^ 2) / (2 * σ ^ 2)) +
-        (1 - α) * (-(∑ i : Fin d, (z i - μ₂ i) ^ 2) / (2 * σ ^ 2)) =
-        -(∑ i : Fin d, (z i - m i) ^ 2) / (2 * σ ^ 2) +
-          α * (α - 1) * (∑ i : Fin d, (μ₁ i - μ₂ i) ^ 2) / (2 * σ ^ 2) ∧
-      (1 / (α - 1)) * Real.log
-          (Real.exp (α * (α - 1) * (∑ i : Fin d, (μ₁ i - μ₂ i) ^ 2) / (2 * σ ^ 2))) =
-        gaussRDP α (Real.sqrt (∑ i : Fin d, (μ₁ i - μ₂ i) ^ 2)) σ) ∧
-    (∀ (k : ℕ) (α Δ₂ σ : ℝ), gaussRDP α ((k : ℝ) * Δ₂) σ = (k : ℝ) ^ 2 * gaussRDP α Δ₂ σ) ∧
-    (∀ {Ω Ω' : Type u} [Fintype Ω] [Fintype Ω']
-      (P Q : Ω → ℝ) (K : Ω → Ω' → ℝ) (ε δ : ℝ),
-      isEDP P Q ε δ →
-      (∀ ω ω', 0 ≤ K ω ω') →
-      (∀ ω, ∑ ω' : Ω', K ω ω' = 1) →
-      isEDP (fun ω' => ∑ ω : Ω, P ω * K ω ω') (fun ω' => ∑ ω : Ω, Q ω * K ω ω') ε δ) ∧
-    (∀ {Ω : Type u} [Fintype Ω] (ε : ℝ) (k : ℕ) (D : Fin (k + 1) → Ω → ℝ),
-      (∀ j : Fin k, isEDP (D j.castSucc) (D j.succ) ε 0) →
-      isEDP (D 0) (D (Fin.last k)) ((k : ℝ) * ε) 0)
-
-theorem rdp_composition_conversion_and_dpsgd_utility :
-    (∀ {Ω₁ Ω₂ : Type u} [Fintype Ω₁] [Fintype Ω₂]
-      (α : ℝ) (_hα : 1 < α)
-      (P₁ Q₁ : Ω₁ → ℝ) (P₂ Q₂ : Ω₁ → Ω₂ → ℝ) (ε₁ ε₂ : ℝ),
-      (∀ x, 0 ≤ P₁ x) → (∑ x : Ω₁, P₁ x = 1) →
-      (∀ x, 0 < Q₁ x) → (∑ x : Ω₁, Q₁ x = 1) →
-      (∀ x y, 0 ≤ P₂ x y) → (∀ x, ∑ y : Ω₂, P₂ x y = 1) →
-      (∀ x y, 0 < Q₂ x y) → (∀ x, ∑ y : Ω₂, Q₂ x y = 1) →
-      rdpDiv α P₁ Q₁ ≤ ε₁ →
-      (∀ x, rdpDiv α (P₂ x) (Q₂ x) ≤ ε₂) →
-      rdpDiv α (fun p : Ω₁ × Ω₂ => P₁ p.1 * P₂ p.1 p.2)
-               (fun p : Ω₁ × Ω₂ => Q₁ p.1 * Q₂ p.1 p.2) ≤ ε₁ + ε₂) ∧
-    (∀ (T : ℕ) (α Δ₂ σ : ℝ), (T : ℝ) * gaussRDP α Δ₂ σ = α * ((T : ℝ) * Δ₂ ^ 2) / (2 * σ ^ 2)) ∧
-    (∀ {Ω : Type u} [Fintype Ω] (α εR δ : ℝ) (_hα : 1 < α) (_hδ0 : 0 < δ) (_hδ1 : δ < 1)
-      (P Q : Ω → ℝ),
-      (∀ ω, 0 ≤ P ω) → (∀ ω, 0 < Q ω) →
-      rdpMoment α P Q ≤ Real.exp ((α - 1) * εR) →
-      isEDP P Q (εR + Real.log (1 / δ) / (α - 1)) δ) ∧
-    (∀ (ρ L : ℝ) (_hρ : 0 < ρ) (_hL : 0 < L),
-      (∀ α : ℝ, 1 < α → ρ + 2 * Real.sqrt (ρ * L) ≤ α * ρ + L / (α - 1)) ∧
-      (1 + Real.sqrt (L / ρ)) * ρ + L / ((1 + Real.sqrt (L / ρ)) - 1) =
-        ρ + 2 * Real.sqrt (ρ * L)) ∧
-    (∀ (D G n ε L d T : ℝ) (_hD : 0 < D) (_hG : 0 < G) (_hn : 0 < n) (_hε : 0 < ε)
-      (_hL : 0 < L) (_hd : 0 < d) (_hT : 1 ≤ T),
-      let σ : ℝ := 2 * G * Real.sqrt (2 * T * L) / (n * ε)
-      let η : ℝ := D / (Real.sqrt T * Real.sqrt (G ^ 2 + d * σ ^ 2))
-      (D ^ 2 / (2 * η * T) + (η / 2) * (G ^ 2 + d * σ ^ 2)) =
-        D * G * Real.sqrt (1 / T + 8 * d * L / (n ^ 2 * ε ^ 2)) ∧
-      D * G * Real.sqrt (1 / T + 8 * d * L / (n ^ 2 * ε ^ 2)) ≤
-        D * G * (1 / Real.sqrt T + 2 * Real.sqrt (2 * d * L) / (n * ε)))
-
-theorem algorithmic_stability_and_dp_generalization :
-    (∀ {Z : Type u} [Fintype Z] (n : ℕ) (_hn : 1 ≤ n)
-      (p : Z → ℝ) (_hp_nn : ∀ z, 0 ≤ p z) (_hp_sum : ∑ z : Z, p z = 1)
-      (loss : (Fin n → Z) → Z → ℝ) (β : ℝ)
-      (_hstab : ∀ (S : Fin n → Z) (i : Fin n) (z' : Z),
-        |loss S z' - loss (Function.update S i z') z'| ≤ β),
-      let w : (Fin n → Z) → ℝ := fun S => ∏ j : Fin n, p (S j)
-      let empRisk : ℝ := ∑ S : Fin n → Z, w S * ((1 / (n : ℝ)) * ∑ i : Fin n, loss S (S i))
-      let popRisk : ℝ := ∑ S : Fin n → Z, w S * (∑ z' : Z, p z' * loss S z')
-      popRisk - empRisk =
-        (1 / (n : ℝ)) * ∑ i : Fin n, ∑ S : Fin n → Z, ∑ z' : Z,
-          w S * p z' * (loss S z' - loss (Function.update S i z') z') ∧
-      |popRisk - empRisk| ≤ β) ∧
-    (∀ {Z : Type u} [Fintype Z] (n : ℕ) (_hn : 1 ≤ n)
-      (p : Z → ℝ) (_hp_nn : ∀ z, 0 ≤ p z) (_hp_sum : ∑ z : Z, p z = 1)
-      (eloss : (Fin n → Z) → Z → ℝ) (ε δ : ℝ) (_hε : 0 ≤ ε) (_hδ : 0 ≤ δ),
-      (∀ S z, 0 ≤ eloss S z ∧ eloss S z ≤ 1) →
-      (∀ S i z', eloss S z' ≤ Real.exp ε * eloss (Function.update S i z') z' + δ) →
-      let w : (Fin n → Z) → ℝ := fun S => ∏ j : Fin n, p (S j)
-      let empRisk : ℝ := ∑ S : Fin n → Z, w S * ((1 / (n : ℝ)) * ∑ i : Fin n, eloss S (S i))
-      let popRisk : ℝ := ∑ S : Fin n → Z, w S * (∑ z' : Z, p z' * eloss S z')
-      popRisk - empRisk ≤ (Real.exp ε - 1) * empRisk + δ ∧
-      popRisk - empRisk ≤ Real.exp ε - 1 + δ) ∧
-    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (L η : ℝ) (_hL : 0 < L) (_hη0 : 0 ≤ η) (_hηL : η ≤ 2 / L)
-      (w₁ w₂ g₁ g₂ : E),
-      (1 / L) * ‖g₁ - g₂‖ ^ 2 ≤ ⟪g₁ - g₂, w₁ - w₂⟫ →
-      ‖(w₁ - η • g₁) - (w₂ - η • g₂)‖ ≤ ‖w₁ - w₂‖) ∧
-    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (μ L η : ℝ) (_hμ : 0 < μ) (_hμL : μ ≤ L) (_hη0 : 0 ≤ η) (_hη : η ≤ 2 / (L + μ))
-      (w₁ w₂ g₁ g₂ : E),
-      (μ * L / (L + μ)) * ‖w₁ - w₂‖ ^ 2 + (1 / (L + μ)) * ‖g₁ - g₂‖ ^ 2 ≤ ⟪g₁ - g₂, w₁ - w₂⟫ →
-      ‖(w₁ - η • g₁) - (w₂ - η • g₂)‖ ≤ (1 - η * μ * L / (L + μ)) * ‖w₁ - w₂‖) ∧
-    (∀ (ρ c : ℝ) (_hρ0 : 0 ≤ ρ) (_hρ1 : ρ < 1) (_hc : 0 ≤ c) (b : ℕ → ℝ),
-      b 0 = 0 → (∀ t : ℕ, b (t + 1) ≤ ρ * b t + c) →
-      ∀ T : ℕ, b T ≤ c / (1 - ρ))
-
-theorem dp_stability_m45_witness :
-    ((∀ x x' z : ℝ, |x - x'| ≤ 1 →
-        laplacePDF x 2 z ≤ Real.exp (1 / 2) * laplacePDF x' 2 z) ∧
-      laplaceRDP 2 1 1 < 1) ∧
-    (gaussRDP 5 1 2 = 5 / 8 ∧
-      (16 : ℝ) * gaussRDP 5 1 2 = 10 ∧
-      gaussRDP 5 (2 * 1) 2 = 5 / 2) ∧
-    ((∀ α : ℝ, 1 < α → 5 ≤ α * 1 + 4 / (α - 1)) ∧
-      (3 : ℝ) * 1 + 4 / (3 - 1) = 5) ∧
-    (∀ w₁ w₂ : ℝ, ‖(w₁ - 1 • w₁) - (w₂ - 1 • w₂)‖ ≤ (1 / 2) * ‖w₁ - w₂‖) ∧
-    (Real.exp (Real.log 2) - 1 + (1 / 10 : ℝ) = 11 / 10)
 
 ```

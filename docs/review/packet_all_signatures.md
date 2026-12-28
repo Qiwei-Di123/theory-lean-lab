@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b12a83d`, committed `2026-12-28 02:26:01 +0000`)
-- **Generated**: `2026-12-28 02:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 216 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `216` Lean files (`155,032` lines), **`1378`** public `theorem` declarations, **`475`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=46 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1f1a628`, committed `2026-12-28 02:43:48 +0000`)
+- **Generated**: `2026-12-28 02:50 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 217 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `217` Lean files (`156,391` lines), **`1382`** public `theorem` declarations, **`494`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=46 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=2
 
 ---
-## All 216 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 217 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -12771,7 +12771,7 @@ theorem nesterov_fista_lower_o46_witness :
 
 ```
 
-## === Pillar `D` (45 modules) ===
+## === Pillar `D` (46 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -16790,6 +16790,107 @@ theorem markov_cheeger_cutoff_d45_witness :
       markovApply (cubeLazyKernel 2) (walshSign (fun _ => false)) x = walshSign (fun _ => false) x ∧
       markovApply (cubeLazyKernel 2) (walshSign ![true, false]) x = (1 / 2) * walshSign ![true, false] x ∧
       markovApply (cubeLazyKernel 2) (walshSign (fun _ => true)) x = 0)
+
+```
+
+### `D46` — D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landau Critical Exponents & Glauber Critical Slowing Down)
+*File*: `TheoryLab/NNSubRiemannian/D46CurieWeissIsingLandauAndCriticalSlowing.lean` (1359 lines | 4 theorems, 19 lemmas, 5 defs)
+
+```lean
+theorem curie_weiss_free_energy_and_self_consistency {β J h : ℝ} (hβ : 0 < β) :
+    (∀ m ∈ Set.Ioo (-1 : ℝ) 1,
+      HasDerivAt (curieWeissFreeEnergy β J h) (-J * m - h + β⁻¹ * cwArtanh m) m ∧
+      HasDerivAt (fun x => -J * x - h + β⁻¹ * cwArtanh x) (-J + β⁻¹ / (1 - m ^ 2)) m ∧
+      (-J * m - h + β⁻¹ * cwArtanh m = 0 ↔ m = cwTanh (β * (J * m + h)))) ∧
+    (∀ {N : ℕ}, 0 < N →
+      ∀ fMin : ℝ,
+      (∀ k ∈ Finset.range (N + 1),
+        fMin ≤ curieWeissFreeEnergy β J h ((2 * (k : ℝ) - (N : ℝ)) / (N : ℝ))) →
+      curieWeissZ N β J h ≤ ((N + 1 : ℕ) : ℝ) * Real.exp (-β * (N : ℝ) * fMin)) ∧
+    (∀ {N : ℕ}, 0 < N →
+      ∀ k ∈ Finset.range (N + 1),
+        ((N + 1 : ℕ) : ℝ)⁻¹ *
+          Real.exp (-β * (N : ℝ) * curieWeissFreeEnergy β J h ((2 * (k : ℝ) - (N : ℝ)) / (N : ℝ))) ≤
+        curieWeissZ N β J h)
+
+theorem curie_weiss_phase_transition_and_landau_exponents {β J : ℝ}
+    (hβ : 0 < β) (hJ : 0 < J) :
+    (β * J ≤ 1 →
+      (∀ m ∈ Set.Ioo (-1 : ℝ) 1, m ≠ 0 →
+        curieWeissFreeEnergy β J 0 0 < curieWeissFreeEnergy β J 0 m) ∧
+      (∀ m : ℝ, m = cwTanh (β * J * m) → m = 0)) ∧
+    (1 < β * J →
+      ∃ m_star ∈ Set.Ioo (0 : ℝ) 1,
+        m_star = cwTanh (β * J * m_star) ∧
+        (∀ m ∈ Set.Ioo (0 : ℝ) 1, m = cwTanh (β * J * m) → m = m_star) ∧
+        (∀ m ∈ Set.Ioo (-1 : ℝ) 1, curieWeissFreeEnergy β J 0 m_star ≤ curieWeissFreeEnergy β J 0 m) ∧
+        curieWeissFreeEnergy β J 0 (-m_star) = curieWeissFreeEnergy β J 0 m_star ∧
+        curieWeissFreeEnergy β J 0 m_star < curieWeissFreeEnergy β J 0 0 ∧
+        m_star ^ 2 ≤ 3 * (β * J - 1) ∧
+        (β * J - 1 ≤ 1 / 4 →
+          3 * (β * J - 1) / (1 + 36 * (β * J - 1) / 5) ≤ m_star ^ 2)) ∧
+    (β * J = 1 →
+      let f' : ℝ → ℝ := fun m => -J * m + β⁻¹ * cwArtanh m
+      let f'' : ℝ → ℝ := fun m => -J + β⁻¹ / (1 - m ^ 2)
+      let f''' : ℝ → ℝ := fun m => 2 * β⁻¹ * m / (1 - m ^ 2) ^ 2
+      (f' 0 = 0 ∧ f'' 0 = 0 ∧ f''' 0 = 0 ∧
+        HasDerivAt f''' (2 * β⁻¹) 0) ∧
+      (∀ m ∈ Set.Ico (0 : ℝ) 1,
+        (β⁻¹ / 3) * m ^ 3 ≤ β⁻¹ * cwArtanh m - J * m ∧
+        β⁻¹ * cwArtanh m - J * m ≤ (β⁻¹ / 3) * m ^ 3 + β⁻¹ * m ^ 5 / (5 * (1 - m ^ 2)))) ∧
+    (β * J < 1 →
+      ∀ (mFn : ℝ → ℝ) (χ : ℝ),
+        mFn 0 = 0 → HasDerivAt mFn χ 0 →
+        (∀ᶠ h in nhds (0 : ℝ), mFn h = cwTanh (β * (J * mFn h + h))) →
+        χ = β / (1 - β * J) ∧ χ = 1 / (β⁻¹ - J)) ∧
+    (1 < β * J →
+      let m_sp : ℝ := Real.sqrt (1 - (β * J)⁻¹)
+      let h_sp : ℝ := J * m_sp - β⁻¹ * cwArtanh m_sp
+      m_sp ∈ Set.Ioo (0 : ℝ) 1 ∧
+      0 < h_sp ∧
+      (∀ h : ℝ, |h| < h_sp →
+        ∃ m_neg ∈ Set.Ioo (-1 : ℝ) (-m_sp), ∃ m_pos ∈ Set.Ioo m_sp 1,
+          (-J * m_neg - h + β⁻¹ * cwArtanh m_neg = 0 ∧
+            0 < -J + β⁻¹ / (1 - m_neg ^ 2)) ∧
+          (-J * m_pos - h + β⁻¹ * cwArtanh m_pos = 0 ∧
+            0 < -J + β⁻¹ / (1 - m_pos ^ 2))) ∧
+      (∀ h : ℝ, h_sp < |h| →
+        ∀ m₁ ∈ Set.Ioo (-1 : ℝ) 1, ∀ m₂ ∈ Set.Ioo (-1 : ℝ) 1,
+          -J * m₁ - h + β⁻¹ * cwArtanh m₁ = 0 →
+          -J * m₂ - h + β⁻¹ * cwArtanh m₂ = 0 → m₁ = m₂))
+
+theorem glauber_critical_slowing_down_trichotomy :
+    (∀ {κ : ℝ}, 0 ≤ κ → κ < 1 → ∀ (m : ℝ → ℝ),
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt m (-m t + cwTanh (κ * m t)) t) →
+      (∀ t : ℝ, 0 ≤ t → 0 ≤ m t) →
+      ∀ t : ℝ, 0 ≤ t → m t ≤ m 0 * Real.exp (-(1 - κ) * t)) ∧
+    (∀ (m : ℝ → ℝ),
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt m (-m t + cwTanh (m t)) t) →
+      (∀ t : ℝ, 0 ≤ t → 0 < m t ∧ m t ≤ 1) →
+      ∀ t : ℝ, 0 ≤ t →
+        1 / Real.sqrt ((m 0)⁻¹ ^ 2 + (2 / 3) * t) ≤ m t ∧
+        m t ≤ 1 / Real.sqrt ((m 0)⁻¹ ^ 2 + (2 / 7) * t)) ∧
+    (∀ {κ m_star : ℝ}, 1 < κ → m_star ∈ Set.Ioo (0 : ℝ) 1 → m_star = cwTanh (κ * m_star) →
+      (κ * (1 - m_star ^ 2) - 1 < 0) ∧
+      (∀ (m : ℝ → ℝ) (t : ℝ), 0 ≤ t →
+        (∀ s ∈ Set.Icc (0 : ℝ) t, HasDerivAt m (-m s + cwTanh (κ * m s)) s) →
+        (∀ s ∈ Set.Icc (0 : ℝ) t, 0 < m s ∧ m s ≤ m_star / 2) →
+        let c : ℝ := cwTanh (κ * (m_star / 2)) / (m_star / 2) - 1
+        0 < c ∧ m 0 * Real.exp (c * t) ≤ m t))
+
+theorem curie_weiss_d46_witness :
+    (HasDerivAt (fun m : ℝ => 2 * (1 : ℝ)⁻¹ * m / (1 - m ^ 2) ^ 2) 2 0 ∧
+      (1 / 24 : ℝ) ≤ (1 : ℝ)⁻¹ * cwArtanh (1 / 2) - 1 * (1 / 2) ∧
+      (1 : ℝ)⁻¹ * cwArtanh (1 / 2) - 1 * (1 / 2) ≤ 1 / 24 + 1 / 120) ∧
+    (0 < (1 : ℝ) * Real.sqrt (1 - ((2 : ℝ) * 1)⁻¹) -
+      (2 : ℝ)⁻¹ * cwArtanh (Real.sqrt (1 - ((2 : ℝ) * 1)⁻¹)) ∧
+      ∃ m_star ∈ Set.Ioo (0 : ℝ) 1,
+        m_star = cwTanh (2 * m_star) ∧
+        curieWeissFreeEnergy 2 1 0 m_star < curieWeissFreeEnergy 2 1 0 0) ∧
+    (Real.exp (-(1 / 2 : ℝ) * 20) < 1 / 1000 ∧
+      (1 / 4 : ℝ) < 1 / Real.sqrt ((1 : ℝ)⁻¹ ^ 2 + (2 / 3) * 20)) ∧
+    (curieWeissZ 2 1 1 0 = 2 + 2 * Real.exp 1 ∧
+      (3 : ℝ)⁻¹ * Real.exp (-2 * curieWeissFreeEnergy 1 1 0 0) ≤ curieWeissZ 2 1 1 0)
 
 ```
 
