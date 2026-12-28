@@ -1826,9 +1826,9 @@ theorem ness_rg_coalescent_bkt_d54_witness :
   · exact (ising_rg_kramers_wannier_and_wilson_fisher.2.2.2.2.1 _
       (mul_pos (by norm_num) (Real.log_pos (by linarith [Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)])))).2.2.2.mpr rfl
   · intro p len; simp [p, len, Fin.sum_univ_two]; norm_num
-  · refine ⟨?_, fekete_renewal_and_kingman_coalescent.2.2.2.2.2.1 4, ?_⟩
-    · rw [fekete_renewal_and_kingman_coalescent.2.2.2.1 4 (by omega)]; norm_num
-    · rw [fekete_renewal_and_kingman_coalescent.2.2.2.2.2.2 4 (by omega)]; norm_num [Finset.sum_range_succ]
+  · refine ⟨?_, (fekete_renewal_and_kingman_coalescent (S := Fin 1)).2.2.2.2.2.1 4, ?_⟩
+    · rw [(fekete_renewal_and_kingman_coalescent (S := Fin 1)).2.2.2.1 4 (by omega)]; norm_num
+    · rw [(fekete_renewal_and_kingman_coalescent (S := Fin 1)).2.2.2.2.2.2 4 (by omega)]; norm_num [Finset.sum_range_succ]
   · constructor <;> (simp [lvCompJac, Matrix.det_fin_two]; norm_num)
 
 end TheoryLab.NNSubRiemannian.D54
