@@ -1123,7 +1123,9 @@ private lemma tree_ollivier_ricci_aux {d : ℕ} (hd : 2 ≤ d) :
       by_cases h : a = b
       · subst h; rfl
       · by_cases ha : a.val < d <;> by_cases hb : b.val < d
-        · simp only [if_neg h, if_neg (Ne.symm h), ha, hb, and_self, if_true]; rw [or_comm]
+        · simp only [if_neg h, if_neg (Ne.symm h), ha, hb, and_self, if_true]
+          by_cases ha0 : a.val = 0 <;> by_cases hb0 : b.val = 0 <;>
+            simp only [ha0, hb0, or_true, true_or, or_self, if_true, if_false]
         · have hna : ¬(d ≤ a.val) := by omega
           simp only [if_neg h, if_neg (Ne.symm h), ha, hb, hna, and_false, false_and, if_false]; ring
         · have hnb : ¬(d ≤ b.val) := by omega
@@ -1132,7 +1134,8 @@ private lemma tree_ollivier_ricci_aux {d : ℕ} (hd : 2 ≤ d) :
           have hdb : d ≤ b.val := by omega
           simp only [if_neg h, if_neg (Ne.symm h), ha, hb, hda, hdb, and_false, false_and, and_self,
             if_false, if_true]
-          rw [or_comm]
+          by_cases had : a.val = d <;> by_cases hbd : b.val = d <;>
+            simp only [had, hbd, or_true, true_or, or_self, if_true, if_false]
     rw [hsym]
   have hcntv : (Finset.univ.filter (fun x : Fin (2 * d) => d < x.val ∧ x.val < 2 * d)).card = d - 1 := by
     have hbij : Finset.univ.filter (fun x : Fin (2 * d) => d < x.val ∧ x.val < 2 * d) =
@@ -1153,7 +1156,7 @@ private lemma tree_ollivier_ricci_aux {d : ℕ} (hd : 2 ≤ d) :
         · simp [h0, show 0 < d by omega, show ¬(d < 0) by omega]
         · by_cases hr : d < x.val ∧ x.val < 2 * d
           · simp [h0, hr, show ¬(x.val < d) by omega, show ¬(x.val = d) by omega]; ring
-          · rw [if_neg (by tauto), if_neg h0, if_neg hr, zero_mul, add_zero]
+          · rw [if_neg (by tauto), zero_mul, if_neg h0, if_neg hr, add_zero]
     rw [h1', Finset.sum_add_distrib]
     have ha : ∑ x : Fin (2 * d), (if x.val = 0 then 1 / (d : ℝ) else 0) = 1 / (d : ℝ) := by
       rw [Finset.sum_eq_single u0]
