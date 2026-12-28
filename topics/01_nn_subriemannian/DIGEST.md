@@ -7545,3 +7545,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 **`2368`** 条声明（`70193` 常量），`D55` 新增 **`5/5`**（`2363 + 5 = 2368`），逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 245 个 Lean 文件，开辟全新 `D-19` 前沿！已队列化 `O55` [`O-19`：Sherman–Morrison–Woodbury 与 BFGS、跨支柱 `O55 × D55` Sinkhorn–Knopp 存在性与 `κ²` 收敛（关闭 `M42` 缺口！）、Nesterov–Polyak 三次正则牛顿法、与 Khachiyan 椭球法] 冲击集齐 Tier-19 四件套！**）。
 ---
+
+## 2026-12-28 · O55 验真卡片：【开辟全新 Level-2 前沿 `O-19` · 集齐 Tier-19 四件套！**第 246 个 Lean 文件！**】Sherman–Morrison–Woodbury 与 BFGS、跨支柱 `O55 × D55` Sinkhorn–Knopp 存在性与收敛（关闭 `M42` 缺口！）、Nesterov–Polyak 三次正则牛顿法与 Khachiyan 椭球法
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5/5 公开主定理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**，仅无害 `unusedSimpArgs` 提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52396493184` / `job 162073883581` / `commit 20c3833`，`7991/7991` jobs，`O55` **`34s`**，`TheoryLab` **`4.3s`**，`check_integrity.py` **246** 文件通过，`Checked 2373 declarations (visited 70234 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **5/5 逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O55SMWBFGSSinkhornCubicEllipsoid.lean`
+
+### 一句话白话
+**开辟全新 `O-19` 拟牛顿–最优传输–三次正则–椭球前沿并正式集齐 Tier-19 四件套 `{M-19, A-19, D-19, O-19}`！一次性锁死四大优化与数值线性代数支柱：① 任意域 `K` 上的通用 Woodbury 恒等式、秩-1 Sherman–Morrison 与矩阵行列式引理，BFGS 正逆双更新（割线方程、对称性、严格 SPD 保正与曲率条件 `yᵀ s > 0` 必要性、`B⁺ H⁺ = 1`、行列式公式）及 Byrd–Nocedal 势函数 `tr(B) - log det(B) ≥ n`（取等 `↔ B = 1`）；② 跨支柱 `O55 × D55` 彻底关闭 `M42` 遗留的 Sinkhorn 不动点存在性缺口（矩形 Birkhoff 压缩、倒数 `x ↦ a/x` 的 `d_H` 等距、纯自证 Cauchy 存在唯一性至 `(c u, c⁻¹ v)` 及几何 `ρ^t` 收敛）；③ 任意实内积空间 `E` 上的 Nesterov–Polyak (2006) 三次正则牛顿法（全局精确子问题最优、`-(M/12)‖s‖³` 充分下降、二阶驻点 `‖g_{k+1}‖ ≤ M‖s‖²` 与 `H_{k+1} ⪰ -(3M/2)‖s‖ I`、及 `O(T^{-1/3})` 复杂度）；④ Khachiyan (1979) 椭球法（半椭球包含、精确行列式比值、所有 `n ≥ 2` 通用体积收缩 `√ratio ≤ exp(-1/(2n))` 及 `T > 2 n² log(R/r)` 终止界）！**
+
+### 成立前提（与诚实审阅注记）
+- **定理 1、2、4 全部 `MATCHES`（零隐藏假设、零缩水）**；整体评定 **`MINOR_DIFF`** 含 3 条透明注记：
+  - ① **定理 3（三次牛顿）**：文件注释行 1062 误笔 `-M ‖s‖`，实际编译定理（行 1085）锁死的是与队列完全一致的正确界 `-(3M/2)‖s‖`；多步定理直接以 Hessian-Lipschitz 泰勒余项不等式为输入，未从 `ContDiff ℝ 2` 积分推导；
+  - ② **Witness (1)**：验证了 `B⁺ s = y`、`det(B⁺) = 2`、`trace(B⁺) = 7/2`（未单列 `7/2 - log 2 ≥ 2` 合取项，可由定理 1(5) 直接推出）；
+  - ③ **Witness (3)**：以数值形式验证 `(-1/2)·1 + (1/6)·1³ = -1/3 ≤ -1/12`，未另列 `g + (M/2)‖s‖ s = 0` 合取项。
+- **排错亮点**：定位到 `hBp_V` 最后 1 行报错的根源是 `field_simp` 对 `let`-绑定变量 `Bs := B.mulVec s` 与 `hsBs` 类型发生语法失配，改用显式 `inv_mul_cancel₀` + `linear_combination` 一次编译全绿！
+
+### 极简具体例子（`smw_bfgs_sinkhorn_cubic_khachiyan_o55_witness`）
+- **`2×2` BFGS**：`B = H = I₂, s = (1, 0), y = (2, 1)`，一步更新精确满足 `B⁺ s = (2, 1)`、`det(B⁺) = 2`、`trace(B⁺) = 7/2`！
+- **`2×2` Sinkhorn 缩放**：对 `K = [[2, 1], [1, 2]]` 与均匀边缘 `(1/2, 1/2)`，缩放因子 `u = (1/3, 1/3), v = (1/2, 1/2)` 将矩阵化为双随机边缘 `[[1/3, 1/6], [1/6, 1/3]]`（行列和精确 `= 1/2`）！
+- **1D 三次牛顿**：`g = -1/2, H = 0, M = 1`，精确步长 `s = 1` 使 `m(1) = -1/3 ≤ -1/12`！
+- **Khachiyan `n = 2` 收缩**：体积平方比精确 `16/27 ≤ exp(-1/2)`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O55SMWBFGSSinkhornCubicEllipsoid.lean` **5/5 公开定理**，0 `sorry`、0 错误、0 自定义公理）：`sherman_morrison_woodbury_and_bfgs`、`sinkhorn_knopp_hilbert_convergence`、`nesterov_polyak_cubic_newton`、`khachiyan_ellipsoid_method`、`smw_bfgs_sinkhorn_cubic_khachiyan_o55_witness`。
+- **Kernel 公理核查**：CI 全库 **`2373`** 条声明（`70234` 常量），`O55` 新增 **`5/5`**（`2368 + 5 = 2373`），逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 246 个 Lean 文件，开辟全新 `O-19` 前沿并集齐 Tier-19 四件套！已队列化 `M55` [`M-20`：Shearer–Han / Loomis–Whitney 熵与投影界、完整 Rényi 散度理论与 DPI（关闭 `M45` 缺口！）、跨支柱 `M55 × O55` Kiefer–Wolfowitz D/G-最优等价定理、以及 Kirchhoff 矩阵树定理与 Cayley `n^{n-2}` 公式] 开启 Tier-20！**）。
+---

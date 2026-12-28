@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `bfd8c4f`, committed `2026-12-28 21:32:23 +0000`)
-- **Generated**: `2026-12-28 21:36 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 245 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `245` Lean files (`203,351` lines), **`1528`** public `theorem` declarations, **`836`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=53 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `20c3833`, committed `2026-12-28 22:11:42 +0000`)
+- **Generated**: `2026-12-28 22:18 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 246 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `246` Lean files (`204,763` lines), **`1533`** public `theorem` declarations, **`836`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=54 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=2
 
 ---
-## All 53 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 54 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -5071,5 +5071,120 @@ theorem kaczmarz_cg_huber_blackwell_o54_witness :
          (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1 / 2, Real.sqrt 3 / 2]
        let PM : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2) :=
          { toFun
+
+```
+
+### `O55` — O55 (`O-19` | NEW Level-2 Frontier: Sherman–Morrison–Woodbury & BFGS Quasi-Newton, Sinkhorn–Knopp Hilbert Contraction & Existence [Closing `M42` Gap!], Nesterov–Polyak (2006) Cubic
+*File*: `TheoryLab/NNSubRiemannian/O55SMWBFGSSinkhornCubicEllipsoid.lean` (1412 lines | 5 theorems, 0 lemmas, 3 defs)
+
+```lean
+theorem sherman_morrison_woodbury_and_bfgs :
+    (∀ {K : Type*} [Field K] {n k : ℕ} (A : Matrix (Fin n) (Fin n) K)
+       (U : Matrix (Fin n) (Fin k) K) (C : Matrix (Fin k) (Fin k) K)
+       (V : Matrix (Fin k) (Fin n) K),
+      IsUnit A → IsUnit C → IsUnit (C⁻¹ + V * A⁻¹ * U) →
+      let W := A⁻¹ - A⁻¹ * U * (C⁻¹ + V * A⁻¹ * U)⁻¹ * V * A⁻¹
+      (A + U * C * V) * W = 1 ∧ W * (A + U * C * V) = 1 ∧ (A + U * C * V)⁻¹ = W) ∧
+    (∀ {K : Type*} [Field K] {n : ℕ} (A : Matrix (Fin n) (Fin n) K) (u v : Fin n → K),
+      IsUnit A → 1 + v ⬝ᵥ A⁻¹.mulVec u ≠ 0 →
+      let S := A⁻¹ - (1 + v ⬝ᵥ A⁻¹.mulVec u)⁻¹ • Matrix.vecMulVec (A⁻¹.mulVec u) (A⁻¹ᵀ.mulVec v)
+      (A + Matrix.vecMulVec u v) * S = 1 ∧ (A + Matrix.vecMulVec u v)⁻¹ = S ∧
+      (A + Matrix.vecMulVec u v).det = A.det * (1 + v ⬝ᵥ A⁻¹.mulVec u)) ∧
+    (∀ {n : ℕ} (B H : Matrix (Fin n) (Fin n) ℝ) (s y : Fin n → ℝ),
+      B.IsSymm → H.IsSymm → B * H = 1 →
+      (∀ x : Fin n → ℝ, x ≠ 0 → 0 < x ⬝ᵥ B.mulVec x) →
+      (∀ x : Fin n → ℝ, x ≠ 0 → 0 < x ⬝ᵥ H.mulVec x) →
+      0 < y ⬝ᵥ s → s ≠ 0 →
+      let Bp := bfgsDirectUpdate B s y
+      let Hp := bfgsInvUpdate H s y
+      Bp.IsSymm ∧ Hp.IsSymm ∧
+      Bp.mulVec s = y ∧ Hp.mulVec y = s ∧
+      Bp * Hp = 1 ∧ Hp * Bp = 1 ∧
+      (∀ x : Fin n → ℝ, x ≠ 0 → 0 < x ⬝ᵥ Hp.mulVec x) ∧
+      (∀ x : Fin n → ℝ, x ≠ 0 → 0 < x ⬝ᵥ Bp.mulVec x) ∧
+      Bp.det = B.det * (y ⬝ᵥ s) / (s ⬝ᵥ B.mulVec s)) ∧
+    (∀ {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) (s y : Fin n → ℝ),
+      (∀ x : Fin n → ℝ, x ≠ 0 → 0 < x ⬝ᵥ B.mulVec x) → B.mulVec s = y → s ≠ 0 → 0 < y ⬝ᵥ s) ∧
+    (∀ {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) (hB : B.IsHermitian),
+      (∀ i : Fin n, 0 < hB.eigenvalues i) →
+      (n : ℝ) ≤ B.trace - Real.log B.det ∧ (B.trace - Real.log B.det = (n : ℝ) ↔ B = 1))
+
+theorem sinkhorn_knopp_hilbert_convergence {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (K : Matrix (Fin m) (Fin n) ℝ) (a : Fin m → ℝ) (b : Fin n → ℝ)
+    (hK : ∀ i j, 0 < K i j) (ha : ∀ i, 0 < a i) (hb : ∀ j, 0 < b j)
+    (hsa : ∑ i, a i = 1) (hsb : ∑ j, b j = 1) :
+    let S : (Fin n → ℝ) → (Fin n → ℝ) :=
+      fun v j => b j / (Kᵀ.mulVec (fun i => a i / K.mulVec v i) j)
+    ∃ ρ : ℝ, 0 ≤ ρ ∧ ρ < 1 ∧
+      (∀ v w : Fin n → ℝ, (∀ j, 0 < v j) → (∀ j, 0 < w j) →
+        TheoryLab.NNSubRiemannian.D55.hilbertDist hn (S v) (S w) ≤
+          ρ * TheoryLab.NNSubRiemannian.D55.hilbertDist hn v w) ∧
+      ∃ (u : Fin m → ℝ) (v : Fin n → ℝ),
+        (∀ i, 0 < u i) ∧ (∀ j, 0 < v j) ∧ ∑ j, v j = 1 ∧
+        (∀ i, ∑ j, u i * K i j * v j = a i) ∧
+        (∀ j, ∑ i, u i * K i j * v j = b j) ∧
+        (∀ (u' : Fin m → ℝ) (v' : Fin n → ℝ), (∀ i, 0 < u' i) → (∀ j, 0 < v' j) →
+          (∀ i, ∑ j, u' i * K i j * v' j = a i) → (∀ j, ∑ i, u' i * K i j * v' j = b j) →
+          ∃ c : ℝ, 0 < c ∧ u' = c • u ∧ v' = c⁻¹ • v) ∧
+        (∀ (v0 : Fin n → ℝ), (∀ j, 0 < v0 j) → ∀ t : ℕ,
+          TheoryLab.NNSubRiemannian.D55.hilbertDist hn (S^[t] v0) v ≤
+            ρ ^ t * TheoryLab.NNSubRiemannian.D55.hilbertDist hn v0 v)
+
+theorem nesterov_polyak_cubic_newton {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
+    (∀ (g s : E) (H : E →ₗ[ℝ] E) (M : ℝ),
+      0 < M →
+      (∀ u v : E, inner ℝ u (H v) = inner ℝ (H u) v) →
+      g + H s + (M / 2 * ‖s‖) • s = 0 →
+      (∀ d : E, 0 ≤ inner ℝ d (H d) + (M / 2 * ‖s‖) * ‖d‖ ^ 2) →
+      let m := fun h : E => inner ℝ g h + (1 / 2 : ℝ) * inner ℝ h (H h) + (M / 6) * ‖h‖ ^ 3
+      (∀ h : E, m s ≤ m h) ∧ m s ≤ -(M / 12) * ‖s‖ ^ 3) ∧
+    (∀ (f : E → ℝ) (x : ℕ → E) (g : ℕ → E) (H : ℕ → (E →ₗ[ℝ] E)) (M fStar : ℝ) (T : ℕ),
+      0 < M → 1 ≤ T → (∀ k, fStar ≤ f (x k)) →
+      (∀ k, ∀ u v : E, inner ℝ u (H k v) = inner ℝ (H k u) v) →
+      (∀ k, let s := x (k + 1) - x k
+        g k + H k s + (M / 2 * ‖s‖) • s = 0 ∧
+        (∀ d : E, 0 ≤ inner ℝ d (H k d) + (M / 2 * ‖s‖) * ‖d‖ ^ 2) ∧
+        f (x (k + 1)) ≤ f (x k) + inner ℝ (g k) s + (1 / 2 : ℝ) * inner ℝ s (H k s) + (M / 6) * ‖s‖ ^ 3 ∧
+        ‖g (k + 1) - (g k + H k s)‖ ≤ (M / 2) * ‖s‖ ^ 2 ∧
+        (∀ d : E, inner ℝ d (H k d) - inner ℝ d (H (k + 1) d) ≤ M * ‖s‖ * ‖d‖ ^ 2)) →
+      (∀ k, f (x (k + 1)) ≤ f (x k) - (M / 12) * ‖x (k + 1) - x k‖ ^ 3) ∧
+      (∀ k, ‖g (k + 1)‖ ≤ M * ‖x (k + 1) - x k‖ ^ 2 ∧
+        ∀ d : E, -(3 * M / 2) * ‖x (k + 1) - x k‖ * ‖d‖ ^ 2 ≤ inner ℝ d (H (k + 1) d)) ∧
+      ∃ k ∈ Finset.range T,
+        ‖x (k + 1) - x k‖ ^ 3 ≤ 12 * (f (x 0) - fStar) / (M * (T : ℝ)))
+
+theorem khachiyan_ellipsoid_method :
+    (∀ (n : ℕ) (hn : 2 ≤ n) (y : Fin n → ℝ),
+      let e0 : Fin n := ⟨0, by omega⟩
+      (∑ i : Fin n, y i ^ 2) ≤ 1 → y e0 ≤ 0 →
+      ((n + 1 : ℝ) / n) ^ 2 * (y e0 + 1 / (n + 1 : ℝ)) ^ 2 +
+        ((n ^ 2 - 1 : ℝ) / n ^ 2) * ∑ i ∈ Finset.univ.erase e0, y i ^ 2 ≤ 1) ∧
+    (∀ (n : ℕ), 2 ≤ n →
+      let ratio := (n ^ 2 / ((n : ℝ) ^ 2 - 1)) ^ n * (((n : ℝ) - 1) / (n + 1))
+      0 < ratio ∧
+      ratio ≤ Real.exp (-1 / (n : ℝ)) ∧
+      Real.sqrt ratio ≤ Real.exp (-1 / (2 * (n : ℝ)))) ∧
+    (∀ (n T : ℕ) (R r : ℝ), 2 ≤ n → 0 < r → r < R →
+      2 * (n : ℝ) ^ 2 * Real.log (R / r) < (T : ℝ) →
+      R ^ n * Real.exp (-(T : ℝ) / (2 * (n : ℝ))) < r ^ n) ∧
+    (∀ (n : ℕ) (hn : 2 ≤ n),
+      let e0 : Fin n → ℝ := Pi.single ⟨0, by omega⟩ 1
+      let A' : Matrix (Fin n) (Fin n) ℝ :=
+        ((n : ℝ) ^ 2 / ((n : ℝ) ^ 2 - 1)) • (1 - (2 / ((n : ℝ) + 1)) • Matrix.vecMulVec e0 e0)
+      A'.det = (n ^ 2 / ((n : ℝ) ^ 2 - 1)) ^ n * (((n : ℝ) - 1) / (n + 1)))
+
+theorem smw_bfgs_sinkhorn_cubic_khachiyan_o55_witness :
+    (let B : Matrix (Fin 2) (Fin 2) ℝ := 1
+     let s : Fin 2 → ℝ := ![1, 0]
+     let y : Fin 2 → ℝ := ![2, 1]
+     (bfgsDirectUpdate B s y).mulVec s = y ∧
+     (bfgsDirectUpdate B s y).det = 2 ∧
+     (bfgsDirectUpdate B s y).trace = 7 / 2) ∧
+    (let K : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 2]]
+     (∀ i : Fin 2, ∑ j : Fin 2, (1 / 3 : ℝ) * K i j * (1 / 2 : ℝ) = 1 / 2) ∧
+     (∀ j : Fin 2, ∑ i : Fin 2, (1 / 3 : ℝ) * K i j * (1 / 2 : ℝ) = 1 / 2)) ∧
+    ((-1 / 2 : ℝ) * 1 + (1 / 6 : ℝ) * 1 ^ 3 = -1 / 3 ∧ (-1 / 3 : ℝ) ≤ -1 / 12) ∧
+    (((2 ^ 2 / ((2 : ℝ) ^ 2 - 1)) ^ 2 * (((2 : ℝ) - 1) / (2 + 1)) : ℝ) = 16 / 27 ∧
+      (16 / 27 : ℝ) ≤ Real.exp (-1 / 2))
 
 ```
