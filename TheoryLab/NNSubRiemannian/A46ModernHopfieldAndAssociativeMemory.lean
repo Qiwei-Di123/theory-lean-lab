@@ -1238,8 +1238,8 @@ theorem classical_hopfield_lyapunov_and_spurious_states {n : ℕ}
           let b' : Fin n → Bool := fun i => decide (s' i = 1)
           have hb'_eq : toVec b' = s' := by
             funext i; rcases hs'_bin i with h | h
-          · simp [toVec, b', signBool, h]
-          · simp [toVec, b', signBool, h]; norm_num
+            · simp [toVec, b', signBool, h]
+            · simp [toVec, b', signBool, h]; norm_num
           have hsub : (Finset.univ.filter fun b : Fin n → Bool =>
               classicalHopfieldEnergy W (toVec b) < classicalHopfieldEnergy W s') ⊂
               (Finset.univ.filter fun b : Fin n → Bool =>
