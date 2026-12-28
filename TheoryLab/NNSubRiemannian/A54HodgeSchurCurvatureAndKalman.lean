@@ -1121,20 +1121,18 @@ private lemma tree_ollivier_ricci_aux {d : ℕ} (hd : 2 ≤ d) :
     have hsym : dT b a = dT a b := by
       dsimp only [dT]
       by_cases h : a = b
-      · subst h; rw [if_pos rfl, if_pos rfl]
-      · rw [if_neg (Ne.symm h), if_neg h]
-        by_cases ha : a.val < d <;> by_cases hb : b.val < d
-        · rw [if_pos ⟨hb, ha⟩, if_pos ⟨ha, hb⟩, or_comm]
+      · subst h; rfl
+      · by_cases ha : a.val < d <;> by_cases hb : b.val < d
+        · simp only [if_neg h, if_neg (Ne.symm h), ha, hb, and_self, if_true]; rw [or_comm]
         · have hna : ¬(d ≤ a.val) := by omega
-          rw [if_neg (fun hc => hb hc.1), if_neg (fun hc => hna hc.2),
-            if_neg (fun hc => hb hc.2), if_neg (fun hc => hna hc.1)]; ring
+          simp only [if_neg h, if_neg (Ne.symm h), ha, hb, hna, and_false, false_and, if_false]; ring
         · have hnb : ¬(d ≤ b.val) := by omega
-          rw [if_neg (fun hc => ha hc.2), if_neg (fun hc => hnb hc.1),
-            if_neg (fun hc => ha hc.1), if_neg (fun hc => hnb hc.2)]; ring
+          simp only [if_neg h, if_neg (Ne.symm h), ha, hb, hnb, and_false, false_and, if_false]; ring
         · have hda : d ≤ a.val := by omega
           have hdb : d ≤ b.val := by omega
-          rw [if_neg (fun hc => ha hc.2), if_pos ⟨hdb, hda⟩,
-            if_neg (fun hc => ha hc.1), if_pos ⟨hda, hdb⟩, or_comm]
+          simp only [if_neg h, if_neg (Ne.symm h), ha, hb, hda, hdb, and_false, false_and, and_self,
+            if_false, if_true]
+          rw [or_comm]
     rw [hsym]
   have hcntv : (Finset.univ.filter (fun x : Fin (2 * d) => d < x.val ∧ x.val < 2 * d)).card = d - 1 := by
     have hbij : Finset.univ.filter (fun x : Fin (2 * d) => d < x.val ∧ x.val < 2 * d) =
@@ -1155,9 +1153,7 @@ private lemma tree_ollivier_ricci_aux {d : ℕ} (hd : 2 ≤ d) :
         · simp [h0, show 0 < d by omega, show ¬(d < 0) by omega]
         · by_cases hr : d < x.val ∧ x.val < 2 * d
           · simp [h0, hr, show ¬(x.val < d) by omega, show ¬(x.val = d) by omega]; ring
-          · by_cases hxd : x.val = d
-            · simp [h0, hxd, show ¬(d < d) by omega]
-            · simp [h0, hr, hxd]
+          · rw [if_neg (by tauto), if_neg h0, if_neg hr, zero_mul, add_zero]
     rw [h1', Finset.sum_add_distrib]
     have ha : ∑ x : Fin (2 * d), (if x.val = 0 then 1 / (d : ℝ) else 0) = 1 / (d : ℝ) := by
       rw [Finset.sum_eq_single u0]
