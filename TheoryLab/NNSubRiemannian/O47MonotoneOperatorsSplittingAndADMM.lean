@@ -144,6 +144,7 @@ private lemma convex_finset_avg {E : Type*} [AddCommGroup E] [Module ℝ E]
           have hc : (k : ℝ) * t * (k : ℝ)⁻¹ = t := by field_simp [hk_pos.ne']
           rw [hc]
         rw [hstep1, Finset.sum_range_succ, mul_add]
+        simp only [t]
       linarith [mul_le_mul_of_nonneg_left hih h1mt_nn]
 
 /-! ### 1. Firm Non-Expansiveness, Resolvents & Minty–Moreau Duality -/
@@ -363,7 +364,9 @@ theorem firm_nonexpansive_and_minty_moreau :
         rw [this, inner_neg_left]
       have hconv_t := hconv p y t ht0.le ht1
       have hmin_t := hmin yt
-      have hkey : t * δ ≤ (t ^ 2 / 2) * ‖y - p‖ ^ 2 := by dsimp only [δ]; linarith
+      rw [hnorm_yt, hneg] at hmin_t
+      have hkey : t * δ ≤ (t ^ 2 / 2) * ‖y - p‖ ^ 2 := by
+        dsimp only [δ, yt] at hmin_t ⊢; linarith
       have hstep : δ ≤ (t / 2) * ‖y - p‖ ^ 2 :=
         le_of_mul_le_mul_left (by linarith : t * δ ≤ t * ((t / 2) * ‖y - p‖ ^ 2)) ht0
       have hlt : (t / 2) * ‖y - p‖ ^ 2 < t * C := by
@@ -388,7 +391,7 @@ theorem firm_nonexpansive_and_minty_moreau :
         linarith
       intro h
       have hh := hfy (p z) h
-      rw [inner_sub_right] at hh
+      rw [inner_sub_right]
       linarith
     have hpstar1 : IsScaledResolvent 1 (IsSubgrad fstar) pstar := by
       intro z; simp only [inv_one, one_smul]; exact hpstar z
@@ -594,7 +597,7 @@ theorem krasnoselskii_mann_and_douglas_rachford :
       | zero => simp
       | succ n ih =>
         rw [Function.iterate_succ_apply', ih, pow_succ]
-        simp [mul_smul]
+        simp
     rw [hiter (t + 1), hiter t]
     have hdiff : (-1 : ℝ) ^ (t + 1) • x0 - (-1 : ℝ) ^ t • x0 =
         ((-1 : ℝ) ^ t * (-2)) • x0 := by rw [pow_succ]; module
@@ -709,16 +712,20 @@ theorem krasnoselskii_mann_and_douglas_rachford :
           _ = (1 + γ * L) * ‖a - b‖ := by ring
       have hbound_sq : ‖x - y‖ ^ 2 ≤ (1 + γ * L) ^ 2 * ‖a - b‖ ^ 2 := by
         have h1gL : 0 ≤ 1 + γ * L := by positivity
-        nlinarith [norm_nonneg (x - y), norm_nonneg (a - b),
-          mul_nonneg h1gL (norm_nonneg (a - b))]
+        calc ‖x - y‖ ^ 2 ≤ ((1 + γ * L) * ‖a - b‖) ^ 2 :=
+              pow_le_pow_left₀ (norm_nonneg _) hbound_xy 2
+          _ = (1 + γ * L) ^ 2 * ‖a - b‖ ^ 2 := by ring
       have hR_sq : ‖reflOp JA x - reflOp JA y‖ ^ 2 ≤
           (1 - 4 * γ * μ / (1 + γ * L) ^ 2) * ‖x - y‖ ^ 2 := by
         have hstep1 : ‖reflOp JA x - reflOp JA y‖ ^ 2 ≤ ‖x - y‖ ^ 2 - 4 * γ * μ * ‖a - b‖ ^ 2 := by
           nlinarith [hγ, hsm]
         have hstep2 : ‖x - y‖ ^ 2 / (1 + γ * L) ^ 2 ≤ ‖a - b‖ ^ 2 := by
           rw [div_le_iff₀ hdenom]; linarith
-        nlinarith [show 4 * γ * μ / (1 + γ * L) ^ 2 * ‖x - y‖ ^ 2 =
-            4 * γ * μ * (‖x - y‖ ^ 2 / (1 + γ * L) ^ 2) by ring]
+        have hmul : 4 * γ * μ * (‖x - y‖ ^ 2 / (1 + γ * L) ^ 2) ≤ 4 * γ * μ * ‖a - b‖ ^ 2 :=
+          mul_le_mul_of_nonneg_left hstep2 (by positivity)
+        have hrew : 4 * γ * μ / (1 + γ * L) ^ 2 * ‖x - y‖ ^ 2 =
+            4 * γ * μ * (‖x - y‖ ^ 2 / (1 + γ * L) ^ 2) := by ring
+        linarith
       have hnn : 0 ≤ 1 - 4 * γ * μ / (1 + γ * L) ^ 2 := sub_nonneg.mpr hratio_le_one
       have hs := Real.sqrt_le_sqrt hR_sq
       rwa [Real.sqrt_sq (norm_nonneg _), Real.sqrt_mul hnn, Real.sqrt_sq (norm_nonneg _)] at hs
@@ -824,8 +831,9 @@ theorem admm_optimality_of_argmin {E : Type*} [AddCommGroup E] [Module ℝ E]
     rw [hmw, inner_neg_right, inner_add_left, real_inner_smul_left]
   have hcv := hconv u w t ht0.le ht1
   have hm := hmin wt
+  rw [hMwt_y, hnorm_wt] at hm
   have hkey : t * δ ≤ (t ^ 2 * ρ / 2) * ‖M (w - u)‖ ^ 2 := by
-    dsimp only [δ]; rw [hneg]; linarith
+    dsimp only [δ, wt] at hm ⊢; rw [hneg]; linarith
   have hstep : δ ≤ (t * ρ / 2) * ‖M (w - u)‖ ^ 2 :=
     le_of_mul_le_mul_left (by linarith : t * δ ≤ t * ((t * ρ / 2) * ‖M (w - u)‖ ^ 2)) ht0
   have hlt : (t * ρ / 2) * ‖M (w - u)‖ ^ 2 < t * C := by
@@ -927,7 +935,10 @@ theorem admm_exact_descent_and_ergodic_rate
           inner ℝ (y (k + 2)) (r (k + 2) - B (z (k + 2) - zstar)) +
           inner ℝ (y (k + 2)) (B (z (k + 2) - zstar)) := by
         rw [← inner_add_right]; congr 1; abel
-      linarith [hiy]
+      change f (x (k + 2)) - f xstar ≤ _ at hx
+      change g (z (k + 2)) - g zstar ≤ _ at hz
+      simp only [r, inner_sub_right] at hx hz hiy ⊢
+      linarith
     have hterm1 : -(2 * inner ℝ (y (k + 2) - yref) (r (k + 2))) =
         ρ⁻¹ * ‖y (k + 1) - yref‖ ^ 2 - ρ⁻¹ * ‖y (k + 2) - yref‖ ^ 2 - ρ * ‖r (k + 2)‖ ^ 2 := by
       have hdiff : (y (k + 2) - yref) - (y (k + 1) - yref) = ρ • r (k + 2) := by
@@ -1245,13 +1256,13 @@ theorem monotone_splitting_o47_witness :
       rcases hxu with ⟨hx, rfl⟩ | ⟨hx, rfl⟩ | ⟨rfl, hu⟩ <;>
         rcases hyv with ⟨hy, rfl⟩ | ⟨hy, rfl⟩ | ⟨rfl, hv⟩
       · norm_num
-      · linarith
-      · linarith [hv.2]
-      · linarith
+      · nlinarith
+      · nlinarith [hv.2]
+      · nlinarith
       · norm_num
-      · linarith [hv.1]
-      · linarith [hu.2]
-      · linarith [hu.1]
+      · nlinarith [hv.1]
+      · nlinarith [hu.2]
+      · nlinarith [hu.1]
       · ring_nf; linarith
     have hres_st : IsResolvent absSubgrad softThresh1 := by
       intro x
