@@ -183,8 +183,11 @@ lemma hasDerivAt_cwArtanh {m : ℝ} (hm : m ∈ Set.Ioo (-1 : ℝ) 1) :
   have hnum : HasDerivAt (fun x : ℝ => 1 + x) 1 m := (hasDerivAt_id m).const_add 1
   have hden : HasDerivAt (fun x : ℝ => 1 - x) (-1) m :=
     ((hasDerivAt_id m).const_sub 1).congr_deriv (by ring)
-  have hquot := hnum.div hden (ne_of_gt h2)
-  have hlog := (Real.hasDerivAt_log (ne_of_gt (div_pos h1 h2))).comp m hquot
+  have hquot : HasDerivAt (fun x : ℝ => (1 + x) / (1 - x))
+      ((1 * (1 - m) - (1 + m) * (-1)) / (1 - m) ^ 2) m := hnum.div hden (ne_of_gt h2)
+  have hlog : HasDerivAt (fun x : ℝ => Real.log ((1 + x) / (1 - x)))
+      (((1 + m) / (1 - m))⁻¹ * ((1 * (1 - m) - (1 + m) * (-1)) / (1 - m) ^ 2)) m :=
+    (Real.hasDerivAt_log (ne_of_gt (div_pos h1 h2))).comp m hquot
   refine (hlog.const_mul (1 / 2 : ℝ)).congr_deriv ?_
   have h1ne : 1 + m ≠ 0 := ne_of_gt h1
   have h2ne : 1 - m ≠ 0 := ne_of_gt h2
@@ -199,8 +202,14 @@ lemma hasDerivAt_binaryEntropyTerm {m : ℝ} (hm : m ∈ Set.Ioo (-1 : ℝ) 1) :
     ((hasDerivAt_id m).const_add 1).div_const 2
   have hv : HasDerivAt (fun x : ℝ => (1 - x) / 2) (-(1 / 2)) m :=
     (((hasDerivAt_id m).const_sub 1).div_const 2).congr_deriv (by norm_num)
-  have ht1 := hu.mul ((Real.hasDerivAt_log (ne_of_gt h1)).comp m hu)
-  have ht2 := hv.mul ((Real.hasDerivAt_log (ne_of_gt h2)).comp m hv)
+  have hlu : HasDerivAt (fun x : ℝ => Real.log ((1 + x) / 2)) (((1 + m) / 2)⁻¹ * (1 / 2)) m :=
+    (Real.hasDerivAt_log (ne_of_gt h1)).comp m hu
+  have hlv : HasDerivAt (fun x : ℝ => Real.log ((1 - x) / 2)) (((1 - m) / 2)⁻¹ * (-(1 / 2))) m :=
+    (Real.hasDerivAt_log (ne_of_gt h2)).comp m hv
+  have ht1 : HasDerivAt (fun x : ℝ => ((1 + x) / 2) * Real.log ((1 + x) / 2))
+      ((1 / 2) * Real.log ((1 + m) / 2) + ((1 + m) / 2) * (((1 + m) / 2)⁻¹ * (1 / 2))) m := hu.mul hlu
+  have ht2 : HasDerivAt (fun x : ℝ => ((1 - x) / 2) * Real.log ((1 - x) / 2))
+      ((-(1 / 2)) * Real.log ((1 - m) / 2) + ((1 - m) / 2) * (((1 - m) / 2)⁻¹ * (-(1 / 2)))) m := hv.mul hlv
   refine (ht1.add ht2).congr_deriv ?_
   unfold cwArtanh
   have h2ne : 1 - m ≠ 0 := ne_of_gt (by linarith [hm.2])
@@ -257,8 +266,10 @@ lemma cwTanh_le_self_sub_cube_div_seven {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 
         rw [(hd s).deriv]
         have hs0 : 0 ≤ s := (interior_subset hs).1
         have hs1 : s ≤ 1 := (interior_subset hs).2
+        have hs3 : s ^ 3 ≤ s := by nlinarith [sq_nonneg s]
         have hlo : (2 / 3 : ℝ) * s ≤ cwTanh s := by
-          nlinarith [self_sub_cube_div_three_le_cwTanh hs0]
+          linarith [self_sub_cube_div_three_le_cwTanh hs0]
+        have hsq_lo : ((2 / 3 : ℝ) * s) ^ 2 ≤ cwTanh s ^ 2 := by nlinarith
         nlinarith
   have := hmono ⟨le_rfl, zero_le_one⟩ hx hx.1
   simp only [cwTanh_zero] at this
@@ -277,7 +288,7 @@ lemma cwArtanh_bounds {m : ℝ} (hm : m ∈ Set.Ico (0 : ℝ) 1) :
     have hmono : MonotoneOn (fun y => cwArtanh y - (y + y ^ 3 / 3)) (Set.Icc 0 m) :=
       monotoneOn_of_deriv_nonneg (convex_Icc 0 m)
         (fun s hs => (hd s ⟨hs.1, lt_of_le_of_lt hs.2 hm.2⟩).continuousAt.continuousWithinAt)
-        (fun s hs => (hd s ⟨hs.1, lt_of_le_of_lt hs.2 hm.2⟩).differentiableAt.differentiableWithinAt)
+        (fun s hs => (hd s ⟨(interior_subset hs).1, lt_of_le_of_lt (interior_subset hs).2 hm.2⟩).differentiableAt.differentiableWithinAt)
         fun s hs => by
           have hs_mem := interior_subset hs
           rw [(hd s ⟨hs_mem.1, lt_of_le_of_lt hs_mem.2 hm.2⟩).deriv]
@@ -301,7 +312,7 @@ lemma cwArtanh_bounds {m : ℝ} (hm : m ∈ Set.Ico (0 : ℝ) 1) :
         (Set.Icc 0 m) :=
       monotoneOn_of_deriv_nonneg (convex_Icc 0 m)
         (fun s hs => (hd s ⟨hs.1, lt_of_le_of_lt hs.2 hm.2⟩).continuousAt.continuousWithinAt)
-        (fun s hs => (hd s ⟨hs.1, lt_of_le_of_lt hs.2 hm.2⟩).differentiableAt.differentiableWithinAt)
+        (fun s hs => (hd s ⟨(interior_subset hs).1, lt_of_le_of_lt (interior_subset hs).2 hm.2⟩).differentiableAt.differentiableWithinAt)
         fun s hs => by
           have hs_mem := interior_subset hs
           rw [(hd s ⟨hs_mem.1, lt_of_le_of_lt hs_mem.2 hm.2⟩).deriv]
@@ -375,10 +386,15 @@ theorem curie_weiss_free_energy_and_self_consistency {β J h : ℝ} (hβ : 0 < �
         have hbinom : ((Nat.choose N k : ℕ) : ℝ) * p ^ k * (1 - p) ^ (N - k) ≤ 1 := by
           have hsum := add_pow p (1 - p) N
           rw [add_sub_cancel, one_pow] at hsum
+          have hp0 : 0 ≤ p := by positivity
+          have hp1 : 0 ≤ 1 - p := by
+            have : (k : ℝ) ≤ (N : ℝ) := Nat.cast_le.mpr hk_le
+            dsimp only [p]; rw [sub_nonneg, div_le_one hNpos]; exact this
           have hsingle := Finset.single_le_sum
             (f := fun j => p ^ j * (1 - p) ^ (N - j) * ((Nat.choose N j : ℕ) : ℝ))
             (fun j _ => by positivity) hk
-          nlinarith
+          linarith [show ((Nat.choose N k : ℕ) : ℝ) * p ^ k * (1 - p) ^ (N - k) =
+            p ^ k * (1 - p) ^ (N - k) * ((Nat.choose N k : ℕ) : ℝ) by ring]
         unfold binaryEntropyTerm
         rw [hm_p, hm_q]
         by_cases hk0 : k = 0
@@ -440,7 +456,7 @@ theorem curie_weiss_free_energy_and_self_consistency {β J h : ℝ} (hβ : 0 < �
         · subst hkN
           have hm1 : mk = 1 := by dsimp only [mk]; field_simp [hNne]; ring
           rw [hm1]; unfold binaryEntropyTerm; norm_num
-          exact inv_le_one_of_one_le₀ (by exact_mod_cast Nat.succ_pos N)
+          exact inv_le_one_of_one_le₀ (by exact_mod_cast Nat.succ_pos k)
         · set p : ℝ := (k : ℝ) / (N : ℝ)
           have hp_pos : 0 < p := div_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hk0)) hNpos
           have hq_pos : 0 < 1 - p := by
@@ -465,11 +481,12 @@ theorem curie_weiss_free_energy_and_self_consistency {β J h : ℝ} (hβ : 0 < �
                     (p ^ j * (1 - p) ^ (N - (j + 1)) * p) -
                   ((Nat.choose N j : ℕ) : ℝ) * p ^ j * (1 - p) ^ (N - (j + 1)) *
                     (((j + 1 : ℕ) : ℝ) * (1 - p)) := by ring
-              _ = _ := by rw [hch]; ring
+              _ = ((Nat.choose N j : ℕ) : ℝ) * p ^ j * (1 - p) ^ (N - (j + 1)) *
+                    (((N - j : ℕ) : ℝ) * p - ((j + 1 : ℕ) : ℝ) * (1 - p)) := by rw [hch]; ring
           have hlin_sign : ∀ j : ℕ, j < N →
               ((N - j : ℕ) : ℝ) * p - ((j + 1 : ℕ) : ℝ) * (1 - p) =
                 ((N + 1 : ℕ) : ℝ) * p - ((j + 1 : ℕ) : ℝ) := fun j hj => by
-            rw [Nat.cast_sub hj.le, Nat.cast_add, Nat.cast_one]; ring
+            rw [Nat.cast_sub hj.le]; push_cast; ring
           have hup : ∀ j : ℕ, j < k → term j ≤ term (j + 1) := fun j hj => by
             have hjN : j < N := lt_of_lt_of_le hj hk_le
             have hstep_pos : 0 ≤ ((N - j : ℕ) : ℝ) * p - ((j + 1 : ℕ) : ℝ) * (1 - p) := by
@@ -527,7 +544,7 @@ theorem curie_weiss_free_energy_and_self_consistency {β J h : ℝ} (hβ : 0 < �
                     Finset.sum_le_sum fun j hj => hmode_le j (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))
                 _ = ((N + 1 : ℕ) : ℝ) * term k := by simp [Finset.sum_const, nsmul_eq_mul]
             have hpos : (0 : ℝ) < ((N + 1 : ℕ) : ℝ) := by positivity
-            exact (inv_le_iff_one_le_mul₀ hpos).mpr hle_sum
+            exact (inv_le_iff_one_le_mul₀ hpos).mpr (by linarith)
           have hm_p : (1 + mk) / 2 = p := by dsimp only [p, mk]; field_simp [hNne]; ring
           have hm_q : (1 - mk) / 2 = 1 - p := by dsimp only [p, mk]; field_simp [hNne]; ring
           have hexp_eq : Real.exp ((N : ℝ) * binaryEntropyTerm mk) = p ^ k * (1 - p) ^ (N - k) := by
@@ -546,8 +563,12 @@ theorem curie_weiss_free_energy_and_self_consistency {β J h : ℝ} (hβ : 0 < �
               ((N + 1 : ℕ) : ℝ)⁻¹ * Real.exp (-(N : ℝ) * binaryEntropyTerm mk) := by
             rw [← hexp_eq, ← Real.exp_neg]; congr 2; ring
           have hr : term k * (p ^ k * (1 - p) ^ (N - k))⁻¹ = ((Nat.choose N k : ℕ) : ℝ) := by
-            dsimp only [term]
-            rw [mul_assoc, mul_assoc, mul_inv_cancel₀ (ne_of_gt hprod_pos), mul_one]
+            calc term k * (p ^ k * (1 - p) ^ (N - k))⁻¹
+                = ((Nat.choose N k : ℕ) : ℝ) *
+                    ((p ^ k * (1 - p) ^ (N - k)) * (p ^ k * (1 - p) ^ (N - k))⁻¹) := by
+                  dsimp only [term]; ring
+              _ = ((Nat.choose N k : ℕ) : ℝ) := by
+                  rw [mul_inv_cancel₀ (ne_of_gt hprod_pos), mul_one]
           linarith
     have hsingle := Finset.single_le_sum
       (f := fun j => ((Nat.choose N j : ℕ) : ℝ) *
@@ -558,13 +579,15 @@ theorem curie_weiss_free_energy_and_self_consistency {β J h : ℝ} (hβ : 0 < �
     calc ((N + 1 : ℕ) : ℝ)⁻¹ * Real.exp (-β * (N : ℝ) * curieWeissFreeEnergy β J h mk)
         = (((N + 1 : ℕ) : ℝ)⁻¹ * Real.exp (-(N : ℝ) * binaryEntropyTerm mk)) *
             Real.exp (β * (N : ℝ) * ((J / 2) * mk ^ 2 + h * mk)) := by
-          rw [mul_assoc, ← Real.exp_add]; congr 2; unfold curieWeissFreeEnergy; field_simp [hβne]; ring
+          symm; rw [mul_assoc, ← Real.exp_add]; congr 2
+          unfold curieWeissFreeEnergy; field_simp [hβne]; ring
       _ ≤ ((Nat.choose N k : ℕ) : ℝ) * Real.exp (β * (N : ℝ) * ((J / 2) * mk ^ 2 + h * mk)) :=
           mul_le_mul_of_nonneg_right hchoose_ge (Real.exp_pos _).le
       _ ≤ curieWeissZ N β J h := hsingle
 
 /-! ### 3. Theorem 2: 2nd-Order Phase Transition, Landau Critical Exponents & Spinodal -/
 
+set_option maxHeartbeats 600000 in
 /-- Exact 2nd-order ferromagnetic phase transition, Landau exponents (`β = 1/2`, `δ = 3`, `γ = 1`),
 and metastable hysteresis spinodal field `h_sp > 0`. -/
 theorem curie_weiss_phase_transition_and_landau_exponents {β J : ℝ}
@@ -665,8 +688,10 @@ theorem curie_weiss_phase_transition_and_landau_exponents {β J : ℝ}
     have hf'_sign : ∀ x ∈ Set.Ioo (0 : ℝ) 1, 0 < -J * x + β⁻¹ * cwArtanh x := fun x hx => by
       have ha := (cwArtanh_bounds ⟨hx.1.le, hx.2⟩).1
       have hJ_le : J ≤ β⁻¹ := by
-        have := mul_le_mul_of_nonneg_left hκ (inv_pos.mpr hβ).le
-        field_simp [hβne] at this; linarith
+        have h1 := mul_le_mul_of_nonneg_left hκ (inv_pos.mpr hβ).le
+        have h2 : β⁻¹ * (β * J) = J := by field_simp [hβne]
+        linarith
+      have hxpos : 0 < x := hx.1
       have hx3 : 0 < x ^ 3 / 3 := by positivity
       have hlt : x < cwArtanh x := by linarith
       have := mul_lt_mul_of_pos_left hlt (inv_pos.mpr hβ)
@@ -710,8 +735,11 @@ theorem curie_weiss_phase_transition_and_landau_exponents {β J : ℝ}
       have h1 : cwTanh (κ * a) < cwTanh (κ * b) :=
         cwTanh_strictMono (mul_lt_mul_of_pos_left hab (by linarith))
       have h2 : 0 ≤ cwTanh (κ * a) := cwTanh_nonneg (mul_nonneg (by linarith) ha)
+      have hsq : cwTanh (κ * a) ^ 2 < cwTanh (κ * b) ^ 2 := by nlinarith
       nlinarith
     -- Existence of m* ∈ (0, 1) via IVT on [ε, 1]
+    have hκ_sub : 0 < κ - 1 := by linarith
+    have hκ_gt0 : 0 < κ := by linarith
     have hε_pos : 0 < (κ - 1) / (2 * κ ^ 3) := by positivity
     set ε : ℝ := min (1 / 2) (Real.sqrt ((κ - 1) / (2 * κ ^ 3)))
     have hε_gt : 0 < ε := lt_min (by norm_num) (Real.sqrt_pos.mpr hε_pos)
@@ -752,9 +780,11 @@ theorem curie_weiss_phase_transition_and_landau_exponents {β J : ℝ}
         obtain ⟨c2, hc2, hs2⟩ := hslope2
         have hg0 : g 0 = 0 := by simp [g, cwTanh_zero]
         have hs1_np : κ * (1 - cwTanh (κ * c1) ^ 2) - 1 ≤ 0 := by
-          rw [hs1, hg0, sub_zero, sub_zero]; exact div_nonpos_of_nonpos_of_nonneg hnp hm.1.le
+          have : κ * (1 - cwTanh (κ * c1) ^ 2) - 1 = (g m - g 0) / (m - 0) := hs1
+          rw [this, hg0, sub_zero, sub_zero]; exact div_nonpos_of_nonpos_of_nonneg hnp hm.1.le
         have hs2_nn : 0 ≤ κ * (1 - cwTanh (κ * c2) ^ 2) - 1 := by
-          rw [hs2, hm_eq0, zero_sub]
+          have : κ * (1 - cwTanh (κ * c2) ^ 2) - 1 = (g m_star - g m) / (m_star - m) := hs2
+          rw [this, hm_eq0, zero_sub]
           exact div_nonneg (by linarith) (by linarith [hm.2])
         have hlt_c := hg'_anti (le_of_lt hc1.1) (le_of_lt (hc1.1.trans (hc1.2.trans hc2.1)))
           (hc1.2.trans hc2.1)
@@ -769,9 +799,11 @@ theorem curie_weiss_phase_transition_and_landau_exponents {β J : ℝ}
         obtain ⟨c2, hc2, hs2⟩ := hslope2
         have hg0 : g 0 = 0 := by simp [g, cwTanh_zero]
         have hs1_eq : κ * (1 - cwTanh (κ * c1) ^ 2) - 1 = 0 := by
-          rw [hs1, hg0, hm_eq0, sub_self, zero_div]
+          have : κ * (1 - cwTanh (κ * c1) ^ 2) - 1 = (g m_star - g 0) / (m_star - 0) := hs1
+          rw [this, hg0, hm_eq0, sub_self, zero_div]
         have hs2_nn : 0 ≤ κ * (1 - cwTanh (κ * c2) ^ 2) - 1 := by
-          rw [hs2, hm_eq0, sub_zero]
+          have : κ * (1 - cwTanh (κ * c2) ^ 2) - 1 = (g m - g m_star) / (m - m_star) := hs2
+          rw [this, hm_eq0, sub_zero]
           exact div_nonneg hnn (by linarith [hm.1])
         have hlt_c := hg'_anti (le_of_lt hc1.1) (le_of_lt (hc1.1.trans (hc1.2.trans hc2.1)))
           (hc1.2.trans hc2.1)
@@ -795,8 +827,8 @@ theorem curie_weiss_phase_transition_and_landau_exponents {β J : ℝ}
               rw [interior_Ioo] at hy; rw [(hasDerivAt_cwArtanh hy).deriv]
               have : 0 < 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
               positivity
-        have h1 := hmono_a ⟨by linarith [hx.1], by linarith [hx.2, hm_lt1]⟩
-          (cwTanh_mem_Ioo (κ * x)) (by dsimp only [g] at hg_x; linarith)
+        have hx_in : x ∈ Set.Ioo (-1 : ℝ) 1 := ⟨by linarith [hx.1], by linarith [hx.2, hm_lt1]⟩
+        have h1 := hmono_a hx_in (cwTanh_mem_Ioo (κ * x)) (by dsimp only [g] at hg_x; linarith)
         rwa [cwArtanh_cwTanh] at h1
       have hmul := mul_lt_mul_of_pos_left hlt_art (inv_pos.mpr hβ)
       have hc : β⁻¹ * (κ * x) = J * x := by dsimp only [κ]; field_simp [hβne]
@@ -862,7 +894,10 @@ theorem curie_weiss_phase_transition_and_landau_exponents {β J : ℝ}
   · -- (3) Critical point β J = 1: quartic Landau potential & δ = 3 isotherm
     intro hκ f' f'' f'''
     have hJeq : J = β⁻¹ := by
-      have := congrArg (fun x => β⁻¹ * x) hκ; field_simp [hβne] at this; linarith
+      have h1 := congrArg (fun x => β⁻¹ * x) hκ
+      dsimp only at h1
+      rw [← mul_assoc, inv_mul_cancel₀ hβne, one_mul, mul_one] at h1
+      exact h1
     refine ⟨⟨by simp [f', cwArtanh_zero], by simp [f'', hJeq], by simp [f'''], ?_⟩, ?_⟩
     · have hnum : HasDerivAt (fun m : ℝ => 2 * β⁻¹ * m) (2 * β⁻¹) 0 := by
         simpa using (hasDerivAt_id (0 : ℝ)).const_mul (2 * β⁻¹)
@@ -876,15 +911,19 @@ theorem curie_weiss_phase_transition_and_landau_exponents {β J : ℝ}
       rw [hJeq]
       constructor
       · have := mul_le_mul_of_nonneg_left hb.1 (inv_pos.mpr hβ).le; linarith
-      · have := mul_le_mul_of_nonneg_left hb.2 (inv_pos.mpr hβ).le; linarith
+      · have h1 := mul_le_mul_of_nonneg_left hb.2 (inv_pos.mpr hβ).le
+        have h2 : β⁻¹ * (m ^ 5 / (5 * (1 - m ^ 2))) = β⁻¹ * m ^ 5 / (5 * (1 - m ^ 2)) := by ring
+        linarith
   · -- (4) Curie–Weiss susceptibility γ = 1 for β J < 1
     intro hκ mFn χ hm0 hd hfp
     have h1 : HasDerivAt (fun h : ℝ => β * (J * mFn h + h)) (β * (J * χ + 1)) 0 :=
       (((hd.const_mul J).add (hasDerivAt_id 0)).const_mul β).congr_deriv (by ring)
     have h2 : HasDerivAt (fun h : ℝ => cwTanh (β * (J * mFn h + h))) (β * (J * χ + 1)) 0 := by
-      have hcomp := (hasDerivAt_cwTanh (β * (J * mFn 0 + 0))).comp 0 h1
-      simpa only [Function.comp_def, hm0, mul_zero, add_zero, cwTanh_zero,
-        ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero, one_mul] using hcomp
+      have hcomp : HasDerivAt (fun h : ℝ => cwTanh (β * (J * mFn h + h)))
+          ((1 - cwTanh (β * (J * mFn 0 + 0)) ^ 2) * (β * (J * χ + 1))) 0 :=
+        (hasDerivAt_cwTanh (β * (J * mFn 0 + 0))).comp 0 h1
+      refine hcomp.congr_deriv ?_
+      rw [hm0, mul_zero, add_zero, mul_zero, cwTanh_zero]; ring
     have hdeq : χ = β * (J * χ + 1) := hd.unique (h2.congr_of_eventuallyEq hfp)
     have hden_ne : 1 - β * J ≠ 0 := by linarith
     have hχ1 : χ = β / (1 - β * J) := by
@@ -1115,26 +1154,26 @@ theorem glauber_critical_slowing_down_trichotomy :
       have hm_pos := (hbd s hs).1
       have h3 := self_sub_cube_div_three_le_cwTanh hm_pos.le
       rw [div_le_iff₀ (pow_pos hm_pos 3)]; linarith
+    have hd_lo : ∀ s : ℝ, 0 ≤ s →
+        HasDerivAt (fun x => y x - (2 / 7) * x) (2 * (m s - cwTanh (m s)) / m s ^ 3 - 2 / 7) s := fun s hs =>
+      (hy_d s hs).sub (by simpa using (hasDerivAt_id s).const_mul (2 / 7 : ℝ))
+    have hd_hi : ∀ s : ℝ, 0 ≤ s →
+        HasDerivAt (fun x => y x - (2 / 3) * x) (2 * (m s - cwTanh (m s)) / m s ^ 3 - 2 / 3) s := fun s hs =>
+      (hy_d s hs).sub (by simpa using (hasDerivAt_id s).const_mul (2 / 3 : ℝ))
     have hmono_lo : MonotoneOn (fun s => y s - (2 / 7) * s) (Set.Icc 0 t) :=
       monotoneOn_of_deriv_nonneg (convex_Icc 0 t)
-        (fun s hs => ((hy_d s hs.1).sub
-          (by simpa using (hasDerivAt_id s).const_mul (2 / 7 : ℝ))).continuousAt.continuousWithinAt)
-        (fun s hs => ((hy_d s (interior_subset hs).1).sub
-          (by simpa using (hasDerivAt_id s).const_mul (2 / 7 : ℝ))).differentiableAt.differentiableWithinAt)
+        (fun s hs => (hd_lo s hs.1).continuousAt.continuousWithinAt)
+        (fun s hs => (hd_lo s (interior_subset hs).1).differentiableAt.differentiableWithinAt)
         fun s hs => by
           have hs0 := (interior_subset hs).1
-          rw [((hy_d s hs0).sub (by simpa using (hasDerivAt_id s).const_mul (2 / 7 : ℝ))).deriv]
-          linarith [hlo_m s hs0]
+          rw [(hd_lo s hs0).deriv]; linarith [hlo_m s hs0]
     have hanti_hi : AntitoneOn (fun s => y s - (2 / 3) * s) (Set.Icc 0 t) :=
       antitoneOn_of_deriv_nonpos (convex_Icc 0 t)
-        (fun s hs => ((hy_d s hs.1).sub
-          (by simpa using (hasDerivAt_id s).const_mul (2 / 3 : ℝ))).continuousAt.continuousWithinAt)
-        (fun s hs => ((hy_d s (interior_subset hs).1).sub
-          (by simpa using (hasDerivAt_id s).const_mul (2 / 3 : ℝ))).differentiableAt.differentiableWithinAt)
+        (fun s hs => (hd_hi s hs.1).continuousAt.continuousWithinAt)
+        (fun s hs => (hd_hi s (interior_subset hs).1).differentiableAt.differentiableWithinAt)
         fun s hs => by
           have hs0 := (interior_subset hs).1
-          rw [((hy_d s hs0).sub (by simpa using (hasDerivAt_id s).const_mul (2 / 3 : ℝ))).deriv]
-          linarith [hhi_m s hs0]
+          rw [(hd_hi s hs0).deriv]; linarith [hhi_m s hs0]
     have hy_lo : (m 0)⁻¹ ^ 2 + (2 / 7) * t ≤ y t := by
       have h1 := hmono_lo ⟨le_rfl, ht⟩ ⟨ht, le_rfl⟩ ht
       simp only [y, mul_zero, sub_zero, inv_pow] at h1 ⊢; linarith
@@ -1152,9 +1191,9 @@ theorem glauber_critical_slowing_down_trichotomy :
         have := mul_le_mul_of_nonneg_left hy_hi (sq_nonneg (m t))
         have hc : m t ^ 2 * y t = 1 := mul_inv_cancel₀ (pow_ne_zero 2 (ne_of_gt hm_t_pos))
         linarith
-      nlinarith [Real.mul_self_sqrt hpos_den_hi.le,
-        sq_nonneg (m t * Real.sqrt ((m 0)⁻¹ ^ 2 + (2 / 3) * t) - 1),
-        Real.sqrt_nonneg ((m 0)⁻¹ ^ 2 + (2 / 3) * t)]
+      have hr : (1 : ℝ) ^ 2 ≤ (m t * Real.sqrt ((m 0)⁻¹ ^ 2 + (2 / 3) * t)) ^ 2 := by
+        rw [mul_pow, Real.sq_sqrt hpos_den_hi.le]; linarith
+      nlinarith [Real.sqrt_nonneg ((m 0)⁻¹ ^ 2 + (2 / 3) * t)]
     · rw [le_div_iff₀ (Real.sqrt_pos.mpr hpos_den_lo)]
       have hsq : m t ^ 2 * ((m 0)⁻¹ ^ 2 + (2 / 7) * t) ≤ 1 := by
         have := mul_le_mul_of_nonneg_left hy_lo (sq_nonneg (m t))
@@ -1180,6 +1219,7 @@ theorem glauber_critical_slowing_down_trichotomy :
           (Set.Ici 0) := fun u hu v hv huv => by
         have h1 := cwTanh_strictMono (mul_lt_mul_of_pos_left huv hκ_pos)
         have h2 := cwTanh_nonneg (mul_nonneg hκ_pos.le hu)
+        have hsq : cwTanh (κ * u) ^ 2 < cwTanh (κ * v) ^ 2 := by nlinarith
         nlinarith
       by_contra hge; push_neg at hge
       have hqa : q a ≤ 0 := by
@@ -1215,8 +1255,10 @@ theorem glauber_critical_slowing_down_trichotomy :
       have h1 := cwTanh_strictMono (mul_lt_mul_of_pos_left hc.2 hκ_pos)
       have h2 := cwTanh_nonneg (mul_nonneg hκ_pos.le hc.1.le)
       rw [← hfix] at h1
+      have hsq : cwTanh (κ * c) ^ 2 < m_star ^ 2 := by nlinarith
       nlinarith
-    refine ⟨hstab, fun m t ht hode hbd c => ?_⟩
+    refine ⟨hstab, fun m t ht hode hbd => ?_⟩
+    set c : ℝ := cwTanh (κ * (m_star / 2)) / (m_star / 2) - 1
     have hc_pos : 0 < c := by
       have h1 := hsec_anti (m_star / 2) m_star (by linarith [hm_mem.1]) (by linarith [hm_mem.1])
       rw [← hfix, div_self (ne_of_gt hm_mem.1)] at h1
@@ -1274,8 +1316,7 @@ theorem curie_weiss_d46_witness :
       (by norm_num) (by norm_num)).2.2.1 (by norm_num)
     have h4 := h3.1.2.2.2
     have hiso := h3.2 (1 / 2) ⟨by norm_num, by norm_num⟩
-    norm_num at h4 hiso
-    exact ⟨h4, hiso.1, hiso.2⟩
+    exact ⟨by simpa using h4, by simpa using hiso.1, by simpa using hiso.2⟩
   · have h2 := (curie_weiss_phase_transition_and_landau_exponents (β := 2) (J := 1)
       (by norm_num) (by norm_num)).2.1 (by norm_num)
     have h5 := (curie_weiss_phase_transition_and_landau_exponents (β := 2) (J := 1)
