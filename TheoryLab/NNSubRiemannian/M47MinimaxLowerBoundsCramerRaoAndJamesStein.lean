@@ -187,7 +187,7 @@ private lemma m47_log_sum_opt {κ : Type*} [Fintype κ] (u v : κ → ℝ)
     (fun k => hu k.1) (fun k => (Finset.mem_filter.mp k.2).2)
   have hS_sum : ∀ f : κ → ℝ, ∑ k : {k : κ // k ∈ S}, f k.1 = ∑ k ∈ S, f k := fun f =>
     Finset.sum_coe_sort S f
-  simpa only [hS_sum] using hsub
+  simpa only [hS_sum (u), hS_sum (v), hS_sum (fun k => u k * Real.log (u k / v k))] using hsub
 
 /-- Binary Shannon entropy upper bound: `m47BinEnt t ≤ Real.log 2` for all `t ∈ [0, 1]`. -/
 private lemma m47_binEnt_le_log_two {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
@@ -203,7 +203,7 @@ private lemma m47_binEnt_le_log_two {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
   have heq2 : (1 - t) * Real.log ((1 - t) / (1 / 2 : ℝ)) =
       (1 - t) * Real.log (1 - t) + (1 - t) * Real.log 2 := by
     rcases eq_or_lt_of_le (sub_nonneg.mpr ht1) with h0 | hpos
-    · simp [h0]
+    · rw [← h0]; simp
     · rw [show (1 - t) / (1 / 2 : ℝ) = (1 - t) * 2 by ring,
         Real.log_mul hpos.ne' (by norm_num)]; ring
   unfold m47BinEnt
@@ -234,15 +234,15 @@ def m47Hamming {d : ℕ} (u v : Fin d → Bool) : ℕ :=
    Hellinger Le Cam `TV ≤ √(H² (2 - H²))`;
 4. Multiple-hypothesis Fano's inequality for ALL `M ≥ 2` positive simplices & randomized classifiers;
 5. Assouad's hypercube lemma on `Fin d → Bool` (`TV` form & Bretagnolle–Huber `KL` form). -/
-theorem le_cam_fano_and_assouad_lower_bounds :
+theorem le_cam_fano_and_assouad_lower_bounds {ι : Type*} [Fintype ι] :
     -- (1) Exact TV overlap/union identities
-    (∀ {ι : Type*} [Fintype ι] (p q : ι → ℝ),
+    (∀ (p q : ι → ℝ),
       m47IsSimplex p → m47IsSimplex q →
         (∑ x, min (p x) (q x) = 1 - m47TV p q) ∧
         (∑ x, max (p x) (q x) = 1 + m47TV p q) ∧
         (0 ≤ m47TV p q ∧ m47TV p q ≤ 1)) ∧
     -- (2) Le Cam two-point minimax lower bound & Neyman–Pearson sharpness
-    (∀ {ι : Type*} [Fintype ι] (p q test : ι → ℝ),
+    (∀ (p q test : ι → ℝ),
       m47IsSimplex p → m47IsSimplex q → (∀ x, 0 ≤ test x ∧ test x ≤ 1) →
         1 - m47TV p q ≤ ∑ x, p x * test x + ∑ x, q x * (1 - test x) ∧
         (1 / 2 : ℝ) * (1 - m47TV p q) ≤
@@ -251,20 +251,20 @@ theorem le_cam_fano_and_assouad_lower_bounds :
          (∀ x, 0 ≤ npTest x ∧ npTest x ≤ 1) ∧
          ∑ x, p x * npTest x + ∑ x, q x * (1 - npTest x) = 1 - m47TV p q)) ∧
     -- (3) Bretagnolle–Huber, squared Bretagnolle–Huber & sharp Hellinger Le Cam
-    (∀ {ι : Type*} [Fintype ι] (p q : ι → ℝ),
+    (∀ (p q : ι → ℝ),
       m47IsPosSimplex p → m47IsPosSimplex q →
         Real.exp (-m47KL p q) ≤ 1 - (m47TV p q) ^ 2 ∧
         (1 / 2 : ℝ) * Real.exp (-m47KL p q) ≤ 1 - m47TV p q ∧
         (m47TV p q) ^ 2 ≤ m47HellSq p q * (2 - m47HellSq p q) ∧
         m47TV p q ≤ Real.sqrt (m47HellSq p q * (2 - m47HellSq p q))) ∧
     -- (4) Multiple-hypothesis Fano's inequality (arbitrary M ≥ 2, randomized classifier)
-    (∀ {ι : Type*} [Fintype ι] (M : ℕ) (P : Fin M → ι → ℝ) (Q : ι → ℝ) (q : ι → Fin M → ℝ),
+    (∀ (M : ℕ) (P : Fin M → ι → ℝ) (Q : ι → ℝ) (q : ι → Fin M → ℝ),
       2 ≤ M → (∀ i, m47IsPosSimplex (P i)) → m47IsPosSimplex Q →
       (∀ x, m47IsSimplex (q x)) →
         let pErr := (M : ℝ)⁻¹ * ∑ i : Fin M, (1 - ∑ x, P i x * q x i)
         1 - ((M : ℝ)⁻¹ * ∑ i : Fin M, m47KL (P i) Q + Real.log 2) / Real.log (M : ℝ) ≤ pErr) ∧
     -- (5) Assouad's hypercube lemma (TV form & Bretagnolle–Huber KL form)
-    (∀ {ι : Type*} [Fintype ι] (d : ℕ) (P : (Fin d → Bool) → ι → ℝ)
+    (∀ (d : ℕ) (P : (Fin d → Bool) → ι → ℝ)
       (T : ι → Fin d → Bool) (δ α : ℝ),
       (∀ v, m47IsPosSimplex (P v)) →
       (∀ v j, m47TV (P v) (P (m47FlipAt j v)) ≤ δ) →
@@ -273,12 +273,12 @@ theorem le_cam_fano_and_assouad_lower_bounds :
           ∑ x, P v x * (m47Hamming (T x) v : ℝ)
         ((d : ℝ) / 2) * (1 - δ) ≤ avgHam ∧
         ((d : ℝ) / 4) * Real.exp (-α) ≤ avgHam) := by
-  have htv_ids : ∀ {ι : Type*} [Fintype ι] (p q : ι → ℝ),
+  have htv_ids : ∀ (p q : ι → ℝ),
       m47IsSimplex p → m47IsSimplex q →
         (∑ x, min (p x) (q x) = 1 - m47TV p q) ∧
         (∑ x, max (p x) (q x) = 1 + m47TV p q) ∧
         (0 ≤ m47TV p q ∧ m47TV p q ≤ 1) := by
-    intro ι _ p q hp hq
+    intro p q hp hq
     have hmin_pt : ∀ a b : ℝ, min a b = (a + b - |a - b|) / 2 := fun a b => by
       rcases le_total a b with h | h
       · rw [min_eq_left h, abs_of_nonpos (sub_nonpos.mpr h)]; ring
@@ -303,7 +303,7 @@ theorem le_cam_fano_and_assouad_lower_bounds :
         Finset.sum_nonneg fun x _ => le_min (hp.1 x) (hq.1 x)
       linarith
     exact ⟨hmin_sum, hmax_sum, htv_nn, htv_le⟩
-  have hlecam : ∀ {ι : Type*} [Fintype ι] (p q test : ι → ℝ),
+  have hlecam : ∀ (p q test : ι → ℝ),
       m47IsSimplex p → m47IsSimplex q → (∀ x, 0 ≤ test x ∧ test x ≤ 1) →
         1 - m47TV p q ≤ ∑ x, p x * test x + ∑ x, q x * (1 - test x) ∧
         (1 / 2 : ℝ) * (1 - m47TV p q) ≤
@@ -311,7 +311,7 @@ theorem le_cam_fano_and_assouad_lower_bounds :
         (let npTest : ι → ℝ := fun x => if q x < p x then 0 else 1
          (∀ x, 0 ≤ npTest x ∧ npTest x ≤ 1) ∧
          ∑ x, p x * npTest x + ∑ x, q x * (1 - npTest x) = 1 - m47TV p q) := by
-    intro ι _ p q test hp hq htest
+    intro p q test hp hq htest
     have hmin_sum := (htv_ids p q hp hq).1
     have hlb : 1 - m47TV p q ≤ ∑ x, p x * test x + ∑ x, q x * (1 - test x) := by
       rw [← hmin_sum, ← Finset.sum_add_distrib]
@@ -328,13 +328,13 @@ theorem le_cam_fano_and_assouad_lower_bounds :
     by_cases h : q x < p x
     · simp only [h, ↓reduceIte, mul_zero, zero_add, sub_zero, mul_one, min_eq_right h.le]
     · simp only [h, ↓reduceIte, mul_one, sub_self, mul_zero, add_zero, min_eq_left (not_lt.mp h)]
-  have hbh : ∀ {ι : Type*} [Fintype ι] (p q : ι → ℝ),
+  have hbh : ∀ (p q : ι → ℝ),
       m47IsPosSimplex p → m47IsPosSimplex q →
         Real.exp (-m47KL p q) ≤ 1 - (m47TV p q) ^ 2 ∧
         (1 / 2 : ℝ) * Real.exp (-m47KL p q) ≤ 1 - m47TV p q ∧
         (m47TV p q) ^ 2 ≤ m47HellSq p q * (2 - m47HellSq p q) ∧
         m47TV p q ≤ Real.sqrt (m47HellSq p q * (2 - m47HellSq p q)) := by
-    intro ι _ p q hp hq
+    intro p q hp hq
     have hne : (Finset.univ : Finset ι).Nonempty := by
       by_contra hempty
       rw [Finset.not_nonempty_iff_eq_empty] at hempty
@@ -411,7 +411,7 @@ theorem le_cam_fano_and_assouad_lower_bounds :
     exact ⟨hbh_sq, hbh_lin, hhell_sq, hhell⟩
   refine ⟨htv_ids, hlecam, hbh, ?_, ?_⟩
   · -- (4) Fano's inequality
-    intro ι _ M P Q q hM hP hQ hq
+    intro M P Q q hM hP hQ hq
     intro pErr
     have hMpos : (0 : ℝ) < (M : ℝ) := Nat.cast_pos.mpr (by omega)
     have hM1pos : (0 : ℝ) < (M : ℝ) - 1 := by
@@ -586,7 +586,7 @@ theorem le_cam_fano_and_assouad_lower_bounds :
     rw [mul_div_cancel_right₀ _ hlogM_pos.ne'] at hres
     linarith
   · -- (5) Assouad's hypercube lemma
-    intro ι _ d P T δ α hP hTV hKL avgHam
+    intro d P T δ α hP hTV hKL avgHam
     have hflip_invol : ∀ (j : Fin d) (v : Fin d → Bool), m47FlipAt j (m47FlipAt j v) = v := by
       intro j v; funext i; simp only [m47FlipAt, Function.update]
       split_ifs with h
@@ -671,14 +671,14 @@ theorem le_cam_fano_and_assouad_lower_bounds :
 
 /-- Exact finite-alphabet Hammersley–Chapman–Robbins (HCR) bound (zero regularity needed!)
 and smooth Cramér–Rao lower bound with exact equality `iff` score proportionality. -/
-theorem hammersley_chapman_robbins_and_cramer_rao :
+theorem hammersley_chapman_robbins_and_cramer_rao {ι : Type*} [Fintype ι] :
     -- (1) Hammersley–Chapman–Robbins (HCR)
-    (∀ {ι : Type*} [Fintype ι] (p q T : ι → ℝ),
+    (∀ (p q T : ι → ℝ),
       m47IsPosSimplex p → m47IsSimplex q →
         (m47Mean q T - m47Mean p T) ^ 2 ≤ m47Var p T * m47ChiSq q p ∧
         (0 < m47ChiSq q p → (m47Mean q T - m47Mean p T) ^ 2 / m47ChiSq q p ≤ m47Var p T)) ∧
     -- (2) Smooth Cramér–Rao lower bound, unbiased specialization & exact equality iff
-    (∀ {ι : Type*} [Fintype ι] (p : ℝ → ι → ℝ) (p' T : ι → ℝ) (θ : ℝ),
+    (∀ (p : ℝ → ι → ℝ) (p' T : ι → ℝ) (θ : ℝ),
       m47IsPosSimplex (p θ) →
       (∀ t, ∑ x, p t x = 1) →
       (∀ x, HasDerivAt (fun t => p t x) (p' x) θ) →
@@ -694,7 +694,7 @@ theorem hammersley_chapman_robbins_and_cramer_rao :
           (m' ^ 2 = m47Var (p θ) T * I ↔
             ∀ x, T x - m47Mean (p θ) T = (m' / I) * score x))) := by
   constructor
-  · intro ι _ p q T hp hq
+  · intro p q T hp hq
     have hcov : ∑ x, (T x - m47Mean p T) * (q x - p x) = m47Mean q T - m47Mean p T := by
       have hdiff0 : ∑ x, (q x - p x) = 0 := by rw [Finset.sum_sub_distrib, hq.2, hp.2, sub_self]
       have hexp : ∀ x, (T x - m47Mean p T) * (q x - p x) =
@@ -718,22 +718,23 @@ theorem hammersley_chapman_robbins_and_cramer_rao :
       exact Finset.sum_congr rfl fun x _ => by rw [div_pow, Real.sq_sqrt (hp.1 x).le]
     rw [hL, hR1, hR2] at hcs
     exact ⟨hcs, fun hpos => (div_le_iff₀ hpos).mpr hcs⟩
-  · intro ι _ p p' T θ hp hsum1 hderiv score I m'
+  · intro p p' T θ hp hsum1 hderiv score I m'
     have hsum_deriv : HasDerivAt (fun t => ∑ x : ι, p t x) (∑ x, p' x) θ :=
-      HasDerivAt.sum fun x _ => hderiv x
+      HasDerivAt.fun_sum fun x _ => hderiv x
     have hconst : HasDerivAt (fun t => ∑ x : ι, p t x) 0 θ := by
       have : (fun t => ∑ x : ι, p t x) = fun _ => (1 : ℝ) := funext hsum1
       rw [this]; exact hasDerivAt_const θ (1 : ℝ)
     have hp'_sum : ∑ x, p' x = 0 := hsum_deriv.unique hconst
     have hm_deriv : HasDerivAt (fun t => m47Mean (p t) T) m' θ := by
       unfold m47Mean
-      exact HasDerivAt.sum fun x _ => (hderiv x).mul_const (T x)
+      exact HasDerivAt.fun_sum fun x _ => (hderiv x).mul_const (T x)
     have hI_nn : 0 ≤ I := Finset.sum_nonneg fun x _ => mul_nonneg (hp.1 x).le (sq_nonneg _)
     have hcov : ∑ x, p θ x * (T x - m47Mean (p θ) T) * score x = m' := by
       have hterm : ∀ x, p θ x * (T x - m47Mean (p θ) T) * score x =
           p' x * T x - m47Mean (p θ) T * p' x := fun x => by
         dsimp only [score]; field_simp [(hp.1 x).ne']
       simp_rw [hterm, Finset.sum_sub_distrib, ← Finset.mul_sum, hp'_sum, mul_zero, sub_zero]
+      rfl
     have hcs : m' ^ 2 ≤ m47Var (p θ) T * I := by
       have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
         (fun x : ι => Real.sqrt (p θ x) * (T x - m47Mean (p θ) T))
@@ -742,9 +743,9 @@ theorem hammersley_chapman_robbins_and_cramer_rao :
           (Real.sqrt (p θ x) * score x) = m' := by
         rw [← hcov]
         refine Finset.sum_congr rfl fun x _ => ?_
-        have hsq : Real.sqrt (p θ x) * Real.sqrt (p θ x) = p θ x :=
-          Real.mul_self_sqrt (hp.1 x).le
-        nlinarith
+        calc Real.sqrt (p θ x) * (T x - m47Mean (p θ) T) * (Real.sqrt (p θ x) * score x)
+            = (Real.sqrt (p θ x) * Real.sqrt (p θ x)) * (T x - m47Mean (p θ) T) * score x := by ring
+          _ = p θ x * (T x - m47Mean (p θ) T) * score x := by rw [Real.mul_self_sqrt (hp.1 x).le]
       have hR1 : ∑ x, (Real.sqrt (p θ x) * (T x - m47Mean (p θ) T)) ^ 2 = m47Var (p θ) T := by
         unfold m47Var
         exact Finset.sum_congr rfl fun x _ => by rw [mul_pow, Real.sq_sqrt (hp.1 x).le]
@@ -755,7 +756,7 @@ theorem hammersley_chapman_robbins_and_cramer_rao :
       intro hm1
       rw [hm1, one_pow] at hcs
       have hIpos : 0 < I := lt_of_le_of_ne hI_nn (fun hz => by rw [← hz, mul_zero] at hcs; linarith)
-      exact ⟨hIpos, (inv_le_iff_one_le_mul₀' hIpos).mpr hcs⟩
+      exact ⟨hIpos, (inv_le_iff_one_le_mul₀' hIpos).mpr (by linarith)⟩
     have heq_iff : 0 < I → (m' ^ 2 = m47Var (p θ) T * I ↔
         ∀ x, T x - m47Mean (p θ) T = (m' / I) * score x) := by
       intro hIpos
@@ -856,7 +857,10 @@ theorem james_stein_inadmissibility_and_positive_part :
         have hsplit2 : r2 = (x i) ^ 2 + ∑ j ∈ Finset.univ.erase i, (x j) ^ 2 :=
           (Finset.add_sum_erase Finset.univ (fun j => (x j) ^ 2) (Finset.mem_univ i)).symm
         linarith
-      rw [hdenom_eq]
+      have hfun_eq : (fun t : ℝ => t / ∑ j : Fin d, (Function.update x i t j) ^ 2) =
+          fun t => t / (t ^ 2 + (r2 - (x i) ^ 2)) := by
+        funext t; rw [congrFun hdenom_eq t]
+      rw [hfun_eq]
       have hden_deriv : HasDerivAt (fun t : ℝ => t ^ 2 + (r2 - (x i) ^ 2)) (2 * x i) (x i) := by
         have hsq : HasDerivAt (fun t : ℝ => t ^ 2) (2 * x i) (x i) := by
           simpa using hasDerivAt_pow 2 (x i)
@@ -911,7 +915,7 @@ theorem james_stein_inadmissibility_and_positive_part :
         g b * m47Gauss1d μ σ b - g a * m47Gauss1d μ σ a := by
       rw [← hsub]; exact hftc
     have hmul := congrArg (fun t => σ ^ 2 * t) hcomb
-    field_simp [hσ.ne'] at hmul ⊢
+    rw [mul_sub, ← mul_assoc, mul_inv_cancel₀ (pow_ne_zero 2 hσ.ne'), one_mul] at hmul
     linarith
   · -- (3) SURE / James–Stein risk identity
     intro d σ c E_invNormSq E_cross hσ hEpos hStein
@@ -967,11 +971,11 @@ theorem james_stein_inadmissibility_and_positive_part :
         mul_pow, real_inner_smul_left]
       ring
     have hsym_nn : 0 ≤ t * (Real.exp s - Real.exp (-s)) := by
-      rcases lt_trichotomy t 0 with ht | rfl | ht
+      rcases lt_trichotomy t 0 with ht | ht0 | ht
       · have hs : s < 0 := div_neg_of_neg_of_pos ht (sq_pos_of_pos hσ)
         have hlt : Real.exp s < Real.exp (-s) := Real.exp_lt_exp.mpr (by linarith)
         nlinarith
-      · simp
+      · simp [ht0]
       · have hs : 0 < s := div_pos ht (sq_pos_of_pos hσ)
         have hlt : Real.exp (-s) < Real.exp s := Real.exp_lt_exp.mpr (by linarith)
         nlinarith
@@ -986,8 +990,8 @@ theorem james_stein_inadmissibility_and_positive_part :
       rw [zero_sub, norm_neg, hwx, hwmx]
       linear_combination C * Real.exp s * hd1 + C * Real.exp (-s) * hd2
     have hpos : 0 < C * (β ^ 2 * ‖x‖ ^ 2 * (Real.exp s + Real.exp (-s)) +
-        2 * β * (t * (Real.exp s - Real.exp (-s)))) := by
-      nlinarith
+        2 * β * (t * (Real.exp s - Real.exp (-s)))) :=
+      mul_pos hC_pos (by nlinarith [hterm1, hβ, hsym_nn])
     linarith
 
 /-! ### 4. Concrete Witnesses -/
@@ -1034,12 +1038,12 @@ theorem estimation_lower_bounds_m47_witness :
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro p q
     have hp : m47IsPosSimplex p := ⟨fun b => by cases b <;> norm_num [p],
-      by simp [Fintype.sum_bool, p]; norm_num⟩
+      by simp only [Fintype.sum_bool, p]; norm_num⟩
     have hq : m47IsPosSimplex q := ⟨fun b => by cases b <;> norm_num [q],
       by simp [Fintype.sum_bool, q]; norm_num⟩
     have htv : m47TV p q = 1 / 2 := by simp [m47TV, Fintype.sum_bool, p, q]; norm_num
     have hhell : m47HellSq p q = 1 - Real.sqrt 3 / 2 := by
-      simp [m47HellSq, Fintype.sum_bool, p, q]
+      simp only [m47HellSq, Fintype.sum_bool, p, q, ↓reduceIte, Bool.false_eq_true]
       have h1 : Real.sqrt ((1 / 4 : ℝ) * (3 / 4)) = Real.sqrt 3 / 4 := by
         rw [show (1 / 4 : ℝ) * (3 / 4) = 3 * (1 / 4) ^ 2 by ring,
           Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]; ring
@@ -1071,7 +1075,7 @@ theorem estimation_lower_bounds_m47_witness :
     have hmean2 : m47Mean (pFam (1 / 2)) T = 1 / 2 := by
       simp [m47Mean, Fintype.sum_bool, pFam, T]
     have hvar : m47Var (pFam (1 / 4)) T = 3 / 16 := by
-      simp [m47Var, hmean, Fintype.sum_bool, pFam, T]; norm_num
+      simp only [m47Var, Fintype.sum_bool]; rw [hmean]; simp [pFam, T]; norm_num
     have hchi : m47ChiSq (pFam (1 / 2)) (pFam (1 / 4)) = 1 / 3 := by
       simp [m47ChiSq, Fintype.sum_bool, pFam]; norm_num
     refine ⟨hvar, by rw [hvar]; dsimp only [I]; norm_num, hchi, ?_⟩
@@ -1080,7 +1084,7 @@ theorem estimation_lower_bounds_m47_witness :
       by unfold jsRisk; norm_num, by unfold jsRisk; norm_num,
       by unfold jsRisk; norm_num, by unfold jsRisk; norm_num,
       by unfold jsRisk; norm_num, ?_⟩
-    simp [Fin.sum_univ_three]
+    simp [Fin.sum_univ_three]; norm_num
   · intro x w
     have hxne : x ≠ 0 := by
       intro h; have := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v 0) h; simp [x] at this
