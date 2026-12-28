@@ -217,3 +217,4 @@ import TheoryLab.NNSubRiemannian.M45DifferentialPrivacyRDPAndStability
 import TheoryLab.NNSubRiemannian.A45ApproximationBarronAndYarotsky
 import TheoryLab.NNSubRiemannian.D45MarkovMixingCheegerAndCutoff
 import TheoryLab.NNSubRiemannian.O46NesterovAccelerationFISTAAndLowerBound
+import TheoryLab.NNSubRiemannian.M46CausalSCMIVAndIRM
