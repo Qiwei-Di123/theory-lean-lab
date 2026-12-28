@@ -106,7 +106,7 @@ lemma eChar_neg (N : ℕ) [NeZero N] (a : ZMod N) :
     rw [← Complex.exp_conj, ← Complex.exp_add]
     have harg : 2 * ↑Real.pi * I * ↑a.val / ↑N +
         starRingEnd ℂ (2 * ↑Real.pi * I * ↑a.val / ↑N) = 0 := by
-      simp [map_div₀, map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I]
+      simp [map_div₀, map_mul, map_ofNat, map_natCast, Complex.conj_ofReal, Complex.conj_I]
       ring
     rw [harg, Complex.exp_zero]
   exact mul_left_cancel₀ (eChar_ne_zero N a) (h1.trans h2.symm)
@@ -249,7 +249,7 @@ lemma idft_dft_cancel (N : ℕ) [NeZero N] (y : ZMod N → ℂ) :
       _ = if j - k = 0 then (N : ℂ) * y j else 0 := by split_ifs <;> ring
   simp_rw [hinner]
   rw [Finset.sum_eq_single k]
-  · simp [hN]
+  · rw [if_pos (sub_self k), ← mul_assoc, one_div_mul_cancel hN, one_mul]
   · intro j _ hj
     rw [if_neg (sub_ne_zero.mpr hj)]
   · intro h; exact (h (Finset.mem_univ k)).elim
@@ -282,7 +282,6 @@ lemma dft_plancherel (N : ℕ) [NeZero N] (x y : ZMod N → ℂ) :
       _ = if m - n = 0 then (N : ℂ) * (x n * starRingEnd ℂ (y m)) else 0 := by
           split_ifs <;> ring
   simp_rw [hinner]
-  rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun n _ => ?_
   rw [Finset.sum_eq_single n]
   · simp
@@ -302,7 +301,6 @@ lemma dft_circConv (N : ℕ) [NeZero N] (h x : ZMod N → ℂ) (k : ZMod N) :
   unfold dft circConv
   simp_rw [Finset.sum_mul]
   rw [Finset.sum_comm]
-  rw [Finset.sum_mul]
   refine Finset.sum_congr rfl fun m _ => ?_
   rw [Finset.mul_sum]
   have hre : ∑ n : ZMod N, h m * x (n - m) * eChar N (-(k * n)) =
@@ -368,7 +366,7 @@ theorem dft_unitary_convolution_and_circulant_iff {N : ℕ} [NeZero N] :
     refine Finset.sum_congr rfl fun m _ => ?_
     have he : eChar N (k₀ * (n - m)) = eChar N (-(k₀ * m)) * eChar N (k₀ * n) := by
       rw [← eChar_add]; congr 1; ring
-    rw [he]; ring
+    dsimp only; rw [he]; ring
   have hiff : ∀ L : (ZMod N → ℂ) →ₗ[ℂ] (ZMod N → ℂ),
       (∀ x, L (shift1 N x) = shift1 N (L x)) ↔
       ∃ h : ZMod N → ℂ, ∀ x, L x = circConv N h x := by
@@ -515,7 +513,7 @@ theorem donoho_stark_uncertainty_and_tightness {N : ℕ} [NeZero N] :
             ≤ ∑ n ∈ S, ‖x n * eChar N (-(k * n))‖ := norm_sum_le _ _
           _ = ∑ n ∈ S, ‖x n‖ := Finset.sum_congr rfl fun n _ => by rw [norm_mul, norm_eChar, mul_one]
       have hcs : (∑ n ∈ S, ‖x n‖) ^ 2 ≤ (S.card : ℝ) * ∑ n ∈ S, ‖x n‖ ^ 2 := by
-        simpa using Finset.sq_sum_le_card_mul_sum_sq (s := S) (f := fun n => ‖x n‖)
+        simpa using Finset.sum_mul_sq_le_sq_mul_sq S (fun _ => (1 : ℝ)) (fun n => ‖x n‖)
       have hsub : ∑ n ∈ S, ‖x n‖ ^ 2 ≤ ∑ n : ZMod N, ‖x n‖ ^ 2 :=
         Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun _ _ _ => sq_nonneg _
       calc ‖dft N x k‖ ^ 2
@@ -525,6 +523,7 @@ theorem donoho_stark_uncertainty_and_tightness {N : ℕ} [NeZero N] :
             mul_le_mul_of_nonneg_left hsub (Nat.cast_nonneg _)
     have hparseval_T : (N : ℝ) * ∑ n : ZMod N, ‖x n‖ ^ 2 = ∑ k ∈ T, ‖dft N x k‖ ^ 2 := by
       rw [← dft_parseval_sq N x]
+      symm
       refine Finset.sum_subset (Finset.filter_subset _ _) fun k _ hk => ?_
       have hzero : dft N x k = 0 := by
         by_contra hne
@@ -540,8 +539,8 @@ theorem donoho_stark_uncertainty_and_tightness {N : ℕ} [NeZero N] :
     have hmul_r : (N : ℝ) ≤ ((S.card * T.card : ℕ) : ℝ) :=
       le_of_mul_le_mul_right hineq_r hEx_pos
     have hmul_nat : N ≤ S.card * T.card := by exact_mod_cast hmul_r
-    have hS_eq : zSuppCard x = S.card := by unfold zSuppCard; congr 1
-    have hT_eq : zSuppCard (dft N x) = T.card := by unfold zSuppCard; congr 1
+    have hS_eq : zSuppCard x = S.card := by unfold zSuppCard; congr 1; ext n; simp [S]
+    have hT_eq : zSuppCard (dft N x) = T.card := by unfold zSuppCard; congr 1; ext k; simp [T]
     rw [hS_eq, hT_eq]
     refine ⟨hmul_nat, ?_⟩
     have hsq : (2 * Real.sqrt (N : ℝ)) ^ 2 ≤ ((S.card : ℝ) + (T.card : ℝ)) ^ 2 := by
@@ -571,6 +570,7 @@ theorem donoho_stark_uncertainty_and_tightness {N : ℕ} [NeZero N] :
           have h2 : d ∣ n₂.val := by
             have := (Finset.mem_filter.mp hn₂).2; unfold diracComb at this
             by_contra hnot; simp [hnot] at this
+          dsimp only at heq
           have hveq : n₁.val = n₂.val := by
             rw [← Nat.mul_div_cancel' h1, ← Nat.mul_div_cancel' h2, heq]
           rw [← ZMod.natCast_zmod_val n₁, ← ZMod.natCast_zmod_val n₂, hveq]
@@ -632,7 +632,9 @@ theorem donoho_stark_uncertainty_and_tightness {N : ℕ} [NeZero N] :
           rw [← eChar_add]; congr 1; push_cast; ring
       simp_rw [hpow]
       have hkd_zero : (-(k * (d : ZMod N))) = 0 ↔ m ∣ k.val := by
-        rw [neg_eq_zero, ← ZMod.natCast_zmod_val k, ← Nat.cast_mul, ZMod.natCast_eq_zero_iff, hN]
+        rw [neg_eq_zero, show k * (d : ZMod N) = ((k.val * d : ℕ) : ZMod N) by
+          push_cast; simp [ZMod.natCast_zmod_val], ZMod.natCast_eq_zero_iff]
+        conv_lhs => rw [hN]
         constructor
         · rintro ⟨q, hq⟩
           exact ⟨q, Nat.eq_of_mul_eq_mul_right hd (by
@@ -670,6 +672,7 @@ theorem donoho_stark_uncertainty_and_tightness {N : ℕ} [NeZero N] :
           have h2 : m ∣ k₂.val := by
             have := (Finset.mem_filter.mp hk₂).2; rw [hdft_comb] at this
             by_contra hnot; simp [hnot] at this
+          dsimp only at heq
           have hveq : k₁.val = k₂.val := by
             rw [← Nat.mul_div_cancel' h1, ← Nat.mul_div_cancel' h2, heq]
           rw [← ZMod.natCast_zmod_val k₁, ← ZMod.natCast_zmod_val k₂, hveq]
@@ -684,8 +687,11 @@ theorem donoho_stark_uncertainty_and_tightness {N : ℕ} [NeZero N] :
             exact Nat.cast_ne_zero.mpr (Nat.ne_of_gt hm)
           · simp [hval, Nat.mul_div_cancel _ hm]
       unfold zSuppCard
-      rw [show (Finset.univ.filter fun k : ZMod N => dft N (diracComb N d) k ≠ 0).card =
-          (Finset.range d).card from hbij, Finset.card_range]
+      have hfeq : (Finset.univ.filter fun n : ZMod N => dft N (diracComb N d) n ≠ 0) =
+          (Finset.univ.filter fun k : ZMod N => dft N (diracComb N d) k ≠ 0) := by
+        ext k; simp
+      convert hbij.trans (Finset.card_range d) using 2
+      ext k; simp
     exact ⟨hsupp_comb, hsupp_dft, by rw [hsupp_comb, hsupp_dft, hN]⟩
 
 /-! ### 3. Shannon–Nyquist Aliasing Folding, FNO Truncation & NeRF NTK -/
@@ -786,7 +792,8 @@ theorem nyquist_aliasing_folding_and_fno_truncation :
             have hval : ((p.val + j.val * M : ℕ) : ZMod N).val = p.val + j.val * M := by
               rw [ZMod.val_natCast, Nat.mod_eq_of_lt hlt]
             apply Prod.ext
-            · rw [hval, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt p.val_lt,
+            · dsimp only
+              rw [hval, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt p.val_lt,
                 ZMod.natCast_zmod_val]
             · apply Fin.ext
               dsimp only
@@ -811,13 +818,13 @@ theorem nyquist_aliasing_folding_and_fno_truncation :
         have hpr : eChar M (p * r) =
             Complex.exp (2 * Real.pi * Complex.I * ((p.val * r.val : ℕ) : ℂ) / (M : ℂ)) := by
           have : p * r = ((p.val * r.val : ℕ) : ZMod M) := by
-            push_cast; simp [ZMod.natCast_zmod_val]
+            push_cast; simp
           rw [this, eChar_natCast]
         rw [hpr]
         have hsplit : 2 * ↑Real.pi * I * (((p.val + j.val * M) * (s * r.val) : ℕ) : ℂ) / (N : ℂ) =
             2 * ↑Real.pi * I * ((p.val * r.val : ℕ) : ℂ) / (M : ℂ) +
             ((j.val * r.val : ℕ) : ℂ) * (2 * ↑Real.pi * I) := by
-          rw [hNC]; push_cast; field_simp [hsC, hMC]; ring
+          rw [hNC]; push_cast; field_simp [hsC, hMC]
         rw [hsplit, Complex.exp_add, Complex.exp_nat_mul_two_pi_mul_I, mul_one]
       have hpull : ∑ p : ZMod M, ∑ j : Fin s,
           dft N x (e (p, j)) * eChar N (e (p, j) * ((s * r.val : ℕ) : ZMod N)) =
@@ -844,7 +851,7 @@ theorem nyquist_aliasing_folding_and_fno_truncation :
         dft N x k = (s : ℂ) * dft M (subSample N s M x) (k.val : ZMod M) := by
       intro k hk
       rw [hfold hs hN x (k.val : ZMod M)]
-      have hval_mod : ((k.val : ZMod M).val) = k.val % M := ZMod.val_natCast k.val
+      have hval_mod : ((k.val : ZMod M).val) = k.val % M := ZMod.val_natCast (n := M) k.val
       let j₀ : Fin s := ⟨k.val / M, by
         have hlt : k.val < s * M := hN ▸ k.val_lt
         exact Nat.div_lt_of_lt_mul (by rwa [mul_comm])⟩
@@ -857,7 +864,7 @@ theorem nyquist_aliasing_folding_and_fno_truncation :
         have hk'_not : k' ∉ B := by
           intro hk'B
           have hlt' : (k.val : ZMod M).val + j.val * M < N := by
-            rw [hN]
+            conv_rhs => rw [hN]
             have hp : (k.val : ZMod M).val < M := (k.val : ZMod M).val_lt
             have hjs : j.val + 1 ≤ s := j.isLt
             calc (k.val : ZMod M).val + j.val * M < M + j.val * M := by omega
@@ -872,6 +879,7 @@ theorem nyquist_aliasing_folding_and_fno_truncation :
             have := congr_arg ZMod.val hkeq
             rw [hvk', hval_mod] at this
             have hd := congr_arg (· / M) this
+            dsimp only at hd
             rw [Nat.add_mul_div_right _ _ hMpos,
                 Nat.div_eq_of_lt (Nat.mod_lt _ hMpos), zero_add] at hd
             exact hd
@@ -906,7 +914,7 @@ theorem nyquist_aliasing_folding_and_fno_truncation :
       have hsplit : 2 * ↑Real.pi * I * (((q.val + M) * (s * r.val) : ℕ) : ℂ) / (N : ℂ) =
           2 * ↑Real.pi * I * ((q.val * (s * r.val) : ℕ) : ℂ) / (N : ℂ) +
           ((r.val : ℕ) : ℂ) * (2 * ↑Real.pi * I) := by
-        rw [hNC]; push_cast; field_simp [hsC, hMC]; ring
+        rw [hNC]; push_cast; field_simp [hsC, hMC]
       rw [hsplit, Complex.exp_add, Complex.exp_nat_mul_two_pi_mul_I, mul_one]
     have hMne0 : ((M : ℕ) : ZMod N) ≠ 0 := by
       rw [ne_eq, ZMod.natCast_eq_zero_iff, hN]
@@ -916,7 +924,9 @@ theorem nyquist_aliasing_folding_and_fno_truncation :
         calc 1 * M = M := by ring
           _ = s * M * t := ht
           _ = s * t * M := by ring)
-      nlinarith
+      rcases t with _ | t
+      · simp at ht1
+      · nlinarith
     have horth : ∑ n : ZMod N, u n * starRingEnd ℂ (v n) = 0 := by
       have hrew : ∑ n : ZMod N, u n * starRingEnd ℂ (v n) =
           ∑ n : ZMod N, eChar N ((-((M : ℕ) : ZMod N)) * n) :=
@@ -943,7 +953,8 @@ theorem nyquist_aliasing_folding_and_fno_truncation :
           have := congr_arg (starRingEnd ℂ) horth
           simpa [map_sum, map_mul, mul_comm] using this
         rw [horth, horth2]
-        simp [ZMod.card]; ring
+        rw [add_zero, sub_zero, Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
+        ring
       exact_mod_cast hsumc
     exact ⟨hsub, horth, hdiff⟩
   -- 4. FNO spectral mode-truncation projection
@@ -1090,6 +1101,7 @@ lemma haar_pyramid_energy : ∀ (L : ℕ) (x : Fin (2 ^ L) → ℝ),
    - `N = 4, s = 2` aliasing collision (`k = 1` vs `k = 3`): identical on even grid, `‖u - v‖₂² = 8`.
    - `N = 4` averaging filter `(1/2, 1/2, 0, 0)`: `‖ĥ_0‖ = 1` (DC pass), `ĥ_2 = 0` (checkerboard kill).
    - `2`-level (`N = 4`) Haar pyramid on `(1, -1, 3, 1)`: energy `12 = 4 + 8`, root² `= 4`. -/
+set_option maxHeartbeats 400000 in
 theorem haar_mra_orthogonal_unet_and_a49_witness :
     (∀ (M : ℕ) (x : Fin (2 * M) → ℝ),
       haarSynth M (haarCoarse M x) (haarDetail M x) = x ∧
@@ -1127,10 +1139,10 @@ theorem haar_mra_orthogonal_unet_and_a49_witness :
     unfold haarSynth haarCoarse haarDetail
     by_cases he : i.val % 2 = 0
     · rw [if_pos he]
-      have hidx : (⟨2 * (i.val / 2), by omega⟩ : Fin (2 * M)) = i := Fin.ext (by omega)
+      have hidx : (⟨2 * (i.val / 2), by omega⟩ : Fin (2 * M)) = i := Fin.ext (by dsimp only; omega)
       rw [hidx]; field_simp [hsq2_ne]; rw [hsq2]; ring
     · rw [if_neg he]
-      have hidx : (⟨2 * (i.val / 2) + 1, by omega⟩ : Fin (2 * M)) = i := Fin.ext (by omega)
+      have hidx : (⟨2 * (i.val / 2) + 1, by omega⟩ : Fin (2 * M)) = i := Fin.ext (by dsimp only; omega)
       rw [hidx]; field_simp [hsq2_ne]; rw [hsq2]; ring
   refine ⟨?_, ?_, haar_pyramid_energy, ?_, ?_, ?_, ?_⟩
   · intro M x
@@ -1151,21 +1163,20 @@ theorem haar_mra_orthogonal_unet_and_a49_witness :
       split_ifs <;> simp [div_pow, hsq2]
     simp_rw [hres]
     have hpair : ∑ i : Fin (2 * M), (haarDetail M x ⟨i.val / 2, by omega⟩) ^ 2 / 2 =
-        ∑ p : Fin M × Fin 2, (haarDetail M x ⟨(2 * p.1.val + p.2.val) / 2, by omega⟩) ^ 2 / 2 := by
-      symm
-      refine Fintype.sum_equiv
-        { toFun := fun p : Fin M × Fin 2 => ⟨2 * p.1.val + p.2.val, by omega⟩
-          invFun := fun i : Fin (2 * M) => (⟨i.val / 2, by omega⟩, ⟨i.val % 2, by omega⟩)
-          left_inv := fun ⟨k, b⟩ => by
-            apply Prod.ext <;> apply Fin.ext <;> dsimp only <;> omega
+        ∑ k : Fin M, ((haarDetail M x k) ^ 2 / 2 + (haarDetail M x k) ^ 2 / 2) := by
+      let e : Fin M × Fin 2 ≃ Fin (2 * M) :=
+        { toFun := fun p => ⟨2 * p.1.val + p.2.val, by omega⟩
+          invFun := fun i => (⟨i.val / 2, by omega⟩, ⟨i.val % 2, by omega⟩)
+          left_inv := fun ⟨k, b⟩ => by apply Prod.ext <;> apply Fin.ext <;> dsimp only <;> omega
           right_inv := fun i => by apply Fin.ext; dsimp only; omega }
-        _ _ fun _ => rfl
-    rw [hpair, Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Fin.sum_univ_two]
-    have h0 : (⟨(2 * k.val + 0) / 2, by omega⟩ : Fin M) = k := Fin.ext (by omega)
-    have h1 : (⟨(2 * k.val + 1) / 2, by omega⟩ : Fin M) = k := Fin.ext (by omega)
-    simp only [Fin.val_zero, Fin.val_one, h0, h1]; ring
+      rw [← Equiv.sum_comp e, Fintype.sum_prod_type]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      rw [Fin.sum_univ_two]
+      have h0 : (⟨(e (k, 0)).val / 2, by omega⟩ : Fin M) = k := Fin.ext (by dsimp only [e]; omega)
+      have h1 : (⟨(e (k, 1)).val / 2, by omega⟩ : Fin M) = k := Fin.ext (by dsimp only [e]; omega)
+      rw [h0, h1]
+    rw [hpair]
+    exact Finset.sum_congr rfl fun k _ => by ring
   · intro M alt
     have hc0 : haarCoarse M alt = 0 := by
       funext k; unfold haarCoarse; dsimp only [alt]
