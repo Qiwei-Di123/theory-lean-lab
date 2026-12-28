@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "b069b3d",
-  "commit_date": "2026-12-28 05:04:04 +0000",
-  "generated_at": "2026-12-28 05:10 UTC",
+  "commit_sha": "acbc7ca",
+  "commit_date": "2026-12-28 05:34:17 +0000",
+  "generated_at": "2026-12-28 05:39 UTC",
   "integrity_passed": true,
-  "total_lean_files": 221,
-  "total_lines": 162314,
-  "total_theorems": 1398,
-  "total_lemmas": 543,
+  "total_lean_files": 222,
+  "total_lines": 163610,
+  "total_theorems": 1402,
+  "total_lemmas": 550,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 47,
-    "O": 47,
+    "O": 48,
     "D": 47,
     "M": 47
   },
   "recent_modules": [
+    {
+      "id": "O48",
+      "title": "O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/O48KKTSelfConcordanceAndFrankWolfe.lean"
+    },
     {
       "id": "D47",
       "title": "D47 (`D-13` | NEW Level-2 Frontier: Contraction Theory, Planar Non-Oscillation & Kuramoto Synchronization)",
@@ -71,26 +77,20 @@
       "title": "D45 (`D-11` | New Level-2 Frontier: Reversible Markov Mixing, Cheeger's Inequality & Cutoff Phenomena): — Dirichlet-Form Spectral Gap, Full Co-Area Cheeger `Φ²/2 ≤ γ ≤ 2Φ`, Couplin",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/D45MarkovMixingCheegerAndCutoff.lean"
-    },
-    {
-      "id": "A45",
-      "title": "A45 (`A-11` | New Level-2 Frontier: Approximation Theory, Barron Spaces & Depth-Rate Separations): — Maurey–Barron `O(1/m)` Rate, Kolmogorov `m`-Width, Yarotsky `4^{-(K+1)}` ReLU D",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/A45ApproximationBarronAndYarotsky.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 99.2,
-      "est_tokens": 28565
+      "size_kb": 105.4,
+      "est_tokens": 30234
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 40.8,
-      "est_tokens": 11078
+      "size_kb": 43.2,
+      "est_tokens": 11725
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,8 +101,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 255.8,
-      "est_tokens": 69140
+      "size_kb": 264.2,
+      "est_tokens": 71406
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1259.5,
-      "est_tokens": 342508
+      "size_kb": 1267.9,
+      "est_tokens": 344774
     }
   }
 }

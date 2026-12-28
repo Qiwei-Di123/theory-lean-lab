@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b069b3d`, committed `2026-12-28 05:04:04 +0000`)
-- **Generated**: `2026-12-28 05:10 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 221 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `221` Lean files (`162,314` lines), **`1398`** public `theorem` declarations, **`543`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=47 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `acbc7ca`, committed `2026-12-28 05:34:17 +0000`)
+- **Generated**: `2026-12-28 05:39 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 222 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `222` Lean files (`163,610` lines), **`1402`** public `theorem` declarations, **`550`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=48 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=2
 
 ---
-## All 221 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 222 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -8667,7 +8667,7 @@ theorem spectral_graph_a47_witness :
 
 ```
 
-## === Pillar `O` (47 modules) ===
+## === Pillar `O` (48 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -12990,6 +12990,153 @@ theorem monotone_splitting_o47_witness :
      (∀ k : ℕ, 1 ≤ k → V k = 2 * (1 / 4 : ℝ) ^ (k + 1)) ∧
      V 1 = 1 / 8 ∧ V 2 = 1 / 32 ∧
      V 2 ≤ V 1 - (x 2 - z 2 - 1) ^ 2 - (-(z 2 - z 1)) ^ 2)
+
+```
+
+### `O48` — O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)
+*File*: `TheoryLab/NNSubRiemannian/O48KKTSelfConcordanceAndFrankWolfe.lean` (1296 lines | 4 theorems, 7 lemmas, 6 defs)
+
+```lean
+theorem kkt_saddle_and_penalty_dichotomy :
+    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar : X) (lamStar : Fin m → ℝ),
+      IsKKTSaddle f g xStar lamStar ↔
+        (∀ i, g i xStar ≤ 0) ∧ (∀ i, 0 ≤ lamStar i) ∧
+        (∀ x lam, (∀ i, 0 ≤ lam i) →
+          lagrangian f g xStar lam ≤ lagrangian f g xStar lamStar ∧
+          lagrangian f g xStar lamStar ≤ lagrangian f g x lamStar)) ∧
+    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar : X) (lamStar : Fin m → ℝ),
+      IsKKTSaddle f g xStar lamStar →
+      (∀ x, (∀ i, g i x ≤ 0) → f xStar ≤ f x) ∧
+      (∀ x lam, (∀ i, g i x ≤ 0) → (∀ i, 0 ≤ lam i) →
+        lagrangian f g xStar lam ≤ f xStar ∧ f xStar ≤ f x)) ∧
+    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar : X) (lamStar : Fin m → ℝ)
+      (rho : ℝ),
+      IsKKTSaddle f g xStar lamStar →
+      (∀ i, lamStar i ≤ rho) →
+      (∀ x, exactL1Penalty f g rho xStar ≤ exactL1Penalty f g rho x) ∧
+      ((∀ i, lamStar i < rho) →
+        ∀ x, (∀ y, exactL1Penalty f g rho x ≤ exactL1Penalty f g rho y) →
+          (∀ i, g i x ≤ 0) ∧ f x = f xStar)) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
+      (f : E → ℝ) (g : Fin m → E → ℝ) (xStar v : E) (df : ℝ) (dg : Fin m → ℝ),
+      (∀ i, g i xStar ≤ 0) →
+      HasDerivAt (fun t : ℝ => f (xStar + t • v)) df 0 →
+      (∀ i, HasDerivAt (fun t : ℝ => g i (xStar + t • v)) (dg i) 0) →
+      df < 0 →
+      ∀ rho : ℝ, ¬ ∀ x : E, quadL2Penalty f g rho xStar ≤ quadL2Penalty f g rho x) ∧
+    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar xRho : X)
+      (lamStar : Fin m → ℝ) (rho : ℝ),
+      0 < rho →
+      IsKKTSaddle f g xStar lamStar →
+      quadL2Penalty f g rho xRho ≤ quadL2Penalty f g rho xStar →
+      ∑ i : Fin m, (max 0 (g i xRho)) ^ 2 ≤ 4 * (∑ i : Fin m, (lamStar i) ^ 2) / rho ^ 2) ∧
+    (∀ a μ rho : ℝ, 0 < a → 0 ≤ μ → 0 < rho →
+      (∀ r : ℝ, r < a → ∀ M : ℝ, ∃ x : ℝ, 0 ≤ x ∧
+        exactL1Penalty (fun t => -a * t) (fun _ : Fin 1 => fun t => t) r x < M) ∧
+      (let xRho := a / (μ + rho)
+       0 < xRho ∧
+       (∀ x : ℝ,
+         quadL2Penalty (fun t => (μ / 2) * t ^ 2 - a * t) (fun _ : Fin 1 => fun t => t) rho xRho ≤
+         quadL2Penalty (fun t => (μ / 2) * t ^ 2 - a * t) (fun _ : Fin 1 => fun t => t) rho x)))
+
+theorem self_concordant_barriers_and_newton :
+    IsSelfConcordant1D (fun x => -Real.log x) (fun x => -(x⁻¹)) (fun x => (x ^ 2)⁻¹)
+      (fun x => -2 * (x ^ 3)⁻¹) (Set.Ioi 0) ∧
+    (∀ {f f' f'' f''' g g' g'' g''' : ℝ → ℝ} {I : Set ℝ},
+      IsSelfConcordant1D f f' f'' f''' I →
+      IsSelfConcordant1D g g' g'' g''' I →
+      IsSelfConcordant1D (fun x => f x + g x) (fun x => f' x + g' x)
+        (fun x => f'' x + g'' x) (fun x => f''' x + g''' x) I) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
+      (a : Fin m → E) (b : Fin m → ℝ) (x y : E),
+      (∀ i, 0 < b i - inner ℝ (a i) x) →
+      (∑ i : Fin m, (inner ℝ (a i) (y - x) / (b i - inner ℝ (a i) x)) ^ 2) < 1 →
+      ∀ i, 0 < b i - inner ℝ (a i) y) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
+      (a : Fin m → E) (b : Fin m → ℝ) (x v : E) (I : Set ℝ),
+      (∀ t ∈ I, ∀ i, 0 < b i - inner ℝ (a i) (x + t • v)) →
+      (∃ i, inner ℝ (a i) v ≠ 0) →
+      IsSelfConcordant1D
+        (fun t => -∑ i : Fin m, Real.log (b i - inner ℝ (a i) (x + t • v)))
+        (fun t => ∑ i : Fin m, inner ℝ (a i) v / (b i - inner ℝ (a i) (x + t • v)))
+        (fun t => ∑ i : Fin m, (inner ℝ (a i) v / (b i - inner ℝ (a i) (x + t • v))) ^ 2)
+        (fun t => 2 * ∑ i : Fin m, (inner ℝ (a i) v / (b i - inner ℝ (a i) (x + t • v))) ^ 3) I) ∧
+    (∀ (f f' f'' f''' : ℝ → ℝ),
+      0 < f'' 0 →
+      let lam := |f' 0| / Real.sqrt (f'' 0)
+      let xPlus := -(1 / (1 + lam)) * (f' 0 / f'' 0)
+      IsSelfConcordant1D f f' f'' f''' (Set.uIcc 0 xPlus) →
+      f xPlus ≤ f 0 - scOmega lam) ∧
+    (∀ (f f' f'' f''' : ℝ → ℝ),
+      0 < f'' 0 →
+      let lam := |f' 0| / Real.sqrt (f'' 0)
+      let d := -f' 0 / f'' 0
+      lam < 1 →
+      IsSelfConcordant1D f f' f'' f''' (Set.uIcc 0 d) →
+      let lamPlus := |f' d| / Real.sqrt (f'' d)
+      lamPlus ≤ lam ^ 2 * (1 + lam) / (1 - lam) ∧
+      lam ^ 2 * (1 + lam) / (1 - lam) ≤ (lam / (1 - lam)) ^ 2 ∧
+      (0 < lam → lam < (3 - Real.sqrt 5) / 2 → lamPlus < lam)) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
+      (f : E → ℝ) (gradF : E → E) (a : Fin m → E) (b : Fin m → ℝ)
+      (xMu x : E) (μ : ℝ),
+      0 < μ →
+      (∀ i, 0 < b i - inner ℝ (a i) xMu) →
+      (∀ i, inner ℝ (a i) x ≤ b i) →
+      f xMu + inner ℝ (gradF xMu) (x - xMu) ≤ f x →
+      gradF xMu + μ • ∑ i : Fin m, (1 / (b i - inner ℝ (a i) xMu)) • a i = 0 →
+      f xMu - f x ≤ (m : ℝ) * μ)
+
+theorem frank_wolfe_rate_sparsity_and_lower_bound :
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (f : E → ℝ) (gradF : E → E) (C : Set E) (x s xStar : E),
+      xStar ∈ C →
+      f x + inner ℝ (gradF x) (xStar - x) ≤ f xStar →
+      (∀ y ∈ C, inner ℝ (gradF x) (x - y) ≤ inner ℝ (gradF x) (x - s)) →
+      f x - f xStar ≤ inner ℝ (gradF x) (x - s)) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (f : E → ℝ) (gradF : E → E) (C : Set E) (x s : ℕ → E) (xStar : E) (L D : ℝ),
+      0 ≤ L → 0 ≤ D → xStar ∈ C →
+      (∀ t, x t ∈ C ∧ s t ∈ C) →
+      (∀ u ∈ C, ∀ v ∈ C, ‖u - v‖ ≤ D) →
+      (∀ u v, f v ≤ f u + inner ℝ (gradF u) (v - u) + (L / 2) * ‖v - u‖ ^ 2) →
+      (∀ u, f u + inner ℝ (gradF u) (xStar - u) ≤ f xStar) →
+      (∀ t, ∀ y ∈ C, inner ℝ (gradF (x t)) (x t - y) ≤ inner ℝ (gradF (x t)) (x t - s t)) →
+      (∀ t, x (t + 1) = (1 - 2 / ((t : ℝ) + 2)) • x t + (2 / ((t : ℝ) + 2)) • s t) →
+      ∀ T : ℕ, 1 ≤ T → f (x T) - f xStar ≤ 2 * L * D ^ 2 / ((T : ℝ) + 2)) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (x s : ℕ → E) (γ : ℕ → ℝ),
+      (∀ t, 0 ≤ γ t ∧ γ t ≤ 1) →
+      (∀ t, x (t + 1) = (1 - γ t) • x t + γ t • s t) →
+      ∀ T : ℕ, ∃ (supp : Finset E) (w : E → ℝ),
+        supp.card ≤ T + 1 ∧
+        (∀ v ∈ supp, 0 ≤ w v) ∧
+        (∑ v ∈ supp, w v = 1) ∧
+        (∑ v ∈ supp, w v • v = x T)) ∧
+    (∀ (d k : ℕ) (S : Finset (Fin d)) (x : Fin d → ℝ),
+      S.card = k → 1 ≤ k → k ≤ d →
+      (∀ i, 0 ≤ x i) → (∑ i : Fin d, x i = 1) →
+      (∀ i, i ∉ S → x i = 0) →
+      ((d : ℝ) - (k : ℝ)) / (2 * (d : ℝ) * (k : ℝ)) ≤
+        (1 / 2 : ℝ) * ∑ i : Fin d, (x i - 1 / (d : ℝ)) ^ 2 ∧
+      (∀ T : ℕ, k ≤ T + 1 → 2 * (T + 1) ≤ d →
+        1 / (4 * ((T : ℝ) + 1)) ≤ (1 / 2 : ℝ) * ∑ i : Fin d, (x i - 1 / (d : ℝ)) ^ 2))
+
+theorem kkt_sc_fw_o48_witness :
+    ((∀ x : ℝ, exactL1Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) 3 0 ≤
+        exactL1Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) 3 x) ∧
+     exactL1Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) 1 10 = -10 ∧
+     (∀ rho : ℝ, 0 < rho →
+       quadL2Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) rho (2 / rho) = -2 / rho ∧
+       -2 / rho < 0)) ∧
+    (|-2 * ((1 / 2 : ℝ) ^ 3)⁻¹| = 2 * ((1 / 2 : ℝ) ^ 2)⁻¹ * Real.sqrt ((1 / 2 : ℝ) ^ 2)⁻¹ ∧
+     ((-Real.log 1 + 2 * 1) - (-Real.log (1 / 2) + 2 * (1 / 2)) = scOmega 1) ∧
+     ((1 / 4 : ℝ) ^ 2 * (1 + 1 / 4) / (1 - 1 / 4) < 1 / 4)) ∧
+    (∀ (S : Finset (Fin 8)) (x : Fin 8 → ℝ),
+      S.card ≤ 4 → 1 ≤ S.card →
+      (∀ i, 0 ≤ x i) → (∑ i : Fin 8, x i = 1) → (∀ i, i ∉ S → x i = 0) →
+      (1 / 16 : ℝ) ≤ (1 / 2 : ℝ) * ∑ i : Fin 8, (x i - 1 / 8) ^ 2 ∧
+      (2 * (1 : ℝ) * 2 / ((3 : ℝ) + 2) = 4 / 5))
 
 ```
 

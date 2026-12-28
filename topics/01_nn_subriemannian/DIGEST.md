@@ -6635,3 +6635,42 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1943` 条声明（`55823` 常量）及 `D47` 全部 **6/6** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 221 个 Lean 文件，开辟全新 `D-13` 前沿！下一步按 `{M, A, D, O}` 轮换开辟全新 `O-13` 前沿 `O48` [KKT 鞍点、`ℓ₁` 精确罚函数 vs `ℓ₂` 非精确性、Nesterov–Nemirovski 自协调障碍与牛顿相变、Frank–Wolfe `O(1/T)` 与 Jaggi `Ω(1/T)` 下界]！**）。
 ---
+
+## 2026-12-28 · O48 验真卡片：【开辟全新 Level-2 前沿 `O-13` · **第 222 个 Lean 文件！** · **0 警告！**】KKT 与 `ℓ₁`/`ℓ₂` 罚函数相变、自协调障碍牛顿收敛及 Frank–Wolfe `O(1/T)` vs Jaggi `Ω(1/T)`
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理 + 7 条引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52232594300` / `job 161523589158` / `commit acbc7ca`，`3357/3357` jobs，`O48` 编译 **`19s`**，`check_integrity.py` **222** 文件通过，`Checked 1954 declarations (visited 55859 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **ALL KERNEL AXIOMS CLEAN!**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O48KKTSelfConcordanceAndFrankWolfe.lean`
+
+### 一句话白话
+**开辟全新前沿 `O-13`（约束优化、内点障碍与无投影条件梯度），把约束优化最核心的三大几何定理一次锁死：为什么 `ℓ₁` 精确罚函数越过乘子阈值后一步命中真约束解而 `ℓ₂` 二次罚函数永远失真、自协调对数障碍如何带来普适阻尼牛顿下降 `ω(λ)` 与黄金分割 `λ < (3-√5)/2` 二次收敛相变、以及 Frank–Wolfe 免投影 `O(1/T)` 稀疏优化为何被 Jaggi 单纯形 `Ω(1/T)` 下界死死咬住！**
+1. **KKT 鞍点等价与精确 `ℓ₁` vs 二次 `ℓ₂` 罚函数二分法（`kkt_saddle_and_penalty_dichotomy`）**：
+   - 零凸性 KKT 鞍点等价与全局强对偶（另附任意内积空间 `E` 上的一阶凸 KKT 充分引理 `kkt_saddle_of_convex_grad`）；
+   - **Han–Mangasarian 精确 `ℓ₁` 罚函数**：`ρ ≥ max λ_i*` 时 `x*` 全局最小化无约束罚函数；严格 `ρ > max λ_i*` 时**每一个**全局极小点都必满足所有约束且等于原问题最优值！
+   - **普适 `ℓ₂` 二次罚函数非精确性与 `O(1/ρ)` 律**：只要 `x*` 存在下降方向 `D_v f(x*) < 0`，**任何有限 `ρ`** 都不可能让 `x*` 最小化 `Q_ρ`；同时对所有 `m` 个约束证出普适 `∑ max(0, g_i(x_ρ))² ≤ 4(∑ λ_i*²)/ρ²`！
+2. **Nesterov–Nemirovski 自协调障碍、Dikin 椭球、中心路径与牛顿相变（`self_concordant_barriers_and_newton`）**：
+   - 精确证出 `-log x` 自协调（取等！）、和封闭性、任意内积空间 `E` 上多面体对数障碍射线 `-∑ log(b_i - ⟪a_i, x + t v⟫)` 自协调性，以及 **Dikin 椭球包含定理** `‖y - x‖_x < 1 ⇒ ∀ i, b_i - ⟪a_i, y⟫ > 0`；
+   - **Hessian 夹心** `H/(1+r)² ≤ f''(t) ≤ H/(1-r)²`、**普适阻尼牛顿下降** `f(x⁺) ≤ f(0) - ω(λ)`（其中 `ω(λ) = λ - log(1+λ) ≥ λ²/(2(1+λ))`）；
+   - **全步牛顿二次收缩相变**（`λ < 1`）：`λ⁺ ≤ λ²(1+λ)/(1-λ) ≤ (λ/(1-λ))²`，在 `0 < λ < (3 - √5)/2` 内严格收缩 `< λ`；
+   - **中心路径对偶间隙** `f(x_μ) - f(x) ≤ m μ` 及 `0 ≤ μ₁ < μ₂` 时的精确单调性 `f(x₁) ≤ f(x₂), Φ(x₂) ≤ Φ(x₁)`！
+3. **Frank–Wolfe `O(1/T)`、顶点稀疏性与 Jaggi 普适 `Ω(1/T)` 下界（`frank_wolfe_rate_sparsity_and_lower_bound`）**：
+   - 任意内积空间 `E` 上可观测对偶间隙证书 `f(x) - f(x*) ≤ ⟪∇f(x), x - s⟫`、开环 `γ_t = 2/(t+2)` 速率 `2 L D² / (T + 2)`、严格顶点支撑稀疏度 **`|supp_T| ≤ T + 1`**；
+   - **Jaggi (2013) 普适单纯形下界**：对 `f(x) = ½ ∑(x_i - 1/d)²`，任意 `k`-稀疏点（`1 ≤ k ≤ d`）必有 `f(x) ≥ (d-k)/(2dk)`，当 `d ≥ 2(T+1)` 时一切从顶点出发的 `T` 步 FW 轨迹（含精确线搜索！）均满足 **`f(x_T) ≥ 1/(4(T+1))`**（与上界 `4/(T+2)` 仅差常数 `16` 倍！）。
+
+### 成立前提（与诚实审阅注记）
+- 评定为 **`MINOR_DIFF`**（Lean 形式化当场抓出 2 个真实细微错误 + 3 条透明说明）：
+  - **抓出的 2 个真实坑**：(1) 中心路径对偶间隙推导中 `-⟪∇f(x_μ), x - x_μ⟫` 的符号曾写反，已按真实几何修正并编译锁死；(2) `central_path_monotonicity` 必须显式要求 **`0 ≤ μ₁`**（否则 `μ₁ < 0` 时 `μ₁(Φ₂ - Φ₁)` 可正，结论失效！）；
+  - (a) 阻尼/全步牛顿下降与二次收缩沿一维自协调射线证明（多面体射线与 Dikin 椭球在任意实内积空间 `E` 上成立），未展开高维矩阵 Hessian 牛顿步；
+  - (b) `self_concordant_barriers_and_newton` 使用 `set_option maxHeartbeats 600000`；
+  - (c) `fw_simplex_l2_lower_bound` 独立提取为顶层引理以避免 witness 出现 universe metavariables。
+
+### 极简具体例子（`kkt_sc_fw_o48_witness`）
+- **KKT / `ℓ₁` vs `ℓ₂`（`f(x) = -2x, g(x) = x, λ* = 2`）**：`ρ = 3 > 2` 时 `x = 0` 是精确全局极小；`ρ = 1 < 2` 时 `P_1(10) = -10 < 0` 无下界；而 `ℓ₂` 对一切 `ρ > 0` 都在不可行点 `x_ρ = 2/ρ > 0` 取值 `-2/ρ < 0`！
+- **自协调牛顿**：`-log x` 在 `x = 1/2` 精确取等 `|-16| = 2 · 4 · √4`；`-log x + 2x` 在 `x = 1` 处 `λ = 1`，阻尼牛顿步精确下降 **`1 - log 2 = ω(1)`**；`λ = 1/4` 处二次收缩上界 `5/48 < 1/4`！
+- **单纯形 Frank–Wolfe（`d = 8, T = 3`）**：下界 **`1/16 ≤ f(x_3)`** vs 上界 **`4/5`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O48KKTSelfConcordanceAndFrankWolfe.lean` **4 条主定理 + 7 条引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `hasDerivAt_max_zero_sq_of_nonpos`、`kkt_saddle_of_convex_grad`、`kkt_saddle_and_penalty_dichotomy`、`scOmega_ge_quad`、`mul_sqrt_add_le`、`sc_hessian_sandwich_pos`、`central_path_monotonicity`、`self_concordant_barriers_and_newton`、`fw_simplex_l2_lower_bound`、`frank_wolfe_rate_sparsity_and_lower_bound`、`kkt_sc_fw_o48_witness`。
+- **Kernel 公理核查**：CI 全库 `1954` 条声明（`55859` 常量）及 `O48` 全部 **11/11** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 222 个 Lean 文件，开辟全新 `O-13` 前沿！下一步按 `{M, A, D, O}` 轮换开辟全新 `M-14` 前沿 `M48` [鞅论、可选停时、Ville/`e`-值、Doob `L²`、Azuma–Hoeffding、Freedman/Bernstein、McDiarmid、Wald 与 Kelly]！**）。
+---
