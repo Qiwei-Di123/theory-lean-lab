@@ -659,7 +659,7 @@ theorem le_cam_fano_and_assouad_lower_bounds {ι : Type*} [Fintype ι] :
           exact Finset.sum_congr rfl fun j _ => (Finset.mul_sum _ _ _).symm
       simp_rw [hswap]
       rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl fun j _ => (Finset.mul_sum _ _ _).symm
+      exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun v _ => Finset.mul_sum _ _ _
     rw [havg_eq]
     constructor
     · calc ((d : ℝ) / 2) * (1 - δ) = ∑ _j : Fin d, (1 / 2 : ℝ) * (1 - δ) := by
@@ -820,8 +820,8 @@ theorem james_stein_inadmissibility_and_positive_part :
       ContinuousOn g' (Set.Icc a b) →
       ContinuousOn g (Set.Icc a b) →
       a ≤ b →
-        ∫ x in a..b, (x - μ) * g x * m47Gauss1d μ σ x =
-          σ ^ 2 * ∫ x in a..b, g' x * m47Gauss1d μ σ x -
+        (∫ x in a..b, (x - μ) * g x * m47Gauss1d μ σ x) =
+          σ ^ 2 * (∫ x in a..b, g' x * m47Gauss1d μ σ x) -
           σ ^ 2 * (g b * m47Gauss1d μ σ b - g a * m47Gauss1d μ σ a)) ∧
     -- (3) Exact SURE / James–Stein risk identity, d ≥ 3 strict dominance & d = 1, 2 failure
     (∀ (d : ℕ) (σ c E_invNormSq E_cross : ℝ),
