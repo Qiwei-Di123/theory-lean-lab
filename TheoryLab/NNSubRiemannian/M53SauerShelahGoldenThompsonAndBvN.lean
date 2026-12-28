@@ -74,8 +74,8 @@ theorem pajor_lemma : ∀ (n : ℕ) (ℋ : Finset (Finset (Fin n))),
       have hsh : Shatters ℋ ∅ := fun T hT => by
         rw [Finset.subset_empty.mp hT]
         exact ⟨H, hH, Finset.inter_empty H⟩
-      have hmem : (∅ : Finset (Fin 0)) ∈ shatteredSets ℋ := by
-        simp [shatteredSets, hsh]
+      have hmem : (∅ : Finset (Fin 0)) ∈ shatteredSets ℋ :=
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsh⟩
       have hcard : ℋ.card ≤ 1 := by
         have hsub : ℋ ⊆ ({∅} : Finset (Finset (Fin 0))) := by
           intro A _; simp [Subsingleton.elim A ∅]
@@ -119,7 +119,7 @@ theorem pajor_lemma : ∀ (n : ℕ) (ℋ : Finset (Finset (Fin n))),
       have hBm : last ∈ B := (Finset.mem_filter.mp hB).2
       rw [← hlift_drop_of_mem A hAm, ← hlift_drop_of_mem B hBm, hab]
     have hsplit_card : ℋ.card = ℋ₀.card + ℋ₁.card := by
-      rw [hcard0, hcard1, add_comm]
+      rw [hcard0, hcard1, Nat.add_comm ℋ₀_big.card ℋ₁_big.card]
       simpa [ℋ₀_big, ℋ₁_big] using (Finset.filter_card_add_filter_neg_card_eq_card (s := ℋ) (p := fun H => last ∈ H)).symm
     let S₀ := shatteredSets ℋ₀
     let S₁ := shatteredSets ℋ₁
@@ -386,7 +386,7 @@ theorem pajor_sauer_shelah_and_nfl :
                   learner (fun i => (xs i, f (xs i))) z ≠ f z).card : ℝ)
             = ∑ f : Fin (2 * m) → Bool, ∑ z : Fin (2 * m),
                 (if learner (fun i => (xs i, f (xs i))) z ≠ f z then (1 : ℝ) else 0) :=
-              Finset.sum_congr rfl fun _ _ => by rw [Finset.sum_boole]; norm_cast
+              Finset.sum_congr rfl fun _ _ => by rw [Finset.sum_boole]
           _ = ∑ z : Fin (2 * m), ∑ f : Fin (2 * m) → Bool,
                 (if learner (fun i => (xs i, f (xs i))) z ≠ f z then (1 : ℝ) else 0) :=
               Finset.sum_comm
@@ -434,7 +434,7 @@ theorem pajor_sauer_shelah_and_nfl :
         ∑ _f : Fin (2 * m) → Bool, (1 / 4 : ℝ) :=
       Finset.sum_lt_sum_of_nonempty ⟨fun _ => false, Finset.mem_univ _⟩ (fun f _ => hlt f)
     have hconst : ∑ _f : Fin (2 * m) → Bool, (1 / 4 : ℝ) = (2 : ℝ) ^ (2 * m) * (1 / 4) := by
-      simp [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
+      simp [Fintype.card_bool, Fintype.card_fin]
     rw [hconst] at hsum_lt
     have hpow_pos : (0 : ℝ) < (2 : ℝ) ^ (2 * m) := by positivity
     have : (1 / (2 : ℝ) ^ (2 * m)) *
@@ -589,7 +589,11 @@ lemma loewner_heinz_sqrt {n : ℕ} {S T : Matrix (Fin n) (Fin n) ℝ}
         Matrix.one_apply, Pi.single_apply] using hent
     rw [hmul]
     ext i
-    simp [Matrix.mulVec, dotProduct, Matrix.diagonal_apply, Pi.single_apply, v, lam, mul_comm]
+    simp only [Matrix.mulVec, dotProduct, Matrix.diagonal_apply, Pi.single_apply,
+      mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+      Pi.smul_apply, smul_eq_mul]
+    dsimp only [v, lam]
+    ring
   have hv_ne : v ≠ 0 := fun h0 => by
     have hent := congrFun (congrFun hUtU k) k
     have : ∑ i : Fin n, U i k * U i k = 1 := by
@@ -638,13 +642,15 @@ lemma sym_pd_sqrt_unique {n : ℕ} {S T : Matrix (Fin n) (Fin n) ℝ}
         Matrix.one_apply, Pi.single_apply] using hent
     have hq := h2.2 vk
     rw [quad_eq_dot, show S - T = -(T - S) by abel, Matrix.neg_mulVec, dotProduct_neg, hsp.2.2,
-      Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
+      ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
       ← Matrix.mulVec_transpose, hmul] at hq
     simp only [dotProduct, Matrix.mulVec_diagonal, Pi.single_apply, mul_ite, mul_one, mul_zero,
       Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hq
     linarith
   have hz : hDh.eigenvalues = 0 := funext fun k => le_antisymm (hneg k) (heig1 k)
-  have hDT : T - S = 0 := by rw [hsp.2.2, hz]; simp [Matrix.diagonal_zero]
+  have hDT : T - S = 0 := by
+    rw [hsp.2.2, show Matrix.diagonal hDh.eigenvalues = 0 from by rw [hz]; exact Matrix.diagonal_zero]
+    simp
   exact (sub_eq_zero.mp hDT).symm
 
 /-- Existence of symmetric PD square root via spectral theorem. -/
@@ -663,8 +669,10 @@ lemma symSqrt_spec {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : IsSymPD A) :
   obtain ⟨hUtU, hUUt, hsp⟩ := symm_spectral_decomp hA.1
   have heig : ∀ k : Fin n, 0 < hAh.eigenvalues k := (isSymPD_iff_eigenvalues_pos hA.1).mp hA
   have hsym : (symSqrt hA.1).IsSymm := by
-    change (U * Matrix.diagonal (fun k => Real.sqrt (hAh.eigenvalues k)) * Uᵀ)ᵀ = _
-    simp [Matrix.transpose_mul, Matrix.mul_assoc, Matrix.diagonal_transpose]
+    unfold symSqrt
+    dsimp only
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
+      Matrix.diagonal_transpose, Matrix.mul_assoc]
   have hpd : IsSymPD (symSqrt hA.1) := by
     refine ⟨hsym, fun x hx => ?_⟩
     rw [quad_eq_dot]
@@ -720,6 +728,7 @@ lemma compoundMat_mul {n : ℕ} (k : ℕ) (A B : Matrix (Fin n) (Fin n) ℝ) :
   have hexp : ((A * B).submatrix f g).det =
       ∑ c : Fin k → Fin n, (∏ i : Fin k, A (f i) (c i)) * (B.submatrix c g).det := by
     rw [← Matrix.det_transpose, Matrix.det_apply]
+    simp_rw [Units.smul_def, zsmul_eq_mul]
     have hterm : ∀ σ : Equiv.Perm (Fin k),
         ∏ i : Fin k, (((A * B).submatrix f g)ᵀ) (σ i) i =
           ∑ c : Fin k → Fin n, (∏ i : Fin k, A (f i) (c i)) * (∏ i : Fin k, B (c i) (g (σ i))) := by
@@ -736,7 +745,8 @@ lemma compoundMat_mul {n : ℕ} (k : ℕ) (A B : Matrix (Fin n) (Fin n) ℝ) :
     have hdet : (B.submatrix c g).det =
         ∑ σ : Equiv.Perm (Fin k), (Equiv.Perm.sign σ : ℝ) * ∏ i : Fin k, B (c i) (g (σ i)) := by
       rw [← Matrix.det_transpose, Matrix.det_apply]
-  exact Finset.sum_congr rfl fun τ _ => by simp [Matrix.transpose_apply, Matrix.submatrix_apply, Units.smul_def, zsmul_eq_mul]
+      exact Finset.sum_congr rfl fun τ _ => by
+        simp [Matrix.transpose_apply, Matrix.submatrix_apply, Units.smul_def, zsmul_eq_mul]
     rw [hdet, Finset.mul_sum]
     exact Finset.sum_congr rfl fun σ _ => by ring
   rw [hexp]
@@ -946,48 +956,67 @@ lemma loewner_step_pd {ι : Type*} [Fintype ι] [DecidableEq ι] {m : ℕ} (e : 
     U * Matrix.diagonal (fun k => (Real.sqrt (hPh.eigenvalues k))⁻¹) * Uᵀ
   let Pinv : Matrix (Fin m) (Fin m) ℝ :=
     U * Matrix.diagonal (fun k => (hPh.eigenvalues k)⁻¹) * Uᵀ
+  have hR_eq : R = U * Matrix.diagonal (fun k => Real.sqrt (hPh.eigenvalues k)) * Uᵀ := rfl
   have hR_Rinv : R * Rinv = 1 := by
-    calc R * Rinv
+    rw [hR_eq]
+    calc (U * Matrix.diagonal (fun k => Real.sqrt (hPh.eigenvalues k)) * Uᵀ) *
+          (U * Matrix.diagonal (fun k => (Real.sqrt (hPh.eigenvalues k))⁻¹) * Uᵀ)
         = U * Matrix.diagonal (fun k => Real.sqrt (hPh.eigenvalues k)) * (Uᵀ * U) *
           Matrix.diagonal (fun k => (Real.sqrt (hPh.eigenvalues k))⁻¹) * Uᵀ := by
-            simp only [R, symSqrt, Rinv, Matrix.mul_assoc]
+            simp only [Matrix.mul_assoc]
       _ = U * (Matrix.diagonal (fun k => Real.sqrt (hPh.eigenvalues k)) *
           Matrix.diagonal (fun k => (Real.sqrt (hPh.eigenvalues k))⁻¹)) * Uᵀ := by
             rw [hUtU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
       _ = U * 1 * Uᵀ := by
             rw [Matrix.diagonal_mul_diagonal]
             congr 2; ext i j
-            simp [Matrix.diagonal_apply, Matrix.one_apply,
-              mul_inv_cancel₀ (ne_of_gt (Real.sqrt_pos.mpr (heig i)))]
+            by_cases hij : i = j
+            · subst hij; simp [Matrix.diagonal_apply_eq, Matrix.one_apply_eq,
+                mul_inv_cancel₀ (ne_of_gt (Real.sqrt_pos.mpr (heig i)))]
+            · simp [Matrix.diagonal_apply_ne _ hij, Matrix.one_apply_ne hij]
       _ = 1 := by rw [Matrix.mul_one, hUUt]
   have hRinv_sym : Rinv.IsSymm := by
-    change (U * Matrix.diagonal _ * Uᵀ)ᵀ = _; simp [Matrix.transpose_mul, Matrix.mul_assoc, Matrix.diagonal_transpose]
+    dsimp only [Matrix.IsSymm, Rinv]
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
+      Matrix.diagonal_transpose, Matrix.mul_assoc]
   have hPinv_sym : Pinv.IsSymm := by
-    change (U * Matrix.diagonal _ * Uᵀ)ᵀ = _; simp [Matrix.transpose_mul, Matrix.mul_assoc, Matrix.diagonal_transpose]
+    dsimp only [Matrix.IsSymm, Pinv]
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
+      Matrix.diagonal_transpose, Matrix.mul_assoc]
   have hRinv_sq : Rinv * Rinv = Pinv := by
-    calc Rinv * Rinv
+    dsimp only [Rinv, Pinv]
+    calc (U * Matrix.diagonal (fun k => (Real.sqrt (hPh.eigenvalues k))⁻¹) * Uᵀ) *
+          (U * Matrix.diagonal (fun k => (Real.sqrt (hPh.eigenvalues k))⁻¹) * Uᵀ)
         = U * Matrix.diagonal (fun k => (Real.sqrt (hPh.eigenvalues k))⁻¹) * (Uᵀ * U) *
           Matrix.diagonal (fun k => (Real.sqrt (hPh.eigenvalues k))⁻¹) * Uᵀ := by
-            simp only [Rinv, Matrix.mul_assoc]
+            simp only [Matrix.mul_assoc]
       _ = U * (Matrix.diagonal (fun k => (Real.sqrt (hPh.eigenvalues k))⁻¹) *
           Matrix.diagonal (fun k => (Real.sqrt (hPh.eigenvalues k))⁻¹)) * Uᵀ := by
             rw [hUtU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-      _ = Pinv := by
+      _ = U * Matrix.diagonal (fun k => (hPh.eigenvalues k)⁻¹) * Uᵀ := by
             rw [Matrix.diagonal_mul_diagonal]
             congr 2; ext i j
-            simp [Matrix.diagonal_apply, ← mul_inv, Real.mul_self_sqrt (le_of_lt (heig i))]
+            by_cases hij : i = j
+            · subst hij; rw [Matrix.diagonal_apply_eq, Matrix.diagonal_apply_eq,
+                ← mul_inv, Real.mul_self_sqrt (le_of_lt (heig i))]
+            · rw [Matrix.diagonal_apply_ne _ hij, Matrix.diagonal_apply_ne _ hij]
   have hPinv_R : Pinv * P = 1 := by
     calc Pinv * P
-        = U * Matrix.diagonal (fun k => (hPh.eigenvalues k)⁻¹) * (Uᵀ * U) *
+        = Pinv * (U * Matrix.diagonal hPh.eigenvalues * Uᵀ) := by
+            conv_lhs => arg 2; rw [hPsp]
+      _ = U * Matrix.diagonal (fun k => (hPh.eigenvalues k)⁻¹) * (Uᵀ * U) *
           Matrix.diagonal hPh.eigenvalues * Uᵀ := by
-            conv_rhs => skip
-            rw [hPsp]; simp only [Pinv, Matrix.mul_assoc]
+            dsimp only [Pinv]; simp only [Matrix.mul_assoc]
+      _ = U * (Matrix.diagonal (fun k => (hPh.eigenvalues k)⁻¹) *
+          Matrix.diagonal hPh.eigenvalues) * Uᵀ := by
+            rw [hUtU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
       _ = U * 1 * Uᵀ := by
-            rw [hUtU, Matrix.mul_one, Matrix.diagonal_mul_diagonal]
-            simp only [Matrix.mul_assoc]
+            rw [Matrix.diagonal_mul_diagonal]
             congr 2; ext i j
-            simp [Matrix.diagonal_apply, Matrix.one_apply,
-              inv_mul_cancel₀ (ne_of_gt (heig i))]
+            by_cases hij : i = j
+            · subst hij; simp [Matrix.diagonal_apply_eq, Matrix.one_apply_eq,
+                inv_mul_cancel₀ (ne_of_gt (heig i))]
+            · simp [Matrix.diagonal_apply_ne _ hij, Matrix.one_apply_ne hij]
       _ = 1 := by rw [Matrix.mul_one, hUUt]
   have hP_Pinv : P * Pinv = 1 := by
     have := congrArg Matrix.transpose hPinv_R
@@ -1030,12 +1059,13 @@ lemma loewner_step_pd {ι : Type*} [Fintype ι] [DecidableEq ι] {m : ℕ} (e : 
     have hPv : P.mulVec v = w := by rw [Matrix.mulVec_mulVec, hP_Pinv, Matrix.one_mulVec]
     have h1 : dotProduct v ((P * Q * Q * P).mulVec v) = dotProduct w ((Q * Q).mulVec w) := by
       rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hPv]
-      rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hP.1.eq, hPv]
+      rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hP.1.eq, hPv, Matrix.mulVec_mulVec]
     have h2 : c ^ 2 * dotProduct v v = dotProduct w (((c • Pinv) * (c • Pinv)).mulVec w) := by
       have hm : (c • Pinv) * (c • Pinv) = c ^ 2 • (Pinv * Pinv) := by
         ext i j; simp [Matrix.mul_apply, Finset.mul_sum]; congr 1; ext k; ring
-      rw [hm, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul, ← Matrix.mulVec_mulVec,
-        Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hPinv_sym.eq]
+      conv_rhs =>
+        rw [hm, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul, ← Matrix.mulVec_mulVec,
+          Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hPinv_sym.eq]
     linarith [hle v]
   -- Apply 4-line Löwner–Heinz to `Q ⪯ c • Pinv`!
   have hcPinv_pd : IsSymPD (c • Pinv) :=
@@ -1047,16 +1077,18 @@ lemma loewner_step_pd {ι : Type*} [Fintype ι] [DecidableEq ι] {m : ℕ} (e : 
   -- Substitute `w = R v`!
   intro v
   let w := R.mulVec v
+  have hR_tr : Rᵀ = R := hRpd.1.eq
   have hRw : Rinv.mulVec w = v := by
     have hRinv_R : Rinv * R = 1 := by
       have := congrArg Matrix.transpose hR_Rinv
-      simpa [Matrix.transpose_mul, hRpd.1.eq, hRinv_sym.eq] using this
+      rw [Matrix.transpose_mul, Matrix.transpose_one, hR_tr, hRinv_sym.eq] at this
+      exact this
     rw [Matrix.mulVec_mulVec, hRinv_R, Matrix.one_mulVec]
   have h := hQ_le.2 w
   rw [quad_eq_dot, Matrix.sub_mulVec, dotProduct_sub] at h
   have hlhs : dotProduct w (Q.mulVec w) = dotProduct v ((R * Q * R).mulVec v) := by
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
-      ← Matrix.mulVec_transpose, hRpd.1.eq]
+      ← Matrix.mulVec_transpose, hR_tr]
   have hrhs : dotProduct w ((c • Pinv).mulVec w) = c * dotProduct v v := by
     rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul, ← hRinv_sq, ← Matrix.mulVec_mulVec,
       Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hRinv_sym.eq, hRw]
@@ -1083,9 +1115,10 @@ lemma trace_pow_eq_sum_sortedEigs {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA
   have hpow : ∀ m : ℕ, A ^ m = U * Matrix.diagonal (fun k => (hAh.eigenvalues k) ^ m) * Uᵀ := by
     intro m; induction m with
     | zero =>
-      simp only [pow_zero, Matrix.diagonal_one, Matrix.mul_one, hUUt]
+      simp only [pow_zero, Matrix.diagonal_one, Matrix.mul_one, hUUt.symm]
     | succ m ih =>
-      rw [pow_succ, ih, hsp]
+      rw [pow_succ, ih]
+      conv_lhs => arg 2; rw [hsp]
       calc U * Matrix.diagonal (fun k => (hAh.eigenvalues k) ^ m) * Uᵀ *
             (U * Matrix.diagonal hAh.eigenvalues * Uᵀ)
           = U * Matrix.diagonal (fun k => (hAh.eigenvalues k) ^ m) * (Uᵀ * U) *
@@ -1147,13 +1180,18 @@ lemma log_majorization_sum_pow_le {n : ℕ} {a b : Fin n → ℝ}
       by_cases hm : m = 0
       · subst hm
         have h0 := hd_sum 1 (by omega)
-        simp only [Fin.sum_univ_one] at h0 ⊢
-        exact mul_nonneg (hf_nn 0) (by simpa using h0)
+        have hfilt : Finset.univ.filter (fun i : Fin 1 => i.1 < 1) = Finset.univ := by
+          ext i; simp [i.2]
+        rw [hfilt, Fin.sum_univ_one] at h0
+        rw [Fin.sum_univ_one]
+        exact mul_nonneg (hf_nn 0) h0
       · have hsplit : ∑ i : Fin (m + 1), f i * d i =
             ∑ i : Fin m, (f i.castSucc - f (Fin.last m)) * d i.castSucc +
             f (Fin.last m) * ∑ i : Fin (m + 1), d i := by
           rw [Fin.sum_univ_castSucc, Finset.mul_sum, Fin.sum_univ_castSucc]
-          simp_rw [sub_mul, Finset.sum_sub_distrib, Finset.mul_sum]; ring
+          simp_rw [sub_mul]
+          rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
+          ring
         rw [hsplit]
         refine add_nonneg ?_ ?_
         · exact ih (fun i => f i.castSucc - f (Fin.last m)) (fun i => d i.castSucc)
@@ -1173,7 +1211,7 @@ lemma log_majorization_sum_pow_le {n : ℕ} {a b : Fin n → ℝ}
               linarith)
         · have htot := hd_sum (m + 1) le_rfl
           have heq : Finset.univ.filter (fun i : Fin (m + 1) => i.1 < m + 1) = Finset.univ := by
-            ext i; simp [i.2]
+            ext i; simp
           rw [heq] at htot
           exact mul_nonneg (hf_nn (Fin.last m)) htot
   have hsum_nn := habel n c (fun i => y i - x i) hc_nn hc_anti hS
@@ -1295,6 +1333,7 @@ lemma matExp_summable {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) :
   refine Summable.of_norm_bounded (g := fun k => (matNormInf M) ^ k / (k.factorial : ℝ)) ?_ ?_
   · exact (NormedSpace.expSeries_div_hasSum_exp ℝ (matNormInf M)).summable
   · intro k
+    dsimp only
     rw [Real.norm_eq_abs, abs_mul, abs_inv, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _), div_eq_inv_mul]
     exact mul_le_mul_of_nonneg_left
       (le_trans (matNormInf_entry_le (M ^ k) i j) (matNormInf_pow_le M k)) (by positivity)
@@ -1318,9 +1357,12 @@ lemma matExp_norm_le {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) :
           exact mul_le_mul_of_nonneg_left
             (le_trans (matNormInf_entry_le (M ^ k) i j) (matNormInf_pow_le M k)) (by positivity))
         (NormedSpace.expSeries_div_hasSum_exp ℝ (matNormInf M)).summable
-    exact le_trans (norm_tsum_le_tsum_norm (by
-      simpa [Real.norm_eq_abs, abs_mul, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _)] using hsm))
-      (le_of_eq (tsum_congr fun k => by rw [Real.norm_eq_abs, abs_mul, abs_inv, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _)]))
+    have hne : (fun k : ℕ => ‖(k.factorial : ℝ)⁻¹ * (M ^ k) i j‖) =
+        (fun k : ℕ => (k.factorial : ℝ)⁻¹ * |(M ^ k) i j|) := funext fun k => by
+      rw [Real.norm_eq_abs, abs_mul, abs_inv, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _)]
+    have hsm_n : Summable (fun k : ℕ => ‖(k.factorial : ℝ)⁻¹ * (M ^ k) i j‖) := by
+      rwa [hne]
+    exact le_trans (norm_tsum_le_tsum_norm hsm_n) (le_of_eq (congrArg tsum hne))
   have hsmj : ∀ j : Fin n, Summable (fun k : ℕ => (k.factorial : ℝ)⁻¹ * |(M ^ k) i j|) := fun j =>
     Summable.of_nonneg_of_le (fun _ => by positivity)
       (fun k => by
@@ -1354,7 +1396,8 @@ lemma matExp_diagonal {n : ℕ} (d : Fin n → ℝ) :
   · subst hij
     rw [Matrix.diagonal_apply_eq]
     have h := (NormedSpace.expSeries_div_hasSum_exp ℝ (d i)).tsum_eq
-    rw [← h]; exact tsum_congr fun k => by rw [Matrix.diagonal_pow, Matrix.diagonal_apply_eq, div_eq_inv_mul]
+    rw [Real.exp_eq_exp_ℝ, ← h]
+    exact tsum_congr fun k => by rw [Matrix.diagonal_pow, Matrix.diagonal_apply_eq, div_eq_inv_mul]
   · rw [Matrix.diagonal_apply_ne _ hij]
     exact (tsum_congr fun k => by rw [Matrix.diagonal_pow, Matrix.diagonal_apply_ne _ hij, mul_zero]).trans tsum_zero
 
@@ -1427,7 +1470,7 @@ lemma matExp_smul_pow {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.IsSymm)
         U * Matrix.diagonal (fun k => (1 / (m : ℝ)) * hMh.eigenvalues k) * Uᵀ := by
       conv_lhs => rw [hsp]
       ext i j; simp only [Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply, Matrix.diagonal_apply,
-        mul_ite, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+        mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
         Finset.mul_sum]
       exact Finset.sum_congr rfl fun k _ => by ring
     rw [hs, matExp_conj_orth hUtU hUUt, matExp_diagonal]
@@ -1436,13 +1479,18 @@ lemma matExp_smul_pow {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.IsSymm)
   have hpow : ∀ r : ℕ, (U * Matrix.diagonal (fun k => Real.exp ((1 / (m : ℝ)) * hMh.eigenvalues k)) * Uᵀ) ^ r =
       U * Matrix.diagonal (fun k => (Real.exp ((1 / (m : ℝ)) * hMh.eigenvalues k)) ^ r) * Uᵀ := by
     intro r; induction r with
-    | zero => simp [Matrix.diagonal_one, hUUt]
+    | zero => simp only [pow_zero, Matrix.diagonal_one, Matrix.mul_one, hUUt.symm]
     | succ r ih =>
       rw [pow_succ, ih]
       calc _ = U * (Matrix.diagonal (fun k => (Real.exp ((1 / (m : ℝ)) * hMh.eigenvalues k)) ^ r) *
             (Uᵀ * U) * Matrix.diagonal (fun k => Real.exp ((1 / (m : ℝ)) * hMh.eigenvalues k))) * Uᵀ := by
               simp only [Matrix.mul_assoc]
-        _ = _ := by rw [hUtU, Matrix.mul_one, Matrix.diagonal_mul_diagonal]; congr 2; simp [pow_succ]
+        _ = U * Matrix.diagonal (fun k => (Real.exp ((1 / (m : ℝ)) * hMh.eigenvalues k)) ^ (r + 1)) * Uᵀ := by
+              rw [hUtU, Matrix.mul_one, Matrix.diagonal_mul_diagonal]
+              congr 2; ext i j
+              by_cases hij : i = j
+              · subst hij; simp [Matrix.diagonal_apply_eq, pow_succ]
+              · simp [Matrix.diagonal_apply_ne _ hij]
   rw [h1, hpow m, h2]
   congr 2; ext i j
   simp only [Matrix.diagonal_apply]
@@ -1471,21 +1519,26 @@ lemma matExp_sub_one_sub_self_le {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) :
       Summable (fun k : ℕ => ((k + 2).factorial : ℝ)⁻¹ * |(M ^ (k + 2)) i j|) := fun j =>
     Summable.of_nonneg_of_le (fun _ => by positivity)
       (fun k => by
+        change ((k + 2).factorial : ℝ)⁻¹ * |(M ^ (k + 2)) i j| ≤
+          (matNormInf M) ^ (k + 2) / ((k + 2).factorial : ℝ)
         rw [div_eq_inv_mul]
         exact mul_le_mul_of_nonneg_left
           (le_trans (matNormInf_entry_le (M ^ (k + 2)) i j) (matNormInf_pow_le M (k + 2))) (by positivity))
       ((NormedSpace.expSeries_div_hasSum_exp ℝ (matNormInf M)).summable.comp_injective
-        (fun a b h => by omega))
+        (f := fun k : ℕ => k + 2) (fun a b h => by omega))
   have hfact : ∀ k : ℕ, (k.factorial : ℝ) ≤ ((k + 2).factorial : ℝ) := fun k => by
     exact_mod_cast Nat.factorial_le (by omega)
   calc ∑ j, |(matExp M - (1 + M)) i j|
       = ∑ j, |∑' k : ℕ, (((k + 2).factorial : ℝ)⁻¹ * (M ^ (k + 2)) i j)| :=
           Finset.sum_congr rfl fun j _ => by rw [hent j]
     _ ≤ ∑ j, ∑' k : ℕ, (((k + 2).factorial : ℝ)⁻¹ * |(M ^ (k + 2)) i j|) :=
-          Finset.sum_le_sum fun j _ =>
-            le_trans (norm_tsum_le_tsum_norm (by
-              simpa [Real.norm_eq_abs, abs_mul, abs_inv, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _)] using hsm_tail j))
-              (le_of_eq (tsum_congr fun k => by rw [Real.norm_eq_abs, abs_mul, abs_inv, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _)]))
+          Finset.sum_le_sum fun j _ => by
+            have hne : (fun k : ℕ => ‖((k + 2).factorial : ℝ)⁻¹ * (M ^ (k + 2)) i j‖) =
+                (fun k : ℕ => ((k + 2).factorial : ℝ)⁻¹ * |(M ^ (k + 2)) i j|) := funext fun k => by
+              rw [Real.norm_eq_abs, abs_mul, abs_inv, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _)]
+            have hsm_n : Summable (fun k : ℕ => ‖((k + 2).factorial : ℝ)⁻¹ * (M ^ (k + 2)) i j‖) := by
+              rwa [hne]
+            exact le_trans (norm_tsum_le_tsum_norm hsm_n) (le_of_eq (congrArg tsum hne))
     _ = ∑' k : ℕ, ((k + 2).factorial : ℝ)⁻¹ * ∑ j, |(M ^ (k + 2)) i j| := by
           rw [← Summable.tsum_finsetSum (fun j _ => hsm_tail j)]
           exact tsum_congr fun k => (Finset.mul_sum _ _ _).symm
@@ -1533,12 +1586,18 @@ theorem trace_pow_mul_le_trace_mul_pow {n : ℕ} {X Y : Matrix (Fin n) (Fin n) �
     have heig : ∀ k, 0 < hAh.eigenvalues k := (isSymPD_iff_eigenvalues_pos hA.1).mp hA
     have hp : A ^ m = U * Matrix.diagonal (fun k => (hAh.eigenvalues k) ^ m) * Uᵀ := by
       induction m with
-      | zero => simp [Matrix.diagonal_one, hUUt]
+      | zero => simp only [pow_zero, Matrix.diagonal_one, Matrix.mul_one, hUUt.symm]
       | succ m ih =>
-        rw [pow_succ, ih, hsp]
+        rw [pow_succ, ih]
+        conv_lhs => arg 2; rw [hsp]
         calc _ = U * (Matrix.diagonal (fun k => (hAh.eigenvalues k) ^ m) * (Uᵀ * U) *
               Matrix.diagonal hAh.eigenvalues) * Uᵀ := by simp only [Matrix.mul_assoc]
-          _ = _ := by rw [hUtU, Matrix.mul_one, Matrix.diagonal_mul_diagonal]; congr 2; simp [pow_succ]
+          _ = U * Matrix.diagonal (fun k => (hAh.eigenvalues k) ^ (m + 1)) * Uᵀ := by
+                rw [hUtU, Matrix.mul_one, Matrix.diagonal_mul_diagonal]
+                congr 2; ext i j
+                by_cases hij : i = j
+                · subst hij; simp [Matrix.diagonal_apply_eq, pow_succ]
+                · simp [Matrix.diagonal_apply_ne _ hij]
     refine ⟨by rw [hp]; change (U * _ * Uᵀ)ᵀ = _; simp [Matrix.transpose_mul, Matrix.mul_assoc], fun x hx => ?_⟩
     rw [quad_eq_dot, hp, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
       ← Matrix.mulVec_transpose]
@@ -1550,7 +1609,7 @@ theorem trace_pow_mul_le_trace_mul_pow {n : ℕ} {X Y : Matrix (Fin n) (Fin n) �
     refine Finset.sum_pos' (fun k _ => by
       have : (Uᵀ.mulVec x) k * ((hAh.eigenvalues k) ^ m * (Uᵀ.mulVec x) k) =
           (hAh.eigenvalues k) ^ m * ((Uᵀ.mulVec x) k) ^ 2 := by ring
-      rw [this]; exact mul_nonneg (by positivity) (sq_nonneg _))
+      rw [this]; exact mul_nonneg (pow_nonneg (le_of_lt (heig k)) m) (sq_nonneg _))
       ⟨k0, Finset.mem_univ k0, by
         have : (Uᵀ.mulVec x) k0 * ((hAh.eigenvalues k0) ^ m * (Uᵀ.mulVec x) k0) =
             (hAh.eigenvalues k0) ^ m * ((Uᵀ.mulVec x) k0) ^ 2 := by ring
@@ -1636,12 +1695,15 @@ theorem trace_pow_mul_le_trace_mul_pow {n : ℕ} {X Y : Matrix (Fin n) (Fin n) �
         ∏ i ∈ Finset.univ.filter (fun i : Fin n => i.1 < k), a i := by
     intro k hk a hpos hanti I
     let emb := I.1.orderEmbOfFin I.2
-    have hidx : ∀ j : Fin k, j.1 ≤ (emb j).1 := fun j => by
-      induction j using Fin.induction with
-      | zero => exact Nat.zero_le _
-      | succ j ih =>
-        have hlt : emb j.castSucc < emb j.succ := emb.strictMono (by exact Fin.castSucc_lt_succ)
-        exact Nat.succ_le_of_lt (lt_of_le_of_lt ih hlt)
+    have hidx : ∀ j : Fin k, j.1 ≤ (emb j).1 := by
+      have hnat : ∀ (t : ℕ) (ht : t < k), t ≤ (emb ⟨t, ht⟩).1 := fun t => by
+        induction t with
+        | zero => intro _; exact Nat.zero_le _
+        | succ t ih =>
+          intro ht
+          have hlt : emb ⟨t, by omega⟩ < emb ⟨t + 1, ht⟩ := emb.strictMono (Fin.mk_lt_mk.mpr (by omega))
+          exact Nat.succ_le_of_lt (lt_of_le_of_lt (ih (by omega)) hlt)
+      intro j; exact hnat j.1 j.2
     have h1 : ∏ i ∈ I.1, a i = ∏ j : Fin k, a (emb j) :=
       (Finset.prod_bij (fun j _ => emb j)
         (fun j _ => Finset.orderEmbOfFin_mem I.1 I.2 j)
@@ -1654,7 +1716,7 @@ theorem trace_pow_mul_le_trace_mul_pow {n : ℕ} {X Y : Matrix (Fin n) (Fin n) �
         ∏ j : Fin k, a ⟨j.1, lt_of_lt_of_le j.2 hk⟩ :=
       (Finset.prod_bij (fun j _ => ⟨j.1, lt_of_lt_of_le j.2 hk⟩)
         (fun j _ => Finset.mem_filter.mpr ⟨Finset.mem_univ _, j.2⟩)
-        (fun _ _ _ _ h => Fin.ext (congrArg Fin.val h))
+        (fun _ _ _ _ h => Fin.ext (congrArg (Fin.val (n := n)) h))
         (fun x hx => ⟨⟨x.1, (Finset.mem_filter.mp hx).2⟩, Finset.mem_univ _, rfl⟩)
         (fun _ _ => rfl)).symm
     rw [h1, h2]
@@ -1673,28 +1735,36 @@ theorem trace_pow_mul_le_trace_mul_pow {n : ℕ} {X Y : Matrix (Fin n) (Fin n) �
     let e : SubK n k ≃ Fin m := Fintype.equivFin (SubK n k)
     let CP := (compoundMat k P).reindex e e
     let CQ := (compoundMat k Q).reindex e e
+    have hre_mul : ∀ A B : Matrix (SubK n k) (SubK n k) ℝ,
+        A.reindex e e * B.reindex e e = (A * B).reindex e e := fun A B => by
+      ext i j; simp only [Matrix.mul_apply, Matrix.reindex_apply, Matrix.submatrix_apply]
+      exact Equiv.sum_comp e.symm (fun s => A (e.symm i) s * B s (e.symm j))
+    have hre_quad : ∀ (M : Matrix (SubK n k) (SubK n k) ℝ) (v : Fin m → ℝ),
+        dotProduct v ((M.reindex e e).mulVec v) = dotProduct (v ∘ e) (M.mulVec (v ∘ e)) := by
+      intro M v
+      simp only [dotProduct, Matrix.mulVec, Matrix.reindex_apply, Matrix.submatrix_apply, Function.comp_apply]
+      rw [← Equiv.sum_comp e.symm (fun s => v (e s) * ∑ t : SubK n k, M s t * v (e t))]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Equiv.apply_symm_apply]
+      congr 1
+      exact (Equiv.sum_comp e.symm (fun t => M (e.symm i) t * v (e t))).symm.trans
+        (Finset.sum_congr rfl fun j _ => by simp [Equiv.apply_symm_apply])
+    have hre_dot : ∀ v : Fin m → ℝ, dotProduct v v = dotProduct (v ∘ e) (v ∘ e) := fun v => by
+      simp only [dotProduct, Function.comp_apply]
+      exact (Equiv.sum_comp e (fun s => v (e s) * v (e s))).symm
     have hre_pd : ∀ {M : Matrix (SubK n k) (SubK n k) ℝ},
         (M.IsSymm ∧ ∀ x : SubK n k → ℝ, x ≠ 0 → 0 < dotProduct x (M.mulVec x)) → IsSymPD (M.reindex e e) := by
       intro M hM
       refine ⟨by ext i j; exact congrFun (congrFun hM.1 (e.symm i)) (e.symm j), fun x hx => ?_⟩
       have hne : x ∘ e ≠ 0 := fun h0 => hx (funext fun i => by simpa using congrFun h0 (e.symm i))
-      have hq := hM.2 (x ∘ e) hne
-      rw [quad_eq_dot]
-      convert hq using 1
-      simp only [dotProduct, Matrix.mulVec, Matrix.reindex_apply, Matrix.submatrix_apply]
-      rw [← Equiv.sum_comp e]; refine Finset.sum_congr rfl fun i _ => ?_
-      congr 1; exact (Equiv.sum_comp e (fun s => M (e.symm (e i)) s * x (e s))).symm.trans (by simp)
+      rw [quad_eq_dot, hre_quad]
+      exact hM.2 (x ∘ e) hne
     have hCP_pd : IsSymPD CP := hre_pd (compoundMat_isSymPD k hP)
     have hCQ_pd : IsSymPD CQ := hre_pd (compoundMat_isSymPD k hQ)
     have hCR_eq : symSqrt hCP_pd.1 = (compoundMat k (symSqrt hP.1)).reindex e e := by
       refine sym_pd_sqrt_unique (symSqrt_spec hCP_pd).1
         (hre_pd (compoundMat_isSymPD k (symSqrt_spec hP).1)) ?_
-      rw [(symSqrt_spec hCP_pd).2]
-      ext i j
-      simp only [CP, Matrix.mul_apply, Matrix.reindex_apply, Matrix.submatrix_apply]
-      rw [← Equiv.sum_comp e.symm]
-      conv_rhs => rw [← (symSqrt_spec hP).2, compoundMat_mul, Matrix.mul_apply]
-      rfl
+      rw [(symSqrt_spec hCP_pd).2, hre_mul, ← compoundMat_mul, (symSqrt_spec hP).2]
     let c2 : ℝ := ∏ i ∈ Finset.univ.filter (fun i : Fin n => i.1 < k), sortedEigs h2.1 i
     have h2_pos : ∀ i, 0 < sortedEigs h2.1 i := fun i =>
       (isSymPD_iff_eigenvalues_pos h2.1).mp h2 _
@@ -1704,19 +1774,10 @@ theorem trace_pow_mul_le_trace_mul_pow {n : ℕ} {X Y : Matrix (Fin n) (Fin n) �
       intro v
       rw [Real.sq_sqrt (le_of_lt hc2_pos)]
       have hmul_eq : CP * CQ * CQ * CP = (compoundMat k (P * (Q ^ 2) * P)).reindex e e := by
-        have hre_mul : ∀ A B : Matrix (SubK n k) (SubK n k) ℝ,
-            A.reindex e e * B.reindex e e = (A * B).reindex e e := fun A B => by
-          ext i j; simp only [Matrix.mul_apply, Matrix.reindex_apply, Matrix.submatrix_apply]
-          exact Equiv.sum_comp e.symm (fun s => A (e.symm i) s * B s (e.symm j))
         simp only [CP, CQ, hre_mul, ← compoundMat_mul, pow_two, Matrix.mul_assoc]
-      rw [hmul_eq]
-      have h := (htop_bound k h2 (le_of_lt hc2_pos)).mp
+      rw [hmul_eq, hre_quad, hre_dot]
+      exact (htop_bound k h2 (le_of_lt hc2_pos)).mp
         (fun I => hprefix_max k hk h2_pos (sortedEigs_antitone h2.1) I) (v ∘ e)
-      convert h using 1
-      · simp only [dotProduct, Matrix.mulVec, Matrix.reindex_apply, Matrix.submatrix_apply]
-        rw [← Equiv.sum_comp e]; refine Finset.sum_congr rfl fun i _ => ?_
-        congr 1; exact (Equiv.sum_comp e (fun s => compoundMat k (P * Q ^ 2 * P) (e.symm (e i)) s * v (e s))).symm.trans (by simp)
-      · congr 1; exact (Equiv.sum_comp e (fun s => v (e s) * v (e s))).symm.trans (by simp)
     have hstep := loewner_step_pd e hCP_pd hCQ_pd (Real.sqrt_pos.mpr hc2_pos) hsq_bound
     have h1_bound : ∀ v : SubK n k → ℝ,
         dotProduct v ((compoundMat k (symSqrt hP.1 * Q * symSqrt hP.1)).mulVec v) ≤
@@ -1725,24 +1786,17 @@ theorem trace_pow_mul_le_trace_mul_pow {n : ℕ} {X Y : Matrix (Fin n) (Fin n) �
       have h := hstep (v ∘ e.symm)
       have hmul_eq : symSqrt hCP_pd.1 * CQ * symSqrt hCP_pd.1 =
           (compoundMat k (symSqrt hP.1 * Q * symSqrt hP.1)).reindex e e := by
-        have hre_mul : ∀ A B : Matrix (SubK n k) (SubK n k) ℝ,
-            A.reindex e e * B.reindex e e = (A * B).reindex e e := fun A B => by
-          ext i j; simp only [Matrix.mul_apply, Matrix.reindex_apply, Matrix.submatrix_apply]
-          exact Equiv.sum_comp e.symm (fun s => A (e.symm i) s * B s (e.symm j))
         rw [hCR_eq]; simp only [CQ, hre_mul, ← compoundMat_mul]
-      rw [hmul_eq] at h
-      convert h using 1
-      · simp only [dotProduct, Matrix.mulVec, Matrix.reindex_apply, Matrix.submatrix_apply]
-        rw [← Equiv.sum_comp e.symm]; refine Finset.sum_congr rfl fun i _ => ?_
-        congr 1; exact (Equiv.sum_comp e.symm (fun s => compoundMat k (symSqrt hP.1 * Q * symSqrt hP.1) i s * v s)).symm.trans (by simp)
-      · congr 1; exact (Equiv.sum_comp e.symm (fun s => v s * v s)).symm.trans (by simp)
+      rw [hmul_eq, hre_quad, hre_dot] at h
+      have hcomp : (v ∘ e.symm) ∘ e = v := funext fun s => by simp
+      rwa [hcomp] at h
     let J0 : SubK n k := ⟨Finset.univ.filter (fun i : Fin n => i.1 < k), by
       have : (Finset.univ.filter (fun i : Fin n => i.1 < k)).card = k := by
         have hbij : (Finset.univ.filter (fun i : Fin n => i.1 < k)).card =
             (Finset.univ : Finset (Fin k)).card :=
           Finset.card_bij (fun i hi => ⟨i.1, (Finset.mem_filter.mp hi).2⟩)
             (fun _ _ => Finset.mem_univ _)
-            (fun _ _ _ _ h => Fin.ext (congrArg Fin.val h))
+            (fun _ _ _ _ h => Fin.ext (congrArg (Fin.val (n := n)) h))
             (fun j _ => ⟨⟨j.1, lt_of_lt_of_le j.2 hk⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, j.2⟩, rfl⟩)
         simpa using hbij
       exact this⟩
@@ -1861,6 +1915,113 @@ theorem trace_pow_mul_le_trace_mul_pow {n : ℕ} {X Y : Matrix (Fin n) (Fin n) �
         show 2 ^ r + 2 ^ r = 2 ^ (r + 1) by ring]
     linarith
 
+private lemma matNormInf_pow_sub_pow_le {n : ℕ} (U V : Matrix (Fin n) (Fin n) ℝ) (m : ℕ) {K : ℝ}
+    (hU : matNormInf U ≤ K) (hV : matNormInf V ≤ K) (hK : 0 ≤ K) :
+    matNormInf (U ^ m - V ^ m) ≤ (m : ℝ) * K ^ (m - 1) * matNormInf (U - V) := by
+  induction m with
+  | zero =>
+    simp only [pow_zero, sub_self, Nat.cast_zero, zero_mul]
+    exact matNormInf_le_of_row le_rfl fun _ => by simp
+  | succ m ih =>
+    by_cases hm0 : m = 0
+    · subst hm0; simp
+    · have hsplit : U ^ (m + 1) - V ^ (m + 1) =
+          (U - V) * U ^ m + V * (U ^ m - V ^ m) := by
+        simp only [Matrix.sub_mul, Matrix.mul_sub, pow_succ']; abel
+      have h1 : matNormInf ((U - V) * U ^ m) ≤ matNormInf (U - V) * K ^ m :=
+        le_trans (matNormInf_mul_le _ _)
+          (mul_le_mul_of_nonneg_left
+            (le_trans (matNormInf_pow_le U m) (pow_le_pow_left₀ (matNormInf_nonneg U) hU m))
+            (matNormInf_nonneg _))
+      have h2 : matNormInf (V * (U ^ m - V ^ m)) ≤ K * ((m : ℝ) * K ^ (m - 1) * matNormInf (U - V)) :=
+        le_trans (matNormInf_mul_le _ _)
+          (mul_le_mul hV ih (matNormInf_nonneg _) hK)
+      have hKpow : K * K ^ (m - 1) = K ^ m := by
+        rw [← pow_succ', show m - 1 + 1 = m by omega]
+      calc matNormInf (U ^ (m + 1) - V ^ (m + 1))
+          ≤ matNormInf ((U - V) * U ^ m) + matNormInf (V * (U ^ m - V ^ m)) := by
+            rw [hsplit]; exact matNormInf_add_le _ _
+        _ ≤ matNormInf (U - V) * K ^ m + K * ((m : ℝ) * K ^ (m - 1) * matNormInf (U - V)) :=
+            add_le_add h1 h2
+        _ = ((m + 1 : ℕ) : ℝ) * K ^ m * matNormInf (U - V) := by
+            rw [show K * ((m : ℝ) * K ^ (m - 1) * matNormInf (U - V)) =
+                (m : ℝ) * (K * K ^ (m - 1)) * matNormInf (U - V) by ring, hKpow]
+            push_cast; ring
+
+private lemma matExp_trotter_diff {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) {m : ℕ} (hm1 : 1 ≤ m) :
+    let M : ℝ := matNormInf A + matNormInf B
+    let Am : Matrix (Fin n) (Fin n) ℝ := (1 / (m : ℝ)) • A
+    let Bm : Matrix (Fin n) (Fin n) ℝ := (1 / (m : ℝ)) • B
+    matNormInf (matExp Am * matExp Bm - matExp (Am + Bm)) ≤
+      5 * M ^ 2 * Real.exp (2 * M) / (m : ℝ) ^ 2 := by
+  intro M Am Bm
+  have hM_nn : 0 ≤ M := add_nonneg (matNormInf_nonneg A) (matNormInf_nonneg B)
+  have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr (by omega)
+  have hAm_n : matNormInf Am ≤ matNormInf A / (m : ℝ) := by
+    rw [show Am = (1 / (m : ℝ)) • A from rfl, matNormInf_smul, abs_of_pos (by positivity)]; ring_nf; rfl
+  have hBm_n : matNormInf Bm ≤ matNormInf B / (m : ℝ) := by
+    rw [show Bm = (1 / (m : ℝ)) • B from rfl, matNormInf_smul, abs_of_pos (by positivity)]; ring_nf; rfl
+  have hABm_n : matNormInf (Am + Bm) ≤ M / (m : ℝ) :=
+    le_trans (matNormInf_add_le Am Bm)
+      (by rw [show M / (m : ℝ) = matNormInf A / (m : ℝ) + matNormInf B / (m : ℝ) by ring]
+          exact add_le_add hAm_n hBm_n)
+  have hA2 : matNormInf Am ≤ M / (m : ℝ) :=
+    le_trans hAm_n (div_le_div_of_nonneg_right (by linarith [matNormInf_nonneg B]) (le_of_lt hm_pos))
+  have hB2 : matNormInf Bm ≤ M / (m : ℝ) :=
+    le_trans hBm_n (div_le_div_of_nonneg_right (by linarith [matNormInf_nonneg A]) (le_of_lt hm_pos))
+  let RA := matExp Am - (1 + Am)
+  let RB := matExp Bm - (1 + Bm)
+  let RAB := matExp (Am + Bm) - (1 + (Am + Bm))
+  have hdecomp : matExp Am * matExp Bm - matExp (Am + Bm) =
+      Am * Bm + RA * matExp Bm + (1 + Am) * RB - RAB := by
+    dsimp only [RA, RB, RAB]
+    simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.add_mul, Matrix.mul_add, Matrix.one_mul,
+      Matrix.mul_one]
+    abel
+  have hrem_bd : ∀ X : Matrix (Fin n) (Fin n) ℝ, matNormInf X ≤ M / (m : ℝ) →
+      matNormInf (matExp X - (1 + X)) ≤ (M / (m : ℝ)) ^ 2 * Real.exp M := fun X hX =>
+    le_trans (matExp_sub_one_sub_self_le X)
+      (mul_le_mul (pow_le_pow_left₀ (matNormInf_nonneg _) hX 2)
+        (Real.exp_le_exp.mpr (le_trans hX (div_le_self hM_nn (by exact_mod_cast hm1))))
+        (le_of_lt (Real.exp_pos _)) (by positivity))
+  have hRA : matNormInf RA ≤ (M / (m : ℝ)) ^ 2 * Real.exp M := hrem_bd Am hA2
+  have hRB : matNormInf RB ≤ (M / (m : ℝ)) ^ 2 * Real.exp M := hrem_bd Bm hB2
+  have hRAB : matNormInf RAB ≤ (M / (m : ℝ)) ^ 2 * Real.exp M := hrem_bd (Am + Bm) hABm_n
+  have hBm_e : matNormInf (matExp Bm) ≤ Real.exp M :=
+    le_trans (matExp_norm_le Bm) (Real.exp_le_exp.mpr (le_trans hB2 (div_le_self hM_nn (by exact_mod_cast hm1))))
+  have h1Am_e : matNormInf (1 + Am) ≤ Real.exp M := by
+    calc matNormInf (1 + Am)
+        ≤ 1 + matNormInf Am := le_trans (matNormInf_add_le 1 Am) (add_le_add matNormInf_one_le le_rfl)
+      _ ≤ Real.exp (matNormInf Am) := by linarith [Real.add_one_le_exp (matNormInf Am)]
+      _ ≤ Real.exp M := Real.exp_le_exp.mpr (le_trans hA2 (div_le_self hM_nn (by exact_mod_cast hm1)))
+  have h1_AB : matNormInf (Am * Bm) ≤ (M / (m : ℝ)) ^ 2 :=
+    le_trans (matNormInf_mul_le _ _) (by rw [sq]; exact mul_le_mul hA2 hB2 (matNormInf_nonneg _) (by positivity))
+  have hsum : matNormInf (matExp Am * matExp Bm - matExp (Am + Bm)) ≤
+      (M / (m : ℝ)) ^ 2 + (M / (m : ℝ)) ^ 2 * Real.exp M * Real.exp M +
+      Real.exp M * ((M / (m : ℝ)) ^ 2 * Real.exp M) + (M / (m : ℝ)) ^ 2 * Real.exp M := by
+    rw [hdecomp]
+    exact le_trans (matNormInf_sub_le _ _)
+      (add_le_add (le_trans (matNormInf_add_le _ _)
+        (add_le_add (le_trans (matNormInf_add_le _ _)
+          (add_le_add h1_AB
+            (le_trans (matNormInf_mul_le _ _) (mul_le_mul hRA hBm_e (matNormInf_nonneg _) (by positivity)))))
+          (le_trans (matNormInf_mul_le _ _) (mul_le_mul h1Am_e hRB (matNormInf_nonneg _) (le_of_lt (Real.exp_pos M))))))
+        hRAB)
+  have he1 : 1 ≤ Real.exp M := Real.one_le_exp hM_nn
+  have he2 : Real.exp M ≤ Real.exp (2 * M) := Real.exp_le_exp.mpr (by linarith)
+  refine le_trans hsum ?_
+  have hsq : (M / (m : ℝ)) ^ 2 = M ^ 2 / (m : ℝ) ^ 2 := by ring
+  rw [hsq]
+  have hsq_nn : 0 ≤ M ^ 2 / (m : ℝ) ^ 2 := by positivity
+  have hfac : M ^ 2 / (m : ℝ) ^ 2 + M ^ 2 / (m : ℝ) ^ 2 * Real.exp M * Real.exp M +
+      Real.exp M * (M ^ 2 / (m : ℝ) ^ 2 * Real.exp M) + M ^ 2 / (m : ℝ) ^ 2 * Real.exp M =
+      (1 + 2 * Real.exp (2 * M) + Real.exp M) * (M ^ 2 / (m : ℝ) ^ 2) := by
+    rw [show 2 * M = M + M by ring, Real.exp_add]; ring
+  rw [hfac]
+  calc (1 + 2 * Real.exp (2 * M) + Real.exp M) * (M ^ 2 / (m : ℝ) ^ 2)
+      ≤ (5 * Real.exp (2 * M)) * (M ^ 2 / (m : ℝ) ^ 2) := mul_le_mul_of_nonneg_right (by linarith) hsq_nn
+    _ = 5 * M ^ 2 * Real.exp (2 * M) / (m : ℝ) ^ 2 := by ring
+
 /-- **Full `n × n` Real Symmetric Golden–Thompson Trace Inequality**:
 For ALL `n : ℕ` and ALL real symmetric matrices `A, B : Matrix (Fin n) (Fin n) ℝ`,
 **`Tr(exp(A + B)) ≤ Tr(exp(A) * exp(B))`**! -/
@@ -1869,7 +2030,6 @@ theorem golden_thompson_inequality {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
     (matExp (A + B)).trace ≤ (matExp A * matExp B).trace := by
   let M : ℝ := matNormInf A + matNormInf B
   have hM_nn : 0 ≤ M := add_nonneg (matNormInf_nonneg A) (matNormInf_nonneg B)
-  -- For every `r : ℕ`, let `m = 2^r` and compare `Tr((e^{A/m} e^{B/m})^m)` with `Tr(e^{A+B})`!
   have hstep_gt : ∀ r : ℕ,
       let m : ℕ := 2 ^ r
       let U : Matrix (Fin n) (Fin n) ℝ := matExp ((1 / (m : ℝ)) • A) * matExp ((1 / (m : ℝ)) • B)
@@ -1881,41 +2041,6 @@ theorem golden_thompson_inequality {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
     have h := trace_pow_mul_le_trace_mul_pow hX hY r
     rw [matExp_smul_pow hA m hm1, matExp_smul_pow hB m hm1] at h
     exact h
-  -- Elementary telescoping `‖U^m - V^m‖_∞ ≤ m * K^(m-1) * ‖U - V‖_∞`
-  have htelescope : ∀ (U V : Matrix (Fin n) (Fin n) ℝ) (m : ℕ) {K : ℝ},
-      matNormInf U ≤ K → matNormInf V ≤ K → 0 ≤ K →
-      matNormInf (U ^ m - V ^ m) ≤ (m : ℝ) * K ^ (m - 1) * matNormInf (U - V) := by
-    intro U V m K hU hV hK
-    induction m with
-    | zero =>
-      simp only [pow_zero, sub_self, Nat.cast_zero, zero_mul]
-      exact matNormInf_le_of_row le_rfl fun _ => by simp
-    | succ m ih =>
-      by_cases hm0 : m = 0
-      · subst hm0; simp
-      · have hsplit : U ^ (m + 1) - V ^ (m + 1) =
-            (U - V) * U ^ m + V * (U ^ m - V ^ m) := by
-          simp only [Matrix.sub_mul, Matrix.mul_sub, pow_succ', pow_succ]; abel
-        have h1 : matNormInf ((U - V) * U ^ m) ≤ matNormInf (U - V) * K ^ m :=
-          le_trans (matNormInf_mul_le _ _)
-            (mul_le_mul_of_nonneg_left
-              (le_trans (matNormInf_pow_le U m) (pow_le_pow_left₀ (matNormInf_nonneg U) hU m))
-              (matNormInf_nonneg _))
-        have h2 : matNormInf (V * (U ^ m - V ^ m)) ≤ K * ((m : ℝ) * K ^ (m - 1) * matNormInf (U - V)) :=
-          le_trans (matNormInf_mul_le _ _)
-            (mul_le_mul hV ih (matNormInf_nonneg _) hK)
-        have hKpow : K * K ^ (m - 1) = K ^ m := by
-          rw [← pow_succ', show m - 1 + 1 = m by omega]
-        calc matNormInf (U ^ (m + 1) - V ^ (m + 1))
-            ≤ matNormInf ((U - V) * U ^ m) + matNormInf (V * (U ^ m - V ^ m)) :=
-              hsplit ▸ matNormInf_add_le _ _
-          _ ≤ matNormInf (U - V) * K ^ m + K * ((m : ℝ) * K ^ (m - 1) * matNormInf (U - V)) :=
-              add_le_add h1 h2
-          _ = ((m + 1 : ℕ) : ℝ) * K ^ m * matNormInf (U - V) := by
-              rw [show K * ((m : ℝ) * K ^ (m - 1) * matNormInf (U - V)) =
-                  (m : ℝ) * (K * K ^ (m - 1)) * matNormInf (U - V) by ring, hKpow]
-              push_cast; ring
-  -- Error bound `|(U_m^m).trace - (e^{A+B}).trace| ≤ n * C / m`!
   let C : ℝ := 5 * M ^ 2 * Real.exp (3 * M)
   have htr_err : ∀ r : ℕ,
       let m : ℕ := 2 ^ r
@@ -1947,79 +2072,8 @@ theorem golden_thompson_inequality {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
             exact add_le_add hAm_n hBm_n)
     have hK_V : matNormInf V ≤ Real.exp (M / (m : ℝ)) :=
       le_trans (matExp_norm_le (Am + Bm)) (Real.exp_le_exp.mpr hABm_n)
-    have hUV : matNormInf (U - V) ≤ 5 * M ^ 2 * Real.exp (2 * M) / (m : ℝ) ^ 2 := by
-      let RA := matExp Am - (1 + Am)
-      let RB := matExp Bm - (1 + Bm)
-      let RAB := matExp (Am + Bm) - (1 + (Am + Bm))
-      have hdecomp : U - V = Am * Bm + RA * matExp Bm + (1 + Am) * RB - RAB := by
-        dsimp only [U, V, RA, RB, RAB]
-        simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.add_mul, Matrix.mul_add, Matrix.one_mul,
-          Matrix.mul_one]
-        abel
-      have hRA : matNormInf RA ≤ (M / (m : ℝ)) ^ 2 * Real.exp M := by
-        have h1 := matExp_sub_one_sub_self_le Am
-        have h2 : matNormInf Am ≤ M / (m : ℝ) :=
-          le_trans hAm_n (div_le_div_of_nonneg_right (by linarith [matNormInf_nonneg B]) (le_of_lt hm_pos))
-        have h3 : matNormInf Am ≤ M := le_trans h2 (div_le_self hM_nn (by exact_mod_cast hm1))
-        exact le_trans h1 (mul_le_mul (pow_le_pow_left₀ (matNormInf_nonneg _) h2 2)
-          (Real.exp_le_exp.mpr h3) (le_of_lt (Real.exp_pos _)) (by positivity))
-      have hRB : matNormInf RB ≤ (M / (m : ℝ)) ^ 2 * Real.exp M := by
-        have h1 := matExp_sub_one_sub_self_le Bm
-        have h2 : matNormInf Bm ≤ M / (m : ℝ) :=
-          le_trans hBm_n (div_le_div_of_nonneg_right (by linarith [matNormInf_nonneg A]) (le_of_lt hm_pos))
-        have h3 : matNormInf Bm ≤ M := le_trans h2 (div_le_self hM_nn (by exact_mod_cast hm1))
-        exact le_trans h1 (mul_le_mul (pow_le_pow_left₀ (matNormInf_nonneg _) h2 2)
-          (Real.exp_le_exp.mpr h3) (le_of_lt (Real.exp_pos _)) (by positivity))
-      have hRAB : matNormInf RAB ≤ (M / (m : ℝ)) ^ 2 * Real.exp M := by
-        have h1 := matExp_sub_one_sub_self_le (Am + Bm)
-        have h3 : matNormInf (Am + Bm) ≤ M := le_trans hABm_n (div_le_self hM_nn (by exact_mod_cast hm1))
-        exact le_trans h1 (mul_le_mul (pow_le_pow_left₀ (matNormInf_nonneg _) hABm_n 2)
-          (Real.exp_le_exp.mpr h3) (le_of_lt (Real.exp_pos _)) (by positivity))
-      have hBm_e : matNormInf (matExp Bm) ≤ Real.exp M := by
-        refine le_trans (matExp_norm_le Bm) (Real.exp_le_exp.mpr ?_)
-        exact le_trans hBm_n (le_trans (div_le_self (matNormInf_nonneg B) (by exact_mod_cast hm1))
-          (by linarith [matNormInf_nonneg A]))
-      have h1Am_e : matNormInf (1 + Am) ≤ Real.exp M := by
-        calc matNormInf (1 + Am)
-            ≤ 1 + matNormInf Am := le_trans (matNormInf_add_le 1 Am) (add_le_add_right matNormInf_one_le _)
-          _ ≤ Real.exp (matNormInf Am) := by linarith [Real.add_one_le_exp (matNormInf Am)]
-          _ ≤ Real.exp M := Real.exp_le_exp.mpr
-              (le_trans hAm_n (le_trans (div_le_self (matNormInf_nonneg A) (by exact_mod_cast hm1))
-                (by linarith [matNormInf_nonneg B])))
-      have h1_AB : matNormInf (Am * Bm) ≤ (M / (m : ℝ)) ^ 2 := by
-        have hA2 : matNormInf Am ≤ M / (m : ℝ) :=
-          le_trans hAm_n (div_le_div_of_nonneg_right (by linarith [matNormInf_nonneg B]) (le_of_lt hm_pos))
-        have hB2 : matNormInf Bm ≤ M / (m : ℝ) :=
-          le_trans hBm_n (div_le_div_of_nonneg_right (by linarith [matNormInf_nonneg A]) (le_of_lt hm_pos))
-        exact le_trans (matNormInf_mul_le _ _) (by
-          rw [sq]; exact mul_le_mul hA2 hB2 (matNormInf_nonneg _) (by positivity))
-      have hsum := le_trans (hdecomp ▸ matNormInf_sub_le _ _)
-        (add_le_add (le_trans (matNormInf_add_le _ _)
-          (add_le_add (le_trans (matNormInf_add_le _ _)
-            (add_le_add h1_AB
-              (le_trans (matNormInf_mul_le _ _)
-                (mul_le_mul hRA hBm_e (matNormInf_nonneg _) (by positivity)))))
-            (le_trans (matNormInf_mul_le _ _)
-              (mul_le_mul h1Am_e hRB (matNormInf_nonneg _) (le_of_lt (Real.exp_pos M))))))
-          hRAB)
-      have he1 : 1 ≤ Real.exp M := Real.one_le_exp hM_nn
-      have he2 : Real.exp M ≤ Real.exp (2 * M) := Real.exp_le_exp.mpr (by linarith)
-      exact le_trans hsum (by
-        have hsq : (M / (m : ℝ)) ^ 2 = M ^ 2 / (m : ℝ) ^ 2 := by ring
-        rw [hsq]
-        have hsq_nn : 0 ≤ M ^ 2 / (m : ℝ) ^ 2 := by positivity
-        have : M ^ 2 / (m : ℝ) ^ 2 +
-            M ^ 2 / (m : ℝ) ^ 2 * Real.exp M * Real.exp M +
-            Real.exp M * (M ^ 2 / (m : ℝ) ^ 2 * Real.exp M) +
-            M ^ 2 / (m : ℝ) ^ 2 * Real.exp M =
-            (1 + 2 * Real.exp (2 * M) + Real.exp M) * (M ^ 2 / (m : ℝ) ^ 2) := by
-          rw [show 2 * M = M + M by ring, Real.exp_add]; ring
-        rw [this]
-        have hcoef : 1 + 2 * Real.exp (2 * M) + Real.exp M ≤ 5 * Real.exp (2 * M) := by linarith
-        calc (1 + 2 * Real.exp (2 * M) + Real.exp M) * (M ^ 2 / (m : ℝ) ^ 2)
-            ≤ (5 * Real.exp (2 * M)) * (M ^ 2 / (m : ℝ) ^ 2) :=
-              mul_le_mul_of_nonneg_right hcoef hsq_nn
-          _ = 5 * M ^ 2 * Real.exp (2 * M) / (m : ℝ) ^ 2 := by ring)
+    have hUV : matNormInf (U - V) ≤ 5 * M ^ 2 * Real.exp (2 * M) / (m : ℝ) ^ 2 :=
+      matExp_trotter_diff A B hm1
     have hKpow : (Real.exp (M / (m : ℝ))) ^ (m - 1) ≤ Real.exp M := by
       rw [← Real.exp_nat_mul]
       refine Real.exp_le_exp.mpr ?_
@@ -2027,7 +2081,7 @@ theorem golden_thompson_inequality {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
       calc ((m - 1 : ℕ) : ℝ) * (M / (m : ℝ))
           ≤ (m : ℝ) * (M / (m : ℝ)) := mul_le_mul_of_nonneg_right this (by positivity)
         _ = M := by field_simp
-    have htel := htelescope V U m hK_V hK_U (le_of_lt (Real.exp_pos _))
+    have htel := matNormInf_pow_sub_pow_le V U m hK_V hK_U (le_of_lt (Real.exp_pos _))
     rw [hVpow] at htel
     have hVU : matNormInf (V - U) = matNormInf (U - V) := by
       rw [show V - U = -(U - V) by abel, show -(U - V) = (-1 : ℝ) • (U - V) by simp,
@@ -2101,14 +2155,18 @@ lemma matrix_hoeffding_mgf {d m : ℕ} (p : Fin m → ℝ) (X : Fin m → Matrix
       Real.exp t ≤ Real.cosh u + (if u = 0 then 0 else Real.sinh u / u) * t := by
     intro u t hu ht
     by_cases h0 : u = 0
-    · subst h0; have ht0 : t = 0 := by simpa using ht; subst ht0; simp
+    · subst h0
+      have ht0 : t = 0 := by simpa using ht
+      subst ht0
+      rw [if_pos rfl, Real.exp_zero, Real.cosh_zero]; norm_num
     · have hu_pos : 0 < u := lt_of_le_of_ne hu (Ne.symm h0)
       rw [if_neg h0]
       let α := (u + t) / (2 * u)
-      have hα0 : 0 ≤ α := by dsimp only [α]; have := (abs_le.mp ht).1; positivity
+      have hα0 : 0 ≤ α := div_nonneg (by linarith [(abs_le.mp ht).1]) (by linarith)
       have hα1 : 0 ≤ 1 - α := by
-        dsimp only [α]; have := (abs_le.mp ht).2
-        rw [show 1 - (u + t) / (2 * u) = (u - t) / (2 * u) by field_simp; ring]; positivity
+        dsimp only [α]
+        rw [show 1 - (u + t) / (2 * u) = (u - t) / (2 * u) by field_simp; ring]
+        exact div_nonneg (by linarith [(abs_le.mp ht).2]) (by linarith)
       have ht_eq : t = α * u + (1 - α) * (-u) := by dsimp only [α]; field_simp; ring
       have hc := convexOn_exp.2 (Set.mem_univ u) (Set.mem_univ (-u)) hα0 hα1 (by ring)
       simp only [smul_eq_mul] at hc
@@ -2142,15 +2200,22 @@ lemma matrix_hoeffding_mgf {d m : ℕ} (p : Fin m → ℝ) (X : Fin m → Matrix
           have hent := congrFun (congrFun hUtU k) k
           simpa [dotProduct, Matrix.mul_apply, Matrix.transpose_apply, vk] using hent
         have hv2 : dotProduct vk ((X s * X s).mulVec vk) = (hXh.eigenvalues k) ^ 2 := by
-          rw [hsp]
-          have : (U * Matrix.diagonal hXh.eigenvalues * Uᵀ) * (U * Matrix.diagonal hXh.eigenvalues * Uᵀ) =
-              U * Matrix.diagonal (fun l => (hXh.eigenvalues l) ^ 2) * Uᵀ := by
-            calc _ = U * (Matrix.diagonal hXh.eigenvalues * (Uᵀ * U) * Matrix.diagonal hXh.eigenvalues) * Uᵀ := by
+          have hsqX : X s * X s = U * Matrix.diagonal (fun l => (hXh.eigenvalues l) ^ 2) * Uᵀ := by
+            calc X s * X s
+                = (U * Matrix.diagonal hXh.eigenvalues * Uᵀ) * (U * Matrix.diagonal hXh.eigenvalues * Uᵀ) := by
+                  conv_lhs => arg 1; rw [hsp]
+                  conv_lhs => arg 2; rw [hsp]
+              _ = U * (Matrix.diagonal hXh.eigenvalues * (Uᵀ * U) * Matrix.diagonal hXh.eigenvalues) * Uᵀ := by
                   simp only [Matrix.mul_assoc]
-              _ = _ := by rw [hUtU, Matrix.mul_one, Matrix.diagonal_mul_diagonal]; congr 2; ext i j; simp [Matrix.diagonal_apply, sq]
-          rw [this, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
+              _ = U * Matrix.diagonal (fun l => (hXh.eigenvalues l) ^ 2) * Uᵀ := by
+                  rw [hUtU, Matrix.mul_one, Matrix.diagonal_mul_diagonal]
+                  congr 2; ext i j; by_cases hij : i = j
+                  · subst hij; simp [Matrix.diagonal_apply_eq, sq]
+                  · simp [Matrix.diagonal_apply_ne _ hij]
+          rw [hsqX, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
             ← Matrix.mulVec_transpose, hmul]
           simp [dotProduct, Matrix.mulVec_diagonal, Pi.single_apply]
+        rw [hv1, hv2] at hq
         linarith
       have hlam_abs : |hXh.eigenvalues k| ≤ c := by
         have := sq_le_sq.mp hsqk; rwa [abs_of_nonneg hc] at this
@@ -2164,7 +2229,7 @@ lemma matrix_hoeffding_mgf {d m : ℕ} (p : Fin m → ℝ) (X : Fin m → Matrix
         have hs : θ • X s = U * Matrix.diagonal (fun k => θ * hXh.eigenvalues k) * Uᵀ := by
           conv_lhs => rw [hsp]
           ext i j; simp only [Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply, Matrix.diagonal_apply,
-            mul_ite, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+            mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
             Finset.mul_sum]
           exact Finset.sum_congr rfl fun k _ => by ring
         rw [hs, matExp_conj_orth hUtU hUUt, matExp_diagonal]
@@ -2173,7 +2238,7 @@ lemma matrix_hoeffding_mgf {d m : ℕ} (p : Fin m → ℝ) (X : Fin m → Matrix
       rw [hexp_eq]
       conv_lhs => arg 1; arg 1; arg 2; rw [h1_eq]
       conv_lhs => arg 1; arg 2; arg 2; rw [hsp]
-      simp only [Matrix.smul_mul, Matrix.mul_smul, ← Matrix.sub_mul, ← Matrix.mul_sub,
+      simp only [smul_mul_assoc, mul_smul_comm, ← Matrix.sub_mul, ← Matrix.mul_sub,
         ← Matrix.add_mul, ← Matrix.mul_add]
       congr 2; ext i j
       simp [Matrix.diagonal_apply, Matrix.smul_apply]; split_ifs <;> ring
@@ -2224,10 +2289,21 @@ lemma matrix_hoeffding_mgf {d m : ℕ} (p : Fin m → ℝ) (X : Fin m → Matrix
     simp_rw [Finset.mul_sum]
     rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun j _ => ?_
-    simp_rw [mul_sub, sub_mul, Finset.sum_sub_distrib]
-    congr 1
-    · simp_rw [Finset.sum_mul, Finset.mul_sum]
-    · simp_rw [Finset.sum_mul, Finset.mul_sum]
+    calc ∑ s, p s * (x i * (Real.cosh u * (1 : Matrix (Fin d) (Fin d) ℝ) i j + slope * θ * X s i j -
+            matExp (θ • X s) i j) * x j)
+        = ∑ s, (p s * (x i * (Real.cosh u * (1 : Matrix (Fin d) (Fin d) ℝ) i j + slope * θ * X s i j) * x j) -
+            p s * (x i * matExp (θ • X s) i j * x j)) := Finset.sum_congr rfl fun s _ => by ring
+      _ = (∑ s, p s * (x i * (Real.cosh u * (1 : Matrix (Fin d) (Fin d) ℝ) i j + slope * θ * X s i j) * x j)) -
+            ∑ s, p s * (x i * matExp (θ • X s) i j * x j) := Finset.sum_sub_distrib
+      _ = x i * ((∑ s, p s * (Real.cosh u * (1 : Matrix (Fin d) (Fin d) ℝ) i j + slope * θ * X s i j)) -
+            ∑ s, p s * matExp (θ • X s) i j) * x j := by
+          have hA : ∑ s, p s * (x i * (Real.cosh u * (1 : Matrix (Fin d) (Fin d) ℝ) i j + slope * θ * X s i j) * x j) =
+              x i * (∑ s, p s * (Real.cosh u * (1 : Matrix (Fin d) (Fin d) ℝ) i j + slope * θ * X s i j)) * x j := by
+            rw [Finset.mul_sum, Finset.sum_mul]; exact Finset.sum_congr rfl fun s _ => by ring
+          have hB : ∑ s, p s * (x i * matExp (θ • X s) i j * x j) =
+              x i * (∑ s, p s * matExp (θ • X s) i j) * x j := by
+            rw [Finset.mul_sum, Finset.sum_mul]; exact Finset.sum_congr rfl fun s _ => by ring
+          rw [hA, hB]; ring
   have h2 : ∑ i, ∑ j, x i * (Real.cosh u • (1 : Matrix (Fin d) (Fin d) ℝ)) i j * x j ≤
       ∑ i, ∑ j, x i * (Real.exp (θ ^ 2 * c ^ 2 / 2) • (1 : Matrix (Fin d) (Fin d) ℝ)) i j * x j := by
     simp only [Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
@@ -2294,29 +2370,28 @@ theorem ahlswede_winter_matrix_hoeffding {d : ℕ}
         ∑ ω' : ∀ k : Fin t, Fin (mt k.succ),
           (∏ k : Fin t, pt k.succ (ω' k)) • matExp (θ • ∑ k : Fin t, Xt k.succ (ω' k))
       let Qavg : Matrix (Fin d) (Fin d) ℝ := ∑ s0 : Fin (mt 0), pt 0 s0 • matExp (θ • Xt 0 s0)
+      have htail_sym : ∀ ω' : ∀ k : Fin t, Fin (mt k.succ),
+          (θ • ∑ k : Fin t, Xt k.succ (ω' k)).IsSymm := fun ω' => by
+        refine Matrix.IsSymm.smul ?_ θ
+        ext a b; simp only [Matrix.transpose_apply, Matrix.sum_apply]
+        exact Finset.sum_congr rfl fun k _ => congrFun (congrFun (hsy k.succ (ω' k)) a) b
       have hP_psd : IsSymPSD Pavg := by
         refine ⟨by
           ext i j; simp only [Pavg, Matrix.transpose_apply, Matrix.sum_apply, Matrix.smul_apply]
           exact Finset.sum_congr rfl fun ω' _ => by
-            congr 1; exact congrFun (congrFun (matExp_isSymPD (by
-              ext a b; simp only [Matrix.transpose_apply, Matrix.smul_apply, Matrix.sum_apply]
-              exact congrArg (θ * ·) (Finset.sum_congr rfl fun k _ =>
-                congrFun (congrFun (hsy k.succ (ω' k)) a) b))).1 i) j, fun x => ?_⟩
+            congr 1; exact congrFun (congrFun (matExp_isSymPD (htail_sym ω')).1 i) j, fun x => ?_⟩
         simp only [Pavg, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
         calc ∑ i, ∑ j, x i * (∑ ω', (∏ k, pt k.succ (ω' k)) * matExp (θ • ∑ k, Xt k.succ (ω' k)) i j) * x j
             = ∑ ω', (∏ k, pt k.succ (ω' k)) * ∑ i, ∑ j,
                 x i * matExp (θ • ∑ k, Xt k.succ (ω' k)) i j * x j := by
-              simp_rw [Finset.mul_sum, Finset.sum_mul]; rw [Finset.sum_comm]
+              simp_rw [Finset.mul_sum, Finset.sum_mul]
               conv_lhs => arg 2; ext i; rw [Finset.sum_comm]
               rw [Finset.sum_comm]
               refine Finset.sum_congr rfl fun ω' _ => Finset.sum_congr rfl fun i _ =>
                 Finset.sum_congr rfl fun j _ => by ring
           _ ≥ 0 := Finset.sum_nonneg fun ω' _ =>
               mul_nonneg (Finset.prod_nonneg fun k _ => hpn k.succ (ω' k))
-                ((isSymPD_to_psd (matExp_isSymPD (by
-                  ext a b; simp only [Matrix.transpose_apply, Matrix.smul_apply, Matrix.sum_apply]
-                  exact congrArg (θ * ·) (Finset.sum_congr rfl fun k _ =>
-                    congrFun (congrFun (hsy k.succ (ω' k)) a) b)))).2 x)
+                ((isSymPD_to_psd (matExp_isSymPD (htail_sym ω'))).2 x)
       have hgt_step : ∑ s0, ∑ ω',
           (∏ k, pt k (eSplit (s0, ω') k)) * (matExp (θ • ∑ k, Xt k (eSplit (s0, ω') k))).trace ≤
           (Pavg * Qavg).trace := by
@@ -2333,18 +2408,13 @@ theorem ahlswede_winter_matrix_hoeffding {d : ℕ}
               (matExp (θ • ∑ k : Fin t, Xt k.succ (ω' k)) * matExp (θ • Xt 0 s0)).trace :=
               Finset.sum_le_sum fun s0 _ => Finset.sum_le_sum fun ω' _ =>
                 mul_le_mul_of_nonneg_left
-                  (golden_thompson_inequality
-                    (by ext a b; simp only [Matrix.transpose_apply, Matrix.smul_apply, Matrix.sum_apply]
-                        exact congrArg (θ * ·) (Finset.sum_congr rfl fun k _ =>
-                          congrFun (congrFun (hsy k.succ (ω' k)) a) b))
-                    ((hsy 0 s0).smul θ))
+                  (golden_thompson_inequality (htail_sym ω') ((hsy 0 s0).smul θ))
                   (mul_nonneg (hpn 0 s0) (Finset.prod_nonneg fun k _ => hpn k.succ (ω' k)))
           _ = (Pavg * Qavg).trace := by
-              simp only [Pavg, Qavg, Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul,
+              simp only [Pavg, Qavg, Matrix.sum_mul, Matrix.mul_sum, smul_mul_assoc, mul_smul_comm,
                 Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul]
               rw [Finset.sum_comm]
-              refine Finset.sum_congr rfl fun ω' _ => ?_
-              refine Finset.sum_congr rfl fun s0 _ => by ring
+              exact Finset.sum_congr rfl fun ω' _ => Finset.sum_congr rfl fun s0 _ => by ring
       have hQ_le : LoewnerLe Qavg (Real.exp (θ ^ 2 * (ct 0) ^ 2 / 2) • 1) :=
         matrix_hoeffding_mgf (pt 0) (Xt 0) (hcn 0) (hpn 0) (hps 0) (hsy 0) (hmn 0) (hsqt 0) θ
       have htr_le := trace_mul_le_of_loewner hP_psd hQ_le
@@ -2359,7 +2429,15 @@ theorem ahlswede_winter_matrix_hoeffding {d : ℕ}
             ((d : ℝ) * Real.exp (θ ^ 2 * (∑ k : Fin t, (ct k.succ) ^ 2) / 2)) :=
             mul_le_mul_of_nonneg_left (hPtr ▸ hih) (le_of_lt (Real.exp_pos _))
         _ = (d : ℝ) * Real.exp (θ ^ 2 * (∑ k, (ct k) ^ 2) / 2) := by
-            rw [Fin.sum_univ_succ]; ring_nf; rw [mul_assoc, ← Real.exp_add]; congr 2; ring
+            rw [Fin.sum_univ_succ]
+            calc Real.exp (θ ^ 2 * (ct 0) ^ 2 / 2) *
+                  ((d : ℝ) * Real.exp (θ ^ 2 * (∑ k : Fin t, (ct k.succ) ^ 2) / 2))
+                = (d : ℝ) * (Real.exp (θ ^ 2 * (ct 0) ^ 2 / 2) *
+                    Real.exp (θ ^ 2 * (∑ k : Fin t, (ct k.succ) ^ 2) / 2)) := by ring
+              _ = (d : ℝ) * Real.exp (θ ^ 2 * (ct 0) ^ 2 / 2 +
+                    θ ^ 2 * (∑ k : Fin t, (ct k.succ) ^ 2) / 2) := by rw [← Real.exp_add]
+              _ = (d : ℝ) * Real.exp (θ ^ 2 * ((ct 0) ^ 2 + ∑ k : Fin t, (ct k.succ) ^ 2) / 2) := by
+                    congr 2; ring
   have h1 := fun θ => hmgf ms.length (fun k => ms.get k) ps Xs cs hc_nn hp_nn hp_sum hsym hmean hsq θ
   have hmarkov : ∀ {σ : ℝ}, (σ = 1 ∨ σ = -1) → 0 < ∑ k, (cs k) ^ 2 → ∀ s : ℝ, 0 ≤ s →
       (∑ ω, if (∃ v : Fin d → ℝ, v ≠ 0 ∧ s * dotProduct v v ≤ σ * dotProduct v ((∑ k, Xs k (ω k)).mulVec v))
@@ -2410,9 +2488,11 @@ theorem ahlswede_winter_matrix_hoeffding {d : ℕ}
                 have := mul_lt_mul_of_pos_right (hall k0) (mul_self_pos.mpr hk0); linarith⟩
           have hge' : (s / V) * s * dotProduct v v ≤ dotProduct v (M.mulVec v) := by
             dsimp only [M, θ]
-            rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
-            have := mul_le_mul_of_nonneg_left hv_ge (div_nonneg hs (le_of_lt hV))
-            linarith
+            rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul,
+              show σ * (s / V) * dotProduct v ((∑ k, Xs k (ω k)).mulVec v) =
+                (s / V) * (σ * dotProduct v ((∑ k, Xs k (ω k)).mulVec v)) by ring,
+              mul_assoc]
+            exact mul_le_mul_of_nonneg_left hv_ge (div_nonneg hs (le_of_lt hV))
           linarith
         obtain ⟨k0, hk0⟩ := hex_eig
         have htr_eq : (matExp M).trace = ∑ k : Fin d, Real.exp (hMh.eigenvalues k) := by
@@ -2496,7 +2576,8 @@ theorem birkhoff_von_neumann {n : ℕ} (hn : 1 ≤ n) {M : Matrix (Fin n) (Fin n
       have hA0 : A = 0 := by
         ext i j
         have hnot : ¬0 < A i j := fun hpos => by
-          have := Finset.card_pos.mpr ⟨(i, j), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hpos⟩⟩
+          have := Finset.card_pos.mpr ⟨(i, j),
+            Finset.mem_filter.mpr (p := fun p : Fin n × Fin n => 0 < A p.1 p.2) ⟨Finset.mem_univ _, hpos⟩⟩
           omega
         exact le_antisymm (le_of_not_gt hnot) (hnn i j)
       have hs0 : s = 0 := by
@@ -2517,7 +2598,7 @@ theorem birkhoff_von_neumann {n : ℕ} (hn : 1 ≤ n) {M : Matrix (Fin n) (Fin n
         have hhall : ∀ S : Finset (Fin n), S.card ≤ (S.biUnion t).card := by
           intro S
           have h1 : (S.card : ℝ) * s = ∑ i ∈ S, ∑ j ∈ S.biUnion t, A i j := by
-            rw [← Finset.sum_const, nsmul_eq_mul]
+            rw [show (S.card : ℝ) * s = ∑ _i ∈ S, s by simp [nsmul_eq_mul]]
             refine Finset.sum_congr rfl fun i hi => ?_
             rw [← hrow i]; symm
             refine Finset.sum_subset (Finset.subset_univ _) fun j _ hjn => ?_
@@ -2573,7 +2654,7 @@ theorem birkhoff_von_neumann {n : ℕ} (hn : 1 ≤ n) {M : Matrix (Fin n) (Fin n
           · have hpos := (Finset.mem_filter.mp hp).2
             refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
             simp only [A', Matrix.sub_apply, Matrix.smul_apply, permMat, smul_eq_mul] at hpos
-            split_ifs at hpos <;> linarith
+            split_ifs at hpos <;> linarith [hα_pos]
           · have hmem : (i0, σ i0) ∈ Finset.univ.filter (fun p : Fin n × Fin n => 0 < A p.1 p.2) :=
               Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp (hf_mem i0)).2⟩
             rw [← heq] at hmem
@@ -2641,23 +2722,19 @@ theorem sauer_gt_hoeffding_bvn_m53_witness :
         rw [Real.cosh_eq, hm1]
         have he1 : 2.718 < Real.exp 1 := h2_gt
         have hinv : 1 / 2.72 < (Real.exp 1)⁻¹ := by
-          rw [show (1 : ℝ) / 2.72 = (2.72)⁻¹ by norm_num]; exact inv_anti₀ hsq_pos h2_lt
+          rw [show (1 : ℝ) / 2.72 = (2.72)⁻¹ by norm_num]; exact inv_strictAnti₀ hsq_pos h2_lt
         nlinarith [inv_mul_cancel₀ (ne_of_gt hsq_pos)]
       have hhi : Real.cosh (Real.sqrt 2) < 2.36 := by
         have hmono : Real.cosh (Real.sqrt 2) ≤ Real.cosh (3 / 2) := by
-          rw [Real.cosh_eq, Real.cosh_eq]
-          have h1 : Real.exp (Real.sqrt 2) ≤ Real.exp (3 / 2) := Real.exp_le_exp.mpr (by linarith)
-          have h2 : Real.exp (-(3 / 2)) ≤ Real.exp (-Real.sqrt 2) := Real.exp_le_exp.mpr (by linarith)
-          -- use `sinh ≥ 0` monotonicity on `ℝ≥0`!
-          have hs : ∀ x y : ℝ, 0 ≤ x → x ≤ y → Real.cosh x ≤ Real.cosh y := by
-            intro x y hx hxy
-            have hd : ∀ t : ℝ, HasDerivAt Real.cosh (Real.sinh t) t := Real.hasDerivAt_cosh
-            have hm : MonotoneOn Real.cosh (Set.Ici 0) :=
-              monotoneOn_of_deriv_nonneg (convex_Ici 0) Real.continuous_cosh.continuousOn
-                (fun t _ => (hd t).differentiableAt.differentiableWithinAt)
-                (fun t ht => by rw [(hd t).deriv]; exact Real.sinh_nonneg_iff.mpr (le_of_lt ht))
-            exact hm hx (le_trans hx hxy) hxy
-          exact hs (Real.sqrt 2) (3 / 2) (Real.sqrt_nonneg 2) (by linarith)
+          have hd : ∀ t : ℝ, HasDerivAt Real.cosh (Real.sinh t) t := Real.hasDerivAt_cosh
+          have hm : MonotoneOn Real.cosh (Set.Ici 0) :=
+            monotoneOn_of_deriv_nonneg (convex_Ici 0) Real.continuous_cosh.continuousOn
+              (fun t _ => (hd t).differentiableAt.differentiableWithinAt)
+              (fun t ht => by
+                rw [(hd t).deriv]
+                rw [interior_Ici] at ht
+                exact Real.sinh_nonneg_iff.mpr (le_of_lt ht))
+          exact hm (Real.sqrt_nonneg 2) (by norm_num) (by linarith)
         -- `cosh(3/2) = (e^{3/2} + e^{-3/2})/2` with `e^{3/2} < 4.5` (`e^3 < 20.25`, `2.72^3 = 20.123648 < 20.25`!)
         have he32 : Real.exp (3 / 2) < 4.5 := by
           have h3 : Real.exp 3 < 4.5 ^ 2 := by
@@ -2679,14 +2756,16 @@ theorem sauer_gt_hoeffding_bvn_m53_witness :
             nlinarith [Real.exp_pos (3 / 2)]
           rw [show (0.23 : ℝ) = 23 / 100 by norm_num]
           exact lt_of_lt_of_le (inv_strictAnti₀ (by norm_num) hlo32) (by norm_num)
-        rw [Real.cosh_eq] at hmono; linarith
+        have hc32 : Real.cosh (3 / 2) = (Real.exp (3 / 2) + Real.exp (-(3 / 2))) / 2 :=
+          Real.cosh_eq (3 / 2)
+        linarith
       linarith
     linarith
   · norm_num
   · intro M
     have hds : IsDoublyStoch M := ⟨fun i j => by fin_cases i <;> fin_cases j <;> norm_num [M],
-      fun i => by fin_cases i <;> norm_num [M, Fin.sum_univ_three],
-      fun j => by fin_cases j <;> norm_num [M, Fin.sum_univ_three]⟩
+      fun i => by fin_cases i <;> simp [M, Fin.sum_univ_three] <;> norm_num,
+      fun j => by fin_cases j <;> simp [M, Fin.sum_univ_three] <;> norm_num⟩
     exact ⟨hds, birkhoff_von_neumann (by omega) hds⟩
 
 end TheoryLab.NNSubRiemannian.M53
