@@ -745,8 +745,8 @@ theorem shearer_han_and_loomis_whitney {n : ℕ} {α : Type*} [Fintype α] [Deci
             left_inv := fun _ => Subtype.ext rfl
             right_inv := fun _ => Subtype.ext (Subtype.ext rfl) }
         rw [← hsplit, mul_comm]; congr 1
-        · exact (Fintype.prod_equiv e1 _ _ fun _ => rfl).symm
-        · exact (Fintype.prod_equiv e2 _ _ fun _ => rfl).symm)
+        · exact (Fintype.prod_equiv e2 _ _ fun _ => rfl).symm
+        · exact (Fintype.prod_equiv e1 _ _ fun _ => rfl).symm)
       simpa [Δ, entropy_empty hsum] using hcond
   have hBox : ∀ {m k : ℕ} (A : Finset (Fin n → α)) (S : Fin m → Finset (Fin n)),
       A.Nonempty →
