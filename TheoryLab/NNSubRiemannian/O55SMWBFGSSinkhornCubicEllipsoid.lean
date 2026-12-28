@@ -240,8 +240,8 @@ private lemma bfgs_core_lemma {n : ℕ}
     set V := (1 : Matrix (Fin n) (Fin n) ℝ) - ρ • Matrix.vecMulVec s y
     have hVty : Vᵀ.mulVec y = 0 := by
       ext i
-      simp [V, transpose_vecMulVec, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec,
-        vecMulVec_mulVec, smul_smul, ρ, inv_mul_cancel₀ (ne_of_gt hys)]
+      simp [V, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec,
+        vecMulVec_mulVec, smul_smul, hsy, ρ, inv_mul_cancel₀ (ne_of_gt hys)]
     rw [Matrix.add_mulVec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hVty,
       Matrix.mulVec_zero, Matrix.mulVec_zero, zero_add, Matrix.smul_mulVec, vecMulVec_mulVec,
       smul_smul, show ρ * (s ⬝ᵥ y) = 1 by rw [hsy]; exact inv_mul_cancel₀ (ne_of_gt hys), one_smul]
@@ -255,7 +255,6 @@ private lemma bfgs_core_lemma {n : ℕ}
       rw [Matrix.add_mulVec, dotProduct_add, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
         Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.smul_mulVec,
         vecMulVec_mulVec, dotProduct_smul, smul_eq_mul, dotProduct_smul, smul_eq_mul, dotProduct_comm x s, sq]
-      ring
     rw [hq]
     by_cases hsx : s ⬝ᵥ x = 0
     · have hVtx : Vᵀ.mulVec x = x := by
@@ -283,10 +282,9 @@ private lemma bfgs_core_lemma {n : ℕ}
     have hBp_V : (B - β • Matrix.vecMulVec Bs Bs + ρ • Matrix.vecMulVec y y) *
         (1 - ρ • Matrix.vecMulVec s y) = B - β • Matrix.vecMulVec Bs Bs := by
       simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.add_mul, Matrix.mul_one,
-        Matrix.mul_smul, Matrix.smul_mul, hB_s, vecMulVec_mul_vecMulVec, smul_smul,
-        hBs_s, show β * (s ⬝ᵥ Bs) = 1 from inv_mul_cancel₀ (ne_of_gt hsBs),
-        show ρ * (y ⬝ᵥ s) = 1 from inv_mul_cancel₀ (ne_of_gt hys), one_smul]
-      abel
+        Matrix.mul_smul, Matrix.smul_mul, hB_s, vecMulVec_mul_vecMulVec, smul_smul, hBs_s]
+      ext i j; simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+      dsimp only [ρ, β, Bs]; field_simp [ne_of_gt hsBs, ne_of_gt hys]; ring
     have hBp_s : (B - β • Matrix.vecMulVec Bs Bs + ρ • Matrix.vecMulVec y y) *
         (ρ • Matrix.vecMulVec s s) = ρ • Matrix.vecMulVec y s := by
       simp only [Matrix.mul_smul, Matrix.add_mul, Matrix.sub_mul, Matrix.smul_mul,
@@ -305,9 +303,9 @@ private lemma bfgs_core_lemma {n : ℕ}
     rw [Matrix.mul_add, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hBp_V, hBp_s]
     rw [Matrix.sub_mul, Matrix.smul_mul, hBH, hBs_H, hV_eq]
     simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one,
-      Matrix.mul_smul, Matrix.smul_mul, vecMulVec_mul_vecMulVec, smul_smul, hsy,
-      show β * (ρ * (y ⬝ᵥ s)) = β by rw [mul_comm ρ, mul_inv_cancel₀ (ne_of_gt hys), mul_one]]
-    abel
+      Matrix.mul_smul, Matrix.smul_mul, vecMulVec_mul_vecMulVec, smul_smul, hsy]
+    ext i j; simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+    dsimp only [ρ, β, Bs]; field_simp [ne_of_gt hsBs, ne_of_gt hys]; ring
   have hHpBp : Hp * Bp = 1 := by
     have := congrArg Matrix.transpose hBpHp
     simpa [Matrix.transpose_mul, hBp_symm.eq, hHp_symm.eq] using this
