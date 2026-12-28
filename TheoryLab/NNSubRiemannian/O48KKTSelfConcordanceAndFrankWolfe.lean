@@ -447,7 +447,7 @@ lemma sc_hessian_sandwich_pos {f f' f'' f''' : ℝ → ℝ} {t : ℝ}
             (nhdsWithin_le_nhds (s := {f'' u}ᶜ))
         have hlim : Tendsto (fun y : ℝ => (Real.sqrt y + Real.sqrt (f'' u))⁻¹)
             (𝓝[≠] (f'' u)) (𝓝 (1 / (2 * Real.sqrt (f'' u)))) := by
-          convert htend using 1; ring
+          convert htend using 1; field_simp [ne_of_gt hsq_pos]; ring
         refine hlim.congr' ?_
         filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds hpos), self_mem_nhdsWithin] with y hy hyne
         have hy_nn : 0 ≤ y := le_of_lt hy
@@ -916,7 +916,7 @@ theorem self_concordant_barriers_and_newton :
           have hnum_d : HasDerivAt (fun z : ℝ => z * Real.sqrt (g'' 0)) (Real.sqrt (g'' 0)) w := by
             simpa using (hasDerivAt_id w).mul_const (Real.sqrt (g'' 0))
           have hden_d : HasDerivAt (fun z : ℝ => 1 + z * Real.sqrt (g'' 0)) (Real.sqrt (g'' 0)) w := by
-            simpa using (hasDerivAt_const w (1 : ℝ)).add hnum_d
+            convert (hasDerivAt_const w (1 : ℝ)).add hnum_d using 1; ring
           convert (hg_sc w hw).2.1.sub ((hnum_d.div hden_d hden).const_mul (Real.sqrt (g'' 0))) using 1
           field_simp [hden]; nlinarith [hsgH2]
         have hmono : MonotoneOn ψ (Set.Icc 0 s) :=
@@ -947,9 +947,11 @@ theorem self_concordant_barriers_and_newton :
       have hsq_gs : Real.sqrt (g'' 0) / (1 + l) ≤ Real.sqrt (g'' s) := by
         have h := Real.sqrt_le_sqrt hsand_s.1
         rwa [Real.sqrt_div (le_of_lt hg_H), Real.sqrt_sq (by linarith : 0 ≤ 1 + l)] at h
+      have hnum_nn : 0 ≤ Real.sqrt (g'' 0) * (l ^ 2 / (1 - l)) :=
+        mul_nonneg (le_of_lt hsgH) (div_nonneg (sq_nonneg l) (by linarith))
       calc |g' s| / Real.sqrt (g'' s)
           ≤ (Real.sqrt (g'' 0) * (l ^ 2 / (1 - l))) / (Real.sqrt (g'' 0) / (1 + l)) :=
-            div_le_div₀ (by positivity) habs_g' (div_pos hsgH (by linarith)) hsq_gs
+            div_le_div₀ hnum_nn habs_g' (div_pos hsgH (by linarith)) hsq_gs
         _ = l ^ 2 * (1 + l) / (1 - l) := by
             field_simp [ne_of_gt hsgH, ne_of_gt (by linarith : 0 < 1 - l), ne_of_gt (by linarith : 0 < 1 + l)]
     have hmain : |f' d| / Real.sqrt (f'' d) ≤ lam ^ 2 * (1 + lam) / (1 - lam) := by
@@ -974,8 +976,7 @@ theorem self_concordant_barriers_and_newton :
             (by simpa [lam, habs] using hlam_lt) (by simpa [d, neg_div] using hrev)
           simpa [lam, habs, d, neg_div, abs_neg] using hstep
     have hmid : lam ^ 2 * (1 + lam) / (1 - lam) ≤ (lam / (1 - lam)) ^ 2 := by
-      rw [show (lam / (1 - lam)) ^ 2 = lam ^ 2 / (1 - lam) ^ 2 by ring]
-      rw [div_le_div_iff₀ h1ml (pow_pos h1ml 2)]
+      rw [div_pow lam (1 - lam) 2, div_le_div_iff₀ h1ml (pow_pos h1ml 2)]
       have hprod : (1 + lam) * (1 - lam) ≤ 1 := by nlinarith [sq_nonneg lam]
       have hfact : lam ^ 2 * (1 + lam) * (1 - lam) ^ 2 =
           (lam ^ 2 * (1 - lam)) * ((1 + lam) * (1 - lam)) := by ring
@@ -992,9 +993,10 @@ theorem self_concordant_barriers_and_newton :
           nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5), Real.sqrt_nonneg 5]
         nlinarith
       have hlt_lam : (lam / (1 - lam)) ^ 2 < lam := by
-        rw [show (lam / (1 - lam)) ^ 2 = lam ^ 2 / (1 - lam) ^ 2 by ring,
-          div_lt_iff₀ (pow_pos h1ml 2)]
-        nlinarith
+        rw [div_pow lam (1 - lam) 2, div_lt_iff₀ (pow_pos h1ml 2)]
+        have hstep : lam * (1 - lam) ^ 2 - lam ^ 2 = lam * (lam ^ 2 - 3 * lam + 1) := by ring
+        have hpos_rhs : 0 < lam * (lam ^ 2 - 3 * lam + 1) := mul_pos hlam_pos hquad
+        linarith
       linarith
   -- 7. Central-path duality gap `f(x_μ) - f(x) ≤ m μ`
   · intro E _ _ m f gradF a b xMu x μ hμ hfeas_mu hfeas_x hconv hstat
