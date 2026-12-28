@@ -156,6 +156,7 @@ lemma prox_grad_three_point {E : Type*} [NormedAddCommGroup E] [InnerProductSpac
     have : z - y = (x_next - y) + d := by dsimp only [d]; module
     rw [this, norm_add_sq_real]
     dsimp only [d]; ring
+  dsimp only [A] at hA_nn
   rw [hinner_A] at hA_nn
   rw [hpol]
   linarith
@@ -170,11 +171,12 @@ lemma smooth_grad_step_minimizes {E : Type*} [NormedAddCommGroup E] [InnerProduc
   intro x_next
   have hx : x_next - y = -(1 / L) • grad_y := by dsimp only [x_next]; module
   have hdiff : z - y = (z - x_next) - (1 / L) • grad_y := by dsimp only [x_next]; module
-  rw [hx, hdiff, norm_sub_sq_real, norm_smul, Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / L)]
-  rw [inner_sub_right, inner_neg_right, real_inner_smul_right, real_inner_smul_right]
+  have hnorm_pos : ‖(1 / L) • grad_y‖ ^ 2 = (1 / L) ^ 2 * ‖grad_y‖ ^ 2 := by
+    rw [norm_smul, Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / L), mul_pow]
   have hnorm_neg : ‖-(1 / L) • grad_y‖ ^ 2 = (1 / L) ^ 2 * ‖grad_y‖ ^ 2 := by
-    rw [neg_smul, norm_neg, norm_smul, Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / L), mul_pow]
-  rw [hnorm_neg]
+    rw [neg_smul, norm_neg, hnorm_pos]
+  rw [hx, hdiff, norm_sub_sq_real, hnorm_neg, hnorm_pos]
+  rw [inner_sub_right, neg_smul, inner_neg_right, real_inner_smul_right, real_inner_smul_right]
   have hcancel : L * (1 / L) = 1 := mul_one_div_cancel hL.ne'
   have hsq : 0 ≤ (L / 2) * ‖z - x_next‖ ^ 2 := by positivity
   rw [real_inner_comm (z - x_next) grad_y]
@@ -240,7 +242,7 @@ theorem nesterov_agd_o_inv_t2_and_fista {E : Type*} [NormedAddCommGroup E] [Inne
     have hlhs : (t (k + 1)) ^ 2 * (F (x (k + 2)) - F x_star) -
         ((t (k + 1)) ^ 2 - t (k + 1)) * (F (x (k + 1)) - F x_star) ≤
         (t (k + 1)) ^ 2 * (F (x (k + 2)) - F x_star - (1 - s) * (F (x (k + 1)) - F x_star)) := by
-      rw [mul_sub, ← mul_assoc, h1ms_t]
+      rw [mul_sub, mul_sub, ← mul_assoc, h1ms_t]
     have hv1 : t (k + 1) • (z - y (k + 1)) = x_star - u k := by
       have htz : t (k + 1) • z = (t (k + 1) - 1) • x (k + 1) + x_star := by
         dsimp only [z, s]
@@ -292,7 +294,10 @@ theorem nesterov_agd_o_inv_t2_and_fista {E : Type*} [NormedAddCommGroup E] [Inne
     have hT := hinv T
     have hnn : 0 ≤ (L / 2) * ‖u T - x_star‖ ^ 2 := by positivity
     have hf_le : (t T) ^ 2 * (F (x (T + 1)) - F x_star) ≤ (L / 2) * ‖x 0 - x_star‖ ^ 2 := by linarith
-    have ht_sq : ((T : ℝ) + 2) ^ 2 / 4 ≤ (t T) ^ 2 := by nlinarith [ht_ge T]
+    have ht_sq : ((T : ℝ) + 2) ^ 2 / 4 ≤ (t T) ^ 2 := by
+      have h := ht_ge T
+      have hnn' : (0 : ℝ) ≤ ((T : ℝ) + 2) / 2 := by positivity
+      nlinarith
     have hprod_le : (((T : ℝ) + 2) ^ 2 / 4) * (F (x (T + 1)) - F x_star) ≤
         (L / 2) * ‖x 0 - x_star‖ ^ 2 :=
       le_trans (mul_le_mul_of_nonneg_right ht_sq (sub_nonneg.mpr (hmin (x (T + 1))))) hf_le
@@ -330,9 +335,9 @@ theorem nesterov_sc_agd_and_polyak_step {E : Type*} [NormedAddCommGroup E] [Inne
     (∀ (f : E → ℝ) (grad : E → E) (x_star : E) (x : ℕ → E),
       (∀ z : E, f x_star ≤ f z) →
       (∀ k : ℕ, f (x k) + ⟪grad (x k), x_star - x k⟫ ≤ f x_star) →
-      (∀ k : ℕ, x (k + 1) =
-        if grad (x k) = 0 then x k
-        else x k - ((f (x k) - f x_star) / ‖grad (x k)‖ ^ 2) • grad (x k)) →
+      (∀ k : ℕ,
+        (grad (x k) = 0 → x (k + 1) = x k) ∧
+        (grad (x k) ≠ 0 → x (k + 1) = x k - ((f (x k) - f x_star) / ‖grad (x k)‖ ^ 2) • grad (x k))) →
       (∀ k : ℕ, grad (x k) ≠ 0 →
         ‖x (k + 1) - x_star‖ ^ 2 ≤
         ‖x k - x_star‖ ^ 2 - (f (x k) - f x_star) ^ 2 / ‖grad (x k)‖ ^ 2) ∧
@@ -366,7 +371,7 @@ theorem nesterov_sc_agd_and_polyak_step {E : Type*} [NormedAddCommGroup E] [Inne
         congr 1
         have hsL : s ^ 2 * L = μ := by rw [hs_sq]; field_simp [hL.ne']
         field_simp [hs_pos.ne', hμ.ne', hL.ne']; linarith
-      have hlhs : v (k + 1) = (1 / s) • (x (k + 1) + (1 - s) • (x (k + 1) - x k)) := by
+      have hlhs : v (k + 1) = (1 / s) • (s • x (k + 1) + (1 - s) • (x (k + 1) - x k)) := by
         dsimp only [v]; rw [hy_rec k]
         congr 1
         rw [smul_add, smul_smul]
@@ -374,10 +379,11 @@ theorem nesterov_sc_agd_and_polyak_step {E : Type*} [NormedAddCommGroup E] [Inne
         rw [hc]; module
       rw [hlhs, hg_eq]; dsimp only [v]
       have hc1 : (1 - s) * (1 / s) * (1 + s) + s - 1 / s = 0 := by
-        field_simp [hs_pos.ne']; nlinarith
+        field_simp [hs_pos.ne']; ring
+      have hc2 : (1 - s) * (1 / s) = (1 / s) * (1 - s) := by ring
       have hx_term : ((1 - s) • ((1 / s) • ((1 + s) • y k - x k)) + s • y k -
           (1 / s) • (y k - x (k + 1))) -
-          (1 / s) • (x (k + 1) + (1 - s) • (x (k + 1) - x k)) = 0 := by
+          (1 / s) • (s • x (k + 1) + (1 - s) • (x (k + 1) - x k)) = 0 := by
         calc _ = ((1 - s) * (1 / s) * (1 + s) + s - 1 / s) • y k := by module
           _ = 0 := by rw [hc1, zero_smul]
       exact (sub_eq_zero.mp hx_term).symm
@@ -389,8 +395,8 @@ theorem nesterov_sc_agd_and_polyak_step {E : Type*} [NormedAddCommGroup E] [Inne
       have hdesc : f (x (k + 1)) ≤ f (y k) - (1 / (2 * L)) * ‖g‖ ^ 2 := by
         have h1 := hsm (x (k + 1)) (y k)
         have hdx : x (k + 1) - y k = -(1 / L) • g := by rw [hx_rec k]; module
-        rw [hdx, inner_neg_right, real_inner_smul_right, real_inner_self_eq_norm_sq,
-          neg_smul, norm_neg, norm_smul, Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / L),
+        rw [hdx, neg_smul, inner_neg_right, real_inner_smul_right, real_inner_self_eq_norm_sq,
+          norm_neg, norm_smul, Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / L),
           mul_pow] at h1
         have h2 : -(1 / L * ‖g‖ ^ 2) + L / 2 * ((1 / L) ^ 2 * ‖g‖ ^ 2) =
             -(1 / (2 * L)) * ‖g‖ ^ 2 := by field_simp [hL.ne']; ring
@@ -418,11 +424,11 @@ theorem nesterov_sc_agd_and_polyak_step {E : Type*} [NormedAddCommGroup E] [Inne
           rw [hv_rec k]; dsimp only [w]; module
         rw [heq, norm_sub_sq_real, real_inner_smul_right, norm_smul,
           Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ s / μ), mul_pow,
-          real_inner_comm (w - x_star) g]
+          real_inner_comm g (w - x_star)]
         have hc1 : (μ / 2) * (2 * (s / μ)) = s := by field_simp [hμ.ne']
         have hc2 : (μ / 2) * (s / μ) ^ 2 = 1 / (2 * L) := by
-          have : s ^ 2 = μ / L := hs_sq
-          field_simp [hμ.ne', hL.ne']; linarith
+          have hsL : s ^ 2 * L = μ := by rw [hs_sq]; field_simp [hL.ne']
+          field_simp [hμ.ne', hL.ne']; linarith [hsL]
         calc (μ / 2) * (‖w - x_star‖ ^ 2 - 2 * (s / μ * ⟪g, w - x_star⟫) +
                 (s / μ) ^ 2 * ‖g‖ ^ 2)
             = (μ / 2) * ‖w - x_star‖ ^ 2 - ((μ / 2) * (2 * (s / μ))) * ⟪g, w - x_star⟫ +
@@ -442,7 +448,9 @@ theorem nesterov_sc_agd_and_polyak_step {E : Type*} [NormedAddCommGroup E] [Inne
           nlinarith [norm_nonneg (w - x_star)]
         have hjensen : ((1 - s) * ‖v k - x_star‖ + s * ‖y k - x_star‖) ^ 2 ≤
             (1 - s) * ‖v k - x_star‖ ^ 2 + s * ‖y k - x_star‖ ^ 2 := by
-          nlinarith [sq_nonneg (‖v k - x_star‖ - ‖y k - x_star‖)]
+          have hnn' : 0 ≤ s * (1 - s) * (‖v k - x_star‖ - ‖y k - x_star‖) ^ 2 :=
+            mul_nonneg (mul_nonneg hs_pos.le (by linarith)) (sq_nonneg _)
+          linarith
         linarith
       have hneg_in : ⟪g, x_star - w⟫ = -⟪g, w - x_star⟫ := by
         rw [← neg_sub w x_star, inner_neg_right]
@@ -468,6 +476,8 @@ theorem nesterov_sc_agd_and_polyak_step {E : Type*} [NormedAddCommGroup E] [Inne
     have h1 := hind T
     have h2 := mul_le_mul_of_nonneg_left hΦ0 (pow_nonneg (by linarith : 0 ≤ 1 - s) T)
     dsimp only [Φ] at h1
+    have hassoc : (1 - s) ^ T * (((L + μ) / 2) * ‖x 0 - x_star‖ ^ 2) =
+        (1 - s) ^ T * ((L + μ) / 2) * ‖x 0 - x_star‖ ^ 2 := by ring
     linarith
   · intro f grad x_star x hmin hconv hx_rec
     have hfejer : ∀ k : ℕ, grad (x k) ≠ 0 →
@@ -478,14 +488,14 @@ theorem nesterov_sc_agd_and_polyak_step {E : Type*} [NormedAddCommGroup E] [Inne
       let η : ℝ := (f (x k) - f x_star) / ‖grad (x k)‖ ^ 2
       have hη_nn : 0 ≤ η := div_nonneg (sub_nonneg.mpr (hmin (x k))) hgn.le
       have hx1 : x (k + 1) - x_star = (x k - x_star) - η • grad (x k) := by
-        rw [hx_rec k, if_neg hne]; dsimp only [η]; module
+        rw [(hx_rec k).2 hne]; dsimp only [η]; module
       have hin : f (x k) - f x_star ≤ ⟪grad (x k), x k - x_star⟫ := by
         have hc := hconv k
         have hneg : ⟪grad (x k), x_star - x k⟫ = -⟪grad (x k), x k - x_star⟫ := by
           rw [← neg_sub (x k) x_star, inner_neg_right]
         linarith
       rw [hx1, norm_sub_sq_real, real_inner_smul_right, norm_smul, Real.norm_of_nonneg hη_nn,
-        mul_pow, real_inner_comm (x k - x_star) (grad (x k))]
+        mul_pow, real_inner_comm (grad (x k)) (x k - x_star)]
       have hterm : η ^ 2 * ‖grad (x k)‖ ^ 2 = (f (x k) - f x_star) ^ 2 / ‖grad (x k)‖ ^ 2 := by
         dsimp only [η]; field_simp [hgn.ne']
       have hterm2 : 2 * η * (f (x k) - f x_star) =
@@ -501,7 +511,7 @@ theorem nesterov_sc_agd_and_polyak_step {E : Type*} [NormedAddCommGroup E] [Inne
         by_cases h0 : grad (x k) = 0
         · have hf0 : f (x k) - f x_star = 0 := by
             have hc := hconv k; rw [h0, inner_zero_left] at hc; linarith [hmin (x k)]
-          rw [hx_rec k, if_pos h0, hf0]; simp
+          rw [(hx_rec k).1 h0, hf0]; simp
         · have hfj := hfejer k h0
           have hsq_le : ‖grad (x k)‖ ^ 2 ≤ G ^ 2 := by nlinarith [norm_nonneg (grad (x k)), hGb k]
           have hdiv_le : (f (x k) - f x_star) ^ 2 / G ^ 2 ≤
@@ -515,10 +525,12 @@ theorem nesterov_sc_agd_and_polyak_step {E : Type*} [NormedAddCommGroup E] [Inne
           Finset.sum_le_sum fun k _ => hstep_sq k
         have hts : ∑ k ∈ Finset.range T, (‖x k - x_star‖ ^ 2 - ‖x (k + 1) - x_star‖ ^ 2) =
             ‖x 0 - x_star‖ ^ 2 - ‖x T - x_star‖ ^ 2 := by
-          clear hsum_le hstep_sq
-          induction T with
-          | zero => simp
-          | succ n ih => rw [Finset.sum_range_succ, ih]; ring
+          have hall : ∀ M : ℕ, ∑ k ∈ Finset.range M, (‖x k - x_star‖ ^ 2 - ‖x (k + 1) - x_star‖ ^ 2) =
+              ‖x 0 - x_star‖ ^ 2 - ‖x M - x_star‖ ^ 2 := by
+            intro M; induction M with
+            | zero => simp
+            | succ n ih => rw [Finset.sum_range_succ, ih]; ring
+          exact hall T
         rw [hts] at hsum_le
         linarith [sq_nonneg ‖x T - x_star‖]
       by_contra hno
@@ -553,7 +565,7 @@ theorem nesterov_sc_agd_and_polyak_step {E : Type*} [NormedAddCommGroup E] [Inne
           have := hsc_k k; rw [h0, inner_zero_left] at this
           have hnn : 0 ≤ (μ / 2) * ‖x_star - x k‖ ^ 2 := by positivity
           nlinarith [hmin (x k)]
-        rw [hx_rec k, if_pos h0, norm_sub_rev (x k) x_star, hdist0]; simp
+        rw [(hx_rec k).1 h0, norm_sub_rev (x k) x_star, hdist0]; simp
       · have hgn : 0 < ‖grad (x k)‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr h0)
         let η : ℝ := (f (x k) - f x_star) / ‖grad (x k)‖ ^ 2
         have hη_ge : 1 / (2 * L) ≤ η := by
@@ -561,7 +573,7 @@ theorem nesterov_sc_agd_and_polyak_step {E : Type*} [NormedAddCommGroup E] [Inne
           rw [div_le_div_iff₀ (by linarith) hgn]
           linarith [hsm_k k]
         have hx1 : x (k + 1) - x_star = (x k - x_star) - η • grad (x k) := by
-          rw [hx_rec k, if_neg h0]; dsimp only [η]; module
+          rw [(hx_rec k).2 h0]; dsimp only [η]; module
         have hin : f (x k) - f x_star + (μ / 2) * ‖x k - x_star‖ ^ 2 ≤
             ⟪grad (x k), x k - x_star⟫ := by
           have hc := hsc_k k
@@ -571,7 +583,7 @@ theorem nesterov_sc_agd_and_polyak_step {E : Type*} [NormedAddCommGroup E] [Inne
           linarith
         have hη_nn : 0 ≤ η := le_trans (by positivity) hη_ge
         rw [hx1, norm_sub_sq_real, real_inner_smul_right, norm_smul, Real.norm_of_nonneg hη_nn,
-          mul_pow, real_inner_comm (x k - x_star) (grad (x k))]
+          mul_pow, real_inner_comm (grad (x k)) (x k - x_star)]
         have hterm : η ^ 2 * ‖grad (x k)‖ ^ 2 = η * (f (x k) - f x_star) := by
           dsimp only [η]; field_simp [hgn.ne']
         have hfg_nn : 0 ≤ η * (f (x k) - f x_star) := mul_nonneg hη_nn (sub_nonneg.mpr (hmin (x k)))
@@ -677,9 +689,9 @@ lemma tridiagQ_bounds {d k : ℕ} (hk : k < d) (v : Fin d → ℝ) :
           rw [← Fin.sum_univ_eq_sum_range (fun m => if hm : m < d then (v ⟨m, hm⟩) ^ 2 else 0)]
           refine Finset.sum_congr rfl fun i _ => by rw [dif_pos i.isLt]
   have h0_le : (v ⟨0, hd⟩) ^ 2 ≤ ∑ i : Fin d, (v i) ^ 2 :=
-    Finset.single_le_sum (fun i _ => sq_nonneg _) (Finset.mem_univ ⟨0, hd⟩)
+    Finset.single_le_sum (fun i _ => sq_nonneg _) (Finset.mem_univ (⟨0, hd⟩ : Fin d))
   have hk_le : (v ⟨k, hk⟩) ^ 2 ≤ ∑ i : Fin d, (v i) ^ 2 :=
-    Finset.single_le_sum (fun i _ => sq_nonneg _) (Finset.mem_univ ⟨k, hk⟩)
+    Finset.single_le_sum (fun i _ => sq_nonneg _) (Finset.mem_univ (⟨k, hk⟩ : Fin d))
   have hsum_nn : 0 ≤ ∑ i : Fin d, (v i) ^ 2 := Finset.sum_nonneg fun i _ => sq_nonneg _
   have h0k_le : (v ⟨0, hd⟩) ^ 2 + (v ⟨k, hk⟩) ^ 2 ≤ 2 * ∑ i : Fin d, (v i) ^ 2 := by linarith
   -- Tighter bound: v₀² + 2 ∑_{j<k} v_j² + 2 ∑_{j<k} v_{j+1}² + v_k² ≤ 4 ∑_{j≤k} v_j²
@@ -778,34 +790,40 @@ lemma tridiagQ_sub_quad {d k : ℕ} (hk : k < d) (x y : Fin d → ℝ) :
           ∑ j ∈ Finset.range k, (g j - g (j + 1)) * (w j - w (j + 1)) := by
         refine Finset.sum_congr rfl fun j hj => ?_
         have hj1 : j + 1 < d := by have := Finset.mem_range.mp hj; omega
-        rw [dif_pos hj1]; dsimp [g, w]; rw [dif_pos (by omega), dif_pos hj1]
+        have hj0 : j < d := by omega
+        rw [dif_pos hj1]; dsimp only [g, w]; rw [dif_pos hj0, dif_pos hj1, dif_pos hj0, dif_pos hj1]
       rw [hmid_eq]
-      have hgw0 : y ⟨0, hd⟩ * v ⟨0, hd⟩ = g 0 * w 0 := by dsimp [g, w]; rw [dif_pos hd]
-      have hgwk : y ⟨k, hk⟩ * v ⟨k, hk⟩ = g k * w k := by dsimp [g, w]; rw [dif_pos hk]
+      have hgw0 : y ⟨0, hd⟩ * v ⟨0, hd⟩ = g 0 * w 0 := by dsimp only [g, w]; rw [dif_pos hd, dif_pos hd]
+      have hgwk : y ⟨k, hk⟩ * v ⟨k, hk⟩ = g k * w k := by dsimp only [g, w]; rw [dif_pos hk, dif_pos hk]
       rw [hgw0, hgwk]
-      clear hk hd hx_eq hdiff_q hmid_eq hgw0 hgwk y v x
-      induction k with
-      | zero => simp; ring
-      | succ k ih =>
-        have hstep : ∑ m ∈ Finset.range (k + 2),
-            (2 * g m - (if 0 < m then g (m - 1) else 0) - (if m < k + 1 then g (m + 1) else 0)) * w m =
-            (∑ m ∈ Finset.range (k + 1),
-              (2 * g m - (if 0 < m then g (m - 1) else 0) - (if m < k then g (m + 1) else 0)) * w m) -
-            g (k + 1) * w k +
-            (2 * g (k + 1) - g k) * w (k + 1) := by
-          rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ]
-          have hrest : ∑ m ∈ Finset.range k,
-              (2 * g m - (if 0 < m then g (m - 1) else 0) - (if m < k + 1 then g (m + 1) else 0)) * w m =
-              ∑ m ∈ Finset.range k,
-                (2 * g m - (if 0 < m then g (m - 1) else 0) - (if m < k then g (m + 1) else 0)) * w m := by
-            refine Finset.sum_congr rfl fun m hm => ?_
-            have hmk : m < k := Finset.mem_range.mp hm
-            rw [if_pos (by omega), if_pos hmk]
-          rw [hrest]
-          simp only [lt_irrefl, ↓reduceIte, Nat.lt_add_one, Nat.succ_pos', Nat.add_sub_cancel]
+      have hsum_id : ∀ (a b : ℕ → ℝ) (n : ℕ),
+          a 0 * b 0 + ∑ j ∈ Finset.range n, (a j - a (j + 1)) * (b j - b (j + 1)) + a n * b n =
+          ∑ m ∈ Finset.range (n + 1),
+            (2 * a m - (if 0 < m then a (m - 1) else 0) - (if m < n then a (m + 1) else 0)) * b m := by
+        intro a b n
+        induction n with
+        | zero => simp; ring
+        | succ n ih =>
+          have hstep : ∑ m ∈ Finset.range (n + 2),
+              (2 * a m - (if 0 < m then a (m - 1) else 0) - (if m < n + 1 then a (m + 1) else 0)) * b m =
+              (∑ m ∈ Finset.range (n + 1),
+                (2 * a m - (if 0 < m then a (m - 1) else 0) - (if m < n then a (m + 1) else 0)) * b m) -
+              a (n + 1) * b n +
+              (2 * a (n + 1) - a n) * b (n + 1) := by
+            rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ]
+            have hrest : ∑ m ∈ Finset.range n,
+                (2 * a m - (if 0 < m then a (m - 1) else 0) - (if m < n + 1 then a (m + 1) else 0)) * b m =
+                ∑ m ∈ Finset.range n,
+                  (2 * a m - (if 0 < m then a (m - 1) else 0) - (if m < n then a (m + 1) else 0)) * b m := by
+              refine Finset.sum_congr rfl fun m hm => ?_
+              have hmn : m < n := Finset.mem_range.mp hm
+              rw [if_pos (by omega), if_pos hmn]
+            rw [hrest]
+            simp only [lt_irrefl, ↓reduceIte, Nat.lt_add_one, Nat.succ_pos', Nat.add_sub_cancel]
+            ring
+          rw [hstep, ← ih, Finset.sum_range_succ]
           ring
-        rw [hstep, ih, Finset.sum_range_succ]
-        ring
+      exact hsum_id g w k
     have hrhs :
         ∑ m ∈ Finset.range (k + 1),
           (2 * g m - (if 0 < m then g (m - 1) else 0) - (if m < k then g (m + 1) else 0)) * w m =
@@ -828,28 +846,24 @@ lemma tridiagQ_sub_quad {d k : ℕ} (hk : k < d) (x y : Fin d → ℝ) :
             have hmk : m ≤ k := by have := Finset.mem_range.mp hm; omega
             have hmd : m < d := by omega
             dsimp only [term, g, w]
-            rw [dif_pos ⟨hmd, hmk⟩, dif_pos hmd]
+            rw [dif_pos (show m < d ∧ m ≤ k from ⟨hmd, hmk⟩), dif_pos hmd, dif_pos hmd]
             have hprev : (if 0 < m then (if hm' : m - 1 < d then y ⟨m - 1, hm'⟩ else 0) else 0) =
                 (if hi : 0 < m then y ⟨m - 1, by omega⟩ else 0) := by
-              split_ifs with h1 h2
-              · rfl
-              · omega
-              · omega
-              · rfl
+              by_cases h1 : 0 < m
+              · rw [if_pos h1, dif_pos h1, dif_pos (by omega)]
+              · rw [if_neg h1, dif_neg h1]
             have hnext : (if m < k then (if hm' : m + 1 < d then y ⟨m + 1, hm'⟩ else 0) else 0) =
                 (if hi : m + 1 < d ∧ m < k then y ⟨m + 1, hi.1⟩ else 0) := by
-              split_ifs with h1 h2 h3
-              · rfl
-              · omega
-              · omega
-              · rfl
+              by_cases h1 : m < k
+              · rw [if_pos h1, dif_pos (by omega), dif_pos ⟨by omega, h1⟩]
+              · rw [if_neg h1, dif_neg (by intro h; exact h1 h.2)]
             rw [hprev, hnext]
         _ = ∑ m ∈ Finset.range d, term m := by
             refine Finset.sum_subset (Finset.range_mono (by omega)) fun m _ hnot => ?_
             dsimp only [term]
             rw [dif_neg]
             intro ⟨_, hle⟩; exact hnot (Finset.mem_range.mpr (by omega))
-        _ = ∑ i : Fin d, term i.val := (Fin.sum_univ_eq_sum_range term).symm
+        _ = ∑ i : Fin d, term i.val := (Fin.sum_univ_eq_sum_range term d).symm
         _ = ∑ i : Fin d,
               if i.val ≤ k then
                 (2 * y i -
@@ -858,12 +872,12 @@ lemma tridiagQ_sub_quad {d k : ℕ} (hk : k < d) (x y : Fin d → ℝ) :
               else 0 := by
             refine Finset.sum_congr rfl fun i _ => ?_
             dsimp only [term]
-            split_ifs with h1 h2
-            · rfl
-            · exact (h2 h1.2).elim
-            · exact (h1 ⟨i.isLt, h2⟩).elim
-            · rfl
+            by_cases h1 : i.val ≤ k
+            · rw [dif_pos ⟨i.isLt, h1⟩, if_pos h1]
+            · rw [dif_neg (by intro h; exact h1 h.2), if_neg h1]
     exact hlhs.trans hrhs
+  rw [hreidx] at hdiff_q
+  change tridiagQ k x - tridiagQ k y - tridiagQ k (x - y) = _ at hdiff_q
   linarith
 
 lemma nesterovChain_exact_taylor {d k : ℕ} {L : ℝ} (hk : k < d) (x y : Fin d → ℝ) :
@@ -896,6 +910,7 @@ lemma nesterovChain_exact_taylor {d k : ℕ} {L : ℝ} (hk : k < d) (x y : Fin d
     split_ifs <;> simp <;> ring
   unfold nesterovChain
   rw [dif_pos hd, dif_pos hd]
+  rw [hlin]
   linarith
 
 lemma nesterovChainOpt_grad_zero {d k : ℕ} {L : ℝ} (hk : k < d) :
@@ -1059,7 +1074,7 @@ theorem nesterov_tridiagonal_lower_bounds :
       have hb := tridiagQ_bounds hk (x - y)
       have hsub_eq : ∑ i : Fin d, ((x - y) i) ^ 2 = ∑ i : Fin d, (x i - y i) ^ 2 := rfl
       rw [hsub_eq] at hb
-      constructor <;> linarith
+      constructor <;> nlinarith [hty, hb.1, hb.2, hL]
     have ⟨hval, hnorm⟩ := nesterovChainOpt_value_and_norm (d := d) (L := L) hk
     have hkry : ∀ (t : ℕ) (x : Fin d → ℝ), (∀ i : Fin d, t ≤ i.val → x i = 0) →
         ∀ i : Fin d, t + 1 ≤ i.val → nesterovChainGrad L k x i = 0 := by
@@ -1068,12 +1083,16 @@ theorem nesterov_tridiagonal_lower_bounds :
       split_ifs with hik
       · have hxi : x i = 0 := hx i (by omega)
         have hprev : (if hi0 : 0 < i.val then x ⟨i.val - 1, by omega⟩ else 0) = 0 := by
-          split_ifs with hi0; exact hx ⟨i.val - 1, by omega⟩ (by omega); rfl
+          by_cases hi0 : 0 < i.val
+          · rw [dif_pos hi0]; exact hx ⟨i.val - 1, by omega⟩ (by dsimp only; omega)
+          · rw [dif_neg hi0]
         have hnext : (if hi1 : i.val + 1 < d ∧ i.val < k then x ⟨i.val + 1, hi1.1⟩ else 0) = 0 := by
-          split_ifs with hi1; exact hx ⟨i.val + 1, hi1.1⟩ (by omega); rfl
+          by_cases hi1 : i.val + 1 < d ∧ i.val < k
+          · rw [dif_pos hi1]; exact hx ⟨i.val + 1, hi1.1⟩ (by dsimp only; omega)
+          · rw [dif_neg hi1]
         have hi_ne0 : i.val ≠ 0 := by omega
-        rw [hxi, hprev, hnext, if_neg hi_ne0]; ring
-      · rfl
+        simp only [hxi, hprev, hnext, if_neg hi_ne0]; ring
+      · simp [hik]
     exact ⟨hsm, nesterovChainOpt_grad_zero hk, hval, hnorm, hkry⟩
   · intro d T L h2T hL x hx
     have hd : 0 < d := by omega
@@ -1088,7 +1107,7 @@ theorem nesterov_tridiagonal_lower_bounds :
         have hTm : m < d := by omega
         have hQ_eq : tridiagQ m x = tridiagQ (2 * (m + 1)) x := by
           unfold tridiagQ
-          rw [dif_pos hd, dif_pos hd, dif_pos hTm, dif_pos h2T]
+          rw [dif_pos hd, dif_pos hTm, dif_pos hd, dif_pos h2T]
           have hxm : x ⟨2 * (m + 1), h2T⟩ = 0 := hx ⟨2 * (m + 1), h2T⟩ (by omega)
           rw [hxm, zero_pow two_ne_zero, add_zero]
           have hsub : Finset.range m ⊆ Finset.range (2 * (m + 1)) := Finset.range_mono (by omega)
@@ -1106,10 +1125,10 @@ theorem nesterov_tridiagonal_lower_bounds :
               split_ifs with hj
               · have hge : m + 1 ≤ j := by
                   by_contra hlt; exact hnot (Finset.mem_range.mpr (by omega))
-                rw [hx ⟨j, by omega⟩ hge, hx ⟨j + 1, hj⟩ (by omega)]; ring
+                rw [hx ⟨j, by omega⟩ (by dsimp only; omega), hx ⟨j + 1, hj⟩ (by dsimp only; omega)]; ring
               · rfl
             rw [h1, Finset.sum_range_succ, dif_pos (by omega : m + 1 < d),
-              hx ⟨m + 1, by omega⟩ (le_refl _)]; ring
+              hx ⟨m + 1, by omega⟩ (by dsimp only; omega)]; ring
           linarith
         have hf_eq : nesterovChain L (2 * (m + 1)) x = nesterovChain L m x := by
           unfold nesterovChain; rw [hQ_eq]
@@ -1117,10 +1136,11 @@ theorem nesterov_tridiagonal_lower_bounds :
           have ht := nesterovChain_exact_taylor (L := L) hTm x (nesterovChainOpt (d := d) m)
           rw [nesterovChainOpt_grad_zero hTm, zero_dotProduct] at ht
           have hb := (tridiagQ_bounds hTm (x - nesterovChainOpt (d := d) m)).1
-          linarith
+          nlinarith [ht, hb, hL]
         have hval_m := (nesterovChainOpt_value_and_norm (d := d) (L := L) hTm).1
         rw [hf_eq]
         push_cast at hval_m ⊢
+        rw [show (m : ℝ) + 1 + 1 = (m : ℝ) + 2 by ring]
         linarith
     have hgap : L / (16 * ((T : ℝ) + 1)) ≤
         nesterovChain L (2 * T) x - nesterovChain L (2 * T) (nesterovChainOpt (d := d) (2 * T)) := by
@@ -1157,7 +1177,8 @@ theorem nesterov_tridiagonal_lower_bounds :
       field_simp [show Real.sqrt (L / μ) - 1 ≠ 0 by linarith,
         show Real.sqrt (L / μ) + 1 ≠ 0 by linarith,
         show L - μ ≠ 0 by linarith, hμ.ne']
-      nlinarith [hsq]
+      have hsq2 : μ * Real.sqrt (L / μ) ^ 2 = L := by rw [hsq]; field_simp [hμ.ne']
+      nlinarith [hsq2]
     have hq_quad : 2 * q + 4 * μ / (L - μ) * q - q ^ 2 = 1 := by
       have h1 : q * (q + 1 / q) = q ^ 2 + 1 := by field_simp [hq_pos.ne']
       have h2 : q * (2 * (L + μ) / (L - μ)) = 2 * q + 4 * μ / (L - μ) * q := by
@@ -1237,7 +1258,10 @@ theorem nesterov_tridiagonal_lower_bounds :
         · omega
         · rfl
       rw [hsc_eq x, hsc_eq y, hdot, ← hq_simp]
-      linarith
+      have hterm_bd : ((L - μ) / 8) * (q * (x ⟨d - 1, by omega⟩) ^ 2 - q * (y ⟨d - 1, by omega⟩) ^ 2 -
+          q * (x ⟨d - 1, by omega⟩ - y ⟨d - 1, by omega⟩) ^ 2) =
+          ((L - μ) / 4) * q * y ⟨d - 1, by omega⟩ * (x ⟨d - 1, by omega⟩ - y ⟨d - 1, by omega⟩) := by ring
+      linarith [hq_t, hnorm_sq, hterm_bd]
     have hsc_sm : ∀ x y : Fin d → ℝ,
         scNesterovChain μ L q y + dotProduct (scNesterovChainGrad μ L q y) (x - y) +
           (μ / 2) * ∑ i : Fin d, (x i - y i) ^ 2 ≤ scNesterovChain μ L q x ∧
@@ -1273,21 +1297,23 @@ theorem nesterov_tridiagonal_lower_bounds :
       unfold scNesterovChainGrad x_star
       simp only [Pi.zero_apply]
       have hLmμ : (L - μ) ≠ 0 := by linarith
-      have hμ_eq : μ = ((L - μ) / 4) * (4 * μ / (L - μ)) := by field_simp [hLmμ]; ring
+      have hμ_eq : μ = ((L - μ) / 4) * (4 * μ / (L - μ)) := by field_simp [hLmμ]
+      have hμ_r : ∀ r : ℝ, μ * r = ((L - μ) / 4) * (4 * μ / (L - μ)) * r := fun r => by
+        rw [← hμ_eq]
       by_cases hd1 : d = 1
       · have hi0 : i.val = 0 := by omega
-        have hid : i.val = d - 1 := by omega
-        rw [hi0, hid, dif_neg (by omega), dif_neg (by omega), if_pos (by omega), if_pos rfl]
+        have hdm1 : d - 1 = 0 := by omega
+        rw [hi0, hdm1, dif_neg (by omega), dif_neg (by omega), if_pos rfl, if_pos rfl]
         simp only [zero_add, pow_one, sub_zero]
-        rw [hμ_eq]
-        have : ((L - μ) / 4) * (2 * q - q * q - 1) + ((L - μ) / 4) * (4 * μ / (L - μ)) * q =
+        rw [hμ_r q]
+        have hcalc : ((L - μ) / 4) * (2 * q - q * q - 1) + ((L - μ) / 4) * (4 * μ / (L - μ)) * q =
             ((L - μ) / 4) * ((2 * q + 4 * μ / (L - μ) * q - q ^ 2) - 1) := by ring
-        rw [this, hq_quad]; ring
+        rw [hcalc, hq_quad]; ring
       · by_cases hi0 : i.val = 0
         · rw [hi0, dif_neg (by omega), dif_pos (by omega : 0 + 1 < d), if_neg (by omega), if_pos rfl]
           simp only [zero_add, pow_one, sub_zero]
-          have : q ^ (1 + 1) = q ^ 2 := by ring
-          rw [this, hμ_eq]
+          have hq2 : q ^ (1 + 1) = q ^ 2 := by ring
+          rw [hq2, hμ_r q]
           have hcalc : ((L - μ) / 4) * (2 * q - q ^ 2 - 1) + ((L - μ) / 4) * (4 * μ / (L - μ)) * q =
               ((L - μ) / 4) * ((2 * q + 4 * μ / (L - μ) * q - q ^ 2) - 1) := by ring
           rw [hcalc, hq_quad]; ring
@@ -1296,9 +1322,9 @@ theorem nesterov_tridiagonal_lower_bounds :
               if_pos hid, if_neg hi0]
             have hpm : q ^ (i.val + 1) = q * q ^ (i.val - 1 + 1) := by
               rw [show i.val - 1 + 1 = i.val by omega, pow_succ']
-            rw [hpm, hμ_eq]
+            rw [hpm, sub_zero, hμ_r (q * q ^ (i.val - 1 + 1))]
             have hcalc : ((L - μ) / 4) * (2 * (q * q ^ (i.val - 1 + 1)) - q ^ (i.val - 1 + 1) -
-                  q * (q * q ^ (i.val - 1 + 1))) +
+                  q * (q * q ^ (i.val - 1 + 1)) - 0) +
                 ((L - μ) / 4) * (4 * μ / (L - μ)) * (q * q ^ (i.val - 1 + 1)) =
                 ((L - μ) / 4) * q ^ (i.val - 1 + 1) * ((2 * q + 4 * μ / (L - μ) * q - q ^ 2) - 1) := by ring
             rw [hcalc, hq_quad]; ring
@@ -1308,7 +1334,7 @@ theorem nesterov_tridiagonal_lower_bounds :
               rw [show i.val - 1 + 1 = i.val by omega, pow_succ']
             have hp2 : q ^ (i.val + 1 + 1) = q ^ 2 * q ^ (i.val - 1 + 1) := by
               rw [show i.val - 1 + 1 = i.val by omega]; ring
-            rw [hp2, hp1, hμ_eq]
+            rw [hp2, hp1, sub_zero, sub_zero, hμ_r (q * q ^ (i.val - 1 + 1))]
             have hcalc : ((L - μ) / 4) * (2 * (q * q ^ (i.val - 1 + 1)) - q ^ (i.val - 1 + 1) -
                   q ^ 2 * q ^ (i.val - 1 + 1)) +
                 ((L - μ) / 4) * (4 * μ / (L - μ)) * (q * q ^ (i.val - 1 + 1)) =
@@ -1320,9 +1346,13 @@ theorem nesterov_tridiagonal_lower_bounds :
       unfold scNesterovChainGrad
       have hxi : x i = 0 := hx i (by omega)
       have hprev : (if hi0 : 0 < i.val then x ⟨i.val - 1, by omega⟩ else 0) = 0 := by
-        split_ifs with hi0; exact hx ⟨i.val - 1, by omega⟩ (by omega); rfl
+        by_cases hi0 : 0 < i.val
+        · rw [dif_pos hi0]; exact hx ⟨i.val - 1, by omega⟩ (by dsimp only; omega)
+        · rw [dif_neg hi0]
       have hnext : (if hi1 : i.val + 1 < d then x ⟨i.val + 1, hi1⟩ else 0) = 0 := by
-        split_ifs with hi1; exact hx ⟨i.val + 1, hi1⟩ (by omega); rfl
+        by_cases hi1 : i.val + 1 < d
+        · rw [dif_pos hi1]; exact hx ⟨i.val + 1, hi1⟩ (by dsimp only; omega)
+        · rw [dif_neg hi1]
       rw [hxi, hprev, hnext, if_neg (by omega : i.val ≠ 0)]; split_ifs <;> ring
     have hgeom : ∀ m : ℕ, (1 - q ^ 2) * ∑ j ∈ Finset.range m, q ^ (2 * (j + 1)) =
         q ^ 2 * (1 - q ^ (2 * m)) := by
@@ -1355,7 +1385,7 @@ theorem nesterov_tridiagonal_lower_bounds :
             rw [Finset.sum_image (fun a _ b _ h => by omega)]
             refine Finset.sum_congr rfl fun j hj => ?_
             have hm : T + j < d := by have := Finset.mem_range.mp hj; omega
-            rw [dif_pos hm, hx ⟨T + j, hm⟩ (by omega)]; dsimp [x_star]; ring
+            rw [dif_pos hm, hx ⟨T + j, hm⟩ (by dsimp only; omega)]; dsimp [x_star]; ring
           rw [heq_sub]
           calc ∑ m ∈ (Finset.range (d - T)).image (T + ·),
                   (if hm : m < d then (x ⟨m, hm⟩ - x_star ⟨m, hm⟩) ^ 2 else 0)
@@ -1424,7 +1454,7 @@ theorem nesterov_fista_lower_o46_witness :
     rw [show ((1 : ℝ) / 100) = (1 / 10) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
   have hopt := nesterovChainOpt_value_and_norm (d := 3) (k := 2) (L := 8) (by decide)
   refine ⟨⟨by simp [beckTeboulleT]; norm_num, by rw [hbt.2.2.2 0, hbt.1]; norm_num,
-      by simpa using hbt.2.1 1⟩,
+      by have h := hbt.2.1 1; norm_num at h; exact h⟩,
     ⟨by norm_num, by norm_num, by norm_num⟩,
     ⟨by rw [hsq1_100]; norm_num, by norm_num, by rw [div_one, hsq100]; norm_num⟩,
     ⟨by linarith [hopt.1], ?_, ?_⟩⟩
