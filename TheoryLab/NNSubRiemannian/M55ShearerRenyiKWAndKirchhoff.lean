@@ -691,19 +691,16 @@ theorem shearer_han_and_loomis_whitney {n : ℕ} {α : Type*} [Fintype α] [Deci
                     ← Fintype.prod_subtype_mul_prod_subtype (p := fun i : Fin n => i ∈ S)]
                 congr 1
                 · rw [← Finset.prod_coe_sort S (fun i => marg1 p i (x i))]
-                  convert Fintype.prod_equiv (Equiv.refl {i : Fin n // i ∈ S})
-                    (fun i => marg1 p i.1 (e.symm (restrict S x, w) i.1))
-                    (fun i => marg1 p i.1 (x i.1)) (fun i => by
-                      congr 1
-                      exact congrFun (congrArg Prod.fst (e.apply_symm_apply (restrict S x, w))) i)
-                · convert Fintype.prod_equiv
-                    (Equiv.subtypeEquivRight fun i => Finset.mem_compl.symm)
-                    (fun i => marg1 p i.1 (e.symm (restrict S x, w) i.1))
-                    (fun i => marg1 p i.1 (w ⟨i.1, Finset.mem_compl.mpr i.2⟩)) (fun i => by
-                      dsimp only
-                      congr 1
-                      exact congrFun (congrArg Prod.snd (e.apply_symm_apply (restrict S x, w)))
-                        ⟨i.1, Finset.mem_compl.mpr i.2⟩)
+                  refine Finset.prod_congr rfl fun i _ => ?_
+                  exact congrArg (marg1 p i.1)
+                    (congrFun (congrArg Prod.fst (e.apply_symm_apply (restrict S x, w))) i)
+                · refine Fintype.prod_equiv
+                    (Equiv.subtypeEquivRight fun i : Fin n => (Finset.mem_compl (s := S) (a := i)).symm)
+                    (fun i : {i : Fin n // i ∉ S} => marg1 p i.1 (e.symm (restrict S x, w) i.1))
+                    (fun i : {i : Fin n // i ∈ Sᶜ} => marg1 p i.1 (w i)) fun i => ?_
+                  exact congrArg (marg1 p i.1)
+                    (congrFun (congrArg Prod.snd (e.apply_symm_apply (restrict S x, w)))
+                      ⟨i.1, Finset.mem_compl.mpr i.2⟩)
           _ = (∏ i ∈ S, marg1 p i (x i)) * ∑ w : ↑(Sᶜ) → α, _ := (Finset.mul_sum ..).symm
           _ = ∏ i ∈ S, marg1 p i (x i) := by rw [hsum_compl, mul_one]
       have hm_prod_fn : ∀ (S : Finset (Fin n)) (y : S → α),
@@ -2249,7 +2246,9 @@ theorem kirchhoff_matrix_tree_and_cayley :
           let s2 : {ed // ed ∈ S.erase ed0} := ⟨(e (j0.succAbove j₂)).1, Finset.mem_erase.mpr ⟨hne2, (e (j0.succAbove j₂)).2⟩⟩
           have hval : mapEdge s1 = mapEdge s2 := congrArg Subtype.val h
           have h1 : s1 = s2 := @hmap_inj s1 s2 hval
-          exact Fin.succAbove_right_injective (e.injective (Subtype.ext (congrArg Subtype.val h1)))
+          have h1val : (e (j0.succAbove j₁)).1 = (e (j0.succAbove j₂)).1 := congrArg Subtype.val h1
+          have hsucc : j0.succAbove j₁ = j0.succAbove j₂ := e.injective (Subtype.ext h1val)
+          exact Fin.succAbove_right_injective hsucc
         have hcard_eq : Fintype.card (Fin k) = Fintype.card S' := by simp [hS'_card]
         let e' : Fin k ≃ S' := Equiv.ofBijective e'fun
           ((Fintype.bijective_iff_injective_and_card e'fun).mpr ⟨he'inj, hcard_eq⟩)
@@ -2329,7 +2328,7 @@ theorem kirchhoff_matrix_tree_and_cayley :
           · simp [h1, hsame.mp h1]
           · simp [h1, mt hsame.mpr h1]
         have hdet0 : M.det = 0 := by rw [← Matrix.det_transpose]; exact det_eq_zero_of_mulVec_zero hxM hx_ne
-        simp [hdet0]
+        exact sq_eq_zero_iff.mpr hdet0
   have hKMT : ∀ (k : ℕ) (w : GraphEdge (k + 1) → ℝ),
       (redLap k w).det =
         ∑ T ∈ (Finset.univ : Finset (GraphEdge (k + 1))).powerset.filter (IsSpanningTree k),
