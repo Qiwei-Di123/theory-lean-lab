@@ -544,21 +544,13 @@ theorem lqr_bellman_riccati_and_dare {n m : ℕ}
             riccatiStep A B Q R (riccatiSeq A B Q R P_f T) from rfl]
         rw [Finset.sum_range_succ']
         simp only [Nat.add_sub_cancel, Nat.sub_zero, lqrState, hst, u']
-        have hidx : ∀ t ∈ Finset.range T, T - 1 - t = T - (t + 1) := fun t _ => by omega
-        have hsum_eq : ∑ t ∈ Finset.range T,
-              dotProduct (u (t + 1) + lqrGain A B R (riccatiSeq A B Q R P_f (T - 1 - t)) *ᵥ
-                lqrState A B x₀ u (t + 1))
-                (lqrS B R (riccatiSeq A B Q R P_f (T - 1 - t)) *ᵥ
-                  (u (t + 1) + lqrGain A B R (riccatiSeq A B Q R P_f (T - 1 - t)) *ᵥ
-                    lqrState A B x₀ u (t + 1))) =
-            ∑ t ∈ Finset.range T,
-              dotProduct (u (t + 1) + lqrGain A B R (riccatiSeq A B Q R P_f (T - (t + 1))) *ᵥ
-                lqrState A B x₀ u (t + 1))
-                (lqrS B R (riccatiSeq A B Q R P_f (T - (t + 1))) *ᵥ
-                  (u (t + 1) + lqrGain A B R (riccatiSeq A B Q R P_f (T - (t + 1))) *ᵥ
-                    lqrState A B x₀ u (t + 1))) :=
-          Finset.sum_congr rfl fun t ht => by simp only [hidx t ht]
-        linarith [hsum_eq]
+        rw [add_assoc]
+        congr 1
+        rw [add_comm]
+        congr 1
+        refine Finset.sum_congr rfl fun t _ => ?_
+        have hidx : T - 1 - t = T - (t + 1) := by omega
+        rw [hidx]
     intro x₀ u
     have hnn_term : ∀ t ∈ Finset.range T,
         0 ≤ dotProduct (u t + lqrGain A B R (riccatiSeq A B Q R P_f (T - 1 - t)) *ᵥ
@@ -1284,10 +1276,11 @@ theorem continuous_care_pontryagin_and_hinfty :
         simp only [Acl, Matrix.mul_sub, Matrix.mul_assoc, h1]; abel
       dsimp only [H, lqrHam]
       rw [Matrix.fromBlocks_multiply]
+      have h11 : A * 1 + -(B * R⁻¹ * Bᵀ) * P = Acl := by
+        simp [Acl, sub_eq_add_neg, Matrix.neg_mul]
       have h21 : -Q * 1 + -Aᵀ * P = P * Acl := by
         simpa [sub_eq_add_neg, Matrix.neg_mul] using hbl
-      ext i j; cases i <;> cases j <;>
-        simp [Acl, sub_eq_add_neg, Matrix.mul_one, Matrix.mul_assoc, h21]
+      simp only [Matrix.mul_zero, add_zero, h11, h21]
     exact ⟨hsp, hsym_det, hinv⟩
   · -- (2) Continuous-time LQR integral completing the square
     intro n m A B Q P R _hQ hR hP hcare K T x u hT hxd hix hiu
@@ -1303,8 +1296,8 @@ theorem continuous_care_pontryagin_and_hinfty :
         dotProduct (u t + K *ᵥ x t) (R *ᵥ (u t + K *ᵥ x t)) := fun t _ => by
       have h0 := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ => dotProduct (x t) (M *ᵥ x t)) hcare
       dsimp only at h0
-      simp only [Matrix.add_mulVec, Matrix.sub_mulVec, dotProduct_add, dotProduct_sub,
-        dotProduct_zero, Matrix.zero_mulVec] at h0
+      simp only [Matrix.add_mulVec, Matrix.sub_mulVec, dotProduct_add, dotProduct_sub] at h0
+      simp only [Matrix.zero_mulVec, dotProduct_zero] at h0
       have hATPx : dotProduct (x t) ((Aᵀ * P) *ᵥ x t) = dotProduct (x t) (P *ᵥ (A *ᵥ x t)) := by
         rw [← Matrix.mulVec_mulVec, ← mulVec_dotProduct_eq, symm_quad_comm hP]
       have hPAx : dotProduct (x t) ((P * A) *ᵥ x t) = dotProduct (x t) (P *ᵥ (A *ᵥ x t)) := by
@@ -1550,7 +1543,14 @@ theorem lqr_kalman_hinfty_o51_witness :
   · -- (3) sp(2) Hamiltonian & H_∞ breakdown
     intro H
     refine ⟨?_, ?_, ?_, ?_⟩
-    · ext i j; cases i <;> cases j <;> simp [H, lqrHam, sympJ, Matrix.mul_apply, Matrix.one_apply]
+    · ext i j
+      cases i with
+      | inl a => cases j with
+        | inl b => fin_cases a; fin_cases b; simp [H, lqrHam, sympJ, Matrix.mul_apply]
+        | inr b => fin_cases a; fin_cases b; simp [H, lqrHam, sympJ, Matrix.mul_apply]
+      | inr a => cases j with
+        | inl b => fin_cases a; fin_cases b; simp [H, lqrHam, sympJ, Matrix.mul_apply]
+        | inr b => fin_cases a; fin_cases b; simp [H, lqrHam, sympJ, Matrix.mul_apply]
     · ext i j; cases i <;> cases j <;> simp [H, lqrHam, Matrix.fromBlocks_multiply]
     · have h2 : (Real.sqrt 2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
       rw [h2]; norm_num
