@@ -691,9 +691,7 @@ theorem shearer_han_and_loomis_whitney {n : ℕ} {α : Type*} [Fintype α] [Deci
                     ← Fintype.prod_subtype_mul_prod_subtype (p := fun i : Fin n => i ∈ S)]
                 congr 1
                 · rw [← Finset.prod_coe_sort S (fun i => marg1 p i (x i))]
-                  exact Fintype.prod_equiv (Equiv.refl {i : Fin n // i ∈ S})
-                    (fun i => marg1 p i.1 (e.symm (restrict S x, w) i.1))
-                    (fun i => marg1 p i.1 (x i.1)) fun i =>
+                  exact Finset.prod_congr (by ext i; simp) fun i _ =>
                     congrArg (marg1 p i.1)
                       (congrFun (congrArg Prod.fst (e.apply_symm_apply (restrict S x, w))) i)
                 · refine Fintype.prod_equiv
