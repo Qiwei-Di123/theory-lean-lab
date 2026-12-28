@@ -63,13 +63,14 @@ def inCone {ι E : Type*} [Fintype ι] [AddCommMonoid E] [Module ℝ E]
 lemma simplex_isCompact (ι : Type*) [Fintype ι] :
     IsCompact {p : ι → ℝ | inSimplex p} := by
   have hclosed : IsClosed {p : ι → ℝ | inSimplex p} := by
-    refine IsClosed.inter ?_ ?_
-    · have : {p : ι → ℝ | ∀ i, 0 ≤ p i} = ⋂ i : ι, {p : ι → ℝ | 0 ≤ p i} := by
-        ext p; simp
-      rw [this]
-      exact isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i)
-    · exact isClosed_eq (continuous_finset_sum Finset.univ fun i _ => continuous_apply i)
-        continuous_const
+    have heq : {p : ι → ℝ | inSimplex p} =
+        (⋂ i : ι, {p : ι → ℝ | 0 ≤ p i}) ∩ {p : ι → ℝ | ∑ i, p i = 1} := by
+      ext p; simp [inSimplex]
+    rw [heq]
+    exact IsClosed.inter
+      (isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i))
+      (isClosed_eq (continuous_finset_sum Finset.univ fun i _ => continuous_apply i)
+        continuous_const)
   have hsub : {p : ι → ℝ | inSimplex p} ⊆ Set.univ.pi (fun _ : ι => Set.Icc (0 : ℝ) 1) := by
     intro p hp i _
     refine ⟨hp.1 i, ?_⟩
@@ -85,7 +86,7 @@ lemma simplex_nonempty (ι : Type*) [Fintype ι] [DecidableEq ι] [Nonempty ι] 
     by_cases h : i = i₀
     · subst h; simp
     · simp [Pi.single_eq_of_ne h]
-  · simp [Finset.sum_pi_single]
+  · simp
 
 lemma mem_convexHull_range_iff_simplex {ι E : Type*} [Fintype ι] [DecidableEq ι]
     [AddCommGroup E] [Module ℝ E] (v : ι → E) (y : E) :
@@ -188,7 +189,7 @@ lemma conic_caratheodory {ι E : Type*} [Fintype ι] [DecidableEq ι]
       intro S hSc c _ hsum
       have hSempty : S = ∅ := Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero hSc)
       subst hSempty
-      refine ⟨∅, linearIndependent_empty_type, fun i => i.2.elim, fun i => i.2.elim, ?_⟩
+      refine ⟨∅, linearIndependent_empty_type, fun i => (Finset.notMem_empty i.1 i.2).elim, fun i => (Finset.notMem_empty i.1 i.2).elim, ?_⟩
       simpa using hsum
     | succ n ih =>
       intro S hSc c hc hsum
@@ -203,7 +204,7 @@ lemma conic_caratheodory {ι E : Type*} [Fintype ι] [DecidableEq ι]
             ∃ g : S → ℝ, (∑ i : S, g i • v i.1 = 0) ∧ ∃ ip : S, 0 < g ip := by
           rcases lt_or_gt_of_ne hg₀_ne with hlt | hgt
           · refine ⟨-g₀, ?_, i₀, by simpa using hlt⟩
-            simp [hg₀_sum]
+            simp only [Pi.neg_apply, neg_smul, Finset.sum_neg_distrib, hg₀_sum, neg_zero]
           · exact ⟨g₀, hg₀_sum, i₀, hgt⟩
         let P : Finset S := Finset.univ.filter (fun i => 0 < g i)
         have hPne : P.Nonempty := ⟨ipos, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hg_pos⟩⟩
@@ -271,7 +272,7 @@ lemma cone_isClosed {ι E : Type*} [Fintype ι] [DecidableEq ι]
         calc ∑ i : S, c i • v i.1
             = ∑ i ∈ S, (if hi : i ∈ S then c ⟨i, hi⟩ else 0) • v i := by
               rw [← Finset.sum_coe_sort S]
-              refine Finset.sum_congr rfl fun i _ => by simp [dif_pos i.2]
+              refine Finset.sum_congr rfl fun i _ => by simp [i.2]
           _ = ∑ i : ι, (if hi : i ∈ S then c ⟨i, hi⟩ else 0) • v i := by
               refine Finset.sum_subset (Finset.subset_univ S) fun i _ hi => by simp [dif_neg hi]
   rw [heq]
@@ -335,12 +336,18 @@ lemma cone_isClosed {ι E : Type*} [Fintype ι] [DecidableEq ι]
     rw [← isSeqClosed_iff_isClosed]
     intro u y hu hlim
     choose c hc_nn hc_eq using hu
-    obtain ⟨M, hM⟩ := (hlim.norm.isBounded_range).subset_closedBall 0
+    obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hlim.norm 1 one_pos
+    let M : ℝ := max (‖y‖ + 1) ((Finset.range (N + 1)).sup' Finset.nonempty_range_add_one (fun k => ‖u k‖))
     have hM_bound : ∀ n, ‖u n‖ ≤ M := by
       intro n
-      have := hM ⟨n, rfl⟩
-      simp only [Metric.mem_closedBall, dist_zero_right, norm_norm] at this
-      exact this
+      by_cases hn : n ≤ N
+      · exact le_trans
+          (Finset.le_sup' (fun k => ‖u k‖) (Finset.mem_range.mpr (by omega)))
+          (le_max_right _ _)
+      · have hd := hN n (by omega)
+        rw [Real.dist_eq] at hd
+        have : ‖u n‖ ≤ ‖y‖ + 1 := by linarith [(abs_lt.mp hd).2]
+        exact le_trans this (le_max_left _ _)
     have hM_nn : 0 ≤ M := le_trans (norm_nonneg (u 0)) (hM_bound 0)
     let B : Set (S → ℝ) := Set.univ.pi (fun _ : S => Set.Icc (0 : ℝ) (M / ‖L c₀‖))
     have hBcomp : IsCompact B := isCompact_univ_pi fun _ => isCompact_Icc
@@ -411,7 +418,9 @@ lemma farkas_cone {ι E : Type*} [Fintype ι] [DecidableEq ι]
       intro i t ht
       obtain ⟨c, hc, rfl⟩ := hp_cone
       refine ⟨fun j => c j + if j = i then t else 0, fun j => ?_, ?_⟩
-      · by_cases hji : j = i <;> simp [hji, hc j, ht]
+      · by_cases hji : j = i
+        · simp only [if_pos hji]; exact add_nonneg (hc j) ht
+        · simp only [if_neg hji, add_zero]; exact hc j
       · simp only [add_smul, Finset.sum_add_distrib, ite_smul, zero_smul,
           Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
     let w : E := p - y
@@ -458,7 +467,7 @@ lemma farkas_cone {ι E : Type*} [Fintype ι] [DecidableEq ι]
         nlinarith
     have hw_y_neg : inner ℝ w y < 0 := by
       have hy_eq : y = p - w := by simp [w]
-      rw [hy_eq, inner_sub_right, real_inner_comm w p, hpw_zero, zero_sub,
+      rw [hy_eq, inner_sub_right, real_inner_comm p w, hpw_zero, zero_sub,
         real_inner_self_eq_norm_sq]
       linarith [sq_pos_of_pos (norm_pos_iff.mpr hw_ne)]
     have hw_v_nn : ∀ i : ι, 0 ≤ inner ℝ w (v i) := by
@@ -544,12 +553,28 @@ lemma ville_alternative {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (A : Fin m → Fin
       have hs₀_nn : ∀ j, 0 ≤ s₀ j := fun j => hp.1 (Sum.inr j)
       have hcoord : ∀ j : Fin n, ∑ i : Fin m, y₀ i * A i j + s₀ j = 0 := by
         intro j
-        have := congr_arg (fun z : EuclideanSpace ℝ (Fin n) => z j) hsum
-        simp only [v, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, PiLp.add_apply,
-          Finset.sum_apply, PiLp.smul_apply, smul_eq_mul, PiLp.zero_apply,
-          Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
-          ↓reduceIte] at this
-        simpa [y₀, s₀] using this
+        let ej : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 (Pi.single j 1)
+        have h := congr_arg (fun z : EuclideanSpace ℝ (Fin n) => inner ℝ ej z) hsum
+        rw [inner_zero_right, inner_sum, Fintype.sum_sum_type] at h
+        have hL : ∑ i : Fin m, inner ℝ ej (p (Sum.inl i) • v (Sum.inl i)) =
+            ∑ i : Fin m, y₀ i * A i j := by
+          refine Finset.sum_congr rfl fun i _ => ?_
+          rw [inner_smul_right, PiLp.inner_apply]
+          simp [ej, v, y₀, Pi.single_apply, RCLike.inner_apply, conj_trivial]
+        have hR : ∑ k : Fin n, inner ℝ ej (p (Sum.inr k) • v (Sum.inr k)) = s₀ j := by
+          have : ∀ k : Fin n, inner ℝ ej (p (Sum.inr k) • v (Sum.inr k)) =
+              if k = j then s₀ j else 0 := by
+            intro k
+            rw [inner_smul_right, PiLp.inner_apply]
+            simp only [ej, v, Sum.elim_inr, s₀, RCLike.inner_apply, conj_trivial,
+              Pi.single_apply, mul_ite, mul_one, mul_zero, ite_mul, one_mul, zero_mul,
+              Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+            by_cases hk : k = j
+            · subst hk; simp
+            · simp [hk, Ne.symm hk]
+          simp_rw [this]; simp
+        rw [hL, hR] at h
+        exact h
       have hSy_pos : 0 < ∑ i : Fin m, y₀ i := by
         by_contra hnp; push_neg at hnp
         have hy_zero : ∀ i, y₀ i = 0 := fun i =>
@@ -580,7 +605,7 @@ lemma ville_alternative {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (A : Fin m → Fin
       let Sw : ℝ := ∑ j : Fin n, w j
       have hSw_pos : 0 < Sw :=
         lt_of_lt_of_le (hw_pos ⟨0, hn⟩)
-          (Finset.single_le_sum (fun j _ => (hw_pos j).le) (Finset.mem_univ ⟨0, hn⟩))
+          (Finset.single_le_sum (f := fun j : Fin n => w j) (fun j _ => (hw_pos j).le) (Finset.mem_univ (⟨0, hn⟩ : Fin n)))
       refine ⟨fun j => w j / Sw, ⟨fun j => div_nonneg (hw_pos j).le hSw_pos.le, ?_⟩, fun i => ?_⟩
       · rw [← Finset.sum_div]; exact div_self hSw_pos.ne'
       · have hi := hw (Sum.inl i)
@@ -634,20 +659,63 @@ lemma tucker_skew_symmetric {ι : Type*} [Fintype ι] [DecidableEq ι]
       have hs_nn : ∀ j, 0 ≤ s j := fun j => hc (Sum.inr j)
       have hKw : ∀ i, ∑ j, K i j * w j = s i := by
         intro i
-        have := congr_arg (fun z : E => z (Sum.inl i)) hsum
-        simp only [v, d, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, PiLp.add_apply,
-          Finset.sum_apply, PiLp.smul_apply, smul_eq_mul, mul_ite, mul_neg, mul_one, mul_zero,
-          Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte] at this
-        have h1 : ∑ j : ι, w j * K i j + -s i = 0 := by simpa [w, s] using this
-        have h2 : ∑ j : ι, K i j * w j = ∑ j : ι, w j * K i j :=
-          Finset.sum_congr rfl fun j _ => mul_comm _ _
+        let ei : E := WithLp.toLp 2 (Sum.elim (fun a => if a = i then 1 else 0) (fun _ => 0))
+        have h := congr_arg (fun z : E => inner ℝ ei z) hsum
+        rw [inner_sum, Fintype.sum_sum_type] at h
+        have hL : ∑ j : ι, inner ℝ ei (c (Sum.inl j) • v (Sum.inl j)) = ∑ j : ι, K i j * w j := by
+          refine Finset.sum_congr rfl fun j _ => ?_
+          rw [inner_smul_right, PiLp.inner_apply, Fintype.sum_sum_type]
+          simp [ei, v, w, RCLike.inner_apply, conj_trivial, mul_comm]
+        have hR : ∑ j : ι, inner ℝ ei (c (Sum.inr j) • v (Sum.inr j)) = -s i := by
+          have : ∀ j : ι, inner ℝ ei (c (Sum.inr j) • v (Sum.inr j)) =
+              if j = i then -s i else 0 := by
+            intro j
+            rw [inner_smul_right, PiLp.inner_apply, Fintype.sum_sum_type]
+            simp only [ei, v, Sum.elim_inl, Sum.elim_inr, s, RCLike.inner_apply, conj_trivial,
+              mul_zero, Finset.sum_const_zero, add_zero, mul_ite, mul_neg, mul_one,
+              ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+            by_cases hji : j = i
+            · subst hji; simp
+            · simp [hji, Ne.symm hji]
+          simp_rw [this]; simp
+        have hRHS : inner ℝ ei d = 0 := by
+          rw [PiLp.inner_apply, Fintype.sum_sum_type]
+          simp [ei, d, RCLike.inner_apply, conj_trivial]
+        rw [hL, hR, hRHS] at h
         linarith
       have hlast : w k + s k = 1 := by
-        have := congr_arg (fun z : E => z (Sum.inr ())) hsum
-        simp only [v, d, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, PiLp.add_apply,
-          Finset.sum_apply, PiLp.smul_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
-          Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at this
-        simpa [w, s] using this
+        let el : E := WithLp.toLp 2 (Sum.elim (fun _ => 0) (fun _ => 1))
+        have h := congr_arg (fun z : E => inner ℝ el z) hsum
+        rw [inner_sum, Fintype.sum_sum_type] at h
+        have hL : ∑ j : ι, inner ℝ el (c (Sum.inl j) • v (Sum.inl j)) = w k := by
+          have : ∀ j : ι, inner ℝ el (c (Sum.inl j) • v (Sum.inl j)) =
+              if j = k then w k else 0 := by
+            intro j
+            rw [inner_smul_right, PiLp.inner_apply, Fintype.sum_sum_type]
+            simp only [el, v, Sum.elim_inl, Sum.elim_inr, w, RCLike.inner_apply, conj_trivial,
+              mul_zero, Finset.sum_const_zero, zero_add, Fintype.sum_unique, one_mul,
+              mul_ite, mul_one]
+            by_cases hjk : j = k
+            · subst hjk; simp
+            · simp [hjk]
+          simp_rw [this]; simp
+        have hR : ∑ j : ι, inner ℝ el (c (Sum.inr j) • v (Sum.inr j)) = s k := by
+          have : ∀ j : ι, inner ℝ el (c (Sum.inr j) • v (Sum.inr j)) =
+              if j = k then s k else 0 := by
+            intro j
+            rw [inner_smul_right, PiLp.inner_apply, Fintype.sum_sum_type]
+            simp only [el, v, Sum.elim_inl, Sum.elim_inr, s, RCLike.inner_apply, conj_trivial,
+              mul_zero, Finset.sum_const_zero, zero_add, Fintype.sum_unique, one_mul,
+              mul_ite, mul_one]
+            by_cases hjk : j = k
+            · subst hjk; simp
+            · simp [hjk]
+          simp_rw [this]; simp
+        have hRHS : inner ℝ el d = 1 := by
+          rw [PiLp.inner_apply, Fintype.sum_sum_type]
+          simp [el, d, RCLike.inner_apply, conj_trivial]
+        rw [hL, hR, hRHS] at h
+        exact h
       exact ⟨w, hw_nn, fun i => by rw [hKw i]; exact hs_nn i, by rw [hKw k, hlast]; norm_num⟩
     · rw [farkas_cone] at hmem
       push_neg at hmem
@@ -656,32 +724,47 @@ lemma tucker_skew_symmetric {ι : Type*} [Fintype ι] [DecidableEq ι]
       let α : ℝ := z (Sum.inr ())
       have hα_neg : α < 0 := by
         rw [PiLp.inner_apply, Fintype.sum_sum_type] at hz_d
-        simpa [d, u, α, RCLike.inner_apply, conj_trivial] using hz_d
+        simp only [d, Sum.elim_inl, Sum.elim_inr, RCLike.inner_apply, conj_trivial,
+          zero_mul, Finset.sum_const_zero, zero_add, Fintype.sum_unique, one_mul] at hz_d
+        exact hz_d
       let w : ι → ℝ := fun i => -u i
       have h1 : ∀ j : ι, (if j = k then -α else 0) ≤ ∑ i : ι, K j i * w i := by
         intro j
         have hj := hz_v (Sum.inl j)
         rw [PiLp.inner_apply, Fintype.sum_sum_type] at hj
         simp only [v, Sum.elim_inl, RCLike.inner_apply, conj_trivial, Fintype.sum_unique,
-          mul_ite, mul_one, mul_zero] at hj
-        have hEq : ∑ i : ι, K i j * u i = ∑ i : ι, K j i * w i :=
-          Finset.sum_congr rfl fun i _ => by rw [hskew i j]; simp [w]
-        change 0 ≤ ∑ i : ι, K i j * u i + if j = k then α else 0 at hj
-        rw [hEq] at hj
-        by_cases hjk : j = k <;> simp [hjk] at hj ⊢ <;> linarith
+          ite_mul, one_mul, zero_mul] at hj
+        have hEq : ∑ i : ι, K i j * z (Sum.inl i) = ∑ i : ι, K j i * w i :=
+          Finset.sum_congr rfl fun i _ => by rw [hskew i j]; simp [w, u]
+        have hα_eq : (if j = k then z (Sum.inr ()) else 0) = (if j = k then α else 0) := rfl
+        rw [hEq, hα_eq] at hj
+        by_cases hjk : j = k
+        · rw [if_pos hjk] at hj ⊢; linarith
+        · rw [if_neg hjk] at hj ⊢; linarith
       have h2 : ∀ j : ι, (if j = k then -α else 0) ≤ w j := by
         intro j
         have hj := hz_v (Sum.inr j)
         rw [PiLp.inner_apply, Fintype.sum_sum_type] at hj
         simp only [v, Sum.elim_inr, RCLike.inner_apply, conj_trivial, Fintype.sum_unique,
           ite_mul, neg_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
-          ↓reduceIte, mul_ite, mul_one, mul_zero] at hj
-        change 0 ≤ -u j + if j = k then α else 0 at hj
-        by_cases hjk : j = k <;> simp [hjk, w] at hj ⊢ <;> linarith
+          ↓reduceIte] at hj
+        have hα_eq : (if j = k then z (Sum.inr ()) else 0) = (if j = k then α else 0) := rfl
+        change 0 ≤ -u j + (if j = k then z (Sum.inr ()) else 0) at hj
+        rw [hα_eq] at hj
+        by_cases hjk : j = k
+        · rw [if_pos hjk] at hj ⊢; simp only [w]; linarith
+        · rw [if_neg hjk] at hj ⊢; simp only [w]; linarith
       refine ⟨w, fun j => ?_, fun j => ?_, ?_⟩
-      · have := h2 j; by_cases hjk : j = k <;> simp [hjk] at this <;> linarith
-      · have := h1 j; by_cases hjk : j = k <;> simp [hjk] at this <;> linarith
-      · have hk1 := h1 k; have hk2 := h2 k; simp at hk1 hk2; linarith
+      · have hj := h2 j
+        by_cases hjk : j = k
+        · rw [if_pos hjk] at hj; linarith
+        · rw [if_neg hjk] at hj; exact hj
+      · have hj := h1 j
+        by_cases hjk : j = k
+        · rw [if_pos hjk] at hj; linarith
+        · rw [if_neg hjk] at hj; exact hj
+      · have hk1 := h1 k; have hk2 := h2 k
+        rw [if_pos rfl] at hk1 hk2; linarith
   choose ws hws_nn hws_K hws_pos using single
   refine ⟨fun i => ∑ k : ι, ws k i, fun i => Finset.sum_nonneg fun k _ => hws_nn k i,
     fun i => ?_, fun i => ?_⟩
@@ -786,10 +869,12 @@ theorem minimax_and_lp_duality :
               refine Finset.sum_congr rfl fun j _ => (Finset.mul_sum _ _ _).symm
       have hrhs1 : ∑ i : Fin m, y i * (∑ j : Fin n, A i j * x j - b i) =
           ∑ i : Fin m, y i * ∑ j : Fin n, A i j * x j - ∑ i : Fin m, b i * y i := by
-        simp only [mul_sub, Finset.sum_sub_distrib, mul_comm (y _)]
+        simp only [mul_sub, Finset.sum_sub_distrib]
+        congr 1; exact Finset.sum_congr rfl fun i _ => mul_comm _ _
       have hrhs2 : ∑ j : Fin n, x j * (c j - ∑ i : Fin m, A i j * y i) =
           ∑ j : Fin n, c j * x j - ∑ j : Fin n, x j * ∑ i : Fin m, A i j * y i := by
-        simp only [mul_sub, Finset.sum_sub_distrib, mul_comm (x _)]
+        simp only [mul_sub, Finset.sum_sub_distrib]
+        congr 1; exact Finset.sum_congr rfl fun j _ => mul_comm _ _
       rw [hrhs1, hrhs2, hswap]; ring
     have ht1 : ∀ i, 0 ≤ y i * (∑ j, A i j * x j - b i) :=
       fun i => mul_nonneg (hy i) (sub_nonneg.mpr (hAx i))
@@ -840,9 +925,8 @@ theorem minimax_and_lp_duality :
       have hrow_j : ∀ j : Fin n,
           ∑ q, K (Sum.inl j) q * w q = t * (c j - ∑ i : Fin m, A i j * ystar i) := by
         intro j
-        rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_unique]
-        simp only [K, Finset.sum_const_zero, zero_add, neg_mul, Finset.sum_neg_distrib,
-          mul_sub, t, ystar]
+        simp only [Fintype.sum_sum_type, Fintype.sum_unique, K, zero_mul,
+          Finset.sum_const_zero, zero_add, neg_mul, Finset.sum_neg_distrib, mul_sub, t, ystar]
         have h1 : ∑ i : Fin m, A i j * w (Sum.inr (Sum.inl i)) =
             w (Sum.inr (Sum.inr ())) * ∑ i : Fin m, A i j * (w (Sum.inr (Sum.inl i)) / w (Sum.inr (Sum.inr ()))) := by
           rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ => ?_; field_simp [ht_pos.ne']
@@ -850,16 +934,16 @@ theorem minimax_and_lp_duality :
       have hrow_i : ∀ i : Fin m,
           ∑ q, K (Sum.inr (Sum.inl i)) q * w q = t * (∑ j : Fin n, A i j * xstar j - b i) := by
         intro i
-        rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_unique]
-        simp only [K, Finset.sum_const_zero, add_zero, neg_mul, mul_sub, t, xstar]
+        simp only [Fintype.sum_sum_type, Fintype.sum_unique, K, zero_mul,
+          Finset.sum_const_zero, add_zero, neg_mul, mul_sub, t, xstar]
         have h1 : ∑ j : Fin n, A i j * w (Sum.inl j) =
             w (Sum.inr (Sum.inr ())) * ∑ j : Fin n, A i j * (w (Sum.inl j) / w (Sum.inr (Sum.inr ()))) := by
           rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun j _ => ?_; field_simp [ht_pos.ne']
         linarith
       have hrow_t : ∑ q, K (Sum.inr (Sum.inr ())) q * w q =
           t * (∑ i : Fin m, b i * ystar i - ∑ j : Fin n, c j * xstar j) := by
-        rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_unique]
-        simp only [K, neg_mul, Finset.sum_neg_distrib, mul_zero, add_zero, mul_sub, t, xstar, ystar]
+        simp only [Fintype.sum_sum_type, Fintype.sum_unique, K, zero_mul,
+          Finset.sum_const_zero, neg_mul, Finset.sum_neg_distrib, add_zero, mul_sub, t, xstar, ystar]
         have h1 : ∑ j : Fin n, c j * w (Sum.inl j) =
             w (Sum.inr (Sum.inr ())) * ∑ j : Fin n, c j * (w (Sum.inl j) / w (Sum.inr (Sum.inr ()))) := by
           rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun j _ => ?_; field_simp [ht_pos.ne']
@@ -1027,21 +1111,20 @@ theorem minimax_and_lp_duality :
       have hAx : ∀ i, 0 ≤ ∑ j, A i j * x j := by
         intro i
         have h := hKw (Sum.inr (Sum.inl i))
-        rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_unique] at h
-        simpa [K, x, ht0] using h
+        simp only [Fintype.sum_sum_type, Fintype.sum_unique, K, zero_mul,
+          Finset.sum_const_zero, add_zero, neg_mul, ht0, mul_zero] at h
+        exact h
       have hAy : ∀ j, ∑ i, A i j * y i ≤ 0 := by
         intro j
         have h := hKw (Sum.inl j)
-        rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_unique] at h
-        simp only [K, Finset.sum_const_zero, zero_add, neg_mul, Finset.sum_neg_distrib,
+        simp only [Fintype.sum_sum_type, Fintype.sum_unique, K, zero_mul,
+          Finset.sum_const_zero, zero_add, neg_mul, Finset.sum_neg_distrib,
           ht0, mul_zero, add_zero] at h
-        have h1 : ∑ i : Fin m, A i j * y i = ∑ i : Fin m, A i j * w (Sum.inr (Sum.inl i)) := rfl
         linarith
       have hlast : 0 < ∑ i, b i * y i - ∑ j, c j * x j := by
         have h := hsc (Sum.inr (Sum.inr ()))
-        rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_unique] at h
-        simp only [K, neg_mul, Finset.sum_neg_distrib, ht0, mul_zero, add_zero, zero_add] at h
-        change 0 < -(∑ j, c j * x j) + ∑ i, b i * y i at h
+        simp only [Fintype.sum_sum_type, Fintype.sum_unique, K, zero_mul,
+          Finset.sum_const_zero, neg_mul, Finset.sum_neg_distrib, ht0, add_zero, zero_add] at h
         linarith
       have hby_le : ∑ i, b i * y i ≤ 0 := by
         calc ∑ i, b i * y i
@@ -1167,7 +1250,7 @@ theorem submodular_greedy_and_curvature_bound {Ω : Type*} [DecidableEq Ω]
               submod_telescope_bound hf (S t) Sstar
           _ ≤ ∑ _e ∈ Sstar, (f (S (t + 1)) - f (S t)) :=
               Finset.sum_le_sum fun e _ => hgreedy t ht e
-          _ = (Sstar.card : ℝ) * (f (S (t + 1)) - f (S t)) := by simp
+          _ = (Sstar.card : ℝ) * (f (S (t + 1)) - f (S t)) := by simp; ring
           _ ≤ (k : ℝ) * (f (S (t + 1)) - f (S t)) :=
               mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) hgain_nn
       have hdiv := mul_le_mul_of_nonneg_left hupp (div_nonneg zero_le_one hk_pos.le)
@@ -1224,7 +1307,7 @@ theorem submodular_greedy_and_curvature_bound {Ω : Type*} [DecidableEq Ω]
                 submod_telescope_bound hf (S t) Sstar
             _ ≤ ∑ _x ∈ Sstar, (f (S (t + 1)) - f (S t)) :=
                 Finset.sum_le_sum fun x _ => hgreedy t ht_lt x
-            _ = (Sstar.card : ℝ) * (f (S (t + 1)) - f (S t)) := by simp
+            _ = (Sstar.card : ℝ) * (f (S (t + 1)) - f (S t)) := by simp; ring
             _ ≤ (k : ℝ) * (f (S (t + 1)) - f (S t)) := by
                 have hgain_nn : 0 ≤ f (S (t + 1)) - f (S t) := by
                   rw [hSstep t]
@@ -1452,7 +1535,7 @@ theorem adversarial_lp_lq_duality :
         _ = ε * l2Norm w := mul_comm _ _
     · by_cases hw0 : l2Norm w = 0
       · have hsq0 : ∑ j : Fin n, (w j) ^ 2 = 0 := by
-          have := Real.sq_sqrt (Finset.sum_nonneg fun j _ => sq_nonneg (w j))
+          have := Real.sq_sqrt (Finset.sum_nonneg (s := Finset.univ) fun j (_ : j ∈ Finset.univ) => sq_nonneg (w j))
           rw [show Real.sqrt (∑ j, (w j) ^ 2) = l2Norm w from rfl, hw0] at this; linarith
         have hwz : ∀ j, w j = 0 := fun j => by
           have := (Finset.sum_eq_zero_iff_of_nonneg (fun k _ => sq_nonneg (w k))).mp hsq0
@@ -1493,9 +1576,13 @@ theorem adversarial_lp_lq_duality :
       let sgn : ℝ := if 0 ≤ w jstar then ε else -ε
       refine ⟨Pi.single jstar sgn, ?_, ?_⟩
       · have hsgn_abs : |sgn| = ε := by dsimp [sgn]; split_ifs <;> simp [abs_of_nonneg hε]
-        calc l1Norm (Pi.single jstar sgn)
+        rw [l1Norm]
+        calc ∑ j : Fin n, |Pi.single jstar sgn j|
             = ∑ j : Fin n, if j = jstar then |sgn| else 0 :=
-              Finset.sum_congr rfl fun j _ => by by_cases hj : j = jstar <;> simp [hj]
+              Finset.sum_congr rfl fun j _ => by
+                by_cases hj : j = jstar
+                · subst hj; simp
+                · simp [hj]
           _ = |sgn| := by simp
           _ = ε := hsgn_abs
       · have hval : w jstar * sgn = ε * |w jstar| := by
@@ -1503,9 +1590,12 @@ theorem adversarial_lp_lq_duality :
           by_cases hj : 0 ≤ w jstar
           · simp [hj, abs_of_nonneg hj, mul_comm]
           · push_neg at hj; simp [not_le.mpr hj, abs_of_neg hj]; ring
-        calc ∑ j, w j * Pi.single jstar sgn j
-            = ∑ j, if j = jstar then w jstar * sgn else 0 :=
-              Finset.sum_congr rfl fun j _ => by by_cases hj : j = jstar <;> simp [hj]
+        calc ∑ j : Fin n, w j * Pi.single jstar sgn j
+            = ∑ j : Fin n, if j = jstar then w jstar * sgn else 0 :=
+              Finset.sum_congr rfl fun j _ => by
+                by_cases hj : j = jstar
+                · subst hj; simp
+                · simp [hj]
           _ = w jstar * sgn := by simp
           _ = ε * |w jstar| := hval
           _ = ε * linfNorm w := by simp only [linfNorm, dif_pos hne, hjstar]
@@ -1534,8 +1624,10 @@ theorem adversarial_lp_lq_duality :
     obtain ⟨hup, δstar, hδp, hδeq⟩ := hdual ((-y) • w)
     constructor
     · refine ⟨δstar, hδp, ?_⟩
+      dsimp only
       rw [hsplit δstar, hδeq, hdsymm w]
     · rintro _ ⟨δ, hδ, rfl⟩
+      dsimp only
       rw [hsplit δ]
       refine hℓ ?_
       have := hup δ hδ
@@ -1636,10 +1728,11 @@ theorem duality_submodular_adv_o50_witness :
             Finset.card_le_card (Finset.biUnion_subset_biUnion_of_subset_left cov
               (Finset.subset_insert e U))
           have hd := hdiff U
-          have hdR : (((insert e U).biUnion cov).card : ℝ) - ((U.biUnion cov).card : ℝ) =
-              ((cov e \ U.biUnion cov).card : ℝ) := by exact_mod_cast (show
-                ((insert e U).biUnion cov).card = (U.biUnion cov).card + (cov e \ U.biUnion cov).card by omega)
-                |>.symm |> fun heq => by linarith
+          have hnat : ((insert e U).biUnion cov).card =
+              (U.biUnion cov).card + (cov e \ U.biUnion cov).card := by omega
+          have hdR : (((insert e U).biUnion cov).card : ℝ) =
+              ((U.biUnion cov).card : ℝ) + ((cov e \ U.biUnion cov).card : ℝ) := by
+            exact_mod_cast hnat
           linarith
         rw [hcast T, hcast S]
         refine div_le_div_of_nonneg_right ?_ (by norm_num)
