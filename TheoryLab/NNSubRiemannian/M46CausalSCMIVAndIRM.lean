@@ -44,7 +44,7 @@ variables / 2SLS, and Arjovsky–Bottou–Gulrajani–Lopez-Paz (2019) Invariant
      env-1 ERM (`1/2 < 1` ID, `13/2 > 1` OOD at `α = 5`).
 -/
 
-open scoped BigOperators
+open scoped BigOperators Matrix
 
 namespace TheoryLab.NNSubRiemannian
 
@@ -123,8 +123,7 @@ theorem discrete_scm_backdoor_frontdoor_and_simpson :
       have hmarg_zx : ∑ y' : Y, pZ z * pX x z * pY y' x z = pZ z * pX x z := by
         rw [← Finset.mul_sum, hYsum x z, mul_one]
       rw [hmarg_z, hmarg_zx]
-      have hne : pZ z * pX x z ≠ 0 := (mul_pos (hZpos z) (hXpos x z)).ne'
-      field_simp [hne]
+      field_simp [(hZpos z).ne', (hXpos x z).ne']
   · intro Z Y _ _ hneZ pZ pX pY r hZsum hYsum hZpos hXpos p μ ace eCond
     have hunconf : (∀ x : Bool, ∀ z₁ z₂ : Z, pX x z₁ = pX x z₂) →
         eCond true - eCond false = ace := by
@@ -141,8 +140,8 @@ theorem discrete_scm_backdoor_frontdoor_and_simpson :
             pX x z₀ * ∑ z : Z, pZ z * ∑ y : Y, pY y x z * r y := by
           rw [Finset.mul_sum]
           refine Finset.sum_congr rfl fun z _ => ?_
-          rw [hind x z z₀, mul_assoc, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun y _ => by ring
+          rw [Finset.mul_sum, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun y _ => by rw [hind x z z₀]; ring
         rw [hnum, hden, mul_div_cancel_left₀ _ (hXpos x z₀).ne']
       rw [heval true, heval false]
       dsimp only [ace]
@@ -367,7 +366,7 @@ lemma irmScaleStationary_iff (β v_c σ_ε σ_η α w_c w_s : ℝ) :
     ring
   constructor
   · intro h; linarith [h.unique hd]
-  · intro h0; convert hd using 1; linarith
+  · intro h0; unfold irmScaleStationary; rw [h0, mul_zero] at hd; exact hd
 
 /-- **M46 Theorem 3 (Arjovsky et al. 2019 Theorem 9 — Exact 3-Environment IRM Causal Recovery)**:
 For `β ≠ 0` and positive variances `v_c, σ_ε, σ_η > 0`:
@@ -411,7 +410,7 @@ theorem irm_environment_invariance_and_causal_recovery {β v_c σ_ε σ_η : ℝ
       field_simp [hden.ne']; ring
     have hlt : σ_ε * σ_η / (α ^ 2 * σ_ε + σ_η) < σ_ε := by
       rw [div_lt_iff₀ hden]
-      nlinarith [sq_pos_of_ne_zero hα, hε]
+      nlinarith [mul_pos (sq_pos_of_ne_zero hα) (sq_pos_of_ne_zero hε.ne')]
     exact ⟨hws_ne, hrisk, by rw [hrisk, hcausal]; exact hlt⟩
   · intro E p α hp hmean
     set a1 : ℝ := ∑ e : Fin E, p e * α e
@@ -477,7 +476,10 @@ theorem irm_environment_invariance_and_causal_recovery {β v_c σ_ε σ_η : ℝ
     have hα_ge : (|M| + |c0| + |c1| + 1) / c2 ≤ α := le_max_right _ _
     have hmul : |M| + |c0| + |c1| + 1 ≤ c2 * α := by
       have := (div_le_iff₀ hc2_pos).mp hα_ge; linarith
-    have hc2_sq : c2 * α ≤ c2 * α ^ 2 := by nlinarith
+    have hc2_sq : c2 * α ≤ c2 * α ^ 2 := by
+      calc c2 * α = (c2 * α) * 1 := by ring
+        _ ≤ (c2 * α) * α := mul_le_mul_of_nonneg_left hα_ge1 (mul_nonneg hc2_pos.le (by linarith))
+        _ = c2 * α ^ 2 := by ring
     have hc1_lb : -(|c1| * α) ≤ c1 * α := by nlinarith [neg_abs_le c1]
     have hc0_lb : -|c0| ≤ c0 := neg_abs_le c0
     have hM_ub : M ≤ |M| := le_abs_self M
@@ -509,8 +511,9 @@ theorem irm_environment_invariance_and_causal_recovery {β v_c σ_ε σ_η : ℝ
         have hpos : 0 < v_c * β ^ 2 + σ_ε := by positivity
         have hsq0 : w_s ^ 2 = 0 := (mul_eq_zero.mp hA0).resolve_right hpos.ne'
         exact sq_eq_zero_iff.mp hsq0
+      dsimp only [A, B, C] at e0
       rw [hws0] at e0
-      have hwc : v_c * w_c * (w_c - β) = 0 := by dsimp only [A, B, C] at e0; linarith
+      have hwc : v_c * w_c * (w_c - β) = 0 := by linarith
       rcases mul_eq_zero.mp hwc with hvw | hcb
       · exact Or.inl ⟨(mul_eq_zero.mp hvw).resolve_left hv.ne', hws0⟩
       · exact Or.inr ⟨by linarith, hws0⟩
@@ -552,8 +555,13 @@ theorem causal_scm_iv_irm_m46_witness (w_c w_s : ℝ) :
          | true, false => (4 / 5 : ℝ) | false, false => 2 / 5
          | true, true => 3 / 5 | false, true => 1 / 5
        if y then pr else 1 - pr
-     let pDoFD : Bool → Bool → ℝ := fun x y => ∑ u : Bool, pU u * ∑ m : Bool, pMf m x * pYf y m u
-     pDoFD true true = 3 / 5 ∧ pDoFD false true = 2 / 5) ∧
+     let pF : Bool → Bool → Bool → Bool → ℝ := fun u x m y => pU u * pXf x u * pMf m x * pYf y m u
+     let pX_m : Bool → ℝ := fun x => ∑ u : Bool, ∑ m : Bool, ∑ y : Bool, pF u x m y
+     let pM_g_X : Bool → Bool → ℝ := fun m x => (∑ u : Bool, ∑ y : Bool, pF u x m y) / pX_m x
+     let pY_g_MX : Bool → Bool → Bool → ℝ := fun y m x =>
+       (∑ u : Bool, pF u x m y) / (∑ u : Bool, ∑ y' : Bool, pF u x m y')
+     (∑ m : Bool, pM_g_X m true * ∑ x' : Bool, pY_g_MX true m x' * pX_m x') = 3 / 5 ∧
+     (∑ m : Bool, pM_g_X m false * ∑ x' : Bool, pY_g_MX true m x' * pX_m x') = 2 / 5) ∧
     ((2 : ℝ) + 3 * (1 / 2) = 7 / 2 ∧
      (2 : ℝ) + 3 * 0 / ((1 / 2) * 4) = 2 ∧
      (2 : ℝ) + 3 * (1 / 2) / ((1 / 2) * 4) = 11 / 4 ∧
@@ -571,8 +579,8 @@ theorem causal_scm_iv_irm_m46_witness (w_c w_s : ℝ) :
     (by norm_num) (by norm_num) (by norm_num)
   refine ⟨⟨?_, ?_⟩, ?_, ⟨by norm_num, by norm_num, by norm_num, by norm_num⟩,
     ⟨hirm, by unfold irmRisk; norm_num, by unfold irmRisk; norm_num, by unfold irmRisk; norm_num⟩⟩
-  · simp [pDo, pZ, pY, Fintype.sum_bool]; norm_num
-  · simp [eCond, p, pZ, pX, pY, Fintype.sum_bool]; norm_num
-  · constructor <;> (simp [Fintype.sum_bool]; norm_num)
+  · simp [pDo, pZ, pY]; norm_num
+  · simp [eCond, p, pZ, pX, pY]; norm_num
+  · constructor <;> (simp; norm_num)
 
 end TheoryLab.NNSubRiemannian
