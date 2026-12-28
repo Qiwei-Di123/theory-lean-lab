@@ -366,7 +366,7 @@ theorem coding_bounds_hamming_singleton_plotkin_gv :
       intro y _
       by_contra hnot
       simp only [Finset.mem_biUnion, ball, Finset.mem_filter, Finset.mem_univ, true_and,
-        not_exists, not_le] at hnot
+        not_exists, not_and, not_le] at hnot
       have hy_not : y ∉ C := fun hyC => by
         have := hnot y hyC; rw [hammingDist_self] at this; omega
       have hC'dist : HasMinDist (insert y C) d := by
@@ -758,7 +758,8 @@ theorem bell_chsh_and_tsirelson_bound :
         have hcr : (c * (cInner (M0 *ᵥ ψ) (M0 *ᵥ ψ) + cInner (M1 *ᵥ ψ) (M1 *ᵥ ψ))).re =
             (Real.sqrt 2)⁻¹ * ((cInner (M0 *ᵥ ψ) (M0 *ᵥ ψ)).re +
               (cInner (M1 *ᵥ ψ) (M1 *ᵥ ψ)).re) := by
-          simp [c, Complex.mul_re]
+          simp only [c, Complex.mul_re, Complex.add_re, Complex.ofReal_re, Complex.ofReal_im,
+            zero_mul, sub_zero]
         rw [hcr]
         exact mul_nonneg (by positivity)
           (add_nonneg (cInner_self_re_nonneg _) (cInner_self_re_nonneg _))
@@ -797,16 +798,27 @@ theorem bell_chsh_and_tsirelson_bound :
             Matrix.smul_apply, smul_eq_mul]
           linear_combination (2 * (1 : Matrix (Fin d) (Fin d) ℂ) i j - (B0 * B1) i j - (B1 * B0) i j) * hcsq_pow
         rw [hexp0, hexp1, hc2]
-        ext i j; simp only [S, Matrix.add_apply, Matrix.sub_apply, Matrix.neg_apply,
-          Matrix.smul_apply, smul_eq_mul, c]
-        have h1 : ((Real.sqrt 2)⁻¹ : ℝ) * 4 = 2 * Real.sqrt 2 := by field_simp [hsqrt2_ne]; linarith
-        have h2 : ((Real.sqrt 2)⁻¹ : ℝ) * Real.sqrt 2 = 1 := inv_mul_cancel₀ hsqrt2_ne
-        have h1c : (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) * 4 = ((2 * Real.sqrt 2 : ℝ) : ℂ) := by
-          simpa [Complex.ofReal_mul] using congrArg Complex.ofReal h1
-        have h2c : (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) * ((Real.sqrt 2 : ℝ) : ℂ) = 1 := by
-          simpa [Complex.ofReal_mul] using congrArg Complex.ofReal h2
-        linear_combination (-(1 : Matrix (Fin d) (Fin d) ℂ) i j) * h1c +
-          ((A0 * B0) i j + (A0 * B1) i j + (A1 * B0) i j - (A1 * B1) i j) * h2c
+        have h4 : c • ((2 : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) + (2 : ℂ) • 1) =
+            ((2 * Real.sqrt 2 : ℝ) : ℂ) • 1 := by
+          ext i j; simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]
+          have : ((Real.sqrt 2)⁻¹ : ℝ) * 4 = 2 * Real.sqrt 2 := by field_simp [hsqrt2_ne]; linarith
+          have hcast : c * 4 = ((2 * Real.sqrt 2 : ℝ) : ℂ) := by
+            simpa [c, Complex.ofReal_mul] using congrArg Complex.ofReal this
+          linear_combination (1 : Matrix (Fin d) (Fin d) ℂ) i j * hcast
+        have hS1 : c • (((Real.sqrt 2 : ℝ) : ℂ) • S) = S := by
+          rw [smul_smul]
+          have : c * ((Real.sqrt 2 : ℝ) : ℂ) = 1 := by
+            simpa [c, Complex.ofReal_mul] using congrArg Complex.ofReal (inv_mul_cancel₀ hsqrt2_ne)
+          rw [this, one_smul]
+        calc ((2 * Real.sqrt 2 : ℝ) : ℂ) • 1 - (-S)
+            = c • ((2 : ℂ) • 1 + (2 : ℂ) • 1) + c • (((Real.sqrt 2 : ℝ) : ℂ) • S) := by
+              rw [sub_neg_eq_add, h4, hS1]
+          _ = c • ((2 : ℂ) • 1 + (2 : ℂ) • 1 + ((Real.sqrt 2 : ℝ) : ℂ) • S) := (smul_add _ _ _).symm
+          _ = c • (((2 : ℂ) • 1 + (1 / 2 : ℂ) • (B0 * B1 + B1 * B0) +
+                ((Real.sqrt 2 : ℝ) : ℂ) • (A0 * B0 + A0 * B1)) +
+                ((2 : ℂ) • 1 - (1 / 2 : ℂ) • (B0 * B1 + B1 * B0) +
+                ((Real.sqrt 2 : ℝ) : ℂ) • (A1 * B0 - A1 * B1))) := by
+              congr 1; simp only [S, smul_add, smul_sub]; abel
       have heq := congrArg (fun M : Matrix (Fin d) (Fin d) ℂ => (cInner ψ (M *ᵥ ψ)).re) hsos_neg
       have hlhs : (cInner ψ ((((2 * Real.sqrt 2 : ℝ) : ℂ) • 1 - (-S)) *ᵥ ψ)).re =
           2 * Real.sqrt 2 + (cInner ψ (S *ᵥ ψ)).re := by
@@ -822,7 +834,8 @@ theorem bell_chsh_and_tsirelson_bound :
         have hcr : (c * (cInner (M0' *ᵥ ψ) (M0' *ᵥ ψ) + cInner (M1' *ᵥ ψ) (M1' *ᵥ ψ))).re =
             (Real.sqrt 2)⁻¹ * ((cInner (M0' *ᵥ ψ) (M0' *ᵥ ψ)).re +
               (cInner (M1' *ᵥ ψ) (M1' *ᵥ ψ)).re) := by
-          simp [c, Complex.mul_re]
+          simp only [c, Complex.mul_re, Complex.add_re, Complex.ofReal_re, Complex.ofReal_im,
+            zero_mul, sub_zero]
         rw [hcr]
         exact mul_nonneg (by positivity)
           (add_nonneg (cInner_self_re_nonneg _) (cInner_self_re_nonneg _))
@@ -864,25 +877,41 @@ theorem bell_chsh_and_tsirelson_bound :
     · rw [hB1_def, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hinv_sq_c, hMB1_sq, smul_smul]
       norm_num
     · rw [hB0_def, Matrix.mul_smul, Matrix.smul_mul]; congr 1
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp only [pauliA0, M_B0, Matrix.mul_apply, Fin.sum_univ_four,
-          Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, Matrix.cons_val'] <;> ring
+      let A0z : Matrix (Fin 4) (Fin 4) ℤ := !![1,0,0,0; 0,1,0,0; 0,0,-1,0; 0,0,0,-1]
+      let B0z : Matrix (Fin 4) (Fin 4) ℤ := !![1,1,0,0; 1,-1,0,0; 0,0,1,1; 0,0,1,-1]
+      have hcomm : A0z * B0z = B0z * A0z := by decide
+      have hA : (Int.castRingHom ℂ).mapMatrix A0z = pauliA0 := by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [A0z, pauliA0]
+      have hB : (Int.castRingHom ℂ).mapMatrix B0z = M_B0 := by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [B0z, M_B0]
+      rw [← hA, ← hB, ← map_mul, ← map_mul, hcomm]
     · rw [hB1_def, Matrix.mul_smul, Matrix.smul_mul]; congr 1
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp only [pauliA0, M_B1, Matrix.mul_apply, Fin.sum_univ_four,
-          Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, Matrix.cons_val'] <;> ring
+      let A0z : Matrix (Fin 4) (Fin 4) ℤ := !![1,0,0,0; 0,1,0,0; 0,0,-1,0; 0,0,0,-1]
+      let B1z : Matrix (Fin 4) (Fin 4) ℤ := !![1,-1,0,0; -1,-1,0,0; 0,0,1,-1; 0,0,-1,-1]
+      have hcomm : A0z * B1z = B1z * A0z := by decide
+      have hA : (Int.castRingHom ℂ).mapMatrix A0z = pauliA0 := by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [A0z, pauliA0]
+      have hB : (Int.castRingHom ℂ).mapMatrix B1z = M_B1 := by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [B1z, M_B1]
+      rw [← hA, ← hB, ← map_mul, ← map_mul, hcomm]
     · rw [hB0_def, Matrix.mul_smul, Matrix.smul_mul]; congr 1
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp only [pauliA1, M_B0, Matrix.mul_apply, Fin.sum_univ_four,
-          Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, Matrix.cons_val'] <;> ring
+      let A1z : Matrix (Fin 4) (Fin 4) ℤ := !![0,0,1,0; 0,0,0,1; 1,0,0,0; 0,1,0,0]
+      let B0z : Matrix (Fin 4) (Fin 4) ℤ := !![1,1,0,0; 1,-1,0,0; 0,0,1,1; 0,0,1,-1]
+      have hcomm : A1z * B0z = B0z * A1z := by decide
+      have hA : (Int.castRingHom ℂ).mapMatrix A1z = pauliA1 := by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [A1z, pauliA1]
+      have hB : (Int.castRingHom ℂ).mapMatrix B0z = M_B0 := by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [B0z, M_B0]
+      rw [← hA, ← hB, ← map_mul, ← map_mul, hcomm]
     · rw [hB1_def, Matrix.mul_smul, Matrix.smul_mul]; congr 1
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp only [pauliA1, M_B1, Matrix.mul_apply, Fin.sum_univ_four,
-          Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, Matrix.cons_val'] <;> ring
+      let A1z : Matrix (Fin 4) (Fin 4) ℤ := !![0,0,1,0; 0,0,0,1; 1,0,0,0; 0,1,0,0]
+      let B1z : Matrix (Fin 4) (Fin 4) ℤ := !![1,-1,0,0; -1,-1,0,0; 0,0,1,-1; 0,0,-1,-1]
+      have hcomm : A1z * B1z = B1z * A1z := by decide
+      have hA : (Int.castRingHom ℂ).mapMatrix A1z = pauliA1 := by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [A1z, pauliA1]
+      have hB : (Int.castRingHom ℂ).mapMatrix B1z = M_B1 := by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [B1z, M_B1]
+      rw [← hA, ← hB, ← map_mul, ← map_mul, hcomm]
     · rw [cInner_self_re_eq_sum_normSq]
       simp [bellPhiPlus, Fin.sum_univ_four, Complex.normSq_ofReal]
       field_simp [hne]; linarith
@@ -1300,7 +1329,7 @@ theorem quantum_no_cloning_helstrom_and_fvdg :
       have hv_eig : Δ *ᵥ v = (hΔ.eigenvalues i : ℂ) • v := by
         let D : Matrix (Fin d) (Fin d) ℂ :=
           Matrix.diagonal (fun k : Fin d => (hΔ.eigenvalues k : ℂ))
-        have hD : D *ᵥ Pi.single i (1 : ℂ) = (hΔ.eigenvalues i : ℂ) • Pi.single i (1 : ℂ) := by
+        have hD : D *ᵥ (Pi.single i 1 : Fin d → ℂ) = (hΔ.eigenvalues i : ℂ) • (Pi.single i 1 : Fin d → ℂ) := by
           ext k
           simp only [D, Matrix.mulVec, dotProduct, Matrix.diagonal_apply, Pi.single_apply,
             Pi.smul_apply, smul_eq_mul]
@@ -1347,7 +1376,7 @@ theorem quantum_no_cloning_helstrom_and_fvdg :
             _ = 0 := by rw [hb1, sub_self, zero_mul]
         have ha_ne : a ≠ 0 := by
           intro ha0
-          rw [ha0, mul_zero, zero_sub] at h2
+          rw [ha0, zero_mul, zero_sub] at h2
           have hb0 : (1 + (lam : ℂ)) * b = 0 := by linear_combination -h2
           by_cases hlm : lam = -1
           · -- Then a = 0, b c = 0, and if b = 0 then v = 0 contradiction; if c = 0 then lam² = 1 = s²!
