@@ -1107,7 +1107,7 @@ theorem nesterov_polyak_cubic_newton {E : Type*} [NormedAddCommGroup E] [InnerPr
       have hfo : inner ℝ g d + inner ℝ d (H s) + (M / 2 * ‖s‖) * inner ℝ s d = 0 := by
         have := congrArg (fun v => inner ℝ d v) h1st
         simp only [inner_add_right, inner_smul_right, inner_zero_right] at this
-        rw [real_inner_comm g d, real_inner_comm s d]; exact this
+        rw [real_inner_comm d g, real_inner_comm d s]; exact this
       have hdiff : m h - m s =
           (1 / 2 : ℝ) * (inner ℝ d (H d) + (M / 2 * ‖s‖) * ‖d‖ ^ 2) +
           (M / 12) * (2 * (‖h‖ ^ 3 - ‖s‖ ^ 3) - 3 * ‖s‖ * (‖h‖ ^ 2 - ‖s‖ ^ 2)) := by
@@ -1134,7 +1134,7 @@ theorem nesterov_polyak_cubic_newton {E : Type*} [NormedAddCommGroup E] [InnerPr
       have hgs : inner ℝ g s + inner ℝ s (H s) + (M / 2 * ‖s‖) * ‖s‖ ^ 2 = 0 := by
         have := congrArg (fun v => inner ℝ s v) h1st
         simp only [inner_add_right, inner_smul_right, inner_zero_right, real_inner_self_eq_norm_sq] at this
-        rw [real_inner_comm g s]; exact this
+        rw [real_inner_comm s g]; exact this
       have hss : 0 ≤ inner ℝ s (H s) + (M / 2 * ‖s‖) * ‖s‖ ^ 2 := h2nd s
       dsimp only [m]; nlinarith only [hgs, hss, hM, pow_nonneg (norm_nonneg s) 3]
     exact ⟨hopt, hdec⟩
@@ -1145,7 +1145,7 @@ theorem nesterov_polyak_cubic_newton {E : Type*} [NormedAddCommGroup E] [InnerPr
       have hgs : inner ℝ (g k) s + inner ℝ s (H k s) + (M / 2 * ‖s‖) * ‖s‖ ^ 2 = 0 := by
         have := congrArg (fun v => inner ℝ s v) h1st
         simp only [inner_add_right, inner_smul_right, inner_zero_right, real_inner_self_eq_norm_sq] at this
-        rw [real_inner_comm (g k) s]; exact this
+        rw [real_inner_comm s (g k)]; exact this
       have hss : 0 ≤ inner ℝ s (H k s) + (M / 2 * ‖s‖) * ‖s‖ ^ 2 := h2nd s
       nlinarith only [hrem, hgs, hss, hM, pow_nonneg (norm_nonneg s) 3]
     refine ⟨hdec_k, fun k => ?_, ?_⟩
