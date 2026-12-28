@@ -881,7 +881,7 @@ private lemma mm1_hasSum_falling2 {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) :
       Tendsto (fun N : ℕ => 2 * ρ * (∑ n ∈ Finset.range N, (n : ℝ) * ρ ^ n) -
         (N : ℝ) * ((N : ℝ) - 1) * ρ ^ (N + 1)) atTop (nhds (2 * ρ ^ 2 / (1 - ρ) ^ 2)) := by
     convert (hfirst.const_mul (2 * ρ)).sub htail using 1
-    field_simp
+    congr 1; ring
   have hlim : Tendsto (fun N : ℕ =>
       ∑ n ∈ Finset.range (N + 1), (n : ℝ) * ((n : ℝ) - 1) * mm1Pi ρ n)
       atTop (nhds (2 * ρ ^ 2 / (1 - ρ) ^ 2)) := by
@@ -1223,7 +1223,7 @@ theorem queueing_mm1_mmc_and_little_law :
           rw [one_mul] at h1
           refine h1.congr fun N => ?_
           rw [Finset.sum_range_succ', Finset.sum_mul]
-          rw [min_eq_left (Nat.cast_nonneg c), zero_mul, mul_zero, add_zero]
+          rw [Nat.cast_zero, min_eq_left (Nat.cast_nonneg c), zero_mul, mul_zero, add_zero]
           refine Finset.sum_congr rfl fun k _ => ?_
           have hstep := hdb k
           unfold mmcPi
