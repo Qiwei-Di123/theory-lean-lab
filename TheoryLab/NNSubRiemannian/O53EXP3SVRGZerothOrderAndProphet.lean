@@ -1423,13 +1423,55 @@ theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
           rw [hlog_inv]; exact mul_le_mul_of_nonneg_left hlog_hi_r hu_nn
         change 1 / Real.exp 1 - 1 / (n : ℝ) ≤ u * ∑ k ∈ Finset.Icc r n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ)
         linarith only [hquad, herr_le, hmul_le]
-      · -- Finite case `2 ≤ n ≤ 10`: direct verification using `2.718 < e` (`1/e < 1/2.718`)!
+      · -- Finite case `2 ≤ n ≤ 10`: identify the unique threshold `r` via monotonicity of `S_r` and verify directly using `1/e < 1/2.7`
         have hinv_e : 1 / Real.exp 1 < 1 / 2.7 :=
           one_div_lt_one_div_of_lt (by norm_num) (by linarith [Real.exp_one_gt_d9])
-        interval_cases n <;> interval_cases r <;>
-          first
-          | omega
-          | (norm_num [Finset.sum_Icc_succ_top] at hle hgt ⊢; linarith)
+        have hS_mono : ∀ a₁ a₂ : ℕ, a₁ ≤ a₂ →
+            ∑ k ∈ Finset.Icc a₂ n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) ≤
+              ∑ k ∈ Finset.Icc a₁ n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) := fun a₁ a₂ h12 =>
+          Finset.sum_le_sum_of_subset_of_nonneg (fun k hk => by
+            simp only [Finset.mem_Icc] at hk ⊢; omega) (fun _ _ _ => by positivity)
+        have huniq : ∀ r₀ : ℕ,
+            ∑ k ∈ Finset.Icc r₀ n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) ≤ 1 →
+            1 < ∑ k ∈ Finset.Icc (r₀ - 1) n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) →
+            r = r₀ := by
+          intro r₀ h0_le h0_gt
+          by_contra hne
+          rcases lt_or_gt_of_ne hne with hlt | hgt'
+          · have := hS_mono r (r₀ - 1) (by omega); linarith
+          · have := hS_mono r₀ (r - 1) (by omega); linarith
+        interval_cases n
+        · omega
+        · have hr_eq : r = 3 := by omega
+          subst hr_eq; rw [show Finset.Icc 3 3 = {3} by decide]; norm_num; linarith
+        · have hr_eq : r = 3 := huniq 3
+            (by rw [show Finset.Icc 3 4 = {3, 4} by decide]; norm_num)
+            (by rw [show Finset.Icc 2 4 = {2, 3, 4} by decide]; norm_num)
+          subst hr_eq; rw [show Finset.Icc 3 4 = {3, 4} by decide]; norm_num; linarith
+        · have hr_eq : r = 4 := huniq 4
+            (by rw [show Finset.Icc 4 5 = {4, 5} by decide]; norm_num)
+            (by rw [show Finset.Icc 3 5 = {3, 4, 5} by decide]; norm_num)
+          subst hr_eq; rw [show Finset.Icc 4 5 = {4, 5} by decide]; norm_num; linarith
+        · have hr_eq : r = 4 := huniq 4
+            (by rw [show Finset.Icc 4 6 = {4, 5, 6} by decide]; norm_num)
+            (by rw [show Finset.Icc 3 6 = {3, 4, 5, 6} by decide]; norm_num)
+          subst hr_eq; rw [show Finset.Icc 4 6 = {4, 5, 6} by decide]; norm_num; linarith
+        · have hr_eq : r = 4 := huniq 4
+            (by rw [show Finset.Icc 4 7 = {4, 5, 6, 7} by decide]; norm_num)
+            (by rw [show Finset.Icc 3 7 = {3, 4, 5, 6, 7} by decide]; norm_num)
+          subst hr_eq; rw [show Finset.Icc 4 7 = {4, 5, 6, 7} by decide]; norm_num; linarith
+        · have hr_eq : r = 5 := huniq 5
+            (by rw [show Finset.Icc 5 8 = {5, 6, 7, 8} by decide]; norm_num)
+            (by rw [show Finset.Icc 4 8 = {4, 5, 6, 7, 8} by decide]; norm_num)
+          subst hr_eq; rw [show Finset.Icc 5 8 = {5, 6, 7, 8} by decide]; norm_num; linarith
+        · have hr_eq : r = 5 := huniq 5
+            (by rw [show Finset.Icc 5 9 = {5, 6, 7, 8, 9} by decide]; norm_num)
+            (by rw [show Finset.Icc 4 9 = {4, 5, 6, 7, 8, 9} by decide]; norm_num)
+          subst hr_eq; rw [show Finset.Icc 5 9 = {5, 6, 7, 8, 9} by decide]; norm_num; linarith
+        · have hr_eq : r = 5 := huniq 5
+            (by rw [show Finset.Icc 5 10 = {5, 6, 7, 8, 9, 10} by decide]; norm_num)
+            (by rw [show Finset.Icc 4 10 = {4, 5, 6, 7, 8, 9, 10} by decide]; norm_num)
+          subst hr_eq; rw [show Finset.Icc 5 10 = {5, 6, 7, 8, 9, 10} by decide]; norm_num; linarith
 
 /-- Packaged Theorem 4 + concrete witnesses across all four sections of `O53`. -/
 theorem prophet_secretary_and_o53_witness :
