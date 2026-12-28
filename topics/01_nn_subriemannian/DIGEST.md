@@ -6489,3 +6489,35 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1877` 条声明（`55547` 常量）及 `D46` 全部 **23/23** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**0 编译警告！第 217 个 Lean 文件，开辟全新 `D-12` 前沿！下一步排队开辟 `O-12` 前沿 `O47` [单调算子、Firm Non-Expansiveness、Douglas–Rachford / ADMM 分裂与循环反例]！**）。
 ---
+
+## 2026-12-28 · O47 验真卡片：【开辟全新 Level-2 前沿 `O-12` · **第 218 个 Lean 文件！**】单调算子、Minty–Moreau 对偶、KM/DR/PR 分裂与双块 ADMM 收敛（含循环反例）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**6 条公开定理/引理，0 `sorry`、0 错误、0 自定义公理**；仅 1 条无害 `<;>` 风格提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52216760260` / `commit 5f1f38f`，`3353/3353` jobs，`O47` 编译 **`21s`**，`TheoryLab` **`2.2s`**，`check_integrity.py` **218** 文件通过，全部 `1883` 条声明（`55595` 常量）核验干净，`#print axioms` 全部 **6/6** 逐字 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O47MonotoneOperatorsSplittingAndADMM.lean`
+
+### 一句话白话
+**开辟全新前沿 `O-12`（单调算子理论、分裂算法与原对偶优化），把 `O46` 的复合近端梯度推进到任意非光滑单调包含 `0 ∈ (A + B)(x)` 与双块约束优化 ADMM，一次锁死四大核心机制：**
+1. **Firm Non-Expansiveness 与 Minty–Moreau 对偶（`firm_nonexpansive_and_minty_moreau`）**：在任意实内积空间 `E` 上完整证明 4 项精确等价（`‖Tx - Ty‖² ≤ ⟪x - y, Tx - Ty⟫`、`2T - I` 非扩张、`T = ½(I + R)` 平均表示、勾股不等式），缩放预解式 `J_{γA} = (I + γA)⁻¹` 唯一且 firm non-expansive，**Minty 对偶 `J_A + J_{A⁻¹} = I`** 无条件成立，凸次梯度单调性、近端 `argmin` 充要等价，以及有限实值 Fenchel 共轭对的 **Moreau 分解 `x = prox_f(x) + prox_{f*}(x)`**。
+2. **Krasnosel'skii–Mann、Douglas–Rachford / Peaceman–Rachford 与循环反例（`krasnoselskii_mann_and_douglas_rachford`）**：
+   - KM 迭代满足 Fejér 单调、残差单调不增、`‖Tx_t - x_t‖ → 0`，以及**更强的末项 `O(1/T)` 率** `‖Tx_{N-1} - x_{N-1}‖² ≤ ‖x₀ - x*‖² / (α(1 - α) N)`；
+   - **未平均反射反例**：`R x = -x`（`α = 1`）永久震荡 `‖x_{t+1} - x_t‖ = 2 ‖x₀‖` 不收敛，而 `α = 1/2` 一步直达不动点 `0`；
+   - **DR 分裂精确不动点刻画**：`drOp w = w ↔ B (JA w) (-(γ⁻¹ (w - JA w)))`，且 `O(1/T)` 影子间距 `‖y_N - x_N‖² ≤ 4 ‖z₀ - z*‖² / N` 与对偶残差和 `u_N + v_N = γ⁻¹(x_N - y_N) → 0`；
+   - **Lions–Mercier 线性收敛**（**Lean 迫使显式补出 `μ ≤ L`！**）：`A` 为 `μ`-强单调且 `L`-Lipschitz（`μ ≤ L`）时，PR 以 `ρ_PR = √(1 - 4γμ/(1+γL)²) < 1` 线性收缩（`γ = 1/L` 时即 `√(1 - μ/L)`），DR 以 `(1 + ρ_PR)/2 < 1` 线性收缩。
+3. **Boyd et al. (2011) 与 He–Yuan (2012) 双块 ADMM 精确下降与遍历 `O(1/T)` 率（`admm_exact_descent_and_ergodic_rate` + `admm_optimality_of_argmin`）**：在任意实内积空间 `E₁, E₂, F` 上（无需伴随存在性假设！），从 `k = 1` 起证明精确 Lyapunov 下降 `V(k+2) ≤ V(k+1) - ρ‖r(k+2)‖² - ρ‖B(z(k+2) - z(k+1))‖²`、残差可和、`r_k → 0`、`s_k = ρ B(z_{k+1} - z_k) → 0`、最小残差 `O(1/T)`，以及遍历平均 `(x̄_T, z̄_T)` 的 **`O(1/T)` Lagrangian 差距、可行性误差 `‖r̄_T‖` 与双侧目标函数差距**！
+
+### 成立前提（与诚实审阅注记）
+- 全部主定理对任意实内积空间成立（零有限维退化），**0 错误、0 警告**（仅 1 条 `<;>` 风格提示）。
+- 评定为 **`MINOR_DIFF`**（4 条透明精确化说明，零数学缩水）：(a) Lions–Mercier 显式要求 **`μ ≤ L`**——因为单点定义域算子 `A = {(0, 0)}` 会空真满足 `μ = 100, L = 0`，此时 `R_A x = -x` 是等距而非压缩！；(b) `Moreau` 分解假设有限实值 `IsLUB` 共轭对 `(f, f*)`，扩充实数指示函数通过无约束的 Minty 对偶 `J_A + J_{A⁻¹} = I` 精确处理；(c) ADMM 从 `k = 1` 开始计 Lyapunov 下降（从而初值 `(z₀, y₀)` 完全任意），对偶残差跟踪像空间 `s_k = ρ B(z_{k+1} - z_k)`；(d) 预解式/不动点存在性按标准条件显式传入。
+
+### 极简具体例子（`monotone_splitting_o47_witness`）
+- **2D `90°` 旋转 `rot90(x₀, x₁) = (-x₁, x₀)`**：从 `(1, 0)` 出发未平均迭代（`α = 1`）永久以 4 周期循环且步长恒为 **`√2`**，而 `α = 1/2` 平均化后 **`‖T_{1/2}^t x₀‖² = (1/2)^t`** 指数收敛至 `0`；
+- **1D Minty–Moreau 对偶**：`(∂|·|)⁻¹ = N_{[-1,1]}`，`softThresh1(x) + clip1(x) = x` 恒成立（`x = 3/2 → 1/2 + 1`、`x = -1/2 → 0 + (-1/2)`）；
+- **1D Lions–Mercier（`A x = 2x, B = 0, γ = 1/2`）**：`ρ_PR = 0`（`T_PR x = 0` 一步命中！）、`ρ_DR = 1/2`（`T_DR x = x/2`）；
+- **双块二次 ADMM（`f = ½x², g = ½z², x - z = 1, ρ = 1`）**：闭式轨迹满足 **`V k = 2 · (1/4)^{k+1}`**，`V 1 = 1/8`、`V 2 = 1/32`（下降 `3/32 ≥ 1/32`），直接调用 `admm_exact_descent_and_ergodic_rate` 核验通过！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O47MonotoneOperatorsSplittingAndADMM.lean` **6 条公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `firm_nonexpansive_and_minty_moreau`、`drOp_eq_avg_prOp`、`krasnoselskii_mann_and_douglas_rachford`、`admm_optimality_of_argmin`、`admm_exact_descent_and_ergodic_rate`、`monotone_splitting_o47_witness`。
+- **Kernel 公理核查**：CI 全库 `1883` 条声明（`55595` 常量）及 `O47` 全部 **6/6** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 218 个 Lean 文件，开辟全新 `O-12` 前沿！下一步排队开辟 `M-13` 前沿 `M47` [Le Cam / Bretagnolle–Huber / Fano / Assouad 下界、Cramér–Rao 与 James–Stein `d ≥ 3` 收缩支配]！**）。
+---

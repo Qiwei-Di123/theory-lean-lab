@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "1f1a628",
-  "commit_date": "2026-12-28 02:43:48 +0000",
-  "generated_at": "2026-12-28 02:50 UTC",
+  "commit_sha": "5f1f38f",
+  "commit_date": "2026-12-28 03:25:32 +0000",
+  "generated_at": "2026-12-28 03:30 UTC",
   "integrity_passed": true,
-  "total_lean_files": 217,
-  "total_lines": 156391,
-  "total_theorems": 1382,
-  "total_lemmas": 494,
+  "total_lean_files": 218,
+  "total_lines": 157793,
+  "total_theorems": 1387,
+  "total_lemmas": 495,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 46,
-    "O": 46,
+    "O": 47,
     "D": 46,
     "M": 46
   },
   "recent_modules": [
+    {
+      "id": "O47",
+      "title": "O47 (`O-12` | NEW Level-2 Frontier: Monotone Operators, Splitting, ADMM & Primal–Dual Optimization)",
+      "theorems": 5,
+      "file": "TheoryLab/NNSubRiemannian/O47MonotoneOperatorsSplittingAndADMM.lean"
+    },
     {
       "id": "D46",
       "title": "D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landau Critical Exponents & Glauber Critical Slowing Down)",
@@ -71,26 +77,20 @@
       "title": "D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Chaos Variance & Two-Sided `Θ(1/ℓ²)` ReLU Correlation Collapse, — Dynami",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/D44EdgeOfChaosIsometryAndLyapunov.lean"
-    },
-    {
-      "id": "A44",
-      "title": "A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bound & Superposition Phase Transition, Mutual-Coherence `ℓ₁` / SAE Reco",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/A44SuperpositionSAERecoveryAndLEACE.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 95.7,
-      "est_tokens": 27497
+      "size_kb": 99.9,
+      "est_tokens": 28631
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 41.1,
-      "est_tokens": 11106
+      "size_kb": 43.4,
+      "est_tokens": 11737
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,8 +101,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 247.0,
-      "est_tokens": 66816
+      "size_kb": 255.8,
+      "est_tokens": 69140
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1234.4,
-      "est_tokens": 335769
+      "size_kb": 1243.1,
+      "est_tokens": 338093
     }
   }
 }

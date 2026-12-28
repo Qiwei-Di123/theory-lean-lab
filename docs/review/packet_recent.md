@@ -20,14 +20,172 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1f1a628`, committed `2026-12-28 02:43:48 +0000`)
-- **Generated**: `2026-12-28 02:50 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 217 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `217` Lean files (`156,391` lines), **`1382`** public `theorem` declarations, **`494`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=46 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5f1f38f`, committed `2026-12-28 03:25:32 +0000`)
+- **Generated**: `2026-12-28 03:30 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 218 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `218` Lean files (`157,793` lines), **`1387`** public `theorem` declarations, **`495`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=47 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O47` — O47 (`O-12` | NEW Level-2 Frontier: Monotone Operators, Splitting, ADMM & Primal–Dual Optimization)
+*File*: `TheoryLab/NNSubRiemannian/O47MonotoneOperatorsSplittingAndADMM.lean` (1402 lines | 5 theorems, 1 lemmas, 20 defs)
+
+**Definitions**: `IsConvexFun`, `IsNonexpansive`, `IsFirmlyNonexpansive`, `IsAveraged`, `IsMonotoneSet`, `IsStronglyMonotoneSet`, `IsLipschitzSet`, `IsScaledResolvent`, `IsResolvent`, `IsInverseOp`, `reflOp`, `IsSubgrad`, `IsProx`, `drOp`, `prOp`, `rot90`, `softThresh1`, `clip1`, ... (+2 more)
+
+```lean
+theorem firm_nonexpansive_and_minty_moreau :
+    (∀ T : E → E,
+      (IsFirmlyNonexpansive T ↔ IsNonexpansive (reflOp T)) ∧
+      (IsFirmlyNonexpansive T ↔ IsAveraged (1 / 2 : ℝ) T) ∧
+      (IsFirmlyNonexpansive T ↔
+        ∀ x y : E, ‖T x - T y‖ ^ 2 + ‖(x - T x) - (y - T y)‖ ^ 2 ≤ ‖x - y‖ ^ 2) ∧
+      (IsFirmlyNonexpansive T → IsNonexpansive T ∧ IsFirmlyNonexpansive (fun x => x - T x))) ∧
+    (∀ (γ : ℝ) (A : E → E → Prop) (J : E → E),
+      0 < γ → IsMonotoneSet A → IsScaledResolvent γ A J →
+        IsFirmlyNonexpansive J ∧ IsNonexpansive (reflOp J) ∧
+        (∀ J' : E → E, IsScaledResolvent γ A J' → J' = J)) ∧
+    (∀ (A : E → E → Prop) (J Jinv : E → E),
+      IsMonotoneSet A → IsResolvent A J → IsResolvent (IsInverseOp A) Jinv →
+        ∀ x : E, J x + Jinv x = x) ∧
+    (∀ f : E → ℝ, IsMonotoneSet (IsSubgrad f)) ∧
+    (∀ (f : E → ℝ) (x p : E),
+      IsConvexFun f →
+        (IsSubgrad f p (x - p) ↔
+          ∀ y : E, f p + (1 / 2 : ℝ) * ‖p - x‖ ^ 2 ≤ f y + (1 / 2 : ℝ) * ‖y - x‖ ^ 2)) ∧
+    (∀ (f fstar : E → ℝ) (p pstar : E → E),
+      (∀ g : E, IsLUB (Set.range fun y : E => inner ℝ y g - f y) (fstar g)) →
+      IsProx f p → IsProx fstar pstar →
+        ∀ x : E, x = p x + pstar x)
+
+theorem krasnoselskii_mann_and_douglas_rachford :
+    (∀ (T : E → E) (α : ℝ) (x : ℕ → E) (xstar : E),
+      IsNonexpansive T → 0 < α → α < 1 → T xstar = xstar →
+      (∀ t, x (t + 1) = (1 - α) • x t + α • T (x t)) →
+        (∀ t, ‖x (t + 1) - xstar‖ ^ 2 ≤
+          ‖x t - xstar‖ ^ 2 - α * (1 - α) * ‖T (x t) - x t‖ ^ 2) ∧
+        (∀ t, ‖T (x (t + 1)) - x (t + 1)‖ ≤ ‖T (x t) - x t‖) ∧
+        (∀ N, ∑ t ∈ Finset.range N, ‖T (x t) - x t‖ ^ 2 ≤
+          ‖x 0 - xstar‖ ^ 2 / (α * (1 - α))) ∧
+        (∀ N : ℕ, 1 ≤ N →
+          ‖T (x (N - 1)) - x (N - 1)‖ ^ 2 ≤
+            ‖x 0 - xstar‖ ^ 2 / (α * (1 - α) * (N : ℝ))) ∧
+        Tendsto (fun t => ‖T (x t) - x t‖) atTop (nhds 0)) ∧
+    (∀ (x0 : E), x0 ≠ 0 →
+      let R : E → E := fun x => -x
+      IsNonexpansive R ∧ R 0 = 0 ∧
+      (∀ t, ‖R^[t + 1] x0 - R^[t] x0‖ = 2 * ‖x0‖) ∧
+      ((1 - (1 / 2 : ℝ)) • x0 + (1 / 2 : ℝ) • R x0 = 0)) ∧
+    (∀ (γ : ℝ) (A B : E → E → Prop) (JA JB : E → E) (z : ℕ → E) (zstar : E),
+      0 < γ → IsMonotoneSet A → IsMonotoneSet B →
+      IsScaledResolvent γ A JA → IsScaledResolvent γ B JB →
+      drOp JA JB zstar = zstar →
+      (∀ t, z (t + 1) = drOp JA JB (z t)) →
+        (∀ w : E, drOp JA JB w = w ↔ B (JA w) (-(γ⁻¹ • (w - JA w)))) ∧
+        (∃ u : E, A (JA zstar) u ∧ B (JA zstar) (-u)) ∧
+        prOp JA JB zstar = zstar ∧
+        (∀ x u : E, A x u → B x (-u) → drOp JA JB (x + γ • u) = x + γ • u) ∧
+        (∀ N : ℕ, 1 ≤ N →
+          let xN := JA (z (N - 1))
+          let yN := JB ((2 : ℝ) • xN - z (N - 1))
+          let uN := γ⁻¹ • (z (N - 1) - xN)
+          let vN := γ⁻¹ • ((2 : ℝ) • xN - z (N - 1) - yN)
+          A xN uN ∧ B yN vN ∧
+          ‖yN - xN‖ ^ 2 ≤ 4 * ‖z 0 - zstar‖ ^ 2 / (N : ℝ) ∧
+          uN + vN = γ⁻¹ • (xN - yN)) ∧
+        Tendsto (fun t =>
+          ‖JB ((2 : ℝ) • JA (z t) - z t) - JA (z t)‖) atTop (nhds 0)) ∧
+    (∀ (γ μ L : ℝ) (A B : E → E → Prop) (JA JB : E → E) (zstar : E),
+      0 < γ → 0 < μ → μ ≤ L →
+      IsStronglyMonotoneSet μ A → IsLipschitzSet L A → IsMonotoneSet B →
+      IsScaledResolvent γ A JA → IsScaledResolvent γ B JB →
+      drOp JA JB zstar = zstar →
+        let ρPR := Real.sqrt (1 - 4 * γ * μ / (1 + γ * L) ^ 2)
+        let ρDR := (1 + ρPR) / 2
+        0 ≤ ρPR ∧ ρPR < 1 ∧ ρDR < 1 ∧
+        (∀ x y : E, ‖prOp JA JB x - prOp JA JB y‖ ≤ ρPR * ‖x - y‖) ∧
+        (∀ x y : E, ‖drOp JA JB x - drOp JA JB y‖ ≤ ρDR * ‖x - y‖) ∧
+        (∀ (z0 : E) (t : ℕ),
+          ‖(prOp JA JB)^[t] z0 - zstar‖ ≤ ρPR ^ t * ‖z0 - zstar‖ ∧
+          ‖(drOp JA JB)^[t] z0 - zstar‖ ≤ ρDR ^ t * ‖z0 - zstar‖))
+
+theorem admm_optimality_of_argmin {E : Type*} [AddCommGroup E] [Module ℝ E]
+    (f : E → ℝ) (M : E →ₗ[ℝ] F) (y d : F) (ρ : ℝ) (u : E)
+    (hconv : IsConvexFun f) (hρ : 0 ≤ ρ)
+    (hmin : ∀ w : E,
+      f u + inner ℝ y (M u) + (ρ / 2) * ‖M u - d‖ ^ 2 ≤
+        f w + inner ℝ y (M w) + (ρ / 2) * ‖M w - d‖ ^ 2) :
+    ∀ w : E, f u - f w ≤ -inner ℝ (y + ρ • (M u - d)) (M (u - w))
+
+theorem admm_exact_descent_and_ergodic_rate
+    (A : E₁ →ₗ[ℝ] F) (B : E₂ →ₗ[ℝ] F) (c : F)
+    (f : E₁ → ℝ) (g : E₂ → ℝ) (ρ : ℝ)
+    (xstar : E₁) (zstar : E₂) (ystar : F)
+    (x : ℕ → E₁) (z : ℕ → E₂) (y : ℕ → F)
+    (hρ : 0 < ρ)
+    (hf : IsConvexFun f) (hg : IsConvexFun g)
+    (hfeas_star : A xstar + B zstar = c)
+    (hX_star : ∀ u : E₁, f xstar - f u ≤ -inner ℝ ystar (A (xstar - u)))
+    (hZ_star : ∀ v : E₂, g zstar - g v ≤ -inner ℝ ystar (B (zstar - v)))
+    (hXopt : ∀ k u, f (x (k + 1)) - f u ≤
+      -inner ℝ (y k + ρ • (A (x (k + 1)) + B (z k) - c)) (A (x (k + 1) - u)))
+    (hZopt : ∀ k v, g (z (k + 1)) - g v ≤
+      -inner ℝ (y k + ρ • (A (x (k + 1)) + B (z (k + 1)) - c)) (B (z (k + 1) - v)))
+    (hYupd : ∀ k, y (k + 1) = y k + ρ • (A (x (k + 1)) + B (z (k + 1)) - c)) :
+    let r : ℕ → F := fun k => A (x k) + B (z k) - c
+    let s : ℕ → F := fun k => ρ • B (z (k + 1) - z k)
+    let V : F → ℕ → ℝ := fun yref k => ρ⁻¹ * ‖y k - yref‖ ^ 2 + ρ * ‖B (z k - zstar)‖ ^ 2
+    (∀ k : ℕ, V ystar (k + 2) ≤
+      V ystar (k + 1) - ρ * ‖r (k + 2)‖ ^ 2 - ρ * ‖B (z (k + 2) - z (k + 1))‖ ^ 2) ∧
+    (∀ T : ℕ, ∑ k ∈ Finset.range T,
+      (ρ * ‖r (k + 2)‖ ^ 2 + ρ * ‖B (z (k + 2) - z (k + 1))‖ ^ 2) ≤ V ystar 1) ∧
+    (∀ T : ℕ, 1 ≤ T → ∃ k < T,
+      ‖r (k + 2)‖ ^ 2 + ‖B (z (k + 2) - z (k + 1))‖ ^ 2 ≤ V ystar 1 / (ρ * (T : ℝ))) ∧
+    Tendsto (fun k => ‖r k‖) atTop (nhds 0) ∧
+    Tendsto (fun k => ‖s k‖) atTop (nhds 0) ∧
+    (∀ T : ℕ, 1 ≤ T →
+      let xbar := (T : ℝ)⁻¹ • ∑ k ∈ Finset.range T, x (k + 2)
+      let zbar := (T : ℝ)⁻¹ • ∑ k ∈ Finset.range T, z (k + 2)
+      let rbar := A xbar + B zbar - c
+      let gap := f xbar + g zbar - (f xstar + g zstar)
+      let Cfeas := ρ⁻¹ * (‖y 1 - ystar‖ + 1) ^ 2 + ρ * ‖B (z 1 - zstar)‖ ^ 2
+      (0 ≤ gap + inner ℝ ystar rbar ∧ gap + inner ℝ ystar rbar ≤ V ystar 1 / (2 * (T : ℝ))) ∧
+      ‖rbar‖ ≤ Cfeas / (2 * (T : ℝ)) ∧
+      gap ≤ (ρ⁻¹ * ‖y 1‖ ^ 2 + ρ * ‖B (z 1 - zstar)‖ ^ 2) / (2 * (T : ℝ)) ∧
+      -(‖ystar‖ * (Cfeas / (2 * (T : ℝ)))) ≤ gap)
+
+theorem monotone_splitting_o47_witness :
+    (let x0 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+     let Thalf : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+       fun x => (1 / 2 : ℝ) • x + (1 / 2 : ℝ) • rot90 x
+     IsNonexpansive rot90 ∧
+     (∀ t : ℕ, ‖rot90^[t + 1] x0 - rot90^[t] x0‖ = Real.sqrt 2) ∧
+     (∀ t : ℕ, ‖Thalf^[t] x0‖ ^ 2 = (1 / 2 : ℝ) ^ t)) ∧
+    ((∀ u x : ℝ, IsInverseOp absSubgrad u x ↔ boxNormal u x) ∧
+     IsMonotoneSet absSubgrad ∧
+     IsResolvent absSubgrad softThresh1 ∧
+     IsResolvent boxNormal clip1 ∧
+     (∀ x : ℝ, softThresh1 x + clip1 x = x) ∧
+     (softThresh1 (3 / 2) = 1 / 2 ∧ clip1 (3 / 2) = 1) ∧
+     (softThresh1 (-1 / 2) = 0 ∧ clip1 (-1 / 2) = -1 / 2)) ∧
+    (let A : ℝ → ℝ → Prop := fun x u => u = 2 * x
+     let B : ℝ → ℝ → Prop := fun _ u => u = 0
+     let JA : ℝ → ℝ := fun x => x / 2
+     let JB : ℝ → ℝ := id
+     IsStronglyMonotoneSet 2 A ∧ IsLipschitzSet 2 A ∧
+     IsScaledResolvent (1 / 2 : ℝ) A JA ∧ IsScaledResolvent (1 / 2 : ℝ) B JB ∧
+     (∀ x : ℝ, prOp JA JB x = 0) ∧
+     (∀ x : ℝ, drOp JA JB x = x / 2)) ∧
+    (let x : ℕ → ℝ := fun k => if k = 0 then 0 else 1 / 2
+     let z : ℕ → ℝ := fun k => if k = 0 then 0 else -1 / 2 + (1 / 2 : ℝ) ^ (k + 1)
+     let y : ℕ → ℝ := fun k => if k = 0 then 0 else -1 / 2 + (1 / 2 : ℝ) ^ (k + 1)
+     let V : ℕ → ℝ := fun k => (y k - (-1 / 2)) ^ 2 + (-(z k - (-1 / 2))) ^ 2
+     (∀ k : ℕ, 1 ≤ k → V k = 2 * (1 / 4 : ℝ) ^ (k + 1)) ∧
+     V 1 = 1 / 8 ∧ V 2 = 1 / 32 ∧
+     V 2 ≤ V 1 - (x 2 - z 2 - 1) ^ 2 - (-(z 2 - z 1)) ^ 2)
+
+```
 
 ### `D46` — D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landau Critical Exponents & Glauber Critical Slowing Down)
 *File*: `TheoryLab/NNSubRiemannian/D46CurieWeissIsingLandauAndCriticalSlowing.lean` (1359 lines | 4 theorems, 19 lemmas, 5 defs)
@@ -560,114 +718,5 @@ theorem markov_cheeger_cutoff_d45_witness :
       markovApply (cubeLazyKernel 2) (walshSign (fun _ => false)) x = walshSign (fun _ => false) x ∧
       markovApply (cubeLazyKernel 2) (walshSign ![true, false]) x = (1 / 2) * walshSign ![true, false] x ∧
       markovApply (cubeLazyKernel 2) (walshSign (fun _ => true)) x = 0)
-
-```
-
-### `A45` — A45 (`A-11` | New Level-2 Frontier: Approximation Theory, Barron Spaces & Depth-Rate Separations): — Maurey–Barron `O(1/m)` Rate, Kolmogorov `m`-Width, Yarotsky `4^{-(K+1)}` ReLU D
-*File*: `TheoryLab/NNSubRiemannian/A45ApproximationBarronAndYarotsky.lean` (1454 lines | 4 theorems, 0 lemmas, 7 defs)
-
-**Definitions**: `walshBasis`, `relu`, `tent`, `yarotskySq`, `yarotskyMul`, `bernstein`, `chebPoly`
-
-```lean
-theorem maurey_barron_and_kolmogorov_width :
-    (∀ {Ω E : Type u} [Fintype Ω] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (p : Ω → ℝ) (_hp_nn : ∀ ω, 0 ≤ p ω) (_hp_sum : ∑ ω : Ω, p ω = 1)
-      (g : Ω → E) (B : ℝ) (_hB : 0 ≤ B) (_hg_bdd : ∀ ω, ‖g ω‖ ≤ B)
-      (m : ℕ) (_hm : 1 ≤ m),
-      let f : E := ∑ ω : Ω, p ω • g ω
-      let w : (Fin m → Ω) → ℝ := fun s => ∏ j : Fin m, p (s j)
-      let avg : (Fin m → Ω) → E := fun s => (1 / (m : ℝ)) • ∑ j : Fin m, g (s j)
-      (∑ s : Fin m → Ω, w s * ‖avg s - f‖ ^ 2 =
-          (1 / (m : ℝ)) * ((∑ ω : Ω, p ω * ‖g ω‖ ^ 2) - ‖f‖ ^ 2)) ∧
-      (∑ s : Fin m → Ω, w s * ‖avg s - f‖ ^ 2 ≤ (B ^ 2 - ‖f‖ ^ 2) / (m : ℝ)) ∧
-      (∃ s : Fin m → Ω, ‖avg s - f‖ ^ 2 ≤ (B ^ 2 - ‖f‖ ^ 2) / (m : ℝ) ∧
-        ‖avg s - f‖ ^ 2 ≤ B ^ 2 / (m : ℝ))) ∧
-    (∀ {Ω : Type u} [Fintype Ω]
-      (p : Ω → ℝ) (_hp_nn : ∀ ω, 0 ≤ p ω) (_hp_sum : ∑ ω : Ω, p ω = 1)
-      (k : Ω → ℝ) (B : ℝ) (_hB : 0 ≤ B) (_hk_bdd : ∀ ω, |k ω| ≤ B ^ 2)
-      (m : ℕ) (_hm : 1 ≤ m),
-      let K : ℝ := ∑ ω : Ω, p ω * k ω
-      let w : (Fin m → Ω) → ℝ := fun s => ∏ j : Fin m, p (s j)
-      ∑ s : Fin m → Ω, w s * ((1 / (m : ℝ)) * (∑ j : Fin m, k (s j)) - K) ^ 2 ≤
-        (B ^ 4 - K ^ 2) / (m : ℝ)) ∧
-    (∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      {N m : ℕ} (_hN : 1 ≤ N) (_hm : m < N)
-      (e : Fin N → E) (_he : ∀ i j, ⟪e i, e j⟫ = if i = j then 1 else 0)
-      (v : Fin m → E) (_hv : ∀ r s, ⟪v r, v s⟫ = if r = s then 1 else 0),
-      let proj : E → E := fun x => ∑ r : Fin m, ⟪v r, x⟫ • v r
-      (N : ℝ) - (m : ℝ) ≤ ∑ i : Fin N, ‖e i - proj (e i)‖ ^ 2 ∧
-      ∃ i : Fin N, ∀ c : Fin m → ℝ,
-        1 - (m : ℝ) / (N : ℝ) ≤ ‖e i - ∑ r : Fin m, c r • v r‖ ^ 2) ∧
-    (∀ (d m : ℕ) (_hm : m < 2 ^ d)
-      (v : Fin m → EuclideanSpace ℝ (Fin d → Bool))
-      (_hv : ∀ r s, ⟪v r, v s⟫ = if r = s then 1 else 0),
-      ∃ S : Fin d → Bool, ∀ c : Fin m → ℝ,
-        1 - (m : ℝ) / (2 : ℝ) ^ d ≤ ‖walshBasis d S - ∑ r : Fin m, c r • v r‖ ^ 2)
-
-theorem yarotsky_exponential_depth_and_shallow_lower_bound :
-    (∀ (K : ℕ) (x : ℝ), x ∈ Set.Icc (0 : ℝ) 1 →
-      0 ≤ yarotskySq K x - x ^ 2 ∧ yarotskySq K x - x ^ 2 ≤ 1 / (4 : ℝ) ^ (K + 1)) ∧
-    (∀ (K : ℕ),
-      yarotskySq K (1 / (2 : ℝ) ^ (K + 1)) - (1 / (2 : ℝ) ^ (K + 1)) ^ 2 = 1 / (4 : ℝ) ^ (K + 1) ∧
-      ∀ (j : ℕ), j ≤ 2 ^ K →
-        yarotskySq K ((j : ℝ) / (2 : ℝ) ^ K) = ((j : ℝ) / (2 : ℝ) ^ K) ^ 2) ∧
-    (∀ (K : ℕ) (x y : ℝ), x ∈ Set.Icc (-1 : ℝ) 1 → y ∈ Set.Icc (-1 : ℝ) 1 →
-      |yarotskyMul K x y - x * y| ≤ 1 / (4 : ℝ) ^ (K + 1)) ∧
-    (∀ (m : ℕ) (c w₀ : ℝ) (a b : Fin m → ℝ),
-      let h : ℝ → ℝ := fun x => c + w₀ * x + ∑ r : Fin m, a r * relu (x - b r)
-      ∃ x ∈ Set.Icc (0 : ℝ) 1, 1 / (8 * ((m : ℝ) + 1) ^ 2) ≤ |h x - x ^ 2|) ∧
-    (∀ (M : ℕ) (t : Fin (M + 2) → ℝ) (y₀ : ℝ) (s : Fin (M + 1) → ℝ),
-      StrictMono t →
-      let f : ℝ → ℝ := fun x =>
-        y₀ + s 0 * (x - t 0) +
-          ∑ j : Fin M, (s j.succ - s j.castSucc) * relu (x - t j.succ.castSucc)
-      f (t 0) = y₀ ∧
-      ∀ (k : Fin (M + 1)) (x : ℝ), t k.castSucc ≤ x → x ≤ t k.succ →
-        f x = f (t k.castSucc) + s k * (x - t k.castSucc))
-
-theorem bernstein_rate_and_chebyshev_polynomial_obstruction :
-    (∀ (n : ℕ) (_hn : 1 ≤ n) (x : ℝ),
-      bernstein n (fun _ => 1) x = 1 ∧
-      bernstein n id x = x ∧
-      bernstein n (fun t => (t - x) ^ 2) x = x * (1 - x) / (n : ℝ)) ∧
-    (∀ (n : ℕ) (_hn : 1 ≤ n) (f : ℝ → ℝ) (L : ℝ) (_hL : 0 ≤ L)
-      (_hlip : ∀ s t, s ∈ Set.Icc (0 : ℝ) 1 → t ∈ Set.Icc (0 : ℝ) 1 → |f s - f t| ≤ L * |s - t|)
-      (x : ℝ), x ∈ Set.Icc (0 : ℝ) 1 →
-      |bernstein n f x - f x| ≤ L * Real.sqrt (x * (1 - x) / (n : ℝ)) ∧
-      |bernstein n f x - f x| ≤ L / (2 * Real.sqrt n)) ∧
-    (∀ (n : ℕ) (_hn : 1 ≤ n) (f : ℝ → ℝ) (x g M : ℝ) (_hM : 0 ≤ M)
-      (_htay : ∀ t ∈ Set.Icc (0 : ℝ) 1, |f t - f x - g * (t - x)| ≤ (M / 2) * (t - x) ^ 2),
-      x ∈ Set.Icc (0 : ℝ) 1 →
-      |bernstein n f x - f x| ≤ M / (8 * (n : ℝ))) ∧
-    (∀ (D : ℕ) (p : Polynomial ℝ), p.natDegree ≤ D →
-      ∃ j : Fin (D + 2),
-        1 ≤ |p.eval (Real.cos ((j : ℝ) * Real.pi / ((D : ℝ) + 1))) - Real.cos ((j : ℝ) * Real.pi)|) ∧
-    (∀ (D : ℕ),
-      (∀ q : Polynomial ℝ, q.natDegree ≤ D →
-        ∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 / (2 : ℝ) ^ D ≤ |x ^ (D + 1) - q.eval x|) ∧
-      ∃ qstar : Polynomial ℝ, qstar.natDegree ≤ D ∧
-        ∀ x ∈ Set.Icc (-1 : ℝ) 1, |x ^ (D + 1) - qstar.eval x| ≤ 1 / (2 : ℝ) ^ D) ∧
-    (∀ (D m : ℕ) (c : ℝ) (a w b : Fin m → ℝ) (deg : Fin m → ℕ),
-      (∀ r : Fin m, deg r ≤ D) →
-      let net : ℝ → ℝ := fun x => c + ∑ r : Fin m, a r * (w r * x + b r) ^ deg r
-      ∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 ≤ |net x - (chebPoly (D + 1)).eval x|)
-
-theorem approx_barron_yarotsky_a45_witness :
-    ((∑ s : Fin 4 → Fin 2, (∏ _j : Fin 4, (1 / 2 : ℝ)) *
-        ((1 / 4 : ℝ) * ∑ j : Fin 4, (if s j = 0 then (1 : ℝ) else -1) - 0) ^ 2) = 1 / 4) ∧
-    (∀ (v : Fin 1 → EuclideanSpace ℝ (Fin 2 → Bool)),
-      (∀ r s, ⟪v r, v s⟫ = if r = s then 1 else 0) →
-      ∃ S : Fin 2 → Bool, ∀ c : Fin 1 → ℝ,
-        3 / 4 ≤ ‖walshBasis 2 S - ∑ r : Fin 1, c r • v r‖ ^ 2) ∧
-    ((∀ x ∈ Set.Icc (0 : ℝ) 1, 0 ≤ yarotskySq 3 x - x ^ 2 ∧ yarotskySq 3 x - x ^ 2 ≤ 1 / 256) ∧
-      yarotskySq 3 (1 / 16) - (1 / 16 : ℝ) ^ 2 = 1 / 256 ∧
-      yarotskySq 3 (1 / 2) = 1 / 4) ∧
-    (∀ (c w₀ : ℝ) (a b : Fin 3 → ℝ),
-      ∃ x ∈ Set.Icc (0 : ℝ) 1,
-        1 / 128 ≤ |(c + w₀ * x + ∑ r : Fin 3, a r * relu (x - b r)) - x ^ 2|) ∧
-    (bernstein 4 (fun t => t ^ 2) (1 / 2) - (1 / 2 : ℝ) ^ 2 = 1 / 16) ∧
-    ((∀ q : Polynomial ℝ, q.natDegree ≤ 2 →
-        ∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 / 4 ≤ |x ^ 3 - q.eval x|) ∧
-      ∀ x ∈ Set.Icc (-1 : ℝ) 1, |x ^ 3 - (3 / 4 : ℝ) * x| ≤ 1 / 4)
 
 ```
