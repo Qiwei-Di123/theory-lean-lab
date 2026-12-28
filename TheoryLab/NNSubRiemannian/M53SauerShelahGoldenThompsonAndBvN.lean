@@ -1899,7 +1899,7 @@ theorem trace_pow_mul_le_trace_mul_pow {n : ℕ} {X Y : Matrix (Fin n) (Fin n) �
     | zero => simp
     | succ t =>
       conv_lhs => arg 1; arg 1; arg 1; rw [← hRsq]
-      rw [hpull t, Matrix.trace_mul_comm, ← pow_succ']
+      rw [hpull t, Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← pow_succ']
   cases r with
   | zero => simp
   | succ r =>
