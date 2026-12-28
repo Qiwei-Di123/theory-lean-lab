@@ -220,7 +220,7 @@ lemma bExp_walsh {n : ℕ} (S : Finset (Fin n)) :
   induction n with
   | zero =>
     have hS : S = ∅ := Subsingleton.elim _ _
-    subst hS; simp [walsh_empty, bExp_const]
+    subst hS; simp
   | succ n ih =>
     rw [bExp_succ]
     by_cases hlast : Fin.last n ∈ S
@@ -238,10 +238,10 @@ lemma bExp_walsh {n : ℕ} (S : Finset (Fin n)) :
 
 lemma bInner_walsh {n : ℕ} (S T : Finset (Fin n)) :
     bInner (walsh S) (walsh T) = if S = T then 1 else 0 := by
-  simp only [bInner, walsh_mul, bExp_walsh, symmDiff_eq_bot]
+  simp only [bInner, walsh_mul, bExp_walsh]
   by_cases h : S = T
   · subst h; simp
-  · simp [h, symmDiff_eq_bot]
+  · simp [h]
 
 lemma sum_walsh_mul {n : ℕ} (x y : Fin n → Bool) :
     ∑ S : Finset (Fin n), walsh S y * walsh S x = if x = y then (2 : ℝ) ^ n else 0 := by
@@ -256,7 +256,7 @@ lemma sum_walsh_mul {n : ℕ} (x y : Fin n → Bool) :
   rw [hprod]
   by_cases hxy : x = y
   · subst hxy
-    simp [sgnB]
+    simp [sgnB]; norm_num
   · rw [if_neg hxy]
     have hne : ∃ i : Fin n, x i ≠ y i := by
       by_contra hall; push_neg at hall; exact hxy (funext hall)
@@ -269,10 +269,10 @@ lemma fourier_inversion {n : ℕ} (f : (Fin n → Bool) → ℝ) (x : Fin n → 
     f x = ∑ S : Finset (Fin n), bHat f S * walsh S x := by
   simp only [bHat, bInner, bExp, mul_assoc, ← Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
-  have hinner : ∑ y : Fin n → Bool, ∑ S : Finset (Fin n), f y * walsh S y * walsh S x =
+  have hinner : ∑ y : Fin n → Bool, ∑ S : Finset (Fin n), f y * (walsh S y * walsh S x) =
       ∑ y : Fin n → Bool, f y * (if x = y then (2 : ℝ) ^ n else 0) :=
     Finset.sum_congr rfl fun y _ => by
-      simp only [mul_assoc, ← Finset.mul_sum, sum_walsh_mul]
+      rw [← Finset.mul_sum, sum_walsh_mul]
   rw [hinner]
   rw [Finset.sum_eq_single x (fun y _ hy => by simp [Ne.symm hy]) (by simp)]
   simp only [↓reduceIte]
@@ -294,15 +294,14 @@ lemma bInner_fourier_sum {n : ℕ} (c : Finset (Fin n) → ℝ) (S : Finset (Fin
 lemma walsh_setCoord_diff {n : ℕ} (i : Fin n) (T : Finset (Fin n)) (x : Fin n → Bool) :
     (walsh T (setCoord i x false) - walsh T (setCoord i x true)) / 2 =
       if i ∈ T then walsh (T.erase i) x else 0 := by
-  have heq_erase : ∀ b : Bool, walsh (T.erase i) (setCoord i x b) = walsh (T.erase i) x := fun b =>
+  have heq_erase : ∀ b : Bool,
+      ∏ j ∈ T.erase i, sgnB (setCoord i x b j) = walsh (T.erase i) x := fun b =>
     Finset.prod_congr rfl fun j hj => by
       simp [setCoord, Function.update_of_ne (Finset.ne_of_mem_erase hj)]
   by_cases hi : i ∈ T
-  · rw [if_pos hi, walsh, walsh, ← Finset.mul_prod_erase T _ hi, ← Finset.mul_prod_erase T _ hi]
-    change (sgnB (setCoord i x false i) * walsh (T.erase i) (setCoord i x false) -
-      sgnB (setCoord i x true i) * walsh (T.erase i) (setCoord i x true)) / 2 = _
-    rw [heq_erase false, heq_erase true]
-    simp only [setCoord, Function.update_self, sgnB]; ring
+  · rw [if_pos hi, walsh, walsh, ← Finset.mul_prod_erase T _ hi, ← Finset.mul_prod_erase T _ hi,
+      heq_erase false, heq_erase true]
+    simp only [setCoord, Function.update_self, sgnB]; norm_num
   · rw [if_neg hi]
     have hf : walsh T (setCoord i x false) = walsh T x :=
       Finset.prod_congr rfl fun j hj => by
@@ -337,7 +336,8 @@ lemma bDeriv_eq_fourier {n : ℕ} (i : Fin n) (f : (Fin n → Bool) → ℝ) (x 
   · intro T₁ hT₁ T₂ hT₂ heq
     have h1 : i ∈ T₁ := (Finset.mem_filter.mp hT₁).2
     have h2 : i ∈ T₂ := (Finset.mem_filter.mp hT₂).2
-    rw [← Finset.insert_erase h1, ← Finset.insert_erase h2, heq]
+    rw [← Finset.insert_erase h1, ← Finset.insert_erase h2]
+    exact congrArg (insert i) heq
   · intro S hS
     have hnot : i ∉ S := (Finset.mem_filter.mp hS).2
     exact ⟨insert i S, by simp, Finset.erase_insert hnot⟩
@@ -394,7 +394,8 @@ theorem boolean_fourier_parseval_and_poincare :
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun S _ => by ring
     rw [hfun, bExp_sum]
-    exact Finset.sum_congr rfl fun S _ => by rw [bExp_smul]; ring
+    exact Finset.sum_congr rfl fun S _ => by
+      rw [bExp_smul]; exact mul_comm _ _
   have hpars : ∀ {n : ℕ} (f : (Fin n → Bool) → ℝ),
       bExp (fun x => f x ^ 2) = ∑ S : Finset (Fin n), bHat f S ^ 2 := fun {n} f => by
     have := hplanch f f
@@ -487,7 +488,8 @@ theorem boolean_fourier_parseval_and_poincare :
     · intro S₁ hS₁ S₂ hS₂ heq
       have h1 := (Finset.card_eq_one.mp (Finset.mem_filter.mp hS₁).2).choose_spec
       have h2 := (Finset.card_eq_one.mp (Finset.mem_filter.mp hS₂).2).choose_spec
-      rw [h1, h2, heq]
+      rw [h1, h2]
+      exact congrArg (fun u : Fin n => ({u} : Finset (Fin n))) heq
     · intro i _; exact ⟨{i}, by simp, by
         have h := (Finset.card_eq_one.mp (by simp : ({i} : Finset (Fin n)).card = 1)).choose_spec
         exact (Finset.singleton_injective h).symm⟩
@@ -521,7 +523,8 @@ theorem boolean_fourier_parseval_and_poincare :
         (fun _ _ => Finset.mem_univ _) ?_ ?_ ?_
       · intro S₁ hS₁ S₂ hS₂ heq
         rw [(Finset.card_eq_one.mp (Finset.mem_filter.mp hS₁).2).choose_spec,
-            (Finset.card_eq_one.mp (Finset.mem_filter.mp hS₂).2).choose_spec, heq]
+            (Finset.card_eq_one.mp (Finset.mem_filter.mp hS₂).2).choose_spec]
+        exact congrArg (fun u : Fin n => ({u} : Finset (Fin n))) heq
       · intro i _; exact ⟨{i}, by simp,
           (Finset.singleton_injective
             (Finset.card_eq_one.mp (by simp : ({i} : Finset (Fin n)).card = 1)).choose_spec).symm⟩
@@ -575,7 +578,7 @@ theorem boolean_fourier_parseval_and_poincare :
           by_cases hkl : k = l
           · subst hkl; simp at hc
           · have hpair : symmDiff ({k} : Finset (Fin n)) {l} = {k, l} := by
-              ext m; simp [Finset.mem_symmDiff]; tauto
+              ext m; simp only [Finset.mem_symmDiff, Finset.mem_insert, Finset.mem_singleton]; tauto
             rw [hpair, Finset.card_pair hkl] at hc; simp at hc
         rw [show bExp (fun x => walsh (symmDiff {k} {l}) x * walsh {j} x) =
             bInner (walsh (symmDiff {k} {l})) (walsh {j}) from rfl, bInner_walsh, if_neg hne,
@@ -584,7 +587,7 @@ theorem boolean_fourier_parseval_and_poincare :
     linarith
   have haa_zero : ∀ j k : Fin n, j ≠ k → a j * a k = 0 := fun j k hjk => by
     have hpair : symmDiff ({j} : Finset (Fin n)) {k} = {j, k} := by
-      ext m; simp [Finset.mem_symmDiff]; tauto
+      ext m; simp only [Finset.mem_symmDiff, Finset.mem_insert, Finset.mem_singleton]; tauto
     have h0 : bInner (fun x => fR x ^ 2) (walsh {j, k}) = 0 := by
       have hne : ({j, k} : Finset (Fin n)) ≠ ∅ := by simp
       simp only [hsq1, bInner, one_mul, bExp_walsh, if_neg hne]
@@ -614,31 +617,27 @@ theorem boolean_fourier_parseval_and_poincare :
             show bExp (fun x => walsh (symmDiff {p} {q}) x * walsh {j, k} x) =
               bInner (walsh (symmDiff {p} {q})) (walsh {j, k}) from rfl, bInner_walsh]
           by_cases heq : (p = j ∧ q = k) ∨ (p = k ∧ q = j)
-          · rcases heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-            · rw [hpair, if_pos rfl, if_pos (Or.inl ⟨rfl, rfl⟩)]; ring
-            · have hpk : symmDiff ({k} : Finset (Fin n)) {j} = {j, k} := by
-                ext m; simp [Finset.mem_symmDiff]; tauto
-              rw [hpk, if_pos rfl, if_pos (Or.inr ⟨rfl, rfl⟩)]; ring
+          · rcases heq with ⟨hpj, hqk⟩ | ⟨hpk, hqj⟩
+            · rw [hpj, hqk, hpair, if_pos rfl, if_pos (Or.inl ⟨rfl, rfl⟩)]
+            · have hkj : symmDiff ({k} : Finset (Fin n)) {j} = {j, k} := by
+                rw [symmDiff_comm, hpair]
+              rw [hpk, hqj, hkj, if_pos rfl, if_pos (Or.inr ⟨rfl, rfl⟩)]; ring
           · rw [if_neg heq]
             have hne : symmDiff ({p} : Finset (Fin n)) {q} ≠ {j, k} := fun hs => by
               apply heq
-              have hp : p ∈ symmDiff ({p} : Finset (Fin n)) {q} := by
-                by_cases hpq : p = q
-                · subst hpq; simp at hs; have := congrArg Finset.card hs; simp [hcard_jk] at this
-                · simp [Finset.mem_symmDiff, hpq]
-              have hq : q ∈ symmDiff ({p} : Finset (Fin n)) {q} := by
-                by_cases hpq : p = q
-                · subst hpq; simp at hs; have := congrArg Finset.card hs; simp [hcard_jk] at this
-                · simp [Finset.mem_symmDiff, Ne.symm hpq]
-              have hj' : j ∈ symmDiff ({p} : Finset (Fin n)) {q} := hs ▸ by simp
-              have hk' : k ∈ symmDiff ({p} : Finset (Fin n)) {q} := hs ▸ by simp
-              rw [hs] at hp hq; simp only [Finset.mem_insert, Finset.mem_singleton] at hp hq
-              simp only [Finset.mem_symmDiff, Finset.mem_singleton] at hj' hk'
-              rcases hp with rfl | rfl <;> rcases hq with rfl | rfl
-              · exact absurd rfl hjk
-              · exact Or.inl ⟨rfl, rfl⟩
-              · exact Or.inr ⟨rfl, rfl⟩
-              · exact absurd rfl hjk
+              have hpq : p ≠ q := fun hpq0 => by
+                subst hpq0; simp at hs; have := congrArg Finset.card hs; simp [hcard_jk] at this
+              have hp_mem : p ∈ symmDiff ({p} : Finset (Fin n)) {q} := by
+                simp [Finset.mem_symmDiff, hpq]
+              have hq_mem : q ∈ symmDiff ({p} : Finset (Fin n)) {q} := by
+                simp [Finset.mem_symmDiff, Ne.symm hpq]
+              rw [hs] at hp_mem hq_mem
+              simp only [Finset.mem_insert, Finset.mem_singleton] at hp_mem hq_mem
+              rcases hp_mem with hpj | hpk <;> rcases hq_mem with hqj | hqk
+              · exact absurd (hpj.trans hqj.symm) hpq
+              · exact Or.inl ⟨hpj, hqk⟩
+              · exact Or.inr ⟨hpk, hqj⟩
+              · exact absurd (hpk.trans hqk.symm) hpq
             rw [if_neg hne, mul_zero]
         have hstep : ∀ p : Fin n, bExp (fun x => ∑ q : Fin n,
             (a p * a q) * (walsh {p} x * walsh {q} x) * walsh {j, k} x) =
@@ -725,8 +724,7 @@ lemma noiseOp_snoc {n : ℕ} (ρ : ℝ) (F : (Fin (n + 1) → Bool) → ℝ) (x 
     have hb : bHat F S = bHat f0 (initSet S) := by
       simp only [bHat, bInner]; rw [bExp_succ]
       congr 1; funext z
-      rw [walsh_snoc, walsh_snoc, if_neg hlast, one_mul, one_mul]
-      simp only [f0]; ring
+      simp only [walsh_snoc, if_neg hlast, one_mul, f0]; ring
     have hc : S.card = (initSet S).card := by
       symm
       refine Finset.card_bij (fun (i : Fin n) _ => i.castSucc) ?_ ?_ ?_
@@ -743,8 +741,7 @@ lemma noiseOp_snoc {n : ℕ} (ρ : ℝ) (F : (Fin (n + 1) → Bool) → ℝ) (x 
     have hb : bHat F S = bHat f1 (initSet S) := by
       simp only [bHat, bInner]; rw [bExp_succ]
       congr 1; funext z
-      rw [walsh_snoc, walsh_snoc, if_pos hlast]
-      simp only [f1, sgnB]; ring
+      simp only [walsh_snoc, if_pos hlast, f1, sgnB, ↓reduceIte, Bool.false_eq_true]; ring
     have hc : S.card = (initSet S).card + 1 := by
       have her : (S.erase (Fin.last n)).card = (initSet S).card := by
         symm
@@ -851,7 +848,7 @@ theorem noise_stability_and_bonami_hypercontractivity :
     simp only [noiseOp, bHat, bInner, bExp]
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun S _ => ?_
-    simp only [Finset.mul_sum]; refine Finset.sum_congr rfl fun y _ => by ring
+    simp only [Finset.mul_sum, Finset.sum_mul]; refine Finset.sum_congr rfl fun y _ => by ring
   have hstab : ∀ {n : ℕ} (ρ : ℝ) (f : (Fin n → Bool) → ℝ),
       noiseStab ρ f = ∑ S : Finset (Fin n), ρ ^ S.card * bHat f S ^ 2 := fun {n} ρ f => by
     rw [noiseStab, boolean_fourier_parseval_and_poincare.1]
@@ -878,7 +875,7 @@ theorem noise_stability_and_bonami_hypercontractivity :
       simp only [hconst, bExp, pow_zero, inv_one, one_mul]
       have hx : (Finset.univ : Finset (Fin 0 → Bool)) = {Fin.elim0} := by
         ext x; simp [Subsingleton.elim x Fin.elim0]
-      rw [hx]; simp; ring_nf; rfl
+      rw [hx, Finset.sum_singleton, Finset.sum_singleton]; apply le_of_eq; ring
     | succ n ih =>
       intro F
       let f0 : (Fin n → Bool) → ℝ := fun z => (F (Fin.snoc z false) + F (Fin.snoc z true)) / 2
@@ -891,7 +888,7 @@ theorem noise_stability_and_bonami_hypercontractivity :
           bExp (fun x => g x ^ 4 + 2 * (g x ^ 2 * h x ^ 2) + (1 / 9 : ℝ) * h x ^ 4) := by
         rw [bExp_succ]; congr 1; funext x
         rw [noiseOp_snoc ρ F x false, noiseOp_snoc ρ F x true]
-        simp only [g, h, f0, f1, sgnB]
+        simp only [g, h, f0, f1, sgnB, ↓reduceIte, Bool.false_eq_true]
         linear_combination 6 * g x ^ 2 * h x ^ 2 * hρ2 + h x ^ 4 * hρ4
       have hle_sum : bExp (fun x => g x ^ 4 + 2 * (g x ^ 2 * h x ^ 2) + (1 / 9 : ℝ) * h x ^ 4) ≤
           bExp (fun x => g x ^ 4) + 2 * bExp (fun x => g x ^ 2 * h x ^ 2) +
@@ -922,9 +919,8 @@ theorem noise_stability_and_bonami_hypercontractivity :
           hcs_exp.trans <| by
             rw [mul_pow]
             exact mul_le_mul hih0 hih1 (bExp_nonneg fun x => by positivity) (sq_nonneg _)
-        nlinarith [bExp_nonneg (f := fun x => g x ^ 2 * h x ^ 2) (fun x => by positivity),
-          bExp_nonneg (f := fun x => f0 x ^ 2) (fun x => sq_nonneg _),
-          bExp_nonneg (f := fun x => f1 x ^ 2) (fun x => sq_nonneg _)]
+        exact le_of_sq_le_sq hprod_le
+          (mul_nonneg (bExp_nonneg fun x => sq_nonneg _) (bExp_nonneg fun x => sq_nonneg _))
       rw [hT_eq, hF_sq]
       nlinarith [hle_sum, hcs, ih f0, ih f1]
   refine ⟨hker, ?_, hstab, ?_, hbonami, ?_, ?_⟩
@@ -1105,12 +1101,13 @@ lemma s3_pair_fourier {n : ℕ} (v₁ v₂ : Fin 6 → Bool)
       have : ∀ i : Fin n,
           (if i ∈ S ∧ i ∈ S then (-1 / 3 : ℝ) else if i ∉ S ∧ i ∉ S then 1 else 0) =
           if i ∈ S then (-1 / 3 : ℝ) else 1 := fun i => by by_cases hi : i ∈ S <;> simp [hi]
-      simp [this]
+      simp only [this, Finset.prod_ite, Finset.prod_const, Finset.prod_const_one, mul_one,
+        Finset.filter_mem_eq_inter, Finset.univ_inter]
     · rw [if_neg hST]
       have hdiff : ∃ i : Fin n, (i ∈ S ∧ i ∉ T) ∨ (i ∉ S ∧ i ∈ T) := by
         by_contra hall; push_neg at hall; apply hST; ext i
         constructor
-        · intro hi; by_contra hni; exact (hall i).1 hi hni
+        · intro hi; exact (hall i).1 hi
         · intro hi; by_contra hni; exact (hall i).2 hni hi
       rcases hdiff with ⟨i, ⟨hiS, hiT⟩ | ⟨hiS, hiT⟩⟩
       · exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hiS, hiT])
@@ -1138,10 +1135,11 @@ lemma s3_pair_fourier {n : ℕ} (v₁ v₂ : Fin 6 → Bool)
       ((6 : ℝ) ^ n)⁻¹ * (bHat u S * bHat w T * ∑ p : Fin n → Fin 6,
           walsh S (fun i => v₁ (p i)) * walsh T (fun i => v₂ (p i))) =
         bHat u S * bHat w T * (if S = T then (-1 / 3 : ℝ) ^ S.card else 0) := fun T => by
-    have := horth S T
-    calc ((6 : ℝ) ^ n)⁻¹ * (bHat u S * bHat w T * _)
-        = bHat u S * bHat w T * (((6 : ℝ) ^ n)⁻¹ * _) := by ring
-      _ = bHat u S * bHat w T * (if S = T then (-1 / 3 : ℝ) ^ S.card else 0) := by rw [this]
+    let K : ℝ := ∑ p : Fin n → Fin 6, walsh S (fun i => v₁ (p i)) * walsh T (fun i => v₂ (p i))
+    have hK : ((6 : ℝ) ^ n)⁻¹ * K = if S = T then (-1 / 3 : ℝ) ^ S.card else 0 := horth S T
+    calc ((6 : ℝ) ^ n)⁻¹ * (bHat u S * bHat w T * K)
+        = bHat u S * bHat w T * (((6 : ℝ) ^ n)⁻¹ * K) := by ring
+      _ = bHat u S * bHat w T * (if S = T then (-1 / 3 : ℝ) ^ S.card else 0) := by rw [hK]
   rw [Finset.sum_congr rfl fun T _ => ht T, Finset.sum_eq_single S
     (fun T _ hT => by simp [Ne.symm hT]) (by simp)]
   simp; ring
@@ -1185,12 +1183,9 @@ theorem kalai_arrow_impossibility_theorem :
         ¬(f (fun i => voteX (p i)) = g (fun i => voteY (p i)) ∧
           g (fun i => voteY (p i)) = h (fun i => voteZ (p i)))) →
       ∃! i : Fin n, (∀ x, f x = x i) ∧ (∀ y, g y = y i) ∧ (∀ z, h z = z i)) := by
-  have hsx : ∑ r : Fin 6, sgnB (voteX r) = 0 := by
-    simp [Fin.sum_univ_six, voteX, sgnB]; norm_num
-  have hsy : ∑ r : Fin 6, sgnB (voteY r) = 0 := by
-    simp [Fin.sum_univ_six, voteY, sgnB]; norm_num
-  have hsz : ∑ r : Fin 6, sgnB (voteZ r) = 0 := by
-    simp [Fin.sum_univ_six, voteZ, sgnB]; norm_num
+  have hsx : ∑ r : Fin 6, sgnB (voteX r) = 0 := by simp [Fin.sum_univ_six, voteX, sgnB]
+  have hsy : ∑ r : Fin 6, sgnB (voteY r) = 0 := by simp [Fin.sum_univ_six, voteY, sgnB]
+  have hsz : ∑ r : Fin 6, sgnB (voteZ r) = 0 := by simp [Fin.sum_univ_six, voteZ, sgnB]
   have hsxy : ∑ r : Fin 6, sgnB (voteX r) * sgnB (voteY r) = -2 := by
     simp [Fin.sum_univ_six, voteX, voteY, sgnB]; norm_num
   have hsyz : ∑ r : Fin 6, sgnB (voteY r) * sgnB (voteZ r) = -2 := by
@@ -1198,14 +1193,16 @@ theorem kalai_arrow_impossibility_theorem :
   have hszx : ∑ r : Fin 6, sgnB (voteZ r) * sgnB (voteX r) = -2 := by
     simp [Fin.sum_univ_six, voteZ, voteX, sgnB]; norm_num
   have hgen : ∀ {n : ℕ} (f g h : (Fin n → Bool) → Bool),
-      let fR : (Fin n → Bool) → ℝ := fun x => sgnB (f x)
-      let gR : (Fin n → Bool) → ℝ := fun x => sgnB (g x)
-      let hR : (Fin n → Bool) → ℝ := fun x => sgnB (h x)
       condorcetCycleProb f g h =
         (1 / 4 : ℝ) + (1 / 4 : ℝ) * ∑ S : Finset (Fin n),
           (-1 / 3 : ℝ) ^ S.card *
-            (bHat fR S * bHat gR S + bHat gR S * bHat hR S + bHat hR S * bHat fR S) :=
-    fun {n} f g h fR gR hR => by
+            (bHat (fun x => sgnB (f x)) S * bHat (fun x => sgnB (g x)) S +
+             bHat (fun x => sgnB (g x)) S * bHat (fun x => sgnB (h x)) S +
+             bHat (fun x => sgnB (h x)) S * bHat (fun x => sgnB (f x)) S) :=
+    fun {n} f g h => by
+      let fR : (Fin n → Bool) → ℝ := fun x => sgnB (f x)
+      let gR : (Fin n → Bool) → ℝ := fun x => sgnB (g x)
+      let hR : (Fin n → Bool) → ℝ := fun x => sgnB (h x)
       have hind : ∀ a b c : Bool,
           (if a = b ∧ b = c then (1 : ℝ) else 0) =
             (1 + sgnB a * sgnB b + sgnB b * sgnB c + sgnB c * sgnB a) / 4 := fun a b c => by
@@ -1224,20 +1221,20 @@ theorem kalai_arrow_impossibility_theorem :
         ring
       have h1 : ((6 : ℝ) ^ n)⁻¹ * ∑ _p : Fin n → Fin 6, (1 : ℝ) = 1 := by
         simp [Fintype.card_fun, Fintype.card_fin]
-        exact inv_mul_cancel₀ (by positivity)
       rw [hsum_ind, h1, s3_pair_fourier voteX voteY hsx hsy hsxy fR gR,
         s3_pair_fourier voteY voteZ hsy hsz hsyz gR hR,
         s3_pair_fourier voteZ voteX hsz hsx hszx hR fR]
-      simp only [← Finset.sum_add_distrib]
+      rw [add_assoc 1, add_assoc 1, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib,
+        mul_add, mul_one]
       congr 1; congr 1
-      refine Finset.sum_congr rfl fun S _ => by ring
+      refine Finset.sum_congr rfl fun S _ => by simp only [fR, gR, hR]; ring
   have hwt_lb : ∀ k : ℕ, 2 ≤ k → (2 / 9 : ℝ) ≤ (3 / 4 : ℝ) * ((1 / 3 : ℝ) + (-1 / 3 : ℝ) ^ k) :=
     fun k hk => by
       have habs : |(-1 / 3 : ℝ) ^ k| ≤ 1 / 27 ∨ k = 2 := by
         by_cases hk2 : k = 2
         · exact Or.inr hk2
         · left
-          rw [abs_pow, show |-1 / 3 : ℝ| = 1 / 3 by norm_num]
+          rw [abs_pow, show |(-1 / 3 : ℝ)| = 1 / 3 by norm_num]
           calc (1 / 3 : ℝ) ^ k ≤ (1 / 3 : ℝ) ^ 3 :=
                 pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
             _ = 1 / 27 := by norm_num
@@ -1245,25 +1242,29 @@ theorem kalai_arrow_impossibility_theorem :
       · have hge := (abs_le.mp h3).1; linarith
       · norm_num
   have hneut_eq : ∀ {n : ℕ} (f : (Fin n → Bool) → Bool),
-      let fR : (Fin n → Bool) → ℝ := fun x => sgnB (f x)
       condorcetCycleProb f f f =
         (3 / 4 : ℝ) * ∑ S : Finset (Fin n),
-          ((1 / 3 : ℝ) + (-1 / 3 : ℝ) ^ S.card) * bHat fR S ^ 2 := fun {n} f fR => by
-    have hpars1 : ∑ S : Finset (Fin n), bHat fR S ^ 2 = 1 := by
-      rw [← boolean_fourier_parseval_and_poincare.2.1 fR]
-      simp only [fR, sgnB_sq, bExp_const]
-    rw [hgen f f f]
-    have hrhs : (1 / 4 : ℝ) = (1 / 4 : ℝ) * ∑ S : Finset (Fin n), bHat fR S ^ 2 := by
-      rw [hpars1, mul_one]
-    conv_lhs => rw [hrhs]
-    rw [← mul_add, ← Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun S _ => by ring
-  have hneut_lb : ∀ {n : ℕ} (f : (Fin n → Bool) → Bool),
+          ((1 / 3 : ℝ) + (-1 / 3 : ℝ) ^ S.card) * bHat (fun x => sgnB (f x)) S ^ 2 :=
+    fun {n} f => by
       let fR : (Fin n → Bool) → ℝ := fun x => sgnB (f x)
+      have hpars1 : ∑ S : Finset (Fin n), bHat fR S ^ 2 = 1 := by
+        rw [← boolean_fourier_parseval_and_poincare.2.1 fR]
+        simp only [fR, sgnB_sq, bExp_const]
+      rw [hgen f f f]
+      have hrhs : (1 / 4 : ℝ) = (1 / 4 : ℝ) * ∑ S : Finset (Fin n), bHat fR S ^ 2 := by
+        rw [hpars1, mul_one]
+      conv_lhs => rw [hrhs]
+      rw [← mul_add, ← Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun S _ => by simp only [fR]; ring
+  have hneut_lb : ∀ {n : ℕ} (f : (Fin n → Bool) → Bool),
       condorcetCycleProb f f f ≥
-        bHat fR ∅ ^ 2 + (2 / 9 : ℝ) *
-          ∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) => 2 ≤ S.card), bHat fR S ^ 2 :=
-    fun {n} f fR => by
+        bHat (fun x => sgnB (f x)) ∅ ^ 2 + (2 / 9 : ℝ) *
+          ∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) => 2 ≤ S.card),
+            bHat (fun x => sgnB (f x)) S ^ 2 :=
+    fun {n} f => by
+      let fR : (Fin n → Bool) → ℝ := fun x => sgnB (f x)
+      change condorcetCycleProb f f f ≥ bHat fR ∅ ^ 2 + (2 / 9 : ℝ) *
+        ∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) => 2 ≤ S.card), bHat fR S ^ 2
       rw [hneut_eq f, Finset.mul_sum, Finset.mul_sum]
       have hsplit : ∑ S : Finset (Fin n),
             (3 / 4 : ℝ) * (((1 / 3 : ℝ) + (-1 / 3 : ℝ) ^ S.card) * bHat fR S ^ 2) =
@@ -1469,7 +1470,7 @@ theorem boolean_fourier_arrow_a51_witness :
     have h1 : ¬((∅ : Finset (Fin 3)) = {0} ∨ (∅ : Finset (Fin 3)) = {1} ∨
         (∅ : Finset (Fin 3)) = {2}) := by decide
     have h2 : (∅ : Finset (Fin 3)) ≠ {0, 1, 2} := by decide
-    simp [cMaj, h1, h2]
+    simp only [cMaj, if_neg h1, if_neg h2]
   have hc1 : cMaj {0} = 1 / 2 := by simp [cMaj]
   have hc2 : cMaj {1} = 1 / 2 := by simp [cMaj]
   have hc3 : cMaj {2} = 1 / 2 := by simp [cMaj]
@@ -1477,21 +1478,21 @@ theorem boolean_fourier_arrow_a51_witness :
     have h1 : ¬(({0, 1} : Finset (Fin 3)) = {0} ∨ ({0, 1} : Finset (Fin 3)) = {1} ∨
         ({0, 1} : Finset (Fin 3)) = {2}) := by decide
     have h2 : ({0, 1} : Finset (Fin 3)) ≠ {0, 1, 2} := by decide
-    simp [cMaj, h1, h2]
+    simp only [cMaj, if_neg h1, if_neg h2]
   have hc5 : cMaj {0, 2} = 0 := by
     have h1 : ¬(({0, 2} : Finset (Fin 3)) = {0} ∨ ({0, 2} : Finset (Fin 3)) = {1} ∨
         ({0, 2} : Finset (Fin 3)) = {2}) := by decide
     have h2 : ({0, 2} : Finset (Fin 3)) ≠ {0, 1, 2} := by decide
-    simp [cMaj, h1, h2]
+    simp only [cMaj, if_neg h1, if_neg h2]
   have hc6 : cMaj {1, 2} = 0 := by
     have h1 : ¬(({1, 2} : Finset (Fin 3)) = {0} ∨ ({1, 2} : Finset (Fin 3)) = {1} ∨
         ({1, 2} : Finset (Fin 3)) = {2}) := by decide
     have h2 : ({1, 2} : Finset (Fin 3)) ≠ {0, 1, 2} := by decide
-    simp [cMaj, h1, h2]
+    simp only [cMaj, if_neg h1, if_neg h2]
   have hc7 : cMaj {0, 1, 2} = -1 / 2 := by
     have h1 : ¬(({0, 1, 2} : Finset (Fin 3)) = {0} ∨ ({0, 1, 2} : Finset (Fin 3)) = {1} ∨
         ({0, 1, 2} : Finset (Fin 3)) = {2}) := by decide
-    simp [cMaj, h1]
+    simp only [cMaj, if_neg h1, ↓reduceIte]
   have hcard012 : ({0, 1, 2} : Finset (Fin 3)).card = 3 := by decide
   have hmaj_exp : maj3R = fun x => ∑ S : Finset (Fin 3), cMaj S * walsh S x := by
     funext x
@@ -1508,7 +1509,7 @@ theorem boolean_fourier_arrow_a51_witness :
     simp only [par3R, parity3, walsh, sgnB_xor,
       Finset.prod_insert (by decide : (0 : Fin 3) ∉ ({1, 2} : Finset (Fin 3))),
       Finset.prod_insert (by decide : (1 : Fin 3) ∉ ({2} : Finset (Fin 3))),
-      Finset.prod_singleton]
+      Finset.prod_singleton]; ring
   have hpar_hat : ∀ S : Finset (Fin 3), bHat par3R S = if S = {0, 1, 2} then 1 else 0 := fun S => by
     rw [bHat, hpar_exp, bInner_walsh]
     by_cases h : S = {0, 1, 2} <;> simp [h, eq_comm]
@@ -1531,6 +1532,7 @@ theorem boolean_fourier_arrow_a51_witness :
         rw [hsum3, hc0, hc1, hc2, hc3, hc4, hc5, hc6, hc7]; norm_num
       have hsp := Finset.add_sum_erase Finset.univ (fun S : Finset (Fin 3) => cMaj S ^ 2)
         (Finset.mem_univ ∅)
+      dsimp only at hsp
       rw [hfull, hc0] at hsp; linarith
     · rw [boolean_fourier_parseval_and_poincare.2.2.2.2.2.1 maj3R]
       simp only [hmaj_hat]
