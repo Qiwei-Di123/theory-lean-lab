@@ -289,11 +289,13 @@ private lemma li_yorke_ordered {f : ℝ → ℝ} (hf : Continuous f) {a b c : �
         have hch : ∀ j < 2, Covers f (I j) (I (j + 1)) := by
           intro j hj; interval_cases j <;> simp [I, h01, h10]
         rcases chain_pullback hf 2 I hch (le_of_lt hab) with ⟨J, hJ, hJ1, hJ2, horb, hcov⟩
-        rcases exists_fixed_of_covers_self hf (covers_mono_right hcov hJ hJ1 hJ2) with ⟨x, hx, hfix⟩
+        have hself : Covers (f^[2]) J J := ⟨hcov.1, hJ, fun y hy => hcov.2.2 y ⟨le_trans hJ1 hy.1, le_trans hy.2 hJ2⟩⟩
+        rcases exists_fixed_of_covers_self (hf.iterate 2) hself with ⟨x, hx, hfix⟩
         refine ⟨x, hfix, fun d hd1 hd2 => ?_⟩
         have hd_eq : d = 1 := by omega
         subst hd_eq
         intro hfx
+        rw [Function.iterate_one] at hfx
         have hx0 : x ∈ Set.Icc a b := horb x hx 0 (by omega)
         have hx1 : f x ∈ Set.Icc b c := horb x hx 1 (by omega)
         have hxb : x = b := by linarith [hx0.2, hx1.1, hfx]
@@ -303,16 +305,14 @@ private lemma li_yorke_ordered {f : ℝ → ℝ} (hf : Continuous f) {a b c : �
         have hch : ∀ j < k, Covers f (I j) (I (j + 1)) := by
           intro j hj
           by_cases hj0 : j = 0
-          · subst hj0
-            simp only [I, show ¬(1 ≤ 0 ∧ 0 < k) by omega, show 1 ≤ 1 ∧ 1 < k by omega,
-              ↓reduceIte, h01]
+          · subst hj0; dsimp only [I]
+            rw [if_neg (by omega), if_pos (by omega)]; exact h01
           · by_cases hjlast : j + 1 = k
-            · simp only [I, show 1 ≤ j ∧ j < k by omega, show ¬(1 ≤ j + 1 ∧ j + 1 < k) by omega,
-                ↓reduceIte, h10]
-            · simp only [I, show 1 ≤ j ∧ j < k by omega, show 1 ≤ j + 1 ∧ j + 1 < k by omega,
-                ↓reduceIte, h11]
+            · dsimp only [I]; rw [if_pos (by omega), if_neg (by omega)]; exact h10
+            · dsimp only [I]; rw [if_pos (by omega), if_pos (by omega)]; exact h11
         rcases chain_pullback hf k I hch (le_of_lt hab) with ⟨J, hJ, hJ1, hJ2, horb, hcov⟩
-        rcases exists_fixed_of_covers_self hf (covers_mono_right hcov hJ hJ1 hJ2) with ⟨x, hx, hfix⟩
+        have hself : Covers (f^[k]) J J := ⟨hcov.1, hJ, fun y hy => hcov.2.2 y ⟨le_trans hJ1 hy.1, le_trans hy.2 hJ2⟩⟩
+        rcases exists_fixed_of_covers_self (hf.iterate k) hself with ⟨x, hx, hfix⟩
         have hx0 : x ∈ Set.Icc a b := horb x hx 0 (by omega)
         have hx_lt_b : x < b := by
           refine lt_of_le_of_ne hx0.2 fun hxb => ?_
@@ -383,7 +383,7 @@ private lemma li_yorke_ordered {f : ℝ → ℝ} (hf : Continuous f) {a b c : �
       · have h2 : V'.2 < U'.1 := by
           by_contra hge; push_neg at h1 hge
           have : max U'.1 V'.1 ∈ Set.Icc U'.1 U'.2 ∩ Set.Icc V'.1 V'.2 :=
-            ⟨⟨le_max_left _ _, max_le hU'le hge⟩, ⟨le_max_right _ _, max_le h1 hV'le⟩⟩
+            ⟨⟨le_max_left _ _, max_le hU'le h1⟩, ⟨le_max_right _ _, max_le hge hV'le⟩⟩
           exact Set.disjoint_left.mp hdisj' this.1 this.2
         linarith
     have heq : f^[3] ∘ f^[3 * m] = f^[3 * (m + 1)] := by
@@ -445,11 +445,11 @@ private lemma li_yorke_ordered {f : ℝ → ℝ} (hf : Continuous f) {a b c : �
     have hX1_I1 : Covers (f^[T + k + 3 * n]) X1 I1 := by
       have h := covers_comp hX1cov hCcov
       rwa [show f^[3 * n] ∘ f^[T + k] = f^[T + k + 3 * n] by
-        funext z; rw [add_comm, Function.iterate_add_apply]; rfl] at h
+        funext z; rw [show T + k + 3 * n = 3 * n + (T + k) by omega, Function.iterate_add_apply]; rfl] at h
     have hY1_I1 : Covers (f^[T + k + 3 * n]) Y1 I1 := by
       have h := covers_comp hY1cov hCcov
       rwa [show f^[3 * n] ∘ f^[T + k] = f^[T + k + 3 * n] by
-        funext z; rw [add_comm, Function.iterate_add_apply]; rfl] at h
+        funext z; rw [show T + k + 3 * n = 3 * n + (T + k) by omega, Function.iterate_add_apply]; rfl] at h
     -- Far-apart phase: pull back `U` (hits `I0`) for `x` and `V` (hits `J1`) for `y`
     let T1 := T + k + 3 * n
     have hfT1 : Continuous (f^[T1]) := hf.iterate T1
@@ -465,7 +465,7 @@ private lemma li_yorke_ordered {f : ℝ → ℝ} (hf : Continuous f) {a b c : �
       have h := covers_comp hY2cov hVcov
       rwa [show f^[3] ∘ f^[T1] = f^[T1 + 3] by
         funext z; rw [add_comm, Function.iterate_add_apply]; rfl] at h
-    refine ⟨⟨(T1 + 3, X2, Y2), hX2_I1, hY2_I1⟩, by omega,
+    refine ⟨⟨(T1 + 3, X2, Y2), hX2_I1, hY2_I1⟩, by dsimp only [T1, k]; omega,
       le_trans hX1a hX2a, le_trans hX2b hX1b, le_trans hY1a hY2a, le_trans hY2b hY1b, ?_, ?_⟩
     · refine ⟨T + k, by omega, fun x hx y hy => ?_⟩
       have hxC := hX1map x ⟨le_trans hX2a hx.1, le_trans hx.2 hX2b⟩
@@ -514,6 +514,7 @@ private lemma li_yorke_ordered {f : ℝ → ℝ} (hf : Continuous f) {a b c : �
     let n := max N M
     have hlt : (c - b) / (2 : ℝ) ^ n < ε := by
       have := hM n (le_max_right N M)
+      have hcb : 0 ≤ c - b := by linarith
       rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at this
       exact this
     rcases (hspec n).2.2.2.2.2.1 with ⟨s, hsn, hclose⟩
@@ -534,11 +535,11 @@ theorem li_yorke_period_three_chaos {f : ℝ → ℝ} (hf : Continuous f) {p : �
   have hfr : f r = p := hp3
   have hpq : p ≠ q := Ne.symm hp1
   have hqr : q ≠ r := fun he => by
-    have : f r = q := by rw [← he]
-    exact hpq (hfr.symm.trans this)
-  have hrp : r ≠ p := fun he => by
-    have : f p = r := by rw [← he]
-    exact hqr (by change q = r; exact this)
+    have h1 : f q = q := by change r = q; exact he.symm
+    have h2 : p = r := by rw [← hfr, ← he, h1]
+    exact hpq (h2.trans he.symm)
+  have hrp : r ≠ p := fun he => hpq (by rw [← hfr, he])
+
   have hrefl : ∀ {a b c : ℝ}, a < b → b < c → f a = c → f b = a → f c = b →
       (∀ k : ℕ, 1 ≤ k → ∃ x : ℝ, f^[k] x = x ∧ ∀ d : ℕ, 1 ≤ d → d < k → f^[d] x ≠ x) ∧
       (∃ x y : ℝ,
@@ -561,21 +562,23 @@ theorem li_yorke_period_three_chaos {f : ℝ → ℝ} (hf : Continuous f) {p : �
       refine ⟨-x, -y, ⟨δ, hδ, fun N => ?_⟩, fun ε hε N => ?_⟩
       · rcases hsup N with ⟨t, ht, h⟩
         refine ⟨t, ht, ?_⟩
-        rw [hgit, hgit] at h; simpa [abs_sub_comm] using h
+        rw [hgit, hgit, show -f^[t] (-x) - -f^[t] (-y) = -(f^[t] (-x) - f^[t] (-y)) by ring, abs_neg] at h
+        exact h
       · rcases hinf ε hε N with ⟨t, ht, h⟩
         refine ⟨t, ht, ?_⟩
-        rw [hgit, hgit] at h; simpa [abs_sub_comm] using h
+        rw [hgit, hgit, show -f^[t] (-x) - -f^[t] (-y) = -(f^[t] (-x) - f^[t] (-y)) by ring, abs_neg] at h
+        exact h
   rcases lt_or_gt_of_ne hpq with h1 | h1
   · rcases lt_or_gt_of_ne hqr with h2 | h2
     · exact li_yorke_ordered hf h1 h2 rfl rfl hfr
     · rcases lt_or_gt_of_ne hrp with h3 | h3
-      · exact hrefl h3 h1 hfr rfl rfl
-      · exact li_yorke_ordered hf h3 h2 hfr rfl rfl
+      · exact li_yorke_ordered hf h3 h1 hfr rfl rfl
+      · exact hrefl h3 h2 rfl hfr rfl
   · rcases lt_or_gt_of_ne hqr with h2 | h2
     · rcases lt_or_gt_of_ne hrp with h3 | h3
+      · exact hrefl h1 h3 rfl rfl hfr
       · exact li_yorke_ordered hf h2 h3 rfl hfr rfl
-      · exact hrefl h1 h2 rfl rfl hfr
-    · exact hrefl h2 h1 rfl hfr rfl
+    · exact hrefl h2 h1 hfr rfl rfl
 
 /-! ## Section 2: Derrida Random Energy Model (REM) Freezing Transition -/
 
@@ -652,9 +655,9 @@ theorem derrida_rem_freezing_transition :
     · simp only [remFreeEnergy, hle, ↓reduceIte]
       have he_mem : -β / 2 ∈ Set.Icc (-Real.sqrt (Real.log 2)) (Real.sqrt (Real.log 2)) := by
         unfold remBetaC at hle; constructor <;> linarith
-      refine ⟨⟨-β / 2, he_mem, by rw [hcomp]; ring⟩, ?_⟩
+      refine ⟨⟨-β / 2, he_mem, by dsimp only; rw [hcomp]; ring⟩, ?_⟩
       rintro _ ⟨e, _, rfl⟩
-      rw [hcomp]
+      dsimp only; rw [hcomp]
       have : 0 ≤ (1 / β) * (e + β / 2) ^ 2 := by positivity
       linarith
     · push_neg at hle
@@ -663,7 +666,7 @@ theorem derrida_rem_freezing_transition :
           Set.Icc (-Real.sqrt (Real.log 2)) (Real.sqrt (Real.log 2)) :=
         ⟨le_rfl, by linarith⟩
       refine ⟨⟨-Real.sqrt (Real.log 2), he_mem, ?_⟩, ?_⟩
-      · unfold remEntropy; rw [neg_sq, hsq_sq]; ring
+      · dsimp only; unfold remEntropy; rw [neg_sq, hsq_sq]; ring
       · rintro _ ⟨e, he, rfl⟩
         have hdiff : (e - (1 / β) * remEntropy e) - (-Real.sqrt (Real.log 2)) =
             (e + Real.sqrt (Real.log 2)) * (1 + (e - Real.sqrt (Real.log 2)) / β) := by
@@ -681,9 +684,7 @@ theorem derrida_rem_freezing_transition :
     intro β hβ
     have h1 : HasDerivAt (fun t => -(Real.log 2) / t) (Real.log 2 / β ^ 2) β := by
       have := (hasDerivAt_inv (ne_of_gt hβ)).const_mul (-(Real.log 2))
-      convert this using 1
-      · funext t; ring
-      · ring
+      simpa [div_eq_mul_inv] using this
     have h2 : HasDerivAt (fun t => t / 4) (1 / 4) β := (hasDerivAt_id β).div_const 4
     simpa [remAnnealedFreeEnergy] using h1.sub h2
   have hderiv : ∀ β : ℝ, 0 < β → HasDerivAt remFreeEnergy (remFreeEnergyDeriv β) β := by
@@ -692,7 +693,7 @@ theorem derrida_rem_freezing_transition :
     · simp only [remFreeEnergyDeriv, le_of_lt hlt, ↓reduceIte]
       refine (hderiv_ann β hβ).congr_of_eventuallyEq ?_
       filter_upwards [isOpen_Iio.mem_nhds hlt] with t ht
-      simp [remFreeEnergy, le_of_lt ht]
+      simp [remFreeEnergy, le_of_lt (Set.mem_Iio.mp ht)]
     · simp only [remFreeEnergyDeriv, le_rfl, ↓reduceIte, hd_bc]
       rw [hasDerivAt_iff_tendsto_slope_zero]
       have hleft : Tendsto (fun t : ℝ => t⁻¹ • (remAnnealedFreeEnergy (remBetaC + t) - remAnnealedFreeEnergy remBetaC))
@@ -713,25 +714,28 @@ theorem derrida_rem_freezing_transition :
         filter_upwards [self_mem_nhdsWithin] with t ht
         have hgt' : remBetaC < remBetaC + t := by linarith [Set.mem_Ioi.mp ht]
         simp [remFreeEnergy, not_le_of_gt hgt', hbc_eq]
-      rw [show (Set.univ \ {0} : Set ℝ) = Set.Iio 0 ∪ Set.Ioi 0 by ext t; simp [ne_iff_lt_or_gt]]
-      rw [nhdsWithin_union]
+      have hnh : nhdsWithin (0 : ℝ) ({0}ᶜ) = nhdsWithin 0 (Set.Iio 0) ⊔ nhdsWithin 0 (Set.Ioi 0) := by
+        rw [← nhdsWithin_union]; congr 1; ext t
+        simp only [Set.mem_compl_iff, Set.mem_singleton_iff, Set.mem_union, Set.mem_Iio, Set.mem_Ioi]
+        exact lt_or_gt_iff_ne.symm
+      rw [hnh]
       exact hL.sup hR
     · simp only [remFreeEnergyDeriv, not_le_of_gt hgt, ↓reduceIte]
       refine (hasDerivAt_const β (-Real.sqrt (Real.log 2))).congr_of_eventuallyEq ?_
       filter_upwards [isOpen_Ioi.mem_nhds hgt] with t ht
-      simp [remFreeEnergy, not_le_of_gt ht]
+      simp [remFreeEnergy, not_le_of_gt (Set.mem_Ioi.mp ht)]
   have hU_lo : ∀ β : ℝ, 0 < β → β < remBetaC → HasDerivAt remInternalEnergy (-1 / 2) β := by
     intro β _ hlt
     have hd : HasDerivAt (fun t : ℝ => -t / 2) (-1 / 2) β := by
       simpa using (hasDerivAt_id β).neg.div_const 2
     refine hd.congr_of_eventuallyEq ?_
     filter_upwards [isOpen_Iio.mem_nhds hlt] with t ht
-    simp [remInternalEnergy, le_of_lt ht]
+    simp [remInternalEnergy, le_of_lt (Set.mem_Iio.mp ht)]
   have hU_hi : ∀ β : ℝ, remBetaC < β → HasDerivAt remInternalEnergy 0 β := by
     intro β hgt
     refine (hasDerivAt_const β (-Real.sqrt (Real.log 2))).congr_of_eventuallyEq ?_
     filter_upwards [isOpen_Ioi.mem_nhds hgt] with t ht
-    simp [remInternalEnergy, not_le_of_gt ht]
+    simp [remInternalEnergy, not_le_of_gt (Set.mem_Ioi.mp ht)]
   have hgap : ∀ β : ℝ, remBetaC < β →
       remFreeEnergy β - remAnnealedFreeEnergy β = (β - remBetaC) ^ 2 / (4 * β) ∧
       0 < remFreeEnergy β - remAnnealedFreeEnergy β := by
@@ -739,7 +743,7 @@ theorem derrida_rem_freezing_transition :
     have hβ : 0 < β := lt_trans hbc_pos hgt
     have heq : remFreeEnergy β - remAnnealedFreeEnergy β = (β - remBetaC) ^ 2 / (4 * β) := by
       simp only [remFreeEnergy, not_le_of_gt hgt, ↓reduceIte, remAnnealedFreeEnergy, remBetaC]
-      field_simp; nlinarith [hsq_sq]
+      field_simp; rw [← hsq_sq]; ring
     exact ⟨heq, by rw [heq]; exact div_pos (sq_pos_of_pos (sub_pos.mpr hgt)) (by positivity)⟩
   have hipr : ∀ {M : ℕ} (hM : 1 ≤ M) (E : Fin M → ℝ) (β : ℝ),
       1 / (M : ℝ) ≤ ipr β E ∧ ipr β E ≤ 1 ∧
@@ -758,7 +762,7 @@ theorem derrida_rem_freezing_transition :
     have hp_sum : ∑ i : Fin M, gibbsProb β E i = 1 := by
       unfold gibbsProb; rw [← Finset.sum_div]; exact div_self (ne_of_gt (hZpos β))
     have hlo : 1 / (M : ℝ) ≤ ipr β E := by
-      have hcs := Finset.sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin M)))
+      have hcs := sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin M)))
         (f := fun i => gibbsProb β E i)
       simp only [hp_sum, one_pow, Finset.card_univ, Fintype.card_fin] at hcs
       rw [div_le_iff₀ hMpos]; unfold ipr; linarith
@@ -772,7 +776,7 @@ theorem derrida_rem_freezing_transition :
             nlinarith [hp_nn i]
         _ = 1 := by simp [hp_sum]
     have hZd : HasDerivAt Z (∑ j : Fin M, -(E j) * Real.exp (-β * E j)) β :=
-      HasDerivAt.sum fun j _ => by
+      HasDerivAt.fun_sum fun j _ => by
         have h := ((hasDerivAt_id β).neg.mul_const (E j)).exp
         convert h using 1; ring
     have hp_deriv : ∀ i : Fin M, HasDerivAt (fun t => gibbsProb t E i)
@@ -847,7 +851,7 @@ theorem derrida_rem_freezing_transition :
       have := mul_nonneg (mul_nonneg (hp_nn i) (hp_nn j)) hpij
       linarith
     exact ⟨hlo, hhi, hipr_d, hnn⟩
-  exact ⟨hbc_pos, hvar, hderiv, hd_bc, hU_lo, hU_hi, hgap, hipr⟩
+  exact ⟨hbc_pos, hvar, hderiv, by simp [remFreeEnergyDeriv, hd_bc], hU_lo, hU_hi, hgap, hipr⟩
 
 /-! ## Section 3: Harris–FKG Inequality, Russo's Formula & Exact Self-Duality -/
 
@@ -947,7 +951,7 @@ theorem russo_differential_formula {n : ℕ} (f : (Fin n → Bool) → ℝ) (p :
         (∑ i : Fin n, (∏ j ∈ Finset.univ.erase i, if ω j then p else 1 - p) *
           (if ω i then (1 : ℝ) else -1)) p := by
       unfold bernWeight
-      refine HasDerivAt.finset_prod fun i _ => ?_
+      refine HasDerivAt.fun_finset_prod fun i _ => ?_
       cases ω i
       · simp; exact (hasDerivAt_const p (1 : ℝ)).sub (hasDerivAt_id p)
       · simp; exact hasDerivAt_id p
@@ -1012,10 +1016,12 @@ theorem self_dual_crossing_half {n : ℕ} (C : (Fin n → Bool) → Bool)
       refine Finset.sum_congr rfl fun ω _ => ?_
       have hw : bernWeight (1 - p) (negE ω) = bernWeight p ω := by
         unfold bernWeight; refine Finset.prod_congr rfl fun i _ => ?_
-        cases ω i <;> simp [negE]
+        cases hwi : ω i <;> simp [negE, hwi]
       have hc : (if C (negE ω) then (1 : ℝ) else 0) = 1 - if C ω then 1 else 0 := by
         change (if C (fun i => !ω i) then (1 : ℝ) else 0) = _
         rw [hdual]; cases C ω <;> norm_num
+      change bernWeight (1 - p) (negE ω) * (if C (negE ω) then (1 : ℝ) else 0) =
+        bernWeight p ω * (1 - if C ω then (1 : ℝ) else 0)
       rw [hw, hc]
     rw [h1]
     unfold pr bernExp
@@ -1058,7 +1064,7 @@ theorem harris_fkg_russo_and_duality :
     (∀ {n : ℕ} (C : (Fin n → Bool) → Bool),
       (∀ ω, C (fun i => !ω i) = !(C ω)) →
       bernExp (1 / 2) (fun ω => if C ω then 1 else 0) = 1 / 2) :=
-  ⟨fun hp0 hp1 hf hg => harris_fkg_inequality hp0 hp1 hf hg,
+  ⟨fun {n p} hp0 hp1 {f g} hf hg => harris_fkg_inequality hp0 hp1 hf hg,
    fun f p => russo_differential_formula f p,
    fun C hd => (self_dual_crossing_half C hd).1⟩
 
@@ -1128,22 +1134,21 @@ theorem sandpile_confluence {n : ℕ} (G : SandpileGraph n) :
       | refl => rfl
       | tail hstep _ =>
         cases hstep with
-        | fire _ i hi => exact (not_lt_of_ge hi (hs1 i)).elim
+        | fire i hi => exact (not_lt_of_ge hi (hs1 i)).elim
     | succ hstep1 hrest1 =>
       cases hr2 with
       | refl =>
         cases hstep1 with
-        | fire _ i hi => exact (not_lt_of_ge hi (hs2 i)).elim
+        | fire i hi => exact (not_lt_of_ge hi (hs2 i)).elim
       | tail hstep2 hrest2 =>
         cases hstep1 with
-        | fire _ i hi =>
+        | fire i hi =>
           cases hstep2 with
-          | fire _ j hj =>
+          | fire j hj =>
             by_cases hij : i = j
             · subst hij
               exact ih _ (Nat.lt_succ_self _) hrest1 hs1 hrest2 hs2
             · rcases sandpile_diamond G hij hi hj with ⟨hi', hj', hcomm⟩
-              -- Push firing `j` through `hrest1` to find a stabilizing path from `topple j c`
               have hpush : ∀ {m : ℕ} {a b : Fin n → ℕ} {j : Fin n},
                   SandpileReachN G m a b → G.IsStable b → G.deg j ≤ a j →
                   ∃ m' : ℕ, m' < m ∧ SandpileReachN G m' (G.topple j a) b := by
@@ -1155,17 +1160,19 @@ theorem sandpile_confluence {n : ℕ} (G : SandpileGraph n) :
                   intro a b j h hb haj; cases h with
                   | succ hs hr =>
                     cases hs with
-                    | fire _ l hl =>
+                    | fire l hl =>
                       by_cases hlj : l = j
                       · subst hlj; exact ⟨m, Nat.lt_succ_self _, hr⟩
                       · rcases sandpile_diamond G hlj hl haj with ⟨hl', hj', hc'⟩
                         rcases ihm hr hb hj' with ⟨m', hm', hr'⟩
                         refine ⟨m' + 1, Nat.succ_lt_succ hm', ?_⟩
-                        rw [hc'.symm]
-                        exact SandpileReachN.succ (SandpileStep.fire _ l hl') hr'
+                        have hstep_l := SandpileStep.fire (G := G) (G.topple j a) l hl'
+                        rw [hc'] at hstep_l
+                        exact SandpileReachN.succ hstep_l hr'
               rcases hpush hrest1 hs1 hj' with ⟨m', hm', hmid⟩
-              rw [hcomm] at hmid
-              exact ih m' (lt_trans hm' (Nat.lt_succ_self _)) hmid hs1 hrest2 hs2
+              have hstep_i := SandpileStep.fire (G := G) (G.topple j c) i hi'
+              rw [hcomm] at hstep_i
+              exact ih (m' + 1) (Nat.succ_lt_succ hm') (SandpileReachN.succ hstep_i hmid) hs1 hrest2 hs2
 
 /-- **Finite Termination under Superharmonic Sink Potential**: if `∑_j adj i j * h j + 1 ≤ deg i * h i`,
 every sandpile configuration stabilizes in `≤ ∑ i, c i * h i` topplings to a UNIQUE normal form. -/
@@ -1234,7 +1241,7 @@ theorem moran_voter_exact {n : ℕ} (hn : 2 ≤ n) :
         (1 - 2 * moranP n k) * moranTime n k = moranTime n k) := by
   have hn_r : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
   have hnm1_r : (0 : ℝ) < ((n - 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
-  refine ⟨fun k hk1 hk2 => ?_, ⟨by simp [moranTime], by simp [moranTime]⟩, fun k hk1 hk2 => ?_⟩
+  refine ⟨fun k hk1 hk2 => ?_, ⟨by simp [moranTime], by unfold moranTime; rw [show Finset.Icc (n + 1) (n - 1) = ∅ by ext j; simp; omega]; simp⟩, fun k hk1 hk2 => ?_⟩
   · have : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by rw [Nat.cast_sub (by omega)]; norm_num
     rw [this]; push_cast; ring
   · let S1 : ℕ → ℝ := fun m => ∑ j ∈ Finset.Icc 1 m, (1 : ℝ) / ((n - j : ℕ) : ℝ)
@@ -1264,8 +1271,8 @@ theorem moran_voter_exact {n : ℕ} (hn : 2 ≤ n) :
       · exact hdiff k hkn
       · have hkeq : k = n - 1 := by omega
         subst hkeq; dsimp only [F, S1, S2]
-        have hS20 : Finset.Icc (n - 1 + 1) (n - 1) = ∅ := by ext j; simp; omega
-        have hS21 : Finset.Icc (n - 1 + 1 + 1) (n - 1) = ∅ := by ext j; simp; omega
+        have hS20 : Finset.Icc (n - 1 + 1) (n - 1) = ∅ := by ext j; simp
+        have hS21 : Finset.Icc (n - 1 + 1 + 1) (n - 1) = ∅ := by ext j; simp
         rw [hS20, hS21, show n - (n - 1 + 1) = 0 by omega, show n - (n - 1) = 1 by omega]
         simp
     have hd_lo : F k - F (k - 1) = S2 (k - 1) - S1 (k - 1) := by
