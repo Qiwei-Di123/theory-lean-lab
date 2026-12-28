@@ -427,6 +427,7 @@ theorem koopman_mean_ergodic_and_weyl_equidistribution :
 
 /-! ### 3. Robbins–Monro `O(1/t)` & On- vs. Off-Policy TD(0) Dichotomy -/
 
+set_option maxHeartbeats 600000 in
 /-- **Theorem 3 (`robbins_monro_and_td0_dichotomy`)**:
 1. **Robbins–Monro Exact `O(1/t)` Rate**: for `η_t = α / (t + t₀)` with `2 c α > 1`, `t₀ ≥ 1`,
    `L² α² ≤ (2 c α - 1) t₀ / 2`, any nonnegative sequence obeying
@@ -529,7 +530,7 @@ theorem robbins_monro_and_td0_dichotomy :
             ((s + 1) * (s - (1 + δ / 2)) * C + (s + 1) * (α ^ 2 * σ ^ 2)) / (s ^ 2 * (s + 1)) := by
           have hs_ne : s ≠ 0 := ne_of_gt hs_pos
           have hs1_ne : s + 1 ≠ 0 := ne_of_gt hs1_pos
-          simp only [η]; field_simp [hs_ne, hs1_ne]; ring
+          simp only [η]; field_simp [hs_ne, hs1_ne]
         have hrhs_eq : (s ^ 2 * C) / (s ^ 2 * (s + 1)) = C / (s + 1) := by
           have hs_ne : s ≠ 0 := ne_of_gt hs_pos
           have hs1_ne : s + 1 ≠ 0 := ne_of_gt hs1_pos
@@ -574,11 +575,13 @@ theorem robbins_monro_and_td0_dichotomy :
             -c * η (t₁ + k) + -c * ∑ j ∈ Finset.range k, η (t₁ + j) by ring, Real.exp_add, mul_assoc]
         exact le_trans hstep1 (mul_le_mul_of_nonneg_right hexp hprod_nn)
     have htail_top : Tendsto (fun k : ℕ => ∑ j ∈ Finset.range k, η (t₁ + j)) atTop atTop := by
-      have hsplit : ∀ k : ℕ, ∑ j ∈ Finset.range k, η (t₁ + j) =
-          (∑ t ∈ Finset.range (t₁ + k), η t) - ∑ t ∈ Finset.range t₁, η t := fun k => by
+      have hsplit : ∀ k : ℕ,
+          (∑ t ∈ Finset.range (t₁ + k), η t) + -(∑ t ∈ Finset.range t₁, η t) =
+            ∑ j ∈ Finset.range k, η (t₁ + j) := fun k => by
         rw [Finset.sum_range_add]; ring
-      simp_rw [hsplit]
-      exact (hsum_top.comp (tendsto_add_atTop_nat t₁)).atTop_add tendsto_const_nhds
+      have ht := (hsum_top.comp (tendsto_add_atTop_nat t₁)).atTop_add
+        (tendsto_const_nhds (x := -(∑ t ∈ Finset.range t₁, η t)))
+      exact ht.congr hsplit
     have hdecay : Tendsto (fun k : ℕ =>
         Real.exp (-c * ∑ j ∈ Finset.range k, η (t₁ + j)) * max 0 (e t₁ - ε / 2)) atTop (𝓝 0) := by
       have hneg : Tendsto (fun k : ℕ => -c * ∑ j ∈ Finset.range k, η (t₁ + j)) atTop atBot :=
@@ -766,6 +769,6 @@ theorem ergodic_rm_td0_d49_witness :
         ext i; fin_cases i <;> simp [U, pow_succ', Module.End.mul_apply] <;> ring
       rw [hsum, smul_zero]
   · intro N hN
-    simpa using koopman_mean_ergodic_and_weyl_equidistribution.2.2 1 3 (by norm_num) N hN
-  · simpa using (koopman_mean_ergodic_and_weyl_equidistribution.2.1 (Real.sqrt 2) 1
+    simpa using koopman_mean_ergodic_and_weyl_equidistribution.{0}.2.2 1 3 (by norm_num) N hN
+  · simpa using (koopman_mean_ergodic_and_weyl_equidistribution.{0}.2.1 (Real.sqrt 2) 1
       irrational_sqrt_two (by norm_num)).2.2
