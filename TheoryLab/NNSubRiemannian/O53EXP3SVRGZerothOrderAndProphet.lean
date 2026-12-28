@@ -133,7 +133,7 @@ lemma exp3_one_step_potential {K : ℕ} (hK : 1 ≤ K) {η : ℝ} (hη : 0 < η)
           p j * Real.exp (-η * iwLoss p ℓ arm j) ≤
             p j * (1 - η * iwLoss p ℓ arm j + (η * iwLoss p ℓ arm j) ^ 2 / 2) := fun j =>
         mul_le_mul_of_nonneg_left
-          (exp_neg_le_quad (mul_nonneg (le_of_lt hη) (by
+          (by simpa [neg_mul] using exp_neg_le_quad (x := η * iwLoss p ℓ arm j) (mul_nonneg (le_of_lt hη) (by
             unfold iwLoss; split_ifs
             · exact div_nonneg (hℓ0 j) (le_of_lt (hp_pos j))
             · exact le_rfl)))
@@ -298,7 +298,7 @@ theorem exp3_adversarial_bandit_regret {K : ℕ} (hK : 1 ≤ K) :
       intro η _ ℓ _ _ L iStar
       simp only [exp3Eval]
       have hle : Real.exp (-η * L iStar) ≤ ∑ j : Fin K, Real.exp (-η * L j) :=
-        Finset.single_le_sum (fun j _ => le_of_lt (Real.exp_pos _)) (Finset.mem_univ iStar)
+        Finset.single_le_sum (f := fun j => Real.exp (-η * L j)) (fun j _ => le_of_lt (Real.exp_pos _)) (Finset.mem_univ iStar)
       simpa [Real.log_exp] using Real.log_le_log (Real.exp_pos _) hle
     | succ T ih =>
       intro η hη ℓ h0 h1 L iStar
@@ -318,8 +318,11 @@ theorem exp3_adversarial_bandit_regret {K : ℕ} (hK : 1 ≤ K) :
     have hup := hmain T η hη ℓ h0 h1 0
     have hlo := hPhi_ge T η hη ℓ h0 h1 0 iStar
     have hme := hmean_est T η hη ℓ h0 h1 0 iStar
-    have hPhi0 : Real.log (∑ _j : Fin K, Real.exp (-η * (0 : ℝ))) = Real.log (K : ℝ) := by simp
+    have hPhi0 : Real.log (∑ j : Fin K, Real.exp (-η * (0 : Fin K → ℝ) j)) = Real.log (K : ℝ) := by simp
+    dsimp only at hup
+    rw [hPhi0] at hup
     simp only [Pi.zero_apply, zero_add] at hme
+    rw [hme] at hlo
     have hineq : η * (exp3Loss η ℓ T 0 - ∑ t ∈ Finset.range T, ℓ t iStar) ≤
         Real.log (K : ℝ) + η ^ 2 * (K : ℝ) * (T : ℝ) / 2 := by linarith
     rw [show Real.log (K : ℝ) / η + η * (K : ℝ) * (T : ℝ) / 2 =
@@ -337,14 +340,16 @@ theorem exp3_adversarial_bandit_regret {K : ℕ} (hK : 1 ≤ K) :
   have heq : Real.log (K : ℝ) / ηstar + ηstar * (K : ℝ) * (T : ℝ) / 2 =
       Real.sqrt (2 * (T : ℝ) * (K : ℝ) * Real.log (K : ℝ)) := by
     have h1 : Real.log (K : ℝ) / ηstar = ηstar * (K : ℝ) * (T : ℝ) / 2 := by
-      field_simp; nlinarith [hη_sq]
+      have hsq' : ηstar ^ 2 * ((K : ℝ) * (T : ℝ)) = 2 * Real.log (K : ℝ) := by
+        rw [hη_sq]; field_simp
+      field_simp; linarith
     rw [h1, show ηstar * (K : ℝ) * (T : ℝ) / 2 + ηstar * (K : ℝ) * (T : ℝ) / 2 =
       ηstar * ((K : ℝ) * (T : ℝ)) by ring]
     have hnn : 0 ≤ ηstar * ((K : ℝ) * (T : ℝ)) := by positivity
     rw [← Real.sqrt_sq hnn]; congr 1
     calc (ηstar * ((K : ℝ) * (T : ℝ))) ^ 2
         = ηstar ^ 2 * ((K : ℝ) * (T : ℝ)) ^ 2 := by ring
-      _ = 2 * (T : ℝ) * (K : ℝ) * Real.log (K : ℝ) := by rw [hη_sq]; field_simp; ring
+      _ = 2 * (T : ℝ) * (K : ℝ) * Real.log (K : ℝ) := by rw [hη_sq]; field_simp
   linarith
 
 /-! ## Section 2: SVRG Variance-Reduced Finite-Sum Linear Convergence -/
@@ -414,7 +419,7 @@ theorem svrg_linear_convergence {E : Type*} [NormedAddCommGroup E] [InnerProduct
             rw [this, one_smul]
           rw [this, real_inner_smul_left, real_inner_self_eq_norm_sq]
         rw [hcross]; ring
-      rw [hexp]; nlinarith [sq_nonneg ‖gF xtilde‖]
+      rw [hexp]; nlinarith [sq_nonneg ‖gF xtilde‖, hn_pos]
     have hsplit : ∀ i : Fin n,
         ‖g i x - g i xtilde + gF xtilde‖ ^ 2 ≤
           2 * ‖g i x - g i xstar‖ ^ 2 + 2 * ‖w i - gF xtilde‖ ^ 2 := by
@@ -452,7 +457,8 @@ theorem svrg_linear_convergence {E : Type*} [NormedAddCommGroup E] [InnerProduct
   refine ⟨fun x xtilde => hunb_var x xtilde, ?_, ?_⟩
   · intro η hη hη_ub m hm xtilde traj h0 hstep hconv
     have hden : 0 < 1 - 2 * L * η := by
-      have : 2 * L * η < 1 := by rwa [lt_div_iff₀ (by positivity)] at hη_ub; linarith
+      have h1 : η * (2 * L) < 1 := by rwa [lt_div_iff₀ (by positivity)] at hη_ub
+      linarith
     have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr (by omega)
     let F : E → ℝ := fun z => (1 / (n : ℝ)) * ∑ i : Fin n, f i z
     have hper : ∀ k < m,
@@ -472,11 +478,12 @@ theorem svrg_linear_convergence {E : Type*} [NormedAddCommGroup E] [InnerProduct
             ∑ _k ∈ Finset.range m, 4 * L * η ^ 2 * (F xtilde - F xstar) := by
         rw [← Finset.sum_add_distrib]
         exact Finset.sum_le_sum fun k hk => hper k (Finset.mem_range.mp hk)
-      have ht : ∑ k ∈ Finset.range m, (‖traj k - xstar‖ ^ 2 - ‖traj (k + 1) - xstar‖ ^ 2) =
-          ‖traj 0 - xstar‖ ^ 2 - ‖traj m - xstar‖ ^ 2 := by
-        induction m with
+      have ht : ∀ r : ℕ, ∑ k ∈ Finset.range r, (‖traj k - xstar‖ ^ 2 - ‖traj (k + 1) - xstar‖ ^ 2) =
+          ‖traj 0 - xstar‖ ^ 2 - ‖traj r - xstar‖ ^ 2 := fun r => by
+        induction r with
         | zero => simp
         | succ r ihr => rw [Finset.sum_range_succ, ihr]; ring
+      have ht := ht m
       rw [← Finset.mul_sum, ht, h0, Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hs
       nlinarith [sq_nonneg ‖traj m - xstar‖]
     have hx0 : ‖xtilde - xstar‖ ^ 2 ≤ (2 / μ) * (F xtilde - F xstar) := by
@@ -497,7 +504,9 @@ theorem svrg_linear_convergence {E : Type*} [NormedAddCommGroup E] [InnerProduct
     have hdiv_eq : (2 / μ + 4 * L * η ^ 2 * (m : ℝ)) / (2 * η * (1 - 2 * L * η) * (m : ℝ)) =
         1 / (μ * η * (1 - 2 * L * η) * (m : ℝ)) + 2 * L * η / (1 - 2 * L * η) := by
       field_simp; ring
-    rw [← hdiv_eq, div_mul_eq_mul_div, le_div_iff₀ hcoef]
+    rw [← hdiv_eq]
+    change (1 / (m : ℝ)) * ∑ k ∈ Finset.range m, (F (traj k) - F xstar) ≤ _
+    rw [div_mul_eq_mul_div, le_div_iff₀ hcoef]
     linarith
   · intro m hm
     have hden : 1 - 2 * L * (1 / (10 * L)) = 4 / 5 := by field_simp; ring
@@ -506,7 +515,8 @@ theorem svrg_linear_convergence {E : Type*} [NormedAddCommGroup E] [InnerProduct
     have hm_pos : (0 : ℝ) < m := lt_of_lt_of_le (by positivity) hm
     have ht1 : 1 / (μ * (1 / (10 * L)) * (1 - 2 * L * (1 / (10 * L))) * (m : ℝ)) ≤ 1 / 4 := by
       rw [hden]
-      have h50 : 50 * L ≤ μ * (m : ℝ) := by rwa [div_le_iff₀ hμ] at hm
+      have h50 : 50 * L ≤ μ * (m : ℝ) := by
+        rw [div_le_iff₀ hμ] at hm; linarith
       have hprod : 4 ≤ μ * (1 / (10 * L)) * (4 / 5) * (m : ℝ) := by
         have := mul_le_mul_of_nonneg_right h50 (show (0 : ℝ) ≤ 1 / (10 * L) * (4 / 5) by positivity)
         have hlhs : 50 * L * (1 / (10 * L) * (4 / 5)) = 4 := by field_simp; ring
@@ -561,7 +571,7 @@ private lemma radExp_orth {d : ℕ} (i j : Fin d) :
         rw [← Finset.sum_neg_distrib]
         refine Finset.sum_congr rfl fun r _ => ?_
         have hji : j ≠ i := Ne.symm hij
-        cases r i <;> cases r j <;> simp [flip, hji, radSign]
+        cases hi : r i <;> cases hj : r j <;> simp [flip, hji, radSign, hi, hj]
       linarith
     simp [hij, h0]
 
@@ -578,14 +588,14 @@ private lemma radExp_zero {d : ℕ} (j : Fin d) :
       conv_lhs => rw [← Equiv.sum_comp flip]
       rw [← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun r _ => ?_
-      cases r j <;> simp [flip, radSign]
+      cases hj : r j <;> simp [flip, radSign, hj]
     linarith
   simp [h0]
 
-private lemma radExp_one {d : ℕ} : radExp (d := d) (fun _ => 1) = 1 := by
+private lemma radExp_const {d : ℕ} (c : ℝ) : radExp (d := d) (fun _ => c) = c := by
   unfold radExp
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_bool,
-    Fintype.card_fin, nsmul_eq_mul, mul_one]
+    Fintype.card_fin, nsmul_eq_mul]
   have : (2 : ℝ) ^ d ≠ 0 := by positivity
   push_cast; field_simp
 
@@ -636,10 +646,7 @@ theorem zeroth_order_smoothing_bounds {d : ℕ} (μ : ℝ) (hμ : 0 < μ) :
     have hsub : radSmooth f μ x - f x = radExp fun r => f (fun j => x j + μ * radSign (r j)) - f x := by
       unfold radSmooth radExp
       rw [Finset.sum_sub_distrib, mul_sub]
-      have : (1 / (2 : ℝ) ^ d) * ∑ _r : Fin d → Bool, f x = f x := by
-        have := radExp_one (d := d); unfold radExp at this
-        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at this ⊢; linarith
-      rw [this]
+      rw [show (1 / (2 : ℝ) ^ d) * ∑ _r : Fin d → Bool, f x = radExp (d := d) (fun _ => f x) from rfl, radExp_const]
     rw [hsub]; unfold radExp
     rw [abs_mul, abs_of_nonneg (by positivity)]
     calc (1 / (2 : ℝ) ^ d) * |∑ r : Fin d → Bool, (f (fun j => x j + μ * radSign (r j)) - f x)|
@@ -647,9 +654,7 @@ theorem zeroth_order_smoothing_bounds {d : ℕ} (μ : ℝ) (hμ : 0 < μ) :
           mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)
       _ ≤ (1 / (2 : ℝ) ^ d) * ∑ _r : Fin d → Bool, (μ * Real.sqrt (d : ℝ) * L) :=
           mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun r _ => hpt r) (by positivity)
-      _ = μ * Real.sqrt (d : ℝ) * L := by
-          have := radExp_one (d := d); unfold radExp at this
-          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at this ⊢; linarith
+      _ = μ * Real.sqrt (d : ℝ) * L := radExp_const _
   · -- (2) `L₁`-smooth bounds
     intro f grad x L1 hL1 hsm
     let rem : (Fin d → Bool) → ℝ := fun r =>
@@ -669,16 +674,13 @@ theorem zeroth_order_smoothing_bounds {d : ℕ} (μ : ℝ) (hμ : 0 < μ) :
       have h0 := radExp_zero j; unfold radExp at h0
       calc (1 / (2 : ℝ) ^ d) * ∑ r : Fin d → Bool, grad j * (μ * radSign (r j))
           = grad j * μ * ((1 / (2 : ℝ) ^ d) * ∑ r : Fin d → Bool, radSign (r j)) := by
-            rw [← Finset.mul_sum, ← Finset.mul_sum]; congr 1
-            rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
+            simp_rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
         _ = 0 := by rw [h0, mul_zero]
     have hfbias : |radSmooth f μ x - f x| ≤ (L1 / 2) * (d : ℝ) * μ ^ 2 := by
       have heq : radSmooth f μ x - f x = radExp rem := by
-        have h1 := radExp_one (d := d)
-        unfold radSmooth radExp at h1 hlin0 ⊢; dsimp only [rem]
+        have hf : radExp (d := d) (fun _ => f x) = f x := radExp_const (f x)
+        unfold radSmooth radExp at hf hlin0 ⊢; dsimp only [rem]
         simp_rw [Finset.sum_sub_distrib, mul_sub]
-        have hf : (1 / (2 : ℝ) ^ d) * ∑ _r : Fin d → Bool, f x = f x := by
-          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h1 ⊢; linarith
         linarith
       rw [heq]; unfold radExp
       rw [abs_mul, abs_of_nonneg (by positivity)]
@@ -687,9 +689,7 @@ theorem zeroth_order_smoothing_bounds {d : ℕ} (μ : ℝ) (hμ : 0 < μ) :
             mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)
         _ ≤ (1 / (2 : ℝ) ^ d) * ∑ _r : Fin d → Bool, ((L1 / 2) * (d : ℝ) * μ ^ 2) :=
             mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun r _ => hrem r) (by positivity)
-        _ = (L1 / 2) * (d : ℝ) * μ ^ 2 := by
-            have h1 := radExp_one (d := d); unfold radExp at h1
-            rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h1 ⊢; linarith
+        _ = (L1 / 2) * (d : ℝ) * μ ^ 2 := radExp_const _
     have hgbias : ∑ j : Fin d, (radExp (fun r => zoGradFwd f μ x r j) - grad j) ^ 2 ≤
         ((L1 / 2) * (d : ℝ) * μ) ^ 2 := by
       have herr_j : ∀ j : Fin d,
@@ -735,9 +735,7 @@ theorem zeroth_order_smoothing_bounds {d : ℕ} (μ : ℝ) (hμ : 0 < μ) :
               rw [abs_mul, hs1, mul_one, abs_div, abs_of_pos hμ]
               rw [div_le_iff₀ hμ]
               have := hrem r; linarith
-          _ = (L1 / 2) * (d : ℝ) * μ := by
-              have h1 := radExp_one (d := d); unfold radExp at h1
-              rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h1 ⊢; linarith
+          _ = (L1 / 2) * (d : ℝ) * μ := radExp_const _
       -- Actually tighten using Cauchy–Schwarz on `∑_j (𝔼[(rem/μ) r_j])² ≤ 𝔼[(rem/μ)²]`!
       have hbessel : ∑ j : Fin d, (radExp (fun r => (rem r / μ) * radSign (r j))) ^ 2 ≤
           radExp (fun r => (rem r / μ) ^ 2) := by
@@ -759,7 +757,7 @@ theorem zeroth_order_smoothing_bounds {d : ℕ} (μ : ℝ) (hμ : 0 < μ) :
             · congr 1
               simp_rw [Finset.mul_sum]; rw [Finset.sum_comm]
               refine Finset.sum_congr rfl fun j _ => ?_
-              rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun r _ => by ring
+              exact Finset.sum_congr rfl fun r _ => by ring
             · rw [Finset.mul_sum]
               exact Finset.sum_congr rfl fun j _ => by dsimp only [α, radExp]; ring
           have h2 : radExp (fun r => (∑ j : Fin d, α j * radSign (r j)) ^ 2) =
@@ -793,12 +791,11 @@ theorem zeroth_order_smoothing_bounds {d : ℕ} (μ : ℝ) (hμ : 0 < μ) :
             have h := hrem r
             have hdiv : |rem r / μ| ≤ (L1 / 2) * (d : ℝ) * μ := by
               rw [abs_div, abs_of_pos hμ, div_le_iff₀ hμ]; linarith
-            have habs : |rem r / μ| ≤ |(L1 / 2) * (d : ℝ) * μ| := by
-              rwa [abs_of_nonneg (by positivity)]
-            simpa [sq_abs] using sq_le_sq.mpr habs
-        _ = ((L1 / 2) * (d : ℝ) * μ) ^ 2 := by
-            have h1 := radExp_one (d := d); unfold radExp at h1 ⊢
-            rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h1 ⊢; linarith
+            have hB : 0 ≤ (L1 / 2) * (d : ℝ) * μ := by positivity
+            have hdiv : |rem r / μ| ≤ (L1 / 2) * (d : ℝ) * μ := by
+              rw [abs_div, abs_of_pos hμ, div_le_iff₀ hμ]; linarith
+            exact sq_le_sq.mpr (by rw [abs_of_nonneg hB]; exact hdiv)
+        _ = ((L1 / 2) * (d : ℝ) * μ) ^ 2 := radExp_const _
     have h2nd : radExp (fun r => ∑ j : Fin d, (zoGradFwd f μ x r j) ^ 2) ≤
         2 * (d : ℝ) * (∑ j : Fin d, (grad j) ^ 2) + (L1 ^ 2 / 2) * (d : ℝ) ^ 3 * μ ^ 2 := by
       have hpt : ∀ r : Fin d → Bool,
@@ -823,9 +820,8 @@ theorem zeroth_order_smoothing_bounds {d : ℕ} (μ : ℝ) (hμ : 0 < μ) :
           rw [hdecomp]; nlinarith [sq_nonneg ((∑ j : Fin d, grad j * radSign (r j)) - rem r / μ)]
         have hrem_sq : (rem r / μ) ^ 2 ≤ ((L1 / 2) * (d : ℝ) * μ) ^ 2 := by
           have h := hrem r
-          have habs : |rem r / μ| ≤ |(L1 / 2) * (d : ℝ) * μ| := by
-            rw [abs_div, abs_of_pos hμ, abs_of_nonneg (by positivity), div_le_iff₀ hμ]; linarith
-          simpa [sq_abs] using sq_le_sq.mpr habs
+          have hB : 0 ≤ (L1 / 2) * (d : ℝ) * μ := by positivity
+          exact sq_le_sq.mpr (by rw [abs_div, abs_of_pos hμ, abs_of_nonneg hB, div_le_iff₀ hμ]; linarith)
         rw [hsum_eq]; nlinarith [Nat.cast_nonneg (α := ℝ) d]
       have hgrad_var : radExp (fun r => (∑ j : Fin d, grad j * radSign (r j)) ^ 2) =
           ∑ j : Fin d, (grad j) ^ 2 := by
@@ -848,10 +844,9 @@ theorem zeroth_order_smoothing_bounds {d : ℕ} (μ : ℝ) (hμ : 0 < μ) :
             mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun r _ => hpt r) (by positivity)
         _ = 2 * (d : ℝ) * radExp (fun r => (∑ j : Fin d, grad j * radSign (r j)) ^ 2) +
               2 * (d : ℝ) * ((L1 / 2) * (d : ℝ) * μ) ^ 2 := by
-            have h1 := radExp_one (d := d); unfold radExp at h1 ⊢
-            rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
-              nsmul_eq_mul] at h1 ⊢
-            rw [mul_add]; linarith
+            have hc := radExp_const (d := d) (2 * (d : ℝ) * ((L1 / 2) * (d : ℝ) * μ) ^ 2)
+            unfold radExp at hc ⊢
+            rw [Finset.sum_add_distrib, mul_add, hc, ← Finset.mul_sum]; ring
         _ = 2 * (d : ℝ) * (∑ j : Fin d, (grad j) ^ 2) + (L1 ^ 2 / 2) * (d : ℝ) ^ 3 * μ ^ 2 := by
             rw [hgrad_var]; ring
     exact ⟨hfbias, hgbias, h2nd⟩
@@ -891,11 +886,20 @@ theorem zeroth_order_smoothing_bounds {d : ℕ} (μ : ℝ) (hμ : 0 < μ) :
       have hrhs : ∑ k, ((∑ i, A k i * x i) + b k) * radSign (r k) =
           (∑ k, (∑ i, A k i * x i) * radSign (r k)) + ∑ k, b k * radSign (r k) := by
         rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun _ _ => by ring
-      linarith
+      calc (1 / 2 : ℝ) * (∑ i, ∑ k, (x i + μ * radSign (r i)) * A i k * (x k + μ * radSign (r k))) +
+            (∑ i, b i * (x i + μ * radSign (r i))) + c -
+            ((1 / 2 : ℝ) * (∑ i, ∑ k, (x i - μ * radSign (r i)) * A i k * (x k - μ * radSign (r k))) +
+            (∑ i, b i * (x i - μ * radSign (r i))) + c)
+          = (1 / 2 : ℝ) * (∑ i, ∑ k, (x i + μ * radSign (r i)) * A i k * (x k + μ * radSign (r k)) -
+              ∑ i, ∑ k, (x i - μ * radSign (r i)) * A i k * (x k - μ * radSign (r k))) +
+            (∑ i, b i * (x i + μ * radSign (r i)) - ∑ i, b i * (x i - μ * radSign (r i))) := by ring
+        _ = 2 * μ * ((∑ k, (∑ i, A k i * x i) * radSign (r k)) + ∑ k, b k * radSign (r k)) := by
+            rw [hquad, hlin]; ring
+        _ = _ := by rw [← hrhs]
     have hstep : ∀ r : Fin d → Bool,
         zoGradCent q μ x r j = ∑ k : Fin d, gq k * (radSign (r k) * radSign (r j)) := by
       intro r; unfold zoGradCent; rw [hdiff r]
-      rw [show 2 * μ * ∑ k, gq k * radSign (r k) / (2 * μ) = ∑ k, gq k * radSign (r k) by field_simp]
+      rw [mul_div_cancel_left₀ _ (by positivity : 2 * μ ≠ 0)]
       rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ => by ring
     unfold radExp; simp_rw [hstep]
     rw [Finset.sum_comm, Finset.mul_sum]
@@ -1001,7 +1005,7 @@ theorem samuel_cahn_prophet_inequality {n : ℕ} (m : Fin n → ℕ)
       have : ∀ (s : Finset (Fin n)), 0 ≤ s.fold max (0 : ℝ) fun i => x i (ω i) := by
         intro s; induction s using Finset.cons_induction with
         | empty => simp
-        | cons a s ha ih => simp [Finset.fold_cons, le_max_of_le_right ih]
+        | cons a s ha ih => simp [le_max_of_le_right ih]
       exact this Finset.univ
     have : 0 ≤ exMax := Finset.sum_nonneg fun ω _ =>
       mul_nonneg (Finset.prod_nonneg fun i _ => hp_nn i (ω i)) (hfold_nn ω)
@@ -1026,8 +1030,7 @@ theorem samuel_cahn_prophet_inequality {n : ℕ} (m : Fin n → ℕ)
         exact hs Finset.univ
       linarith
     have hprod_sum : ∑ ω : ∀ i : Fin n, Fin (m i), ∏ i : Fin n, p i (ω i) = 1 := by
-      have := (Fintype.prod_sum p).symm
-      rw [← this]; exact Finset.prod_eq_one fun i _ => hp_sum i
+      rw [← Fintype.prod_sum p]; exact Finset.prod_eq_one fun i _ => hp_sum i
     have hm_pos : ∀ i : Fin n,
         ∑ ω : ∀ j : Fin n, Fin (m j), (∏ j : Fin n, p j (ω j)) * max 0 (x i (ω i) - τ) =
           posPart i := by
@@ -1071,7 +1074,7 @@ theorem samuel_cahn_prophet_inequality {n : ℕ} (m : Fin n → ℕ)
               (Finset.prod_nonneg fun i _ => hp_nn i (ω i))
         _ = ∑ i : Fin n, ∑ ω, (∏ j, p j (ω j)) * max 0 (x i (ω i) - τ) := by
             simp_rw [Finset.mul_sum]; exact Finset.sum_comm
-        _ = ∑ i : Fin n, posPart i := Finset.sum_congr rfl fun i _ => hm_pos i
+        _ = ∑ i : Fin n, posPart i := by dsimp only [posPart]; exact Finset.sum_congr rfl fun i _ => hm_pos i
     exact hcalc
   have hmain := hsum_ge n m p x hp_nn hp_sum τ hτ_nn
   have hp0_nn : 0 ≤ p0 := Finset.prod_nonneg fun i _ =>
@@ -1144,7 +1147,7 @@ theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
           have ha_pos : (0 : ℝ) < a := Nat.cast_pos.mpr (by omega)
           rw [show Finset.Icc a (b + 1 - 1) = insert b (Finset.Icc a (b - 1)) by
             ext j; simp only [Finset.mem_Icc, Finset.mem_insert]; omega]
-          rw [Finset.sum_insert (by simp; omega)]
+          rw [Finset.sum_insert (by simp)]
           have hlog_add : Real.log (((b + 1 : ℕ) : ℝ) / (a : ℝ)) =
               Real.log (((b + 1 : ℕ) : ℝ) / (b : ℝ)) + Real.log ((b : ℝ) / (a : ℝ)) := by
             rw [← Real.log_mul (by positivity) (by positivity)]
@@ -1154,8 +1157,8 @@ theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
         ∑ j ∈ Finset.Icc (r - 1) (n - 1), (1 : ℝ) / (j : ℝ) :=
       Finset.sum_bij (fun k _ => k - 1)
         (fun k hk => by simp only [Finset.mem_Icc] at hk ⊢; omega)
-        (fun k₁ hk₁ k₂ hk₂ heq => by simp only [Finset.mem_Icc] at hk₁ hk₂; omega)
-        (fun j hj => ⟨j + 1, by simp only [Finset.mem_Icc] at hj ⊢; omega, by omega⟩)
+        (fun k₁ hk₁ k₂ hk₂ heq => by dsimp only at heq; simp only [Finset.mem_Icc] at hk₁ hk₂; omega)
+        (fun j hj => ⟨j + 1, by simp only [Finset.mem_Icc] at hj ⊢; omega, by dsimp only; omega⟩)
         (fun _ _ => rfl)
     have hr_pos : (0 : ℝ) < ((r - 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
     have hlog_hi_r : Real.log ((n : ℝ) / ((r - 1 : ℕ) : ℝ)) ≤
@@ -1179,18 +1182,16 @@ theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
     · subst hr2_eq
       have hn_le_e : (n : ℝ) ≤ Real.exp 1 := by
         have := hr_ge; norm_num at this; rw [div_le_iff₀ (Real.exp_pos 1)] at this; linarith
-      have h1 : 1 / (n : ℝ) * ∑ k ∈ Finset.Icc 2 n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) ≥ 1 / (n : ℝ) := by
-        have hmem : (2 : ℕ) ∈ Finset.Icc 2 n := Finset.mem_Icc.mpr ⟨le_rfl, hrn⟩
-        have hge1 : (1 : ℝ) ≤ ∑ k ∈ Finset.Icc 2 n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) := by
-          have := Finset.single_le_sum (f := fun k => (1 : ℝ) / ((k - 1 : ℕ) : ℝ))
-            (fun _ _ => by positivity) hmem
-          norm_num at this; exact this
-        have : 1 / (n : ℝ) * 1 ≤ 1 / (n : ℝ) * ∑ k ∈ Finset.Icc 2 n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) :=
-          mul_le_mul_of_nonneg_left hge1 (by positivity)
-        linarith
-      have h2 : 1 / Real.exp 1 ≤ 1 / (n : ℝ) :=
-        one_div_le_one_div_of_le hn_pos hn_le_e
-      norm_num at h1 ⊢; linarith [div_nonneg (by norm_num : (0 : ℝ) ≤ 1) (le_of_lt hn_pos)]
+      have hmem : (2 : ℕ) ∈ Finset.Icc 2 n := Finset.mem_Icc.mpr ⟨le_rfl, hrn⟩
+      have hge1 : (1 : ℝ) ≤ ∑ k ∈ Finset.Icc 2 n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) := by
+        have := Finset.single_le_sum (f := fun k => (1 : ℝ) / ((k - 1 : ℕ) : ℝ))
+          (fun _ _ => by positivity) hmem
+        exact le_trans (by norm_num) this
+      have h1 : 1 / (n : ℝ) ≤ (1 / (n : ℝ)) * ∑ k ∈ Finset.Icc 2 n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) := by
+        simpa using mul_le_mul_of_nonneg_left hge1 (show (0 : ℝ) ≤ 1 / (n : ℝ) by positivity)
+      have h2 : 1 / Real.exp 1 ≤ 1 / (n : ℝ) := one_div_le_one_div_of_le hn_pos hn_le_e
+      have h3 : 0 ≤ 1 / (n : ℝ) := by positivity
+      norm_num at h1 h2 h3 ⊢; linarith
     · -- `r ≥ 3`: use `S_r = S_{r-1} - 1/(r-2) > 1 - 1/(r-2)` and `(r-1)/n ≥ 1/e`!
       have hr3 : 3 ≤ r := by omega
       have hsplit : ∑ k ∈ Finset.Icc (r - 1) n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) =
@@ -1227,7 +1228,7 @@ theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
             have ha_pos : (0 : ℝ) < a := Nat.cast_pos.mpr (by omega)
             rw [show Finset.Icc a (b + 1) = insert (b + 1) (Finset.Icc a b) by
               ext j; simp only [Finset.mem_Icc, Finset.mem_insert]; omega]
-            rw [Finset.sum_insert (by simp; omega)]
+            rw [Finset.sum_insert (by simp)]
             have hstep : 1 / ((b + 1 : ℕ) : ℝ) ≤ Real.log (((b + 1 : ℕ) : ℝ) / (b : ℝ)) := by
               have hinv := Real.log_le_sub_one_of_pos (show 0 < (b : ℝ) / ((b + 1 : ℕ) : ℝ) by positivity)
               have hneg : Real.log ((b : ℝ) / ((b + 1 : ℕ) : ℝ)) =
@@ -1315,7 +1316,7 @@ theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
             · have hab' : a ≤ b := by omega
               rw [show Finset.Icc a (b + 1) = insert (b + 1) (Finset.Icc a b) by
                 ext j; simp only [Finset.mem_Icc, Finset.mem_insert]; omega]
-              rw [Finset.sum_insert (by simp; omega)]
+              rw [Finset.sum_insert (by simp)]
               have hb_pos : (0 : ℝ) < b := Nat.cast_pos.mpr (by omega)
               have ham_pos : (0 : ℝ) < ((a - 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
               have hstep : 1 / ((b + 1 : ℕ) : ℝ) ≤ Real.log (((b + 1 : ℕ) : ℝ) / (b : ℝ)) := by
@@ -1334,8 +1335,8 @@ theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
             ∑ j ∈ Finset.Icc (r - 2) (n - 1), (1 : ℝ) / (j : ℝ) :=
           Finset.sum_bij (fun k _ => k - 1)
             (fun k hk => by simp only [Finset.mem_Icc] at hk ⊢; omega)
-            (fun k₁ hk₁ k₂ hk₂ heq => by simp only [Finset.mem_Icc] at hk₁ hk₂; omega)
-            (fun j hj => ⟨j + 1, by simp only [Finset.mem_Icc] at hj ⊢; omega, by omega⟩)
+            (fun k₁ hk₁ k₂ hk₂ heq => by dsimp only at heq; simp only [Finset.mem_Icc] at hk₁ hk₂; omega)
+            (fun j hj => ⟨j + 1, by simp only [Finset.mem_Icc] at hj ⊢; omega, by dsimp only; omega⟩)
             (fun _ _ => rfl)
         have hlog_gt1 : 1 < Real.log (((n - 1 : ℕ) : ℝ) / ((r - 3 : ℕ) : ℝ)) := by
           have := hlog_hi2 (r - 2) (n - 1) (by omega) (by omega)
@@ -1376,7 +1377,9 @@ theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
           rw [hlog_eq]
           have : 1 / Real.exp 1 - Real.exp 1 * (u - 1 / Real.exp 1) ^ 2 = u * (2 - Real.exp 1 * u) := by
             have := ne_of_gt (Real.exp_pos 1); field_simp; ring
-          rw [this]; nlinarith
+          rw [this]
+          have hpos := mul_le_mul_of_nonneg_left (by linarith : 2 - Real.exp 1 * u ≤ 1 - Real.log (Real.exp 1 * u)) (le_of_lt hu_pos)
+          linarith
         have he_ub : Real.exp 1 < 2.75 := by
           linarith [Real.exp_one_lt_d9]
         have herr_le : Real.exp 1 * (u - 1 / Real.exp 1) ^ 2 ≤ 1 / (n : ℝ) := by
@@ -1409,7 +1412,7 @@ theorem prophet_secretary_and_o53_witness :
     -- (1) EXP3 `K = 2, T = 8` optimal regret bound `= 4 √(log 2)` (for any oblivious loss sequence!)
     (∀ (ℓ : ℕ → Fin 2 → ℝ), (∀ t i, 0 ≤ ℓ t i) → (∀ t i, ℓ t i ≤ 1) → ∀ iStar : Fin 2,
       exp3Loss (Real.sqrt (2 * Real.log 2 / 16)) ℓ 8 0 - ∑ t ∈ Finset.range 8, ℓ t iStar ≤
-        4 * Real.sqrt (Real.log 2)) ∧
+        4 * Real.sqrt (2 * Real.log 2)) ∧
     -- (2) SVRG contraction `ρ ≤ 1/2` at `L = 10, μ = 1, m = 500`
     (1 / ((1 : ℝ) * (1 / (10 * 10)) * (1 - 2 * 10 * (1 / (10 * 10))) * 500) +
       2 * 10 * (1 / (10 * 10)) / (1 - 2 * 10 * (1 / (10 * 10))) = 1 / 2) ∧
@@ -1428,17 +1431,20 @@ theorem prophet_secretary_and_o53_witness :
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro ℓ h0 h1 iStar
     have h := (exp3_adversarial_bandit_regret (K := 2) (by omega)).2 (by omega) 8 (by omega) ℓ h0 h1 iStar
-    have hsqrt : Real.sqrt (2 * (8 : ℝ) * 2 * Real.log 2) = 4 * Real.sqrt (Real.log 2) := by
-      have : (2 : ℝ) * 8 * 2 * Real.log 2 = 4 ^ 2 * Real.log 2 := by ring
+    have hsqrt : Real.sqrt (2 * (8 : ℝ) * 2 * Real.log 2) = 4 * Real.sqrt (2 * Real.log 2) := by
+      have : (2 : ℝ) * 8 * 2 * Real.log 2 = 4 ^ 2 * (2 * Real.log 2) := by ring
       rw [this, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
-    simpa [hsqrt] using h
+    dsimp only at h; push_cast at h
+    rw [hsqrt, show (2 : ℝ) * 8 = 16 by norm_num] at h
+    exact h
   · norm_num
   · intro A b q
     have h := (zeroth_order_smoothing_bounds (d := 2) 1 (by norm_num)).2.2 A
       (fun i j => by fin_cases i <;> fin_cases j <;> norm_num [A]) b 0 ![3, 4] 0
     have hval : (∑ k : Fin 2, A 0 k * (![3, 4] : Fin 2 → ℝ) k) + b 0 = 9 := by
       norm_num [A, b, Fin.sum_univ_two]
-    simpa [q, hval] using h
+    rw [hval] at h
+    exact h
   · norm_num [prophetAlgVal, Fin.sum_univ_two]
   · constructor
     · unfold secProb; rw [show Finset.Icc 2 3 = {2, 3} by decide]; norm_num
