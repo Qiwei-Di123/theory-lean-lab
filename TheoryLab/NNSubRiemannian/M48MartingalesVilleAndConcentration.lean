@@ -77,6 +77,11 @@ noncomputable def fiber {Ω α : Type*} [Fintype Ω] (tag : ℕ → Ω → α) (
   letI := Classical.decEq α
   Finset.univ.filter fun ω' => tag t ω' = tag t ω
 
+private lemma mem_fiber_iff {Ω α : Type*} [Fintype Ω] {tag : ℕ → Ω → α} {t : ℕ} {ω ω' : Ω} :
+    ω' ∈ fiber tag t ω ↔ tag t ω' = tag t ω := by
+  unfold fiber
+  simp
+
 /-- Conditional expectation `𝔼[X | ℱ_t]` on finite partition filtration `tag`. -/
 noncomputable def condExp {Ω α : Type*} [Fintype Ω] (p : Ω → ℝ) (tag : ℕ → Ω → α)
     (t : ℕ) (X : Ω → ℝ) (ω : Ω) : ℝ :=
@@ -451,7 +456,7 @@ theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
       refine Finset.sum_congr rfl fun ω _ => by split_ifs <;> ring
     have hsplit' : c * fProb p (fun ω => ∃ t ≤ T, c ≤ S t ω) +
         ∑ ω : Ω, (if ∃ t ≤ T, c ≤ S t ω then 0 else p ω * S T ω) ≤ fExp p (S T) :=
-      le_trans hsplit hopt
+      le_trans hsplit htail
     rw [htot] at hsplit'
     linarith
   refine ⟨hsuper, ?_, hsub, ?_, ?_, ?_⟩
@@ -511,7 +516,7 @@ theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
     -- Sort the distinct positive values of `Mstar`
     let posVals : Finset ℝ := (Finset.univ.image Mstar).filter (fun v => 0 < v)
     let L : List ℝ := posVals.sort (· ≤ ·)
-    have hL_sorted : L.Pairwise (· < ·) := (List.Pairwise.and (posVals.sort_sorted (· ≤ ·)) (posVals.sort_nodup (· ≤ ·))).imp fun h => lt_of_le_of_ne h.1 h.2
+    have hL_sorted : L.Pairwise (· < ·) := (List.Pairwise.and (posVals.pairwise_sort (· ≤ ·)) (posVals.sort_nodup (· ≤ ·))).imp fun h => lt_of_le_of_ne h.1 h.2
     have hL_pos : ∀ v ∈ L, 0 < v := fun v hv =>
       (Finset.mem_filter.mp ((Finset.mem_sort _).mp hv)).2
     have hL_mem : ∀ ω, 0 < Mstar ω → Mstar ω ∈ L := fun ω hpos =>
@@ -548,7 +553,8 @@ theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
           refine congrArg₂ (· + ·) (by simp) (Finset.sum_congr rfl fun j _ => ?_)
           by_cases hj : j.val = 0
           · simp [hj]
-          · simp [hj, Nat.succ_ne_zero]
+          · obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hj
+            simp [hk]
         rw [hsplit_sum]
         rcases hm with rfl | hmem
         · have h1 : ¬ v ≤ m := not_le_of_gt hv_gt
@@ -601,7 +607,8 @@ theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
           Finset.sum_congr rfl fun j _ => by
             by_cases hj : j.val = 0
             · simp [hj]
-            · simp [hj, Nat.succ_ne_zero]
+            · obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hj
+              simp [hk]
         rw [htail]
         rcases hm with rfl | hmem
         · have h1 : ¬ v ≤ m := not_le_of_gt hv_gt
@@ -612,7 +619,7 @@ theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
                 (if vs.get j ≤ m then (1 : ℝ) else 0) = 0 :=
             Finset.sum_eq_zero fun j _ => by rw [if_neg (h2 j), mul_zero]
           rw [hsz, add_zero]
-          simp only [Fin.val_zero, dite_true, Fin.getElem_fin, List.get_eq_getElem,
+          simp only [Fin.val_zero, dite_true, List.get_eq_getElem,
             List.getElem_cons_zero, if_neg h1, mul_zero, sub_self]
         · rcases List.mem_cons.mp hmem with rfl | hmem_vs
           · have h2 : ∀ j : Fin vs.length, ¬ vs.get j ≤ m := fun j =>
@@ -622,11 +629,11 @@ theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
                   (if vs.get j ≤ m then (1 : ℝ) else 0) = 0 :=
               Finset.sum_eq_zero fun j _ => by rw [if_neg (h2 j), mul_zero]
             rw [hsz, add_zero]
-            simp only [Fin.val_zero, dite_true, Fin.getElem_fin, List.get_eq_getElem,
+            simp only [Fin.val_zero, dite_true, List.get_eq_getElem,
               List.getElem_cons_zero, if_pos (le_refl m), mul_one]
           · have hvm : v ≤ m := le_of_lt (hvs_gt m hmem_vs)
             have hrec := ih v (by linarith) hvs_pw hvs_gt m (Or.inr hmem_vs)
-            simp only [Fin.val_zero, dite_true, Fin.getElem_fin, List.get_eq_getElem,
+            simp only [Fin.val_zero, dite_true, List.get_eq_getElem,
               List.getElem_cons_zero, if_pos hvm, mul_one] at hrec ⊢
             linarith
     have hM_in : ∀ ω, Mstar ω = 0 ∨ Mstar ω ∈ L := fun ω =>
@@ -1091,16 +1098,14 @@ lemma margExp_zero_eq_fExp {n : ℕ} {A : Type*} [Fintype A] [DecidableEq A]
             omega
           rw [hins, Finset.prod_insert (by simp)]
         by_cases hcond : ∀ j : Fin n, j.val < k → y j = x j
-        · simp only [if_pos (And.intro hcond rfl)]; rw [← mul_assoc, hprod]
-        · rw [if_neg (fun h => hcond h.1), mul_zero]
+        · rw [← mul_assoc, hprod]; simp [hcond]
+        · simp [hcond]
       · intro a _ ha
         simp [ha.symm]
       · intro h; exact (h (Finset.mem_univ _)).elim
   rw [haux n 0 rfl x₀]
   unfold fExp prodWeight
-  have hfilt : Finset.univ.filter (fun j : Fin n => 0 ≤ j.val) = Finset.univ := by
-    ext j; simp
-  simp [hfilt]
+  simp
 
 lemma margExp_condExp_eq {n : ℕ} {A : Type*} [Fintype A] [DecidableEq A]
     (q : Fin n → A → ℝ) (hqsum : ∀ i, ∑ a : A, q i a = 1) (f : (Fin n → A) → ℝ)
@@ -1137,14 +1142,12 @@ lemma margExp_condExp_eq {n : ℕ} {A : Type*} [Fintype A] [DecidableEq A]
       refine Finset.sum_bij (fun y _ => Function.update y ⟨k, hk⟩ a₂) ?_ ?_ ?_ ?_
       · intro y hy
         obtain ⟨hfib, _⟩ := Finset.mem_filter.mp hy
-        have htag : exposureTag k y = exposureTag k x := by unfold fiber at hfib; exact (Finset.mem_filter.mp hfib).2
-        refine Finset.mem_filter.mpr ⟨by
-          classical
-          refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-          funext j
-          by_cases hjk : j = ⟨k, hk⟩
-          · subst hjk; simp [exposureTag]
-          · simpa [exposureTag, Function.update_of_ne hjk] using congr_fun htag j, by simp⟩
+        have htag : exposureTag k y = exposureTag k x := mem_fiber_iff.mp hfib
+        refine Finset.mem_filter.mpr ⟨mem_fiber_iff.mpr ?_, by simp⟩
+        funext j
+        by_cases hjk : j = ⟨k, hk⟩
+        · subst hjk; simp [exposureTag]
+        · simpa [exposureTag, Function.update_of_ne hjk] using congr_fun htag j
       · intro y₁ hy₁ y₂ hy₂ heq
         funext j
         by_cases hjk : j = ⟨k, hk⟩
@@ -1155,14 +1158,12 @@ lemma margExp_condExp_eq {n : ℕ} {A : Type*} [Fintype A] [DecidableEq A]
           dsimp only
           rw [Function.update_idem, Function.update_eq_self_iff.mpr (Finset.mem_filter.mp hy).2.symm]⟩
         obtain ⟨hfib, _⟩ := Finset.mem_filter.mp hy
-        have htag : exposureTag k y = exposureTag k x := by unfold fiber at hfib; exact (Finset.mem_filter.mp hfib).2
-        refine Finset.mem_filter.mpr ⟨by
-          classical
-          refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-          funext j
-          by_cases hjk : j = ⟨k, hk⟩
-          · subst hjk; simp [exposureTag]
-          · simpa [exposureTag, Function.update_of_ne hjk] using congr_fun htag j, by simp⟩
+        have htag : exposureTag k y = exposureTag k x := mem_fiber_iff.mp hfib
+        refine Finset.mem_filter.mpr ⟨mem_fiber_iff.mpr ?_, by simp⟩
+        funext j
+        by_cases hjk : j = ⟨k, hk⟩
+        · subst hjk; simp [exposureTag]
+        · simpa [exposureTag, Function.update_of_ne hjk] using congr_fun htag j
       · intro y _
         dsimp only
         exact Finset.prod_congr rfl fun j hj => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
@@ -1172,7 +1173,7 @@ lemma margExp_condExp_eq {n : ℕ} {A : Type*} [Fintype A] [DecidableEq A]
         margExp q f (k + 1) y = margExp q f (k + 1) (Function.update x ⟨k, hk⟩ a) := by
       intro a y hy
       obtain ⟨hfib, hya⟩ := Finset.mem_filter.mp hy
-      have htag : exposureTag k y = exposureTag k x := by unfold fiber at hfib; exact (Finset.mem_filter.mp hfib).2
+      have htag : exposureTag k y = exposureTag k x := mem_fiber_iff.mp hfib
       refine margExp_adapted q f (k + 1) y (Function.update x ⟨k, hk⟩ a) ?_
       funext j
       simp only [exposureTag]
@@ -1483,7 +1484,7 @@ theorem azuma_bernstein_and_mcdiarmid :
       (fun t ht => ⟨fun x₁ x₂ htag => by
           simp only [aFn, dif_pos ht]
           congr 1
-          · refine Finset.inf'_congr rfl fun a _ => margExp_adapted q f (t + 1) _ _ ?_
+          · refine Finset.inf'_congr hAne rfl fun a _ => margExp_adapted q f (t + 1) _ _ ?_
             funext j; simp only [exposureTag]
             split_ifs with hlt
             · by_cases hjt : j = ⟨t, ht⟩
@@ -1496,7 +1497,7 @@ theorem azuma_bernstein_and_mcdiarmid :
         fun x₁ x₂ htag => by
           simp only [bFn, dif_pos ht]
           congr 1
-          · refine Finset.sup'_congr rfl fun a _ => margExp_adapted q f (t + 1) _ _ ?_
+          · refine Finset.sup'_congr hAne rfl fun a _ => margExp_adapted q f (t + 1) _ _ ?_
             funext j; simp only [exposureTag]
             split_ifs with hlt
             · by_cases hjt : j = ⟨t, ht⟩
@@ -1636,7 +1637,8 @@ lemma kelly_evalue_optimal (p lam : ℝ) (hp_lo : 1 / 2 < p) (hp_hi : p < 1)
             exact div_neg_of_neg_of_pos (by linarith [hz'.1]) (by nlinarith [lt_trans hs_lo hz'.1, lt_trans hz'.2 hu.2]))
       exact hanti ⟨le_refl lamStar, le_of_lt hgt⟩ ⟨le_of_lt hgt, le_refl u⟩ hgt
   refine ⟨⟨by linarith, by linarith, by ring⟩, fun hne => hlt_of_ne lam ⟨hlam_lo, hlam_hi⟩ hne, ?_, ?_⟩
-  · unfold kellyLogGrowth; dsimp only [lamStar]; congr 2 <;> ring
+  · unfold kellyLogGrowth; dsimp only [lamStar]
+    rw [show 1 + (2 * p - 1) = 2 * p by ring, show 1 - (2 * p - 1) = 2 * (1 - p) by ring]
   · have h0 := hlt_of_ne 0 ⟨by norm_num, by norm_num⟩ (by dsimp only [lamStar]; linarith)
     simpa [kellyLogGrowth] using h0
 
