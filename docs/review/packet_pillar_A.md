@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9d9cacb`, committed `2026-12-28 06:09:46 +0000`)
-- **Generated**: `2026-12-28 06:14 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 223 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `223` Lean files (`165,436` lines), **`1406`** public `theorem` declarations, **`571`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=48 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9ec157b`, committed `2026-12-28 06:28:41 +0000`)
+- **Generated**: `2026-12-28 06:33 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 224 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `224` Lean files (`166,703` lines), **`1410`** public `theorem` declarations, **`589`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=48 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=2
 
 ---
-## All 47 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 48 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -3951,5 +3951,108 @@ theorem spectral_graph_a47_witness :
     (∀ (n : ℕ) (hn : 2 ≤ n),
       let W := completeAdj n
       have hW : IsWeightedGraph W
+
+```
+
+### `A49` — A49 — Harmonic Analysis, Circulant/CNN Equivariance, Donoho–Stark Uncertainty, Aliasing & Haar/FNO (`A-14`)
+*File*: `TheoryLab/NNSubRiemannian/A49HarmonicCirculantAliasingAndHaar.lean` (1267 lines | 4 theorems, 18 lemmas, 16 defs)
+
+```lean
+theorem dft_unitary_convolution_and_circulant_iff {N : ℕ} [NeZero N] :
+    (∀ x : ZMod N → ℂ, idft N (dft N x) = x) ∧
+    (∀ y : ZMod N → ℂ, dft N (idft N y) = y) ∧
+    (∀ x y : ZMod N → ℂ,
+      ∑ k : ZMod N, dft N x k * starRingEnd ℂ (dft N y k) =
+        (N : ℂ) * ∑ n : ZMod N, x n * starRingEnd ℂ (y n)) ∧
+    (∀ x : ZMod N → ℂ,
+      ∑ k : ZMod N, ‖dft N x k‖ ^ 2 = (N : ℝ) * ∑ n : ZMod N, ‖x n‖ ^ 2) ∧
+    (∀ h x : ZMod N → ℂ, ∀ k : ZMod N,
+      dft N (circConv N h x) k = dft N h k * dft N x k) ∧
+    (∀ (h x : ZMod N → ℂ) (m M : ℝ),
+      0 ≤ m → (∀ k, m ≤ ‖dft N h k‖) → (∀ k, ‖dft N h k‖ ≤ M) →
+      m ^ 2 * ∑ n : ZMod N, ‖x n‖ ^ 2 ≤ ∑ n : ZMod N, ‖circConv N h x n‖ ^ 2 ∧
+      ∑ n : ZMod N, ‖circConv N h x n‖ ^ 2 ≤ M ^ 2 * ∑ n : ZMod N, ‖x n‖ ^ 2) ∧
+    (∀ (h : ZMod N → ℂ) (k₀ : ZMod N),
+      (∀ n, circConv N h (fun j => eChar N (k₀ * j)) n = dft N h k₀ * eChar N (k₀ * n)) ∧
+      ∑ n : ZMod N, ‖circConv N h (fun j => eChar N (k₀ * j)) n‖ ^ 2 =
+        ‖dft N h k₀‖ ^ 2 * ∑ n : ZMod N, ‖eChar N (k₀ * n)‖ ^ 2) ∧
+    (∀ L : (ZMod N → ℂ) →ₗ[ℂ] (ZMod N → ℂ),
+      (∀ x, L (shift1 N x) = shift1 N (L x)) ↔
+      ∃ h : ZMod N → ℂ, ∀ x, L x = circConv N h x) ∧
+    (∀ L : (ZMod N → ℂ) →ₗ[ℂ] (ZMod N → ℂ),
+      (∀ x, L (shift1 N x) = shift1 N (L x)) →
+      ∀ k₀ : ZMod N, L (fun j => eChar N (k₀ * j)) =
+        dft N (L (fun j => if j = 0 then 1 else 0)) k₀ • (fun j => eChar N (k₀ * j)))
+
+theorem donoho_stark_uncertainty_and_tightness {N : ℕ} [NeZero N] :
+    (∀ x : ZMod N → ℂ, (∃ n, x n ≠ 0) →
+      N ≤ zSuppCard x * zSuppCard (dft N x) ∧
+      2 * Real.sqrt (N : ℝ) ≤ (zSuppCard x : ℝ) + (zSuppCard (dft N x) : ℝ)) ∧
+    (∀ m d : ℕ, 0 < m → 0 < d → N = m * d →
+      zSuppCard (diracComb N d) = m ∧
+      zSuppCard (dft N (diracComb N d)) = d ∧
+      zSuppCard (diracComb N d) * zSuppCard (dft N (diracComb N d)) = N)
+
+theorem nyquist_aliasing_folding_and_fno_truncation :
+    (∀ {N s M : ℕ} [NeZero N] [NeZero M] (hs : 0 < s) (hN : N = s * M)
+      (x : ZMod N → ℂ) (q : ZMod M),
+      dft M (subSample N s M x) q =
+        (1 / (s : ℂ)) * ∑ j : Fin s, dft N x ((q.val + j.val * M : ℕ) : ZMod N)) ∧
+    (∀ {N s M : ℕ} [NeZero N] [NeZero M] (hs : 0 < s) (hN : N = s * M)
+      (B : Finset (ZMod N))
+      (hband : ∀ k₁ ∈ B, ∀ k₂ ∈ B, k₁.val % M = k₂.val % M → k₁ = k₂)
+      (x : ZMod N → ℂ),
+      (∀ k, k ∉ B → dft N x k = 0) →
+      (∀ k ∈ B, dft N x k = (s : ℂ) * dft M (subSample N s M x) (k.val : ZMod M)) ∧
+      (∀ n : ZMod N,
+        x n = (1 / (M : ℂ)) * ∑ k ∈ B,
+          dft M (subSample N s M x) (k.val : ZMod M) * eChar N (k * n))) ∧
+    (∀ {N s M : ℕ} [NeZero N] [NeZero M] (hs : 2 ≤ s) (hN : N = s * M) (q : ZMod M),
+      let u : ZMod N → ℂ := fun n => eChar N ((q.val : ZMod N) * n)
+      let v : ZMod N → ℂ := fun n => eChar N (((q.val + M : ℕ) : ZMod N) * n)
+      subSample N s M u = subSample N s M v ∧
+      ∑ n : ZMod N, u n * starRingEnd ℂ (v n) = 0 ∧
+      ∑ n : ZMod N, ‖u n - v n‖ ^ 2 = 2 * (N : ℝ)) ∧
+    (∀ {N : ℕ} [NeZero N] (K : Finset (ZMod N)) (x y : ZMod N → ℂ),
+      fnoProj N K (fnoProj N K x) = fnoProj N K x ∧
+      ∑ n : ZMod N, fnoProj N K x n * starRingEnd ℂ (y n) =
+        ∑ n : ZMod N, x n * starRingEnd ℂ (fnoProj N K y n) ∧
+      ∑ n : ZMod N, ‖x n - fnoProj N K x n‖ ^ 2 =
+        (1 / (N : ℝ)) * ∑ k ∈ Finset.univ.filter (· ∉ K), ‖dft N x k‖ ^ 2 ∧
+      ∑ n : ZMod N, ‖x n‖ ^ 2 =
+        ∑ n : ZMod N, ‖fnoProj N K x n‖ ^ 2 + ∑ n : ZMod N, ‖x n - fnoProj N K x n‖ ^ 2) ∧
+    (∀ {m : ℕ} (b : Fin m → ℝ) (x y : ℝ),
+      nerfDot (nerfEnc b x) (nerfEnc b y) = ∑ j : Fin m, Real.cos (b j * (x - y)) ∧
+      nerfDot (nerfEnc b x) (nerfEnc b x) = (m : ℝ))
+
+theorem haar_mra_orthogonal_unet_and_a49_witness :
+    (∀ (M : ℕ) (x : Fin (2 * M) → ℝ),
+      haarSynth M (haarCoarse M x) (haarDetail M x) = x ∧
+      (∑ k : Fin M, ((haarCoarse M x k) ^ 2 + (haarDetail M x k) ^ 2)) =
+        ∑ i : Fin (2 * M), (x i) ^ 2 ∧
+      (∑ i : Fin (2 * M), (x i - haarSynth M (haarCoarse M x) 0 i) ^ 2) =
+        ∑ k : Fin M, (haarDetail M x k) ^ 2) ∧
+    (∀ (M : ℕ),
+      let alt : Fin (2 * M) → ℝ := fun i => if i.val % 2 = 0 then 1 else -1
+      haarCoarse M alt = 0 ∧
+      haarSynth M (haarCoarse M alt) 0 = 0 ∧
+      ∑ i : Fin (2 * M), (alt i - haarSynth M (haarCoarse M alt) 0 i) ^ 2 = (2 * M : ℝ)) ∧
+    (∀ (L : ℕ) (x : Fin (2 ^ L) → ℝ),
+      (haarPyramidRoot L x) ^ 2 + haarPyramidDetailEnergy L x =
+        ∑ i : Fin (2 ^ L), (x i) ^ 2) ∧
+    (zSuppCard (diracComb 6 3) = 2 ∧
+     zSuppCard (dft 6 (diracComb 6 3)) = 3 ∧
+     zSuppCard (diracComb 6 3) * zSuppCard (dft 6 (diracComb 6 3)) = 6) ∧
+    (let u : ZMod 4 → ℂ := fun n => eChar 4 (((1 : ZMod 2).val : ZMod 4) * n)
+     let v : ZMod 4 → ℂ := fun n => eChar 4 ((((1 : ZMod 2).val + 2 : ℕ) : ZMod 4) * n)
+     subSample 4 2 2 u = subSample 4 2 2 v ∧
+     ∑ n : ZMod 4, ‖u n - v n‖ ^ 2 = 8) ∧
+    (let h : ZMod 4 → ℂ := fun n => if n = 0 ∨ n = 1 then (1 / 2 : ℂ) else 0
+     dft 4 h 0 = 1 ∧ dft 4 h 2 = 0) ∧
+    (let x : Fin (2 ^ 2) → ℝ := fun i =>
+       match i.val with | 0 => 1 | 1 => -1 | 2 => 3 | _ => 1
+     (haarPyramidRoot 2 x) ^ 2 = 4 ∧
+     haarPyramidDetailEnergy 2 x = 8 ∧
+     ∑ i : Fin (2 ^ 2), (x i) ^ 2 = 12)
 
 ```

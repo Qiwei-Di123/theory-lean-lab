@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "9d9cacb",
-  "commit_date": "2026-12-28 06:09:46 +0000",
-  "generated_at": "2026-12-28 06:14 UTC",
+  "commit_sha": "9ec157b",
+  "commit_date": "2026-12-28 06:28:41 +0000",
+  "generated_at": "2026-12-28 06:33 UTC",
   "integrity_passed": true,
-  "total_lean_files": 223,
-  "total_lines": 165436,
-  "total_theorems": 1406,
-  "total_lemmas": 571,
+  "total_lean_files": 224,
+  "total_lines": 166703,
+  "total_theorems": 1410,
+  "total_lemmas": 589,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 47,
+    "A": 48,
     "O": 48,
     "D": 47,
     "M": 48
   },
   "recent_modules": [
+    {
+      "id": "A49",
+      "title": "A49 — Harmonic Analysis, Circulant/CNN Equivariance, Donoho–Stark Uncertainty, Aliasing & Haar/FNO (`A-14`)",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/A49HarmonicCirculantAliasingAndHaar.lean"
+    },
     {
       "id": "M48",
       "title": "M48 (`M-14` | NEW Level-2 Frontier: Martingales, Ville/E-Values & Sharp Concentration)",
@@ -71,32 +77,26 @@
       "title": "M46 (`M-12` | NEW Level-2 Frontier: Causal Inference, Structural Equations, Instrumental Variables & Invariant Prediction)",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/M46CausalSCMIVAndIRM.lean"
-    },
-    {
-      "id": "O46",
-      "title": "O46 (`O-11` | NEW Level-2 Frontier: Acceleration, Composite FISTA & Black-Box Complexity Lower Bounds)",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/O46NesterovAccelerationFISTAAndLowerBound.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 106.4,
-      "est_tokens": 30479
+      "size_kb": 105.2,
+      "est_tokens": 30215
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 43.1,
-      "est_tokens": 11656
+      "size_kb": 40.1,
+      "est_tokens": 10900
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 228.1,
-      "est_tokens": 61535
+      "size_kb": 234.0,
+      "est_tokens": 63125
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1273.2,
-      "est_tokens": 346152
+      "size_kb": 1279.0,
+      "est_tokens": 347741
     }
   }
 }

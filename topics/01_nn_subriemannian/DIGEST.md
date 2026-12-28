@@ -6711,3 +6711,40 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1979` 条声明（`55967` 常量）及 `M48` 全部 **25/25** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 223 个 Lean 文件，开辟全新 `M-14` 前沿！下一步按 `{A, D, O, M}` 轮换开辟全新 `A-14` 前沿 `A49` [调和分析、循环卷积/CNN 等变充要性、Donoho–Stark 不确定性原理、Nyquist 混叠折叠、FNO 投影、NeRF 核与 Haar 小波多分辨]！**）。
 ---
+
+## 2026-12-28 · A49 验真卡片：【开辟全新 Level-2 前沿 `A-14` · **第 224 个 Lean 文件 · 突破 2,000 条已验真声明里程碑！**】酉 DFT、循环卷积/`CNN` 等变充要性、Donoho–Stark 不确定性、Nyquist 混叠折叠、FNO 投影、NeRF 核与 Haar 小波
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MATCHES`（**4 条主定理 + 18 条引理，0 `sorry`、0 错误、0 自定义公理**；7 条无害未使用全称绑定名警告；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52239682250` / `job 161546077211` / `commit 9ec157b`，`7969/7969` jobs，`A49` 编译 **`14s`**，`check_integrity.py` **224** 文件通过，**`Checked 2001 declarations (visited 56433 constants)`**，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **22/22 全部干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A49HarmonicCirculantAliasingAndHaar.lean`
+
+### 一句话白话
+**开辟全新前沿 `A-14`（调和分析、卷积/FFT 几何、采样混叠与小波多分辨算子），把 CNN、FNO、NeRF 与 U-Net 最底层的四大调和分析基石一次性零缩水锁死：线性算子平移等变当且仅当它是循环卷积、时频支撑乘积必 `≥ N` 且梳状函数精确取等、步长 `s` 下采样精确导致频谱混叠折叠、以及 Haar 正交小波金字塔如何精确分离低频瓶颈误差与 U-Net 跳跃连接无损重构！**
+1. **酉 DFT、卷积定理与 `CNN ↔ 循环矩阵` 精确刻画（`dft_unitary_convolution_and_circulant_iff`）**：
+   - 在任意 `ZMod N` 上建立精确特征代数、DFT/IDFT 互逆、Plancherel/Parseval 等式与卷积定理 `dft (h ⋆ x) = dft h · dft x`；
+   - 精确双边谱范数夹心 `m² ‖x‖₂² ≤ ‖h ⋆ x‖₂² ≤ M² ‖x‖₂²` 并在每个傅里叶本征模 `eChar N (k₀ * ·)` 上精确取等；
+   - **`CNN iff Circulant`**：任意 `ℂ`-线性映射 `L` 与循环移位 `shift1` 交换 **当且仅当** `L = circConv h`（唯一卷积核 `h = L δ_0`，参数量 `N² → N` 并在傅里叶基下同时对角化！）。
+2. **Donoho–Stark 离散不确定性原理与梳状紧性（`donoho_stark_uncertainty_and_tightness`）**：
+   - 对任意非零 `x : ZMod N → ℂ`，**`N ≤ |supp x| · |supp x̂|`** 及 AM-GM 推论 **`2√N ≤ |supp x| + |supp x̂|`**；
+   - 对任意因子分解 `N = m d`（`m, d ≥ 1`），Dirac 梳精确达到 `|supp| = m, |supp x̂| = d, m d = N`！
+3. **Shannon–Nyquist 步长 `s` 混叠折叠、FNO 截断投影与 NeRF 平移不变核（`nyquist_aliasing_folding_and_fno_truncation`）**：
+   - 精确泊松求和频谱折叠 `dft M (sub x) q = (1/s) ∑_{j < s} dft N x (q + j M)`；
+   - 对**任意**模 `M` 每剩余类至多一个代表的频带 `B`（统一涵盖低通、对称 Nyquist 与带通！），无混叠精确恢复 `x`；而 `s ≥ 2` 时 `e_N(q)` 与 `e_N(q+M)` 在全网格正交（`‖u - v‖₂² = 2N`）却在下采样网格逐点重合！
+   - FNO 模态截断 `P_K` 是精确正交投影（`P² = P, P* = P`，毕达哥拉斯分解，残差 `(1/N) ∑_{k ∉ K} ‖x̂_k‖²`）；NeRF 傅里叶编码精确满足平移不变核 `⟪γ(x), γ(y)⟫ = ∑ cos(b_j (x - y))`。
+4. **Haar 正交小波多分辨与 U-Net 跳跃连接分离（`haar_mra_orthogonal_unet_and_a49_witness`）**：
+   - 1 层及任意 `L` 层二进 Haar 金字塔（`Fin (2^L) → ℝ`）精确能量守恒 `c_root² + ∑ ‖d_ℓ‖₂² = ‖x‖₂²`；丢弃细节通道 `d := 0`（纯池化瓶颈）造成精确误差 `‖d‖₂²`（对交错高频模 `(-1)^i` 100% 抹杀！），恢复跳跃连接 `d` 则误差精确归零！
+
+### 成立前提（与诚实审阅注记）
+- **零隐藏假设，评定为 `MATCHES`**：所有 `ZMod N` 结论对全部 `N ≥ 1` 成立（仅混叠碰撞要求 `s ≥ 2`），Haar 对全部 `M, L ∈ ℕ` 成立；统一频带 `B` 条件严格涵盖低通/对称/带通三类采样定理。CI 出现 7 条无害未使用全称绑定名警告（`hs, hN, hband`）。
+
+### 极简具体例子（`haar_mra_orthogonal_unet_and_a49_witness`）
+- **`N = 6` Dirac 梳（`m = 2, d = 3`）**：`|supp x| = 2, |supp x̂| = 3`，精确取等 `2 · 3 = 6`；
+- **`N = 4, s = 2` 混叠碰撞（`k = 1` vs `k = 3`）**：偶网格完全重合，全网格误差 `‖u - v‖₂² = 8`；
+- **`N = 4` 均值滤波 `(1/2, 1/2, 0, 0)`**：直流 `ĥ_0 = 1` 全通，棋盘高频 `ĥ_2 = 0` 彻底湮灭；
+- **2 层 Haar 金字塔 `(1, -1, 3, 1)`**：总能量 `12 = 4（根能量）+ 8（细节能量）`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A49HarmonicCirculantAliasingAndHaar.lean` **4 条主定理 + 18 条引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `dft_unitary_convolution_and_circulant_iff`、`donoho_stark_uncertainty_and_tightness`、`nyquist_aliasing_folding_and_fno_truncation`、`haar_mra_orthogonal_unet_and_a49_witness` 及全部 18 条辅助引理。
+- **Kernel 公理核查**：CI 全库 **`2001`** 条声明（`56433` 常量）及 `A49` 全部 **22/22** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MATCHES`**（**第 224 个 Lean 文件，开辟全新 `A-14` 前沿并突破 2,000 声明大关！下一步按 `{D, O, M, A}` 轮换开辟全新 `D-14` 前沿 `D49` [遍历论 Kac 引理、Koopman/Von Neumann 均值遍历定理、Weyl 均匀分布、Robbins–Monro `O(1/t)` 与 TD(0) 在/离策略二分]！**）。
+---

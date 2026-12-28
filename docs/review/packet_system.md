@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9d9cacb`, committed `2026-12-28 06:09:46 +0000`)
-- **Generated**: `2026-12-28 06:14 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 223 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `223` Lean files (`165,436` lines), **`1406`** public `theorem` declarations, **`571`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=48 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9ec157b`, committed `2026-12-28 06:28:41 +0000`)
+- **Generated**: `2026-12-28 06:33 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 224 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `224` Lean files (`166,703` lines), **`1410`** public `theorem` declarations, **`589`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=48 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -175,6 +175,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`D-13`** | `D` | Contraction Theory, Planar Non-Oscillation & Kuramoto Synchronization | 🟡 PROTOTYPE | `D47` (221st Lean file!) — Lohmiller–Slotine segment Jacobian-to-monotonicity bridge & exponential contraction `‖x(t)-y(t)‖² ≤ e^{-2ct}‖x(0)-y(0)‖²` in ANY real inner product space `E`, global equilibrium uniqueness, sharp ISS perturbation tube `e^{-ct}‖x₀-y₀‖ + (D/c)(1-e^{-ct})` (via `√(‖w‖²+ε)` limit), Banach Poincaré-map periodic entrainment, Bendixson–Dulac line-integral vanishing (taking Green's identity explicitly); arbitrary-`N` Kuramoto mean-phase drift `ω̄`, gradient-flow dissipation `V̇ = -∑ θ̇_i²`, identical-frequency order-parameter growth `d(r²)/dt = (2/(NK)) ∑ (θ̇_i-ω₀)² ≥ 0`, acute-hemisphere exponential `phaseVar` collapse `e^{-2K(sin δ/(π-δ))t}`; exact `N = 2` Adler reduction & bifurcation at `K_c = |Δω|` (`±√(K²-Δω²)`, saddle-node `0`, Weierstrass tangent half-angle FTC beating period `2π/√(Δω²-K²)`), plus 2D skew, `N = 3` splay (`r² = 0`), and `N = 2` witnesses. Gap: 2D Green's theorem on simply connected Jordan domains, heterogeneous-`ω` Kuramoto critical coupling `K_c` (Strogatz–Mirollo), and LaSalle infinite-time convergence to `r = 1` vs splay. |
 | **`O-13`** | `O` | Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe | 🟡 PROTOTYPE | `O48` (222nd Lean file, **0 warnings**!) — zero-convexity KKT saddle-point equivalence & global strong duality (+ convex first-order sufficiency in any `E`); Han–Mangasarian exact `ℓ₁` penalty (`ρ ≥ max λ*` optimality, `ρ > max λ*` strict feasibility of every minimizer); universal quadratic `ℓ₂` non-exactness for any finite `ρ` whenever `D_v f(x*) < 0` + universal `4(∑ λ_i*²)/ρ²` violation bound + 1D separation (`ρ < a` unbounded vs `a/(μ+ρ)`); Nesterov–Nemirovski 1D self-concordance (`-log x` equality, sum closure, polyhedral barrier rays in any `E`), Dikin ellipsoid `‖y-x‖_x < 1`, Hessian sandwich `H/(1+r)² ≤ f''(t) ≤ H/(1-r)²`, exact damped-Newton decrease `ω(λ) = λ - log(1+λ) ≥ λ²/(2(1+λ))`, full-Newton quadratic contraction `λ²(1+λ)/(1-λ) ≤ (λ/(1-λ))²` (`< λ` for `0 < λ < (3-√5)/2`), central-path `m μ` duality gap & `0 ≤ μ₁ < μ₂` monotonicity; Frank–Wolfe observable gap, `2 L D²/(T+2)` rate in any `E`, exact `|supp_T| ≤ T + 1` vertex sparsity, and Jaggi (2013) universal `1/(4(T+1))` simplex lower bound (`d ≥ 2(T+1)`). Gap: full multi-D matrix-Hessian self-concordant Newton step & away-step linear FW convergence on polytopes. |
 | **`M-14`** | `M` | Martingales, Optional Stopping, Ville/E-Values & Sharp Concentration | 🟡 PROTOTYPE | `M48` (223rd Lean file!) — finite partition filtration (zero-atom safe), unconditional tower law, Doob Optional Stopping (`S_τ ≤ S_0`, `M_τ = M_0`, `S_0 ≤ S_τ`), **Ville maximal supermartingale inequality** `P(∃ t ≤ T, E_t ≥ 1/α) ≤ α`, Doob maximal submartingale & exact **Doob `L²` maximal inequality** `𝔼[(max S_t)²] ≤ 4 𝔼[S_T²]` (finite layer-cake + CS); fiber-adaptive Azuma–Hoeffding (reusing `D40.hoeffding_cgf_le`), elementary Bernstein MGF `exp x ≤ 1 + x + x²/(2(1-x/3))` (`x < 3`) & predictable-variance martingale Bernstein `exp(-ε²/(2(V+Kε/3)))`, and exact **McDiarmid bounded-differences** on arbitrary finite product spaces `Fin n → A` (closing `M-10`'s gap!); bounded-`τ` Wald 1st & 2nd identities (`μ 𝔼[τ]`, `σ² 𝔼[τ]`) & Kelly log-optimal betting `e`-process (`λ* = 2p-1`, exact `D_KL(p ‖ 1/2) > 0`); plus 2-step doubling Ville tightness (`1/2` vs `1/4`), Bernstein `75/16 > 9/2`, & `p = 3/4` Kelly witnesses. Gap: stopped random-quadratic-variation Freedman (`⟨M⟩_t ≤ V`), unbounded integrable stopping times (`𝔼[τ] < ∞`), and `MeasureTheory` continuous-time Doob/Azuma martingales. |
+| **`A-14`** | `A` | Harmonic Analysis, Circulant/CNN Equivariance, Uncertainty, Aliasing & Haar/FNO | 🟡 PROTOTYPE | `A49` (224th Lean file, **2,001 verified declarations milestone!**) — exact `ZMod N` unitary DFT/IDFT inversion, Plancherel/Parseval, Convolution Theorem, two-sided spectral norm envelope & eigenmode sharpness, and exact **`CNN iff Circulant`** (`L ∘ shift1 = shift1 ∘ L ↔ ∃ h, L = circConv h`, collapsing `N² → N`); exact **Donoho–Stark uncertainty** `N ≤ |supp x| · |supp x̂|`, AM-GM `2√N`, & tightness on every divisor Dirac comb `N = m d`; exact stride-`s` spectral folding, unified single-rep-per-coset Shannon–Nyquist recovery (low-pass, symmetric, bandpass), `s ≥ 2` orthogonal aliasing collision (`‖u - v‖₂² = 2N`), exact FNO projection (`P² = P, P* = P`, Pythagorean split, `(1/N) ∑_{k ∉ K} ‖x̂_k‖²` residual), & NeRF shift-invariant kernel `∑ cos(b_j(x-y))`; exact 1-level & `L`-level dyadic Haar MRA energy conservation, U-Net skip exactness vs. bottleneck `‖d‖₂²` error (100% erasure of `(-1)^i`), plus `N = 6` comb, `N = 4` aliasing/averaging filter, & 2-level Haar `(1, -1, 3, 1)` witnesses. Gap: continuous-domain `ℝ^d` Fourier transform / Paley–Wiener, nonlinear FNO multi-layer approximation rates, and Daubechies higher-order wavelets. |
 
 
 ---
@@ -216,7 +217,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`E24`** (13 thms): E24: Twin Indefinite `Sym(2)` Warped Cone, Universal `-1/3` Anti-Scalar Duality, — `L = 3` Real Matrix Pullbac…
 - **`E25`** (5 thms): E25: All-Depth Balanced Indefinite Matrix Pullback, Infinite-Depth Curvature Convergence — (Outer `1 + sec²(2φ…
 
-### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (47 modules)
+### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (48 modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -264,6 +265,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A45`** (4 thms): A45 (`A-11` | New Level-2 Frontier: Approximation Theory, Barron Spaces & Depth-Rate Separations): — Maurey–Ba…
 - **`A46`** (6 thms): A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence…
 - **`A47`** (3 thms): A47 (`A-13` | NEW Level-2 Frontier: Spectral Graph Theory, Expanders & Electrical Flows)
+- **`A49`** (4 thms): A49 — Harmonic Analysis, Circulant/CNN Equivariance, Donoho–Stark Uncertainty, Aliasing & Haar/FNO (`A-14`)
 
 ### Pillar 3 (`O`) — Optimizers & Large-Step Stability (48 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
@@ -418,6 +420,109 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
 
+### `A49` — A49 — Harmonic Analysis, Circulant/CNN Equivariance, Donoho–Stark Uncertainty, Aliasing & Haar/FNO (`A-14`)
+*File*: `TheoryLab/NNSubRiemannian/A49HarmonicCirculantAliasingAndHaar.lean` (1267 lines | 4 theorems, 18 lemmas, 16 defs)
+
+```lean
+theorem dft_unitary_convolution_and_circulant_iff {N : ℕ} [NeZero N] :
+    (∀ x : ZMod N → ℂ, idft N (dft N x) = x) ∧
+    (∀ y : ZMod N → ℂ, dft N (idft N y) = y) ∧
+    (∀ x y : ZMod N → ℂ,
+      ∑ k : ZMod N, dft N x k * starRingEnd ℂ (dft N y k) =
+        (N : ℂ) * ∑ n : ZMod N, x n * starRingEnd ℂ (y n)) ∧
+    (∀ x : ZMod N → ℂ,
+      ∑ k : ZMod N, ‖dft N x k‖ ^ 2 = (N : ℝ) * ∑ n : ZMod N, ‖x n‖ ^ 2) ∧
+    (∀ h x : ZMod N → ℂ, ∀ k : ZMod N,
+      dft N (circConv N h x) k = dft N h k * dft N x k) ∧
+    (∀ (h x : ZMod N → ℂ) (m M : ℝ),
+      0 ≤ m → (∀ k, m ≤ ‖dft N h k‖) → (∀ k, ‖dft N h k‖ ≤ M) →
+      m ^ 2 * ∑ n : ZMod N, ‖x n‖ ^ 2 ≤ ∑ n : ZMod N, ‖circConv N h x n‖ ^ 2 ∧
+      ∑ n : ZMod N, ‖circConv N h x n‖ ^ 2 ≤ M ^ 2 * ∑ n : ZMod N, ‖x n‖ ^ 2) ∧
+    (∀ (h : ZMod N → ℂ) (k₀ : ZMod N),
+      (∀ n, circConv N h (fun j => eChar N (k₀ * j)) n = dft N h k₀ * eChar N (k₀ * n)) ∧
+      ∑ n : ZMod N, ‖circConv N h (fun j => eChar N (k₀ * j)) n‖ ^ 2 =
+        ‖dft N h k₀‖ ^ 2 * ∑ n : ZMod N, ‖eChar N (k₀ * n)‖ ^ 2) ∧
+    (∀ L : (ZMod N → ℂ) →ₗ[ℂ] (ZMod N → ℂ),
+      (∀ x, L (shift1 N x) = shift1 N (L x)) ↔
+      ∃ h : ZMod N → ℂ, ∀ x, L x = circConv N h x) ∧
+    (∀ L : (ZMod N → ℂ) →ₗ[ℂ] (ZMod N → ℂ),
+      (∀ x, L (shift1 N x) = shift1 N (L x)) →
+      ∀ k₀ : ZMod N, L (fun j => eChar N (k₀ * j)) =
+        dft N (L (fun j => if j = 0 then 1 else 0)) k₀ • (fun j => eChar N (k₀ * j)))
+
+theorem donoho_stark_uncertainty_and_tightness {N : ℕ} [NeZero N] :
+    (∀ x : ZMod N → ℂ, (∃ n, x n ≠ 0) →
+      N ≤ zSuppCard x * zSuppCard (dft N x) ∧
+      2 * Real.sqrt (N : ℝ) ≤ (zSuppCard x : ℝ) + (zSuppCard (dft N x) : ℝ)) ∧
+    (∀ m d : ℕ, 0 < m → 0 < d → N = m * d →
+      zSuppCard (diracComb N d) = m ∧
+      zSuppCard (dft N (diracComb N d)) = d ∧
+      zSuppCard (diracComb N d) * zSuppCard (dft N (diracComb N d)) = N)
+
+theorem nyquist_aliasing_folding_and_fno_truncation :
+    (∀ {N s M : ℕ} [NeZero N] [NeZero M] (hs : 0 < s) (hN : N = s * M)
+      (x : ZMod N → ℂ) (q : ZMod M),
+      dft M (subSample N s M x) q =
+        (1 / (s : ℂ)) * ∑ j : Fin s, dft N x ((q.val + j.val * M : ℕ) : ZMod N)) ∧
+    (∀ {N s M : ℕ} [NeZero N] [NeZero M] (hs : 0 < s) (hN : N = s * M)
+      (B : Finset (ZMod N))
+      (hband : ∀ k₁ ∈ B, ∀ k₂ ∈ B, k₁.val % M = k₂.val % M → k₁ = k₂)
+      (x : ZMod N → ℂ),
+      (∀ k, k ∉ B → dft N x k = 0) →
+      (∀ k ∈ B, dft N x k = (s : ℂ) * dft M (subSample N s M x) (k.val : ZMod M)) ∧
+      (∀ n : ZMod N,
+        x n = (1 / (M : ℂ)) * ∑ k ∈ B,
+          dft M (subSample N s M x) (k.val : ZMod M) * eChar N (k * n))) ∧
+    (∀ {N s M : ℕ} [NeZero N] [NeZero M] (hs : 2 ≤ s) (hN : N = s * M) (q : ZMod M),
+      let u : ZMod N → ℂ := fun n => eChar N ((q.val : ZMod N) * n)
+      let v : ZMod N → ℂ := fun n => eChar N (((q.val + M : ℕ) : ZMod N) * n)
+      subSample N s M u = subSample N s M v ∧
+      ∑ n : ZMod N, u n * starRingEnd ℂ (v n) = 0 ∧
+      ∑ n : ZMod N, ‖u n - v n‖ ^ 2 = 2 * (N : ℝ)) ∧
+    (∀ {N : ℕ} [NeZero N] (K : Finset (ZMod N)) (x y : ZMod N → ℂ),
+      fnoProj N K (fnoProj N K x) = fnoProj N K x ∧
+      ∑ n : ZMod N, fnoProj N K x n * starRingEnd ℂ (y n) =
+        ∑ n : ZMod N, x n * starRingEnd ℂ (fnoProj N K y n) ∧
+      ∑ n : ZMod N, ‖x n - fnoProj N K x n‖ ^ 2 =
+        (1 / (N : ℝ)) * ∑ k ∈ Finset.univ.filter (· ∉ K), ‖dft N x k‖ ^ 2 ∧
+      ∑ n : ZMod N, ‖x n‖ ^ 2 =
+        ∑ n : ZMod N, ‖fnoProj N K x n‖ ^ 2 + ∑ n : ZMod N, ‖x n - fnoProj N K x n‖ ^ 2) ∧
+    (∀ {m : ℕ} (b : Fin m → ℝ) (x y : ℝ),
+      nerfDot (nerfEnc b x) (nerfEnc b y) = ∑ j : Fin m, Real.cos (b j * (x - y)) ∧
+      nerfDot (nerfEnc b x) (nerfEnc b x) = (m : ℝ))
+
+theorem haar_mra_orthogonal_unet_and_a49_witness :
+    (∀ (M : ℕ) (x : Fin (2 * M) → ℝ),
+      haarSynth M (haarCoarse M x) (haarDetail M x) = x ∧
+      (∑ k : Fin M, ((haarCoarse M x k) ^ 2 + (haarDetail M x k) ^ 2)) =
+        ∑ i : Fin (2 * M), (x i) ^ 2 ∧
+      (∑ i : Fin (2 * M), (x i - haarSynth M (haarCoarse M x) 0 i) ^ 2) =
+        ∑ k : Fin M, (haarDetail M x k) ^ 2) ∧
+    (∀ (M : ℕ),
+      let alt : Fin (2 * M) → ℝ := fun i => if i.val % 2 = 0 then 1 else -1
+      haarCoarse M alt = 0 ∧
+      haarSynth M (haarCoarse M alt) 0 = 0 ∧
+      ∑ i : Fin (2 * M), (alt i - haarSynth M (haarCoarse M alt) 0 i) ^ 2 = (2 * M : ℝ)) ∧
+    (∀ (L : ℕ) (x : Fin (2 ^ L) → ℝ),
+      (haarPyramidRoot L x) ^ 2 + haarPyramidDetailEnergy L x =
+        ∑ i : Fin (2 ^ L), (x i) ^ 2) ∧
+    (zSuppCard (diracComb 6 3) = 2 ∧
+     zSuppCard (dft 6 (diracComb 6 3)) = 3 ∧
+     zSuppCard (diracComb 6 3) * zSuppCard (dft 6 (diracComb 6 3)) = 6) ∧
+    (let u : ZMod 4 → ℂ := fun n => eChar 4 (((1 : ZMod 2).val : ZMod 4) * n)
+     let v : ZMod 4 → ℂ := fun n => eChar 4 ((((1 : ZMod 2).val + 2 : ℕ) : ZMod 4) * n)
+     subSample 4 2 2 u = subSample 4 2 2 v ∧
+     ∑ n : ZMod 4, ‖u n - v n‖ ^ 2 = 8) ∧
+    (let h : ZMod 4 → ℂ := fun n => if n = 0 ∨ n = 1 then (1 / 2 : ℂ) else 0
+     dft 4 h 0 = 1 ∧ dft 4 h 2 = 0) ∧
+    (let x : Fin (2 ^ 2) → ℝ := fun i =>
+       match i.val with | 0 => 1 | 1 => -1 | 2 => 3 | _ => 1
+     (haarPyramidRoot 2 x) ^ 2 = 4 ∧
+     haarPyramidDetailEnergy 2 x = 8 ∧
+     ∑ i : Fin (2 ^ 2), (x i) ^ 2 = 12)
+
+```
+
 ### `M48` — M48 (`M-14` | NEW Level-2 Frontier: Martingales, Ville/E-Values & Sharp Concentration)
 *File*: `TheoryLab/NNSubRiemannian/M48MartingalesVilleAndConcentration.lean` (1826 lines | 4 theorems, 21 lemmas, 15 defs)
 
@@ -509,152 +614,5 @@ theorem martingale_concentration_m48_witness :
      9 * (2 * (5 : ℝ) ^ 2 / 100) < (5 : ℝ) ^ 2 / (2 * (1 + 1 * 5 / 3))) ∧
     (kellyLogGrowth (3 / 4) (1 / 2) = (3 / 4 : ℝ) * Real.log (3 / 2) + (1 / 4 : ℝ) * Real.log (1 / 2) ∧
      0 < kellyLogGrowth (3 / 4) (1 / 2))
-
-```
-
-### `O48` — O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)
-*File*: `TheoryLab/NNSubRiemannian/O48KKTSelfConcordanceAndFrankWolfe.lean` (1296 lines | 4 theorems, 7 lemmas, 6 defs)
-
-```lean
-theorem kkt_saddle_and_penalty_dichotomy :
-    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar : X) (lamStar : Fin m → ℝ),
-      IsKKTSaddle f g xStar lamStar ↔
-        (∀ i, g i xStar ≤ 0) ∧ (∀ i, 0 ≤ lamStar i) ∧
-        (∀ x lam, (∀ i, 0 ≤ lam i) →
-          lagrangian f g xStar lam ≤ lagrangian f g xStar lamStar ∧
-          lagrangian f g xStar lamStar ≤ lagrangian f g x lamStar)) ∧
-    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar : X) (lamStar : Fin m → ℝ),
-      IsKKTSaddle f g xStar lamStar →
-      (∀ x, (∀ i, g i x ≤ 0) → f xStar ≤ f x) ∧
-      (∀ x lam, (∀ i, g i x ≤ 0) → (∀ i, 0 ≤ lam i) →
-        lagrangian f g xStar lam ≤ f xStar ∧ f xStar ≤ f x)) ∧
-    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar : X) (lamStar : Fin m → ℝ)
-      (rho : ℝ),
-      IsKKTSaddle f g xStar lamStar →
-      (∀ i, lamStar i ≤ rho) →
-      (∀ x, exactL1Penalty f g rho xStar ≤ exactL1Penalty f g rho x) ∧
-      ((∀ i, lamStar i < rho) →
-        ∀ x, (∀ y, exactL1Penalty f g rho x ≤ exactL1Penalty f g rho y) →
-          (∀ i, g i x ≤ 0) ∧ f x = f xStar)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
-      (f : E → ℝ) (g : Fin m → E → ℝ) (xStar v : E) (df : ℝ) (dg : Fin m → ℝ),
-      (∀ i, g i xStar ≤ 0) →
-      HasDerivAt (fun t : ℝ => f (xStar + t • v)) df 0 →
-      (∀ i, HasDerivAt (fun t : ℝ => g i (xStar + t • v)) (dg i) 0) →
-      df < 0 →
-      ∀ rho : ℝ, ¬ ∀ x : E, quadL2Penalty f g rho xStar ≤ quadL2Penalty f g rho x) ∧
-    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar xRho : X)
-      (lamStar : Fin m → ℝ) (rho : ℝ),
-      0 < rho →
-      IsKKTSaddle f g xStar lamStar →
-      quadL2Penalty f g rho xRho ≤ quadL2Penalty f g rho xStar →
-      ∑ i : Fin m, (max 0 (g i xRho)) ^ 2 ≤ 4 * (∑ i : Fin m, (lamStar i) ^ 2) / rho ^ 2) ∧
-    (∀ a μ rho : ℝ, 0 < a → 0 ≤ μ → 0 < rho →
-      (∀ r : ℝ, r < a → ∀ M : ℝ, ∃ x : ℝ, 0 ≤ x ∧
-        exactL1Penalty (fun t => -a * t) (fun _ : Fin 1 => fun t => t) r x < M) ∧
-      (let xRho := a / (μ + rho)
-       0 < xRho ∧
-       (∀ x : ℝ,
-         quadL2Penalty (fun t => (μ / 2) * t ^ 2 - a * t) (fun _ : Fin 1 => fun t => t) rho xRho ≤
-         quadL2Penalty (fun t => (μ / 2) * t ^ 2 - a * t) (fun _ : Fin 1 => fun t => t) rho x)))
-
-theorem self_concordant_barriers_and_newton :
-    IsSelfConcordant1D (fun x => -Real.log x) (fun x => -(x⁻¹)) (fun x => (x ^ 2)⁻¹)
-      (fun x => -2 * (x ^ 3)⁻¹) (Set.Ioi 0) ∧
-    (∀ {f f' f'' f''' g g' g'' g''' : ℝ → ℝ} {I : Set ℝ},
-      IsSelfConcordant1D f f' f'' f''' I →
-      IsSelfConcordant1D g g' g'' g''' I →
-      IsSelfConcordant1D (fun x => f x + g x) (fun x => f' x + g' x)
-        (fun x => f'' x + g'' x) (fun x => f''' x + g''' x) I) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
-      (a : Fin m → E) (b : Fin m → ℝ) (x y : E),
-      (∀ i, 0 < b i - inner ℝ (a i) x) →
-      (∑ i : Fin m, (inner ℝ (a i) (y - x) / (b i - inner ℝ (a i) x)) ^ 2) < 1 →
-      ∀ i, 0 < b i - inner ℝ (a i) y) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
-      (a : Fin m → E) (b : Fin m → ℝ) (x v : E) (I : Set ℝ),
-      (∀ t ∈ I, ∀ i, 0 < b i - inner ℝ (a i) (x + t • v)) →
-      (∃ i, inner ℝ (a i) v ≠ 0) →
-      IsSelfConcordant1D
-        (fun t => -∑ i : Fin m, Real.log (b i - inner ℝ (a i) (x + t • v)))
-        (fun t => ∑ i : Fin m, inner ℝ (a i) v / (b i - inner ℝ (a i) (x + t • v)))
-        (fun t => ∑ i : Fin m, (inner ℝ (a i) v / (b i - inner ℝ (a i) (x + t • v))) ^ 2)
-        (fun t => 2 * ∑ i : Fin m, (inner ℝ (a i) v / (b i - inner ℝ (a i) (x + t • v))) ^ 3) I) ∧
-    (∀ (f f' f'' f''' : ℝ → ℝ),
-      0 < f'' 0 →
-      let lam := |f' 0| / Real.sqrt (f'' 0)
-      let xPlus := -(1 / (1 + lam)) * (f' 0 / f'' 0)
-      IsSelfConcordant1D f f' f'' f''' (Set.uIcc 0 xPlus) →
-      f xPlus ≤ f 0 - scOmega lam) ∧
-    (∀ (f f' f'' f''' : ℝ → ℝ),
-      0 < f'' 0 →
-      let lam := |f' 0| / Real.sqrt (f'' 0)
-      let d := -f' 0 / f'' 0
-      lam < 1 →
-      IsSelfConcordant1D f f' f'' f''' (Set.uIcc 0 d) →
-      let lamPlus := |f' d| / Real.sqrt (f'' d)
-      lamPlus ≤ lam ^ 2 * (1 + lam) / (1 - lam) ∧
-      lam ^ 2 * (1 + lam) / (1 - lam) ≤ (lam / (1 - lam)) ^ 2 ∧
-      (0 < lam → lam < (3 - Real.sqrt 5) / 2 → lamPlus < lam)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
-      (f : E → ℝ) (gradF : E → E) (a : Fin m → E) (b : Fin m → ℝ)
-      (xMu x : E) (μ : ℝ),
-      0 < μ →
-      (∀ i, 0 < b i - inner ℝ (a i) xMu) →
-      (∀ i, inner ℝ (a i) x ≤ b i) →
-      f xMu + inner ℝ (gradF xMu) (x - xMu) ≤ f x →
-      gradF xMu + μ • ∑ i : Fin m, (1 / (b i - inner ℝ (a i) xMu)) • a i = 0 →
-      f xMu - f x ≤ (m : ℝ) * μ)
-
-theorem frank_wolfe_rate_sparsity_and_lower_bound :
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (f : E → ℝ) (gradF : E → E) (C : Set E) (x s xStar : E),
-      xStar ∈ C →
-      f x + inner ℝ (gradF x) (xStar - x) ≤ f xStar →
-      (∀ y ∈ C, inner ℝ (gradF x) (x - y) ≤ inner ℝ (gradF x) (x - s)) →
-      f x - f xStar ≤ inner ℝ (gradF x) (x - s)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (f : E → ℝ) (gradF : E → E) (C : Set E) (x s : ℕ → E) (xStar : E) (L D : ℝ),
-      0 ≤ L → 0 ≤ D → xStar ∈ C →
-      (∀ t, x t ∈ C ∧ s t ∈ C) →
-      (∀ u ∈ C, ∀ v ∈ C, ‖u - v‖ ≤ D) →
-      (∀ u v, f v ≤ f u + inner ℝ (gradF u) (v - u) + (L / 2) * ‖v - u‖ ^ 2) →
-      (∀ u, f u + inner ℝ (gradF u) (xStar - u) ≤ f xStar) →
-      (∀ t, ∀ y ∈ C, inner ℝ (gradF (x t)) (x t - y) ≤ inner ℝ (gradF (x t)) (x t - s t)) →
-      (∀ t, x (t + 1) = (1 - 2 / ((t : ℝ) + 2)) • x t + (2 / ((t : ℝ) + 2)) • s t) →
-      ∀ T : ℕ, 1 ≤ T → f (x T) - f xStar ≤ 2 * L * D ^ 2 / ((T : ℝ) + 2)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (x s : ℕ → E) (γ : ℕ → ℝ),
-      (∀ t, 0 ≤ γ t ∧ γ t ≤ 1) →
-      (∀ t, x (t + 1) = (1 - γ t) • x t + γ t • s t) →
-      ∀ T : ℕ, ∃ (supp : Finset E) (w : E → ℝ),
-        supp.card ≤ T + 1 ∧
-        (∀ v ∈ supp, 0 ≤ w v) ∧
-        (∑ v ∈ supp, w v = 1) ∧
-        (∑ v ∈ supp, w v • v = x T)) ∧
-    (∀ (d k : ℕ) (S : Finset (Fin d)) (x : Fin d → ℝ),
-      S.card = k → 1 ≤ k → k ≤ d →
-      (∀ i, 0 ≤ x i) → (∑ i : Fin d, x i = 1) →
-      (∀ i, i ∉ S → x i = 0) →
-      ((d : ℝ) - (k : ℝ)) / (2 * (d : ℝ) * (k : ℝ)) ≤
-        (1 / 2 : ℝ) * ∑ i : Fin d, (x i - 1 / (d : ℝ)) ^ 2 ∧
-      (∀ T : ℕ, k ≤ T + 1 → 2 * (T + 1) ≤ d →
-        1 / (4 * ((T : ℝ) + 1)) ≤ (1 / 2 : ℝ) * ∑ i : Fin d, (x i - 1 / (d : ℝ)) ^ 2))
-
-theorem kkt_sc_fw_o48_witness :
-    ((∀ x : ℝ, exactL1Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) 3 0 ≤
-        exactL1Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) 3 x) ∧
-     exactL1Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) 1 10 = -10 ∧
-     (∀ rho : ℝ, 0 < rho →
-       quadL2Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) rho (2 / rho) = -2 / rho ∧
-       -2 / rho < 0)) ∧
-    (|-2 * ((1 / 2 : ℝ) ^ 3)⁻¹| = 2 * ((1 / 2 : ℝ) ^ 2)⁻¹ * Real.sqrt ((1 / 2 : ℝ) ^ 2)⁻¹ ∧
-     ((-Real.log 1 + 2 * 1) - (-Real.log (1 / 2) + 2 * (1 / 2)) = scOmega 1) ∧
-     ((1 / 4 : ℝ) ^ 2 * (1 + 1 / 4) / (1 - 1 / 4) < 1 / 4)) ∧
-    (∀ (S : Finset (Fin 8)) (x : Fin 8 → ℝ),
-      S.card ≤ 4 → 1 ≤ S.card →
-      (∀ i, 0 ≤ x i) → (∑ i : Fin 8, x i = 1) → (∀ i, i ∉ S → x i = 0) →
-      (1 / 16 : ℝ) ≤ (1 / 2 : ℝ) * ∑ i : Fin 8, (x i - 1 / 8) ^ 2 ∧
-      (2 * (1 : ℝ) * 2 / ((3 : ℝ) + 2) = 4 / 5))
 
 ```
