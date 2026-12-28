@@ -23,7 +23,6 @@ import TheoryLab.NNSubRiemannian.E14DeepSymRootAndScalar
 import TheoryLab.NNSubRiemannian.E15UniversalSpdNoMirror
 import TheoryLab.NNSubRiemannian.E16MatrixArcsinh
 import TheoryLab.NNSubRiemannian.E17DiagonalQPotential
-
 import TheoryLab.NNSubRiemannian.E18AllDepthDaleckiiKrein
 import TheoryLab.NNSubRiemannian.E19LoewnerDepthSpeedup
 import TheoryLab.NNSubRiemannian.E20ArcsinhAlignCurvature
@@ -232,3 +231,4 @@ import TheoryLab.NNSubRiemannian.O50FarkasMinimaxSubmodularAndAdversarial
 import TheoryLab.NNSubRiemannian.M50SparseRecoveryRIPLassoAndNuclearSVT
 import TheoryLab.NNSubRiemannian.A50HamiltonianSymplecticAdjointAndRealNVP
 import TheoryLab.NNSubRiemannian.D50LorenzHopfLotkaVolterraAndSIR
+import TheoryLab.NNSubRiemannian.O51LQRRiccatiKalmanAndPontryagin
