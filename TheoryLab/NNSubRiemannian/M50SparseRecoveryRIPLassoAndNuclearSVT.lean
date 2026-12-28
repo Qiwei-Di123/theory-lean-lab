@@ -753,7 +753,7 @@ theorem nsp_iff_and_rip_recovery :
                 have hstep := hblock_l2_le head nxt hrel.1
                   (hcs nxt (List.mem_cons_of_mem head List.mem_cons_self)) hrel.2
                 have htail := ih nxt hrest fun B hB => hcs B (List.mem_cons_of_mem head hB)
-                simp only [List.map_cons, List.sum_cons, add_div]
+                simp only [List.map_cons, List.sum_cons, add_div] at htail ⊢
                 linarith
           have h1 := hchain_sum B₁ rest hb_ch (fun B hB => (hb_info B hB).1)
           have hsum_eq : (((B₁ :: rest).map fun B => ∑ a ∈ B, |h a|).sum) = ∑ j ∈ Sᶜ, |h j| := by
@@ -1251,7 +1251,9 @@ theorem lasso_re_rate_and_irrepresentable :
           ∑ l : Fin d, X i l * (βhat l - βstar l) := fun i => by
         simp only [y, mul_sub, Finset.sum_sub_distrib]
       simp only [lassoObj, hy_res]
-      linarith [mul_le_mul_of_nonneg_left (le_of_eq hl1) hlam.le]
+      have hl1_mul : lam * l1Norm (fun l => βhat l + t * eVec k l) - lam * l1Norm βhat =
+          lam * (|βhat k + t| - |βhat k|) := by rw [← mul_sub, hl1]
+      linarith [hsq, hl1_mul]
     have hg_S : ∀ k ∈ S, g k = -lam * z k := by
       intro k hk
       by_contra hne
@@ -1313,19 +1315,20 @@ theorem lasso_re_rate_and_irrepresentable :
         by_contra hlt; push_neg at hlt
         let c : ℝ := σ * g j - lam
         have hc_pos : 0 < c := by linarith
-        let t : ℝ := σ * (c / (a + 1))
+        let t : ℝ := -σ * (c / (a + 1))
         have ht_abs : |t| = c / (a + 1) := by
-          dsimp only [t]; rw [abs_mul, abs_of_pos (div_pos hc_pos hden)]
+          dsimp only [t]; rw [abs_mul, abs_neg, abs_of_pos (div_pos hc_pos hden)]
           rcases hσ with rfl | rfl <;> norm_num
         have hge := h1d j t
         have hsh := hshift j t
         rw [show βhat j = 0 by exact hhat0 j ‹j ∉ S›, zero_add, abs_zero, sub_zero, ht_abs] at hsh
         have ht_sq : t ^ 2 = (c / (a + 1)) ^ 2 := by
           dsimp only [t]; rcases hσ with rfl | rfl <;> ring
-        have ht_g : t * g j = (c / (a + 1)) * (σ * g j) := by dsimp only [t]; ring
+        have ht_g : t * g j = -((c / (a + 1)) * (σ * g j)) := by dsimp only [t]; ring
         rw [ht_sq, ht_g] at hsh
-        have : 0 ≤ (1 / 2 : ℝ) * (c / (a + 1)) ^ 2 * a - (c / (a + 1)) * c := by
-          dsimp only [c]; linarith
+        have hrew : -((c / (a + 1)) * (σ * g j)) + lam * (c / (a + 1)) = -((c / (a + 1)) * c) := by
+          dsimp only [c]; ring
+        have : 0 ≤ (1 / 2 : ℝ) * (c / (a + 1)) ^ 2 * a - (c / (a + 1)) * c := by linarith
         have hbound : (c / (a + 1)) * a ≤ c :=
           calc (c / (a + 1)) * a ≤ (c / (a + 1)) * (a + 1) :=
                 mul_le_mul_of_nonneg_left (by linarith) (div_nonneg hc_pos.le hden.le)
@@ -1355,7 +1358,8 @@ theorem lasso_re_rate_and_irrepresentable :
         _ = ∑ i : Fin m, (∑ l : Fin d, X i l * w l) * ∑ k ∈ S, X i k * (βhat k - βstar k) := by
             simp_rw [Finset.sum_mul]; rw [Finset.sum_comm]
             refine Finset.sum_congr rfl fun i _ => ?_
-            rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ => by ring
+            rw [Finset.sum_mul]
+            refine Finset.sum_congr rfl fun k _ => by ring
         _ = ∑ k ∈ S, w k * g k := by
             calc ∑ i : Fin m, (∑ l : Fin d, X i l * w l) *
                     ∑ k ∈ S, X i k * (βhat k - βstar k)
@@ -1833,7 +1837,7 @@ theorem sparse_rip_lasso_svt_m50_witness :
         rw [hTB] at hvn; nlinarith
       have hT_le : symNucNorm T hT ≤ 4 := by
         let Q : Matrix (Fin 2) (Fin 2) ℝ :=
-          (Real.sqrt 2)⁻¹ • ![![1, 1], ![1, -1]]
+          ![![(Real.sqrt 2)⁻¹, (Real.sqrt 2)⁻¹], ![(Real.sqrt 2)⁻¹, -(Real.sqrt 2)⁻¹]]
         have hs2 : Real.sqrt 2 ≠ 0 := Real.sqrt_ne_zero'.mpr (by norm_num)
         have hs2_sq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
         have hQ1 : Qᵀ * Q = 1 := by
