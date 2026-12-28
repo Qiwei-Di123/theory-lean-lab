@@ -751,8 +751,8 @@ private lemma ising_decimation_rg_aux (K : ℝ) :
         show 2 * Real.sqrt (Real.cosh (2 * K)) * Real.sqrt (Real.cosh (2 * K)) =
           2 * Real.sqrt (Real.cosh (2 * K)) ^ 2 by ring,
         Real.sq_sqrt hc_pos.le, Real.cosh_eq]; ring
-    · field_simp [hsq_pos.ne']
-    · field_simp [hsq_pos.ne']
+    · field_simp [hsq_pos.ne']; norm_num
+    · field_simp [hsq_pos.ne']; norm_num
     · rw [← Real.exp_neg, hE2, hEi2,
         show 2 * Real.sqrt (Real.cosh (2 * K)) * Real.sqrt (Real.cosh (2 * K)) =
           2 * Real.sqrt (Real.cosh (2 * K)) ^ 2 by ring,
@@ -1598,11 +1598,11 @@ theorem bkt_rg_and_lotka_volterra_competition :
         set z := a * ℓ + c
         have hz_pos : 0 < z := by nlinarith
         have hm : Real.exp z * Real.exp (-2 * z) = Real.exp (-z) := by rw [← Real.exp_add]; congr 1; ring
-        rw [show (1 + Real.exp (-2 * z)) / (1 - Real.exp (-2 * z)) =
+        rw [mul_div_assoc, div_div_div_cancel_right₀ (by norm_num : (2 : ℝ) ≠ 0),
+          show (1 + Real.exp (-2 * z)) / (1 - Real.exp (-2 * z)) =
             (Real.exp z * (1 + Real.exp (-2 * z))) / (Real.exp z * (1 - Real.exp (-2 * z))) by
               rw [mul_div_mul_left _ _ (Real.exp_pos z).ne'],
           mul_add, mul_sub, mul_one, hm]
-        ring
       have hexp0 : Tendsto (fun ℓ : ℝ => Real.exp (-2 * (a * ℓ + c))) atTop (nhds 0) :=
         Real.tendsto_exp_atBot.comp
           ((tendsto_atBot_add_const_right _ (-2 * c)
@@ -1811,7 +1811,7 @@ theorem ness_rg_coalescent_bkt_d54_witness :
     refine ⟨hval, ?_⟩
     have h := (fluctuation_jarzynski_schnakenberg_and_tur (Ω := Fin 1) (S := Fin 1)).2.2.2
       3 2 1 (by omega) (by norm_num) (by norm_num) (by norm_num)
-    rw [← hval]; convert h.2 using 2; norm_num
+    have h2 := h.2; dsimp only at h2; norm_num at h2; linarith
   · intro K
     rw [pow_two]
     simp only [isingT, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two,
