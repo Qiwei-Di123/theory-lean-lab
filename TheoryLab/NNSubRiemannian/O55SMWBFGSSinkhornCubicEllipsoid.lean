@@ -284,7 +284,12 @@ private lemma bfgs_core_lemma {n : ℕ}
       simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.add_mul, Matrix.mul_one,
         Matrix.mul_smul, Matrix.smul_mul, hB_s, vecMulVec_mul_vecMulVec, smul_smul, hBs_s]
       ext i j; simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
-      dsimp only [ρ, β, Bs]; field_simp [ne_of_gt hsBs, ne_of_gt hys]; ring
+      have hρ_c : (y ⬝ᵥ s)⁻¹ * (y ⬝ᵥ s) = 1 := inv_mul_cancel₀ (ne_of_gt hys)
+      have hβ_c : (s ⬝ᵥ B.mulVec s)⁻¹ * (s ⬝ᵥ B.mulVec s) = 1 := inv_mul_cancel₀ (ne_of_gt hsBs)
+      dsimp only [ρ, β, Bs]
+      linear_combination
+        ((y ⬝ᵥ s)⁻¹ * Matrix.vecMulVec (B.mulVec s) y i j) * hβ_c -
+        ((y ⬝ᵥ s)⁻¹ * Matrix.vecMulVec y y i j) * hρ_c
     have hBp_s : (B - β • Matrix.vecMulVec Bs Bs + ρ • Matrix.vecMulVec y y) *
         (ρ • Matrix.vecMulVec s s) = ρ • Matrix.vecMulVec y s := by
       simp only [Matrix.mul_smul, Matrix.add_mul, Matrix.sub_mul, Matrix.smul_mul,
