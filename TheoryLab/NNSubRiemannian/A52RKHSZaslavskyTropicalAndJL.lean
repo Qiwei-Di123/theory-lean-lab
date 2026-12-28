@@ -306,7 +306,7 @@ private lemma gsProj_orth {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
         exact hall _ hmem
       rw [show inner ℝ ((f - f₁) - c • a') a = inner ℝ ((f - f₁) - c • a') (a' + gsProj rest a) by rw [← ha_eq]]
       simp only [inner_sub_left, inner_add_right, real_inner_smul_left,
-        horth1, horth2, mul_zero, add_zero]
+        horth1, horth2, mul_zero]
       by_cases h0 : ‖a'‖ = 0
       · have : a' = 0 := norm_eq_zero.mp h0
         simp [this]
@@ -314,7 +314,7 @@ private lemma gsProj_orth {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
           rw [real_inner_self_eq_norm_sq]; exact pow_ne_zero 2 h0
         simp only [c, h0, ↓reduceIte]
         field_simp
-        ring
+        rw [inner_sub_left]; ring
     · rw [hres, inner_sub_left, inner_smul_left, gsProj_orth rest f x hrest, ha'_orth x hrest]
       simp
 
@@ -1439,11 +1439,14 @@ lemma rademacher_row_moments {d : ℕ} (x : Fin d → ℝ) :
         by_cases h1 : i = j ∧ k = l
         · have hn2 : ¬(i = k ∧ j = l) := fun h2 => hq ⟨h1.1, h1.1.symm.trans h2.1, h1.2⟩
           have hn3 : ¬(i = l ∧ j = k) := fun h3 => h13 ⟨h1, h3⟩
-          simp only [h1, hn2, hn3, true_or, ↓reduceIte]; norm_num
+          rw [if_pos (Or.inl h1), if_pos h1, if_neg hn2, if_neg hn3]; norm_num
         · by_cases h2 : i = k ∧ j = l
           · have hn3 : ¬(i = l ∧ j = k) := fun h3 => h23 ⟨h2, h3⟩
-            simp only [h1, h2, hn3, or_true, true_or, ↓reduceIte]; norm_num
-          · by_cases h3 : i = l ∧ j = k <;> simp [h1, h2, h3]
+            rw [if_pos (Or.inr (Or.inl h2)), if_neg h1, if_pos h2, if_neg hn3]; norm_num
+          · by_cases h3 : i = l ∧ j = k
+            · rw [if_pos (Or.inr (Or.inr h3)), if_neg h1, if_neg h2, if_pos h3]; norm_num
+            · have hno : ¬((i = j ∧ k = l) ∨ (i = k ∧ j = l) ∨ (i = l ∧ j = k)) := by tauto
+              rw [if_neg hno, if_neg h1, if_neg h2, if_neg h3]; norm_num
     simp_rw [hcnt, sub_mul, add_mul, Finset.sum_sub_distrib, Finset.sum_add_distrib]
     have t1 : ∑ i : Fin d, ∑ j : Fin d, ∑ k : Fin d, ∑ l : Fin d,
         (if i = j ∧ k = l then (1 : ℝ) else 0) * (x i * x j * x k * x l) = s2 ^ 2 := by
