@@ -20,14 +20,14 @@ projection methods, robust statistics, and game-theoretic online learning:
    - Exact finite termination in `≤ |distinct eigenvalues of A|` steps (and hence `≤ n` steps).
    - Cross-pillar bridge importing **`A45.chebPoly`**: sharp Chebyshev convergence rate
      `‖x_t - x*‖_A ≤ 2 * ((√κ - 1) / (√κ + 1))^t * ‖x₀ - x*‖_A` for all `t : ℕ` and
-     spectrum `λ_i ∈ [λ_min, λ_max]` (`0 < λ_min ≤ λ_max`, `κ = λ_max / λ_min`).
+     spectrum `λ_i ∈ [lam_min, λ_max]` (`0 < lam_min ≤ λ_max`, `κ = λ_max / lam_min`).
 
 2. **Strohmer–Vershynin Randomized Kaczmarz & Von Neumann Alternating Projections
    (`randomized_kaczmarz_and_alt_proj`)**:
    - Exact Pythagorean Kaczmarz step identity
      `‖kaczStep i x - x*‖₂² = ‖x - x*‖₂² - (⟪A_i, x - x*⟫)² / ‖A_i‖₂²`,
      row-space invariance, and full `T`-step expected linear convergence
-     `𝔼[‖x_T - x*‖₂²] ≤ (1 - λ_min / ‖A‖_F²)^T * ‖x₀ - x*‖₂²` (with `0 ≤ 1 - λ_min / ‖A‖_F²`).
+     `𝔼[‖x_T - x*‖₂²] ≤ (1 - lam_min / ‖A‖_F²)^T * ‖x₀ - x*‖₂²` (with `0 ≤ 1 - lam_min / ‖A‖_F²`).
    - Von Neumann alternating projections in **ANY real inner product space `E`** with sharp
      Friedrichs-angle contraction `‖(P_N ∘ P_M)^[t] x - P_{M ∩ N} x‖ ≤ c_F^(2t - 1) * ‖x - P_{M ∩ N} x‖`
      for all `t ≥ 1` (and `c_F^(2t)` when starting in `M`).
@@ -65,7 +65,7 @@ projection methods, robust statistics, and game-theoretic online learning:
 
 namespace TheoryLab.NNSubRiemannian.O54
 
-open scoped BigOperators RealInnerProductSpace
+open scoped BigOperators RealInnerProductSpace Matrix
 open Polynomial
 
 /-! ## Section 1: Conjugate Gradient, Krylov Optimality & `A45.chebPoly` Rate -/
@@ -270,16 +270,16 @@ private lemma cg_invariants {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
   induction k with
   | zero =>
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · intro i hi; obtain rfl : i = 0 := by omega; rfl
-    · intro i hi; obtain rfl : i = 0 := by omega; simp [cgIter]
-    · intro i hi _; obtain rfl : i = 0 := by omega; simp [cgIter]
-    · intro i hi; obtain rfl : i = 0 := by omega; simp [cgIter, r₀]
-    · intro i hi; obtain rfl : i = 0 := by omega; simp [cgIter, r₀]
-    · intro i hi; obtain rfl : i = 0 := by omega; simp [cgIter]
+    · intro i hi; obtain rfl : i = 0 := (by omega); rfl
+    · intro i hi; obtain rfl : i = 0 := (by omega); simp [cgIter]
+    · intro i hi _; obtain rfl : i = 0 := (by omega); simp [cgIter]
+    · intro i hi; obtain rfl : i = 0 := (by omega); simp [cgIter, r₀]
+    · intro i hi; obtain rfl : i = 0 := (by omega); simp [cgIter, r₀]
+    · intro i hi; obtain rfl : i = 0 := (by omega); simp [cgIter]
     · intro i hi; omega
-    · intro i hi hr; obtain rfl : i = 0 := by omega; exact hr
-    · intro j i hji hi hr; obtain rfl : i = 0 := by omega; obtain rfl : j = 0 := by omega; exact hr
-    · intro i hi; obtain rfl : i = 0 := by omega; rfl
+    · intro i hi hr; obtain rfl : i = 0 := (by omega); exact hr
+    · intro j i hji hi hr; obtain rfl : i = 0 := (by omega); obtain rfl : j = 0 := (by omega); exact hr
+    · intro i hi; obtain rfl : i = 0 := (by omega); rfl
     · intro j i hji hi; omega
     · intro j i hji hi; omega
     · intro j i hji hi; omega
@@ -303,7 +303,7 @@ private lemma cg_invariants {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hmono, ?_, ?_, ?_, ?_⟩
       · intro i hi; by_cases hik : i ≤ k
         · exact ih.res_eq i hik
-        · obtain rfl : i = k + 1 := by omega; rw [hnext]; exact ih.res_eq k le_rfl
+        · obtain rfl : i = k + 1 := (by omega); rw [hnext]; exact ih.res_eq k le_rfl
       · intro i hi; by_cases hik : i ≤ k
         · exact ih.poly_deg i hik
         · obtain rfl : i = k + 1 := by omega
@@ -312,41 +312,41 @@ private lemma cg_invariants {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
           exact ⟨h.1, h.2.1.trans (Nat.le_succ k), h.2.2.trans (Nat.le_succ k)⟩
       · intro i hi hri; by_cases hik : i ≤ k
         · exact ih.pr_exact i hik hri
-        · obtain rfl : i = k + 1 := by omega; exfalso; rw [hnext] at hri; exact hri hsr
+        · obtain rfl : i = k + 1 := (by omega); exfalso; rw [hnext] at hri; exact hri hsr
       · intro i hi; by_cases hik : i ≤ k
         · exact ih.r_poly i hik
-        · obtain rfl : i = k + 1 := by omega; rw [hnext]; exact ih.r_poly k le_rfl
+        · obtain rfl : i = k + 1 := (by omega); rw [hnext]; exact ih.r_poly k le_rfl
       · intro i hi; by_cases hik : i ≤ k
         · exact ih.p_poly i hik
-        · obtain rfl : i = k + 1 := by omega; rw [hnext]; exact ih.p_poly k le_rfl
+        · obtain rfl : i = k + 1 := (by omega); rw [hnext]; exact ih.p_poly k le_rfl
       · intro i hi; by_cases hik : i ≤ k
         · exact ih.e_poly i hik
-        · obtain rfl : i = k + 1 := by omega; rw [hnext]; exact ih.e_poly k le_rfl
+        · obtain rfl : i = k + 1 := (by omega); rw [hnext]; exact ih.e_poly k le_rfl
       · intro i hi h0; by_cases hik : i < k
         · exact ih.stop_step i hik h0
-        · obtain rfl : i = k := by omega; exact hnext
+        · obtain rfl : i = k := (by omega); exact hnext
       · intro i hi h0; by_cases hik : i ≤ k
         · exact ih.res_zero_p_zero i hik h0
-        · obtain rfl : i = k + 1 := by omega; rw [hnext]; exact hpk0
+        · obtain rfl : i = k + 1 := (by omega); rw [hnext]; exact hpk0
       · intro i hi; by_cases hik : i ≤ k
         · exact ih.rp_self i hik
-        · obtain rfl : i = k + 1 := by omega; rw [hnext]; exact ih.rp_self k le_rfl
+        · obtain rfl : i = k + 1 := (by omega); rw [hnext]; exact ih.rp_self k le_rfl
       · intro j i hji hi; by_cases hik : i ≤ k
         · exact ih.orth_rr j i hji hik
-        · obtain rfl : i = k + 1 := by omega; rw [hnext, hsr, zero_dotProduct]
+        · obtain rfl : i = k + 1 := (by omega); rw [hnext, hsr, zero_dotProduct]
       · intro j i hji hi; by_cases hik : i ≤ k
         · exact ih.orth_rp j i hji hik
-        · obtain rfl : i = k + 1 := by omega; rw [hnext, hsr, zero_dotProduct]
+        · obtain rfl : i = k + 1 := (by omega); rw [hnext, hsr, zero_dotProduct]
       · intro j i hji hi; by_cases hik : i ≤ k
         · exact ih.conj_pp j i hji hik
-        · obtain rfl : i = k + 1 := by omega; rw [hnext, hpk0]; simp [aInner]
+        · obtain rfl : i = k + 1 := (by omega); rw [hnext, hpk0]; simp [aInner]
     · -- Non-zero residual step: `s.r ≠ 0`
       have hrr_pos : 0 < dotProduct s.r s.r := dotProduct_self_pos hsr
       have hsp_ne : s.p ≠ 0 := fun h0 => by
         have := ih.rp_self k le_rfl
         rw [h0, dotProduct_zero] at this
         linarith
-      have hpAp_pos : 0 < aNormSq A s.p := hApd s.p hsp_ne
+      have hpAp_pos : 0 < aInner A s.p s.p := hApd s.p hsp_ne
       set α := dotProduct s.r s.r / aInner A s.p s.p with hα_def
       have hα_pos : 0 < α := div_pos hrr_pos hpAp_pos
       have hα_ne : α ≠ 0 := ne_of_gt hα_pos
@@ -360,6 +360,10 @@ private lemma cg_invariants {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
         simp [cgIter, cgStep, s, hsr, α, x', r', pr', β, p', pp', aInner]
       have hpr'_deg : pr'.natDegree = k + 1 ∧ pr'.coeff (k + 1) ≠ 0 := by
         obtain ⟨hpr_d, hpr_c, hpp_d, hpp_c⟩ := ih.pr_exact k le_rfl hsr
+        change s.pr.natDegree = k at hpr_d
+        change s.pr.coeff k ≠ 0 at hpr_c
+        change s.pp.natDegree = k at hpp_d
+        change s.pp.coeff k ≠ 0 at hpp_c
         have hterm_c : (Polynomial.C α * Polynomial.X * s.pp).coeff (k + 1) = α * s.pp.coeff k := by
           rw [mul_assoc, Polynomial.coeff_C_mul, Polynomial.coeff_X_mul]
         have hterm_ne : (Polynomial.C α * Polynomial.X * s.pp).coeff (k + 1) ≠ 0 := by
@@ -396,7 +400,7 @@ private lemma cg_invariants {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
       have horth_rp_all : ∀ j ≤ k, dotProduct r' (cgIter A b x₀ j).p = 0 := fun j hj => by
         by_cases hjk : j < k
         · exact horth_rp_lt j hjk
-        · obtain rfl : j = k := by omega; exact horth_rp_k
+        · obtain rfl : j = k := (by omega); exact horth_rp_k
       have horth_rr_all : ∀ j ≤ k, dotProduct r' (cgIter A b x₀ j).r = 0 := by
         intro j hj
         cases j with
@@ -442,7 +446,7 @@ private lemma cg_invariants {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
               A.mulVec (cgIter A b x₀ j).p := by
           change (cgStep A (cgIter A b x₀ j)).r = _
           simp [cgStep, hj_nz]
-        rw [hr_step, sub_sub_cancel, smul_smul, inv_mul_cancel₀ hαj_ne, one_smul]
+        dsimp only; rw [hr_step, sub_sub_cancel, smul_smul, inv_mul_cancel₀ hαj_ne, one_smul]
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hmono, ?_, ?_, ?_, ?_⟩
       · intro i hi; by_cases hik : i ≤ k
         · exact ih.res_eq i hik
@@ -455,7 +459,7 @@ private lemma cg_invariants {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
         · obtain rfl : i = k + 1 := by omega
           rw [hnext]; dsimp only [pr', pp']
           refine ⟨?_, hpr'_deg.1.le, ?_⟩
-          · simp [(ih.poly_deg k le_rfl).1]
+          · simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, mul_zero, zero_mul, sub_zero]; exact (ih.poly_deg k le_rfl).1
           · by_cases hr0 : r' = 0
             · simp [hr0]
             · simp only [hr0, ↓reduceIte]
@@ -464,7 +468,7 @@ private lemma cg_invariants {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
                   ≤ (Polynomial.C β).natDegree + s.pp.natDegree := Polynomial.natDegree_mul_le
                 _ ≤ 0 + k := by
                     have h1 := Polynomial.natDegree_C β
-                    have h2 := (ih.poly_deg k le_rfl).2.2
+                    have h2 : s.pp.natDegree ≤ k := (ih.poly_deg k le_rfl).2.2
                     omega
                 _ ≤ k + 1 := by omega
       · intro i hi hri; by_cases hik : i ≤ k
@@ -480,7 +484,7 @@ private lemma cg_invariants {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
                 ≤ (Polynomial.C β).natDegree + s.pp.natDegree := Polynomial.natDegree_mul_le
               _ ≤ 0 + k := by
                   have h1 := Polynomial.natDegree_C β
-                  have h2 := (ih.poly_deg k le_rfl).2.2
+                  have h2 : s.pp.natDegree ≤ k := (ih.poly_deg k le_rfl).2.2
                   omega
               _ = k := zero_add k
           have hβpp_c : (Polynomial.C β * s.pp).coeff (k + 1) = 0 :=
@@ -494,7 +498,7 @@ private lemma cg_invariants {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
         · exact ih.r_poly i hik
         · obtain rfl : i = k + 1 := by omega
           rw [hnext]; dsimp only [r', pr']
-          rw [aeval_mulVec_sub, aeval_mulVec_C_mul, ← aeval_mulVec_X_mul,
+          rw [aeval_mulVec_sub, mul_assoc (Polynomial.C α), aeval_mulVec_C_mul, ← aeval_mulVec_X_mul,
             ← ih.r_poly k le_rfl, ← ih.p_poly k le_rfl]
       · intro i hi; by_cases hik : i ≤ k
         · exact ih.p_poly i hik
@@ -506,18 +510,18 @@ private lemma cg_invariants {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
             rw [aeval_mulVec_add, aeval_mulVec_C_mul, ← ih.p_poly k le_rfl]
             congr 1
             dsimp only [r', pr']
-            rw [aeval_mulVec_sub, aeval_mulVec_C_mul, ← aeval_mulVec_X_mul,
+            rw [aeval_mulVec_sub, mul_assoc (Polynomial.C α), aeval_mulVec_C_mul, ← aeval_mulVec_X_mul,
               ← ih.r_poly k le_rfl, ← ih.p_poly k le_rfl]
       · intro i hi; by_cases hik : i ≤ k
         · exact ih.e_poly i hik
         · obtain rfl : i = k + 1 := by omega
           rw [hnext]; dsimp only [x', pr']
-          rw [aeval_mulVec_sub, aeval_mulVec_C_mul, ← aeval_mulVec_eq_mulVec_aeval,
+          rw [aeval_mulVec_sub, mul_assoc (Polynomial.C α), aeval_mulVec_C_mul, ← aeval_mulVec_eq_mulVec_aeval,
             ← hr₀_eq, ← ih.p_poly k le_rfl, ← ih.e_poly k le_rfl]
           abel
       · intro i hi h0; by_cases hik : i < k
         · exact ih.stop_step i hik h0
-        · obtain rfl : i = k := by omega; exact absurd h0 hsr
+        · obtain rfl : i = k := (by omega); exact absurd h0 hsr
       · intro i hi h0; by_cases hik : i ≤ k
         · exact ih.res_zero_p_zero i hik h0
         · obtain rfl : i = k + 1 := by omega
@@ -636,7 +640,7 @@ private lemma poly_expand_in_triangular' {k : ℕ} (P : ℕ → Polynomial ℝ)
   | zero =>
     intro h0 q hqd
     refine ⟨fun j => if j.val = 0 then q.coeff 0 / (P 0).coeff 0 else 0, ?_, ?_⟩
-    · intro j hj; have : j.val ≠ 0 := by omega; simp [this]
+    · intro j hj; have : j.val ≠ 0 := (by omega); simp [this]
     · rw [Finset.sum_eq_single ⟨0, h0⟩]
       · simp only [↓reduceIte]
         have hq_eq : q = Polynomial.C (q.coeff 0) :=
@@ -736,7 +740,7 @@ theorem conjugate_gradient_krylov_and_chebyshev {n : ℕ}
         rw [hrk] at hres
         rw [Matrix.mulVec_sub, hxstar]
         have : b - A.mulVec (cgIter A b x₀ k).x = 0 := hres.symm
-        exact sub_eq_zero.mp (by rw [← neg_sub, this, neg_zero])
+        exact sub_eq_zero.mpr (sub_eq_zero.mp this).symm
       have hzero : aNormSq A ((cgIter A b x₀ k).x - xstar) = 0 := by
         simp [aNormSq, hAek]
       rw [hzero]; exact aNormSq_nonneg hApd _
@@ -744,8 +748,8 @@ theorem conjugate_gradient_krylov_and_chebyshev {n : ℕ}
       | zero =>
         have hq_eq : q = 1 := by
           have := Polynomial.eq_C_of_natDegree_eq_zero (by omega : q.natDegree = 0)
-          rw [this, show q.coeff 0 = q.eval 0 by simp [Polynomial.eval_eq_sum_range], hq0,
-            Polynomial.C_1]
+          have hc0 : q.coeff 0 = 1 := by simpa [Polynomial.eval_C] using (congrArg (Polynomial.eval 0) this).symm.trans hq0
+          rw [this, hc0, Polynomial.C_1]
         rw [hq_eq, map_one, Matrix.one_mulVec]; rfl
       | succ m =>
         set pk := (cgIter A b x₀ (m + 1)).pr
@@ -753,8 +757,7 @@ theorem conjugate_gradient_krylov_and_chebyshev {n : ℕ}
         have hpk_deg : pk.natDegree ≤ m + 1 := ((hinv (m + 1)).poly_deg (m + 1) le_rfl).2.1
         set diff := q - pk
         have hdiff0 : diff.coeff 0 = 0 := by
-          have := congrArg id (show diff.eval 0 = 0 by simp [diff, hq0, hpk_eval])
-          rwa [Polynomial.eval_zero] at this
+          rw [Polynomial.coeff_zero_eq_eval_zero]; simp [diff, hq0, hpk_eval]
         obtain ⟨s, hs⟩ := Polynomial.X_dvd_iff.mpr hdiff0
         have hs_deg : s.natDegree < m + 1 := by
           by_cases hs0 : s = 0
@@ -1049,7 +1052,7 @@ noncomputable def rkExpect {m n : ℕ} (A : Fin m → Fin n → ℝ) (b : Fin m 
 (Sharp Friedrichs Angle `c_F^(2t - 1)` in ANY Real Inner Product Space `E`).** -/
 theorem randomized_kaczmarz_and_alt_proj :
     -- (1) Strohmer–Vershynin (2009) Randomized Kaczmarz
-    (∀ {m n : ℕ} (A : Fin m → Fin n → ℝ) (b xstar x₀ : Fin n → ℝ) (λ_min : ℝ),
+    (∀ {m n : ℕ} (A : Fin m → Fin n → ℝ) (b xstar x₀ : Fin n → ℝ) (lam_min : ℝ),
       0 < m →
       (∀ i : Fin m, 0 < dotProduct (A i) (A i)) →
       (∀ i : Fin m, dotProduct (A i) xstar = b i) →
@@ -1057,20 +1060,20 @@ theorem randomized_kaczmarz_and_alt_proj :
       let frobSq := ∑ i : Fin m, dotProduct (A i) (A i)
       let p : Fin m → ℝ := fun i => dotProduct (A i) (A i) / frobSq
       x₀ - xstar ∈ rowSpace →
-      0 ≤ λ_min →
-      (∀ v ∈ rowSpace, λ_min * dotProduct v v ≤ ∑ i : Fin m, (dotProduct (A i) v) ^ 2) →
+      0 ≤ lam_min →
+      (∀ v ∈ rowSpace, lam_min * dotProduct v v ≤ ∑ i : Fin m, (dotProduct (A i) v) ^ 2) →
       -- Exact 1-step Pythagorean drop
       (∀ i : Fin m, ∀ x : Fin n → ℝ,
         dotProduct (kaczStep A b i x - xstar) (kaczStep A b i x - xstar) =
           dotProduct (x - xstar) (x - xstar) -
             (dotProduct (A i) (x - xstar)) ^ 2 / dotProduct (A i) (A i)) ∧
-      -- Nonnegative contraction factor `0 ≤ 1 - λ_min / ‖A‖_F²`
-      0 ≤ 1 - λ_min / frobSq ∧
+      -- Nonnegative contraction factor `0 ≤ 1 - lam_min / ‖A‖_F²`
+      0 ≤ 1 - lam_min / frobSq ∧
       -- Full `T`-step expected linear convergence
       (∀ T : ℕ, rkExpect A b p xstar T x₀ ≤
-        (1 - λ_min / frobSq) ^ T * dotProduct (x₀ - xstar) (x₀ - xstar))) ∧
+        (1 - lam_min / frobSq) ^ T * dotProduct (x₀ - xstar) (x₀ - xstar))) ∧
     -- (2) Von Neumann Alternating Projections with sharp Friedrichs angle `c_F^(2t - 1)`
-    (∀ {E : Type*} [SeminormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       (M N : Submodule ℝ E) (PM PN PI : E →ₗ[ℝ] E) (cF : ℝ),
       (∀ x, PM x ∈ M ∧ ∀ y ∈ M, ⟪x - PM x, y⟫ = 0) →
       (∀ x, PN x ∈ N ∧ ∀ y ∈ N, ⟪x - PN x, y⟫ = 0) →
@@ -1082,7 +1085,7 @@ theorem randomized_kaczmarz_and_alt_proj :
       (∀ u ∈ M, ∀ t : ℕ,
         ‖(PM ∘ PN)^[t] u - PI u‖ ≤ cF ^ (2 * t) * ‖u - PI u‖)) := by
   constructor
-  · intro m n A b xstar x₀ λ_min hm hrow hxstar rowSpace frobSq p hmem0 hλ_nn hλ
+  · intro m n A b xstar x₀ lam_min hm hrow hxstar rowSpace frobSq p hmem0 hλ_nn hλ
     have hfrob_pos : 0 < frobSq :=
       Finset.sum_pos (fun i _ => hrow i) ⟨⟨0, hm⟩, Finset.mem_univ _⟩
     have hpyth : ∀ i : Fin m, ∀ x : Fin n → ℝ,
@@ -1106,7 +1109,7 @@ theorem randomized_kaczmarz_and_alt_proj :
       change dotProduct d d - ri / ni * ri -
         (ri / ni * hcomm - ri / ni * (ri / ni * ni)) = dotProduct d d - ri ^ 2 / ni
       rw [hcomm]; field_simp [hni_ne]; ring
-    have hfactor_nn : 0 ≤ 1 - λ_min / frobSq := by
+    have hfactor_nn : 0 ≤ 1 - lam_min / frobSq := by
       have hi0 : (⟨0, hm⟩ : Fin m) = ⟨0, hm⟩ := rfl
       have hv_mem : A ⟨0, hm⟩ ∈ rowSpace := Submodule.subset_span ⟨⟨0, hm⟩, rfl⟩
       have hv_pos : 0 < dotProduct (A ⟨0, hm⟩) (A ⟨0, hm⟩) := hrow ⟨0, hm⟩
@@ -1139,8 +1142,8 @@ theorem randomized_kaczmarz_and_alt_proj :
       have h2 : ∑ i : Fin m, (dotProduct (A i) (A ⟨0, hm⟩)) ^ 2 ≤
           frobSq * dotProduct (A ⟨0, hm⟩) (A ⟨0, hm⟩) := by
         rw [Finset.sum_mul]; exact Finset.sum_le_sum fun i _ => hcs i
-      have hλ_le : λ_min ≤ frobSq := by nlinarith
-      have : λ_min / frobSq ≤ 1 := (div_le_one hfrob_pos).mpr hλ_le
+      have hλ_le : lam_min ≤ frobSq := by nlinarith
+      have : lam_min / frobSq ≤ 1 := (div_le_one hfrob_pos).mpr hλ_le
       linarith
     have hstep_mem : ∀ i : Fin m, ∀ x, x - xstar ∈ rowSpace →
         kaczStep A b i x - xstar ∈ rowSpace := by
@@ -1152,7 +1155,7 @@ theorem randomized_kaczmarz_and_alt_proj :
       exact rowSpace.add_mem hx (rowSpace.smul_mem _ (Submodule.subset_span ⟨i, rfl⟩))
     have hT : ∀ T : ℕ, ∀ x, x - xstar ∈ rowSpace →
         rkExpect A b p xstar T x ≤
-          (1 - λ_min / frobSq) ^ T * dotProduct (x - xstar) (x - xstar) := by
+          (1 - lam_min / frobSq) ^ T * dotProduct (x - xstar) (x - xstar) := by
       intro T
       induction T with
       | zero => intro x _; simp [rkExpect]
@@ -1160,17 +1163,17 @@ theorem randomized_kaczmarz_and_alt_proj :
         intro x hx
         simp only [rkExpect]
         calc ∑ i : Fin m, p i * rkExpect A b p xstar T (kaczStep A b i x)
-            ≤ ∑ i : Fin m, p i * ((1 - λ_min / frobSq) ^ T *
+            ≤ ∑ i : Fin m, p i * ((1 - lam_min / frobSq) ^ T *
                 dotProduct (kaczStep A b i x - xstar) (kaczStep A b i x - xstar)) :=
               Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left
                 (ih _ (hstep_mem i x hx)) (div_nonneg (hrow i).le hfrob_pos.le)
-          _ = (1 - λ_min / frobSq) ^ T *
+          _ = (1 - lam_min / frobSq) ^ T *
                 ∑ i : Fin m, p i *
                   dotProduct (kaczStep A b i x - xstar) (kaczStep A b i x - xstar) := by
               rw [Finset.mul_sum]
               exact Finset.sum_congr rfl fun i _ => by ring
-          _ ≤ (1 - λ_min / frobSq) ^ T *
-                ((1 - λ_min / frobSq) * dotProduct (x - xstar) (x - xstar)) := by
+          _ ≤ (1 - lam_min / frobSq) ^ T *
+                ((1 - lam_min / frobSq) * dotProduct (x - xstar) (x - xstar)) := by
               refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg hfactor_nn T)
               have hsum_p : ∑ i : Fin m, p i = 1 := by
                 simp only [p, ← Finset.sum_div]; exact div_self (ne_of_gt hfrob_pos)
@@ -1195,7 +1198,7 @@ theorem randomized_kaczmarz_and_alt_proj :
               rw [heval]
               have := div_le_div_of_nonneg_right (hλ (x - xstar) hx) hfrob_pos.le
               linarith
-          _ = (1 - λ_min / frobSq) ^ (T + 1) * dotProduct (x - xstar) (x - xstar) := by
+          _ = (1 - lam_min / frobSq) ^ (T + 1) * dotProduct (x - xstar) (x - xstar) := by
               rw [pow_succ]; ring
     exact ⟨hpyth, hfactor_nn, fun T => hT T x₀ hmem0⟩
   · -- Von Neumann alternating projections
@@ -1361,82 +1364,6 @@ theorem randomized_kaczmarz_and_alt_proj :
           _ = cF ^ (2 * (s + 1)) * ‖u - PI u‖ := by rw [← mul_assoc, ← pow_add]; congr 2; omega
     exact ⟨h1, h2⟩
 
-/-- Corrected sharp `c_F^(2t)` companion theorem: when starting at `u ∈ M`, alternating
-`(PM ∘ PN)^[t]` achieves exact contraction **`c_F ^ (2 * t)`** (while `(PN ∘ PM)^[t]` hits
-`c_F ^ (2 * t - 1)` for `t ≥ 1` since the first `PM` is a no-op on `M`!). -/
-theorem alt_proj_start_in_M_even_rate {E : Type*} [SeminormedAddCommGroup E]
-    [InnerProductSpace ℝ E] (M N : Submodule ℝ E) (PM PN PI : E →ₗ[ℝ] E) (cF : ℝ)
-    (hPM : ∀ x, PM x ∈ M ∧ ∀ y ∈ M, ⟪x - PM x, y⟫ = 0)
-    (hPN : ∀ x, PN x ∈ N ∧ ∀ y ∈ N, ⟪x - PN x, y⟫ = 0)
-    (hPI : ∀ x, PI x ∈ M ⊓ N ∧ ∀ y ∈ M ⊓ N, ⟪x - PI x, y⟫ = 0)
-    (hcF_nn : 0 ≤ cF)
-    (hF : ∀ u ∈ M, ∀ v ∈ N, PI u = 0 → PI v = 0 → |⟪u, v⟫| ≤ cF * ‖u‖ * ‖v‖)
-    {u : E} (hu : u ∈ M) (t : ℕ) :
-    ‖(PM ∘ PN)^[t] u - PI u‖ ≤ cF ^ (2 * t) * ‖u - PI u‖ := by
-  have horth_fix : ∀ (K : Submodule ℝ E) (P : E →ₗ[ℝ] E),
-      (∀ x, P x ∈ K ∧ ∀ y ∈ K, ⟪x - P x, y⟫ = 0) → ∀ y ∈ K, P y = y := by
-    intro K P hP y hy
-    have h0 := (hP y).2 (y - P y) (K.sub_mem hy (hP y).1)
-    exact (sub_eq_zero.mp (inner_self_eq_zero.mp h0)).symm
-  have hPI_zero : ∀ (K : Submodule ℝ E) (P : E →ₗ[ℝ] E),
-      M ⊓ N ≤ K → (∀ x, P x ∈ K ∧ ∀ y ∈ K, ⟪x - P x, y⟫ = 0) →
-      ∀ x, PI (P x) = PI x := by
-    intro K P hle hP x
-    have hsub : PI (P x) - PI x ∈ M ⊓ N := (M ⊓ N).sub_mem (hPI (P x)).1 (hPI x).1
-    have h1 := (hPI (P x)).2 _ hsub
-    have h2 := (hPI x).2 _ hsub
-    have h3 := (hP x).2 _ (hle hsub)
-    have : PI (P x) - PI x = (x - PI x) - (x - P x) - (P x - PI (P x)) := by abel
-    exact sub_eq_zero.mp (inner_self_eq_zero.mp (by rw [this, inner_sub_left, inner_sub_left, h2, h3, h1]; ring))
-  have hPI_PM := hPI_zero M PM inf_le_left hPM
-  have hPI_PN := hPI_zero N PN inf_le_right hPN
-  have hPM_PI : ∀ x, PM (PI x) = PI x := fun x => horth_fix M PM hPM _ (hPI x).1.1
-  have hPN_PI : ∀ x, PN (PI x) = PI x := fun x => horth_fix N PN hPN _ (hPI x).1.2
-  have hPI_idem : ∀ x, PI (PI x) = PI x := fun x => horth_fix (M ⊓ N) PI hPI _ (hPI x).1
-  have hcontract_M : ∀ a ∈ M, PI a = 0 → ‖PN a‖ ≤ cF * ‖a‖ := by
-    intro a ha hPIa
-    have hsq : ‖PN a‖ ^ 2 = ⟪a, PN a⟫ := by
-      have h0 := (hPN a).2 (PN a) (hPN a).1; rw [inner_sub_left] at h0
-      rw [← real_inner_self_eq_norm_sq]; linarith
-    have habs : ⟪a, PN a⟫ ≤ cF * ‖a‖ * ‖PN a‖ :=
-      (le_abs_self _).trans (hF a ha (PN a) (hPN a).1 hPIa (by rw [hPI_PN, hPIa]))
-    by_cases h0 : ‖PN a‖ = 0
-    · rw [h0]; positivity
-    · nlinarith [lt_of_le_of_ne (norm_nonneg (PN a)) (Ne.symm h0)]
-  have hcontract_N : ∀ v ∈ N, PI v = 0 → ‖PM v‖ ≤ cF * ‖v‖ := by
-    intro v hv hPIv
-    have hsq : ‖PM v‖ ^ 2 = ⟪PM v, v⟫ := by
-      have h0 := (hPM v).2 (PM v) (hPM v).1; rw [inner_sub_left] at h0
-      rw [← real_inner_self_eq_norm_sq, real_inner_comm]; linarith
-    have habs : ⟪PM v, v⟫ ≤ cF * ‖PM v‖ * ‖v‖ :=
-      (le_abs_self _).trans (hF (PM v) (hPM v).1 v hv (by rw [hPI_PM, hPIv]) hPIv)
-    by_cases h0 : ‖PM v‖ = 0
-    · rw [h0]; positivity
-    · nlinarith [lt_of_le_of_ne (norm_nonneg (PM v)) (Ne.symm h0)]
-  have hiter : ∀ s : ℕ, (PM ∘ PN)^[s] u ∈ M ∧ PI ((PM ∘ PN)^[s] u) = PI u := by
-    intro s; induction s with
-    | zero => exact ⟨hu, rfl⟩
-    | succ s ih =>
-      rw [Function.iterate_succ_apply', Function.comp_apply]
-      exact ⟨(hPM _).1, by rw [hPI_PM, hPI_PN, ih.2]⟩
-  induction t with
-  | zero => simp
-  | succ s ih =>
-    set y := (PM ∘ PN)^[s] u
-    obtain ⟨hyM, hyPI⟩ := hiter s
-    have hstep : (PM ∘ PN)^[s + 1] u - PI u = PM (PN (y - PI y)) := by
-      rw [Function.iterate_succ_apply', Function.comp_apply, ← hyPI, map_sub, hPN_PI,
-        map_sub, hPM_PI]
-    rw [hstep]
-    have hPIy0 : PI (y - PI y) = 0 := by rw [map_sub, hPI_idem, sub_self]
-    calc ‖PM (PN (y - PI y))‖
-        ≤ cF * ‖PN (y - PI y)‖ := hcontract_N _ (hPN _).1 (by rw [hPI_PN, hPIy0])
-      _ ≤ cF * (cF * ‖y - PI y‖) :=
-          mul_le_mul_of_nonneg_left (hcontract_M _ (M.sub_mem hyM (hPI y).1.1) hPIy0) hcF_nn
-      _ = cF ^ 2 * ‖y - PI u‖ := by rw [hyPI]; ring
-      _ ≤ cF ^ 2 * (cF ^ (2 * s) * ‖u - PI u‖) := mul_le_mul_of_nonneg_left ih (sq_nonneg cF)
-      _ = cF ^ (2 * (s + 1)) * ‖u - PI u‖ := by rw [← mul_assoc, ← pow_add]; congr 2; omega
-
 /-! ## Section 3: Huber Loss `C¹` Regularity, Breakdown Points & Geometric Median -/
 
 /-- Huber loss with threshold `δ > 0`. -/
@@ -1462,13 +1389,13 @@ private lemma exists_sample_median {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) :
   refine ⟨m, ?_, ?_⟩
   · have hlt_count : (Finset.univ.filter fun i => x i < m).card ≤ n / 2 := by
       have hcard_eq : (Finset.univ.filter fun i => x i < m).card =
-          (sorted.filter (· < m)).length := by
+          (sorted.filter (fun t => decide (t < m))).length := by
         have hperm : sorted ~ (Finset.univ.val.map x).toList := by
           rw [← Multiset.coe_eq_coe, Multiset.coe_toList]
           exact Multiset.sort_eq _ _
-        have hf := (hperm.filter (· < m)).length_eq
+        have hf := (hperm.filter (fun t => decide (t < m))).length_eq
         rw [hf]
-        have : ((Finset.univ.val.map x).toList.filter (· < m)).length =
+        have : ((Finset.univ.val.map x).toList.filter (fun t => decide (t < m))).length =
             ((Finset.univ.val.map x).filter (· < m)).card := by
           rw [← Multiset.coe_card, Multiset.coe_filter, Multiset.coe_toList]
         rw [this, Multiset.filter_map, Multiset.card_map]
@@ -1500,10 +1427,10 @@ private lemma exists_sample_median {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) :
           · rintro ⟨k, hk, rfl⟩; exact hk
         rw [this, Finset.card_image_of_injective _ (fun a b h => Subtype.ext (congrArg Fin.val h)),
           Finset.card_attach, Finset.card_range]
-      calc (sorted.filter (· < m)).length
+      calc (sorted.filter (fun t => decide (t < m))).length
           ≤ (Finset.univ.filter fun i : Fin sorted.length => sorted.get i < m).card := by
             -- prove directly via Finset bijection
-            have heq_list : (sorted.filter (· < m)).length =
+            have heq_list : (sorted.filter (fun t => decide (t < m))).length =
                 (Finset.univ.filter fun i : Fin sorted.length => sorted.get i < m).card := by
               rw [show sorted = List.ofFn sorted.get from (List.ofFn_get sorted).symm]
               rw [List.ofFn_eq_map, List.filter_map, List.length_map]
@@ -1517,19 +1444,19 @@ private lemma exists_sample_median {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) :
     omega
   · have hgt_count : (Finset.univ.filter fun i => m < x i).card ≤ n - (n / 2 + 1) := by
       have hcard_eq : (Finset.univ.filter fun i => m < x i).card =
-          (sorted.filter (m < ·)).length := by
+          (sorted.filter (fun t => decide (m < t))).length := by
         have hperm : sorted ~ (Finset.univ.val.map x).toList := by
           rw [← Multiset.coe_eq_coe, Multiset.coe_toList]
           exact Multiset.sort_eq _ _
-        have hf := (hperm.filter (m < ·)).length_eq
+        have hf := (hperm.filter (fun t => decide (m < t))).length_eq
         rw [hf]
-        have : ((Finset.univ.val.map x).toList.filter (m < ·)).length =
+        have : ((Finset.univ.val.map x).toList.filter (fun t => decide (m < t))).length =
             ((Finset.univ.val.map x).filter (m < ·)).card := by
           rw [← Multiset.coe_card, Multiset.coe_filter, Multiset.coe_toList]
         rw [this, Multiset.filter_map, Multiset.card_map]; rfl
       rw [hcard_eq]
       have hsorted := (Finset.univ.val.map x).pairwise_sort (· ≤ ·)
-      have hheq : (sorted.filter (m < ·)).length =
+      have hheq : (sorted.filter (fun t => decide (m < t))).length =
           (Finset.univ.filter fun i : Fin sorted.length => m < sorted.get i).card := by
         rw [show sorted = List.ofFn sorted.get from (List.ofFn_get sorted).symm]
         rw [List.ofFn_eq_map, List.filter_map, List.length_map]
@@ -1645,6 +1572,7 @@ theorem huber_median_and_geometric_median_breakdown :
           rw [hgrad_eq]
           have hloc : huber δ =ᶠ[nhds t] (fun u => δ * (u - δ / 2)) := by
             filter_upwards [isOpen_lt continuous_const continuous_id |>.mem_nhds hgt] with u hu
+            dsimp only [id] at hu
             have hup : 0 < u := lt_trans hδ hu
             simp [huber, abs_of_pos hup, not_le.mpr hu]
           have hd : HasDerivAt (fun u : ℝ => δ * (u - δ / 2)) δ t := by
@@ -1657,6 +1585,7 @@ theorem huber_median_and_geometric_median_breakdown :
             rw [hgrad_eq]
             have hloc : huber δ =ᶠ[nhds t] (fun u => δ * (-u - δ / 2)) := by
               filter_upwards [isOpen_lt continuous_id continuous_const |>.mem_nhds hltm] with u hu
+              dsimp only [id] at hu
               have hun : u < 0 := by linarith
               simp [huber, abs_of_neg hun, not_le.mpr (by linarith : δ < -u)]
             have hd : HasDerivAt (fun u : ℝ => δ * (-u - δ / 2)) (-δ) t := by
@@ -1669,8 +1598,9 @@ theorem huber_median_and_geometric_median_breakdown :
               rcases le_or_gt 0 t with h0 | h0
               · rw [abs_of_nonneg h0] at hlt ⊢; linarith
               · rw [abs_of_neg h0] at hlt ⊢; linarith
-            rcases eq_or_eq_neg_of_abs_eq habs_eq with rfl | rfl
-            · have hgrad_eq : huberGrad δ δ = δ := by
+            rcases eq_or_eq_neg_of_abs_eq habs_eq with ht_eq | ht_eq
+            · rw [ht_eq]
+              have hgrad_eq : huberGrad δ δ = δ := by
                 simp [huberGrad, max_eq_right (by linarith : -δ ≤ δ)]
               rw [hgrad_eq]
               have hleft' : HasDerivWithinAt (huber δ) δ (Set.Icc 0 δ) δ := by
@@ -1696,7 +1626,8 @@ theorem huber_median_and_geometric_median_breakdown :
                 · left; exact ⟨hu.le, hle⟩
                 · right; exact hge
               exact hunion.hasDerivAt hnhds
-            · have hgrad_eq : huberGrad δ (-δ) = -δ := by
+            · rw [ht_eq]
+              have hgrad_eq : huberGrad δ (-δ) = -δ := by
                 simp [huberGrad, min_eq_right (by linarith : -δ ≤ δ)]
               rw [hgrad_eq]
               have hleft' : HasDerivWithinAt (huber δ) (-δ) (Set.Iic (-δ)) (-δ) := by
@@ -1712,7 +1643,7 @@ theorem huber_median_and_geometric_median_breakdown :
                   simp [huber, abs_of_neg hun, not_le.mpr (by linarith : δ < -u)]
               have hright' : HasDerivWithinAt (huber δ) (-δ) (Set.Icc (-δ) 0) (-δ) := by
                 have hd : HasDerivWithinAt (fun u : ℝ => u ^ 2 / 2) (-δ) (Set.Icc (-δ) 0) (-δ) := by
-                  simpa [pow_one] using ((hasDerivAt_pow 2 (-δ)).div_const 2).hasDerivWithinAt
+                  by convert ((hasDerivAt_pow 2 (-δ)).div_const 2).hasDerivWithinAt (s := Set.Icc (-δ) 0) using 1; ring
                 exact hd.congr (fun u hu => by
                   simp [huber, abs_of_nonpos hu.2, neg_le.mp hu.1])
                   (by simp [huber, abs_of_neg (neg_lt_zero.mpr hδ)])
@@ -1727,11 +1658,45 @@ theorem huber_median_and_geometric_median_breakdown :
                 · left; exact hle
                 · right; exact ⟨hge, hu.le⟩
               exact hunion.hasDerivAt hnhds
-    have hconv : ConvexOn ℝ Set.univ (huber δ) :=
-      convexOn_of_deriv_mono (convex_univ) (fun t => (hderiv t).continuousAt).continuousOn
-        (fun t _ => (hderiv t).differentiableAt.differentiableWithinAt)
-        (fun s _ t _ hst => by
-          rw [(hderiv s).deriv, (hderiv t).deriv]; exact hgrad_mono hst)
+    have hconv : ConvexOn ℝ Set.univ (huber δ) := by
+      refine ⟨convex_univ, fun x _ y _ a b ha hb hab => ?_⟩
+      have hseg : ∀ u v c d : ℝ, u ≤ v → 0 ≤ c → 0 ≤ d → c + d = 1 →
+          huber δ (c * u + d * v) ≤ c * huber δ u + d * huber δ v := by
+        intro u v c d huv hc hd hcd
+        set z := c * u + d * v
+        by_cases hc0 : c = 0
+        · subst hc0; have hd1 : d = 1 := by linarith
+          simp [z, hd1]
+        by_cases hd0 : d = 0
+        · subst hd0; have hc1 : c = 1 := by linarith
+          simp [z, hc1]
+        by_cases heq : u = v
+        · subst heq
+          have : c * u + d * u = u := by linear_combination u * hcd
+          simp [z, this]; linear_combination huber δ u * hcd.symm
+        have hcp : 0 < c := lt_of_le_of_ne hc (Ne.symm hc0)
+        have hdp : 0 < d := lt_of_le_of_ne hd (Ne.symm hd0)
+        have hlt : u < v := lt_of_le_of_ne huv heq
+        have huz : u < z := by dsimp only [z]; nlinarith
+        have hzy : z < v := by dsimp only [z]; nlinarith
+        have hcont : Continuous (huber δ) := continuous_iff_continuousAt.mpr fun t => (hderiv t).continuousAt
+        have hdiff : ∀ t, DifferentiableAt ℝ (huber δ) t := fun t => (hderiv t).differentiableAt
+        obtain ⟨c₁, hc₁, hs₁⟩ := exists_deriv_eq_slope (huber δ) huz hcont.continuousOn
+          (fun t _ => (hdiff t).differentiableWithinAt)
+        obtain ⟨c₂, hc₂, hs₂⟩ := exists_deriv_eq_slope (huber δ) hzy hcont.continuousOn
+          (fun t _ => (hdiff t).differentiableWithinAt)
+        rw [(hderiv c₁).deriv] at hs₁
+        rw [(hderiv c₂).deriv] at hs₂
+        have hslope_le : (huber δ z - huber δ u) / (z - u) ≤ (huber δ v - huber δ z) / (v - z) := by
+          rw [← hs₁, ← hs₂]; exact hgrad_mono (hc₁.2.le.trans hc₂.1.le)
+        have hzu_eq : z - u = d * (v - u) := by dsimp only [z]; linear_combination -u * hcd
+        have hvz_eq : v - z = c * (v - u) := by dsimp only [z]; linear_combination v * hcd
+        rw [hzu_eq, hvz_eq, div_le_div_iff₀ (by positivity) (by positivity)] at hslope_le
+        have hvu_pos : 0 < v - u := by linarith
+        nlinarith
+      rcases le_total x y with hxy | hyx
+      · simpa [smul_eq_mul] using hseg x y a b hxy ha hb hab
+      · simpa [smul_eq_mul, add_comm] using hseg y x b a hyx hb ha (by linarith)
     have hlip : ∀ s t : ℝ, |huber δ s - huber δ t| ≤ δ * |s - t| := by
       intro s t
       have := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
@@ -1776,13 +1741,15 @@ theorem huber_median_and_geometric_median_breakdown :
         have hsub : G ⊆ Finset.univ.filter (fun i => m < x' i) := fun i hi => by
           rw [Finset.mem_filter]; refine ⟨Finset.mem_univ _, ?_⟩
           rw [hagree i hi]; linarith [(abs_le.mp (hR i hi)).1]
-        have := Finset.card_le_card hsub
+        have hle_d := Finset.card_le_card hsub
+        have := hm.2
         omega
       · by_contra hgt; push_neg at hgt
         have hsub : G ⊆ Finset.univ.filter (fun i => x' i < m) := fun i hi => by
           rw [Finset.mem_filter]; refine ⟨Finset.mem_univ _, ?_⟩
           rw [hagree i hi]; linarith [(abs_le.mp (hR i hi)).2]
-        have := Finset.card_le_card hsub
+        have hle_d := Finset.card_le_card hsub
+        have := hm.1
         omega
     · intro x M
       let k := (n + 1) / 2
@@ -1888,7 +1855,7 @@ private lemma proj_dist_sq_le {E : Type*} [SeminormedAddCommGroup E] [InnerProdu
 & Hart–Mas-Colell Regret Matching (`L √(d / T)` External Regret).** -/
 theorem blackwell_approachability_and_regret_matching :
     -- (1) General bounded convex-set Blackwell approachability (`D / √T`)
-    (∀ {E : Type*} [SeminormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       (S : Set E) (proj : E → E) (v : ℕ → E) (D : ℝ),
       (∀ z, proj z ∈ S ∧ ∀ s ∈ S, ⟪z - proj z, s - proj z⟫ ≤ 0) →
       0 ≤ D →
@@ -1900,7 +1867,7 @@ theorem blackwell_approachability_and_regret_matching :
         let m_T := (T : ℝ)⁻¹ • ∑ r ∈ Finset.range T, v r
         ‖m_T - proj m_T‖ ≤ D / Real.sqrt (T : ℝ)) ∧
     -- (2) Sharp convex-cone Blackwell approachability (`D / √T` with `‖v_t‖ ≤ D`)
-    (∀ {E : Type*} [SeminormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       (S : Set E) (proj : E → E) (v : ℕ → E) (D : ℝ),
       (0 : E) ∈ S →
       (∀ s ∈ S, ∀ c : ℝ, 0 ≤ c → c • s ∈ S) →
