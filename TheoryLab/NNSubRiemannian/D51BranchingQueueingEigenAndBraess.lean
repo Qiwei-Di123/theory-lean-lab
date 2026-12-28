@@ -261,8 +261,8 @@ private lemma strictConvexOn_of_hasDerivAt_strictMono {f f' : ℝ → ℝ} {a b 
   rcases lt_or_gt_of_ne hxy with hlt | hgt
   · set z := u * x + v * y
     have hyx : 0 < y - x := sub_pos.mpr hlt
-    have hzx : z - x = v * (y - x) := by dsimp [z]; linear_combination -x * huv
-    have hyz : y - z = u * (y - x) := by dsimp [z]; linear_combination y * huv
+    have hzx : z - x = v * (y - x) := by dsimp [z]; linear_combination x * huv
+    have hyz : y - z = u * (y - x) := by dsimp [z]; linear_combination -y * huv
     have hxz : x < z := by linarith [mul_pos hv hyx]
     have hzy : z < y := by linarith [mul_pos hu hyx]
     obtain ⟨c1, hc1, hs1⟩ := exists_hasDerivAt_eq_slope f f' hxz hcont.continuousOn
@@ -286,8 +286,8 @@ private lemma strictConvexOn_of_hasDerivAt_strictMono {f f' : ℝ → ℝ} {a b 
     linarith
   · set z := u * x + v * y
     have hxy' : 0 < x - y := sub_pos.mpr hgt
-    have hzy' : z - y = u * (x - y) := by dsimp [z]; linear_combination -y * huv
-    have hxz' : x - z = v * (x - y) := by dsimp [z]; linear_combination x * huv
+    have hzy' : z - y = u * (x - y) := by dsimp [z]; linear_combination y * huv
+    have hxz' : x - z = v * (x - y) := by dsimp [z]; linear_combination -x * huv
     have hyz : y < z := by linarith [mul_pos hu hxy']
     have hzx : z < x := by linarith [mul_pos hv hxy']
     obtain ⟨c1, hc1, hs1⟩ := exists_hasDerivAt_eq_slope f f' hyz hcont.continuousOn
@@ -626,7 +626,7 @@ theorem galton_watson_extinction_phase_transition :
       have : Real.exp (c * (a - 1)) < Real.exp (c * (b - 1)) :=
         Real.exp_lt_exp.mpr (by nlinarith)
       nlinarith
-    have hconv := strictConvexOn_of_hasDerivAt_strictMono hderiv hsm
+    have hconv := strictConvexOn_of_hasDerivAt_strictMono (b := 1) hderiv hsm
     obtain ⟨q, ⟨hqIco, hgq⟩, huniq⟩ := exists_unique_root_Ico_of_strictConvex hderiv hg0 hg1 hg'1 hconv
     have hqfix : poisPgf c q = q := by simp [g] at hgq; linarith
     have hqpos : 0 < q := by
@@ -737,7 +737,7 @@ private lemma choose2_mul_sq_le_pow {δ : ℝ} (hδ : 0 ≤ δ) (n : ℕ) :
   | zero => simp
   | succ n ih =>
     have h1 := one_add_mul_le_pow hδ n
-    rw [pow_succ]; push_cast
+    rw [pow_succ (1 + δ)]; push_cast
     have hmul : (1 + (n : ℝ) * δ) * δ ≤ (1 + δ) ^ n * δ :=
       mul_le_mul_of_nonneg_right h1 hδ
     have halg : ((n : ℝ) + 1) * ((n : ℝ) + 1 - 1) / 2 * δ ^ 2 =
@@ -750,7 +750,7 @@ private lemma choose3_mul_cube_le_pow {δ : ℝ} (hδ : 0 ≤ δ) (n : ℕ) :
   | zero => simp
   | succ n ih =>
     have h2 := choose2_mul_sq_le_pow hδ n
-    rw [pow_succ]; push_cast
+    rw [pow_succ (1 + δ)]; push_cast
     have hmul : (n : ℝ) * ((n : ℝ) - 1) / 2 * δ ^ 2 * δ ≤ (1 + δ) ^ n * δ :=
       mul_le_mul_of_nonneg_right h2 hδ
     have halg : ((n : ℝ) + 1) * ((n : ℝ) + 1 - 1) * ((n : ℝ) + 1 - 2) / 6 * δ ^ 3 =
@@ -768,9 +768,9 @@ private lemma tendsto_nat_sq_mul_pow_zero {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : �
     have hinv : 1 + δ = ρ⁻¹ := by simp [δ]; field_simp; ring
     rw [Metric.tendsto_atTop]
     intro ε hε
-    obtain ⟨N, hN⟩ := exists_nat_gt (max 3 (24 / (ε * δ ^ 3)))
+    obtain ⟨N, hN⟩ := exists_nat_gt (max 4 (24 / (ε * δ ^ 3)))
     refine ⟨N, fun n hn => ?_⟩
-    have hn3 : (3 : ℝ) < (n : ℝ) := lt_of_le_of_lt (le_max_left _ _) (lt_of_lt_of_le hN (by exact_mod_cast hn))
+    have hn3 : (4 : ℝ) < (n : ℝ) := lt_of_le_of_lt (le_max_left _ _) (lt_of_lt_of_le hN (by exact_mod_cast hn))
     have hnε : 24 / (ε * δ ^ 3) < (n : ℝ) :=
       lt_of_le_of_lt (le_max_right _ _) (lt_of_lt_of_le hN (by exact_mod_cast hn))
     have hlow : (n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) / 6 * δ ^ 3 ≤ (ρ ^ n)⁻¹ := by
@@ -869,7 +869,7 @@ private lemma mm1_hasSum_falling2 {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) :
     have hdiv := h.const_mul (1 - ρ)⁻¹
     convert hdiv using 1
     · funext N; rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun n _ => by unfold mm1Pi; field_simp; ring
+      refine Finset.sum_congr rfl fun n _ => by field_simp
     · field_simp
   have htail : Tendsto (fun N : ℕ => (N : ℝ) * ((N : ℝ) - 1) * ρ ^ (N + 1)) atTop (nhds 0) := by
     have hsq := (tendsto_nat_sq_mul_pow_zero hρ0 hρ1).mul_const ρ
@@ -881,7 +881,7 @@ private lemma mm1_hasSum_falling2 {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) :
       Tendsto (fun N : ℕ => 2 * ρ * (∑ n ∈ Finset.range N, (n : ℝ) * ρ ^ n) -
         (N : ℝ) * ((N : ℝ) - 1) * ρ ^ (N + 1)) atTop (nhds (2 * ρ ^ 2 / (1 - ρ) ^ 2)) := by
     convert (hfirst.const_mul (2 * ρ)).sub htail using 1
-    field_simp; ring
+    field_simp
   have hlim : Tendsto (fun N : ℕ =>
       ∑ n ∈ Finset.range (N + 1), (n : ℝ) * ((n : ℝ) - 1) * mm1Pi ρ n)
       atTop (nhds (2 * ρ ^ 2 / (1 - ρ) ^ 2)) := by
@@ -958,7 +958,7 @@ lemma mmcWeight_hasSum {c : ℕ} {a : ℝ} (hc : 0 < c) (ha : 0 ≤ a) (hρ1 : a
       atTop (nhds (1 - a / c)⁻¹) :=
     (hasSum_iff_tendsto_nat_of_nonneg (fun k => pow_nonneg hρ0 k) (1 - a / c)⁻¹).mp
       (hasSum_geometric_of_lt_one hρ0 hρ1)
-  have hlim_shift : Tendsto (fun N : ℕ => ∑ n ∈ Finset.range (c + N), mmcWeight c a n)
+  have hlim_shift : Tendsto (fun N : ℕ => ∑ n ∈ Finset.range (N + c), mmcWeight c a n)
       atTop (nhds (mmcZ c a)) := by
     have hlim_rhs : Tendsto (fun N : ℕ =>
         (∑ k ∈ Finset.range c, a ^ k / (Nat.factorial k : ℝ)) +
@@ -967,7 +967,7 @@ lemma mmcWeight_hasSum {c : ℕ} {a : ℝ} (hc : 0 < c) (ha : 0 ≤ a) (hρ1 : a
       unfold mmcZ
       simpa [div_eq_mul_inv] using (tendsto_const_nhds.add (hgeom.const_mul (a ^ c / (Nat.factorial c : ℝ))))
     refine hlim_rhs.congr fun N => ?_
-    rw [Finset.sum_range_add]
+    rw [Nat.add_comm N c, Finset.sum_range_add]
     congr 1
     · refine Finset.sum_congr rfl fun k hk => ?_
       simp [mmcWeight, Finset.mem_range.mp hk]
@@ -1025,23 +1025,23 @@ lemma sample_path_little_law {ι : Type*} (J : Finset ι) (a d : ι → ℝ) {T 
       intro t ht; simp [jobInd, not_le.mpr ht.1]
     have hv1 : (∫ t in (0 : ℝ)..a i, jobInd i t) = 0 := by
       rw [intervalIntegral.integral_of_le h0a]
-      have := MeasureTheory.setIntegral_congr_fun (μ := MeasureTheory.volume) measurableSet_Ioc
-        (f := jobInd i) (g := fun _ => (0 : ℝ))
-        (fun t ht => if_neg (fun h => (not_lt.mpr ht.2) h.1))
-      simpa using this
+      have hEq : Set.EqOn (jobInd i) (fun _ => (0 : ℝ)) (Set.Ioc 0 (a i)) :=
+        fun t ht => if_neg (fun h => (not_lt.mpr ht.2) h.1)
+      rw [MeasureTheory.setIntegral_congr_fun measurableSet_Ioc hEq]
+      simp
     have hv2 : (∫ t in a i..d i, jobInd i t) = d i - a i := by
       rw [intervalIntegral.integral_of_le had]
-      have := MeasureTheory.setIntegral_congr_fun (μ := MeasureTheory.volume) measurableSet_Ioc
-        (f := jobInd i) (g := fun _ => (1 : ℝ))
-        (fun t ht => if_pos ⟨ht.1, ht.2⟩)
-      rw [this, MeasureTheory.setIntegral_const, smul_eq_mul, mul_one,
+      have hEq : Set.EqOn (jobInd i) (fun _ => (1 : ℝ)) (Set.Ioc (a i) (d i)) :=
+        fun t ht => if_pos ⟨ht.1, ht.2⟩
+      rw [MeasureTheory.setIntegral_congr_fun measurableSet_Ioc hEq,
+        MeasureTheory.setIntegral_const, smul_eq_mul, mul_one,
         MeasureTheory.Measure.real, Real.volume_Ioc, ENNReal.toReal_ofReal (sub_nonneg.mpr had)]
     have hv3 : (∫ t in d i..T, jobInd i t) = 0 := by
       rw [intervalIntegral.integral_of_le hdT]
-      have := MeasureTheory.setIntegral_congr_fun (μ := MeasureTheory.volume) measurableSet_Ioc
-        (f := jobInd i) (g := fun _ => (0 : ℝ))
-        (fun t ht => if_neg (fun h => (not_le.mpr ht.1) h.2))
-      simpa using this
+      have hEq : Set.EqOn (jobInd i) (fun _ => (0 : ℝ)) (Set.Ioc (d i) T) :=
+        fun t ht => if_neg (fun h => (not_le.mpr ht.1) h.2)
+      rw [MeasureTheory.setIntegral_congr_fun measurableSet_Ioc hEq]
+      simp
     rw [← intervalIntegral.integral_add_adjacent_intervals (hi1.trans hi2) hi3,
       ← intervalIntegral.integral_add_adjacent_intervals hi1 hi2, hv1, hv2, hv3]
     ring
@@ -1120,7 +1120,7 @@ theorem queueing_mm1_mmc_and_little_law :
           have := (div_lt_one hμ).mp hρ1; linarith
         have h := (hasSum_geometric_of_lt_one hρ0.le hρ1).mul_left ((1 - ρ) * ρ * μ)
         have hval : (1 - ρ) * ρ * μ * (1 - ρ)⁻¹ = lam := by
-          simp only [ρ]; field_simp; exact div_self hμlam
+          simp only [ρ]; field_simp
         rw [hval] at h
         have hg := (hasSum_iff_tendsto_nat_of_nonneg (fun k => by positivity) lam).mp h
         have hlim : Tendsto (fun N : ℕ =>
@@ -1223,7 +1223,7 @@ theorem queueing_mm1_mmc_and_little_law :
           rw [one_mul] at h1
           refine h1.congr fun N => ?_
           rw [Finset.sum_range_succ', Finset.sum_mul]
-          simp only [Nat.zero_min, Nat.cast_zero, zero_mul, mul_zero, add_zero]
+          rw [min_eq_left (Nat.cast_nonneg c), zero_mul, mul_zero, add_zero]
           refine Finset.sum_congr rfl fun k _ => ?_
           have hstep := hdb k
           unfold mmcPi
@@ -1449,7 +1449,7 @@ theorem eigen_replicator_mutator_error_threshold {σ μ : ℝ} (hσ : 1 < σ) (h
       simp only [g, mul_zero, Real.exp_zero, mul_one] at hle
       have hexp_pos := Real.exp_pos ((Q * σ - 1) * t)
       have hinv : Real.exp (-(Q * σ - 1) * t) * Real.exp ((Q * σ - 1) * t) = 1 := by
-        rw [← Real.exp_add]; congr 1; ring
+        rw [← Real.exp_add, show -(Q * σ - 1) * t + (Q * σ - 1) * t = 0 by ring, Real.exp_zero]
       calc x t = x t * (Real.exp (-(Q * σ - 1) * t) * Real.exp ((Q * σ - 1) * t)) := by rw [hinv, mul_one]
         _ = (x t * Real.exp (-(Q * σ - 1) * t)) * Real.exp ((Q * σ - 1) * t) := by ring
         _ ≤ x 0 * Real.exp ((Q * σ - 1) * t) := mul_le_mul_of_nonneg_right hle hexp_pos.le
@@ -1499,7 +1499,7 @@ theorem eigen_replicator_mutator_error_threshold {σ μ : ℝ} (hσ : 1 < σ) (h
       have hconst := hasDerivAt_const_of_zero_deriv ht hgd
       simp only [g, mul_zero, Real.exp_zero, mul_one] at hconst
       have hinv : Real.exp (r * t) * Real.exp (-r * t) = 1 := by
-        rw [← Real.exp_add]; congr 1; ring
+        rw [← Real.exp_add, show r * t + -r * t = 0 by ring, Real.exp_zero]
       have heq : xStar / x t - 1 = (xStar / x 0 - 1) * Real.exp (-r * t) := by
         calc xStar / x t - 1 = ((xStar / x t - 1) * Real.exp (r * t)) * Real.exp (-r * t) := by
               rw [mul_assoc, hinv, mul_one]
@@ -1516,7 +1516,7 @@ theorem eigen_replicator_mutator_error_threshold {σ μ : ℝ} (hσ : 1 < σ) (h
       unfold eigenField
       exact ((hasDerivAt_id x).mul ((hasDerivAt_const x (Q * σ - 1)).sub
         ((hasDerivAt_id x).const_mul (σ - 1)))).congr_deriv (by
-          dsimp only [id]; ring)
+          dsimp only [Pi.sub_apply, id]; ring)
     have h0 := hfd 0
     have hS := hfd xStar
     have hσ1 : σ - 1 ≠ 0 := by linarith
