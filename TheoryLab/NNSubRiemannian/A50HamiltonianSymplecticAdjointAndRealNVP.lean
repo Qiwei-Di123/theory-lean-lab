@@ -785,7 +785,8 @@ theorem leapfrog_symplectic_vs_euler_blowup
     IsSymplectic d DF ∧
     DF.det = 1 ∧
     (∀ t : ℕ, IsSymplectic d (DF ^ t) ∧ (DF ^ t).det = 1) ∧
-    leapfrogStep (-h) F (flipP (leapfrogStep h F z)) = flipP z ∧
+    leapfrogStep (-h) F (leapfrogStep h F z) = z ∧
+    flipP (leapfrogStep h F (flipP (leapfrogStep h F z))) = z ∧
     -- Harmonic oscillator comparison (arbitrary frequency ω > 0)
     (∀ (ω h' : ℝ) (z₀ : ℝ × ℝ), 0 < ω →
       (∀ t : ℕ, shadowHarmH ω h' ((leapfrogHarm ω h')^[t] z₀) = shadowHarmH ω h' z₀) ∧
@@ -821,32 +822,66 @@ theorem leapfrog_symplectic_vs_euler_blowup
       ((kickJac_isSymplectic_iff (h / 2) A₀).2 (Or.inr hA₀))
   have hdet : (kickJac (h / 2) A₁ * driftJac d h * kickJac (h / 2) A₀).det = 1 := by
     rw [Matrix.det_mul, Matrix.det_mul, kickJac_det, driftJac_det, kickJac_det, mul_one, mul_one]
-  have hrev : leapfrogStep (-h) F (flipP (leapfrogStep h F z)) = flipP z := by
-    let q₀ : Fin d → ℝ := fun j => z (Sum.inl j)
-    let p₀ : Fin d → ℝ := fun j => z (Sum.inr j)
-    let pH : Fin d → ℝ := fun j => p₀ j + h / 2 * F q₀ j
-    let q₁ : Fin d → ℝ := fun j => q₀ j + h * pH j
-    have hstep1 : leapfrogStep h F z = Sum.elim q₁ (fun j => pH j + h / 2 * F q₁ j) := rfl
-    have hflip : flipP (leapfrogStep h F z) =
-        Sum.elim q₁ (fun j => -(pH j + h / 2 * F q₁ j)) := by
-      rw [hstep1]; ext idx; cases idx <;> rfl
-    have hk1 : kickStep (-h / 2) F (flipP (leapfrogStep h F z)) =
-        Sum.elim q₁ (fun j => -pH j) := by
-      rw [hflip]; ext idx; cases idx with
+  let q₀ : Fin d → ℝ := fun j => z (Sum.inl j)
+  let p₀ : Fin d → ℝ := fun j => z (Sum.inr j)
+  let pH : Fin d → ℝ := fun j => p₀ j + h / 2 * F q₀ j
+  let q₁ : Fin d → ℝ := fun j => q₀ j + h * pH j
+  have hstep1 : leapfrogStep h F z = Sum.elim q₁ (fun j => pH j + h / 2 * F q₁ j) := rfl
+  have hinv_h : leapfrogStep (-h) F (leapfrogStep h F z) = z := by
+    have hk1 : kickStep (-h / 2) F (leapfrogStep h F z) = Sum.elim q₁ pH := by
+      rw [hstep1]; ext idx; cases idx with
       | inl i => rfl
-      | inr i => simp only [kickStep, Sum.elim_inl, Sum.elim_inr]; ring
-    have hd1 : driftStep (-h) (kickStep (-h / 2) F (flipP (leapfrogStep h F z))) =
-        Sum.elim q₀ (fun j => -pH j) := by
+      | inr i =>
+          simp only [kickStep, Sum.elim_inl, Sum.elim_inr]
+          change pH i + h / 2 * F q₁ i + -h / 2 * F q₁ i = pH i
+          ring
+    have hd1 : driftStep (-h) (kickStep (-h / 2) F (leapfrogStep h F z)) =
+        Sum.elim q₀ pH := by
       rw [hk1]; ext idx; cases idx with
-      | inl i => simp only [driftStep, Sum.elim_inl, Sum.elim_inr, q₁]; ring
+      | inl i =>
+          simp only [driftStep, Sum.elim_inl, Sum.elim_inr]
+          change q₀ i + h * pH i + -h * pH i = q₀ i
+          ring
       | inr i => rfl
-    unfold leapfrogStep
+    change kickStep (-h / 2) F (driftStep (-h) (kickStep (-h / 2) F (leapfrogStep h F z))) = z
     rw [hd1]
     ext idx; cases idx with
     | inl i => rfl
-    | inr i => simp only [kickStep, flipP, Sum.elim_inl, Sum.elim_inr, pH]; ring
+    | inr i =>
+        simp only [kickStep, Sum.elim_inl, Sum.elim_inr]
+        change p₀ i + h / 2 * F q₀ i + -h / 2 * F q₀ i = p₀ i
+        ring
+  have hrev : flipP (leapfrogStep h F (flipP (leapfrogStep h F z))) = z := by
+    have hflip : flipP (leapfrogStep h F z) =
+        Sum.elim q₁ (fun j => -(pH j + h / 2 * F q₁ j)) := by
+      rw [hstep1]; ext idx; cases idx <;> rfl
+    have hk1 : kickStep (h / 2) F (flipP (leapfrogStep h F z)) =
+        Sum.elim q₁ (fun j => -pH j) := by
+      rw [hflip]; ext idx; cases idx with
+      | inl i => rfl
+      | inr i =>
+          simp only [kickStep, Sum.elim_inl, Sum.elim_inr]
+          change -(pH i + h / 2 * F q₁ i) + h / 2 * F q₁ i = -pH i
+          ring
+    have hd1 : driftStep h (kickStep (h / 2) F (flipP (leapfrogStep h F z))) =
+        Sum.elim q₀ (fun j => -pH j) := by
+      rw [hk1]; ext idx; cases idx with
+      | inl i =>
+          simp only [driftStep, Sum.elim_inl, Sum.elim_inr]
+          change q₀ i + h * pH i + h * (-pH i) = q₀ i
+          ring
+      | inr i => rfl
+    change flipP (kickStep (h / 2) F
+      (driftStep h (kickStep (h / 2) F (flipP (leapfrogStep h F z))))) = z
+    rw [hd1]
+    ext idx; cases idx with
+    | inl i => rfl
+    | inr i =>
+        simp only [kickStep, flipP, Sum.elim_inl, Sum.elim_inr]
+        change -(-(p₀ i + h / 2 * F q₀ i) + h / 2 * F q₀ i) = p₀ i
+        ring
   refine ⟨hdf, hsymp, hdet, fun t => ⟨isSymplectic_pow hsymp t, by rw [Matrix.det_pow, hdet, one_pow]⟩,
-    hrev, ?_⟩
+    hinv_h, hrev, ?_⟩
   intro ω h' z₀ hω
   have hshadow_step : ∀ w : ℝ × ℝ, shadowHarmH ω h' (leapfrogHarm ω h' w) = shadowHarmH ω h' w := by
     intro ⟨q, p⟩; simp only [shadowHarmH, leapfrogHarm]; ring
@@ -864,10 +899,10 @@ theorem leapfrog_symplectic_vs_euler_blowup
       have h1 : (|h'| * ω) ^ 2 < 4 := by nlinarith
       rw [mul_pow, sq_abs] at h1; exact h1
     set c : ℝ := 1 - h' ^ 2 * ω ^ 2 / 4
-    have hc_pos : 0 < c := by linarith
+    have hc_pos : 0 < c := by change 0 < 1 - h' ^ 2 * ω ^ 2 / 4; linarith
     have hlow : ∀ w : ℝ × ℝ, c * harmH ω w ≤ shadowHarmH ω h' w := fun ⟨q, p⟩ => by
       simp only [harmH, shadowHarmH, c]
-      nlinarith [sq_nonneg p, sq_nonneg (ω * q), sq_nonneg (h' * ω * q)]
+      nlinarith [mul_nonneg (sq_nonneg (h' * ω)) (sq_nonneg p)]
     have hhigh : ∀ w : ℝ × ℝ, shadowHarmH ω h' w ≤ harmH ω w := fun ⟨q, p⟩ => by
       simp only [harmH, shadowHarmH]
       nlinarith [mul_nonneg (sq_nonneg (h' * ω)) (sq_nonneg (ω * q))]
@@ -1176,15 +1211,15 @@ theorem continuous_adjoint_and_realnvp_flows
             ext v
             simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
               ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply,
-              ContinuousLinearMap.pi_apply, matCLM_apply, Matrix.mulVec, dotProduct,
-              realNVPJac, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,
-              Matrix.of_apply, Matrix.diagonal_apply, Fintype.sum_sum_type,
+              ContinuousLinearMap.pi_apply, Function.comp_apply, matCLM_apply, Matrix.mulVec,
+              dotProduct, realNVPJac, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,
+              Matrix.of_apply, Matrix.diagonal_apply, Fintype.sum_sum_type, ite_mul, zero_mul,
               Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, smul_eq_mul,
               Finset.mul_sum, Finset.sum_add_distrib, add_mul, dotCLM_apply]
             have hsum_eq : ∑ i : Fin d₁,
-                x (Sum.inr j) * Real.exp (s (fun k => x (Sum.inl k)) j) * Js j i * v (Sum.inl i) =
+                x (Sum.inr j) * (Real.exp (s (fun k => x (Sum.inl k)) j) * (Js j i * v (Sum.inl i))) =
                 ∑ i : Fin d₁,
-                x (Sum.inr j) * (Real.exp (s (fun k => x (Sum.inl k)) j) * (Js j i * v (Sum.inl i))) :=
+                x (Sum.inr j) * Real.exp (s (fun k => x (Sum.inl k)) j) * Js j i * v (Sum.inl i) :=
               Finset.sum_congr rfl fun i _ => by ring
             rw [hsum_eq]
             ring
@@ -1321,7 +1356,8 @@ theorem symplectic_realnvp_a50_witness :
       simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add]
       rw [ha1, ha2]
       simp [JxD, JθD, gL, δθ, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
-        Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply]
+        Matrix.mul_apply, Matrix.transpose_apply, Matrix.add_apply, Matrix.smul_apply,
+        Matrix.one_apply]
       norm_num
   · -- (3) 4D RealNVP
     dsimp only
