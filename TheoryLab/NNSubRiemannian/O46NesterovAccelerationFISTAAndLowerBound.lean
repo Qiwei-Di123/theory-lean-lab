@@ -1331,7 +1331,7 @@ theorem nesterov_tridiagonal_lower_bounds :
               if_pos hid, if_neg hi0]
             have hpm : q ^ (i.val + 1) = q * q ^ (i.val - 1 + 1) := by
               rw [show i.val - 1 + 1 = i.val by omega, pow_succ']
-            rw [hpm, sub_zero, hμ_r (q * q ^ (i.val - 1 + 1))]
+            rw [hpm, sub_zero, sub_zero, hμ_r (q * q ^ (i.val - 1 + 1))]
             have hcalc : ((L - μ) / 4) * (2 * (q * q ^ (i.val - 1 + 1)) - q ^ (i.val - 1 + 1) -
                   q * (q * q ^ (i.val - 1 + 1))) +
                 ((L - μ) / 4) * (4 * μ / (L - μ)) * (q * q ^ (i.val - 1 + 1)) =
@@ -1380,13 +1380,13 @@ theorem nesterov_tridiagonal_lower_bounds :
       have htot : ∑ i : Fin d, (r ^ (i.val + 1)) ^ 2 = r ^ 2 * (1 - r ^ (2 * d)) / (1 - r ^ 2) := by
         have heq : ∑ i : Fin d, (r ^ (i.val + 1)) ^ 2 = ∑ j ∈ Finset.range d, r ^ (2 * (j + 1)) := by
           rw [← Fin.sum_univ_eq_sum_range (fun j => r ^ (2 * (j + 1)))]
-          refine Finset.sum_congr rfl fun i _ => by ring
+          refine Finset.sum_congr rfl fun i _ => by rw [← pow_mul, mul_comm]
         rw [heq, eq_div_iff h1mr2.ne', mul_comm, hgeom d]
       have hsum_tail : ∑ i : Fin d, (if T ≤ i.val then r ^ (2 * (i.val + 1)) else 0) ≤
           ∑ i : Fin d, (x i - r ^ (i.val + 1)) ^ 2 := by
         refine Finset.sum_le_sum fun i _ => ?_
         by_cases hi : T ≤ i.val
-        · rw [if_pos hi, hx i hi]; ring_nf; exact le_rfl
+        · rw [if_pos hi, hx i hi, zero_sub, neg_sq, ← pow_mul, mul_comm]
         · rw [if_neg hi]; exact sq_nonneg _
       have htail_eq : ∑ i : Fin d, (if T ≤ i.val then r ^ (2 * (i.val + 1)) else 0) =
           r ^ (2 * T) * (r ^ 2 * (1 - r ^ (2 * (d - T))) / (1 - r ^ 2)) := by
@@ -1396,8 +1396,8 @@ theorem nesterov_tridiagonal_lower_bounds :
           rw [← Finset.sum_add_distrib]
           refine Finset.sum_congr rfl fun i _ => by
             by_cases hi : i.val < T
-            · rw [if_pos hi, if_neg (by omega), add_zero]; ring
-            · rw [if_neg hi, if_pos (by omega), zero_add]; ring
+            · rw [if_pos hi, if_neg (by omega), add_zero, ← pow_mul, mul_comm]
+            · rw [if_neg hi, if_pos (by omega), zero_add, ← pow_mul, mul_comm]
         have hhead : ∑ i : Fin d, (if i.val < T then r ^ (2 * (i.val + 1)) else 0) =
             r ^ 2 * (1 - r ^ (2 * T)) / (1 - r ^ 2) := by
           have heq : ∑ i : Fin d, (if i.val < T then r ^ (2 * (i.val + 1)) else 0) =
@@ -1412,7 +1412,7 @@ theorem nesterov_tridiagonal_lower_bounds :
         have hdiff_id : r ^ 2 * (1 - r ^ (2 * d)) / (1 - r ^ 2) -
             r ^ 2 * (1 - r ^ (2 * T)) / (1 - r ^ 2) =
             r ^ (2 * T) * (r ^ 2 * (1 - r ^ (2 * (d - T))) / (1 - r ^ 2)) := by
-          field_simp [h1mr2.ne']; linarith [hpow]
+          field_simp [h1mr2.ne']; rw [← hpow]; ring
         linarith [htot, hsplit, hhead, hdiff_id]
       have hrat_eq : r ^ (2 * T) * ((1 - r ^ (2 * (d - T))) / (1 - r ^ (2 * d))) *
           (∑ i : Fin d, (r ^ (i.val + 1)) ^ 2) =
