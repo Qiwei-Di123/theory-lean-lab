@@ -115,7 +115,7 @@ lemma softThresh_opt_and_unique {τ z β : ℝ} (hτ : 0 ≤ τ) :
         have hmul : |z * β| ≤ τ * |β| := by
           rw [abs_mul]; exact mul_le_mul_of_nonneg_right habs (abs_nonneg β)
         linarith [le_abs_self (z * β)]
-  refine ⟨by linarith [hcore, hsub], fun heq => ?_⟩
+  refine ⟨by linarith [hcore, hsub, sq_nonneg (β - softThresh τ z)], fun heq => ?_⟩
   have hsq : (β - softThresh τ z) ^ 2 = 0 := by nlinarith
   linarith [sq_eq_zero_iff.mp hsq]
 
@@ -185,11 +185,11 @@ lemma finset_top_blocks {d : ℕ} (h : Fin d → ℝ) {s : ℕ} (hs : 0 < s) (T 
       intro U hU
       have hUe : U = ∅ := Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero hU)
       subst hUe
-      exact ⟨[], by simp, List.Pairwise.nil, by simp, List.chain'_nil⟩
+      exact ⟨[], by simp, List.Pairwise.nil, by simp, List.isChain_nil⟩
     | succ n ih =>
       intro U hU
       by_cases hle : U.card ≤ s
-      · refine ⟨[U], ?_, List.pairwise_singleton _ _, ?_, List.chain'_singleton _⟩
+      · refine ⟨[U], ?_, List.pairwise_singleton _ _, ?_, List.isChain_singleton _⟩
         · intro B hB; rw [List.mem_singleton.mp hB]; exact ⟨hle, Finset.Subset.refl U⟩
         · intro j; simp
       · push_neg at hle
@@ -243,9 +243,9 @@ lemma finset_top_blocks {d : ℕ} (h : Fin d → ℝ) {s : ℕ} (hs : 0 < s) (T 
             · exact hB₁_sub hjB
             · exact (Finset.mem_sdiff.mp ((hrest_info B hr).2 hjB)).1
         · cases rest with
-          | nil => exact List.chain'_singleton B₁
+          | nil => exact List.isChain_singleton B₁
           | cons B₂ tl =>
-            refine List.chain'_cons.mpr ⟨⟨hB₁_card, fun a ha b hb => ?_⟩, hrest_ch⟩
+            refine List.isChain_cons_cons.mpr ⟨⟨hB₁_card, fun a ha b hb => ?_⟩, hrest_ch⟩
             exact hdom a ha b ((hrest_info B₂ List.mem_cons_self).2 hb)
   exact aux T.card T le_rfl
 
@@ -858,6 +858,7 @@ noncomputable def lassoObj {m d : ℕ} (X : Fin m → Fin d → ℝ) (y : Fin m 
 4. Exact **Zhao–Yu (2006) / Wainwright (2009)** primal-dual witness unique signed-support recovery
    under strict Irrepresentable + Beta-min conditions, AND general noiseless (`ε = 0`) necessity
    `|∑_{k ∈ S} w_j k * z_k| ≤ 1` for ANY `w_j` solving `X_Sᵀ X_S w_j = X_Sᵀ X_j`! -/
+set_option maxHeartbeats 600000 in
 theorem lasso_re_rate_and_irrepresentable :
     (∀ {τ z : ℝ}, 0 ≤ τ →
       (∀ β : ℝ, (1 / 2 : ℝ) * (softThresh τ z - z) ^ 2 + τ * |softThresh τ z| ≤
@@ -945,8 +946,8 @@ theorem lasso_re_rate_and_irrepresentable :
             (∑ j : Fin d, X i j * β j - y i) + ∑ j : Fin d, X i j * (β' j - β j) := by
           simp only [mul_sub, Finset.sum_sub_distrib]; ring
         rw [hdiff]; ring
-      simp_rw [this, Finset.sum_add_distrib]
-      rw [← Finset.mul_sum]; ring
+      simp_rw [this]
+      rw [Finset.sum_add_distrib, ← Finset.mul_sum]; ring
     have hl : lam * l1Norm β' - lam * l1Norm β = ∑ j : Fin d, (lam * |β' j| - lam * |β j|) := by
       simp only [l1Norm, Finset.mul_sum, Finset.sum_sub_distrib]
     simp only [lassoObj]
@@ -1111,7 +1112,11 @@ theorem lasso_re_rate_and_irrepresentable :
       · have hp : 0 < ∑ j ∈ S, |h j| :=
           lt_of_le_of_ne (Finset.sum_nonneg fun j _ => abs_nonneg _) (Ne.symm hz)
         exact (le_div_iff₀ hκ).mpr (by nlinarith)
-    exact ⟨hpred, by rw [hS_split h]; linarith⟩
+    refine ⟨hpred, ?_⟩
+    calc l1Norm h = ∑ j ∈ S, |h j| + ∑ j ∈ Sᶜ, |h j| := hS_split h
+      _ ≤ 4 * ∑ j ∈ S, |h j| := by linarith
+      _ ≤ 4 * (3 * (S.card : ℝ) * lam / κ) := by linarith
+      _ = 12 * (S.card : ℝ) * lam / κ := by ring
   · -- Part 4: Zhao–Yu / Wainwright primal-dual witness unique signed-support recovery
     intro m d X S βstar r_eps lam hlam y z hstar0 hstar_ne hinj βtilde htilde0 hnormal hbm hirr
     have hsign_pres : ∀ j ∈ S, (0 < βstar j → 0 < βtilde j) ∧ (βstar j < 0 → βtilde j < 0) := by
@@ -1130,8 +1135,10 @@ theorem lasso_re_rate_and_irrepresentable :
       intro j hj
       change ∑ i : Fin m, X i j * (∑ k : Fin d, X i k * βtilde k - y i) = -lam * z j
       rw [hg_eq j]
-      simp only [mul_sub, Finset.sum_sub_distrib]
-      rw [hnormal j hj]; ring
+      have hsp : ∑ i : Fin m, X i j * (∑ k : Fin d, X i k * (βtilde k - βstar k) - r_eps i) =
+          ∑ i : Fin m, X i j * (∑ k : Fin d, X i k * (βtilde k - βstar k)) -
+          ∑ i : Fin m, X i j * r_eps i := by simp only [mul_sub, Finset.sum_sub_distrib]
+      rw [hsp, hnormal j hj]; ring
     have hg_bd : ∀ j : Fin d, |g j| ≤ lam := by
       intro j
       by_cases hj : j ∈ S
@@ -1145,10 +1152,10 @@ theorem lasso_re_rate_and_irrepresentable :
       rw [hg_S j hjS]; simp only [z]
       by_cases hp : 0 < βstar j
       · have htp := (hsign_pres j hjS).1 hp
-        simp [hp, htp.le]
+        rw [if_pos hp, if_pos htp.le]
       · have hn : βstar j < 0 := lt_of_le_of_ne (not_lt.mp hp) (hstar_ne j hjS)
         have htn := (hsign_pres j hjS).2 hn
-        simp [hp, not_le.mpr htn]
+        rw [if_neg hp, if_neg (not_le.mpr htn)]
     have hopt : ∀ β' : Fin d → ℝ, lassoObj X y lam βtilde ≤ lassoObj X y lam β' := by
       intro β'
       have hexp := hkkt_exp X y lam βtilde β'
@@ -1166,8 +1173,9 @@ theorem lasso_re_rate_and_irrepresentable :
     have ht_sum_nn : 0 ≤ ∑ j : Fin d, (lam * |β' j| - lam * |βtilde j| + g j * (β' j - βtilde j)) :=
       Finset.sum_nonneg fun j _ => ht_all j
     have ht_sum_zero : ∑ j : Fin d, (lam * |β' j| - lam * |βtilde j| + g j * (β' j - βtilde j)) = 0 := by
-      linarith
-    have hq_zero : ∑ i : Fin m, (∑ j : Fin d, X i j * (β' j - βtilde j)) ^ 2 = 0 := by linarith
+      linarith only [hexp, heq, hq_nn, ht_sum_nn]
+    have hq_zero : ∑ i : Fin m, (∑ j : Fin d, X i j * (β' j - βtilde j)) ^ 2 = 0 := by
+      linarith only [hexp, heq, ht_sum_zero]
     have hSc_zero : ∀ j ∉ S, β' j - βtilde j = 0 := by
       intro j hj
       have hj0 := (Finset.sum_eq_zero_iff_of_nonneg (fun k _ => ht_all k)).mp ht_sum_zero
@@ -1425,7 +1433,7 @@ lemma sym_quad_le_opNorm {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) (hB : B.IsHe
   have hquad : ∑ i : Fin n, ∑ j : Fin n, v i * B i j * v j = ∑ k : Fin n, lam k * (w k) ^ 2 := by
     have h1 : dotProduct v (B.mulVec v) = ∑ k : Fin n, lam k * (w k) ^ 2 := by
       rw [hspec, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-        Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+        Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
       simp only [w, dotProduct, Matrix.mulVec_diagonal]
       exact Finset.sum_congr rfl fun k _ => by ring
     convert h1 using 1
@@ -1482,7 +1490,7 @@ lemma symOpNorm_le_of_quad {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) (hB : B.Is
         simpa only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, v, Pi.single_apply] using h1
       have h1 : dotProduct v (B.mulVec v) = lam k := by
         rw [hspec, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-          Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, hUek]
+          Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hUek]
         simp [dotProduct, Matrix.mulVec_diagonal]
       convert h1 using 1
       simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
@@ -1508,7 +1516,7 @@ lemma sym_orth_diag_quad_le {n : ℕ} (U : Matrix (Fin n) (Fin n) ℝ) (hU2 : U 
     have h1 : dotProduct v ((U * Matrix.diagonal d * Uᵀ).mulVec v) =
         ∑ k : Fin n, d k * (w k) ^ 2 := by
       rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-        Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+        Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
       simp only [w, dotProduct, Matrix.mulVec_diagonal]
       exact Finset.sum_congr rfl fun k _ => by ring
     convert h1 using 1
@@ -1643,8 +1651,9 @@ theorem nuclear_norm_duality_and_svt :
       refine Finset.sum_congr rfl fun k _ => ?_
       dsimp only [sgn]
       by_cases hk : 0 ≤ lam k
-      · simp [hk, abs_of_nonneg hk]
-      · push_neg at hk; simp [not_le.mpr hk, abs_of_neg hk]
+      · simp only [hk, ↓reduceIte, mul_one]; exact (abs_of_nonneg hk).symm
+      · push_neg at hk; simp only [not_le.mpr hk, ↓reduceIte, mul_neg, mul_one]
+        exact (abs_of_neg hk).symm
     exact ⟨D, hD, hDop, hDeq⟩
   refine ⟨@hvn, @hdual, ?_⟩
   intro n τ hτ M hM X hX
@@ -1722,7 +1731,10 @@ theorem nuclear_norm_duality_and_svt :
         rw [show dG k = -(dX k - lam k) by dsimp only [dG]; ring, abs_neg]
         exact abs_softThresh_sub_le hτ) v
   have hGX : frobInner G X = τ * symNucNorm X hX := by
-    rw [hGeq, hXeq, hfro_pair U hU1 dG dX, hX_nuc, Finset.mul_sum]
+    have hGX_eq : frobInner G X =
+        frobInner (U * Matrix.diagonal dG * Uᵀ) (U * Matrix.diagonal dX * Uᵀ) := by
+      rw [hGeq, hXeq]
+    rw [hGX_eq, hfro_pair U hU1 dG dX, hX_nuc, Finset.mul_sum]
     exact Finset.sum_congr rfl fun k _ => softThresh_comp_mul hτ
   have hGY : frobInner G Y ≤ τ * symNucNorm Y hY := by
     have h1 := (abs_le.mp (hvn Y G hY hG_herm)).2
@@ -1779,7 +1791,7 @@ theorem sparse_rip_lasso_svt_m50_witness :
   · -- Pure-integer correlated Lasso irrepresentable violation
     intro X S βstar lam hlam βhat h1 h0 hmin
     have hnec := lasso_re_rate_and_irrepresentable.2.2.2.2 X S βstar βhat hlam
-      (fun j hj => by fin_cases j <;> simp [S] at hj ⊢)
+      (fun j hj => by fin_cases j <;> simp [S, βstar] at hj ⊢)
       (fun j hj => by fin_cases j <;> simp [S] at hj ⊢; exact h1)
       (fun j hj => by fin_cases j <;> simp [S] at hj ⊢; exact h0.ne')
       hmin 1 ![2, 0]
@@ -1789,7 +1801,6 @@ theorem sparse_rip_lasso_svt_m50_witness :
         fin_cases k <;> simp [S] at hk ⊢
         simp [X, Fin.sum_univ_two])
     simp [S, h0] at hnec
-    norm_num at hnec
   · -- Non-diagonal 2×2 symmetric SVT: ![![0, 3], ![3, 0]], τ = 1 → ![![0, 2], ![2, 0]]
     intro M hM
     let T : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 2], ![2, 0]]
@@ -1818,24 +1829,23 @@ theorem sparse_rip_lasso_svt_m50_witness :
       have hT_le : symNucNorm T hT ≤ 4 := by
         let Q : Matrix (Fin 2) (Fin 2) ℝ :=
           (Real.sqrt 2)⁻¹ • ![![1, 1], ![1, -1]]
-        have hs2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
-        have hs2_inv : (Real.sqrt 2)⁻¹ * (Real.sqrt 2)⁻¹ = 1 / 2 := by
-          rw [← mul_inv, hs2]; norm_num
+        have hs2 : Real.sqrt 2 ≠ 0 := Real.sqrt_ne_zero'.mpr (by norm_num)
+        have hs2_sq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
         have hQ1 : Qᵀ * Q = 1 := by
           ext i j
           fin_cases i <;> fin_cases j <;>
             simp [Q, Matrix.mul_apply, Fin.sum_univ_two] <;>
-            nlinarith [hs2_inv]
+            field_simp [hs2] <;> rw [hs2_sq] <;> norm_num
         have hQ2 : Q * Qᵀ = 1 := by
           ext i j
           fin_cases i <;> fin_cases j <;>
             simp [Q, Matrix.mul_apply, Fin.sum_univ_two] <;>
-            nlinarith [hs2_inv]
+            field_simp [hs2] <;> rw [hs2_sq] <;> norm_num
         have hTspec : T = Q * Matrix.diagonal ![2, -2] * Qᵀ := by
           ext i j
           fin_cases i <;> fin_cases j <;>
             simp [Q, T, Matrix.mul_apply, Fin.sum_univ_two] <;>
-            nlinarith [hs2_inv]
+            field_simp [hs2] <;> rw [hs2_sq] <;> norm_num
         obtain ⟨D, hD, hDop, hDeq⟩ := nuclear_norm_duality_and_svt.2.1 T hT
         have h1 : frobInner T D ≤ 4 * symOpNorm D hD := by
           rw [hTspec]
