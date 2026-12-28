@@ -94,7 +94,7 @@ lemma mat_orth_decomp {a b : ℕ} (M : Matrix (Fin a) (Fin b) ℝ) (y : Fin b �
     have hsplit : yE = uE + hE := by simp [hE]
     have h1 := congrArg (fun z : EuclideanSpace ℝ (Fin b) => e z i) hsplit
     simp only [map_add, Pi.add_apply, ← hp, T, LinearMap.comp_apply,
-      LinearEquiv.coe_toLinearMap, LinearEquiv.coe_coe,
+      LinearEquiv.coe_toLinearMap,
       ContinuousLinearEquiv.coe_toLinearEquiv, ContinuousLinearEquiv.apply_symm_apply] at h1
     exact h1
   · have hdot : ∀ q : Fin a → ℝ, dotProduct q (M.mulVec (e hE)) = 0 := by
@@ -119,15 +119,22 @@ lemma hodge_middle_dim {n₀ n₁ n₂ : ℕ} (B₁ : Matrix (Fin n₀) (Fin n�
       Module.finrank ℝ (LinearMap.range B₂.mulVecLin) +
       Module.finrank ℝ (LinearMap.ker (hodgeLap1 B₁ B₂).mulVecLin)) ∧
     n₁ = B₁.rank + B₂.rank + Module.finrank ℝ (LinearMap.ker (hodgeLap1 B₁ B₂).mulVecLin) := by
+  have hquad_eq : ∀ x : Fin n₁ → ℝ,
+      dotProduct x ((hodgeLap1 B₁ B₂).mulVec x) =
+        dotProduct (B₁.mulVec x) (B₁.mulVec x) + dotProduct (B₂ᵀ.mulVec x) (B₂ᵀ.mulVec x) := by
+    intro x
+    rw [hodgeLap1, hodgeDown, hodgeUp, Matrix.add_mulVec, dotProduct_add,
+      ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+    congr 1
+    · rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.transpose_transpose]
+    · rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
   have hker : ∀ x : Fin n₁ → ℝ,
       (hodgeLap1 B₁ B₂).mulVec x = 0 ↔ B₁.mulVec x = 0 ∧ B₂ᵀ.mulVec x = 0 := by
     intro x
     constructor
     · intro h0
-      have hdot : dotProduct x ((hodgeLap1 B₁ B₂).mulVec x) = 0 := by rw [h0, dotProduct_zero]
-      simp only [hodgeLap1, hodgeDown, hodgeUp, Matrix.add_mulVec, dotProduct_add,
-        ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
-        Matrix.transpose_transpose] at hdot
+      have hdot : dotProduct (B₁.mulVec x) (B₁.mulVec x) + dotProduct (B₂ᵀ.mulVec x) (B₂ᵀ.mulVec x) = 0 := by
+        rw [← hquad_eq x, h0, dotProduct_zero]
       have h1 : 0 ≤ dotProduct (B₁.mulVec x) (B₁.mulVec x) :=
         Finset.sum_nonneg fun i _ => mul_self_nonneg _
       have h2 : 0 ≤ dotProduct (B₂ᵀ.mulVec x) (B₂ᵀ.mulVec x) :=
@@ -222,9 +229,14 @@ theorem hodge_decomp_and_euler_poincare :
         Matrix.transpose_mul]
     have hpsd : ∀ x, 0 ≤ dotProduct x ((hodgeLap1 B₁ B₂).mulVec x) := by
       intro x
-      simp only [hodgeLap1, hodgeDown, hodgeUp, Matrix.add_mulVec, dotProduct_add,
-        ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
-        Matrix.transpose_transpose]
+      have heq : dotProduct x ((hodgeLap1 B₁ B₂).mulVec x) =
+          dotProduct (B₁.mulVec x) (B₁.mulVec x) + dotProduct (B₂ᵀ.mulVec x) (B₂ᵀ.mulVec x) := by
+        rw [hodgeLap1, hodgeDown, hodgeUp, Matrix.add_mulVec, dotProduct_add,
+          ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+        congr 1
+        · rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.transpose_transpose]
+        · rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
+      rw [heq]
       exact add_nonneg (Finset.sum_nonneg fun _ _ => mul_self_nonneg _)
         (Finset.sum_nonneg fun _ _ => mul_self_nonneg _)
     have hdu : hodgeDown B₁ * hodgeUp B₂ = 0 := by
@@ -301,14 +313,14 @@ theorem hodge_decomp_and_euler_poincare :
         exact this
       have h0v : dotProduct (v' - v) (v' - v) = 0 := by
         have := congrArg (dotProduct (v' - v)) hdiff
-        have hvu := by rw [dotProduct_comm]; exact horth_gv _ _ hdu' hdv'
+        have hvu : dotProduct (v' - v) (u' - u) = 0 := by rw [dotProduct_comm]; exact horth_gv _ _ hdu' hdv'
         simp only [dotProduct_add, dotProduct_zero, hvu, horth_ch _ _ hdv' hdh',
           zero_add, add_zero] at this
         exact this
       have h0h : dotProduct (h' - h) (h' - h) = 0 := by
         have := congrArg (dotProduct (h' - h)) hdiff
-        have hhu := by rw [dotProduct_comm]; exact horth_gh _ _ hdu' hdh'
-        have hhv := by rw [dotProduct_comm]; exact horth_ch _ _ hdv' hdh'
+        have hhu : dotProduct (h' - h) (u' - u) = 0 := by rw [dotProduct_comm]; exact horth_gh _ _ hdu' hdh'
+        have hhv : dotProduct (h' - h) (v' - v) = 0 := by rw [dotProduct_comm]; exact horth_ch _ _ hdv' hdh'
         simp only [dotProduct_add, dotProduct_zero, hhu, hhv, zero_add] at this
         exact this
       exact ⟨sub_eq_zero.mp (dotProduct_self_eq_zero.mp h0u),
@@ -322,7 +334,7 @@ theorem hodge_decomp_and_euler_poincare :
         exact dotProduct_self_eq_zero.mp hdot
       · intro hp
         change (B₁ * B₁ᵀ).mulVec p = 0
-        rw [← Matrix.mulVec_mulVec, hp, Matrix.mulVec_zero]
+        rw [← Matrix.mulVec_mulVec, show B₁ᵀ.mulVec p = 0 from hp, Matrix.mulVec_zero]
     have hker2 : LinearMap.ker (B₂ᵀ * B₂).mulVecLin = LinearMap.ker B₂.mulVecLin := by
       ext q; constructor
       · intro hq
@@ -332,7 +344,7 @@ theorem hodge_decomp_and_euler_poincare :
         exact dotProduct_self_eq_zero.mp hdot
       · intro hq
         change (B₂ᵀ * B₂).mulVec q = 0
-        rw [← Matrix.mulVec_mulVec, hq, Matrix.mulVec_zero]
+        rw [← Matrix.mulVec_mulVec, show B₂.mulVec q = 0 from hq, Matrix.mulVec_zero]
     have hn0 : n₀ = B₁.rank + Module.finrank ℝ (LinearMap.ker B₁ᵀ.mulVecLin) := by
       have h := LinearMap.finrank_range_add_finrank_ker B₁ᵀ.mulVecLin
       rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at h
@@ -356,7 +368,7 @@ theorem hodge_decomp_and_euler_poincare :
       | succ t ih =>
         rw [Finset.sum_range_succ, ih (by omega)]
         cases t with
-        | zero => simp
+        | zero => simp [hr0]
         | succ m =>
           have : (-1 : ℤ) ^ (m + 1) = -((-1 : ℤ) ^ m) := by ring
           simp only [Nat.add_sub_cancel]
@@ -419,7 +431,8 @@ lemma trace_eq_finrank_range_of_idem {V : Type*} [AddCommGroup V] [Module ℂ V]
   let b2 := Module.finBasis ℂ (LinearMap.ker P)
   let e := Submodule.prodEquivOfIsCompl (LinearMap.range P) (LinearMap.ker P) hcompl
   let b := (b1.prod b2).map e
-  rw [LinearMap.trace_eq_matrix_trace ℂ b P, Matrix.trace, Matrix.diag]
+  rw [LinearMap.trace_eq_matrix_trace ℂ b P, Matrix.trace]
+  simp only [Matrix.diag_apply]
   rw [Fintype.sum_sum_type]
   have h1 : ∀ i, LinearMap.toMatrix b b P (Sum.inl i) (Sum.inl i) = 1 := by
     intro i
@@ -447,9 +460,9 @@ lemma trace_eq_finrank_range_of_idem {V : Type*} [AddCommGroup V] [Module ℂ V]
 3. **Schur Matrix-Element & Character Orthogonality** for unitary complex irreps;
 4. **Exact Equivariant Layer Dimension**: `dim_ℂ Hom_G(ρ, σ) = (1/|G|) ∑_g χ_σ(g) conj(χ_ρ(g))`
    for ANY unitary representations `ρ, σ`! -/
-theorem group_equivariant_maschke_schur_and_dim :
+theorem group_equivariant_maschke_schur_and_dim.{u} {G : Type u} [Group G] [Fintype G] :
     -- (1) Real Weyl Unitarization & Maschke's Theorem
-    (∀ {G : Type*} [Group G] [Fintype G] {d : ℕ} (ρ : G →* Matrix (Fin d) (Fin d) ℝ),
+    (∀ {d : ℕ} (ρ : G →* Matrix (Fin d) (Fin d) ℝ),
       let MG : Matrix (Fin d) (Fin d) ℝ :=
         ((1 : ℝ) / (Fintype.card G : ℝ)) • ∑ g : G, (ρ g)ᵀ * ρ g
       MG.IsSymm ∧
@@ -459,23 +472,23 @@ theorem group_equivariant_maschke_schur_and_dim :
         ∃ W' : Submodule ℝ (Fin d → ℝ),
           (∀ g : G, ∀ v ∈ W', (ρ g).mulVec v ∈ W') ∧ IsCompl W W')) ∧
     -- (2) Complex Schur's Lemma
-    (∀ {G : Type*} [Group G] {d₁ d₂ : ℕ}
+    (∀ {d₁ d₂ : ℕ}
       (ρ : G →* Matrix (Fin d₁) (Fin d₁) ℂ) (σ : G →* Matrix (Fin d₂) (Fin d₂) ℂ),
       IsComplexIrrep ρ → IsComplexIrrep σ →
       ∀ T : Matrix (Fin d₂) (Fin d₁) ℂ, (∀ g : G, T * ρ g = σ g * T) →
       T = 0 ∨ (Function.Bijective T.mulVecLin ∧ d₁ = d₂)) ∧
-    (∀ {G : Type*} [Group G] {d : ℕ} (ρ : G →* Matrix (Fin d) (Fin d) ℂ),
+    (∀ {d : ℕ} (ρ : G →* Matrix (Fin d) (Fin d) ℂ),
       IsComplexIrrep ρ →
       ∀ T : Matrix (Fin d) (Fin d) ℂ, (∀ g : G, T * ρ g = ρ g * T) →
       ∃ c : ℂ, T = c • 1) ∧
     -- (3) Schur Matrix-Element & Character Orthogonality
-    (∀ {G : Type*} [Group G] [Fintype G] {d₁ d₂ : ℕ}
+    (∀ {d₁ d₂ : ℕ}
       (ρ : G →* Matrix (Fin d₁) (Fin d₁) ℂ) (σ : G →* Matrix (Fin d₂) (Fin d₂) ℂ),
       IsComplexIrrep ρ → IsComplexIrrep σ → IsUnitaryRep ρ → IsUnitaryRep σ →
       (¬∃ S : Matrix (Fin d₂) (Fin d₁) ℂ, Function.Bijective S.mulVecLin ∧ ∀ g, S * ρ g = σ g * S) →
       (∀ a i : Fin d₂, ∀ b j : Fin d₁, ∑ g : G, σ g a i * star (ρ g b j) = 0) ∧
       ((1 : ℂ) / (Fintype.card G : ℂ)) * ∑ g : G, (σ g).trace * star (ρ g).trace = 0) ∧
-    (∀ {G : Type*} [Group G] [Fintype G] {d : ℕ}
+    (∀ {d : ℕ}
       (ρ : G →* Matrix (Fin d) (Fin d) ℂ),
       IsComplexIrrep ρ → IsUnitaryRep ρ →
       (∀ a i b j : Fin d,
@@ -483,41 +496,41 @@ theorem group_equivariant_maschke_schur_and_dim :
           if a = b ∧ i = j then (1 : ℂ) / (d : ℂ) else 0) ∧
       ((1 : ℂ) / (Fintype.card G : ℂ)) * ∑ g : G, (ρ g).trace * star (ρ g).trace = 1) ∧
     -- (4) Exact `G`-CNN Equivariant Layer Parameter Dimension (arbitrary unitary reps!)
-    (∀ {G : Type*} [Group G] [Fintype G] {d₁ d₂ : ℕ}
+    (∀ {d₁ d₂ : ℕ}
       (ρ : G →* Matrix (Fin d₁) (Fin d₁) ℂ) (σ : G →* Matrix (Fin d₂) (Fin d₂) ℂ),
       IsUnitaryRep ρ → IsUnitaryRep σ →
       (Module.finrank ℂ (LinearMap.range (reynoldsLin ρ σ)) : ℂ) =
         ((1 : ℂ) / (Fintype.card G : ℂ)) * ∑ g : G, (σ g).trace * star (ρ g).trace ∧
       ∀ T : Matrix (Fin d₂) (Fin d₁) ℂ,
         T ∈ LinearMap.range (reynoldsLin ρ σ) ↔ (∀ g : G, T * ρ g = σ g * T)) := by
-  have hcard_pos : ∀ {G : Type*} [Group G] [Fintype G], (0 : ℕ) < Fintype.card G :=
-    fun {_} _ _ => Fintype.card_pos_iff.mpr ⟨1⟩
-  have hrey_int : ∀ {G : Type*} [Group G] [Fintype G] {d₁ d₂ : ℕ}
+  have hcard_pos : (0 : ℕ) < Fintype.card G := Fintype.card_pos_iff.mpr ⟨1⟩
+  have hrey_int : ∀ {d₁ d₂ : ℕ}
       (ρ : G →* Matrix (Fin d₁) (Fin d₁) ℂ) (σ : G →* Matrix (Fin d₂) (Fin d₂) ℂ),
       IsUnitaryRep ρ → ∀ A g₀,
         reynoldsIntertwiner ρ σ A * ρ g₀ = σ g₀ * reynoldsIntertwiner ρ σ A := by
-    intro G _ _ d₁ d₂ ρ σ hρ A g₀
+    intro d₁ d₂ ρ σ hρ A g₀
     have hρ_inv : ∀ g : G, (ρ g)ᴴ = ρ g⁻¹ := fun g => by
       have h1 : (ρ g)ᴴ * ρ g = 1 := hρ g
       calc (ρ g)ᴴ = (ρ g)ᴴ * 1 := (Matrix.mul_one _).symm
         _ = (ρ g)ᴴ * (ρ g * ρ g⁻¹) := by rw [← map_mul, mul_inv_cancel, map_one]
         _ = ((ρ g)ᴴ * ρ g) * ρ g⁻¹ := by rw [Matrix.mul_assoc]
         _ = ρ g⁻¹ := by rw [h1, Matrix.one_mul]
-    simp only [reynoldsIntertwiner, smul_mul_assoc, mul_smul_comm, Finset.sum_mul, Finset.mul_sum]
+    simp only [reynoldsIntertwiner, mul_smul_comm, Finset.sum_mul, Finset.mul_sum]
+    rw [Matrix.smul_mul]
     congr 1
     have hrew : ∀ g : G, σ g * A * (ρ g)ᴴ * ρ g₀ = σ g₀ * (σ (g₀⁻¹ * g) * A * (ρ (g₀⁻¹ * g))ᴴ) := by
       intro g
       rw [hρ_inv g, hρ_inv (g₀⁻¹ * g), mul_inv_rev, inv_inv, map_mul, map_mul]
-      simp only [Matrix.mul_assoc]
-      have hmid : σ g₀ * (σ g₀⁻¹ * σ g) = σ g := by
-        rw [← Matrix.mul_assoc, ← map_mul, mul_inv_cancel, map_one, Matrix.one_mul]
-      rw [← Matrix.mul_assoc (σ g₀), ← Matrix.mul_assoc (σ g₀), hmid]
+      calc σ g * A * ρ g⁻¹ * ρ g₀
+          = (σ g₀ * σ g₀⁻¹) * (σ g * A * (ρ g⁻¹ * ρ g₀)) := by
+              rw [← map_mul, mul_inv_cancel, map_one, Matrix.one_mul]; simp only [Matrix.mul_assoc]
+        _ = σ g₀ * (σ g₀⁻¹ * σ g * A * (ρ g⁻¹ * ρ g₀)) := by simp only [Matrix.mul_assoc]
     simp_rw [hrew]
     exact Fintype.sum_equiv (Equiv.mulLeft g₀⁻¹) _ _ fun _ => rfl
-  have hrey_fix : ∀ {G : Type*} [Group G] [Fintype G] {d₁ d₂ : ℕ}
+  have hrey_fix : ∀ {d₁ d₂ : ℕ}
       (ρ : G →* Matrix (Fin d₁) (Fin d₁) ℂ) (σ : G →* Matrix (Fin d₂) (Fin d₂) ℂ),
       IsUnitaryRep ρ → ∀ T, (∀ g : G, T * ρ g = σ g * T) → reynoldsIntertwiner ρ σ T = T := by
-    intro G _ _ d₁ d₂ ρ σ hρ T hT
+    intro d₁ d₂ ρ σ hρ T hT
     have hcard_ne : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hcard_pos)
     simp only [reynoldsIntertwiner]
     have hterm : ∀ g : G, σ g * T * (ρ g)ᴴ = T := fun g => by
@@ -525,12 +538,12 @@ theorem group_equivariant_maschke_schur_and_dim :
       have h1 : ρ g * (ρ g)ᴴ = 1 := Matrix.mul_eq_one_comm.mp (hρ g)
       rw [h1, Matrix.mul_one]
     simp [hterm, hcard_ne]
-  have hschur1 : ∀ {G : Type*} [Group G] {d₁ d₂ : ℕ}
+  have hschur1 : ∀ {d₁ d₂ : ℕ}
       (ρ : G →* Matrix (Fin d₁) (Fin d₁) ℂ) (σ : G →* Matrix (Fin d₂) (Fin d₂) ℂ),
       IsComplexIrrep ρ → IsComplexIrrep σ →
       ∀ T : Matrix (Fin d₂) (Fin d₁) ℂ, (∀ g : G, T * ρ g = σ g * T) →
       T = 0 ∨ (Function.Bijective T.mulVecLin ∧ d₁ = d₂) := by
-    intro G _ d₁ d₂ ρ σ hρ hσ T hT
+    intro d₁ d₂ ρ σ hρ hσ T hT
     have hker_inv : ∀ g : G, ∀ w ∈ LinearMap.ker T.mulVecLin, (ρ g).mulVec w ∈ LinearMap.ker T.mulVecLin := by
       intro g w hw
       change T.mulVec ((ρ g).mulVec w) = 0
@@ -559,11 +572,11 @@ theorem group_equivariant_maschke_schur_and_dim :
       ext i j
       have hmem : Pi.single j (1 : ℂ) ∈ LinearMap.ker T.mulVecLin := hker_top.symm ▸ Submodule.mem_top
       simpa [Matrix.mulVec_single_one] using congrFun (show T.mulVec (Pi.single j 1) = 0 from hmem) i
-  have hschur2 : ∀ {G : Type*} [Group G] {d : ℕ} (ρ : G →* Matrix (Fin d) (Fin d) ℂ),
+  have hschur2 : ∀ {d : ℕ} (ρ : G →* Matrix (Fin d) (Fin d) ℂ),
       IsComplexIrrep ρ →
       ∀ T : Matrix (Fin d) (Fin d) ℂ, (∀ g : G, T * ρ g = ρ g * T) →
       ∃ c : ℂ, T = c • 1 := by
-    intro G _ d ρ hρ T hT
+    intro d ρ hρ T hT
     haveI : Nontrivial (Fin d → ℂ) :=
       ⟨⟨0, fun _ => 1, fun h => zero_ne_one (congrFun h ⟨0, hρ.1⟩)⟩⟩
     obtain ⟨c, hc⟩ := Module.End.exists_eigenvalue T.mulVecLin
@@ -578,7 +591,7 @@ theorem group_equivariant_maschke_schur_and_dim :
       exact hv.2 (hbij.1 (by simpa using hv0))
   refine ⟨?_, hschur1, hschur2, ?_, ?_, ?_⟩
   · -- (1) Real Weyl Unitarization & Maschke
-    intro G _ _ d ρ MG
+    intro d ρ MG
     have hc_pos : (0 : ℝ) < (Fintype.card G : ℝ) := Nat.cast_pos.mpr hcard_pos
     have hsym : MG.IsSymm := by
       ext i j
@@ -683,7 +696,7 @@ theorem group_equivariant_maschke_schur_and_dim :
       omega
     exact ⟨W', hW'_inv, ⟨hdisj, codisjoint_iff.mpr htop⟩⟩
   · -- (3a) Non-isomorphic irreps orthogonality
-    intro G _ _ d₁ d₂ ρ σ hρ hσ hρu _ hnoniso
+    intro d₁ d₂ ρ σ hρ hσ hρu _ hnoniso
     have hcard_ne : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hcard_pos)
     have hzero : ∀ A : Matrix (Fin d₂) (Fin d₁) ℂ, reynoldsIntertwiner ρ σ A = 0 := fun A => by
       rcases hschur1 ρ σ hρ hσ (reynoldsIntertwiner ρ σ A) (hrey_int ρ σ hρu A) with h0 | ⟨hbij, _⟩
@@ -713,7 +726,7 @@ theorem group_equivariant_maschke_schur_and_dim :
       exact Finset.sum_eq_zero fun a _ => hmat a a b b
     rw [htr, mul_zero]
   · -- (3b) Self-irrep Schur orthogonality
-    intro G _ _ d ρ hρ hρu
+    intro d ρ hρ hρu
     have hcard_ne : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hcard_pos)
     have hd_ne : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hρ.1)
     have hval : ∀ A : Matrix (Fin d) (Fin d) ℂ,
@@ -761,7 +774,7 @@ theorem group_equivariant_maschke_schur_and_dim :
     simp_rw [hmat]
     simp [hd_ne]
   · -- (4) Exact equivariant parameter dimension for arbitrary unitary representations
-    intro G _ _ d₁ d₂ ρ σ hρu _
+    intro d₁ d₂ ρ σ hρu _
     have hidem : (reynoldsLin ρ σ).comp (reynoldsLin ρ σ) = reynoldsLin ρ σ := by
       ext A i j
       exact congrFun (congrFun (hrey_fix ρ σ hρu _ (hrey_int ρ σ hρu A)) i) j
@@ -838,20 +851,36 @@ def jumpLen {V : Type*} [Fintype V] (d : V → V → ℝ) (μ : V → V → ℝ)
 4. Exact Ollivier–Ricci curvature on `K_n` (`W₁ = 1/(n-1)`, `κ = (n-2)/(n-1)`) and on the
    `2d`-vertex local `d`-regular tree neighborhood (`W₁ = 3 - 4/d`, `κ = 4/d - 2`, strictly `< 0`
    for `d ≥ 3`, `= 0` for the path `d = 2`!). -/
-theorem forman_ollivier_ricci_and_bonnet_myers :
+lemma weak_kantorovich_dual.{u} {W : Type u} [Fintype W]
+    (d : W → W → ℝ) (μ ν : W → ℝ) (π : W → W → ℝ) (f : W → ℝ)
+    (hπ : IsCoupling μ ν π) (hlip : ∀ x y, |f x - f y| ≤ d x y) :
+    ∑ x, (μ x - ν x) * f x ≤ ∑ x, ∑ y, π x y * d x y := by
+  have heq : ∑ x, (μ x - ν x) * f x = ∑ x, ∑ y, π x y * (f x - f y) := by
+    simp_rw [sub_mul, Finset.sum_sub_distrib, mul_sub, Finset.sum_sub_distrib]
+    have h1 : ∑ x, μ x * f x = ∑ x, ∑ y, π x y * f x :=
+      Finset.sum_congr rfl fun x _ => by rw [← hπ.2.1 x, Finset.sum_mul]
+    have h2 : ∑ y, ν y * f y = ∑ x, ∑ y, π x y * f y := by
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun y _ => by rw [← hπ.2.2 y, Finset.sum_mul]
+    rw [h1, h2]
+  rw [heq]
+  exact Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun y _ =>
+    mul_le_mul_of_nonneg_left (le_trans (le_abs_self _) (hlip x y)) (hπ.1 x y)
+
+theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
     -- (1) Forman–Ricci exact laws
     (∀ {n : ℕ}, 2 ≤ n → ∀ u v : Fin n, u ≠ v → formanRicciTri (knAdj n) u v = (n : ℤ)) ∧
     (∀ {n : ℕ} (adj : Fin n → Fin n → Bool) (u v : Fin n),
       triCount adj u v = 0 → 2 ≤ gdeg adj u → 2 ≤ gdeg adj v → formanRicciTri adj u v ≤ 0) ∧
-    (∀ {d : ℕ}, 3 ≤ d →
+    (∀ {d : ℕ} (hd : 3 ≤ d),
       formanRicciTri (dumbbellAdj d) ⟨0, by omega⟩ ⟨d, by omega⟩ = 4 - 2 * (d : ℤ) ∧
       formanRicciTri (dumbbellAdj d) ⟨0, by omega⟩ ⟨1, by omega⟩ = (d : ℤ) - 1) ∧
     -- (2) Weak Kantorovich duality for `1`-Lipschitz functions
-    (∀ {V : Type*} [Fintype V] (d : V → V → ℝ) (μ ν : V → ℝ) (π : V → V → ℝ) (f : V → ℝ),
+    (∀ (d : V → V → ℝ) (μ ν : V → ℝ) (π : V → V → ℝ) (f : V → ℝ),
       IsCoupling μ ν π → (∀ x y, |f x - f y| ≤ d x y) →
       ∑ x, (μ x - ν x) * f x ≤ ∑ x, ∑ y, π x y * d x y) ∧
     -- (3) Discrete Bonnet–Myers Diameter Bound (Ollivier 2009)
-    (∀ {V : Type*} [Fintype V] (d : V → V → ℝ) (μ : V → V → ℝ)
+    (∀ (d : V → V → ℝ) (μ : V → V → ℝ)
       (κ₀ Jmax : ℝ) (L : ℕ) (v : Fin (L + 1) → V),
       0 < κ₀ →
       (∀ x, d x x = 0) → (∀ x y, d x y = d y x) → (∀ x y z, d x z ≤ d x y + d y z) →
@@ -887,21 +916,8 @@ theorem forman_ollivier_ricci_and_bonnet_myers :
       (∃ π, IsCoupling μu μv π ∧ ∑ a, ∑ b, π a b * dT a b = 3 - 4 / (d : ℝ)) ∧
       (∀ π, IsCoupling μu μv π → 3 - 4 / (d : ℝ) ≤ ∑ a, ∑ b, π a b * dT a b) ∧
       1 - (3 - 4 / (d : ℝ)) = 4 / (d : ℝ) - 2) := by
-  have hweak : ∀ {V : Type*} [Fintype V] (d : V → V → ℝ) (μ ν : V → ℝ) (π : V → V → ℝ) (f : V → ℝ),
-      IsCoupling μ ν π → (∀ x y, |f x - f y| ≤ d x y) →
-      ∑ x, (μ x - ν x) * f x ≤ ∑ x, ∑ y, π x y * d x y := by
-    intro V _ d μ ν π f hπ hlip
-    have heq : ∑ x, (μ x - ν x) * f x = ∑ x, ∑ y, π x y * (f x - f y) := by
-      simp_rw [sub_mul, Finset.sum_sub_distrib, mul_sub, Finset.sum_sub_distrib]
-      have h1 : ∑ x, μ x * f x = ∑ x, ∑ y, π x y * f x :=
-        Finset.sum_congr rfl fun x _ => by rw [← hπ.2.1 x, Finset.sum_mul]
-      have h2 : ∑ y, ν y * f y = ∑ x, ∑ y, π x y * f y := by
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun y _ => by rw [← hπ.2.2 y, Finset.sum_mul]
-      rw [h1, h2]
-    rw [heq]
-    exact Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun y _ =>
-      mul_le_mul_of_nonneg_left (le_trans (le_abs_self _) (hlip x y)) (hπ.1 x y)
+  have hweak := fun d μ ν π f => weak_kantorovich_dual (W := V) d μ ν π f
+  have hweak_gen := fun {W : Type} [Fintype W] d μ ν π f => weak_kantorovich_dual (W := W) d μ ν π f
   refine ⟨?_, ?_, ?_, hweak, ?_, ?_, ?_⟩
   · -- (1a) `K_n`
     intro n hn u v huv
@@ -1030,7 +1046,7 @@ theorem forman_ollivier_ricci_and_bonnet_myers :
     · rw [formanRicciTri, hdeg0, hdegd, htri0d]; omega
     · rw [formanRicciTri, hdeg0, hdeg1, htri01]; omega
   · -- (3) Discrete Bonnet–Myers
-    intro V _ d μ κ₀ Jmax L v hκ hself hsym htri hμ_nn hμ_sum hJ hdL hstep
+    intro d μ κ₀ Jmax L v hκ hself hsym htri hμ_nn hμ_sum hJ hdL hstep
     let f : V → ℝ := fun z => d (v 0) z
     have hflip : ∀ x y, |f x - f y| ≤ d x y := fun x y => by
       rw [abs_le]
@@ -1120,7 +1136,7 @@ theorem forman_ollivier_ricci_and_bonnet_myers :
       by_cases hxy : x = y
       · subst hxy; simp [dK]
       · by_cases hx : x = v <;> by_cases hy : y = v <;> simp [f, dK, hxy, hx, hy]
-    have hlb := hweak dK (μK u) (μK v) π' f hπ' hlip
+    have hlb := hweak_gen dK (μK u) (μK v) π' f hπ' hlip
     have hval : ∑ x, (μK u x - μK v x) * f x = 1 / ((n : ℝ) - 1) := by
       simp [f, μK, huv]
     linarith
@@ -1300,7 +1316,7 @@ theorem forman_ollivier_ricci_and_bonnet_myers :
         rw [if_neg hxy]
         split_ifs <;> first | norm_num | (exfalso; exact hxy (Fin.ext (by omega)))
     have hπs : IsCoupling μv μu (fun a b => π' b a) := ⟨fun a b => hπ'.1 b a, hπ'.2.2, hπ'.2.1⟩
-    have hlb := hweak dT μv μu _ f hπs hlip
+    have hlb := hweak_gen dT μv μu _ f hπs hlip
     have hrhs : ∑ a, ∑ b, π' b a * dT a b = ∑ a, ∑ b, π' a b * dT a b := by
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
@@ -1393,7 +1409,7 @@ lemma ssmState_eq_sum {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (
     congr 1
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [Matrix.mulVec_mulVec, ← Matrix.mul_assoc, ← pow_succ']
-    congr 2; omega
+    congr 2; have := k.isLt; omega
 
 /-- **Cayley–Hamilton Power Reduction**: every power `A^k` lies in `span {I, A, ..., A^{n-1}}`. -/
 lemma mat_pow_mem_span_lt_dim {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (k : ℕ) :
@@ -1404,7 +1420,8 @@ lemma mat_pow_mem_span_lt_dim {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (k : �
   have hdeg : A.charpoly.natDegree = n := by
     rw [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin]
   have hmon : A.charpoly.coeff n = 1 := by
-    rw [← hdeg, ← Polynomial.leadingCoeff]; exact Matrix.charpoly_monic A
+    have h := (Matrix.charpoly_monic A).coeff_natDegree
+    rwa [hdeg] at h
   have hAn : A ^ n = ∑ j : Fin n, (-A.charpoly.coeff j.val) • A ^ j.val := by
     rw [Polynomial.aeval_eq_sum_range, hdeg, Finset.sum_range_succ, hmon, one_smul] at hch
     have h1 : A ^ n = -∑ j ∈ Finset.range n, A.charpoly.coeff j • A ^ j :=
@@ -1415,11 +1432,14 @@ lemma mat_pow_mem_span_lt_dim {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (k : �
   | h k ih =>
     by_cases hk : k < n
     · refine ⟨fun j => if j.val = k then 1 else 0, ?_⟩
-      rw [Finset.sum_eq_single ⟨k, hk⟩] <;> simp
-      intro j _ hj; exact fun h => hj (Fin.ext h)
+      rw [Finset.sum_eq_single ⟨k, hk⟩]
+      · simp
+      · intro j _ hj; simp [show j.val ≠ k from fun h => hj (Fin.ext h)]
+      · simp
     · have hkn : k = (k - n) + n := by omega
       have hpow : A ^ k = ∑ j : Fin n, (-A.charpoly.coeff j.val) • A ^ (k - n + j.val) := by
-        rw [hkn, pow_add, hAn, Matrix.mul_sum]
+        conv_lhs => rw [hkn]
+        rw [pow_add, hAn, Matrix.mul_sum]
         refine Finset.sum_congr rfl fun j _ => by rw [mul_smul_comm, ← pow_add]
       have hih : ∀ j : Fin n, ∃ c : Fin n → ℝ, A ^ (k - n + j.val) = ∑ l : Fin n, c l • A ^ l.val :=
         fun j => ih (k - n + j.val) (by omega)
@@ -1486,12 +1506,12 @@ theorem kalman_controllability_and_cayley_hamilton {n m p : ℕ}
     · rintro ⟨u, rfl⟩
       rw [ssmState_eq_sum]
       refine Submodule.sum_mem _ fun k _ => ?_
-      have hu : u k.val = ∑ j : Fin m, (u k.val j) • Pi.single j 1 := by
+      have hu : u k.val = ∑ j : Fin m, (u k.val j) • Pi.single j (1 : ℝ) := by
         ext j; simp [Pi.single_apply]
       rw [hu, Matrix.mulVec_sum]
       refine Submodule.sum_mem _ fun j _ => ?_
       rw [Matrix.mulVec_smul]
-      exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨T - 1 - k.val, by omega, j, rfl⟩)
+      exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨T - 1 - k.val, by have := k.isLt; omega, j, rfl⟩)
     · intro hx
       refine Submodule.span_induction ?_ ?_ ?_ ?_ hx
       · rintro _ ⟨k, hk, j, rfl⟩
@@ -1500,13 +1520,15 @@ theorem kalman_controllability_and_cayley_hamilton {n m p : ℕ}
         · simp [show T - 1 - (T - 1 - k) = k by omega]
         · intro t _ ht; simp [show t.val ≠ T - 1 - k from fun h => ht (Fin.ext h)]
         · simp
-      · exact ⟨0, by rw [ssmState_eq_sum]; simp⟩
+      · exact ⟨fun _ _ => 0, by rw [ssmState_eq_sum]; simp⟩
       · rintro a b _ _ ⟨ua, rfl⟩ ⟨ub, rfl⟩
-        refine ⟨fun t => ua t + ub t, ?_⟩
-        simp_rw [ssmState_eq_sum, Matrix.mulVec_add, Finset.sum_add_distrib]
+        refine ⟨fun t j => ua t j + ub t j, ?_⟩
+        simp_rw [ssmState_eq_sum, show ∀ t, (fun j => ua t j + ub t j) = ua t + ub t from fun _ => rfl,
+          Matrix.mulVec_add, Finset.sum_add_distrib]
       · rintro c a _ ⟨ua, rfl⟩
-        refine ⟨fun t => c • ua t, ?_⟩
-        simp_rw [ssmState_eq_sum, Matrix.mulVec_smul, Finset.smul_sum]
+        refine ⟨fun t j => c * ua t j, ?_⟩
+        simp_rw [ssmState_eq_sum, show ∀ t, (fun j => c * ua t j) = c • ua t from fun _ => rfl,
+          Matrix.mulVec_smul, Finset.smul_sum]
   refine ⟨?_, ?_, ?_, ?_⟩
   · -- (1) Cayley–Hamilton stabilization
     intro T hT x
@@ -1519,7 +1541,7 @@ theorem kalman_controllability_and_cayley_hamilton {n m p : ℕ}
       obtain ⟨c, hc⟩ := mat_pow_mem_span_lt_dim A k
       rw [hc, Matrix.sum_mul, Matrix.sum_mulVec]
       refine Submodule.sum_mem _ fun l _ => ?_
-      rw [smul_mul_assoc, Matrix.smul_mulVec]
+      rw [Matrix.smul_mul, Matrix.smul_mulVec]
       exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨l.val, l.isLt, j, rfl⟩)
     rw [hsp_eq]
   · -- (2) Kalman Gramian iff
@@ -1543,7 +1565,9 @@ theorem kalman_controllability_and_cayley_hamilton {n m p : ℕ}
             rw [← Matrix.sum_mulVec]
             congr 1
             exact Fintype.sum_equiv Fin.revPerm _ _ fun k => by
-              simp [Fin.revPerm, Fin.val_rev]; congr 2; omega
+              have hval : (Fin.revPerm k).val = T - 1 - k.val := by
+                simp only [Fin.revPerm, Equiv.coe_fn_mk, Fin.val_rev]; have := k.isLt; omega
+              rw [hval]
         _ = (Wc * Wc⁻¹).mulVec x := Matrix.mulVec_mulVec _ _ _
         _ = x := by rw [Matrix.mul_nonsing_inv Wc hdet, Matrix.one_mulVec]
     · intro hsurj v hv
@@ -1556,10 +1580,11 @@ theorem kalman_controllability_and_cayley_hamilton {n m p : ℕ}
           Finset.sum_nonneg fun _ _ => mul_self_nonneg _) |>.mp h0 k (Finset.mem_univ k))
       obtain ⟨u, hu⟩ := hsurj v
       have hv0 : dotProduct v v = 0 := by
-        rw [← hu, ssmState_eq_sum, dotProduct_sum]
+        conv_lhs => arg 1; rw [← hu]
+        rw [ssmState_eq_sum, sum_dotProduct]
         refine Finset.sum_eq_zero fun k _ => ?_
-        rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
-          hall ⟨T - 1 - k.val, by omega⟩, zero_dotProduct]
+        rw [dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
+          hall ⟨T - 1 - k.val, by have := k.isLt; omega⟩, zero_dotProduct]
       exact hv (dotProduct_self_eq_zero.mp hv0)
   · -- (3) Minimum-energy optimal steering
     intro T Wc hpd xf uStar
@@ -1570,7 +1595,9 @@ theorem kalman_controllability_and_cayley_hamilton {n m p : ℕ}
       have := hpd v hv; rw [hmv, dotProduct_zero] at this; linarith
     have hrev_gram : ∑ k : Fin T, (A ^ (T - 1 - k.val) * B) * (A ^ (T - 1 - k.val) * B)ᵀ = Wc :=
       Fintype.sum_equiv Fin.revPerm _ _ fun k => by
-        simp [Fin.revPerm, Fin.val_rev, Wc]; congr 2; omega
+        have hval : (Fin.revPerm k).val = T - 1 - k.val := by
+          simp only [Fin.revPerm, Equiv.coe_fn_mk, Fin.val_rev]; have := k.isLt; omega
+        rw [hval]
     have hhit : ssmState A B uStar T = xf := by
       rw [ssmState_eq_sum]
       calc ∑ k : Fin T, (A ^ (T - 1 - k.val) * B).mulVec (uStar k.val)
@@ -1632,8 +1659,8 @@ theorem kalman_controllability_and_cayley_hamilton {n m p : ℕ}
     have hdual : obsGramian A C T = ctrlGramian Aᵀ Cᵀ T := by
       simp only [obsGramian, ctrlGramian]
       refine Finset.sum_congr rfl fun k _ => ?_
-      rw [Matrix.transpose_mul, Matrix.transpose_pow, Matrix.transpose_transpose,
-        Matrix.transpose_mul, Matrix.transpose_pow]
+      rw [Matrix.transpose_mul, Matrix.transpose_pow, Matrix.transpose_mul,
+        Matrix.transpose_transpose, Matrix.transpose_pow]
     refine ⟨hdual, ?_⟩
     have hquad : ∀ v : Fin n → ℝ,
         dotProduct v ((obsGramian A C T).mulVec v) =
@@ -1642,7 +1669,7 @@ theorem kalman_controllability_and_cayley_hamilton {n m p : ℕ}
       simp only [obsGramian, Matrix.sum_mulVec, dotProduct_sum]
       refine Finset.sum_congr rfl fun k _ => ?_
       rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
-        Matrix.mulVec_mulVec]
+        Matrix.transpose_transpose, ← Matrix.mulVec_mulVec]
     constructor
     · intro hpd x₀ hzero
       by_contra hne
@@ -1719,7 +1746,9 @@ theorem hodge_schur_curvature_kalman_a54_witness :
       norm_num at hval
     have hker_h : LinearMap.ker (hodgeLap1 B₁ B₂_hollow).mulVecLin = Submodule.span ℝ {![1, 1, 1]} := by
       ext x
-      rw [LinearMap.mem_ker, (hodge_middle_dim B₁ B₂_hollow hcomp_h).1 x, Submodule.mem_span_singleton]
+      rw [LinearMap.mem_ker, Submodule.mem_span_singleton]
+      change (hodgeLap1 B₁ B₂_hollow).mulVec x = 0 ↔ _
+      rw [(hodge_middle_dim B₁ B₂_hollow hcomp_h).1 x]
       constructor
       · rintro ⟨hx1, _⟩
         have e0 := congrFun hx1 0; have e1 := congrFun hx1 1
@@ -1755,10 +1784,10 @@ theorem hodge_schur_curvature_kalman_a54_witness :
     rw [hc, hsum, hsum]
     simp [ρTriv, ρSign, Matrix.trace, Matrix.diag]
     norm_num
-  · refine ⟨forman_ollivier_ricci_and_bonnet_myers.1 (by omega) 0 1 (by decide), ?_, ?_,
+  · refine ⟨(forman_ollivier_ricci_and_bonnet_myers (V := Fin 1)).1 (by omega) 0 1 (by decide), ?_, ?_,
       by norm_num, by norm_num⟩
-    · simpa using (forman_ollivier_ricci_and_bonnet_myers.2.2.1 (d := 4) (by omega)).1
-    · simpa using (forman_ollivier_ricci_and_bonnet_myers.2.2.1 (d := 4) (by omega)).2
+    · simpa using ((forman_ollivier_ricci_and_bonnet_myers (V := Fin 1)).2.2.1 (d := 4) (by omega)).1
+    · simpa using ((forman_ollivier_ricci_and_bonnet_myers (V := Fin 1)).2.2.1 (d := 4) (by omega)).2
   · intro Ashift Bshift Acol Bcol
     refine ⟨?_, ?_⟩
     · ext i j
