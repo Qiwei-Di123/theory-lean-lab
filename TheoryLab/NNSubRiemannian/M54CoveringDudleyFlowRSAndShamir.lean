@@ -662,7 +662,8 @@ theorem covering_packing_dudley_and_gumbel_max :
           rw [Finset.sum_mul]
           refine Finset.sum_congr rfl fun j _ => ?_
           rw [show -(x + z i - z j) = (z j - z i) + (-x) by ring, Real.exp_add, Real.exp_sub]
-        linarith
+        rw [Finset.sum_neg_distrib, ← Finset.sum_mul, ← hstep]
+        ring
       have hdiv_sum : ∑ j : Fin d, Real.exp (z j) / Real.exp (z i) = c := by
         dsimp only [c]; rw [Finset.sum_div]
       rw [hsum_exp, hdiv_sum]
@@ -1013,15 +1014,15 @@ private lemma mirsky_aux {α : Type*} [PartialOrder α] [DecidableEq α]
     have hSe : S = ∅ := Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero hS)
     subst hSe
     exact ⟨0, fun i => i.elim0, ∅, fun i => i.elim0,
-      fun _ h => absurd h (Finset.not_mem_empty _), Finset.Subset.refl _,
-      by simpa using isChain_empty' (· ≤ ·), rfl⟩
+      fun _ h => absurd h (Finset.notMem_empty _), Finset.Subset.refl _,
+      by simp [isChain_empty'], rfl⟩
   | succ k ih =>
     intro S hS
     by_cases hSe : S = ∅
     · subst hSe
       exact ⟨0, fun i => i.elim0, ∅, fun i => i.elim0,
-        fun _ h => absurd h (Finset.not_mem_empty _), Finset.Subset.refl _,
-        by simpa using isChain_empty' (· ≤ ·), rfl⟩
+        fun _ h => absurd h (Finset.notMem_empty _), Finset.Subset.refl _,
+        by simp [isChain_empty'], rfl⟩
     · have hSne : S.Nonempty := Finset.nonempty_iff_ne_empty.mpr hSe
       let M : Finset α := S.filter (fun x => ∀ y ∈ S, x ≤ y → x = y)
       have hMne : M.Nonempty := by
@@ -1053,7 +1054,7 @@ private lemma mirsky_aux {α : Type*} [PartialOrder α] [DecidableEq α]
       by_cases hC'e : C' = ∅
       · obtain ⟨m, hmM⟩ := hMne
         refine ⟨H' + 1, As, {m}, hAs, hcov, Finset.singleton_subset_iff.mpr (hMsub hmM),
-          by simpa using isChain_singleton' (· ≤ ·) m, by simp [← hC'card, hC'e]⟩
+          by simp [isChain_singleton'], by simp [← hC'card, hC'e]⟩
       · have hC'ne : C'.Nonempty := Finset.nonempty_iff_ne_empty.mpr hC'e
         have htop_ex : ∃ top ∈ C', ∀ c ∈ C', c ≤ top := by
           obtain ⟨top, htopC, htopMax⟩ := finset_exists_maximal C' hC'ne
@@ -1173,14 +1174,14 @@ private lemma dilworth_aux {α : Type*} [PartialOrder α] [DecidableEq α]
     have hSe : S = ∅ := Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero hS)
     subst hSe
     exact ⟨0, ∅, fun i => i.elim0, Finset.Subset.refl _,
-      by simpa using isAntichain_empty' (· ≤ ·), rfl,
+      by simp [isAntichain_empty'], rfl,
       fun i => i.elim0, fun i => i.elim0, fun _ h => absurd h (Finset.notMem_empty _)⟩
   | succ k ih =>
     intro S hS
     by_cases hSe : S = ∅
     · subst hSe
       exact ⟨0, ∅, fun i => i.elim0, Finset.Subset.refl _,
-        by simpa using isAntichain_empty' (· ≤ ·), rfl,
+        by simp [isAntichain_empty'], rfl,
         fun i => i.elim0, fun i => i.elim0, fun _ h => absurd h (Finset.notMem_empty _)⟩
     · have hSne : S.Nonempty := Finset.nonempty_iff_ne_empty.mpr hSe
       obtain ⟨m, hmS, hm_max⟩ := finset_exists_maximal S hSne
@@ -1199,9 +1200,9 @@ private lemma dilworth_aux {α : Type*} [PartialOrder α] [DecidableEq α]
           exact i.elim0
         refine ⟨1, {m}, fun _ => {m},
           Finset.singleton_subset_iff.mpr hmS,
-          by simp [isAntichain_singleton'], rfl,
+          by simp, rfl,
           fun _ => ⟨Finset.singleton_subset_iff.mpr hmS, Finset.singleton_nonempty m,
-            by simp [isChain_singleton']⟩,
+            by simp⟩,
           fun i j hij => absurd (Subsingleton.elim i j) hij,
           fun x hx => ⟨0, by
             by_cases hxm : x = m
@@ -1375,7 +1376,7 @@ private lemma dilworth_aux {α : Type*} [PartialOrder α] [DecidableEq α]
             refine Fin.lastCases ?_ ?_ r
             · simp only [Cs, Fin.snoc_last]
               exact ⟨Finset.singleton_subset_iff.mpr hmS,
-                Finset.singleton_nonempty m, by simp [isChain_singleton']⟩
+                Finset.singleton_nonempty m, by simp⟩
             · intro j; simp only [Cs, Fin.snoc_castSucc]
               exact ⟨(hCs' j).1.trans (Finset.erase_subset _ _), (hCs' j).2.1, (hCs' j).2.2⟩
           · intro r₁ r₂
@@ -1467,7 +1468,7 @@ theorem max_flow_min_cut_and_dilworth_mirsky :
           (cutCap (fun u v => (cap u v : ℤ)) S : ℝ) := by
         simp [cutCap]
       have hval : ((flowVal s f : ℤ) : ℝ) = cutCap (fun u v => (cap u v : ℝ)) S := by
-        rw [heq, hcast]
+        rw [heq]; simp [cutCap]
       linarith
   · intro α _ _ _ _
     obtain ⟨H, As, C, hAs, hcov, _, hCch, hCcard⟩ :=
@@ -2152,7 +2153,7 @@ theorem gaussian_epi_debruijn_stam_and_m54_witness :
       have h0 := (covering_packing_dudley_and_gumbel_max.{0, 0, 0, 0, 0}.2.2.2.2.2 2 z2 0).2.2.1
       have h1 := (covering_packing_dudley_and_gumbel_max.{0, 0, 0, 0, 0}.2.2.2.2.2 2 z2 1).2.2.1
       rw [hsum] at h0 h1
-      simp only [z2, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      simp only [z2, Matrix.cons_val_zero, Matrix.cons_val_one,
         Real.exp_zero, Real.exp_log (by norm_num : (0 : ℝ) < 3)] at h0 h1
       exact ⟨h0, h1⟩
     · exact ⟨by rw [hepi _ (by norm_num), hepi 3 (by norm_num), hepi 1 (by norm_num)]; ring,
