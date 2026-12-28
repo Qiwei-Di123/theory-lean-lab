@@ -58,7 +58,7 @@ metric entropy & chaining (closing **`M-10`**'s Dudley chaining gap!), combinato
 
 namespace TheoryLab.NNSubRiemannian.M54
 
-open scoped BigOperators
+open scoped BigOperators Pointwise
 open MeasureTheory Filter Topology Polynomial
 
 /-! ### Section 1: Covering–Packing, `ℝ^d` Volume Bounds, Dudley Chaining & Gumbel–Max -/
@@ -242,10 +242,10 @@ private lemma euclid_unit_ball_vol_bounds (d : ℕ) {ε : ℝ} (hε : 0 < ε) :
         _ = (T.card : ENNReal) * (ENNReal.ofReal (ε ^ d) * volume B) := by
             rw [Finset.sum_const, nsmul_eq_mul]
     have h1 : (1 : ENNReal) ≤ ENNReal.ofReal ((T.card : ℝ) * ε ^ d) := by
-      have hmul : (1 : ENNReal) * volume B ≤
-          ((T.card : ENNReal) * ENNReal.ofReal (ε ^ d)) * volume B := by
-        simpa [one_mul, mul_assoc] using hvol
-      have h2 := (ENNReal.mul_le_mul_right hv_pos.ne' hv_lt_top.ne).mp hmul
+      have hmul : volume B * (1 : ENNReal) ≤
+          volume B * ((T.card : ENNReal) * ENNReal.ofReal (ε ^ d)) := by
+        simpa [mul_one, mul_comm, mul_left_comm, mul_assoc] using hvol
+      have h2 := (ENNReal.mul_le_mul_iff_right hv_pos.ne' hv_lt_top.ne).mp hmul
       rwa [ENNReal.ofReal_mul (Nat.cast_nonneg _), ENNReal.ofReal_natCast]
     have hreal : (1 : ℝ) ≤ (T.card : ℝ) * ε ^ d := by
       rw [← ENNReal.ofReal_one] at h1
@@ -290,10 +290,10 @@ private lemma euclid_unit_ball_vol_bounds (d : ℕ) {ε : ℝ} (hε : 0 < ε) :
               euclid_volume_closedBall d 0 (by linarith)
     have hcancel : ENNReal.ofReal ((P.card : ℝ) * (ε / 2) ^ d) ≤
         ENNReal.ofReal ((1 + ε / 2) ^ d) := by
-      have hmul : ((P.card : ENNReal) * ENNReal.ofReal ((ε / 2) ^ d)) * volume B ≤
-          ENNReal.ofReal ((1 + ε / 2) ^ d) * volume B := by
-        simpa [mul_assoc] using hvol
-      have h2 := (ENNReal.mul_le_mul_right hv_pos.ne' hv_lt_top.ne).mp hmul
+      have hmul : volume B * ((P.card : ENNReal) * ENNReal.ofReal ((ε / 2) ^ d)) ≤
+          volume B * ENNReal.ofReal ((1 + ε / 2) ^ d) := by
+        simpa [mul_comm, mul_left_comm, mul_assoc] using hvol
+      have h2 := (ENNReal.mul_le_mul_iff_right hv_pos.ne' hv_lt_top.ne).mp hmul
       rwa [ENNReal.ofReal_mul (Nat.cast_nonneg _), ENNReal.ofReal_natCast]
     have hreal : (P.card : ℝ) * (ε / 2) ^ d ≤ (1 + ε / 2) ^ d :=
       (ENNReal.ofReal_le_ofReal_iff (by positivity)).mp hcancel
@@ -327,7 +327,8 @@ private lemma subGauss_max_le {Ω α : Type*} [Fintype Ω]
               refine Finset.sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left ?_ (hp_nn ω)
               obtain ⟨a₀, ha₀, heq⟩ := Finset.exists_mem_eq_sup' hS (fun a => X a ω)
               rw [heq]
-              exact Finset.single_le_sum (fun a _ => (Real.exp_pos _).le) ha₀
+              exact Finset.single_le_sum (f := fun a => Real.exp (lam * X a ω))
+                (fun a _ => (Real.exp_pos _).le) ha₀
         _ = ∑ a ∈ S, ∑ ω, p ω * Real.exp (lam * X a ω) := by
               simp_rw [Finset.mul_sum]
               exact Finset.sum_comm
@@ -353,8 +354,7 @@ private lemma subGauss_max_le {Ω α : Type*} [Fintype Ω]
     rw [hσ0] at hb
     simp only [zero_pow (two_ne_zero : 2 ≠ 0), mul_zero, zero_div, add_zero] at hb
     have hmul := (le_div_iff₀ hlam).mp hb
-    have : Emax * lam = Real.log (S.card : ℝ) + 1 := by
-      dsimp only [lam]; field_simp
+    have heq : Emax * lam = Real.log (S.card : ℝ) + 1 := mul_div_cancel₀ _ hpos.ne'
     linarith
   · have hσp : 0 < σ := lt_of_le_of_ne hσ (Ne.symm hσ0)
     by_cases hc1 : S.card = 1
@@ -377,12 +377,13 @@ private lemma subGauss_max_le {Ω α : Type*} [Fintype Ω]
       refine hb.trans_eq ?_
       have hsq : Real.sqrt (2 * Real.log (S.card : ℝ)) ^ 2 = 2 * Real.log (S.card : ℝ) :=
         Real.sq_sqrt (by linarith)
+      have hsq' : Real.sqrt (Real.log (S.card : ℝ) * 2) ^ 2 = Real.log (S.card : ℝ) * 2 :=
+        Real.sq_sqrt (by linarith)
       have hsne : Real.sqrt (2 * Real.log (S.card : ℝ)) ≠ 0 :=
         (Real.sqrt_pos.mpr (by linarith)).ne'
       dsimp only [lam]
       field_simp
-      rw [hsq]
-      ring
+      nlinarith [hsq, hsq']
 
 private lemma dudley_chaining_tree {Ω α : Type*} [Fintype Ω]
     (p : Ω → ℝ) (hp_nn : ∀ ω, 0 ≤ p ω) (hp_sum : ∑ ω, p ω = 1)
@@ -403,10 +404,12 @@ private lemma dudley_chaining_tree {Ω α : Type*} [Fintype Ω]
     intro T hT_ne x₀ hT0 _ _ _ _ _
     simp only [Finset.univ_eq_empty, Finset.sum_empty, add_zero]
     refine le_of_eq (Finset.sum_congr rfl fun ω _ => ?_)
-    have heq : (T (Fin.last 0)).sup' (hT_ne (Fin.last 0)) (fun x => X x ω) = X x₀ ω := by
-      have : T (Fin.last 0) = {x₀} := hT0
-      simp [this]
-    rw [heq]
+    congr 1
+    have hT' : T (Fin.last 0) = {x₀} := hT0
+    refine le_antisymm ?_ ?_
+    · exact Finset.sup'_le _ _ fun x hx => by
+        rw [hT', Finset.mem_singleton] at hx; rw [hx]
+    · exact Finset.le_sup' (fun x => X x ω) (by rw [hT']; exact Finset.mem_singleton_self x₀)
   | succ K ih =>
     intro T hT_ne x₀ hT0 π hπ δ hδ hSG
     let T' : Fin (K + 1) → Finset α := fun k => T k.castSucc
@@ -448,6 +451,8 @@ private lemma dudley_chaining_tree {Ω α : Type*} [Fintype Ω]
       _ = (∑ ω, p ω * X x₀ ω) +
           ∑ k : Fin (K + 1), δ k * Real.sqrt (2 * Real.log ((T k.succ).card : ℝ)) := by
             rw [Fin.sum_univ_castSucc, add_assoc]
+            congr 1; congr 1
+            exact Finset.sum_congr rfl fun k _ => by rfl
 
 /-- Standard Gumbel CDF `exp(-exp(-x))`. -/
 noncomputable def gumbelCdf (x : ℝ) : ℝ := Real.exp (-Real.exp (-x))
@@ -480,7 +485,6 @@ private lemma gumbel_weighted_integral {c : ℝ} (hc : 0 < c) :
     refine h5.congr_deriv ?_
     dsimp only [f]
     field_simp
-    ring
   have hf_nn : ∀ x : ℝ, 0 ≤ f x := fun x =>
     mul_nonneg (Real.exp_pos _).le (Real.exp_pos _).le
   have htop : Tendsto F atTop (𝓝 c⁻¹) := by
@@ -493,22 +497,37 @@ private lemma gumbel_weighted_integral {c : ℝ} (hc : 0 < c) :
     have h1 : Tendsto (fun x : ℝ => -c * Real.exp (-x)) atBot atBot := by
       have hexpTop : Tendsto (fun x : ℝ => Real.exp (-x)) atBot atTop :=
         Real.tendsto_exp_atTop.comp tendsto_neg_atBot_atTop
-      exact (Tendsto.const_mul_atTop hc hexpTop).neg
-        |> fun h => by simpa [neg_mul] using h
+      have hpos : Tendsto (fun x : ℝ => c * Real.exp (-x)) atBot atTop :=
+        Tendsto.const_mul_atTop hc hexpTop
+      exact (tendsto_neg_atTop_atBot.comp hpos).congr (fun x => by ring)
     simpa [F] using (Real.tendsto_exp_atBot.comp h1).const_mul c⁻¹
   have hint_top : IntegrableOn f (Set.Ioi 0) :=
     integrableOn_Ioi_deriv_of_nonneg (continuous_iff_continuousAt.mpr fun x =>
       (hderiv x).continuousAt).continuousWithinAt
       (fun x _ => hderiv x) (fun x _ => hf_nn x) htop
+  have hneg_deriv : ∀ x : ℝ, HasDerivAt (fun t => -F (-t)) (f (-x)) x := fun x => by
+    have := ((hderiv (-x)).comp x (hasDerivAt_id x).neg).neg
+    refine this.congr_deriv (by ring)
+  have hneg_top : Tendsto (fun t : ℝ => -F (-t)) atTop (𝓝 0) := by
+    simpa using (hbot.comp tendsto_neg_atTop_atBot).neg
+  have hint_neg : IntegrableOn (fun x => f (-x)) (Set.Ioi 0) :=
+    integrableOn_Ioi_deriv_of_nonneg (continuous_iff_continuousAt.mpr fun x =>
+      (hneg_deriv x).continuousAt).continuousWithinAt
+      (fun x _ => hneg_deriv x) (fun x _ => hf_nn (-x)) hneg_top
+  have hint_Iio : IntegrableOn f (Set.Iio 0) := by
+    have hpre : (Neg.neg ⁻¹' Set.Ioi (0 : ℝ)) = Set.Iio (0 : ℝ) := by
+      ext x; simp
+    rw [← hpre]
+    exact ((Measure.measurePreserving_neg (volume : Measure ℝ)).integrableOn_comp_preimage
+      (Homeomorph.neg ℝ).measurableEmbedding).mp hint_neg
   have hint_bot : IntegrableOn f (Set.Iic 0) :=
-    integrableOn_Iic_deriv_of_nonneg (continuous_iff_continuousAt.mpr fun x =>
-      (hderiv x).continuousAt).continuousWithinAt
-      (fun x _ => hderiv x) (fun x _ => hf_nn x) hbot
+    (integrableOn_Iic_iff_integrableOn_Iio' (by simp : volume ({0} : Set ℝ) = 0)).mpr hint_Iio
   have hint : Integrable f := by
     rw [← integrableOn_univ, ← Set.Iic_union_Ioi (a := (0 : ℝ))]
     exact hint_bot.union hint_top
   refine ⟨hint, ?_⟩
   have heq := integral_of_hasDerivAt_of_tendsto hderiv hint hbot htop
+  dsimp only [f] at heq
   simpa using heq
 
 /-- **Theorem 1 (`covering_packing_dudley_and_gumbel_max`)**:
@@ -600,7 +619,7 @@ theorem covering_packing_dudley_and_gumbel_max :
     refine ⟨fun x => ?_, fun α x hα hx => ?_, fun α x hα hx => ?_⟩
     · simp only [gumbelCdf, ← Real.exp_nat_mul]
       congr 1
-      rw [neg_add, Real.exp_add, Real.exp_neg, Real.exp_log hnp]
+      rw [neg_add, Real.exp_add, Real.exp_neg, Real.exp_neg, Real.exp_log hnp]
       field_simp
     · simp only [frechetCdf, ← Real.exp_nat_mul]
       congr 1
@@ -634,9 +653,8 @@ theorem covering_packing_dudley_and_gumbel_max :
           -(∑ j : Fin d, Real.exp (z j) / Real.exp (z i)) * Real.exp (-x) := by
         rw [Finset.sum_neg_distrib, ← Finset.sum_erase_add Finset.univ
           (fun j : Fin d => Real.exp (z j) / Real.exp (z i)) (Finset.mem_univ i)]
-        rw [div_self (Real.exp_pos _).ne', neg_add, add_mul, one_mul,
-          Finset.sum_mul, ← Finset.sum_neg_distrib]
-        rw [add_comm]
+        rw [div_self (Real.exp_pos _).ne', neg_add, add_mul, neg_mul, one_mul,
+          Finset.sum_mul, ← Finset.sum_neg_distrib, add_comm]
         congr 1
         refine Finset.sum_congr rfl fun j _ => ?_
         rw [show -(x + z i - z j) = (z j - z i) + (-x) by ring, Real.exp_add, Real.exp_sub]
@@ -708,29 +726,27 @@ private lemma flowVal_eq_cut_sum {n : ℕ} {R : Type*} [AddCommGroup R] [LinearO
     refine Finset.sum_congr rfl fun u _ => ?_
     exact (Finset.sum_add_sum_compl S (fun v => f u v)).symm
   have hskew0 : ∑ u ∈ S, ∑ v ∈ S, f u v = 0 := by
-    have hneg : ∑ u ∈ S, ∑ v ∈ S, f u v = -(∑ u ∈ S, ∑ v ∈ S, f u v) := by
-      calc ∑ u ∈ S, ∑ v ∈ S, f u v
-          = ∑ u ∈ S, ∑ v ∈ S, (-f v u) :=
+    set x : R := ∑ u ∈ S, ∑ v ∈ S, f u v
+    have hneg : x = -x := by
+      calc x = ∑ u ∈ S, ∑ v ∈ S, (-f v u) :=
               Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => hf.1 u v
-        _ = -(∑ u ∈ S, ∑ v ∈ S, f v u) := by
-              simp_rw [Finset.sum_neg_distrib]
-        _ = -(∑ v ∈ S, ∑ u ∈ S, f v u) := by rw [Finset.sum_comm]
-    -- Wait: avoid dividing by 2 so this holds in any torsion-free group (e.g. ℝ, ℤ).
-    have h2 : (∑ u ∈ S, ∑ v ∈ S, f u v) + (∑ u ∈ S, ∑ v ∈ S, f u v) = 0 := by
-      rw [hneg, neg_add_cancel]
+        _ = -(∑ u ∈ S, ∑ v ∈ S, f v u) := by simp_rw [Finset.sum_neg_distrib]
+        _ = -x := by rw [Finset.sum_comm]
+    have h2 : x + x = 0 := by
+      conv_lhs => arg 1; rw [hneg]
+      exact neg_add_cancel x
     by_contra hne
     rcases lt_or_gt_of_ne hne with hlt | hgt
-    · have : (∑ u ∈ S, ∑ v ∈ S, f u v) + (∑ u ∈ S, ∑ v ∈ S, f u v) < 0 :=
-        calc (∑ u ∈ S, ∑ v ∈ S, f u v) + (∑ u ∈ S, ∑ v ∈ S, f u v)
-            < (∑ u ∈ S, ∑ v ∈ S, f u v) + 0 := add_lt_add_left hlt _
-          _ = ∑ u ∈ S, ∑ v ∈ S, f u v := add_zero _
+    · have : x + x < 0 :=
+        calc x + x < 0 + x := add_lt_add_left hlt x
+          _ = x := zero_add x
           _ < 0 := hlt
-      exact (lt_irrefl 0) (h2 ▸ this)
-    · have : 0 < (∑ u ∈ S, ∑ v ∈ S, f u v) + (∑ u ∈ S, ∑ v ∈ S, f u v) :=
-        calc 0 < ∑ u ∈ S, ∑ v ∈ S, f u v := hgt
-          _ = (∑ u ∈ S, ∑ v ∈ S, f u v) + 0 := (add_zero _).symm
-          _ < (∑ u ∈ S, ∑ v ∈ S, f u v) + (∑ u ∈ S, ∑ v ∈ S, f u v) := add_lt_add_left hgt _
-      exact (lt_irrefl 0) (h2 ▸ this)
+      exact lt_irrefl 0 (h2 ▸ this)
+    · have : 0 < x + x :=
+        calc 0 < x := hgt
+          _ = 0 + x := (zero_add x).symm
+          _ < x + x := add_lt_add_left hgt x
+      exact lt_irrefl 0 (h2 ▸ this)
   rw [← h1, hsplit, hskew0, zero_add]
 
 private lemma weak_duality_skew {n : ℕ} {R : Type*} [AddCommGroup R] [LinearOrder R]
@@ -751,8 +767,7 @@ private lemma exists_suffix_of_mem {α : Type*} [DecidableEq α] {R : α → α 
   | cons a rest ih =>
     intro x hx hnd hch
     by_cases hxa : x = a
-    · subst hxa
-      exact ⟨a :: rest, hnd, List.cons_ne_nil _ _, rfl, fun _ => rfl, hch⟩
+    · exact ⟨a :: rest, hnd, List.cons_ne_nil _ _, hxa.symm, fun _ => rfl, hch⟩
     · have hxrest : x ∈ rest := (List.mem_cons.mp hx).resolve_left hxa
       have hnd_rest : rest.Nodup := hnd.of_cons
       have hch_rest : rest.IsChain R := hch.tail
@@ -796,7 +811,7 @@ private lemma edgeMem_subset_mem {α : Type*} [DecidableEq α] :
   | x :: y :: rest, u, v, h => by
     simp only [edgeMem, List.tail_cons, List.zip_cons_cons, List.mem_cons] at h
     rcases h with h | h
-    · injection h with h1 h2; subst h1; subst h2
+    · rcases Prod.mk.inj h with ⟨rfl, rfl⟩
       exact ⟨List.mem_cons_self, List.mem_cons_of_mem _ List.mem_cons_self⟩
     · have ⟨hu, hv⟩ := edgeMem_subset_mem (l := y :: rest) h
       exact ⟨List.mem_cons_of_mem _ hu, List.mem_cons_of_mem _ hv⟩
@@ -809,7 +824,7 @@ private lemma edgeMem_rel {α : Type*} [DecidableEq α] {R : α → α → Prop}
     simp only [edgeMem, List.tail_cons, List.zip_cons_cons, List.mem_cons] at h
     have ⟨hxy, hrest⟩ := List.isChain_cons_cons.mp hch
     rcases h with h | h
-    · injection h with h1 h2; subst h1; subst h2; exact hxy
+    · rcases Prod.mk.inj h with ⟨rfl, rfl⟩; exact hxy
     · exact edgeMem_rel (l := y :: rest) hrest h
 
 private lemma edgeMem_nodup_ne_and_not_rev {α : Type*} [DecidableEq α] :
@@ -824,18 +839,22 @@ private lemma edgeMem_nodup_ne_and_not_rev {α : Type*} [DecidableEq α] :
     · intro u v h
       simp only [edgeMem, List.tail_cons, List.zip_cons_cons, List.mem_cons] at h
       rcases h with h | h
-      · injection h with h1 h2; subst h1; subst h2
+      · rcases Prod.mk.inj h with ⟨rfl, rfl⟩
         exact fun hxy => hx_not (hxy ▸ List.mem_cons_self)
       · exact hne_r u v h
     · intro u v h1 h2
       simp only [edgeMem, List.tail_cons, List.zip_cons_cons, List.mem_cons] at h1 h2
       rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
-      · injection h1 with ha hb; injection h2 with hc hd
-        exact hx_not (ha ▸ hd ▸ List.mem_cons_self)
-      · injection h1 with ha hb; subst ha; subst hb
-        exact hx_not (edgeMem_subset_mem (l := y :: rest) h2).2
-      · injection h2 with ha hb; subst ha; subst hb
-        exact hx_not (edgeMem_subset_mem (l := y :: rest) h1).2
+      · rcases Prod.mk.inj h1 with ⟨ha, hb⟩
+        rcases Prod.mk.inj h2 with ⟨hc, hd⟩
+        have hxy : u = v := ha.trans hd.symm
+        exact hx_not (ha ▸ hxy ▸ hb ▸ List.mem_cons_self)
+      · rcases Prod.mk.inj h1 with ⟨ha, hb⟩
+        have hmem := (edgeMem_subset_mem (l := y :: rest) h2).2
+        exact hx_not (ha ▸ hmem)
+      · rcases Prod.mk.inj h2 with ⟨ha, hb⟩
+        have hmem := (edgeMem_subset_mem (l := y :: rest) h1).2
+        exact hx_not (ha ▸ hmem)
       · exact hrev_r u v h1 h2
 
 private def edgeDelta {n : ℕ} (l : List (Fin n)) (u v : Fin n) : ℤ :=
@@ -852,6 +871,14 @@ private lemma edgeDelta_row_sum {n : ℕ} :
   | x :: y :: rest, _, hnd => by
     intro v
     have ⟨hx_not, hnd_rest⟩ := List.nodup_cons.mp hnd
+    have hind_add : ∀ (P Q : Prop) [Decidable P] [Decidable Q], ¬ (P ∧ Q) →
+        (if P ∨ Q then (1 : ℤ) else 0) = (if P then 1 else 0) + (if Q then 1 else 0) := by
+      intro P Q _ _ hndj
+      by_cases hp : P <;> by_cases hq : Q
+      · exact absurd ⟨hp, hq⟩ hndj
+      · simp [hp, hq]
+      · simp [hp, hq]
+      · simp [hp, hq]
     have hsplit : ∀ w : Fin n,
         edgeDelta (x :: y :: rest) v w =
           ((if v = x ∧ w = y then (1 : ℤ) else 0) - (if w = x ∧ v = y then (1 : ℤ) else 0)) +
@@ -866,36 +893,16 @@ private lemma edgeDelta_row_sum {n : ℕ} :
       have hd2 : ¬ ((w = x ∧ v = y) ∧ edgeMem (y :: rest) w v) := by
         rintro ⟨⟨rfl, _⟩, hm⟩; exact hx_not (edgeMem_subset_mem (l := y :: rest) hm).1
       simp only [edgeDelta, hvw, hwv]
-      by_cases a : v = x ∧ w = y <;> by_cases b : edgeMem (y :: rest) v w <;>
-        by_cases c : w = x ∧ v = y <;> by_cases d : edgeMem (y :: rest) w v
-      · exact absurd ⟨a, b⟩ hd1
-      · exact absurd ⟨a, b⟩ hd1
-      · exact absurd ⟨c, d⟩ hd2
-      · simp [a, b, c, d]
-      · exact absurd ⟨c, d⟩ hd2
-      · simp [a, b, c, d]
-      · exact absurd ⟨c, d⟩ hd2
-      · simp [a, b, c, d]
-      · exact absurd ⟨c, d⟩ hd2
-      · simp [a, b, c, d]
-      · simp [a, b, c, d]
-      · simp [a, b, c, d]
-      · simp [a, b, c, d]
-      · simp [a, b, c, d]
-      · simp [a, b, c, d]
-      · simp [a, b, c, d]
+      rw [hind_add _ _ hd1, hind_add _ _ hd2]
+      ring
     simp_rw [hsplit]
     rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
     have h1 : ∑ w : Fin n, (if v = x ∧ w = y then (1 : ℤ) else 0) =
         if v = x then 1 else 0 := by
-      by_cases hv : v = x
-      · simp [hv]
-      · simp [hv]
+      by_cases hv : v = x <;> simp [hv]
     have h2 : ∑ w : Fin n, (if w = x ∧ v = y then (1 : ℤ) else 0) =
         if v = y then 1 else 0 := by
-      by_cases hv : v = y
-      · simp [hv]
-      · simp [hv]
+      by_cases hv : v = y <;> simp [hv]
     rw [h1, h2, edgeDelta_row_sum (y :: rest) (List.cons_ne_nil _ _) hnd_rest v]
     simp only [List.head_cons, List.getLast_cons (List.cons_ne_nil y rest)]
     ring
@@ -937,17 +944,18 @@ private lemma ford_fulkerson_nat {n : ℕ} (cap : Fin n → Fin n → ℕ) (s t 
             by_cases h1 : edgeMem l u v
             · have h2 : ¬ edgeMem l v u := hnotrev u v h1
               have hlt : f u v < (cap u v : ℤ) := edgeMem_rel hch h1
-              simp only [h1, h2, ite_true, ite_false]; omega
+              rw [if_pos h1, if_neg h2]; omega
             · by_cases h2 : edgeMem l v u
               · have hle : f u v ≤ (cap u v : ℤ) := hf.2.1 u v
-                simp only [h1, h2, ite_true, ite_false]; omega
-              · simp only [h1, h2, ite_false]; have := hf.2.1 u v; omega
+                rw [if_neg h1, if_pos h2]; omega
+              · have hle : f u v ≤ (cap u v : ℤ) := hf.2.1 u v
+                rw [if_neg h1, if_neg h2]; omega
           · simp only [f', Finset.sum_add_distrib, hf.2.2 v hvs hvt, zero_add]
             rw [edgeDelta_row_sum l hne hnd v, hhd, hlast]
             simp [hvs, hvt]
         have hval : flowVal s f' = flowVal s f + 1 := by
-          simp only [flowVal, f', Finset.sum_add_distrib]
-          rw [edgeDelta_row_sum l hne hnd s, hhd, hlast]
+          show ∑ w, (f s w + edgeDelta l s w) = (∑ w, f s w) + 1
+          rw [Finset.sum_add_distrib, edgeDelta_row_sum l hne hnd s, hhd, hlast]
           simp [hst]
         have hcut_s : IsCut s t {s} := ⟨Finset.mem_singleton_self s, by simpa using hst.symm⟩
         have hle' : flowVal s f' ≤ cutCap (fun u v => (cap u v : ℤ)) {s} :=
@@ -969,6 +977,25 @@ private lemma ford_fulkerson_nat {n : ℕ} (cap : Fin n → Fin n → ℕ) (s t 
   exact hstep (cutCap (fun u v => (cap u v : ℤ)) {s} - flowVal s (fun _ _ => 0)).toNat
     (fun _ _ => 0) hzero le_rfl
 
+private lemma finset_exists_maximal {α : Type*} [PartialOrder α] (S : Finset α)
+    (hS : S.Nonempty) : ∃ m ∈ S, ∀ y ∈ S, m ≤ y → m = y := by
+  obtain ⟨m, hm, hmax⟩ := S.exists_maximal hS
+  exact ⟨m, hm, fun y hy hle => le_antisymm hle (hmax hy hle)⟩
+
+private lemma isChain_empty' {α : Type*} (r : α → α → Prop) : IsChain r (∅ : Set α) :=
+  fun _ hx => hx.elim
+
+private lemma isAntichain_empty' {α : Type*} (r : α → α → Prop) : IsAntichain r (∅ : Set α) :=
+  fun _ hx => hx.elim
+
+private lemma isChain_singleton' {α : Type*} (r : α → α → Prop) (x : α) :
+    IsChain r ({x} : Set α) :=
+  fun _ ha _ hb hne => absurd (ha.trans hb.symm) hne
+
+private lemma isAntichain_singleton' {α : Type*} (r : α → α → Prop) (x : α) :
+    IsAntichain r ({x} : Set α) :=
+  fun _ ha _ hb hne => absurd (ha.trans hb.symm) hne
+
 private lemma mirsky_aux {α : Type*} [PartialOrder α] [DecidableEq α]
     [DecidableRel (· ≤ · : α → α → Prop)] :
     ∀ (k : ℕ) (S : Finset α), S.card ≤ k →
@@ -983,19 +1010,20 @@ private lemma mirsky_aux {α : Type*} [PartialOrder α] [DecidableEq α]
     have hSe : S = ∅ := Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero hS)
     subst hSe
     exact ⟨0, fun i => i.elim0, ∅, fun i => i.elim0,
-      fun _ h => absurd h (Finset.not_mem_empty _), Finset.Subset.refl _, isChain_empty, rfl⟩
+      fun _ h => absurd h (Finset.not_mem_empty _), Finset.Subset.refl _,
+      by simpa using isChain_empty' (· ≤ ·), rfl⟩
   | succ k ih =>
     intro S hS
     by_cases hSe : S = ∅
     · subst hSe
       exact ⟨0, fun i => i.elim0, ∅, fun i => i.elim0,
-        fun _ h => absurd h (Finset.not_mem_empty _), Finset.Subset.refl _, isChain_empty, rfl⟩
+        fun _ h => absurd h (Finset.not_mem_empty _), Finset.Subset.refl _,
+        by simpa using isChain_empty' (· ≤ ·), rfl⟩
     · have hSne : S.Nonempty := Finset.nonempty_iff_ne_empty.mpr hSe
       let M : Finset α := S.filter (fun x => ∀ y ∈ S, x ≤ y → x = y)
       have hMne : M.Nonempty := by
-        obtain ⟨m, hmS, hmax⟩ := S.exists_maximal hSne
-        exact ⟨m, Finset.mem_filter.mpr ⟨hmS, fun y hy hle =>
-          le_antisymm hle (hmax y hy hle)⟩⟩
+        obtain ⟨m, hmS, hmax⟩ := finset_exists_maximal S hSne
+        exact ⟨m, Finset.mem_filter.mpr ⟨hmS, hmax⟩⟩
       have hMsub : M ⊆ S := Finset.filter_subset _ _
       have hMant : IsAntichain (· ≤ ·) (M : Set α) := by
         intro x hx y hy hne hle
@@ -1022,16 +1050,15 @@ private lemma mirsky_aux {α : Type*} [PartialOrder α] [DecidableEq α]
       by_cases hC'e : C' = ∅
       · obtain ⟨m, hmM⟩ := hMne
         refine ⟨H' + 1, As, {m}, hAs, hcov, Finset.singleton_subset_iff.mpr (hMsub hmM),
-          isChain_singleton m, by simp [← hC'card, hC'e]⟩
+          by simpa using isChain_singleton' (· ≤ ·) m, by simp [← hC'card, hC'e]⟩
       · have hC'ne : C'.Nonempty := Finset.nonempty_iff_ne_empty.mpr hC'e
-        -- Find a greatest element of the finite nonempty chain C'
         have htop_ex : ∃ top ∈ C', ∀ c ∈ C', c ≤ top := by
-          obtain ⟨top, htopC, htopMax⟩ := C'.exists_maximal hC'ne
+          obtain ⟨top, htopC, htopMax⟩ := finset_exists_maximal C' hC'ne
           refine ⟨top, htopC, fun c hc => ?_⟩
           by_cases hct : c = top
           · exact hct.le
           · rcases hC'ch htopC hc (Ne.symm hct) with h1 | h2
-            · exact htopMax c hc h1
+            · exact (htopMax c hc h1).symm.le
             · exact h2
         obtain ⟨top, htopC, htop_ge⟩ := htop_ex
         have htopS' : top ∈ S' := hC'sub htopC
@@ -1046,13 +1073,13 @@ private lemma mirsky_aux {α : Type*} [PartialOrder α] [DecidableEq α]
           have : y ∈ S.filter (fun y => top ≤ y ∧ top ≠ y) :=
             Finset.mem_filter.mpr ⟨hyS, hle, hne⟩
           simp [h] at this
-        obtain ⟨m, hm_ab, hm_max⟩ := (S.filter (fun y => top ≤ y ∧ top ≠ y)).exists_maximal habove_ne
+        obtain ⟨m, hm_ab, _⟩ := finset_exists_maximal (S.filter (fun y => top ≤ y ∧ top ≠ y))
+          habove_ne
         have hmS : m ∈ S := (Finset.mem_filter.mp hm_ab).1
         have htm : top ≤ m := (Finset.mem_filter.mp hm_ab).2.1
         have htm_ne : top ≠ m := (Finset.mem_filter.mp hm_ab).2.2
-        have hm_notC' : m ∉ C' := by
-          intro hmC'
-          exact htm_ne (le_antisymm htm (htop_ge m hmC'))
+        have hm_notC' : m ∉ C' := fun hmC' =>
+          htm_ne (le_antisymm htm (htop_ge m hmC'))
         refine ⟨H' + 1, As, insert m C', hAs, hcov,
           Finset.insert_subset_iff.mpr ⟨hmS, hC'sub.trans Finset.sdiff_subset⟩, ?_, ?_⟩
         · intro x hx y hy hne
@@ -1062,7 +1089,7 @@ private lemma mirsky_aux {α : Type*} [PartialOrder α] [DecidableEq α]
           · exact Or.inr ((htop_ge y hyC).trans htm)
           · exact Or.inl ((htop_ge x hxC).trans htm)
           · exact hC'ch hxC hyC hne
-        · rw [Finset.card_insert_of_not_mem hm_notC', hC'card]
+        · rw [Finset.card_insert_of_notMem hm_notC', hC'card]
 
 private lemma antichain_le_chain_cover {α : Type*} [PartialOrder α] [DecidableEq α]
     {S A : Finset α} {k : ℕ} {Cs : Fin k → Finset α}
@@ -1090,9 +1117,40 @@ private lemma antichain_le_chain_cover {α : Type*} [PartialOrder α] [Decidable
       rcases hCs _ hxC hyC hne with hle | hle
       · exact hA hx' hy' hne hle
       · exact hA hy' hx' (Ne.symm hne) hle
-    calc A.card ≤ (Finset.univ : Finset (Fin k)).card :=
-          Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hinj
-      _ = k := Fintype.card_fin k
+    have hcard := Finset.card_le_card_of_injOn g (s := A) (t := Finset.univ)
+      (fun _ _ => Finset.mem_univ _) hinj
+    simpa [Fintype.card_fin] using hcard
+
+private lemma antichain_hits_chain {α : Type*} [PartialOrder α] [DecidableEq α]
+    {S' B : Finset α} {w' : ℕ} {Cs' : Fin w' → Finset α}
+    (hw0 : 0 < w') (hBS' : B ⊆ S') (hBant : IsAntichain (· ≤ ·) (B : Set α))
+    (hBcard : B.card = w') (hCs' : ∀ i, IsChain (· ≤ ·) (Cs' i : Set α))
+    (hcov' : ∀ x ∈ S', ∃ i, x ∈ Cs' i) (i : Fin w') :
+    (B ∩ Cs' i).Nonempty := by
+  classical
+  by_contra hempty
+  rw [Finset.not_nonempty_iff_eq_empty] at hempty
+  let e : Fin (w' - 1) → Fin w' := fun j =>
+    if j.val < i.val then ⟨j.val, by omega⟩ else ⟨j.val + 1, by omega⟩
+  have hle := antichain_le_chain_cover hBS' hBant (Cs := fun j => Cs' (e j))
+    (fun j => hCs' (e j)) (fun x hx => by
+      obtain ⟨r, hr⟩ := hcov' x (hBS' hx)
+      have hri : r ≠ i := by
+        intro heq; subst heq
+        have : x ∈ B ∩ Cs' r := Finset.mem_inter.mpr ⟨hx, hr⟩
+        rw [hempty] at this; exact Finset.not_mem_empty x this
+      by_cases hlt : r.val < i.val
+      · refine ⟨⟨r.val, by omega⟩, ?_⟩
+        have her : e ⟨r.val, by omega⟩ = r := Fin.ext (by simp [e, hlt])
+        rwa [her]
+      · have hne_val : r.val ≠ i.val := fun h => hri (Fin.ext h)
+        have hgt : i.val < r.val := by omega
+        refine ⟨⟨r.val - 1, by omega⟩, ?_⟩
+        have her : e ⟨r.val - 1, by omega⟩ = r := by
+          apply Fin.ext; dsimp only [e]
+          split_ifs with hcond <;> omega
+        rwa [her])
+  omega
 
 private lemma dilworth_aux {α : Type*} [PartialOrder α] [DecidableEq α]
     [DecidableRel (· ≤ · : α → α → Prop)] :
@@ -1109,19 +1167,22 @@ private lemma dilworth_aux {α : Type*} [PartialOrder α] [DecidableEq α]
     intro S hS
     have hSe : S = ∅ := Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero hS)
     subst hSe
-    exact ⟨0, ∅, fun i => i.elim0, Finset.Subset.refl _, isAntichain_empty, rfl,
+    exact ⟨0, ∅, fun i => i.elim0, Finset.Subset.refl _,
+      by simpa using isAntichain_empty' (· ≤ ·), rfl,
       fun i => i.elim0, fun i => i.elim0, fun _ h => absurd h (Finset.not_mem_empty _)⟩
   | succ k ih =>
     intro S hS
     by_cases hSe : S = ∅
     · subst hSe
-      exact ⟨0, ∅, fun i => i.elim0, Finset.Subset.refl _, isAntichain_empty, rfl,
+      exact ⟨0, ∅, fun i => i.elim0, Finset.Subset.refl _,
+        by simpa using isAntichain_empty' (· ≤ ·), rfl,
         fun i => i.elim0, fun i => i.elim0, fun _ h => absurd h (Finset.not_mem_empty _)⟩
     · have hSne : S.Nonempty := Finset.nonempty_iff_ne_empty.mpr hSe
-      obtain ⟨m, hmS, hm_max⟩ := S.exists_maximal hSne
+      obtain ⟨m, hmS, hm_max⟩ := finset_exists_maximal S hSne
       let S' : Finset α := S.erase m
       have hS'card : S'.card ≤ k := by
-        have := Finset.card_erase_of_mem hmS
+        have hc := Finset.card_erase_of_mem hmS
+        have hp := Finset.card_pos.mpr hSne
         omega
       obtain ⟨w', A', Cs', hA'S, hA'ant, hA'card, hCs', hdisj', hcov'⟩ := ih S' hS'card
       by_cases hw0 : w' = 0
@@ -1132,58 +1193,34 @@ private lemma dilworth_aux {α : Type*} [PartialOrder α] [DecidableEq α]
           obtain ⟨i, _⟩ := hcov' x hx
           exact i.elim0
         refine ⟨1, {m}, fun _ => {m},
-          Finset.singleton_subset_iff.mpr hmS, isAntichain_singleton m, rfl,
+          Finset.singleton_subset_iff.mpr hmS,
+          by simpa using isAntichain_singleton' (· ≤ ·) m, rfl,
           fun _ => ⟨Finset.singleton_subset_iff.mpr hmS, Finset.singleton_nonempty m,
-            isChain_singleton m⟩,
+            by simpa using isChain_singleton' (· ≤ ·) m⟩,
           fun i j hij => absurd (Subsingleton.elim i j) hij,
           fun x hx => ⟨0, by
             by_cases hxm : x = m
             · simp [hxm]
             · exfalso; have : x ∈ S' := Finset.mem_erase.mpr ⟨hxm, hx⟩; simp [hS'e] at this⟩⟩
-      · -- Every w'-antichain B ⊆ S' hits every chain Cs' i in exactly one element
+      · have hw_pos : 0 < w' := Nat.pos_of_ne_zero hw0
         let good : Fin w' → Finset α := fun i =>
           (Cs' i).filter (fun x => ∃ B : Finset α, B ⊆ S' ∧
             IsAntichain (· ≤ ·) (B : Set α) ∧ B.card = w' ∧ x ∈ B)
         have hgood_ne : ∀ i : Fin w', (good i).Nonempty := by
           intro i
-          have hmeet : (A' ∩ Cs' i).Nonempty := by
-            by_contra hempty
-            rw [Finset.not_nonempty_iff_eq_empty] at hempty
-            -- Then A' is covered by the w'-1 other chains, impossible!
-            let e : Fin (w' - 1) → Fin w' := fun j =>
-              if j.val < i.val then ⟨j.val, by omega⟩ else ⟨j.val + 1, by omega⟩
-            have hle := antichain_le_chain_cover hA'S hA'ant (Cs := fun j => Cs' (e j))
-              (fun j => (hCs' (e j)).2.2) (fun x hx => by
-                obtain ⟨r, hr⟩ := hcov' x (hA'S hx)
-                have hri : r ≠ i := by
-                  intro heq; subst heq
-                  have : x ∈ A' ∩ Cs' r := Finset.mem_inter.mpr ⟨hx, hr⟩
-                  simp [hempty] at this
-                by_cases hlt : r.val < i.val
-                · refine ⟨⟨r.val, by omega⟩, ?_⟩
-                  have : e ⟨r.val, by omega⟩ = r := by
-                    ext; simp [e, hlt]
-                  rwa [this]
-                · have hgt : i.val < r.val := Nat.lt_of_le_of_ne (not_lt.mp hlt)
-                    (fun h => hri (Fin.ext h.symm))
-                  refine ⟨⟨r.val - 1, by omega⟩, ?_⟩
-                  have : e ⟨r.val - 1, by omega⟩ = r := by
-                    ext; simp only [e]
-                    split_ifs with hcond <;> omega
-                  rwa [this])
-            omega
-          obtain ⟨x, hx⟩ := hmeet
+          obtain ⟨x, hx⟩ := antichain_hits_chain hw_pos hA'S hA'ant hA'card
+            (fun r => (hCs' r).2.2) hcov' i
           exact ⟨x, Finset.mem_filter.mpr ⟨(Finset.mem_inter.mp hx).2,
             A', hA'S, hA'ant, hA'card, (Finset.mem_inter.mp hx).1⟩⟩
         have htop_good : ∀ i : Fin w', ∃ a ∈ good i, ∀ x ∈ good i, x ≤ a := by
           intro i
-          obtain ⟨a, ha, hamax⟩ := (good i).exists_maximal (hgood_ne i)
+          obtain ⟨a, ha, hamax⟩ := finset_exists_maximal (good i) (hgood_ne i)
           refine ⟨a, ha, fun x hx => ?_⟩
           by_cases hxa : x = a
           · exact hxa.le
           · rcases (hCs' i).2.2 (Finset.mem_filter.mp ha).1 (Finset.mem_filter.mp hx).1
               (Ne.symm hxa) with h1 | h2
-            · exact hamax x hx h1
+            · exact (hamax x hx h1).symm.le
             · exact h2
         choose a ha_mem ha_max using htop_good
         have ha_C : ∀ i, a i ∈ Cs' i := fun i => (Finset.mem_filter.mp (ha_mem i)).1
@@ -1200,34 +1237,12 @@ private lemma dilworth_aux {α : Type*} [PartialOrder α] [DecidableEq α]
           rw [Finset.card_image_of_injective _ ha_inj, Finset.card_fin]
         have hAtop_ant : IsAntichain (· ≤ ·) (Atop : Set α) := by
           intro x hx y hy hne hle
-          rcases Finset.mem_image.mp hx with ⟨i, _, rfl⟩
-          rcases Finset.mem_image.mp hy with ⟨j, _, rfl⟩
+          rcases Finset.mem_image.mp (Finset.mem_coe.mp hx) with ⟨i, _, rfl⟩
+          rcases Finset.mem_image.mp (Finset.mem_coe.mp hy) with ⟨j, _, rfl⟩
           have hij : i ≠ j := fun h => hne (by rw [h])
           obtain ⟨B, hBS', hBant, hBcard, hajB⟩ := (Finset.mem_filter.mp (ha_mem j)).2
-          have hBmeet : (B ∩ Cs' i).Nonempty := by
-            by_contra hempty
-            rw [Finset.not_nonempty_iff_eq_empty] at hempty
-            let e : Fin (w' - 1) → Fin w' := fun r =>
-              if r.val < i.val then ⟨r.val, by omega⟩ else ⟨r.val + 1, by omega⟩
-            have hle' := antichain_le_chain_cover hBS' hBant (Cs := fun r => Cs' (e r))
-              (fun r => (hCs' (e r)).2.2) (fun z hz => by
-                obtain ⟨r, hr⟩ := hcov' z (hBS' hz)
-                have hri : r ≠ i := by
-                  intro heq; subst heq
-                  have : z ∈ B ∩ Cs' r := Finset.mem_inter.mpr ⟨hz, hr⟩
-                  simp [hempty] at this
-                by_cases hlt : r.val < i.val
-                · refine ⟨⟨r.val, by omega⟩, ?_⟩
-                  have : e ⟨r.val, by omega⟩ = r := by ext; simp [e, hlt]
-                  rwa [this]
-                · have hgt : i.val < r.val := Nat.lt_of_le_of_ne (not_lt.mp hlt)
-                    (fun h => hri (Fin.ext h.symm))
-                  refine ⟨⟨r.val - 1, by omega⟩, ?_⟩
-                  have : e ⟨r.val - 1, by omega⟩ = r := by
-                    ext; simp only [e]; split_ifs <;> omega
-                  rwa [this])
-            omega
-          obtain ⟨bi, hbi⟩ := hBmeet
+          obtain ⟨bi, hbi⟩ := antichain_hits_chain hw_pos hBS' hBant hBcard
+            (fun r => (hCs' r).2.2) hcov' i
           have hbi_good : bi ∈ good i := Finset.mem_filter.mpr
             ⟨(Finset.mem_inter.mp hbi).2, B, hBS', hBant, hBcard, (Finset.mem_inter.mp hbi).1⟩
           have hbi_le_aj : bi ≤ a j := (ha_max i bi hbi_good).trans hle
@@ -1235,8 +1250,7 @@ private lemma dilworth_aux {α : Type*} [PartialOrder α] [DecidableEq α]
             Finset.disjoint_left.mp (hdisj' i j hij) (Finset.mem_inter.mp hbi).2 (heq ▸ ha_C j)
           exact hBant (Finset.mem_inter.mp hbi).1 hajB hbi_ne_aj hbi_le_aj
         by_cases hcmp : ∃ i : Fin w', a i ≤ m
-        · -- Subcase 1: extend chain K below a i by adding m; width stays w'!
-          obtain ⟨i₀, hi₀⟩ := hcmp
+        · obtain ⟨i₀, hi₀⟩ := hcmp
           let K : Finset α := insert m ((Cs' i₀).filter (fun x => x ≤ a i₀))
           have hK_sub : K ⊆ S := by
             intro x hx
@@ -1246,16 +1260,18 @@ private lemma dilworth_aux {α : Type*} [PartialOrder α] [DecidableEq α]
           have hK_ne : K.Nonempty := ⟨m, Finset.mem_insert_self _ _⟩
           have hK_ch : IsChain (· ≤ ·) (K : Set α) := by
             intro x hx y hy hne
-            simp only [Finset.coe_insert, Set.mem_insert_iff, Finset.mem_coe,
-              Finset.mem_filter] at hx hy
-            rcases hx with rfl | ⟨hxC, hxle⟩ <;> rcases hy with rfl | ⟨hyC, hyle⟩
+            have hx' : x = m ∨ x ∈ Cs' i₀ ∧ x ≤ a i₀ := by
+              simpa [K] using hx
+            have hy' : y = m ∨ y ∈ Cs' i₀ ∧ y ≤ a i₀ := by
+              simpa [K] using hy
+            rcases hx' with rfl | ⟨hxC, hxle⟩ <;> rcases hy' with rfl | ⟨hyC, hyle⟩
             · exact absurd rfl hne
             · exact Or.inr (hyle.trans hi₀)
             · exact Or.inl (hxle.trans hi₀)
             · exact (hCs' i₀).2.2 hxC hyC hne
           let S'' : Finset α := S \ K
           have hS''card : S''.card ≤ k := by
-            have := Finset.card_lt_card (Finset.sdiff_ssubset hK_sub hK_ne)
+            have hlt := Finset.card_lt_card (Finset.sdiff_ssubset hK_sub hK_ne)
             omega
           obtain ⟨w'', A'', Cs'', hA''S, hA''ant, hA''card, hCs'', hdisj'', hcov''⟩ := ih S'' hS''card
           have hno_w' : w'' < w' := by
@@ -1270,36 +1286,13 @@ private lemma dilworth_aux {α : Type*} [PartialOrder α] [DecidableEq α]
               exact Finset.mem_erase.mpr ⟨hxm, hxS⟩
             have hBant : IsAntichain (· ≤ ·) (B : Set α) :=
               hA''ant.subset (Finset.coe_subset.mpr hBA'')
-            have hBmeet : (B ∩ Cs' i₀).Nonempty := by
-              by_contra hempty
-              rw [Finset.not_nonempty_iff_eq_empty] at hempty
-              let e : Fin (w' - 1) → Fin w' := fun r =>
-                if r.val < i₀.val then ⟨r.val, by omega⟩ else ⟨r.val + 1, by omega⟩
-              have hle' := antichain_le_chain_cover hBS' hBant (Cs := fun r => Cs' (e r))
-                (fun r => (hCs' (e r)).2.2) (fun z hz => by
-                  obtain ⟨r, hr⟩ := hcov' z (hBS' hz)
-                  have hri : r ≠ i₀ := by
-                    intro heq; subst heq
-                    have : z ∈ B ∩ Cs' r := Finset.mem_inter.mpr ⟨hz, hr⟩
-                    simp [hempty] at this
-                  by_cases hlt : r.val < i₀.val
-                  · refine ⟨⟨r.val, by omega⟩, ?_⟩
-                    have : e ⟨r.val, by omega⟩ = r := by ext; simp [e, hlt]
-                    rwa [this]
-                  · have hgt : i₀.val < r.val := Nat.lt_of_le_of_ne (not_lt.mp hlt)
-                      (fun h => hri (Fin.ext h.symm))
-                    refine ⟨⟨r.val - 1, by omega⟩, ?_⟩
-                    have : e ⟨r.val - 1, by omega⟩ = r := by
-                      ext; simp only [e]; split_ifs <;> omega
-                    rwa [this])
-              omega
-            obtain ⟨b, hb⟩ := hBmeet
+            obtain ⟨b, hb⟩ := antichain_hits_chain hw_pos hBS' hBant hBcard
+              (fun r => (hCs' r).2.2) hcov' i₀
             have hb_good : b ∈ good i₀ := Finset.mem_filter.mpr
               ⟨(Finset.mem_inter.mp hb).2, B, hBS', hBant, hBcard, (Finset.mem_inter.mp hb).1⟩
             have hbK : b ∈ K := Finset.mem_insert_of_mem
               (Finset.mem_filter.mpr ⟨(Finset.mem_inter.mp hb).2, ha_max i₀ b hb_good⟩)
             exact (Finset.mem_sdiff.mp (hA''S (hBA'' (Finset.mem_inter.mp hb).1))).2 hbK
-          -- Also w'' ≥ w' - 1 since Atop.erase (a i₀) ⊆ S''
           have hge_pred : w' - 1 ≤ w'' := by
             let Arem := Atop.erase (a i₀)
             have hArem_S'' : Arem ⊆ S'' := by
@@ -1332,7 +1325,7 @@ private lemma dilworth_aux {α : Type*} [PartialOrder α] [DecidableEq α]
             · simpa [Cs] using ⟨hK_sub, hK_ne, hK_ch⟩
             · intro j; simpa [Cs] using ⟨(hCs'' j).1.trans Finset.sdiff_subset,
                 (hCs'' j).2.1, (hCs'' j).2.2⟩
-          · intro r₁ r₂ hne
+          · intro r₁ r₂
             refine Fin.lastCases ?_ ?_ r₁
             · refine Fin.lastCases (fun h => absurd rfl h) (fun j _ => ?_) r₂
               simp only [Cs, Fin.snoc_last, Fin.snoc_castSucc]
@@ -1354,22 +1347,21 @@ private lemma dilworth_aux {α : Type*} [PartialOrder α] [DecidableEq α]
             · exact ⟨Fin.last w'', by simp [Cs, hxK]⟩
             · obtain ⟨j, hj⟩ := hcov'' x (Finset.mem_sdiff.mpr ⟨hx, hxK⟩)
               exact ⟨j.castSucc, by simp [Cs, hj]⟩
-        · -- Subcase 2: m is incomparable to every element of Atop; width increases to w'+1!
-          push_neg at hcmp
+        · push_neg at hcmp
           have hm_notA : m ∉ Atop := fun hmA =>
             (Finset.mem_erase.mp (hAtop_S' hmA)).1 rfl
           let A := insert m Atop
           let Cs : Fin (w' + 1) → Finset α := Fin.snoc Cs' {m}
           refine ⟨w' + 1, A, Cs,
             Finset.insert_subset_iff.mpr ⟨hmS, hAtop_S'.trans (Finset.erase_subset _ _)⟩,
-            ?_, by rw [Finset.card_insert_of_not_mem hm_notA, hAtop_card],
+            ?_, by rw [Finset.card_insert_of_notMem hm_notA, hAtop_card],
             ?_, ?_, ?_⟩
           · intro x hx y hy hne hle
-            simp only [A, Finset.coe_insert, Set.mem_insert_iff] at hx hy
-            rcases hx with rfl | hxA <;> rcases hy with rfl | hyA
+            have hx' : x = m ∨ x ∈ Atop := by simpa [A] using hx
+            have hy' : y = m ∨ y ∈ Atop := by simpa [A] using hy
+            rcases hx' with rfl | hxA <;> rcases hy' with rfl | hyA
             · exact absurd rfl hne
-            · have hmy : x = y := le_antisymm hle
-                (hm_max y (Finset.mem_of_mem_erase (hAtop_S' hyA)) hle)
+            · have hmy : x = y := hm_max y (Finset.mem_of_mem_erase (hAtop_S' hyA)) hle
               exact hne hmy
             · rcases Finset.mem_image.mp hxA with ⟨i, _, rfl⟩
               exact hcmp i hle
@@ -1377,10 +1369,10 @@ private lemma dilworth_aux {α : Type*} [PartialOrder α] [DecidableEq α]
           · intro r
             refine Fin.lastCases ?_ ?_ r
             · simpa [Cs] using ⟨Finset.singleton_subset_iff.mpr hmS,
-                Finset.singleton_nonempty m, isChain_singleton m⟩
+                Finset.singleton_nonempty m, isChain_singleton' (· ≤ ·) m⟩
             · intro j; simpa [Cs] using ⟨(hCs' j).1.trans (Finset.erase_subset _ _),
                 (hCs' j).2.1, (hCs' j).2.2⟩
-          · intro r₁ r₂ hne
+          · intro r₁ r₂
             refine Fin.lastCases ?_ ?_ r₁
             · refine Fin.lastCases (fun h => absurd rfl h) (fun j _ => ?_) r₂
               simp only [Cs, Fin.snoc_last, Fin.snoc_castSucc, Finset.disjoint_singleton_left]
@@ -1423,7 +1415,7 @@ theorem max_flow_min_cut_and_dilworth_mirsky :
         (∀ v, v ≠ s → v ≠ t → ∑ u, (fPos u v : ℤ) = ∑ w, (fPos v w : ℤ)) ∧
         (∑ w, (fPos s w : ℤ) - ∑ u, (fPos u s : ℤ) = flowVal s f) ∧
         (∀ g : Fin n → Fin n → ℝ, IsSkewFlow (fun u v => (cap u v : ℝ)) s t g →
-          flowVal s g ≤ (flowVal s f : ℝ))) ∧
+          flowVal s g ≤ ((flowVal s f : ℤ) : ℝ))) ∧
     -- (3) Mirsky's theorem
     (∀ {α : Type*} [Fintype α] [PartialOrder α] [DecidableEq α]
        [DecidableRel (· ≤ · : α → α → Prop)],
@@ -1453,7 +1445,8 @@ theorem max_flow_min_cut_and_dilworth_mirsky :
       have hskew := hf.1 u v
       dsimp only [fPos]; omega
     refine ⟨f, fPos, S, hf, hS, heq, ?_, ?_, ?_, ?_⟩
-    · intro u v; have := hf.2.1 u v; dsimp only [fPos]; omega
+    · intro u v
+      exact Int.toNat_le.mpr (hf.2.1 u v)
     · intro v hvs hvt
       have hcons := hf.2.2 v hvs hvt
       have hsub : (∑ w, (fPos v w : ℤ)) - (∑ u, (fPos u v : ℤ)) = ∑ w, f v w := by
@@ -1463,12 +1456,13 @@ theorem max_flow_min_cut_and_dilworth_mirsky :
     · rw [← Finset.sum_sub_distrib, flowVal]
       exact Finset.sum_congr rfl fun w _ => hdiff s w
     · intro g hg
-      have hwd := weak_duality_skew hg hS
+      have hwd : flowVal s g ≤ cutCap (fun u v => (cap u v : ℝ)) S := weak_duality_skew hg hS
       have hcast : cutCap (fun u v => (cap u v : ℝ)) S =
           (cutCap (fun u v => (cap u v : ℤ)) S : ℝ) := by
         simp [cutCap]
-      rw [hcast, ← heq] at hwd
-      exact hwd
+      have hval : (flowVal s f : ℝ) = (cutCap (fun u v => (cap u v : ℤ)) S : ℝ) := by
+        exact_mod_cast heq
+      linarith
   · intro α _ _ _ _
     obtain ⟨H, As, C, hAs, hcov, _, hCch, hCcard⟩ :=
       mirsky_aux (Finset.univ : Finset α).card Finset.univ le_rfl
@@ -1588,7 +1582,7 @@ private lemma lagrange_recon_zero {K : Type*} [Field K] [DecidableEq K] {n t : �
       rw [h0, mul_zero]
     · intro hnot; exact absurd hk hnot
   have hqp : q = p := sub_eq_zero.mp (poly_eq_zero_of_natDegree_lt_card_roots hα hdiff_deg hroots)
-  rw [← hqp]
+  conv_rhs => rw [← hqp]
   simp only [q, Polynomial.eval_finset_sum, Polynomial.eval_mul, Polynomial.eval_C,
     Polynomial.eval_prod, Polynomial.eval_sub, Polynomial.eval_X, zero_sub, lagrangeZeroCoeff]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -1705,9 +1699,12 @@ theorem berlekamp_welch_and_shamir_secret_sharing :
       let err2 := Finset.univ.filter fun i : Fin n => r i ≠ P₂.eval (α i)
       let good : Finset (Fin n) := (err1 ∪ err2)ᶜ
       have hgood_card : k ≤ good.card := by
+        have h1 : err1.card ≤ t := herr
+        have h2 : err2.card ≤ t := herr₂
         have hc := Finset.card_compl (err1 ∪ err2)
         have hu := Finset.card_union_le err1 err2
         rw [Fintype.card_fin] at hc
+        change k ≤ (err1 ∪ err2)ᶜ.card
         omega
       have hdeg : P₂ - P = 0 ∨ (P₂ - P).natDegree < good.card := by
         rcases hP₂deg with rfl | h2 <;> rcases hPdeg with rfl | h1
@@ -1735,7 +1732,7 @@ theorem berlekamp_welch_and_shamir_secret_sharing :
           (shamirPoly s r).eval (α i)) := by
       intro s T hT
       have hcard_eq : Fintype.card (Fin (t - 1) → K) = Fintype.card (T → K) := by
-        simp [Fintype.card_fun, hT]
+        simp [hT]
       refine (Fintype.bijective_iff_injective_and_card _).mpr ⟨?_, hcard_eq⟩
       intro r₁ r₂ heq
       let H : K[X] := shamirPoly s r₁ - shamirPoly s r₂
@@ -1751,7 +1748,8 @@ theorem berlekamp_welch_and_shamir_secret_sharing :
         rw [pow_succ]; ring
       have hG_deg : G = 0 ∨ G.natDegree < T.card := by
         by_cases ht1' : t - 1 = 0
-        · left; simp [G, ht1']
+        · left
+          exact Finset.sum_eq_zero fun j _ => absurd j.isLt (by omega)
         · right
           rw [hT]
           refine (Polynomial.natDegree_sum_le _ _).trans_lt ?_
@@ -1803,8 +1801,8 @@ theorem berlekamp_welch_and_shamir_secret_sharing :
         · intro z hz
           refine ⟨e.symm z, ?_, e.apply_symm_apply z⟩
           refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun i => ?_⟩
-          have := (Finset.mem_filter.mp hz).2 i
-          simpa [e] using this
+          have happ := congrFun (e.apply_symm_apply z) ⟨i.val, Finset.mem_union_left V i.property⟩
+          exact happ.trans ((Finset.mem_filter.mp hz).2 i)
       have hcard2 : ext.card = Fintype.card (V → K) := by
         refine Finset.card_bij (fun z _ (j : V) => z ⟨j.val, Finset.mem_union_right T j.property⟩)
           (fun _ _ => Finset.mem_univ _) ?_ ?_
@@ -1896,7 +1894,7 @@ private lemma gauss_second_moment {b : ℝ} (hb : 0 < b) :
       have hexp : b * x ^ 2 ≤ Real.exp (b * x ^ 2) := by
         linarith [Real.add_one_le_exp (b * x ^ 2)]
       simp only [F, norm_mul, norm_neg, norm_div, Real.norm_eq_abs,
-        abs_of_pos (by linarith : (0 : ℝ) < 2 * b), abs_of_pos (Real.exp_pos _)]
+        abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_pos hb, abs_of_pos (Real.exp_pos _)]
       rw [show -b * x ^ 2 = -(b * x ^ 2) by ring, Real.exp_neg]
       calc |x| / (2 * b) * (Real.exp (b * x ^ 2))⁻¹
           ≤ |x| / (2 * b) * (b * x ^ 2)⁻¹ :=
@@ -1906,10 +1904,12 @@ private lemma gauss_second_moment {b : ℝ} (hb : 0 < b) :
               field_simp
   have htop : Tendsto F atTop (𝓝 0) :=
     squeeze_zero_norm hF_norm (by
-      simpa using (tendsto_inv_atTop_zero.comp (tendsto_abs_atTop_atTop)).const_mul (1 / (2 * b ^ 2)))
+      have h := (tendsto_inv_atTop_zero.comp tendsto_abs_atTop_atTop).const_mul (1 / (2 * b ^ 2))
+      simpa only [mul_zero] using h)
   have hbot : Tendsto F atBot (𝓝 0) :=
     squeeze_zero_norm hF_norm (by
-      simpa using (tendsto_inv_atTop_zero.comp (tendsto_abs_atBot_atTop)).const_mul (1 / (2 * b ^ 2)))
+      have h := (tendsto_inv_atTop_zero.comp tendsto_abs_atBot_atTop).const_mul (1 / (2 * b ^ 2))
+      simpa only [mul_zero] using h)
   have h0 : ∫ x : ℝ, g x = 0 := by
     simpa using integral_of_hasDerivAt_of_tendsto hderiv hint_g hbot htop
   have hsplit : ∫ x : ℝ, g x =
@@ -1969,11 +1969,11 @@ theorem gaussian_epi_debruijn_stam_and_m54_witness :
         (Q' = 0 ∨ Q'.natDegree < 3) →
         (∀ i : Fin 5, Q'.eval (α5 i) = r5 i * E'.eval (α5 i)) → Q' / E' = P) ∧
      (let α3 : Fin 3 → ZMod 5 := ![1, 2, 3]
-      let shares := fun i : Fin 3 => (shamirPoly (4 : ZMod 5) ![2]).eval (α3 i)
+      let shares := fun i : Fin 3 => (shamirPoly (t := 2) (4 : ZMod 5) ![2]).eval (α3 i)
       ∑ i ∈ ({0, 2} : Finset (Fin 3)), shares i * lagrangeZeroCoeff α3 {0, 2} i = (4 : ZMod 5) ∧
       ∀ s : ZMod 5, ∀ y : ({1} : Finset (Fin 3)) → ZMod 5,
         (Finset.univ.filter fun r : Fin 1 → ZMod 5 =>
-          ∀ i : ({1} : Finset (Fin 3)), (shamirPoly s r).eval (α3 i) = y i).card = 1) ∧
+          ∀ i : ({1} : Finset (Fin 3)), (shamirPoly (t := 2) s r).eval (α3 i) = y i).card = 1) ∧
      (let z2 : Fin 2 → ℝ := ![0, Real.log 3]
       (∫ x : ℝ, gumbelPdf x * ∏ j ∈ Finset.univ.erase (0 : Fin 2),
         gumbelCdf (x + z2 0 - z2 j)) = 1 / 4 ∧
