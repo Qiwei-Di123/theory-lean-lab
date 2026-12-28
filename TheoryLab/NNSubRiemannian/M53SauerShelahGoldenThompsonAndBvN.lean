@@ -2439,8 +2439,9 @@ private lemma matrix_hoeffding_ind {d : ℕ} :
         _ = (Pavg * Qavg).trace := by
             simp only [Pavg, Qavg, Matrix.sum_mul, Matrix.mul_sum, smul_mul_assoc, mul_smul_comm,
               Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul]
-            rw [Finset.sum_comm]
-            exact Finset.sum_congr rfl fun ω' _ => Finset.sum_congr rfl fun s0 _ => by ring
+            exact Finset.sum_congr rfl fun s0 _ => by
+              rw [Finset.mul_sum]
+              exact Finset.sum_congr rfl fun ω' _ => by ring
     have hQ_le : LoewnerLe Qavg (Real.exp (θ ^ 2 * (ct 0) ^ 2 / 2) • 1) :=
       matrix_hoeffding_mgf (pt 0) (Xt 0) (hcn 0) (hpn 0) (hps 0) (hsy 0) (hmn 0) (hsqt 0) θ
     have htr_le := trace_mul_le_of_loewner hP_psd hQ_le
@@ -2519,6 +2520,7 @@ theorem ahlswede_winter_matrix_hoeffding {d : ℕ}
         have hex_eig : ∃ k : Fin d, (s / V) * s ≤ hMh.eigenvalues k := by
           by_contra hall; push_neg at hall
           have hq : dotProduct v (M.mulVec v) < (s / V) * s * dotProduct v v := by
+            dsimp only [M]
             rw [hsp, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
               ← Matrix.mulVec_transpose]
             let w := Uᵀ.mulVec v
@@ -2546,7 +2548,7 @@ theorem ahlswede_winter_matrix_hoeffding {d : ℕ}
           linarith
         obtain ⟨k0, hk0⟩ := hex_eig
         have htr_eq : (matExp M).trace = ∑ k : Fin d, Real.exp (hMh.eigenvalues k) := by
-          conv_lhs => rw [hsp]
+          conv_lhs => dsimp only [M]; rw [hsp]
           rw [matExp_conj_orth hUtU hUUt, matExp_diagonal, Matrix.trace_mul_comm,
             ← Matrix.mul_assoc, hUtU, Matrix.one_mul, Matrix.trace_diagonal]
         rw [htr_eq]
@@ -2587,7 +2589,9 @@ theorem ahlswede_winter_matrix_hoeffding {d : ℕ}
       · rw [abs_of_nonneg hge] at hab
         rw [if_pos ⟨v, hv, by linarith⟩]; split_ifs <;> linarith
       · rw [abs_of_neg hlt] at hab
-        rw [if_pos ⟨v, hv, by linarith⟩]; split_ifs <;> linarith
+        have hneg : ∃ v : Fin d → ℝ, v ≠ 0 ∧ s * dotProduct v v ≤ (-1) * dotProduct v ((∑ k, Xs k (ω k)).mulVec v) :=
+          ⟨v, hv, by linarith⟩
+        split_ifs <;> first | linarith | exact absurd hneg ‹_›
     · rw [if_neg h]; split_ifs <;> linarith
   have hsum := Finset.sum_le_sum (s := Finset.univ) fun ω _ => hunion ω
   rw [Finset.sum_add_distrib] at hsum; linarith
