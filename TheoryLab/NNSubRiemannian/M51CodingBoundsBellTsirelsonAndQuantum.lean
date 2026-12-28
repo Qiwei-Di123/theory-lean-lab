@@ -710,8 +710,7 @@ private lemma pauli_chsh_2qubit_aux :
         simp [bellPhiPlus, Fin.sum_univ_four, Complex.normSq_ofReal]; field_simp [hne]; linarith
       · simp [cInner, Fin.sum_univ_four, bellPhiPlus]
     rw [hnorm, mul_one]
-    have hval : (Real.sqrt 2)⁻¹ * 4 = 2 * Real.sqrt 2 := by field_simp [hne]; linarith
-    simpa [s2, Complex.mul_re] using hval
+    simp [s2, Complex.mul_re]; ring
   · nlinarith [Real.sqrt_nonneg 2]
 
 /-- **Theorem 2 (`bell_chsh_and_tsirelson_bound`)**:
