@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# D49 — Ergodic Theory (Kac, Koopman, Weyl), Robbins–Monro `O(1/t)` & TD(0) On-/Off-Policy Dichotomy (`D-14`)
+# D49 — Ergodic Theory (Kac, Koopman, Weyl), Robbins–Monro `O(1/t)` & TD(0) On- vs. Off-Policy Dichotomy (`D-14`)
 
 Opens the brand-new Level-2 frontier **`D-14`: Ergodic Theory, Recurrence, Koopman Spectra,
 Stochastic Approximation & Temporal-Difference Stability** (225th Lean file).
@@ -26,7 +26,7 @@ Stochastic Approximation & Temporal-Difference Stability** (225th Lean file).
      whereas rational `α = p/q` (`q ≥ 1`) violates equidistribution identically at `k = q`
      (`‖(1/N) ∑_{n < N} exp(2πi q n (p/q))‖ = 1` for all `N ≥ 1`).
 
-3. **Robbins–Monro Stochastic Approximation & On-/Off-Policy TD(0) Dichotomy
+3. **Robbins–Monro Stochastic Approximation & On- vs. Off-Policy TD(0) Dichotomy
    (`robbins_monro_and_td0_dichotomy`)**:
    - Exact **`O(1/t)` Robbins–Monro rate** for `η_t = α / (t + t₀)` (`2 c α > 1`,
      `L² α² ≤ (δ/2) t₀`) under `e_{t+1} ≤ (1 - 2 c η_t + L² η_t²) e_t + η_t² σ²`.
@@ -64,12 +64,12 @@ lemma poincare_exists {Ω : Type*} [Fintype Ω] (e : Ω ≃ Ω) (A : Finset Ω)
     rw [← Function.iterate_add_apply, Nat.add_sub_of_le (le_of_lt hij)]
     exact heq.symm
   have hfix : e^[j.val - i.val] x = x := (e.injective.iterate i.val) hsub
-  exact ⟨j.val - i.val, by omega, by omega, hfix ▸ hx⟩
+  exact ⟨j.val - i.val, by omega, by omega, by rw [hfix]; exact hx⟩
 
 /-- First positive return time to `A` under permutation `e`. -/
-noncomputable def firstRet {Ω : Type*} [Fintype Ω] (e : Ω ≃ Ω) (A : Finset Ω) (x : Ω) : ℕ :=
-  letI := Classical.decPred fun k : ℕ => 1 ≤ k ∧ e^[k] x ∈ A
-  if h : ∃ k : ℕ, 1 ≤ k ∧ e^[k] x ∈ A then Nat.find h else 0
+noncomputable def firstRet {Ω : Type*} [Fintype Ω] (e : Ω ≃ Ω) (A : Finset Ω) (x : Ω) : ℕ := by
+  classical
+  exact if h : ∃ k : ℕ, 1 ≤ k ∧ e^[k] x ∈ A then Nat.find h else 0
 
 lemma firstRet_spec {Ω : Type*} [Fintype Ω] (e : Ω ≃ Ω) (A : Finset Ω) {x : Ω} (hx : x ∈ A) :
     1 ≤ firstRet e A x ∧ e^[firstRet e A x] x ∈ A := by
@@ -182,7 +182,7 @@ theorem kac_lemma_and_poincare_recurrence {Ω : Type*} [Fintype Ω] (e : Ω ≃ 
             | succ k ih =>
               intro w
               rw [Function.iterate_succ_apply, Function.iterate_succ_apply',
-                ih, e.symm_apply_apply]
+                e.symm_apply_apply, ih]
           rw [← hstep, hinv]
           exact hm
         let j := Nat.find hback
@@ -193,7 +193,7 @@ theorem kac_lemma_and_poincare_recurrence {Ω : Type*} [Fintype Ω] (e : Ω ≃ 
           | zero => intro w; rfl
           | succ k ih =>
             intro w
-            rw [Function.iterate_succ_apply', Function.iterate_succ_apply,
+            rw [Function.iterate_succ_apply, Function.iterate_succ_apply',
               e.apply_symm_apply, ih]
         have hjlt : j < firstRet e A x := by
           by_contra hge; push_neg at hge
@@ -293,7 +293,7 @@ theorem koopman_mean_ergodic_and_weyl_equidistribution :
       induction k with
       | zero => simp
       | succ k ih =>
-        rw [pow_succ', LinearMap.mul_apply, ih]
+        rw [pow_succ', Module.End.mul_apply, ih]
         exact hUp
     have htele : ∀ N : ℕ,
         ∑ k ∈ Finset.range N, (U.toLinearMap ^ k) (h - U h) = h - (U.toLinearMap ^ N) h := by
@@ -303,7 +303,7 @@ theorem koopman_mean_ergodic_and_weyl_equidistribution :
       | succ N ih =>
         rw [Finset.sum_range_succ, ih, map_sub]
         have hstep : (U.toLinearMap ^ N) (U h) = (U.toLinearMap ^ (N + 1)) h := by
-          rw [pow_succ, LinearMap.mul_apply]; rfl
+          rw [pow_succ, Module.End.mul_apply]; rfl
         rw [hstep]; abel
     have hbd : ∀ N : ℕ, 0 < N → ‖ergodicAvg U N f - p‖ ≤ 2 * ‖h‖ / (N : ℝ) := by
       intro N hN
@@ -314,13 +314,13 @@ theorem koopman_mean_ergodic_and_weyl_equidistribution :
         rw [hf_eq]
         simp_rw [map_add, Finset.sum_add_distrib, hpow_p, Finset.sum_const, Finset.card_range,
           htele]
-        rw [smul_add, nsmul_eq_smul_cast ℝ, smul_smul, one_div_mul_cancel (ne_of_gt hNr), one_smul]
+        rw [smul_add, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, one_div_mul_cancel (ne_of_gt hNr), one_smul]
         abel
       have hnorm_pow : ∀ k : ℕ, ‖(U.toLinearMap ^ k) h‖ = ‖h‖ := fun k => by
         induction k with
         | zero => simp
         | succ k ih =>
-          rw [pow_succ', LinearMap.mul_apply]
+          rw [pow_succ', Module.End.mul_apply]
           change ‖U ((U.toLinearMap ^ k) h)‖ = ‖h‖
           rw [U.norm_map, ih]
       rw [havg, norm_smul, Real.norm_of_nonneg (by positivity)]
@@ -362,7 +362,8 @@ theorem koopman_mean_ergodic_and_weyl_equidistribution :
       have hsin_id : Complex.exp (↑θ * Complex.I) - Complex.exp (-(↑θ * Complex.I)) =
           (2 * Real.sin θ : ℝ) * Complex.I := by
         rw [Complex.exp_mul_I, show -(↑θ * I) = ↑(-θ) * I by push_cast; ring, Complex.exp_mul_I,
-          Complex.cos_neg, Complex.sin_neg]
+          ← Complex.ofReal_cos, ← Complex.ofReal_sin, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
+          Real.cos_neg, Real.sin_neg]
         push_cast; ring
       rw [hfac, hsin_id, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul,
         norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs,
@@ -419,12 +420,12 @@ theorem koopman_mean_ergodic_and_weyl_equidistribution :
       intro n
       have harg : 2 * ↑Real.pi * I * (q : ℂ) * (n : ℂ) * ((p : ℂ) / (q : ℂ)) =
           ((n : ℤ) * p : ℤ) * (2 * ↑Real.pi * I) := by
-        push_cast; field_simp [hqC]; ring
+        push_cast; field_simp [hqC]
       rw [harg, Complex.exp_int_mul_two_pi_mul_I]
     simp_rw [hterm, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
     rw [one_div_mul_cancel hNC, norm_one]
 
-/-! ### 3. Robbins–Monro `O(1/t)` & On-/Off-Policy TD(0) Dichotomy -/
+/-! ### 3. Robbins–Monro `O(1/t)` & On- vs. Off-Policy TD(0) Dichotomy -/
 
 /-- **Theorem 3 (`robbins_monro_and_td0_dichotomy`)**:
 1. **Robbins–Monro Exact `O(1/t)` Rate**: for `η_t = α / (t + t₀)` with `2 c α > 1`, `t₀ ≥ 1`,
@@ -445,7 +446,7 @@ theorem robbins_monro_and_td0_dichotomy :
       0 < c → 0 ≤ σ → 0 < α → 1 ≤ t₀ → 1 < 2 * c * α → 2 * c * α ≤ t₀ →
       L ^ 2 * α ^ 2 ≤ ((2 * c * α - 1) / 2) * t₀ →
       (∀ t, 0 ≤ e t) →
-      (∀ t, let η := α / ((t : ℝ) + t₀); e (t + 1) ≤ (1 - 2 * c * η + L ^ 2 * η ^ 2) * e t + η ^ 2 * σ ^ 2) →
+      (∀ t, e (t + 1) ≤ (1 - 2 * c * (α / ((t : ℝ) + t₀)) + L ^ 2 * (α / ((t : ℝ) + t₀)) ^ 2) * e t + (α / ((t : ℝ) + t₀)) ^ 2 * σ ^ 2) →
       let C := max (t₀ * e 0) (4 * α ^ 2 * σ ^ 2 / (2 * c * α - 1))
       ∀ t : ℕ, e t ≤ C / ((t : ℝ) + t₀)) ∧
     (∀ (e η : ℕ → ℝ) (c σ : ℝ),
@@ -507,8 +508,7 @@ theorem robbins_monro_and_td0_dichotomy :
         have hle_s : 1 + δ / 2 ≤ s := by dsimp only [δ, s]; linarith [Nat.cast_nonneg (α := ℝ) t]
         rw [sub_nonneg, div_le_one hs_pos]; exact hle_s
       have hstep : e (t + 1) ≤ (1 - (1 + δ / 2) / s) * (C / s) + η ^ 2 * σ ^ 2 := by
-        have h1 := hrec t
-        dsimp only at h1
+        have h1 : e (t + 1) ≤ (1 - 2 * c * η + L ^ 2 * η ^ 2) * e t + η ^ 2 * σ ^ 2 := hrec t
         calc e (t + 1) ≤ (1 - 2 * c * η + L ^ 2 * η ^ 2) * e t + η ^ 2 * σ ^ 2 := h1
           _ ≤ (1 - (1 + δ / 2) / s) * e t + η ^ 2 * σ ^ 2 := by nlinarith [he_nn t]
           _ ≤ (1 - (1 + δ / 2) / s) * (C / s) + η ^ 2 * σ ^ 2 := by nlinarith [hpos_fac, ih]
@@ -525,11 +525,16 @@ theorem robbins_monro_and_td0_dichotomy :
             nlinarith
           nlinarith
         have hfrac := div_le_div_of_nonneg_right halg (by positivity : 0 ≤ s ^ 2 * (s + 1))
-        calc (1 - (1 + δ / 2) / s) * (C / s) + η ^ 2 * σ ^ 2
-            = ((s + 1) * (s - (1 + δ / 2)) * C + (s + 1) * (α ^ 2 * σ ^ 2)) / (s ^ 2 * (s + 1)) := by
-              dsimp only [η]; field_simp [ne_of_gt hs_pos, ne_of_gt hs1_pos]; ring
-          _ ≤ (s ^ 2 * C) / (s ^ 2 * (s + 1)) := hfrac
-          _ = C / (s + 1) := by field_simp [ne_of_gt hs_pos, ne_of_gt hs1_pos]
+        have hlhs_eq : (1 - (1 + δ / 2) / s) * (C / s) + η ^ 2 * σ ^ 2 =
+            ((s + 1) * (s - (1 + δ / 2)) * C + (s + 1) * (α ^ 2 * σ ^ 2)) / (s ^ 2 * (s + 1)) := by
+          have hs_ne : s ≠ 0 := ne_of_gt hs_pos
+          have hs1_ne : s + 1 ≠ 0 := ne_of_gt hs1_pos
+          simp only [η]; field_simp [hs_ne, hs1_ne]; ring
+        have hrhs_eq : (s ^ 2 * C) / (s ^ 2 * (s + 1)) = C / (s + 1) := by
+          have hs_ne : s ≠ 0 := ne_of_gt hs_pos
+          have hs1_ne : s + 1 ≠ 0 := ne_of_gt hs1_pos
+          field_simp [hs_ne, hs1_ne]
+        rw [hlhs_eq, ← hrhs_eq]; exact hfrac
       exact le_trans hstep hgoal
   -- 2. General Robbins–Monro step-size convergence
   · intro e η c σ hc hσ he_nn hη hη0 hsum_top hrec
@@ -737,7 +742,11 @@ theorem ergodic_rm_td0_d49_witness :
       have hiter : ∀ m (a : ZMod 3), e^[m] a = a + (m : ZMod 3) := fun m => by
         induction m with
         | zero => intro a; simp
-        | succ m ih => intro a; rw [Function.iterate_succ_apply', ih]; dsimp only [e]; push_cast; ring
+        | succ m ih =>
+          intro a
+          rw [Function.iterate_succ_apply', ih]
+          change a + (m : ZMod 3) + 1 = a + ((m + 1 : ℕ) : ZMod 3)
+          push_cast; ring
       rw [hiter, ZMod.natCast_zmod_val]; ring
     have h := (kac_lemma_and_poincare_recurrence e A).2.2 htrans ⟨0, by simp [A]⟩
     have hcardA : A.card = 2 := by decide
@@ -754,9 +763,9 @@ theorem ergodic_rm_td0_d49_witness :
       rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one]
       have hsum : (U.toLinearMap ^ 0) v + (U.toLinearMap ^ 1) v +
           (U.toLinearMap ^ 2) v + (U.toLinearMap ^ 3) v = 0 := by
-        ext i; fin_cases i <;> simp [U, pow_succ', LinearMap.mul_apply] <;> ring
+        ext i; fin_cases i <;> simp [U, pow_succ', Module.End.mul_apply] <;> ring
       rw [hsum, smul_zero]
   · intro N hN
-    exact koopman_mean_ergodic_and_weyl_equidistribution.2.2 1 3 (by norm_num) N hN
-  · exact (koopman_mean_ergodic_and_weyl_equidistribution.2.1 (Real.sqrt 2) 1
+    simpa using koopman_mean_ergodic_and_weyl_equidistribution.2.2 1 3 (by norm_num) N hN
+  · simpa using (koopman_mean_ergodic_and_weyl_equidistribution.2.1 (Real.sqrt 2) 1
       irrational_sqrt_two (by norm_num)).2.2
