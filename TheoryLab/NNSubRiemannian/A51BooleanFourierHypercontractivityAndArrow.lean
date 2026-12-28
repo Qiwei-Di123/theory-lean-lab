@@ -69,7 +69,11 @@ lemma sgnB_xor (a b : Bool) : sgnB (xor a b) = sgnB a * sgnB b := by
 lemma sgnB_not (b : Bool) : sgnB (!b) = -sgnB b := by cases b <;> norm_num [sgnB]
 
 lemma sgnB_inj : Function.Injective sgnB := fun a b h => by
-  cases a <;> cases b <;> simp_all [sgnB]
+  cases a <;> cases b
+  · rfl
+  · norm_num [sgnB] at h
+  · norm_num [sgnB] at h
+  · rfl
 
 /-- Uniform expectation on `{false, true}^n`. -/
 noncomputable def bExp {n : ℕ} (f : (Fin n → Bool) → ℝ) : ℝ :=
@@ -358,6 +362,251 @@ lemma bHat_bDeriv {n : ℕ} (i : Fin n) (f : (Fin n → Bool) → ℝ) (S : Fins
     by_cases hi : i ∈ T <;> simp [hi]
   rw [bHat, heq, bInner_fourier_sum]
 
+private lemma symmDiff_singleton_pair {α : Type*} [DecidableEq α] {a b : α} (hab : a ≠ b) :
+    symmDiff ({a} : Finset α) {b} = {a, b} := by
+  ext m
+  simp only [Finset.mem_symmDiff, Finset.mem_insert, Finset.mem_singleton]
+  constructor
+  · rintro (⟨rfl, _⟩ | ⟨rfl, _⟩)
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  · rintro (rfl | rfl)
+    · exact Or.inl ⟨rfl, hab⟩
+    · exact Or.inr ⟨rfl, hab.symm⟩
+
+private lemma bool_deg1_classify_aux {n : ℕ} (f : (Fin n → Bool) → Bool)
+    (hpars_f : bExp (fun x => sgnB (f x) ^ 2) = ∑ S : Finset (Fin n), bHat (fun x => sgnB (f x)) S ^ 2)
+    (hdeg : ∀ S : Finset (Fin n), 2 ≤ S.card → bHat (fun x => sgnB (f x)) S = 0) :
+    (∀ x, f x = false) ∨ (∀ x, f x = true) ∨
+      ∃ i : Fin n, (∀ x, f x = x i) ∨ (∀ x, f x = !x i) := by
+  let fR : (Fin n → Bool) → ℝ := fun x => sgnB (f x)
+  let c : ℝ := bHat fR ∅
+  let a : Fin n → ℝ := fun i => bHat fR {i}
+  have hfR_eq : ∀ x, fR x = c + ∑ i : Fin n, a i * sgnB (x i) := fun x => by
+    rw [fourier_inversion fR x]
+    rw [← Finset.add_sum_erase Finset.univ (fun S => bHat fR S * walsh S x) (Finset.mem_univ ∅)]
+    simp only [walsh_empty, mul_one]
+    congr 1
+    have hsub : ∑ S ∈ Finset.univ.erase (∅ : Finset (Fin n)), bHat fR S * walsh S x =
+        ∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) => S.card = 1), bHat fR S * walsh S x := by
+      rw [← Finset.sum_filter_add_sum_filter_not (Finset.univ.erase ∅) (fun S => S.card = 1)]
+      have hz : ∑ S ∈ (Finset.univ.erase ∅).filter (fun S : Finset (Fin n) => ¬S.card = 1),
+          bHat fR S * walsh S x = 0 :=
+        Finset.sum_eq_zero fun S hS => by
+          rcases Finset.mem_filter.mp hS with ⟨hne, hnc⟩
+          have hc0 : S.card ≠ 0 := by
+            intro h0; exact (Finset.ne_of_mem_erase hne) (Finset.card_eq_zero.mp h0)
+          rw [hdeg S (by omega), zero_mul]
+      rw [hz, add_zero]
+      congr 1; ext S; simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, true_and,
+        and_true]
+      constructor
+      · exact fun h => h.2
+      · intro h; exact ⟨fun h0 => by simp [h0] at h, h⟩
+    rw [hsub]
+    refine Finset.sum_bij (fun S hS => (Finset.card_eq_one.mp (Finset.mem_filter.mp hS).2).choose)
+      (fun _ _ => Finset.mem_univ _) ?_ ?_ ?_
+    · intro S₁ hS₁ S₂ hS₂ heq
+      have h1 := (Finset.card_eq_one.mp (Finset.mem_filter.mp hS₁).2).choose_spec
+      have h2 := (Finset.card_eq_one.mp (Finset.mem_filter.mp hS₂).2).choose_spec
+      rw [h1, h2]
+      exact congrArg (fun u : Fin n => ({u} : Finset (Fin n))) heq
+    · intro i _; exact ⟨{i}, by simp, by
+        have h := (Finset.card_eq_one.mp (by simp : ({i} : Finset (Fin n)).card = 1)).choose_spec
+        exact (Finset.singleton_injective h).symm⟩
+    · intro S hS
+      have h := (Finset.card_eq_one.mp (Finset.mem_filter.mp hS).2).choose_spec
+      simp only [a, walsh]
+      conv_lhs => rw [h]
+      simp
+  have hsq1 : ∀ x, fR x ^ 2 = 1 := fun x => sgnB_sq (f x)
+  have hpars1 : c ^ 2 + ∑ i : Fin n, a i ^ 2 = 1 := by
+    have h1 : bExp (fun x => fR x ^ 2) = 1 := by simp only [hsq1, bExp_const]
+    rw [hpars_f] at h1
+    rw [← Finset.add_sum_erase Finset.univ (fun S => bHat fR S ^ 2) (Finset.mem_univ ∅)] at h1
+    have hsub : ∑ S ∈ Finset.univ.erase (∅ : Finset (Fin n)), bHat fR S ^ 2 =
+        ∑ i : Fin n, a i ^ 2 := by
+      have hfilt : ∑ S ∈ Finset.univ.erase (∅ : Finset (Fin n)), bHat fR S ^ 2 =
+          ∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) => S.card = 1), bHat fR S ^ 2 := by
+        rw [← Finset.sum_filter_add_sum_filter_not (Finset.univ.erase ∅) (fun S => S.card = 1)]
+        have hz : ∑ S ∈ (Finset.univ.erase ∅).filter (fun S : Finset (Fin n) => ¬S.card = 1),
+            bHat fR S ^ 2 = 0 :=
+          Finset.sum_eq_zero fun S hS => by
+            rcases Finset.mem_filter.mp hS with ⟨hne, hnc⟩
+            have hc0 : S.card ≠ 0 := by
+              intro h0; exact (Finset.ne_of_mem_erase hne) (Finset.card_eq_zero.mp h0)
+            rw [hdeg S (by omega)]; norm_num
+        rw [hz, add_zero]; congr 1; ext S
+        simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, true_and, and_true]
+        exact ⟨fun h => h.2, fun h => ⟨fun h0 => by simp [h0] at h, h⟩⟩
+      rw [hfilt]
+      refine Finset.sum_bij (fun S hS => (Finset.card_eq_one.mp (Finset.mem_filter.mp hS).2).choose)
+        (fun _ _ => Finset.mem_univ _) ?_ ?_ ?_
+      · intro S₁ hS₁ S₂ hS₂ heq
+        rw [(Finset.card_eq_one.mp (Finset.mem_filter.mp hS₁).2).choose_spec,
+            (Finset.card_eq_one.mp (Finset.mem_filter.mp hS₂).2).choose_spec]
+        exact congrArg (fun u : Fin n => ({u} : Finset (Fin n))) heq
+      · intro i _; exact ⟨{i}, by simp,
+          (Finset.singleton_injective
+            (Finset.card_eq_one.mp (by simp : ({i} : Finset (Fin n)).card = 1)).choose_spec).symm⟩
+      · intro S hS
+        simp only [a]; rw [← (Finset.card_eq_one.mp (Finset.mem_filter.mp hS).2).choose_spec]
+    rwa [hsub] at h1
+  -- Expand fR² and extract Fourier coefficients at {j} and {j, k}
+  have hfR_sq_exp : ∀ x, fR x ^ 2 = c ^ 2 +
+      ∑ k : Fin n, (2 * c * a k) * walsh {k} x +
+      ∑ k : Fin n, ∑ l : Fin n, (a k * a l) * (walsh {k} x * walsh {l} x) := fun x => by
+    rw [hfR_eq x]
+    have hmul : (∑ k : Fin n, a k * sgnB (x k)) * (∑ l : Fin n, a l * sgnB (x l)) =
+        ∑ k : Fin n, ∑ l : Fin n, (a k * a l) * (walsh {k} x * walsh {l} x) := by
+      rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun k _ => ?_
+      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun l _ => ?_
+      simp [walsh]; ring
+    have hlin : 2 * c * ∑ k : Fin n, a k * sgnB (x k) =
+        ∑ k : Fin n, (2 * c * a k) * walsh {k} x := by
+      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ => by simp [walsh]; ring
+    linear_combination hmul + hlin
+  have hca_zero : ∀ j : Fin n, c * a j = 0 := fun j => by
+    have h0 : bInner (fun x => fR x ^ 2) (walsh {j}) = 0 := by
+      simp only [hsq1, bInner, one_mul, bExp_walsh]; simp
+    have hlhs : bInner (fun x => fR x ^ 2) (walsh {j}) = 2 * c * a j := by
+      simp only [bInner, hfR_sq_exp, add_mul, Finset.sum_mul]
+      rw [bExp_add, bExp_add, bExp_sum, bExp_sum]
+      have h1 : bExp (fun x => c ^ 2 * walsh {j} x) = 0 := by
+        rw [bExp_smul, bExp_walsh]; simp
+      have h2 : ∑ k : Fin n, bExp (fun x => (2 * c * a k) * walsh {k} x * walsh {j} x) =
+          2 * c * a j := by
+        have ht : ∀ k : Fin n, bExp (fun x => (2 * c * a k) * walsh {k} x * walsh {j} x) =
+            (2 * c * a k) * (if ({k} : Finset (Fin n)) = {j} then 1 else 0) := fun k => by
+          rw [show (fun x => (2 * c * a k) * walsh {k} x * walsh {j} x) =
+              fun x => (2 * c * a k) * (walsh {k} x * walsh {j} x) from funext fun _ => by ring,
+            bExp_smul]
+          exact congrArg _ (bInner_walsh {k} {j})
+        rw [Finset.sum_congr rfl fun k _ => ht k, Finset.sum_eq_single j]
+        · simp
+        · intro k _ hk; simp [hk]
+        · simp
+      have h3 : ∑ k : Fin n, bExp (fun x => ∑ l : Fin n,
+          (a k * a l) * (walsh {k} x * walsh {l} x) * walsh {j} x) = 0 := by
+        refine Finset.sum_eq_zero fun k _ => ?_
+        rw [bExp_sum]
+        refine Finset.sum_eq_zero fun l _ => ?_
+        rw [show (fun x => (a k * a l) * (walsh {k} x * walsh {l} x) * walsh {j} x) =
+            fun x => (a k * a l) * (walsh (symmDiff {k} {l}) x * walsh {j} x) from
+            funext fun _ => by rw [walsh_mul]; ring, bExp_smul]
+        have hne : symmDiff ({k} : Finset (Fin n)) {l} ≠ {j} := fun h => by
+          have hc := congrArg Finset.card h
+          by_cases hkl : k = l
+          · subst hkl; simp at hc
+          · have hpair : symmDiff ({k} : Finset (Fin n)) {l} = {k, l} := symmDiff_singleton_pair hkl
+            rw [hpair, Finset.card_pair hkl] at hc; simp at hc
+        rw [show bExp (fun x => walsh (symmDiff {k} {l}) x * walsh {j} x) =
+            bInner (walsh (symmDiff {k} {l})) (walsh {j}) from rfl, bInner_walsh, if_neg hne,
+          mul_zero]
+      rw [h1, h2, h3]; ring
+    linarith
+  have haa_zero : ∀ j k : Fin n, j ≠ k → a j * a k = 0 := fun j k hjk => by
+    have hpair : symmDiff ({j} : Finset (Fin n)) {k} = {j, k} := symmDiff_singleton_pair hjk
+    have h0 : bInner (fun x => fR x ^ 2) (walsh {j, k}) = 0 := by
+      have hne : ({j, k} : Finset (Fin n)) ≠ ∅ := by simp
+      simp only [hsq1, bInner, one_mul, bExp_walsh, if_neg hne]
+    have hcard_jk : ({j, k} : Finset (Fin n)).card = 2 := Finset.card_pair hjk
+    have hlhs : bInner (fun x => fR x ^ 2) (walsh {j, k}) = 2 * a j * a k := by
+      simp only [bInner, hfR_sq_exp, add_mul, Finset.sum_mul]
+      rw [bExp_add, bExp_add, bExp_sum, bExp_sum]
+      have h1 : bExp (fun x => c ^ 2 * walsh {j, k} x) = 0 := by
+        rw [bExp_smul, bExp_walsh, if_neg (by simp)]; ring
+      have h2 : ∑ m : Fin n, bExp (fun x => (2 * c * a m) * walsh {m} x * walsh {j, k} x) = 0 :=
+        Finset.sum_eq_zero fun m _ => by
+          rw [show (fun x => (2 * c * a m) * walsh {m} x * walsh {j, k} x) =
+              fun x => (2 * c * a m) * (walsh {m} x * walsh {j, k} x) from funext fun _ => by ring,
+            bExp_smul]
+          have hne : ({m} : Finset (Fin n)) ≠ {j, k} := fun h => by
+            have := congrArg Finset.card h; simp [hcard_jk] at this
+          rw [show bExp (fun x => walsh {m} x * walsh {j, k} x) =
+              bInner (walsh {m}) (walsh {j, k}) from rfl, bInner_walsh, if_neg hne, mul_zero]
+      have h3 : ∑ p : Fin n, bExp (fun x => ∑ q : Fin n,
+          (a p * a q) * (walsh {p} x * walsh {q} x) * walsh {j, k} x) = 2 * a j * a k := by
+        have ht : ∀ p q : Fin n,
+            bExp (fun x => (a p * a q) * (walsh {p} x * walsh {q} x) * walsh {j, k} x) =
+              if (p = j ∧ q = k) ∨ (p = k ∧ q = j) then a j * a k else 0 := fun p q => by
+          rw [show (fun x => (a p * a q) * (walsh {p} x * walsh {q} x) * walsh {j, k} x) =
+              fun x => (a p * a q) * (walsh (symmDiff {p} {q}) x * walsh {j, k} x) from
+              funext fun _ => by rw [walsh_mul]; ring, bExp_smul,
+            show bExp (fun x => walsh (symmDiff {p} {q}) x * walsh {j, k} x) =
+              bInner (walsh (symmDiff {p} {q})) (walsh {j, k}) from rfl, bInner_walsh]
+          by_cases heq : (p = j ∧ q = k) ∨ (p = k ∧ q = j)
+          · rcases heq with ⟨hpj, hqk⟩ | ⟨hpk, hqj⟩
+            · rw [hpj, hqk, hpair, if_pos rfl, if_pos (Or.inl ⟨rfl, rfl⟩)]; ring
+            · have hkj : symmDiff ({k} : Finset (Fin n)) {j} = {j, k} := by
+                rw [symmDiff_comm, hpair]
+              rw [hpk, hqj, hkj, if_pos rfl, if_pos (Or.inr ⟨rfl, rfl⟩)]; ring
+          · rw [if_neg heq]
+            have hne : symmDiff ({p} : Finset (Fin n)) {q} ≠ {j, k} := fun hs => by
+              apply heq
+              have hpq : p ≠ q := fun hpq0 => by
+                subst hpq0; simp at hs; have := congrArg Finset.card hs; simp [hcard_jk] at this
+              have hp_mem : p ∈ symmDiff ({p} : Finset (Fin n)) {q} := by
+                simp [Finset.mem_symmDiff, hpq]
+              have hq_mem : q ∈ symmDiff ({p} : Finset (Fin n)) {q} := by
+                simp [Finset.mem_symmDiff, Ne.symm hpq]
+              rw [hs] at hp_mem hq_mem
+              simp only [Finset.mem_insert, Finset.mem_singleton] at hp_mem hq_mem
+              rcases hp_mem with hpj | hpk <;> rcases hq_mem with hqj | hqk
+              · exact absurd (hpj.trans hqj.symm) hpq
+              · exact Or.inl ⟨hpj, hqk⟩
+              · exact Or.inr ⟨hpk, hqj⟩
+              · exact absurd (hpk.trans hqk.symm) hpq
+            rw [if_neg hne, mul_zero]
+        have hstep : ∀ p : Fin n, bExp (fun x => ∑ q : Fin n,
+            (a p * a q) * (walsh {p} x * walsh {q} x) * walsh {j, k} x) =
+            if p = j ∨ p = k then a j * a k else 0 := fun p => by
+          rw [bExp_sum, Finset.sum_congr rfl fun q _ => ht p q]
+          by_cases hpj : p = j
+          · subst hpj; rw [if_pos (Or.inl rfl), Finset.sum_eq_single k]
+            · simp
+            · intro q _ hq; simp [hjk, hq]
+            · simp
+          · by_cases hpk : p = k
+            · subst hpk; rw [if_pos (Or.inr rfl), Finset.sum_eq_single j]
+              · simp
+              · intro q _ hq; simp [hjk.symm, hq]
+              · simp
+            · rw [if_neg (by tauto)]
+              exact Finset.sum_eq_zero fun q _ => by simp [hpj, hpk]
+        rw [Finset.sum_congr rfl fun p _ => hstep p]
+        rw [show (∑ p : Fin n, if p = j ∨ p = k then a j * a k else 0) =
+            ∑ p ∈ ({j, k} : Finset (Fin n)), a j * a k by
+          rw [← Finset.sum_filter]; congr 1; ext p; simp]
+        rw [Finset.sum_pair hjk]; ring
+      rw [h1, h2, h3]; ring
+    linarith
+  by_cases hc : c = 0
+  · right; right
+    rw [hc, zero_pow two_ne_zero, zero_add] at hpars1
+    have hex : ∃ i : Fin n, a i ≠ 0 := by
+      by_contra hall; push_neg at hall
+      simp [hall] at hpars1
+    rcases hex with ⟨i, hi⟩
+    have hother : ∀ j : Fin n, j ≠ i → a j = 0 := fun j hji =>
+      (mul_eq_zero.mp (haa_zero i j hji.symm)).resolve_left hi
+    have hsqi : a i ^ 2 = 1 := by
+      rw [Finset.sum_eq_single i (fun j _ hji => by rw [hother j hji]; norm_num) (by simp)] at hpars1
+      exact hpars1
+    have hval : ∀ x, fR x = a i * sgnB (x i) := fun x => by
+      rw [hfR_eq x, hc, zero_add, Finset.sum_eq_single i
+        (fun j _ hji => by rw [hother j hji, zero_mul]) (by simp)]
+    refine ⟨i, ?_⟩
+    rcases sq_eq_one_iff.mp hsqi with h1 | hm1
+    · left; intro x; apply sgnB_inj; simpa [fR, h1] using hval x
+    · right; intro x; apply sgnB_inj; simpa [fR, hm1, sgnB_not] using hval x
+  · have hall0 : ∀ j : Fin n, a j = 0 := fun j => (mul_eq_zero.mp (hca_zero j)).resolve_left hc
+    have hcsq : c ^ 2 = 1 := by simpa [hall0] using hpars1
+    have hval : ∀ x, fR x = c := fun x => by simp [hfR_eq x, hall0]
+    rcases sq_eq_one_iff.mp hcsq with h1 | hm1
+    · left; intro x; apply sgnB_inj; simpa [fR, h1, sgnB] using hval x
+    · right; left; intro x; apply sgnB_inj; simpa [fR, hm1, sgnB] using hval x
+
 /-- **Theorem 1 (`boolean_fourier_parseval_and_poincare`)**:
 Plancherel, Parseval, variance formula, exact Boolean influence identity, total influence formula,
 Boolean Poincaré inequality `Var(f) ≤ I[f]`, and exact degree-1 Boolean classification. -/
@@ -458,240 +707,8 @@ theorem boolean_fourier_parseval_and_poincare :
     have hne : S.Nonempty := Finset.nonempty_iff_ne_empty.mpr (Finset.ne_of_mem_erase hS)
     have h1 : (1 : ℝ) ≤ (S.card : ℝ) := by exact_mod_cast hne.card_pos
     exact le_mul_of_one_le_left (sq_nonneg _) h1
-  refine ⟨hplanch, hpars, hvar, hinf, hinf_bool, htot, hpoinc, ?_⟩
-  -- (6) Exact degree-1 Boolean classification
-  intro n f hdeg
-  let fR : (Fin n → Bool) → ℝ := fun x => sgnB (f x)
-  let c : ℝ := bHat fR ∅
-  let a : Fin n → ℝ := fun i => bHat fR {i}
-  have hfR_eq : ∀ x, fR x = c + ∑ i : Fin n, a i * sgnB (x i) := fun x => by
-    rw [fourier_inversion fR x]
-    rw [← Finset.add_sum_erase Finset.univ (fun S => bHat fR S * walsh S x) (Finset.mem_univ ∅)]
-    simp only [walsh_empty, mul_one]
-    congr 1
-    have hsub : ∑ S ∈ Finset.univ.erase (∅ : Finset (Fin n)), bHat fR S * walsh S x =
-        ∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) => S.card = 1), bHat fR S * walsh S x := by
-      rw [← Finset.sum_filter_add_sum_filter_not (Finset.univ.erase ∅) (fun S => S.card = 1)]
-      have hz : ∑ S ∈ (Finset.univ.erase ∅).filter (fun S : Finset (Fin n) => ¬S.card = 1),
-          bHat fR S * walsh S x = 0 :=
-        Finset.sum_eq_zero fun S hS => by
-          rcases Finset.mem_filter.mp hS with ⟨hne, hnc⟩
-          have hc0 : S.card ≠ 0 := by
-            intro h0; exact (Finset.ne_of_mem_erase hne) (Finset.card_eq_zero.mp h0)
-          rw [hdeg S (by omega), zero_mul]
-      rw [hz, add_zero]
-      congr 1; ext S; simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, true_and,
-        and_true]
-      constructor
-      · exact fun h => h.2
-      · intro h; exact ⟨fun h0 => by simp [h0] at h, h⟩
-    rw [hsub]
-    refine Finset.sum_bij (fun S hS => (Finset.card_eq_one.mp (Finset.mem_filter.mp hS).2).choose)
-      (fun _ _ => Finset.mem_univ _) ?_ ?_ ?_
-    · intro S₁ hS₁ S₂ hS₂ heq
-      have h1 := (Finset.card_eq_one.mp (Finset.mem_filter.mp hS₁).2).choose_spec
-      have h2 := (Finset.card_eq_one.mp (Finset.mem_filter.mp hS₂).2).choose_spec
-      rw [h1, h2]
-      exact congrArg (fun u : Fin n => ({u} : Finset (Fin n))) heq
-    · intro i _; exact ⟨{i}, by simp, by
-        have h := (Finset.card_eq_one.mp (by simp : ({i} : Finset (Fin n)).card = 1)).choose_spec
-        exact (Finset.singleton_injective h).symm⟩
-    · intro S hS
-      have h := (Finset.card_eq_one.mp (Finset.mem_filter.mp hS).2).choose_spec
-      simp only [a, walsh]
-      conv_lhs => rw [h]
-      simp
-  have hsq1 : ∀ x, fR x ^ 2 = 1 := fun x => sgnB_sq (f x)
-  have hpars1 : c ^ 2 + ∑ i : Fin n, a i ^ 2 = 1 := by
-    have h1 : bExp (fun x => fR x ^ 2) = 1 := by simp only [hsq1, bExp_const]
-    rw [hpars] at h1
-    rw [← Finset.add_sum_erase Finset.univ (fun S => bHat fR S ^ 2) (Finset.mem_univ ∅)] at h1
-    have hsub : ∑ S ∈ Finset.univ.erase (∅ : Finset (Fin n)), bHat fR S ^ 2 =
-        ∑ i : Fin n, a i ^ 2 := by
-      have hfilt : ∑ S ∈ Finset.univ.erase (∅ : Finset (Fin n)), bHat fR S ^ 2 =
-          ∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) => S.card = 1), bHat fR S ^ 2 := by
-        rw [← Finset.sum_filter_add_sum_filter_not (Finset.univ.erase ∅) (fun S => S.card = 1)]
-        have hz : ∑ S ∈ (Finset.univ.erase ∅).filter (fun S : Finset (Fin n) => ¬S.card = 1),
-            bHat fR S ^ 2 = 0 :=
-          Finset.sum_eq_zero fun S hS => by
-            rcases Finset.mem_filter.mp hS with ⟨hne, hnc⟩
-            have hc0 : S.card ≠ 0 := by
-              intro h0; exact (Finset.ne_of_mem_erase hne) (Finset.card_eq_zero.mp h0)
-            rw [hdeg S (by omega)]; norm_num
-        rw [hz, add_zero]; congr 1; ext S
-        simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, true_and, and_true]
-        exact ⟨fun h => h.2, fun h => ⟨fun h0 => by simp [h0] at h, h⟩⟩
-      rw [hfilt]
-      refine Finset.sum_bij (fun S hS => (Finset.card_eq_one.mp (Finset.mem_filter.mp hS).2).choose)
-        (fun _ _ => Finset.mem_univ _) ?_ ?_ ?_
-      · intro S₁ hS₁ S₂ hS₂ heq
-        rw [(Finset.card_eq_one.mp (Finset.mem_filter.mp hS₁).2).choose_spec,
-            (Finset.card_eq_one.mp (Finset.mem_filter.mp hS₂).2).choose_spec]
-        exact congrArg (fun u : Fin n => ({u} : Finset (Fin n))) heq
-      · intro i _; exact ⟨{i}, by simp,
-          (Finset.singleton_injective
-            (Finset.card_eq_one.mp (by simp : ({i} : Finset (Fin n)).card = 1)).choose_spec).symm⟩
-      · intro S hS
-        simp only [a]; rw [← (Finset.card_eq_one.mp (Finset.mem_filter.mp hS).2).choose_spec]
-    rwa [hsub] at h1
-  -- Expand fR² and extract Fourier coefficients at {j} and {j, k}
-  have hfR_sq_exp : ∀ x, fR x ^ 2 = c ^ 2 +
-      ∑ k : Fin n, (2 * c * a k) * walsh {k} x +
-      ∑ k : Fin n, ∑ l : Fin n, (a k * a l) * (walsh {k} x * walsh {l} x) := fun x => by
-    rw [hfR_eq x]
-    have hmul : (∑ k : Fin n, a k * sgnB (x k)) * (∑ l : Fin n, a l * sgnB (x l)) =
-        ∑ k : Fin n, ∑ l : Fin n, (a k * a l) * (walsh {k} x * walsh {l} x) := by
-      rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun k _ => ?_
-      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun l _ => ?_
-      simp [walsh]; ring
-    have hlin : 2 * c * ∑ k : Fin n, a k * sgnB (x k) =
-        ∑ k : Fin n, (2 * c * a k) * walsh {k} x := by
-      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ => by simp [walsh]; ring
-    linear_combination hmul + hlin
-  have hca_zero : ∀ j : Fin n, c * a j = 0 := fun j => by
-    have h0 : bInner (fun x => fR x ^ 2) (walsh {j}) = 0 := by
-      simp only [hsq1, bInner, one_mul, bExp_walsh]; simp
-    have hlhs : bInner (fun x => fR x ^ 2) (walsh {j}) = 2 * c * a j := by
-      simp only [bInner, hfR_sq_exp, add_mul, Finset.sum_mul]
-      rw [bExp_add, bExp_add, bExp_sum, bExp_sum]
-      have h1 : bExp (fun x => c ^ 2 * walsh {j} x) = 0 := by
-        rw [bExp_smul, bExp_walsh]; simp
-      have h2 : ∑ k : Fin n, bExp (fun x => (2 * c * a k) * walsh {k} x * walsh {j} x) =
-          2 * c * a j := by
-        have ht : ∀ k : Fin n, bExp (fun x => (2 * c * a k) * walsh {k} x * walsh {j} x) =
-            (2 * c * a k) * (if ({k} : Finset (Fin n)) = {j} then 1 else 0) := fun k => by
-          rw [show (fun x => (2 * c * a k) * walsh {k} x * walsh {j} x) =
-              fun x => (2 * c * a k) * (walsh {k} x * walsh {j} x) from funext fun _ => by ring,
-            bExp_smul]
-          exact congrArg _ (bInner_walsh {k} {j})
-        rw [Finset.sum_congr rfl fun k _ => ht k, Finset.sum_eq_single j]
-        · simp
-        · intro k _ hk; simp [hk]
-        · simp
-      have h3 : ∑ k : Fin n, bExp (fun x => ∑ l : Fin n,
-          (a k * a l) * (walsh {k} x * walsh {l} x) * walsh {j} x) = 0 := by
-        refine Finset.sum_eq_zero fun k _ => ?_
-        rw [bExp_sum]
-        refine Finset.sum_eq_zero fun l _ => ?_
-        rw [show (fun x => (a k * a l) * (walsh {k} x * walsh {l} x) * walsh {j} x) =
-            fun x => (a k * a l) * (walsh (symmDiff {k} {l}) x * walsh {j} x) from
-            funext fun _ => by rw [walsh_mul]; ring, bExp_smul]
-        have hne : symmDiff ({k} : Finset (Fin n)) {l} ≠ {j} := fun h => by
-          have hc := congrArg Finset.card h
-          by_cases hkl : k = l
-          · subst hkl; simp at hc
-          · have hpair : symmDiff ({k} : Finset (Fin n)) {l} = {k, l} := by
-              ext m; simp only [Finset.mem_symmDiff, Finset.mem_insert, Finset.mem_singleton]
-              by_cases h1 : m = k <;> by_cases h2 : m = l <;> simp_all
-            rw [hpair, Finset.card_pair hkl] at hc; simp at hc
-        rw [show bExp (fun x => walsh (symmDiff {k} {l}) x * walsh {j} x) =
-            bInner (walsh (symmDiff {k} {l})) (walsh {j}) from rfl, bInner_walsh, if_neg hne,
-          mul_zero]
-      rw [h1, h2, h3]; ring
-    linarith
-  have haa_zero : ∀ j k : Fin n, j ≠ k → a j * a k = 0 := fun j k hjk => by
-    have hpair : symmDiff ({j} : Finset (Fin n)) {k} = {j, k} := by
-      ext m; simp only [Finset.mem_symmDiff, Finset.mem_insert, Finset.mem_singleton]
-      by_cases h1 : m = j <;> by_cases h2 : m = k <;> simp_all
-    have h0 : bInner (fun x => fR x ^ 2) (walsh {j, k}) = 0 := by
-      have hne : ({j, k} : Finset (Fin n)) ≠ ∅ := by simp
-      simp only [hsq1, bInner, one_mul, bExp_walsh, if_neg hne]
-    have hcard_jk : ({j, k} : Finset (Fin n)).card = 2 := Finset.card_pair hjk
-    have hlhs : bInner (fun x => fR x ^ 2) (walsh {j, k}) = 2 * a j * a k := by
-      simp only [bInner, hfR_sq_exp, add_mul, Finset.sum_mul]
-      rw [bExp_add, bExp_add, bExp_sum, bExp_sum]
-      have h1 : bExp (fun x => c ^ 2 * walsh {j, k} x) = 0 := by
-        rw [bExp_smul, bExp_walsh, if_neg (by simp)]; ring
-      have h2 : ∑ m : Fin n, bExp (fun x => (2 * c * a m) * walsh {m} x * walsh {j, k} x) = 0 :=
-        Finset.sum_eq_zero fun m _ => by
-          rw [show (fun x => (2 * c * a m) * walsh {m} x * walsh {j, k} x) =
-              fun x => (2 * c * a m) * (walsh {m} x * walsh {j, k} x) from funext fun _ => by ring,
-            bExp_smul]
-          have hne : ({m} : Finset (Fin n)) ≠ {j, k} := fun h => by
-            have := congrArg Finset.card h; simp [hcard_jk] at this
-          rw [show bExp (fun x => walsh {m} x * walsh {j, k} x) =
-              bInner (walsh {m}) (walsh {j, k}) from rfl, bInner_walsh, if_neg hne, mul_zero]
-      have h3 : ∑ p : Fin n, bExp (fun x => ∑ q : Fin n,
-          (a p * a q) * (walsh {p} x * walsh {q} x) * walsh {j, k} x) = 2 * a j * a k := by
-        have ht : ∀ p q : Fin n,
-            bExp (fun x => (a p * a q) * (walsh {p} x * walsh {q} x) * walsh {j, k} x) =
-              if (p = j ∧ q = k) ∨ (p = k ∧ q = j) then a j * a k else 0 := fun p q => by
-          rw [show (fun x => (a p * a q) * (walsh {p} x * walsh {q} x) * walsh {j, k} x) =
-              fun x => (a p * a q) * (walsh (symmDiff {p} {q}) x * walsh {j, k} x) from
-              funext fun _ => by rw [walsh_mul]; ring, bExp_smul,
-            show bExp (fun x => walsh (symmDiff {p} {q}) x * walsh {j, k} x) =
-              bInner (walsh (symmDiff {p} {q})) (walsh {j, k}) from rfl, bInner_walsh]
-          by_cases heq : (p = j ∧ q = k) ∨ (p = k ∧ q = j)
-          · rcases heq with ⟨hpj, hqk⟩ | ⟨hpk, hqj⟩
-            · rw [hpj, hqk, hpair, if_pos rfl, if_pos (Or.inl ⟨rfl, rfl⟩)]; ring
-            · have hkj : symmDiff ({k} : Finset (Fin n)) {j} = {j, k} := by
-                rw [symmDiff_comm, hpair]
-              rw [hpk, hqj, hkj, if_pos rfl, if_pos (Or.inr ⟨rfl, rfl⟩)]; ring
-          · rw [if_neg heq]
-            have hne : symmDiff ({p} : Finset (Fin n)) {q} ≠ {j, k} := fun hs => by
-              apply heq
-              have hpq : p ≠ q := fun hpq0 => by
-                subst hpq0; simp at hs; have := congrArg Finset.card hs; simp [hcard_jk] at this
-              have hp_mem : p ∈ symmDiff ({p} : Finset (Fin n)) {q} := by
-                simp [Finset.mem_symmDiff, hpq]
-              have hq_mem : q ∈ symmDiff ({p} : Finset (Fin n)) {q} := by
-                simp [Finset.mem_symmDiff, Ne.symm hpq]
-              rw [hs] at hp_mem hq_mem
-              simp only [Finset.mem_insert, Finset.mem_singleton] at hp_mem hq_mem
-              rcases hp_mem with hpj | hpk <;> rcases hq_mem with hqj | hqk
-              · exact absurd (hpj.trans hqj.symm) hpq
-              · exact Or.inl ⟨hpj, hqk⟩
-              · exact Or.inr ⟨hpk, hqj⟩
-              · exact absurd (hpk.trans hqk.symm) hpq
-            rw [if_neg hne, mul_zero]
-        have hstep : ∀ p : Fin n, bExp (fun x => ∑ q : Fin n,
-            (a p * a q) * (walsh {p} x * walsh {q} x) * walsh {j, k} x) =
-            if p = j ∨ p = k then a j * a k else 0 := fun p => by
-          rw [bExp_sum, Finset.sum_congr rfl fun q _ => ht p q]
-          by_cases hpj : p = j
-          · subst hpj; rw [if_pos (Or.inl rfl), Finset.sum_eq_single k]
-            · simp
-            · intro q _ hq; simp [hjk, hq]
-            · simp
-          · by_cases hpk : p = k
-            · subst hpk; rw [if_pos (Or.inr rfl), Finset.sum_eq_single j]
-              · simp
-              · intro q _ hq; simp [hjk.symm, hq]
-              · simp
-            · rw [if_neg (by tauto)]
-              exact Finset.sum_eq_zero fun q _ => by simp [hpj, hpk]
-        rw [Finset.sum_congr rfl fun p _ => hstep p]
-        rw [show (∑ p : Fin n, if p = j ∨ p = k then a j * a k else 0) =
-            ∑ p ∈ ({j, k} : Finset (Fin n)), a j * a k by
-          rw [← Finset.sum_filter]; congr 1; ext p; simp]
-        rw [Finset.sum_pair hjk]; ring
-      rw [h1, h2, h3]; ring
-    linarith
-  by_cases hc : c = 0
-  · right; right
-    rw [hc, zero_pow two_ne_zero, zero_add] at hpars1
-    have hex : ∃ i : Fin n, a i ≠ 0 := by
-      by_contra hall; push_neg at hall
-      simp [hall] at hpars1
-    rcases hex with ⟨i, hi⟩
-    have hother : ∀ j : Fin n, j ≠ i → a j = 0 := fun j hji =>
-      (mul_eq_zero.mp (haa_zero i j hji.symm)).resolve_left hi
-    have hsqi : a i ^ 2 = 1 := by
-      rw [Finset.sum_eq_single i (fun j _ hji => by rw [hother j hji]; norm_num) (by simp)] at hpars1
-      exact hpars1
-    have hval : ∀ x, fR x = a i * sgnB (x i) := fun x => by
-      rw [hfR_eq x, hc, zero_add, Finset.sum_eq_single i
-        (fun j _ hji => by rw [hother j hji, zero_mul]) (by simp)]
-    refine ⟨i, ?_⟩
-    rcases sq_eq_one_iff.mp hsqi with h1 | hm1
-    · left; intro x; apply sgnB_inj; simpa [fR, h1] using hval x
-    · right; intro x; apply sgnB_inj; simpa [fR, hm1, sgnB_not] using hval x
-  · have hall0 : ∀ j : Fin n, a j = 0 := fun j => (mul_eq_zero.mp (hca_zero j)).resolve_left hc
-    have hcsq : c ^ 2 = 1 := by simpa [hall0] using hpars1
-    have hval : ∀ x, fR x = c := fun x => by simp [hfR_eq x, hall0]
-    rcases sq_eq_one_iff.mp hcsq with h1 | hm1
-    · left; intro x; apply sgnB_inj; simpa [fR, h1, sgnB] using hval x
-    · right; left; intro x; apply sgnB_inj; simpa [fR, hm1, sgnB] using hval x
+  exact ⟨hplanch, hpars, hvar, hinf, hinf_bool, htot, hpoinc,
+    fun f hdeg => bool_deg1_classify_aux f (hpars (fun x => sgnB (f x))) hdeg⟩
 
 /-! ### Section 2: Noise Operator, Noise Stability, Bonami–Beckner `(2, 4)` & Small-Set Expansion -/
 
@@ -989,7 +1006,7 @@ theorem noise_stability_and_bonami_hypercontractivity :
       have hprod : ∀ x, indA x * (indA x * h x) = indA x * h x := fun x => by
         rw [← mul_assoc, ← sq, hind_sq]
       have hμ_eq : bExp indA = μ := by
-        simp [bExp, indA, μ, Finset.card_filter, div_eq_inv_mul]
+        simp [bExp, indA, μ, div_eq_inv_mul]
       simp only [hprod, hind_sq] at hcs
       rw [← hμ_eq]; simp only [bExp]
       calc (((2 : ℝ) ^ n)⁻¹ * ∑ x, indA x * h x) ^ 2
@@ -1229,7 +1246,7 @@ theorem kalai_arrow_impossibility_theorem :
           Finset.sum_add_distrib, fR, gR, hR]
         ring
       have h1 : ((6 : ℝ) ^ n)⁻¹ * ∑ _p : Fin n → Fin 6, (1 : ℝ) = 1 := by
-        simp [Fintype.card_fun, Fintype.card_fin]
+        simp [Fintype.card_fin]
       rw [hsum_ind, h1, s3_pair_fourier voteX voteY hsx hsy hsxy fR gR,
         s3_pair_fourier voteY voteZ hsy hsz hsyz gR hR,
         s3_pair_fourier voteZ voteX hsz hsx hszx hR fR]
@@ -1299,9 +1316,9 @@ theorem kalai_arrow_impossibility_theorem :
         simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, true_and, and_true]
         exact ⟨fun h => h.2, fun h => ⟨fun h0' => by simp [h0'] at h, h⟩⟩
       rw [hsplit]
-      exact add_le_add_left (Finset.sum_le_sum fun S hS => by
+      exact add_le_add le_rfl (Finset.sum_le_sum fun (S : Finset (Fin n)) hS => by
         have := hwt_lb S.card (Finset.mem_filter.mp hS).2
-        nlinarith [sq_nonneg (bHat fR S)]) _
+        nlinarith [sq_nonneg (bHat fR S)])
   have hneut_iff : ∀ {n : ℕ} (f : (Fin n → Bool) → Bool),
       condorcetCycleProb f f f = 0 ↔
         ∃ i : Fin n, (∀ x, f x = x i) ∨ (∀ x, f x = !x i) := fun {n} f => by
@@ -1533,7 +1550,7 @@ theorem boolean_fourier_arrow_a51_witness :
       Finset.card_empty, Finset.card_singleton, Finset.card_pair (by decide : (0 : Fin 2) ≠ 1),
       Finset.prod_empty, Finset.prod_singleton,
       Finset.prod_pair (by decide : (0 : Fin 2) ≠ 1)]
-    cases h0 : x 0 <;> cases h1 : x 1 <;> simp [h0, h1, sgnB] <;> norm_num
+    cases h0 : x 0 <;> cases h1 : x 1 <;> simp [h1, sgnB] <;> norm_num
   have hand_hat : ∀ S : Finset (Fin 2), bHat indAnd S = cAnd S := fun S => by
     rw [bHat, hand_exp, bInner_fourier_sum]
   refine ⟨?_, ?_, ?_, ?_⟩
