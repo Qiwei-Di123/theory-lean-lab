@@ -7306,3 +7306,37 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 238 个 Lean 文件，开辟全新 `O-17` 前沿并集齐 Tier-17 四件套 `{M-17, A-17, D-17, O-17}`！已队列化 `M53` [`M-18`：Pajor/Sauer–Shelah 与 VC 免费午餐下界、全 `n×n` Golden–Thompson 迹不等式、Ahlswede–Winter 矩阵 Hoeffding 与 Birkhoff–von Neumann 双随机多胞体] 开启 Tier-18！**）。
 ---
 
+## 2026-12-28 · M53 验真卡片：【开辟全新 Level-2 前沿 `M-18` · **第 239 个 Lean 文件！开启 Tier-18！**】Pajor/Sauer–Shelah 与 VC 免费午餐下界、全 `n × n` Golden–Thompson 迹不等式、Ahlswede–Winter 矩阵 Hoeffding 与 Birkhoff–von Neumann 双随机多胞体
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**45/45 公开定理与引理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**，仅 11 条无害弃用/冗余 simp/不可达分支警告；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52335447085` / `job 161864965094` / `commit d4ec273`，`7984/7984` jobs，`M53` 编译 **`36s`**，`TheoryLab` **`4.1s`**，`check_integrity.py` **239** 文件通过，全库 **`2333`** 条声明内核公理审计全绿 [`2288 + 45 = 2333`，截断评论尾部逐字打印末 36/45 条均 `⊆ [propext, Classical.choice, Quot.sound]`]！）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M53SauerShelahGoldenThompsonAndBvN.lean`
+
+### 一句话白话
+**正式开启 Tier-18（`M-18`），一次性完整锁死统计学习理论、矩阵分析、非交换集中不等式与组合优化的四座里程碑：① 比 Sauer–Shelah 更强的 Pajor 引理（`|ℋ| ≤ |被击碎子集|`）、Sauer–Shelah–Perles 与指数增长界 `(en/d)^d` 及 VC 免费午餐下界 `≥ 1/4`；② 完全自证的全 `n × n` 实对称 Golden–Thompson 迹不等式 `Tr(exp(A+B)) ≤ Tr(exp(A)exp(B))`（从 4 行 Löwner–Heinz、`k`-阶复合矩阵 Cauchy–Binet、Abel 求和 Weyl 对数优超到 Lie–Trotter 极限！）；③ 跨支柱桥接 `A52.cosh_le_exp_half_sq × Golden–Thompson` 的 Ahlswede–Winter 矩阵 Hoeffding（锋利常数 `1/2`，单边 `d e^{-s²/(2V)}`、双边 `2 d e^{-s²/(2V)}`）；④ 全 `n ≥ 1` Birkhoff–von Neumann 定理（任意双随机矩阵皆为 `≤ n²` 个置换矩阵的严格正权凸组合，基于 Hall 婚姻定理！）。**
+1. **Pajor、Sauer–Shelah–Perles 与 VC 免费午餐（`pajor_lemma` + `pajor_sauer_shelah_and_nfl`）**：
+   - 15 行归纳法证明 Pajor 引理 `|ℋ| ≤ |shatteredSets ℋ|`；直接推出 `VCdim(ℋ) ≤ d ⇒ |ℋ| ≤ ∑_{j=0}^d C(n, j) ≤ (e n / d)^d`（`1 ≤ d ≤ n`），并由 `{A | |A| ≤ d}` 证明精确紧性；
+   - 对任意 `m ≥ 1` 及任意在 `Fin (2m)` 上观察 `m` 个样本的确定性学习器，遍历全部 `2^{2m}` 种布尔标注得到精确期望错误率 **`≥ 1/4`**（从而必存在困难标注 `f` 使错误率 `≥ 1/4`）。
+2. **全 `n × n` 实对称 Golden–Thompson（`loewner_heinz_sqrt` + `compoundMat_mul` + `trace_pow_mul_le_trace_mul_pow` + `golden_thompson_inequality`）**：
+   - 完全自证 Löwner–Heinz 平方根单调性、唯一对称正定平方根、`k`-阶复合矩阵及其 Cauchy–Binet 恒等式 `C_k(MN) = C_k(M) C_k(N)`、Weyl 对数优超、`Tr((XY)^{2^r}) ≤ Tr(X^{2^r} Y^{2^r})` 与 `ℓ_∞` 算子范数下的 Lie–Trotter 误差收敛，最终无任何额外假设锁死 **`Tr(exp(A + B)) ≤ Tr(exp(A) * exp(B))`**。
+3. **Ahlswede–Winter 矩阵 Hoeffding（`matrix_hoeffding_mgf` + `ahlswede_winter_matrix_hoeffding`）**：
+   - 跨支柱复用 `A52.cosh_le_exp_half_sq` 与 `golden_thompson_inequality`：对任意 `d`、任意有限独立零均值对称随机矩阵序列（满足 `X_t² ⪯ c_t² I_d`，`V = ∑ c_t² > 0`），证出锋利常数 `1/2` 的 MGF 上界 `d exp(θ² V / 2)`、最大特征值尾界 **`d exp(-s² / (2V))`** 与双边谱范数尾界 **`2 d exp(-s² / (2V))`**。
+4. **Birkhoff–von Neumann 定理（`birkhoff_von_neumann`）**：
+   - 对任意 `n ≥ 1` 和双随机矩阵 `M`（元素非负、行和与列和皆为 `1`），在正支撑二部图上应用 Hall 婚姻定理抽取完美匹配置换并按严格递减支撑集归纳，证出 `M = ∑_{r} w_r P_{σ_r}`（`w_r > 0, ∑ w_r = 1`，项数 `≤ n²`）。
+
+### 成立前提（与诚实审阅注记）
+- **四条主定理全部 `MATCHES`（零隐藏假设、零缩水）**；整体评定 **`MINOR_DIFF`** 仅因为一条极小见证差异：
+  - `sauer_gt_hoeffding_bvn_m53_witness` 第 (3) 条核验的是代数数值 `(2 : ℝ) * exp(-2² / (2·1)) = 2 e^{-2}`，而未在具体 `2×2` Rademacher 矩阵族上现场实例化调用 `ahlswede_winter_matrix_hoeffding`（主定理本身已无条件覆盖任意 `d` 与任意有限独立对称矩阵族）。
+- **无痛收尾记录**：接手前遗留的最后 7 处战术小错已逐一修复（`Finset.mul_sum` 顺序、`dsimp only [M]`、并界分支消歧、`hwn` 改写前置、`prod_nonneg (s := Finset.univ)`、平方前改写 `hstep`、以及 `pow_succ'` 前单步 `← Matrix.mul_assoc`）。
+
+### 极简具体例子（`sauer_gt_hoeffding_bvn_m53_witness`）
+- **Sauer–Shelah 紧性 (`n = 4, d = 2`)**：`C(4,0) + C(4,1) + C(4,2) = 1 + 4 + 6 =` **`11`**！
+- **非交换 `2×2` Golden–Thompson 严格不等**：`A = diag(1, -1)`、`B = [[0, 1], [1, 0]]`，左侧 `Tr(exp(A + B)) =` **`2 cosh(√2)`**，右侧 `Tr(exp(A) exp(B)) =` **`2 cosh(1)²`**，严格有 **`2 cosh(√2) < 2 cosh(1)²`**（约 `4.356 < 4.762`）！
+- **Matrix Hoeffding 尾界数值**：`d = 2, V = 1, s = 2 ⇒` **`2 e^{-2}`**！
+- **`3×3` 双随机矩阵分解**：`M = [[1/2, 1/2, 0], [0, 1/2, 1/2], [1/2, 0, 1/2]]` 可写为 `≤ 9` 个置换矩阵的正权凸组合（即 `½ I + ½ P_{(012)}`）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M53SauerShelahGoldenThompsonAndBvN.lean` **45/45 公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：核心主定理包括 `pajor_lemma`、`pajor_sauer_shelah_and_nfl`、`loewner_heinz_sqrt`、`sym_pd_sqrt_unique`、`compoundMat_mul`、`log_majorization_sum_pow_le`、`trace_pow_mul_le_trace_mul_pow`、`golden_thompson_inequality`、`matrix_hoeffding_mgf`、`ahlswede_winter_matrix_hoeffding`、`birkhoff_von_neumann`、`sauer_gt_hoeffding_bvn_m53_witness`。
+- **Kernel 公理核查**：CI 全库 **`2333`** 条声明内核审计全绿（`M53` 新增 **`45/45`**），末 36/45 条逐字打印均仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 239 个 Lean 文件，开辟全新 `M-18` 前沿并开启 Tier-18！已队列化 `A54` [`A-18`：单纯形 Hodge 分解与 Euler–Poincaré、有限群表示论 / `G`-CNN、Forman/Ollivier–Ricci 图曲率与 Bonnet–Myers、线性 SSM Kalman 可控性]！**）。
+---
+

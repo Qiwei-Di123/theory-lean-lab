@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b5a610a`, committed `2026-12-28 15:13:03 +0000`)
-- **Generated**: `2026-12-28 15:18 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 238 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `238` Lean files (`188,696` lines), **`1494`** public `theorem` declarations, **`791`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d4ec273`, committed `2026-12-28 16:20:00 +0000`)
+- **Generated**: `2026-12-28 16:24 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 241 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `241` Lean files (`194,801` lines), **`1513`** public `theorem` declarations, **`842`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=52 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
 
 ---
-## All 51 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 52 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -4414,5 +4414,164 @@ theorem achlioptas_jl_and_a52_witness :
      w * ∑ R : Fin 4 → Fin 2 → Bool, achlioptasNormSq R x = 2 ∧
      w * ∑ R : Fin 4 → Fin 2 → Bool, (achlioptasNormSq R x - 2) ^ 2 = 1 ∧
      (1 : ℝ) < (2 / (4 : ℝ)) * (2 : ℝ) ^ 2)
+
+```
+
+### `A54` — A54 (`A-18` | NEW Level-2 Frontier: Simplicial Hodge Decomposition & Euler–Poincaré, Finite-Group Representation Theory for `G`-CNNs, Forman/Ollivier–Ricci Graph Curvature & Bonnet
+*File*: `TheoryLab/NNSubRiemannian/A54HodgeSchurCurvatureAndKalman.lean` (1776 lines | 5 theorems, 5 lemmas, 17 defs)
+
+```lean
+theorem hodge_decomp_and_euler_poincare :
+    (∀ {n₀ n₁ n₂ : ℕ} (B₁ : Matrix (Fin n₀) (Fin n₁) ℝ) (B₂ : Matrix (Fin n₁) (Fin n₂) ℝ),
+      B₁ * B₂ = 0 →
+      (hodgeLap1 B₁ B₂).IsSymm ∧
+      (∀ x, 0 ≤ dotProduct x ((hodgeLap1 B₁ B₂).mulVec x)) ∧
+      hodgeDown B₁ * hodgeUp B₂ = 0 ∧
+      hodgeUp B₂ * hodgeDown B₁ = 0 ∧
+      (∀ x, (hodgeLap1 B₁ B₂).mulVec x = 0 ↔ B₁.mulVec x = 0 ∧ B₂ᵀ.mulVec x = 0) ∧
+      (∀ x : Fin n₁ → ℝ,
+        ∃ (u v h : Fin n₁ → ℝ),
+          u ∈ LinearMap.range B₁ᵀ.mulVecLin ∧
+          v ∈ LinearMap.range B₂.mulVecLin ∧
+          (hodgeLap1 B₁ B₂).mulVec h = 0 ∧
+          x = u + v + h ∧
+          dotProduct u v = 0 ∧ dotProduct u h = 0 ∧ dotProduct v h = 0 ∧
+          dotProduct x x = dotProduct u u + dotProduct v v + dotProduct h h ∧
+          ∀ u' v' h', u' ∈ LinearMap.range B₁ᵀ.mulVecLin → v' ∈ LinearMap.range B₂.mulVecLin →
+            (hodgeLap1 B₁ B₂).mulVec h' = 0 → x = u' + v' + h' → u' = u ∧ v' = v ∧ h' = h) ∧
+      ((n₀ : ℤ) - (n₁ : ℤ) + (n₂ : ℤ) =
+        (Module.finrank ℝ (LinearMap.ker (B₁ * B₁ᵀ).mulVecLin) : ℤ) -
+        (Module.finrank ℝ (LinearMap.ker (hodgeLap1 B₁ B₂).mulVecLin) : ℤ) +
+        (Module.finrank ℝ (LinearMap.ker (B₂ᵀ * B₂).mulVecLin) : ℤ))) ∧
+    (∀ {L : ℕ} (dims : ℕ → ℕ) (r β : ℕ → ℕ),
+      r 0 = 0 → r (L + 1) = 0 →
+      (∀ k ≤ L, dims k = r k + r (k + 1) + β k) →
+      ∑ k ∈ Finset.range (L + 1), (-1 : ℤ) ^ k * (dims k : ℤ) =
+      ∑ k ∈ Finset.range (L + 1), (-1 : ℤ) ^ k * (β k : ℤ))
+
+theorem group_equivariant_maschke_schur_and_dim :
+    (∀ {G : Type*} [Group G] [Fintype G] {d : ℕ} (ρ : G →* Matrix (Fin d) (Fin d) ℝ),
+      let MG : Matrix (Fin d) (Fin d) ℝ :=
+        ((1 : ℝ) / (Fintype.card G : ℝ)) • ∑ g : G, (ρ g)ᵀ * ρ g
+      MG.IsSymm ∧
+      (∀ v : Fin d → ℝ, v ≠ 0 → 0 < dotProduct v (MG.mulVec v)) ∧
+      (∀ g : G, (ρ g)ᵀ * MG * ρ g = MG) ∧
+      (∀ W : Submodule ℝ (Fin d → ℝ), (∀ g : G, ∀ w ∈ W, (ρ g).mulVec w ∈ W) →
+        ∃ W' : Submodule ℝ (Fin d → ℝ),
+          (∀ g : G, ∀ v ∈ W', (ρ g).mulVec v ∈ W') ∧ IsCompl W W')) ∧
+    (∀ {G : Type*} [Group G] {d₁ d₂ : ℕ}
+      (ρ : G →* Matrix (Fin d₁) (Fin d₁) ℂ) (σ : G →* Matrix (Fin d₂) (Fin d₂) ℂ),
+      IsComplexIrrep ρ → IsComplexIrrep σ →
+      ∀ T : Matrix (Fin d₂) (Fin d₁) ℂ, (∀ g : G, T * ρ g = σ g * T) →
+      T = 0 ∨ (Function.Bijective T.mulVecLin ∧ d₁ = d₂)) ∧
+    (∀ {G : Type*} [Group G] {d : ℕ} (ρ : G →* Matrix (Fin d) (Fin d) ℂ),
+      IsComplexIrrep ρ →
+      ∀ T : Matrix (Fin d) (Fin d) ℂ, (∀ g : G, T * ρ g = ρ g * T) →
+      ∃ c : ℂ, T = c • 1) ∧
+    (∀ {G : Type*} [Group G] [Fintype G] {d₁ d₂ : ℕ}
+      (ρ : G →* Matrix (Fin d₁) (Fin d₁) ℂ) (σ : G →* Matrix (Fin d₂) (Fin d₂) ℂ),
+      IsComplexIrrep ρ → IsComplexIrrep σ → IsUnitaryRep ρ → IsUnitaryRep σ →
+      (¬∃ S : Matrix (Fin d₂) (Fin d₁) ℂ, Function.Bijective S.mulVecLin ∧ ∀ g, S * ρ g = σ g * S) →
+      (∀ a i : Fin d₂, ∀ b j : Fin d₁, ∑ g : G, σ g a i * star (ρ g b j) = 0) ∧
+      ((1 : ℂ) / (Fintype.card G : ℂ)) * ∑ g : G, (σ g).trace * star (ρ g).trace = 0) ∧
+    (∀ {G : Type*} [Group G] [Fintype G] {d : ℕ}
+      (ρ : G →* Matrix (Fin d) (Fin d) ℂ),
+      IsComplexIrrep ρ → IsUnitaryRep ρ →
+      (∀ a i b j : Fin d,
+        ((1 : ℂ) / (Fintype.card G : ℂ)) * ∑ g : G, ρ g a i * star (ρ g b j) =
+          if a = b ∧ i = j then (1 : ℂ) / (d : ℂ) else 0) ∧
+      ((1 : ℂ) / (Fintype.card G : ℂ)) * ∑ g : G, (ρ g).trace * star (ρ g).trace = 1) ∧
+    (∀ {G : Type*} [Group G] [Fintype G] {d₁ d₂ : ℕ}
+      (ρ : G →* Matrix (Fin d₁) (Fin d₁) ℂ) (σ : G →* Matrix (Fin d₂) (Fin d₂) ℂ),
+      IsUnitaryRep ρ → IsUnitaryRep σ →
+      (Module.finrank ℂ (LinearMap.range (reynoldsLin ρ σ)) : ℂ) =
+        ((1 : ℂ) / (Fintype.card G : ℂ)) * ∑ g : G, (σ g).trace * star (ρ g).trace ∧
+      ∀ T : Matrix (Fin d₂) (Fin d₁) ℂ,
+        T ∈ LinearMap.range (reynoldsLin ρ σ) ↔ (∀ g : G, T * ρ g = σ g * T))
+
+theorem forman_ollivier_ricci_and_bonnet_myers :
+    (∀ {n : ℕ}, 2 ≤ n → ∀ u v : Fin n, u ≠ v → formanRicciTri (knAdj n) u v = (n : ℤ)) ∧
+    (∀ {n : ℕ} (adj : Fin n → Fin n → Bool) (u v : Fin n),
+      triCount adj u v = 0 → 2 ≤ gdeg adj u → 2 ≤ gdeg adj v → formanRicciTri adj u v ≤ 0) ∧
+    (∀ {d : ℕ}, 3 ≤ d →
+      formanRicciTri (dumbbellAdj d) ⟨0, by omega⟩ ⟨d, by omega⟩ = 4 - 2 * (d : ℤ) ∧
+      formanRicciTri (dumbbellAdj d) ⟨0, by omega⟩ ⟨1, by omega⟩ = (d : ℤ) - 1) ∧
+    (∀ {V : Type*} [Fintype V] (d : V → V → ℝ) (μ ν : V → ℝ) (π : V → V → ℝ) (f : V → ℝ),
+      IsCoupling μ ν π → (∀ x y, |f x - f y| ≤ d x y) →
+      ∑ x, (μ x - ν x) * f x ≤ ∑ x, ∑ y, π x y * d x y) ∧
+    (∀ {V : Type*} [Fintype V] (d : V → V → ℝ) (μ : V → V → ℝ)
+      (κ₀ Jmax : ℝ) (L : ℕ) (v : Fin (L + 1) → V),
+      0 < κ₀ →
+      (∀ x, d x x = 0) → (∀ x y, d x y = d y x) → (∀ x y z, d x z ≤ d x y + d y z) →
+      (∀ x y, 0 ≤ μ x y) → (∀ x, ∑ y, μ x y = 1) →
+      (∀ x, jumpLen d μ x ≤ Jmax) →
+      d (v 0) (v (Fin.last L)) = (L : ℝ) →
+      (∀ i : Fin L, ∃ π, IsCoupling (μ (v i.castSucc)) (μ (v i.succ)) π ∧
+        ∑ a, ∑ b, π a b * d a b ≤ 1 - κ₀) →
+      d (v 0) (v (Fin.last L)) ≤ 2 * Jmax / κ₀) ∧
+    (∀ {n : ℕ}, 2 ≤ n → ∀ u v : Fin n, u ≠ v →
+      let dK : Fin n → Fin n → ℝ := fun a b => if a = b then 0 else 1
+      let μK : Fin n → Fin n → ℝ := fun a b => if a = b then 0 else 1 / ((n : ℝ) - 1)
+      (∃ π, IsCoupling (μK u) (μK v) π ∧ ∑ a, ∑ b, π a b * dK a b = 1 / ((n : ℝ) - 1)) ∧
+      (∀ π, IsCoupling (μK u) (μK v) π → 1 / ((n : ℝ) - 1) ≤ ∑ a, ∑ b, π a b * dK a b) ∧
+      1 - (1 / ((n : ℝ) - 1)) = ((n : ℝ) - 2) / ((n : ℝ) - 1)) ∧
+    (∀ {d : ℕ}, 2 ≤ d →
+      let dT : Fin (2 * d) → Fin (2 * d) → ℝ := fun a b =>
+        if a = b then 0
+        else if a.val < d ∧ b.val < d then
+          if a.val = 0 ∨ b.val = 0 then 1 else 2
+        else if d ≤ a.val ∧ d ≤ b.val then
+          if a.val = d ∨ b.val = d then 1 else 2
+        else
+          (if a.val < d then (if a.val = 0 then 0 else 1) else (if a.val = d then 0 else 1)) +
+          1 +
+          (if b.val < d then (if b.val = 0 then 0 else 1) else (if b.val = d then 0 else 1))
+      let μu : Fin (2 * d) → ℝ := fun x =>
+        if x.val = d ∨ (0 < x.val ∧ x.val < d) then 1 / (d : ℝ) else 0
+      let μv : Fin (2 * d) → ℝ := fun x =>
+        if x.val = 0 ∨ (d < x.val ∧ x.val < 2 * d) then 1 / (d : ℝ) else 0
+      (∃ π, IsCoupling μu μv π ∧ ∑ a, ∑ b, π a b * dT a b = 3 - 4 / (d : ℝ)) ∧
+      (∀ π, IsCoupling μu μv π → 3 - 4 / (d : ℝ) ≤ ∑ a, ∑ b, π a b * dT a b) ∧
+      1 - (3 - 4 / (d : ℝ)) = 4 / (d : ℝ) - 2)
+
+theorem kalman_controllability_and_cayley_hamilton {n m p : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+    (C : Matrix (Fin p) (Fin n) ℝ) :
+    (∀ T ≥ n, ∀ x : Fin n → ℝ,
+      (∃ u : ℕ → Fin m → ℝ, ssmState A B u T = x) ↔
+      (∃ u : ℕ → Fin m → ℝ, ssmState A B u n = x)) ∧
+    (∀ T : ℕ,
+      (∀ v : Fin n → ℝ, v ≠ 0 → 0 < dotProduct v ((ctrlGramian A B T).mulVec v)) ↔
+      (∀ x : Fin n → ℝ, ∃ u : ℕ → Fin m → ℝ, ssmState A B u T = x)) ∧
+    (∀ T : ℕ,
+      let Wc := ctrlGramian A B T
+      (∀ v : Fin n → ℝ, v ≠ 0 → 0 < dotProduct v (Wc.mulVec v)) →
+      ∀ xf : Fin n → ℝ,
+      let uStar : ℕ → Fin m → ℝ := fun k =>
+        if k < T then (A ^ (T - 1 - k) * B)ᵀ.mulVec (Wc⁻¹.mulVec xf) else 0
+      ssmState A B uStar T = xf ∧
+      (∑ k : Fin T, dotProduct (uStar k.val) (uStar k.val)) = dotProduct xf (Wc⁻¹.mulVec xf) ∧
+      ∀ u : ℕ → Fin m → ℝ, ssmState A B u T = xf →
+        ∑ k : Fin T, dotProduct (u k.val) (u k.val) =
+          dotProduct xf (Wc⁻¹.mulVec xf) +
+          ∑ k : Fin T, dotProduct (u k.val - uStar k.val) (u k.val - uStar k.val) ∧
+        (∑ k : Fin T, dotProduct (u k.val) (u k.val) = dotProduct xf (Wc⁻¹.mulVec xf) ↔
+          ∀ k : Fin T, u k.val = uStar k.val)) ∧
+    (∀ T : ℕ,
+      obsGramian A C T = ctrlGramian Aᵀ Cᵀ T ∧
+      ((∀ v : Fin n → ℝ, v ≠ 0 → 0 < dotProduct v ((obsGramian A C T).mulVec v)) ↔
+       (∀ x₀ : Fin n → ℝ, (∀ k : Fin T, C.mulVec ((A ^ k.val).mulVec x₀) = 0) → x₀ = 0)))
+
+theorem hodge_schur_curvature_kalman_a54_witness :
+    (let B₁ : Matrix (Fin 3) (Fin 3) ℝ := ![![-1, 0, 1], ![1, -1, 0], ![0, 1, -1]]
+     let B₂_hollow : Matrix (Fin 3) (Fin 0) ℝ := fun _ => Fin.elim0
+     let B₂_filled : Matrix (Fin 3) (Fin 1) ℝ := ![![1], ![1], ![1]]
+     B₁ * B₂_filled = 0 ∧
+     (hodgeLap1 B₁ B₂_hollow).mulVec ![1, 1, 1] = 0 ∧
+     (hodgeLap1 B₁ B₂_filled).mulVec ![1, 1, 1] ≠ 0 ∧
+     Module.finrank ℝ (LinearMap.ker (hodgeLap1 B₁ B₂_hollow).mulVecLin) = 1 ∧
+     Module.finrank ℝ (LinearMap.ker (hodgeLap1 B₁ B₂_filled).mulVecLin) = 0) ∧
+    (let ρTriv : Multiplicative (ZMod 2) →* Matrix (Fin 1) (Fin 1) ℂ :=
+       { toFun
 
 ```

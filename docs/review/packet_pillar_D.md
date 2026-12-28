@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b5a610a`, committed `2026-12-28 15:13:03 +0000`)
-- **Generated**: `2026-12-28 15:18 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 238 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `238` Lean files (`188,696` lines), **`1494`** public `theorem` declarations, **`791`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d4ec273`, committed `2026-12-28 16:20:00 +0000`)
+- **Generated**: `2026-12-28 16:24 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 241 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `241` Lean files (`194,801` lines), **`1513`** public `theorem` declarations, **`842`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=52 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
 
 ---
-## All 51 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 52 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -4704,5 +4704,107 @@ theorem sandpile_moran_and_d52_witness :
       then 1 else 0) = 1 / 2) ∧
     (let G : SandpileGraph 2 :=
        { adj
+
+```
+
+### `D54` — D54 (`D-18` | NEW Level-2 Frontier: Perron–Frobenius via Birkhoff–Hilbert Contraction, Absorbing Markov Fundamental Matrix & Discrete Feynman–Kac, Sturm–Liouville Jacobi Simplicity
+*File*: `TheoryLab/NNSubRiemannian/D54PerronFrobeniusFeynmanKacSturmAndArnold.lean` (1498 lines | 7 theorems, 8 lemmas, 9 defs)
+
+```lean
+theorem birkhoff_hilbert_contraction {n : ℕ} (hn : 0 < n)
+    {A : Matrix (Fin n) (Fin n) ℝ} (hA : MatPos A)
+    {M : ℝ} (hM : 1 ≤ M) (hcross : ∀ i j k l, A i k * A j l ≤ M * (A i l * A j k))
+    {x y : Fin n → ℝ} (hx : VecPos x) (hy : VecPos y) :
+    hilbertDist hn (A.mulVec x) (A.mulVec y) ≤
+      ((Real.sqrt M - 1) / (Real.sqrt M + 1)) * hilbertDist hn x y
+
+theorem perron_frobenius_positive_matrix {n : ℕ} (hn : 0 < n)
+    {A : Matrix (Fin n) (Fin n) ℝ} (hA : MatPos A) :
+    ∃ (v : Fin n → ℝ) (lam : ℝ) (κ : ℝ),
+      VecPos v ∧ (∑ i, v i = 1) ∧ 0 < lam ∧ 0 ≤ κ ∧ κ < 1 ∧
+      A.mulVec v = lam • v ∧
+      (∀ w : Fin n → ℝ, ∀ μ : ℝ, VecPos w → A.mulVec w = μ • w →
+        μ = lam ∧ ∃ c : ℝ, 0 < c ∧ w = c • v) ∧
+      (∀ x₀ : Fin n → ℝ, VecPos x₀ → ∀ t : ℕ,
+        hilbertDist hn ((pfStep A)^[t] x₀) v ≤ κ ^ t * hilbertDist hn x₀ v) ∧
+      (∀ x : Fin n → ℝ, VecPos x →
+        (∃ i : Fin n, A.mulVec x i / x i ≤ lam) ∧
+        (∃ j : Fin n, lam ≤ A.mulVec x j / x j))
+
+theorem feynman_kac_and_committor_escape :
+    (∀ {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (m : ℕ) (ρ : ℝ),
+      (∀ i j, 0 ≤ Q i j) → (∀ i, ∑ j, Q i j ≤ 1) →
+      1 ≤ m → 0 ≤ ρ → ρ < 1 → (∀ i, ∑ j, (Q ^ m) i j ≤ ρ) →
+      (∀ i j, 0 ≤ fundMat Q i j) ∧
+      fundMat Q * (1 - Q) = 1 ∧
+      (1 - Q) * fundMat Q = 1 ∧
+      (∀ u g : Fin n → ℝ, (1 - Q).mulVec u = g ↔ u = (fundMat Q).mulVec g) ∧
+      (∀ r : Fin n → ℝ, (∀ i, 0 ≤ r i) → (∀ i, ∑ j, Q i j + r i ≤ 1) →
+        ∀ i, 0 ≤ (fundMat Q).mulVec r i ∧ (fundMat Q).mulVec r i ≤ 1) ∧
+      (∀ V : Fin n → ℝ, (∀ i, 0 ≤ V i) →
+        let QV : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal (fun i => Real.exp (-V i)) * Q
+        (∀ i j, 0 ≤ fundMat QV i j) ∧
+        fundMat QV * (1 - QV) = 1 ∧ (1 - QV) * fundMat QV = 1 ∧
+        (∀ u g : Fin n → ℝ, (1 - QV).mulVec u = g ↔ u = (fundMat QV).mulVec g))) ∧
+    (∀ {n : ℕ}, 2 ≤ n →
+      let h : ℕ → ℝ := fun k => (k : ℝ) / (n : ℝ)
+      let T : ℕ → ℝ := fun k => (k : ℝ) * ((n : ℝ) - (k : ℝ))
+      h 0 = 0 ∧ h n = 1 ∧
+      (∀ k, 1 ≤ k → k < n → h k = (h (k - 1) + h (k + 1)) / 2) ∧
+      T 0 = 0 ∧ T n = 0 ∧
+      (∀ k, 1 ≤ k → k < n → T k = 1 + (T (k - 1) + T (k + 1)) / 2))
+
+theorem sturm_liouville_jacobi_simplicity {n : ℕ} (hn : 0 < n)
+    (a : Fin n → ℝ) (b : ℕ → ℝ) (hb : ∀ k, k + 1 < n → b k ≠ 0) :
+    let J := jacobiMat a b
+    J.IsSymm ∧
+    (∀ (lam : ℝ) (v : Fin n → ℝ), J.mulVec v = lam • v → v ≠ 0 →
+      v ⟨0, hn⟩ ≠ 0 ∧ v ⟨n - 1, by omega⟩ ≠ 0) ∧
+    (∀ (lam : ℝ) (v w : Fin n → ℝ), J.mulVec v = lam • v → J.mulVec w = lam • w →
+      v ⟨0, hn⟩ = w ⟨0, hn⟩ → v = w) ∧
+    (∀ (lam : ℝ), Module.finrank ℝ (LinearMap.ker (J - lam • (1 : Matrix (Fin n) (Fin n) ℝ)).mulVecLin) ≤ 1) ∧
+    (∀ (hJ : J.IsHermitian),
+      StrictMono (fun i : Fin n => hJ.eigenvalues (Tuple.sort hJ.eigenvalues i)))
+
+theorem fekete_subadditive_lemma {a : ℕ → ℝ} (hsub : ∀ m n, 1 ≤ m → 1 ≤ n → a (m + n) ≤ a m + a n)
+    (hbdd : BddBelow ((fun k : ℕ => a k / (k : ℝ)) '' Set.Ici 1)) :
+    Tendsto (fun n : ℕ => a n / (n : ℝ)) atTop
+      (nhds (sInf ((fun k : ℕ => a k / (k : ℝ)) '' Set.Ici 1)))
+
+theorem fekete_and_arnold_cat_chaos :
+    (∀ {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) (c : ℝ),
+      (∀ k, 1 ≤ k → 0 < infNorm (M ^ k)) →
+      (∀ k, 1 ≤ k → c ≤ Real.log (infNorm (M ^ k)) / (k : ℝ)) →
+      Tendsto (fun n : ℕ => Real.log (infNorm (M ^ n)) / (n : ℝ)) atTop
+        (nhds (sInf ((fun k : ℕ => Real.log (infNorm (M ^ k)) / (k : ℝ)) '' Set.Ici 1)))) ∧
+    (let φ : ℝ := (1 + Real.sqrt 5) / 2
+     let vPos : Fin 2 → ℝ := ![φ, 1]
+     let vNeg : Fin 2 → ℝ := ![1, -φ]
+     arnoldCat.det = 1 ∧ arnoldCat.IsSymm ∧
+     1 < φ ^ 2 ∧ 0 < φ ^ (-2 : ℤ) ∧ φ ^ 2 * φ ^ (-2 : ℤ) = 1 ∧
+     dotProduct vPos vNeg = 0 ∧
+     (∀ t : ℕ, (arnoldCat ^ t).mulVec vPos = (φ ^ 2) ^ t • vPos) ∧
+     (∀ t : ℕ, (arnoldCat ^ t).mulVec vNeg = (φ ^ (-2 : ℤ)) ^ t • vNeg) ∧
+     0 < 2 * Real.log φ) ∧
+    (∀ (m : ℕ), 1 ≤ m →
+      Function.Bijective (arnoldMod m) ∧
+      ∀ p : ZMod m × ZMod m, ∃ k : ℕ, 1 ≤ k ∧ k ≤ m * m ∧ (arnoldMod m)^[k] p = p)
+
+theorem pf_fk_sturm_arnold_d54_witness :
+    (let A : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 2]]
+     MatPos A ∧ A.mulVec ![1/2, 1/2] = (3 : ℝ) • ![1/2, 1/2] ∧
+     (∃ (v : Fin 2 → ℝ) (lam κ : ℝ), VecPos v ∧ ∑ i, v i = 1 ∧ 0 < lam ∧ κ < 1 ∧
+       A.mulVec v = lam • v ∧ lam = 3)) ∧
+    (let Q : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 1/2], ![1/2, 0]]
+     let N : Matrix (Fin 2) (Fin 2) ℝ := ![![4/3, 2/3], ![2/3, 4/3]]
+     N * (1 - Q) = 1 ∧ N.mulVec ![1, 1] = ![2, 2] ∧
+     fundMat Q = N) ∧
+    (let J := jacobiMat (fun _ : Fin 3 => (2 : ℝ)) (fun _ => (-1 : ℝ))
+     J.IsSymm ∧ (∀ lam : ℝ, Module.finrank ℝ (LinearMap.ker (J - lam • 1).mulVecLin) ≤ 1) ∧
+     (∀ i : Fin 3, J.mulVec ![1, Real.sqrt 2, 1] i = (2 - Real.sqrt 2) * ![1, Real.sqrt 2, 1] i)) ∧
+    ((∀ p : ZMod 2 × ZMod 2, (arnoldMod 2)^[3] p = p) ∧
+     (∀ p : ZMod 3 × ZMod 3, (arnoldMod 3)^[4] p = p) ∧
+     (∀ p : ZMod 5 × ZMod 5, (arnoldMod 5)^[10] p = p) ∧
+     ((arnoldMod 5)^[5] (1, 0) = (4, 0)))
 
 ```

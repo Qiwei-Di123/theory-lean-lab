@@ -20,14 +20,96 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b5a610a`, committed `2026-12-28 15:13:03 +0000`)
-- **Generated**: `2026-12-28 15:18 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 238 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `238` Lean files (`188,696` lines), **`1494`** public `theorem` declarations, **`791`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d4ec273`, committed `2026-12-28 16:20:00 +0000`)
+- **Generated**: `2026-12-28 16:24 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 241 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `241` Lean files (`194,801` lines), **`1513`** public `theorem` declarations, **`842`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=52 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M53` — M53 (`M-18` | NEW Level-2 Frontier: Sauer–Shelah–Perles / VC-NFL, Golden–Thompson Trace Inequality, Ahlswede–Winter Matrix Hoeffding & Birkhoff–von Neumann)
+*File*: `TheoryLab/NNSubRiemannian/M53SauerShelahGoldenThompsonAndBvN.lean` (2831 lines | 7 theorems, 38 lemmas, 12 defs)
+
+**Definitions**: `Shatters`, `shatteredSets`, `IsSymPD`, `LoewnerLe`, `symSqrt`, `SubK`, `compoundMat`, `sortedEigs`, `matNormInf`, `matExp`, `IsDoublyStoch`, `permMat`
+
+```lean
+theorem pajor_lemma : ∀ (n : ℕ) (ℋ : Finset (Finset (Fin n))),
+    ℋ.card ≤ (shatteredSets ℋ).card
+
+theorem pajor_sauer_shelah_and_nfl :
+    (∀ {n d : ℕ} (ℋ : Finset (Finset (Fin n))),
+      (∀ S : Finset (Fin n), Shatters ℋ S → S.card ≤ d) →
+      ℋ.card ≤ ∑ j ∈ Finset.range (d + 1), Nat.choose n j) ∧
+    (∀ {n d : ℕ}, 1 ≤ d → d ≤ n →
+      (∑ j ∈ Finset.range (d + 1), (Nat.choose n j : ℝ)) ≤ (Real.exp 1 * (n : ℝ) / (d : ℝ)) ^ d) ∧
+    (∀ n d : ℕ,
+      let ℋ : Finset (Finset (Fin n)) := Finset.univ.filter fun A => A.card ≤ d
+      (∀ S : Finset (Fin n), Shatters ℋ S → S.card ≤ d) ∧
+      ℋ.card = ∑ j ∈ Finset.range (d + 1), Nat.choose n j) ∧
+    (∀ {m : ℕ}, 1 ≤ m →
+      ∀ (learner : (Fin m → Fin (2 * m) × Bool) → Fin (2 * m) → Bool)
+        (xs : Fin m → Fin (2 * m)),
+      (1 / (2 : ℝ) ^ (2 * m)) *
+        ∑ f : Fin (2 * m) → Bool,
+          ((Finset.univ.filter fun z : Fin (2 * m) =>
+              learner (fun i => (xs i, f (xs i))) z ≠ f z).card : ℝ) / (2 * m : ℝ) ≥ 1 / 4 ∧
+      ∃ f : Fin (2 * m) → Bool,
+        (1 / 4 : ℝ) ≤
+          ((Finset.univ.filter fun z : Fin (2 * m) =>
+              learner (fun i => (xs i, f (xs i))) z ≠ f z).card : ℝ) / (2 * m : ℝ))
+
+theorem trace_pow_mul_le_trace_mul_pow {n : ℕ} {X Y : Matrix (Fin n) (Fin n) ℝ}
+    (hX : IsSymPD X) (hY : IsSymPD Y) (r : ℕ) :
+    ((X * Y) ^ (2 ^ r)).trace ≤ (X ^ (2 ^ r) * Y ^ (2 ^ r)).trace
+
+theorem golden_thompson_inequality {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
+    (hA : A.IsSymm) (hB : B.IsSymm) :
+    (matExp (A + B)).trace ≤ (matExp A * matExp B).trace
+
+theorem ahlswede_winter_matrix_hoeffding {d : ℕ}
+    (ms : List ℕ) (ps : ∀ k : Fin ms.length, Fin (ms.get k) → ℝ)
+    (Xs : ∀ k : Fin ms.length, Fin (ms.get k) → Matrix (Fin d) (Fin d) ℝ)
+    (cs : Fin ms.length → ℝ)
+    (hc_nn : ∀ k, 0 ≤ cs k)
+    (hp_nn : ∀ k s, 0 ≤ ps k s) (hp_sum : ∀ k, ∑ s, ps k s = 1)
+    (hsym : ∀ k s, (Xs k s).IsSymm)
+    (hmean : ∀ k, ∑ s, ps k s • Xs k s = 0)
+    (hsq : ∀ k s, LoewnerLe (Xs k s * Xs k s) ((cs k) ^ 2 • 1)) :
+    let V : ℝ := ∑ k : Fin ms.length, (cs k) ^ 2
+    let pΩ : (∀ k : Fin ms.length, Fin (ms.get k)) → ℝ := fun ω => ∏ k, ps k (ω k)
+    let SΩ : (∀ k : Fin ms.length, Fin (ms.get k)) → Matrix (Fin d) (Fin d) ℝ :=
+      fun ω => ∑ k, Xs k (ω k)
+    (∀ θ : ℝ, ∑ ω, pΩ ω * (matExp (θ • SΩ ω)).trace ≤ (d : ℝ) * Real.exp (θ ^ 2 * V / 2)) ∧
+    (0 < V → ∀ s : ℝ, 0 ≤ s →
+      (open Classical in ∑ ω, if (∃ v : Fin d → ℝ, v ≠ 0 ∧ s * dotProduct v v ≤ dotProduct v ((SΩ ω).mulVec v))
+          then pΩ ω else 0) ≤ (d : ℝ) * Real.exp (-s ^ 2 / (2 * V))) ∧
+    (0 < V → ∀ s : ℝ, 0 ≤ s →
+      (open Classical in ∑ ω, if (∃ v : Fin d → ℝ, v ≠ 0 ∧ s * dotProduct v v ≤ |dotProduct v ((SΩ ω).mulVec v)|)
+          then pΩ ω else 0) ≤ 2 * (d : ℝ) * Real.exp (-s ^ 2 / (2 * V)))
+
+theorem birkhoff_von_neumann {n : ℕ} (hn : 1 ≤ n) {M : Matrix (Fin n) (Fin n) ℝ} (hM : IsDoublyStoch M) :
+    ∃ (ws : List (ℝ × Equiv.Perm (Fin n))),
+      ws.length ≤ n * n ∧
+      (∀ p ∈ ws, 0 < p.1) ∧
+      (ws.map Prod.fst).sum = 1 ∧
+      M = (ws.map (fun p => p.1 • permMat p.2)).sum
+
+theorem sauer_gt_hoeffding_bvn_m53_witness :
+    ((Finset.univ.filter (fun A : Finset (Fin 4) => A.card ≤ 2)).card = 11) ∧
+    (let A : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 0], ![0, -1]]
+     let B : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 1], ![1, 0]]
+     (matExp (A + B)).trace ≤ (matExp A * matExp B).trace ∧
+     2 * Real.cosh (Real.sqrt 2) < 2 * (Real.cosh 1) ^ 2) ∧
+    ((2 : ℝ) * Real.exp (-(2 : ℝ) ^ 2 / (2 * 1)) = 2 * Real.exp (-2)) ∧
+    (let M : Matrix (Fin 3) (Fin 3) ℝ := ![![1/2, 1/2, 0], ![0, 1/2, 1/2], ![1/2, 0, 1/2]]
+     IsDoublyStoch M ∧
+     ∃ ws : List (ℝ × Equiv.Perm (Fin 3)),
+       ws.length ≤ 9 ∧ (∀ p ∈ ws, 0 < p.1) ∧ (ws.map Prod.fst).sum = 1 ∧
+       M = (ws.map (fun p => p.1 • permMat p.2)).sum)
+
+```
 
 ### `O53` — O53 (`O-17` | NEW Level-2 Frontier: EXP3 Adversarial Bandits, SVRG Variance Reduction, Zeroth-Order Smoothing & Prophet / Secretary Online Selection)
 *File*: `TheoryLab/NNSubRiemannian/O53EXP3SVRGZerothOrderAndProphet.lean` (1504 lines | 6 theorems, 2 lemmas, 12 defs)
@@ -575,134 +657,5 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
       greedySet I (Equiv.refl _) = {0} ∧
       ∑ e ∈ greedySet I (Equiv.refl _), w e = 3 / 2 ∧
       ∑ e ∈ ({1, 2} : Finset (Fin 3)), w e = 2))
-
-```
-
-### `D51` — D51 (`D-16` | NEW Level-2 Frontier: Branching Processes & Percolation Threshold, Queueing Theory, Eigen Error Threshold & Braess's Paradox)
-*File*: `TheoryLab/NNSubRiemannian/D51BranchingQueueingEigenAndBraess.lean` (1749 lines | 4 theorems, 23 lemmas, 20 defs)
-
-**Definitions**: `IsOffspringPMF`, `pgf`, `pgfDeriv`, `pgfDeriv2`, `gwMean`, `gwIter`, `poisPgf`, `poisIter`, `mm1Pi`, `mmcWeight`, `mmcZ`, `mmcPi`, `erlangC`, `mmcRate`, `eigenField`, `eigenLmax`, `eigenMat`, `IsBraessFlow`, ... (+2 more)
-
-```lean
-theorem galton_watson_extinction_phase_transition :
-    (∀ {K : ℕ} (p : Fin (K + 1) → ℝ), IsOffspringPMF p →
-      (∃ k : Fin (K + 1), 2 ≤ (k : ℕ) ∧ 0 < p k) →
-      StrictConvexOn ℝ (Set.Icc 0 1) (pgf p)) ∧
-    (∀ {K : ℕ} (p : Fin (K + 1) → ℝ), IsOffspringPMF p →
-      (gwMean p < 1 ∨ (gwMean p = 1 ∧ ∃ k : Fin (K + 1), (k : ℕ) ≠ 1 ∧ 0 < p k)) →
-      (∀ s ∈ Set.Ico 0 1, s < pgf p s) ∧
-      (∀ r ∈ Set.Icc 0 1, pgf p r = r ↔ r = 1) ∧
-      Tendsto (gwIter p) atTop (nhds 1)) ∧
-    (∀ {K : ℕ} (p : Fin (K + 1) → ℝ), IsOffspringPMF p →
-      1 < gwMean p →
-      ∃! q : ℝ, q ∈ Set.Ico 0 1 ∧ pgf p q = q ∧
-        (q = 0 ↔ p ⟨0, Nat.succ_pos K⟩ = 0) ∧
-        (∀ r ∈ Set.Icc 0 1, pgf p r = r → q ≤ r) ∧
-        Tendsto (gwIter p) atTop (nhds q)) ∧
-    (∀ (c : ℝ), 0 < c → c ≤ 1 →
-      (∀ s ∈ Set.Ico 0 1, s < poisPgf c s) ∧
-      (∀ r ∈ Set.Icc 0 1, poisPgf c r = r ↔ r = 1) ∧
-      Tendsto (poisIter c) atTop (nhds 1)) ∧
-    (∀ (c : ℝ), 1 < c →
-      ∃! q : ℝ, q ∈ Set.Ioo 0 1 ∧ poisPgf c q = q ∧
-        (∀ r ∈ Set.Icc 0 1, poisPgf c r = r → q ≤ r) ∧
-        Tendsto (poisIter c) atTop (nhds q))
-
-theorem queueing_mm1_mmc_and_little_law :
-    (∀ (lam μ : ℝ), 0 < lam → 0 < μ →
-      let ρ := lam / μ
-      (∀ n, mm1Pi ρ n * lam = mm1Pi ρ (n + 1) * μ) ∧
-      (ρ < 1 →
-        HasSum (mm1Pi ρ) 1 ∧
-        HasSum (fun n : ℕ => (n : ℝ) * mm1Pi ρ n) (ρ / (1 - ρ)) ∧
-        HasSum (fun n : ℕ => ((n : ℝ) - ρ / (1 - ρ)) ^ 2 * mm1Pi ρ n) (ρ / (1 - ρ) ^ 2) ∧
-        HasSum (fun n : ℕ => mm1Pi ρ n * (if 0 < n then μ else 0)) lam ∧
-        (let L := ρ / (1 - ρ); let W := 1 / (μ - lam)
-         let Lq := ρ ^ 2 / (1 - ρ); let Wq := ρ / (μ - lam)
-         L = lam * W ∧ Lq = lam * Wq ∧ W = Wq + 1 / μ ∧ L = Lq + ρ)) ∧
-      (1 ≤ ρ → ¬ ∃ π : ℕ → ℝ, (∀ n, 0 ≤ π n) ∧
-        (∀ n, π n * lam = π (n + 1) * μ) ∧ HasSum π 1)) ∧
-    (∀ (c : ℕ) (lam μ : ℝ), 0 < c → 0 < lam → 0 < μ →
-      let a := lam / μ; let ρ := lam / ((c : ℝ) * μ)
-      (∀ n, mmcWeight c a n * lam = mmcWeight c a (n + 1) * ((min (n + 1) c : ℝ) * μ)) ∧
-      (ρ < 1 →
-        0 < mmcZ c a ∧
-        HasSum (mmcPi c a) 1 ∧
-        HasSum (fun n : ℕ => mmcPi c a (c + n)) (erlangC c a) ∧
-        HasSum (fun n : ℕ => mmcPi c a n * ((min n c : ℝ) * μ)) lam ∧
-        (let Lq := erlangC c a * ρ / (1 - ρ); let L := Lq + a
-         L = lam * (L / lam) ∧ Lq = lam * (Lq / lam))) ∧
-      (1 ≤ ρ → ¬ ∃ π : ℕ → ℝ, (∀ n, 0 ≤ π n) ∧
-        (∀ n, π n * lam = π (n + 1) * ((min (n + 1) c : ℝ) * μ)) ∧ HasSum π 1) ∧
-      (∀ m n : ℕ, mmcWeight c a m * mmcRate c lam μ m n =
-        mmcWeight c a n * mmcRate c lam μ n m) ∧
-      (∀ (path : List ℕ) (s₀ s₁ : ℕ),
-        mmcWeight c a s₀ * (List.zipWith (mmcRate c lam μ) (s₀ :: path) (path ++ [s₁])).prod =
-        mmcWeight c a s₁ * (List.zipWith (mmcRate c lam μ) (s₁ :: path.reverse) (path.reverse ++ [s₀])).prod))
-
-theorem eigen_replicator_mutator_error_threshold {σ μ : ℝ} (hσ : 1 < σ) (hμ0 : 0 < μ) (hμ1 : μ < 1) :
-    (∀ (L : ℕ), let Q := (1 - μ) ^ L
-      ((Q * σ > 1 ↔ (L : ℝ) < eigenLmax σ μ) ∧
-       (Q * σ ≤ 1 ↔ eigenLmax σ μ ≤ (L : ℝ)))) ∧
-    eigenLmax σ μ ≤ Real.log σ / μ ∧
-    (∀ (Q : ℝ) (x : ℝ → ℝ) (t : ℝ), 0 < Q → Q ≤ 1 → 0 ≤ t →
-      (∀ s ∈ Set.Icc 0 t, HasDerivAt x (eigenField σ Q (x s)) s) →
-      (Q * σ < 1 → (∀ s ∈ Set.Icc 0 t, 0 ≤ x s) →
-        x t ≤ x 0 * Real.exp ((Q * σ - 1) * t)) ∧
-      (Q * σ = 1 → (∀ s ∈ Set.Icc 0 t, 0 < x s) →
-        x t = x 0 / (1 + (σ - 1) * x 0 * t)) ∧
-      (1 < Q * σ → (∀ s ∈ Set.Icc 0 t, 0 < x s) →
-        let xStar := (Q * σ - 1) / (σ - 1)
-        xStar ∈ Set.Ioc 0 1 ∧
-        x t = xStar / (1 + (xStar / x 0 - 1) * Real.exp (-(Q * σ - 1) * t)))) ∧
-    (∀ (Q : ℝ), 1 < Q * σ →
-      let xStar := (Q * σ - 1) / (σ - 1)
-      HasDerivAt (eigenField σ Q) (Q * σ - 1) 0 ∧
-      HasDerivAt (eigenField σ Q) (-(Q * σ - 1)) xStar ∧
-      Tendsto (fun t : ℝ => xStar / (1 + (xStar / (1 / 2) - 1) * Real.exp (-(Q * σ - 1) * t)))
-        atTop (nhds xStar)) ∧
-    (∀ (Q : ℝ), 0 < Q → Q ≤ 1 →
-      (eigenMat σ Q).det = Q * σ ∧
-      (eigenMat σ Q).trace = Q * σ + 1 ∧
-      (∀ lam : ℝ, (Matrix.of ![![Q * σ - lam, 0], ![(1 - Q) * σ, 1 - lam]]).det =
-        (Q * σ - lam) * (1 - lam)) ∧
-      (eigenMat σ Q).mulVec ![0, 1] = ![0, 1] ∧
-      (let xStar := (Q * σ - 1) / (σ - 1)
-       (eigenMat σ Q).mulVec ![xStar, 1 - xStar] = (Q * σ) • ![xStar, 1 - xStar]))
-
-theorem braess_paradox_and_d51_witness :
-    (∀ (c x y z : ℝ), 0 ≤ c → IsBraessFlow x y z →
-      braessTotalLatency c x y z - 3 / 2 = (x - y) ^ 2 / 2 + z ^ 2 / 2 + c * z ∧
-      3 / 2 ≤ braessTotalLatency c x y z ∧
-      (braessTotalLatency c x y z = 3 / 2 ↔ x = 1 / 2 ∧ y = 1 / 2 ∧ z = 0)) ∧
-    (∀ (c : ℝ), 0 ≤ c → c < 1 / 2 →
-      (∀ x y z : ℝ, IsBraessWardrop c x y z ↔ x = c ∧ y = c ∧ z = 1 - 2 * c) ∧
-      braessTotalLatency c c c (1 - 2 * c) = 2 - c ∧
-      3 / 2 < 2 - c ∧
-      (2 - c) / (3 / 2) = 2 * (2 - c) / 3 ∧
-      1 < 2 * (2 - c) / 3 ∧ 2 * (2 - c) / 3 ≤ 4 / 3) ∧
-    (∀ (c : ℝ), 1 / 2 ≤ c →
-      (∀ x y z : ℝ, IsBraessWardrop c x y z ↔ x = 1 / 2 ∧ y = 1 / 2 ∧ z = 0) ∧
-      braessTotalLatency c (1 / 2) (1 / 2) 0 = 3 / 2) ∧
-    (let pBin : Fin 3 → ℝ := ![1 / 4, 0, 3 / 4]
-     let pCub : Fin 4 → ℝ := ![1 / 3, 0, 0, 2 / 3]
-     let pCrit : Fin 3 → ℝ := ![1 / 2, 0, 1 / 2]
-     IsOffspringPMF pBin ∧ gwMean pBin = 3 / 2 ∧ pgf pBin (1 / 3) = 1 / 3 ∧
-     IsOffspringPMF pCub ∧ gwMean pCub = 2 ∧
-       pgf pCub ((Real.sqrt 3 - 1) / 2) = (Real.sqrt 3 - 1) / 2 ∧
-       (Real.sqrt 3 - 1) / 2 ∈ Set.Ioo 0 1 ∧
-     IsOffspringPMF pCrit ∧ gwMean pCrit = 1 ∧ (∀ r ∈ Set.Icc 0 1, pgf pCrit r = r ↔ r = 1) ∧
-     poisPgf 2 (1 / 2) < 1 / 2 ∧
-     mm1Pi (1 / 2) 0 = 1 / 2 ∧ ((1 / 2 : ℝ) / (1 - 1 / 2) = 1) ∧
-       ((1 / 2 : ℝ) / (1 - 1 / 2) ^ 2 = 2) ∧
-     mmcZ 2 1 = 3 ∧ erlangC 2 1 = 1 / 3 ∧
-     eigenLmax 4 (1 / 2) = 2 ∧
-     ((1 - (1 / 2 : ℝ)) ^ 1 * 4 = 2) ∧ ((1 - (1 / 2 : ℝ)) ^ 2 * 4 = 1) ∧
-       ((1 - (1 / 2 : ℝ)) ^ 3 * 4 = 1 / 2) ∧
-     IsBraessWardrop 0 0 0 1 ∧ braessTotalLatency 0 0 0 1 = 2 ∧
-     IsBraessWardrop (1 / 4) (1 / 4) (1 / 4) (1 / 2) ∧
-       braessTotalLatency (1 / 4) (1 / 4) (1 / 4) (1 / 2) = 7 / 4 ∧
-     IsBraessWardrop (1 / 2) (1 / 2) (1 / 2) 0 ∧
-       braessTotalLatency (1 / 2) (1 / 2) (1 / 2) 0 = 3 / 2)
 
 ```
