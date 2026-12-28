@@ -1710,7 +1710,7 @@ theorem effective_resistance_and_foster_theorem {n : ℕ}
       have hsplit : ∑ u : Fin n, ∑ v : Fin n, (f u v - fStar u v) * (φ u - φ v) =
           (∑ u : Fin n, φ u * ∑ v : Fin n, (f u v - fStar u v)) +
           (∑ v : Fin n, φ v * ∑ u : Fin n, (f v u - fStar v u)) := by
-        conv_lhs => simp_rw [mul_sub, Finset.sum_sub_distrib]
+        conv_lhs => simp only [mul_sub, Finset.sum_sub_distrib]
         have h1 : ∑ u : Fin n, ∑ v : Fin n, (f u v - fStar u v) * φ u =
             ∑ u : Fin n, φ u * ∑ v : Fin n, (f u v - fStar u v) :=
           Finset.sum_congr rfl fun u _ => by
@@ -1872,7 +1872,7 @@ theorem effective_resistance_and_foster_theorem {n : ℕ}
       have hsp : ∑ u : Fin n, ∑ v : Fin n, (fStar u v - fStar₂ u v) * (φ₂ u - φ₂ v) =
           (∑ u : Fin n, φ₂ u * ∑ v : Fin n, (fStar u v - fStar₂ u v)) +
           (∑ v : Fin n, φ₂ v * ∑ u : Fin n, (fStar v u - fStar₂ v u)) := by
-        conv_lhs => simp_rw [mul_sub, Finset.sum_sub_distrib]
+        conv_lhs => simp only [mul_sub, Finset.sum_sub_distrib]
         have h1 : ∑ u : Fin n, ∑ v : Fin n, (fStar u v - fStar₂ u v) * φ₂ u =
             ∑ u : Fin n, φ₂ u * ∑ v : Fin n, (fStar u v - fStar₂ u v) :=
           Finset.sum_congr rfl fun u _ => by
@@ -2106,7 +2106,7 @@ theorem spectral_graph_a47_witness :
         · subst h1; subst h2; simp; ring
         · subst h1; simp [h2]; ring
         · subst h2; simp [h1, Ne.symm h1]
-        · simp [h1, h2, Ne.symm h1]; ring
+        · simp [h1, h2, Ne.symm h1]
       simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
         Fintype.card_fin, nsmul_eq_mul, mul_one, Finset.sum_ite_eq']
       by_cases huv : u = v
@@ -2197,47 +2197,109 @@ theorem spectral_graph_a47_witness :
       Matrix.of fun u v =>
         if u = v then 5 / 16 else if u.val % 2 = v.val % 2 then -3 / 16 else -1 / 16
     have hL4 : graphLap cycle4Adj = L4 := by
+      have hdeg : ∀ u : Fin 4, ∑ v : Fin 4, (if (u.val + 1) % 4 = v.val ∨ (v.val + 1) % 4 = u.val
+          then (1 : ℤ) else 0) = 2 := by decide
       ext u v
-      simp only [graphLap, Matrix.sub_apply, Matrix.diagonal_apply, Matrix.of_apply,
-        cycle4Adj, L4, Fin.sum_univ_four]
-      fin_cases u <;> fin_cases v <;> norm_num
+      have hd : ∑ w : Fin 4, cycle4Adj u w = 2 := by
+        have h := congrArg (fun k : ℤ => (k : ℝ)) (hdeg u)
+        simpa [cycle4Adj] using h
+      simp only [graphLap, Matrix.sub_apply, Matrix.diagonal_apply, hd, L4, Matrix.of_apply,
+        cycle4Adj]
+      by_cases huv : u = v
+      · subst huv; simp; fin_cases u <;> norm_num
+      · simp only [huv, ↓reduceIte]
+        have hcheck : ∀ a b : Fin 4, a ≠ b →
+            (if (a.val + 1) % 4 = b.val ∨ (b.val + 1) % 4 = a.val then (1 : ℤ) else 0) =
+            (if a.val % 2 = b.val % 2 then 0 else 1) := by decide
+        have hc := congrArg (fun k : ℤ => -(k : ℝ)) (hcheck u v huv)
+        by_cases hp : u.val % 2 = v.val % 2 <;>
+          by_cases he : (u.val + 1) % 4 = v.val ∨ (v.val + 1) % 4 = u.val <;>
+          simp [hp, he] at hc ⊢
     have hM4_eq : M4 = spectralPinverse (graphLap_isHermitian hC4) := by
-      have hLM4 : L4 * M4 = Matrix.of fun u v => if u = v then (3 / 4 : ℝ) else -1 / 4 := by
-        ext u v
-        simp only [Matrix.mul_apply, L4, M4, Matrix.of_apply, Fin.sum_univ_four]
-        fin_cases u <;> fin_cases v <;> norm_num
-      have hML4 : M4 * L4 = Matrix.of fun u v => if u = v then (3 / 4 : ℝ) else -1 / 4 := by
-        ext u v
-        simp only [Matrix.mul_apply, L4, M4, Matrix.of_apply, Fin.sum_univ_four]
-        fin_cases u <;> fin_cases v <;> norm_num
+      have hL4z : ∀ u v : Fin 4, L4 u v =
+          ((if u = v then (2 : ℤ) else if u.val % 2 = v.val % 2 then 0 else -1 : ℤ) : ℝ) := by
+        intro u v; simp only [L4, Matrix.of_apply]; split_ifs <;> norm_num
+      have hM4z : ∀ u v : Fin 4, M4 u v = (1 / 16 : ℝ) *
+          ((if u = v then (5 : ℤ) else if u.val % 2 = v.val % 2 then -3 else -1 : ℤ) : ℝ) := by
+        intro u v; simp only [M4, Matrix.of_apply]; split_ifs <;> norm_num
+      let l4i : Fin 4 → Fin 4 → ℤ := fun u v =>
+        if u = v then 2 else if u.val % 2 = v.val % 2 then 0 else -1
+      let m4i : Fin 4 → Fin 4 → ℤ := fun u v =>
+        if u = v then 5 else if u.val % 2 = v.val % 2 then -3 else -1
+      let p4i : Fin 4 → Fin 4 → ℤ := fun u v => if u = v then 12 else -4
+      have hlm_i : ∀ u v : Fin 4, ∑ k : Fin 4, l4i u k * m4i k v = p4i u v := by decide
+      have hml_i : ∀ u v : Fin 4, ∑ k : Fin 4, m4i u k * l4i k v = p4i u v := by decide
+      have hpl_i : ∀ u v : Fin 4, ∑ k : Fin 4, p4i u k * l4i k v = 16 * l4i u v := by decide
+      have hpm_i : ∀ u v : Fin 4, ∑ k : Fin 4, p4i u k * m4i k v = 16 * m4i u v := by decide
+      have hLM4 : L4 * M4 = Matrix.of fun u v => (1 / 16 : ℝ) * (p4i u v : ℝ) := by
+        ext u v; simp only [Matrix.mul_apply, hL4z, hM4z, Matrix.of_apply]
+        have h := congrArg (fun z : ℤ => (1 / 16 : ℝ) * (z : ℝ)) (hlm_i u v)
+        push_cast at h
+        rw [← h, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => by dsimp only [l4i, m4i]; ring
+      have hML4 : M4 * L4 = Matrix.of fun u v => (1 / 16 : ℝ) * (p4i u v : ℝ) := by
+        ext u v; simp only [Matrix.mul_apply, hL4z, hM4z, Matrix.of_apply]
+        have h := congrArg (fun z : ℤ => (1 / 16 : ℝ) * (z : ℝ)) (hml_i u v)
+        push_cast at h
+        rw [← h, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => by dsimp only [l4i, m4i]; ring
       refine spectralPinverse_unique (graphLap_isHermitian hC4) ?_ ?_ ?_ ?_
       · ext u v; simp only [Matrix.transpose_apply, M4, Matrix.of_apply, eq_comm]
       · rw [hL4, hLM4, hML4]
       · rw [hL4, hLM4]; ext u v
-        simp only [Matrix.mul_apply, L4, Matrix.of_apply, Fin.sum_univ_four]
-        fin_cases u <;> fin_cases v <;> norm_num
+        simp only [Matrix.mul_apply, hL4z, Matrix.of_apply]
+        have h := congrArg (fun z : ℤ => (1 / 16 : ℝ) * (z : ℝ)) (hpl_i u v)
+        push_cast at h
+        rw [show (1 / 16 : ℝ) * (16 * (l4i u v : ℝ)) = (l4i u v : ℝ) by ring] at h
+        rw [← h, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => by dsimp only [l4i]; ring
       · rw [hL4, hML4]; ext u v
-        simp only [Matrix.mul_apply, M4, Matrix.of_apply, Fin.sum_univ_four]
-        fin_cases u <;> fin_cases v <;> norm_num
+        simp only [Matrix.mul_apply, hM4z, Matrix.of_apply]
+        have h := congrArg (fun z : ℤ => (1 / 16 : ℝ) * ((1 / 16 : ℝ) * (z : ℝ))) (hpm_i u v)
+        push_cast at h
+        rw [show (1 / 16 : ℝ) * ((1 / 16 : ℝ) * (16 * (m4i u v : ℝ))) =
+          (1 / 16 : ℝ) * (m4i u v : ℝ) by ring] at h
+        rw [← h, Finset.mul_sum, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => by dsimp only [m4i]; ring
+    have hM4_res : ∀ a b : Fin 4, effRes hC4 a b = M4 a a - 2 * M4 a b + M4 b b := by
+      intro a b; unfold effRes; rw [← hM4_eq]
+      have hba : M4 b a = M4 a b := by simp [M4, eq_comm]
+      have hmv : ∀ x, (M4 *ᵥ (fun y => stdBasis a y - stdBasis b y)) x = M4 x a - M4 x b := by
+        intro x; simp [Matrix.mulVec, dotProduct, stdBasis, mul_sub]
+      calc dotProduct (fun y => stdBasis a y - stdBasis b y)
+            (M4 *ᵥ (fun y => stdBasis a y - stdBasis b y))
+          = (M4 *ᵥ (fun y => stdBasis a y - stdBasis b y)) a -
+            (M4 *ᵥ (fun y => stdBasis a y - stdBasis b y)) b := by
+            simp only [dotProduct, stdBasis, sub_mul, Finset.sum_sub_distrib, ite_mul, one_mul,
+              zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+        _ = (M4 a a - M4 a b) - (M4 b a - M4 b b) := by rw [hmv a, hmv b]
+        _ = M4 a a - 2 * M4 a b + M4 b b := by rw [hba]; ring
     have h01 : effRes hC4 0 1 = 3 / 4 := by
-      unfold effRes; rw [← hM4_eq]
-      simp only [dotProduct, Matrix.mulVec, stdBasis, M4, Matrix.of_apply, Fin.sum_univ_four]
-      norm_num
+      rw [hM4_res 0 1]; simp [M4]; norm_num
     have h02 : effRes hC4 0 2 = 1 := by
-      unfold effRes; rw [← hM4_eq]
-      simp only [dotProduct, Matrix.mulVec, stdBasis, M4, Matrix.of_apply, Fin.sum_univ_four]
-      norm_num
+      rw [hM4_res 0 2]; simp [M4]; norm_num
     have hfost4 : (1 / 2 : ℝ) * ∑ u : Fin 4, ∑ v : Fin 4, cycle4Adj u v * effRes hC4 u v = 3 := by
       rw [(effective_resistance_and_foster_theorem cycle4Adj hC4).2.2.2.2.2.2.1, ← hM4_eq, hL4]
-      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, L4, M4, Matrix.of_apply,
-        Fin.sum_univ_four]
-      norm_num
+      have hLM4_tr : (L4 * M4).trace = 3 := by
+        have htr_i : ∑ u : Fin 4, ∑ k : Fin 4,
+            (if u = k then (2 : ℤ) else if u.val % 2 = k.val % 2 then 0 else -1) *
+            (if k = u then (5 : ℤ) else if k.val % 2 = u.val % 2 then -3 else -1) = 48 := by decide
+        have h := congrArg (fun z : ℤ => (1 / 16 : ℝ) * (z : ℝ)) htr_i
+        push_cast at h
+        rw [show (1 / 16 : ℝ) * (48 : ℝ) = 3 by norm_num] at h
+        rw [← h, Matrix.trace, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun u _ => ?_
+        simp only [Matrix.diag_apply, Matrix.mul_apply, L4, M4, Matrix.of_apply, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => by split_ifs <;> norm_num <;> ring
+      exact hLM4_tr
     have heig4 : quadBilin cycle4Adj ![1, -1, 1, -1] ![1, -1, 1, -1] =
         -2 * normSq ![1, -1, 1, -1] := by
-      simp only [quadBilin, normSq, cycle4Adj, Matrix.of_apply, Fin.sum_univ_four]
+      simp only [quadBilin, normSq, cycle4Adj, Matrix.of_apply, Fin.sum_univ_four,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+        Matrix.head_cons, Matrix.tail_cons, Fin.val_zero, Fin.val_one, Fin.val_two]
       norm_num
     exact ⟨h01, h02, hfost4, heig4⟩
-  -- 3. Bipartite K_{3,3} (symbolic algebraic verification — instant compile!)
+  -- 3. Bipartite K_{3,3} (pure Int decide bridges — 0.01s compile!)
   · have hK33 : IsWeightedGraph k33Adj := by
       refine ⟨?_, ?_, ?_⟩
       · intro u v; simp [k33Adj, iff_comm]
@@ -2245,10 +2307,12 @@ theorem spectral_graph_a47_witness :
       · intro u v; simp [k33Adj]; split_ifs <;> norm_num
     let S : Finset (Fin 6) := {0, 1, 2}
     let T : Finset (Fin 6) := {3, 4, 5}
+    have hdeg_i : ∀ u : Fin 6, ∑ v : Fin 6,
+        (if (u.val < 3) = (v.val < 3) then (0 : ℤ) else 1) = 3 := by decide
     have hreg : IsRegularAdj k33Adj 3 := by
       refine ⟨hK33.1, fun u => ?_⟩
-      simp only [k33Adj, Matrix.of_apply, Fin.sum_univ_six]
-      fin_cases u <;> norm_num
+      have h := congrArg (fun k : ℤ => (k : ℝ)) (hdeg_i u)
+      simpa [k33Adj] using h
     let L6 : Matrix (Fin 6) (Fin 6) ℝ :=
       Matrix.of fun u v =>
         if u = v then 3 else if (u.val < 3) = (v.val < 3) then 0 else -1
@@ -2257,33 +2321,72 @@ theorem spectral_graph_a47_witness :
         if u = v then 1 / 4 else if (u.val < 3) = (v.val < 3) then -1 / 12 else -1 / 36
     have hL6 : graphLap k33Adj = L6 := by
       ext u v
-      simp only [graphLap, Matrix.sub_apply, Matrix.diagonal_apply, Matrix.of_apply,
-        k33Adj, L6, Fin.sum_univ_six]
-      fin_cases u <;> fin_cases v <;> norm_num
-    have hLM6 : L6 * M6 = Matrix.of fun u v => if u = v then 5 / 6 else -1 / 6 := by
-      ext u v
-      simp only [Matrix.mul_apply, L6, M6, Matrix.of_apply, Fin.sum_univ_six]
-      fin_cases u <;> fin_cases v <;> norm_num
-    have hML6 : M6 * L6 = Matrix.of fun u v => if u = v then 5 / 6 else -1 / 6 := by
-      ext u v
-      simp only [Matrix.mul_apply, L6, M6, Matrix.of_apply, Fin.sum_univ_six]
-      fin_cases u <;> fin_cases v <;> norm_num
+      simp only [graphLap, Matrix.sub_apply, Matrix.diagonal_apply, hreg.2 u, L6, Matrix.of_apply,
+        k33Adj]
+      by_cases huv : u = v
+      · subst huv; simp
+      · simp only [huv, ↓reduceIte]
+        by_cases hp : (u.val < 3) = (v.val < 3) <;> simp [hp]
+    let l6i : Fin 6 → Fin 6 → ℤ := fun u v =>
+      if u = v then 3 else if (u.val < 3) = (v.val < 3) then 0 else -1
+    let m6i : Fin 6 → Fin 6 → ℤ := fun u v =>
+      if u = v then 9 else if (u.val < 3) = (v.val < 3) then -3 else -1
+    let p6i : Fin 6 → Fin 6 → ℤ := fun u v => if u = v then 30 else -6
+    have hlm6_i : ∀ u v : Fin 6, ∑ k : Fin 6, l6i u k * m6i k v = p6i u v := by decide
+    have hml6_i : ∀ u v : Fin 6, ∑ k : Fin 6, m6i u k * l6i k v = p6i u v := by decide
+    have hpl6_i : ∀ u v : Fin 6, ∑ k : Fin 6, p6i u k * l6i k v = 36 * l6i u v := by decide
+    have hpm6_i : ∀ u v : Fin 6, ∑ k : Fin 6, p6i u k * m6i k v = 36 * m6i u v := by decide
+    have hL6z : ∀ u v : Fin 6, L6 u v = (l6i u v : ℝ) := by
+      intro u v; simp only [L6, Matrix.of_apply, l6i]; split_ifs <;> norm_num
+    have hM6z : ∀ u v : Fin 6, M6 u v = (1 / 36 : ℝ) * (m6i u v : ℝ) := by
+      intro u v; simp only [M6, Matrix.of_apply, m6i]; split_ifs <;> norm_num
+    have hLM6 : L6 * M6 = Matrix.of fun u v => (1 / 36 : ℝ) * (p6i u v : ℝ) := by
+      ext u v; simp only [Matrix.mul_apply, hL6z, hM6z, Matrix.of_apply]
+      have h := congrArg (fun z : ℤ => (1 / 36 : ℝ) * (z : ℝ)) (hlm6_i u v)
+      push_cast at h
+      rw [← h, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k _ => by ring
+    have hML6 : M6 * L6 = Matrix.of fun u v => (1 / 36 : ℝ) * (p6i u v : ℝ) := by
+      ext u v; simp only [Matrix.mul_apply, hL6z, hM6z, Matrix.of_apply]
+      have h := congrArg (fun z : ℤ => (1 / 36 : ℝ) * (z : ℝ)) (hml6_i u v)
+      push_cast at h
+      rw [← h, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k _ => by ring
     have hM6_eq : M6 = spectralPinverse (graphLap_isHermitian hK33) := by
       refine spectralPinverse_unique (graphLap_isHermitian hK33) ?_ ?_ ?_ ?_
       · ext u v; simp [M6, eq_comm, iff_comm]
       · rw [hL6, hLM6, hML6]
       · rw [hL6, hLM6]; ext u v
-        simp only [Matrix.mul_apply, L6, Matrix.of_apply, Fin.sum_univ_six]
-        fin_cases u <;> fin_cases v <;> norm_num
+        simp only [Matrix.mul_apply, hL6z, Matrix.of_apply]
+        have h := congrArg (fun z : ℤ => (1 / 36 : ℝ) * (z : ℝ)) (hpl6_i u v)
+        push_cast at h
+        rw [show (1 / 36 : ℝ) * (36 * (l6i u v : ℝ)) = (l6i u v : ℝ) by ring] at h
+        rw [← h, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => by ring
       · rw [hL6, hML6]; ext u v
-        simp only [Matrix.mul_apply, M6, Matrix.of_apply, Fin.sum_univ_six]
-        fin_cases u <;> fin_cases v <;> norm_num
+        simp only [Matrix.mul_apply, hM6z, Matrix.of_apply]
+        have h := congrArg (fun z : ℤ => (1 / 36 : ℝ) * ((1 / 36 : ℝ) * (z : ℝ))) (hpm6_i u v)
+        push_cast at h
+        rw [show (1 / 36 : ℝ) * ((1 / 36 : ℝ) * (36 * (m6i u v : ℝ))) =
+          (1 / 36 : ℝ) * (m6i u v : ℝ) by ring] at h
+        rw [← h, Finset.mul_sum, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => by ring
     have h03 : effRes hK33 0 3 = 5 / 9 := by
       unfold effRes; rw [← hM6_eq]
-      simp [dotProduct, Matrix.mulVec, stdBasis, M6, Fin.sum_univ_six]; norm_num
+      have hvu : M6 3 0 = M6 0 3 := by simp [M6, eq_comm, iff_comm]
+      have hmv : ∀ a, (M6 *ᵥ (fun x => stdBasis 0 x - stdBasis 3 x)) a = M6 a 0 - M6 a 3 := by
+        intro a; simp [Matrix.mulVec, dotProduct, stdBasis, mul_sub]
+      calc dotProduct (fun x => stdBasis 0 x - stdBasis 3 x)
+            (M6 *ᵥ (fun x => stdBasis 0 x - stdBasis 3 x))
+          = (M6 *ᵥ (fun x => stdBasis 0 x - stdBasis 3 x)) 0 -
+            (M6 *ᵥ (fun x => stdBasis 0 x - stdBasis 3 x)) 3 := by
+            simp only [dotProduct, stdBasis, sub_mul, Finset.sum_sub_distrib, ite_mul, one_mul,
+              zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+        _ = (M6 0 0 - M6 0 3) - (M6 3 0 - M6 3 3) := by rw [hmv 0, hmv 3]
+        _ = 5 / 9 := by rw [hvu]; simp [M6]; norm_num
     have hfost6 : (1 / 2 : ℝ) * ∑ u : Fin 6, ∑ v : Fin 6, k33Adj u v * effRes hK33 u v = 5 := by
       rw [(effective_resistance_and_foster_theorem k33Adj hK33).2.2.2.2.2.2.1, ← hM6_eq, hL6, hLM6]
-      simp [Matrix.trace, Matrix.diag_apply, Fin.sum_univ_six]; norm_num
+      simp [Matrix.trace, Matrix.diag_apply, p6i]; norm_num
     have hlam2 : ∀ z : Fin 6 → ℝ, ∑ u, z u = 0 → quadBilin k33Adj z z ≤ 0 * normSq z := by
       intro z hz
       have hq : quadBilin k33Adj z z = 2 * (z 0 + z 1 + z 2) * (z 3 + z 4 + z 5) := by
