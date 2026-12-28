@@ -1183,8 +1183,10 @@ theorem haar_mra_orthogonal_unet_and_a49_witness :
       rw [← Equiv.sum_comp e, Fintype.sum_prod_type]
       refine Finset.sum_congr rfl fun k _ => ?_
       rw [Fin.sum_univ_two]
-      have h0 : (⟨(e (k, 0)).val / 2, by dsimp only [e]; omega⟩ : Fin M) = k := Fin.ext (by dsimp only [e]; omega)
-      have h1 : (⟨(e (k, 1)).val / 2, by dsimp only [e]; omega⟩ : Fin M) = k := Fin.ext (by dsimp only [e]; omega)
+      have he0 : (e (k, 0)).val = 2 * k.val := by simp [e]
+      have he1 : (e (k, 1)).val = 2 * k.val + 1 := by simp [e]
+      have h0 : (⟨(e (k, 0)).val / 2, by rw [he0]; omega⟩ : Fin M) = k := Fin.ext (by dsimp only; rw [he0]; omega)
+      have h1 : (⟨(e (k, 1)).val / 2, by rw [he1]; omega⟩ : Fin M) = k := Fin.ext (by dsimp only; rw [he1]; omega)
       rw [h0, h1]
     rw [hpair]
     exact Finset.sum_congr rfl fun k _ => by ring
