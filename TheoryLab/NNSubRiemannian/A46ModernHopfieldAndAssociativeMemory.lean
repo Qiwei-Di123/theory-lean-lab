@@ -615,6 +615,7 @@ lemma hopfield_lipschitz_on_ball {M : ℕ} (hM : 0 < M) {β R Δ r : ℝ}
                   2 * (μ - ⟪X i, u⟫) * μ * (∑ j : Fin M, p j) +
                   (μ - ⟪X i, u⟫) ^ 2 * (∑ j : Fin M, p j) := by
                 simp_rw [h1, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.mul_sum]
+                rw [Finset.sum_add_distrib]
             _ = ∑ j : Fin M, p j * (⟪X j, u⟫ - μ) ^ 2 + (μ - ⟪X i, u⟫) ^ 2 := by
                 rw [hμ, hp_sum]; ring
         nlinarith [sq_nonneg (μ - ⟪X i, u⟫)]
@@ -1212,7 +1213,9 @@ theorem classical_hopfield_lyapunov_and_spurious_states {n : ℕ}
           linarith [classical_hopfield_flip_diff W hW_sym hW_diag s k]
         let b' : Fin n → Bool := fun i => decide (s' i = 1)
         have hb'_eq : toVec b' = s' := by
-          funext i; rcases hs'_bin i with h | h <;> simp [toVec, b', signBool, h] <;> norm_num
+          funext i; rcases hs'_bin i with h | h
+          · simp [toVec, b', signBool, h]
+          · simp [toVec, b', signBool, h]; norm_num
         have hmem : b' ∈ Finset.univ.filter fun b : Fin n → Bool =>
             classicalHopfieldEnergy W (toVec b) < classicalHopfieldEnergy W s := by
           rw [Finset.mem_filter]; exact ⟨Finset.mem_univ _, by rw [hb'_eq]; exact hlt⟩
@@ -1234,7 +1237,9 @@ theorem classical_hopfield_lyapunov_and_spurious_states {n : ℕ}
             linarith [classical_hopfield_flip_diff W hW_sym hW_diag s k]
           let b' : Fin n → Bool := fun i => decide (s' i = 1)
           have hb'_eq : toVec b' = s' := by
-            funext i; rcases hs'_bin i with h | h <;> simp [toVec, b', signBool, h] <;> norm_num
+            funext i; rcases hs'_bin i with h | h
+          · simp [toVec, b', signBool, h]
+          · simp [toVec, b', signBool, h]; norm_num
           have hsub : (Finset.univ.filter fun b : Fin n → Bool =>
               classicalHopfieldEnergy W (toVec b) < classicalHopfieldEnergy W s') ⊂
               (Finset.univ.filter fun b : Fin n → Bool =>
@@ -1408,7 +1413,7 @@ theorem hopfield_memory_a46_witness :
   · -- Part 3: n = 4, p = 2 classical Hopfield + p = 4 Walsh-Hadamard collapse
     -- Part 3 definitions in scope via dsimp only
     have h2_unit : ∀ μ i, ξ2 μ i ^ 2 = 1 := fun μ i => by
-      fin_cases μ <;> fin_cases i <;> simp [ξ2] <;> norm_num
+      fin_cases μ <;> fin_cases i <;> simp [ξ2]
     have h2_orth : ∀ μ ν : Fin 2, μ ≠ ν → ∑ j : Fin 4, ξ2 μ j * ξ2 ν j = 0 := by
       intro μ ν hμν
       fin_cases μ <;> fin_cases ν <;> first | exact absurd rfl hμν |
@@ -1423,7 +1428,7 @@ theorem hopfield_memory_a46_witness :
       (fun i => by simp [W, hebbianWeights]))
     have h2_st := (h3.2.2.2 ξ2 (by decide : 0 < 4) h2_unit h2_orth).2.2
     have h4_unit : ∀ μ i, ξ4 μ i ^ 2 = 1 := fun μ i => by
-      fin_cases μ <;> fin_cases i <;> simp [ξ4] <;> norm_num
+      fin_cases μ <;> fin_cases i <;> simp [ξ4]
     have h4_orth : ∀ μ ν : Fin 4, μ ≠ ν → ∑ j : Fin 4, ξ4 μ j * ξ4 ν j = 0 := by
       intro μ ν hμν
       fin_cases μ <;> fin_cases ν <;> first | exact absurd rfl hμν |
