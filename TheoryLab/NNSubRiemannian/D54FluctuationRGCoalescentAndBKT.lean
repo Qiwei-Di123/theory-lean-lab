@@ -503,7 +503,7 @@ theorem fluctuation_jarzynski_schnakenberg_and_tur.{u, v}
       have hc : p t i * ((p t i / π i)⁻¹ * (si / π i)) = si := by
         field_simp [(hpt i).ne', (hπp i).ne']
       rw [hc]; ring
-    have hsum_deriv := HasDerivAt.sum fun i (_ : i ∈ Finset.univ) => hderiv_each i
+    have hsum_deriv := HasDerivAt.fun_sum fun i (_ : i ∈ Finset.univ) => hderiv_each i
     have hval : ∑ i : S, (∑ j : S, (p t j * Q j i - p t i * Q i j)) * (Real.log (p t i / π i) + 1) =
         -schnakenbergEP Q (p t) := by
       have hzero_mass : ∑ i : S, ∑ j : S, (p t j * Q j i - p t i * Q i j) = 0 := by
@@ -557,7 +557,7 @@ theorem fluctuation_jarzynski_schnakenberg_and_tur.{u, v}
             _ = (p t i * Q i j) / (p t j * Q j i) := by field_simp [(hpt j).ne', hqjp.ne']
       simp_rw [hterm_eq]; ring
     refine ⟨hEP_nn, hEP_zero, ?_⟩
-    simpa only [Finset.sum_apply] using hsum_deriv.congr_deriv hval
+    exact hsum_deriv.congr_deriv hval
   · -- (4) Barato–Seifert TUR on unicyclic N-ring
     intro N kPos kNeg hN hkP hkN hne J D σdot
     have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
@@ -622,7 +622,7 @@ private lemma mat2_trace_pow (A : Matrix (Fin 2) (Fin 2) ℝ) (a b : ℝ)
   induction N using Nat.strong_induction_on with
   | h n ih =>
     match n with
-    | 0 => simp [Matrix.trace, Fin.sum_univ_two]; norm_num
+    | 0 => simp [Matrix.trace]; norm_num
     | 1 => simpa [pow_one] using htr
     | k + 2 =>
       have hpow : A ^ (k + 2) = A.trace • A ^ (k + 1) - A.det • A ^ k := by
@@ -745,20 +745,15 @@ private lemma ising_decimation_rg_aux (K : ℝ) :
     have hE2 : Real.exp K * Real.exp K = Real.exp (2 * K) := by rw [← Real.exp_add]; congr 1; ring
     have hEi2 : Real.exp (-K) * Real.exp (-K) = Real.exp (-(2 * K)) := by
       rw [← Real.exp_add]; congr 1; ring
-    have hcancel : Real.exp K * Real.exp (-K) = 1 := by rw [← Real.exp_add]; simp
-    have hcancel2 : Real.exp (-K) * Real.exp K = 1 := by rw [← Real.exp_add]; simp
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp only [isingT, Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply, smul_eq_mul,
-        Matrix.cons_val_zero, Matrix.cons_val_one, add_zero, sub_zero, hexp_rg, Real.exp_neg]
-    · rw [hE2, show (Real.exp K)⁻¹ * (Real.exp K)⁻¹ = Real.exp (-(2 * K)) by
-        rw [← Real.exp_neg, hEi2],
+      simp [isingT, Matrix.mul_apply, Fin.sum_univ_two, hexp_rg, Real.exp_neg]
+    · rw [← Real.exp_neg, hE2, hEi2,
         show 2 * Real.sqrt (Real.cosh (2 * K)) * Real.sqrt (Real.cosh (2 * K)) =
           2 * Real.sqrt (Real.cosh (2 * K)) ^ 2 by ring,
         Real.sq_sqrt hc_pos.le, Real.cosh_eq]; ring
-    · rw [← Real.exp_neg, hcancel, hcancel2]; field_simp [hsq_pos.ne']
-    · rw [← Real.exp_neg, hcancel, hcancel2]; field_simp [hsq_pos.ne']
-    · rw [hE2, show (Real.exp K)⁻¹ * (Real.exp K)⁻¹ = Real.exp (-(2 * K)) by
-        rw [← Real.exp_neg, hEi2],
+    · field_simp [hsq_pos.ne']
+    · field_simp [hsq_pos.ne']
+    · rw [← Real.exp_neg, hE2, hEi2,
         show 2 * Real.sqrt (Real.cosh (2 * K)) * Real.sqrt (Real.cosh (2 * K)) =
           2 * Real.sqrt (Real.cosh (2 * K)) ^ 2 by ring,
         Real.sq_sqrt hc_pos.le, Real.cosh_eq]; ring
@@ -906,7 +901,7 @@ theorem ising_rg_kramers_wannier_and_wilson_fisher :
         calc Real.exp (2 * K) * Real.cosh h ^ 2 - Real.exp (2 * K) * ((Real.exp h - Real.exp (-h)) / 2) ^ 2
             = Real.exp (2 * K) * (Real.cosh h ^ 2 - ((Real.exp h - Real.exp (-h)) / 2) ^ 2) := by ring
           _ = Real.exp (2 * K) := by rw [hch, mul_one]
-      linarith
+      rw [show (-2 : ℝ) * K = -(2 * K) by ring]; linarith
     exact ⟨htr_eq.symm, hdet_eq.symm, hdet_sinh, fun N => mat2_trace_pow _ _ _ htr_eq hdet_eq N⟩
   · -- (2) Zero-field correlation length
     intro K hK
@@ -1562,11 +1557,17 @@ theorem bkt_rg_and_lotka_volterra_competition :
     refine ⟨fun ℓ hℓ => ?_, ?_, ?_⟩
     · have hs := hsinh_pos ℓ hℓ
       have hch := Real.cosh_sq_sub_sinh_sq (a * ℓ + c)
+      have hs2 : Real.sinh (a * ℓ + c) ^ 2 ≠ 0 := pow_ne_zero 2 hs.ne'
       have hinv : x ℓ ^ 2 - A * y ℓ ^ 2 = a ^ 2 := by
         dsimp only [x, y]
         rw [div_pow, div_pow, div_pow, Real.sq_sqrt hA.le]
-        field_simp [hs.ne', hA.ne']
-        linear_combination a ^ 2 * hch
+        rw [show A * (a ^ 2 / A / Real.sinh (a * ℓ + c) ^ 2) = a ^ 2 / Real.sinh (a * ℓ + c) ^ 2 by
+          field_simp [hA.ne', hs2]]
+        rw [show (a * Real.cosh (a * ℓ + c)) ^ 2 / Real.sinh (a * ℓ + c) ^ 2 -
+            a ^ 2 / Real.sinh (a * ℓ + c) ^ 2 =
+            a ^ 2 * (Real.cosh (a * ℓ + c) ^ 2 - 1) / Real.sinh (a * ℓ + c) ^ 2 by ring]
+        rw [show Real.cosh (a * ℓ + c) ^ 2 - 1 = Real.sinh (a * ℓ + c) ^ 2 by linarith [hch]]
+        field_simp [hs2]
       have harg : HasDerivAt (fun u => a * u + c) a ℓ := by
         simpa using ((hasDerivAt_id ℓ).const_mul a).add_const c
       have hx' : HasDerivAt x (-A * y ℓ ^ 2) ℓ := by
@@ -1575,8 +1576,12 @@ theorem bkt_rg_and_lotka_volterra_competition :
         refine h.congr_deriv ?_
         dsimp only [y, Function.comp_def]
         rw [div_pow, div_pow, Real.sq_sqrt hA.le]
-        field_simp [hs.ne', hA.ne']
-        linear_combination -a ^ 2 * hch
+        rw [show -A * (a ^ 2 / A / Real.sinh (a * ℓ + c) ^ 2) = -a ^ 2 / Real.sinh (a * ℓ + c) ^ 2 by
+          field_simp [hA.ne', hs2]]
+        rw [show (a * (Real.sinh (a * ℓ + c) * a) * Real.sinh (a * ℓ + c) -
+            a * Real.cosh (a * ℓ + c) * (Real.cosh (a * ℓ + c) * a)) / Real.sinh (a * ℓ + c) ^ 2 =
+            -a ^ 2 * (Real.cosh (a * ℓ + c) ^ 2 - Real.sinh (a * ℓ + c) ^ 2) / Real.sinh (a * ℓ + c) ^ 2 by ring]
+        rw [hch]; ring
       have hy' : HasDerivAt y (-x ℓ * y ℓ) ℓ := by
         have h := (hasDerivAt_const ℓ (a / Real.sqrt A)).div
           ((Real.hasDerivAt_sinh _).comp ℓ harg) hs.ne'
@@ -1593,12 +1598,11 @@ theorem bkt_rg_and_lotka_volterra_competition :
         set z := a * ℓ + c
         have hz_pos : 0 < z := by nlinarith
         have hm : Real.exp z * Real.exp (-2 * z) = Real.exp (-z) := by rw [← Real.exp_add]; congr 1; ring
-        have hne1 : Real.exp z - Real.exp (-z) ≠ 0 := by
-          intro h; have := Real.exp_injective (sub_eq_zero.mp h); linarith
-        have h1ne : 1 - Real.exp (-2 * z) ≠ 0 := by
-          intro h; have : Real.exp (-2 * z) = 1 := by linarith
-          have := Real.exp_injective (this.trans Real.exp_zero.symm); linarith
-        field_simp [hne1, h1ne]; linear_combination -2 * a * hm
+        rw [show (1 + Real.exp (-2 * z)) / (1 - Real.exp (-2 * z)) =
+            (Real.exp z * (1 + Real.exp (-2 * z))) / (Real.exp z * (1 - Real.exp (-2 * z))) by
+              rw [mul_div_mul_left _ _ (Real.exp_pos z).ne'],
+          mul_add, mul_sub, mul_one, hm]
+        ring
       have hexp0 : Tendsto (fun ℓ : ℝ => Real.exp (-2 * (a * ℓ + c))) atTop (nhds 0) :=
         Real.tendsto_exp_atBot.comp
           ((tendsto_atBot_add_const_right _ (-2 * c)
@@ -1645,11 +1649,17 @@ theorem bkt_rg_and_lotka_volterra_competition :
       have hs : 0 < Real.sin (b * ℓ + θ0) := Real.sin_pos_of_pos_of_lt_pi harg_pos harg_lt
       have hcs : Real.sin (b * ℓ + θ0) ^ 2 + Real.cos (b * ℓ + θ0) ^ 2 = 1 :=
         Real.sin_sq_add_cos_sq _
+      have hs2 : Real.sin (b * ℓ + θ0) ^ 2 ≠ 0 := pow_ne_zero 2 hs.ne'
       have hinv : x ℓ ^ 2 - A * y ℓ ^ 2 = -b ^ 2 := by
         dsimp only [x, y]
         rw [div_pow, div_pow, div_pow, Real.sq_sqrt hA.le]
-        field_simp [hs.ne', hA.ne']
-        linear_combination b ^ 2 * hcs
+        rw [show A * (b ^ 2 / A / Real.sin (b * ℓ + θ0) ^ 2) = b ^ 2 / Real.sin (b * ℓ + θ0) ^ 2 by
+          field_simp [hA.ne', hs2]]
+        rw [show (b * Real.cos (b * ℓ + θ0)) ^ 2 / Real.sin (b * ℓ + θ0) ^ 2 -
+            b ^ 2 / Real.sin (b * ℓ + θ0) ^ 2 =
+            b ^ 2 * (Real.cos (b * ℓ + θ0) ^ 2 - 1) / Real.sin (b * ℓ + θ0) ^ 2 by ring]
+        rw [show Real.cos (b * ℓ + θ0) ^ 2 - 1 = -Real.sin (b * ℓ + θ0) ^ 2 by linarith [hcs]]
+        field_simp [hs2]
       have harg : HasDerivAt (fun u => b * u + θ0) b ℓ := by
         simpa using ((hasDerivAt_id ℓ).const_mul b).add_const θ0
       have hx' : HasDerivAt x (-A * y ℓ ^ 2) ℓ := by
@@ -1658,8 +1668,12 @@ theorem bkt_rg_and_lotka_volterra_competition :
         refine h.congr_deriv ?_
         dsimp only [y, Function.comp_def]
         rw [div_pow, div_pow, Real.sq_sqrt hA.le]
-        field_simp [hs.ne', hA.ne']
-        linear_combination -b ^ 2 * hcs
+        rw [show -A * (b ^ 2 / A / Real.sin (b * ℓ + θ0) ^ 2) = -b ^ 2 / Real.sin (b * ℓ + θ0) ^ 2 by
+          field_simp [hA.ne', hs2]]
+        rw [show (b * (-Real.sin (b * ℓ + θ0) * b) * Real.sin (b * ℓ + θ0) -
+            b * Real.cos (b * ℓ + θ0) * (Real.cos (b * ℓ + θ0) * b)) / Real.sin (b * ℓ + θ0) ^ 2 =
+            -b ^ 2 * (Real.sin (b * ℓ + θ0) ^ 2 + Real.cos (b * ℓ + θ0) ^ 2) / Real.sin (b * ℓ + θ0) ^ 2 by ring]
+        rw [hcs]; ring
       have hy' : HasDerivAt y (-x ℓ * y ℓ) ℓ := by
         have h := (hasDerivAt_const ℓ (b / Real.sqrt A)).div
           ((Real.hasDerivAt_sin _).comp ℓ harg) hs.ne'
