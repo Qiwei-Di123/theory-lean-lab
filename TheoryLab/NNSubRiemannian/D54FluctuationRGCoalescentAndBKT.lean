@@ -495,10 +495,14 @@ theorem fluctuation_jarzynski_schnakenberg_and_tur.{u, v}
       have hdiv : HasDerivAt (fun s => p s i / π i)
           ((∑ j : S, (p t j * Q j i - p t i * Q i j)) / π i) t := (hpderiv i).div_const (π i)
       have hlog := (Real.hasDerivAt_log (div_pos (hpt i) (hπp i)).ne').comp t hdiv
+      set si : ℝ := ∑ j : S, (p t j * Q j i - p t i * Q i j)
       have hm := (hpderiv i).mul hlog
       refine hm.congr_deriv ?_
-      field_simp [(hpt i).ne', (hπp i).ne']
-      ring
+      change si * Real.log (p t i / π i) + p t i * ((p t i / π i)⁻¹ * (si / π i)) =
+        si * (Real.log (p t i / π i) + 1)
+      have hc : p t i * ((p t i / π i)⁻¹ * (si / π i)) = si := by
+        field_simp [(hpt i).ne', (hπp i).ne']
+      rw [hc]; ring
     have hsum_deriv := HasDerivAt.sum fun i (_ : i ∈ Finset.univ) => hderiv_each i
     have hval : ∑ i : S, (∑ j : S, (p t j * Q j i - p t i * Q i j)) * (Real.log (p t i / π i) + 1) =
         -schnakenbergEP Q (p t) := by
@@ -553,7 +557,7 @@ theorem fluctuation_jarzynski_schnakenberg_and_tur.{u, v}
             _ = (p t i * Q i j) / (p t j * Q j i) := by field_simp [(hpt j).ne', hqjp.ne']
       simp_rw [hterm_eq]; ring
     refine ⟨hEP_nn, hEP_zero, ?_⟩
-    exact hsum_deriv.congr_deriv hval
+    simpa only [Finset.sum_apply] using hsum_deriv.congr_deriv hval
   · -- (4) Barato–Seifert TUR on unicyclic N-ring
     intro N kPos kNeg hN hkP hkN hne J D σdot
     have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
@@ -612,7 +616,7 @@ private lemma mat2_trace_pow (A : Matrix (Fin 2) (Fin 2) ℝ) (a b : ℝ)
     ∀ N : ℕ, (A ^ N).trace = a ^ N + b ^ N := by
   have hch : A * A = A.trace • A - A.det • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [Matrix.trace, Matrix.det_fin_two, Matrix.mul_apply, Fin.sum_univ_two, Matrix.diag] <;>
+      simp [Matrix.trace, Matrix.det_fin_two, Matrix.mul_apply, Matrix.diag] <;>
       ring
   intro N
   induction N using Nat.strong_induction_on with
@@ -717,13 +721,115 @@ private lemma wilson_fisher_aux (ε b u0 : ℝ) (hb : 0 < b) (hu0 : 0 < u0) :
         Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (by linarith))
       have hden1 : Tendsto (fun t : ℝ => 1 + (ε / (b * u0) - 1) * Real.exp (-ε * t)) atTop (nhds 1) := by
         simpa using (hexp0.const_mul (ε / (b * u0) - 1)).const_add 1
-      simpa using tendsto_const_nhds.div hden1 one_ne_zero
+      simpa [u] using (tendsto_const_nhds (x := ε / b)).div hden1 one_ne_zero
     · have h1 : HasDerivAt (fun v => ε * v) ε (ε / b) := by
         simpa using (hasDerivAt_id (ε / b)).const_mul ε
       have h2 : HasDerivAt (fun v => b * v ^ 2) (b * (2 * (ε / b))) (ε / b) := by
         simpa using ((hasDerivAt_pow 2 (ε / b)).const_mul b)
       convert h1.sub h2 using 1
       field_simp [hb.ne']; ring
+
+private lemma ising_decimation_rg_aux (K : ℝ) :
+    isingT K 0 * isingT K 0 = (2 * Real.sqrt (Real.cosh (2 * K))) • isingT (isingRG K) 0 ∧
+    Real.tanh (isingRG K) = Real.tanh K ^ 2 ∧
+    (∀ t : ℕ, Real.tanh (isingRG^[t] K) = Real.tanh K ^ (2 ^ t)) ∧
+    (0 ≤ K → Tendsto (fun t : ℕ => isingRG^[t] K) atTop (nhds 0)) := by
+  have hc_pos : 0 < Real.cosh (2 * K) := Real.cosh_pos _
+  have hexp_rg : Real.exp (isingRG K) = Real.sqrt (Real.cosh (2 * K)) := by
+    have hsq : Real.exp (isingRG K) ^ 2 = Real.cosh (2 * K) := by
+      rw [← Real.exp_nat_mul, isingRG, show (2 : ℕ) * ((1 / 2 : ℝ) * Real.log (Real.cosh (2 * K))) =
+        Real.log (Real.cosh (2 * K)) by push_cast; ring, Real.exp_log hc_pos]
+    rw [← hsq, Real.sqrt_sq (Real.exp_pos _).le]
+  have hmat : isingT K 0 * isingT K 0 = (2 * Real.sqrt (Real.cosh (2 * K))) • isingT (isingRG K) 0 := by
+    have hsq_pos : 0 < Real.sqrt (Real.cosh (2 * K)) := Real.sqrt_pos.mpr hc_pos
+    have hE2 : Real.exp K * Real.exp K = Real.exp (2 * K) := by rw [← Real.exp_add]; congr 1; ring
+    have hEi2 : Real.exp (-K) * Real.exp (-K) = Real.exp (-(2 * K)) := by
+      rw [← Real.exp_add]; congr 1; ring
+    have hcancel : Real.exp K * Real.exp (-K) = 1 := by rw [← Real.exp_add]; simp
+    have hcancel2 : Real.exp (-K) * Real.exp K = 1 := by rw [← Real.exp_add]; simp
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp only [isingT, Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply, smul_eq_mul,
+        Matrix.cons_val_zero, Matrix.cons_val_one, add_zero, sub_zero, hexp_rg, Real.exp_neg]
+    · rw [hE2, show (Real.exp K)⁻¹ * (Real.exp K)⁻¹ = Real.exp (-(2 * K)) by
+        rw [← Real.exp_neg, hEi2],
+        show 2 * Real.sqrt (Real.cosh (2 * K)) * Real.sqrt (Real.cosh (2 * K)) =
+          2 * Real.sqrt (Real.cosh (2 * K)) ^ 2 by ring,
+        Real.sq_sqrt hc_pos.le, Real.cosh_eq]; ring
+    · rw [← Real.exp_neg, hcancel, hcancel2]; field_simp [hsq_pos.ne']
+    · rw [← Real.exp_neg, hcancel, hcancel2]; field_simp [hsq_pos.ne']
+    · rw [hE2, show (Real.exp K)⁻¹ * (Real.exp K)⁻¹ = Real.exp (-(2 * K)) by
+        rw [← Real.exp_neg, hEi2],
+        show 2 * Real.sqrt (Real.cosh (2 * K)) * Real.sqrt (Real.cosh (2 * K)) =
+          2 * Real.sqrt (Real.cosh (2 * K)) ^ 2 by ring,
+        Real.sq_sqrt hc_pos.le, Real.cosh_eq]; ring
+  have htanh_rg : ∀ x : ℝ, Real.tanh (isingRG x) = Real.tanh x ^ 2 := fun x => by
+    have hcx : 0 < Real.cosh (2 * x) := Real.cosh_pos _
+    have hex2 : Real.exp (2 * isingRG x) = Real.cosh (2 * x) := by
+      rw [isingRG, show 2 * ((1 / 2 : ℝ) * Real.log (Real.cosh (2 * x))) =
+        Real.log (Real.cosh (2 * x)) by ring, Real.exp_log hcx]
+    rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq,
+      Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq]
+    have h1 : (Real.exp (isingRG x) - Real.exp (-isingRG x)) /
+        (Real.exp (isingRG x) + Real.exp (-isingRG x)) =
+        (Real.exp (2 * isingRG x) - 1) / (Real.exp (2 * isingRG x) + 1) := by
+      have hmul : Real.exp (isingRG x) * Real.exp (isingRG x) = Real.exp (2 * isingRG x) := by
+        rw [← Real.exp_add]; congr 1; ring
+      have he_ne : Real.exp (isingRG x) ≠ 0 := (Real.exp_pos _).ne'
+      rw [Real.exp_neg]
+      field_simp [he_ne, show Real.exp (isingRG x) + (Real.exp (isingRG x))⁻¹ ≠ 0 by positivity,
+        show Real.exp (2 * isingRG x) + 1 ≠ 0 by positivity]
+      nlinarith [hmul]
+    rw [div_div_div_cancel_right₀ (by norm_num : (2 : ℝ) ≠ 0), h1, hex2, Real.cosh_eq]
+    have hm1 : Real.exp x * Real.exp x = Real.exp (2 * x) := by rw [← Real.exp_add]; congr 1; ring
+    have hm2 : Real.exp (-x) * Real.exp (-x) = Real.exp (-(2 * x)) := by
+      rw [← Real.exp_add]; congr 1; ring
+    have hm3 : Real.exp x * Real.exp (-x) = 1 := by rw [← Real.exp_add]; simp
+    field_simp [show (Real.exp (2 * x) + Real.exp (-(2 * x))) / 2 + 1 ≠ 0 by positivity,
+      show (Real.exp x + Real.exp (-x)) / 2 ≠ 0 by positivity]
+    nlinarith [hm1, hm2, hm3]
+  have hiter : ∀ t : ℕ, Real.tanh (isingRG^[t] K) = Real.tanh K ^ (2 ^ t) := fun t => by
+    induction t with
+    | zero => simp
+    | succ k ih =>
+      rw [Function.iterate_succ_apply', htanh_rg, ih, ← pow_mul, pow_succ]
+  have hlim : 0 ≤ K → Tendsto (fun t : ℕ => isingRG^[t] K) atTop (nhds 0) := fun hK => by
+    have ht_nn : 0 ≤ Real.tanh K := by
+      rw [Real.tanh_eq_sinh_div_cosh]
+      exact div_nonneg (Real.sinh_nonneg_iff.mpr hK) (Real.cosh_pos K).le
+    have ht_lt : Real.tanh K < 1 := by
+      rw [Real.tanh_eq_sinh_div_cosh, div_lt_one (Real.cosh_pos K), Real.sinh_eq, Real.cosh_eq]
+      linarith [Real.exp_pos (-K)]
+    have hpow_lim : Tendsto (fun t : ℕ => Real.tanh K ^ (2 ^ t)) atTop (nhds 0) :=
+      (tendsto_pow_atTop_nhds_zero_of_lt_one ht_nn ht_lt).comp
+        (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : 1 < 2))
+    have hrecover : ∀ x : ℝ, 0 ≤ x →
+        x = (1 / 2 : ℝ) * Real.log ((1 + Real.tanh x) / (1 - Real.tanh x)) := fun x _ => by
+      rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq]
+      have hpos1 : Real.exp x + Real.exp (-x) ≠ 0 := by positivity
+      have heq : (1 + (Real.exp x - Real.exp (-x)) / 2 / ((Real.exp x + Real.exp (-x)) / 2)) /
+          (1 - (Real.exp x - Real.exp (-x)) / 2 / ((Real.exp x + Real.exp (-x)) / 2)) =
+          Real.exp (2 * x) := by
+        rw [show Real.exp (2 * x) = Real.exp x / Real.exp (-x) by
+          rw [← Real.exp_sub]; congr 1; ring]
+        field_simp [hpos1, (Real.exp_pos (-x)).ne']
+        ring
+      rw [heq, Real.log_exp]; ring
+    have hnn_iter : ∀ t : ℕ, 0 ≤ isingRG^[t] K := fun t => by
+      induction t with
+      | zero => exact hK
+      | succ k _ =>
+        rw [Function.iterate_succ_apply', isingRG]
+        exact mul_nonneg (by norm_num) (Real.log_nonneg (Real.one_le_cosh _))
+    have heq_fn : (fun t : ℕ => isingRG^[t] K) =
+        (fun t : ℕ => (1 / 2 : ℝ) * Real.log ((1 + Real.tanh K ^ (2 ^ t)) / (1 - Real.tanh K ^ (2 ^ t)))) := by
+      funext t; rw [hrecover _ (hnn_iter t), hiter t]
+    rw [heq_fn]
+    have h1 : Tendsto (fun t : ℕ => (1 + Real.tanh K ^ (2 ^ t)) / (1 - Real.tanh K ^ (2 ^ t)))
+        atTop (nhds ((1 + 0) / (1 - 0))) :=
+      (tendsto_const_nhds.add hpow_lim).div (tendsto_const_nhds.sub hpow_lim) (by norm_num)
+    have h2 := (Real.continuousAt_log (by norm_num : ((1 + 0) / (1 - 0) : ℝ) ≠ 0)).tendsto.comp h1
+    simpa using h2.const_mul (1 / 2 : ℝ)
+  exact ⟨hmat, htanh_rg K, hiter, hlim⟩
 
 /-- **Master Theorem 2 (`D54`)**: Exact 1D Ising transfer matrix & correlation length,
 exact decimation RG flow proving no finite-`T` transition in 1D, exact 2D Kramers–Wannier
@@ -795,15 +901,17 @@ theorem ising_rg_kramers_wannier_and_wilson_fisher :
       rw [hprod, Real.sq_sqrt hsq, ← Real.exp_nat_mul, show (2 : ℕ) * K = 2 * K by norm_num, Real.sinh_eq]
       have hch := Real.cosh_sq_sub_sinh_sq h
       rw [Real.sinh_eq] at hch ⊢
-      have hposE := Real.exp_pos (2 * K)
       have : Real.exp (2 * K) * Real.cosh h ^ 2 - Real.exp (2 * K) * ((Real.exp h - Real.exp (-h)) / 2) ^ 2 =
-          Real.exp (2 * K) := by nlinarith
+          Real.exp (2 * K) := by
+        calc Real.exp (2 * K) * Real.cosh h ^ 2 - Real.exp (2 * K) * ((Real.exp h - Real.exp (-h)) / 2) ^ 2
+            = Real.exp (2 * K) * (Real.cosh h ^ 2 - ((Real.exp h - Real.exp (-h)) / 2) ^ 2) := by ring
+          _ = Real.exp (2 * K) := by rw [hch, mul_one]
       linarith
     exact ⟨htr_eq.symm, hdet_eq.symm, hdet_sinh, fun N => mat2_trace_pow _ _ _ htr_eq hdet_eq N⟩
   · -- (2) Zero-field correlation length
     intro K hK
     have hsq : Real.sqrt (Real.exp (2 * K) * Real.sinh 0 ^ 2 + Real.exp (-2 * K)) = Real.exp (-K) := by
-      simp only [Real.sinh_zero, sq, mul_zero, zero_mul, zero_add]
+      simp only [Real.sinh_zero, sq, mul_zero, zero_add]
       rw [show Real.exp (-2 * K) = (Real.exp (-K)) ^ 2 by rw [← Real.exp_nat_mul]; congr 1; ring]
       exact Real.sqrt_sq (Real.exp_pos _).le
     have hlp : isingLamP K 0 = 2 * Real.cosh K := by
@@ -885,7 +993,7 @@ theorem ising_rg_kramers_wannier_and_wilson_fisher :
         have h1 : (1 + x) / (1 - x) = 1 + 2 * x / (1 - x) := by
           field_simp [show 1 - x ≠ 0 by linarith]; ring
         rw [h1]
-        have h2 := Real.log_le_sub_one_of_pos (show 0 < 1 + 2 * x / (1 - x) by have : 0 < 1 - x := by linarith; positivity)
+        have h2 := Real.log_le_sub_one_of_pos (add_pos one_pos (div_pos (by linarith : 0 < 2 * x) (by linarith : 0 < 1 - x)))
         have h3 : 2 * x / (1 - x) ≤ 4 * x := by
           rw [div_le_iff₀ (show 0 < 1 - x by linarith)]; nlinarith
         linarith
@@ -932,7 +1040,7 @@ theorem ising_rg_kramers_wannier_and_wilson_fisher :
         have h1 : (1 + x) / (1 - x) = 1 + 2 * x / (1 - x) := by
           field_simp [show 1 - x ≠ 0 by linarith]; ring
         rw [h1]
-        have h2 := Real.log_le_sub_one_of_pos (show 0 < 1 + 2 * x / (1 - x) by have : 0 < 1 - x := by linarith; positivity)
+        have h2 := Real.log_le_sub_one_of_pos (add_pos one_pos (div_pos (by linarith : 0 < 2 * x) (by linarith : 0 < 1 - x)))
         have h3 : 2 * x / (1 - x) ≤ 4 * x := by
           rw [div_le_iff₀ (show 0 < 1 - x by linarith)]; nlinarith
         linarith
@@ -943,92 +1051,7 @@ theorem ising_rg_kramers_wannier_and_wilson_fisher :
             one_div_le_one_div_of_le (by rw [← hlog_eq]; exact hneglog_pos) hlog_ub
     exact hsq hx_le
   · -- (3) Exact 1D Ising decimation RG
-    intro K
-    have hc_pos : 0 < Real.cosh (2 * K) := Real.cosh_pos _
-    have hexp_rg : Real.exp (isingRG K) = Real.sqrt (Real.cosh (2 * K)) := by
-      have hsq : Real.exp (isingRG K) ^ 2 = Real.cosh (2 * K) := by
-        rw [← Real.exp_nat_mul, isingRG, show (2 : ℕ) * ((1 / 2 : ℝ) * Real.log (Real.cosh (2 * K))) =
-          Real.log (Real.cosh (2 * K)) by push_cast; ring, Real.exp_log hc_pos]
-      rw [← hsq, Real.sqrt_sq (Real.exp_pos _).le]
-    have hmat : isingT K 0 * isingT K 0 = (2 * Real.sqrt (Real.cosh (2 * K))) • isingT (isingRG K) 0 := by
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp [isingT, Matrix.mul_apply, Fin.sum_univ_two, hexp_rg, Real.exp_neg, Real.cosh_eq]
-      · rw [Real.sq_sqrt hc_pos.le, show K + K = 2 * K by ring,
-          show -K + -K = -(2 * K) by ring]; ring
-      · rw [show K + -K = 0 by ring, show -K + K = 0 by ring, Real.exp_zero]
-        field_simp [(Real.sqrt_pos.mpr hc_pos).ne']
-      · rw [show -K + K = 0 by ring, show K + -K = 0 by ring, Real.exp_zero]
-        field_simp [(Real.sqrt_pos.mpr hc_pos).ne']
-      · rw [Real.sq_sqrt hc_pos.le, show -K + -K = -(2 * K) by ring,
-          show K + K = 2 * K by ring]; ring
-    have htanh_rg : ∀ x : ℝ, Real.tanh (isingRG x) = Real.tanh x ^ 2 := fun x => by
-      have hcx : 0 < Real.cosh (2 * x) := Real.cosh_pos _
-      have hex2 : Real.exp (2 * isingRG x) = Real.cosh (2 * x) := by
-        rw [isingRG, show 2 * ((1 / 2 : ℝ) * Real.log (Real.cosh (2 * x))) =
-          Real.log (Real.cosh (2 * x)) by ring, Real.exp_log hcx]
-      rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq,
-        Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq]
-      have h1 : (Real.exp (isingRG x) - Real.exp (-isingRG x)) /
-          (Real.exp (isingRG x) + Real.exp (-isingRG x)) =
-          (Real.exp (2 * isingRG x) - 1) / (Real.exp (2 * isingRG x) + 1) := by
-        have hmul : Real.exp (isingRG x) * Real.exp (isingRG x) = Real.exp (2 * isingRG x) := by
-          rw [← Real.exp_add]; congr 1; ring
-        have he_ne : Real.exp (isingRG x) ≠ 0 := (Real.exp_pos _).ne'
-        rw [Real.exp_neg]
-        field_simp [he_ne, show Real.exp (isingRG x) + (Real.exp (isingRG x))⁻¹ ≠ 0 by positivity,
-          show Real.exp (2 * isingRG x) + 1 ≠ 0 by positivity]
-        nlinarith [hmul]
-      rw [div_div_div_cancel_right₀ (by norm_num : (2 : ℝ) ≠ 0), h1, hex2, Real.cosh_eq]
-      have hm1 : Real.exp x * Real.exp x = Real.exp (2 * x) := by rw [← Real.exp_add]; congr 1; ring
-      have hm2 : Real.exp (-x) * Real.exp (-x) = Real.exp (-(2 * x)) := by
-        rw [← Real.exp_add]; congr 1; ring
-      have hm3 : Real.exp x * Real.exp (-x) = 1 := by rw [← Real.exp_add]; simp
-      field_simp [show (Real.exp (2 * x) + Real.exp (-(2 * x))) / 2 + 1 ≠ 0 by positivity,
-        show (Real.exp x + Real.exp (-x)) / 2 ≠ 0 by positivity]
-      nlinarith [hm1, hm2, hm3]
-    have hiter : ∀ t : ℕ, Real.tanh (isingRG^[t] K) = Real.tanh K ^ (2 ^ t) := fun t => by
-      induction t with
-      | zero => simp
-      | succ k ih =>
-        rw [Function.iterate_succ_apply', htanh_rg, ih, ← pow_mul, pow_succ]
-    have hlim : 0 ≤ K → Tendsto (fun t : ℕ => isingRG^[t] K) atTop (nhds 0) := fun hK => by
-      have ht_nn : 0 ≤ Real.tanh K := by
-        rw [Real.tanh_eq_sinh_div_cosh]
-        exact div_nonneg (Real.sinh_nonneg_iff.mpr hK) (Real.cosh_pos K).le
-      have ht_lt : Real.tanh K < 1 := by
-        rw [Real.tanh_eq_sinh_div_cosh, div_lt_one (Real.cosh_pos K), Real.sinh_eq, Real.cosh_eq]
-        linarith [Real.exp_pos (-K)]
-      have hpow_lim : Tendsto (fun t : ℕ => Real.tanh K ^ (2 ^ t)) atTop (nhds 0) :=
-        (tendsto_pow_atTop_nhds_zero_of_lt_one ht_nn ht_lt).comp
-          (Nat.tendsto_pow_atTop_atTop_of_one_lt (by norm_num : 1 < 2))
-      have hrecover : ∀ x : ℝ, 0 ≤ x →
-          x = (1 / 2 : ℝ) * Real.log ((1 + Real.tanh x) / (1 - Real.tanh x)) := fun x _ => by
-        rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq]
-        have hpos1 : Real.exp x + Real.exp (-x) ≠ 0 := by positivity
-        have heq : (1 + (Real.exp x - Real.exp (-x)) / 2 / ((Real.exp x + Real.exp (-x)) / 2)) /
-            (1 - (Real.exp x - Real.exp (-x)) / 2 / ((Real.exp x + Real.exp (-x)) / 2)) =
-            Real.exp (2 * x) := by
-          rw [show Real.exp (2 * x) = Real.exp x / Real.exp (-x) by
-            rw [← Real.exp_sub]; congr 1; ring]
-          field_simp [hpos1, (Real.exp_pos (-x)).ne']
-          ring
-        rw [heq, Real.log_exp]; ring
-      have hnn_iter : ∀ t : ℕ, 0 ≤ isingRG^[t] K := fun t => by
-        induction t with
-        | zero => exact hK
-        | succ k _ =>
-          rw [Function.iterate_succ_apply', isingRG]
-          exact mul_nonneg (by norm_num) (Real.log_nonneg (Real.one_le_cosh _))
-      have heq_fn : (fun t : ℕ => isingRG^[t] K) =
-          (fun t : ℕ => (1 / 2 : ℝ) * Real.log ((1 + Real.tanh K ^ (2 ^ t)) / (1 - Real.tanh K ^ (2 ^ t)))) := by
-        funext t; rw [hrecover _ (hnn_iter t), hiter t]
-      rw [heq_fn]
-      have h1 : Tendsto (fun t : ℕ => (1 + Real.tanh K ^ (2 ^ t)) / (1 - Real.tanh K ^ (2 ^ t)))
-          atTop (nhds ((1 + 0) / (1 - 0))) :=
-        (tendsto_const_nhds.add hpow_lim).div (tendsto_const_nhds.sub hpow_lim) (by norm_num)
-      have h2 := (Real.continuousAt_log (by norm_num : ((1 + 0) / (1 - 0) : ℝ) ≠ 0)).tendsto.comp h1
-      simpa using h2.const_mul (1 / 2 : ℝ)
-    exact ⟨hmat, htanh_rg K, hiter, hlim⟩
+    exact ising_decimation_rg_aux
   · -- (4) 2D Ising Kramers–Wannier self-duality
     intro K hK
     have hs : 0 < Real.sinh (2 * K) := Real.sinh_pos_iff.mpr (by linarith)
@@ -1162,7 +1185,7 @@ theorem fekete_renewal_and_kingman_coalescent.{u} {S : Type u} [Fintype S] :
         have : (n : ℝ) = (q : ℝ) * (m : ℝ) + (r : ℝ) := by exact_mod_cast hqr
         linarith
       have h1 : (q : ℝ) * a m / (n : ℝ) = a m / (m : ℝ) - (r : ℝ) / (n : ℝ) * (a m / (m : ℝ)) := by
-        field_simp [hn_posR.ne', hm_posR.ne']; nlinarith [hratio]
+        field_simp [hn_posR.ne', hm_posR.ne']; linear_combination a m * hratio
       have h2 : -(r : ℝ) / (n : ℝ) * (a m / (m : ℝ)) ≤ |a m| / (n : ℝ) := by
         have hrm : (r : ℝ) / (m : ℝ) ≤ 1 := (div_le_one hm_posR).mpr (by exact_mod_cast hr_lt.le)
         calc -(r : ℝ) / (n : ℝ) * (a m / (m : ℝ))
@@ -1439,7 +1462,7 @@ private lemma lv_coex_lyapunov_aux (r1 r2 α β : ℝ) (hr1 : 0 < r1) (hr2 : 0 <
           _ = β * dx ^ 2 + 2 * Real.sqrt (α * β) * dx * dy + α * dy ^ 2 := by
               rw [Real.sq_sqrt hβ.le, Real.sq_sqrt hα.le, h1]
       rw [h2]
-      nlinarith [Real.sq_sqrt (mul_nonneg hα.le hβ.le)]
+      linear_combination 2 * dx * dy * Real.sq_sqrt (mul_nonneg hα.le hβ.le)
     have hnn : 0 ≤ Real.sqrt (α * β) * (Real.sqrt β * dx + Real.sqrt α * dy) ^ 2 := by positivity
     linarith [hsq, hnn]
   exact ⟨hV_nn, hV_eq, hV', hcoerc⟩
@@ -1538,32 +1561,27 @@ theorem bkt_rg_and_lotka_volterra_competition :
       Real.sinh_pos_iff.mpr (by nlinarith)
     refine ⟨fun ℓ hℓ => ?_, ?_, ?_⟩
     · have hs := hsinh_pos ℓ hℓ
+      have hch := Real.cosh_sq_sub_sinh_sq (a * ℓ + c)
       have hinv : x ℓ ^ 2 - A * y ℓ ^ 2 = a ^ 2 := by
         dsimp only [x, y]
-        have hch := Real.cosh_sq_sub_sinh_sq (a * ℓ + c)
-        field_simp [hs.ne', hsqrtA.ne']
-        rw [Real.sq_sqrt hA.le]
-        have hch' : a ^ 2 * (Real.cosh (a * ℓ + c) ^ 2 - Real.sinh (a * ℓ + c) ^ 2) = a ^ 2 := by
-          rw [hch, mul_one]
-        linarith [hch']
+        rw [div_pow, div_pow, div_pow, Real.sq_sqrt hA.le]
+        field_simp [hs.ne', hA.ne']
+        linear_combination a ^ 2 * hch
       have harg : HasDerivAt (fun u => a * u + c) a ℓ := by
         simpa using ((hasDerivAt_id ℓ).const_mul a).add_const c
       have hx' : HasDerivAt x (-A * y ℓ ^ 2) ℓ := by
         have h := ((Real.hasDerivAt_cosh _).comp ℓ harg).const_mul a |>.div
           ((Real.hasDerivAt_sinh _).comp ℓ harg) hs.ne'
         refine h.congr_deriv ?_
-        dsimp only [y]
-        have hch := Real.cosh_sq_sub_sinh_sq (a * ℓ + c)
-        field_simp [hs.ne', hsqrtA.ne']
-        rw [Real.sq_sqrt hA.le]
-        have hch' : a ^ 2 * (Real.cosh (a * ℓ + c) ^ 2 - Real.sinh (a * ℓ + c) ^ 2) = a ^ 2 := by
-          rw [hch, mul_one]
-        linarith [hch']
+        dsimp only [y, Function.comp_def]
+        rw [div_pow, div_pow, Real.sq_sqrt hA.le]
+        field_simp [hs.ne', hA.ne']
+        linear_combination -a ^ 2 * hch
       have hy' : HasDerivAt y (-x ℓ * y ℓ) ℓ := by
         have h := (hasDerivAt_const ℓ (a / Real.sqrt A)).div
           ((Real.hasDerivAt_sinh _).comp ℓ harg) hs.ne'
         refine h.congr_deriv ?_
-        dsimp only [x, y]
+        dsimp only [x, y, Function.comp_def]
         field_simp [hs.ne', hsqrtA.ne']
         ring
       exact ⟨div_pos (div_pos ha hsqrtA) hs, hinv, hx', hy'⟩
@@ -1580,7 +1598,7 @@ theorem bkt_rg_and_lotka_volterra_competition :
         have h1ne : 1 - Real.exp (-2 * z) ≠ 0 := by
           intro h; have : Real.exp (-2 * z) = 1 := by linarith
           have := Real.exp_injective (this.trans Real.exp_zero.symm); linarith
-        field_simp [hne1, h1ne]; nlinarith [hm, Real.exp_pos z, Real.exp_pos (-z)]
+        field_simp [hne1, h1ne]; linear_combination -2 * a * hm
       have hexp0 : Tendsto (fun ℓ : ℝ => Real.exp (-2 * (a * ℓ + c))) atTop (nhds 0) :=
         Real.tendsto_exp_atBot.comp
           ((tendsto_atBot_add_const_right _ (-2 * c)
@@ -1629,28 +1647,24 @@ theorem bkt_rg_and_lotka_volterra_competition :
         Real.sin_sq_add_cos_sq _
       have hinv : x ℓ ^ 2 - A * y ℓ ^ 2 = -b ^ 2 := by
         dsimp only [x, y]
-        field_simp [hs.ne', hsqrtA.ne']
-        rw [Real.sq_sqrt hA.le]
-        have hcs' : b ^ 2 * (Real.sin (b * ℓ + θ0) ^ 2 + Real.cos (b * ℓ + θ0) ^ 2) = b ^ 2 := by
-          rw [hcs, mul_one]
-        linarith [hcs']
+        rw [div_pow, div_pow, div_pow, Real.sq_sqrt hA.le]
+        field_simp [hs.ne', hA.ne']
+        linear_combination b ^ 2 * hcs
       have harg : HasDerivAt (fun u => b * u + θ0) b ℓ := by
         simpa using ((hasDerivAt_id ℓ).const_mul b).add_const θ0
       have hx' : HasDerivAt x (-A * y ℓ ^ 2) ℓ := by
         have h := ((Real.hasDerivAt_cos _).comp ℓ harg).const_mul b |>.div
           ((Real.hasDerivAt_sin _).comp ℓ harg) hs.ne'
         refine h.congr_deriv ?_
-        dsimp only [y]
-        field_simp [hs.ne', hsqrtA.ne']
-        rw [Real.sq_sqrt hA.le]
-        have hcs' : b ^ 2 * (Real.sin (b * ℓ + θ0) ^ 2 + Real.cos (b * ℓ + θ0) ^ 2) = b ^ 2 := by
-          rw [hcs, mul_one]
-        linarith [hcs']
+        dsimp only [y, Function.comp_def]
+        rw [div_pow, div_pow, Real.sq_sqrt hA.le]
+        field_simp [hs.ne', hA.ne']
+        linear_combination -b ^ 2 * hcs
       have hy' : HasDerivAt y (-x ℓ * y ℓ) ℓ := by
         have h := (hasDerivAt_const ℓ (b / Real.sqrt A)).div
           ((Real.hasDerivAt_sin _).comp ℓ harg) hs.ne'
         refine h.congr_deriv ?_
-        dsimp only [x, y]
+        dsimp only [x, y, Function.comp_def]
         field_simp [hs.ne', hsqrtA.ne']
         ring
       exact ⟨div_pos (div_pos hb hsqrtA) hs, hinv, hx', hy'⟩
@@ -1783,12 +1797,14 @@ theorem ness_rg_coalescent_bkt_d54_witness :
     refine ⟨hval, ?_⟩
     have h := (fluctuation_jarzynski_schnakenberg_and_tur (Ω := Fin 1) (S := Fin 1)).2.2.2
       3 2 1 (by omega) (by norm_num) (by norm_num) (by norm_num)
-    rw [← hval]; simpa [J, D, σdot] using h.2
+    rw [← hval]; convert h.2 using 2; norm_num
   · intro K
     rw [pow_two]
     simp only [isingT, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two,
       Matrix.cons_val_zero, Matrix.cons_val_one, add_zero, sub_zero, Real.cosh_eq]
-    rw [show K + K = 2 * K by ring, show -K + -K = -(2 * K) by ring]; ring
+    have hE2 : Real.exp K * Real.exp K = Real.exp (2 * K) := by rw [← Real.exp_add]; congr 1; ring
+    have hEi2 : Real.exp (-K) * Real.exp (-K) = Real.exp (-(2 * K)) := by rw [← Real.exp_add]; congr 1; ring
+    rw [hE2, hEi2]; ring
   · exact (ising_rg_kramers_wannier_and_wilson_fisher.2.2.2.2.1 _
       (mul_pos (by norm_num) (Real.log_pos (by linarith [Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)])))).2.2.2.mpr rfl
   · intro p len; simp [p, len, Fin.sum_univ_two]; norm_num
