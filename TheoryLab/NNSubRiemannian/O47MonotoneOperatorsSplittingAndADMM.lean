@@ -138,9 +138,12 @@ private lemma convex_finset_avg {E : Type*} [AddCommGroup E] [Module ℝ E]
       have h1mt_nn : 0 ≤ 1 - t := sub_nonneg.mpr ht1
       have hsum_eq : (1 - t) * ((k : ℝ)⁻¹ * ∑ i ∈ Finset.range k, f (v i)) + t * f (v k) =
           ((k + 1 : ℕ) : ℝ)⁻¹ * ∑ i ∈ Finset.range (k + 1), f (v i) := by
-        rw [Finset.sum_range_succ, mul_add, h1mt]
-        have hc : (k : ℝ) * t * (k : ℝ)⁻¹ = t := by field_simp [hk_pos.ne']
-        rw [← mul_assoc, hc]
+        have hstep1 : (1 - t) * ((k : ℝ)⁻¹ * ∑ i ∈ Finset.range k, f (v i)) =
+            t * ∑ i ∈ Finset.range k, f (v i) := by
+          rw [h1mt, ← mul_assoc]
+          have hc : (k : ℝ) * t * (k : ℝ)⁻¹ = t := by field_simp [hk_pos.ne']
+          rw [hc]
+        rw [hstep1, Finset.sum_range_succ, mul_add]
       linarith [mul_le_mul_of_nonneg_left hih h1mt_nn]
 
 /-! ### 1. Firm Non-Expansiveness, Resolvents & Minty–Moreau Duality -/
@@ -231,7 +234,7 @@ theorem firm_nonexpansive_and_minty_moreau :
         have hdiff : reflOp T x - reflOp T y = (2 : ℝ) • (T x - T y) - (x - y) := by
           simp [reflOp]; module
         rw [hdiff, norm_sub_sq_real, norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2),
-          real_inner_smul_left, real_inner_comm (T x - T y) (x - y)]
+          real_inner_smul_left, real_inner_comm (x - y) (T x - T y)]
         linarith [h x y]
       nlinarith [norm_nonneg (reflOp T x - reflOp T y), norm_nonneg (x - y)]
     · have hsq : ‖reflOp T x - reflOp T y‖ ^ 2 ≤ ‖x - y‖ ^ 2 := by
@@ -239,7 +242,7 @@ theorem firm_nonexpansive_and_minty_moreau :
       have hdiff : reflOp T x - reflOp T y = (2 : ℝ) • (T x - T y) - (x - y) := by
         simp [reflOp]; module
       rw [hdiff, norm_sub_sq_real, norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2),
-        real_inner_smul_left, real_inner_comm (T x - T y) (x - y)] at hsq
+        real_inner_smul_left, real_inner_comm (x - y) (T x - T y)] at hsq
       linarith
   have hfirm_avg : ∀ T : E → E, IsFirmlyNonexpansive T ↔ IsAveraged (1 / 2 : ℝ) T := by
     intro T
@@ -257,11 +260,11 @@ theorem firm_nonexpansive_and_minty_moreau :
     intro T
     constructor <;> intro h x y
     · have hsub : (x - T x) - (y - T y) = (x - y) - (T x - T y) := by abel
-      rw [hsub, norm_sub_sq_real]
+      rw [hsub, norm_sub_sq_real (x - y) (T x - T y)]
       linarith [h x y]
     · have hsub : (x - T x) - (y - T y) = (x - y) - (T x - T y) := by abel
       have := h x y
-      rw [hsub, norm_sub_sq_real] at this
+      rw [hsub, norm_sub_sq_real (x - y) (T x - T y)] at this
       linarith
   have hres_main : ∀ (γ : ℝ) (A : E → E → Prop) (J : E → E),
       0 < γ → IsMonotoneSet A → IsScaledResolvent γ A J →
@@ -275,7 +278,7 @@ theorem firm_nonexpansive_and_minty_moreau :
       have h1 : 0 ≤ inner ℝ (J x - J y) ((x - J x) - (y - J y)) := by
         nlinarith [inv_pos.mpr hγ]
       have hsub : (x - J x) - (y - J y) = (x - y) - (J x - J y) := by abel
-      rw [hsub, inner_sub_right, real_inner_self_eq_norm_sq, real_inner_comm (J x - J y) (x - y)] at h1
+      rw [hsub, inner_sub_right, real_inner_self_eq_norm_sq, real_inner_comm (x - y) (J x - J y)] at h1
       linarith
     refine ⟨hfirm, (hfirm_refl J).mp hfirm, fun J' hJ' => ?_⟩
     funext x
@@ -290,7 +293,8 @@ theorem firm_nonexpansive_and_minty_moreau :
     have h1 := hxu y
     have h2 := hyv x
     have hneg : y - x = -(x - y) := by abel
-    rw [hneg, inner_neg_right] at h1
+    rw [hneg, inner_neg_right, real_inner_comm (x - y) u] at h1
+    rw [real_inner_comm (x - y) v] at h2
     rw [inner_sub_right]
     linarith
   have hinv_mono : ∀ A : E → E → Prop, IsMonotoneSet A → IsMonotoneSet (IsInverseOp A) := by
@@ -362,7 +366,8 @@ theorem firm_nonexpansive_and_minty_moreau :
       have hkey : t * δ ≤ (t ^ 2 / 2) * ‖y - p‖ ^ 2 := by dsimp only [δ]; linarith
       have hstep : δ ≤ (t / 2) * ‖y - p‖ ^ 2 :=
         le_of_mul_le_mul_left (by linarith : t * δ ≤ t * ((t / 2) * ‖y - p‖ ^ 2)) ht0
-      have hlt : (t / 2) * ‖y - p‖ ^ 2 < t * C := by dsimp only [C]; nlinarith [sq_nonneg ‖y - p‖]
+      have hlt : (t / 2) * ‖y - p‖ ^ 2 < t * C := by
+        dsimp only [C]; nlinarith [ht0, sq_nonneg ‖y - p‖]
       linarith
   · intro f fstar p pstar hLUB hp hpstar x
     have hfy : ∀ y g : E, inner ℝ y g ≤ f y + fstar g := by
@@ -378,10 +383,12 @@ theorem firm_nonexpansive_and_minty_moreau :
         refine (hLUB (z - p z)).2 ?_
         rintro _ ⟨y, rfl⟩
         have := hpx y
-        rw [real_inner_comm (z - p z) (y - p z), inner_sub_left] at this
+        rw [real_inner_comm (y - p z) (z - p z), inner_sub_left] at this
+        dsimp only
         linarith
       intro h
       have hh := hfy (p z) h
+      rw [inner_sub_right] at hh
       linarith
     have hpstar1 : IsScaledResolvent 1 (IsSubgrad fstar) pstar := by
       intro z; simp only [inv_one, one_smul]; exact hpstar z
@@ -579,7 +586,8 @@ theorem krasnoselskii_mann_and_douglas_rachford :
   refine ⟨hkm, ?_, ?_, ?_⟩
   · -- (2) Cycling counterexample
     intro x0 _hx0
-    refine ⟨fun x y => by simp [norm_neg], neg_zero, fun t => ?_, by module⟩
+    refine ⟨fun x y => by rw [show -x - -y = -(x - y) by abel, norm_neg],
+      neg_zero, fun t => ?_, by module⟩
     have hiter : ∀ n : ℕ, (fun x : E => -x)^[n] x0 = (-1 : ℝ) ^ n • x0 := by
       intro n
       induction n with
@@ -631,7 +639,7 @@ theorem krasnoselskii_mann_and_douglas_rachford :
         simp only [drOp, hJB_eq]
         abel
     have hkm_dr := hkm (prOp JA JB) (1 / 2 : ℝ) z zstar hPR_ne (by norm_num) (by norm_num) hPR_fix
-      (fun t => by rw [hstep t, drOp_eq_avg_prOp])
+      (fun t => by rw [hstep t, drOp_eq_avg_prOp]; norm_num)
     have hres_rel : ∀ w : E,
         prOp JA JB w - w = (2 : ℝ) • (JB ((2 : ℝ) • JA w - w) - JA w) := by
       intro w; simp [prOp, reflOp]; module
@@ -655,7 +663,7 @@ theorem krasnoselskii_mann_and_douglas_rachford :
         have hNpos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
         rw [le_div_iff₀ hNpos]
         rw [le_div_iff₀ (by positivity : (0 : ℝ) < (1 / 4) * (N : ℝ))] at hl
-        linarith
+        nlinarith [sq_nonneg ‖z 0 - zstar‖]
       · rw [← smul_add]; congr 1; module
     · have h := hkm_dr.2.2.2.2
       have hscale : (fun t => ‖JB ((2 : ℝ) • JA (z t) - z t) - JA (z t)‖) =
@@ -700,11 +708,13 @@ theorem krasnoselskii_mann_and_douglas_rachford :
           _ ≤ ‖a - b‖ + γ * (L * ‖a - b‖) := by linarith
           _ = (1 + γ * L) * ‖a - b‖ := by ring
       have hbound_sq : ‖x - y‖ ^ 2 ≤ (1 + γ * L) ^ 2 * ‖a - b‖ ^ 2 := by
-        nlinarith [norm_nonneg (x - y), norm_nonneg (a - b)]
+        have h1gL : 0 ≤ 1 + γ * L := by positivity
+        nlinarith [norm_nonneg (x - y), norm_nonneg (a - b),
+          mul_nonneg h1gL (norm_nonneg (a - b))]
       have hR_sq : ‖reflOp JA x - reflOp JA y‖ ^ 2 ≤
           (1 - 4 * γ * μ / (1 + γ * L) ^ 2) * ‖x - y‖ ^ 2 := by
         have hstep1 : ‖reflOp JA x - reflOp JA y‖ ^ 2 ≤ ‖x - y‖ ^ 2 - 4 * γ * μ * ‖a - b‖ ^ 2 := by
-          nlinarith
+          nlinarith [hγ, hsm]
         have hstep2 : ‖x - y‖ ^ 2 / (1 + γ * L) ^ 2 ≤ ‖a - b‖ ^ 2 := by
           rw [div_le_iff₀ hdenom]; linarith
         nlinarith [show 4 * γ * μ / (1 + γ * L) ^ 2 * ‖x - y‖ ^ 2 =
@@ -819,7 +829,7 @@ theorem admm_optimality_of_argmin {E : Type*} [AddCommGroup E] [Module ℝ E]
   have hstep : δ ≤ (t * ρ / 2) * ‖M (w - u)‖ ^ 2 :=
     le_of_mul_le_mul_left (by linarith : t * δ ≤ t * ((t * ρ / 2) * ‖M (w - u)‖ ^ 2)) ht0
   have hlt : (t * ρ / 2) * ‖M (w - u)‖ ^ 2 < t * C := by
-    dsimp only [C]; nlinarith [sq_nonneg ‖M (w - u)‖]
+    dsimp only [C]; nlinarith [ht0, hρ, mul_nonneg hρ (sq_nonneg ‖M (w - u)‖)]
   linarith
 
 /-- Boyd et al. (2011) & He–Yuan (2012) two-block ADMM theorem: exact Lyapunov decrease,
@@ -899,7 +909,7 @@ theorem admm_exact_descent_and_ergodic_rate
         y (k + 2) - ρ • B (z (k + 2) - z (k + 1)) := by
       rw [hYupd (k + 1)]
       simp only [map_sub, smul_sub]
-      abel
+      module
     have hx := hXopt (k + 1) xstar
     rw [hcoeff] at hx
     have hz := hZopt' (k + 1) zstar
@@ -911,13 +921,13 @@ theorem admm_exact_descent_and_ergodic_rate
         -inner ℝ (y (k + 2) - yref) (r (k + 2)) +
           ρ * inner ℝ (B (z (k + 2) - z (k + 1))) (r (k + 2)) -
           ρ * inner ℝ (B (z (k + 2) - z (k + 1))) (B (z (k + 2) - zstar)) := by
-      rw [inner_sub_left, real_inner_smul_left, hA_eq, inner_sub_right] at hx
+      rw [inner_sub_left, real_inner_smul_left, hA_eq, inner_sub_right, inner_sub_right] at hx
       rw [inner_sub_left]
       have hiy : inner ℝ (y (k + 2)) (r (k + 2)) =
           inner ℝ (y (k + 2)) (r (k + 2) - B (z (k + 2) - zstar)) +
           inner ℝ (y (k + 2)) (B (z (k + 2) - zstar)) := by
         rw [← inner_add_right]; congr 1; abel
-      linarith
+      linarith [hiy]
     have hterm1 : -(2 * inner ℝ (y (k + 2) - yref) (r (k + 2))) =
         ρ⁻¹ * ‖y (k + 1) - yref‖ ^ 2 - ρ⁻¹ * ‖y (k + 2) - yref‖ ^ 2 - ρ * ‖r (k + 2)‖ ^ 2 := by
       have hdiff : (y (k + 2) - yref) - (y (k + 1) - yref) = ρ • r (k + 2) := by
@@ -933,7 +943,7 @@ theorem admm_exact_descent_and_ergodic_rate
       have hdiff : B (z (k + 2) - zstar) - B (z (k + 1) - zstar) = B (z (k + 2) - z (k + 1)) := by
         simp only [map_sub]; abel
       have hid := sq_sub_sq_sub_norm_sub (B (z (k + 1) - zstar)) (B (z (k + 2) - zstar))
-      rw [hdiff, real_inner_comm (B (z (k + 2) - zstar)) (B (z (k + 2) - z (k + 1)))] at hid
+      rw [hdiff, real_inner_comm (B (z (k + 2) - z (k + 1))) (B (z (k + 2) - zstar))] at hid
       nlinarith
     dsimp only [V]
     linarith [hcross k]
@@ -985,7 +995,8 @@ theorem admm_exact_descent_and_ergodic_rate
           ρ * ‖r (k + 2)‖ ^ 2 + ρ * ‖B (z (k + 2) - z (k + 1))‖ ^ 2 := by
         linarith [show 0 ≤ ρ * ‖B (z (k + 2) - z (k + 1))‖ ^ 2 by positivity]
       have hm := mul_le_mul_of_nonneg_left this (inv_pos.mpr hρ).le
-      rwa [inv_mul_cancel_left₀ hρ.ne'] at hm
+      rw [inv_mul_cancel_left₀ hρ.ne'] at hm
+      simpa only [map_sub] using hm
     have h3 : Tendsto (fun k => ‖r (k + 2)‖) atTop (nhds 0) := by
       have hs := h2.sqrt; rw [Real.sqrt_zero] at hs
       exact hs.congr fun k => Real.sqrt_sq (norm_nonneg _)
@@ -999,7 +1010,8 @@ theorem admm_exact_descent_and_ergodic_rate
           ρ * ‖r (k + 2)‖ ^ 2 + ρ * ‖B (z (k + 2) - z (k + 1))‖ ^ 2 := by
         linarith [show 0 ≤ ρ * ‖r (k + 2)‖ ^ 2 by positivity]
       have hm := mul_le_mul_of_nonneg_left this (inv_pos.mpr hρ).le
-      rwa [inv_mul_cancel_left₀ hρ.ne'] at hm
+      rw [inv_mul_cancel_left₀ hρ.ne'] at hm
+      simpa only [map_sub] using hm
     have h3 : Tendsto (fun k => ‖B (z (k + 2) - z (k + 1))‖) atTop (nhds 0) := by
       have hs := h2.sqrt; rw [Real.sqrt_zero] at hs
       exact hs.congr fun k => Real.sqrt_sq (norm_nonneg _)
@@ -1038,8 +1050,8 @@ theorem admm_exact_descent_and_ergodic_rate
         B ((T : ℝ)⁻¹ • ∑ k ∈ Finset.range T, z (k + 2)) - c =
         (T : ℝ)⁻¹ • ∑ k ∈ Finset.range T, r (k + 2) := by
       simp only [r, map_smul, map_sum, Finset.sum_sub_distrib, Finset.sum_add_distrib,
-        Finset.sum_const, Finset.card_range, nsmul_eq_smul_cast ℝ, smul_sub, smul_add,
-        inv_smul_smul₀ hTpos.ne']
+        Finset.sum_const, Finset.card_range, smul_sub, smul_add]
+      rw [← Nat.cast_smul_eq_nsmul ℝ T c, inv_smul_smul₀ hTpos.ne']
     rw [hrbar_eq, real_inner_smul_right, inner_sum]
     have havg_eq : (T : ℝ)⁻¹ * ∑ k ∈ Finset.range T, f (x (k + 2)) +
         (T : ℝ)⁻¹ * ∑ k ∈ Finset.range T, g (z (k + 2)) - (f xstar + g zstar) +
@@ -1092,7 +1104,9 @@ theorem admm_exact_descent_and_ergodic_rate
       linarith
   have hgap_ub : gap ≤ (ρ⁻¹ * ‖y 1‖ ^ 2 + ρ * ‖B (z 1 - zstar)‖ ^ 2) / (2 * (T : ℝ)) := by
     have hy0 := hergodic_y 0 T hT
-    simpa [V, inner_zero_left] using hy0
+    simp only [V, sub_zero, inner_zero_left, add_zero] at hy0
+    dsimp only [gap, xbar, zbar]
+    linarith
   have hgap_lb : -(‖ystar‖ * (Cfeas / (2 * (T : ℝ)))) ≤ gap := by
     have hcs : inner ℝ ystar rbar ≤ ‖ystar‖ * ‖rbar‖ := real_inner_le_norm _ _
     have hm := mul_le_mul_of_nonneg_left hfeas (norm_nonneg ystar)
@@ -1182,14 +1196,14 @@ theorem monotone_splitting_o47_witness :
       ring
     have hdiff_sq : ∀ x : EuclideanSpace ℝ (Fin 2), ‖rot90 x - x‖ ^ 2 = 2 * ‖x‖ ^ 2 := by
       intro x
-      rw [norm_sub_sq_real, hnorm_rot, real_inner_comm (rot90 x) x, horth]
+      rw [norm_sub_sq_real, hnorm_rot, real_inner_comm x (rot90 x), horth]
       ring
     have hx0_sq : ‖x0‖ ^ 2 = 1 := by
       simp [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, x0]
     have hiter_norm : ∀ t : ℕ, ‖rot90^[t] x0‖ = 1 := by
       intro t
       induction t with
-      | zero => nlinarith [hx0_sq, norm_nonneg x0]
+      | zero => simp only [Function.iterate_zero, id_eq]; nlinarith [hx0_sq, norm_nonneg x0]
       | succ t ih => rw [Function.iterate_succ_apply', hnorm_rot, ih]
     have hThalf_sq : ∀ x : EuclideanSpace ℝ (Fin 2), ‖Thalf x‖ ^ 2 = (1 / 2 : ℝ) * ‖x‖ ^ 2 := by
       intro x
@@ -1227,7 +1241,7 @@ theorem monotone_splitting_o47_witness :
           exact ⟨hx, by nlinarith⟩
     have hmono : IsMonotoneSet absSubgrad := by
       intro x u y v hxu hyv
-      simp only [Real.inner_eq_mul]
+      simp only [RCLike.inner_apply, conj_trivial]
       rcases hxu with ⟨hx, rfl⟩ | ⟨hx, rfl⟩ | ⟨rfl, hu⟩ <;>
         rcases hyv with ⟨hy, rfl⟩ | ⟨hy, rfl⟩ | ⟨rfl, hv⟩
       · norm_num
@@ -1286,14 +1300,14 @@ theorem monotone_splitting_o47_witness :
     · intro x u y v hxu hyv
       simp only [A] at hxu hyv
       subst hxu; subst hyv
-      simp only [Real.inner_eq_mul, Real.norm_eq_abs, sq_abs]
+      simp only [RCLike.inner_apply, conj_trivial, Real.norm_eq_abs, sq_abs]
       linarith
     · intro x u y v hxu hyv
       simp only [A] at hxu hyv
       subst hxu; subst hyv
       simp only [Real.norm_eq_abs]
       rw [show 2 * x - 2 * y = 2 * (x - y) by ring, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-    · intro x; simp only [A, JA]; ring
+    · intro x; simp only [A, JA, smul_eq_mul]; norm_num; ring
     · intro x; simp only [B, JB, id_eq, sub_self, smul_zero]
     · intro x; simp only [prOp, reflOp, JA, JB, id_eq, smul_eq_mul]; ring
     · intro x; simp only [drOp, JA, JB, id_eq, smul_eq_mul]; ring
@@ -1318,16 +1332,16 @@ theorem monotone_splitting_o47_witness :
       simp; norm_num
     have hX_star : ∀ u : ℝ, (1 / 2 : ℝ) * (1 / 2) ^ 2 - (1 / 2 : ℝ) * u ^ 2 ≤
         -inner ℝ (-1 / 2 : ℝ) (LinearMap.id ((1 / 2 : ℝ) - u)) := by
-      intro u; simp [Real.inner_eq_mul]; nlinarith [sq_nonneg (u - 1 / 2)]
+      intro u; simp [RCLike.inner_apply, conj_trivial]; nlinarith [sq_nonneg (u - 1 / 2)]
     have hZ_star : ∀ v : ℝ, (1 / 2 : ℝ) * (-1 / 2) ^ 2 - (1 / 2 : ℝ) * v ^ 2 ≤
         -inner ℝ (-1 / 2 : ℝ) ((-LinearMap.id) ((-1 / 2 : ℝ) - v)) := by
-      intro v; simp [Real.inner_eq_mul]; nlinarith [sq_nonneg (v + 1 / 2)]
+      intro v; simp [RCLike.inner_apply, conj_trivial]; nlinarith [sq_nonneg (v + 1 / 2)]
     have hadmm_X : ∀ k u, (1 / 2 : ℝ) * (x (k + 1)) ^ 2 - (1 / 2 : ℝ) * u ^ 2 ≤
         -inner ℝ (y k + (1 : ℝ) • (LinearMap.id (x (k + 1)) + (-LinearMap.id) (z k) - 1))
           (LinearMap.id (x (k + 1) - u)) := by
       intro k u
       simp only [x, z, y, Nat.succ_ne_zero, ite_false, one_smul, LinearMap.id_apply,
-        LinearMap.neg_apply, Real.inner_eq_mul]
+        LinearMap.neg_apply, RCLike.inner_apply, conj_trivial]
       cases k with
       | zero => simp; nlinarith [sq_nonneg (u - 1 / 2)]
       | succ m =>
@@ -1340,7 +1354,7 @@ theorem monotone_splitting_o47_witness :
           ((-LinearMap.id) (z (k + 1) - v)) := by
       intro k v
       simp only [x, z, y, Nat.succ_ne_zero, ite_false, one_smul, LinearMap.id_apply,
-        LinearMap.neg_apply, Real.inner_eq_mul]
+        LinearMap.neg_apply, RCLike.inner_apply, conj_trivial]
       cases k with
       | zero => simp; nlinarith [sq_nonneg (v + 1 / 4)]
       | succ m =>
