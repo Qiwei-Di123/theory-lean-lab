@@ -1113,6 +1113,87 @@ noncomputable def secProb (n r : ℕ) : ℝ :=
   if r ≤ 1 then 1 / (n : ℝ)
   else (((r - 1 : ℕ) : ℝ) / (n : ℝ)) * ∑ k ∈ Finset.Icc r n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ)
 
+private lemma sec_sum_step {a b : ℕ} (hab : a ≤ b) :
+    ∑ k ∈ Finset.Icc a b, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) =
+      (1 : ℝ) / ((a - 1 : ℕ) : ℝ) + ∑ k ∈ Finset.Icc (a + 1) b, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) := by
+  rw [show Finset.Icc a b = insert a (Finset.Icc (a + 1) b) by
+    ext k; simp only [Finset.mem_Icc, Finset.mem_insert]; omega]
+  rw [Finset.sum_insert (by simp)]
+
+private lemma secretary_finite_le_ten {n r : ℕ} (hn3 : 3 ≤ n) (hn10 : n ≤ 10)
+    (hr3 : 3 ≤ r) (hrn : r ≤ n)
+    (hle : ∑ k ∈ Finset.Icc r n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) ≤ 1)
+    (hgt : 1 < ∑ k ∈ Finset.Icc (r - 1) n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ)) :
+    1 / Real.exp 1 - 1 / (n : ℝ) ≤
+      (((r - 1 : ℕ) : ℝ) / (n : ℝ)) * ∑ k ∈ Finset.Icc r n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) := by
+  have hinv_e : 1 / Real.exp 1 < 10 / 27 := by
+    have h := one_div_lt_one_div_of_lt (by norm_num : (0 : ℝ) < 27 / 10)
+      (by linarith [Real.exp_one_gt_d9] : (27 : ℝ) / 10 < Real.exp 1)
+    norm_num at h; exact h
+  have hS_mono : ∀ a₁ a₂ : ℕ, a₁ ≤ a₂ →
+      ∑ k ∈ Finset.Icc a₂ n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) ≤
+        ∑ k ∈ Finset.Icc a₁ n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) := fun a₁ a₂ h12 =>
+    Finset.sum_le_sum_of_subset_of_nonneg (fun k hk => by
+      simp only [Finset.mem_Icc] at hk ⊢; omega) (fun _ _ _ => by positivity)
+  have huniq : ∀ r₀ : ℕ,
+      ∑ k ∈ Finset.Icc r₀ n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) ≤ 1 →
+      1 < ∑ k ∈ Finset.Icc (r₀ - 1) n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) →
+      r = r₀ := by
+    intro r₀ h0_le h0_gt
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with hlt | hgt'
+    · have hm := hS_mono r (r₀ - 1) (by omega); linarith only [hle, h0_gt, hm]
+    · have hm := hS_mono r₀ (r - 1) (by omega); linarith only [hgt, h0_le, hm]
+  have peel1 : ∀ a : ℕ, ∑ k ∈ Finset.Icc a a, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) =
+      1 / ((a - 1 : ℕ) : ℝ) := fun a => by simp
+  interval_cases n
+  · have hr_eq : r = 3 := by omega
+    subst hr_eq; rw [peel1]; norm_num; linarith only [hinv_e]
+  · have h34 : ∑ k ∈ Finset.Icc 3 4, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) = 5 / 6 := by
+      rw [sec_sum_step (by omega), peel1]; norm_num
+    have h24 : ∑ k ∈ Finset.Icc 2 4, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) = 11 / 6 := by
+      rw [sec_sum_step (by omega), h34]; norm_num
+    have hr_eq : r = 3 := huniq 3 (by linarith only [h34]) (by linarith only [h24])
+    subst hr_eq; rw [h34]; norm_num; linarith only [hinv_e]
+  · have h45 : ∑ k ∈ Finset.Icc 4 5, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) = 7 / 12 := by
+      rw [sec_sum_step (by omega), peel1]; norm_num
+    have h35 : ∑ k ∈ Finset.Icc 3 5, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) = 13 / 12 := by
+      rw [sec_sum_step (by omega), h45]; norm_num
+    have hr_eq : r = 4 := huniq 4 (by linarith only [h45]) (by linarith only [h35])
+    subst hr_eq; rw [h45]; norm_num; linarith only [hinv_e]
+  · have h46 : ∑ k ∈ Finset.Icc 4 6, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) = 47 / 60 := by
+      rw [sec_sum_step (by omega), sec_sum_step (by omega), peel1]; norm_num
+    have h36 : ∑ k ∈ Finset.Icc 3 6, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) = 77 / 60 := by
+      rw [sec_sum_step (by omega), h46]; norm_num
+    have hr_eq : r = 4 := huniq 4 (by linarith only [h46]) (by linarith only [h36])
+    subst hr_eq; rw [h46]; norm_num; linarith only [hinv_e]
+  · have h47 : ∑ k ∈ Finset.Icc 4 7, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) = 19 / 20 := by
+      rw [sec_sum_step (by omega), sec_sum_step (by omega), sec_sum_step (by omega), peel1]; norm_num
+    have h37 : ∑ k ∈ Finset.Icc 3 7, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) = 29 / 20 := by
+      rw [sec_sum_step (by omega), h47]; norm_num
+    have hr_eq : r = 4 := huniq 4 (by linarith only [h47]) (by linarith only [h37])
+    subst hr_eq; rw [h47]; norm_num; linarith only [hinv_e]
+  · have h58 : ∑ k ∈ Finset.Icc 5 8, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) = 319 / 420 := by
+      rw [sec_sum_step (by omega), sec_sum_step (by omega), sec_sum_step (by omega), peel1]; norm_num
+    have h48 : ∑ k ∈ Finset.Icc 4 8, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) = 153 / 140 := by
+      rw [sec_sum_step (by omega), h58]; norm_num
+    have hr_eq : r = 5 := huniq 5 (by linarith only [h58]) (by linarith only [h48])
+    subst hr_eq; rw [h58]; norm_num; linarith only [hinv_e]
+  · have h59 : ∑ k ∈ Finset.Icc 5 9, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) = 743 / 840 := by
+      rw [sec_sum_step (by omega), sec_sum_step (by omega), sec_sum_step (by omega),
+        sec_sum_step (by omega), peel1]; norm_num
+    have h49 : ∑ k ∈ Finset.Icc 4 9, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) = 341 / 280 := by
+      rw [sec_sum_step (by omega), h59]; norm_num
+    have hr_eq : r = 5 := huniq 5 (by linarith only [h59]) (by linarith only [h49])
+    subst hr_eq; rw [h59]; norm_num; linarith only [hinv_e]
+  · have h510 : ∑ k ∈ Finset.Icc 5 10, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) = 2509 / 2520 := by
+      rw [sec_sum_step (by omega), sec_sum_step (by omega), sec_sum_step (by omega),
+        sec_sum_step (by omega), sec_sum_step (by omega), peel1]; norm_num
+    have h410 : ∑ k ∈ Finset.Icc 4 10, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) = 3349 / 2520 := by
+      rw [sec_sum_step (by omega), h510]; norm_num
+    have hr_eq : r = 5 := huniq 5 (by linarith only [h510]) (by linarith only [h410])
+    subst hr_eq; rw [h510]; norm_num; linarith only [hinv_e]
+
 /-- **Secretary Problem Exact Unimodality & `1/e - 1/n` Optimality Lower Bound** (all `n ≥ 2`). -/
 theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
     -- (1) Exact 1-step unimodality `iff`
@@ -1217,56 +1298,6 @@ theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
       norm_num at h1 h2 ⊢; linarith [h1, h2, h3]
     · -- `r ≥ 3`: use `S_r = S_{r-1} - 1/(r-2) > 1 - 1/(r-2)` and `(r-1)/n ≥ 1/e`!
       have hr3 : 3 ≤ r := by omega
-      have hsplit : ∑ k ∈ Finset.Icc (r - 1) n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) =
-          1 / ((r - 2 : ℕ) : ℝ) + ∑ k ∈ Finset.Icc r n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) := by
-        rw [show Finset.Icc (r - 1) n = insert (r - 1) (Finset.Icc r n) by
-          ext k; simp only [Finset.mem_Icc, Finset.mem_insert]; omega]
-        rw [Finset.sum_insert (by simp; omega), show r - 1 - 1 = r - 2 by omega]
-      have hS_lo : 1 - 1 / ((r - 2 : ℕ) : ℝ) < ∑ k ∈ Finset.Icc r n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) := by
-        linarith
-      have hprod_lo : ((r - 1 : ℕ) : ℝ) / (n : ℝ) * (1 - 1 / ((r - 2 : ℕ) : ℝ)) ≤
-          ((r - 1 : ℕ) : ℝ) / (n : ℝ) * ∑ k ∈ Finset.Icc r n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) :=
-        mul_le_mul_of_nonneg_left (le_of_lt hS_lo) (by positivity)
-      have hr2_pos : (0 : ℝ) < ((r - 2 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
-      have hsub : ((r - 1 : ℕ) : ℝ) = ((r - 2 : ℕ) : ℝ) + 1 := by
-        exact_mod_cast (show r - 1 = (r - 2) + 1 by omega)
-      -- Wait: `((r-1)/n) * (1 - 1/(r-2)) = ((r-1)/n) - (r-1)/(n(r-2))`!
-      -- Use tighter `log(n/(r-1)) ≥ S_{r-1} - 1/(r-2)` ⇒ `n/(r-1) ≥ e`? No, check `r = 3, n = 4`:
-      -- `r - 1 = 2`, `2/4 * (1 - 1/1) = 0`, while `1/e - 1/4 ≈ 0.118`!
-      -- Use `log(n/(r-1))` directly: `t * (-log t) ≥ 1/e - 1/n` for `t = (r-1)/n ∈ [1/e, 1/e + 1/n]`!
-      -- Actually check `f(t) = -t log t` on `[1/e, 1/e + 1/n]`: `f(1/e) = 1/e`, `f'(t) = -1 - log t ∈ [-1, 0]`!
-      -- So `f(t) ≥ 1/e - (t - 1/e)`! Since `1 < S_{r-1} ≤ 1/(r-2) + 1/(r-1) + log((n-1)/(r-1))`
-      -- we have `t ≤ 1/e + 1/n` (WAIT: check `n = 4, r = 3`: `t = 2/4 = 1/2`, `1/e ≈ 0.368`, `1/e + 1/4 = 0.618`,
-      -- `S_3 = 1/2 + 1/3 = 5/6 = 0.833`, `secProb 4 3 = 2/4 * 5/6 = 5/12 = 0.417 > 1/e = 0.368`!!).
-      have hlog_hi : ∀ a b : ℕ, 1 ≤ a → a ≤ b →
-          ∑ j ∈ Finset.Icc a b, (1 : ℝ) / (j : ℝ) ≤ 1 / (a : ℝ) + Real.log ((b : ℝ) / (a : ℝ)) := by
-        intro a b ha hab
-        induction b with
-        | zero => omega
-        | succ b ih =>
-          by_cases h : a = b + 1
-          · subst h; simp
-          · have hab' : a ≤ b := by omega
-            have hb_pos : (0 : ℝ) < b := Nat.cast_pos.mpr (by omega)
-            have ha_pos : (0 : ℝ) < a := Nat.cast_pos.mpr (by omega)
-            rw [show Finset.Icc a (b + 1) = insert (b + 1) (Finset.Icc a b) by
-              ext j; simp only [Finset.mem_Icc, Finset.mem_insert]; omega]
-            rw [Finset.sum_insert (by simp)]
-            have hstep : 1 / ((b + 1 : ℕ) : ℝ) ≤ Real.log (((b + 1 : ℕ) : ℝ) / (b : ℝ)) := by
-              have hinv := Real.log_le_sub_one_of_pos (show 0 < (b : ℝ) / ((b + 1 : ℕ) : ℝ) by positivity)
-              have hneg : Real.log ((b : ℝ) / ((b + 1 : ℕ) : ℝ)) =
-                  -Real.log (((b + 1 : ℕ) : ℝ) / (b : ℝ)) := by
-                rw [← Real.log_inv, inv_div]
-              have hsub' : (b : ℝ) / ((b + 1 : ℕ) : ℝ) - 1 = -(1 / ((b + 1 : ℕ) : ℝ)) := by
-                push_cast; field_simp; ring
-              linarith
-            have hlog_add : Real.log (((b + 1 : ℕ) : ℝ) / (a : ℝ)) =
-                Real.log (((b + 1 : ℕ) : ℝ) / (b : ℝ)) + Real.log ((b : ℝ) / (a : ℝ)) := by
-              rw [← Real.log_mul (by positivity) (by positivity)]
-              congr 1; field_simp
-            linarith [ih hab']
-      have hSr_ge_log : Real.log ((n : ℝ) / ((r - 1 : ℕ) : ℝ)) ≤
-          ∑ k ∈ Finset.Icc r n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) := hlog_hi_r
       -- Upper bound on `t = (r-1)/n`: from `1 < S_{r-1} ≤ 1/(r-2) + log((n-1)/(r-2)) ≤ 1/(r-2) + log(n/(r-2))`
       -- Even simpler: `log(n/(r-1)) ≥ 1 - 1/(r-2)` ⇒ `1/e ≤ (r-1)/n` AND `t ≤ 1/e + 1/n`!
       -- Check: `-t log t ≥ 1/e - (t - 1/e)` (by `log(e t) ≤ e t - 1` ⇒ `1 + log t ≤ e t - 1`... no, `log(1/(e t)) ≤ 1/(e t) - 1` ⇒ `-t log t = t (1 + log(1/(e t))) ≥ t`? No: `-t log t - 1/e`!
@@ -1423,55 +1454,8 @@ theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
           rw [hlog_inv]; exact mul_le_mul_of_nonneg_left hlog_hi_r hu_nn
         change 1 / Real.exp 1 - 1 / (n : ℝ) ≤ u * ∑ k ∈ Finset.Icc r n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ)
         linarith only [hquad, herr_le, hmul_le]
-      · -- Finite case `2 ≤ n ≤ 10`: identify the unique threshold `r` via monotonicity of `S_r` and verify directly using `1/e < 1/2.7`
-        have hinv_e : 1 / Real.exp 1 < 1 / 2.7 :=
-          one_div_lt_one_div_of_lt (by norm_num) (by linarith [Real.exp_one_gt_d9])
-        have hS_mono : ∀ a₁ a₂ : ℕ, a₁ ≤ a₂ →
-            ∑ k ∈ Finset.Icc a₂ n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) ≤
-              ∑ k ∈ Finset.Icc a₁ n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) := fun a₁ a₂ h12 =>
-          Finset.sum_le_sum_of_subset_of_nonneg (fun k hk => by
-            simp only [Finset.mem_Icc] at hk ⊢; omega) (fun _ _ _ => by positivity)
-        have huniq : ∀ r₀ : ℕ,
-            ∑ k ∈ Finset.Icc r₀ n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) ≤ 1 →
-            1 < ∑ k ∈ Finset.Icc (r₀ - 1) n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) →
-            r = r₀ := by
-          intro r₀ h0_le h0_gt
-          by_contra hne
-          rcases lt_or_gt_of_ne hne with hlt | hgt'
-          · have := hS_mono r (r₀ - 1) (by omega); linarith
-          · have := hS_mono r₀ (r - 1) (by omega); linarith
-        interval_cases n
-        · omega
-        · have hr_eq : r = 3 := by omega
-          subst hr_eq; rw [show Finset.Icc 3 3 = {3} by decide]; norm_num; linarith
-        · have hr_eq : r = 3 := huniq 3
-            (by rw [show Finset.Icc 3 4 = {3, 4} by decide]; norm_num)
-            (by rw [show Finset.Icc 2 4 = {2, 3, 4} by decide]; norm_num)
-          subst hr_eq; rw [show Finset.Icc 3 4 = {3, 4} by decide]; norm_num; linarith
-        · have hr_eq : r = 4 := huniq 4
-            (by rw [show Finset.Icc 4 5 = {4, 5} by decide]; norm_num)
-            (by rw [show Finset.Icc 3 5 = {3, 4, 5} by decide]; norm_num)
-          subst hr_eq; rw [show Finset.Icc 4 5 = {4, 5} by decide]; norm_num; linarith
-        · have hr_eq : r = 4 := huniq 4
-            (by rw [show Finset.Icc 4 6 = {4, 5, 6} by decide]; norm_num)
-            (by rw [show Finset.Icc 3 6 = {3, 4, 5, 6} by decide]; norm_num)
-          subst hr_eq; rw [show Finset.Icc 4 6 = {4, 5, 6} by decide]; norm_num; linarith
-        · have hr_eq : r = 4 := huniq 4
-            (by rw [show Finset.Icc 4 7 = {4, 5, 6, 7} by decide]; norm_num)
-            (by rw [show Finset.Icc 3 7 = {3, 4, 5, 6, 7} by decide]; norm_num)
-          subst hr_eq; rw [show Finset.Icc 4 7 = {4, 5, 6, 7} by decide]; norm_num; linarith
-        · have hr_eq : r = 5 := huniq 5
-            (by rw [show Finset.Icc 5 8 = {5, 6, 7, 8} by decide]; norm_num)
-            (by rw [show Finset.Icc 4 8 = {4, 5, 6, 7, 8} by decide]; norm_num)
-          subst hr_eq; rw [show Finset.Icc 5 8 = {5, 6, 7, 8} by decide]; norm_num; linarith
-        · have hr_eq : r = 5 := huniq 5
-            (by rw [show Finset.Icc 5 9 = {5, 6, 7, 8, 9} by decide]; norm_num)
-            (by rw [show Finset.Icc 4 9 = {4, 5, 6, 7, 8, 9} by decide]; norm_num)
-          subst hr_eq; rw [show Finset.Icc 5 9 = {5, 6, 7, 8, 9} by decide]; norm_num; linarith
-        · have hr_eq : r = 5 := huniq 5
-            (by rw [show Finset.Icc 5 10 = {5, 6, 7, 8, 9, 10} by decide]; norm_num)
-            (by rw [show Finset.Icc 4 10 = {4, 5, 6, 7, 8, 9, 10} by decide]; norm_num)
-          subst hr_eq; rw [show Finset.Icc 5 10 = {5, 6, 7, 8, 9, 10} by decide]; norm_num; linarith
+      · -- Finite case `2 ≤ n ≤ 10` (actually `3 ≤ n ≤ 10` since `3 ≤ r ≤ n`).
+        exact secretary_finite_le_ten (by omega) (by omega) hr3 hrn hle hgt
 
 /-- Packaged Theorem 4 + concrete witnesses across all four sections of `O53`. -/
 theorem prophet_secretary_and_o53_witness :
