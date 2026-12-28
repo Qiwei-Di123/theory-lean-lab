@@ -7016,3 +7016,41 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 **`2143`** 条声明（`61216` 常量），`M51` 新增 **`24/24`** 公开定理/引理（`2119 + 24 = 2143`），逐字仅依赖 `[propext, Quot.sound, Classical.choice]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 231 个 Lean 文件，开辟全新 `M-16` 前沿！已队列化 `A51` [`A-16`：布尔 Walsh–Fourier 分析、Bonami–Beckner `(2,4)` 超收缩性、小集合扩张、Poincaré 不等式与 Kalai 傅里叶版完整阿罗不可能定理] 立即续跑！**）。
 ---
+## 2026-12-28 · A51 验真卡片：【开辟全新 Level-2 前沿 `A-16` · **第 232 个 Lean 文件！**】布尔 Walsh–Fourier 分析、Bonami–Beckner `(2, 4)` 超收缩性、小集合扩张与 Kalai 傅里叶版完整阿罗不可能定理
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理 + 31 条引理，0 `sorry`、0 错误、0 自定义公理**，仅 5 条无害 lint 提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52278308898` / `job 161671993674` / `commit 23b8433`，`7977/7977` jobs，`A51` 编译 **`23s`**，`TheoryLab` **`4.1s`**，`check_integrity.py` **232** 文件通过，`Checked 2178 declarations (visited 61352 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **35/35 全部逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A51BooleanFourierHypercontractivityAndArrow.lean`
+
+### 一句话白话
+**开辟全新前沿 `A-16`（离散傅里叶分析 × 超收缩性 × 社会选择论），用一套纯初等、全维度的布尔超立方体 Walsh–Fourier 工具同时锁死三件大事：① 任何布尔函数满足 Poincaré 不等式 `Var(f) ≤ I[f]`，且最高只有 1 次的 `±1` 布尔函数必然退化为常数、独裁者或反独裁者；② 加入 `1/√3` 噪声的 Bonami–Beckner `(2, 4)` 超收缩定理对一切维度 `n` 与一切实值函数成立（靠 1 坐标 `Fin.snoc` 归纳一步证死），顺手推得小集合扩张 `Stab_{1/3}(1_A) ≤ μ^{3/2}`；③ 用 `S₃^n` 傅里叶公式给出 Kalai 量化版阿罗悖论——中立投票规则出现 Condorcet 循环的概率至少 `f̂(∅)² + (2/9) W_{≥2}(f)`，零循环当且仅当独裁或反独裁；进一步去掉中立性假设，证完完整版阿罗不可能定理：一致同意 + 独立性（IIA）+ 零三元循环 ⇒ 必有且仅有唯一独裁者！**
+1. **Walsh–Fourier、影响力、Poincaré 与 1 次分类（`boolean_fourier_parseval_and_poincare`）**：
+   - 完整建立 `Fin n → Bool` 上的正交归一基 `walsh S x = ∏_{i ∈ S} sgn(x_i)`、乘法律、反演、Plancherel、Parseval 与方差公式；
+   - 证出协调影响力 `Inf_i(f) = 𝔼[(D_i f)²] = ∑_{S ∋ i} f̂(S)²` 与布尔翻转概率严格等价，推出 **Boolean Poincaré 不等式 `Var(f) ≤ I[f]`**；
+   - 锁死 **1 次布尔函数精确分类**：若一切 `|S| ≥ 2` 的傅里叶系数为零，则 `f` 必为常 `false`、常 `true`、某位独裁 `x_i` 或反独裁 `!x_i`！
+2. **噪声稳定性、Bonami–Beckner `(2, 4)` 与小集合扩张（`noise_stability_and_bonami_hypercontractivity`）**：
+   - 证明谱噪声算子 `T_ρ f` 等价于随机点核 `noiseKernel`（`ρ ∈ [-1, 1]` 时非负归一），半群律 `T_ρ ∘ T_σ = T_{ρσ}`，精确噪声稳定性 `Stab_ρ(f) = ∑ ρ^{|S|} f̂(S)²` 与单调性；
+   - 对**一切 `n` 与一切实函数 `f`** 证出 **Bonami–Beckner `(2, 4)` 超收缩**：`𝔼[(T_{1/√3} f)⁴] ≤ (𝔼[f²])²`；
+   - 推得 **`d` 次多项式 4 阶矩界** `𝔼[f⁴] ≤ 9^d (𝔼[f²])²` 与双重 Cauchy–Schwarz 版 **小集合扩张** `Stab_{1/3}(1_A) ≤ √(μ³)`！
+3. **Kalai 傅里叶公式与完整版阿罗不可能定理（`kalai_arrow_impossibility_theorem`）**：
+   - 在 `S₃^n`（`Fin 6`）均匀偏好分布下利用 `𝔼[x_i y_i] = -1/3`，精确导出一般三规则 `(f, g, h)` 与中立规则 `(f, f, f)` 的 Condorcet 循环概率傅里叶公式；
+   - 锁死 **Kalai 量化下界** `Pr[cycle(f)] ≥ f̂(∅)² + (2/9) W_{≥2}(f)`，推出中立零循环 `iff` 独裁者或反独裁者；
+   - **完整非中立阿罗不可能定理**：对一切 `n : ℕ`（连 `n = 0` 也与一致同意矛盾自动封闭），若 `(f, g, h)` 满足一致同意 + IIA + 零三元循环，经 `rotR` 轮换 6 行强推 `f = g = h` 奇函数，最终锁死 **`∃! i : Fin n, f(x) = x_i ∧ g(y) = y_i ∧ h(z) = z_i`**！
+
+### 成立前提（与诚实审阅注记）
+- **无任何数学结论弱化**；仅 2 条透明封装注记（`MINOR_DIFF`）：
+  1. 噪声算子半群律 `noiseOp_comp` 与恒等律 `noiseOp_one` 作为独立顶层引理导出在 Theorem 2 上方，未打包进主合取；
+  2. `Maj_3` 完整傅里叶系数 `(1/2, 1/2, 1/2, -1/2)` 与一般 `ρ` 的 `Stab_ρ(Maj_3) = (3ρ + ρ³)/4` 在见证定理内部完整计算并导出 `ρ = 1/3` 特例 `Stab_{1/3} = 7/27`。
+- **工程重构说明（零声明改动）**：为消除 `simp_all` 在大上下文下展开 `Finset.mem_symmDiff` 触发的 200k 心跳超时，提取了 `private lemma symmDiff_singleton_pair` 与 `private lemma bool_deg1_classify_aux`，公共定理签名与原命题逐字一致。
+
+### 极简具体例子（`boolean_fourier_arrow_a51_witness`）
+- **3 人多数决 `Maj_3`**：`Var = 1`，总影响力 `I = 3/2 > 1`，`Stab_{1/3} = 7/27`，Condorcet 悖论概率精确等于 **`1/18 = (2/9) × (1/4)`**，恰好卡死 Kalai 下界！
+- **3 位奇偶 `Parity_3`**：`I = 3`，`Stab_{1/3} = 1/27`，Condorcet 循环概率精确等于 **`2/9`**，同样紧卡 Kalai 下界！
+- **2 位与门 `AND_2` 小集合扩张**：`|A| = 1`（`μ = 1/4`），实测 `Stab_{1/3}(1_A) = 1/9 ≈ 0.111 ≤ 1/8 = √((1/4)³) = 0.125`！
+- **2 选民非中立阿罗反例 `(AND_2, AND_2, OR_2)`**：三者都满足一致同意且互异，但输入偏好配置 `p = ![3, 4]`（`B>C>A`, `C>A>B`）时立刻产出 `x = false, y = false, z = false` 的三元循环！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A51BooleanFourierHypercontractivityAndArrow.lean` **4 条主定理 + 31 条引理**，0 `sorry`、0 错误、0 自定义公理，仅 5 条无害 lint 提示）：
+  - `boolean_fourier_parseval_and_poincare`、`noise_stability_and_bonami_hypercontractivity`、`kalai_arrow_impossibility_theorem`、`boolean_fourier_arrow_a51_witness` 及全部 31 条 Walsh/Noise/`S₃` 引理。
+- **Kernel 公理核查**：CI 全库 **`2178`** 条声明（`61352` 常量），`A51` 新增 **`35/35`** 公开定理/引理（`2143 + 35 = 2178`），逐字仅依赖 `[propext, Quot.sound, Classical.choice]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 232 个 Lean 文件，开辟全新 `A-16` 前沿！已队列化 `D51` [`D-16`：分支过程灭绝相变、M/M/1/M/M/c 排队论与 Little/Burke 定律、Eigen 复制-突变错误阈值与 Braess 悖论] 供下一轮执行！**）。
+---

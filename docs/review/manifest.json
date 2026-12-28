@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "6644f0b",
-  "commit_date": "2026-12-28 10:16:33 +0000",
-  "generated_at": "2026-12-28 10:21 UTC",
+  "commit_sha": "23b8433",
+  "commit_date": "2026-12-28 10:43:20 +0000",
+  "generated_at": "2026-12-28 10:53 UTC",
   "integrity_passed": true,
-  "total_lean_files": 231,
-  "total_lines": 176696,
-  "total_theorems": 1437,
-  "total_lemmas": 703,
+  "total_lean_files": 232,
+  "total_lines": 178313,
+  "total_theorems": 1441,
+  "total_lemmas": 734,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 49,
+    "A": 50,
     "O": 50,
     "D": 49,
     "M": 50
   },
   "recent_modules": [
+    {
+      "id": "A51",
+      "title": "A51 (`A-16` | NEW Level-2 Frontier: Boolean Walsh–Fourier Analysis, Bonami–Beckner Hypercontractivity, Noise Stability & Kalai's Fourier Proof of Arrow's Impossibility Theorem)",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/A51BooleanFourierHypercontractivityAndArrow.lean"
+    },
     {
       "id": "M51",
       "title": "M51 (`M-16` | NEW Level-2 Frontier: Coding Bounds, Reed–Solomon MDS, Bell–CHSH Tsirelson `2√2` & Quantum Information)",
@@ -71,32 +77,26 @@
       "title": "M48 (`M-14` | NEW Level-2 Frontier: Martingales, Ville/E-Values & Sharp Concentration)",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/M48MartingalesVilleAndConcentration.lean"
-    },
-    {
-      "id": "O48",
-      "title": "O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/O48KKTSelfConcordanceAndFrankWolfe.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 119.8,
-      "est_tokens": 34425
+      "size_kb": 119.6,
+      "est_tokens": 34385
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 51.2,
-      "est_tokens": 13796
+      "size_kb": 49.2,
+      "est_tokens": 13334
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 243.2,
-      "est_tokens": 65601
+      "size_kb": 248.7,
+      "est_tokens": 67089
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1330.3,
-      "est_tokens": 361394
+      "size_kb": 1335.8,
+      "est_tokens": 362882
     }
   }
 }

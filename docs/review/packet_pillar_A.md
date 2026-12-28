@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `6644f0b`, committed `2026-12-28 10:16:33 +0000`)
-- **Generated**: `2026-12-28 10:21 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 231 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `231` Lean files (`176,696` lines), **`1437`** public `theorem` declarations, **`703`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=50 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `23b8433`, committed `2026-12-28 10:43:20 +0000`)
+- **Generated**: `2026-12-28 10:53 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 232 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `232` Lean files (`178,313` lines), **`1441`** public `theorem` declarations, **`734`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=50 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=2
 
 ---
-## All 49 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 50 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -4204,5 +4204,98 @@ theorem symplectic_realnvp_a50_witness :
        nBodyEnergy m φ (q τ) (p τ) = 2 ∧
        (∀ α, nBodyLinMom (p τ) α = 0) ∧
        nBodyAngMom (q τ) (p τ) 0 1 = 2)
+
+```
+
+### `A51` — A51 (`A-16` | NEW Level-2 Frontier: Boolean Walsh–Fourier Analysis, Bonami–Beckner Hypercontractivity, Noise Stability & Kalai's Fourier Proof of Arrow's Impossibility Theorem)
+*File*: `TheoryLab/NNSubRiemannian/A51BooleanFourierHypercontractivityAndArrow.lean` (1617 lines | 4 theorems, 31 lemmas, 24 defs)
+
+```lean
+theorem boolean_fourier_parseval_and_poincare :
+    (∀ {n : ℕ} (f g : (Fin n → Bool) → ℝ),
+      bInner f g = ∑ S : Finset (Fin n), bHat f S * bHat g S) ∧
+    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ),
+      bExp (fun x => f x ^ 2) = ∑ S : Finset (Fin n), bHat f S ^ 2) ∧
+    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ),
+      bVar f = ∑ S ∈ Finset.univ.erase ∅, bHat f S ^ 2) ∧
+    (∀ {n : ℕ} (i : Fin n) (f : (Fin n → Bool) → ℝ),
+      bInf i f = ∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) => i ∈ S), bHat f S ^ 2) ∧
+    (∀ {n : ℕ} (i : Fin n) (f : (Fin n → Bool) → Bool),
+      bInf i (fun x => sgnB (f x)) =
+        ((2 : ℝ) ^ n)⁻¹ * ((Finset.univ.filter fun x : Fin n → Bool =>
+          f (setCoord i x false) ≠ f (setCoord i x true)).card : ℝ)) ∧
+    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ),
+      bTotalInf f = ∑ S : Finset (Fin n), (S.card : ℝ) * bHat f S ^ 2) ∧
+    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ), bVar f ≤ bTotalInf f) ∧
+    (∀ {n : ℕ} (f : (Fin n → Bool) → Bool),
+      (∀ S : Finset (Fin n), 2 ≤ S.card → bHat (fun x => sgnB (f x)) S = 0) →
+      (∀ x, f x = false) ∨ (∀ x, f x = true) ∨
+        ∃ i : Fin n, (∀ x, f x = x i) ∨ (∀ x, f x = !x i))
+
+theorem noise_stability_and_bonami_hypercontractivity :
+    (∀ {n : ℕ} (ρ : ℝ) (f : (Fin n → Bool) → ℝ) (x : Fin n → Bool),
+      noiseOp ρ f x = ∑ y : Fin n → Bool, noiseKernel ρ x y * f y) ∧
+    (∀ {n : ℕ} (ρ : ℝ) (x y : Fin n → Bool),
+      -1 ≤ ρ → ρ ≤ 1 → 0 ≤ noiseKernel ρ x y ∧ ∑ z : Fin n → Bool, noiseKernel ρ x z = 1) ∧
+    (∀ {n : ℕ} (ρ : ℝ) (f : (Fin n → Bool) → ℝ),
+      noiseStab ρ f = ∑ S : Finset (Fin n), ρ ^ S.card * bHat f S ^ 2) ∧
+    (∀ {n : ℕ} (ρ σ : ℝ) (f : (Fin n → Bool) → ℝ),
+      0 ≤ ρ → ρ ≤ σ → noiseStab ρ f ≤ noiseStab σ f) ∧
+    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ),
+      bExp (fun x => noiseOp ((Real.sqrt 3)⁻¹) f x ^ 4) ≤ (bExp (fun x => f x ^ 2)) ^ 2) ∧
+    (∀ {n d : ℕ} (f : (Fin n → Bool) → ℝ),
+      (∀ S : Finset (Fin n), d < S.card → bHat f S = 0) →
+      bExp (fun x => f x ^ 4) ≤ (9 : ℝ) ^ d * (bExp (fun x => f x ^ 2)) ^ 2) ∧
+    (∀ {n : ℕ} (A : Finset (Fin n → Bool)),
+      let indA : (Fin n → Bool) → ℝ := fun x => if x ∈ A then 1 else 0
+      let μ : ℝ := (A.card : ℝ) / (2 : ℝ) ^ n
+      noiseStab (1 / 3) indA ≤ Real.sqrt (μ ^ 3))
+
+theorem kalai_arrow_impossibility_theorem :
+    (∀ {n : ℕ} (f g h : (Fin n → Bool) → Bool),
+      let fR : (Fin n → Bool) → ℝ := fun x => sgnB (f x)
+      let gR : (Fin n → Bool) → ℝ := fun x => sgnB (g x)
+      let hR : (Fin n → Bool) → ℝ := fun x => sgnB (h x)
+      condorcetCycleProb f g h =
+        (1 / 4 : ℝ) + (1 / 4 : ℝ) * ∑ S : Finset (Fin n),
+          (-1 / 3 : ℝ) ^ S.card *
+            (bHat fR S * bHat gR S + bHat gR S * bHat hR S + bHat hR S * bHat fR S)) ∧
+    (∀ {n : ℕ} (f : (Fin n → Bool) → Bool),
+      let fR : (Fin n → Bool) → ℝ := fun x => sgnB (f x)
+      condorcetCycleProb f f f =
+        (3 / 4 : ℝ) * ∑ S : Finset (Fin n),
+          ((1 / 3 : ℝ) + (-1 / 3 : ℝ) ^ S.card) * bHat fR S ^ 2 ∧
+      condorcetCycleProb f f f ≥
+        bHat fR ∅ ^ 2 + (2 / 9 : ℝ) *
+          ∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) => 2 ≤ S.card), bHat fR S ^ 2) ∧
+    (∀ {n : ℕ} (f : (Fin n → Bool) → Bool),
+      condorcetCycleProb f f f = 0 ↔
+        ∃ i : Fin n, (∀ x, f x = x i) ∨ (∀ x, f x = !x i)) ∧
+    (∀ {n : ℕ} (f g h : (Fin n → Bool) → Bool),
+      f (fun _ => false) = false → f (fun _ => true) = true →
+      g (fun _ => false) = false → g (fun _ => true) = true →
+      h (fun _ => false) = false → h (fun _ => true) = true →
+      (∀ p : Fin n → Fin 6,
+        ¬(f (fun i => voteX (p i)) = g (fun i => voteY (p i)) ∧
+          g (fun i => voteY (p i)) = h (fun i => voteZ (p i)))) →
+      ∃! i : Fin n, (∀ x, f x = x i) ∧ (∀ y, g y = y i) ∧ (∀ z, h z = z i))
+
+theorem boolean_fourier_arrow_a51_witness :
+    let maj3R : (Fin 3 → Bool) → ℝ := fun x => sgnB (maj3 x)
+    let par3R : (Fin 3 → Bool) → ℝ := fun x => sgnB (parity3 x)
+    let Aand : Finset (Fin 2 → Bool) := Finset.univ.filter fun x => and2 x = true
+    let indAnd : (Fin 2 → Bool) → ℝ := fun x => if x ∈ Aand then 1 else 0
+    (bVar maj3R = 1 ∧ bTotalInf maj3R = 3 / 2 ∧
+     noiseStab (1 / 3) maj3R = 7 / 27 ∧
+     condorcetCycleProb maj3 maj3 maj3 = 1 / 18) ∧
+    (bTotalInf par3R = 3 ∧ noiseStab (1 / 3) par3R = 1 / 27 ∧
+     condorcetCycleProb parity3 parity3 parity3 = 2 / 9) ∧
+    (Aand.card = 1 ∧ noiseStab (1 / 3) indAnd = 1 / 9 ∧
+     noiseStab (1 / 3) indAnd ≤ Real.sqrt (((1 / 4 : ℝ) ^ 3))) ∧
+    (and2 (fun _ => false) = false ∧ and2 (fun _ => true) = true ∧
+     or2 (fun _ => false) = false ∧ or2 (fun _ => true) = true ∧
+     ∃ p : Fin 2 → Fin 6,
+       and2 (fun i => voteX (p i)) = and2 (fun i => voteY (p i)) ∧
+       and2 (fun i => voteY (p i)) = or2 (fun i => voteZ (p i)))
 
 ```
