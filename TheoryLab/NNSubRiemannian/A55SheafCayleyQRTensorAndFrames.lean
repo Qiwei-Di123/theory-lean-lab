@@ -1542,21 +1542,15 @@ theorem parseval_frames_naimark_and_a55_witness :
     · refine (sheaf_laplacian_psd_and_ker 3 3 2 _ _ _ _).2.2.2 _ |>.mpr fun e => ?_
       funext a; simp [stalkSlice]
     · let A0 : Matrix (Fin 2) (Fin 2) ℝ := ![![0, -1], ![1, 0]]
-      let B0 : Matrix (Fin 2) (Fin 2) ℝ := ![![1 / 2, 1 / 2], ![-1 / 2, 1 / 2]]
-      have hinv : (1 + A0)⁻¹ = B0 := by
-        have hm : (1 + A0) * B0 = 1 := by
-          ext i j; fin_cases i <;> fin_cases j <;>
-            norm_num [A0, B0, Matrix.mul_apply, Fin.sum_univ_two]
-        have hu := isUnit_det_of_isUnit (isUnit_one_add_skew (A := A0)
-          (by ext i j; fin_cases i <;> fin_cases j <;> norm_num [A0]))
-        calc (1 + A0)⁻¹ = (1 + A0)⁻¹ * ((1 + A0) * B0) := by rw [hm, Matrix.mul_one]
-          _ = B0 := by rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hu, Matrix.one_mul]
-      have h1mA0 : (1 - A0) = ![![1, 1], ![-1, 1]] := by
-        ext i j; fin_cases i <;> fin_cases j <;> norm_num [A0]
-      change (1 - A0) * (1 + A0)⁻¹ = ![![0, 1], ![-1, 0]]
-      rw [h1mA0, hinv]
-      ext i j; fin_cases i <;> fin_cases j <;>
-        norm_num [B0, Matrix.mul_apply, Fin.sum_univ_two]
+      let R0 : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 1], ![-1, 0]]
+      have hu := isUnit_det_of_isUnit (isUnit_one_add_skew (A := A0)
+        (by ext i j; fin_cases i <;> fin_cases j <;> norm_num [A0]))
+      have hEq : (1 - A0) = R0 * (1 + A0) := by
+        ext i j
+        rw [Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_two]
+        fin_cases i <;> fin_cases j <;> (simp [A0, R0]; try norm_num)
+      change (1 - A0) * (1 + A0)⁻¹ = R0
+      rw [hEq, Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hu, Matrix.mul_one]
     · constructor <;> norm_num [maxMin]
     · constructor
       · ext i j; fin_cases i <;> fin_cases j <;> norm_num [strassenMul]
