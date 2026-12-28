@@ -6899,3 +6899,42 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 **`2080`** 条声明（`60926` 常量）及 `A50` 全部 **32/32** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 228 个 Lean 文件，开辟全新 `A-15` 前沿！已队列化 `D50` [`D-15`：Lorenz 耗散收缩与全局吸引椭球、Hopf 超/亚临界分岔、Lotka–Volterra 周期平均与捕鱼法则、SIR/SIS `R₀ = 1` 流行病相变] 立即续跑！**）。
 ---
+
+## 2026-12-28 · D50 验真卡片：【开辟全新 Level-2 前沿 `D-15` · **第 229 个 Lean 文件！**】Lorenz 耗散收缩与全局吸引球、超/亚临界 Hopf 分岔、Lotka–Volterra 周期平均与捕鱼法则、SIR/SIS `R₀ = 1` 流行病相变
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理 + 2 条引理，0 `sorry`、0 错误、0 警告！、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52263271667` / `job 161622110513` / `commit 621422e`，`7974/7974` jobs，`D50` 编译 **`23s`**，`TheoryLab` **`4.2s`**，`check_integrity.py` **229** 文件通过，`Checked 2086 declarations (visited 60945 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **6/6 全部逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D50LorenzHopfLotkaVolterraAndSIR.lean`
+
+### 一句话白话
+**开辟全新前沿 `D-15`（耗散混沌、分岔、捕食-被捕食守恒与流行病阈值），正面对比 `A50` 的哈密顿保体积世界（`div = 0`）：Lorenz 方程相空间体积恒定指数收缩却对任意参数 `ρ ∈ ℝ` 都落入全局有界吸引球，并在 `ρ_H = σ(σ + β + 3)/(σ - β - 1)` 处发生 Hopf 失稳；超临界 Hopf 给出极限环解析解与 `Θ(1/√t)` 临界慢化，亚临界 Hopf 给出 `μ = -1/4` 折叠点与双稳态滞回区；Lotka–Volterra 证明周期平均严格锁定在平衡点 `(γ/δ, α/β)`（“捕鱼反而让猎物均值上升、捕食者下降”）；Kermack–McKendrick SIR/SIS 完整锁死 `R₀ = 1` 流行病阈值、峰值人数与地方病平衡三歧相变！**
+1. **Lorenz 耗散收缩、全局吸引球与 Hopf 阈值（`lorenz_dissipation_absorbing_and_hopf`）**：
+   - 偏导之和与 `Matrix.trace (lorenzJac)` 双双证明 `div(X_Lorenz) = -(σ + 1 + β) < 0`，相空间体积 `V₀ e^{-(σ+1+β)t} → 0`；
+   - 李雅普诺夫函数 `W = x² + y² + (z - ρ - σ)²` 结合 Grönwall 证明对**所有** `σ, β > 0` 和**所有** `ρ ∈ ℝ` 都存在显式全局吸引球 `M/(2c)`（正不变 + 有限时间进入 `M/(2c) + ε`）；
+   - `0 ≤ ρ < 1` 时原点全局指数稳定（`V₀ = x²/σ + y² + z²`）；`ρ ≤ 1` 时仅原点一个平衡点；`ρ > 1` 时产生对称平衡点 `C±`，精确展开 `3×3` 特征多项式并证明 Routh–Hurwitz Hopf 分岔**当且仅当** `σ > β + 1` 且 `ρ' = σ(σ + β + 3)/(σ - β - 1) > 1`！
+2. **超/亚临界 Hopf 标准型（`hopf_supercritical_and_subcritical_normal_forms`）**：
+   - 超临界笛卡尔标准型严格推出径向 Bernoulli 方程 `u' = 2 u(μ - u)`（`u = x² + y²`）：`μ < 0` 指数衰减到原点、`μ = 0` 精确解 `u₀/(1 + 2 u₀ t)`（`r = Θ(1/√t)`）、`μ > 0` 精确闭式解 `μ/(1 + (μ/u₀ - 1)e^{-2μt}) → μ`，并验证旋转极坐标解；
+   - 亚临界标准型 `u' = 2 u(μ + u - u²)` 锁死 `μ = -1/4` 折叠点（`u* = 1/2`）、`-1/4 < μ < 0` 双稳态滞回区（衰减 / 增长 / 衰减）及 `μ ≥ 0` 符号分离！
+3. **Lotka–Volterra 与 SIR/SIS `R₀ = 1` 相变（`lotka_volterra_and_sir_sis_thresholds`）**：
+   - Lotka–Volterra 守恒量 `δ x - γ log x + β y - α log y` 在 `(γ/δ, α/β)` 取严格全局唯一最小；任何 `T` 周期解满足 `(1/T) ∫_0^T x = γ/δ`、`(1/T) ∫_0^T y = α/β`；捕鱼强度 `ε ∈ (0, α)` 严格抬高猎物均值、压低捕食者均值；
+   - SIR 守恒 `S + I + R` 与 `S + I - (γ/β) log S`，证明 `I'(0) > 0 ↔ 1 < R₀ S₀`，峰值上界 `S₀ + I₀ - (γ/β)(1 + log(R₀ S₀))`（等号成立**当且仅当** `S(t) = 1/R₀`），及最终规模恒等式 **`S(t) = S₀ exp(-R₀(R(t) - R(0)))`**（修正原排队摘要笔误 `R₀ → R(0)`！）；
+   - SIS 给出所有 `t ≥ 0` 的精确 Bernoulli 闭式解（含 `R₀ ≠ 1` 与临界 `R₀ = 1`），完整锁死 `R₀ < 1` 灭绝、`R₀ = 1` 按 `I₀/(1 + β I₀ t) → 0` 慢速灭绝、`R₀ > 1` 收敛到地方病稳态 `1 - 1/R₀`！
+
+### 成立前提（与诚实审阅注记）
+- **被 Lean 逼出 / 明确标出的前提（`MINOR_DIFF`）**：
+  1. `hopf_supercritical_and_subcritical_normal_forms`（`μ = 0`, `μ > 0`）与 SIS 闭式解显式要求轨线保持严格为正 `u(τ) > 0`、`I(τ) > 0`（未引入 Picard–Lindelöf 解唯一性自动排除触零）；
+  2. 亚临界 Hopf 对 `-1/4 < μ < 0` 与 `μ ≥ 0` 锁死精确的右端相线符号三歧性，未对隐式三次 ODE 做积分求 `t → ∞` 极限；
+  3. `ρ > 1` 时证明了 `C±` 是平衡点且共享精确特征多项式 `lorenzCharPoly`，未单独证明 `{0, C+, C-}` 已穷尽全部平衡点；
+  4. **修正队列笔误**：原 `CONJECTURES.md` 将 SIR 最终规模方程写作 `R(t) - R₀`，Lean 已精确写成 `R(t) - R(0)`；且体积收缩结论以恒定负散度 + `V₀ e^{-(σ+1+β)t} → 0` 陈述（未单独重证三维流映射行列式 ODE）。
+
+### 极简具体例子（`chaos_hopf_sir_d50_witness`）
+- **经典 Lorenz `(σ, ρ, β) = (10, 28, 8/3)`**：散度恒等于 **`-41/3 < 0`**，精确 Hopf 阈值 **`ρ_H = 470/19 ≈ 24.74 < 28`**（经典混沌参数恰好越过 Hopf 失稳点！）。
+- **Hopf 解析解**：超临界 `μ = 1, u₀ = 4` 得 `1/(1 - (3/4)e^{-2t}) → 1`；临界 `μ = 0, u₀ = 1` 得 `1/(1 + 2t)`；亚临界折叠 `μ = -1/4` 在 `u* = 1/2` 归零，有理参数 `μ = -3/16` 的两个极限环根恰好是 **`1/4` 与 `3/4`**。
+- **捕鱼法则**：`(α, β, γ, δ) = (2, 1, 1, 1)` 加捕捞 `ε = 1/2` 后，时间平均平衡点从 **`(1, 2)` 移至 `(3/2, 3/2)`**（猎物反而变多，捕食者变少！）。
+- **SIR / SIS**：`R₀ = 2, S₀ = 1, I₀ = 0` 时 SIR 在 `S = 1/2` 达到峰值 `1 - (1 + log 2)/2 > 0`；SIS 取 `I₀ = 1/4, β = 2`，`R₀ = 2` 时 `1/(2 + 2 e^{-t}) → 1/2`，临界 `R₀ = 1` 时 **`1/(4 + 2t) → 0`**。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D50LorenzHopfLotkaVolterraAndSIR.lean` **4 条主定理 + 2 条引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `sub_one_sub_log_nonneg`、`sub_one_sub_log_eq_zero_iff`、`lorenz_dissipation_absorbing_and_hopf`、`hopf_supercritical_and_subcritical_normal_forms`、`lotka_volterra_and_sir_sis_thresholds`、`chaos_hopf_sir_d50_witness`。
+- **Kernel 公理核查**：CI 全库 **`2086`** 条声明（`60945` 常量）及 `D50` 全部 **6/6** 公开声明逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 229 个 Lean 文件，开辟全新 `D-15` 前沿！已队列化 `O51` [`O-15`：离散 LQR/DARE、Kalman–LQR 对偶与信息滤波、Pontryagin `sp(2n)` 与 `H_∞` 博弈 Riccati] 凑齐 Tier-15 四大支柱并立即续跑！**）。
+---

@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1e3419a`, committed `2026-12-28 08:23:53 +0000`)
-- **Generated**: `2026-12-28 08:29 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 228 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `228` Lean files (`172,601` lines), **`1426`** public `theorem` declarations, **`652`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=49 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `621422e`, committed `2026-12-28 09:10:10 +0000`)
+- **Generated**: `2026-12-28 09:15 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 229 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `229` Lean files (`173,602` lines), **`1430`** public `theorem` declarations, **`654`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=49 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -180,6 +180,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`O-14`** | `O` | Conic/LP Duality, Zero-Sum Minimax, Submodular `(1 - 1/e)` & Adversarial `ℓ_p`–`ℓ_q` Duality | 🟡 PROTOTYPE | `O50` (226th Lean file, **2,028 verified declarations!**) — self-contained compact convex-hull strict separation in ANY real inner product space `E` (zero completeness needed!), Carathéodory conic decomposition, closedness of finitely generated cones, full **Farkas' Lemma** in any finite-dim `E`, mutually exclusive **Gordan & Ville Alternatives**, full **Tucker's Skew-Symmetric Theorem** (`w ≥ 0, K w ≥ 0, ∀ i, w_i + (K w)_i > 0`), exact **Von Neumann Zero-Sum Minimax** for all `m, n ≥ 1` (saddle inequalities, `max-min = min-max`, uniqueness of `v`), exact LP weak duality/gap/complementary slackness `iff`, Tucker self-dual `t > 0` optimality, AND full **LP Strong Duality + Strict Complementarity** for every primal-dual feasible LP; exact **Nemhauser–Wolsey–Fisher `(1 - 1/e)`**, **Conforti–Cornuéjols `(1/c)(1 - e^{-c})`** curvature bound (disjoint `S_k, S*`), & exact **modular optimality**; exact **`ℓ_∞ ↔ ℓ_1`, `ℓ_2 ↔ ℓ_2`, `ℓ_1 ↔ ℓ_∞` dual-norm attainment** & adversarial-loss = regularized-loss equivalence for any antitone `ℓ` and `y ∈ {-1, 1}`; plus Matching Pennies, sharp `k = 2` set-cover (`3/4` vs `1`), & `d`-dim `√d` penalty-gap witnesses. Gap: non-disjoint Conforti–Cornuéjols curvature, infinite-dim Hahn–Banach / Sion minimax, & continuous-game Nash/LP interior-point complexity. |
 | **`M-15`** | `M` | High-Dimensional Sparsity, Compressed Sensing (`NSP iff` / `RIP`), Lasso Fast Rate & Nuclear-Norm SVT | 🟡 PROTOTYPE | `M50` (227th Lean file, **2,048 verified declarations!**) — exact Basis Pursuit `s`-sparse recovery **`iff` strict `s`-NSP** (all `A : Fin m → Fin d → ℝ`, all `s`), robust `ℓ₁` bound `2(1+ρ)/(1-ρ) ‖x - x_S‖₁` under `(ρ, s)`-NSP, RIP orthogonality `|⟪A u, A v⟫| ≤ δ_{2s} ‖u‖₂ ‖v‖₂`, and exact **Candès (2008) `δ_{2s} < √2 - 1` → `(δ √2 / (1 - δ), s)`-NSP → exact recovery** (pure `Finset` top-`s` block decomposition!); exact 1D soft-thresholding optimality/uniqueness/`|S_τ(z) - z| ≤ τ`, Lasso KKT sufficiency & strict-dual-feasibility zero forcing, basic cone inequality `‖X h‖₂² + λ ‖h_{Sᶜ}‖₁ ≤ 3 λ ‖h_S‖₁`, RE fast rates **`9 s λ² / κ` & `12 s λ / κ`**, exact **Zhao–Yu (2006) / Wainwright (2009)** primal-dual witness unique signed-support recovery & invertibility-free noiseless necessity `|∑_{S} w_k z_k| ≤ 1`; exact real symmetric **von Neumann trace inequality**, dual attainment, basis-independent `‖svtSym τ M‖_*`, & unique global **SVT optimality** for `½ ‖X - M‖_F² + τ ‖X‖_*`; plus `δ = 2/5`, pure-integer `X = ![![1, 2], ![0, 0]]` irrepresentable violation, & `2 × 2` SVT `![![0, 3], ![3, 0]] → ![![0, 2], ![2, 0]]` witnesses. Gap: rectangular SVD nuclear-norm SVT, random-matrix Gaussian/sub-Gaussian `m = O(s log(d/s))` RIP verification, & sharp Cai–Zhang `δ_{2s} < 1/√2` bound. |
 | **`A-15`** | `A` | Hamiltonian / Symplectic Neural Nets, Continuous Adjoint ODEs & Invertible Normalizing Flows | 🟡 PROTOTYPE | `A50` (228th Lean file, **2,080 verified declarations!**) — canonical `2d × 2d` `sympJ` (`Jᵀ = -J, J² = -1, det J = 1`), exact Hamiltonian energy conservation, symplectic 2-form & fundamental-matrix invariance `Φᵀ J Φ = J`, `C²` Schwarz-symmetry Liouville `div(X_H) = 0`, & arbitrary-`(N, D)` `N`-body conservation of `H`, `P_α`, and all `L_{αβ}`; arbitrary-`d` kick-drift-kick Störmer–Verlet/leapfrog `HasFDerivAt` Jacobian (`det = 1`, `IsSymplectic`, `kickJac_isSymplectic_iff` symmetry necessity, exact inverse & momentum-flip time reversibility), general-`ω` harmonic oscillator exact shadow Hamiltonian `½(p² + ω²(1 - h²ω²/4)q²)`, uniform two-sided bound (`|h|ω < 2`), secular drift (`hω = 2`), eigenvector blowup (`|h|ω > 2`), vs. explicit Euler exact `(1 + h²ω²)^t H₀ → +∞` (`det = 1 + h²ω²`); sign-audited Neural-ODE continuous adjoint `d/dt ⟨a, δx⟩ = +⟨a, J_θ δθ⟩` (fixing `-` typo; `-∫_T^0` backward form) & exact `K`-step residual-Euler backprop equivalence; RealNVP closed-form two-sided inverse, block-triangular `HasFDerivAt` Jacobian (`det = ∏ exp s_j > 0`, `log |det| = ∑ s_j`), NICE `s ≡ 0` volume preservation, & `L`-layer `Equiv.Perm` change-of-variables log-likelihood; plus `ω = 1, h = 1` (`[3/8, 2/3]` vs `512`), 2-step adjoint (`5/4`), 4D RealNVP (`exp(-1)`), & 2-body 2D circular orbit (`H = 2, P = 0, L_{01} = 2`) witnesses. Gap: nonlinear backward error analysis (exponentially long `O(e^{c/h})` shadow-Hamiltonian bounds), `MeasureTheory` pushforward density integrals, and continuous-time CNF / Hutchinson trace estimators. |
+| **`D-15`** | `D` | Dissipative Chaos, Lorenz Absorbing Ball, Hopf Bifurcations, Lotka–Volterra & SIR/SIS `R₀ = 1` | 🟡 PROTOTYPE | `D50` (229th Lean file, **2,086 verified declarations, 0 warnings!**) — contrasting `A50`'s Liouville `div = 0` with Lorenz (1963) exact constant negative divergence `-(σ + 1 + β) < 0` & exponential volume decay, global Grönwall absorbing ball via `W = x² + y² + (z - ρ - σ)²` for ALL `σ, β > 0, ρ ∈ ℝ` (positive invariance + finite-time entry), global exponential origin stability for `0 ≤ ρ < 1`, pitchfork equilibria `C±` for `ρ > 1`, exact `3×3` characteristic polynomial `lorenzCharPoly`, & exact Routh–Hurwitz Hopf bifurcation `iff` (`β + 1 < σ ∧ ρ_H = σ(σ + β + 3)/(σ - β - 1) > 1`); supercritical Cartesian Hopf normal form radial Bernoulli ODE (`μ < 0` exponential decay, `μ = 0` `u₀/(1 + 2 u₀ t)`, `μ > 0` exact `μ/(1 + (μ/u₀ - 1)e^{-2μt}) → μ` + rotating polar solution) & subcritical Hopf fold (`μ = -1/4, u* = 1/2`), hysteresis sign trichotomy (`-1/4 < μ < 0`), & `μ ≥ 0` sign separation; Lotka–Volterra exact conserved first integral, global min uniqueness, exact `T`-periodic time-average theorem (`γ/δ, α/β`), & Fishing Principle; Kermack–McKendrick SIR conservation, epidemic threshold `1 < R₀ S₀`, exact peak prevalence iff `S = 1/R₀`, final-size `S(t) = S₀ exp(-R₀(R(t) - R(0)))`, & SIS exact closed-form Bernoulli trichotomy (`R₀ < 1 / = 1 / > 1`); plus classic `(10, 28, 8/3)` (`div = -41/3, ρ_H = 470/19`), `μ = -3/16` (`1/4, 3/4`), LV `(1, 2) → (3/2, 3/2)`, & SIR/SIS `R₀ = 2` vs `1` witnesses. Gap: full uniqueness of `{0, C+, C-}` for `ρ > 1`, positive-attractor chaos / Smale horseshoe, Picard–Lindelöf positivity removal, & implicit cubic integration of subcritical Hopf. |
 
 
 ---
@@ -323,7 +324,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O48`** (4 thms): O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)
 - **`O50`** (4 thms): O50 (`O-14` | NEW Level-2 Frontier: Conic/LP Duality, Zero-Sum Minimax, Submodular `(1 - 1/e)` & Adversarial `…
 
-### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (48 modules)
+### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (49 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -372,6 +373,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D46`** (4 thms): D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landa…
 - **`D47`** (4 thms): D47 (`D-13` | NEW Level-2 Frontier: Contraction Theory, Planar Non-Oscillation & Kuramoto Synchronization)
 - **`D49`** (4 thms): D49 — Ergodic Theory (Kac, Koopman, Weyl), Robbins–Monro `O(1/t)` & TD(0) On- vs. Off-Policy Dichotomy (`D-14`…
+- **`D50`** (4 thms): D50 (`D-15` | NEW Level-2 Frontier: Lorenz Dissipative Chaos, Hopf Bifurcations, Lotka–Volterra & SIR/SIS `R₀ …
 
 ### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (49 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -427,6 +429,163 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D50` — D50 (`D-15` | NEW Level-2 Frontier: Lorenz Dissipative Chaos, Hopf Bifurcations, Lotka–Volterra & SIR/SIS `R₀ = 1`)
+*File*: `TheoryLab/NNSubRiemannian/D50LorenzHopfLotkaVolterraAndSIR.lean` (1001 lines | 4 theorems, 2 lemmas, 7 defs)
+
+```lean
+theorem lorenz_dissipation_absorbing_and_hopf
+    (σ ρ β : ℝ) (hσ : 0 < σ) (hβ : 0 < β) :
+    (∀ x y z : ℝ,
+      deriv (fun u => (lorenzField σ ρ β (u, y, z)).1) x +
+      deriv (fun u => (lorenzField σ ρ β (x, u, z)).2.1) y +
+      deriv (fun u => (lorenzField σ ρ β (x, y, u)).2.2) z = -(σ + 1 + β) ∧
+      Matrix.trace (lorenzJac σ ρ β x y z) = -(σ + 1 + β)) ∧
+    -(σ + 1 + β) < 0 ∧
+    (∀ V₀ : ℝ, 0 < V₀ →
+      Tendsto (fun t : ℝ => V₀ * Real.exp (-(σ + 1 + β) * t)) atTop (nhds 0)) ∧
+    (let c := min σ (min 1 (β / 2))
+     let M := β * (ρ + σ) ^ 2
+     0 < c ∧
+     ∀ (x y z : ℝ → ℝ),
+       (∀ τ : ℝ, 0 ≤ τ → HasDerivAt x (σ * (y τ - x τ)) τ) →
+       (∀ τ : ℝ, 0 ≤ τ → HasDerivAt y (x τ * (ρ - z τ) - y τ) τ) →
+       (∀ τ : ℝ, 0 ≤ τ → HasDerivAt z (x τ * y τ - β * z τ) τ) →
+       (∀ τ : ℝ, 0 ≤ τ →
+         HasDerivAt (fun r => lorenzLyapW σ ρ (x r, y r, z r))
+           (-2 * (σ * (x τ) ^ 2 + (y τ) ^ 2 + β * (z τ - (ρ + σ) / 2) ^ 2 -
+             β * (ρ + σ) ^ 2 / 4)) τ) ∧
+       (∀ t : ℝ, 0 ≤ t →
+         lorenzLyapW σ ρ (x t, y t, z t) ≤
+           Real.exp (-2 * c * t) * lorenzLyapW σ ρ (x 0, y 0, z 0) +
+             (M / (2 * c)) * (1 - Real.exp (-2 * c * t))) ∧
+       (lorenzLyapW σ ρ (x 0, y 0, z 0) ≤ M / (2 * c) →
+         ∀ t : ℝ, 0 ≤ t → lorenzLyapW σ ρ (x t, y t, z t) ≤ M / (2 * c)) ∧
+       (∀ ε : ℝ, 0 < ε → ∃ T : ℝ, 0 ≤ T ∧
+         ∀ t : ℝ, T ≤ t → lorenzLyapW σ ρ (x t, y t, z t) ≤ M / (2 * c) + ε)) ∧
+    (0 ≤ ρ → ρ < 1 →
+      let c₀ := min (σ * (1 - ρ) / 2) (min ((1 - ρ) / 2) β)
+      0 < c₀ ∧
+      ∀ (x y z : ℝ → ℝ),
+        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt x (σ * (y τ - x τ)) τ) →
+        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt y (x τ * (ρ - z τ) - y τ) τ) →
+        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt z (x τ * y τ - β * z τ) τ) →
+        (∀ t : ℝ, 0 ≤ t →
+          lorenzLyapOrigin σ (x t, y t, z t) ≤
+            Real.exp (-2 * c₀ * t) * lorenzLyapOrigin σ (x 0, y 0, z 0)) ∧
+        Tendsto (fun t : ℝ => lorenzLyapOrigin σ (x t, y t, z t)) atTop (nhds 0)) ∧
+    (ρ ≤ 1 → ∀ w : ℝ × ℝ × ℝ, lorenzField σ ρ β w = (0, 0, 0) ↔ w = (0, 0, 0)) ∧
+    (1 < ρ →
+      let r := Real.sqrt (β * (ρ - 1))
+      lorenzField σ ρ β (r, r, ρ - 1) = (0, 0, 0) ∧
+      lorenzField σ ρ β (-r, -r, ρ - 1) = (0, 0, 0) ∧
+      r ≠ 0 ∧
+      (∀ lam : ℝ, (lam • (1 : Matrix (Fin 3) (Fin 3) ℝ) - lorenzJac σ ρ β r r (ρ - 1)).det =
+        lorenzCharPoly σ ρ β lam) ∧
+      (∀ lam : ℝ, (lam • (1 : Matrix (Fin 3) (Fin 3) ℝ) - lorenzJac σ ρ β (-r) (-r) (ρ - 1)).det =
+        lorenzCharPoly σ ρ β lam)) ∧
+    (∀ ρ' : ℝ, 1 < ρ' →
+      ((∃ ω : ℝ, 0 < ω ∧
+        -ω ^ 3 + β * (σ + ρ') * ω = 0 ∧
+        -(σ + β + 1) * ω ^ 2 + 2 * σ * β * (ρ' - 1) = 0) ↔
+       β + 1 < σ ∧ ρ' = σ * (σ + β + 3) / (σ - β - 1))) ∧
+    (β + 1 < σ → 1 < σ * (σ + β + 3) / (σ - β - 1))
+
+theorem hopf_supercritical_and_subcritical_normal_forms :
+    (∀ (μ ω : ℝ) (x y : ℝ → ℝ),
+      (∀ τ : ℝ, 0 ≤ τ → HasDerivAt x (μ * x τ - ω * y τ - x τ * ((x τ) ^ 2 + (y τ) ^ 2)) τ) →
+      (∀ τ : ℝ, 0 ≤ τ → HasDerivAt y (ω * x τ + μ * y τ - y τ * ((x τ) ^ 2 + (y τ) ^ 2)) τ) →
+      let u : ℝ → ℝ := fun r => (x r) ^ 2 + (y r) ^ 2
+      (∀ τ : ℝ, 0 ≤ τ → HasDerivAt u (2 * u τ * (μ - u τ)) τ) ∧
+      (μ < 0 → ∀ t : ℝ, 0 ≤ t → u t ≤ Real.exp (2 * μ * t) * u 0) ∧
+      (μ = 0 → 0 < u 0 → (∀ τ : ℝ, 0 ≤ τ → 0 < u τ) →
+        ∀ t : ℝ, 0 ≤ t → u t = u 0 / (1 + 2 * u 0 * t)) ∧
+      (0 < μ → 0 < u 0 → (∀ τ : ℝ, 0 ≤ τ → 0 < u τ) →
+        (∀ t : ℝ, 0 ≤ t → u t = μ / (1 + (μ / u 0 - 1) * Real.exp (-2 * μ * t))) ∧
+        Tendsto u atTop (nhds μ))) ∧
+    (∀ (μ ω θ₀ : ℝ) (r : ℝ → ℝ) (t : ℝ),
+      HasDerivAt r (r t * (μ - (r t) ^ 2)) t →
+      let x := fun s => r s * Real.cos (ω * s + θ₀)
+      let y := fun s => r s * Real.sin (ω * s + θ₀)
+      HasDerivAt x (μ * x t - ω * y t - x t * ((x t) ^ 2 + (y t) ^ 2)) t ∧
+      HasDerivAt y (ω * x t + μ * y t - y t * ((x t) ^ 2 + (y t) ^ 2)) t) ∧
+    (∀ u : ℝ, 0 < u → 2 * u * (-(1 / 4 : ℝ) + u - u ^ 2) ≤ 0 ∧
+      (2 * u * (-(1 / 4 : ℝ) + u - u ^ 2) = 0 ↔ u = 1 / 2)) ∧
+    (∀ μ : ℝ, -(1 / 4 : ℝ) < μ → μ < 0 →
+      let uMinus := (1 - Real.sqrt (1 + 4 * μ)) / 2
+      let uPlus := (1 + Real.sqrt (1 + 4 * μ)) / 2
+      0 < uMinus ∧ uMinus < uPlus ∧
+      (∀ u : ℝ, 0 < u → u < uMinus → 2 * u * (μ + u - u ^ 2) < 0) ∧
+      (∀ u : ℝ, uMinus < u → u < uPlus → 0 < 2 * u * (μ + u - u ^ 2)) ∧
+      (∀ u : ℝ, uPlus < u → 2 * u * (μ + u - u ^ 2) < 0)) ∧
+    (∀ μ : ℝ, 0 ≤ μ →
+      let uPlus := (1 + Real.sqrt (1 + 4 * μ)) / 2
+      0 < uPlus ∧
+      (∀ u : ℝ, 0 < u → u < uPlus → 0 < 2 * u * (μ + u - u ^ 2)) ∧
+      (∀ u : ℝ, uPlus < u → 2 * u * (μ + u - u ^ 2) < 0))
+
+theorem lotka_volterra_and_sir_sis_thresholds :
+    (∀ (α β γ δ : ℝ), 0 < α → 0 < β → 0 < γ → 0 < δ →
+      (∀ x y : ℝ, 0 < x → 0 < y →
+        lvH α β γ δ (γ / δ) (α / β) ≤ lvH α β γ δ x y ∧
+        (lvH α β γ δ x y = lvH α β γ δ (γ / δ) (α / β) ↔ x = γ / δ ∧ y = α / β)) ∧
+      (∀ (x y : ℝ → ℝ) (T : ℝ), 0 < T →
+        (∀ τ ∈ Set.uIcc (0 : ℝ) T, 0 < x τ ∧ 0 < y τ) →
+        (∀ τ ∈ Set.uIcc (0 : ℝ) T, HasDerivAt x (x τ * (α - β * y τ)) τ) →
+        (∀ τ ∈ Set.uIcc (0 : ℝ) T, HasDerivAt y (y τ * (δ * x τ - γ)) τ) →
+        IntervalIntegrable x MeasureTheory.volume 0 T →
+        IntervalIntegrable y MeasureTheory.volume 0 T →
+        (∀ τ ∈ Set.uIcc (0 : ℝ) T, lvH α β γ δ (x τ) (y τ) = lvH α β γ δ (x 0) (y 0)) ∧
+        (x T = x 0 → y T = y 0 →
+          (1 / T) * (∫ t in (0 : ℝ)..T, x t) = γ / δ ∧
+          (1 / T) * (∫ t in (0 : ℝ)..T, y t) = α / β)) ∧
+      (∀ ε : ℝ, 0 < ε → ε < α → γ / δ < (γ + ε) / δ ∧ (α - ε) / β < α / β)) ∧
+    (∀ (β γ : ℝ), 0 < β → 0 < γ →
+      let R₀ := β / γ
+      ∀ (S I R : ℝ → ℝ),
+        (∀ τ : ℝ, 0 ≤ τ → 0 < S τ) →
+        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt S (-β * S τ * I τ) τ) →
+        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt I (β * S τ * I τ - γ * I τ) τ) →
+        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt R (γ * I τ) τ) →
+        (∀ t : ℝ, 0 ≤ t → S t + I t + R t = S 0 + I 0 + R 0) ∧
+        (∀ t : ℝ, 0 ≤ t → sirInv β γ (S t) (I t) = sirInv β γ (S 0) (I 0)) ∧
+        (0 < I 0 → (0 < β * S 0 * I 0 - γ * I 0 ↔ 1 < R₀ * S 0)) ∧
+        (1 < R₀ * S 0 → ∀ t : ℝ, 0 ≤ t →
+          I t ≤ S 0 + I 0 - (γ / β) * (1 + Real.log (R₀ * S 0)) ∧
+          (I t = S 0 + I 0 - (γ / β) * (1 + Real.log (R₀ * S 0)) ↔ S t = 1 / R₀)) ∧
+        (∀ t : ℝ, 0 ≤ t → S t = S 0 * Real.exp (-R₀ * (R t - R 0)))) ∧
+    (∀ (β γ : ℝ), 0 < β → 0 < γ →
+      let R₀ := β / γ
+      ∀ (I : ℝ → ℝ),
+        (∀ τ : ℝ, 0 ≤ τ → 0 < I τ) →
+        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt I (β * (1 - I τ) * I τ - γ * I τ) τ) →
+        (R₀ ≠ 1 →
+          ∀ t : ℝ, 0 ≤ t →
+            I t = (R₀ - 1) / (R₀ + ((R₀ - 1) / I 0 - R₀) * Real.exp (-(β - γ) * t))) ∧
+        (R₀ < 1 → Tendsto I atTop (nhds 0)) ∧
+        (R₀ = 1 → (∀ t : ℝ, 0 ≤ t → I t = I 0 / (1 + β * I 0 * t)) ∧
+          Tendsto I atTop (nhds 0)) ∧
+        (1 < R₀ → Tendsto I atTop (nhds (1 - 1 / R₀))))
+
+theorem chaos_hopf_sir_d50_witness :
+    (Matrix.trace (lorenzJac 10 28 (8 / 3) 0 0 0) = -(41 / 3 : ℝ) ∧
+     (10 : ℝ) * (10 + 8 / 3 + 3) / (10 - 8 / 3 - 1) = 470 / 19 ∧
+     (470 / 19 : ℝ) < 28) ∧
+    ((∀ t : ℝ, (1 : ℝ) / (1 + (1 / 4 - 1) * Real.exp (-2 * t)) =
+       1 / (1 - (3 / 4 : ℝ) * Real.exp (-2 * t))) ∧
+     Tendsto (fun t : ℝ => (1 : ℝ) / (1 - (3 / 4 : ℝ) * Real.exp (-2 * t))) atTop (nhds 1) ∧
+     (∀ t : ℝ, (1 : ℝ) / (1 + 2 * 1 * t) = 1 / (1 + 2 * t))) ∧
+    (2 * (1 / 2 : ℝ) * (-(1 / 4) + 1 / 2 - (1 / 2) ^ 2) = 0 ∧
+     (1 - Real.sqrt (1 + 4 * (-(3 / 16 : ℝ)))) / 2 = 1 / 4 ∧
+     (1 + Real.sqrt (1 + 4 * (-(3 / 16 : ℝ)))) / 2 = 3 / 4) ∧
+    ((1 : ℝ) / 1 < (1 + 1 / 2) / 1 ∧ (2 - 1 / 2 : ℝ) / 1 < 2 / 1) ∧
+    ((1 : ℝ) + 0 - (1 / 2) * (1 + Real.log (2 * 1)) = 1 - (1 + Real.log 2) / 2 ∧
+     0 < 1 - (1 + Real.log 2) / 2 ∧
+     (∀ t : ℝ, (2 - 1 : ℝ) / (2 + ((2 - 1) / (1 / 4) - 2) * Real.exp (-(2 - 1) * t)) =
+       1 / (2 + 2 * Real.exp (-t))) ∧
+     (∀ t : ℝ, (1 / 4 : ℝ) / (1 + 2 * (1 / 4) * t) = 1 / (4 + 2 * t)))
+
+```
 
 ### `A50` — A50 (`A-15` | NEW Level-2 Frontier: Hamiltonian/Symplectic Neural Nets, Continuous Adjoint ODEs & RealNVP Flows)
 *File*: `TheoryLab/NNSubRiemannian/A50HamiltonianSymplecticAdjointAndRealNVP.lean` (1404 lines | 4 theorems, 28 lemmas, 30 defs)
@@ -575,129 +734,5 @@ theorem symplectic_realnvp_a50_witness :
        nBodyEnergy m φ (q τ) (p τ) = 2 ∧
        (∀ α, nBodyLinMom (p τ) α = 0) ∧
        nBodyAngMom (q τ) (p τ) 0 1 = 2)
-
-```
-
-### `M50` — M50 (`M-15` | NEW Level-2 Frontier: High-Dimensional Sparsity, Compressed Sensing (`NSP iff` / `RIP`), Lasso Fast Rate & Nuclear-Norm SVT)
-*File*: `TheoryLab/NNSubRiemannian/M50SparseRecoveryRIPLassoAndNuclearSVT.lean` (1950 lines | 4 theorems, 16 lemmas, 10 defs)
-
-```lean
-theorem nsp_iff_and_rip_recovery :
-    (∀ {m d : ℕ} (A : Fin m → Fin d → ℝ) (s : ℕ),
-      (∀ xstar : Fin d → ℝ, (supp xstar).card ≤ s →
-        ∀ h : Fin d → ℝ, h ≠ 0 → (∀ i, ∑ j, A i j * h j = 0) →
-          l1Norm xstar < l1Norm (xstar + h)) ↔
-      (∀ S : Finset (Fin d), S.card ≤ s →
-        ∀ h : Fin d → ℝ, h ≠ 0 → (∀ i, ∑ j, A i j * h j = 0) →
-          ∑ j ∈ S, |h j| < ∑ j ∈ Sᶜ, |h j|)) ∧
-    (∀ {m d : ℕ} (A : Fin m → Fin d → ℝ) (s : ℕ) {ρ : ℝ}, 0 ≤ ρ → ρ < 1 →
-      (∀ S : Finset (Fin d), S.card ≤ s →
-        ∀ h : Fin d → ℝ, (∀ i, ∑ j, A i j * h j = 0) →
-          ∑ j ∈ S, |h j| ≤ ρ * ∑ j ∈ Sᶜ, |h j|) →
-      ∀ (x xhat : Fin d → ℝ),
-        (∀ i, ∑ j, A i j * xhat j = ∑ j, A i j * x j) →
-        l1Norm xhat ≤ l1Norm x →
-        ∀ S : Finset (Fin d), S.card ≤ s →
-          l1Norm (xhat - x) ≤ (2 * (1 + ρ) / (1 - ρ)) * ∑ j ∈ Sᶜ, |x j|) ∧
-    (∀ {m d : ℕ} (A : Fin m → Fin d → ℝ) {s : ℕ} {δ : ℝ}, HasRIP A (2 * s) δ →
-      ∀ u v : Fin d → ℝ, (supp u).card ≤ s → (supp v).card ≤ s →
-        Disjoint (supp u) (supp v) →
-        |∑ i : Fin m, (∑ j : Fin d, A i j * u j) * (∑ j : Fin d, A i j * v j)| ≤
-          δ * l2Norm u * l2Norm v) ∧
-    (∀ {m d : ℕ} (A : Fin m → Fin d → ℝ) {s : ℕ} {δ : ℝ}, 0 < s →
-      HasRIP A (2 * s) δ → δ < Real.sqrt 2 - 1 →
-      let ρ := δ * Real.sqrt 2 / (1 - δ)
-      0 ≤ ρ ∧ ρ < 1 ∧
-      (∀ S : Finset (Fin d), S.card ≤ s →
-        ∀ h : Fin d → ℝ, (∀ i, ∑ j, A i j * h j = 0) →
-          ∑ j ∈ S, |h j| ≤ ρ * ∑ j ∈ Sᶜ, |h j|) ∧
-      (∀ xstar : Fin d → ℝ, (supp xstar).card ≤ s →
-        ∀ xhat : Fin d → ℝ, (∀ i, ∑ j, A i j * xhat j = ∑ j, A i j * xstar j) →
-          l1Norm xhat ≤ l1Norm xstar → xhat = xstar))
-
-theorem lasso_re_rate_and_irrepresentable :
-    (∀ {τ z : ℝ}, 0 ≤ τ →
-      (∀ β : ℝ, (1 / 2 : ℝ) * (softThresh τ z - z) ^ 2 + τ * |softThresh τ z| ≤
-          (1 / 2 : ℝ) * (β - z) ^ 2 + τ * |β| ∧
-        ((1 / 2 : ℝ) * (softThresh τ z - z) ^ 2 + τ * |softThresh τ z| =
-          (1 / 2 : ℝ) * (β - z) ^ 2 + τ * |β| → β = softThresh τ z)) ∧
-      |softThresh τ z - z| ≤ τ) ∧
-    (∀ {m d : ℕ} (X : Fin m → Fin d → ℝ) (y : Fin m → ℝ) {lam : ℝ}, 0 ≤ lam →
-      ∀ (β : Fin d → ℝ) (S : Finset (Fin d)),
-        let g : Fin d → ℝ := fun j => ∑ i : Fin m, X i j * (∑ k : Fin d, X i k * β k - y i)
-        (∀ j, |g j| ≤ lam) →
-        (∀ j, β j ≠ 0 → g j = -lam * (if 0 ≤ β j then 1 else -1)) →
-        (∀ β' : Fin d → ℝ, lassoObj X y lam β ≤ lassoObj X y lam β') ∧
-        ((∀ j ∉ S, |g j| < lam) → (∀ j ∉ S, β j = 0) →
-          ∀ β' : Fin d → ℝ, (∀ β'', lassoObj X y lam β' ≤ lassoObj X y lam β'') →
-            ∀ j ∉ S, β' j = 0)) ∧
-    (∀ {m d : ℕ} (X : Fin m → Fin d → ℝ) (βstar ε : Fin d → ℝ) (r_eps : Fin m → ℝ)
-        {lam κ : ℝ}, 0 < lam → 0 < κ →
-      let y : Fin m → ℝ := fun i => ∑ j : Fin d, X i j * βstar j + r_eps i
-      let S := supp βstar
-      (∀ j, |∑ i : Fin m, X i j * r_eps i| ≤ lam / 2) →
-      ∀ βhat : Fin d → ℝ, (∀ β', lassoObj X y lam βhat ≤ lassoObj X y lam β') →
-        let h : Fin d → ℝ := βhat - βstar
-        (∑ i : Fin m, (∑ j : Fin d, X i j * h j) ^ 2 + lam * ∑ j ∈ Sᶜ, |h j| ≤
-          3 * lam * ∑ j ∈ S, |h j|) ∧
-        ((κ * ∑ j ∈ S, (h j) ^ 2 ≤ ∑ i : Fin m, (∑ j : Fin d, X i j * h j) ^ 2) →
-          ∑ i : Fin m, (∑ j : Fin d, X i j * h j) ^ 2 ≤ 9 * (S.card : ℝ) * lam ^ 2 / κ ∧
-          l1Norm h ≤ 12 * (S.card : ℝ) * lam / κ)) ∧
-    (∀ {m d : ℕ} (X : Fin m → Fin d → ℝ) (S : Finset (Fin d))
-        (βstar : Fin d → ℝ) (r_eps : Fin m → ℝ) {lam : ℝ}, 0 < lam →
-      let y : Fin m → ℝ := fun i => ∑ j : Fin d, X i j * βstar j + r_eps i
-      let z : Fin d → ℝ := fun j => if 0 < βstar j then 1 else -1
-      (∀ j ∉ S, βstar j = 0) →
-      (∀ j ∈ S, βstar j ≠ 0) →
-      (∀ u : Fin d → ℝ, (∀ j ∉ S, u j = 0) → (∀ i, ∑ j, X i j * u j = 0) → u = 0) →
-      ∀ βtilde : Fin d → ℝ,
-        (∀ j ∉ S, βtilde j = 0) →
-        (∀ j ∈ S, ∑ i : Fin m, X i j * (∑ k : Fin d, X i k * (βtilde k - βstar k)) =
-          ∑ i : Fin m, X i j * r_eps i - lam * z j) →
-        (∀ j ∈ S, |βtilde j - βstar j| < |βstar j|) →
-        (∀ j ∉ S, |∑ i : Fin m, X i j * (∑ k : Fin d, X i k * (βtilde k - βstar k) - r_eps i)| < lam) →
-        ((∀ j ∈ S, (0 < βstar j → 0 < βtilde j) ∧ (βstar j < 0 → βtilde j < 0)) ∧
-         (∀ β' : Fin d → ℝ, lassoObj X y lam βtilde ≤ lassoObj X y lam β' ∧
-           (lassoObj X y lam β' = lassoObj X y lam βtilde → β' = βtilde)))) ∧
-    (∀ {m d : ℕ} (X : Fin m → Fin d → ℝ) (S : Finset (Fin d))
-        (βstar βhat : Fin d → ℝ) {lam : ℝ}, 0 < lam →
-      let y : Fin m → ℝ := fun i => ∑ j : Fin d, X i j * βstar j
-      let z : Fin d → ℝ := fun j => if 0 < βhat j then 1 else -1
-      (∀ j ∉ S, βstar j = 0) → (∀ j ∉ S, βhat j = 0) → (∀ j ∈ S, βhat j ≠ 0) →
-      (∀ β', lassoObj X y lam βhat ≤ lassoObj X y lam β') →
-      ∀ (j : Fin d) (w : Fin d → ℝ), j ∉ S → (∀ k ∉ S, w k = 0) →
-        (∀ k ∈ S, ∑ i : Fin m, X i k * (∑ l : Fin d, X i l * w l) =
-          ∑ i : Fin m, X i k * X i j) →
-        |∑ k ∈ S, w k * z k| ≤ 1)
-
-theorem nuclear_norm_duality_and_svt :
-    (∀ {n : ℕ} (M B : Matrix (Fin n) (Fin n) ℝ) (hM : M.IsHermitian) (hB : B.IsHermitian),
-      |frobInner M B| ≤ symNucNorm M hM * symOpNorm B hB) ∧
-    (∀ {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (hM : M.IsHermitian),
-      ∃ (D : Matrix (Fin n) (Fin n) ℝ) (hD : D.IsHermitian),
-        symOpNorm D hD ≤ 1 ∧ frobInner M D = symNucNorm M hM) ∧
-    (∀ {n : ℕ} {τ : ℝ} (hτ : 0 ≤ τ) (M : Matrix (Fin n) (Fin n) ℝ) (hM : M.IsHermitian),
-      let X := svtSym τ M hM
-      let hX : X.IsHermitian := sym_orth_diag_isHerm _ _
-      symNucNorm X hX = ∑ i : Fin n, |softThresh τ (hM.eigenvalues i)| ∧
-      ∀ (Y : Matrix (Fin n) (Fin n) ℝ) (hY : Y.IsHermitian),
-        (1 / 2 : ℝ) * frobInner (X - M) (X - M) + τ * symNucNorm X hX ≤
-          (1 / 2 : ℝ) * frobInner (Y - M) (Y - M) + τ * symNucNorm Y hY ∧
-        ((1 / 2 : ℝ) * frobInner (X - M) (X - M) + τ * symNucNorm X hX =
-          (1 / 2 : ℝ) * frobInner (Y - M) (Y - M) + τ * symNucNorm Y hY → Y = X))
-
-theorem sparse_rip_lasso_svt_m50_witness :
-    ((2 / 5 : ℝ) < Real.sqrt 2 - 1 ∧
-      (2 / 5 : ℝ) * Real.sqrt 2 / (1 - 2 / 5) < 1) ∧
-    (let X : Fin 2 → Fin 2 → ℝ := ![![1, 2], ![0, 0]]
-     let S : Finset (Fin 2) := {0}
-     let βstar : Fin 2 → ℝ := ![1, 0]
-     ∀ (lam : ℝ), 0 < lam → ∀ (βhat : Fin 2 → ℝ),
-       βhat 1 = 0 → 0 < βhat 0 →
-       ¬(∀ β' : Fin 2 → ℝ,
-         lassoObj X (fun i => ∑ j, X i j * βstar j) lam βhat ≤
-         lassoObj X (fun i => ∑ j, X i j * βstar j) lam β')) ∧
-    (let M : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 3], ![3, 0]]
-     let hM : M.IsHermitian
 
 ```

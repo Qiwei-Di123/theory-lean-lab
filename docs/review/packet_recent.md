@@ -20,14 +20,173 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1e3419a`, committed `2026-12-28 08:23:53 +0000`)
-- **Generated**: `2026-12-28 08:29 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 228 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `228` Lean files (`172,601` lines), **`1426`** public `theorem` declarations, **`652`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=49 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `621422e`, committed `2026-12-28 09:10:10 +0000`)
+- **Generated**: `2026-12-28 09:15 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 229 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `229` Lean files (`173,602` lines), **`1430`** public `theorem` declarations, **`654`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=49 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D50` — D50 (`D-15` | NEW Level-2 Frontier: Lorenz Dissipative Chaos, Hopf Bifurcations, Lotka–Volterra & SIR/SIS `R₀ = 1`)
+*File*: `TheoryLab/NNSubRiemannian/D50LorenzHopfLotkaVolterraAndSIR.lean` (1001 lines | 4 theorems, 2 lemmas, 7 defs)
+
+**Definitions**: `lorenzField`, `lorenzJac`, `lorenzCharPoly`, `lorenzLyapW`, `lorenzLyapOrigin`, `lvH`, `sirInv`
+
+```lean
+theorem lorenz_dissipation_absorbing_and_hopf
+    (σ ρ β : ℝ) (hσ : 0 < σ) (hβ : 0 < β) :
+    (∀ x y z : ℝ,
+      deriv (fun u => (lorenzField σ ρ β (u, y, z)).1) x +
+      deriv (fun u => (lorenzField σ ρ β (x, u, z)).2.1) y +
+      deriv (fun u => (lorenzField σ ρ β (x, y, u)).2.2) z = -(σ + 1 + β) ∧
+      Matrix.trace (lorenzJac σ ρ β x y z) = -(σ + 1 + β)) ∧
+    -(σ + 1 + β) < 0 ∧
+    (∀ V₀ : ℝ, 0 < V₀ →
+      Tendsto (fun t : ℝ => V₀ * Real.exp (-(σ + 1 + β) * t)) atTop (nhds 0)) ∧
+    (let c := min σ (min 1 (β / 2))
+     let M := β * (ρ + σ) ^ 2
+     0 < c ∧
+     ∀ (x y z : ℝ → ℝ),
+       (∀ τ : ℝ, 0 ≤ τ → HasDerivAt x (σ * (y τ - x τ)) τ) →
+       (∀ τ : ℝ, 0 ≤ τ → HasDerivAt y (x τ * (ρ - z τ) - y τ) τ) →
+       (∀ τ : ℝ, 0 ≤ τ → HasDerivAt z (x τ * y τ - β * z τ) τ) →
+       (∀ τ : ℝ, 0 ≤ τ →
+         HasDerivAt (fun r => lorenzLyapW σ ρ (x r, y r, z r))
+           (-2 * (σ * (x τ) ^ 2 + (y τ) ^ 2 + β * (z τ - (ρ + σ) / 2) ^ 2 -
+             β * (ρ + σ) ^ 2 / 4)) τ) ∧
+       (∀ t : ℝ, 0 ≤ t →
+         lorenzLyapW σ ρ (x t, y t, z t) ≤
+           Real.exp (-2 * c * t) * lorenzLyapW σ ρ (x 0, y 0, z 0) +
+             (M / (2 * c)) * (1 - Real.exp (-2 * c * t))) ∧
+       (lorenzLyapW σ ρ (x 0, y 0, z 0) ≤ M / (2 * c) →
+         ∀ t : ℝ, 0 ≤ t → lorenzLyapW σ ρ (x t, y t, z t) ≤ M / (2 * c)) ∧
+       (∀ ε : ℝ, 0 < ε → ∃ T : ℝ, 0 ≤ T ∧
+         ∀ t : ℝ, T ≤ t → lorenzLyapW σ ρ (x t, y t, z t) ≤ M / (2 * c) + ε)) ∧
+    (0 ≤ ρ → ρ < 1 →
+      let c₀ := min (σ * (1 - ρ) / 2) (min ((1 - ρ) / 2) β)
+      0 < c₀ ∧
+      ∀ (x y z : ℝ → ℝ),
+        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt x (σ * (y τ - x τ)) τ) →
+        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt y (x τ * (ρ - z τ) - y τ) τ) →
+        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt z (x τ * y τ - β * z τ) τ) →
+        (∀ t : ℝ, 0 ≤ t →
+          lorenzLyapOrigin σ (x t, y t, z t) ≤
+            Real.exp (-2 * c₀ * t) * lorenzLyapOrigin σ (x 0, y 0, z 0)) ∧
+        Tendsto (fun t : ℝ => lorenzLyapOrigin σ (x t, y t, z t)) atTop (nhds 0)) ∧
+    (ρ ≤ 1 → ∀ w : ℝ × ℝ × ℝ, lorenzField σ ρ β w = (0, 0, 0) ↔ w = (0, 0, 0)) ∧
+    (1 < ρ →
+      let r := Real.sqrt (β * (ρ - 1))
+      lorenzField σ ρ β (r, r, ρ - 1) = (0, 0, 0) ∧
+      lorenzField σ ρ β (-r, -r, ρ - 1) = (0, 0, 0) ∧
+      r ≠ 0 ∧
+      (∀ lam : ℝ, (lam • (1 : Matrix (Fin 3) (Fin 3) ℝ) - lorenzJac σ ρ β r r (ρ - 1)).det =
+        lorenzCharPoly σ ρ β lam) ∧
+      (∀ lam : ℝ, (lam • (1 : Matrix (Fin 3) (Fin 3) ℝ) - lorenzJac σ ρ β (-r) (-r) (ρ - 1)).det =
+        lorenzCharPoly σ ρ β lam)) ∧
+    (∀ ρ' : ℝ, 1 < ρ' →
+      ((∃ ω : ℝ, 0 < ω ∧
+        -ω ^ 3 + β * (σ + ρ') * ω = 0 ∧
+        -(σ + β + 1) * ω ^ 2 + 2 * σ * β * (ρ' - 1) = 0) ↔
+       β + 1 < σ ∧ ρ' = σ * (σ + β + 3) / (σ - β - 1))) ∧
+    (β + 1 < σ → 1 < σ * (σ + β + 3) / (σ - β - 1))
+
+theorem hopf_supercritical_and_subcritical_normal_forms :
+    (∀ (μ ω : ℝ) (x y : ℝ → ℝ),
+      (∀ τ : ℝ, 0 ≤ τ → HasDerivAt x (μ * x τ - ω * y τ - x τ * ((x τ) ^ 2 + (y τ) ^ 2)) τ) →
+      (∀ τ : ℝ, 0 ≤ τ → HasDerivAt y (ω * x τ + μ * y τ - y τ * ((x τ) ^ 2 + (y τ) ^ 2)) τ) →
+      let u : ℝ → ℝ := fun r => (x r) ^ 2 + (y r) ^ 2
+      (∀ τ : ℝ, 0 ≤ τ → HasDerivAt u (2 * u τ * (μ - u τ)) τ) ∧
+      (μ < 0 → ∀ t : ℝ, 0 ≤ t → u t ≤ Real.exp (2 * μ * t) * u 0) ∧
+      (μ = 0 → 0 < u 0 → (∀ τ : ℝ, 0 ≤ τ → 0 < u τ) →
+        ∀ t : ℝ, 0 ≤ t → u t = u 0 / (1 + 2 * u 0 * t)) ∧
+      (0 < μ → 0 < u 0 → (∀ τ : ℝ, 0 ≤ τ → 0 < u τ) →
+        (∀ t : ℝ, 0 ≤ t → u t = μ / (1 + (μ / u 0 - 1) * Real.exp (-2 * μ * t))) ∧
+        Tendsto u atTop (nhds μ))) ∧
+    (∀ (μ ω θ₀ : ℝ) (r : ℝ → ℝ) (t : ℝ),
+      HasDerivAt r (r t * (μ - (r t) ^ 2)) t →
+      let x := fun s => r s * Real.cos (ω * s + θ₀)
+      let y := fun s => r s * Real.sin (ω * s + θ₀)
+      HasDerivAt x (μ * x t - ω * y t - x t * ((x t) ^ 2 + (y t) ^ 2)) t ∧
+      HasDerivAt y (ω * x t + μ * y t - y t * ((x t) ^ 2 + (y t) ^ 2)) t) ∧
+    (∀ u : ℝ, 0 < u → 2 * u * (-(1 / 4 : ℝ) + u - u ^ 2) ≤ 0 ∧
+      (2 * u * (-(1 / 4 : ℝ) + u - u ^ 2) = 0 ↔ u = 1 / 2)) ∧
+    (∀ μ : ℝ, -(1 / 4 : ℝ) < μ → μ < 0 →
+      let uMinus := (1 - Real.sqrt (1 + 4 * μ)) / 2
+      let uPlus := (1 + Real.sqrt (1 + 4 * μ)) / 2
+      0 < uMinus ∧ uMinus < uPlus ∧
+      (∀ u : ℝ, 0 < u → u < uMinus → 2 * u * (μ + u - u ^ 2) < 0) ∧
+      (∀ u : ℝ, uMinus < u → u < uPlus → 0 < 2 * u * (μ + u - u ^ 2)) ∧
+      (∀ u : ℝ, uPlus < u → 2 * u * (μ + u - u ^ 2) < 0)) ∧
+    (∀ μ : ℝ, 0 ≤ μ →
+      let uPlus := (1 + Real.sqrt (1 + 4 * μ)) / 2
+      0 < uPlus ∧
+      (∀ u : ℝ, 0 < u → u < uPlus → 0 < 2 * u * (μ + u - u ^ 2)) ∧
+      (∀ u : ℝ, uPlus < u → 2 * u * (μ + u - u ^ 2) < 0))
+
+theorem lotka_volterra_and_sir_sis_thresholds :
+    (∀ (α β γ δ : ℝ), 0 < α → 0 < β → 0 < γ → 0 < δ →
+      (∀ x y : ℝ, 0 < x → 0 < y →
+        lvH α β γ δ (γ / δ) (α / β) ≤ lvH α β γ δ x y ∧
+        (lvH α β γ δ x y = lvH α β γ δ (γ / δ) (α / β) ↔ x = γ / δ ∧ y = α / β)) ∧
+      (∀ (x y : ℝ → ℝ) (T : ℝ), 0 < T →
+        (∀ τ ∈ Set.uIcc (0 : ℝ) T, 0 < x τ ∧ 0 < y τ) →
+        (∀ τ ∈ Set.uIcc (0 : ℝ) T, HasDerivAt x (x τ * (α - β * y τ)) τ) →
+        (∀ τ ∈ Set.uIcc (0 : ℝ) T, HasDerivAt y (y τ * (δ * x τ - γ)) τ) →
+        IntervalIntegrable x MeasureTheory.volume 0 T →
+        IntervalIntegrable y MeasureTheory.volume 0 T →
+        (∀ τ ∈ Set.uIcc (0 : ℝ) T, lvH α β γ δ (x τ) (y τ) = lvH α β γ δ (x 0) (y 0)) ∧
+        (x T = x 0 → y T = y 0 →
+          (1 / T) * (∫ t in (0 : ℝ)..T, x t) = γ / δ ∧
+          (1 / T) * (∫ t in (0 : ℝ)..T, y t) = α / β)) ∧
+      (∀ ε : ℝ, 0 < ε → ε < α → γ / δ < (γ + ε) / δ ∧ (α - ε) / β < α / β)) ∧
+    (∀ (β γ : ℝ), 0 < β → 0 < γ →
+      let R₀ := β / γ
+      ∀ (S I R : ℝ → ℝ),
+        (∀ τ : ℝ, 0 ≤ τ → 0 < S τ) →
+        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt S (-β * S τ * I τ) τ) →
+        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt I (β * S τ * I τ - γ * I τ) τ) →
+        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt R (γ * I τ) τ) →
+        (∀ t : ℝ, 0 ≤ t → S t + I t + R t = S 0 + I 0 + R 0) ∧
+        (∀ t : ℝ, 0 ≤ t → sirInv β γ (S t) (I t) = sirInv β γ (S 0) (I 0)) ∧
+        (0 < I 0 → (0 < β * S 0 * I 0 - γ * I 0 ↔ 1 < R₀ * S 0)) ∧
+        (1 < R₀ * S 0 → ∀ t : ℝ, 0 ≤ t →
+          I t ≤ S 0 + I 0 - (γ / β) * (1 + Real.log (R₀ * S 0)) ∧
+          (I t = S 0 + I 0 - (γ / β) * (1 + Real.log (R₀ * S 0)) ↔ S t = 1 / R₀)) ∧
+        (∀ t : ℝ, 0 ≤ t → S t = S 0 * Real.exp (-R₀ * (R t - R 0)))) ∧
+    (∀ (β γ : ℝ), 0 < β → 0 < γ →
+      let R₀ := β / γ
+      ∀ (I : ℝ → ℝ),
+        (∀ τ : ℝ, 0 ≤ τ → 0 < I τ) →
+        (∀ τ : ℝ, 0 ≤ τ → HasDerivAt I (β * (1 - I τ) * I τ - γ * I τ) τ) →
+        (R₀ ≠ 1 →
+          ∀ t : ℝ, 0 ≤ t →
+            I t = (R₀ - 1) / (R₀ + ((R₀ - 1) / I 0 - R₀) * Real.exp (-(β - γ) * t))) ∧
+        (R₀ < 1 → Tendsto I atTop (nhds 0)) ∧
+        (R₀ = 1 → (∀ t : ℝ, 0 ≤ t → I t = I 0 / (1 + β * I 0 * t)) ∧
+          Tendsto I atTop (nhds 0)) ∧
+        (1 < R₀ → Tendsto I atTop (nhds (1 - 1 / R₀))))
+
+theorem chaos_hopf_sir_d50_witness :
+    (Matrix.trace (lorenzJac 10 28 (8 / 3) 0 0 0) = -(41 / 3 : ℝ) ∧
+     (10 : ℝ) * (10 + 8 / 3 + 3) / (10 - 8 / 3 - 1) = 470 / 19 ∧
+     (470 / 19 : ℝ) < 28) ∧
+    ((∀ t : ℝ, (1 : ℝ) / (1 + (1 / 4 - 1) * Real.exp (-2 * t)) =
+       1 / (1 - (3 / 4 : ℝ) * Real.exp (-2 * t))) ∧
+     Tendsto (fun t : ℝ => (1 : ℝ) / (1 - (3 / 4 : ℝ) * Real.exp (-2 * t))) atTop (nhds 1) ∧
+     (∀ t : ℝ, (1 : ℝ) / (1 + 2 * 1 * t) = 1 / (1 + 2 * t))) ∧
+    (2 * (1 / 2 : ℝ) * (-(1 / 4) + 1 / 2 - (1 / 2) ^ 2) = 0 ∧
+     (1 - Real.sqrt (1 + 4 * (-(3 / 16 : ℝ)))) / 2 = 1 / 4 ∧
+     (1 + Real.sqrt (1 + 4 * (-(3 / 16 : ℝ)))) / 2 = 3 / 4) ∧
+    ((1 : ℝ) / 1 < (1 + 1 / 2) / 1 ∧ (2 - 1 / 2 : ℝ) / 1 < 2 / 1) ∧
+    ((1 : ℝ) + 0 - (1 / 2) * (1 + Real.log (2 * 1)) = 1 - (1 + Real.log 2) / 2 ∧
+     0 < 1 - (1 + Real.log 2) / 2 ∧
+     (∀ t : ℝ, (2 - 1 : ℝ) / (2 + ((2 - 1) / (1 / 4) - 2) * Real.exp (-(2 - 1) * t)) =
+       1 / (2 + 2 * Real.exp (-t))) ∧
+     (∀ t : ℝ, (1 / 4 : ℝ) / (1 + 2 * (1 / 4) * t) = 1 / (4 + 2 * t)))
+
+```
 
 ### `A50` — A50 (`A-15` | NEW Level-2 Frontier: Hamiltonian/Symplectic Neural Nets, Continuous Adjoint ODEs & RealNVP Flows)
 *File*: `TheoryLab/NNSubRiemannian/A50HamiltonianSymplecticAdjointAndRealNVP.lean` (1404 lines | 4 theorems, 28 lemmas, 30 defs)
@@ -612,101 +771,5 @@ theorem haar_mra_orthogonal_unet_and_a49_witness :
      (haarPyramidRoot 2 x) ^ 2 = 4 ∧
      haarPyramidDetailEnergy 2 x = 8 ∧
      ∑ i : Fin (2 ^ 2), (x i) ^ 2 = 12)
-
-```
-
-### `M48` — M48 (`M-14` | NEW Level-2 Frontier: Martingales, Ville/E-Values & Sharp Concentration)
-*File*: `TheoryLab/NNSubRiemannian/M48MartingalesVilleAndConcentration.lean` (1826 lines | 4 theorems, 21 lemmas, 15 defs)
-
-**Definitions**: `fExp`, `fProb`, `fiber`, `condExp`, `Adapted`, `Refines`, `IsMartingale`, `IsSupermartingale`, `IsSubmartingale`, `IsStoppingTime`, `hitTime`, `prodWeight`, `exposureTag`, `margExp`, `kellyLogGrowth`
-
-```lean
-theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
-    {p : Ω → ℝ} (hp : ∀ ω, 0 ≤ p ω) {tag : ℕ → Ω → α} {T : ℕ} (href : Refines tag) :
-    (∀ (S : ℕ → Ω → ℝ) (τ : Ω → ℕ),
-      IsSupermartingale p tag T S → IsStoppingTime tag T τ → fExp p (fun ω => S (τ ω) ω) ≤ fExp p (S 0)) ∧
-    (∀ (M : ℕ → Ω → ℝ) (τ : Ω → ℕ),
-      IsMartingale p tag T M → IsStoppingTime tag T τ → fExp p (fun ω => M (τ ω) ω) = fExp p (M 0)) ∧
-    (∀ (S : ℕ → Ω → ℝ) (τ : Ω → ℕ),
-      IsSubmartingale p tag T S → IsStoppingTime tag T τ → fExp p (S 0) ≤ fExp p (fun ω => S (τ ω) ω)) ∧
-    (∀ (E : ℕ → Ω → ℝ) (a : ℝ),
-      IsSupermartingale p tag T E →
-      (∀ t ≤ T, ∀ ω, 0 ≤ E t ω) →
-      (∀ ω, E 0 ω = 1) →
-      (∑ ω : Ω, p ω = 1) →
-      0 < a →
-      fProb p (fun ω => ∃ t ≤ T, 1 / a ≤ E t ω) ≤ a) ∧
-    (∀ (S : ℕ → Ω → ℝ) (c : ℝ),
-      IsSubmartingale p tag T S →
-      0 < c →
-      letI
-
-theorem azuma_bernstein_and_mcdiarmid :
-    (∀ {Ω α : Type*} [Fintype Ω] {p : Ω → ℝ} {tag : ℕ → Ω → α} {T : ℕ}
-      (M : ℕ → Ω → ℝ) (a b : ℕ → Ω → ℝ) (c : ℕ → ℝ) (ε : ℝ),
-      (∀ ω, 0 ≤ p ω) → (∑ ω, p ω = 1) → Refines tag →
-      IsMartingale p tag T M →
-      (∀ t < T, Adapted tag t (a t) ∧ Adapted tag t (b t)) →
-      (∀ t < T, ∀ ω, a t ω ≤ M (t + 1) ω - M t ω ∧ M (t + 1) ω - M t ω ≤ b t ω) →
-      (∀ t < T, 0 ≤ c t ∧ ∀ ω, b t ω - a t ω ≤ c t) →
-      0 ≤ ε → 0 < ∑ t ∈ Finset.range T, (c t) ^ 2 →
-      fProb p (fun ω => ε ≤ M T ω - M 0 ω) ≤
-        Real.exp (-2 * ε ^ 2 / ∑ t ∈ Finset.range T, (c t) ^ 2)) ∧
-    (∀ {Ω α : Type*} [Fintype Ω] {p : Ω → ℝ} {tag : ℕ → Ω → α} {T : ℕ}
-      (M : ℕ → Ω → ℝ) (v : ℕ → ℝ) (K V ε : ℝ),
-      (∀ ω, 0 ≤ p ω) → (∑ ω, p ω = 1) → Refines tag →
-      IsMartingale p tag T M →
-      0 < K → 0 < V → 0 ≤ ε →
-      (∀ t < T, ∀ ω, M (t + 1) ω - M t ω ≤ K) →
-      (∀ t < T, 0 ≤ v t ∧ ∀ ω, condExp p tag t (fun ω' => (M (t + 1) ω' - M t ω') ^ 2) ω ≤ v t) →
-      ∑ t ∈ Finset.range T, v t ≤ V →
-      fProb p (fun ω => ε ≤ M T ω - M 0 ω) ≤
-        Real.exp (-(ε ^ 2) / (2 * (V + K * ε / 3)))) ∧
-    (∀ {n : ℕ} {A : Type*} [Fintype A] (q : Fin n → A → ℝ) (f : (Fin n → A) → ℝ)
-      (c : Fin n → ℝ) (ε : ℝ),
-      (∀ i a, 0 ≤ q i a) → (∀ i, ∑ a : A, q i a = 1) →
-      (∀ i, 0 ≤ c i) →
-      (∀ (i : Fin n) (x : Fin n → A) (a : A),
-        |f x - f (Function.update x i a)| ≤ c i) →
-      0 ≤ ε → 0 < ∑ i : Fin n, (c i) ^ 2 →
-      fProb (prodWeight q) (fun x => ε ≤ f x - fExp (prodWeight q) f) ≤
-        Real.exp (-2 * ε ^ 2 / ∑ i : Fin n, (c i) ^ 2))
-
-theorem wald_identities_and_kelly_evalue :
-    (∀ {Ω α : Type*} [Fintype Ω] {p : Ω → ℝ} {tag : ℕ → Ω → α} {T : ℕ}
-      (S d : ℕ → Ω → ℝ) (τ : Ω → ℕ) (μ σSq : ℝ),
-      (∀ ω, 0 ≤ p ω) → Refines tag → IsStoppingTime tag T τ →
-      (∀ ω, S 0 ω = 0) →
-      (∀ t < T, ∀ ω, S (t + 1) ω = S t ω + d t ω) →
-      Adapted tag 0 (S 0) →
-      (∀ t < T, Adapted tag (t + 1) (d t)) →
-      (∀ t < T, ∀ ω, ∑ ω' ∈ fiber tag t ω, p ω' ≠ 0 → condExp p tag t (d t) ω = μ) →
-      (∀ t < T, ∀ ω, ∑ ω' ∈ fiber tag t ω, p ω' ≠ 0 →
-        condExp p tag t (fun ω' => (d t ω' - μ) ^ 2) ω = σSq) →
-      fExp p (fun ω => S (τ ω) ω) = μ * fExp p (fun ω => (τ ω : ℝ)) ∧
-      fExp p (fun ω => (S (τ ω) ω - (τ ω : ℝ) * μ) ^ 2) = σSq * fExp p (fun ω => (τ ω : ℝ))) ∧
-    (∀ p lam : ℝ, 1 / 2 < p → p < 1 → -1 < lam → lam < 1 →
-      (0 ≤ 1 + lam ∧ 0 ≤ 1 - lam ∧ (1 / 2 : ℝ) * (1 + lam) + (1 / 2 : ℝ) * (1 - lam) = 1) ∧
-      (lam ≠ 2 * p - 1 → kellyLogGrowth p lam < kellyLogGrowth p (2 * p - 1)) ∧
-      kellyLogGrowth p (2 * p - 1) =
-        p * Real.log (2 * p) + (1 - p) * Real.log (2 * (1 - p)) ∧
-      0 < kellyLogGrowth p (2 * p - 1))
-
-theorem martingale_concentration_m48_witness :
-    (let p : Fin 4 → ℝ := fun _ => 1 / 4
-     let M : ℕ → Fin 4 → ℝ := fun t ω =>
-       match t, ω with
-       | 0, _ => 1
-       | 1, 0 => 2 | 1, 1 => 2 | 1, 2 => 0 | 1, 3 => 0
-       | _, 0 => 4 | _, 1 => 0 | _, 2 => 0 | _, 3 => 0
-     fProb p (fun ω => ∃ t ≤ 2, (2 : ℝ) ≤ M t ω) = 1 / 2 ∧
-     fProb p (fun ω => (2 : ℝ) ≤ M 2 ω) = 1 / 4 ∧
-     fExp p (fun ω => ((Finset.range 3).sup' (by simp) (fun t => M t ω)) ^ 2) = 11 / 2 ∧
-     4 * fExp p (fun ω => (M 2 ω) ^ 2) = 16) ∧
-    ((5 : ℝ) ^ 2 / (2 * (1 + 1 * 5 / 3)) = 75 / 16 ∧
-     2 * (5 : ℝ) ^ 2 / 100 = 1 / 2 ∧
-     9 * (2 * (5 : ℝ) ^ 2 / 100) < (5 : ℝ) ^ 2 / (2 * (1 + 1 * 5 / 3))) ∧
-    (kellyLogGrowth (3 / 4) (1 / 2) = (3 / 4 : ℝ) * Real.log (3 / 2) + (1 / 4 : ℝ) * Real.log (1 / 2) ∧
-     0 < kellyLogGrowth (3 / 4) (1 / 2))
 
 ```
