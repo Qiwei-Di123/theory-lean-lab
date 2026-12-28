@@ -684,7 +684,7 @@ theorem bell_chsh_and_tsirelson_bound :
           ht A1 A0 B0 B0 h00, ht A1 A0 B0 B1 h00, ht A1 A1 B0 B0 h10, ht A1 A1 B0 B1 h10,
           ht A1 A0 B1 B0 h01, ht A1 A0 B1 B1 h01, ht A1 A1 B1 B0 h11, ht A1 A1 B1 B1 h11]
       simp only [hA0sq, hA1sq, hB0sq, hB1sq, Matrix.one_mul, Matrix.mul_one,
-        Matrix.sub_mul, Matrix.mul_sub, Matrix.add_mul, Matrix.mul_add]
+        Matrix.sub_mul, Matrix.mul_sub]
       rw [show (4 : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) = 1 + 1 + 1 + 1 by
         ext i j; simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]; ring]
       abel
@@ -702,14 +702,14 @@ theorem bell_chsh_and_tsirelson_bound :
       have hexp0 : M0 * M0 = (2 : ℂ) • 1 + (1 / 2 : ℂ) • (B0 * B1 + B1 * B0) -
           ((2 : ℂ) * c) • (A0 * B0 + A0 * B1) := by
         simp only [M0, Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul,
-          Matrix.add_mul, Matrix.mul_add, smul_smul, hcsq, hA0sq, hB0sq, hB1sq,
+          Matrix.add_mul, Matrix.mul_add, hA0sq, hB0sq, hB1sq,
           ← h00, ← h01]
         ext i j; simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply,
           smul_eq_mul]; linear_combination (2 * (1 : Matrix (Fin d) (Fin d) ℂ) i j + (B0 * B1) i j + (B1 * B0) i j) * hcsq_pow
       have hexp1 : M1 * M1 = (2 : ℂ) • 1 - (1 / 2 : ℂ) • (B0 * B1 + B1 * B0) -
           ((2 : ℂ) * c) • (A1 * B0 - A1 * B1) := by
         simp only [M1, Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul,
-          Matrix.add_mul, Matrix.mul_add, smul_smul, hcsq, hA1sq, hB0sq, hB1sq,
+          hA1sq, hB0sq, hB1sq,
           ← h10, ← h11]
         ext i j; simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply,
           smul_eq_mul]; linear_combination (2 * (1 : Matrix (Fin d) (Fin d) ℂ) i j - (B0 * B1) i j - (B1 * B0) i j) * hcsq_pow
@@ -853,14 +853,38 @@ theorem bell_chsh_and_tsirelson_bound :
       !![1, 1, 0, 0; 1, -1, 0, 0; 0, 0, 1, 1; 0, 0, 1, -1]
     let M_B1 : Matrix (Fin 4) (Fin 4) ℂ :=
       !![1, -1, 0, 0; -1, -1, 0, 0; 0, 0, 1, -1; 0, 0, -1, -1]
+    let A0z : Matrix (Fin 4) (Fin 4) ℤ :=
+      !![1, 0, 0, 0; 0, 1, 0, 0; 0, 0, -1, 0; 0, 0, 0, -1]
+    let A1z : Matrix (Fin 4) (Fin 4) ℤ :=
+      !![0, 0, 1, 0; 0, 0, 0, 1; 1, 0, 0, 0; 0, 1, 0, 0]
+    let B0z : Matrix (Fin 4) (Fin 4) ℤ :=
+      !![1, 1, 0, 0; 1, -1, 0, 0; 0, 0, 1, 1; 0, 0, 1, -1]
+    let B1z : Matrix (Fin 4) (Fin 4) ℤ :=
+      !![1, -1, 0, 0; -1, -1, 0, 0; 0, 0, 1, -1; 0, 0, -1, -1]
+    let Sz : Matrix (Fin 4) (Fin 4) ℤ :=
+      !![2, 0, 0, 2; 0, -2, 2, 0; 0, 2, -2, 0; 2, 0, 0, 2]
+    let f : Matrix (Fin 4) (Fin 4) ℤ →+* Matrix (Fin 4) (Fin 4) ℂ :=
+      (Int.castRingHom ℂ).mapMatrix
+    have hf_apply : ∀ (X : Matrix (Fin 4) (Fin 4) ℤ) (i j : Fin 4), f X i j = (X i j : ℂ) :=
+      fun _ _ _ => rfl
+    have hA0_f : f A0z = pauliA0 := by
+      ext i j; rw [hf_apply]; fin_cases i <;> fin_cases j <;> simp [A0z, pauliA0]
+    have hA1_f : f A1z = pauliA1 := by
+      ext i j; rw [hf_apply]; fin_cases i <;> fin_cases j <;> simp [A1z, pauliA1]
+    have hB0_f : f B0z = M_B0 := by
+      ext i j; rw [hf_apply]; fin_cases i <;> fin_cases j <;> simp [B0z, M_B0]
+    have hB1_f : f B1z = M_B1 := by
+      ext i j; rw [hf_apply]; fin_cases i <;> fin_cases j <;> simp [B1z, M_B1]
     have hB0_def : pauliB0 = s2 • M_B0 := rfl
     have hB1_def : pauliB1 = s2 • M_B1 := rfl
+    have htwo : (1 : Matrix (Fin 4) (Fin 4) ℂ) + 1 = (2 : ℂ) • 1 := by
+      ext i j; simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]; ring
     have hMB0_sq : M_B0 * M_B0 = (2 : ℂ) • 1 := by
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp [M_B0, Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
+      have hz : B0z * B0z = 1 + 1 := by decide
+      rw [← hB0_f, ← f.map_mul, hz, f.map_add, f.map_one, htwo]
     have hMB1_sq : M_B1 * M_B1 = (2 : ℂ) • 1 := by
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp [M_B1, Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
+      have hz : B1z * B1z = 1 + 1 := by decide
+      rw [← hB1_f, ← f.map_mul, hz, f.map_add, f.map_one, htwo]
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · ext i j; fin_cases i <;> fin_cases j <;> simp [pauliA0]
     · ext i j; fin_cases i <;> fin_cases j <;> simp [pauliA1]
@@ -870,48 +894,26 @@ theorem bell_chsh_and_tsirelson_bound :
     · rw [hB1_def, Matrix.IsHermitian, Matrix.conjTranspose_smul,
         show star s2 = s2 by simp [s2, RCLike.star_def]]
       congr 1; ext i j; fin_cases i <;> fin_cases j <;> simp [M_B1]
-    · ext i j; fin_cases i <;> fin_cases j <;> simp [pauliA0, Matrix.mul_apply, Fin.sum_univ_four]
-    · ext i j; fin_cases i <;> fin_cases j <;> simp [pauliA1, Matrix.mul_apply, Fin.sum_univ_four]
+    · have hz : A0z * A0z = 1 := by decide
+      rw [← hA0_f, ← f.map_mul, hz, f.map_one]
+    · have hz : A1z * A1z = 1 := by decide
+      rw [← hA1_f, ← f.map_mul, hz, f.map_one]
     · rw [hB0_def, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hinv_sq_c, hMB0_sq, smul_smul]
       norm_num
     · rw [hB1_def, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hinv_sq_c, hMB1_sq, smul_smul]
       norm_num
     · rw [hB0_def, Matrix.mul_smul, Matrix.smul_mul]; congr 1
-      let A0z : Matrix (Fin 4) (Fin 4) ℤ := !![1,0,0,0; 0,1,0,0; 0,0,-1,0; 0,0,0,-1]
-      let B0z : Matrix (Fin 4) (Fin 4) ℤ := !![1,1,0,0; 1,-1,0,0; 0,0,1,1; 0,0,1,-1]
-      have hcomm : A0z * B0z = B0z * A0z := by decide
-      have hA : (Int.castRingHom ℂ).mapMatrix A0z = pauliA0 := by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [A0z, pauliA0]
-      have hB : (Int.castRingHom ℂ).mapMatrix B0z = M_B0 := by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [B0z, M_B0]
-      rw [← hA, ← hB, ← map_mul, ← map_mul, hcomm]
+      have hz : A0z * B0z = B0z * A0z := by decide
+      rw [← hA0_f, ← hB0_f, ← f.map_mul, ← f.map_mul, hz]
     · rw [hB1_def, Matrix.mul_smul, Matrix.smul_mul]; congr 1
-      let A0z : Matrix (Fin 4) (Fin 4) ℤ := !![1,0,0,0; 0,1,0,0; 0,0,-1,0; 0,0,0,-1]
-      let B1z : Matrix (Fin 4) (Fin 4) ℤ := !![1,-1,0,0; -1,-1,0,0; 0,0,1,-1; 0,0,-1,-1]
-      have hcomm : A0z * B1z = B1z * A0z := by decide
-      have hA : (Int.castRingHom ℂ).mapMatrix A0z = pauliA0 := by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [A0z, pauliA0]
-      have hB : (Int.castRingHom ℂ).mapMatrix B1z = M_B1 := by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [B1z, M_B1]
-      rw [← hA, ← hB, ← map_mul, ← map_mul, hcomm]
+      have hz : A0z * B1z = B1z * A0z := by decide
+      rw [← hA0_f, ← hB1_f, ← f.map_mul, ← f.map_mul, hz]
     · rw [hB0_def, Matrix.mul_smul, Matrix.smul_mul]; congr 1
-      let A1z : Matrix (Fin 4) (Fin 4) ℤ := !![0,0,1,0; 0,0,0,1; 1,0,0,0; 0,1,0,0]
-      let B0z : Matrix (Fin 4) (Fin 4) ℤ := !![1,1,0,0; 1,-1,0,0; 0,0,1,1; 0,0,1,-1]
-      have hcomm : A1z * B0z = B0z * A1z := by decide
-      have hA : (Int.castRingHom ℂ).mapMatrix A1z = pauliA1 := by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [A1z, pauliA1]
-      have hB : (Int.castRingHom ℂ).mapMatrix B0z = M_B0 := by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [B0z, M_B0]
-      rw [← hA, ← hB, ← map_mul, ← map_mul, hcomm]
+      have hz : A1z * B0z = B0z * A1z := by decide
+      rw [← hA1_f, ← hB0_f, ← f.map_mul, ← f.map_mul, hz]
     · rw [hB1_def, Matrix.mul_smul, Matrix.smul_mul]; congr 1
-      let A1z : Matrix (Fin 4) (Fin 4) ℤ := !![0,0,1,0; 0,0,0,1; 1,0,0,0; 0,1,0,0]
-      let B1z : Matrix (Fin 4) (Fin 4) ℤ := !![1,-1,0,0; -1,-1,0,0; 0,0,1,-1; 0,0,-1,-1]
-      have hcomm : A1z * B1z = B1z * A1z := by decide
-      have hA : (Int.castRingHom ℂ).mapMatrix A1z = pauliA1 := by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [A1z, pauliA1]
-      have hB : (Int.castRingHom ℂ).mapMatrix B1z = M_B1 := by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [B1z, M_B1]
-      rw [← hA, ← hB, ← map_mul, ← map_mul, hcomm]
+      have hz : A1z * B1z = B1z * A1z := by decide
+      rw [← hA1_f, ← hB1_f, ← f.map_mul, ← f.map_mul, hz]
     · rw [cInner_self_re_eq_sum_normSq]
       simp [bellPhiPlus, Fin.sum_univ_four, Complex.normSq_ofReal]
       field_simp [hne]; linarith
@@ -919,14 +921,13 @@ theorem bell_chsh_and_tsirelson_bound :
           s2 • (pauliA0 * (M_B0 + M_B1) + pauliA1 * (M_B0 - M_B1)) := by
         rw [hB0_def, hB1_def]; simp only [Matrix.mul_smul, Matrix.mul_add, Matrix.mul_sub,
           smul_add, smul_sub]
-      have hM_plus : M_B0 + M_B1 = ![![2, 0, 0, 0], ![0, -2, 0, 0], ![0, 0, 2, 0], ![0, 0, 0, -2]] := by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [M_B0, M_B1] <;> norm_num
-      have hM_minus : M_B0 - M_B1 = ![![0, 2, 0, 0], ![2, 0, 0, 0], ![0, 0, 0, 2], ![0, 0, 2, 0]] := by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [M_B0, M_B1] <;> norm_num
       have hS_mat : pauliA0 * (M_B0 + M_B1) + pauliA1 * (M_B0 - M_B1) =
           !![2, 0, 0, 2; 0, -2, 2, 0; 0, 2, -2, 0; 2, 0, 0, 2] := by
-        rw [hM_plus, hM_minus]; ext i j; fin_cases i <;> fin_cases j <;>
-          simp [pauliA0, pauliA1, Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
+        have hz : A0z * (B0z + B1z) + A1z * (B0z - B1z) = Sz := by decide
+        have hSz_f : f Sz = !![2, 0, 0, 2; 0, -2, 2, 0; 0, 2, -2, 0; 2, 0, 0, 2] := by
+          ext i j; rw [hf_apply]; fin_cases i <;> fin_cases j <;> simp [Sz]
+        rw [← hA0_f, ← hA1_f, ← hB0_f, ← hB1_f, ← f.map_add, ← f.map_sub, ← f.map_mul,
+          ← f.map_mul, ← f.map_add, hz, hSz_f]
       rw [hS_eq, hS_mat, Matrix.smul_mulVec, cInner_smul_right]
       have hvec : (!![2, 0, 0, 2; 0, -2, 2, 0; 0, 2, -2, 0; 2, 0, 0, 2] : Matrix (Fin 4) (Fin 4) ℂ) *ᵥ
           bellPhiPlus = (4 : ℂ) • bellPhiPlus := by
@@ -1050,7 +1051,7 @@ theorem quantum_no_cloning_helstrom_and_fvdg :
     have hcomm_eq : A' * B' - B' * A' = A * B - B * A := by
       ext i j
       simp only [A', B', Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul,
-        Matrix.one_mul, Matrix.mul_one, smul_smul, Matrix.sub_apply, Matrix.add_apply,
+        Matrix.one_mul, Matrix.mul_one, Matrix.sub_apply,
         Matrix.smul_apply, smul_eq_mul]
       ring
     have hz_split : ∀ z : ℂ, Complex.normSq z = z.re ^ 2 + z.im ^ 2 := fun z => by
@@ -1109,7 +1110,7 @@ theorem quantum_no_cloning_helstrom_and_fvdg :
           _ = matTrace (Matrix.diagonal (fun i : Fin d => (hΔ.eigenvalues i : ℂ))) := by
               rw [← Matrix.mul_assoc, hU_mul', Matrix.one_mul]
           _ = ∑ i : Fin d, (hΔ.eigenvalues i : ℂ) := by
-              simp [matTrace, Matrix.diagonal_apply]
+              simp [matTrace]
       have h2 : (matTrace Δ).re = p0 - p1 := by
         have hlin : matTrace Δ = (p0 : ℂ) * matTrace ρ0 - (p1 : ℂ) * matTrace ρ1 := by
           simp only [Δ, matTrace, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
@@ -1320,28 +1321,31 @@ theorem quantum_no_cloning_helstrom_and_fvdg :
       have hspec : Δ = U * Matrix.diagonal (fun k : Fin d => (hΔ.eigenvalues k : ℂ)) * Uᴴ := by
         simpa [U, Unitary.conjStarAlgAut_apply, Function.comp_def] using
           hΔ.spectral_theorem
-      let v : Fin d → ℂ := U *ᵥ Pi.single i 1
+      let e : Fin d → ℂ := Pi.single i 1
+      let v : Fin d → ℂ := U *ᵥ e
       have hv_unit : (cInner v v).re = 1 := by
-        rw [show v = U *ᵥ Pi.single i 1 from rfl, cInner_mulVec_left, Matrix.mulVec_mulVec,
+        rw [show v = U *ᵥ e from rfl, cInner_mulVec_left, Matrix.mulVec_mulVec,
           hU_mul', Matrix.one_mulVec]
-        simp [cInner, Pi.single_apply]
+        simp [e, cInner, Pi.single_apply]
       have hv_ne : v ≠ 0 := fun h0 => by simp [h0, cInner] at hv_unit
       have hv_eig : Δ *ᵥ v = (hΔ.eigenvalues i : ℂ) • v := by
         let D : Matrix (Fin d) (Fin d) ℂ :=
           Matrix.diagonal (fun k : Fin d => (hΔ.eigenvalues k : ℂ))
-        have hD : D *ᵥ (Pi.single i 1 : Fin d → ℂ) = (hΔ.eigenvalues i : ℂ) • (Pi.single i 1 : Fin d → ℂ) := by
+        have hD : D *ᵥ e = (hΔ.eigenvalues i : ℂ) • e := by
           ext k
-          simp only [D, Matrix.mulVec, dotProduct, Matrix.diagonal_apply, Pi.single_apply,
+          simp only [D, e, Matrix.mulVec, dotProduct, Matrix.diagonal_apply, Pi.single_apply,
             Pi.smul_apply, smul_eq_mul]
-          rw [Finset.sum_eq_single k (fun j _ hj => by simp [hj]) (by simp)]
+          rw [Finset.sum_eq_single k (fun j _ hj => by rw [if_neg hj.symm, zero_mul]) (by simp)]
           by_cases hk : k = i
           · subst hk; simp
           · simp [hk]
         calc Δ *ᵥ v
-            = (U * D * Uᴴ) *ᵥ (U *ᵥ Pi.single i 1) := by rw [hspec]
-          _ = U *ᵥ (D *ᵥ (Uᴴ *ᵥ (U *ᵥ Pi.single i 1))) := by simp only [Matrix.mulVec_mulVec]
-          _ = U *ᵥ (D *ᵥ Pi.single i 1) := by rw [Matrix.mulVec_mulVec, hU_mul', Matrix.one_mulVec]
-          _ = U *ᵥ ((hΔ.eigenvalues i : ℂ) • Pi.single i 1) := by rw [hD]
+            = ((U * D) * Uᴴ) *ᵥ (U *ᵥ e) := by rw [hspec]
+          _ = (((U * D) * Uᴴ) * U) *ᵥ e := Matrix.mulVec_mulVec _ _ _
+          _ = (U * D) *ᵥ e := by
+                rw [Matrix.mul_assoc (U * D) Uᴴ U, hU_mul', Matrix.mul_one]
+          _ = U *ᵥ (D *ᵥ e) := (Matrix.mulVec_mulVec _ _ _).symm
+          _ = U *ᵥ ((hΔ.eigenvalues i : ℂ) • e) := by rw [hD]
           _ = (hΔ.eigenvalues i : ℂ) • v := Matrix.mulVec_smul _ _ _
       have hv_eq : cInner ψ v • ψ - cInner φ v • φ = (hΔ.eigenvalues i : ℂ) • v := by
         simpa [Δ, Matrix.sub_mulVec, pureProj_mulVec] using hv_eig
@@ -1421,7 +1425,7 @@ theorem quantum_no_cloning_helstrom_and_fvdg :
           simp only [hermTraceNorm, Finset.sum_mul]
           exact Finset.sum_congr rfl fun i _ => hmul i
         rw [hΔ_sq_tr] at hsum_mul
-        nlinarith
+        exact mul_right_cancel₀ hs_pos.ne' (by rw [hsum_mul, sq, mul_assoc])
     linarith [hsum_abs]
 
 /-! ### Section 4: Concrete Witnesses -/
