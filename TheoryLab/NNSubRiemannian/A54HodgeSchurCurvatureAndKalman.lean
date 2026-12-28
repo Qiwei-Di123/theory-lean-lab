@@ -823,7 +823,7 @@ theorem group_equivariant_maschke_schur_and_dim.{u} {G : Type u} [Group G] [Fint
         simp_rw [h1]; simp
       simp_rw [hentry, ← Finset.mul_sum, Fintype.sum_prod_type]
       congr 1
-      simp only [Matrix.diag_apply, star_sum, Finset.sum_mul, Finset.mul_sum]
+      simp only [star_sum, Finset.sum_mul, Finset.mul_sum]
       rw [Finset.sum_comm]
       conv_rhs => rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun j _ => Finset.sum_comm
@@ -889,6 +889,300 @@ lemma weak_kantorovich_dual.{u} {W : Type u} [Fintype W]
   exact Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun y _ =>
     mul_le_mul_of_nonneg_left (le_trans (le_abs_self _) (hlip x y)) (hπ.1 x y)
 
+private lemma tree_ollivier_ricci_aux {d : ℕ} (hd : 2 ≤ d) :
+    let dT : Fin (2 * d) → Fin (2 * d) → ℝ := fun a b =>
+      if a = b then 0
+      else if a.val < d ∧ b.val < d then
+        if a.val = 0 ∨ b.val = 0 then 1 else 2
+      else if d ≤ a.val ∧ d ≤ b.val then
+        if a.val = d ∨ b.val = d then 1 else 2
+      else
+        (if a.val < d then (if a.val = 0 then 0 else 1) else (if a.val = d then 0 else 1)) +
+        1 +
+        (if b.val < d then (if b.val = 0 then 0 else 1) else (if b.val = d then 0 else 1))
+    let μu : Fin (2 * d) → ℝ := fun x =>
+      if x.val = d ∨ (0 < x.val ∧ x.val < d) then 1 / (d : ℝ) else 0
+    let μv : Fin (2 * d) → ℝ := fun x =>
+      if x.val = 0 ∨ (d < x.val ∧ x.val < 2 * d) then 1 / (d : ℝ) else 0
+    (∃ π, IsCoupling μu μv π ∧ ∑ a, ∑ b, π a b * dT a b = 3 - 4 / (d : ℝ)) ∧
+    (∀ π, IsCoupling μu μv π → 3 - 4 / (d : ℝ) ≤ ∑ a, ∑ b, π a b * dT a b) ∧
+    1 - (3 - 4 / (d : ℝ)) = 4 / (d : ℝ) - 2 := by
+  intro dT μu μv
+  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (by omega)
+  have h1 : (1 : ℕ) < d := by omega
+  let u0 : Fin (2 * d) := ⟨0, by omega⟩
+  let u1 : Fin (2 * d) := ⟨1, by omega⟩
+  let v0 : Fin (2 * d) := ⟨d, by omega⟩
+  let v1 : Fin (2 * d) := ⟨d + 1, by omega⟩
+  -- Coupling: `v0 ↦ v1`, `u1 ↦ u0`, and for `2 ≤ i < d`, `i ↦ d + i` (all mass `1/d`).
+  let π : Fin (2 * d) → Fin (2 * d) → ℝ := fun a b =>
+    if a.val = d ∧ b.val = d + 1 then 1 / (d : ℝ)
+    else if a.val = 1 ∧ b.val = 0 then 1 / (d : ℝ)
+    else if 2 ≤ a.val ∧ a.val < d ∧ b.val = d + a.val then 1 / (d : ℝ)
+    else 0
+  have hπ : IsCoupling μu μv π := by
+    refine ⟨fun a b => by dsimp only [π]; split_ifs <;> positivity, ?_, ?_⟩
+    · intro a
+      by_cases had : a.val = d
+      · have : ∑ b : Fin (2 * d), π a b = 1 / (d : ℝ) := by
+          rw [Finset.sum_eq_single v1]
+          · simp [π, had, v1]
+          · intro b _ hb; simp only [π, had, show ¬(d = 1) by omega,
+              show ¬(d < d) by omega, false_and, if_false, true_and, and_false,
+              ite_eq_right_iff]; intro h; exfalso; exact hb (Fin.ext h)
+          · simp
+        rw [this]; simp [μu, had]
+      · by_cases ha1 : a.val = 1
+        · have : ∑ b : Fin (2 * d), π a b = 1 / (d : ℝ) := by
+            rw [Finset.sum_eq_single u0]
+            · simp [π, ha1, u0, show ¬(1 = d) by omega]
+            · intro b _ hb; simp only [π, ha1, show ¬(1 = d) by omega,
+                show ¬(2 ≤ 1) by omega, false_and, if_false, true_and,
+                ite_eq_right_iff]; intro h; exfalso; exact hb (Fin.ext h)
+            · simp
+          rw [this]; simp [μu, ha1, h1]
+        · by_cases ha2 : 2 ≤ a.val ∧ a.val < d
+          · let tgt : Fin (2 * d) := ⟨d + a.val, by omega⟩
+            have : ∑ b : Fin (2 * d), π a b = 1 / (d : ℝ) := by
+              rw [Finset.sum_eq_single tgt]
+              · simp [π, tgt, had, ha1, ha2]
+              · intro b _ hb; simp only [π, had, ha1, ha2, false_and, if_false, true_and,
+                  ite_eq_right_iff]; intro h; exfalso; exact hb (Fin.ext h)
+              · simp
+            rw [this]; simp [μu, show 0 < a.val by omega, ha2.2]
+          · have : ∑ b : Fin (2 * d), π a b = 0 :=
+              Finset.sum_eq_zero fun b _ => by
+                dsimp only [π]; split_ifs <;> first | rfl | (exfalso; omega)
+            rw [this]; simp [μu, had, show ¬(0 < a.val ∧ a.val < d) by omega]
+    · intro b
+      by_cases hb0 : b.val = 0
+      · have : ∑ a : Fin (2 * d), π a b = 1 / (d : ℝ) := by
+          rw [Finset.sum_eq_single u1]
+          · simp [π, hb0, u1, show ¬(1 = d) by omega]
+          · intro a _ ha; simp only [π, hb0, show ¬(0 = d + 1) by omega,
+              show ¬(0 = d + a.val) by omega, and_false, if_false,
+              ite_eq_right_iff]; intro h; exfalso; exact ha (Fin.ext h.1)
+          · simp
+        rw [this]; simp [μv, hb0]
+      · by_cases hb1 : b.val = d + 1
+        · have : ∑ a : Fin (2 * d), π a b = 1 / (d : ℝ) := by
+            rw [Finset.sum_eq_single v0]
+            · simp [π, hb1, v0]
+            · intro a _ ha; simp only [π, hb1, show ¬(d + 1 = 0) by omega, and_false, if_false]
+              split_ifs with h1' h2'
+              · exfalso; exact ha (Fin.ext h1'.1)
+              · exfalso; omega
+              · rfl
+            · simp
+          rw [this]; simp [μv, hb1, show d < d + 1 ∧ d + 1 < 2 * d by omega]
+        · by_cases hbr : d + 2 ≤ b.val ∧ b.val < 2 * d
+          · let src : Fin (2 * d) := ⟨b.val - d, by omega⟩
+            have : ∑ a : Fin (2 * d), π a b = 1 / (d : ℝ) := by
+              rw [Finset.sum_eq_single src]
+              · dsimp only [π, src]
+                rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+              · intro a _ ha; dsimp only [π]
+                rw [if_neg (by omega), if_neg (by omega), if_neg]
+                rintro ⟨_, _, he⟩; exact ha (Fin.ext (by dsimp only [src]; omega))
+              · simp
+            rw [this]; simp [μv, show d < b.val by omega]
+          · have : ∑ a : Fin (2 * d), π a b = 0 :=
+              Finset.sum_eq_zero fun a _ => by
+                dsimp only [π]; split_ifs <;> first | rfl | (exfalso; have := b.isLt; omega)
+            rw [this]; dsimp only [μv]; rw [if_neg (by have := b.isLt; omega)]
+  have hcost : ∑ a, ∑ b, π a b * dT a b = 3 - 4 / (d : ℝ) := by
+    have hrow : ∀ a : Fin (2 * d), ∑ b, π a b * dT a b =
+        if a.val = d then 1 / (d : ℝ)
+        else if a.val = 1 then 1 / (d : ℝ)
+        else if 2 ≤ a.val ∧ a.val < d then 3 / (d : ℝ)
+        else 0 := fun a => by
+      by_cases had : a.val = d
+      · rw [if_pos had, Finset.sum_eq_single v1]
+        · have hne : a ≠ v1 := fun h => by have := congrArg Fin.val h; dsimp only [v1] at this; omega
+          have hdt : dT a v1 = 1 := by
+            dsimp only [dT, v1]; rw [if_neg hne, if_neg (by omega), if_pos (by omega), if_pos (by omega)]
+          have hpv : π a v1 = 1 / (d : ℝ) := by
+            dsimp only [π, v1]; rw [if_pos ⟨had, rfl⟩]
+          rw [hpv, hdt, mul_one]
+        · intro b _ hb; dsimp only [π]
+          rw [if_neg (fun h => hb (Fin.ext (by dsimp only [v1]; exact h.2))),
+            if_neg (by omega), if_neg (by omega), zero_mul]
+        · simp
+      · rw [if_neg had]
+        by_cases ha1 : a.val = 1
+        · rw [if_pos ha1, Finset.sum_eq_single u0]
+          · have hne : a ≠ u0 := fun h => by have := congrArg Fin.val h; dsimp only [u0] at this; omega
+            have hdt : dT a u0 = 1 := by
+              dsimp only [dT, u0]; rw [if_neg hne, if_pos (by omega), if_pos (by omega)]
+            have hpv : π a u0 = 1 / (d : ℝ) := by
+              dsimp only [π, u0]; rw [if_neg (by omega), if_pos ⟨ha1, rfl⟩]
+            rw [hpv, hdt, mul_one]
+          · intro b _ hb; dsimp only [π]
+            rw [if_neg (by omega), if_neg (fun h => hb (Fin.ext (by dsimp only [u0]; exact h.2))),
+              if_neg (by omega), zero_mul]
+          · simp
+        · rw [if_neg ha1]
+          by_cases ha2 : 2 ≤ a.val ∧ a.val < d
+          · rw [if_pos ha2]
+            let tgt : Fin (2 * d) := ⟨d + a.val, by omega⟩
+            rw [Finset.sum_eq_single tgt]
+            · have hne : a ≠ tgt := fun h => by have := congrArg Fin.val h; dsimp only [tgt] at this; omega
+              have hdt : dT a tgt = 3 := by
+                dsimp only [dT, tgt]; rw [if_neg hne, if_neg (by omega), if_neg (by omega)]
+                rw [if_pos ha2.2, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+                norm_num
+              have hpv : π a tgt = 1 / (d : ℝ) := by
+                dsimp only [π, tgt]; rw [if_neg (by omega), if_neg (by omega), if_pos ⟨ha2.1, ha2.2, rfl⟩]
+              rw [hpv, hdt]; ring
+            · intro b _ hb; dsimp only [π]
+              rw [if_neg (by omega), if_neg (by omega),
+                if_neg (fun h => hb (Fin.ext (by dsimp only [tgt]; exact h.2.2))), zero_mul]
+            · simp
+          · rw [if_neg ha2]
+            refine Finset.sum_eq_zero fun b _ => ?_
+            dsimp only [π]; split_ifs <;> first | rw [zero_mul] | (exfalso; omega)
+    simp_rw [hrow]
+    have hcnt2 : (Finset.univ.filter (fun a : Fin (2 * d) => 2 ≤ a.val ∧ a.val < d)).card = d - 2 := by
+      have hbij : Finset.univ.filter (fun a : Fin (2 * d) => 2 ≤ a.val ∧ a.val < d) =
+          (Finset.univ : Finset (Fin (d - 2))).image (fun i => (⟨2 + i.val, by omega⟩ : Fin (2 * d))) := by
+        ext a; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Fin.ext_iff]
+        exact ⟨fun ha => ⟨⟨a.val - 2, by omega⟩, by dsimp only; omega⟩,
+          fun ⟨i, hi⟩ => by have := i.isLt; omega⟩
+      rw [hbij, Finset.card_image_of_injective _ (fun a b h =>
+        Fin.ext (by have := congrArg Fin.val h; dsimp only at this; omega))]
+      simp
+    have hsplit : ∑ a : Fin (2 * d),
+        (if a.val = d then 1 / (d : ℝ) else if a.val = 1 then 1 / (d : ℝ)
+         else if 2 ≤ a.val ∧ a.val < d then 3 / (d : ℝ) else 0) =
+        1 / (d : ℝ) + 1 / (d : ℝ) + (d - 2 : ℕ) * (3 / (d : ℝ)) := by
+      have hs1 : ∑ a : Fin (2 * d), (if a.val = d then 1 / (d : ℝ) else 0) = 1 / (d : ℝ) := by
+        rw [Finset.sum_eq_single v0]
+        · simp [v0]
+        · intro a _ ha; exact if_neg (fun h => ha (Fin.ext h))
+        · simp
+      have hs2 : ∑ a : Fin (2 * d), (if a.val = 1 then 1 / (d : ℝ) else 0) = 1 / (d : ℝ) := by
+        rw [Finset.sum_eq_single u1]
+        · simp [u1]
+        · intro a _ ha; exact if_neg (fun h => ha (Fin.ext h))
+        · simp
+      have hs3 : ∑ a : Fin (2 * d), (if 2 ≤ a.val ∧ a.val < d then 3 / (d : ℝ) else 0) =
+          (d - 2 : ℕ) * (3 / (d : ℝ)) := by
+        rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const_zero, add_zero, nsmul_eq_mul, hcnt2]
+      trans ((∑ a : Fin (2 * d), if a.val = d then 1 / (d : ℝ) else 0) +
+        (∑ a : Fin (2 * d), if a.val = 1 then 1 / (d : ℝ) else 0) +
+        (∑ a : Fin (2 * d), if 2 ≤ a.val ∧ a.val < d then 3 / (d : ℝ) else 0))
+      · rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        by_cases had : a.val = d
+        · rw [if_pos had, if_pos had, if_neg (by omega), if_neg (by omega)]; ring
+        · by_cases ha1 : a.val = 1
+          · rw [if_neg had, if_neg had, if_pos ha1, if_pos ha1, if_neg (by omega)]; ring
+          · by_cases ha2 : 2 ≤ a.val ∧ a.val < d
+            · simp [had, ha1, ha2]
+            · simp [had, ha1, ha2]
+      · rw [hs1, hs2, hs3]
+    rw [hsplit, Nat.cast_sub (by omega : 2 ≤ d)]; push_cast; field_simp; ring
+  refine ⟨⟨π, hπ, hcost⟩, ?_, by ring⟩
+  intro π' hπ'
+  -- Dual 1-Lipschitz witness: `f(u's leaves) = 0, f(u) = 1, f(v) = 2, f(v's leaves) = 3`!
+  let f : Fin (2 * d) → ℝ := fun x =>
+    if x.val < d then (if x.val = 0 then 1 else 0) else (if x.val = d then 2 else 3)
+  have hlip : ∀ x y, |f x - f y| ≤ dT x y := fun x y => by
+    by_cases hxy : x = y
+    · subst hxy; simp [dT]
+    · dsimp only [f, dT]
+      rw [if_neg hxy]
+      by_cases hx : x.val < d <;> by_cases hy : y.val < d
+      · simp only [hx, hy, true_and, if_true]
+        by_cases hx0 : x.val = 0 <;> by_cases hy0 : y.val = 0
+        · exfalso; exact hxy (Fin.ext (by omega))
+        · simp [hx0, hy0]
+        · simp [hx0, hy0]
+        · simp [hx0, hy0]
+      · have hdy : d ≤ y.val := by omega
+        simp only [hx, hy, hdy, show ¬(d ≤ x.val) by omega, and_false, false_and, if_true, if_false]
+        by_cases hx0 : x.val = 0 <;> by_cases hyd : y.val = d <;> simp [hx0, hyd] <;> norm_num
+      · have hdx : d ≤ x.val := by omega
+        simp only [hx, hy, hdx, show ¬(d ≤ y.val) by omega, and_false, false_and, if_true, if_false]
+        by_cases hxd : x.val = d <;> by_cases hy0 : y.val = 0 <;> simp [hxd, hy0] <;> norm_num
+      · have hdx : d ≤ x.val := by omega
+        have hdy : d ≤ y.val := by omega
+        simp only [hx, hy, hdx, hdy, and_false, true_and, if_true, if_false]
+        by_cases hxd : x.val = d <;> by_cases hyd : y.val = d
+        · exfalso; exact hxy (Fin.ext (by omega))
+        · simp [hxd, hyd]; norm_num
+        · simp [hxd, hyd]; norm_num
+        · simp [hxd, hyd]
+  have hπs : IsCoupling μv μu (fun a b => π' b a) := ⟨fun a b => hπ'.1 b a, hπ'.2.2, hπ'.2.1⟩
+  have hlb := weak_kantorovich_dual (W := Fin (2 * d)) dT μv μu _ f hπs hlip
+  have hrhs : ∑ a, ∑ b, π' b a * dT a b = ∑ a, ∑ b, π' a b * dT a b := by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+    have hsym : dT b a = dT a b := by
+      dsimp only [dT]
+      by_cases h : a = b
+      · subst h; rw [if_pos rfl, if_pos rfl]
+      · rw [if_neg (Ne.symm h), if_neg h]
+        by_cases ha : a.val < d <;> by_cases hb : b.val < d
+        · rw [if_pos ⟨hb, ha⟩, if_pos ⟨ha, hb⟩, or_comm]
+        · have hna : ¬(d ≤ a.val) := by omega
+          rw [if_neg (fun hc => hb hc.1), if_neg (fun hc => hna hc.2),
+            if_neg (fun hc => hb hc.2), if_neg (fun hc => hna hc.1)]; ring
+        · have hnb : ¬(d ≤ b.val) := by omega
+          rw [if_neg (fun hc => ha hc.2), if_neg (fun hc => hnb hc.1),
+            if_neg (fun hc => ha hc.1), if_neg (fun hc => hnb hc.2)]; ring
+        · have hda : d ≤ a.val := by omega
+          have hdb : d ≤ b.val := by omega
+          rw [if_neg (fun hc => ha hc.2), if_pos ⟨hdb, hda⟩,
+            if_neg (fun hc => ha hc.1), if_pos ⟨hda, hdb⟩, or_comm]
+    rw [hsym]
+  have hcntv : (Finset.univ.filter (fun x : Fin (2 * d) => d < x.val ∧ x.val < 2 * d)).card = d - 1 := by
+    have hbij : Finset.univ.filter (fun x : Fin (2 * d) => d < x.val ∧ x.val < 2 * d) =
+        (Finset.univ : Finset (Fin (d - 1))).image (fun i => (⟨d + 1 + i.val, by omega⟩ : Fin (2 * d))) := by
+      ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Fin.ext_iff]
+      exact ⟨fun hx => ⟨⟨x.val - d - 1, by omega⟩, by dsimp only; omega⟩,
+        fun ⟨i, hi⟩ => by have := i.isLt; omega⟩
+    rw [hbij, Finset.card_image_of_injective _ (fun a b h =>
+      Fin.ext (by have := congrArg Fin.val h; dsimp only at this; omega))]
+    simp
+  have hvalv : ∑ x, μv x * f x = 1 / (d : ℝ) + (d - 1 : ℕ) * (3 / (d : ℝ)) := by
+    have h1' : ∑ x, μv x * f x = ∑ x : Fin (2 * d),
+        ((if x.val = 0 then 1 / (d : ℝ) else 0) +
+         (if d < x.val ∧ x.val < 2 * d then 3 / (d : ℝ) else 0)) :=
+      Finset.sum_congr rfl fun x _ => by
+        dsimp only [μv, f]
+        by_cases h0 : x.val = 0
+        · simp [h0, show 0 < d by omega, show ¬(d < 0) by omega]
+        · by_cases hr : d < x.val ∧ x.val < 2 * d
+          · simp [h0, hr, show ¬(x.val < d) by omega, show ¬(x.val = d) by omega]; ring
+          · by_cases hxd : x.val = d
+            · simp [h0, hxd, show ¬(d < d) by omega]
+            · simp [h0, hr, hxd]
+    rw [h1', Finset.sum_add_distrib]
+    have ha : ∑ x : Fin (2 * d), (if x.val = 0 then 1 / (d : ℝ) else 0) = 1 / (d : ℝ) := by
+      rw [Finset.sum_eq_single u0]
+      · simp [u0]
+      · intro x _ hx; exact if_neg (fun h => hx (Fin.ext h))
+      · simp
+    have hb : ∑ x : Fin (2 * d), (if d < x.val ∧ x.val < 2 * d then 3 / (d : ℝ) else 0) =
+        (d - 1 : ℕ) * (3 / (d : ℝ)) := by
+      rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const_zero, add_zero, nsmul_eq_mul, hcntv]
+    rw [ha, hb]
+  have hvalu : ∑ x, μu x * f x = 2 / (d : ℝ) := by
+    rw [Finset.sum_eq_single v0]
+    · simp [μu, f, v0]; ring
+    · intro x _ hx; dsimp only [μu, f]
+      by_cases hxd : x.val = d
+      · exfalso; exact hx (Fin.ext hxd)
+      · by_cases hr : 0 < x.val ∧ x.val < d
+        · simp [hxd, hr, show x.val ≠ 0 by omega]
+        · simp [hxd, hr]
+    · simp
+  have hdiff : ∑ x, (μv x - μu x) * f x = 3 - 4 / (d : ℝ) := by
+    simp_rw [sub_mul, Finset.sum_sub_distrib, hvalv, hvalu, Nat.cast_sub (by omega : 1 ≤ d)]
+    push_cast; field_simp; ring
+  linarith
+
 theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
     -- (1) Forman–Ricci exact laws
     (∀ {n : ℕ}, 2 ≤ n → ∀ u v : Fin n, u ≠ v → formanRicciTri (knAdj n) u v = (n : ℤ)) ∧
@@ -952,7 +1246,7 @@ theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
       have : Finset.univ.filter (fun w : Fin n => knAdj n u w && knAdj n v w) =
           (Finset.univ.erase u).erase v := by
         ext w; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase,
-          and_true, knAdj, Bool.and_eq_true, decide_eq_true_eq, ne_comm, and_comm]
+          knAdj, Bool.and_eq_true, decide_eq_true_eq, ne_comm, and_comm]
       rw [triCount, this, Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨huv.symm, Finset.mem_univ _⟩),
         Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
       omega
@@ -987,7 +1281,7 @@ theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
           (a.val = 0 ∧ b.val = d) ∨ (a.val = d ∧ b.val = 0)) := fun a b => by
       dsimp only [dumbbellAdj]
       by_cases h1 : a = b
-      · have hv := congrArg Fin.val h1; simp [h1, hv]
+      · simp [h1]
       · have hv : a.val ≠ b.val := fun h => h1 (Fin.ext h)
         by_cases h2 : (a.val < d ∧ b.val < d) ∨ (d ≤ a.val ∧ d ≤ b.val)
         · rw [if_neg h1, if_pos h2]; simp only [true_iff, hv, ne_eq, not_false_eq_true, true_and]
@@ -1019,7 +1313,7 @@ theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
       have : Finset.univ.filter (fun w : Fin (2 * d) => dumbbellAdj d u1 w) =
           (Finset.univ.filter (fun w : Fin (2 * d) => w.val < d)).erase u1 := by
         ext w; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase,
-          hdb_iff, Fin.ext_iff, hu1]
+          hdb_iff, hu1]
         omega
       rw [gdeg, this, Finset.card_erase_of_mem (by simp [u1]; omega), hcard_lt]
     have htri0d : triCount (dumbbellAdj d) u0 ud = 0 := by
@@ -1031,7 +1325,7 @@ theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
       have : Finset.univ.filter (fun w : Fin (2 * d) => dumbbellAdj d u0 w && dumbbellAdj d u1 w) =
           ((Finset.univ.filter (fun w : Fin (2 * d) => w.val < d)).erase u0).erase u1 := by
         ext w; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase,
-          Bool.and_eq_true, hdb_iff, Fin.ext_iff, hu0, hu1]
+          Bool.and_eq_true, hdb_iff, hu0, hu1]
         omega
       rw [triCount, this,
         Finset.card_erase_of_mem (by simp [u1, u0]; omega),
@@ -1059,7 +1353,7 @@ theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
               rw [Fin.sum_univ_castSucc]
               simp only [Fin.succ_castSucc]
               rw [← ih (fun j => g j.castSucc)]
-              simp [Fin.last, Fin.succ_last]
+              simp [Fin.last]
           exact hgen L (fun j => μ (v j) z)
         simp_rw [htel_pt, Finset.sum_mul]
         exact Finset.sum_comm
@@ -1114,7 +1408,7 @@ theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
         · by_cases hav : a = v
           · subst hav
             rw [Finset.sum_eq_single u]
-            · simp [π, μK, huv.symm, huv]
+            · simp [π, μK, huv]
             · intro b _ hb; dsimp only [π]; simp [huv.symm, hb]
             · simp
           · rw [Finset.sum_eq_single a]
@@ -1125,18 +1419,18 @@ theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
         by_cases hbu : b = u
         · subst hbu
           rw [Finset.sum_eq_single v]
-          · simp [π, μK, huv, huv.symm]
-          · intro a _ ha; dsimp only [π]; simp [ha, huv]
+          · simp [π, μK, huv.symm]
+          · intro a _ ha; dsimp only [π]; simp [ha]
           · simp
         · by_cases hbv : b = v
           · subst hbv
             rw [Finset.sum_eq_zero]
             · simp [μK]
             · intro a _; dsimp only [π]
-              by_cases ha : a = b <;> simp [ha, huv.symm, huv]
+              by_cases ha : a = b <;> simp [ha, huv.symm]
           · rw [Finset.sum_eq_single b]
             · simp [π, μK, hbu, hbv, Ne.symm hbv]
-            · intro a _ ha; dsimp only [π]; simp [ha, hbu, hbv]
+            · intro a _ ha; dsimp only [π]; simp [ha, hbu]
             · simp
     have hcost : ∑ a, ∑ b, π a b * dK a b = 1 / ((n : ℝ) - 1) := by
       have hterm : ∀ a, ∑ b, π a b * dK a b = if a = v then 1 / ((n : ℝ) - 1) else 0 := fun a => by
@@ -1165,281 +1459,7 @@ theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
       simp [f, μK, huv]
     linarith
   · -- (4b) `d`-regular tree 2-neighborhood exact `W₁ = 3 - 4/d`
-    intro d hd dT μu μv
-    have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (by omega)
-    have h1 : (1 : ℕ) < d := by omega
-    let u0 : Fin (2 * d) := ⟨0, by omega⟩
-    let u1 : Fin (2 * d) := ⟨1, by omega⟩
-    let v0 : Fin (2 * d) := ⟨d, by omega⟩
-    let v1 : Fin (2 * d) := ⟨d + 1, by omega⟩
-    -- Coupling: `v0 ↦ v1`, `u1 ↦ u0`, and for `2 ≤ i < d`, `i ↦ d + i` (all mass `1/d`).
-    let π : Fin (2 * d) → Fin (2 * d) → ℝ := fun a b =>
-      if a.val = d ∧ b.val = d + 1 then 1 / (d : ℝ)
-      else if a.val = 1 ∧ b.val = 0 then 1 / (d : ℝ)
-      else if 2 ≤ a.val ∧ a.val < d ∧ b.val = d + a.val then 1 / (d : ℝ)
-      else 0
-    have hπ : IsCoupling μu μv π := by
-      refine ⟨fun a b => by dsimp only [π]; split_ifs <;> positivity, ?_, ?_⟩
-      · intro a
-        by_cases had : a.val = d
-        · have : ∑ b : Fin (2 * d), π a b = 1 / (d : ℝ) := by
-            rw [Finset.sum_eq_single v1]
-            · simp [π, had, v1]
-            · intro b _ hb; simp only [π, had, show ¬(d = 1) by omega,
-                show ¬(d < d) by omega, false_and, if_false, true_and, and_false,
-                ite_eq_right_iff]; intro h; exfalso; exact hb (Fin.ext h)
-            · simp
-          rw [this]; simp [μu, had]
-        · by_cases ha1 : a.val = 1
-          · have : ∑ b : Fin (2 * d), π a b = 1 / (d : ℝ) := by
-              rw [Finset.sum_eq_single u0]
-              · simp [π, ha1, u0, show ¬(1 = d) by omega]
-              · intro b _ hb; simp only [π, ha1, show ¬(1 = d) by omega,
-                  show ¬(2 ≤ 1) by omega, false_and, if_false, true_and, and_false,
-                  ite_eq_right_iff]; intro h; exfalso; exact hb (Fin.ext h)
-              · simp
-            rw [this]; simp [μu, ha1, h1]
-          · by_cases ha2 : 2 ≤ a.val ∧ a.val < d
-            · let tgt : Fin (2 * d) := ⟨d + a.val, by omega⟩
-              have : ∑ b : Fin (2 * d), π a b = 1 / (d : ℝ) := by
-                rw [Finset.sum_eq_single tgt]
-                · simp [π, tgt, had, ha1, ha2]
-                · intro b _ hb; simp only [π, had, ha1, ha2, false_and, if_false, true_and,
-                    ite_eq_right_iff]; intro h; exfalso; exact hb (Fin.ext h)
-                · simp
-              rw [this]; simp [μu, show 0 < a.val by omega, ha2.2]
-            · have : ∑ b : Fin (2 * d), π a b = 0 :=
-                Finset.sum_eq_zero fun b _ => by
-                  dsimp only [π]; split_ifs <;> first | rfl | (exfalso; omega)
-              rw [this]; simp [μu, had, show ¬(0 < a.val ∧ a.val < d) by omega]
-      · intro b
-        by_cases hb0 : b.val = 0
-        · have : ∑ a : Fin (2 * d), π a b = 1 / (d : ℝ) := by
-            rw [Finset.sum_eq_single u1]
-            · simp [π, hb0, u1, show ¬(1 = d) by omega]
-            · intro a _ ha; simp only [π, hb0, show ¬(0 = d + 1) by omega,
-                show ¬(0 = d + a.val) by omega, and_false, if_false,
-                ite_eq_right_iff]; intro h; exfalso; exact ha (Fin.ext h.1)
-            · simp
-          rw [this]; simp [μv, hb0]
-        · by_cases hb1 : b.val = d + 1
-          · have : ∑ a : Fin (2 * d), π a b = 1 / (d : ℝ) := by
-              rw [Finset.sum_eq_single v0]
-              · simp [π, hb1, v0]
-              · intro a _ ha; simp only [π, hb1, show ¬(d + 1 = 0) by omega, and_false, if_false]
-                split_ifs with h1' h2'
-                · exfalso; exact ha (Fin.ext h1'.1)
-                · exfalso; omega
-                · rfl
-              · simp
-            rw [this]; simp [μv, hb1, show d < d + 1 ∧ d + 1 < 2 * d by omega]
-          · by_cases hbr : d + 2 ≤ b.val ∧ b.val < 2 * d
-            · let src : Fin (2 * d) := ⟨b.val - d, by omega⟩
-              have : ∑ a : Fin (2 * d), π a b = 1 / (d : ℝ) := by
-                rw [Finset.sum_eq_single src]
-                · dsimp only [π, src]
-                  rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
-                · intro a _ ha; dsimp only [π]
-                  rw [if_neg (by omega), if_neg (by omega), if_neg]
-                  rintro ⟨_, _, he⟩; exact ha (Fin.ext (by dsimp only [src]; omega))
-                · simp
-              rw [this]; simp [μv, show d < b.val by omega, hbr.2]
-            · have : ∑ a : Fin (2 * d), π a b = 0 :=
-                Finset.sum_eq_zero fun a _ => by
-                  dsimp only [π]; split_ifs <;> first | rfl | (exfalso; have := b.isLt; omega)
-              rw [this]; dsimp only [μv]; rw [if_neg (by have := b.isLt; omega)]
-    have hcost : ∑ a, ∑ b, π a b * dT a b = 3 - 4 / (d : ℝ) := by
-      have hrow : ∀ a : Fin (2 * d), ∑ b, π a b * dT a b =
-          if a.val = d then 1 / (d : ℝ)
-          else if a.val = 1 then 1 / (d : ℝ)
-          else if 2 ≤ a.val ∧ a.val < d then 3 / (d : ℝ)
-          else 0 := fun a => by
-        by_cases had : a.val = d
-        · rw [if_pos had, Finset.sum_eq_single v1]
-          · have hne : a ≠ v1 := fun h => by have := congrArg Fin.val h; dsimp only [v1] at this; omega
-            have hdt : dT a v1 = 1 := by
-              dsimp only [dT, v1]; rw [if_neg hne, if_neg (by omega), if_pos (by omega), if_pos (by omega)]
-            have hpv : π a v1 = 1 / (d : ℝ) := by
-              dsimp only [π, v1]; rw [if_pos ⟨had, rfl⟩]
-            rw [hpv, hdt, mul_one]
-          · intro b _ hb; dsimp only [π]
-            rw [if_neg (fun h => hb (Fin.ext (by dsimp only [v1]; exact h.2))),
-              if_neg (by omega), if_neg (by omega), zero_mul]
-          · simp
-        · rw [if_neg had]
-          by_cases ha1 : a.val = 1
-          · rw [if_pos ha1, Finset.sum_eq_single u0]
-            · have hne : a ≠ u0 := fun h => by have := congrArg Fin.val h; dsimp only [u0] at this; omega
-              have hdt : dT a u0 = 1 := by
-                dsimp only [dT, u0]; rw [if_neg hne, if_pos (by omega), if_pos (by omega)]
-              have hpv : π a u0 = 1 / (d : ℝ) := by
-                dsimp only [π, u0]; rw [if_neg (by omega), if_pos ⟨ha1, rfl⟩]
-              rw [hpv, hdt, mul_one]
-            · intro b _ hb; dsimp only [π]
-              rw [if_neg (by omega), if_neg (fun h => hb (Fin.ext (by dsimp only [u0]; exact h.2))),
-                if_neg (by omega), zero_mul]
-            · simp
-          · rw [if_neg ha1]
-            by_cases ha2 : 2 ≤ a.val ∧ a.val < d
-            · rw [if_pos ha2]
-              let tgt : Fin (2 * d) := ⟨d + a.val, by omega⟩
-              rw [Finset.sum_eq_single tgt]
-              · have hne : a ≠ tgt := fun h => by have := congrArg Fin.val h; dsimp only [tgt] at this; omega
-                have hdt : dT a tgt = 3 := by
-                  dsimp only [dT, tgt]; rw [if_neg hne, if_neg (by omega), if_neg (by omega)]
-                  rw [if_pos ha2.2, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-                  norm_num
-                have hpv : π a tgt = 1 / (d : ℝ) := by
-                  dsimp only [π, tgt]; rw [if_neg (by omega), if_neg (by omega), if_pos ⟨ha2.1, ha2.2, rfl⟩]
-                rw [hpv, hdt]; ring
-              · intro b _ hb; dsimp only [π]
-                rw [if_neg (by omega), if_neg (by omega),
-                  if_neg (fun h => hb (Fin.ext (by dsimp only [tgt]; exact h.2.2))), zero_mul]
-              · simp
-            · rw [if_neg ha2]
-              refine Finset.sum_eq_zero fun b _ => ?_
-              dsimp only [π]; split_ifs <;> first | rw [zero_mul] | (exfalso; omega)
-      simp_rw [hrow]
-      have hcnt2 : (Finset.univ.filter (fun a : Fin (2 * d) => 2 ≤ a.val ∧ a.val < d)).card = d - 2 := by
-        have hbij : Finset.univ.filter (fun a : Fin (2 * d) => 2 ≤ a.val ∧ a.val < d) =
-            (Finset.univ : Finset (Fin (d - 2))).image (fun i => (⟨2 + i.val, by omega⟩ : Fin (2 * d))) := by
-          ext a; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Fin.ext_iff]
-          exact ⟨fun ha => ⟨⟨a.val - 2, by omega⟩, by dsimp only; omega⟩,
-            fun ⟨i, hi⟩ => by have := i.isLt; omega⟩
-        rw [hbij, Finset.card_image_of_injective _ (fun a b h =>
-          Fin.ext (by have := congrArg Fin.val h; dsimp only at this; omega))]
-        simp
-      have hsplit : ∑ a : Fin (2 * d),
-          (if a.val = d then 1 / (d : ℝ) else if a.val = 1 then 1 / (d : ℝ)
-           else if 2 ≤ a.val ∧ a.val < d then 3 / (d : ℝ) else 0) =
-          1 / (d : ℝ) + 1 / (d : ℝ) + (d - 2 : ℕ) * (3 / (d : ℝ)) := by
-        have hs1 : ∑ a : Fin (2 * d), (if a.val = d then 1 / (d : ℝ) else 0) = 1 / (d : ℝ) := by
-          rw [Finset.sum_eq_single v0]
-          · simp [v0]
-          · intro a _ ha; exact if_neg (fun h => ha (Fin.ext h))
-          · simp
-        have hs2 : ∑ a : Fin (2 * d), (if a.val = 1 then 1 / (d : ℝ) else 0) = 1 / (d : ℝ) := by
-          rw [Finset.sum_eq_single u1]
-          · simp [u1]
-          · intro a _ ha; exact if_neg (fun h => ha (Fin.ext h))
-          · simp
-        have hs3 : ∑ a : Fin (2 * d), (if 2 ≤ a.val ∧ a.val < d then 3 / (d : ℝ) else 0) =
-            (d - 2 : ℕ) * (3 / (d : ℝ)) := by
-          rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const_zero, add_zero, nsmul_eq_mul, hcnt2]
-        trans ((∑ a : Fin (2 * d), if a.val = d then 1 / (d : ℝ) else 0) +
-          (∑ a : Fin (2 * d), if a.val = 1 then 1 / (d : ℝ) else 0) +
-          (∑ a : Fin (2 * d), if 2 ≤ a.val ∧ a.val < d then 3 / (d : ℝ) else 0))
-        · rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-          refine Finset.sum_congr rfl fun a _ => ?_
-          by_cases had : a.val = d
-          · rw [if_pos had, if_pos had, if_neg (by omega), if_neg (by omega)]; ring
-          · by_cases ha1 : a.val = 1
-            · rw [if_neg had, if_neg had, if_pos ha1, if_pos ha1, if_neg (by omega)]; ring
-            · by_cases ha2 : 2 ≤ a.val ∧ a.val < d
-              · simp [had, ha1, ha2]
-              · simp [had, ha1, ha2]
-        · rw [hs1, hs2, hs3]
-      rw [hsplit, Nat.cast_sub (by omega : 2 ≤ d)]; push_cast; field_simp; ring
-    refine ⟨⟨π, hπ, hcost⟩, ?_, by ring⟩
-    intro π' hπ'
-    -- Dual 1-Lipschitz witness: `f(u's leaves) = 0, f(u) = 1, f(v) = 2, f(v's leaves) = 3`!
-    let f : Fin (2 * d) → ℝ := fun x =>
-      if x.val < d then (if x.val = 0 then 1 else 0) else (if x.val = d then 2 else 3)
-    have hlip : ∀ x y, |f x - f y| ≤ dT x y := fun x y => by
-      by_cases hxy : x = y
-      · subst hxy; simp [dT]
-      · dsimp only [f, dT]
-        rw [if_neg hxy]
-        by_cases hx : x.val < d <;> by_cases hy : y.val < d
-        · simp only [hx, hy, true_and, if_true]
-          by_cases hx0 : x.val = 0 <;> by_cases hy0 : y.val = 0
-          · exfalso; exact hxy (Fin.ext (by omega))
-          · simp [hx0, hy0]
-          · simp [hx0, hy0]
-          · simp [hx0, hy0]
-        · have hdy : d ≤ y.val := by omega
-          simp only [hx, hy, hdy, show ¬(d ≤ x.val) by omega, and_false, false_and, if_true, if_false]
-          by_cases hx0 : x.val = 0 <;> by_cases hyd : y.val = d <;> simp [hx0, hyd] <;> norm_num
-        · have hdx : d ≤ x.val := by omega
-          simp only [hx, hy, hdx, show ¬(d ≤ y.val) by omega, and_false, false_and, if_true, if_false]
-          by_cases hxd : x.val = d <;> by_cases hy0 : y.val = 0 <;> simp [hxd, hy0] <;> norm_num
-        · have hdx : d ≤ x.val := by omega
-          have hdy : d ≤ y.val := by omega
-          simp only [hx, hy, hdx, hdy, and_false, true_and, if_true, if_false]
-          by_cases hxd : x.val = d <;> by_cases hyd : y.val = d
-          · exfalso; exact hxy (Fin.ext (by omega))
-          · simp [hxd, hyd]; norm_num
-          · simp [hxd, hyd]; norm_num
-          · simp [hxd, hyd]
-    have hπs : IsCoupling μv μu (fun a b => π' b a) := ⟨fun a b => hπ'.1 b a, hπ'.2.2, hπ'.2.1⟩
-    have hlb := hweak_gen dT μv μu _ f hπs hlip
-    have hrhs : ∑ a, ∑ b, π' b a * dT a b = ∑ a, ∑ b, π' a b * dT a b := by
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-      have hsym : dT b a = dT a b := by
-        dsimp only [dT]
-        by_cases h : a = b
-        · subst h; simp
-        · rw [if_neg h, if_neg (Ne.symm h)]
-          by_cases ha : a.val < d <;> by_cases hb : b.val < d <;>
-            simp [ha, hb, show d ≤ a.val ↔ ¬(a.val < d) by omega,
-              show d ≤ b.val ↔ ¬(b.val < d) by omega, or_comm] <;> ring
-      rw [hsym]
-    have hcntu : (Finset.univ.filter (fun x : Fin (2 * d) => 0 < x.val ∧ x.val < d)).card = d - 1 := by
-      have hbij : Finset.univ.filter (fun x : Fin (2 * d) => 0 < x.val ∧ x.val < d) =
-          (Finset.univ : Finset (Fin (d - 1))).image (fun i => (⟨1 + i.val, by omega⟩ : Fin (2 * d))) := by
-        ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Fin.ext_iff]
-        exact ⟨fun hx => ⟨⟨x.val - 1, by omega⟩, by dsimp only; omega⟩,
-          fun ⟨i, hi⟩ => by have := i.isLt; omega⟩
-      rw [hbij, Finset.card_image_of_injective _ (fun a b h =>
-        Fin.ext (by have := congrArg Fin.val h; dsimp only at this; omega))]
-      simp
-    have hcntv : (Finset.univ.filter (fun x : Fin (2 * d) => d < x.val ∧ x.val < 2 * d)).card = d - 1 := by
-      have hbij : Finset.univ.filter (fun x : Fin (2 * d) => d < x.val ∧ x.val < 2 * d) =
-          (Finset.univ : Finset (Fin (d - 1))).image (fun i => (⟨d + 1 + i.val, by omega⟩ : Fin (2 * d))) := by
-        ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Fin.ext_iff]
-        exact ⟨fun hx => ⟨⟨x.val - d - 1, by omega⟩, by dsimp only; omega⟩,
-          fun ⟨i, hi⟩ => by have := i.isLt; omega⟩
-      rw [hbij, Finset.card_image_of_injective _ (fun a b h =>
-        Fin.ext (by have := congrArg Fin.val h; dsimp only at this; omega))]
-      simp
-    have hvalv : ∑ x, μv x * f x = 1 / (d : ℝ) + (d - 1 : ℕ) * (3 / (d : ℝ)) := by
-      have h1' : ∑ x, μv x * f x = ∑ x : Fin (2 * d),
-          ((if x.val = 0 then 1 / (d : ℝ) else 0) +
-           (if d < x.val ∧ x.val < 2 * d then 3 / (d : ℝ) else 0)) :=
-        Finset.sum_congr rfl fun x _ => by
-          dsimp only [μv, f]
-          by_cases h0 : x.val = 0
-          · simp [h0, show 0 < d by omega, show ¬(d < 0) by omega]
-          · by_cases hr : d < x.val ∧ x.val < 2 * d
-            · simp [h0, hr, show ¬(x.val < d) by omega, show ¬(x.val = d) by omega]; ring
-            · by_cases hxd : x.val = d
-              · simp [h0, hxd, show ¬(d < d) by omega]
-              · simp [h0, hr, hxd]
-      rw [h1', Finset.sum_add_distrib]
-      have ha : ∑ x : Fin (2 * d), (if x.val = 0 then 1 / (d : ℝ) else 0) = 1 / (d : ℝ) := by
-        rw [Finset.sum_eq_single u0]
-        · simp [u0]
-        · intro x _ hx; exact if_neg (fun h => hx (Fin.ext h))
-        · simp
-      have hb : ∑ x : Fin (2 * d), (if d < x.val ∧ x.val < 2 * d then 3 / (d : ℝ) else 0) =
-          (d - 1 : ℕ) * (3 / (d : ℝ)) := by
-        rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const_zero, add_zero, nsmul_eq_mul, hcntv]
-      rw [ha, hb]
-    have hvalu : ∑ x, μu x * f x = 2 / (d : ℝ) := by
-      rw [Finset.sum_eq_single v0]
-      · simp [μu, f, v0]; ring
-      · intro x _ hx; dsimp only [μu, f]
-        by_cases hxd : x.val = d
-        · exfalso; exact hx (Fin.ext hxd)
-        · by_cases hr : 0 < x.val ∧ x.val < d
-          · simp [hxd, hr, show x.val ≠ 0 by omega]
-          · simp [hxd, hr]
-      · simp
-    have hdiff : ∑ x, (μv x - μu x) * f x = 3 - 4 / (d : ℝ) := by
-      simp_rw [sub_mul, Finset.sum_sub_distrib, hvalv, hvalu, Nat.cast_sub (by omega : 1 ≤ d)]
-      push_cast; field_simp; ring
-    linarith
+    intro d hd; exact tree_ollivier_ricci_aux hd
 
 /-! ## Section 4: Linear SSM Kalman Controllability, Observability & Minimum-Energy Steering -/
 
