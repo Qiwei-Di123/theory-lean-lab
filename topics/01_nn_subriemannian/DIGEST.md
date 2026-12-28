@@ -6403,3 +6403,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1832` 条声明（`55444` 常量）及 `O46` 全部 **13/13** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（零数学缩水，**0 编译警告**！**第 214 个 Lean 文件，开辟全新 `O-11` 前沿！下一步轮换开辟 `M-12` 前沿 `M46` [因果推断 SCM 后门/前门识别、辛普森悖论、IV/2SLS 与三环境 IRM 精确恢复]！**）。
 ---
+
+## 2026-12-27 · M46 验真卡片：【开辟全新 Level-2 前沿 `M-12` · **第 215 个 Lean 文件！**】因果推断 SCM 后门/前门识别、辛普森悖论、IV/2SLS 与三环境 IRM 精确因果恢复
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5 条公开主定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52204870000` / `commit ce0594c`，`3350/3350` jobs，`M46` 编译 **`7.9s`**，`TheoryLab` **`2.2s`**，`check_integrity.py` **215** 文件通过，全部 `1837` 条声明（`55460` 常量）核验干净，`#print axioms` 全部 **5/5** 逐字 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M46CausalSCMIVAndIRM.lean`
+
+### 一句话白话
+**开辟全新前沿 `M-12`（因果推断、结构方程与不变性预测），成为全库第 215 个零警告 Lean 验真文件，把“相关性≠因果性 → 怎么靠图结构和多环境锁死真因果”一次证透：**
+1. **离散 SCM 后门/前门识别与辛普森悖论（`discrete_scm_backdoor_frontdoor_and_simpson`）**：从结构分解 `p(z,x,y) = pZ·pX·pY` 严密导出 Pearl 后门调整公式 **`P(Y|do(X=x)) = ∑_z P(Z=z) P(Y|X=x,Z=z)`**、无混杂充分性（`X ⊥ Z ⇒ 朴素差 = ACE`）及辛普森悖论符号反转的必要条件（`X` 与 `Z` 必不独立！）；进一步导出 **Pearl 前门识别公式**，在混杂 `U` **完全不可观测**时仍能靠中介 `M` 精确还原 `P(Y|do(X=x))`！
+2. **线性 SEM 混杂偏差、IV/弱工具放大与任意维 2SLS（`linear_sem_ols_bias_iv_and_2sls`）**：证毕 OLS 偏差精确为 `γ E[XU]/E[X²]`（无偏当且仅当 `γ = 0 ∨ E[XU] = 0`）；Wald/IV 精确满足 **`E[ZY]/E[ZX] = β + γ E[ZU]/(π E[Z²])`**（满足排他性即无偏，而 `π → 0` 时任意微小排他违规被 **`1/π` 放大**！），方差效率比 `Var_OLS/Var_IV = R²_{X~Z} ≤ 1`；并证毕任意维度矩阵 IV `(ZᵀX)⁻¹ ZᵀY = β` 与过识别 2SLS **`(Xᵀ P_Z X)⁻¹ Xᵀ P_Z Y = β + 偏差`**（`Zᵀe = 0` 即精确还原 `β`）。
+3. **Arjovsky et al. (2019) 定理 9：三环境 IRM 精确因果恢复（`irm_environment_invariance_and_causal_recovery`）**：在 `Y = β x_c + ε, x_s = α_e Y + η_e` 下同时证出：(i) 单环境最优 Bayes 预测器必用虚假特征 `x_s` 并在分布内严格击败 `(β, 0)`；(ii) 只要 `∑ p_e α_e ≠ 0`，池化 ERM 必偏离 `(β, 0)`；(iii) 因果解 `(β, 0)` 在一切 `α` 上保持常数风险 `σ_ε`，而任何 `w_s ≠ 0` 的 OOD 风险随 `|α| → ∞` **无界爆炸**；(iv) 在**任意 3 个互异环境 `α₀, α₁, α₂`** 下，**`(0, 0)` 与 `(β, 0)` 是唯一满足 IRM 尺度不变性的线性解！**
+
+### 成立前提（与诚实审阅注记）
+- 评定为 **`MINOR_DIFF`**（零数学缩水，0 编译警告）：(a) 前门识别含标准严格正性 `pM m x > 0` 与 `P(X=x) > 0`；(b) `R²_{X~Z}` 方差比基于同方差参数代数导出，未构造渐近 CLT；(c) IRM 设环境间 `(v_c, σ_ε, σ_η)` 常数并采用一阶尺度驻点条件 `∂_s R_e(s w)|_{s=1} = 0`（因 `s ↦ R_e(s w)` 为凸二次函数，等价于 `1 ∈ argmin_s R_e(s w)`）。
+
+### 极简具体例子（`causal_scm_iv_irm_m46_witness`）
+- **辛普森悖论反转**：两个亚群内治疗效果都是 **`+1/5`**（`ACE = +1/5`），但合并朴素差却是 **`-1/25 < 0`**！
+- **观测前门恢复**（`U` 不可见）：直接由观测数据前门公式算出精确 **`P(Y=1|do(X=1)) = 3/5`**、**`P(Y=1|do(X=0)) = 2/5`**！
+- **OLS vs IV**（`β = 2, γ = 3, π = 1/2`）：OLS 严重偏到 **`7/2`**，IV 精确还原 **`2`**，违规 `E[ZU]=1/2` 给出 **`11/4`**，效率比 `R² = 1/2`！
+- **3 环境 IRM**（`α = 0, 1, -1`）：唯一非零不变解 **`(1, 0)`**；环境 1 ERM `(1/2, 1/2)` 在 `α = 1` 分布内风险更低（**`1/2 < 1`**），但到 `α = 5` 时 OOD 风险暴涨至 **`13/2`**（比因果解差 6.5 倍）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M46CausalSCMIVAndIRM.lean` **5 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `discrete_scm_backdoor_frontdoor_and_simpson`、`linear_sem_ols_bias_iv_and_2sls`、`irmScaleStationary_iff`、`irm_environment_invariance_and_causal_recovery`、`causal_scm_iv_irm_m46_witness`。
+- **Kernel 公理核查**：CI 全库 `1837` 条声明（`55460` 常量）及 `M46` 全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**0 编译警告！第 215 个 Lean 文件，开辟全新 `M-12` 前沿！下一步排队开辟 `A-12` 前沿 `A46` [现代 Hopfield 网络、Dense Associative Memory 与自注意力 CCCP 等价及指数记忆容量]！**）。
+---

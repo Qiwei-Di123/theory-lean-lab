@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "2acc9b9",
-  "commit_date": "2026-12-28 01:35:16 +0000",
-  "generated_at": "2026-12-28 01:39 UTC",
+  "commit_sha": "ce0594c",
+  "commit_date": "2026-12-28 01:48:41 +0000",
+  "generated_at": "2026-12-28 01:53 UTC",
   "integrity_passed": true,
-  "total_lean_files": 214,
-  "total_lines": 152991,
-  "total_theorems": 1368,
-  "total_lemmas": 463,
+  "total_lean_files": 215,
+  "total_lines": 153578,
+  "total_theorems": 1372,
+  "total_lemmas": 464,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 45,
     "O": 46,
     "D": 45,
-    "M": 45
+    "M": 46
   },
   "recent_modules": [
+    {
+      "id": "M46",
+      "title": "M46 (`M-12` | NEW Level-2 Frontier: Causal Inference, Structural Equations, Instrumental Variables & Invariant Prediction)",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/M46CausalSCMIVAndIRM.lean"
+    },
     {
       "id": "O46",
       "title": "O46 (`O-11` | NEW Level-2 Frontier: Acceleration, Composite FISTA & Black-Box Complexity Lower Bounds)",
@@ -71,26 +77,20 @@
       "title": "O44 (`O-9` | Level-2 Deepening toward `✅ SOLID`): Hessian-Lipschitz Coupled Saddle Escape, — Heterogeneous Non-Scalar Matrix Local-SGD Bias & Random-Delay Async-SGD Moment Separati",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/O44HessianLipEscapeHeteroLocalSGDAndRandomDelay.lean"
-    },
-    {
-      "id": "D43",
-      "title": "D43 (`D-7` | Level-2 Deepening toward `✅ SOLID`): Nonlinear Logistic Spurious-Shortcut — Equilibrium & Dynamics, Multi-Class Temperature-Scaling Calibration Optimality, and — Conti",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/D43SpuriousDynamicsTempScalingAndRadonNikodym.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 90.5,
-      "est_tokens": 26044
+      "size_kb": 94.7,
+      "est_tokens": 27161
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 42.9,
-      "est_tokens": 11483
+      "size_kb": 45.9,
+      "est_tokens": 12267
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -113,8 +113,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 265.9,
-      "est_tokens": 72150
+      "size_kb": 274.8,
+      "est_tokens": 74513
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1214.0,
-      "est_tokens": 330331
+      "size_kb": 1222.9,
+      "est_tokens": 332695
     }
   }
 }

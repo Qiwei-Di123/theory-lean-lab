@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2acc9b9`, committed `2026-12-28 01:35:16 +0000`)
-- **Generated**: `2026-12-28 01:39 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 214 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `214` Lean files (`152,991` lines), **`1368`** public `theorem` declarations, **`463`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=46 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ce0594c`, committed `2026-12-28 01:48:41 +0000`)
+- **Generated**: `2026-12-28 01:53 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 215 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `215` Lean files (`153,578` lines), **`1372`** public `theorem` declarations, **`464`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=46 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -166,6 +166,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`A-11`** | `A` | Approximation Theory, Barron Spaces & Depth-Rate Separations | 🟡 PROTOTYPE | `A45` (212th Lean file!) — exact finite-alphabet Maurey–Barron variance identity & dimension-free `O(1/m)` existence in any real inner product space `E`, Rahimi–Recht kernel Monte Carlo bound, exact Bessel Kolmogorov `m`-width lower bound `≥ 1 - m/N` in any `E` + `2^d` Walsh–parity instantiation on `EuclideanSpace ℝ (Fin d → Bool)`, Yarotsky (2017) `x²` approximation via exact self-similar tent recurrence (`0 ≤ f_K(x) - x² ≤ 1/4^(K+1)`, exact attainment at `1/2^(K+1)`, exact dyadic interpolation) & `[-1, 1]²` multiplication primitive, exact shallow 1-hidden-layer `m`-unit ReLU lower bound `≥ 1/(8(m+1)²)` & telescoping piecewise-linear expressivity, exact Bernstein moments (`1, x, x(1-x)/n`) + Popoviciu Lipschitz `L/(2√n)` & `C²` `M/(8n)` rates, custom `chebPoly` with `cos(nθ)` eval + IVT alternating-root minimal monic deviation `≥ 1/2^D` (attained by `X^(D+1) - 2^{-D} T_{D+1}`), and width-independent polynomial-activation impossibility (`≥ 1` on `T_{D+1}`). Gap: infinite-alphabet `MeasureTheory` Fourier–Barron spaces, explicit DAG/circuit-size AST accounting for Yarotsky networks, deeper-than-1-layer ReLU lower bounds for `x²`, and Sobolev `W^{s,p}` optimal neural approximation rates. |
 | **`D-11`** | `D` | Reversible Markov Mixing, Cheeger's Inequality & Cutoff Phenomena | 🟡 PROTOTYPE | `D45` (213th Lean file!) — self-adjointness, Dirichlet–Laplacian identity, Jensen `L²` contraction, 3-line lazy-chain variance contraction `(1 - γ/2)`, multi-step `χ²` & TV exponential mixing (`≤ e^{-γt/2} χ²(μ₀‖π)`, `2 TV ≤ √χ²`), eigenfunction TV mixing-time lower bound `≥ ½ λ^t`, complete unconditional discrete Cheeger inequality `Φ²/2 ≤ γ ≤ 2Φ` on any finite reversible Markov chain (finite median shift, `g⁺/g⁻` splitting, inductive discrete co-area formula on `|{x | 0 < g x}|`, and Cauchy–Schwarz), exact coupling inequality `TV(μ, ν) ≤ ∑_{x ≠ y} Γ x y`, exact `d`-hypercube lazy random walk Walsh eigenfunctions `(1 - |S|/d)`, exact Parseval `χ²` formula, and rigorous Aldous–Diaconis `½ d log d` TV cutoff window (upper tail `χ² ≤ exp(e^{-c}) - 1`, lower tail `TV ≥ 1 - 8 e^{-c}` via `Z = ∑ (-1)^{x_j}`). Gap: non-reversible Markov chains / hypocoercivity, continuous-state-space conductance & Poincaré/LSI mixing, and cutoff on non-abelian groups (e.g. random transpositions `S_n`). |
 | **`O-11`** | `O` | Acceleration, Composite FISTA & Black-Box Complexity Lower Bounds | 🟡 PROTOTYPE | `O46` (214th Lean file, **0 warnings**!) — exact Beck–Teboulle (`t_{k+1}²-t_{k+1}=t_k²`) & simple `t_k=(k+2)/2` sequences, composite 3-point prox-gradient inequality (no smoothness on `g`) & smooth `g=0` optimality, Tseng–FISTA `O(1/(T+2)²)` convergence in any real inner product space `E`, constant-momentum `μ`-SC `L`-smooth AGD `(1-√(μ/L))^T` contraction in any `E`, exact Polyak step Fejér contraction / `G`-Lipschitz `O(1/√T)` / `μ`-SC `(1-μ/(2L))` rate, exact smooth convex tridiagonal chain `(3L/32)‖x₀-x*‖²/(T+1)²` lower bound (all `2T<d`), and transparent-boundary `μ`-SC `L`-smooth `q_κ^{2T}(1-q^{2(d-T)})/(1-q^{2d})` tail-ratio lower bound on `Fin d → ℝ`. Gap: stochastic/inexact-oracle AGD, adaptive restart convergence, and non-quadratic/non-Euclidean mirror-prox lower bounds. |
+| **`M-12`** | `M` | Causal Inference, Structural Equations, Instrumental Variables & Invariant Prediction | 🟡 PROTOTYPE | `M46` (215th Lean file, **0 warnings**!) — exact finite-alphabet discrete SCM back-door adjustment, unconfoundedness sufficiency & Simpson's paradox necessary dependence, exact Pearl front-door identification (eliminating unobserved `U`), linear SEM exact OLS confounding bias `iff`, Wald/IV recovery & `1/π` exclusion-violation blowup + `R²_{X~Z}` variance ratio, arbitrary-dimension matrix IV & overidentified 2SLS, and Arjovsky et al. (2019) Theorem 9 exact 3-environment IRM causal recovery (`(0,0)` and `(β,0)` uniquely scale-stationary across any 3 distinct `α_e`, pooled ERM spurious failure, unbounded OOD risk). Gap: general DAG `d`-separation / `do`-calculus completeness, asymptotic IV/2SLS weak-instrument distributions (Staiger–Stock), nonlinear iVAE/ICA identifiability, and multi-feature heterogeneous-variance IRM. |
 
 
 ---
@@ -349,7 +350,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D44`** (4 thms): D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Ch…
 - **`D45`** (4 thms): D45 (`D-11` | New Level-2 Frontier: Reversible Markov Mixing, Cheeger's Inequality & Cutoff Phenomena): — Diri…
 
-### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (45 modules)
+### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (46 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -395,10 +396,160 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`M43`** (4 thms): M43 (`M-9` | Level-2 Deepening): Condorcet Majority Vote & Branching-Tree Phase Transition, — UCB1 / PUCT MCTS…
 - **`M44`** (4 thms): M44 (`M-10` | New Level-2 Frontier: Algorithmic Statistical Learning Theory): — PAC-Bayes Donsker–Varadhan / G…
 - **`M45`** (4 thms): M45 (`M-11` | New Level-2 Frontier: Differential Privacy, Rényi DP Composition & Algorithmic Stability): — Lap…
+- **`M46`** (4 thms): M46 (`M-12` | NEW Level-2 Frontier: Causal Inference, Structural Equations, Instrumental Variables & Invariant…
 
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `M46` — M46 (`M-12` | NEW Level-2 Frontier: Causal Inference, Structural Equations, Instrumental Variables & Invariant Prediction)
+*File*: `TheoryLab/NNSubRiemannian/M46CausalSCMIVAndIRM.lean` (587 lines | 4 theorems, 1 lemmas, 3 defs)
+
+```lean
+theorem discrete_scm_backdoor_frontdoor_and_simpson :
+    (∀ {Z X Y : Type*} [Fintype Z] [Fintype X] [Fintype Y]
+      (pZ : Z → ℝ) (pX : X → Z → ℝ) (pY : Y → X → Z → ℝ),
+      (∑ z : Z, pZ z = 1) →
+      (∀ z : Z, ∑ x : X, pX x z = 1) →
+      (∀ x : X, ∀ z : Z, ∑ y : Y, pY y x z = 1) →
+      (∀ z : Z, 0 < pZ z) →
+      (∀ x : X, ∀ z : Z, 0 < pX x z) →
+      let p : Z → X → Y → ℝ := fun z x y => pZ z * pX x z * pY y x z
+      let pDo : X → Y → ℝ := fun x y => ∑ z : Z, pZ z * pY y x z
+      (∀ x : X, ∑ y : Y, pDo x y = 1) ∧
+      (∀ x : X, ∀ y : Y,
+        ∑ z : Z, (∑ x' : X, ∑ y' : Y, p z x' y') * (p z x y / ∑ y' : Y, p z x y') = pDo x y)) ∧
+    (∀ {Z Y : Type*} [Fintype Z] [Fintype Y] [Nonempty Z]
+      (pZ : Z → ℝ) (pX : Bool → Z → ℝ) (pY : Y → Bool → Z → ℝ) (r : Y → ℝ),
+      (∑ z : Z, pZ z = 1) →
+      (∀ x : Bool, ∀ z : Z, ∑ y : Y, pY y x z = 1) →
+      (∀ z : Z, 0 < pZ z) →
+      (∀ x : Bool, ∀ z : Z, 0 < pX x z) →
+      let p : Z → Bool → Y → ℝ := fun z x y => pZ z * pX x z * pY y x z
+      let μ : Bool → Z → ℝ := fun x z => ∑ y : Y, pY y x z * r y
+      let ace : ℝ := ∑ z : Z, pZ z * (μ true z - μ false z)
+      let eCond : Bool → ℝ := fun x =>
+        (∑ z : Z, ∑ y : Y, p z x y * r y) / (∑ z : Z, ∑ y : Y, p z x y)
+      ((∀ x : Bool, ∀ z₁ z₂ : Z, pX x z₁ = pX x z₂) → eCond true - eCond false = ace) ∧
+      ((∀ z : Z, μ false z < μ true z) → eCond true < eCond false →
+        ¬ (∀ x : Bool, ∀ z₁ z₂ : Z, pX x z₁ = pX x z₂))) ∧
+    (∀ {U X M Y : Type*} [Fintype U] [Fintype X] [Fintype M] [Fintype Y]
+      (pU : U → ℝ) (pX : X → U → ℝ) (pM : M → X → ℝ) (pY : Y → M → U → ℝ),
+      (∀ u : U, ∑ x : X, pX x u = 1) →
+      (∀ x : X, ∑ m : M, pM m x = 1) →
+      (∀ m : M, ∀ u : U, ∑ y : Y, pY y m u = 1) →
+      (∀ x : X, 0 < ∑ u : U, pU u * pX x u) →
+      (∀ m : M, ∀ x : X, 0 < pM m x) →
+      let p : U → X → M → Y → ℝ := fun u x m y => pU u * pX x u * pM m x * pY y m u
+      let pX_m : X → ℝ := fun x => ∑ u : U, ∑ m : M, ∑ y : Y, p u x m y
+      let pM_g_X : M → X → ℝ := fun m x => (∑ u : U, ∑ y : Y, p u x m y) / pX_m x
+      let pY_g_MX : Y → M → X → ℝ := fun y m x =>
+        (∑ u : U, p u x m y) / (∑ u : U, ∑ y' : Y, p u x m y')
+      let pDoFD : X → Y → ℝ := fun x y => ∑ u : U, pU u * ∑ m : M, pM m x * pY y m u
+      ∀ x : X, ∀ y : Y,
+        ∑ m : M, pM_g_X m x * ∑ x' : X, pY_g_MX y m x' * pX_m x' = pDoFD x y)
+
+theorem linear_sem_ols_bias_iv_and_2sls :
+    (∀ {Ω : Type*} [Fintype Ω] (p X U ε : Ω → ℝ) (β γ : ℝ),
+      let Y : Ω → ℝ := fun ω => β * X ω + γ * U ω + ε ω
+      wExp p (fun ω => X ω * ε ω) = 0 →
+      0 < wExp p (fun ω => X ω * X ω) →
+      let β_ols : ℝ := wExp p (fun ω => X ω * Y ω) / wExp p (fun ω => X ω * X ω)
+      β_ols = β + γ * (wExp p (fun ω => X ω * U ω) / wExp p (fun ω => X ω * X ω)) ∧
+      (β_ols = β ↔ γ = 0 ∨ wExp p (fun ω => X ω * U ω) = 0)) ∧
+    (∀ {Ω : Type*} [Fintype Ω] (p Z X U ε η : Ω → ℝ) (β γ π : ℝ),
+      let Y : Ω → ℝ := fun ω => β * X ω + γ * U ω + ε ω
+      (∀ ω : Ω, X ω = π * Z ω + η ω) →
+      wExp p (fun ω => Z ω * η ω) = 0 →
+      wExp p (fun ω => Z ω * ε ω) = 0 →
+      π ≠ 0 →
+      0 < wExp p (fun ω => Z ω * Z ω) →
+      let β_iv : ℝ := wExp p (fun ω => Z ω * Y ω) / wExp p (fun ω => Z ω * X ω)
+      wExp p (fun ω => Z ω * X ω) = π * wExp p (fun ω => Z ω * Z ω) ∧
+      β_iv = β + γ * wExp p (fun ω => Z ω * U ω) / (π * wExp p (fun ω => Z ω * Z ω)) ∧
+      (wExp p (fun ω => Z ω * U ω) = 0 → β_iv = β)) ∧
+    (∀ (σ VarX VarZ π : ℝ), 0 < σ → 0 < VarX → 0 < VarZ → π ≠ 0 → π ^ 2 * VarZ ≤ VarX →
+      let R2 : ℝ := π ^ 2 * VarZ / VarX
+      0 < R2 ∧ R2 ≤ 1 ∧
+      σ ^ 2 / VarX = R2 * (σ ^ 2 / (π ^ 2 * VarZ)) ∧
+      σ ^ 2 / VarX ≤ σ ^ 2 / (π ^ 2 * VarZ)) ∧
+    (∀ {n d : ℕ} (X Z : Matrix (Fin n) (Fin d) ℝ) (β : Fin d → ℝ) (e : Fin n → ℝ),
+      IsUnit (Zᵀ * X) → Zᵀ.mulVec e = 0 →
+      (Zᵀ * X)⁻¹.mulVec (Zᵀ.mulVec (X.mulVec β + e)) = β) ∧
+    (∀ {n d m : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) (Z : Matrix (Fin n) (Fin m) ℝ)
+      (β : Fin d → ℝ) (e : Fin n → ℝ),
+      let PZ : Matrix (Fin n) (Fin n) ℝ := Z * (Zᵀ * Z)⁻¹ * Zᵀ
+      IsUnit (Xᵀ * PZ * X) →
+      (Xᵀ * PZ * X)⁻¹.mulVec (Xᵀ.mulVec (PZ.mulVec (X.mulVec β + e))) =
+        β + (Xᵀ * PZ * X)⁻¹.mulVec (Xᵀ.mulVec (PZ.mulVec e)) ∧
+      (Zᵀ.mulVec e = 0 →
+        (Xᵀ * PZ * X)⁻¹.mulVec (Xᵀ.mulVec (PZ.mulVec (X.mulVec β + e))) = β))
+
+theorem irm_environment_invariance_and_causal_recovery {β v_c σ_ε σ_η : ℝ}
+    (hβ : β ≠ 0) (hv : 0 < v_c) (hε : 0 < σ_ε) (hη : 0 < σ_η) :
+    (∀ α : ℝ, irmRisk β v_c σ_ε σ_η α β 0 = σ_ε) ∧
+    (∀ α : ℝ, α ≠ 0 →
+      let w_s_opt : ℝ := α * σ_ε / (α ^ 2 * σ_ε + σ_η)
+      let w_c_opt : ℝ := β * (1 - α * w_s_opt)
+      w_s_opt ≠ 0 ∧
+      irmRisk β v_c σ_ε σ_η α w_c_opt w_s_opt = σ_ε * σ_η / (α ^ 2 * σ_ε + σ_η) ∧
+      irmRisk β v_c σ_ε σ_η α w_c_opt w_s_opt < irmRisk β v_c σ_ε σ_η α β 0) ∧
+    (∀ {E : ℕ} (p α : Fin E → ℝ),
+      (∀ e : Fin E, 0 ≤ p e) → (∑ e : Fin E, p e * α e) ≠ 0 →
+      ∃ w_s : ℝ, w_s ≠ 0 ∧
+        ∑ e : Fin E, p e * irmRisk β v_c σ_ε σ_η (α e) β w_s <
+        ∑ e : Fin E, p e * irmRisk β v_c σ_ε σ_η (α e) β 0) ∧
+    (∀ w_c w_s : ℝ, w_s ≠ 0 → ∀ M : ℝ, ∃ α : ℝ, M < irmRisk β v_c σ_ε σ_η α w_c w_s) ∧
+    (∀ α₀ α₁ α₂ w_c w_s : ℝ, α₀ ≠ α₁ → α₀ ≠ α₂ → α₁ ≠ α₂ →
+      ((irmScaleStationary β v_c σ_ε σ_η α₀ w_c w_s ∧
+        irmScaleStationary β v_c σ_ε σ_η α₁ w_c w_s ∧
+        irmScaleStationary β v_c σ_ε σ_η α₂ w_c w_s) ↔
+       ((w_c = 0 ∧ w_s = 0) ∨ (w_c = β ∧ w_s = 0))))
+
+theorem causal_scm_iv_irm_m46_witness (w_c w_s : ℝ) :
+    let pZ : Bool → ℝ := fun _ => 1 / 2
+    let pX : Bool → Bool → ℝ := fun x z =>
+      match x, z with
+      | true, false => 1 / 5 | false, false => 4 / 5
+      | true, true => 4 / 5 | false, true => 1 / 5
+    let pY : Bool → Bool → Bool → ℝ := fun y x z =>
+      let prob := match x, z with
+        | true, false => (4 / 5 : ℝ) | false, false => 3 / 5
+        | true, true => 2 / 5 | false, true => 1 / 5
+      if y then prob else 1 - prob
+    let p : Bool → Bool → Bool → ℝ := fun z x y => pZ z * pX x z * pY y x z
+    let pDo : Bool → Bool → ℝ := fun x y => ∑ z : Bool, pZ z * pY y x z
+    let eCond : Bool → ℝ := fun x =>
+      (∑ z : Bool, ∑ y : Bool, p z x y * (if y then 1 else 0)) / (∑ z : Bool, ∑ y : Bool, p z x y)
+    (pDo true true - pDo false true = 1 / 5 ∧ eCond true - eCond false = -1 / 25) ∧
+    (let pU : Bool → ℝ := fun _ => 1 / 2
+     let pXf : Bool → Bool → ℝ := fun x u => if x = u then 4 / 5 else 1 / 5
+     let pMf : Bool → Bool → ℝ := fun m x => if m = x then 3 / 4 else 1 / 4
+     let pYf : Bool → Bool → Bool → ℝ := fun y m u =>
+       let pr := match m, u with
+         | true, false => (4 / 5 : ℝ) | false, false => 2 / 5
+         | true, true => 3 / 5 | false, true => 1 / 5
+       if y then pr else 1 - pr
+     let pF : Bool → Bool → Bool → Bool → ℝ := fun u x m y => pU u * pXf x u * pMf m x * pYf y m u
+     let pX_m : Bool → ℝ := fun x => ∑ u : Bool, ∑ m : Bool, ∑ y : Bool, pF u x m y
+     let pM_g_X : Bool → Bool → ℝ := fun m x => (∑ u : Bool, ∑ y : Bool, pF u x m y) / pX_m x
+     let pY_g_MX : Bool → Bool → Bool → ℝ := fun y m x =>
+       (∑ u : Bool, pF u x m y) / (∑ u : Bool, ∑ y' : Bool, pF u x m y')
+     (∑ m : Bool, pM_g_X m true * ∑ x' : Bool, pY_g_MX true m x' * pX_m x') = 3 / 5 ∧
+     (∑ m : Bool, pM_g_X m false * ∑ x' : Bool, pY_g_MX true m x' * pX_m x') = 2 / 5) ∧
+    ((2 : ℝ) + 3 * (1 / 2) = 7 / 2 ∧
+     (2 : ℝ) + 3 * 0 / ((1 / 2) * 4) = 2 ∧
+     (2 : ℝ) + 3 * (1 / 2) / ((1 / 2) * 4) = 11 / 4 ∧
+     (1 / 2 : ℝ) ^ 2 * 4 / 2 = 1 / 2) ∧
+    (((irmScaleStationary 1 1 1 1 0 w_c w_s ∧
+       irmScaleStationary 1 1 1 1 1 w_c w_s ∧
+       irmScaleStationary 1 1 1 1 (-1) w_c w_s) ↔
+      ((w_c = 0 ∧ w_s = 0) ∨ (w_c = 1 ∧ w_s = 0))) ∧
+     irmRisk 1 1 1 1 1 (1 / 2) (1 / 2) = 1 / 2 ∧
+     irmRisk 1 1 1 1 5 (1 / 2) (1 / 2) = 13 / 2 ∧
+     irmRisk 1 1 1 1 5 1 0 = 1)
+
+```
 
 ### `O46` — O46 (`O-11` | NEW Level-2 Frontier: Acceleration, Composite FISTA & Black-Box Complexity Lower Bounds)
 *File*: `TheoryLab/NNSubRiemannian/O46NesterovAccelerationFISTAAndLowerBound.lean` (1486 lines | 4 theorems, 9 lemmas, 8 defs)
@@ -475,101 +626,5 @@ theorem nesterov_fista_lower_o46_witness :
       1 - (1 : ℝ) / 100 = 99 / 100 ∧
       (Real.sqrt ((100 : ℝ) / 1) - 1) / (Real.sqrt ((100 : ℝ) / 1) + 1) = 9 / 11) ∧
     (nesterovChain (d
-
-```
-
-### `D45` — D45 (`D-11` | New Level-2 Frontier: Reversible Markov Mixing, Cheeger's Inequality & Cutoff Phenomena): — Dirichlet-Form Spectral Gap, Full Co-Area Cheeger `Φ²/2 ≤ γ ≤ 2Φ`, Couplin
-*File*: `TheoryLab/NNSubRiemannian/D45MarkovMixingCheegerAndCutoff.lean` (1751 lines | 4 theorems, 0 lemmas, 16 defs)
-
-```lean
-theorem reversible_dirichlet_and_l2_mixing :
-    (∀ {S : Type u} [Fintype S] (π : S → ℝ) (P : S → S → ℝ)
-      (_hπnn : ∀ x, 0 ≤ π x) (_hPnn : ∀ x y, 0 ≤ P x y)
-      (_hrow : ∀ x, ∑ y : S, P x y = 1) (_hrev : ∀ x y, π x * P x y = π y * P y x)
-      (f g : S → ℝ),
-      piInner π (markovApply P f) g = piInner π f (markovApply P g) ∧
-      dirichlet P π f = piInner π f f - piInner π f (markovApply P f) ∧
-      0 ≤ dirichlet P π f ∧ dirichlet P π f ≤ 2 * piInner π f f ∧
-      piInner π (markovApply P f) (markovApply P f) ≤ piInner π f f) ∧
-    (∀ {S : Type u} [Fintype S] (π : S → ℝ) (P : S → S → ℝ) (γ : ℝ)
-      (_hπpos : ∀ x, 0 < π x) (_hπsum : ∑ x : S, π x = 1)
-      (_hPnn : ∀ x y, 0 ≤ P x y) (_hrow : ∀ x, ∑ y : S, P x y = 1)
-      (_hrev : ∀ x y, π x * P x y = π y * P y x)
-      (_hγ0 : 0 ≤ γ) (_hγ2 : γ ≤ 2)
-      (_hgap : ∀ f : S → ℝ, γ * piVar π f ≤ dirichlet P π f)
-      (μ₀ : S → ℝ) (_hμnn : ∀ x, 0 ≤ μ₀ x) (_hμsum : ∑ x : S, μ₀ x = 1) (t : ℕ),
-      let μt := (markovPush (lazyKernel P))^[t] μ₀
-      chiSq μt π ≤ (1 - γ / 2) ^ t * chiSq μ₀ π ∧
-      chiSq μt π ≤ Real.exp (-γ * (t : ℝ) / 2) * chiSq μ₀ π ∧
-      2 * tvDist μt π ≤ Real.sqrt (chiSq μt π)) ∧
-    (∀ {S : Type u} [Fintype S] (π : S → ℝ) (P : S → S → ℝ) (f : S → ℝ) (lam M : ℝ) (x₀ : S)
-      (_hπnn : ∀ x, 0 ≤ π x) (_hπsum : ∑ x : S, π x = 1)
-      (_hPnn : ∀ x y, 0 ≤ P x y) (_hrow : ∀ x, ∑ y : S, P x y = 1)
-      (_hrev : ∀ x y, π x * P x y = π y * P y x)
-      (_hlam0 : 0 ≤ lam) (_hM : 0 < M)
-      (_hmean : piMean π f = 0) (_hf_bdd : ∀ x, |f x| ≤ M) (_hf_att : |f x₀| = M)
-      (_heig : ∀ x, markovApply P f x = lam * f x) (t : ℕ),
-      let δ₀ : S → ℝ := fun x => if x = x₀ then 1 else 0
-      lam ^ t / 2 ≤ tvDist ((markovPush P)^[t] δ₀) π)
-
-theorem cheeger_inequality_full :
-    (∀ {S : Type u} [Fintype S] (π : S → ℝ) (P : S → S → ℝ) (Φ γ : ℝ)
-      (_hπpos : ∀ x, 0 < π x) (_hπsum : ∑ x : S, π x = 1)
-      (_hPnn : ∀ x y, 0 ≤ P x y) (_hrow : ∀ x, ∑ y : S, P x y = 1)
-      (_hrev : ∀ x y, π x * P x y = π y * P y x)
-      (_hΦnn : 0 ≤ Φ)
-      (_hcheeg : ∀ A : Finset S, 0 < setMass π A → setMass π A ≤ 1 / 2 →
-        Φ * setMass π A ≤ cutFlow P π A)
-      (_hgap_le : ∀ f : S → ℝ, γ * piVar π f ≤ dirichlet P π f)
-      (_hgap_att : ∃ A : Finset S, 0 < setMass π A ∧ setMass π A ≤ 1 / 2),
-      (∀ A : Finset S, 0 < setMass π A → setMass π A ≤ 1 / 2 →
-        γ ≤ 2 * (cutFlow P π A / setMass π A)) ∧
-      (∀ f : S → ℝ, (Φ ^ 2 / 2) * piVar π f ≤ dirichlet P π f)) ∧
-    (∀ {S : Type u} [Fintype S] (μ ν : S → ℝ) (Γ : S → S → ℝ),
-      (∀ x y, 0 ≤ Γ x y) →
-      (∀ x, ∑ y : S, Γ x y = μ x) →
-      (∀ y, ∑ x : S, Γ x y = ν y) →
-      tvDist μ ν ≤ ∑ x : S, ∑ y : S, if x ≠ y then Γ x y else 0)
-
-theorem hypercube_walsh_mixing_and_cutoff :
-    (∀ (d : ℕ) (_hd : 1 ≤ d),
-      (∀ x y : Fin d → Bool, 0 ≤ cubeLazyKernel d x y) ∧
-      (∀ x y : Fin d → Bool, cubeLazyKernel d x y = cubeLazyKernel d y x) ∧
-      (∀ x : Fin d → Bool, ∑ y : Fin d → Bool, cubeLazyKernel d x y = 1) ∧
-      (∀ S x : Fin d → Bool,
-        markovApply (cubeLazyKernel d) (walshSign S) x =
-          (1 - (hammingWeight S : ℝ) / (d : ℝ)) * walshSign S x)) ∧
-    (∀ (d t : ℕ) (_hd : 1 ≤ d),
-      let unif : (Fin d → Bool) → ℝ := fun _ => 1 / (2 : ℝ) ^ d
-      (∀ x : Fin d → Bool, cubeDist d t x = (markovPush (cubeLazyKernel d))^[t]
-          (fun y => if y = (fun _ => false) then 1 else 0) x) ∧
-      chiSq (cubeDist d t) unif =
-        ∑ k ∈ Finset.range d, (Nat.choose d (k + 1) : ℝ) *
-          (1 - ((k + 1 : ℕ) : ℝ) / (d : ℝ)) ^ (2 * t)) ∧
-    (∀ (d t : ℕ) (c : ℝ) (_hd : 1 ≤ d) (_hc : 0 < c),
-      (d : ℝ) * (Real.log d + c) / 2 ≤ (t : ℝ) →
-      let unif : (Fin d → Bool) → ℝ := fun _ => 1 / (2 : ℝ) ^ d
-      chiSq (cubeDist d t) unif ≤ Real.exp (Real.exp (-c)) - 1 ∧
-      2 * tvDist (cubeDist d t) unif ≤ Real.sqrt (Real.exp (Real.exp (-c)) - 1)) ∧
-    (∀ (d t : ℕ) (c : ℝ) (_hd : 2 ≤ d) (_hc : 0 < c),
-      (t : ℝ) ≤ ((d : ℝ) - 1) * (Real.log d - c) / 2 →
-      let unif : (Fin d → Bool) → ℝ := fun _ => 1 / (2 : ℝ) ^ d
-      1 - 8 * Real.exp (-c) ≤ tvDist (cubeDist d t) unif)
-
-theorem markov_cheeger_cutoff_d45_witness :
-    (let π : Fin 2 → ℝ := fun _ => 1 / 2
-     let P : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 3 / 4 else 1 / 4
-     (∀ f : Fin 2 → ℝ, (1 / 2 : ℝ) * piVar π f = dirichlet P π f) ∧
-     cutFlow P π {0} / setMass π {0} = 1 / 4 ∧
-     (1 / 4 : ℝ) ^ 2 / 2 ≤ 1 / 2 ∧ (1 / 2 : ℝ) ≤ 2 * (1 / 4)) ∧
-    (let π : Fin 2 → ℝ := fun _ => 1 / 2
-     let P : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 99 / 100 else 1 / 100
-     (∀ f : Fin 2 → ℝ, (1 / 50 : ℝ) * piVar π f = dirichlet P π f) ∧
-     (1 / 100 : ℝ) ^ 2 / 2 ≤ 1 / 50) ∧
-    (chiSq (cubeDist 2 4) (fun _ => 1 / 4) = 1 / 128) ∧
-    (∀ x : Fin 2 → Bool,
-      markovApply (cubeLazyKernel 2) (walshSign (fun _ => false)) x = walshSign (fun _ => false) x ∧
-      markovApply (cubeLazyKernel 2) (walshSign ![true, false]) x = (1 / 2) * walshSign ![true, false] x ∧
-      markovApply (cubeLazyKernel 2) (walshSign (fun _ => true)) x = 0)
 
 ```

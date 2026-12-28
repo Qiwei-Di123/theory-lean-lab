@@ -20,14 +20,165 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2acc9b9`, committed `2026-12-28 01:35:16 +0000`)
-- **Generated**: `2026-12-28 01:39 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 214 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `214` Lean files (`152,991` lines), **`1368`** public `theorem` declarations, **`463`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=46 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ce0594c`, committed `2026-12-28 01:48:41 +0000`)
+- **Generated**: `2026-12-28 01:53 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 215 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `215` Lean files (`153,578` lines), **`1372`** public `theorem` declarations, **`464`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=46 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M46` — M46 (`M-12` | NEW Level-2 Frontier: Causal Inference, Structural Equations, Instrumental Variables & Invariant Prediction)
+*File*: `TheoryLab/NNSubRiemannian/M46CausalSCMIVAndIRM.lean` (587 lines | 4 theorems, 1 lemmas, 3 defs)
+
+**Definitions**: `wExp`, `irmRisk`, `irmScaleStationary`
+
+```lean
+theorem discrete_scm_backdoor_frontdoor_and_simpson :
+    (∀ {Z X Y : Type*} [Fintype Z] [Fintype X] [Fintype Y]
+      (pZ : Z → ℝ) (pX : X → Z → ℝ) (pY : Y → X → Z → ℝ),
+      (∑ z : Z, pZ z = 1) →
+      (∀ z : Z, ∑ x : X, pX x z = 1) →
+      (∀ x : X, ∀ z : Z, ∑ y : Y, pY y x z = 1) →
+      (∀ z : Z, 0 < pZ z) →
+      (∀ x : X, ∀ z : Z, 0 < pX x z) →
+      let p : Z → X → Y → ℝ := fun z x y => pZ z * pX x z * pY y x z
+      let pDo : X → Y → ℝ := fun x y => ∑ z : Z, pZ z * pY y x z
+      (∀ x : X, ∑ y : Y, pDo x y = 1) ∧
+      (∀ x : X, ∀ y : Y,
+        ∑ z : Z, (∑ x' : X, ∑ y' : Y, p z x' y') * (p z x y / ∑ y' : Y, p z x y') = pDo x y)) ∧
+    (∀ {Z Y : Type*} [Fintype Z] [Fintype Y] [Nonempty Z]
+      (pZ : Z → ℝ) (pX : Bool → Z → ℝ) (pY : Y → Bool → Z → ℝ) (r : Y → ℝ),
+      (∑ z : Z, pZ z = 1) →
+      (∀ x : Bool, ∀ z : Z, ∑ y : Y, pY y x z = 1) →
+      (∀ z : Z, 0 < pZ z) →
+      (∀ x : Bool, ∀ z : Z, 0 < pX x z) →
+      let p : Z → Bool → Y → ℝ := fun z x y => pZ z * pX x z * pY y x z
+      let μ : Bool → Z → ℝ := fun x z => ∑ y : Y, pY y x z * r y
+      let ace : ℝ := ∑ z : Z, pZ z * (μ true z - μ false z)
+      let eCond : Bool → ℝ := fun x =>
+        (∑ z : Z, ∑ y : Y, p z x y * r y) / (∑ z : Z, ∑ y : Y, p z x y)
+      ((∀ x : Bool, ∀ z₁ z₂ : Z, pX x z₁ = pX x z₂) → eCond true - eCond false = ace) ∧
+      ((∀ z : Z, μ false z < μ true z) → eCond true < eCond false →
+        ¬ (∀ x : Bool, ∀ z₁ z₂ : Z, pX x z₁ = pX x z₂))) ∧
+    (∀ {U X M Y : Type*} [Fintype U] [Fintype X] [Fintype M] [Fintype Y]
+      (pU : U → ℝ) (pX : X → U → ℝ) (pM : M → X → ℝ) (pY : Y → M → U → ℝ),
+      (∀ u : U, ∑ x : X, pX x u = 1) →
+      (∀ x : X, ∑ m : M, pM m x = 1) →
+      (∀ m : M, ∀ u : U, ∑ y : Y, pY y m u = 1) →
+      (∀ x : X, 0 < ∑ u : U, pU u * pX x u) →
+      (∀ m : M, ∀ x : X, 0 < pM m x) →
+      let p : U → X → M → Y → ℝ := fun u x m y => pU u * pX x u * pM m x * pY y m u
+      let pX_m : X → ℝ := fun x => ∑ u : U, ∑ m : M, ∑ y : Y, p u x m y
+      let pM_g_X : M → X → ℝ := fun m x => (∑ u : U, ∑ y : Y, p u x m y) / pX_m x
+      let pY_g_MX : Y → M → X → ℝ := fun y m x =>
+        (∑ u : U, p u x m y) / (∑ u : U, ∑ y' : Y, p u x m y')
+      let pDoFD : X → Y → ℝ := fun x y => ∑ u : U, pU u * ∑ m : M, pM m x * pY y m u
+      ∀ x : X, ∀ y : Y,
+        ∑ m : M, pM_g_X m x * ∑ x' : X, pY_g_MX y m x' * pX_m x' = pDoFD x y)
+
+theorem linear_sem_ols_bias_iv_and_2sls :
+    (∀ {Ω : Type*} [Fintype Ω] (p X U ε : Ω → ℝ) (β γ : ℝ),
+      let Y : Ω → ℝ := fun ω => β * X ω + γ * U ω + ε ω
+      wExp p (fun ω => X ω * ε ω) = 0 →
+      0 < wExp p (fun ω => X ω * X ω) →
+      let β_ols : ℝ := wExp p (fun ω => X ω * Y ω) / wExp p (fun ω => X ω * X ω)
+      β_ols = β + γ * (wExp p (fun ω => X ω * U ω) / wExp p (fun ω => X ω * X ω)) ∧
+      (β_ols = β ↔ γ = 0 ∨ wExp p (fun ω => X ω * U ω) = 0)) ∧
+    (∀ {Ω : Type*} [Fintype Ω] (p Z X U ε η : Ω → ℝ) (β γ π : ℝ),
+      let Y : Ω → ℝ := fun ω => β * X ω + γ * U ω + ε ω
+      (∀ ω : Ω, X ω = π * Z ω + η ω) →
+      wExp p (fun ω => Z ω * η ω) = 0 →
+      wExp p (fun ω => Z ω * ε ω) = 0 →
+      π ≠ 0 →
+      0 < wExp p (fun ω => Z ω * Z ω) →
+      let β_iv : ℝ := wExp p (fun ω => Z ω * Y ω) / wExp p (fun ω => Z ω * X ω)
+      wExp p (fun ω => Z ω * X ω) = π * wExp p (fun ω => Z ω * Z ω) ∧
+      β_iv = β + γ * wExp p (fun ω => Z ω * U ω) / (π * wExp p (fun ω => Z ω * Z ω)) ∧
+      (wExp p (fun ω => Z ω * U ω) = 0 → β_iv = β)) ∧
+    (∀ (σ VarX VarZ π : ℝ), 0 < σ → 0 < VarX → 0 < VarZ → π ≠ 0 → π ^ 2 * VarZ ≤ VarX →
+      let R2 : ℝ := π ^ 2 * VarZ / VarX
+      0 < R2 ∧ R2 ≤ 1 ∧
+      σ ^ 2 / VarX = R2 * (σ ^ 2 / (π ^ 2 * VarZ)) ∧
+      σ ^ 2 / VarX ≤ σ ^ 2 / (π ^ 2 * VarZ)) ∧
+    (∀ {n d : ℕ} (X Z : Matrix (Fin n) (Fin d) ℝ) (β : Fin d → ℝ) (e : Fin n → ℝ),
+      IsUnit (Zᵀ * X) → Zᵀ.mulVec e = 0 →
+      (Zᵀ * X)⁻¹.mulVec (Zᵀ.mulVec (X.mulVec β + e)) = β) ∧
+    (∀ {n d m : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) (Z : Matrix (Fin n) (Fin m) ℝ)
+      (β : Fin d → ℝ) (e : Fin n → ℝ),
+      let PZ : Matrix (Fin n) (Fin n) ℝ := Z * (Zᵀ * Z)⁻¹ * Zᵀ
+      IsUnit (Xᵀ * PZ * X) →
+      (Xᵀ * PZ * X)⁻¹.mulVec (Xᵀ.mulVec (PZ.mulVec (X.mulVec β + e))) =
+        β + (Xᵀ * PZ * X)⁻¹.mulVec (Xᵀ.mulVec (PZ.mulVec e)) ∧
+      (Zᵀ.mulVec e = 0 →
+        (Xᵀ * PZ * X)⁻¹.mulVec (Xᵀ.mulVec (PZ.mulVec (X.mulVec β + e))) = β))
+
+theorem irm_environment_invariance_and_causal_recovery {β v_c σ_ε σ_η : ℝ}
+    (hβ : β ≠ 0) (hv : 0 < v_c) (hε : 0 < σ_ε) (hη : 0 < σ_η) :
+    (∀ α : ℝ, irmRisk β v_c σ_ε σ_η α β 0 = σ_ε) ∧
+    (∀ α : ℝ, α ≠ 0 →
+      let w_s_opt : ℝ := α * σ_ε / (α ^ 2 * σ_ε + σ_η)
+      let w_c_opt : ℝ := β * (1 - α * w_s_opt)
+      w_s_opt ≠ 0 ∧
+      irmRisk β v_c σ_ε σ_η α w_c_opt w_s_opt = σ_ε * σ_η / (α ^ 2 * σ_ε + σ_η) ∧
+      irmRisk β v_c σ_ε σ_η α w_c_opt w_s_opt < irmRisk β v_c σ_ε σ_η α β 0) ∧
+    (∀ {E : ℕ} (p α : Fin E → ℝ),
+      (∀ e : Fin E, 0 ≤ p e) → (∑ e : Fin E, p e * α e) ≠ 0 →
+      ∃ w_s : ℝ, w_s ≠ 0 ∧
+        ∑ e : Fin E, p e * irmRisk β v_c σ_ε σ_η (α e) β w_s <
+        ∑ e : Fin E, p e * irmRisk β v_c σ_ε σ_η (α e) β 0) ∧
+    (∀ w_c w_s : ℝ, w_s ≠ 0 → ∀ M : ℝ, ∃ α : ℝ, M < irmRisk β v_c σ_ε σ_η α w_c w_s) ∧
+    (∀ α₀ α₁ α₂ w_c w_s : ℝ, α₀ ≠ α₁ → α₀ ≠ α₂ → α₁ ≠ α₂ →
+      ((irmScaleStationary β v_c σ_ε σ_η α₀ w_c w_s ∧
+        irmScaleStationary β v_c σ_ε σ_η α₁ w_c w_s ∧
+        irmScaleStationary β v_c σ_ε σ_η α₂ w_c w_s) ↔
+       ((w_c = 0 ∧ w_s = 0) ∨ (w_c = β ∧ w_s = 0))))
+
+theorem causal_scm_iv_irm_m46_witness (w_c w_s : ℝ) :
+    let pZ : Bool → ℝ := fun _ => 1 / 2
+    let pX : Bool → Bool → ℝ := fun x z =>
+      match x, z with
+      | true, false => 1 / 5 | false, false => 4 / 5
+      | true, true => 4 / 5 | false, true => 1 / 5
+    let pY : Bool → Bool → Bool → ℝ := fun y x z =>
+      let prob := match x, z with
+        | true, false => (4 / 5 : ℝ) | false, false => 3 / 5
+        | true, true => 2 / 5 | false, true => 1 / 5
+      if y then prob else 1 - prob
+    let p : Bool → Bool → Bool → ℝ := fun z x y => pZ z * pX x z * pY y x z
+    let pDo : Bool → Bool → ℝ := fun x y => ∑ z : Bool, pZ z * pY y x z
+    let eCond : Bool → ℝ := fun x =>
+      (∑ z : Bool, ∑ y : Bool, p z x y * (if y then 1 else 0)) / (∑ z : Bool, ∑ y : Bool, p z x y)
+    (pDo true true - pDo false true = 1 / 5 ∧ eCond true - eCond false = -1 / 25) ∧
+    (let pU : Bool → ℝ := fun _ => 1 / 2
+     let pXf : Bool → Bool → ℝ := fun x u => if x = u then 4 / 5 else 1 / 5
+     let pMf : Bool → Bool → ℝ := fun m x => if m = x then 3 / 4 else 1 / 4
+     let pYf : Bool → Bool → Bool → ℝ := fun y m u =>
+       let pr := match m, u with
+         | true, false => (4 / 5 : ℝ) | false, false => 2 / 5
+         | true, true => 3 / 5 | false, true => 1 / 5
+       if y then pr else 1 - pr
+     let pF : Bool → Bool → Bool → Bool → ℝ := fun u x m y => pU u * pXf x u * pMf m x * pYf y m u
+     let pX_m : Bool → ℝ := fun x => ∑ u : Bool, ∑ m : Bool, ∑ y : Bool, pF u x m y
+     let pM_g_X : Bool → Bool → ℝ := fun m x => (∑ u : Bool, ∑ y : Bool, pF u x m y) / pX_m x
+     let pY_g_MX : Bool → Bool → Bool → ℝ := fun y m x =>
+       (∑ u : Bool, pF u x m y) / (∑ u : Bool, ∑ y' : Bool, pF u x m y')
+     (∑ m : Bool, pM_g_X m true * ∑ x' : Bool, pY_g_MX true m x' * pX_m x') = 3 / 5 ∧
+     (∑ m : Bool, pM_g_X m false * ∑ x' : Bool, pY_g_MX true m x' * pX_m x') = 2 / 5) ∧
+    ((2 : ℝ) + 3 * (1 / 2) = 7 / 2 ∧
+     (2 : ℝ) + 3 * 0 / ((1 / 2) * 4) = 2 ∧
+     (2 : ℝ) + 3 * (1 / 2) / ((1 / 2) * 4) = 11 / 4 ∧
+     (1 / 2 : ℝ) ^ 2 * 4 / 2 = 1 / 2) ∧
+    (((irmScaleStationary 1 1 1 1 0 w_c w_s ∧
+       irmScaleStationary 1 1 1 1 1 w_c w_s ∧
+       irmScaleStationary 1 1 1 1 (-1) w_c w_s) ↔
+      ((w_c = 0 ∧ w_s = 0) ∨ (w_c = 1 ∧ w_s = 0))) ∧
+     irmRisk 1 1 1 1 1 (1 / 2) (1 / 2) = 1 / 2 ∧
+     irmRisk 1 1 1 1 5 (1 / 2) (1 / 2) = 13 / 2 ∧
+     irmRisk 1 1 1 1 5 1 0 = 1)
+
+```
 
 ### `O46` — O46 (`O-11` | NEW Level-2 Frontier: Acceleration, Composite FISTA & Black-Box Complexity Lower Bounds)
 *File*: `TheoryLab/NNSubRiemannian/O46NesterovAccelerationFISTAAndLowerBound.lean` (1486 lines | 4 theorems, 9 lemmas, 8 defs)
@@ -581,112 +732,5 @@ theorem oco_ftrl_adagrad_o45_witness :
         (∀ s : Fin 12, s < t → σ s = τ s) → A t σ = A t τ) →
       ∃ σ : Fin 12 → Bool, ∃ u : ℝ, |u| ≤ 1 ∧
         2 ≤ ∑ t : Fin 12, radSign (σ t) * (A t σ - u))
-
-```
-
-### `D44` — D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Chaos Variance & Two-Sided `Θ(1/ℓ²)` ReLU Correlation Collapse, — Dynami
-*File*: `TheoryLab/NNSubRiemannian/D44EdgeOfChaosIsometryAndLyapunov.lean` (918 lines | 4 theorems, 0 lemmas, 5 defs)
-
-**Definitions**: `reluVarStep`, `gReLU`, `matProd`, `logistic`, `tent`
-
-```lean
-theorem edge_of_chaos_variance_and_relu_correlation :
-    (∀ (sw2 sb2 q0 : ℝ), 0 ≤ sw2 → 0 ≤ sb2 → 0 ≤ q0 →
-      let q := fun ℓ : ℕ => (reluVarStep sw2 sb2)^[ℓ] q0
-      (sw2 < 2 →
-        let qStar := sb2 / (1 - sw2 / 2)
-        reluVarStep sw2 sb2 qStar = qStar ∧
-        (∀ ℓ : ℕ, q ℓ - qStar = (sw2 / 2) ^ ℓ * (q0 - qStar)) ∧
-        Tendsto q atTop (𝓝 qStar)) ∧
-      (sw2 = 2 →
-        (∀ ℓ : ℕ, q ℓ = q0 + (ℓ : ℝ) * sb2) ∧
-        (sb2 = 0 → ∀ ℓ : ℕ, q ℓ = q0)) ∧
-      (2 < sw2 → ∀ ℓ : ℕ, (sw2 / 2) ^ ℓ * q0 ≤ q ℓ)) ∧
-    (∀ (V : ℝ → ℝ) (sw2 M2 : ℝ),
-      0 ≤ sw2 → 0 < M2 → ContinuousOn V (Set.Ici 0) → V 0 = 0 →
-      (∀ q : ℝ, 0 ≤ q → 0 ≤ V q ∧ V q ≤ q ∧ V q ≤ M2) →
-      (sw2 < 1 → ∀ (q0 : ℝ), 0 ≤ q0 → ∀ ℓ : ℕ,
-        (fun q => sw2 * V q)^[ℓ] q0 ≤ sw2 ^ ℓ * q0) ∧
-      (1 < sw2 → ∀ δ : ℝ, 0 < δ → δ / sw2 < V δ →
-        ∃ qStar ∈ Set.Icc δ (sw2 * M2), sw2 * V qStar = qStar)) ∧
-    (gReLU 0 = 1 ∧ gReLU (Real.pi / 2) = 1 / Real.pi ∧ gReLU Real.pi = 0 ∧
-     (∀ θ : ℝ, HasDerivAt gReLU (-(Real.pi - θ) * Real.sin θ / Real.pi) θ) ∧
-     (∀ θ : ℝ, 0 < θ → θ < Real.pi → Real.cos θ < gReLU θ ∧ gReLU θ < 1)) ∧
-    ((∀ (r c0 : ℝ), 0 ≤ r → r ≤ 1 → ∀ ℓ : ℕ,
-        1 - (fun c => (1 - r) * c + r)^[ℓ] c0 = (1 - r) ^ ℓ * (1 - c0)) ∧
-     (∀ (θ : ℝ), 0 < θ → θ ≤ 1 →
-        let ε := 1 - Real.cos θ
-        let ε' := 1 - gReLU θ
-        ε - 2 * ε ^ ((3 : ℝ) / 2) ≤ ε' ∧ ε' ≤ ε - (1 / 5) * ε ^ ((3 : ℝ) / 2)) ∧
-     (∀ (ε : ℕ → ℝ), (∀ k, 0 < ε k ∧ ε k ≤ 1 / 16) →
-        (∀ k, ε k - 2 * (ε k) ^ ((3 : ℝ) / 2) ≤ ε (k + 1) ∧
-              ε (k + 1) ≤ ε k - (1 / 5) * (ε k) ^ ((3 : ℝ) / 2)) →
-        ∀ ℓ : ℕ,
-          1 / (1 / Real.sqrt (ε 0) + 2 * (ℓ : ℝ)) ^ 2 ≤ ε ℓ ∧
-          ε ℓ ≤ 1 / (1 / Real.sqrt (ε 0) + (1 / 10) * (ℓ : ℝ)) ^ 2))
-
-theorem dynamical_isometry_orthogonal_vs_product :
-    (∀ (d : ℕ) (Ws : List (Matrix (Fin d) (Fin d) ℝ)),
-      (∀ W ∈ Ws, W.transpose * W = 1) →
-      let J := matProd Ws
-      J.transpose * J = 1 ∧
-      ∀ v : Fin d → ℝ, ∑ i : Fin d, (J.mulVec v i) ^ 2 = ∑ i : Fin d, (v i) ^ 2) ∧
-    (∀ (L : ℕ) (a : ℝ), 0 ≤ a →
-      let J := Matrix.diagonal ![(Real.exp a) ^ L, (Real.exp (-a)) ^ L]
-      J.mulVec ![1, 0] = ![Real.exp ((L : ℝ) * a), 0] ∧
-      J.mulVec ![0, 1] = ![0, Real.exp (-(L : ℝ) * a)] ∧
-      Real.exp ((L : ℝ) * a) / Real.exp (-(L : ℝ) * a) = Real.exp (2 * (L : ℝ) * a)) ∧
-    (∀ (E : Type*) [SeminormedAddCommGroup E] [NormedSpace ℝ E]
-      (B : ℕ → E →L[ℝ] E) (α : ℕ → ℝ) (R : ℝ) (L : ℕ) (v : E),
-      0 ≤ R → (∀ k < L, ‖B k‖ ≤ R) → (∀ k < L, 0 ≤ α k ∧ α k * R ≤ 1) →
-      let J := (List.range L).foldl (fun T k => (ContinuousLinearMap.id ℝ E + α k • B k).comp T)
-        (ContinuousLinearMap.id ℝ E)
-      (∏ k ∈ Finset.range L, (1 - α k * R)) * ‖v‖ ≤ ‖J v‖ ∧
-      ‖J v‖ ≤ (∏ k ∈ Finset.range L, (1 + α k * R)) * ‖v‖) ∧
-    (∀ (c R : ℝ) (L : ℕ), 0 ≤ c → 0 ≤ R → 1 ≤ L →
-      (1 + c * R / Real.sqrt (L : ℝ)) ^ L ≤ Real.exp (c * R * Real.sqrt (L : ℝ)) ∧
-      (1 + c * R / (L : ℝ)) ^ L ≤ Real.exp (c * R) ∧
-      (2 * c * R ≤ (L : ℝ) → Real.exp (-2 * c * R) ≤ (1 - c * R / (L : ℝ)) ^ L))
-
-theorem chaotic_maps_logistic_tent_and_lyapunov :
-    (∀ (r x0 : ℝ), 0 < r → r ≤ 1 → 0 ≤ x0 → x0 ≤ 1 →
-      (∀ n : ℕ, 0 ≤ (logistic r)^[n] x0 ∧ (logistic r)^[n] x0 ≤ x0 / (1 + (n : ℝ) * x0)) ∧
-      Tendsto (fun n : ℕ => (logistic r)^[n] x0) atTop (𝓝 0)) ∧
-    (∀ r : ℝ, 1 < r →
-      let xStar := (r - 1) / r
-      0 < xStar ∧ xStar < 1 ∧
-      logistic r xStar = xStar ∧
-      HasDerivAt (logistic r) (2 - r) xStar ∧
-      (|2 - r| < 1 ↔ r < 3) ∧
-      (r = 3 → deriv (logistic r) xStar = -1) ∧
-      (3 < r → 1 < |deriv (logistic r) xStar|)) ∧
-    ((∀ (θ : ℝ) (n : ℕ),
-        (logistic 4)^[n] (Real.sin (Real.pi * θ) ^ 2) = Real.sin ((2 : ℝ) ^ n * Real.pi * θ) ^ 2) ∧
-     (∀ x : ℝ, 0 ≤ x → x ≤ 1 →
-        logistic 4 (Real.sin (Real.pi * x / 2) ^ 2) = Real.sin (Real.pi * tent x / 2) ^ 2)) ∧
-    ((∀ (f f' : ℝ → ℝ) (n : ℕ) (x0 : ℝ), 0 < n →
-        (∀ x : ℝ, HasDerivAt f (f' x) x) →
-        (∀ k < n, f' (f^[k] x0) ≠ 0) →
-        HasDerivAt (f^[n]) (∏ k ∈ Finset.range n, f' (f^[k] x0)) x0 ∧
-        Real.log |deriv (f^[n]) x0| / (n : ℝ) =
-          (∑ k ∈ Finset.range n, Real.log |f' (f^[k] x0)|) / (n : ℝ)) ∧
-     (∀ x : ℝ, x ≠ 1 / 2 →
-        HasDerivAt tent (if x < 1 / 2 then 2 else -2) x ∧
-        Real.log |deriv tent x| = Real.log 2 ∧ 0 < Real.log 2))
-
-theorem chaos_isometry_d44_witness :
-    ((reluVarStep 1 0)^[4] 1 = 1 / 16 ∧
-     (reluVarStep 2 0)^[4] 1 = 1 ∧
-     (reluVarStep 4 0)^[4] 1 = 16 ∧
-     (reluVarStep 2 (1 / 2))^[4] 1 = 3) ∧
-    (0 < gReLU (Real.pi / 2) ∧ gReLU (Real.pi / 2) = 1 / Real.pi ∧ gReLU (Real.pi / 2) < 1) ∧
-    ((let R : Matrix (Fin 2) (Fin 2) ℝ := ![![0, -1], ![1, 0]]
-      let J := matProd [R, R, R]
-      ∑ i : Fin 2, (J.mulVec ![3, 4] i) ^ 2 = 25) ∧
-     (let D : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2 ^ 3, (2⁻¹ : ℝ) ^ 3]
-      D.mulVec ![1, 0] 0 / D.mulVec ![0, 1] 1 = 64)) ∧
-    (deriv (logistic 2) (1 / 2) = 0 ∧
-     deriv (logistic 3) (2 / 3) = -1 ∧
-     (logistic 4)^[2] (Real.sin (Real.pi / 8) ^ 2) = 1)
 
 ```

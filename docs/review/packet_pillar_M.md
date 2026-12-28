@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2acc9b9`, committed `2026-12-28 01:35:16 +0000`)
-- **Generated**: `2026-12-28 01:39 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 214 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `214` Lean files (`152,991` lines), **`1368`** public `theorem` declarations, **`463`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=46 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ce0594c`, committed `2026-12-28 01:48:41 +0000`)
+- **Generated**: `2026-12-28 01:53 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 215 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `215` Lean files (`153,578` lines), **`1372`** public `theorem` declarations, **`464`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=46 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=2
 
 ---
-## All 45 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 46 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -4371,5 +4371,154 @@ theorem dp_stability_m45_witness :
       (3 : ℝ) * 1 + 4 / (3 - 1) = 5) ∧
     (∀ w₁ w₂ : ℝ, ‖(w₁ - 1 • w₁) - (w₂ - 1 • w₂)‖ ≤ (1 / 2) * ‖w₁ - w₂‖) ∧
     (Real.exp (Real.log 2) - 1 + (1 / 10 : ℝ) = 11 / 10)
+
+```
+
+### `M46` — M46 (`M-12` | NEW Level-2 Frontier: Causal Inference, Structural Equations, Instrumental Variables & Invariant Prediction)
+*File*: `TheoryLab/NNSubRiemannian/M46CausalSCMIVAndIRM.lean` (587 lines | 4 theorems, 1 lemmas, 3 defs)
+
+```lean
+theorem discrete_scm_backdoor_frontdoor_and_simpson :
+    (∀ {Z X Y : Type*} [Fintype Z] [Fintype X] [Fintype Y]
+      (pZ : Z → ℝ) (pX : X → Z → ℝ) (pY : Y → X → Z → ℝ),
+      (∑ z : Z, pZ z = 1) →
+      (∀ z : Z, ∑ x : X, pX x z = 1) →
+      (∀ x : X, ∀ z : Z, ∑ y : Y, pY y x z = 1) →
+      (∀ z : Z, 0 < pZ z) →
+      (∀ x : X, ∀ z : Z, 0 < pX x z) →
+      let p : Z → X → Y → ℝ := fun z x y => pZ z * pX x z * pY y x z
+      let pDo : X → Y → ℝ := fun x y => ∑ z : Z, pZ z * pY y x z
+      (∀ x : X, ∑ y : Y, pDo x y = 1) ∧
+      (∀ x : X, ∀ y : Y,
+        ∑ z : Z, (∑ x' : X, ∑ y' : Y, p z x' y') * (p z x y / ∑ y' : Y, p z x y') = pDo x y)) ∧
+    (∀ {Z Y : Type*} [Fintype Z] [Fintype Y] [Nonempty Z]
+      (pZ : Z → ℝ) (pX : Bool → Z → ℝ) (pY : Y → Bool → Z → ℝ) (r : Y → ℝ),
+      (∑ z : Z, pZ z = 1) →
+      (∀ x : Bool, ∀ z : Z, ∑ y : Y, pY y x z = 1) →
+      (∀ z : Z, 0 < pZ z) →
+      (∀ x : Bool, ∀ z : Z, 0 < pX x z) →
+      let p : Z → Bool → Y → ℝ := fun z x y => pZ z * pX x z * pY y x z
+      let μ : Bool → Z → ℝ := fun x z => ∑ y : Y, pY y x z * r y
+      let ace : ℝ := ∑ z : Z, pZ z * (μ true z - μ false z)
+      let eCond : Bool → ℝ := fun x =>
+        (∑ z : Z, ∑ y : Y, p z x y * r y) / (∑ z : Z, ∑ y : Y, p z x y)
+      ((∀ x : Bool, ∀ z₁ z₂ : Z, pX x z₁ = pX x z₂) → eCond true - eCond false = ace) ∧
+      ((∀ z : Z, μ false z < μ true z) → eCond true < eCond false →
+        ¬ (∀ x : Bool, ∀ z₁ z₂ : Z, pX x z₁ = pX x z₂))) ∧
+    (∀ {U X M Y : Type*} [Fintype U] [Fintype X] [Fintype M] [Fintype Y]
+      (pU : U → ℝ) (pX : X → U → ℝ) (pM : M → X → ℝ) (pY : Y → M → U → ℝ),
+      (∀ u : U, ∑ x : X, pX x u = 1) →
+      (∀ x : X, ∑ m : M, pM m x = 1) →
+      (∀ m : M, ∀ u : U, ∑ y : Y, pY y m u = 1) →
+      (∀ x : X, 0 < ∑ u : U, pU u * pX x u) →
+      (∀ m : M, ∀ x : X, 0 < pM m x) →
+      let p : U → X → M → Y → ℝ := fun u x m y => pU u * pX x u * pM m x * pY y m u
+      let pX_m : X → ℝ := fun x => ∑ u : U, ∑ m : M, ∑ y : Y, p u x m y
+      let pM_g_X : M → X → ℝ := fun m x => (∑ u : U, ∑ y : Y, p u x m y) / pX_m x
+      let pY_g_MX : Y → M → X → ℝ := fun y m x =>
+        (∑ u : U, p u x m y) / (∑ u : U, ∑ y' : Y, p u x m y')
+      let pDoFD : X → Y → ℝ := fun x y => ∑ u : U, pU u * ∑ m : M, pM m x * pY y m u
+      ∀ x : X, ∀ y : Y,
+        ∑ m : M, pM_g_X m x * ∑ x' : X, pY_g_MX y m x' * pX_m x' = pDoFD x y)
+
+theorem linear_sem_ols_bias_iv_and_2sls :
+    (∀ {Ω : Type*} [Fintype Ω] (p X U ε : Ω → ℝ) (β γ : ℝ),
+      let Y : Ω → ℝ := fun ω => β * X ω + γ * U ω + ε ω
+      wExp p (fun ω => X ω * ε ω) = 0 →
+      0 < wExp p (fun ω => X ω * X ω) →
+      let β_ols : ℝ := wExp p (fun ω => X ω * Y ω) / wExp p (fun ω => X ω * X ω)
+      β_ols = β + γ * (wExp p (fun ω => X ω * U ω) / wExp p (fun ω => X ω * X ω)) ∧
+      (β_ols = β ↔ γ = 0 ∨ wExp p (fun ω => X ω * U ω) = 0)) ∧
+    (∀ {Ω : Type*} [Fintype Ω] (p Z X U ε η : Ω → ℝ) (β γ π : ℝ),
+      let Y : Ω → ℝ := fun ω => β * X ω + γ * U ω + ε ω
+      (∀ ω : Ω, X ω = π * Z ω + η ω) →
+      wExp p (fun ω => Z ω * η ω) = 0 →
+      wExp p (fun ω => Z ω * ε ω) = 0 →
+      π ≠ 0 →
+      0 < wExp p (fun ω => Z ω * Z ω) →
+      let β_iv : ℝ := wExp p (fun ω => Z ω * Y ω) / wExp p (fun ω => Z ω * X ω)
+      wExp p (fun ω => Z ω * X ω) = π * wExp p (fun ω => Z ω * Z ω) ∧
+      β_iv = β + γ * wExp p (fun ω => Z ω * U ω) / (π * wExp p (fun ω => Z ω * Z ω)) ∧
+      (wExp p (fun ω => Z ω * U ω) = 0 → β_iv = β)) ∧
+    (∀ (σ VarX VarZ π : ℝ), 0 < σ → 0 < VarX → 0 < VarZ → π ≠ 0 → π ^ 2 * VarZ ≤ VarX →
+      let R2 : ℝ := π ^ 2 * VarZ / VarX
+      0 < R2 ∧ R2 ≤ 1 ∧
+      σ ^ 2 / VarX = R2 * (σ ^ 2 / (π ^ 2 * VarZ)) ∧
+      σ ^ 2 / VarX ≤ σ ^ 2 / (π ^ 2 * VarZ)) ∧
+    (∀ {n d : ℕ} (X Z : Matrix (Fin n) (Fin d) ℝ) (β : Fin d → ℝ) (e : Fin n → ℝ),
+      IsUnit (Zᵀ * X) → Zᵀ.mulVec e = 0 →
+      (Zᵀ * X)⁻¹.mulVec (Zᵀ.mulVec (X.mulVec β + e)) = β) ∧
+    (∀ {n d m : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) (Z : Matrix (Fin n) (Fin m) ℝ)
+      (β : Fin d → ℝ) (e : Fin n → ℝ),
+      let PZ : Matrix (Fin n) (Fin n) ℝ := Z * (Zᵀ * Z)⁻¹ * Zᵀ
+      IsUnit (Xᵀ * PZ * X) →
+      (Xᵀ * PZ * X)⁻¹.mulVec (Xᵀ.mulVec (PZ.mulVec (X.mulVec β + e))) =
+        β + (Xᵀ * PZ * X)⁻¹.mulVec (Xᵀ.mulVec (PZ.mulVec e)) ∧
+      (Zᵀ.mulVec e = 0 →
+        (Xᵀ * PZ * X)⁻¹.mulVec (Xᵀ.mulVec (PZ.mulVec (X.mulVec β + e))) = β))
+
+theorem irm_environment_invariance_and_causal_recovery {β v_c σ_ε σ_η : ℝ}
+    (hβ : β ≠ 0) (hv : 0 < v_c) (hε : 0 < σ_ε) (hη : 0 < σ_η) :
+    (∀ α : ℝ, irmRisk β v_c σ_ε σ_η α β 0 = σ_ε) ∧
+    (∀ α : ℝ, α ≠ 0 →
+      let w_s_opt : ℝ := α * σ_ε / (α ^ 2 * σ_ε + σ_η)
+      let w_c_opt : ℝ := β * (1 - α * w_s_opt)
+      w_s_opt ≠ 0 ∧
+      irmRisk β v_c σ_ε σ_η α w_c_opt w_s_opt = σ_ε * σ_η / (α ^ 2 * σ_ε + σ_η) ∧
+      irmRisk β v_c σ_ε σ_η α w_c_opt w_s_opt < irmRisk β v_c σ_ε σ_η α β 0) ∧
+    (∀ {E : ℕ} (p α : Fin E → ℝ),
+      (∀ e : Fin E, 0 ≤ p e) → (∑ e : Fin E, p e * α e) ≠ 0 →
+      ∃ w_s : ℝ, w_s ≠ 0 ∧
+        ∑ e : Fin E, p e * irmRisk β v_c σ_ε σ_η (α e) β w_s <
+        ∑ e : Fin E, p e * irmRisk β v_c σ_ε σ_η (α e) β 0) ∧
+    (∀ w_c w_s : ℝ, w_s ≠ 0 → ∀ M : ℝ, ∃ α : ℝ, M < irmRisk β v_c σ_ε σ_η α w_c w_s) ∧
+    (∀ α₀ α₁ α₂ w_c w_s : ℝ, α₀ ≠ α₁ → α₀ ≠ α₂ → α₁ ≠ α₂ →
+      ((irmScaleStationary β v_c σ_ε σ_η α₀ w_c w_s ∧
+        irmScaleStationary β v_c σ_ε σ_η α₁ w_c w_s ∧
+        irmScaleStationary β v_c σ_ε σ_η α₂ w_c w_s) ↔
+       ((w_c = 0 ∧ w_s = 0) ∨ (w_c = β ∧ w_s = 0))))
+
+theorem causal_scm_iv_irm_m46_witness (w_c w_s : ℝ) :
+    let pZ : Bool → ℝ := fun _ => 1 / 2
+    let pX : Bool → Bool → ℝ := fun x z =>
+      match x, z with
+      | true, false => 1 / 5 | false, false => 4 / 5
+      | true, true => 4 / 5 | false, true => 1 / 5
+    let pY : Bool → Bool → Bool → ℝ := fun y x z =>
+      let prob := match x, z with
+        | true, false => (4 / 5 : ℝ) | false, false => 3 / 5
+        | true, true => 2 / 5 | false, true => 1 / 5
+      if y then prob else 1 - prob
+    let p : Bool → Bool → Bool → ℝ := fun z x y => pZ z * pX x z * pY y x z
+    let pDo : Bool → Bool → ℝ := fun x y => ∑ z : Bool, pZ z * pY y x z
+    let eCond : Bool → ℝ := fun x =>
+      (∑ z : Bool, ∑ y : Bool, p z x y * (if y then 1 else 0)) / (∑ z : Bool, ∑ y : Bool, p z x y)
+    (pDo true true - pDo false true = 1 / 5 ∧ eCond true - eCond false = -1 / 25) ∧
+    (let pU : Bool → ℝ := fun _ => 1 / 2
+     let pXf : Bool → Bool → ℝ := fun x u => if x = u then 4 / 5 else 1 / 5
+     let pMf : Bool → Bool → ℝ := fun m x => if m = x then 3 / 4 else 1 / 4
+     let pYf : Bool → Bool → Bool → ℝ := fun y m u =>
+       let pr := match m, u with
+         | true, false => (4 / 5 : ℝ) | false, false => 2 / 5
+         | true, true => 3 / 5 | false, true => 1 / 5
+       if y then pr else 1 - pr
+     let pF : Bool → Bool → Bool → Bool → ℝ := fun u x m y => pU u * pXf x u * pMf m x * pYf y m u
+     let pX_m : Bool → ℝ := fun x => ∑ u : Bool, ∑ m : Bool, ∑ y : Bool, pF u x m y
+     let pM_g_X : Bool → Bool → ℝ := fun m x => (∑ u : Bool, ∑ y : Bool, pF u x m y) / pX_m x
+     let pY_g_MX : Bool → Bool → Bool → ℝ := fun y m x =>
+       (∑ u : Bool, pF u x m y) / (∑ u : Bool, ∑ y' : Bool, pF u x m y')
+     (∑ m : Bool, pM_g_X m true * ∑ x' : Bool, pY_g_MX true m x' * pX_m x') = 3 / 5 ∧
+     (∑ m : Bool, pM_g_X m false * ∑ x' : Bool, pY_g_MX true m x' * pX_m x') = 2 / 5) ∧
+    ((2 : ℝ) + 3 * (1 / 2) = 7 / 2 ∧
+     (2 : ℝ) + 3 * 0 / ((1 / 2) * 4) = 2 ∧
+     (2 : ℝ) + 3 * (1 / 2) / ((1 / 2) * 4) = 11 / 4 ∧
+     (1 / 2 : ℝ) ^ 2 * 4 / 2 = 1 / 2) ∧
+    (((irmScaleStationary 1 1 1 1 0 w_c w_s ∧
+       irmScaleStationary 1 1 1 1 1 w_c w_s ∧
+       irmScaleStationary 1 1 1 1 (-1) w_c w_s) ↔
+      ((w_c = 0 ∧ w_s = 0) ∨ (w_c = 1 ∧ w_s = 0))) ∧
+     irmRisk 1 1 1 1 1 (1 / 2) (1 / 2) = 1 / 2 ∧
+     irmRisk 1 1 1 1 5 (1 / 2) (1 / 2) = 13 / 2 ∧
+     irmRisk 1 1 1 1 5 1 0 = 1)
 
 ```
