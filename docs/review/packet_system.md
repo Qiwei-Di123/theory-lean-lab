@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `a69a4c0`, committed `2026-12-28 14:14:29 +0000`)
-- **Generated**: `2026-12-28 14:18 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 238 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `238` Lean files (`188,633` lines), **`1494`** public `theorem` declarations, **`791`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `a58d78a`, committed `2026-12-28 14:33:20 +0000`)
+- **Generated**: `2026-12-28 14:37 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 239 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `239` Lean files (`189,606` lines), **`1501`** public `theorem` declarations, **`793`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -188,6 +188,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`O-16`** | `O` | Mechanism Design (VCG/Myerson/Bulow–Klemperer), Gale–Shapley Stable Matching, DRO (`χ²`/`TV`/`W₁`) & Rado–Edmonds Matroid Greedy `iff` | 🟡 PROTOTYPE | `O52` (234th Lean file, **2,210 verified declarations!** — completes Tier-16 quartet `{M-16, A-16, D-16, O-16}`!) — exact VCG DSIC, IR (**capturing missing hypothesis `0 ≤ t ωP`!**), & nonnegative Clarke-pivot payments over arbitrary `Ω` & `n` agents (+ Vickrey 2nd-price dominance), exact Myerson 1D Lemma (`IsDSIC1D ↔ MonotoneOn ∧ p(v) = p(0) + v x(v) - ∫_0^v x`) via elementary Riemann-sum squeeze, Revenue Equivalence up to `p(0)`, `Uniform[0, 1]` optimal reserve `r* = 1/2`, & strict `n`-bidder Bulow–Klemperer dominance (`myersonRevOpt n < vickreyRevNoRes n`, all `n ≥ 1`); complete deferred-acceptance Gale–Shapley on arbitrary `Fin n` bijective strict rankings (termination, bijection, zero blocking pairs, proposer-optimality, & receiver-pessimality); Namkoong–Duchi `χ²`-DRO upper bound `empMean + √(ρ empVar)`, Lagrange dual variance-regularized bound, exact interior attainment (`0 < empVar`, `∀ i, √(ρ/V)(μ - ℓ_i) ≤ 1`), exact `TV`-DRO range bound & mass-shift attainment, & finite-metric `W₁`-DRO Kantorovich–Rubinstein coupling bound; full **Rado–Edmonds `iff`** on arbitrary finite hereditary `(Fin n, I)` (`HasExchange I ↔ ∀ w ≥ 0, greedy max-weight`, invariant `greedyPrefix ∩ (A ∪ B) = A ∩ prefixFinset`); plus `n = 1, 2` Bulow–Klemperer (`1/4 < 1/3`, `5/12 < 1/2`), `n = 2` GS lattice, 3-point `χ²`-DRO equality (`4/3`), & 3-element non-matroid failure (`3/2 < 2`) witnesses. Gap: general regular-distribution Myerson optimality & Bulow–Klemperer, optimal-coupling existence for finite `W₁`-DRO & continuous `MeasureTheory` Kantorovich duality, and matroid intersection / Edmonds' polynomial-time algorithm. |
 | **`M-17`** | `M` | Extremal Combinatorics, Probabilistic Method & Polynomial Method (Turán/Mantel, LYM/Sperner, EKR, Ramsey, LLL & Schwartz–Zippel) | 🟡 PROTOTYPE | `M52` (235th Lean file, **2,235 verified declarations!** — opens Tier-17!) — full **Turán's Theorem** (`K_{r+1}`-free ⇒ `e(G) ≤ e(T(n, r))`, all `n, r ≥ 1`, via `K_r`-removal induction), exact quadratic variance identity `2 e(T(n,r)) + ∑ a_i² = n²`, classical real bound `(1 - 1/r) n²/2`, & **Mantel's Theorem** (`e(G) ≤ n²/4`, `T(n, 2)` tightness); exact **LYM inequality** (`∑ 1/C(n, |A|) ≤ 1` via maximal-chain permutation counting) & **Sperner's Theorem** (`|ℱ| ≤ C(n, ⌊n/2⌋)` + middle-layer tightness); exact **Erdős–Ko–Rado** (`k ≥ 1, n ≥ 2k`, `|ℱ| ≤ C(n-1, k-1)` via Katona cyclic-arc pairing + star attainment); exact **Ramsey `R(3, 3) = 6`** (`IsRamsey33 n ↔ 6 ≤ n` via pigeonhole + `C₅`) & **Erdős (1947) probabilistic bound** (`C(n, k)·2 < 2^{C(k,2)}` ⇒ `R(k, k) > ⌊2^{(k-1)/2}⌋` for all `k ≥ 3`); strictly stronger **Lopsided Asymmetric LLL** (`≤` condition, `∏(1 - x_i) > 0`), **Symmetric LLL** (`e p_max (d + 1) ≤ 1`, incl. `d = 0, m = 0`), & exact **Schwartz–Zippel Lemma** over ANY integral domain `K` and ANY `n : ℕ` (incl. `n = 0`, via self-contained `peelVar`/`unpeelVar` + `Polynomial.card_roots'`) + PIT probability/nonvanishing corollaries; plus `T(6,2)=9`, `T(6,3)=12`, Sperner `6`, EKR `4`, `C₅`, `R(4,4) ≥ 7` (`30 < 64`), & `X₀X₁-1` over `ZMod 5` (`4 ≤ 10`) witnesses. Gap: stability/supersaturation (Erdős–Stone–Simonovits), algorithmic Moser–Tardos LLL, Combinatorial Nullstellensatz, & off-diagonal Ramsey/Zarankiewicz bounds. |
 | **`A-17`** | `A` | RKHS/Kernel Geometry, Zaslavsky ReLU Regions, Tropical Equivalence & JL/Achlioptas Embeddings | 🟡 PROTOTYPE | `A52` (236th Lean file, **2,263 verified declarations!**) — self-contained **Schur Hadamard-product PSD theorem** (`A, B ⪰ 0 ⇒ A ⊙ B ⪰ 0`), Hadamard-power & entrywise `exp(c K)` PSD closure, **Gaussian RBF kernel** PSD for all `γ ≥ 0`, **Aronszajn Finite-Sample Representer Theorem** in ANY real inner product space `H` (via self-contained `gsProj`, zero completeness), exact **KRR** `(K + λ I)⁻¹ y` optimality & prediction uniqueness (`λ > 0`), & **finite Bochner's theorem on `ZMod N`**; exact **Buck/Zaslavsky hyperplane-arrangement bound** `|signVecs m d H| ≤ ∑_{j=0}^d C(m, j)` (all `m, d`, NO general position!), 1D tightness `m + 1`, & depth-`L` tent `2^L + 1` alternating `0/1` extrema; exact **Zhang–Naitzat–Lim (2018) tropical max-plus rational equivalence** (bidirectional `ReLUNet d ↔ P - Q`, convexity & `≤ |terms|` affine-piece covering); exact `cosh u ≤ exp(u²/2)` & Rademacher sub-Gaussian MGF, Achlioptas projection unbiasedness & exact variance `(2/k)(‖x‖₂⁴ - ∑ x_j⁴) ≤ (2/k)‖x‖₂⁴`, & Chebyshev JL `(1 ± ε)` existence (`k ε² > N(N-1)`); plus 3×3 RBF PSD, 2D 3-line `7`, `|x|` tropical split, & `d=2, k=4` variance `1 < 2` witnesses. Gap: multi-layer Montúfar composition upper bound, universal `s₄ < s₂²` theorem, Chernoff-based `O(ε⁻² log N)` JL bound, & infinite-D continuous Bochner/RKHS. |
+| **`D-17`** | `D` | Li–Yorke Period-3 Chaos, Derrida REM Freezing, Harris–FKG/Russo Percolation & Abelian Sandpile / Moran Dynamics | 🟡 PROTOTYPE | `D52` (237th Lean file, **2,280 verified declarations!**) — full **Li–Yorke (1975) "Period Three Implies Chaos"** (self-contained `Covers`/`pullback_covers`/`chain_pullback`, both cyclic orderings via `x ↦ -x` conjugacy, exact minimal period `k` for ALL `k ≥ 1`, & explicit scrambled pair `(x, y)` via disjoint 3-step `I₀`/`J₁` horseshoe halving & nested compact intervals — zero differentiability/expansion!); exact **Derrida REM freezing transition** (`β_c = 2√(log 2)`, `IsLeast` variational identity, `C¹` continuity, 2nd-order `U'(β)` jump `-1/2 → 0`, strict annealed–quenched excess `(β - β_c)²/(4β) > 0`, & finite-`M` Gibbs IPR `Y(β) ∈ [1/M, 1]` monotonicity `Y'(β) ≥ 0`); general `n`-coord **Harris–FKG inequality** (`p ∈ [0, 1]`), exact **Russo differential formula**, & **planar self-duality** (`Pr_{1/2}(C) = 1/2`); Dhar's **Abelian sandpile diamond lemma, confluence & unique termination** under superharmonic sink potential, & exact all-`n ≥ 2` **Moran/Voter** fixation harmonicity `k/n` & absorption time Poisson BVP; plus tent `{2/9, 4/9, 8/9}`, REM `2 β_c`, `Maj_3`, 2-site sandpile, & `n=4` Moran (`11/2, 7`) witnesses. Gap: uncountable Li–Yorke scrambled set, finite-`N` REM Poisson–Dirichlet overlap law, `ℤ²` Kesten `p_c = 1/2` RSW crossing, & sandpile recurrent group / matrix-tree order. |
 
 
 ---
@@ -389,7 +390,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D51`** (4 thms): D51 (`D-16` | NEW Level-2 Frontier: Branching Processes & Percolation Threshold, Queueing Theory, Eigen Error …
 - **`D52`** (10 thms): D52 (`D-17` | NEW Level-2 Frontier: Li–Yorke Period-3 Chaos, Derrida REM Freezing Transition, Harris–FKG/Russo…
 
-### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (51 modules)
+### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (52 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -441,10 +442,109 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`M50`** (4 thms): M50 (`M-15` | NEW Level-2 Frontier: High-Dimensional Sparsity, Compressed Sensing (`NSP iff` / `RIP`), Lasso F…
 - **`M51`** (4 thms): M51 (`M-16` | NEW Level-2 Frontier: Coding Bounds, Reed–Solomon MDS, Bell–CHSH Tsirelson `2√2` & Quantum Infor…
 - **`M52`** (14 thms): M52 (`M-17` | NEW Level-2 Frontier: Extremal Combinatorics, Probabilistic Method & Polynomial Method)
+- **`M53`** (7 thms): M53 (`M-18` | NEW Level-2 Frontier: Pajor/Sauer–Shelah VC Lemma, Birkhoff–von Neumann / Kőnig Duality, AMS `F₂…
 
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D52` — D52 (`D-17` | NEW Level-2 Frontier: Li–Yorke Period-3 Chaos, Derrida REM Freezing Transition, Harris–FKG/Russo/Self-Duality Percolation & Abelian Sandpile / Moran Voter Dynamics)
+*File*: `TheoryLab/NNSubRiemannian/D52LiYorkeREMFKGSandpile.lean` (1357 lines | 10 theorems, 7 lemmas, 18 defs)
+
+```lean
+theorem li_yorke_period_three_chaos {f : ℝ → ℝ} (hf : Continuous f) {p : ℝ}
+    (hp3 : f^[3] p = p) (hp1 : f p ≠ p) :
+    (∀ k : ℕ, 1 ≤ k → ∃ x : ℝ, f^[k] x = x ∧ ∀ d : ℕ, 1 ≤ d → d < k → f^[d] x ≠ x) ∧
+    (∃ x y : ℝ,
+      (∃ δ : ℝ, 0 < δ ∧ ∀ N : ℕ, ∃ t : ℕ, N ≤ t ∧ δ ≤ |f^[t] x - f^[t] y|) ∧
+      (∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ t : ℕ, N ≤ t ∧ |f^[t] x - f^[t] y| < ε))
+
+theorem derrida_rem_freezing_transition :
+    (0 < remBetaC) ∧
+    (∀ β : ℝ, 0 < β →
+      IsLeast ((fun e => e - (1 / β) * remEntropy e) ''
+        Set.Icc (-Real.sqrt (Real.log 2)) (Real.sqrt (Real.log 2))) (remFreeEnergy β)) ∧
+    (∀ β : ℝ, 0 < β → HasDerivAt remFreeEnergy (remFreeEnergyDeriv β) β) ∧
+    (remFreeEnergyDeriv remBetaC = 0) ∧
+    (∀ β : ℝ, 0 < β → β < remBetaC → HasDerivAt remInternalEnergy (-1 / 2) β) ∧
+    (∀ β : ℝ, remBetaC < β → HasDerivAt remInternalEnergy 0 β) ∧
+    (∀ β : ℝ, remBetaC < β →
+      remFreeEnergy β - remAnnealedFreeEnergy β = (β - remBetaC) ^ 2 / (4 * β) ∧
+      0 < remFreeEnergy β - remAnnealedFreeEnergy β) ∧
+    (∀ {M : ℕ} (hM : 1 ≤ M) (E : Fin M → ℝ) (β : ℝ),
+      1 / (M : ℝ) ≤ ipr β E ∧ ipr β E ≤ 1 ∧
+      HasDerivAt (fun t => ipr t E)
+        (∑ i : Fin M, ∑ j : Fin M,
+          gibbsProb β E i * gibbsProb β E j * (gibbsProb β E i - gibbsProb β E j) * (E j - E i)) β ∧
+      (0 ≤ β → 0 ≤ ∑ i : Fin M, ∑ j : Fin M,
+          gibbsProb β E i * gibbsProb β E j * (gibbsProb β E i - gibbsProb β E j) * (E j - E i)))
+
+theorem harris_fkg_inequality :
+    ∀ {n : ℕ} {p : ℝ}, 0 ≤ p → p ≤ 1 →
+      ∀ {f g : (Fin n → Bool) → ℝ}, IsBoolMono f → IsBoolMono g →
+        bernExp p f * bernExp p g ≤ bernExp p (fun ω => f ω * g ω)
+  | 0, p, _, _, f, g, _, _ => by
+    simp only [bernExp, bernWeight, Finset.prod_empty, one_mul, Fintype.sum_unique]
+    exact le_of_eq (by ring)
+  | n + 1, p, hp0, hp1, f, g, hf, hg => by
+    let f0 : (Fin n → Bool) → ℝ := fun ω' => f (Fin.cons false ω')
+    let f1 : (Fin n → Bool) → ℝ := fun ω' => f (Fin.cons true ω')
+    let g0 : (Fin n → Bool) → ℝ := fun ω' => g (Fin.cons false ω')
+    let g1 : (Fin n → Bool) → ℝ := fun ω' => g (Fin.cons true ω')
+    have hf0 : IsBoolMono f0
+
+theorem russo_differential_formula {n : ℕ} (f : (Fin n → Bool) → ℝ) (p : ℝ) :
+    HasDerivAt (fun t => bernExp t f)
+      (∑ i : Fin n, bernExp p (fun ω => f (Function.update ω i true) - f (Function.update ω i false))) p
+
+theorem self_dual_crossing_half {n : ℕ} (C : (Fin n → Bool) → Bool)
+    (hdual : ∀ ω : Fin n → Bool, C (fun i => !ω i) = !(C ω)) :
+    let pr : ℝ → ℝ := fun p => bernExp p (fun ω => if C ω then 1 else 0)
+    pr (1 / 2) = 1 / 2 ∧
+    (IsBoolMono (fun ω => if C ω then 1 else 0) →
+      ∀ p : ℝ, 0 ≤ p → p ≤ 1 / 2 → pr p ≤ 1 / 2 ∧ 1 / 2 ≤ pr (1 - p))
+
+theorem harris_fkg_russo_and_duality :
+    (∀ {n : ℕ} {p : ℝ}, 0 ≤ p → p ≤ 1 →
+      ∀ {f g : (Fin n → Bool) → ℝ}, IsBoolMono f → IsBoolMono g →
+        bernExp p f * bernExp p g ≤ bernExp p (fun ω => f ω * g ω)) ∧
+    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ) (p : ℝ),
+      HasDerivAt (fun t => bernExp t f)
+        (∑ i : Fin n, bernExp p (fun ω => f (Function.update ω i true) - f (Function.update ω i false))) p) ∧
+    (∀ {n : ℕ} (C : (Fin n → Bool) → Bool),
+      (∀ ω, C (fun i => !ω i) = !(C ω)) →
+      bernExp (1 / 2) (fun ω => if C ω then 1 else 0) = 1 / 2)
+
+theorem sandpile_confluence {n : ℕ} (G : SandpileGraph n) :
+    ∀ (k : ℕ) {c s₁ s₂ : Fin n → ℕ},
+      SandpileReachN G k c s₁ → G.IsStable s₁ →
+      SandpileReach G c s₂ → G.IsStable s₂ → s₁ = s₂
+
+theorem sandpile_terminates_unique {n : ℕ} (G : SandpileGraph n) (h : Fin n → ℕ)
+    (hh : ∀ i : Fin n, ∑ j : Fin n, G.adj i j * h j + 1 ≤ G.deg i * h i) :
+    ∀ c : Fin n → ℕ, ∃! s : Fin n → ℕ, SandpileReach G c s ∧ G.IsStable s
+
+theorem moran_voter_exact {n : ℕ} (hn : 2 ≤ n) :
+    (∀ k : ℕ, 1 ≤ k → k < n →
+      moranP n k * ((k + 1 : ℕ) : ℝ) / n + moranP n k * ((k - 1 : ℕ) : ℝ) / n +
+        (1 - 2 * moranP n k) * (k : ℝ) / n = (k : ℝ) / n) ∧
+    (moranTime n 0 = 0 ∧ moranTime n n = 0) ∧
+    (∀ k : ℕ, 1 ≤ k → k < n →
+      1 + moranP n k * moranTime n (k + 1) + moranP n k * moranTime n (k - 1) +
+        (1 - 2 * moranP n k) * moranTime n k = moranTime n k)
+
+theorem sandpile_moran_and_d52_witness :
+    (let t : ℝ → ℝ := fun x => 1 - |2 * x - 1|
+     t^[3] (2 / 9) = 2 / 9 ∧ t (2 / 9) ≠ 2 / 9) ∧
+    (remFreeEnergy (2 * remBetaC) - remAnnealedFreeEnergy (2 * remBetaC) =
+      Real.sqrt (Real.log 2) / 4) ∧
+    (bernExp (1 / 2) (fun ω : Fin 3 → Bool =>
+      if (2 ≤ (if ω 0 then 1 else 0) + (if ω 1 then 1 else 0) + (if ω 2 then 1 else 0))
+      then 1 else 0) = 1 / 2) ∧
+    (let G : SandpileGraph 2 :=
+       { adj
+
+```
 
 ### `A52` — A52 (`A-17` | NEW Level-2 Frontier: RKHS/Kernel Geometry, Zaslavsky ReLU Linear-Region Bounds, Tropical Rational Equivalence & Achlioptas/JL Embeddings)
 *File*: `TheoryLab/NNSubRiemannian/A52RKHSZaslavskyTropicalAndJL.lean` (1913 lines | 15 theorems, 13 lemmas, 20 defs)
@@ -560,133 +660,5 @@ theorem achlioptas_jl_and_a52_witness :
      w * ∑ R : Fin 4 → Fin 2 → Bool, achlioptasNormSq R x = 2 ∧
      w * ∑ R : Fin 4 → Fin 2 → Bool, (achlioptasNormSq R x - 2) ^ 2 = 1 ∧
      (1 : ℝ) < (2 / (4 : ℝ)) * (2 : ℝ) ^ 2)
-
-```
-
-### `M52` — M52 (`M-17` | NEW Level-2 Frontier: Extremal Combinatorics, Probabilistic Method & Polynomial Method)
-*File*: `TheoryLab/NNSubRiemannian/M52ExtremalProbabilisticAndPolynomial.lean` (2373 lines | 14 theorems, 11 lemmas, 20 defs)
-
-```lean
-theorem turan_theorem : ∀ (r : ℕ), 1 ≤ r → ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
-    IsCliqueFree G (r + 1) → numEdges G ≤ turanEdges n r
-
-theorem mantel_theorem {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (htf : IsCliqueFree G 3) :
-    numEdges G ≤ n ^ 2 / 4
-
-theorem lym_inequality {n : ℕ} (ℱ : Finset (Finset (Fin n))) (hanti : IsAntichain ℱ) :
-    ∑ A ∈ ℱ, (1 : ℝ) / (Nat.choose n A.card : ℝ) ≤ 1
-
-theorem sperner_theorem {n : ℕ} (ℱ : Finset (Finset (Fin n))) (hanti : IsAntichain ℱ) :
-    ℱ.card ≤ Nat.choose n (n / 2)
-
-theorem turan_mantel_and_sperner_lym (n r : ℕ) (hr : 1 ≤ r) :
-    (IsCliqueFree (turanGraph n r) (r + 1) ∧
-      ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
-        IsCliqueFree G (r + 1) →
-          numEdges G ≤ turanEdges n r ∧
-          (numEdges G : ℝ) ≤ (1 - 1 / (r : ℝ)) * (n : ℝ) ^ 2 / 2) ∧
-    (IsCliqueFree (turanGraph n 2) 3 ∧ turanEdges n 2 = n ^ 2 / 4 ∧
-      ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
-        IsCliqueFree G 3 → numEdges G ≤ n ^ 2 / 4) ∧
-    (∀ (ℱ : Finset (Finset (Fin n))), IsAntichain ℱ →
-      (∑ A ∈ ℱ, (1 : ℝ) / (Nat.choose n A.card : ℝ) ≤ 1) ∧
-      ℱ.card ≤ Nat.choose n (n / 2)) ∧
-    let mid : Finset (Finset (Fin n)) := Finset.univ.powersetCard (n / 2)
-    IsAntichain mid ∧ mid.card = Nat.choose n (n / 2)
-
-theorem erdos_ko_rado {n k : ℕ} (hk : 1 ≤ k) (hnk : 2 * k ≤ n)
-    (ℱ : Finset (Finset (Fin n))) (huni : IsUniform k ℱ) (hint : IsIntersecting ℱ) :
-    ℱ.card ≤ Nat.choose (n - 1) (k - 1)
-
-theorem erdos_ramsey_prob_bound {n k : ℕ} (hcond : n.choose k * 2 < 2 ^ k.choose 2) :
-    ∃ G : SimpleGraph (Fin n), IsCliqueFree G k ∧ IsIndepFree G k
-
-theorem erdos_ramsey_exp_lower {k n : ℕ} (hk : 3 ≤ k)
-    (hn : (n : ℝ) ≤ (2 : ℝ) ^ (((k : ℝ) - 1) / 2)) :
-    ∃ G : SimpleGraph (Fin n), IsCliqueFree G k ∧ IsIndepFree G k
-
-theorem erdos_ko_rado_and_ramsey_bounds :
-    (∀ {n k : ℕ}, 1 ≤ k → 2 * k ≤ n →
-      (∀ (ℱ : Finset (Finset (Fin n))), IsUniform k ℱ → IsIntersecting ℱ →
-        ℱ.card ≤ Nat.choose (n - 1) (k - 1)) ∧
-      ∃ 𝒮 : Finset (Finset (Fin n)),
-        IsUniform k 𝒮 ∧ IsIntersecting 𝒮 ∧ 𝒮.card = Nat.choose (n - 1) (k - 1)) ∧
-    (∀ n : ℕ,
-      (∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
-        (∃ s, IsClique G 3 s) ∨ (∃ s, IsIndepSet G 3 s)) ↔ 6 ≤ n) ∧
-    (∀ {k n : ℕ}, 3 ≤ k → (n : ℝ) ≤ (2 : ℝ) ^ ((k : ℝ) / 2 - 1) →
-      ∃ G : SimpleGraph (Fin n), IsCliqueFree G k ∧ IsIndepFree G k)
-
-theorem asymmetric_lll {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {m : ℕ}
-    (p : Ω → ℝ) (hp_nn : ∀ ω, 0 ≤ p ω) (hp_sum : ∑ ω : Ω, p ω = 1)
-    (A : Fin m → Finset Ω) (Γ : Fin m → Finset (Fin m)) (x : Fin m → ℝ)
-    (hx_nn : ∀ i, 0 ≤ x i) (hx_lt : ∀ i, x i < 1)
-    (hindep : ∀ i : Fin m, ∀ S : Finset (Fin m),
-      Disjoint S (insert i (Γ i)) → 0 < finProb p (avoidSet A S) →
-        finProb p (A i ∩ avoidSet A S) ≤ finProb p (A i) * finProb p (avoidSet A S))
-    (hbound : ∀ i : Fin m, finProb p (A i) ≤ x i * ∏ j ∈ Γ i, (1 - x j)) :
-    (∏ i : Fin m, (1 - x i)) ≤ finProb p (avoidSet A Finset.univ) ∧
-    0 < finProb p (avoidSet A Finset.univ)
-
-theorem symmetric_lll {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {m d : ℕ}
-    (p : Ω → ℝ) (hp_nn : ∀ ω, 0 ≤ p ω) (hp_sum : ∑ ω : Ω, p ω = 1)
-    (A : Fin m → Finset Ω) (Γ : Fin m → Finset (Fin m)) (pmax : ℝ)
-    (hdeg : ∀ i, (Γ i).card ≤ d) (hpmax : ∀ i, finProb p (A i) ≤ pmax)
-    (hcond : Real.exp 1 * pmax * ((d : ℝ) + 1) ≤ 1)
-    (hindep : ∀ i : Fin m, ∀ S : Finset (Fin m),
-      Disjoint S (insert i (Γ i)) → 0 < finProb p (avoidSet A S) →
-        finProb p (A i ∩ avoidSet A S) ≤ finProb p (A i) * finProb p (avoidSet A S)) :
-    0 < finProb p (avoidSet A Finset.univ)
-
-theorem schwartz_zippel {K : Type*} [CommRing K] [IsDomain K] [DecidableEq K] :
-    ∀ (n : ℕ) (p : MvPolynomial (Fin n) K) (S : Finset K) (d : ℕ),
-      p ≠ 0 → p.totalDegree ≤ d →
-      ((Fintype.piFinset fun _ : Fin n => S).filter (fun x => MvPolynomial.eval x p = 0)).card ≤
-        d * S.card ^ (n - 1)
-
-theorem lovasz_local_lemma_and_schwartz_zippel :
-    (∀ {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {m : ℕ} (p : Ω → ℝ),
-      (∀ ω, 0 ≤ p ω) → ∑ ω : Ω, p ω = 1 →
-      ∀ (A : Fin m → Finset Ω) (Γ : Fin m → Finset (Fin m)) (x : Fin m → ℝ),
-        (∀ i, 0 ≤ x i) → (∀ i, x i < 1) →
-        (∀ i S, Disjoint S (insert i (Γ i)) → 0 < finProb p (avoidSet A S) →
-          finProb p (A i ∩ avoidSet A S) ≤ finProb p (A i) * finProb p (avoidSet A S)) →
-        (∀ i, finProb p (A i) ≤ x i * ∏ j ∈ Γ i, (1 - x j)) →
-        (∏ i : Fin m, (1 - x i)) ≤ finProb p (avoidSet A Finset.univ) ∧
-          0 < finProb p (avoidSet A Finset.univ)) ∧
-    (∀ {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {m d : ℕ} (p : Ω → ℝ),
-      (∀ ω, 0 ≤ p ω) → ∑ ω : Ω, p ω = 1 →
-      ∀ (A : Fin m → Finset Ω) (Γ : Fin m → Finset (Fin m)) (pmax : ℝ),
-        (∀ i, (Γ i).card ≤ d) → (∀ i, finProb p (A i) ≤ pmax) →
-        Real.exp 1 * pmax * ((d : ℝ) + 1) ≤ 1 →
-        (∀ i S, Disjoint S (insert i (Γ i)) → 0 < finProb p (avoidSet A S) →
-          finProb p (A i ∩ avoidSet A S) ≤ finProb p (A i) * finProb p (avoidSet A S)) →
-        0 < finProb p (avoidSet A Finset.univ)) ∧
-    (∀ {K : Type*} [CommRing K] [IsDomain K] [DecidableEq K] (n : ℕ)
-      (p : MvPolynomial (Fin n) K) (S : Finset K) (d : ℕ),
-      p ≠ 0 → p.totalDegree ≤ d →
-      (((Fintype.piFinset fun _ : Fin n => S).filter (fun x => MvPolynomial.eval x p = 0)).card ≤
-          d * S.card ^ (n - 1)) ∧
-      (1 ≤ n → 0 < S.card →
-        (((Fintype.piFinset fun _ : Fin n => S).filter (fun x => MvPolynomial.eval x p = 0)).card : ℝ) /
-          (S.card : ℝ) ^ n ≤ (d : ℝ) / (S.card : ℝ)) ∧
-      (d < S.card → ∃ x ∈ (Fintype.piFinset fun _ : Fin n => S), MvPolynomial.eval x p ≠ 0))
-
-theorem extremal_prob_poly_m52_witness :
-    (turanEdges 6 2 = 9 ∧ IsCliqueFree (turanGraph 6 2) 3) ∧
-    (turanEdges 6 3 = 12 ∧ IsCliqueFree (turanGraph 6 3) 4) ∧
-    (let mid4 : Finset (Finset (Fin 4)) := Finset.univ.powersetCard 2
-     IsAntichain mid4 ∧ mid4.card = 6) ∧
-    (let star5 : Finset (Finset (Fin 5)) :=
-       ((Finset.univ : Finset (Fin 5)).erase 0).powersetCard 1 |>.image (insert 0)
-     IsUniform 2 star5 ∧ IsIntersecting star5 ∧ star5.card = 4) ∧
-    (IsCliqueFree cycle5 3 ∧ IsIndepFree cycle5 3) ∧
-    (Nat.choose 6 4 * 2 = 30 ∧ 30 < 2 ^ Nat.choose 4 2 ∧
-      ∃ G : SimpleGraph (Fin 6), IsCliqueFree G 4 ∧ IsIndepFree G 4) ∧
-    (let p : MvPolynomial (Fin 2) (ZMod 5) := MvPolynomial.X 0 * MvPolynomial.X 1 - 1
-     p ≠ 0 ∧ p.totalDegree ≤ 2 ∧
-       ((Fintype.piFinset fun _ : Fin 2 => (Finset.univ : Finset (ZMod 5))).filter
-         (fun x => MvPolynomial.eval x p = 0)).card = 4 ∧ 4 ≤ 2 * 5)
 
 ```

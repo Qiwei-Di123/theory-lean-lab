@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "a69a4c0",
-  "commit_date": "2026-12-28 14:14:29 +0000",
-  "generated_at": "2026-12-28 14:18 UTC",
+  "commit_sha": "a58d78a",
+  "commit_date": "2026-12-28 14:33:20 +0000",
+  "generated_at": "2026-12-28 14:37 UTC",
   "integrity_passed": true,
-  "total_lean_files": 238,
-  "total_lines": 188633,
-  "total_theorems": 1494,
-  "total_lemmas": 791,
+  "total_lean_files": 239,
+  "total_lines": 189606,
+  "total_theorems": 1501,
+  "total_lemmas": 793,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 51,
     "O": 52,
     "D": 51,
-    "M": 51
+    "M": 52
   },
   "recent_modules": [
+    {
+      "id": "D52",
+      "title": "D52 (`D-17` | NEW Level-2 Frontier: Li–Yorke Period-3 Chaos, Derrida REM Freezing Transition, Harris–FKG/Russo/Self-Duality Percolation & Abelian Sandpile / Moran Voter Dynamics)",
+      "theorems": 10,
+      "file": "TheoryLab/NNSubRiemannian/D52LiYorkeREMFKGSandpile.lean"
+    },
     {
       "id": "A52",
       "title": "A52 (`A-17` | NEW Level-2 Frontier: RKHS/Kernel Geometry, Zaslavsky ReLU Linear-Region Bounds, Tropical Rational Equivalence & Achlioptas/JL Embeddings)",
@@ -71,26 +77,20 @@
       "title": "A50 (`A-15` | NEW Level-2 Frontier: Hamiltonian/Symplectic Neural Nets, Continuous Adjoint ODEs & RealNVP Flows)",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/A50HamiltonianSymplecticAdjointAndRealNVP.lean"
-    },
-    {
-      "id": "M50",
-      "title": "M50 (`M-15` | NEW Level-2 Frontier: High-Dimensional Sparsity, Compressed Sensing (`NSP iff` / `RIP`), Lasso Fast Rate & Nuclear-Norm SVT)",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/M50SparseRecoveryRIPLassoAndNuclearSVT.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 129.2,
-      "est_tokens": 37161
+      "size_kb": 128.9,
+      "est_tokens": 37058
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 42.6,
-      "est_tokens": 11711
+      "size_kb": 41.8,
+      "est_tokens": 11501
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -113,8 +113,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 308.1,
-      "est_tokens": 83484
+      "size_kb": 311.8,
+      "est_tokens": 84492
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1373.6,
-      "est_tokens": 373136
+      "size_kb": 1377.3,
+      "est_tokens": 374144
     }
   }
 }

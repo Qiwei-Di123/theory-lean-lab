@@ -20,14 +20,114 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `a69a4c0`, committed `2026-12-28 14:14:29 +0000`)
-- **Generated**: `2026-12-28 14:18 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 238 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `238` Lean files (`188,633` lines), **`1494`** public `theorem` declarations, **`791`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `a58d78a`, committed `2026-12-28 14:33:20 +0000`)
+- **Generated**: `2026-12-28 14:37 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 239 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `239` Lean files (`189,606` lines), **`1501`** public `theorem` declarations, **`793`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D52` — D52 (`D-17` | NEW Level-2 Frontier: Li–Yorke Period-3 Chaos, Derrida REM Freezing Transition, Harris–FKG/Russo/Self-Duality Percolation & Abelian Sandpile / Moran Voter Dynamics)
+*File*: `TheoryLab/NNSubRiemannian/D52LiYorkeREMFKGSandpile.lean` (1357 lines | 10 theorems, 7 lemmas, 18 defs)
+
+**Definitions**: `Covers`, `remBetaC`, `remEntropy`, `remAnnealedFreeEnergy`, `remFreeEnergy`, `remFreeEnergyDeriv`, `remInternalEnergy`, `gibbsProb`, `ipr`, `bernWeight`, `bernExp`, `IsBoolMono`, `SandpileGraph`, `SandpileGraph`, `SandpileGraph`, `SandpileGraph`, `moranP`, `moranTime`
+
+```lean
+theorem li_yorke_period_three_chaos {f : ℝ → ℝ} (hf : Continuous f) {p : ℝ}
+    (hp3 : f^[3] p = p) (hp1 : f p ≠ p) :
+    (∀ k : ℕ, 1 ≤ k → ∃ x : ℝ, f^[k] x = x ∧ ∀ d : ℕ, 1 ≤ d → d < k → f^[d] x ≠ x) ∧
+    (∃ x y : ℝ,
+      (∃ δ : ℝ, 0 < δ ∧ ∀ N : ℕ, ∃ t : ℕ, N ≤ t ∧ δ ≤ |f^[t] x - f^[t] y|) ∧
+      (∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ t : ℕ, N ≤ t ∧ |f^[t] x - f^[t] y| < ε))
+
+theorem derrida_rem_freezing_transition :
+    (0 < remBetaC) ∧
+    (∀ β : ℝ, 0 < β →
+      IsLeast ((fun e => e - (1 / β) * remEntropy e) ''
+        Set.Icc (-Real.sqrt (Real.log 2)) (Real.sqrt (Real.log 2))) (remFreeEnergy β)) ∧
+    (∀ β : ℝ, 0 < β → HasDerivAt remFreeEnergy (remFreeEnergyDeriv β) β) ∧
+    (remFreeEnergyDeriv remBetaC = 0) ∧
+    (∀ β : ℝ, 0 < β → β < remBetaC → HasDerivAt remInternalEnergy (-1 / 2) β) ∧
+    (∀ β : ℝ, remBetaC < β → HasDerivAt remInternalEnergy 0 β) ∧
+    (∀ β : ℝ, remBetaC < β →
+      remFreeEnergy β - remAnnealedFreeEnergy β = (β - remBetaC) ^ 2 / (4 * β) ∧
+      0 < remFreeEnergy β - remAnnealedFreeEnergy β) ∧
+    (∀ {M : ℕ} (hM : 1 ≤ M) (E : Fin M → ℝ) (β : ℝ),
+      1 / (M : ℝ) ≤ ipr β E ∧ ipr β E ≤ 1 ∧
+      HasDerivAt (fun t => ipr t E)
+        (∑ i : Fin M, ∑ j : Fin M,
+          gibbsProb β E i * gibbsProb β E j * (gibbsProb β E i - gibbsProb β E j) * (E j - E i)) β ∧
+      (0 ≤ β → 0 ≤ ∑ i : Fin M, ∑ j : Fin M,
+          gibbsProb β E i * gibbsProb β E j * (gibbsProb β E i - gibbsProb β E j) * (E j - E i)))
+
+theorem harris_fkg_inequality :
+    ∀ {n : ℕ} {p : ℝ}, 0 ≤ p → p ≤ 1 →
+      ∀ {f g : (Fin n → Bool) → ℝ}, IsBoolMono f → IsBoolMono g →
+        bernExp p f * bernExp p g ≤ bernExp p (fun ω => f ω * g ω)
+  | 0, p, _, _, f, g, _, _ => by
+    simp only [bernExp, bernWeight, Finset.prod_empty, one_mul, Fintype.sum_unique]
+    exact le_of_eq (by ring)
+  | n + 1, p, hp0, hp1, f, g, hf, hg => by
+    let f0 : (Fin n → Bool) → ℝ := fun ω' => f (Fin.cons false ω')
+    let f1 : (Fin n → Bool) → ℝ := fun ω' => f (Fin.cons true ω')
+    let g0 : (Fin n → Bool) → ℝ := fun ω' => g (Fin.cons false ω')
+    let g1 : (Fin n → Bool) → ℝ := fun ω' => g (Fin.cons true ω')
+    have hf0 : IsBoolMono f0
+
+theorem russo_differential_formula {n : ℕ} (f : (Fin n → Bool) → ℝ) (p : ℝ) :
+    HasDerivAt (fun t => bernExp t f)
+      (∑ i : Fin n, bernExp p (fun ω => f (Function.update ω i true) - f (Function.update ω i false))) p
+
+theorem self_dual_crossing_half {n : ℕ} (C : (Fin n → Bool) → Bool)
+    (hdual : ∀ ω : Fin n → Bool, C (fun i => !ω i) = !(C ω)) :
+    let pr : ℝ → ℝ := fun p => bernExp p (fun ω => if C ω then 1 else 0)
+    pr (1 / 2) = 1 / 2 ∧
+    (IsBoolMono (fun ω => if C ω then 1 else 0) →
+      ∀ p : ℝ, 0 ≤ p → p ≤ 1 / 2 → pr p ≤ 1 / 2 ∧ 1 / 2 ≤ pr (1 - p))
+
+theorem harris_fkg_russo_and_duality :
+    (∀ {n : ℕ} {p : ℝ}, 0 ≤ p → p ≤ 1 →
+      ∀ {f g : (Fin n → Bool) → ℝ}, IsBoolMono f → IsBoolMono g →
+        bernExp p f * bernExp p g ≤ bernExp p (fun ω => f ω * g ω)) ∧
+    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ) (p : ℝ),
+      HasDerivAt (fun t => bernExp t f)
+        (∑ i : Fin n, bernExp p (fun ω => f (Function.update ω i true) - f (Function.update ω i false))) p) ∧
+    (∀ {n : ℕ} (C : (Fin n → Bool) → Bool),
+      (∀ ω, C (fun i => !ω i) = !(C ω)) →
+      bernExp (1 / 2) (fun ω => if C ω then 1 else 0) = 1 / 2)
+
+theorem sandpile_confluence {n : ℕ} (G : SandpileGraph n) :
+    ∀ (k : ℕ) {c s₁ s₂ : Fin n → ℕ},
+      SandpileReachN G k c s₁ → G.IsStable s₁ →
+      SandpileReach G c s₂ → G.IsStable s₂ → s₁ = s₂
+
+theorem sandpile_terminates_unique {n : ℕ} (G : SandpileGraph n) (h : Fin n → ℕ)
+    (hh : ∀ i : Fin n, ∑ j : Fin n, G.adj i j * h j + 1 ≤ G.deg i * h i) :
+    ∀ c : Fin n → ℕ, ∃! s : Fin n → ℕ, SandpileReach G c s ∧ G.IsStable s
+
+theorem moran_voter_exact {n : ℕ} (hn : 2 ≤ n) :
+    (∀ k : ℕ, 1 ≤ k → k < n →
+      moranP n k * ((k + 1 : ℕ) : ℝ) / n + moranP n k * ((k - 1 : ℕ) : ℝ) / n +
+        (1 - 2 * moranP n k) * (k : ℝ) / n = (k : ℝ) / n) ∧
+    (moranTime n 0 = 0 ∧ moranTime n n = 0) ∧
+    (∀ k : ℕ, 1 ≤ k → k < n →
+      1 + moranP n k * moranTime n (k + 1) + moranP n k * moranTime n (k - 1) +
+        (1 - 2 * moranP n k) * moranTime n k = moranTime n k)
+
+theorem sandpile_moran_and_d52_witness :
+    (let t : ℝ → ℝ := fun x => 1 - |2 * x - 1|
+     t^[3] (2 / 9) = 2 / 9 ∧ t (2 / 9) ≠ 2 / 9) ∧
+    (remFreeEnergy (2 * remBetaC) - remAnnealedFreeEnergy (2 * remBetaC) =
+      Real.sqrt (Real.log 2) / 4) ∧
+    (bernExp (1 / 2) (fun ω : Fin 3 → Bool =>
+      if (2 ≤ (if ω 0 then 1 else 0) + (if ω 1 then 1 else 0) + (if ω 2 then 1 else 0))
+      then 1 else 0) = 1 / 2) ∧
+    (let G : SandpileGraph 2 :=
+       { adj
+
+```
 
 ### `A52` — A52 (`A-17` | NEW Level-2 Frontier: RKHS/Kernel Geometry, Zaslavsky ReLU Linear-Region Bounds, Tropical Rational Equivalence & Achlioptas/JL Embeddings)
 *File*: `TheoryLab/NNSubRiemannian/A52RKHSZaslavskyTropicalAndJL.lean` (1913 lines | 15 theorems, 13 lemmas, 20 defs)
@@ -595,112 +695,5 @@ theorem boolean_fourier_arrow_a51_witness :
      ∃ p : Fin 2 → Fin 6,
        and2 (fun i => voteX (p i)) = and2 (fun i => voteY (p i)) ∧
        and2 (fun i => voteY (p i)) = or2 (fun i => voteZ (p i)))
-
-```
-
-### `M51` — M51 (`M-16` | NEW Level-2 Frontier: Coding Bounds, Reed–Solomon MDS, Bell–CHSH Tsirelson `2√2` & Quantum Information)
-*File*: `TheoryLab/NNSubRiemannian/M51CodingBoundsBellTsirelsonAndQuantum.lean` (1535 lines | 4 theorems, 20 lemmas, 14 defs)
-
-**Definitions**: `hammingDist`, `hammingBallVol`, `HasMinDist`, `cInner`, `pauliA0`, `pauliA1`, `pauliB0`, `pauliB1`, `bellPhiPlus`, `matTrace`, `IsCPSDs`, `hermTraceNorm`, `pureProj`, `hamming74Enc`
-
-```lean
-theorem coding_bounds_hamming_singleton_plotkin_gv :
-    (∀ (q n d t : ℕ) (C : Finset (Fin n → Fin q)),
-      0 < q → HasMinDist C d → 2 * t + 1 ≤ d →
-      C.card * hammingBallVol q n t ≤ q ^ n) ∧
-    (∀ (q n d : ℕ) (C : Finset (Fin n → Fin q)),
-      1 ≤ d → d ≤ n → HasMinDist C d →
-      C.card ≤ q ^ (n - d + 1)) ∧
-    (∀ (n d : ℕ) (C : Finset (Fin n → Bool)),
-      HasMinDist C d → n < 2 * d →
-      C.card * (2 * d - n) ≤ 2 * d) ∧
-    (∀ (q n d : ℕ), 0 < q → 1 ≤ d →
-      ∃ C : Finset (Fin n → Fin q),
-        HasMinDist C d ∧ q ^ n ≤ C.card * hammingBallVol q n (d - 1)) ∧
-    (∀ {K : Type*} [Field K] [Fintype K] [DecidableEq K] (n k : ℕ)
-       (α : Fin n → K), Function.Injective α → 1 ≤ k → k ≤ n →
-       let ev : (Fin k → K) → (Fin n → K) := fun c i =>
-         ∑ j : Fin k, c j * (α i) ^ (j : ℕ)
-       let C : Finset (Fin n → K) := Finset.univ.image ev
-       C.card = Fintype.card K ^ k ∧ HasMinDist C (n - k + 1))
-
-theorem bell_chsh_and_tsirelson_bound :
-    (∀ {Ω : Type*} [Fintype Ω] (p : Ω → ℝ) (a0 a1 b0 b1 : Ω → ℝ),
-      (∀ ω, 0 ≤ p ω) → (∑ ω, p ω = 1) →
-      (∀ ω, a0 ω = 1 ∨ a0 ω = -1) → (∀ ω, a1 ω = 1 ∨ a1 ω = -1) →
-      (∀ ω, b0 ω = 1 ∨ b0 ω = -1) → (∀ ω, b1 ω = 1 ∨ b1 ω = -1) →
-      |∑ ω, p ω * (a0 ω * b0 ω + a0 ω * b1 ω + a1 ω * b0 ω - a1 ω * b1 ω)| ≤ 2) ∧
-    (∀ {d : ℕ} (A0 A1 B0 B1 : Matrix (Fin d) (Fin d) ℂ),
-      A0.IsHermitian → A1.IsHermitian → B0.IsHermitian → B1.IsHermitian →
-      A0 * A0 = 1 → A1 * A1 = 1 → B0 * B0 = 1 → B1 * B1 = 1 →
-      A0 * B0 = B0 * A0 → A0 * B1 = B1 * A0 → A1 * B0 = B0 * A1 → A1 * B1 = B1 * A1 →
-      let S := A0 * B0 + A0 * B1 + A1 * B0 - A1 * B1
-      let c : ℂ := ((Real.sqrt 2)⁻¹ : ℝ)
-      let M0 := A0 - c • (B0 + B1)
-      let M1 := A1 - c • (B0 - B1)
-      S * S = (4 : ℂ) • 1 - (A0 * A1 - A1 * A0) * (B0 * B1 - B1 * B0) ∧
-      ((2 * Real.sqrt 2 : ℝ) : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) - S =
-        c • (M0ᴴ * M0 + M1ᴴ * M1) ∧
-      (∀ ψ : Fin d → ℂ, (cInner ψ ψ).re = 1 → |(cInner ψ (S *ᵥ ψ)).re| ≤ 2 * Real.sqrt 2)) ∧
-    (pauliA0.IsHermitian ∧ pauliA1.IsHermitian ∧ pauliB0.IsHermitian ∧ pauliB1.IsHermitian ∧
-     pauliA0 * pauliA0 = 1 ∧ pauliA1 * pauliA1 = 1 ∧
-     pauliB0 * pauliB0 = 1 ∧ pauliB1 * pauliB1 = 1 ∧
-     pauliA0 * pauliB0 = pauliB0 * pauliA0 ∧ pauliA0 * pauliB1 = pauliB1 * pauliA0 ∧
-     pauliA1 * pauliB0 = pauliB0 * pauliA1 ∧ pauliA1 * pauliB1 = pauliB1 * pauliA1 ∧
-     (cInner bellPhiPlus bellPhiPlus).re = 1 ∧
-     (cInner bellPhiPlus
-       ((pauliA0 * pauliB0 + pauliA0 * pauliB1 + pauliA1 * pauliB0 - pauliA1 * pauliB1) *ᵥ
-         bellPhiPlus)).re = 2 * Real.sqrt 2 ∧
-     (2 : ℝ) < 2 * Real.sqrt 2)
-
-theorem quantum_no_cloning_helstrom_and_fvdg :
-    (∀ (c : ℂ), c = c * c → c = 0 ∨ c = 1) ∧
-    (∀ {d : ℕ} (ψ φ e : Fin d → ℂ), (cInner e e).re = 1 → (cInner e e).im = 0 →
-      cInner ψ φ * cInner e e = cInner ψ φ * cInner ψ φ →
-      cInner ψ φ = 0 ∨ cInner ψ φ = 1) ∧
-    (∀ {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ) (ψ : Fin d → ℂ),
-      A.IsHermitian → B.IsHermitian → (cInner ψ ψ).re = 1 →
-      let μA := (cInner ψ (A *ᵥ ψ)).re
-      let μB := (cInner ψ (B *ᵥ ψ)).re
-      let A' := A - (μA : ℂ) • 1
-      let B' := B - (μB : ℂ) • 1
-      (cInner (A' *ᵥ ψ) (A' *ᵥ ψ)).re * (cInner (B' *ᵥ ψ) (B' *ᵥ ψ)).re ≥
-        (1 / 4 : ℝ) * Complex.normSq (cInner ψ ((A * B - B * A) *ᵥ ψ)) +
-        (1 / 4 : ℝ) * Complex.normSq (cInner ψ ((A' * B' + B' * A') *ᵥ ψ))) ∧
-    (∀ {d : ℕ} (p0 p1 : ℝ) (ρ0 ρ1 : Matrix (Fin d) (Fin d) ℂ)
-       (hρ0 : ρ0.IsHermitian) (hρ1 : ρ1.IsHermitian),
-       0 ≤ p0 → 0 ≤ p1 → p0 + p1 = 1 →
-       (matTrace ρ0).re = 1 → (matTrace ρ1).re = 1 →
-       let Δ : Matrix (Fin d) (Fin d) ℂ := (p0 : ℂ) • ρ0 - (p1 : ℂ) • ρ1
-       let hΔ : Δ.IsHermitian :=
-         (isHerm_smul_real hρ0 p0).sub (isHerm_smul_real hρ1 p1)
-       (∀ E0 : Matrix (Fin d) (Fin d) ℂ, IsCPSDs E0 → IsCPSDs (1 - E0) →
-         p0 * (matTrace (E0 * ρ0)).re + p1 * (matTrace ((1 - E0) * ρ1)).re ≤
-           (1 / 2 : ℝ) * (1 + hermTraceNorm Δ hΔ)) ∧
-       (∃ E0 : Matrix (Fin d) (Fin d) ℂ, IsCPSDs E0 ∧ IsCPSDs (1 - E0) ∧ E0 * E0 = E0 ∧
-         p0 * (matTrace (E0 * ρ0)).re + p1 * (matTrace ((1 - E0) * ρ1)).re =
-           (1 / 2 : ℝ) * (1 + hermTraceNorm Δ hΔ))) ∧
-    (∀ {d : ℕ} (ψ φ : Fin d → ℂ),
-      (cInner ψ ψ).re = 1 → (cInner φ φ).re = 1 →
-      let Δ := pureProj ψ - pureProj φ
-      let hΔ : Δ.IsHermitian := (pureProj_isHerm ψ).sub (pureProj_isHerm φ)
-      (1 / 2 : ℝ) * hermTraceNorm Δ hΔ = Real.sqrt (1 - Complex.normSq (cInner ψ φ)))
-
-theorem coding_bell_quantum_m51_witness :
-    (let C : Finset (Fin 7 → Bool) := Finset.univ.image hamming74Enc
-     C.card = 16 ∧ HasMinDist C 3 ∧
-     C.card * hammingBallVol 2 7 1 = 2 ^ 7 ∧ hammingBallVol 2 7 1 = 8) ∧
-    (let C : Finset (Fin 3 → Bool) := {![false, false, false], ![false, true, true],
-        ![true, false, true], ![true, true, false]}
-     C.card = 4 ∧ HasMinDist C 2 ∧ C.card * (2 * 2 - 3) = 2 * 2) ∧
-    (let ev : (Fin 2 → ZMod 3) → (Fin 3 → ZMod 3) := fun c i =>
-       ∑ j : Fin 2, c j * (i.val : ZMod 3) ^ (j : ℕ)
-     let C : Finset (Fin 3 → ZMod 3) := Finset.univ.image ev
-     C.card = 3 ^ (3 - 2 + 1) ∧ HasMinDist C 2) ∧
-    (let ket0 : Fin 2 → ℂ := ![1, 0]
-     let ketP : Fin 2 → ℂ := ![(((Real.sqrt 2)⁻¹ : ℝ) : ℂ), (((Real.sqrt 2)⁻¹ : ℝ) : ℂ)]
-     cInner ket0 ketP ≠ 0 ∧ cInner ket0 ketP ≠ 1 ∧
-     cInner ket0 ketP ≠ cInner ket0 ketP * cInner ket0 ketP ∧
-     Real.sqrt (1 - Complex.normSq (cInner ket0 ketP)) = (Real.sqrt 2)⁻¹)
 
 ```

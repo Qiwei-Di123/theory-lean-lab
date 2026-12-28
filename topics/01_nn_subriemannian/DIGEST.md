@@ -7223,3 +7223,45 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 236 个 Lean 文件，开辟全新 `A-17` 前沿！已队列化 `D52` [`D-17`：Li–Yorke 周期 3 混沌、Derrida REM 冻结相变、Harris–FKG/Russo/自对偶渗流与阿贝尔沙堆/Moran 投票动力学] 供下一轮轮换执行！**）。
 ---
 
+## 2026-12-28 · D52 验真卡片：【开辟全新 Level-2 前沿 `D-17` · **第 237 个 Lean 文件！**】Li–Yorke 周期 3 混沌、Derrida REM 冻结相变、Harris–FKG/Russo/自对偶渗流与阿贝尔沙堆/Moran 投票动力学
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**17/17 公开定理与引理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**，仅 9 条无害 lint 提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52316244619` / `job 161799128757` / `commit a58d78a`，`7982/7982` jobs，`D52` 编译 **`18s`**，`TheoryLab` **`3.9s`**，`check_integrity.py` **237** 文件通过，`Checked 2280 declarations (visited 62918 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **17/17 逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D52LiYorkeREMFKGSandpile.lean`
+
+### 一句话白话
+**开辟 Tier-17 的 `D-17` 新前沿，一次性锁死拓扑混沌、自旋玻璃、渗流相变与交互粒子系统的四大传奇定理：① Li–Yorke (1975) “周期 3 蕴含混沌”（无需任何可微或扩张假设，任意连续实函数只要有一个 3-周期点，就同时拥有所有最小周期 `k ≥ 1` 的周期点，以及一对严格分离又无限逼近的混沌扰乱点对 `(x, y)`！）；② Derrida 随机能量模型（REM）自旋玻璃冻结相变（临界逆温 `β_c = 2√(log 2)` 处 `C¹` 连续但内能导数 `U'(β)` 从 `-1/2` 跳变到 `0`，退火–淬火自由能间隙精确为 `(β - β_c)²/(4β) > 0`，有限态逆参与率 `Y(β)` 随 `β ≥ 0` 单调集中！）；③ 全维 Harris–FKG 正相关不等式、精确 Russo 微分公式与平面自对偶 `Pr_{1/2}(C) = 1/2`；④ Dhar 阿贝尔沙堆金刚石汇合与唯一稳定态定理，以及全群体 `n ≥ 2` Moran/投票模型精确固定概率 `k/n` 与吸收时间泊松闭式解！**
+1. **Li–Yorke (1975) 周期 3 蕴含混沌（`li_yorke_period_three_chaos`）**：
+   - 自建闭区间覆盖演算（`Covers`、`pullback_covers` 通过 `sSup`/`sInf` 精确回拉紧区间，`chain_pullback`），配合 `x ↦ -x` 共轭处理全部 6 种 3-周期点排列；
+   - 通过 `I₀ → I₁ → ... → I₁ → I₀` 行程锁死任意最小周期 `k ≥ 1`；
+   - 通过 `I₀ = [a, b]` 与 `J₁ = [r, c]`（`r = inf {z ∈ [b, c] | f(z) = b} > b`）构造严格不相交的 3 步马蹄子区间 `U, V ⊆ I₁`，每 3 步长度减半，经嵌套紧区间交集定理（零 Zorn 引理！）显式造出 `limsup |f^t x - f^t y| ≥ r - b > 0` 且 `liminf |f^t x - f^t y| = 0` 的混沌点对！
+2. **Derrida 随机能量模型冻结相变（`derrida_rem_freezing_transition`）**：
+   - 完整证明变分自由能 `IsLeast` 刻画、`(0, ∞)` 全域 `C¹` 可微与 `f'(β_c) = 0`、二级 Ehrenfest 相变（`U'(β)` 从 `-1/2` 跳到 `0`）；
+   - 证出 `β > β_c` 时退火–淬火间隙精确等于 `(β - β_c)² / (4β) > 0`；
+   - 证出任意有限 `M` 态 Gibbs 逆参与率 `Y(β) = ∑ p_i² ∈ [1/M, 1]`，其精确导数 `∑_i ∑_j p_i p_j (p_i - p_j)(E_j - E_i) ≥ 0` 对所有 `β ≥ 0` 成立。
+3. **Harris–FKG、Russo 公式与自对偶（`harris_fkg_russo_and_duality`）**：
+   - 归纳证出任意 `n` 维乘积 `Bernoulli(p)`（`p ∈ [0, 1]`）上的 Harris–FKG 不等式 `𝔼[f]𝔼[g] ≤ 𝔼[fg]`；
+   - 对任意实值函数 `f` 证出精确 Russo 微分公式；
+   - 证出任意自对偶布尔事件 `C(¬ω) = ¬C(ω)` 在 `p = 1/2` 处概率严格等于 `1/2`，单调时满足 `Pr_p ≤ 1/2 ≤ Pr_{1-p}`。
+4. **阿贝尔沙堆与 Moran/投票动力学（`sandpile_confluence` / `sandpile_terminates_unique` / `moran_voter_exact`）**：
+   - 证出不同不稳定顶点的精确可交换性（`sandpile_diamond`）、任意合法坍塌顺序汇合至唯一稳定态（`sandpile_confluence`），以及存在超调和汇势 `∑_j adj_{ij} h_j + 1 ≤ deg_i h_i` 时的有限终止与唯一性；
+   - 对所有 `n ≥ 2`、`1 ≤ k < n` 精确验证 Moran/投票固定概率 `k/n` 的离散调和方程与吸收时间 `(n-1)[(n-k)∑_{j=1}^k 1/(n-j) + k∑_{j=k+1}^{n-1} 1/j]` 的离散泊松方程！
+
+### 成立前提（与诚实审阅注记）
+- **评级为 `MINOR_DIFF` 的透明说明**：
+  - Li–Yorke、Derrida REM、Harris–FKG/Russo/自对偶三部分全部 **`MATCHES`**（零隐藏假设、零缩水！）；
+  - 第 4 部分中：① `sandpile_terminates_unique` 证明了终止到唯一稳定正常形，但未单独导出 `≤ ∑ c_i h_i` 步数上界或 `stab(c₁+c₂) = stab(s₁+s₂)` 幺半群等式作为独立合取项；② `moran_voter_exact` 验证了拉普拉斯/泊松边值方程，未单独导出离散极大值原理唯一性合取项；③ 沙堆见证断言 `∃! s` 稳定可达（未显式写出 `s = (1, 1)`）；④ 自对偶见证使用 3-比特多数门 `Maj_3`（替代 `2×3` 网格）。
+
+### 极简具体例子（`sandpile_moran_and_d52_witness`）
+- **帐篷映射 3-周期点**：`t(x) = 1 - |2x - 1|` 在 `2/9 → 4/9 → 8/9 → 2/9` 上严格满足 3-周期，自动触发全体最小周期与混沌扰乱点对！
+- **REM 在 `β = 2 β_c`**：淬火与退火自由能差精确等于 **`√(log 2) / 4 > 0`**！
+- **自对偶 `Maj_3`**：`p = 1/2` 时概率精确等于 **`1/2`**！
+- **2 点沙堆 `(2, 2)`**：存在唯一稳定终态（`h = (1, 1)` 满足 `1 + 1 ≤ 2`）；
+- **`n = 4` Moran 吸收时间**：精确算得 **`T(1) = 11/2`**、**`T(2) = 7`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D52LiYorkeREMFKGSandpile.lean` **17/17 公开定理/引理**，0 `sorry`、0 错误、0 自定义公理，仅 9 条无害 lint 提示）：
+  - `covers_of_endpoints`、`covers_mono_right`、`covers_comp`、`pullback_covers`、`exists_fixed_of_covers_self`、`chain_pullback`、`li_yorke_period_three_chaos`、`derrida_rem_freezing_transition`、`harris_fkg_inequality`、`russo_differential_formula`、`self_dual_crossing_half`、`harris_fkg_russo_and_duality`、`sandpile_diamond`、`sandpile_confluence`、`sandpile_terminates_unique`、`moran_voter_exact`、`sandpile_moran_and_d52_witness`。
+- **Kernel 公理核查**：CI 全库 **`2280`** 条声明（`62918` 常量），`D52` 新增 **`17/17`**（`2263 + 17 = 2280`），逐字仅依赖 `[propext, Quot.sound, Classical.choice]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 237 个 Lean 文件，开辟全新 `D-17` 前沿！已队列化 `O53` [`O-17`：EXP3 对抗赌博机、SVRG 线性收敛、零阶 Rademacher 平滑与先知/秘书在线选择]，一举集齐 Tier-17 四件套 `{M-17, A-17, D-17, O-17}`！**）。
+---
+

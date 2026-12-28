@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `a69a4c0`, committed `2026-12-28 14:14:29 +0000`)
-- **Generated**: `2026-12-28 14:18 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 238 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `238` Lean files (`188,633` lines), **`1494`** public `theorem` declarations, **`791`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `a58d78a`, committed `2026-12-28 14:33:20 +0000`)
+- **Generated**: `2026-12-28 14:37 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 239 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `239` Lean files (`189,606` lines), **`1501`** public `theorem` declarations, **`793`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
 
 ---
-## All 51 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 52 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -5103,5 +5103,77 @@ theorem extremal_prob_poly_m52_witness :
      p ≠ 0 ∧ p.totalDegree ≤ 2 ∧
        ((Fintype.piFinset fun _ : Fin 2 => (Finset.univ : Finset (ZMod 5))).filter
          (fun x => MvPolynomial.eval x p = 0)).card = 4 ∧ 4 ≤ 2 * 5)
+
+```
+
+### `M53` — M53 (`M-18` | NEW Level-2 Frontier: Pajor/Sauer–Shelah VC Lemma, Birkhoff–von Neumann / Kőnig Duality, AMS `F₂` & Count-Min Sketches & Le Cam Poisson Approximation)
+*File*: `TheoryLab/NNSubRiemannian/M53SauerShelahBirkhoffAMSPoisson.lean` (967 lines | 7 theorems, 2 lemmas, 10 defs)
+
+```lean
+theorem pajor_lemma :
+    ∀ {n : ℕ} (ℱ : Finset (Fin n → Bool)), ℱ.card ≤ (shatteredSets ℱ).card
+  | 0, ℱ => by
+    classical
+    by_cases hne : ℱ.Nonempty
+    · rcases hne with ⟨ω₀, hω₀⟩
+      have hcard : ℱ.card ≤ 1
+
+theorem pajor_and_sauer_shelah {n d : ℕ} :
+    (∀ ℱ : Finset (Fin n → Bool),
+      (∀ S : Finset (Fin n), Shatters ℱ S → S.card ≤ d) →
+      ℱ.card ≤ ∑ j ∈ Finset.range (d + 1), Nat.choose n j) ∧
+    (let B : Finset (Fin n → Bool) := Finset.univ.filter fun ω => (Finset.univ.filter fun i => ω i).card ≤ d
+     (∀ S : Finset (Fin n), Shatters B S → S.card ≤ d) ∧
+     B.card = ∑ j ∈ Finset.range (d + 1), Nat.choose n j)
+
+theorem birkhoff_von_neumann_theorem {n : ℕ} (hn : 1 ≤ n) :
+    (∀ M : Fin n → Fin n → ℝ, IsDoublyStoch M →
+      ∃ (coeffs : List (ℝ × Equiv.Perm (Fin n))),
+        (∀ p ∈ coeffs, 0 < p.1) ∧
+        (coeffs.map Prod.fst).sum = 1 ∧
+        (∀ i j : Fin n, M i j = (coeffs.map fun p => p.1 * permMat p.2 i j).sum)) ∧
+    (∀ (C M : Fin n → Fin n → ℝ), IsDoublyStoch M →
+      ∃ σ : Equiv.Perm (Fin n),
+        ∑ i : Fin n, ∑ j : Fin n, C i j * M i j ≤ ∑ i : Fin n, C i (σ i))
+
+theorem ams_f2_4wise_unbiased_and_variance {Ω : Type*} [Fintype Ω] [Nonempty Ω] {d : ℕ}
+    (h : Ω → Fin d → ℝ) (h4 : Is4WiseIndep h) (x : Fin d → ℝ) :
+    let avg : (Ω → ℝ) → ℝ := fun f => (1 / (Fintype.card Ω : ℝ)) * ∑ ω : Ω, f ω
+    let Z : Ω → ℝ := fun ω => ∑ j : Fin d, h ω j * x j
+    let F2 : ℝ := ∑ j : Fin d, (x j) ^ 2
+    let F4 : ℝ := ∑ j : Fin d, (x j) ^ 4
+    avg (fun ω => (Z ω) ^ 2) = F2 ∧
+    avg (fun ω => ((Z ω) ^ 2 - F2) ^ 2) = 2 * (F2 ^ 2 - F4) ∧
+    2 * (F2 ^ 2 - F4) ≤ 2 * F2 ^ 2
+
+theorem ams_countmin_and_median :
+    (∀ (t : ℕ) (p : ℝ), 0 ≤ p → p ≤ 1 / 4 →
+      ∑ k ∈ Finset.range (t + 1),
+        (if (t : ℝ) / 2 ≤ (k : ℝ) then (Nat.choose t k : ℝ) * p ^ k * (1 - p) ^ (t - k) else 0) ≤
+        (Real.sqrt 3 / 2) ^ t) ∧
+    (∀ {m w d : ℕ} (hw : 1 ≤ w) (f : Fin m → ℝ) (hf : ∀ i, 0 ≤ f i) (j : Fin m)
+      {ε : ℝ} (hε : 0 < ε)
+      (coll : Fin d → Fin m → ℝ)
+      (hcoll_nn : ∀ a i, 0 ≤ coll a i)
+      (hcoll_le : ∀ a i, i ≠ j → coll a i ≤ 1 / (w : ℝ)),
+      let f1 : ℝ := ∑ i ∈ Finset.univ.erase j, f i
+      (∏ a : Fin d, min 1 (∑ i ∈ Finset.univ.erase j, coll a i * f i / (ε * (f1 + ∑ _k : Fin 1, f j)))) ≤
+        (1 / ((w : ℝ) * ε)) ^ d ∨ f1 = 0)
+
+theorem le_cam_poisson_tv :
+    ∀ (ps : List ℝ), (∀ p ∈ ps, 0 ≤ p ∧ p ≤ 1) →
+      natTV (poisBinList ps) (poisPMF ps.sum) ≤ (ps.map fun p => p ^ 2).sum
+  | [], _ => by
+    simp only [List.sum_nil, List.map_nil, poisBinList, poisPMF, neg_zero, Real.exp_zero, one_mul]
+    have heq : ∀ k : ℕ, (if k = 0 then (1 : ℝ) else 0) = (0 : ℝ) ^ k / (k.factorial : ℝ)
+
+theorem m53_witnesses :
+    (∑ j ∈ Finset.range 3, Nat.choose 4 j = 11) ∧
+    (let M : Fin 2 → Fin 2 → ℝ := ![![1 / 3, 2 / 3], ![2 / 3, 1 / 3]]
+     IsDoublyStoch M ∧ ∃ cs : List (ℝ × Equiv.Perm (Fin 2)),
+       (∀ p ∈ cs, 0 < p.1) ∧ (cs.map Prod.fst).sum = 1 ∧
+       ∀ i j, M i j = (cs.map fun p => p.1 * permMat p.2 i j).sum) ∧
+    ((Real.sqrt 3 / 2) ^ 2 = 3 / 4) ∧
+    (natTV (poisBinList (List.replicate 10 (1 / 100 : ℝ))) (poisPMF (1 / 10 : ℝ)) ≤ 1 / 1000)
 
 ```
