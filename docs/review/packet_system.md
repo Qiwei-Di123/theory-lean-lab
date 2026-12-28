@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2ac80c6`, committed `2026-12-28 17:11:30 +0000`)
-- **Generated**: `2026-12-28 17:16 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 240 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `240` Lean files (`193,416` lines), **`1506`** public `theorem` declarations, **`835`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7c71ae5`, committed `2026-12-28 17:42:44 +0000`)
+- **Generated**: `2026-12-28 17:48 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 241 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `241` Lean files (`195,250` lines), **`1510`** public `theorem` declarations, **`836`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=52 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -192,6 +192,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`O-17`** | `O` | Adversarial Bandits (`EXP3`), Variance-Reduced `SVRG`, Zeroth-Order Smoothing & Prophet/Secretary Optimal Stopping | 🟡 PROTOTYPE | `O53` (238th Lean file, **2,288 verified declarations!** — completes Tier-17 quartet `{M-17, A-17, D-17, O-17}`!) — closes `O-10`'s bandit gap with full-trajectory recursive finite-tree **`EXP3`** (`≤ (log K)/η + η K T / 2`, optimal `η*` giving **`√(2 T K log K)`** for all `K ≥ 2, T ≥ 1`, exact 1-step unbiasedness & weighted 2nd moment `≤ K`); Johnson–Zhang (2013) **`SVRG`** in ANY real inner product space `E` (exact snapshot unbiasedness, `4 L` variance bound, `m`-step epoch contraction, & `ρ ≤ 1/2` at `η = 1/(10 L), m ≥ 50 L / μ`); `2^d` Rademacher **zeroth-order smoothing** (`L`-Lip bias `μ √d L`, `L₁`-smooth bias `(L₁/2) d μ²`, forward-diff gradient bias via Bessel, `2 d ‖∇f‖² + (L₁²/2) d³ μ²` 2nd moment, & exact central-diff zero bias on ALL symmetric quadratics); exact **Samuel-Cahn (1984) `1/2` Prophet Inequality** (all `n`, exact `p₀` cancellation!) & **Secretary Problem** exact unimodality `iff` + `1/e - 1/n` lower bound (`n ≥ 2`); plus `K=2, T=8` `4√(2 log 2)`, `L=10, μ=1, m=500`, 2D quadratic `= 9`, `n=2` prophet `1/(19/10)`, `secProb 3 2 = 1/2`, & `secProb 4 2 = 11/24` witnesses. Gap: adaptive/non-oblivious EXP3.P high-probability regret, `MeasureTheory` stochastic SVRG filtration & Bregman co-coercivity derivation from `L`-smoothness, and `Equiv.Perm (Fin n)` combinatorial reduction to `secProb`. |
 | **`M-18`** | `M` | VC Growth (`Pajor`/`Sauer–Shelah`/NFL), Full `n × n` Golden–Thompson, Matrix Hoeffding & Birkhoff–von Neumann Polytope | 🟡 PROTOTYPE | `M53` (239th Lean file, **2,333 verified declarations!** — opens Tier-18!) — **Pajor's Lemma** (`|ℋ| ≤ |shatteredSets ℋ|`), **Sauer–Shelah–Perles** (`∑_{j≤d} C(n, j)`), `(e n / d)^d` bound, exact tightness, & exact **VC No-Free-Lunch** (`≥ 1/4` over all `2^{2m}` labelings for any deterministic learner on `Fin (2m)`); full `n × n` real symmetric **Golden–Thompson `Tr(exp(A + B)) ≤ Tr(exp(A) exp(B))`** (4-line Löwner–Heinz, unique PD sqrt, `k`-th compound Cauchy–Binet, Abel Weyl log-majorization, `Tr((XY)^{2^r}) ≤ Tr(X^{2^r} Y^{2^r})`, & Lie–Trotter `ℓ_∞`-error convergence); cross-pillar **`A52.cosh_le_exp_half_sq` × Golden–Thompson Ahlswede–Winter Matrix Hoeffding** (sharp constant `1/2`, MGF `d exp(θ² V / 2)`, upper & two-sided spectral tails `d exp(-s²/(2V))`, `2 d exp(-s²/(2V))`); & full `n ≥ 1` **Birkhoff–von Neumann Theorem** (`≤ n²` permutations via Hall's Marriage Theorem); plus `n=4, d=2` Sauer–Shelah `= 11`, non-commuting `2×2` Golden–Thompson `2 cosh(√2) < 2 cosh(1)²`, & `3×3` BvN witnesses. Gap: Tropp's Matrix Bernstein/Freedman (Lieb's concavity), complex Hermitian Golden–Thompson, & Carathéodory `n² - 2n + 2` sharp BvN bound. |
 | **`A-18`** | `A` | Simplicial Hodge Decomposition, Finite-Group `G`-CNN Reps, Forman/Ollivier–Ricci Curvature & SSM Kalman Controllability | 🟡 PROTOTYPE | `A54` (240th Lean file, **2,344 verified declarations!**) — 3-term simplicial **Hodge Decomposition** (`Δ₁ = B₁ᵀ B₁ + B₂ B₂ᵀ` symmetric PSD, `L_down L_up = 0 = L_up L_down`, `ker Δ₁ = ker B₁ ∩ ker B₂ᵀ`, unique orthogonal `x = u + v + h` + Pythagorean norm, 3-term & arbitrary `L`-term **Euler–Poincaré**); arbitrary finite-group `G` **Weyl unitarization, Maschke's Theorem, complex Schur's Lemma, Schur matrix-element/character orthogonality & exact `G`-CNN equivariant layer dimension** `(1/|G|) ∑_g χ_σ(g) conj(χ_ρ(g))` via idempotent trace; triangle-augmented **Forman–Ricci** (`K_n = n`, triangle-free `≤ 0`, `K_d+K_d` bridge `4-2d` vs intra-clique `d-1`), weak Kantorovich duality, **Discrete Bonnet–Myers** `d ≤ 2 J_max/κ₀`, exact `K_n` **Ollivier–Ricci** `κ = (n-2)/(n-1)` & `d`-regular tree `W₁ = 3-4/d, κ = 4/d-2`; **Cayley–Hamilton** SSM horizon collapse (`T ≥ n`), **Kalman Gramian `iff`**, unique minimum-energy steering `(A^{T-1-k} B)ᵀ W_c⁻¹ x_f`, & observability duality; plus hollow/filled `K₃`, `ℤ₂` irreps, `K₄`/dumbbell/`3`-tree, & `n=2` Jordan-shift vs collision witnesses. Gap: `L`-term matrix-chain construction of `r k = rank B_k`, nonlinear simplicial/sheaf message passing, continuous-group compact Peter–Weyl reps, & full graph-metric Ollivier–Ricci on general graphs. |
+| **`D-18`** | `D` | Fluctuation Theorems (`Crooks`/`Jarzynski`/`TUR`), 1D/2D Ising & Wilson–Fisher RG, Fekete/Renewal/Kingman & BKT / LV Competition | 🟡 PROTOTYPE | `D54` (241st Lean file, **2,350 verified declarations!**) — finite path-space **Crooks Fluctuation Theorem** (`σ_F` vs `σ_R`), **IFT** `𝔼[e^{-σ_F}] = 1`, **2nd Law** `iff`, full `K`-step path-space **Jarzynski Equality** & work dissipation, **Schnakenberg EP & CTMC H-theorem** (`d/dt KL = -σ̇`), & sharp **Barato–Seifert TUR** `2(t-1)² ≤ (t²-1) log t` (`σ̇·2D/J² > 2` all `N`); exact `2×2` **1D Ising** `tr(T^N) = λ₊^N + λ₋^N` (all `N`), `ξ(K) ∈ [(1/4)e^{2K}, (1/2)e^{2K}] → ∞`, exact **decimation RG** (`tanh K' = tanh² K`, `K^[t] → 0`), exact **2D Kramers–Wannier** self-duality (`K_c = ½ log(1+√2)`), & 3-regime **Wilson–Fisher `φ⁴` RG ODE** (`ε < 0 / = 0 / > 0`, eigenvalue `-ε`); **Fekete's Subadditive Lemma**, **Renewal Inspection Paradox** (`μ + Var/μ`, uniform residual, geometric `t p`), & **Kingman's `n`-Coalescent** (`2(1-1/n) → 2`, `Var ≤ 4/3`, `2 H_{n-1}`); exact 3-regime **BKT hyperbolic RG** (`x²-Ay² = const`, superfluid `coth/csch`, separatrix `Θ(1/ℓ)`, vortex-plasma finite-scale blowup) & 4-regime **Lotka–Volterra competition** (global Goh–Volterra Lyapunov, bistable saddle, unconditional `α < 1 < β` exclusion); plus TUR `3 log 2`, `tr(T²)=4 cosh(2K)`, `(1,3)` paradox `5/2`, Kingman `n=4` (`3/2, 11/3`), & LV `±1/3` witnesses. Gap: continuous-state overdamped Langevin TUR, 2D Ising Onsager exact solution, Kingman stochastic coalescent coupling, & multi-species LV May complexity–stability. |
 
 
 ---
@@ -341,7 +342,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O52`** (4 thms): O52 (`O-16` | NEW Level-2 Frontier: Mechanism Design, Gale–Shapley Stable Matching, DRO Dualities & Rado–Edmon…
 - **`O53`** (6 thms): O53 (`O-17` | NEW Level-2 Frontier: EXP3 Adversarial Bandits, SVRG Variance Reduction, Zeroth-Order Smoothing …
 
-### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (51 modules)
+### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (52 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -393,6 +394,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D50`** (4 thms): D50 (`D-15` | NEW Level-2 Frontier: Lorenz Dissipative Chaos, Hopf Bifurcations, Lotka–Volterra & SIR/SIS `R₀ …
 - **`D51`** (4 thms): D51 (`D-16` | NEW Level-2 Frontier: Branching Processes & Percolation Threshold, Queueing Theory, Eigen Error …
 - **`D52`** (10 thms): D52 (`D-17` | NEW Level-2 Frontier: Li–Yorke Period-3 Chaos, Derrida REM Freezing Transition, Harris–FKG/Russo…
+- **`D54`** (4 thms): D54 (`D-18` | NEW Level-2 Frontier: Fluctuation Theorems & TUR, 1D/2D Ising & Wilson–Fisher RG, Fekete/Renewal…
 
 ### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (52 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -451,6 +453,159 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D54` — D54 (`D-18` | NEW Level-2 Frontier: Fluctuation Theorems & TUR, 1D/2D Ising & Wilson–Fisher RG, Fekete/Renewal/Kingman Coalescent & BKT / Lotka–Volterra Competition)
+*File*: `TheoryLab/NNSubRiemannian/D54FluctuationRGCoalescentAndBKT.lean` (1834 lines | 4 theorems, 1 lemmas, 16 defs)
+
+```lean
+theorem ising_rg_kramers_wannier_and_wilson_fisher :
+    (∀ K h : ℝ,
+      isingLamP K h + isingLamM K h = (isingT K h).trace ∧
+      isingLamP K h * isingLamM K h = (isingT K h).det ∧
+      (isingT K h).det = 2 * Real.sinh (2 * K) ∧
+      ∀ N : ℕ, ((isingT K h) ^ N).trace = isingLamP K h ^ N + isingLamM K h ^ N) ∧
+    (∀ K : ℝ, 0 < K →
+      isingLamP K 0 = 2 * Real.cosh K ∧
+      isingLamM K 0 = 2 * Real.sinh K ∧
+      isingLamM K 0 / isingLamP K 0 = Real.tanh K ∧
+      0 < isingXi K ∧
+      isingXi K ≤ (1 / 2 : ℝ) * Real.exp (2 * K) ∧
+      (Real.exp (-2 * K) ≤ 1 / 2 → (1 / 4 : ℝ) * Real.exp (2 * K) ≤ isingXi K) ∧
+      (∀ r : ℕ, Real.exp (-(r : ℝ) / isingXi K) = Real.tanh K ^ r)) ∧
+    Tendsto isingXi atTop atTop ∧
+    (∀ K : ℝ,
+      isingT K 0 * isingT K 0 = (2 * Real.sqrt (Real.cosh (2 * K))) • isingT (isingRG K) 0 ∧
+      Real.tanh (isingRG K) = Real.tanh K ^ 2 ∧
+      (∀ t : ℕ, Real.tanh (isingRG^[t] K) = Real.tanh K ^ (2 ^ t)) ∧
+      (0 ≤ K → Tendsto (fun t : ℕ => isingRG^[t] K) atTop (nhds 0))) ∧
+    (∀ K : ℝ, 0 < K →
+      0 < kwDual K ∧
+      Real.sinh (2 * K) * Real.sinh (2 * kwDual K) = 1 ∧
+      kwDual (kwDual K) = K ∧
+      (kwDual K = K ↔ K = (1 / 2 : ℝ) * Real.log (1 + Real.sqrt 2))) ∧
+    (∀ ε b u0 : ℝ, 0 < b → 0 < u0 →
+      (ε < 0 →
+        let u : ℝ → ℝ := fun t => u0 * Real.exp (ε * t) / (1 + (b * u0 / (-ε)) * (1 - Real.exp (ε * t)))
+        (∀ t ≥ 0, 0 < u t ∧ u t ≤ u0 * Real.exp (ε * t) ∧ HasDerivAt u (ε * u t - b * u t ^ 2) t) ∧
+        Tendsto u atTop (nhds 0)) ∧
+      (ε = 0 →
+        let u : ℝ → ℝ := fun t => u0 / (1 + b * u0 * t)
+        (∀ t ≥ 0, 0 < u t ∧ HasDerivAt u (-b * u t ^ 2) t) ∧
+        Tendsto u atTop (nhds 0)) ∧
+      (0 < ε →
+        let u : ℝ → ℝ := fun t => (ε / b) / (1 + (ε / (b * u0) - 1) * Real.exp (-ε * t))
+        (∀ t ≥ 0, 0 < u t ∧ HasDerivAt u (ε * u t - b * u t ^ 2) t) ∧
+        Tendsto u atTop (nhds (ε / b)) ∧
+        HasDerivAt (fun v => ε * v - b * v ^ 2) (-ε) (ε / b)))
+
+theorem fekete_renewal_and_kingman_coalescent.{u} {S : Type u} [Fintype S] :
+    (∀ (a : ℕ → ℝ) (L : ℝ),
+      (∀ m n, 1 ≤ m → 1 ≤ n → a (m + n) ≤ a m + a n) →
+      (∀ n, 1 ≤ n → L ≤ a n / (n : ℝ)) →
+      Tendsto (fun n : ℕ => a n / (n : ℝ)) atTop
+        (nhds (sInf {x : ℝ | ∃ m : ℕ, 1 ≤ m ∧ x = a m / (m : ℝ)}))) ∧
+    (∀ (p len : S → ℝ),
+      (∀ s, 0 ≤ p s) → ∑ s, p s = 1 → (∀ s, 0 < len s) →
+      let μ := ∑ s, p s * len s
+      let V := ∑ s, p s * (len s - μ) ^ 2
+      let pBias := fun s => p s * len s / μ
+      0 < μ ∧
+      (∀ s, 0 ≤ pBias s) ∧ ∑ s, pBias s = 1 ∧
+      ∑ s, pBias s * len s = μ + V / μ ∧
+      μ ≤ ∑ s, pBias s * len s ∧
+      ((∑ s, pBias s * len s = μ) ↔ ∀ s, 0 < p s → len s = μ) ∧
+      ∑ s, pBias s * (len s / 2) = μ / 2 + V / (2 * μ)) ∧
+    (∀ (p : ℝ) (t : ℕ), geomRenewalCount p t = (t : ℝ) * p) ∧
+    (∀ n : ℕ, 1 ≤ n → kingmanTMRCA n = 2 * (1 - 1 / (n : ℝ))) ∧
+    Tendsto kingmanTMRCA atTop (nhds 2) ∧
+    (∀ n : ℕ, kingmanVar n ≤ 4 / 3) ∧
+    (∀ n : ℕ, 1 ≤ n →
+      kingmanTotalBranch n = 2 * ∑ j ∈ Finset.range (n - 1), (1 : ℝ) / ((j : ℝ) + 1))
+
+theorem bkt_rg_and_lotka_volterra_competition :
+    (∀ (A : ℝ) (x y : ℝ → ℝ),
+      (∀ ℓ, HasDerivAt x (-A * y ℓ ^ 2) ℓ) → (∀ ℓ, HasDerivAt y (-x ℓ * y ℓ) ℓ) →
+      ∀ ℓ, x ℓ ^ 2 - A * y ℓ ^ 2 = x 0 ^ 2 - A * y 0 ^ 2) ∧
+    (∀ A a c : ℝ, 0 < A → 0 < a → 0 < c →
+      let x : ℝ → ℝ := fun ℓ => a * Real.cosh (a * ℓ + c) / Real.sinh (a * ℓ + c)
+      let y : ℝ → ℝ := fun ℓ => (a / Real.sqrt A) / Real.sinh (a * ℓ + c)
+      (∀ ℓ ≥ 0,
+        0 < y ℓ ∧ x ℓ ^ 2 - A * y ℓ ^ 2 = a ^ 2 ∧
+        HasDerivAt x (-A * y ℓ ^ 2) ℓ ∧ HasDerivAt y (-x ℓ * y ℓ) ℓ) ∧
+      Tendsto x atTop (nhds a) ∧ Tendsto y atTop (nhds 0)) ∧
+    (∀ A x0 : ℝ, 0 < A → 0 < x0 →
+      let x : ℝ → ℝ := fun ℓ => x0 / (1 + x0 * ℓ)
+      let y : ℝ → ℝ := fun ℓ => (x0 / Real.sqrt A) / (1 + x0 * ℓ)
+      (∀ ℓ ≥ 0,
+        x ℓ ^ 2 - A * y ℓ ^ 2 = 0 ∧
+        HasDerivAt x (-A * y ℓ ^ 2) ℓ ∧ HasDerivAt y (-x ℓ * y ℓ) ℓ) ∧
+      Tendsto x atTop (nhds 0) ∧ Tendsto y atTop (nhds 0)) ∧
+    (∀ A b θ0 : ℝ, 0 < A → 0 < b → 0 < θ0 → θ0 < Real.pi →
+      let x : ℝ → ℝ := fun ℓ => b * Real.cos (b * ℓ + θ0) / Real.sin (b * ℓ + θ0)
+      let y : ℝ → ℝ := fun ℓ => (b / Real.sqrt A) / Real.sin (b * ℓ + θ0)
+      let ℓStar := (Real.pi - θ0) / b
+      (∀ ℓ, 0 ≤ ℓ → ℓ < ℓStar →
+        0 < y ℓ ∧ x ℓ ^ 2 - A * y ℓ ^ 2 = -b ^ 2 ∧
+        HasDerivAt x (-A * y ℓ ^ 2) ℓ ∧ HasDerivAt y (-x ℓ * y ℓ) ℓ) ∧
+      Tendsto y (nhdsWithin ℓStar (Set.Iio ℓStar)) atTop) ∧
+    (∀ r1 r2 α β : ℝ, 0 < r1 → 0 < r2 → 0 < α → 0 < β →
+      (lvCompJac r1 r2 α β 0 0).trace = r1 + r2 ∧
+      (lvCompJac r1 r2 α β 0 0).det = r1 * r2 ∧
+      (lvCompJac r1 r2 α β 1 0).det = r1 * r2 * (β - 1) ∧
+      (lvCompJac r1 r2 α β 0 1).det = r1 * r2 * (α - 1) ∧
+      (α < 1 → β < 1 →
+        let xStar := (1 - α) / (1 - α * β)
+        let yStar := (1 - β) / (1 - α * β)
+        0 < xStar ∧ 0 < yStar ∧
+        (lvCompJac r1 r2 α β xStar yStar).trace < 0 ∧
+        0 < (lvCompJac r1 r2 α β xStar yStar).det ∧
+        ∀ (x y : ℝ → ℝ) (t : ℝ), 0 < x t → 0 < y t →
+          HasDerivAt x (r1 * x t * (1 - x t - α * y t)) t →
+          HasDerivAt y (r2 * y t * (1 - y t - β * x t)) t →
+          let V := fun s =>
+            (β / r1) * (x s - xStar - xStar * Real.log (x s / xStar)) +
+            (α / r2) * (y s - yStar - yStar * Real.log (y s / yStar))
+          0 ≤ V t ∧ (V t = 0 ↔ x t = xStar ∧ y t = yStar) ∧
+          HasDerivAt V
+            (-(β * (x t - xStar) ^ 2 + 2 * α * β * (x t - xStar) * (y t - yStar) +
+              α * (y t - yStar) ^ 2)) t ∧
+          (β * (x t - xStar) ^ 2 + 2 * α * β * (x t - xStar) * (y t - yStar) +
+            α * (y t - yStar) ^ 2) ≥
+            (1 - Real.sqrt (α * β)) * (β * (x t - xStar) ^ 2 + α * (y t - yStar) ^ 2)) ∧
+      (1 < α → 1 < β →
+        let xStar := (1 - α) / (1 - α * β)
+        let yStar := (1 - β) / (1 - α * β)
+        0 < xStar ∧ 0 < yStar ∧
+        (lvCompJac r1 r2 α β xStar yStar).det < 0 ∧
+        (lvCompJac r1 r2 α β 1 0).trace < 0 ∧ 0 < (lvCompJac r1 r2 α β 1 0).det ∧
+        (lvCompJac r1 r2 α β 0 1).trace < 0 ∧ 0 < (lvCompJac r1 r2 α β 0 1).det) ∧
+      (α < 1 → 1 < β →
+        (lvCompJac r1 r2 α β 1 0).trace < 0 ∧ 0 < (lvCompJac r1 r2 α β 1 0).det ∧
+        (lvCompJac r1 r2 α β 0 1).det < 0 ∧
+        ∃ γ κ : ℝ, 0 < γ ∧ 0 < κ ∧
+          ∀ (x y : ℝ → ℝ) (t : ℝ), 0 < x t → 0 < y t →
+            HasDerivAt x (r1 * x t * (1 - x t - α * y t)) t →
+            HasDerivAt y (r2 * y t * (1 - y t - β * x t)) t →
+            HasDerivAt (fun s => Real.log (y s) - γ * Real.log (x s))
+              ((r2 * (1 - y t - β * x t)) - γ * (r1 * (1 - x t - α * y t))) t ∧
+            (r2 * (1 - y t - β * x t)) - γ * (r1 * (1 - x t - α * y t)) ≤ -κ))
+
+theorem ness_rg_coalescent_bkt_d54_witness :
+    (let J := ((2 : ℝ) - 1) / 3
+     let D := ((2 : ℝ) + 1) / (2 * 9)
+     let σdot := ((2 : ℝ) - 1) * Real.log (2 / 1)
+     σdot * (2 * D) / J ^ 2 = 3 * Real.log 2 ∧ 2 < 3 * Real.log 2) ∧
+    (∀ K : ℝ, ((isingT K 0) ^ 2).trace = 4 * Real.cosh (2 * K)) ∧
+    (kwDual ((1 / 2 : ℝ) * Real.log (1 + Real.sqrt 2)) = (1 / 2 : ℝ) * Real.log (1 + Real.sqrt 2)) ∧
+    (let p : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     let len : Fin 2 → ℝ := ![1, 3]
+     ∑ s : Fin 2, p s * len s = 2 ∧
+     ∑ s : Fin 2, (p s * len s / 2) * len s = 5 / 2) ∧
+    (kingmanTMRCA 4 = 3 / 2 ∧ kingmanVar 4 ≤ 4 / 3 ∧ kingmanTotalBranch 4 = 11 / 3) ∧
+    ((lvCompJac 1 1 (1 / 2) (1 / 2) (2 / 3) (2 / 3)).det = 1 / 3 ∧
+     (lvCompJac 1 1 2 2 (1 / 3) (1 / 3)).det = -1 / 3)
+
+```
 
 ### `A54` — A54 (`A-18` | NEW Level-2 Frontier: Simplicial Hodge Decomposition & Euler–Poincaré, Finite-Group Representation Theory for `G`-CNNs, Forman/Ollivier–Ricci Graph Curvature & Bonnet
 *File*: `TheoryLab/NNSubRiemannian/A54HodgeSchurCurvatureAndKalman.lean` (1889 lines | 5 theorems, 6 lemmas, 17 defs)
@@ -608,85 +763,5 @@ theorem hodge_schur_curvature_kalman_a54_witness :
      Module.finrank ℝ (LinearMap.ker (hodgeLap1 B₁ B₂_filled).mulVecLin) = 0) ∧
     (let ρTriv : Multiplicative (ZMod 2) →* Matrix (Fin 1) (Fin 1) ℂ :=
        { toFun
-
-```
-
-### `M53` — M53 (`M-18` | NEW Level-2 Frontier: Sauer–Shelah–Perles / VC-NFL, Golden–Thompson Trace Inequality, Ahlswede–Winter Matrix Hoeffding & Birkhoff–von Neumann)
-*File*: `TheoryLab/NNSubRiemannian/M53SauerShelahGoldenThompsonAndBvN.lean` (2831 lines | 7 theorems, 38 lemmas, 12 defs)
-
-```lean
-theorem pajor_lemma : ∀ (n : ℕ) (ℋ : Finset (Finset (Fin n))),
-    ℋ.card ≤ (shatteredSets ℋ).card
-
-theorem pajor_sauer_shelah_and_nfl :
-    (∀ {n d : ℕ} (ℋ : Finset (Finset (Fin n))),
-      (∀ S : Finset (Fin n), Shatters ℋ S → S.card ≤ d) →
-      ℋ.card ≤ ∑ j ∈ Finset.range (d + 1), Nat.choose n j) ∧
-    (∀ {n d : ℕ}, 1 ≤ d → d ≤ n →
-      (∑ j ∈ Finset.range (d + 1), (Nat.choose n j : ℝ)) ≤ (Real.exp 1 * (n : ℝ) / (d : ℝ)) ^ d) ∧
-    (∀ n d : ℕ,
-      let ℋ : Finset (Finset (Fin n)) := Finset.univ.filter fun A => A.card ≤ d
-      (∀ S : Finset (Fin n), Shatters ℋ S → S.card ≤ d) ∧
-      ℋ.card = ∑ j ∈ Finset.range (d + 1), Nat.choose n j) ∧
-    (∀ {m : ℕ}, 1 ≤ m →
-      ∀ (learner : (Fin m → Fin (2 * m) × Bool) → Fin (2 * m) → Bool)
-        (xs : Fin m → Fin (2 * m)),
-      (1 / (2 : ℝ) ^ (2 * m)) *
-        ∑ f : Fin (2 * m) → Bool,
-          ((Finset.univ.filter fun z : Fin (2 * m) =>
-              learner (fun i => (xs i, f (xs i))) z ≠ f z).card : ℝ) / (2 * m : ℝ) ≥ 1 / 4 ∧
-      ∃ f : Fin (2 * m) → Bool,
-        (1 / 4 : ℝ) ≤
-          ((Finset.univ.filter fun z : Fin (2 * m) =>
-              learner (fun i => (xs i, f (xs i))) z ≠ f z).card : ℝ) / (2 * m : ℝ))
-
-theorem trace_pow_mul_le_trace_mul_pow {n : ℕ} {X Y : Matrix (Fin n) (Fin n) ℝ}
-    (hX : IsSymPD X) (hY : IsSymPD Y) (r : ℕ) :
-    ((X * Y) ^ (2 ^ r)).trace ≤ (X ^ (2 ^ r) * Y ^ (2 ^ r)).trace
-
-theorem golden_thompson_inequality {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
-    (hA : A.IsSymm) (hB : B.IsSymm) :
-    (matExp (A + B)).trace ≤ (matExp A * matExp B).trace
-
-theorem ahlswede_winter_matrix_hoeffding {d : ℕ}
-    (ms : List ℕ) (ps : ∀ k : Fin ms.length, Fin (ms.get k) → ℝ)
-    (Xs : ∀ k : Fin ms.length, Fin (ms.get k) → Matrix (Fin d) (Fin d) ℝ)
-    (cs : Fin ms.length → ℝ)
-    (hc_nn : ∀ k, 0 ≤ cs k)
-    (hp_nn : ∀ k s, 0 ≤ ps k s) (hp_sum : ∀ k, ∑ s, ps k s = 1)
-    (hsym : ∀ k s, (Xs k s).IsSymm)
-    (hmean : ∀ k, ∑ s, ps k s • Xs k s = 0)
-    (hsq : ∀ k s, LoewnerLe (Xs k s * Xs k s) ((cs k) ^ 2 • 1)) :
-    let V : ℝ := ∑ k : Fin ms.length, (cs k) ^ 2
-    let pΩ : (∀ k : Fin ms.length, Fin (ms.get k)) → ℝ := fun ω => ∏ k, ps k (ω k)
-    let SΩ : (∀ k : Fin ms.length, Fin (ms.get k)) → Matrix (Fin d) (Fin d) ℝ :=
-      fun ω => ∑ k, Xs k (ω k)
-    (∀ θ : ℝ, ∑ ω, pΩ ω * (matExp (θ • SΩ ω)).trace ≤ (d : ℝ) * Real.exp (θ ^ 2 * V / 2)) ∧
-    (0 < V → ∀ s : ℝ, 0 ≤ s →
-      (open Classical in ∑ ω, if (∃ v : Fin d → ℝ, v ≠ 0 ∧ s * dotProduct v v ≤ dotProduct v ((SΩ ω).mulVec v))
-          then pΩ ω else 0) ≤ (d : ℝ) * Real.exp (-s ^ 2 / (2 * V))) ∧
-    (0 < V → ∀ s : ℝ, 0 ≤ s →
-      (open Classical in ∑ ω, if (∃ v : Fin d → ℝ, v ≠ 0 ∧ s * dotProduct v v ≤ |dotProduct v ((SΩ ω).mulVec v)|)
-          then pΩ ω else 0) ≤ 2 * (d : ℝ) * Real.exp (-s ^ 2 / (2 * V)))
-
-theorem birkhoff_von_neumann {n : ℕ} (hn : 1 ≤ n) {M : Matrix (Fin n) (Fin n) ℝ} (hM : IsDoublyStoch M) :
-    ∃ (ws : List (ℝ × Equiv.Perm (Fin n))),
-      ws.length ≤ n * n ∧
-      (∀ p ∈ ws, 0 < p.1) ∧
-      (ws.map Prod.fst).sum = 1 ∧
-      M = (ws.map (fun p => p.1 • permMat p.2)).sum
-
-theorem sauer_gt_hoeffding_bvn_m53_witness :
-    ((Finset.univ.filter (fun A : Finset (Fin 4) => A.card ≤ 2)).card = 11) ∧
-    (let A : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 0], ![0, -1]]
-     let B : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 1], ![1, 0]]
-     (matExp (A + B)).trace ≤ (matExp A * matExp B).trace ∧
-     2 * Real.cosh (Real.sqrt 2) < 2 * (Real.cosh 1) ^ 2) ∧
-    ((2 : ℝ) * Real.exp (-(2 : ℝ) ^ 2 / (2 * 1)) = 2 * Real.exp (-2)) ∧
-    (let M : Matrix (Fin 3) (Fin 3) ℝ := ![![1/2, 1/2, 0], ![0, 1/2, 1/2], ![1/2, 0, 1/2]]
-     IsDoublyStoch M ∧
-     ∃ ws : List (ℝ × Equiv.Perm (Fin 3)),
-       ws.length ≤ 9 ∧ (∀ p ∈ ws, 0 < p.1) ∧ (ws.map Prod.fst).sum = 1 ∧
-       M = (ws.map (fun p => p.1 • permMat p.2)).sum)
 
 ```

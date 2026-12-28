@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "2ac80c6",
-  "commit_date": "2026-12-28 17:11:30 +0000",
-  "generated_at": "2026-12-28 17:16 UTC",
+  "commit_sha": "7c71ae5",
+  "commit_date": "2026-12-28 17:42:44 +0000",
+  "generated_at": "2026-12-28 17:48 UTC",
   "integrity_passed": true,
-  "total_lean_files": 240,
-  "total_lines": 193416,
-  "total_theorems": 1506,
-  "total_lemmas": 835,
+  "total_lean_files": 241,
+  "total_lines": 195250,
+  "total_theorems": 1510,
+  "total_lemmas": 836,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 52,
     "O": 52,
-    "D": 51,
+    "D": 52,
     "M": 52
   },
   "recent_modules": [
+    {
+      "id": "D54",
+      "title": "D54 (`D-18` | NEW Level-2 Frontier: Fluctuation Theorems & TUR, 1D/2D Ising & Wilson–Fisher RG, Fekete/Renewal/Kingman Coalescent & BKT / Lotka–Volterra Competition)",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/D54FluctuationRGCoalescentAndBKT.lean"
+    },
     {
       "id": "A54",
       "title": "A54 (`A-18` | NEW Level-2 Frontier: Simplicial Hodge Decomposition & Euler–Poincaré, Finite-Group Representation Theory for `G`-CNNs, Forman/Ollivier–Ricci Graph Curvature & Bonnet",
@@ -71,26 +77,20 @@
       "title": "A51 (`A-16` | NEW Level-2 Frontier: Boolean Walsh–Fourier Analysis, Bonami–Beckner Hypercontractivity, Noise Stability & Kalai's Fourier Proof of Arrow's Impossibility Theorem)",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/A51BooleanFourierHypercontractivityAndArrow.lean"
-    },
-    {
-      "id": "M51",
-      "title": "M51 (`M-16` | NEW Level-2 Frontier: Coding Bounds, Reed–Solomon MDS, Bell–CHSH Tsirelson `2√2` & Quantum Information)",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/M51CodingBoundsBellTsirelsonAndQuantum.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 135.7,
-      "est_tokens": 38911
+      "size_kb": 141.5,
+      "est_tokens": 40502
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 43.7,
-      "est_tokens": 11954
+      "size_kb": 44.8,
+      "est_tokens": 12216
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -107,8 +107,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 284.7,
-      "est_tokens": 76959
+      "size_kb": 293.1,
+      "est_tokens": 79249
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1387.7,
-      "est_tokens": 376904
+      "size_kb": 1396.2,
+      "est_tokens": 379194
     }
   }
 }

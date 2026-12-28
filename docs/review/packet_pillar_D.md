@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2ac80c6`, committed `2026-12-28 17:11:30 +0000`)
-- **Generated**: `2026-12-28 17:16 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 240 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `240` Lean files (`193,416` lines), **`1506`** public `theorem` declarations, **`835`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7c71ae5`, committed `2026-12-28 17:42:44 +0000`)
+- **Generated**: `2026-12-28 17:48 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 241 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `241` Lean files (`195,250` lines), **`1510`** public `theorem` declarations, **`836`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=52 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
 
 ---
-## All 51 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 52 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -4704,5 +4704,158 @@ theorem sandpile_moran_and_d52_witness :
       then 1 else 0) = 1 / 2) ∧
     (let G : SandpileGraph 2 :=
        { adj
+
+```
+
+### `D54` — D54 (`D-18` | NEW Level-2 Frontier: Fluctuation Theorems & TUR, 1D/2D Ising & Wilson–Fisher RG, Fekete/Renewal/Kingman Coalescent & BKT / Lotka–Volterra Competition)
+*File*: `TheoryLab/NNSubRiemannian/D54FluctuationRGCoalescentAndBKT.lean` (1834 lines | 4 theorems, 1 lemmas, 16 defs)
+
+```lean
+theorem ising_rg_kramers_wannier_and_wilson_fisher :
+    (∀ K h : ℝ,
+      isingLamP K h + isingLamM K h = (isingT K h).trace ∧
+      isingLamP K h * isingLamM K h = (isingT K h).det ∧
+      (isingT K h).det = 2 * Real.sinh (2 * K) ∧
+      ∀ N : ℕ, ((isingT K h) ^ N).trace = isingLamP K h ^ N + isingLamM K h ^ N) ∧
+    (∀ K : ℝ, 0 < K →
+      isingLamP K 0 = 2 * Real.cosh K ∧
+      isingLamM K 0 = 2 * Real.sinh K ∧
+      isingLamM K 0 / isingLamP K 0 = Real.tanh K ∧
+      0 < isingXi K ∧
+      isingXi K ≤ (1 / 2 : ℝ) * Real.exp (2 * K) ∧
+      (Real.exp (-2 * K) ≤ 1 / 2 → (1 / 4 : ℝ) * Real.exp (2 * K) ≤ isingXi K) ∧
+      (∀ r : ℕ, Real.exp (-(r : ℝ) / isingXi K) = Real.tanh K ^ r)) ∧
+    Tendsto isingXi atTop atTop ∧
+    (∀ K : ℝ,
+      isingT K 0 * isingT K 0 = (2 * Real.sqrt (Real.cosh (2 * K))) • isingT (isingRG K) 0 ∧
+      Real.tanh (isingRG K) = Real.tanh K ^ 2 ∧
+      (∀ t : ℕ, Real.tanh (isingRG^[t] K) = Real.tanh K ^ (2 ^ t)) ∧
+      (0 ≤ K → Tendsto (fun t : ℕ => isingRG^[t] K) atTop (nhds 0))) ∧
+    (∀ K : ℝ, 0 < K →
+      0 < kwDual K ∧
+      Real.sinh (2 * K) * Real.sinh (2 * kwDual K) = 1 ∧
+      kwDual (kwDual K) = K ∧
+      (kwDual K = K ↔ K = (1 / 2 : ℝ) * Real.log (1 + Real.sqrt 2))) ∧
+    (∀ ε b u0 : ℝ, 0 < b → 0 < u0 →
+      (ε < 0 →
+        let u : ℝ → ℝ := fun t => u0 * Real.exp (ε * t) / (1 + (b * u0 / (-ε)) * (1 - Real.exp (ε * t)))
+        (∀ t ≥ 0, 0 < u t ∧ u t ≤ u0 * Real.exp (ε * t) ∧ HasDerivAt u (ε * u t - b * u t ^ 2) t) ∧
+        Tendsto u atTop (nhds 0)) ∧
+      (ε = 0 →
+        let u : ℝ → ℝ := fun t => u0 / (1 + b * u0 * t)
+        (∀ t ≥ 0, 0 < u t ∧ HasDerivAt u (-b * u t ^ 2) t) ∧
+        Tendsto u atTop (nhds 0)) ∧
+      (0 < ε →
+        let u : ℝ → ℝ := fun t => (ε / b) / (1 + (ε / (b * u0) - 1) * Real.exp (-ε * t))
+        (∀ t ≥ 0, 0 < u t ∧ HasDerivAt u (ε * u t - b * u t ^ 2) t) ∧
+        Tendsto u atTop (nhds (ε / b)) ∧
+        HasDerivAt (fun v => ε * v - b * v ^ 2) (-ε) (ε / b)))
+
+theorem fekete_renewal_and_kingman_coalescent.{u} {S : Type u} [Fintype S] :
+    (∀ (a : ℕ → ℝ) (L : ℝ),
+      (∀ m n, 1 ≤ m → 1 ≤ n → a (m + n) ≤ a m + a n) →
+      (∀ n, 1 ≤ n → L ≤ a n / (n : ℝ)) →
+      Tendsto (fun n : ℕ => a n / (n : ℝ)) atTop
+        (nhds (sInf {x : ℝ | ∃ m : ℕ, 1 ≤ m ∧ x = a m / (m : ℝ)}))) ∧
+    (∀ (p len : S → ℝ),
+      (∀ s, 0 ≤ p s) → ∑ s, p s = 1 → (∀ s, 0 < len s) →
+      let μ := ∑ s, p s * len s
+      let V := ∑ s, p s * (len s - μ) ^ 2
+      let pBias := fun s => p s * len s / μ
+      0 < μ ∧
+      (∀ s, 0 ≤ pBias s) ∧ ∑ s, pBias s = 1 ∧
+      ∑ s, pBias s * len s = μ + V / μ ∧
+      μ ≤ ∑ s, pBias s * len s ∧
+      ((∑ s, pBias s * len s = μ) ↔ ∀ s, 0 < p s → len s = μ) ∧
+      ∑ s, pBias s * (len s / 2) = μ / 2 + V / (2 * μ)) ∧
+    (∀ (p : ℝ) (t : ℕ), geomRenewalCount p t = (t : ℝ) * p) ∧
+    (∀ n : ℕ, 1 ≤ n → kingmanTMRCA n = 2 * (1 - 1 / (n : ℝ))) ∧
+    Tendsto kingmanTMRCA atTop (nhds 2) ∧
+    (∀ n : ℕ, kingmanVar n ≤ 4 / 3) ∧
+    (∀ n : ℕ, 1 ≤ n →
+      kingmanTotalBranch n = 2 * ∑ j ∈ Finset.range (n - 1), (1 : ℝ) / ((j : ℝ) + 1))
+
+theorem bkt_rg_and_lotka_volterra_competition :
+    (∀ (A : ℝ) (x y : ℝ → ℝ),
+      (∀ ℓ, HasDerivAt x (-A * y ℓ ^ 2) ℓ) → (∀ ℓ, HasDerivAt y (-x ℓ * y ℓ) ℓ) →
+      ∀ ℓ, x ℓ ^ 2 - A * y ℓ ^ 2 = x 0 ^ 2 - A * y 0 ^ 2) ∧
+    (∀ A a c : ℝ, 0 < A → 0 < a → 0 < c →
+      let x : ℝ → ℝ := fun ℓ => a * Real.cosh (a * ℓ + c) / Real.sinh (a * ℓ + c)
+      let y : ℝ → ℝ := fun ℓ => (a / Real.sqrt A) / Real.sinh (a * ℓ + c)
+      (∀ ℓ ≥ 0,
+        0 < y ℓ ∧ x ℓ ^ 2 - A * y ℓ ^ 2 = a ^ 2 ∧
+        HasDerivAt x (-A * y ℓ ^ 2) ℓ ∧ HasDerivAt y (-x ℓ * y ℓ) ℓ) ∧
+      Tendsto x atTop (nhds a) ∧ Tendsto y atTop (nhds 0)) ∧
+    (∀ A x0 : ℝ, 0 < A → 0 < x0 →
+      let x : ℝ → ℝ := fun ℓ => x0 / (1 + x0 * ℓ)
+      let y : ℝ → ℝ := fun ℓ => (x0 / Real.sqrt A) / (1 + x0 * ℓ)
+      (∀ ℓ ≥ 0,
+        x ℓ ^ 2 - A * y ℓ ^ 2 = 0 ∧
+        HasDerivAt x (-A * y ℓ ^ 2) ℓ ∧ HasDerivAt y (-x ℓ * y ℓ) ℓ) ∧
+      Tendsto x atTop (nhds 0) ∧ Tendsto y atTop (nhds 0)) ∧
+    (∀ A b θ0 : ℝ, 0 < A → 0 < b → 0 < θ0 → θ0 < Real.pi →
+      let x : ℝ → ℝ := fun ℓ => b * Real.cos (b * ℓ + θ0) / Real.sin (b * ℓ + θ0)
+      let y : ℝ → ℝ := fun ℓ => (b / Real.sqrt A) / Real.sin (b * ℓ + θ0)
+      let ℓStar := (Real.pi - θ0) / b
+      (∀ ℓ, 0 ≤ ℓ → ℓ < ℓStar →
+        0 < y ℓ ∧ x ℓ ^ 2 - A * y ℓ ^ 2 = -b ^ 2 ∧
+        HasDerivAt x (-A * y ℓ ^ 2) ℓ ∧ HasDerivAt y (-x ℓ * y ℓ) ℓ) ∧
+      Tendsto y (nhdsWithin ℓStar (Set.Iio ℓStar)) atTop) ∧
+    (∀ r1 r2 α β : ℝ, 0 < r1 → 0 < r2 → 0 < α → 0 < β →
+      (lvCompJac r1 r2 α β 0 0).trace = r1 + r2 ∧
+      (lvCompJac r1 r2 α β 0 0).det = r1 * r2 ∧
+      (lvCompJac r1 r2 α β 1 0).det = r1 * r2 * (β - 1) ∧
+      (lvCompJac r1 r2 α β 0 1).det = r1 * r2 * (α - 1) ∧
+      (α < 1 → β < 1 →
+        let xStar := (1 - α) / (1 - α * β)
+        let yStar := (1 - β) / (1 - α * β)
+        0 < xStar ∧ 0 < yStar ∧
+        (lvCompJac r1 r2 α β xStar yStar).trace < 0 ∧
+        0 < (lvCompJac r1 r2 α β xStar yStar).det ∧
+        ∀ (x y : ℝ → ℝ) (t : ℝ), 0 < x t → 0 < y t →
+          HasDerivAt x (r1 * x t * (1 - x t - α * y t)) t →
+          HasDerivAt y (r2 * y t * (1 - y t - β * x t)) t →
+          let V := fun s =>
+            (β / r1) * (x s - xStar - xStar * Real.log (x s / xStar)) +
+            (α / r2) * (y s - yStar - yStar * Real.log (y s / yStar))
+          0 ≤ V t ∧ (V t = 0 ↔ x t = xStar ∧ y t = yStar) ∧
+          HasDerivAt V
+            (-(β * (x t - xStar) ^ 2 + 2 * α * β * (x t - xStar) * (y t - yStar) +
+              α * (y t - yStar) ^ 2)) t ∧
+          (β * (x t - xStar) ^ 2 + 2 * α * β * (x t - xStar) * (y t - yStar) +
+            α * (y t - yStar) ^ 2) ≥
+            (1 - Real.sqrt (α * β)) * (β * (x t - xStar) ^ 2 + α * (y t - yStar) ^ 2)) ∧
+      (1 < α → 1 < β →
+        let xStar := (1 - α) / (1 - α * β)
+        let yStar := (1 - β) / (1 - α * β)
+        0 < xStar ∧ 0 < yStar ∧
+        (lvCompJac r1 r2 α β xStar yStar).det < 0 ∧
+        (lvCompJac r1 r2 α β 1 0).trace < 0 ∧ 0 < (lvCompJac r1 r2 α β 1 0).det ∧
+        (lvCompJac r1 r2 α β 0 1).trace < 0 ∧ 0 < (lvCompJac r1 r2 α β 0 1).det) ∧
+      (α < 1 → 1 < β →
+        (lvCompJac r1 r2 α β 1 0).trace < 0 ∧ 0 < (lvCompJac r1 r2 α β 1 0).det ∧
+        (lvCompJac r1 r2 α β 0 1).det < 0 ∧
+        ∃ γ κ : ℝ, 0 < γ ∧ 0 < κ ∧
+          ∀ (x y : ℝ → ℝ) (t : ℝ), 0 < x t → 0 < y t →
+            HasDerivAt x (r1 * x t * (1 - x t - α * y t)) t →
+            HasDerivAt y (r2 * y t * (1 - y t - β * x t)) t →
+            HasDerivAt (fun s => Real.log (y s) - γ * Real.log (x s))
+              ((r2 * (1 - y t - β * x t)) - γ * (r1 * (1 - x t - α * y t))) t ∧
+            (r2 * (1 - y t - β * x t)) - γ * (r1 * (1 - x t - α * y t)) ≤ -κ))
+
+theorem ness_rg_coalescent_bkt_d54_witness :
+    (let J := ((2 : ℝ) - 1) / 3
+     let D := ((2 : ℝ) + 1) / (2 * 9)
+     let σdot := ((2 : ℝ) - 1) * Real.log (2 / 1)
+     σdot * (2 * D) / J ^ 2 = 3 * Real.log 2 ∧ 2 < 3 * Real.log 2) ∧
+    (∀ K : ℝ, ((isingT K 0) ^ 2).trace = 4 * Real.cosh (2 * K)) ∧
+    (kwDual ((1 / 2 : ℝ) * Real.log (1 + Real.sqrt 2)) = (1 / 2 : ℝ) * Real.log (1 + Real.sqrt 2)) ∧
+    (let p : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     let len : Fin 2 → ℝ := ![1, 3]
+     ∑ s : Fin 2, p s * len s = 2 ∧
+     ∑ s : Fin 2, (p s * len s / 2) * len s = 5 / 2) ∧
+    (kingmanTMRCA 4 = 3 / 2 ∧ kingmanVar 4 ≤ 4 / 3 ∧ kingmanTotalBranch 4 = 11 / 3) ∧
+    ((lvCompJac 1 1 (1 / 2) (1 / 2) (2 / 3) (2 / 3)).det = 1 / 3 ∧
+     (lvCompJac 1 1 2 2 (1 / 3) (1 / 3)).det = -1 / 3)
 
 ```

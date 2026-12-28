@@ -7377,4 +7377,46 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 240 个 Lean 文件里程碑，开辟全新 `A-18` 前沿！已队列化 `D54` [`D-18`：非平衡涨落定理 / Jarzynski / Schnakenberg / TUR、1D/2D Ising 与 Wilson–Fisher RG、Fekete / 更新检查悖论 / Kingman 溯祖、BKT 双曲 RG 与 Lotka–Volterra 竞争相图]！**）。
 ---
 
+## 2026-12-28 · D54 验真卡片：【开辟全新 Level-2 前沿 `D-18` · **第 241 个 Lean 文件！**】涨落定理 / Jarzynski / Schnakenberg / TUR、1D/2D Ising 与 Wilson–Fisher RG、Fekete / 更新检查悖论 / Kingman 溯祖、BKT 双曲 RG 与 Lotka–Volterra 竞争相图
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**6/6 公开定理与引理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**，仅 2 条无害 lint 警告；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52350221096` / `job 161915676022` / `commit 7c71ae5`，`7986/7986` jobs，`D54` 编译 **`31s`**，`TheoryLab` **`3.8s`**，`check_integrity.py` **241** 文件通过，`Checked 2350 declarations (visited 67399 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **6/6 逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D54FluctuationRGCoalescentAndBKT.lean`
+
+### 一句话白话
+**开辟全新 `D-18` 非平衡动力学前沿，一次性锁死统计物理、重整化群、随机过程与非线性生态/拓扑相变的四大经典体系：① Crooks 涨落定理（并抓出且修复 `pF ≠ pR` 时 `σ_F` vs `σ_R` 的真实不对称细节！）、全路径空间 `K`-步 Jarzynski 等式、Schnakenberg 熵产生 / CTMC H-定理与锋利的 Barato–Seifert 热力学不确定性关系（TUR）；② 1D Ising 精确转移矩阵、关联长度发散与抽取 RG（严格证明 1D 无有限温度相变！）、2D Kramers–Wannier 自对偶不动点 `½ log(1+√2)` 及 Wilson–Fisher `φ⁴` 一圈 RG 三态分岔；③ Fekete 次可加引理、更新检查悖论与 Kingman `n`-溯祖（`T_MRCA → 2` 且 `Var ≤ 4/3`，而总枝长 `2 H_{n-1}` 对数发散！）；④ BKT 双曲边缘 RG 的完整三态闭式解析解（超流固定线、边缘分界线、有限尺度涡旋发散）及 2 物种 Lotka–Volterra 竞争的全局 Goh–Volterra Lyapunov 共存与无条件竞争排斥！**
+1. **涨落定理、Jarzynski、Schnakenberg 与 TUR（`tur_elem_ineq` + `fluctuation_jarzynski_schnakenberg_and_tur`）**：
+   - 在任意有限路径空间 `Ω` 上锁死 **Crooks 定理** `∑_{σ_F=s} pF = e^s ∑_{σ_R=-s} pR`、**积分涨落定理** `𝔼[e^{-σ_F}] = 1` 及 **热力学第二定律** `𝔼[σ_F] ≥ 0`（等号充要条件：微观可逆 `pF ω = pR (rev ω)`）；
+   - 在完整路径空间 `Fin (K + 1) → S` 上对任意 `K` 步协议证出 **Jarzynski 等式** `𝔼[e^{-βW}] = Z_K / Z_0 = e^{-βΔF}` 与功损不等式 `ΔF ≤ 𝔼[W]`；
+   - 证出 **Schnakenberg 熵产生** `σ̇ ≥ 0`（`= 0 ↔` 细致平衡）、精确 `HasDerivAt` **CTMC H-定理** `d/dt KL(p_t ‖ π) = -σ̇(p_t) ≤ 0`，以及由锋利初等不等式 `2(t-1)² ≤ (t²-1) log t` 导出的 `N`-无关环路 **TUR** `σ̇ · (2D) / J² > 2`！
+2. **1D/2D Ising 与 Wilson–Fisher RG（`ising_rg_kramers_wannier_and_wilson_fisher`）**：
+   - 2×2 转移矩阵对全部 `N : ℕ` 满足 `tr(T^N) = λ₊^N + λ₋^N`（Cayley–Hamilton 递推），零场关联长度精确夹逼 `(1/4)e^{2K} ≤ ξ(K) ≤ (1/2)e^{2K} → +∞`，抽取 RG 严格给出 `tanh K' = tanh² K` 并推出全部 `K ≥ 0` 有 `K^[t] → 0`（无有限温度相变！）；
+   - 2D **Kramers–Wannier 自对偶**对合 `sinh(2K) sinh(2K*) = 1` 唯一正不动点 `K_c = ½ log(1 + √2)`；
+   - **Wilson–Fisher `φ⁴` 一圈 ODE** `u' = ε u - b u²` 三态闭式解（`ε < 0` 高斯稳定、`ε = 0` `Θ(1/t)`、`ε > 0` 跨临界分岔至 `u* = ε/b`，特征值 `-ε < 0`）。
+3. **Fekete、更新检查悖论与 Kingman 溯祖（`fekete_renewal_and_kingman_coalescent`）**：
+   - **Fekete 次可加引理** `a_n / n → inf_{m≥1} a_m / m`；
+   - **更新检查悖论** `𝔼_bias[T] = μ + Var(T)/μ ≥ μ`（等号 iff 几乎必然常数）、剩余寿命 `𝔼[R] = 𝔼[T²]/(2μ)`、几何更新 `𝔼[N_t] = t p`；
+   - **Kingman `n`-溯祖**：`𝔼[T_MRCA(n)] = 2(1 - 1/n) → 2`、`Var(T_MRCA(n)) ≤ 4/3`（全 `n` 一致上界！）、总枝长 `2 H_{n-1}`。
+4. **BKT 双曲 RG 与 Lotka–Volterra 竞争（`bkt_rg_and_lotka_volterra_competition`）**：
+   - **BKT 流** `x' = -A y², y' = -x y`：守恒双曲量 `x² - A y² = const`、超流相 `coth`/`csch` 收敛至 `(a, 0)`、分界线 `Θ(1/ℓ)`、涡旋等离子体 `cot`/`csc` 在有限尺度 `ℓ* = (π - θ₀)/b` 处发散至 `+∞`；
+   - **2 物种竞争**：4 个平衡点精确雅可比、`α, β < 1` 全局 **Goh–Volterra Lyapunov** 共存、`α, β > 1` 内部鞍点双稳态、以及 `α < 1 < β`（同时覆盖 `αβ ≤ 1` 与 `αβ > 1`！）无条件全局指数排斥 `y / x^γ → 0`。
+
+### 成立前提（与诚实审阅注记）
+- **四条主定理全部 `MATCHES`（零隐藏假设、零缩水）**；起草时还**主动抓出并修复**了 Crooks 定理在 `pF ≠ pR` 时的真实不对称细节（逆过程熵产生是 `σ_R = log(pR / (pF ∘ rev))` 而非 `σ_F`！）以及 TUR 不等式在 `t ∈ (0, 1)` 时必须写成对称形式 `2(t-1)² ≤ (t²-1) log t`！
+- 整体评定 **`MINOR_DIFF`** 仅含两条透明注记：① Jarzynski 采用 Crooks 标准离散协议平衡假设 `π_k T_k = π_k`；② 见证第 (3)/(5) 条直接验算数值实例而未重调主定理。
+- **工程优化记录**：拆出 `wilson_fisher_aux`、`ising_decimation_rg_aux` 与 `lv_coex_lyapunov_aux` 三个私有引理，彻底消除 200k-heartbeat 超时。
+
+### 极简具体例子（`ness_rg_coalescent_bkt_d54_witness`）
+- **TUR 环路 (`k₊ = 2, k₋ = 1, N = 3`)**：`σ̇ · (2D) / J² =` **`3 log 2 > 2`**（约 `2.079 > 2`）！
+- **1D Ising `N = 2` 与 2D KW 不动点**：`tr(T²) =` **`4 cosh(2K)`**（对一切 `K : ℝ`！），`kwDual(½ log(1+√2)) = ½ log(1+√2)`！
+- **检查悖论**：等概率取长度 `(1, 3)`（`μ = 2, V = 1`），随机时刻落入区间平均长度精确 **`5/2 > 2`**！
+- **Kingman `n = 4`**：`𝔼[T_MRCA] =` **`3/2`**，`Var ≤ 4/3`，总枝长 `L_4 =` **`11/3`**！
+- **Lotka–Volterra 竞争**：共存 `(α=β=1/2)` 在 `(2/3, 2/3)` 处 **`det J = +1/3`**；双稳 `(α=β=2)` 在 `(1/3, 1/3)` 处 **`det J = -1/3`**（鞍点）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D54FluctuationRGCoalescentAndBKT.lean` **6/6 公开定理/引理**，0 `sorry`、0 错误、0 自定义公理，仅 2 条无害 lint 提示）：`tur_elem_ineq`、`fluctuation_jarzynski_schnakenberg_and_tur`、`ising_rg_kramers_wannier_and_wilson_fisher`、`fekete_renewal_and_kingman_coalescent`、`bkt_rg_and_lotka_volterra_competition`、`ness_rg_coalescent_bkt_d54_witness`。
+- **Kernel 公理核查**：CI 全库 **`2350`** 条声明（`67399` 常量），`D54` 新增 **`6/6`**（`2344 + 6 = 2350`），逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 241 个 Lean 文件，开辟全新 `D-18` 前沿！已队列化 `O54` [`O-18`：共轭梯度与 `A45` Chebyshev 率、随机 Kaczmarz 与交替投影、Huber/中位数/几何中位数抗毁界与 Blackwell 可达性/遗憾匹配]，下一轮即可集齐 Tier-18 四件套！**）。
+---
+
+
 
