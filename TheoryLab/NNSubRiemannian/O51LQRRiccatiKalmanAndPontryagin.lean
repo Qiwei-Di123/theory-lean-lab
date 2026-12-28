@@ -1348,7 +1348,7 @@ theorem continuous_care_pontryagin_and_hinfty :
         simp only [Kw, Matrix.smul_mulVec, smul_dotProduct, dotProduct_smul, smul_eq_mul]
         have hDP : dotProduct ((Dᵀ * P) *ᵥ x t) ((Dᵀ * P) *ᵥ x t) =
             dotProduct (x t) ((P * (D * Dᵀ) * P) *ᵥ x t) := by
-          rw [quad_conj_eq (Dᵀ * P) 1 x]
+          rw [← Matrix.one_mulVec ((Dᵀ * P) *ᵥ x t), quad_conj_eq (Dᵀ * P) 1 (x t)]
           simp [Matrix.transpose_mul, Matrix.transpose_transpose, hP.eq, Matrix.mul_assoc]
         rw [hDP]; field_simp [hγ2_ne]
       have hwKw : γ ^ 2 * dotProduct (w t) (Kw *ᵥ x t) = dotProduct (w t) ((Dᵀ * P) *ᵥ x t) := by
