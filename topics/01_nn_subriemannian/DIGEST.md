@@ -6748,3 +6748,41 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 **`2001`** 条声明（`56433` 常量）及 `A49` 全部 **22/22** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MATCHES`**（**第 224 个 Lean 文件，开辟全新 `A-14` 前沿并突破 2,000 声明大关！下一步按 `{D, O, M, A}` 轮换开辟全新 `D-14` 前沿 `D49` [遍历论 Kac 引理、Koopman/Von Neumann 均值遍历定理、Weyl 均匀分布、Robbins–Monro `O(1/t)` 与 TD(0) 在/离策略二分]！**）。
 ---
+
+## 2026-12-28 · D49 验真卡片：【开辟全新 Level-2 前沿 `D-14` · **第 225 个 Lean 文件！**】遍历论（Poincaré/Kac 引理、Koopman/Von Neumann 均值遍历、Weyl 均匀分布）、Robbins–Monro `O(1/t)` 与 TD(0) 在/离策略二分
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理 + 3 条引理，0 `sorry`、0 错误、0 自定义公理**；2 条无害 linter 警告；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52242607438` / `job 161555322988` / `commit ff4ac34`，`7970/7970` jobs，`D49` 编译 **`15s`**，`check_integrity.py` **225** 文件通过，`Checked 2008 declarations (visited 56536 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **7/7 全部干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D49ErgodicWeylRobbinsMonroAndTD0.lean`
+
+### 一句话白话
+**开辟全新前沿 `D-14`（遍历论、Koopman 算子、随机逼近与时序差分动力学），把长期时间平均与强化学习值迭代的四大核心定律一次锁死：有限保测系统的精确 Kac 返回时间守恒 `𝔼[τ_A] = 1/μ(A)`、有限维 Koopman 等距算子的 `O(1/N)` 均值遍历定理、Weyl 无理/有理圆旋转均匀分布二分法、以及为什么在策略 TD(0) 必然收缩而离策略 TD(0)（Baird/Tsitsiklis–Van Roy）只要 `γ > 1/2` 就对一切步长指数爆炸！**
+1. **Poincaré 回归与精确 Kac 引理（`kac_lemma_and_poincare_recurrence`）**：
+   - 任意有限双射 `e : Ω ≃ Ω` 下，`A` 中每个点必在 `1 ≤ k ≤ |Ω|` 步内回归 `A`；
+   - 经由不相交轨道双射 `(x, j) ↦ e^[j] x`，精确锁死 **`∑_{x ∈ A} firstRet e A x = |Orbit(A)|`**；当系统遍历（传递）且 `A` 非空时，精确得到平均返回时间 **`𝔼_{Unif(A)}[τ_A] = |Ω| / |A| = 1 / μ(A)`**！
+2. **有限维 Koopman / Von Neumann 均值遍历定理与 Weyl 二分（`koopman_mean_ergodic_and_weyl_equidistribution`）**：
+   - 任意有限维实内积空间 `E` 上任意线性等距算子 `U`，精确正交分裂 `E = ker(U - id) ⊕ range(U - id)`，对**一切** `f : E` 给出显式 **`O(1/N)`** 收敛 `‖(1/N) ∑_{k < N} U^k f - p‖ ≤ 2 ‖h‖ / N → 0`（`p` 为不变子空间正交投影）；
+   - **Weyl 均匀分布二分**：对任意非零谐波 `k : ℤ`，无理数 `α` 给出 `‖(1/N) ∑_{n < N} e^{2πi k n α}‖ ≤ 1 / (N |sin(π k α)|) → 0`，而有理数 `α = p/q` 在 `k = q` 处恒等于 **`1`**！
+3. **Robbins–Monro `O(1/t)` 与 TD(0) 在/离策略二分（`robbins_monro_and_td0_dichotomy`）**：
+   - `η_t = α / (t + t₀)`（`2 c α > 1`、`2 c α ≤ t₀`、`L² α² ≤ ((2cα-1)/2) t₀`）给出精确 **`e_t ≤ C / (t + t₀)`**；另证一般步长条件（`η_t → 0, ∑ η_t = ∞`）收敛至 `0`；
+   - **在策略 TD(0)**：对任意有限平稳马氏链 `(P, π)` 与任意 `γ ∈ [0, 1)`，精确锁死 Dirichlet 强制性 `⟪v, (I - γ P) v⟫_π ≥ (1 - γ) ‖v‖_π²`、Bellman `L²(π)` 收缩及线性参数空间单步期望收缩；
+   - **离策略 TD(0) 爆炸**：2 状态反例 `θ_{t+1} = θ_t + η (γ · 2 θ_t - θ_t) = (1 + η(2γ - 1))^t θ_0`，只要 `γ > 1/2`，对**一切** `η > 0` 与 `θ_0 ≠ 0` 指数发散至 `+∞`！
+
+### 成立前提（与诚实审阅注记）
+- 评定为 **`MINOR_DIFF`**（3 条透明说明 + 形式化抓出的 1 个真实条件）：
+  - **形式化当场补齐的隐藏假设**：Robbins–Monro `O(1/t)` 归纳必须显式要求 **`2 c α ≤ t₀`**（否则初始 `1 - (1 + δ/2)/t₀` 可能为负，单步归纳失效！）；
+  - (a) Robbins–Monro 针对确定性方差递推界，未直接展开 `MeasureTheory` 随机鞅噪轨迹；
+  - (b) 在策略线性 TD(0) 证的是零奖励误差向量在 `θ* = 0` 周围的期望单步收缩，而非多步随机逼近几乎处处收敛；
+  - (c) `robbins_monro_and_td0_dichotomy` 使用 `set_option maxHeartbeats 600000`。
+
+### 极简具体例子（`ergodic_rm_td0_d49_witness`）
+- **3-循环 `ZMod 3`，`A = {0, 2}`**：`τ(0) = 2, τ(2) = 1`，精确 Kac 和 `3 = |ZMod 3|`，平均返回时间 **`3/2`**；
+- **90° Koopman 旋转 `U(x, y) = (-y, x)`**：`ker(U - id) = {0}`，4 步遍历平均精确归 **`0`**；
+- **Weyl 对照**：`α = 1/3, k = 3` 恒为 **`1`** vs `α = √2, k = 1` 趋向 **`0`**；
+- **TD(0) 对照（`γ = 3/4, η = 1`）**：离策略倍增因子 **`3/2 > 1`** 指数爆炸 vs 在策略 Dirichlet 强制下界 **`1/4 > 0`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D49ErgodicWeylRobbinsMonroAndTD0.lean` **4 条主定理 + 3 条引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `poincare_exists`、`firstRet_spec`、`firstRet_min`、`kac_lemma_and_poincare_recurrence`、`koopman_mean_ergodic_and_weyl_equidistribution`、`robbins_monro_and_td0_dichotomy`、`ergodic_rm_td0_d49_witness`。
+- **Kernel 公理核查**：CI 全库 **`2008`** 条声明（`56536` 常量）及 `D49` 全部 **7/7** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 225 个 Lean 文件，开辟全新 `D-14` 前沿！本轮已连破 `M-14` / `A-14` / `D-14` 三大全新前沿，已队列化 `O50` [`O-14`：Gordan/Ville/Minimax、LP 对偶、子模 `(1 - 1/e)` 与对抗 `ℓ_p`–`ℓ_q` 对偶] 供下一小时自动接续！**）。
+---

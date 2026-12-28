@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9ec157b`, committed `2026-12-28 06:28:41 +0000`)
-- **Generated**: `2026-12-28 06:33 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 224 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `224` Lean files (`166,703` lines), **`1410`** public `theorem` declarations, **`589`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=48 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ff4ac34`, committed `2026-12-28 06:49:40 +0000`)
+- **Generated**: `2026-12-28 06:54 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 225 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `225` Lean files (`167,477` lines), **`1414`** public `theorem` declarations, **`592`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=48 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -176,6 +176,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`O-13`** | `O` | Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe | 🟡 PROTOTYPE | `O48` (222nd Lean file, **0 warnings**!) — zero-convexity KKT saddle-point equivalence & global strong duality (+ convex first-order sufficiency in any `E`); Han–Mangasarian exact `ℓ₁` penalty (`ρ ≥ max λ*` optimality, `ρ > max λ*` strict feasibility of every minimizer); universal quadratic `ℓ₂` non-exactness for any finite `ρ` whenever `D_v f(x*) < 0` + universal `4(∑ λ_i*²)/ρ²` violation bound + 1D separation (`ρ < a` unbounded vs `a/(μ+ρ)`); Nesterov–Nemirovski 1D self-concordance (`-log x` equality, sum closure, polyhedral barrier rays in any `E`), Dikin ellipsoid `‖y-x‖_x < 1`, Hessian sandwich `H/(1+r)² ≤ f''(t) ≤ H/(1-r)²`, exact damped-Newton decrease `ω(λ) = λ - log(1+λ) ≥ λ²/(2(1+λ))`, full-Newton quadratic contraction `λ²(1+λ)/(1-λ) ≤ (λ/(1-λ))²` (`< λ` for `0 < λ < (3-√5)/2`), central-path `m μ` duality gap & `0 ≤ μ₁ < μ₂` monotonicity; Frank–Wolfe observable gap, `2 L D²/(T+2)` rate in any `E`, exact `|supp_T| ≤ T + 1` vertex sparsity, and Jaggi (2013) universal `1/(4(T+1))` simplex lower bound (`d ≥ 2(T+1)`). Gap: full multi-D matrix-Hessian self-concordant Newton step & away-step linear FW convergence on polytopes. |
 | **`M-14`** | `M` | Martingales, Optional Stopping, Ville/E-Values & Sharp Concentration | 🟡 PROTOTYPE | `M48` (223rd Lean file!) — finite partition filtration (zero-atom safe), unconditional tower law, Doob Optional Stopping (`S_τ ≤ S_0`, `M_τ = M_0`, `S_0 ≤ S_τ`), **Ville maximal supermartingale inequality** `P(∃ t ≤ T, E_t ≥ 1/α) ≤ α`, Doob maximal submartingale & exact **Doob `L²` maximal inequality** `𝔼[(max S_t)²] ≤ 4 𝔼[S_T²]` (finite layer-cake + CS); fiber-adaptive Azuma–Hoeffding (reusing `D40.hoeffding_cgf_le`), elementary Bernstein MGF `exp x ≤ 1 + x + x²/(2(1-x/3))` (`x < 3`) & predictable-variance martingale Bernstein `exp(-ε²/(2(V+Kε/3)))`, and exact **McDiarmid bounded-differences** on arbitrary finite product spaces `Fin n → A` (closing `M-10`'s gap!); bounded-`τ` Wald 1st & 2nd identities (`μ 𝔼[τ]`, `σ² 𝔼[τ]`) & Kelly log-optimal betting `e`-process (`λ* = 2p-1`, exact `D_KL(p ‖ 1/2) > 0`); plus 2-step doubling Ville tightness (`1/2` vs `1/4`), Bernstein `75/16 > 9/2`, & `p = 3/4` Kelly witnesses. Gap: stopped random-quadratic-variation Freedman (`⟨M⟩_t ≤ V`), unbounded integrable stopping times (`𝔼[τ] < ∞`), and `MeasureTheory` continuous-time Doob/Azuma martingales. |
 | **`A-14`** | `A` | Harmonic Analysis, Circulant/CNN Equivariance, Uncertainty, Aliasing & Haar/FNO | 🟡 PROTOTYPE | `A49` (224th Lean file, **2,001 verified declarations milestone!**) — exact `ZMod N` unitary DFT/IDFT inversion, Plancherel/Parseval, Convolution Theorem, two-sided spectral norm envelope & eigenmode sharpness, and exact **`CNN iff Circulant`** (`L ∘ shift1 = shift1 ∘ L ↔ ∃ h, L = circConv h`, collapsing `N² → N`); exact **Donoho–Stark uncertainty** `N ≤ |supp x| · |supp x̂|`, AM-GM `2√N`, & tightness on every divisor Dirac comb `N = m d`; exact stride-`s` spectral folding, unified single-rep-per-coset Shannon–Nyquist recovery (low-pass, symmetric, bandpass), `s ≥ 2` orthogonal aliasing collision (`‖u - v‖₂² = 2N`), exact FNO projection (`P² = P, P* = P`, Pythagorean split, `(1/N) ∑_{k ∉ K} ‖x̂_k‖²` residual), & NeRF shift-invariant kernel `∑ cos(b_j(x-y))`; exact 1-level & `L`-level dyadic Haar MRA energy conservation, U-Net skip exactness vs. bottleneck `‖d‖₂²` error (100% erasure of `(-1)^i`), plus `N = 6` comb, `N = 4` aliasing/averaging filter, & 2-level Haar `(1, -1, 3, 1)` witnesses. Gap: continuous-domain `ℝ^d` Fourier transform / Paley–Wiener, nonlinear FNO multi-layer approximation rates, and Daubechies higher-order wavelets. |
+| **`D-14`** | `D` | Ergodic Theory, Koopman/Weyl, Robbins–Monro `O(1/t)` & TD(0) Dichotomy | 🟡 PROTOTYPE | `D49` (225th Lean file!) — Poincaré recurrence (`1 ≤ k ≤ |Ω|`), exact **Kac's Lemma** orbit-saturation sum `∑_{x ∈ A} firstRet e A x = |Orbit(A)|` & ergodic mean return time `|Ω| / |A| = 1 / μ(A)`; finite-dimensional real inner-product-space **Von Neumann / Koopman Mean Ergodic Theorem** (`E = ker(U - id) ⊕ range(U - id)`, exact `O(1/N)` decay `≤ 2 ‖h‖ / N → 0` for every linear isometry `U`) & **Weyl Equidistribution Dichotomy** (irrational `≤ 1/(N|sin(π k α)|) → 0` vs. rational `k = q` constant `1`); exact **`O(1/t)` Robbins–Monro rate** (`η_t = α/(t + t₀)`, `2 c α > 1`, `2 c α ≤ t₀`) & general `η_t → 0, ∑ η_t = ∞` convergence; finite stationary Markov-chain **on-policy TD(0)** Dirichlet coercivity `(1 - γ) ‖v‖_π²`, Bellman `L²(π)` contraction & linear-TD(0) parameter-space contraction vs. exact **Tsitsiklis–Van Roy / Baird 2-state off-policy divergence** `θ_t = (1 + η(2γ - 1))^t θ_0 → ∞` (`γ > 1/2`); plus 3-cycle Kac, 90° Koopman rotation, Weyl `1/3` vs `√2`, & `γ = 3/4` TD(0) witnesses. Gap: infinite-dim Birkhoff pointwise ergodic theorem, stochastic martingale-noise TD(0) almost-sure convergence, and nonlinear/two-timescale Borkar–Meyn actor-critic ODE method. |
 
 
 ---
@@ -317,7 +318,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O47`** (5 thms): O47 (`O-12` | NEW Level-2 Frontier: Monotone Operators, Splitting, ADMM & Primal–Dual Optimization)
 - **`O48`** (4 thms): O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)
 
-### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (47 modules)
+### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (48 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -365,6 +366,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D45`** (4 thms): D45 (`D-11` | New Level-2 Frontier: Reversible Markov Mixing, Cheeger's Inequality & Cutoff Phenomena): — Diri…
 - **`D46`** (4 thms): D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landa…
 - **`D47`** (4 thms): D47 (`D-13` | NEW Level-2 Frontier: Contraction Theory, Planar Non-Oscillation & Kuramoto Synchronization)
+- **`D49`** (4 thms): D49 — Ergodic Theory (Kac, Koopman, Weyl), Robbins–Monro `O(1/t)` & TD(0) On- vs. Off-Policy Dichotomy (`D-14`…
 
 ### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (48 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -419,6 +421,79 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D49` — D49 — Ergodic Theory (Kac, Koopman, Weyl), Robbins–Monro `O(1/t)` & TD(0) On- vs. Off-Policy Dichotomy (`D-14`)
+*File*: `TheoryLab/NNSubRiemannian/D49ErgodicWeylRobbinsMonroAndTD0.lean` (774 lines | 4 theorems, 3 lemmas, 2 defs)
+
+```lean
+theorem kac_lemma_and_poincare_recurrence {Ω : Type*} [Fintype Ω] (e : Ω ≃ Ω) (A : Finset Ω) :
+    (∀ x ∈ A, 1 ≤ firstRet e A x ∧ firstRet e A x ≤ Fintype.card Ω ∧
+      e^[firstRet e A x] x ∈ A) ∧
+    (letI
+
+theorem koopman_mean_ergodic_and_weyl_equidistribution :
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+      (U : E →ₗᵢ[ℝ] E) (f : E),
+      ∃ p h : E, U p = p ∧ f = p + (h - U h) ∧ inner ℝ p (h - U h) = 0 ∧
+        (∀ N : ℕ, 0 < N → ‖ergodicAvg U N f - p‖ ≤ 2 * ‖h‖ / (N : ℝ)) ∧
+        Tendsto (fun N => ergodicAvg U N f) atTop (𝓝 p)) ∧
+    (∀ (α : ℝ) (k : ℤ), Irrational α → k ≠ 0 →
+      Real.sin (Real.pi * (k : ℝ) * α) ≠ 0 ∧
+      (∀ N : ℕ, 0 < N →
+        ‖((1 : ℂ) / (N : ℂ)) * ∑ n ∈ Finset.range N,
+          Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (n : ℂ) * (α : ℂ))‖ ≤
+          1 / ((N : ℝ) * |Real.sin (Real.pi * (k : ℝ) * α)|)) ∧
+      Tendsto (fun N : ℕ =>
+        ‖((1 : ℂ) / (N : ℂ)) * ∑ n ∈ Finset.range N,
+          Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (n : ℂ) * (α : ℂ))‖) atTop (𝓝 0)) ∧
+    (∀ (p : ℤ) (q : ℕ), 0 < q → ∀ N : ℕ, 0 < N →
+      ‖((1 : ℂ) / (N : ℂ)) * ∑ n ∈ Finset.range N,
+        Complex.exp (2 * Real.pi * Complex.I * (q : ℂ) * (n : ℂ) * ((p : ℂ) / (q : ℂ)))‖ = 1)
+
+theorem robbins_monro_and_td0_dichotomy :
+    (∀ (e : ℕ → ℝ) (c L σ α t₀ : ℝ),
+      0 < c → 0 ≤ σ → 0 < α → 1 ≤ t₀ → 1 < 2 * c * α → 2 * c * α ≤ t₀ →
+      L ^ 2 * α ^ 2 ≤ ((2 * c * α - 1) / 2) * t₀ →
+      (∀ t, 0 ≤ e t) →
+      (∀ t, e (t + 1) ≤ (1 - 2 * c * (α / ((t : ℝ) + t₀)) + L ^ 2 * (α / ((t : ℝ) + t₀)) ^ 2) * e t + (α / ((t : ℝ) + t₀)) ^ 2 * σ ^ 2) →
+      let C := max (t₀ * e 0) (4 * α ^ 2 * σ ^ 2 / (2 * c * α - 1))
+      ∀ t : ℕ, e t ≤ C / ((t : ℝ) + t₀)) ∧
+    (∀ (e η : ℕ → ℝ) (c σ : ℝ),
+      0 < c → 0 ≤ σ →
+      (∀ t, 0 ≤ e t) →
+      (∀ t, 0 ≤ η t ∧ c * η t ≤ 1) →
+      Tendsto η atTop (𝓝 0) →
+      Tendsto (fun T => ∑ t ∈ Finset.range T, η t) atTop atTop →
+      (∀ t, e (t + 1) ≤ (1 - c * η t) * e t + (η t) ^ 2 * σ ^ 2) →
+      Tendsto e atTop (𝓝 0)) ∧
+    (∀ {n : ℕ} (P : Fin n → Fin n → ℝ) (π v : Fin n → ℝ) (γ : ℝ),
+      (∀ i j, 0 ≤ P i j) → (∀ i, ∑ j, P i j = 1) →
+      (∀ i, 0 ≤ π i) → (∀ j, ∑ i, π i * P i j = π j) →
+      0 ≤ γ → γ < 1 →
+      (1 - γ) * ∑ i, π i * (v i) ^ 2 ≤ ∑ i, π i * v i * (v i - γ * ∑ j, P i j * v j) ∧
+      ∑ i, π i * (γ * ∑ j, P i j * v j) ^ 2 ≤ γ ^ 2 * ∑ i, π i * (v i) ^ 2 ∧
+      ∀ {d : ℕ} (Φ : Fin n → Fin d → ℝ) (θ : Fin d → ℝ) (η μ L_TD : ℝ),
+        0 ≤ η →
+        μ * ∑ a, (θ a) ^ 2 ≤ ∑ i, π i * (∑ a, Φ i a * θ a) ^ 2 →
+        let g : Fin d → ℝ := fun a =>
+          ∑ i, π i * Φ i a * ((∑ b, Φ i b * θ b) - γ * ∑ j, P i j * (∑ b, Φ j b * θ b))
+        ∑ a, (g a) ^ 2 ≤ L_TD ^ 2 * ∑ a, (θ a) ^ 2 →
+        ∑ a, (θ a - η * g a) ^ 2 ≤ (1 - 2 * η * μ * (1 - γ) + η ^ 2 * L_TD ^ 2) * ∑ a, (θ a) ^ 2) ∧
+    (∀ (γ η θ₀ : ℝ) (θ : ℕ → ℝ),
+      1 / 2 < γ → 0 < η → θ₀ ≠ 0 → θ 0 = θ₀ →
+      (∀ t, θ (t + 1) = θ t + η * 1 * (γ * (2 * θ t) - 1 * θ t)) →
+      (∀ t, θ t = (1 + η * (2 * γ - 1)) ^ t * θ₀) ∧
+      Tendsto (fun t => |θ t|) atTop atTop)
+
+theorem ergodic_rm_td0_d49_witness :
+    (let e : ZMod 3 ≃ ZMod 3 := Equiv.addRight 1
+     let A : Finset (ZMod 3) := {0, 2}
+     ∑ x ∈ A, firstRet e A x = 3 ∧
+     (∑ x ∈ A, (firstRet e A x : ℝ)) / (A.card : ℝ) = 3 / 2) ∧
+    (let U : EuclideanSpace ℝ (Fin 2) →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2) :=
+       { toFun
+
+```
 
 ### `A49` — A49 — Harmonic Analysis, Circulant/CNN Equivariance, Donoho–Stark Uncertainty, Aliasing & Haar/FNO (`A-14`)
 *File*: `TheoryLab/NNSubRiemannian/A49HarmonicCirculantAliasingAndHaar.lean` (1267 lines | 4 theorems, 18 lemmas, 16 defs)
@@ -520,99 +595,5 @@ theorem haar_mra_orthogonal_unet_and_a49_witness :
      (haarPyramidRoot 2 x) ^ 2 = 4 ∧
      haarPyramidDetailEnergy 2 x = 8 ∧
      ∑ i : Fin (2 ^ 2), (x i) ^ 2 = 12)
-
-```
-
-### `M48` — M48 (`M-14` | NEW Level-2 Frontier: Martingales, Ville/E-Values & Sharp Concentration)
-*File*: `TheoryLab/NNSubRiemannian/M48MartingalesVilleAndConcentration.lean` (1826 lines | 4 theorems, 21 lemmas, 15 defs)
-
-```lean
-theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
-    {p : Ω → ℝ} (hp : ∀ ω, 0 ≤ p ω) {tag : ℕ → Ω → α} {T : ℕ} (href : Refines tag) :
-    (∀ (S : ℕ → Ω → ℝ) (τ : Ω → ℕ),
-      IsSupermartingale p tag T S → IsStoppingTime tag T τ → fExp p (fun ω => S (τ ω) ω) ≤ fExp p (S 0)) ∧
-    (∀ (M : ℕ → Ω → ℝ) (τ : Ω → ℕ),
-      IsMartingale p tag T M → IsStoppingTime tag T τ → fExp p (fun ω => M (τ ω) ω) = fExp p (M 0)) ∧
-    (∀ (S : ℕ → Ω → ℝ) (τ : Ω → ℕ),
-      IsSubmartingale p tag T S → IsStoppingTime tag T τ → fExp p (S 0) ≤ fExp p (fun ω => S (τ ω) ω)) ∧
-    (∀ (E : ℕ → Ω → ℝ) (a : ℝ),
-      IsSupermartingale p tag T E →
-      (∀ t ≤ T, ∀ ω, 0 ≤ E t ω) →
-      (∀ ω, E 0 ω = 1) →
-      (∑ ω : Ω, p ω = 1) →
-      0 < a →
-      fProb p (fun ω => ∃ t ≤ T, 1 / a ≤ E t ω) ≤ a) ∧
-    (∀ (S : ℕ → Ω → ℝ) (c : ℝ),
-      IsSubmartingale p tag T S →
-      0 < c →
-      letI
-
-theorem azuma_bernstein_and_mcdiarmid :
-    (∀ {Ω α : Type*} [Fintype Ω] {p : Ω → ℝ} {tag : ℕ → Ω → α} {T : ℕ}
-      (M : ℕ → Ω → ℝ) (a b : ℕ → Ω → ℝ) (c : ℕ → ℝ) (ε : ℝ),
-      (∀ ω, 0 ≤ p ω) → (∑ ω, p ω = 1) → Refines tag →
-      IsMartingale p tag T M →
-      (∀ t < T, Adapted tag t (a t) ∧ Adapted tag t (b t)) →
-      (∀ t < T, ∀ ω, a t ω ≤ M (t + 1) ω - M t ω ∧ M (t + 1) ω - M t ω ≤ b t ω) →
-      (∀ t < T, 0 ≤ c t ∧ ∀ ω, b t ω - a t ω ≤ c t) →
-      0 ≤ ε → 0 < ∑ t ∈ Finset.range T, (c t) ^ 2 →
-      fProb p (fun ω => ε ≤ M T ω - M 0 ω) ≤
-        Real.exp (-2 * ε ^ 2 / ∑ t ∈ Finset.range T, (c t) ^ 2)) ∧
-    (∀ {Ω α : Type*} [Fintype Ω] {p : Ω → ℝ} {tag : ℕ → Ω → α} {T : ℕ}
-      (M : ℕ → Ω → ℝ) (v : ℕ → ℝ) (K V ε : ℝ),
-      (∀ ω, 0 ≤ p ω) → (∑ ω, p ω = 1) → Refines tag →
-      IsMartingale p tag T M →
-      0 < K → 0 < V → 0 ≤ ε →
-      (∀ t < T, ∀ ω, M (t + 1) ω - M t ω ≤ K) →
-      (∀ t < T, 0 ≤ v t ∧ ∀ ω, condExp p tag t (fun ω' => (M (t + 1) ω' - M t ω') ^ 2) ω ≤ v t) →
-      ∑ t ∈ Finset.range T, v t ≤ V →
-      fProb p (fun ω => ε ≤ M T ω - M 0 ω) ≤
-        Real.exp (-(ε ^ 2) / (2 * (V + K * ε / 3)))) ∧
-    (∀ {n : ℕ} {A : Type*} [Fintype A] (q : Fin n → A → ℝ) (f : (Fin n → A) → ℝ)
-      (c : Fin n → ℝ) (ε : ℝ),
-      (∀ i a, 0 ≤ q i a) → (∀ i, ∑ a : A, q i a = 1) →
-      (∀ i, 0 ≤ c i) →
-      (∀ (i : Fin n) (x : Fin n → A) (a : A),
-        |f x - f (Function.update x i a)| ≤ c i) →
-      0 ≤ ε → 0 < ∑ i : Fin n, (c i) ^ 2 →
-      fProb (prodWeight q) (fun x => ε ≤ f x - fExp (prodWeight q) f) ≤
-        Real.exp (-2 * ε ^ 2 / ∑ i : Fin n, (c i) ^ 2))
-
-theorem wald_identities_and_kelly_evalue :
-    (∀ {Ω α : Type*} [Fintype Ω] {p : Ω → ℝ} {tag : ℕ → Ω → α} {T : ℕ}
-      (S d : ℕ → Ω → ℝ) (τ : Ω → ℕ) (μ σSq : ℝ),
-      (∀ ω, 0 ≤ p ω) → Refines tag → IsStoppingTime tag T τ →
-      (∀ ω, S 0 ω = 0) →
-      (∀ t < T, ∀ ω, S (t + 1) ω = S t ω + d t ω) →
-      Adapted tag 0 (S 0) →
-      (∀ t < T, Adapted tag (t + 1) (d t)) →
-      (∀ t < T, ∀ ω, ∑ ω' ∈ fiber tag t ω, p ω' ≠ 0 → condExp p tag t (d t) ω = μ) →
-      (∀ t < T, ∀ ω, ∑ ω' ∈ fiber tag t ω, p ω' ≠ 0 →
-        condExp p tag t (fun ω' => (d t ω' - μ) ^ 2) ω = σSq) →
-      fExp p (fun ω => S (τ ω) ω) = μ * fExp p (fun ω => (τ ω : ℝ)) ∧
-      fExp p (fun ω => (S (τ ω) ω - (τ ω : ℝ) * μ) ^ 2) = σSq * fExp p (fun ω => (τ ω : ℝ))) ∧
-    (∀ p lam : ℝ, 1 / 2 < p → p < 1 → -1 < lam → lam < 1 →
-      (0 ≤ 1 + lam ∧ 0 ≤ 1 - lam ∧ (1 / 2 : ℝ) * (1 + lam) + (1 / 2 : ℝ) * (1 - lam) = 1) ∧
-      (lam ≠ 2 * p - 1 → kellyLogGrowth p lam < kellyLogGrowth p (2 * p - 1)) ∧
-      kellyLogGrowth p (2 * p - 1) =
-        p * Real.log (2 * p) + (1 - p) * Real.log (2 * (1 - p)) ∧
-      0 < kellyLogGrowth p (2 * p - 1))
-
-theorem martingale_concentration_m48_witness :
-    (let p : Fin 4 → ℝ := fun _ => 1 / 4
-     let M : ℕ → Fin 4 → ℝ := fun t ω =>
-       match t, ω with
-       | 0, _ => 1
-       | 1, 0 => 2 | 1, 1 => 2 | 1, 2 => 0 | 1, 3 => 0
-       | _, 0 => 4 | _, 1 => 0 | _, 2 => 0 | _, 3 => 0
-     fProb p (fun ω => ∃ t ≤ 2, (2 : ℝ) ≤ M t ω) = 1 / 2 ∧
-     fProb p (fun ω => (2 : ℝ) ≤ M 2 ω) = 1 / 4 ∧
-     fExp p (fun ω => ((Finset.range 3).sup' (by simp) (fun t => M t ω)) ^ 2) = 11 / 2 ∧
-     4 * fExp p (fun ω => (M 2 ω) ^ 2) = 16) ∧
-    ((5 : ℝ) ^ 2 / (2 * (1 + 1 * 5 / 3)) = 75 / 16 ∧
-     2 * (5 : ℝ) ^ 2 / 100 = 1 / 2 ∧
-     9 * (2 * (5 : ℝ) ^ 2 / 100) < (5 : ℝ) ^ 2 / (2 * (1 + 1 * 5 / 3))) ∧
-    (kellyLogGrowth (3 / 4) (1 / 2) = (3 / 4 : ℝ) * Real.log (3 / 2) + (1 / 4 : ℝ) * Real.log (1 / 2) ∧
-     0 < kellyLogGrowth (3 / 4) (1 / 2))
 
 ```

@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "9ec157b",
-  "commit_date": "2026-12-28 06:28:41 +0000",
-  "generated_at": "2026-12-28 06:33 UTC",
+  "commit_sha": "ff4ac34",
+  "commit_date": "2026-12-28 06:49:40 +0000",
+  "generated_at": "2026-12-28 06:54 UTC",
   "integrity_passed": true,
-  "total_lean_files": 224,
-  "total_lines": 166703,
-  "total_theorems": 1410,
-  "total_lemmas": 589,
+  "total_lean_files": 225,
+  "total_lines": 167477,
+  "total_theorems": 1414,
+  "total_lemmas": 592,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 48,
     "O": 48,
-    "D": 47,
+    "D": 48,
     "M": 48
   },
   "recent_modules": [
+    {
+      "id": "D49",
+      "title": "D49 — Ergodic Theory (Kac, Koopman, Weyl), Robbins–Monro `O(1/t)` & TD(0) On- vs. Off-Policy Dichotomy (`D-14`)",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/D49ErgodicWeylRobbinsMonroAndTD0.lean"
+    },
     {
       "id": "A49",
       "title": "A49 — Harmonic Analysis, Circulant/CNN Equivariance, Donoho–Stark Uncertainty, Aliasing & Haar/FNO (`A-14`)",
@@ -71,26 +77,20 @@
       "title": "A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence)",
       "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/A46ModernHopfieldAndAssociativeMemory.lean"
-    },
-    {
-      "id": "M46",
-      "title": "M46 (`M-12` | NEW Level-2 Frontier: Causal Inference, Structural Equations, Instrumental Variables & Invariant Prediction)",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/M46CausalSCMIVAndIRM.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 105.2,
-      "est_tokens": 30215
+      "size_kb": 105.5,
+      "est_tokens": 30333
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 40.1,
-      "est_tokens": 10900
+      "size_kb": 37.1,
+      "est_tokens": 10045
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -107,8 +107,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 259.0,
-      "est_tokens": 70148
+      "size_kb": 263.2,
+      "est_tokens": 71224
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1279.0,
-      "est_tokens": 347741
+      "size_kb": 1283.2,
+      "est_tokens": 348817
     }
   }
 }

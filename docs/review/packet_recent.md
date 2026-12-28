@@ -20,14 +20,89 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9ec157b`, committed `2026-12-28 06:28:41 +0000`)
-- **Generated**: `2026-12-28 06:33 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 224 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `224` Lean files (`166,703` lines), **`1410`** public `theorem` declarations, **`589`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=48 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ff4ac34`, committed `2026-12-28 06:49:40 +0000`)
+- **Generated**: `2026-12-28 06:54 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 225 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `225` Lean files (`167,477` lines), **`1414`** public `theorem` declarations, **`592`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=48 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D49` — D49 — Ergodic Theory (Kac, Koopman, Weyl), Robbins–Monro `O(1/t)` & TD(0) On- vs. Off-Policy Dichotomy (`D-14`)
+*File*: `TheoryLab/NNSubRiemannian/D49ErgodicWeylRobbinsMonroAndTD0.lean` (774 lines | 4 theorems, 3 lemmas, 2 defs)
+
+**Definitions**: `firstRet`, `ergodicAvg`
+
+```lean
+theorem kac_lemma_and_poincare_recurrence {Ω : Type*} [Fintype Ω] (e : Ω ≃ Ω) (A : Finset Ω) :
+    (∀ x ∈ A, 1 ≤ firstRet e A x ∧ firstRet e A x ≤ Fintype.card Ω ∧
+      e^[firstRet e A x] x ∈ A) ∧
+    (letI
+
+theorem koopman_mean_ergodic_and_weyl_equidistribution :
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+      (U : E →ₗᵢ[ℝ] E) (f : E),
+      ∃ p h : E, U p = p ∧ f = p + (h - U h) ∧ inner ℝ p (h - U h) = 0 ∧
+        (∀ N : ℕ, 0 < N → ‖ergodicAvg U N f - p‖ ≤ 2 * ‖h‖ / (N : ℝ)) ∧
+        Tendsto (fun N => ergodicAvg U N f) atTop (𝓝 p)) ∧
+    (∀ (α : ℝ) (k : ℤ), Irrational α → k ≠ 0 →
+      Real.sin (Real.pi * (k : ℝ) * α) ≠ 0 ∧
+      (∀ N : ℕ, 0 < N →
+        ‖((1 : ℂ) / (N : ℂ)) * ∑ n ∈ Finset.range N,
+          Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (n : ℂ) * (α : ℂ))‖ ≤
+          1 / ((N : ℝ) * |Real.sin (Real.pi * (k : ℝ) * α)|)) ∧
+      Tendsto (fun N : ℕ =>
+        ‖((1 : ℂ) / (N : ℂ)) * ∑ n ∈ Finset.range N,
+          Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (n : ℂ) * (α : ℂ))‖) atTop (𝓝 0)) ∧
+    (∀ (p : ℤ) (q : ℕ), 0 < q → ∀ N : ℕ, 0 < N →
+      ‖((1 : ℂ) / (N : ℂ)) * ∑ n ∈ Finset.range N,
+        Complex.exp (2 * Real.pi * Complex.I * (q : ℂ) * (n : ℂ) * ((p : ℂ) / (q : ℂ)))‖ = 1)
+
+theorem robbins_monro_and_td0_dichotomy :
+    (∀ (e : ℕ → ℝ) (c L σ α t₀ : ℝ),
+      0 < c → 0 ≤ σ → 0 < α → 1 ≤ t₀ → 1 < 2 * c * α → 2 * c * α ≤ t₀ →
+      L ^ 2 * α ^ 2 ≤ ((2 * c * α - 1) / 2) * t₀ →
+      (∀ t, 0 ≤ e t) →
+      (∀ t, e (t + 1) ≤ (1 - 2 * c * (α / ((t : ℝ) + t₀)) + L ^ 2 * (α / ((t : ℝ) + t₀)) ^ 2) * e t + (α / ((t : ℝ) + t₀)) ^ 2 * σ ^ 2) →
+      let C := max (t₀ * e 0) (4 * α ^ 2 * σ ^ 2 / (2 * c * α - 1))
+      ∀ t : ℕ, e t ≤ C / ((t : ℝ) + t₀)) ∧
+    (∀ (e η : ℕ → ℝ) (c σ : ℝ),
+      0 < c → 0 ≤ σ →
+      (∀ t, 0 ≤ e t) →
+      (∀ t, 0 ≤ η t ∧ c * η t ≤ 1) →
+      Tendsto η atTop (𝓝 0) →
+      Tendsto (fun T => ∑ t ∈ Finset.range T, η t) atTop atTop →
+      (∀ t, e (t + 1) ≤ (1 - c * η t) * e t + (η t) ^ 2 * σ ^ 2) →
+      Tendsto e atTop (𝓝 0)) ∧
+    (∀ {n : ℕ} (P : Fin n → Fin n → ℝ) (π v : Fin n → ℝ) (γ : ℝ),
+      (∀ i j, 0 ≤ P i j) → (∀ i, ∑ j, P i j = 1) →
+      (∀ i, 0 ≤ π i) → (∀ j, ∑ i, π i * P i j = π j) →
+      0 ≤ γ → γ < 1 →
+      (1 - γ) * ∑ i, π i * (v i) ^ 2 ≤ ∑ i, π i * v i * (v i - γ * ∑ j, P i j * v j) ∧
+      ∑ i, π i * (γ * ∑ j, P i j * v j) ^ 2 ≤ γ ^ 2 * ∑ i, π i * (v i) ^ 2 ∧
+      ∀ {d : ℕ} (Φ : Fin n → Fin d → ℝ) (θ : Fin d → ℝ) (η μ L_TD : ℝ),
+        0 ≤ η →
+        μ * ∑ a, (θ a) ^ 2 ≤ ∑ i, π i * (∑ a, Φ i a * θ a) ^ 2 →
+        let g : Fin d → ℝ := fun a =>
+          ∑ i, π i * Φ i a * ((∑ b, Φ i b * θ b) - γ * ∑ j, P i j * (∑ b, Φ j b * θ b))
+        ∑ a, (g a) ^ 2 ≤ L_TD ^ 2 * ∑ a, (θ a) ^ 2 →
+        ∑ a, (θ a - η * g a) ^ 2 ≤ (1 - 2 * η * μ * (1 - γ) + η ^ 2 * L_TD ^ 2) * ∑ a, (θ a) ^ 2) ∧
+    (∀ (γ η θ₀ : ℝ) (θ : ℕ → ℝ),
+      1 / 2 < γ → 0 < η → θ₀ ≠ 0 → θ 0 = θ₀ →
+      (∀ t, θ (t + 1) = θ t + η * 1 * (γ * (2 * θ t) - 1 * θ t)) →
+      (∀ t, θ t = (1 + η * (2 * γ - 1)) ^ t * θ₀) ∧
+      Tendsto (fun t => |θ t|) atTop atTop)
+
+theorem ergodic_rm_td0_d49_witness :
+    (let e : ZMod 3 ≃ ZMod 3 := Equiv.addRight 1
+     let A : Finset (ZMod 3) := {0, 2}
+     ∑ x ∈ A, firstRet e A x = 3 ∧
+     (∑ x ∈ A, (firstRet e A x : ℝ)) / (A.card : ℝ) = 3 / 2) ∧
+    (let U : EuclideanSpace ℝ (Fin 2) →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2) :=
+       { toFun
+
+```
 
 ### `A49` — A49 — Harmonic Analysis, Circulant/CNN Equivariance, Donoho–Stark Uncertainty, Aliasing & Haar/FNO (`A-14`)
 *File*: `TheoryLab/NNSubRiemannian/A49HarmonicCirculantAliasingAndHaar.lean` (1267 lines | 4 theorems, 18 lemmas, 16 defs)
@@ -548,139 +623,5 @@ theorem spectral_graph_a47_witness :
     (∀ (n : ℕ) (hn : 2 ≤ n),
       let W := completeAdj n
       have hW : IsWeightedGraph W
-
-```
-
-### `M47` — M47 (`M-13` | NEW Level-2 Frontier: Statistical Estimation, Minimax Lower Bounds & Shrinkage Dominance)
-*File*: `TheoryLab/NNSubRiemannian/M47MinimaxLowerBoundsCramerRaoAndJamesStein.lean` (1104 lines | 4 theorems, 0 lemmas, 13 defs)
-
-**Definitions**: `m47TV`, `m47KL`, `m47HellSq`, `m47ChiSq`, `m47BinEnt`, `m47Mean`, `m47Var`, `m47IsSimplex`, `m47IsPosSimplex`, `m47Gauss1d`, `m47FlipAt`, `m47Hamming`, `jsRisk`
-
-```lean
-theorem le_cam_fano_and_assouad_lower_bounds {ι : Type*} [Fintype ι] :
-    (∀ (p q : ι → ℝ),
-      m47IsSimplex p → m47IsSimplex q →
-        (∑ x, min (p x) (q x) = 1 - m47TV p q) ∧
-        (∑ x, max (p x) (q x) = 1 + m47TV p q) ∧
-        (0 ≤ m47TV p q ∧ m47TV p q ≤ 1)) ∧
-    (∀ (p q test : ι → ℝ),
-      m47IsSimplex p → m47IsSimplex q → (∀ x, 0 ≤ test x ∧ test x ≤ 1) →
-        1 - m47TV p q ≤ ∑ x, p x * test x + ∑ x, q x * (1 - test x) ∧
-        (1 / 2 : ℝ) * (1 - m47TV p q) ≤
-          max (∑ x, p x * test x) (∑ x, q x * (1 - test x)) ∧
-        (let npTest : ι → ℝ := fun x => if q x < p x then 0 else 1
-         (∀ x, 0 ≤ npTest x ∧ npTest x ≤ 1) ∧
-         ∑ x, p x * npTest x + ∑ x, q x * (1 - npTest x) = 1 - m47TV p q)) ∧
-    (∀ (p q : ι → ℝ),
-      m47IsPosSimplex p → m47IsPosSimplex q →
-        Real.exp (-m47KL p q) ≤ 1 - (m47TV p q) ^ 2 ∧
-        (1 / 2 : ℝ) * Real.exp (-m47KL p q) ≤ 1 - m47TV p q ∧
-        (m47TV p q) ^ 2 ≤ m47HellSq p q * (2 - m47HellSq p q) ∧
-        m47TV p q ≤ Real.sqrt (m47HellSq p q * (2 - m47HellSq p q))) ∧
-    (∀ (M : ℕ) (P : Fin M → ι → ℝ) (Q : ι → ℝ) (q : ι → Fin M → ℝ),
-      2 ≤ M → (∀ i, m47IsPosSimplex (P i)) → m47IsPosSimplex Q →
-      (∀ x, m47IsSimplex (q x)) →
-        let pErr := (M : ℝ)⁻¹ * ∑ i : Fin M, (1 - ∑ x, P i x * q x i)
-        1 - ((M : ℝ)⁻¹ * ∑ i : Fin M, m47KL (P i) Q + Real.log 2) / Real.log (M : ℝ) ≤ pErr) ∧
-    (∀ (d : ℕ) (P : (Fin d → Bool) → ι → ℝ)
-      (T : ι → Fin d → Bool) (δ α : ℝ),
-      (∀ v, m47IsPosSimplex (P v)) →
-      (∀ v j, m47TV (P v) (P (m47FlipAt j v)) ≤ δ) →
-      (∀ v j, m47KL (P v) (P (m47FlipAt j v)) ≤ α) →
-        let avgHam := ((2 : ℝ) ^ d)⁻¹ * ∑ v : Fin d → Bool,
-          ∑ x, P v x * (m47Hamming (T x) v : ℝ)
-        ((d : ℝ) / 2) * (1 - δ) ≤ avgHam ∧
-        ((d : ℝ) / 4) * Real.exp (-α) ≤ avgHam)
-
-theorem hammersley_chapman_robbins_and_cramer_rao {ι : Type*} [Fintype ι] :
-    (∀ (p q T : ι → ℝ),
-      m47IsPosSimplex p → m47IsSimplex q →
-        (m47Mean q T - m47Mean p T) ^ 2 ≤ m47Var p T * m47ChiSq q p ∧
-        (0 < m47ChiSq q p → (m47Mean q T - m47Mean p T) ^ 2 / m47ChiSq q p ≤ m47Var p T)) ∧
-    (∀ (p : ℝ → ι → ℝ) (p' T : ι → ℝ) (θ : ℝ),
-      m47IsPosSimplex (p θ) →
-      (∀ t, ∑ x, p t x = 1) →
-      (∀ x, HasDerivAt (fun t => p t x) (p' x) θ) →
-        let score : ι → ℝ := fun x => p' x / p θ x
-        let I : ℝ := ∑ x, p θ x * (score x) ^ 2
-        let m' : ℝ := ∑ x, p' x * T x
-        HasDerivAt (fun t => m47Mean (p t) T) m' θ ∧
-        ∑ x, p' x = 0 ∧
-        0 ≤ I ∧
-        m' ^ 2 ≤ m47Var (p θ) T * I ∧
-        (m' = 1 → 0 < I ∧ I⁻¹ ≤ m47Var (p θ) T) ∧
-        (0 < I →
-          (m' ^ 2 = m47Var (p θ) T * I ↔
-            ∀ x, T x - m47Mean (p θ) T = (m' / I) * score x)))
-
-theorem james_stein_inadmissibility_and_positive_part :
-    (∀ (d : ℕ) (x : Fin d → ℝ),
-      let r2 : ℝ := ∑ j : Fin d, (x j) ^ 2
-      0 < r2 →
-      ∃ divCoord : Fin d → ℝ,
-        (∀ i : Fin d, HasDerivAt
-          (fun t => t / ∑ j : Fin d, (Function.update x i t j) ^ 2) (divCoord i) (x i)) ∧
-        ∑ i : Fin d, divCoord i = ((d : ℝ) - 2) / r2) ∧
-    (∀ (μ σ a b : ℝ) (g g' : ℝ → ℝ),
-      0 < σ →
-      (∀ x, HasDerivAt g (g' x) x) →
-      ContinuousOn g' (Set.Icc a b) →
-      ContinuousOn g (Set.Icc a b) →
-      a ≤ b →
-        (∫ x in a..b, (x - μ) * g x * m47Gauss1d μ σ x) =
-          σ ^ 2 * (∫ x in a..b, g' x * m47Gauss1d μ σ x) -
-          σ ^ 2 * (g b * m47Gauss1d μ σ b - g a * m47Gauss1d μ σ a)) ∧
-    (∀ (d : ℕ) (σ c E_invNormSq E_cross : ℝ),
-      0 < σ → 0 < E_invNormSq →
-      E_cross = ((d : ℝ) - 2) * σ ^ 2 * E_invNormSq →
-        ((d : ℝ) * σ ^ 2 - 2 * c * σ ^ 2 * E_cross + c ^ 2 * σ ^ 4 * E_invNormSq =
-          jsRisk d σ c E_invNormSq) ∧
-        (jsRisk d σ ((d : ℝ) - 2) E_invNormSq ≤ jsRisk d σ c E_invNormSq) ∧
-        (3 ≤ d → 0 < c → c < 2 * ((d : ℝ) - 2) →
-          jsRisk d σ c E_invNormSq < (d : ℝ) * σ ^ 2) ∧
-        (3 ≤ d →
-          jsRisk d σ ((d : ℝ) - 2) E_invNormSq =
-            (d : ℝ) * σ ^ 2 - ((d : ℝ) - 2) ^ 2 * σ ^ 4 * E_invNormSq ∧
-          jsRisk d σ ((d : ℝ) - 2) E_invNormSq < (d : ℝ) * σ ^ 2) ∧
-        (d = 2 → c ≠ 0 → 2 * σ ^ 2 < jsRisk d σ c E_invNormSq) ∧
-        (d = 1 → 0 < c → σ ^ 2 < jsRisk d σ c E_invNormSq)) ∧
-    (∀ (d : ℕ) (x θ : EuclideanSpace ℝ (Fin d)) (σ α : ℝ),
-      0 < σ → 1 < α → x ≠ 0 →
-        let w : EuclideanSpace ℝ (Fin d) → ℝ :=
-          fun y => Real.exp (-(‖y - θ‖ ^ 2) / (2 * σ ^ 2))
-        w x * ‖(0 : EuclideanSpace ℝ (Fin d)) - θ‖ ^ 2 +
-          w (-x) * ‖(0 : EuclideanSpace ℝ (Fin d)) - θ‖ ^ 2 <
-        w x * ‖(1 - α) • x - θ‖ ^ 2 +
-          w (-x) * ‖(1 - α) • (-x) - θ‖ ^ 2)
-
-theorem estimation_lower_bounds_m47_witness :
-    (let p : Bool → ℝ := fun b => if b then 1 / 4 else 3 / 4
-     let q : Bool → ℝ := fun b => if b then 3 / 4 else 1 / 4
-     m47TV p q = 1 / 2 ∧
-     m47HellSq p q = 1 - Real.sqrt 3 / 2 ∧
-     (m47TV p q) ^ 2 = m47HellSq p q * (2 - m47HellSq p q) ∧
-     (1 / 2 : ℝ) * Real.exp (-m47KL p q) ≤ 1 - m47TV p q ∧
-     (1 / 2 : ℝ) ≤ (4 : ℝ)⁻¹ * ∑ i : Fin 4, (1 - ∑ b : Bool, p b * (if i = 0 then (1 : ℝ) else 0))) ∧
-    (let pFam : ℝ → Bool → ℝ := fun θ b => if b then θ else 1 - θ
-     let T : Bool → ℝ := fun b => if b then 1 else 0
-     let I : ℝ := 16 / 3
-     m47Var (pFam (1 / 4)) T = 3 / 16 ∧
-     m47Var (pFam (1 / 4)) T * I = 1 ∧
-     m47ChiSq (pFam (1 / 2)) (pFam (1 / 4)) = 1 / 3 ∧
-     (m47Mean (pFam (1 / 2)) T - m47Mean (pFam (1 / 4)) T) ^ 2 /
-       m47ChiSq (pFam (1 / 2)) (pFam (1 / 4)) = m47Var (pFam (1 / 4)) T) ∧
-    (jsRisk 3 1 1 (1 / 2) = 5 / 2 ∧ jsRisk 3 1 1 (1 / 2) < 3 ∧
-     jsRisk 3 1 2 (1 / 2) = 3 ∧
-     jsRisk 2 1 1 (1 / 2) = 5 / 2 ∧ 2 < jsRisk 2 1 1 (1 / 2) ∧
-     jsRisk 1 1 1 (1 / 2) = 5 / 2 ∧ 1 < jsRisk 1 1 1 (1 / 2) ∧
-     (let x : Fin 3 → ℝ := ![1, 0, 0]
-      let r2 : ℝ := ∑ j : Fin 3, (x j) ^ 2
-      ((3 : ℝ) - 2) / r2 = 1)) ∧
-    (let x : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![1, 0, 0]
-     let w : EuclideanSpace ℝ (Fin 3) → ℝ := fun y => Real.exp (-(‖y - x‖ ^ 2) / 2)
-     w x * ‖(0 : EuclideanSpace ℝ (Fin 3)) - x‖ ^ 2 +
-       w (-x) * ‖(0 : EuclideanSpace ℝ (Fin 3)) - x‖ ^ 2 <
-     w x * ‖(1 - (2 : ℝ)) • x - x‖ ^ 2 +
-       w (-x) * ‖(1 - (2 : ℝ)) • (-x) - x‖ ^ 2)
 
 ```

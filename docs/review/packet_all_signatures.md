@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9ec157b`, committed `2026-12-28 06:28:41 +0000`)
-- **Generated**: `2026-12-28 06:33 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 224 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `224` Lean files (`166,703` lines), **`1410`** public `theorem` declarations, **`589`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=48 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ff4ac34`, committed `2026-12-28 06:49:40 +0000`)
+- **Generated**: `2026-12-28 06:54 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 225 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `225` Lean files (`167,477` lines), **`1414`** public `theorem` declarations, **`592`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=48 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=2
 
 ---
-## All 224 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 225 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -13243,7 +13243,7 @@ theorem kkt_sc_fw_o48_witness :
 
 ```
 
-## === Pillar `D` (47 modules) ===
+## === Pillar `D` (48 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -17465,6 +17465,79 @@ theorem contraction_kuramoto_d47_witness :
      1 - 2 * Real.sin (5 * Real.pi / 6) = 0 ∧
      HasDerivAt (fun φ => 1 - 2 * Real.sin φ) (Real.sqrt 3) (5 * Real.pi / 6) ∧
      2 * Real.pi / Real.sqrt ((2 : ℝ) ^ 2 - (1 : ℝ) ^ 2) = 2 * Real.pi / Real.sqrt 3)
+
+```
+
+### `D49` — D49 — Ergodic Theory (Kac, Koopman, Weyl), Robbins–Monro `O(1/t)` & TD(0) On- vs. Off-Policy Dichotomy (`D-14`)
+*File*: `TheoryLab/NNSubRiemannian/D49ErgodicWeylRobbinsMonroAndTD0.lean` (774 lines | 4 theorems, 3 lemmas, 2 defs)
+
+```lean
+theorem kac_lemma_and_poincare_recurrence {Ω : Type*} [Fintype Ω] (e : Ω ≃ Ω) (A : Finset Ω) :
+    (∀ x ∈ A, 1 ≤ firstRet e A x ∧ firstRet e A x ≤ Fintype.card Ω ∧
+      e^[firstRet e A x] x ∈ A) ∧
+    (letI
+
+theorem koopman_mean_ergodic_and_weyl_equidistribution :
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+      (U : E →ₗᵢ[ℝ] E) (f : E),
+      ∃ p h : E, U p = p ∧ f = p + (h - U h) ∧ inner ℝ p (h - U h) = 0 ∧
+        (∀ N : ℕ, 0 < N → ‖ergodicAvg U N f - p‖ ≤ 2 * ‖h‖ / (N : ℝ)) ∧
+        Tendsto (fun N => ergodicAvg U N f) atTop (𝓝 p)) ∧
+    (∀ (α : ℝ) (k : ℤ), Irrational α → k ≠ 0 →
+      Real.sin (Real.pi * (k : ℝ) * α) ≠ 0 ∧
+      (∀ N : ℕ, 0 < N →
+        ‖((1 : ℂ) / (N : ℂ)) * ∑ n ∈ Finset.range N,
+          Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (n : ℂ) * (α : ℂ))‖ ≤
+          1 / ((N : ℝ) * |Real.sin (Real.pi * (k : ℝ) * α)|)) ∧
+      Tendsto (fun N : ℕ =>
+        ‖((1 : ℂ) / (N : ℂ)) * ∑ n ∈ Finset.range N,
+          Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (n : ℂ) * (α : ℂ))‖) atTop (𝓝 0)) ∧
+    (∀ (p : ℤ) (q : ℕ), 0 < q → ∀ N : ℕ, 0 < N →
+      ‖((1 : ℂ) / (N : ℂ)) * ∑ n ∈ Finset.range N,
+        Complex.exp (2 * Real.pi * Complex.I * (q : ℂ) * (n : ℂ) * ((p : ℂ) / (q : ℂ)))‖ = 1)
+
+theorem robbins_monro_and_td0_dichotomy :
+    (∀ (e : ℕ → ℝ) (c L σ α t₀ : ℝ),
+      0 < c → 0 ≤ σ → 0 < α → 1 ≤ t₀ → 1 < 2 * c * α → 2 * c * α ≤ t₀ →
+      L ^ 2 * α ^ 2 ≤ ((2 * c * α - 1) / 2) * t₀ →
+      (∀ t, 0 ≤ e t) →
+      (∀ t, e (t + 1) ≤ (1 - 2 * c * (α / ((t : ℝ) + t₀)) + L ^ 2 * (α / ((t : ℝ) + t₀)) ^ 2) * e t + (α / ((t : ℝ) + t₀)) ^ 2 * σ ^ 2) →
+      let C := max (t₀ * e 0) (4 * α ^ 2 * σ ^ 2 / (2 * c * α - 1))
+      ∀ t : ℕ, e t ≤ C / ((t : ℝ) + t₀)) ∧
+    (∀ (e η : ℕ → ℝ) (c σ : ℝ),
+      0 < c → 0 ≤ σ →
+      (∀ t, 0 ≤ e t) →
+      (∀ t, 0 ≤ η t ∧ c * η t ≤ 1) →
+      Tendsto η atTop (𝓝 0) →
+      Tendsto (fun T => ∑ t ∈ Finset.range T, η t) atTop atTop →
+      (∀ t, e (t + 1) ≤ (1 - c * η t) * e t + (η t) ^ 2 * σ ^ 2) →
+      Tendsto e atTop (𝓝 0)) ∧
+    (∀ {n : ℕ} (P : Fin n → Fin n → ℝ) (π v : Fin n → ℝ) (γ : ℝ),
+      (∀ i j, 0 ≤ P i j) → (∀ i, ∑ j, P i j = 1) →
+      (∀ i, 0 ≤ π i) → (∀ j, ∑ i, π i * P i j = π j) →
+      0 ≤ γ → γ < 1 →
+      (1 - γ) * ∑ i, π i * (v i) ^ 2 ≤ ∑ i, π i * v i * (v i - γ * ∑ j, P i j * v j) ∧
+      ∑ i, π i * (γ * ∑ j, P i j * v j) ^ 2 ≤ γ ^ 2 * ∑ i, π i * (v i) ^ 2 ∧
+      ∀ {d : ℕ} (Φ : Fin n → Fin d → ℝ) (θ : Fin d → ℝ) (η μ L_TD : ℝ),
+        0 ≤ η →
+        μ * ∑ a, (θ a) ^ 2 ≤ ∑ i, π i * (∑ a, Φ i a * θ a) ^ 2 →
+        let g : Fin d → ℝ := fun a =>
+          ∑ i, π i * Φ i a * ((∑ b, Φ i b * θ b) - γ * ∑ j, P i j * (∑ b, Φ j b * θ b))
+        ∑ a, (g a) ^ 2 ≤ L_TD ^ 2 * ∑ a, (θ a) ^ 2 →
+        ∑ a, (θ a - η * g a) ^ 2 ≤ (1 - 2 * η * μ * (1 - γ) + η ^ 2 * L_TD ^ 2) * ∑ a, (θ a) ^ 2) ∧
+    (∀ (γ η θ₀ : ℝ) (θ : ℕ → ℝ),
+      1 / 2 < γ → 0 < η → θ₀ ≠ 0 → θ 0 = θ₀ →
+      (∀ t, θ (t + 1) = θ t + η * 1 * (γ * (2 * θ t) - 1 * θ t)) →
+      (∀ t, θ t = (1 + η * (2 * γ - 1)) ^ t * θ₀) ∧
+      Tendsto (fun t => |θ t|) atTop atTop)
+
+theorem ergodic_rm_td0_d49_witness :
+    (let e : ZMod 3 ≃ ZMod 3 := Equiv.addRight 1
+     let A : Finset (ZMod 3) := {0, 2}
+     ∑ x ∈ A, firstRet e A x = 3 ∧
+     (∑ x ∈ A, (firstRet e A x : ℝ)) / (A.card : ℝ) = 3 / 2) ∧
+    (let U : EuclideanSpace ℝ (Fin 2) →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2) :=
+       { toFun
 
 ```
 
