@@ -94,7 +94,7 @@ private lemma norm_convex_comb_sq {E : Type*} [NormedAddCommGroup E] [InnerProdu
 private lemma sq_sub_sq_sub_norm_sub {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (a b : E) :
     -(2 * inner ℝ b (b - a)) = ‖a‖ ^ 2 - ‖b‖ ^ 2 - ‖b - a‖ ^ 2 := by
-  have h : ‖a‖ ^ 2 = ‖b - (b - a)‖ ^ 2 := by congr 1; abel
+  have h : ‖a‖ ^ 2 = ‖b - (b - a)‖ ^ 2 := by congr 1; abel_nf
   rw [h, norm_sub_sq_real]
   ring
 
@@ -143,8 +143,8 @@ private lemma convex_finset_avg {E : Type*} [AddCommGroup E] [Module ℝ E]
           rw [h1mt, ← mul_assoc]
           have hc : (k : ℝ) * t * (k : ℝ)⁻¹ = t := by field_simp [hk_pos.ne']
           rw [hc]
-        rw [hstep1, Finset.sum_range_succ, mul_add]
-        simp only [t]
+        rw [hstep1, ← mul_add, ← Finset.sum_range_succ]
+        rfl
       linarith [mul_le_mul_of_nonneg_left hih h1mt_nn]
 
 /-! ### 1. Firm Non-Expansiveness, Resolvents & Minty–Moreau Duality -/
@@ -708,7 +708,7 @@ theorem krasnoselskii_mann_and_douglas_rachford :
       have hbound_xy : ‖x - y‖ ≤ (1 + γ * L) * ‖a - b‖ := by
         calc ‖x - y‖ ≤ ‖a - b‖ + ‖γ • (u - v)‖ := by rw [hxy]; exact norm_add_le _ _
           _ = ‖a - b‖ + γ * ‖u - v‖ := by rw [norm_smul, Real.norm_of_nonneg hγ.le]
-          _ ≤ ‖a - b‖ + γ * (L * ‖a - b‖) := by linarith
+          _ ≤ ‖a - b‖ + γ * (L * ‖a - b‖) := by nlinarith [hγ, hlip]
           _ = (1 + γ * L) * ‖a - b‖ := by ring
       have hbound_sq : ‖x - y‖ ^ 2 ≤ (1 + γ * L) ^ 2 * ‖a - b‖ ^ 2 := by
         have h1gL : 0 ≤ 1 + γ * L := by positivity
@@ -1339,20 +1339,25 @@ theorem monotone_splitting_o47_witness :
       intro u v t ht0 ht1
       simp only [smul_eq_mul]
       nlinarith [sq_nonneg (u - v), mul_nonneg ht0 (sub_nonneg.mpr ht1)]
-    have hfeas_star : (LinearMap.id : ℝ →ₗ[ℝ] ℝ) (1 / 2) + (-LinearMap.id) (-1 / 2) = 1 := by
-      simp; norm_num
+    let idL : ℝ →ₗ[ℝ] ℝ := LinearMap.id
+    let negIdL : ℝ →ₗ[ℝ] ℝ := -idL
+    have hfeas_star : idL (1 / 2) + negIdL (-1 / 2) = 1 := by
+      simp only [idL, negIdL, LinearMap.neg_apply, LinearMap.id_apply]; norm_num
     have hX_star : ∀ u : ℝ, (1 / 2 : ℝ) * (1 / 2) ^ 2 - (1 / 2 : ℝ) * u ^ 2 ≤
-        -inner ℝ (-1 / 2 : ℝ) (LinearMap.id ((1 / 2 : ℝ) - u)) := by
-      intro u; simp [RCLike.inner_apply, conj_trivial]; nlinarith [sq_nonneg (u - 1 / 2)]
+        -inner ℝ (-1 / 2 : ℝ) (idL ((1 / 2 : ℝ) - u)) := by
+      intro u; simp only [idL, LinearMap.id_apply, RCLike.inner_apply, conj_trivial]
+      nlinarith [sq_nonneg (u - 1 / 2)]
     have hZ_star : ∀ v : ℝ, (1 / 2 : ℝ) * (-1 / 2) ^ 2 - (1 / 2 : ℝ) * v ^ 2 ≤
-        -inner ℝ (-1 / 2 : ℝ) ((-LinearMap.id) ((-1 / 2 : ℝ) - v)) := by
-      intro v; simp [RCLike.inner_apply, conj_trivial]; nlinarith [sq_nonneg (v + 1 / 2)]
+        -inner ℝ (-1 / 2 : ℝ) (negIdL ((-1 / 2 : ℝ) - v)) := by
+      intro v; simp only [idL, negIdL, LinearMap.neg_apply, LinearMap.id_apply,
+        RCLike.inner_apply, conj_trivial]
+      nlinarith [sq_nonneg (v + 1 / 2)]
     have hadmm_X : ∀ k u, (1 / 2 : ℝ) * (x (k + 1)) ^ 2 - (1 / 2 : ℝ) * u ^ 2 ≤
-        -inner ℝ (y k + (1 : ℝ) • (LinearMap.id (x (k + 1)) + (-LinearMap.id) (z k) - 1))
-          (LinearMap.id (x (k + 1) - u)) := by
+        -inner ℝ (y k + (1 : ℝ) • (idL (x (k + 1)) + negIdL (z k) - 1))
+          (idL (x (k + 1) - u)) := by
       intro k u
-      simp only [x, z, y, Nat.succ_ne_zero, ite_false, one_smul, LinearMap.id_apply,
-        LinearMap.neg_apply, RCLike.inner_apply, conj_trivial]
+      simp only [x, z, y, Nat.succ_ne_zero, ite_false, one_smul, idL, negIdL,
+        LinearMap.neg_apply, LinearMap.id_apply, RCLike.inner_apply, conj_trivial]
       cases k with
       | zero => simp; nlinarith [sq_nonneg (u - 1 / 2)]
       | succ m =>
@@ -1361,11 +1366,11 @@ theorem monotone_splitting_o47_witness :
             ((1 / 2 : ℝ) + -(-1 / 2 + (1 / 2) ^ (m + 1 + 1)) - 1) = -1 / 2 := by ring
         rw [hlin]; nlinarith [sq_nonneg (u - 1 / 2)]
     have hadmm_Z : ∀ k v, (1 / 2 : ℝ) * (z (k + 1)) ^ 2 - (1 / 2 : ℝ) * v ^ 2 ≤
-        -inner ℝ (y k + (1 : ℝ) • (LinearMap.id (x (k + 1)) + (-LinearMap.id) (z (k + 1)) - 1))
-          ((-LinearMap.id) (z (k + 1) - v)) := by
+        -inner ℝ (y k + (1 : ℝ) • (idL (x (k + 1)) + negIdL (z (k + 1)) - 1))
+          (negIdL (z (k + 1) - v)) := by
       intro k v
-      simp only [x, z, y, Nat.succ_ne_zero, ite_false, one_smul, LinearMap.id_apply,
-        LinearMap.neg_apply, RCLike.inner_apply, conj_trivial]
+      simp only [x, z, y, Nat.succ_ne_zero, ite_false, one_smul, idL, negIdL,
+        LinearMap.neg_apply, LinearMap.id_apply, RCLike.inner_apply, conj_trivial]
       cases k with
       | zero => simp; nlinarith [sq_nonneg (v + 1 / 4)]
       | succ m =>
@@ -1377,22 +1382,22 @@ theorem monotone_splitting_o47_witness :
         rw [hlin]
         nlinarith [sq_nonneg (v - (-1 / 2 + (1 / 2 : ℝ) ^ (m + 1 + 1 + 1)))]
     have hadmm_Y : ∀ k, y (k + 1) = y k + (1 : ℝ) •
-        (LinearMap.id (x (k + 1)) + (-LinearMap.id) (z (k + 1)) - 1) := by
+        (idL (x (k + 1)) + negIdL (z (k + 1)) - 1) := by
       intro k
-      simp only [x, z, y, Nat.succ_ne_zero, ite_false, one_smul, LinearMap.id_apply,
-        LinearMap.neg_apply]
+      simp only [x, z, y, Nat.succ_ne_zero, ite_false, one_smul, idL, negIdL,
+        LinearMap.neg_apply, LinearMap.id_apply]
       cases k with
       | zero => simp; norm_num
       | succ m =>
         simp only [Nat.succ_ne_zero, ite_false]
         rw [pow_succ (1 / 2 : ℝ) (m + 1 + 1)]; ring
-    have hdesc := (admm_exact_descent_and_ergodic_rate LinearMap.id (-LinearMap.id) 1
+    have hdesc := (admm_exact_descent_and_ergodic_rate idL negIdL 1
       (fun u => (1 / 2 : ℝ) * u ^ 2) (fun v => (1 / 2 : ℝ) * v ^ 2) 1
       (1 / 2) (-1 / 2) (-1 / 2) x z y one_pos hf hf hfeas_star hX_star hZ_star
       hadmm_X hadmm_Z hadmm_Y).1 0
     refine ⟨hVeq, ?_, ?_, ?_⟩
     · simp only [V, z, y]; norm_num
     · simp only [V, z, y]; norm_num
-    · simpa [V, Real.norm_eq_abs, sq_abs] using hdesc
+    · simpa [V, idL, negIdL, Real.norm_eq_abs, sq_abs] using hdesc
 
 end TheoryLab.NNSubRiemannian
