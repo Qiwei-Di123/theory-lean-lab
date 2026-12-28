@@ -89,26 +89,24 @@ theorem schur_hadamard_psd {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
   let U : Matrix (Fin n) (Fin n) ℝ := (hBh.eigenvectorUnitary : Matrix (Fin n) (Fin n) ℝ)
   have hBspec : ∀ i j : Fin n, B i j = ∑ k : Fin n, hBh.eigenvalues k * U i k * U j k := by
     intro i j
-    have hsp := hBh.spectral_theorem
-    have hent := congrFun (congrFun hsp i) j
-    have hent' : B i j = (U * Matrix.diagonal (RCLike.ofReal ∘ hBh.eigenvalues) * star U) i j := hent
-    rw [hent', Matrix.mul_apply]
+    have hsp : B = U * Matrix.diagonal hBh.eigenvalues * Uᵀ := by
+      have h0 := hBh.spectral_theorem
+      change B = U * Matrix.diagonal (fun k => (hBh.eigenvalues k : ℝ)) * star U at h0
+      simpa [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial] using h0
+    have hent : B i j = (U * Matrix.diagonal hBh.eigenvalues * Uᵀ) i j := congrFun (congrFun hsp i) j
+    rw [hent, Matrix.mul_apply]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [Matrix.mul_apply]
-    have hdiag : ∑ l : Fin n, U i l * Matrix.diagonal (RCLike.ofReal ∘ hBh.eigenvalues) l k =
-        U i k * hBh.eigenvalues k := by
-      simp [Matrix.diagonal_apply]
-    rw [hdiag]
-    change U i k * hBh.eigenvalues k * U j k = hBh.eigenvalues k * U i k * U j k
-    ring
+    have hdiag : ∑ l : Fin n, U i l * Matrix.diagonal hBh.eigenvalues l k =
+        U i k * hBh.eigenvalues k := by simp [Matrix.diagonal_apply]
+    rw [hdiag, Matrix.transpose_apply]; ring
   have hlam_nn : ∀ k : Fin n, 0 ≤ hBh.eigenvalues k := by
     intro k
     let vk : Fin n → ℝ := fun i => U i k
     have hq := hB.2 vk
     have horth : ∀ l m : Fin n, ∑ i : Fin n, U i l * U i m = if l = m then 1 else 0 := by
       intro l m
-      have hU : star U * U = 1 := by
-        simpa [U] using (Unitary.mem_iff.mp hBh.eigenvectorUnitary.2).1
+      have hU : star U * U = 1 := (Unitary.mem_iff.mp hBh.eigenvectorUnitary.2).1
       have hent := congrFun (congrFun hU l) m
       rw [Matrix.mul_apply] at hent
       simpa [Matrix.one_apply, mul_comm] using hent
@@ -122,20 +120,26 @@ theorem schur_hadamard_psd {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
         refine Finset.sum_congr rfl fun l _ => ?_
         simp_rw [Finset.mul_sum, Finset.sum_mul]
         refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-      · simp_rw [show ∀ l : Fin n, ∑ i : Fin n, U i l * vk i = if l = k then 1 else 0 from
-          fun l => horth l k]
+      · have h1 : ∀ l : Fin n, ∑ i : Fin n, U i l * vk i = if l = k then 1 else 0 := fun l => horth l k
+        have h2 : ∀ l : Fin n, ∑ j : Fin n, U j l * vk j = if l = k then 1 else 0 := fun l => horth l k
+        simp_rw [h1, h2]
         simp
     linarith
   have hexp : ∑ i : Fin n, ∑ j : Fin n, x i * hadamard A B i j * x j =
       ∑ k : Fin n, hBh.eigenvalues k *
         ∑ i : Fin n, ∑ j : Fin n, (x i * U i k) * A i j * (x j * U j k) := by
     unfold hadamard
-    simp_rw [hBspec, Finset.mul_sum, Finset.sum_mul]
-    conv_lhs => arg 2; ext i; rw [Finset.sum_comm]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    simp_rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+    trans ∑ i : Fin n, ∑ k : Fin n, ∑ j : Fin n, x i * (hBh.eigenvalues k * U i k * U j k * A i j) * x j
+    · refine Finset.sum_congr rfl fun i _ => ?_
+      trans ∑ j : Fin n, ∑ k : Fin n, x i * (hBh.eigenvalues k * U i k * U j k * A i j) * x j
+      · refine Finset.sum_congr rfl fun j _ => ?_
+        rw [hBspec i j, Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
+        exact Finset.sum_congr rfl fun k _ => by ring
+      · exact Finset.sum_comm
+    · rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      simp_rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
   rw [hexp]
   exact Finset.sum_nonneg fun k _ => mul_nonneg (hlam_nn k) (hA.2 fun i => x i * U i k)
 
@@ -146,7 +150,10 @@ lemma hadamardPow_psd {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : IsSymPSD 
   | zero =>
     refine ⟨by ext i j; simp [hadamardPow], fun x => ?_⟩
     have : ∑ i : Fin n, ∑ j : Fin n, x i * hadamardPow A 0 i j * x j = (∑ i : Fin n, x i) ^ 2 := by
-      simp only [hadamardPow, pow_zero, mul_one, sq, Finset.sum_mul, Finset.mul_sum]
+      rw [sq, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun j _ => by simp [hadamardPow]
     rw [this]; exact sq_nonneg _
   | succ p ih =>
     have heq : hadamardPow A (p + 1) = hadamard A (hadamardPow A p) := by
@@ -182,7 +189,8 @@ lemma exp_kernel_psd {n : ℕ} {K : Matrix (Fin n) (Fin n) ℝ} {c : ℝ}
           atTop (nhds (Real.exp (c * K i j))) := by
       intro i j
       have hhs : HasSum (fun p : ℕ => (c * K i j) ^ p / (p.factorial : ℝ)) (Real.exp (c * K i j)) := by
-        simpa [Real.exp_eq_exp_ℝ] using NormedSpace.expSeries_div_hasSum_exp ℝ (c * K i j)
+        rw [Real.exp_eq_exp_ℝ]
+        exact NormedSpace.expSeries_div_hasSum_exp ℝ (c * K i j)
       exact hhs.tendsto_sum_nat
     have htend : Tendsto S atTop (nhds (∑ i : Fin n, ∑ j : Fin n, x i * Real.exp (c * K i j) * x j)) :=
       tendsto_finset_sum _ fun i _ => tendsto_finset_sum _ fun j _ =>
@@ -198,14 +206,20 @@ theorem gaussian_rbf_kernel_psd {n d : ℕ} (x : Fin n → Fin d → ℝ) {γ : 
     have : ∑ i : Fin n, ∑ j : Fin n, α i * G i j * α j =
         ∑ r : Fin d, (∑ i : Fin n, α i * x i r) ^ 2 := by
       dsimp only [G]
-      simp_rw [Finset.mul_sum, Finset.sum_mul]
-      conv_lhs => arg 2; ext i; rw [Finset.sum_comm]
-      rw [Finset.sum_comm]
+      have hl : ∑ i : Fin n, ∑ j : Fin n, α i * (∑ r : Fin d, x i r * x j r) * α j =
+          ∑ r : Fin d, ∑ i : Fin n, ∑ j : Fin n, (α i * x i r) * (α j * x j r) := by
+        trans ∑ i : Fin n, ∑ r : Fin d, ∑ j : Fin n, (α i * x i r) * (α j * x j r)
+        · refine Finset.sum_congr rfl fun i _ => ?_
+          trans ∑ j : Fin n, ∑ r : Fin d, (α i * x i r) * (α j * x j r)
+          · refine Finset.sum_congr rfl fun j _ => ?_
+            rw [Finset.mul_sum, Finset.sum_mul]
+            exact Finset.sum_congr rfl fun r _ => by ring
+          · exact Finset.sum_comm
+        · exact Finset.sum_comm
+      rw [hl]
       refine Finset.sum_congr rfl fun r _ => ?_
       rw [sq, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun j _ => by ring
+      exact Finset.sum_congr rfl fun i _ => (Finset.mul_sum ..).symm
     rw [this]; exact Finset.sum_nonneg fun _ _ => sq_nonneg _
   have hE : IsSymPSD (fun i j => Real.exp ((2 * γ) * G i j)) :=
     exp_kernel_psd hG (by linarith)
@@ -262,26 +276,31 @@ private lemma gsProj_orth {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
     let a' := a - gsProj rest a
     let c : ℝ := if ‖a'‖ = 0 then 0 else inner ℝ (f - f₁) a' / inner ℝ a' a'
     have hres : f - gsProj (a :: rest) f = (f - f₁) - c • a' := by
-      dsimp only [gsProj, f₁, a', c]; abel
+      change f - (f₁ + c • a') = (f - f₁) - c • a'; abel
     have ha'_orth : ∀ y ∈ rest, inner ℝ a' y = 0 := fun y hy => gsProj_orth rest a y hy
-    rcases List.mem_cons.mp hx with rfl | hrest
-    · rw [hres]
-      have ha_eq : a = a' + gsProj rest a := by dsimp only [a']; abel
+    rcases List.mem_cons.mp hx with hx_eq | hrest
+    · rw [hx_eq, hres]
+      have ha_eq : a = a' + gsProj rest a := by change a = (a - gsProj rest a) + gsProj rest a; abel
       have horth1 : inner ℝ (f - f₁) (gsProj rest a) = 0 := by
         have hmem := gsProj_mem_span rest a
-        refine Submodule.span_induction ?_ ?_ ?_ ?_ hmem
-        · intro y hy; exact gsProj_orth rest f y hy
-        · simp
-        · intro u v _ _ hu hv; rw [inner_add_right, hu, hv, add_zero]
-        · intro r u _ hu; rw [inner_smul_right, hu, mul_zero]
+        have hall : ∀ v ∈ Submodule.span ℝ {x : H | x ∈ rest}, inner ℝ (f - f₁) v = 0 := by
+          intro v hv; refine Submodule.span_induction ?_ ?_ ?_ ?_ hv
+          · intro y hy; exact gsProj_orth rest f y hy
+          · simp
+          · intro u w _ _ hu hw; rw [inner_add_right, hu, hw, add_zero]
+          · intro r u _ hu; rw [inner_smul_right, hu, mul_zero]
+        exact hall _ hmem
       have horth2 : inner ℝ a' (gsProj rest a) = 0 := by
         have hmem := gsProj_mem_span rest a
-        refine Submodule.span_induction ?_ ?_ ?_ ?_ hmem
-        · intro y hy; exact ha'_orth y hy
-        · simp
-        · intro u v _ _ hu hv; rw [inner_add_right, hu, hv, add_zero]
-        · intro r u _ hu; rw [inner_smul_right, hu, mul_zero]
-      rw [ha_eq, inner_sub_left, inner_add_right, inner_add_right, inner_smul_left,
+        have hall : ∀ v ∈ Submodule.span ℝ {x : H | x ∈ rest}, inner ℝ a' v = 0 := by
+          intro v hv; refine Submodule.span_induction ?_ ?_ ?_ ?_ hv
+          · intro y hy; exact ha'_orth y hy
+          · simp
+          · intro u w _ _ hu hw; rw [inner_add_right, hu, hw, add_zero]
+          · intro r u _ hu; rw [inner_smul_right, hu, mul_zero]
+        exact hall _ hmem
+      conv_lhs => arg 2; rw [ha_eq]
+      rw [inner_sub_left, inner_add_right, inner_add_right, inner_smul_left,
         horth1, horth2, add_zero, add_zero, mul_zero, sub_zero]
       by_cases h0 : ‖a'‖ = 0
       · have : a' = 0 := norm_eq_zero.mp h0
@@ -317,11 +336,13 @@ theorem aronszajn_representer_theorem {H : Type*} [NormedAddCommGroup H] [InnerP
     linarith
   have horth_par : inner ℝ fperp fpar = 0 := by
     have hm := gsProj_mem_span xs fstar
-    refine Submodule.span_induction ?_ ?_ ?_ ?_ hm
-    · intro y hy; exact gsProj_orth xs fstar y hy
-    · simp
-    · intro u v _ _ hu hv; rw [inner_add_right, hu, hv, add_zero]
-    · intro r u _ hu; rw [inner_smul_right, hu, mul_zero]
+    have hall : ∀ v ∈ Submodule.span ℝ {y : H | y ∈ xs}, inner ℝ fperp v = 0 := by
+      intro v hv; refine Submodule.span_induction ?_ ?_ ?_ ?_ hv
+      · intro y hy; exact gsProj_orth xs fstar y hy
+      · simp
+      · intro u w _ _ hu hw; rw [inner_add_right, hu, hw, add_zero]
+      · intro r u _ hu; rw [inner_smul_right, hu, mul_zero]
+    exact hall _ hm
   have hpyth : ‖fstar‖ ^ 2 = ‖fpar‖ ^ 2 + ‖fperp‖ ^ 2 := by
     have hadd : fstar = fperp + fpar := by dsimp only [fperp]; abel
     rw [hadd, norm_add_sq_real, horth_par]; ring
@@ -339,7 +360,7 @@ theorem aronszajn_representer_theorem {H : Type*} [NormedAddCommGroup H] [InnerP
 theorem krr_optimal_and_unique_pred {n : ℕ} {K : Matrix (Fin n) (Fin n) ℝ}
     (hK : IsSymPSD K) {lam : ℝ} (hlam : 0 < lam) (y : Fin n → ℝ) :
     IsUnit (K + lam • (1 : Matrix (Fin n) (Fin n) ℝ)) ∧
-    let αstar := (K + lam • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹ *ᵥ y
+    let αstar := (K + lam • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹.mulVec y
     ∀ α : Fin n → ℝ,
       ((∑ i, (K.mulVec αstar i - y i) ^ 2) + lam * ∑ i, ∑ j, αstar i * K i j * αstar j ≤
        (∑ i, (K.mulVec α i - y i) ^ 2) + lam * ∑ i, ∑ j, α i * K i j * α j) ∧
@@ -357,7 +378,7 @@ theorem krr_optimal_and_unique_pred {n : ℕ} {K : Matrix (Fin n) (Fin n) ℝ}
     have hq_exp : ∑ i : Fin n, w i * (M.mulVec w i) =
         (∑ i, ∑ j, w i * K i j * w j) + lam * ∑ i, (w i) ^ 2 := by
       simp_rw [M, Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, Pi.add_apply,
-        Pi.smul_apply, smul_eq_mul, mul_add, Finset.sum_add_distrib, ← Finset.mul_sum]
+        Pi.smul_apply, smul_eq_mul, mul_add, Finset.sum_add_distrib]
       congr 1
       · refine Finset.sum_congr rfl fun i _ => ?_
         rw [Matrix.mulVec, dotProduct, Finset.mul_sum]
@@ -376,14 +397,14 @@ theorem krr_optimal_and_unique_pred {n : ℕ} {K : Matrix (Fin n) (Fin n) ℝ}
       ⟨hlin, LinearMap.injective_iff_surjective.mp hlin⟩
     let e := LinearEquiv.ofBijective (Matrix.toLin' M) hbij
     let N := LinearMap.toMatrix' e.symm.toLinearMap
-    refine Matrix.isUnit_of_mul_eq_one M N ?_
+    refine isUnit_of_mul_eq_one M N ?_
     have hcomp : (Matrix.toLin' M).comp e.symm.toLinearMap = LinearMap.id := by
       ext v; exact e.apply_symm_apply v
     have hm : M * N = LinearMap.toMatrix' ((Matrix.toLin' M).comp e.symm.toLinearMap) := by
       rw [LinearMap.toMatrix'_comp]; simp [N]
     rw [hm, hcomp, LinearMap.toMatrix'_id]
   refine ⟨hMunit, ?_⟩
-  let αstar := M⁻¹ *ᵥ y
+  let αstar := M⁻¹.mulVec y
   have hMα : M.mulVec αstar = y := by
     have hmul : M * M⁻¹ = 1 := Matrix.mul_nonsing_inv M (Matrix.isUnit_iff_isUnit_det M |>.mp hMunit)
     rw [Matrix.mulVec_mulVec, hmul, Matrix.one_mulVec]
@@ -504,7 +525,7 @@ theorem zmod_bochner_iff {N : ℕ} [NeZero N] (h : ZMod N → ℂ)
     have hsum : ∑ k : ZMod N, (dft N h k).re * ‖dft N (fun n => eChar N (k₀ * n)) k‖ ^ 2 =
         (dft N h k₀).re * (N : ℝ) ^ 2 := by
       simp_rw [dft_eChar_mode]
-      simp
+      simp [Complex.norm_real]
     rw [hsum] at hval
     have : 0 ≤ (dft N h k₀).re * (N : ℝ) ^ 2 := by linarith [mul_nonneg (le_of_lt hNpos) hq]
     nlinarith [sq_pos_of_pos hNpos]
@@ -531,7 +552,7 @@ theorem rkhs_schur_bochner_and_representer :
       ((∀ x : ZMod N → ℂ, 0 ≤ (∑ n, circConv N h x n * starRingEnd ℂ (x n)).re) ↔
         (∀ k, (dft N h k).im = 0 ∧ 0 ≤ (dft N h k).re))) :=
   ⟨fun hA hB => schur_hadamard_psd hA hB,
-   fun x hγ => gaussian_rbf_kernel_psd x hγ,
+   fun x _ hγ => gaussian_rbf_kernel_psd x hγ,
    fun x ℓ g hg fstar hmin => aronszajn_representer_theorem x ℓ g hg fstar hmin,
    fun h hh => zmod_bochner_iff h hh⟩
 
@@ -554,7 +575,15 @@ lemma buck_pascal (m d : ℕ) : buck (m + 1) (d + 1) = buck m (d + 1) + buck m d
   unfold buck
   rw [Finset.sum_range_succ' (fun j => Nat.choose (m + 1) j) (d + 1)]
   rw [Finset.sum_range_succ' (fun j => Nat.choose m j) (d + 1)]
-  simp only [Nat.choose_zero_right, Nat.choose_succ_succ, Finset.sum_add_distrib]
+  rw [Finset.sum_range_succ (fun j => Nat.choose m j) (d + 1)]
+  have : ∑ k ∈ Finset.range (d + 1), Nat.choose (m + 1) (k + 1) =
+      ∑ k ∈ Finset.range (d + 1), Nat.choose m k +
+      ∑ k ∈ Finset.range (d + 1), Nat.choose m (k + 1) := by
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun k _ => Nat.choose_succ_succ m k
+  rw [this]
+  have h1 := Finset.sum_range_succ (fun j => Nat.choose m j) d
+  have h0 := Nat.choose_zero_right m
   omega
 
 /-- Strict sign vectors realized by `m` affine hyperplanes in `ℝ^d`. -/
@@ -620,7 +649,7 @@ theorem hyperplane_regions_le_buck :
           · left; rw [← hinit, ← hb]; exact (Fin.snoc_init_self σ).symm
         rcases Finset.mem_image.mp hτ with ⟨σ₀, hσ₀, rfl⟩
         by_cases hboth : Fin.snoc (Fin.init σ₀) true ∈ S ∧ Fin.snoc (Fin.init σ₀) false ∈ S
-        · simp only [hboth, ↓reduceIte]
+        · rw [if_pos hboth]
           have hpair : S.filter (fun σ => Fin.init σ = Fin.init σ₀) =
               {Fin.snoc (Fin.init σ₀) true, Fin.snoc (Fin.init σ₀) false} := by
             refine Finset.Subset.antisymm hfiber_sub ?_
@@ -720,8 +749,8 @@ theorem hyperplane_regions_le_buck :
             have hsp : vdot (H' i).1 z = (H' i).1 p * z p +
                 ∑ q : Fin d, (H' i).1 (p.succAbove q) * y q := by
               dsimp only [vdot, y]; exact Fin.sum_univ_succAbove (fun r => (H' i).1 r * z r) p
-            dsimp only [Hres, vdot]
             rw [hsp, hz_p]
+            dsimp only [Hres, vdot]
             have hsum_sub :
                 ∑ q : Fin d, ((H' i).1 (p.succAbove q) - (H' i).1 p / a p * a (p.succAbove q)) * y q =
                 (∑ q : Fin d, (H' i).1 (p.succAbove q) * y q) -
@@ -746,7 +775,7 @@ theorem hyperplane_regions_1d_tight {m : ℕ} (t : Fin m → ℝ) (ht : StrictMo
   have hle : (signVecs m 1 H).card ≤ m + 1 := by
     have := hyperplane_regions_le_buck m 1 H
     have hbk : buck m 1 = m + 1 := by
-      simp [buck, Finset.sum_range_succ]
+      simp [buck, Finset.sum_range_succ]; omega
     omega
   let σk : Fin (m + 1) → Fin m → Bool := fun k i => decide (i.val < k.val)
   have hmem : ∀ k : Fin (m + 1), σk k ∈ signVecs m 1 H := by
@@ -754,7 +783,7 @@ theorem hyperplane_regions_1d_tight {m : ℕ} (t : Fin m → ℝ) (ht : StrictMo
     refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
     by_cases hk0 : k.val = 0
     · by_cases hm0 : m = 0
-      · exact ⟨fun _ => 0, fun i => (Nat.not_lt_zero _ (hm0 ▸ i.isLt)).elim⟩
+      · exact ⟨fun _ => 0, fun i => by have := i.isLt; omega⟩
       · refine ⟨fun _ => t ⟨0, Nat.pos_of_ne_zero hm0⟩ - 1, fun i => ?_⟩
         have hnot : ¬ i.val < k.val := by omega
         have hle_t : t ⟨0, Nat.pos_of_ne_zero hm0⟩ ≤ t i := ht.monotone (Nat.zero_le i.val)
@@ -836,7 +865,8 @@ theorem tent_iter_alternating_extrema :
           field_simp; linarith
         rw [abs_of_nonneg (by linarith)]
         have hk'_r : (k' : ℝ) = (2 : ℝ) ^ (L + 1) - (k : ℝ) := by
-          exact_mod_cast Nat.cast_sub hk
+          change ((2 ^ (L + 1) - k : ℕ) : ℝ) = (2 : ℝ) ^ (L + 1) - (k : ℝ)
+          rw [Nat.cast_sub hk]; push_cast; rfl
         rw [hk'_r, show (2 : ℝ) ^ (L + 1) = 2 * (2 : ℝ) ^ L by ring]
         field_simp; ring
       rw [ht, ih k' hk'_le]
@@ -887,7 +917,7 @@ lemma TropPoly.eval_coord {d : ℕ} (i : Fin d) (x : Fin d → ℝ) :
   simp [TropPoly.eval, TropPoly.coord, vdot, Pi.single_apply]
 
 /-- Tropical addition (`max`). -/
-def TropPoly.tmax {d : ℕ} (P Q : TropPoly d) : TropPoly d :=
+noncomputable def TropPoly.tmax {d : ℕ} (P Q : TropPoly d) : TropPoly d :=
   ⟨P.terms ∪ Q.terms, P.nonempty.mono Finset.subset_union_left⟩
 
 lemma TropPoly.eval_tmax {d : ℕ} (P Q : TropPoly d) (x : Fin d → ℝ) :
@@ -896,7 +926,7 @@ lemma TropPoly.eval_tmax {d : ℕ} (P Q : TropPoly d) (x : Fin d → ℝ) :
   exact Finset.sup'_union P.nonempty Q.nonempty _
 
 /-- Tropical multiplication (pointwise `+`, Minkowski sum of exponent-bias sets). -/
-def TropPoly.tadd {d : ℕ} (P Q : TropPoly d) : TropPoly d :=
+noncomputable def TropPoly.tadd {d : ℕ} (P Q : TropPoly d) : TropPoly d :=
   ⟨(P.terms ×ˢ Q.terms).image fun p => (p.1.1 + p.2.1, p.1.2 + p.2.2),
    (P.nonempty.product Q.nonempty).image _⟩
 
@@ -911,7 +941,9 @@ lemma TropPoly.eval_tadd {d : ℕ} (P Q : TropPoly d) (x : Fin d → ℝ) :
     have hlin : vdot (a.1 + b.1) x + (a.2 + b.2) = (vdot a.1 x + a.2) + (vdot b.1 x + b.2) := by
       simp only [vdot, Pi.add_apply, add_mul, Finset.sum_add_distrib]; ring
     rw [hlin]
-    exact add_le_add (Finset.le_sup' _ ha) (Finset.le_sup' _ hb)
+    exact add_le_add
+      (Finset.le_sup' (f := fun ab : (Fin d → ℝ) × ℝ => vdot ab.1 x + ab.2) ha)
+      (Finset.le_sup' (f := fun ab : (Fin d → ℝ) × ℝ => vdot ab.1 x + ab.2) hb)
   · rcases Finset.exists_mem_eq_sup' P.nonempty (fun ab => vdot ab.1 x + ab.2) with ⟨a, ha, hae⟩
     rcases Finset.exists_mem_eq_sup' Q.nonempty (fun ab => vdot ab.1 x + ab.2) with ⟨b, hb, hbe⟩
     rw [hae, hbe]
@@ -919,10 +951,11 @@ lemma TropPoly.eval_tadd {d : ℕ} (P Q : TropPoly d) (x : Fin d → ℝ) :
       simp only [vdot, Pi.add_apply, add_mul, Finset.sum_add_distrib]; ring
     rw [hlin]
     exact Finset.le_sup' (f := fun ab : (Fin d → ℝ) × ℝ => vdot ab.1 x + ab.2)
+      (s := (P.terms ×ˢ Q.terms).image fun p => (p.1.1 + p.2.1, p.1.2 + p.2.2))
       (Finset.mem_image.mpr ⟨(a, b), Finset.mem_product.mpr ⟨ha, hb⟩, rfl⟩)
 
 /-- Nonnegative scalar multiplication of a tropical polynomial. -/
-def TropPoly.tscale {d : ℕ} (c : ℝ) (P : TropPoly d) : TropPoly d :=
+noncomputable def TropPoly.tscale {d : ℕ} (c : ℝ) (P : TropPoly d) : TropPoly d :=
   ⟨P.terms.image fun ab => (c • ab.1, c * ab.2), P.nonempty.image _⟩
 
 lemma TropPoly.eval_tscale {d : ℕ} {c : ℝ} (hc : 0 ≤ c) (P : TropPoly d) (x : Fin d → ℝ) :
@@ -935,7 +968,8 @@ lemma TropPoly.eval_tscale {d : ℕ} {c : ℝ} (hc : 0 ≤ c) (P : TropPoly d) (
       simp only [vdot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum, mul_add]
       congr 1; exact Finset.sum_congr rfl fun r _ => by ring
     rw [hlin]
-    exact mul_le_mul_of_nonneg_left (Finset.le_sup' _ ha) hc
+    exact mul_le_mul_of_nonneg_left
+      (Finset.le_sup' (f := fun ab : (Fin d → ℝ) × ℝ => vdot ab.1 x + ab.2) ha) hc
   · rcases Finset.exists_mem_eq_sup' P.nonempty (fun ab => vdot ab.1 x + ab.2) with ⟨a, ha, hae⟩
     rw [hae]
     have hlin : c * (vdot a.1 x + a.2) = vdot (c • a.1) x + c * a.2 := by
@@ -943,6 +977,7 @@ lemma TropPoly.eval_tscale {d : ℕ} {c : ℝ} (hc : 0 ≤ c) (P : TropPoly d) (
       congr 1; exact Finset.sum_congr rfl fun r _ => by ring
     rw [hlin]
     exact Finset.le_sup' (f := fun ab : (Fin d → ℝ) × ℝ => vdot ab.1 x + ab.2)
+      (s := P.terms.image fun ab => (c • ab.1, c * ab.2))
       (Finset.mem_image.mpr ⟨a, ha, rfl⟩)
 
 /-- Every tropical polynomial is globally convex on `ℝ^d`. -/
@@ -953,14 +988,16 @@ lemma TropPoly.convex {d : ℕ} (P : TropPoly d) {t : ℝ} (ht0 : 0 ≤ t) (ht1 
   refine Finset.sup'_le _ _ fun ab hab => ?_
   have hlin : vdot ab.1 (fun i => t * x i + (1 - t) * y i) + ab.2 =
       t * (vdot ab.1 x + ab.2) + (1 - t) * (vdot ab.1 y + ab.2) := by
-    simp only [vdot, mul_add, Finset.mul_sum, ← Finset.sum_add_distrib]
-    have : t * ab.2 + (1 - t) * ab.2 = ab.2 := by ring
-    rw [add_assoc, add_comm (t * ab.2), ← add_assoc, add_assoc _ (t * ab.2), this]
-    congr 1; exact Finset.sum_congr rfl fun r _ => by ring
+    simp only [vdot, mul_add, Finset.mul_sum]
+    have hs : ∑ i : Fin d, ab.1 i * (t * x i + (1 - t) * y i) =
+        (∑ i : Fin d, t * (ab.1 i * x i)) + ∑ i : Fin d, (1 - t) * (ab.1 i * y i) := by
+      rw [← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun r _ => by ring
+    rw [hs]; ring
   rw [hlin]
   exact add_le_add
-    (mul_le_mul_of_nonneg_left (Finset.le_sup' _ hab) ht0)
-    (mul_le_mul_of_nonneg_left (Finset.le_sup' _ hab) (by linarith))
+    (mul_le_mul_of_nonneg_left (Finset.le_sup' (f := fun ab : (Fin d → ℝ) × ℝ => vdot ab.1 x + ab.2) hab) ht0)
+    (mul_le_mul_of_nonneg_left (Finset.le_sup' (f := fun ab : (Fin d → ℝ) × ℝ => vdot ab.1 y + ab.2) hab) (by linarith))
 
 /-- Abstract feedforward ReLU network AST of arbitrary depth and width over `ℝ^d`. -/
 inductive ReLUNet (d : ℕ) : Type
@@ -978,16 +1015,10 @@ def ReLUNet.eval {d : ℕ} : ReLUNet d → (Fin d → ℝ) → ℝ
   | .smul c f, x => c * f.eval x
   | .relu f, x => max 0 (f.eval x)
 
-/-- Build a `ReLUNet d` computing any tropical polynomial `P`. -/
-noncomputable def reluOfTropList {d : ℕ} : List ((Fin d → ℝ) × ℝ) → ReLUNet d
-  | [] => .const 0
-  | [ab] =>
-    (Finset.univ : Finset (Fin d)).toList.foldl
-      (fun acc i => .add acc (.smul (ab.1 i) (.coord i))) (.const ab.2)
-  | ab :: rest =>
-    let f := reluOfTropList [ab]
-    let g := reluOfTropList rest
-    .add g (.relu (.add f (.smul (-1) g)))
+/-- Affine linear functional as a `ReLUNet d`. -/
+noncomputable def affineNet {d : ℕ} (ab : (Fin d → ℝ) × ℝ) : ReLUNet d :=
+  (Finset.univ : Finset (Fin d)).toList.foldl
+    (fun acc i => .add acc (.smul (ab.1 i) (.coord i))) (.const ab.2)
 
 private lemma eval_affine_foldl {d : ℕ} (l : List (Fin d)) (init : ReLUNet d)
     (a x : Fin d → ℝ) :
@@ -999,36 +1030,51 @@ private lemma eval_affine_foldl {d : ℕ} (l : List (Fin d)) (init : ReLUNet d)
     simp only [List.foldl_cons, List.map_cons, List.sum_cons, ih, ReLUNet.eval]
     ring
 
+private lemma eval_affineNet {d : ℕ} (ab : (Fin d → ℝ) × ℝ) (x : Fin d → ℝ) :
+    (affineNet ab).eval x = vdot ab.1 x + ab.2 := by
+  unfold affineNet
+  rw [eval_affine_foldl, ReLUNet.eval]
+  have hsum : ((Finset.univ : Finset (Fin d)).toList.map fun i => ab.1 i * x i).sum =
+      ∑ i : Fin d, ab.1 i * x i := by
+    rw [← Finset.sum_map_toList]; rfl
+  rw [hsum]; dsimp only [vdot]; ring
+
+/-- Build a `ReLUNet d` computing any tropical polynomial `P`. -/
+noncomputable def reluOfTropList {d : ℕ} : List ((Fin d → ℝ) × ℝ) → ReLUNet d
+  | [] => .const 0
+  | [ab] => affineNet ab
+  | ab :: b :: rest =>
+    let f := affineNet ab
+    let g := reluOfTropList (b :: rest)
+    .add g (.relu (.add f (.smul (-1) g)))
+
 private lemma eval_reluOfTropList {d : ℕ} :
     ∀ (l : List ((Fin d → ℝ) × ℝ)) (hl : l ≠ []) (x : Fin d → ℝ),
       (reluOfTropList l).eval x =
-        (l.toFinset.sup' (List.toFinset_nonempty_iff.mpr hl) fun ab => vdot ab.1 x + ab.2)
+        (l.toFinset.sup' (by
+          rcases List.exists_mem_of_ne_nil l hl with ⟨y, hy⟩
+          exact ⟨y, List.mem_toFinset.mpr hy⟩) fun ab => vdot ab.1 x + ab.2)
   | [], hl, _ => (hl rfl).elim
   | [ab], _, x => by
-    simp only [reluOfTropList, eval_affine_foldl, ReLUNet.eval, List.toFinset_cons,
-      List.toFinset_nil, Finset.sup'_singleton]
-    have hsum : ((Finset.univ : Finset (Fin d)).toList.map fun i => ab.1 i * x i).sum =
-        ∑ i : Fin d, ab.1 i * x i := by
-      have := Finset.sum_toList (Finset.univ : Finset (Fin d)) (fun i => ab.1 i * x i)
-      simpa using this
-    rw [hsum]; dsimp only [vdot]; ring
+    simp only [reluOfTropList, eval_affineNet, List.toFinset_cons, List.toFinset_nil,
+      insert_empty_eq, Finset.sup'_singleton]
   | ab :: b :: rest, _, x => by
     have hne : b :: rest ≠ [] := List.cons_ne_nil _ _
-    have h1 := eval_reluOfTropList [ab] (List.cons_ne_nil _ _) x
     have h2 := eval_reluOfTropList (b :: rest) hne x
     have hev : (reluOfTropList (ab :: b :: rest)).eval x =
-        max ((reluOfTropList [ab]).eval x) ((reluOfTropList (b :: rest)).eval x) := by
-      simp only [reluOfTropList, ReLUNet.eval]
-      by_cases h : (reluOfTropList [ab]).eval x ≤ (reluOfTropList (b :: rest)).eval x
+        max (vdot ab.1 x + ab.2) ((reluOfTropList (b :: rest)).eval x) := by
+      simp only [reluOfTropList, ReLUNet.eval, eval_affineNet]
+      by_cases h : vdot ab.1 x + ab.2 ≤ (reluOfTropList (b :: rest)).eval x
       · rw [max_eq_right h, max_eq_left (by linarith)]; ring
-      · push_neg at h; rw [max_eq_left (le_of_lt h), max_eq_right (by linarith)]; ring
-    rw [hev, h1, h2]
-    have hu : (ab :: b :: rest).toFinset = [ab].toFinset ∪ (b :: rest).toFinset := by
-      ext y; simp
-    symm
-    have hsup := Finset.sup'_union (List.toFinset_nonempty_iff.mpr (List.cons_ne_nil ab []))
-      (List.toFinset_nonempty_iff.mpr hne) (fun ab => vdot ab.1 x + ab.2)
-    simpa [hu] using hsup
+      · push_neg at h; rw [max_eq_left (le_of_lt h), max_eq_right (by linarith)]
+    rw [hev, h2]
+    have hne1 : ({ab} : Finset ((Fin d → ℝ) × ℝ)).Nonempty := Finset.singleton_nonempty ab
+    have hne2 : (b :: rest).toFinset.Nonempty := ⟨b, List.mem_toFinset.mpr (List.mem_cons_self ..)⟩
+    have hu : (ab :: b :: rest).toFinset = {ab} ∪ (b :: rest).toFinset := by ext y; simp
+    have hsup := Finset.sup'_union hne1 hne2 (fun ab : (Fin d → ℝ) × ℝ => vdot ab.1 x + ab.2)
+    rw [Finset.sup'_singleton] at hsup
+    rw [← hsup]
+    congr 1
 
 /-- **Zhang–Naitzat–Lim (2018) Tropical Rational Equivalence Theorem**:
 feedforward ReLU networks of arbitrary depth and width are **identically** differences of two
@@ -1061,8 +1107,9 @@ theorem relu_tropical_rational_equiv {d : ℕ} :
       · refine ⟨Pf.tscale c, Qf.tscale c, fun x => ?_⟩
         simp only [ReLUNet.eval, TropPoly.eval_tscale hc, hf x]; ring
       · push_neg at hc
+        have hnc : 0 ≤ -c := by linarith
         refine ⟨Qf.tscale (-c), Pf.tscale (-c), fun x => ?_⟩
-        simp only [ReLUNet.eval, TropPoly.eval_tscale (by linarith), hf x]; ring
+        simp only [ReLUNet.eval, TropPoly.eval_tscale hnc, hf x]; ring
     | relu f ihf =>
       rcases ihf with ⟨Pf, Qf, hf⟩
       refine ⟨Pf.tmax Qf, Qf, fun x => ?_⟩
@@ -1158,9 +1205,9 @@ theorem rademacher_subgaussian_mgf :
             left_inv := fun ⟨b, r'⟩ => by ext <;> simp [Fin.tail]
             right_inv := fun r => Fin.cons_self_tail r }
         rw [← Equiv.sum_comp e, Fintype.sum_prod_type, Fintype.sum_bool]
-        simp_rw [Fin.sum_univ_succ, e, Equiv.coe_fn_mk, Fin.cons_zero, Fin.cons_succ, rSign,
-          ↓reduceIte, Bool.false_eq_true, one_mul, neg_one_mul, mul_add, Real.exp_add,
-          ← Finset.mul_sum]
+        simp_rw [Fin.sum_univ_succ, e, Equiv.coe_fn_mk, Fin.cons_zero, Fin.cons_succ, rSign]
+        simp only [ite_true, Bool.false_eq_true, ite_false, one_mul, neg_one_mul, mul_add,
+          Real.exp_add, ← Finset.mul_sum]
         ring
       rw [hsplit, Fin.prod_univ_succ, ← ih (fun j => x j.succ) s, Real.cosh_eq]
       rw [show (2 : ℝ) ^ (d + 1) = 2 * (2 : ℝ) ^ d by ring]
@@ -1225,36 +1272,25 @@ lemma rademacher_row_moments {d : ℕ} (x : Fin d → ℝ) :
           invFun := fun r u => if u = t then !r u else r u
           left_inv := fun r => by funext u; by_cases h : u = t <;> simp [h]
           right_inv := fun r => by funext u; by_cases h : u = t <;> simp [h] }
+      have hstep : ∀ (r : Fin d → Bool) (u : Fin d),
+          rSign (flip r u) = (if t = u then (-1 : ℝ) else 1) * rSign (r u) := by
+        intro r u; by_cases h : u = t
+        · subst h; cases r u <;> simp [flip, rSign]
+        · simp [flip, h, Ne.symm h]
+      have hprod_neg : (if t = i then (-1 : ℝ) else 1) * (if t = j then -1 else 1) *
+          (if t = k then -1 else 1) * (if t = l then -1 else 1) = -1 := by
+        by_cases h1 : t = i <;> by_cases h2 : t = j <;> by_cases h3 : t = k <;> by_cases h4 : t = l <;>
+          simp [h1, h2, h3, h4, Nat.ModEq] at hodd_cnt ⊢ <;> norm_num
       have hneg : ∑ r : Fin d → Bool, rSign (r i) * rSign (r j) * rSign (r k) * rSign (r l) =
           -(∑ r : Fin d → Bool, rSign (r i) * rSign (r j) * rSign (r k) * rSign (r l)) := by
         conv_lhs => rw [← Equiv.sum_comp flip]
         rw [← Finset.sum_neg_distrib]
         refine Finset.sum_congr rfl fun r _ => ?_
-        by_cases h1 : i = t <;> by_cases h2 : j = t <;> by_cases h3 : k = t <;> by_cases h4 : l = t
-        · simp [h1, h2, h3, h4, Nat.ModEq] at hodd_cnt
-        · simp only [flip, Equiv.coe_fn_mk, h1, h2, h3, h4, ↓reduceIte]
-          cases r t <;> simp [rSign]
-        · simp only [flip, Equiv.coe_fn_mk, h1, h2, h3, h4, ↓reduceIte]
-          cases r t <;> simp [rSign]
-        · simp [h1, h2, h3, h4, Nat.ModEq] at hodd_cnt
-        · simp only [flip, Equiv.coe_fn_mk, h1, h2, h3, h4, ↓reduceIte]
-          cases r t <;> simp [rSign]
-        · simp [h1, h2, h3, h4, Nat.ModEq] at hodd_cnt
-        · simp [h1, h2, h3, h4, Nat.ModEq] at hodd_cnt
-        · simp only [flip, Equiv.coe_fn_mk, h1, h2, h3, h4, ↓reduceIte]
-          cases r t <;> simp [rSign]
-        · simp only [flip, Equiv.coe_fn_mk, h1, h2, h3, h4, ↓reduceIte]
-          cases r t <;> simp [rSign]
-        · simp [h1, h2, h3, h4, Nat.ModEq] at hodd_cnt
-        · simp [h1, h2, h3, h4, Nat.ModEq] at hodd_cnt
-        · simp only [flip, Equiv.coe_fn_mk, h1, h2, h3, h4, ↓reduceIte]
-          cases r t <;> simp [rSign]
-        · simp [h1, h2, h3, h4, Nat.ModEq] at hodd_cnt
-        · simp only [flip, Equiv.coe_fn_mk, h1, h2, h3, h4, ↓reduceIte]
-          cases r t <;> simp [rSign]
-        · simp only [flip, Equiv.coe_fn_mk, h1, h2, h3, h4, ↓reduceIte]
-          cases r t <;> simp [rSign]
-        · simp [h1, h2, h3, h4, Nat.ModEq] at hodd_cnt
+        rw [hstep r i, hstep r j, hstep r k, hstep r l]
+        calc _ = ((if t = i then (-1 : ℝ) else 1) * (if t = j then -1 else 1) *
+              (if t = k then -1 else 1) * (if t = l then -1 else 1)) *
+              (rSign (r i) * rSign (r j) * rSign (r k) * rSign (r l)) := by ring
+          _ = _ := by rw [hprod_neg]; ring
       linarith
     have h1_avg : ((1 : ℝ) / (2 : ℝ) ^ d) * ∑ _r : Fin d → Bool, (1 : ℝ) = 1 := by
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_bool,
@@ -1334,12 +1370,15 @@ lemma rademacher_row_moments {d : ℕ} (x : Fin d → ℝ) :
         (if i = j ∧ k = l then 1 else 0) + (if i = k ∧ j = l then 1 else 0) +
         (if i = l ∧ j = k then 1 else 0) - 2 * (if i = j ∧ j = k ∧ k = l then 1 else 0) := by
       intro i j k l
-      by_cases h1 : i = j <;> by_cases h2 : k = l <;> by_cases h3 : i = k <;> by_cases h4 : j = l
-      all_goals try subst h1
-      all_goals try subst h2
-      all_goals try subst h3
-      all_goals try subst h4
-      all_goals simp_all <;> norm_num
+      by_cases h1 : i = j <;> by_cases h2 : k = l <;> by_cases h3 : i = k <;> by_cases h4 : j = l <;>
+        by_cases h5 : i = l <;> by_cases h6 : j = k <;>
+        simp [h1, h2, h3, h4, h5, h6] <;> try norm_num
+      all_goals first | rfl | exact (h1 (h3.trans h4.symm)).elim | exact (h1 (h5.trans h6.symm)).elim |
+        exact (h2 (h3.symm.trans h5)).elim | exact (h2 (h6.symm.trans h4)).elim |
+        exact (h3 (h1.trans h6)).elim | exact (h3 (h5.trans h2.symm)).elim |
+        exact (h4 (h1.symm.trans h5)).elim | exact (h4 (h6.trans h2)).elim |
+        exact (h5 (h1.trans h4)).elim | exact (h5 (h3.trans h2)).elim |
+        exact (h6 (h1.symm.trans h3)).elim | exact (h6 (h4.trans h2.symm)).elim
     simp_rw [hcnt, sub_mul, add_mul, Finset.sum_sub_distrib, Finset.sum_add_distrib]
     have t1 : ∑ i : Fin d, ∑ j : Fin d, ∑ k : Fin d, ∑ l : Fin d,
         (if i = j ∧ k = l then (1 : ℝ) else 0) * (x i * x j * x k * x l) = s2 ^ 2 := by
@@ -1349,11 +1388,11 @@ lemma rademacher_row_moments {d : ℕ} (x : Fin d → ℝ) :
           if i = j then (x i) ^ 2 * ∑ k : Fin d, (x k) ^ 2 else 0 := by
         intro i j
         by_cases h : i = j
-        · subst h; simp_rw [true_and, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
-            Finset.mem_univ, ↓reduceIte, Finset.mul_sum]
+        · subst h; simp only [true_and, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
+            Finset.mem_univ, ite_true, Finset.mul_sum]
           exact Finset.sum_congr rfl fun k _ => by ring
         · simp [h]
-      simp_rw [this, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, ← Finset.sum_mul, sq]
+      simp_rw [this]; simp [← Finset.sum_mul, sq]
     have t2 : ∑ i : Fin d, ∑ j : Fin d, ∑ k : Fin d, ∑ l : Fin d,
         (if i = k ∧ j = l then (1 : ℝ) else 0) * (x i * x j * x k * x l) = s2 ^ 2 := by
       dsimp only [s2]
@@ -1363,11 +1402,11 @@ lemma rademacher_row_moments {d : ℕ} (x : Fin d → ℝ) :
           if i = k then (x i) ^ 2 * ∑ j : Fin d, (x j) ^ 2 else 0 := by
         intro i k
         by_cases h : i = k
-        · subst h; simp_rw [true_and, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
-            Finset.mem_univ, ↓reduceIte, Finset.mul_sum]
+        · subst h; simp only [true_and, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
+            Finset.mem_univ, ite_true, Finset.mul_sum]
           exact Finset.sum_congr rfl fun j _ => by ring
         · simp [h]
-      simp_rw [this, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, ← Finset.sum_mul, sq]
+      simp_rw [this]; simp [← Finset.sum_mul, sq]
     have t3 : ∑ i : Fin d, ∑ j : Fin d, ∑ k : Fin d, ∑ l : Fin d,
         (if i = l ∧ j = k then (1 : ℝ) else 0) * (x i * x j * x k * x l) = s2 ^ 2 := by
       dsimp only [s2]
@@ -1377,12 +1416,12 @@ lemma rademacher_row_moments {d : ℕ} (x : Fin d → ℝ) :
           if i = l then (x i) ^ 2 * ∑ k : Fin d, (x k) ^ 2 else 0 := by
         intro i l
         by_cases h : i = l
-        · subst h; simp_rw [true_and, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
-            Finset.mem_univ, ↓reduceIte, Finset.mul_sum]
+        · subst h; simp only [true_and, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
+            Finset.mem_univ, ite_true, Finset.mul_sum]
           exact Finset.sum_congr rfl fun k _ => by ring
         · simp [h]
       conv_lhs => arg 2; ext i; rw [Finset.sum_comm]
-      simp_rw [this, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, ← Finset.sum_mul, sq]
+      simp_rw [this]; simp [← Finset.sum_mul, sq]
     have t4 : ∑ i : Fin d, ∑ j : Fin d, ∑ k : Fin d, ∑ l : Fin d,
         2 * (if i = j ∧ j = k ∧ k = l then (1 : ℝ) else 0) * (x i * x j * x k * x l) = 2 * s4 := by
       dsimp only [s4]
@@ -1397,7 +1436,7 @@ lemma rademacher_row_moments {d : ℕ} (x : Fin d → ℝ) :
           intro j k
           by_cases h : i = j ∧ j = k
           · rcases h with ⟨rfl, rfl⟩
-            simp_rw [true_and, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]; ring
+            simp only [true_and, Finset.sum_ite_eq, Finset.mem_univ, ite_true]; ring
           · simp only [h, false_and, ↓reduceIte, mul_zero, zero_mul, Finset.sum_const_zero]
         simp_rw [h1]
         have h2 : ∀ j : Fin d, ∑ k : Fin d, (if i = j ∧ j = k then 2 * (x i) ^ 4 else 0) =
@@ -1412,7 +1451,7 @@ lemma rademacher_row_moments {d : ℕ} (x : Fin d → ℝ) :
       dsimp only [avg]
       have : ∑ r, ((Z r) ^ 2 - s2) ^ 2 =
           (∑ r, (Z r) ^ 4) - 2 * s2 * (∑ r, (Z r) ^ 2) + s2 ^ 2 * ∑ _r : Fin d → Bool, (1 : ℝ) := by
-        simp_rw [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+        rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
         exact Finset.sum_congr rfl fun r _ => by ring
       rw [this]; ring
     rw [hexp, h4th, hmean, havg1]; ring
@@ -1451,7 +1490,7 @@ theorem achlioptas_unbiased_and_variance {k d : ℕ} (hk : 1 ≤ k) (x : Fin d �
           · funext ⟨b, hb⟩; simp [hb]
         right_inv := fun R => by funext b; by_cases hb : b = a <;> simp [hb] }
     rw [← Equiv.sum_comp e, Fintype.sum_prod_type]
-    simp_rw [e, Equiv.coe_fn_mk, dite_true, Finset.sum_const, Finset.card_univ, hcard_other,
+    simp only [e, Equiv.coe_fn_mk, dite_true, Finset.sum_const, Finset.card_univ, hcard_other,
       nsmul_eq_mul, ← Finset.sum_mul]
     have hpow : (2 : ℝ) ^ (k * d) = (2 : ℝ) ^ d * (2 : ℝ) ^ ((k - 1) * d) := by
       rw [← pow_add, show d + (k - 1) * d = k * d by
@@ -1480,7 +1519,13 @@ theorem achlioptas_unbiased_and_variance {k d : ℕ} (hk : 1 ≤ k) (x : Fin d �
         invFun := fun R => (R a, R b, fun c => R c.1)
         left_inv := fun ⟨ra, rb, h⟩ => by
           refine Prod.ext (by simp) (Prod.ext (by simp [hab.symm]) (funext fun ⟨c, hca, hcb⟩ => by simp [hca, hcb]))
-        right_inv := fun R => by funext c; by_cases hca : c = a <;> by_cases hcb : c = b <;> simp [hca, hcb] }
+        right_inv := fun R => by
+          funext c
+          by_cases hca : c = a
+          · subst hca; simp
+          · by_cases hcb : c = b
+            · subst hcb; simp [hca]
+            · simp [hca, hcb] }
     rw [← Equiv.sum_comp e, Fintype.sum_prod_type]
     have hinner : ∀ ra : Fin d → Bool,
         ∑ p : (Fin d → Bool) × ({c : Fin k // c ≠ a ∧ c ≠ b} → Fin d → Bool),
@@ -1488,7 +1533,7 @@ theorem achlioptas_unbiased_and_variance {k d : ℕ} (hk : 1 ≤ k) (x : Fin d �
           (2 : ℝ) ^ ((k - 2) * d) * (f ra * ∑ rb : Fin d → Bool, g rb) := by
       intro ra
       rw [Fintype.sum_prod_type]
-      simp_rw [e, Equiv.coe_fn_mk, dif_pos rfl, dif_neg hab.symm, dif_pos rfl, Finset.sum_const,
+      simp only [e, Equiv.coe_fn_mk, dif_pos rfl, dif_neg hab.symm, Finset.sum_const,
         Finset.card_univ, hcard_other, nsmul_eq_mul, ← Finset.mul_sum, ← Finset.sum_mul]
       push_cast; ring
     simp_rw [hinner, ← Finset.mul_sum, ← Finset.sum_mul]
@@ -1496,8 +1541,9 @@ theorem achlioptas_unbiased_and_variance {k d : ℕ} (hk : 1 ≤ k) (x : Fin d �
       rw [← pow_add, ← pow_add]
       congr 1
       have hk2 : 2 ≤ k := by
-        by_contra hlt; have : k = 1 := by omega
-        exact hab (Subsingleton.elim (α := Fin k) (by subst this; exact a) (by subst this; exact b))
+        by_contra hlt
+        have hk1 : k = 1 := by omega
+        exact hab (Fin.ext (by have := a.isLt; have := b.isLt; omega))
       calc k * d = (2 + (k - 2)) * d := by rw [show 2 + (k - 2) = k by omega]
         _ = d + d + (k - 2) * d := by ring
     dsimp only [w]; rw [hpow]; field_simp
@@ -1509,7 +1555,9 @@ theorem achlioptas_unbiased_and_variance {k d : ℕ} (hk : 1 ≤ k) (x : Fin d �
           rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
           exact Finset.sum_congr rfl fun _ _ => by ring
       _ = (1 / (k : ℝ)) * ∑ _a : Fin k, s2 := by
-          congr 1; refine Finset.sum_congr rfl fun a _ => by rw [havg_row a, hmom.1]
+          congr 1; refine Finset.sum_congr rfl fun a _ => ?_
+          rw [havg_row a (fun r => (Z r) ^ 2)]
+          exact hmom.1
       _ = s2 := by simp [Finset.sum_const]; field_simp
   have hvar : w * ∑ R : Ω, (achlioptasNormSq R x - s2) ^ 2 = (2 / (k : ℝ)) * (s2 ^ 2 - s4) := by
     let Y : (Fin d → Bool) → ℝ := fun r => (Z r) ^ 2 - s2
@@ -1517,10 +1565,18 @@ theorem achlioptas_unbiased_and_variance {k d : ℕ} (hk : 1 ≤ k) (x : Fin d �
       intro R; unfold achlioptasNormSq; dsimp only [Y, Z]
       rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       field_simp
-    simp_rw [hrew, mul_pow, ← Finset.mul_sum, sq (∑ a : Fin k, Y _), Finset.sum_mul, Finset.mul_sum]
-    conv_lhs =>
-      arg 2; arg 2; rw [Finset.sum_comm]
-      arg 2; ext a; rw [Finset.sum_comm]
+    have hexp : ∑ R : Ω, (achlioptasNormSq R x - s2) ^ 2 =
+        (1 / (k : ℝ)) ^ 2 * ∑ a : Fin k, ∑ b : Fin k, ∑ R : Ω, Y (R a) * Y (R b) := by
+      simp_rw [hrew, mul_pow]
+      rw [← Finset.mul_sum]
+      congr 1
+      trans ∑ R : Ω, ∑ a : Fin k, ∑ b : Fin k, Y (R a) * Y (R b)
+      · refine Finset.sum_congr rfl fun R _ => by
+          rw [sq, Finset.sum_mul]
+          exact Finset.sum_congr rfl fun a _ => Finset.mul_sum ..
+      · rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun a _ => Finset.sum_comm
+    rw [hexp]
     have hterm : ∀ a b : Fin k, w * ∑ R : Ω, Y (R a) * Y (R b) =
         if a = b then 2 * (s2 ^ 2 - s4) else 0 := by
       intro a b
@@ -1554,7 +1610,8 @@ theorem achlioptas_jl_chebyshev_existence {N d k : ℕ} (x : Fin N → Fin d →
   have hk_pos : 1 ≤ k := by
     by_contra h0; push_neg at h0
     have : k = 0 := by omega
-    subst this; simp at hk
+    subst this; simp only [Nat.cast_zero, zero_mul] at hk
+    linarith [Nat.cast_nonneg (α := ℝ) (N * (N - 1))]
   have hk_r : (0 : ℝ) < k := Nat.cast_pos.mpr (by omega)
   let Ω := Fin k → Fin d → Bool
   let w : ℝ := 1 / (2 : ℝ) ^ (k * d)
@@ -1586,8 +1643,9 @@ theorem achlioptas_jl_chebyshev_existence {N d k : ℕ} (x : Fin N → Fin d →
           _ ≤ ∑ R ∈ bad p, (achlioptasNormSq R Δ - s2) ^ 2 :=
               Finset.sum_le_sum fun R hR => by
                 have hlt : ε * s2 < |achlioptasNormSq R Δ - s2| := (Finset.mem_filter.mp hR).2
-                have := sq_le_sq' (by linarith [abs_nonneg (achlioptasNormSq R Δ - s2)]) (le_of_lt hlt)
-                simpa [sq_abs] using this
+                have habs : |ε * s2| ≤ |achlioptasNormSq R Δ - s2| := by
+                  rw [abs_of_pos (mul_pos hε hs_pos)]; exact le_of_lt hlt
+                simpa [sq_abs] using sq_le_sq.mpr habs
           _ ≤ ∑ R : Ω, (achlioptasNormSq R Δ - s2) ^ 2 :=
               Finset.sum_le_univ_sum_of_nonneg fun _ => sq_nonneg _
       have hvar := achlioptas_unbiased_and_variance hk_pos Δ
@@ -1638,7 +1696,9 @@ theorem achlioptas_jl_chebyshev_existence {N d k : ℕ} (x : Fin N → Fin d →
       rw [← hu, Finset.card_union_of_disjoint hdisj, ← hsw, two_mul]
     rw [hdiag, hsum] at hf
     cases N with
-    | zero => simp at hf; omega
+    | zero =>
+      have hp0 : pairs.card = 0 := by simp [pairs]
+      simp [hp0]
     | succ m =>
       have : (m + 1) * (m + 1) = (m + 1) * m + (m + 1) := by ring
       rw [Nat.add_sub_cancel]; omega
@@ -1658,7 +1718,8 @@ theorem achlioptas_jl_chebyshev_existence {N d k : ℕ} (x : Fin N → Fin d →
     have htot : w * ((Finset.univ : Finset Ω).card : ℝ) = 1 := by
       dsimp only [w]
       have : (Finset.univ : Finset Ω).card = 2 ^ (k * d) := by
-        simp [Ω, Fintype.card_fun, pow_mul]
+        simp only [Ω, Finset.card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
+        rw [← pow_mul, mul_comm]
       rw [this]; push_cast; field_simp
     have : (allBad.card : ℝ) < ((Finset.univ : Finset Ω).card : ℝ) := by nlinarith
     exact_mod_cast this
@@ -1711,7 +1772,7 @@ theorem achlioptas_jl_and_a52_witness :
   refine ⟨?_, ?_, ?_, ?_⟩
   · -- 3×3 Gaussian RBF kernel PSD on `ℝ²`
     let pts : Fin 3 → Fin 2 → ℝ := ![![0, 0], ![1, 0], ![0, 1]]
-    simpa using gaussian_rbf_kernel_psd pts (γ := 1) (by norm_num)
+    exact gaussian_rbf_kernel_psd pts (γ := 1) (by norm_num)
   · -- 2D 3-line arrangement hits `7 = C(3,0) + C(3,1) + C(3,2)`
     classical
     intro H
@@ -1735,8 +1796,10 @@ theorem achlioptas_jl_and_a52_witness :
     exact ⟨by omega, hbk⟩
   · -- Tropical witness: `|x| = max(x, -x) - 0`
     intro P Q x
-    simp [P, Q, TropPoly.eval_tmax, TropPoly.eval_coord, TropPoly.eval_const,
-      TropPoly.eval, vdot, abs_eq_max_neg]
+    simp only [P, Q, TropPoly.eval_tmax, TropPoly.eval_coord, TropPoly.eval_const, sub_zero]
+    rw [show (⟨{(fun _ : Fin 1 => (-1 : ℝ), (0 : ℝ))}, Finset.singleton_nonempty _⟩ : TropPoly 1).eval x =
+      -(x 0) by simp [TropPoly.eval, vdot]]
+    exact (abs_eq_max_neg (x 0)).symm
   · -- Achlioptas `d = 2, k = 4, x = (1, 1)`: variance `1 < 2`
     intro x w
     have h := achlioptas_unbiased_and_variance (k := 4) (d := 2) (by omega) x
