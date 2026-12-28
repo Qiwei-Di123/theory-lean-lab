@@ -263,7 +263,8 @@ private lemma birkhoff_log_bound {s t : ℝ} (hs : 1 ≤ s) (ht : 1 ≤ t) :
     rw [div_le_div_iff₀ hd_pos (by linarith)]
     have hdiff : (s - 1) * ((s * Real.exp u + 1) * (s + Real.exp u)) -
         (s ^ 2 - 1) * Real.exp u * (s + 1) = (s - 1) * s * (Real.exp u - 1) ^ 2 := by ring
-    have hnn : 0 ≤ (s - 1) * s * (Real.exp u - 1) ^ 2 := by positivity
+    have hnn : 0 ≤ (s - 1) * s * (Real.exp u - 1) ^ 2 :=
+      mul_nonneg (mul_nonneg (by linarith) (by linarith)) (sq_nonneg _)
     linarith
   have hle : f x ≤ (s - 1) / (s + 1) * x := by
     rcases eq_or_lt_of_le hx with hx0 | hxpos
@@ -382,8 +383,8 @@ private lemma birkhoff_ratio_bound {n : ℕ} (hn : 0 < n) (α β u : Fin n → �
         (s ^ 2 - 1) * (t ^ 2 - 1) * (s * t * u0 - v0) ^ 2 := by
       rw [← hs2, ← ht2]; ring
     have hnn : 0 ≤ (s ^ 2 - 1) * (t ^ 2 - 1) * (s * t * u0 - v0) ^ 2 :=
-      mul_nonneg (mul_nonneg (by nlinarith) (by nlinarith)) (sq_nonneg _)
-    linarith
+      mul_nonneg (mul_nonneg (by nlinarith only [hs, hs2]) (by nlinarith only [ht, ht2])) (sq_nonneg _)
+    linarith only [hdiff, hnn]
   rcases eq_or_lt_of_le hψ with hψ1 | hψgt
   · have hc0 : c = 0 := by linarith
     have : (a + c * M) / (a * (1 + c)) = 1 := by simp [hc0, ne_of_gt ha_pos]
@@ -517,7 +518,6 @@ private lemma birkhoff_contraction_aux {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n
       exact Finset.sum_congr rfl fun k _ => by field_simp [ne_of_gt (hy k)]
     have hsum_α : ∑ k, α k = c0⁻¹ * A.mulVec y i := by
       dsimp only [α]; rw [Matrix.mulVec, dotProduct, Finset.mul_sum]
-      ring_nf
     have hsum_βu : ∑ k, β k * u k = A.mulVec x j := by
       dsimp only [β, u]; rw [Matrix.mulVec, dotProduct]
       exact Finset.sum_congr rfl fun k _ => by field_simp [ne_of_gt (hy k)]
@@ -694,8 +694,9 @@ theorem birkhoff_hilbert_and_perron_frobenius {n : ℕ} (hn : 0 < n) :
                   (Finset.le_sup' (fun p : Fin n × Fin n => A p.1 p.2) (Finset.mem_univ (r, k)))
                   (le_of_lt (hseq_pos t k))
         _ = (n : ℝ) * MA := by simp [hseq_sum t]
-    change δ ≤ T (seq t) i
-    dsimp only [T, Pi.smul_apply, smul_eq_mul]
+    have hseq_eq : seq (t + 1) i = (∑ r, A.mulVec (seq t) r)⁻¹ * A.mulVec (seq t) i := by
+      simp [seq, Function.iterate_succ_apply', T]
+    rw [hseq_eq]
     rw [inv_mul_eq_div]
     exact div_le_div₀ (le_of_lt (hAx_pos (seq t) (hseq_pos t) i)) hnum (hS_pos (seq t) (hseq_pos t)) hden
   -- Geometric step bound in `ℓ₁` ⇒ Cauchy in `ℝ` for every coordinate `i`
@@ -742,19 +743,24 @@ theorem birkhoff_hilbert_and_perron_frobenius {n : ℕ} (hn : 0 < n) :
       (by simp only [hseq_sum]; exact tendsto_const_nhds)
   set lam := ∑ i, A.mulVec v i
   have hlam_pos : 0 < lam := hS_pos v hv_pos
-  have hAv_lim : ∀ i, Tendsto (fun t => A.mulVec (seq t) i) atTop (𝓝 (A.mulVec v i)) := fun i =>
-    tendsto_finset_sum _ fun k _ => (hv k).const_mul (A i k)
+  have hAv_lim : ∀ i, Tendsto (fun t => A.mulVec (seq t) i) atTop (𝓝 (A.mulVec v i)) := fun i => by
+    change Tendsto (fun t => ∑ k, A i k * seq t k) atTop (𝓝 (∑ k, A i k * v k))
+    exact tendsto_finset_sum _ fun k _ => (hv k).const_mul (A i k)
   have hlam_lim : Tendsto (fun t => ∑ i, A.mulVec (seq t) i) atTop (𝓝 lam) :=
     tendsto_finset_sum _ fun i _ => hAv_lim i
-  have hTv_lim : ∀ i, Tendsto (fun t => seq (t + 1) i) atTop (𝓝 (T v i)) := fun i =>
-    (hlam_lim.inv₀ (ne_of_gt hlam_pos)).mul (hAv_lim i)
+  have hTv_lim : ∀ i, Tendsto (fun t => seq (t + 1) i) atTop (𝓝 (T v i)) := fun i => by
+    have hseq_fun : (fun t => seq (t + 1) i) = fun t => (∑ r, A.mulVec (seq t) r)⁻¹ * A.mulVec (seq t) i := by
+      ext t; simp [seq, Function.iterate_succ_apply', T]
+    rw [hseq_fun]; exact (hlam_lim.inv₀ (ne_of_gt hlam_pos)).mul (hAv_lim i)
   have hTv_eq : T v = v := funext fun i =>
     tendsto_nhds_unique (hTv_lim i) ((hv i).comp (tendsto_add_atTop_nat 1))
   have hAv_eq : A.mulVec v = lam • v := by
     have h1 := congrArg (fun u : Fin n → ℝ => lam • u) hTv_eq
-    simpa [T, smul_smul, mul_inv_cancel₀ (ne_of_gt hlam_pos)] using h1
+    dsimp only [T] at h1
+    rw [smul_smul, show lam * (∑ i, A.mulVec v i)⁻¹ = 1 from mul_inv_cancel₀ (ne_of_gt hlam_pos), one_smul] at h1
+    exact h1
   -- Uniqueness, geometric convergence, and Collatz–Wielandt
-  refine ⟨lam, v, hlam_pos, hv_pos, hv_sum, hAv_eq, ?_, ?_⟩
+  refine ⟨hκ0, hκ1, hcon, lam, v, hlam_pos, hv_pos, hv_sum, hAv_eq, ?_, ?_⟩
   · intro mu w hw hAw
     have hmu_pos : 0 < mu := by
       have := hAx_pos w hw ⟨0, hn⟩; rw [hAw] at this
@@ -898,17 +904,18 @@ theorem turing_instability_1952 (a b c d D1 D2 : ℝ) (hD1 : 0 < D1) (hD2 : 0 < 
       0 < β ∧ 4 * D1 * D2 * detA < β ^ 2 := by
     constructor
     · rintro ⟨q, hq, hneg⟩
+      have hneg' := hneg
       rw [hdet_eq] at hneg
       have hβ : 0 < β := by nlinarith [sq_nonneg q, mul_pos hD1 hD2]
       have hdisc : 4 * D1 * D2 * detA < β ^ 2 := by
-        rw [hmin_eq] at hneg
+        rw [hmin_eq] at hneg'
         have h1 : detA - β ^ 2 / (4 * D1 * D2) < 0 := by nlinarith [sq_nonneg (q - qStar), mul_pos hD1 hD2]
         have := (div_lt_iff₀ (show 0 < 4 * D1 * D2 by positivity)).mp (by linarith)
         linarith
       exact ⟨hβ, hdisc⟩
     · rintro ⟨hβ, hdisc⟩
       refine ⟨qStar, div_pos hβ (by positivity), ?_⟩
-      rw [hmin_eq]; simp only [sub_self, sq, mul_zero, add_zero]
+      rw [hmin_eq]; simp only [sub_self, zero_pow (by norm_num : 2 ≠ 0), mul_zero, zero_add]
       have : detA < β ^ 2 / (4 * D1 * D2) := (lt_div_iff₀ (show 0 < 4 * D1 * D2 by positivity)).mpr (by nlinarith only [hdisc])
       linarith
   have hiff2 : (∃ q : ℝ, 0 < q ∧ (turingMat a b c d D1 D2 q).det < 0) ↔
@@ -992,7 +999,10 @@ theorem turing_instability_1952 (a b c d D1 D2 : ℝ) (hD1 : 0 < D1) (hD2 : 0 < 
       nlinarith
     have htrM : M 0 0 + M 1 1 = M.trace := by simp [Matrix.trace, Matrix.diag, Fin.sum_univ_two]
     have hdetM : M 0 0 * M 1 1 - M 0 1 * M 1 0 = M.det := (Matrix.det_fin_two M).symm
-    have hchar' : (M 0 0 - lam) * (M 1 1 - lam) - M 0 1 * M 1 0 = 0 := by nlinarith only [hchar, htrM, hdetM]
+    have hchar' : (M 0 0 - lam) * (M 1 1 - lam) - M 0 1 * M 1 0 = 0 := by
+      have : (M 0 0 - lam) * (M 1 1 - lam) - M 0 1 * M 1 0 =
+          lam ^ 2 - (M 0 0 + M 1 1) * lam + (M 0 0 * M 1 1 - M 0 1 * M 1 0) := by ring
+      rw [this, htrM, hdetM]; exact hchar
     have hex_v : ∃ v : Fin 2 → ℝ, v ≠ 0 ∧ M.mulVec v = lam • v := by
       by_cases hb0 : M 0 1 ≠ 0
       · refine ⟨![M 0 1, lam - M 0 0], fun h => hb0 (by simpa using congrFun h 0), ?_⟩
@@ -1021,7 +1031,7 @@ theorem turing_instability_1952 (a b c d D1 D2 : ℝ) (hD1 : 0 < D1) (hD2 : 0 < 
     convert hd using 1
     have hMv : M.mulVec (fun j => Real.exp (lam * t) * v j) i =
         Real.exp (lam * t) * (M.mulVec v i) := by
-      simp [Matrix.mulVec, dotProduct, Finset.mul_sum, mul_left_comm, mul_comm]
+      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]; ring
     rw [hMv, hv_eig]; simp [Pi.smul_apply, smul_eq_mul]; ring
   · intro heq q hq; subst heq
     constructor
@@ -1229,7 +1239,7 @@ theorem symbolic_dynamics_and_zeta :
     have hpow_eig : ∀ n : ℕ, (MR ^ n).mulVec v = lam ^ n • v := by
       intro n; induction n with
       | zero => simp
-      | succ n ih => rw [pow_succ', ← Matrix.mulVec_mulVec, ih, Matrix.mulVec_smul, heig, smul_smul, pow_succ']
+      | succ n ih => rw [pow_succ', ← Matrix.mulVec_mulVec, ih, Matrix.mulVec_smul, heig, smul_smul, pow_succ'] ; congr 1 ; ring
     have hpow_cast : ∀ n : ℕ, (M ^ n).map (Nat.cast : ℕ → ℝ) = MR ^ n := by
       intro n; induction n with
       | zero => ext i j; simp [Matrix.one_apply]
@@ -1282,7 +1292,7 @@ theorem symbolic_dynamics_and_zeta :
       rw [Real.log_mul (ne_of_gt hc1) (ne_of_gt (pow_pos hlam n)), Real.log_pow] at hlog
       have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
       have := (div_le_div_iff_of_pos_right hn').mpr hlog
-      rwa [add_div, mul_div_cancel_right₀ _ (ne_of_gt hn')] at this
+      rwa [add_div, mul_div_cancel_left₀ _ (ne_of_gt hn')] at this
     · filter_upwards [eventually_ge_atTop 1] with n hn
       have h2 := (hsand n).2
       have hwc_pos : (0 : ℝ) < wordCount M n := lt_of_lt_of_le (mul_pos hc1 (pow_pos hlam n)) (hsand n).1
@@ -1321,7 +1331,12 @@ theorem symbolic_dynamics_and_zeta :
             cases m with
             | zero => norm_num [Matrix.trace, Matrix.diag, Fin.sum_univ_two, Nat.fib]
             | succ r =>
-              simp [Matrix.trace, Matrix.diag, Fin.sum_univ_two, Nat.fib_add_two]; omega
+              simp only [Matrix.trace, Matrix.diag, Fin.sum_univ_two, Matrix.cons_val_zero,
+                Matrix.cons_val_one, Matrix.head_cons, Nat.add_one_ne_zero, ↓reduceIte,
+                Nat.add_sub_cancel, show r + 1 + 2 = (r + 1) + 2 by omega, Nat.fib_add_two]
+              have hf1 := Nat.fib_add_two (n := r + 1)
+              have hf0 := Nat.fib_add_two (n := r)
+              omega
           rw [hrec, Nat.cast_add, ih.2, ih.1]
           have : φ ^ (m + 2) = φ ^ (m + 1) + φ ^ m := by
             calc φ ^ (m + 2) = φ ^ m * φ ^ 2 := by ring
@@ -1353,7 +1368,7 @@ theorem symbolic_dynamics_and_zeta :
       have hpow_eig : ∀ n : ℕ, (MR ^ n).mulVec v = φ ^ n • v := by
         intro n; induction n with
         | zero => simp
-        | succ n ih => rw [pow_succ', ← Matrix.mulVec_mulVec, ih, Matrix.mulVec_smul, heig, smul_smul, pow_succ']
+        | succ n ih => rw [pow_succ', ← Matrix.mulVec_mulVec, ih, Matrix.mulVec_smul, heig, smul_smul, pow_succ'] ; congr 1 ; ring
       have hφ_gt1 : 1 < φ := by dsimp only [φ]; nlinarith [Real.sqrt_pos.mpr (show (0 : ℝ) < 5 by norm_num), Real.sq_sqrt (show (0 : ℝ) ≤ 5 by norm_num)]
       have hsand : ∀ n : ℕ, φ ^ n ≤ (wordCount goldenMat n : ℝ) ∧ (wordCount goldenMat n : ℝ) ≤ (φ + 1) * φ ^ n := by
         intro n
@@ -1563,8 +1578,8 @@ theorem sbc_nesterov_ode_and_heavy_ball :
         have hsum := h1.add h3
         convert hsum using 1
         have hcoeff : 1 + 1 / α - r / α = 0 := by
-          have hne : -1 + r ≠ 0 := by linarith
-          dsimp only [α]; field_simp [hne]; ring
+          have hrα : r = α + 1 := by dsimp only [α]; ring
+          rw [hrα]; field_simp [hα_ne]; ring
         have hrew : v t + ((t / α) • (-(r / t) • v t - g (x t)) + (1 / α) • v t) =
             (1 + 1 / α - r / α) • v t - (t / α) • g (x t) := by
           simp only [smul_sub, smul_smul, add_smul, sub_smul, one_smul]
@@ -1675,7 +1690,10 @@ theorem sbc_nesterov_ode_and_heavy_ball :
       have hfac : ((-Real.sqrt μ * c2 - Real.sqrt μ * (c2 - Real.sqrt μ * (c1 + c2 * t))) +
           2 * Real.sqrt μ * (c2 - Real.sqrt μ * (c1 + c2 * t)) + μ * (c1 + c2 * t)) = 0 := by
         nlinarith only [hsq]
-      have hmul := congrArg (· * Real.exp (-Real.sqrt μ * t)) hfac; linarith
+      have hmul : ((-Real.sqrt μ * c2 - Real.sqrt μ * (c2 - Real.sqrt μ * (c1 + c2 * t))) +
+          2 * Real.sqrt μ * (c2 - Real.sqrt μ * (c1 + c2 * t)) + μ * (c1 + c2 * t)) *
+          Real.exp (-Real.sqrt μ * t) = 0 := by rw [hfac, zero_mul]
+      linarith
     · intro hlt ω xUnd
       have hdisc : 0 < 4 * μ - γ ^ 2 := by nlinarith [Real.sq_sqrt (le_of_lt hμ)]
       have hω_pos : 0 < ω := div_pos (Real.sqrt_pos.mpr hdisc) two_pos
@@ -1694,7 +1712,7 @@ theorem sbc_nesterov_ode_and_heavy_ball :
         have hs : HasDerivAt (fun r => Real.sin (ω * r)) (ω * Real.cos (ω * s)) s := by
           have hlin : HasDerivAt (fun r : ℝ => ω * r) ω s := by simpa using (hasDerivAt_id s).const_mul ω
           simpa [mul_comm] using (Real.hasDerivAt_sin (ω * s)).comp s hlin
-        exact (he.mul ((hc.const_mul c1).add (hs.const_mul c2))).congr_deriv (by ring)
+        exact (he.mul ((hc.const_mul c1).add (hs.const_mul c2))).congr_deriv (by simp only [Pi.add_apply]; ring)
       have hd1 : deriv xUnd = fun s => Real.exp (-(γ / 2) * s) *
           ((-(γ / 2) * c1 + ω * c2) * Real.cos (ω * s) +
            (-(γ / 2) * c2 - ω * c1) * Real.sin (ω * s)) :=
@@ -1711,11 +1729,11 @@ theorem sbc_nesterov_ode_and_heavy_ball :
           simpa [mul_comm] using ((hasDerivAt_id t).const_mul (-(γ / 2))).exp
         have hc : HasDerivAt (fun r => Real.cos (ω * r)) (-ω * Real.sin (ω * t)) t := by
           have hlin : HasDerivAt (fun r : ℝ => ω * r) ω t := by simpa using (hasDerivAt_id t).const_mul ω
-          simpa [mul_comm] using (Real.hasDerivAt_cos (ω * t)).comp t hlin
+          exact ((Real.hasDerivAt_cos (ω * t)).comp t hlin).congr_deriv (by ring)
         have hs : HasDerivAt (fun r => Real.sin (ω * r)) (ω * Real.cos (ω * t)) t := by
           have hlin : HasDerivAt (fun r : ℝ => ω * r) ω t := by simpa using (hasDerivAt_id t).const_mul ω
-          simpa [mul_comm] using (Real.hasDerivAt_sin (ω * t)).comp t hlin
-        exact (he.mul ((hc.const_mul A).add (hs.const_mul B))).congr_deriv (by ring)
+          exact ((Real.hasDerivAt_sin (ω * t)).comp t hlin).congr_deriv (by ring)
+        exact (he.mul ((hc.const_mul A).add (hs.const_mul B))).congr_deriv (by simp only [Pi.add_apply]; ring)
       refine ⟨hω_pos, by linarith, fun t => ?_⟩
       rw [(h2 t).deriv, (h1 t).deriv]
       dsimp only [xUnd, A, B]
@@ -1758,7 +1776,12 @@ theorem sbc_nesterov_ode_and_heavy_ball :
         convert (ea.const_mul (c1 * rp)).add (eb.const_mul (c2 * rm)) using 1; ring
       have hsr_gt : Real.sqrt (γ ^ 2 - 4 * μ) > γ - 2 * Real.sqrt μ := by
         have : (γ - 2 * Real.sqrt μ) ^ 2 < Real.sqrt (γ ^ 2 - 4 * μ) ^ 2 := by
-          rw [hsq]; nlinarith only [hgt, Real.sq_sqrt (le_of_lt hμ), Real.sqrt_nonneg μ]
+          rw [hsq]
+          have hdiff : γ ^ 2 - 4 * μ - (γ - 2 * Real.sqrt μ) ^ 2 = 4 * Real.sqrt μ * (γ - 2 * Real.sqrt μ) := by
+            nlinarith only [Real.sq_sqrt (le_of_lt hμ)]
+          have hpos4 : 0 < 4 * Real.sqrt μ * (γ - 2 * Real.sqrt μ) :=
+            mul_pos (mul_pos (by norm_num) (Real.sqrt_pos.mpr hμ)) (by linarith only [hgt])
+          linarith only [hdiff, hpos4]
         nlinarith only [this, hsr_pos, hgt]
       refine ⟨by dsimp only [rm]; linarith, by dsimp only [rp]; linarith, by dsimp only [rp]; linarith, fun t => ?_⟩
       rw [(h2 t).deriv, (h1 t).deriv]; dsimp only [xOvr]
