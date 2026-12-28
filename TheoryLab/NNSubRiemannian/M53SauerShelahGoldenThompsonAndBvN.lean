@@ -2532,8 +2532,9 @@ theorem ahlswede_winter_matrix_hoeffding {d : ℕ}
               have : U.mulVec w = v := by rw [Matrix.mulVec_mulVec, hUUt, Matrix.one_mulVec]
               rw [h0, Matrix.mulVec_zero] at this; exact hv_ne this.symm
             obtain ⟨k0, hk0⟩ := Function.ne_iff.mp hwne
-            simp only [dotProduct, Matrix.mulVec_diagonal]
             rw [show (s / V) * s * dotProduct v v = ∑ k, ((s / V) * s) * (w k * w k) by rw [← Finset.mul_sum, hwn]]
+            simp only [dotProduct, Matrix.mulVec_diagonal]
+            change ∑ k, w k * (hMh.eigenvalues k * w k) < ∑ k, ((s / V) * s) * (w k * w k)
             exact Finset.sum_lt_sum (fun k _ => by
               have := mul_le_mul_of_nonneg_right (le_of_lt (hall k)) (mul_self_nonneg (w k)); linarith)
               ⟨k0, Finset.mem_univ k0, by
