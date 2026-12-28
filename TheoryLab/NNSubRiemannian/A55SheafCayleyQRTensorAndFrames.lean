@@ -464,7 +464,7 @@ private lemma isUnit_one_add_skew {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA
       calc w ⬝ᵥ A.mulVec w
           = (Aᵀ.mulVec w) ⬝ᵥ w := by
               rw [Matrix.dotProduct_mulVec, vecMul_eq_mulVec_t]
-        _ = -(A.mulVec w) ⬝ᵥ w := by rw [hA, Matrix.neg_mulVec, neg_dotProduct, dotProduct_comm]
+        _ = -(A.mulVec w) ⬝ᵥ w := by rw [hA, Matrix.neg_mulVec, neg_dotProduct]
         _ = -(w ⬝ᵥ A.mulVec w) := by rw [dotProduct_comm]
     linarith
   have h0 : w ⬝ᵥ w = 0 := by
@@ -715,7 +715,7 @@ theorem cayley_householder_qr_and_groupsort :
               rw [hQt]; dsimp only [Q, cayley]; rw [hcomm2]; simp only [Matrix.mul_assoc]
         _ = 1 := by rw [hmul_l, Matrix.mul_one, h1m_r]
     have h1Q : 1 + Q = (2 : ℝ) • (1 + A)⁻¹ := by
-      calc 1 + Q = (1 + A) * (1 + A)⁻¹ + (1 - A) * (1 + A)⁻¹ := by rw [hmul_r]
+      calc 1 + Q = (1 + A) * (1 + A)⁻¹ + (1 - A) * (1 + A)⁻¹ := by rw [hmul_r]; rfl
         _ = ((1 + A) + (1 - A)) * (1 + A)⁻¹ := (Matrix.add_mul _ _ _).symm
         _ = (2 : ℝ) • (1 + A)⁻¹ := by
               have : (1 + A) + (1 - A) = (2 : ℝ) • (1 : Matrix (Fin n) (Fin n) ℝ) := by
@@ -733,7 +733,7 @@ theorem cayley_householder_qr_and_groupsort :
               rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ (isUnit_det_of_isUnit huQ),
                 Matrix.one_mul]
     have h1mQ : 1 - Q = (2 : ℝ) • (A * (1 + A)⁻¹) := by
-      calc 1 - Q = (1 + A) * (1 + A)⁻¹ - (1 - A) * (1 + A)⁻¹ := by rw [hmul_r]
+      calc 1 - Q = (1 + A) * (1 + A)⁻¹ - (1 - A) * (1 + A)⁻¹ := by rw [hmul_r]; rfl
         _ = ((1 + A) - (1 - A)) * (1 + A)⁻¹ := (Matrix.sub_mul _ _ _).symm
         _ = (2 : ℝ) • (A * (1 + A)⁻¹) := by
               have : (1 + A) - (1 - A) = (2 : ℝ) • A := by ext i j; simp; ring
@@ -750,7 +750,7 @@ theorem cayley_householder_qr_and_groupsort :
       simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (H r c)).const_add ((1 + A) r c)
     have hdet_diff : DifferentiableAt ℝ (fun t => (M t).det) 0 := by
       have : (fun t => (M t).det) = fun t =>
-          ∑ σ : Equiv.Perm (Fin n), (Equiv.Perm.sign σ : ℝ) * ∏ r : Fin n, M t (σ r) r := by
+          ∑ σ : Equiv.Perm (Fin n), ((Equiv.Perm.sign σ : ℤ) : ℝ) * ∏ r : Fin n, M t (σ r) r := by
         ext t
         rw [Matrix.det_apply]
         refine Finset.sum_congr rfl fun σ _ => ?_
@@ -762,7 +762,7 @@ theorem cayley_householder_qr_and_groupsort :
     have hadj_diff : ∀ r c, DifferentiableAt ℝ (fun t => (M t).adjugate r c) 0 := by
       intro r c
       have : (fun t => (M t).adjugate r c) = fun t =>
-          ∑ σ : Equiv.Perm (Fin n), (Equiv.Perm.sign σ : ℝ) *
+          ∑ σ : Equiv.Perm (Fin n), ((Equiv.Perm.sign σ : ℤ) : ℝ) *
             ∏ k : Fin n, (M t).updateRow c (Pi.single r 1) (σ k) k := by
         ext t
         rw [Matrix.adjugate_apply, Matrix.det_apply]
@@ -787,9 +787,9 @@ theorem cayley_householder_qr_and_groupsort :
         ext t; simp [Matrix.inv_def]
       rw [this]
       exact (hdet_diff.inv hdet0).mul (hadj_diff r c)
-    have hQ_diff : ∀ r c, DifferentiableAt ℝ (fun t => cayley (A + t • H) r c) 0 := by
+    have hQ_diff : ∀ r c, DifferentiableAt ℝ (fun t : ℝ => cayley (A + t • H) r c) 0 := by
       intro r c
-      have : (fun t => cayley (A + t • H) r c) = fun t =>
+      have : (fun t : ℝ => cayley (A + t • H) r c) = fun t : ℝ =>
           ∑ k : Fin n, (1 - (A + t • H)) r k * (M t)⁻¹ k c := by
         ext t; simp [cayley, M, Matrix.mul_apply]
       rw [this]
@@ -826,7 +826,7 @@ theorem cayley_householder_qr_and_groupsort :
           show (1 - (A + t • H)) * (M t)⁻¹ * M t = 1 - (A + t • H)
           rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hdt, Matrix.mul_one]
         exact congrFun (congrFun heqM r) c
-      exact (hlhs.congr_of_eventuallyEq hev).unique hrhs
+      exact (hlhs.congr_of_eventuallyEq hev.symm).unique hrhs
     have hQ'_mat : Q' = (-2 : ℝ) • ((1 + A)⁻¹ * H * (1 + A)⁻¹) := by
       have h1 : Q' * (1 + A) = -(1 + Q) * H := by
         ext r c
@@ -852,7 +852,7 @@ theorem cayley_householder_qr_and_groupsort :
     refine ⟨?_, ?_, ?_, ?_⟩
     · rcases le_total a b with h | h <;> simp [max_eq_right, max_eq_left, min_eq_left, min_eq_right, h] <;> ring
     · rcases le_total a b with hab | hab <;> rcases le_total c d with hcd | hcd <;>
-        simp [max_eq_right, max_eq_left, min_eq_left, min_eq_right, hab, hcd] <;>
+        simp [hab, hcd] <;>
         nlinarith [mul_nonneg (sub_nonneg.mpr hab) (sub_nonneg.mpr hcd)]
     · rcases le_total a b with hab | hab <;> rcases le_total c d with hcd | hcd <;>
         simp only [max_eq_right, max_eq_left, min_eq_left, min_eq_right, hab, hcd,
@@ -1369,7 +1369,7 @@ theorem parseval_frames_naimark_and_a55_witness :
           ∑ i : Fin d, (hSh.eigenvalues i)⁻¹ * ((Uᵀ.mulVec x) i * (Uᵀ.mulVec x) i) := by
         rw [hSinv_spec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
           Matrix.dotProduct_mulVec, vecMul_eq_mulVec_t]
-        simp [dotProduct, Matrix.mulVec_diagonal, mul_left_comm, mul_assoc]
+        simp [dotProduct, Matrix.mulVec_diagonal, mul_left_comm]
       rw [hquad_eq, ← hnorm_eq, dotProduct, Finset.mul_sum, Finset.mul_sum]
       constructor
       · refine Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right ?_ (mul_self_nonneg _)
@@ -1492,7 +1492,7 @@ theorem parseval_frames_naimark_and_a55_witness :
                   congr 1; funext k
                   by_cases hk : k = (e j).val
                   · subst hk; simp [Matrix.mulVec_diagonal, hlam]
-                  · simp [Matrix.mulVec_diagonal, Pi.single_apply, hk]
+                  · simp [Matrix.mulVec_diagonal, hk]
             _ = fun s => U s (e j).val := by
                   funext s; simp [Matrix.mulVec, dotProduct, Pi.single_apply]
         exact congrFun h2 r
@@ -1541,49 +1541,43 @@ theorem parseval_frames_naimark_and_a55_witness :
       fin_cases v <;> dsimp <;> linarith
     · refine (sheaf_laplacian_psd_and_ker 3 3 2 _ _ _ _).2.2.2 _ |>.mpr fun e => ?_
       funext a; simp [stalkSlice]
-    · have hinv : ((1 : Matrix (Fin 2) (Fin 2) ℝ) + ![![0, -1], ![1, 0]])⁻¹ =
-          ![![1 / 2, 1 / 2], ![-1 / 2, 1 / 2]] := by
-        have hm : ((1 : Matrix (Fin 2) (Fin 2) ℝ) + ![![0, -1], ![1, 0]]) *
-            ![![1 / 2, 1 / 2], ![-1 / 2, 1 / 2]] = 1 := by
-          ext i j; fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
-        have hu := isUnit_det_of_isUnit (isUnit_one_add_skew (A := ![![(0 : ℝ), -1], ![1, 0]])
-          (by ext i j; fin_cases i <;> fin_cases j <;> norm_num))
-        calc ((1 : Matrix (Fin 2) (Fin 2) ℝ) + ![![0, -1], ![1, 0]])⁻¹
-            = _ * (((1 : Matrix (Fin 2) (Fin 2) ℝ) + ![![0, -1], ![1, 0]]) *
-                ![![1 / 2, 1 / 2], ![-1 / 2, 1 / 2]]) := by rw [hm, Matrix.mul_one]
-          _ = ![![1 / 2, 1 / 2], ![-1 / 2, 1 / 2]] := by
-                rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hu, Matrix.one_mul]
-      rw [cayley, hinv]
-      ext i j; fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
+    · let A0 : Matrix (Fin 2) (Fin 2) ℝ := ![![0, -1], ![1, 0]]
+      let B0 : Matrix (Fin 2) (Fin 2) ℝ := ![![1 / 2, 1 / 2], ![-1 / 2, 1 / 2]]
+      have hinv : (1 + A0)⁻¹ = B0 := by
+        have hm : (1 + A0) * B0 = 1 := by
+          ext i j; fin_cases i <;> fin_cases j <;>
+            norm_num [A0, B0, Matrix.mul_apply, Fin.sum_univ_two]
+        have hu := isUnit_det_of_isUnit (isUnit_one_add_skew (A := A0)
+          (by ext i j; fin_cases i <;> fin_cases j <;> norm_num [A0]))
+        calc (1 + A0)⁻¹ = (1 + A0)⁻¹ * ((1 + A0) * B0) := by rw [hm, Matrix.mul_one]
+          _ = B0 := by rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hu, Matrix.one_mul]
+      change (1 - A0) * (1 + A0)⁻¹ = ![![0, 1], ![-1, 0]]
+      rw [hinv]
+      ext i j; fin_cases i <;> fin_cases j <;>
+        norm_num [A0, B0, Matrix.mul_apply, Fin.sum_univ_two]
     · constructor <;> norm_num [maxMin]
     · constructor
       · ext i j; fin_cases i <;> fin_cases j <;> norm_num [strassenMul]
       · intro heq
         have := congrFun (congrFun heq 0) 0
         norm_num [Matrix.mul_apply, Fin.sum_univ_two] at this
-    · have hs2 : Real.sqrt (2 / 3) ^ 2 = 2 / 3 := Real.sq_sqrt (by norm_num)
-      have hs1 : Real.sqrt (1 / 3) ^ 2 = 1 / 3 := Real.sq_sqrt (by norm_num)
-      have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-      have h12 : Real.sqrt (2 / 3) * Real.sqrt 2 = 2 * Real.sqrt (1 / 3) := by
-        rw [← Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2 / 3)]
-        have : (2 / 3 : ℝ) * 2 = 4 * (1 / 3) := by norm_num
-        rw [this, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4),
-          show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
+    · have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+      have hsq3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
       refine ⟨?_, ?_, ?_, ?_⟩
       · ext i j; fin_cases i <;> fin_cases j <;>
           simp [Matrix.mul_apply, Fin.sum_univ_three]
-        · ring_nf; rw [hs2]; norm_num
+        · ring_nf; rw [hsq2, inv_pow, hsq3]; norm_num
         · ring
         · ring
-        · ring_nf; rw [hs2, hsq2]; norm_num
+        · ring_nf; rw [hsq2]; norm_num
       · ext i j; fin_cases i <;> fin_cases j <;>
           simp [Matrix.mul_apply, Fin.sum_univ_three]
-        ring_nf; rw [hs1]; norm_num
+        ring_nf; rw [inv_pow, hsq3]; norm_num
       · ext i j; fin_cases i <;> fin_cases j <;>
           simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
       · ext i j; fin_cases i <;> fin_cases j <;>
-          simp [Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_one] <;>
+          simp [Matrix.mul_apply, Fin.sum_univ_two] <;>
           ring_nf <;>
-          simp only [hs2, hs1, hsq2, h12] <;> norm_num
+          simp only [hsq2, inv_pow, hsq3] <;> norm_num
 
 end TheoryLab.NNSubRiemannian.A55
