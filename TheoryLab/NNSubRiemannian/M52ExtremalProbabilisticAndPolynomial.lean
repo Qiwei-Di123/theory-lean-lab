@@ -417,7 +417,8 @@ private lemma sum_turanPart (n r : ℕ) (hr : 1 ≤ r) :
   rw [this]
   refine Finset.sum_congr rfl fun i _ => ?_
   unfold turanPart
-  congr 1; ext u; simp [Fin.ext_iff]
+  refine congrArg Finset.card ?_
+  ext u; simp [Fin.ext_iff]
 
 /-- The balanced Turán partition uniquely minimizes `∑ a_i²` among all `r`-partitions of `n`. -/
 private lemma sum_turanPart_sq_le {n r : ℕ} (hr : 1 ≤ r) (a : Fin r → ℕ)
@@ -513,7 +514,7 @@ lemma turanEdges_rec {n r : ℕ} (hr : 1 ≤ r) (h : r ≤ n) :
     have : K₀.card = (Finset.univ : Finset (Fin r)).card := by
       refine Finset.card_bij (fun u hu => ⟨u.val, (Finset.mem_filter.mp hu).2⟩) ?_ ?_ ?_
       · intro _ _; exact Finset.mem_univ _
-      · intro _ _ _ _ heq; dsimp only at heq; exact Fin.ext (congrArg Fin.val heq)
+      · intro a₁ _ a₂ _ heq; exact Fin.ext (show a₁.val = a₂.val from congrArg Fin.val heq)
       · intro i _; exact ⟨⟨i.val, lt_of_lt_of_le i.isLt h⟩, by simp [K₀, i.isLt], rfl⟩
     simpa using this
   have h1 : numEdgesOn (turanGraph n r) K₀ = r * (r - 1) / 2 := by
@@ -677,8 +678,9 @@ theorem turan_theorem : ∀ (r : ℕ), 1 ≤ r → ∀ (n : ℕ) (G : SimpleGrap
                     Finset.eq_of_subset_of_card_le (Finset.filter_subset _ _) (by omega)
                   apply hcf (insert v K)
                   refine ⟨by rw [Finset.card_insert_of_notMem hvK, hKcard], ?_⟩
-                  have hadj_v : ∀ u ∈ K, G.Adj u v := fun u hu =>
-                    (Finset.mem_filter.mp (hsub.symm ▸ hu)).2
+                  have hadj_v : ∀ u ∈ K, G.Adj u v := fun u hu => by
+                    have hu' : u ∈ K.filter (fun u => G.Adj u v) := by rwa [hsub]
+                    exact (Finset.mem_filter.mp hu').2
                   intro a ha b hb hab
                   simp only [Finset.mem_insert] at ha hb
                   rcases ha with rfl | ha <;> rcases hb with rfl | hb
@@ -767,6 +769,7 @@ lemma turan_real_bound {n r : ℕ} (hr : 1 ≤ r) (G : SimpleGraph (Fin n)) [Dec
         2 * (∑ i : Fin r, (turanPart n r i : ℝ)) ^ 2 := by
       simp_rw [sub_sq, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const,
         Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Finset.mul_sum, ← Finset.sum_mul]
+      simp_rw [mul_assoc, ← Finset.mul_sum]
       ring
     linarith
   have hsum : ∑ i : Fin r, (turanPart n r i : ℝ) = (n : ℝ) := by
@@ -797,12 +800,14 @@ theorem mantel_theorem {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
       rw [hsq'] at hq ⊢; omega
     · have hn : n = 2 * q + 1 := by omega
       have hsq' : n ^ 2 = 4 * (q * (q + 1)) + 1 := by rw [hn]; ring
+      have hdiv : (4 * (q * (q + 1)) + 1) / 4 = q * (q + 1) := by omega
       have hlin : (q + 1) ^ 2 = q ^ 2 + 2 * q + 1 := by ring
-      rw [hsq'] at hq ⊢; rw [hlin] at hq; omega
+      rw [hsq'] at hq ⊢; rw [hdiv]; nlinarith
     · have hn : n = 2 * q + 1 := by omega
       have hsq' : n ^ 2 = 4 * (q * (q + 1)) + 1 := by rw [hn]; ring
+      have hdiv : (4 * (q * (q + 1)) + 1) / 4 = q * (q + 1) := by omega
       have hlin : (q + 1) ^ 2 = q ^ 2 + 2 * q + 1 := by ring
-      rw [hsq'] at hq ⊢; rw [hlin] at hq; omega
+      rw [hsq'] at hq ⊢; rw [hdiv]; nlinarith
     · omega
   omega
 
@@ -825,7 +830,7 @@ lemma card_perms_prefixSet_eq {n : ℕ} (A : Finset (Fin n)) :
     have : L.card = (Finset.univ : Finset (Fin k)).card := by
       refine Finset.card_bij (fun j hj => ⟨j.val, (Finset.mem_filter.mp hj).2⟩) ?_ ?_ ?_
       · intro _ _; exact Finset.mem_univ _
-      · intro _ _ _ _ heq; dsimp only at heq; exact Fin.ext (congrArg Fin.val heq)
+      · intro a₁ _ a₂ _ heq; exact Fin.ext (show a₁.val = a₂.val from congrArg Fin.val heq)
       · intro i _; exact ⟨⟨i.val, lt_of_lt_of_le i.isLt hk⟩, by simp [L, i.isLt], rfl⟩
     simpa using this
   have hLccard : Lᶜ.card = n - k := by rw [Finset.card_compl, Fintype.card_fin, hLcard]
@@ -896,7 +901,7 @@ lemma card_perms_prefixSet_eq {n : ℕ} (A : Finset (Fin n)) :
       Fintype.card_perm, Fintype.card_coe, hLcard]
   have h2 : Fintype.card ({j // j ∈ Lᶜ} ≃ {x // x ∈ Aᶜ}) = (n - k).factorial := by
     have hLA : Fintype.card {j // j ∈ Lᶜ} = Fintype.card {x // x ∈ Aᶜ} := by
-      simp [Fintype.card_coe, hLccard, hAccard]
+      rw [Fintype.card_coe, Fintype.card_coe, hLccard, hAccard]
     rw [Fintype.card_congr (Equiv.equivCongr (Equiv.refl _) (Fintype.equivOfCardEq hLA.symm)),
       Fintype.card_perm, Fintype.card_coe, hLccard]
   calc S.card
@@ -1001,12 +1006,14 @@ theorem turan_mantel_and_sperner_lym (n r : ℕ) (hr : 1 ≤ r) :
         rw [hsq'] at hq ⊢; omega
       · have hn : n = 2 * q + 1 := by omega
         have hsq' : n ^ 2 = 4 * (q * (q + 1)) + 1 := by rw [hn]; ring
+        have hdiv : (4 * (q * (q + 1)) + 1) / 4 = q * (q + 1) := by omega
         have hlin : (q + 1) ^ 2 = q ^ 2 + 2 * q + 1 := by ring
-        rw [hsq'] at hq ⊢; rw [hlin] at hq; omega
+        rw [hsq'] at hq ⊢; rw [hdiv]; nlinarith
       · have hn : n = 2 * q + 1 := by omega
         have hsq' : n ^ 2 = 4 * (q * (q + 1)) + 1 := by rw [hn]; ring
+        have hdiv : (4 * (q * (q + 1)) + 1) / 4 = q * (q + 1) := by omega
         have hlin : (q + 1) ^ 2 = q ^ 2 + 2 * q + 1 := by ring
-        rw [hsq'] at hq ⊢; rw [hlin] at hq; omega
+        rw [hsq'] at hq ⊢; rw [hdiv]; nlinarith
       · omega
     exact ⟨htf, hte, fun G _ h => mantel_theorem G h⟩
   · intro ℱ hanti
@@ -1146,8 +1153,8 @@ private lemma katona_cycle_bound {n k : ℕ} (hk : 1 ≤ k) (hnk : 2 * k ≤ n)
     let g : Fin n → ℕ := fun j => if j.val < k then j.val - 1 else j.val - (n - k) - 1
     have hginj : Set.InjOn g (J.erase ⟨0, hn⟩) := by
       intro j₁ hj₁ j₂ hj₂ hg
-      have h1ne : j₁.val ≠ 0 := fun h => (Finset.mem_erase.mp hj₁).1 (show j₁ = ⟨0, hn⟩ from Fin.ext h)
-      have h2ne : j₂.val ≠ 0 := fun h => (Finset.mem_erase.mp hj₂).1 (show j₂ = ⟨0, hn⟩ from Fin.ext h)
+      have h1ne : j₁.val ≠ 0 := fun h => (Finset.mem_erase.mp (Finset.mem_coe.mp hj₁)).1 (show j₁ = ⟨0, hn⟩ from Fin.ext h)
+      have h2ne : j₂.val ≠ 0 := fun h => (Finset.mem_erase.mp (Finset.mem_coe.mp hj₂)).1 (show j₂ = ⟨0, hn⟩ from Fin.ext h)
       have h1r := hj_range j₁ hj₁
       have h2r := hj_range j₂ hj₂
       have hpair_disj : ∀ a b : Fin n, a ∈ J → b ∈ J → a.val < k → b.val = a.val + (n - k) → False := by
@@ -1214,7 +1221,7 @@ theorem erdos_ko_rado {n k : ℕ} (hk : 1 ≤ k) (hnk : 2 * k ≤ n)
       · intro i hi
         refine ⟨(σ, i), ?_, rfl⟩
         simp only [P, Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-        exact hi
+        exact ⟨hi, trivial⟩
     rw [hsum]
     calc ∑ σ : Equiv.Perm (Fin n), (Finset.univ.filter fun i => cyclicArc hn σ i k ∈ ℱ).card
         ≤ ∑ _σ : Equiv.Perm (Fin n), k := Finset.sum_le_sum fun σ _ => katona_cycle_bound hk hnk ℱ hint σ
@@ -1235,7 +1242,7 @@ theorem erdos_ko_rado {n k : ℕ} (hk : 1 ≤ k) (hnk : 2 * k ≤ n)
         · intro p₁ hp₁ p₂ hp₂ h; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp₁ hp₂
           exact Prod.ext h (hp₁.2.trans hp₂.2.symm)
         · intro σ hσ; refine ⟨(σ, i), ?_, rfl⟩
-          simp only [P, Finset.mem_filter, Finset.mem_univ, true_and] at hσ ⊢; exact hσ
+          simp only [P, Finset.mem_filter, Finset.mem_univ, true_and] at hσ ⊢; exact ⟨hσ, trivial⟩
       rw [h1]
       refine Finset.sum_congr rfl fun i _ => ?_
       have := Finset.card_eq_sum_card_fiberwise
@@ -1647,7 +1654,7 @@ theorem erdos_ko_rado_and_ramsey_bounds :
           symm := fun _ _ h => cycle5.symm h
           loopless := fun _ h => cycle5.loopless _ h }
       letI : DecidableRel G.Adj := fun u v => inferInstanceAs (Decidable (cycle5.Adj (emb u) (emb v)))
-      have hinj : Function.Injective emb := fun _ _ h => Fin.ext (show _ = _ from congrArg Fin.val h)
+      have hinj : Function.Injective emb := fun x₁ x₂ h => Fin.ext (by simpa [emb] using congrArg Fin.val h)
       rcases hall G with ⟨s, hsc, hsa⟩ | ⟨s, hsc, hsa⟩
       · refine cycle5_ramsey33_free.1 (s.image emb) ⟨by rw [Finset.card_image_of_injective _ hinj, hsc], ?_⟩
         intro a ha b hb hab
@@ -1706,7 +1713,8 @@ private lemma finProb_avoid_insert {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {m
     exact h1 k (Or.inl rfl) h2.1
   have hsu : ∑ ω ∈ avoidSet A S, p ω =
       ∑ ω ∈ avoidSet A (insert k S), p ω + ∑ ω ∈ A k ∩ avoidSet A S, p ω := by
-    rw [hpart, Finset.sum_union hdisj]
+    conv_lhs => rw [hpart]
+    exact Finset.sum_union hdisj
   unfold finProb
   linarith
 
@@ -2016,7 +2024,9 @@ private lemma peelVar_deg_le {K : Type*} [CommRing K] {n : ℕ}
     refine le_trans (MvPolynomial.totalDegree_monomial_le _ _) ?_
     change (tailFinsupp s).sum (fun _ e => e) ≤ p.totalDegree - k
     omega
-  exact Nat.add_le_of_le_sub hk_le hlead_le
+  have : k + (peelVar p).leadingCoeff.totalDegree ≤ k + (p.totalDegree - k) :=
+    Nat.add_le_add_left hlead_le k
+  omega
 
 /-- **Schwartz–Zippel Lemma** over any integral domain `K` and any number of variables `n : ℕ`. -/
 theorem schwartz_zippel {K : Type*} [CommRing K] [IsDomain K] [DecidableEq K] :
@@ -2042,7 +2052,11 @@ theorem schwartz_zippel {K : Type*} [CommRing K] [IsDomain K] [DecidableEq K] :
     have hc_ne : MvPolynomial.coeff 0 p ≠ 0 := fun h => hp (by rw [hconst, h, map_zero])
     have hemp : ((Fintype.piFinset fun _ : Fin 0 => S).filter
         (fun x => MvPolynomial.eval x p = 0)) = ∅ := by
-      ext x; simp [hconst, hc_ne]
+      ext x
+      simp only [Finset.mem_filter, Finset.notMem_empty, iff_false, not_and]
+      intro _
+      rw [hconst, MvPolynomial.eval_C]
+      exact hc_ne
     simp [hemp]
   | succ n ih =>
     intro p S d hp hd
@@ -2180,7 +2194,7 @@ theorem lovasz_local_lemma_and_schwartz_zippel :
       (d < S.card → ∃ x ∈ (Fintype.piFinset fun _ : Fin n => S), MvPolynomial.eval x p ≠ 0)) := by
   refine ⟨fun p h1 h2 A Γ x h3 h4 h5 h6 => asymmetric_lll p h1 h2 A Γ x h3 h4 h5 h6,
     fun p h1 h2 A Γ pm h3 h4 h5 h6 => symmetric_lll p h1 h2 A Γ pm h3 h4 h5 h6, ?_⟩
-  intro K _ _ n p S d hp hd
+  intro K _ _ _ n p S d hp hd
   have hsz := schwartz_zippel n p S d hp hd
   refine ⟨hsz, ?_, ?_⟩
   · intro hn hS
@@ -2219,7 +2233,12 @@ theorem lovasz_local_lemma_and_schwartz_zippel :
             rw [hemp, Finset.sum_empty, hc0, map_zero]
         have hc : MvPolynomial.coeff 0 p ≠ 0 := fun h => hp (by rw [hconst, h, map_zero])
         have hemp : ((Fintype.piFinset fun _ : Fin 0 => S).filter
-            (fun x => MvPolynomial.eval x p = 0)) = ∅ := by ext x; simp [hconst, hc]
+            (fun x => MvPolynomial.eval x p = 0)) = ∅ := by
+          ext x
+          simp only [Finset.mem_filter, Finset.notMem_empty, iff_false, not_and]
+          intro _
+          rw [hconst, MvPolynomial.eval_C]
+          exact hc
         rw [hemp]; simp
       | succ m =>
         calc _ ≤ d * S.card ^ m := by simpa using hsz
@@ -2301,10 +2320,14 @@ theorem extremal_prob_poly_m52_witness :
       intro h
       have hev := congrArg (MvPolynomial.eval (fun _ : Fin 2 => (0 : ZMod 5))) h
       simp [p] at hev
-      exact one_ne_zero hev
+      exact absurd hev (by decide)
     have hdeg : p.totalDegree ≤ 2 := by
       have hX : ∀ i : Fin 2, (MvPolynomial.X i : MvPolynomial (Fin 2) (ZMod 5)).totalDegree ≤ 1 :=
-        fun i => MvPolynomial.totalDegree_X_le i
+        fun i => by
+          rw [show (MvPolynomial.X i : MvPolynomial (Fin 2) (ZMod 5)) =
+            MvPolynomial.monomial (Finsupp.single i 1) 1 from rfl]
+          refine le_trans (MvPolynomial.totalDegree_monomial_le _ _) ?_
+          simp
       calc (MvPolynomial.X 0 * MvPolynomial.X 1 - (1 : MvPolynomial (Fin 2) (ZMod 5))).totalDegree
           ≤ max (MvPolynomial.X 0 * MvPolynomial.X 1 : MvPolynomial (Fin 2) (ZMod 5)).totalDegree
                 (1 : MvPolynomial (Fin 2) (ZMod 5)).totalDegree := MvPolynomial.totalDegree_sub _ _
