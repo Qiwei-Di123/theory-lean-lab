@@ -417,8 +417,11 @@ private lemma sum_turanPart (n r : ℕ) (hr : 1 ≤ r) :
   rw [this]
   refine Finset.sum_congr rfl fun i _ => ?_
   unfold turanPart
-  refine congrArg Finset.card ?_
-  ext u; simp [Fin.ext_iff]
+  refine Finset.card_bij (fun u _ => u) ?_ (fun _ _ _ _ h => h) ?_
+  · intro u hu; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu ⊢
+    exact Fin.ext hu
+  · intro u hu; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu
+    exact ⟨u, by simp [congrArg Fin.val hu], rfl⟩
 
 /-- The balanced Turán partition uniquely minimizes `∑ a_i²` among all `r`-partitions of `n`. -/
 private lemma sum_turanPart_sq_le {n r : ℕ} (hr : 1 ≤ r) (a : Fin r → ℕ)
@@ -514,7 +517,7 @@ lemma turanEdges_rec {n r : ℕ} (hr : 1 ≤ r) (h : r ≤ n) :
     have : K₀.card = (Finset.univ : Finset (Fin r)).card := by
       refine Finset.card_bij (fun u hu => ⟨u.val, (Finset.mem_filter.mp hu).2⟩) ?_ ?_ ?_
       · intro _ _; exact Finset.mem_univ _
-      · intro a₁ _ a₂ _ heq; exact Fin.ext (show a₁.val = a₂.val from congrArg Fin.val heq)
+      · intro a₁ _ a₂ _ heq; exact Fin.ext (congrArg (Fin.val : Fin r → ℕ) heq)
       · intro i _; exact ⟨⟨i.val, lt_of_lt_of_le i.isLt h⟩, by simp [K₀, i.isLt], rfl⟩
     simpa using this
   have h1 : numEdgesOn (turanGraph n r) K₀ = r * (r - 1) / 2 := by
@@ -830,7 +833,7 @@ lemma card_perms_prefixSet_eq {n : ℕ} (A : Finset (Fin n)) :
     have : L.card = (Finset.univ : Finset (Fin k)).card := by
       refine Finset.card_bij (fun j hj => ⟨j.val, (Finset.mem_filter.mp hj).2⟩) ?_ ?_ ?_
       · intro _ _; exact Finset.mem_univ _
-      · intro a₁ _ a₂ _ heq; exact Fin.ext (show a₁.val = a₂.val from congrArg Fin.val heq)
+      · intro a₁ _ a₂ _ heq; exact Fin.ext (congrArg (Fin.val : Fin k → ℕ) heq)
       · intro i _; exact ⟨⟨i.val, lt_of_lt_of_le i.isLt hk⟩, by simp [L, i.isLt], rfl⟩
     simpa using this
   have hLccard : Lᶜ.card = n - k := by rw [Finset.card_compl, Fintype.card_fin, hLcard]
@@ -2024,7 +2027,8 @@ private lemma peelVar_deg_le {K : Type*} [CommRing K] {n : ℕ}
     refine le_trans (MvPolynomial.totalDegree_monomial_le _ _) ?_
     change (tailFinsupp s).sum (fun _ e => e) ≤ p.totalDegree - k
     omega
-  have : k + (peelVar p).leadingCoeff.totalDegree ≤ k + (p.totalDegree - k) :=
+  change k + q.leadingCoeff.totalDegree ≤ p.totalDegree
+  have h1 : k + q.leadingCoeff.totalDegree ≤ k + (p.totalDegree - k) :=
     Nat.add_le_add_left hlead_le k
   omega
 
@@ -2057,7 +2061,8 @@ theorem schwartz_zippel {K : Type*} [CommRing K] [IsDomain K] [DecidableEq K] :
       intro _
       rw [hconst, MvPolynomial.eval_C]
       exact hc_ne
-    simp [hemp]
+    rw [hemp, Finset.card_empty]
+    exact Nat.zero_le _
   | succ n ih =>
     intro p S d hp hd
     classical
