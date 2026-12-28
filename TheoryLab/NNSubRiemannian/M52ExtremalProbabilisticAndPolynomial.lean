@@ -414,14 +414,18 @@ private lemma sum_turanPart (n r : ℕ) (hr : 1 ≤ r) :
     (s := (Finset.univ : Finset (Fin n))) (t := (Finset.univ : Finset (Fin r)))
     (f := fun u => ⟨u.val % r, Nat.mod_lt _ hr⟩) (fun _ _ => by simp)
   simp only [Finset.card_univ, Fintype.card_fin] at this
-  rw [this]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  unfold turanPart
-  refine Finset.card_bij (fun u _ => u) ?_ (fun _ _ _ _ h => h) ?_
-  · intro u hu; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu ⊢
-    exact Fin.ext hu
-  · intro u hu; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu
-    exact ⟨u, by simp [congrArg Fin.val hu], rfl⟩
+  have hcongr : ∑ i : Fin r, turanPart n r i =
+      ∑ i : Fin r, (Finset.univ.filter fun u : Fin n =>
+        (⟨u.val % r, Nat.mod_lt _ hr⟩ : Fin r) = i).card := by
+    refine Finset.sum_congr rfl fun i _ => ?_
+    unfold turanPart
+    refine Finset.card_bij (fun u _ => u) ?_ (fun _ _ _ _ h => h) ?_
+    · intro u hu; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu ⊢
+      exact Fin.ext hu
+    · intro u hu; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu
+      exact ⟨u, by simp [congrArg Fin.val hu], rfl⟩
+  rw [hcongr]
+  exact this.symm
 
 /-- The balanced Turán partition uniquely minimizes `∑ a_i²` among all `r`-partitions of `n`. -/
 private lemma sum_turanPart_sq_le {n r : ℕ} (hr : 1 ≤ r) (a : Fin r → ℕ)
