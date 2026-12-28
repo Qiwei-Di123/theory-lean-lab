@@ -1,13 +1,13 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "5f1f38f",
-  "commit_date": "2026-12-28 03:25:32 +0000",
-  "generated_at": "2026-12-28 03:30 UTC",
+  "commit_sha": "c666251",
+  "commit_date": "2026-12-28 03:48:58 +0000",
+  "generated_at": "2026-12-28 03:53 UTC",
   "integrity_passed": true,
-  "total_lean_files": 218,
-  "total_lines": 157793,
-  "total_theorems": 1387,
+  "total_lean_files": 219,
+  "total_lines": 158897,
+  "total_theorems": 1391,
   "total_lemmas": 495,
   "pillar_counts": {
     "C": 6,
@@ -15,9 +15,15 @@
     "A": 46,
     "O": 47,
     "D": 46,
-    "M": 46
+    "M": 47
   },
   "recent_modules": [
+    {
+      "id": "M47",
+      "title": "M47 (`M-13` | NEW Level-2 Frontier: Statistical Estimation, Minimax Lower Bounds & Shrinkage Dominance)",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/M47MinimaxLowerBoundsCramerRaoAndJamesStein.lean"
+    },
     {
       "id": "O47",
       "title": "O47 (`O-12` | NEW Level-2 Frontier: Monotone Operators, Splitting, ADMM & Primal–Dual Optimization)",
@@ -71,26 +77,20 @@
       "title": "O45 (`O-10` | New Level-2 Frontier: Online Convex Optimization, FTRL & Universal Regret): — BTL/FTRL Master Lemma, `O(√T)` vs. `O(log T)` Dichotomy, — Data-Adaptive AdaGrad-Norm & ",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/O45OnlineConvexOptFTRLAndAdaGrad.lean"
-    },
-    {
-      "id": "D44",
-      "title": "D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Chaos Variance & Two-Sided `Θ(1/ℓ²)` ReLU Correlation Collapse, — Dynami",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/D44EdgeOfChaosIsometryAndLyapunov.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 99.9,
-      "est_tokens": 28631
+      "size_kb": 102.8,
+      "est_tokens": 29461
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 43.4,
-      "est_tokens": 11737
+      "size_kb": 44.5,
+      "est_tokens": 12050
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -113,8 +113,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 274.8,
-      "est_tokens": 74513
+      "size_kb": 281.8,
+      "est_tokens": 76403
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1243.1,
-      "est_tokens": 338093
+      "size_kb": 1250.1,
+      "est_tokens": 339983
     }
   }
 }

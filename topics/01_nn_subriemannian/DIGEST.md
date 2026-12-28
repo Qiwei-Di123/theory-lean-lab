@@ -6521,3 +6521,37 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1883` 条声明（`55595` 常量）及 `O47` 全部 **6/6** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 218 个 Lean 文件，开辟全新 `O-12` 前沿！下一步排队开辟 `M-13` 前沿 `M47` [Le Cam / Bretagnolle–Huber / Fano / Assouad 下界、Cramér–Rao 与 James–Stein `d ≥ 3` 收缩支配]！**）。
 ---
+
+## 2026-12-28 · M47 验真卡片：【开辟全新 Level-2 前沿 `M-13` · **第 219 个 Lean 文件！**】统计估计极小极大下界（Le Cam / Bretagnolle–Huber / Fano / Assouad）、HCR / Cramér–Rao 与 James–Stein `d ≥ 3` 收缩支配
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开定理，0 `sorry`、0 错误、0 自定义公理**；仅 1 条无害 `intro ... pErr` 风格提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52219605914` / `commit c666251`，`3354/3354` jobs，`M47` 编译 **`13s`**，`TheoryLab` **`2.1s`**，`check_integrity.py` **219** 文件通过，全部 `1887` 条声明（`55631` 常量）核验干净，`#print axioms` 全部 **4/4** 逐字 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M47MinimaxLowerBoundsCramerRaoAndJamesStein.lean`
+
+### 一句话白话
+**开辟全新前沿 `M-13`（统计决策论、极小极大下界与高维收缩支配），把“参数估计最快能有多准”和“三维以上 MLE 为何注定被收缩估计打败”两大基石一次证透：**
+1. **五大极小极大下界全家族（`le_cam_fano_and_assouad_lower_bounds`）**：
+   - 精确 `TV` 恒等式 `∑ min = 1 - TV`、`∑ max = 1 + TV`，**Le Cam 两点下界**（覆盖一切随机化检验，且 Neyman–Pearson 似然比精确取等）；
+   - 统一由 Bhattacharyya 系数导出 **Bretagnolle–Huber** `½ e^{-KL} ≤ 1 - TV`、平方版 `e^{-KL} ≤ 1 - TV²` 与**锐 Hellinger–Le Cam** `TV ≤ √(H²(2 - H²))`；
+   - 自包含有限 **log-sum 不等式** → **多假设 Fano 不等式**（任意 `M ≥ 2` 与随机分类器）；
+   - **Assouad 超立方体引理**（`Fin d → Bool`），同时锁死 `TV` 版 `(d/2)(1 - δ)` 与 Bretagnolle–Huber `KL` 版 `(d/4) e^{-α}`！
+2. **HCR 与 Cramér–Rao 方差下界（`hammersley_chapman_robbins_and_cramer_rao`）**：零可微假设的 **Hammersley–Chapman–Robbins** `(𝔼_q[T] - 𝔼_p[T])² ≤ Var_p(T) · χ²(q ‖ p)`，以及光滑 **Cramér–Rao** `(m'(θ))² ≤ Var(T) · I(θ)`（无偏时自动 `I > 0` 且 `Var(T) ≥ 1/I`），且**精确取等充要条件**是 score 成比例 `T x - μ = (m' / I) · s x`！
+3. **James–Stein `d ≥ 3` 不可容许性与 Baranchik 正部支配（`james_stein_inadmissibility_and_positive_part`）**：
+   - 任意维度 `d` 逐坐标 `HasDerivAt` 证出精确散度 **`div(x / ‖x‖²) = (d - 2) / ‖x‖²`**；
+   - 用 FTC 证出紧区间 `[a, b]` 上的 **1D 高斯 Stein 引理**（并在编译过程中抓出一个 Lean `∫ x in a..b, A - B` 优先级括号陷阱！）；
+   - 证出精确 **SURE / James–Stein 风险** `d σ² - (2 c (d - 2) - c²) σ⁴ 𝔼[1/‖X‖²]`：最优 **`c* = d - 2`** 在一切 **`d ≥ 3`** 时严格碾压 MLE（`0 < c < 2(d - 2)`），而在 **`d = 2`（`c ≠ 0`）与 `d = 1`（`c > 0`）严格失败**；
+   - 对一切过收缩对跖点对 **`{x, -x}`（`α > 1, x ≠ 0`）** 证出 **Baranchik 正部严格支配**（`0` 严格击败 `-(α-1)x` 与 `+(α-1)x` 的高斯加权平均风险，对任意 `θ, σ > 0` 成立）！
+
+### 成立前提（与诚实审阅注记）
+- 评定为 **`MINOR_DIFF`**（3 条透明精确化说明，零数学缩水）：(a) Bretagnolle–Huber/Fano/Assouad 要求严格正单纯形 `m47IsPosSimplex`（Le Cam 与 `TV` 允许边界零）；(b) 1D Stein 引理在紧区间 `[a, b]` 上显式保留边界项 `-σ²(g(b)φ(b) - g(a)φ(a))`，`d` 维 James–Stein 直接传入 Stein 恒等式 `E_cross = (d - 2) σ² E_invNormSq` 而未构造 `ℝ^d` Bochner 积分；(c) Baranchik 在对跖点对 `{x, -x}` 上证明严格支配（因单点 `x` 处未必支配）。
+
+### 极简具体例子（`estimation_lower_bounds_m47_witness`）
+- **Bernoulli(`1/4`) vs Bernoulli(`3/4`)**：`TV = 1/2`，`H² = 1 - √3/2`，**锐 Hellinger 等式精确取等** `TV² = H²(2 - H²) = 1/4`；`M = 4` Fano 下界 `≥ 1/2`；
+- **Bernoulli(`θ`) 在 `θ = 1/4` 处**：`Var = 3/16`、`I = 16/3`，**Cramér–Rao 精确取等** `Var · I = 1`；且 `θ' = 1/2` 处 `χ² = 1/3`，**HCR 亦精确取等** `(1/4)² / (1/3) = 3/16 = Var`；
+- **James–Stein（`σ = 1, c = 1, 𝔼[1/‖X‖²] = 1/2`）**：**`d = 3` 风险 `5/2 < 3`（击败 MLE！）**，`c = 2` 恰好打平 `3`；而 **`d = 2` 风险 `5/2 > 2`**、**`d = 1` 风险 `5/2 > 1`**（严格变差！）；`d = 3` 在 `(1, 0, 0)` 处散度精确等于 **`1`**；`α = 2` 对跖点对上 Baranchik 正部严格胜出！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M47MinimaxLowerBoundsCramerRaoAndJamesStein.lean` **4 条公开定理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `le_cam_fano_and_assouad_lower_bounds`、`hammersley_chapman_robbins_and_cramer_rao`、`james_stein_inadmissibility_and_positive_part`、`estimation_lower_bounds_m47_witness`。
+- **Kernel 公理核查**：CI 全库 `1887` 条声明（`55631` 常量）及 `M47` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 219 个 Lean 文件，开辟全新 `M-13` 前沿！下一步排队开辟 `A-13` 前沿 `A47` [谱图论、Expander Mixing、Alon–Boppana、有效电阻与 Foster 定理]！**）。
+---

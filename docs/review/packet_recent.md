@@ -20,14 +20,148 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5f1f38f`, committed `2026-12-28 03:25:32 +0000`)
-- **Generated**: `2026-12-28 03:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 218 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `218` Lean files (`157,793` lines), **`1387`** public `theorem` declarations, **`495`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=47 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c666251`, committed `2026-12-28 03:48:58 +0000`)
+- **Generated**: `2026-12-28 03:53 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 219 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `219` Lean files (`158,897` lines), **`1391`** public `theorem` declarations, **`495`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=47 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M47` — M47 (`M-13` | NEW Level-2 Frontier: Statistical Estimation, Minimax Lower Bounds & Shrinkage Dominance)
+*File*: `TheoryLab/NNSubRiemannian/M47MinimaxLowerBoundsCramerRaoAndJamesStein.lean` (1104 lines | 4 theorems, 0 lemmas, 13 defs)
+
+**Definitions**: `m47TV`, `m47KL`, `m47HellSq`, `m47ChiSq`, `m47BinEnt`, `m47Mean`, `m47Var`, `m47IsSimplex`, `m47IsPosSimplex`, `m47Gauss1d`, `m47FlipAt`, `m47Hamming`, `jsRisk`
+
+```lean
+theorem le_cam_fano_and_assouad_lower_bounds {ι : Type*} [Fintype ι] :
+    (∀ (p q : ι → ℝ),
+      m47IsSimplex p → m47IsSimplex q →
+        (∑ x, min (p x) (q x) = 1 - m47TV p q) ∧
+        (∑ x, max (p x) (q x) = 1 + m47TV p q) ∧
+        (0 ≤ m47TV p q ∧ m47TV p q ≤ 1)) ∧
+    (∀ (p q test : ι → ℝ),
+      m47IsSimplex p → m47IsSimplex q → (∀ x, 0 ≤ test x ∧ test x ≤ 1) →
+        1 - m47TV p q ≤ ∑ x, p x * test x + ∑ x, q x * (1 - test x) ∧
+        (1 / 2 : ℝ) * (1 - m47TV p q) ≤
+          max (∑ x, p x * test x) (∑ x, q x * (1 - test x)) ∧
+        (let npTest : ι → ℝ := fun x => if q x < p x then 0 else 1
+         (∀ x, 0 ≤ npTest x ∧ npTest x ≤ 1) ∧
+         ∑ x, p x * npTest x + ∑ x, q x * (1 - npTest x) = 1 - m47TV p q)) ∧
+    (∀ (p q : ι → ℝ),
+      m47IsPosSimplex p → m47IsPosSimplex q →
+        Real.exp (-m47KL p q) ≤ 1 - (m47TV p q) ^ 2 ∧
+        (1 / 2 : ℝ) * Real.exp (-m47KL p q) ≤ 1 - m47TV p q ∧
+        (m47TV p q) ^ 2 ≤ m47HellSq p q * (2 - m47HellSq p q) ∧
+        m47TV p q ≤ Real.sqrt (m47HellSq p q * (2 - m47HellSq p q))) ∧
+    (∀ (M : ℕ) (P : Fin M → ι → ℝ) (Q : ι → ℝ) (q : ι → Fin M → ℝ),
+      2 ≤ M → (∀ i, m47IsPosSimplex (P i)) → m47IsPosSimplex Q →
+      (∀ x, m47IsSimplex (q x)) →
+        let pErr := (M : ℝ)⁻¹ * ∑ i : Fin M, (1 - ∑ x, P i x * q x i)
+        1 - ((M : ℝ)⁻¹ * ∑ i : Fin M, m47KL (P i) Q + Real.log 2) / Real.log (M : ℝ) ≤ pErr) ∧
+    (∀ (d : ℕ) (P : (Fin d → Bool) → ι → ℝ)
+      (T : ι → Fin d → Bool) (δ α : ℝ),
+      (∀ v, m47IsPosSimplex (P v)) →
+      (∀ v j, m47TV (P v) (P (m47FlipAt j v)) ≤ δ) →
+      (∀ v j, m47KL (P v) (P (m47FlipAt j v)) ≤ α) →
+        let avgHam := ((2 : ℝ) ^ d)⁻¹ * ∑ v : Fin d → Bool,
+          ∑ x, P v x * (m47Hamming (T x) v : ℝ)
+        ((d : ℝ) / 2) * (1 - δ) ≤ avgHam ∧
+        ((d : ℝ) / 4) * Real.exp (-α) ≤ avgHam)
+
+theorem hammersley_chapman_robbins_and_cramer_rao {ι : Type*} [Fintype ι] :
+    (∀ (p q T : ι → ℝ),
+      m47IsPosSimplex p → m47IsSimplex q →
+        (m47Mean q T - m47Mean p T) ^ 2 ≤ m47Var p T * m47ChiSq q p ∧
+        (0 < m47ChiSq q p → (m47Mean q T - m47Mean p T) ^ 2 / m47ChiSq q p ≤ m47Var p T)) ∧
+    (∀ (p : ℝ → ι → ℝ) (p' T : ι → ℝ) (θ : ℝ),
+      m47IsPosSimplex (p θ) →
+      (∀ t, ∑ x, p t x = 1) →
+      (∀ x, HasDerivAt (fun t => p t x) (p' x) θ) →
+        let score : ι → ℝ := fun x => p' x / p θ x
+        let I : ℝ := ∑ x, p θ x * (score x) ^ 2
+        let m' : ℝ := ∑ x, p' x * T x
+        HasDerivAt (fun t => m47Mean (p t) T) m' θ ∧
+        ∑ x, p' x = 0 ∧
+        0 ≤ I ∧
+        m' ^ 2 ≤ m47Var (p θ) T * I ∧
+        (m' = 1 → 0 < I ∧ I⁻¹ ≤ m47Var (p θ) T) ∧
+        (0 < I →
+          (m' ^ 2 = m47Var (p θ) T * I ↔
+            ∀ x, T x - m47Mean (p θ) T = (m' / I) * score x)))
+
+theorem james_stein_inadmissibility_and_positive_part :
+    (∀ (d : ℕ) (x : Fin d → ℝ),
+      let r2 : ℝ := ∑ j : Fin d, (x j) ^ 2
+      0 < r2 →
+      ∃ divCoord : Fin d → ℝ,
+        (∀ i : Fin d, HasDerivAt
+          (fun t => t / ∑ j : Fin d, (Function.update x i t j) ^ 2) (divCoord i) (x i)) ∧
+        ∑ i : Fin d, divCoord i = ((d : ℝ) - 2) / r2) ∧
+    (∀ (μ σ a b : ℝ) (g g' : ℝ → ℝ),
+      0 < σ →
+      (∀ x, HasDerivAt g (g' x) x) →
+      ContinuousOn g' (Set.Icc a b) →
+      ContinuousOn g (Set.Icc a b) →
+      a ≤ b →
+        (∫ x in a..b, (x - μ) * g x * m47Gauss1d μ σ x) =
+          σ ^ 2 * (∫ x in a..b, g' x * m47Gauss1d μ σ x) -
+          σ ^ 2 * (g b * m47Gauss1d μ σ b - g a * m47Gauss1d μ σ a)) ∧
+    (∀ (d : ℕ) (σ c E_invNormSq E_cross : ℝ),
+      0 < σ → 0 < E_invNormSq →
+      E_cross = ((d : ℝ) - 2) * σ ^ 2 * E_invNormSq →
+        ((d : ℝ) * σ ^ 2 - 2 * c * σ ^ 2 * E_cross + c ^ 2 * σ ^ 4 * E_invNormSq =
+          jsRisk d σ c E_invNormSq) ∧
+        (jsRisk d σ ((d : ℝ) - 2) E_invNormSq ≤ jsRisk d σ c E_invNormSq) ∧
+        (3 ≤ d → 0 < c → c < 2 * ((d : ℝ) - 2) →
+          jsRisk d σ c E_invNormSq < (d : ℝ) * σ ^ 2) ∧
+        (3 ≤ d →
+          jsRisk d σ ((d : ℝ) - 2) E_invNormSq =
+            (d : ℝ) * σ ^ 2 - ((d : ℝ) - 2) ^ 2 * σ ^ 4 * E_invNormSq ∧
+          jsRisk d σ ((d : ℝ) - 2) E_invNormSq < (d : ℝ) * σ ^ 2) ∧
+        (d = 2 → c ≠ 0 → 2 * σ ^ 2 < jsRisk d σ c E_invNormSq) ∧
+        (d = 1 → 0 < c → σ ^ 2 < jsRisk d σ c E_invNormSq)) ∧
+    (∀ (d : ℕ) (x θ : EuclideanSpace ℝ (Fin d)) (σ α : ℝ),
+      0 < σ → 1 < α → x ≠ 0 →
+        let w : EuclideanSpace ℝ (Fin d) → ℝ :=
+          fun y => Real.exp (-(‖y - θ‖ ^ 2) / (2 * σ ^ 2))
+        w x * ‖(0 : EuclideanSpace ℝ (Fin d)) - θ‖ ^ 2 +
+          w (-x) * ‖(0 : EuclideanSpace ℝ (Fin d)) - θ‖ ^ 2 <
+        w x * ‖(1 - α) • x - θ‖ ^ 2 +
+          w (-x) * ‖(1 - α) • (-x) - θ‖ ^ 2)
+
+theorem estimation_lower_bounds_m47_witness :
+    (let p : Bool → ℝ := fun b => if b then 1 / 4 else 3 / 4
+     let q : Bool → ℝ := fun b => if b then 3 / 4 else 1 / 4
+     m47TV p q = 1 / 2 ∧
+     m47HellSq p q = 1 - Real.sqrt 3 / 2 ∧
+     (m47TV p q) ^ 2 = m47HellSq p q * (2 - m47HellSq p q) ∧
+     (1 / 2 : ℝ) * Real.exp (-m47KL p q) ≤ 1 - m47TV p q ∧
+     (1 / 2 : ℝ) ≤ (4 : ℝ)⁻¹ * ∑ i : Fin 4, (1 - ∑ b : Bool, p b * (if i = 0 then (1 : ℝ) else 0))) ∧
+    (let pFam : ℝ → Bool → ℝ := fun θ b => if b then θ else 1 - θ
+     let T : Bool → ℝ := fun b => if b then 1 else 0
+     let I : ℝ := 16 / 3
+     m47Var (pFam (1 / 4)) T = 3 / 16 ∧
+     m47Var (pFam (1 / 4)) T * I = 1 ∧
+     m47ChiSq (pFam (1 / 2)) (pFam (1 / 4)) = 1 / 3 ∧
+     (m47Mean (pFam (1 / 2)) T - m47Mean (pFam (1 / 4)) T) ^ 2 /
+       m47ChiSq (pFam (1 / 2)) (pFam (1 / 4)) = m47Var (pFam (1 / 4)) T) ∧
+    (jsRisk 3 1 1 (1 / 2) = 5 / 2 ∧ jsRisk 3 1 1 (1 / 2) < 3 ∧
+     jsRisk 3 1 2 (1 / 2) = 3 ∧
+     jsRisk 2 1 1 (1 / 2) = 5 / 2 ∧ 2 < jsRisk 2 1 1 (1 / 2) ∧
+     jsRisk 1 1 1 (1 / 2) = 5 / 2 ∧ 1 < jsRisk 1 1 1 (1 / 2) ∧
+     (let x : Fin 3 → ℝ := ![1, 0, 0]
+      let r2 : ℝ := ∑ j : Fin 3, (x j) ^ 2
+      ((3 : ℝ) - 2) / r2 = 1)) ∧
+    (let x : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![1, 0, 0]
+     let w : EuclideanSpace ℝ (Fin 3) → ℝ := fun y => Real.exp (-(‖y - x‖ ^ 2) / 2)
+     w x * ‖(0 : EuclideanSpace ℝ (Fin 3)) - x‖ ^ 2 +
+       w (-x) * ‖(0 : EuclideanSpace ℝ (Fin 3)) - x‖ ^ 2 <
+     w x * ‖(1 - (2 : ℝ)) • x - x‖ ^ 2 +
+       w (-x) * ‖(1 - (2 : ℝ)) • (-x) - x‖ ^ 2)
+
+```
 
 ### `O47` — O47 (`O-12` | NEW Level-2 Frontier: Monotone Operators, Splitting, ADMM & Primal–Dual Optimization)
 *File*: `TheoryLab/NNSubRiemannian/O47MonotoneOperatorsSplittingAndADMM.lean` (1402 lines | 5 theorems, 1 lemmas, 20 defs)
@@ -620,103 +754,5 @@ theorem nesterov_fista_lower_o46_witness :
       1 - (1 : ℝ) / 100 = 99 / 100 ∧
       (Real.sqrt ((100 : ℝ) / 1) - 1) / (Real.sqrt ((100 : ℝ) / 1) + 1) = 9 / 11) ∧
     (nesterovChain (d
-
-```
-
-### `D45` — D45 (`D-11` | New Level-2 Frontier: Reversible Markov Mixing, Cheeger's Inequality & Cutoff Phenomena): — Dirichlet-Form Spectral Gap, Full Co-Area Cheeger `Φ²/2 ≤ γ ≤ 2Φ`, Couplin
-*File*: `TheoryLab/NNSubRiemannian/D45MarkovMixingCheegerAndCutoff.lean` (1751 lines | 4 theorems, 0 lemmas, 16 defs)
-
-**Definitions**: `piInner`, `piMean`, `piVar`, `markovApply`, `markovPush`, `lazyKernel`, `dirichlet`, `cutFlow`, `setMass`, `tvDist`, `chiSq`, `hammingWeight`, `hammingDist`, `walshSign`, `cubeLazyKernel`, `cubeDist`
-
-```lean
-theorem reversible_dirichlet_and_l2_mixing :
-    (∀ {S : Type u} [Fintype S] (π : S → ℝ) (P : S → S → ℝ)
-      (_hπnn : ∀ x, 0 ≤ π x) (_hPnn : ∀ x y, 0 ≤ P x y)
-      (_hrow : ∀ x, ∑ y : S, P x y = 1) (_hrev : ∀ x y, π x * P x y = π y * P y x)
-      (f g : S → ℝ),
-      piInner π (markovApply P f) g = piInner π f (markovApply P g) ∧
-      dirichlet P π f = piInner π f f - piInner π f (markovApply P f) ∧
-      0 ≤ dirichlet P π f ∧ dirichlet P π f ≤ 2 * piInner π f f ∧
-      piInner π (markovApply P f) (markovApply P f) ≤ piInner π f f) ∧
-    (∀ {S : Type u} [Fintype S] (π : S → ℝ) (P : S → S → ℝ) (γ : ℝ)
-      (_hπpos : ∀ x, 0 < π x) (_hπsum : ∑ x : S, π x = 1)
-      (_hPnn : ∀ x y, 0 ≤ P x y) (_hrow : ∀ x, ∑ y : S, P x y = 1)
-      (_hrev : ∀ x y, π x * P x y = π y * P y x)
-      (_hγ0 : 0 ≤ γ) (_hγ2 : γ ≤ 2)
-      (_hgap : ∀ f : S → ℝ, γ * piVar π f ≤ dirichlet P π f)
-      (μ₀ : S → ℝ) (_hμnn : ∀ x, 0 ≤ μ₀ x) (_hμsum : ∑ x : S, μ₀ x = 1) (t : ℕ),
-      let μt := (markovPush (lazyKernel P))^[t] μ₀
-      chiSq μt π ≤ (1 - γ / 2) ^ t * chiSq μ₀ π ∧
-      chiSq μt π ≤ Real.exp (-γ * (t : ℝ) / 2) * chiSq μ₀ π ∧
-      2 * tvDist μt π ≤ Real.sqrt (chiSq μt π)) ∧
-    (∀ {S : Type u} [Fintype S] (π : S → ℝ) (P : S → S → ℝ) (f : S → ℝ) (lam M : ℝ) (x₀ : S)
-      (_hπnn : ∀ x, 0 ≤ π x) (_hπsum : ∑ x : S, π x = 1)
-      (_hPnn : ∀ x y, 0 ≤ P x y) (_hrow : ∀ x, ∑ y : S, P x y = 1)
-      (_hrev : ∀ x y, π x * P x y = π y * P y x)
-      (_hlam0 : 0 ≤ lam) (_hM : 0 < M)
-      (_hmean : piMean π f = 0) (_hf_bdd : ∀ x, |f x| ≤ M) (_hf_att : |f x₀| = M)
-      (_heig : ∀ x, markovApply P f x = lam * f x) (t : ℕ),
-      let δ₀ : S → ℝ := fun x => if x = x₀ then 1 else 0
-      lam ^ t / 2 ≤ tvDist ((markovPush P)^[t] δ₀) π)
-
-theorem cheeger_inequality_full :
-    (∀ {S : Type u} [Fintype S] (π : S → ℝ) (P : S → S → ℝ) (Φ γ : ℝ)
-      (_hπpos : ∀ x, 0 < π x) (_hπsum : ∑ x : S, π x = 1)
-      (_hPnn : ∀ x y, 0 ≤ P x y) (_hrow : ∀ x, ∑ y : S, P x y = 1)
-      (_hrev : ∀ x y, π x * P x y = π y * P y x)
-      (_hΦnn : 0 ≤ Φ)
-      (_hcheeg : ∀ A : Finset S, 0 < setMass π A → setMass π A ≤ 1 / 2 →
-        Φ * setMass π A ≤ cutFlow P π A)
-      (_hgap_le : ∀ f : S → ℝ, γ * piVar π f ≤ dirichlet P π f)
-      (_hgap_att : ∃ A : Finset S, 0 < setMass π A ∧ setMass π A ≤ 1 / 2),
-      (∀ A : Finset S, 0 < setMass π A → setMass π A ≤ 1 / 2 →
-        γ ≤ 2 * (cutFlow P π A / setMass π A)) ∧
-      (∀ f : S → ℝ, (Φ ^ 2 / 2) * piVar π f ≤ dirichlet P π f)) ∧
-    (∀ {S : Type u} [Fintype S] (μ ν : S → ℝ) (Γ : S → S → ℝ),
-      (∀ x y, 0 ≤ Γ x y) →
-      (∀ x, ∑ y : S, Γ x y = μ x) →
-      (∀ y, ∑ x : S, Γ x y = ν y) →
-      tvDist μ ν ≤ ∑ x : S, ∑ y : S, if x ≠ y then Γ x y else 0)
-
-theorem hypercube_walsh_mixing_and_cutoff :
-    (∀ (d : ℕ) (_hd : 1 ≤ d),
-      (∀ x y : Fin d → Bool, 0 ≤ cubeLazyKernel d x y) ∧
-      (∀ x y : Fin d → Bool, cubeLazyKernel d x y = cubeLazyKernel d y x) ∧
-      (∀ x : Fin d → Bool, ∑ y : Fin d → Bool, cubeLazyKernel d x y = 1) ∧
-      (∀ S x : Fin d → Bool,
-        markovApply (cubeLazyKernel d) (walshSign S) x =
-          (1 - (hammingWeight S : ℝ) / (d : ℝ)) * walshSign S x)) ∧
-    (∀ (d t : ℕ) (_hd : 1 ≤ d),
-      let unif : (Fin d → Bool) → ℝ := fun _ => 1 / (2 : ℝ) ^ d
-      (∀ x : Fin d → Bool, cubeDist d t x = (markovPush (cubeLazyKernel d))^[t]
-          (fun y => if y = (fun _ => false) then 1 else 0) x) ∧
-      chiSq (cubeDist d t) unif =
-        ∑ k ∈ Finset.range d, (Nat.choose d (k + 1) : ℝ) *
-          (1 - ((k + 1 : ℕ) : ℝ) / (d : ℝ)) ^ (2 * t)) ∧
-    (∀ (d t : ℕ) (c : ℝ) (_hd : 1 ≤ d) (_hc : 0 < c),
-      (d : ℝ) * (Real.log d + c) / 2 ≤ (t : ℝ) →
-      let unif : (Fin d → Bool) → ℝ := fun _ => 1 / (2 : ℝ) ^ d
-      chiSq (cubeDist d t) unif ≤ Real.exp (Real.exp (-c)) - 1 ∧
-      2 * tvDist (cubeDist d t) unif ≤ Real.sqrt (Real.exp (Real.exp (-c)) - 1)) ∧
-    (∀ (d t : ℕ) (c : ℝ) (_hd : 2 ≤ d) (_hc : 0 < c),
-      (t : ℝ) ≤ ((d : ℝ) - 1) * (Real.log d - c) / 2 →
-      let unif : (Fin d → Bool) → ℝ := fun _ => 1 / (2 : ℝ) ^ d
-      1 - 8 * Real.exp (-c) ≤ tvDist (cubeDist d t) unif)
-
-theorem markov_cheeger_cutoff_d45_witness :
-    (let π : Fin 2 → ℝ := fun _ => 1 / 2
-     let P : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 3 / 4 else 1 / 4
-     (∀ f : Fin 2 → ℝ, (1 / 2 : ℝ) * piVar π f = dirichlet P π f) ∧
-     cutFlow P π {0} / setMass π {0} = 1 / 4 ∧
-     (1 / 4 : ℝ) ^ 2 / 2 ≤ 1 / 2 ∧ (1 / 2 : ℝ) ≤ 2 * (1 / 4)) ∧
-    (let π : Fin 2 → ℝ := fun _ => 1 / 2
-     let P : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 99 / 100 else 1 / 100
-     (∀ f : Fin 2 → ℝ, (1 / 50 : ℝ) * piVar π f = dirichlet P π f) ∧
-     (1 / 100 : ℝ) ^ 2 / 2 ≤ 1 / 50) ∧
-    (chiSq (cubeDist 2 4) (fun _ => 1 / 4) = 1 / 128) ∧
-    (∀ x : Fin 2 → Bool,
-      markovApply (cubeLazyKernel 2) (walshSign (fun _ => false)) x = walshSign (fun _ => false) x ∧
-      markovApply (cubeLazyKernel 2) (walshSign ![true, false]) x = (1 / 2) * walshSign ![true, false] x ∧
-      markovApply (cubeLazyKernel 2) (walshSign (fun _ => true)) x = 0)
 
 ```

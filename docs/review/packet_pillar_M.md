@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5f1f38f`, committed `2026-12-28 03:25:32 +0000`)
-- **Generated**: `2026-12-28 03:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 218 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `218` Lean files (`157,793` lines), **`1387`** public `theorem` declarations, **`495`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=47 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c666251`, committed `2026-12-28 03:48:58 +0000`)
+- **Generated**: `2026-12-28 03:53 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 219 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `219` Lean files (`158,897` lines), **`1391`** public `theorem` declarations, **`495`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=47 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=2
 
 ---
-## All 46 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 47 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -4520,5 +4520,137 @@ theorem causal_scm_iv_irm_m46_witness (w_c w_s : ℝ) :
      irmRisk 1 1 1 1 1 (1 / 2) (1 / 2) = 1 / 2 ∧
      irmRisk 1 1 1 1 5 (1 / 2) (1 / 2) = 13 / 2 ∧
      irmRisk 1 1 1 1 5 1 0 = 1)
+
+```
+
+### `M47` — M47 (`M-13` | NEW Level-2 Frontier: Statistical Estimation, Minimax Lower Bounds & Shrinkage Dominance)
+*File*: `TheoryLab/NNSubRiemannian/M47MinimaxLowerBoundsCramerRaoAndJamesStein.lean` (1104 lines | 4 theorems, 0 lemmas, 13 defs)
+
+```lean
+theorem le_cam_fano_and_assouad_lower_bounds {ι : Type*} [Fintype ι] :
+    (∀ (p q : ι → ℝ),
+      m47IsSimplex p → m47IsSimplex q →
+        (∑ x, min (p x) (q x) = 1 - m47TV p q) ∧
+        (∑ x, max (p x) (q x) = 1 + m47TV p q) ∧
+        (0 ≤ m47TV p q ∧ m47TV p q ≤ 1)) ∧
+    (∀ (p q test : ι → ℝ),
+      m47IsSimplex p → m47IsSimplex q → (∀ x, 0 ≤ test x ∧ test x ≤ 1) →
+        1 - m47TV p q ≤ ∑ x, p x * test x + ∑ x, q x * (1 - test x) ∧
+        (1 / 2 : ℝ) * (1 - m47TV p q) ≤
+          max (∑ x, p x * test x) (∑ x, q x * (1 - test x)) ∧
+        (let npTest : ι → ℝ := fun x => if q x < p x then 0 else 1
+         (∀ x, 0 ≤ npTest x ∧ npTest x ≤ 1) ∧
+         ∑ x, p x * npTest x + ∑ x, q x * (1 - npTest x) = 1 - m47TV p q)) ∧
+    (∀ (p q : ι → ℝ),
+      m47IsPosSimplex p → m47IsPosSimplex q →
+        Real.exp (-m47KL p q) ≤ 1 - (m47TV p q) ^ 2 ∧
+        (1 / 2 : ℝ) * Real.exp (-m47KL p q) ≤ 1 - m47TV p q ∧
+        (m47TV p q) ^ 2 ≤ m47HellSq p q * (2 - m47HellSq p q) ∧
+        m47TV p q ≤ Real.sqrt (m47HellSq p q * (2 - m47HellSq p q))) ∧
+    (∀ (M : ℕ) (P : Fin M → ι → ℝ) (Q : ι → ℝ) (q : ι → Fin M → ℝ),
+      2 ≤ M → (∀ i, m47IsPosSimplex (P i)) → m47IsPosSimplex Q →
+      (∀ x, m47IsSimplex (q x)) →
+        let pErr := (M : ℝ)⁻¹ * ∑ i : Fin M, (1 - ∑ x, P i x * q x i)
+        1 - ((M : ℝ)⁻¹ * ∑ i : Fin M, m47KL (P i) Q + Real.log 2) / Real.log (M : ℝ) ≤ pErr) ∧
+    (∀ (d : ℕ) (P : (Fin d → Bool) → ι → ℝ)
+      (T : ι → Fin d → Bool) (δ α : ℝ),
+      (∀ v, m47IsPosSimplex (P v)) →
+      (∀ v j, m47TV (P v) (P (m47FlipAt j v)) ≤ δ) →
+      (∀ v j, m47KL (P v) (P (m47FlipAt j v)) ≤ α) →
+        let avgHam := ((2 : ℝ) ^ d)⁻¹ * ∑ v : Fin d → Bool,
+          ∑ x, P v x * (m47Hamming (T x) v : ℝ)
+        ((d : ℝ) / 2) * (1 - δ) ≤ avgHam ∧
+        ((d : ℝ) / 4) * Real.exp (-α) ≤ avgHam)
+
+theorem hammersley_chapman_robbins_and_cramer_rao {ι : Type*} [Fintype ι] :
+    (∀ (p q T : ι → ℝ),
+      m47IsPosSimplex p → m47IsSimplex q →
+        (m47Mean q T - m47Mean p T) ^ 2 ≤ m47Var p T * m47ChiSq q p ∧
+        (0 < m47ChiSq q p → (m47Mean q T - m47Mean p T) ^ 2 / m47ChiSq q p ≤ m47Var p T)) ∧
+    (∀ (p : ℝ → ι → ℝ) (p' T : ι → ℝ) (θ : ℝ),
+      m47IsPosSimplex (p θ) →
+      (∀ t, ∑ x, p t x = 1) →
+      (∀ x, HasDerivAt (fun t => p t x) (p' x) θ) →
+        let score : ι → ℝ := fun x => p' x / p θ x
+        let I : ℝ := ∑ x, p θ x * (score x) ^ 2
+        let m' : ℝ := ∑ x, p' x * T x
+        HasDerivAt (fun t => m47Mean (p t) T) m' θ ∧
+        ∑ x, p' x = 0 ∧
+        0 ≤ I ∧
+        m' ^ 2 ≤ m47Var (p θ) T * I ∧
+        (m' = 1 → 0 < I ∧ I⁻¹ ≤ m47Var (p θ) T) ∧
+        (0 < I →
+          (m' ^ 2 = m47Var (p θ) T * I ↔
+            ∀ x, T x - m47Mean (p θ) T = (m' / I) * score x)))
+
+theorem james_stein_inadmissibility_and_positive_part :
+    (∀ (d : ℕ) (x : Fin d → ℝ),
+      let r2 : ℝ := ∑ j : Fin d, (x j) ^ 2
+      0 < r2 →
+      ∃ divCoord : Fin d → ℝ,
+        (∀ i : Fin d, HasDerivAt
+          (fun t => t / ∑ j : Fin d, (Function.update x i t j) ^ 2) (divCoord i) (x i)) ∧
+        ∑ i : Fin d, divCoord i = ((d : ℝ) - 2) / r2) ∧
+    (∀ (μ σ a b : ℝ) (g g' : ℝ → ℝ),
+      0 < σ →
+      (∀ x, HasDerivAt g (g' x) x) →
+      ContinuousOn g' (Set.Icc a b) →
+      ContinuousOn g (Set.Icc a b) →
+      a ≤ b →
+        (∫ x in a..b, (x - μ) * g x * m47Gauss1d μ σ x) =
+          σ ^ 2 * (∫ x in a..b, g' x * m47Gauss1d μ σ x) -
+          σ ^ 2 * (g b * m47Gauss1d μ σ b - g a * m47Gauss1d μ σ a)) ∧
+    (∀ (d : ℕ) (σ c E_invNormSq E_cross : ℝ),
+      0 < σ → 0 < E_invNormSq →
+      E_cross = ((d : ℝ) - 2) * σ ^ 2 * E_invNormSq →
+        ((d : ℝ) * σ ^ 2 - 2 * c * σ ^ 2 * E_cross + c ^ 2 * σ ^ 4 * E_invNormSq =
+          jsRisk d σ c E_invNormSq) ∧
+        (jsRisk d σ ((d : ℝ) - 2) E_invNormSq ≤ jsRisk d σ c E_invNormSq) ∧
+        (3 ≤ d → 0 < c → c < 2 * ((d : ℝ) - 2) →
+          jsRisk d σ c E_invNormSq < (d : ℝ) * σ ^ 2) ∧
+        (3 ≤ d →
+          jsRisk d σ ((d : ℝ) - 2) E_invNormSq =
+            (d : ℝ) * σ ^ 2 - ((d : ℝ) - 2) ^ 2 * σ ^ 4 * E_invNormSq ∧
+          jsRisk d σ ((d : ℝ) - 2) E_invNormSq < (d : ℝ) * σ ^ 2) ∧
+        (d = 2 → c ≠ 0 → 2 * σ ^ 2 < jsRisk d σ c E_invNormSq) ∧
+        (d = 1 → 0 < c → σ ^ 2 < jsRisk d σ c E_invNormSq)) ∧
+    (∀ (d : ℕ) (x θ : EuclideanSpace ℝ (Fin d)) (σ α : ℝ),
+      0 < σ → 1 < α → x ≠ 0 →
+        let w : EuclideanSpace ℝ (Fin d) → ℝ :=
+          fun y => Real.exp (-(‖y - θ‖ ^ 2) / (2 * σ ^ 2))
+        w x * ‖(0 : EuclideanSpace ℝ (Fin d)) - θ‖ ^ 2 +
+          w (-x) * ‖(0 : EuclideanSpace ℝ (Fin d)) - θ‖ ^ 2 <
+        w x * ‖(1 - α) • x - θ‖ ^ 2 +
+          w (-x) * ‖(1 - α) • (-x) - θ‖ ^ 2)
+
+theorem estimation_lower_bounds_m47_witness :
+    (let p : Bool → ℝ := fun b => if b then 1 / 4 else 3 / 4
+     let q : Bool → ℝ := fun b => if b then 3 / 4 else 1 / 4
+     m47TV p q = 1 / 2 ∧
+     m47HellSq p q = 1 - Real.sqrt 3 / 2 ∧
+     (m47TV p q) ^ 2 = m47HellSq p q * (2 - m47HellSq p q) ∧
+     (1 / 2 : ℝ) * Real.exp (-m47KL p q) ≤ 1 - m47TV p q ∧
+     (1 / 2 : ℝ) ≤ (4 : ℝ)⁻¹ * ∑ i : Fin 4, (1 - ∑ b : Bool, p b * (if i = 0 then (1 : ℝ) else 0))) ∧
+    (let pFam : ℝ → Bool → ℝ := fun θ b => if b then θ else 1 - θ
+     let T : Bool → ℝ := fun b => if b then 1 else 0
+     let I : ℝ := 16 / 3
+     m47Var (pFam (1 / 4)) T = 3 / 16 ∧
+     m47Var (pFam (1 / 4)) T * I = 1 ∧
+     m47ChiSq (pFam (1 / 2)) (pFam (1 / 4)) = 1 / 3 ∧
+     (m47Mean (pFam (1 / 2)) T - m47Mean (pFam (1 / 4)) T) ^ 2 /
+       m47ChiSq (pFam (1 / 2)) (pFam (1 / 4)) = m47Var (pFam (1 / 4)) T) ∧
+    (jsRisk 3 1 1 (1 / 2) = 5 / 2 ∧ jsRisk 3 1 1 (1 / 2) < 3 ∧
+     jsRisk 3 1 2 (1 / 2) = 3 ∧
+     jsRisk 2 1 1 (1 / 2) = 5 / 2 ∧ 2 < jsRisk 2 1 1 (1 / 2) ∧
+     jsRisk 1 1 1 (1 / 2) = 5 / 2 ∧ 1 < jsRisk 1 1 1 (1 / 2) ∧
+     (let x : Fin 3 → ℝ := ![1, 0, 0]
+      let r2 : ℝ := ∑ j : Fin 3, (x j) ^ 2
+      ((3 : ℝ) - 2) / r2 = 1)) ∧
+    (let x : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![1, 0, 0]
+     let w : EuclideanSpace ℝ (Fin 3) → ℝ := fun y => Real.exp (-(‖y - x‖ ^ 2) / 2)
+     w x * ‖(0 : EuclideanSpace ℝ (Fin 3)) - x‖ ^ 2 +
+       w (-x) * ‖(0 : EuclideanSpace ℝ (Fin 3)) - x‖ ^ 2 <
+     w x * ‖(1 - (2 : ℝ)) • x - x‖ ^ 2 +
+       w (-x) * ‖(1 - (2 : ℝ)) • (-x) - x‖ ^ 2)
 
 ```
