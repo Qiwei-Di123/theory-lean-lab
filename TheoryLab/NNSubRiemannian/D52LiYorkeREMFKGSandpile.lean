@@ -311,7 +311,8 @@ private lemma li_yorke_ordered {f : ℝ → ℝ} (hf : Continuous f) {a b c : �
             · dsimp only [I]; rw [if_pos (by omega), if_neg (by omega)]; exact h10
             · dsimp only [I]; rw [if_pos (by omega), if_pos (by omega)]; exact h11
         rcases chain_pullback hf k I hch (le_of_lt hab) with ⟨J, hJ, hJ1, hJ2, horb, hcov⟩
-        have hself : Covers (f^[k]) J J := ⟨hcov.1, hJ, fun y hy => hcov.2.2 y ⟨le_trans hJ1 hy.1, le_trans hy.2 hJ2⟩⟩
+        have hIk0 : I k = I 0 := by simp [I]
+        have hself : Covers (f^[k]) J J := ⟨hcov.1, hJ, fun y hy => hcov.2.2 y (by rw [hIk0]; exact ⟨le_trans hJ1 hy.1, le_trans hy.2 hJ2⟩)⟩
         rcases exists_fixed_of_covers_self (hf.iterate k) hself with ⟨x, hx, hfix⟩
         have hx0 : x ∈ Set.Icc a b := horb x hx 0 (by omega)
         have hx_lt_b : x < b := by
@@ -576,8 +577,8 @@ theorem li_yorke_period_three_chaos {f : ℝ → ℝ} (hf : Continuous f) {p : �
       · exact hrefl h3 h2 rfl hfr rfl
   · rcases lt_or_gt_of_ne hqr with h2 | h2
     · rcases lt_or_gt_of_ne hrp with h3 | h3
-      · exact hrefl h1 h3 rfl rfl hfr
       · exact li_yorke_ordered hf h2 h3 rfl hfr rfl
+      · exact hrefl h1 h3 rfl rfl hfr
     · exact hrefl h2 h1 hfr rfl rfl
 
 /-! ## Section 2: Derrida Random Energy Model (REM) Freezing Transition -/
@@ -670,7 +671,8 @@ theorem derrida_rem_freezing_transition :
       · rintro _ ⟨e, he, rfl⟩
         have hdiff : (e - (1 / β) * remEntropy e) - (-Real.sqrt (Real.log 2)) =
             (e + Real.sqrt (Real.log 2)) * (1 + (e - Real.sqrt (Real.log 2)) / β) := by
-          unfold remEntropy; rw [← hsq_sq]; field_simp; ring
+          unfold remEntropy; generalize hs : Real.sqrt (Real.log 2) = s at hsq_sq ⊢
+          rw [← hsq_sq]; field_simp; ring
         have h1 : 0 ≤ e + Real.sqrt (Real.log 2) := by linarith [he.1]
         have h2 : 0 ≤ 1 + (e - Real.sqrt (Real.log 2)) / β := by
           have : -remBetaC ≤ e - Real.sqrt (Real.log 2) := by
@@ -717,7 +719,7 @@ theorem derrida_rem_freezing_transition :
       have hnh : nhdsWithin (0 : ℝ) ({0}ᶜ) = nhdsWithin 0 (Set.Iio 0) ⊔ nhdsWithin 0 (Set.Ioi 0) := by
         rw [← nhdsWithin_union]; congr 1; ext t
         simp only [Set.mem_compl_iff, Set.mem_singleton_iff, Set.mem_union, Set.mem_Iio, Set.mem_Ioi]
-        exact lt_or_gt_iff_ne.symm
+        exact ne_iff_lt_or_gt
       rw [hnh]
       exact hL.sup hR
     · simp only [remFreeEnergyDeriv, not_le_of_gt hgt, ↓reduceIte]
@@ -742,7 +744,9 @@ theorem derrida_rem_freezing_transition :
     intro β hgt
     have hβ : 0 < β := lt_trans hbc_pos hgt
     have heq : remFreeEnergy β - remAnnealedFreeEnergy β = (β - remBetaC) ^ 2 / (4 * β) := by
-      simp only [remFreeEnergy, not_le_of_gt hgt, ↓reduceIte, remAnnealedFreeEnergy, remBetaC]
+      unfold remFreeEnergy remAnnealedFreeEnergy remBetaC
+      rw [if_neg (by unfold remBetaC at hgt; exact not_le_of_gt hgt)]
+      generalize Real.sqrt (Real.log 2) = s at hsq_sq ⊢
       field_simp; rw [← hsq_sq]; ring
     exact ⟨heq, by rw [heq]; exact div_pos (sq_pos_of_pos (sub_pos.mpr hgt)) (by positivity)⟩
   have hipr : ∀ {M : ℕ} (hM : 1 ≤ M) (E : Fin M → ℝ) (β : ℝ),
@@ -778,25 +782,25 @@ theorem derrida_rem_freezing_transition :
     have hZd : HasDerivAt Z (∑ j : Fin M, -(E j) * Real.exp (-β * E j)) β :=
       HasDerivAt.fun_sum fun j _ => by
         have h := ((hasDerivAt_id β).neg.mul_const (E j)).exp
-        convert h using 1; ring
+        refine h.congr_deriv ?_; dsimp only [id]; ring
     have hp_deriv : ∀ i : Fin M, HasDerivAt (fun t => gibbsProb t E i)
         (gibbsProb β E i * ((∑ j : Fin M, gibbsProb β E j * E j) - E i)) β := by
       intro i
       have hnum : HasDerivAt (fun t => Real.exp (-t * E i)) (-(E i) * Real.exp (-β * E i)) β := by
         have h := ((hasDerivAt_id β).neg.mul_const (E i)).exp
-        convert h using 1; ring
+        refine h.congr_deriv ?_; dsimp only [id]; ring
       have hd := hnum.div hZd (ne_of_gt (hZpos β))
-      convert hd using 1
+      refine hd.congr_deriv ?_
       unfold gibbsProb
       have hZne : Z β ≠ 0 := ne_of_gt (hZpos β)
-      change Real.exp (-β * E i) / Z β * ((∑ j, Real.exp (-β * E j) / Z β * E j) - E i) =
-        (-(E i) * Real.exp (-β * E i) * Z β -
-          Real.exp (-β * E i) * ∑ j, -(E j) * Real.exp (-β * E j)) / Z β ^ 2
+      change (-(E i) * Real.exp (-β * E i) * Z β -
+          Real.exp (-β * E i) * ∑ j, -(E j) * Real.exp (-β * E j)) / Z β ^ 2 =
+        Real.exp (-β * E i) / Z β * ((∑ j, Real.exp (-β * E j) / Z β * E j) - E i)
       have hs : ∑ j : Fin M, Real.exp (-β * E j) / Z β * E j =
           -(∑ j : Fin M, -(E j) * Real.exp (-β * E j)) / Z β := by
         rw [← Finset.sum_neg_distrib, Finset.sum_div]
         exact Finset.sum_congr rfl fun j _ => by ring
-      rw [hs]; field_simp
+      rw [hs]; field_simp; ring
     have hsym_id : 2 * ∑ i : Fin M, (gibbsProb β E i) ^ 2 *
           ((∑ j : Fin M, gibbsProb β E j * E j) - E i) =
         ∑ i : Fin M, ∑ j : Fin M,
@@ -828,8 +832,8 @@ theorem derrida_rem_freezing_transition :
     have hipr_d : HasDerivAt (fun t => ipr t E)
         (∑ i : Fin M, ∑ j : Fin M,
           gibbsProb β E i * gibbsProb β E j * (gibbsProb β E i - gibbsProb β E j) * (E j - E i)) β := by
-      have hd := HasDerivAt.sum fun i (_ : i ∈ Finset.univ) => (hp_deriv i).pow 2
-      convert hd using 1
+      have hd := HasDerivAt.fun_sum fun i (_ : i ∈ Finset.univ) => (hp_deriv i).pow 2
+      refine hd.congr_deriv ?_
       rw [← hsym_id, Finset.mul_sum]
       exact Finset.sum_congr rfl fun i _ => by ring
     have hnn : 0 ≤ β → 0 ≤ ∑ i : Fin M, ∑ j : Fin M,
@@ -851,7 +855,7 @@ theorem derrida_rem_freezing_transition :
       have := mul_nonneg (mul_nonneg (hp_nn i) (hp_nn j)) hpij
       linarith
     exact ⟨hlo, hhi, hipr_d, hnn⟩
-  exact ⟨hbc_pos, hvar, hderiv, by simp [remFreeEnergyDeriv, hd_bc], hU_lo, hU_hi, hgap, hipr⟩
+  exact ⟨hbc_pos, hvar, hderiv, by unfold remFreeEnergyDeriv; rw [if_pos le_rfl]; exact hd_bc, hU_lo, hU_hi, hgap, hipr⟩
 
 /-! ## Section 3: Harris–FKG Inequality, Russo's Formula & Exact Self-Duality -/
 
@@ -953,13 +957,13 @@ theorem russo_differential_formula {n : ℕ} (f : (Fin n → Bool) → ℝ) (p :
       unfold bernWeight
       refine HasDerivAt.fun_finset_prod fun i _ => ?_
       cases ω i
-      · simp; exact (hasDerivAt_const p (1 : ℝ)).sub (hasDerivAt_id p)
+      · simp; exact ((hasDerivAt_const p (1 : ℝ)).sub (hasDerivAt_id p)).congr_deriv (by ring)
       · simp; exact hasDerivAt_id p
-    convert hw.mul_const (f ω) using 1
+    refine (hw.mul_const (f ω)).congr_deriv ?_
     congr 1; exact Finset.sum_congr rfl fun i _ => mul_comm _ _
-  have hd := HasDerivAt.sum fun ω (_ : ω ∈ Finset.univ) => hterm ω
-  convert hd using 1
-  simp_rw [Finset.sum_mul]
+  have hd := HasDerivAt.fun_sum fun ω (_ : ω ∈ Finset.univ) => hterm ω
+  refine hd.congr_deriv ?_
+  conv_lhs => arg 2; ext ω; rw [Finset.sum_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ => ?_
   unfold bernExp
@@ -1272,7 +1276,7 @@ theorem moran_voter_exact {n : ℕ} (hn : 2 ≤ n) :
       · have hkeq : k = n - 1 := by omega
         subst hkeq; dsimp only [F, S1, S2]
         have hS20 : Finset.Icc (n - 1 + 1) (n - 1) = ∅ := by ext j; simp
-        have hS21 : Finset.Icc (n - 1 + 1 + 1) (n - 1) = ∅ := by ext j; simp
+        have hS21 : Finset.Icc (n - 1 + 1 + 1) (n - 1) = ∅ := by ext j; simp; omega
         rw [hS20, hS21, show n - (n - 1 + 1) = 0 by omega, show n - (n - 1) = 1 by omega]
         simp
     have hd_lo : F k - F (k - 1) = S2 (k - 1) - S1 (k - 1) := by
