@@ -680,6 +680,7 @@ theorem robbins_monro_and_td0_dichotomy :
         simp_rw [Finset.mul_sum]
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun i _ => ?_
+        rw [Finset.sum_mul]
         exact Finset.sum_congr rfl fun a _ => by ring
       have hcross_lb : μ * (1 - γ) * ∑ a : Fin d, (θ a) ^ 2 ≤ ∑ a : Fin d, θ a * g a := by
         rw [hcross]
