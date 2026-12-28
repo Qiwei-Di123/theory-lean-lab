@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "c666251",
-  "commit_date": "2026-12-28 03:48:58 +0000",
-  "generated_at": "2026-12-28 03:53 UTC",
+  "commit_sha": "3c26a68",
+  "commit_date": "2026-12-28 04:32:27 +0000",
+  "generated_at": "2026-12-28 04:36 UTC",
   "integrity_passed": true,
-  "total_lean_files": 219,
-  "total_lines": 158897,
-  "total_theorems": 1391,
-  "total_lemmas": 495,
+  "total_lean_files": 220,
+  "total_lines": 161317,
+  "total_theorems": 1394,
+  "total_lemmas": 541,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 46,
+    "A": 47,
     "O": 47,
     "D": 46,
     "M": 47
   },
   "recent_modules": [
+    {
+      "id": "A47",
+      "title": "A47 (`A-13` | NEW Level-2 Frontier: Spectral Graph Theory, Expanders & Electrical Flows)",
+      "theorems": 3,
+      "file": "TheoryLab/NNSubRiemannian/A47ExpanderMixingAlonBoppanaAndResistance.lean"
+    },
     {
       "id": "M47",
       "title": "M47 (`M-13` | NEW Level-2 Frontier: Statistical Estimation, Minimax Lower Bounds & Shrinkage Dominance)",
@@ -71,32 +77,26 @@
       "title": "M45 (`M-11` | New Level-2 Frontier: Differential Privacy, Rényi DP Composition & Algorithmic Stability): — Laplace/Gaussian RDP Mechanisms, Mironov `(ε, δ)`-DP Conversion, DP-SGD U",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/M45DifferentialPrivacyRDPAndStability.lean"
-    },
-    {
-      "id": "O45",
-      "title": "O45 (`O-10` | New Level-2 Frontier: Online Convex Optimization, FTRL & Universal Regret): — BTL/FTRL Master Lemma, `O(√T)` vs. `O(log T)` Dichotomy, — Data-Adaptive AdaGrad-Norm & ",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/O45OnlineConvexOptFTRLAndAdaGrad.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 102.8,
-      "est_tokens": 29461
+      "size_kb": 99.1,
+      "est_tokens": 28546
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 44.5,
-      "est_tokens": 12050
+      "size_kb": 44.0,
+      "est_tokens": 11910
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 224.5,
-      "est_tokens": 60530
+      "size_kb": 228.1,
+      "est_tokens": 61535
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1250.1,
-      "est_tokens": 339983
+      "size_kb": 1253.8,
+      "est_tokens": 340988
     }
   }
 }

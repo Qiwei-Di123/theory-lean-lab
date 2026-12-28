@@ -6555,3 +6555,41 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1887` 条声明（`55631` 常量）及 `M47` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 219 个 Lean 文件，开辟全新 `M-13` 前沿！下一步排队开辟 `A-13` 前沿 `A47` [谱图论、Expander Mixing、Alon–Boppana、有效电阻与 Foster 定理]！**）。
 ---
+
+## 2026-12-28 · A47 验真卡片：【开辟全新 Level-2 前沿 `A-13` · **第 220 个 Lean 文件！**】谱图论、Expander Mixing、Nilli Alon–Boppana 下界、有效电阻度量与 Foster 定理
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**3 条主定理 + 34 条辅助引理，0 `sorry`、0 错误、0 自定义公理**；仅 7 条无害 linter/未使用 `hn` 提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52224893420` / `commit 3c26a68`，`3355/3355` jobs，`A47` 编译 **`23s`**，`TheoryLab` **`2.1s`**，`check_integrity.py` **220** 文件通过，`Checked 1937 declarations (visited 55785 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **ALL KERNEL AXIOMS CLEAN!**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A47ExpanderMixingAlonBoppanaAndResistance.lean`
+
+### 一句话白话
+**开辟全新前沿 `A-13`（谱图论、扩张图与电阻网络几何），不仅把图论三大神定理——Expander Mixing 引理、Alon–Boppana 谱下界、Foster 有效电阻定理——一次在 Lean 4 里从零锁死，还当场抓出并证伪了原猜想把双侧 EML 谱参数简写成 `λ₂` 的经典坑！**
+1. **Expander Mixing、Hoffman 与 Nilli Alon–Boppana（`expander_mixing_and_alon_boppana`）**：
+   - **双侧 Expander Mixing 引理**：用 4 次根极化 trick（4 行初等代数，零谱定理依赖！）证出 `|e(S, T) - (d/n)|S||T|| ≤ λ √(|S||T|(1 - |S|/n)(1 - |T|/n))`，其中 **`λ = max(λ₂, |λ_min|)`**（同时单独给出仅用 `λ₂` 的单侧 `S = T` 版本）；
+   - **Hoffman 独立集比率上界**：任意独立集满足 `|S| ≤ n (-λ_min) / (d - λ_min)`，并对无自环图（`n ≥ 2, d > 0`）自动证出 `λ_min ≤ -d / (n - 1)`；
+   - **Nilli (1991) 有限直径 Alon–Boppana 谱下界**：直接从邻接矩阵定义 BFS 距离球 `B(u₀, r)` 和 `B(v₀, r)`（无抽象公理！），当 `dist(u₀, v₀) ≥ 2r + 2`、`d ≥ 2, r ≥ 1` 时构造正交测试向量 `g = f₁ - c f₂ ⊥ 𝟏`，证出层质量单调 `a_{k+1} ≤ a_k` 并给出显式下界 **`λ₂ ≥ 2√(d - 1) - (2√(d - 1) - 1) / r`**！
+2. **Laplacian 伪逆、有效电阻度量、Thomson / Rayleigh 与 Foster 定理（`effective_resistance_and_foster_theorem`）**：
+   - 对**任意**对称非负无自环加权图 `W`（完全不要求连通！），经 `Matrix.IsHermitian.spectral_theorem` 构造唯一的谱 Moore–Penrose 伪逆 `L⁺`；
+   - 证出 `R_eff(u, v) = (e_u - e_v)ᵀ L⁺ (e_u - e_v)` 的对称性、非负性、连通分量内严格正定性 `R_eff(u, v) = 0 ↔ u = v`，并用**离散调和最大值原理**证出连通分量内的**三角不等式** `R_eff(u, w) ≤ R_eff(u, v) + R_eff(v, w)`；
+   - **Thomson 最小能量原理**：精确勾股恒等式证明欧姆电流 `f*_{uv} = W_{uv}(φ_u - φ_v)` 唯一最小化耗散功率，极小值恰好等于 `R_eff(s, t)`；
+   - **Rayleigh 单调律**：加边或增大电导（`W₁ ≤ W₂`）绝不会增大任意两点间的有效电阻 `R_eff₂ ≤ R_eff₁`；
+   - **Foster 定理**：用 `Q = P₀`（分量均值投影 = 核投影）零 `finrank` 证出 **`½ ∑_{u, v} W_{uv} R_eff(u, v) = trace(L L⁺) = n - numComps W`**！
+
+### 成立前提（与诚实审阅注记）
+- 评定为 **`MINOR_DIFF`**（抓出 1 个关键表述修正 + 4 条透明精确化说明）：
+  - **抓出的关键坑**：原队列把双侧 EML 的参数写成 `λ₂`，但这在二部图上**严格为假**（已在 `K_{3,3}` 上证出反例：`λ₂ = 0` 但 `|e(S, T) - 9/2| = 9/2 > 0`）！Lean 版本严格使用 `λ = max(λ₂, |λ_min|)`，并另附仅用 `λ₂` 的单侧版本；
+  - Hoffman 显式加上 `lamMin ≤ 0`（防止 `n = 1, S = ∅, λ_min > 0` 空真失效）；
+  - Alon–Boppana 直接给出正交 Rayleigh 证人 `g ⊥ 𝟏, ‖g‖² > 0`，蕴含任意特征值排序下的 `λ₂ ≥ ...`；
+  - `R_eff` 的严格正定性与三角不等式限定于同一连通分量 `sameComp W`（跨分量时物理电阻为 `∞`）；
+  - 证人选用 `K_n`、`C_4` 和 `K_{3,3}`（替代备选的 Petersen 图），以直接验证二部图 `-d` 特征值反例！
+
+### 极简具体例子（`spectral_graph_a47_witness`）
+- **完全图 `K_n`（任意 `n ≥ 2`）**：精确 `L⁺ = (1/n²) L`，任意不同两点 `R_eff(u, v) = 2/n`，Foster 总和 `= (n(n-1)/2)·(2/n) = n - 1`，Hoffman 界精确锁定 `α(K_n) ≤ 1`！
+- **四元环 `C_4`**：相邻边 `R_eff(0, 1) = 3/4`（`1` 与 `3` 路径并联）、对角 `R_eff(0, 2) = 1`（两条 `2` 路径并联），Foster 总和 `4 × 3/4 = 3 = 4 - 1`，二部特征值 `-2`！
+- **完全二部图 `K_{3,3}`**：每条边 `R_eff(0, 3) = 5/9`，Foster 总和 `9 × 5/9 = 5 = 6 - 1`；左部 `S = {0,1,2}`、右部 `T = {3,4,5}` 时 `e(S, T) = 9`、期望 `9/2`——**用 `λ = 3` 精确取等** `9/2 = 3 × 3/2`，**用 `λ₂ = 0` 严格证伪**（`0 < 9/2`）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A47ExpanderMixingAlonBoppanaAndResistance.lean` **3 条主定理** + **34 条引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `expander_mixing_and_alon_boppana`、`effective_resistance_and_foster_theorem`、`spectral_graph_a47_witness`。
+- **Kernel 公理核查**：CI 全库 `1937` 条声明（`55785` 常量）`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **ALL KERNEL AXIOMS CLEAN!**
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 220 个 Lean 文件，开辟全新 `A-13` 前沿！下一步按 `{M, A, D, O}` 轮换开辟全新 `D-13` 前沿 `D47` [Lohmiller–Slotine 收缩理论、Bendixson–Dulac、Kuramoto 振子同步与 Adler 分岔/拍频周期]！**）。
+---

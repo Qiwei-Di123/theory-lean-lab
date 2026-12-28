@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c666251`, committed `2026-12-28 03:48:58 +0000`)
-- **Generated**: `2026-12-28 03:53 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 219 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `219` Lean files (`158,897` lines), **`1391`** public `theorem` declarations, **`495`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=47 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3c26a68`, committed `2026-12-28 04:32:27 +0000`)
+- **Generated**: `2026-12-28 04:36 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 220 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `220` Lean files (`161,317` lines), **`1394`** public `theorem` declarations, **`541`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=47 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=2
 
 ---
-## All 46 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 47 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -3885,5 +3885,71 @@ theorem hopfield_memory_a46_witness :
       classicalHopfieldEnergy W (ξ2 0) = -1 ∧
       classicalHopfieldEnergy W (ξ2 0) - classicalHopfieldEnergy W sBad = -1 ∧
       (∀ i : Fin 4, localField (hebbianWeights ξ4) (ξ4 0) i = 0))
+
+```
+
+### `A47` — A47 (`A-13` | NEW Level-2 Frontier: Spectral Graph Theory, Expanders & Electrical Flows)
+*File*: `TheoryLab/NNSubRiemannian/A47ExpanderMixingAlonBoppanaAndResistance.lean` (2420 lines | 3 theorems, 46 lemmas, 24 defs)
+
+```lean
+theorem expander_mixing_and_alon_boppana :
+    (∀ {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ) (d lam : ℝ),
+      IsRegularAdj A d → 0 ≤ lam →
+      (∀ z : Fin n → ℝ, ∑ u, z u = 0 → |quadBilin A z z| ≤ lam * normSq z) →
+      ∀ S T : Finset (Fin n),
+        |edgeWeight A S T - (d / (n : ℝ)) * (S.card : ℝ) * (T.card : ℝ)| ≤
+          lam * Real.sqrt ((S.card : ℝ) * (T.card : ℝ) *
+            (1 - (S.card : ℝ) / (n : ℝ)) * (1 - (T.card : ℝ) / (n : ℝ)))) ∧
+    (∀ {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ) (d lam2 : ℝ),
+      IsRegularAdj A d →
+      (∀ z : Fin n → ℝ, ∑ u, z u = 0 → quadBilin A z z ≤ lam2 * normSq z) →
+      ∀ S : Finset (Fin n),
+        edgeWeight A S S - (d / (n : ℝ)) * (S.card : ℝ) ^ 2 ≤
+          lam2 * (S.card : ℝ) * (1 - (S.card : ℝ) / (n : ℝ))) ∧
+    (∀ {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ) (d lamMin : ℝ),
+      IsRegularAdj A d → 0 < d → lamMin ≤ 0 →
+      (∀ z : Fin n → ℝ, ∑ u, z u = 0 → lamMin * normSq z ≤ quadBilin A z z) →
+      (2 ≤ n → (∀ u, A u u = 0) → lamMin ≤ -d / ((n : ℝ) - 1)) ∧
+      ∀ S : Finset (Fin n), (∀ u ∈ S, ∀ v ∈ S, A u v = 0) →
+        (S.card : ℝ) ≤ (n : ℝ) * (-lamMin) / (d - lamMin)) ∧
+    (∀ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (d r : ℕ),
+      IsSimpleRegular A d → 2 ≤ d → 1 ≤ r →
+      ∀ u₀ v₀ : Fin n, ¬ distLe A (2 * r + 1) u₀ v₀ →
+        ∃ g : Fin n → ℝ, ∑ u, g u = 0 ∧ 0 < normSq g ∧
+          (2 * Real.sqrt ((d : ℝ) - 1) - (2 * Real.sqrt ((d : ℝ) - 1) - 1) / (r : ℝ)) *
+            normSq g ≤ quadBilin A g g)
+
+theorem effective_resistance_and_foster_theorem {n : ℕ}
+    (W : Matrix (Fin n) (Fin n) ℝ) (hW : IsWeightedGraph W) :
+    (∀ u v, effRes hW u v = effRes hW v u) ∧
+    (∀ u v, 0 ≤ effRes hW u v) ∧
+    (∀ u v, sameComp W u v → (effRes hW u v = 0 ↔ u = v)) ∧
+    (∀ u v w, sameComp W u v → sameComp W v w →
+      effRes hW u w ≤ effRes hW u v + effRes hW v w) ∧
+    (∀ s t, sameComp W s t → ∀ f : Matrix (Fin n) (Fin n) ℝ,
+      (∀ u v, f u v = -f v u) →
+      (∀ u v, W u v = 0 → f u v = 0) →
+      (∀ x, ∑ y : Fin n, f x y = stdBasis s x - stdBasis t x) →
+      let φ := spectralPinverse (graphLap_isHermitian hW) *ᵥ
+        (fun x => stdBasis s x - stdBasis t x)
+      let fStar : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun u v => W u v * (φ u - φ v)
+      (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n,
+          (if W u v = 0 then 0 else (f u v) ^ 2 / W u v) =
+        effRes hW s t + (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n,
+          (if W u v = 0 then 0 else (f u v - fStar u v) ^ 2 / W u v) ∧
+      effRes hW s t ≤ (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n,
+          (if W u v = 0 then 0 else (f u v) ^ 2 / W u v)) ∧
+    (∀ W₂ : Matrix (Fin n) (Fin n) ℝ, ∀ hW₂ : IsWeightedGraph W₂,
+      (∀ u v, W u v ≤ W₂ u v) →
+      ∀ s t, sameComp W s t → effRes hW₂ s t ≤ effRes hW s t) ∧
+    ((1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n, W u v * effRes hW u v =
+      Matrix.trace (graphLap W * spectralPinverse (graphLap_isHermitian hW)) ∧
+     (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n, W u v * effRes hW u v =
+      (n : ℝ) - (numComps W : ℝ))
+
+theorem spectral_graph_a47_witness :
+    (∀ (n : ℕ) (hn : 2 ≤ n),
+      let W := completeAdj n
+      have hW : IsWeightedGraph W
 
 ```

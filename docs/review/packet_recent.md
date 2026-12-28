@@ -20,14 +20,82 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c666251`, committed `2026-12-28 03:48:58 +0000`)
-- **Generated**: `2026-12-28 03:53 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 219 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `219` Lean files (`158,897` lines), **`1391`** public `theorem` declarations, **`495`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=47 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3c26a68`, committed `2026-12-28 04:32:27 +0000`)
+- **Generated**: `2026-12-28 04:36 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 220 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `220` Lean files (`161,317` lines), **`1394`** public `theorem` declarations, **`541`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=47 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A47` — A47 (`A-13` | NEW Level-2 Frontier: Spectral Graph Theory, Expanders & Electrical Flows)
+*File*: `TheoryLab/NNSubRiemannian/A47ExpanderMixingAlonBoppanaAndResistance.lean` (2420 lines | 3 theorems, 46 lemmas, 24 defs)
+
+**Definitions**: `quadBilin`, `normSq`, `edgeWeight`, `centeredInd`, `IsRegularAdj`, `IsSimpleRegular`, `IsWeightedGraph`, `stdBasis`, `graphLap`, `adjWalk`, `distLe`, `bfsLayer`, `bfsBall`, `radWeight`, `nilliVec`, `sameComp`, `compSet`, `numComps`, ... (+6 more)
+
+```lean
+theorem expander_mixing_and_alon_boppana :
+    (∀ {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ) (d lam : ℝ),
+      IsRegularAdj A d → 0 ≤ lam →
+      (∀ z : Fin n → ℝ, ∑ u, z u = 0 → |quadBilin A z z| ≤ lam * normSq z) →
+      ∀ S T : Finset (Fin n),
+        |edgeWeight A S T - (d / (n : ℝ)) * (S.card : ℝ) * (T.card : ℝ)| ≤
+          lam * Real.sqrt ((S.card : ℝ) * (T.card : ℝ) *
+            (1 - (S.card : ℝ) / (n : ℝ)) * (1 - (T.card : ℝ) / (n : ℝ)))) ∧
+    (∀ {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ) (d lam2 : ℝ),
+      IsRegularAdj A d →
+      (∀ z : Fin n → ℝ, ∑ u, z u = 0 → quadBilin A z z ≤ lam2 * normSq z) →
+      ∀ S : Finset (Fin n),
+        edgeWeight A S S - (d / (n : ℝ)) * (S.card : ℝ) ^ 2 ≤
+          lam2 * (S.card : ℝ) * (1 - (S.card : ℝ) / (n : ℝ))) ∧
+    (∀ {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ) (d lamMin : ℝ),
+      IsRegularAdj A d → 0 < d → lamMin ≤ 0 →
+      (∀ z : Fin n → ℝ, ∑ u, z u = 0 → lamMin * normSq z ≤ quadBilin A z z) →
+      (2 ≤ n → (∀ u, A u u = 0) → lamMin ≤ -d / ((n : ℝ) - 1)) ∧
+      ∀ S : Finset (Fin n), (∀ u ∈ S, ∀ v ∈ S, A u v = 0) →
+        (S.card : ℝ) ≤ (n : ℝ) * (-lamMin) / (d - lamMin)) ∧
+    (∀ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (d r : ℕ),
+      IsSimpleRegular A d → 2 ≤ d → 1 ≤ r →
+      ∀ u₀ v₀ : Fin n, ¬ distLe A (2 * r + 1) u₀ v₀ →
+        ∃ g : Fin n → ℝ, ∑ u, g u = 0 ∧ 0 < normSq g ∧
+          (2 * Real.sqrt ((d : ℝ) - 1) - (2 * Real.sqrt ((d : ℝ) - 1) - 1) / (r : ℝ)) *
+            normSq g ≤ quadBilin A g g)
+
+theorem effective_resistance_and_foster_theorem {n : ℕ}
+    (W : Matrix (Fin n) (Fin n) ℝ) (hW : IsWeightedGraph W) :
+    (∀ u v, effRes hW u v = effRes hW v u) ∧
+    (∀ u v, 0 ≤ effRes hW u v) ∧
+    (∀ u v, sameComp W u v → (effRes hW u v = 0 ↔ u = v)) ∧
+    (∀ u v w, sameComp W u v → sameComp W v w →
+      effRes hW u w ≤ effRes hW u v + effRes hW v w) ∧
+    (∀ s t, sameComp W s t → ∀ f : Matrix (Fin n) (Fin n) ℝ,
+      (∀ u v, f u v = -f v u) →
+      (∀ u v, W u v = 0 → f u v = 0) →
+      (∀ x, ∑ y : Fin n, f x y = stdBasis s x - stdBasis t x) →
+      let φ := spectralPinverse (graphLap_isHermitian hW) *ᵥ
+        (fun x => stdBasis s x - stdBasis t x)
+      let fStar : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun u v => W u v * (φ u - φ v)
+      (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n,
+          (if W u v = 0 then 0 else (f u v) ^ 2 / W u v) =
+        effRes hW s t + (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n,
+          (if W u v = 0 then 0 else (f u v - fStar u v) ^ 2 / W u v) ∧
+      effRes hW s t ≤ (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n,
+          (if W u v = 0 then 0 else (f u v) ^ 2 / W u v)) ∧
+    (∀ W₂ : Matrix (Fin n) (Fin n) ℝ, ∀ hW₂ : IsWeightedGraph W₂,
+      (∀ u v, W u v ≤ W₂ u v) →
+      ∀ s t, sameComp W s t → effRes hW₂ s t ≤ effRes hW s t) ∧
+    ((1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n, W u v * effRes hW u v =
+      Matrix.trace (graphLap W * spectralPinverse (graphLap_isHermitian hW)) ∧
+     (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n, W u v * effRes hW u v =
+      (n : ℝ) - (numComps W : ℝ))
+
+theorem spectral_graph_a47_witness :
+    (∀ (n : ℕ) (hn : 2 ≤ n),
+      let W := completeAdj n
+      have hW : IsWeightedGraph W
+
+```
 
 ### `M47` — M47 (`M-13` | NEW Level-2 Frontier: Statistical Estimation, Minimax Lower Bounds & Shrinkage Dominance)
 *File*: `TheoryLab/NNSubRiemannian/M47MinimaxLowerBoundsCramerRaoAndJamesStein.lean` (1104 lines | 4 theorems, 0 lemmas, 13 defs)
@@ -674,85 +742,5 @@ theorem causal_scm_iv_irm_m46_witness (w_c w_s : ℝ) :
      irmRisk 1 1 1 1 1 (1 / 2) (1 / 2) = 1 / 2 ∧
      irmRisk 1 1 1 1 5 (1 / 2) (1 / 2) = 13 / 2 ∧
      irmRisk 1 1 1 1 5 1 0 = 1)
-
-```
-
-### `O46` — O46 (`O-11` | NEW Level-2 Frontier: Acceleration, Composite FISTA & Black-Box Complexity Lower Bounds)
-*File*: `TheoryLab/NNSubRiemannian/O46NesterovAccelerationFISTAAndLowerBound.lean` (1486 lines | 4 theorems, 9 lemmas, 8 defs)
-
-**Definitions**: `beckTeboulleT`, `simpleNesterovT`, `tridiagQ`, `nesterovChain`, `nesterovChainGrad`, `nesterovChainOpt`, `scNesterovChain`, `scNesterovChainGrad`
-
-```lean
-theorem nesterov_agd_o_inv_t2_and_fista {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {F : E → ℝ} {L : ℝ} (hL : 0 < L) {x_star : E} (hmin : ∀ x : E, F x_star ≤ F x)
-    (hF_conv : ∀ (a b : E) (s : ℝ), 0 ≤ s → s ≤ 1 →
-      F ((1 - s) • a + s • b) ≤ (1 - s) * F a + s * F b)
-    (t : ℕ → ℝ) (ht0 : t 0 = 1) (ht_ge : ∀ k : ℕ, ((k : ℝ) + 2) / 2 ≤ t k)
-    (ht_rec : ∀ k : ℕ, (t (k + 1)) ^ 2 - t (k + 1) ≤ (t k) ^ 2)
-    (x y : ℕ → E) (hy0 : y 0 = x 0)
-    (hy_rec : ∀ k : ℕ,
-      y (k + 1) = x (k + 1) + ((t k - 1) / t (k + 1)) • (x (k + 1) - x k))
-    (h3pt : ∀ (k : ℕ) (z : E),
-      F (x (k + 1)) - F z ≤ (L / 2) * (‖z - y k‖ ^ 2 - ‖z - x (k + 1)‖ ^ 2)) :
-    let u : ℕ → E := fun k => t k • x (k + 1) - (t k - 1) • x k
-    (∀ k : ℕ,
-      (t (k + 1)) ^ 2 * (F (x (k + 2)) - F x_star) + (L / 2) * ‖u (k + 1) - x_star‖ ^ 2 ≤
-      (t k) ^ 2 * (F (x (k + 1)) - F x_star) + (L / 2) * ‖u k - x_star‖ ^ 2) ∧
-    (∀ T : ℕ,
-      (t T) ^ 2 * (F (x (T + 1)) - F x_star) + (L / 2) * ‖u T - x_star‖ ^ 2 ≤
-      (L / 2) * ‖x 0 - x_star‖ ^ 2) ∧
-    (∀ T : ℕ,
-      F (x (T + 1)) - F x_star ≤ 2 * L * ‖x 0 - x_star‖ ^ 2 / ((T : ℝ) + 2) ^ 2)
-
-theorem nesterov_sc_agd_and_polyak_step {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
-    (∀ (f : E → ℝ) (grad : E → E) (μ L : ℝ) (x_star : E) (x y : ℕ → E),
-      0 < μ → μ ≤ L →
-      (∀ z : E, f x_star ≤ f z) →
-      (∀ a b : E, f b + ⟪grad b, a - b⟫ + (μ / 2) * ‖a - b‖ ^ 2 ≤ f a) →
-      (∀ a b : E, f a ≤ f b + ⟪grad b, a - b⟫ + (L / 2) * ‖a - b‖ ^ 2) →
-      grad x_star = 0 →
-      y 0 = x 0 →
-      (∀ k : ℕ, x (k + 1) = y k - (1 / L) • grad (y k)) →
-      (∀ k : ℕ,
-        let s : ℝ := Real.sqrt (μ / L)
-        y (k + 1) = x (k + 1) + ((1 - s) / (1 + s)) • (x (k + 1) - x k)) →
-      let s : ℝ := Real.sqrt (μ / L)
-      ∀ T : ℕ,
-        f (x T) - f x_star ≤ (1 - s) ^ T * ((L + μ) / 2) * ‖x 0 - x_star‖ ^ 2) ∧
-    (∀ (f : E → ℝ) (grad : E → E) (x_star : E) (x : ℕ → E),
-      (∀ z : E, f x_star ≤ f z) →
-      (∀ k : ℕ, f (x k) + ⟪grad (x k), x_star - x k⟫ ≤ f x_star) →
-      (∀ k : ℕ,
-        (grad (x k) = 0 → x (k + 1) = x k) ∧
-        (grad (x k) ≠ 0 → x (k + 1) = x k - ((f (x k) - f x_star) / ‖grad (x k)‖ ^ 2) • grad (x k))) →
-      (∀ k : ℕ, grad (x k) ≠ 0 →
-        ‖x (k + 1) - x_star‖ ^ 2 ≤
-        ‖x k - x_star‖ ^ 2 - (f (x k) - f x_star) ^ 2 / ‖grad (x k)‖ ^ 2) ∧
-      (∀ (G : ℝ) (T : ℕ), 0 < G → 0 < T → (∀ k : ℕ, ‖grad (x k)‖ ≤ G) →
-        ∃ k : ℕ, k < T ∧ f (x k) - f x_star ≤ G * ‖x 0 - x_star‖ / Real.sqrt T) ∧
-      (∀ (μ L : ℝ), 0 < μ → μ ≤ L →
-        (∀ k : ℕ, f (x k) + ⟪grad (x k), x_star - x k⟫ + (μ / 2) * ‖x_star - x k‖ ^ 2 ≤ f x_star) →
-        (∀ k : ℕ, ‖grad (x k)‖ ^ 2 ≤ 2 * L * (f (x k) - f x_star)) →
-        ∀ k : ℕ, ‖x (k + 1) - x_star‖ ^ 2 ≤ (1 - μ / (2 * L)) * ‖x k - x_star‖ ^ 2))
-
-theorem nesterov_tridiagonal_lower_bounds :
-    (∀ {d k : ℕ} {L : ℝ}, k < d → 0 < L →
-      (∀ x y : Fin d → ℝ,
-        nesterovChain L k y + dotProduct (nesterovChainGrad L k y) (x - y) ≤ nesterovChain L k x ∧
-        nesterovChain L k x ≤ nesterovChain L k y +
-          dotProduct (nesterovChainGrad L k y) (x - y) + (L / 2) * ∑ i : Fin d, (x i - y i) ^ 2) ∧
-      nesterovChainGrad L k (nesterovChainOpt (d
-
-theorem nesterov_fista_lower_o46_witness :
-    (beckTeboulleT 1 = (1 + Real.sqrt 5) / 2 ∧
-      (beckTeboulleT 1) ^ 2 - beckTeboulleT 1 = 1 ∧
-      (3 / 2 : ℝ) ≤ beckTeboulleT 1) ∧
-    (2 * (4 : ℝ) / ((3 : ℝ) + 1) ^ 2 = 1 / 2 ∧
-      2 * (4 : ℝ) / ((3 : ℝ) + 2) ^ 2 = 8 / 25 ∧
-      3 * (4 : ℝ) / (32 * ((3 : ℝ) + 1) ^ 2) = 3 / 128) ∧
-    (1 - Real.sqrt ((1 : ℝ) / 100) = 9 / 10 ∧
-      1 - (1 : ℝ) / 100 = 99 / 100 ∧
-      (Real.sqrt ((100 : ℝ) / 1) - 1) / (Real.sqrt ((100 : ℝ) / 1) + 1) = 9 / 11) ∧
-    (nesterovChain (d
 
 ```

@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c666251`, committed `2026-12-28 03:48:58 +0000`)
-- **Generated**: `2026-12-28 03:53 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 219 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `219` Lean files (`158,897` lines), **`1391`** public `theorem` declarations, **`495`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=47 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3c26a68`, committed `2026-12-28 04:32:27 +0000`)
+- **Generated**: `2026-12-28 04:36 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 220 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `220` Lean files (`161,317` lines), **`1394`** public `theorem` declarations, **`541`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=47 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -171,6 +171,8 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`D-12`** | `D` | Statistical-Physics Phase Transitions, Mean-Field Ising & Critical Slowing Down | 🟡 PROTOTYPE | `D46` (217th Lean file, **0 warnings**!) — exact Curie–Weiss free-energy 1st/2nd derivatives, mean-field self-consistency `f'(m) = 0 ↔ m = tanh(β(J m + h))`, exact non-asymptotic finite-`N` partition-function sandwich `(N+1)⁻¹ exp(-β N f(m_k)) ≤ Z_N ≤ (N+1) exp(-β N fMin)` (pure binomial-mode proof, NO Stirling!), paramagnetic (`β J ≤ 1`) vs. ferromagnetic (`β J > 1`) pitchfork bifurcation into unique `±m* ∈ (0, 1)`, exact Landau critical exponents (`β = 1/2` with amplitude `√3`: `3t/(1+36t/5) ≤ (m*)² ≤ 3t`, `δ = 3` critical isotherm, `γ = 1` Curie–Weiss susceptibility `1/(T - J)`, quartic `f''''(0) = 2 β⁻¹`), metastable hysteresis spinodal `h_sp = J m_sp - β⁻¹ artanh m_sp > 0` (bistability for `|h| < h_sp` vs. uniqueness for `|h| > h_sp`), and exact Glauber ODE trichotomy (subcritical `e^{-(1-κ)t}`, critical **`Θ(1/√t)`** slowing down, supercritical origin repulsion & negative attractor eigenvalue). Gap: finite-dimensional lattice Ising (Peierls contour argument for `T_c > 0`), stochastic Glauber Markov-chain metastability / nucleation, and disordered Sherrington–Kirkpatrick / spin-glass replica symmetry breaking. |
 | **`O-12`** | `O` | Monotone Operators, Splitting, ADMM & Primal–Dual Optimization | 🟡 PROTOTYPE | `O47` (218th Lean file!) — 4-way equivalence of firm non-expansiveness (`2T-I` non-expansive, `½`-averaged, Pythagorean inequality) & `I-T` closure in any real inner product space `E`; single-valuedness & firm non-expansiveness of scaled resolvents `J_{γA}`; exact Minty duality `J_A + J_{A⁻¹} = I`, convex subdifferential monotonicity, proximal argmin `iff`, & finite-`ℝ` Fenchel–Moreau decomposition; Krasnosel'skii–Mann Fejér monotonicity, residual monotonicity, `‖Tx_t - x_t‖ → 0`, & sharp **`O(1/T)` last-iterate** rate vs. unaveraged reflection `R x = -x` cycling (`2‖x₀‖` forever); exact Douglas–Rachford fixed-point `iff`, `O(1/T)` shadow-gap/dual-sum decay, & Lions–Mercier linear convergence of PR (`√(1-4γμ/(1+γL)²)`) and DR under `μ ≤ L`; exact adjoint-free Boyd et al. (2011) two-block ADMM Lyapunov descent, summable `r_k, s_k → 0`, `O(1/T)` min residual, & He–Yuan (2012) `O(1/T)` ergodic Lagrangian gap, feasibility, and two-sided objective gap. Gap: Minty maximal-monotone surjectivity theorem, extended-real `EReal` subdifferential calculus, stochastic/inexact ADMM, and general primal–dual Chambolle–Pock/PDHG convergence. |
 | **`M-13`** | `M` | Statistical Estimation, Minimax Lower Bounds & Shrinkage Dominance | 🟡 PROTOTYPE | `M47` (219th Lean file!) — exact finite-alphabet `TV` overlap/union identities, Le Cam two-point minimax lower bound (all randomized tests) & exact Neyman–Pearson sharpness, unified Bhattacharyya proof of Bretagnolle–Huber (`½ e^{-KL} ≤ 1-TV`), squared Bretagnolle–Huber (`e^{-KL} ≤ 1-TV²`), & sharp Hellinger Le Cam (`TV ≤ √(H²(2-H²))`), self-contained finite log-sum inequality + multiple-hypothesis Fano (`M ≥ 2`, randomized classifiers), Assouad's hypercube lemma (`TV` & Bretagnolle–Huber `KL` forms), zero-regularity Hammersley–Chapman–Robbins (`(𝔼_q T - 𝔼_p T)² ≤ Var_p(T) χ²(q‖p)`), smooth Cramér–Rao with exact equality `iff` score proportionality, exact `d`-D `HasDerivAt` divergence `div(x/‖x‖²) = (d-2)/‖x‖²`, compact-interval 1D Gaussian Stein's lemma via FTC, exact SURE/James–Stein risk formula (`c* = d - 2` strict dominance over MLE for all `d ≥ 3` vs. `d = 1, 2` failure), and Baranchik positive-part strict dominance on every over-shrunk antipodal pair `{x, -x}`. Gap: continuous `MeasureTheory` `ℝ^d` Bochner-integral Stein's lemma & improper `R → ∞` tails, asymptotic Le Cam LAN / Hájek–Le Cam convolution theorem, and minimax optimality over Besov/Sobolev nonparametric classes. |
+| **`A-13`** | `A` | Spectral Graph Theory, Expanders & Electrical Flows | 🟡 PROTOTYPE | `A47` (220th Lean file!) — sharp two-sided Expander Mixing Lemma `|e(S,T) - (d/n)|S||T|| ≤ λ √(|S||T|(1-|S|/n)(1-|T|/n))` with `λ = max(λ₂, |λ_min|)` (4th-root polarization, correcting loose `λ₂` claim + `K_{3,3}` bipartite counterexample!), one-sided `S = T` EML using only `λ₂`, Hoffman independent-set ratio bound `α(G) ≤ n(-λ_min)/(d-λ_min)` & loopless trace bound `λ_min ≤ -d/(n-1)`, exact Nilli (1991) finite-diameter Alon–Boppana lower bound (`dist(u₀,v₀) ≥ 2r+2` ⇒ `∃ g ⊥ 𝟏, ⟪g,Ag⟫/‖g‖² ≥ 2√(d-1) - (2√(d-1)-1)/r`), spectral Moore–Penrose Laplacian pseudoinverse `L⁺` (zero connectivity assumption!) & uniqueness, effective resistance `R_eff(u,v) = (e_u-e_v)ᵀ L⁺ (e_u-e_v)` metric axioms & componentwise triangle inequality (via discrete harmonic maximum principle!), exact Pythagorean Thomson Dirichlet energy minimization, Rayleigh monotonicity (`W₁ ≤ W₂ ⇒ R_eff₂ ≤ R_eff₁`), Foster's Theorem `½ ∑ W_{uv} R_eff(u,v) = trace(L L⁺) = n - numComps W`, and `K_n` (all `n ≥ 2`), `C_4`, & `K_{3,3}` witnesses. Gap: Ramanujan graph explicit constructions (LPS/MSS interlacing families), spectral sparsification (BSS), and `L_p`/flow-cut duality (`max-flow min-cut`). |
+
 
 
 ---
@@ -212,7 +214,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`E24`** (13 thms): E24: Twin Indefinite `Sym(2)` Warped Cone, Universal `-1/3` Anti-Scalar Duality, — `L = 3` Real Matrix Pullbac…
 - **`E25`** (5 thms): E25: All-Depth Balanced Indefinite Matrix Pullback, Infinite-Depth Curvature Convergence — (Outer `1 + sec²(2φ…
 
-### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (46 modules)
+### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (47 modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -259,6 +261,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A44`** (4 thms): A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bo…
 - **`A45`** (4 thms): A45 (`A-11` | New Level-2 Frontier: Approximation Theory, Barron Spaces & Depth-Rate Separations): — Maurey–Ba…
 - **`A46`** (6 thms): A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence…
+- **`A47`** (3 thms): A47 (`A-13` | NEW Level-2 Frontier: Spectral Graph Theory, Expanders & Electrical Flows)
 
 ### Pillar 3 (`O`) — Optimizers & Large-Step Stability (47 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
@@ -410,6 +413,72 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
 
+### `A47` — A47 (`A-13` | NEW Level-2 Frontier: Spectral Graph Theory, Expanders & Electrical Flows)
+*File*: `TheoryLab/NNSubRiemannian/A47ExpanderMixingAlonBoppanaAndResistance.lean` (2420 lines | 3 theorems, 46 lemmas, 24 defs)
+
+```lean
+theorem expander_mixing_and_alon_boppana :
+    (∀ {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ) (d lam : ℝ),
+      IsRegularAdj A d → 0 ≤ lam →
+      (∀ z : Fin n → ℝ, ∑ u, z u = 0 → |quadBilin A z z| ≤ lam * normSq z) →
+      ∀ S T : Finset (Fin n),
+        |edgeWeight A S T - (d / (n : ℝ)) * (S.card : ℝ) * (T.card : ℝ)| ≤
+          lam * Real.sqrt ((S.card : ℝ) * (T.card : ℝ) *
+            (1 - (S.card : ℝ) / (n : ℝ)) * (1 - (T.card : ℝ) / (n : ℝ)))) ∧
+    (∀ {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ) (d lam2 : ℝ),
+      IsRegularAdj A d →
+      (∀ z : Fin n → ℝ, ∑ u, z u = 0 → quadBilin A z z ≤ lam2 * normSq z) →
+      ∀ S : Finset (Fin n),
+        edgeWeight A S S - (d / (n : ℝ)) * (S.card : ℝ) ^ 2 ≤
+          lam2 * (S.card : ℝ) * (1 - (S.card : ℝ) / (n : ℝ))) ∧
+    (∀ {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ) (d lamMin : ℝ),
+      IsRegularAdj A d → 0 < d → lamMin ≤ 0 →
+      (∀ z : Fin n → ℝ, ∑ u, z u = 0 → lamMin * normSq z ≤ quadBilin A z z) →
+      (2 ≤ n → (∀ u, A u u = 0) → lamMin ≤ -d / ((n : ℝ) - 1)) ∧
+      ∀ S : Finset (Fin n), (∀ u ∈ S, ∀ v ∈ S, A u v = 0) →
+        (S.card : ℝ) ≤ (n : ℝ) * (-lamMin) / (d - lamMin)) ∧
+    (∀ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (d r : ℕ),
+      IsSimpleRegular A d → 2 ≤ d → 1 ≤ r →
+      ∀ u₀ v₀ : Fin n, ¬ distLe A (2 * r + 1) u₀ v₀ →
+        ∃ g : Fin n → ℝ, ∑ u, g u = 0 ∧ 0 < normSq g ∧
+          (2 * Real.sqrt ((d : ℝ) - 1) - (2 * Real.sqrt ((d : ℝ) - 1) - 1) / (r : ℝ)) *
+            normSq g ≤ quadBilin A g g)
+
+theorem effective_resistance_and_foster_theorem {n : ℕ}
+    (W : Matrix (Fin n) (Fin n) ℝ) (hW : IsWeightedGraph W) :
+    (∀ u v, effRes hW u v = effRes hW v u) ∧
+    (∀ u v, 0 ≤ effRes hW u v) ∧
+    (∀ u v, sameComp W u v → (effRes hW u v = 0 ↔ u = v)) ∧
+    (∀ u v w, sameComp W u v → sameComp W v w →
+      effRes hW u w ≤ effRes hW u v + effRes hW v w) ∧
+    (∀ s t, sameComp W s t → ∀ f : Matrix (Fin n) (Fin n) ℝ,
+      (∀ u v, f u v = -f v u) →
+      (∀ u v, W u v = 0 → f u v = 0) →
+      (∀ x, ∑ y : Fin n, f x y = stdBasis s x - stdBasis t x) →
+      let φ := spectralPinverse (graphLap_isHermitian hW) *ᵥ
+        (fun x => stdBasis s x - stdBasis t x)
+      let fStar : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun u v => W u v * (φ u - φ v)
+      (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n,
+          (if W u v = 0 then 0 else (f u v) ^ 2 / W u v) =
+        effRes hW s t + (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n,
+          (if W u v = 0 then 0 else (f u v - fStar u v) ^ 2 / W u v) ∧
+      effRes hW s t ≤ (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n,
+          (if W u v = 0 then 0 else (f u v) ^ 2 / W u v)) ∧
+    (∀ W₂ : Matrix (Fin n) (Fin n) ℝ, ∀ hW₂ : IsWeightedGraph W₂,
+      (∀ u v, W u v ≤ W₂ u v) →
+      ∀ s t, sameComp W s t → effRes hW₂ s t ≤ effRes hW s t) ∧
+    ((1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n, W u v * effRes hW u v =
+      Matrix.trace (graphLap W * spectralPinverse (graphLap_isHermitian hW)) ∧
+     (1 / 2 : ℝ) * ∑ u : Fin n, ∑ v : Fin n, W u v * effRes hW u v =
+      (n : ℝ) - (numComps W : ℝ))
+
+theorem spectral_graph_a47_witness :
+    (∀ (n : ℕ) (hn : 2 ≤ n),
+      let W := completeAdj n
+      have hW : IsWeightedGraph W
+
+```
+
 ### `M47` — M47 (`M-13` | NEW Level-2 Frontier: Statistical Estimation, Minimax Lower Bounds & Shrinkage Dominance)
 *File*: `TheoryLab/NNSubRiemannian/M47MinimaxLowerBoundsCramerRaoAndJamesStein.lean` (1104 lines | 4 theorems, 0 lemmas, 13 defs)
 
@@ -539,161 +608,5 @@ theorem estimation_lower_bounds_m47_witness :
        w (-x) * ‖(0 : EuclideanSpace ℝ (Fin 3)) - x‖ ^ 2 <
      w x * ‖(1 - (2 : ℝ)) • x - x‖ ^ 2 +
        w (-x) * ‖(1 - (2 : ℝ)) • (-x) - x‖ ^ 2)
-
-```
-
-### `O47` — O47 (`O-12` | NEW Level-2 Frontier: Monotone Operators, Splitting, ADMM & Primal–Dual Optimization)
-*File*: `TheoryLab/NNSubRiemannian/O47MonotoneOperatorsSplittingAndADMM.lean` (1402 lines | 5 theorems, 1 lemmas, 20 defs)
-
-```lean
-theorem firm_nonexpansive_and_minty_moreau :
-    (∀ T : E → E,
-      (IsFirmlyNonexpansive T ↔ IsNonexpansive (reflOp T)) ∧
-      (IsFirmlyNonexpansive T ↔ IsAveraged (1 / 2 : ℝ) T) ∧
-      (IsFirmlyNonexpansive T ↔
-        ∀ x y : E, ‖T x - T y‖ ^ 2 + ‖(x - T x) - (y - T y)‖ ^ 2 ≤ ‖x - y‖ ^ 2) ∧
-      (IsFirmlyNonexpansive T → IsNonexpansive T ∧ IsFirmlyNonexpansive (fun x => x - T x))) ∧
-    (∀ (γ : ℝ) (A : E → E → Prop) (J : E → E),
-      0 < γ → IsMonotoneSet A → IsScaledResolvent γ A J →
-        IsFirmlyNonexpansive J ∧ IsNonexpansive (reflOp J) ∧
-        (∀ J' : E → E, IsScaledResolvent γ A J' → J' = J)) ∧
-    (∀ (A : E → E → Prop) (J Jinv : E → E),
-      IsMonotoneSet A → IsResolvent A J → IsResolvent (IsInverseOp A) Jinv →
-        ∀ x : E, J x + Jinv x = x) ∧
-    (∀ f : E → ℝ, IsMonotoneSet (IsSubgrad f)) ∧
-    (∀ (f : E → ℝ) (x p : E),
-      IsConvexFun f →
-        (IsSubgrad f p (x - p) ↔
-          ∀ y : E, f p + (1 / 2 : ℝ) * ‖p - x‖ ^ 2 ≤ f y + (1 / 2 : ℝ) * ‖y - x‖ ^ 2)) ∧
-    (∀ (f fstar : E → ℝ) (p pstar : E → E),
-      (∀ g : E, IsLUB (Set.range fun y : E => inner ℝ y g - f y) (fstar g)) →
-      IsProx f p → IsProx fstar pstar →
-        ∀ x : E, x = p x + pstar x)
-
-theorem krasnoselskii_mann_and_douglas_rachford :
-    (∀ (T : E → E) (α : ℝ) (x : ℕ → E) (xstar : E),
-      IsNonexpansive T → 0 < α → α < 1 → T xstar = xstar →
-      (∀ t, x (t + 1) = (1 - α) • x t + α • T (x t)) →
-        (∀ t, ‖x (t + 1) - xstar‖ ^ 2 ≤
-          ‖x t - xstar‖ ^ 2 - α * (1 - α) * ‖T (x t) - x t‖ ^ 2) ∧
-        (∀ t, ‖T (x (t + 1)) - x (t + 1)‖ ≤ ‖T (x t) - x t‖) ∧
-        (∀ N, ∑ t ∈ Finset.range N, ‖T (x t) - x t‖ ^ 2 ≤
-          ‖x 0 - xstar‖ ^ 2 / (α * (1 - α))) ∧
-        (∀ N : ℕ, 1 ≤ N →
-          ‖T (x (N - 1)) - x (N - 1)‖ ^ 2 ≤
-            ‖x 0 - xstar‖ ^ 2 / (α * (1 - α) * (N : ℝ))) ∧
-        Tendsto (fun t => ‖T (x t) - x t‖) atTop (nhds 0)) ∧
-    (∀ (x0 : E), x0 ≠ 0 →
-      let R : E → E := fun x => -x
-      IsNonexpansive R ∧ R 0 = 0 ∧
-      (∀ t, ‖R^[t + 1] x0 - R^[t] x0‖ = 2 * ‖x0‖) ∧
-      ((1 - (1 / 2 : ℝ)) • x0 + (1 / 2 : ℝ) • R x0 = 0)) ∧
-    (∀ (γ : ℝ) (A B : E → E → Prop) (JA JB : E → E) (z : ℕ → E) (zstar : E),
-      0 < γ → IsMonotoneSet A → IsMonotoneSet B →
-      IsScaledResolvent γ A JA → IsScaledResolvent γ B JB →
-      drOp JA JB zstar = zstar →
-      (∀ t, z (t + 1) = drOp JA JB (z t)) →
-        (∀ w : E, drOp JA JB w = w ↔ B (JA w) (-(γ⁻¹ • (w - JA w)))) ∧
-        (∃ u : E, A (JA zstar) u ∧ B (JA zstar) (-u)) ∧
-        prOp JA JB zstar = zstar ∧
-        (∀ x u : E, A x u → B x (-u) → drOp JA JB (x + γ • u) = x + γ • u) ∧
-        (∀ N : ℕ, 1 ≤ N →
-          let xN := JA (z (N - 1))
-          let yN := JB ((2 : ℝ) • xN - z (N - 1))
-          let uN := γ⁻¹ • (z (N - 1) - xN)
-          let vN := γ⁻¹ • ((2 : ℝ) • xN - z (N - 1) - yN)
-          A xN uN ∧ B yN vN ∧
-          ‖yN - xN‖ ^ 2 ≤ 4 * ‖z 0 - zstar‖ ^ 2 / (N : ℝ) ∧
-          uN + vN = γ⁻¹ • (xN - yN)) ∧
-        Tendsto (fun t =>
-          ‖JB ((2 : ℝ) • JA (z t) - z t) - JA (z t)‖) atTop (nhds 0)) ∧
-    (∀ (γ μ L : ℝ) (A B : E → E → Prop) (JA JB : E → E) (zstar : E),
-      0 < γ → 0 < μ → μ ≤ L →
-      IsStronglyMonotoneSet μ A → IsLipschitzSet L A → IsMonotoneSet B →
-      IsScaledResolvent γ A JA → IsScaledResolvent γ B JB →
-      drOp JA JB zstar = zstar →
-        let ρPR := Real.sqrt (1 - 4 * γ * μ / (1 + γ * L) ^ 2)
-        let ρDR := (1 + ρPR) / 2
-        0 ≤ ρPR ∧ ρPR < 1 ∧ ρDR < 1 ∧
-        (∀ x y : E, ‖prOp JA JB x - prOp JA JB y‖ ≤ ρPR * ‖x - y‖) ∧
-        (∀ x y : E, ‖drOp JA JB x - drOp JA JB y‖ ≤ ρDR * ‖x - y‖) ∧
-        (∀ (z0 : E) (t : ℕ),
-          ‖(prOp JA JB)^[t] z0 - zstar‖ ≤ ρPR ^ t * ‖z0 - zstar‖ ∧
-          ‖(drOp JA JB)^[t] z0 - zstar‖ ≤ ρDR ^ t * ‖z0 - zstar‖))
-
-theorem admm_optimality_of_argmin {E : Type*} [AddCommGroup E] [Module ℝ E]
-    (f : E → ℝ) (M : E →ₗ[ℝ] F) (y d : F) (ρ : ℝ) (u : E)
-    (hconv : IsConvexFun f) (hρ : 0 ≤ ρ)
-    (hmin : ∀ w : E,
-      f u + inner ℝ y (M u) + (ρ / 2) * ‖M u - d‖ ^ 2 ≤
-        f w + inner ℝ y (M w) + (ρ / 2) * ‖M w - d‖ ^ 2) :
-    ∀ w : E, f u - f w ≤ -inner ℝ (y + ρ • (M u - d)) (M (u - w))
-
-theorem admm_exact_descent_and_ergodic_rate
-    (A : E₁ →ₗ[ℝ] F) (B : E₂ →ₗ[ℝ] F) (c : F)
-    (f : E₁ → ℝ) (g : E₂ → ℝ) (ρ : ℝ)
-    (xstar : E₁) (zstar : E₂) (ystar : F)
-    (x : ℕ → E₁) (z : ℕ → E₂) (y : ℕ → F)
-    (hρ : 0 < ρ)
-    (hf : IsConvexFun f) (hg : IsConvexFun g)
-    (hfeas_star : A xstar + B zstar = c)
-    (hX_star : ∀ u : E₁, f xstar - f u ≤ -inner ℝ ystar (A (xstar - u)))
-    (hZ_star : ∀ v : E₂, g zstar - g v ≤ -inner ℝ ystar (B (zstar - v)))
-    (hXopt : ∀ k u, f (x (k + 1)) - f u ≤
-      -inner ℝ (y k + ρ • (A (x (k + 1)) + B (z k) - c)) (A (x (k + 1) - u)))
-    (hZopt : ∀ k v, g (z (k + 1)) - g v ≤
-      -inner ℝ (y k + ρ • (A (x (k + 1)) + B (z (k + 1)) - c)) (B (z (k + 1) - v)))
-    (hYupd : ∀ k, y (k + 1) = y k + ρ • (A (x (k + 1)) + B (z (k + 1)) - c)) :
-    let r : ℕ → F := fun k => A (x k) + B (z k) - c
-    let s : ℕ → F := fun k => ρ • B (z (k + 1) - z k)
-    let V : F → ℕ → ℝ := fun yref k => ρ⁻¹ * ‖y k - yref‖ ^ 2 + ρ * ‖B (z k - zstar)‖ ^ 2
-    (∀ k : ℕ, V ystar (k + 2) ≤
-      V ystar (k + 1) - ρ * ‖r (k + 2)‖ ^ 2 - ρ * ‖B (z (k + 2) - z (k + 1))‖ ^ 2) ∧
-    (∀ T : ℕ, ∑ k ∈ Finset.range T,
-      (ρ * ‖r (k + 2)‖ ^ 2 + ρ * ‖B (z (k + 2) - z (k + 1))‖ ^ 2) ≤ V ystar 1) ∧
-    (∀ T : ℕ, 1 ≤ T → ∃ k < T,
-      ‖r (k + 2)‖ ^ 2 + ‖B (z (k + 2) - z (k + 1))‖ ^ 2 ≤ V ystar 1 / (ρ * (T : ℝ))) ∧
-    Tendsto (fun k => ‖r k‖) atTop (nhds 0) ∧
-    Tendsto (fun k => ‖s k‖) atTop (nhds 0) ∧
-    (∀ T : ℕ, 1 ≤ T →
-      let xbar := (T : ℝ)⁻¹ • ∑ k ∈ Finset.range T, x (k + 2)
-      let zbar := (T : ℝ)⁻¹ • ∑ k ∈ Finset.range T, z (k + 2)
-      let rbar := A xbar + B zbar - c
-      let gap := f xbar + g zbar - (f xstar + g zstar)
-      let Cfeas := ρ⁻¹ * (‖y 1 - ystar‖ + 1) ^ 2 + ρ * ‖B (z 1 - zstar)‖ ^ 2
-      (0 ≤ gap + inner ℝ ystar rbar ∧ gap + inner ℝ ystar rbar ≤ V ystar 1 / (2 * (T : ℝ))) ∧
-      ‖rbar‖ ≤ Cfeas / (2 * (T : ℝ)) ∧
-      gap ≤ (ρ⁻¹ * ‖y 1‖ ^ 2 + ρ * ‖B (z 1 - zstar)‖ ^ 2) / (2 * (T : ℝ)) ∧
-      -(‖ystar‖ * (Cfeas / (2 * (T : ℝ)))) ≤ gap)
-
-theorem monotone_splitting_o47_witness :
-    (let x0 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
-     let Thalf : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
-       fun x => (1 / 2 : ℝ) • x + (1 / 2 : ℝ) • rot90 x
-     IsNonexpansive rot90 ∧
-     (∀ t : ℕ, ‖rot90^[t + 1] x0 - rot90^[t] x0‖ = Real.sqrt 2) ∧
-     (∀ t : ℕ, ‖Thalf^[t] x0‖ ^ 2 = (1 / 2 : ℝ) ^ t)) ∧
-    ((∀ u x : ℝ, IsInverseOp absSubgrad u x ↔ boxNormal u x) ∧
-     IsMonotoneSet absSubgrad ∧
-     IsResolvent absSubgrad softThresh1 ∧
-     IsResolvent boxNormal clip1 ∧
-     (∀ x : ℝ, softThresh1 x + clip1 x = x) ∧
-     (softThresh1 (3 / 2) = 1 / 2 ∧ clip1 (3 / 2) = 1) ∧
-     (softThresh1 (-1 / 2) = 0 ∧ clip1 (-1 / 2) = -1 / 2)) ∧
-    (let A : ℝ → ℝ → Prop := fun x u => u = 2 * x
-     let B : ℝ → ℝ → Prop := fun _ u => u = 0
-     let JA : ℝ → ℝ := fun x => x / 2
-     let JB : ℝ → ℝ := id
-     IsStronglyMonotoneSet 2 A ∧ IsLipschitzSet 2 A ∧
-     IsScaledResolvent (1 / 2 : ℝ) A JA ∧ IsScaledResolvent (1 / 2 : ℝ) B JB ∧
-     (∀ x : ℝ, prOp JA JB x = 0) ∧
-     (∀ x : ℝ, drOp JA JB x = x / 2)) ∧
-    (let x : ℕ → ℝ := fun k => if k = 0 then 0 else 1 / 2
-     let z : ℕ → ℝ := fun k => if k = 0 then 0 else -1 / 2 + (1 / 2 : ℝ) ^ (k + 1)
-     let y : ℕ → ℝ := fun k => if k = 0 then 0 else -1 / 2 + (1 / 2 : ℝ) ^ (k + 1)
-     let V : ℕ → ℝ := fun k => (y k - (-1 / 2)) ^ 2 + (-(z k - (-1 / 2))) ^ 2
-     (∀ k : ℕ, 1 ≤ k → V k = 2 * (1 / 4 : ℝ) ^ (k + 1)) ∧
-     V 1 = 1 / 8 ∧ V 2 = 1 / 32 ∧
-     V 2 ≤ V 1 - (x 2 - z 2 - 1) ^ 2 - (-(z 2 - z 1)) ^ 2)
 
 ```
