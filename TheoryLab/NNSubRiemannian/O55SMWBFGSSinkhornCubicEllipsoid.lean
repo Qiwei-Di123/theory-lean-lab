@@ -164,7 +164,7 @@ private lemma smw_inv_and_det_lemma {K : Type*} [Field K] {n : ℕ}
     have hAuu : A.mulVec (A⁻¹.mulVec u) = u := by rw [Matrix.mulVec_mulVec, hAr, Matrix.one_mulVec]
     have hAv : Matrix.vecMulVec u v * A⁻¹ = Matrix.vecMulVec u (A⁻¹ᵀ.mulVec v) := by
       ext i j; simp [Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.mulVec, dotProduct,
-        Matrix.transpose_apply, Finset.mul_sum, mul_assoc, mul_left_comm, mul_comm]
+        Matrix.transpose_apply, Finset.mul_sum, mul_assoc, mul_comm]
     have hAuv : A * Matrix.vecMulVec (A⁻¹.mulVec u) (A⁻¹ᵀ.mulVec v) =
         Matrix.vecMulVec u (A⁻¹ᵀ.mulVec v) := by
       ext i j
@@ -184,12 +184,9 @@ private lemma smw_inv_and_det_lemma {K : Type*} [Field K] {n : ℕ}
     simp only [Matrix.mul_sub, Matrix.add_mul, Matrix.mul_smul, hAr, hAuv, hAv, huv_sm, smul_smul]
     set d := v ⬝ᵥ A⁻¹.mulVec u
     set P := Matrix.vecMulVec u (A⁻¹ᵀ.mulVec v)
-    have hcoeff : (1 : K) - (1 + d)⁻¹ * (1 + d) = 0 := by
-      rw [inv_mul_cancel₀ hden, sub_self]
-    calc (1 : Matrix (Fin n) (Fin n) K) - (1 + d)⁻¹ • P + P - ((1 + d)⁻¹ * d) • P
-        = 1 + (1 - (1 + d)⁻¹ * (1 + d)) • P := by
-            simp only [sub_smul, add_smul, one_smul, mul_add, mul_one]; abel
-      _ = 1 := by rw [hcoeff, zero_smul, add_zero]
+    ext i j
+    simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+    field_simp [hden]; ring
   have hdet : (A + Matrix.vecMulVec u v).det = A.det * (1 + v ⬝ᵥ A⁻¹.mulVec u) := by
     have hfac : A + Matrix.vecMulVec u v = A * (1 + Matrix.vecMulVec (A⁻¹.mulVec u) v) := by
       rw [Matrix.mul_add, Matrix.mul_one]
@@ -234,15 +231,16 @@ private lemma bfgs_core_lemma {n : ℕ}
       transpose_vecMulVec, Matrix.mul_assoc]
   have hBp_sec : Bp.mulVec s = y := by
     simp only [Bp, bfgsDirectUpdate, Matrix.add_mulVec, Matrix.sub_mulVec, Matrix.smul_mulVec,
-      vecMulVec_mulVec, smul_smul, dotProduct_comm s y, inv_mul_cancel₀ (ne_of_gt hys),
-      inv_mul_cancel₀ (ne_of_gt hsBs), one_smul]
-    abel
+      vecMulVec_mulVec, smul_smul, dotProduct_comm s y, dotProduct_comm (B.mulVec s) s,
+      inv_mul_cancel₀ (ne_of_gt hys), inv_mul_cancel₀ (ne_of_gt hsBs), one_smul]
+    ext i; simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]; ring
   have hHp_sec : Hp.mulVec y = s := by
     dsimp only [Hp, bfgsInvUpdate]
     set ρ := (y ⬝ᵥ s)⁻¹
     set V := (1 : Matrix (Fin n) (Fin n) ℝ) - ρ • Matrix.vecMulVec s y
     have hVty : Vᵀ.mulVec y = 0 := by
-      simp [V, transpose_vecMulVec, Matrix.sub_mulVec, Matrix.smul_mulVec,
+      ext i
+      simp [V, transpose_vecMulVec, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec,
         vecMulVec_mulVec, smul_smul, ρ, inv_mul_cancel₀ (ne_of_gt hys)]
     rw [Matrix.add_mulVec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hVty,
       Matrix.mulVec_zero, Matrix.mulVec_zero, zero_add, Matrix.smul_mulVec, vecMulVec_mulVec,
@@ -256,7 +254,7 @@ private lemma bfgs_core_lemma {n : ℕ}
         (Vᵀ.mulVec x) ⬝ᵥ H.mulVec (Vᵀ.mulVec x) + ρ * (s ⬝ᵥ x) ^ 2 := by
       rw [Matrix.add_mulVec, dotProduct_add, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
         Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.smul_mulVec,
-        vecMulVec_mulVec, dotProduct_smul, smul_eq_mul, sq]
+        vecMulVec_mulVec, dotProduct_smul, smul_eq_mul, dotProduct_smul, smul_eq_mul, dotProduct_comm x s, sq]
       ring
     rw [hq]
     by_cases hsx : s ⬝ᵥ x = 0
@@ -299,12 +297,13 @@ private lemma bfgs_core_lemma {n : ℕ}
     have hBs_H : Matrix.vecMulVec Bs Bs * H = Matrix.vecMulVec Bs s := by
       ext i j
       have : (Matrix.vecMulVec Bs Bs * H) i j = Bs i * (Hᵀ.mulVec Bs) j := by
-        simp [Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
-          Finset.mul_sum, mul_assoc, mul_left_comm]
+        simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
+          Finset.mul_sum]
+        exact Finset.sum_congr rfl fun k _ => by ring
       rw [this, hHs.eq, show H.mulVec Bs = s by rw [show Bs = B.mulVec s from rfl, Matrix.mulVec_mulVec, hHB, Matrix.one_mulVec],
         Matrix.vecMulVec_apply]
     rw [Matrix.mul_add, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hBp_V, hBp_s]
-    rw [Matrix.sub_mul, hBH, hBs_H, hV_eq]
+    rw [Matrix.sub_mul, Matrix.smul_mul, hBH, hBs_H, hV_eq]
     simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one,
       Matrix.mul_smul, Matrix.smul_mul, vecMulVec_mul_vecMulVec, smul_smul, hsy,
       show β * (ρ * (y ⬝ᵥ s)) = β by rw [mul_comm ρ, mul_inv_cancel₀ (ne_of_gt hys), mul_one]]
@@ -326,8 +325,11 @@ private lemma bfgs_core_lemma {n : ℕ}
       dsimp only [Bp, bfgsDirectUpdate]
       have h1 : B * Matrix.vecMulVec (-(s ⬝ᵥ B.mulVec s)⁻¹ • s) (B.mulVec s) =
           -(s ⬝ᵥ B.mulVec s)⁻¹ • Matrix.vecMulVec (B.mulVec s) (B.mulVec s) := by
-        ext i j; simp [Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.mulVec, dotProduct,
-          Finset.sum_mul, Finset.mul_sum, mul_assoc, mul_left_comm, mul_comm]
+        ext i j
+        simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.smul_apply, smul_eq_mul,
+          Pi.smul_apply, Matrix.mulVec, dotProduct]
+        rw [Finset.sum_mul, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun k _ => by ring
       have h2 : B * Matrix.vecMulVec ((y ⬝ᵥ s)⁻¹ • H.mulVec y) y =
           (y ⬝ᵥ s)⁻¹ • Matrix.vecMulVec y y := by
         ext i j
@@ -337,7 +339,8 @@ private lemma bfgs_core_lemma {n : ℕ}
             Finset.mul_sum, Finset.sum_mul, mul_assoc, mul_left_comm, mul_comm]
         rw [this, Matrix.mulVec_mulVec, hBH, Matrix.one_mulVec]
         simp [Matrix.vecMulVec_apply]; ring
-      rw [Matrix.mul_add, Matrix.mul_add, Matrix.mul_one, h1, h2]; abel
+      rw [Matrix.mul_add, Matrix.mul_add, Matrix.mul_one, h1, h2]
+      ext i j; simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]; ring
     rw [hB_fac, Matrix.det_mul]
     let U : Matrix (Fin n) (Fin 2) ℝ := fun i j =>
       if j = 0 then -(s ⬝ᵥ B.mulVec s)⁻¹ * s i else (y ⬝ᵥ s)⁻¹ * H.mulVec y i
@@ -345,13 +348,15 @@ private lemma bfgs_core_lemma {n : ℕ}
       if j = 0 then B.mulVec s i else y i
     have hUV : U * V = Matrix.vecMulVec (-(s ⬝ᵥ B.mulVec s)⁻¹ • s) (B.mulVec s) +
         Matrix.vecMulVec ((y ⬝ᵥ s)⁻¹ • H.mulVec y) y := by
-      ext i j; simp [U, V, Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMulVec_apply]
+      ext i j; simp [U, V, Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMulVec_apply]; ring
     rw [add_assoc, ← hUV, Matrix.det_one_add_mul_comm]
     have hVU : (1 + V * U).det = (y ⬝ᵥ s) / (s ⬝ᵥ B.mulVec s) := by
       have hsy_H : B.mulVec s ⬝ᵥ H.mulVec y = s ⬝ᵥ y := by
-        rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hHs.eq]
-        rw [dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hBs.eq]
-        rw [Matrix.mulVec_mulVec, hHB, Matrix.one_mulVec, dotProduct_comm]
+        calc B.mulVec s ⬝ᵥ H.mulVec y
+            = (B.mulVec s ᵥ* H) ⬝ᵥ y := Matrix.dotProduct_mulVec _ _ _
+          _ = Hᵀ.mulVec (B.mulVec s) ⬝ᵥ y := by rw [← Matrix.mulVec_transpose]
+          _ = (H * B).mulVec s ⬝ᵥ y := by rw [hHs.eq, Matrix.mulVec_mulVec]
+          _ = s ⬝ᵥ y := by rw [hHB, Matrix.one_mulVec]
       simp only [Matrix.det_fin_two, Matrix.add_apply, Matrix.one_apply, Matrix.mul_apply,
         U, V, Fin.isValue, ↓reduceIte, Fin.zero_eta, Fin.mk_one, zero_ne_one, one_ne_zero]
       have h00 : ∑ k, B.mulVec s k * (-(s ⬝ᵥ B.mulVec s)⁻¹ * s k) = -1 := by
@@ -362,15 +367,18 @@ private lemma bfgs_core_lemma {n : ℕ}
       have h01 : ∑ k, B.mulVec s k * ((y ⬝ᵥ s)⁻¹ * H.mulVec y k) = 1 := by
         have : ∑ k, B.mulVec s k * ((y ⬝ᵥ s)⁻¹ * H.mulVec y k) =
             (y ⬝ᵥ s)⁻¹ * (B.mulVec s ⬝ᵥ H.mulVec y) := by
-          rw [dotProduct, Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ => by ring
+          rw [show B.mulVec s ⬝ᵥ H.mulVec y = ∑ k, B.mulVec s k * H.mulVec y k from rfl, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun k _ => by ring
         rw [this, hsy_H, hsy]; exact inv_mul_cancel₀ (ne_of_gt hys)
       have h10 : ∑ k, y k * (-(s ⬝ᵥ B.mulVec s)⁻¹ * s k) = -(y ⬝ᵥ s) / (s ⬝ᵥ B.mulVec s) := by
         have : ∑ k, y k * (-(s ⬝ᵥ B.mulVec s)⁻¹ * s k) =
             -(s ⬝ᵥ B.mulVec s)⁻¹ * (y ⬝ᵥ s) := by
-          rw [dotProduct, Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ => by ring
+          rw [show y ⬝ᵥ s = ∑ k, y k * s k from rfl, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun k _ => by ring
         rw [this]; ring
       have h11 : ∑ k, y k * ((y ⬝ᵥ s)⁻¹ * H.mulVec y k) = (y ⬝ᵥ s)⁻¹ * (y ⬝ᵥ H.mulVec y) := by
-        rw [dotProduct, Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ => by ring
+        rw [show y ⬝ᵥ H.mulVec y = ∑ k, y k * H.mulVec y k from rfl, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun k _ => by ring
       rw [h00, h01, h10, h11]; ring
     rw [hVU]; ring
   exact ⟨hBp_symm, hHp_symm, hBp_sec, hHp_sec, hBpHp, hHpBp, hHp_pd, hBp_pd, hdet_Bp⟩
@@ -426,17 +434,21 @@ theorem sherman_morrison_woodbury_and_bfgs :
     let U : Matrix (Fin n) (Fin n) ℝ := (hB.eigenvectorUnitary : Matrix (Fin n) (Fin n) ℝ)
     have hUtU : Uᵀ * U = 1 := by
       have := Matrix.mem_unitaryGroup_iff'.mp hB.eigenvectorUnitary.prop
-      rwa [Matrix.conjTranspose_eq_transpose_of_trivial] at this
+      rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial] at this
+      exact this
     have hUUt : U * Uᵀ = 1 := by
       have := Matrix.mem_unitaryGroup_iff.mp hB.eigenvectorUnitary.prop
-      rwa [Matrix.conjTranspose_eq_transpose_of_trivial] at this
+      rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial] at this
+      exact this
     have hspec : B = U * Matrix.diagonal hB.eigenvalues * Uᵀ := by
       simpa [U, Matrix.conjTranspose_eq_transpose_of_trivial, Function.comp_def,
         RCLike.ofReal_real_eq_id] using hB.spectral_theorem
     have htr : B.trace = ∑ i : Fin n, hB.eigenvalues i := by
-      rw [hspec, Matrix.trace_mul_cycle, hUtU, Matrix.one_mul, Matrix.trace_diagonal]
+      conv_lhs => rw [hspec]
+      rw [Matrix.trace_mul_cycle, hUtU, Matrix.one_mul, Matrix.trace_diagonal]
     have hdet : B.det = ∏ i : Fin n, hB.eigenvalues i := by
-      rw [hspec, Matrix.det_mul, Matrix.det_mul, mul_comm (U.det * _), ← mul_assoc,
+      conv_lhs => rw [hspec]
+      rw [Matrix.det_mul, Matrix.det_mul, mul_comm (U.det * _), ← mul_assoc,
         ← Matrix.det_mul, hUtU, Matrix.det_one, one_mul, Matrix.det_diagonal]
     have hlog : Real.log B.det = ∑ i : Fin n, Real.log (hB.eigenvalues i) := by
       rw [hdet, Real.log_prod fun i _ => ne_of_gt (heig i)]
@@ -468,7 +480,7 @@ theorem sherman_morrison_woodbury_and_bfgs :
                   Finset.sum_lt_sum (fun j _ => (hterm _ (heig j)).1) ⟨i, Finset.mem_univ i, hlt⟩
           linarith
         have hdiag1 : Matrix.diagonal hB.eigenvalues = (1 : Matrix (Fin n) (Fin n) ℝ) := by
-          ext i j; by_cases hij : i = j <;> simp [hij, hall1]
+          ext i j; by_cases hij : i = j <;> simp [hij, hall1, Matrix.one_apply]
         rw [hspec, hdiag1, Matrix.mul_one, hUUt]
       · rintro rfl
         simp [Matrix.trace_one, Matrix.det_one]
@@ -926,7 +938,9 @@ theorem sinkhorn_knopp_hilbert_convergence {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
       · rw [← hz]; simp
       · obtain ⟨c, hc, hce⟩ := exists_deriv_eq_slope Real.exp hpos
           Real.continuous_exp.continuousOn Real.differentiable_exp.differentiableOn
-        have h1 : (Real.exp _ - 1) / _ = Real.exp c := by simpa [Real.deriv_exp] using hce.symm
+        have h1 : (Real.exp (TheoryLab.NNSubRiemannian.D55.hilbertDist hn p q) - 1) /
+            TheoryLab.NNSubRiemannian.D55.hilbertDist hn p q = Real.exp c := by
+          simpa [Real.deriv_exp] using hce.symm
         exact (div_le_iff₀ hpos).mp (h1.symm ▸ Real.exp_le_exp.mpr (le_trans (le_of_lt hc.2) hd_le))
     rw [Real.dist_eq]
     calc |q j - p j| ≤ Real.exp (TheoryLab.NNSubRiemannian.D55.hilbertDist hn p q) - 1 := by rwa [← hexp_d]
@@ -1093,7 +1107,7 @@ theorem nesterov_polyak_cubic_newton {E : Type*} [NormedAddCommGroup E] [InnerPr
       have hfo : inner ℝ g d + inner ℝ d (H s) + (M / 2 * ‖s‖) * inner ℝ s d = 0 := by
         have := congrArg (fun v => inner ℝ d v) h1st
         simp only [inner_add_right, inner_smul_right, inner_zero_right] at this
-        rw [real_inner_comm d s, real_inner_comm d g] at this; linarith
+        rw [real_inner_comm g d, real_inner_comm s d]; exact this
       have hdiff : m h - m s =
           (1 / 2 : ℝ) * (inner ℝ d (H d) + (M / 2 * ‖s‖) * ‖d‖ ^ 2) +
           (M / 12) * (2 * (‖h‖ ^ 3 - ‖s‖ ^ 3) - 3 * ‖s‖ * (‖h‖ ^ 2 - ‖s‖ ^ 2)) := by
@@ -1120,7 +1134,7 @@ theorem nesterov_polyak_cubic_newton {E : Type*} [NormedAddCommGroup E] [InnerPr
       have hgs : inner ℝ g s + inner ℝ s (H s) + (M / 2 * ‖s‖) * ‖s‖ ^ 2 = 0 := by
         have := congrArg (fun v => inner ℝ s v) h1st
         simp only [inner_add_right, inner_smul_right, inner_zero_right, real_inner_self_eq_norm_sq] at this
-        rw [real_inner_comm s g] at this; linarith
+        rw [real_inner_comm g s]; exact this
       have hss : 0 ≤ inner ℝ s (H s) + (M / 2 * ‖s‖) * ‖s‖ ^ 2 := h2nd s
       dsimp only [m]; nlinarith only [hgs, hss, hM, pow_nonneg (norm_nonneg s) 3]
     exact ⟨hopt, hdec⟩
@@ -1131,7 +1145,7 @@ theorem nesterov_polyak_cubic_newton {E : Type*} [NormedAddCommGroup E] [InnerPr
       have hgs : inner ℝ (g k) s + inner ℝ s (H k s) + (M / 2 * ‖s‖) * ‖s‖ ^ 2 = 0 := by
         have := congrArg (fun v => inner ℝ s v) h1st
         simp only [inner_add_right, inner_smul_right, inner_zero_right, real_inner_self_eq_norm_sq] at this
-        rw [real_inner_comm s (g k)] at this; linarith
+        rw [real_inner_comm (g k) s]; exact this
       have hss : 0 ≤ inner ℝ s (H k s) + (M / 2 * ‖s‖) * ‖s‖ ^ 2 := h2nd s
       nlinarith only [hrem, hgs, hss, hM, pow_nonneg (norm_nonneg s) 3]
     refine ⟨hdec_k, fun k => ?_, ?_⟩
@@ -1197,7 +1211,7 @@ private lemma khachiyan_log_shrink (n : ℝ) (hn : 2 ≤ n) :
       have hdd : HasDerivAt (fun w : ℝ => 1 + w) 1 z := by simpa using (hasDerivAt_id z).const_add 1
       have hl := (hdn.div hdd (ne_of_gt h2)).log (ne_of_gt (div_pos h1 h2))
       convert hl.add ((hasDerivAt_id z).const_mul 2) using 1
-      simp only [Pi.div_apply]; field_simp [ne_of_gt h1, ne_of_gt h2]; ring
+      simp only [Pi.div_apply]; field_simp [ne_of_gt h1, ne_of_gt h2, show 1 - z ^ 2 ≠ 0 by nlinarith]; ring
     rcases eq_or_lt_of_le hu0 with rfl | hup
     · simp
     · obtain ⟨c, hc, hce⟩ := exists_deriv_eq_slope g hup
@@ -1252,7 +1266,7 @@ private lemma khachiyan_log_shrink (n : ℝ) (hn : 2 ≤ n) :
         n * -Real.log (1 - t ^ 2) + (n * t) * Real.log ((1 - t) / (1 + t)) + n * t ^ 2 by ring,
         hnt, hnt2]; ring
   have hmul_le : n * f t ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by linarith) hft
-  linarith only [hmul, hmul_le]
+  rw [show -1 / n = -(1 / n) by ring]; linarith only [hmul, hmul_le]
 
 /-- **Theorem 4 (`khachiyan_ellipsoid_method`)**:
 1. Canonical unit-ball half-space containment: for every `n ≥ 2` and every `y ∈ ℝ^n` with
