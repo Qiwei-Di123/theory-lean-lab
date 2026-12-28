@@ -572,7 +572,7 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
     refine Fin.cases ?_ (fun i => ?_) k
     · simp only [poincareToLorentz, Fin.cons_zero, h1p, h1m]
       field_simp [(by linarith : u 0 + 1 ≠ 0)]
-    · simp only [poincareToLorentz, Fin.cons_succ, h1m, lorentzToPoincare]
+    · rw [poincareToLorentz, Fin.cons_succ, h1m]; dsimp only [lorentzToPoincare]
       have hne1 : u 0 + 1 ≠ 0 := by linarith
       have hne2 : 1 + u 0 ≠ 0 := by linarith
       field_simp [hne1, hne2]; ring
@@ -616,9 +616,9 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
           _ = rx + ry - 2 * ∑ i : Fin d, x i * y i := by
               simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]; rfl
       rw [hxy, hdiff]
-      change -((1 + rx) / (1 - rx) * ((1 + ry) / (1 - ry))) +
-          4 * (∑ i : Fin d, x i * y i) / ((1 - rx) * (1 - ry)) =
-        -(1 + 2 * (rx + ry - 2 * ∑ i : Fin d, x i * y i) / ((1 - rx) * (1 - ry)))
+      change -(-((1 + rx) / (1 - rx) * ((1 + ry) / (1 - ry))) +
+          4 * (∑ i : Fin d, x i * y i) / ((1 - rx) * (1 - ry))) =
+        1 + 2 * (rx + ry - 2 * ∑ i : Fin d, x i * y i) / ((1 - rx) * (1 - ry))
       field_simp [hdx.ne', hdy.ne']; ring
     exact ⟨hhyp, hinv, hdist⟩
   have hsinh_half : ∀ {d : ℕ} (x y : Fin d → ℝ),
@@ -662,12 +662,9 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
     have hx := (hl2p u hu).1; have hy := (hl2p v hv).1
     have hs := (hl2p z hz).1; have ht := (hl2p w hw).1
     have hd_eq : ∀ a b, IsHyperboloid a → IsHyperboloid b →
-        hypDist a b = poincareDist (lorentzToPoincare a) (lorentzToPoincare b) := fun a b ha hb => by
-      have h1 := (hp2l (lorentzToPoincare a) (lorentzToPoincare b) (hl2p a ha).1 (hl2p b hb).1).2.2
-      calc hypDist a b
-          = hypDist (poincareToLorentz (lorentzToPoincare a))
-              (poincareToLorentz (lorentzToPoincare b)) := by rw [(hl2p a ha).2, (hl2p b hb).2]
-        _ = poincareDist (lorentzToPoincare a) (lorentzToPoincare b) := h1
+        hypDist a b = poincareDist (lorentzToPoincare a) (lorentzToPoincare b) := fun a b ha hb =>
+      let h1 := (hp2l (lorentzToPoincare a) (lorentzToPoincare b) (hl2p a ha).1 (hl2p b hb).1).2.2
+      ((congrArg₂ hypDist (hl2p a ha).2 (hl2p b hb).2).symm).trans h1
     rw [hd_eq u z hu hz, hd_eq v w hv hw, hd_eq u v hu hv, hd_eq z w hz hw,
         hd_eq u w hu hw, hd_eq v z hv hz,
         hsinh_half x s hx hs, hsinh_half y t hy ht,
@@ -885,15 +882,37 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
     have hrad : ∀ a, 0 ≤ rad a := fun a => by cases a with | none => exact le_rfl | some i => exact hw i
     have hsd : ∀ a b, starDist w a b = if a = b then 0 else rad a + rad b := by
       intro a b; cases a <;> cases b <;> simp [starDist, rad]
-    rw [hsd x z, hsd y t, hsd x y, hsd z t, hsd x t, hsd y z, le_max_iff]
-    by_cases hxz : x = z <;> by_cases hyt : y = t <;>
-      by_cases hxy : x = y <;> by_cases hzt : z = t <;>
-      by_cases hxt : x = t <;> by_cases hyz : z = y <;>
-      simp only [hxz, hyt, hxy, hzt, hxt, hyz, ↓reduceIte]
-    all_goals try (exfalso; simp_all)
-    all_goals first
-      | (left; linarith [hrad x, hrad y, hrad z, hrad t])
-      | (right; linarith [hrad x, hrad y, hrad z, hrad t])
+    have hsd_nn : ∀ a b, 0 ≤ starDist w a b := fun a b => by
+      rw [hsd]; split_ifs; exact le_rfl; linarith [hrad a, hrad b]
+    rw [le_max_iff]
+    by_cases hxz : x = z
+    · subst hxz
+      by_cases hyt : y = t
+      · subst hyt; left; rw [hsd, if_pos rfl, hsd, if_pos rfl]; linarith [hsd_nn x y, hsd_nn x t]
+      · by_cases hxy : x = y
+        · subst hxy; left; rw [hsd, if_pos rfl, hsd, if_pos rfl, zero_add, zero_add]
+        · by_cases hxt : x = t
+          · subst hxt; right; rw [hsd, if_pos rfl, hsd, if_pos rfl, zero_add, add_zero, hsd, if_neg (Ne.symm hyt), hsd, if_neg hyt]; linarith
+          · left; rw [hsd, if_pos rfl, zero_add, hsd, if_neg hyt, hsd, if_neg hxy, hsd, if_neg hxt]; linarith [hrad x]
+    · by_cases hyt : y = t
+      · subst hyt
+        by_cases hxy : x = y
+        · subst hxy; left; rw [hsd, if_pos rfl, hsd, if_pos rfl, add_zero, zero_add]
+        · by_cases hzy : z = y
+          · subst hzy; right; rw [hsd, if_pos rfl, hsd, if_pos rfl, add_zero, add_zero]
+          · left; rw [hsd, if_pos rfl, add_zero, hsd, if_neg hxz, hsd, if_neg hxy, hsd, if_neg hzy]; linarith [hrad y]
+      · by_cases h1 : x ≠ y ∧ z ≠ t
+        · left; rw [hsd, if_neg hxz, hsd, if_neg hyt, hsd, if_neg h1.1, hsd, if_neg h1.2]; linarith
+        · right
+          have h2 : x ≠ t ∧ y ≠ z := by
+            constructor <;> intro h
+            · rcases not_and_or.mp h1 with h' | h'
+              · exact hyt ((not_not.mp h').symm.trans h)
+              · exact hxz (h.trans (not_not.mp h').symm)
+            · rcases not_and_or.mp h1 with h' | h'
+              · exact hxz ((not_not.mp h').trans h)
+              · exact hyt (h.trans (not_not.mp h'))
+          rw [hsd, if_neg hxz, hsd, if_neg hyt, hsd, if_neg h2.1, hsd, if_neg h2.2]; linarith
   have heuc_not : ∀ δ : ℝ, 0 ≤ δ → ¬ IsGromovHyperbolic eucDist2 δ := by
     intro δ hδ hG
     set R := 5 * δ + 1
@@ -971,7 +990,16 @@ private lemma mul3_apply (A B : Matrix (Fin 3) (Fin 3) ℝ) (i j : Fin 3) :
     (A * B) i j = A i 0 * B 0 j + A i 1 * B 1 j + A i 2 * B 2 j := by
   rw [Matrix.mul_apply, Fin.sum_univ_three]
 
-set_option maxHeartbeats 800000 in
+private lemma qm00 (w x y z : ℝ) : quatToMat (w, x, y, z) 0 0 = w ^ 2 + x ^ 2 - y ^ 2 - z ^ 2 := rfl
+private lemma qm01 (w x y z : ℝ) : quatToMat (w, x, y, z) 0 1 = 2 * (x * y - w * z) := rfl
+private lemma qm02 (w x y z : ℝ) : quatToMat (w, x, y, z) 0 2 = 2 * (x * z + w * y) := rfl
+private lemma qm10 (w x y z : ℝ) : quatToMat (w, x, y, z) 1 0 = 2 * (x * y + w * z) := rfl
+private lemma qm11 (w x y z : ℝ) : quatToMat (w, x, y, z) 1 1 = w ^ 2 - x ^ 2 + y ^ 2 - z ^ 2 := rfl
+private lemma qm12 (w x y z : ℝ) : quatToMat (w, x, y, z) 1 2 = 2 * (y * z - w * x) := rfl
+private lemma qm20 (w x y z : ℝ) : quatToMat (w, x, y, z) 2 0 = 2 * (x * z - w * y) := rfl
+private lemma qm21 (w x y z : ℝ) : quatToMat (w, x, y, z) 2 1 = 2 * (y * z + w * x) := rfl
+private lemma qm22 (w x y z : ℝ) : quatToMat (w, x, y, z) 2 2 = w ^ 2 - x ^ 2 - y ^ 2 + z ^ 2 := rfl
+
 private lemma quat_hom_aux (p q : Quat4) :
     qNormSq (qMul p q) = qNormSq p * qNormSq q ∧
     quatToMat (qMul p q) = quatToMat p * quatToMat q := by
@@ -979,15 +1007,11 @@ private lemma quat_hom_aux (p q : Quat4) :
   rcases q with ⟨w2, x2, y2, z2⟩
   constructor
   · dsimp only [qNormSq, qMul]; ring
-  · ext i j
-    rw [mul3_apply]
-    fin_cases i <;> fin_cases j
-    all_goals dsimp only [quatToMat, qMul, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, Matrix.cons_val_fin_one,
-      Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
-    all_goals ring
+  · ext i j; rw [mul3_apply]; dsimp only [qMul]
+    fin_cases i <;> fin_cases j <;>
+      simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+        qm00, qm01, qm02, qm10, qm11, qm12, qm20, qm21, qm22] <;> ring
 
-set_option maxHeartbeats 800000 in
 private lemma quat_orth_det_aux (q : Quat4) (hq : qNormSq q = 1) :
     (quatToMat q)ᵀ * quatToMat q = 1 ∧ (quatToMat q).det = 1 := by
   rcases q with ⟨w, x, y, z⟩
@@ -995,19 +1019,14 @@ private lemma quat_orth_det_aux (q : Quat4) (hq : qNormSq q = 1) :
   have hn2 : (w ^ 2 + x ^ 2 + y ^ 2 + z ^ 2) ^ 2 = 1 := by rw [hn]; norm_num
   have hn3 : (w ^ 2 + x ^ 2 + y ^ 2 + z ^ 2) ^ 3 = 1 := by rw [hn]; norm_num
   constructor
-  · ext i j
-    rw [mul3_apply]
-    fin_cases i <;> fin_cases j
-    all_goals dsimp only [Matrix.transpose_apply, quatToMat, Matrix.one_apply,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.head_cons, Matrix.tail_cons, Matrix.cons_val_fin_one,
-      Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
-    all_goals simp only [Fin.reduceEq, ↓reduceIte]
+  · ext i j; rw [mul3_apply]
+    fin_cases i <;> fin_cases j <;>
+      simp only [Matrix.transpose_apply, Matrix.one_apply, Fin.zero_eta, Fin.mk_one,
+        Fin.reduceFinMk, Fin.reduceEq, ↓reduceIte,
+        qm00, qm01, qm02, qm10, qm11, qm12, qm20, qm21, qm22]
     all_goals first | ring | (rw [← hn2]; ring)
-  · rw [Matrix.det_fin_three]
-    dsimp only [quatToMat, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.head_cons, Matrix.tail_cons, Matrix.cons_val_fin_one]
-    rw [← hn3]; ring
+  · rw [Matrix.det_fin_three, qm00, qm01, qm02, qm10, qm11, qm12, qm20, qm21, qm22, ← hn3]
+    ring
 
 private lemma quat_bridge_aux (u : Fin 3 → ℝ) (θ : ℝ) (hu : u ⬝ᵥ u = 1) :
     quatToMat (Real.cos (θ / 2), Real.sin (θ / 2) * u 0,
@@ -1279,7 +1298,8 @@ theorem converse_cayley_rodrigues_and_quaternion_so3 :
         | linear_combination (1 - Real.cos θ) * u 2 * hu_sq
     · simp only [rodrigues, hat3, Matrix.trace, Matrix.diag, Matrix.add_apply, Matrix.smul_apply,
         smul_eq_mul, Matrix.one_apply_eq, Matrix.vecMulVec_apply, Fin.sum_univ_three,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Fin.isValue]
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+        Matrix.head_cons, Matrix.tail_cons, Matrix.cons_val_fin_one, Fin.isValue]
       linear_combination (1 - Real.cos θ) * hu_sq
   exact ⟨hconv_cayley, hhat, hhat_bij, hrod, hquat_hom, hquat_so3, hquat_eq, hbridge⟩
 
@@ -1651,7 +1671,7 @@ theorem stiefel_and_grassmannian_geometry :
             Matrix.transpose_transpose]; exact h3
       rw [show (1 / 2 : ℝ) * (((U * Uᵀ)ᵀ * (U * Uᵀ)).trace - ((U * Uᵀ)ᵀ * (V * Vᵀ)).trace -
         (((V * Vᵀ)ᵀ * (U * Uᵀ)).trace - ((V * Vᵀ)ᵀ * (V * Vᵀ)).trace)) =
-          (p : ℝ) - frobNormSq (Uᵀ * V) by linarith [h1, h2, h3, h4]]
+          (p : ℝ) - frobNormSq (Uᵀ * V) by linarith [h1, h2, h3, h4]]; rfl
     have hnn : 0 ≤ grassDistSq U V := mul_nonneg (by norm_num) (frobNormSq_nonneg _)
     have hle_p : grassDistSq U V ≤ (p : ℝ) := by linarith [hEq, frobNormSq_nonneg (Uᵀ * V)]
     have h0_iff : grassDistSq U V = 0 ↔ U * Uᵀ = V * Vᵀ := by
