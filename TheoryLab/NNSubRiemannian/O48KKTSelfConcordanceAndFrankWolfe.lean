@@ -658,6 +658,7 @@ lemma central_path_monotonicity {X : Type*} (f Φ : X → ℝ) (x₁ x₂ : X) (
   have hf : f x₁ ≤ f x₂ := by nlinarith [mul_nonpos_of_nonneg_of_nonpos hμ0 (sub_nonpos.mpr hΦ)]
   refine ⟨hf, hΦ⟩
 
+set_option maxHeartbeats 600000 in
 /-- **Theorem 2 (`self_concordant_barriers_and_newton`)**:
 1. `-log x` exact self-concordance, sum closure, and polyhedral barrier
    `Φ(x) = -∑_i log(b_i - ⟪a_i, x⟫)` ray self-concordance in any real inner product space `E`.
@@ -666,7 +667,6 @@ lemma central_path_monotonicity {X : Type*} (f Φ : X → ℝ) (x₁ x₂ : X) (
 4. Exact full-Newton quadratic contraction for `λ < 1`:
    `λ(x⁺) ≤ λ² (1 + λ) / (1 - λ) ≤ (λ / (1 - λ))²` (strict `< λ` for `0 < λ < (3 - √5)/2`).
 5. Exact central-path duality gap `f(x_μ) - f(x) ≤ m μ` (see `central_path_monotonicity` for `μ₁ < μ₂`). -/
-set_option maxHeartbeats 600000 in
 theorem self_concordant_barriers_and_newton :
     IsSelfConcordant1D (fun x => -Real.log x) (fun x => -(x⁻¹)) (fun x => (x ^ 2)⁻¹)
       (fun x => -2 * (x ^ 3)⁻¹) (Set.Ioi 0) ∧
