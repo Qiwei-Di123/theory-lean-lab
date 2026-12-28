@@ -266,7 +266,7 @@ theorem contraction_entrainment_and_bendixson :
       have hc1 : Continuous (fun ε : ℝ => Real.sqrt (‖x t - y t‖ ^ 2 + ε)) := by fun_prop
       have h0 : Real.sqrt (‖x t - y t‖ ^ 2 + 0) = ‖x t - y t‖ := by
         simp [Real.sqrt_sq (norm_nonneg _)]
-      have ht := (hc1.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
+      have ht := (hc1.continuousAt (x := 0)).tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
       rwa [h0] at ht
     have ht2 : Tendsto (fun ε : ℝ => Real.exp (-c * t) * Real.sqrt (‖x 0 - y 0‖ ^ 2 + ε) +
         (D / c + Real.sqrt ε) * (1 - Real.exp (-c * t))) (𝓝[>] 0)
@@ -277,7 +277,7 @@ theorem contraction_entrainment_and_bendixson :
           (D / c + Real.sqrt 0) * (1 - Real.exp (-c * t)) =
           Real.exp (-c * t) * ‖x 0 - y 0‖ + (D / c) * (1 - Real.exp (-c * t)) := by
         simp [Real.sqrt_sq (norm_nonneg _)]
-      have ht := (hc2.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
+      have ht := (hc2.continuousAt (x := 0)).tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
       rwa [h0] at ht
     exact le_of_tendsto_of_tendsto ht1 ht2
       (eventually_nhdsWithin_of_forall fun ε hε => h_eps ε hε)
