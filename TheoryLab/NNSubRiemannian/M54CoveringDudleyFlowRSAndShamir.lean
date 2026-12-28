@@ -210,7 +210,7 @@ private lemma euclid_volume_closedBall (d : ℕ) (x : EuclideanSpace ℝ (Fin d)
       rw [norm_smul, Real.norm_of_nonneg hr.le]
       exact mul_le_of_le_one_right hr.le hz
   rw [htrans, measure_preimage_add, hscale, Measure.addHaar_smul, finrank_euclideanSpace_fin,
-    abs_of_pos (pow_pos hr d), smul_eq_mul]
+    abs_of_pos (pow_pos hr d)]
 
 private lemma euclid_unit_ball_vol_bounds (d : ℕ) {ε : ℝ} (hε : 0 < ε) :
     (1 / ε) ^ d ≤ (covNum (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) 1) ε : ℝ) ∧
@@ -451,6 +451,8 @@ private lemma dudley_chaining_tree {Ω α : Type*} [Fintype Ω]
       _ = (∑ ω, p ω * X x₀ ω) +
           ∑ k : Fin (K + 1), δ k * Real.sqrt (2 * Real.log ((T k.succ).card : ℝ)) := by
             rw [Fin.sum_univ_castSucc, add_assoc]
+            dsimp only [T', δ', kL]
+            simp only [Fin.succ_castSucc]
 
 /-- Standard Gumbel CDF `exp(-exp(-x))`. -/
 noncomputable def gumbelCdf (x : ℝ) : ℝ := Real.exp (-Real.exp (-x))
@@ -655,15 +657,11 @@ theorem covering_packing_dudley_and_gumbel_max :
           (fun j : Fin d => Real.exp (z j) / Real.exp (z i)) (Finset.mem_univ i)]
         rw [div_self (Real.exp_pos _).ne', neg_add, add_mul, neg_mul,
           Finset.sum_mul, ← Finset.sum_neg_distrib]
-        have hstep : -Real.exp (-x) + -∑ j ∈ Finset.univ.erase i, Real.exp (-(x + z i - z j)) =
-            -(∑ j ∈ Finset.univ.erase i, Real.exp (z j) / Real.exp (z i)) * Real.exp (-x) +
-              (-Real.exp (-x)) := by
-          rw [add_comm]
-          congr 1
-          rw [Finset.sum_mul, ← Finset.sum_neg_distrib, neg_mul, ← Finset.sum_neg_distrib]
+        have hstep : ∑ j ∈ Finset.univ.erase i, Real.exp (-(x + z i - z j)) =
+            (∑ j ∈ Finset.univ.erase i, Real.exp (z j) / Real.exp (z i)) * Real.exp (-x) := by
+          rw [Finset.sum_mul]
           refine Finset.sum_congr rfl fun j _ => ?_
           rw [show -(x + z i - z j) = (z j - z i) + (-x) by ring, Real.exp_add, Real.exp_sub]
-          ring
         linarith
       have hdiv_sum : ∑ j : Fin d, Real.exp (z j) / Real.exp (z i) = c := by
         dsimp only [c]; rw [Finset.sum_div]
@@ -851,9 +849,9 @@ private lemma edgeMem_nodup_ne_and_not_rev {α : Type*} [DecidableEq α] :
     · intro u v h1 h2
       simp only [edgeMem, List.tail_cons, List.zip_cons_cons, List.mem_cons] at h1 h2
       rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
-      · rcases Prod.mk.inj h1 with ⟨ha, hb⟩
-        rcases Prod.mk.inj h2 with ⟨hc, _⟩
-        exact hx_not ((hc.trans hb.symm) ▸ List.mem_cons_self)
+      · rcases Prod.mk.inj h1 with ⟨ha, _⟩
+        rcases Prod.mk.inj h2 with ⟨_, hd⟩
+        exact hx_not ((ha.symm.trans hd) ▸ List.mem_cons_self)
       · rcases Prod.mk.inj h1 with ⟨ha, hb⟩
         have hmem := (edgeMem_subset_mem (l := y :: rest) h2).2
         exact hx_not (ha ▸ hmem)
@@ -1468,8 +1466,8 @@ theorem max_flow_min_cut_and_dilworth_mirsky :
       have hcast : cutCap (fun u v => (cap u v : ℝ)) S =
           (cutCap (fun u v => (cap u v : ℤ)) S : ℝ) := by
         simp [cutCap]
-      have hval : ((flowVal s f : ℤ) : ℝ) = (cutCap (fun u v => (cap u v : ℤ)) S : ℝ) :=
-        congrArg Int.cast heq
+      have hval : ((flowVal s f : ℤ) : ℝ) = cutCap (fun u v => (cap u v : ℝ)) S := by
+        rw [heq, hcast]
       linarith
   · intro α _ _ _ _
     obtain ⟨H, As, C, hAs, hcov, _, hCch, hCcard⟩ :=
@@ -2076,7 +2074,7 @@ theorem gaussian_epi_debruijn_stam_and_m54_witness :
     have hsum : 0 < I₁ + I₂ := add_pos hI₁ hI₂
     have hid : (a ^ 2 * I₁ + b ^ 2 * I₂) * (I₁ + I₂) - I₁ * I₂ =
         (a * I₁ - b * I₂) ^ 2 + (a + b - 1) * (a + b + 1) * I₁ * I₂ := by ring
-    rw [hab, sub_self, zero_mul, add_zero] at hid
+    rw [hab, sub_self, zero_mul, zero_mul, zero_mul, add_zero] at hid
     exact (div_le_iff₀ hsum).mpr (by nlinarith [sq_nonneg (a * I₁ - b * I₂)])
   · -- Concrete witnesses
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
