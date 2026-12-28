@@ -59,7 +59,7 @@ open Filter Topology
 
 namespace TheoryLab.NNSubRiemannian.M48
 
-open TheoryLab.NNSubRiemannian (IsSimplex mwuZ hoeffding_cgf_le)
+open TheoryLab.NNSubRiemannian.D40 (IsSimplex mwuZ hoeffding_cgf_le)
 
 /-! ### 1. Finite Partition Filtrations, Tower Law, Optional Stopping, Ville & Doob `L²` -/
 
@@ -80,8 +80,7 @@ noncomputable def fiber {Ω α : Type*} [Fintype Ω] (tag : ℕ → Ω → α) (
 /-- Conditional expectation `𝔼[X | ℱ_t]` on finite partition filtration `tag`. -/
 noncomputable def condExp {Ω α : Type*} [Fintype Ω] (p : Ω → ℝ) (tag : ℕ → Ω → α)
     (t : ℕ) (X : Ω → ℝ) (ω : Ω) : ℝ :=
-  let F := fiber tag t ω
-  (∑ ω' ∈ F, p ω' * X ω') / (∑ ω' ∈ F, p ω')
+  (∑ ω' ∈ fiber tag t ω, p ω' * X ω') / (∑ ω' ∈ fiber tag t ω, p ω')
 
 /-- Measurability w.r.t. the partition at time `t`. -/
 def Adapted {Ω α : Type*} (tag : ℕ → Ω → α) (t : ℕ) (X : Ω → ℝ) : Prop :=
@@ -175,7 +174,7 @@ lemma tower_mul {Ω α : Type*} [Fintype Ω] {p : Ω → ℝ} (hp : ∀ ω, 0 �
     refine Finset.sum_congr rfl fun ω hω => by rw [hY_eq ω hω]; ring
   have hSR : ∑ ω ∈ F, p ω * (Y ω * condExp p tag t X ω) =
       Y ω₀ * ((∑ ω ∈ F, p ω) * ((∑ ω' ∈ F, p ω' * X ω') / (∑ ω' ∈ F, p ω'))) := by
-    rw [Finset.mul_sum, Finset.mul_sum]
+    rw [Finset.sum_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl fun ω hω => by rw [hY_eq ω hω, hC_eq ω hω]; ring
   rw [hSL, hSR]
   set Psum := ∑ ω ∈ F, p ω
@@ -233,27 +232,49 @@ noncomputable def hitTime {Ω : Type*} (S : ℕ → Ω → ℝ) (T : ℕ) (c : �
   letI := Classical.decPred fun t => t ≤ T ∧ c ≤ S t ω
   if h : ∃ t, t ≤ T ∧ c ≤ S t ω then Nat.find h else T
 
+private lemma hitTime_le_T {Ω : Type*} (S : ℕ → Ω → ℝ) (T : ℕ) (c : ℝ) (ω : Ω) :
+    hitTime S T c ω ≤ T := by
+  letI := Classical.decPred fun t => t ≤ T ∧ c ≤ S t ω
+  unfold hitTime
+  split_ifs with h
+  · exact (Nat.find_spec h).1
+  · exact le_refl T
+
+private lemma hitTime_spec {Ω : Type*} (S : ℕ → Ω → ℝ) (T : ℕ) (c : ℝ) (ω : Ω)
+    (h : ∃ t ≤ T, c ≤ S t ω) : c ≤ S (hitTime S T c ω) ω := by
+  letI := Classical.decPred fun t => t ≤ T ∧ c ≤ S t ω
+  have h' : ∃ t, t ≤ T ∧ c ≤ S t ω := h
+  unfold hitTime
+  rw [dif_pos h']
+  exact (Nat.find_spec h').2
+
+private lemma hitTime_eq_T_of_not {Ω : Type*} (S : ℕ → Ω → ℝ) (T : ℕ) (c : ℝ) (ω : Ω)
+    (h : ¬ ∃ t ≤ T, c ≤ S t ω) : hitTime S T c ω = T := by
+  letI := Classical.decPred fun t => t ≤ T ∧ c ≤ S t ω
+  have h' : ¬ ∃ t, t ≤ T ∧ c ≤ S t ω := h
+  unfold hitTime
+  rw [dif_neg h']
+
+private lemma hitTime_le_iff {Ω : Type*} (S : ℕ → Ω → ℝ) {T t : ℕ} (ht : t < T) (c : ℝ) (ω : Ω) :
+    hitTime S T c ω ≤ t ↔ ∃ s ≤ t, c ≤ S s ω := by
+  letI := Classical.decPred fun k => k ≤ T ∧ c ≤ S k ω
+  unfold hitTime
+  split_ifs with h
+  · exact ⟨fun hle => ⟨Nat.find h, hle, (Nat.find_spec h).2⟩,
+      fun ⟨s, hst, hs⟩ => le_trans (Nat.find_min' h ⟨le_trans hst (le_of_lt ht), hs⟩) hst⟩
+  · exact ⟨fun hle => absurd hle (not_le_of_gt ht),
+      fun ⟨s, hst, hs⟩ => (h ⟨s, le_trans hst (le_of_lt ht), hs⟩).elim⟩
+
 lemma hitTime_isStoppingTime {Ω α : Type*} {tag : ℕ → Ω → α} {T : ℕ}
     (href : Refines tag) {S : ℕ → Ω → ℝ} (had : ∀ t ≤ T, Adapted tag t (S t)) (c : ℝ) :
     IsStoppingTime tag T (hitTime S T c) := by
-  classical
-  refine ⟨fun ω => by unfold hitTime; split_ifs with h; exact (Nat.find_spec h).1; exact le_refl T, ?_⟩
+  refine ⟨hitTime_le_T S T c, ?_⟩
   intro t ht ω₁ ω₂ htag
   by_cases htT : t = T
   · subst htT
-    constructor <;> intro _
-    · unfold hitTime; split_ifs with h; exact (Nat.find_spec h).1; exact le_refl T
-    · unfold hitTime; split_ifs with h; exact (Nat.find_spec h).1; exact le_refl T
+    exact ⟨fun _ => hitTime_le_T S T c ω₂, fun _ => hitTime_le_T S T c ω₁⟩
   · have htlt : t < T := lt_of_le_of_ne ht htT
-    have hiff_lt : ∀ ω, hitTime S T c ω ≤ t ↔ ∃ s ≤ t, c ≤ S s ω := by
-      intro ω
-      unfold hitTime
-      split_ifs with h
-      · exact ⟨fun hle => ⟨Nat.find h, hle, (Nat.find_spec h).2⟩,
-          fun ⟨s, hst, hs⟩ => le_trans (Nat.find_min' h ⟨le_trans hst ht, hs⟩) hst⟩
-      · exact ⟨fun hle => absurd hle (not_le_of_gt htlt),
-          fun ⟨s, hst, hs⟩ => (h ⟨s, le_trans hst ht, hs⟩).elim⟩
-    rw [hiff_lt ω₁, hiff_lt ω₂]
+    rw [hitTime_le_iff S htlt c ω₁, hitTime_le_iff S htlt c ω₂]
     constructor
     · rintro ⟨s, hst, hs⟩
       exact ⟨s, hst, by rwa [← had s (le_trans hst ht) ω₁ ω₂ (refines_le href hst htag)]⟩
@@ -325,7 +346,7 @@ theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
       simp [this]
     have htower := tower_mul hp tag t hYad (X (t + 1))
     unfold fExp at htower ⊢
-    simp_rw [mul_sub, mul_sub, Finset.sum_sub_distrib]
+    simp_rw [mul_sub, Finset.sum_sub_distrib]
     linarith
   have hsuper : ∀ (S : ℕ → Ω → ℝ) (τ : Ω → ℕ),
       IsSupermartingale p tag T S → IsStoppingTime tag T τ →
@@ -403,7 +424,7 @@ theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
           simp [hτ.2 t (le_of_lt (Finset.mem_range.mp ht)) ω₁ ω₂ htag]
         have htower := tower_mul hp tag t hYad (S (t + 1))
         unfold fExp at htower ⊢
-        simp_rw [mul_sub, mul_sub, Finset.sum_sub_distrib]
+        simp_rw [mul_sub, Finset.sum_sub_distrib]
         linarith
       have hnn : 0 ≤ ∑ t ∈ Finset.range T,
           fExp p (fun ω => (if τ ω ≤ t then (1 : ℝ) else 0) * (condExp p tag t (S (t + 1)) ω - S t ω)) :=
@@ -419,18 +440,10 @@ theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
       refine Finset.sum_le_sum fun ω _ => ?_
       by_cases hA : ∃ t ≤ T, c ≤ S t ω
       · simp only [if_pos hA, add_zero]
-        have hge : c ≤ S (τ ω) ω := by
-          have hex : ∃ t, t ≤ T ∧ c ≤ S t ω := hA
-          simp only [τ, hitTime, dif_pos hex]
-          exact (Nat.find_spec hex).2
+        have hge : c ≤ S (τ ω) ω := hitTime_spec S T c ω hA
         nlinarith [hp ω]
       · simp only [if_neg hA, mul_zero, zero_add]
-        have heqT : τ ω = T := by
-          simp only [τ, hitTime]
-          split_ifs with hex
-          · exact (hA hex).elim
-          · rfl
-        rw [heqT]
+        rw [hitTime_eq_T_of_not S T c ω hA]
     have htot : fExp p (S T) =
         (∑ ω : Ω, if ∃ t ≤ T, c ≤ S t ω then p ω * S T ω else 0) +
         (∑ ω : Ω, if ∃ t ≤ T, c ≤ S t ω then 0 else p ω * S T ω) := by
@@ -457,17 +470,14 @@ theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
       refine Finset.sum_le_sum fun ω _ => ?_
       by_cases hA : ∃ t ≤ T, 1 / a ≤ E t ω
       · simp only [if_pos hA]
-        have hge : 1 / a ≤ E (τ ω) ω := by
-          have hex : ∃ t, t ≤ T ∧ 1 / a ≤ E t ω := hA
-          simp only [τ, hitTime, dif_pos hex]
-          exact (Nat.find_spec hex).2
+        have hge : 1 / a ≤ E (τ ω) ω := hitTime_spec E T (1 / a) ω hA
         nlinarith [hp ω]
       · simp only [if_neg hA, mul_zero]
         exact mul_nonneg (hp ω) (hEnn (τ ω) (hτ.1 ω) ω)
     have h1 : (1 / a) * fProb p (fun ω => ∃ t ≤ T, 1 / a ≤ E t ω) ≤ 1 := by linarith
-    have := mul_le_mul_of_nonneg_left h1 (le_of_lt ha)
-    field_simp [ne_of_gt ha] at this
-    linarith
+    have hmul := mul_le_mul_of_nonneg_left h1 (le_of_lt ha)
+    rw [← mul_assoc, mul_one_div_cancel (ne_of_gt ha), one_mul, mul_one] at hmul
+    exact hmul
   -- 5. Doob's maximal submartingale inequality
   · intro S c hS hc
     have h1 := hdoob S c hS hc
@@ -497,7 +507,7 @@ theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
     -- Sort the distinct positive values of `Mstar`
     let posVals : Finset ℝ := (Finset.univ.image Mstar).filter (fun v => 0 < v)
     let L : List ℝ := posVals.sort (· ≤ ·)
-    have hL_sorted : L.Pairwise (· < ·) := posVals.sort_sorted_lt (· ≤ ·)
+    have hL_sorted : L.Pairwise (· < ·) := (List.Pairwise.and (posVals.sort_sorted (· ≤ ·)) (posVals.sort_nodup (· ≤ ·))).imp fun h => lt_of_le_of_ne h.1 h.2
     have hL_pos : ∀ v ∈ L, 0 < v := fun v hv =>
       (Finset.mem_filter.mp ((Finset.mem_sort _).mp hv)).2
     have hL_mem : ∀ ω, 0 < Mstar ω → Mstar ω ∈ L := fun ω hpos =>
@@ -529,6 +539,7 @@ theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
             ∑ j : Fin vs.length,
               (vs.get j - if h : j.val = 0 then v else vs.get ⟨j.val - 1, by omega⟩) *
                 (if vs.get j ≤ m then vs.get j else 0) := by
+          change ∑ i : Fin (vs.length + 1), _ = _
           rw [Fin.sum_univ_succ]
           congr 1
           · simp
@@ -541,11 +552,19 @@ theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
         · have h1 : ¬ v ≤ m := not_le_of_gt hv_gt
           have h2 : ∀ j : Fin vs.length, ¬ vs.get j ≤ m := fun j =>
             not_le_of_gt (lt_trans hv_gt (hvs_gt _ (List.get_mem vs j)))
-          simp [h1, h2]
+          have hsz : ∑ j : Fin vs.length,
+              (vs.get j - if h : j.val = 0 then v else vs.get ⟨j.val - 1, by omega⟩) *
+                (if vs.get j ≤ m then vs.get j else 0) = 0 :=
+            Finset.sum_eq_zero fun j _ => by rw [if_neg (h2 j), mul_zero]
+          rw [if_neg h1, hsz, mul_zero, add_zero, mul_zero, sub_self]
         · rcases List.mem_cons.mp hmem with rfl | hmem_vs
           · have h2 : ∀ j : Fin vs.length, ¬ vs.get j ≤ m := fun j =>
               not_le_of_gt (hvs_gt _ (List.get_mem vs j))
-            simp only [le_refl, if_true, h2, if_false, mul_zero, Finset.sum_const_zero, add_zero]
+            have hsz : ∑ j : Fin vs.length,
+                (vs.get j - if h : j.val = 0 then v else vs.get ⟨j.val - 1, by omega⟩) *
+                  (if vs.get j ≤ m then vs.get j else 0) = 0 :=
+              Finset.sum_eq_zero fun j _ => by rw [if_neg (h2 j), mul_zero]
+            rw [if_pos (le_refl m), hsz, add_zero]
             nlinarith
           · have hvm : v ≤ m := le_of_lt (hvs_gt m hmem_vs)
             have hrec := ih v (by linarith) hvs_pw hvs_gt m (Or.inr hmem_vs)
@@ -568,6 +587,7 @@ theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
         have hv_gt : prev < v := hgt v (by simp)
         have hvs_pw : vs.Pairwise (· < ·) := (List.pairwise_cons.mp hpw).2
         have hvs_gt : ∀ w ∈ vs, v < w := (List.pairwise_cons.mp hpw).1
+        change ∑ i : Fin (vs.length + 1), _ = _
         rw [Fin.sum_univ_succ]
         have htail :
             ∑ j : Fin vs.length,
@@ -619,7 +639,7 @@ theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
                     simp_rw [Finset.mul_sum]
                     rw [Finset.sum_comm]
                     refine Finset.sum_congr rfl fun i _ => ?_
-                    simp_rw [Finset.mul_sum]
+                    rw [Finset.mul_sum, Finset.mul_sum]
                     refine Finset.sum_congr rfl fun ω _ => by split_ifs <;> ring
         _ ≤ 2 * ∑ i : Fin L.length, stepW i *
               ∑ ω : Ω, (if L.get i ≤ Mstar ω then p ω * S T ω else 0) := by
@@ -630,10 +650,10 @@ theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
                   fProb p (fun ω => ∃ t ≤ T, L.get i ≤ S t ω) := by
                 unfold fProb; refine Finset.sum_congr rfl fun ω _ => by simp [hM_iff]
               rw [hprob_eq]
-              have hrhs : ∑ ω : Ω, (if ∃ t ≤ T, L.get i ≤ S t ω then p ω * S T ω else 0) =
-                  ∑ ω : Ω, (if L.get i ≤ Mstar ω then p ω * S T ω else 0) :=
-                Finset.sum_congr rfl fun ω _ => by simp [hM_iff]
-              rwa [hrhs] at hd
+              refine le_trans hd (le_of_eq (Finset.sum_congr rfl fun ω _ => ?_))
+              by_cases hA : ∃ t ≤ T, L.get i ≤ S t ω
+              · simp [if_pos hA, if_pos ((hM_iff (L.get i) ω).mpr hA)]
+              · simp [if_neg hA, if_neg (fun h => hA ((hM_iff (L.get i) ω).mp h))]
         _ = 2 * fExp p (fun ω => Mstar ω * S T ω) := by
               congr 1; unfold fExp
               simp_rw [Finset.mul_sum]
@@ -689,8 +709,8 @@ lemma exp_le_bernstein {x : ℝ} (hx : x < 3) :
     have hb : HasDerivAt (fun z : ℝ => 1 + 2 * z / 3 + z ^ 2 / 6) (2 / 3 + u / 3) u := by
       have hp1 : HasDerivAt (fun z : ℝ => 2 * z / 3) (2 / 3) u := by
         convert ((hasDerivAt_id u).const_mul 2).div_const 3 using 1; ring
-      have hp2 : HasDerivAt (fun z : ℝ => z ^ 2 / 6) (u / 3) u := by
-        convert ((hasDerivAt_id u).pow 2).div_const 6 using 1; ring
+      have hp2 : HasDerivAt (fun z : ℝ => z ^ 2 / 6) (u / 3) u :=
+        (((hasDerivAt_id u).pow 2).div_const 6).congr_deriv (by norm_num; ring)
       simpa using ((hasDerivAt_const u (1 : ℝ)).add hp1).add hp2
     convert (ha.mul (Real.hasDerivAt_exp u)).sub hb using 1; simp only [h1]; ring
   have hd_h1 : ∀ u, HasDerivAt h1 (h2 u) u := fun u => by
@@ -756,7 +776,9 @@ lemma exp_le_bernstein {x : ℝ} (hx : x < 3) :
     dsimp only [h] at hh_le0; linarith
   have hdiv := (le_div_iff₀' hden).mpr hrel
   have heq : (1 + 2 * x / 3 + x ^ 2 / 6) / (1 - x / 3) = 1 + x + x ^ 2 / (2 * (1 - x / 3)) := by
-    field_simp [ne_of_gt hden]; ring
+    have h2 : 2 * (1 - x / 3) ≠ 0 := by linarith
+    rw [eq_comm, add_div' _ _ _ h2, div_eq_div_iff h2 (ne_of_gt hden)]
+    ring
   linarith
 
 /-- One-step conditional Hoeffding MGF bound reusing `D40.hoeffding_cgf_le`! -/
@@ -769,7 +791,7 @@ lemma condExp_exp_hoeffding {Ω α : Type*} [Fintype Ω] {p : Ω → ℝ} (hp : 
   set F := fiber tag t ω
   set Psum := ∑ ω' ∈ F, p ω'
   by_cases hP : Psum = 0
-  · simp only [condExp, hP, div_zero]
+  · dsimp only [condExp]; rw [hP, div_zero]
     exact le_of_lt (Real.exp_pos _)
   · have hPpos : 0 < Psum := lt_of_le_of_ne (Finset.sum_nonneg fun ω' _ => hp ω') (Ne.symm hP)
     let e := Fintype.equivFinOfCardEq (show Fintype.card F = F.card from Fintype.card_coe F)
@@ -821,7 +843,7 @@ lemma condExp_exp_hoeffding_adapted {Ω α : Type*} [Fintype Ω] {p : Ω → ℝ
   set F := fiber tag t ω
   set Psum := ∑ ω' ∈ F, p ω'
   by_cases hP : Psum = 0
-  · simp only [condExp, hP, div_zero]; exact le_of_lt (Real.exp_pos _)
+  · dsimp only [condExp]; rw [hP, div_zero]; exact le_of_lt (Real.exp_pos _)
   · have hPpos : 0 < Psum := lt_of_le_of_ne (Finset.sum_nonneg fun ω' _ => hp ω') (Ne.symm hP)
     let e := Fintype.equivFinOfCardEq (show Fintype.card F = F.card from Fintype.card_coe F)
     let q : Fin F.card → ℝ := fun i => p (e.symm i).1 / Psum
@@ -1032,7 +1054,7 @@ lemma margExp_zero_eq_fExp {n : ℕ} {A : Type*} [Fintype A] [DecidableEq A]
           constructor
           · intro h
             refine ⟨fun j hj => ?_, by simpa using h ⟨k, hklt⟩ (Nat.lt_succ_self k)⟩
-            have hne : j ≠ ⟨k, hklt⟩ := fun heq => by subst heq; omega
+            have hne : j ≠ ⟨k, hklt⟩ := fun heq => by subst heq; exact lt_irrefl k hj
             simpa [Function.update_of_ne hne] using h j (Nat.lt_succ_of_lt hj)
           · rintro ⟨hlt, heq⟩ j hj
             by_cases hjk : j = ⟨k, hklt⟩
@@ -1054,7 +1076,7 @@ lemma margExp_zero_eq_fExp {n : ℕ} {A : Type*} [Fintype A] [DecidableEq A]
             omega
           rw [hins, Finset.prod_insert (by simp)]
         by_cases hcond : ∀ j : Fin n, j.val < k → y j = x j
-        · simp only [hcond, true_and, ite_true]; rw [← mul_assoc, hprod]
+        · simp only [if_pos (And.intro hcond rfl)]; rw [← mul_assoc, hprod]
         · simp [hcond]
       · intro a _ ha
         simp [ha.symm]
@@ -1100,12 +1122,14 @@ lemma margExp_condExp_eq {n : ℕ} {A : Type*} [Fintype A] [DecidableEq A]
       refine Finset.sum_bij (fun y _ => Function.update y ⟨k, hk⟩ a₂) ?_ ?_ ?_ ?_
       · intro y hy
         obtain ⟨hfib, _⟩ := Finset.mem_filter.mp hy
-        refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, by simp⟩
-        have htag : exposureTag k y = exposureTag k x := (Finset.mem_filter.mp hfib).2
-        funext j
-        by_cases hjk : j = ⟨k, hk⟩
-        · subst hjk; simp [exposureTag]
-        · simpa [exposureTag, Function.update_of_ne hjk] using congr_fun htag j
+        have htag : exposureTag k y = exposureTag k x := by classical exact (Finset.mem_filter.mp hfib).2
+        refine Finset.mem_filter.mpr ⟨by
+          classical
+          refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+          funext j
+          by_cases hjk : j = ⟨k, hk⟩
+          · subst hjk; simp [exposureTag]
+          · simpa [exposureTag, Function.update_of_ne hjk] using congr_fun htag j, by simp⟩
       · intro y₁ hy₁ y₂ hy₂ heq
         funext j
         by_cases hjk : j = ⟨k, hk⟩
@@ -1113,15 +1137,19 @@ lemma margExp_condExp_eq {n : ℕ} {A : Type*} [Fintype A] [DecidableEq A]
         · simpa [Function.update_of_ne hjk] using congr_fun heq j
       · intro y hy
         refine ⟨Function.update y ⟨k, hk⟩ a₁, ?_, by
+          dsimp only
           rw [Function.update_idem, Function.update_eq_self_iff.mpr (Finset.mem_filter.mp hy).2]⟩
         obtain ⟨hfib, _⟩ := Finset.mem_filter.mp hy
-        refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, by simp⟩
-        have htag : exposureTag k y = exposureTag k x := (Finset.mem_filter.mp hfib).2
-        funext j
-        by_cases hjk : j = ⟨k, hk⟩
-        · subst hjk; simp [exposureTag]
-        · simpa [exposureTag, Function.update_of_ne hjk] using congr_fun htag j
+        have htag : exposureTag k y = exposureTag k x := by classical exact (Finset.mem_filter.mp hfib).2
+        refine Finset.mem_filter.mpr ⟨by
+          classical
+          refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+          funext j
+          by_cases hjk : j = ⟨k, hk⟩
+          · subst hjk; simp [exposureTag]
+          · simpa [exposureTag, Function.update_of_ne hjk] using congr_fun htag j, by simp⟩
       · intro y _
+        dsimp only
         exact Finset.prod_congr rfl fun j hj => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
     rw [hsplit (margExp q f (k + 1))]
     have hconst_val : ∀ (a : A) (y : Fin n → A),
@@ -1129,7 +1157,7 @@ lemma margExp_condExp_eq {n : ℕ} {A : Type*} [Fintype A] [DecidableEq A]
         margExp q f (k + 1) y = margExp q f (k + 1) (Function.update x ⟨k, hk⟩ a) := by
       intro a y hy
       obtain ⟨hfib, hya⟩ := Finset.mem_filter.mp hy
-      have htag : exposureTag k y = exposureTag k x := (Finset.mem_filter.mp hfib).2
+      have htag : exposureTag k y = exposureTag k x := by classical exact (Finset.mem_filter.mp hfib).2
       refine margExp_adapted q f (k + 1) y (Function.update x ⟨k, hk⟩ a) ?_
       funext j
       simp only [exposureTag]
@@ -1171,6 +1199,80 @@ lemma margExp_condExp_eq {n : ℕ} {A : Type*} [Fintype A] [DecidableEq A]
     rw [hL2, hP_eq]
   unfold condExp; rw [hnum, mul_div_cancel_left₀ _ hP]
 
+private lemma hazuma_core {Ω α : Type*} [Fintype Ω] {p : Ω → ℝ} {tag : ℕ → Ω → α} {T : ℕ}
+    (M : ℕ → Ω → ℝ) (a b : ℕ → Ω → ℝ) (c : ℕ → ℝ) (ε : ℝ),
+    (∀ ω, 0 ≤ p ω) → (∑ ω, p ω = 1) → Refines tag →
+    (∀ t ≤ T, Adapted tag t (M t)) →
+    (∀ t < T, ∀ ω, ∑ ω' ∈ fiber tag t ω, p ω' ≠ 0 → condExp p tag t (M (t + 1)) ω = M t ω) →
+    (∀ t < T, Adapted tag t (a t) ∧ Adapted tag t (b t)) →
+    (∀ t < T, ∀ ω, a t ω ≤ M (t + 1) ω - M t ω ∧ M (t + 1) ω - M t ω ≤ b t ω) →
+    (∀ t < T, 0 ≤ c t ∧ ∀ ω, b t ω - a t ω ≤ c t) →
+    0 ≤ ε → 0 < ∑ t ∈ Finset.range T, (c t) ^ 2 →
+    fProb p (fun ω => ε ≤ M T ω - M 0 ω) ≤
+      Real.exp (-2 * ε ^ 2 / ∑ t ∈ Finset.range T, (c t) ^ 2) := by
+  intro Ω α _ p tag T M a b c ε hp hpsum href had hcond hab hbd hc hε hVpos
+  have hmgf : ∀ η : ℝ, ∀ k ≤ T,
+      fExp p (fun ω => Real.exp (η * (M k ω - M 0 ω))) ≤
+        Real.exp (η ^ 2 * (∑ t ∈ Finset.range k, (c t) ^ 2) / 8) := by
+    intro η k
+    induction k with
+    | zero => intro _; simp [fExp, hpsum]
+    | succ k ih =>
+      intro hk
+      have hklt : k < T := Nat.lt_of_succ_le hk
+      have hDmean : ∀ ω, condExp p tag k (fun ω' => M (k + 1) ω' - M k ω') ω = 0 := by
+        intro ω
+        by_cases hP : ∑ ω' ∈ fiber tag k ω, p ω' = 0
+        · simp [condExp, hP]
+        · unfold condExp
+          have : ∑ ω' ∈ fiber tag k ω, p ω' * (M (k + 1) ω' - M k ω') =
+              (∑ ω' ∈ fiber tag k ω, p ω' * M (k + 1) ω') -
+              (∑ ω' ∈ fiber tag k ω, p ω' * M k ω') := by
+            simp_rw [mul_sub, Finset.sum_sub_distrib]
+          rw [this, sub_div]
+          change condExp p tag k (M (k + 1)) ω - condExp p tag k (M k) ω = 0
+          rw [hcond k hklt ω hP, condExp_of_adapted tag k (had k (le_of_lt hklt)) ω hP, sub_self]
+      have hstep_mgf : ∀ ω,
+          condExp p tag k (fun ω' => Real.exp (η * (M (k + 1) ω' - M k ω'))) ω ≤
+            Real.exp (η ^ 2 * (c k) ^ 2 / 8) :=
+        condExp_exp_hoeffding_adapted hp tag k (hab k hklt).1 (hab k hklt).2
+          hDmean (hbd k hklt) (hc k hklt).2 (hc k hklt).1 η
+      have hYad : Adapted tag k (fun ω => Real.exp (η * (M k ω - M 0 ω))) := fun ω₁ ω₂ h => by
+        dsimp only
+        rw [had k (le_of_lt hklt) ω₁ ω₂ h,
+          adapted_of_le href (Nat.zero_le k) (had 0 (Nat.zero_le T)) ω₁ ω₂ h]
+      calc fExp p (fun ω => Real.exp (η * (M (k + 1) ω - M 0 ω)))
+          = fExp p (fun ω => Real.exp (η * (M k ω - M 0 ω)) *
+              Real.exp (η * (M (k + 1) ω - M k ω))) := by
+              unfold fExp; refine Finset.sum_congr rfl fun ω _ => ?_
+              dsimp only; rw [← Real.exp_add]; congr 2; ring
+        _ = fExp p (fun ω => Real.exp (η * (M k ω - M 0 ω)) *
+              condExp p tag k (fun ω' => Real.exp (η * (M (k + 1) ω' - M k ω'))) ω) :=
+              tower_mul hp tag k hYad _
+        _ ≤ fExp p (fun ω => Real.exp (η * (M k ω - M 0 ω)) *
+              Real.exp (η ^ 2 * (c k) ^ 2 / 8)) :=
+              Finset.sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left
+                (mul_le_mul_of_nonneg_left (hstep_mgf ω) (le_of_lt (Real.exp_pos _))) (hp ω)
+        _ = Real.exp (η ^ 2 * (c k) ^ 2 / 8) *
+              fExp p (fun ω => Real.exp (η * (M k ω - M 0 ω))) := by
+              unfold fExp; rw [Finset.mul_sum]
+              exact Finset.sum_congr rfl fun ω _ => by ring
+        _ ≤ Real.exp (η ^ 2 * (c k) ^ 2 / 8) *
+              Real.exp (η ^ 2 * (∑ t ∈ Finset.range k, (c t) ^ 2) / 8) :=
+              mul_le_mul_of_nonneg_left (ih (le_of_lt hklt)) (le_of_lt (Real.exp_pos _))
+        _ = Real.exp (η ^ 2 * (∑ t ∈ Finset.range (k + 1), (c t) ^ 2) / 8) := by
+              rw [← Real.exp_add, Finset.sum_range_succ]; congr 1; ring
+  set V := ∑ t ∈ Finset.range T, (c t) ^ 2
+  set η := 4 * ε / V
+  have hη_nn : 0 ≤ η := div_nonneg (by linarith) (le_of_lt hVpos)
+  calc fProb p (fun ω => ε ≤ M T ω - M 0 ω)
+      ≤ Real.exp (-η * ε) * fExp p (fun ω => Real.exp (η * (M T ω - M 0 ω))) :=
+          markov_exp hp _ hη_nn
+    _ ≤ Real.exp (-η * ε) * Real.exp (η ^ 2 * V / 8) :=
+          mul_le_mul_of_nonneg_left (hmgf η T (le_refl T)) (le_of_lt (Real.exp_pos _))
+    _ = Real.exp (-2 * ε ^ 2 / V) := by
+          rw [← Real.exp_add]; congr 1; simp only [η]; field_simp [ne_of_gt hVpos]; ring
+
 /-- **Theorem 2 (`azuma_bernstein_and_mcdiarmid`)**:
 1. **Azuma–Hoeffding** (with `ℱ_t`-adapted difference intervals `[a_t, b_t]` of width `≤ c_t`,
    reusing `D40.hoeffding_cgf_le`): `P(M_T - M_0 ≥ ε) ≤ exp(-2 ε² / ∑_{t < T} c_t²)`.
@@ -1208,78 +1310,6 @@ theorem azuma_bernstein_and_mcdiarmid :
       0 ≤ ε → 0 < ∑ i : Fin n, (c i) ^ 2 →
       fProb (prodWeight q) (fun x => ε ≤ f x - fExp (prodWeight q) f) ≤
         Real.exp (-2 * ε ^ 2 / ∑ i : Fin n, (c i) ^ 2)) := by
-  have hazuma_core : ∀ {Ω α : Type*} [Fintype Ω] {p : Ω → ℝ} {tag : ℕ → Ω → α} {T : ℕ}
-      (M : ℕ → Ω → ℝ) (a b : ℕ → Ω → ℝ) (c : ℕ → ℝ) (ε : ℝ),
-      (∀ ω, 0 ≤ p ω) → (∑ ω, p ω = 1) → Refines tag →
-      (∀ t ≤ T, Adapted tag t (M t)) →
-      (∀ t < T, ∀ ω, ∑ ω' ∈ fiber tag t ω, p ω' ≠ 0 → condExp p tag t (M (t + 1)) ω = M t ω) →
-      (∀ t < T, Adapted tag t (a t) ∧ Adapted tag t (b t)) →
-      (∀ t < T, ∀ ω, a t ω ≤ M (t + 1) ω - M t ω ∧ M (t + 1) ω - M t ω ≤ b t ω) →
-      (∀ t < T, 0 ≤ c t ∧ ∀ ω, b t ω - a t ω ≤ c t) →
-      0 ≤ ε → 0 < ∑ t ∈ Finset.range T, (c t) ^ 2 →
-      fProb p (fun ω => ε ≤ M T ω - M 0 ω) ≤
-        Real.exp (-2 * ε ^ 2 / ∑ t ∈ Finset.range T, (c t) ^ 2) := by
-    intro Ω α _ p tag T M a b c ε hp hpsum href had hcond hab hbd hc hε hVpos
-    have hmgf : ∀ η : ℝ, ∀ k ≤ T,
-        fExp p (fun ω => Real.exp (η * (M k ω - M 0 ω))) ≤
-          Real.exp (η ^ 2 * (∑ t ∈ Finset.range k, (c t) ^ 2) / 8) := by
-      intro η k
-      induction k with
-      | zero => intro _; simp [fExp, hpsum]
-      | succ k ih =>
-        intro hk
-        have hklt : k < T := Nat.lt_of_succ_le hk
-        have hDmean : ∀ ω, condExp p tag k (fun ω' => M (k + 1) ω' - M k ω') ω = 0 := by
-          intro ω
-          by_cases hP : ∑ ω' ∈ fiber tag k ω, p ω' = 0
-          · simp [condExp, hP]
-          · unfold condExp
-            have : ∑ ω' ∈ fiber tag k ω, p ω' * (M (k + 1) ω' - M k ω') =
-                (∑ ω' ∈ fiber tag k ω, p ω' * M (k + 1) ω') -
-                (∑ ω' ∈ fiber tag k ω, p ω' * M k ω') := by
-              simp_rw [mul_sub, Finset.sum_sub_distrib]
-            rw [this, sub_div]
-            change condExp p tag k (M (k + 1)) ω - condExp p tag k (M k) ω = 0
-            rw [hcond k hklt ω hP, condExp_of_adapted tag k (had k (le_of_lt hklt)) ω hP, sub_self]
-        have hstep_mgf : ∀ ω,
-            condExp p tag k (fun ω' => Real.exp (η * (M (k + 1) ω' - M k ω'))) ω ≤
-              Real.exp (η ^ 2 * (c k) ^ 2 / 8) :=
-          condExp_exp_hoeffding_adapted hp tag k (hab k hklt).1 (hab k hklt).2
-            hDmean (hbd k hklt) (hc k hklt).2 (hc k hklt).1 η
-        have hYad : Adapted tag k (fun ω => Real.exp (η * (M k ω - M 0 ω))) := fun ω₁ ω₂ h => by
-          rw [had k (le_of_lt hklt) ω₁ ω₂ h,
-            adapted_of_le href (Nat.zero_le k) (had 0 (Nat.zero_le T)) ω₁ ω₂ h]
-        calc fExp p (fun ω => Real.exp (η * (M (k + 1) ω - M 0 ω)))
-            = fExp p (fun ω => Real.exp (η * (M k ω - M 0 ω)) *
-                Real.exp (η * (M (k + 1) ω - M k ω))) := by
-                unfold fExp; refine Finset.sum_congr rfl fun ω _ => ?_
-                rw [← Real.exp_add]; congr 2; ring
-          _ = fExp p (fun ω => Real.exp (η * (M k ω - M 0 ω)) *
-                condExp p tag k (fun ω' => Real.exp (η * (M (k + 1) ω' - M k ω'))) ω) :=
-                tower_mul hp tag k hYad _
-          _ ≤ fExp p (fun ω => Real.exp (η * (M k ω - M 0 ω)) *
-                Real.exp (η ^ 2 * (c k) ^ 2 / 8)) :=
-                Finset.sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left
-                  (mul_le_mul_of_nonneg_left (hstep_mgf ω) (le_of_lt (Real.exp_pos _))) (hp ω)
-          _ = Real.exp (η ^ 2 * (c k) ^ 2 / 8) *
-                fExp p (fun ω => Real.exp (η * (M k ω - M 0 ω))) := by
-                unfold fExp; rw [Finset.mul_sum]
-                exact Finset.sum_congr rfl fun ω _ => by ring
-          _ ≤ Real.exp (η ^ 2 * (c k) ^ 2 / 8) *
-                Real.exp (η ^ 2 * (∑ t ∈ Finset.range k, (c t) ^ 2) / 8) :=
-                mul_le_mul_of_nonneg_left (ih (le_of_lt hklt)) (le_of_lt (Real.exp_pos _))
-          _ = Real.exp (η ^ 2 * (∑ t ∈ Finset.range (k + 1), (c t) ^ 2) / 8) := by
-                rw [← Real.exp_add, Finset.sum_range_succ]; congr 1; ring
-    set V := ∑ t ∈ Finset.range T, (c t) ^ 2
-    set η := 4 * ε / V
-    have hη_nn : 0 ≤ η := div_nonneg (by linarith) (le_of_lt hVpos)
-    calc fProb p (fun ω => ε ≤ M T ω - M 0 ω)
-        ≤ Real.exp (-η * ε) * fExp p (fun ω => Real.exp (η * (M T ω - M 0 ω))) :=
-            markov_exp hp _ hη_nn
-      _ ≤ Real.exp (-η * ε) * Real.exp (η ^ 2 * V / 8) :=
-            mul_le_mul_of_nonneg_left (hmgf η T (le_refl T)) (le_of_lt (Real.exp_pos _))
-      _ = Real.exp (-2 * ε ^ 2 / V) := by
-            rw [← Real.exp_add]; congr 1; simp only [η]; field_simp [ne_of_gt hVpos]; ring
   refine ⟨?_, ?_, ?_⟩
   -- 1. Adapted Azuma–Hoeffding
   · intro Ω α _ p tag T M a b c ε hp hpsum href hM hab hbd hc hε hVpos
@@ -1360,13 +1390,14 @@ theorem azuma_bernstein_and_mcdiarmid :
                       η ^ 2 * v k / (2 * (1 - η * K / 3)) by ring, add_comm]
                     exact Real.add_one_le_exp _
         have hYad : Adapted tag k (fun ω => Real.exp (η * (M k ω - M 0 ω))) := fun ω₁ ω₂ h => by
+          dsimp only
           rw [hM.1 k (le_of_lt hklt) ω₁ ω₂ h,
             adapted_of_le href (Nat.zero_le k) (hM.1 0 (Nat.zero_le T)) ω₁ ω₂ h]
         calc fExp p (fun ω => Real.exp (η * (M (k + 1) ω - M 0 ω)))
             = fExp p (fun ω => Real.exp (η * (M k ω - M 0 ω)) *
                 Real.exp (η * (M (k + 1) ω - M k ω))) := by
                 unfold fExp; refine Finset.sum_congr rfl fun ω _ => ?_
-                rw [← Real.exp_add]; congr 2; ring
+                dsimp only; rw [← Real.exp_add]; congr 2; ring
           _ = fExp p (fun ω => Real.exp (η * (M k ω - M 0 ω)) *
                 condExp p tag k (fun ω' => Real.exp (η * (M (k + 1) ω' - M k ω'))) ω) :=
                 tower_mul hp tag k hYad _
@@ -1528,7 +1559,7 @@ private lemma martingale_ost_pos_fiber {Ω α : Type*} [Fintype Ω]
       simp [this]
     have htower := tower_mul hp tag t hYad (M (t + 1))
     unfold fExp at htower ⊢
-    simp_rw [mul_sub, mul_sub, Finset.sum_sub_distrib]
+    simp_rw [mul_sub, Finset.sum_sub_distrib]
     have hrep : ∑ ω : Ω, p ω * ((if t < τ ω then (1 : ℝ) else 0) * condExp p tag t (M (t + 1)) ω) =
         ∑ ω : Ω, p ω * ((if t < τ ω then (1 : ℝ) else 0) * M t ω) := by
       refine Finset.sum_congr rfl fun ω _ => ?_
@@ -1557,13 +1588,15 @@ lemma kelly_evalue_optimal (p lam : ℝ) (hp_lo : 1 / 2 < p) (hp_hi : p < 1)
     intro u hu
     have h1p : 0 < 1 + u := by linarith [hu.1]
     have h1m : 0 < 1 - u := by linarith [hu.2]
-    have hd1 : HasDerivAt (fun z => Real.log (1 + z)) (1 / (1 + u)) u := by
-      simpa using (Real.hasDerivAt_log (ne_of_gt h1p)).comp u ((hasDerivAt_id u).const_add 1)
-    have hd2 : HasDerivAt (fun z => Real.log (1 - z)) (-1 / (1 - u)) u := by
-      have := (Real.hasDerivAt_log (ne_of_gt h1m)).comp u ((hasDerivAt_const u (1 : ℝ)).sub (hasDerivAt_id u))
-      convert this using 1; field_simp [ne_of_gt h1m]
-    convert (hd1.const_mul p).add (hd2.const_mul (1 - p)) using 1
-    dsimp only [lamStar]; field_simp [ne_of_gt h1p, ne_of_gt h1m]; ring
+    have hd1 : HasDerivAt (fun z => Real.log (1 + z)) (1 / (1 + u)) u :=
+      ((Real.hasDerivAt_log (ne_of_gt h1p)).comp u ((hasDerivAt_id u).const_add 1)).congr_deriv
+        (by field_simp [ne_of_gt h1p])
+    have hd2 : HasDerivAt (fun z => Real.log (1 - z)) (-1 / (1 - u)) u :=
+      ((Real.hasDerivAt_log (ne_of_gt h1m)).comp u
+        ((hasDerivAt_const u (1 : ℝ)).sub (hasDerivAt_id u))).congr_deriv
+        (by field_simp [ne_of_gt h1m])
+    exact ((hd1.const_mul p).add (hd2.const_mul (1 - p))).congr_deriv
+      (by dsimp only [lamStar]; field_simp [ne_of_gt h1p, ne_of_gt h1m]; ring)
   have hlt_of_ne : ∀ u ∈ Set.Ioo (-1 : ℝ) 1, u ≠ lamStar →
       kellyLogGrowth p u < kellyLogGrowth p lamStar := by
     intro u hu hne
@@ -1730,12 +1763,7 @@ theorem martingale_concentration_m48_witness :
     (kellyLogGrowth (3 / 4) (1 / 2) = (3 / 4 : ℝ) * Real.log (3 / 2) + (1 / 4 : ℝ) * Real.log (1 / 2) ∧
      0 < kellyLogGrowth (3 / 4) (1 / 2)) := by
   refine ⟨?_, by norm_num, ?_⟩
-  · dsimp only
-    let M : ℕ → Fin 4 → ℝ := fun t ω =>
-      match t, ω with
-      | 0, _ => 1
-      | 1, 0 => 2 | 1, 1 => 2 | 1, 2 => 0 | 1, 3 => 0
-      | _, 0 => 4 | _, 1 => 0 | _, 2 => 0 | _, 3 => 0
+  · intro p M
     refine ⟨?_, ?_, ?_, ?_⟩
     · unfold fProb; rw [Fin.sum_univ_four]
       have h0 : ∃ t ≤ 2, (2 : ℝ) ≤ M t 0 := ⟨1, by norm_num, by norm_num [M]⟩
@@ -1744,9 +1772,10 @@ theorem martingale_concentration_m48_witness :
         rintro ⟨t, ht, hle⟩; interval_cases t <;> norm_num [M] at hle
       have h3 : ¬ ∃ t ≤ 2, (2 : ℝ) ≤ M t 3 := by
         rintro ⟨t, ht, hle⟩; interval_cases t <;> norm_num [M] at hle
-      simp [h0, h1, h2, h3]; norm_num
-    · unfold fProb; rw [Fin.sum_univ_four]; norm_num [M]
+      rw [if_pos h0, if_pos h1, if_neg h2, if_neg h3]; norm_num [p]
+    · unfold fProb; rw [Fin.sum_univ_four]; norm_num [p, M]
     · unfold fExp; rw [Fin.sum_univ_four]
+      dsimp only
       have hs0 : (Finset.range 3).sup' (by simp) (fun t => M t 0) = 4 :=
         le_antisymm (Finset.sup'_le _ _ fun t ht => by have := Finset.mem_range.mp ht; interval_cases t <;> norm_num [M])
           (Finset.le_sup' (fun t => M t 0) (show 2 ∈ Finset.range 3 by simp))
@@ -1759,8 +1788,8 @@ theorem martingale_concentration_m48_witness :
       have hs3 : (Finset.range 3).sup' (by simp) (fun t => M t 3) = 1 :=
         le_antisymm (Finset.sup'_le _ _ fun t ht => by have := Finset.mem_range.mp ht; interval_cases t <;> norm_num [M])
           (Finset.le_sup' (fun t => M t 3) (show 0 ∈ Finset.range 3 by simp))
-      rw [hs0, hs1, hs2, hs3]; norm_num
-    · unfold fExp; rw [Fin.sum_univ_four]; norm_num [M]
+      rw [hs0, hs1, hs2, hs3]; norm_num [p]
+    · unfold fExp; rw [Fin.sum_univ_four]; norm_num [p, M]
   · have h := kelly_evalue_optimal (3 / 4) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     have hval : kellyLogGrowth (3 / 4) (1 / 2) =
         (3 / 4 : ℝ) * Real.log (3 / 2) + (1 / 4 : ℝ) * Real.log (1 / 2) := by
