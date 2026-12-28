@@ -504,12 +504,16 @@ theorem svrg_linear_convergence {E : Type*} [NormedAddCommGroup E] [InnerProduct
     have hdiv_eq : (2 / μ + 4 * L * η ^ 2 * (m : ℝ)) / (2 * η * (1 - 2 * L * η) * (m : ℝ)) =
         1 / (μ * η * (1 - 2 * L * η) * (m : ℝ)) + 2 * L * η / (1 - 2 * L * η) := by
       field_simp; ring
+    have hgoal := (le_div_iff₀ hcoef).mpr (by linarith only [hfin] :
+      ((1 / (m : ℝ)) * ∑ k ∈ Finset.range m, (F (traj k) - F xstar)) *
+        (2 * η * (1 - 2 * L * η) * (m : ℝ)) ≤
+        (2 / μ + 4 * L * η ^ 2 * (m : ℝ)) * (F xtilde - F xstar))
     rw [← hdiv_eq]
     change (1 / (m : ℝ)) * ∑ k ∈ Finset.range m, (F (traj k) - F xstar) ≤
       ((2 / μ + 4 * L * η ^ 2 * (m : ℝ)) / (2 * η * (1 - 2 * L * η) * (m : ℝ))) *
         (F xtilde - F xstar)
-    rw [div_mul_eq_mul_div, le_div_iff₀ hcoef]
-    linarith [hfin]
+    rw [div_mul_eq_mul_div (2 / μ + 4 * L * η ^ 2 * (m : ℝ))]
+    exact hgoal
   · intro m hm
     have hden : 1 - 2 * L * (1 / (10 * L)) = 4 / 5 := by field_simp; ring
     have ht2 : 2 * L * (1 / (10 * L)) / (1 - 2 * L * (1 / (10 * L))) = 1 / 4 := by
@@ -1403,9 +1407,9 @@ theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
           linarith [Real.exp_one_lt_d9]
         have herr_le : Real.exp 1 * (u - 1 / Real.exp 1) ^ 2 ≤ 1 / (n : ℝ) := by
           have hd_le : (u - 1 / Real.exp 1) ^ 2 ≤ (2 / (n : ℝ)) ^ 2 :=
-            pow_le_pow_left₀ (by linarith [hu_lo]) (by linarith [hu_hi]) 2
+            pow_le_pow_left₀ (by linarith only [hu_lo]) (by linarith only [hu_hi]) 2
           have hn_r : (11 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn11
-          have h4e : 4 * Real.exp 1 ≤ (n : ℝ) := by linarith [he_ub, hn_r]
+          have h4e : 4 * Real.exp 1 ≤ (n : ℝ) := by linarith only [he_ub, hn_r]
           calc Real.exp 1 * (u - 1 / Real.exp 1) ^ 2
               ≤ Real.exp 1 * (2 / (n : ℝ)) ^ 2 :=
                 mul_le_mul_of_nonneg_left hd_le (le_of_lt (Real.exp_pos 1))
@@ -1414,11 +1418,11 @@ theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
             _ = 1 / (n : ℝ) := by field_simp
         have hlog_inv : Real.log (1 / u) = Real.log ((n : ℝ) / ((r - 1 : ℕ) : ℝ)) := by
           dsimp only [u]; rw [one_div_div]
-        have hu_nn : 0 ≤ u := le_trans (by positivity) hu_lo
+        have hu_nn : 0 ≤ u := le_trans (div_nonneg zero_le_one (Real.exp_pos 1).le) hu_lo
         have hmul_le : u * Real.log (1 / u) ≤ u * ∑ k ∈ Finset.Icc r n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) := by
           rw [hlog_inv]; exact mul_le_mul_of_nonneg_left hlog_hi_r hu_nn
         change 1 / Real.exp 1 - 1 / (n : ℝ) ≤ u * ∑ k ∈ Finset.Icc r n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ)
-        linarith
+        linarith only [hquad, herr_le, hmul_le]
       · -- Finite case `2 ≤ n ≤ 10`: direct verification using `2.718 < e` (`1/e < 1/2.718`)!
         have hinv_e : 1 / Real.exp 1 < 1 / 2.7 :=
           one_div_lt_one_div_of_lt (by norm_num) (by linarith [Real.exp_one_gt_d9])
@@ -1465,7 +1469,7 @@ theorem prophet_secretary_and_o53_witness :
       norm_num [A, b, Fin.sum_univ_two]
     dsimp only at h
     rw [hval] at h
-    exact h
+    simpa only [q, add_zero] using h
   · norm_num [prophetAlgVal, Fin.sum_univ_two]
   · constructor
     · unfold secProb; rw [show Finset.Icc 2 3 = {2, 3} by decide]; norm_num
