@@ -1154,7 +1154,7 @@ theorem randomized_kaczmarz_and_alt_proj :
               dotProduct ((ri / ni) • A i) (d - (ri / ni) • A i) := sub_dotProduct _ _ _
         _ = (dotProduct d d - (ri / ni) * dotProduct d (A i)) -
               ((ri / ni) * (dotProduct (A i) d - (ri / ni) * dotProduct (A i) (A i))) := by
-            simp only [dotProduct_sub, dotProduct_smul, smul_dotProduct, smul_eq_mul]
+            simp only [dotProduct_sub, dotProduct_smul, smul_dotProduct, smul_eq_mul]; ring
         _ = dotProduct d d - ri ^ 2 / ni := by
             rw [hcomm]; change dotProduct d d - ri / ni * ri - ri / ni * (ri - ri / ni * ni) = _
             field_simp [hni_ne]; ring
@@ -1453,11 +1453,12 @@ private lemma list_filter_length_eq_fin_card {α : Type*} (l : List α) (p : α 
         constructor
         · rintro ⟨⟨j, rfl⟩, hj⟩; exact ⟨j, hj, rfl⟩
         · rintro ⟨j, hj, rfl⟩; exact ⟨⟨j, rfl⟩, hj⟩
-      split_ifs with hpa
-      · rw [Finset.card_insert_of_notMem (by simp), hmap, Finset.card_map]; omega
-      · rw [hmap, Finset.card_map]; omega
-    rw [List.filter_cons, hsplit, ih]
-    cases h : p a <;> simp [h, add_comm]
+      change (if p a = true then Finset.cons 0 _ _ else _).card = _
+      by_cases hpa : p a = true
+      · rw [if_pos hpa, Finset.card_cons, hmap, Finset.card_map]; simp [hpa, add_comm]
+      · rw [if_neg hpa, hmap, Finset.card_map]; simp [hpa]
+    rw [List.filter_cons, hsplit]
+    cases h : p a <;> simp [h, ih, add_comm]
 
 private lemma exists_sample_median {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) :
     ∃ m : ℝ, IsSampleMedian x m := by
@@ -1552,7 +1553,7 @@ private lemma exists_sample_median {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) :
           n - (n / 2 + 1) := by
         have hcomp : (Finset.univ.filter fun i : Fin sorted.length => n / 2 < i.val).card +
             (Finset.univ.filter fun i : Fin sorted.length => i.val ≤ n / 2).card = n := by
-          have := Finset.filter_card_add_filter_neg_card_eq_card (s := Finset.univ)
+          have := Finset.card_filter_add_card_filter_not (s := Finset.univ)
             (p := fun i : Fin sorted.length => n / 2 < i.val)
           simpa [hlen, not_lt] using this
         have hle_card : (Finset.univ.filter fun i : Fin sorted.length => i.val ≤ n / 2).card =
@@ -1846,7 +1847,7 @@ theorem huber_median_and_geometric_median_breakdown :
           Finset.card_attach, Finset.card_range]
       have hGcard : G.card = n - k := by
         have hsum : B.card + G.card = n := by
-          have := Finset.filter_card_add_filter_neg_card_eq_card (s := Finset.univ)
+          have := Finset.card_filter_add_card_filter_not (s := Finset.univ)
             (p := fun i : Fin n => i.val < k)
           simpa [B, G, not_lt] using this
         omega
@@ -2376,8 +2377,8 @@ theorem kaczmarz_cg_huber_blackwell_o54_witness :
     · intro T
       set A : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 1 else 0
       have h := (randomized_kaczmarz_and_alt_proj.1 A ![1, 1] ![1, 1] 0 1 (by norm_num)
-        (fun i => by fin_cases i <;> simp [A, dotProduct, Fin.sum_univ_two])
-        (fun i => by fin_cases i <;> simp [A, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one])
+        (fun i => by fin_cases i <;> simp [A, dotProduct])
+        (fun i => by fin_cases i <;> simp [A, dotProduct, Matrix.cons_val_zero, Matrix.cons_val_one])
         (by
           have h0 : A 0 = ![1, 0] := by ext j; fin_cases j <;> simp [A]
           have h1 : A 1 = ![0, 1] := by ext j; fin_cases j <;> simp [A]
@@ -2387,12 +2388,12 @@ theorem kaczmarz_cg_huber_blackwell_o54_witness :
           exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, rfl⟩))
             (Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, rfl⟩)))
         (by norm_num)
-        (fun v _ => by simp [A, dotProduct, Fin.sum_univ_two]; ring_nf; linarith)).2.2 T
+        (fun v _ => by simp [A, dotProduct]; ring_nf; linarith)).2.2 T
       have hprob : (fun i : Fin 2 => dotProduct (A i) (A i) /
           ∑ j : Fin 2, dotProduct (A j) (A j)) = fun _ => 1 / 2 := by
-        ext i; fin_cases i <;> simp [A, dotProduct, Fin.sum_univ_two]
+        ext i; fin_cases i <;> simp [A, dotProduct]
       have hfrob : ∑ j : Fin 2, dotProduct (A j) (A j) = 2 := by
-        simp [A, dotProduct, Fin.sum_univ_two]
+        simp [A, dotProduct]
       have hd0 : dotProduct ((0 : Fin 2 → ℝ) - ![1, 1]) (0 - ![1, 1]) = 2 := by
         simp [dotProduct, Fin.sum_univ_two]; norm_num
       have hrew : rkExpect A ![1, 1] (fun i : Fin 2 => dotProduct (A i) (A i) /
@@ -2442,6 +2443,7 @@ theorem kaczmarz_cg_huber_blackwell_o54_witness :
       dsimp only
       rw [show (PN ∘ PM)^[s + 1] e1 = ((1 / 2 : ℝ) ^ (2 * s + 1)) • eN from hiter s,
         norm_smul, Real.norm_of_nonneg (by positivity), heN_norm, mul_one]
+      congr 1; omega
   · -- (3) Huber, Median & Geometric Median witnesses
     have hhub := huber_median_and_geometric_median_breakdown.1 (δ := 1) one_pos
     have hd1 : HasDerivAt (huber 1) 1 1 := by
