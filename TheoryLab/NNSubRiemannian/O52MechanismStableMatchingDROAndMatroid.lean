@@ -104,7 +104,9 @@ private lemma riemann_squeeze_eq {x u : ℝ → ℝ} {v : ℝ} (hv : 0 ≤ v)
         have : (k : ℝ) / (N : ℝ) ≤ 1 := (div_le_one hNpos).mpr (by exact_mod_cast hk)
         nlinarith
       have hpt_le : ∀ k : ℕ, pt k ≤ pt (k + 1) := fun k => by
-        have := hpt_step k; have : 0 ≤ v / (N : ℝ) := by positivity; linarith
+        have h1 := hpt_step k
+        have h2 : 0 ≤ v / (N : ℝ) := by positivity
+        linarith
       have hu_tel : ∑ k ∈ Finset.range N, (u (pt (k + 1)) - u (pt k)) = u v - u 0 := by
         have h := Finset.sum_range_sub (fun k => u (pt k)) N
         have hpN : pt N = v := by dsimp [pt]; rw [div_self hNpos.ne', one_mul]
@@ -293,7 +295,7 @@ theorem vcg_myerson_and_bulow_klemperer :
       have h := hmax ωB; rw [htot_split t ωB, htot_split t ωT] at h; linarith
     · unfold vcgPay; rw [hother_upd t ωT]
       have h := hmax ωP; rw [htot_split t ωP, htot_split t ωT] at h; linarith
-    · unfold vcgPay; rw [hother_upd t ωT]; linarith [hPmax ωT]
+    · unfold vcgPay; rw [hother_upd t ωT]; dsimp only [hP]; linarith [hPmax ωT]
   · intro t b M
     split_ifs <;> constructor <;> linarith
   · intro B x p₁ p₂ hB hint h1 h2 h0 v hv
@@ -323,6 +325,7 @@ theorem vcg_myerson_and_bulow_klemperer :
       refine (hA.sub hB).congr_deriv ?_
       have hpow : v ^ n = v * v ^ (n - 1) := by
         cases n with | zero => omega | succ m => simp [pow_succ, mul_comm]
+      simp only [Nat.add_sub_cancel]
       rw [hpow]; push_cast; field_simp; ring
     have hd2 : ∀ v : ℝ,
         HasDerivAt (fun t : ℝ => (2 / ((n : ℝ) + 2)) * t ^ (n + 2) - (1 / ((n : ℝ) + 1)) * t ^ (n + 1))
@@ -332,7 +335,8 @@ theorem vcg_myerson_and_bulow_klemperer :
       have hB := (hasDerivAt_pow (n + 1) v).const_mul (1 / ((n : ℝ) + 1))
       refine (hA.sub hB).congr_deriv ?_
       have hpow : v ^ (n + 1) = v * v ^ n := by rw [pow_succ, mul_comm]
-      rw [hpow]; push_cast; field_simp; ring
+      simp only [Nat.add_sub_cancel]
+      rw [show n + 2 - 1 = n + 1 by omega, hpow]; push_cast; field_simp; ring
     have hI1 : (n : ℝ) * (∫ v in (1 / 2 : ℝ)..1, (2 * v - 1) * v ^ (n - 1)) = myersonRevOpt n := by
       rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun v _ => hd1 v)
         (Continuous.intervalIntegrable (by continuity) _ _)]
@@ -529,7 +533,7 @@ theorem gale_shapley_stable_matching {n : ℕ} (mRank wRank : Fin n → Fin n �
             by_cases hww : w' = w
             · subst hww
               by_cases hjm0 : j = m0
-              · subst hjm0
+              · rw [hjm0]
                 intro hτeq
                 have hτ_m_ne : τ m ≠ w := fun he => by
                   have : m = m0 := τ.injective (he.trans hτeq.symm)
@@ -587,7 +591,7 @@ theorem gale_shapley_stable_matching {n : ℕ} (mRank wRank : Fin n → Fin n �
             by_cases hww : w' = w
             · subst hww
               by_cases hjm : j = m
-              · subst hjm
+              · rw [hjm]
                 intro hτeq
                 have hτ_m0_ne : τ m0 ≠ w := fun he => by
                   have : m0 = m := τ.injective (he.trans hτeq.symm)
@@ -598,7 +602,7 @@ theorem gale_shapley_stable_matching {n : ℕ} (mRank wRank : Fin n → Fin n �
                   have hτ_lt : (mRank m0 (τ m0)).val < s.next m0 :=
                     lt_trans hlt_τ hm0_val
                   have hnot_eng : s.matchW (τ m0) ≠ some m0 := fun hmatch =>
-                    hτ_m0_ne (hinj (τ m0) w m0 hmatch hmw).symm
+                    hτ_m0_ne (hinj (τ m0) w m0 hmatch hmw)
                   exact hopt τ hτ m0 (τ m0) hτ_lt hnot_eng rfl
                 have hm0_pref_lt : mRank m0 w < mRank m0 (τ m0) :=
                   lt_of_le_of_ne hm0_pref_le fun he => hτ_m0_ne ((hm m0).1 he).symm
@@ -623,7 +627,7 @@ theorem gale_shapley_stable_matching {n : ℕ} (mRank wRank : Fin n → Fin n �
           exact ⟨m', hm'⟩
         choose f hf using hall_w
         have hfinj : Function.Injective f := fun w₁ w₂ heq =>
-          hinj w₁ w₂ (f w₁) (hf w₁) (by rwa [heq])
+          hinj w₁ w₂ (f w₁) (hf w₁) (by rw [heq]; exact hf w₂)
         obtain ⟨w0, hw0⟩ := (Finite.injective_iff_surjective.mp hfinj) m0
         exact hm0 w0 (by rw [hf w0, hw0])
       choose g hg using hall_matched
@@ -701,9 +705,10 @@ theorem gale_shapley_stable_matching {n : ℕ} (mRank wRank : Fin n → Fin n �
             lt_of_le_of_ne (hm_opt m) fun he => hne_m ((hm m).1 he)
           exact hτ m w ⟨by simpa [m] using hmlt, hlt⟩
   let s0 : GSState n := ⟨fun _ => 0, fun _ => none⟩
-  have hinv0 : GSInv mRank wRank s0 :=
-    ⟨fun _ => Nat.zero_le n, fun _ _ h => by cases h, fun _ _ _ h _ => by cases h,
-     fun _ _ h => by simp [s0] at h, fun _ _ _ _ h => by simp [s0] at h⟩
+  have hinv0 : GSInv mRank wRank s0 := by
+    refine ⟨fun _ => Nat.zero_le n, fun _ _ h => by cases h, fun _ _ _ h _ => by cases h, ?_, ?_⟩
+    · intro _ _ h; simp [s0] at h
+    · intro _ _ _ _ h; simp [s0] at h
   exact hrun (gsBudget s0) s0 hinv0 (le_refl _)
 
 /-! ## Section 3: Distributionally Robust Optimization Dualities (`χ²`, `TV`, `W₁`) -/
@@ -717,7 +722,7 @@ noncomputable def empVar {n : ℕ} (ℓ : Fin n → ℝ) : ℝ :=
   (∑ i : Fin n, (ℓ i - empMean ℓ) ^ 2) / (n : ℝ)
 
 /-- `χ²`-divergence to the uniform distribution `u_i = 1/n`. -/
-def chi2Unif {n : ℕ} (p : Fin n → ℝ) : ℝ :=
+noncomputable def chi2Unif {n : ℕ} (p : Fin n → ℝ) : ℝ :=
   (n : ℝ) * ∑ i : Fin n, (p i - 1 / (n : ℝ)) ^ 2
 
 /-- Finite-alphabet total variation distance `TV(p, q) = ½ ∑ |p_i - q_i|`. -/
@@ -764,9 +769,15 @@ theorem dro_chi2_tv_and_wasserstein_duality {n : ℕ} (hn : 0 < n) :
     have h1 : ∑ i : Fin n, (p i - 1 / (n : ℝ)) * (ℓ i - empMean ℓ) =
         (∑ i, p i * ℓ i) - empMean ℓ * (∑ i, p i) -
           (1 / (n : ℝ)) * (∑ i, (ℓ i - empMean ℓ)) := by
-      have : ∀ i : Fin n, (p i - 1 / (n : ℝ)) * (ℓ i - empMean ℓ) =
-          p i * ℓ i - empMean ℓ * p i - (1 / (n : ℝ)) * (ℓ i - empMean ℓ) := fun i => by ring
-      simp_rw [this, Finset.sum_sub_distrib, ← Finset.mul_sum]
+      calc ∑ i : Fin n, (p i - 1 / (n : ℝ)) * (ℓ i - empMean ℓ)
+          = ∑ i : Fin n, (p i * ℓ i - empMean ℓ * p i - (1 / (n : ℝ)) * (ℓ i - empMean ℓ)) :=
+            Finset.sum_congr rfl fun i _ => by ring
+        _ = (∑ i, p i * ℓ i) - (∑ i, empMean ℓ * p i) -
+              (∑ i, (1 / (n : ℝ)) * (ℓ i - empMean ℓ)) := by
+            rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib]
+        _ = (∑ i, p i * ℓ i) - empMean ℓ * (∑ i, p i) -
+              (1 / (n : ℝ)) * (∑ i, (ℓ i - empMean ℓ)) := by
+            rw [← Finset.mul_sum, ← Finset.mul_sum]
     rw [h1, hp1, hzero_sum ℓ]; ring
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro ℓ p ρ hρ hp1 hchi
@@ -776,7 +787,7 @@ theorem dro_chi2_tv_and_wasserstein_duality {n : ℕ} (hn : 0 < n) :
       have hvar_eq : ∑ i : Fin n, (ℓ i - empMean ℓ) ^ 2 = (n : ℝ) * empVar ℓ := by
         unfold empVar; field_simp
       have hchi_eq : ∑ i : Fin n, (p i - 1 / (n : ℝ)) ^ 2 = chi2Unif p / (n : ℝ) := by
-        unfold chi2Unif; field_simp
+        unfold chi2Unif; field_simp; congr 1; exact Finset.sum_congr rfl fun i _ => by ring
       rw [hvar_eq, hchi_eq] at hcs
       have hsimp : (chi2Unif p / (n : ℝ)) * ((n : ℝ) * empVar ℓ) = chi2Unif p * empVar ℓ := by
         field_simp
@@ -844,22 +855,29 @@ theorem dro_chi2_tv_and_wasserstein_duality {n : ℕ} (hn : 0 < n) :
   · intro ℓ p q ρ Lmin Lmax hp1 hq1 htv hbd
     set mid := (Lmin + Lmax) / 2
     set rad := (Lmax - Lmin) / 2
-    have hrad_nn : 0 ≤ rad := by
-      have h0 : Fin n := ⟨0, hn⟩; linarith [(hbd h0).1, (hbd h0).2]
+    have hLle : Lmin ≤ Lmax := by
+      have h0 := hbd ⟨0, hn⟩; linarith [h0.1, h0.2]
+    have hrad_nn : 0 ≤ rad := by dsimp [rad]; linarith
     have hshift : ∑ i, p i * ℓ i - ∑ i, q i * ℓ i = ∑ i, (p i - q i) * (ℓ i - mid) := by
-      have hterm : ∀ i : Fin n, (p i - q i) * (ℓ i - mid) =
-          p i * ℓ i - q i * ℓ i - mid * (p i - q i) := fun i => by ring
-      simp_rw [hterm, Finset.sum_sub_distrib, ← Finset.mul_sum, hp1, hq1, sub_self, mul_zero, sub_zero]
+      calc ∑ i, p i * ℓ i - ∑ i, q i * ℓ i
+          = (∑ i, p i * ℓ i) - (∑ i, q i * ℓ i) - mid * ((∑ i, p i) - (∑ i, q i)) := by
+            rw [hp1, hq1]; ring
+        _ = ∑ i, (p i * ℓ i - q i * ℓ i - mid * (p i - q i)) := by
+            rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+              Finset.sum_sub_distrib]
+        _ = ∑ i, (p i - q i) * (ℓ i - mid) := Finset.sum_congr rfl fun i _ => by ring
     have hbound : ∑ i, (p i - q i) * (ℓ i - mid) ≤ (∑ i, |p i - q i|) * rad := by
       rw [Finset.sum_mul]
       refine Finset.sum_le_sum fun i _ => ?_
-      have habs : |ℓ i - mid| ≤ rad := abs_le.mpr ⟨by linarith [(hbd i).1], by linarith [(hbd i).2]⟩
+      have hi := hbd i
+      have habs : |ℓ i - mid| ≤ rad := by
+        dsimp [mid, rad]; exact abs_le.mpr ⟨by linarith [hi.1, hi.2], by linarith [hi.1, hi.2]⟩
       calc (p i - q i) * (ℓ i - mid) ≤ |(p i - q i) * (ℓ i - mid)| := le_abs_self _
         _ = |p i - q i| * |ℓ i - mid| := abs_mul _ _
         _ ≤ |p i - q i| * rad := mul_le_mul_of_nonneg_left habs (abs_nonneg _)
     have htv_eq : (∑ i, |p i - q i|) * rad = finTV p q * (Lmax - Lmin) := by
       unfold finTV; dsimp [rad]; ring
-    have hle := mul_le_mul_of_nonneg_right htv (by linarith : 0 ≤ Lmax - Lmin)
+    have hle := mul_le_mul_of_nonneg_right htv (sub_nonneg.mpr hLle)
     linarith
   · intro ℓ q ρ iMin iMax hρ hq0 hq1 hρq hne pStar
     have hp_nn : ∀ i, 0 ≤ pStar i := fun i => by
@@ -933,6 +951,7 @@ def HasExchange {n : ℕ} (I : Finset (Fin n) → Prop) : Prop :=
   ∀ A B : Finset (Fin n), I A → I B → A.card < B.card → ∃ e ∈ B \ A, I (insert e A)
 
 /-- Greedy set built in the order `ord 0, ord 1, ..., ord (k - 1)`. -/
+open Classical in
 noncomputable def greedyPrefix {n : ℕ} (I : Finset (Fin n) → Prop) (ord : Equiv.Perm (Fin n)) :
     ℕ → Finset (Fin n)
   | 0 => ∅
@@ -1002,7 +1021,7 @@ private lemma greedyPrefix_inter_eq {n : ℕ} {I : Finset (Fin n) → Prop}
         e ∈ greedyPrefix I ord k := by
       intro m
       induction m with
-      | zero => intro h; exact h
+      | zero => intro h _; exact (Finset.notMem_empty e h).elim
       | succ m ih =>
         intro hm hlt'
         by_cases hmk : m < k
@@ -1125,8 +1144,8 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
           have hn_pos : 0 < n := Nat.lt_of_le_of_lt (Nat.zero_le _) j.isLt
           have hfin_eq :
               ∑ i : Fin n, (if j.val ≤ i.val then wExt i.val - wExt (i.val + 1) else 0) =
-                ∑ k ∈ Finset.range n, (if j.val ≤ k then wExt k - wExt (k + 1) else 0) := by
-            rw [Fin.sum_univ_eq_sum_range (fun k => if j.val ≤ k then wExt k - wExt (k + 1) else 0) n]
+                ∑ k ∈ Finset.range n, (if j.val ≤ k then wExt k - wExt (k + 1) else 0) :=
+            Fin.sum_univ_eq_sum_range (fun k => if j.val ≤ k then wExt k - wExt (k + 1) else 0) n
           rw [hfin_eq, show n = (n - 1) + 1 by omega, htel (n - 1) (by omega)]
           have hw_end : wExt ((n - 1) + 1) = 0 := by
             rw [show (n - 1) + 1 = n by omega]; simp [wExt]
@@ -1135,12 +1154,14 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
       rw [hsum_eq B, hsum_eq (greedySet I ord)]
       refine Finset.sum_le_sum fun i _ => ?_
       have hdiff_nn : 0 ≤ wExt i.val - wExt (i.val + 1) := by
-        dsimp [wExt]
-        rw [dif_pos i.isLt]
+        have h1 : wExt i.val = w (ord i) := by simp [wExt, i.isLt]
+        rw [h1]
         by_cases h : i.val + 1 < n
-        · rw [dif_pos h]
+        · have h2 : wExt (i.val + 1) = w (ord ⟨i.val + 1, h⟩) := by simp [wExt, h]
+          rw [h2]
           exact sub_nonneg.mpr (hsort i ⟨i.val + 1, h⟩ (by change i.val ≤ i.val + 1; omega))
-        · rw [dif_neg h]; linarith [hw (ord i)]
+        · have h2 : wExt (i.val + 1) = 0 := by simp [wExt, h]
+          rw [h2]; linarith [hw (ord i)]
       have hcard_i : (B ∩ prefixFinset ord (i.val + 1)).card ≤
           (greedySet I ord ∩ prefixFinset ord (i.val + 1)).card := by
         rw [greedyPrefix_inter_eq ord (Nat.succ_le_of_lt i.isLt)]
@@ -1182,60 +1203,66 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
         calc sortedList.length = sortedList.toFinset.card := (List.toFinset_card_of_nodup hnd_list).symm
           _ = (Finset.univ : Finset (Fin n)).card := by rw [h1]
           _ = n := by simp
-      let f : Fin n → Fin n := fun k => sortedList.get (k.cast hlen.symm)
+      let f : Fin n → Fin n := fun k => sortedList[k.val]'(by rw [hlen]; exact k.isLt)
       have hfinj : Function.Injective f := fun i j hij => by
-        have := (List.Nodup.get_inj_iff hnd_list).mp hij
-        exact Fin.ext (congrArg Fin.val this)
+        have h1 : sortedList.get ⟨i.val, by rw [hlen]; exact i.isLt⟩ =
+            sortedList.get ⟨j.val, by rw [hlen]; exact j.isLt⟩ := hij
+        have h2 := (List.Nodup.get_inj_iff hnd_list).mp h1
+        exact Fin.ext (by simpa using congrArg Fin.val h2)
       let ord : Equiv.Perm (Fin n) := Equiv.ofBijective f (Finite.injective_iff_bijective.mp hfinj)
       let rankKey : Fin n → ℕ := fun e => if e ∈ A then 0 else if e ∈ B then 1 else 2
+      have hlen_eq : A.toList.length + (B \ A).toList.length + rest.toList.length = n := by
+        simpa [sortedList, List.length_append, Nat.add_assoc] using hlen
       have hord_A : ∀ k : Fin n, ord k ∈ A ↔ k.val < A.toList.length := fun k => by
-        change sortedList.get (k.cast hlen.symm) ∈ A ↔ k.val < A.toList.length
+        change sortedList[k.val]'(by rw [hlen]; exact k.isLt) ∈ A ↔ k.val < A.toList.length
         constructor
         · intro hkA
           by_contra hge; push_neg at hge
-          have hmem_tail : sortedList.get (k.cast hlen.symm) ∈ (B \ A).toList ++ rest.toList := by
-            have heq : sortedList = A.toList ++ ((B \ A).toList ++ rest.toList) := List.append_assoc _ _ _
-            have hidx : (k.cast hlen.symm).val = A.toList.length + (k.val - A.toList.length) := by
-              simp; omega
+          have hmem_tail : sortedList[k.val]'(by rw [hlen]; exact k.isLt) ∈
+              (B \ A).toList ++ rest.toList := by
+            have heq : sortedList = A.toList ++ ((B \ A).toList ++ rest.toList) :=
+              List.append_assoc _ _ _
             have hlt_tail : k.val - A.toList.length < ((B \ A).toList ++ rest.toList).length := by
-              have := (k.cast hlen.symm).isLt
-              rw [heq, List.length_append] at this; omega
-            have := List.getElem_append_right (l₁ := A.toList) (l₂ := (B \ A).toList ++ rest.toList)
-              (i := k.val) hge
-            have hget : sortedList.get (k.cast hlen.symm) =
+              rw [List.length_append]; have := k.isLt; omega
+            have hget : sortedList[k.val]'(by rw [hlen]; exact k.isLt) =
                 ((B \ A).toList ++ rest.toList)[k.val - A.toList.length]'hlt_tail := by
-              simpa [heq] using this
+              rw [show sortedList[k.val]'(by rw [hlen]; exact k.isLt) =
+                (A.toList ++ ((B \ A).toList ++ rest.toList))[k.val]'(by rw [← heq, hlen]; exact k.isLt) by
+                  simp [heq]]
+              exact List.getElem_append_right hge
             rw [hget]; exact List.getElem_mem hlt_tail
           rcases List.mem_append.mp hmem_tail with h1 | h2
           · exact (Finset.mem_sdiff.mp (Finset.mem_toList.mp h1)).2 hkA
-          · have := (Finset.mem_sdiff.mp (Finset.mem_toList.mp h2)).2
-            exact this (Finset.mem_union_left B hkA)
+          · exact (Finset.mem_sdiff.mp (Finset.mem_toList.mp h2)).2 (Finset.mem_union_left B hkA)
         · intro hlt
-          have hget : sortedList.get (k.cast hlen.symm) = A.toList[k.val]'hlt := by
-            have := List.getElem_append_left (l₁ := A.toList ++ (B \ A).toList) (l₂ := rest.toList)
-              (i := k.val) (by rw [List.length_append]; omega)
-            have h2 := List.getElem_append_left (l₁ := A.toList) (l₂ := (B \ A).toList) (i := k.val) hlt
-            simpa [sortedList, h2] using this
+          have hlt12 : k.val < (A.toList ++ (B \ A).toList).length := by
+            rw [List.length_append]; omega
+          have hget : sortedList[k.val]'(by rw [hlen]; exact k.isLt) = A.toList[k.val]'hlt := by
+            have h1 : (A.toList ++ (B \ A).toList ++ rest.toList)[k.val]'(by rw [List.length_append]; omega) =
+                (A.toList ++ (B \ A).toList)[k.val]'hlt12 := List.getElem_append_left hlt12
+            have h2 : (A.toList ++ (B \ A).toList)[k.val]'hlt12 = A.toList[k.val]'hlt :=
+              List.getElem_append_left hlt
+            exact h1.trans h2
           rw [hget]; exact Finset.mem_toList.mp (List.getElem_mem hlt)
       have hord_AB : ∀ k : Fin n, ord k ∈ A ∪ B ↔ k.val < A.toList.length + (B \ A).toList.length := fun k => by
-        change sortedList.get (k.cast hlen.symm) ∈ A ∪ B ↔ _
+        change sortedList[k.val]'(by rw [hlen]; exact k.isLt) ∈ A ∪ B ↔ _
         constructor
         · intro hkAB
           by_contra hge; push_neg at hge
+          have hge' : (A.toList ++ (B \ A).toList).length ≤ k.val := by
+            rw [List.length_append]; exact hge
           have hlt_r : k.val - (A.toList ++ (B \ A).toList).length < rest.toList.length := by
-            have := (k.cast hlen.symm).isLt
-            simp only [sortedList, List.length_append] at this ⊢; omega
-          have hget : sortedList.get (k.cast hlen.symm) =
-              rest.toList[k.val - (A.toList ++ (B \ A).toList).length]'hlt_r := by
-            simpa [sortedList] using List.getElem_append_right (l₁ := A.toList ++ (B \ A).toList)
-              (l₂ := rest.toList) (i := k.val) (by rw [List.length_append]; exact hge)
+            rw [List.length_append]; have := k.isLt; omega
+          have hget : sortedList[k.val]'(by rw [hlen]; exact k.isLt) =
+              rest.toList[k.val - (A.toList ++ (B \ A).toList).length]'hlt_r :=
+            List.getElem_append_right hge'
           rw [hget] at hkAB
           exact (Finset.mem_sdiff.mp (Finset.mem_toList.mp (List.getElem_mem hlt_r))).2 hkAB
         · intro hlt
-          have hlt' : k.val < (A.toList ++ (B \ A).toList).length := by rw [List.length_append]; exact hlt
-          have hget : sortedList.get (k.cast hlen.symm) = (A.toList ++ (B \ A).toList)[k.val]'hlt' := by
-            simpa [sortedList] using List.getElem_append_left (l₁ := A.toList ++ (B \ A).toList)
-              (l₂ := rest.toList) (i := k.val) hlt'
+          have hlt' : k.val < (A.toList ++ (B \ A).toList).length := by
+            rw [List.length_append]; exact hlt
+          have hget : sortedList[k.val]'(by rw [hlen]; exact k.isLt) =
+              (A.toList ++ (B \ A).toList)[k.val]'hlt' := List.getElem_append_left hlt'
           rw [hget]
           rcases List.mem_append.mp (List.getElem_mem hlt') with h1 | h2
           · exact Finset.mem_union_left B (Finset.mem_toList.mp h1)
@@ -1246,17 +1273,16 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
         · rw [if_pos hiA]; omega
         · rw [if_neg hiA]
           have hjnotA : ord j ∉ A := fun hjA => by
-            have := (hord_A j).mp hjA
-            have := (hord_A i).mpr (lt_trans hlt this)
-            exact hiA this
+            have hj := (hord_A j).mp hjA
+            exact hiA ((hord_A i).mpr (lt_trans hlt hj))
           rw [if_neg hjnotA]
           by_cases hiB : ord i ∈ B
           · rw [if_pos hiB]; split_ifs <;> omega
           · rw [if_neg hiB]
             have hjnotAB : ord j ∉ A ∪ B := fun hjAB => by
-              have := (hord_AB j).mp hjAB
-              have := (hord_AB i).mpr (lt_trans hlt this)
-              rcases Finset.mem_union.mp this with h1 | h2 <;> [exact hiA h1; exact hiB h2]
+              have hj := (hord_AB j).mp hjAB
+              have hi := (hord_AB i).mpr (lt_trans hlt hj)
+              rcases Finset.mem_union.mp hi with h1 | h2 <;> [exact hiA h1; exact hiB h2]
             have hjnotB : ord j ∉ B := fun h => hjnotAB (Finset.mem_union_right A h)
             rw [if_neg hjnotB]
       have hsort : ∀ i j : Fin n, i ≤ j → w (ord j) ≤ w (ord i) := fun i j hij => by
@@ -1285,15 +1311,18 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
             · have hne_val : (ord.symm x).val ≠ k := fun hval => hx (by
                 have : ord.symm x = ⟨k, hkn⟩ := Fin.ext hval
                 simpa [e] using congrArg ord this)
-              split_ifs <;> simp [hx] <;> constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨h1, by omega⟩
+              split_ifs with heA
+              · simp only [Finset.mem_insert, Finset.mem_inter, prefixFinset, Finset.mem_filter,
+                  Finset.mem_univ, true_and, hx, false_or]
+                exact ⟨fun ⟨h1, h2⟩ => ⟨h1, by omega⟩, fun ⟨h1, h2⟩ => ⟨h1, by omega⟩⟩
+              · exact ⟨fun ⟨h1, h2⟩ => ⟨h1, by omega⟩, fun ⟨h1, h2⟩ => ⟨h1, by omega⟩⟩
           have hA_sub_of_notA : e ∉ A → A ⊆ prefixFinset ord k := fun heA a ha => by
             simp only [prefixFinset, Finset.mem_filter, Finset.mem_univ, true_and]
             by_contra hge; push_neg at hge
             have hne : (⟨k, hkn⟩ : Fin n) ≠ ord.symm a := fun he => by
               have : ord ⟨k, hkn⟩ = a := by simpa using congrArg ord he
-              exact heA (this ▸ ha)
-            have hlt : (⟨k, hkn⟩ : Fin n) < ord.symm a :=
-              lt_of_le_of_ne hge hne
+              rw [← this] at ha; exact heA ha
+            have hlt : (⟨k, hkn⟩ : Fin n) < ord.symm a := lt_of_le_of_ne hge hne
             have hrk := hrel_rk ⟨k, hkn⟩ (ord.symm a) hlt
             simp only [Equiv.apply_symm_apply, e] at hrk
             dsimp [rankKey] at hrk; rw [if_pos ha, if_neg heA] at hrk
@@ -1310,24 +1339,25 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
               dsimp [rankKey] at hrk; rw [if_pos heA] at hrk
               by_contra hxA; rw [if_neg hxA] at hrk; split_ifs at hrk <;> omega
             have hsub : insert e (greedyPrefix I ord k) ⊆ A := Finset.insert_subset heA hGk_eq
-            rw [if_pos (hH.2 _ A hsub hA), if_pos heA, Finset.insert_inter_of_mem (Finset.mem_union_left B heA), ihk]
+            rw [if_pos (hH.2 _ A hsub hA), if_pos heA,
+              Finset.insert_inter_of_mem (Finset.mem_union_left B heA), ihk]
           · rw [if_neg heA]
             by_cases heB : e ∈ B
             · have hA_in : A ⊆ greedyPrefix I ord k := by
                 have hA_pre := hA_sub_of_notA heA
-                have := ihk
-                rw [Finset.inter_eq_left.mpr hA_pre] at this
+                have htmp := ihk
+                rw [Finset.inter_eq_left.mpr hA_pre] at htmp
                 intro a ha
-                have : a ∈ greedyPrefix I ord k ∩ (A ∪ B) := by rw [this]; exact ha
+                have : a ∈ greedyPrefix I ord k ∩ (A ∪ B) := by rw [htmp]; exact ha
                 exact (Finset.mem_inter.mp this).1
               have hnotI : ¬ I (insert e (greedyPrefix I ord k)) := fun hI =>
                 hno e (Finset.mem_sdiff.mpr ⟨heB, heA⟩)
                   (hH.2 _ _ (Finset.insert_subset_insert e hA_in) hI)
               rw [if_neg hnotI, ihk]
             · have hnotAB : e ∉ A ∪ B := by simp [heA, heB]
-              split_ifs
-              · rw [Finset.insert_inter_of_notMem hnotAB, ihk]
-              · exact ihk
+              by_cases hI : I (insert e (greedyPrefix I ord k))
+              · rw [if_pos hI, Finset.insert_inter_of_notMem hnotAB, ihk]
+              · rw [if_neg hI, ihk]
       have hG_wt : ∑ e ∈ greedySet I ord, w e < (A.card : ℝ) + 1 := by
         have hdrop : ∑ e ∈ greedySet I ord, w e = ∑ e ∈ greedySet I ord ∩ (A ∪ B), w e := by
           symm
@@ -1340,11 +1370,10 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
           ext x; simp [prefixFinset, (ord.symm x).isLt]
         rw [hdrop, show greedySet I ord ∩ (A ∪ B) = A by
           simpa [greedySet, hpre_all] using hG_inter n (le_refl n)]
-        have : ∑ e ∈ A, w e = (A.card : ℝ) * (1 + ε) := by
-          trans ∑ _ ∈ A, (1 + ε)
-          · exact Finset.sum_congr rfl fun e he => if_pos he
-          · simp
-        rw [this]
+        have hsumA : ∑ e ∈ A, w e = (A.card : ℝ) * (1 + ε) := by
+          calc ∑ e ∈ A, w e = ∑ _ ∈ A, (1 + ε) := Finset.sum_congr rfl fun e he => if_pos he
+            _ = (A.card : ℝ) * (1 + ε) := by simp
+        rw [hsumA]
         have hpos : (0 : ℝ) < (A.card : ℝ) + 1 := by positivity
         dsimp [ε]
         have : (A.card : ℝ) * (1 + 1 / ((A.card : ℝ) + 1)) =
@@ -1368,21 +1397,72 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
       ?_, ?_, ?_⟩
     · constructor <;> (intro m w; fin_cases m <;> fin_cases w <;> decide)
     · have hm : empMean (![0, 1, 2] : Fin 3 → ℝ) = 1 := by
-        unfold empMean; rw [Fin.sum_univ_three]; norm_num
+        unfold empMean; rw [Fin.sum_univ_three]
+        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+        norm_num
       have hv : empVar (![0, 1, 2] : Fin 3 → ℝ) = 2 / 3 := by
-        unfold empVar; rw [hm, Fin.sum_univ_three]; norm_num
-      refine ⟨hm, hv,
-        by unfold chi2Unif; rw [Fin.sum_univ_three]; norm_num,
-        by rw [Fin.sum_univ_three]; norm_num,
-        by rw [hm, hv]; norm_num⟩
-    · refine ⟨?_, ?_, ?_, ?_, ?_⟩
+        unfold empVar; rw [hm, Fin.sum_univ_three]
+        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+        norm_num
+      have hchi : chi2Unif (![1 / 6, 1 / 3, 1 / 2] : Fin 3 → ℝ) = 1 / 6 := by
+        unfold chi2Unif; rw [Fin.sum_univ_three]
+        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+        norm_num
+      have hexp : ∑ i : Fin 3, (![1 / 6, 1 / 3, 1 / 2] : Fin 3 → ℝ) i * (![0, 1, 2] : Fin 3 → ℝ) i = 4 / 3 := by
+        rw [Fin.sum_univ_three]
+        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+        norm_num
+      have hrhs : empMean (![0, 1, 2] : Fin 3 → ℝ) + Real.sqrt ((1 / 6) * empVar (![0, 1, 2] : Fin 3 → ℝ)) = 4 / 3 := by
+        rw [hm, hv, show (1 / 6 : ℝ) * (2 / 3) = (1 / 3 : ℝ) ^ 2 by norm_num,
+          Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 1 / 3)]
+        norm_num
+      exact ⟨hm, hv, hchi, hexp, hrhs⟩
+    · let I0 : Finset (Fin 3) → Prop := fun S => S = ∅ ∨ S = {0} ∨ S = {1} ∨ S = {2} ∨ S = {1, 2}
+      have hG0 : greedyPrefix I0 (Equiv.refl (Fin 3)) 0 = ∅ := rfl
+      have hG1 : greedyPrefix I0 (Equiv.refl (Fin 3)) 1 = {0} := by
+        simp [greedyPrefix, hG0, I0]
+      have hG2 : greedyPrefix I0 (Equiv.refl (Fin 3)) 2 = {0} := by
+        have hnot1 : ¬ I0 (insert (1 : Fin 3) {0}) := by
+          intro h; rcases h with h | h | h | h | h <;> exact absurd h (by decide)
+        simp [greedyPrefix, hG1, hnot1]
+      have hG3 : greedySet I0 (Equiv.refl (Fin 3)) = {0} := by
+        have hnot2 : ¬ I0 (insert (2 : Fin 3) {0}) := by
+          intro h; rcases h with h | h | h | h | h <;> exact absurd h (by decide)
+        show greedyPrefix I0 (Equiv.refl (Fin 3)) 3 = {0}
+        simp [greedyPrefix, hG2, hnot2]
+      refine ⟨?_, ?_, hG3, ?_, ?_⟩
       · refine ⟨Or.inl rfl, fun A B hAB hB => ?_⟩
-        rcases hB with rfl | rfl | rfl | rfl | rfl <;> decide +revert
+        rcases hB with rfl | rfl | rfl | rfl | rfl
+        · left; exact Finset.subset_empty.mp hAB
+        · rcases Finset.subset_singleton_iff.mp hAB with rfl | rfl
+          · exact Or.inl rfl
+          · exact Or.inr (Or.inl rfl)
+        · rcases Finset.subset_singleton_iff.mp hAB with rfl | rfl
+          · exact Or.inl rfl
+          · exact Or.inr (Or.inr (Or.inl rfl))
+        · rcases Finset.subset_singleton_iff.mp hAB with rfl | rfl
+          · exact Or.inl rfl
+          · exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
+        · by_cases h1 : (1 : Fin 3) ∈ A <;> by_cases h2 : (2 : Fin 3) ∈ A
+          · right; right; right; right
+            ext x; have hx := fun h => hAB h; fin_cases x <;> simp_all
+          · right; right; left
+            ext x; have hx := fun h => hAB h; fin_cases x <;> simp_all
+          · right; right; right; left
+            ext x; have hx := fun h => hAB h; fin_cases x <;> simp_all
+          · left
+            ext x; have hx := fun h => hAB h; fin_cases x <;> simp_all
       · intro hEx
-        obtain ⟨e, he, hI⟩ := hEx {0} {1, 2} (Or.inr (Or.inl rfl)) (Or.inr (Or.inr (Or.inr (Or.inr rfl)))) (by decide)
-        fin_cases e <;> simp_all
-      · simp [greedySet, greedyPrefix]
-      · simp [greedySet, greedyPrefix]
-      · norm_num [Finset.sum_pair (by decide : (1 : Fin 3) ≠ 2)]
+        obtain ⟨e, he, hI⟩ := hEx {0} {1, 2} (Or.inr (Or.inl rfl))
+          (Or.inr (Or.inr (Or.inr (Or.inr rfl)))) (by decide)
+        fin_cases e
+        · exact absurd he (by decide)
+        · rcases hI with h | h | h | h | h <;> exact absurd h (by decide)
+        · rcases hI with h | h | h | h | h <;> exact absurd h (by decide)
+      · rw [hG3, Finset.sum_singleton]; rfl
+      · rw [Finset.sum_pair (by decide : (1 : Fin 3) ≠ 2)]
+        have h1 : (![3 / 2, 1, 1] : Fin 3 → ℝ) 1 = 1 := rfl
+        have h2 : (![3 / 2, 1, 1] : Fin 3 → ℝ) 2 = 1 := rfl
+        rw [h1, h2]; norm_num
 
 end TheoryLab.NNSubRiemannian.O52
