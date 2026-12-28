@@ -106,7 +106,8 @@ lemma eChar_neg (N : ℕ) [NeZero N] (a : ZMod N) :
     rw [← Complex.exp_conj, ← Complex.exp_add]
     have harg : 2 * ↑Real.pi * I * ↑a.val / ↑N +
         starRingEnd ℂ (2 * ↑Real.pi * I * ↑a.val / ↑N) = 0 := by
-      simp [map_div₀, map_mul, map_ofNat, map_natCast, Complex.conj_ofReal, Complex.conj_I]
+      have hc_nat : ∀ k : ℕ, starRingEnd ℂ (k : ℂ) = (k : ℂ) := fun k => map_natCast _ k
+      simp only [map_div₀, map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I, hc_nat]
       ring
     rw [harg, Complex.exp_zero]
   exact mul_left_cancel₀ (eChar_ne_zero N a) (h1.trans h2.symm)
@@ -247,7 +248,11 @@ lemma idft_dft_cancel (N : ℕ) [NeZero N] (y : ZMod N → ℂ) :
           rw [← eChar_add]; congr 2; ring
       _ = y j * (if j - k = 0 then (N : ℂ) else 0) := by rw [sum_eChar_mul]
       _ = if j - k = 0 then (N : ℂ) * y j else 0 := by split_ifs <;> ring
-  simp_rw [hinner]
+  have hsub : ∑ j : ZMod N, ∑ n : ZMod N, y j * eChar N (j * n) * eChar N (-(k * n)) =
+      ∑ j : ZMod N, if j - k = 0 then (N : ℂ) * y j else 0 :=
+    Finset.sum_congr rfl fun j _ => by
+      simpa [mul_assoc] using hinner j
+  rw [hsub]
   rw [Finset.sum_eq_single k]
   · rw [if_pos (sub_self k), ← mul_assoc, one_div_mul_cancel hN, one_mul]
   · intro j _ hj
@@ -584,8 +589,8 @@ theorem donoho_stark_uncertainty_and_tightness {N : ℕ} [NeZero N] :
           · unfold diracComb; simp [hval]
           · simp [hval, Nat.mul_div_cancel _ hd]
       unfold zSuppCard
-      rw [show (Finset.univ.filter fun n : ZMod N => diracComb N d n ≠ 0).card =
-          (Finset.range m).card from hbij, Finset.card_range]
+      convert hbij.trans (Finset.card_range m) using 2
+      ext n; simp
     have hdft_comb : ∀ k : ZMod N,
         dft N (diracComb N d) k = if m ∣ k.val then (m : ℂ) else 0 := by
       intro k
@@ -603,6 +608,7 @@ theorem donoho_stark_uncertainty_and_tightness {N : ℕ} [NeZero N] :
                 have hlt : n.val < m * d := hN ▸ n.val_lt
                 exact Finset.mem_range.mpr (Nat.div_lt_of_lt_mul (by rwa [mul_comm]))
               · intro n₁ hn₁ n₂ hn₂ heq
+                dsimp only at heq
                 have h1 := (Finset.mem_filter.mp hn₁).2
                 have h2 := (Finset.mem_filter.mp hn₂).2
                 have hveq : n₁.val = n₂.val := by
@@ -633,15 +639,15 @@ theorem donoho_stark_uncertainty_and_tightness {N : ℕ} [NeZero N] :
       simp_rw [hpow]
       have hkd_zero : (-(k * (d : ZMod N))) = 0 ↔ m ∣ k.val := by
         rw [neg_eq_zero, show k * (d : ZMod N) = ((k.val * d : ℕ) : ZMod N) by
-          push_cast; simp [ZMod.natCast_zmod_val], ZMod.natCast_eq_zero_iff]
-        conv_lhs => rw [hN]
+          rw [Nat.cast_mul, ZMod.natCast_zmod_val], ZMod.natCast_eq_zero_iff]
         constructor
         · rintro ⟨q, hq⟩
           exact ⟨q, Nat.eq_of_mul_eq_mul_right hd (by
-            calc k.val * d = m * d * q := hq
+            calc k.val * d = N * q := hq
+              _ = m * d * q := by rw [hN]
               _ = m * q * d := by ring)⟩
         · rintro ⟨q, hq⟩
-          exact ⟨q, by rw [hq]; ring⟩
+          exact ⟨q, by rw [hN, hq]; ring⟩
       by_cases hdiv : m ∣ k.val
       · rw [if_pos hdiv]
         have hr1 : r = 1 := (eChar_mul_eq_one_iff N _).mpr (hkd_zero.mpr hdiv)
@@ -832,7 +838,10 @@ theorem nyquist_aliasing_folding_and_fno_truncation :
             eChar M (p * r) := by
         refine Finset.sum_congr rfl fun p _ => ?_
         rw [Finset.sum_mul]
-        exact Finset.sum_congr rfl fun j _ => by dsimp only [e]; rw [hchar p j]
+        exact Finset.sum_congr rfl fun j _ => by
+          change dft N x ((p.val + j.val * M : ℕ) : ZMod N) *
+              eChar N (((p.val + j.val * M : ℕ) : ZMod N) * ((s * r.val : ℕ) : ZMod N)) = _
+          rw [hchar p j]
       rw [hpull]
       rw [hNC]
       simp_rw [mul_assoc, ← Finset.mul_sum]
@@ -947,7 +956,9 @@ theorem nyquist_aliasing_folding_and_fno_truncation :
         rw [hmul, map_sub]
         linear_combination hu1 + hv1
       have hsumc : ((∑ n : ZMod N, ‖u n - v n‖ ^ 2 : ℝ) : ℂ) = ((2 * (N : ℝ) : ℝ) : ℂ) := by
-        push_cast
+        have hcast : ((∑ n : ZMod N, ‖u n - v n‖ ^ 2 : ℝ) : ℂ) =
+            ∑ n : ZMod N, ((‖u n - v n‖ ^ 2 : ℝ) : ℂ) := by push_cast; rfl
+        rw [hcast]
         simp_rw [hpt, Finset.sum_sub_distrib, Finset.sum_add_distrib]
         have horth2 : ∑ n : ZMod N, v n * starRingEnd ℂ (u n) = 0 := by
           have := congr_arg (starRingEnd ℂ) horth
@@ -1091,6 +1102,7 @@ lemma haar_pyramid_energy : ∀ (L : ℕ) (x : Fin (2 ^ L) → ℝ),
     rw [Finset.sum_add_distrib] at h1
     linarith
 
+set_option maxHeartbeats 400000 in
 /-- **Theorem 4 (`haar_mra_orthogonal_unet_and_a49_witness`)**:
 1. Exact 1-level Haar MRA (`haarSynth (haarCoarse x) (haarDetail x) = x`, exact energy conservation,
    exact detail-discard bottleneck error `‖x - haarSynth c 0‖₂² = ‖d‖₂²`, and 100% erasure of
@@ -1101,7 +1113,6 @@ lemma haar_pyramid_energy : ∀ (L : ℕ) (x : Fin (2 ^ L) → ℝ),
    - `N = 4, s = 2` aliasing collision (`k = 1` vs `k = 3`): identical on even grid, `‖u - v‖₂² = 8`.
    - `N = 4` averaging filter `(1/2, 1/2, 0, 0)`: `‖ĥ_0‖ = 1` (DC pass), `ĥ_2 = 0` (checkerboard kill).
    - `2`-level (`N = 4`) Haar pyramid on `(1, -1, 3, 1)`: energy `12 = 4 + 8`, root² `= 4`. -/
-set_option maxHeartbeats 400000 in
 theorem haar_mra_orthogonal_unet_and_a49_witness :
     (∀ (M : ℕ) (x : Fin (2 * M) → ℝ),
       haarSynth M (haarCoarse M x) (haarDetail M x) = x ∧
@@ -1172,8 +1183,8 @@ theorem haar_mra_orthogonal_unet_and_a49_witness :
       rw [← Equiv.sum_comp e, Fintype.sum_prod_type]
       refine Finset.sum_congr rfl fun k _ => ?_
       rw [Fin.sum_univ_two]
-      have h0 : (⟨(e (k, 0)).val / 2, by omega⟩ : Fin M) = k := Fin.ext (by dsimp only [e]; omega)
-      have h1 : (⟨(e (k, 1)).val / 2, by omega⟩ : Fin M) = k := Fin.ext (by dsimp only [e]; omega)
+      have h0 : (⟨(e (k, 0)).val / 2, by dsimp only [e]; omega⟩ : Fin M) = k := Fin.ext (by dsimp only [e]; omega)
+      have h1 : (⟨(e (k, 1)).val / 2, by dsimp only [e]; omega⟩ : Fin M) = k := Fin.ext (by dsimp only [e]; omega)
       rw [h0, h1]
     rw [hpair]
     exact Finset.sum_congr rfl fun k _ => by ring
@@ -1181,19 +1192,18 @@ theorem haar_mra_orthogonal_unet_and_a49_witness :
     have hc0 : haarCoarse M alt = 0 := by
       funext k; unfold haarCoarse; dsimp only [alt]
       have h0 : (2 * k.val) % 2 = 0 := by omega
-      have h1 : ¬ (2 * k.val + 1) % 2 = 0 := by omega
-      simp [h0, h1]
+      simp [h0]
     have hs0 : haarSynth M (haarCoarse M alt) 0 = 0 := by
       rw [hc0]; funext i; unfold haarSynth; split_ifs <;> simp
     refine ⟨hc0, hs0, ?_⟩
     rw [hs0]
-    have h1 : ∀ i : Fin (2 * M), (alt i - 0) ^ 2 = 1 := fun i => by
-      dsimp only [alt]; split_ifs <;> norm_num
+    have h1 : ∀ i : Fin (2 * M), (alt i - (0 : Fin (2 * M) → ℝ) i) ^ 2 = 1 := fun i => by
+      dsimp only [alt, Pi.zero_apply]; split_ifs <;> norm_num
     simp_rw [h1]; simp
   · exact (donoho_stark_uncertainty_and_tightness (N := 6)).2 2 3 (by norm_num) (by norm_num) (by norm_num)
   · have halias := (nyquist_aliasing_folding_and_fno_truncation.2.2.1 (N := 4) (s := 2) (M := 2)
       (by norm_num) (by norm_num) (1 : ZMod 2))
-    exact ⟨halias.1, by simpa using halias.2.2⟩
+    exact ⟨halias.1, by linarith [halias.2.2]⟩
   · intro h
     constructor
     · unfold dft
@@ -1206,7 +1216,9 @@ theorem haar_mra_orthogonal_unet_and_a49_witness :
         show (0 : ZMod 4) ≠ 3 by decide, show (1 : ZMod 4) ≠ 2 by decide,
         show (1 : ZMod 4) ≠ 3 by decide, show (2 : ZMod 4) ≠ 3 by decide,
         or_self, not_false_eq_true]
-      dsimp only [h]; norm_num
+      have h2n : ¬((2 : ZMod 4) = 0 ∨ (2 : ZMod 4) = 1) := by decide
+      have h3n : ¬((3 : ZMod 4) = 0 ∨ (3 : ZMod 4) = 1) := by decide
+      dsimp only [h]; simp only [true_or, or_true, h2n, h3n, ↓reduceIte]; norm_num
     · unfold dft
       have huniv : (Finset.univ : Finset (ZMod 4)) = {0, 1, 2, 3} := by decide
       rw [huniv]
@@ -1222,20 +1234,21 @@ theorem haar_mra_orthogonal_unet_and_a49_witness :
         have : 2 * ↑Real.pi * I * ((2 : ℕ) : ℂ) / ((4 : ℕ) : ℂ) = ↑Real.pi * I := by
           push_cast; ring
         rw [this, Complex.exp_pi_mul_I]
-      dsimp only [h]; norm_num [h0, h1]
+      have h2n : ¬((2 : ZMod 4) = 0 ∨ (2 : ZMod 4) = 1) := by decide
+      have h3n : ¬((3 : ZMod 4) = 0 ∨ (3 : ZMod 4) = 1) := by decide
+      dsimp only [h]
+      simp only [true_or, or_true, h2n, h3n, ↓reduceIte,
+        show (-(2 * 0 : ZMod 4)) = 0 by decide, show (-(2 * 1 : ZMod 4)) = -2 by decide] at h0 h1 ⊢
+      rw [h0, h1]; norm_num
   · intro x
     have hsum : ∑ i : Fin (2 ^ 2), (x i) ^ 2 = 12 := by
       change ∑ i : Fin 4, (x i) ^ 2 = 12
       rw [Fin.sum_univ_four]; norm_num [x]
     have hroot : haarPyramidRoot 2 x = 2 := by
       dsimp only [haarPyramidRoot, haarCoarse]
-      have hx0 : x ⟨0, by decide⟩ = 1 := rfl
-      have hx1 : x ⟨1, by decide⟩ = -1 := rfl
-      have hx2 : x ⟨2, by decide⟩ = 3 := rfl
-      have hx3 : x ⟨3, by decide⟩ = 1 := rfl
       change (((x ⟨0, by decide⟩ + x ⟨1, by decide⟩) / Real.sqrt 2) +
           ((x ⟨2, by decide⟩ + x ⟨3, by decide⟩) / Real.sqrt 2)) / Real.sqrt 2 = 2
-      rw [hx0, hx1, hx2, hx3]
+      dsimp only [x]
       field_simp [hsq2_ne]; rw [hsq2]; norm_num
     have hdet : haarPyramidDetailEnergy 2 x = 8 := by
       have he := haar_pyramid_energy 2 x
