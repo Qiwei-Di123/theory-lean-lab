@@ -423,7 +423,7 @@ private lemma sum_turanPart (n r : ℕ) (hr : 1 ≤ r) :
     · intro u hu; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu ⊢
       exact Fin.ext hu
     · intro u hu; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu
-      exact ⟨u, by simp [congrArg Fin.val hu], rfl⟩
+      exact ⟨u, Finset.mem_filter.mpr ⟨Finset.mem_univ _, congrArg (Fin.val : Fin r → ℕ) hu⟩, rfl⟩
   rw [hcongr]
   exact this.symm
 
