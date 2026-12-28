@@ -173,11 +173,8 @@ lemma quadBilin_sub_right {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (x y z : Fi
 lemma quadBilin_eq_dotProduct_mulVec {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
     (x y : Fin n → ℝ) :
     quadBilin M x y = dotProduct x (M *ᵥ y) := by
-  unfold quadBilin dotProduct Matrix.mulVec
-  refine Finset.sum_congr rfl fun u _ => ?_
-  dsimp only
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun v _ => by ring
+  simp only [quadBilin, dotProduct, Matrix.mulVec, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => by ring
 
 lemma sum_centeredInd {n : ℕ} (hn : 0 < n) (S : Finset (Fin n)) :
     ∑ u : Fin n, centeredInd S u = 0 := by
@@ -1713,7 +1710,7 @@ theorem effective_resistance_and_foster_theorem {n : ℕ}
       have hsplit : ∑ u : Fin n, ∑ v : Fin n, (f u v - fStar u v) * (φ u - φ v) =
           (∑ u : Fin n, φ u * ∑ v : Fin n, (f u v - fStar u v)) +
           (∑ v : Fin n, φ v * ∑ u : Fin n, (f v u - fStar v u)) := by
-        simp_rw [mul_sub, Finset.sum_sub_distrib]
+        conv_lhs => simp_rw [mul_sub, Finset.sum_sub_distrib]
         have h1 : ∑ u : Fin n, ∑ v : Fin n, (f u v - fStar u v) * φ u =
             ∑ u : Fin n, φ u * ∑ v : Fin n, (f u v - fStar u v) :=
           Finset.sum_congr rfl fun u _ => by
@@ -1875,7 +1872,7 @@ theorem effective_resistance_and_foster_theorem {n : ℕ}
       have hsp : ∑ u : Fin n, ∑ v : Fin n, (fStar u v - fStar₂ u v) * (φ₂ u - φ₂ v) =
           (∑ u : Fin n, φ₂ u * ∑ v : Fin n, (fStar u v - fStar₂ u v)) +
           (∑ v : Fin n, φ₂ v * ∑ u : Fin n, (fStar v u - fStar₂ v u)) := by
-        simp_rw [mul_sub, Finset.sum_sub_distrib]
+        conv_lhs => simp_rw [mul_sub, Finset.sum_sub_distrib]
         have h1 : ∑ u : Fin n, ∑ v : Fin n, (fStar u v - fStar₂ u v) * φ₂ u =
             ∑ u : Fin n, φ₂ u * ∑ v : Fin n, (fStar u v - fStar₂ u v) :=
           Finset.sum_congr rfl fun u _ => by
@@ -2108,13 +2105,13 @@ theorem spectral_graph_a47_witness :
         by_cases h1 : k = u <;> by_cases h2 : k = v
         · subst h1; subst h2; simp; ring
         · subst h1; simp [h2]; ring
-        · subst h2; simp [h1, Ne.symm h1]; ring
+        · subst h2; simp [h1, Ne.symm h1]
         · simp [h1, h2, Ne.symm h1]; ring
       simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
         Fintype.card_fin, nsmul_eq_mul, mul_one, Finset.sum_ite_eq']
       by_cases huv : u = v
       · subst huv; simp; ring
-      · simp [huv]; ring
+      · simp [huv]
     let M : Matrix (Fin n) (Fin n) ℝ := ((n : ℝ) ^ 2)⁻¹ • graphLap (completeAdj n)
     have hM_eq : M = spectralPinverse (graphLap_isHermitian hW) := by
       refine spectralPinverse_unique (graphLap_isHermitian hW) ?_ ?_ ?_ ?_
@@ -2200,30 +2197,45 @@ theorem spectral_graph_a47_witness :
       Matrix.of fun u v =>
         if u = v then 5 / 16 else if u.val % 2 = v.val % 2 then -3 / 16 else -1 / 16
     have hL4 : graphLap cycle4Adj = L4 := by
-      ext u v; fin_cases u <;> fin_cases v <;>
-        simp [graphLap, cycle4Adj, L4, Fin.sum_univ_four] <;> norm_num
+      ext u v
+      simp only [graphLap, Matrix.sub_apply, Matrix.diagonal_apply, Matrix.of_apply,
+        cycle4Adj, L4, Fin.sum_univ_four]
+      fin_cases u <;> fin_cases v <;> norm_num
     have hM4_eq : M4 = spectralPinverse (graphLap_isHermitian hC4) := by
+      have hLM4 : L4 * M4 = Matrix.of fun u v => if u = v then (3 / 4 : ℝ) else -1 / 4 := by
+        ext u v
+        simp only [Matrix.mul_apply, L4, M4, Matrix.of_apply, Fin.sum_univ_four]
+        fin_cases u <;> fin_cases v <;> norm_num
+      have hML4 : M4 * L4 = Matrix.of fun u v => if u = v then (3 / 4 : ℝ) else -1 / 4 := by
+        ext u v
+        simp only [Matrix.mul_apply, L4, M4, Matrix.of_apply, Fin.sum_univ_four]
+        fin_cases u <;> fin_cases v <;> norm_num
       refine spectralPinverse_unique (graphLap_isHermitian hC4) ?_ ?_ ?_ ?_
-      · ext u v; fin_cases u <;> fin_cases v <;> simp [M4]
-      · ext u v; rw [hL4]; fin_cases u <;> fin_cases v <;>
-          simp [Matrix.mul_apply, L4, M4, Fin.sum_univ_four] <;> norm_num
-      · ext u v; rw [hL4]; fin_cases u <;> fin_cases v <;>
-          simp [Matrix.mul_apply, L4, M4, Fin.sum_univ_four] <;> norm_num
-      · ext u v; rw [hL4]; fin_cases u <;> fin_cases v <;>
-          simp [Matrix.mul_apply, L4, M4, Fin.sum_univ_four] <;> norm_num
+      · ext u v; simp only [Matrix.transpose_apply, M4, Matrix.of_apply, eq_comm]
+      · rw [hL4, hLM4, hML4]
+      · rw [hL4, hLM4]; ext u v
+        simp only [Matrix.mul_apply, L4, Matrix.of_apply, Fin.sum_univ_four]
+        fin_cases u <;> fin_cases v <;> norm_num
+      · rw [hL4, hML4]; ext u v
+        simp only [Matrix.mul_apply, M4, Matrix.of_apply, Fin.sum_univ_four]
+        fin_cases u <;> fin_cases v <;> norm_num
     have h01 : effRes hC4 0 1 = 3 / 4 := by
       unfold effRes; rw [← hM4_eq]
-      simp [dotProduct, Matrix.mulVec, stdBasis, M4, Fin.sum_univ_four]; norm_num
+      simp only [dotProduct, Matrix.mulVec, stdBasis, M4, Matrix.of_apply, Fin.sum_univ_four]
+      norm_num
     have h02 : effRes hC4 0 2 = 1 := by
       unfold effRes; rw [← hM4_eq]
-      simp [dotProduct, Matrix.mulVec, stdBasis, M4, Fin.sum_univ_four]; norm_num
+      simp only [dotProduct, Matrix.mulVec, stdBasis, M4, Matrix.of_apply, Fin.sum_univ_four]
+      norm_num
     have hfost4 : (1 / 2 : ℝ) * ∑ u : Fin 4, ∑ v : Fin 4, cycle4Adj u v * effRes hC4 u v = 3 := by
       rw [(effective_resistance_and_foster_theorem cycle4Adj hC4).2.2.2.2.2.2.1, ← hM4_eq, hL4]
-      simp [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, L4, M4, Fin.sum_univ_four]
+      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, L4, M4, Matrix.of_apply,
+        Fin.sum_univ_four]
       norm_num
     have heig4 : quadBilin cycle4Adj ![1, -1, 1, -1] ![1, -1, 1, -1] =
         -2 * normSq ![1, -1, 1, -1] := by
-      simp [quadBilin, normSq, cycle4Adj, Fin.sum_univ_four]; norm_num
+      simp only [quadBilin, normSq, cycle4Adj, Matrix.of_apply, Fin.sum_univ_four]
+      norm_num
     exact ⟨h01, h02, hfost4, heig4⟩
   -- 3. Bipartite K_{3,3} (symbolic algebraic verification — instant compile!)
   · have hK33 : IsWeightedGraph k33Adj := by
@@ -2235,7 +2247,8 @@ theorem spectral_graph_a47_witness :
     let T : Finset (Fin 6) := {3, 4, 5}
     have hreg : IsRegularAdj k33Adj 3 := by
       refine ⟨hK33.1, fun u => ?_⟩
-      fin_cases u <;> simp [k33Adj, Fin.sum_univ_six] <;> norm_num
+      simp only [k33Adj, Matrix.of_apply, Fin.sum_univ_six]
+      fin_cases u <;> norm_num
     let L6 : Matrix (Fin 6) (Fin 6) ℝ :=
       Matrix.of fun u v =>
         if u = v then 3 else if (u.val < 3) = (v.val < 3) then 0 else -1
@@ -2243,8 +2256,10 @@ theorem spectral_graph_a47_witness :
       Matrix.of fun u v =>
         if u = v then 1 / 4 else if (u.val < 3) = (v.val < 3) then -1 / 12 else -1 / 36
     have hL6 : graphLap k33Adj = L6 := by
-      ext u v; fin_cases u <;> fin_cases v <;>
-        simp [graphLap, k33Adj, L6, Fin.sum_univ_six] <;> norm_num
+      ext u v
+      simp only [graphLap, Matrix.sub_apply, Matrix.diagonal_apply, Matrix.of_apply,
+        k33Adj, L6, Fin.sum_univ_six]
+      fin_cases u <;> fin_cases v <;> norm_num
     have hLM6 : L6 * M6 = Matrix.of fun u v => if u = v then 5 / 6 else -1 / 6 := by
       ext u v
       simp only [Matrix.mul_apply, L6, M6, Matrix.of_apply, Fin.sum_univ_six]
