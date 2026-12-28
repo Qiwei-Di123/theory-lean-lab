@@ -145,7 +145,12 @@ private lemma aeval_mulVec_eq_mulVec_aeval {n : ℕ} (A : Matrix (Fin n) (Fin n)
     (Polynomial.aeval A p).mulVec (A.mulVec v) =
       (Polynomial.aeval A (Polynomial.X * p)).mulVec v := by
   have hcomm : Polynomial.aeval A p * A = A * Polynomial.aeval A p := by
-    rw [← Polynomial.aeval_X (R := ℝ) A, ← map_mul, ← map_mul, mul_comm p Polynomial.X]
+    calc Polynomial.aeval A p * A
+        = Polynomial.aeval A p * Polynomial.aeval A Polynomial.X := by rw [Polynomial.aeval_X]
+      _ = Polynomial.aeval A (p * Polynomial.X) := (map_mul _ _ _).symm
+      _ = Polynomial.aeval A (Polynomial.X * p) := by rw [mul_comm p Polynomial.X]
+      _ = Polynomial.aeval A Polynomial.X * Polynomial.aeval A p := map_mul _ _ _
+      _ = A * Polynomial.aeval A p := by rw [Polynomial.aeval_X]
   rw [map_mul, Polynomial.aeval_X, Matrix.mulVec_mulVec, hcomm, ← Matrix.mulVec_mulVec]
 
 private lemma aeval_mulVec_X_mul {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
@@ -526,7 +531,7 @@ private lemma cg_invariants {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
           have hr₀_eq' : -A.mulVec (x₀ - xstar) = b - A.mulVec x₀ := hr₀_eq.symm
           have hterm : (Polynomial.aeval A (Polynomial.X * s.pp)).mulVec (x₀ - xstar) =
               -((Polynomial.aeval A s.pp).mulVec (b - A.mulVec x₀)) := by
-            rw [← aeval_mulVec_eq_mulVec_aeval, ← hr₀_eq', Matrix.mulVec_neg]
+            rw [← aeval_mulVec_eq_mulVec_aeval, show A.mulVec (x₀ - xstar) = -(b - A.mulVec x₀) by rw [← hr₀_eq', neg_neg], Matrix.mulVec_neg]
           rw [aeval_mulVec_sub, mul_assoc (Polynomial.C α), aeval_mulVec_C_mul, hterm, smul_neg, sub_neg_eq_add, ← ih.p_poly k le_rfl, ← ih.e_poly k le_rfl]
           abel
       · intro i hi h0; by_cases hik : i < k
@@ -535,7 +540,7 @@ private lemma cg_invariants {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
       · intro i hi h0; by_cases hik : i ≤ k
         · exact ih.res_zero_p_zero i hik h0
         · obtain rfl : i = k + 1 := by omega
-          rw [hnext] at h0 ⊢; simp [p', h0]
+          rw [hnext] at h0 ⊢; dsimp only at h0 ⊢; simp [p', h0]
       · intro i hi; by_cases hik : i ≤ k
         · exact ih.rp_self i hik
         · obtain rfl : i = k + 1 := by omega
@@ -658,9 +663,11 @@ private lemma poly_expand_in_triangular' {k : ℕ} (P : ℕ → Polynomial ℝ)
           Polynomial.eq_C_of_natDegree_eq_zero (by omega)
         have hP_eq : P 0 = Polynomial.C ((P 0).coeff 0) :=
           Polynomial.eq_C_of_natDegree_eq_zero (hdeg 0 h0).1
-        conv_lhs => rw [hq_eq]
-        conv_rhs => rw [hP_eq]
-        rw [← Polynomial.C_mul, div_mul_cancel₀ _ (hdeg 0 h0).2]
+        calc q = Polynomial.C (q.coeff 0) := hq_eq
+          _ = Polynomial.C (q.coeff 0 / (P 0).coeff 0 * (P 0).coeff 0) := by
+              rw [div_mul_cancel₀ _ (hdeg 0 h0).2]
+          _ = Polynomial.C (q.coeff 0 / (P 0).coeff 0) * Polynomial.C ((P 0).coeff 0) := Polynomial.C_mul _ _
+          _ = Polynomial.C (q.coeff 0 / (P 0).coeff 0) * P 0 := by rw [← hP_eq]
       · intro j _ hj; have : j.val ≠ 0 := fun h => hj (Fin.ext h); simp [this]
       · intro habs; exact absurd (Finset.mem_univ _) habs
   | succ d ih =>
@@ -693,7 +700,8 @@ private lemma poly_expand_in_triangular' {k : ℕ} (P : ℕ → Polynomial ℝ)
         Finset.sum_congr rfl fun x hx => by
           have : x.val ≠ d + 1 := fun h => (Finset.mem_erase.mp hx).1 (Fin.ext h)
           simp [this]
-      rw [hrest, if_pos (by rfl : (⟨d + 1, hdk⟩ : Fin k).val = d + 1)]
+      have hval : (⟨d + 1, hdk⟩ : Fin k).val = d + 1 := rfl
+      rw [hrest, if_pos hval]
       have hc0 : c ⟨d + 1, hdk⟩ = 0 := hcz ⟨d + 1, hdk⟩ (by omega)
       have hsum_c : ∑ x ∈ Finset.univ.erase (⟨d + 1, hdk⟩ : Fin k),
             Polynomial.C (c x) * P x = ∑ x : Fin k, Polynomial.C (c x) * P x := by
@@ -849,6 +857,7 @@ theorem conjugate_gradient_krylov_and_chebyshev {n : ℕ}
           rw [hspec, Matrix.mul_assoc, hU1, mul_one]
         change A.mulVec (U.mulVec (Pi.single i 1)) = _
         rw [Matrix.mulVec_mulVec, hstep, ← Matrix.mulVec_mulVec]
+      change dotProduct (U.mulVec (Pi.single i 1)) (A.mulVec vi) = lam i
       rw [hAv, hdot_Ut, Matrix.mulVec_mulVec, hU1, Matrix.one_mulVec]
       simp [dotProduct, Matrix.mulVec_diagonal]
     rw [← hquad]; exact hApd vi hvi_ne
@@ -885,7 +894,10 @@ theorem conjugate_gradient_krylov_and_chebyshev {n : ℕ}
             simp only [Matrix.mul_assoc]
         _ = U * Matrix.diagonal (fun i => lam i * (q.eval (lam i)) ^ 2) * Uᵀ := by
             rw [hU1, mul_one, Matrix.diagonal_mul_diagonal]
-            congr 2; ext i; ring
+            have hdg : Matrix.diagonal (fun i => q.eval (lam i) * lam i * q.eval (lam i)) =
+                Matrix.diagonal (fun i => lam i * (q.eval (lam i)) ^ 2) := by
+              congr 1; ext i; ring
+            rw [hdg]
     have hsymM : M.IsSymm := aeval_symm hAsym q
     unfold aNormSq
     calc dotProduct (M.mulVec v) (A.mulVec (M.mulVec v))
@@ -999,13 +1011,13 @@ theorem conjugate_gradient_krylov_and_chebyshev {n : ℕ}
         have hrad_pos : 0 < rad := by dsimp only [rad]; linarith
         set w := mid / rad
         have hw_eq : w = (c + c⁻¹) / 2 := by
-          have hsk2 : Real.sqrt κ ^ 2 = κ := Real.sq_sqrt hκ_ge1.le
+          have hsk2 : Real.sqrt κ ^ 2 = κ := Real.sq_sqrt (zero_le_one.trans hκ_ge1)
           have hs_ne : Real.sqrt κ - 1 ≠ 0 := by linarith
           have hs_p_ne : Real.sqrt κ + 1 ≠ 0 := by linarith
           have hm_ne : lam_max - lam_min ≠ 0 := by linarith
           dsimp only [w, mid, rad, c]
           field_simp [hs_ne, hs_p_ne, hm_ne, ne_of_gt hmin_pos]
-          rw [show Real.sqrt κ ^ 2 = lam_max / lam_min by rw [hsk2]]
+          rw [hsk2]; dsimp only [κ]
           field_simp [ne_of_gt hmin_pos]
           ring
         have hTw_eq : (A45.chebPoly t).eval w = (c ^ t + (c⁻¹) ^ t) / 2 := by
@@ -1043,8 +1055,8 @@ theorem conjugate_gradient_krylov_and_chebyshev {n : ℕ}
             rw [abs_le]
             have hi := hspec_in i
             constructor
-            · dsimp only [u, mid, rad]; rw [le_div_iff₀ hrad_pos]; linarith [hi.2]
-            · dsimp only [u, mid, rad]; rw [div_le_iff₀ hrad_pos]; linarith [hi.1]
+            · dsimp only [u]; rw [le_div_iff₀ hrad_pos]; dsimp only [mid, rad]; linarith [hi.2]
+            · dsimp only [u]; rw [div_le_iff₀ hrad_pos]; dsimp only [mid, rad]; linarith [hi.1]
           have hTu_abs : |(A45.chebPoly t).eval u| ≤ 1 := by
             have hcos : Real.cos (Real.arccos u) = u :=
               Real.cos_arccos (abs_le.mp hu_abs).1 (abs_le.mp hu_abs).2
@@ -1078,7 +1090,7 @@ noncomputable def rkExpect {m n : ℕ} (A : Fin m → Fin n → ℝ) (b : Fin m 
 (Sharp Friedrichs Angle `c_F^(2t - 1)` in ANY Real Inner Product Space `E`).** -/
 theorem randomized_kaczmarz_and_alt_proj :
     -- (1) Strohmer–Vershynin (2009) Randomized Kaczmarz
-    (∀ {m n : ℕ} (A : Fin m → Fin n → ℝ) (b xstar x₀ : Fin n → ℝ) (lam_min : ℝ),
+    (∀ {m n : ℕ} (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ) (xstar x₀ : Fin n → ℝ) (lam_min : ℝ),
       0 < m →
       (∀ i : Fin m, 0 < dotProduct (A i) (A i)) →
       (∀ i : Fin m, dotProduct (A i) xstar = b i) →
@@ -1222,7 +1234,8 @@ theorem randomized_kaczmarz_and_alt_proj :
                         (∑ i : Fin m, (dotProduct (A i) (x - xstar)) ^ 2) / frobSq := by
                       rw [hsum_p, one_mul, Finset.sum_div]
               rw [heval]
-              have := div_le_div_of_nonneg_right (hlam (x - xstar) hx) hfrob_pos.le
+              have hdiv := div_le_div_of_nonneg_right (hlam (x - xstar) hx) hfrob_pos.le
+              rw [mul_div_right_comm] at hdiv
               linarith
           _ = (1 - lam_min / frobSq) ^ (T + 1) * dotProduct (x - xstar) (x - xstar) := by
               rw [pow_succ]; ring
@@ -1265,7 +1278,8 @@ theorem randomized_kaczmarz_and_alt_proj :
         have h1 := (hPI (PM x)).2 _ hsub
         have h2 := h0 _ hsub
         have : PI (PM x) - PI x = (PM x - PI x) - (PM x - PI (PM x)) := by abel
-        rw [this, inner_sub_left, h2, h1, sub_self]
+        conv_lhs => arg 1; rw [this]
+        rw [inner_sub_left, h2, h1, sub_self]
       exact sub_eq_zero.mp (inner_self_eq_zero.mp hdiff)
     have hPI_zero_PN : ∀ x, PI (PN x) = PI x := by
       intro x
@@ -1279,7 +1293,8 @@ theorem randomized_kaczmarz_and_alt_proj :
         have h1 := (hPI (PN x)).2 _ hsub
         have h2 := h0 _ hsub
         have : PI (PN x) - PI x = (PN x - PI x) - (PN x - PI (PN x)) := by abel
-        rw [this, inner_sub_left, h2, h1, sub_self]
+        conv_lhs => arg 1; rw [this]
+        rw [inner_sub_left, h2, h1, sub_self]
       exact sub_eq_zero.mp (inner_self_eq_zero.mp hdiff)
     have hPM_PI : ∀ x, PM (PI x) = PI x := fun x => hPM_fix _ (hPI x).1.1
     have hPN_PI : ∀ x, PN (PI x) = PI x := fun x => hPN_fix _ (hPI x).1.2
@@ -1311,7 +1326,8 @@ theorem randomized_kaczmarz_and_alt_proj :
       have hsq : ‖PM v‖ ^ 2 = ⟪PM v, v⟫ := by
         have h0 := (hPM v).2 (PM v) hPMv_mem
         rw [inner_sub_left] at h0
-        rw [← real_inner_self_eq_norm_sq, real_inner_comm]; linarith
+        have hcomm : ⟪v, PM v⟫ = ⟪PM v, v⟫ := real_inner_comm _ _
+        rw [← real_inner_self_eq_norm_sq]; linarith
       have habs : ⟪PM v, v⟫ ≤ cF * ‖PM v‖ * ‖v‖ :=
         (le_abs_self _).trans (hF (PM v) hPMv_mem v hv hPMv_PI hPIv)
       by_cases h0 : ‖PM v‖ = 0
@@ -1326,7 +1342,7 @@ theorem randomized_kaczmarz_and_alt_proj :
         rw [Function.iterate_succ_apply', Function.comp_apply, hPI_zero_PN, hPI_zero_PM, ih]
     have hiter_N : ∀ x t, 1 ≤ t → (PN ∘ PM)^[t] x - PI x ∈ N := by
       intro x t ht
-      obtain ⟨s, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega)
+      obtain ⟨s, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.pos_iff_ne_zero.mp ht)
       rw [Function.iterate_succ_apply', Function.comp_apply]
       exact N.sub_mem (hPN _).1 (hPI x).1.2
     have h1 : ∀ x : E, ∀ t : ℕ, 1 ≤ t →
@@ -1337,8 +1353,8 @@ theorem randomized_kaczmarz_and_alt_proj :
       | succ s ih =>
         cases s with
         | zero =>
-          simp only [Function.iterate_one, Function.comp_apply, mul_one,
-            Nat.add_sub_cancel, pow_one]
+          rw [show (2 * (0 + 1) - 1 : ℕ) = 1 by norm_num, pow_one]
+          change ‖PN (PM x) - PI x‖ ≤ cF * ‖x - PI x‖
           have h1eq : PN (PM x) - PI x = PN (PM (x - PI x)) := by
             rw [hPN_sub, hPM_sub]
           have h1PI : PI (PM (x - PI x)) = 0 := by rw [hPI_zero_PM, hPI_sub]
@@ -1350,7 +1366,9 @@ theorem randomized_kaczmarz_and_alt_proj :
           set y := (PN ∘ PM)^[r + 1] x
           have hPIy : PI y = PI x := hiter_PI x (r + 1)
           have hstep_eq : (PN ∘ PM)^[r + 2] x - PI x = PN (PM (y - PI y)) := by
-            rw [Function.iterate_succ_apply', Function.comp_apply, ← hPIy, hPN_sub, hPM_sub]
+            rw [Function.iterate_succ_apply', Function.comp_apply, ← hPIy]
+            change PN (PM y) - PI y = PN (PM (y - PI y))
+            rw [hPN_sub, hPM_sub]
           rw [hstep_eq]
           have hy_N : y - PI y ∈ N := by rw [hPIy]; exact hiter_N x (r + 1) (by omega)
           have hPM_PI0 : PI (PM (y - PI y)) = 0 := by rw [hPI_zero_PM, hPI_sub]
@@ -1378,7 +1396,9 @@ theorem randomized_kaczmarz_and_alt_proj :
         set y := (PM ∘ PN)^[s] u
         obtain ⟨hyM, hyPI⟩ := hiter_M u hu s
         have hstep : (PM ∘ PN)^[s + 1] u - PI u = PM (PN (y - PI y)) := by
-          rw [Function.iterate_succ_apply', Function.comp_apply, ← hyPI, hPM_sub, hPN_sub]
+          rw [Function.iterate_succ_apply', Function.comp_apply, ← hyPI]
+          change PM (PN y) - PI y = PM (PN (y - PI y))
+          rw [hPM_sub, hPN_sub]
         rw [hstep]
         calc ‖PM (PN (y - PI y))‖
             ≤ cF * ‖PN (y - PI y)‖ :=
@@ -1423,7 +1443,7 @@ private lemma exists_sample_median {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) :
         rw [hf]
         have : ((Finset.univ.val.map x).toList.filter (fun t => decide (t < m))).length =
             ((Finset.univ.val.map x).filter (fun t => t < m)).card := by
-          rw [← Multiset.coe_card, Multiset.coe_filter, Multiset.coe_toList]
+          rw [← Multiset.coe_card, ← Multiset.filter_coe, Multiset.coe_toList]
         rw [this, Multiset.filter_map, Multiset.card_map]
         rfl
       rw [hcard_eq]
@@ -1431,7 +1451,8 @@ private lemma exists_sample_median {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) :
       have hsub : ∀ i : Fin sorted.length, n / 2 ≤ i.val → ¬(sorted.get i < m) := by
         intro i hi hlt
         by_cases heq : n / 2 = i.val
-        · exact lt_irrefl m (by simpa [m, idx, show idx = i from Fin.ext heq] using hlt)
+        · have heq' : idx = i := Fin.ext heq
+          rw [← heq'] at hlt; exact lt_irrefl m hlt
         · have hle : m ≤ sorted.get i :=
             (List.pairwise_iff_get.mp hsorted) idx i (by show n / 2 < i.val; omega)
           linarith
@@ -1461,10 +1482,9 @@ private lemma exists_sample_median {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) :
               rw [show sorted = List.ofFn sorted.get from (List.ofFn_get sorted).symm]
               rw [List.ofFn_eq_map, List.filter_map, List.length_map]
               change ((List.finRange sorted.length).filter (fun i => sorted.get i < m)).length = _
-              rw [← Finset.card_def]
               have hnodup := List.nodup_finRange sorted.length
               rw [← List.toFinset_card_of_nodup (hnodup.filter _)]
-              congr 1; ext i; simp [List.mem_filter]
+              apply congrArg Finset.card; ext i; simp [List.mem_filter]
             exact heq_list.le
         _ ≤ n / 2 := hcard_fin.trans hfin_lt.le
     omega
@@ -1478,7 +1498,7 @@ private lemma exists_sample_median {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) :
         rw [hf]
         have : ((Finset.univ.val.map x).toList.filter (fun t => decide (m < t))).length =
             ((Finset.univ.val.map x).filter (fun t => m < t)).card := by
-          rw [← Multiset.coe_card, Multiset.coe_filter, Multiset.coe_toList]
+          rw [← Multiset.coe_card, ← Multiset.filter_coe, Multiset.coe_toList]
         rw [this, Multiset.filter_map, Multiset.card_map]; rfl
       rw [hcard_eq]
       have hsorted := (Finset.univ.val.map x).pairwise_sort (· ≤ ·)
@@ -1488,7 +1508,7 @@ private lemma exists_sample_median {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) :
         rw [List.ofFn_eq_map, List.filter_map, List.length_map]
         change ((List.finRange sorted.length).filter (fun i => m < sorted.get i)).length = _
         rw [← List.toFinset_card_of_nodup ((List.nodup_finRange _).filter _)]
-        congr 1; ext i; simp [List.mem_filter]
+        apply congrArg Finset.card; ext i; simp [List.mem_filter]
       rw [hheq]
       have hcard_fin : (Finset.univ.filter fun i : Fin sorted.length => m < sorted.get i).card ≤
           (Finset.univ.filter fun i : Fin sorted.length => n / 2 < i.val).card :=
@@ -1516,8 +1536,8 @@ private lemma exists_sample_median {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) :
             ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image,
               Finset.mem_attach, Subtype.exists, Finset.mem_range]
             constructor
-            · intro hi; exact ⟨i.val, by omega, rfl⟩
-            · rintro ⟨k, hk, rfl⟩; omega
+            · intro hi; exact ⟨i.val, Nat.lt_succ_of_le hi, rfl⟩
+            · rintro ⟨k, hk, rfl⟩; exact Nat.le_of_lt_succ hk
           rw [this, Finset.card_image_of_injective _ (fun a b h => Subtype.ext (congrArg Fin.val h)),
             Finset.card_attach, Finset.card_range]
         omega
@@ -1703,8 +1723,13 @@ theorem huber_median_and_geometric_median_breakdown :
         have hcp : 0 < c := lt_of_le_of_ne hc (Ne.symm hc0)
         have hdp : 0 < d := lt_of_le_of_ne hd (Ne.symm hd0)
         have hlt : u < v := lt_of_le_of_ne huv heq
-        have huz : u < z := by dsimp only [z]; nlinarith
-        have hzy : z < v := by dsimp only [z]; nlinarith
+        have hvu_pos : 0 < v - u := sub_pos.mpr hlt
+        have hzu_eq : z - u = d * (v - u) := by dsimp only [z]; linear_combination u * hcd
+        have hvz_eq : v - z = c * (v - u) := by dsimp only [z]; linear_combination -v * hcd
+        have hzu_pos : 0 < z - u := by rw [hzu_eq]; exact mul_pos hdp hvu_pos
+        have hvz_pos : 0 < v - z := by rw [hvz_eq]; exact mul_pos hcp hvu_pos
+        have huz : u < z := by linarith
+        have hzy : z < v := by linarith
         have hcont : Continuous (huber δ) := continuous_iff_continuousAt.mpr fun t => (hderiv t).continuousAt
         have hdiff : ∀ t, DifferentiableAt ℝ (huber δ) t := fun t => (hderiv t).differentiableAt
         obtain ⟨c₁, hc₁, hs₁⟩ := exists_deriv_eq_slope (huber δ) huz hcont.continuousOn
@@ -1715,10 +1740,11 @@ theorem huber_median_and_geometric_median_breakdown :
         rw [(hderiv c₂).deriv] at hs₂
         have hslope_le : (huber δ z - huber δ u) / (z - u) ≤ (huber δ v - huber δ z) / (v - z) := by
           rw [← hs₁, ← hs₂]; exact hgrad_mono (hc₁.2.le.trans hc₂.1.le)
-        have hzu_eq : z - u = d * (v - u) := by dsimp only [z]; linear_combination -u * hcd
-        have hvz_eq : v - z = c * (v - u) := by dsimp only [z]; linear_combination v * hcd
-        rw [hzu_eq, hvz_eq, div_le_div_iff₀ (by positivity) (by positivity)] at hslope_le
-        have hvu_pos : 0 < v - u := by linarith
+        rw [hzu_eq, hvz_eq, div_le_div_iff₀ (mul_pos hdp hvu_pos) (mul_pos hcp hvu_pos)] at hslope_le
+        have hscaled : (v - u) * (huber δ z - (c * huber δ u + d * huber δ v)) =
+            (huber δ z - huber δ u) * (c * (v - u)) -
+              (huber δ v - huber δ z) * (d * (v - u)) := by
+          linear_combination -(v - u) * huber δ z * hcd
         nlinarith
       rcases le_total x y with hxy | hyx
       · simpa [smul_eq_mul] using hseg x y a b hxy ha hb hab
@@ -1846,7 +1872,7 @@ theorem huber_median_and_geometric_median_breakdown :
     have hlb : (G.card : ℝ) * (‖m - c‖ - 2 * R) + (Gᶜ.card : ℝ) * (-‖m - c‖) ≤ 0 := by
       calc (G.card : ℝ) * (‖m - c‖ - 2 * R) + (Gᶜ.card : ℝ) * (-‖m - c‖)
           = ∑ _i ∈ G, (‖m - c‖ - 2 * R) + ∑ _i ∈ Gᶜ, (-‖m - c‖) := by
-            simp [Finset.sum_const, nsmul_eq_mul]
+            rw [Finset.sum_const, Finset.sum_const, nsmul_eq_mul, nsmul_eq_mul]
         _ ≤ ∑ i ∈ G, (‖m - x i‖ - ‖c - x i‖) + ∑ i ∈ Gᶜ, (‖m - x i‖ - ‖c - x i‖) :=
             add_le_add (Finset.sum_le_sum hgood) (Finset.sum_le_sum hbad)
         _ ≤ 0 := by rw [← hsplit]; exact hsum_le
@@ -2137,7 +2163,7 @@ theorem blackwell_approachability_and_regret_matching :
       have hsum_eq : ∑ i : Fin d, (v t) i *
           ((∑ r ∈ Finset.range t, v r) - proj (∑ r ∈ Finset.range t, v r)) i =
           ∑ i : Fin d, R i * ((∑ j : Fin d, p t j * ℓ t j) - ℓ t i) :=
-        Finset.sum_congr rfl fun i _ => by rw [hcoord i]; ring
+        Finset.sum_congr rfl fun i _ => by rw [hcoord i]; change ((∑ j : Fin d, p t j * ℓ t j) - ℓ t i) * R i = _; ring
       rw [hsum_eq]
       have hR_nn : ∀ i, 0 ≤ R i := fun i => le_max_left _ _
       by_cases hpos : 0 < ∑ i : Fin d, R i
@@ -2166,7 +2192,9 @@ theorem blackwell_approachability_and_regret_matching :
       have hind : ∀ t : ℕ, ‖sumV t - proj (sumV t)‖ ^ 2 ≤
           (t : ℝ) * (L * Real.sqrt (d : ℝ)) ^ 2 := by
         intro t; induction t with
-        | zero => simp [sumV, proj]
+        | zero =>
+          have h0 : sumV 0 - proj (sumV 0) = 0 := by ext i; simp [sumV, proj]
+          simp [h0]
         | succ t ih =>
           have hmin := proj_dist_sq_le hVI (sumV (t + 1)) (hVI (sumV t)).1
           obtain ⟨s_t, hs_t, hbt⟩ := hblack t
@@ -2214,6 +2242,8 @@ theorem blackwell_approachability_and_regret_matching :
         ∑ r ∈ Finset.range T, ℓ r iStar) / (T : ℝ) ≤ (mT - proj mT) iStar := by
       have hmTi : mT iStar = ((∑ r ∈ Finset.range T, ∑ j : Fin d, p r j * ℓ r j) -
           ∑ r ∈ Finset.range T, ℓ r iStar) / (T : ℝ) := by
+        have h1 : mT iStar = (T : ℝ)⁻¹ * (∑ r ∈ Finset.range T, (v r) iStar) := by simp [mT]
+        rw [h1]
         change (T : ℝ)⁻¹ * (∑ r ∈ Finset.range T, ((∑ j : Fin d, p r j * ℓ r j) - ℓ r iStar)) = _
         rw [Finset.sum_sub_distrib, inv_mul_eq_div]
       rw [← hmTi]
@@ -2320,7 +2350,7 @@ theorem kaczmarz_cg_huber_blackwell_o54_witness :
       set A : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 1 else 0
       have h := (randomized_kaczmarz_and_alt_proj.1 A ![1, 1] ![1, 1] 0 1 (by norm_num)
         (fun i => by fin_cases i <;> simp [A, dotProduct, Fin.sum_univ_two])
-        (fun i => by fin_cases i <;> simp [A, dotProduct, Fin.sum_univ_two])
+        (fun i => by fin_cases i <;> simp [A, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one])
         (by
           have h0 : A 0 = ![1, 0] := by ext j; fin_cases j <;> simp [A]
           have h1 : A 1 = ![0, 1] := by ext j; fin_cases j <;> simp [A]
@@ -2369,13 +2399,14 @@ theorem kaczmarz_cg_huber_blackwell_o54_witness :
       have hiter : ∀ s : ℕ, (PN ∘ PM)^[s + 1] e1 = ((1 / 2 : ℝ) ^ (2 * s + 1)) • eN := by
         intro s; induction s with
         | zero =>
-          simp [Function.iterate_one, Function.comp_apply, PM, PN, he1_self, hinner1N]
+          change ⟪⟪e1, e1⟫ • e1, eN⟫ • eN = ((1 / 2 : ℝ) ^ 1) • eN
+          rw [he1_self, one_smul, hinner1N, pow_one]
         | succ s ih =>
           rw [Function.iterate_succ_apply', Function.comp_apply, ih]
           change ⟪⟪((1 / 2 : ℝ) ^ (2 * s + 1)) • eN, e1⟫ • e1, eN⟫ • eN = _
           rw [real_inner_smul_left, real_inner_smul_left, hinnerN1, hinner1N]
-          congr 1; ring
-      obtain ⟨s, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega)
+          congr 1; push_cast; ring
+      obtain ⟨s, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.pos_iff_ne_zero.mp ht)
       rw [hiter s, norm_smul, Real.norm_of_nonneg (by positivity), heN_norm, mul_one]
       congr 1; omega
   · -- (3) Huber, Median & Geometric Median witnesses
