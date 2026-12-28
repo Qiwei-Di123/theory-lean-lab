@@ -1689,8 +1689,8 @@ theorem kalman_controllability_and_cayley_hamilton {n m p : ℕ}
               (((A ^ (T - 1 - k.val) * B) * (A ^ (T - 1 - k.val) * B)ᵀ).mulVec (Wc⁻¹.mulVec xf)) :=
             Finset.sum_congr rfl fun k _ => by
               simp only [uStar, k.isLt, if_true]
-              rw [← Matrix.dotProduct_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
-                ← Matrix.mulVec_transpose]
+              symm
+              rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
         _ = dotProduct (Wc⁻¹.mulVec xf) (Wc.mulVec (Wc⁻¹.mulVec xf)) := by
             rw [← dotProduct_sum, ← Matrix.sum_mulVec, hrev_gram]
         _ = dotProduct xf (Wc⁻¹.mulVec xf) := by
