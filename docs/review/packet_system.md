@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3c26a68`, committed `2026-12-28 04:32:27 +0000`)
-- **Generated**: `2026-12-28 04:36 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 220 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `220` Lean files (`161,317` lines), **`1394`** public `theorem` declarations, **`541`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=47 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b069b3d`, committed `2026-12-28 05:04:04 +0000`)
+- **Generated**: `2026-12-28 05:10 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 221 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `221` Lean files (`162,314` lines), **`1398`** public `theorem` declarations, **`543`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=47 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -172,6 +172,8 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`O-12`** | `O` | Monotone Operators, Splitting, ADMM & Primal–Dual Optimization | 🟡 PROTOTYPE | `O47` (218th Lean file!) — 4-way equivalence of firm non-expansiveness (`2T-I` non-expansive, `½`-averaged, Pythagorean inequality) & `I-T` closure in any real inner product space `E`; single-valuedness & firm non-expansiveness of scaled resolvents `J_{γA}`; exact Minty duality `J_A + J_{A⁻¹} = I`, convex subdifferential monotonicity, proximal argmin `iff`, & finite-`ℝ` Fenchel–Moreau decomposition; Krasnosel'skii–Mann Fejér monotonicity, residual monotonicity, `‖Tx_t - x_t‖ → 0`, & sharp **`O(1/T)` last-iterate** rate vs. unaveraged reflection `R x = -x` cycling (`2‖x₀‖` forever); exact Douglas–Rachford fixed-point `iff`, `O(1/T)` shadow-gap/dual-sum decay, & Lions–Mercier linear convergence of PR (`√(1-4γμ/(1+γL)²)`) and DR under `μ ≤ L`; exact adjoint-free Boyd et al. (2011) two-block ADMM Lyapunov descent, summable `r_k, s_k → 0`, `O(1/T)` min residual, & He–Yuan (2012) `O(1/T)` ergodic Lagrangian gap, feasibility, and two-sided objective gap. Gap: Minty maximal-monotone surjectivity theorem, extended-real `EReal` subdifferential calculus, stochastic/inexact ADMM, and general primal–dual Chambolle–Pock/PDHG convergence. |
 | **`M-13`** | `M` | Statistical Estimation, Minimax Lower Bounds & Shrinkage Dominance | 🟡 PROTOTYPE | `M47` (219th Lean file!) — exact finite-alphabet `TV` overlap/union identities, Le Cam two-point minimax lower bound (all randomized tests) & exact Neyman–Pearson sharpness, unified Bhattacharyya proof of Bretagnolle–Huber (`½ e^{-KL} ≤ 1-TV`), squared Bretagnolle–Huber (`e^{-KL} ≤ 1-TV²`), & sharp Hellinger Le Cam (`TV ≤ √(H²(2-H²))`), self-contained finite log-sum inequality + multiple-hypothesis Fano (`M ≥ 2`, randomized classifiers), Assouad's hypercube lemma (`TV` & Bretagnolle–Huber `KL` forms), zero-regularity Hammersley–Chapman–Robbins (`(𝔼_q T - 𝔼_p T)² ≤ Var_p(T) χ²(q‖p)`), smooth Cramér–Rao with exact equality `iff` score proportionality, exact `d`-D `HasDerivAt` divergence `div(x/‖x‖²) = (d-2)/‖x‖²`, compact-interval 1D Gaussian Stein's lemma via FTC, exact SURE/James–Stein risk formula (`c* = d - 2` strict dominance over MLE for all `d ≥ 3` vs. `d = 1, 2` failure), and Baranchik positive-part strict dominance on every over-shrunk antipodal pair `{x, -x}`. Gap: continuous `MeasureTheory` `ℝ^d` Bochner-integral Stein's lemma & improper `R → ∞` tails, asymptotic Le Cam LAN / Hájek–Le Cam convolution theorem, and minimax optimality over Besov/Sobolev nonparametric classes. |
 | **`A-13`** | `A` | Spectral Graph Theory, Expanders & Electrical Flows | 🟡 PROTOTYPE | `A47` (220th Lean file!) — sharp two-sided Expander Mixing Lemma `|e(S,T) - (d/n)|S||T|| ≤ λ √(|S||T|(1-|S|/n)(1-|T|/n))` with `λ = max(λ₂, |λ_min|)` (4th-root polarization, correcting loose `λ₂` claim + `K_{3,3}` bipartite counterexample!), one-sided `S = T` EML using only `λ₂`, Hoffman independent-set ratio bound `α(G) ≤ n(-λ_min)/(d-λ_min)` & loopless trace bound `λ_min ≤ -d/(n-1)`, exact Nilli (1991) finite-diameter Alon–Boppana lower bound (`dist(u₀,v₀) ≥ 2r+2` ⇒ `∃ g ⊥ 𝟏, ⟪g,Ag⟫/‖g‖² ≥ 2√(d-1) - (2√(d-1)-1)/r`), spectral Moore–Penrose Laplacian pseudoinverse `L⁺` (zero connectivity assumption!) & uniqueness, effective resistance `R_eff(u,v) = (e_u-e_v)ᵀ L⁺ (e_u-e_v)` metric axioms & componentwise triangle inequality (via discrete harmonic maximum principle!), exact Pythagorean Thomson Dirichlet energy minimization, Rayleigh monotonicity (`W₁ ≤ W₂ ⇒ R_eff₂ ≤ R_eff₁`), Foster's Theorem `½ ∑ W_{uv} R_eff(u,v) = trace(L L⁺) = n - numComps W`, and `K_n` (all `n ≥ 2`), `C_4`, & `K_{3,3}` witnesses. Gap: Ramanujan graph explicit constructions (LPS/MSS interlacing families), spectral sparsification (BSS), and `L_p`/flow-cut duality (`max-flow min-cut`). |
+| **`D-13`** | `D` | Contraction Theory, Planar Non-Oscillation & Kuramoto Synchronization | 🟡 PROTOTYPE | `D47` (221st Lean file!) — Lohmiller–Slotine segment Jacobian-to-monotonicity bridge & exponential contraction `‖x(t)-y(t)‖² ≤ e^{-2ct}‖x(0)-y(0)‖²` in ANY real inner product space `E`, global equilibrium uniqueness, sharp ISS perturbation tube `e^{-ct}‖x₀-y₀‖ + (D/c)(1-e^{-ct})` (via `√(‖w‖²+ε)` limit), Banach Poincaré-map periodic entrainment, Bendixson–Dulac line-integral vanishing (taking Green's identity explicitly); arbitrary-`N` Kuramoto mean-phase drift `ω̄`, gradient-flow dissipation `V̇ = -∑ θ̇_i²`, identical-frequency order-parameter growth `d(r²)/dt = (2/(NK)) ∑ (θ̇_i-ω₀)² ≥ 0`, acute-hemisphere exponential `phaseVar` collapse `e^{-2K(sin δ/(π-δ))t}`; exact `N = 2` Adler reduction & bifurcation at `K_c = |Δω|` (`±√(K²-Δω²)`, saddle-node `0`, Weierstrass tangent half-angle FTC beating period `2π/√(Δω²-K²)`), plus 2D skew, `N = 3` splay (`r² = 0`), and `N = 2` witnesses. Gap: 2D Green's theorem on simply connected Jordan domains, heterogeneous-`ω` Kuramoto critical coupling `K_c` (Strogatz–Mirollo), and LaSalle infinite-time convergence to `r = 1` vs splay. |
+
 
 
 
@@ -312,7 +314,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O46`** (4 thms): O46 (`O-11` | NEW Level-2 Frontier: Acceleration, Composite FISTA & Black-Box Complexity Lower Bounds)
 - **`O47`** (5 thms): O47 (`O-12` | NEW Level-2 Frontier: Monotone Operators, Splitting, ADMM & Primal–Dual Optimization)
 
-### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (46 modules)
+### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (47 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -359,6 +361,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D44`** (4 thms): D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Ch…
 - **`D45`** (4 thms): D45 (`D-11` | New Level-2 Frontier: Reversible Markov Mixing, Cheeger's Inequality & Cutoff Phenomena): — Diri…
 - **`D46`** (4 thms): D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landa…
+- **`D47`** (4 thms): D47 (`D-13` | NEW Level-2 Frontier: Contraction Theory, Planar Non-Oscillation & Kuramoto Synchronization)
 
 ### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (47 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -412,6 +415,108 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D47` — D47 (`D-13` | NEW Level-2 Frontier: Contraction Theory, Planar Non-Oscillation & Kuramoto Synchronization)
+*File*: `TheoryLab/NNSubRiemannian/D47ContractionKuramotoAndAdler.lean` (997 lines | 4 theorems, 2 lemmas, 5 defs)
+
+```lean
+theorem contraction_entrainment_and_bendixson :
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (F : ℝ → E → E) (c : ℝ) (x y : ℝ → E),
+      (∀ t : ℝ, 0 ≤ t → ∀ a b : E, inner ℝ (a - b) (F t a - F t b) ≤ -c * ‖a - b‖ ^ 2) →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt x (F t (x t)) t) →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt y (F t (y t)) t) →
+      ∀ t : ℝ, 0 ≤ t → ‖x t - y t‖ ^ 2 ≤ Real.exp (-2 * c * t) * ‖x 0 - y 0‖ ^ 2) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (F : E → E) (c : ℝ) (xStar yStar : E),
+      0 < c →
+      (∀ a b : E, inner ℝ (a - b) (F a - F b) ≤ -c * ‖a - b‖ ^ 2) →
+      F xStar = 0 → F yStar = 0 → xStar = yStar) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (F : ℝ → E → E) (d : ℝ → E) (c D : ℝ) (x y : ℝ → E),
+      0 < c → 0 ≤ D →
+      (∀ t : ℝ, 0 ≤ t → ∀ a b : E, inner ℝ (a - b) (F t a - F t b) ≤ -c * ‖a - b‖ ^ 2) →
+      (∀ t : ℝ, 0 ≤ t → ‖d t‖ ≤ D) →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt x (F t (x t) + d t) t) →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt y (F t (y t)) t) →
+      ∀ t : ℝ, 0 ≤ t →
+        ‖x t - y t‖ ≤ Real.exp (-c * t) * ‖x 0 - y 0‖ + (D / c) * (1 - Real.exp (-c * t))) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+      (Φ : E → E) (c T : ℝ),
+      0 < c → 0 < T →
+      (∀ a b : E, ‖Φ a - Φ b‖ ≤ Real.exp (-c * T) * ‖a - b‖) →
+      ∃! xStar : E, Φ xStar = xStar ∧
+        ∀ x₀ : E, ∀ k : ℕ, ‖Φ^[k] x₀ - xStar‖ ≤ Real.exp (-c * (k : ℝ) * T) * ‖x₀ - xStar‖) ∧
+    (∀ (f₁ f₂ ρ divRhoF : ℝ × ℝ → ℝ) (I : ℝ) (T : ℝ) (γ : ℝ → ℝ × ℝ),
+      0 < T →
+      (∀ t ∈ Set.Icc 0 T,
+        HasDerivAt (fun s => (γ s).1) (f₁ (γ t)) t ∧
+        HasDerivAt (fun s => (γ s).2) (f₂ (γ t)) t) →
+      I < 0 →
+      (I = ∫ t in (0 : ℝ)..T,
+        ρ (γ t) * (f₁ (γ t) * f₂ (γ t) - f₂ (γ t) * f₁ (γ t))) → False)
+
+theorem kuramoto_gradient_order_and_hemisphere_locking {N : ℕ} (hN : 0 < N)
+    (K : ℝ) (ω : Fin N → ℝ) (θ : ℝ → Fin N → ℝ)
+    (hODE : ∀ t : ℝ, ∀ i : Fin N, HasDerivAt (fun s => θ s i) (kuramotoField N K ω (θ t) i) t) :
+    (∀ t : ℝ,
+      HasDerivAt (fun s => (1 / (N : ℝ)) * ∑ i : Fin N, θ s i)
+        ((1 / (N : ℝ)) * ∑ i : Fin N, ω i) t) ∧
+    (∀ t : ℝ,
+      HasDerivAt (fun s => kuramotoPot N K ω (θ s))
+        (-(∑ i : Fin N, (kuramotoField N K ω (θ t) i) ^ 2)) t) ∧
+    (∀ ω₀ : ℝ, 0 < K → ω = (fun _ => ω₀) → ∀ t : ℝ,
+      HasDerivAt (fun s => orderParamSq N (θ s))
+        ((2 / ((N : ℝ) * K)) * ∑ i : Fin N, (kuramotoField N K ω (θ t) i - ω₀) ^ 2) t ∧
+      0 ≤ (2 / ((N : ℝ) * K)) * ∑ i : Fin N, (kuramotoField N K ω (θ t) i - ω₀) ^ 2) ∧
+    (∀ ω₀ δ : ℝ, 0 < K → 0 < δ → δ < Real.pi → ω = (fun _ => ω₀) →
+      ∀ t : ℝ, 0 ≤ t →
+      (∀ s ∈ Set.Icc 0 t, ∀ i j : Fin N, |θ s i - θ s j| ≤ Real.pi - δ) →
+      phaseVar N (θ t) ≤
+        Real.exp (-2 * K * (Real.sin δ / (Real.pi - δ)) * t) * phaseVar N (θ 0))
+
+theorem adler_bifurcation_and_two_oscillator_period :
+    (∀ (K : ℝ) (ω : Fin 2 → ℝ) (θ : ℝ → Fin 2 → ℝ),
+      (∀ t i, HasDerivAt (fun s => θ s i) (kuramotoField 2 K ω (θ t) i) t) →
+      ∀ t, HasDerivAt (fun s => θ s 0 - θ s 1)
+        ((ω 0 - ω 1) - K * Real.sin (θ t 0 - θ t 1)) t) ∧
+    (∀ dω K : ℝ, |dω| < K →
+      let φStar := Real.arcsin (dω / K)
+      let lam := Real.sqrt (K ^ 2 - dω ^ 2)
+      0 < lam ∧
+      (-Real.pi / 2 < φStar ∧ φStar < Real.pi / 2) ∧
+      (dω - K * Real.sin φStar = 0 ∧
+       HasDerivAt (fun φ => dω - K * Real.sin φ) (-lam) φStar) ∧
+      (dω - K * Real.sin (Real.pi - φStar) = 0 ∧
+       HasDerivAt (fun φ => dω - K * Real.sin φ) lam (Real.pi - φStar))) ∧
+    (∀ dω K : ℝ, 0 < K → |dω| = K →
+      let φc := if 0 ≤ dω then Real.pi / 2 else -Real.pi / 2
+      dω - K * Real.sin φc = 0 ∧
+      HasDerivAt (fun φ => dω - K * Real.sin φ) 0 φc) ∧
+    (∀ dω K : ℝ, 0 ≤ K → K < dω →
+      (∀ φ : ℝ, dω - K ≤ dω - K * Real.sin φ ∧ 0 < dω - K) ∧
+      (∀ φ : ℝ, -Real.pi < φ → φ < Real.pi →
+        HasDerivAt (adlerAntideriv dω K) (1 / (dω - K * Real.sin φ)) φ) ∧
+      Tendsto (fun ε : ℝ => ∫ φ in (-Real.pi + ε)..(Real.pi - ε),
+          1 / (dω - K * Real.sin φ))
+        (𝓝[>] 0) (𝓝 (2 * Real.pi / Real.sqrt (dω ^ 2 - K ^ 2))))
+
+theorem contraction_kuramoto_d47_witness :
+    (∀ x y : ℝ × ℝ,
+      (x.1 - y.1) * ((-x.1 - x.2) - (-y.1 - y.2)) +
+      (x.2 - y.2) * ((x.1 - x.2) - (y.1 - y.2)) =
+      -((x.1 - y.1) ^ 2 + (x.2 - y.2) ^ 2)) ∧
+    (let θSplay : Fin 3 → ℝ := ![0, 2 * Real.pi / 3, 4 * Real.pi / 3]
+     orderParamSq 3 θSplay = 0 ∧
+     ∀ i : Fin 3, kuramotoField 3 1 (fun _ => 0) θSplay i = 0) ∧
+    (Real.sin (Real.pi / 2) / (Real.pi - Real.pi / 2) = 2 / Real.pi) ∧
+    (1 - 2 * Real.sin (Real.pi / 6) = 0 ∧
+     HasDerivAt (fun φ => 1 - 2 * Real.sin φ) (-Real.sqrt 3) (Real.pi / 6) ∧
+     1 - 2 * Real.sin (5 * Real.pi / 6) = 0 ∧
+     HasDerivAt (fun φ => 1 - 2 * Real.sin φ) (Real.sqrt 3) (5 * Real.pi / 6) ∧
+     2 * Real.pi / Real.sqrt ((2 : ℝ) ^ 2 - (1 : ℝ) ^ 2) = 2 * Real.pi / Real.sqrt 3)
+
+```
 
 ### `A47` — A47 (`A-13` | NEW Level-2 Frontier: Spectral Graph Theory, Expanders & Electrical Flows)
 *File*: `TheoryLab/NNSubRiemannian/A47ExpanderMixingAlonBoppanaAndResistance.lean` (2420 lines | 3 theorems, 46 lemmas, 24 defs)
@@ -476,137 +581,5 @@ theorem spectral_graph_a47_witness :
     (∀ (n : ℕ) (hn : 2 ≤ n),
       let W := completeAdj n
       have hW : IsWeightedGraph W
-
-```
-
-### `M47` — M47 (`M-13` | NEW Level-2 Frontier: Statistical Estimation, Minimax Lower Bounds & Shrinkage Dominance)
-*File*: `TheoryLab/NNSubRiemannian/M47MinimaxLowerBoundsCramerRaoAndJamesStein.lean` (1104 lines | 4 theorems, 0 lemmas, 13 defs)
-
-```lean
-theorem le_cam_fano_and_assouad_lower_bounds {ι : Type*} [Fintype ι] :
-    (∀ (p q : ι → ℝ),
-      m47IsSimplex p → m47IsSimplex q →
-        (∑ x, min (p x) (q x) = 1 - m47TV p q) ∧
-        (∑ x, max (p x) (q x) = 1 + m47TV p q) ∧
-        (0 ≤ m47TV p q ∧ m47TV p q ≤ 1)) ∧
-    (∀ (p q test : ι → ℝ),
-      m47IsSimplex p → m47IsSimplex q → (∀ x, 0 ≤ test x ∧ test x ≤ 1) →
-        1 - m47TV p q ≤ ∑ x, p x * test x + ∑ x, q x * (1 - test x) ∧
-        (1 / 2 : ℝ) * (1 - m47TV p q) ≤
-          max (∑ x, p x * test x) (∑ x, q x * (1 - test x)) ∧
-        (let npTest : ι → ℝ := fun x => if q x < p x then 0 else 1
-         (∀ x, 0 ≤ npTest x ∧ npTest x ≤ 1) ∧
-         ∑ x, p x * npTest x + ∑ x, q x * (1 - npTest x) = 1 - m47TV p q)) ∧
-    (∀ (p q : ι → ℝ),
-      m47IsPosSimplex p → m47IsPosSimplex q →
-        Real.exp (-m47KL p q) ≤ 1 - (m47TV p q) ^ 2 ∧
-        (1 / 2 : ℝ) * Real.exp (-m47KL p q) ≤ 1 - m47TV p q ∧
-        (m47TV p q) ^ 2 ≤ m47HellSq p q * (2 - m47HellSq p q) ∧
-        m47TV p q ≤ Real.sqrt (m47HellSq p q * (2 - m47HellSq p q))) ∧
-    (∀ (M : ℕ) (P : Fin M → ι → ℝ) (Q : ι → ℝ) (q : ι → Fin M → ℝ),
-      2 ≤ M → (∀ i, m47IsPosSimplex (P i)) → m47IsPosSimplex Q →
-      (∀ x, m47IsSimplex (q x)) →
-        let pErr := (M : ℝ)⁻¹ * ∑ i : Fin M, (1 - ∑ x, P i x * q x i)
-        1 - ((M : ℝ)⁻¹ * ∑ i : Fin M, m47KL (P i) Q + Real.log 2) / Real.log (M : ℝ) ≤ pErr) ∧
-    (∀ (d : ℕ) (P : (Fin d → Bool) → ι → ℝ)
-      (T : ι → Fin d → Bool) (δ α : ℝ),
-      (∀ v, m47IsPosSimplex (P v)) →
-      (∀ v j, m47TV (P v) (P (m47FlipAt j v)) ≤ δ) →
-      (∀ v j, m47KL (P v) (P (m47FlipAt j v)) ≤ α) →
-        let avgHam := ((2 : ℝ) ^ d)⁻¹ * ∑ v : Fin d → Bool,
-          ∑ x, P v x * (m47Hamming (T x) v : ℝ)
-        ((d : ℝ) / 2) * (1 - δ) ≤ avgHam ∧
-        ((d : ℝ) / 4) * Real.exp (-α) ≤ avgHam)
-
-theorem hammersley_chapman_robbins_and_cramer_rao {ι : Type*} [Fintype ι] :
-    (∀ (p q T : ι → ℝ),
-      m47IsPosSimplex p → m47IsSimplex q →
-        (m47Mean q T - m47Mean p T) ^ 2 ≤ m47Var p T * m47ChiSq q p ∧
-        (0 < m47ChiSq q p → (m47Mean q T - m47Mean p T) ^ 2 / m47ChiSq q p ≤ m47Var p T)) ∧
-    (∀ (p : ℝ → ι → ℝ) (p' T : ι → ℝ) (θ : ℝ),
-      m47IsPosSimplex (p θ) →
-      (∀ t, ∑ x, p t x = 1) →
-      (∀ x, HasDerivAt (fun t => p t x) (p' x) θ) →
-        let score : ι → ℝ := fun x => p' x / p θ x
-        let I : ℝ := ∑ x, p θ x * (score x) ^ 2
-        let m' : ℝ := ∑ x, p' x * T x
-        HasDerivAt (fun t => m47Mean (p t) T) m' θ ∧
-        ∑ x, p' x = 0 ∧
-        0 ≤ I ∧
-        m' ^ 2 ≤ m47Var (p θ) T * I ∧
-        (m' = 1 → 0 < I ∧ I⁻¹ ≤ m47Var (p θ) T) ∧
-        (0 < I →
-          (m' ^ 2 = m47Var (p θ) T * I ↔
-            ∀ x, T x - m47Mean (p θ) T = (m' / I) * score x)))
-
-theorem james_stein_inadmissibility_and_positive_part :
-    (∀ (d : ℕ) (x : Fin d → ℝ),
-      let r2 : ℝ := ∑ j : Fin d, (x j) ^ 2
-      0 < r2 →
-      ∃ divCoord : Fin d → ℝ,
-        (∀ i : Fin d, HasDerivAt
-          (fun t => t / ∑ j : Fin d, (Function.update x i t j) ^ 2) (divCoord i) (x i)) ∧
-        ∑ i : Fin d, divCoord i = ((d : ℝ) - 2) / r2) ∧
-    (∀ (μ σ a b : ℝ) (g g' : ℝ → ℝ),
-      0 < σ →
-      (∀ x, HasDerivAt g (g' x) x) →
-      ContinuousOn g' (Set.Icc a b) →
-      ContinuousOn g (Set.Icc a b) →
-      a ≤ b →
-        (∫ x in a..b, (x - μ) * g x * m47Gauss1d μ σ x) =
-          σ ^ 2 * (∫ x in a..b, g' x * m47Gauss1d μ σ x) -
-          σ ^ 2 * (g b * m47Gauss1d μ σ b - g a * m47Gauss1d μ σ a)) ∧
-    (∀ (d : ℕ) (σ c E_invNormSq E_cross : ℝ),
-      0 < σ → 0 < E_invNormSq →
-      E_cross = ((d : ℝ) - 2) * σ ^ 2 * E_invNormSq →
-        ((d : ℝ) * σ ^ 2 - 2 * c * σ ^ 2 * E_cross + c ^ 2 * σ ^ 4 * E_invNormSq =
-          jsRisk d σ c E_invNormSq) ∧
-        (jsRisk d σ ((d : ℝ) - 2) E_invNormSq ≤ jsRisk d σ c E_invNormSq) ∧
-        (3 ≤ d → 0 < c → c < 2 * ((d : ℝ) - 2) →
-          jsRisk d σ c E_invNormSq < (d : ℝ) * σ ^ 2) ∧
-        (3 ≤ d →
-          jsRisk d σ ((d : ℝ) - 2) E_invNormSq =
-            (d : ℝ) * σ ^ 2 - ((d : ℝ) - 2) ^ 2 * σ ^ 4 * E_invNormSq ∧
-          jsRisk d σ ((d : ℝ) - 2) E_invNormSq < (d : ℝ) * σ ^ 2) ∧
-        (d = 2 → c ≠ 0 → 2 * σ ^ 2 < jsRisk d σ c E_invNormSq) ∧
-        (d = 1 → 0 < c → σ ^ 2 < jsRisk d σ c E_invNormSq)) ∧
-    (∀ (d : ℕ) (x θ : EuclideanSpace ℝ (Fin d)) (σ α : ℝ),
-      0 < σ → 1 < α → x ≠ 0 →
-        let w : EuclideanSpace ℝ (Fin d) → ℝ :=
-          fun y => Real.exp (-(‖y - θ‖ ^ 2) / (2 * σ ^ 2))
-        w x * ‖(0 : EuclideanSpace ℝ (Fin d)) - θ‖ ^ 2 +
-          w (-x) * ‖(0 : EuclideanSpace ℝ (Fin d)) - θ‖ ^ 2 <
-        w x * ‖(1 - α) • x - θ‖ ^ 2 +
-          w (-x) * ‖(1 - α) • (-x) - θ‖ ^ 2)
-
-theorem estimation_lower_bounds_m47_witness :
-    (let p : Bool → ℝ := fun b => if b then 1 / 4 else 3 / 4
-     let q : Bool → ℝ := fun b => if b then 3 / 4 else 1 / 4
-     m47TV p q = 1 / 2 ∧
-     m47HellSq p q = 1 - Real.sqrt 3 / 2 ∧
-     (m47TV p q) ^ 2 = m47HellSq p q * (2 - m47HellSq p q) ∧
-     (1 / 2 : ℝ) * Real.exp (-m47KL p q) ≤ 1 - m47TV p q ∧
-     (1 / 2 : ℝ) ≤ (4 : ℝ)⁻¹ * ∑ i : Fin 4, (1 - ∑ b : Bool, p b * (if i = 0 then (1 : ℝ) else 0))) ∧
-    (let pFam : ℝ → Bool → ℝ := fun θ b => if b then θ else 1 - θ
-     let T : Bool → ℝ := fun b => if b then 1 else 0
-     let I : ℝ := 16 / 3
-     m47Var (pFam (1 / 4)) T = 3 / 16 ∧
-     m47Var (pFam (1 / 4)) T * I = 1 ∧
-     m47ChiSq (pFam (1 / 2)) (pFam (1 / 4)) = 1 / 3 ∧
-     (m47Mean (pFam (1 / 2)) T - m47Mean (pFam (1 / 4)) T) ^ 2 /
-       m47ChiSq (pFam (1 / 2)) (pFam (1 / 4)) = m47Var (pFam (1 / 4)) T) ∧
-    (jsRisk 3 1 1 (1 / 2) = 5 / 2 ∧ jsRisk 3 1 1 (1 / 2) < 3 ∧
-     jsRisk 3 1 2 (1 / 2) = 3 ∧
-     jsRisk 2 1 1 (1 / 2) = 5 / 2 ∧ 2 < jsRisk 2 1 1 (1 / 2) ∧
-     jsRisk 1 1 1 (1 / 2) = 5 / 2 ∧ 1 < jsRisk 1 1 1 (1 / 2) ∧
-     (let x : Fin 3 → ℝ := ![1, 0, 0]
-      let r2 : ℝ := ∑ j : Fin 3, (x j) ^ 2
-      ((3 : ℝ) - 2) / r2 = 1)) ∧
-    (let x : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![1, 0, 0]
-     let w : EuclideanSpace ℝ (Fin 3) → ℝ := fun y => Real.exp (-(‖y - x‖ ^ 2) / 2)
-     w x * ‖(0 : EuclideanSpace ℝ (Fin 3)) - x‖ ^ 2 +
-       w (-x) * ‖(0 : EuclideanSpace ℝ (Fin 3)) - x‖ ^ 2 <
-     w x * ‖(1 - (2 : ℝ)) • x - x‖ ^ 2 +
-       w (-x) * ‖(1 - (2 : ℝ)) • (-x) - x‖ ^ 2)
 
 ```

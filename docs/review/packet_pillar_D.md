@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3c26a68`, committed `2026-12-28 04:32:27 +0000`)
-- **Generated**: `2026-12-28 04:36 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 220 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `220` Lean files (`161,317` lines), **`1394`** public `theorem` declarations, **`541`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=47 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b069b3d`, committed `2026-12-28 05:04:04 +0000`)
+- **Generated**: `2026-12-28 05:10 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 221 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `221` Lean files (`162,314` lines), **`1398`** public `theorem` declarations, **`543`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=47 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=2
 
 ---
-## All 46 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 47 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -4147,5 +4147,107 @@ theorem curie_weiss_d46_witness :
       (1 / 4 : ℝ) < 1 / Real.sqrt ((1 : ℝ)⁻¹ ^ 2 + (2 / 3) * 20)) ∧
     (curieWeissZ 2 1 1 0 = 2 + 2 * Real.exp 1 ∧
       (3 : ℝ)⁻¹ * Real.exp (-2 * curieWeissFreeEnergy 1 1 0 0) ≤ curieWeissZ 2 1 1 0)
+
+```
+
+### `D47` — D47 (`D-13` | NEW Level-2 Frontier: Contraction Theory, Planar Non-Oscillation & Kuramoto Synchronization)
+*File*: `TheoryLab/NNSubRiemannian/D47ContractionKuramotoAndAdler.lean` (997 lines | 4 theorems, 2 lemmas, 5 defs)
+
+```lean
+theorem contraction_entrainment_and_bendixson :
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (F : ℝ → E → E) (c : ℝ) (x y : ℝ → E),
+      (∀ t : ℝ, 0 ≤ t → ∀ a b : E, inner ℝ (a - b) (F t a - F t b) ≤ -c * ‖a - b‖ ^ 2) →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt x (F t (x t)) t) →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt y (F t (y t)) t) →
+      ∀ t : ℝ, 0 ≤ t → ‖x t - y t‖ ^ 2 ≤ Real.exp (-2 * c * t) * ‖x 0 - y 0‖ ^ 2) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (F : E → E) (c : ℝ) (xStar yStar : E),
+      0 < c →
+      (∀ a b : E, inner ℝ (a - b) (F a - F b) ≤ -c * ‖a - b‖ ^ 2) →
+      F xStar = 0 → F yStar = 0 → xStar = yStar) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (F : ℝ → E → E) (d : ℝ → E) (c D : ℝ) (x y : ℝ → E),
+      0 < c → 0 ≤ D →
+      (∀ t : ℝ, 0 ≤ t → ∀ a b : E, inner ℝ (a - b) (F t a - F t b) ≤ -c * ‖a - b‖ ^ 2) →
+      (∀ t : ℝ, 0 ≤ t → ‖d t‖ ≤ D) →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt x (F t (x t) + d t) t) →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt y (F t (y t)) t) →
+      ∀ t : ℝ, 0 ≤ t →
+        ‖x t - y t‖ ≤ Real.exp (-c * t) * ‖x 0 - y 0‖ + (D / c) * (1 - Real.exp (-c * t))) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+      (Φ : E → E) (c T : ℝ),
+      0 < c → 0 < T →
+      (∀ a b : E, ‖Φ a - Φ b‖ ≤ Real.exp (-c * T) * ‖a - b‖) →
+      ∃! xStar : E, Φ xStar = xStar ∧
+        ∀ x₀ : E, ∀ k : ℕ, ‖Φ^[k] x₀ - xStar‖ ≤ Real.exp (-c * (k : ℝ) * T) * ‖x₀ - xStar‖) ∧
+    (∀ (f₁ f₂ ρ divRhoF : ℝ × ℝ → ℝ) (I : ℝ) (T : ℝ) (γ : ℝ → ℝ × ℝ),
+      0 < T →
+      (∀ t ∈ Set.Icc 0 T,
+        HasDerivAt (fun s => (γ s).1) (f₁ (γ t)) t ∧
+        HasDerivAt (fun s => (γ s).2) (f₂ (γ t)) t) →
+      I < 0 →
+      (I = ∫ t in (0 : ℝ)..T,
+        ρ (γ t) * (f₁ (γ t) * f₂ (γ t) - f₂ (γ t) * f₁ (γ t))) → False)
+
+theorem kuramoto_gradient_order_and_hemisphere_locking {N : ℕ} (hN : 0 < N)
+    (K : ℝ) (ω : Fin N → ℝ) (θ : ℝ → Fin N → ℝ)
+    (hODE : ∀ t : ℝ, ∀ i : Fin N, HasDerivAt (fun s => θ s i) (kuramotoField N K ω (θ t) i) t) :
+    (∀ t : ℝ,
+      HasDerivAt (fun s => (1 / (N : ℝ)) * ∑ i : Fin N, θ s i)
+        ((1 / (N : ℝ)) * ∑ i : Fin N, ω i) t) ∧
+    (∀ t : ℝ,
+      HasDerivAt (fun s => kuramotoPot N K ω (θ s))
+        (-(∑ i : Fin N, (kuramotoField N K ω (θ t) i) ^ 2)) t) ∧
+    (∀ ω₀ : ℝ, 0 < K → ω = (fun _ => ω₀) → ∀ t : ℝ,
+      HasDerivAt (fun s => orderParamSq N (θ s))
+        ((2 / ((N : ℝ) * K)) * ∑ i : Fin N, (kuramotoField N K ω (θ t) i - ω₀) ^ 2) t ∧
+      0 ≤ (2 / ((N : ℝ) * K)) * ∑ i : Fin N, (kuramotoField N K ω (θ t) i - ω₀) ^ 2) ∧
+    (∀ ω₀ δ : ℝ, 0 < K → 0 < δ → δ < Real.pi → ω = (fun _ => ω₀) →
+      ∀ t : ℝ, 0 ≤ t →
+      (∀ s ∈ Set.Icc 0 t, ∀ i j : Fin N, |θ s i - θ s j| ≤ Real.pi - δ) →
+      phaseVar N (θ t) ≤
+        Real.exp (-2 * K * (Real.sin δ / (Real.pi - δ)) * t) * phaseVar N (θ 0))
+
+theorem adler_bifurcation_and_two_oscillator_period :
+    (∀ (K : ℝ) (ω : Fin 2 → ℝ) (θ : ℝ → Fin 2 → ℝ),
+      (∀ t i, HasDerivAt (fun s => θ s i) (kuramotoField 2 K ω (θ t) i) t) →
+      ∀ t, HasDerivAt (fun s => θ s 0 - θ s 1)
+        ((ω 0 - ω 1) - K * Real.sin (θ t 0 - θ t 1)) t) ∧
+    (∀ dω K : ℝ, |dω| < K →
+      let φStar := Real.arcsin (dω / K)
+      let lam := Real.sqrt (K ^ 2 - dω ^ 2)
+      0 < lam ∧
+      (-Real.pi / 2 < φStar ∧ φStar < Real.pi / 2) ∧
+      (dω - K * Real.sin φStar = 0 ∧
+       HasDerivAt (fun φ => dω - K * Real.sin φ) (-lam) φStar) ∧
+      (dω - K * Real.sin (Real.pi - φStar) = 0 ∧
+       HasDerivAt (fun φ => dω - K * Real.sin φ) lam (Real.pi - φStar))) ∧
+    (∀ dω K : ℝ, 0 < K → |dω| = K →
+      let φc := if 0 ≤ dω then Real.pi / 2 else -Real.pi / 2
+      dω - K * Real.sin φc = 0 ∧
+      HasDerivAt (fun φ => dω - K * Real.sin φ) 0 φc) ∧
+    (∀ dω K : ℝ, 0 ≤ K → K < dω →
+      (∀ φ : ℝ, dω - K ≤ dω - K * Real.sin φ ∧ 0 < dω - K) ∧
+      (∀ φ : ℝ, -Real.pi < φ → φ < Real.pi →
+        HasDerivAt (adlerAntideriv dω K) (1 / (dω - K * Real.sin φ)) φ) ∧
+      Tendsto (fun ε : ℝ => ∫ φ in (-Real.pi + ε)..(Real.pi - ε),
+          1 / (dω - K * Real.sin φ))
+        (𝓝[>] 0) (𝓝 (2 * Real.pi / Real.sqrt (dω ^ 2 - K ^ 2))))
+
+theorem contraction_kuramoto_d47_witness :
+    (∀ x y : ℝ × ℝ,
+      (x.1 - y.1) * ((-x.1 - x.2) - (-y.1 - y.2)) +
+      (x.2 - y.2) * ((x.1 - x.2) - (y.1 - y.2)) =
+      -((x.1 - y.1) ^ 2 + (x.2 - y.2) ^ 2)) ∧
+    (let θSplay : Fin 3 → ℝ := ![0, 2 * Real.pi / 3, 4 * Real.pi / 3]
+     orderParamSq 3 θSplay = 0 ∧
+     ∀ i : Fin 3, kuramotoField 3 1 (fun _ => 0) θSplay i = 0) ∧
+    (Real.sin (Real.pi / 2) / (Real.pi - Real.pi / 2) = 2 / Real.pi) ∧
+    (1 - 2 * Real.sin (Real.pi / 6) = 0 ∧
+     HasDerivAt (fun φ => 1 - 2 * Real.sin φ) (-Real.sqrt 3) (Real.pi / 6) ∧
+     1 - 2 * Real.sin (5 * Real.pi / 6) = 0 ∧
+     HasDerivAt (fun φ => 1 - 2 * Real.sin φ) (Real.sqrt 3) (5 * Real.pi / 6) ∧
+     2 * Real.pi / Real.sqrt ((2 : ℝ) ^ 2 - (1 : ℝ) ^ 2) = 2 * Real.pi / Real.sqrt 3)
 
 ```

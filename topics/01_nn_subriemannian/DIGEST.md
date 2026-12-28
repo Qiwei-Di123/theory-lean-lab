@@ -6593,3 +6593,45 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1937` 条声明（`55785` 常量）`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **ALL KERNEL AXIOMS CLEAN!**
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 220 个 Lean 文件，开辟全新 `A-13` 前沿！下一步按 `{M, A, D, O}` 轮换开辟全新 `D-13` 前沿 `D47` [Lohmiller–Slotine 收缩理论、Bendixson–Dulac、Kuramoto 振子同步与 Adler 分岔/拍频周期]！**）。
 ---
+
+## 2026-12-28 · D47 验真卡片：【开辟全新 Level-2 前沿 `D-13` · **第 221 个 Lean 文件！**】Lohmiller–Slotine 收缩理论、Kuramoto 振子同步与 Adler 锁相分岔/拍频周期
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理 + 2 条核心引理，0 `sorry`、0 错误、0 自定义公理**；仅 1 条无害未使用变量提示 `divRhoF`；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52228682797` / `job 161511218348` / `commit b069b3d`，`3356/3356` jobs，`D47` 编译 **`11s`**，`check_integrity.py` **221** 文件通过，`Checked 1943 declarations (visited 55823 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **ALL KERNEL AXIOMS CLEAN!**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D47ContractionKuramotoAndAdler.lean`
+
+### 一句话白话
+**开辟全新前沿 `D-13`（收缩理论、平面无周期轨道判据与耦合振子同步），一次在 Lean 4 里锁死三条非线性动力学大定理：任意希尔伯特空间上的收缩与周期同步（含锐 ISS 扰动管）、任意 `N` 个 Kuramoto 振子的序参量单调增长与半球指数锁相、以及 `N = 2` Adler 振子在 `K_c = |Δω|` 处的精确鞍结分岔与拍频周期 `2π / √(Δω² - K²)`！**
+1. **Lohmiller–Slotine 收缩理论、周期夹带与 Bendixson–Dulac（`contraction_entrainment_and_bendixson` + `contraction_of_jacobian`）**：
+   - 在**任意**实内积空间 `E` 上：先由线段中值不等式把雅可比收缩 `⟪v, DF(x) v⟫ ≤ -c ‖v‖²` 桥接到单边 Lipschitz 条件 `⟪a - b, F t a - F t b⟫ ≤ -c ‖a - b‖²`；
+   - 任意两条轨线指数靠近 `‖x(t) - y(t)‖² ≤ e^{-2ct} ‖x(0) - y(0)‖²`，`c > 0` 时平衡点全球唯一；
+   - **锐 ISS 输入-状态扰动管**（用光滑 `√(‖w‖² + ε)` 再令 `ε → 0⁺`）：有界扰动 `‖d(t)‖ ≤ D` 下，`‖x(t) - y(t)‖ ≤ e^{-ct} ‖x(0) - y(0)‖ + (D / c)(1 - e^{-ct})`；
+   - 完备空间 `E` 上任意 `e^{-cT}`-收缩 Poincaré 映射 `Φ` 存在唯一吸引不动点，按 `e^{-ckT}` 几何收敛；
+   - 2D Bendixson–Dulac 线积分归零矛盾（若 `I = ∫_0^T ρ(f₁ f₂ - f₂ f₁) dt` 且 `I < 0` 则导出 `False`）。
+2. **Kuramoto 梯度流、序参量增长与半球指数同步（`kuramoto_gradient_order_and_hemisphere_locking` + `mul_sin_ge_of_abs_le`）**：
+   - 对任意 `N` 个振子 `θ̇_i = ω_i + (K / N) ∑_j sin(θ_j - θ_i)`：精确平均相位漂移 `d/dt((1/N)∑ θ_i) = (1/N)∑ ω_i`，精确梯度势耗散 `V̇ = -∑ θ̇_i² ≤ 0`；
+   - 同频（`ω_i = ω₀, K > 0`）**序参量单调增长恒等式**：`d(r²)/dt = (2 / (N K)) ∑ (θ̇_i - ω₀)² ≥ 0`（仅在刚体旋转时为零！）；
+   - **半球指数锁相**：借凹性引理 `x sin x ≥ (sin δ / (π - δ)) x²`（`|x| ≤ π - δ`），只要轨线保持 `|θ_i - θ_j| ≤ π - δ`，相位方差就以 **`e^{-2 K sin δ / (π - δ) · t}`** 指数坍缩！
+3. **`N = 2` Adler 锁相分岔与精确拍频周期（`adler_bifurcation_and_two_oscillator_period`）**：
+   - 精确约化为 `φ̇ = Δω - K sin φ`，在 **`K_c = |Δω|`** 发生完整相变：
+     - **超临界（`|Δω| < K`）**：稳定锁相点 `φ* = arcsin(Δω/K) ∈ (-π/2, π/2)` 特征值 `-√(K² - Δω²) < 0`，不稳定点 `π - φ*` 特征值 `+√(K² - Δω²) > 0`；
+     - **临界（`|Δω| = K`）**：鞍结相切平衡点，导数精确为 `0`；
+     - **亚临界（`0 ≤ K < Δω`）**：严格漂移 `≥ Δω - K > 0`，由 Weierstrass 万能代换原函数与 FTC 精确证出拍频周期 **`∫_{-π+ε}^{π-ε} 1/(Δω - K sin φ) dφ → 2π / √(Δω² - K²)`**（`ε → 0⁺`）！
+
+### 成立前提（与诚实审阅注记）
+- 评定为 **`MINOR_DIFF`**（4 条透明精确化说明，防作弊审计诚实标注）：
+  - **(a) Bendixson–Dulac 审阅注记**：Lean 版本将二维格林公式结果 `I = ∫_0^T ρ(γ)(f₁ f₂ - f₂ f₁) dt` 及 `I < 0` 作为显式前提传入（`divRhoF` 未使用，仅产生 1 条无害 warning）；它严格锁死了“沿轨线线积分恒零”这一步，但并未形式化单纯连通 Jordan 域上的二维格林定理；
+  - **(b) 周期夹带**：直接对 `e^{-cT}`-收缩 Poincaré 映射 `Φ` 应用 Banach 不动点，而非从 Picard–Lindelöf 构造 ODE 流映射；
+  - **(c) Kuramoto 半球锁相**：证明的是 `phaseVar`（而非直径 `diam`）在 `[0, t]` 内保持 `|θ_i - θ_j| ≤ π - δ` 条件下的指数衰减；未将 LaSalle 收敛到 `r = 1` / splay 打包为无穷时间 ODE 极限定理；
+  - **(d) Adler 亚临界**：直接证明 `0 ≤ K < Δω`（`Δω < -K` 由 `φ ↦ -φ` 对称性立得）。
+
+### 极简具体例子（`contraction_kuramoto_d47_witness`）
+- **2D 斜对称收缩线性系统** `F(x₀, x₁) = (-x₀ - x₁, x₀ - x₁)`：精确内积等式 `⟪x - y, F x - F y⟫ = -‖x - y‖²`（收缩率 `c = 1`，旋转项完全正交抵消！）；
+- **`N = 3` 同频散开平衡点（splay state）** `θ = (0, 2π/3, 4π/3)`：序参量 `r² = 0` 且 `kuramotoField = 0`（精确驻点！）；而在 `δ = π/2` 锐角弧内，`sin δ / (π - δ) = 2 / π`（方差衰减率 **`4 K / π`**）；
+- **`N = 2` Adler 相变对照**：`K = 2, Δω = 1` 锁相于 `φ* = π/6`（特征值 **`-√3 < 0`**）vs 不稳定点 `5π/6`（特征值 **`+√3 > 0`**）；`K = 1, Δω = 2` 失锁拍频，精确周期 **`T = 2π / √3`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D47ContractionKuramotoAndAdler.lean` **4 条主定理 + 2 条核心引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `contraction_of_jacobian`、`contraction_entrainment_and_bendixson`、`mul_sin_ge_of_abs_le`、`kuramoto_gradient_order_and_hemisphere_locking`、`adler_bifurcation_and_two_oscillator_period`、`contraction_kuramoto_d47_witness`。
+- **Kernel 公理核查**：CI 全库 `1943` 条声明（`55823` 常量）及 `D47` 全部 **6/6** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 221 个 Lean 文件，开辟全新 `D-13` 前沿！下一步按 `{M, A, D, O}` 轮换开辟全新 `O-13` 前沿 `O48` [KKT 鞍点、`ℓ₁` 精确罚函数 vs `ℓ₂` 非精确性、Nesterov–Nemirovski 自协调障碍与牛顿相变、Frank–Wolfe `O(1/T)` 与 Jaggi `Ω(1/T)` 下界]！**）。
+---

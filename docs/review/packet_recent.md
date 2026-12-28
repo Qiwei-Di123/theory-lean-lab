@@ -20,14 +20,118 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3c26a68`, committed `2026-12-28 04:32:27 +0000`)
-- **Generated**: `2026-12-28 04:36 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 220 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `220` Lean files (`161,317` lines), **`1394`** public `theorem` declarations, **`541`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=47 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b069b3d`, committed `2026-12-28 05:04:04 +0000`)
+- **Generated**: `2026-12-28 05:10 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 221 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `221` Lean files (`162,314` lines), **`1398`** public `theorem` declarations, **`543`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=47 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D47` — D47 (`D-13` | NEW Level-2 Frontier: Contraction Theory, Planar Non-Oscillation & Kuramoto Synchronization)
+*File*: `TheoryLab/NNSubRiemannian/D47ContractionKuramotoAndAdler.lean` (997 lines | 4 theorems, 2 lemmas, 5 defs)
+
+**Definitions**: `kuramotoField`, `kuramotoPot`, `orderParamSq`, `phaseVar`, `adlerAntideriv`
+
+```lean
+theorem contraction_entrainment_and_bendixson :
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (F : ℝ → E → E) (c : ℝ) (x y : ℝ → E),
+      (∀ t : ℝ, 0 ≤ t → ∀ a b : E, inner ℝ (a - b) (F t a - F t b) ≤ -c * ‖a - b‖ ^ 2) →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt x (F t (x t)) t) →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt y (F t (y t)) t) →
+      ∀ t : ℝ, 0 ≤ t → ‖x t - y t‖ ^ 2 ≤ Real.exp (-2 * c * t) * ‖x 0 - y 0‖ ^ 2) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (F : E → E) (c : ℝ) (xStar yStar : E),
+      0 < c →
+      (∀ a b : E, inner ℝ (a - b) (F a - F b) ≤ -c * ‖a - b‖ ^ 2) →
+      F xStar = 0 → F yStar = 0 → xStar = yStar) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (F : ℝ → E → E) (d : ℝ → E) (c D : ℝ) (x y : ℝ → E),
+      0 < c → 0 ≤ D →
+      (∀ t : ℝ, 0 ≤ t → ∀ a b : E, inner ℝ (a - b) (F t a - F t b) ≤ -c * ‖a - b‖ ^ 2) →
+      (∀ t : ℝ, 0 ≤ t → ‖d t‖ ≤ D) →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt x (F t (x t) + d t) t) →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt y (F t (y t)) t) →
+      ∀ t : ℝ, 0 ≤ t →
+        ‖x t - y t‖ ≤ Real.exp (-c * t) * ‖x 0 - y 0‖ + (D / c) * (1 - Real.exp (-c * t))) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+      (Φ : E → E) (c T : ℝ),
+      0 < c → 0 < T →
+      (∀ a b : E, ‖Φ a - Φ b‖ ≤ Real.exp (-c * T) * ‖a - b‖) →
+      ∃! xStar : E, Φ xStar = xStar ∧
+        ∀ x₀ : E, ∀ k : ℕ, ‖Φ^[k] x₀ - xStar‖ ≤ Real.exp (-c * (k : ℝ) * T) * ‖x₀ - xStar‖) ∧
+    (∀ (f₁ f₂ ρ divRhoF : ℝ × ℝ → ℝ) (I : ℝ) (T : ℝ) (γ : ℝ → ℝ × ℝ),
+      0 < T →
+      (∀ t ∈ Set.Icc 0 T,
+        HasDerivAt (fun s => (γ s).1) (f₁ (γ t)) t ∧
+        HasDerivAt (fun s => (γ s).2) (f₂ (γ t)) t) →
+      I < 0 →
+      (I = ∫ t in (0 : ℝ)..T,
+        ρ (γ t) * (f₁ (γ t) * f₂ (γ t) - f₂ (γ t) * f₁ (γ t))) → False)
+
+theorem kuramoto_gradient_order_and_hemisphere_locking {N : ℕ} (hN : 0 < N)
+    (K : ℝ) (ω : Fin N → ℝ) (θ : ℝ → Fin N → ℝ)
+    (hODE : ∀ t : ℝ, ∀ i : Fin N, HasDerivAt (fun s => θ s i) (kuramotoField N K ω (θ t) i) t) :
+    (∀ t : ℝ,
+      HasDerivAt (fun s => (1 / (N : ℝ)) * ∑ i : Fin N, θ s i)
+        ((1 / (N : ℝ)) * ∑ i : Fin N, ω i) t) ∧
+    (∀ t : ℝ,
+      HasDerivAt (fun s => kuramotoPot N K ω (θ s))
+        (-(∑ i : Fin N, (kuramotoField N K ω (θ t) i) ^ 2)) t) ∧
+    (∀ ω₀ : ℝ, 0 < K → ω = (fun _ => ω₀) → ∀ t : ℝ,
+      HasDerivAt (fun s => orderParamSq N (θ s))
+        ((2 / ((N : ℝ) * K)) * ∑ i : Fin N, (kuramotoField N K ω (θ t) i - ω₀) ^ 2) t ∧
+      0 ≤ (2 / ((N : ℝ) * K)) * ∑ i : Fin N, (kuramotoField N K ω (θ t) i - ω₀) ^ 2) ∧
+    (∀ ω₀ δ : ℝ, 0 < K → 0 < δ → δ < Real.pi → ω = (fun _ => ω₀) →
+      ∀ t : ℝ, 0 ≤ t →
+      (∀ s ∈ Set.Icc 0 t, ∀ i j : Fin N, |θ s i - θ s j| ≤ Real.pi - δ) →
+      phaseVar N (θ t) ≤
+        Real.exp (-2 * K * (Real.sin δ / (Real.pi - δ)) * t) * phaseVar N (θ 0))
+
+theorem adler_bifurcation_and_two_oscillator_period :
+    (∀ (K : ℝ) (ω : Fin 2 → ℝ) (θ : ℝ → Fin 2 → ℝ),
+      (∀ t i, HasDerivAt (fun s => θ s i) (kuramotoField 2 K ω (θ t) i) t) →
+      ∀ t, HasDerivAt (fun s => θ s 0 - θ s 1)
+        ((ω 0 - ω 1) - K * Real.sin (θ t 0 - θ t 1)) t) ∧
+    (∀ dω K : ℝ, |dω| < K →
+      let φStar := Real.arcsin (dω / K)
+      let lam := Real.sqrt (K ^ 2 - dω ^ 2)
+      0 < lam ∧
+      (-Real.pi / 2 < φStar ∧ φStar < Real.pi / 2) ∧
+      (dω - K * Real.sin φStar = 0 ∧
+       HasDerivAt (fun φ => dω - K * Real.sin φ) (-lam) φStar) ∧
+      (dω - K * Real.sin (Real.pi - φStar) = 0 ∧
+       HasDerivAt (fun φ => dω - K * Real.sin φ) lam (Real.pi - φStar))) ∧
+    (∀ dω K : ℝ, 0 < K → |dω| = K →
+      let φc := if 0 ≤ dω then Real.pi / 2 else -Real.pi / 2
+      dω - K * Real.sin φc = 0 ∧
+      HasDerivAt (fun φ => dω - K * Real.sin φ) 0 φc) ∧
+    (∀ dω K : ℝ, 0 ≤ K → K < dω →
+      (∀ φ : ℝ, dω - K ≤ dω - K * Real.sin φ ∧ 0 < dω - K) ∧
+      (∀ φ : ℝ, -Real.pi < φ → φ < Real.pi →
+        HasDerivAt (adlerAntideriv dω K) (1 / (dω - K * Real.sin φ)) φ) ∧
+      Tendsto (fun ε : ℝ => ∫ φ in (-Real.pi + ε)..(Real.pi - ε),
+          1 / (dω - K * Real.sin φ))
+        (𝓝[>] 0) (𝓝 (2 * Real.pi / Real.sqrt (dω ^ 2 - K ^ 2))))
+
+theorem contraction_kuramoto_d47_witness :
+    (∀ x y : ℝ × ℝ,
+      (x.1 - y.1) * ((-x.1 - x.2) - (-y.1 - y.2)) +
+      (x.2 - y.2) * ((x.1 - x.2) - (y.1 - y.2)) =
+      -((x.1 - y.1) ^ 2 + (x.2 - y.2) ^ 2)) ∧
+    (let θSplay : Fin 3 → ℝ := ![0, 2 * Real.pi / 3, 4 * Real.pi / 3]
+     orderParamSq 3 θSplay = 0 ∧
+     ∀ i : Fin 3, kuramotoField 3 1 (fun _ => 0) θSplay i = 0) ∧
+    (Real.sin (Real.pi / 2) / (Real.pi - Real.pi / 2) = 2 / Real.pi) ∧
+    (1 - 2 * Real.sin (Real.pi / 6) = 0 ∧
+     HasDerivAt (fun φ => 1 - 2 * Real.sin φ) (-Real.sqrt 3) (Real.pi / 6) ∧
+     1 - 2 * Real.sin (5 * Real.pi / 6) = 0 ∧
+     HasDerivAt (fun φ => 1 - 2 * Real.sin φ) (Real.sqrt 3) (5 * Real.pi / 6) ∧
+     2 * Real.pi / Real.sqrt ((2 : ℝ) ^ 2 - (1 : ℝ) ^ 2) = 2 * Real.pi / Real.sqrt 3)
+
+```
 
 ### `A47` — A47 (`A-13` | NEW Level-2 Frontier: Spectral Graph Theory, Expanders & Electrical Flows)
 *File*: `TheoryLab/NNSubRiemannian/A47ExpanderMixingAlonBoppanaAndResistance.lean` (2420 lines | 3 theorems, 46 lemmas, 24 defs)
@@ -591,156 +695,5 @@ theorem hopfield_memory_a46_witness :
       classicalHopfieldEnergy W (ξ2 0) = -1 ∧
       classicalHopfieldEnergy W (ξ2 0) - classicalHopfieldEnergy W sBad = -1 ∧
       (∀ i : Fin 4, localField (hebbianWeights ξ4) (ξ4 0) i = 0))
-
-```
-
-### `M46` — M46 (`M-12` | NEW Level-2 Frontier: Causal Inference, Structural Equations, Instrumental Variables & Invariant Prediction)
-*File*: `TheoryLab/NNSubRiemannian/M46CausalSCMIVAndIRM.lean` (587 lines | 4 theorems, 1 lemmas, 3 defs)
-
-**Definitions**: `wExp`, `irmRisk`, `irmScaleStationary`
-
-```lean
-theorem discrete_scm_backdoor_frontdoor_and_simpson :
-    (∀ {Z X Y : Type*} [Fintype Z] [Fintype X] [Fintype Y]
-      (pZ : Z → ℝ) (pX : X → Z → ℝ) (pY : Y → X → Z → ℝ),
-      (∑ z : Z, pZ z = 1) →
-      (∀ z : Z, ∑ x : X, pX x z = 1) →
-      (∀ x : X, ∀ z : Z, ∑ y : Y, pY y x z = 1) →
-      (∀ z : Z, 0 < pZ z) →
-      (∀ x : X, ∀ z : Z, 0 < pX x z) →
-      let p : Z → X → Y → ℝ := fun z x y => pZ z * pX x z * pY y x z
-      let pDo : X → Y → ℝ := fun x y => ∑ z : Z, pZ z * pY y x z
-      (∀ x : X, ∑ y : Y, pDo x y = 1) ∧
-      (∀ x : X, ∀ y : Y,
-        ∑ z : Z, (∑ x' : X, ∑ y' : Y, p z x' y') * (p z x y / ∑ y' : Y, p z x y') = pDo x y)) ∧
-    (∀ {Z Y : Type*} [Fintype Z] [Fintype Y] [Nonempty Z]
-      (pZ : Z → ℝ) (pX : Bool → Z → ℝ) (pY : Y → Bool → Z → ℝ) (r : Y → ℝ),
-      (∑ z : Z, pZ z = 1) →
-      (∀ x : Bool, ∀ z : Z, ∑ y : Y, pY y x z = 1) →
-      (∀ z : Z, 0 < pZ z) →
-      (∀ x : Bool, ∀ z : Z, 0 < pX x z) →
-      let p : Z → Bool → Y → ℝ := fun z x y => pZ z * pX x z * pY y x z
-      let μ : Bool → Z → ℝ := fun x z => ∑ y : Y, pY y x z * r y
-      let ace : ℝ := ∑ z : Z, pZ z * (μ true z - μ false z)
-      let eCond : Bool → ℝ := fun x =>
-        (∑ z : Z, ∑ y : Y, p z x y * r y) / (∑ z : Z, ∑ y : Y, p z x y)
-      ((∀ x : Bool, ∀ z₁ z₂ : Z, pX x z₁ = pX x z₂) → eCond true - eCond false = ace) ∧
-      ((∀ z : Z, μ false z < μ true z) → eCond true < eCond false →
-        ¬ (∀ x : Bool, ∀ z₁ z₂ : Z, pX x z₁ = pX x z₂))) ∧
-    (∀ {U X M Y : Type*} [Fintype U] [Fintype X] [Fintype M] [Fintype Y]
-      (pU : U → ℝ) (pX : X → U → ℝ) (pM : M → X → ℝ) (pY : Y → M → U → ℝ),
-      (∀ u : U, ∑ x : X, pX x u = 1) →
-      (∀ x : X, ∑ m : M, pM m x = 1) →
-      (∀ m : M, ∀ u : U, ∑ y : Y, pY y m u = 1) →
-      (∀ x : X, 0 < ∑ u : U, pU u * pX x u) →
-      (∀ m : M, ∀ x : X, 0 < pM m x) →
-      let p : U → X → M → Y → ℝ := fun u x m y => pU u * pX x u * pM m x * pY y m u
-      let pX_m : X → ℝ := fun x => ∑ u : U, ∑ m : M, ∑ y : Y, p u x m y
-      let pM_g_X : M → X → ℝ := fun m x => (∑ u : U, ∑ y : Y, p u x m y) / pX_m x
-      let pY_g_MX : Y → M → X → ℝ := fun y m x =>
-        (∑ u : U, p u x m y) / (∑ u : U, ∑ y' : Y, p u x m y')
-      let pDoFD : X → Y → ℝ := fun x y => ∑ u : U, pU u * ∑ m : M, pM m x * pY y m u
-      ∀ x : X, ∀ y : Y,
-        ∑ m : M, pM_g_X m x * ∑ x' : X, pY_g_MX y m x' * pX_m x' = pDoFD x y)
-
-theorem linear_sem_ols_bias_iv_and_2sls :
-    (∀ {Ω : Type*} [Fintype Ω] (p X U ε : Ω → ℝ) (β γ : ℝ),
-      let Y : Ω → ℝ := fun ω => β * X ω + γ * U ω + ε ω
-      wExp p (fun ω => X ω * ε ω) = 0 →
-      0 < wExp p (fun ω => X ω * X ω) →
-      let β_ols : ℝ := wExp p (fun ω => X ω * Y ω) / wExp p (fun ω => X ω * X ω)
-      β_ols = β + γ * (wExp p (fun ω => X ω * U ω) / wExp p (fun ω => X ω * X ω)) ∧
-      (β_ols = β ↔ γ = 0 ∨ wExp p (fun ω => X ω * U ω) = 0)) ∧
-    (∀ {Ω : Type*} [Fintype Ω] (p Z X U ε η : Ω → ℝ) (β γ π : ℝ),
-      let Y : Ω → ℝ := fun ω => β * X ω + γ * U ω + ε ω
-      (∀ ω : Ω, X ω = π * Z ω + η ω) →
-      wExp p (fun ω => Z ω * η ω) = 0 →
-      wExp p (fun ω => Z ω * ε ω) = 0 →
-      π ≠ 0 →
-      0 < wExp p (fun ω => Z ω * Z ω) →
-      let β_iv : ℝ := wExp p (fun ω => Z ω * Y ω) / wExp p (fun ω => Z ω * X ω)
-      wExp p (fun ω => Z ω * X ω) = π * wExp p (fun ω => Z ω * Z ω) ∧
-      β_iv = β + γ * wExp p (fun ω => Z ω * U ω) / (π * wExp p (fun ω => Z ω * Z ω)) ∧
-      (wExp p (fun ω => Z ω * U ω) = 0 → β_iv = β)) ∧
-    (∀ (σ VarX VarZ π : ℝ), 0 < σ → 0 < VarX → 0 < VarZ → π ≠ 0 → π ^ 2 * VarZ ≤ VarX →
-      let R2 : ℝ := π ^ 2 * VarZ / VarX
-      0 < R2 ∧ R2 ≤ 1 ∧
-      σ ^ 2 / VarX = R2 * (σ ^ 2 / (π ^ 2 * VarZ)) ∧
-      σ ^ 2 / VarX ≤ σ ^ 2 / (π ^ 2 * VarZ)) ∧
-    (∀ {n d : ℕ} (X Z : Matrix (Fin n) (Fin d) ℝ) (β : Fin d → ℝ) (e : Fin n → ℝ),
-      IsUnit (Zᵀ * X) → Zᵀ.mulVec e = 0 →
-      (Zᵀ * X)⁻¹.mulVec (Zᵀ.mulVec (X.mulVec β + e)) = β) ∧
-    (∀ {n d m : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) (Z : Matrix (Fin n) (Fin m) ℝ)
-      (β : Fin d → ℝ) (e : Fin n → ℝ),
-      let PZ : Matrix (Fin n) (Fin n) ℝ := Z * (Zᵀ * Z)⁻¹ * Zᵀ
-      IsUnit (Xᵀ * PZ * X) →
-      (Xᵀ * PZ * X)⁻¹.mulVec (Xᵀ.mulVec (PZ.mulVec (X.mulVec β + e))) =
-        β + (Xᵀ * PZ * X)⁻¹.mulVec (Xᵀ.mulVec (PZ.mulVec e)) ∧
-      (Zᵀ.mulVec e = 0 →
-        (Xᵀ * PZ * X)⁻¹.mulVec (Xᵀ.mulVec (PZ.mulVec (X.mulVec β + e))) = β))
-
-theorem irm_environment_invariance_and_causal_recovery {β v_c σ_ε σ_η : ℝ}
-    (hβ : β ≠ 0) (hv : 0 < v_c) (hε : 0 < σ_ε) (hη : 0 < σ_η) :
-    (∀ α : ℝ, irmRisk β v_c σ_ε σ_η α β 0 = σ_ε) ∧
-    (∀ α : ℝ, α ≠ 0 →
-      let w_s_opt : ℝ := α * σ_ε / (α ^ 2 * σ_ε + σ_η)
-      let w_c_opt : ℝ := β * (1 - α * w_s_opt)
-      w_s_opt ≠ 0 ∧
-      irmRisk β v_c σ_ε σ_η α w_c_opt w_s_opt = σ_ε * σ_η / (α ^ 2 * σ_ε + σ_η) ∧
-      irmRisk β v_c σ_ε σ_η α w_c_opt w_s_opt < irmRisk β v_c σ_ε σ_η α β 0) ∧
-    (∀ {E : ℕ} (p α : Fin E → ℝ),
-      (∀ e : Fin E, 0 ≤ p e) → (∑ e : Fin E, p e * α e) ≠ 0 →
-      ∃ w_s : ℝ, w_s ≠ 0 ∧
-        ∑ e : Fin E, p e * irmRisk β v_c σ_ε σ_η (α e) β w_s <
-        ∑ e : Fin E, p e * irmRisk β v_c σ_ε σ_η (α e) β 0) ∧
-    (∀ w_c w_s : ℝ, w_s ≠ 0 → ∀ M : ℝ, ∃ α : ℝ, M < irmRisk β v_c σ_ε σ_η α w_c w_s) ∧
-    (∀ α₀ α₁ α₂ w_c w_s : ℝ, α₀ ≠ α₁ → α₀ ≠ α₂ → α₁ ≠ α₂ →
-      ((irmScaleStationary β v_c σ_ε σ_η α₀ w_c w_s ∧
-        irmScaleStationary β v_c σ_ε σ_η α₁ w_c w_s ∧
-        irmScaleStationary β v_c σ_ε σ_η α₂ w_c w_s) ↔
-       ((w_c = 0 ∧ w_s = 0) ∨ (w_c = β ∧ w_s = 0))))
-
-theorem causal_scm_iv_irm_m46_witness (w_c w_s : ℝ) :
-    let pZ : Bool → ℝ := fun _ => 1 / 2
-    let pX : Bool → Bool → ℝ := fun x z =>
-      match x, z with
-      | true, false => 1 / 5 | false, false => 4 / 5
-      | true, true => 4 / 5 | false, true => 1 / 5
-    let pY : Bool → Bool → Bool → ℝ := fun y x z =>
-      let prob := match x, z with
-        | true, false => (4 / 5 : ℝ) | false, false => 3 / 5
-        | true, true => 2 / 5 | false, true => 1 / 5
-      if y then prob else 1 - prob
-    let p : Bool → Bool → Bool → ℝ := fun z x y => pZ z * pX x z * pY y x z
-    let pDo : Bool → Bool → ℝ := fun x y => ∑ z : Bool, pZ z * pY y x z
-    let eCond : Bool → ℝ := fun x =>
-      (∑ z : Bool, ∑ y : Bool, p z x y * (if y then 1 else 0)) / (∑ z : Bool, ∑ y : Bool, p z x y)
-    (pDo true true - pDo false true = 1 / 5 ∧ eCond true - eCond false = -1 / 25) ∧
-    (let pU : Bool → ℝ := fun _ => 1 / 2
-     let pXf : Bool → Bool → ℝ := fun x u => if x = u then 4 / 5 else 1 / 5
-     let pMf : Bool → Bool → ℝ := fun m x => if m = x then 3 / 4 else 1 / 4
-     let pYf : Bool → Bool → Bool → ℝ := fun y m u =>
-       let pr := match m, u with
-         | true, false => (4 / 5 : ℝ) | false, false => 2 / 5
-         | true, true => 3 / 5 | false, true => 1 / 5
-       if y then pr else 1 - pr
-     let pF : Bool → Bool → Bool → Bool → ℝ := fun u x m y => pU u * pXf x u * pMf m x * pYf y m u
-     let pX_m : Bool → ℝ := fun x => ∑ u : Bool, ∑ m : Bool, ∑ y : Bool, pF u x m y
-     let pM_g_X : Bool → Bool → ℝ := fun m x => (∑ u : Bool, ∑ y : Bool, pF u x m y) / pX_m x
-     let pY_g_MX : Bool → Bool → Bool → ℝ := fun y m x =>
-       (∑ u : Bool, pF u x m y) / (∑ u : Bool, ∑ y' : Bool, pF u x m y')
-     (∑ m : Bool, pM_g_X m true * ∑ x' : Bool, pY_g_MX true m x' * pX_m x') = 3 / 5 ∧
-     (∑ m : Bool, pM_g_X m false * ∑ x' : Bool, pY_g_MX true m x' * pX_m x') = 2 / 5) ∧
-    ((2 : ℝ) + 3 * (1 / 2) = 7 / 2 ∧
-     (2 : ℝ) + 3 * 0 / ((1 / 2) * 4) = 2 ∧
-     (2 : ℝ) + 3 * (1 / 2) / ((1 / 2) * 4) = 11 / 4 ∧
-     (1 / 2 : ℝ) ^ 2 * 4 / 2 = 1 / 2) ∧
-    (((irmScaleStationary 1 1 1 1 0 w_c w_s ∧
-       irmScaleStationary 1 1 1 1 1 w_c w_s ∧
-       irmScaleStationary 1 1 1 1 (-1) w_c w_s) ↔
-      ((w_c = 0 ∧ w_s = 0) ∨ (w_c = 1 ∧ w_s = 0))) ∧
-     irmRisk 1 1 1 1 1 (1 / 2) (1 / 2) = 1 / 2 ∧
-     irmRisk 1 1 1 1 5 (1 / 2) (1 / 2) = 13 / 2 ∧
-     irmRisk 1 1 1 1 5 1 0 = 1)
 
 ```
