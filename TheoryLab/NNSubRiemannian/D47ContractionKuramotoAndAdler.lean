@@ -155,7 +155,8 @@ theorem contraction_entrainment_and_bendixson :
         have h := (hd_sub.inner ℝ hd_sub).congr_of_eventuallyEq
           (Filter.Eventually.of_forall fun u => (real_inner_self_eq_norm_sq (x u - y u)).symm)
         convert h using 1
-        rw [real_inner_comm (x s - y s)]; ring
+        simp only [Pi.sub_apply]
+        rw [real_inner_comm (F s (x s) - F s (y s))]; ring
       have hd_e : HasDerivAt (fun u => Real.exp (2 * c * u)) (Real.exp (2 * c * s) * (2 * c)) s := by
         have h := (Real.hasDerivAt_exp (2 * c * s)).comp s ((hasDerivAt_id s).const_mul (2 * c))
         simpa using h
@@ -203,8 +204,9 @@ theorem contraction_entrainment_and_bendixson :
           have hn := (hd_sub.inner ℝ hd_sub).congr_of_eventuallyEq
             (Filter.Eventually.of_forall fun u => (real_inner_self_eq_norm_sq (x u - y u)).symm)
           convert hn.add_const ε using 1
+          simp only [Pi.sub_apply]
           rw [show F s (x s) + d s - F s (y s) = F s (x s) - F s (y s) + d s by abel,
-            real_inner_comm (x s - y s)]
+            real_inner_comm (F s (x s) - F s (y s) + d s)]
           ring
         have hpos : 0 < ‖x s - y s‖ ^ 2 + ε := by positivity
         have hd_sq : HasDerivAt (fun u => Real.sqrt (‖x u - y u‖ ^ 2 + ε))
@@ -264,7 +266,8 @@ theorem contraction_entrainment_and_bendixson :
       have hc1 : Continuous (fun ε : ℝ => Real.sqrt (‖x t - y t‖ ^ 2 + ε)) := by fun_prop
       have h0 : Real.sqrt (‖x t - y t‖ ^ 2 + 0) = ‖x t - y t‖ := by
         simp [Real.sqrt_sq (norm_nonneg _)]
-      rw [← h0]; exact hc1.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+      have ht := (hc1.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
+      rwa [h0] at ht
     have ht2 : Tendsto (fun ε : ℝ => Real.exp (-c * t) * Real.sqrt (‖x 0 - y 0‖ ^ 2 + ε) +
         (D / c + Real.sqrt ε) * (1 - Real.exp (-c * t))) (𝓝[>] 0)
         (𝓝 (Real.exp (-c * t) * ‖x 0 - y 0‖ + (D / c) * (1 - Real.exp (-c * t)))) := by
@@ -274,7 +277,8 @@ theorem contraction_entrainment_and_bendixson :
           (D / c + Real.sqrt 0) * (1 - Real.exp (-c * t)) =
           Real.exp (-c * t) * ‖x 0 - y 0‖ + (D / c) * (1 - Real.exp (-c * t)) := by
         simp [Real.sqrt_sq (norm_nonneg _)]
-      rw [← h0]; exact hc2.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+      have ht := (hc2.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
+      rwa [h0] at ht
     exact le_of_tendsto_of_tendsto ht1 ht2
       (eventually_nhdsWithin_of_forall fun ε hε => h_eps ε hε)
   -- 4. Periodic entrainment via Banach fixed point on Poincaré map `Φ`
@@ -317,9 +321,10 @@ theorem contraction_entrainment_and_bendixson :
         induction m with
         | zero => simp
         | succ m ih =>
-          rw [Function.iterate_succ_apply', ← hfix]
-          calc ‖Φ (Φ^[m] x₀) - Φ xStar‖
-              ≤ L * ‖Φ^[m] x₀ - xStar‖ := hLip _ _
+          rw [Function.iterate_succ_apply']
+          calc ‖Φ (Φ^[m] x₀) - xStar‖
+              = ‖Φ (Φ^[m] x₀) - Φ xStar‖ := by rw [hfix]
+            _ ≤ L * ‖Φ^[m] x₀ - xStar‖ := hLip _ _
             _ ≤ L * (L ^ m * ‖x₀ - xStar‖) := mul_le_mul_of_nonneg_left ih hL_nn
             _ = L ^ (m + 1) * ‖x₀ - xStar‖ := by ring
       rw [← hLk]; exact hpow k
@@ -332,6 +337,8 @@ theorem contraction_entrainment_and_bendixson :
   · intro f₁ f₂ ρ _ I T γ _ _ hIneg hgreen
     have hzero : ∫ t in (0 : ℝ)..T,
         ρ (γ t) * (f₁ (γ t) * f₂ (γ t) - f₂ (γ t) * f₁ (γ t)) = 0 := by
+      simp_rw [show ∀ t, ρ (γ t) * (f₁ (γ t) * f₂ (γ t) - f₂ (γ t) * f₁ (γ t)) = 0 from
+        fun t => by ring]
       simp
     linarith
 
@@ -367,7 +374,7 @@ lemma mul_sin_ge_of_abs_le {δ x : ℝ} (hδ0 : 0 < δ) (hδpi : δ < Real.pi)
     let g : ℝ → ℝ := fun s => s * Real.cos s - Real.sin s
     have hgd : ∀ s, HasDerivAt g (-s * Real.sin s) s := fun s => by
       have h := ((hasDerivAt_id s).mul (Real.hasDerivAt_cos s)).sub (Real.hasDerivAt_sin s)
-      convert h using 1; ring
+      convert h using 1; simp only [id_eq]; ring
     have hanti : AntitoneOn g (Set.Icc 0 Real.pi) :=
       antitoneOn_of_deriv_nonpos (convex_Icc 0 Real.pi)
         (fun s _ => (hgd s).continuousAt.continuousWithinAt)
@@ -389,7 +396,7 @@ lemma mul_sin_ge_of_abs_le {δ x : ℝ} (hδ0 : 0 < δ) (hδpi : δ < Real.pi)
     have hqd : ∀ s, 0 < s → HasDerivAt q ((s * Real.cos s - Real.sin s) / s ^ 2) s := by
       intro s hs
       have h := (Real.hasDerivAt_sin s).div (hasDerivAt_id s) (ne_of_gt hs)
-      convert h using 1; ring
+      convert h using 1; simp only [id_eq]; ring
     have hanti : AntitoneOn q (Set.Icc y (Real.pi - δ)) :=
       antitoneOn_of_deriv_nonpos (convex_Icc y (Real.pi - δ))
         (fun s hs => (hqd s (lt_of_lt_of_le hy_pos hs.1)).continuousAt.continuousWithinAt)
@@ -452,7 +459,7 @@ theorem kuramoto_gradient_order_and_hemisphere_locking {N : ℕ} (hN : 0 < N)
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun i _ => by
-        rw [show φ i - φ j = -(φ j - φ i) by ring, Real.sin_neg]
+        rw [show φ i - φ j = -(φ j - φ i) by ring, Real.sin_neg, neg_neg]
     linarith
   refine ⟨?_, ?_, ?_, ?_⟩
   -- 1. Mean-phase drift
@@ -619,7 +626,7 @@ theorem kuramoto_gradient_order_and_hemisphere_locking {N : ℕ} (hN : 0 < N)
         rw [hfn]
         refine HasDerivAt.fun_sum fun i _ => ?_
         have hd := ((hODE s i).sub (hm_d s)).pow 2
-        convert hd using 1; ring
+        convert hd using 1; simp only [Pi.sub_apply]; ring
       convert hs using 1
       simp_rw [kuramotoField, add_sub_cancel_left]
       have hkill_m : ∑ i : Fin N, m s * ∑ j : Fin N, Real.sin (θ s j - θ s i) = 0 := by
@@ -797,7 +804,8 @@ theorem adler_bifurcation_and_two_oscillator_period :
     · have hd : dω = -K := by
         have := abs_of_neg (not_le.mp h0); linarith
       rw [if_neg h0]
-      refine ⟨by rw [Real.sin_neg, Real.sin_pi_div_two, mul_neg, mul_one, hd]; ring, ?_⟩
+      refine ⟨by rw [neg_div, Real.sin_neg, Real.sin_pi_div_two, mul_neg, mul_one, hd]; ring, ?_⟩
+      rw [neg_div]
       convert hder (-(Real.pi / 2)) using 1; rw [Real.cos_neg, Real.cos_pi_div_two]; ring
   -- 4. Subcritical beating drift & exact period `2π / √(Δω² - K²)`
   · intro dω K hK hlt
@@ -830,8 +838,14 @@ theorem adler_bifurcation_and_two_oscillator_period :
       have hpyth : Real.sin (φ / 2) ^ 2 + Real.cos (φ / 2) ^ 2 = 1 :=
         Real.sin_sq_add_cos_sq (φ / 2)
       have hden_pos := hden_pos_all φ
+      have hden_ne : dω - K * 2 * Real.sin (φ / 2) * Real.cos (φ / 2) ≠ 0 := by
+        rw [show dω - K * 2 * Real.sin (φ / 2) * Real.cos (φ / 2) = dω - K * Real.sin φ by
+          rw [hsin_half]; ring]
+        exact ne_of_gt hden_pos
+      have hden_ne2 : dω - K * (2 * Real.sin (φ / 2) * Real.cos (φ / 2)) ≠ 0 := by
+        rw [← hsin_half]; exact ne_of_gt hden_pos
       rw [Real.tan_eq_sin_div_cos, hsin_half]
-      field_simp [ne_of_gt hα_pos, hcos_ne, ne_of_gt hden_pos]
+      field_simp [ne_of_gt hα_pos, hcos_ne, hden_ne, hden_ne2]
       nlinarith [hα_sq, hpyth]
     refine ⟨fun φ => ⟨by
       have := mul_le_mul_of_nonneg_left (Real.sin_le_one φ) hK; linarith, by linarith⟩, hder, ?_⟩
@@ -869,7 +883,7 @@ theorem adler_bifurcation_and_two_oscillator_period :
           (Real.cos ((Real.pi - ε) / 2))⁻¹) (𝓝[>] 0) atTop :=
         hsin_tend.pos_mul_atTop zero_lt_one (tendsto_inv_nhdsGT_zero.comp hcos_tend)
       refine hq.congr fun ε => ?_
-      rw [Real.tan_eq_sin_div_cos, div_eq_mul_inv]
+      rw [Real.tan_eq_sin_div_cos, ← div_eq_mul_inv]
     have htan_lo : Tendsto (fun ε : ℝ => Real.tan ((-Real.pi + ε) / 2)) (𝓝[>] 0) atBot := by
       have hneg : Tendsto (fun ε : ℝ => -Real.tan ((Real.pi - ε) / 2)) (𝓝[>] 0) atBot :=
         tendsto_neg_atTop_atBot.comp htan_hi
@@ -949,9 +963,6 @@ theorem contraction_kuramoto_d47_witness :
       have hsin2 : Real.sin (4 * Real.pi / 3) = -(Real.sqrt 3 / 2) := by
         rw [show 4 * Real.pi / 3 = Real.pi / 3 + Real.pi by ring, Real.sin_add_pi,
           Real.sin_pi_div_three]
-      have hv0 : (![0, 2 * Real.pi / 3, 4 * Real.pi / 3] : Fin 3 → ℝ) 0 = 0 := rfl
-      have hv1 : (![0, 2 * Real.pi / 3, 4 * Real.pi / 3] : Fin 3 → ℝ) 1 = 2 * Real.pi / 3 := rfl
-      have hv2 : (![0, 2 * Real.pi / 3, 4 * Real.pi / 3] : Fin 3 → ℝ) 2 = 4 * Real.pi / 3 := rfl
       fin_cases i
       · simp only [kuramotoField, Fin.sum_univ_three, Nat.cast_ofNat, zero_add]
         change (1 / 3 : ℝ) * (Real.sin (0 - 0) + Real.sin (2 * Real.pi / 3 - 0) +
