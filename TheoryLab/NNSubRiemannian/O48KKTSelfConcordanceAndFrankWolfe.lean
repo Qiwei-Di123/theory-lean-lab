@@ -447,7 +447,7 @@ lemma sc_hessian_sandwich_pos {f f' f'' f''' : ℝ → ℝ} {t : ℝ}
             (nhdsWithin_le_nhds (s := {f'' u}ᶜ))
         have hlim : Tendsto (fun y : ℝ => (Real.sqrt y + Real.sqrt (f'' u))⁻¹)
             (𝓝[≠] (f'' u)) (𝓝 (1 / (2 * Real.sqrt (f'' u)))) := by
-          convert htend using 1; field_simp [ne_of_gt hsq_pos]; ring
+          convert htend using 1; rw [one_div, two_mul]
         refine hlim.congr' ?_
         filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds hpos), self_mem_nhdsWithin] with y hy hyne
         have hy_nn : 0 ≤ y := le_of_lt hy
@@ -666,6 +666,7 @@ lemma central_path_monotonicity {X : Type*} (f Φ : X → ℝ) (x₁ x₂ : X) (
 4. Exact full-Newton quadratic contraction for `λ < 1`:
    `λ(x⁺) ≤ λ² (1 + λ) / (1 - λ) ≤ (λ / (1 - λ))²` (strict `< λ` for `0 < λ < (3 - √5)/2`).
 5. Exact central-path duality gap `f(x_μ) - f(x) ≤ m μ` (see `central_path_monotonicity` for `μ₁ < μ₂`). -/
+set_option maxHeartbeats 600000 in
 theorem self_concordant_barriers_and_newton :
     IsSelfConcordant1D (fun x => -Real.log x) (fun x => -(x⁻¹)) (fun x => (x ^ 2)⁻¹)
       (fun x => -2 * (x ^ 3)⁻¹) (Set.Ioi 0) ∧
@@ -977,21 +978,25 @@ theorem self_concordant_barriers_and_newton :
           simpa [lam, habs, d, neg_div, abs_neg] using hstep
     have hmid : lam ^ 2 * (1 + lam) / (1 - lam) ≤ (lam / (1 - lam)) ^ 2 := by
       rw [div_pow lam (1 - lam) 2, div_le_div_iff₀ h1ml (pow_pos h1ml 2)]
-      have hprod : (1 + lam) * (1 - lam) ≤ 1 := by nlinarith [sq_nonneg lam]
+      have hprod : (1 + lam) * (1 - lam) ≤ 1 := by
+        rw [show (1 + lam) * (1 - lam) = 1 - lam ^ 2 by ring]; linarith [sq_nonneg lam]
       have hfact : lam ^ 2 * (1 + lam) * (1 - lam) ^ 2 =
           (lam ^ 2 * (1 - lam)) * ((1 + lam) * (1 - lam)) := by ring
       rw [hfact]
-      nlinarith [mul_nonneg (sq_nonneg lam) (le_of_lt h1ml)]
+      have hstep := mul_le_mul_of_nonneg_left hprod (mul_nonneg (sq_nonneg lam) (le_of_lt h1ml))
+      linarith
     refine ⟨hmain, hmid, ?_⟩
     · intro hlam_pos hthresh
       have hsq5 : 2 < Real.sqrt 5 := by
         have : (2 : ℝ) ^ 2 < (Real.sqrt 5) ^ 2 := by rw [Real.sq_sqrt (by norm_num)]; norm_num
         nlinarith [Real.sqrt_nonneg 5]
       have hquad : lam ^ 2 - 3 * lam + 1 > 0 := by
-        have : (3 - 2 * lam) ^ 2 > 5 := by
-          have : Real.sqrt 5 < 3 - 2 * lam := by linarith
-          nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5), Real.sqrt_nonneg 5]
-        nlinarith
+        have hlt_s : Real.sqrt 5 < 3 - 2 * lam := by linarith
+        have hsq : 5 < (3 - 2 * lam) ^ 2 := by
+          have := mul_self_lt_mul_self (Real.sqrt_nonneg 5) hlt_s
+          rw [Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 5)] at this
+          linarith
+        linarith [show (3 - 2 * lam) ^ 2 - 5 = 4 * (lam ^ 2 - 3 * lam + 1) by ring]
       have hlt_lam : (lam / (1 - lam)) ^ 2 < lam := by
         rw [div_pow lam (1 - lam) 2, div_lt_iff₀ (pow_pos h1ml 2)]
         have hstep : lam * (1 - lam) ^ 2 - lam ^ 2 = lam * (lam ^ 2 - 3 * lam + 1) := by ring
