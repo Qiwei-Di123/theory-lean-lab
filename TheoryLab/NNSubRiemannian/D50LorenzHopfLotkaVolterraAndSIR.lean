@@ -552,8 +552,10 @@ theorem hopf_supercritical_and_subcritical_normal_forms :
         have hden_pos : 0 < 1 + (μ / u 0 - 1) * Real.exp (-2 * μ * t) := by
           rw [← hmu_u]; exact div_pos hμ (hupos t ht)
         have hut : u t ≠ 0 := (hupos t ht).ne'
-        field_simp [hut, hden_pos.ne'] at hmu_u ⊢
-        linarith
+        rw [eq_div_iff hden_pos.ne']
+        have h1 := congrArg (u t * ·) hmu_u
+        rw [mul_div_cancel₀ _ hut] at h1
+        exact h1.symm
       have htend : Tendsto u atTop (nhds μ) := by
         have ht_exp : Tendsto (fun t : ℝ => Real.exp (-2 * μ * t)) atTop (nhds 0) :=
           Real.tendsto_exp_atBot.comp (Tendsto.const_mul_atTop_of_neg (by linarith) tendsto_id)
@@ -598,21 +600,17 @@ theorem hopf_supercritical_and_subcritical_normal_forms :
     have hs_lt1 : Real.sqrt (1 + 4 * μ) < 1 := by nlinarith
     have hfac : ∀ u : ℝ, μ + u - u ^ 2 = (u - uMinus) * (uPlus - u) := fun u => by
       simp only [uMinus, uPlus]; linear_combination -(1 / 4 : ℝ) * hs_sq
-    refine ⟨by change 0 < (1 - Real.sqrt (1 + 4 * μ)) / 2; linarith,
-      by change (1 - Real.sqrt (1 + 4 * μ)) / 2 < (1 + Real.sqrt (1 + 4 * μ)) / 2; linarith,
-      ?_, ?_, ?_⟩
+    have huMinus_pos : 0 < uMinus := by dsimp only [uMinus]; linarith
+    have hmp : uMinus < uPlus := by dsimp only [uMinus, uPlus]; linarith
+    refine ⟨huMinus_pos, hmp, ?_, ?_, ?_⟩
     · intro u hu hlt; rw [hfac]
-      have h1 : u - uMinus < 0 := by linarith
-      have h2 : 0 < uPlus - u := by change u < (1 + Real.sqrt (1 + 4 * μ)) / 2 at *; linarith
-      nlinarith
+      exact mul_neg_of_pos_of_neg (by linarith)
+        (mul_neg_of_neg_of_pos (by linarith) (by linarith))
     · intro u h1 h2; rw [hfac]
-      have hu : 0 < u := by change (1 - Real.sqrt (1 + 4 * μ)) / 2 < u at h1; linarith
-      nlinarith
+      exact mul_pos (by linarith) (mul_pos (by linarith) (by linarith))
     · intro u hgt; rw [hfac]
-      have hu : 0 < u := by change (1 + Real.sqrt (1 + 4 * μ)) / 2 < u at hgt; linarith
-      have h1 : 0 < u - uMinus := by
-        change (1 - Real.sqrt (1 + 4 * μ)) / 2 < u; linarith [hgt]
-      nlinarith
+      exact mul_neg_of_pos_of_neg (by linarith)
+        (mul_neg_of_pos_of_neg (by linarith) (by linarith))
   · -- (5) Subcritical μ ≥ 0
     intro μ hμ uPlus
     set uMinus := (1 - Real.sqrt (1 + 4 * μ)) / 2
@@ -621,14 +619,14 @@ theorem hopf_supercritical_and_subcritical_normal_forms :
     have hs_ge1 : 1 ≤ Real.sqrt (1 + 4 * μ) := by nlinarith [Real.sqrt_nonneg (1 + 4 * μ)]
     have hfac : ∀ u : ℝ, μ + u - u ^ 2 = (u - uMinus) * (uPlus - u) := fun u => by
       simp only [uMinus, uPlus]; linear_combination -(1 / 4 : ℝ) * hs_sq
-    refine ⟨by change 0 < (1 + Real.sqrt (1 + 4 * μ)) / 2; linarith, ?_, ?_⟩
+    have h1 : uMinus ≤ 0 := by dsimp only [uMinus]; linarith
+    have huPlus_pos : 0 < uPlus := by dsimp only [uPlus]; linarith
+    refine ⟨huPlus_pos, ?_, ?_⟩
     · intro u hu hlt; rw [hfac]
-      have h1 : uMinus ≤ 0 := by change (1 - Real.sqrt (1 + 4 * μ)) / 2 ≤ 0; linarith
-      nlinarith
+      exact mul_pos (by linarith) (mul_pos (by linarith) (by linarith))
     · intro u hgt; rw [hfac]
-      have h1 : uMinus ≤ 0 := by change (1 - Real.sqrt (1 + 4 * μ)) / 2 ≤ 0; linarith
-      have hu : 0 < u := by change (1 + Real.sqrt (1 + 4 * μ)) / 2 < u at hgt; linarith
-      nlinarith
+      exact mul_neg_of_pos_of_neg (by linarith)
+        (mul_neg_of_pos_of_neg (by linarith) (by linarith))
 
 /-! ### Section 3: Lotka–Volterra Conservation/Time-Average & Kermack–McKendrick SIR/SIS `R₀ = 1` -/
 
@@ -880,9 +878,8 @@ theorem lotka_volterra_and_sir_sis_thresholds :
           exact div_ne_zero (sub_ne_zero.mpr hne) (hIpos t ht).ne'
         have hIt := (hIpos t ht).ne'
         have hmul : R₀ - 1 = I t * (R₀ + ((R₀ - 1) / I 0 - R₀) * Real.exp (-(β - γ) * t)) := by
-          have := congrArg (I t * ·) hrat
-          field_simp [hIt] at this
-          linarith
+          have h1 := congrArg (I t * ·) hrat
+          rwa [mul_div_cancel₀ _ hIt] at h1
         rw [eq_div_iff hden_ne]
         exact hmul.symm
     have hsub : R₀ < 1 → Tendsto I atTop (nhds 0) := fun hlt => by
@@ -998,11 +995,11 @@ theorem chaos_hopf_sir_d50_witness :
           Real.sqrt_sq (by norm_num)]
     exact ⟨by norm_num, by rw [hsq]; norm_num, by rw [hsq]; norm_num⟩
   · norm_num
-  · refine ⟨by field_simp; ring, ?_, fun t => by norm_num; ring, fun t => ?_⟩
+  · refine ⟨by field_simp; ring, ?_, fun t => by norm_num, fun t => ?_⟩
     · have hlog2 : Real.log 2 < 1 := by
         have := Real.log_lt_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num) (by norm_num)
         linarith
       linarith
-    · field_simp; ring
+    · field_simp
 
 end TheoryLab.NNSubRiemannian.D50
