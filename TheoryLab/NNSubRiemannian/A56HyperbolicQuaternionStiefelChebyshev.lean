@@ -673,7 +673,7 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
     let eN : (Fin d → ℝ) → (Fin d → ℝ) → ℝ := fun p q => Real.sqrt (∑ i : Fin d, (p i - q i) ^ 2)
     have hpt_euc : eN x s * eN y t ≤ eN x y * eN s t + eN x t * eN y s := by
       -- Proof via inversion at t (degenerate if x=t, y=t, or s=t)
-      have hsq_nn : ∀ p q, 0 ≤ ∑ i : Fin d, (p i - q i) ^ 2 := fun _ _ =>
+      have hsq_nn : ∀ (p q : Fin d → ℝ), 0 ≤ ∑ i : Fin d, (p i - q i) ^ 2 := fun _ _ =>
         Finset.sum_nonneg fun _ _ => sq_nonneg _
       have heN_nn : ∀ p q, 0 ≤ eN p q := fun _ _ => Real.sqrt_nonneg _
       have heN_zero : ∀ p q, eN p q = 0 → p = q := fun p q h0 => by
@@ -760,13 +760,13 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
     have hDpos : 0 < D := by positivity
     rw [show eN x s / (Real.sqrt (1 - ∑ i, x i ^ 2) * Real.sqrt (1 - ∑ i, s i ^ 2)) *
           (eN y t / (Real.sqrt (1 - ∑ i, y i ^ 2) * Real.sqrt (1 - ∑ i, t i ^ 2))) =
-          eN x s * eN y t / D by field_simp [hD1.ne', hD2.ne', hD3.ne', hD4.ne'],
+          eN x s * eN y t / D by dsimp only [D]; field_simp [hD1.ne', hD2.ne', hD3.ne', hD4.ne']; ring,
         show eN x y / (Real.sqrt (1 - ∑ i, x i ^ 2) * Real.sqrt (1 - ∑ i, y i ^ 2)) *
           (eN s t / (Real.sqrt (1 - ∑ i, s i ^ 2) * Real.sqrt (1 - ∑ i, t i ^ 2))) =
-          eN x y * eN s t / D by field_simp [hD1.ne', hD2.ne', hD3.ne', hD4.ne'],
+          eN x y * eN s t / D by dsimp only [D]; field_simp [hD1.ne', hD2.ne', hD3.ne', hD4.ne']; ring,
         show eN x t / (Real.sqrt (1 - ∑ i, x i ^ 2) * Real.sqrt (1 - ∑ i, t i ^ 2)) *
           (eN y s / (Real.sqrt (1 - ∑ i, y i ^ 2) * Real.sqrt (1 - ∑ i, s i ^ 2))) =
-          eN x t * eN y s / D by field_simp [hD1.ne', hD2.ne', hD3.ne', hD4.ne'],
+          eN x t * eN y s / D by dsimp only [D]; field_simp [hD1.ne', hD2.ne', hD3.ne', hD4.ne']; ring,
         ← add_div]
     exact div_le_div_of_nonneg_right hpt_euc hDpos.le
   have hgromov : ∀ {d : ℕ} (u v z w : Fin (d + 1) → ℝ),
@@ -886,7 +886,7 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
     have hsd_ne : ∀ a b, a ≠ b → starDist w a b = rad a + rad b := fun a b h => by rw [hsd, if_neg h]
     have hsd_symm : ∀ a b, starDist w a b = starDist w b a := fun a b => by
       rw [hsd, hsd]; by_cases h : a = b
-      · subst h; rw [if_pos rfl, if_pos rfl]
+      · subst h; rfl
       · rw [if_neg h, if_neg (Ne.symm h), add_comm]
     have hsd_nn : ∀ a b, 0 ≤ starDist w a b := fun a b => by
       rw [hsd]; split_ifs; exact le_rfl; linarith [hrad a, hrad b]
@@ -896,16 +896,16 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
       by_cases hyt : y = t
       · subst hyt; left; rw [hsd_self, hsd_self]; linarith [hsd_nn x y, hsd_nn x y]
       · by_cases hxy : x = y
-        · subst hxy; left; rw [hsd_self, hsd_self, zero_add, zero_add]
+        · subst hxy; left; rw [hsd_self, zero_add, zero_add]
         · by_cases hxt : x = t
-          · subst hxt; right; rw [hsd_self, hsd_self, zero_add, zero_add]; exact (hsd_symm _ _).le
+          · subst hxt; right; rw [hsd_self, zero_add, zero_add]; exact (hsd_symm _ _).le
           · left; rw [hsd_self, zero_add, hsd_ne y t hyt, hsd_ne x y hxy, hsd_ne x t hxt]; linarith [hrad x]
     · by_cases hyt : y = t
       · subst hyt
         by_cases hxy : x = y
-        · subst hxy; left; rw [hsd_self, hsd_self, add_zero, zero_add]; exact (hsd_symm _ _).le
+        · subst hxy; left; rw [hsd_self, add_zero, zero_add]; exact (hsd_symm _ _).le
         · by_cases hzy : z = y
-          · subst hzy; right; rw [hsd_self, hsd_self, add_zero, add_zero]
+          · subst hzy; right; rw [hsd_self, add_zero, add_zero]
           · left; rw [hsd_self, add_zero, hsd_ne x z hxz, hsd_ne x y hxy, hsd_ne z y hzy]; linarith [hrad y]
       · by_cases h1 : x ≠ y ∧ z ≠ t
         · left; rw [hsd_ne x z hxz, hsd_ne y t hyt, hsd_ne x y h1.1, hsd_ne z t h1.2]; linarith
@@ -918,7 +918,7 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
             · rcases not_and_or.mp h1 with h' | h'
               · exact hxz ((not_not.mp h').trans h.symm)
               · exact hyt (h.symm.trans (not_not.mp h'))
-          rw [hsd_ne x z hxz, hsd_ne y t hyt, hsd_ne x t h2.1, hsd_ne z y h2.2]; linarith
+          rw [hsd_ne x z hxz, hsd_ne y t hyt, hsd_ne x t h2.1, hsd_ne y z h2.2.symm]; linarith
   have heuc_not : ∀ δ : ℝ, 0 ≤ δ → ¬ IsGromovHyperbolic eucDist2 δ := by
     intro δ hδ hG
     set R := 5 * δ + 1
