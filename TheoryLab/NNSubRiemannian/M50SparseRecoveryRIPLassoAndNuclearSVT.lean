@@ -1358,8 +1358,11 @@ theorem lasso_re_rate_and_irrepresentable :
         _ = ∑ i : Fin m, (∑ l : Fin d, X i l * w l) * ∑ k ∈ S, X i k * (βhat k - βstar k) := by
             simp_rw [Finset.sum_mul]; rw [Finset.sum_comm]
             refine Finset.sum_congr rfl fun i _ => ?_
-            rw [Finset.sum_mul]
-            refine Finset.sum_congr rfl fun k _ => by ring
+            calc ∑ k ∈ S, X i k * (∑ l : Fin d, X i l * w l) * (βhat k - βstar k)
+                = ∑ k ∈ S, (∑ l : Fin d, X i l * w l) * (X i k * (βhat k - βstar k)) :=
+                  Finset.sum_congr rfl fun k _ => by ring
+              _ = (∑ l : Fin d, X i l * w l) * ∑ k ∈ S, X i k * (βhat k - βstar k) :=
+                  (Finset.mul_sum _ _ _).symm
         _ = ∑ k ∈ S, w k * g k := by
             calc ∑ i : Fin m, (∑ l : Fin d, X i l * w l) *
                     ∑ k ∈ S, X i k * (βhat k - βstar k)
