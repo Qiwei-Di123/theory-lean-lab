@@ -369,7 +369,7 @@ theorem modern_hopfield_attention_and_cccp {M : ℕ} (hM : 0 < M) {β R : ℝ}
         real_inner_self_eq_norm_sq] at hself
       have hnorm : ‖ξ - hopfieldUpdate β X ξ‖ = 0 := by nlinarith [norm_nonneg (ξ - hopfieldUpdate β X ξ)]
       exact sub_eq_zero.mp (norm_eq_zero.mp hnorm)
-    · intro h; rw [h, sub_self, map_zero]
+    · intro h; rw [← h, sub_self, map_zero]
   · intro ξ
     unfold hopfieldUpdate
     calc ‖∑ i : Fin M, hopfieldAttnWeights β X ξ i • X i‖
@@ -416,7 +416,7 @@ lemma hopfield_off_target_mass_le {M : ℕ} (hM : 0 < M) {β Δ : ℝ}
     have hji : j ≠ i := (Finset.mem_erase.mp hj).1
     have hZ_ge : Real.exp (β * ⟪X i, ξ⟫) ≤ hopfieldZ β X ξ := by
       unfold hopfieldZ
-      exact Finset.single_le_sum (fun k _ => (Real.exp_pos _).le) (Finset.mem_univ i)
+      exact Finset.single_le_sum (f := fun k => Real.exp (β * ⟪X k, ξ⟫)) (fun k _ => (Real.exp_pos _).le) (Finset.mem_univ i)
     have hexp_pos : 0 < Real.exp (β * ⟪X i, ξ⟫) := Real.exp_pos _
     calc hopfieldAttnWeights β X ξ j
         = Real.exp (β * ⟪X j, ξ⟫) / hopfieldZ β X ξ := rfl
@@ -500,7 +500,7 @@ lemma hopfield_lipschitz_on_ball {M : ℕ} (hM : 0 < M) {β R Δ r : ℝ}
     have hexp : ∀ j : Fin M,
         HasDerivAt (fun s : ℝ => Real.exp (β * ⟪X j, γ s⟫))
           (Real.exp (β * ⟪X j, γ t⟫) * (β * ⟪X j, d⟫)) t := fun j =>
-      (Real.hasDerivAt_exp (β * ⟪X j, γ t⟫)).comp t (hscore j)
+      by simpa only [Function.comp_def] using (Real.hasDerivAt_exp (β * ⟪X j, γ t⟫)).comp t (hscore j)
     have hN : HasDerivAt (fun s : ℝ => ∑ j : Fin M, Real.exp (β * ⟪X j, γ s⟫) * ⟪w, X j⟫)
         (∑ j : Fin M, Real.exp (β * ⟪X j, γ t⟫) * (β * ⟪X j, d⟫) * ⟪w, X j⟫) t :=
       HasDerivAt.fun_sum fun j _ => (hexp j).mul_const ⟪w, X j⟫
@@ -609,7 +609,7 @@ lemma hopfield_lipschitz_on_ball {M : ℕ} (hM : 0 < M) {β R Δ r : ℝ}
           have h1 : ∀ j : Fin M, p j * (⟪X j, u⟫ - ⟪X i, u⟫) ^ 2 =
               p j * (⟪X j, u⟫ - μ) ^ 2 + 2 * (μ - ⟪X i, u⟫) * (p j * ⟪X j, u⟫) -
                 2 * (μ - ⟪X i, u⟫) * μ * p j + (μ - ⟪X i, u⟫) ^ 2 * p j := fun j => by ring
-          simp_rw [h1, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, hμ, hp_sum]
+          simp_rw [h1, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul, hμ, hp_sum]
           ring
         nlinarith [sq_nonneg (μ - ⟪X i, u⟫)]
       calc ∑ j : Fin M, p j * (⟪X j, u⟫ - μ) ^ 2
@@ -644,7 +644,8 @@ lemma hopfield_lipschitz_on_ball {M : ℕ} (hM : 0 < M) {β R Δ r : ℝ}
           ∑ j : Fin M, (Real.sqrt (p j) * ad j) * (Real.sqrt (p j) * aw j) := by
         refine Finset.sum_congr rfl fun j _ => ?_
         have hsq : Real.sqrt (p j) * Real.sqrt (p j) = p j := Real.mul_self_sqrt (hp_pos j).le
-        nlinarith
+        calc p j * ad j * aw j = (Real.sqrt (p j) * Real.sqrt (p j)) * (ad j * aw j) := by rw [hsq]; ring
+          _ = (Real.sqrt (p j) * ad j) * (Real.sqrt (p j) * aw j) := by ring
       rw [hrewrite]
       calc (∑ j : Fin M, (Real.sqrt (p j) * ad j) * (Real.sqrt (p j) * aw j)) ^ 2
           ≤ (∑ j : Fin M, (Real.sqrt (p j) * ad j) ^ 2) *
@@ -714,9 +715,10 @@ lemma avg_exp_neg_exp_le_exp_half_sq (t : ℝ) :
       rw [← hg0]; exact hg_anti (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hx) hx
     set f : ℝ → ℝ := fun x => Real.exp (-(x ^ 2 / 2)) * ((Real.exp x + Real.exp (-x)) / 2)
     have hf_d : ∀ x : ℝ, HasDerivAt f (-(1 / 2) * Real.exp (-(x ^ 2 / 2)) * g x) x := fun x => by
-      have hq : HasDerivAt (fun y : ℝ => -(y ^ 2 / 2)) (-x) x := by
-        simpa using (((hasDerivAt_pow 2 x).div_const 2).neg).congr_deriv (by ring)
-      have he := (Real.hasDerivAt_exp (-(x ^ 2 / 2))).comp x hq
+      have hq : HasDerivAt (fun y : ℝ => -(y ^ 2 / 2)) (-x) x :=
+        (((hasDerivAt_pow 2 x).div_const 2).neg).congr_deriv (by ring)
+      have he : HasDerivAt (fun y : ℝ => Real.exp (-(y ^ 2 / 2))) (Real.exp (-(x ^ 2 / 2)) * (-x)) x :=
+        by simpa only [Function.comp_def] using (Real.hasDerivAt_exp (-(x ^ 2 / 2))).comp x hq
       have h1 := Real.hasDerivAt_exp x
       have h2 : HasDerivAt (fun y : ℝ => Real.exp (-y)) (-Real.exp (-x)) x := by
         simpa using (Real.hasDerivAt_exp (-x)).comp x (hasDerivAt_neg x)
@@ -731,8 +733,8 @@ lemma avg_exp_neg_exp_le_exp_half_sq (t : ℝ) :
       have hx0 : 0 ≤ x := interior_subset hx
       have hgx := hg_le x hx0
       have hpos : 0 < Real.exp (-(x ^ 2 / 2)) := Real.exp_pos _
-      nlinarith
-    have hf0 : f 0 = 1 := by simp [f]; norm_num
+      exact mul_nonneg_of_nonpos_of_nonpos (by linarith) hgx
+    have hf0 : f 0 = 1 := by simp [f]
     have hfs : f s ≤ 1 := by
       rw [← hf0]; exact hf_anti (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hs) hs
     have hmul := mul_le_mul_of_nonneg_left hfs (Real.exp_pos (s ^ 2 / 2)).le
@@ -784,10 +786,11 @@ theorem hypercube_exponential_packing {d M : ℕ} (hd : 0 < d) {ρ : ℝ}
     let φ : (Fin d → Bool) ≃ (Fin d → Bool) :=
       { toFun := fun b k => Bool.xor (a k) (Bool.not (b k))
         invFun := fun b k => Bool.not (Bool.xor (a k) (b k))
-        left_inv := fun b => by funext k; cases a k <;> cases b k <;> rfl
-        right_inv := fun b => by funext k; cases a k <;> cases b k <;> rfl }
+        left_inv := fun b => by funext k; dsimp only; cases a k <;> cases b k <;> decide
+        right_inv := fun b => by funext k; dsimp only; cases a k <;> cases b k <;> decide }
     have hsign_φ : ∀ b k, signBool (φ b k) = signBool (a k) * signBool (b k) := fun b k => by
-      dsimp only [φ, signBool]; cases a k <;> cases b k <;> norm_num
+      dsimp only [φ, signBool]
+      cases ha : a k <;> cases hb : b k <;> norm_num
     set bad := Finset.univ.filter fun b : Fin d → Bool =>
       ρ * (d : ℝ) < ∑ k : Fin d, signBool (a k) * signBool (b k)
     have hmarkov : (bad.card : ℝ) * Real.exp (ρ * (ρ * (d : ℝ))) ≤
@@ -871,12 +874,11 @@ theorem hypercube_exponential_packing {d M : ℕ} (hd : 0 < d) {ρ : ℝ}
         push_neg at hlt
         exact hb (Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ i,
           Finset.mem_filter.mpr ⟨Finset.mem_univ b, hlt⟩⟩)
-      refine ⟨Fin.snoc C b, fun i j hij => ?_⟩
+      refine ⟨Fin.snoc C b, fun i j => ?_⟩
       refine Fin.lastCases ?_ (fun i' => ?_) i
-      · refine Fin.lastCases (fun h => absurd rfl h) (fun j' _ => ?_) j
+      · refine Fin.lastCases (fun hij => absurd rfl hij) (fun j' _ => ?_) j
         simp only [Fin.snoc_last, Fin.snoc_castSucc]
-        have := hb_ok j'
-        simpa only [mul_comm] using this
+        simpa only [mul_comm] using hb_ok j'
       · refine Fin.lastCases (fun _ => ?_) (fun j' hij' => ?_) j
         · simp only [Fin.snoc_last, Fin.snoc_castSucc]
           exact hb_ok i'
@@ -900,7 +902,9 @@ theorem hypercube_exponential_packing {d M : ℕ} (hd : 0 < d) {ρ : ℝ}
         (d : ℝ)⁻¹ * (signBool (C i k) * signBool (C j k))
       have hs : (Real.sqrt d)⁻¹ * (Real.sqrt d)⁻¹ = (d : ℝ)⁻¹ := by
         rw [← mul_inv, Real.mul_self_sqrt hd_pos.le]
-      nlinarith
+      calc ((Real.sqrt d)⁻¹ * signBool (C j k)) * ((Real.sqrt d)⁻¹ * signBool (C i k))
+          = ((Real.sqrt d)⁻¹ * (Real.sqrt d)⁻¹) * (signBool (C i k) * signBool (C j k)) := by ring
+        _ = (d : ℝ)⁻¹ * (signBool (C i k) * signBool (C j k)) := by rw [hs]
     rw [hin]
     calc (d : ℝ)⁻¹ * ∑ k : Fin d, signBool (C i k) * signBool (C j k)
         ≤ (d : ℝ)⁻¹ * (ρ * (d : ℝ)) := mul_le_mul_of_nonneg_left (hC i j hij) (inv_pos.mpr hd_pos).le
@@ -981,8 +985,8 @@ theorem hopfield_metastable_contraction_and_capacity [CompleteSpace E] {M : ℕ}
       induction t with
       | zero => simp [u, B, Metric.mem_closedBall, hr]
       | succ k ih =>
-        change T (u k) ∈ B
-        rw [show T (u k) = T^[k + 1] (X i) from (Function.iterate_succ_apply' T k (X i)).symm]
+        dsimp only [u]
+        rw [Function.iterate_succ_apply']
         exact hmaps _ ih
     have hu_step : ∀ t : ℕ, dist (u t) (u (t + 1)) ≤ L ^ t * ‖u 0 - u 1‖ := fun t => by
       rw [dist_eq_norm]
@@ -999,7 +1003,7 @@ theorem hopfield_metastable_contraction_and_capacity [CompleteSpace E] {M : ℕ}
           _ ≤ L * (L ^ k * ‖u 0 - u 1‖) := mul_le_mul_of_nonneg_left ih hL_nn
           _ = L ^ (k + 1) * ‖u 0 - u 1‖ := by ring
     have hcauchy : CauchySeq u :=
-      cauchySeq_of_le_geometric L ‖u 0 - u 1‖ hcontr hu_step
+      cauchySeq_of_le_geometric L ‖u 0 - u 1‖ hcontr fun t => by rw [mul_comm]; exact hu_step t
     obtain ⟨ξ_star, hlim⟩ := cauchySeq_tendsto_of_complete hcauchy
     have hmem_star : ξ_star ∈ B := Metric.isClosed_closedBall.mem_of_tendsto hlim
       (Filter.Eventually.of_forall hu_mem)
@@ -1094,7 +1098,7 @@ noncomputable def hebbianWeights {n p : ℕ} (ξ : Fin p → (Fin n → ℝ)) :
 /-- Exact single-bit flip energy identity:
 `E(flip s k) - E(s) = 2 * s k * localField W s k`. -/
 lemma classical_hopfield_flip_diff {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ)
-    (hW_sym : W.IsSymm) (hW_diag : ∀ i : Fin n, W i i = 0)
+    (hW_sym : ∀ i j : Fin n, W i j = W j i) (hW_diag : ∀ i : Fin n, W i i = 0)
     (s : Fin n → ℝ) (k : Fin n) :
     classicalHopfieldEnergy W (Function.update s k (-s k)) -
       classicalHopfieldEnergy W s = 2 * s k * localField W s k := by
@@ -1123,9 +1127,7 @@ lemma classical_hopfield_flip_diff {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ)
       rw [hadd]
       unfold localField; rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun i _ => ?_
-      have hsym : W i k = W k i := by
-        have := congrFun (congrFun hW_sym k) i
-        simpa [Matrix.transpose_apply] using this
+      have hsym : W i k = W k i := hW_sym i k
       rw [hsym]; ring
     linarith
   have hrest : ∑ i ∈ Finset.univ.erase k, ∑ j ∈ Finset.univ.erase k, s' i * W i j * s' j =
@@ -1156,7 +1158,7 @@ For any symmetric zero-diagonal `W : Matrix (Fin n) (Fin n) ℝ`:
    `localField (hebbianWeights ξ) (ξ ν) i = ((n - p : ℝ) / n) * ξ ν i` — strict stability for `p < n`
    and exact zero-field self-suppression at `p = n`! -/
 theorem classical_hopfield_lyapunov_and_spurious_states {n : ℕ}
-    (W : Matrix (Fin n) (Fin n) ℝ) (hW_sym : W.IsSymm) (hW_diag : ∀ i : Fin n, W i i = 0) :
+    (W : Matrix (Fin n) (Fin n) ℝ) (hW_sym : ∀ i j : Fin n, W i j = W j i) (hW_diag : ∀ i : Fin n, W i i = 0) :
     (∀ (s : Fin n → ℝ) (k : Fin n),
       classicalHopfieldEnergy W (Function.update s k (-s k)) -
         classicalHopfieldEnergy W s = 2 * s k * localField W s k) ∧
@@ -1171,7 +1173,7 @@ theorem classical_hopfield_lyapunov_and_spurious_states {n : ℕ}
     (∀ {p : ℕ} (ξ : Fin p → (Fin n → ℝ)), 0 < n →
       (∀ μ i, ξ μ i ^ 2 = 1) →
       (∀ μ ν, μ ≠ ν → ∑ j : Fin n, ξ μ j * ξ ν j = 0) →
-      (hebbianWeights ξ).IsSymm ∧
+      (∀ i j : Fin n, hebbianWeights ξ i j = hebbianWeights ξ j i) ∧
       (∀ i : Fin n, hebbianWeights ξ i i = 0) ∧
       (∀ (ν : Fin p) (i : Fin n),
         localField (hebbianWeights ξ) (ξ ν) i = (((n : ℝ) - (p : ℝ)) / (n : ℝ)) * ξ ν i)) := by
@@ -1203,7 +1205,7 @@ theorem classical_hopfield_lyapunov_and_spurious_states {n : ℕ}
           linarith [classical_hopfield_flip_diff W hW_sym hW_diag s k]
         let b' : Fin n → Bool := fun i => decide (s' i = 1)
         have hb'_eq : toVec b' = s' := by
-          funext i; rcases hs'_bin i with h | h <;> simp [toVec, b', signBool, h]
+          funext i; rcases hs'_bin i with h | h <;> simp [toVec, b', signBool, h] <;> norm_num
         have hmem : b' ∈ Finset.univ.filter fun b : Fin n → Bool =>
             classicalHopfieldEnergy W (toVec b) < classicalHopfieldEnergy W s := by
           rw [Finset.mem_filter]; exact ⟨Finset.mem_univ _, by rw [hb'_eq]; exact hlt⟩
@@ -1225,7 +1227,7 @@ theorem classical_hopfield_lyapunov_and_spurious_states {n : ℕ}
             linarith [classical_hopfield_flip_diff W hW_sym hW_diag s k]
           let b' : Fin n → Bool := fun i => decide (s' i = 1)
           have hb'_eq : toVec b' = s' := by
-            funext i; rcases hs'_bin i with h | h <;> simp [toVec, b', signBool, h]
+            funext i; rcases hs'_bin i with h | h <;> simp [toVec, b', signBool, h] <;> norm_num
           have hsub : (Finset.univ.filter fun b : Fin n → Bool =>
               classicalHopfieldEnergy W (toVec b) < classicalHopfieldEnergy W s') ⊂
               (Finset.univ.filter fun b : Fin n → Bool =>
@@ -1260,8 +1262,8 @@ theorem classical_hopfield_lyapunov_and_spurious_states {n : ℕ}
   · intro p ξ hn hunit horth
     have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hn)
     refine ⟨?_, fun i => by simp [hebbianWeights], fun ν i => ?_⟩
-    · ext i j
-      simp only [Matrix.transpose_apply, hebbianWeights]
+    · intro i j
+      simp only [hebbianWeights]
       by_cases hij : i = j
       · subst hij; simp
       · have hji : j ≠ i := Ne.symm hij
@@ -1294,7 +1296,7 @@ theorem classical_hopfield_lyapunov_and_spurious_states {n : ℕ}
                 rw [Finset.mul_sum]
                 refine Finset.sum_congr rfl fun j _ => ?_
                 rw [mul_assoc, Finset.sum_mul, Finset.mul_sum]
-                congr 1; exact Finset.sum_congr rfl fun μ _ => by ring
+                refine Finset.sum_congr rfl fun μ _ => by ring
             _ = (n : ℝ)⁻¹ * ∑ μ : Fin p, ∑ j : Fin n, ξ μ i * (ξ μ j * ξ ν j) := by
                 rw [Finset.sum_comm]
             _ = (n : ℝ)⁻¹ * ∑ μ : Fin p, ξ μ i * ∑ j : Fin n, ξ μ j * ξ ν j := by
@@ -1328,25 +1330,25 @@ theorem hopfield_memory_a46_witness :
     let ξ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1 / 2, 1 / 2]
     let t0 : ℝ := (Real.exp (1 / 2) - Real.exp (-(1 / 2))) /
       (Real.exp (1 / 2) + Real.exp (-(1 / 2)))
+    let ξ2 : Fin 2 → (Fin 4 → ℝ) := ![fun _ => 1, ![1, 1, -1, -1]]
+    let W := hebbianWeights ξ2
+    let sBad : Fin 4 → ℝ := ![1, 1, 1, -1]
+    let ξ4 : Fin 4 → (Fin 4 → ℝ) :=
+      ![fun _ => 1, ![1, 1, -1, -1], ![1, -1, 1, -1], ![1, -1, -1, 1]]
     (hopfieldUpdate 1 X ξ = WithLp.toLp 2 ![t0, 0] ∧
       hopfieldEnergy 1 X (hopfieldUpdate 1 X ξ) ≤ hopfieldEnergy 1 X ξ - 1 / 8 ∧
       ‖hopfieldUpdate 1 X (X 0) - X 0‖ ≤ 2 * Real.exp (-2)) ∧
     ((64 : ℝ) < Real.exp ((64 : ℝ) * (1 / 2 : ℝ) ^ 2 / 2) ∧
       ∃ Y : Fin 65 → EuclideanSpace ℝ (Fin 64),
         (∀ i, ‖Y i‖ = 1) ∧ (∀ i j, i ≠ j → ⟪Y i, Y j⟫ ≤ 1 / 2)) ∧
-    (let ξ2 : Fin 2 → (Fin 4 → ℝ) := ![fun _ => 1, ![1, 1, -1, -1]]
-      let W := hebbianWeights ξ2
-      let sBad : Fin 4 → ℝ := ![1, 1, 1, -1]
-      let ξ4 : Fin 4 → (Fin 4 → ℝ) :=
-        ![fun _ => 1, ![1, 1, -1, -1], ![1, -1, 1, -1], ![1, -1, -1, 1]]
-      (∀ (ν : Fin 2) (i : Fin 4), ξ2 ν i * localField W (ξ2 ν) i = 1 / 2) ∧
+    ((∀ (ν : Fin 2) (i : Fin 4), ξ2 ν i * localField W (ξ2 ν) i = 1 / 2) ∧
       classicalHopfieldEnergy W (-ξ2 0) = classicalHopfieldEnergy W (ξ2 0) ∧
       classicalHopfieldEnergy W (ξ2 0) = -1 ∧
       classicalHopfieldEnergy W (ξ2 0) - classicalHopfieldEnergy W sBad = -1 ∧
       (∀ i : Fin 4, localField (hebbianWeights ξ4) (ξ4 0) i = 0)) := by
+  intro X ξ t0 ξ2 W sBad ξ4
   refine ⟨?_, ?_, ?_⟩
   · -- Part 1: d = 2, M = 2, β = 1 continuous Hopfield witness
-    intro X ξ t0
     have hXnorm : ∀ i : Fin 2, ‖X i‖ ≤ 1 := fun i => by
       have hsq : ‖X i‖ ^ 2 = 1 := by
         rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
@@ -1354,9 +1356,9 @@ theorem hopfield_memory_a46_witness :
       nlinarith [norm_nonneg (X i)]
     have hupd : hopfieldUpdate 1 X ξ = WithLp.toLp 2 ![t0, 0] := by
       have hi0 : ⟪X 0, ξ⟫ = (1 / 2 : ℝ) := by
-        rw [PiLp.inner_apply, Fin.sum_univ_two]; norm_num [X, ξ]
+        rw [PiLp.inner_apply, Fin.sum_univ_two]; simp [X, ξ]; norm_num
       have hi1 : ⟪X 1, ξ⟫ = -(1 / 2 : ℝ) := by
-        rw [PiLp.inner_apply, Fin.sum_univ_two]; norm_num [X, ξ]
+        rw [PiLp.inner_apply, Fin.sum_univ_two]; simp [X, ξ]; norm_num
       have hZ : hopfieldZ 1 X ξ = Real.exp (1 / 2) + Real.exp (-(1 / 2)) := by
         unfold hopfieldZ; rw [Fin.sum_univ_two, one_mul, one_mul, hi0, hi1]
       ext k
@@ -1381,7 +1383,7 @@ theorem hopfield_memory_a46_witness :
         fin_cases j
         · exact absurd rfl hj
         · rw [PiLp.inner_apply, PiLp.inner_apply, Fin.sum_univ_two, Fin.sum_univ_two]
-          norm_num [X]
+          simp [X]; norm_num
       have h := hopfield_retrieval_error_le (by decide : 0 < 2)
         (by norm_num : (0 : ℝ) < 1) (by norm_num : (0 : ℝ) ≤ 1) X hXnorm 0 (X 0) hsep
       simpa using h
@@ -1397,42 +1399,40 @@ theorem hopfield_memory_a46_witness :
     refine ⟨hexp8, hypercube_exponential_packing (by decide : 0 < 64) (by norm_num : (0 : ℝ) < 1 / 2)
       (by norm_num; exact hexp8)⟩
   · -- Part 3: n = 4, p = 2 classical Hopfield + p = 4 Walsh-Hadamard collapse
-    intro ξ2 W sBad ξ4
+    -- Part 3 definitions in scope via dsimp only
     have h2_unit : ∀ μ i, ξ2 μ i ^ 2 = 1 := fun μ i => by
-      fin_cases μ <;> fin_cases i <;> norm_num [ξ2]
+      fin_cases μ <;> fin_cases i <;> simp [ξ2] <;> norm_num
     have h2_orth : ∀ μ ν : Fin 2, μ ≠ ν → ∑ j : Fin 4, ξ2 μ j * ξ2 ν j = 0 := by
       intro μ ν hμν
-      fin_cases μ <;> fin_cases ν
-      · exact absurd rfl hμν
-      · rw [Fin.sum_univ_four]; norm_num [ξ2]
-      · rw [Fin.sum_univ_four]; norm_num [ξ2]
-      · exact absurd rfl hμν
+      fin_cases μ <;> fin_cases ν <;> first | exact absurd rfl hμν |
+        (rw [Fin.sum_univ_four]; simp [ξ2]; norm_num)
     have h3 := (classical_hopfield_lyapunov_and_spurious_states W
       (by
-        ext i j
-        simp only [Matrix.transpose_apply, W, hebbianWeights]
+        intro i j
+        simp only [W, hebbianWeights]
         by_cases hij : i = j
         · subst hij; simp
         · simp [hij, Ne.symm hij, mul_comm])
       (fun i => by simp [W, hebbianWeights]))
     have h2_st := (h3.2.2.2 ξ2 (by decide : 0 < 4) h2_unit h2_orth).2.2
     have h4_unit : ∀ μ i, ξ4 μ i ^ 2 = 1 := fun μ i => by
-      fin_cases μ <;> fin_cases i <;> norm_num [ξ4]
+      fin_cases μ <;> fin_cases i <;> simp [ξ4] <;> norm_num
     have h4_orth : ∀ μ ν : Fin 4, μ ≠ ν → ∑ j : Fin 4, ξ4 μ j * ξ4 ν j = 0 := by
       intro μ ν hμν
-      fin_cases μ <;> fin_cases ν <;> first | exact absurd rfl hμν | (rw [Fin.sum_univ_four]; norm_num [ξ4])
+      fin_cases μ <;> fin_cases ν <;> first | exact absurd rfl hμν |
+        (rw [Fin.sum_univ_four]; simp [ξ4]; norm_num)
     have h4_st := (h3.2.2.2 ξ4 (by decide : 0 < 4) h4_unit h4_orth).2.2
     have hE0 : classicalHopfieldEnergy W (ξ2 0) = -1 := by
       unfold classicalHopfieldEnergy W hebbianWeights
-      simp only [Fin.sum_univ_four, Fin.sum_univ_two]
-      norm_num [ξ2]
+      simp [Fin.sum_univ_four, Fin.sum_univ_two, ξ2]
+      norm_num
     have hflip : Function.update sBad 3 (-sBad 3) = ξ2 0 := by
-      funext i; fin_cases i <;> norm_num [sBad, ξ2]
+      funext i; fin_cases i <;> simp [Function.update, sBad, ξ2]
     have hE_diff : classicalHopfieldEnergy W (ξ2 0) - classicalHopfieldEnergy W sBad = -1 := by
       rw [← hflip, h3.1 sBad 3]
       unfold localField W hebbianWeights
-      simp only [Fin.sum_univ_four, Fin.sum_univ_two]
-      norm_num [sBad, ξ2]
+      simp [Fin.sum_univ_four, Fin.sum_univ_two, sBad, ξ2]
+      norm_num
     refine ⟨fun ν i => ?_, (h3.2.2.1 (ξ2 0)).1, hE0, hE_diff, fun i => ?_⟩
     · rw [h2_st ν i]
       have hu : ξ2 ν i * ξ2 ν i = 1 := by nlinarith [h2_unit ν i]
