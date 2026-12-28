@@ -458,7 +458,11 @@ theorem martingale_optional_stopping_ville_and_doob {Ω α : Type*} [Fintype Ω]
         ∑ ω : Ω, (if ∃ t ≤ T, c ≤ S t ω then 0 else p ω * S T ω) ≤ fExp p (S T) :=
       le_trans hsplit htail
     rw [htot] at hsplit'
-    linarith
+    have hle : c * fProb p (fun ω => ∃ t ≤ T, c ≤ S t ω) ≤
+        ∑ ω : Ω, (if ∃ t ≤ T, c ≤ S t ω then p ω * S T ω else 0) :=
+      le_of_add_le_add_right hsplit'
+    exact le_trans hle (le_of_eq (Finset.sum_congr rfl fun ω _ => by
+      by_cases hA : ∃ t ≤ T, c ≤ S t ω <;> simp [hA]))
   refine ⟨hsuper, ?_, hsub, ?_, ?_, ?_⟩
   -- 2. Martingale OST
   · intro M τ ⟨had, heq⟩ hτ
@@ -1098,7 +1102,7 @@ lemma margExp_zero_eq_fExp {n : ℕ} {A : Type*} [Fintype A] [DecidableEq A]
             omega
           rw [hins, Finset.prod_insert (by simp)]
         by_cases hcond : ∀ j : Fin n, j.val < k → y j = x j
-        · rw [← mul_assoc, hprod]; simp [hcond]
+        · rw [← mul_assoc, hprod]; simp
         · simp [hcond]
       · intro a _ ha
         simp [ha.symm]
