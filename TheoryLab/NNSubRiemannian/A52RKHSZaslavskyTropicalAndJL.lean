@@ -305,14 +305,14 @@ private lemma gsProj_orth {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
           · intro r u _ hu; rw [inner_smul_right, hu, mul_zero]
         exact hall _ hmem
       rw [show inner ℝ ((f - f₁) - c • a') a = inner ℝ ((f - f₁) - c • a') (a' + gsProj rest a) by rw [← ha_eq]]
-      simp only [inner_sub_left, inner_add_right, inner_smul_left,
+      simp only [inner_sub_left, inner_add_right, real_inner_smul_left,
         horth1, horth2, mul_zero, add_zero]
       by_cases h0 : ‖a'‖ = 0
       · have : a' = 0 := norm_eq_zero.mp h0
         simp [this]
       · have hpos : inner ℝ a' a' ≠ 0 := by
           rw [real_inner_self_eq_norm_sq]; exact pow_ne_zero 2 h0
-        simp only [c, h0, ↓reduceIte, RCLike.conj_to_real]
+        simp only [c, h0, ↓reduceIte]
         field_simp
         ring
     · rw [hres, inner_sub_left, inner_smul_left, gsProj_orth rest f x hrest, ha'_orth x hrest]
@@ -482,7 +482,7 @@ theorem krr_optimal_and_unique_pred {n : ℕ} {K : Matrix (Fin n) (Fin n) ℝ}
           (∑ i, ∑ j, δ i * K i j * δ j) := by
         simp_rw [hα_eq, Pi.add_apply, add_mul, mul_add, Finset.sum_add_distrib]; ring
       rw [hexp, hKsym_quad]; ring
-    linear_combination he1 + lam * he2 - 2 * hcross
+    linear_combination he1 + lam * he2 + 2 * hcross
   have hd_nn : 0 ≤ ∑ i, (K.mulVec δ i) ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
   have hKδ_nn := hK.2 δ
   constructor
@@ -1003,10 +1003,9 @@ lemma TropPoly.convex {d : ℕ} (P : TropPoly d) {t : ℝ} (ht0 : 0 ≤ t) (ht1 
   refine Finset.sup'_le _ _ fun ab hab => ?_
   have hlin : vdot ab.1 (fun i => t * x i + (1 - t) * y i) + ab.2 =
       t * (vdot ab.1 x + ab.2) + (1 - t) * (vdot ab.1 y + ab.2) := by
-    simp only [vdot, mul_add, Finset.mul_sum]
-    have hs : ∑ i : Fin d, ab.1 i * (t * x i + (1 - t) * y i) =
-        (∑ i : Fin d, t * (ab.1 i * x i)) + ∑ i : Fin d, (1 - t) * (ab.1 i * y i) := by
-      rw [← Finset.sum_add_distrib]
+    have hs : vdot ab.1 (fun i => t * x i + (1 - t) * y i) =
+        t * vdot ab.1 x + (1 - t) * vdot ab.1 y := by
+      unfold vdot; rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun r _ => by ring
     rw [hs]; ring
   rw [hlin]
@@ -1302,9 +1301,12 @@ lemma rademacher_row_moments {d : ℕ} (x : Fin d → ℝ) :
         · simp [flip, h, Ne.symm h]
       have hprod_neg : (if t = i then (-1 : ℝ) else 1) * (if t = j then -1 else 1) *
           (if t = k then -1 else 1) * (if t = l then -1 else 1) = -1 := by
-        by_cases h1 : t = i <;> by_cases h2 : t = j <;> by_cases h3 : t = k <;> by_cases h4 : t = l <;>
-          simp only [h1, h2, h3, h4, ite_true, ite_false, Nat.ModEq] at hodd_cnt ⊢ <;>
-          first | norm_num at * | omega
+        have hc : ∀ (q : Prop) [Decidable q],
+            (if q then (-1 : ℝ) else 1) = (-1 : ℝ) ^ (if q then (1 : ℕ) else 0) := fun q _ => by
+          by_cases h : q <;> simp [h]
+        rw [hc (t = i), hc (t = j), hc (t = k), hc (t = l),
+          ← pow_add, ← pow_add, ← pow_add]
+        exact (Nat.odd_iff.mpr (by simpa [Nat.ModEq] using hodd_cnt)).neg_one_pow
       have hneg : ∑ r : Fin d → Bool, rSign (r i) * rSign (r j) * rSign (r k) * rSign (r l) =
           -(∑ r : Fin d → Bool, rSign (r i) * rSign (r j) * rSign (r k) * rSign (r l)) := by
         conv_lhs => rw [← Equiv.sum_comp flip]
@@ -1425,9 +1427,23 @@ lemma rademacher_row_moments {d : ℕ} (x : Fin d → ℝ) :
         (if i = j ∧ k = l then 1 else 0) + (if i = k ∧ j = l then 1 else 0) +
         (if i = l ∧ j = k then 1 else 0) - 2 * (if i = j ∧ j = k ∧ k = l then 1 else 0) := by
       intro i j k l
-      by_cases h1 : i = j <;> by_cases h2 : k = l <;> by_cases h3 : i = k <;> by_cases h4 : j = l <;>
-        by_cases h5 : i = l <;> by_cases h6 : j = k <;>
-        simp_all <;> norm_num
+      by_cases hq : i = j ∧ j = k ∧ k = l
+      · rcases hq with ⟨rfl, rfl, rfl⟩; norm_num
+      · have h12 : ¬((i = j ∧ k = l) ∧ (i = k ∧ j = l)) := fun ⟨⟨a, b⟩, ⟨c, _⟩⟩ =>
+          hq ⟨a, a.symm.trans c, c.symm.trans (a.trans (a.symm.trans c)) |>.symm |> fun _ => b⟩
+        have h13 : ¬((i = j ∧ k = l) ∧ (i = l ∧ j = k)) := fun ⟨⟨a, b⟩, ⟨c, d⟩⟩ =>
+          hq ⟨a, d, b⟩
+        have h23 : ¬((i = k ∧ j = l) ∧ (i = l ∧ j = k)) := fun ⟨⟨a, b⟩, ⟨c, d⟩⟩ =>
+          hq ⟨c.trans b.symm, d, a.symm.trans c⟩
+        simp only [hq, ↓reduceIte, mul_zero, sub_zero]
+        by_cases h1 : i = j ∧ k = l
+        · have hn2 : ¬(i = k ∧ j = l) := fun h2 => hq ⟨h1.1, h1.1.symm.trans h2.1, h1.2⟩
+          have hn3 : ¬(i = l ∧ j = k) := fun h3 => h13 ⟨h1, h3⟩
+          simp only [h1, hn2, hn3, true_or, ↓reduceIte]; norm_num
+        · by_cases h2 : i = k ∧ j = l
+          · have hn3 : ¬(i = l ∧ j = k) := fun h3 => h23 ⟨h2, h3⟩
+            simp only [h1, h2, hn3, or_true, true_or, ↓reduceIte]; norm_num
+          · by_cases h3 : i = l ∧ j = k <;> simp [h1, h2, h3]
     simp_rw [hcnt, sub_mul, add_mul, Finset.sum_sub_distrib, Finset.sum_add_distrib]
     have t1 : ∑ i : Fin d, ∑ j : Fin d, ∑ k : Fin d, ∑ l : Fin d,
         (if i = j ∧ k = l then (1 : ℝ) else 0) * (x i * x j * x k * x l) = s2 ^ 2 := by
