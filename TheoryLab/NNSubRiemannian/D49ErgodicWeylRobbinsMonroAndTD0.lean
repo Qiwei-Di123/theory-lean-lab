@@ -548,7 +548,7 @@ theorem robbins_monro_and_td0_dichotomy :
           Real.exp (-c * ∑ j ∈ Finset.range k, η (t₁ + j)) * (max 0 (e t₁ - ε / 2)) := by
       intro k
       induction k with
-      | zero => simp [le_max_right]
+      | zero => simp
       | succ k ih =>
         have hηk := hη (t₁ + k)
         have hsmall : η (t₁ + k) ≤ c * (ε / 2) / (σ ^ 2 + 1) := by
@@ -576,9 +576,9 @@ theorem robbins_monro_and_td0_dichotomy :
         exact le_trans hstep1 (mul_le_mul_of_nonneg_right hexp hprod_nn)
     have htail_top : Tendsto (fun k : ℕ => ∑ j ∈ Finset.range k, η (t₁ + j)) atTop atTop := by
       have hsplit : ∀ k : ℕ,
-          (∑ t ∈ Finset.range (t₁ + k), η t) + -(∑ t ∈ Finset.range t₁, η t) =
+          (∑ t ∈ Finset.range (k + t₁), η t) + -(∑ t ∈ Finset.range t₁, η t) =
             ∑ j ∈ Finset.range k, η (t₁ + j) := fun k => by
-        rw [Finset.sum_range_add]; ring
+        rw [Nat.add_comm k t₁, Finset.sum_range_add]; ring
       have ht := (hsum_top.comp (tendsto_add_atTop_nat t₁)).atTop_add
         (tendsto_const_nhds (x := -(∑ t ∈ Finset.range t₁, η t)))
       exact ht.congr hsplit
@@ -680,7 +680,6 @@ theorem robbins_monro_and_td0_dichotomy :
         simp_rw [Finset.mul_sum]
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun i _ => ?_
-        rw [Finset.sum_mul, Finset.sum_mul]
         exact Finset.sum_congr rfl fun a _ => by ring
       have hcross_lb : μ * (1 - γ) * ∑ a : Fin d, (θ a) ^ 2 ≤ ∑ a : Fin d, θ a * g a := by
         rw [hcross]
@@ -766,7 +765,7 @@ theorem ergodic_rm_td0_d49_witness :
       rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one]
       have hsum : (U.toLinearMap ^ 0) v + (U.toLinearMap ^ 1) v +
           (U.toLinearMap ^ 2) v + (U.toLinearMap ^ 3) v = 0 := by
-        ext i; fin_cases i <;> simp [U, pow_succ', Module.End.mul_apply] <;> ring
+        ext i; fin_cases i <;> simp [U, pow_succ', Module.End.mul_apply]
       rw [hsum, smul_zero]
   · intro N hN
     simpa using koopman_mean_ergodic_and_weyl_equidistribution.{0}.2.2 1 3 (by norm_num) N hN
