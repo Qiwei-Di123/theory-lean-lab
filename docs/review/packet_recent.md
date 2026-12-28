@@ -20,14 +20,143 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `23b8433`, committed `2026-12-28 10:43:20 +0000`)
-- **Generated**: `2026-12-28 10:53 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 232 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `232` Lean files (`178,313` lines), **`1441`** public `theorem` declarations, **`734`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=50 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2e6aec4`, committed `2026-12-28 11:25:55 +0000`)
+- **Generated**: `2026-12-28 11:31 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 233 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `233` Lean files (`180,062` lines), **`1445`** public `theorem` declarations, **`757`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=50 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D51` — D51 (`D-16` | NEW Level-2 Frontier: Branching Processes & Percolation Threshold, Queueing Theory, Eigen Error Threshold & Braess's Paradox)
+*File*: `TheoryLab/NNSubRiemannian/D51BranchingQueueingEigenAndBraess.lean` (1749 lines | 4 theorems, 23 lemmas, 20 defs)
+
+**Definitions**: `IsOffspringPMF`, `pgf`, `pgfDeriv`, `pgfDeriv2`, `gwMean`, `gwIter`, `poisPgf`, `poisIter`, `mm1Pi`, `mmcWeight`, `mmcZ`, `mmcPi`, `erlangC`, `mmcRate`, `eigenField`, `eigenLmax`, `eigenMat`, `IsBraessFlow`, ... (+2 more)
+
+```lean
+theorem galton_watson_extinction_phase_transition :
+    (∀ {K : ℕ} (p : Fin (K + 1) → ℝ), IsOffspringPMF p →
+      (∃ k : Fin (K + 1), 2 ≤ (k : ℕ) ∧ 0 < p k) →
+      StrictConvexOn ℝ (Set.Icc 0 1) (pgf p)) ∧
+    (∀ {K : ℕ} (p : Fin (K + 1) → ℝ), IsOffspringPMF p →
+      (gwMean p < 1 ∨ (gwMean p = 1 ∧ ∃ k : Fin (K + 1), (k : ℕ) ≠ 1 ∧ 0 < p k)) →
+      (∀ s ∈ Set.Ico 0 1, s < pgf p s) ∧
+      (∀ r ∈ Set.Icc 0 1, pgf p r = r ↔ r = 1) ∧
+      Tendsto (gwIter p) atTop (nhds 1)) ∧
+    (∀ {K : ℕ} (p : Fin (K + 1) → ℝ), IsOffspringPMF p →
+      1 < gwMean p →
+      ∃! q : ℝ, q ∈ Set.Ico 0 1 ∧ pgf p q = q ∧
+        (q = 0 ↔ p ⟨0, Nat.succ_pos K⟩ = 0) ∧
+        (∀ r ∈ Set.Icc 0 1, pgf p r = r → q ≤ r) ∧
+        Tendsto (gwIter p) atTop (nhds q)) ∧
+    (∀ (c : ℝ), 0 < c → c ≤ 1 →
+      (∀ s ∈ Set.Ico 0 1, s < poisPgf c s) ∧
+      (∀ r ∈ Set.Icc 0 1, poisPgf c r = r ↔ r = 1) ∧
+      Tendsto (poisIter c) atTop (nhds 1)) ∧
+    (∀ (c : ℝ), 1 < c →
+      ∃! q : ℝ, q ∈ Set.Ioo 0 1 ∧ poisPgf c q = q ∧
+        (∀ r ∈ Set.Icc 0 1, poisPgf c r = r → q ≤ r) ∧
+        Tendsto (poisIter c) atTop (nhds q))
+
+theorem queueing_mm1_mmc_and_little_law :
+    (∀ (lam μ : ℝ), 0 < lam → 0 < μ →
+      let ρ := lam / μ
+      (∀ n, mm1Pi ρ n * lam = mm1Pi ρ (n + 1) * μ) ∧
+      (ρ < 1 →
+        HasSum (mm1Pi ρ) 1 ∧
+        HasSum (fun n : ℕ => (n : ℝ) * mm1Pi ρ n) (ρ / (1 - ρ)) ∧
+        HasSum (fun n : ℕ => ((n : ℝ) - ρ / (1 - ρ)) ^ 2 * mm1Pi ρ n) (ρ / (1 - ρ) ^ 2) ∧
+        HasSum (fun n : ℕ => mm1Pi ρ n * (if 0 < n then μ else 0)) lam ∧
+        (let L := ρ / (1 - ρ); let W := 1 / (μ - lam)
+         let Lq := ρ ^ 2 / (1 - ρ); let Wq := ρ / (μ - lam)
+         L = lam * W ∧ Lq = lam * Wq ∧ W = Wq + 1 / μ ∧ L = Lq + ρ)) ∧
+      (1 ≤ ρ → ¬ ∃ π : ℕ → ℝ, (∀ n, 0 ≤ π n) ∧
+        (∀ n, π n * lam = π (n + 1) * μ) ∧ HasSum π 1)) ∧
+    (∀ (c : ℕ) (lam μ : ℝ), 0 < c → 0 < lam → 0 < μ →
+      let a := lam / μ; let ρ := lam / ((c : ℝ) * μ)
+      (∀ n, mmcWeight c a n * lam = mmcWeight c a (n + 1) * ((min (n + 1) c : ℝ) * μ)) ∧
+      (ρ < 1 →
+        0 < mmcZ c a ∧
+        HasSum (mmcPi c a) 1 ∧
+        HasSum (fun n : ℕ => mmcPi c a (c + n)) (erlangC c a) ∧
+        HasSum (fun n : ℕ => mmcPi c a n * ((min n c : ℝ) * μ)) lam ∧
+        (let Lq := erlangC c a * ρ / (1 - ρ); let L := Lq + a
+         L = lam * (L / lam) ∧ Lq = lam * (Lq / lam))) ∧
+      (1 ≤ ρ → ¬ ∃ π : ℕ → ℝ, (∀ n, 0 ≤ π n) ∧
+        (∀ n, π n * lam = π (n + 1) * ((min (n + 1) c : ℝ) * μ)) ∧ HasSum π 1) ∧
+      (∀ m n : ℕ, mmcWeight c a m * mmcRate c lam μ m n =
+        mmcWeight c a n * mmcRate c lam μ n m) ∧
+      (∀ (path : List ℕ) (s₀ s₁ : ℕ),
+        mmcWeight c a s₀ * (List.zipWith (mmcRate c lam μ) (s₀ :: path) (path ++ [s₁])).prod =
+        mmcWeight c a s₁ * (List.zipWith (mmcRate c lam μ) (s₁ :: path.reverse) (path.reverse ++ [s₀])).prod))
+
+theorem eigen_replicator_mutator_error_threshold {σ μ : ℝ} (hσ : 1 < σ) (hμ0 : 0 < μ) (hμ1 : μ < 1) :
+    (∀ (L : ℕ), let Q := (1 - μ) ^ L
+      ((Q * σ > 1 ↔ (L : ℝ) < eigenLmax σ μ) ∧
+       (Q * σ ≤ 1 ↔ eigenLmax σ μ ≤ (L : ℝ)))) ∧
+    eigenLmax σ μ ≤ Real.log σ / μ ∧
+    (∀ (Q : ℝ) (x : ℝ → ℝ) (t : ℝ), 0 < Q → Q ≤ 1 → 0 ≤ t →
+      (∀ s ∈ Set.Icc 0 t, HasDerivAt x (eigenField σ Q (x s)) s) →
+      (Q * σ < 1 → (∀ s ∈ Set.Icc 0 t, 0 ≤ x s) →
+        x t ≤ x 0 * Real.exp ((Q * σ - 1) * t)) ∧
+      (Q * σ = 1 → (∀ s ∈ Set.Icc 0 t, 0 < x s) →
+        x t = x 0 / (1 + (σ - 1) * x 0 * t)) ∧
+      (1 < Q * σ → (∀ s ∈ Set.Icc 0 t, 0 < x s) →
+        let xStar := (Q * σ - 1) / (σ - 1)
+        xStar ∈ Set.Ioc 0 1 ∧
+        x t = xStar / (1 + (xStar / x 0 - 1) * Real.exp (-(Q * σ - 1) * t)))) ∧
+    (∀ (Q : ℝ), 1 < Q * σ →
+      let xStar := (Q * σ - 1) / (σ - 1)
+      HasDerivAt (eigenField σ Q) (Q * σ - 1) 0 ∧
+      HasDerivAt (eigenField σ Q) (-(Q * σ - 1)) xStar ∧
+      Tendsto (fun t : ℝ => xStar / (1 + (xStar / (1 / 2) - 1) * Real.exp (-(Q * σ - 1) * t)))
+        atTop (nhds xStar)) ∧
+    (∀ (Q : ℝ), 0 < Q → Q ≤ 1 →
+      (eigenMat σ Q).det = Q * σ ∧
+      (eigenMat σ Q).trace = Q * σ + 1 ∧
+      (∀ lam : ℝ, (Matrix.of ![![Q * σ - lam, 0], ![(1 - Q) * σ, 1 - lam]]).det =
+        (Q * σ - lam) * (1 - lam)) ∧
+      (eigenMat σ Q).mulVec ![0, 1] = ![0, 1] ∧
+      (let xStar := (Q * σ - 1) / (σ - 1)
+       (eigenMat σ Q).mulVec ![xStar, 1 - xStar] = (Q * σ) • ![xStar, 1 - xStar]))
+
+theorem braess_paradox_and_d51_witness :
+    (∀ (c x y z : ℝ), 0 ≤ c → IsBraessFlow x y z →
+      braessTotalLatency c x y z - 3 / 2 = (x - y) ^ 2 / 2 + z ^ 2 / 2 + c * z ∧
+      3 / 2 ≤ braessTotalLatency c x y z ∧
+      (braessTotalLatency c x y z = 3 / 2 ↔ x = 1 / 2 ∧ y = 1 / 2 ∧ z = 0)) ∧
+    (∀ (c : ℝ), 0 ≤ c → c < 1 / 2 →
+      (∀ x y z : ℝ, IsBraessWardrop c x y z ↔ x = c ∧ y = c ∧ z = 1 - 2 * c) ∧
+      braessTotalLatency c c c (1 - 2 * c) = 2 - c ∧
+      3 / 2 < 2 - c ∧
+      (2 - c) / (3 / 2) = 2 * (2 - c) / 3 ∧
+      1 < 2 * (2 - c) / 3 ∧ 2 * (2 - c) / 3 ≤ 4 / 3) ∧
+    (∀ (c : ℝ), 1 / 2 ≤ c →
+      (∀ x y z : ℝ, IsBraessWardrop c x y z ↔ x = 1 / 2 ∧ y = 1 / 2 ∧ z = 0) ∧
+      braessTotalLatency c (1 / 2) (1 / 2) 0 = 3 / 2) ∧
+    (let pBin : Fin 3 → ℝ := ![1 / 4, 0, 3 / 4]
+     let pCub : Fin 4 → ℝ := ![1 / 3, 0, 0, 2 / 3]
+     let pCrit : Fin 3 → ℝ := ![1 / 2, 0, 1 / 2]
+     IsOffspringPMF pBin ∧ gwMean pBin = 3 / 2 ∧ pgf pBin (1 / 3) = 1 / 3 ∧
+     IsOffspringPMF pCub ∧ gwMean pCub = 2 ∧
+       pgf pCub ((Real.sqrt 3 - 1) / 2) = (Real.sqrt 3 - 1) / 2 ∧
+       (Real.sqrt 3 - 1) / 2 ∈ Set.Ioo 0 1 ∧
+     IsOffspringPMF pCrit ∧ gwMean pCrit = 1 ∧ (∀ r ∈ Set.Icc 0 1, pgf pCrit r = r ↔ r = 1) ∧
+     poisPgf 2 (1 / 2) < 1 / 2 ∧
+     mm1Pi (1 / 2) 0 = 1 / 2 ∧ ((1 / 2 : ℝ) / (1 - 1 / 2) = 1) ∧
+       ((1 / 2 : ℝ) / (1 - 1 / 2) ^ 2 = 2) ∧
+     mmcZ 2 1 = 3 ∧ erlangC 2 1 = 1 / 3 ∧
+     eigenLmax 4 (1 / 2) = 2 ∧
+     ((1 - (1 / 2 : ℝ)) ^ 1 * 4 = 2) ∧ ((1 - (1 / 2 : ℝ)) ^ 2 * 4 = 1) ∧
+       ((1 - (1 / 2 : ℝ)) ^ 3 * 4 = 1 / 2) ∧
+     IsBraessWardrop 0 0 0 1 ∧ braessTotalLatency 0 0 0 1 = 2 ∧
+     IsBraessWardrop (1 / 4) (1 / 4) (1 / 4) (1 / 2) ∧
+       braessTotalLatency (1 / 4) (1 / 4) (1 / 4) (1 / 2) = 7 / 4 ∧
+     IsBraessWardrop (1 / 2) (1 / 2) (1 / 2) 0 ∧
+       braessTotalLatency (1 / 2) (1 / 2) (1 / 2) 0 = 3 / 2)
+
+```
 
 ### `A51` — A51 (`A-16` | NEW Level-2 Frontier: Boolean Walsh–Fourier Analysis, Bonami–Beckner Hypercontractivity, Noise Stability & Kalai's Fourier Proof of Arrow's Impossibility Theorem)
 *File*: `TheoryLab/NNSubRiemannian/A51BooleanFourierHypercontractivityAndArrow.lean` (1617 lines | 4 theorems, 31 lemmas, 24 defs)
@@ -666,131 +795,5 @@ theorem symplectic_realnvp_a50_witness :
        nBodyEnergy m φ (q τ) (p τ) = 2 ∧
        (∀ α, nBodyLinMom (p τ) α = 0) ∧
        nBodyAngMom (q τ) (p τ) 0 1 = 2)
-
-```
-
-### `M50` — M50 (`M-15` | NEW Level-2 Frontier: High-Dimensional Sparsity, Compressed Sensing (`NSP iff` / `RIP`), Lasso Fast Rate & Nuclear-Norm SVT)
-*File*: `TheoryLab/NNSubRiemannian/M50SparseRecoveryRIPLassoAndNuclearSVT.lean` (1950 lines | 4 theorems, 16 lemmas, 10 defs)
-
-**Definitions**: `l1Norm`, `l2Norm`, `supp`, `softThresh`, `HasRIP`, `lassoObj`, `frobInner`, `symNucNorm`, `symOpNorm`, `svtSym`
-
-```lean
-theorem nsp_iff_and_rip_recovery :
-    (∀ {m d : ℕ} (A : Fin m → Fin d → ℝ) (s : ℕ),
-      (∀ xstar : Fin d → ℝ, (supp xstar).card ≤ s →
-        ∀ h : Fin d → ℝ, h ≠ 0 → (∀ i, ∑ j, A i j * h j = 0) →
-          l1Norm xstar < l1Norm (xstar + h)) ↔
-      (∀ S : Finset (Fin d), S.card ≤ s →
-        ∀ h : Fin d → ℝ, h ≠ 0 → (∀ i, ∑ j, A i j * h j = 0) →
-          ∑ j ∈ S, |h j| < ∑ j ∈ Sᶜ, |h j|)) ∧
-    (∀ {m d : ℕ} (A : Fin m → Fin d → ℝ) (s : ℕ) {ρ : ℝ}, 0 ≤ ρ → ρ < 1 →
-      (∀ S : Finset (Fin d), S.card ≤ s →
-        ∀ h : Fin d → ℝ, (∀ i, ∑ j, A i j * h j = 0) →
-          ∑ j ∈ S, |h j| ≤ ρ * ∑ j ∈ Sᶜ, |h j|) →
-      ∀ (x xhat : Fin d → ℝ),
-        (∀ i, ∑ j, A i j * xhat j = ∑ j, A i j * x j) →
-        l1Norm xhat ≤ l1Norm x →
-        ∀ S : Finset (Fin d), S.card ≤ s →
-          l1Norm (xhat - x) ≤ (2 * (1 + ρ) / (1 - ρ)) * ∑ j ∈ Sᶜ, |x j|) ∧
-    (∀ {m d : ℕ} (A : Fin m → Fin d → ℝ) {s : ℕ} {δ : ℝ}, HasRIP A (2 * s) δ →
-      ∀ u v : Fin d → ℝ, (supp u).card ≤ s → (supp v).card ≤ s →
-        Disjoint (supp u) (supp v) →
-        |∑ i : Fin m, (∑ j : Fin d, A i j * u j) * (∑ j : Fin d, A i j * v j)| ≤
-          δ * l2Norm u * l2Norm v) ∧
-    (∀ {m d : ℕ} (A : Fin m → Fin d → ℝ) {s : ℕ} {δ : ℝ}, 0 < s →
-      HasRIP A (2 * s) δ → δ < Real.sqrt 2 - 1 →
-      let ρ := δ * Real.sqrt 2 / (1 - δ)
-      0 ≤ ρ ∧ ρ < 1 ∧
-      (∀ S : Finset (Fin d), S.card ≤ s →
-        ∀ h : Fin d → ℝ, (∀ i, ∑ j, A i j * h j = 0) →
-          ∑ j ∈ S, |h j| ≤ ρ * ∑ j ∈ Sᶜ, |h j|) ∧
-      (∀ xstar : Fin d → ℝ, (supp xstar).card ≤ s →
-        ∀ xhat : Fin d → ℝ, (∀ i, ∑ j, A i j * xhat j = ∑ j, A i j * xstar j) →
-          l1Norm xhat ≤ l1Norm xstar → xhat = xstar))
-
-theorem lasso_re_rate_and_irrepresentable :
-    (∀ {τ z : ℝ}, 0 ≤ τ →
-      (∀ β : ℝ, (1 / 2 : ℝ) * (softThresh τ z - z) ^ 2 + τ * |softThresh τ z| ≤
-          (1 / 2 : ℝ) * (β - z) ^ 2 + τ * |β| ∧
-        ((1 / 2 : ℝ) * (softThresh τ z - z) ^ 2 + τ * |softThresh τ z| =
-          (1 / 2 : ℝ) * (β - z) ^ 2 + τ * |β| → β = softThresh τ z)) ∧
-      |softThresh τ z - z| ≤ τ) ∧
-    (∀ {m d : ℕ} (X : Fin m → Fin d → ℝ) (y : Fin m → ℝ) {lam : ℝ}, 0 ≤ lam →
-      ∀ (β : Fin d → ℝ) (S : Finset (Fin d)),
-        let g : Fin d → ℝ := fun j => ∑ i : Fin m, X i j * (∑ k : Fin d, X i k * β k - y i)
-        (∀ j, |g j| ≤ lam) →
-        (∀ j, β j ≠ 0 → g j = -lam * (if 0 ≤ β j then 1 else -1)) →
-        (∀ β' : Fin d → ℝ, lassoObj X y lam β ≤ lassoObj X y lam β') ∧
-        ((∀ j ∉ S, |g j| < lam) → (∀ j ∉ S, β j = 0) →
-          ∀ β' : Fin d → ℝ, (∀ β'', lassoObj X y lam β' ≤ lassoObj X y lam β'') →
-            ∀ j ∉ S, β' j = 0)) ∧
-    (∀ {m d : ℕ} (X : Fin m → Fin d → ℝ) (βstar ε : Fin d → ℝ) (r_eps : Fin m → ℝ)
-        {lam κ : ℝ}, 0 < lam → 0 < κ →
-      let y : Fin m → ℝ := fun i => ∑ j : Fin d, X i j * βstar j + r_eps i
-      let S := supp βstar
-      (∀ j, |∑ i : Fin m, X i j * r_eps i| ≤ lam / 2) →
-      ∀ βhat : Fin d → ℝ, (∀ β', lassoObj X y lam βhat ≤ lassoObj X y lam β') →
-        let h : Fin d → ℝ := βhat - βstar
-        (∑ i : Fin m, (∑ j : Fin d, X i j * h j) ^ 2 + lam * ∑ j ∈ Sᶜ, |h j| ≤
-          3 * lam * ∑ j ∈ S, |h j|) ∧
-        ((κ * ∑ j ∈ S, (h j) ^ 2 ≤ ∑ i : Fin m, (∑ j : Fin d, X i j * h j) ^ 2) →
-          ∑ i : Fin m, (∑ j : Fin d, X i j * h j) ^ 2 ≤ 9 * (S.card : ℝ) * lam ^ 2 / κ ∧
-          l1Norm h ≤ 12 * (S.card : ℝ) * lam / κ)) ∧
-    (∀ {m d : ℕ} (X : Fin m → Fin d → ℝ) (S : Finset (Fin d))
-        (βstar : Fin d → ℝ) (r_eps : Fin m → ℝ) {lam : ℝ}, 0 < lam →
-      let y : Fin m → ℝ := fun i => ∑ j : Fin d, X i j * βstar j + r_eps i
-      let z : Fin d → ℝ := fun j => if 0 < βstar j then 1 else -1
-      (∀ j ∉ S, βstar j = 0) →
-      (∀ j ∈ S, βstar j ≠ 0) →
-      (∀ u : Fin d → ℝ, (∀ j ∉ S, u j = 0) → (∀ i, ∑ j, X i j * u j = 0) → u = 0) →
-      ∀ βtilde : Fin d → ℝ,
-        (∀ j ∉ S, βtilde j = 0) →
-        (∀ j ∈ S, ∑ i : Fin m, X i j * (∑ k : Fin d, X i k * (βtilde k - βstar k)) =
-          ∑ i : Fin m, X i j * r_eps i - lam * z j) →
-        (∀ j ∈ S, |βtilde j - βstar j| < |βstar j|) →
-        (∀ j ∉ S, |∑ i : Fin m, X i j * (∑ k : Fin d, X i k * (βtilde k - βstar k) - r_eps i)| < lam) →
-        ((∀ j ∈ S, (0 < βstar j → 0 < βtilde j) ∧ (βstar j < 0 → βtilde j < 0)) ∧
-         (∀ β' : Fin d → ℝ, lassoObj X y lam βtilde ≤ lassoObj X y lam β' ∧
-           (lassoObj X y lam β' = lassoObj X y lam βtilde → β' = βtilde)))) ∧
-    (∀ {m d : ℕ} (X : Fin m → Fin d → ℝ) (S : Finset (Fin d))
-        (βstar βhat : Fin d → ℝ) {lam : ℝ}, 0 < lam →
-      let y : Fin m → ℝ := fun i => ∑ j : Fin d, X i j * βstar j
-      let z : Fin d → ℝ := fun j => if 0 < βhat j then 1 else -1
-      (∀ j ∉ S, βstar j = 0) → (∀ j ∉ S, βhat j = 0) → (∀ j ∈ S, βhat j ≠ 0) →
-      (∀ β', lassoObj X y lam βhat ≤ lassoObj X y lam β') →
-      ∀ (j : Fin d) (w : Fin d → ℝ), j ∉ S → (∀ k ∉ S, w k = 0) →
-        (∀ k ∈ S, ∑ i : Fin m, X i k * (∑ l : Fin d, X i l * w l) =
-          ∑ i : Fin m, X i k * X i j) →
-        |∑ k ∈ S, w k * z k| ≤ 1)
-
-theorem nuclear_norm_duality_and_svt :
-    (∀ {n : ℕ} (M B : Matrix (Fin n) (Fin n) ℝ) (hM : M.IsHermitian) (hB : B.IsHermitian),
-      |frobInner M B| ≤ symNucNorm M hM * symOpNorm B hB) ∧
-    (∀ {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (hM : M.IsHermitian),
-      ∃ (D : Matrix (Fin n) (Fin n) ℝ) (hD : D.IsHermitian),
-        symOpNorm D hD ≤ 1 ∧ frobInner M D = symNucNorm M hM) ∧
-    (∀ {n : ℕ} {τ : ℝ} (hτ : 0 ≤ τ) (M : Matrix (Fin n) (Fin n) ℝ) (hM : M.IsHermitian),
-      let X := svtSym τ M hM
-      let hX : X.IsHermitian := sym_orth_diag_isHerm _ _
-      symNucNorm X hX = ∑ i : Fin n, |softThresh τ (hM.eigenvalues i)| ∧
-      ∀ (Y : Matrix (Fin n) (Fin n) ℝ) (hY : Y.IsHermitian),
-        (1 / 2 : ℝ) * frobInner (X - M) (X - M) + τ * symNucNorm X hX ≤
-          (1 / 2 : ℝ) * frobInner (Y - M) (Y - M) + τ * symNucNorm Y hY ∧
-        ((1 / 2 : ℝ) * frobInner (X - M) (X - M) + τ * symNucNorm X hX =
-          (1 / 2 : ℝ) * frobInner (Y - M) (Y - M) + τ * symNucNorm Y hY → Y = X))
-
-theorem sparse_rip_lasso_svt_m50_witness :
-    ((2 / 5 : ℝ) < Real.sqrt 2 - 1 ∧
-      (2 / 5 : ℝ) * Real.sqrt 2 / (1 - 2 / 5) < 1) ∧
-    (let X : Fin 2 → Fin 2 → ℝ := ![![1, 2], ![0, 0]]
-     let S : Finset (Fin 2) := {0}
-     let βstar : Fin 2 → ℝ := ![1, 0]
-     ∀ (lam : ℝ), 0 < lam → ∀ (βhat : Fin 2 → ℝ),
-       βhat 1 = 0 → 0 < βhat 0 →
-       ¬(∀ β' : Fin 2 → ℝ,
-         lassoObj X (fun i => ∑ j, X i j * βstar j) lam βhat ≤
-         lassoObj X (fun i => ∑ j, X i j * βstar j) lam β')) ∧
-    (let M : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 3], ![3, 0]]
-     let hM : M.IsHermitian
 
 ```

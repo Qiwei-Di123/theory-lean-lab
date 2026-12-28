@@ -7054,3 +7054,48 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 **`2178`** 条声明（`61352` 常量），`A51` 新增 **`35/35`** 公开定理/引理（`2143 + 35 = 2178`），逐字仅依赖 `[propext, Quot.sound, Classical.choice]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 232 个 Lean 文件，开辟全新 `A-16` 前沿！已队列化 `D51` [`D-16`：分支过程灭绝相变、M/M/1/M/M/c 排队论与 Little/Burke 定律、Eigen 复制-突变错误阈值与 Braess 悖论] 供下一轮执行！**）。
 ---
+## 2026-12-28 · D51 验真卡片：【开辟全新 Level-2 前沿 `D-16` · **第 233 个 Lean 文件！**】分支过程灭绝相变、`M/M/1`/`M/M/c` 排队论与 Little/Burke 定律、Eigen 错误阈值与参数化 Braess 悖论
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理 + 23 条引理，0 `sorry`、0 错误、0 自定义公理**，仅 2 条无害 `unnecessarySeqFocus` lint 提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52285115443` / `job 161694568878` / `commit 2e6aec4`，`7978/7978` jobs，`D51` 编译 **`17s`**，`TheoryLab` **`3.6s`**，`check_integrity.py` **233** 文件通过，`Checked 2205 declarations (visited 61453 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **27/27 全部逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D51BranchingQueueingEigenAndBraess.lean`
+
+### 一句话白话
+**开辟全新前沿 `D-16`（随机分支 × 排队网络 × 演化准种 × 拥塞博弈），一次锁死 4 条经典相变与均衡铁律：① Galton–Watson 分支过程与 Erdős–Rényi/Poisson 巨连通分量在平均后代 `m = 1` / `c = 1` 处发生尖锐灭绝相变（并抓住退化反例 `p₁ = 1`：虽 `m = 1` 但永不灭绝 `q* = 0`！）；② `M/M/1` 与 `M/M/c` 排队系统的稳态存在性严格等价于 `ρ < 1`，完整证明 Little 定律（含任意有限作业流的 `intervalIntegral` 样本路径恒等式！）以及 Kelly 路径时间可逆版 Burke 定理；③ Eigen 复制-突变准种动力学在 `Q σ = 1` 处呈现指数灭绝 / `Θ(1/t)` 临界减速 / 生存均衡 `x*` 的三分相变，锁死最大可维持基因组长度 `L_max = log σ / (-log(1 - μ))`；④ 参数化 Braess 悖论（捷径代价 `c ≥ 0`）在 **`c = 1/2`** 发生尖锐相变：`0 ≤ c < 1/2` 时新建捷径反而让全体通勤者更堵（`PoA = 2(2-c)/3 ∈ (1, 4/3]`，免费捷径 `c = 0` 最差达 `4/3`），`c ≥ 1/2` 时捷径无人问津（`PoA = 1`）！**
+1. **分支过程与 Erdős–Rényi 阈值（`galton_watson_extinction_phase_transition` + `gw_p1_eq_one_exception`）**：
+   - 有限支集概率母函数 `G(s)` 导数、二阶导数及 `P(X ≥ 2) > 0` 时的严格凸性；
+   - **`m < 1` 或（`m = 1 ∧ p₁ < 1`）⇒ `q_t → 1`**（几乎必然灭绝）；**`m > 1` ⇒ 存在唯一最小不动点 `q* ∈ [0, 1)` 且 `q_t → q*`**（`q* = 0 ↔ p₀ = 0`）；
+   - **捕获真漏项**：`p = ![0, 1, 0]`（每代恰好生 1 个）满足 `m = 1` 却有 `G(s) = s`、`q_t ≡ 0 → 0 ≠ 1`；
+   - **Poisson / Erdős–Rényi 阈值**：`G_c(s) = exp(c(s-1))` 在 `0 < c ≤ 1` 时唯一不动点 `q* = 1`，在 `c > 1` 时唯一 `q* ∈ (0, 1)` 且 `q_t → q*`。
+2. **`M/M/1`、`M/M/c` Erlang-C、Little 定律与 Burke 可逆性（`queueing_mm1_mmc_and_little_law` + `sample_path_little_law`）**：
+   - `M/M/1`：细致平衡、`ρ < 1` 唯一归一化（`ρ ≥ 1` 证明不存在任何归一化稳态）、精确均值 `L = ρ/(1-ρ)`、方差 `ρ/(1-ρ)²`、平均离开通量 `= λ` 及 `L = λ W, L_q = λ W_q`；
+   - **样本路径 Little 定律**：任意有限作业集合 `J` 在 `[0, T]` 上精确满足 `∫_0^T N(t) dt = ∑ (d_i - a_i)`，即 `L̄_T = λ̄_T W̄_T`；
+   - `M/M/c`：细致平衡、精确归一化常数 `mmcZ`、`ρ < 1` 存在（`ρ ≥ 1` 不存在）、Erlang-C 排队概率、离开通量 `= λ`，以及任意有限转移路径的 **CTMC 时间可逆恒等式**（Kelly 证明 Burke 定理的核心）。
+3. **Eigen 错误阈值（`eigen_replicator_mutator_error_threshold`）**：
+   - 精确 Bernoulli 闭式解三分：`Q σ < 1` 指数衰减 `≤ x₀ e^{(Qσ-1)t}`；`Q σ = 1` 临界慢衰减 `x₀/(1 + (σ-1)x₀ t)`；`Q σ > 1` 收敛至 `x* = (Qσ-1)/(σ-1) ∈ (0, 1]`（附线性化特征值 `±(Qσ-1)`）；
+   - 最大基因长度 `L_max = log σ / (-log(1-μ))` 精确等价 `Q σ > 1 ↔ L < L_max`，及经典小突变近似界 `L_max ≤ (log σ)/μ`；
+   - 附 `2×2` 准种矩阵 `[[Qσ, 0], [(1-Q)σ, 1]]` 特征多项式与主导特征向量跨越验证。
+4. **参数化 Braess 悖论（`braess_paradox_and_d51_witness`）**：
+   - 对**一切**捷径成本 `c ≥ 0`，社会最优始终唯一在 `(1/2, 1/2, 0)`（总耗时 `3/2`），精确差值恒等式 `T(x, y, z) - 3/2 = ½(x-y)² + ½z² + cz`；
+   - Wardrop 均衡在 `c = 1/2` 发生相变：`0 ≤ c < 1/2` 时唯一均衡 `(c, c, 1-2c)`、耗时 `2-c > 3/2`、`PoA = 2(2-c)/3 ∈ (1, 4/3]`；`c ≥ 1/2` 时唯一均衡 `(1/2, 1/2, 0)`、耗时 `3/2`、`PoA = 1`。
+
+### 成立前提（与诚实审阅注记）
+- **捕获并修正了队列草稿中的 2 处真实瑕疵**：
+  1. 分支过程原草稿写 `m ≤ 1 ⇒ q* = 1`，漏掉了确定性单子嗣退化例 `p₁ = 1`（`m = 1` 但 `q* = 0`），已用 `gw_p1_eq_one_exception` 严格分离并证出反例；
+  2. 原草稿把 `G(s) = 1/4 + 3/4 s²` 误标为 `m = 2`（实为 `m = 3/2, q* = 1/3`！）；本模块同时验证了该二项例与真正 `m = 2` 的三阶例 `p = ![1/3, 0, 0, 2/3]`（`q* = (√3-1)/2 ≈ 0.366`）。
+- **透明范围注记（`MINOR_DIFF`）**：
+  1. Galton–Watson 为任意有限支集 `Fin (K+1)`，未扩展至无限支集 `ℕ` 级数；
+  2. Burke 定理以平均离开通量 `= λ` + 任意有限路径 CTMC 时间可逆性（Kelly 形式）表述，未形式化连续时间 Poisson 过程滤子独立性；`M/M/c` 的 `L_q = C(c,a) ρ/(1-ρ)` 作为闭式定义验证 Little 代数关系，未另行展开 `∑ k·mmcPi(c+k)`；
+  3. Eigen 三分支显式假定解轨迹在 `[0, t]` 上非负/为正（避免重复 Picard–Lindelöf 正不变性引理），`Tendsto → x*` 见证取初值 `x₀ = 1/2`。
+
+### 极简具体例子（`braess_paradox_and_d51_witness`）
+- **二项/三次分支过程**：`p = (1/4, 0, 3/4)` 得 `m = 3/2, q* = 1/3`；`p = (1/3, 0, 0, 2/3)` 得 `m = 2, q* = (√3-1)/2`；临界 `p = (1/2, 0, 1/2)` 得 `q* = 1`；退化 `(0, 1, 0)` 得 `q* = 0`；Poisson `c = 2` 满足 `G₂(1/2) = e⁻¹ < 1/2`！
+- **`M/M/1` (`ρ = 1/2`) 与 `M/M/2` (`λ = μ = 2`)**：`M/M/1` 精确给出 `π₀ = 1/2, L = 1, Var = 2`；`M/M/2` 给出归一化 `Z = 3`, Erlang-C 等待概率 **`1/3`**！
+- **Eigen (`σ = 4, μ = 1/2`)**：最大基因组长度精确卡死 **`L_max = 2`**！`L = 1` 时 `Qσ = 2 > 1`（生存），`L = 2` 时 `Qσ = 1`（临界坍塌），`L = 3` 时 `Qσ = 1/2 < 1`（指数灭绝）！
+- **Braess 悖论**：`c = 0` 时全员涌入捷径 `(0, 0, 1)`、耗时 **`2`**（`PoA = 4/3`）；`c = 1/4` 时均衡 `(1/4, 1/4, 1/2)`、耗时 **`7/4`**（`PoA = 7/6`）；`c = 1/2` 时恢复最优 `(1/2, 1/2, 0)`、耗时 **`3/2`**（`PoA = 1`）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D51BranchingQueueingEigenAndBraess.lean` **4 条主定理 + 23 条引理**，0 `sorry`、0 错误、0 自定义公理，仅 2 条无害 `unnecessarySeqFocus` 提示）：
+  - `galton_watson_extinction_phase_transition`、`gw_p1_eq_one_exception`、`queueing_mm1_mmc_and_little_law`、`sample_path_little_law`、`eigen_replicator_mutator_error_threshold`、`braess_paradox_and_d51_witness` 及全部 21 条导数/级数/细致平衡引理。
+- **Kernel 公理核查**：CI 全库 **`2205`** 条声明（`61453` 常量），`D51` 新增 **`27/27`** 公开定理/引理（`2178 + 27 = 2205`），逐字仅依赖 `[propext, Quot.sound, Classical.choice]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 233 个 Lean 文件，开辟全新 `D-16` 前沿！已队列化 `O52` [`O-16`：VCG/Myerson 机制设计与 Bulow–Klemperer、Gale–Shapley 稳定匹配、`χ²`/`TV`/`W₁`-DRO 对偶与 Rado–Edmonds 拟阵贪心 `iff`] 立即续跑！**）。
+---

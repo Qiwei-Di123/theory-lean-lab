@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `23b8433`, committed `2026-12-28 10:43:20 +0000`)
-- **Generated**: `2026-12-28 10:53 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 232 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `232` Lean files (`178,313` lines), **`1441`** public `theorem` declarations, **`734`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=50 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2e6aec4`, committed `2026-12-28 11:25:55 +0000`)
+- **Generated**: `2026-12-28 11:31 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 233 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `233` Lean files (`180,062` lines), **`1445`** public `theorem` declarations, **`757`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=50 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -184,6 +184,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`O-15`** | `O` | Optimal Control, Discrete LQR/DARE, Kalman–LQR Duality, Pontryagin `sp(2n)` & `H_∞` Game Riccati | 🟡 PROTOTYPE | `O51` (230th Lean file, **2,119 verified declarations!** — completes Tier-15 quartet!) — arbitrary-`(n, m)` discrete LQR Bellman completing-the-square & unique feedback optimality, exact Joseph/Lyapunov form `riccatiStep P = Q + Kᵀ R K + (A - B K)ᵀ P (A - B K)` (PSD/PD preservation without Schur complements), Loewner monotonicity, monotone entrywise convergence (via polarization & `M⁻¹ = det(M)⁻¹ • adjugate M` continuity) under ANY Riccati upper barrier `P_bar` to an **exact DARE fixed point `P*`**, unconditional infinite-horizon lower bound & asymptotic stability `Acl^t x₀ → 0` when `Q` PD; arbitrary-`(n, p)` Kalman Joseph covariance completing-the-square (`josephCov G = josephCov L + (G-L) S_K (G-L)ᵀ`, full Loewner optimality & uniqueness `G = L`), classic update, **Information-Filter (Woodbury)** `Σ_post⁻¹ = Σ⁻¹ + Cᵀ R_v⁻¹ C`, exact **Kalman–LQR transpose duality**, & 1D steady-state random-walk closed form (`k* → 1` / `0`); cross-pillar bridge to `A50.sympJ n`: `H_LQR ∈ sp(2n)`, eigenvalue symmetry `det(λI - H) = det(-λI - H)`, CARE graph invariance, continuous LQR integral optimality, zero-sum **`H_∞` GARE saddle-point** & `L₂`-gain attenuation, & 1D `γ_c = 1` breakdown phase transition; plus 2D double integrator (`P₂ = [[2,1],[1,5/2]]`, `3 - 5/2 = 1/2`), golden-ratio DARE/Kalman (`φ, 1/φ`), `sp(2)` Hamiltonian, & `γ = √2` vs `1` witnesses. Gap: stabilizability/detectability construction of `P_bar` via Hautus/PBH test, infinite-horizon stochastic LQG separation principle, & continuous-time nonlinear PMP/HJB viscosity solutions. |
 | **`M-16`** | `M` | Coding Bounds, Reed–Solomon MDS, Bell–CHSH Tsirelson `2√2` & Quantum Information | 🟡 PROTOTYPE | `M51` (231st Lean file, **2,143 verified declarations!** — opens Tier-16!) — exact `q`-ary Hamming metric, sphere/ball volume `∑_{j≤t} C(n,j)(q-1)^j`, sphere-packing Hamming bound (`|C| · V(q,n,t) ≤ q^n`), Singleton bound (`|C| ≤ q^{n-d+1}`), binary Plotkin bound (`n < 2d ⇒ |C|(2d - n) ≤ 2d`), greedy Gilbert–Varshamov existence (`q^n ≤ |C| · V(q,n,d-1)`), & Reed–Solomon MDS exact Singleton attainment over ANY finite field `K` (`α : Fin n → K` injective, `1 ≤ k ≤ n`); classical LHV Bell–CHSH `≤ 2`, arbitrary-`d` complex Hermitian Landau–Tsirelson identity `S² = 4I - [A₀,A₁][B₀,B₁]` & exact SOS certificate `2√2 I - S = (1/√2)(M₀ᴴ M₀ + M₁ᴴ M₁)` proving `|⟨ψ, S ψ⟩.re| ≤ 2√2`, & exact 2-qubit Pauli/Bell `|Φ⁺⟩` violation **`2√2 > 2`** (via `ℤ → ℂ` `RingHom.mapMatrix` lifts); Wootters–Zurek No-Cloning (`⟨ψ, φ⟩ = 0 ∨ 1`), arbitrary-`d` Robertson–Schrödinger uncertainty principle, exact Helstrom minimum-error discrimination with positive spectral projector attainment (even dropping PSD on `ρ₀, ρ₁`), & exact pure-state Fuchs–van de Graaf `½ tr||ψ⟩⟨ψ|-|φ⟩⟨φ|| = √(1 - |⟨ψ, φ⟩|²)` (explicitly handling `ψ ⊥ φ`); plus `[7,4,3]_2` Hamming perfection (`16·8=128`), Plotkin-tight `n=3, d=2, |C|=4`, `[3,2,2]_3` RS-MDS, & `|0⟩, |+⟩` witnesses. Gap: CSS/stabilizer quantum error-correcting codes, continuous/mixed-state Uhlmann fidelity & Fuchs–van de Graaf inequalities, and linear-code MacWilliams duality / LP (Delsarte) coding bounds. |
 | **`A-16`** | `A` | Boolean Walsh–Fourier Analysis, Bonami–Beckner Hypercontractivity & Arrow's Impossibility Theorem | 🟡 PROTOTYPE | `A51` (232nd Lean file, **2,178 verified declarations!**) — exact `Fin n → Bool` Walsh–Fourier basis, multiplication law, orthonormality, inversion, Plancherel, Parseval, variance, coordinate derivative `D_i`, exact Boolean influence `Inf_i(f) = ∑_{S ∋ i} f̂(S)²` & flip-probability equivalence, total influence, **Boolean Poincaré inequality** `Var(f) ≤ I[f]`, & exact degree-1 Boolean classification (`±1 ∨ ±x_i`); noise operator `T_ρ` pointwise kernel equivalence & stochasticity on `[-1, 1]`, semigroup laws (`noiseOp_comp`, `noiseOp_one`), exact `Stab_ρ(f)` & monotonicity, **Bonami–Beckner `(2, 4)` hypercontractivity** `𝔼[(T_{1/√3} f)⁴] ≤ (𝔼[f²])²` (all `n`, all `f`, pure 1-coordinate induction), degree-`d` `9^d` 4th-moment bound, & dual `L^{4/3} → L²` small-set expansion `Stab_{1/3}(1_A) ≤ √(μ³)`; exact `S₃^n` Condorcet cycle Fourier formula, neutral formula & quantitative Kalai bound `≥ f̂(∅)² + (2/9) W_{≥2}`, neutral `= 0 ↔ dictator ∨ anti-dictator`, & **full non-neutral Arrow's Impossibility Theorem** (`unanimity + IIA + no-3-cycle ⇒ ∃! dictator`); plus `Maj_3` (`Var=1, I=3/2, Stab_{1/3}=7/27, Pr[cycle]=1/18`), `Parity_3` (`2/9`), `AND_2` (`1/9 ≤ 1/8`), & 2-voter `(AND_2, AND_2, OR_2)` Condorcet cycle witnesses. Gap: general `(p, q)` Beckner hypercontractivity & KKL `Ω(log n / n)` max-influence theorem, Bourgain's sharp-threshold / Friedgut's junta theorem, and Mossel–O'Donnell–Oleszkiewicz Majority-Is-Stablest invariance principle. |
+| **`D-16`** | `D` | Branching Processes, Queueing Networks (`M/M/1`/`M/M/c`/Burke), Eigen Error Threshold & Braess Paradox | 🟡 PROTOTYPE | `D51` (233rd Lean file, **2,205 verified declarations!**) — exact finite-support Galton–Watson `pgf` (1st/2nd derivs, strict convexity when `∃ k ≥ 2, p k > 0`), sharp extinction threshold (`m < 1 ∨ (m = 1 ∧ p 1 < 1) ⇒ q_t → 1`, isolating degenerate exception `p 1 = 1 ⇒ q_t = 0`; `m > 1 ⇒ ∃! q* ∈ [0, 1)` least fixed point & `q_t → q*`), & Erdős–Rényi/Poisson `q* = exp(c(q* - 1))` threshold at `c = 1`; `M/M/1` detailed balance, `ρ < 1` normalizability iff (non-existence for `ρ ≥ 1`), exact `L, Var, W, L_q, W_q`, Little's Law, general finite-job `intervalIntegral` sample-path Little's Law, `M/M/c` Erlang-C normalization iff `ρ < 1`, non-existence for `ρ ≥ 1`, mean departure flux `= λ`, & exact finite-path CTMC time-reversibility (Kelly's formulation of Burke's theorem); Eigen replicator–mutator 3-regime Bernoulli ODE transition at `Q σ = 1` (`e^{(Qσ-1)t}`, exact `Θ(1/t)`, logistic `→ x*`), exact `L_max = log σ / (-log(1 - μ))` (`≤ log σ / μ`), & `2×2` quasispecies matrix crossing; parameterized Braess network (`c ≥ 0`) phase transition at `c_crit = 1/2` (`PoA = 2(2 - c)/3 ∈ (1, 4/3]` vs `1`) & exact social-optimum gap `½(x-y)² + ½z² + cz`; plus binary `m = 3/2, q* = 1/3`, cubic `m = 2, q* = (√3-1)/2`, Poisson `c = 2`, `M/M/1` (`ρ = 1/2`), `M/M/2`, Eigen (`σ = 4, μ = 1/2`), & Braess (`c = 0, 1/4, 1/2`) witnesses. Gap: infinite-support Galton–Watson & Kesten–Stigum `L log L`, continuous-time Poisson departure-process filtration for Burke, full multi-sequence Hamming-space Eigen quasispecies, & general Pigou/roughness Price-of-Anarchy bounds. |
 
 
 ---
@@ -329,7 +330,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O50`** (4 thms): O50 (`O-14` | NEW Level-2 Frontier: Conic/LP Duality, Zero-Sum Minimax, Submodular `(1 - 1/e)` & Adversarial `…
 - **`O51`** (3 thms): O51 (`O-15` | NEW Level-2 Frontier: Optimal Control, Discrete LQR/DARE, Kalman Duality & `H_∞` Riccati)
 
-### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (49 modules)
+### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (50 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -379,6 +380,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D47`** (4 thms): D47 (`D-13` | NEW Level-2 Frontier: Contraction Theory, Planar Non-Oscillation & Kuramoto Synchronization)
 - **`D49`** (4 thms): D49 — Ergodic Theory (Kac, Koopman, Weyl), Robbins–Monro `O(1/t)` & TD(0) On- vs. Off-Policy Dichotomy (`D-14`…
 - **`D50`** (4 thms): D50 (`D-15` | NEW Level-2 Frontier: Lorenz Dissipative Chaos, Hopf Bifurcations, Lotka–Volterra & SIR/SIS `R₀ …
+- **`D51`** (4 thms): D51 (`D-16` | NEW Level-2 Frontier: Branching Processes & Percolation Threshold, Queueing Theory, Eigen Error …
 
 ### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (50 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -435,6 +437,133 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D51` — D51 (`D-16` | NEW Level-2 Frontier: Branching Processes & Percolation Threshold, Queueing Theory, Eigen Error Threshold & Braess's Paradox)
+*File*: `TheoryLab/NNSubRiemannian/D51BranchingQueueingEigenAndBraess.lean` (1749 lines | 4 theorems, 23 lemmas, 20 defs)
+
+```lean
+theorem galton_watson_extinction_phase_transition :
+    (∀ {K : ℕ} (p : Fin (K + 1) → ℝ), IsOffspringPMF p →
+      (∃ k : Fin (K + 1), 2 ≤ (k : ℕ) ∧ 0 < p k) →
+      StrictConvexOn ℝ (Set.Icc 0 1) (pgf p)) ∧
+    (∀ {K : ℕ} (p : Fin (K + 1) → ℝ), IsOffspringPMF p →
+      (gwMean p < 1 ∨ (gwMean p = 1 ∧ ∃ k : Fin (K + 1), (k : ℕ) ≠ 1 ∧ 0 < p k)) →
+      (∀ s ∈ Set.Ico 0 1, s < pgf p s) ∧
+      (∀ r ∈ Set.Icc 0 1, pgf p r = r ↔ r = 1) ∧
+      Tendsto (gwIter p) atTop (nhds 1)) ∧
+    (∀ {K : ℕ} (p : Fin (K + 1) → ℝ), IsOffspringPMF p →
+      1 < gwMean p →
+      ∃! q : ℝ, q ∈ Set.Ico 0 1 ∧ pgf p q = q ∧
+        (q = 0 ↔ p ⟨0, Nat.succ_pos K⟩ = 0) ∧
+        (∀ r ∈ Set.Icc 0 1, pgf p r = r → q ≤ r) ∧
+        Tendsto (gwIter p) atTop (nhds q)) ∧
+    (∀ (c : ℝ), 0 < c → c ≤ 1 →
+      (∀ s ∈ Set.Ico 0 1, s < poisPgf c s) ∧
+      (∀ r ∈ Set.Icc 0 1, poisPgf c r = r ↔ r = 1) ∧
+      Tendsto (poisIter c) atTop (nhds 1)) ∧
+    (∀ (c : ℝ), 1 < c →
+      ∃! q : ℝ, q ∈ Set.Ioo 0 1 ∧ poisPgf c q = q ∧
+        (∀ r ∈ Set.Icc 0 1, poisPgf c r = r → q ≤ r) ∧
+        Tendsto (poisIter c) atTop (nhds q))
+
+theorem queueing_mm1_mmc_and_little_law :
+    (∀ (lam μ : ℝ), 0 < lam → 0 < μ →
+      let ρ := lam / μ
+      (∀ n, mm1Pi ρ n * lam = mm1Pi ρ (n + 1) * μ) ∧
+      (ρ < 1 →
+        HasSum (mm1Pi ρ) 1 ∧
+        HasSum (fun n : ℕ => (n : ℝ) * mm1Pi ρ n) (ρ / (1 - ρ)) ∧
+        HasSum (fun n : ℕ => ((n : ℝ) - ρ / (1 - ρ)) ^ 2 * mm1Pi ρ n) (ρ / (1 - ρ) ^ 2) ∧
+        HasSum (fun n : ℕ => mm1Pi ρ n * (if 0 < n then μ else 0)) lam ∧
+        (let L := ρ / (1 - ρ); let W := 1 / (μ - lam)
+         let Lq := ρ ^ 2 / (1 - ρ); let Wq := ρ / (μ - lam)
+         L = lam * W ∧ Lq = lam * Wq ∧ W = Wq + 1 / μ ∧ L = Lq + ρ)) ∧
+      (1 ≤ ρ → ¬ ∃ π : ℕ → ℝ, (∀ n, 0 ≤ π n) ∧
+        (∀ n, π n * lam = π (n + 1) * μ) ∧ HasSum π 1)) ∧
+    (∀ (c : ℕ) (lam μ : ℝ), 0 < c → 0 < lam → 0 < μ →
+      let a := lam / μ; let ρ := lam / ((c : ℝ) * μ)
+      (∀ n, mmcWeight c a n * lam = mmcWeight c a (n + 1) * ((min (n + 1) c : ℝ) * μ)) ∧
+      (ρ < 1 →
+        0 < mmcZ c a ∧
+        HasSum (mmcPi c a) 1 ∧
+        HasSum (fun n : ℕ => mmcPi c a (c + n)) (erlangC c a) ∧
+        HasSum (fun n : ℕ => mmcPi c a n * ((min n c : ℝ) * μ)) lam ∧
+        (let Lq := erlangC c a * ρ / (1 - ρ); let L := Lq + a
+         L = lam * (L / lam) ∧ Lq = lam * (Lq / lam))) ∧
+      (1 ≤ ρ → ¬ ∃ π : ℕ → ℝ, (∀ n, 0 ≤ π n) ∧
+        (∀ n, π n * lam = π (n + 1) * ((min (n + 1) c : ℝ) * μ)) ∧ HasSum π 1) ∧
+      (∀ m n : ℕ, mmcWeight c a m * mmcRate c lam μ m n =
+        mmcWeight c a n * mmcRate c lam μ n m) ∧
+      (∀ (path : List ℕ) (s₀ s₁ : ℕ),
+        mmcWeight c a s₀ * (List.zipWith (mmcRate c lam μ) (s₀ :: path) (path ++ [s₁])).prod =
+        mmcWeight c a s₁ * (List.zipWith (mmcRate c lam μ) (s₁ :: path.reverse) (path.reverse ++ [s₀])).prod))
+
+theorem eigen_replicator_mutator_error_threshold {σ μ : ℝ} (hσ : 1 < σ) (hμ0 : 0 < μ) (hμ1 : μ < 1) :
+    (∀ (L : ℕ), let Q := (1 - μ) ^ L
+      ((Q * σ > 1 ↔ (L : ℝ) < eigenLmax σ μ) ∧
+       (Q * σ ≤ 1 ↔ eigenLmax σ μ ≤ (L : ℝ)))) ∧
+    eigenLmax σ μ ≤ Real.log σ / μ ∧
+    (∀ (Q : ℝ) (x : ℝ → ℝ) (t : ℝ), 0 < Q → Q ≤ 1 → 0 ≤ t →
+      (∀ s ∈ Set.Icc 0 t, HasDerivAt x (eigenField σ Q (x s)) s) →
+      (Q * σ < 1 → (∀ s ∈ Set.Icc 0 t, 0 ≤ x s) →
+        x t ≤ x 0 * Real.exp ((Q * σ - 1) * t)) ∧
+      (Q * σ = 1 → (∀ s ∈ Set.Icc 0 t, 0 < x s) →
+        x t = x 0 / (1 + (σ - 1) * x 0 * t)) ∧
+      (1 < Q * σ → (∀ s ∈ Set.Icc 0 t, 0 < x s) →
+        let xStar := (Q * σ - 1) / (σ - 1)
+        xStar ∈ Set.Ioc 0 1 ∧
+        x t = xStar / (1 + (xStar / x 0 - 1) * Real.exp (-(Q * σ - 1) * t)))) ∧
+    (∀ (Q : ℝ), 1 < Q * σ →
+      let xStar := (Q * σ - 1) / (σ - 1)
+      HasDerivAt (eigenField σ Q) (Q * σ - 1) 0 ∧
+      HasDerivAt (eigenField σ Q) (-(Q * σ - 1)) xStar ∧
+      Tendsto (fun t : ℝ => xStar / (1 + (xStar / (1 / 2) - 1) * Real.exp (-(Q * σ - 1) * t)))
+        atTop (nhds xStar)) ∧
+    (∀ (Q : ℝ), 0 < Q → Q ≤ 1 →
+      (eigenMat σ Q).det = Q * σ ∧
+      (eigenMat σ Q).trace = Q * σ + 1 ∧
+      (∀ lam : ℝ, (Matrix.of ![![Q * σ - lam, 0], ![(1 - Q) * σ, 1 - lam]]).det =
+        (Q * σ - lam) * (1 - lam)) ∧
+      (eigenMat σ Q).mulVec ![0, 1] = ![0, 1] ∧
+      (let xStar := (Q * σ - 1) / (σ - 1)
+       (eigenMat σ Q).mulVec ![xStar, 1 - xStar] = (Q * σ) • ![xStar, 1 - xStar]))
+
+theorem braess_paradox_and_d51_witness :
+    (∀ (c x y z : ℝ), 0 ≤ c → IsBraessFlow x y z →
+      braessTotalLatency c x y z - 3 / 2 = (x - y) ^ 2 / 2 + z ^ 2 / 2 + c * z ∧
+      3 / 2 ≤ braessTotalLatency c x y z ∧
+      (braessTotalLatency c x y z = 3 / 2 ↔ x = 1 / 2 ∧ y = 1 / 2 ∧ z = 0)) ∧
+    (∀ (c : ℝ), 0 ≤ c → c < 1 / 2 →
+      (∀ x y z : ℝ, IsBraessWardrop c x y z ↔ x = c ∧ y = c ∧ z = 1 - 2 * c) ∧
+      braessTotalLatency c c c (1 - 2 * c) = 2 - c ∧
+      3 / 2 < 2 - c ∧
+      (2 - c) / (3 / 2) = 2 * (2 - c) / 3 ∧
+      1 < 2 * (2 - c) / 3 ∧ 2 * (2 - c) / 3 ≤ 4 / 3) ∧
+    (∀ (c : ℝ), 1 / 2 ≤ c →
+      (∀ x y z : ℝ, IsBraessWardrop c x y z ↔ x = 1 / 2 ∧ y = 1 / 2 ∧ z = 0) ∧
+      braessTotalLatency c (1 / 2) (1 / 2) 0 = 3 / 2) ∧
+    (let pBin : Fin 3 → ℝ := ![1 / 4, 0, 3 / 4]
+     let pCub : Fin 4 → ℝ := ![1 / 3, 0, 0, 2 / 3]
+     let pCrit : Fin 3 → ℝ := ![1 / 2, 0, 1 / 2]
+     IsOffspringPMF pBin ∧ gwMean pBin = 3 / 2 ∧ pgf pBin (1 / 3) = 1 / 3 ∧
+     IsOffspringPMF pCub ∧ gwMean pCub = 2 ∧
+       pgf pCub ((Real.sqrt 3 - 1) / 2) = (Real.sqrt 3 - 1) / 2 ∧
+       (Real.sqrt 3 - 1) / 2 ∈ Set.Ioo 0 1 ∧
+     IsOffspringPMF pCrit ∧ gwMean pCrit = 1 ∧ (∀ r ∈ Set.Icc 0 1, pgf pCrit r = r ↔ r = 1) ∧
+     poisPgf 2 (1 / 2) < 1 / 2 ∧
+     mm1Pi (1 / 2) 0 = 1 / 2 ∧ ((1 / 2 : ℝ) / (1 - 1 / 2) = 1) ∧
+       ((1 / 2 : ℝ) / (1 - 1 / 2) ^ 2 = 2) ∧
+     mmcZ 2 1 = 3 ∧ erlangC 2 1 = 1 / 3 ∧
+     eigenLmax 4 (1 / 2) = 2 ∧
+     ((1 - (1 / 2 : ℝ)) ^ 1 * 4 = 2) ∧ ((1 - (1 / 2 : ℝ)) ^ 2 * 4 = 1) ∧
+       ((1 - (1 / 2 : ℝ)) ^ 3 * 4 = 1 / 2) ∧
+     IsBraessWardrop 0 0 0 1 ∧ braessTotalLatency 0 0 0 1 = 2 ∧
+     IsBraessWardrop (1 / 4) (1 / 4) (1 / 4) (1 / 2) ∧
+       braessTotalLatency (1 / 4) (1 / 4) (1 / 4) (1 / 2) = 7 / 4 ∧
+     IsBraessWardrop (1 / 2) (1 / 2) (1 / 2) 0 ∧
+       braessTotalLatency (1 / 2) (1 / 2) (1 / 2) 0 = 3 / 2)
+
+```
 
 ### `A51` — A51 (`A-16` | NEW Level-2 Frontier: Boolean Walsh–Fourier Analysis, Bonami–Beckner Hypercontractivity, Noise Stability & Kalai's Fourier Proof of Arrow's Impossibility Theorem)
 *File*: `TheoryLab/NNSubRiemannian/A51BooleanFourierHypercontractivityAndArrow.lean` (1617 lines | 4 theorems, 31 lemmas, 24 defs)
@@ -526,110 +655,5 @@ theorem boolean_fourier_arrow_a51_witness :
      ∃ p : Fin 2 → Fin 6,
        and2 (fun i => voteX (p i)) = and2 (fun i => voteY (p i)) ∧
        and2 (fun i => voteY (p i)) = or2 (fun i => voteZ (p i)))
-
-```
-
-### `M51` — M51 (`M-16` | NEW Level-2 Frontier: Coding Bounds, Reed–Solomon MDS, Bell–CHSH Tsirelson `2√2` & Quantum Information)
-*File*: `TheoryLab/NNSubRiemannian/M51CodingBoundsBellTsirelsonAndQuantum.lean` (1535 lines | 4 theorems, 20 lemmas, 14 defs)
-
-```lean
-theorem coding_bounds_hamming_singleton_plotkin_gv :
-    (∀ (q n d t : ℕ) (C : Finset (Fin n → Fin q)),
-      0 < q → HasMinDist C d → 2 * t + 1 ≤ d →
-      C.card * hammingBallVol q n t ≤ q ^ n) ∧
-    (∀ (q n d : ℕ) (C : Finset (Fin n → Fin q)),
-      1 ≤ d → d ≤ n → HasMinDist C d →
-      C.card ≤ q ^ (n - d + 1)) ∧
-    (∀ (n d : ℕ) (C : Finset (Fin n → Bool)),
-      HasMinDist C d → n < 2 * d →
-      C.card * (2 * d - n) ≤ 2 * d) ∧
-    (∀ (q n d : ℕ), 0 < q → 1 ≤ d →
-      ∃ C : Finset (Fin n → Fin q),
-        HasMinDist C d ∧ q ^ n ≤ C.card * hammingBallVol q n (d - 1)) ∧
-    (∀ {K : Type*} [Field K] [Fintype K] [DecidableEq K] (n k : ℕ)
-       (α : Fin n → K), Function.Injective α → 1 ≤ k → k ≤ n →
-       let ev : (Fin k → K) → (Fin n → K) := fun c i =>
-         ∑ j : Fin k, c j * (α i) ^ (j : ℕ)
-       let C : Finset (Fin n → K) := Finset.univ.image ev
-       C.card = Fintype.card K ^ k ∧ HasMinDist C (n - k + 1))
-
-theorem bell_chsh_and_tsirelson_bound :
-    (∀ {Ω : Type*} [Fintype Ω] (p : Ω → ℝ) (a0 a1 b0 b1 : Ω → ℝ),
-      (∀ ω, 0 ≤ p ω) → (∑ ω, p ω = 1) →
-      (∀ ω, a0 ω = 1 ∨ a0 ω = -1) → (∀ ω, a1 ω = 1 ∨ a1 ω = -1) →
-      (∀ ω, b0 ω = 1 ∨ b0 ω = -1) → (∀ ω, b1 ω = 1 ∨ b1 ω = -1) →
-      |∑ ω, p ω * (a0 ω * b0 ω + a0 ω * b1 ω + a1 ω * b0 ω - a1 ω * b1 ω)| ≤ 2) ∧
-    (∀ {d : ℕ} (A0 A1 B0 B1 : Matrix (Fin d) (Fin d) ℂ),
-      A0.IsHermitian → A1.IsHermitian → B0.IsHermitian → B1.IsHermitian →
-      A0 * A0 = 1 → A1 * A1 = 1 → B0 * B0 = 1 → B1 * B1 = 1 →
-      A0 * B0 = B0 * A0 → A0 * B1 = B1 * A0 → A1 * B0 = B0 * A1 → A1 * B1 = B1 * A1 →
-      let S := A0 * B0 + A0 * B1 + A1 * B0 - A1 * B1
-      let c : ℂ := ((Real.sqrt 2)⁻¹ : ℝ)
-      let M0 := A0 - c • (B0 + B1)
-      let M1 := A1 - c • (B0 - B1)
-      S * S = (4 : ℂ) • 1 - (A0 * A1 - A1 * A0) * (B0 * B1 - B1 * B0) ∧
-      ((2 * Real.sqrt 2 : ℝ) : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) - S =
-        c • (M0ᴴ * M0 + M1ᴴ * M1) ∧
-      (∀ ψ : Fin d → ℂ, (cInner ψ ψ).re = 1 → |(cInner ψ (S *ᵥ ψ)).re| ≤ 2 * Real.sqrt 2)) ∧
-    (pauliA0.IsHermitian ∧ pauliA1.IsHermitian ∧ pauliB0.IsHermitian ∧ pauliB1.IsHermitian ∧
-     pauliA0 * pauliA0 = 1 ∧ pauliA1 * pauliA1 = 1 ∧
-     pauliB0 * pauliB0 = 1 ∧ pauliB1 * pauliB1 = 1 ∧
-     pauliA0 * pauliB0 = pauliB0 * pauliA0 ∧ pauliA0 * pauliB1 = pauliB1 * pauliA0 ∧
-     pauliA1 * pauliB0 = pauliB0 * pauliA1 ∧ pauliA1 * pauliB1 = pauliB1 * pauliA1 ∧
-     (cInner bellPhiPlus bellPhiPlus).re = 1 ∧
-     (cInner bellPhiPlus
-       ((pauliA0 * pauliB0 + pauliA0 * pauliB1 + pauliA1 * pauliB0 - pauliA1 * pauliB1) *ᵥ
-         bellPhiPlus)).re = 2 * Real.sqrt 2 ∧
-     (2 : ℝ) < 2 * Real.sqrt 2)
-
-theorem quantum_no_cloning_helstrom_and_fvdg :
-    (∀ (c : ℂ), c = c * c → c = 0 ∨ c = 1) ∧
-    (∀ {d : ℕ} (ψ φ e : Fin d → ℂ), (cInner e e).re = 1 → (cInner e e).im = 0 →
-      cInner ψ φ * cInner e e = cInner ψ φ * cInner ψ φ →
-      cInner ψ φ = 0 ∨ cInner ψ φ = 1) ∧
-    (∀ {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ) (ψ : Fin d → ℂ),
-      A.IsHermitian → B.IsHermitian → (cInner ψ ψ).re = 1 →
-      let μA := (cInner ψ (A *ᵥ ψ)).re
-      let μB := (cInner ψ (B *ᵥ ψ)).re
-      let A' := A - (μA : ℂ) • 1
-      let B' := B - (μB : ℂ) • 1
-      (cInner (A' *ᵥ ψ) (A' *ᵥ ψ)).re * (cInner (B' *ᵥ ψ) (B' *ᵥ ψ)).re ≥
-        (1 / 4 : ℝ) * Complex.normSq (cInner ψ ((A * B - B * A) *ᵥ ψ)) +
-        (1 / 4 : ℝ) * Complex.normSq (cInner ψ ((A' * B' + B' * A') *ᵥ ψ))) ∧
-    (∀ {d : ℕ} (p0 p1 : ℝ) (ρ0 ρ1 : Matrix (Fin d) (Fin d) ℂ)
-       (hρ0 : ρ0.IsHermitian) (hρ1 : ρ1.IsHermitian),
-       0 ≤ p0 → 0 ≤ p1 → p0 + p1 = 1 →
-       (matTrace ρ0).re = 1 → (matTrace ρ1).re = 1 →
-       let Δ : Matrix (Fin d) (Fin d) ℂ := (p0 : ℂ) • ρ0 - (p1 : ℂ) • ρ1
-       let hΔ : Δ.IsHermitian :=
-         (isHerm_smul_real hρ0 p0).sub (isHerm_smul_real hρ1 p1)
-       (∀ E0 : Matrix (Fin d) (Fin d) ℂ, IsCPSDs E0 → IsCPSDs (1 - E0) →
-         p0 * (matTrace (E0 * ρ0)).re + p1 * (matTrace ((1 - E0) * ρ1)).re ≤
-           (1 / 2 : ℝ) * (1 + hermTraceNorm Δ hΔ)) ∧
-       (∃ E0 : Matrix (Fin d) (Fin d) ℂ, IsCPSDs E0 ∧ IsCPSDs (1 - E0) ∧ E0 * E0 = E0 ∧
-         p0 * (matTrace (E0 * ρ0)).re + p1 * (matTrace ((1 - E0) * ρ1)).re =
-           (1 / 2 : ℝ) * (1 + hermTraceNorm Δ hΔ))) ∧
-    (∀ {d : ℕ} (ψ φ : Fin d → ℂ),
-      (cInner ψ ψ).re = 1 → (cInner φ φ).re = 1 →
-      let Δ := pureProj ψ - pureProj φ
-      let hΔ : Δ.IsHermitian := (pureProj_isHerm ψ).sub (pureProj_isHerm φ)
-      (1 / 2 : ℝ) * hermTraceNorm Δ hΔ = Real.sqrt (1 - Complex.normSq (cInner ψ φ)))
-
-theorem coding_bell_quantum_m51_witness :
-    (let C : Finset (Fin 7 → Bool) := Finset.univ.image hamming74Enc
-     C.card = 16 ∧ HasMinDist C 3 ∧
-     C.card * hammingBallVol 2 7 1 = 2 ^ 7 ∧ hammingBallVol 2 7 1 = 8) ∧
-    (let C : Finset (Fin 3 → Bool) := {![false, false, false], ![false, true, true],
-        ![true, false, true], ![true, true, false]}
-     C.card = 4 ∧ HasMinDist C 2 ∧ C.card * (2 * 2 - 3) = 2 * 2) ∧
-    (let ev : (Fin 2 → ZMod 3) → (Fin 3 → ZMod 3) := fun c i =>
-       ∑ j : Fin 2, c j * (i.val : ZMod 3) ^ (j : ℕ)
-     let C : Finset (Fin 3 → ZMod 3) := Finset.univ.image ev
-     C.card = 3 ^ (3 - 2 + 1) ∧ HasMinDist C 2) ∧
-    (let ket0 : Fin 2 → ℂ := ![1, 0]
-     let ketP : Fin 2 → ℂ := ![(((Real.sqrt 2)⁻¹ : ℝ) : ℂ), (((Real.sqrt 2)⁻¹ : ℝ) : ℂ)]
-     cInner ket0 ketP ≠ 0 ∧ cInner ket0 ketP ≠ 1 ∧
-     cInner ket0 ketP ≠ cInner ket0 ketP * cInner ket0 ketP ∧
-     Real.sqrt (1 - Complex.normSq (cInner ket0 ketP)) = (Real.sqrt 2)⁻¹)
 
 ```
