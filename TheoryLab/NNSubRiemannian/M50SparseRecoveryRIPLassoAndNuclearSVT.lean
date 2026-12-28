@@ -748,12 +748,13 @@ theorem nsp_iff_and_rip_recovery :
               exact div_nonneg (Finset.sum_nonneg fun a _ => abs_nonneg _) (Real.sqrt_nonneg _)
             | cons nxt tl2 ih =>
               intro hch hcs
-              rw [List.isChain_cons_cons] at hch
-              have hstep := hblock_l2_le head nxt hch.1.1
-                (hcs nxt (List.mem_cons_of_mem head List.mem_cons_self)) hch.1.2
-              have htail := ih nxt hch.2 fun B hB => hcs B (List.mem_cons_of_mem head hB)
-              simp only [List.map_cons, List.sum_cons, add_div]
-              linarith
+              cases hch with
+              | cons_cons hrel hrest =>
+                have hstep := hblock_l2_le head nxt hrel.1
+                  (hcs nxt (List.mem_cons_of_mem head List.mem_cons_self)) hrel.2
+                have htail := ih nxt hrest fun B hB => hcs B (List.mem_cons_of_mem head hB)
+                simp only [List.map_cons, List.sum_cons, add_div]
+                linarith
           have h1 := hchain_sum B₁ rest hb_ch (fun B hB => (hb_info B hB).1)
           have hsum_eq : (((B₁ :: rest).map fun B => ∑ a ∈ B, |h a|).sum) = ∑ j ∈ Sᶜ, |h j| := by
             have hpw_tot : ∀ (L : List (Finset (Fin d))), L.Pairwise Disjoint →
@@ -850,6 +851,7 @@ noncomputable def lassoObj {m d : ℕ} (X : Fin m → Fin d → ℝ) (y : Fin m 
     (β : Fin d → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∑ i : Fin m, (∑ j : Fin d, X i j * β j - y i) ^ 2 + lam * l1Norm β
 
+set_option maxHeartbeats 600000 in
 /-- **Main Theorem 2 (`lasso_re_rate_and_irrepresentable`)**:
 1. Exact 1D soft-thresholding optimality, uniqueness, and `|S_τ(z) - z| ≤ τ`.
 2. Exact Lasso KKT global sufficiency & strict-dual-feasibility zero forcing on `Sᶜ`.
@@ -858,7 +860,6 @@ noncomputable def lassoObj {m d : ℕ} (X : Fin m → Fin d → ℝ) (y : Fin m 
 4. Exact **Zhao–Yu (2006) / Wainwright (2009)** primal-dual witness unique signed-support recovery
    under strict Irrepresentable + Beta-min conditions, AND general noiseless (`ε = 0`) necessity
    `|∑_{k ∈ S} w_j k * z_k| ≤ 1` for ANY `w_j` solving `X_Sᵀ X_S w_j = X_Sᵀ X_j`! -/
-set_option maxHeartbeats 600000 in
 theorem lasso_re_rate_and_irrepresentable :
     (∀ {τ z : ℝ}, 0 ≤ τ →
       (∀ β : ℝ, (1 / 2 : ℝ) * (softThresh τ z - z) ^ 2 + τ * |softThresh τ z| ≤
@@ -936,7 +937,7 @@ theorem lasso_re_rate_and_irrepresentable :
                 ∑ j : Fin d, X i j * (β' j - β j) := by
               rw [Finset.sum_comm]
               refine Finset.sum_congr rfl fun i _ => (Finset.mul_sum _ _ _).symm
-      rw [hlin, ← mul_sub, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+      rw [hlin, ← mul_sub, ← Finset.sum_sub_distrib]
       have : ∀ i : Fin m,
           (∑ j : Fin d, X i j * β' j - y i) ^ 2 - (∑ j : Fin d, X i j * β j - y i) ^ 2 =
           (∑ j : Fin d, X i j * (β' j - β j)) ^ 2 +
@@ -1197,42 +1198,44 @@ theorem lasso_re_rate_and_irrepresentable :
     exact sub_eq_zero.mp hu0
   · -- Part 5: Noiseless Zhao–Yu irrepresentable necessity (zero matrix inverse needed!)
     intro m d X S βstar βhat lam hlam y z _ hhat0 hhat_ne hmin j w _ hw0 hG
+    let eVec : Fin d → Fin d → ℝ := fun k l => if l = k then 1 else 0
     have h1d : ∀ (k : Fin d) (t : ℝ),
-        lassoObj X y lam βhat ≤ lassoObj X y lam (βhat + t • Pi.single k 1) :=
+        lassoObj X y lam βhat ≤ lassoObj X y lam (fun l => βhat l + t * eVec k l) :=
       fun k t => hmin _
     let g : Fin d → ℝ := fun k => ∑ i : Fin m, X i k * (∑ l : Fin d, X i l * (βhat l - βstar l))
     have hshift : ∀ (k : Fin d) (t : ℝ),
-        lassoObj X y lam (βhat + t • Pi.single k 1) - lassoObj X y lam βhat =
+        lassoObj X y lam (fun l => βhat l + t * eVec k l) - lassoObj X y lam βhat =
         (1 / 2 : ℝ) * t ^ 2 * (∑ i : Fin m, (X i k) ^ 2) +
         t * g k + lam * (|βhat k + t| - |βhat k|) := by
       intro k t
-      have hres : ∀ i : Fin m, ∑ l : Fin d, X i l * (βhat + t • Pi.single k 1) l - y i =
+      have hres : ∀ i : Fin m, ∑ l : Fin d, X i l * (βhat l + t * eVec k l) - y i =
           (∑ l : Fin d, X i l * (βhat l - βstar l)) + t * X i k := by
         intro i
-        have hdot : ∑ l : Fin d, X i l * (t • Pi.single k 1 : Fin d → ℝ) l = t * X i k := by
-          calc ∑ l : Fin d, X i l * (t • Pi.single k 1 : Fin d → ℝ) l
+        have hdot : ∑ l : Fin d, X i l * (t * eVec k l) = t * X i k := by
+          calc ∑ l : Fin d, X i l * (t * eVec k l)
               = ∑ l : Fin d, if l = k then t * X i k else 0 :=
                 Finset.sum_congr rfl fun l _ => by
                   by_cases hl : l = k
-                  · subst hl; simp; ring
-                  · simp [hl]
+                  · subst hl; simp only [eVec, ↓reduceIte, mul_one]; ring
+                  · simp only [eVec, hl, ↓reduceIte, mul_zero]
             _ = t * X i k := by simp
-        calc ∑ l : Fin d, X i l * (βhat l + (t • Pi.single k 1 : Fin d → ℝ) l) - y i
-            = ∑ l : Fin d, X i l * βhat l + ∑ l : Fin d, X i l * (t • Pi.single k 1 : Fin d → ℝ) l -
+        calc ∑ l : Fin d, X i l * (βhat l + t * eVec k l) - y i
+            = ∑ l : Fin d, X i l * βhat l + ∑ l : Fin d, X i l * (t * eVec k l) -
                 ∑ l : Fin d, X i l * βstar l := by
               simp only [mul_add, Finset.sum_add_distrib, y]
           _ = ∑ l : Fin d, X i l * (βhat l - βstar l) + t * X i k := by
               rw [hdot]; simp only [mul_sub, Finset.sum_sub_distrib]; ring
-      have hl1 : l1Norm (βhat + t • Pi.single k 1) - l1Norm βhat = |βhat k + t| - |βhat k| := by
+      have hl1 : l1Norm (fun l => βhat l + t * eVec k l) - l1Norm βhat =
+          |βhat k + t| - |βhat k| := by
         rw [l1Norm, l1Norm, ← Finset.sum_sub_distrib]
-        calc ∑ l : Fin d, (|(βhat + t • Pi.single k 1) l| - |βhat l|)
+        calc ∑ l : Fin d, (|βhat l + t * eVec k l| - |βhat l|)
             = ∑ l : Fin d, if l = k then |βhat k + t| - |βhat k| else 0 :=
               Finset.sum_congr rfl fun l _ => by
                 by_cases hl : l = k
-                · subst hl; simp
-                · simp [hl]
+                · subst hl; simp [eVec]
+                · simp [eVec, hl]
           _ = |βhat k + t| - |βhat k| := by simp
-      have hsq : ∑ i : Fin m, (∑ l : Fin d, X i l * (βhat + t • Pi.single k 1) l - y i) ^ 2 -
+      have hsq : ∑ i : Fin m, (∑ l : Fin d, X i l * (βhat l + t * eVec k l) - y i) ^ 2 -
           ∑ i : Fin m, (∑ l : Fin d, X i l * (βhat l - βstar l)) ^ 2 =
           t ^ 2 * ∑ i : Fin m, (X i k) ^ 2 + 2 * t * g k := by
         rw [← Finset.sum_sub_distrib]
@@ -1242,7 +1245,8 @@ theorem lasso_re_rate_and_irrepresentable :
             (∑ l : Fin d, X i l * (βhat l - βstar l)) ^ 2 =
             t ^ 2 * (X i k) ^ 2 + 2 * t * (X i k * ∑ l : Fin d, X i l * (βhat l - βstar l)) :=
           fun i => by ring
-        simp_rw [this, Finset.sum_add_distrib, ← Finset.mul_sum]; rfl
+        simp_rw [this]
+        rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
       have hy_res : ∀ i : Fin m, ∑ l : Fin d, X i l * βhat l - y i =
           ∑ l : Fin d, X i l * (βhat l - βstar l) := fun i => by
         simp only [y, mul_sub, Finset.sum_sub_distrib]
@@ -1253,9 +1257,8 @@ theorem lasso_re_rate_and_irrepresentable :
       by_contra hne
       let a : ℝ := ∑ i : Fin m, (X i k) ^ 2
       let b : ℝ := g k + lam * z k
-      have hb_ne : b ≠ 0 := sub_ne_zero.mpr (by intro heq; exact hne (by linarith))
+      have hb_ne : b ≠ 0 := by intro heq; exact hne (by linarith)
       have habs : 0 < |βhat k| := abs_pos.mpr (hhat_ne k hk)
-      let t := -b / (a + 1)
       -- check small t within |βhat k|
       let s : ℝ := if 0 < b then -min |βhat k| (b / (a + 1)) else min |βhat k| (-b / (a + 1))
       have hden : 0 < a + 1 := by
@@ -1491,7 +1494,9 @@ lemma symOpNorm_le_of_quad {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) (hB : B.Is
       have h1 : dotProduct v (B.mulVec v) = lam k := by
         rw [hspec, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
           Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hUek]
-        simp [dotProduct, Matrix.mulVec_diagonal]
+        simp only [dotProduct, Matrix.mulVec_diagonal, Pi.single_apply,
+          ite_mul, one_mul, zero_mul, mul_ite, mul_one, mul_zero,
+          Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
       convert h1 using 1
       simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
       exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
@@ -1834,17 +1839,26 @@ theorem sparse_rip_lasso_svt_m50_witness :
         have hQ1 : Qᵀ * Q = 1 := by
           ext i j
           fin_cases i <;> fin_cases j <;>
-            simp [Q, Matrix.mul_apply, Fin.sum_univ_two] <;>
+            simp only [Q, Matrix.mul_apply, Matrix.transpose_apply, Matrix.smul_apply,
+              smul_eq_mul, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+              Matrix.one_apply, Fin.isValue, Fin.zero_eta, Fin.mk_one, Fin.reduceEq,
+              ↓reduceIte] <;>
             field_simp [hs2] <;> rw [hs2_sq] <;> norm_num
         have hQ2 : Q * Qᵀ = 1 := by
           ext i j
           fin_cases i <;> fin_cases j <;>
-            simp [Q, Matrix.mul_apply, Fin.sum_univ_two] <;>
+            simp only [Q, Matrix.mul_apply, Matrix.transpose_apply, Matrix.smul_apply,
+              smul_eq_mul, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+              Matrix.one_apply, Fin.isValue, Fin.zero_eta, Fin.mk_one, Fin.reduceEq,
+              ↓reduceIte] <;>
             field_simp [hs2] <;> rw [hs2_sq] <;> norm_num
         have hTspec : T = Q * Matrix.diagonal ![2, -2] * Qᵀ := by
           ext i j
           fin_cases i <;> fin_cases j <;>
-            simp [Q, T, Matrix.mul_apply, Fin.sum_univ_two] <;>
+            simp only [Q, T, Matrix.mul_apply, Matrix.transpose_apply, Matrix.smul_apply,
+              smul_eq_mul, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+              Matrix.diagonal_apply, Fin.isValue, Fin.zero_eta, Fin.mk_one, Fin.reduceEq,
+              ↓reduceIte] <;>
             field_simp [hs2] <;> rw [hs2_sq] <;> norm_num
         obtain ⟨D, hD, hDop, hDeq⟩ := nuclear_norm_duality_and_svt.2.1 T hT
         have h1 : frobInner T D ≤ 4 * symOpNorm D hD := by
