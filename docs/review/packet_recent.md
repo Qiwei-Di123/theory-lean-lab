@@ -20,14 +20,156 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `6bee398`, committed `2026-12-28 19:29:05 +0000`)
-- **Generated**: `2026-12-28 19:34 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 243 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `243` Lean files (`199,872` lines), **`1519`** public `theorem` declarations, **`836`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=53 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `581e884`, committed `2026-12-28 21:07:11 +0000`)
+- **Generated**: `2026-12-28 21:12 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 244 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `244` Lean files (`201,451` lines), **`1523`** public `theorem` declarations, **`836`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=53 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A55` — A55 (`A-19` | NEW Level-2 Frontier: Cellular Sheaf Laplacians & Anti-Oversmoothing, 1-Lipschitz Orthogonal Layers (`Cayley` / `Householder QR` / `GroupSort`), Tensor Decomposition 
+*File*: `TheoryLab/NNSubRiemannian/A55SheafCayleyQRTensorAndFrames.lean` (1579 lines | 4 theorems, 0 lemmas, 11 defs)
+
+**Definitions**: `stalkSlice`, `sheafCoboundary`, `sheafLaplacian`, `cayley`, `householder`, `maxMin`, `tFrobSq`, `modeApply`, `tuckerProjAux`, `wTensor`, `strassenMul`
+
+```lean
+theorem cellular_sheaf_laplacian_and_twisted_cycle :
+    (∀ (n m d : ℕ) (src tgt : Fin m → Fin n) (Fsrc Ftgt : Fin m → Matrix (Fin d) (Fin d) ℝ),
+      let L := sheafLaplacian src tgt Fsrc Ftgt
+      L.IsSymm ∧
+      (∀ x : Fin n × Fin d → ℝ,
+        x ⬝ᵥ L.mulVec x =
+          ∑ e : Fin m, ∑ a : Fin d,
+            ((Ftgt e).mulVec (stalkSlice x (tgt e)) a -
+              (Fsrc e).mulVec (stalkSlice x (src e)) a) ^ 2) ∧
+      (∀ x : Fin n × Fin d → ℝ, 0 ≤ x ⬝ᵥ L.mulVec x) ∧
+      (∀ x : Fin n × Fin d → ℝ,
+        L.mulVec x = 0 ↔
+          ∀ e : Fin m, (Fsrc e).mulVec (stalkSlice x (src e)) =
+            (Ftgt e).mulVec (stalkSlice x (tgt e)))) ∧
+    (∀ {N : ℕ} (L : Matrix (Fin N) (Fin N) ℝ) (hL : L.IsHermitian)
+       (η μ lamMax : ℝ) (x₀ h : Fin N → ℝ),
+      0 < η → 0 < μ → μ ≤ lamMax → η * lamMax < 2 →
+      (∀ i : Fin N, hL.eigenvalues i = 0 ∨
+        (μ ≤ hL.eigenvalues i ∧ hL.eigenvalues i ≤ lamMax)) →
+      L.mulVec h = 0 →
+      (∀ v : Fin N → ℝ, L.mulVec v = 0 → v ⬝ᵥ (x₀ - h) = 0) →
+      let ρ := max |1 - η * μ| |1 - η * lamMax|
+      let step := fun x : Fin N → ℝ => (1 - η • L).mulVec x
+      ρ < 1 ∧
+      ∀ t : ℕ,
+        step^[t] x₀ - h = step^[t] (x₀ - h) ∧
+        (step^[t] x₀ - h) ⬝ᵥ (step^[t] x₀ - h) ≤ ρ ^ (2 * t) * ((x₀ - h) ⬝ᵥ (x₀ - h))) ∧
+    (∀ (n : ℕ) (hn : 3 ≤ n) (M : Matrix (Fin 2) (Fin 2) ℝ),
+      let src : Fin n → Fin n := id
+      let tgt : Fin n → Fin n := fun e => ⟨(e.val + 1) % n, Nat.mod_lt _ (by omega)⟩
+      let Fsrc : Fin n → Matrix (Fin 2) (Fin 2) ℝ := fun _ => 1
+      let Ftgt : Fin n → Matrix (Fin 2) (Fin 2) ℝ :=
+        fun e => if e.val + 1 = n then M else 1
+      let L := sheafLaplacian src tgt Fsrc Ftgt
+      (∀ x : Fin n × Fin 2 → ℝ,
+        L.mulVec x = 0 ↔
+          (∀ v : Fin n, stalkSlice x v = stalkSlice x ⟨0, by omega⟩) ∧
+          M.mulVec (stalkSlice x ⟨0, by omega⟩) = stalkSlice x ⟨0, by omega⟩) ∧
+      ((∀ v : Fin 2 → ℝ, M.mulVec v = v → v = 0) →
+        ∀ x : Fin n × Fin 2 → ℝ, L.mulVec x = 0 → x = 0) ∧
+      (M = 1 → ∀ c : Fin 2 → ℝ,
+        L.mulVec (fun p => c p.2) = 0))
+
+theorem cayley_householder_qr_and_groupsort :
+    (∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ), Aᵀ = -A →
+      let Q := cayley A
+      IsUnit (1 + A) ∧
+      Qᵀ * Q = 1 ∧ Q * Qᵀ = 1 ∧
+      1 + Q = (2 : ℝ) • (1 + A)⁻¹ ∧
+      IsUnit (1 + Q) ∧
+      cayley Q = A ∧
+      ∀ (H : Matrix (Fin n) (Fin n) ℝ),
+        ∀ i j : Fin n,
+          HasDerivAt (fun t : ℝ => cayley (A + t • H) i j)
+            (((-2 : ℝ) • ((1 + A)⁻¹ * H * (1 + A)⁻¹)) i j) 0) ∧
+    (∀ (m : ℕ) (v : Fin m → ℝ), v ≠ 0 →
+      (householder v).IsSymm ∧ householder v * householder v = 1 ∧
+      (householder v)ᵀ * householder v = 1 ∧ (householder v).mulVec v = -v ∧
+      ∀ w : Fin m → ℝ, v ⬝ᵥ w = 0 → (householder v).mulVec w = w) ∧
+    (∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ),
+      ∃ (Q : Matrix (Fin m) (Fin m) ℝ) (R : Matrix (Fin m) (Fin n) ℝ),
+        Qᵀ * Q = 1 ∧ Q * Qᵀ = 1 ∧ A = Q * R ∧
+        ∀ (i : Fin m) (j : Fin n), j.val < i.val → R i j = 0) ∧
+    (∀ a b c d : ℝ,
+      (maxMin (a, b)).1 ^ 2 + (maxMin (a, b)).2 ^ 2 = a ^ 2 + b ^ 2 ∧
+      ((maxMin (a, b)).1 - (maxMin (c, d)).1) ^ 2 +
+        ((maxMin (a, b)).2 - (maxMin (c, d)).2) ^ 2 ≤ (a - c) ^ 2 + (b - d) ^ 2 ∧
+      max |(maxMin (a, b)).1 - (maxMin (c, d)).1| |(maxMin (a, b)).2 - (maxMin (c, d)).2| ≤
+        max |a - c| |b - d| ∧
+      (maxMin (a, -a)).1 = |a|)
+
+theorem tensor_hosvd_border_rank_and_strassen :
+    (∀ (d : ℕ) (n : Fin d → ℕ) (Ps : ∀ k : Fin d, Matrix (Fin (n k)) (Fin (n k)) ℝ)
+       (T : (∀ j : Fin d, Fin (n j)) → ℝ) (ε : ℝ),
+      (∀ k, (Ps k)ᵀ = Ps k ∧ Ps k * Ps k = Ps k) →
+      (∀ k, tFrobSq (fun idx => T idx - modeApply k (Ps k) T idx) ≤ ε ^ 2) →
+      tFrobSq (fun idx => T idx - tuckerProjAux Ps d T idx) ≤
+        ∑ k : Fin d, tFrobSq (fun idx => T idx - modeApply k (Ps k) T idx) ∧
+      (0 ≤ ε →
+        Real.sqrt (tFrobSq (fun idx => T idx - tuckerProjAux Ps d T idx)) ≤
+          Real.sqrt (d : ℝ) * ε)) ∧
+    ((∀ i j k : Fin 2,
+      Tendsto (fun ε : ℝ => ε⁻¹ *
+        ((if i = 0 then 1 else ε) * (if j = 0 then 1 else ε) * (if k = 0 then 1 else ε) -
+         (if i = 0 then 1 else 0) * (if j = 0 then 1 else 0) * (if k = 0 then 1 else 0)))
+        (𝓝[>] (0 : ℝ)) (𝓝 (wTensor i j k))) ∧
+     ¬ ∃ u1 v1 w1 u2 v2 w2 : Fin 2 → ℝ,
+        ∀ i j k : Fin 2, wTensor i j k = u1 i * v1 j * w1 k + u2 i * v2 j * w2 k) ∧
+    (∀ {R : Type*} [CommRing R] (A B : Matrix (Fin 2) (Fin 2) R),
+      strassenMul A B = A * B) ∧
+    (∀ k : ℕ, 1 ≤ k → 7 ^ k < 8 ^ k)
+
+theorem parseval_frames_naimark_and_a55_witness :
+    (∀ (m d : ℕ) (f : Fin m → Fin d → ℝ) (A B : ℝ),
+      0 < A → A ≤ B →
+      (∀ x : Fin d → ℝ, A * (x ⬝ᵥ x) ≤ ∑ k : Fin m, (f k ⬝ᵥ x) ^ 2 ∧
+        ∑ k : Fin m, (f k ⬝ᵥ x) ^ 2 ≤ B * (x ⬝ᵥ x)) →
+      let F : Matrix (Fin m) (Fin d) ℝ := fun k i => f k i
+      let S : Matrix (Fin d) (Fin d) ℝ := Fᵀ * F
+      let fdual : Fin m → Fin d → ℝ := fun k => S⁻¹.mulVec (f k)
+      S.IsSymm ∧ IsUnit S ∧
+      (∀ x : Fin d → ℝ, ∑ k : Fin m, (fdual k ⬝ᵥ x) • f k = x) ∧
+      (∀ x : Fin d → ℝ, ∑ k : Fin m, (f k ⬝ᵥ x) • fdual k = x) ∧
+      (∀ x : Fin d → ℝ, B⁻¹ * (x ⬝ᵥ x) ≤ ∑ k : Fin m, (fdual k ⬝ᵥ x) ^ 2 ∧
+        ∑ k : Fin m, (fdual k ⬝ᵥ x) ^ 2 ≤ A⁻¹ * (x ⬝ᵥ x)) ∧
+      (∀ (x : Fin d → ℝ) (c : Fin m → ℝ), ∑ k : Fin m, c k • f k = x →
+        ∑ k : Fin m, (c k) ^ 2 =
+          ∑ k : Fin m, (fdual k ⬝ᵥ x) ^ 2 + ∑ k : Fin m, (c k - fdual k ⬝ᵥ x) ^ 2)) ∧
+    (∀ (m d : ℕ) (F : Matrix (Fin m) (Fin d) ℝ), Fᵀ * F = 1 →
+      d ≤ m ∧
+      ∃ G : Matrix (Fin m) (Fin (m - d)) ℝ,
+        Gᵀ * G = 1 ∧ Fᵀ * G = 0 ∧ F * Fᵀ + G * Gᵀ = 1) ∧
+    (let src3 : Fin 3 → Fin 3 := id
+     let tgt3 : Fin 3 → Fin 3 := fun e => ⟨(e.val + 1) % 3, Nat.mod_lt _ (by norm_num)⟩
+     let L_tw := sheafLaplacian src3 tgt3 (fun _ => (1 : Matrix (Fin 2) (Fin 2) ℝ))
+       (fun e => if e.val + 1 = 3 then (-1 : Matrix (Fin 2) (Fin 2) ℝ) else 1)
+     let L_un := sheafLaplacian src3 tgt3 (fun _ => (1 : Matrix (Fin 2) (Fin 2) ℝ))
+       (fun _ => (1 : Matrix (Fin 2) (Fin 2) ℝ))
+     (∀ x, L_tw.mulVec x = 0 → x = 0) ∧
+     L_un.mulVec (fun p => (![1, 2] : Fin 2 → ℝ) p.2) = 0 ∧
+     cayley ![![(0 : ℝ), -1], ![1, 0]] = ![![0, 1], ![-1, 0]] ∧
+     ((maxMin (-1, 1)).1 ^ 2 + (maxMin (-1, 1)).2 ^ 2 = 2 ∧
+       (max (0 : ℝ) (-1)) ^ 2 + (max (0 : ℝ) 1) ^ 2 = 1) ∧
+     (let A : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 2], ![3, 4]]
+      let B : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 0], ![1, 5]]
+      strassenMul A B = ![![4, 10], ![10, 20]] ∧ A * B ≠ B * A) ∧
+     (let F : Matrix (Fin 3) (Fin 2) ℝ :=
+        ![![Real.sqrt (2 / 3), 0],
+          ![-Real.sqrt (2 / 3) / 2, Real.sqrt 2 / 2],
+          ![-Real.sqrt (2 / 3) / 2, -Real.sqrt 2 / 2]]
+      let G : Matrix (Fin 3) (Fin 1) ℝ :=
+        ![![Real.sqrt (1 / 3)], ![Real.sqrt (1 / 3)], ![Real.sqrt (1 / 3)]]
+      Fᵀ * F = 1 ∧ Gᵀ * G = 1 ∧ Fᵀ * G = 0 ∧ F * Fᵀ + G * Gᵀ = 1))
+
+```
 
 ### `M54` — M54 (`M-19` | NEW Level-2 Frontier: Covering–Packing & Volumetric `ℝ^d` Bounds, Multi-Scale Dudley Chaining, Ford–Fulkerson Max-Flow Min-Cut & Dilworth/Mirsky, Berlekamp–Welch RS D
 *File*: `TheoryLab/NNSubRiemannian/M54CoveringDudleyFlowRSAndShamir.lean` (2162 lines | 4 theorems, 0 lemmas, 19 defs)
@@ -703,109 +845,5 @@ theorem sauer_gt_hoeffding_bvn_m53_witness :
      ∃ ws : List (ℝ × Equiv.Perm (Fin 3)),
        ws.length ≤ 9 ∧ (∀ p ∈ ws, 0 < p.1) ∧ (ws.map Prod.fst).sum = 1 ∧
        M = (ws.map (fun p => p.1 • permMat p.2)).sum)
-
-```
-
-### `O53` — O53 (`O-17` | NEW Level-2 Frontier: EXP3 Adversarial Bandits, SVRG Variance Reduction, Zeroth-Order Smoothing & Prophet / Secretary Online Selection)
-*File*: `TheoryLab/NNSubRiemannian/O53EXP3SVRGZerothOrderAndProphet.lean` (1504 lines | 6 theorems, 2 lemmas, 12 defs)
-
-**Definitions**: `exp3Prob`, `iwLoss`, `exp3Eval`, `exp3Loss`, `radSign`, `radExp`, `radSmooth`, `zoGradFwd`, `zoGradCent`, `prophetAlgVal`, `prophetAllLt`, `secProb`
-
-```lean
-theorem exp3_adversarial_bandit_regret {K : ℕ} (hK : 1 ≤ K) :
-    (∀ (T : ℕ) (η : ℝ), 0 < η → ∀ (ℓ : ℕ → Fin K → ℝ),
-      (∀ t i, 0 ≤ ℓ t i) → (∀ t i, ℓ t i ≤ 1) →
-      ∀ iStar : Fin K,
-        exp3Loss η ℓ T 0 - (∑ t ∈ Finset.range T, ℓ t iStar) ≤
-          Real.log (K : ℝ) / η + η * (K : ℝ) * (T : ℝ) / 2) ∧
-    (2 ≤ K → ∀ (T : ℕ), 1 ≤ T → ∀ (ℓ : ℕ → Fin K → ℝ),
-      (∀ t i, 0 ≤ ℓ t i) → (∀ t i, ℓ t i ≤ 1) →
-      ∀ iStar : Fin K,
-        let ηstar := Real.sqrt (2 * Real.log (K : ℝ) / ((K : ℝ) * (T : ℝ)))
-        exp3Loss ηstar ℓ T 0 - (∑ t ∈ Finset.range T, ℓ t iStar) ≤
-          Real.sqrt (2 * (T : ℝ) * (K : ℝ) * Real.log (K : ℝ)))
-
-theorem svrg_linear_convergence {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {n : ℕ} (hn : 1 ≤ n)
-    (f : Fin n → E → ℝ) (g : Fin n → E → E) (xstar : E) {L μ : ℝ}
-    (hL : 0 < L) (hμ : 0 < μ)
-    (hcoco : ∀ (i : Fin n) (x : E),
-      ‖g i x - g i xstar‖ ^ 2 ≤ 2 * L * (f i x - f i xstar - inner ℝ (g i xstar) (x - xstar)))
-    (hopt : ∑ i : Fin n, g i xstar = 0)
-    (hsc : ∀ x : E,
-      (μ / 2) * ‖x - xstar‖ ^ 2 ≤ (1 / (n : ℝ)) * ∑ i : Fin n, (f i x - f i xstar)) :
-    let F : E → ℝ := fun x => (1 / (n : ℝ)) * ∑ i : Fin n, f i x
-    let gF : E → E := fun x => (1 / (n : ℝ)) • ∑ i : Fin n, g i x
-    let v : E → E → Fin n → E := fun x xtilde i => g i x - g i xtilde + gF xtilde
-    (∀ x xtilde : E,
-      (1 / (n : ℝ)) • ∑ i : Fin n, v x xtilde i = gF x ∧
-      (1 / (n : ℝ)) * ∑ i : Fin n, ‖v x xtilde i‖ ^ 2 ≤
-        4 * L * ((F x - F xstar) + (F xtilde - F xstar))) ∧
-    (∀ (η : ℝ), 0 < η → η < 1 / (2 * L) → ∀ (m : ℕ), 1 ≤ m →
-      ∀ (xtilde : E) (traj : ℕ → E) (h0 : traj 0 = xtilde)
-        (hstep : ∀ k < m,
-          ‖traj (k + 1) - xstar‖ ^ 2 ≤
-            ‖traj k - xstar‖ ^ 2 - 2 * η * inner ℝ (gF (traj k)) (traj k - xstar) +
-              η ^ 2 * ((1 / (n : ℝ)) * ∑ i : Fin n, ‖v (traj k) xtilde i‖ ^ 2))
-        (hconv : ∀ k < m, F (traj k) - F xstar ≤ inner ℝ (gF (traj k)) (traj k - xstar)),
-      (1 / (m : ℝ)) * ∑ k ∈ Finset.range m, (F (traj k) - F xstar) ≤
-        (1 / (μ * η * (1 - 2 * L * η) * (m : ℝ)) + 2 * L * η / (1 - 2 * L * η)) *
-          (F xtilde - F xstar)) ∧
-    (∀ (m : ℕ), 50 * L / μ ≤ (m : ℝ) →
-      1 / (μ * (1 / (10 * L)) * (1 - 2 * L * (1 / (10 * L))) * (m : ℝ)) +
-        2 * L * (1 / (10 * L)) / (1 - 2 * L * (1 / (10 * L))) ≤ 1 / 2)
-
-theorem zeroth_order_smoothing_bounds {d : ℕ} (μ : ℝ) (hμ : 0 < μ) :
-    (∀ (f : (Fin d → ℝ) → ℝ) {L : ℝ}, 0 ≤ L →
-      (∀ x y, |f x - f y| ≤ L * Real.sqrt (∑ j : Fin d, (x j - y j) ^ 2)) →
-      ∀ x, |radSmooth f μ x - f x| ≤ μ * Real.sqrt (d : ℝ) * L) ∧
-    (∀ (f : (Fin d → ℝ) → ℝ) (grad : Fin d → ℝ) (x : Fin d → ℝ) {L1 : ℝ}, 0 ≤ L1 →
-      (∀ h : Fin d → ℝ,
-        |f (fun j => x j + h j) - f x - ∑ j : Fin d, grad j * h j| ≤
-          (L1 / 2) * ∑ j : Fin d, (h j) ^ 2) →
-      (|radSmooth f μ x - f x| ≤ (L1 / 2) * (d : ℝ) * μ ^ 2) ∧
-      (∑ j : Fin d, (radExp (fun r => zoGradFwd f μ x r j) - grad j) ^ 2 ≤
-        ((L1 / 2) * (d : ℝ) * μ) ^ 2) ∧
-      (radExp (fun r => ∑ j : Fin d, (zoGradFwd f μ x r j) ^ 2) ≤
-        2 * (d : ℝ) * (∑ j : Fin d, (grad j) ^ 2) + (L1 ^ 2 / 2) * (d : ℝ) ^ 3 * μ ^ 2)) ∧
-    (∀ (A : Fin d → Fin d → ℝ) (hA : ∀ i j, A j i = A i j) (b : Fin d → ℝ) (c : ℝ)
-      (x : Fin d → ℝ) (j : Fin d),
-      let q : (Fin d → ℝ) → ℝ := fun z =>
-        (1 / 2) * (∑ i, ∑ k, z i * A i k * z k) + (∑ i, b i * z i) + c
-      radExp (fun r => zoGradCent q μ x r j) = (∑ k, A j k * x k) + b j)
-
-theorem samuel_cahn_prophet_inequality {n : ℕ} (m : Fin n → ℕ)
-    (p : ∀ i, Fin (m i) → ℝ) (x : ∀ i, Fin (m i) → ℝ)
-    (hp_nn : ∀ i s, 0 ≤ p i s) (hp_sum : ∀ i, ∑ s : Fin (m i), p i s = 1)
-    (hx_nn : ∀ i s, 0 ≤ x i s) :
-    let exMax : ℝ := ∑ ω : ∀ i : Fin n, Fin (m i),
-      (∏ i : Fin n, p i (ω i)) * (Finset.univ.fold max (0 : ℝ) fun i => x i (ω i))
-    let τ : ℝ := exMax / 2
-    exMax / 2 ≤ prophetAlgVal m p x τ
-
-theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
-    (∀ r : ℕ, 1 ≤ r → r < n →
-      (secProb n r ≤ secProb n (r + 1) ↔
-        1 ≤ ∑ k ∈ Finset.Icc (r + 1) n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ))) ∧
-    (∀ r : ℕ, 2 ≤ r → r ≤ n →
-      (∑ k ∈ Finset.Icc r n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ)) ≤ 1 →
-      1 < ∑ k ∈ Finset.Icc (r - 1) n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) →
-      1 / Real.exp 1 - 1 / (n : ℝ) ≤ secProb n r)
-
-theorem prophet_secretary_and_o53_witness :
-    (∀ (ℓ : ℕ → Fin 2 → ℝ), (∀ t i, 0 ≤ ℓ t i) → (∀ t i, ℓ t i ≤ 1) → ∀ iStar : Fin 2,
-      exp3Loss (Real.sqrt (2 * Real.log 2 / 16)) ℓ 8 0 - ∑ t ∈ Finset.range 8, ℓ t iStar ≤
-        4 * Real.sqrt (2 * Real.log 2)) ∧
-    (1 / ((1 : ℝ) * (1 / (10 * 10)) * (1 - 2 * 10 * (1 / (10 * 10))) * 500) +
-      2 * 10 * (1 / (10 * 10)) / (1 - 2 * 10 * (1 / (10 * 10))) = 1 / 2) ∧
-    (let A : Fin 2 → Fin 2 → ℝ := ![![2, 1], ![1, 2]]
-     let b : Fin 2 → ℝ := ![-1, 0]
-     let q : (Fin 2 → ℝ) → ℝ := fun z =>
-       (1 / 2) * (∑ i, ∑ k, z i * A i k * z k) + (∑ i, b i * z i)
-     radExp (fun r => zoGradCent q 1 ![3, 4] r 0) = 9) ∧
-    (let p : ∀ _ : Fin 2, Fin 2 → ℝ := ![fun _ => 1 / 2, ![1 / 10, 9 / 10]]
-     let x : ∀ _ : Fin 2, Fin 2 → ℝ := ![fun _ => 1, ![10, 0]]
-     prophetAlgVal (fun _ => 2) p x (19 / 20) = 1) ∧
-    (secProb 3 2 = 1 / 2 ∧ secProb 4 2 = 11 / 24)
 
 ```

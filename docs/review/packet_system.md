@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `6bee398`, committed `2026-12-28 19:29:05 +0000`)
-- **Generated**: `2026-12-28 19:34 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 243 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `243` Lean files (`199,872` lines), **`1519`** public `theorem` declarations, **`836`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=53 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `581e884`, committed `2026-12-28 21:07:11 +0000`)
+- **Generated**: `2026-12-28 21:12 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 244 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `244` Lean files (`201,451` lines), **`1523`** public `theorem` declarations, **`836`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=53 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -195,6 +195,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`D-18`** | `D` | Fluctuation Theorems (`Crooks`/`Jarzynski`/`TUR`), 1D/2D Ising & Wilson–Fisher RG, Fekete/Renewal/Kingman & BKT / LV Competition | 🟡 PROTOTYPE | `D54` (241st Lean file, **2,350 verified declarations!**) — finite path-space **Crooks Fluctuation Theorem** (`σ_F` vs `σ_R`), **IFT** `𝔼[e^{-σ_F}] = 1`, **2nd Law** `iff`, full `K`-step path-space **Jarzynski Equality** & work dissipation, **Schnakenberg EP & CTMC H-theorem** (`d/dt KL = -σ̇`), & sharp **Barato–Seifert TUR** `2(t-1)² ≤ (t²-1) log t` (`σ̇·2D/J² > 2` all `N`); exact `2×2` **1D Ising** `tr(T^N) = λ₊^N + λ₋^N` (all `N`), `ξ(K) ∈ [(1/4)e^{2K}, (1/2)e^{2K}] → ∞`, exact **decimation RG** (`tanh K' = tanh² K`, `K^[t] → 0`), exact **2D Kramers–Wannier** self-duality (`K_c = ½ log(1+√2)`), & 3-regime **Wilson–Fisher `φ⁴` RG ODE** (`ε < 0 / = 0 / > 0`, eigenvalue `-ε`); **Fekete's Subadditive Lemma**, **Renewal Inspection Paradox** (`μ + Var/μ`, uniform residual, geometric `t p`), & **Kingman's `n`-Coalescent** (`2(1-1/n) → 2`, `Var ≤ 4/3`, `2 H_{n-1}`); exact 3-regime **BKT hyperbolic RG** (`x²-Ay² = const`, superfluid `coth/csch`, separatrix `Θ(1/ℓ)`, vortex-plasma finite-scale blowup) & 4-regime **Lotka–Volterra competition** (global Goh–Volterra Lyapunov, bistable saddle, unconditional `α < 1 < β` exclusion); plus TUR `3 log 2`, `tr(T²)=4 cosh(2K)`, `(1,3)` paradox `5/2`, Kingman `n=4` (`3/2, 11/3`), & LV `±1/3` witnesses. Gap: continuous-state overdamped Langevin TUR, 2D Ising Onsager exact solution, Kingman stochastic coalescent coupling, & multi-species LV May complexity–stability. |
 | **`O-18`** | `O` | Conjugate Gradient (`A45` Chebyshev Rate), Randomized Kaczmarz & Alternating Projections, Huber/Median/Geom-Median Breakdown & Blackwell / Regret Matching | 🟡 PROTOTYPE | `O54` (242nd Lean file, **2,355 verified declarations!** — completes Tier-18 quartet `{M-18, A-18, D-18, O-18}`!) — Hestenes–Stiefel **CG** exact orthogonality/`A`-conjugacy, exact `A`-norm Krylov optimality (`deg q ≤ k, q(0)=1`), exact finite termination in `≤ |distinct eigenvalues|` (and `≤ n`) steps, & cross-pillar **`A45.chebPoly` sharp Chebyshev rate** `2((√κ-1)/(√κ+1))^t`; Strohmer–Vershynin (2009) **Randomized Kaczmarz** exact Pythagorean step, Cauchy–Schwarz factor nonnegativity, row-space preservation, & `T`-step `(1-lam_min/‖A‖_F²)^T` rate (incl. rank-deficient consistent systems), plus **Von Neumann alternating projections** in ANY real inner product space `E` with sharp Friedrichs-angle `c_F^{2t-1}` for `(P_N ∘ P_M)^[t] x` & `c_F^{2t}` for `(P_M ∘ P_N)^[t] u` (`u ∈ M`, catching exact starting-order nuance!); **Huber loss** `C¹` derivative (incl. knots `±δ`), self-contained MVT global convexity, `δ`-Lip, `1`-smooth, finite-sample **mean `1/n` vs median `⌊(n+1)/2⌋/n` breakdown** (all `n ≥ 1` odd/even via inductive `list_filter_length_eq_fin_card`), & **Geometric Median** `(2|G|/(2|G|-n)) R` resilience in ANY real seminormed space; sharp-constant-1 **`D/√T` Blackwell approachability** (bounded convex sets & convex cones in ANY `E`) & **Hart–Mas-Colell Regret Matching** `L√(d/T)` external regret on `(-∞, 0]^d`; plus `diag(1,4)` CG (`√(36/325) < 2/3`), `I₂` Kaczmarz, `π/3` lines exact `(1/2)^{2t-1}`, `huber 1` knot, `n=3` median/geom-median (`4`), & `d=2, T=100` (`√2/10`) witnesses. Gap: inexact/restarted CG & Lanczos backward stability, Hilbert-space closed-convex-set projection existence, & randomized/adaptive internal (swap) regret matching. |
 | **`M-19`** | `M` | Covering–Packing / `volume` Ball Bounds & Dudley Chaining, Ford–Fulkerson Max-Flow Min-Cut & Dilworth/Mirsky, Berlekamp–Welch RS Decoding & Shamir `(t, n)` Secret Sharing, and Gumbel–Max / Gaussian EPI–De Bruijn–Stam | 🟡 PROTOTYPE | `M54` (243rd Lean file, **2,359 verified declarations!** — opens Tier-19!) — arbitrary pseudo-metric `M(2ε) ≤ N(ε) ≤ N_int(ε) ≤ M(ε)`, true `MeasureTheory.volume` unit-ball bounds `(1/ε)^d ≤ N(ε, B₂^d) ≤ N_int(ε, B₂^d) ≤ (1+2/ε)^d` on `EuclideanSpace ℝ (Fin d)`, finite sub-Gaussian maximal inequality `σ √(2 log |S|)` (all `σ ≥ 0`), full multi-scale finite **Dudley chaining** (tree + metric `ε_k`-cover corollary, closing `M-10`'s finite chaining gap!), GEV max-stability (Gumbel/Fréchet/Weibull), & exact continuous `MeasureTheory.integral` **Gumbel–Max Softmax** + LSE Gumbel-max CDF; real weak duality + full **Ford–Fulkerson Max-Flow Min-Cut** & integrality (incl. nonnegative `fPos : ℕ` conversion), **Mirsky**, & **Dilworth** (Galvin 1994, disjoint nonempty chains); extending `M51` RS-MDS: **Berlekamp–Welch (1986)** key-equation existence/uniqueness (`Q' = E' P`, `Q' / E' = P`) over ANY field `K` (`1 ≤ k, k + 2t ≤ n`) + **Shamir `(t, n)` secret sharing** over ANY finite field `K` (Lagrange reconstruction, `(t-1)`-share bijection, exact `|K|^(t-1-|T|)` uniform fibers for all `|T| ≤ t-1`); exact 1D **Gaussian EPI**, **De Bruijn**, **1D heat equation** `∂_v g = ½ ∂_x² g`, `∫ (-y/v)² g = 1/v`, exact **Stam** equality & variational Cauchy–Schwarz bound; plus `B₂²` (`4..25`), `4`-node flow=cut=`3`, `[5,2,4]_7` RS, `(2,3)` Shamir/`ZMod 5`, `softmax(0, log 3) = (1/4, 3/4)`, & `(3, 1)` EPI/Stam witnesses. Gap: infinite-process continuous Dudley entropy integrals, non-Gaussian score-projection Stam proof (`s_{X+Y} = 𝔼[s_X | X+Y]`), & list decoding (Guruswami–Sudan) beyond `(n-k)/2`. |
+| **`A-19`** | `A` | Cellular Sheaf Laplacians & Anti-Oversmoothing, 1-Lipschitz Orthogonal Layers (`Cayley`/`Householder QR`/`GroupSort`), Tensor Decomposition (`HOSVD`/`W`-Tensor/Strassen) & Parseval Frames / Naimark Dilation | 🟡 PROTOTYPE | `A55` (244th Lean file, **2,363 verified declarations!**) — arbitrary finite directed-graph **cellular sheaf Laplacian** `L_ℱ = δ_ℱᵀ δ_ℱ` (symmetric PSD, exact Dirichlet energy, `ker L_ℱ = H⁰`), spectral discrete diffusion convergence (`0 < η, η λ_max < 2`), & cycle `C_n` (`n ≥ 3`) monodromy `iff` separating twisted anti-oversmoothing (`ker = {0}`) vs untwisted (`1 ∈ ker`); real **Cayley transform** `Q(A) = (1-A)(1+A)⁻¹` (`1+A` & `1+Q` invertible, `Q ∈ O(n)`, exact involution, `HasDerivAt` tangent gradient `-2(1+A)⁻¹H(1+A)⁻¹`), Householder reflections & full inductive `m × n` real **QR factorization**, & **GroupSort/MaxMin** exact `ℓ₂` isometry / `ℓ₂`,`ℓ_∞` 1-Lip / `|x|` representation; `d`-mode **HOSVD/Tucker** Pythagorean bound (`≤ √d · ε`), `2×2×2` **`W`-tensor border rank `≤ 2` vs CP rank `≥ 3`** separation, & exact **Strassen `2×2`** over ANY `CommRing R` (`7^k < 8^k`); finite real **frame theory** (SPD `S`, canonical dual, `[B⁻¹, A⁻¹]`, min `ℓ₂`-energy Pythagorean optimality) & full **Naimark dilation** (`Fᵀ F = 1 ⇒ [F, G]` orthogonal); plus twisted `C₃`, `2×2` Cayley rotation, `GroupSort(-1,1)` vs ReLU, non-commuting Strassen, & Mercedes-Benz `ℝ² → ℝ³` Naimark witnesses. Gap: converse Cayley `O(n) \ {-1} → so(n)`, nonlinear dynamic sheaf neural networks, recursive `2^k × 2^k` Strassen construction, & infinite-dimensional Hilbert frames. |
 
 
 ---
@@ -236,7 +237,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`E24`** (13 thms): E24: Twin Indefinite `Sym(2)` Warped Cone, Universal `-1/3` Anti-Scalar Duality, — `L = 3` Real Matrix Pullbac…
 - **`E25`** (5 thms): E25: All-Depth Balanced Indefinite Matrix Pullback, Infinite-Depth Curvature Convergence — (Outer `1 + sec²(2φ…
 
-### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (52 modules)
+### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (53 modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -289,6 +290,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A51`** (4 thms): A51 (`A-16` | NEW Level-2 Frontier: Boolean Walsh–Fourier Analysis, Bonami–Beckner Hypercontractivity, Noise S…
 - **`A52`** (15 thms): A52 (`A-17` | NEW Level-2 Frontier: RKHS/Kernel Geometry, Zaslavsky ReLU Linear-Region Bounds, Tropical Ration…
 - **`A54`** (5 thms): A54 (`A-18` | NEW Level-2 Frontier: Simplicial Hodge Decomposition & Euler–Poincaré, Finite-Group Representati…
+- **`A55`** (4 thms): A55 (`A-19` | NEW Level-2 Frontier: Cellular Sheaf Laplacians & Anti-Oversmoothing, 1-Lipschitz Orthogonal Lay…
 
 ### Pillar 3 (`O`) — Optimizers & Large-Step Stability (53 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
@@ -458,6 +460,146 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
 
+### `A55` — A55 (`A-19` | NEW Level-2 Frontier: Cellular Sheaf Laplacians & Anti-Oversmoothing, 1-Lipschitz Orthogonal Layers (`Cayley` / `Householder QR` / `GroupSort`), Tensor Decomposition 
+*File*: `TheoryLab/NNSubRiemannian/A55SheafCayleyQRTensorAndFrames.lean` (1579 lines | 4 theorems, 0 lemmas, 11 defs)
+
+```lean
+theorem cellular_sheaf_laplacian_and_twisted_cycle :
+    (∀ (n m d : ℕ) (src tgt : Fin m → Fin n) (Fsrc Ftgt : Fin m → Matrix (Fin d) (Fin d) ℝ),
+      let L := sheafLaplacian src tgt Fsrc Ftgt
+      L.IsSymm ∧
+      (∀ x : Fin n × Fin d → ℝ,
+        x ⬝ᵥ L.mulVec x =
+          ∑ e : Fin m, ∑ a : Fin d,
+            ((Ftgt e).mulVec (stalkSlice x (tgt e)) a -
+              (Fsrc e).mulVec (stalkSlice x (src e)) a) ^ 2) ∧
+      (∀ x : Fin n × Fin d → ℝ, 0 ≤ x ⬝ᵥ L.mulVec x) ∧
+      (∀ x : Fin n × Fin d → ℝ,
+        L.mulVec x = 0 ↔
+          ∀ e : Fin m, (Fsrc e).mulVec (stalkSlice x (src e)) =
+            (Ftgt e).mulVec (stalkSlice x (tgt e)))) ∧
+    (∀ {N : ℕ} (L : Matrix (Fin N) (Fin N) ℝ) (hL : L.IsHermitian)
+       (η μ lamMax : ℝ) (x₀ h : Fin N → ℝ),
+      0 < η → 0 < μ → μ ≤ lamMax → η * lamMax < 2 →
+      (∀ i : Fin N, hL.eigenvalues i = 0 ∨
+        (μ ≤ hL.eigenvalues i ∧ hL.eigenvalues i ≤ lamMax)) →
+      L.mulVec h = 0 →
+      (∀ v : Fin N → ℝ, L.mulVec v = 0 → v ⬝ᵥ (x₀ - h) = 0) →
+      let ρ := max |1 - η * μ| |1 - η * lamMax|
+      let step := fun x : Fin N → ℝ => (1 - η • L).mulVec x
+      ρ < 1 ∧
+      ∀ t : ℕ,
+        step^[t] x₀ - h = step^[t] (x₀ - h) ∧
+        (step^[t] x₀ - h) ⬝ᵥ (step^[t] x₀ - h) ≤ ρ ^ (2 * t) * ((x₀ - h) ⬝ᵥ (x₀ - h))) ∧
+    (∀ (n : ℕ) (hn : 3 ≤ n) (M : Matrix (Fin 2) (Fin 2) ℝ),
+      let src : Fin n → Fin n := id
+      let tgt : Fin n → Fin n := fun e => ⟨(e.val + 1) % n, Nat.mod_lt _ (by omega)⟩
+      let Fsrc : Fin n → Matrix (Fin 2) (Fin 2) ℝ := fun _ => 1
+      let Ftgt : Fin n → Matrix (Fin 2) (Fin 2) ℝ :=
+        fun e => if e.val + 1 = n then M else 1
+      let L := sheafLaplacian src tgt Fsrc Ftgt
+      (∀ x : Fin n × Fin 2 → ℝ,
+        L.mulVec x = 0 ↔
+          (∀ v : Fin n, stalkSlice x v = stalkSlice x ⟨0, by omega⟩) ∧
+          M.mulVec (stalkSlice x ⟨0, by omega⟩) = stalkSlice x ⟨0, by omega⟩) ∧
+      ((∀ v : Fin 2 → ℝ, M.mulVec v = v → v = 0) →
+        ∀ x : Fin n × Fin 2 → ℝ, L.mulVec x = 0 → x = 0) ∧
+      (M = 1 → ∀ c : Fin 2 → ℝ,
+        L.mulVec (fun p => c p.2) = 0))
+
+theorem cayley_householder_qr_and_groupsort :
+    (∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ), Aᵀ = -A →
+      let Q := cayley A
+      IsUnit (1 + A) ∧
+      Qᵀ * Q = 1 ∧ Q * Qᵀ = 1 ∧
+      1 + Q = (2 : ℝ) • (1 + A)⁻¹ ∧
+      IsUnit (1 + Q) ∧
+      cayley Q = A ∧
+      ∀ (H : Matrix (Fin n) (Fin n) ℝ),
+        ∀ i j : Fin n,
+          HasDerivAt (fun t : ℝ => cayley (A + t • H) i j)
+            (((-2 : ℝ) • ((1 + A)⁻¹ * H * (1 + A)⁻¹)) i j) 0) ∧
+    (∀ (m : ℕ) (v : Fin m → ℝ), v ≠ 0 →
+      (householder v).IsSymm ∧ householder v * householder v = 1 ∧
+      (householder v)ᵀ * householder v = 1 ∧ (householder v).mulVec v = -v ∧
+      ∀ w : Fin m → ℝ, v ⬝ᵥ w = 0 → (householder v).mulVec w = w) ∧
+    (∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ),
+      ∃ (Q : Matrix (Fin m) (Fin m) ℝ) (R : Matrix (Fin m) (Fin n) ℝ),
+        Qᵀ * Q = 1 ∧ Q * Qᵀ = 1 ∧ A = Q * R ∧
+        ∀ (i : Fin m) (j : Fin n), j.val < i.val → R i j = 0) ∧
+    (∀ a b c d : ℝ,
+      (maxMin (a, b)).1 ^ 2 + (maxMin (a, b)).2 ^ 2 = a ^ 2 + b ^ 2 ∧
+      ((maxMin (a, b)).1 - (maxMin (c, d)).1) ^ 2 +
+        ((maxMin (a, b)).2 - (maxMin (c, d)).2) ^ 2 ≤ (a - c) ^ 2 + (b - d) ^ 2 ∧
+      max |(maxMin (a, b)).1 - (maxMin (c, d)).1| |(maxMin (a, b)).2 - (maxMin (c, d)).2| ≤
+        max |a - c| |b - d| ∧
+      (maxMin (a, -a)).1 = |a|)
+
+theorem tensor_hosvd_border_rank_and_strassen :
+    (∀ (d : ℕ) (n : Fin d → ℕ) (Ps : ∀ k : Fin d, Matrix (Fin (n k)) (Fin (n k)) ℝ)
+       (T : (∀ j : Fin d, Fin (n j)) → ℝ) (ε : ℝ),
+      (∀ k, (Ps k)ᵀ = Ps k ∧ Ps k * Ps k = Ps k) →
+      (∀ k, tFrobSq (fun idx => T idx - modeApply k (Ps k) T idx) ≤ ε ^ 2) →
+      tFrobSq (fun idx => T idx - tuckerProjAux Ps d T idx) ≤
+        ∑ k : Fin d, tFrobSq (fun idx => T idx - modeApply k (Ps k) T idx) ∧
+      (0 ≤ ε →
+        Real.sqrt (tFrobSq (fun idx => T idx - tuckerProjAux Ps d T idx)) ≤
+          Real.sqrt (d : ℝ) * ε)) ∧
+    ((∀ i j k : Fin 2,
+      Tendsto (fun ε : ℝ => ε⁻¹ *
+        ((if i = 0 then 1 else ε) * (if j = 0 then 1 else ε) * (if k = 0 then 1 else ε) -
+         (if i = 0 then 1 else 0) * (if j = 0 then 1 else 0) * (if k = 0 then 1 else 0)))
+        (𝓝[>] (0 : ℝ)) (𝓝 (wTensor i j k))) ∧
+     ¬ ∃ u1 v1 w1 u2 v2 w2 : Fin 2 → ℝ,
+        ∀ i j k : Fin 2, wTensor i j k = u1 i * v1 j * w1 k + u2 i * v2 j * w2 k) ∧
+    (∀ {R : Type*} [CommRing R] (A B : Matrix (Fin 2) (Fin 2) R),
+      strassenMul A B = A * B) ∧
+    (∀ k : ℕ, 1 ≤ k → 7 ^ k < 8 ^ k)
+
+theorem parseval_frames_naimark_and_a55_witness :
+    (∀ (m d : ℕ) (f : Fin m → Fin d → ℝ) (A B : ℝ),
+      0 < A → A ≤ B →
+      (∀ x : Fin d → ℝ, A * (x ⬝ᵥ x) ≤ ∑ k : Fin m, (f k ⬝ᵥ x) ^ 2 ∧
+        ∑ k : Fin m, (f k ⬝ᵥ x) ^ 2 ≤ B * (x ⬝ᵥ x)) →
+      let F : Matrix (Fin m) (Fin d) ℝ := fun k i => f k i
+      let S : Matrix (Fin d) (Fin d) ℝ := Fᵀ * F
+      let fdual : Fin m → Fin d → ℝ := fun k => S⁻¹.mulVec (f k)
+      S.IsSymm ∧ IsUnit S ∧
+      (∀ x : Fin d → ℝ, ∑ k : Fin m, (fdual k ⬝ᵥ x) • f k = x) ∧
+      (∀ x : Fin d → ℝ, ∑ k : Fin m, (f k ⬝ᵥ x) • fdual k = x) ∧
+      (∀ x : Fin d → ℝ, B⁻¹ * (x ⬝ᵥ x) ≤ ∑ k : Fin m, (fdual k ⬝ᵥ x) ^ 2 ∧
+        ∑ k : Fin m, (fdual k ⬝ᵥ x) ^ 2 ≤ A⁻¹ * (x ⬝ᵥ x)) ∧
+      (∀ (x : Fin d → ℝ) (c : Fin m → ℝ), ∑ k : Fin m, c k • f k = x →
+        ∑ k : Fin m, (c k) ^ 2 =
+          ∑ k : Fin m, (fdual k ⬝ᵥ x) ^ 2 + ∑ k : Fin m, (c k - fdual k ⬝ᵥ x) ^ 2)) ∧
+    (∀ (m d : ℕ) (F : Matrix (Fin m) (Fin d) ℝ), Fᵀ * F = 1 →
+      d ≤ m ∧
+      ∃ G : Matrix (Fin m) (Fin (m - d)) ℝ,
+        Gᵀ * G = 1 ∧ Fᵀ * G = 0 ∧ F * Fᵀ + G * Gᵀ = 1) ∧
+    (let src3 : Fin 3 → Fin 3 := id
+     let tgt3 : Fin 3 → Fin 3 := fun e => ⟨(e.val + 1) % 3, Nat.mod_lt _ (by norm_num)⟩
+     let L_tw := sheafLaplacian src3 tgt3 (fun _ => (1 : Matrix (Fin 2) (Fin 2) ℝ))
+       (fun e => if e.val + 1 = 3 then (-1 : Matrix (Fin 2) (Fin 2) ℝ) else 1)
+     let L_un := sheafLaplacian src3 tgt3 (fun _ => (1 : Matrix (Fin 2) (Fin 2) ℝ))
+       (fun _ => (1 : Matrix (Fin 2) (Fin 2) ℝ))
+     (∀ x, L_tw.mulVec x = 0 → x = 0) ∧
+     L_un.mulVec (fun p => (![1, 2] : Fin 2 → ℝ) p.2) = 0 ∧
+     cayley ![![(0 : ℝ), -1], ![1, 0]] = ![![0, 1], ![-1, 0]] ∧
+     ((maxMin (-1, 1)).1 ^ 2 + (maxMin (-1, 1)).2 ^ 2 = 2 ∧
+       (max (0 : ℝ) (-1)) ^ 2 + (max (0 : ℝ) 1) ^ 2 = 1) ∧
+     (let A : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 2], ![3, 4]]
+      let B : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 0], ![1, 5]]
+      strassenMul A B = ![![4, 10], ![10, 20]] ∧ A * B ≠ B * A) ∧
+     (let F : Matrix (Fin 3) (Fin 2) ℝ :=
+        ![![Real.sqrt (2 / 3), 0],
+          ![-Real.sqrt (2 / 3) / 2, Real.sqrt 2 / 2],
+          ![-Real.sqrt (2 / 3) / 2, -Real.sqrt 2 / 2]]
+      let G : Matrix (Fin 3) (Fin 1) ℝ :=
+        ![![Real.sqrt (1 / 3)], ![Real.sqrt (1 / 3)], ![Real.sqrt (1 / 3)]]
+      Fᵀ * F = 1 ∧ Gᵀ * G = 1 ∧ Fᵀ * G = 0 ∧ F * Fᵀ + G * Gᵀ = 1))
+
+```
+
 ### `M54` — M54 (`M-19` | NEW Level-2 Frontier: Covering–Packing & Volumetric `ℝ^d` Bounds, Multi-Scale Dudley Chaining, Ford–Fulkerson Max-Flow Min-Cut & Dilworth/Mirsky, Berlekamp–Welch RS D
 *File*: `TheoryLab/NNSubRiemannian/M54CoveringDudleyFlowRSAndShamir.lean` (2162 lines | 4 theorems, 0 lemmas, 19 defs)
 
@@ -603,132 +745,5 @@ theorem gaussian_epi_debruijn_stam_and_m54_witness :
       ∀ s : ZMod 5, ∀ y : ({1} : Finset (Fin 3)) → ZMod 5,
         (Finset.univ.filter fun r : Fin 1 → ZMod 5 =>
           ∀ i : ({1} : Finset (Fin 3)), (shamirPoly (t
-
-```
-
-### `O54` — O54 (`O-18` | NEW Level-2 Frontier: Conjugate Gradient & `A45` Chebyshev Rate, Randomized Kaczmarz & Alternating Projections, Huber / Median / Geometric-Median Breakdown & Blackwel
-*File*: `TheoryLab/NNSubRiemannian/O54KaczmarzCGHuberAndBlackwell.lean` (2460 lines | 5 theorems, 0 lemmas, 10 defs)
-
-```lean
-theorem conjugate_gradient_krylov_and_chebyshev {n : ℕ}
-    {A : Matrix (Fin n) (Fin n) ℝ} (hAsym : A.IsSymm)
-    (hApd : ∀ v : Fin n → ℝ, v ≠ 0 → 0 < aNormSq A v)
-    (b x₀ xstar : Fin n → ℝ) (hxstar : A.mulVec xstar = b) :
-    let hAh : A.IsHermitian
-
-theorem randomized_kaczmarz_and_alt_proj :
-    (∀ {m n : ℕ} (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ) (xstar x₀ : Fin n → ℝ) (lam_min : ℝ),
-      0 < m →
-      (∀ i : Fin m, 0 < dotProduct (A i) (A i)) →
-      (∀ i : Fin m, dotProduct (A i) xstar = b i) →
-      let rowSpace := Submodule.span ℝ (Set.range A);
-      let frobSq := ∑ i : Fin m, dotProduct (A i) (A i);
-      let p : Fin m → ℝ := fun i => dotProduct (A i) (A i) / frobSq;
-      x₀ - xstar ∈ rowSpace →
-      0 ≤ lam_min →
-      (∀ v ∈ rowSpace, lam_min * dotProduct v v ≤ ∑ i : Fin m, (dotProduct (A i) v) ^ 2) →
-      (∀ i : Fin m, ∀ x : Fin n → ℝ,
-        dotProduct (kaczStep A b i x - xstar) (kaczStep A b i x - xstar) =
-          dotProduct (x - xstar) (x - xstar) -
-            (dotProduct (A i) (x - xstar)) ^ 2 / dotProduct (A i) (A i)) ∧
-      0 ≤ 1 - lam_min / frobSq ∧
-      (∀ T : ℕ, rkExpect A b p xstar T x₀ ≤
-        (1 - lam_min / frobSq) ^ T * dotProduct (x₀ - xstar) (x₀ - xstar))) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (M N : Submodule ℝ E) (PM PN PI : E →ₗ[ℝ] E) (cF : ℝ),
-      (∀ x, PM x ∈ M ∧ ∀ y ∈ M, ⟪x - PM x, y⟫ = 0) →
-      (∀ x, PN x ∈ N ∧ ∀ y ∈ N, ⟪x - PN x, y⟫ = 0) →
-      (∀ x, PI x ∈ M ⊓ N ∧ ∀ y ∈ M ⊓ N, ⟪x - PI x, y⟫ = 0) →
-      0 ≤ cF → cF ≤ 1 →
-      (∀ u ∈ M, ∀ v ∈ N, PI u = 0 → PI v = 0 → |⟪u, v⟫| ≤ cF * ‖u‖ * ‖v‖) →
-      (∀ x : E, ∀ t : ℕ, 1 ≤ t →
-        ‖(PN ∘ PM)^[t] x - PI x‖ ≤ cF ^ (2 * t - 1) * ‖x - PI x‖) ∧
-      (∀ u ∈ M, ∀ t : ℕ,
-        ‖(PM ∘ PN)^[t] u - PI u‖ ≤ cF ^ (2 * t) * ‖u - PI u‖))
-
-theorem huber_median_and_geometric_median_breakdown :
-    (∀ {δ : ℝ}, 0 < δ →
-      (∀ t : ℝ, HasDerivAt (huber δ) (huberGrad δ t) t) ∧
-      ConvexOn ℝ Set.univ (huber δ) ∧
-      (∀ s t : ℝ, |huber δ s - huber δ t| ≤ δ * |s - t|) ∧
-      (∀ s t : ℝ, |huberGrad δ s - huberGrad δ t| ≤ |s - t|) ∧
-      (∀ t : ℝ, |huberGrad δ t| ≤ δ) ∧
-      (∀ t : ℝ, 0 ≤ huber δ t ∧ (huber δ t = 0 ↔ t = 0))) ∧
-    (∀ {n : ℕ}, 0 < n → ∀ (x : Fin n → ℝ) (i₀ : Fin n) (M : ℝ),
-      ∃ x' : Fin n → ℝ, (∀ i, i ≠ i₀ → x' i = x i) ∧
-        M < |(∑ i : Fin n, x' i) / (n : ℝ)|) ∧
-    (∀ {n : ℕ}, 0 < n →
-      (∀ x : Fin n → ℝ, ∃ m, IsSampleMedian x m) ∧
-      (∀ (x x' : Fin n → ℝ) (G : Finset (Fin n)) (R : ℝ),
-        0 ≤ R → (∀ i ∈ G, |x i| ≤ R) → (∀ i ∈ G, x' i = x i) →
-        n - G.card < (n + 1) / 2 →
-        ∀ m, IsSampleMedian x' m → |m| ≤ R) ∧
-      (∀ (x : Fin n → ℝ) (M : ℝ), ∃ (x' : Fin n → ℝ) (G : Finset (Fin n)),
-        n - G.card = (n + 1) / 2 ∧ (∀ i ∈ G, x' i = x i) ∧
-        ∃ m, IsSampleMedian x' m ∧ M < m)) ∧
-    (∀ {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
-      {n : ℕ} (x : Fin n → E) (G : Finset (Fin n)) (c m : E) (R : ℝ),
-      0 ≤ R → n < 2 * G.card →
-      (∀ i ∈ G, ‖x i - c‖ ≤ R) →
-      (∑ i : Fin n, ‖m - x i‖ ≤ ∑ i : Fin n, ‖c - x i‖) →
-      ‖m - c‖ ≤ (2 * (G.card : ℝ) / (2 * (G.card : ℝ) - (n : ℝ))) * R)
-
-theorem blackwell_approachability_and_regret_matching :
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (S : Set E) (proj : E → E) (v : ℕ → E) (D : ℝ),
-      (∀ z, proj z ∈ S ∧ ∀ s ∈ S, ⟪z - proj z, s - proj z⟫ ≤ 0) →
-      0 ≤ D →
-      (∀ t : ℕ, ∀ s ∈ S, ‖v t - s‖ ≤ D) →
-      (∀ t : ℕ, 1 ≤ t →
-        let m_t := (t : ℝ)⁻¹ • ∑ r ∈ Finset.range t, v r
-        ∃ s_t ∈ S, ⟪m_t - proj m_t, v t⟫ ≤ ⟪m_t - proj m_t, s_t⟫) →
-      ∀ T : ℕ, 1 ≤ T →
-        let m_T := (T : ℝ)⁻¹ • ∑ r ∈ Finset.range T, v r
-        ‖m_T - proj m_T‖ ≤ D / Real.sqrt (T : ℝ)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (S : Set E) (proj : E → E) (v : ℕ → E) (D : ℝ),
-      (0 : E) ∈ S →
-      (∀ s ∈ S, ∀ c : ℝ, 0 ≤ c → c • s ∈ S) →
-      (∀ z, proj z ∈ S ∧ ∀ s ∈ S, ⟪z - proj z, s - proj z⟫ ≤ 0) →
-      0 ≤ D →
-      (∀ t : ℕ, ‖v t‖ ≤ D) →
-      (∀ t : ℕ,
-        let S_t := ∑ r ∈ Finset.range t, v r
-        ∃ s_t ∈ S, ⟪S_t - proj S_t, v t⟫ ≤ ⟪S_t - proj S_t, s_t⟫) →
-      ∀ T : ℕ, 1 ≤ T →
-        let m_T := (T : ℝ)⁻¹ • ∑ r ∈ Finset.range T, v r
-        ‖m_T - proj m_T‖ ≤ D / Real.sqrt (T : ℝ)) ∧
-    (∀ {d : ℕ} (hd : 0 < d) (ℓ : ℕ → Fin d → ℝ) (p : ℕ → Fin d → ℝ) (L : ℝ),
-      0 ≤ L →
-      (∀ t i, 0 ≤ ℓ t i ∧ ℓ t i ≤ L) →
-      (∀ t, (∀ i, 0 ≤ p t i) ∧ (∑ i : Fin d, p t i = 1) ∧
-        (let R : Fin d → ℝ := fun i =>
-          max 0 (∑ r ∈ Finset.range t, ((∑ j : Fin d, p r j * ℓ r j) - ℓ r i))
-         0 < ∑ i : Fin d, R i → ∀ i, p t i = R i / ∑ j : Fin d, R j)) →
-      ∀ T : ℕ, 1 ≤ T → ∀ iStar : Fin d,
-        ((∑ r ∈ Finset.range T, ∑ j : Fin d, p r j * ℓ r j) -
-          ∑ r ∈ Finset.range T, ℓ r iStar) / (T : ℝ) ≤
-            L * Real.sqrt ((d : ℝ) / (T : ℝ)))
-
-theorem kaczmarz_cg_huber_blackwell_o54_witness :
-    (let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 4]
-     let b : Fin 2 → ℝ := ![1, 4]
-     let xstar : Fin 2 → ℝ := ![1, 1]
-     (cgIter A b 0 2).x = xstar ∧
-     2 * ((Real.sqrt (4 / 1) - 1) / (Real.sqrt (4 / 1) + 1)) ^ 1 = (2 : ℝ) / 3 ∧
-     Real.sqrt (aNormSq A ((cgIter A b 0 1).x - xstar)) <
-       (2 / 3) * Real.sqrt (aNormSq A (0 - xstar))) ∧
-    (let A : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 1 else 0
-     (∀ T : ℕ, rkExpect A ![1, 1] (fun _ => 1 / 2) ![1, 1] T 0 ≤ (1 / 2 : ℝ) ^ T * 2) ∧
-     (∀ t : ℕ, 1 ≤ t →
-       let M : Submodule ℝ (EuclideanSpace ℝ (Fin 2)) :=
-         Submodule.span ℝ {(WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1, 0]}
-       let N : Submodule ℝ (EuclideanSpace ℝ (Fin 2)) :=
-         Submodule.span ℝ {(WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1 / 2, Real.sqrt 3 / 2]}
-       let e1 : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1, 0]
-       let eN : EuclideanSpace ℝ (Fin 2) :=
-         (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1 / 2, Real.sqrt 3 / 2]
-       let PM : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2) :=
-         { toFun
 
 ```

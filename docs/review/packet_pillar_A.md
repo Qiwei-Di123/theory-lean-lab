@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `6bee398`, committed `2026-12-28 19:29:05 +0000`)
-- **Generated**: `2026-12-28 19:34 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 243 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `243` Lean files (`199,872` lines), **`1519`** public `theorem` declarations, **`836`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=53 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `581e884`, committed `2026-12-28 21:07:11 +0000`)
+- **Generated**: `2026-12-28 21:12 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 244 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `244` Lean files (`201,451` lines), **`1523`** public `theorem` declarations, **`836`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=53 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=2
 
 ---
-## All 52 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 53 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -4573,5 +4573,145 @@ theorem hodge_schur_curvature_kalman_a54_witness :
      Module.finrank ℝ (LinearMap.ker (hodgeLap1 B₁ B₂_filled).mulVecLin) = 0) ∧
     (let ρTriv : Multiplicative (ZMod 2) →* Matrix (Fin 1) (Fin 1) ℂ :=
        { toFun
+
+```
+
+### `A55` — A55 (`A-19` | NEW Level-2 Frontier: Cellular Sheaf Laplacians & Anti-Oversmoothing, 1-Lipschitz Orthogonal Layers (`Cayley` / `Householder QR` / `GroupSort`), Tensor Decomposition 
+*File*: `TheoryLab/NNSubRiemannian/A55SheafCayleyQRTensorAndFrames.lean` (1579 lines | 4 theorems, 0 lemmas, 11 defs)
+
+```lean
+theorem cellular_sheaf_laplacian_and_twisted_cycle :
+    (∀ (n m d : ℕ) (src tgt : Fin m → Fin n) (Fsrc Ftgt : Fin m → Matrix (Fin d) (Fin d) ℝ),
+      let L := sheafLaplacian src tgt Fsrc Ftgt
+      L.IsSymm ∧
+      (∀ x : Fin n × Fin d → ℝ,
+        x ⬝ᵥ L.mulVec x =
+          ∑ e : Fin m, ∑ a : Fin d,
+            ((Ftgt e).mulVec (stalkSlice x (tgt e)) a -
+              (Fsrc e).mulVec (stalkSlice x (src e)) a) ^ 2) ∧
+      (∀ x : Fin n × Fin d → ℝ, 0 ≤ x ⬝ᵥ L.mulVec x) ∧
+      (∀ x : Fin n × Fin d → ℝ,
+        L.mulVec x = 0 ↔
+          ∀ e : Fin m, (Fsrc e).mulVec (stalkSlice x (src e)) =
+            (Ftgt e).mulVec (stalkSlice x (tgt e)))) ∧
+    (∀ {N : ℕ} (L : Matrix (Fin N) (Fin N) ℝ) (hL : L.IsHermitian)
+       (η μ lamMax : ℝ) (x₀ h : Fin N → ℝ),
+      0 < η → 0 < μ → μ ≤ lamMax → η * lamMax < 2 →
+      (∀ i : Fin N, hL.eigenvalues i = 0 ∨
+        (μ ≤ hL.eigenvalues i ∧ hL.eigenvalues i ≤ lamMax)) →
+      L.mulVec h = 0 →
+      (∀ v : Fin N → ℝ, L.mulVec v = 0 → v ⬝ᵥ (x₀ - h) = 0) →
+      let ρ := max |1 - η * μ| |1 - η * lamMax|
+      let step := fun x : Fin N → ℝ => (1 - η • L).mulVec x
+      ρ < 1 ∧
+      ∀ t : ℕ,
+        step^[t] x₀ - h = step^[t] (x₀ - h) ∧
+        (step^[t] x₀ - h) ⬝ᵥ (step^[t] x₀ - h) ≤ ρ ^ (2 * t) * ((x₀ - h) ⬝ᵥ (x₀ - h))) ∧
+    (∀ (n : ℕ) (hn : 3 ≤ n) (M : Matrix (Fin 2) (Fin 2) ℝ),
+      let src : Fin n → Fin n := id
+      let tgt : Fin n → Fin n := fun e => ⟨(e.val + 1) % n, Nat.mod_lt _ (by omega)⟩
+      let Fsrc : Fin n → Matrix (Fin 2) (Fin 2) ℝ := fun _ => 1
+      let Ftgt : Fin n → Matrix (Fin 2) (Fin 2) ℝ :=
+        fun e => if e.val + 1 = n then M else 1
+      let L := sheafLaplacian src tgt Fsrc Ftgt
+      (∀ x : Fin n × Fin 2 → ℝ,
+        L.mulVec x = 0 ↔
+          (∀ v : Fin n, stalkSlice x v = stalkSlice x ⟨0, by omega⟩) ∧
+          M.mulVec (stalkSlice x ⟨0, by omega⟩) = stalkSlice x ⟨0, by omega⟩) ∧
+      ((∀ v : Fin 2 → ℝ, M.mulVec v = v → v = 0) →
+        ∀ x : Fin n × Fin 2 → ℝ, L.mulVec x = 0 → x = 0) ∧
+      (M = 1 → ∀ c : Fin 2 → ℝ,
+        L.mulVec (fun p => c p.2) = 0))
+
+theorem cayley_householder_qr_and_groupsort :
+    (∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ), Aᵀ = -A →
+      let Q := cayley A
+      IsUnit (1 + A) ∧
+      Qᵀ * Q = 1 ∧ Q * Qᵀ = 1 ∧
+      1 + Q = (2 : ℝ) • (1 + A)⁻¹ ∧
+      IsUnit (1 + Q) ∧
+      cayley Q = A ∧
+      ∀ (H : Matrix (Fin n) (Fin n) ℝ),
+        ∀ i j : Fin n,
+          HasDerivAt (fun t : ℝ => cayley (A + t • H) i j)
+            (((-2 : ℝ) • ((1 + A)⁻¹ * H * (1 + A)⁻¹)) i j) 0) ∧
+    (∀ (m : ℕ) (v : Fin m → ℝ), v ≠ 0 →
+      (householder v).IsSymm ∧ householder v * householder v = 1 ∧
+      (householder v)ᵀ * householder v = 1 ∧ (householder v).mulVec v = -v ∧
+      ∀ w : Fin m → ℝ, v ⬝ᵥ w = 0 → (householder v).mulVec w = w) ∧
+    (∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ),
+      ∃ (Q : Matrix (Fin m) (Fin m) ℝ) (R : Matrix (Fin m) (Fin n) ℝ),
+        Qᵀ * Q = 1 ∧ Q * Qᵀ = 1 ∧ A = Q * R ∧
+        ∀ (i : Fin m) (j : Fin n), j.val < i.val → R i j = 0) ∧
+    (∀ a b c d : ℝ,
+      (maxMin (a, b)).1 ^ 2 + (maxMin (a, b)).2 ^ 2 = a ^ 2 + b ^ 2 ∧
+      ((maxMin (a, b)).1 - (maxMin (c, d)).1) ^ 2 +
+        ((maxMin (a, b)).2 - (maxMin (c, d)).2) ^ 2 ≤ (a - c) ^ 2 + (b - d) ^ 2 ∧
+      max |(maxMin (a, b)).1 - (maxMin (c, d)).1| |(maxMin (a, b)).2 - (maxMin (c, d)).2| ≤
+        max |a - c| |b - d| ∧
+      (maxMin (a, -a)).1 = |a|)
+
+theorem tensor_hosvd_border_rank_and_strassen :
+    (∀ (d : ℕ) (n : Fin d → ℕ) (Ps : ∀ k : Fin d, Matrix (Fin (n k)) (Fin (n k)) ℝ)
+       (T : (∀ j : Fin d, Fin (n j)) → ℝ) (ε : ℝ),
+      (∀ k, (Ps k)ᵀ = Ps k ∧ Ps k * Ps k = Ps k) →
+      (∀ k, tFrobSq (fun idx => T idx - modeApply k (Ps k) T idx) ≤ ε ^ 2) →
+      tFrobSq (fun idx => T idx - tuckerProjAux Ps d T idx) ≤
+        ∑ k : Fin d, tFrobSq (fun idx => T idx - modeApply k (Ps k) T idx) ∧
+      (0 ≤ ε →
+        Real.sqrt (tFrobSq (fun idx => T idx - tuckerProjAux Ps d T idx)) ≤
+          Real.sqrt (d : ℝ) * ε)) ∧
+    ((∀ i j k : Fin 2,
+      Tendsto (fun ε : ℝ => ε⁻¹ *
+        ((if i = 0 then 1 else ε) * (if j = 0 then 1 else ε) * (if k = 0 then 1 else ε) -
+         (if i = 0 then 1 else 0) * (if j = 0 then 1 else 0) * (if k = 0 then 1 else 0)))
+        (𝓝[>] (0 : ℝ)) (𝓝 (wTensor i j k))) ∧
+     ¬ ∃ u1 v1 w1 u2 v2 w2 : Fin 2 → ℝ,
+        ∀ i j k : Fin 2, wTensor i j k = u1 i * v1 j * w1 k + u2 i * v2 j * w2 k) ∧
+    (∀ {R : Type*} [CommRing R] (A B : Matrix (Fin 2) (Fin 2) R),
+      strassenMul A B = A * B) ∧
+    (∀ k : ℕ, 1 ≤ k → 7 ^ k < 8 ^ k)
+
+theorem parseval_frames_naimark_and_a55_witness :
+    (∀ (m d : ℕ) (f : Fin m → Fin d → ℝ) (A B : ℝ),
+      0 < A → A ≤ B →
+      (∀ x : Fin d → ℝ, A * (x ⬝ᵥ x) ≤ ∑ k : Fin m, (f k ⬝ᵥ x) ^ 2 ∧
+        ∑ k : Fin m, (f k ⬝ᵥ x) ^ 2 ≤ B * (x ⬝ᵥ x)) →
+      let F : Matrix (Fin m) (Fin d) ℝ := fun k i => f k i
+      let S : Matrix (Fin d) (Fin d) ℝ := Fᵀ * F
+      let fdual : Fin m → Fin d → ℝ := fun k => S⁻¹.mulVec (f k)
+      S.IsSymm ∧ IsUnit S ∧
+      (∀ x : Fin d → ℝ, ∑ k : Fin m, (fdual k ⬝ᵥ x) • f k = x) ∧
+      (∀ x : Fin d → ℝ, ∑ k : Fin m, (f k ⬝ᵥ x) • fdual k = x) ∧
+      (∀ x : Fin d → ℝ, B⁻¹ * (x ⬝ᵥ x) ≤ ∑ k : Fin m, (fdual k ⬝ᵥ x) ^ 2 ∧
+        ∑ k : Fin m, (fdual k ⬝ᵥ x) ^ 2 ≤ A⁻¹ * (x ⬝ᵥ x)) ∧
+      (∀ (x : Fin d → ℝ) (c : Fin m → ℝ), ∑ k : Fin m, c k • f k = x →
+        ∑ k : Fin m, (c k) ^ 2 =
+          ∑ k : Fin m, (fdual k ⬝ᵥ x) ^ 2 + ∑ k : Fin m, (c k - fdual k ⬝ᵥ x) ^ 2)) ∧
+    (∀ (m d : ℕ) (F : Matrix (Fin m) (Fin d) ℝ), Fᵀ * F = 1 →
+      d ≤ m ∧
+      ∃ G : Matrix (Fin m) (Fin (m - d)) ℝ,
+        Gᵀ * G = 1 ∧ Fᵀ * G = 0 ∧ F * Fᵀ + G * Gᵀ = 1) ∧
+    (let src3 : Fin 3 → Fin 3 := id
+     let tgt3 : Fin 3 → Fin 3 := fun e => ⟨(e.val + 1) % 3, Nat.mod_lt _ (by norm_num)⟩
+     let L_tw := sheafLaplacian src3 tgt3 (fun _ => (1 : Matrix (Fin 2) (Fin 2) ℝ))
+       (fun e => if e.val + 1 = 3 then (-1 : Matrix (Fin 2) (Fin 2) ℝ) else 1)
+     let L_un := sheafLaplacian src3 tgt3 (fun _ => (1 : Matrix (Fin 2) (Fin 2) ℝ))
+       (fun _ => (1 : Matrix (Fin 2) (Fin 2) ℝ))
+     (∀ x, L_tw.mulVec x = 0 → x = 0) ∧
+     L_un.mulVec (fun p => (![1, 2] : Fin 2 → ℝ) p.2) = 0 ∧
+     cayley ![![(0 : ℝ), -1], ![1, 0]] = ![![0, 1], ![-1, 0]] ∧
+     ((maxMin (-1, 1)).1 ^ 2 + (maxMin (-1, 1)).2 ^ 2 = 2 ∧
+       (max (0 : ℝ) (-1)) ^ 2 + (max (0 : ℝ) 1) ^ 2 = 1) ∧
+     (let A : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 2], ![3, 4]]
+      let B : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 0], ![1, 5]]
+      strassenMul A B = ![![4, 10], ![10, 20]] ∧ A * B ≠ B * A) ∧
+     (let F : Matrix (Fin 3) (Fin 2) ℝ :=
+        ![![Real.sqrt (2 / 3), 0],
+          ![-Real.sqrt (2 / 3) / 2, Real.sqrt 2 / 2],
+          ![-Real.sqrt (2 / 3) / 2, -Real.sqrt 2 / 2]]
+      let G : Matrix (Fin 3) (Fin 1) ℝ :=
+        ![![Real.sqrt (1 / 3)], ![Real.sqrt (1 / 3)], ![Real.sqrt (1 / 3)]]
+      Fᵀ * F = 1 ∧ Gᵀ * G = 1 ∧ Fᵀ * G = 0 ∧ F * Fᵀ + G * Gᵀ = 1))
 
 ```

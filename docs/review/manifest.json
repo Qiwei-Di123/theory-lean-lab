@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "6bee398",
-  "commit_date": "2026-12-28 19:29:05 +0000",
-  "generated_at": "2026-12-28 19:34 UTC",
+  "commit_sha": "581e884",
+  "commit_date": "2026-12-28 21:07:11 +0000",
+  "generated_at": "2026-12-28 21:12 UTC",
   "integrity_passed": true,
-  "total_lean_files": 243,
-  "total_lines": 199872,
-  "total_theorems": 1519,
+  "total_lean_files": 244,
+  "total_lines": 201451,
+  "total_theorems": 1523,
   "total_lemmas": 836,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 52,
+    "A": 53,
     "O": 53,
     "D": 52,
     "M": 53
   },
   "recent_modules": [
+    {
+      "id": "A55",
+      "title": "A55 (`A-19` | NEW Level-2 Frontier: Cellular Sheaf Laplacians & Anti-Oversmoothing, 1-Lipschitz Orthogonal Layers (`Cayley` / `Householder QR` / `GroupSort`), Tensor Decomposition ",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/A55SheafCayleyQRTensorAndFrames.lean"
+    },
     {
       "id": "M54",
       "title": "M54 (`M-19` | NEW Level-2 Frontier: Covering–Packing & Volumetric `ℝ^d` Bounds, Multi-Scale Dudley Chaining, Ford–Fulkerson Max-Flow Min-Cut & Dilworth/Mirsky, Berlekamp–Welch RS D",
@@ -71,32 +77,26 @@
       "title": "M52 (`M-17` | NEW Level-2 Frontier: Extremal Combinatorics, Probabilistic Method & Polynomial Method)",
       "theorems": 14,
       "file": "TheoryLab/NNSubRiemannian/M52ExtremalProbabilisticAndPolynomial.lean"
-    },
-    {
-      "id": "O52",
-      "title": "O52 (`O-16` | NEW Level-2 Frontier: Mechanism Design, Gale–Shapley Stable Matching, DRO Dualities & Rado–Edmonds Matroid `iff`)",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/O52MechanismStableMatchingDROAndMatroid.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 143.7,
-      "est_tokens": 41153
+      "size_kb": 146.1,
+      "est_tokens": 41908
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 49.1,
-      "est_tokens": 13287
+      "size_kb": 50.8,
+      "est_tokens": 13771
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 264.8,
-      "est_tokens": 71411
+      "size_kb": 272.5,
+      "est_tokens": 73518
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1412.4,
-      "est_tokens": 383503
+      "size_kb": 1420.1,
+      "est_tokens": 385610
     }
   }
 }

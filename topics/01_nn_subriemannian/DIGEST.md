@@ -7489,3 +7489,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 **`2359`** 条声明（`69960` 常量），`M54` 新增 **`4/4`**（`2355 + 4 = 2359`），逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 243 个 Lean 文件，开辟全新 `M-19` 前沿开启 Tier-19！已队列化 `A55` [`A-19`：胞腔层 Laplacian 与扭曲环抗过平滑、`Cayley`/`Householder QR`/`GroupSort` 1-Lip 正交层、`HOSVD` `√d` / `W`-张量边界秩 2<3 / Strassen 7、以及有限 Parseval 框架与 Naimark 扩张]！**）。
 ---
+
+## 2026-12-28 · A55 验真卡片：【开辟全新 Level-2 前沿 `A-19` · **第 244 个 Lean 文件！**】胞腔层 Laplacian 与扭曲环抗过平滑、1-Lipschitz 正交层（`Cayley` / `Householder QR` / `GroupSort`）、张量分解（`HOSVD` `√d` / `W`-张量边界秩 2<3 / Strassen 7）与 Parseval 框架 / Naimark 扩张
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4/4 公开主定理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**，仅无害 lint 提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52385750327` / `job 162037389077` / `commit 581e884`，`7989/7989` jobs，`A55` 编译 **`20s`**，`TheoryLab` **`3.4s`**，`check_integrity.py` **244** 文件通过，`Checked 2363 declarations (visited 70023 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **4/4 逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A55SheafCayleyQRTensorAndFrames.lean`
+
+### 一句话白话
+**开辟全新 `A-19` 架构几何与张量/框架前沿，一次性锁死四大深层原语：① 任意有向图向量丛上的胞腔层（Cellular Sheaf）Laplacian `L_ℱ = δ_ℱᵀ δ_ℱ`（对称半正定、精确 Dirichlet 能量、`ker = 全局截面 H⁰`）、离散扩散收敛与扭曲环 `C_n` 反过平滑分离（扭曲无不动点时 `ker = {0}`，无扭曲时常数全落入 `ker`）；② 实斜对称 Cayley 变换 `Q(A) = (1-A)(1+A)⁻¹`（无条件可逆、`Q ∈ O(n)`、`-1 ∉ spec(Q)`、精确对合与切空间梯度 `-2(1+A)⁻¹H(1+A)⁻¹`）、Householder 反射与全归纳 `m × n` 实 QR 分解，以及 `GroupSort / MaxMin` 精确保 `ℓ₂` 范数、双 `1`-Lipschitz；③ `d` 模态 HOSVD/Tucker 顺序投影勾股界（`≤ √d · ε`）、`2×2×2` `W`-张量边界秩 `≤ 2` 与 CP 秩 `≥ 3` 严格分离，以及任意交换环上的 Strassen `2×2` 7 次乘法（`7^k < 8^k`）；④ 有限实框架理论（对偶界 `[B⁻¹, A⁻¹]` 与最小 `ℓ₂` 能量勾股最优性）与完整 Naimark 扩张定理（任意 Parseval 框架 `Fᵀ F = 1` 补成方阵正交阵 `[F, G]`）！**
+
+### 成立前提（与诚实审阅注记）
+- **整体评定 `MINOR_DIFF`，4 条公开定理无任何隐藏假设或缩水**；透明注记 4 处范围边界：
+  - ① **Cayley 逆向**：定理证了所有斜对称 `A` 满足 `IsUnit (1+Q)` 与 `cayley (cayley A) = A`，未单独列逆向 `Q ∈ O(n) ∧ IsUnit (1+Q) ⇒ (cayley Q)ᵀ = -cayley Q`；
+  - ② **Householder 目标反射**：一般条款列了对称/对合/正交/`H v = -v`/保 `v⊥`，反射 `x ↦ ‖x‖e₀` 在 QR 归纳内部使用而未单独导出为独立条款；
+  - ③ **Strassen 递归**：锁死了 `strassenMul A B = A * B` 与 `7^k < 8^k`，未显式构造 `2^k × 2^k` 分块递归函数；
+  - ④ **见证覆写**：见证条款省略了数值 Householder `(3,4) → (5,0)` 与 `W`-张量验算（`W`-张量已直接在定理 3 中完整证明）。
+- **排错亮点**：接手前一轮卡在 2 行的 `2×2` Cayley 旋转见证，改用无分式恒等式 `(1 - A0) = R0 * (1 + A0)` 配 `Matrix.mul_nonsing_inv`，一次性零错误全绿通过 CI！
+
+### 极简具体例子（`parseval_frames_naimark_and_a55_witness`）
+- **扭曲 vs 无扭曲 `C₃` 胞腔层**：把最后一条边换成 `-I₂`，`x(0) = x(1) = x(2) = -x(0)` 逼出 **`ker L_tw = {0}`**（彻底打破过平滑）；无扭曲时常数向量 `(1, 2)` 精确在 **`ker L_un`** 中！
+- **`2×2` Cayley 旋转**：斜对称 `A₀ = [[0, -1], [1, 0]]` 精确映射为 90° 旋转 **`[[0, 1], [-1, 0]]`**！
+- **`GroupSort(-1, 1)` vs `ReLU`**：`GroupSort(-1, 1) = (1, -1)` 平方范数精确保持 **`2`**，而 `ReLU(-1, 1) = (0, 1)` 缩水为 **`1`**！
+- **非交换 `2×2` Strassen**：`[[1,2],[3,4]]` 与 `[[2,0],[1,5]]` 用 7 次乘法算出 **`[[4,10],[10,20]]`**，且 `A*B ≠ B*A`！
+- **Mercedes-Benz `ℝ² → ℝ³` Naimark 扩张**：3 条等角单位比例向量拼成 `3×2` Parseval 框架 `F`（`Fᵀ F = I₂`），补入全等列向量 `G = (1/√3, 1/√3, 1/√3)ᵀ` 后 `[F, G]` 精确构成 `3×3` 正交矩阵（`Fᵀ G = 0, F Fᵀ + G Gᵀ = I₃`）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A55SheafCayleyQRTensorAndFrames.lean` **4/4 公开定理**，0 `sorry`、0 错误、0 自定义公理）：`cellular_sheaf_laplacian_and_twisted_cycle`、`cayley_householder_qr_and_groupsort`、`tensor_hosvd_border_rank_and_strassen`、`parseval_frames_naimark_and_a55_witness`。
+- **Kernel 公理核查**：CI 全库 **`2363`** 条声明（`70023` 常量），`A55` 新增 **`4/4`**（`2359 + 4 = 2363`），逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 244 个 Lean 文件，开辟全新 `A-19` 前沿！已队列化 `D55` [`D-19`：Birkhoff–Hilbert 射影压缩与 Perron–Frobenius、Turing (1952) 扩散驱动失稳、子移位拓扑熵与 Artin–Mazur Zeta 函数、以及广义 Su–Boyd–Candès `r ≥ 3` / Heavy-Ball ODE]！**）。
+---
