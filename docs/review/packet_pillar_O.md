@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `621422e`, committed `2026-12-28 09:10:10 +0000`)
-- **Generated**: `2026-12-28 09:15 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 229 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `229` Lean files (`173,602` lines), **`1430`** public `theorem` declarations, **`654`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=49 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `99f431f`, committed `2026-12-28 09:33:26 +0000`)
+- **Generated**: `2026-12-28 09:37 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 230 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `230` Lean files (`175,161` lines), **`1433`** public `theorem` declarations, **`683`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=50 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=2
 
 ---
-## All 49 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 50 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -4623,5 +4623,130 @@ theorem duality_submodular_adv_o50_witness :
       l1Norm w = (d : ℝ) ∧ l2Norm w = Real.sqrt (d : ℝ) ∧ linfNorm w = 1 ∧
       l1Norm w = Real.sqrt (d : ℝ) * l2Norm w ∧
       (2 ≤ d → l2Norm w < l1Norm w))
+
+```
+
+### `O51` — O51 (`O-15` | NEW Level-2 Frontier: Optimal Control, Discrete LQR/DARE, Kalman Duality & `H_∞` Riccati)
+*File*: `TheoryLab/NNSubRiemannian/O51LQRRiccatiKalmanAndPontryagin.lean` (1559 lines | 3 theorems, 29 lemmas, 15 defs)
+
+```lean
+theorem kalman_lqr_duality_and_joseph :
+    (∀ {n p : ℕ} (Pcov : Matrix (Fin n) (Fin n) ℝ) (C : Matrix (Fin p) (Fin n) ℝ)
+       (R_v : Matrix (Fin p) (Fin p) ℝ), IsPSD Pcov → IsPD R_v →
+       let L := kalmanGain Pcov C R_v
+       let SK := kalmanS Pcov C R_v
+       (∀ G : Matrix (Fin n) (Fin p) ℝ,
+         josephCov Pcov C R_v G = josephCov Pcov C R_v L + (G - L) * SK * (G - L)ᵀ ∧
+         LoewnerLe (josephCov Pcov C R_v L) (josephCov Pcov C R_v G) ∧
+         (josephCov Pcov C R_v G = josephCov Pcov C R_v L ↔ G = L)) ∧
+       josephCov Pcov C R_v L = Pcov - Pcov * Cᵀ * SK⁻¹ * C * Pcov ∧
+       (IsPD Pcov → IsPD (josephCov Pcov C R_v L) ∧
+         (josephCov Pcov C R_v L)⁻¹ = Pcov⁻¹ + Cᵀ * R_v⁻¹ * C)) ∧
+    (∀ {n p : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (C : Matrix (Fin p) (Fin n) ℝ)
+       (Q_w : Matrix (Fin n) (Fin n) ℝ) (R_v : Matrix (Fin p) (Fin p) ℝ)
+       (Pcov : Matrix (Fin n) (Fin n) ℝ), IsPSD Pcov → IsPD R_v →
+       kalmanStep A C Q_w R_v Pcov = riccatiStep Aᵀ Cᵀ Q_w R_v Pcov ∧
+       (A * kalmanGain Pcov C R_v)ᵀ = lqrGain Aᵀ Cᵀ R_v Pcov) ∧
+    (∀ (q r : ℝ), 0 < q → 0 < r →
+      let pStar := (q + Real.sqrt (q ^ 2 + 4 * q * r)) / 2
+      let kStar := pStar / (pStar + r)
+      0 < pStar ∧
+      pStar = q + pStar * r / (r + pStar) ∧
+      (∀ p : ℝ, 0 < p → p = q + p * r / (r + p) → p = pStar) ∧
+      0 < kStar ∧ kStar < 1 ∧
+      kStar = (q / r + Real.sqrt ((q / r) ^ 2 + 4 * (q / r))) /
+        (2 + q / r + Real.sqrt ((q / r) ^ 2 + 4 * (q / r)))) ∧
+    Tendsto (fun s : ℝ => (s + Real.sqrt (s ^ 2 + 4 * s)) / (2 + s + Real.sqrt (s ^ 2 + 4 * s)))
+      atTop (nhds 1) ∧
+    Tendsto (fun s : ℝ => (s + Real.sqrt (s ^ 2 + 4 * s)) / (2 + s + Real.sqrt (s ^ 2 + 4 * s)))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
+
+theorem continuous_care_pontryagin_and_hinfty :
+    (∀ {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+       (Q : Matrix (Fin n) (Fin n) ℝ) (R : Matrix (Fin m) (Fin m) ℝ),
+       Q.IsSymm → R.IsSymm →
+       let H := lqrHam A B Q R
+       Hᵀ * sympJ n + sympJ n * H = 0 ∧
+       (∀ lam : ℝ, (lam • (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) - H).det =
+         ((-lam) • (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) - H).det) ∧
+       (∀ P : Matrix (Fin n) (Fin n) ℝ,
+         Aᵀ * P + P * A - P * (B * R⁻¹ * Bᵀ) * P + Q = 0 →
+         H * (Matrix.fromBlocks (1 : Matrix (Fin n) (Fin n) ℝ) 0 P 0 :
+           Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) =
+           Matrix.fromBlocks (A - B * R⁻¹ * Bᵀ * P) 0 (P * (A - B * R⁻¹ * Bᵀ * P)) 0)) ∧
+    (∀ {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+       (Q P : Matrix (Fin n) (Fin n) ℝ) (R : Matrix (Fin m) (Fin m) ℝ),
+       Q.IsSymm → IsPD R → P.IsSymm →
+       Aᵀ * P + P * A - P * (B * R⁻¹ * Bᵀ) * P + Q = 0 →
+       let K := R⁻¹ * Bᵀ * P
+       ∀ (T : ℝ) (x : ℝ → Fin n → ℝ) (u : ℝ → Fin m → ℝ),
+         0 ≤ T →
+         (∀ t ∈ Set.uIcc 0 T, ∀ i, HasDerivAt (fun s => x s i) ((A *ᵥ x t + B *ᵥ u t) i) t) →
+         IntervalIntegrable (fun t => dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))
+           MeasureTheory.volume 0 T →
+         IntervalIntegrable (fun t => dotProduct (u t + K *ᵥ x t) (R *ᵥ (u t + K *ᵥ x t)))
+           MeasureTheory.volume 0 T →
+         (∫ t in (0 : ℝ)..T, (dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))) =
+           dotProduct (x 0) (P *ᵥ x 0) - dotProduct (x T) (P *ᵥ x T) +
+           ∫ t in (0 : ℝ)..T, dotProduct (u t + K *ᵥ x t) (R *ᵥ (u t + K *ᵥ x t)) ∧
+         dotProduct (x 0) (P *ᵥ x 0) - dotProduct (x T) (P *ᵥ x T) ≤
+           ∫ t in (0 : ℝ)..T, (dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))) ∧
+    (∀ {n m q : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+       (D : Matrix (Fin n) (Fin q) ℝ) (Q P : Matrix (Fin n) (Fin n) ℝ)
+       (R : Matrix (Fin m) (Fin m) ℝ) (γ : ℝ),
+       0 < γ → IsPD R → P.IsSymm →
+       Aᵀ * P + P * A - P * (B * R⁻¹ * Bᵀ - (γ ^ 2)⁻¹ • (D * Dᵀ)) * P + Q = 0 →
+       let K := R⁻¹ * Bᵀ * P
+       let Kw := (γ ^ 2)⁻¹ • (Dᵀ * P)
+       ∀ (T : ℝ) (x : ℝ → Fin n → ℝ) (u : ℝ → Fin m → ℝ) (w : ℝ → Fin q → ℝ),
+         0 ≤ T →
+         (∀ t ∈ Set.uIcc 0 T, ∀ i,
+           HasDerivAt (fun s => x s i) ((A *ᵥ x t + B *ᵥ u t + D *ᵥ w t) i) t) →
+         (∀ t ∈ Set.uIcc 0 T,
+           dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t) - γ ^ 2 * dotProduct (w t) (w t) +
+             2 * dotProduct (x t) (P *ᵥ (A *ᵥ x t + B *ᵥ u t + D *ᵥ w t)) =
+           dotProduct (u t + K *ᵥ x t) (R *ᵥ (u t + K *ᵥ x t)) -
+             γ ^ 2 * dotProduct (w t - Kw *ᵥ x t) (w t - Kw *ᵥ x t)) ∧
+         (∀ (hu : ∀ t ∈ Set.uIcc 0 T, u t = -(K *ᵥ x t)),
+           IntervalIntegrable (fun t => dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))
+             MeasureTheory.volume 0 T →
+           IntervalIntegrable (fun t => dotProduct (w t) (w t)) MeasureTheory.volume 0 T →
+           IntervalIntegrable (fun t => dotProduct (w t - Kw *ᵥ x t) (w t - Kw *ᵥ x t))
+             MeasureTheory.volume 0 T →
+           (∫ t in (0 : ℝ)..T, (dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))) +
+             dotProduct (x T) (P *ᵥ x T) ≤
+             dotProduct (x 0) (P *ᵥ x 0) + γ ^ 2 * ∫ t in (0 : ℝ)..T, dotProduct (w t) (w t))) ∧
+    (∀ γ : ℝ, 0 < γ →
+      ((∃ p : ℝ, 0 < p ∧ -p ^ 2 * (1 - (γ ^ 2)⁻¹) + 1 = 0) ↔ 1 < γ) ∧
+      (1 < γ → ∀ p : ℝ, 0 < p → -p ^ 2 * (1 - (γ ^ 2)⁻¹) + 1 = 0 →
+        p = 1 / Real.sqrt (1 - (γ ^ 2)⁻¹)))
+
+theorem lqr_kalman_hinfty_o51_witness :
+    (let A : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![0, 1]]
+     let B : Matrix (Fin 2) (Fin 1) ℝ := ![![0], ![1]]
+     let Q : Matrix (Fin 2) (Fin 2) ℝ := 1
+     let R : Matrix (Fin 1) (Fin 1) ℝ := 1
+     let P2 : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 5 / 2]]
+     riccatiSeq A B Q R 0 1 = 1 ∧
+     riccatiSeq A B Q R 0 2 = P2 ∧
+     LoewnerLt 1 P2 ∧
+     lqrCost A B Q R 0 ![0, 1] (fun _ => ![0]) 2 = 3 ∧
+     dotProduct (![0, 1] : Fin 2 → ℝ) (P2 *ᵥ ![0, 1]) = 5 / 2 ∧
+     lqrCost A B Q R 0 ![0, 1] (fun t => if t = 0 then ![-(1 / 2)] else ![0]) 2 = 5 / 2) ∧
+    (let φ : ℝ := (1 + Real.sqrt 5) / 2
+     let K : ℝ := φ / (1 + φ)
+     φ = 1 + φ - φ ^ 2 / (1 + φ) ∧
+     K = 1 / φ ∧
+     0 < 1 - K ∧ 1 - K < 1 ∧
+     (1 / φ)⁻¹ = φ ∧
+     φ⁻¹ + 1 = φ) ∧
+    (let H : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ :=
+       lqrHam (0 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ) 1 1
+     Hᵀ * sympJ 1 + sympJ 1 * H = 0 ∧
+     H * (Matrix.fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 1 0 :
+       Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ) =
+       Matrix.fromBlocks (-1) 0 (-1) 0 ∧
+     -((Real.sqrt 2) ^ 2) * (1 - ((Real.sqrt 2) ^ 2)⁻¹) + 1 = 0 ∧
+     ∀ p : ℝ, -p ^ 2 * (1 - ((1 : ℝ) ^ 2)⁻¹) + 1 ≠ 0)
 
 ```

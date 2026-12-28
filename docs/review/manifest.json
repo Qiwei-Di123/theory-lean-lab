@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "621422e",
-  "commit_date": "2026-12-28 09:10:10 +0000",
-  "generated_at": "2026-12-28 09:15 UTC",
+  "commit_sha": "99f431f",
+  "commit_date": "2026-12-28 09:33:26 +0000",
+  "generated_at": "2026-12-28 09:37 UTC",
   "integrity_passed": true,
-  "total_lean_files": 229,
-  "total_lines": 173602,
-  "total_theorems": 1430,
-  "total_lemmas": 654,
+  "total_lean_files": 230,
+  "total_lines": 175161,
+  "total_theorems": 1433,
+  "total_lemmas": 683,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 49,
-    "O": 49,
+    "O": 50,
     "D": 49,
     "M": 49
   },
   "recent_modules": [
+    {
+      "id": "O51",
+      "title": "O51 (`O-15` | NEW Level-2 Frontier: Optimal Control, Discrete LQR/DARE, Kalman Duality & `H_∞` Riccati)",
+      "theorems": 3,
+      "file": "TheoryLab/NNSubRiemannian/O51LQRRiccatiKalmanAndPontryagin.lean"
+    },
     {
       "id": "D50",
       "title": "D50 (`D-15` | NEW Level-2 Frontier: Lorenz Dissipative Chaos, Hopf Bifurcations, Lotka–Volterra & SIR/SIS `R₀ = 1`)",
@@ -71,12 +77,6 @@
       "title": "D47 (`D-13` | NEW Level-2 Frontier: Contraction Theory, Planar Non-Oscillation & Kuramoto Synchronization)",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/D47ContractionKuramotoAndAdler.lean"
-    },
-    {
-      "id": "A47",
-      "title": "A47 (`A-13` | NEW Level-2 Frontier: Spectral Graph Theory, Expanders & Electrical Flows)",
-      "theorems": 3,
-      "file": "TheoryLab/NNSubRiemannian/A47ExpanderMixingAlonBoppanaAndResistance.lean"
     }
   ],
   "packets": {
@@ -84,13 +84,13 @@
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
       "size_kb": 121.0,
-      "est_tokens": 34542
+      "est_tokens": 34639
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 47.5,
-      "est_tokens": 12707
+      "size_kb": 49.0,
+      "est_tokens": 13146
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,8 +101,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 271.8,
-      "est_tokens": 73393
+      "size_kb": 279.2,
+      "est_tokens": 75431
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1316.8,
-      "est_tokens": 357677
+      "size_kb": 1324.2,
+      "est_tokens": 359714
     }
   }
 }

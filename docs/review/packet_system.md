@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `621422e`, committed `2026-12-28 09:10:10 +0000`)
-- **Generated**: `2026-12-28 09:15 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 229 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `229` Lean files (`173,602` lines), **`1430`** public `theorem` declarations, **`654`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=49 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `99f431f`, committed `2026-12-28 09:33:26 +0000`)
+- **Generated**: `2026-12-28 09:37 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 230 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `230` Lean files (`175,161` lines), **`1433`** public `theorem` declarations, **`683`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=50 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -181,6 +181,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`M-15`** | `M` | High-Dimensional Sparsity, Compressed Sensing (`NSP iff` / `RIP`), Lasso Fast Rate & Nuclear-Norm SVT | 🟡 PROTOTYPE | `M50` (227th Lean file, **2,048 verified declarations!**) — exact Basis Pursuit `s`-sparse recovery **`iff` strict `s`-NSP** (all `A : Fin m → Fin d → ℝ`, all `s`), robust `ℓ₁` bound `2(1+ρ)/(1-ρ) ‖x - x_S‖₁` under `(ρ, s)`-NSP, RIP orthogonality `|⟪A u, A v⟫| ≤ δ_{2s} ‖u‖₂ ‖v‖₂`, and exact **Candès (2008) `δ_{2s} < √2 - 1` → `(δ √2 / (1 - δ), s)`-NSP → exact recovery** (pure `Finset` top-`s` block decomposition!); exact 1D soft-thresholding optimality/uniqueness/`|S_τ(z) - z| ≤ τ`, Lasso KKT sufficiency & strict-dual-feasibility zero forcing, basic cone inequality `‖X h‖₂² + λ ‖h_{Sᶜ}‖₁ ≤ 3 λ ‖h_S‖₁`, RE fast rates **`9 s λ² / κ` & `12 s λ / κ`**, exact **Zhao–Yu (2006) / Wainwright (2009)** primal-dual witness unique signed-support recovery & invertibility-free noiseless necessity `|∑_{S} w_k z_k| ≤ 1`; exact real symmetric **von Neumann trace inequality**, dual attainment, basis-independent `‖svtSym τ M‖_*`, & unique global **SVT optimality** for `½ ‖X - M‖_F² + τ ‖X‖_*`; plus `δ = 2/5`, pure-integer `X = ![![1, 2], ![0, 0]]` irrepresentable violation, & `2 × 2` SVT `![![0, 3], ![3, 0]] → ![![0, 2], ![2, 0]]` witnesses. Gap: rectangular SVD nuclear-norm SVT, random-matrix Gaussian/sub-Gaussian `m = O(s log(d/s))` RIP verification, & sharp Cai–Zhang `δ_{2s} < 1/√2` bound. |
 | **`A-15`** | `A` | Hamiltonian / Symplectic Neural Nets, Continuous Adjoint ODEs & Invertible Normalizing Flows | 🟡 PROTOTYPE | `A50` (228th Lean file, **2,080 verified declarations!**) — canonical `2d × 2d` `sympJ` (`Jᵀ = -J, J² = -1, det J = 1`), exact Hamiltonian energy conservation, symplectic 2-form & fundamental-matrix invariance `Φᵀ J Φ = J`, `C²` Schwarz-symmetry Liouville `div(X_H) = 0`, & arbitrary-`(N, D)` `N`-body conservation of `H`, `P_α`, and all `L_{αβ}`; arbitrary-`d` kick-drift-kick Störmer–Verlet/leapfrog `HasFDerivAt` Jacobian (`det = 1`, `IsSymplectic`, `kickJac_isSymplectic_iff` symmetry necessity, exact inverse & momentum-flip time reversibility), general-`ω` harmonic oscillator exact shadow Hamiltonian `½(p² + ω²(1 - h²ω²/4)q²)`, uniform two-sided bound (`|h|ω < 2`), secular drift (`hω = 2`), eigenvector blowup (`|h|ω > 2`), vs. explicit Euler exact `(1 + h²ω²)^t H₀ → +∞` (`det = 1 + h²ω²`); sign-audited Neural-ODE continuous adjoint `d/dt ⟨a, δx⟩ = +⟨a, J_θ δθ⟩` (fixing `-` typo; `-∫_T^0` backward form) & exact `K`-step residual-Euler backprop equivalence; RealNVP closed-form two-sided inverse, block-triangular `HasFDerivAt` Jacobian (`det = ∏ exp s_j > 0`, `log |det| = ∑ s_j`), NICE `s ≡ 0` volume preservation, & `L`-layer `Equiv.Perm` change-of-variables log-likelihood; plus `ω = 1, h = 1` (`[3/8, 2/3]` vs `512`), 2-step adjoint (`5/4`), 4D RealNVP (`exp(-1)`), & 2-body 2D circular orbit (`H = 2, P = 0, L_{01} = 2`) witnesses. Gap: nonlinear backward error analysis (exponentially long `O(e^{c/h})` shadow-Hamiltonian bounds), `MeasureTheory` pushforward density integrals, and continuous-time CNF / Hutchinson trace estimators. |
 | **`D-15`** | `D` | Dissipative Chaos, Lorenz Absorbing Ball, Hopf Bifurcations, Lotka–Volterra & SIR/SIS `R₀ = 1` | 🟡 PROTOTYPE | `D50` (229th Lean file, **2,086 verified declarations, 0 warnings!**) — contrasting `A50`'s Liouville `div = 0` with Lorenz (1963) exact constant negative divergence `-(σ + 1 + β) < 0` & exponential volume decay, global Grönwall absorbing ball via `W = x² + y² + (z - ρ - σ)²` for ALL `σ, β > 0, ρ ∈ ℝ` (positive invariance + finite-time entry), global exponential origin stability for `0 ≤ ρ < 1`, pitchfork equilibria `C±` for `ρ > 1`, exact `3×3` characteristic polynomial `lorenzCharPoly`, & exact Routh–Hurwitz Hopf bifurcation `iff` (`β + 1 < σ ∧ ρ_H = σ(σ + β + 3)/(σ - β - 1) > 1`); supercritical Cartesian Hopf normal form radial Bernoulli ODE (`μ < 0` exponential decay, `μ = 0` `u₀/(1 + 2 u₀ t)`, `μ > 0` exact `μ/(1 + (μ/u₀ - 1)e^{-2μt}) → μ` + rotating polar solution) & subcritical Hopf fold (`μ = -1/4, u* = 1/2`), hysteresis sign trichotomy (`-1/4 < μ < 0`), & `μ ≥ 0` sign separation; Lotka–Volterra exact conserved first integral, global min uniqueness, exact `T`-periodic time-average theorem (`γ/δ, α/β`), & Fishing Principle; Kermack–McKendrick SIR conservation, epidemic threshold `1 < R₀ S₀`, exact peak prevalence iff `S = 1/R₀`, final-size `S(t) = S₀ exp(-R₀(R(t) - R(0)))`, & SIS exact closed-form Bernoulli trichotomy (`R₀ < 1 / = 1 / > 1`); plus classic `(10, 28, 8/3)` (`div = -41/3, ρ_H = 470/19`), `μ = -3/16` (`1/4, 3/4`), LV `(1, 2) → (3/2, 3/2)`, & SIR/SIS `R₀ = 2` vs `1` witnesses. Gap: full uniqueness of `{0, C+, C-}` for `ρ > 1`, positive-attractor chaos / Smale horseshoe, Picard–Lindelöf positivity removal, & implicit cubic integration of subcritical Hopf. |
+| **`O-15`** | `O` | Optimal Control, Discrete LQR/DARE, Kalman–LQR Duality, Pontryagin `sp(2n)` & `H_∞` Game Riccati | 🟡 PROTOTYPE | `O51` (230th Lean file, **2,119 verified declarations!** — completes Tier-15 quartet!) — arbitrary-`(n, m)` discrete LQR Bellman completing-the-square & unique feedback optimality, exact Joseph/Lyapunov form `riccatiStep P = Q + Kᵀ R K + (A - B K)ᵀ P (A - B K)` (PSD/PD preservation without Schur complements), Loewner monotonicity, monotone entrywise convergence (via polarization & `M⁻¹ = det(M)⁻¹ • adjugate M` continuity) under ANY Riccati upper barrier `P_bar` to an **exact DARE fixed point `P*`**, unconditional infinite-horizon lower bound & asymptotic stability `Acl^t x₀ → 0` when `Q` PD; arbitrary-`(n, p)` Kalman Joseph covariance completing-the-square (`josephCov G = josephCov L + (G-L) S_K (G-L)ᵀ`, full Loewner optimality & uniqueness `G = L`), classic update, **Information-Filter (Woodbury)** `Σ_post⁻¹ = Σ⁻¹ + Cᵀ R_v⁻¹ C`, exact **Kalman–LQR transpose duality**, & 1D steady-state random-walk closed form (`k* → 1` / `0`); cross-pillar bridge to `A50.sympJ n`: `H_LQR ∈ sp(2n)`, eigenvalue symmetry `det(λI - H) = det(-λI - H)`, CARE graph invariance, continuous LQR integral optimality, zero-sum **`H_∞` GARE saddle-point** & `L₂`-gain attenuation, & 1D `γ_c = 1` breakdown phase transition; plus 2D double integrator (`P₂ = [[2,1],[1,5/2]]`, `3 - 5/2 = 1/2`), golden-ratio DARE/Kalman (`φ, 1/φ`), `sp(2)` Hamiltonian, & `γ = √2` vs `1` witnesses. Gap: stabilizability/detectability construction of `P_bar` via Hautus/PBH test, infinite-horizon stochastic LQG separation principle, & continuous-time nonlinear PMP/HJB viscosity solutions. |
 
 
 ---
@@ -273,7 +274,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A49`** (4 thms): A49 — Harmonic Analysis, Circulant/CNN Equivariance, Donoho–Stark Uncertainty, Aliasing & Haar/FNO (`A-14`)
 - **`A50`** (4 thms): A50 (`A-15` | NEW Level-2 Frontier: Hamiltonian/Symplectic Neural Nets, Continuous Adjoint ODEs & RealNVP Flow…
 
-### Pillar 3 (`O`) — Optimizers & Large-Step Stability (49 modules)
+### Pillar 3 (`O`) — Optimizers & Large-Step Stability (50 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -323,6 +324,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O47`** (5 thms): O47 (`O-12` | NEW Level-2 Frontier: Monotone Operators, Splitting, ADMM & Primal–Dual Optimization)
 - **`O48`** (4 thms): O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)
 - **`O50`** (4 thms): O50 (`O-14` | NEW Level-2 Frontier: Conic/LP Duality, Zero-Sum Minimax, Submodular `(1 - 1/e)` & Adversarial `…
+- **`O51`** (3 thms): O51 (`O-15` | NEW Level-2 Frontier: Optimal Control, Discrete LQR/DARE, Kalman Duality & `H_∞` Riccati)
 
 ### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (49 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -429,6 +431,131 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `O51` — O51 (`O-15` | NEW Level-2 Frontier: Optimal Control, Discrete LQR/DARE, Kalman Duality & `H_∞` Riccati)
+*File*: `TheoryLab/NNSubRiemannian/O51LQRRiccatiKalmanAndPontryagin.lean` (1559 lines | 3 theorems, 29 lemmas, 15 defs)
+
+```lean
+theorem kalman_lqr_duality_and_joseph :
+    (∀ {n p : ℕ} (Pcov : Matrix (Fin n) (Fin n) ℝ) (C : Matrix (Fin p) (Fin n) ℝ)
+       (R_v : Matrix (Fin p) (Fin p) ℝ), IsPSD Pcov → IsPD R_v →
+       let L := kalmanGain Pcov C R_v
+       let SK := kalmanS Pcov C R_v
+       (∀ G : Matrix (Fin n) (Fin p) ℝ,
+         josephCov Pcov C R_v G = josephCov Pcov C R_v L + (G - L) * SK * (G - L)ᵀ ∧
+         LoewnerLe (josephCov Pcov C R_v L) (josephCov Pcov C R_v G) ∧
+         (josephCov Pcov C R_v G = josephCov Pcov C R_v L ↔ G = L)) ∧
+       josephCov Pcov C R_v L = Pcov - Pcov * Cᵀ * SK⁻¹ * C * Pcov ∧
+       (IsPD Pcov → IsPD (josephCov Pcov C R_v L) ∧
+         (josephCov Pcov C R_v L)⁻¹ = Pcov⁻¹ + Cᵀ * R_v⁻¹ * C)) ∧
+    (∀ {n p : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (C : Matrix (Fin p) (Fin n) ℝ)
+       (Q_w : Matrix (Fin n) (Fin n) ℝ) (R_v : Matrix (Fin p) (Fin p) ℝ)
+       (Pcov : Matrix (Fin n) (Fin n) ℝ), IsPSD Pcov → IsPD R_v →
+       kalmanStep A C Q_w R_v Pcov = riccatiStep Aᵀ Cᵀ Q_w R_v Pcov ∧
+       (A * kalmanGain Pcov C R_v)ᵀ = lqrGain Aᵀ Cᵀ R_v Pcov) ∧
+    (∀ (q r : ℝ), 0 < q → 0 < r →
+      let pStar := (q + Real.sqrt (q ^ 2 + 4 * q * r)) / 2
+      let kStar := pStar / (pStar + r)
+      0 < pStar ∧
+      pStar = q + pStar * r / (r + pStar) ∧
+      (∀ p : ℝ, 0 < p → p = q + p * r / (r + p) → p = pStar) ∧
+      0 < kStar ∧ kStar < 1 ∧
+      kStar = (q / r + Real.sqrt ((q / r) ^ 2 + 4 * (q / r))) /
+        (2 + q / r + Real.sqrt ((q / r) ^ 2 + 4 * (q / r)))) ∧
+    Tendsto (fun s : ℝ => (s + Real.sqrt (s ^ 2 + 4 * s)) / (2 + s + Real.sqrt (s ^ 2 + 4 * s)))
+      atTop (nhds 1) ∧
+    Tendsto (fun s : ℝ => (s + Real.sqrt (s ^ 2 + 4 * s)) / (2 + s + Real.sqrt (s ^ 2 + 4 * s)))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
+
+theorem continuous_care_pontryagin_and_hinfty :
+    (∀ {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+       (Q : Matrix (Fin n) (Fin n) ℝ) (R : Matrix (Fin m) (Fin m) ℝ),
+       Q.IsSymm → R.IsSymm →
+       let H := lqrHam A B Q R
+       Hᵀ * sympJ n + sympJ n * H = 0 ∧
+       (∀ lam : ℝ, (lam • (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) - H).det =
+         ((-lam) • (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) - H).det) ∧
+       (∀ P : Matrix (Fin n) (Fin n) ℝ,
+         Aᵀ * P + P * A - P * (B * R⁻¹ * Bᵀ) * P + Q = 0 →
+         H * (Matrix.fromBlocks (1 : Matrix (Fin n) (Fin n) ℝ) 0 P 0 :
+           Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) =
+           Matrix.fromBlocks (A - B * R⁻¹ * Bᵀ * P) 0 (P * (A - B * R⁻¹ * Bᵀ * P)) 0)) ∧
+    (∀ {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+       (Q P : Matrix (Fin n) (Fin n) ℝ) (R : Matrix (Fin m) (Fin m) ℝ),
+       Q.IsSymm → IsPD R → P.IsSymm →
+       Aᵀ * P + P * A - P * (B * R⁻¹ * Bᵀ) * P + Q = 0 →
+       let K := R⁻¹ * Bᵀ * P
+       ∀ (T : ℝ) (x : ℝ → Fin n → ℝ) (u : ℝ → Fin m → ℝ),
+         0 ≤ T →
+         (∀ t ∈ Set.uIcc 0 T, ∀ i, HasDerivAt (fun s => x s i) ((A *ᵥ x t + B *ᵥ u t) i) t) →
+         IntervalIntegrable (fun t => dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))
+           MeasureTheory.volume 0 T →
+         IntervalIntegrable (fun t => dotProduct (u t + K *ᵥ x t) (R *ᵥ (u t + K *ᵥ x t)))
+           MeasureTheory.volume 0 T →
+         (∫ t in (0 : ℝ)..T, (dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))) =
+           dotProduct (x 0) (P *ᵥ x 0) - dotProduct (x T) (P *ᵥ x T) +
+           ∫ t in (0 : ℝ)..T, dotProduct (u t + K *ᵥ x t) (R *ᵥ (u t + K *ᵥ x t)) ∧
+         dotProduct (x 0) (P *ᵥ x 0) - dotProduct (x T) (P *ᵥ x T) ≤
+           ∫ t in (0 : ℝ)..T, (dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))) ∧
+    (∀ {n m q : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+       (D : Matrix (Fin n) (Fin q) ℝ) (Q P : Matrix (Fin n) (Fin n) ℝ)
+       (R : Matrix (Fin m) (Fin m) ℝ) (γ : ℝ),
+       0 < γ → IsPD R → P.IsSymm →
+       Aᵀ * P + P * A - P * (B * R⁻¹ * Bᵀ - (γ ^ 2)⁻¹ • (D * Dᵀ)) * P + Q = 0 →
+       let K := R⁻¹ * Bᵀ * P
+       let Kw := (γ ^ 2)⁻¹ • (Dᵀ * P)
+       ∀ (T : ℝ) (x : ℝ → Fin n → ℝ) (u : ℝ → Fin m → ℝ) (w : ℝ → Fin q → ℝ),
+         0 ≤ T →
+         (∀ t ∈ Set.uIcc 0 T, ∀ i,
+           HasDerivAt (fun s => x s i) ((A *ᵥ x t + B *ᵥ u t + D *ᵥ w t) i) t) →
+         (∀ t ∈ Set.uIcc 0 T,
+           dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t) - γ ^ 2 * dotProduct (w t) (w t) +
+             2 * dotProduct (x t) (P *ᵥ (A *ᵥ x t + B *ᵥ u t + D *ᵥ w t)) =
+           dotProduct (u t + K *ᵥ x t) (R *ᵥ (u t + K *ᵥ x t)) -
+             γ ^ 2 * dotProduct (w t - Kw *ᵥ x t) (w t - Kw *ᵥ x t)) ∧
+         (∀ (hu : ∀ t ∈ Set.uIcc 0 T, u t = -(K *ᵥ x t)),
+           IntervalIntegrable (fun t => dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))
+             MeasureTheory.volume 0 T →
+           IntervalIntegrable (fun t => dotProduct (w t) (w t)) MeasureTheory.volume 0 T →
+           IntervalIntegrable (fun t => dotProduct (w t - Kw *ᵥ x t) (w t - Kw *ᵥ x t))
+             MeasureTheory.volume 0 T →
+           (∫ t in (0 : ℝ)..T, (dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))) +
+             dotProduct (x T) (P *ᵥ x T) ≤
+             dotProduct (x 0) (P *ᵥ x 0) + γ ^ 2 * ∫ t in (0 : ℝ)..T, dotProduct (w t) (w t))) ∧
+    (∀ γ : ℝ, 0 < γ →
+      ((∃ p : ℝ, 0 < p ∧ -p ^ 2 * (1 - (γ ^ 2)⁻¹) + 1 = 0) ↔ 1 < γ) ∧
+      (1 < γ → ∀ p : ℝ, 0 < p → -p ^ 2 * (1 - (γ ^ 2)⁻¹) + 1 = 0 →
+        p = 1 / Real.sqrt (1 - (γ ^ 2)⁻¹)))
+
+theorem lqr_kalman_hinfty_o51_witness :
+    (let A : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![0, 1]]
+     let B : Matrix (Fin 2) (Fin 1) ℝ := ![![0], ![1]]
+     let Q : Matrix (Fin 2) (Fin 2) ℝ := 1
+     let R : Matrix (Fin 1) (Fin 1) ℝ := 1
+     let P2 : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 5 / 2]]
+     riccatiSeq A B Q R 0 1 = 1 ∧
+     riccatiSeq A B Q R 0 2 = P2 ∧
+     LoewnerLt 1 P2 ∧
+     lqrCost A B Q R 0 ![0, 1] (fun _ => ![0]) 2 = 3 ∧
+     dotProduct (![0, 1] : Fin 2 → ℝ) (P2 *ᵥ ![0, 1]) = 5 / 2 ∧
+     lqrCost A B Q R 0 ![0, 1] (fun t => if t = 0 then ![-(1 / 2)] else ![0]) 2 = 5 / 2) ∧
+    (let φ : ℝ := (1 + Real.sqrt 5) / 2
+     let K : ℝ := φ / (1 + φ)
+     φ = 1 + φ - φ ^ 2 / (1 + φ) ∧
+     K = 1 / φ ∧
+     0 < 1 - K ∧ 1 - K < 1 ∧
+     (1 / φ)⁻¹ = φ ∧
+     φ⁻¹ + 1 = φ) ∧
+    (let H : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ :=
+       lqrHam (0 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ) 1 1
+     Hᵀ * sympJ 1 + sympJ 1 * H = 0 ∧
+     H * (Matrix.fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 1 0 :
+       Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ) =
+       Matrix.fromBlocks (-1) 0 (-1) 0 ∧
+     -((Real.sqrt 2) ^ 2) * (1 - ((Real.sqrt 2) ^ 2)⁻¹) + 1 = 0 ∧
+     ∀ p : ℝ, -p ^ 2 * (1 - ((1 : ℝ) ^ 2)⁻¹) + 1 ≠ 0)
+
+```
 
 ### `D50` — D50 (`D-15` | NEW Level-2 Frontier: Lorenz Dissipative Chaos, Hopf Bifurcations, Lotka–Volterra & SIR/SIS `R₀ = 1`)
 *File*: `TheoryLab/NNSubRiemannian/D50LorenzHopfLotkaVolterraAndSIR.lean` (1001 lines | 4 theorems, 2 lemmas, 7 defs)
@@ -584,155 +711,5 @@ theorem chaos_hopf_sir_d50_witness :
      (∀ t : ℝ, (2 - 1 : ℝ) / (2 + ((2 - 1) / (1 / 4) - 2) * Real.exp (-(2 - 1) * t)) =
        1 / (2 + 2 * Real.exp (-t))) ∧
      (∀ t : ℝ, (1 / 4 : ℝ) / (1 + 2 * (1 / 4) * t) = 1 / (4 + 2 * t)))
-
-```
-
-### `A50` — A50 (`A-15` | NEW Level-2 Frontier: Hamiltonian/Symplectic Neural Nets, Continuous Adjoint ODEs & RealNVP Flows)
-*File*: `TheoryLab/NNSubRiemannian/A50HamiltonianSymplecticAdjointAndRealNVP.lean` (1404 lines | 4 theorems, 28 lemmas, 30 defs)
-
-```lean
-theorem hamiltonian_conservation_and_liouville
-    {d : ℕ} (H : (Fin d ⊕ Fin d → ℝ) → ℝ) (gH : (Fin d ⊕ Fin d → ℝ) → (Fin d ⊕ Fin d → ℝ))
-    (γ : ℝ → Fin d ⊕ Fin d → ℝ) (s : Set ℝ)
-    (hs_open : IsOpen s) (hs_conn : IsPreconnected s)
-    (hH_diff : ∀ t ∈ s, HasFDerivAt H (dotCLM (gH (γ t))) (γ t))
-    (hγ_ode : ∀ t ∈ s, HasDerivAt γ (hamField d gH (γ t)) t)
-    {t₀ t : ℝ} (ht₀ : t₀ ∈ s) (ht : t ∈ s) :
-    (∀ τ ∈ s, HasDerivAt (fun r => H (γ r)) 0 τ) ∧
-    H (γ t) = H (γ t₀) ∧
-    (∀ (Hmat : ℝ → Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin d) ℝ)
-       (u v : ℝ → Fin d ⊕ Fin d → ℝ)
-       (Φ : ℝ → Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin d) ℝ),
-      (∀ τ ∈ s, (Hmat τ)ᵀ = Hmat τ) →
-      (∀ τ ∈ s, ∀ i, HasDerivAt (fun r => u r i) (((sympJ d * Hmat τ) *ᵥ u τ) i) τ) →
-      (∀ τ ∈ s, ∀ i, HasDerivAt (fun r => v r i) (((sympJ d * Hmat τ) *ᵥ v τ) i) τ) →
-      (∀ τ ∈ s, ∀ i j, HasDerivAt (fun r => Φ r i j) ((sympJ d * Hmat τ * Φ τ) i j) τ) →
-      Φ t₀ = 1 →
-      (∀ τ ∈ s, HasDerivAt (fun r => sympForm d (u r) (v r)) 0 τ) ∧
-      sympForm d (u t) (v t) = sympForm d (u t₀) (v t₀) ∧
-      IsSymplectic d (Φ t)) ∧
-    (∀ (z : Fin d ⊕ Fin d → ℝ), ContDiffAt ℝ 2 H z →
-      Matrix.trace (sympJ d * hessMat H z) = 0 ∧
-      (∑ i : Fin d, partDeriv (Sum.inl i) (fun w => partDeriv (Sum.inr i) H w) z +
-       ∑ i : Fin d, partDeriv (Sum.inr i) (fun w => -partDeriv (Sum.inl i) H w) z) = 0) ∧
-    (∀ {N D : ℕ} (m : Fin N → ℝ) (φ φ' : Fin N → Fin N → ℝ → ℝ)
-       (q p : ℝ → Fin N → Fin D → ℝ),
-      (∀ i, 0 < m i) →
-      (∀ i j r, φ i j r = φ j i r) →
-      (∀ i j r, φ' i j r = φ' j i r) →
-      (∀ i j r, HasDerivAt (φ i j) (φ' i j r) r) →
-      (∀ τ ∈ s, ∀ i α, HasDerivAt (fun r => q r i α) (p τ i α / m i) τ) →
-      (∀ τ ∈ s, ∀ i α, HasDerivAt (fun r => p r i α) (nBodyForce φ' (q τ) i α) τ) →
-      (∀ τ ∈ s, HasDerivAt (fun r => nBodyEnergy m φ (q r) (p r)) 0 τ) ∧
-      nBodyEnergy m φ (q t) (p t) = nBodyEnergy m φ (q t₀) (p t₀) ∧
-      (∀ α, nBodyLinMom (p t) α = nBodyLinMom (p t₀) α) ∧
-      (∀ α β, nBodyAngMom (q t) (p t) α β = nBodyAngMom (q t₀) (p t₀) α β))
-
-theorem leapfrog_symplectic_vs_euler_blowup
-    {d : ℕ} (h : ℝ) (F : (Fin d → ℝ) → (Fin d → ℝ))
-    (z : Fin d ⊕ Fin d → ℝ)
-    (A₀ A₁ : Matrix (Fin d) (Fin d) ℝ)
-    (hF₀ : HasFDerivAt F (matCLM A₀) (fun j => z (Sum.inl j)))
-    (hF₁ : HasFDerivAt F (matCLM A₁)
-      (fun j => driftStep h (kickStep (h / 2) F z) (Sum.inl j)))
-    (hA₀ : A₀ᵀ = A₀) (hA₁ : A₁ᵀ = A₁) :
-    let DF := kickJac (h / 2) A₁ * driftJac d h * kickJac (h / 2) A₀
-    HasFDerivAt (leapfrogStep h F) (matCLM DF) z ∧
-    IsSymplectic d DF ∧
-    DF.det = 1 ∧
-    (∀ t : ℕ, IsSymplectic d (DF ^ t) ∧ (DF ^ t).det = 1) ∧
-    leapfrogStep (-h) F (leapfrogStep h F z) = z ∧
-    flipP (leapfrogStep h F (flipP (leapfrogStep h F z))) = z ∧
-    (∀ (ω h' : ℝ) (z₀ : ℝ × ℝ), 0 < ω →
-      (∀ t : ℕ, shadowHarmH ω h' ((leapfrogHarm ω h')^[t] z₀) = shadowHarmH ω h' z₀) ∧
-      (|h'| * ω < 2 → ∀ t : ℕ,
-        (1 - h' ^ 2 * ω ^ 2 / 4) * harmH ω z₀ ≤ harmH ω ((leapfrogHarm ω h')^[t] z₀) ∧
-        harmH ω ((leapfrogHarm ω h')^[t] z₀) ≤ harmH ω z₀ / (1 - h' ^ 2 * ω ^ 2 / 4)) ∧
-      (h' * ω = 2 → ∀ t : ℕ,
-        ((leapfrogHarm ω h')^[t + 1] (1, ω)).1 = (-1 : ℝ) ^ t * (2 * (t : ℝ) + 1) ∧
-        ((leapfrogHarm ω h')^[t + 1] (1, ω)).2 = (-1 : ℝ) ^ (t + 1) * ω) ∧
-      (2 < |h'| * ω → ∃ v : ℝ × ℝ, 0 < harmH ω v ∧
-        Tendsto (fun t : ℕ => harmH ω ((leapfrogHarm ω h')^[t] v)) atTop atTop) ∧
-      (eulerHarmMat ω h').det = 1 + h' ^ 2 * ω ^ 2 ∧
-      (∀ t : ℕ, harmH ω ((eulerHarm ω h')^[t] z₀) = (1 + h' ^ 2 * ω ^ 2) ^ t * harmH ω z₀) ∧
-      (h' ≠ 0 → 0 < harmH ω z₀ →
-        Tendsto (fun t : ℕ => harmH ω ((eulerHarm ω h')^[t] z₀)) atTop atTop))
-
-theorem continuous_adjoint_and_realnvp_flows
-    {d p : ℕ} (T : ℝ)
-    (Jx : ℝ → Matrix (Fin d) (Fin d) ℝ) (Jθ : ℝ → Matrix (Fin d) (Fin p) ℝ)
-    (δx a : ℝ → Fin d → ℝ) (gL : Fin d → ℝ) (δθ : Fin p → ℝ)
-    (hδx0 : δx 0 = 0) (haT : a T = gL)
-    (hδx : ∀ t ∈ Set.uIcc (0 : ℝ) T, ∀ i,
-      HasDerivAt (fun r => δx r i) ((Jx t *ᵥ δx t + Jθ t *ᵥ δθ) i) t)
-    (ha : ∀ t ∈ Set.uIcc (0 : ℝ) T, ∀ i,
-      HasDerivAt (fun r => a r i) ((-(Jx t)ᵀ *ᵥ a t) i) t)
-    (hint : IntervalIntegrable (fun t => dotProduct (a t) (Jθ t *ᵥ δθ))
-      MeasureTheory.volume 0 T) :
-    (∀ t ∈ Set.uIcc (0 : ℝ) T,
-      HasDerivAt (fun r => dotProduct (a r) (δx r)) (dotProduct (a t) (Jθ t *ᵥ δθ)) t) ∧
-    dotProduct gL (δx T) = ∫ t in (0 : ℝ)..T, dotProduct (a t) (Jθ t *ᵥ δθ) ∧
-    dotProduct gL (δx T) = -∫ t in T..(0 : ℝ), dotProduct (a t) (Jθ t *ᵥ δθ) ∧
-    (∀ (K : ℕ) (h : ℝ) (JxD : ℕ → Matrix (Fin d) (Fin d) ℝ)
-       (JθD : ℕ → Matrix (Fin d) (Fin p) ℝ),
-      dotProduct gL (resFwd h JxD JθD δθ K) =
-      dotProduct (∑ k ∈ Finset.range K, h • ((JθD k)ᵀ *ᵥ resAdj h JxD gL K (k + 1))) δθ) ∧
-    (∀ {d₁ d₂ : ℕ} (s t : (Fin d₁ → ℝ) → (Fin d₂ → ℝ))
-       (Js Jt : Matrix (Fin d₂) (Fin d₁) ℝ) (x y : Fin d₁ ⊕ Fin d₂ → ℝ),
-      realNVPInv s t (realNVP s t x) = x ∧
-      realNVP s t (realNVPInv s t y) = y ∧
-      (HasFDerivAt s (matCLM Js) (fun i => x (Sum.inl i)) →
-       HasFDerivAt t (matCLM Jt) (fun i => x (Sum.inl i)) →
-       HasFDerivAt (realNVP s t) (matCLM (realNVPJac s Js Jt x)) x ∧
-       (realNVPJac s Js Jt x).det = ∏ j : Fin d₂, Real.exp (s (fun i => x (Sum.inl i)) j) ∧
-       0 < (realNVPJac s Js Jt x).det ∧
-       Real.log |(realNVPJac s Js Jt x).det| = ∑ j : Fin d₂, s (fun i => x (Sum.inl i)) j) ∧
-      (realNVPJac (fun _ : Fin d₁ → ℝ => (0 : Fin d₂ → ℝ)) 0 Jt x).det = 1 ∧
-      Real.log |(realNVPJac (fun _ : Fin d₁ → ℝ => (0 : Fin d₂ → ℝ)) 0 Jt x).det| = 0) ∧
-    (∀ {d₁ d₂ : ℕ} (L : ℕ)
-       (sLayers : Fin L → (Fin d₁ → ℝ) → (Fin d₂ → ℝ))
-       (JsLayers JtLayers : Fin L → Matrix (Fin d₂) (Fin d₁) ℝ)
-       (σLayers : Fin L → Equiv.Perm (Fin d₁ ⊕ Fin d₂))
-       (xs : Fin L → Fin d₁ ⊕ Fin d₂ → ℝ)
-       (pZ : ℝ), 0 < pZ →
-      let Jtot := (List.finRange L).foldl
-        (fun acc k => permMat (σLayers k) * realNVPJac (sLayers k) (JsLayers k) (JtLayers k) (xs k) * acc) 1
-      Real.log (pZ * |Jtot.det|) =
-      Real.log pZ + ∑ k : Fin L, ∑ j : Fin d₂, sLayers k (fun i => xs k (Sum.inl i)) j)
-
-theorem symplectic_realnvp_a50_witness :
-    ((∀ t : ℕ, shadowHarmH 1 1 ((leapfrogHarm 1 1)^[t] (1, 0)) = 3 / 8 ∧
-      (3 / 8 : ℝ) ≤ harmH 1 ((leapfrogHarm 1 1)^[t] (1, 0)) ∧
-      harmH 1 ((leapfrogHarm 1 1)^[t] (1, 0)) ≤ 2 / 3) ∧
-     (∀ t : ℕ, harmH 1 ((eulerHarm 1 1)^[t] (1, 0)) = (2 : ℝ) ^ t / 2) ∧
-     harmH 1 ((eulerHarm 1 1)^[10] (1, 0)) = 512) ∧
-    (let JxD : ℕ → Matrix (Fin 2) (Fin 2) ℝ :=
-       fun k => if k = 0 then ![![0, 1], ![-1, 0]] else ![![1, 0], ![0, 2]]
-     let JθD : ℕ → Matrix (Fin 2) (Fin 1) ℝ :=
-       fun k => if k = 0 then ![![1], ![0]] else ![![0], ![1]]
-     let gL : Fin 2 → ℝ := ![1, 1]
-     let δθ : Fin 1 → ℝ := ![1]
-     dotProduct gL (resFwd (1 / 2) JxD JθD δθ 2) = 5 / 4 ∧
-     dotProduct (∑ k ∈ Finset.range 2, (1 / 2 : ℝ) • ((JθD k)ᵀ *ᵥ resAdj (1 / 2) JxD gL 2 (k + 1))) δθ = 5 / 4) ∧
-    (let s : (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun u => ![u 0, -u 1]
-     let t : (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun u => ![u 0 + 1, u 1 ^ 2]
-     let x : Fin 2 ⊕ Fin 2 → ℝ := Sum.elim ![1, 2] ![3, 4]
-     realNVPInv s t (realNVP s t x) = x ∧
-     (realNVPJac s ![![1, 0], ![0, -1]] ![![1, 0], ![0, 4]] x).det = Real.exp (-1) ∧
-     Real.log |(realNVPJac s ![![1, 0], ![0, -1]] ![![1, 0], ![0, 4]] x).det| = -1 ∧
-     (realNVPJac (fun _ : Fin 2 → ℝ => (0 : Fin 2 → ℝ)) 0 0 x).det = 1) ∧
-    (let m : Fin 2 → ℝ := fun _ => 1
-     let φ : Fin 2 → Fin 2 → ℝ → ℝ := fun i j r => if i = j then 0 else r / 4
-     let φ' : Fin 2 → Fin 2 → ℝ → ℝ := fun i j _ => if i = j then 0 else 1 / 4
-     let q : ℝ → Fin 2 → Fin 2 → ℝ := fun τ i =>
-       if i = 0 then ![Real.cos τ, Real.sin τ] else ![-Real.cos τ, -Real.sin τ]
-     let p : ℝ → Fin 2 → Fin 2 → ℝ := fun τ i =>
-       if i = 0 then ![-Real.sin τ, Real.cos τ] else ![Real.sin τ, -Real.cos τ]
-     ∀ τ : ℝ,
-       (∀ i α, HasDerivAt (fun r => q r i α) (p τ i α / m i) τ) ∧
-       (∀ i α, HasDerivAt (fun r => p r i α) (nBodyForce φ' (q τ) i α) τ) ∧
-       nBodyEnergy m φ (q τ) (p τ) = 2 ∧
-       (∀ α, nBodyLinMom (p τ) α = 0) ∧
-       nBodyAngMom (q τ) (p τ) 0 1 = 2)
 
 ```

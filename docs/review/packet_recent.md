@@ -20,14 +20,141 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `621422e`, committed `2026-12-28 09:10:10 +0000`)
-- **Generated**: `2026-12-28 09:15 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 229 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `229` Lean files (`173,602` lines), **`1430`** public `theorem` declarations, **`654`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=49 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `99f431f`, committed `2026-12-28 09:33:26 +0000`)
+- **Generated**: `2026-12-28 09:37 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 230 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `230` Lean files (`175,161` lines), **`1433`** public `theorem` declarations, **`683`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=50 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O51` — O51 (`O-15` | NEW Level-2 Frontier: Optimal Control, Discrete LQR/DARE, Kalman Duality & `H_∞` Riccati)
+*File*: `TheoryLab/NNSubRiemannian/O51LQRRiccatiKalmanAndPontryagin.lean` (1559 lines | 3 theorems, 29 lemmas, 15 defs)
+
+**Definitions**: `IsPSD`, `IsPD`, `LoewnerLe`, `LoewnerLt`, `lqrS`, `lqrGain`, `riccatiStep`, `riccatiSeq`, `lqrState`, `lqrCost`, `josephCov`, `kalmanS`, `kalmanGain`, `kalmanStep`, `lqrHam`
+
+```lean
+theorem kalman_lqr_duality_and_joseph :
+    (∀ {n p : ℕ} (Pcov : Matrix (Fin n) (Fin n) ℝ) (C : Matrix (Fin p) (Fin n) ℝ)
+       (R_v : Matrix (Fin p) (Fin p) ℝ), IsPSD Pcov → IsPD R_v →
+       let L := kalmanGain Pcov C R_v
+       let SK := kalmanS Pcov C R_v
+       (∀ G : Matrix (Fin n) (Fin p) ℝ,
+         josephCov Pcov C R_v G = josephCov Pcov C R_v L + (G - L) * SK * (G - L)ᵀ ∧
+         LoewnerLe (josephCov Pcov C R_v L) (josephCov Pcov C R_v G) ∧
+         (josephCov Pcov C R_v G = josephCov Pcov C R_v L ↔ G = L)) ∧
+       josephCov Pcov C R_v L = Pcov - Pcov * Cᵀ * SK⁻¹ * C * Pcov ∧
+       (IsPD Pcov → IsPD (josephCov Pcov C R_v L) ∧
+         (josephCov Pcov C R_v L)⁻¹ = Pcov⁻¹ + Cᵀ * R_v⁻¹ * C)) ∧
+    (∀ {n p : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (C : Matrix (Fin p) (Fin n) ℝ)
+       (Q_w : Matrix (Fin n) (Fin n) ℝ) (R_v : Matrix (Fin p) (Fin p) ℝ)
+       (Pcov : Matrix (Fin n) (Fin n) ℝ), IsPSD Pcov → IsPD R_v →
+       kalmanStep A C Q_w R_v Pcov = riccatiStep Aᵀ Cᵀ Q_w R_v Pcov ∧
+       (A * kalmanGain Pcov C R_v)ᵀ = lqrGain Aᵀ Cᵀ R_v Pcov) ∧
+    (∀ (q r : ℝ), 0 < q → 0 < r →
+      let pStar := (q + Real.sqrt (q ^ 2 + 4 * q * r)) / 2
+      let kStar := pStar / (pStar + r)
+      0 < pStar ∧
+      pStar = q + pStar * r / (r + pStar) ∧
+      (∀ p : ℝ, 0 < p → p = q + p * r / (r + p) → p = pStar) ∧
+      0 < kStar ∧ kStar < 1 ∧
+      kStar = (q / r + Real.sqrt ((q / r) ^ 2 + 4 * (q / r))) /
+        (2 + q / r + Real.sqrt ((q / r) ^ 2 + 4 * (q / r)))) ∧
+    Tendsto (fun s : ℝ => (s + Real.sqrt (s ^ 2 + 4 * s)) / (2 + s + Real.sqrt (s ^ 2 + 4 * s)))
+      atTop (nhds 1) ∧
+    Tendsto (fun s : ℝ => (s + Real.sqrt (s ^ 2 + 4 * s)) / (2 + s + Real.sqrt (s ^ 2 + 4 * s)))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
+
+theorem continuous_care_pontryagin_and_hinfty :
+    (∀ {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+       (Q : Matrix (Fin n) (Fin n) ℝ) (R : Matrix (Fin m) (Fin m) ℝ),
+       Q.IsSymm → R.IsSymm →
+       let H := lqrHam A B Q R
+       Hᵀ * sympJ n + sympJ n * H = 0 ∧
+       (∀ lam : ℝ, (lam • (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) - H).det =
+         ((-lam) • (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) - H).det) ∧
+       (∀ P : Matrix (Fin n) (Fin n) ℝ,
+         Aᵀ * P + P * A - P * (B * R⁻¹ * Bᵀ) * P + Q = 0 →
+         H * (Matrix.fromBlocks (1 : Matrix (Fin n) (Fin n) ℝ) 0 P 0 :
+           Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) =
+           Matrix.fromBlocks (A - B * R⁻¹ * Bᵀ * P) 0 (P * (A - B * R⁻¹ * Bᵀ * P)) 0)) ∧
+    (∀ {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+       (Q P : Matrix (Fin n) (Fin n) ℝ) (R : Matrix (Fin m) (Fin m) ℝ),
+       Q.IsSymm → IsPD R → P.IsSymm →
+       Aᵀ * P + P * A - P * (B * R⁻¹ * Bᵀ) * P + Q = 0 →
+       let K := R⁻¹ * Bᵀ * P
+       ∀ (T : ℝ) (x : ℝ → Fin n → ℝ) (u : ℝ → Fin m → ℝ),
+         0 ≤ T →
+         (∀ t ∈ Set.uIcc 0 T, ∀ i, HasDerivAt (fun s => x s i) ((A *ᵥ x t + B *ᵥ u t) i) t) →
+         IntervalIntegrable (fun t => dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))
+           MeasureTheory.volume 0 T →
+         IntervalIntegrable (fun t => dotProduct (u t + K *ᵥ x t) (R *ᵥ (u t + K *ᵥ x t)))
+           MeasureTheory.volume 0 T →
+         (∫ t in (0 : ℝ)..T, (dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))) =
+           dotProduct (x 0) (P *ᵥ x 0) - dotProduct (x T) (P *ᵥ x T) +
+           ∫ t in (0 : ℝ)..T, dotProduct (u t + K *ᵥ x t) (R *ᵥ (u t + K *ᵥ x t)) ∧
+         dotProduct (x 0) (P *ᵥ x 0) - dotProduct (x T) (P *ᵥ x T) ≤
+           ∫ t in (0 : ℝ)..T, (dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))) ∧
+    (∀ {n m q : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+       (D : Matrix (Fin n) (Fin q) ℝ) (Q P : Matrix (Fin n) (Fin n) ℝ)
+       (R : Matrix (Fin m) (Fin m) ℝ) (γ : ℝ),
+       0 < γ → IsPD R → P.IsSymm →
+       Aᵀ * P + P * A - P * (B * R⁻¹ * Bᵀ - (γ ^ 2)⁻¹ • (D * Dᵀ)) * P + Q = 0 →
+       let K := R⁻¹ * Bᵀ * P
+       let Kw := (γ ^ 2)⁻¹ • (Dᵀ * P)
+       ∀ (T : ℝ) (x : ℝ → Fin n → ℝ) (u : ℝ → Fin m → ℝ) (w : ℝ → Fin q → ℝ),
+         0 ≤ T →
+         (∀ t ∈ Set.uIcc 0 T, ∀ i,
+           HasDerivAt (fun s => x s i) ((A *ᵥ x t + B *ᵥ u t + D *ᵥ w t) i) t) →
+         (∀ t ∈ Set.uIcc 0 T,
+           dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t) - γ ^ 2 * dotProduct (w t) (w t) +
+             2 * dotProduct (x t) (P *ᵥ (A *ᵥ x t + B *ᵥ u t + D *ᵥ w t)) =
+           dotProduct (u t + K *ᵥ x t) (R *ᵥ (u t + K *ᵥ x t)) -
+             γ ^ 2 * dotProduct (w t - Kw *ᵥ x t) (w t - Kw *ᵥ x t)) ∧
+         (∀ (hu : ∀ t ∈ Set.uIcc 0 T, u t = -(K *ᵥ x t)),
+           IntervalIntegrable (fun t => dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))
+             MeasureTheory.volume 0 T →
+           IntervalIntegrable (fun t => dotProduct (w t) (w t)) MeasureTheory.volume 0 T →
+           IntervalIntegrable (fun t => dotProduct (w t - Kw *ᵥ x t) (w t - Kw *ᵥ x t))
+             MeasureTheory.volume 0 T →
+           (∫ t in (0 : ℝ)..T, (dotProduct (x t) (Q *ᵥ x t) + dotProduct (u t) (R *ᵥ u t))) +
+             dotProduct (x T) (P *ᵥ x T) ≤
+             dotProduct (x 0) (P *ᵥ x 0) + γ ^ 2 * ∫ t in (0 : ℝ)..T, dotProduct (w t) (w t))) ∧
+    (∀ γ : ℝ, 0 < γ →
+      ((∃ p : ℝ, 0 < p ∧ -p ^ 2 * (1 - (γ ^ 2)⁻¹) + 1 = 0) ↔ 1 < γ) ∧
+      (1 < γ → ∀ p : ℝ, 0 < p → -p ^ 2 * (1 - (γ ^ 2)⁻¹) + 1 = 0 →
+        p = 1 / Real.sqrt (1 - (γ ^ 2)⁻¹)))
+
+theorem lqr_kalman_hinfty_o51_witness :
+    (let A : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![0, 1]]
+     let B : Matrix (Fin 2) (Fin 1) ℝ := ![![0], ![1]]
+     let Q : Matrix (Fin 2) (Fin 2) ℝ := 1
+     let R : Matrix (Fin 1) (Fin 1) ℝ := 1
+     let P2 : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 5 / 2]]
+     riccatiSeq A B Q R 0 1 = 1 ∧
+     riccatiSeq A B Q R 0 2 = P2 ∧
+     LoewnerLt 1 P2 ∧
+     lqrCost A B Q R 0 ![0, 1] (fun _ => ![0]) 2 = 3 ∧
+     dotProduct (![0, 1] : Fin 2 → ℝ) (P2 *ᵥ ![0, 1]) = 5 / 2 ∧
+     lqrCost A B Q R 0 ![0, 1] (fun t => if t = 0 then ![-(1 / 2)] else ![0]) 2 = 5 / 2) ∧
+    (let φ : ℝ := (1 + Real.sqrt 5) / 2
+     let K : ℝ := φ / (1 + φ)
+     φ = 1 + φ - φ ^ 2 / (1 + φ) ∧
+     K = 1 / φ ∧
+     0 < 1 - K ∧ 1 - K < 1 ∧
+     (1 / φ)⁻¹ = φ ∧
+     φ⁻¹ + 1 = φ) ∧
+    (let H : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ :=
+       lqrHam (0 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ) 1 1
+     Hᵀ * sympJ 1 + sympJ 1 * H = 0 ∧
+     H * (Matrix.fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 1 0 :
+       Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ) =
+       Matrix.fromBlocks (-1) 0 (-1) 0 ∧
+     -((Real.sqrt 2) ^ 2) * (1 - ((Real.sqrt 2) ^ 2)⁻¹) + 1 = 0 ∧
+     ∀ p : ℝ, -p ^ 2 * (1 - ((1 : ℝ) ^ 2)⁻¹) + 1 ≠ 0)
+
+```
 
 ### `D50` — D50 (`D-15` | NEW Level-2 Frontier: Lorenz Dissipative Chaos, Hopf Bifurcations, Lotka–Volterra & SIR/SIS `R₀ = 1`)
 *File*: `TheoryLab/NNSubRiemannian/D50LorenzHopfLotkaVolterraAndSIR.lean` (1001 lines | 4 theorems, 2 lemmas, 7 defs)
@@ -666,110 +793,5 @@ theorem ergodic_rm_td0_d49_witness :
      (∑ x ∈ A, (firstRet e A x : ℝ)) / (A.card : ℝ) = 3 / 2) ∧
     (let U : EuclideanSpace ℝ (Fin 2) →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2) :=
        { toFun
-
-```
-
-### `A49` — A49 — Harmonic Analysis, Circulant/CNN Equivariance, Donoho–Stark Uncertainty, Aliasing & Haar/FNO (`A-14`)
-*File*: `TheoryLab/NNSubRiemannian/A49HarmonicCirculantAliasingAndHaar.lean` (1267 lines | 4 theorems, 18 lemmas, 16 defs)
-
-**Definitions**: `eChar`, `dft`, `idft`, `circConv`, `shift1`, `zSuppCard`, `diracComb`, `subSample`, `fnoProj`, `nerfEnc`, `nerfDot`, `haarCoarse`, `haarDetail`, `haarSynth`, `haarPyramidDetailEnergy`, `haarPyramidRoot`
-
-```lean
-theorem dft_unitary_convolution_and_circulant_iff {N : ℕ} [NeZero N] :
-    (∀ x : ZMod N → ℂ, idft N (dft N x) = x) ∧
-    (∀ y : ZMod N → ℂ, dft N (idft N y) = y) ∧
-    (∀ x y : ZMod N → ℂ,
-      ∑ k : ZMod N, dft N x k * starRingEnd ℂ (dft N y k) =
-        (N : ℂ) * ∑ n : ZMod N, x n * starRingEnd ℂ (y n)) ∧
-    (∀ x : ZMod N → ℂ,
-      ∑ k : ZMod N, ‖dft N x k‖ ^ 2 = (N : ℝ) * ∑ n : ZMod N, ‖x n‖ ^ 2) ∧
-    (∀ h x : ZMod N → ℂ, ∀ k : ZMod N,
-      dft N (circConv N h x) k = dft N h k * dft N x k) ∧
-    (∀ (h x : ZMod N → ℂ) (m M : ℝ),
-      0 ≤ m → (∀ k, m ≤ ‖dft N h k‖) → (∀ k, ‖dft N h k‖ ≤ M) →
-      m ^ 2 * ∑ n : ZMod N, ‖x n‖ ^ 2 ≤ ∑ n : ZMod N, ‖circConv N h x n‖ ^ 2 ∧
-      ∑ n : ZMod N, ‖circConv N h x n‖ ^ 2 ≤ M ^ 2 * ∑ n : ZMod N, ‖x n‖ ^ 2) ∧
-    (∀ (h : ZMod N → ℂ) (k₀ : ZMod N),
-      (∀ n, circConv N h (fun j => eChar N (k₀ * j)) n = dft N h k₀ * eChar N (k₀ * n)) ∧
-      ∑ n : ZMod N, ‖circConv N h (fun j => eChar N (k₀ * j)) n‖ ^ 2 =
-        ‖dft N h k₀‖ ^ 2 * ∑ n : ZMod N, ‖eChar N (k₀ * n)‖ ^ 2) ∧
-    (∀ L : (ZMod N → ℂ) →ₗ[ℂ] (ZMod N → ℂ),
-      (∀ x, L (shift1 N x) = shift1 N (L x)) ↔
-      ∃ h : ZMod N → ℂ, ∀ x, L x = circConv N h x) ∧
-    (∀ L : (ZMod N → ℂ) →ₗ[ℂ] (ZMod N → ℂ),
-      (∀ x, L (shift1 N x) = shift1 N (L x)) →
-      ∀ k₀ : ZMod N, L (fun j => eChar N (k₀ * j)) =
-        dft N (L (fun j => if j = 0 then 1 else 0)) k₀ • (fun j => eChar N (k₀ * j)))
-
-theorem donoho_stark_uncertainty_and_tightness {N : ℕ} [NeZero N] :
-    (∀ x : ZMod N → ℂ, (∃ n, x n ≠ 0) →
-      N ≤ zSuppCard x * zSuppCard (dft N x) ∧
-      2 * Real.sqrt (N : ℝ) ≤ (zSuppCard x : ℝ) + (zSuppCard (dft N x) : ℝ)) ∧
-    (∀ m d : ℕ, 0 < m → 0 < d → N = m * d →
-      zSuppCard (diracComb N d) = m ∧
-      zSuppCard (dft N (diracComb N d)) = d ∧
-      zSuppCard (diracComb N d) * zSuppCard (dft N (diracComb N d)) = N)
-
-theorem nyquist_aliasing_folding_and_fno_truncation :
-    (∀ {N s M : ℕ} [NeZero N] [NeZero M] (hs : 0 < s) (hN : N = s * M)
-      (x : ZMod N → ℂ) (q : ZMod M),
-      dft M (subSample N s M x) q =
-        (1 / (s : ℂ)) * ∑ j : Fin s, dft N x ((q.val + j.val * M : ℕ) : ZMod N)) ∧
-    (∀ {N s M : ℕ} [NeZero N] [NeZero M] (hs : 0 < s) (hN : N = s * M)
-      (B : Finset (ZMod N))
-      (hband : ∀ k₁ ∈ B, ∀ k₂ ∈ B, k₁.val % M = k₂.val % M → k₁ = k₂)
-      (x : ZMod N → ℂ),
-      (∀ k, k ∉ B → dft N x k = 0) →
-      (∀ k ∈ B, dft N x k = (s : ℂ) * dft M (subSample N s M x) (k.val : ZMod M)) ∧
-      (∀ n : ZMod N,
-        x n = (1 / (M : ℂ)) * ∑ k ∈ B,
-          dft M (subSample N s M x) (k.val : ZMod M) * eChar N (k * n))) ∧
-    (∀ {N s M : ℕ} [NeZero N] [NeZero M] (hs : 2 ≤ s) (hN : N = s * M) (q : ZMod M),
-      let u : ZMod N → ℂ := fun n => eChar N ((q.val : ZMod N) * n)
-      let v : ZMod N → ℂ := fun n => eChar N (((q.val + M : ℕ) : ZMod N) * n)
-      subSample N s M u = subSample N s M v ∧
-      ∑ n : ZMod N, u n * starRingEnd ℂ (v n) = 0 ∧
-      ∑ n : ZMod N, ‖u n - v n‖ ^ 2 = 2 * (N : ℝ)) ∧
-    (∀ {N : ℕ} [NeZero N] (K : Finset (ZMod N)) (x y : ZMod N → ℂ),
-      fnoProj N K (fnoProj N K x) = fnoProj N K x ∧
-      ∑ n : ZMod N, fnoProj N K x n * starRingEnd ℂ (y n) =
-        ∑ n : ZMod N, x n * starRingEnd ℂ (fnoProj N K y n) ∧
-      ∑ n : ZMod N, ‖x n - fnoProj N K x n‖ ^ 2 =
-        (1 / (N : ℝ)) * ∑ k ∈ Finset.univ.filter (· ∉ K), ‖dft N x k‖ ^ 2 ∧
-      ∑ n : ZMod N, ‖x n‖ ^ 2 =
-        ∑ n : ZMod N, ‖fnoProj N K x n‖ ^ 2 + ∑ n : ZMod N, ‖x n - fnoProj N K x n‖ ^ 2) ∧
-    (∀ {m : ℕ} (b : Fin m → ℝ) (x y : ℝ),
-      nerfDot (nerfEnc b x) (nerfEnc b y) = ∑ j : Fin m, Real.cos (b j * (x - y)) ∧
-      nerfDot (nerfEnc b x) (nerfEnc b x) = (m : ℝ))
-
-theorem haar_mra_orthogonal_unet_and_a49_witness :
-    (∀ (M : ℕ) (x : Fin (2 * M) → ℝ),
-      haarSynth M (haarCoarse M x) (haarDetail M x) = x ∧
-      (∑ k : Fin M, ((haarCoarse M x k) ^ 2 + (haarDetail M x k) ^ 2)) =
-        ∑ i : Fin (2 * M), (x i) ^ 2 ∧
-      (∑ i : Fin (2 * M), (x i - haarSynth M (haarCoarse M x) 0 i) ^ 2) =
-        ∑ k : Fin M, (haarDetail M x k) ^ 2) ∧
-    (∀ (M : ℕ),
-      let alt : Fin (2 * M) → ℝ := fun i => if i.val % 2 = 0 then 1 else -1
-      haarCoarse M alt = 0 ∧
-      haarSynth M (haarCoarse M alt) 0 = 0 ∧
-      ∑ i : Fin (2 * M), (alt i - haarSynth M (haarCoarse M alt) 0 i) ^ 2 = (2 * M : ℝ)) ∧
-    (∀ (L : ℕ) (x : Fin (2 ^ L) → ℝ),
-      (haarPyramidRoot L x) ^ 2 + haarPyramidDetailEnergy L x =
-        ∑ i : Fin (2 ^ L), (x i) ^ 2) ∧
-    (zSuppCard (diracComb 6 3) = 2 ∧
-     zSuppCard (dft 6 (diracComb 6 3)) = 3 ∧
-     zSuppCard (diracComb 6 3) * zSuppCard (dft 6 (diracComb 6 3)) = 6) ∧
-    (let u : ZMod 4 → ℂ := fun n => eChar 4 (((1 : ZMod 2).val : ZMod 4) * n)
-     let v : ZMod 4 → ℂ := fun n => eChar 4 ((((1 : ZMod 2).val + 2 : ℕ) : ZMod 4) * n)
-     subSample 4 2 2 u = subSample 4 2 2 v ∧
-     ∑ n : ZMod 4, ‖u n - v n‖ ^ 2 = 8) ∧
-    (let h : ZMod 4 → ℂ := fun n => if n = 0 ∨ n = 1 then (1 / 2 : ℂ) else 0
-     dft 4 h 0 = 1 ∧ dft 4 h 2 = 0) ∧
-    (let x : Fin (2 ^ 2) → ℝ := fun i =>
-       match i.val with | 0 => 1 | 1 => -1 | 2 => 3 | _ => 1
-     (haarPyramidRoot 2 x) ^ 2 = 4 ∧
-     haarPyramidDetailEnergy 2 x = 8 ∧
-     ∑ i : Fin (2 ^ 2), (x i) ^ 2 = 12)
 
 ```

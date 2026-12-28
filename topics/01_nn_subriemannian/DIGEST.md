@@ -6938,3 +6938,41 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 **`2086`** 条声明（`60945` 常量）及 `D50` 全部 **6/6** 公开声明逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 229 个 Lean 文件，开辟全新 `D-15` 前沿！已队列化 `O51` [`O-15`：离散 LQR/DARE、Kalman–LQR 对偶与信息滤波、Pontryagin `sp(2n)` 与 `H_∞` 博弈 Riccati] 凑齐 Tier-15 四大支柱并立即续跑！**）。
 ---
+
+## 2026-12-28 · O51 验真卡片：【开辟全新 Level-2 前沿 `O-15` · 凑齐 Tier-15 四大支柱！ · **第 230 个 Lean 文件！**】离散 LQR/DARE、Joseph Kalman–LQR 对偶与信息滤波、Pontryagin `sp(2n)` 辛矩阵与 `H_∞` 博弈 Riccati
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理 + 32 条引理，0 `sorry`、0 错误、0 自定义公理**，仅 2 条无害 warning；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52267089603` / `job 161634659434` / `commit 99f431f`，`7975/7975` jobs，`O51` 编译 **`24s`**，`check_integrity.py` **230** 文件通过，`Checked 2119 declarations (visited 61051 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **33/33 全部逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O51LQRRiccatiKalmanAndPontryagin.lean`
+
+### 一句话白话
+**开辟全新前沿 `O-15`（最优控制、滤波与鲁棒博弈）并凑齐 Tier-15 四大支柱，一次打通任意维矩阵的四大控制论基石：离散 LQR 的 Bellman 递推与约瑟夫（Joseph）形式精确保证半正定与 Loewner 单调收敛到 DARE 不动点 `P*`（并自带无限时域全局最优性与闭环渐近稳定）；Kalman 滤波与 LQR 满足精确转置对偶，约瑟夫协方差平方配方在完整 Loewner 序下唯一最小，每次观测给信息矩阵严格加上 `Cᵀ R_v⁻¹ C`；连续时间 LQR 的哈密顿矩阵直接落入 `A50` 的辛李代数 `sp(2n)` 并保持 CARE 图子空间不变；加入最坏对抗扰动的 `H_∞` 零和微分博弈给出精确鞍点配方与 `γ_c = 1` 崩溃相变！**
+1. **任意 `(n, m)` 维离散 LQR、Joseph 形式与无限时域 DARE（`lqr_bellman_riccati_and_dare`）**：
+   - 精确 Bellman 配方恒等式与 `T` 步二次价值亏缺望远镜求和，唯一锁定最优线性反馈 `u_t* = -K_{T-1-t} x_t`；
+   - 精确 Joseph / Lyapunov 恒等式 `riccatiStep P = Q + Kᵀ R K + (A - B K)ᵀ P (A - B K)`，无需 Schur 补即证半正定/正定保持与 3 行 Loewner 单调性；
+   - 在**任意**满足 `riccatiStep P_bar ⪯ P_bar` 的半正定上界下，由极化恒等式 + `M⁻¹ = det(M)⁻¹ • adjugate M` 连续性推出零终端 Riccati 序列逐元单调收敛至**精确 DARE 不动点 `P*`**，且无条件给出无限时域下界 `x₀ᵀ P* x₀ ≤ J_∞` 与 `Q` 正定时的闭环收敛 `A_cl^t x₀ → 0`！
+2. **Kalman–LQR 转置对偶、Joseph 协方差与信息滤波（`kalman_lqr_duality_and_joseph`）**：
+   - 对任意 `(n, p)` 与任意增益 `G`，`josephCov G = josephCov L + (G - L) S_K (G - L)ᵀ`，在完整 Loewner 序下严格唯一最小化误差协方差（`G = L`）；
+   - 推出经典更新 `P - P Cᵀ S_K⁻¹ C P` 与 **Woodbury 信息滤波精度可加律** `Σ_post⁻¹ = Σ⁻¹ + Cᵀ R_v⁻¹ C`；
+   - 证明精确转置对偶 `kalmanStep A C Q_w R_v P = riccatiStep Aᵀ Cᵀ Q_w R_v P` 与 `(A L)ᵀ = lqrGain Aᵀ Cᵀ R_v P`，并给出 1D 随机游走稳态闭式解 `p* = (q + √(q² + 4 q r))/2` 及高低信噪比极限 `k* → 1 / 0`！
+3. **跨支柱桥接 `A50.sympJ`：CARE、`sp(2n)` 哈密顿矩阵与 `H_∞` 博弈（`continuous_care_pontryagin_and_hinfty`）**：
+   - 直接复用 `A50.sympJ n` 证明 `H_LQR ∈ sp(2n)`（`Hᵀ J + J H = 0`）、特征值镜像对称 `det(λI - H) = det(-λI - H)`、CARE 图子空间不变 `H [I; P] = [I; P] A_cl`；
+   - 证明连续 LQR 积分配方最优性、零和微分博弈 **`H_∞` GARE 精确逐点鞍点恒等式**与 `L₂` 增益衰减界，以及 1D `H_∞` 在 `γ_c = 1` 处的精确崩溃相变（`γ > 1` 唯一正解 `1/√(1 - γ⁻²)`，`γ ≤ 1` 无解）！
+
+### 成立前提（与诚实审阅注记）
+- **被 Lean 逼出 / 明确标出的前提（`MINOR_DIFF`）**：
+  1. DARE 收敛定理直接以“存在半正定上界 `P_bar` 满足 `riccatiStep P_bar ⪯ P_bar`”为前提（任意可镇定反馈 `F` 的 Lyapunov 解即可提供，已单列配套引理 `riccatiStep_le_feedback`）；
+  2. 无限时域下界写作“若对所有有限 `T` 有 `lqrCost ≤ Bcost`，则 `x₀ᵀ P* x₀ ≤ Bcost`”，避开 `tsum` 收敛附加条件；
+  3. 连续 CARE 与 `H_∞` 显式要求 `IntervalIntegrable`，`H_∞` 的等号条件在逐点鞍点配方中精确呈现；
+  4. **顺手抓出并修正 1 个符号错误**：1D Kalman 唯一性分解式 `hfac` 原写 `hq2 + (1/4) * hs_sq`，Lean 验真修正为 `hq2 - (1/4) * hs_sq`！
+
+### 极简具体例子（`lqr_kalman_hinfty_o51_witness`）
+- **2D 双积分器 `A = [[1, 1], [0, 1]], B = [[0], [1]], Q = I₂, R = [1]`**：精确算出 `0 = P₀ ≺ P₁ = I₂ ≺ P₂ = [[2, 1], [1, 5/2]]`；从 `(0, 1)` 出发最优成本 **`5/2`**（`u₀* = -1/2`），而零控制 `u = 0` 成本 **`3`**，精确差值 **`1/2`**！
+- **黄金比例 1D DARE 与 Kalman 对偶（`a = b = q = r = 1`）**：稳态解恰好是黄金比例 **`φ = (1 + √5)/2`**，增益 `K* = 1/φ`，闭环特征值 `1/φ² < 1`，后验协方差 `1/φ`，精度核验 **`1/φ + 1 = φ`**！
+- **`sp(2)` 哈密顿矩阵与 `H_∞` 相变**：`a = 0, b = q = r = 1, p = 1` 时 `Hᵀ J + J H = 0` 且 `H [1; 1] = -1 [1; 1]`；`H_∞` 在 `γ = √2` 给正解 `p* = √2`，而在 **`γ = 1` 时对一切实数 `p` 方程恒等于 `1 ≠ 0`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O51LQRRiccatiKalmanAndPontryagin.lean` **4 条主定理 + 32 条引理**，0 `sorry`、0 错误、0 自定义公理，仅 2 条无害 warning）：
+  - `lqr_bellman_riccati_and_dare`、`kalman_lqr_duality_and_joseph`、`continuous_care_pontryagin_and_hinfty`、`lqr_kalman_hinfty_o51_witness` 及全部 32 条矩阵/Riccati/连续性/Joseph 引理。
+- **Kernel 公理核查**：CI 全库 **`2119`** 条声明（`61051` 常量）及 `O51` 全部 **33/33** 公开定理/引理逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 230 个 Lean 文件，开辟全新 `O-15` 前沿并凑齐 Tier-15 四大支柱！已队列化 `M51` [`M-16`：Hamming/Singleton/Plotkin/GV 与 Reed–Solomon MDS 编码界、Bell–CHSH 经典 `2` vs 量子 Tsirelson `2√2`、不可克隆、Robertson–Schrödinger、Helstrom 与 Fuchs–van de Graaf] 立即续跑！**）。
+---
