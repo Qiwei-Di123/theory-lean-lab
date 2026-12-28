@@ -932,7 +932,7 @@ theorem conjugate_gradient_krylov_and_chebyshev {n : ℕ}
       calc (∏ μ ∈ evs, (1 - Polynomial.C μ⁻¹ * Polynomial.X)).natDegree
           ≤ ∑ μ ∈ evs, (1 - Polynomial.C μ⁻¹ * Polynomial.X).natDegree :=
             Polynomial.natDegree_prod_le _ _
-        _ ≤ ∑ _μ ∈ evs, 1 := Finset.sum_le_sum fun μ _ => by
+        _ ≤ ∑ _μ ∈ evs, 1 := Finset.sum_le_sum (f := fun μ : ℝ => (1 - Polynomial.C μ⁻¹ * Polynomial.X).natDegree) fun μ _ => by
             refine (Polynomial.natDegree_sub_le _ _).trans (max_le (by simp) ?_)
             exact (Polynomial.natDegree_C_mul_le μ⁻¹ Polynomial.X).trans Polynomial.natDegree_X_le
         _ = evs.card := by simp
@@ -1444,19 +1444,8 @@ private lemma list_filter_length_eq_fin_card {α : Type*} (l : List α) (p : α 
     have hsplit : (Finset.univ.filter fun i : Fin (a :: t).length => p ((a :: t).get i) = true).card =
         (if p a = true then 1 else 0) +
           (Finset.univ.filter fun i : Fin t.length => p (t.get i) = true).card := by
-      rw [Fin.univ_succ, Finset.filter_cons]
-      have hmap : (Finset.univ.map (Fin.succEmb t.length)).filter
-            (fun i : Fin (t.length + 1) => p ((a :: t).get i) = true) =
-          (Finset.univ.filter fun i : Fin t.length => p (t.get i) = true).map
-            (Fin.succEmb t.length) := by
-        ext i; simp only [Finset.mem_filter, Finset.mem_map, Finset.mem_univ, true_and]
-        constructor
-        · rintro ⟨⟨j, rfl⟩, hj⟩; exact ⟨j, hj, rfl⟩
-        · rintro ⟨j, hj, rfl⟩; exact ⟨⟨j, rfl⟩, hj⟩
-      change (if p a = true then Finset.cons 0 _ _ else _).card = _
-      by_cases hpa : p a = true
-      · rw [if_pos hpa, Finset.card_cons, hmap, Finset.card_map]; simp [hpa, add_comm]
-      · rw [if_neg hpa, hmap, Finset.card_map]; simp [hpa]
+      simp only [Finset.card_filter]
+      exact Fin.sum_univ_succ (fun i : Fin (t.length + 1) => if p ((a :: t).get i) = true then 1 else 0)
     rw [List.filter_cons, hsplit]
     cases h : p a <;> simp [h, ih, add_comm]
 
@@ -2443,7 +2432,7 @@ theorem kaczmarz_cg_huber_blackwell_o54_witness :
       dsimp only
       rw [show (PN ∘ PM)^[s + 1] e1 = ((1 / 2 : ℝ) ^ (2 * s + 1)) • eN from hiter s,
         norm_smul, Real.norm_of_nonneg (by positivity), heN_norm, mul_one]
-      congr 1; omega
+      congr 1
   · -- (3) Huber, Median & Geometric Median witnesses
     have hhub := huber_median_and_geometric_median_breakdown.1 (δ := 1) one_pos
     have hd1 : HasDerivAt (huber 1) 1 1 := by
