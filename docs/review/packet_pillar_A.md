@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8e7cdb8`, committed `2026-12-28 07:54:10 +0000`)
-- **Generated**: `2026-12-28 07:58 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 227 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `227` Lean files (`171,197` lines), **`1422`** public `theorem` declarations, **`624`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=49 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1e3419a`, committed `2026-12-28 08:23:53 +0000`)
+- **Generated**: `2026-12-28 08:29 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 228 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `228` Lean files (`172,601` lines), **`1426`** public `theorem` declarations, **`652`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=49 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=2
 
 ---
-## All 48 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 49 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -4054,5 +4054,155 @@ theorem haar_mra_orthogonal_unet_and_a49_witness :
      (haarPyramidRoot 2 x) ^ 2 = 4 ∧
      haarPyramidDetailEnergy 2 x = 8 ∧
      ∑ i : Fin (2 ^ 2), (x i) ^ 2 = 12)
+
+```
+
+### `A50` — A50 (`A-15` | NEW Level-2 Frontier: Hamiltonian/Symplectic Neural Nets, Continuous Adjoint ODEs & RealNVP Flows)
+*File*: `TheoryLab/NNSubRiemannian/A50HamiltonianSymplecticAdjointAndRealNVP.lean` (1404 lines | 4 theorems, 28 lemmas, 30 defs)
+
+```lean
+theorem hamiltonian_conservation_and_liouville
+    {d : ℕ} (H : (Fin d ⊕ Fin d → ℝ) → ℝ) (gH : (Fin d ⊕ Fin d → ℝ) → (Fin d ⊕ Fin d → ℝ))
+    (γ : ℝ → Fin d ⊕ Fin d → ℝ) (s : Set ℝ)
+    (hs_open : IsOpen s) (hs_conn : IsPreconnected s)
+    (hH_diff : ∀ t ∈ s, HasFDerivAt H (dotCLM (gH (γ t))) (γ t))
+    (hγ_ode : ∀ t ∈ s, HasDerivAt γ (hamField d gH (γ t)) t)
+    {t₀ t : ℝ} (ht₀ : t₀ ∈ s) (ht : t ∈ s) :
+    (∀ τ ∈ s, HasDerivAt (fun r => H (γ r)) 0 τ) ∧
+    H (γ t) = H (γ t₀) ∧
+    (∀ (Hmat : ℝ → Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin d) ℝ)
+       (u v : ℝ → Fin d ⊕ Fin d → ℝ)
+       (Φ : ℝ → Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin d) ℝ),
+      (∀ τ ∈ s, (Hmat τ)ᵀ = Hmat τ) →
+      (∀ τ ∈ s, ∀ i, HasDerivAt (fun r => u r i) (((sympJ d * Hmat τ) *ᵥ u τ) i) τ) →
+      (∀ τ ∈ s, ∀ i, HasDerivAt (fun r => v r i) (((sympJ d * Hmat τ) *ᵥ v τ) i) τ) →
+      (∀ τ ∈ s, ∀ i j, HasDerivAt (fun r => Φ r i j) ((sympJ d * Hmat τ * Φ τ) i j) τ) →
+      Φ t₀ = 1 →
+      (∀ τ ∈ s, HasDerivAt (fun r => sympForm d (u r) (v r)) 0 τ) ∧
+      sympForm d (u t) (v t) = sympForm d (u t₀) (v t₀) ∧
+      IsSymplectic d (Φ t)) ∧
+    (∀ (z : Fin d ⊕ Fin d → ℝ), ContDiffAt ℝ 2 H z →
+      Matrix.trace (sympJ d * hessMat H z) = 0 ∧
+      (∑ i : Fin d, partDeriv (Sum.inl i) (fun w => partDeriv (Sum.inr i) H w) z +
+       ∑ i : Fin d, partDeriv (Sum.inr i) (fun w => -partDeriv (Sum.inl i) H w) z) = 0) ∧
+    (∀ {N D : ℕ} (m : Fin N → ℝ) (φ φ' : Fin N → Fin N → ℝ → ℝ)
+       (q p : ℝ → Fin N → Fin D → ℝ),
+      (∀ i, 0 < m i) →
+      (∀ i j r, φ i j r = φ j i r) →
+      (∀ i j r, φ' i j r = φ' j i r) →
+      (∀ i j r, HasDerivAt (φ i j) (φ' i j r) r) →
+      (∀ τ ∈ s, ∀ i α, HasDerivAt (fun r => q r i α) (p τ i α / m i) τ) →
+      (∀ τ ∈ s, ∀ i α, HasDerivAt (fun r => p r i α) (nBodyForce φ' (q τ) i α) τ) →
+      (∀ τ ∈ s, HasDerivAt (fun r => nBodyEnergy m φ (q r) (p r)) 0 τ) ∧
+      nBodyEnergy m φ (q t) (p t) = nBodyEnergy m φ (q t₀) (p t₀) ∧
+      (∀ α, nBodyLinMom (p t) α = nBodyLinMom (p t₀) α) ∧
+      (∀ α β, nBodyAngMom (q t) (p t) α β = nBodyAngMom (q t₀) (p t₀) α β))
+
+theorem leapfrog_symplectic_vs_euler_blowup
+    {d : ℕ} (h : ℝ) (F : (Fin d → ℝ) → (Fin d → ℝ))
+    (z : Fin d ⊕ Fin d → ℝ)
+    (A₀ A₁ : Matrix (Fin d) (Fin d) ℝ)
+    (hF₀ : HasFDerivAt F (matCLM A₀) (fun j => z (Sum.inl j)))
+    (hF₁ : HasFDerivAt F (matCLM A₁)
+      (fun j => driftStep h (kickStep (h / 2) F z) (Sum.inl j)))
+    (hA₀ : A₀ᵀ = A₀) (hA₁ : A₁ᵀ = A₁) :
+    let DF := kickJac (h / 2) A₁ * driftJac d h * kickJac (h / 2) A₀
+    HasFDerivAt (leapfrogStep h F) (matCLM DF) z ∧
+    IsSymplectic d DF ∧
+    DF.det = 1 ∧
+    (∀ t : ℕ, IsSymplectic d (DF ^ t) ∧ (DF ^ t).det = 1) ∧
+    leapfrogStep (-h) F (leapfrogStep h F z) = z ∧
+    flipP (leapfrogStep h F (flipP (leapfrogStep h F z))) = z ∧
+    (∀ (ω h' : ℝ) (z₀ : ℝ × ℝ), 0 < ω →
+      (∀ t : ℕ, shadowHarmH ω h' ((leapfrogHarm ω h')^[t] z₀) = shadowHarmH ω h' z₀) ∧
+      (|h'| * ω < 2 → ∀ t : ℕ,
+        (1 - h' ^ 2 * ω ^ 2 / 4) * harmH ω z₀ ≤ harmH ω ((leapfrogHarm ω h')^[t] z₀) ∧
+        harmH ω ((leapfrogHarm ω h')^[t] z₀) ≤ harmH ω z₀ / (1 - h' ^ 2 * ω ^ 2 / 4)) ∧
+      (h' * ω = 2 → ∀ t : ℕ,
+        ((leapfrogHarm ω h')^[t + 1] (1, ω)).1 = (-1 : ℝ) ^ t * (2 * (t : ℝ) + 1) ∧
+        ((leapfrogHarm ω h')^[t + 1] (1, ω)).2 = (-1 : ℝ) ^ (t + 1) * ω) ∧
+      (2 < |h'| * ω → ∃ v : ℝ × ℝ, 0 < harmH ω v ∧
+        Tendsto (fun t : ℕ => harmH ω ((leapfrogHarm ω h')^[t] v)) atTop atTop) ∧
+      (eulerHarmMat ω h').det = 1 + h' ^ 2 * ω ^ 2 ∧
+      (∀ t : ℕ, harmH ω ((eulerHarm ω h')^[t] z₀) = (1 + h' ^ 2 * ω ^ 2) ^ t * harmH ω z₀) ∧
+      (h' ≠ 0 → 0 < harmH ω z₀ →
+        Tendsto (fun t : ℕ => harmH ω ((eulerHarm ω h')^[t] z₀)) atTop atTop))
+
+theorem continuous_adjoint_and_realnvp_flows
+    {d p : ℕ} (T : ℝ)
+    (Jx : ℝ → Matrix (Fin d) (Fin d) ℝ) (Jθ : ℝ → Matrix (Fin d) (Fin p) ℝ)
+    (δx a : ℝ → Fin d → ℝ) (gL : Fin d → ℝ) (δθ : Fin p → ℝ)
+    (hδx0 : δx 0 = 0) (haT : a T = gL)
+    (hδx : ∀ t ∈ Set.uIcc (0 : ℝ) T, ∀ i,
+      HasDerivAt (fun r => δx r i) ((Jx t *ᵥ δx t + Jθ t *ᵥ δθ) i) t)
+    (ha : ∀ t ∈ Set.uIcc (0 : ℝ) T, ∀ i,
+      HasDerivAt (fun r => a r i) ((-(Jx t)ᵀ *ᵥ a t) i) t)
+    (hint : IntervalIntegrable (fun t => dotProduct (a t) (Jθ t *ᵥ δθ))
+      MeasureTheory.volume 0 T) :
+    (∀ t ∈ Set.uIcc (0 : ℝ) T,
+      HasDerivAt (fun r => dotProduct (a r) (δx r)) (dotProduct (a t) (Jθ t *ᵥ δθ)) t) ∧
+    dotProduct gL (δx T) = ∫ t in (0 : ℝ)..T, dotProduct (a t) (Jθ t *ᵥ δθ) ∧
+    dotProduct gL (δx T) = -∫ t in T..(0 : ℝ), dotProduct (a t) (Jθ t *ᵥ δθ) ∧
+    (∀ (K : ℕ) (h : ℝ) (JxD : ℕ → Matrix (Fin d) (Fin d) ℝ)
+       (JθD : ℕ → Matrix (Fin d) (Fin p) ℝ),
+      dotProduct gL (resFwd h JxD JθD δθ K) =
+      dotProduct (∑ k ∈ Finset.range K, h • ((JθD k)ᵀ *ᵥ resAdj h JxD gL K (k + 1))) δθ) ∧
+    (∀ {d₁ d₂ : ℕ} (s t : (Fin d₁ → ℝ) → (Fin d₂ → ℝ))
+       (Js Jt : Matrix (Fin d₂) (Fin d₁) ℝ) (x y : Fin d₁ ⊕ Fin d₂ → ℝ),
+      realNVPInv s t (realNVP s t x) = x ∧
+      realNVP s t (realNVPInv s t y) = y ∧
+      (HasFDerivAt s (matCLM Js) (fun i => x (Sum.inl i)) →
+       HasFDerivAt t (matCLM Jt) (fun i => x (Sum.inl i)) →
+       HasFDerivAt (realNVP s t) (matCLM (realNVPJac s Js Jt x)) x ∧
+       (realNVPJac s Js Jt x).det = ∏ j : Fin d₂, Real.exp (s (fun i => x (Sum.inl i)) j) ∧
+       0 < (realNVPJac s Js Jt x).det ∧
+       Real.log |(realNVPJac s Js Jt x).det| = ∑ j : Fin d₂, s (fun i => x (Sum.inl i)) j) ∧
+      (realNVPJac (fun _ : Fin d₁ → ℝ => (0 : Fin d₂ → ℝ)) 0 Jt x).det = 1 ∧
+      Real.log |(realNVPJac (fun _ : Fin d₁ → ℝ => (0 : Fin d₂ → ℝ)) 0 Jt x).det| = 0) ∧
+    (∀ {d₁ d₂ : ℕ} (L : ℕ)
+       (sLayers : Fin L → (Fin d₁ → ℝ) → (Fin d₂ → ℝ))
+       (JsLayers JtLayers : Fin L → Matrix (Fin d₂) (Fin d₁) ℝ)
+       (σLayers : Fin L → Equiv.Perm (Fin d₁ ⊕ Fin d₂))
+       (xs : Fin L → Fin d₁ ⊕ Fin d₂ → ℝ)
+       (pZ : ℝ), 0 < pZ →
+      let Jtot := (List.finRange L).foldl
+        (fun acc k => permMat (σLayers k) * realNVPJac (sLayers k) (JsLayers k) (JtLayers k) (xs k) * acc) 1
+      Real.log (pZ * |Jtot.det|) =
+      Real.log pZ + ∑ k : Fin L, ∑ j : Fin d₂, sLayers k (fun i => xs k (Sum.inl i)) j)
+
+theorem symplectic_realnvp_a50_witness :
+    ((∀ t : ℕ, shadowHarmH 1 1 ((leapfrogHarm 1 1)^[t] (1, 0)) = 3 / 8 ∧
+      (3 / 8 : ℝ) ≤ harmH 1 ((leapfrogHarm 1 1)^[t] (1, 0)) ∧
+      harmH 1 ((leapfrogHarm 1 1)^[t] (1, 0)) ≤ 2 / 3) ∧
+     (∀ t : ℕ, harmH 1 ((eulerHarm 1 1)^[t] (1, 0)) = (2 : ℝ) ^ t / 2) ∧
+     harmH 1 ((eulerHarm 1 1)^[10] (1, 0)) = 512) ∧
+    (let JxD : ℕ → Matrix (Fin 2) (Fin 2) ℝ :=
+       fun k => if k = 0 then ![![0, 1], ![-1, 0]] else ![![1, 0], ![0, 2]]
+     let JθD : ℕ → Matrix (Fin 2) (Fin 1) ℝ :=
+       fun k => if k = 0 then ![![1], ![0]] else ![![0], ![1]]
+     let gL : Fin 2 → ℝ := ![1, 1]
+     let δθ : Fin 1 → ℝ := ![1]
+     dotProduct gL (resFwd (1 / 2) JxD JθD δθ 2) = 5 / 4 ∧
+     dotProduct (∑ k ∈ Finset.range 2, (1 / 2 : ℝ) • ((JθD k)ᵀ *ᵥ resAdj (1 / 2) JxD gL 2 (k + 1))) δθ = 5 / 4) ∧
+    (let s : (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun u => ![u 0, -u 1]
+     let t : (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun u => ![u 0 + 1, u 1 ^ 2]
+     let x : Fin 2 ⊕ Fin 2 → ℝ := Sum.elim ![1, 2] ![3, 4]
+     realNVPInv s t (realNVP s t x) = x ∧
+     (realNVPJac s ![![1, 0], ![0, -1]] ![![1, 0], ![0, 4]] x).det = Real.exp (-1) ∧
+     Real.log |(realNVPJac s ![![1, 0], ![0, -1]] ![![1, 0], ![0, 4]] x).det| = -1 ∧
+     (realNVPJac (fun _ : Fin 2 → ℝ => (0 : Fin 2 → ℝ)) 0 0 x).det = 1) ∧
+    (let m : Fin 2 → ℝ := fun _ => 1
+     let φ : Fin 2 → Fin 2 → ℝ → ℝ := fun i j r => if i = j then 0 else r / 4
+     let φ' : Fin 2 → Fin 2 → ℝ → ℝ := fun i j _ => if i = j then 0 else 1 / 4
+     let q : ℝ → Fin 2 → Fin 2 → ℝ := fun τ i =>
+       if i = 0 then ![Real.cos τ, Real.sin τ] else ![-Real.cos τ, -Real.sin τ]
+     let p : ℝ → Fin 2 → Fin 2 → ℝ := fun τ i =>
+       if i = 0 then ![-Real.sin τ, Real.cos τ] else ![Real.sin τ, -Real.cos τ]
+     ∀ τ : ℝ,
+       (∀ i α, HasDerivAt (fun r => q r i α) (p τ i α / m i) τ) ∧
+       (∀ i α, HasDerivAt (fun r => p r i α) (nBodyForce φ' (q τ) i α) τ) ∧
+       nBodyEnergy m φ (q τ) (p τ) = 2 ∧
+       (∀ α, nBodyLinMom (p τ) α = 0) ∧
+       nBodyAngMom (q τ) (p τ) 0 1 = 2)
 
 ```

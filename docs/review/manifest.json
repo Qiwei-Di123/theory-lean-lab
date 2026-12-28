@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "8e7cdb8",
-  "commit_date": "2026-12-28 07:54:10 +0000",
-  "generated_at": "2026-12-28 07:58 UTC",
+  "commit_sha": "1e3419a",
+  "commit_date": "2026-12-28 08:23:53 +0000",
+  "generated_at": "2026-12-28 08:29 UTC",
   "integrity_passed": true,
-  "total_lean_files": 227,
-  "total_lines": 171197,
-  "total_theorems": 1422,
-  "total_lemmas": 624,
+  "total_lean_files": 228,
+  "total_lines": 172601,
+  "total_theorems": 1426,
+  "total_lemmas": 652,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 48,
+    "A": 49,
     "O": 49,
     "D": 48,
     "M": 49
   },
   "recent_modules": [
+    {
+      "id": "A50",
+      "title": "A50 (`A-15` | NEW Level-2 Frontier: Hamiltonian/Symplectic Neural Nets, Continuous Adjoint ODEs & RealNVP Flows)",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/A50HamiltonianSymplecticAdjointAndRealNVP.lean"
+    },
     {
       "id": "M50",
       "title": "M50 (`M-15` | NEW Level-2 Frontier: High-Dimensional Sparsity, Compressed Sensing (`NSP iff` / `RIP`), Lasso Fast Rate & Nuclear-Norm SVT)",
@@ -71,32 +77,26 @@
       "title": "M47 (`M-13` | NEW Level-2 Frontier: Statistical Estimation, Minimax Lower Bounds & Shrinkage Dominance)",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/M47MinimaxLowerBoundsCramerRaoAndJamesStein.lean"
-    },
-    {
-      "id": "O47",
-      "title": "O47 (`O-12` | NEW Level-2 Frontier: Monotone Operators, Splitting, ADMM & Primal–Dual Optimization)",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/O47MonotoneOperatorsSplittingAndADMM.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 114.0,
-      "est_tokens": 32584
+      "size_kb": 117.5,
+      "est_tokens": 33607
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 42.8,
-      "est_tokens": 11472
+      "size_kb": 43.7,
+      "est_tokens": 11724
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 234.0,
-      "est_tokens": 63125
+      "size_kb": 243.2,
+      "est_tokens": 65601
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1298.4,
-      "est_tokens": 352810
+      "size_kb": 1307.6,
+      "est_tokens": 355286
     }
   }
 }

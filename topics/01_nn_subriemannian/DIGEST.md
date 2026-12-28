@@ -6861,3 +6861,41 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 **`2048`** 条声明（`56745` 常量）及 `M50` 全部 **20/20** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 227 个 Lean 文件，开辟全新 `M-15` 前沿！本轮已连破 `O-14` / `M-15` 两大全新前沿，已队列化 `A50` [`A-15`：Hamiltonian/辛神经网络、Leapfrog vs Euler 爆炸、连续伴随 ODE 与 RealNVP 可逆流] 供下一小时自动接续！**）。
 ---
+
+## 2026-12-28 · A50 验真卡片：【开辟全新 Level-2 前沿 `A-15` · **第 228 个 Lean 文件！**】哈密顿/辛神经网络、Leapfrog 影子哈密顿量 vs Euler 爆炸、Neural-ODE 连续伴随与 RealNVP 可逆流
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理 + 28 条引理，0 `sorry`、0 错误、0 自定义公理**；3 条无害 unused-simp-arg 警告 + 1 条 `ring_nf` info；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52256189570` / `job 161598732963` / `commit 1e3419a`，`7973/7973` jobs，`A50` 编译 **`25s`**，`TheoryLab` **`3.6s`**，`check_integrity.py` **228** 文件通过，`Checked 2080 declarations (visited 60926 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **32/32 全部逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A50HamiltonianSymplecticAdjointAndRealNVP.lean`
+
+### 一句话白话
+**开辟全新前沿 `A-15`（物理启发/辛/哈密顿神经网络、连续伴随 ODE 与可逆规范化流），一次锁死物理与生成模型架构的四大结构守恒基石：哈密顿流严格守恒能量、辛形式与相空间体积（Liouville `div = 0`）及 `N` 体线/角动量；蛙跳积分（Störmer–Verlet / Leapfrog）精确保辛保体积且对简谐振子存在永久守恒的影子哈密顿量，而显式欧拉对一切步长 `h ≠ 0` 必然指数爆炸；Neural-ODE 连续伴随灵敏度与 `K` 步残差欧拉反向传播精确一致；RealNVP 仿射耦合层无需子网可逆即有闭式双侧逆与 `O(d)` 对角和 `log |det J|`（NICE 保体积）！**
+1. **哈密顿守恒、辛切流、Liouville 与 `N` 体诺特守恒（`hamiltonian_conservation_and_liouville`）**：
+   - 用三剪切分解零排列符号证明 `det(J) = 1`，并对任意可微 `2d` 维哈密顿量证明能量守恒、线性化切流辛 2-形式与基本解矩阵 `Φ(t)ᵀ J Φ(t) = J` 不变性；
+   - 通过 `C²` Schwarz/Clairaut 混合偏导对称性 `partDeriv2_comm` 直接推出 `div(X_H) = trace(J · Hess H) = 0`；
+   - 对任意 `N` 体、`D` 维对称两两势能 `V(q) = ½ ∑ φ_{ij}(‖q_i - q_j‖²)` 证明能量 `H`、总动量 `P_α` 与**全部**角动量分量 `L_{αβ}` 守恒！
+2. **蛙跳保辛 vs 显式欧拉爆炸（`leapfrog_symplectic_vs_euler_blowup`）**：
+   - 对任意 `d` 维 kick-drift-kick 蛙跳步证明精确 Fréchet 导数、`det DF = 1`、保辛性（并证 `kickJac_isSymplectic_iff`：`τ = 0 ∨ Aᵀ = A`，揭示为何 HNN 必须学势能梯度 `F = -∇V`！）、精确逆映射 `leapfrogStep (-h) ∘ leapfrogStep h = id` 及动量翻转时间可逆性 `flipP ∘ leapfrogStep h ∘ flipP ∘ leapfrogStep h = id`；
+   - 对任意频率 `ω > 0` 简谐振子证明精确影子哈密顿量 `H_h = ½(p² + ω²(1 - h²ω²/4)q²)` 对所有步数 `t` 严格守恒：`|h|ω < 2` 永久双侧有界、`hω = 2` 边界线性漂移、`|h|ω > 2` 特征向量指数发散；而显式欧拉 `det = 1 + h²ω² > 1` 且能量精确等于 `(1 + h²ω²)^t H₀ → +∞`！
+3. **Neural-ODE 连续伴随、离散反传与 RealNVP 可逆流（`continuous_adjoint_and_realnvp_flows`）**：
+   - 证明前向灵敏度与反向伴随 `a' = -J_xᵀ a` 的精确逐点恒等式 `d/dt ⟨a(t), δx(t)⟩ = +⟨a(t), J_θ(t) δθ⟩` 与 FTC 积分式（`gL ⬝ᵥ δx(T) = ∫_0^T aᵀ J_θ δθ = -∫_T^0 aᵀ J_θ δθ`）；
+   - 对任意 `K, h, Jx, Jθ` 证明 `K` 步残差欧拉反向传播与前向灵敏度精确相等；
+   - 证明 RealNVP 双侧闭式逆、块下三角 `HasFDerivAt` 雅可比、`det J = ∏ exp(s_j) > 0`、`log |det J| = ∑ s_j`、NICE（`s ≡ 0`）保体积，以及带任意置换 `Equiv.Perm` 的 `L` 层复合对数似然公式！
+
+### 成立前提（与诚实审阅注记 — 抓出 2 个真实错误！）
+- **形式化抓出的 2 个真实错误**：
+  1. **连续伴随符号错误**：原排队摘要写成 `d/dt ⟨a, δx⟩ = -⟨a, ∂_θ f δθ⟩`，但沿 `a' = -J_xᵀ a` 前向求导时精确为 **`+⟨a, J_θ δθ⟩`**（负号只在反向时间 / Chen et al. 的 `-∫_T^0 aᵀ ∂_θ f dt` 中出现）；
+  2. **蛙跳时间可逆性公式错误**：原草稿 `leapfrogStep (-h) F (flipP (leapfrogStep h F z)) = flipP z` 在 Lean 验真中被抓出错误——`flipP` 翻转 `p` 的同时把步长取 `-h` 会让两次半踢叠加而非抵消！已改为同时锁死两条精确真等式：`leapfrogStep (-h) F (leapfrogStep h F z) = z` 与 `flipP (leapfrogStep h F (flipP (leapfrogStep h F z))) = z`。
+- **透明前提说明**：评定为 **`MINOR_DIFF`**（`Hmat` 作为切流线性化参数显式传入；`N` 体逐点代数中 `_hm : ∀ i, 0 < m i` 与 `hφsym` 为物理完整性假设未在代数内部使用；多层 RealNVP 直接在链式法则雅可比乘积上证对数行列式换元公式，未构建 `MeasureTheory` 测度推前）。
+
+### 极简具体例子（`symplectic_realnvp_a50_witness`）
+- **简谐振子 `ω = 1, h = 1` 初值 `(1, 0)`**：蛙跳影子能量恒等于 **`3/8`**、真实能量永居 **`[3/8, 2/3]`**；显式欧拉精确 **`2^t / 2`**，`t = 10` 飙升至 **`512 > 2/3`**！
+- **2 步残差欧拉伴随**：前向灵敏度与反向传播精确双双等于 **`5/4`**！
+- **4D RealNVP**：`s(u) = (u₀, -u₁)` 在 `(1, 2, 3, 4)` 精确可逆，**`det J = exp(-1)`、`log |det J| = -1`**，NICE 下 **`det J = 1`**！
+- **2 体 2D 圆轨道**：`H = 2`、`P = 0`、非零角动量 **`L_{01} = 2`** 永久守恒！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A50HamiltonianSymplecticAdjointAndRealNVP.lean` **4 条主定理 + 28 条引理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `hamiltonian_conservation_and_liouville`、`kickJac_isSymplectic_iff`、`leapfrog_symplectic_vs_euler_blowup`、`continuous_adjoint_and_realnvp_flows`、`symplectic_realnvp_a50_witness` 及全部 27 条基础辅助引理。
+- **Kernel 公理核查**：CI 全库 **`2080`** 条声明（`60926` 常量）及 `A50` 全部 **32/32** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 228 个 Lean 文件，开辟全新 `A-15` 前沿！已队列化 `D50` [`D-15`：Lorenz 耗散收缩与全局吸引椭球、Hopf 超/亚临界分岔、Lotka–Volterra 周期平均与捕鱼法则、SIR/SIS `R₀ = 1` 流行病相变] 立即续跑！**）。
+---

@@ -20,14 +20,166 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8e7cdb8`, committed `2026-12-28 07:54:10 +0000`)
-- **Generated**: `2026-12-28 07:58 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 227 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `227` Lean files (`171,197` lines), **`1422`** public `theorem` declarations, **`624`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=49 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1e3419a`, committed `2026-12-28 08:23:53 +0000`)
+- **Generated**: `2026-12-28 08:29 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 228 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `228` Lean files (`172,601` lines), **`1426`** public `theorem` declarations, **`652`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=49 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A50` — A50 (`A-15` | NEW Level-2 Frontier: Hamiltonian/Symplectic Neural Nets, Continuous Adjoint ODEs & RealNVP Flows)
+*File*: `TheoryLab/NNSubRiemannian/A50HamiltonianSymplecticAdjointAndRealNVP.lean` (1404 lines | 4 theorems, 28 lemmas, 30 defs)
+
+**Definitions**: `dotCLM`, `matCLM`, `basisVec`, `partDeriv`, `hessMat`, `sympJ`, `sympForm`, `IsSymplectic`, `hamField`, `nBodyEnergy`, `nBodyLinMom`, `nBodyAngMom`, `nBodyForce`, `kickStep`, `driftStep`, `flipP`, `leapfrogStep`, `kickJac`, ... (+12 more)
+
+```lean
+theorem hamiltonian_conservation_and_liouville
+    {d : ℕ} (H : (Fin d ⊕ Fin d → ℝ) → ℝ) (gH : (Fin d ⊕ Fin d → ℝ) → (Fin d ⊕ Fin d → ℝ))
+    (γ : ℝ → Fin d ⊕ Fin d → ℝ) (s : Set ℝ)
+    (hs_open : IsOpen s) (hs_conn : IsPreconnected s)
+    (hH_diff : ∀ t ∈ s, HasFDerivAt H (dotCLM (gH (γ t))) (γ t))
+    (hγ_ode : ∀ t ∈ s, HasDerivAt γ (hamField d gH (γ t)) t)
+    {t₀ t : ℝ} (ht₀ : t₀ ∈ s) (ht : t ∈ s) :
+    (∀ τ ∈ s, HasDerivAt (fun r => H (γ r)) 0 τ) ∧
+    H (γ t) = H (γ t₀) ∧
+    (∀ (Hmat : ℝ → Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin d) ℝ)
+       (u v : ℝ → Fin d ⊕ Fin d → ℝ)
+       (Φ : ℝ → Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin d) ℝ),
+      (∀ τ ∈ s, (Hmat τ)ᵀ = Hmat τ) →
+      (∀ τ ∈ s, ∀ i, HasDerivAt (fun r => u r i) (((sympJ d * Hmat τ) *ᵥ u τ) i) τ) →
+      (∀ τ ∈ s, ∀ i, HasDerivAt (fun r => v r i) (((sympJ d * Hmat τ) *ᵥ v τ) i) τ) →
+      (∀ τ ∈ s, ∀ i j, HasDerivAt (fun r => Φ r i j) ((sympJ d * Hmat τ * Φ τ) i j) τ) →
+      Φ t₀ = 1 →
+      (∀ τ ∈ s, HasDerivAt (fun r => sympForm d (u r) (v r)) 0 τ) ∧
+      sympForm d (u t) (v t) = sympForm d (u t₀) (v t₀) ∧
+      IsSymplectic d (Φ t)) ∧
+    (∀ (z : Fin d ⊕ Fin d → ℝ), ContDiffAt ℝ 2 H z →
+      Matrix.trace (sympJ d * hessMat H z) = 0 ∧
+      (∑ i : Fin d, partDeriv (Sum.inl i) (fun w => partDeriv (Sum.inr i) H w) z +
+       ∑ i : Fin d, partDeriv (Sum.inr i) (fun w => -partDeriv (Sum.inl i) H w) z) = 0) ∧
+    (∀ {N D : ℕ} (m : Fin N → ℝ) (φ φ' : Fin N → Fin N → ℝ → ℝ)
+       (q p : ℝ → Fin N → Fin D → ℝ),
+      (∀ i, 0 < m i) →
+      (∀ i j r, φ i j r = φ j i r) →
+      (∀ i j r, φ' i j r = φ' j i r) →
+      (∀ i j r, HasDerivAt (φ i j) (φ' i j r) r) →
+      (∀ τ ∈ s, ∀ i α, HasDerivAt (fun r => q r i α) (p τ i α / m i) τ) →
+      (∀ τ ∈ s, ∀ i α, HasDerivAt (fun r => p r i α) (nBodyForce φ' (q τ) i α) τ) →
+      (∀ τ ∈ s, HasDerivAt (fun r => nBodyEnergy m φ (q r) (p r)) 0 τ) ∧
+      nBodyEnergy m φ (q t) (p t) = nBodyEnergy m φ (q t₀) (p t₀) ∧
+      (∀ α, nBodyLinMom (p t) α = nBodyLinMom (p t₀) α) ∧
+      (∀ α β, nBodyAngMom (q t) (p t) α β = nBodyAngMom (q t₀) (p t₀) α β))
+
+theorem leapfrog_symplectic_vs_euler_blowup
+    {d : ℕ} (h : ℝ) (F : (Fin d → ℝ) → (Fin d → ℝ))
+    (z : Fin d ⊕ Fin d → ℝ)
+    (A₀ A₁ : Matrix (Fin d) (Fin d) ℝ)
+    (hF₀ : HasFDerivAt F (matCLM A₀) (fun j => z (Sum.inl j)))
+    (hF₁ : HasFDerivAt F (matCLM A₁)
+      (fun j => driftStep h (kickStep (h / 2) F z) (Sum.inl j)))
+    (hA₀ : A₀ᵀ = A₀) (hA₁ : A₁ᵀ = A₁) :
+    let DF := kickJac (h / 2) A₁ * driftJac d h * kickJac (h / 2) A₀
+    HasFDerivAt (leapfrogStep h F) (matCLM DF) z ∧
+    IsSymplectic d DF ∧
+    DF.det = 1 ∧
+    (∀ t : ℕ, IsSymplectic d (DF ^ t) ∧ (DF ^ t).det = 1) ∧
+    leapfrogStep (-h) F (leapfrogStep h F z) = z ∧
+    flipP (leapfrogStep h F (flipP (leapfrogStep h F z))) = z ∧
+    (∀ (ω h' : ℝ) (z₀ : ℝ × ℝ), 0 < ω →
+      (∀ t : ℕ, shadowHarmH ω h' ((leapfrogHarm ω h')^[t] z₀) = shadowHarmH ω h' z₀) ∧
+      (|h'| * ω < 2 → ∀ t : ℕ,
+        (1 - h' ^ 2 * ω ^ 2 / 4) * harmH ω z₀ ≤ harmH ω ((leapfrogHarm ω h')^[t] z₀) ∧
+        harmH ω ((leapfrogHarm ω h')^[t] z₀) ≤ harmH ω z₀ / (1 - h' ^ 2 * ω ^ 2 / 4)) ∧
+      (h' * ω = 2 → ∀ t : ℕ,
+        ((leapfrogHarm ω h')^[t + 1] (1, ω)).1 = (-1 : ℝ) ^ t * (2 * (t : ℝ) + 1) ∧
+        ((leapfrogHarm ω h')^[t + 1] (1, ω)).2 = (-1 : ℝ) ^ (t + 1) * ω) ∧
+      (2 < |h'| * ω → ∃ v : ℝ × ℝ, 0 < harmH ω v ∧
+        Tendsto (fun t : ℕ => harmH ω ((leapfrogHarm ω h')^[t] v)) atTop atTop) ∧
+      (eulerHarmMat ω h').det = 1 + h' ^ 2 * ω ^ 2 ∧
+      (∀ t : ℕ, harmH ω ((eulerHarm ω h')^[t] z₀) = (1 + h' ^ 2 * ω ^ 2) ^ t * harmH ω z₀) ∧
+      (h' ≠ 0 → 0 < harmH ω z₀ →
+        Tendsto (fun t : ℕ => harmH ω ((eulerHarm ω h')^[t] z₀)) atTop atTop))
+
+theorem continuous_adjoint_and_realnvp_flows
+    {d p : ℕ} (T : ℝ)
+    (Jx : ℝ → Matrix (Fin d) (Fin d) ℝ) (Jθ : ℝ → Matrix (Fin d) (Fin p) ℝ)
+    (δx a : ℝ → Fin d → ℝ) (gL : Fin d → ℝ) (δθ : Fin p → ℝ)
+    (hδx0 : δx 0 = 0) (haT : a T = gL)
+    (hδx : ∀ t ∈ Set.uIcc (0 : ℝ) T, ∀ i,
+      HasDerivAt (fun r => δx r i) ((Jx t *ᵥ δx t + Jθ t *ᵥ δθ) i) t)
+    (ha : ∀ t ∈ Set.uIcc (0 : ℝ) T, ∀ i,
+      HasDerivAt (fun r => a r i) ((-(Jx t)ᵀ *ᵥ a t) i) t)
+    (hint : IntervalIntegrable (fun t => dotProduct (a t) (Jθ t *ᵥ δθ))
+      MeasureTheory.volume 0 T) :
+    (∀ t ∈ Set.uIcc (0 : ℝ) T,
+      HasDerivAt (fun r => dotProduct (a r) (δx r)) (dotProduct (a t) (Jθ t *ᵥ δθ)) t) ∧
+    dotProduct gL (δx T) = ∫ t in (0 : ℝ)..T, dotProduct (a t) (Jθ t *ᵥ δθ) ∧
+    dotProduct gL (δx T) = -∫ t in T..(0 : ℝ), dotProduct (a t) (Jθ t *ᵥ δθ) ∧
+    (∀ (K : ℕ) (h : ℝ) (JxD : ℕ → Matrix (Fin d) (Fin d) ℝ)
+       (JθD : ℕ → Matrix (Fin d) (Fin p) ℝ),
+      dotProduct gL (resFwd h JxD JθD δθ K) =
+      dotProduct (∑ k ∈ Finset.range K, h • ((JθD k)ᵀ *ᵥ resAdj h JxD gL K (k + 1))) δθ) ∧
+    (∀ {d₁ d₂ : ℕ} (s t : (Fin d₁ → ℝ) → (Fin d₂ → ℝ))
+       (Js Jt : Matrix (Fin d₂) (Fin d₁) ℝ) (x y : Fin d₁ ⊕ Fin d₂ → ℝ),
+      realNVPInv s t (realNVP s t x) = x ∧
+      realNVP s t (realNVPInv s t y) = y ∧
+      (HasFDerivAt s (matCLM Js) (fun i => x (Sum.inl i)) →
+       HasFDerivAt t (matCLM Jt) (fun i => x (Sum.inl i)) →
+       HasFDerivAt (realNVP s t) (matCLM (realNVPJac s Js Jt x)) x ∧
+       (realNVPJac s Js Jt x).det = ∏ j : Fin d₂, Real.exp (s (fun i => x (Sum.inl i)) j) ∧
+       0 < (realNVPJac s Js Jt x).det ∧
+       Real.log |(realNVPJac s Js Jt x).det| = ∑ j : Fin d₂, s (fun i => x (Sum.inl i)) j) ∧
+      (realNVPJac (fun _ : Fin d₁ → ℝ => (0 : Fin d₂ → ℝ)) 0 Jt x).det = 1 ∧
+      Real.log |(realNVPJac (fun _ : Fin d₁ → ℝ => (0 : Fin d₂ → ℝ)) 0 Jt x).det| = 0) ∧
+    (∀ {d₁ d₂ : ℕ} (L : ℕ)
+       (sLayers : Fin L → (Fin d₁ → ℝ) → (Fin d₂ → ℝ))
+       (JsLayers JtLayers : Fin L → Matrix (Fin d₂) (Fin d₁) ℝ)
+       (σLayers : Fin L → Equiv.Perm (Fin d₁ ⊕ Fin d₂))
+       (xs : Fin L → Fin d₁ ⊕ Fin d₂ → ℝ)
+       (pZ : ℝ), 0 < pZ →
+      let Jtot := (List.finRange L).foldl
+        (fun acc k => permMat (σLayers k) * realNVPJac (sLayers k) (JsLayers k) (JtLayers k) (xs k) * acc) 1
+      Real.log (pZ * |Jtot.det|) =
+      Real.log pZ + ∑ k : Fin L, ∑ j : Fin d₂, sLayers k (fun i => xs k (Sum.inl i)) j)
+
+theorem symplectic_realnvp_a50_witness :
+    ((∀ t : ℕ, shadowHarmH 1 1 ((leapfrogHarm 1 1)^[t] (1, 0)) = 3 / 8 ∧
+      (3 / 8 : ℝ) ≤ harmH 1 ((leapfrogHarm 1 1)^[t] (1, 0)) ∧
+      harmH 1 ((leapfrogHarm 1 1)^[t] (1, 0)) ≤ 2 / 3) ∧
+     (∀ t : ℕ, harmH 1 ((eulerHarm 1 1)^[t] (1, 0)) = (2 : ℝ) ^ t / 2) ∧
+     harmH 1 ((eulerHarm 1 1)^[10] (1, 0)) = 512) ∧
+    (let JxD : ℕ → Matrix (Fin 2) (Fin 2) ℝ :=
+       fun k => if k = 0 then ![![0, 1], ![-1, 0]] else ![![1, 0], ![0, 2]]
+     let JθD : ℕ → Matrix (Fin 2) (Fin 1) ℝ :=
+       fun k => if k = 0 then ![![1], ![0]] else ![![0], ![1]]
+     let gL : Fin 2 → ℝ := ![1, 1]
+     let δθ : Fin 1 → ℝ := ![1]
+     dotProduct gL (resFwd (1 / 2) JxD JθD δθ 2) = 5 / 4 ∧
+     dotProduct (∑ k ∈ Finset.range 2, (1 / 2 : ℝ) • ((JθD k)ᵀ *ᵥ resAdj (1 / 2) JxD gL 2 (k + 1))) δθ = 5 / 4) ∧
+    (let s : (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun u => ![u 0, -u 1]
+     let t : (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun u => ![u 0 + 1, u 1 ^ 2]
+     let x : Fin 2 ⊕ Fin 2 → ℝ := Sum.elim ![1, 2] ![3, 4]
+     realNVPInv s t (realNVP s t x) = x ∧
+     (realNVPJac s ![![1, 0], ![0, -1]] ![![1, 0], ![0, 4]] x).det = Real.exp (-1) ∧
+     Real.log |(realNVPJac s ![![1, 0], ![0, -1]] ![![1, 0], ![0, 4]] x).det| = -1 ∧
+     (realNVPJac (fun _ : Fin 2 → ℝ => (0 : Fin 2 → ℝ)) 0 0 x).det = 1) ∧
+    (let m : Fin 2 → ℝ := fun _ => 1
+     let φ : Fin 2 → Fin 2 → ℝ → ℝ := fun i j r => if i = j then 0 else r / 4
+     let φ' : Fin 2 → Fin 2 → ℝ → ℝ := fun i j _ => if i = j then 0 else 1 / 4
+     let q : ℝ → Fin 2 → Fin 2 → ℝ := fun τ i =>
+       if i = 0 then ![Real.cos τ, Real.sin τ] else ![-Real.cos τ, -Real.sin τ]
+     let p : ℝ → Fin 2 → Fin 2 → ℝ := fun τ i =>
+       if i = 0 then ![-Real.sin τ, Real.cos τ] else ![Real.sin τ, -Real.cos τ]
+     ∀ τ : ℝ,
+       (∀ i α, HasDerivAt (fun r => q r i α) (p τ i α / m i) τ) ∧
+       (∀ i α, HasDerivAt (fun r => p r i α) (nBodyForce φ' (q τ) i α) τ) ∧
+       nBodyEnergy m φ (q τ) (p τ) = 2 ∧
+       (∀ α, nBodyLinMom (p τ) α = 0) ∧
+       nBodyAngMom (q τ) (p τ) 0 1 = 2)
+
+```
 
 ### `M50` — M50 (`M-15` | NEW Level-2 Frontier: High-Dimensional Sparsity, Compressed Sensing (`NSP iff` / `RIP`), Lasso Fast Rate & Nuclear-Norm SVT)
 *File*: `TheoryLab/NNSubRiemannian/M50SparseRecoveryRIPLassoAndNuclearSVT.lean` (1950 lines | 4 theorems, 16 lemmas, 10 defs)
@@ -556,154 +708,5 @@ theorem martingale_concentration_m48_witness :
      9 * (2 * (5 : ℝ) ^ 2 / 100) < (5 : ℝ) ^ 2 / (2 * (1 + 1 * 5 / 3))) ∧
     (kellyLogGrowth (3 / 4) (1 / 2) = (3 / 4 : ℝ) * Real.log (3 / 2) + (1 / 4 : ℝ) * Real.log (1 / 2) ∧
      0 < kellyLogGrowth (3 / 4) (1 / 2))
-
-```
-
-### `O48` — O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)
-*File*: `TheoryLab/NNSubRiemannian/O48KKTSelfConcordanceAndFrankWolfe.lean` (1296 lines | 4 theorems, 7 lemmas, 6 defs)
-
-**Definitions**: `lagrangian`, `IsKKTSaddle`, `exactL1Penalty`, `quadL2Penalty`, `IsSelfConcordant1D`, `scOmega`
-
-```lean
-theorem kkt_saddle_and_penalty_dichotomy :
-    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar : X) (lamStar : Fin m → ℝ),
-      IsKKTSaddle f g xStar lamStar ↔
-        (∀ i, g i xStar ≤ 0) ∧ (∀ i, 0 ≤ lamStar i) ∧
-        (∀ x lam, (∀ i, 0 ≤ lam i) →
-          lagrangian f g xStar lam ≤ lagrangian f g xStar lamStar ∧
-          lagrangian f g xStar lamStar ≤ lagrangian f g x lamStar)) ∧
-    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar : X) (lamStar : Fin m → ℝ),
-      IsKKTSaddle f g xStar lamStar →
-      (∀ x, (∀ i, g i x ≤ 0) → f xStar ≤ f x) ∧
-      (∀ x lam, (∀ i, g i x ≤ 0) → (∀ i, 0 ≤ lam i) →
-        lagrangian f g xStar lam ≤ f xStar ∧ f xStar ≤ f x)) ∧
-    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar : X) (lamStar : Fin m → ℝ)
-      (rho : ℝ),
-      IsKKTSaddle f g xStar lamStar →
-      (∀ i, lamStar i ≤ rho) →
-      (∀ x, exactL1Penalty f g rho xStar ≤ exactL1Penalty f g rho x) ∧
-      ((∀ i, lamStar i < rho) →
-        ∀ x, (∀ y, exactL1Penalty f g rho x ≤ exactL1Penalty f g rho y) →
-          (∀ i, g i x ≤ 0) ∧ f x = f xStar)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
-      (f : E → ℝ) (g : Fin m → E → ℝ) (xStar v : E) (df : ℝ) (dg : Fin m → ℝ),
-      (∀ i, g i xStar ≤ 0) →
-      HasDerivAt (fun t : ℝ => f (xStar + t • v)) df 0 →
-      (∀ i, HasDerivAt (fun t : ℝ => g i (xStar + t • v)) (dg i) 0) →
-      df < 0 →
-      ∀ rho : ℝ, ¬ ∀ x : E, quadL2Penalty f g rho xStar ≤ quadL2Penalty f g rho x) ∧
-    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar xRho : X)
-      (lamStar : Fin m → ℝ) (rho : ℝ),
-      0 < rho →
-      IsKKTSaddle f g xStar lamStar →
-      quadL2Penalty f g rho xRho ≤ quadL2Penalty f g rho xStar →
-      ∑ i : Fin m, (max 0 (g i xRho)) ^ 2 ≤ 4 * (∑ i : Fin m, (lamStar i) ^ 2) / rho ^ 2) ∧
-    (∀ a μ rho : ℝ, 0 < a → 0 ≤ μ → 0 < rho →
-      (∀ r : ℝ, r < a → ∀ M : ℝ, ∃ x : ℝ, 0 ≤ x ∧
-        exactL1Penalty (fun t => -a * t) (fun _ : Fin 1 => fun t => t) r x < M) ∧
-      (let xRho := a / (μ + rho)
-       0 < xRho ∧
-       (∀ x : ℝ,
-         quadL2Penalty (fun t => (μ / 2) * t ^ 2 - a * t) (fun _ : Fin 1 => fun t => t) rho xRho ≤
-         quadL2Penalty (fun t => (μ / 2) * t ^ 2 - a * t) (fun _ : Fin 1 => fun t => t) rho x)))
-
-theorem self_concordant_barriers_and_newton :
-    IsSelfConcordant1D (fun x => -Real.log x) (fun x => -(x⁻¹)) (fun x => (x ^ 2)⁻¹)
-      (fun x => -2 * (x ^ 3)⁻¹) (Set.Ioi 0) ∧
-    (∀ {f f' f'' f''' g g' g'' g''' : ℝ → ℝ} {I : Set ℝ},
-      IsSelfConcordant1D f f' f'' f''' I →
-      IsSelfConcordant1D g g' g'' g''' I →
-      IsSelfConcordant1D (fun x => f x + g x) (fun x => f' x + g' x)
-        (fun x => f'' x + g'' x) (fun x => f''' x + g''' x) I) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
-      (a : Fin m → E) (b : Fin m → ℝ) (x y : E),
-      (∀ i, 0 < b i - inner ℝ (a i) x) →
-      (∑ i : Fin m, (inner ℝ (a i) (y - x) / (b i - inner ℝ (a i) x)) ^ 2) < 1 →
-      ∀ i, 0 < b i - inner ℝ (a i) y) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
-      (a : Fin m → E) (b : Fin m → ℝ) (x v : E) (I : Set ℝ),
-      (∀ t ∈ I, ∀ i, 0 < b i - inner ℝ (a i) (x + t • v)) →
-      (∃ i, inner ℝ (a i) v ≠ 0) →
-      IsSelfConcordant1D
-        (fun t => -∑ i : Fin m, Real.log (b i - inner ℝ (a i) (x + t • v)))
-        (fun t => ∑ i : Fin m, inner ℝ (a i) v / (b i - inner ℝ (a i) (x + t • v)))
-        (fun t => ∑ i : Fin m, (inner ℝ (a i) v / (b i - inner ℝ (a i) (x + t • v))) ^ 2)
-        (fun t => 2 * ∑ i : Fin m, (inner ℝ (a i) v / (b i - inner ℝ (a i) (x + t • v))) ^ 3) I) ∧
-    (∀ (f f' f'' f''' : ℝ → ℝ),
-      0 < f'' 0 →
-      let lam := |f' 0| / Real.sqrt (f'' 0)
-      let xPlus := -(1 / (1 + lam)) * (f' 0 / f'' 0)
-      IsSelfConcordant1D f f' f'' f''' (Set.uIcc 0 xPlus) →
-      f xPlus ≤ f 0 - scOmega lam) ∧
-    (∀ (f f' f'' f''' : ℝ → ℝ),
-      0 < f'' 0 →
-      let lam := |f' 0| / Real.sqrt (f'' 0)
-      let d := -f' 0 / f'' 0
-      lam < 1 →
-      IsSelfConcordant1D f f' f'' f''' (Set.uIcc 0 d) →
-      let lamPlus := |f' d| / Real.sqrt (f'' d)
-      lamPlus ≤ lam ^ 2 * (1 + lam) / (1 - lam) ∧
-      lam ^ 2 * (1 + lam) / (1 - lam) ≤ (lam / (1 - lam)) ^ 2 ∧
-      (0 < lam → lam < (3 - Real.sqrt 5) / 2 → lamPlus < lam)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
-      (f : E → ℝ) (gradF : E → E) (a : Fin m → E) (b : Fin m → ℝ)
-      (xMu x : E) (μ : ℝ),
-      0 < μ →
-      (∀ i, 0 < b i - inner ℝ (a i) xMu) →
-      (∀ i, inner ℝ (a i) x ≤ b i) →
-      f xMu + inner ℝ (gradF xMu) (x - xMu) ≤ f x →
-      gradF xMu + μ • ∑ i : Fin m, (1 / (b i - inner ℝ (a i) xMu)) • a i = 0 →
-      f xMu - f x ≤ (m : ℝ) * μ)
-
-theorem frank_wolfe_rate_sparsity_and_lower_bound :
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (f : E → ℝ) (gradF : E → E) (C : Set E) (x s xStar : E),
-      xStar ∈ C →
-      f x + inner ℝ (gradF x) (xStar - x) ≤ f xStar →
-      (∀ y ∈ C, inner ℝ (gradF x) (x - y) ≤ inner ℝ (gradF x) (x - s)) →
-      f x - f xStar ≤ inner ℝ (gradF x) (x - s)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (f : E → ℝ) (gradF : E → E) (C : Set E) (x s : ℕ → E) (xStar : E) (L D : ℝ),
-      0 ≤ L → 0 ≤ D → xStar ∈ C →
-      (∀ t, x t ∈ C ∧ s t ∈ C) →
-      (∀ u ∈ C, ∀ v ∈ C, ‖u - v‖ ≤ D) →
-      (∀ u v, f v ≤ f u + inner ℝ (gradF u) (v - u) + (L / 2) * ‖v - u‖ ^ 2) →
-      (∀ u, f u + inner ℝ (gradF u) (xStar - u) ≤ f xStar) →
-      (∀ t, ∀ y ∈ C, inner ℝ (gradF (x t)) (x t - y) ≤ inner ℝ (gradF (x t)) (x t - s t)) →
-      (∀ t, x (t + 1) = (1 - 2 / ((t : ℝ) + 2)) • x t + (2 / ((t : ℝ) + 2)) • s t) →
-      ∀ T : ℕ, 1 ≤ T → f (x T) - f xStar ≤ 2 * L * D ^ 2 / ((T : ℝ) + 2)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (x s : ℕ → E) (γ : ℕ → ℝ),
-      (∀ t, 0 ≤ γ t ∧ γ t ≤ 1) →
-      (∀ t, x (t + 1) = (1 - γ t) • x t + γ t • s t) →
-      ∀ T : ℕ, ∃ (supp : Finset E) (w : E → ℝ),
-        supp.card ≤ T + 1 ∧
-        (∀ v ∈ supp, 0 ≤ w v) ∧
-        (∑ v ∈ supp, w v = 1) ∧
-        (∑ v ∈ supp, w v • v = x T)) ∧
-    (∀ (d k : ℕ) (S : Finset (Fin d)) (x : Fin d → ℝ),
-      S.card = k → 1 ≤ k → k ≤ d →
-      (∀ i, 0 ≤ x i) → (∑ i : Fin d, x i = 1) →
-      (∀ i, i ∉ S → x i = 0) →
-      ((d : ℝ) - (k : ℝ)) / (2 * (d : ℝ) * (k : ℝ)) ≤
-        (1 / 2 : ℝ) * ∑ i : Fin d, (x i - 1 / (d : ℝ)) ^ 2 ∧
-      (∀ T : ℕ, k ≤ T + 1 → 2 * (T + 1) ≤ d →
-        1 / (4 * ((T : ℝ) + 1)) ≤ (1 / 2 : ℝ) * ∑ i : Fin d, (x i - 1 / (d : ℝ)) ^ 2))
-
-theorem kkt_sc_fw_o48_witness :
-    ((∀ x : ℝ, exactL1Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) 3 0 ≤
-        exactL1Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) 3 x) ∧
-     exactL1Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) 1 10 = -10 ∧
-     (∀ rho : ℝ, 0 < rho →
-       quadL2Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) rho (2 / rho) = -2 / rho ∧
-       -2 / rho < 0)) ∧
-    (|-2 * ((1 / 2 : ℝ) ^ 3)⁻¹| = 2 * ((1 / 2 : ℝ) ^ 2)⁻¹ * Real.sqrt ((1 / 2 : ℝ) ^ 2)⁻¹ ∧
-     ((-Real.log 1 + 2 * 1) - (-Real.log (1 / 2) + 2 * (1 / 2)) = scOmega 1) ∧
-     ((1 / 4 : ℝ) ^ 2 * (1 + 1 / 4) / (1 - 1 / 4) < 1 / 4)) ∧
-    (∀ (S : Finset (Fin 8)) (x : Fin 8 → ℝ),
-      S.card ≤ 4 → 1 ≤ S.card →
-      (∀ i, 0 ≤ x i) → (∑ i : Fin 8, x i = 1) → (∀ i, i ∉ S → x i = 0) →
-      (1 / 16 : ℝ) ≤ (1 / 2 : ℝ) * ∑ i : Fin 8, (x i - 1 / 8) ^ 2 ∧
-      (2 * (1 : ℝ) * 2 / ((3 : ℝ) + 2) = 4 / 5))
 
 ```
