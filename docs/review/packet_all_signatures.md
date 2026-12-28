@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ce0594c`, committed `2026-12-28 01:48:41 +0000`)
-- **Generated**: `2026-12-28 01:53 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 215 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `215` Lean files (`153,578` lines), **`1372`** public `theorem` declarations, **`464`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=46 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b12a83d`, committed `2026-12-28 02:26:01 +0000`)
+- **Generated**: `2026-12-28 02:30 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 216 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `216` Lean files (`155,032` lines), **`1378`** public `theorem` declarations, **`475`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=46 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=2
 
 ---
-## All 215 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 216 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (45 modules) ===
+## === Pillar `A` (46 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -8498,6 +8498,106 @@ theorem approx_barron_yarotsky_a45_witness :
     ((∀ q : Polynomial ℝ, q.natDegree ≤ 2 →
         ∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 / 4 ≤ |x ^ 3 - q.eval x|) ∧
       ∀ x ∈ Set.Icc (-1 : ℝ) 1, |x ^ 3 - (3 / 4 : ℝ) * x| ≤ 1 / 4)
+
+```
+
+### `A46` — A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence)
+*File*: `TheoryLab/NNSubRiemannian/A46ModernHopfieldAndAssociativeMemory.lean` (1454 lines | 6 theorems, 11 lemmas, 11 defs)
+
+```lean
+theorem hasFDerivAt_hopfieldEnergy {M : ℕ} (hM : 0 < M) {β : ℝ} (hβ : 0 < β)
+    (X : Fin M → E) (ξ : E) :
+    HasFDerivAt (hopfieldEnergy β X) (innerSL ℝ (ξ - hopfieldUpdate β X ξ)) ξ
+
+theorem modern_hopfield_attention_and_cccp {M : ℕ} (hM : 0 < M) {β R : ℝ}
+    (hβ : 0 < β) (_hR : 0 ≤ R) (X : Fin M → E) (hX : ∀ i : Fin M, ‖X i‖ ≤ R) :
+    (∀ ξ : E,
+      HasFDerivAt (hopfieldEnergy β X) (innerSL ℝ (ξ - hopfieldUpdate β X ξ)) ξ) ∧
+    (∀ ξ : E, innerSL ℝ (ξ - hopfieldUpdate β X ξ) = 0 ↔ ξ = hopfieldUpdate β X ξ) ∧
+    ConvexOn ℝ Set.univ (hopfieldLSE β X) ∧
+    (∀ ξ : E, ‖hopfieldUpdate β X ξ‖ ≤ R) ∧
+    (∀ ξ : E,
+      (1 / 2) * (‖ξ‖ - R) ^ 2 ≤
+        hopfieldEnergy β X ξ + β⁻¹ * Real.log M + (1 / 2) * R ^ 2 ∧
+      hopfieldEnergy β X ξ + β⁻¹ * Real.log M + (1 / 2) * R ^ 2 ≤
+        (1 / 2) * (‖ξ‖ + R) ^ 2) ∧
+    (∀ ξ : E,
+      hopfieldEnergy β X (hopfieldUpdate β X ξ) ≤
+        hopfieldEnergy β X ξ - (1 / 2) * ‖hopfieldUpdate β X ξ - ξ‖ ^ 2) ∧
+    (∀ (ξ₀ : E) (K : ℕ),
+      let seq : ℕ → E := fun t => (hopfieldUpdate β X)^[t] ξ₀
+      ∑ t ∈ Finset.range K, ‖seq (t + 1) - seq t‖ ^ 2 ≤
+        2 * (hopfieldEnergy β X ξ₀ + β⁻¹ * Real.log M + (1 / 2) * R ^ 2))
+
+theorem hypercube_exponential_packing {d M : ℕ} (hd : 0 < d) {ρ : ℝ}
+    (hρ0 : 0 < ρ) (hcap : ((M - 1 : ℕ) : ℝ) < Real.exp ((d : ℝ) * ρ ^ 2 / 2)) :
+    ∃ X : Fin M → EuclideanSpace ℝ (Fin d),
+      (∀ i : Fin M, ‖X i‖ = 1) ∧
+      (∀ i j : Fin M, i ≠ j → ⟪X i, X j⟫ ≤ ρ)
+
+theorem hopfield_metastable_contraction_and_capacity [CompleteSpace E] {M : ℕ} (hM : 0 < M)
+    {β R Δ r : ℝ} (hβ : 0 < β) (hR : 0 ≤ R) (hr : 0 ≤ r)
+    (X : Fin M → E) (hX : ∀ j : Fin M, ‖X j‖ ≤ R) (i : Fin M)
+    (hsep0 : ∀ j : Fin M, j ≠ i → Δ ≤ ⟪X i, X i⟫ - ⟪X j, X i⟫)
+    (hself : 2 * R * ((M - 1 : ℕ) : ℝ) * Real.exp (-β * (Δ - 2 * R * r)) ≤ r)
+    (hcontr : 4 * β * R ^ 2 * ((M - 1 : ℕ) : ℝ) * Real.exp (-β * (Δ - 2 * R * r)) < 1) :
+    let Δ' : ℝ := Δ - 2 * R * r
+    let L : ℝ := 4 * β * R ^ 2 * ((M - 1 : ℕ) : ℝ) * Real.exp (-β * Δ')
+    (∃! ξ_star : E, ξ_star ∈ Metric.closedBall (X i) r ∧ hopfieldUpdate β X ξ_star = ξ_star) ∧
+    (∀ ξ_star ∈ Metric.closedBall (X i) r, hopfieldUpdate β X ξ_star = ξ_star →
+      ‖ξ_star - X i‖ ≤ 2 * R * ((M - 1 : ℕ) : ℝ) * Real.exp (-β * Δ') ∧
+      ∀ ξ₀ ∈ Metric.closedBall (X i) r, ∀ t : ℕ,
+        ‖(hopfieldUpdate β X)^[t] ξ₀ - ξ_star‖ ≤ L ^ t * ‖ξ₀ - ξ_star‖) ∧
+    (∀ {d K : ℕ}, 0 < d → ∀ {ρ : ℝ}, 0 < ρ →
+      ((K - 1 : ℕ) : ℝ) < Real.exp ((d : ℝ) * ρ ^ 2 / 2) →
+      ∃ Y : Fin K → EuclideanSpace ℝ (Fin d),
+        (∀ a, ‖Y a‖ = 1) ∧ (∀ a b, a ≠ b → 1 - ρ ≤ ⟪Y a, Y a⟫ - ⟪Y b, Y a⟫)) ∧
+    (∀ {d K : ℕ} (Y : Fin K → EuclideanSpace ℝ (Fin d)),
+      (∀ a, Y a ≠ 0) → (∀ a b, a ≠ b → ⟪Y a, Y b⟫ = 0) → K ≤ d)
+
+theorem classical_hopfield_lyapunov_and_spurious_states {n : ℕ}
+    (W : Matrix (Fin n) (Fin n) ℝ) (hW_sym : ∀ i j : Fin n, W i j = W j i) (hW_diag : ∀ i : Fin n, W i i = 0) :
+    (∀ (s : Fin n → ℝ) (k : Fin n),
+      classicalHopfieldEnergy W (Function.update s k (-s k)) -
+        classicalHopfieldEnergy W s = 2 * s k * localField W s k) ∧
+    (∀ s : Fin n → ℝ, isBinaryState s →
+      ∃ s_star : Fin n → ℝ, isBinaryState s_star ∧
+        classicalHopfieldEnergy W s_star ≤ classicalHopfieldEnergy W s ∧
+        ∀ i : Fin n, 0 ≤ s_star i * localField W s_star i) ∧
+    (∀ s : Fin n → ℝ,
+      classicalHopfieldEnergy W (-s) = classicalHopfieldEnergy W s ∧
+      ((∀ i : Fin n, 0 ≤ s i * localField W s i) ↔
+        (∀ i : Fin n, 0 ≤ (-s) i * localField W (-s) i))) ∧
+    (∀ {p : ℕ} (ξ : Fin p → (Fin n → ℝ)), 0 < n →
+      (∀ μ i, ξ μ i ^ 2 = 1) →
+      (∀ μ ν, μ ≠ ν → ∑ j : Fin n, ξ μ j * ξ ν j = 0) →
+      (∀ i j : Fin n, hebbianWeights ξ i j = hebbianWeights ξ j i) ∧
+      (∀ i : Fin n, hebbianWeights ξ i i = 0) ∧
+      (∀ (ν : Fin p) (i : Fin n),
+        localField (hebbianWeights ξ) (ξ ν) i = (((n : ℝ) - (p : ℝ)) / (n : ℝ)) * ξ ν i))
+
+theorem hopfield_memory_a46_witness :
+    let X : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
+      ![WithLp.toLp 2 ![1, 0], WithLp.toLp 2 ![-1, 0]]
+    let ξ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1 / 2, 1 / 2]
+    let t0 : ℝ := (Real.exp (1 / 2) - Real.exp (-(1 / 2))) /
+      (Real.exp (1 / 2) + Real.exp (-(1 / 2)))
+    let ξ2 : Fin 2 → (Fin 4 → ℝ) := ![fun _ => 1, ![1, 1, -1, -1]]
+    let W := hebbianWeights ξ2
+    let sBad : Fin 4 → ℝ := ![1, 1, 1, -1]
+    let ξ4 : Fin 4 → (Fin 4 → ℝ) :=
+      ![fun _ => 1, ![1, 1, -1, -1], ![1, -1, 1, -1], ![1, -1, -1, 1]]
+    (hopfieldUpdate 1 X ξ = WithLp.toLp 2 ![t0, 0] ∧
+      hopfieldEnergy 1 X (hopfieldUpdate 1 X ξ) ≤ hopfieldEnergy 1 X ξ - 1 / 8 ∧
+      ‖hopfieldUpdate 1 X (X 0) - X 0‖ ≤ 2 * Real.exp (-2)) ∧
+    ((64 : ℝ) < Real.exp ((64 : ℝ) * (1 / 2 : ℝ) ^ 2 / 2) ∧
+      ∃ Y : Fin 65 → EuclideanSpace ℝ (Fin 64),
+        (∀ i, ‖Y i‖ = 1) ∧ (∀ i j, i ≠ j → ⟪Y i, Y j⟫ ≤ 1 / 2)) ∧
+    ((∀ (ν : Fin 2) (i : Fin 4), ξ2 ν i * localField W (ξ2 ν) i = 1 / 2) ∧
+      classicalHopfieldEnergy W (-ξ2 0) = classicalHopfieldEnergy W (ξ2 0) ∧
+      classicalHopfieldEnergy W (ξ2 0) = -1 ∧
+      classicalHopfieldEnergy W (ξ2 0) - classicalHopfieldEnergy W sBad = -1 ∧
+      (∀ i : Fin 4, localField (hebbianWeights ξ4) (ξ4 0) i = 0))
 
 ```
 

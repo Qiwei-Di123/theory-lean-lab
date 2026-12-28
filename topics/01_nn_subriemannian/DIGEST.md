@@ -6430,3 +6430,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1837` 条声明（`55460` 常量）及 `M46` 全部 **5/5** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**0 编译警告！第 215 个 Lean 文件，开辟全新 `M-12` 前沿！下一步排队开辟 `A-12` 前沿 `A46` [现代 Hopfield 网络、Dense Associative Memory 与自注意力 CCCP 等价及指数记忆容量]！**）。
 ---
+
+## 2026-12-27 · A46 验真卡片：【开辟全新 Level-2 前沿 `A-12` · **第 216 个 Lean 文件！**】现代 Hopfield 网络、Softmax 自注意力 CCCP 等价、指数记忆容量与经典 Lyapunov 下降
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**17 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52209436907` / `commit b12a83d`，`3351/3351` jobs，`A46` 编译 **`13s`**，`TheoryLab` **`2.1s`**，`check_integrity.py` **216** 文件通过，全部 `1854` 条声明（`55508` 常量）核验干净，`#print axioms` 全部 **17/17** 逐字 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A46ModernHopfieldAndAssociativeMemory.lean`
+
+### 一句话白话
+**开辟全新前沿 `A-12`（现代 Hopfield 网络、稠密联想记忆与注意力等价），成为全库第 216 个零警告 Lean 验真文件，把“Transformer 自注意力到底在最小化什么能量函数、为什么能存指数多记忆、比老 Hopfield 强在哪”一次证透：**
+1. **连续 Hopfield 能量、自注意力精确等价与 CCCP 严格下降（`modern_hopfield_attention_and_cccp`）**：在**任意实内积空间 `E`**（不限维度！）上定义 `E(ξ) = -β⁻¹ log(∑ exp(β ⟪X_i, ξ⟫)) + ½‖ξ‖²`，严格算出 Fréchet 梯度 `∇E(ξ) = ξ - X softmax(β Xᵀ ξ)`——所以**驻点就是 Transformer 缩放点积自注意力的不动点**！并用初等 Gibbs/KL 凸性证明 `lse` 凹凸分裂，得到**定量单调能量下降 `E(T ξ) ≤ E(ξ) - ½‖T ξ - ξ‖²`**、全局球不变性 `‖T ξ‖ ≤ R` 与有限步平方步长可和界 `∑_{t<K} ‖ξ_{t+1} - ξ_t‖² ≤ 2 E_R(ξ₀)`。
+2. **亚稳态 Banach 压缩、指数检索精度与容量分离（`hopfield_metastable_contraction_and_capacity`）**：在任意完备实内积空间 `E` 上，通过沿线段一维中值定理 + softmax 方差/协方差界给出局部 Lipschitz 常数 `L = 4 β R² (M - 1) e^{-β(Δ - 2Rr)}`，当 `L < 1` 且自映射成立时锁定**球内唯一亚稳态不动点 `ξ*`**、几何收敛及**指数检索误差 `‖ξ* - X_i‖ ≤ 2 R (M - 1) e^{-β(Δ - 2Rr)}`**；并用初等 Hoeffding–Chernoff + 贪心球堆积证明 **`∀ d ≥ 1, ρ > 0`，只要 `M - 1 < e^{d ρ² / 2}` 就能塞进 `M` 个 `Δ = 1 - ρ` 分离的单位向量**，严格压倒经典正交记忆上限 **`K ≤ d`**！
+3. **经典二值 Hopfield Lyapunov 下降、反号伪记忆与 Hebbian 正交存储（`classical_hopfield_lyapunov_and_spurious_states`）**：对任意对称零对角矩阵 `W`，证出单比特翻转能量差精确等于 **`2 s_k h_k(s)`**、从任意二值态出发**有限步必停在局部极小**、反号对称 **`E(-s) = E(s)`**（必然产生反向伪记忆！），以及 `p` 个正交二值模式的精确局部场 **`h_i(ξ^ν) = ((n - p)/n) ξ^ν_i`**——`p < n` 严格稳定，**`p = n` 满基时对角清零导致信号精确塌缩为 `0`！**
+
+### 成立前提（与诚实审阅注记）
+- 全部主定理零维度退化（定理 1–2 在任意（完备）实内积空间 `E` 成立，定理 3 对任意 `n` 成立），**0 错误、0 警告**。
+- 评定为 **`MINOR_DIFF`**（4 条透明精确化说明，零数学缩水）：(a) 检索误差与压缩常数显式保留半径因子 `2 R` 与球内有效间隔 `Δ' = Δ - 2 R r`（比省略 `2 R` 更严密）；(b) 显式给出 `hself`/`hcontr` 阈值条件，未外包渐近 `∃ β₀`；(c) 指数容量采用 `{-1,+1}^d` 超立方体 Hoeffding–Chernoff 贪心堆积 `e^{dρ²/2}`（非连续球帽 Welch 积分），经典上限采用精确正交 `K ≤ d`（非随机模式 `0.138 d` 自旋玻璃阈值）；(d) 对称条件写作等价的 `∀ i j, W i j = W j i` 以免额外导入 `Matrix.IsSymm`。
+
+### 极简具体例子（`hopfield_memory_a46_witness`）
+- **`d = 2, M = 2, β = 1`**：`X = [(1,0), (-1,0)]`, 查询 `ξ = (1/2, 1/2)`，单步更新精确等于 **`(tanh(1/2), 0)`**，能量至少下降 **`1/8`**，且在 `X₀` 处检索误差 **`≤ 2 e^{-2}`**；
+- **`d = 64, ρ = 1/2`**：`e^{8} > 64`，存在 **`65`** 个内积 `≤ 1/2` 的单位向量（超过任意正交族上限 **`64`**！）；
+- **`n = 4, p = 2` 经典二值 Hopfield**：`ξ₀ = (1,1,1,1), ξ₁ = (1,1,-1,-1)` 处 `s_i h_i = 1/2 > 0`、`E(-ξ₀) = E(ξ₀) = -1`、坏态 `(1,1,1,-1)` 翻转第 3 位能量直降 **`-1`**；而 **`p = 4` 满 Walsh–Hadamard 基**下局部场精确归 **`0`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A46ModernHopfieldAndAssociativeMemory.lean` **17 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `hopfieldZ_pos`、`hopfieldAttnWeights_pos`、`hopfieldAttnWeights_sum`、`lse_supporting_hyperplane`、`hopfieldLSE_convex`、`hasFDerivAt_hopfieldEnergy`、`modern_hopfield_attention_and_cccp`、`hopfield_off_target_mass_le`、`hopfield_retrieval_error_le`、`hopfield_lipschitz_on_ball`、`avg_exp_neg_exp_le_exp_half_sq`、`signBool_sq`、`hypercube_exponential_packing`、`hopfield_metastable_contraction_and_capacity`、`classical_hopfield_flip_diff`、`classical_hopfield_lyapunov_and_spurious_states`、`hopfield_memory_a46_witness`。
+- **Kernel 公理核查**：CI 全库 `1854` 条声明（`55508` 常量）及 `A46` 全部 **17/17** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**0 编译警告！第 216 个 Lean 文件，开辟全新 `A-12` 前沿！下一步排队开辟 `D-12` 前沿 `D46` [Curie–Weiss 平均场伊辛模型、Landau 临界指数、磁滞旋节线与 Glauber `Θ(1/√t)` 临界慢化]！**）。
+---

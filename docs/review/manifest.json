@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "ce0594c",
-  "commit_date": "2026-12-28 01:48:41 +0000",
-  "generated_at": "2026-12-28 01:53 UTC",
+  "commit_sha": "b12a83d",
+  "commit_date": "2026-12-28 02:26:01 +0000",
+  "generated_at": "2026-12-28 02:30 UTC",
   "integrity_passed": true,
-  "total_lean_files": 215,
-  "total_lines": 153578,
-  "total_theorems": 1372,
-  "total_lemmas": 464,
+  "total_lean_files": 216,
+  "total_lines": 155032,
+  "total_theorems": 1378,
+  "total_lemmas": 475,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 45,
+    "A": 46,
     "O": 46,
     "D": 45,
     "M": 46
   },
   "recent_modules": [
+    {
+      "id": "A46",
+      "title": "A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence)",
+      "theorems": 6,
+      "file": "TheoryLab/NNSubRiemannian/A46ModernHopfieldAndAssociativeMemory.lean"
+    },
     {
       "id": "M46",
       "title": "M46 (`M-12` | NEW Level-2 Frontier: Causal Inference, Structural Equations, Instrumental Variables & Invariant Prediction)",
@@ -71,32 +77,26 @@
       "title": "M44 (`M-10` | New Level-2 Frontier: Algorithmic Statistical Learning Theory): — PAC-Bayes Donsker–Varadhan / Gaussian Generalization, Exact Ledoux–Talagrand — Rademacher Contractio",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/M44PACBayesRademacherAndConformalPrediction.lean"
-    },
-    {
-      "id": "O44",
-      "title": "O44 (`O-9` | Level-2 Deepening toward `✅ SOLID`): Hessian-Lipschitz Coupled Saddle Escape, — Heterogeneous Non-Scalar Matrix Local-SGD Bias & Random-Delay Async-SGD Moment Separati",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/O44HessianLipEscapeHeteroLocalSGDAndRandomDelay.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 94.7,
-      "est_tokens": 27161
+      "size_kb": 97.6,
+      "est_tokens": 27971
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 45.9,
-      "est_tokens": 12267
+      "size_kb": 42.6,
+      "est_tokens": 11457
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 218.5,
-      "est_tokens": 58938
+      "size_kb": 224.5,
+      "est_tokens": 60530
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1222.9,
-      "est_tokens": 332695
+      "size_kb": 1228.8,
+      "est_tokens": 334287
     }
   }
 }

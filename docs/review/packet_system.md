@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ce0594c`, committed `2026-12-28 01:48:41 +0000`)
-- **Generated**: `2026-12-28 01:53 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 215 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `215` Lean files (`153,578` lines), **`1372`** public `theorem` declarations, **`464`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=46 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b12a83d`, committed `2026-12-28 02:26:01 +0000`)
+- **Generated**: `2026-12-28 02:30 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 216 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `216` Lean files (`155,032` lines), **`1378`** public `theorem` declarations, **`475`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=46 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -167,6 +167,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`D-11`** | `D` | Reversible Markov Mixing, Cheeger's Inequality & Cutoff Phenomena | 🟡 PROTOTYPE | `D45` (213th Lean file!) — self-adjointness, Dirichlet–Laplacian identity, Jensen `L²` contraction, 3-line lazy-chain variance contraction `(1 - γ/2)`, multi-step `χ²` & TV exponential mixing (`≤ e^{-γt/2} χ²(μ₀‖π)`, `2 TV ≤ √χ²`), eigenfunction TV mixing-time lower bound `≥ ½ λ^t`, complete unconditional discrete Cheeger inequality `Φ²/2 ≤ γ ≤ 2Φ` on any finite reversible Markov chain (finite median shift, `g⁺/g⁻` splitting, inductive discrete co-area formula on `|{x | 0 < g x}|`, and Cauchy–Schwarz), exact coupling inequality `TV(μ, ν) ≤ ∑_{x ≠ y} Γ x y`, exact `d`-hypercube lazy random walk Walsh eigenfunctions `(1 - |S|/d)`, exact Parseval `χ²` formula, and rigorous Aldous–Diaconis `½ d log d` TV cutoff window (upper tail `χ² ≤ exp(e^{-c}) - 1`, lower tail `TV ≥ 1 - 8 e^{-c}` via `Z = ∑ (-1)^{x_j}`). Gap: non-reversible Markov chains / hypocoercivity, continuous-state-space conductance & Poincaré/LSI mixing, and cutoff on non-abelian groups (e.g. random transpositions `S_n`). |
 | **`O-11`** | `O` | Acceleration, Composite FISTA & Black-Box Complexity Lower Bounds | 🟡 PROTOTYPE | `O46` (214th Lean file, **0 warnings**!) — exact Beck–Teboulle (`t_{k+1}²-t_{k+1}=t_k²`) & simple `t_k=(k+2)/2` sequences, composite 3-point prox-gradient inequality (no smoothness on `g`) & smooth `g=0` optimality, Tseng–FISTA `O(1/(T+2)²)` convergence in any real inner product space `E`, constant-momentum `μ`-SC `L`-smooth AGD `(1-√(μ/L))^T` contraction in any `E`, exact Polyak step Fejér contraction / `G`-Lipschitz `O(1/√T)` / `μ`-SC `(1-μ/(2L))` rate, exact smooth convex tridiagonal chain `(3L/32)‖x₀-x*‖²/(T+1)²` lower bound (all `2T<d`), and transparent-boundary `μ`-SC `L`-smooth `q_κ^{2T}(1-q^{2(d-T)})/(1-q^{2d})` tail-ratio lower bound on `Fin d → ℝ`. Gap: stochastic/inexact-oracle AGD, adaptive restart convergence, and non-quadratic/non-Euclidean mirror-prox lower bounds. |
 | **`M-12`** | `M` | Causal Inference, Structural Equations, Instrumental Variables & Invariant Prediction | 🟡 PROTOTYPE | `M46` (215th Lean file, **0 warnings**!) — exact finite-alphabet discrete SCM back-door adjustment, unconfoundedness sufficiency & Simpson's paradox necessary dependence, exact Pearl front-door identification (eliminating unobserved `U`), linear SEM exact OLS confounding bias `iff`, Wald/IV recovery & `1/π` exclusion-violation blowup + `R²_{X~Z}` variance ratio, arbitrary-dimension matrix IV & overidentified 2SLS, and Arjovsky et al. (2019) Theorem 9 exact 3-environment IRM causal recovery (`(0,0)` and `(β,0)` uniquely scale-stationary across any 3 distinct `α_e`, pooled ERM spurious failure, unbounded OOD risk). Gap: general DAG `d`-separation / `do`-calculus completeness, asymptotic IV/2SLS weak-instrument distributions (Staiger–Stock), nonlinear iVAE/ICA identifiability, and multi-feature heterogeneous-variance IRM. |
+| **`A-12`** | `A` | Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence | 🟡 PROTOTYPE | `A46` (216th Lean file, **0 warnings**!) — continuous Ramsauer et al. (2021) Hopfield energy in ANY real inner product space `E`, exact Fréchet derivative `ξ - X softmax(β Xᵀ ξ)` (stationary iff Transformer self-attention fixed point), Gibbs/KL convexity of `hopfieldLSE`, Ramsauer nonnegative shifted energy sandwich & global ball invariance `‖T ξ‖ ≤ R`, exact CCCP descent `E(T ξ) ≤ E(ξ) - ½‖T ξ - ξ‖²` & finite-horizon summable step-size bound, Banach metastable fixed-point uniqueness/contraction (`L = 4 β R² (M-1) e^{-βΔ'} < 1`, retrieval error `≤ 2 R (M-1) e^{-βΔ'}`), non-asymptotic hypercube Hoeffding–Chernoff greedy packing `M - 1 < exp(d ρ² / 2)` vs. orthogonal linear bound `K ≤ d`, and classical discrete binary Hopfield flip identity, finite termination at local min, antipodal spurious symmetry, & exact `((n-p)/n)` Hebbian orthogonal storage (`p = n` self-suppression collapse). Gap: random-pattern `0.138 d` spin-glass Hebbian threshold, continuous spherical-cap Kabatiansky–Levenshtein packing, and multi-layer / multi-head hierarchical Hopfield pooling dynamics. |
 
 
 ---
@@ -208,7 +209,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`E24`** (13 thms): E24: Twin Indefinite `Sym(2)` Warped Cone, Universal `-1/3` Anti-Scalar Duality, — `L = 3` Real Matrix Pullbac…
 - **`E25`** (5 thms): E25: All-Depth Balanced Indefinite Matrix Pullback, Infinite-Depth Curvature Convergence — (Outer `1 + sec²(2φ…
 
-### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (45 modules)
+### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (46 modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -254,6 +255,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A43`** (4 thms): A43 (`A-9` | Level-2 Deepening): Contractive DEQ Parameter Sensitivity, — Anchored vs. Collapsing Looped Atten…
 - **`A44`** (4 thms): A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bo…
 - **`A45`** (4 thms): A45 (`A-11` | New Level-2 Frontier: Approximation Theory, Barron Spaces & Depth-Rate Separations): — Maurey–Ba…
+- **`A46`** (6 thms): A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence…
 
 ### Pillar 3 (`O`) — Optimizers & Large-Step Stability (46 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
@@ -402,6 +404,106 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
 
+### `A46` — A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence)
+*File*: `TheoryLab/NNSubRiemannian/A46ModernHopfieldAndAssociativeMemory.lean` (1454 lines | 6 theorems, 11 lemmas, 11 defs)
+
+```lean
+theorem hasFDerivAt_hopfieldEnergy {M : ℕ} (hM : 0 < M) {β : ℝ} (hβ : 0 < β)
+    (X : Fin M → E) (ξ : E) :
+    HasFDerivAt (hopfieldEnergy β X) (innerSL ℝ (ξ - hopfieldUpdate β X ξ)) ξ
+
+theorem modern_hopfield_attention_and_cccp {M : ℕ} (hM : 0 < M) {β R : ℝ}
+    (hβ : 0 < β) (_hR : 0 ≤ R) (X : Fin M → E) (hX : ∀ i : Fin M, ‖X i‖ ≤ R) :
+    (∀ ξ : E,
+      HasFDerivAt (hopfieldEnergy β X) (innerSL ℝ (ξ - hopfieldUpdate β X ξ)) ξ) ∧
+    (∀ ξ : E, innerSL ℝ (ξ - hopfieldUpdate β X ξ) = 0 ↔ ξ = hopfieldUpdate β X ξ) ∧
+    ConvexOn ℝ Set.univ (hopfieldLSE β X) ∧
+    (∀ ξ : E, ‖hopfieldUpdate β X ξ‖ ≤ R) ∧
+    (∀ ξ : E,
+      (1 / 2) * (‖ξ‖ - R) ^ 2 ≤
+        hopfieldEnergy β X ξ + β⁻¹ * Real.log M + (1 / 2) * R ^ 2 ∧
+      hopfieldEnergy β X ξ + β⁻¹ * Real.log M + (1 / 2) * R ^ 2 ≤
+        (1 / 2) * (‖ξ‖ + R) ^ 2) ∧
+    (∀ ξ : E,
+      hopfieldEnergy β X (hopfieldUpdate β X ξ) ≤
+        hopfieldEnergy β X ξ - (1 / 2) * ‖hopfieldUpdate β X ξ - ξ‖ ^ 2) ∧
+    (∀ (ξ₀ : E) (K : ℕ),
+      let seq : ℕ → E := fun t => (hopfieldUpdate β X)^[t] ξ₀
+      ∑ t ∈ Finset.range K, ‖seq (t + 1) - seq t‖ ^ 2 ≤
+        2 * (hopfieldEnergy β X ξ₀ + β⁻¹ * Real.log M + (1 / 2) * R ^ 2))
+
+theorem hypercube_exponential_packing {d M : ℕ} (hd : 0 < d) {ρ : ℝ}
+    (hρ0 : 0 < ρ) (hcap : ((M - 1 : ℕ) : ℝ) < Real.exp ((d : ℝ) * ρ ^ 2 / 2)) :
+    ∃ X : Fin M → EuclideanSpace ℝ (Fin d),
+      (∀ i : Fin M, ‖X i‖ = 1) ∧
+      (∀ i j : Fin M, i ≠ j → ⟪X i, X j⟫ ≤ ρ)
+
+theorem hopfield_metastable_contraction_and_capacity [CompleteSpace E] {M : ℕ} (hM : 0 < M)
+    {β R Δ r : ℝ} (hβ : 0 < β) (hR : 0 ≤ R) (hr : 0 ≤ r)
+    (X : Fin M → E) (hX : ∀ j : Fin M, ‖X j‖ ≤ R) (i : Fin M)
+    (hsep0 : ∀ j : Fin M, j ≠ i → Δ ≤ ⟪X i, X i⟫ - ⟪X j, X i⟫)
+    (hself : 2 * R * ((M - 1 : ℕ) : ℝ) * Real.exp (-β * (Δ - 2 * R * r)) ≤ r)
+    (hcontr : 4 * β * R ^ 2 * ((M - 1 : ℕ) : ℝ) * Real.exp (-β * (Δ - 2 * R * r)) < 1) :
+    let Δ' : ℝ := Δ - 2 * R * r
+    let L : ℝ := 4 * β * R ^ 2 * ((M - 1 : ℕ) : ℝ) * Real.exp (-β * Δ')
+    (∃! ξ_star : E, ξ_star ∈ Metric.closedBall (X i) r ∧ hopfieldUpdate β X ξ_star = ξ_star) ∧
+    (∀ ξ_star ∈ Metric.closedBall (X i) r, hopfieldUpdate β X ξ_star = ξ_star →
+      ‖ξ_star - X i‖ ≤ 2 * R * ((M - 1 : ℕ) : ℝ) * Real.exp (-β * Δ') ∧
+      ∀ ξ₀ ∈ Metric.closedBall (X i) r, ∀ t : ℕ,
+        ‖(hopfieldUpdate β X)^[t] ξ₀ - ξ_star‖ ≤ L ^ t * ‖ξ₀ - ξ_star‖) ∧
+    (∀ {d K : ℕ}, 0 < d → ∀ {ρ : ℝ}, 0 < ρ →
+      ((K - 1 : ℕ) : ℝ) < Real.exp ((d : ℝ) * ρ ^ 2 / 2) →
+      ∃ Y : Fin K → EuclideanSpace ℝ (Fin d),
+        (∀ a, ‖Y a‖ = 1) ∧ (∀ a b, a ≠ b → 1 - ρ ≤ ⟪Y a, Y a⟫ - ⟪Y b, Y a⟫)) ∧
+    (∀ {d K : ℕ} (Y : Fin K → EuclideanSpace ℝ (Fin d)),
+      (∀ a, Y a ≠ 0) → (∀ a b, a ≠ b → ⟪Y a, Y b⟫ = 0) → K ≤ d)
+
+theorem classical_hopfield_lyapunov_and_spurious_states {n : ℕ}
+    (W : Matrix (Fin n) (Fin n) ℝ) (hW_sym : ∀ i j : Fin n, W i j = W j i) (hW_diag : ∀ i : Fin n, W i i = 0) :
+    (∀ (s : Fin n → ℝ) (k : Fin n),
+      classicalHopfieldEnergy W (Function.update s k (-s k)) -
+        classicalHopfieldEnergy W s = 2 * s k * localField W s k) ∧
+    (∀ s : Fin n → ℝ, isBinaryState s →
+      ∃ s_star : Fin n → ℝ, isBinaryState s_star ∧
+        classicalHopfieldEnergy W s_star ≤ classicalHopfieldEnergy W s ∧
+        ∀ i : Fin n, 0 ≤ s_star i * localField W s_star i) ∧
+    (∀ s : Fin n → ℝ,
+      classicalHopfieldEnergy W (-s) = classicalHopfieldEnergy W s ∧
+      ((∀ i : Fin n, 0 ≤ s i * localField W s i) ↔
+        (∀ i : Fin n, 0 ≤ (-s) i * localField W (-s) i))) ∧
+    (∀ {p : ℕ} (ξ : Fin p → (Fin n → ℝ)), 0 < n →
+      (∀ μ i, ξ μ i ^ 2 = 1) →
+      (∀ μ ν, μ ≠ ν → ∑ j : Fin n, ξ μ j * ξ ν j = 0) →
+      (∀ i j : Fin n, hebbianWeights ξ i j = hebbianWeights ξ j i) ∧
+      (∀ i : Fin n, hebbianWeights ξ i i = 0) ∧
+      (∀ (ν : Fin p) (i : Fin n),
+        localField (hebbianWeights ξ) (ξ ν) i = (((n : ℝ) - (p : ℝ)) / (n : ℝ)) * ξ ν i))
+
+theorem hopfield_memory_a46_witness :
+    let X : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
+      ![WithLp.toLp 2 ![1, 0], WithLp.toLp 2 ![-1, 0]]
+    let ξ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1 / 2, 1 / 2]
+    let t0 : ℝ := (Real.exp (1 / 2) - Real.exp (-(1 / 2))) /
+      (Real.exp (1 / 2) + Real.exp (-(1 / 2)))
+    let ξ2 : Fin 2 → (Fin 4 → ℝ) := ![fun _ => 1, ![1, 1, -1, -1]]
+    let W := hebbianWeights ξ2
+    let sBad : Fin 4 → ℝ := ![1, 1, 1, -1]
+    let ξ4 : Fin 4 → (Fin 4 → ℝ) :=
+      ![fun _ => 1, ![1, 1, -1, -1], ![1, -1, 1, -1], ![1, -1, -1, 1]]
+    (hopfieldUpdate 1 X ξ = WithLp.toLp 2 ![t0, 0] ∧
+      hopfieldEnergy 1 X (hopfieldUpdate 1 X ξ) ≤ hopfieldEnergy 1 X ξ - 1 / 8 ∧
+      ‖hopfieldUpdate 1 X (X 0) - X 0‖ ≤ 2 * Real.exp (-2)) ∧
+    ((64 : ℝ) < Real.exp ((64 : ℝ) * (1 / 2 : ℝ) ^ 2 / 2) ∧
+      ∃ Y : Fin 65 → EuclideanSpace ℝ (Fin 64),
+        (∀ i, ‖Y i‖ = 1) ∧ (∀ i j, i ≠ j → ⟪Y i, Y j⟫ ≤ 1 / 2)) ∧
+    ((∀ (ν : Fin 2) (i : Fin 4), ξ2 ν i * localField W (ξ2 ν) i = 1 / 2) ∧
+      classicalHopfieldEnergy W (-ξ2 0) = classicalHopfieldEnergy W (ξ2 0) ∧
+      classicalHopfieldEnergy W (ξ2 0) = -1 ∧
+      classicalHopfieldEnergy W (ξ2 0) - classicalHopfieldEnergy W sBad = -1 ∧
+      (∀ i : Fin 4, localField (hebbianWeights ξ4) (ξ4 0) i = 0))
+
+```
+
 ### `M46` — M46 (`M-12` | NEW Level-2 Frontier: Causal Inference, Structural Equations, Instrumental Variables & Invariant Prediction)
 *File*: `TheoryLab/NNSubRiemannian/M46CausalSCMIVAndIRM.lean` (587 lines | 4 theorems, 1 lemmas, 3 defs)
 
@@ -548,83 +650,5 @@ theorem causal_scm_iv_irm_m46_witness (w_c w_s : ℝ) :
      irmRisk 1 1 1 1 1 (1 / 2) (1 / 2) = 1 / 2 ∧
      irmRisk 1 1 1 1 5 (1 / 2) (1 / 2) = 13 / 2 ∧
      irmRisk 1 1 1 1 5 1 0 = 1)
-
-```
-
-### `O46` — O46 (`O-11` | NEW Level-2 Frontier: Acceleration, Composite FISTA & Black-Box Complexity Lower Bounds)
-*File*: `TheoryLab/NNSubRiemannian/O46NesterovAccelerationFISTAAndLowerBound.lean` (1486 lines | 4 theorems, 9 lemmas, 8 defs)
-
-```lean
-theorem nesterov_agd_o_inv_t2_and_fista {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {F : E → ℝ} {L : ℝ} (hL : 0 < L) {x_star : E} (hmin : ∀ x : E, F x_star ≤ F x)
-    (hF_conv : ∀ (a b : E) (s : ℝ), 0 ≤ s → s ≤ 1 →
-      F ((1 - s) • a + s • b) ≤ (1 - s) * F a + s * F b)
-    (t : ℕ → ℝ) (ht0 : t 0 = 1) (ht_ge : ∀ k : ℕ, ((k : ℝ) + 2) / 2 ≤ t k)
-    (ht_rec : ∀ k : ℕ, (t (k + 1)) ^ 2 - t (k + 1) ≤ (t k) ^ 2)
-    (x y : ℕ → E) (hy0 : y 0 = x 0)
-    (hy_rec : ∀ k : ℕ,
-      y (k + 1) = x (k + 1) + ((t k - 1) / t (k + 1)) • (x (k + 1) - x k))
-    (h3pt : ∀ (k : ℕ) (z : E),
-      F (x (k + 1)) - F z ≤ (L / 2) * (‖z - y k‖ ^ 2 - ‖z - x (k + 1)‖ ^ 2)) :
-    let u : ℕ → E := fun k => t k • x (k + 1) - (t k - 1) • x k
-    (∀ k : ℕ,
-      (t (k + 1)) ^ 2 * (F (x (k + 2)) - F x_star) + (L / 2) * ‖u (k + 1) - x_star‖ ^ 2 ≤
-      (t k) ^ 2 * (F (x (k + 1)) - F x_star) + (L / 2) * ‖u k - x_star‖ ^ 2) ∧
-    (∀ T : ℕ,
-      (t T) ^ 2 * (F (x (T + 1)) - F x_star) + (L / 2) * ‖u T - x_star‖ ^ 2 ≤
-      (L / 2) * ‖x 0 - x_star‖ ^ 2) ∧
-    (∀ T : ℕ,
-      F (x (T + 1)) - F x_star ≤ 2 * L * ‖x 0 - x_star‖ ^ 2 / ((T : ℝ) + 2) ^ 2)
-
-theorem nesterov_sc_agd_and_polyak_step {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
-    (∀ (f : E → ℝ) (grad : E → E) (μ L : ℝ) (x_star : E) (x y : ℕ → E),
-      0 < μ → μ ≤ L →
-      (∀ z : E, f x_star ≤ f z) →
-      (∀ a b : E, f b + ⟪grad b, a - b⟫ + (μ / 2) * ‖a - b‖ ^ 2 ≤ f a) →
-      (∀ a b : E, f a ≤ f b + ⟪grad b, a - b⟫ + (L / 2) * ‖a - b‖ ^ 2) →
-      grad x_star = 0 →
-      y 0 = x 0 →
-      (∀ k : ℕ, x (k + 1) = y k - (1 / L) • grad (y k)) →
-      (∀ k : ℕ,
-        let s : ℝ := Real.sqrt (μ / L)
-        y (k + 1) = x (k + 1) + ((1 - s) / (1 + s)) • (x (k + 1) - x k)) →
-      let s : ℝ := Real.sqrt (μ / L)
-      ∀ T : ℕ,
-        f (x T) - f x_star ≤ (1 - s) ^ T * ((L + μ) / 2) * ‖x 0 - x_star‖ ^ 2) ∧
-    (∀ (f : E → ℝ) (grad : E → E) (x_star : E) (x : ℕ → E),
-      (∀ z : E, f x_star ≤ f z) →
-      (∀ k : ℕ, f (x k) + ⟪grad (x k), x_star - x k⟫ ≤ f x_star) →
-      (∀ k : ℕ,
-        (grad (x k) = 0 → x (k + 1) = x k) ∧
-        (grad (x k) ≠ 0 → x (k + 1) = x k - ((f (x k) - f x_star) / ‖grad (x k)‖ ^ 2) • grad (x k))) →
-      (∀ k : ℕ, grad (x k) ≠ 0 →
-        ‖x (k + 1) - x_star‖ ^ 2 ≤
-        ‖x k - x_star‖ ^ 2 - (f (x k) - f x_star) ^ 2 / ‖grad (x k)‖ ^ 2) ∧
-      (∀ (G : ℝ) (T : ℕ), 0 < G → 0 < T → (∀ k : ℕ, ‖grad (x k)‖ ≤ G) →
-        ∃ k : ℕ, k < T ∧ f (x k) - f x_star ≤ G * ‖x 0 - x_star‖ / Real.sqrt T) ∧
-      (∀ (μ L : ℝ), 0 < μ → μ ≤ L →
-        (∀ k : ℕ, f (x k) + ⟪grad (x k), x_star - x k⟫ + (μ / 2) * ‖x_star - x k‖ ^ 2 ≤ f x_star) →
-        (∀ k : ℕ, ‖grad (x k)‖ ^ 2 ≤ 2 * L * (f (x k) - f x_star)) →
-        ∀ k : ℕ, ‖x (k + 1) - x_star‖ ^ 2 ≤ (1 - μ / (2 * L)) * ‖x k - x_star‖ ^ 2))
-
-theorem nesterov_tridiagonal_lower_bounds :
-    (∀ {d k : ℕ} {L : ℝ}, k < d → 0 < L →
-      (∀ x y : Fin d → ℝ,
-        nesterovChain L k y + dotProduct (nesterovChainGrad L k y) (x - y) ≤ nesterovChain L k x ∧
-        nesterovChain L k x ≤ nesterovChain L k y +
-          dotProduct (nesterovChainGrad L k y) (x - y) + (L / 2) * ∑ i : Fin d, (x i - y i) ^ 2) ∧
-      nesterovChainGrad L k (nesterovChainOpt (d
-
-theorem nesterov_fista_lower_o46_witness :
-    (beckTeboulleT 1 = (1 + Real.sqrt 5) / 2 ∧
-      (beckTeboulleT 1) ^ 2 - beckTeboulleT 1 = 1 ∧
-      (3 / 2 : ℝ) ≤ beckTeboulleT 1) ∧
-    (2 * (4 : ℝ) / ((3 : ℝ) + 1) ^ 2 = 1 / 2 ∧
-      2 * (4 : ℝ) / ((3 : ℝ) + 2) ^ 2 = 8 / 25 ∧
-      3 * (4 : ℝ) / (32 * ((3 : ℝ) + 1) ^ 2) = 3 / 128) ∧
-    (1 - Real.sqrt ((1 : ℝ) / 100) = 9 / 10 ∧
-      1 - (1 : ℝ) / 100 = 99 / 100 ∧
-      (Real.sqrt ((100 : ℝ) / 1) - 1) / (Real.sqrt ((100 : ℝ) / 1) + 1) = 9 / 11) ∧
-    (nesterovChain (d
 
 ```
