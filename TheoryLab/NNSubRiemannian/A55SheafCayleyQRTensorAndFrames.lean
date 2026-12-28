@@ -76,11 +76,17 @@ private lemma isUnit_of_mulVec_injective {n : ℕ} {M : Matrix (Fin n) (Fin n) �
   let N : Matrix (Fin n) (Fin n) ℝ := LinearMap.toMatrix' e.symm.toLinearMap
   have hMN : M * N = 1 := by
     apply Matrix.toLin'.injective
-    ext j
-    change Matrix.toLin' M (Matrix.toLin' N (Pi.single j 1)) = Pi.single j 1
-    rw [Matrix.toLin'_toMatrix']
-    exact e.apply_symm_apply (Pi.single j 1)
-  exact isUnit_of_mul_eq_one M N hMN
+    apply LinearMap.ext; intro x
+    simp only [Matrix.toLin'_mul, LinearMap.comp_apply, Matrix.toLin'_one, LinearMap.id_apply, N,
+      Matrix.toLin'_toMatrix']
+    exact e.apply_symm_apply x
+  have hNM : N * M = 1 := by
+    apply Matrix.toLin'.injective
+    apply LinearMap.ext; intro x
+    simp only [Matrix.toLin'_mul, LinearMap.comp_apply, Matrix.toLin'_one, LinearMap.id_apply, N,
+      Matrix.toLin'_toMatrix']
+    exact e.symm_apply_apply x
+  exact ⟨⟨M, N, hMN, hNM⟩, rfl⟩
 
 private lemma isUnit_det_of_isUnit {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} (hM : IsUnit M) :
     IsUnit M.det :=
@@ -292,7 +298,11 @@ theorem cellular_sheaf_laplacian_and_twisted_cycle :
         U * Matrix.diagonal (fun i => (1 - η * hL.eigenvalues i) ^ t) * Uᵀ := by
       intro t
       induction t with
-      | zero => simp [hUUt]
+      | zero =>
+        rw [pow_zero]
+        have h1 : (fun i : Fin N => (1 - η * hL.eigenvalues i) ^ 0) = fun _ => 1 := by
+          ext i; exact pow_zero _
+        rw [h1, Matrix.diagonal_one, Matrix.mul_one, hUUt]
       | succ t ih =>
         rw [pow_succ, ih, hstep_spec]
         calc U * Matrix.diagonal (fun i => (1 - η * hL.eigenvalues i) ^ t) * Uᵀ *
@@ -302,19 +312,27 @@ theorem cellular_sheaf_laplacian_and_twisted_cycle :
                 simp only [Matrix.mul_assoc]
           _ = U * Matrix.diagonal (fun i => (1 - η * hL.eigenvalues i) ^ (t + 1)) * Uᵀ := by
                 rw [hUtU, Matrix.mul_one, Matrix.diagonal_mul_diagonal]
-                congr 2; ext i j
-                by_cases hij : i = j <;> simp [Matrix.diagonal, hij, pow_succ]
+                have hd : (fun i : Fin N =>
+                    (1 - η * hL.eigenvalues i) ^ t * (1 - η * hL.eigenvalues i)) =
+                    fun i => (1 - η * hL.eigenvalues i) ^ (t + 1) := by
+                  ext i; exact (pow_succ _ _).symm
+                rw [hd]
     have hiter_pow : ∀ t (v : Fin N → ℝ), step^[t] v = ((1 - η • L) ^ t).mulVec v := by
       intro t v
       induction t with
       | zero => simp
       | succ t ih =>
         rw [Function.iterate_succ_apply', ih, pow_succ']
-        exact (Matrix.mulVec_mulVec v (1 - η • L) ((1 - η • L) ^ t)).symm
+        show (1 - η • L).mulVec (((1 - η • L) ^ t).mulVec v) =
+          ((1 - η • L) * (1 - η • L) ^ t).mulVec v
+        rw [Matrix.mulVec_mulVec]
     have hnorm_U : ∀ v : Fin N → ℝ, (Uᵀ.mulVec v) ⬝ᵥ (Uᵀ.mulVec v) = v ⬝ᵥ v := by
       intro v
-      rw [Matrix.dotProduct_mulVec, ← vecMul_eq_mulVec_t, ← Matrix.transpose_transpose U]
-      rw [Matrix.vecMul_transpose, Matrix.mulVec_mulVec, hUUt, Matrix.one_mulVec]
+      calc (Uᵀ.mulVec v) ⬝ᵥ (Uᵀ.mulVec v)
+          = v ⬝ᵥ (U.mulVec (Uᵀ.mulVec v)) := by
+              rw [dotProduct_comm, Matrix.dotProduct_mulVec, vecMul_eq_mulVec_t,
+                Matrix.transpose_transpose, dotProduct_comm]
+        _ = v ⬝ᵥ v := by rw [Matrix.mulVec_mulVec, hUUt, Matrix.one_mulVec]
     have hcol_ker : ∀ i : Fin N, hL.eigenvalues i = 0 → L.mulVec (fun j => U j i) = 0 := by
       intro i hi
       conv_lhs => rw [hspec]
@@ -446,7 +464,7 @@ private lemma isUnit_one_add_skew {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA
       calc w ⬝ᵥ A.mulVec w
           = (Aᵀ.mulVec w) ⬝ᵥ w := by
               rw [Matrix.dotProduct_mulVec, vecMul_eq_mulVec_t]
-        _ = -(A.mulVec w) ⬝ᵥ w := by rw [hA, Matrix.neg_mulVec, neg_dotProduct]
+        _ = -(A.mulVec w) ⬝ᵥ w := by rw [hA, Matrix.neg_mulVec, neg_dotProduct, dotProduct_comm]
         _ = -(w ⬝ᵥ A.mulVec w) := by rw [dotProduct_comm]
     linarith
   have h0 : w ⬝ᵥ w = 0 := by
@@ -487,11 +505,12 @@ private lemma householder_props {m : ℕ} {v : Fin m → ℝ} (hv : v ≠ 0) :
       _ = _ := rfl
   have hinv : householder v * householder v = 1 := by
     simp only [householder, Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one,
-      Matrix.smul_mul, Matrix.mul_smul, smul_smul, hsq]
-    have hc : (2 / (v ⬝ᵥ v)) * (2 / (v ⬝ᵥ v) * (v ⬝ᵥ v)) = 2 * (2 / (v ⬝ᵥ v)) := by
-      field_simp [hvv_pos.ne']
-    rw [hc, two_mul, add_smul]
-    abel
+      Matrix.smul_mul, Matrix.mul_smul, hsq, smul_smul]
+    ext i j
+    simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+    have hne : v ⬝ᵥ v ≠ 0 := hvv_pos.ne'
+    field_simp [hne]
+    ring
   refine ⟨hsymm, hinv, by rw [hsymm, hinv], ?_, ?_⟩
   · funext i
     simp only [householder, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec,
@@ -574,7 +593,7 @@ private lemma householder_qr_exists :
         rw [Matrix.mul_apply, Fin.sum_univ_succ]
         refine Fin.cases ?_ (fun i' => ?_) i <;> refine Fin.cases ?_ (fun j' => ?_) j
         · simp [Q2]
-        · simp [Q2, Matrix.one_apply, Fin.succ_ne_zero.symm]
+        · simp [Q2, Matrix.one_apply, Ne.symm (Fin.succ_ne_zero j')]
         · simp [Q2, Matrix.one_apply, Fin.succ_ne_zero]
         · have := congrFun (congrFun hQ'o1 i') j'
           simpa [Q2, Matrix.mul_apply, Matrix.one_apply, Fin.succ_inj] using this
@@ -583,7 +602,7 @@ private lemma householder_qr_exists :
         rw [Matrix.mul_apply, Fin.sum_univ_succ]
         refine Fin.cases ?_ (fun i' => ?_) i <;> refine Fin.cases ?_ (fun j' => ?_) j
         · simp [Q2]
-        · simp [Q2, Matrix.one_apply, Fin.succ_ne_zero.symm]
+        · simp [Q2, Matrix.one_apply, Ne.symm (Fin.succ_ne_zero j')]
         · simp [Q2, Matrix.one_apply, Fin.succ_ne_zero]
         · have := congrFun (congrFun hQ'o2 i') j'
           simpa [Q2, Matrix.mul_apply, Matrix.one_apply, Fin.succ_inj] using this
@@ -700,11 +719,13 @@ theorem cayley_householder_qr_and_groupsort :
         _ = ((1 + A) + (1 - A)) * (1 + A)⁻¹ := (Matrix.add_mul _ _ _).symm
         _ = (2 : ℝ) • (1 + A)⁻¹ := by
               have : (1 + A) + (1 - A) = (2 : ℝ) • (1 : Matrix (Fin n) (Fin n) ℝ) := by
-                ext i j; by_cases hij : i = j <;> simp [hij] <;> ring
+                ext i j; by_cases hij : i = j <;> simp [Matrix.one_apply, hij] <;> ring
               rw [this, Matrix.smul_mul, Matrix.one_mul]
     have h1Q_hm : (1 + Q) * ((1 / 2 : ℝ) • (1 + A)) = 1 := by
       rw [h1Q, Matrix.smul_mul, Matrix.mul_smul, hmul_l, smul_smul]; norm_num
-    have huQ : IsUnit (1 + Q) := isUnit_of_mul_eq_one (1 + Q) ((1 / 2 : ℝ) • (1 + A)) h1Q_hm
+    have h1Q_hm' : ((1 / 2 : ℝ) • (1 + A)) * (1 + Q) = 1 := by
+      rw [h1Q, Matrix.smul_mul, Matrix.mul_smul, hmul_r, smul_smul]; norm_num
+    have huQ : IsUnit (1 + Q) := ⟨⟨1 + Q, (1 / 2 : ℝ) • (1 + A), h1Q_hm, h1Q_hm'⟩, rfl⟩
     have hinv_inv : (1 + Q)⁻¹ = (1 / 2 : ℝ) • (1 + A) := by
       calc (1 + Q)⁻¹ = (1 + Q)⁻¹ * ((1 + Q) * ((1 / 2 : ℝ) • (1 + A))) := by
               rw [h1Q_hm, Matrix.mul_one]
@@ -934,7 +955,7 @@ private lemma modeApply_orth_pyth {d : ℕ} {n : Fin d → ℕ} (k : Fin d)
       ∑ idx, (X idx - modeApply k P X idx) * modeApply k P Y idx = 0 := by
     intro X Y
     simp only [sub_mul, Finset.sum_sub_distrib]
-    rw [hadj X (modeApply k P Y), hidem Y]
+    rw [← hadj X (modeApply k P Y), hidem Y]
     exact sub_self _
   refine ⟨horth_any T U, ?_⟩
   have hpyth : tFrobSq U =
@@ -1134,7 +1155,7 @@ theorem tensor_hosvd_border_rank_and_strassen :
         simp only [zero_mul, mul_zero, add_zero] at h100 h010 h110
         have hcontr : (1 : ℝ) = 0 :=
           calc (1 : ℝ) = 1 * 1 := by norm_num
-            _ = (u1 1 * v1 0 * w1 0) * (u1 0 * v1 1 * w1 0) := by rw [h100, h010]
+            _ = (u1 1 * v1 0 * w1 0) * (u1 0 * v1 1 * w1 0) := by rw [← h100, ← h010]
             _ = (u1 1 * v1 1 * w1 0) * (u1 0 * v1 0 * w1 0) := by ring
             _ = 0 := by rw [← h110, zero_mul]
         norm_num at hcontr
@@ -1155,7 +1176,7 @@ theorem tensor_hosvd_border_rank_and_strassen :
         simp only [zero_mul, mul_zero, zero_add] at h100 h010 h110
         have hcontr : (1 : ℝ) = 0 :=
           calc (1 : ℝ) = 1 * 1 := by norm_num
-            _ = (u2 1 * v2 0 * w2 0) * (u2 0 * v2 1 * w2 0) := by rw [h100, h010]
+            _ = (u2 1 * v2 0 * w2 0) * (u2 0 * v2 1 * w2 0) := by rw [← h100, ← h010]
             _ = (u2 1 * v2 1 * w2 0) * (u2 0 * v2 0 * w2 0) := by ring
             _ = 0 := by rw [← h110, zero_mul]
         norm_num at hcontr
@@ -1321,7 +1342,7 @@ theorem parseval_frames_naimark_and_a55_witness :
           calc S * (U * Matrix.diagonal (fun i => (hSh.eigenvalues i)⁻¹) * Uᵀ)
               = (U * Matrix.diagonal hSh.eigenvalues * Uᵀ) *
                   (U * Matrix.diagonal (fun i => (hSh.eigenvalues i)⁻¹) * Uᵀ) := by
-                    conv_lhs => rw [hspec]
+                    conv_lhs => arg 1; rw [hspec]
             _ = U * (Matrix.diagonal hSh.eigenvalues * (Uᵀ * U) *
                   Matrix.diagonal (fun i => (hSh.eigenvalues i)⁻¹)) * Uᵀ := by
                   simp only [Matrix.mul_assoc]
@@ -1339,8 +1360,11 @@ theorem parseval_frames_naimark_and_a55_witness :
           _ = U * Matrix.diagonal (fun i => (hSh.eigenvalues i)⁻¹) * Uᵀ := by
                 rw [← Matrix.mul_assoc, hSl, Matrix.one_mul]
       have hnorm_eq : (Uᵀ.mulVec x) ⬝ᵥ (Uᵀ.mulVec x) = x ⬝ᵥ x := by
-        rw [Matrix.dotProduct_mulVec, ← vecMul_eq_mulVec_t, ← Matrix.transpose_transpose U,
-          Matrix.vecMul_transpose, Matrix.mulVec_mulVec, hUUt, Matrix.one_mulVec]
+        calc (Uᵀ.mulVec x) ⬝ᵥ (Uᵀ.mulVec x)
+            = x ⬝ᵥ (U.mulVec (Uᵀ.mulVec x)) := by
+                rw [dotProduct_comm, Matrix.dotProduct_mulVec, vecMul_eq_mulVec_t,
+                  Matrix.transpose_transpose, dotProduct_comm]
+          _ = x ⬝ᵥ x := by rw [Matrix.mulVec_mulVec, hUUt, Matrix.one_mulVec]
       have hquad_eq : x ⬝ᵥ S⁻¹.mulVec x =
           ∑ i : Fin d, (hSh.eigenvalues i)⁻¹ * ((Uᵀ.mulVec x) i * (Uᵀ.mulVec x) i) := by
         rw [hSinv_spec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
@@ -1402,14 +1426,11 @@ theorem parseval_frames_naimark_and_a55_witness :
           _ = _ := hspec
       have hdiag : Matrix.diagonal (fun j => hPsymm.eigenvalues j ^ 2) =
           Matrix.diagonal hPsymm.eigenvalues := by
-        calc Matrix.diagonal (fun j => hPsymm.eigenvalues j ^ 2)
-            = Uᵀ * (U * Matrix.diagonal (fun j => hPsymm.eigenvalues j ^ 2) * Uᵀ) * U := by
-                simp only [Matrix.mul_assoc, hUtU, Matrix.mul_one]
-                rw [← Matrix.mul_assoc Uᵀ U, hUtU, Matrix.one_mul]
-          _ = Uᵀ * (U * Matrix.diagonal hPsymm.eigenvalues * Uᵀ) * U := by rw [hsq]
-          _ = Matrix.diagonal hPsymm.eigenvalues := by
-                simp only [Matrix.mul_assoc, hUtU, Matrix.mul_one]
-                rw [← Matrix.mul_assoc Uᵀ U, hUtU, Matrix.one_mul]
+        have hconj : ∀ D : Matrix (Fin m) (Fin m) ℝ, Uᵀ * (U * D * Uᵀ) * U = D := fun D => by
+          calc Uᵀ * (U * D * Uᵀ) * U
+              = (Uᵀ * U) * D * (Uᵀ * U) := by simp only [Matrix.mul_assoc]
+            _ = D := by rw [hUtU, Matrix.one_mul, Matrix.mul_one]
+        rw [← hconj (Matrix.diagonal (fun j => hPsymm.eigenvalues j ^ 2)), hsq, hconj]
       have hi := congrFun (congrFun hdiag i) i
       simp only [Matrix.diagonal_apply_eq] at hi
       exact (mul_eq_zero.mp (by linarith : hPsymm.eigenvalues i * (hPsymm.eigenvalues i - 1) = 0)).imp_right
@@ -1428,7 +1449,7 @@ theorem parseval_frames_naimark_and_a55_witness :
         calc ∑ i : Fin m, hPsymm.eigenvalues i
             = ∑ i : Fin m, if hPsymm.eigenvalues i = 1 then (1 : ℝ) else 0 :=
                 Finset.sum_congr rfl fun i _ => by
-                  rcases heig01 i with h0 | h1 <;> simp [h0, h1]
+                  rcases heig01 i with h | h <;> simp [h]
           _ = (ones.card : ℝ) := by simp [ones]
       linarith [htraceP]
     have hdm : d ≤ m := by
@@ -1487,25 +1508,39 @@ theorem parseval_frames_naimark_and_a55_witness :
         simp only [G, Matrix.mul_apply, Matrix.transpose_apply, Matrix.diagonal_apply]
         calc ∑ j : Fin (m - d), U r (e j).val * U c (e j).val
             = ∑ k ∈ ones, U r k * U c k := by
-                have := Fintype.sum_equiv e (fun j => U r (e j).val * U c (e j).val)
+                rw [← Finset.sum_attach ones (fun k => U r k * U c k)]
+                exact Fintype.sum_equiv e (fun j => U r (e j).val * U c (e j).val)
                   (fun k => U r k.val * U c k.val) (fun _ => rfl)
-                simpa [Finset.sum_coe_sort] using this
           _ = ∑ k : Fin m, (if hPsymm.eigenvalues k = 1 then U r k * U c k else 0) := by
-                simp [ones]
+                dsimp only [ones]; rw [Finset.sum_filter]
           _ = ∑ k : Fin m, (∑ l : Fin m, U r l * (if l = k then hPsymm.eigenvalues l else 0)) *
                 U c k := by
                 refine Finset.sum_congr rfl fun k _ => ?_
-                simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-                rcases heig01 k with h0 | h1 <;> simp [h0, h1, mul_comm, mul_left_comm, mul_assoc]
+                have hinner : ∑ l : Fin m, U r l * (if l = k then hPsymm.eigenvalues l else 0) =
+                    U r k * hPsymm.eigenvalues k := by
+                  rw [Finset.sum_eq_single k]
+                  · simp
+                  · intro l _ hne; simp [hne]
+                  · intro h; exact absurd (Finset.mem_univ k) h
+                rw [hinner]
+                rcases heig01 k with h | h <;> simp [h]
       rw [hGGt]; simp [P]
   · refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · have h := (cellular_sheaf_laplacian_and_twisted_cycle.2.2 3 (by norm_num) (-1)).2.1
-      refine h (fun v hv => by
-        funext i
-        have := congrFun hv i
-        simp [Matrix.neg_mulVec] at this
-        linarith)
-    · exact (cellular_sheaf_laplacian_and_twisted_cycle.2.2 3 (by norm_num) 1).2.2 rfl ![1, 2]
+    · intro x hx0
+      have hsec := (sheaf_laplacian_psd_and_ker 3 3 2 _ _ _ _).2.2.2 x |>.mp hx0
+      have h0 := hsec 0; have h1 := hsec 1; have h2 := hsec 2
+      funext ⟨v, a⟩
+      have h0a := congrFun h0 a; have h1a := congrFun h1 a; have h2a := congrFun h2 a
+      simp only [stalkSlice, id_eq, Matrix.one_mulVec, Matrix.neg_mulVec, Pi.neg_apply,
+        Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_two, ite_true, ite_false,
+        show ¬((0 : ℕ) + 1 = 3) by norm_num, show ¬((1 : ℕ) + 1 = 3) by norm_num,
+        show ((2 : ℕ) + 1 = 3) by norm_num] at h0a h1a h2a
+      change x (0, a) = x (1, a) at h0a
+      change x (1, a) = x (2, a) at h1a
+      change x (2, a) = -x (0, a) at h2a
+      fin_cases v <;> dsimp <;> linarith
+    · refine (sheaf_laplacian_psd_and_ker 3 3 2 _ _ _ _).2.2.2 _ |>.mpr fun e => ?_
+      funext a; simp [stalkSlice]
     · have hinv : ((1 : Matrix (Fin 2) (Fin 2) ℝ) + ![![0, -1], ![1, 0]])⁻¹ =
           ![![1 / 2, 1 / 2], ![-1 / 2, 1 / 2]] := by
         have hm : ((1 : Matrix (Fin 2) (Fin 2) ℝ) + ![![0, -1], ![1, 0]]) *
@@ -1529,15 +1564,26 @@ theorem parseval_frames_naimark_and_a55_witness :
     · have hs2 : Real.sqrt (2 / 3) ^ 2 = 2 / 3 := Real.sq_sqrt (by norm_num)
       have hs1 : Real.sqrt (1 / 3) ^ 2 = 1 / 3 := Real.sq_sqrt (by norm_num)
       have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+      have h12 : Real.sqrt (2 / 3) * Real.sqrt 2 = 2 * Real.sqrt (1 / 3) := by
+        rw [← Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2 / 3)]
+        have : (2 / 3 : ℝ) * 2 = 4 * (1 / 3) := by norm_num
+        rw [this, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4),
+          show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
       refine ⟨?_, ?_, ?_, ?_⟩
       · ext i j; fin_cases i <;> fin_cases j <;>
-          simp [Matrix.mul_apply, Fin.sum_univ_three] <;> nlinarith [hs2, hsq2]
+          simp [Matrix.mul_apply, Fin.sum_univ_three]
+        · ring_nf; rw [hs2]; norm_num
+        · ring
+        · ring
+        · ring_nf; rw [hs2, hsq2]; norm_num
       · ext i j; fin_cases i <;> fin_cases j <;>
-          simp [Matrix.mul_apply, Fin.sum_univ_three] <;> nlinarith [hs1]
+          simp [Matrix.mul_apply, Fin.sum_univ_three]
+        ring_nf; rw [hs1]; norm_num
       · ext i j; fin_cases i <;> fin_cases j <;>
           simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
       · ext i j; fin_cases i <;> fin_cases j <;>
           simp [Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_one] <;>
-          nlinarith [hs2, hs1, hsq2]
+          ring_nf <;>
+          simp only [hs2, hs1, hsq2, h12] <;> norm_num
 
 end TheoryLab.NNSubRiemannian.A55
