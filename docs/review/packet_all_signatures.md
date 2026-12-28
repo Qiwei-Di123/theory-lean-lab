@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `20c3833`, committed `2026-12-28 22:11:42 +0000`)
-- **Generated**: `2026-12-28 22:18 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 246 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `246` Lean files (`204,763` lines), **`1533`** public `theorem` declarations, **`836`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=54 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5f7a4a5`, committed `2026-12-28 23:12:06 +0000`)
+- **Generated**: `2026-12-28 23:16 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 249 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `249` Lean files (`210,865` lines), **`1548`** public `theorem` declarations, **`836`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=54 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=2
 
 ---
-## All 246 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 249 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (53 modules) ===
+## === Pillar `A` (54 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -9426,6 +9426,156 @@ theorem parseval_frames_naimark_and_a55_witness :
       let G : Matrix (Fin 3) (Fin 1) ℝ :=
         ![![Real.sqrt (1 / 3)], ![Real.sqrt (1 / 3)], ![Real.sqrt (1 / 3)]]
       Fᵀ * F = 1 ∧ Gᵀ * G = 1 ∧ Fᵀ * G = 0 ∧ F * Fᵀ + G * Gᵀ = 1))
+
+```
+
+### `A56` — A56 (`A-20` | NEW Level-2 Frontier: Hyperbolic / Poincaré Ball & Gromov `2 log 2`-Hyperbolicity, Converse Cayley `O(n) \ {-1} → so(n)` [Closing `A55` Gap!] + Rodrigues & Quaternion
+*File*: `TheoryLab/NNSubRiemannian/A56HyperbolicQuaternionStiefelChebyshev.lean` (2382 lines | 5 theorems, 0 lemmas, 28 defs)
+
+```lean
+theorem hyperbolic_lorentz_poincare_and_gromov :
+    (∀ {d : ℕ} (u v w : Fin (d + 1) → ℝ),
+      IsHyperboloid u → IsHyperboloid v → IsHyperboloid w →
+      lorentzInner u v ≤ -1 ∧
+      0 ≤ hypDist u v ∧ (hypDist u v = 0 ↔ u = v) ∧
+      hypDist u v = hypDist v u ∧
+      hypDist u w ≤ hypDist u v + hypDist v w) ∧
+    (∀ {d : ℕ} (u : Fin (d + 1) → ℝ), IsHyperboloid u →
+      ∑ i : Fin d, (lorentzToPoincare u i) ^ 2 < 1 ∧
+      poincareToLorentz (lorentzToPoincare u) = u) ∧
+    (∀ {d : ℕ} (x y : Fin d → ℝ),
+      ∑ i : Fin d, x i ^ 2 < 1 → ∑ i : Fin d, y i ^ 2 < 1 →
+      IsHyperboloid (poincareToLorentz x) ∧
+      lorentzToPoincare (poincareToLorentz x) = x ∧
+      hypDist (poincareToLorentz x) (poincareToLorentz y) = poincareDist x y) ∧
+    (∀ {d : ℕ} (u v z w : Fin (d + 1) → ℝ),
+      IsHyperboloid u → IsHyperboloid v → IsHyperboloid z → IsHyperboloid w →
+      Real.sinh (hypDist u z / 2) * Real.sinh (hypDist v w / 2) ≤
+        Real.sinh (hypDist u v / 2) * Real.sinh (hypDist z w / 2) +
+        Real.sinh (hypDist u w / 2) * Real.sinh (hypDist v z / 2)) ∧
+    (∀ {d : ℕ} (u v z w : Fin (d + 1) → ℝ),
+      IsHyperboloid u → IsHyperboloid v → IsHyperboloid z → IsHyperboloid w →
+      hypDist u z + hypDist v w ≤
+        max (hypDist u v + hypDist z w) (hypDist u w + hypDist z v) + 4 * Real.log 2) ∧
+    (∀ {k : ℕ} (w : Fin k → ℝ), (∀ i, 0 ≤ w i) → IsGromovHyperbolic (starDist w) 0) ∧
+    (∀ δ : ℝ, 0 ≤ δ → ¬ IsGromovHyperbolic eucDist2 δ)
+
+theorem converse_cayley_rodrigues_and_quaternion_so3 :
+    (∀ {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ),
+      Qᵀ * Q = 1 → IsUnit (1 + Q) →
+      let A := A55.cayley Q
+      Aᵀ = -A ∧ IsUnit (1 + A) ∧ A55.cayley A = Q ∧ Q.det = 1) ∧
+    (∀ u v : Fin 3 → ℝ,
+      (hat3 u)ᵀ = -hat3 u ∧
+      (hat3 u).mulVec v = cross3 u v ∧
+      hat3 u * hat3 v - hat3 v * hat3 u = hat3 (cross3 u v)) ∧
+    (∀ A : Matrix (Fin 3) (Fin 3) ℝ, Aᵀ = -A → ∃! u : Fin 3 → ℝ, hat3 u = A) ∧
+    (∀ (u : Fin 3 → ℝ) (θ θ₁ θ₂ : ℝ), u ⬝ᵥ u = 1 →
+      (∀ v : Fin 3 → ℝ, (rodrigues u θ).mulVec v =
+        Real.cos θ • v + Real.sin θ • cross3 u v + (1 - Real.cos θ) * (u ⬝ᵥ v) • u) ∧
+      (rodrigues u θ)ᵀ * rodrigues u θ = 1 ∧ (rodrigues u θ).det = 1 ∧
+      rodrigues u 0 = 1 ∧
+      rodrigues u θ₁ * rodrigues u θ₂ = rodrigues u (θ₁ + θ₂) ∧
+      (rodrigues u θ).mulVec u = u ∧
+      (rodrigues u θ).trace = 1 + 2 * Real.cos θ) ∧
+    (∀ p q : Quat4,
+      qNormSq (qMul p q) = qNormSq p * qNormSq q ∧
+      quatToMat (qMul p q) = quatToMat p * quatToMat q) ∧
+    (∀ q : Quat4, qNormSq q = 1 →
+      (quatToMat q)ᵀ * quatToMat q = 1 ∧ (quatToMat q).det = 1 ∧
+      (quatToMat q = 1 ↔ q = (1, 0, 0, 0) ∨ q = (-1, 0, 0, 0))) ∧
+    (∀ q₁ q₂ : Quat4, qNormSq q₁ = 1 → qNormSq q₂ = 1 →
+      (quatToMat q₁ = quatToMat q₂ ↔ q₁ = q₂ ∨ q₁ = qNeg q₂)) ∧
+    (∀ (u : Fin 3 → ℝ) (θ : ℝ), u ⬝ᵥ u = 1 →
+      quatToMat (Real.cos (θ / 2), Real.sin (θ / 2) * u 0,
+        Real.sin (θ / 2) * u 1, Real.sin (θ / 2) * u 2) = rodrigues u θ)
+
+theorem stiefel_and_grassmannian_geometry :
+    (∀ {n p : ℕ} (U G H Z : Matrix (Fin n) (Fin p) ℝ),
+      IsStiefel U →
+      IsStiefelTan U (stiefelProj U G) ∧
+      stiefelProj U (stiefelProj U G) = stiefelProj U G ∧
+      frobInner (stiefelProj U G) H = frobInner G (stiefelProj U H) ∧
+      (IsStiefelTan U Z →
+        frobInner (G - stiefelProj U G) Z = 0 ∧
+        frobInner G Z = frobInner (stiefelProj U G) Z) ∧
+      frobNormSq G = frobNormSq (stiefelProj U G) + frobNormSq (G - stiefelProj U G)) ∧
+    (∀ {n p : ℕ} (Q W : Matrix (Fin n) (Fin p) ℝ) (S : Matrix (Fin p) (Fin p) ℝ),
+      IsStiefel Q → IsStiefel W → S.IsHermitian →
+      (∀ v : Fin p → ℝ, 0 ≤ v ⬝ᵥ S.mulVec v) →
+      frobNormSq (Q - Q * S) ≤ frobNormSq (W - Q * S) ∧
+      ((∀ v : Fin p → ℝ, v ≠ 0 → 0 < v ⬝ᵥ S.mulVec v) →
+        (frobNormSq (Q - Q * S) = frobNormSq (W - Q * S) ↔ W = Q))) ∧
+    (∀ {n p : ℕ} (U V : Matrix (Fin n) (Fin p) ℝ) (R : Matrix (Fin p) (Fin p) ℝ),
+      Rᵀ * R = 1 → (U * R) * (U * R)ᵀ = U * Uᵀ) ∧
+    (∀ {n p : ℕ} (U V : Matrix (Fin n) (Fin p) ℝ),
+      IsStiefel U → IsStiefel V →
+      (U * Uᵀ = V * Vᵀ ↔ ∃ R : Matrix (Fin p) (Fin p) ℝ, Rᵀ * R = 1 ∧ V = U * R)) ∧
+    (∀ {n p : ℕ} (U V W : Matrix (Fin n) (Fin p) ℝ),
+      IsStiefel U → IsStiefel V → IsStiefel W →
+      grassDistSq U V = (p : ℝ) - frobNormSq (Uᵀ * V) ∧
+      0 ≤ grassDistSq U V ∧ grassDistSq U V ≤ (p : ℝ) ∧
+      (grassDistSq U V = 0 ↔ U * Uᵀ = V * Vᵀ) ∧
+      (grassDistSq U V = (p : ℝ) ↔ Uᵀ * V = 0) ∧
+      Real.sqrt (grassDistSq U W) ≤ Real.sqrt (grassDistSq U V) + Real.sqrt (grassDistSq V W)) ∧
+    (∀ {n p : ℕ} (U Z : Matrix (Fin n) (Fin p) ℝ),
+      IsStiefel U → IsStiefelTan U Z →
+      let Vpart := U * (Uᵀ * Z)
+      let Hpart := Z - Vpart
+      Z = Vpart + Hpart ∧ (Uᵀ * Z)ᵀ = -(Uᵀ * Z) ∧ Uᵀ * Hpart = 0 ∧
+      frobInner Vpart Hpart = 0)
+
+theorem chebyshev_minimax_and_christoffel_darboux :
+    (∀ (n : ℕ) (θ : ℝ), (chebT n).eval (Real.cos θ) = Real.cos ((n : ℝ) * θ)) ∧
+    (∀ n : ℕ, 1 ≤ n →
+      (chebT n).natDegree = n ∧ (chebT n).leadingCoeff = (2 : ℝ) ^ (n - 1) ∧
+      (∀ x ∈ Set.Icc (-1 : ℝ) 1, |(chebT n).eval x| ≤ 1) ∧
+      (∀ k : ℕ, k ≤ n → (chebT n).eval (Real.cos ((k : ℝ) * Real.pi / n)) = (-1 : ℝ) ^ k)) ∧
+    (∀ (n : ℕ) (p : Polynomial ℝ), 1 ≤ n → p.Monic → p.natDegree = n →
+      (∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 / (2 : ℝ) ^ (n - 1) ≤ |p.eval x|) ∧
+      ((∀ x ∈ Set.Icc (-1 : ℝ) 1, |p.eval x| ≤ 1 / (2 : ℝ) ^ (n - 1)) →
+        p = Polynomial.C (1 / (2 : ℝ) ^ (n - 1)) * chebT n)) ∧
+    (∀ (n : ℕ) (p : Polynomial ℝ) (y : ℝ), 1 ≤ n → p.natDegree ≤ n →
+      (∀ x ∈ Set.Icc (-1 : ℝ) 1, |p.eval x| ≤ 1) → 1 ≤ |y| →
+      |p.eval y| ≤ |(chebT n).eval y|) ∧
+    (∀ (α β : ℕ → ℝ) (h0 : ℝ), 0 < h0 → (∀ k : ℕ, 0 < β (k + 1)) →
+      ∀ (n : ℕ) (x y : ℝ),
+        (x - y) * ∑ k ∈ Finset.range (n + 1),
+            (orthPoly α β k).eval x * (orthPoly α β k).eval y / orthNorm h0 β k =
+          ((orthPoly α β (n + 1)).eval x * (orthPoly α β n).eval y -
+            (orthPoly α β n).eval x * (orthPoly α β (n + 1)).eval y) / orthNorm h0 β n) ∧
+    (∀ (α β : ℕ → ℝ) (h0 : ℝ), 0 < h0 → (∀ k : ℕ, 0 < β (k + 1)) →
+      ∀ (n : ℕ) (x : ℝ),
+        0 < ∑ k ∈ Finset.range (n + 1), ((orthPoly α β k).eval x) ^ 2 / orthNorm h0 β k ∧
+        ∑ k ∈ Finset.range (n + 1), ((orthPoly α β k).eval x) ^ 2 / orthNorm h0 β k =
+          ((orthPoly α β (n + 1)).derivative.eval x * (orthPoly α β n).eval x -
+            (orthPoly α β n).derivative.eval x * (orthPoly α β (n + 1)).eval x) /
+              orthNorm h0 β n ∧
+        ((orthPoly α β (n + 1)).eval x = 0 → (orthPoly α β (n + 1)).derivative.eval x ≠ 0)) ∧
+    (∀ (N i j : ℕ), 1 ≤ N → i < N → j < N →
+      ∑ k : Fin N,
+        (chebT i).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / (2 * N))) *
+        (chebT j).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / (2 * N))) =
+        if i = j then (if i = 0 then (N : ℝ) else (N : ℝ) / 2) else 0)
+
+theorem hyperbolic_quat_stiefel_cheb_a56_witness :
+    (let x : Fin 1 → ℝ := ![1 / 2]
+     poincareToLorentz x = ![5 / 3, 4 / 3] ∧
+     hypDist (Fin.cons 1 (fun _ => 0)) (poincareToLorentz x) = Real.log 3) ∧
+    (let e2 : Fin 3 → ℝ := ![0, 0, 1]
+     rodrigues e2 (Real.pi / 2) = ![![0, -1, 0], ![1, 0, 0], ![0, 0, 1]] ∧
+     quatToMat (Real.sqrt 2 / 2, 0, 0, Real.sqrt 2 / 2) = rodrigues e2 (Real.pi / 2) ∧
+     (rodrigues e2 (Real.pi / 2)).trace = 1) ∧
+    (let U : Matrix (Fin 3) (Fin 1) ℝ := ![![1], ![0], ![0]]
+     let V : Matrix (Fin 3) (Fin 1) ℝ := ![![0], ![1], ![0]]
+     grassDistSq U V = 1) ∧
+    ((chebT 2).eval 1 = 1 ∧ (chebT 2).eval 0 = -1 ∧ (chebT 2).eval (-1) = 1 ∧
+     (chebT 2).eval 2 = 7 ∧
+     (∑ k : Fin 2,
+       (chebT 1).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) *
+       (chebT 0).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) = 0) ∧
+     (∑ k : Fin 2,
+       (chebT 1).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) ^ 2 = 1))
 
 ```
 
@@ -14591,7 +14741,7 @@ theorem smw_bfgs_sinkhorn_cubic_khachiyan_o55_witness :
 
 ```
 
-## === Pillar `D` (53 modules) ===
+## === Pillar `D` (54 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -19564,7 +19714,127 @@ theorem birkhoff_turing_symbolic_sbc_d55_witness :
 
 ```
 
-## === Pillar `M` (53 modules) ===
+### `D56` — D56 (`D-20` | NEW Level-2 Frontier: 1D Inviscid Burgers Shocks, Rankine–Hugoniot & Lax Entropy Dissipation, Floquet Discriminant / Meissner Resonance & Kapitza Stabilization, Arnol
+*File*: `TheoryLab/NNSubRiemannian/D56BurgersFloquetCatMapESS.lean` (1052 lines | 5 theorems, 0 lemmas, 14 defs)
+
+```lean
+theorem burgers_shock_rankine_hugoniot_and_lax_entropy :
+    (∀ (f f' f'' u : ℝ → ℝ) (x0 t : ℝ) (du0 : ℝ),
+      (∀ s, HasDerivAt f (f' s) s) →
+      (∀ s, HasDerivAt f' (f'' s) s) →
+      HasDerivAt u du0 x0 →
+      1 + t * f'' (u x0) * du0 ≠ 0 →
+      ∀ (U : ℝ → ℝ) (ux : ℝ),
+        HasDerivAt U ux (x0 + t * f' (u x0)) →
+        (∀ᶠ y in nhds x0, U (y + t * f' (u y)) = u y) →
+        ux = du0 / (1 + t * f'' (u x0) * du0)) ∧
+    (∀ (du0 : ℝ), du0 < 0 →
+      let tstar := -1 / du0
+      0 < tstar ∧
+      (∀ t : ℝ, 0 ≤ t → t < tstar → 1 + t * du0 > 0 ∧ du0 / (1 + t * du0) < 0) ∧
+      Filter.Tendsto (fun t : ℝ => du0 / (1 + t * du0)) (nhdsWithin tstar (Set.Iio tstar))
+        Filter.atBot) ∧
+    (∀ (f : ℝ → ℝ) (uL uR s a b t0 : ℝ),
+      uL ≠ uR → a < s * t0 → s * t0 < b →
+      HasDerivAt (fun t : ℝ => (s * t - a) * uL + (b - s * t) * uR) (f uL - f uR) t0 →
+      s = (f uL - f uR) / (uL - uR)) ∧
+    (∀ (f f' : ℝ → ℝ) (uL uR : ℝ),
+      (∀ x, HasDerivAt f (f' x) x) → StrictMono f' → uL ≠ uR →
+      let s := (f uL - f uR) / (uL - uR)
+      ((f' uR < s ∧ s < f' uL) ↔ uR < uL)) ∧
+    (∀ (f f' f'' η η' η'' q : ℝ → ℝ) (uL uR : ℝ),
+      (∀ x, HasDerivAt f (f' x) x) → (∀ x, HasDerivAt f' (f'' x) x) →
+      (∀ x, HasDerivAt η (η' x) x) → (∀ x, HasDerivAt η' (η'' x) x) →
+      (∀ x, HasDerivAt q (η' x * f' x) x) →
+      (∀ x, 0 < f'' x) → (∀ x, 0 < η'' x) → uL ≠ uR →
+      let s := (f uL - f uR) / (uL - uR)
+      let σ := s * (η uL - η uR) - (q uL - q uR)
+      (σ < 0 ↔ uR < uL) ∧ (0 < σ ↔ uL < uR)) ∧
+    (∀ (uL uR : ℝ), uL ≠ uR →
+      let s := (uL ^ 2 / 2 - uR ^ 2 / 2) / (uL - uR)
+      s = (uL + uR) / 2 ∧
+      s * (uL ^ 2 / 2 - uR ^ 2 / 2) - (uL ^ 3 / 3 - uR ^ 3 / 3) =
+        -(1 / 12 : ℝ) * (uL - uR) ^ 3)
+
+theorem floquet_discriminant_meissner_and_kapitza :
+    (∀ M : Matrix (Fin 2) (Fin 2) ℝ, M.det = 1 → |M.trace| < 2 →
+      (∀ μ : ℝ, (M - μ • 1).det ≠ 0) ∧
+      ∃ P : Matrix (Fin 2) (Fin 2) ℝ, IsSPD2 P ∧ Mᵀ * P * M = P ∧
+        ∀ (k : ℕ) (x : Fin 2 → ℝ), (M ^ k).mulVec x ⬝ᵥ P.mulVec ((M ^ k).mulVec x) = x ⬝ᵥ P.mulVec x) ∧
+    (∀ M : Matrix (Fin 2) (Fin 2) ℝ, M.det = 1 → (M.trace = 2 ∨ M.trace = -2) →
+      let s := M.trace / 2
+      let N := s • M - 1
+      N * N = 0 ∧ ∀ k : ℕ, M ^ k = s ^ k • (1 + (k : ℝ) • N)) ∧
+    (∀ M : Matrix (Fin 2) (Fin 2) ℝ, M.det = 1 → 2 < |M.trace| →
+      let τ := M.trace
+      let μ₁ := (τ + Real.sqrt (τ ^ 2 - 4)) / 2
+      let μ₂ := (τ - Real.sqrt (τ ^ 2 - 4)) / 2
+      μ₁ * μ₂ = 1 ∧ (1 < |μ₁| ∨ 1 < |μ₂|) ∧
+      ∃ μ : ℝ, 1 < |μ| ∧ ∃ v : Fin 2 → ℝ, v ≠ 0 ∧ ∀ k : ℕ, (M ^ k).mulVec v = μ ^ k • v) ∧
+    (∀ (ω₁ ω₂ T₁ T₂ : ℝ), ω₁ ≠ 0 → ω₂ ≠ 0 →
+      (rotStep ω₂ T₂ * rotStep ω₁ T₁).det = 1 ∧
+      (rotStep ω₂ T₂ * rotStep ω₁ T₁).trace =
+        2 * Real.cos (ω₁ * T₁) * Real.cos (ω₂ * T₂) -
+        (ω₁ / ω₂ + ω₂ / ω₁) * Real.sin (ω₁ * T₁) * Real.sin (ω₂ * T₂)) ∧
+    (∀ (ω₁ ω₂ : ℝ), 0 < ω₁ → 0 < ω₂ → ω₁ ≠ ω₂ →
+      2 < |(rotStep ω₂ (Real.pi / (2 * ω₂)) * rotStep ω₁ (Real.pi / (2 * ω₁))).trace|) ∧
+    (∀ (ω γ T : ℝ), ω ≠ 0 → γ ≠ 0 →
+      (rotStep ω T * invStep γ T).det = 1 ∧
+      (rotStep ω T * invStep γ T).trace =
+        2 * Real.cos (ω * T) * Real.cosh (γ * T) +
+        (γ / ω - ω / γ) * Real.sin (ω * T) * Real.sinh (γ * T)) ∧
+    |(rotStep 2 (Real.pi / 4) * invStep 1 (Real.pi / 4)).trace| < 2
+
+theorem arnold_cat_map_and_toral_chaos :
+    catMatZ.det = 1 ∧
+    (∀ n : ℕ, 1 ≤ n →
+      catMatZ ^ n = ![![(Nat.fib (2 * n + 1) : ℤ), (Nat.fib (2 * n) : ℤ)],
+                      ![(Nat.fib (2 * n) : ℤ), (Nat.fib (2 * n - 1) : ℤ)]]) ∧
+    1 < phi ^ 2 ∧ 0 < phi ^ (-2 : ℤ) ∧ phi ^ (-2 : ℤ) < 1 ∧
+    (let vP : Fin 2 → ℝ := ![phi, 1]
+     let vM : Fin 2 → ℝ := ![1, -phi]
+     vP ⬝ᵥ vM = 0 ∧
+     (∀ n : ℕ, (catMatR ^ n).mulVec vP = (phi ^ 2) ^ n • vP) ∧
+     (∀ n : ℕ, (catMatR ^ n).mulVec vM = (phi ^ (-2 : ℤ)) ^ n • vM)) ∧
+    (∀ q : ℕ, 1 ≤ q → Function.Bijective (catMod q) ∧
+      ∀ p : ZMod q × ZMod q, ∃ T : ℕ, 1 ≤ T ∧ T ≤ q ^ 2 ∧ (catMod q)^[T] p = p) ∧
+    (∀ k l : Fin 2 → ℤ, k ≠ 0 →
+      ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ((catMatZᵀ) ^ n).mulVec k ≠ l)
+
+theorem maynard_smith_ess_and_kl_lyapunov :
+    (∀ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (pStar : Fin n → ℝ),
+      IsESS A pStar → (∀ i, 0 < pStar i) →
+      (∀ q : Fin n → ℝ, IsProbSimp q → q ≠ pStar → 0 < (pStar - q) ⬝ᵥ A.mulVec q) ∧
+      (∀ (p : ℝ → Fin n → ℝ) (t : ℝ),
+        IsProbSimp (p t) → (∀ i, 0 < p t i) → p t ≠ pStar →
+        IsReplicatorAt A p t →
+        ∃ d < 0, HasDerivAt (fun s => klSimp pStar (p s)) d t)) ∧
+    (∀ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (pStar : Fin n → ℝ),
+      IsESS A pStar →
+      ∃ ε > 0, ∀ q : Fin n → ℝ, IsProbSimp q → q ≠ pStar →
+        (∑ i : Fin n, |q i - pStar i|) < ε →
+        0 < (pStar - q) ⬝ᵥ A.mulVec q) ∧
+    (∀ V C : ℝ, 0 < V → 0 < C →
+      (V < C → IsESS (hawkDove V C) ![V / C, 1 - V / C]) ∧
+      (C ≤ V → IsESS (hawkDove V C) ![1, 0])) ∧
+    (IsNashSym rpsMat ![1 / 3, 1 / 3, 1 / 3] ∧
+      (∀ pStar : Fin 3 → ℝ, IsNashSym rpsMat pStar → pStar = ![1 / 3, 1 / 3, 1 / 3]) ∧
+      (∀ pStar : Fin 3 → ℝ, ¬ IsESS rpsMat pStar) ∧
+      (∀ (p : ℝ → Fin 3 → ℝ) (t : ℝ), IsReplicatorAt rpsMat p t →
+        HasDerivAt (fun s => p s 0 * p s 1 * p s 2) 0 t))
+
+theorem burgers_floquet_cat_ess_d56_witness :
+    ((2 ^ 2 / 2 - 0 ^ 2 / 2 : ℝ) / (2 - 0) = 1 ∧
+     (1 : ℝ) * (2 ^ 2 / 2 - 0 ^ 2 / 2) - (2 ^ 3 / 3 - 0 ^ 3 / 3) = -(2 / 3)) ∧
+    ((rotStep 2 (Real.pi / 4) * rotStep 1 (Real.pi / 2)).trace = -(5 / 2 : ℝ)) ∧
+    (catMatZ ^ 2 = ![![5, 3], ![3, 2]] ∧
+     (catMod 2)^[3] (1, 0) = (1, 0)) ∧
+    (IsESS (hawkDove 1 2) ![1 / 2, 1 / 2] ∧
+     (![1 / 2, 1 / 2] - ![1, 0]) ⬝ᵥ (hawkDove 1 2).mulVec ![1, 0] = 1 / 4)
+
+```
+
+## === Pillar `M` (54 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -24868,5 +25138,114 @@ theorem gaussian_epi_debruijn_stam_and_m54_witness :
       ∀ s : ZMod 5, ∀ y : ({1} : Finset (Fin 3)) → ZMod 5,
         (Finset.univ.filter fun r : Fin 1 → ZMod 5 =>
           ∀ i : ({1} : Finset (Fin 3)), (shamirPoly (t
+
+```
+
+### `M55` — M55 (`M-20` | NEW Level-2 Frontier: Shearer–Han / Loomis–Whitney Entropy Bounds, Complete Rényi Divergence Theory & DPI, Kiefer–Wolfowitz D/G-Optimality Equivalence [Cross-Pillar `
+*File*: `TheoryLab/NNSubRiemannian/M55ShearerRenyiKWAndKirchhoff.lean` (2668 lines | 5 theorems, 0 lemmas, 16 defs)
+
+```lean
+theorem shearer_han_and_loomis_whitney {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α] :
+    (∀ {m k : ℕ} (p : (Fin n → α) → ℝ) (S : Fin m → Finset (Fin n)),
+      (∀ x, 0 ≤ p x) → ∑ x, p x = 1 →
+      (∀ i : Fin n, k ≤ (Finset.univ.filter (fun j : Fin m => i ∈ S j)).card) →
+      (k : ℝ) * shannonEnt p ≤ ∑ j : Fin m, shannonEnt (marg p (S j))) ∧
+    (∀ (p : (Fin n → α) → ℝ),
+      (∀ x, 0 ≤ p x) → ∑ x, p x = 1 →
+      ((n - 1 : ℕ) : ℝ) * shannonEnt p ≤
+        ∑ i : Fin n, shannonEnt (marg p (Finset.univ.erase i))) ∧
+    (∀ (p : (Fin n → α) → ℝ),
+      (∀ x, 0 ≤ p x) → ∑ x, p x = 1 →
+      shannonEnt p ≤ ∑ i : Fin n, shannonEnt (marg p {i}) ∧
+      (shannonEnt p = ∑ i : Fin n, shannonEnt (marg p {i}) ↔
+        ∀ x : Fin n → α, p x = ∏ i : Fin n, marg1 p i (x i))) ∧
+    (∀ {m k : ℕ} (A : Finset (Fin n → α)) (S : Fin m → Finset (Fin n)),
+      A.Nonempty →
+      (∀ i : Fin n, k ≤ (Finset.univ.filter (fun j : Fin m => i ∈ S j)).card) →
+      A.card ^ k ≤ ∏ j : Fin m, (A.image (restrict (S j))).card) ∧
+    (∀ (A : Finset (Fin n → α)),
+      A.Nonempty →
+      A.card ^ (n - 1) ≤ ∏ i : Fin n, (A.image (restrict (Finset.univ.erase i))).card)
+
+theorem renyi_divergence_complete_theory {n : ℕ}
+    (p q : Fin n → ℝ) (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 ≤ q i)
+    (hsp : ∑ i, p i = 1) (hsq : ∑ i, q i = 1) (hsupp : ∀ i, 0 < p i → 0 < q i) :
+    (∀ α : ℝ, 0 < α → α ≠ 1 → 0 ≤ renyiDiv α p q ∧ (renyiDiv α p q = 0 ↔ p = q)) ∧
+    (∀ α₁ α₂ : ℝ, 0 < α₁ → α₁ ≤ α₂ → α₁ ≠ 1 → α₂ ≠ 1 →
+      renyiDiv α₁ p q ≤ renyiDiv α₂ p q) ∧
+    (∀ α : ℝ, 0 < α → α < 1 → renyiDiv α p q ≤ klDivM55 p q) ∧
+    (∀ α : ℝ, 1 < α → klDivM55 p q ≤ renyiDiv α p q) ∧
+    Filter.Tendsto (fun α => renyiDiv α p q) (nhdsWithin 1 {1}ᶜ) (nhds (klDivM55 p q)) ∧
+    (∃ (hS : (Finset.univ.filter (fun i : Fin n => 0 < p i)).Nonempty),
+      let M := (Finset.univ.filter (fun i : Fin n => 0 < p i)).sup' hS (fun i => p i / q i)
+      Filter.Tendsto (fun α => renyiDiv α p q) Filter.atTop (nhds (Real.log M))) ∧
+    renyiDiv (1 / 2) p q = -2 * Real.log (∑ i : Fin n, Real.sqrt (p i * q i)) ∧
+    ((∀ i, 0 < q i) → Real.exp (renyiDiv 2 p q) = 1 + ∑ i : Fin n, (p i - q i) ^ 2 / q i) ∧
+    (∀ {k : ℕ} (α : ℝ) (p₂ q₂ : Fin k → ℝ), α ≠ 1 →
+      (∀ j, 0 ≤ p₂ j) → (∀ j, 0 ≤ q₂ j) →
+      0 < renyiSum α p q → 0 < renyiSum α p₂ q₂ →
+      renyiDiv α (fun x : Fin n × Fin k => p x.1 * p₂ x.2)
+                 (fun x : Fin n × Fin k => q x.1 * q₂ x.2) =
+        renyiDiv α p q + renyiDiv α p₂ q₂) ∧
+    (∀ {k : ℕ} (α : ℝ) (K : Fin n → Fin k → ℝ), 0 < α → α ≠ 1 →
+      (∀ i j, 0 ≤ K i j) → (∀ i, ∑ j, K i j = 1) →
+      renyiDiv α (fun j => ∑ i, p i * K i j) (fun j => ∑ i, q i * K i j) ≤ renyiDiv α p q)
+
+theorem kiefer_wolfowitz_equivalence {d m : ℕ} (hd : 1 ≤ d) (hm : 1 ≤ m)
+    (x : Fin m → Fin d → ℝ)
+    (hspan : ∀ v : Fin d → ℝ, v ≠ 0 → ∃ i : Fin m, x i ⬝ᵥ v ≠ 0) :
+    (∃ wStar : Fin m → ℝ, IsSimplex m wStar ∧ IsSPD (infoMat x wStar) ∧
+      ∀ w : Fin m → ℝ, IsSimplex m w → (infoMat x w).det ≤ (infoMat x wStar).det) ∧
+    (∀ wStar : Fin m → ℝ, IsSimplex m wStar → IsSPD (infoMat x wStar) →
+      let isDOpt := ∀ w : Fin m → ℝ, IsSimplex m w → (infoMat x w).det ≤ (infoMat x wStar).det
+      let isLevBound := ∀ i : Fin m, levScore x wStar i ≤ (d : ℝ)
+      let isGOpt := ∀ w : Fin m → ℝ, IsSimplex m w → IsSPD (infoMat x w) →
+        ∀ i : Fin m, ∃ j : Fin m, levScore x wStar i ≤ levScore x w j
+      (isDOpt ↔ isLevBound) ∧ (isLevBound ↔ isGOpt) ∧
+      (isLevBound → ∀ i : Fin m, 0 < wStar i → levScore x wStar i = (d : ℝ))) ∧
+    (∀ w₁ w₂ : Fin m → ℝ, IsSimplex m w₁ → IsSimplex m w₂ →
+      IsSPD (infoMat x w₁) → IsSPD (infoMat x w₂) →
+      (∀ w, IsSimplex m w → (infoMat x w).det ≤ (infoMat x w₁).det) →
+      (∀ w, IsSimplex m w → (infoMat x w).det ≤ (infoMat x w₂).det) →
+      infoMat x w₁ = infoMat x w₂) ∧
+    (∀ w : Fin m → ℝ, IsSimplex m w → IsSPD (infoMat x w) →
+      ∑ i : Fin m, w i * levScore x w i = (d : ℝ) ∧
+      ∃ j : Fin m, (d : ℝ) ≤ levScore x w j) ∧
+    (∀ wStar : Fin m → ℝ, IsSimplex m wStar → IsSPD (infoMat x wStar) →
+      (∀ i : Fin m, levScore x wStar i ≤ (d : ℝ)) →
+      let Eopt := (d : ℝ)⁻¹ • (infoMat x wStar)⁻¹
+      (∀ i : Fin m, x i ⬝ᵥ Eopt.mulVec (x i) ≤ 1) ∧
+      (∀ E : Matrix (Fin d) (Fin d) ℝ, IsSPD E →
+        (∀ i : Fin m, x i ⬝ᵥ E.mulVec (x i) ≤ 1) → E.det ≤ Eopt.det))
+
+theorem kirchhoff_matrix_tree_and_cayley :
+    (∀ (k : ℕ) (w : GraphEdge (k + 1) → ℝ),
+      (redLap k w).det =
+        ∑ T ∈ (Finset.univ : Finset (GraphEdge (k + 1))).powerset.filter (IsSpanningTree k),
+          ∏ e ∈ T, w e) ∧
+    (∀ (k : ℕ), 1 ≤ k →
+      ((Finset.univ : Finset (GraphEdge (k + 1))).powerset.filter (IsSpanningTree k)).card =
+        (k + 1) ^ (k - 1))
+
+theorem shearer_renyi_kw_kirchhoff_m55_witness :
+    (let cube : Finset (Fin 3 → Bool) := Finset.univ
+     let diag : Finset (Fin 3 → Bool) := {fun _ => false, fun _ => true}
+     cube.card ^ 2 = ∏ i : Fin 3, (cube.image (restrict (Finset.univ.erase i))).card ∧
+     diag.card ^ 2 < ∏ i : Fin 3, (diag.image (restrict (Finset.univ.erase i))).card) ∧
+    (let p : Fin 2 → ℝ := ![1 / 4, 3 / 4]
+     let q : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     renyiDiv (1 / 2) p q ≤ klDivM55 p q ∧
+     klDivM55 p q ≤ renyiDiv 2 p q ∧
+     renyiDiv 2 p q = Real.log (5 / 4) ∧
+     Real.log (5 / 4) < Real.log (3 / 2)) ∧
+    (let x : Fin 3 → Fin 2 → ℝ :=
+       ![![1, 0], ![-1 / 2, Real.sqrt 3 / 2], ![-1 / 2, -Real.sqrt 3 / 2]]
+     let wStar : Fin 3 → ℝ := ![1 / 3, 1 / 3, 1 / 3]
+     infoMat x wStar = (1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) ∧
+     (∀ i : Fin 3, levScore x wStar i = 2) ∧
+     (∀ w : Fin 3 → ℝ, IsSimplex 3 w → (infoMat x w).det ≤ (infoMat x wStar).det)) ∧
+    (((Finset.univ : Finset (GraphEdge 4)).powerset.filter (IsSpanningTree 3)).card = 16 ∧
+     ∀ a b c : ℝ,
+       Matrix.det ![![a + b, -b], ![-b, b + c]] = a * b + b * c + a * c)
 
 ```

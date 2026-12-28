@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `20c3833`, committed `2026-12-28 22:11:42 +0000`)
-- **Generated**: `2026-12-28 22:18 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 246 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `246` Lean files (`204,763` lines), **`1533`** public `theorem` declarations, **`836`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=54 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5f7a4a5`, committed `2026-12-28 23:12:06 +0000`)
+- **Generated**: `2026-12-28 23:16 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 249 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `249` Lean files (`210,865` lines), **`1548`** public `theorem` declarations, **`836`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=54 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=2
 
 ---
-## All 53 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 54 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -4713,5 +4713,155 @@ theorem parseval_frames_naimark_and_a55_witness :
       let G : Matrix (Fin 3) (Fin 1) ℝ :=
         ![![Real.sqrt (1 / 3)], ![Real.sqrt (1 / 3)], ![Real.sqrt (1 / 3)]]
       Fᵀ * F = 1 ∧ Gᵀ * G = 1 ∧ Fᵀ * G = 0 ∧ F * Fᵀ + G * Gᵀ = 1))
+
+```
+
+### `A56` — A56 (`A-20` | NEW Level-2 Frontier: Hyperbolic / Poincaré Ball & Gromov `2 log 2`-Hyperbolicity, Converse Cayley `O(n) \ {-1} → so(n)` [Closing `A55` Gap!] + Rodrigues & Quaternion
+*File*: `TheoryLab/NNSubRiemannian/A56HyperbolicQuaternionStiefelChebyshev.lean` (2382 lines | 5 theorems, 0 lemmas, 28 defs)
+
+```lean
+theorem hyperbolic_lorentz_poincare_and_gromov :
+    (∀ {d : ℕ} (u v w : Fin (d + 1) → ℝ),
+      IsHyperboloid u → IsHyperboloid v → IsHyperboloid w →
+      lorentzInner u v ≤ -1 ∧
+      0 ≤ hypDist u v ∧ (hypDist u v = 0 ↔ u = v) ∧
+      hypDist u v = hypDist v u ∧
+      hypDist u w ≤ hypDist u v + hypDist v w) ∧
+    (∀ {d : ℕ} (u : Fin (d + 1) → ℝ), IsHyperboloid u →
+      ∑ i : Fin d, (lorentzToPoincare u i) ^ 2 < 1 ∧
+      poincareToLorentz (lorentzToPoincare u) = u) ∧
+    (∀ {d : ℕ} (x y : Fin d → ℝ),
+      ∑ i : Fin d, x i ^ 2 < 1 → ∑ i : Fin d, y i ^ 2 < 1 →
+      IsHyperboloid (poincareToLorentz x) ∧
+      lorentzToPoincare (poincareToLorentz x) = x ∧
+      hypDist (poincareToLorentz x) (poincareToLorentz y) = poincareDist x y) ∧
+    (∀ {d : ℕ} (u v z w : Fin (d + 1) → ℝ),
+      IsHyperboloid u → IsHyperboloid v → IsHyperboloid z → IsHyperboloid w →
+      Real.sinh (hypDist u z / 2) * Real.sinh (hypDist v w / 2) ≤
+        Real.sinh (hypDist u v / 2) * Real.sinh (hypDist z w / 2) +
+        Real.sinh (hypDist u w / 2) * Real.sinh (hypDist v z / 2)) ∧
+    (∀ {d : ℕ} (u v z w : Fin (d + 1) → ℝ),
+      IsHyperboloid u → IsHyperboloid v → IsHyperboloid z → IsHyperboloid w →
+      hypDist u z + hypDist v w ≤
+        max (hypDist u v + hypDist z w) (hypDist u w + hypDist z v) + 4 * Real.log 2) ∧
+    (∀ {k : ℕ} (w : Fin k → ℝ), (∀ i, 0 ≤ w i) → IsGromovHyperbolic (starDist w) 0) ∧
+    (∀ δ : ℝ, 0 ≤ δ → ¬ IsGromovHyperbolic eucDist2 δ)
+
+theorem converse_cayley_rodrigues_and_quaternion_so3 :
+    (∀ {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ),
+      Qᵀ * Q = 1 → IsUnit (1 + Q) →
+      let A := A55.cayley Q
+      Aᵀ = -A ∧ IsUnit (1 + A) ∧ A55.cayley A = Q ∧ Q.det = 1) ∧
+    (∀ u v : Fin 3 → ℝ,
+      (hat3 u)ᵀ = -hat3 u ∧
+      (hat3 u).mulVec v = cross3 u v ∧
+      hat3 u * hat3 v - hat3 v * hat3 u = hat3 (cross3 u v)) ∧
+    (∀ A : Matrix (Fin 3) (Fin 3) ℝ, Aᵀ = -A → ∃! u : Fin 3 → ℝ, hat3 u = A) ∧
+    (∀ (u : Fin 3 → ℝ) (θ θ₁ θ₂ : ℝ), u ⬝ᵥ u = 1 →
+      (∀ v : Fin 3 → ℝ, (rodrigues u θ).mulVec v =
+        Real.cos θ • v + Real.sin θ • cross3 u v + (1 - Real.cos θ) * (u ⬝ᵥ v) • u) ∧
+      (rodrigues u θ)ᵀ * rodrigues u θ = 1 ∧ (rodrigues u θ).det = 1 ∧
+      rodrigues u 0 = 1 ∧
+      rodrigues u θ₁ * rodrigues u θ₂ = rodrigues u (θ₁ + θ₂) ∧
+      (rodrigues u θ).mulVec u = u ∧
+      (rodrigues u θ).trace = 1 + 2 * Real.cos θ) ∧
+    (∀ p q : Quat4,
+      qNormSq (qMul p q) = qNormSq p * qNormSq q ∧
+      quatToMat (qMul p q) = quatToMat p * quatToMat q) ∧
+    (∀ q : Quat4, qNormSq q = 1 →
+      (quatToMat q)ᵀ * quatToMat q = 1 ∧ (quatToMat q).det = 1 ∧
+      (quatToMat q = 1 ↔ q = (1, 0, 0, 0) ∨ q = (-1, 0, 0, 0))) ∧
+    (∀ q₁ q₂ : Quat4, qNormSq q₁ = 1 → qNormSq q₂ = 1 →
+      (quatToMat q₁ = quatToMat q₂ ↔ q₁ = q₂ ∨ q₁ = qNeg q₂)) ∧
+    (∀ (u : Fin 3 → ℝ) (θ : ℝ), u ⬝ᵥ u = 1 →
+      quatToMat (Real.cos (θ / 2), Real.sin (θ / 2) * u 0,
+        Real.sin (θ / 2) * u 1, Real.sin (θ / 2) * u 2) = rodrigues u θ)
+
+theorem stiefel_and_grassmannian_geometry :
+    (∀ {n p : ℕ} (U G H Z : Matrix (Fin n) (Fin p) ℝ),
+      IsStiefel U →
+      IsStiefelTan U (stiefelProj U G) ∧
+      stiefelProj U (stiefelProj U G) = stiefelProj U G ∧
+      frobInner (stiefelProj U G) H = frobInner G (stiefelProj U H) ∧
+      (IsStiefelTan U Z →
+        frobInner (G - stiefelProj U G) Z = 0 ∧
+        frobInner G Z = frobInner (stiefelProj U G) Z) ∧
+      frobNormSq G = frobNormSq (stiefelProj U G) + frobNormSq (G - stiefelProj U G)) ∧
+    (∀ {n p : ℕ} (Q W : Matrix (Fin n) (Fin p) ℝ) (S : Matrix (Fin p) (Fin p) ℝ),
+      IsStiefel Q → IsStiefel W → S.IsHermitian →
+      (∀ v : Fin p → ℝ, 0 ≤ v ⬝ᵥ S.mulVec v) →
+      frobNormSq (Q - Q * S) ≤ frobNormSq (W - Q * S) ∧
+      ((∀ v : Fin p → ℝ, v ≠ 0 → 0 < v ⬝ᵥ S.mulVec v) →
+        (frobNormSq (Q - Q * S) = frobNormSq (W - Q * S) ↔ W = Q))) ∧
+    (∀ {n p : ℕ} (U V : Matrix (Fin n) (Fin p) ℝ) (R : Matrix (Fin p) (Fin p) ℝ),
+      Rᵀ * R = 1 → (U * R) * (U * R)ᵀ = U * Uᵀ) ∧
+    (∀ {n p : ℕ} (U V : Matrix (Fin n) (Fin p) ℝ),
+      IsStiefel U → IsStiefel V →
+      (U * Uᵀ = V * Vᵀ ↔ ∃ R : Matrix (Fin p) (Fin p) ℝ, Rᵀ * R = 1 ∧ V = U * R)) ∧
+    (∀ {n p : ℕ} (U V W : Matrix (Fin n) (Fin p) ℝ),
+      IsStiefel U → IsStiefel V → IsStiefel W →
+      grassDistSq U V = (p : ℝ) - frobNormSq (Uᵀ * V) ∧
+      0 ≤ grassDistSq U V ∧ grassDistSq U V ≤ (p : ℝ) ∧
+      (grassDistSq U V = 0 ↔ U * Uᵀ = V * Vᵀ) ∧
+      (grassDistSq U V = (p : ℝ) ↔ Uᵀ * V = 0) ∧
+      Real.sqrt (grassDistSq U W) ≤ Real.sqrt (grassDistSq U V) + Real.sqrt (grassDistSq V W)) ∧
+    (∀ {n p : ℕ} (U Z : Matrix (Fin n) (Fin p) ℝ),
+      IsStiefel U → IsStiefelTan U Z →
+      let Vpart := U * (Uᵀ * Z)
+      let Hpart := Z - Vpart
+      Z = Vpart + Hpart ∧ (Uᵀ * Z)ᵀ = -(Uᵀ * Z) ∧ Uᵀ * Hpart = 0 ∧
+      frobInner Vpart Hpart = 0)
+
+theorem chebyshev_minimax_and_christoffel_darboux :
+    (∀ (n : ℕ) (θ : ℝ), (chebT n).eval (Real.cos θ) = Real.cos ((n : ℝ) * θ)) ∧
+    (∀ n : ℕ, 1 ≤ n →
+      (chebT n).natDegree = n ∧ (chebT n).leadingCoeff = (2 : ℝ) ^ (n - 1) ∧
+      (∀ x ∈ Set.Icc (-1 : ℝ) 1, |(chebT n).eval x| ≤ 1) ∧
+      (∀ k : ℕ, k ≤ n → (chebT n).eval (Real.cos ((k : ℝ) * Real.pi / n)) = (-1 : ℝ) ^ k)) ∧
+    (∀ (n : ℕ) (p : Polynomial ℝ), 1 ≤ n → p.Monic → p.natDegree = n →
+      (∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 / (2 : ℝ) ^ (n - 1) ≤ |p.eval x|) ∧
+      ((∀ x ∈ Set.Icc (-1 : ℝ) 1, |p.eval x| ≤ 1 / (2 : ℝ) ^ (n - 1)) →
+        p = Polynomial.C (1 / (2 : ℝ) ^ (n - 1)) * chebT n)) ∧
+    (∀ (n : ℕ) (p : Polynomial ℝ) (y : ℝ), 1 ≤ n → p.natDegree ≤ n →
+      (∀ x ∈ Set.Icc (-1 : ℝ) 1, |p.eval x| ≤ 1) → 1 ≤ |y| →
+      |p.eval y| ≤ |(chebT n).eval y|) ∧
+    (∀ (α β : ℕ → ℝ) (h0 : ℝ), 0 < h0 → (∀ k : ℕ, 0 < β (k + 1)) →
+      ∀ (n : ℕ) (x y : ℝ),
+        (x - y) * ∑ k ∈ Finset.range (n + 1),
+            (orthPoly α β k).eval x * (orthPoly α β k).eval y / orthNorm h0 β k =
+          ((orthPoly α β (n + 1)).eval x * (orthPoly α β n).eval y -
+            (orthPoly α β n).eval x * (orthPoly α β (n + 1)).eval y) / orthNorm h0 β n) ∧
+    (∀ (α β : ℕ → ℝ) (h0 : ℝ), 0 < h0 → (∀ k : ℕ, 0 < β (k + 1)) →
+      ∀ (n : ℕ) (x : ℝ),
+        0 < ∑ k ∈ Finset.range (n + 1), ((orthPoly α β k).eval x) ^ 2 / orthNorm h0 β k ∧
+        ∑ k ∈ Finset.range (n + 1), ((orthPoly α β k).eval x) ^ 2 / orthNorm h0 β k =
+          ((orthPoly α β (n + 1)).derivative.eval x * (orthPoly α β n).eval x -
+            (orthPoly α β n).derivative.eval x * (orthPoly α β (n + 1)).eval x) /
+              orthNorm h0 β n ∧
+        ((orthPoly α β (n + 1)).eval x = 0 → (orthPoly α β (n + 1)).derivative.eval x ≠ 0)) ∧
+    (∀ (N i j : ℕ), 1 ≤ N → i < N → j < N →
+      ∑ k : Fin N,
+        (chebT i).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / (2 * N))) *
+        (chebT j).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / (2 * N))) =
+        if i = j then (if i = 0 then (N : ℝ) else (N : ℝ) / 2) else 0)
+
+theorem hyperbolic_quat_stiefel_cheb_a56_witness :
+    (let x : Fin 1 → ℝ := ![1 / 2]
+     poincareToLorentz x = ![5 / 3, 4 / 3] ∧
+     hypDist (Fin.cons 1 (fun _ => 0)) (poincareToLorentz x) = Real.log 3) ∧
+    (let e2 : Fin 3 → ℝ := ![0, 0, 1]
+     rodrigues e2 (Real.pi / 2) = ![![0, -1, 0], ![1, 0, 0], ![0, 0, 1]] ∧
+     quatToMat (Real.sqrt 2 / 2, 0, 0, Real.sqrt 2 / 2) = rodrigues e2 (Real.pi / 2) ∧
+     (rodrigues e2 (Real.pi / 2)).trace = 1) ∧
+    (let U : Matrix (Fin 3) (Fin 1) ℝ := ![![1], ![0], ![0]]
+     let V : Matrix (Fin 3) (Fin 1) ℝ := ![![0], ![1], ![0]]
+     grassDistSq U V = 1) ∧
+    ((chebT 2).eval 1 = 1 ∧ (chebT 2).eval 0 = -1 ∧ (chebT 2).eval (-1) = 1 ∧
+     (chebT 2).eval 2 = 7 ∧
+     (∑ k : Fin 2,
+       (chebT 1).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) *
+       (chebT 0).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) = 0) ∧
+     (∑ k : Fin 2,
+       (chebT 1).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) ^ 2 = 1))
 
 ```

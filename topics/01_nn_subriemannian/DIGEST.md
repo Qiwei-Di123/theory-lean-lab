@@ -7572,3 +7572,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 **`2373`** 条声明（`70234` 常量），`O55` 新增 **`5/5`**（`2368 + 5 = 2373`），逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 246 个 Lean 文件，开辟全新 `O-19` 前沿并集齐 Tier-19 四件套！已队列化 `M55` [`M-20`：Shearer–Han / Loomis–Whitney 熵与投影界、完整 Rényi 散度理论与 DPI（关闭 `M45` 缺口！）、跨支柱 `M55 × O55` Kiefer–Wolfowitz D/G-最优等价定理、以及 Kirchhoff 矩阵树定理与 Cayley `n^{n-2}` 公式] 开启 Tier-20！**）。
 ---
+
+## 2026-12-28 · M55 验真卡片：【开辟全新 Level-2 前沿 `M-20` · 开启 Tier-20！**第 247 个 Lean 文件！**】Shearer–Han / Loomis–Whitney 熵与投影界、完整 Rényi 散度理论与 DPI（关闭 `M45` 缺口！）、跨支柱 `M55 × O55` Kiefer–Wolfowitz D/G-最优等价定理与 Kirchhoff 矩阵树 / Cayley `n^{n-2}` 公式
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5/5 公开主定理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**，仅无害 `unusedSimpArgs` 提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52406016227` / `job 162106039582` / `commit 5f7a4a5`，`7992/7992` jobs，`M55` **`25s`**，`TheoryLab` **`3.5s`**，`check_integrity.py` **247** 文件通过，`Checked 2378 declarations (visited 70379 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **5/5 逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M55ShearerRenyiKWAndKirchhoff.lean`
+
+### 一句话白话
+**开辟全新 `M-20` 信息论–最优实验设计–代数组合前沿并正式开启 Tier-20！一次性锁死四大基石定理：① 任意有限联合分布与任意 `k`-重覆盖的 Shearer 熵引理 `k H(X) ≤ ∑ H(X_{S_j})`、Han 不等式、零概率安全的熵次可加与独立性 `iff`、广义 Box 定理与 Loomis–Whitney 体积投影界 `|A|^{n-1} ≤ ∏ |π_{-i}(A)|`；② 彻底关闭 `M45` 遗留的 Rényi 散度 DPI 与 `α ∈ (0, 1)` 缺口（全 `α > 0, α ≠ 1` 非负与 `= 0 ↔ p = q`、横跨 `(0,1) ∪ {1} ∪ (1,∞)` 的单调性、`α → 1` 收敛至 KL、`α → +∞` 收敛至最大散度 `D_∞`、`α = 1/2` Bhattacharyya 与 `α = 2` `χ²` 桥接、乘积可加性、以及任意有限 Markov 核上的完整数据处理不等式 DPI！）；③ 跨支柱 `M55 × O55` 复用 `O55` Byrd–Nocedal 势函数与矩阵行列式引理证明 Kiefer–Wolfowitz (1960) 三方等价定理（D-最优存在、`D-最优 ↔ G-最优 ↔ 最大杠杆率 ≤ d`、互补松弛、`M(w*)` 严格唯一、以及中心最小体积外接椭球 `d⁻¹ M(w*)⁻¹`）；④ 纯自证矩形 Cauchy–Binet、缩减关联矩阵全幺模性（`det² = 1 ↔ 生成树`）、加权 Kirchhoff 矩阵树定理（全 `k` 与全实权 `w`）以及 Cayley 标号树计数公式 `n^{n-2}`（全 `n ≥ 2`）！**
+
+### 成立前提（与诚实审阅注记）
+- **定理 1、3、4 全部 `MATCHES`（零隐藏假设、零缩水）**；定理 2 完整闭合 `M45` 的 DPI 与 `α ∈ (0, 1)` 缺口！整体评定 **`MINOR_DIFF`** 含 3 条透明打包注记：
+  - ① **定理 2(6) 乘积可加性**：额外显式写明 `0 < renyiSum α p q ∧ 0 < renyiSum α p₂ q₂`（反倒更通用——无需第二对分布归一化，在 `α > 0, hsupp` 下自动成立）；
+  - ② **Witness (2)**：验证 `D_{1/2} ≤ KL ≤ D_2 = log(5/4) < log(3/2)`，未单列 `D_∞ = log(3/2)` 合取项（可直接由定理 2(4) 取 `max(1/2, 3/2) = 3/2` 得到）；
+  - ③ **Witness (4)**：直接写出 `K₃` 缩减 Laplacian 显式矩阵 `det ![![a+b, -b], ![-b, b+c]] = ab + bc + ac`，未直接调用 `redLap 2 w`。
+- **排错亮点**：接手 `auto-explore` 遗留的最后 3 处微观类型错误，分别用 `Finset.prod_congr (by ext i; simp)` 抹平 `{i // i ∈ S}` 上的双 `Fintype` 实例差异、显式标注 `congrArg` 的子类型域 `{ed // ed ∈ S.erase ed0} => z.1`、以及 `sq_eq_zero_iff.mpr hdet0` 一次全绿通过！
+
+### 极简具体例子（`shearer_renyi_kw_kirchhoff_m55_witness`）
+- **Loomis–Whitney 对比**：`{0, 1}³` 三面投影各 `4` 点，`8² = 64 = 4·4·4` 精确取等；对角集 `{(0,0,0), (1,1,1)}` 投影各 `2` 点，`2² = 4 < 8 = 2·2·2` 严格留隙！
+- **Rényi 散度单调链**：`p = (1/4, 3/4)` 对 `q = (1/2, 1/2)`，`D_{1/2} ≤ KL ≤ D_2 = log(5/4) < log(3/2) = D_∞`！
+- **Kiefer–Wolfowitz (`d = 2, m = 3` 等边三角形)**：均匀设计 `w* = (1/3, 1/3, 1/3)` 使信息阵 `M(w*) = ½ I₂`，三顶点杠杆率全部精确撞顶 **`2 = d`** 且全局 D-最优！
+- **Kirchhoff 与 Cayley**：完全图 `K₄` 生成树精确 **`4² = 16`** 棵；加权 `K₃` 缩减 Laplacian 行列式精确 **`ab + bc + ac`**（正好是 3 棵两两选边的生成树权积和）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M55ShearerRenyiKWAndKirchhoff.lean` **5/5 公开定理**，0 `sorry`、0 错误、0 自定义公理）：`shearer_han_and_loomis_whitney`、`renyi_divergence_complete_theory`、`kiefer_wolfowitz_equivalence`、`kirchhoff_matrix_tree_and_cayley`、`shearer_renyi_kw_kirchhoff_m55_witness`。
+- **Kernel 公理核查**：CI 全库 **`2378`** 条声明（`70379` 常量），`M55` 新增 **`5/5`**（`2373 + 5 = 2378`），逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 247 个 Lean 文件，开辟全新 `M-20` 前沿并开启 Tier-20！已队列化 `A56` [`A-20`：双曲 `ℍ^d` / Poincaré 球与 Gromov `2 log 2`-双曲性、闭合 `A55` 缺口的逆 Cayley `O(n) \ {-1} → so(n)` + Rodrigues 与四元数 `S³ → SO(3)` 双覆盖、Stiefel 与 Grassmannian 流形几何、以及 Chebyshev 首一极小极大与 Christoffel–Darboux 正交多项式]！**）。
+---

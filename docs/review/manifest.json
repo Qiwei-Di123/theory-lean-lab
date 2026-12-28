@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "20c3833",
-  "commit_date": "2026-12-28 22:11:42 +0000",
-  "generated_at": "2026-12-28 22:18 UTC",
+  "commit_sha": "5f7a4a5",
+  "commit_date": "2026-12-28 23:12:06 +0000",
+  "generated_at": "2026-12-28 23:16 UTC",
   "integrity_passed": true,
-  "total_lean_files": 246,
-  "total_lines": 204763,
-  "total_theorems": 1533,
+  "total_lean_files": 249,
+  "total_lines": 210865,
+  "total_theorems": 1548,
   "total_lemmas": 836,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 53,
+    "A": 54,
     "O": 54,
-    "D": 53,
-    "M": 53
+    "D": 54,
+    "M": 54
   },
   "recent_modules": [
+    {
+      "id": "M55",
+      "title": "M55 (`M-20` | NEW Level-2 Frontier: Shearer–Han / Loomis–Whitney Entropy Bounds, Complete Rényi Divergence Theory & DPI, Kiefer–Wolfowitz D/G-Optimality Equivalence [Cross-Pillar `",
+      "theorems": 5,
+      "file": "TheoryLab/NNSubRiemannian/M55ShearerRenyiKWAndKirchhoff.lean"
+    },
     {
       "id": "O55",
       "title": "O55 (`O-19` | NEW Level-2 Frontier: Sherman–Morrison–Woodbury & BFGS Quasi-Newton, Sinkhorn–Knopp Hilbert Contraction & Existence [Closing `M42` Gap!], Nesterov–Polyak (2006) Cubic",
@@ -71,32 +77,26 @@
       "title": "O53 (`O-17` | NEW Level-2 Frontier: EXP3 Adversarial Bandits, SVRG Variance Reduction, Zeroth-Order Smoothing & Prophet / Secretary Online Selection)",
       "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/O53EXP3SVRGZerothOrderAndProphet.lean"
-    },
-    {
-      "id": "D52",
-      "title": "D52 (`D-17` | NEW Level-2 Frontier: Li–Yorke Period-3 Chaos, Derrida REM Freezing Transition, Harris–FKG/Russo/Self-Duality Percolation & Abelian Sandpile / Moran Voter Dynamics)",
-      "theorems": 10,
-      "file": "TheoryLab/NNSubRiemannian/D52LiYorkeREMFKGSandpile.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 148.1,
-      "est_tokens": 42469
+      "size_kb": 148.7,
+      "est_tokens": 42649
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 51.8,
-      "est_tokens": 14041
+      "size_kb": 50.0,
+      "est_tokens": 13546
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 272.5,
-      "est_tokens": 73518
+      "size_kb": 281.3,
+      "est_tokens": 75912
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -107,14 +107,14 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 301.3,
-      "est_tokens": 81473
+      "size_kb": 307.8,
+      "est_tokens": 83218
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 321.6,
-      "est_tokens": 87131
+      "size_kb": 328.3,
+      "est_tokens": 88938
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1435.4,
-      "est_tokens": 389712
+      "size_kb": 1457.4,
+      "est_tokens": 395659
     }
   }
 }

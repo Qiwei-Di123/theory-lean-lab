@@ -20,14 +20,125 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `20c3833`, committed `2026-12-28 22:11:42 +0000`)
-- **Generated**: `2026-12-28 22:18 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 246 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `246` Lean files (`204,763` lines), **`1533`** public `theorem` declarations, **`836`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=54 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5f7a4a5`, committed `2026-12-28 23:12:06 +0000`)
+- **Generated**: `2026-12-28 23:16 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 249 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `249` Lean files (`210,865` lines), **`1548`** public `theorem` declarations, **`836`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=54 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M55` — M55 (`M-20` | NEW Level-2 Frontier: Shearer–Han / Loomis–Whitney Entropy Bounds, Complete Rényi Divergence Theory & DPI, Kiefer–Wolfowitz D/G-Optimality Equivalence [Cross-Pillar `
+*File*: `TheoryLab/NNSubRiemannian/M55ShearerRenyiKWAndKirchhoff.lean` (2668 lines | 5 theorems, 0 lemmas, 16 defs)
+
+**Definitions**: `restrict`, `marg`, `marg1`, `shannonEnt`, `renyiSum`, `renyiDiv`, `klDivM55`, `IsSimplex`, `infoMat`, `levScore`, `IsSPD`, `GraphEdge`, `redInc`, `redLap`, `edgeRel`, `IsSpanningTree`
+
+```lean
+theorem shearer_han_and_loomis_whitney {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α] :
+    (∀ {m k : ℕ} (p : (Fin n → α) → ℝ) (S : Fin m → Finset (Fin n)),
+      (∀ x, 0 ≤ p x) → ∑ x, p x = 1 →
+      (∀ i : Fin n, k ≤ (Finset.univ.filter (fun j : Fin m => i ∈ S j)).card) →
+      (k : ℝ) * shannonEnt p ≤ ∑ j : Fin m, shannonEnt (marg p (S j))) ∧
+    (∀ (p : (Fin n → α) → ℝ),
+      (∀ x, 0 ≤ p x) → ∑ x, p x = 1 →
+      ((n - 1 : ℕ) : ℝ) * shannonEnt p ≤
+        ∑ i : Fin n, shannonEnt (marg p (Finset.univ.erase i))) ∧
+    (∀ (p : (Fin n → α) → ℝ),
+      (∀ x, 0 ≤ p x) → ∑ x, p x = 1 →
+      shannonEnt p ≤ ∑ i : Fin n, shannonEnt (marg p {i}) ∧
+      (shannonEnt p = ∑ i : Fin n, shannonEnt (marg p {i}) ↔
+        ∀ x : Fin n → α, p x = ∏ i : Fin n, marg1 p i (x i))) ∧
+    (∀ {m k : ℕ} (A : Finset (Fin n → α)) (S : Fin m → Finset (Fin n)),
+      A.Nonempty →
+      (∀ i : Fin n, k ≤ (Finset.univ.filter (fun j : Fin m => i ∈ S j)).card) →
+      A.card ^ k ≤ ∏ j : Fin m, (A.image (restrict (S j))).card) ∧
+    (∀ (A : Finset (Fin n → α)),
+      A.Nonempty →
+      A.card ^ (n - 1) ≤ ∏ i : Fin n, (A.image (restrict (Finset.univ.erase i))).card)
+
+theorem renyi_divergence_complete_theory {n : ℕ}
+    (p q : Fin n → ℝ) (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 ≤ q i)
+    (hsp : ∑ i, p i = 1) (hsq : ∑ i, q i = 1) (hsupp : ∀ i, 0 < p i → 0 < q i) :
+    (∀ α : ℝ, 0 < α → α ≠ 1 → 0 ≤ renyiDiv α p q ∧ (renyiDiv α p q = 0 ↔ p = q)) ∧
+    (∀ α₁ α₂ : ℝ, 0 < α₁ → α₁ ≤ α₂ → α₁ ≠ 1 → α₂ ≠ 1 →
+      renyiDiv α₁ p q ≤ renyiDiv α₂ p q) ∧
+    (∀ α : ℝ, 0 < α → α < 1 → renyiDiv α p q ≤ klDivM55 p q) ∧
+    (∀ α : ℝ, 1 < α → klDivM55 p q ≤ renyiDiv α p q) ∧
+    Filter.Tendsto (fun α => renyiDiv α p q) (nhdsWithin 1 {1}ᶜ) (nhds (klDivM55 p q)) ∧
+    (∃ (hS : (Finset.univ.filter (fun i : Fin n => 0 < p i)).Nonempty),
+      let M := (Finset.univ.filter (fun i : Fin n => 0 < p i)).sup' hS (fun i => p i / q i)
+      Filter.Tendsto (fun α => renyiDiv α p q) Filter.atTop (nhds (Real.log M))) ∧
+    renyiDiv (1 / 2) p q = -2 * Real.log (∑ i : Fin n, Real.sqrt (p i * q i)) ∧
+    ((∀ i, 0 < q i) → Real.exp (renyiDiv 2 p q) = 1 + ∑ i : Fin n, (p i - q i) ^ 2 / q i) ∧
+    (∀ {k : ℕ} (α : ℝ) (p₂ q₂ : Fin k → ℝ), α ≠ 1 →
+      (∀ j, 0 ≤ p₂ j) → (∀ j, 0 ≤ q₂ j) →
+      0 < renyiSum α p q → 0 < renyiSum α p₂ q₂ →
+      renyiDiv α (fun x : Fin n × Fin k => p x.1 * p₂ x.2)
+                 (fun x : Fin n × Fin k => q x.1 * q₂ x.2) =
+        renyiDiv α p q + renyiDiv α p₂ q₂) ∧
+    (∀ {k : ℕ} (α : ℝ) (K : Fin n → Fin k → ℝ), 0 < α → α ≠ 1 →
+      (∀ i j, 0 ≤ K i j) → (∀ i, ∑ j, K i j = 1) →
+      renyiDiv α (fun j => ∑ i, p i * K i j) (fun j => ∑ i, q i * K i j) ≤ renyiDiv α p q)
+
+theorem kiefer_wolfowitz_equivalence {d m : ℕ} (hd : 1 ≤ d) (hm : 1 ≤ m)
+    (x : Fin m → Fin d → ℝ)
+    (hspan : ∀ v : Fin d → ℝ, v ≠ 0 → ∃ i : Fin m, x i ⬝ᵥ v ≠ 0) :
+    (∃ wStar : Fin m → ℝ, IsSimplex m wStar ∧ IsSPD (infoMat x wStar) ∧
+      ∀ w : Fin m → ℝ, IsSimplex m w → (infoMat x w).det ≤ (infoMat x wStar).det) ∧
+    (∀ wStar : Fin m → ℝ, IsSimplex m wStar → IsSPD (infoMat x wStar) →
+      let isDOpt := ∀ w : Fin m → ℝ, IsSimplex m w → (infoMat x w).det ≤ (infoMat x wStar).det
+      let isLevBound := ∀ i : Fin m, levScore x wStar i ≤ (d : ℝ)
+      let isGOpt := ∀ w : Fin m → ℝ, IsSimplex m w → IsSPD (infoMat x w) →
+        ∀ i : Fin m, ∃ j : Fin m, levScore x wStar i ≤ levScore x w j
+      (isDOpt ↔ isLevBound) ∧ (isLevBound ↔ isGOpt) ∧
+      (isLevBound → ∀ i : Fin m, 0 < wStar i → levScore x wStar i = (d : ℝ))) ∧
+    (∀ w₁ w₂ : Fin m → ℝ, IsSimplex m w₁ → IsSimplex m w₂ →
+      IsSPD (infoMat x w₁) → IsSPD (infoMat x w₂) →
+      (∀ w, IsSimplex m w → (infoMat x w).det ≤ (infoMat x w₁).det) →
+      (∀ w, IsSimplex m w → (infoMat x w).det ≤ (infoMat x w₂).det) →
+      infoMat x w₁ = infoMat x w₂) ∧
+    (∀ w : Fin m → ℝ, IsSimplex m w → IsSPD (infoMat x w) →
+      ∑ i : Fin m, w i * levScore x w i = (d : ℝ) ∧
+      ∃ j : Fin m, (d : ℝ) ≤ levScore x w j) ∧
+    (∀ wStar : Fin m → ℝ, IsSimplex m wStar → IsSPD (infoMat x wStar) →
+      (∀ i : Fin m, levScore x wStar i ≤ (d : ℝ)) →
+      let Eopt := (d : ℝ)⁻¹ • (infoMat x wStar)⁻¹
+      (∀ i : Fin m, x i ⬝ᵥ Eopt.mulVec (x i) ≤ 1) ∧
+      (∀ E : Matrix (Fin d) (Fin d) ℝ, IsSPD E →
+        (∀ i : Fin m, x i ⬝ᵥ E.mulVec (x i) ≤ 1) → E.det ≤ Eopt.det))
+
+theorem kirchhoff_matrix_tree_and_cayley :
+    (∀ (k : ℕ) (w : GraphEdge (k + 1) → ℝ),
+      (redLap k w).det =
+        ∑ T ∈ (Finset.univ : Finset (GraphEdge (k + 1))).powerset.filter (IsSpanningTree k),
+          ∏ e ∈ T, w e) ∧
+    (∀ (k : ℕ), 1 ≤ k →
+      ((Finset.univ : Finset (GraphEdge (k + 1))).powerset.filter (IsSpanningTree k)).card =
+        (k + 1) ^ (k - 1))
+
+theorem shearer_renyi_kw_kirchhoff_m55_witness :
+    (let cube : Finset (Fin 3 → Bool) := Finset.univ
+     let diag : Finset (Fin 3 → Bool) := {fun _ => false, fun _ => true}
+     cube.card ^ 2 = ∏ i : Fin 3, (cube.image (restrict (Finset.univ.erase i))).card ∧
+     diag.card ^ 2 < ∏ i : Fin 3, (diag.image (restrict (Finset.univ.erase i))).card) ∧
+    (let p : Fin 2 → ℝ := ![1 / 4, 3 / 4]
+     let q : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+     renyiDiv (1 / 2) p q ≤ klDivM55 p q ∧
+     klDivM55 p q ≤ renyiDiv 2 p q ∧
+     renyiDiv 2 p q = Real.log (5 / 4) ∧
+     Real.log (5 / 4) < Real.log (3 / 2)) ∧
+    (let x : Fin 3 → Fin 2 → ℝ :=
+       ![![1, 0], ![-1 / 2, Real.sqrt 3 / 2], ![-1 / 2, -Real.sqrt 3 / 2]]
+     let wStar : Fin 3 → ℝ := ![1 / 3, 1 / 3, 1 / 3]
+     infoMat x wStar = (1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) ∧
+     (∀ i : Fin 3, levScore x wStar i = 2) ∧
+     (∀ w : Fin 3 → ℝ, IsSimplex 3 w → (infoMat x w).det ≤ (infoMat x wStar).det)) ∧
+    (((Finset.univ : Finset (GraphEdge 4)).powerset.filter (IsSpanningTree 3)).card = 16 ∧
+     ∀ a b c : ℝ,
+       Matrix.det ![![a + b, -b], ![-b, b + c]] = a * b + b * c + a * c)
+
+```
 
 ### `O55` — O55 (`O-19` | NEW Level-2 Frontier: Sherman–Morrison–Woodbury & BFGS Quasi-Newton, Sinkhorn–Knopp Hilbert Contraction & Existence [Closing `M42` Gap!], Nesterov–Polyak (2006) Cubic
 *File*: `TheoryLab/NNSubRiemannian/O55SMWBFGSSinkhornCubicEllipsoid.lean` (1412 lines | 5 theorems, 0 lemmas, 3 defs)
@@ -706,160 +817,5 @@ theorem kaczmarz_cg_huber_blackwell_o54_witness :
          (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1 / 2, Real.sqrt 3 / 2]
        let PM : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2) :=
          { toFun
-
-```
-
-### `D54` — D54 (`D-18` | NEW Level-2 Frontier: Fluctuation Theorems & TUR, 1D/2D Ising & Wilson–Fisher RG, Fekete/Renewal/Kingman Coalescent & BKT / Lotka–Volterra Competition)
-*File*: `TheoryLab/NNSubRiemannian/D54FluctuationRGCoalescentAndBKT.lean` (1834 lines | 4 theorems, 1 lemmas, 16 defs)
-
-**Definitions**: `pathEP`, `protocolPathProb`, `protocolWork`, `boltzZ`, `schnakenbergEP`, `isingT`, `isingLamP`, `isingLamM`, `isingXi`, `isingRG`, `kwDual`, `kingmanTMRCA`, `kingmanVar`, `kingmanTotalBranch`, `geomRenewalCount`, `lvCompJac`
-
-```lean
-theorem ising_rg_kramers_wannier_and_wilson_fisher :
-    (∀ K h : ℝ,
-      isingLamP K h + isingLamM K h = (isingT K h).trace ∧
-      isingLamP K h * isingLamM K h = (isingT K h).det ∧
-      (isingT K h).det = 2 * Real.sinh (2 * K) ∧
-      ∀ N : ℕ, ((isingT K h) ^ N).trace = isingLamP K h ^ N + isingLamM K h ^ N) ∧
-    (∀ K : ℝ, 0 < K →
-      isingLamP K 0 = 2 * Real.cosh K ∧
-      isingLamM K 0 = 2 * Real.sinh K ∧
-      isingLamM K 0 / isingLamP K 0 = Real.tanh K ∧
-      0 < isingXi K ∧
-      isingXi K ≤ (1 / 2 : ℝ) * Real.exp (2 * K) ∧
-      (Real.exp (-2 * K) ≤ 1 / 2 → (1 / 4 : ℝ) * Real.exp (2 * K) ≤ isingXi K) ∧
-      (∀ r : ℕ, Real.exp (-(r : ℝ) / isingXi K) = Real.tanh K ^ r)) ∧
-    Tendsto isingXi atTop atTop ∧
-    (∀ K : ℝ,
-      isingT K 0 * isingT K 0 = (2 * Real.sqrt (Real.cosh (2 * K))) • isingT (isingRG K) 0 ∧
-      Real.tanh (isingRG K) = Real.tanh K ^ 2 ∧
-      (∀ t : ℕ, Real.tanh (isingRG^[t] K) = Real.tanh K ^ (2 ^ t)) ∧
-      (0 ≤ K → Tendsto (fun t : ℕ => isingRG^[t] K) atTop (nhds 0))) ∧
-    (∀ K : ℝ, 0 < K →
-      0 < kwDual K ∧
-      Real.sinh (2 * K) * Real.sinh (2 * kwDual K) = 1 ∧
-      kwDual (kwDual K) = K ∧
-      (kwDual K = K ↔ K = (1 / 2 : ℝ) * Real.log (1 + Real.sqrt 2))) ∧
-    (∀ ε b u0 : ℝ, 0 < b → 0 < u0 →
-      (ε < 0 →
-        let u : ℝ → ℝ := fun t => u0 * Real.exp (ε * t) / (1 + (b * u0 / (-ε)) * (1 - Real.exp (ε * t)))
-        (∀ t ≥ 0, 0 < u t ∧ u t ≤ u0 * Real.exp (ε * t) ∧ HasDerivAt u (ε * u t - b * u t ^ 2) t) ∧
-        Tendsto u atTop (nhds 0)) ∧
-      (ε = 0 →
-        let u : ℝ → ℝ := fun t => u0 / (1 + b * u0 * t)
-        (∀ t ≥ 0, 0 < u t ∧ HasDerivAt u (-b * u t ^ 2) t) ∧
-        Tendsto u atTop (nhds 0)) ∧
-      (0 < ε →
-        let u : ℝ → ℝ := fun t => (ε / b) / (1 + (ε / (b * u0) - 1) * Real.exp (-ε * t))
-        (∀ t ≥ 0, 0 < u t ∧ HasDerivAt u (ε * u t - b * u t ^ 2) t) ∧
-        Tendsto u atTop (nhds (ε / b)) ∧
-        HasDerivAt (fun v => ε * v - b * v ^ 2) (-ε) (ε / b)))
-
-theorem fekete_renewal_and_kingman_coalescent.{u} {S : Type u} [Fintype S] :
-    (∀ (a : ℕ → ℝ) (L : ℝ),
-      (∀ m n, 1 ≤ m → 1 ≤ n → a (m + n) ≤ a m + a n) →
-      (∀ n, 1 ≤ n → L ≤ a n / (n : ℝ)) →
-      Tendsto (fun n : ℕ => a n / (n : ℝ)) atTop
-        (nhds (sInf {x : ℝ | ∃ m : ℕ, 1 ≤ m ∧ x = a m / (m : ℝ)}))) ∧
-    (∀ (p len : S → ℝ),
-      (∀ s, 0 ≤ p s) → ∑ s, p s = 1 → (∀ s, 0 < len s) →
-      let μ := ∑ s, p s * len s
-      let V := ∑ s, p s * (len s - μ) ^ 2
-      let pBias := fun s => p s * len s / μ
-      0 < μ ∧
-      (∀ s, 0 ≤ pBias s) ∧ ∑ s, pBias s = 1 ∧
-      ∑ s, pBias s * len s = μ + V / μ ∧
-      μ ≤ ∑ s, pBias s * len s ∧
-      ((∑ s, pBias s * len s = μ) ↔ ∀ s, 0 < p s → len s = μ) ∧
-      ∑ s, pBias s * (len s / 2) = μ / 2 + V / (2 * μ)) ∧
-    (∀ (p : ℝ) (t : ℕ), geomRenewalCount p t = (t : ℝ) * p) ∧
-    (∀ n : ℕ, 1 ≤ n → kingmanTMRCA n = 2 * (1 - 1 / (n : ℝ))) ∧
-    Tendsto kingmanTMRCA atTop (nhds 2) ∧
-    (∀ n : ℕ, kingmanVar n ≤ 4 / 3) ∧
-    (∀ n : ℕ, 1 ≤ n →
-      kingmanTotalBranch n = 2 * ∑ j ∈ Finset.range (n - 1), (1 : ℝ) / ((j : ℝ) + 1))
-
-theorem bkt_rg_and_lotka_volterra_competition :
-    (∀ (A : ℝ) (x y : ℝ → ℝ),
-      (∀ ℓ, HasDerivAt x (-A * y ℓ ^ 2) ℓ) → (∀ ℓ, HasDerivAt y (-x ℓ * y ℓ) ℓ) →
-      ∀ ℓ, x ℓ ^ 2 - A * y ℓ ^ 2 = x 0 ^ 2 - A * y 0 ^ 2) ∧
-    (∀ A a c : ℝ, 0 < A → 0 < a → 0 < c →
-      let x : ℝ → ℝ := fun ℓ => a * Real.cosh (a * ℓ + c) / Real.sinh (a * ℓ + c)
-      let y : ℝ → ℝ := fun ℓ => (a / Real.sqrt A) / Real.sinh (a * ℓ + c)
-      (∀ ℓ ≥ 0,
-        0 < y ℓ ∧ x ℓ ^ 2 - A * y ℓ ^ 2 = a ^ 2 ∧
-        HasDerivAt x (-A * y ℓ ^ 2) ℓ ∧ HasDerivAt y (-x ℓ * y ℓ) ℓ) ∧
-      Tendsto x atTop (nhds a) ∧ Tendsto y atTop (nhds 0)) ∧
-    (∀ A x0 : ℝ, 0 < A → 0 < x0 →
-      let x : ℝ → ℝ := fun ℓ => x0 / (1 + x0 * ℓ)
-      let y : ℝ → ℝ := fun ℓ => (x0 / Real.sqrt A) / (1 + x0 * ℓ)
-      (∀ ℓ ≥ 0,
-        x ℓ ^ 2 - A * y ℓ ^ 2 = 0 ∧
-        HasDerivAt x (-A * y ℓ ^ 2) ℓ ∧ HasDerivAt y (-x ℓ * y ℓ) ℓ) ∧
-      Tendsto x atTop (nhds 0) ∧ Tendsto y atTop (nhds 0)) ∧
-    (∀ A b θ0 : ℝ, 0 < A → 0 < b → 0 < θ0 → θ0 < Real.pi →
-      let x : ℝ → ℝ := fun ℓ => b * Real.cos (b * ℓ + θ0) / Real.sin (b * ℓ + θ0)
-      let y : ℝ → ℝ := fun ℓ => (b / Real.sqrt A) / Real.sin (b * ℓ + θ0)
-      let ℓStar := (Real.pi - θ0) / b
-      (∀ ℓ, 0 ≤ ℓ → ℓ < ℓStar →
-        0 < y ℓ ∧ x ℓ ^ 2 - A * y ℓ ^ 2 = -b ^ 2 ∧
-        HasDerivAt x (-A * y ℓ ^ 2) ℓ ∧ HasDerivAt y (-x ℓ * y ℓ) ℓ) ∧
-      Tendsto y (nhdsWithin ℓStar (Set.Iio ℓStar)) atTop) ∧
-    (∀ r1 r2 α β : ℝ, 0 < r1 → 0 < r2 → 0 < α → 0 < β →
-      (lvCompJac r1 r2 α β 0 0).trace = r1 + r2 ∧
-      (lvCompJac r1 r2 α β 0 0).det = r1 * r2 ∧
-      (lvCompJac r1 r2 α β 1 0).det = r1 * r2 * (β - 1) ∧
-      (lvCompJac r1 r2 α β 0 1).det = r1 * r2 * (α - 1) ∧
-      (α < 1 → β < 1 →
-        let xStar := (1 - α) / (1 - α * β)
-        let yStar := (1 - β) / (1 - α * β)
-        0 < xStar ∧ 0 < yStar ∧
-        (lvCompJac r1 r2 α β xStar yStar).trace < 0 ∧
-        0 < (lvCompJac r1 r2 α β xStar yStar).det ∧
-        ∀ (x y : ℝ → ℝ) (t : ℝ), 0 < x t → 0 < y t →
-          HasDerivAt x (r1 * x t * (1 - x t - α * y t)) t →
-          HasDerivAt y (r2 * y t * (1 - y t - β * x t)) t →
-          let V := fun s =>
-            (β / r1) * (x s - xStar - xStar * Real.log (x s / xStar)) +
-            (α / r2) * (y s - yStar - yStar * Real.log (y s / yStar))
-          0 ≤ V t ∧ (V t = 0 ↔ x t = xStar ∧ y t = yStar) ∧
-          HasDerivAt V
-            (-(β * (x t - xStar) ^ 2 + 2 * α * β * (x t - xStar) * (y t - yStar) +
-              α * (y t - yStar) ^ 2)) t ∧
-          (β * (x t - xStar) ^ 2 + 2 * α * β * (x t - xStar) * (y t - yStar) +
-            α * (y t - yStar) ^ 2) ≥
-            (1 - Real.sqrt (α * β)) * (β * (x t - xStar) ^ 2 + α * (y t - yStar) ^ 2)) ∧
-      (1 < α → 1 < β →
-        let xStar := (1 - α) / (1 - α * β)
-        let yStar := (1 - β) / (1 - α * β)
-        0 < xStar ∧ 0 < yStar ∧
-        (lvCompJac r1 r2 α β xStar yStar).det < 0 ∧
-        (lvCompJac r1 r2 α β 1 0).trace < 0 ∧ 0 < (lvCompJac r1 r2 α β 1 0).det ∧
-        (lvCompJac r1 r2 α β 0 1).trace < 0 ∧ 0 < (lvCompJac r1 r2 α β 0 1).det) ∧
-      (α < 1 → 1 < β →
-        (lvCompJac r1 r2 α β 1 0).trace < 0 ∧ 0 < (lvCompJac r1 r2 α β 1 0).det ∧
-        (lvCompJac r1 r2 α β 0 1).det < 0 ∧
-        ∃ γ κ : ℝ, 0 < γ ∧ 0 < κ ∧
-          ∀ (x y : ℝ → ℝ) (t : ℝ), 0 < x t → 0 < y t →
-            HasDerivAt x (r1 * x t * (1 - x t - α * y t)) t →
-            HasDerivAt y (r2 * y t * (1 - y t - β * x t)) t →
-            HasDerivAt (fun s => Real.log (y s) - γ * Real.log (x s))
-              ((r2 * (1 - y t - β * x t)) - γ * (r1 * (1 - x t - α * y t))) t ∧
-            (r2 * (1 - y t - β * x t)) - γ * (r1 * (1 - x t - α * y t)) ≤ -κ))
-
-theorem ness_rg_coalescent_bkt_d54_witness :
-    (let J := ((2 : ℝ) - 1) / 3
-     let D := ((2 : ℝ) + 1) / (2 * 9)
-     let σdot := ((2 : ℝ) - 1) * Real.log (2 / 1)
-     σdot * (2 * D) / J ^ 2 = 3 * Real.log 2 ∧ 2 < 3 * Real.log 2) ∧
-    (∀ K : ℝ, ((isingT K 0) ^ 2).trace = 4 * Real.cosh (2 * K)) ∧
-    (kwDual ((1 / 2 : ℝ) * Real.log (1 + Real.sqrt 2)) = (1 / 2 : ℝ) * Real.log (1 + Real.sqrt 2)) ∧
-    (let p : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-     let len : Fin 2 → ℝ := ![1, 3]
-     ∑ s : Fin 2, p s * len s = 2 ∧
-     ∑ s : Fin 2, (p s * len s / 2) * len s = 5 / 2) ∧
-    (kingmanTMRCA 4 = 3 / 2 ∧ kingmanVar 4 ≤ 4 / 3 ∧ kingmanTotalBranch 4 = 11 / 3) ∧
-    ((lvCompJac 1 1 (1 / 2) (1 / 2) (2 / 3) (2 / 3)).det = 1 / 3 ∧
-     (lvCompJac 1 1 2 2 (1 / 3) (1 / 3)).det = -1 / 3)
 
 ```
