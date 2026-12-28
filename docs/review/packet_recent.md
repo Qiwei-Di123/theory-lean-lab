@@ -20,14 +20,94 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `fca1694`, committed `2026-12-27 23:58:10 +0000`)
-- **Generated**: `2026-12-28 00:02 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 213 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `213` Lean files (`151,505` lines), **`1364`** public `theorem` declarations, **`454`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=45 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2acc9b9`, committed `2026-12-28 01:35:16 +0000`)
+- **Generated**: `2026-12-28 01:39 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 214 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `214` Lean files (`152,991` lines), **`1368`** public `theorem` declarations, **`463`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=46 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O46` — O46 (`O-11` | NEW Level-2 Frontier: Acceleration, Composite FISTA & Black-Box Complexity Lower Bounds)
+*File*: `TheoryLab/NNSubRiemannian/O46NesterovAccelerationFISTAAndLowerBound.lean` (1486 lines | 4 theorems, 9 lemmas, 8 defs)
+
+**Definitions**: `beckTeboulleT`, `simpleNesterovT`, `tridiagQ`, `nesterovChain`, `nesterovChainGrad`, `nesterovChainOpt`, `scNesterovChain`, `scNesterovChainGrad`
+
+```lean
+theorem nesterov_agd_o_inv_t2_and_fista {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {F : E → ℝ} {L : ℝ} (hL : 0 < L) {x_star : E} (hmin : ∀ x : E, F x_star ≤ F x)
+    (hF_conv : ∀ (a b : E) (s : ℝ), 0 ≤ s → s ≤ 1 →
+      F ((1 - s) • a + s • b) ≤ (1 - s) * F a + s * F b)
+    (t : ℕ → ℝ) (ht0 : t 0 = 1) (ht_ge : ∀ k : ℕ, ((k : ℝ) + 2) / 2 ≤ t k)
+    (ht_rec : ∀ k : ℕ, (t (k + 1)) ^ 2 - t (k + 1) ≤ (t k) ^ 2)
+    (x y : ℕ → E) (hy0 : y 0 = x 0)
+    (hy_rec : ∀ k : ℕ,
+      y (k + 1) = x (k + 1) + ((t k - 1) / t (k + 1)) • (x (k + 1) - x k))
+    (h3pt : ∀ (k : ℕ) (z : E),
+      F (x (k + 1)) - F z ≤ (L / 2) * (‖z - y k‖ ^ 2 - ‖z - x (k + 1)‖ ^ 2)) :
+    let u : ℕ → E := fun k => t k • x (k + 1) - (t k - 1) • x k
+    (∀ k : ℕ,
+      (t (k + 1)) ^ 2 * (F (x (k + 2)) - F x_star) + (L / 2) * ‖u (k + 1) - x_star‖ ^ 2 ≤
+      (t k) ^ 2 * (F (x (k + 1)) - F x_star) + (L / 2) * ‖u k - x_star‖ ^ 2) ∧
+    (∀ T : ℕ,
+      (t T) ^ 2 * (F (x (T + 1)) - F x_star) + (L / 2) * ‖u T - x_star‖ ^ 2 ≤
+      (L / 2) * ‖x 0 - x_star‖ ^ 2) ∧
+    (∀ T : ℕ,
+      F (x (T + 1)) - F x_star ≤ 2 * L * ‖x 0 - x_star‖ ^ 2 / ((T : ℝ) + 2) ^ 2)
+
+theorem nesterov_sc_agd_and_polyak_step {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
+    (∀ (f : E → ℝ) (grad : E → E) (μ L : ℝ) (x_star : E) (x y : ℕ → E),
+      0 < μ → μ ≤ L →
+      (∀ z : E, f x_star ≤ f z) →
+      (∀ a b : E, f b + ⟪grad b, a - b⟫ + (μ / 2) * ‖a - b‖ ^ 2 ≤ f a) →
+      (∀ a b : E, f a ≤ f b + ⟪grad b, a - b⟫ + (L / 2) * ‖a - b‖ ^ 2) →
+      grad x_star = 0 →
+      y 0 = x 0 →
+      (∀ k : ℕ, x (k + 1) = y k - (1 / L) • grad (y k)) →
+      (∀ k : ℕ,
+        let s : ℝ := Real.sqrt (μ / L)
+        y (k + 1) = x (k + 1) + ((1 - s) / (1 + s)) • (x (k + 1) - x k)) →
+      let s : ℝ := Real.sqrt (μ / L)
+      ∀ T : ℕ,
+        f (x T) - f x_star ≤ (1 - s) ^ T * ((L + μ) / 2) * ‖x 0 - x_star‖ ^ 2) ∧
+    (∀ (f : E → ℝ) (grad : E → E) (x_star : E) (x : ℕ → E),
+      (∀ z : E, f x_star ≤ f z) →
+      (∀ k : ℕ, f (x k) + ⟪grad (x k), x_star - x k⟫ ≤ f x_star) →
+      (∀ k : ℕ,
+        (grad (x k) = 0 → x (k + 1) = x k) ∧
+        (grad (x k) ≠ 0 → x (k + 1) = x k - ((f (x k) - f x_star) / ‖grad (x k)‖ ^ 2) • grad (x k))) →
+      (∀ k : ℕ, grad (x k) ≠ 0 →
+        ‖x (k + 1) - x_star‖ ^ 2 ≤
+        ‖x k - x_star‖ ^ 2 - (f (x k) - f x_star) ^ 2 / ‖grad (x k)‖ ^ 2) ∧
+      (∀ (G : ℝ) (T : ℕ), 0 < G → 0 < T → (∀ k : ℕ, ‖grad (x k)‖ ≤ G) →
+        ∃ k : ℕ, k < T ∧ f (x k) - f x_star ≤ G * ‖x 0 - x_star‖ / Real.sqrt T) ∧
+      (∀ (μ L : ℝ), 0 < μ → μ ≤ L →
+        (∀ k : ℕ, f (x k) + ⟪grad (x k), x_star - x k⟫ + (μ / 2) * ‖x_star - x k‖ ^ 2 ≤ f x_star) →
+        (∀ k : ℕ, ‖grad (x k)‖ ^ 2 ≤ 2 * L * (f (x k) - f x_star)) →
+        ∀ k : ℕ, ‖x (k + 1) - x_star‖ ^ 2 ≤ (1 - μ / (2 * L)) * ‖x k - x_star‖ ^ 2))
+
+theorem nesterov_tridiagonal_lower_bounds :
+    (∀ {d k : ℕ} {L : ℝ}, k < d → 0 < L →
+      (∀ x y : Fin d → ℝ,
+        nesterovChain L k y + dotProduct (nesterovChainGrad L k y) (x - y) ≤ nesterovChain L k x ∧
+        nesterovChain L k x ≤ nesterovChain L k y +
+          dotProduct (nesterovChainGrad L k y) (x - y) + (L / 2) * ∑ i : Fin d, (x i - y i) ^ 2) ∧
+      nesterovChainGrad L k (nesterovChainOpt (d
+
+theorem nesterov_fista_lower_o46_witness :
+    (beckTeboulleT 1 = (1 + Real.sqrt 5) / 2 ∧
+      (beckTeboulleT 1) ^ 2 - beckTeboulleT 1 = 1 ∧
+      (3 / 2 : ℝ) ≤ beckTeboulleT 1) ∧
+    (2 * (4 : ℝ) / ((3 : ℝ) + 1) ^ 2 = 1 / 2 ∧
+      2 * (4 : ℝ) / ((3 : ℝ) + 2) ^ 2 = 8 / 25 ∧
+      3 * (4 : ℝ) / (32 * ((3 : ℝ) + 1) ^ 2) = 3 / 128) ∧
+    (1 - Real.sqrt ((1 : ℝ) / 100) = 9 / 10 ∧
+      1 - (1 : ℝ) / 100 = 99 / 100 ∧
+      (Real.sqrt ((100 : ℝ) / 1) - 1) / (Real.sqrt ((100 : ℝ) / 1) + 1) = 9 / 11) ∧
+    (nesterovChain (d
+
+```
 
 ### `D45` — D45 (`D-11` | New Level-2 Frontier: Reversible Markov Mixing, Cheeger's Inequality & Cutoff Phenomena): — Dirichlet-Form Spectral Gap, Full Co-Area Cheeger `Φ²/2 ≤ γ ≤ 2Φ`, Couplin
 *File*: `TheoryLab/NNSubRiemannian/D45MarkovMixingCheegerAndCutoff.lean` (1751 lines | 4 theorems, 0 lemmas, 16 defs)
@@ -608,141 +688,5 @@ theorem chaos_isometry_d44_witness :
     (deriv (logistic 2) (1 / 2) = 0 ∧
      deriv (logistic 3) (2 / 3) = -1 ∧
      (logistic 4)^[2] (Real.sin (Real.pi / 8) ^ 2) = 1)
-
-```
-
-### `A44` — A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bound & Superposition Phase Transition, Mutual-Coherence `ℓ₁` / SAE Reco
-*File*: `TheoryLab/NNSubRiemannian/A44SuperpositionSAERecoveryAndLEACE.lean` (1201 lines | 4 theorems, 0 lemmas, 15 defs)
-
-**Definitions**: `relu`, `gramEntry`, `frameEntry`, `dictMul`, `superposLoss`, `simplexVec`, `antipodalDict`, `wMB`, `superposRiskMB`, `orthRiskMB`, `jumpReLU`, `covXX`, `covXy`, `rank1Erase`, `avgDistSq`
-
-```lean
-theorem welch_bound_and_superposition_phase :
-    (∀ (m d : ℕ) (hd : 0 < d) (W : Fin m → Fin d → ℝ),
-      (∀ i : Fin m, gramEntry W i i = 1) →
-      (∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, (gramEntry W i j) ^ 2) -
-          (m : ℝ) * ((m : ℝ) - (d : ℝ)) / (d : ℝ) =
-        ∑ r : Fin d, ∑ s : Fin d,
-          (frameEntry W r s - if r = s then (m : ℝ) / (d : ℝ) else 0) ^ 2 ∧
-      (m : ℝ) * ((m : ℝ) - (d : ℝ)) / (d : ℝ) ≤
-        ∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, (gramEntry W i j) ^ 2 ∧
-      (∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, (gramEntry W i j) ^ 2 =
-          (m : ℝ) * ((m : ℝ) - (d : ℝ)) / (d : ℝ) ↔
-        ∀ r s : Fin d, frameEntry W r s = if r = s then (m : ℝ) / (d : ℝ) else 0)) ∧
-    (∀ (m d : ℕ) (hd : 0 < d) (hdm : d < m) (W : Fin m → Fin d → ℝ) (μ : ℝ),
-      0 ≤ μ → (∀ i : Fin m, gramEntry W i i = 1) →
-      (∀ i j : Fin m, i ≠ j → |gramEntry W i j| ≤ μ) →
-      let wVal := Real.sqrt (((m : ℝ) - (d : ℝ)) / ((d : ℝ) * ((m : ℝ) - 1)))
-      wVal ≤ μ ∧
-      (μ = wVal ↔
-        (∀ r s : Fin d, frameEntry W r s = if r = s then (m : ℝ) / (d : ℝ) else 0) ∧
-        (∀ i j : Fin m, i ≠ j → |gramEntry W i j| = μ))) ∧
-    (∀ (m d : ℕ) (W : Fin m → Fin d → ℝ) (k : Fin m) (t : ℝ),
-      (∀ i : Fin m, gramEntry W i i = 1) →
-      (∀ i j : Fin m, i ≠ j → gramEntry W i j ≤ 0) →
-      0 ≤ t →
-      superposLoss W (fun i => if i = k then t else 0) = 0) ∧
-    (∀ (d : ℕ) (hd : 0 < d),
-      (∀ i : Fin (d + 1), ∑ j : Fin (d + 1), simplexVec d i j = 0) ∧
-      (∀ i j : Fin (d + 1), gramEntry (simplexVec d) i j = if i = j then 1 else -1 / (d : ℝ)) ∧
-      (∀ i j : Fin (2 * d),
-        gramEntry (antipodalDict d) i j =
-          if i = j then 1 else if i.val % d = j.val % d then -1 else 0)) ∧
-    (let pCrit := (Real.sqrt 33 - 3) / 6
-     (∀ p : ℝ, superposRiskMB p = (3 / 2) * p ^ 2 + (3 / 2) * p ^ 3) ∧
-     (∀ p : ℝ, orthRiskMB p = p) ∧
-     (0 < pCrit ∧ pCrit < 1 / 2) ∧
-     (∀ p : ℝ, 0 < p → p < pCrit → superposRiskMB p < orthRiskMB p) ∧
-     superposRiskMB pCrit = orthRiskMB pCrit ∧
-     (∀ p : ℝ, pCrit < p → p ≤ 1 → orthRiskMB p < superposRiskMB p))
-
-theorem mutual_coherence_exact_l1_and_sae_recovery :
-    (∀ (m d : ℕ) (W : Fin m → Fin d → ℝ) (μ : ℝ) (h : Fin m → ℝ),
-      0 ≤ μ → (∀ i : Fin m, gramEntry W i i = 1) →
-      (∀ i j : Fin m, i ≠ j → |gramEntry W i j| ≤ μ) →
-      (∀ r : Fin d, dictMul W h r = 0) → h ≠ 0 →
-      let S := Finset.univ.filter (fun i : Fin m => h i ≠ 0)
-      1 ≤ μ * ((S.card : ℝ) - 1)) ∧
-    (∀ (m d : ℕ) (W : Fin m → Fin d → ℝ) (μ : ℝ) (z z' : Fin m → ℝ),
-      0 ≤ μ → (∀ i : Fin m, gramEntry W i i = 1) →
-      (∀ i j : Fin m, i ≠ j → |gramEntry W i j| ≤ μ) →
-      let S := Finset.univ.filter (fun i : Fin m => z i ≠ 0)
-      (2 * (S.card : ℝ) - 1) * μ < 1 →
-      (∀ r : Fin d, dictMul W z' r = dictMul W z r) →
-      z' ≠ z →
-      ∑ i : Fin m, |z i| < ∑ i : Fin m, |z' i|) ∧
-    (∀ (m d : ℕ) (W : Fin m → Fin d → ℝ) (μ : ℝ) (z : Fin m → ℝ) (b zMin zMax : ℝ),
-      0 ≤ μ → 0 ≤ zMax → 0 ≤ b →
-      (∀ i : Fin m, gramEntry W i i = 1) →
-      (∀ i j : Fin m, i ≠ j → |gramEntry W i j| ≤ μ) →
-      (∀ i : Fin m, 0 ≤ z i ∧ z i ≤ zMax) →
-      let S := Finset.univ.filter (fun i : Fin m => z i ≠ 0)
-      let zHat := fun i : Fin m => relu ((∑ r : Fin d, W i r * dictMul W z r) - b)
-      (∀ i ∈ S, zMin ≤ z i) →
-      ((S.card : ℝ) * μ * zMax ≤ b → ∀ i : Fin m, i ∉ S → zHat i = 0) ∧
-      (1 ≤ S.card → b + ((S.card : ℝ) - 1) * μ * zMax < zMin →
-        ∀ i ∈ S, 0 < zHat i ∧ |zHat i - z i| ≤ b + ((S.card : ℝ) - 1) * μ * zMax) ∧
-      (μ = 0 → 0 < b → b < zMin →
-        (∀ i ∈ S, zHat i = z i - b ∧ zHat i < z i) ∧
-        (∀ θ : ℝ, 0 < θ → θ < zMin →
-          ∀ i : Fin m, jumpReLU θ (∑ r : Fin d, W i r * dictMul W z r) = z i)))
-
-theorem leace_oblique_concept_erasure_and_linear_mediation :
-    (∀ (n d : ℕ) (hn : 0 < n) (X : Fin n → Fin d → ℝ) (y : Fin n → ℝ) (u : Fin d → ℝ),
-      let c := covXy X y
-      c ≠ 0 →
-      (∀ r : Fin d, ∑ s : Fin d, covXX X r s * u s = c r) →
-      let α := ∑ r : Fin d, u r * c r
-      let vStar := fun r : Fin d => u r / α
-      0 < α ∧
-      (∀ v : Fin d → ℝ,
-        (∀ r : Fin d, covXy (fun t => rank1Erase c v (X t)) y r = 0) ↔
-          ∑ r : Fin d, v r * c r = 1) ∧
-      (∀ v : Fin d → ℝ, ∑ r : Fin d, v r * c r = 1 →
-        ∀ x : Fin d → ℝ, rank1Erase c v (rank1Erase c v x) = rank1Erase c v x) ∧
-      (∀ v : Fin d → ℝ, ∑ r : Fin d, v r * c r = 1 →
-        avgDistSq X c v = avgDistSq X c vStar +
-          (∑ r : Fin d, (c r) ^ 2) *
-            ((∑ t : Fin n, (∑ r : Fin d, (v r - vStar r) * X t r) ^ 2) / (n : ℝ)) ∧
-        avgDistSq X c vStar ≤ avgDistSq X c v ∧
-        (avgDistSq X c v = avgDistSq X c vStar ↔
-          ∀ r : Fin d, ∑ s : Fin d, covXX X r s * (v s - vStar s) = 0)) ∧
-      (∀ β : Fin d → ℝ,
-        (∑ t : Fin n, (y t - ∑ r : Fin d, β r * rank1Erase c vStar (X t) r) ^ 2) / (n : ℝ) =
-        (∑ t : Fin n, (y t) ^ 2) / (n : ℝ) +
-          (∑ t : Fin n, (∑ r : Fin d, β r * rank1Erase c vStar (X t) r) ^ 2) / (n : ℝ) ∧
-        (∑ t : Fin n, (y t) ^ 2) / (n : ℝ) ≤
-          (∑ t : Fin n, (y t - ∑ r : Fin d, β r * rank1Erase c vStar (X t) r) ^ 2) / (n : ℝ))) ∧
-    (∀ (L d : ℕ) (h0 h0' u : Fin d → ℝ) (a m a' m' : Fin L → Fin d → ℝ) (S : Finset (Fin L)),
-      let hClean := fun r : Fin d => h0 r + ∑ ℓ : Fin L, (a ℓ r + m ℓ r)
-      let hPatch := fun r : Fin d =>
-        h0' r + ∑ ℓ : Fin L, ((if ℓ ∈ S then a' ℓ r else a ℓ r) + (if ℓ ∈ S then m' ℓ r else m ℓ r))
-      (∑ r : Fin d, u r * (hPatch r - hClean r)) =
-        (∑ r : Fin d, u r * (h0' r - h0 r)) +
-        ∑ ℓ ∈ S, ((∑ r : Fin d, u r * (a' ℓ r - a ℓ r)) + (∑ r : Fin d, u r * (m' ℓ r - m ℓ r))))
-
-theorem mech_interp_a44_witness :
-    ((∀ i j : Fin 3, i ≠ j → |gramEntry wMB i j| = 1 / 2) ∧
-     (∀ r s : Fin 2, frameEntry wMB r s = if r = s then 3 / 2 else 0) ∧
-     (∀ k : Fin 3, superposLoss wMB (fun i => if i = k then (1 : ℝ) else 0) = 0) ∧
-     superposRiskMB (1 / 4) = 15 / 128 ∧ superposRiskMB (1 / 4) < orthRiskMB (1 / 4) ∧
-     superposRiskMB (1 / 2) = 9 / 16 ∧ orthRiskMB (1 / 2) < superposRiskMB (1 / 2)) ∧
-    ((∀ z' : Fin 3 → ℝ,
-        (∀ r : Fin 2, dictMul wMB z' r = dictMul wMB ![1, 0, 0] r) →
-        z' ≠ ![1, 0, 0] →
-        (1 : ℝ) < ∑ i : Fin 3, |z' i|) ∧
-     ((∀ r : Fin 2, dictMul wMB ![0, 0, -1] r = dictMul wMB ![1, 1, 0] r) ∧
-      (∑ i : Fin 3, |(![0, 0, -1] : Fin 3 → ℝ) i|) = 1 ∧
-      (∑ i : Fin 3, |(![1, 1, 0] : Fin 3 → ℝ) i|) = 2)) ∧
-    (let X : Fin 4 → Fin 2 → ℝ := ![![1, 2], ![-1, -2], ![1, 0], ![-1, 0]]
-     let y : Fin 4 → ℝ := ![1, -1, 1, -1]
-     let c : Fin 2 → ℝ := ![1, 1]
-     let vStar : Fin 2 → ℝ := ![1, 0]
-     let vOrth : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-     (∀ r : Fin 2, covXy X y r = c r) ∧
-     (∀ r : Fin 2, covXy (fun t => rank1Erase c vStar (X t)) y r = 0) ∧
-     (∀ r : Fin 2, covXy (fun t => rank1Erase c vOrth (X t)) y r = 0) ∧
-     avgDistSq X c vStar = 2 ∧
-     avgDistSq X c vOrth = 5 / 2)
 
 ```

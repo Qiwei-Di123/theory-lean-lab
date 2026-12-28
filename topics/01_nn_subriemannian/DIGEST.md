@@ -6374,3 +6374,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 2 处注释—签名细节，数学强度零妥协！**第 213 个 Lean 文件，开辟全新 `D-11` 前沿！下一步排队开辟 `O-11` 前沿 `O46` [Nesterov `O(1/t²)` AGD/FISTA、强凸 `(1 - √(μ/L))^t`、Polyak 步长与精确三对角黑箱下界]！**）。
 ---
 
+
+## 2026-12-27 · O46 验真卡片：【开辟全新 Level-2 前沿 `O-11` · **第 214 个 Lean 文件！**】Nesterov `O(1/t²)` 复合 FISTA、强凸 AGD `(1 - √(μ/L))^t`、Polyak 步长与精确三对角黑箱复杂度下界
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**13 条公开定理/引理，0 `sorry`、0 错误、0 警告、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52203283932` / `commit 2acc9b9`，`3349/3349` jobs，`O46` 编译 **`35s`**，`TheoryLab` **`1.8s`**，`check_integrity.py` **214** 文件通过，全部 `1832` 条声明（`55444` 常量）核验干净，`#print axioms` 全部 **13/13** 逐字 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O46NesterovAccelerationFISTAAndLowerBound.lean`
+
+### 一句话白话
+**开辟全新前沿 `O-11`（一阶加速、复合近端梯度与黑箱复杂度下界），成为全库第 214 个零警告 Lean 验真文件，把“加速到底快多少 → 为什么不可能更快”的两头夹逼一次性锁死：**
+1. **Beck–Teboulle 复合 FISTA 与 `O(1/(T+2)²)` 上界（`nesterov_agd_o_inv_t2_and_fista`）**：在**任意**实内积空间 `E` 中，直接从 `f` 凸+`L`-光滑、`g` 凸（**不需光滑**）与近端步最优化推出三点不等式（`prox_grad_three_point`），并对精确 Beck–Teboulle 数列 `t_{k+1} = (1+√(1+4t_k²))/2` 与简化数列 `t_k = (k+2)/2` 同时证出 Lyapunov 单调下降与全局速率 **`F(x_{T+1}) - F(x*) ≤ 2 L ‖x₀ - x*‖² / (T + 2)²`**（覆盖光滑 `g = 0` 的 Nesterov AGD）。
+2. **强凸 AGD `(1 - √(μ/L))^T` 与精确 Polyak 步长（`nesterov_sc_agd_and_polyak_step`）**：常动量 `β = (1-√(μ/L))/(1+√(μ/L))` 在任意 `E` 上满足精确估计序列收缩 `Φ_{k+1} ≤ (1 - √(μ/L)) Φ_k`，得出 **`f(x_T) - f(x*) ≤ (1 - √(μ/L))^T ((L+μ)/2) ‖x₀ - x*‖²`**；同时证毕 Polyak 步长的 Fejér 收缩、`G`-Lipschitz **`O(1/√T)`** 界与强凸光滑 **`(1 - μ/(2L))`** 单步收缩。
+3. **Nesterov 三对角“最坏函数”精确黑箱下界（`nesterov_tridiagonal_lower_bounds`）**：在 `Fin d → ℝ` 上构造光滑凸链 `f_k`（精确最优解 `1 - (i+1)/(k+2)`、`‖x*_k‖² ≤ (k+1)/3`）与透明边界强凸链 `h`（精确最优解 `q^(i+1)`，`q = (√κ-1)/(√κ+1)`），证毕梯度每步仅扩充 1 维 Krylov 支撑，从而任何 `T` 步 Krylov 迭代必然满足光滑下界 **`≥ (3L/32) ‖x₀ - x*_{2T}‖² / (T+1)²`**（`2T < d`）与强凸尾比下界 **`≥ q^{2T} (1 - q^{2(d-T)}) / (1 - q^{2d}) ‖x₀ - x*‖²`**（`T < d`）！
+
+### 成立前提（与被 Lean 逼出的细节 / 诚实审阅）
+- 全部主定理零维度退化（上界在任意实内积空间 `E`；下界在任意有限维 `Fin d` 上精确实现，无需 `ℓ₂` 无穷维假设）。
+- **编译过程中 Lean 抓到的精确细节**：在 Polyak 步长定义里改用 `(g = 0 → ...) ∧ (g ≠ 0 → ...)` 避免了隐式 `Decidable` 实例污染签名；在强凸 AGD `v_{k+1}` 展开里精确锁死 `s • x_{k+1} + (1 - s) • (x_{k+1} - x_k)`；强凸三对角链的透明边界系数 `(1 - q) x_{d-1}²` 让 `x*_i = q^(i+1)` 成为**有限维 `d ≥ 1` 精确驻点**。
+- **诚实范围边界（评 `MINOR_DIFF`）**：(a) `prox_grad_three_point` 作为独立可组合引理传入 `h3pt`；(b) Polyak 强凸给出单步 `(1 - μ/(2L))` 收缩（多步由显然归纳得）；(c) 下界导出单步 Krylov 支撑扩张引理，未再外包一层通用算法 `span` 归纳；`nesterov_tridiagonal_lower_bounds` 使用 `set_option maxHeartbeats 800000`。
+
+### 极简具体例子（`nesterov_fista_lower_o46_witness`）
+- **Beck–Teboulle `t₁`**：精确等于黄金比例 **`(1 + √5)/2`**（`t₁² - t₁ = 1`, `≥ 3/2`）；
+- **`L = 4, T = 3`**：上界系数 `2L/(T+1)² = 1/2`（FISTA `2L/(T+2)² = 8/25`）vs 下界 **`3/128`**；
+- **条件数 `κ = 100`**：SC-AGD 收缩因子 **`9/10`** vs 普通 GD **`99/100`**，下界 `q =` **`9/11`**；
+- **`d = 3, k = 2, L = 8`**：`f₂(x*₂) = -3/4`，`‖x*₂‖² = 7/8`，任意 `x₁ = x₂ = 0`（`T = 1`）必有误差 **`≥ 1/4`**（≥ 下界 `3/16`）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O46NesterovAccelerationFISTAAndLowerBound.lean` **13 条公开定理/引理**，0 `sorry`、0 错误、0 警告、0 自定义公理）：
+  - `beckTeboulleT_spec`、`simpleNesterovT_spec`、`prox_grad_three_point`、`smooth_grad_step_minimizes`、`nesterov_agd_o_inv_t2_and_fista`、`nesterov_sc_agd_and_polyak_step`、`tridiagQ_bounds`、`tridiagQ_sub_quad`、`nesterovChain_exact_taylor`、`nesterovChainOpt_grad_zero`、`nesterovChainOpt_value_and_norm`、`nesterov_tridiagonal_lower_bounds`、`nesterov_fista_lower_o46_witness`。
+- **Kernel 公理核查**：CI 全库 `1832` 条声明（`55444` 常量）及 `O46` 全部 **13/13** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（零数学缩水，**0 编译警告**！**第 214 个 Lean 文件，开辟全新 `O-11` 前沿！下一步轮换开辟 `M-12` 前沿 `M46` [因果推断 SCM 后门/前门识别、辛普森悖论、IV/2SLS 与三环境 IRM 精确恢复]！**）。
+---

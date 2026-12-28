@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `fca1694`, committed `2026-12-27 23:58:10 +0000`)
-- **Generated**: `2026-12-28 00:02 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 213 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `213` Lean files (`151,505` lines), **`1364`** public `theorem` declarations, **`454`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=45 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2acc9b9`, committed `2026-12-28 01:35:16 +0000`)
+- **Generated**: `2026-12-28 01:39 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 214 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `214` Lean files (`152,991` lines), **`1368`** public `theorem` declarations, **`463`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=46 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
 
 ---
-## All 213 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 214 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -8501,7 +8501,7 @@ theorem approx_barron_yarotsky_a45_witness :
 
 ```
 
-## === Pillar `O` (45 modules) ===
+## === Pillar `O` (46 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -12590,6 +12590,84 @@ theorem oco_ftrl_adagrad_o45_witness :
         (∀ s : Fin 12, s < t → σ s = τ s) → A t σ = A t τ) →
       ∃ σ : Fin 12 → Bool, ∃ u : ℝ, |u| ≤ 1 ∧
         2 ≤ ∑ t : Fin 12, radSign (σ t) * (A t σ - u))
+
+```
+
+### `O46` — O46 (`O-11` | NEW Level-2 Frontier: Acceleration, Composite FISTA & Black-Box Complexity Lower Bounds)
+*File*: `TheoryLab/NNSubRiemannian/O46NesterovAccelerationFISTAAndLowerBound.lean` (1486 lines | 4 theorems, 9 lemmas, 8 defs)
+
+```lean
+theorem nesterov_agd_o_inv_t2_and_fista {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {F : E → ℝ} {L : ℝ} (hL : 0 < L) {x_star : E} (hmin : ∀ x : E, F x_star ≤ F x)
+    (hF_conv : ∀ (a b : E) (s : ℝ), 0 ≤ s → s ≤ 1 →
+      F ((1 - s) • a + s • b) ≤ (1 - s) * F a + s * F b)
+    (t : ℕ → ℝ) (ht0 : t 0 = 1) (ht_ge : ∀ k : ℕ, ((k : ℝ) + 2) / 2 ≤ t k)
+    (ht_rec : ∀ k : ℕ, (t (k + 1)) ^ 2 - t (k + 1) ≤ (t k) ^ 2)
+    (x y : ℕ → E) (hy0 : y 0 = x 0)
+    (hy_rec : ∀ k : ℕ,
+      y (k + 1) = x (k + 1) + ((t k - 1) / t (k + 1)) • (x (k + 1) - x k))
+    (h3pt : ∀ (k : ℕ) (z : E),
+      F (x (k + 1)) - F z ≤ (L / 2) * (‖z - y k‖ ^ 2 - ‖z - x (k + 1)‖ ^ 2)) :
+    let u : ℕ → E := fun k => t k • x (k + 1) - (t k - 1) • x k
+    (∀ k : ℕ,
+      (t (k + 1)) ^ 2 * (F (x (k + 2)) - F x_star) + (L / 2) * ‖u (k + 1) - x_star‖ ^ 2 ≤
+      (t k) ^ 2 * (F (x (k + 1)) - F x_star) + (L / 2) * ‖u k - x_star‖ ^ 2) ∧
+    (∀ T : ℕ,
+      (t T) ^ 2 * (F (x (T + 1)) - F x_star) + (L / 2) * ‖u T - x_star‖ ^ 2 ≤
+      (L / 2) * ‖x 0 - x_star‖ ^ 2) ∧
+    (∀ T : ℕ,
+      F (x (T + 1)) - F x_star ≤ 2 * L * ‖x 0 - x_star‖ ^ 2 / ((T : ℝ) + 2) ^ 2)
+
+theorem nesterov_sc_agd_and_polyak_step {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
+    (∀ (f : E → ℝ) (grad : E → E) (μ L : ℝ) (x_star : E) (x y : ℕ → E),
+      0 < μ → μ ≤ L →
+      (∀ z : E, f x_star ≤ f z) →
+      (∀ a b : E, f b + ⟪grad b, a - b⟫ + (μ / 2) * ‖a - b‖ ^ 2 ≤ f a) →
+      (∀ a b : E, f a ≤ f b + ⟪grad b, a - b⟫ + (L / 2) * ‖a - b‖ ^ 2) →
+      grad x_star = 0 →
+      y 0 = x 0 →
+      (∀ k : ℕ, x (k + 1) = y k - (1 / L) • grad (y k)) →
+      (∀ k : ℕ,
+        let s : ℝ := Real.sqrt (μ / L)
+        y (k + 1) = x (k + 1) + ((1 - s) / (1 + s)) • (x (k + 1) - x k)) →
+      let s : ℝ := Real.sqrt (μ / L)
+      ∀ T : ℕ,
+        f (x T) - f x_star ≤ (1 - s) ^ T * ((L + μ) / 2) * ‖x 0 - x_star‖ ^ 2) ∧
+    (∀ (f : E → ℝ) (grad : E → E) (x_star : E) (x : ℕ → E),
+      (∀ z : E, f x_star ≤ f z) →
+      (∀ k : ℕ, f (x k) + ⟪grad (x k), x_star - x k⟫ ≤ f x_star) →
+      (∀ k : ℕ,
+        (grad (x k) = 0 → x (k + 1) = x k) ∧
+        (grad (x k) ≠ 0 → x (k + 1) = x k - ((f (x k) - f x_star) / ‖grad (x k)‖ ^ 2) • grad (x k))) →
+      (∀ k : ℕ, grad (x k) ≠ 0 →
+        ‖x (k + 1) - x_star‖ ^ 2 ≤
+        ‖x k - x_star‖ ^ 2 - (f (x k) - f x_star) ^ 2 / ‖grad (x k)‖ ^ 2) ∧
+      (∀ (G : ℝ) (T : ℕ), 0 < G → 0 < T → (∀ k : ℕ, ‖grad (x k)‖ ≤ G) →
+        ∃ k : ℕ, k < T ∧ f (x k) - f x_star ≤ G * ‖x 0 - x_star‖ / Real.sqrt T) ∧
+      (∀ (μ L : ℝ), 0 < μ → μ ≤ L →
+        (∀ k : ℕ, f (x k) + ⟪grad (x k), x_star - x k⟫ + (μ / 2) * ‖x_star - x k‖ ^ 2 ≤ f x_star) →
+        (∀ k : ℕ, ‖grad (x k)‖ ^ 2 ≤ 2 * L * (f (x k) - f x_star)) →
+        ∀ k : ℕ, ‖x (k + 1) - x_star‖ ^ 2 ≤ (1 - μ / (2 * L)) * ‖x k - x_star‖ ^ 2))
+
+theorem nesterov_tridiagonal_lower_bounds :
+    (∀ {d k : ℕ} {L : ℝ}, k < d → 0 < L →
+      (∀ x y : Fin d → ℝ,
+        nesterovChain L k y + dotProduct (nesterovChainGrad L k y) (x - y) ≤ nesterovChain L k x ∧
+        nesterovChain L k x ≤ nesterovChain L k y +
+          dotProduct (nesterovChainGrad L k y) (x - y) + (L / 2) * ∑ i : Fin d, (x i - y i) ^ 2) ∧
+      nesterovChainGrad L k (nesterovChainOpt (d
+
+theorem nesterov_fista_lower_o46_witness :
+    (beckTeboulleT 1 = (1 + Real.sqrt 5) / 2 ∧
+      (beckTeboulleT 1) ^ 2 - beckTeboulleT 1 = 1 ∧
+      (3 / 2 : ℝ) ≤ beckTeboulleT 1) ∧
+    (2 * (4 : ℝ) / ((3 : ℝ) + 1) ^ 2 = 1 / 2 ∧
+      2 * (4 : ℝ) / ((3 : ℝ) + 2) ^ 2 = 8 / 25 ∧
+      3 * (4 : ℝ) / (32 * ((3 : ℝ) + 1) ^ 2) = 3 / 128) ∧
+    (1 - Real.sqrt ((1 : ℝ) / 100) = 9 / 10 ∧
+      1 - (1 : ℝ) / 100 = 99 / 100 ∧
+      (Real.sqrt ((100 : ℝ) / 1) - 1) / (Real.sqrt ((100 : ℝ) / 1) + 1) = 9 / 11) ∧
+    (nesterovChain (d
 
 ```
 
