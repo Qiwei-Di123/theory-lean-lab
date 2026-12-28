@@ -221,7 +221,7 @@ lemma hasDerivAt_binaryEntropyTerm {m : ℝ} (hm : m ∈ Set.Ioo (-1 : ℝ) 1) :
   rw [hlog_div]
   have h1h : (1 + m) / 2 ≠ 0 := ne_of_gt h1
   have h2h : (1 - m) / 2 ≠ 0 := ne_of_gt h2
-  have hcancel1 : (1 + m) / 2 * (((1 + m) / 2)⁻¹ * (1 / 2)) = 1 / 2 := by field_simp [h1h]
+  have hcancel1 : (1 + m) / 2 * (((1 + m) / 2)⁻¹ * (1 / 2)) = 1 / 2 := by field_simp [h1h]; exact div_self (ne_of_gt (by linarith [hm.1]))
   have hcancel2 : (1 - m) / 2 * (((1 - m) / 2)⁻¹ * (-(1 / 2))) = -(1 / 2) := by field_simp [h2h]
   linarith
 
@@ -473,9 +473,10 @@ theorem curie_weiss_free_energy_and_self_consistency {β J h : ℝ} (hβ : 0 < �
                   (((N - j : ℕ) : ℝ) * p - ((j + 1 : ℕ) : ℝ) * (1 - p)) := fun j hj => by
             have hch : ((Nat.choose N (j + 1) : ℕ) : ℝ) * ((j + 1 : ℕ) : ℝ) =
                 ((Nat.choose N j : ℕ) : ℝ) * ((N - j : ℕ) : ℝ) := by
-              exact_mod_cast (Nat.choose_succ_right_eq N j).symm
+              exact_mod_cast Nat.choose_succ_right_eq N j
             have hNsub : N - j = (N - (j + 1)) + 1 := by omega
-            dsimp only [term]; rw [hNsub, pow_succ, pow_succ]
+            have hp1' : (1 - p) ^ (N - j) = (1 - p) ^ (N - (j + 1)) * (1 - p) := by rw [hNsub, pow_succ]
+            dsimp only [term]; rw [hp1', pow_succ]
             calc ((Nat.choose N (j + 1) : ℕ) : ℝ) * (p ^ j * p) * (1 - p) ^ (N - (j + 1)) *
                     ((j + 1 : ℕ) : ℝ) -
                   ((Nat.choose N j : ℕ) : ℝ) * p ^ j * ((1 - p) ^ (N - (j + 1)) * (1 - p)) *
@@ -961,8 +962,9 @@ theorem curie_weiss_phase_transition_and_landau_exponents {β J : ℝ}
         have := mul_lt_mul_of_pos_left hlt (by positivity : 0 < β * J)
         have hc : β * J * (β * J)⁻¹ = 1 := mul_inv_cancel₀ (by positivity)
         have h2 : J * (1 - m ^ 2) < β⁻¹ := by
-          have := mul_lt_mul_of_pos_left (show β * J * (1 - m ^ 2) < 1 by linarith) (inv_pos.mpr hβ)
-          field_simp [hβne] at this; linarith
+          have h0 := mul_lt_mul_of_pos_left (show β * J * (1 - m ^ 2) < 1 by linarith) (inv_pos.mpr hβ)
+          have hhc : β⁻¹ * (β * J * (1 - m ^ 2)) = J * (1 - m ^ 2) := by field_simp [hβne]
+          linarith
         linarith
       linarith
     have hψ'_neg : ∀ m ∈ Set.Ioo (-m_sp) m_sp, -J + β⁻¹ / (1 - m ^ 2) < 0 := fun m hm => by
