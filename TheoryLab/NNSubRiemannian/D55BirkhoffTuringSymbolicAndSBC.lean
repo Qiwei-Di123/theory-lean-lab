@@ -801,6 +801,7 @@ theorem birkhoff_hilbert_and_perron_frobenius {n : ℕ} (hn : 0 < n) :
             = hilbertDist hn (A.mulVec ((A.mulVec)^[t] x)) (A.mulVec v) := by
                 have hstep := hilbertDist_smul hn (hiter_pos (t + 1)) hv_pos zero_lt_one hlam_pos
                 rw [one_smul] at hstep
+                rw [Function.iterate_succ_apply'] at hstep
                 rw [Function.iterate_succ_apply', hAv_eq]; exact hstep.symm
           _ ≤ κ * hilbertDist hn ((A.mulVec)^[t] x) v := hcon _ _ (hiter_pos t) hv_pos
           _ ≤ κ * (κ ^ t * hilbertDist hn x v) := mul_le_mul_of_nonneg_left ih hκ0
@@ -1321,11 +1322,12 @@ theorem symbolic_dynamics_and_zeta :
       | succ m =>
         simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
           Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
-        have h1 := Nat.fib_add_two (n := m + 2)
-        have h2 := Nat.fib_add_two (n := m + 1)
-        have h3 := Nat.fib_add_two (n := m)
-        rw [show m + 1 + 3 = m + 4 by omega, show m + 4 = (m + 2) + 2 by omega]
-        omega
+        have h1 : Nat.fib (m + 2) = Nat.fib m + Nat.fib (m + 1) := Nat.fib_add_two
+        have h2 : Nat.fib (m + 3) = Nat.fib (m + 1) + Nat.fib (m + 2) := Nat.fib_add_two
+        have h3 : Nat.fib (m + 4) = Nat.fib (m + 2) + Nat.fib (m + 3) := Nat.fib_add_two
+        have eq1 : m + 1 + 1 = m + 2 := by omega
+        have eq2 : m + 1 + 3 = m + 4 := by omega
+        rw [eq1, eq2]; omega
     have htr_lucas : ∀ n : ℕ, ((goldenMat ^ n).trace : ℝ) = φ ^ n + ψ ^ n := by
       intro n
       have htwo : ∀ m : ℕ, ((goldenMat ^ m).trace : ℝ) = φ ^ m + ψ ^ m ∧
@@ -1344,12 +1346,14 @@ theorem symbolic_dynamics_and_zeta :
             | succ r =>
               simp only [Matrix.trace, Matrix.diag, Fin.sum_univ_two, Matrix.cons_val_zero,
                 Matrix.cons_val_one, Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
-              have hf2 := Nat.fib_add_two (n := r + 1)
-              have hf1 := Nat.fib_add_two (n := r)
-              have hf3 := Nat.fib_add_two (n := r + 2)
-              rw [show r + 1 + 2 - 1 = r + 2 by omega, show r + 1 + 1 = r + 2 by omega,
-                  show r + 1 + 2 = r + 3 by omega]
-              omega
+              have hf1 : Nat.fib (r + 2) = Nat.fib r + Nat.fib (r + 1) := Nat.fib_add_two
+              have hf3 : Nat.fib (r + 4) = Nat.fib (r + 2) + Nat.fib (r + 3) := Nat.fib_add_two
+              have eq1 : r + 1 + 2 + 1 = r + 4 := by omega
+              have eq2 : r + 1 + 2 - 1 = r + 2 := by omega
+              have eq3 : r + 1 + 1 + 1 = r + 3 := by omega
+              have eq4 : r + 1 + 1 - 1 = r + 1 := by omega
+              have eq5 : r + 1 + 1 = r + 2 := by omega
+              simp only [eq1, eq2, eq3, eq4, eq5, Nat.add_sub_cancel]; omega
           rw [hrec, Nat.cast_add, ih.2, ih.1]
           have : φ ^ (m + 2) = φ ^ (m + 1) + φ ^ m := by
             calc φ ^ (m + 2) = φ ^ m * φ ^ 2 := by ring
@@ -1702,7 +1706,10 @@ theorem sbc_nesterov_ode_and_heavy_ball :
       dsimp only [xCrit]
       have hfac : ((-Real.sqrt μ * c2 - Real.sqrt μ * (c2 - Real.sqrt μ * (c1 + c2 * t))) +
           2 * Real.sqrt μ * (c2 - Real.sqrt μ * (c1 + c2 * t)) + μ * (c1 + c2 * t)) = 0 := by
-        nlinarith only [hsq]
+        calc (-Real.sqrt μ * c2 - Real.sqrt μ * (c2 - Real.sqrt μ * (c1 + c2 * t))) +
+              2 * Real.sqrt μ * (c2 - Real.sqrt μ * (c1 + c2 * t)) + μ * (c1 + c2 * t)
+            = (μ - Real.sqrt μ ^ 2) * (c1 + c2 * t) := by ring
+          _ = 0 := by rw [hsq, sub_self, zero_mul]
       rw [show (-Real.sqrt μ * c2 - Real.sqrt μ * (c2 - Real.sqrt μ * (c1 + c2 * t))) * Real.exp (-Real.sqrt μ * t) +
           2 * Real.sqrt μ * ((c2 - Real.sqrt μ * (c1 + c2 * t)) * Real.exp (-Real.sqrt μ * t)) +
           μ * ((c1 + c2 * t) * Real.exp (-Real.sqrt μ * t)) =
