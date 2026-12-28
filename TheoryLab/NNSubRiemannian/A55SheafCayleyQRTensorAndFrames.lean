@@ -794,7 +794,7 @@ theorem cayley_householder_qr_and_groupsort :
         ext t; simp [cayley, M, Matrix.mul_apply]
       rw [this]
       refine DifferentiableAt.fun_sum fun k _ => ?_
-      have h1 : DifferentiableAt ℝ (fun t => (1 - (A + t • H)) r k) 0 := by
+      have h1 : DifferentiableAt ℝ (fun t : ℝ => (1 - (A + t • H)) r k) 0 := by
         have heq : (fun t : ℝ => (1 - (A + t • H)) r k) = fun t => (1 - A) r k - t * H r k := by
           ext t; simp [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]; ring
         rw [heq]
@@ -1551,10 +1551,12 @@ theorem parseval_frames_naimark_and_a55_witness :
           (by ext i j; fin_cases i <;> fin_cases j <;> norm_num [A0]))
         calc (1 + A0)⁻¹ = (1 + A0)⁻¹ * ((1 + A0) * B0) := by rw [hm, Matrix.mul_one]
           _ = B0 := by rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hu, Matrix.one_mul]
+      have h1mA0 : (1 - A0) = ![![1, 1], ![-1, 1]] := by
+        ext i j; fin_cases i <;> fin_cases j <;> norm_num [A0]
       change (1 - A0) * (1 + A0)⁻¹ = ![![0, 1], ![-1, 0]]
-      rw [hinv]
+      rw [h1mA0, hinv]
       ext i j; fin_cases i <;> fin_cases j <;>
-        simp [A0, B0, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+        norm_num [B0, Matrix.mul_apply, Fin.sum_univ_two]
     · constructor <;> norm_num [maxMin]
     · constructor
       · ext i j; fin_cases i <;> fin_cases j <;> norm_num [strassenMul]
