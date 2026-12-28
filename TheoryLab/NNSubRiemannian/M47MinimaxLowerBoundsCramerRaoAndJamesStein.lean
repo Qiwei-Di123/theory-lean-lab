@@ -573,7 +573,11 @@ theorem le_cam_fano_and_assouad_lower_bounds {ι : Type*} [Fintype ι] :
         (M : ℝ)⁻¹ * ∑ i : Fin M, m47KL (P i) Pbar := by
       have hcomb := add_le_add hS1 hS2 |>.trans hsum_dpi
       have hmul := mul_le_mul_of_nonneg_left hcomb (inv_pos.mpr hMpos).le
-      rw [mul_add, ← mul_assoc, ← mul_assoc, inv_mul_cancel₀ hMpos.ne', one_mul, one_mul] at hmul
+      rw [mul_add,
+        show (M : ℝ)⁻¹ * ((M : ℝ) * (1 - pErr) * Real.log ((M : ℝ) * (1 - pErr))) =
+          (1 - pErr) * Real.log ((M : ℝ) * (1 - pErr)) by field_simp [hMpos.ne'],
+        show (M : ℝ)⁻¹ * ((M : ℝ) * pErr * Real.log ((M : ℝ) * pErr / ((M : ℝ) - 1))) =
+          pErr * Real.log ((M : ℝ) * pErr / ((M : ℝ) - 1)) by field_simp [hMpos.ne']] at hmul
       have hmul2 : pErr * Real.log ((M : ℝ) - 1) ≤ pErr * Real.log (M : ℝ) :=
         mul_le_mul_of_nonneg_left hlogM1_le hpErr_nn
       unfold m47BinEnt
@@ -643,9 +647,10 @@ theorem le_cam_fano_and_assouad_lower_bounds {ι : Type*} [Fintype ι] :
       dsimp only [avgHam]
       have hham : ∀ u v : Fin d → Bool,
           (m47Hamming u v : ℝ) = ∑ j : Fin d, (if u j ≠ v j then (1 : ℝ) else 0) := fun u v => by
-        simp [m47Hamming, Finset.sum_boole]
+        unfold m47Hamming
+        rw [Finset.card_filter, Nat.cast_sum]
+        exact Finset.sum_congr rfl fun j _ => by split_ifs <;> norm_num
       simp_rw [hham, Finset.mul_sum]
-      rw [Finset.sum_comm]
       have hswap : ∀ v : Fin d → Bool,
           ∑ x, ∑ j : Fin d, P v x * (if T x j ≠ v j then (1 : ℝ) else 0) =
           ∑ j : Fin d, ∑ x, P v x * (if T x j ≠ v j then (1 : ℝ) else 0) :=
@@ -868,7 +873,7 @@ theorem james_stein_inadmissibility_and_positive_part :
       have hden_val : (x i) ^ 2 + (r2 - (x i) ^ 2) = r2 := by ring
       have hq := (hasDerivAt_id (x i)).div hden_deriv (by rw [hden_val]; exact hr2.ne')
       convert hq using 1
-      dsimp only [divCoord]; rw [hden_val]; ring
+      dsimp only [divCoord, id_eq]; rw [hden_val]; ring
     · dsimp only [divCoord]
       rw [← Finset.sum_div, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_fin,
         nsmul_eq_mul, ← Finset.mul_sum]
@@ -915,6 +920,7 @@ theorem james_stein_inadmissibility_and_positive_part :
         g b * m47Gauss1d μ σ b - g a * m47Gauss1d μ σ a := by
       rw [← hsub]; exact hftc
     have hmul := congrArg (fun t => σ ^ 2 * t) hcomb
+    dsimp only at hmul
     rw [mul_sub, ← mul_assoc, mul_inv_cancel₀ (pow_ne_zero 2 hσ.ne'), one_mul] at hmul
     linarith
   · -- (3) SURE / James–Stein risk identity
@@ -1040,8 +1046,8 @@ theorem estimation_lower_bounds_m47_witness :
     have hp : m47IsPosSimplex p := ⟨fun b => by cases b <;> norm_num [p],
       by simp only [Fintype.sum_bool, p]; norm_num⟩
     have hq : m47IsPosSimplex q := ⟨fun b => by cases b <;> norm_num [q],
-      by simp [Fintype.sum_bool, q]; norm_num⟩
-    have htv : m47TV p q = 1 / 2 := by simp [m47TV, Fintype.sum_bool, p, q]; norm_num
+      by simp only [Fintype.sum_bool, q]; norm_num⟩
+    have htv : m47TV p q = 1 / 2 := by simp only [m47TV, Fintype.sum_bool, p, q]; norm_num
     have hhell : m47HellSq p q = 1 - Real.sqrt 3 / 2 := by
       simp only [m47HellSq, Fintype.sum_bool, p, q, ↓reduceIte, Bool.false_eq_true]
       have h1 : Real.sqrt ((1 / 4 : ℝ) * (3 / 4)) = Real.sqrt 3 / 4 := by
@@ -1060,7 +1066,7 @@ theorem estimation_lower_bounds_m47_witness :
       have h := le_cam_fano_and_assouad_lower_bounds.2.2.2.1 4
         (fun _ => p) p (fun _ i => if i = 0 then 1 else 0) (by norm_num)
         (fun _ => hp) hp (fun _ => ⟨fun i => by dsimp only; split_ifs <;> norm_num, by simp⟩)
-      have hkl0 : m47KL p p = 0 := by simp [m47KL, Fintype.sum_bool, p]
+      have hkl0 : m47KL p p = 0 := by simp [m47KL]
       have hlog4 : Real.log (4 : ℝ) = 2 * Real.log 2 := by
         rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; ring
       have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
@@ -1071,13 +1077,13 @@ theorem estimation_lower_bounds_m47_witness :
     exact ⟨htv, hhell, hsharp, hbh, hfano⟩
   · intro pFam T I
     have hmean : m47Mean (pFam (1 / 4)) T = 1 / 4 := by
-      simp [m47Mean, Fintype.sum_bool, pFam, T]
+      simp [m47Mean, pFam, T]
     have hmean2 : m47Mean (pFam (1 / 2)) T = 1 / 2 := by
-      simp [m47Mean, Fintype.sum_bool, pFam, T]
+      simp [m47Mean, pFam, T]
     have hvar : m47Var (pFam (1 / 4)) T = 3 / 16 := by
       simp only [m47Var, Fintype.sum_bool]; rw [hmean]; simp [pFam, T]; norm_num
     have hchi : m47ChiSq (pFam (1 / 2)) (pFam (1 / 4)) = 1 / 3 := by
-      simp [m47ChiSq, Fintype.sum_bool, pFam]; norm_num
+      simp [m47ChiSq, pFam]; norm_num
     refine ⟨hvar, by rw [hvar]; dsimp only [I]; norm_num, hchi, ?_⟩
     rw [hmean, hmean2, hvar, hchi]; norm_num
   · refine ⟨by unfold jsRisk; norm_num, by unfold jsRisk; norm_num,
