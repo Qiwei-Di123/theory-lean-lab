@@ -1857,31 +1857,31 @@ theorem trace_pow_mul_le_trace_mul_pow {n : ℕ} {X Y : Matrix (Fin n) (Fin n) �
       have h2_eq : P ^ (2 ^ (r + 1)) * (Q ^ (2 ^ (r + 1))) ^ 2 * P ^ (2 ^ (r + 1)) =
           P ^ (2 ^ (r + 1)) * Q ^ (2 ^ (r + 2)) * P ^ (2 ^ (r + 1)) := by
         rw [← pow_mul, show 2 ^ (r + 1) * 2 = 2 ^ (r + 2) by ring]
-      have hstep_sq := pow_le_pow_left₀
-        (Finset.prod_nonneg fun i _ =>
-          le_of_lt ((isSymPD_iff_eigenvalues_pos (hconj_pd (symSqrt_spec hP').1 hQ').1).mp
-            (hconj_pd (symSqrt_spec hP').1 hQ') _))
-        hstep 2
-      have h2_nn : 0 ≤ ∏ i ∈ Finset.univ.filter (fun i : Fin n => i.1 < k),
-          sortedEigs (hconj_pd hP' (hpow_pd hQ' 2)).1 i :=
-        Finset.prod_nonneg fun i _ =>
-          le_of_lt ((isSymPD_iff_eigenvalues_pos (hconj_pd hP' (hpow_pd hQ' 2)).1).mp
-            (hconj_pd hP' (hpow_pd hQ' 2)) _)
-      rw [Real.sq_sqrt h2_nn] at hstep_sq
-      -- Match the two `sortedEigs` expressions via matrix equality!
+      -- Match the two `sortedEigs` expressions via matrix equality before squaring!
       have heig_congr : ∀ {A B : Matrix (Fin n) (Fin n) ℝ} (hAs : A.IsSymm) (hBs : B.IsSymm),
           A = B → sortedEigs hAs = sortedEigs hBs := by
         rintro A _ hAs hBs rfl; rfl
       have hmid_eq := heig_congr (hconj_pd (symSqrt_spec hP').1 hQ').1
         (hconj_pd (hpow_pd hP (2 ^ r)) (hpow_pd hQ (2 ^ (r + 1)))).1 (by rw [hsqrt_eq])
       have hend_eq := heig_congr (hconj_pd hP' (hpow_pd hQ' 2)).1 h2.1 h2_eq
-      simp only [hmid_eq, hend_eq] at hstep_sq
+      rw [hmid_eq, hend_eq] at hstep
+      have hmid_pd := hconj_pd (hpow_pd hP (2 ^ r)) (hpow_pd hQ (2 ^ (r + 1)))
+      have hmid_nn : 0 ≤ ∏ i ∈ Finset.univ.filter (fun i : Fin n => i.1 < k),
+          sortedEigs hmid_pd.1 i :=
+        Finset.prod_nonneg (s := _) fun i _ =>
+          le_of_lt ((isSymPD_iff_eigenvalues_pos hmid_pd.1).mp hmid_pd _)
+      have h2_nn : 0 ≤ ∏ i ∈ Finset.univ.filter (fun i : Fin n => i.1 < k),
+          sortedEigs h2.1 i :=
+        Finset.prod_nonneg (s := _) fun i _ =>
+          le_of_lt ((isSymPD_iff_eigenvalues_pos h2.1).mp h2 _)
+      have hstep_sq := pow_le_pow_left₀ hmid_nn hstep 2
+      rw [Real.sq_sqrt h2_nn] at hstep_sq
       have hpow2 : (∏ i ∈ Finset.univ.filter (fun i : Fin n => i.1 < k), sortedEigs h1.1 i) ^ (2 ^ (r + 2)) =
           ((∏ i ∈ Finset.univ.filter (fun i : Fin n => i.1 < k), sortedEigs h1.1 i) ^ (2 ^ (r + 1))) ^ 2 := by
         rw [← pow_mul, show 2 ^ (r + 1) * 2 = 2 ^ (r + 2) by ring]
       rw [hpow2]
       exact le_trans (pow_le_pow_left₀
-        (pow_nonneg (Finset.prod_nonneg fun i _ => le_of_lt ((isSymPD_iff_eigenvalues_pos h1.1).mp h1 _)) _)
+        (pow_nonneg (Finset.prod_nonneg (s := _) fun i _ => le_of_lt ((isSymPD_iff_eigenvalues_pos h1.1).mp h1 _)) _)
         h1' 2) hstep_sq
   -- Conclude `Tr((X Y)^{2^r}) ≤ Tr(X^{2^r} Y^{2^r})`!
   have htr_eq : ∀ {A B : Matrix (Fin n) (Fin n) ℝ} (hA : IsSymPD A) (m : ℕ),
@@ -1899,8 +1899,7 @@ theorem trace_pow_mul_le_trace_mul_pow {n : ℕ} {X Y : Matrix (Fin n) (Fin n) �
     | zero => simp
     | succ t =>
       conv_lhs => arg 1; arg 1; arg 1; rw [← hRsq]
-      rw [hpull t, Matrix.trace_mul_comm]
-      rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← pow_succ']
+      rw [hpull t, Matrix.trace_mul_comm, ← pow_succ']
   cases r with
   | zero => simp
   | succ r =>
