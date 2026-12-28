@@ -20,14 +20,143 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7c71ae5`, committed `2026-12-28 17:42:44 +0000`)
-- **Generated**: `2026-12-28 17:48 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 241 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `241` Lean files (`195,250` lines), **`1510`** public `theorem` declarations, **`836`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=52 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `209d994`, committed `2026-12-28 18:42:36 +0000`)
+- **Generated**: `2026-12-28 18:47 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 242 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `242` Lean files (`197,710` lines), **`1515`** public `theorem` declarations, **`836`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=53 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O54` — O54 (`O-18` | NEW Level-2 Frontier: Conjugate Gradient & `A45` Chebyshev Rate, Randomized Kaczmarz & Alternating Projections, Huber / Median / Geometric-Median Breakdown & Blackwel
+*File*: `TheoryLab/NNSubRiemannian/O54KaczmarzCGHuberAndBlackwell.lean` (2460 lines | 5 theorems, 0 lemmas, 10 defs)
+
+**Definitions**: `aInner`, `aNormSq`, `CGState`, `cgStep`, `cgIter`, `kaczStep`, `rkExpect`, `huber`, `huberGrad`, `IsSampleMedian`
+
+```lean
+theorem conjugate_gradient_krylov_and_chebyshev {n : ℕ}
+    {A : Matrix (Fin n) (Fin n) ℝ} (hAsym : A.IsSymm)
+    (hApd : ∀ v : Fin n → ℝ, v ≠ 0 → 0 < aNormSq A v)
+    (b x₀ xstar : Fin n → ℝ) (hxstar : A.mulVec xstar = b) :
+    let hAh : A.IsHermitian
+
+theorem randomized_kaczmarz_and_alt_proj :
+    (∀ {m n : ℕ} (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ) (xstar x₀ : Fin n → ℝ) (lam_min : ℝ),
+      0 < m →
+      (∀ i : Fin m, 0 < dotProduct (A i) (A i)) →
+      (∀ i : Fin m, dotProduct (A i) xstar = b i) →
+      let rowSpace := Submodule.span ℝ (Set.range A);
+      let frobSq := ∑ i : Fin m, dotProduct (A i) (A i);
+      let p : Fin m → ℝ := fun i => dotProduct (A i) (A i) / frobSq;
+      x₀ - xstar ∈ rowSpace →
+      0 ≤ lam_min →
+      (∀ v ∈ rowSpace, lam_min * dotProduct v v ≤ ∑ i : Fin m, (dotProduct (A i) v) ^ 2) →
+      (∀ i : Fin m, ∀ x : Fin n → ℝ,
+        dotProduct (kaczStep A b i x - xstar) (kaczStep A b i x - xstar) =
+          dotProduct (x - xstar) (x - xstar) -
+            (dotProduct (A i) (x - xstar)) ^ 2 / dotProduct (A i) (A i)) ∧
+      0 ≤ 1 - lam_min / frobSq ∧
+      (∀ T : ℕ, rkExpect A b p xstar T x₀ ≤
+        (1 - lam_min / frobSq) ^ T * dotProduct (x₀ - xstar) (x₀ - xstar))) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (M N : Submodule ℝ E) (PM PN PI : E →ₗ[ℝ] E) (cF : ℝ),
+      (∀ x, PM x ∈ M ∧ ∀ y ∈ M, ⟪x - PM x, y⟫ = 0) →
+      (∀ x, PN x ∈ N ∧ ∀ y ∈ N, ⟪x - PN x, y⟫ = 0) →
+      (∀ x, PI x ∈ M ⊓ N ∧ ∀ y ∈ M ⊓ N, ⟪x - PI x, y⟫ = 0) →
+      0 ≤ cF → cF ≤ 1 →
+      (∀ u ∈ M, ∀ v ∈ N, PI u = 0 → PI v = 0 → |⟪u, v⟫| ≤ cF * ‖u‖ * ‖v‖) →
+      (∀ x : E, ∀ t : ℕ, 1 ≤ t →
+        ‖(PN ∘ PM)^[t] x - PI x‖ ≤ cF ^ (2 * t - 1) * ‖x - PI x‖) ∧
+      (∀ u ∈ M, ∀ t : ℕ,
+        ‖(PM ∘ PN)^[t] u - PI u‖ ≤ cF ^ (2 * t) * ‖u - PI u‖))
+
+theorem huber_median_and_geometric_median_breakdown :
+    (∀ {δ : ℝ}, 0 < δ →
+      (∀ t : ℝ, HasDerivAt (huber δ) (huberGrad δ t) t) ∧
+      ConvexOn ℝ Set.univ (huber δ) ∧
+      (∀ s t : ℝ, |huber δ s - huber δ t| ≤ δ * |s - t|) ∧
+      (∀ s t : ℝ, |huberGrad δ s - huberGrad δ t| ≤ |s - t|) ∧
+      (∀ t : ℝ, |huberGrad δ t| ≤ δ) ∧
+      (∀ t : ℝ, 0 ≤ huber δ t ∧ (huber δ t = 0 ↔ t = 0))) ∧
+    (∀ {n : ℕ}, 0 < n → ∀ (x : Fin n → ℝ) (i₀ : Fin n) (M : ℝ),
+      ∃ x' : Fin n → ℝ, (∀ i, i ≠ i₀ → x' i = x i) ∧
+        M < |(∑ i : Fin n, x' i) / (n : ℝ)|) ∧
+    (∀ {n : ℕ}, 0 < n →
+      (∀ x : Fin n → ℝ, ∃ m, IsSampleMedian x m) ∧
+      (∀ (x x' : Fin n → ℝ) (G : Finset (Fin n)) (R : ℝ),
+        0 ≤ R → (∀ i ∈ G, |x i| ≤ R) → (∀ i ∈ G, x' i = x i) →
+        n - G.card < (n + 1) / 2 →
+        ∀ m, IsSampleMedian x' m → |m| ≤ R) ∧
+      (∀ (x : Fin n → ℝ) (M : ℝ), ∃ (x' : Fin n → ℝ) (G : Finset (Fin n)),
+        n - G.card = (n + 1) / 2 ∧ (∀ i ∈ G, x' i = x i) ∧
+        ∃ m, IsSampleMedian x' m ∧ M < m)) ∧
+    (∀ {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
+      {n : ℕ} (x : Fin n → E) (G : Finset (Fin n)) (c m : E) (R : ℝ),
+      0 ≤ R → n < 2 * G.card →
+      (∀ i ∈ G, ‖x i - c‖ ≤ R) →
+      (∑ i : Fin n, ‖m - x i‖ ≤ ∑ i : Fin n, ‖c - x i‖) →
+      ‖m - c‖ ≤ (2 * (G.card : ℝ) / (2 * (G.card : ℝ) - (n : ℝ))) * R)
+
+theorem blackwell_approachability_and_regret_matching :
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (S : Set E) (proj : E → E) (v : ℕ → E) (D : ℝ),
+      (∀ z, proj z ∈ S ∧ ∀ s ∈ S, ⟪z - proj z, s - proj z⟫ ≤ 0) →
+      0 ≤ D →
+      (∀ t : ℕ, ∀ s ∈ S, ‖v t - s‖ ≤ D) →
+      (∀ t : ℕ, 1 ≤ t →
+        let m_t := (t : ℝ)⁻¹ • ∑ r ∈ Finset.range t, v r
+        ∃ s_t ∈ S, ⟪m_t - proj m_t, v t⟫ ≤ ⟪m_t - proj m_t, s_t⟫) →
+      ∀ T : ℕ, 1 ≤ T →
+        let m_T := (T : ℝ)⁻¹ • ∑ r ∈ Finset.range T, v r
+        ‖m_T - proj m_T‖ ≤ D / Real.sqrt (T : ℝ)) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (S : Set E) (proj : E → E) (v : ℕ → E) (D : ℝ),
+      (0 : E) ∈ S →
+      (∀ s ∈ S, ∀ c : ℝ, 0 ≤ c → c • s ∈ S) →
+      (∀ z, proj z ∈ S ∧ ∀ s ∈ S, ⟪z - proj z, s - proj z⟫ ≤ 0) →
+      0 ≤ D →
+      (∀ t : ℕ, ‖v t‖ ≤ D) →
+      (∀ t : ℕ,
+        let S_t := ∑ r ∈ Finset.range t, v r
+        ∃ s_t ∈ S, ⟪S_t - proj S_t, v t⟫ ≤ ⟪S_t - proj S_t, s_t⟫) →
+      ∀ T : ℕ, 1 ≤ T →
+        let m_T := (T : ℝ)⁻¹ • ∑ r ∈ Finset.range T, v r
+        ‖m_T - proj m_T‖ ≤ D / Real.sqrt (T : ℝ)) ∧
+    (∀ {d : ℕ} (hd : 0 < d) (ℓ : ℕ → Fin d → ℝ) (p : ℕ → Fin d → ℝ) (L : ℝ),
+      0 ≤ L →
+      (∀ t i, 0 ≤ ℓ t i ∧ ℓ t i ≤ L) →
+      (∀ t, (∀ i, 0 ≤ p t i) ∧ (∑ i : Fin d, p t i = 1) ∧
+        (let R : Fin d → ℝ := fun i =>
+          max 0 (∑ r ∈ Finset.range t, ((∑ j : Fin d, p r j * ℓ r j) - ℓ r i))
+         0 < ∑ i : Fin d, R i → ∀ i, p t i = R i / ∑ j : Fin d, R j)) →
+      ∀ T : ℕ, 1 ≤ T → ∀ iStar : Fin d,
+        ((∑ r ∈ Finset.range T, ∑ j : Fin d, p r j * ℓ r j) -
+          ∑ r ∈ Finset.range T, ℓ r iStar) / (T : ℝ) ≤
+            L * Real.sqrt ((d : ℝ) / (T : ℝ)))
+
+theorem kaczmarz_cg_huber_blackwell_o54_witness :
+    (let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 4]
+     let b : Fin 2 → ℝ := ![1, 4]
+     let xstar : Fin 2 → ℝ := ![1, 1]
+     (cgIter A b 0 2).x = xstar ∧
+     2 * ((Real.sqrt (4 / 1) - 1) / (Real.sqrt (4 / 1) + 1)) ^ 1 = (2 : ℝ) / 3 ∧
+     Real.sqrt (aNormSq A ((cgIter A b 0 1).x - xstar)) <
+       (2 / 3) * Real.sqrt (aNormSq A (0 - xstar))) ∧
+    (let A : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 1 else 0
+     (∀ T : ℕ, rkExpect A ![1, 1] (fun _ => 1 / 2) ![1, 1] T 0 ≤ (1 / 2 : ℝ) ^ T * 2) ∧
+     (∀ t : ℕ, 1 ≤ t →
+       let M : Submodule ℝ (EuclideanSpace ℝ (Fin 2)) :=
+         Submodule.span ℝ {(WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1, 0]}
+       let N : Submodule ℝ (EuclideanSpace ℝ (Fin 2)) :=
+         Submodule.span ℝ {(WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1 / 2, Real.sqrt 3 / 2]}
+       let e1 : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1, 0]
+       let eN : EuclideanSpace ℝ (Fin 2) :=
+         (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1 / 2, Real.sqrt 3 / 2]
+       let PM : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2) :=
+         { toFun
+
+```
 
 ### `D54` — D54 (`D-18` | NEW Level-2 Frontier: Fluctuation Theorems & TUR, 1D/2D Ising & Wilson–Fisher RG, Fekete/Renewal/Kingman Coalescent & BKT / Lotka–Volterra Competition)
 *File*: `TheoryLab/NNSubRiemannian/D54FluctuationRGCoalescentAndBKT.lean` (1834 lines | 4 theorems, 1 lemmas, 16 defs)
@@ -628,124 +757,5 @@ theorem sandpile_moran_and_d52_witness :
       then 1 else 0) = 1 / 2) ∧
     (let G : SandpileGraph 2 :=
        { adj
-
-```
-
-### `A52` — A52 (`A-17` | NEW Level-2 Frontier: RKHS/Kernel Geometry, Zaslavsky ReLU Linear-Region Bounds, Tropical Rational Equivalence & Achlioptas/JL Embeddings)
-*File*: `TheoryLab/NNSubRiemannian/A52RKHSZaslavskyTropicalAndJL.lean` (1913 lines | 15 theorems, 13 lemmas, 20 defs)
-
-**Definitions**: `hadamard`, `hadamardPow`, `IsSymPSD`, `gsProj`, `vdot`, `buck`, `signVecs`, `tent`, `TropPoly`, `TropPoly`, `TropPoly`, `TropPoly`, `TropPoly`, `TropPoly`, `TropPoly`, `ReLUNet`, `affineNet`, `reluOfTropList`, ... (+2 more)
-
-```lean
-theorem schur_hadamard_psd {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
-    (hA : IsSymPSD A) (hB : IsSymPSD B) : IsSymPSD (hadamard A B)
-
-theorem gaussian_rbf_kernel_psd {n d : ℕ} (x : Fin n → Fin d → ℝ) {γ : ℝ} (hγ : 0 ≤ γ) :
-    IsSymPSD (fun i j => Real.exp (-γ * ∑ r : Fin d, (x i r - x j r) ^ 2))
-
-theorem aronszajn_representer_theorem {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
-    {n : ℕ} (x : Fin n → H) (ℓ : (Fin n → ℝ) → ℝ) (g : ℝ → ℝ) (hg : StrictMono g)
-    (fstar : H)
-    (hmin : ∀ f : H,
-      ℓ (fun i => inner ℝ fstar (x i)) + g (‖fstar‖ ^ 2) ≤
-      ℓ (fun i => inner ℝ f (x i)) + g (‖f‖ ^ 2)) :
-    fstar ∈ Submodule.span ℝ (Set.range x)
-
-theorem krr_optimal_and_unique_pred {n : ℕ} {K : Matrix (Fin n) (Fin n) ℝ}
-    (hK : IsSymPSD K) {lam : ℝ} (hlam : 0 < lam) (y : Fin n → ℝ) :
-    IsUnit (K + lam • (1 : Matrix (Fin n) (Fin n) ℝ)) ∧
-    let αstar := (K + lam • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹.mulVec y
-    ∀ α : Fin n → ℝ,
-      ((∑ i, (K.mulVec αstar i - y i) ^ 2) + lam * ∑ i, ∑ j, αstar i * K i j * αstar j ≤
-       (∑ i, (K.mulVec α i - y i) ^ 2) + lam * ∑ i, ∑ j, α i * K i j * α j) ∧
-      ((∑ i, (K.mulVec αstar i - y i) ^ 2) + lam * ∑ i, ∑ j, αstar i * K i j * αstar j =
-       (∑ i, (K.mulVec α i - y i) ^ 2) + lam * ∑ i, ∑ j, α i * K i j * α j →
-       K.mulVec α = K.mulVec αstar)
-
-theorem zmod_bochner_iff {N : ℕ} [NeZero N] (h : ZMod N → ℂ)
-    (hherm : ∀ k : ZMod N, h (-k) = starRingEnd ℂ (h k)) :
-    (∀ x : ZMod N → ℂ, 0 ≤ (∑ n : ZMod N, circConv N h x n * starRingEnd ℂ (x n)).re) ↔
-      (∀ k : ZMod N, (dft N h k).im = 0 ∧ 0 ≤ (dft N h k).re)
-
-theorem rkhs_schur_bochner_and_representer :
-    (∀ {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ},
-      IsSymPSD A → IsSymPSD B → IsSymPSD (hadamard A B)) ∧
-    (∀ {n d : ℕ} (x : Fin n → Fin d → ℝ) {γ : ℝ}, 0 ≤ γ →
-      IsSymPSD (fun i j => Real.exp (-γ * ∑ r : Fin d, (x i r - x j r) ^ 2))) ∧
-    (∀ {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] {n : ℕ}
-      (x : Fin n → H) (ℓ : (Fin n → ℝ) → ℝ) (g : ℝ → ℝ), StrictMono g →
-      ∀ fstar : H,
-        (∀ f : H, ℓ (fun i => inner ℝ fstar (x i)) + g (‖fstar‖ ^ 2) ≤
-          ℓ (fun i => inner ℝ f (x i)) + g (‖f‖ ^ 2)) →
-        fstar ∈ Submodule.span ℝ (Set.range x)) ∧
-    (∀ {N : ℕ} [NeZero N] (h : ZMod N → ℂ),
-      (∀ k, h (-k) = starRingEnd ℂ (h k)) →
-      ((∀ x : ZMod N → ℂ, 0 ≤ (∑ n, circConv N h x n * starRingEnd ℂ (x n)).re) ↔
-        (∀ k, (dft N h k).im = 0 ∧ 0 ≤ (dft N h k).re)))
-
-theorem hyperplane_regions_le_buck :
-    ∀ (m d : ℕ) (H : Fin m → (Fin d → ℝ) × ℝ), (signVecs m d H).card ≤ buck m d
-
-theorem hyperplane_regions_1d_tight {m : ℕ} (t : Fin m → ℝ) (ht : StrictMono t) :
-    let H : Fin m → (Fin 1 → ℝ) × ℝ := fun i => (fun _ => 1, -t i)
-    (signVecs m 1 H).card = m + 1
-
-theorem tent_iter_alternating_extrema :
-    ∀ L : ℕ, ∀ k : ℕ, k ≤ 2 ^ L →
-      tent^[L] ((k : ℝ) / (2 : ℝ) ^ L) = if Even k then 0 else 1
-
-theorem zaslavsky_and_relu_linear_regions :
-    (∀ (m d : ℕ) (H : Fin m → (Fin d → ℝ) × ℝ), (signVecs m d H).card ≤ buck m d) ∧
-    (∀ {m : ℕ} (t : Fin m → ℝ), StrictMono t →
-      (signVecs m 1 (fun i => (fun _ => 1, -t i))).card = m + 1) ∧
-    (∀ L k : ℕ, k ≤ 2 ^ L → tent^[L] ((k : ℝ) / (2 : ℝ) ^ L) = if Even k then 0 else 1)
-
-theorem relu_tropical_rational_equiv {d : ℕ} :
-    (∀ f : ReLUNet d, ∃ P Q : TropPoly d, ∀ x : Fin d → ℝ, f.eval x = P.eval x - Q.eval x) ∧
-    (∀ P Q : TropPoly d, ∃ f : ReLUNet d, ∀ x : Fin d → ℝ, f.eval x = P.eval x - Q.eval x) ∧
-    (∀ P : TropPoly d,
-      (∀ {t : ℝ}, 0 ≤ t → t ≤ 1 → ∀ x y,
-        P.eval (fun i => t * x i + (1 - t) * y i) ≤ t * P.eval x + (1 - t) * P.eval y) ∧
-      (∀ x, ∃ ab ∈ P.terms, P.eval x = vdot ab.1 x + ab.2))
-
-theorem rademacher_subgaussian_mgf :
-    ∀ {d : ℕ} (x : Fin d → ℝ) (s : ℝ),
-      ((1 : ℝ) / (2 : ℝ) ^ d) * ∑ r : Fin d → Bool, Real.exp (s * ∑ j : Fin d, rSign (r j) * x j) =
-        ∏ j : Fin d, Real.cosh (s * x j) ∧
-      ∏ j : Fin d, Real.cosh (s * x j) ≤ Real.exp (s ^ 2 * (∑ j : Fin d, (x j) ^ 2) / 2)
-
-theorem achlioptas_unbiased_and_variance {k d : ℕ} (hk : 1 ≤ k) (x : Fin d → ℝ) :
-    let Ω := Fin k → Fin d → Bool
-    let w : ℝ := 1 / (2 : ℝ) ^ (k * d)
-    let s2 : ℝ := ∑ j : Fin d, (x j) ^ 2
-    let s4 : ℝ := ∑ j : Fin d, (x j) ^ 4
-    w * ∑ R : Ω, achlioptasNormSq R x = s2 ∧
-    w * ∑ R : Ω, (achlioptasNormSq R x - s2) ^ 2 = (2 / (k : ℝ)) * (s2 ^ 2 - s4) ∧
-    (2 / (k : ℝ)) * (s2 ^ 2 - s4) ≤ (2 / (k : ℝ)) * s2 ^ 2
-
-theorem achlioptas_jl_chebyshev_existence {N d k : ℕ} (x : Fin N → Fin d → ℝ)
-    {ε : ℝ} (hε : 0 < ε) (hk : ((N * (N - 1) : ℕ) : ℝ) < (k : ℝ) * ε ^ 2) :
-    ∃ R : Fin k → Fin d → Bool, ∀ i j : Fin N,
-      (1 - ε) * (∑ r : Fin d, (x i r - x j r) ^ 2) ≤
-        achlioptasNormSq R (fun r => x i r - x j r) ∧
-      achlioptasNormSq R (fun r => x i r - x j r) ≤
-        (1 + ε) * (∑ r : Fin d, (x i r - x j r) ^ 2)
-
-theorem achlioptas_jl_and_a52_witness :
-    (let pts : Fin 3 → Fin 2 → ℝ := ![![0, 0], ![1, 0], ![0, 1]]
-     IsSymPSD (fun i j => Real.exp (-1 * ∑ r : Fin 2, (pts i r - pts j r) ^ 2))) ∧
-    (let H : Fin 3 → (Fin 2 → ℝ) × ℝ :=
-       ![(fun i => if i = 0 then 1 else 0, 0),
-         (fun i => if i = 1 then 1 else 0, 0),
-         (fun _ => 1, -1)]
-     (signVecs 3 2 H).card = 7 ∧ buck 3 2 = 7) ∧
-    (let P : TropPoly 1 := (TropPoly.coord 0).tmax ⟨{(fun _ => -1, 0)}, Finset.singleton_nonempty _⟩
-     let Q : TropPoly 1 := TropPoly.const 0
-     ∀ x : Fin 1 → ℝ, P.eval x - Q.eval x = |x 0|) ∧
-    (let x : Fin 2 → ℝ := ![1, 1]
-     let w : ℝ := 1 / (2 : ℝ) ^ (4 * 2)
-     w * ∑ R : Fin 4 → Fin 2 → Bool, achlioptasNormSq R x = 2 ∧
-     w * ∑ R : Fin 4 → Fin 2 → Bool, (achlioptasNormSq R x - 2) ^ 2 = 1 ∧
-     (1 : ℝ) < (2 / (4 : ℝ)) * (2 : ℝ) ^ 2)
 
 ```

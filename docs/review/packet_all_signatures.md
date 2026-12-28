@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7c71ae5`, committed `2026-12-28 17:42:44 +0000`)
-- **Generated**: `2026-12-28 17:48 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 241 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `241` Lean files (`195,250` lines), **`1510`** public `theorem` declarations, **`836`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=52 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `209d994`, committed `2026-12-28 18:42:36 +0000`)
+- **Generated**: `2026-12-28 18:47 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 242 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `242` Lean files (`197,710` lines), **`1515`** public `theorem` declarations, **`836`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=53 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
 
 ---
-## All 241 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 242 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -9289,7 +9289,7 @@ theorem hodge_schur_curvature_kalman_a54_witness :
 
 ```
 
-## === Pillar `O` (52 modules) ===
+## === Pillar `O` (53 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -14206,6 +14206,133 @@ theorem prophet_secretary_and_o53_witness :
      let x : ∀ _ : Fin 2, Fin 2 → ℝ := ![fun _ => 1, ![10, 0]]
      prophetAlgVal (fun _ => 2) p x (19 / 20) = 1) ∧
     (secProb 3 2 = 1 / 2 ∧ secProb 4 2 = 11 / 24)
+
+```
+
+### `O54` — O54 (`O-18` | NEW Level-2 Frontier: Conjugate Gradient & `A45` Chebyshev Rate, Randomized Kaczmarz & Alternating Projections, Huber / Median / Geometric-Median Breakdown & Blackwel
+*File*: `TheoryLab/NNSubRiemannian/O54KaczmarzCGHuberAndBlackwell.lean` (2460 lines | 5 theorems, 0 lemmas, 10 defs)
+
+```lean
+theorem conjugate_gradient_krylov_and_chebyshev {n : ℕ}
+    {A : Matrix (Fin n) (Fin n) ℝ} (hAsym : A.IsSymm)
+    (hApd : ∀ v : Fin n → ℝ, v ≠ 0 → 0 < aNormSq A v)
+    (b x₀ xstar : Fin n → ℝ) (hxstar : A.mulVec xstar = b) :
+    let hAh : A.IsHermitian
+
+theorem randomized_kaczmarz_and_alt_proj :
+    (∀ {m n : ℕ} (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ) (xstar x₀ : Fin n → ℝ) (lam_min : ℝ),
+      0 < m →
+      (∀ i : Fin m, 0 < dotProduct (A i) (A i)) →
+      (∀ i : Fin m, dotProduct (A i) xstar = b i) →
+      let rowSpace := Submodule.span ℝ (Set.range A);
+      let frobSq := ∑ i : Fin m, dotProduct (A i) (A i);
+      let p : Fin m → ℝ := fun i => dotProduct (A i) (A i) / frobSq;
+      x₀ - xstar ∈ rowSpace →
+      0 ≤ lam_min →
+      (∀ v ∈ rowSpace, lam_min * dotProduct v v ≤ ∑ i : Fin m, (dotProduct (A i) v) ^ 2) →
+      (∀ i : Fin m, ∀ x : Fin n → ℝ,
+        dotProduct (kaczStep A b i x - xstar) (kaczStep A b i x - xstar) =
+          dotProduct (x - xstar) (x - xstar) -
+            (dotProduct (A i) (x - xstar)) ^ 2 / dotProduct (A i) (A i)) ∧
+      0 ≤ 1 - lam_min / frobSq ∧
+      (∀ T : ℕ, rkExpect A b p xstar T x₀ ≤
+        (1 - lam_min / frobSq) ^ T * dotProduct (x₀ - xstar) (x₀ - xstar))) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (M N : Submodule ℝ E) (PM PN PI : E →ₗ[ℝ] E) (cF : ℝ),
+      (∀ x, PM x ∈ M ∧ ∀ y ∈ M, ⟪x - PM x, y⟫ = 0) →
+      (∀ x, PN x ∈ N ∧ ∀ y ∈ N, ⟪x - PN x, y⟫ = 0) →
+      (∀ x, PI x ∈ M ⊓ N ∧ ∀ y ∈ M ⊓ N, ⟪x - PI x, y⟫ = 0) →
+      0 ≤ cF → cF ≤ 1 →
+      (∀ u ∈ M, ∀ v ∈ N, PI u = 0 → PI v = 0 → |⟪u, v⟫| ≤ cF * ‖u‖ * ‖v‖) →
+      (∀ x : E, ∀ t : ℕ, 1 ≤ t →
+        ‖(PN ∘ PM)^[t] x - PI x‖ ≤ cF ^ (2 * t - 1) * ‖x - PI x‖) ∧
+      (∀ u ∈ M, ∀ t : ℕ,
+        ‖(PM ∘ PN)^[t] u - PI u‖ ≤ cF ^ (2 * t) * ‖u - PI u‖))
+
+theorem huber_median_and_geometric_median_breakdown :
+    (∀ {δ : ℝ}, 0 < δ →
+      (∀ t : ℝ, HasDerivAt (huber δ) (huberGrad δ t) t) ∧
+      ConvexOn ℝ Set.univ (huber δ) ∧
+      (∀ s t : ℝ, |huber δ s - huber δ t| ≤ δ * |s - t|) ∧
+      (∀ s t : ℝ, |huberGrad δ s - huberGrad δ t| ≤ |s - t|) ∧
+      (∀ t : ℝ, |huberGrad δ t| ≤ δ) ∧
+      (∀ t : ℝ, 0 ≤ huber δ t ∧ (huber δ t = 0 ↔ t = 0))) ∧
+    (∀ {n : ℕ}, 0 < n → ∀ (x : Fin n → ℝ) (i₀ : Fin n) (M : ℝ),
+      ∃ x' : Fin n → ℝ, (∀ i, i ≠ i₀ → x' i = x i) ∧
+        M < |(∑ i : Fin n, x' i) / (n : ℝ)|) ∧
+    (∀ {n : ℕ}, 0 < n →
+      (∀ x : Fin n → ℝ, ∃ m, IsSampleMedian x m) ∧
+      (∀ (x x' : Fin n → ℝ) (G : Finset (Fin n)) (R : ℝ),
+        0 ≤ R → (∀ i ∈ G, |x i| ≤ R) → (∀ i ∈ G, x' i = x i) →
+        n - G.card < (n + 1) / 2 →
+        ∀ m, IsSampleMedian x' m → |m| ≤ R) ∧
+      (∀ (x : Fin n → ℝ) (M : ℝ), ∃ (x' : Fin n → ℝ) (G : Finset (Fin n)),
+        n - G.card = (n + 1) / 2 ∧ (∀ i ∈ G, x' i = x i) ∧
+        ∃ m, IsSampleMedian x' m ∧ M < m)) ∧
+    (∀ {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
+      {n : ℕ} (x : Fin n → E) (G : Finset (Fin n)) (c m : E) (R : ℝ),
+      0 ≤ R → n < 2 * G.card →
+      (∀ i ∈ G, ‖x i - c‖ ≤ R) →
+      (∑ i : Fin n, ‖m - x i‖ ≤ ∑ i : Fin n, ‖c - x i‖) →
+      ‖m - c‖ ≤ (2 * (G.card : ℝ) / (2 * (G.card : ℝ) - (n : ℝ))) * R)
+
+theorem blackwell_approachability_and_regret_matching :
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (S : Set E) (proj : E → E) (v : ℕ → E) (D : ℝ),
+      (∀ z, proj z ∈ S ∧ ∀ s ∈ S, ⟪z - proj z, s - proj z⟫ ≤ 0) →
+      0 ≤ D →
+      (∀ t : ℕ, ∀ s ∈ S, ‖v t - s‖ ≤ D) →
+      (∀ t : ℕ, 1 ≤ t →
+        let m_t := (t : ℝ)⁻¹ • ∑ r ∈ Finset.range t, v r
+        ∃ s_t ∈ S, ⟪m_t - proj m_t, v t⟫ ≤ ⟪m_t - proj m_t, s_t⟫) →
+      ∀ T : ℕ, 1 ≤ T →
+        let m_T := (T : ℝ)⁻¹ • ∑ r ∈ Finset.range T, v r
+        ‖m_T - proj m_T‖ ≤ D / Real.sqrt (T : ℝ)) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (S : Set E) (proj : E → E) (v : ℕ → E) (D : ℝ),
+      (0 : E) ∈ S →
+      (∀ s ∈ S, ∀ c : ℝ, 0 ≤ c → c • s ∈ S) →
+      (∀ z, proj z ∈ S ∧ ∀ s ∈ S, ⟪z - proj z, s - proj z⟫ ≤ 0) →
+      0 ≤ D →
+      (∀ t : ℕ, ‖v t‖ ≤ D) →
+      (∀ t : ℕ,
+        let S_t := ∑ r ∈ Finset.range t, v r
+        ∃ s_t ∈ S, ⟪S_t - proj S_t, v t⟫ ≤ ⟪S_t - proj S_t, s_t⟫) →
+      ∀ T : ℕ, 1 ≤ T →
+        let m_T := (T : ℝ)⁻¹ • ∑ r ∈ Finset.range T, v r
+        ‖m_T - proj m_T‖ ≤ D / Real.sqrt (T : ℝ)) ∧
+    (∀ {d : ℕ} (hd : 0 < d) (ℓ : ℕ → Fin d → ℝ) (p : ℕ → Fin d → ℝ) (L : ℝ),
+      0 ≤ L →
+      (∀ t i, 0 ≤ ℓ t i ∧ ℓ t i ≤ L) →
+      (∀ t, (∀ i, 0 ≤ p t i) ∧ (∑ i : Fin d, p t i = 1) ∧
+        (let R : Fin d → ℝ := fun i =>
+          max 0 (∑ r ∈ Finset.range t, ((∑ j : Fin d, p r j * ℓ r j) - ℓ r i))
+         0 < ∑ i : Fin d, R i → ∀ i, p t i = R i / ∑ j : Fin d, R j)) →
+      ∀ T : ℕ, 1 ≤ T → ∀ iStar : Fin d,
+        ((∑ r ∈ Finset.range T, ∑ j : Fin d, p r j * ℓ r j) -
+          ∑ r ∈ Finset.range T, ℓ r iStar) / (T : ℝ) ≤
+            L * Real.sqrt ((d : ℝ) / (T : ℝ)))
+
+theorem kaczmarz_cg_huber_blackwell_o54_witness :
+    (let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 4]
+     let b : Fin 2 → ℝ := ![1, 4]
+     let xstar : Fin 2 → ℝ := ![1, 1]
+     (cgIter A b 0 2).x = xstar ∧
+     2 * ((Real.sqrt (4 / 1) - 1) / (Real.sqrt (4 / 1) + 1)) ^ 1 = (2 : ℝ) / 3 ∧
+     Real.sqrt (aNormSq A ((cgIter A b 0 1).x - xstar)) <
+       (2 / 3) * Real.sqrt (aNormSq A (0 - xstar))) ∧
+    (let A : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 1 else 0
+     (∀ T : ℕ, rkExpect A ![1, 1] (fun _ => 1 / 2) ![1, 1] T 0 ≤ (1 / 2 : ℝ) ^ T * 2) ∧
+     (∀ t : ℕ, 1 ≤ t →
+       let M : Submodule ℝ (EuclideanSpace ℝ (Fin 2)) :=
+         Submodule.span ℝ {(WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1, 0]}
+       let N : Submodule ℝ (EuclideanSpace ℝ (Fin 2)) :=
+         Submodule.span ℝ {(WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1 / 2, Real.sqrt 3 / 2]}
+       let e1 : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1, 0]
+       let eN : EuclideanSpace ℝ (Fin 2) :=
+         (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1 / 2, Real.sqrt 3 / 2]
+       let PM : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2) :=
+         { toFun
 
 ```
 

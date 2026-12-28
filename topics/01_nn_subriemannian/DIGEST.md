@@ -7418,5 +7418,44 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 241 个 Lean 文件，开辟全新 `D-18` 前沿！已队列化 `O54` [`O-18`：共轭梯度与 `A45` Chebyshev 率、随机 Kaczmarz 与交替投影、Huber/中位数/几何中位数抗毁界与 Blackwell 可达性/遗憾匹配]，下一轮即可集齐 Tier-18 四件套！**）。
 ---
 
+## 2026-12-28 · O54 验真卡片：【开辟全新 Level-2 前沿 `O-18` · **第 242 个 Lean 文件！集齐 Tier-18 四件套 `{M-18, A-18, D-18, O-18}`！**】共轭梯度与 `A45` Chebyshev 收敛率、随机 Kaczmarz 与交替投影、Huber / 中位数 / 几何中位数抗毁界及 Blackwell 可达性 / 遗憾匹配
 
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5/5 公开主定理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**，仅 9 条无害 lint 提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52360733351` / `job 161951734814` / `commit 209d994`，`7987/7987` jobs，`O54` 编译 **`36s`**，`TheoryLab` **`3.9s`**，`check_integrity.py` **242** 文件通过，`Checked 2355 declarations (visited 67590 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **5/5 逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O54KaczmarzCGHuberAndBlackwell.lean`
+
+### 一句话白话
+**开辟全新 `O-18` 数值线代与博弈抗毁优化前沿并集齐 Tier-18 四件套，一次性锁死四大经典算法定理：① Hestenes–Stiefel 共轭梯度（CG）的严格正交/共轭、Krylov 最优性、按不同特征值个数的有限步精确终止，以及跨支柱直接复用 `A45.chebPoly` 证出的锋利 Chebyshev 速率 `2((√κ-1)/(√κ+1))^t`；② Strohmer–Vershynin 随机 Kaczmarz 线性期望收敛 `(1 - λ_min/‖A‖_F²)^T` 与任意实内积空间上冯·诺伊曼交替投影的锋利 Friedrichs 角速率 `c_F^{2t-1}`（且抓出并修复了从 `M` 出发时 `(P_M ∘ P_N)^[t]` 才能达 `c_F^{2t}` 的精确顺序细节！）；③ Huber 损失处处 `C¹`（含拐点 `±δ`）及自证凸性、均值 `1/n` vs 中位数 `⌊(n+1)/2⌋/n` 有限样本抗毁点与任意范数空间几何中位数抗离群界 `(2|G|/(2|G|-n))R`；④ 任意实内积空间锋利常数 `1` 的 Blackwell 可达性 `D/√T` 及其在 `(-∞, 0]^d` 上的直接推论——Hart–Mas-Colell 遗憾匹配 `L√(d/T)`！**
+1. **共轭梯度与 `A45.chebPoly` 速率（`conjugate_gradient_krylov_and_chebyshev`）**：
+   - 安全停机版 Hestenes–Stiefel 迭代在任意 `n×n` 实对称正定 `A` 上满足全部 `j < i` 的 `⟪r_i, r_j⟫ = 0, ⟪r_i, p_j⟫ = 0, ⟪p_i, A p_j⟫ = 0`；
+   - 任意满足 `deg q ≤ k, q(0) = 1` 的多项式都有 `‖x_k - x*‖_A ≤ ‖q(A)(x₀ - x*)‖_A`，从而至多 `|不同特征值个数|`（且 `≤ n`）步精确命中 `x*`；
+   - 跨支柱直接 `import` 并复用 `A45.chebPoly`，锁死 `‖x_t - x*‖_A ≤ 2((√κ-1)/(√κ+1))^t ‖x₀ - x*‖_A`（对一切 `t : ℕ` 与 `0 < λ_min ≤ λ_max` 成立）。
+2. **随机 Kaczmarz 与交替投影（`randomized_kaczmarz_and_alt_proj`）**：
+   - 精确单步勾股下降、Cauchy–Schwarz 自动保证 `0 ≤ 1 - λ_min/‖A‖_F²`、行空间保持与全 `T` 步期望线性收敛 `(1 - λ_min/‖A‖_F²)^T ‖x₀ - x*‖₂²`（甚至允许秩亏相容方程组！）；
+   - 任意实内积空间上 `‖(P_N ∘ P_M)^[t] x - P_I x‖ ≤ c_F^{2t-1} ‖x - P_I x‖`（`t ≥ 1`），以及从 `u ∈ M` 出发时 `‖(P_M ∘ P_N)^[t] u - P_I u‖ ≤ c_F^{2t} ‖u - P_I u‖`。
+3. **Huber、中位数与几何中位数抗毁界（`huber_median_and_geometric_median_breakdown`）**：
+   - 完整证明 `huber δ` 在包括 `±δ` 拐点在内的全域 `HasDerivAt`、`ConvexOn`（纯中值定理自证！）、`δ`-Lipschitz、`1`-光滑导数与有界影响函数 `≤ δ`；
+   - 样本均值被 **1** 个坏点即可拉爆（`1/n`）；样本中位数存在（用 5 行归纳法 `list_filter_length_eq_fin_card` 证明！），坏点数 `< (n+1)/2` 时牢牢锁死在 `[-R, R]`，而达到 `⌊(n+1)/2⌋` 时可被拉至任意大（对奇偶 `n ≥ 1` 全部精确成立！）；
+   - 任意半范数空间（甚至无需内积与光滑性！）上，只要好点占严格多数 `2|G| > n` 且位于 `B(c, R)`，几何中位数必满足 `‖m - c‖ ≤ (2|G|/(2|G|-n)) R`。
+4. **Blackwell 可达性与遗憾匹配（`blackwell_approachability_and_regret_matching`）**：
+   - 在任意实内积空间上同时锁死一般有界凸集与凸锥两条 **常数 1** 的 `D/√T` 可达性定理；
+   - 在非正象限 `(-∞, 0]^d` 上锁死 Hart–Mas-Colell 遗憾匹配平均外部遗憾 `≤ L√(d/T)`。
+
+### 成立前提（与诚实审阅注记）
+- **主定理 1、3、5 全部 `MATCHES`（零隐藏假设、零缩水）**；定理 3 甚至比原述更强（几何中位数无需内积或可微性，只需半范数空间）。
+- 整体评定 **`MINOR_DIFF`** 含两条透明注记：
+  - ① **真细节捕获与修复**：在 `O54` 定理 2(2) 中抓出从 `u ∈ M` 出发时 `(P_N ∘ P_M)^[t]` 首步 `P_M u = u` 为空操作，故只能达 `c_F^{2t-1}`，而 **`(P_M ∘ P_N)^[t]`** 才能精确达 `c_F^{2t}`！同时正交投影 `P_M, P_N, P_I` 与 `proj` 直接以变分不等式假设传入（覆盖一切 Hilbert 闭子空间/闭凸集而无需完备性假设）；
+  - ② 定理 4(3) 保留了一个未使用的 `hd : 0 < d` 参数（其实由 `∑ p = 1` 自动蕴含），并直接内联了 10 行凸锥势函数证明。
+- **排错与工程亮点**：修复 `b : Fin m → ℝ` 维度笔误、补充 `open scoped Matrix`、将 `alt_proj`/`blackwell` 升级为 `NormedAddCommGroup`、`list_filter_length_eq_fin_card` 改用 2 行 `Fin.sum_univ_succ`、在见证定理中显式传入 `.{0}` 宇宙层级消除 metavariable！
+
+### 极简具体例子（`kaczmarz_cg_huber_blackwell_o54_witness`）
+- **`2×2` CG (`A = diag(1, 4), κ = 4, b = (1, 4)`)**：精确 2 步命中 `x* = (1, 1)`；第 1 步 Chebyshev 上界 **`2/3`** 严格罩住实际 `A`-范数误差比 **`√(36/325) ≈ 0.333 < 0.667`**！
+- **Kaczmarz 与 `π/3` 交替投影**：`I₂` 期望误差 `≤ (1/2)^T · 2`；夹角 `π/3`（`c_F = 1/2`）的两直线满足精确等式 `‖(P_N ∘ P_M)^[t] (1, 0)‖ =` **`(1/2)^{2t-1}`**！
+- **Huber / 中位数 / 几何中位数**：`huber 1 1 = 1/2`、`huber 1 3 = 5/2`、拐点导数 **`1`**；`(0, 0, 1000)` 中位数仍为 **`0`**，`(0, 1000, 1000)` 被拉至 **`1000`**；`n = 3, |G| = 2, R = 1` 几何中位数半径 **`≤ 4`**！
+- **遗憾匹配 (`d = 2, L = 1, T = 100`)**：平均外部遗憾 **`≤ √2 / 10`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O54KaczmarzCGHuberAndBlackwell.lean` **5/5 公开定理**，0 `sorry`、0 错误、0 自定义公理）：`conjugate_gradient_krylov_and_chebyshev`、`randomized_kaczmarz_and_alt_proj`、`huber_median_and_geometric_median_breakdown`、`blackwell_approachability_and_regret_matching`、`kaczmarz_cg_huber_blackwell_o54_witness`。
+- **Kernel 公理核查**：CI 全库 **`2355`** 条声明（`67590` 常量），`O54` 新增 **`5/5`**（`2350 + 5 = 2355`），逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 242 个 Lean 文件，开辟全新 `O-18` 前沿并集齐 Tier-18 四件套 `{M-18, A-18, D-18, O-18}`！已队列化 `M54` [`M-19`：Covering–Packing `MeasureTheory.volume` 球体积界与多尺度 Dudley Chaining（关闭 `M-10` 缺口！）、Ford–Fulkerson 最大流最小割与 Dilworth/Mirsky、Berlekamp–Welch RS 纠错译码与 Shamir `(t, n)` 门限秘密共享、1D 高斯 EPI / De Bruijn / Stam 与精确 Gumbel–Max Softmax 积分] 开启 Tier-19！**）。
+---
 
