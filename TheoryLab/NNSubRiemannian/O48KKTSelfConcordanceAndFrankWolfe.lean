@@ -90,7 +90,7 @@ def exactL1Penalty {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → �
   f x + rho * ∑ i : Fin m, max 0 (g i x)
 
 /-- Quadratic `ℓ₂` penalty `Q_ρ(x) = f(x) + (ρ / 2) ∑_i (max(0, g_i(x)))²`. -/
-def quadL2Penalty {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ)
+noncomputable def quadL2Penalty {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ)
     (rho : ℝ) (x : X) : ℝ :=
   f x + (rho / 2) * ∑ i : Fin m, (max 0 (g i x)) ^ 2
 
@@ -113,7 +113,8 @@ lemma hasDerivAt_max_zero_sq_of_nonpos {h : ℝ → ℝ} {d : ℝ}
     rw [hasDerivAt_iff_tendsto_slope_zero] at hsq ⊢
     refine squeeze_zero_norm (fun t => ?_) (by simpa using hsq.norm)
     simp only [zero_add, heq0, max_self, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
-      zero_pow, sub_zero, smul_eq_mul, norm_mul, norm_inv, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+      zero_pow, sub_zero, smul_eq_mul, norm_mul, norm_inv, Real.norm_eq_abs]
+    rw [abs_of_nonneg (sq_nonneg (max 0 (h t))), abs_of_nonneg (sq_nonneg (h t))]
     refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr (abs_nonneg t))
     have h1 : 0 ≤ max 0 (h t) := le_max_left 0 (h t)
     have h2 : max 0 (h t) ≤ |h t| := max_le (abs_nonneg _) (le_abs_self _)
@@ -283,20 +284,24 @@ theorem kkt_saddle_and_penalty_dichotomy :
   · intro E _ _ m f g xStar v df dg hfeas hf hg hdf rho hmin
     have hpen_d : HasDerivAt (fun t : ℝ => ∑ i : Fin m, (max 0 (g i (xStar + t • v))) ^ 2) 0 0 := by
       have h := HasDerivAt.fun_sum fun i (_ : i ∈ Finset.univ) =>
-        hasDerivAt_max_zero_sq_of_nonpos (hg i) (hfeas i)
+        hasDerivAt_max_zero_sq_of_nonpos (hg i) (by simpa using hfeas i)
       simpa using h
     have hQ_d : HasDerivAt (fun t : ℝ => quadL2Penalty f g rho (xStar + t • v)) df 0 := by
       have h := hf.add (hpen_d.const_mul (rho / 2))
       simpa [quadL2Penalty] using h
     have hslope := (hasDerivAt_iff_tendsto_slope_zero.mp hQ_d).mono_left
       (nhdsWithin_mono 0 fun t ht => ne_of_gt ht)
-    have hev : ∀ᶠ t in 𝓝[>] (0 : ℝ), slope (fun s => quadL2Penalty f g rho (xStar + s • v)) 0 t < 0 :=
-      hslope.eventually (Iio_mem_nhds hdf)
+    have hev : ∀ᶠ t in 𝓝[>] (0 : ℝ),
+        t⁻¹ * (quadL2Penalty f g rho (xStar + (0 + t) • v) -
+          quadL2Penalty f g rho (xStar + (0 : ℝ) • v)) < 0 := by
+      simpa [smul_eq_mul] using hslope.eventually (Iio_mem_nhds hdf)
     obtain ⟨t, ht_neg, ht_pos⟩ := (hev.and self_mem_nhdsWithin).exists
-    rw [slope_def_field, sub_zero] at ht_neg
-    have hlt : quadL2Penalty f g rho (xStar + t • v) - quadL2Penalty f g rho (xStar + (0 : ℝ) • v) < 0 := by
+    rw [zero_add] at ht_neg
+    have hlt : quadL2Penalty f g rho (xStar + t • v) -
+        quadL2Penalty f g rho (xStar + (0 : ℝ) • v) < 0 := by
       have := mul_neg_of_neg_of_pos ht_neg ht_pos
-      rwa [div_mul_cancel₀ _ (ne_of_gt ht_pos)] at this
+      rw [mul_comm, ← mul_assoc, mul_inv_cancel₀ (ne_of_gt ht_pos), one_mul] at this
+      exact this
     simp only [zero_smul, add_zero] at hlt
     linarith [hmin (xStar + t • v)]
   -- 5. Universal O(1/ρ) feasibility violation bound for quadratic ℓ₂ penalty
@@ -305,8 +310,9 @@ theorem kkt_saddle_and_penalty_dichotomy :
       Finset.sum_eq_zero fun i _ => hcomp i
     have hQxStar : quadL2Penalty f g rho xStar = f xStar := by
       unfold quadL2Penalty
-      simp [Finset.sum_eq_zero fun i (_ : i ∈ Finset.univ) => by
-        rw [max_eq_left (hfeas i)]; ring]
+      have hs0 : ∑ i : Fin m, (max 0 (g i xStar)) ^ 2 = 0 :=
+        Finset.sum_eq_zero fun i _ => by rw [max_eq_left (hfeas i)]; ring
+      rw [hs0]; ring
     rw [hQxStar] at hQle
     unfold quadL2Penalty at hQle
     have hm := hmin xRho
@@ -403,7 +409,7 @@ lemma scOmega_ge_quad {lam : ℝ} (hlam : 0 ≤ lam) :
   have hle := hmono Set.left_mem_Ici hlam hlam
   simp only [q, scOmega, add_zero, Real.log_one, sub_zero, ne_eq, OfNat.ofNat_ne_zero,
     not_false_eq_true, zero_pow, mul_one, zero_div] at hle
-  linarith
+  unfold scOmega; linarith
 
 /-- Self-concordance sum closure helper: `u √u + v √v ≤ (u + v) √(u + v)` for `u, v ≥ 0`. -/
 lemma mul_sqrt_add_le {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) :
@@ -432,41 +438,48 @@ lemma sc_hessian_sandwich_pos {f f' f'' f''' : ℝ → ℝ} {t : ℝ}
     have hsq_pos : 0 < Real.sqrt (f'' u) := Real.sqrt_pos.mpr hpos
     have hsq_sq : Real.sqrt (f'' u) ^ 2 = f'' u := Real.sq_sqrt (le_of_lt hpos)
     have hinv_d : HasDerivAt s (-(f''' u) / (2 * f'' u * Real.sqrt (f'' u))) u := by
-      have h1 := (hf''d.sqrt (ne_of_gt hpos)).inv (ne_of_gt hsq_pos)
+      have hsq_d : HasDerivAt (fun z => Real.sqrt (f'' z)) (1 / (2 * Real.sqrt (f'' u)) * f''' u) u :=
+        (Real.hasDerivAt_sqrt (ne_of_gt hpos)).comp u hf''d
+      have h1 := hsq_d.inv (ne_of_gt hsq_pos)
       convert h1 using 1
       field_simp [ne_of_gt hsq_pos, ne_of_gt hpos]
       nlinarith [hsq_sq]
     have hden_pos : 0 < 2 * f'' u * Real.sqrt (f'' u) := by positivity
     have habs := abs_le.mp hsc
     refine ⟨hinv_d, (le_div_iff₀ hden_pos).mpr (by linarith), (div_le_iff₀ hden_pos).mpr (by linarith)⟩
+  have hsub_d : ∀ u ∈ Set.Icc 0 t,
+      HasDerivAt (fun z => s z - z) (-(f''' u) / (2 * f'' u * Real.sqrt (f'' u)) - 1) u :=
+    fun u hu => (hsd u hu).1.sub (hasDerivAt_id u)
+  have hadd_d : ∀ u ∈ Set.Icc 0 t,
+      HasDerivAt (fun z => s z + z) (-(f''' u) / (2 * f'' u * Real.sqrt (f'' u)) + 1) u :=
+    fun u hu => (hsd u hu).1.add (hasDerivAt_id u)
   have hanti : AntitoneOn (fun u => s u - u) (Set.Icc 0 t) :=
     antitoneOn_of_deriv_nonpos (convex_Icc 0 t)
-      (fun u hu => ((hsd u hu).1.sub (hasDerivAt_id u)).continuousAt.continuousWithinAt)
-      (fun u hu => ((hsd u (interior_subset hu)).1.sub (hasDerivAt_id u)).differentiableAt.differentiableWithinAt)
+      (fun u hu => (hsub_d u hu).continuousAt.continuousWithinAt)
+      (fun u hu => (hsub_d u (interior_subset hu)).differentiableAt.differentiableWithinAt)
       (fun u hu => by
-        rw [((hsd u (interior_subset hu)).1.sub (hasDerivAt_id u)).deriv]
+        rw [(hsub_d u (interior_subset hu)).deriv]
         linarith [(hsd u (interior_subset hu)).2.2])
   have hmono : MonotoneOn (fun u => s u + u) (Set.Icc 0 t) :=
     monotoneOn_of_deriv_nonneg (convex_Icc 0 t)
-      (fun u hu => ((hsd u hu).1.add (hasDerivAt_id u)).continuousAt.continuousWithinAt)
-      (fun u hu => ((hsd u (interior_subset hu)).1.add (hasDerivAt_id u)).differentiableAt.differentiableWithinAt)
+      (fun u hu => (hadd_d u hu).continuousAt.continuousWithinAt)
+      (fun u hu => (hadd_d u (interior_subset hu)).differentiableAt.differentiableWithinAt)
       (fun u hu => by
-        rw [((hsd u (interior_subset hu)).1.add (hasDerivAt_id u)).deriv]
+        rw [(hadd_d u (interior_subset hu)).deriv]
         linarith [(hsd u (interior_subset hu)).2.1])
   have hupper_s : s t ≤ s 0 + t := by
     have := hanti ⟨le_refl 0, ht⟩ ⟨ht, le_refl t⟩ ht; linarith
   have hlower_s : s 0 - t ≤ s t := by
     have := hmono ⟨le_refl 0, ht⟩ ⟨ht, le_refl t⟩ ht; linarith
   have hft_pos : 0 < f'' t := (hself t ⟨ht, le_refl t⟩).2.2.2.1
-  have hsqt_pos : 0 < Real.sqrt (f'' t) := Real.sqrt_pos.mpr hft_pos
   have h1mr_pos : 0 < 1 - t * Real.sqrt (f'' 0) := by linarith
   have h1pr_pos : 0 < 1 + t * Real.sqrt (f'' 0) := by positivity
   have hst_sq : (s t) ^ 2 = (f'' t)⁻¹ := by
     simp only [s, inv_pow, Real.sq_sqrt (le_of_lt hft_pos)]
   have hs0_eq : s 0 + t = (1 + t * Real.sqrt (f'' 0)) / Real.sqrt (f'' 0) := by
-    simp only [s]; field_simp [ne_of_gt hsqH_pos]; ring
+    simp only [s]; field_simp [ne_of_gt hsqH_pos]
   have hs0_sub : s 0 - t = (1 - t * Real.sqrt (f'' 0)) / Real.sqrt (f'' 0) := by
-    simp only [s]; field_simp [ne_of_gt hsqH_pos]; ring
+    simp only [s]; field_simp [ne_of_gt hsqH_pos]
   constructor
   · have hsq_le : (f'' t)⁻¹ ≤ (1 + t * Real.sqrt (f'' 0)) ^ 2 / f'' 0 := by
       rw [← hst_sq]
@@ -480,11 +493,10 @@ lemma sc_hessian_sandwich_pos {f f' f'' f''' : ℝ → ℝ} {t : ℝ}
     linarith
   · have hsq_ge : (1 - t * Real.sqrt (f'' 0)) ^ 2 / f'' 0 ≤ (f'' t)⁻¹ := by
       rw [← hst_sq]
+      have h0nn : 0 ≤ s 0 - t := by rw [hs0_sub]; exact div_nonneg (le_of_lt h1mr_pos) (le_of_lt hsqH_pos)
       calc (1 - t * Real.sqrt (f'' 0)) ^ 2 / f'' 0
           = (s 0 - t) ^ 2 := by rw [hs0_sub, div_pow, Real.sq_sqrt (le_of_lt hH_pos)]
-        _ ≤ (s t) ^ 2 :=
-            pow_le_pow_left₀ (div_nonneg (le_of_lt h1mr_pos) (le_of_lt hsqH_pos))
-              (by rwa [← hs0_sub]) 2
+        _ ≤ (s t) ^ 2 := pow_le_pow_left₀ h0nn hlower_s 2
     rw [le_div_iff₀ (pow_pos h1mr_pos 2)]
     have := mul_le_mul_of_nonneg_right hsq_ge (le_of_lt (mul_pos hft_pos hH_pos))
     field_simp [ne_of_gt hft_pos, ne_of_gt hH_pos] at this
@@ -519,8 +531,10 @@ private lemma sc_damped_newton_neg {f f' f'' f''' : ℝ → ℝ}
   set xPlus := (1 / (1 + lam)) * (-f' 0 / f'' 0)
   have hxPlus_eq : xPlus * Real.sqrt (f'' 0) = lam / (1 + lam) := by
     simp only [xPlus, lam]; field_simp [ne_of_gt hsqH, ne_of_gt hH0]
-    nlinarith [hsqH2]
-  have hxPlus_nn : 0 ≤ xPlus := by positivity
+    rw [hsqH2]
+  have hxPlus_nn : 0 ≤ xPlus := by
+    have h1 : 0 < -f' 0 := by linarith
+    positivity
   have hupper_f' : ∀ u ∈ Set.Icc 0 xPlus,
       f' u ≤ f' 0 + Real.sqrt (f'' 0) * (u * Real.sqrt (f'' 0) / (1 - u * Real.sqrt (f'' 0))) := by
     intro u hu
@@ -577,7 +591,8 @@ private lemma sc_damped_newton_neg {f f' f'' f''' : ℝ → ℝ}
       linarith
     have hden : 1 - u * Real.sqrt (f'' 0) ≠ 0 := by linarith
     have hd_lin1 : HasDerivAt (fun z : ℝ => f 0 + f' 0 * z) (f' 0) u := by
-      simpa using (hasDerivAt_const u (f 0)).add ((hasDerivAt_id u).const_mul (f' 0))
+      have h1 := (hasDerivAt_const u (f 0)).add ((hasDerivAt_id u).const_mul (f' 0))
+      convert h1 using 1; ring
     have hd_lin2 : HasDerivAt (fun z : ℝ => z * Real.sqrt (f'' 0)) (Real.sqrt (f'' 0)) u := by
       simpa using (hasDerivAt_id u).mul_const (Real.sqrt (f'' 0))
     have hd_log : HasDerivAt (fun z : ℝ => Real.log (1 - z * Real.sqrt (f'' 0)))
@@ -585,7 +600,7 @@ private lemma sc_damped_newton_neg {f f' f'' f''' : ℝ → ℝ}
       have := (Real.hasDerivAt_log hden).comp u ((hasDerivAt_const u (1 : ℝ)).sub hd_lin2)
       convert this using 1; field_simp [hden]; ring
     convert (hself u hu).1.sub ((hd_lin1.sub hd_lin2).sub hd_log) using 1
-    field_simp [hden]; ring
+    field_simp [hden]; nlinarith [hsqH2]
   have hanti_h : AntitoneOn h (Set.Icc 0 xPlus) :=
     antitoneOn_of_deriv_nonpos (convex_Icc 0 xPlus)
       (fun u hu => (hhd u hu).continuousAt.continuousWithinAt)
@@ -609,14 +624,14 @@ private lemma sc_damped_newton_neg {f f' f'' f''' : ℝ → ℝ}
   linarith
 
 /-- Central-path monotonicity: if `x₁` minimizes `f + μ₁ Φ` and `x₂` minimizes `f + μ₂ Φ`
-with `μ₁ < μ₂`, then `f(x₁) ≤ f(x₂)` and `Φ(x₂) ≤ Φ(x₁)`. -/
+with `0 ≤ μ₁ < μ₂`, then `f(x₁) ≤ f(x₂)` and `Φ(x₂) ≤ Φ(x₁)`. -/
 lemma central_path_monotonicity {X : Type*} (f Φ : X → ℝ) (x₁ x₂ : X) (μ₁ μ₂ : ℝ)
-    (hμ : μ₁ < μ₂)
+    (hμ0 : 0 ≤ μ₁) (hμ : μ₁ < μ₂)
     (h1 : f x₁ + μ₁ * Φ x₁ ≤ f x₂ + μ₁ * Φ x₂)
     (h2 : f x₂ + μ₂ * Φ x₂ ≤ f x₁ + μ₂ * Φ x₁) :
     f x₁ ≤ f x₂ ∧ Φ x₂ ≤ Φ x₁ := by
   have hΦ : Φ x₂ ≤ Φ x₁ := by nlinarith
-  have hf : f x₁ ≤ f x₂ := by nlinarith [show 0 ≤ μ₂ - μ₁ by linarith]
+  have hf : f x₁ ≤ f x₂ := by nlinarith [mul_nonpos_of_nonneg_of_nonpos hμ0 (sub_nonpos.mpr hΦ)]
   refine ⟨hf, hΦ⟩
 
 /-- **Theorem 2 (`self_concordant_barriers_and_newton`)**:
@@ -703,7 +718,8 @@ theorem self_concordant_barriers_and_newton :
   · intro E _ _ m a b x y hfeas hball i
     have hsq_le : (inner ℝ (a i) (y - x) / (b i - inner ℝ (a i) x)) ^ 2 ≤
         ∑ j : Fin m, (inner ℝ (a j) (y - x) / (b j - inner ℝ (a j) x)) ^ 2 :=
-      Finset.single_le_sum (fun j _ => sq_nonneg _) (Finset.mem_univ i)
+      Finset.single_le_sum (f := fun j => (inner ℝ (a j) (y - x) / (b j - inner ℝ (a j) x)) ^ 2)
+        (fun j _ => sq_nonneg _) (Finset.mem_univ i)
     have hsq_lt : (inner ℝ (a i) (y - x) / (b i - inner ℝ (a i) x)) ^ 2 < 1 :=
       lt_of_le_of_lt hsq_le hball
     have hlt1 : inner ℝ (a i) (y - x) / (b i - inner ℝ (a i) x) < 1 := by
@@ -726,7 +742,7 @@ theorem self_concordant_barriers_and_newton :
         simpa using (hasDerivAt_const t (b i - inner ℝ (a i) x)).sub
           ((hasDerivAt_id t).mul_const (inner ℝ (a i) v))
       have := ((Real.hasDerivAt_log (ne_of_gt (hfeas t ht i))).comp t hlin).neg
-      convert this using 1; field_simp [ne_of_gt (hfeas t ht i)]; ring
+      convert this using 1; field_simp [ne_of_gt (hfeas t ht i)]
     have h2 : ∀ i : Fin m,
         HasDerivAt (fun s : ℝ => inner ℝ (a i) v / (b i - inner ℝ (a i) (x + s • v)))
           ((inner ℝ (a i) v / (b i - inner ℝ (a i) (x + t • v))) ^ 2) t := by
@@ -751,16 +767,18 @@ theorem self_concordant_barriers_and_newton :
         have : inner ℝ (a i₀) v / (b i₀ - inner ℝ (a i₀) (x + t • v)) ≠ 0 :=
           div_ne_zero hi₀ (ne_of_gt (hfeas t ht i₀))
         positivity
-      exact lt_of_lt_of_le hi (Finset.single_le_sum (fun j _ => sq_nonneg _) (Finset.mem_univ i₀))
+      exact lt_of_lt_of_le hi
+        (Finset.single_le_sum (f := fun j => (inner ℝ (a j) v / (b j - inner ℝ (a j) (x + t • v))) ^ 2)
+          (fun j _ => sq_nonneg _) (Finset.mem_univ i₀))
     refine ⟨?_, ?_, ?_, hsum_pos, ?_⟩
     · have hsum := HasDerivAt.fun_sum fun i (_ : i ∈ Finset.univ) => h1 i
       have hfn : (fun s : ℝ => -∑ i : Fin m, Real.log (b i - inner ℝ (a i) (x + s • v))) =
           fun s : ℝ => ∑ i : Fin m, -Real.log (b i - inner ℝ (a i) (x + s • v)) := by
-        funext s; exact (Finset.sum_neg_distrib).symm
+        funext s; rw [Finset.sum_neg_distrib]
       rw [hfn]; exact hsum
     · exact HasDerivAt.fun_sum fun i _ => h2 i
-    · have := (HasDerivAt.fun_sum fun i (_ : i ∈ Finset.univ) => h3 i)
-      convert this using 1; rw [Finset.mul_sum]
+    · have hsum := HasDerivAt.fun_sum fun i (_ : i ∈ Finset.univ) => h3 i
+      convert hsum using 1; dsimp only; rw [Finset.mul_sum]
     · set c : Fin m → ℝ := fun i => inner ℝ (a i) v / (b i - inner ℝ (a i) (x + t • v))
       have hterm : ∀ i : Fin m, |(c i) ^ 3| = (c i) ^ 2 * |c i| := by
         intro i; rw [abs_pow, show |c i| ^ 3 = |c i| ^ 2 * |c i| by ring, sq_abs]
@@ -772,15 +790,17 @@ theorem self_concordant_barriers_and_newton :
               Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left
                 (by
                   have h1 : (c i) ^ 2 ≤ ∑ j : Fin m, (c j) ^ 2 :=
-                    Finset.single_le_sum (fun j _ => sq_nonneg _) (Finset.mem_univ i)
+                    Finset.single_le_sum (f := fun j => (c j) ^ 2)
+                      (fun j _ => sq_nonneg _) (Finset.mem_univ i)
                   rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_le_sqrt h1) (sq_nonneg _)
           _ = (∑ i : Fin m, (c i) ^ 2) * Real.sqrt (∑ i : Fin m, (c i) ^ 2) :=
               (Finset.sum_mul _ _ _).symm
       rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
       linarith
   -- 5. Exact damped-Newton decrease for all f'(0) ∈ ℝ
-  · intro f f' f'' f''' hH0 hself
-    dsimp only at hself ⊢
+  · intro f f' f'' f''' hH0
+    dsimp only
+    intro hself
     by_cases h0 : f' 0 = 0
     · simp [h0, scOmega]
     · rcases lt_or_gt_of_ne h0 with hlt | hgt
@@ -793,7 +813,7 @@ theorem self_concordant_barriers_and_newton :
           positivity
         rw [hx_eq] at hself ⊢
         rw [Set.uIcc_of_le hx_nn] at hself
-        exact sc_damped_newton_neg hlt hH0 hself
+        simpa [habs] using sc_damped_newton_neg hlt hH0 hself
       · have habs : |f' 0| = f' 0 := abs_of_pos hgt
         have hx_eq : -(1 / (1 + |f' 0| / Real.sqrt (f'' 0))) * (f' 0 / f'' 0) =
             -((1 / (1 + f' 0 / Real.sqrt (f'' 0))) * (f' 0 / f'' 0)) := by
@@ -807,15 +827,14 @@ theorem self_concordant_barriers_and_newton :
           (by simpa using hgt) (by simpa using hH0) (by simpa using hrev)
         simpa [habs] using hres
   -- 6. Exact full-Newton quadratic contraction (`λ < 1`)
-  · intro f f' f'' f''' hH0 hlam_lt hself
-    dsimp only at hlam_lt hself ⊢
+  · intro f f' f'' f''' hH0
+    dsimp only
+    intro hlam_lt hself
     set lam := |f' 0| / Real.sqrt (f'' 0)
     set d := -f' 0 / f'' 0
     have hsqH : 0 < Real.sqrt (f'' 0) := Real.sqrt_pos.mpr hH0
-    have hsqH2 : Real.sqrt (f'' 0) ^ 2 = f'' 0 := Real.sq_sqrt (le_of_lt hH0)
     have hlam_nn : 0 ≤ lam := div_nonneg (abs_nonneg _) (le_of_lt hsqH)
     have h1ml : 0 < 1 - lam := by linarith
-    have h1pl : 0 < 1 + lam := by linarith
     have hstep_core : ∀ (g g' g'' g''' : ℝ → ℝ),
         g' 0 < 0 → 0 < g'' 0 →
         let l := (-g' 0) / Real.sqrt (g'' 0)
@@ -823,15 +842,16 @@ theorem self_concordant_barriers_and_newton :
         l < 1 →
         IsSelfConcordant1D g g' g'' g''' (Set.Icc 0 s) →
         |g' s| / Real.sqrt (g'' s) ≤ l ^ 2 * (1 + l) / (1 - l) := by
-      intro g g' g'' g''' hg_neg hg_H hl_lt hg_sc
+      intro g g' g'' g''' hg_neg hg_H
+      dsimp only
+      intro hl_lt hg_sc
       set l := (-g' 0) / Real.sqrt (g'' 0)
       set s := -g' 0 / g'' 0
       have hsgH : 0 < Real.sqrt (g'' 0) := Real.sqrt_pos.mpr hg_H
       have hsgH2 : Real.sqrt (g'' 0) ^ 2 = g'' 0 := Real.sq_sqrt (le_of_lt hg_H)
       have hs_nn : 0 ≤ s := div_nonneg (by linarith) (le_of_lt hg_H)
-      have hl_pos : 0 < l := div_pos (by linarith) hsgH
       have hsr : s * Real.sqrt (g'' 0) = l := by
-        simp only [s, l]; field_simp [ne_of_gt hsgH, ne_of_gt hg_H]; nlinarith [hsgH2]
+        simp only [s, l]; field_simp [ne_of_gt hsgH, ne_of_gt hg_H]; rw [hsgH2]
       have hsand_s := sc_hessian_sandwich_pos hs_nn hg_sc (by rwa [hsr])
       rw [hsr] at hsand_s
       have hupper_g' : g' s ≤ g' 0 + Real.sqrt (g'' 0) * (l / (1 - l)) := by
@@ -888,6 +908,7 @@ theorem self_concordant_barriers_and_newton :
         simp only [ψ, zero_mul, add_zero, zero_div, mul_zero, hsr] at hle; linarith
       have hg0_eq : g' 0 = -l * Real.sqrt (g'' 0) := by
         simp only [l]; field_simp [ne_of_gt hsgH]
+      have hl_pos : 0 < l := div_pos (by linarith) hsgH
       have habs_g' : |g' s| ≤ Real.sqrt (g'' 0) * (l ^ 2 / (1 - l)) := by
         refine abs_le.mpr ⟨?_, ?_⟩
         · have : l ^ 2 / (1 + l) ≤ l ^ 2 / (1 - l) :=
@@ -901,8 +922,6 @@ theorem self_concordant_barriers_and_newton :
       have hsq_gs : Real.sqrt (g'' 0) / (1 + l) ≤ Real.sqrt (g'' s) := by
         have h := Real.sqrt_le_sqrt hsand_s.1
         rwa [Real.sqrt_div (le_of_lt hg_H), Real.sqrt_sq (by linarith : 0 ≤ 1 + l)] at h
-      have hsq_gs_pos : 0 < Real.sqrt (g'' s) :=
-        lt_of_lt_of_le (div_pos hsgH (by linarith)) hsq_gs
       calc |g' s| / Real.sqrt (g'' s)
           ≤ (Real.sqrt (g'' 0) * (l ^ 2 / (1 - l))) / (Real.sqrt (g'' 0) / (1 + l)) :=
             div_le_div₀ (by positivity) habs_g' (div_pos hsgH (by linarith)) hsq_gs
@@ -949,23 +968,20 @@ theorem self_concordant_barriers_and_newton :
       linarith
   -- 7. Central-path duality gap `f(x_μ) - f(x) ≤ m μ`
   · intro E _ _ m f gradF a b xMu x μ hμ hfeas_mu hfeas_x hconv hstat
-    have hgrad_eq : inner ℝ (gradF xMu) (x - xMu) =
-        -μ * ∑ i : Fin m, inner ℝ (a i) (x - xMu) / (b i - inner ℝ (a i) xMu) := by
+    have hgrad_eq : -inner ℝ (gradF xMu) (x - xMu) =
+        μ * ∑ i : Fin m, inner ℝ (a i) (x - xMu) / (b i - inner ℝ (a i) xMu) := by
       have h0 : inner ℝ (gradF xMu + μ • ∑ i : Fin m, (1 / (b i - inner ℝ (a i) xMu)) • a i)
           (x - xMu) = 0 := by rw [hstat, inner_zero_left]
       rw [inner_add_left, real_inner_smul_left, sum_inner] at h0
       simp_rw [real_inner_smul_left, one_div, ← div_eq_inv_mul] at h0
       linarith
     have hterm_le : ∀ i : Fin m,
-        -(inner ℝ (a i) (x - xMu) / (b i - inner ℝ (a i) xMu)) ≤ 1 := by
+        inner ℝ (a i) (x - xMu) / (b i - inner ℝ (a i) xMu) ≤ 1 := by
       intro i
-      rw [show -(inner ℝ (a i) (x - xMu) / (b i - inner ℝ (a i) xMu)) =
-        (inner ℝ (a i) xMu - inner ℝ (a i) x) / (b i - inner ℝ (a i) xMu) by
-          rw [inner_sub_right]; ring]
+      rw [inner_sub_right]
       exact (div_le_one (hfeas_mu i)).mpr (by linarith [hfeas_x i])
-    have hsum_le : -(∑ i : Fin m, inner ℝ (a i) (x - xMu) / (b i - inner ℝ (a i) xMu)) ≤ (m : ℝ) := by
-      rw [← Finset.sum_neg_distrib]
-      calc ∑ i : Fin m, -(inner ℝ (a i) (x - xMu) / (b i - inner ℝ (a i) xMu))
+    have hsum_le : ∑ i : Fin m, inner ℝ (a i) (x - xMu) / (b i - inner ℝ (a i) xMu) ≤ (m : ℝ) := by
+      calc ∑ i : Fin m, inner ℝ (a i) (x - xMu) / (b i - inner ℝ (a i) xMu)
           ≤ ∑ _i : Fin m, (1 : ℝ) := Finset.sum_le_sum fun i _ => hterm_le i
         _ = (m : ℝ) := by simp
     nlinarith [hconv, hgrad_eq, hμ, hsum_le]
@@ -979,6 +995,68 @@ theorem self_concordant_barriers_and_newton :
 4. **Jaggi (2013) universal `Ω(1/T)` lower bound** on `Δ_d`: ANY `k`-sparse point (`1 ≤ k ≤ d`)
    satisfies `½ ∑ (x_i - 1/d)² ≥ (d - k) / (2 d k)`, and hence `≥ 1 / (4 (T + 1))` for all
    `k ≤ T + 1` and `d ≥ 2 (T + 1)`. -/
+/-- Jaggi (2013) universal `Ω(1/T)` simplex lower bound for `f(x) = ½ ∑ (x_i - 1/d)²`. -/
+lemma fw_simplex_l2_lower_bound (d k : ℕ) (S : Finset (Fin d)) (x : Fin d → ℝ)
+    (hcard : S.card = k) (hk1 : 1 ≤ k) (hkd : k ≤ d)
+    (_hx_nn : ∀ i, 0 ≤ x i) (hx_sum : ∑ i : Fin d, x i = 1)
+    (hsupp : ∀ i, i ∉ S → x i = 0) :
+    ((d : ℝ) - (k : ℝ)) / (2 * (d : ℝ) * (k : ℝ)) ≤
+      (1 / 2 : ℝ) * ∑ i : Fin d, (x i - 1 / (d : ℝ)) ^ 2 ∧
+    (∀ T : ℕ, k ≤ T + 1 → 2 * (T + 1) ≤ d →
+      1 / (4 * ((T : ℝ) + 1)) ≤ (1 / 2 : ℝ) * ∑ i : Fin d, (x i - 1 / (d : ℝ)) ^ 2) := by
+  have hd_pos : (0 : ℝ) < (d : ℝ) := by exact_mod_cast (lt_of_lt_of_le hk1 hkd)
+  have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk1
+  have hsplit : ∑ i : Fin d, (x i - 1 / (d : ℝ)) ^ 2 =
+      (∑ i ∈ S, (x i - 1 / (d : ℝ)) ^ 2) + ∑ i ∈ Sᶜ, (x i - 1 / (d : ℝ)) ^ 2 := by
+    rw [← Finset.sum_union disjoint_compl_right, Finset.union_compl]
+  have hcompl_card : Sᶜ.card = d - k := by
+    rw [Finset.card_compl, Fintype.card_fin, hcard]
+  have hcompl_sum : ∑ i ∈ Sᶜ, (x i - 1 / (d : ℝ)) ^ 2 = ((d : ℝ) - (k : ℝ)) / (d : ℝ) ^ 2 := by
+    have : ∑ i ∈ Sᶜ, (x i - 1 / (d : ℝ)) ^ 2 = ∑ _i ∈ Sᶜ, (1 / (d : ℝ)) ^ 2 :=
+      Finset.sum_congr rfl fun i hi => by
+        rw [hsupp i (Finset.mem_compl.mp hi)]; ring
+    rw [this, Finset.sum_const, hcompl_card, nsmul_eq_mul, Nat.cast_sub hkd]
+    field_simp [ne_of_gt hd_pos]
+  have hS_sum : ∑ i ∈ S, x i = 1 := by
+    have hc0 : ∑ i ∈ Sᶜ, x i = 0 :=
+      Finset.sum_eq_zero fun i hi => hsupp i (Finset.mem_compl.mp hi)
+    rw [← hx_sum, ← Finset.union_compl S, Finset.sum_union disjoint_compl_right, hc0, add_zero]
+  have hS_shift : ∑ i ∈ S, (x i - 1 / (d : ℝ)) = ((d : ℝ) - (k : ℝ)) / (d : ℝ) := by
+    rw [Finset.sum_sub_distrib, hS_sum, Finset.sum_const, hcard, nsmul_eq_mul]
+    field_simp [ne_of_gt hd_pos]
+  have hcs : (∑ i ∈ S, (x i - 1 / (d : ℝ))) ^ 2 ≤
+      (k : ℝ) * ∑ i ∈ S, (x i - 1 / (d : ℝ)) ^ 2 := by
+    have h := Finset.sum_mul_sq_le_sq_mul_sq S (fun _ => (1 : ℝ)) (fun i => x i - 1 / (d : ℝ))
+    simp only [one_mul, one_pow, Finset.sum_const, hcard, nsmul_eq_mul, mul_one] at h
+    exact h
+  have hS_lb : ((d : ℝ) - (k : ℝ)) ^ 2 / ((k : ℝ) * (d : ℝ) ^ 2) ≤
+      ∑ i ∈ S, (x i - 1 / (d : ℝ)) ^ 2 := by
+    rw [hS_shift] at hcs
+    rw [div_le_iff₀ (mul_pos hk_pos (pow_pos hd_pos 2))]
+    rw [div_pow] at hcs
+    have := mul_le_mul_of_nonneg_right hcs (le_of_lt (pow_pos hd_pos 2))
+    field_simp [ne_of_gt hd_pos] at this ⊢
+    linarith
+  have hmain : ((d : ℝ) - (k : ℝ)) / (2 * (d : ℝ) * (k : ℝ)) ≤
+      (1 / 2 : ℝ) * ∑ i : Fin d, (x i - 1 / (d : ℝ)) ^ 2 := by
+    rw [hsplit, hcompl_sum]
+    have halg : ((d : ℝ) - (k : ℝ)) ^ 2 / ((k : ℝ) * (d : ℝ) ^ 2) +
+        ((d : ℝ) - (k : ℝ)) / (d : ℝ) ^ 2 = ((d : ℝ) - (k : ℝ)) / ((d : ℝ) * (k : ℝ)) := by
+      field_simp [ne_of_gt hd_pos, ne_of_gt hk_pos]; ring
+    have h12 : (1 / 2 : ℝ) * (((d : ℝ) - (k : ℝ)) / ((d : ℝ) * (k : ℝ))) =
+        ((d : ℝ) - (k : ℝ)) / (2 * (d : ℝ) * (k : ℝ)) := by ring
+    linarith [hS_lb, halg, h12]
+  refine ⟨hmain, fun T hkT h2Td => ?_⟩
+  have hkr : (k : ℝ) ≤ (T : ℝ) + 1 := by exact_mod_cast hkT
+  have h2Tr : 2 * ((T : ℝ) + 1) ≤ (d : ℝ) := by exact_mod_cast h2Td
+  have hstep1 : 1 / (4 * ((T : ℝ) + 1)) ≤ ((d : ℝ) - (k : ℝ)) / (2 * (d : ℝ) * (k : ℝ)) := by
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    have hmul : (k : ℝ) * (2 * (d : ℝ) + 4 * ((T : ℝ) + 1)) ≤
+        ((T : ℝ) + 1) * (2 * (d : ℝ) + 4 * ((T : ℝ) + 1)) :=
+      mul_le_mul_of_nonneg_right hkr (by positivity)
+    nlinarith
+  linarith
+
 theorem frank_wolfe_rate_sparsity_and_lower_bound :
     (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       (f : E → ℝ) (gradF : E → E) (C : Set E) (x s xStar : E),
@@ -1013,7 +1091,7 @@ theorem frank_wolfe_rate_sparsity_and_lower_bound :
         (1 / 2 : ℝ) * ∑ i : Fin d, (x i - 1 / (d : ℝ)) ^ 2 ∧
       (∀ T : ℕ, k ≤ T + 1 → 2 * (T + 1) ≤ d →
         1 / (4 * ((T : ℝ) + 1)) ≤ (1 / 2 : ℝ) * ∑ i : Fin d, (x i - 1 / (d : ℝ)) ^ 2)) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, fw_simplex_l2_lower_bound⟩
   -- 1. Observable duality-gap certificate
   · intro E _ _ f gradF C x s xStar hxStar hconv hlmo
     have h1 := hlmo xStar hxStar
@@ -1028,7 +1106,6 @@ theorem frank_wolfe_rate_sparsity_and_lower_bound :
       intro t
       set γ := 2 / ((t : ℝ) + 2)
       have hγ_pos : 0 < γ := by positivity
-      have hγ_le1 : γ ≤ 1 := (div_le_one (by positivity)).mpr (by linarith [Nat.cast_nonneg (α := ℝ) t])
       have hdiff : x (t + 1) - x t = γ • (s t - x t) := by
         rw [hupd t]; module
       have hs := hsmooth (x t) (x (t + 1))
@@ -1043,7 +1120,12 @@ theorem frank_wolfe_rate_sparsity_and_lower_bound :
         linarith
       have hneg : inner ℝ (gradF (x t)) (s t - x t) = -inner ℝ (gradF (x t)) (x t - s t) := by
         rw [show s t - x t = -(x t - s t) by abel, inner_neg_right]
-      nlinarith [hs, hnorm_sq, hgap, hneg, hL, hγ_pos]
+      have hquad : L / 2 * (γ ^ 2 * ‖s t - x t‖ ^ 2) ≤ L * D ^ 2 / 2 * γ ^ 2 := by
+        have := mul_le_mul_of_nonneg_left hnorm_sq (show 0 ≤ L * γ ^ 2 / 2 by positivity)
+        linarith
+      have hlin : γ * inner ℝ (gradF (x t)) (s t - x t) ≤ -γ * (f (x t) - f xStar) := by
+        rw [hneg]; nlinarith
+      linarith
     induction T with
     | zero => omega
     | succ t ih =>
@@ -1075,7 +1157,7 @@ theorem frank_wolfe_rate_sparsity_and_lower_bound :
     induction T with
     | zero =>
       refine ⟨{x 0}, fun v => if v = x 0 then 1 else 0, by simp,
-        fun v _ => by split_ifs <;> norm_num, by simp, by simp⟩
+        fun v _ => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
     | succ t ih =>
       obtain ⟨supp, w, hcard, hw_nn, hw_sum, hw_eq⟩ := ih
       let supp' : Finset E := insert (s t) supp
@@ -1094,14 +1176,15 @@ theorem frank_wolfe_rate_sparsity_and_lower_bound :
           · exact (hγ t).1
           · exact le_refl 0
         linarith
-      have hsub : supp ⊆ supp' := Finset.subset_insert _ _
+      have hfilt_eq : supp'.filter (· ∈ supp) = supp := by
+        ext v; simp only [Finset.mem_filter, supp', Finset.mem_insert]
+        exact ⟨fun h => h.2, fun hv => ⟨Or.inr hv, hv⟩⟩
       have hw'_sum : ∑ v ∈ supp', w' v = 1 := by
         dsimp only [w']
         rw [Finset.sum_add_distrib]
         have hs1 : ∑ v ∈ supp', (if v ∈ supp then (1 - γ t) * w v else 0) =
             (1 - γ t) * ∑ v ∈ supp, w v := by
-          rw [← Finset.sum_filter, show supp'.filter (· ∈ supp) = supp by
-            ext v; simp [Finset.mem_filter, hsub]]
+          rw [← Finset.sum_filter, hfilt_eq]
           exact (Finset.mul_sum _ _ _).symm
         have hs2 : ∑ v ∈ supp', (if v = s t then γ t else 0) = γ t := by
           simp [supp', Finset.mem_insert_self]
@@ -1114,8 +1197,7 @@ theorem frank_wolfe_rate_sparsity_and_lower_bound :
           have : ∀ v, (if v ∈ supp then (1 - γ t) * w v else 0) • v =
               if v ∈ supp then ((1 - γ t) * w v) • v else 0 := by
             intro v; split_ifs <;> simp
-          simp_rw [this, ← Finset.sum_filter, show supp'.filter (· ∈ supp) = supp by
-            ext v; simp [Finset.mem_filter, hsub], mul_smul]
+          simp_rw [this, ← Finset.sum_filter, hfilt_eq, mul_smul]
           exact (Finset.smul_sum).symm
         have hs2 : ∑ v ∈ supp', (if v = s t then γ t else 0) • v = γ t • s t := by
           have : ∀ v, (if v = s t then γ t else 0) • v =
@@ -1125,58 +1207,6 @@ theorem frank_wolfe_rate_sparsity_and_lower_bound :
           simp [supp', Finset.mem_insert_self]
         rw [hs1, hs2, hw_eq, hupd t]
       exact ⟨supp', w', hcard', hw'_nn, hw'_sum, hw'_eq⟩
-  -- 4. Jaggi (2013) universal Ω(1/T) simplex lower bound
-  · intro d k S x hcard hk1 hkd hx_nn hx_sum hsupp
-    have hd_pos : (0 : ℝ) < (d : ℝ) := by exact_mod_cast (lt_of_lt_of_le hk1 hkd)
-    have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk1
-    have hsplit : ∑ i : Fin d, (x i - 1 / (d : ℝ)) ^ 2 =
-        (∑ i ∈ S, (x i - 1 / (d : ℝ)) ^ 2) + ∑ i ∈ Sᶜ, (x i - 1 / (d : ℝ)) ^ 2 := by
-      rw [← Finset.sum_union disjoint_compl_right, Finset.union_compl]
-    have hcompl_card : Sᶜ.card = d - k := by
-      rw [Finset.card_compl, Fintype.card_fin, hcard]
-    have hcompl_sum : ∑ i ∈ Sᶜ, (x i - 1 / (d : ℝ)) ^ 2 = ((d : ℝ) - (k : ℝ)) / (d : ℝ) ^ 2 := by
-      have : ∑ i ∈ Sᶜ, (x i - 1 / (d : ℝ)) ^ 2 = ∑ _i ∈ Sᶜ, (1 / (d : ℝ)) ^ 2 :=
-        Finset.sum_congr rfl fun i hi => by
-          rw [hsupp i (Finset.mem_compl.mp hi)]; ring
-      rw [this, Finset.sum_const, hcompl_card, nsmul_eq_mul, Nat.cast_sub hkd]
-      field_simp [ne_of_gt hd_pos]
-    have hS_sum : ∑ i ∈ S, x i = 1 := by
-      have hc0 : ∑ i ∈ Sᶜ, x i = 0 :=
-        Finset.sum_eq_zero fun i hi => hsupp i (Finset.mem_compl.mp hi)
-      rw [← hx_sum, ← Finset.union_compl S, Finset.sum_union disjoint_compl_right, hc0, add_zero]
-    have hS_shift : ∑ i ∈ S, (x i - 1 / (d : ℝ)) = ((d : ℝ) - (k : ℝ)) / (d : ℝ) := by
-      rw [Finset.sum_sub_distrib, hS_sum, Finset.sum_const, hcard, nsmul_eq_mul]
-      field_simp [ne_of_gt hd_pos]
-    have hcs : (∑ i ∈ S, (x i - 1 / (d : ℝ))) ^ 2 ≤
-        (k : ℝ) * ∑ i ∈ S, (x i - 1 / (d : ℝ)) ^ 2 := by
-      simpa [hcard] using Finset.sq_sum_le_card_mul_sum_sq (s := S) (f := fun i => x i - 1 / (d : ℝ))
-    have hS_lb : ((d : ℝ) - (k : ℝ)) ^ 2 / ((k : ℝ) * (d : ℝ) ^ 2) ≤
-        ∑ i ∈ S, (x i - 1 / (d : ℝ)) ^ 2 := by
-      rw [hS_shift] at hcs
-      rw [div_le_iff₀ (mul_pos hk_pos (pow_pos hd_pos 2))]
-      rw [div_pow] at hcs
-      have := mul_le_mul_of_nonneg_right hcs (le_of_lt (pow_pos hd_pos 2))
-      field_simp [ne_of_gt hd_pos] at this ⊢
-      linarith
-    have hmain : ((d : ℝ) - (k : ℝ)) / (2 * (d : ℝ) * (k : ℝ)) ≤
-        (1 / 2 : ℝ) * ∑ i : Fin d, (x i - 1 / (d : ℝ)) ^ 2 := by
-      rw [hsplit, hcompl_sum]
-      have halg : ((d : ℝ) - (k : ℝ)) ^ 2 / ((k : ℝ) * (d : ℝ) ^ 2) +
-          ((d : ℝ) - (k : ℝ)) / (d : ℝ) ^ 2 = ((d : ℝ) - (k : ℝ)) / ((d : ℝ) * (k : ℝ)) := by
-        field_simp [ne_of_gt hd_pos, ne_of_gt hk_pos]; ring
-      have h12 : (1 / 2 : ℝ) * (((d : ℝ) - (k : ℝ)) / ((d : ℝ) * (k : ℝ))) =
-          ((d : ℝ) - (k : ℝ)) / (2 * (d : ℝ) * (k : ℝ)) := by ring
-      linarith [hS_lb, halg, h12]
-    refine ⟨hmain, fun T hkT h2Td => ?_⟩
-    have hkr : (k : ℝ) ≤ (T : ℝ) + 1 := by exact_mod_cast hkT
-    have h2Tr : 2 * ((T : ℝ) + 1) ≤ (d : ℝ) := by exact_mod_cast h2Td
-    have hstep1 : 1 / (4 * ((T : ℝ) + 1)) ≤ ((d : ℝ) - (k : ℝ)) / (2 * (d : ℝ) * (k : ℝ)) := by
-      rw [div_le_div_iff₀ (by positivity) (by positivity)]
-      have hmul : (k : ℝ) * (2 * (d : ℝ) + 4 * ((T : ℝ) + 1)) ≤
-          ((T : ℝ) + 1) * (2 * (d : ℝ) + 4 * ((T : ℝ) + 1)) :=
-        mul_le_mul_of_nonneg_right hkr (by positivity)
-      nlinarith
-    linarith
 
 /-! ### 4. Concrete Witnesses (`kkt_sc_fw_o48_witness`) -/
 
@@ -1222,7 +1252,7 @@ theorem kkt_sc_fw_o48_witness :
   · norm_num
   · intro S x hle hge hx_nn hx_sum hsupp
     have hkd : S.card ≤ 8 := le_trans hle (by norm_num)
-    have h := (frank_wolfe_rate_sparsity_and_lower_bound.2.2.2 8 S.card S x rfl hge hkd hx_nn hx_sum hsupp).2 3 hle (by norm_num)
+    have h := (fw_simplex_l2_lower_bound 8 S.card S x rfl hge hkd hx_nn hx_sum hsupp).2 3 hle (by norm_num)
     norm_num at h ⊢
     exact h
 
