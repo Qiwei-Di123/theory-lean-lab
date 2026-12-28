@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d4ec273`, committed `2026-12-28 16:20:00 +0000`)
-- **Generated**: `2026-12-28 16:24 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 241 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `241` Lean files (`194,801` lines), **`1513`** public `theorem` declarations, **`842`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=52 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2ac80c6`, committed `2026-12-28 17:11:30 +0000`)
+- **Generated**: `2026-12-28 17:16 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 240 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `240` Lean files (`193,416` lines), **`1506`** public `theorem` declarations, **`835`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
 
 ---
-## All 241 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 240 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -9131,7 +9131,7 @@ theorem achlioptas_jl_and_a52_witness :
 ```
 
 ### `A54` — A54 (`A-18` | NEW Level-2 Frontier: Simplicial Hodge Decomposition & Euler–Poincaré, Finite-Group Representation Theory for `G`-CNNs, Forman/Ollivier–Ricci Graph Curvature & Bonnet
-*File*: `TheoryLab/NNSubRiemannian/A54HodgeSchurCurvatureAndKalman.lean` (1776 lines | 5 theorems, 5 lemmas, 17 defs)
+*File*: `TheoryLab/NNSubRiemannian/A54HodgeSchurCurvatureAndKalman.lean` (1889 lines | 5 theorems, 6 lemmas, 17 defs)
 
 ```lean
 theorem hodge_decomp_and_euler_poincare :
@@ -9162,8 +9162,8 @@ theorem hodge_decomp_and_euler_poincare :
       ∑ k ∈ Finset.range (L + 1), (-1 : ℤ) ^ k * (dims k : ℤ) =
       ∑ k ∈ Finset.range (L + 1), (-1 : ℤ) ^ k * (β k : ℤ))
 
-theorem group_equivariant_maschke_schur_and_dim :
-    (∀ {G : Type*} [Group G] [Fintype G] {d : ℕ} (ρ : G →* Matrix (Fin d) (Fin d) ℝ),
+theorem group_equivariant_maschke_schur_and_dim.{u} {G : Type u} [Group G] [Fintype G] :
+    (∀ {d : ℕ} (ρ : G →* Matrix (Fin d) (Fin d) ℝ),
       let MG : Matrix (Fin d) (Fin d) ℝ :=
         ((1 : ℝ) / (Fintype.card G : ℝ)) • ∑ g : G, (ρ g)ᵀ * ρ g
       MG.IsSymm ∧
@@ -9172,29 +9172,29 @@ theorem group_equivariant_maschke_schur_and_dim :
       (∀ W : Submodule ℝ (Fin d → ℝ), (∀ g : G, ∀ w ∈ W, (ρ g).mulVec w ∈ W) →
         ∃ W' : Submodule ℝ (Fin d → ℝ),
           (∀ g : G, ∀ v ∈ W', (ρ g).mulVec v ∈ W') ∧ IsCompl W W')) ∧
-    (∀ {G : Type*} [Group G] {d₁ d₂ : ℕ}
+    (∀ {d₁ d₂ : ℕ}
       (ρ : G →* Matrix (Fin d₁) (Fin d₁) ℂ) (σ : G →* Matrix (Fin d₂) (Fin d₂) ℂ),
       IsComplexIrrep ρ → IsComplexIrrep σ →
       ∀ T : Matrix (Fin d₂) (Fin d₁) ℂ, (∀ g : G, T * ρ g = σ g * T) →
       T = 0 ∨ (Function.Bijective T.mulVecLin ∧ d₁ = d₂)) ∧
-    (∀ {G : Type*} [Group G] {d : ℕ} (ρ : G →* Matrix (Fin d) (Fin d) ℂ),
+    (∀ {d : ℕ} (ρ : G →* Matrix (Fin d) (Fin d) ℂ),
       IsComplexIrrep ρ →
       ∀ T : Matrix (Fin d) (Fin d) ℂ, (∀ g : G, T * ρ g = ρ g * T) →
       ∃ c : ℂ, T = c • 1) ∧
-    (∀ {G : Type*} [Group G] [Fintype G] {d₁ d₂ : ℕ}
+    (∀ {d₁ d₂ : ℕ}
       (ρ : G →* Matrix (Fin d₁) (Fin d₁) ℂ) (σ : G →* Matrix (Fin d₂) (Fin d₂) ℂ),
       IsComplexIrrep ρ → IsComplexIrrep σ → IsUnitaryRep ρ → IsUnitaryRep σ →
       (¬∃ S : Matrix (Fin d₂) (Fin d₁) ℂ, Function.Bijective S.mulVecLin ∧ ∀ g, S * ρ g = σ g * S) →
       (∀ a i : Fin d₂, ∀ b j : Fin d₁, ∑ g : G, σ g a i * star (ρ g b j) = 0) ∧
       ((1 : ℂ) / (Fintype.card G : ℂ)) * ∑ g : G, (σ g).trace * star (ρ g).trace = 0) ∧
-    (∀ {G : Type*} [Group G] [Fintype G] {d : ℕ}
+    (∀ {d : ℕ}
       (ρ : G →* Matrix (Fin d) (Fin d) ℂ),
       IsComplexIrrep ρ → IsUnitaryRep ρ →
       (∀ a i b j : Fin d,
         ((1 : ℂ) / (Fintype.card G : ℂ)) * ∑ g : G, ρ g a i * star (ρ g b j) =
           if a = b ∧ i = j then (1 : ℂ) / (d : ℂ) else 0) ∧
       ((1 : ℂ) / (Fintype.card G : ℂ)) * ∑ g : G, (ρ g).trace * star (ρ g).trace = 1) ∧
-    (∀ {G : Type*} [Group G] [Fintype G] {d₁ d₂ : ℕ}
+    (∀ {d₁ d₂ : ℕ}
       (ρ : G →* Matrix (Fin d₁) (Fin d₁) ℂ) (σ : G →* Matrix (Fin d₂) (Fin d₂) ℂ),
       IsUnitaryRep ρ → IsUnitaryRep σ →
       (Module.finrank ℂ (LinearMap.range (reynoldsLin ρ σ)) : ℂ) =
@@ -9202,17 +9202,17 @@ theorem group_equivariant_maschke_schur_and_dim :
       ∀ T : Matrix (Fin d₂) (Fin d₁) ℂ,
         T ∈ LinearMap.range (reynoldsLin ρ σ) ↔ (∀ g : G, T * ρ g = σ g * T))
 
-theorem forman_ollivier_ricci_and_bonnet_myers :
+theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
     (∀ {n : ℕ}, 2 ≤ n → ∀ u v : Fin n, u ≠ v → formanRicciTri (knAdj n) u v = (n : ℤ)) ∧
     (∀ {n : ℕ} (adj : Fin n → Fin n → Bool) (u v : Fin n),
       triCount adj u v = 0 → 2 ≤ gdeg adj u → 2 ≤ gdeg adj v → formanRicciTri adj u v ≤ 0) ∧
-    (∀ {d : ℕ}, 3 ≤ d →
+    (∀ {d : ℕ} (hd : 3 ≤ d),
       formanRicciTri (dumbbellAdj d) ⟨0, by omega⟩ ⟨d, by omega⟩ = 4 - 2 * (d : ℤ) ∧
       formanRicciTri (dumbbellAdj d) ⟨0, by omega⟩ ⟨1, by omega⟩ = (d : ℤ) - 1) ∧
-    (∀ {V : Type*} [Fintype V] (d : V → V → ℝ) (μ ν : V → ℝ) (π : V → V → ℝ) (f : V → ℝ),
+    (∀ (d : V → V → ℝ) (μ ν : V → ℝ) (π : V → V → ℝ) (f : V → ℝ),
       IsCoupling μ ν π → (∀ x y, |f x - f y| ≤ d x y) →
       ∑ x, (μ x - ν x) * f x ≤ ∑ x, ∑ y, π x y * d x y) ∧
-    (∀ {V : Type*} [Fintype V] (d : V → V → ℝ) (μ : V → V → ℝ)
+    (∀ (d : V → V → ℝ) (μ : V → V → ℝ)
       (κ₀ Jmax : ℝ) (L : ℕ) (v : Fin (L + 1) → V),
       0 < κ₀ →
       (∀ x, d x x = 0) → (∀ x y, d x y = d y x) → (∀ x y z, d x z ≤ d x y + d y z) →
@@ -14209,7 +14209,7 @@ theorem prophet_secretary_and_o53_witness :
 
 ```
 
-## === Pillar `D` (52 modules) ===
+## === Pillar `D` (51 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -18886,108 +18886,6 @@ theorem sandpile_moran_and_d52_witness :
       then 1 else 0) = 1 / 2) ∧
     (let G : SandpileGraph 2 :=
        { adj
-
-```
-
-### `D54` — D54 (`D-18` | NEW Level-2 Frontier: Perron–Frobenius via Birkhoff–Hilbert Contraction, Absorbing Markov Fundamental Matrix & Discrete Feynman–Kac, Sturm–Liouville Jacobi Simplicity
-*File*: `TheoryLab/NNSubRiemannian/D54PerronFrobeniusFeynmanKacSturmAndArnold.lean` (1498 lines | 7 theorems, 8 lemmas, 9 defs)
-
-```lean
-theorem birkhoff_hilbert_contraction {n : ℕ} (hn : 0 < n)
-    {A : Matrix (Fin n) (Fin n) ℝ} (hA : MatPos A)
-    {M : ℝ} (hM : 1 ≤ M) (hcross : ∀ i j k l, A i k * A j l ≤ M * (A i l * A j k))
-    {x y : Fin n → ℝ} (hx : VecPos x) (hy : VecPos y) :
-    hilbertDist hn (A.mulVec x) (A.mulVec y) ≤
-      ((Real.sqrt M - 1) / (Real.sqrt M + 1)) * hilbertDist hn x y
-
-theorem perron_frobenius_positive_matrix {n : ℕ} (hn : 0 < n)
-    {A : Matrix (Fin n) (Fin n) ℝ} (hA : MatPos A) :
-    ∃ (v : Fin n → ℝ) (lam : ℝ) (κ : ℝ),
-      VecPos v ∧ (∑ i, v i = 1) ∧ 0 < lam ∧ 0 ≤ κ ∧ κ < 1 ∧
-      A.mulVec v = lam • v ∧
-      (∀ w : Fin n → ℝ, ∀ μ : ℝ, VecPos w → A.mulVec w = μ • w →
-        μ = lam ∧ ∃ c : ℝ, 0 < c ∧ w = c • v) ∧
-      (∀ x₀ : Fin n → ℝ, VecPos x₀ → ∀ t : ℕ,
-        hilbertDist hn ((pfStep A)^[t] x₀) v ≤ κ ^ t * hilbertDist hn x₀ v) ∧
-      (∀ x : Fin n → ℝ, VecPos x →
-        (∃ i : Fin n, A.mulVec x i / x i ≤ lam) ∧
-        (∃ j : Fin n, lam ≤ A.mulVec x j / x j))
-
-theorem feynman_kac_and_committor_escape :
-    (∀ {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (m : ℕ) (ρ : ℝ),
-      (∀ i j, 0 ≤ Q i j) → (∀ i, ∑ j, Q i j ≤ 1) →
-      1 ≤ m → 0 ≤ ρ → ρ < 1 → (∀ i, ∑ j, (Q ^ m) i j ≤ ρ) →
-      (∀ i j, 0 ≤ fundMat Q i j) ∧
-      fundMat Q * (1 - Q) = 1 ∧
-      (1 - Q) * fundMat Q = 1 ∧
-      (∀ u g : Fin n → ℝ, (1 - Q).mulVec u = g ↔ u = (fundMat Q).mulVec g) ∧
-      (∀ r : Fin n → ℝ, (∀ i, 0 ≤ r i) → (∀ i, ∑ j, Q i j + r i ≤ 1) →
-        ∀ i, 0 ≤ (fundMat Q).mulVec r i ∧ (fundMat Q).mulVec r i ≤ 1) ∧
-      (∀ V : Fin n → ℝ, (∀ i, 0 ≤ V i) →
-        let QV : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal (fun i => Real.exp (-V i)) * Q
-        (∀ i j, 0 ≤ fundMat QV i j) ∧
-        fundMat QV * (1 - QV) = 1 ∧ (1 - QV) * fundMat QV = 1 ∧
-        (∀ u g : Fin n → ℝ, (1 - QV).mulVec u = g ↔ u = (fundMat QV).mulVec g))) ∧
-    (∀ {n : ℕ}, 2 ≤ n →
-      let h : ℕ → ℝ := fun k => (k : ℝ) / (n : ℝ)
-      let T : ℕ → ℝ := fun k => (k : ℝ) * ((n : ℝ) - (k : ℝ))
-      h 0 = 0 ∧ h n = 1 ∧
-      (∀ k, 1 ≤ k → k < n → h k = (h (k - 1) + h (k + 1)) / 2) ∧
-      T 0 = 0 ∧ T n = 0 ∧
-      (∀ k, 1 ≤ k → k < n → T k = 1 + (T (k - 1) + T (k + 1)) / 2))
-
-theorem sturm_liouville_jacobi_simplicity {n : ℕ} (hn : 0 < n)
-    (a : Fin n → ℝ) (b : ℕ → ℝ) (hb : ∀ k, k + 1 < n → b k ≠ 0) :
-    let J := jacobiMat a b
-    J.IsSymm ∧
-    (∀ (lam : ℝ) (v : Fin n → ℝ), J.mulVec v = lam • v → v ≠ 0 →
-      v ⟨0, hn⟩ ≠ 0 ∧ v ⟨n - 1, by omega⟩ ≠ 0) ∧
-    (∀ (lam : ℝ) (v w : Fin n → ℝ), J.mulVec v = lam • v → J.mulVec w = lam • w →
-      v ⟨0, hn⟩ = w ⟨0, hn⟩ → v = w) ∧
-    (∀ (lam : ℝ), Module.finrank ℝ (LinearMap.ker (J - lam • (1 : Matrix (Fin n) (Fin n) ℝ)).mulVecLin) ≤ 1) ∧
-    (∀ (hJ : J.IsHermitian),
-      StrictMono (fun i : Fin n => hJ.eigenvalues (Tuple.sort hJ.eigenvalues i)))
-
-theorem fekete_subadditive_lemma {a : ℕ → ℝ} (hsub : ∀ m n, 1 ≤ m → 1 ≤ n → a (m + n) ≤ a m + a n)
-    (hbdd : BddBelow ((fun k : ℕ => a k / (k : ℝ)) '' Set.Ici 1)) :
-    Tendsto (fun n : ℕ => a n / (n : ℝ)) atTop
-      (nhds (sInf ((fun k : ℕ => a k / (k : ℝ)) '' Set.Ici 1)))
-
-theorem fekete_and_arnold_cat_chaos :
-    (∀ {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) (c : ℝ),
-      (∀ k, 1 ≤ k → 0 < infNorm (M ^ k)) →
-      (∀ k, 1 ≤ k → c ≤ Real.log (infNorm (M ^ k)) / (k : ℝ)) →
-      Tendsto (fun n : ℕ => Real.log (infNorm (M ^ n)) / (n : ℝ)) atTop
-        (nhds (sInf ((fun k : ℕ => Real.log (infNorm (M ^ k)) / (k : ℝ)) '' Set.Ici 1)))) ∧
-    (let φ : ℝ := (1 + Real.sqrt 5) / 2
-     let vPos : Fin 2 → ℝ := ![φ, 1]
-     let vNeg : Fin 2 → ℝ := ![1, -φ]
-     arnoldCat.det = 1 ∧ arnoldCat.IsSymm ∧
-     1 < φ ^ 2 ∧ 0 < φ ^ (-2 : ℤ) ∧ φ ^ 2 * φ ^ (-2 : ℤ) = 1 ∧
-     dotProduct vPos vNeg = 0 ∧
-     (∀ t : ℕ, (arnoldCat ^ t).mulVec vPos = (φ ^ 2) ^ t • vPos) ∧
-     (∀ t : ℕ, (arnoldCat ^ t).mulVec vNeg = (φ ^ (-2 : ℤ)) ^ t • vNeg) ∧
-     0 < 2 * Real.log φ) ∧
-    (∀ (m : ℕ), 1 ≤ m →
-      Function.Bijective (arnoldMod m) ∧
-      ∀ p : ZMod m × ZMod m, ∃ k : ℕ, 1 ≤ k ∧ k ≤ m * m ∧ (arnoldMod m)^[k] p = p)
-
-theorem pf_fk_sturm_arnold_d54_witness :
-    (let A : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 2]]
-     MatPos A ∧ A.mulVec ![1/2, 1/2] = (3 : ℝ) • ![1/2, 1/2] ∧
-     (∃ (v : Fin 2 → ℝ) (lam κ : ℝ), VecPos v ∧ ∑ i, v i = 1 ∧ 0 < lam ∧ κ < 1 ∧
-       A.mulVec v = lam • v ∧ lam = 3)) ∧
-    (let Q : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 1/2], ![1/2, 0]]
-     let N : Matrix (Fin 2) (Fin 2) ℝ := ![![4/3, 2/3], ![2/3, 4/3]]
-     N * (1 - Q) = 1 ∧ N.mulVec ![1, 1] = ![2, 2] ∧
-     fundMat Q = N) ∧
-    (let J := jacobiMat (fun _ : Fin 3 => (2 : ℝ)) (fun _ => (-1 : ℝ))
-     J.IsSymm ∧ (∀ lam : ℝ, Module.finrank ℝ (LinearMap.ker (J - lam • 1).mulVecLin) ≤ 1) ∧
-     (∀ i : Fin 3, J.mulVec ![1, Real.sqrt 2, 1] i = (2 - Real.sqrt 2) * ![1, Real.sqrt 2, 1] i)) ∧
-    ((∀ p : ZMod 2 × ZMod 2, (arnoldMod 2)^[3] p = p) ∧
-     (∀ p : ZMod 3 × ZMod 3, (arnoldMod 3)^[4] p = p) ∧
-     (∀ p : ZMod 5 × ZMod 5, (arnoldMod 5)^[10] p = p) ∧
-     ((arnoldMod 5)^[5] (1, 0) = (4, 0)))
 
 ```
 

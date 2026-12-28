@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d4ec273`, committed `2026-12-28 16:20:00 +0000`)
-- **Generated**: `2026-12-28 16:24 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 241 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `241` Lean files (`194,801` lines), **`1513`** public `theorem` declarations, **`842`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=52 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2ac80c6`, committed `2026-12-28 17:11:30 +0000`)
+- **Generated**: `2026-12-28 17:16 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 240 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `240` Lean files (`193,416` lines), **`1506`** public `theorem` declarations, **`835`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -191,6 +191,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`D-17`** | `D` | Li–Yorke Period-3 Chaos, Derrida REM Freezing, Harris–FKG/Russo Percolation & Abelian Sandpile / Moran Dynamics | 🟡 PROTOTYPE | `D52` (237th Lean file, **2,280 verified declarations!**) — full **Li–Yorke (1975) "Period Three Implies Chaos"** (self-contained `Covers`/`pullback_covers`/`chain_pullback`, both cyclic orderings via `x ↦ -x` conjugacy, exact minimal period `k` for ALL `k ≥ 1`, & explicit scrambled pair `(x, y)` via disjoint 3-step `I₀`/`J₁` horseshoe halving & nested compact intervals — zero differentiability/expansion!); exact **Derrida REM freezing transition** (`β_c = 2√(log 2)`, `IsLeast` variational identity, `C¹` continuity, 2nd-order `U'(β)` jump `-1/2 → 0`, strict annealed–quenched excess `(β - β_c)²/(4β) > 0`, & finite-`M` Gibbs IPR `Y(β) ∈ [1/M, 1]` monotonicity `Y'(β) ≥ 0`); general `n`-coord **Harris–FKG inequality** (`p ∈ [0, 1]`), exact **Russo differential formula**, & **planar self-duality** (`Pr_{1/2}(C) = 1/2`); Dhar's **Abelian sandpile diamond lemma, confluence & unique termination** under superharmonic sink potential, & exact all-`n ≥ 2` **Moran/Voter** fixation harmonicity `k/n` & absorption time Poisson BVP; plus tent `{2/9, 4/9, 8/9}`, REM `2 β_c`, `Maj_3`, 2-site sandpile, & `n=4` Moran (`11/2, 7`) witnesses. Gap: uncountable Li–Yorke scrambled set, finite-`N` REM Poisson–Dirichlet overlap law, `ℤ²` Kesten `p_c = 1/2` RSW crossing, & sandpile recurrent group / matrix-tree order. |
 | **`O-17`** | `O` | Adversarial Bandits (`EXP3`), Variance-Reduced `SVRG`, Zeroth-Order Smoothing & Prophet/Secretary Optimal Stopping | 🟡 PROTOTYPE | `O53` (238th Lean file, **2,288 verified declarations!** — completes Tier-17 quartet `{M-17, A-17, D-17, O-17}`!) — closes `O-10`'s bandit gap with full-trajectory recursive finite-tree **`EXP3`** (`≤ (log K)/η + η K T / 2`, optimal `η*` giving **`√(2 T K log K)`** for all `K ≥ 2, T ≥ 1`, exact 1-step unbiasedness & weighted 2nd moment `≤ K`); Johnson–Zhang (2013) **`SVRG`** in ANY real inner product space `E` (exact snapshot unbiasedness, `4 L` variance bound, `m`-step epoch contraction, & `ρ ≤ 1/2` at `η = 1/(10 L), m ≥ 50 L / μ`); `2^d` Rademacher **zeroth-order smoothing** (`L`-Lip bias `μ √d L`, `L₁`-smooth bias `(L₁/2) d μ²`, forward-diff gradient bias via Bessel, `2 d ‖∇f‖² + (L₁²/2) d³ μ²` 2nd moment, & exact central-diff zero bias on ALL symmetric quadratics); exact **Samuel-Cahn (1984) `1/2` Prophet Inequality** (all `n`, exact `p₀` cancellation!) & **Secretary Problem** exact unimodality `iff` + `1/e - 1/n` lower bound (`n ≥ 2`); plus `K=2, T=8` `4√(2 log 2)`, `L=10, μ=1, m=500`, 2D quadratic `= 9`, `n=2` prophet `1/(19/10)`, `secProb 3 2 = 1/2`, & `secProb 4 2 = 11/24` witnesses. Gap: adaptive/non-oblivious EXP3.P high-probability regret, `MeasureTheory` stochastic SVRG filtration & Bregman co-coercivity derivation from `L`-smoothness, and `Equiv.Perm (Fin n)` combinatorial reduction to `secProb`. |
 | **`M-18`** | `M` | VC Growth (`Pajor`/`Sauer–Shelah`/NFL), Full `n × n` Golden–Thompson, Matrix Hoeffding & Birkhoff–von Neumann Polytope | 🟡 PROTOTYPE | `M53` (239th Lean file, **2,333 verified declarations!** — opens Tier-18!) — **Pajor's Lemma** (`|ℋ| ≤ |shatteredSets ℋ|`), **Sauer–Shelah–Perles** (`∑_{j≤d} C(n, j)`), `(e n / d)^d` bound, exact tightness, & exact **VC No-Free-Lunch** (`≥ 1/4` over all `2^{2m}` labelings for any deterministic learner on `Fin (2m)`); full `n × n` real symmetric **Golden–Thompson `Tr(exp(A + B)) ≤ Tr(exp(A) exp(B))`** (4-line Löwner–Heinz, unique PD sqrt, `k`-th compound Cauchy–Binet, Abel Weyl log-majorization, `Tr((XY)^{2^r}) ≤ Tr(X^{2^r} Y^{2^r})`, & Lie–Trotter `ℓ_∞`-error convergence); cross-pillar **`A52.cosh_le_exp_half_sq` × Golden–Thompson Ahlswede–Winter Matrix Hoeffding** (sharp constant `1/2`, MGF `d exp(θ² V / 2)`, upper & two-sided spectral tails `d exp(-s²/(2V))`, `2 d exp(-s²/(2V))`); & full `n ≥ 1` **Birkhoff–von Neumann Theorem** (`≤ n²` permutations via Hall's Marriage Theorem); plus `n=4, d=2` Sauer–Shelah `= 11`, non-commuting `2×2` Golden–Thompson `2 cosh(√2) < 2 cosh(1)²`, & `3×3` BvN witnesses. Gap: Tropp's Matrix Bernstein/Freedman (Lieb's concavity), complex Hermitian Golden–Thompson, & Carathéodory `n² - 2n + 2` sharp BvN bound. |
+| **`A-18`** | `A` | Simplicial Hodge Decomposition, Finite-Group `G`-CNN Reps, Forman/Ollivier–Ricci Curvature & SSM Kalman Controllability | 🟡 PROTOTYPE | `A54` (240th Lean file, **2,344 verified declarations!**) — 3-term simplicial **Hodge Decomposition** (`Δ₁ = B₁ᵀ B₁ + B₂ B₂ᵀ` symmetric PSD, `L_down L_up = 0 = L_up L_down`, `ker Δ₁ = ker B₁ ∩ ker B₂ᵀ`, unique orthogonal `x = u + v + h` + Pythagorean norm, 3-term & arbitrary `L`-term **Euler–Poincaré**); arbitrary finite-group `G` **Weyl unitarization, Maschke's Theorem, complex Schur's Lemma, Schur matrix-element/character orthogonality & exact `G`-CNN equivariant layer dimension** `(1/|G|) ∑_g χ_σ(g) conj(χ_ρ(g))` via idempotent trace; triangle-augmented **Forman–Ricci** (`K_n = n`, triangle-free `≤ 0`, `K_d+K_d` bridge `4-2d` vs intra-clique `d-1`), weak Kantorovich duality, **Discrete Bonnet–Myers** `d ≤ 2 J_max/κ₀`, exact `K_n` **Ollivier–Ricci** `κ = (n-2)/(n-1)` & `d`-regular tree `W₁ = 3-4/d, κ = 4/d-2`; **Cayley–Hamilton** SSM horizon collapse (`T ≥ n`), **Kalman Gramian `iff`**, unique minimum-energy steering `(A^{T-1-k} B)ᵀ W_c⁻¹ x_f`, & observability duality; plus hollow/filled `K₃`, `ℤ₂` irreps, `K₄`/dumbbell/`3`-tree, & `n=2` Jordan-shift vs collision witnesses. Gap: `L`-term matrix-chain construction of `r k = rank B_k`, nonlinear simplicial/sheaf message passing, continuous-group compact Peter–Weyl reps, & full graph-metric Ollivier–Ricci on general graphs. |
 
 
 ---
@@ -340,7 +341,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O52`** (4 thms): O52 (`O-16` | NEW Level-2 Frontier: Mechanism Design, Gale–Shapley Stable Matching, DRO Dualities & Rado–Edmon…
 - **`O53`** (6 thms): O53 (`O-17` | NEW Level-2 Frontier: EXP3 Adversarial Bandits, SVRG Variance Reduction, Zeroth-Order Smoothing …
 
-### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (52 modules)
+### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (51 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -392,7 +393,6 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D50`** (4 thms): D50 (`D-15` | NEW Level-2 Frontier: Lorenz Dissipative Chaos, Hopf Bifurcations, Lotka–Volterra & SIR/SIS `R₀ …
 - **`D51`** (4 thms): D51 (`D-16` | NEW Level-2 Frontier: Branching Processes & Percolation Threshold, Queueing Theory, Eigen Error …
 - **`D52`** (10 thms): D52 (`D-17` | NEW Level-2 Frontier: Li–Yorke Period-3 Chaos, Derrida REM Freezing Transition, Harris–FKG/Russo…
-- **`D54`** (7 thms): D54 (`D-18` | NEW Level-2 Frontier: Perron–Frobenius via Birkhoff–Hilbert Contraction, Absorbing Markov Fundam…
 
 ### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (52 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -451,6 +451,165 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `A54` — A54 (`A-18` | NEW Level-2 Frontier: Simplicial Hodge Decomposition & Euler–Poincaré, Finite-Group Representation Theory for `G`-CNNs, Forman/Ollivier–Ricci Graph Curvature & Bonnet
+*File*: `TheoryLab/NNSubRiemannian/A54HodgeSchurCurvatureAndKalman.lean` (1889 lines | 5 theorems, 6 lemmas, 17 defs)
+
+```lean
+theorem hodge_decomp_and_euler_poincare :
+    (∀ {n₀ n₁ n₂ : ℕ} (B₁ : Matrix (Fin n₀) (Fin n₁) ℝ) (B₂ : Matrix (Fin n₁) (Fin n₂) ℝ),
+      B₁ * B₂ = 0 →
+      (hodgeLap1 B₁ B₂).IsSymm ∧
+      (∀ x, 0 ≤ dotProduct x ((hodgeLap1 B₁ B₂).mulVec x)) ∧
+      hodgeDown B₁ * hodgeUp B₂ = 0 ∧
+      hodgeUp B₂ * hodgeDown B₁ = 0 ∧
+      (∀ x, (hodgeLap1 B₁ B₂).mulVec x = 0 ↔ B₁.mulVec x = 0 ∧ B₂ᵀ.mulVec x = 0) ∧
+      (∀ x : Fin n₁ → ℝ,
+        ∃ (u v h : Fin n₁ → ℝ),
+          u ∈ LinearMap.range B₁ᵀ.mulVecLin ∧
+          v ∈ LinearMap.range B₂.mulVecLin ∧
+          (hodgeLap1 B₁ B₂).mulVec h = 0 ∧
+          x = u + v + h ∧
+          dotProduct u v = 0 ∧ dotProduct u h = 0 ∧ dotProduct v h = 0 ∧
+          dotProduct x x = dotProduct u u + dotProduct v v + dotProduct h h ∧
+          ∀ u' v' h', u' ∈ LinearMap.range B₁ᵀ.mulVecLin → v' ∈ LinearMap.range B₂.mulVecLin →
+            (hodgeLap1 B₁ B₂).mulVec h' = 0 → x = u' + v' + h' → u' = u ∧ v' = v ∧ h' = h) ∧
+      ((n₀ : ℤ) - (n₁ : ℤ) + (n₂ : ℤ) =
+        (Module.finrank ℝ (LinearMap.ker (B₁ * B₁ᵀ).mulVecLin) : ℤ) -
+        (Module.finrank ℝ (LinearMap.ker (hodgeLap1 B₁ B₂).mulVecLin) : ℤ) +
+        (Module.finrank ℝ (LinearMap.ker (B₂ᵀ * B₂).mulVecLin) : ℤ))) ∧
+    (∀ {L : ℕ} (dims : ℕ → ℕ) (r β : ℕ → ℕ),
+      r 0 = 0 → r (L + 1) = 0 →
+      (∀ k ≤ L, dims k = r k + r (k + 1) + β k) →
+      ∑ k ∈ Finset.range (L + 1), (-1 : ℤ) ^ k * (dims k : ℤ) =
+      ∑ k ∈ Finset.range (L + 1), (-1 : ℤ) ^ k * (β k : ℤ))
+
+theorem group_equivariant_maschke_schur_and_dim.{u} {G : Type u} [Group G] [Fintype G] :
+    (∀ {d : ℕ} (ρ : G →* Matrix (Fin d) (Fin d) ℝ),
+      let MG : Matrix (Fin d) (Fin d) ℝ :=
+        ((1 : ℝ) / (Fintype.card G : ℝ)) • ∑ g : G, (ρ g)ᵀ * ρ g
+      MG.IsSymm ∧
+      (∀ v : Fin d → ℝ, v ≠ 0 → 0 < dotProduct v (MG.mulVec v)) ∧
+      (∀ g : G, (ρ g)ᵀ * MG * ρ g = MG) ∧
+      (∀ W : Submodule ℝ (Fin d → ℝ), (∀ g : G, ∀ w ∈ W, (ρ g).mulVec w ∈ W) →
+        ∃ W' : Submodule ℝ (Fin d → ℝ),
+          (∀ g : G, ∀ v ∈ W', (ρ g).mulVec v ∈ W') ∧ IsCompl W W')) ∧
+    (∀ {d₁ d₂ : ℕ}
+      (ρ : G →* Matrix (Fin d₁) (Fin d₁) ℂ) (σ : G →* Matrix (Fin d₂) (Fin d₂) ℂ),
+      IsComplexIrrep ρ → IsComplexIrrep σ →
+      ∀ T : Matrix (Fin d₂) (Fin d₁) ℂ, (∀ g : G, T * ρ g = σ g * T) →
+      T = 0 ∨ (Function.Bijective T.mulVecLin ∧ d₁ = d₂)) ∧
+    (∀ {d : ℕ} (ρ : G →* Matrix (Fin d) (Fin d) ℂ),
+      IsComplexIrrep ρ →
+      ∀ T : Matrix (Fin d) (Fin d) ℂ, (∀ g : G, T * ρ g = ρ g * T) →
+      ∃ c : ℂ, T = c • 1) ∧
+    (∀ {d₁ d₂ : ℕ}
+      (ρ : G →* Matrix (Fin d₁) (Fin d₁) ℂ) (σ : G →* Matrix (Fin d₂) (Fin d₂) ℂ),
+      IsComplexIrrep ρ → IsComplexIrrep σ → IsUnitaryRep ρ → IsUnitaryRep σ →
+      (¬∃ S : Matrix (Fin d₂) (Fin d₁) ℂ, Function.Bijective S.mulVecLin ∧ ∀ g, S * ρ g = σ g * S) →
+      (∀ a i : Fin d₂, ∀ b j : Fin d₁, ∑ g : G, σ g a i * star (ρ g b j) = 0) ∧
+      ((1 : ℂ) / (Fintype.card G : ℂ)) * ∑ g : G, (σ g).trace * star (ρ g).trace = 0) ∧
+    (∀ {d : ℕ}
+      (ρ : G →* Matrix (Fin d) (Fin d) ℂ),
+      IsComplexIrrep ρ → IsUnitaryRep ρ →
+      (∀ a i b j : Fin d,
+        ((1 : ℂ) / (Fintype.card G : ℂ)) * ∑ g : G, ρ g a i * star (ρ g b j) =
+          if a = b ∧ i = j then (1 : ℂ) / (d : ℂ) else 0) ∧
+      ((1 : ℂ) / (Fintype.card G : ℂ)) * ∑ g : G, (ρ g).trace * star (ρ g).trace = 1) ∧
+    (∀ {d₁ d₂ : ℕ}
+      (ρ : G →* Matrix (Fin d₁) (Fin d₁) ℂ) (σ : G →* Matrix (Fin d₂) (Fin d₂) ℂ),
+      IsUnitaryRep ρ → IsUnitaryRep σ →
+      (Module.finrank ℂ (LinearMap.range (reynoldsLin ρ σ)) : ℂ) =
+        ((1 : ℂ) / (Fintype.card G : ℂ)) * ∑ g : G, (σ g).trace * star (ρ g).trace ∧
+      ∀ T : Matrix (Fin d₂) (Fin d₁) ℂ,
+        T ∈ LinearMap.range (reynoldsLin ρ σ) ↔ (∀ g : G, T * ρ g = σ g * T))
+
+theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
+    (∀ {n : ℕ}, 2 ≤ n → ∀ u v : Fin n, u ≠ v → formanRicciTri (knAdj n) u v = (n : ℤ)) ∧
+    (∀ {n : ℕ} (adj : Fin n → Fin n → Bool) (u v : Fin n),
+      triCount adj u v = 0 → 2 ≤ gdeg adj u → 2 ≤ gdeg adj v → formanRicciTri adj u v ≤ 0) ∧
+    (∀ {d : ℕ} (hd : 3 ≤ d),
+      formanRicciTri (dumbbellAdj d) ⟨0, by omega⟩ ⟨d, by omega⟩ = 4 - 2 * (d : ℤ) ∧
+      formanRicciTri (dumbbellAdj d) ⟨0, by omega⟩ ⟨1, by omega⟩ = (d : ℤ) - 1) ∧
+    (∀ (d : V → V → ℝ) (μ ν : V → ℝ) (π : V → V → ℝ) (f : V → ℝ),
+      IsCoupling μ ν π → (∀ x y, |f x - f y| ≤ d x y) →
+      ∑ x, (μ x - ν x) * f x ≤ ∑ x, ∑ y, π x y * d x y) ∧
+    (∀ (d : V → V → ℝ) (μ : V → V → ℝ)
+      (κ₀ Jmax : ℝ) (L : ℕ) (v : Fin (L + 1) → V),
+      0 < κ₀ →
+      (∀ x, d x x = 0) → (∀ x y, d x y = d y x) → (∀ x y z, d x z ≤ d x y + d y z) →
+      (∀ x y, 0 ≤ μ x y) → (∀ x, ∑ y, μ x y = 1) →
+      (∀ x, jumpLen d μ x ≤ Jmax) →
+      d (v 0) (v (Fin.last L)) = (L : ℝ) →
+      (∀ i : Fin L, ∃ π, IsCoupling (μ (v i.castSucc)) (μ (v i.succ)) π ∧
+        ∑ a, ∑ b, π a b * d a b ≤ 1 - κ₀) →
+      d (v 0) (v (Fin.last L)) ≤ 2 * Jmax / κ₀) ∧
+    (∀ {n : ℕ}, 2 ≤ n → ∀ u v : Fin n, u ≠ v →
+      let dK : Fin n → Fin n → ℝ := fun a b => if a = b then 0 else 1
+      let μK : Fin n → Fin n → ℝ := fun a b => if a = b then 0 else 1 / ((n : ℝ) - 1)
+      (∃ π, IsCoupling (μK u) (μK v) π ∧ ∑ a, ∑ b, π a b * dK a b = 1 / ((n : ℝ) - 1)) ∧
+      (∀ π, IsCoupling (μK u) (μK v) π → 1 / ((n : ℝ) - 1) ≤ ∑ a, ∑ b, π a b * dK a b) ∧
+      1 - (1 / ((n : ℝ) - 1)) = ((n : ℝ) - 2) / ((n : ℝ) - 1)) ∧
+    (∀ {d : ℕ}, 2 ≤ d →
+      let dT : Fin (2 * d) → Fin (2 * d) → ℝ := fun a b =>
+        if a = b then 0
+        else if a.val < d ∧ b.val < d then
+          if a.val = 0 ∨ b.val = 0 then 1 else 2
+        else if d ≤ a.val ∧ d ≤ b.val then
+          if a.val = d ∨ b.val = d then 1 else 2
+        else
+          (if a.val < d then (if a.val = 0 then 0 else 1) else (if a.val = d then 0 else 1)) +
+          1 +
+          (if b.val < d then (if b.val = 0 then 0 else 1) else (if b.val = d then 0 else 1))
+      let μu : Fin (2 * d) → ℝ := fun x =>
+        if x.val = d ∨ (0 < x.val ∧ x.val < d) then 1 / (d : ℝ) else 0
+      let μv : Fin (2 * d) → ℝ := fun x =>
+        if x.val = 0 ∨ (d < x.val ∧ x.val < 2 * d) then 1 / (d : ℝ) else 0
+      (∃ π, IsCoupling μu μv π ∧ ∑ a, ∑ b, π a b * dT a b = 3 - 4 / (d : ℝ)) ∧
+      (∀ π, IsCoupling μu μv π → 3 - 4 / (d : ℝ) ≤ ∑ a, ∑ b, π a b * dT a b) ∧
+      1 - (3 - 4 / (d : ℝ)) = 4 / (d : ℝ) - 2)
+
+theorem kalman_controllability_and_cayley_hamilton {n m p : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+    (C : Matrix (Fin p) (Fin n) ℝ) :
+    (∀ T ≥ n, ∀ x : Fin n → ℝ,
+      (∃ u : ℕ → Fin m → ℝ, ssmState A B u T = x) ↔
+      (∃ u : ℕ → Fin m → ℝ, ssmState A B u n = x)) ∧
+    (∀ T : ℕ,
+      (∀ v : Fin n → ℝ, v ≠ 0 → 0 < dotProduct v ((ctrlGramian A B T).mulVec v)) ↔
+      (∀ x : Fin n → ℝ, ∃ u : ℕ → Fin m → ℝ, ssmState A B u T = x)) ∧
+    (∀ T : ℕ,
+      let Wc := ctrlGramian A B T
+      (∀ v : Fin n → ℝ, v ≠ 0 → 0 < dotProduct v (Wc.mulVec v)) →
+      ∀ xf : Fin n → ℝ,
+      let uStar : ℕ → Fin m → ℝ := fun k =>
+        if k < T then (A ^ (T - 1 - k) * B)ᵀ.mulVec (Wc⁻¹.mulVec xf) else 0
+      ssmState A B uStar T = xf ∧
+      (∑ k : Fin T, dotProduct (uStar k.val) (uStar k.val)) = dotProduct xf (Wc⁻¹.mulVec xf) ∧
+      ∀ u : ℕ → Fin m → ℝ, ssmState A B u T = xf →
+        ∑ k : Fin T, dotProduct (u k.val) (u k.val) =
+          dotProduct xf (Wc⁻¹.mulVec xf) +
+          ∑ k : Fin T, dotProduct (u k.val - uStar k.val) (u k.val - uStar k.val) ∧
+        (∑ k : Fin T, dotProduct (u k.val) (u k.val) = dotProduct xf (Wc⁻¹.mulVec xf) ↔
+          ∀ k : Fin T, u k.val = uStar k.val)) ∧
+    (∀ T : ℕ,
+      obsGramian A C T = ctrlGramian Aᵀ Cᵀ T ∧
+      ((∀ v : Fin n → ℝ, v ≠ 0 → 0 < dotProduct v ((obsGramian A C T).mulVec v)) ↔
+       (∀ x₀ : Fin n → ℝ, (∀ k : Fin T, C.mulVec ((A ^ k.val).mulVec x₀) = 0) → x₀ = 0)))
+
+theorem hodge_schur_curvature_kalman_a54_witness :
+    (let B₁ : Matrix (Fin 3) (Fin 3) ℝ := ![![-1, 0, 1], ![1, -1, 0], ![0, 1, -1]]
+     let B₂_hollow : Matrix (Fin 3) (Fin 0) ℝ := fun _ => Fin.elim0
+     let B₂_filled : Matrix (Fin 3) (Fin 1) ℝ := ![![1], ![1], ![1]]
+     B₁ * B₂_filled = 0 ∧
+     (hodgeLap1 B₁ B₂_hollow).mulVec ![1, 1, 1] = 0 ∧
+     (hodgeLap1 B₁ B₂_filled).mulVec ![1, 1, 1] ≠ 0 ∧
+     Module.finrank ℝ (LinearMap.ker (hodgeLap1 B₁ B₂_hollow).mulVecLin) = 1 ∧
+     Module.finrank ℝ (LinearMap.ker (hodgeLap1 B₁ B₂_filled).mulVecLin) = 0) ∧
+    (let ρTriv : Multiplicative (ZMod 2) →* Matrix (Fin 1) (Fin 1) ℂ :=
+       { toFun
+
+```
 
 ### `M53` — M53 (`M-18` | NEW Level-2 Frontier: Sauer–Shelah–Perles / VC-NFL, Golden–Thompson Trace Inequality, Ahlswede–Winter Matrix Hoeffding & Birkhoff–von Neumann)
 *File*: `TheoryLab/NNSubRiemannian/M53SauerShelahGoldenThompsonAndBvN.lean` (2831 lines | 7 theorems, 38 lemmas, 12 defs)
@@ -529,107 +688,5 @@ theorem sauer_gt_hoeffding_bvn_m53_witness :
      ∃ ws : List (ℝ × Equiv.Perm (Fin 3)),
        ws.length ≤ 9 ∧ (∀ p ∈ ws, 0 < p.1) ∧ (ws.map Prod.fst).sum = 1 ∧
        M = (ws.map (fun p => p.1 • permMat p.2)).sum)
-
-```
-
-### `O53` — O53 (`O-17` | NEW Level-2 Frontier: EXP3 Adversarial Bandits, SVRG Variance Reduction, Zeroth-Order Smoothing & Prophet / Secretary Online Selection)
-*File*: `TheoryLab/NNSubRiemannian/O53EXP3SVRGZerothOrderAndProphet.lean` (1504 lines | 6 theorems, 2 lemmas, 12 defs)
-
-```lean
-theorem exp3_adversarial_bandit_regret {K : ℕ} (hK : 1 ≤ K) :
-    (∀ (T : ℕ) (η : ℝ), 0 < η → ∀ (ℓ : ℕ → Fin K → ℝ),
-      (∀ t i, 0 ≤ ℓ t i) → (∀ t i, ℓ t i ≤ 1) →
-      ∀ iStar : Fin K,
-        exp3Loss η ℓ T 0 - (∑ t ∈ Finset.range T, ℓ t iStar) ≤
-          Real.log (K : ℝ) / η + η * (K : ℝ) * (T : ℝ) / 2) ∧
-    (2 ≤ K → ∀ (T : ℕ), 1 ≤ T → ∀ (ℓ : ℕ → Fin K → ℝ),
-      (∀ t i, 0 ≤ ℓ t i) → (∀ t i, ℓ t i ≤ 1) →
-      ∀ iStar : Fin K,
-        let ηstar := Real.sqrt (2 * Real.log (K : ℝ) / ((K : ℝ) * (T : ℝ)))
-        exp3Loss ηstar ℓ T 0 - (∑ t ∈ Finset.range T, ℓ t iStar) ≤
-          Real.sqrt (2 * (T : ℝ) * (K : ℝ) * Real.log (K : ℝ)))
-
-theorem svrg_linear_convergence {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {n : ℕ} (hn : 1 ≤ n)
-    (f : Fin n → E → ℝ) (g : Fin n → E → E) (xstar : E) {L μ : ℝ}
-    (hL : 0 < L) (hμ : 0 < μ)
-    (hcoco : ∀ (i : Fin n) (x : E),
-      ‖g i x - g i xstar‖ ^ 2 ≤ 2 * L * (f i x - f i xstar - inner ℝ (g i xstar) (x - xstar)))
-    (hopt : ∑ i : Fin n, g i xstar = 0)
-    (hsc : ∀ x : E,
-      (μ / 2) * ‖x - xstar‖ ^ 2 ≤ (1 / (n : ℝ)) * ∑ i : Fin n, (f i x - f i xstar)) :
-    let F : E → ℝ := fun x => (1 / (n : ℝ)) * ∑ i : Fin n, f i x
-    let gF : E → E := fun x => (1 / (n : ℝ)) • ∑ i : Fin n, g i x
-    let v : E → E → Fin n → E := fun x xtilde i => g i x - g i xtilde + gF xtilde
-    (∀ x xtilde : E,
-      (1 / (n : ℝ)) • ∑ i : Fin n, v x xtilde i = gF x ∧
-      (1 / (n : ℝ)) * ∑ i : Fin n, ‖v x xtilde i‖ ^ 2 ≤
-        4 * L * ((F x - F xstar) + (F xtilde - F xstar))) ∧
-    (∀ (η : ℝ), 0 < η → η < 1 / (2 * L) → ∀ (m : ℕ), 1 ≤ m →
-      ∀ (xtilde : E) (traj : ℕ → E) (h0 : traj 0 = xtilde)
-        (hstep : ∀ k < m,
-          ‖traj (k + 1) - xstar‖ ^ 2 ≤
-            ‖traj k - xstar‖ ^ 2 - 2 * η * inner ℝ (gF (traj k)) (traj k - xstar) +
-              η ^ 2 * ((1 / (n : ℝ)) * ∑ i : Fin n, ‖v (traj k) xtilde i‖ ^ 2))
-        (hconv : ∀ k < m, F (traj k) - F xstar ≤ inner ℝ (gF (traj k)) (traj k - xstar)),
-      (1 / (m : ℝ)) * ∑ k ∈ Finset.range m, (F (traj k) - F xstar) ≤
-        (1 / (μ * η * (1 - 2 * L * η) * (m : ℝ)) + 2 * L * η / (1 - 2 * L * η)) *
-          (F xtilde - F xstar)) ∧
-    (∀ (m : ℕ), 50 * L / μ ≤ (m : ℝ) →
-      1 / (μ * (1 / (10 * L)) * (1 - 2 * L * (1 / (10 * L))) * (m : ℝ)) +
-        2 * L * (1 / (10 * L)) / (1 - 2 * L * (1 / (10 * L))) ≤ 1 / 2)
-
-theorem zeroth_order_smoothing_bounds {d : ℕ} (μ : ℝ) (hμ : 0 < μ) :
-    (∀ (f : (Fin d → ℝ) → ℝ) {L : ℝ}, 0 ≤ L →
-      (∀ x y, |f x - f y| ≤ L * Real.sqrt (∑ j : Fin d, (x j - y j) ^ 2)) →
-      ∀ x, |radSmooth f μ x - f x| ≤ μ * Real.sqrt (d : ℝ) * L) ∧
-    (∀ (f : (Fin d → ℝ) → ℝ) (grad : Fin d → ℝ) (x : Fin d → ℝ) {L1 : ℝ}, 0 ≤ L1 →
-      (∀ h : Fin d → ℝ,
-        |f (fun j => x j + h j) - f x - ∑ j : Fin d, grad j * h j| ≤
-          (L1 / 2) * ∑ j : Fin d, (h j) ^ 2) →
-      (|radSmooth f μ x - f x| ≤ (L1 / 2) * (d : ℝ) * μ ^ 2) ∧
-      (∑ j : Fin d, (radExp (fun r => zoGradFwd f μ x r j) - grad j) ^ 2 ≤
-        ((L1 / 2) * (d : ℝ) * μ) ^ 2) ∧
-      (radExp (fun r => ∑ j : Fin d, (zoGradFwd f μ x r j) ^ 2) ≤
-        2 * (d : ℝ) * (∑ j : Fin d, (grad j) ^ 2) + (L1 ^ 2 / 2) * (d : ℝ) ^ 3 * μ ^ 2)) ∧
-    (∀ (A : Fin d → Fin d → ℝ) (hA : ∀ i j, A j i = A i j) (b : Fin d → ℝ) (c : ℝ)
-      (x : Fin d → ℝ) (j : Fin d),
-      let q : (Fin d → ℝ) → ℝ := fun z =>
-        (1 / 2) * (∑ i, ∑ k, z i * A i k * z k) + (∑ i, b i * z i) + c
-      radExp (fun r => zoGradCent q μ x r j) = (∑ k, A j k * x k) + b j)
-
-theorem samuel_cahn_prophet_inequality {n : ℕ} (m : Fin n → ℕ)
-    (p : ∀ i, Fin (m i) → ℝ) (x : ∀ i, Fin (m i) → ℝ)
-    (hp_nn : ∀ i s, 0 ≤ p i s) (hp_sum : ∀ i, ∑ s : Fin (m i), p i s = 1)
-    (hx_nn : ∀ i s, 0 ≤ x i s) :
-    let exMax : ℝ := ∑ ω : ∀ i : Fin n, Fin (m i),
-      (∏ i : Fin n, p i (ω i)) * (Finset.univ.fold max (0 : ℝ) fun i => x i (ω i))
-    let τ : ℝ := exMax / 2
-    exMax / 2 ≤ prophetAlgVal m p x τ
-
-theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
-    (∀ r : ℕ, 1 ≤ r → r < n →
-      (secProb n r ≤ secProb n (r + 1) ↔
-        1 ≤ ∑ k ∈ Finset.Icc (r + 1) n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ))) ∧
-    (∀ r : ℕ, 2 ≤ r → r ≤ n →
-      (∑ k ∈ Finset.Icc r n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ)) ≤ 1 →
-      1 < ∑ k ∈ Finset.Icc (r - 1) n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) →
-      1 / Real.exp 1 - 1 / (n : ℝ) ≤ secProb n r)
-
-theorem prophet_secretary_and_o53_witness :
-    (∀ (ℓ : ℕ → Fin 2 → ℝ), (∀ t i, 0 ≤ ℓ t i) → (∀ t i, ℓ t i ≤ 1) → ∀ iStar : Fin 2,
-      exp3Loss (Real.sqrt (2 * Real.log 2 / 16)) ℓ 8 0 - ∑ t ∈ Finset.range 8, ℓ t iStar ≤
-        4 * Real.sqrt (2 * Real.log 2)) ∧
-    (1 / ((1 : ℝ) * (1 / (10 * 10)) * (1 - 2 * 10 * (1 / (10 * 10))) * 500) +
-      2 * 10 * (1 / (10 * 10)) / (1 - 2 * 10 * (1 / (10 * 10))) = 1 / 2) ∧
-    (let A : Fin 2 → Fin 2 → ℝ := ![![2, 1], ![1, 2]]
-     let b : Fin 2 → ℝ := ![-1, 0]
-     let q : (Fin 2 → ℝ) → ℝ := fun z =>
-       (1 / 2) * (∑ i, ∑ k, z i * A i k * z k) + (∑ i, b i * z i)
-     radExp (fun r => zoGradCent q 1 ![3, 4] r 0) = 9) ∧
-    (let p : ∀ _ : Fin 2, Fin 2 → ℝ := ![fun _ => 1 / 2, ![1 / 10, 9 / 10]]
-     let x : ∀ _ : Fin 2, Fin 2 → ℝ := ![fun _ => 1, ![10, 0]]
-     prophetAlgVal (fun _ => 2) p x (19 / 20) = 1) ∧
-    (secProb 3 2 = 1 / 2 ∧ secProb 4 2 = 11 / 24)
 
 ```

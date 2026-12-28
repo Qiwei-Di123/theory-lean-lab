@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "d4ec273",
-  "commit_date": "2026-12-28 16:20:00 +0000",
-  "generated_at": "2026-12-28 16:24 UTC",
+  "commit_sha": "2ac80c6",
+  "commit_date": "2026-12-28 17:11:30 +0000",
+  "generated_at": "2026-12-28 17:16 UTC",
   "integrity_passed": true,
-  "total_lean_files": 241,
-  "total_lines": 194801,
-  "total_theorems": 1513,
-  "total_lemmas": 842,
+  "total_lean_files": 240,
+  "total_lines": 193416,
+  "total_theorems": 1506,
+  "total_lemmas": 835,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 52,
     "O": 52,
-    "D": 52,
+    "D": 51,
     "M": 52
   },
   "recent_modules": [
+    {
+      "id": "A54",
+      "title": "A54 (`A-18` | NEW Level-2 Frontier: Simplicial Hodge Decomposition & Euler–Poincaré, Finite-Group Representation Theory for `G`-CNNs, Forman/Ollivier–Ricci Graph Curvature & Bonnet",
+      "theorems": 5,
+      "file": "TheoryLab/NNSubRiemannian/A54HodgeSchurCurvatureAndKalman.lean"
+    },
     {
       "id": "M53",
       "title": "M53 (`M-18` | NEW Level-2 Frontier: Sauer–Shelah–Perles / VC-NFL, Golden–Thompson Trace Inequality, Ahlswede–Winter Matrix Hoeffding & Birkhoff–von Neumann)",
@@ -71,32 +77,26 @@
       "title": "M51 (`M-16` | NEW Level-2 Frontier: Coding Bounds, Reed–Solomon MDS, Bell–CHSH Tsirelson `2√2` & Quantum Information)",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/M51CodingBoundsBellTsirelsonAndQuantum.lean"
-    },
-    {
-      "id": "O51",
-      "title": "O51 (`O-15` | NEW Level-2 Frontier: Optimal Control, Discrete LQR/DARE, Kalman Duality & `H_∞` Riccati)",
-      "theorems": 3,
-      "file": "TheoryLab/NNSubRiemannian/O51LQRRiccatiKalmanAndPontryagin.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 130.7,
-      "est_tokens": 37585
+      "size_kb": 135.7,
+      "est_tokens": 38911
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 39.7,
-      "est_tokens": 10907
+      "size_kb": 43.7,
+      "est_tokens": 11954
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 265.0,
-      "est_tokens": 71456
+      "size_kb": 264.8,
+      "est_tokens": 71411
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -107,8 +107,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 290.5,
-      "est_tokens": 78519
+      "size_kb": 284.7,
+      "est_tokens": 76959
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1393.7,
-      "est_tokens": 378510
+      "size_kb": 1387.7,
+      "est_tokens": 376904
     }
   }
 }

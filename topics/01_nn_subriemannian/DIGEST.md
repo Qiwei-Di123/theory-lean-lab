@@ -7340,3 +7340,41 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 239 个 Lean 文件，开辟全新 `M-18` 前沿并开启 Tier-18！已队列化 `A54` [`A-18`：单纯形 Hodge 分解与 Euler–Poincaré、有限群表示论 / `G`-CNN、Forman/Ollivier–Ricci 图曲率与 Bonnet–Myers、线性 SSM Kalman 可控性]！**）。
 ---
 
+## 2026-12-28 · A54 验真卡片：【开辟全新 Level-2 前沿 `A-18` · **第 240 个 Lean 文件里程碑！**】单纯形 Hodge 分解与 Euler–Poincaré、有限群表示论（`G`-CNN）、Forman/Ollivier–Ricci 图曲率与 Bonnet–Myers 及线性 SSM Kalman 可控性
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**11/11 公开定理与引理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**，仅 5 条无害冗余 simp/tactic 警告；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52344691191` / `job 161896645618` / `commit 2ac80c6`，`7985/7985` jobs，`A54` 编译 **`19s`**，`TheoryLab` **`3.1s`**，`check_integrity.py` **240** 文件通过，`Checked 2344 declarations (visited 67311 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **11/11 逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A54HodgeSchurCurvatureAndKalman.lean`
+
+### 一句话白话
+**达成第 240 个 Lean 文件里程碑并开辟全新 `A-18` 几何架构前沿，一口气锁死拓扑神经网络、群等变 CNN、图几何曲率与状态空间模型（SSM）的四大基石定理：① 单纯形 Hodge 正交三分分解与任意 `L` 项链复形 Euler–Poincaré 公式（解释空心三角形 vs 实心三角形为何有本质不同的调和流）；② 任意有限群 `G` 的 Weyl 酉化、Maschke 定理、复 Schur 引理、特征标正交性与精确 `G`-CNN 等变层参数维数公式；③ 三角增强 Forman–Ricci 与 Ollivier–Ricci 图曲率（定量刻画完全图正曲率 vs 哑铃桥/正则树负曲率瓶颈）及离散 Bonnet–Myers 直径上界；④ 线性 SSM 的 Cayley–Hamilton 可达时域塌缩、`W_c ≻ 0` Kalman 可控性充要条件、最小能量唯一转向控制律与可观性转置对偶！**
+1. **单纯形 Hodge 分解与 Euler–Poincaré（`hodge_decomp_and_euler_poincare`）**：
+   - 对任意满足 `B₁ * B₂ = 0` 的 3 项链复形，证出 `Δ₁ = B₁ᵀ B₁ + B₂ B₂ᵀ` 对称半正定、`L_down * L_up = 0 = L_up * L_down`、精确核 `ker Δ₁ = ker B₁ ∩ ker B₂ᵀ`、任意边信号 `x = u + v + h` 的**唯一正交三分分解**与勾股范数恒等式；
+   - 证出 3 项 `n₀ - n₁ + n₂ = β₀ - β₁ + β₂` 及任意 `L` 项链复形的 `∑ (-1)^k n_k = ∑ (-1)^k β_k`。
+2. **有限群表示论与 `G`-CNN 参数维数（`group_equivariant_maschke_schur_and_dim`）**：
+   - 对任意宇宙 `u` 中任意有限群 `G` 完整证出实 Weyl 酉化与 **Maschke 完全可约定理**、**复 Schur 引理**（非零缠结子必同构；自缠结子必标量）、酉不可约表示的矩阵元与特征标正交性，并由幂等投影迹恒等式给出任意酉表示间精确 `G`-CNN 等变层维数 **`dim_ℂ Hom_G(ρ, σ) = (1/|G|) ∑_g χ_σ(g) conj(χ_ρ(g))`**。
+3. **Forman/Ollivier–Ricci 曲率与 Bonnet–Myers（`forman_ollivier_ricci_and_bonnet_myers`）**：
+   - 三角增强 Forman–Ricci：`K_n` 恒为 `n > 0`、无三角图（度 `≥ 2`）恒 `≤ 0`、`K_d + K_d` 哑铃桥精确 `4 - 2d < 0`（对比团内边 `d - 1 > 0`）；
+   - 弱 Kantorovich `1`-Lipschitz 对偶、任意宇宙 `V` 上的离散 **Bonnet–Myers 直径上界 `d ≤ 2 J_max / κ₀`**、精确 `K_n` Ollivier–Ricci **`κ = (n-2)/(n-1)`** 与精确 `d`-正则树 2-邻域 **`W₁ = 3 - 4/d, κ = 4/d - 2`**（`d ≥ 3` 时严格负曲率！）。
+4. **SSM Kalman 可控性与最小能量转向（`kalman_controllability_and_cayley_hamilton`）**：
+   - **Cayley–Hamilton 时域塌缩**：`T ≥ n` 时的可达子空间与 `T = n` 完全相同；
+   - **Kalman Gram 矩阵充要条件**：`W_c(T) ≻ 0 ↔` 全体终态可达，且给出唯一最小能量控制 **`u*_k = (A^{T-1-k} B)ᵀ W_c⁻¹ x_f`**（含精确勾股冗余能量项！）及可观性转置对偶 `W_o(A, C, T) = W_c(Aᵀ, Cᵀ, T)`。
+
+### 成立前提（与诚实审阅注记）
+- **四条主定理全部 `MATCHES`（零隐藏假设、零缩水）**；整体评定 **`MINOR_DIFF`** 仅含两条透明打包注记：
+  - ① 任意 `L` 项 Euler–Poincaré 直接接收秩-零度摘要 `dims k = r k + r (k + 1) + β k`（而 3 项版本直接由 `B₁ * B₂ = 0` 导出！）；
+  - ② 见证第 (3) 条以数值验证 `1 - 1/(4-1) = 2/3`、`1 - (3 - 4/3) = -2/3`（未再调主定理 (4a)/(4b)），第 (2) 条直接计算 `ℤ₂` 特征标内积（未显式附带 1 维平凡不可约性证明）。
+- **编译攻坚记录**：将 `(4b)` 正则树证明抽离为 `private lemma tree_ollivier_ricci_aux` 彻底消除 `forman_ollivier_ricci_and_bonnet_myers` 的 200k-heartbeat 超时；用显式 `by_cases` 修复 `DecidableOr` 改写报错，并调整 `hvalv` 的 `zero_mul` 顺序，一次性全绿（`19s` 编译完成！）。
+
+### 极简具体例子（`hodge_schur_curvature_kalman_a54_witness`）
+- **空心 `K₃` vs 实心 `K₃`**：空心三角形的调和环流 `(1, 1, 1)` 满足 `Δ₁ h = 0`（`β₁ = 1`），填上 2-单形面片后 `Δ₁ h ≠ 0` 且 `β₁ = 0`！
+- **`ℤ₂` 等变核维度**：符号表示与平凡表示特征标内积 **`0`**（无非零等变映射），与自身内积 **`1`**！
+- **图曲率两极分化**：`K₄` 处处正曲率 `Ric_F^Δ = 4, κ = 2/3`；`K₄ + K₄` 哑铃桥剧烈负曲率 `Ric_F^Δ = -4`（团内边 `+3`）；3-正则树 **`κ = -2/3`**！
+- **`2×2` SSM 可控 vs 失控**：Jordan 移位 `A = [[0,1],[0,0]], B = [0,1]ᵀ` 得 **`W_c(2) = I₂`** 完全可控；对角碰撞 `A = I₂, B = [1,1]ᵀ` 任意时域 `T` 都无法抵达 `(1, -1)`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A54HodgeSchurCurvatureAndKalman.lean` **11/11 公开定理/引理**，0 `sorry`、0 错误、0 自定义公理）：`mat_orth_decomp`、`hodge_middle_dim`、`hodge_decomp_and_euler_poincare`、`trace_eq_finrank_range_of_idem`、`group_equivariant_maschke_schur_and_dim`、`weak_kantorovich_dual`、`forman_ollivier_ricci_and_bonnet_myers`、`ssmState_eq_sum`、`mat_pow_mem_span_lt_dim`、`kalman_controllability_and_cayley_hamilton`、`hodge_schur_curvature_kalman_a54_witness`。
+- **Kernel 公理核查**：CI 全库 **`2344`** 条声明（`67311` 常量），`A54` 新增 **`11/11`**（`2333 + 11 = 2344`），逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 240 个 Lean 文件里程碑，开辟全新 `A-18` 前沿！已队列化 `D54` [`D-18`：非平衡涨落定理 / Jarzynski / Schnakenberg / TUR、1D/2D Ising 与 Wilson–Fisher RG、Fekete / 更新检查悖论 / Kingman 溯祖、BKT 双曲 RG 与 Lotka–Volterra 竞争相图]！**）。
+---
+
+

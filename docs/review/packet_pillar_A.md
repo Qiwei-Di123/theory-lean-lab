@@ -20,11 +20,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d4ec273`, committed `2026-12-28 16:20:00 +0000`)
-- **Generated**: `2026-12-28 16:24 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 241 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `241` Lean files (`194,801` lines), **`1513`** public `theorem` declarations, **`842`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=52 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2ac80c6`, committed `2026-12-28 17:11:30 +0000`)
+- **Generated**: `2026-12-28 17:16 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 240 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `240` Lean files (`193,416` lines), **`1506`** public `theorem` declarations, **`835`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
 
 ---
 ## All 52 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
@@ -4418,7 +4418,7 @@ theorem achlioptas_jl_and_a52_witness :
 ```
 
 ### `A54` — A54 (`A-18` | NEW Level-2 Frontier: Simplicial Hodge Decomposition & Euler–Poincaré, Finite-Group Representation Theory for `G`-CNNs, Forman/Ollivier–Ricci Graph Curvature & Bonnet
-*File*: `TheoryLab/NNSubRiemannian/A54HodgeSchurCurvatureAndKalman.lean` (1776 lines | 5 theorems, 5 lemmas, 17 defs)
+*File*: `TheoryLab/NNSubRiemannian/A54HodgeSchurCurvatureAndKalman.lean` (1889 lines | 5 theorems, 6 lemmas, 17 defs)
 
 ```lean
 theorem hodge_decomp_and_euler_poincare :
@@ -4449,8 +4449,8 @@ theorem hodge_decomp_and_euler_poincare :
       ∑ k ∈ Finset.range (L + 1), (-1 : ℤ) ^ k * (dims k : ℤ) =
       ∑ k ∈ Finset.range (L + 1), (-1 : ℤ) ^ k * (β k : ℤ))
 
-theorem group_equivariant_maschke_schur_and_dim :
-    (∀ {G : Type*} [Group G] [Fintype G] {d : ℕ} (ρ : G →* Matrix (Fin d) (Fin d) ℝ),
+theorem group_equivariant_maschke_schur_and_dim.{u} {G : Type u} [Group G] [Fintype G] :
+    (∀ {d : ℕ} (ρ : G →* Matrix (Fin d) (Fin d) ℝ),
       let MG : Matrix (Fin d) (Fin d) ℝ :=
         ((1 : ℝ) / (Fintype.card G : ℝ)) • ∑ g : G, (ρ g)ᵀ * ρ g
       MG.IsSymm ∧
@@ -4459,29 +4459,29 @@ theorem group_equivariant_maschke_schur_and_dim :
       (∀ W : Submodule ℝ (Fin d → ℝ), (∀ g : G, ∀ w ∈ W, (ρ g).mulVec w ∈ W) →
         ∃ W' : Submodule ℝ (Fin d → ℝ),
           (∀ g : G, ∀ v ∈ W', (ρ g).mulVec v ∈ W') ∧ IsCompl W W')) ∧
-    (∀ {G : Type*} [Group G] {d₁ d₂ : ℕ}
+    (∀ {d₁ d₂ : ℕ}
       (ρ : G →* Matrix (Fin d₁) (Fin d₁) ℂ) (σ : G →* Matrix (Fin d₂) (Fin d₂) ℂ),
       IsComplexIrrep ρ → IsComplexIrrep σ →
       ∀ T : Matrix (Fin d₂) (Fin d₁) ℂ, (∀ g : G, T * ρ g = σ g * T) →
       T = 0 ∨ (Function.Bijective T.mulVecLin ∧ d₁ = d₂)) ∧
-    (∀ {G : Type*} [Group G] {d : ℕ} (ρ : G →* Matrix (Fin d) (Fin d) ℂ),
+    (∀ {d : ℕ} (ρ : G →* Matrix (Fin d) (Fin d) ℂ),
       IsComplexIrrep ρ →
       ∀ T : Matrix (Fin d) (Fin d) ℂ, (∀ g : G, T * ρ g = ρ g * T) →
       ∃ c : ℂ, T = c • 1) ∧
-    (∀ {G : Type*} [Group G] [Fintype G] {d₁ d₂ : ℕ}
+    (∀ {d₁ d₂ : ℕ}
       (ρ : G →* Matrix (Fin d₁) (Fin d₁) ℂ) (σ : G →* Matrix (Fin d₂) (Fin d₂) ℂ),
       IsComplexIrrep ρ → IsComplexIrrep σ → IsUnitaryRep ρ → IsUnitaryRep σ →
       (¬∃ S : Matrix (Fin d₂) (Fin d₁) ℂ, Function.Bijective S.mulVecLin ∧ ∀ g, S * ρ g = σ g * S) →
       (∀ a i : Fin d₂, ∀ b j : Fin d₁, ∑ g : G, σ g a i * star (ρ g b j) = 0) ∧
       ((1 : ℂ) / (Fintype.card G : ℂ)) * ∑ g : G, (σ g).trace * star (ρ g).trace = 0) ∧
-    (∀ {G : Type*} [Group G] [Fintype G] {d : ℕ}
+    (∀ {d : ℕ}
       (ρ : G →* Matrix (Fin d) (Fin d) ℂ),
       IsComplexIrrep ρ → IsUnitaryRep ρ →
       (∀ a i b j : Fin d,
         ((1 : ℂ) / (Fintype.card G : ℂ)) * ∑ g : G, ρ g a i * star (ρ g b j) =
           if a = b ∧ i = j then (1 : ℂ) / (d : ℂ) else 0) ∧
       ((1 : ℂ) / (Fintype.card G : ℂ)) * ∑ g : G, (ρ g).trace * star (ρ g).trace = 1) ∧
-    (∀ {G : Type*} [Group G] [Fintype G] {d₁ d₂ : ℕ}
+    (∀ {d₁ d₂ : ℕ}
       (ρ : G →* Matrix (Fin d₁) (Fin d₁) ℂ) (σ : G →* Matrix (Fin d₂) (Fin d₂) ℂ),
       IsUnitaryRep ρ → IsUnitaryRep σ →
       (Module.finrank ℂ (LinearMap.range (reynoldsLin ρ σ)) : ℂ) =
@@ -4489,17 +4489,17 @@ theorem group_equivariant_maschke_schur_and_dim :
       ∀ T : Matrix (Fin d₂) (Fin d₁) ℂ,
         T ∈ LinearMap.range (reynoldsLin ρ σ) ↔ (∀ g : G, T * ρ g = σ g * T))
 
-theorem forman_ollivier_ricci_and_bonnet_myers :
+theorem forman_ollivier_ricci_and_bonnet_myers.{u} {V : Type u} [Fintype V] :
     (∀ {n : ℕ}, 2 ≤ n → ∀ u v : Fin n, u ≠ v → formanRicciTri (knAdj n) u v = (n : ℤ)) ∧
     (∀ {n : ℕ} (adj : Fin n → Fin n → Bool) (u v : Fin n),
       triCount adj u v = 0 → 2 ≤ gdeg adj u → 2 ≤ gdeg adj v → formanRicciTri adj u v ≤ 0) ∧
-    (∀ {d : ℕ}, 3 ≤ d →
+    (∀ {d : ℕ} (hd : 3 ≤ d),
       formanRicciTri (dumbbellAdj d) ⟨0, by omega⟩ ⟨d, by omega⟩ = 4 - 2 * (d : ℤ) ∧
       formanRicciTri (dumbbellAdj d) ⟨0, by omega⟩ ⟨1, by omega⟩ = (d : ℤ) - 1) ∧
-    (∀ {V : Type*} [Fintype V] (d : V → V → ℝ) (μ ν : V → ℝ) (π : V → V → ℝ) (f : V → ℝ),
+    (∀ (d : V → V → ℝ) (μ ν : V → ℝ) (π : V → V → ℝ) (f : V → ℝ),
       IsCoupling μ ν π → (∀ x y, |f x - f y| ≤ d x y) →
       ∑ x, (μ x - ν x) * f x ≤ ∑ x, ∑ y, π x y * d x y) ∧
-    (∀ {V : Type*} [Fintype V] (d : V → V → ℝ) (μ : V → V → ℝ)
+    (∀ (d : V → V → ℝ) (μ : V → V → ℝ)
       (κ₀ Jmax : ℝ) (L : ℕ) (v : Fin (L + 1) → V),
       0 < κ₀ →
       (∀ x, d x x = 0) → (∀ x y, d x y = d y x) → (∀ x y z, d x z ≤ d x y + d y z) →
