@@ -20,14 +20,112 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `42ca148`, committed `2026-12-27 23:24:50 +0000`)
-- **Generated**: `2026-12-27 23:29 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 212 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `212` Lean files (`149,754` lines), **`1360`** public `theorem` declarations, **`454`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `fca1694`, committed `2026-12-27 23:58:10 +0000`)
+- **Generated**: `2026-12-28 00:02 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 213 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `213` Lean files (`151,505` lines), **`1364`** public `theorem` declarations, **`454`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=45 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D45` — D45 (`D-11` | New Level-2 Frontier: Reversible Markov Mixing, Cheeger's Inequality & Cutoff Phenomena): — Dirichlet-Form Spectral Gap, Full Co-Area Cheeger `Φ²/2 ≤ γ ≤ 2Φ`, Couplin
+*File*: `TheoryLab/NNSubRiemannian/D45MarkovMixingCheegerAndCutoff.lean` (1751 lines | 4 theorems, 0 lemmas, 16 defs)
+
+**Definitions**: `piInner`, `piMean`, `piVar`, `markovApply`, `markovPush`, `lazyKernel`, `dirichlet`, `cutFlow`, `setMass`, `tvDist`, `chiSq`, `hammingWeight`, `hammingDist`, `walshSign`, `cubeLazyKernel`, `cubeDist`
+
+```lean
+theorem reversible_dirichlet_and_l2_mixing :
+    (∀ {S : Type u} [Fintype S] (π : S → ℝ) (P : S → S → ℝ)
+      (_hπnn : ∀ x, 0 ≤ π x) (_hPnn : ∀ x y, 0 ≤ P x y)
+      (_hrow : ∀ x, ∑ y : S, P x y = 1) (_hrev : ∀ x y, π x * P x y = π y * P y x)
+      (f g : S → ℝ),
+      piInner π (markovApply P f) g = piInner π f (markovApply P g) ∧
+      dirichlet P π f = piInner π f f - piInner π f (markovApply P f) ∧
+      0 ≤ dirichlet P π f ∧ dirichlet P π f ≤ 2 * piInner π f f ∧
+      piInner π (markovApply P f) (markovApply P f) ≤ piInner π f f) ∧
+    (∀ {S : Type u} [Fintype S] (π : S → ℝ) (P : S → S → ℝ) (γ : ℝ)
+      (_hπpos : ∀ x, 0 < π x) (_hπsum : ∑ x : S, π x = 1)
+      (_hPnn : ∀ x y, 0 ≤ P x y) (_hrow : ∀ x, ∑ y : S, P x y = 1)
+      (_hrev : ∀ x y, π x * P x y = π y * P y x)
+      (_hγ0 : 0 ≤ γ) (_hγ2 : γ ≤ 2)
+      (_hgap : ∀ f : S → ℝ, γ * piVar π f ≤ dirichlet P π f)
+      (μ₀ : S → ℝ) (_hμnn : ∀ x, 0 ≤ μ₀ x) (_hμsum : ∑ x : S, μ₀ x = 1) (t : ℕ),
+      let μt := (markovPush (lazyKernel P))^[t] μ₀
+      chiSq μt π ≤ (1 - γ / 2) ^ t * chiSq μ₀ π ∧
+      chiSq μt π ≤ Real.exp (-γ * (t : ℝ) / 2) * chiSq μ₀ π ∧
+      2 * tvDist μt π ≤ Real.sqrt (chiSq μt π)) ∧
+    (∀ {S : Type u} [Fintype S] (π : S → ℝ) (P : S → S → ℝ) (f : S → ℝ) (lam M : ℝ) (x₀ : S)
+      (_hπnn : ∀ x, 0 ≤ π x) (_hπsum : ∑ x : S, π x = 1)
+      (_hPnn : ∀ x y, 0 ≤ P x y) (_hrow : ∀ x, ∑ y : S, P x y = 1)
+      (_hrev : ∀ x y, π x * P x y = π y * P y x)
+      (_hlam0 : 0 ≤ lam) (_hM : 0 < M)
+      (_hmean : piMean π f = 0) (_hf_bdd : ∀ x, |f x| ≤ M) (_hf_att : |f x₀| = M)
+      (_heig : ∀ x, markovApply P f x = lam * f x) (t : ℕ),
+      let δ₀ : S → ℝ := fun x => if x = x₀ then 1 else 0
+      lam ^ t / 2 ≤ tvDist ((markovPush P)^[t] δ₀) π)
+
+theorem cheeger_inequality_full :
+    (∀ {S : Type u} [Fintype S] (π : S → ℝ) (P : S → S → ℝ) (Φ γ : ℝ)
+      (_hπpos : ∀ x, 0 < π x) (_hπsum : ∑ x : S, π x = 1)
+      (_hPnn : ∀ x y, 0 ≤ P x y) (_hrow : ∀ x, ∑ y : S, P x y = 1)
+      (_hrev : ∀ x y, π x * P x y = π y * P y x)
+      (_hΦnn : 0 ≤ Φ)
+      (_hcheeg : ∀ A : Finset S, 0 < setMass π A → setMass π A ≤ 1 / 2 →
+        Φ * setMass π A ≤ cutFlow P π A)
+      (_hgap_le : ∀ f : S → ℝ, γ * piVar π f ≤ dirichlet P π f)
+      (_hgap_att : ∃ A : Finset S, 0 < setMass π A ∧ setMass π A ≤ 1 / 2),
+      (∀ A : Finset S, 0 < setMass π A → setMass π A ≤ 1 / 2 →
+        γ ≤ 2 * (cutFlow P π A / setMass π A)) ∧
+      (∀ f : S → ℝ, (Φ ^ 2 / 2) * piVar π f ≤ dirichlet P π f)) ∧
+    (∀ {S : Type u} [Fintype S] (μ ν : S → ℝ) (Γ : S → S → ℝ),
+      (∀ x y, 0 ≤ Γ x y) →
+      (∀ x, ∑ y : S, Γ x y = μ x) →
+      (∀ y, ∑ x : S, Γ x y = ν y) →
+      tvDist μ ν ≤ ∑ x : S, ∑ y : S, if x ≠ y then Γ x y else 0)
+
+theorem hypercube_walsh_mixing_and_cutoff :
+    (∀ (d : ℕ) (_hd : 1 ≤ d),
+      (∀ x y : Fin d → Bool, 0 ≤ cubeLazyKernel d x y) ∧
+      (∀ x y : Fin d → Bool, cubeLazyKernel d x y = cubeLazyKernel d y x) ∧
+      (∀ x : Fin d → Bool, ∑ y : Fin d → Bool, cubeLazyKernel d x y = 1) ∧
+      (∀ S x : Fin d → Bool,
+        markovApply (cubeLazyKernel d) (walshSign S) x =
+          (1 - (hammingWeight S : ℝ) / (d : ℝ)) * walshSign S x)) ∧
+    (∀ (d t : ℕ) (_hd : 1 ≤ d),
+      let unif : (Fin d → Bool) → ℝ := fun _ => 1 / (2 : ℝ) ^ d
+      (∀ x : Fin d → Bool, cubeDist d t x = (markovPush (cubeLazyKernel d))^[t]
+          (fun y => if y = (fun _ => false) then 1 else 0) x) ∧
+      chiSq (cubeDist d t) unif =
+        ∑ k ∈ Finset.range d, (Nat.choose d (k + 1) : ℝ) *
+          (1 - ((k + 1 : ℕ) : ℝ) / (d : ℝ)) ^ (2 * t)) ∧
+    (∀ (d t : ℕ) (c : ℝ) (_hd : 1 ≤ d) (_hc : 0 < c),
+      (d : ℝ) * (Real.log d + c) / 2 ≤ (t : ℝ) →
+      let unif : (Fin d → Bool) → ℝ := fun _ => 1 / (2 : ℝ) ^ d
+      chiSq (cubeDist d t) unif ≤ Real.exp (Real.exp (-c)) - 1 ∧
+      2 * tvDist (cubeDist d t) unif ≤ Real.sqrt (Real.exp (Real.exp (-c)) - 1)) ∧
+    (∀ (d t : ℕ) (c : ℝ) (_hd : 2 ≤ d) (_hc : 0 < c),
+      (t : ℝ) ≤ ((d : ℝ) - 1) * (Real.log d - c) / 2 →
+      let unif : (Fin d → Bool) → ℝ := fun _ => 1 / (2 : ℝ) ^ d
+      1 - 8 * Real.exp (-c) ≤ tvDist (cubeDist d t) unif)
+
+theorem markov_cheeger_cutoff_d45_witness :
+    (let π : Fin 2 → ℝ := fun _ => 1 / 2
+     let P : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 3 / 4 else 1 / 4
+     (∀ f : Fin 2 → ℝ, (1 / 2 : ℝ) * piVar π f = dirichlet P π f) ∧
+     cutFlow P π {0} / setMass π {0} = 1 / 4 ∧
+     (1 / 4 : ℝ) ^ 2 / 2 ≤ 1 / 2 ∧ (1 / 2 : ℝ) ≤ 2 * (1 / 4)) ∧
+    (let π : Fin 2 → ℝ := fun _ => 1 / 2
+     let P : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 99 / 100 else 1 / 100
+     (∀ f : Fin 2 → ℝ, (1 / 50 : ℝ) * piVar π f = dirichlet P π f) ∧
+     (1 / 100 : ℝ) ^ 2 / 2 ≤ 1 / 50) ∧
+    (chiSq (cubeDist 2 4) (fun _ => 1 / 4) = 1 / 128) ∧
+    (∀ x : Fin 2 → Bool,
+      markovApply (cubeLazyKernel 2) (walshSign (fun _ => false)) x = walshSign (fun _ => false) x ∧
+      markovApply (cubeLazyKernel 2) (walshSign ![true, false]) x = (1 / 2) * walshSign ![true, false] x ∧
+      markovApply (cubeLazyKernel 2) (walshSign (fun _ => true)) x = 0)
+
+```
 
 ### `A45` — A45 (`A-11` | New Level-2 Frontier: Approximation Theory, Barron Spaces & Depth-Rate Separations): — Maurey–Barron `O(1/m)` Rate, Kolmogorov `m`-Width, Yarotsky `4^{-(K+1)}` ReLU D
 *File*: `TheoryLab/NNSubRiemannian/A45ApproximationBarronAndYarotsky.lean` (1454 lines | 4 theorems, 0 lemmas, 7 defs)
@@ -646,75 +744,5 @@ theorem mech_interp_a44_witness :
      (∀ r : Fin 2, covXy (fun t => rank1Erase c vOrth (X t)) y r = 0) ∧
      avgDistSq X c vStar = 2 ∧
      avgDistSq X c vOrth = 5 / 2)
-
-```
-
-### `M44` — M44 (`M-10` | New Level-2 Frontier: Algorithmic Statistical Learning Theory): — PAC-Bayes Donsker–Varadhan / Gaussian Generalization, Exact Ledoux–Talagrand — Rademacher Contractio
-*File*: `TheoryLab/NNSubRiemannian/M44PACBayesRademacherAndConformalPrediction.lean` (842 lines | 4 theorems, 1 lemmas, 4 defs)
-
-**Definitions**: `klFin`, `gaussKLd`, `radSign`, `empRad`
-
-```lean
-theorem pac_bayes_donsker_varadhan_and_mcallester :
-    (∀ (K : ℕ) (hK : 0 < K) (P Q f : Fin K → ℝ),
-      (∀ k, 0 < P k) → ∑ k : Fin K, P k = 1 →
-      (∀ k, 0 ≤ Q k) → ∑ k : Fin K, Q k = 1 →
-      let Z := ∑ k : Fin K, P k * Real.exp (f k)
-      let Qstar := fun k : Fin K => P k * Real.exp (f k) / Z
-      0 < Z ∧
-      (∑ k : Fin K, Q k * f k) - klFin Q P = Real.log Z - klFin Q Qstar ∧
-      (∑ k : Fin K, Q k * f k) - klFin Q P ≤ Real.log Z ∧
-      ((∑ k : Fin K, Q k * f k) - klFin Q P = Real.log Z ↔ Q = Qstar)) ∧
-    (∀ (K : ℕ) (hK : 0 < K) (P Q R Rhat : Fin K → ℝ) (n lam δ : ℝ),
-      (∀ k, 0 < P k) → ∑ k : Fin K, P k = 1 →
-      (∀ k, 0 ≤ Q k) → ∑ k : Fin K, Q k = 1 →
-      0 < n → 0 < lam → 0 < δ → δ ≤ 1 →
-      (∑ k : Fin K, P k * Real.exp (n * lam * (R k - Rhat k))) ≤ Real.exp (n * lam ^ 2 / 8) / δ →
-      ∑ k : Fin K, Q k * R k ≤ ∑ k : Fin K, Q k * Rhat k +
-        (klFin Q P + Real.log (1 / δ)) / (n * lam) + lam / 8) ∧
-    (∀ (K : ℕ) (hK : 0 < K) (P Q R Rhat : Fin K → ℝ) (n δ : ℝ),
-      (∀ k, 0 < P k) → ∑ k : Fin K, P k = 1 →
-      (∀ k, 0 ≤ Q k) → ∑ k : Fin K, Q k = 1 →
-      0 < n → 0 < δ → δ < 1 →
-      (∀ lam : ℝ, 0 < lam →
-        ∑ k : Fin K, P k * Real.exp (n * lam * (R k - Rhat k)) ≤ Real.exp (n * lam ^ 2 / 8) / δ) →
-      ∑ k : Fin K, Q k * R k ≤ ∑ k : Fin K, Q k * Rhat k +
-        Real.sqrt ((klFin Q P + Real.log (1 / δ)) / (2 * n))) ∧
-    (∀ (d : ℕ) (μ : Fin d → ℝ) (σ σ0 : ℝ), 0 < σ → 0 < σ0 →
-      0 ≤ gaussKLd μ σ σ0 ∧ (gaussKLd μ σ σ0 = 0 ↔ (∀ i : Fin d, μ i = 0) ∧ (d = 0 ∨ σ = σ0)))
-
-theorem rademacher_talagrand_contraction_and_linear_ball :
-    (∀ (n : ℕ) (S : Finset (Fin n → ℝ)) (hS : S.Nonempty) (φ : ℝ → ℝ) (L : ℝ),
-      0 ≤ L → (∀ x y : ℝ, |φ x - φ y| ≤ L * |x - y|) →
-      empRad (S.image (fun f i => φ (f i))) (hS.image _) ≤ L * empRad S hS) ∧
-    (∀ (n d : ℕ) (W : Finset (Fin d → ℝ)) (hW : W.Nonempty) (x : Fin n → Fin d → ℝ) (B : ℝ),
-      0 ≤ B → (∀ w ∈ W, ∑ j : Fin d, (w j) ^ 2 ≤ B ^ 2) →
-      empRad (W.image (fun w i => ∑ j : Fin d, w j * x i j)) (hW.image _) ≤
-        (B / (n : ℝ)) * Real.sqrt (∑ i : Fin n, ∑ j : Fin d, (x i j) ^ 2))
-
-theorem split_conformal_prediction_exact_coverage {n : ℕ} (hn : 0 < n)
-    (a : Fin (n + 1) → ℝ) (hmono : Monotone a) (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1)
-    (hk_le : Nat.ceil (((n + 1 : ℕ) : ℝ) * (1 - α)) ≤ n) :
-    let k : ℕ := Nat.ceil (((n + 1 : ℕ) : ℝ) * (1 - α))
-    let qHat := fun j : Fin (n + 1) => a (j.succAbove ⟨k - 1, by omega⟩)
-    (1 ≤ k ∧ k ≤ n) ∧
-    (1 - α ≤ (k : ℝ) / ((n + 1 : ℕ) : ℝ)) ∧
-    ((k : ℝ) / ((n + 1 : ℕ) : ℝ) < 1 - α + 1 / ((n + 1 : ℕ) : ℝ)) ∧
-    (∀ j : Fin (n + 1), j.val < k → a j ≤ qHat j) ∧
-    (1 - α ≤ (∑ j : Fin (n + 1), if a j ≤ qHat j then (1 : ℝ) else 0) / ((n + 1 : ℕ) : ℝ)) ∧
-    (StrictMono a →
-      (∀ j : Fin (n + 1), a j ≤ qHat j ↔ j.val < k) ∧
-      (∑ j : Fin (n + 1), if a j ≤ qHat j then (1 : ℝ) else 0) / ((n + 1 : ℕ) : ℝ) =
-        (k : ℝ) / ((n + 1 : ℕ) : ℝ) ∧
-      (∑ j : Fin (n + 1), if a j ≤ qHat j then (1 : ℝ) else 0) / ((n + 1 : ℕ) : ℝ) <
-        1 - α + 1 / ((n + 1 : ℕ) : ℝ))
-
-theorem pacbayes_rademacher_conformal_m44_witness :
-    (let P : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-     let f : Fin 2 → ℝ := ![Real.log 3, 0]
-     let Qstar : Fin 2 → ℝ := ![3 / 4, 1 / 4]
-     ∑ k : Fin 2, P k * Real.exp (f k) = 2 ∧
-     (∑ k : Fin 2, Qstar k * f k) - klFin Qstar P = Real.log 2) ∧
-    gaussKLd (d
 
 ```

@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "42ca148",
-  "commit_date": "2026-12-27 23:24:50 +0000",
-  "generated_at": "2026-12-27 23:29 UTC",
+  "commit_sha": "fca1694",
+  "commit_date": "2026-12-27 23:58:10 +0000",
+  "generated_at": "2026-12-28 00:02 UTC",
   "integrity_passed": true,
-  "total_lean_files": 212,
-  "total_lines": 149754,
-  "total_theorems": 1360,
+  "total_lean_files": 213,
+  "total_lines": 151505,
+  "total_theorems": 1364,
   "total_lemmas": 454,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 45,
     "O": 45,
-    "D": 44,
+    "D": 45,
     "M": 45
   },
   "recent_modules": [
+    {
+      "id": "D45",
+      "title": "D45 (`D-11` | New Level-2 Frontier: Reversible Markov Mixing, Cheeger's Inequality & Cutoff Phenomena): — Dirichlet-Form Spectral Gap, Full Co-Area Cheeger `Φ²/2 ≤ γ ≤ 2Φ`, Couplin",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/D45MarkovMixingCheegerAndCutoff.lean"
+    },
     {
       "id": "A45",
       "title": "A45 (`A-11` | New Level-2 Frontier: Approximation Theory, Barron Spaces & Depth-Rate Separations): — Maurey–Barron `O(1/m)` Rate, Kolmogorov `m`-Width, Yarotsky `4^{-(K+1)}` ReLU D",
@@ -71,12 +77,6 @@
       "title": "A43 (`A-9` | Level-2 Deepening): Contractive DEQ Parameter Sensitivity, — Anchored vs. Collapsing Looped Attention & PonderNet Geometric Halting Budget Law",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/A43DEQSensitivityAnchoredAttentionAndPonderNet.lean"
-    },
-    {
-      "id": "M43",
-      "title": "M43 (`M-9` | Level-2 Deepening): Condorcet Majority Vote & Branching-Tree Phase Transition, — UCB1 / PUCT MCTS Regret & `d`-D Reverse-Diffusion Score-Error KL / `W₂` Contraction",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/M43CondorcetMCTSandReverseDiffusion.lean"
     }
   ],
   "packets": {
@@ -84,13 +84,13 @@
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
       "size_kb": 91.8,
-      "est_tokens": 26227
+      "est_tokens": 26320
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 44.5,
-      "est_tokens": 11912
+      "size_kb": 46.4,
+      "est_tokens": 12437
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -107,8 +107,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 241.9,
-      "est_tokens": 65579
+      "size_kb": 247.7,
+      "est_tokens": 67146
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1203.8,
-      "est_tokens": 327591
+      "size_kb": 1209.6,
+      "est_tokens": 329157
     }
   }
 }

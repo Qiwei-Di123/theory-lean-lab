@@ -6344,3 +6344,33 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 `1815` 条声明（`55240` 常量）及 `A45` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 4 项范围边界；**第 212 个 Lean 文件，开辟全新 `A-11` 前沿！下一步轮换开辟 `D-11` 前沿 `D45` [可逆马尔可夫链谱隙、完整余面积 Cheeger 不等式 `Φ²/2 ≤ γ ≤ 2Φ`、耦合与超立方体 `½ d log d` 截断窗口]！**）。
 ---
+
+## 2026-12-27 · D45 验真卡片：【开辟全新 Level-2 前沿 `D-11` · **第 213 个 Lean 文件！**】可逆马尔可夫链 Dirichlet 谱隙、完整余面积 Cheeger 不等式 `Φ²/2 ≤ γ ≤ 2Φ`、耦合不等式与超立方体 `½ d log d` 截断窗口
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条公开主定理，0 `sorry`、0 错误、仅 7 个无害未用参数/simp 提示、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52191482374` / `commit fca1694`，`3347/3348` jobs，`D45` 编译 **`24s`**，`TheoryLab` **`1.8s`**，`check_integrity.py` **213** 文件通过，全部 `1819` 条声明（`55330` 常量）核验干净，`#print axioms` 全部 **4/4** 逐字 `[propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D45MarkovMixingCheegerAndCutoff.lean`
+
+### 一句话白话
+**开辟全新前沿 `D-11`（可逆马尔可夫链混合、瓶颈电导与截断现象），成为全库第 213 个 Lean 验真文件，把“谱隙有多大 → 混合有多快 → 瓶颈有多紧 → 为什么会出现一刀切的 `½ d log d` 截断窗口”完整锁死在内核里：**
+1. **可逆 Dirichlet 型、懒惰链收缩与特征函数下界（`reversible_dirichlet_and_l2_mixing`）**：对任意有限可逆链 `(S, π, P)` 证毕自伴性、Dirichlet–Laplacian 恒等式 `D(f) = ‖f‖_π² - ⟪f, Pf⟫_π ∈ [0, 2‖f‖_π²]` 与 Jensen `L²` 收缩；给出 3 行懒惰链 `P_lazy = ½(I + P)` 方差收缩率 **`(1 - γ/2)`**、多步 `χ²` 与总变差指数混合 **`χ²(μ_t ‖ π) ≤ (1 - γ/2)^t χ²(μ₀ ‖ π) ≤ e^{-γt/2} χ²(μ₀ ‖ π)`**（`2 TV ≤ √χ²`）以及特征函数混合时间下界 **`TV(P^t(x₀, ·), π) ≥ ½ λ^t`**！
+2. **完整无条件离散 Cheeger 不等式与耦合界（`cheeger_inequality_full`）**：在**任意**有限可逆马尔可夫链上从零证出完整的 **`Φ² / 2 ≤ γ ≤ 2 Φ`**——上界 `γ ≤ 2Φ` 由示性函数 Rayleigh 商秒得，下界 `Φ²/2 ≤ γ` 通过有限分布**中位数平移**、`g⁺/g⁻` Dirichlet 分裂、关于 `|{x | 0 < g x}|` 的**归纳离散余面积公式**（无需排序！）以及 `|h(x)² - h(y)²|` 上的 Cauchy–Schwarz 无条件证毕！同时证毕有限耦合不等式 **`TV(μ, ν) ≤ ∑_{x ≠ y} Γ(x, y)`**。
+3. **Aldous–Diaconis `d`-超立方体 `½ d log d` 截断窗口（`hypercube_walsh_mixing_and_cutoff`）**：对 `Fin d → Bool` 上的懒惰随机游走证明 Walsh 基精确特征值 **`1 - |S|/d`**、精确谱演化与 Parseval `χ²` 恒等式 **`∑_{k=1}^d C(d, k)(1 - k/d)^{2t}`**；当 **`t ≥ ½ d (log d + c)`** 时上尾 **`χ² ≤ exp(e^{-c}) - 1`**（`2 TV ≤ √(exp(e^{-c}) - 1)`）；再用区分统计量 `Z(x) = ∑ (-1)^{x_j}` 与精确二阶矩（内部证出 `Var_{μ_t}[Z] ≤ d`）证得当 **`t ≤ ½ (d - 1)(log d - c)`**（`d ≥ 2`）时下尾 **`TV ≥ 1 - 8 e^{-c}`**——严丝合缝锁死 **`½ d log d`** 陡峭截断窗口！
+
+### 成立前提（与透明边界 / 诚实审阅）
+- **明确假设与诚实范围边界（评 `MINOR_DIFF`）**：
+  1. 定理 1(2) 文件头注释提及 `≤ e^{-γt/2}(1/π_min - 1)`，Lean 签名导出的是更一般且更强的 **`≤ e^{-γt/2} χ²(μ₀ ‖ π)`**（`χ²(μ₀ ‖ π) ≤ 1/π_min - 1` 为显然推论）；定理 1(3) 允许 `0 ≤ lam`（比注释 `0 < lam < 1` 更宽松）。
+  2. 定理 3(4) 在证明内部得出 `Var_{μ_t}[Z] ≤ d`（`hVar_le`），定理签名直接导出最终下尾 `1 - 8 e^{-c} ≤ TV`。
+  3. 定理 2(1) 签名含未用到的存在性参数 `_hgap_att`（不影响结论，`∀ A` 全称量化无任何缩水！）。
+
+### 极简具体例子（`markov_cheeger_cutoff_d45_witness`）
+- **2 态锐利上界（`p = 1/4`）**：`Φ = 1/4, γ = 1/2 = 2Φ`（Cheeger 上界精确取等！）；
+- **2 态瓶颈链（`p = 1/100`）**：`Φ²/2 = 1/20000 ≤ γ = 1/50 = 2Φ`；
+- **`d = 2` 超立方体（`t = 4`）**：Walsh 特征值精确为 **`(1, 1/2, 1/2, 0)`**，精确 `χ²` 距离 **`= 1/128`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D45MarkovMixingCheegerAndCutoff.lean` **4 条公开主定理**，0 `sorry`、0 错误、0 自定义公理）：
+  - `reversible_dirichlet_and_l2_mixing`、`cheeger_inequality_full`、`hypercube_walsh_mixing_and_cutoff`、`markov_cheeger_cutoff_d45_witness`。
+- **Kernel 公理核查**：CI 全库 `1819` 条声明（`55330` 常量）及 `D45` 全部 **4/4** 逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（透明披露上述 2 处注释—签名细节，数学强度零妥协！**第 213 个 Lean 文件，开辟全新 `D-11` 前沿！下一步排队开辟 `O-11` 前沿 `O46` [Nesterov `O(1/t²)` AGD/FISTA、强凸 `(1 - √(μ/L))^t`、Polyak 步长与精确三对角黑箱下界]！**）。
+---
+

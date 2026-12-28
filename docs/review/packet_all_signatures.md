@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `42ca148`, committed `2026-12-27 23:24:50 +0000`)
-- **Generated**: `2026-12-27 23:29 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 212 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `212` Lean files (`149,754` lines), **`1360`** public `theorem` declarations, **`454`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=45 (Optimizers) | `D`=44 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `fca1694`, committed `2026-12-27 23:58:10 +0000`)
+- **Generated**: `2026-12-28 00:02 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 213 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `213` Lean files (`151,505` lines), **`1364`** public `theorem` declarations, **`454`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=45 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=2
 
 ---
-## All 212 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 213 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -12593,7 +12593,7 @@ theorem oco_ftrl_adagrad_o45_witness :
 
 ```
 
-## === Pillar `D` (44 modules) ===
+## === Pillar `D` (45 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -16516,6 +16516,102 @@ theorem chaos_isometry_d44_witness :
     (deriv (logistic 2) (1 / 2) = 0 ∧
      deriv (logistic 3) (2 / 3) = -1 ∧
      (logistic 4)^[2] (Real.sin (Real.pi / 8) ^ 2) = 1)
+
+```
+
+### `D45` — D45 (`D-11` | New Level-2 Frontier: Reversible Markov Mixing, Cheeger's Inequality & Cutoff Phenomena): — Dirichlet-Form Spectral Gap, Full Co-Area Cheeger `Φ²/2 ≤ γ ≤ 2Φ`, Couplin
+*File*: `TheoryLab/NNSubRiemannian/D45MarkovMixingCheegerAndCutoff.lean` (1751 lines | 4 theorems, 0 lemmas, 16 defs)
+
+```lean
+theorem reversible_dirichlet_and_l2_mixing :
+    (∀ {S : Type u} [Fintype S] (π : S → ℝ) (P : S → S → ℝ)
+      (_hπnn : ∀ x, 0 ≤ π x) (_hPnn : ∀ x y, 0 ≤ P x y)
+      (_hrow : ∀ x, ∑ y : S, P x y = 1) (_hrev : ∀ x y, π x * P x y = π y * P y x)
+      (f g : S → ℝ),
+      piInner π (markovApply P f) g = piInner π f (markovApply P g) ∧
+      dirichlet P π f = piInner π f f - piInner π f (markovApply P f) ∧
+      0 ≤ dirichlet P π f ∧ dirichlet P π f ≤ 2 * piInner π f f ∧
+      piInner π (markovApply P f) (markovApply P f) ≤ piInner π f f) ∧
+    (∀ {S : Type u} [Fintype S] (π : S → ℝ) (P : S → S → ℝ) (γ : ℝ)
+      (_hπpos : ∀ x, 0 < π x) (_hπsum : ∑ x : S, π x = 1)
+      (_hPnn : ∀ x y, 0 ≤ P x y) (_hrow : ∀ x, ∑ y : S, P x y = 1)
+      (_hrev : ∀ x y, π x * P x y = π y * P y x)
+      (_hγ0 : 0 ≤ γ) (_hγ2 : γ ≤ 2)
+      (_hgap : ∀ f : S → ℝ, γ * piVar π f ≤ dirichlet P π f)
+      (μ₀ : S → ℝ) (_hμnn : ∀ x, 0 ≤ μ₀ x) (_hμsum : ∑ x : S, μ₀ x = 1) (t : ℕ),
+      let μt := (markovPush (lazyKernel P))^[t] μ₀
+      chiSq μt π ≤ (1 - γ / 2) ^ t * chiSq μ₀ π ∧
+      chiSq μt π ≤ Real.exp (-γ * (t : ℝ) / 2) * chiSq μ₀ π ∧
+      2 * tvDist μt π ≤ Real.sqrt (chiSq μt π)) ∧
+    (∀ {S : Type u} [Fintype S] (π : S → ℝ) (P : S → S → ℝ) (f : S → ℝ) (lam M : ℝ) (x₀ : S)
+      (_hπnn : ∀ x, 0 ≤ π x) (_hπsum : ∑ x : S, π x = 1)
+      (_hPnn : ∀ x y, 0 ≤ P x y) (_hrow : ∀ x, ∑ y : S, P x y = 1)
+      (_hrev : ∀ x y, π x * P x y = π y * P y x)
+      (_hlam0 : 0 ≤ lam) (_hM : 0 < M)
+      (_hmean : piMean π f = 0) (_hf_bdd : ∀ x, |f x| ≤ M) (_hf_att : |f x₀| = M)
+      (_heig : ∀ x, markovApply P f x = lam * f x) (t : ℕ),
+      let δ₀ : S → ℝ := fun x => if x = x₀ then 1 else 0
+      lam ^ t / 2 ≤ tvDist ((markovPush P)^[t] δ₀) π)
+
+theorem cheeger_inequality_full :
+    (∀ {S : Type u} [Fintype S] (π : S → ℝ) (P : S → S → ℝ) (Φ γ : ℝ)
+      (_hπpos : ∀ x, 0 < π x) (_hπsum : ∑ x : S, π x = 1)
+      (_hPnn : ∀ x y, 0 ≤ P x y) (_hrow : ∀ x, ∑ y : S, P x y = 1)
+      (_hrev : ∀ x y, π x * P x y = π y * P y x)
+      (_hΦnn : 0 ≤ Φ)
+      (_hcheeg : ∀ A : Finset S, 0 < setMass π A → setMass π A ≤ 1 / 2 →
+        Φ * setMass π A ≤ cutFlow P π A)
+      (_hgap_le : ∀ f : S → ℝ, γ * piVar π f ≤ dirichlet P π f)
+      (_hgap_att : ∃ A : Finset S, 0 < setMass π A ∧ setMass π A ≤ 1 / 2),
+      (∀ A : Finset S, 0 < setMass π A → setMass π A ≤ 1 / 2 →
+        γ ≤ 2 * (cutFlow P π A / setMass π A)) ∧
+      (∀ f : S → ℝ, (Φ ^ 2 / 2) * piVar π f ≤ dirichlet P π f)) ∧
+    (∀ {S : Type u} [Fintype S] (μ ν : S → ℝ) (Γ : S → S → ℝ),
+      (∀ x y, 0 ≤ Γ x y) →
+      (∀ x, ∑ y : S, Γ x y = μ x) →
+      (∀ y, ∑ x : S, Γ x y = ν y) →
+      tvDist μ ν ≤ ∑ x : S, ∑ y : S, if x ≠ y then Γ x y else 0)
+
+theorem hypercube_walsh_mixing_and_cutoff :
+    (∀ (d : ℕ) (_hd : 1 ≤ d),
+      (∀ x y : Fin d → Bool, 0 ≤ cubeLazyKernel d x y) ∧
+      (∀ x y : Fin d → Bool, cubeLazyKernel d x y = cubeLazyKernel d y x) ∧
+      (∀ x : Fin d → Bool, ∑ y : Fin d → Bool, cubeLazyKernel d x y = 1) ∧
+      (∀ S x : Fin d → Bool,
+        markovApply (cubeLazyKernel d) (walshSign S) x =
+          (1 - (hammingWeight S : ℝ) / (d : ℝ)) * walshSign S x)) ∧
+    (∀ (d t : ℕ) (_hd : 1 ≤ d),
+      let unif : (Fin d → Bool) → ℝ := fun _ => 1 / (2 : ℝ) ^ d
+      (∀ x : Fin d → Bool, cubeDist d t x = (markovPush (cubeLazyKernel d))^[t]
+          (fun y => if y = (fun _ => false) then 1 else 0) x) ∧
+      chiSq (cubeDist d t) unif =
+        ∑ k ∈ Finset.range d, (Nat.choose d (k + 1) : ℝ) *
+          (1 - ((k + 1 : ℕ) : ℝ) / (d : ℝ)) ^ (2 * t)) ∧
+    (∀ (d t : ℕ) (c : ℝ) (_hd : 1 ≤ d) (_hc : 0 < c),
+      (d : ℝ) * (Real.log d + c) / 2 ≤ (t : ℝ) →
+      let unif : (Fin d → Bool) → ℝ := fun _ => 1 / (2 : ℝ) ^ d
+      chiSq (cubeDist d t) unif ≤ Real.exp (Real.exp (-c)) - 1 ∧
+      2 * tvDist (cubeDist d t) unif ≤ Real.sqrt (Real.exp (Real.exp (-c)) - 1)) ∧
+    (∀ (d t : ℕ) (c : ℝ) (_hd : 2 ≤ d) (_hc : 0 < c),
+      (t : ℝ) ≤ ((d : ℝ) - 1) * (Real.log d - c) / 2 →
+      let unif : (Fin d → Bool) → ℝ := fun _ => 1 / (2 : ℝ) ^ d
+      1 - 8 * Real.exp (-c) ≤ tvDist (cubeDist d t) unif)
+
+theorem markov_cheeger_cutoff_d45_witness :
+    (let π : Fin 2 → ℝ := fun _ => 1 / 2
+     let P : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 3 / 4 else 1 / 4
+     (∀ f : Fin 2 → ℝ, (1 / 2 : ℝ) * piVar π f = dirichlet P π f) ∧
+     cutFlow P π {0} / setMass π {0} = 1 / 4 ∧
+     (1 / 4 : ℝ) ^ 2 / 2 ≤ 1 / 2 ∧ (1 / 2 : ℝ) ≤ 2 * (1 / 4)) ∧
+    (let π : Fin 2 → ℝ := fun _ => 1 / 2
+     let P : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 99 / 100 else 1 / 100
+     (∀ f : Fin 2 → ℝ, (1 / 50 : ℝ) * piVar π f = dirichlet P π f) ∧
+     (1 / 100 : ℝ) ^ 2 / 2 ≤ 1 / 50) ∧
+    (chiSq (cubeDist 2 4) (fun _ => 1 / 4) = 1 / 128) ∧
+    (∀ x : Fin 2 → Bool,
+      markovApply (cubeLazyKernel 2) (walshSign (fun _ => false)) x = walshSign (fun _ => false) x ∧
+      markovApply (cubeLazyKernel 2) (walshSign ![true, false]) x = (1 / 2) * walshSign ![true, false] x ∧
+      markovApply (cubeLazyKernel 2) (walshSign (fun _ => true)) x = 0)
 
 ```
 
