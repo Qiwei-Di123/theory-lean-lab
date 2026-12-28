@@ -361,7 +361,7 @@ lemma cone_isClosed {ι E : Type*} [Fintype ι] [DecidableEq ι]
         calc ‖L c₀‖ * c n i ≤ ‖L c₀‖ * norm1 (c n) :=
               mul_le_mul_of_nonneg_left h1 hδ_pos.le
           _ ≤ ‖L (c n)‖ := hcoerc (c n)
-          _ = ‖u n‖ := by rw [hc_eq n]
+          _ = ‖u n‖ := by dsimp only [L]; rw [hc_eq n]
           _ ≤ M := hM_bound n
       exact (le_div_iff₀ hδ_pos).mpr (by linarith)
     obtain ⟨cstar, _, φ, hφmono, hcφ⟩ := hBcomp.tendsto_subseq hc_in_B
@@ -555,6 +555,7 @@ lemma ville_alternative {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (A : Fin m → Fin
         intro j
         let ej : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 (Pi.single j 1)
         have h := congr_arg (fun z : EuclideanSpace ℝ (Fin n) => inner ℝ ej z) hsum
+        dsimp only at h
         rw [inner_zero_right, inner_sum, Fintype.sum_sum_type] at h
         have hL : ∑ i : Fin m, inner ℝ ej (p (Sum.inl i) • v (Sum.inl i)) =
             ∑ i : Fin m, y₀ i * A i j := by
@@ -661,6 +662,7 @@ lemma tucker_skew_symmetric {ι : Type*} [Fintype ι] [DecidableEq ι]
         intro i
         let ei : E := WithLp.toLp 2 (Sum.elim (fun a => if a = i then 1 else 0) (fun _ => 0))
         have h := congr_arg (fun z : E => inner ℝ ei z) hsum
+        dsimp only at h
         rw [inner_sum, Fintype.sum_sum_type] at h
         have hL : ∑ j : ι, inner ℝ ei (c (Sum.inl j) • v (Sum.inl j)) = ∑ j : ι, K i j * w j := by
           refine Finset.sum_congr rfl fun j _ => ?_
@@ -686,6 +688,7 @@ lemma tucker_skew_symmetric {ι : Type*} [Fintype ι] [DecidableEq ι]
       have hlast : w k + s k = 1 := by
         let el : E := WithLp.toLp 2 (Sum.elim (fun _ => 0) (fun _ => 1))
         have h := congr_arg (fun z : E => inner ℝ el z) hsum
+        dsimp only at h
         rw [inner_sum, Fintype.sum_sum_type] at h
         have hL : ∑ j : ι, inner ℝ el (c (Sum.inl j) • v (Sum.inl j)) = w k := by
           have : ∀ j : ι, inner ℝ el (c (Sum.inl j) • v (Sum.inl j)) =
@@ -732,12 +735,13 @@ lemma tucker_skew_symmetric {ι : Type*} [Fintype ι] [DecidableEq ι]
         intro j
         have hj := hz_v (Sum.inl j)
         rw [PiLp.inner_apply, Fintype.sum_sum_type] at hj
-        simp only [v, Sum.elim_inl, RCLike.inner_apply, conj_trivial, Fintype.sum_unique,
-          ite_mul, one_mul, zero_mul] at hj
+        simp only [v, Sum.elim_inl, Sum.elim_inr, RCLike.inner_apply, conj_trivial,
+          Fintype.sum_unique, ite_mul, one_mul, zero_mul] at hj
         have hEq : ∑ i : ι, K i j * z (Sum.inl i) = ∑ i : ι, K j i * w i :=
           Finset.sum_congr rfl fun i _ => by rw [hskew i j]; simp [w, u]
-        have hα_eq : (if j = k then z (Sum.inr ()) else 0) = (if j = k then α else 0) := rfl
-        rw [hEq, hα_eq] at hj
+        have hdef : (default : Unit) = () := rfl
+        rw [hEq, hdef] at hj
+        change 0 ≤ ∑ i : ι, K j i * w i + (if j = k then α else 0) at hj
         by_cases hjk : j = k
         · rw [if_pos hjk] at hj ⊢; linarith
         · rw [if_neg hjk] at hj ⊢; linarith
@@ -745,12 +749,12 @@ lemma tucker_skew_symmetric {ι : Type*} [Fintype ι] [DecidableEq ι]
         intro j
         have hj := hz_v (Sum.inr j)
         rw [PiLp.inner_apply, Fintype.sum_sum_type] at hj
-        simp only [v, Sum.elim_inr, RCLike.inner_apply, conj_trivial, Fintype.sum_unique,
-          ite_mul, neg_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
-          ↓reduceIte] at hj
-        have hα_eq : (if j = k then z (Sum.inr ()) else 0) = (if j = k then α else 0) := rfl
-        change 0 ≤ -u j + (if j = k then z (Sum.inr ()) else 0) at hj
-        rw [hα_eq] at hj
+        simp only [v, Sum.elim_inl, Sum.elim_inr, RCLike.inner_apply, conj_trivial,
+          Fintype.sum_unique, ite_mul, neg_mul, one_mul, zero_mul, Finset.sum_ite_eq',
+          Finset.mem_univ, ↓reduceIte] at hj
+        have hdef : (default : Unit) = () := rfl
+        rw [hdef] at hj
+        change 0 ≤ -u j + (if j = k then α else 0) at hj
         by_cases hjk : j = k
         · rw [if_pos hjk] at hj ⊢; simp only [w]; linarith
         · rw [if_neg hjk] at hj ⊢; simp only [w]; linarith
@@ -935,14 +939,14 @@ theorem minimax_and_lp_duality :
           ∑ q, K (Sum.inr (Sum.inl i)) q * w q = t * (∑ j : Fin n, A i j * xstar j - b i) := by
         intro i
         simp only [Fintype.sum_sum_type, Fintype.sum_unique, K, zero_mul,
-          Finset.sum_const_zero, add_zero, neg_mul, mul_sub, t, xstar]
+          Finset.sum_const_zero, neg_mul, mul_sub, t, xstar]
         have h1 : ∑ j : Fin n, A i j * w (Sum.inl j) =
             w (Sum.inr (Sum.inr ())) * ∑ j : Fin n, A i j * (w (Sum.inl j) / w (Sum.inr (Sum.inr ()))) := by
           rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun j _ => ?_; field_simp [ht_pos.ne']
         linarith
       have hrow_t : ∑ q, K (Sum.inr (Sum.inr ())) q * w q =
           t * (∑ i : Fin m, b i * ystar i - ∑ j : Fin n, c j * xstar j) := by
-        simp only [Fintype.sum_sum_type, Fintype.sum_unique, K, zero_mul,
+        simp only [Fintype.sum_sum_type, K, zero_mul,
           Finset.sum_const_zero, neg_mul, Finset.sum_neg_distrib, add_zero, mul_sub, t, xstar, ystar]
         have h1 : ∑ j : Fin n, c j * w (Sum.inl j) =
             w (Sum.inr (Sum.inr ())) * ∑ j : Fin n, c j * (w (Sum.inl j) / w (Sum.inr (Sum.inr ()))) := by
@@ -1111,19 +1115,19 @@ theorem minimax_and_lp_duality :
       have hAx : ∀ i, 0 ≤ ∑ j, A i j * x j := by
         intro i
         have h := hKw (Sum.inr (Sum.inl i))
-        simp only [Fintype.sum_sum_type, Fintype.sum_unique, K, zero_mul,
-          Finset.sum_const_zero, add_zero, neg_mul, ht0, mul_zero] at h
+        simp only [Fintype.sum_sum_type, K, zero_mul,
+          Finset.sum_const_zero, add_zero, ht0, mul_zero] at h
         exact h
       have hAy : ∀ j, ∑ i, A i j * y i ≤ 0 := by
         intro j
         have h := hKw (Sum.inl j)
-        simp only [Fintype.sum_sum_type, Fintype.sum_unique, K, zero_mul,
+        simp only [Fintype.sum_sum_type, K, zero_mul,
           Finset.sum_const_zero, zero_add, neg_mul, Finset.sum_neg_distrib,
           ht0, mul_zero, add_zero] at h
         linarith
       have hlast : 0 < ∑ i, b i * y i - ∑ j, c j * x j := by
         have h := hsc (Sum.inr (Sum.inr ()))
-        simp only [Fintype.sum_sum_type, Fintype.sum_unique, K, zero_mul,
+        simp only [Fintype.sum_sum_type, K, zero_mul,
           Finset.sum_const_zero, neg_mul, Finset.sum_neg_distrib, ht0, add_zero, zero_add] at h
         linarith
       have hby_le : ∑ i, b i * y i ≤ 0 := by
@@ -1574,15 +1578,17 @@ theorem adversarial_lp_lq_duality :
         _ = ε * linfNorm w := mul_comm _ _
     · obtain ⟨jstar, _, hjstar⟩ := Finset.exists_mem_eq_sup' hne (fun k : Fin n => |w k|)
       let sgn : ℝ := if 0 ≤ w jstar then ε else -ε
-      refine ⟨Pi.single jstar sgn, ?_, ?_⟩
+      let δstar : Fin n → ℝ := Pi.single jstar sgn
+      refine ⟨δstar, ?_, ?_⟩
       · have hsgn_abs : |sgn| = ε := by dsimp [sgn]; split_ifs <;> simp [abs_of_nonneg hε]
+        refine le_of_eq ?_
         rw [l1Norm]
-        calc ∑ j : Fin n, |Pi.single jstar sgn j|
+        calc ∑ j : Fin n, |δstar j|
             = ∑ j : Fin n, if j = jstar then |sgn| else 0 :=
               Finset.sum_congr rfl fun j _ => by
                 by_cases hj : j = jstar
-                · subst hj; simp
-                · simp [hj]
+                · subst hj; simp [δstar]
+                · simp [δstar, hj]
           _ = |sgn| := by simp
           _ = ε := hsgn_abs
       · have hval : w jstar * sgn = ε * |w jstar| := by
@@ -1590,12 +1596,12 @@ theorem adversarial_lp_lq_duality :
           by_cases hj : 0 ≤ w jstar
           · simp [hj, abs_of_nonneg hj, mul_comm]
           · push_neg at hj; simp [not_le.mpr hj, abs_of_neg hj]; ring
-        calc ∑ j : Fin n, w j * Pi.single jstar sgn j
+        calc ∑ j : Fin n, w j * δstar j
             = ∑ j : Fin n, if j = jstar then w jstar * sgn else 0 :=
               Finset.sum_congr rfl fun j _ => by
                 by_cases hj : j = jstar
-                · subst hj; simp
-                · simp [hj]
+                · subst hj; simp [δstar]
+                · simp [δstar, hj]
           _ = w jstar * sgn := by simp
           _ = ε * |w jstar| := hval
           _ = ε * linfNorm w := by simp only [linfNorm, dif_pos hne, hjstar]
@@ -1686,22 +1692,20 @@ theorem duality_submodular_adv_o50_witness :
       refine ⟨fun i => by fin_cases i <;> norm_num [p], ?_⟩
       simp [p, Fin.sum_univ_two]; norm_num
     have hrow : ∀ i : Fin 2, (0 : ℝ) ≤ ∑ j : Fin 2, A i j * p j := by
-      intro i; fin_cases i <;> simp [A, p, Fin.sum_univ_two] <;> norm_num
+      intro i; fin_cases i <;> simp [A, p, Fin.sum_univ_two]
     have hcol : ∀ j : Fin 2, ∑ i : Fin 2, p i * A i j ≤ 0 := by
-      intro j; fin_cases j <;> simp [A, p, Fin.sum_univ_two] <;> norm_num
+      intro j; fin_cases j <;> simp [A, p, Fin.sum_univ_two]
     refine ⟨hp, hrow, hcol, ?_⟩
     intro x' y' v' hx' hy' hx'ge hy'le
     have h1 : v' ≤ 0 := by
       have hsum := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) =>
         mul_le_mul_of_nonneg_left (hx'ge i) (hp.1 i)
-      simp only [Fin.sum_univ_two, A, p, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons] at hsum
+      simp only [Fin.sum_univ_two, A, p, Matrix.cons_val_zero, Matrix.cons_val_one] at hsum
       linarith
     have h2 : 0 ≤ v' := by
       have hsum := Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) =>
         mul_le_mul_of_nonneg_right (hy'le j) (hp.1 j)
-      simp only [Fin.sum_univ_two, A, p, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons] at hsum
+      simp only [Fin.sum_univ_two, A, p, Matrix.cons_val_zero, Matrix.cons_val_one] at hsum
       linarith
     linarith
   · -- Sharp k = 2 submodular set-cover witness
