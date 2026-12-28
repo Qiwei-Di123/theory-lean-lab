@@ -260,8 +260,11 @@ private lemma strictConvexOn_of_hasDerivAt_strictMono {f f' : ℝ → ℝ} {a b 
   have hcont : Continuous f := continuous_iff_continuousAt.mpr fun s => (hderiv s).continuousAt
   rcases lt_or_gt_of_ne hxy with hlt | hgt
   · set z := u * x + v * y
-    have hxz : x < z := by nlinarith
-    have hzy : z < y := by nlinarith
+    have hyx : 0 < y - x := sub_pos.mpr hlt
+    have hzx : z - x = v * (y - x) := by dsimp [z]; linear_combination -x * huv
+    have hyz : y - z = u * (y - x) := by dsimp [z]; linear_combination y * huv
+    have hxz : x < z := by linarith [mul_pos hv hyx]
+    have hzy : z < y := by linarith [mul_pos hu hyx]
     obtain ⟨c1, hc1, hs1⟩ := exists_hasDerivAt_eq_slope f f' hxz hcont.continuousOn
       (fun t _ => hderiv t)
     obtain ⟨c2, hc2, hs2⟩ := exists_hasDerivAt_eq_slope f f' hzy hcont.continuousOn
@@ -272,18 +275,21 @@ private lemma strictConvexOn_of_hasDerivAt_strictMono {f f' : ℝ → ℝ} {a b 
     rw [hs1, hs2] at hlt'
     have h1 : 0 < z - x := sub_pos.mpr hxz
     have h2 : 0 < y - z := sub_pos.mpr hzy
-    have hmul : (f z - f x) * (y - z) < (f y - f z) * (z - x) := by
-      have := (div_lt_div_iff₀ h1 h2).mp hlt'; exact this
-    have hzx : z - x = v * (y - x) := by simp [z]; nlinarith
-    have hyz : y - z = u * (y - x) := by simp [z]; nlinarith
+    have hmul : (f z - f x) * (y - z) < (f y - f z) * (z - x) :=
+      (div_lt_div_iff₀ h1 h2).mp hlt'
     rw [hzx, hyz] at hmul
-    have hyx : 0 < y - x := sub_pos.mpr hlt
-    have hcore : (f z - f x) * u < (f y - f z) * v := by nlinarith
+    have hcore : (f z - f x) * u < (f y - f z) * v := by
+      have : ((f z - f x) * u) * (y - x) < ((f y - f z) * v) * (y - x) := by linarith
+      exact lt_of_mul_lt_mul_right this hyx.le
     simp only [smul_eq_mul]
-    nlinarith
+    have : f z = (u + v) * f z := by rw [huv, one_mul]
+    linarith
   · set z := u * x + v * y
-    have hyz : y < z := by nlinarith
-    have hzx : z < x := by nlinarith
+    have hxy' : 0 < x - y := sub_pos.mpr hgt
+    have hzy' : z - y = u * (x - y) := by dsimp [z]; linear_combination -y * huv
+    have hxz' : x - z = v * (x - y) := by dsimp [z]; linear_combination x * huv
+    have hyz : y < z := by linarith [mul_pos hu hxy']
+    have hzx : z < x := by linarith [mul_pos hv hxy']
     obtain ⟨c1, hc1, hs1⟩ := exists_hasDerivAt_eq_slope f f' hyz hcont.continuousOn
       (fun t _ => hderiv t)
     obtain ⟨c2, hc2, hs2⟩ := exists_hasDerivAt_eq_slope f f' hzx hcont.continuousOn
@@ -296,13 +302,13 @@ private lemma strictConvexOn_of_hasDerivAt_strictMono {f f' : ℝ → ℝ} {a b 
     have h2 : 0 < x - z := sub_pos.mpr hzx
     have hmul : (f z - f y) * (x - z) < (f x - f z) * (z - y) :=
       (div_lt_div_iff₀ h1 h2).mp hlt'
-    have hzy' : z - y = u * (x - y) := by simp [z]; nlinarith
-    have hxz' : x - z = v * (x - y) := by simp [z]; nlinarith
     rw [hzy', hxz'] at hmul
-    have hxy' : 0 < x - y := sub_pos.mpr hgt
-    have hcore : (f z - f y) * v < (f x - f z) * u := by nlinarith
+    have hcore : (f z - f y) * v < (f x - f z) * u := by
+      have : ((f z - f y) * v) * (x - y) < ((f x - f z) * u) * (x - y) := by linarith
+      exact lt_of_mul_lt_mul_right this hxy'.le
     simp only [smul_eq_mul]
-    nlinarith
+    have : f z = (u + v) * f z := by rw [huv, one_mul]
+    linarith
 
 lemma strictConvexOn_pgf {K : ℕ} {p : Fin (K + 1) → ℝ} (hp : IsOffspringPMF p)
     (h2 : ∃ k : Fin (K + 1), 2 ≤ (k : ℕ) ∧ 0 < p k) :
@@ -312,7 +318,7 @@ lemma strictConvexOn_pgf {K : ℕ} {p : Fin (K + 1) → ℝ} (hp : IsOffspringPM
 lemma gwIter_mem_Icc {K : ℕ} {p : Fin (K + 1) → ℝ} (hp : IsOffspringPMF p) (t : ℕ) :
     gwIter p t ∈ Set.Icc 0 1 := by
   induction t with
-  | zero => exact ⟨le_refl 0, by norm_num⟩
+  | zero => simp [gwIter]
   | succ t ih =>
     refine ⟨pgf_nonneg hp ih.1, ?_⟩
     calc pgf p (gwIter p t) ≤ pgf p 1 := pgf_mono hp ih.1 ih.2
@@ -414,7 +420,7 @@ private lemma exists_unique_root_Ico_of_strictConvex {g g' : ℝ → ℝ}
         (nhdsWithin_mono 1 fun x hx => ne_of_lt hx)).congr (fun x => by simp [slope_def_field])
     have hev : ∀ᶠ x in nhdsWithin (1 : ℝ) (Set.Iio 1), 0 < (g x - g 1) / (x - 1) :=
       htend.eventually (lt_mem_nhds hg'1)
-    rw [Metric.eventually_nhdsWithin_iff] at hev
+    rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev
     obtain ⟨δ, hδ, hball⟩ := hev
     set x := max (1 / 2 : ℝ) (1 - δ / 2)
     have hx0 : 0 < x := lt_of_lt_of_le (by norm_num) (le_max_left _ _)
@@ -516,7 +522,8 @@ theorem galton_watson_extinction_phase_transition :
                 pgfDeriv_strictMonoOn hp h2 hc0 (by norm_num) hc.2
             _ = gwMean p := pgfDeriv_one p
             _ = 1 := heq
-      rw [pgf_one hp, hslope] at hslope_lt
+      rw [pgf_one hp] at hslope
+      rw [hslope] at hslope_lt
       have hden : 0 < 1 - s := sub_pos.mpr hs.2
       have hnum : 1 - pgf p s < 1 - s := (div_lt_one hden).mp hslope_lt
       linarith
@@ -556,7 +563,7 @@ theorem galton_watson_extinction_phase_transition :
       constructor
       · intro h0; rw [← pgf_zero p, ← h0, hqfix, h0]
       · intro hp0
-        exact (huniq 0 ⟨⟨le_refl 0, by norm_num⟩, by simp [g, pgf_zero, hp0]⟩).symm
+        exact (huniq 0 ⟨⟨le_refl 0, by norm_num⟩, by simp [g, pgf_zero]; exact hp0⟩).symm
     refine ⟨q, ⟨hqIco, hqfix, hq0_iff, hqLleast, hlim⟩, ?_⟩
     intro r ⟨hrIco, hrfix, _, _, _⟩
     exact huniq r ⟨hrIco, by simp [g, hrfix]⟩
@@ -565,8 +572,10 @@ theorem galton_watson_extinction_phase_transition :
       intro s hs
       have hne : c * (s - 1) ≠ 0 := mul_ne_zero hc.ne' (sub_ne_zero.mpr hs.2.ne)
       have hexp := Real.add_one_lt_exp hne
-      unfold poisPgf
-      nlinarith
+      have hle : s - 1 ≤ c * (s - 1) := by
+        have : 0 ≤ (1 - c) * (1 - s) := mul_nonneg (sub_nonneg.mpr hc1) (sub_nonneg.mpr hs.2.le)
+        linarith
+      unfold poisPgf; linarith
     have hiff : ∀ r ∈ Set.Icc 0 1, poisPgf c r = r ↔ r = 1 := by
       intro r hr
       constructor
@@ -576,7 +585,7 @@ theorem galton_watson_extinction_phase_transition :
       · rintro rfl; simp [poisPgf]
     have hmem : ∀ t, poisIter c t ∈ Set.Icc 0 1 := by
       intro t; induction t with
-      | zero => exact ⟨le_refl 0, by norm_num⟩
+      | zero => simp [poisIter]
       | succ t ih =>
         refine ⟨(Real.exp_pos _).le, ?_⟩
         exact Real.exp_le_one_iff.mpr (mul_nonpos_of_nonneg_of_nonpos hc.le (sub_nonpos.mpr ih.2))
@@ -671,9 +680,19 @@ lemma gw_p1_eq_one_exception :
     | zero => rfl
     | succ t ih => simp [gwIter, hpgf, ih]
   refine ⟨hpmf, hm, hpgf, hiter, ?_⟩
-  simp [hiter]
+  have hfn : gwIter p = fun _ => (0 : ℝ) := funext hiter
+  rw [hfn]; exact tendsto_const_nhds
 
 /-! ## Section 2: Queueing Theory — `M/M/1`, `M/M/c` Erlang-C, Little's Law & Burke Reversibility -/
+
+private lemma tendsto_zero_of_hasSum_nonneg {f : ℕ → ℝ} {a : ℝ}
+    (hf : ∀ n, 0 ≤ f n) (h : HasSum f a) : Tendsto f atTop (nhds 0) := by
+  have ht := (hasSum_iff_tendsto_nat_of_nonneg hf a).mp h
+  have hshift := (tendsto_add_atTop_iff_nat 1).mpr ht
+  have hdiff := hshift.sub ht
+  rw [sub_self] at hdiff
+  refine hdiff.congr fun n => ?_
+  rw [Finset.sum_range_succ]; ring
 
 /-- Stationary distribution of an `M/M/1` queue with traffic intensity `ρ = λ / μ`. -/
 def mm1Pi (ρ : ℝ) (n : ℕ) : ℝ := (1 - ρ) * ρ ^ n
@@ -707,7 +726,10 @@ private lemma one_add_mul_le_pow {δ : ℝ} (hδ : 0 ≤ δ) (n : ℕ) :
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ]; push_cast; nlinarith [pow_nonneg (by linarith : 0 ≤ 1 + δ) n]
+    rw [pow_succ]; push_cast
+    have hmul : (1 + (n : ℝ) * δ) * (1 + δ) ≤ (1 + δ) ^ n * (1 + δ) :=
+      mul_le_mul_of_nonneg_right ih (by linarith)
+    nlinarith [mul_nonneg (Nat.cast_nonneg n) (sq_nonneg δ)]
 
 private lemma choose2_mul_sq_le_pow {δ : ℝ} (hδ : 0 ≤ δ) (n : ℕ) :
     (n : ℝ) * ((n : ℝ) - 1) / 2 * δ ^ 2 ≤ (1 + δ) ^ n := by
@@ -715,7 +737,12 @@ private lemma choose2_mul_sq_le_pow {δ : ℝ} (hδ : 0 ≤ δ) (n : ℕ) :
   | zero => simp
   | succ n ih =>
     have h1 := one_add_mul_le_pow hδ n
-    rw [pow_succ]; push_cast; nlinarith
+    rw [pow_succ]; push_cast
+    have hmul : (1 + (n : ℝ) * δ) * δ ≤ (1 + δ) ^ n * δ :=
+      mul_le_mul_of_nonneg_right h1 hδ
+    have halg : ((n : ℝ) + 1) * ((n : ℝ) + 1 - 1) / 2 * δ ^ 2 =
+        (n : ℝ) * ((n : ℝ) - 1) / 2 * δ ^ 2 + (n : ℝ) * δ ^ 2 := by ring
+    linarith [ih, hmul, hδ]
 
 private lemma choose3_mul_cube_le_pow {δ : ℝ} (hδ : 0 ≤ δ) (n : ℕ) :
     (n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) / 6 * δ ^ 3 ≤ (1 + δ) ^ n := by
@@ -723,7 +750,13 @@ private lemma choose3_mul_cube_le_pow {δ : ℝ} (hδ : 0 ≤ δ) (n : ℕ) :
   | zero => simp
   | succ n ih =>
     have h2 := choose2_mul_sq_le_pow hδ n
-    rw [pow_succ]; push_cast; nlinarith
+    rw [pow_succ]; push_cast
+    have hmul : (n : ℝ) * ((n : ℝ) - 1) / 2 * δ ^ 2 * δ ≤ (1 + δ) ^ n * δ :=
+      mul_le_mul_of_nonneg_right h2 hδ
+    have halg : ((n : ℝ) + 1) * ((n : ℝ) + 1 - 1) * ((n : ℝ) + 1 - 2) / 6 * δ ^ 3 =
+        (n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) / 6 * δ ^ 3 +
+          (n : ℝ) * ((n : ℝ) - 1) / 2 * δ ^ 2 * δ := by ring
+    linarith [ih, hmul]
 
 private lemma tendsto_nat_sq_mul_pow_zero {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) :
     Tendsto (fun n : ℕ => (n : ℝ) ^ 2 * ρ ^ n) atTop (nhds 0) := by
@@ -743,9 +776,14 @@ private lemma tendsto_nat_sq_mul_pow_zero {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : �
     have hlow : (n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) / 6 * δ ^ 3 ≤ (ρ ^ n)⁻¹ := by
       rw [← inv_pow, ← hinv]; exact choose3_mul_cube_le_pow hδ.le n
     have hlow_simp : (n : ℝ) ^ 3 / 24 * δ ^ 3 ≤ (ρ ^ n)⁻¹ := by
-      have : (n : ℝ) / 2 ≤ (n : ℝ) - 1 := by linarith
-      have : (n : ℝ) / 2 ≤ (n : ℝ) - 2 := by linarith
-      nlinarith
+      have ha : (n : ℝ) / 2 ≤ (n : ℝ) - 1 := by linarith
+      have hb : (n : ℝ) / 2 ≤ (n : ℝ) - 2 := by linarith
+      have hprod : ((n : ℝ) / 2) * ((n : ℝ) / 2) ≤ ((n : ℝ) - 1) * ((n : ℝ) - 2) :=
+        mul_le_mul ha hb (by linarith) (by linarith)
+      have hcube : (n : ℝ) ^ 3 / 24 ≤ (n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) / 6 := by
+        have := mul_le_mul_of_nonneg_left hprod (by linarith : 0 ≤ (n : ℝ))
+        linarith
+      exact le_trans (mul_le_mul_of_nonneg_right hcube (pow_pos hδ 3).le) hlow
     have hρn : 0 < ρ ^ n := pow_pos hpos n
     have hbound : (n : ℝ) ^ 2 * ρ ^ n ≤ 24 / ((n : ℝ) * δ ^ 3) := by
       have hmul : (n : ℝ) ^ 3 / 24 * δ ^ 3 * ρ ^ n ≤ 1 := by
@@ -753,13 +791,13 @@ private lemma tendsto_nat_sq_mul_pow_zero {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : �
               mul_le_mul_of_nonneg_right hlow_simp hρn.le
           _ = 1 := inv_mul_cancel₀ hρn.ne'
       have hden : 0 < (n : ℝ) * δ ^ 3 := mul_pos (by linarith) (pow_pos hδ 3)
-      rw [le_div_iff₀ hden]; nlinarith
+      rw [le_div_iff₀ hden]; linarith
     have hltε : 24 / ((n : ℝ) * δ ^ 3) < ε := by
       have hden : 0 < (n : ℝ) * δ ^ 3 := mul_pos (by linarith) (pow_pos hδ 3)
       have hεden : 0 < ε * δ ^ 3 := mul_pos hε (pow_pos hδ 3)
       rw [div_lt_iff₀ hden]
       have := (div_lt_iff₀ hεden).mp hnε
-      nlinarith
+      linarith
     rw [Real.dist_eq, sub_zero, abs_of_nonneg (mul_nonneg (sq_nonneg _) hρn.le)]
     exact lt_of_le_of_lt hbound hltε
 
@@ -801,7 +839,7 @@ private lemma mm1_hasSum_first_moment {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 
   have h1ρ : 0 < 1 - ρ := sub_pos.mpr hρ1
   have hgeom : Tendsto (fun N : ℕ => ∑ n ∈ Finset.range (N + 1), ρ ^ n) atTop (nhds (1 - ρ)⁻¹) :=
     (tendsto_add_atTop_iff_nat 1).mpr
-      ((hasSum_iff_tendsto_nat_of_nonneg (fun n => pow_nonneg hρ0 n)).mp
+      ((hasSum_iff_tendsto_nat_of_nonneg (fun n => pow_nonneg hρ0 n) (1 - ρ)⁻¹).mp
         (hasSum_geometric_of_lt_one hρ0 hρ1))
   have htail : Tendsto (fun N : ℕ => (N : ℝ) * ρ ^ (N + 1)) atTop (nhds 0) := by
     have := (tendsto_nat_mul_pow_zero hρ0 hρ1).mul_const ρ
@@ -817,8 +855,8 @@ private lemma mm1_hasSum_first_moment {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 
     rw [← mm1_first_moment_partial ρ N, Finset.mul_sum]
     refine Finset.sum_congr rfl fun n _ => by unfold mm1Pi; ring
   exact (hasSum_iff_tendsto_nat_of_nonneg
-    (fun n => mul_nonneg (Nat.cast_nonneg n) (mul_nonneg h1ρ.le (pow_nonneg hρ0 n)))).mpr
-    ((tendsto_add_atTop_iff_nat 1).mp hlim)
+    (fun n => mul_nonneg (Nat.cast_nonneg n) (mul_nonneg h1ρ.le (pow_nonneg hρ0 n)))
+    (ρ / (1 - ρ))).mpr ((tendsto_add_atTop_iff_nat 1).mp hlim)
 
 private lemma mm1_hasSum_falling2 {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) :
     HasSum (fun n : ℕ => (n : ℝ) * ((n : ℝ) - 1) * mm1Pi ρ n) (2 * ρ ^ 2 / (1 - ρ) ^ 2) := by
@@ -826,8 +864,8 @@ private lemma mm1_hasSum_falling2 {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) :
   have hfirst : Tendsto (fun N : ℕ => ∑ n ∈ Finset.range N, (n : ℝ) * ρ ^ n)
       atTop (nhds (ρ / (1 - ρ) ^ 2)) := by
     have h := (hasSum_iff_tendsto_nat_of_nonneg
-      (fun n => mul_nonneg (Nat.cast_nonneg n) (mul_nonneg h1ρ.le (pow_nonneg hρ0 n)))).mp
-      (mm1_hasSum_first_moment hρ0 hρ1)
+      (fun n => mul_nonneg (Nat.cast_nonneg n) (mul_nonneg h1ρ.le (pow_nonneg hρ0 n)))
+      (ρ / (1 - ρ))).mp (mm1_hasSum_first_moment hρ0 hρ1)
     have hdiv := h.const_mul (1 - ρ)⁻¹
     convert hdiv using 1
     · funext N; rw [Finset.mul_sum]
@@ -857,7 +895,8 @@ private lemma mm1_hasSum_falling2 {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) :
       | zero => simp
       | succ m => push_cast; nlinarith
     exact mul_nonneg hkk (mul_nonneg h1ρ.le (pow_nonneg hρ0 n))
-  exact (hasSum_iff_tendsto_nat_of_nonneg hnn).mpr ((tendsto_add_atTop_iff_nat 1).mp hlim)
+  exact (hasSum_iff_tendsto_nat_of_nonneg hnn (2 * ρ ^ 2 / (1 - ρ) ^ 2)).mpr
+    ((tendsto_add_atTop_iff_nat 1).mp hlim)
 
 lemma mmcWeight_detailed_balance {c : ℕ} {lam μ : ℝ} (hc : 0 < c) (hμ : 0 < μ) (n : ℕ) :
     mmcWeight c (lam / μ) n * lam =
@@ -866,30 +905,37 @@ lemma mmcWeight_detailed_balance {c : ℕ} {lam μ : ℝ} (hc : 0 < c) (hμ : 0 
   have hlam : lam = a * μ := (div_mul_cancel₀ lam hμ.ne').symm
   by_cases h1 : n + 1 < c
   · have hn : n < c := Nat.lt_of_succ_lt h1
-    have hmin : min (n + 1) c = n + 1 := Nat.min_eq_left h1.le
+    have hmin : min ((n : ℝ) + 1) (c : ℝ) = (n : ℝ) + 1 :=
+      min_eq_left (by exact_mod_cast h1.le)
     simp only [mmcWeight, hn, h1, ite_true, hmin]
-    have hfac : (Nat.factorial (n + 1) : ℝ) = ((n + 1 : ℕ) : ℝ) * (Nat.factorial n : ℝ) := by
-      exact_mod_cast Nat.factorial_succ n
+    have hfac : (Nat.factorial (n + 1) : ℝ) = ((n : ℝ) + 1) * (Nat.factorial n : ℝ) := by
+      have := Nat.factorial_succ n
+      exact_mod_cast this
     have hfac0 : (Nat.factorial n : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
-    have hn10 : ((n + 1 : ℕ) : ℝ) ≠ 0 := by positivity
+    have hn10 : (n : ℝ) + 1 ≠ 0 := by positivity
     rw [hfac, pow_succ, hlam]
     field_simp
   · have hge : c ≤ n + 1 := Nat.le_of_not_lt h1
-    have hmin : min (n + 1) c = c := Nat.min_eq_right hge
     by_cases h2 : n < c
     · have heq : n + 1 = c := by omega
       subst heq
-      simp only [mmcWeight, h2, lt_irrefl, ite_false, ite_true, Nat.sub_self, pow_zero, mul_one,
-        Nat.min_self]
-      have hfac : (Nat.factorial (n + 1) : ℝ) = ((n + 1 : ℕ) : ℝ) * (Nat.factorial n : ℝ) := by
-        exact_mod_cast Nat.factorial_succ n
+      simp only [mmcWeight, h2, lt_irrefl, ite_false, ite_true, Nat.sub_self, pow_zero, mul_one]
+      have hmin' : min ((n : ℝ) + 1) ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by
+        push_cast; exact min_self _
+      rw [hmin']
+      have hfac : (Nat.factorial (n + 1) : ℝ) = ((n : ℝ) + 1) * (Nat.factorial n : ℝ) := by
+        have := Nat.factorial_succ n
+        exact_mod_cast this
       have hfac0 : (Nat.factorial n : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
-      have hn10 : ((n + 1 : ℕ) : ℝ) ≠ 0 := by positivity
+      have hn10 : (n : ℝ) + 1 ≠ 0 := by positivity
       rw [hfac, pow_succ, hlam]
       field_simp
     · have hge' : c ≤ n := Nat.le_of_not_lt h2
       have hsub : n + 1 - c = (n - c) + 1 := by omega
-      simp only [mmcWeight, h2, h1, ite_false, hmin, hsub]
+      simp only [mmcWeight, h2, h1, ite_false, hsub]
+      have hmin' : min ((n : ℝ) + 1) (c : ℝ) = (c : ℝ) :=
+        min_eq_right (by exact_mod_cast hge)
+      rw [hmin']
       have hfac0 : (Nat.factorial c : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero c
       have hc0 : (c : ℝ) ≠ 0 := by exact_mod_cast hc.ne'
       rw [pow_succ, pow_succ, hlam]
@@ -910,7 +956,7 @@ lemma mmcWeight_hasSum {c : ℕ} {a : ℝ} (hc : 0 < c) (ha : 0 ≤ a) (hρ1 : a
     ring
   have hgeom : Tendsto (fun N : ℕ => ∑ k ∈ Finset.range N, (a / c) ^ k)
       atTop (nhds (1 - a / c)⁻¹) :=
-    (hasSum_iff_tendsto_nat_of_nonneg (fun k => pow_nonneg hρ0 k)).mp
+    (hasSum_iff_tendsto_nat_of_nonneg (fun k => pow_nonneg hρ0 k) (1 - a / c)⁻¹).mp
       (hasSum_geometric_of_lt_one hρ0 hρ1)
   have hlim_shift : Tendsto (fun N : ℕ => ∑ n ∈ Finset.range (c + N), mmcWeight c a n)
       atTop (nhds (mmcZ c a)) := by
@@ -927,7 +973,8 @@ lemma mmcWeight_hasSum {c : ℕ} {a : ℝ} (hc : 0 < c) (ha : 0 ≤ a) (hρ1 : a
       simp [mmcWeight, Finset.mem_range.mp hk]
     · rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun k _ => (htail_eq k).symm
-  exact (hasSum_iff_tendsto_nat_of_nonneg hnn).mpr ((tendsto_add_atTop_iff_nat c).mp hlim_shift)
+  exact (hasSum_iff_tendsto_nat_of_nonneg hnn (mmcZ c a)).mpr
+    ((tendsto_add_atTop_iff_nat c).mp hlim_shift)
 
 /-- **Sample-Path Little's Law**: for any finite set of jobs `J` arriving at `a i` and departing
 at `d i` within `[0, T]` (`T > 0`), the time-average occupancy equals `(arrival rate) × (mean
@@ -979,18 +1026,21 @@ lemma sample_path_little_law {ι : Type*} (J : Finset ι) (a d : ι → ℝ) {T 
     have hv1 : (∫ t in (0 : ℝ)..a i, jobInd i t) = 0 := by
       rw [intervalIntegral.integral_of_le h0a]
       have := MeasureTheory.setIntegral_congr_fun (μ := MeasureTheory.volume) measurableSet_Ioc
-        (f := jobInd i) (g := fun _ => (0 : ℝ)) (fun t ht => by simp [jobInd, not_lt.mpr ht.2])
+        (f := jobInd i) (g := fun _ => (0 : ℝ))
+        (fun t ht => if_neg (fun h => (not_lt.mpr ht.2) h.1))
       simpa using this
     have hv2 : (∫ t in a i..d i, jobInd i t) = d i - a i := by
       rw [intervalIntegral.integral_of_le had]
       have := MeasureTheory.setIntegral_congr_fun (μ := MeasureTheory.volume) measurableSet_Ioc
-        (f := jobInd i) (g := fun _ => (1 : ℝ)) (fun t ht => by simp [jobInd, ht.1, ht.2])
+        (f := jobInd i) (g := fun _ => (1 : ℝ))
+        (fun t ht => if_pos ⟨ht.1, ht.2⟩)
       rw [this, MeasureTheory.setIntegral_const, smul_eq_mul, mul_one,
         MeasureTheory.Measure.real, Real.volume_Ioc, ENNReal.toReal_ofReal (sub_nonneg.mpr had)]
     have hv3 : (∫ t in d i..T, jobInd i t) = 0 := by
       rw [intervalIntegral.integral_of_le hdT]
       have := MeasureTheory.setIntegral_congr_fun (μ := MeasureTheory.volume) measurableSet_Ioc
-        (f := jobInd i) (g := fun _ => (0 : ℝ)) (fun t ht => by simp [jobInd, not_le.mpr ht.1])
+        (f := jobInd i) (g := fun _ => (0 : ℝ))
+        (fun t ht => if_neg (fun h => (not_le.mpr ht.1) h.2))
       simpa using this
     rw [← intervalIntegral.integral_add_adjacent_intervals (hi1.trans hi2) hi3,
       ← intervalIntegral.integral_add_adjacent_intervals hi1 hi2, hv1, hv2, hv3]
@@ -1050,9 +1100,7 @@ theorem queueing_mm1_mmc_and_little_law :
       have h1ρ : 0 < 1 - ρ := sub_pos.mpr hρ1
       have hsum1 : HasSum (mm1Pi ρ) 1 := by
         have h := (hasSum_geometric_of_lt_one hρ0.le hρ1).mul_left (1 - ρ)
-        convert h using 1
-        · funext n; rfl
-        · field_simp
+        rwa [mul_inv_cancel₀ h1ρ.ne'] at h
       have hmean := mm1_hasSum_first_moment hρ0.le hρ1
       have hfall := mm1_hasSum_falling2 hρ0.le hρ1
       have hsq : HasSum (fun n : ℕ => (n : ℝ) ^ 2 * mm1Pi ρ n) (ρ * (1 + ρ) / (1 - ρ) ^ 2) := by
@@ -1068,10 +1116,13 @@ theorem queueing_mm1_mmc_and_little_law :
         · funext n; ring
         · simp only [L]; field_simp; ring
       have hflux : HasSum (fun n : ℕ => mm1Pi ρ n * (if 0 < n then μ else 0)) lam := by
+        have hμlam : μ - lam ≠ 0 := by
+          have := (div_lt_one hμ).mp hρ1; linarith
         have h := (hasSum_geometric_of_lt_one hρ0.le hρ1).mul_left ((1 - ρ) * ρ * μ)
-        have hval : (1 - ρ) * ρ * μ * (1 - ρ)⁻¹ = lam := by simp only [ρ]; field_simp
+        have hval : (1 - ρ) * ρ * μ * (1 - ρ)⁻¹ = lam := by
+          simp only [ρ]; field_simp; exact div_self hμlam
         rw [hval] at h
-        have hg := (hasSum_iff_tendsto_nat_of_nonneg (fun k => by positivity)).mp h
+        have hg := (hasSum_iff_tendsto_nat_of_nonneg (fun k => by positivity) lam).mp h
         have hlim : Tendsto (fun N : ℕ =>
             ∑ n ∈ Finset.range (N + 1), mm1Pi ρ n * (if 0 < n then μ else 0)) atTop (nhds lam) := by
           refine hg.congr fun N => ?_
@@ -1081,7 +1132,7 @@ theorem queueing_mm1_mmc_and_little_law :
           simp only [Nat.succ_pos, ite_true, mm1Pi, pow_succ]
           ring
         exact (hasSum_iff_tendsto_nat_of_nonneg (fun n => by
-          unfold mm1Pi; split_ifs <;> positivity)).mpr ((tendsto_add_atTop_iff_nat 1).mp hlim)
+          unfold mm1Pi; split_ifs <;> positivity) lam).mpr ((tendsto_add_atTop_iff_nat 1).mp hlim)
       have hμlam : μ - lam ≠ 0 := by
         have : lam < μ := by
           have := (div_lt_one hμ).mp hρ1; exact this
@@ -1102,7 +1153,7 @@ theorem queueing_mm1_mmc_and_little_law :
             have hlam_ge : μ ≤ lam := (one_le_div hμ).mp hρ1
             nlinarith [hπ0 n, hπ0 (n + 1)]
           exact le_trans ih hstep
-      have htend := hsum.tendsto_atTop_zero
+      have htend := tendsto_zero_of_hasSum_nonneg hπ0 hsum
       have hπ0_eq : π 0 = 0 := by
         by_contra hne
         have hpos : 0 < π 0 := lt_of_le_of_ne (hπ0 0) (Ne.symm hne)
@@ -1117,7 +1168,7 @@ theorem queueing_mm1_mmc_and_little_law :
         | succ n ih =>
           have := hdb n; rw [ih, zero_mul] at this
           exact (mul_eq_zero.mp this.symm).resolve_right hμ.ne'
-      have hzero : HasSum π 0 := by simp [hall0, hasSum_zero]
+      have hzero : HasSum π 0 := by rw [show π = 0 from funext hall0]; exact hasSum_zero
       exact zero_ne_one (hzero.unique hsum)
   · intro c lam μ hc hlam hμ a ρ
     have hcpos : (0 : ℝ) < (c : ℝ) := by exact_mod_cast hc
@@ -1164,10 +1215,11 @@ theorem queueing_mm1_mmc_and_little_law :
           rw [pow_add, div_pow]; ring
         · unfold erlangC; ring
       have hflux : HasSum (fun n : ℕ => mmcPi c a n * ((min n c : ℝ) * μ)) lam := by
+        have hpi_nn : ∀ n, 0 ≤ mmcPi c a n := fun n => by
+          unfold mmcPi mmcWeight; split_ifs <;> positivity
         have hlim : Tendsto (fun N : ℕ =>
             ∑ n ∈ Finset.range (N + 1), mmcPi c a n * ((min n c : ℝ) * μ)) atTop (nhds lam) := by
-          have h1 := ((hasSum_iff_tendsto_nat_of_nonneg (fun n => by
-            unfold mmcPi mmcWeight; split_ifs <;> positivity)).mp hsum1).mul_const lam
+          have h1 := ((hasSum_iff_tendsto_nat_of_nonneg hpi_nn 1).mp hsum1).mul_const lam
           rw [one_mul] at h1
           refine h1.congr fun N => ?_
           rw [Finset.sum_range_succ', Finset.sum_mul]
@@ -1179,8 +1231,8 @@ theorem queueing_mm1_mmc_and_little_law :
               mmcWeight c a k / mmcZ c a * lam := by
             rw [div_mul_eq_mul_div, div_mul_eq_mul_div, hstep]
           exact this.symm
-        exact (hasSum_iff_tendsto_nat_of_nonneg (fun n => by
-          unfold mmcPi mmcWeight; split_ifs <;> positivity)).mpr
+        exact (hasSum_iff_tendsto_nat_of_nonneg
+          (fun n => mul_nonneg (hpi_nn n) (by positivity)) lam).mpr
           ((tendsto_add_atTop_iff_nat 1).mp hlim)
       have hlit : (erlangC c a * ρ / (1 - ρ) + a) = lam * ((erlangC c a * ρ / (1 - ρ) + a) / lam) ∧
           erlangC c a * ρ / (1 - ρ) = lam * ((erlangC c a * ρ / (1 - ρ)) / lam) :=
@@ -1193,7 +1245,8 @@ theorem queueing_mm1_mmc_and_little_law :
         | succ k ih =>
           have hstep : π (c + k) ≤ π (c + k + 1) := by
             have := hdbπ (c + k)
-            have hmin : min (c + k + 1) c = c := Nat.min_eq_right (by omega)
+            have hmin : min ((↑(c + k) : ℝ) + 1) (c : ℝ) = (c : ℝ) := by
+              exact_mod_cast Nat.min_eq_right (by omega : c ≤ c + k + 1)
             rw [hmin] at this
             have hlam_ge : (c : ℝ) * μ ≤ lam := (one_le_div (mul_pos hcpos hμ)).mp hρ1
             nlinarith [hπ0 (c + k), hπ0 (c + k + 1)]
@@ -1201,7 +1254,7 @@ theorem queueing_mm1_mmc_and_little_law :
       have hπc_eq : π c = 0 := by
         by_contra hne
         have hpos : 0 < π c := lt_of_le_of_ne (hπ0 c) (Ne.symm hne)
-        obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.mp hsum.tendsto_atTop_zero) (π c) hpos
+        obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.mp (tendsto_zero_of_hasSum_nonneg hπ0 hsum)) (π c) hpos
         have hlt := hN (c + N) (Nat.le_add_left N c)
         rw [Real.dist_eq, sub_zero, abs_of_nonneg (hπ0 (c + N))] at hlt
         linarith [hge N]
@@ -1213,7 +1266,7 @@ theorem queueing_mm1_mmc_and_little_law :
           have hsub : c - (k + 1) + 1 = c - k := by omega
           have := hdbπ (c - (k + 1))
           rw [hsub, h1, zero_mul] at this
-          exact (mul_eq_zero.mp this.symm).resolve_right hlam.ne'
+          exact (mul_eq_zero.mp this).resolve_right hlam.ne'
       have hπ0_eq : π 0 = 0 := by simpa using hdown c (le_refl c)
       have hall0 : ∀ n, π n = 0 := fun n => by
         induction n with
@@ -1223,14 +1276,14 @@ theorem queueing_mm1_mmc_and_little_law :
           have hminpos : 0 < (min (n + 1) c : ℝ) := by
             exact_mod_cast Nat.lt_min.mpr ⟨Nat.succ_pos n, hc⟩
           exact (mul_eq_zero.mp this.symm).resolve_right (mul_pos hminpos hμ).ne'
-      have hzero : HasSum π 0 := by simp [hall0, hasSum_zero]
+      have hzero : HasSum π 0 := by rw [show π = 0 from funext hall0]; exact hasSum_zero
       exact zero_ne_one (hzero.unique hsum)
     · intro path
       induction path with
       | nil =>
         intro s₀ s₁
-        simp only [List.reverse_nil, List.zipWith_cons_cons, List.zipWith_nil_left,
-          List.prod_cons, List.prod_nil, mul_one]
+        simp only [List.reverse_nil, List.nil_append, List.zipWith, List.prod_cons,
+          List.prod_nil, mul_one]
         exact hrev s₀ s₁
       | cons mid rest ih =>
         intro s₀ s₁
@@ -1363,12 +1416,12 @@ theorem eigen_replicator_mutator_error_threshold {σ μ : ℝ} (hσ : 1 < σ) (h
   · intro L Q
     have hQpos : 0 < Q := pow_pos h1μ0 L
     have hlog_iff : Q * σ > 1 ↔ (L : ℝ) < eigenLmax σ μ := by
-      rw [← Real.log_pos_iff (mul_pos hQpos (by linarith)).le,
+      rw [gt_iff_lt, ← Real.log_pos_iff (mul_pos hQpos (by linarith)).le,
         Real.log_mul hQpos.ne' (by linarith), Real.log_pow]
       unfold eigenLmax
       rw [lt_div_iff₀ hneglog]
       constructor <;> intro h <;> linarith
-    exact ⟨hlog_iff, by rw [← not_lt, hlog_iff, not_lt]⟩
+    exact ⟨hlog_iff, by rw [← not_lt, ← gt_iff_lt, hlog_iff, not_lt]⟩
   · unfold eigenLmax
     have hμle : μ ≤ -Real.log (1 - μ) := by
       have := Real.add_one_le_exp (-μ)
@@ -1384,16 +1437,19 @@ theorem eigen_replicator_mutator_error_threshold {σ μ : ℝ} (hσ : 1 < σ) (h
         have hlin : HasDerivAt (fun u => -(Q * σ - 1) * u) (-(Q * σ - 1)) s := by
           simpa using (hasDerivAt_id s).const_mul (-(Q * σ - 1))
         have hexp := (Real.hasDerivAt_exp _).comp s hlin
-        exact ((hode s hs).mul hexp).congr_deriv (by unfold eigenField; ring)
+        exact ((hode s hs).mul hexp).congr_deriv (by
+          dsimp only [Function.comp, id, eigenField]; ring)
       have hnp : ∀ s ∈ Set.Icc 0 t, -(σ - 1) * (x s) ^ 2 * Real.exp (-(Q * σ - 1) * s) ≤ 0 :=
         fun s _ => by
-          have := Real.exp_pos (-(Q * σ - 1) * s)
-          nlinarith [sq_nonneg (x s)]
+          have hex : 0 ≤ Real.exp (-(Q * σ - 1) * s) := (Real.exp_pos _).le
+          have hσx : 0 ≤ (σ - 1) * (x s) ^ 2 := mul_nonneg (by linarith) (sq_nonneg (x s))
+          have hprod : 0 ≤ (σ - 1) * (x s) ^ 2 * Real.exp (-(Q * σ - 1) * s) := mul_nonneg hσx hex
+          linarith
       have hle := le_of_nonpos_deriv ht hgd hnp
       simp only [g, mul_zero, Real.exp_zero, mul_one] at hle
       have hexp_pos := Real.exp_pos ((Q * σ - 1) * t)
       have hinv : Real.exp (-(Q * σ - 1) * t) * Real.exp ((Q * σ - 1) * t) = 1 := by
-        rw [← Real.exp_add]; simp
+        rw [← Real.exp_add]; congr 1; ring
       calc x t = x t * (Real.exp (-(Q * σ - 1) * t) * Real.exp ((Q * σ - 1) * t)) := by rw [hinv, mul_one]
         _ = (x t * Real.exp (-(Q * σ - 1) * t)) * Real.exp ((Q * σ - 1) * t) := by ring
         _ ≤ x 0 * Real.exp ((Q * σ - 1) * t) := mul_le_mul_of_nonneg_right hle hexp_pos.le
@@ -1412,9 +1468,13 @@ theorem eigen_replicator_mutator_error_threshold {σ μ : ℝ} (hσ : 1 < σ) (h
       have hxt : x t ≠ 0 := (hpos t ⟨ht, le_refl t⟩).ne'
       have hinv : (x t)⁻¹ = (1 + (σ - 1) * x 0 * t) / x 0 := by
         have : (x t)⁻¹ = (x 0)⁻¹ + (σ - 1) * t := by linarith
-        rw [this]; field_simp; ring
+        rw [this]; field_simp
       have hden : 1 + (σ - 1) * x 0 * t ≠ 0 := by
-        have := hpos 0 ⟨le_refl 0, ht⟩; positivity
+        have hx0pos := hpos 0 ⟨le_refl 0, ht⟩
+        have hterm : 0 ≤ (σ - 1) * x 0 * t := by
+          have : 0 ≤ σ - 1 := by linarith
+          positivity
+        linarith
       rw [← inv_inv (x t), hinv, inv_div]
     · intro hsup hpos
       set xStar := (Q * σ - 1) / (σ - 1)
@@ -1432,14 +1492,14 @@ theorem eigen_replicator_mutator_error_threshold {σ μ : ℝ} (hσ : 1 < σ) (h
           have := ((hode s hs).inv hxs).const_mul xStar |>.sub_const 1
           exact this.congr_deriv (by ring)
         exact (h1.mul hexp).congr_deriv (by
-          unfold eigenField
+          dsimp only [Function.comp, id, eigenField]
           have hσ1 : σ - 1 ≠ 0 := by linarith
           simp only [xStar, r]
           field_simp; ring)
       have hconst := hasDerivAt_const_of_zero_deriv ht hgd
       simp only [g, mul_zero, Real.exp_zero, mul_one] at hconst
       have hinv : Real.exp (r * t) * Real.exp (-r * t) = 1 := by
-        rw [← Real.exp_add]; simp
+        rw [← Real.exp_add]; congr 1; ring
       have heq : xStar / x t - 1 = (xStar / x 0 - 1) * Real.exp (-r * t) := by
         calc xStar / x t - 1 = ((xStar / x t - 1) * Real.exp (r * t)) * Real.exp (-r * t) := by
               rw [mul_assoc, hinv, mul_one]
@@ -1455,7 +1515,8 @@ theorem eigen_replicator_mutator_error_threshold {σ μ : ℝ} (hσ : 1 < σ) (h
     have hfd : ∀ x, HasDerivAt (eigenField σ Q) ((Q * σ - 1) - 2 * (σ - 1) * x) x := fun x => by
       unfold eigenField
       exact ((hasDerivAt_id x).mul ((hasDerivAt_const x (Q * σ - 1)).sub
-        ((hasDerivAt_id x).const_mul (σ - 1)))).congr_deriv (by ring)
+        ((hasDerivAt_id x).const_mul (σ - 1)))).congr_deriv (by
+          dsimp only [id]; ring)
     have h0 := hfd 0
     have hS := hfd xStar
     have hσ1 : σ - 1 ≠ 0 := by linarith
@@ -1612,18 +1673,41 @@ theorem braess_paradox_and_d51_witness :
       rw [this]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
     have hsq3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
     have hcub : pgf pCub ((Real.sqrt 3 - 1) / 2) = (Real.sqrt 3 - 1) / 2 := by
-      simp only [pgf, Fin.sum_univ_four, pCub, Fin.isValue]
-      norm_num
-      nlinarith
+      unfold pgf
+      rw [Fin.sum_univ_four]
+      have hp0 : pCub 0 = 1 / 3 := rfl
+      have hp1 : pCub 1 = 0 := rfl
+      have hp2 : pCub 2 = 0 := rfl
+      have hp3 : pCub 3 = 2 / 3 := rfl
+      rw [hp0, hp1, hp2, hp3]
+      change (1 / 3 : ℝ) * ((Real.sqrt 3 - 1) / 2) ^ 0 +
+          0 * ((Real.sqrt 3 - 1) / 2) ^ 1 +
+          0 * ((Real.sqrt 3 - 1) / 2) ^ 2 +
+          (2 / 3) * ((Real.sqrt 3 - 1) / 2) ^ 3 = (Real.sqrt 3 - 1) / 2
+      have h3 : Real.sqrt 3 ^ 3 = 3 * Real.sqrt 3 := by rw [pow_succ, hsq3]
+      calc (1 / 3 : ℝ) * ((Real.sqrt 3 - 1) / 2) ^ 0 +
+            0 * ((Real.sqrt 3 - 1) / 2) ^ 1 +
+            0 * ((Real.sqrt 3 - 1) / 2) ^ 2 +
+            (2 / 3) * ((Real.sqrt 3 - 1) / 2) ^ 3
+          = (1 / 3) + (1 / 12) * (Real.sqrt 3 ^ 3 - 3 * Real.sqrt 3 ^ 2 + 3 * Real.sqrt 3 - 1) := by ring
+        _ = (1 / 3) + (1 / 12) * (3 * Real.sqrt 3 - 3 * 3 + 3 * Real.sqrt 3 - 1) := by rw [h3, hsq3]
+        _ = (Real.sqrt 3 - 1) / 2 := by ring
     have hcrit_pmf : IsOffspringPMF pCrit :=
-      ⟨fun k => by fin_cases k <;> norm_num [pCrit], by simp [Fin.sum_univ_three, pCrit]⟩
-    have hcrit_m : gwMean pCrit = 1 := by simp [gwMean, Fin.sum_univ_three, pCrit]; norm_num
+      ⟨fun k => by fin_cases k <;> norm_num [pCrit],
+       by rw [Fin.sum_univ_three]; have h0 : pCrit 0 = 1/2 := rfl; have h1 : pCrit 1 = 0 := rfl; have h2 : pCrit 2 = 1/2 := rfl; rw [h0, h1, h2]; norm_num⟩
+    have hcrit_m : gwMean pCrit = 1 := by
+      unfold gwMean; rw [Fin.sum_univ_three]; have h0 : pCrit 0 = 1/2 := rfl; have h1 : pCrit 1 = 0 := rfl; have h2 : pCrit 2 = 1/2 := rfl; rw [h0, h1, h2]; norm_num
     have hcrit_fix : ∀ r ∈ Set.Icc 0 1, pgf pCrit r = r ↔ r = 1 := by
-      intro r hr
-      simp only [pgf, Fin.sum_univ_three, pCrit, Fin.isValue]
-      norm_num
+      intro r _
+      unfold pgf
+      rw [Fin.sum_univ_three]
+      have h0 : pCrit 0 = 1/2 := rfl; have h1 : pCrit 1 = 0 := rfl; have h2 : pCrit 2 = 1/2 := rfl
+      rw [h0, h1, h2]
+      change (1 / 2 : ℝ) * r ^ 0 + 0 * r ^ 1 + (1 / 2 : ℝ) * r ^ 2 = r ↔ r = 1
       constructor
-      · intro h; nlinarith [hr.1, hr.2]
+      · intro h
+        have hsq : (r - 1) ^ 2 = 0 := by ring_nf at h ⊢; linarith
+        exact eq_of_sub_eq_zero (sq_eq_zero_iff.mp hsq)
       · rintro rfl; norm_num
     have hpois : poisPgf 2 (1 / 2) < 1 / 2 := by
       unfold poisPgf
