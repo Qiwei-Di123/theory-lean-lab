@@ -1,4 +1,5 @@
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
@@ -91,10 +92,10 @@ lemma contraction_of_jacobian {E : Type*} [NormedAddCommGroup E] [InnerProductSp
   have hanti : AntitoneOn g (Set.Icc 0 1) :=
     antitoneOn_of_deriv_nonpos (convex_Icc 0 1)
       (fun s hs => (hg_d s hs).continuousAt.continuousWithinAt)
-      (fun s hs => (hg_d s (Set.Ioo_subset_Icc_self hs)).differentiableAt.differentiableWithinAt)
+      (fun s hs => (hg_d s (interior_subset hs)).differentiableAt.differentiableWithinAt)
       (fun s hs => by
-        rw [(hg_d s (Set.Ioo_subset_Icc_self hs)).deriv]
-        linarith [hjac s (Set.Ioo_subset_Icc_self hs)])
+        rw [(hg_d s (interior_subset hs)).deriv]
+        linarith [hjac s (interior_subset hs)])
   have hle := hanti ⟨le_refl 0, zero_le_one⟩ ⟨zero_le_one, le_refl 1⟩ zero_le_one
   have hg0 : g 0 = inner ℝ (x - y) (F y) := by simp [g]
   have hg1 : g 1 = inner ℝ (x - y) (F x) + c * ‖x - y‖ ^ 2 := by simp [g]
@@ -182,7 +183,7 @@ theorem contraction_entrainment_and_bendixson :
       le_antisymm (by nlinarith) (sq_nonneg _)
     exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp h0))
   -- 3. Sharp ISS perturbation tube via `√(‖w‖² + ε)` as `ε → 0⁺`
-  · intro E _ _ F d c x y hc hD hcon hd hx hy t ht
+  · intro E _ _ F d c D x y hc hD hcon hd hx hy t ht
     have h_eps : ∀ ε : ℝ, 0 < ε →
         Real.sqrt (‖x t - y t‖ ^ 2 + ε) ≤
           Real.exp (-c * t) * Real.sqrt (‖x 0 - y 0‖ ^ 2 + ε) +
@@ -296,8 +297,8 @@ theorem contraction_entrainment_and_bendixson :
         rw [dist_eq_norm, mul_comm]; exact hstep 0 k
     obtain ⟨xStar, hlim⟩ := cauchySeq_tendsto_of_complete hcauchy
     have hcont : Continuous Φ :=
-      (LipschitzWith.of_dist_le_mul fun a b => by
-        simpa [dist_eq_norm] using hLip a b).continuous
+      (LipschitzWith.of_dist_le_mul (K := Real.toNNReal L) fun a b => by
+        simpa [dist_eq_norm, Real.coe_toNNReal L hL_nn] using hLip a b).continuous
     have hfix : Φ xStar = xStar := by
       have h1 : Tendsto (fun k => Φ (Φ^[k] 0)) atTop (𝓝 (Φ xStar)) :=
         hcont.continuousAt.tendsto.comp hlim
@@ -311,25 +312,27 @@ theorem contraction_entrainment_and_bendixson :
       intro x₀ k
       have hLk : L ^ k = Real.exp (-c * (k : ℝ) * T) := by
         simp only [L, ← Real.exp_nat_mul]; congr 1; ring
-      rw [← hLk]
-      induction k with
-      | zero => simp
-      | succ m ih =>
-        rw [Function.iterate_succ_apply', ← hfix]
-        calc ‖Φ (Φ^[m] x₀) - Φ xStar‖
-            ≤ L * ‖Φ^[m] x₀ - xStar‖ := hLip _ _
-          _ ≤ L * (L ^ m * ‖x₀ - xStar‖) := mul_le_mul_of_nonneg_left ih hL_nn
-          _ = L ^ (m + 1) * ‖x₀ - xStar‖ := by ring
+      have hpow : ∀ m : ℕ, ‖Φ^[m] x₀ - xStar‖ ≤ L ^ m * ‖x₀ - xStar‖ := by
+        intro m
+        induction m with
+        | zero => simp
+        | succ m ih =>
+          rw [Function.iterate_succ_apply', ← hfix]
+          calc ‖Φ (Φ^[m] x₀) - Φ xStar‖
+              ≤ L * ‖Φ^[m] x₀ - xStar‖ := hLip _ _
+            _ ≤ L * (L ^ m * ‖x₀ - xStar‖) := mul_le_mul_of_nonneg_left ih hL_nn
+            _ = L ^ (m + 1) * ‖x₀ - xStar‖ := by ring
+      rw [← hLk]; exact hpow k
     refine ⟨xStar, ⟨hfix, hgeom⟩, fun y ⟨hyfix, _⟩ => ?_⟩
     have h := hLip y xStar
     rw [hyfix, hfix] at h
     have h0 : ‖y - xStar‖ = 0 := le_antisymm (by nlinarith [norm_nonneg (y - xStar)]) (norm_nonneg _)
     exact sub_eq_zero.mp (norm_eq_zero.mp h0)
   -- 5. 2D Bendixson–Dulac obstruction
-  · intro f₁ f₂ ρ _ T γ _ _ hIneg hgreen
+  · intro f₁ f₂ ρ _ I T γ _ _ hIneg hgreen
     have hzero : ∫ t in (0 : ℝ)..T,
         ρ (γ t) * (f₁ (γ t) * f₂ (γ t) - f₂ (γ t) * f₁ (γ t)) = 0 := by
-      simp [sub_self]
+      simp
     linarith
 
 /-! ### 2. Kuramoto Coupled Oscillators: Gradient Flow, Order Parameter & Hemisphere Locking -/
@@ -359,20 +362,47 @@ lemma mul_sin_ge_of_abs_le {δ x : ℝ} (hδ0 : 0 < δ) (hδpi : δ < Real.pi)
     (hx : |x| ≤ Real.pi - δ) :
     (Real.sin δ / (Real.pi - δ)) * x ^ 2 ≤ x * Real.sin x := by
   have hpiδ_pos : 0 < Real.pi - δ := by linarith
+  have hnum_le0 : ∀ y : ℝ, 0 ≤ y → y ≤ Real.pi → y * Real.cos y - Real.sin y ≤ 0 := by
+    intro y hy0 hypi
+    let g : ℝ → ℝ := fun s => s * Real.cos s - Real.sin s
+    have hgd : ∀ s, HasDerivAt g (-s * Real.sin s) s := fun s => by
+      have h := ((hasDerivAt_id s).mul (Real.hasDerivAt_cos s)).sub (Real.hasDerivAt_sin s)
+      convert h using 1; ring
+    have hanti : AntitoneOn g (Set.Icc 0 Real.pi) :=
+      antitoneOn_of_deriv_nonpos (convex_Icc 0 Real.pi)
+        (fun s _ => (hgd s).continuousAt.continuousWithinAt)
+        (fun s _ => (hgd s).differentiableAt.differentiableWithinAt)
+        (fun s hs => by
+          have hs' := interior_subset hs
+          rw [(hgd s).deriv]
+          exact mul_nonpos_of_nonpos_of_nonneg (by linarith [hs'.1])
+            (Real.sin_nonneg_of_mem_Icc hs'))
+    have hle := hanti ⟨le_refl 0, le_of_lt Real.pi_pos⟩ ⟨hy0, hypi⟩ hy0
+    simpa [g] using hle
   have hnonneg : ∀ y : ℝ, 0 ≤ y → y ≤ Real.pi - δ →
       (Real.sin δ / (Real.pi - δ)) * y ≤ Real.sin y := by
     intro y hy0 hy1
-    have hconc := Real.strictConcaveOn_sin_Icc.concaveOn
-    have ht0 : 0 ≤ y / (Real.pi - δ) := div_nonneg hy0 (le_of_lt hpiδ_pos)
-    have ht1 : 0 ≤ 1 - y / (Real.pi - δ) := by
-      rw [sub_nonneg]; exact (div_le_one hpiδ_pos).mpr hy1
-    have htsum : (1 - y / (Real.pi - δ)) + y / (Real.pi - δ) = 1 := by ring
-    have hc := hconc.2 ⟨le_refl 0, le_of_lt Real.pi_pos⟩
-      ⟨le_of_lt hpiδ_pos, by linarith⟩ ht1 ht0 htsum
-    simp only [smul_eq_mul, mul_zero, zero_add, Real.sin_zero, Real.sin_pi_sub] at hc
-    have harg : y / (Real.pi - δ) * (Real.pi - δ) = y := div_mul_cancel₀ y (ne_of_gt hpiδ_pos)
-    rw [harg] at hc
-    linarith [show y / (Real.pi - δ) * Real.sin δ = (Real.sin δ / (Real.pi - δ)) * y by ring]
+    by_cases hyz : y = 0
+    · simp [hyz]
+    have hy_pos : 0 < y := lt_of_le_of_ne hy0 (Ne.symm hyz)
+    let q : ℝ → ℝ := fun s => Real.sin s / s
+    have hqd : ∀ s, 0 < s → HasDerivAt q ((s * Real.cos s - Real.sin s) / s ^ 2) s := by
+      intro s hs
+      have h := (Real.hasDerivAt_sin s).div (hasDerivAt_id s) (ne_of_gt hs)
+      convert h using 1; ring
+    have hanti : AntitoneOn q (Set.Icc y (Real.pi - δ)) :=
+      antitoneOn_of_deriv_nonpos (convex_Icc y (Real.pi - δ))
+        (fun s hs => (hqd s (lt_of_lt_of_le hy_pos hs.1)).continuousAt.continuousWithinAt)
+        (fun s hs => (hqd s (lt_of_lt_of_le hy_pos (interior_subset hs).1)).differentiableAt.differentiableWithinAt)
+        (fun s hs => by
+          have hs' := interior_subset hs
+          have hsp : 0 < s := lt_of_lt_of_le hy_pos hs'.1
+          rw [(hqd s hsp).deriv]
+          exact div_nonpos_of_nonpos_of_nonneg
+            (hnum_le0 s (le_of_lt hsp) (by linarith [hs'.2])) (sq_nonneg s))
+    have hle := hanti ⟨le_refl y, hy1⟩ ⟨hy1, le_refl _⟩ hy1
+    simp only [q, Real.sin_pi_sub] at hle
+    exact (le_div_iff₀ hy_pos).mp hle
   by_cases h0 : 0 ≤ x
   · have hle : x ≤ Real.pi - δ := by rwa [abs_of_nonneg h0] at hx
     have := mul_le_mul_of_nonneg_left (hnonneg x h0 hle) h0
@@ -444,7 +474,7 @@ theorem kuramoto_gradient_order_and_hemisphere_locking {N : ℕ} (hN : 0 < N)
       simpa using hc
     have hcos_d : -(∑ i : Fin N, ∑ j : Fin N, -Real.sin (θ t j - θ t i) *
         (kuramotoField N K ω (θ t) j - kuramotoField N K ω (θ t) i)) =
-        2 * ∑ i : Fin N, kuramotoField N K ω (θ t) i *
+        -2 * ∑ i : Fin N, kuramotoField N K ω (θ t) i *
           ∑ j : Fin N, Real.sin (θ t j - θ t i) := by
       set v := kuramotoField N K ω (θ t)
       have ha : ∑ i : Fin N, ∑ j : Fin N, Real.sin (θ t j - θ t i) * v j =
@@ -482,7 +512,7 @@ theorem kuramoto_gradient_order_and_hemisphere_locking {N : ℕ} (hN : 0 < N)
       simp_rw [hpt, Finset.sum_add_distrib, ← Finset.mul_sum]
     have hc2 : (K / (2 * (N : ℝ))) * ∑ i : Fin N, ∑ j : Fin N,
         -Real.sin (θ t j - θ t i) * (kuramotoField N K ω (θ t) j - kuramotoField N K ω (θ t) i) =
-        -(K / (N : ℝ)) * ∑ i : Fin N, kuramotoField N K ω (θ t) i *
+        (K / (N : ℝ)) * ∑ i : Fin N, kuramotoField N K ω (θ t) i *
           ∑ j : Fin N, Real.sin (θ t j - θ t i) := by
       have hmul := congrArg (fun x => (K / (2 * (N : ℝ))) * x) hcos_d
       field_simp [hN_ne] at hmul ⊢
@@ -520,7 +550,7 @@ theorem kuramoto_gradient_order_and_hemisphere_locking {N : ℕ} (hN : 0 < N)
         (1 / (N : ℝ)) * ∑ j : Fin N, Real.sin (θ t j) * Real.cos (θ t i) -
         (1 / (N : ℝ)) * ∑ j : Fin N, Real.cos (θ t j) * Real.sin (θ t i) by
           simp_rw [mul_assoc, ← Finset.sum_mul]]
-      rw [hsub]; field_simp [ne_of_gt hK, hN_ne]
+      rw [hsub]; field_simp [ne_of_gt hK, hN_ne]; ring
     have hmean0 : ∑ i : Fin N, (S t * Real.cos (θ t i) - C t * Real.sin (θ t i)) = 0 := by
       simp_rw [hproj, ← Finset.sum_div, kuramotoField, add_sub_cancel_left,
         ← Finset.mul_sum, hsin_sum_zero, mul_zero, zero_div]
@@ -539,12 +569,11 @@ theorem kuramoto_gradient_order_and_hemisphere_locking {N : ℕ} (hN : 0 < N)
           (∑ i : Fin N, C t * Real.sin (θ t i) *
             kuramotoField N K (fun _ => ω₀) (θ t) i)) := by
         simp only [pow_one, Finset.mul_sum]
-        rw [show (2 / (N : ℝ)) * _ = _ from rfl]
-        simp_rw [← Finset.sum_sub_distrib, Finset.mul_sum]
-        rw [← Finset.sum_add_distrib]
+        rw [← Finset.sum_sub_distrib, Finset.mul_sum, ← Finset.sum_add_distrib]
         exact Finset.sum_congr rfl fun i _ => by ring
       rw [h1, ← Finset.sum_sub_distrib]
       congr 1; exact Finset.sum_congr rfl fun i _ => by ring
+    simp only [Nat.cast_ofNat, show (2 : ℕ) - 1 = 1 by rfl]
     rw [hlhs]
     have hshift : ∑ i : Fin N, kuramotoField N K (fun _ => ω₀) (θ t) i *
           (S t * Real.cos (θ t i) - C t * Real.sin (θ t i)) =
@@ -585,10 +614,12 @@ theorem kuramoto_gradient_order_and_hemisphere_locking {N : ℕ} (hN : 0 < N)
       intro s
       have hs : HasDerivAt (fun u => phaseVar N (θ u))
           (∑ i : Fin N, 2 * (θ s i - m s) * (kuramotoField N K (fun _ => ω₀) (θ s) i - ω₀)) s := by
-        unfold phaseVar
+        have hfn : (fun u => phaseVar N (θ u)) = fun u => ∑ i : Fin N, (θ u i - m u) ^ 2 := by
+          ext u; rfl
+        rw [hfn]
         refine HasDerivAt.fun_sum fun i _ => ?_
-        have hd := (hODE s i).sub (hm_d s)
-        simpa [pow_one] using hd.pow 2
+        have hd := ((hODE s i).sub (hm_d s)).pow 2
+        convert hd using 1; ring
       convert hs using 1
       simp_rw [kuramotoField, add_sub_cancel_left]
       have hkill_m : ∑ i : Fin N, m s * ∑ j : Fin N, Real.sin (θ s j - θ s i) = 0 := by
@@ -634,7 +665,7 @@ theorem kuramoto_gradient_order_and_hemisphere_locking {N : ℕ} (hN : 0 < N)
         simp [phaseVar, μ, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       have hs2 : ∑ i : Fin N, ∑ j : Fin N, (φ i - μ) ^ 2 = (N : ℝ) * phaseVar N φ := by
         simp [phaseVar, μ, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-          ← Finset.sum_mul, mul_comm]
+          Finset.mul_sum]
       have hs3 : ∑ i : Fin N, ∑ j : Fin N, 2 * (φ j - μ) * (φ i - μ) = 0 := by
         refine Finset.sum_eq_zero fun i _ => ?_
         rw [show ∑ j : Fin N, 2 * (φ j - μ) * (φ i - μ) =
@@ -657,7 +688,7 @@ theorem kuramoto_gradient_order_and_hemisphere_locking {N : ℕ} (hN : 0 < N)
         (fun s _ => (hg_d s).continuousAt.continuousWithinAt)
         (fun s _ => (hg_d s).differentiableAt.differentiableWithinAt)
         (fun s hs => by
-          have hs' : s ∈ Set.Icc 0 t := Set.Ioo_subset_Icc_self hs
+          have hs' : s ∈ Set.Icc 0 t := interior_subset hs
           rw [(hg_d s).deriv]
           refine mul_nonpos_of_nonneg_of_nonpos (le_of_lt (Real.exp_pos _)) ?_
           have hbd : α * ∑ i : Fin N, ∑ j : Fin N, (θ s j - θ s i) ^ 2 ≤
@@ -692,7 +723,7 @@ trichotomy at **`K_c = |Δω|`** (supercritical locking `±√(K² - Δω²)`, c
 subcritical non-vanishing drift), exact tangent half-angle antiderivative on `(-π, π)`, and
 exact beating period **`T = 2π / √(Δω² - K²)`**! -/
 theorem adler_bifurcation_and_two_oscillator_period :
-    (∀ (K : ℝ) (ω θ : ℝ → Fin 2 → ℝ),
+    (∀ (K : ℝ) (ω : Fin 2 → ℝ) (θ : ℝ → Fin 2 → ℝ),
       (∀ t i, HasDerivAt (fun s => θ s i) (kuramotoField 2 K ω (θ t) i) t) →
       ∀ t, HasDerivAt (fun s => θ s 0 - θ s 1)
         ((ω 0 - ω 1) - K * Real.sin (θ t 0 - θ t 1)) t) ∧
@@ -752,19 +783,21 @@ theorem adler_bifurcation_and_two_oscillator_period :
       convert hder φStar using 1; rw [hcos]; field_simp [ne_of_gt hK_pos]
     · refine ⟨by rw [Real.sin_pi_sub, hsin]; field_simp [ne_of_gt hK_pos]; ring, ?_⟩
       convert hder (Real.pi - φStar) using 1
-      rw [Real.cos_pi_sub, hcos]; field_simp [ne_of_gt hK_pos]; ring
+      rw [Real.cos_pi_sub, hcos]; field_simp [ne_of_gt hK_pos]
   -- 3. Critical saddle-node (`|Δω| = K`)
   · intro dω K hK heq
     have hder : ∀ φ, HasDerivAt (fun x => dω - K * Real.sin x) (-K * Real.cos φ) φ := fun φ => by
       convert (hasDerivAt_const φ dω).sub ((Real.hasDerivAt_sin φ).const_mul K) using 1; ring
+    dsimp only
     by_cases h0 : 0 ≤ dω
     · have hd : dω = K := by rwa [abs_of_nonneg h0] at heq
-      simp only [h0, ↓reduceIte, Real.sin_pi_div_two, mul_one, hd, sub_self, true_and]
+      rw [if_pos h0]
+      refine ⟨by rw [Real.sin_pi_div_two, mul_one, hd, sub_self], ?_⟩
       convert hder (Real.pi / 2) using 1; rw [Real.cos_pi_div_two]; ring
     · have hd : dω = -K := by
         have := abs_of_neg (not_le.mp h0); linarith
-      simp only [h0, ↓reduceIte, Real.sin_neg, Real.sin_pi_div_two, mul_neg, mul_one, hd,
-        sub_neg_eq_add, neg_add_cancel, true_and]
+      rw [if_neg h0]
+      refine ⟨by rw [Real.sin_neg, Real.sin_pi_div_two, mul_neg, mul_one, hd]; ring, ?_⟩
       convert hder (-(Real.pi / 2)) using 1; rw [Real.cos_neg, Real.cos_pi_div_two]; ring
   -- 4. Subcritical beating drift & exact period `2π / √(Δω² - K²)`
   · intro dω K hK hlt
@@ -773,6 +806,9 @@ theorem adler_bifurcation_and_two_oscillator_period :
     set α := Real.sqrt (dω ^ 2 - K ^ 2)
     have hα_pos : 0 < α := Real.sqrt_pos.mpr hα_sq_pos
     have hα_sq : α ^ 2 = dω ^ 2 - K ^ 2 := Real.sq_sqrt (le_of_lt hα_sq_pos)
+    have hden_pos_all : ∀ φ : ℝ, 0 < dω - K * Real.sin φ := fun φ => by
+      have : K * Real.sin φ ≤ K * 1 := mul_le_mul_of_nonneg_left (Real.sin_le_one φ) hK
+      linarith
     have hder : ∀ φ : ℝ, -Real.pi < φ → φ < Real.pi →
         HasDerivAt (adlerAntideriv dω K) (1 / (dω - K * Real.sin φ)) φ := by
       intro φ hlo hhi
@@ -793,12 +829,12 @@ theorem adler_bifurcation_and_two_oscillator_period :
         rwa [show 2 * (φ / 2) = φ by ring] at this
       have hpyth : Real.sin (φ / 2) ^ 2 + Real.cos (φ / 2) ^ 2 = 1 :=
         Real.sin_sq_add_cos_sq (φ / 2)
-      have hden_pos : 0 < dω - K * Real.sin φ := by
-        have := Real.sin_le_one φ; nlinarith
+      have hden_pos := hden_pos_all φ
       rw [Real.tan_eq_sin_div_cos, hsin_half]
       field_simp [ne_of_gt hα_pos, hcos_ne, ne_of_gt hden_pos]
       nlinarith [hα_sq, hpyth]
-    refine ⟨fun φ => ⟨by nlinarith [Real.sin_le_one φ], by linarith⟩, hder, ?_⟩
+    refine ⟨fun φ => ⟨by
+      have := mul_le_mul_of_nonneg_left (Real.sin_le_one φ) hK; linarith, by linarith⟩, hder, ?_⟩
     -- Integrate over `[-π + ε, π - ε]` via FTC and let `ε → 0⁺`
     have hftc : ∀ ε : ℝ, 0 < ε → ε < Real.pi →
         ∫ φ in (-Real.pi + ε)..(Real.pi - ε), 1 / (dω - K * Real.sin φ) =
@@ -815,24 +851,25 @@ theorem adler_bifurcation_and_two_oscillator_period :
           (Set.uIcc (-Real.pi + ε) (Real.pi - ε)) := by
         refine ContinuousOn.div continuousOn_const
           (continuous_const.sub (continuous_const.mul Real.continuous_sin)).continuousOn
-          fun φ _ => ne_of_gt (by nlinarith [Real.sin_le_one φ])
+          fun φ _ => ne_of_gt (hden_pos_all φ)
       exact intervalIntegral.integral_eq_sub_of_hasDerivAt hd_int hcont.intervalIntegrable
     have htan_hi : Tendsto (fun ε : ℝ => Real.tan ((Real.pi - ε) / 2)) (𝓝[>] 0) atTop := by
       have hcos_tend : Tendsto (fun ε : ℝ => Real.cos ((Real.pi - ε) / 2)) (𝓝[>] 0) (𝓝[>] 0) := by
         refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
         · have hc : Continuous (fun ε : ℝ => Real.cos ((Real.pi - ε) / 2)) := by fun_prop
           have h0 : Real.cos ((Real.pi - 0) / 2) = 0 := by simp [Real.cos_pi_div_two]
-          rw [← h0]; exact hc.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+          exact (h0 ▸ hc.continuousAt.tendsto).mono_left nhdsWithin_le_nhds
         · filter_upwards [Ioo_mem_nhdsGT Real.pi_pos] with ε ⟨hε0, hεpi⟩
           exact Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩
       have hsin_tend : Tendsto (fun ε : ℝ => Real.sin ((Real.pi - ε) / 2)) (𝓝[>] 0) (𝓝 1) := by
         have hc : Continuous (fun ε : ℝ => Real.sin ((Real.pi - ε) / 2)) := by fun_prop
         have h0 : Real.sin ((Real.pi - 0) / 2) = 1 := by simp [Real.sin_pi_div_two]
-        rw [← h0]; exact hc.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+        exact (h0 ▸ hc.continuousAt.tendsto).mono_left nhdsWithin_le_nhds
       have hq : Tendsto (fun ε : ℝ => Real.sin ((Real.pi - ε) / 2) *
           (Real.cos ((Real.pi - ε) / 2))⁻¹) (𝓝[>] 0) atTop :=
         hsin_tend.pos_mul_atTop zero_lt_one (tendsto_inv_nhdsGT_zero.comp hcos_tend)
-      refine hq.congr fun ε => by rw [Real.tan_eq_sin_div_cos, div_eq_mul_inv]
+      refine hq.congr fun ε => ?_
+      rw [Real.tan_eq_sin_div_cos, div_eq_mul_inv]
     have htan_lo : Tendsto (fun ε : ℝ => Real.tan ((-Real.pi + ε) / 2)) (𝓝[>] 0) atBot := by
       have hneg : Tendsto (fun ε : ℝ => -Real.tan ((Real.pi - ε) / 2)) (𝓝[>] 0) atBot :=
         tendsto_neg_atTop_atBot.comp htan_hi
@@ -846,10 +883,10 @@ theorem adler_bifurcation_and_two_oscillator_period :
       ((htan_lo.const_mul_atBot hdω_pos).atBot_add tendsto_const_nhds).atBot_div_const hα_pos
     have hatan_hi : Tendsto (fun ε : ℝ => adlerAntideriv dω K (Real.pi - ε))
         (𝓝[>] 0) (𝓝 ((2 / α) * (Real.pi / 2))) :=
-      (Real.tendsto_arctan_atTop.comp harg_hi).const_mul (2 / α) |>.mono_right (nhds_mono nhdsWithin_le_nhds)
+      (Real.tendsto_arctan_atTop.comp harg_hi).mono_right nhdsWithin_le_nhds |>.const_mul (2 / α)
     have hatan_lo : Tendsto (fun ε : ℝ => adlerAntideriv dω K (-Real.pi + ε))
         (𝓝[>] 0) (𝓝 ((2 / α) * (-(Real.pi / 2)))) :=
-      (Real.tendsto_arctan_atBot.comp harg_lo).const_mul (2 / α) |>.mono_right (nhds_mono nhdsWithin_le_nhds)
+      (Real.tendsto_arctan_atBot.comp harg_lo).mono_right nhdsWithin_le_nhds |>.const_mul (2 / α)
     have hdiff := hatan_hi.sub hatan_lo
     have hval : (2 / α) * (Real.pi / 2) - (2 / α) * (-(Real.pi / 2)) = 2 * Real.pi / α := by ring
     rw [hval] at hdiff
@@ -912,14 +949,26 @@ theorem contraction_kuramoto_d47_witness :
       have hsin2 : Real.sin (4 * Real.pi / 3) = -(Real.sqrt 3 / 2) := by
         rw [show 4 * Real.pi / 3 = Real.pi / 3 + Real.pi by ring, Real.sin_add_pi,
           Real.sin_pi_div_three]
-      fin_cases i <;>
-        simp only [kuramotoField, Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, Nat.cast_ofNat, zero_add]
-      · rw [sub_self, Real.sin_zero, sub_zero, sub_zero, hsin1, hsin2]; ring
-      · rw [show (0 : ℝ) - 2 * Real.pi / 3 = -(2 * Real.pi / 3) by ring, Real.sin_neg,
+      have hv0 : (![0, 2 * Real.pi / 3, 4 * Real.pi / 3] : Fin 3 → ℝ) 0 = 0 := rfl
+      have hv1 : (![0, 2 * Real.pi / 3, 4 * Real.pi / 3] : Fin 3 → ℝ) 1 = 2 * Real.pi / 3 := rfl
+      have hv2 : (![0, 2 * Real.pi / 3, 4 * Real.pi / 3] : Fin 3 → ℝ) 2 = 4 * Real.pi / 3 := rfl
+      fin_cases i
+      · simp only [kuramotoField, Fin.sum_univ_three, Nat.cast_ofNat, zero_add]
+        change (1 / 3 : ℝ) * (Real.sin (0 - 0) + Real.sin (2 * Real.pi / 3 - 0) +
+          Real.sin (4 * Real.pi / 3 - 0)) = 0
+        rw [sub_self, Real.sin_zero, sub_zero, sub_zero, hsin1, hsin2]; ring
+      · simp only [kuramotoField, Fin.sum_univ_three, Nat.cast_ofNat, zero_add]
+        change (1 / 3 : ℝ) * (Real.sin (0 - 2 * Real.pi / 3) +
+          Real.sin (2 * Real.pi / 3 - 2 * Real.pi / 3) +
+          Real.sin (4 * Real.pi / 3 - 2 * Real.pi / 3)) = 0
+        rw [show (0 : ℝ) - 2 * Real.pi / 3 = -(2 * Real.pi / 3) by ring, Real.sin_neg,
           sub_self, Real.sin_zero,
           show 4 * Real.pi / 3 - 2 * Real.pi / 3 = 2 * Real.pi / 3 by ring, hsin1]; ring
-      · rw [show (0 : ℝ) - 4 * Real.pi / 3 = -(4 * Real.pi / 3) by ring, Real.sin_neg,
+      · simp only [kuramotoField, Fin.sum_univ_three, Nat.cast_ofNat, zero_add]
+        change (1 / 3 : ℝ) * (Real.sin (0 - 4 * Real.pi / 3) +
+          Real.sin (2 * Real.pi / 3 - 4 * Real.pi / 3) +
+          Real.sin (4 * Real.pi / 3 - 4 * Real.pi / 3)) = 0
+        rw [show (0 : ℝ) - 4 * Real.pi / 3 = -(4 * Real.pi / 3) by ring, Real.sin_neg,
           show 2 * Real.pi / 3 - 4 * Real.pi / 3 = -(2 * Real.pi / 3) by ring, Real.sin_neg,
           sub_self, Real.sin_zero, hsin1, hsin2]; ring
   -- 3. Acute-arc rate factor at `δ = π/2`
@@ -929,12 +978,9 @@ theorem contraction_kuramoto_d47_witness :
     have hphi : Real.arcsin ((1 : ℝ) / 2) = Real.pi / 6 := Real.arcsin_eq_of_sin_eq
       (by rw [Real.sin_pi_div_six]) ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
     have h3 : (2 : ℝ) ^ 2 - (1 : ℝ) ^ 2 = 3 := by norm_num
-    refine ⟨?_, ?_, ?_, ?_, by rw [h3]⟩
-    · simpa [hphi] using h.2.2.1.1
-    · simpa [hphi, h3] using h.2.2.1.2
-    · have : Real.pi - Real.pi / 6 = 5 * Real.pi / 6 := by ring
-      simpa [hphi, this] using h.2.2.2.1
-    · have : Real.pi - Real.pi / 6 = 5 * Real.pi / 6 := by ring
-      simpa [hphi, h3, this] using h.2.2.2.2
+    have h5 : Real.pi - Real.pi / 6 = 5 * Real.pi / 6 := by ring
+    dsimp only at h
+    rw [hphi, h3, h5] at h
+    refine ⟨h.2.2.1.1, h.2.2.1.2, h.2.2.2.1, h.2.2.2.2, by rw [h3]⟩
 
 end TheoryLab.NNSubRiemannian.D47
