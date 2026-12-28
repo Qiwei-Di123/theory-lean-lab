@@ -20,11 +20,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `a58d78a`, committed `2026-12-28 14:33:20 +0000`)
-- **Generated**: `2026-12-28 14:37 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 239 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `239` Lean files (`189,606` lines), **`1501`** public `theorem` declarations, **`793`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b5a610a`, committed `2026-12-28 15:13:03 +0000`)
+- **Generated**: `2026-12-28 15:18 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 238 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `238` Lean files (`188,696` lines), **`1494`** public `theorem` declarations, **`791`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
 
 ---
 ## All 52 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
@@ -4846,7 +4846,7 @@ theorem rado_edmonds_matroid_greedy_iff_and_o52_witness :
 ```
 
 ### `O53` — O53 (`O-17` | NEW Level-2 Frontier: EXP3 Adversarial Bandits, SVRG Variance Reduction, Zeroth-Order Smoothing & Prophet / Secretary Online Selection)
-*File*: `TheoryLab/NNSubRiemannian/O53EXP3SVRGZerothOrderAndProphet.lean` (1447 lines | 6 theorems, 2 lemmas, 12 defs)
+*File*: `TheoryLab/NNSubRiemannian/O53EXP3SVRGZerothOrderAndProphet.lean` (1504 lines | 6 theorems, 2 lemmas, 12 defs)
 
 ```lean
 theorem exp3_adversarial_bandit_regret {K : ℕ} (hK : 1 ≤ K) :
@@ -4932,7 +4932,7 @@ theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
 theorem prophet_secretary_and_o53_witness :
     (∀ (ℓ : ℕ → Fin 2 → ℝ), (∀ t i, 0 ≤ ℓ t i) → (∀ t i, ℓ t i ≤ 1) → ∀ iStar : Fin 2,
       exp3Loss (Real.sqrt (2 * Real.log 2 / 16)) ℓ 8 0 - ∑ t ∈ Finset.range 8, ℓ t iStar ≤
-        4 * Real.sqrt (Real.log 2)) ∧
+        4 * Real.sqrt (2 * Real.log 2)) ∧
     (1 / ((1 : ℝ) * (1 / (10 * 10)) * (1 - 2 * 10 * (1 / (10 * 10))) * 500) +
       2 * 10 * (1 / (10 * 10)) / (1 - 2 * 10 * (1 / (10 * 10))) = 1 / 2) ∧
     (let A : Fin 2 → Fin 2 → ℝ := ![![2, 1], ![1, 2]]

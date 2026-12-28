@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "a58d78a",
-  "commit_date": "2026-12-28 14:33:20 +0000",
-  "generated_at": "2026-12-28 14:37 UTC",
+  "commit_sha": "b5a610a",
+  "commit_date": "2026-12-28 15:13:03 +0000",
+  "generated_at": "2026-12-28 15:18 UTC",
   "integrity_passed": true,
-  "total_lean_files": 239,
-  "total_lines": 189606,
-  "total_theorems": 1501,
-  "total_lemmas": 793,
+  "total_lean_files": 238,
+  "total_lines": 188696,
+  "total_theorems": 1494,
+  "total_lemmas": 791,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 51,
     "O": 52,
     "D": 51,
-    "M": 52
+    "M": 51
   },
   "recent_modules": [
+    {
+      "id": "O53",
+      "title": "O53 (`O-17` | NEW Level-2 Frontier: EXP3 Adversarial Bandits, SVRG Variance Reduction, Zeroth-Order Smoothing & Prophet / Secretary Online Selection)",
+      "theorems": 6,
+      "file": "TheoryLab/NNSubRiemannian/O53EXP3SVRGZerothOrderAndProphet.lean"
+    },
     {
       "id": "D52",
       "title": "D52 (`D-17` | NEW Level-2 Frontier: Li–Yorke Period-3 Chaos, Derrida REM Freezing Transition, Harris–FKG/Russo/Self-Duality Percolation & Abelian Sandpile / Moran Voter Dynamics)",
@@ -71,26 +77,20 @@
       "title": "D50 (`D-15` | NEW Level-2 Frontier: Lorenz Dissipative Chaos, Hopf Bifurcations, Lotka–Volterra & SIR/SIS `R₀ = 1`)",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/D50LorenzHopfLotkaVolterraAndSIR.lean"
-    },
-    {
-      "id": "A50",
-      "title": "A50 (`A-15` | NEW Level-2 Frontier: Hamiltonian/Symplectic Neural Nets, Continuous Adjoint ODEs & RealNVP Flows)",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/A50HamiltonianSymplecticAdjointAndRealNVP.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 128.9,
-      "est_tokens": 37058
+      "size_kb": 129.9,
+      "est_tokens": 37320
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 41.8,
-      "est_tokens": 11501
+      "size_kb": 42.4,
+      "est_tokens": 11623
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -102,7 +102,7 @@
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
       "size_kb": 290.9,
-      "est_tokens": 78563
+      "est_tokens": 78564
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -113,8 +113,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 311.8,
-      "est_tokens": 84492
+      "size_kb": 308.1,
+      "est_tokens": 83484
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1377.3,
-      "est_tokens": 374144
+      "size_kb": 1373.6,
+      "est_tokens": 373137
     }
   }
 }

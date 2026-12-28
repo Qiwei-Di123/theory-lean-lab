@@ -7265,3 +7265,44 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 237 个 Lean 文件，开辟全新 `D-17` 前沿！已队列化 `O53` [`O-17`：EXP3 对抗赌博机、SVRG 线性收敛、零阶 Rademacher 平滑与先知/秘书在线选择]，一举集齐 Tier-17 四件套 `{M-17, A-17, D-17, O-17}`！**）。
 ---
 
+## 2026-12-28 · O53 验真卡片：【开辟全新 Level-2 前沿 `O-17` · **第 238 个 Lean 文件！集齐 Tier-17 四件套！**】EXP3 对抗赌博机、SVRG 方差缩减线性收敛、零阶 Rademacher 平滑与先知/秘书在线选择
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**8/8 公开定理与引理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**，仅 5 条无害未用形参名警告；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52323336578` / `job 161823372646` / `commit b5a610a`，`7983/7983` jobs，`O53` 编译 **`23s`**，`TheoryLab` **`3.3s`**，`check_integrity.py` **238** 文件通过，`Checked 2288 declarations (visited 63043 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **8/8 逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O53EXP3SVRGZerothOrderAndProphet.lean`
+
+### 一句话白话
+**开辟 Tier-17 的 `O-17` 新前沿并集齐 `{M-17, A-17, D-17, O-17}` 四件套，一次性锁死在线学习、方差缩减、无导数优化与最优停时的四大核心定理：① `EXP3` 对抗多臂赌博机（只看得到选中那一臂的损失，仍能做到全轨迹期望遗憾 `≤ √(2 T K log K)`，直接补齐 `O-10` 缺口！）；② 任意实内积空间上的 `SVRG` 线性收敛（每 `m` 步拍一次快照做控制变量，方差随逼近最优点自动归零，`η = 1/(10L), m ≥ 50L/μ` 时每轮稳压 `ρ ≤ 1/2`！）；③ 零阶 `2^d` Rademacher 随机平滑（无导数也可估梯度：Lipschitz 偏差 `μ√d L`、光滑偏差 `(L₁/2)dμ²`、前向差分方差 `O(d)`，而中心差分在**任意对称二次函数**上精确零偏差！）；④ Samuel-Cahn `1/2` 先知不等式（阈值取全知最大值期望的一半即可稳拿至少一半回报，全 `n` 精确抵消 `p₀`！）与秘书问题精确单峰 `iff` 及 `1/e - 1/n` 下界！**
+1. **EXP3 对抗赌博机（`exp3_one_step_potential` + `exp3_adversarial_bandit_regret`）**：
+   - 自证 `e^{-x} ≤ 1 - x + x²/2`（`x ≥ 0`），锁死重要性采样估计 `ℓ̂_i = (ℓ_i / p_i) 1_{arm=i}` 精确无偏性与加权二阶矩 `≤ K`；
+   - 对任意 `K ≥ 1, T : ℕ, η > 0` 与任意遗忘对抗损失序列 `ℓ ∈ [0, 1]^K` 递归树严格证出全轨迹期望遗憾 `≤ (log K)/η + η K T / 2`，代入 `η* = √(2 log K / (K T))` 得 **`√(2 T K log K)`**（`K ≥ 2, T ≥ 1`）。
+2. **SVRG 线性收敛（`svrg_linear_convergence`）**：
+   - 在**任意实内积空间 `E`** 上证出快照梯度 `v = g_i(x) - g_i(x̃) + gF(x̃)` 精确无偏、方差 `≤ 4L((F(x)-F(x*)) + (F(x̃)-F(x*)))`；
+   - 证出 `m` 步内循环期望收缩率 `1/(μη(1-2Lη)m) + 2Lη/(1-2Lη)`（`0 < η < 1/(2L)`），并在 `η = 1/(10L), m ≥ 50L/μ` 时精确压至 **`≤ 1/2`**。
+3. **零阶 Rademacher 平滑（`zeroth_order_smoothing_bounds`）**：
+   - 对 `Fin d → ℝ` 上 `2^d` 均匀 Rademacher 扰动锁死：`L`-Lipschitz 偏差 `≤ μ√d L`、`L₁`-光滑函数偏差 `≤ (L₁/2)dμ²`、前向差分梯度偏差平方和 `≤ ((L₁/2)dμ)²`（用 Bessel 不等式收紧！）、二阶矩 `≤ 2d‖∇f‖² + (L₁²/2)d³μ²`，以及中心差分对任意对称二次函数的精确零偏差。
+4. **Samuel-Cahn 先知不等式与秘书问题（`samuel_cahn_prophet_inequality` + `secretary_unimodality_and_inv_e`）**：
+   - 对任意 `n` 个独立有限支撑随机变量，阈值 `τ = ½ 𝔼[max X_i]` 精确满足 `τ(1 - p₀) + p₀(𝔼[max] - τ) = 𝔼[max]/2`，零 `p₀ ≤ 1/2` 额外假设！（Lean 甚至发现无需 `hx_nn`，因为 `fold max 0 ≥ 0` 自动成立！）
+   - 对秘书公式 `secProb n r = ((r-1)/n) ∑_{k=r}^n 1/(k-1)` 证出一步单峰充要条件 `secProb n r ≤ secProb n (r+1) ↔ 1 ≤ ∑_{k=r+1}^n 1/(k-1)`，并用对数–调和夹逼 + 独立 `secretary_finite_le_ten` 引理（`n ≤ 10` 线性剥离消除 `whnf` 超时！）锁死全 `n ≥ 2` 的 `1/e - 1/n ≤ secProb n r`。
+
+### 成立前提（与诚实审阅注记）
+- **评级为 `MINOR_DIFF` 的透明说明**：
+  - ① `exp3_adversarial_bandit_regret` **`MATCHES`**（零隐藏假设、零缩水！）；
+  - ② `svrg_linear_convergence` 直接接收 Bregman 余强制性 `hcoco`、条件期望一步下降不等式 `hstep` 与凸性 `hconv`（未从可微 `L`-光滑与 `MeasureTheory` 过滤空间内部再推一遍）；
+  - ③ `zeroth_order_smoothing_bounds` 以标准二次余项上界形式接收 `L₁`-光滑性（无需 `HasFDerivAt` 样板）；
+  - ④ `secretary_unimodality_and_inv_e` 直接在闭式公式 `secProb n r` 上证明（未单独形式化 `Equiv.Perm (Fin n)` 排列计数归约到该公式的步骤）；
+  - ⑤ **纠偏队列笔误！** 原队列记录 `K = 2, T = 8` 时 `EXP3` 界为 `4√(log 2)`，Lean 精确核算应为 `√(2·8·2·log 2) = √(32 log 2) =` **`4√(2 log 2)`**（差一个 `√2` 因子，已更正！）。
+
+### 极简具体例子（`prophet_secretary_and_o53_witness`）
+- **EXP3 (`K = 2, T = 8`)**：任意 `[0, 1]` 遗忘损失序列下最优步长 `η* = √(2 log 2 / 16)` 保证总期望遗憾 **`≤ 4√(2 log 2)`**！
+- **SVRG (`L = 10, μ = 1, m = 500`)**：`η = 1/100` 时两项收缩系数正好 `1/4 + 1/4 =` **`1/2`**！
+- **2D 二次函数零偏差**：`q(x₀, x₁) = x₀² + x₀ x₁ + x₁² - x₀` 在 `(3, 4)` 处，`μ = 1` 的中心差分期望梯度第 0 分量精确等于 **`9`**（`2·3 + 1·4 - 1 = 9`）！
+- **2 变量先知紧性例子**：`X₀ ≡ 1`、`X₁ = 10`（概率 `1/10`）或 `0`（`9/10`），`𝔼[max] = 19/10`，阈值 `τ = 19/20` 算法期望回报精确 **`1`**（`1/(19/10) = 10/19 > 1/2`）！
+- **秘书问题小例**：`secProb 3 2 =` **`1/2`**，`secProb 4 2 =` **`11/24`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O53EXP3SVRGZerothOrderAndProphet.lean` **8/8 公开声明**，0 `sorry`、0 错误、0 自定义公理，仅 5 条无害未用形参名警告）：
+  - `exp_neg_le_quad`、`exp3_one_step_potential`、`exp3_adversarial_bandit_regret`、`svrg_linear_convergence`、`zeroth_order_smoothing_bounds`、`samuel_cahn_prophet_inequality`、`secretary_unimodality_and_inv_e`、`prophet_secretary_and_o53_witness`。
+- **Kernel 公理核查**：CI 全库 **`2288`** 条声明（`63043` 常量），`O53` 新增 **`8/8`**（`2280 + 8 = 2288`），逐字仅依赖 `[propext, Quot.sound, Classical.choice]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 238 个 Lean 文件，开辟全新 `O-17` 前沿并集齐 Tier-17 四件套 `{M-17, A-17, D-17, O-17}`！已队列化 `M53` [`M-18`：Pajor/Sauer–Shelah 与 VC 免费午餐下界、全 `n×n` Golden–Thompson 迹不等式、Ahlswede–Winter 矩阵 Hoeffding 与 Birkhoff–von Neumann 双随机多胞体] 开启 Tier-18！**）。
+---
+

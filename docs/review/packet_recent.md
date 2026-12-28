@@ -20,14 +20,118 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `a58d78a`, committed `2026-12-28 14:33:20 +0000`)
-- **Generated**: `2026-12-28 14:37 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 239 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `239` Lean files (`189,606` lines), **`1501`** public `theorem` declarations, **`793`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b5a610a`, committed `2026-12-28 15:13:03 +0000`)
+- **Generated**: `2026-12-28 15:18 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 238 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `238` Lean files (`188,696` lines), **`1494`** public `theorem` declarations, **`791`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=52 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O53` — O53 (`O-17` | NEW Level-2 Frontier: EXP3 Adversarial Bandits, SVRG Variance Reduction, Zeroth-Order Smoothing & Prophet / Secretary Online Selection)
+*File*: `TheoryLab/NNSubRiemannian/O53EXP3SVRGZerothOrderAndProphet.lean` (1504 lines | 6 theorems, 2 lemmas, 12 defs)
+
+**Definitions**: `exp3Prob`, `iwLoss`, `exp3Eval`, `exp3Loss`, `radSign`, `radExp`, `radSmooth`, `zoGradFwd`, `zoGradCent`, `prophetAlgVal`, `prophetAllLt`, `secProb`
+
+```lean
+theorem exp3_adversarial_bandit_regret {K : ℕ} (hK : 1 ≤ K) :
+    (∀ (T : ℕ) (η : ℝ), 0 < η → ∀ (ℓ : ℕ → Fin K → ℝ),
+      (∀ t i, 0 ≤ ℓ t i) → (∀ t i, ℓ t i ≤ 1) →
+      ∀ iStar : Fin K,
+        exp3Loss η ℓ T 0 - (∑ t ∈ Finset.range T, ℓ t iStar) ≤
+          Real.log (K : ℝ) / η + η * (K : ℝ) * (T : ℝ) / 2) ∧
+    (2 ≤ K → ∀ (T : ℕ), 1 ≤ T → ∀ (ℓ : ℕ → Fin K → ℝ),
+      (∀ t i, 0 ≤ ℓ t i) → (∀ t i, ℓ t i ≤ 1) →
+      ∀ iStar : Fin K,
+        let ηstar := Real.sqrt (2 * Real.log (K : ℝ) / ((K : ℝ) * (T : ℝ)))
+        exp3Loss ηstar ℓ T 0 - (∑ t ∈ Finset.range T, ℓ t iStar) ≤
+          Real.sqrt (2 * (T : ℝ) * (K : ℝ) * Real.log (K : ℝ)))
+
+theorem svrg_linear_convergence {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} (hn : 1 ≤ n)
+    (f : Fin n → E → ℝ) (g : Fin n → E → E) (xstar : E) {L μ : ℝ}
+    (hL : 0 < L) (hμ : 0 < μ)
+    (hcoco : ∀ (i : Fin n) (x : E),
+      ‖g i x - g i xstar‖ ^ 2 ≤ 2 * L * (f i x - f i xstar - inner ℝ (g i xstar) (x - xstar)))
+    (hopt : ∑ i : Fin n, g i xstar = 0)
+    (hsc : ∀ x : E,
+      (μ / 2) * ‖x - xstar‖ ^ 2 ≤ (1 / (n : ℝ)) * ∑ i : Fin n, (f i x - f i xstar)) :
+    let F : E → ℝ := fun x => (1 / (n : ℝ)) * ∑ i : Fin n, f i x
+    let gF : E → E := fun x => (1 / (n : ℝ)) • ∑ i : Fin n, g i x
+    let v : E → E → Fin n → E := fun x xtilde i => g i x - g i xtilde + gF xtilde
+    (∀ x xtilde : E,
+      (1 / (n : ℝ)) • ∑ i : Fin n, v x xtilde i = gF x ∧
+      (1 / (n : ℝ)) * ∑ i : Fin n, ‖v x xtilde i‖ ^ 2 ≤
+        4 * L * ((F x - F xstar) + (F xtilde - F xstar))) ∧
+    (∀ (η : ℝ), 0 < η → η < 1 / (2 * L) → ∀ (m : ℕ), 1 ≤ m →
+      ∀ (xtilde : E) (traj : ℕ → E) (h0 : traj 0 = xtilde)
+        (hstep : ∀ k < m,
+          ‖traj (k + 1) - xstar‖ ^ 2 ≤
+            ‖traj k - xstar‖ ^ 2 - 2 * η * inner ℝ (gF (traj k)) (traj k - xstar) +
+              η ^ 2 * ((1 / (n : ℝ)) * ∑ i : Fin n, ‖v (traj k) xtilde i‖ ^ 2))
+        (hconv : ∀ k < m, F (traj k) - F xstar ≤ inner ℝ (gF (traj k)) (traj k - xstar)),
+      (1 / (m : ℝ)) * ∑ k ∈ Finset.range m, (F (traj k) - F xstar) ≤
+        (1 / (μ * η * (1 - 2 * L * η) * (m : ℝ)) + 2 * L * η / (1 - 2 * L * η)) *
+          (F xtilde - F xstar)) ∧
+    (∀ (m : ℕ), 50 * L / μ ≤ (m : ℝ) →
+      1 / (μ * (1 / (10 * L)) * (1 - 2 * L * (1 / (10 * L))) * (m : ℝ)) +
+        2 * L * (1 / (10 * L)) / (1 - 2 * L * (1 / (10 * L))) ≤ 1 / 2)
+
+theorem zeroth_order_smoothing_bounds {d : ℕ} (μ : ℝ) (hμ : 0 < μ) :
+    (∀ (f : (Fin d → ℝ) → ℝ) {L : ℝ}, 0 ≤ L →
+      (∀ x y, |f x - f y| ≤ L * Real.sqrt (∑ j : Fin d, (x j - y j) ^ 2)) →
+      ∀ x, |radSmooth f μ x - f x| ≤ μ * Real.sqrt (d : ℝ) * L) ∧
+    (∀ (f : (Fin d → ℝ) → ℝ) (grad : Fin d → ℝ) (x : Fin d → ℝ) {L1 : ℝ}, 0 ≤ L1 →
+      (∀ h : Fin d → ℝ,
+        |f (fun j => x j + h j) - f x - ∑ j : Fin d, grad j * h j| ≤
+          (L1 / 2) * ∑ j : Fin d, (h j) ^ 2) →
+      (|radSmooth f μ x - f x| ≤ (L1 / 2) * (d : ℝ) * μ ^ 2) ∧
+      (∑ j : Fin d, (radExp (fun r => zoGradFwd f μ x r j) - grad j) ^ 2 ≤
+        ((L1 / 2) * (d : ℝ) * μ) ^ 2) ∧
+      (radExp (fun r => ∑ j : Fin d, (zoGradFwd f μ x r j) ^ 2) ≤
+        2 * (d : ℝ) * (∑ j : Fin d, (grad j) ^ 2) + (L1 ^ 2 / 2) * (d : ℝ) ^ 3 * μ ^ 2)) ∧
+    (∀ (A : Fin d → Fin d → ℝ) (hA : ∀ i j, A j i = A i j) (b : Fin d → ℝ) (c : ℝ)
+      (x : Fin d → ℝ) (j : Fin d),
+      let q : (Fin d → ℝ) → ℝ := fun z =>
+        (1 / 2) * (∑ i, ∑ k, z i * A i k * z k) + (∑ i, b i * z i) + c
+      radExp (fun r => zoGradCent q μ x r j) = (∑ k, A j k * x k) + b j)
+
+theorem samuel_cahn_prophet_inequality {n : ℕ} (m : Fin n → ℕ)
+    (p : ∀ i, Fin (m i) → ℝ) (x : ∀ i, Fin (m i) → ℝ)
+    (hp_nn : ∀ i s, 0 ≤ p i s) (hp_sum : ∀ i, ∑ s : Fin (m i), p i s = 1)
+    (hx_nn : ∀ i s, 0 ≤ x i s) :
+    let exMax : ℝ := ∑ ω : ∀ i : Fin n, Fin (m i),
+      (∏ i : Fin n, p i (ω i)) * (Finset.univ.fold max (0 : ℝ) fun i => x i (ω i))
+    let τ : ℝ := exMax / 2
+    exMax / 2 ≤ prophetAlgVal m p x τ
+
+theorem secretary_unimodality_and_inv_e {n : ℕ} (hn : 2 ≤ n) :
+    (∀ r : ℕ, 1 ≤ r → r < n →
+      (secProb n r ≤ secProb n (r + 1) ↔
+        1 ≤ ∑ k ∈ Finset.Icc (r + 1) n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ))) ∧
+    (∀ r : ℕ, 2 ≤ r → r ≤ n →
+      (∑ k ∈ Finset.Icc r n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ)) ≤ 1 →
+      1 < ∑ k ∈ Finset.Icc (r - 1) n, (1 : ℝ) / ((k - 1 : ℕ) : ℝ) →
+      1 / Real.exp 1 - 1 / (n : ℝ) ≤ secProb n r)
+
+theorem prophet_secretary_and_o53_witness :
+    (∀ (ℓ : ℕ → Fin 2 → ℝ), (∀ t i, 0 ≤ ℓ t i) → (∀ t i, ℓ t i ≤ 1) → ∀ iStar : Fin 2,
+      exp3Loss (Real.sqrt (2 * Real.log 2 / 16)) ℓ 8 0 - ∑ t ∈ Finset.range 8, ℓ t iStar ≤
+        4 * Real.sqrt (2 * Real.log 2)) ∧
+    (1 / ((1 : ℝ) * (1 / (10 * 10)) * (1 - 2 * 10 * (1 / (10 * 10))) * 500) +
+      2 * 10 * (1 / (10 * 10)) / (1 - 2 * 10 * (1 / (10 * 10))) = 1 / 2) ∧
+    (let A : Fin 2 → Fin 2 → ℝ := ![![2, 1], ![1, 2]]
+     let b : Fin 2 → ℝ := ![-1, 0]
+     let q : (Fin 2 → ℝ) → ℝ := fun z =>
+       (1 / 2) * (∑ i, ∑ k, z i * A i k * z k) + (∑ i, b i * z i)
+     radExp (fun r => zoGradCent q 1 ![3, 4] r 0) = 9) ∧
+    (let p : ∀ _ : Fin 2, Fin 2 → ℝ := ![fun _ => 1 / 2, ![1 / 10, 9 / 10]]
+     let x : ∀ _ : Fin 2, Fin 2 → ℝ := ![fun _ => 1, ![10, 0]]
+     prophetAlgVal (fun _ => 2) p x (19 / 20) = 1) ∧
+    (secProb 3 2 = 1 / 2 ∧ secProb 4 2 = 11 / 24)
+
+```
 
 ### `D52` — D52 (`D-17` | NEW Level-2 Frontier: Li–Yorke Period-3 Chaos, Derrida REM Freezing Transition, Harris–FKG/Russo/Self-Duality Percolation & Abelian Sandpile / Moran Voter Dynamics)
 *File*: `TheoryLab/NNSubRiemannian/D52LiYorkeREMFKGSandpile.lean` (1357 lines | 10 theorems, 7 lemmas, 18 defs)
@@ -600,100 +704,5 @@ theorem braess_paradox_and_d51_witness :
        braessTotalLatency (1 / 4) (1 / 4) (1 / 4) (1 / 2) = 7 / 4 ∧
      IsBraessWardrop (1 / 2) (1 / 2) (1 / 2) 0 ∧
        braessTotalLatency (1 / 2) (1 / 2) (1 / 2) 0 = 3 / 2)
-
-```
-
-### `A51` — A51 (`A-16` | NEW Level-2 Frontier: Boolean Walsh–Fourier Analysis, Bonami–Beckner Hypercontractivity, Noise Stability & Kalai's Fourier Proof of Arrow's Impossibility Theorem)
-*File*: `TheoryLab/NNSubRiemannian/A51BooleanFourierHypercontractivityAndArrow.lean` (1617 lines | 4 theorems, 31 lemmas, 24 defs)
-
-**Definitions**: `sgnB`, `bExp`, `bInner`, `bVar`, `walsh`, `bHat`, `setCoord`, `bDeriv`, `bInf`, `bTotalInf`, `snocEquiv`, `initSet`, `noiseOp`, `noiseKernel`, `noiseStab`, `voteX`, `voteY`, `voteZ`, ... (+6 more)
-
-```lean
-theorem boolean_fourier_parseval_and_poincare :
-    (∀ {n : ℕ} (f g : (Fin n → Bool) → ℝ),
-      bInner f g = ∑ S : Finset (Fin n), bHat f S * bHat g S) ∧
-    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ),
-      bExp (fun x => f x ^ 2) = ∑ S : Finset (Fin n), bHat f S ^ 2) ∧
-    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ),
-      bVar f = ∑ S ∈ Finset.univ.erase ∅, bHat f S ^ 2) ∧
-    (∀ {n : ℕ} (i : Fin n) (f : (Fin n → Bool) → ℝ),
-      bInf i f = ∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) => i ∈ S), bHat f S ^ 2) ∧
-    (∀ {n : ℕ} (i : Fin n) (f : (Fin n → Bool) → Bool),
-      bInf i (fun x => sgnB (f x)) =
-        ((2 : ℝ) ^ n)⁻¹ * ((Finset.univ.filter fun x : Fin n → Bool =>
-          f (setCoord i x false) ≠ f (setCoord i x true)).card : ℝ)) ∧
-    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ),
-      bTotalInf f = ∑ S : Finset (Fin n), (S.card : ℝ) * bHat f S ^ 2) ∧
-    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ), bVar f ≤ bTotalInf f) ∧
-    (∀ {n : ℕ} (f : (Fin n → Bool) → Bool),
-      (∀ S : Finset (Fin n), 2 ≤ S.card → bHat (fun x => sgnB (f x)) S = 0) →
-      (∀ x, f x = false) ∨ (∀ x, f x = true) ∨
-        ∃ i : Fin n, (∀ x, f x = x i) ∨ (∀ x, f x = !x i))
-
-theorem noise_stability_and_bonami_hypercontractivity :
-    (∀ {n : ℕ} (ρ : ℝ) (f : (Fin n → Bool) → ℝ) (x : Fin n → Bool),
-      noiseOp ρ f x = ∑ y : Fin n → Bool, noiseKernel ρ x y * f y) ∧
-    (∀ {n : ℕ} (ρ : ℝ) (x y : Fin n → Bool),
-      -1 ≤ ρ → ρ ≤ 1 → 0 ≤ noiseKernel ρ x y ∧ ∑ z : Fin n → Bool, noiseKernel ρ x z = 1) ∧
-    (∀ {n : ℕ} (ρ : ℝ) (f : (Fin n → Bool) → ℝ),
-      noiseStab ρ f = ∑ S : Finset (Fin n), ρ ^ S.card * bHat f S ^ 2) ∧
-    (∀ {n : ℕ} (ρ σ : ℝ) (f : (Fin n → Bool) → ℝ),
-      0 ≤ ρ → ρ ≤ σ → noiseStab ρ f ≤ noiseStab σ f) ∧
-    (∀ {n : ℕ} (f : (Fin n → Bool) → ℝ),
-      bExp (fun x => noiseOp ((Real.sqrt 3)⁻¹) f x ^ 4) ≤ (bExp (fun x => f x ^ 2)) ^ 2) ∧
-    (∀ {n d : ℕ} (f : (Fin n → Bool) → ℝ),
-      (∀ S : Finset (Fin n), d < S.card → bHat f S = 0) →
-      bExp (fun x => f x ^ 4) ≤ (9 : ℝ) ^ d * (bExp (fun x => f x ^ 2)) ^ 2) ∧
-    (∀ {n : ℕ} (A : Finset (Fin n → Bool)),
-      let indA : (Fin n → Bool) → ℝ := fun x => if x ∈ A then 1 else 0
-      let μ : ℝ := (A.card : ℝ) / (2 : ℝ) ^ n
-      noiseStab (1 / 3) indA ≤ Real.sqrt (μ ^ 3))
-
-theorem kalai_arrow_impossibility_theorem :
-    (∀ {n : ℕ} (f g h : (Fin n → Bool) → Bool),
-      let fR : (Fin n → Bool) → ℝ := fun x => sgnB (f x)
-      let gR : (Fin n → Bool) → ℝ := fun x => sgnB (g x)
-      let hR : (Fin n → Bool) → ℝ := fun x => sgnB (h x)
-      condorcetCycleProb f g h =
-        (1 / 4 : ℝ) + (1 / 4 : ℝ) * ∑ S : Finset (Fin n),
-          (-1 / 3 : ℝ) ^ S.card *
-            (bHat fR S * bHat gR S + bHat gR S * bHat hR S + bHat hR S * bHat fR S)) ∧
-    (∀ {n : ℕ} (f : (Fin n → Bool) → Bool),
-      let fR : (Fin n → Bool) → ℝ := fun x => sgnB (f x)
-      condorcetCycleProb f f f =
-        (3 / 4 : ℝ) * ∑ S : Finset (Fin n),
-          ((1 / 3 : ℝ) + (-1 / 3 : ℝ) ^ S.card) * bHat fR S ^ 2 ∧
-      condorcetCycleProb f f f ≥
-        bHat fR ∅ ^ 2 + (2 / 9 : ℝ) *
-          ∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) => 2 ≤ S.card), bHat fR S ^ 2) ∧
-    (∀ {n : ℕ} (f : (Fin n → Bool) → Bool),
-      condorcetCycleProb f f f = 0 ↔
-        ∃ i : Fin n, (∀ x, f x = x i) ∨ (∀ x, f x = !x i)) ∧
-    (∀ {n : ℕ} (f g h : (Fin n → Bool) → Bool),
-      f (fun _ => false) = false → f (fun _ => true) = true →
-      g (fun _ => false) = false → g (fun _ => true) = true →
-      h (fun _ => false) = false → h (fun _ => true) = true →
-      (∀ p : Fin n → Fin 6,
-        ¬(f (fun i => voteX (p i)) = g (fun i => voteY (p i)) ∧
-          g (fun i => voteY (p i)) = h (fun i => voteZ (p i)))) →
-      ∃! i : Fin n, (∀ x, f x = x i) ∧ (∀ y, g y = y i) ∧ (∀ z, h z = z i))
-
-theorem boolean_fourier_arrow_a51_witness :
-    let maj3R : (Fin 3 → Bool) → ℝ := fun x => sgnB (maj3 x)
-    let par3R : (Fin 3 → Bool) → ℝ := fun x => sgnB (parity3 x)
-    let Aand : Finset (Fin 2 → Bool) := Finset.univ.filter fun x => and2 x = true
-    let indAnd : (Fin 2 → Bool) → ℝ := fun x => if x ∈ Aand then 1 else 0
-    (bVar maj3R = 1 ∧ bTotalInf maj3R = 3 / 2 ∧
-     noiseStab (1 / 3) maj3R = 7 / 27 ∧
-     condorcetCycleProb maj3 maj3 maj3 = 1 / 18) ∧
-    (bTotalInf par3R = 3 ∧ noiseStab (1 / 3) par3R = 1 / 27 ∧
-     condorcetCycleProb parity3 parity3 parity3 = 2 / 9) ∧
-    (Aand.card = 1 ∧ noiseStab (1 / 3) indAnd = 1 / 9 ∧
-     noiseStab (1 / 3) indAnd ≤ Real.sqrt (((1 / 4 : ℝ) ^ 3))) ∧
-    (and2 (fun _ => false) = false ∧ and2 (fun _ => true) = true ∧
-     or2 (fun _ => false) = false ∧ or2 (fun _ => true) = true ∧
-     ∃ p : Fin 2 → Fin 6,
-       and2 (fun i => voteX (p i)) = and2 (fun i => voteY (p i)) ∧
-       and2 (fun i => voteY (p i)) = or2 (fun i => voteZ (p i)))
 
 ```
