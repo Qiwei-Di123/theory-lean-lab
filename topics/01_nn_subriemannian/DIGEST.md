@@ -6976,3 +6976,43 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 **`2119`** 条声明（`61051` 常量）及 `O51` 全部 **33/33** 公开定理/引理逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 230 个 Lean 文件，开辟全新 `O-15` 前沿并凑齐 Tier-15 四大支柱！已队列化 `M51` [`M-16`：Hamming/Singleton/Plotkin/GV 与 Reed–Solomon MDS 编码界、Bell–CHSH 经典 `2` vs 量子 Tsirelson `2√2`、不可克隆、Robertson–Schrödinger、Helstrom 与 Fuchs–van de Graaf] 立即续跑！**）。
 ---
+## 2026-12-28 · M51 验真卡片：【开辟全新 Level-2 前沿 `M-16` · 开启 Tier-16！ · **第 231 个 Lean 文件！**】经典编码界与 Reed–Solomon MDS、Bell–CHSH 经典 `2` vs. 量子 Tsirelson `2√2`、不可克隆、Robertson–Schrödinger、Helstrom 判别与 Fuchs–van de Graaf 恒等式
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4 条主定理 + 20 条引理，0 `sorry`、0 错误、0 自定义公理**，仅 8 条无害 lint/deprecated 提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52274063395` / `job 161657842917` / `commit 6644f0b`，`7976/7976` jobs，`M51` 编译 **`19s`**，`check_integrity.py` **231** 文件通过，`Checked 2143 declarations (visited 61216 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **24/24 全部逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M51CodingBoundsBellTsirelsonAndQuantum.lean`
+
+### 一句话白话
+**开辟全新前沿 `M-16`（代数编码理论 × 量子信息与非局域性），把“纠错码能塞多少条信息”与“量子世界到底比经典世界强多少”两条硬边界一次用 Lean 锁死：在编码端，Hamming 球填充、Singleton 前缀投影、Plotkin 平均距离、Gilbert–Varshamov 贪心存在四大界全部一般化验真，并且任意有限域上的 Reed–Solomon 码精确卡死 Singleton 上界（零松弛 MDS）；在量子端，任意经典局域隐变量模型的 Bell–CHSH 相关度永远逃不出 `2`，任意有限维复空间里的量子力学永远逃不出 Tsirelson 的 `2√2`（靠精确平方和恒等式封死），而 2 量子比特贝尔态 `|Φ⁺⟩` 恰好达到 `2√2 > 2`；再加齐不可克隆定理、Robertson–Schrödinger 强不确定性原理、Helstrom 最优量子态判别与纯态 Fuchs–van de Graaf 迹距离恒等式！**
+1. **经典编码四大界与 Reed–Solomon MDS（`coding_bounds_hamming_singleton_plotkin_gv`）**：
+   - 精确算出 `q` 进制 Hamming 球面/球体体积 `∑_{j≤t} C(n, j)(q - 1)^j`，并证完三角不等式与唯一译码球不交；
+   - 锁死 **Hamming 球填充界** `|C| · V(q, n, t) ≤ q^n`、**Singleton 界** `|C| ≤ q^{n - d + 1}`、**二元 Plotkin 界** `n < 2d ⇒ |C|(2d - n) ≤ 2d`、**Gilbert–Varshamov 贪心存在界** `q^n ≤ |C| · V(q, n, d - 1)`；
+   - 对**任意有限域 `K`** 与任意 `1 ≤ k ≤ n` 个互异求值点，`deg < k` 多项式求值构成的 Reed–Solomon 码精确达到 `|C| = |K|^k` 且最小距离 `≥ n - k + 1`（**Singleton 严格取等**）！
+2. **Bell–CHSH 经典界 `2` vs. Tsirelson 量子界 `2√2`（`bell_chsh_and_tsirelson_bound`）**：
+   - 对任意有限隐变量空间与任意 `±1` 确定性策略，经典 Bell–CHSH 满足 **`|𝔼[a₀b₀ + a₀b₁ + a₁b₀ - a₁b₁]| ≤ 2`**；
+   - 对**任意维度 `d`** 复空间上的 Hermitian 对合算符（`Aᵢ² = Bⱼ² = 1, [Aᵢ, Bⱼ] = 0`），证出精确 **Landau 恒等式** `S² = 4I - [A₀, A₁][B₀, B₁]` 与精确 **Tsirelson 平方和（SOS）证书** `2√2 I - S = (1/√2)(M₀ᴴ M₀ + M₁ᴴ M₁)`，锁死 **`|⟨ψ, S ψ⟩.re| ≤ 2√2`**；
+   - 将 4×4 整数泡利矩阵通过 `RingHom.mapMatrix` 从 `ℤ` 提升到 `ℂ`，验真贝尔态 `|Φ⁺⟩ = (|00⟩ + |11⟩)/√2` 精确达到 **`⟨Φ⁺, S Φ⁺⟩.re = 2√2 > 2`**！
+3. **不可克隆、不确定性、Helstrom 判别与 Fuchs–van de Graaf（`quantum_no_cloning_helstrom_and_fvdg`）**：
+   - **Wootters–Zurek 不可克隆定理**：保内积克隆迫使 `⟨ψ, φ⟩ = ⟨ψ, φ⟩²`，故 **`⟨ψ, φ⟩ = 0` 或 `1`**；
+   - **Robertson–Schrödinger 不确定性原理**：任意维复 Hermitian 算符满足 `Var(A) Var(B) ≥ ¼|⟨[A, B]⟩|² + ¼|⟨{A', B'}⟩|²`；
+   - **Helstrom 最小错误率量子态判别**：对任意先验 `p₀ + p₁ = 1` 与迹为 1 的 Hermitian 矩阵 `ρ₀, ρ₁`（甚至无需半正定），任何 POVM 均受限于 `½(1 + tr|p₀ ρ₀ - p₁ ρ₁|)`，且 `Δ = p₀ ρ₀ - p₁ ρ₁` 的正特征投影精确取等；
+   - **纯态 Fuchs–van de Graaf 恒等式**：对任意单位向量 `ψ, φ`，精确证出 `½ tr||ψ⟩⟨ψ| - |φ⟩⟨φ|| = √(1 - |⟨ψ, φ⟩|²)`！
+
+### 成立前提（与被 Lean 抓出的细节修正）
+- **审阅注记（`MINOR_DIFF`）**：
+  1. Reed–Solomon 定理以“存在单射求值点 `α : Fin n → K`”为前提（对有限域 `K` 与 `n ≤ |K|` 严格等价）；
+  2. Helstrom 定理甚至未强制 `ρ₀, ρ₁` 半正定（仅需 Hermitian 且迹为 1），代数上界实际上**更一般**；
+  3. 文件头注释提到的线性码伴随式/spark 判定直接用于 `[7, 4, 3]_2` Hamming 见证，未单列为 Theorem 1 的独立子合取；
+  4. **Lean 抓出并修复 1 个证明分支遗漏**：纯态 Fuchs–van de Graaf 特征向量分析中，当 `ψ ⊥ φ`（`c = 0`）且特征值 `λ = -1` 时，内积 `a = ⟨ψ, φ⟩ = 0` **确实可能发生**（并非恒 `a ≠ 0`）！Lean 当场阻断了错误的 `have ha_ne` 假设，改为直接分情况证出 `λ² = (-1)² = 1 = s²`！
+
+### 极简具体例子（`coding_bell_quantum_m51_witness`）
+- **完备 `[7, 4, 3]_2` Hamming 码**：16 个码字，最小距离 `3`，半径 `1` 的球体积 `1 + 7 = 8`，恰好 **`16 × 8 = 128 = 2⁷`** 零空隙铺满整个 7 维超立方体！
+- **Plotkin 紧例（`n = 3, d = 2`）**：偶重码 `{000, 011, 101, 110}` 大小 `4`，恰好达到 **`4 × (2×2 - 3) = 4 = 2×2`**！
+- **`[3, 2, 2]_3` Reed–Solomon MDS（`ZMod 3`）**：一次多项式在 `{0, 1, 2}` 上求值给出 **`9 = 3^{3 - 2 + 1}`** 个码字，最小距离 `2`，卡死 Singleton 上界！
+- **2 比特量子违背与 `|0⟩, |+⟩`**：贝尔态 `|Φ⁺⟩` CHSH 实测 **`2√2 ≈ 2.828 > 2`**；`⟨0 | +⟩ = 1/√2 ∉ {0, 1}` 禁止克隆，且迹距离精确等于 **`√(1 - 1/2) = 1/√2`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M51CodingBoundsBellTsirelsonAndQuantum.lean` **4 条主定理 + 20 条引理**，0 `sorry`、0 错误、0 自定义公理，仅 8 条无害 lint/deprecated 提示）：
+  - `coding_bounds_hamming_singleton_plotkin_gv`、`bell_chsh_and_tsirelson_bound`、`quantum_no_cloning_helstrom_and_fvdg`、`coding_bell_quantum_m51_witness` 及全部 20 条 Hamming 度量与复内积 `cInner` 引理。
+- **Kernel 公理核查**：CI 全库 **`2143`** 条声明（`61216` 常量），`M51` 新增 **`24/24`** 公开定理/引理（`2119 + 24 = 2143`），逐字仅依赖 `[propext, Quot.sound, Classical.choice]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 231 个 Lean 文件，开辟全新 `M-16` 前沿！已队列化 `A51` [`A-16`：布尔 Walsh–Fourier 分析、Bonami–Beckner `(2,4)` 超收缩性、小集合扩张、Poincaré 不等式与 Kalai 傅里叶版完整阿罗不可能定理] 立即续跑！**）。
+---

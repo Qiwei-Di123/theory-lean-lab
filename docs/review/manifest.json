@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "99f431f",
-  "commit_date": "2026-12-28 09:33:26 +0000",
-  "generated_at": "2026-12-28 09:37 UTC",
+  "commit_sha": "6644f0b",
+  "commit_date": "2026-12-28 10:16:33 +0000",
+  "generated_at": "2026-12-28 10:21 UTC",
   "integrity_passed": true,
-  "total_lean_files": 230,
-  "total_lines": 175161,
-  "total_theorems": 1433,
-  "total_lemmas": 683,
+  "total_lean_files": 231,
+  "total_lines": 176696,
+  "total_theorems": 1437,
+  "total_lemmas": 703,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 49,
     "O": 50,
     "D": 49,
-    "M": 49
+    "M": 50
   },
   "recent_modules": [
+    {
+      "id": "M51",
+      "title": "M51 (`M-16` | NEW Level-2 Frontier: Coding Bounds, Reed–Solomon MDS, Bell–CHSH Tsirelson `2√2` & Quantum Information)",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/M51CodingBoundsBellTsirelsonAndQuantum.lean"
+    },
     {
       "id": "O51",
       "title": "O51 (`O-15` | NEW Level-2 Frontier: Optimal Control, Discrete LQR/DARE, Kalman Duality & `H_∞` Riccati)",
@@ -71,26 +77,20 @@
       "title": "O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/O48KKTSelfConcordanceAndFrankWolfe.lean"
-    },
-    {
-      "id": "D47",
-      "title": "D47 (`D-13` | NEW Level-2 Frontier: Contraction Theory, Planar Non-Oscillation & Kuramoto Synchronization)",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/D47ContractionKuramotoAndAdler.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 121.0,
-      "est_tokens": 34639
+      "size_kb": 119.8,
+      "est_tokens": 34425
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 49.0,
-      "est_tokens": 13146
+      "size_kb": 51.2,
+      "est_tokens": 13796
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -113,8 +113,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 294.6,
-      "est_tokens": 79786
+      "size_kb": 300.8,
+      "est_tokens": 81466
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1324.2,
-      "est_tokens": 359714
+      "size_kb": 1330.3,
+      "est_tokens": 361394
     }
   }
 }

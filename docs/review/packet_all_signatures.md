@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `99f431f`, committed `2026-12-28 09:33:26 +0000`)
-- **Generated**: `2026-12-28 09:37 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 230 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `230` Lean files (`175,161` lines), **`1433`** public `theorem` declarations, **`683`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=50 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `6644f0b`, committed `2026-12-28 10:16:33 +0000`)
+- **Generated**: `2026-12-28 10:21 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 231 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `231` Lean files (`176,696` lines), **`1437`** public `theorem` declarations, **`703`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=50 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=2
 
 ---
-## All 230 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 231 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -18099,7 +18099,7 @@ theorem chaos_hopf_sir_d50_witness :
 
 ```
 
-## === Pillar `M` (49 modules) ===
+## === Pillar `M` (50 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -22942,5 +22942,110 @@ theorem sparse_rip_lasso_svt_m50_witness :
          lassoObj X (fun i => ∑ j, X i j * βstar j) lam β')) ∧
     (let M : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 3], ![3, 0]]
      let hM : M.IsHermitian
+
+```
+
+### `M51` — M51 (`M-16` | NEW Level-2 Frontier: Coding Bounds, Reed–Solomon MDS, Bell–CHSH Tsirelson `2√2` & Quantum Information)
+*File*: `TheoryLab/NNSubRiemannian/M51CodingBoundsBellTsirelsonAndQuantum.lean` (1535 lines | 4 theorems, 20 lemmas, 14 defs)
+
+```lean
+theorem coding_bounds_hamming_singleton_plotkin_gv :
+    (∀ (q n d t : ℕ) (C : Finset (Fin n → Fin q)),
+      0 < q → HasMinDist C d → 2 * t + 1 ≤ d →
+      C.card * hammingBallVol q n t ≤ q ^ n) ∧
+    (∀ (q n d : ℕ) (C : Finset (Fin n → Fin q)),
+      1 ≤ d → d ≤ n → HasMinDist C d →
+      C.card ≤ q ^ (n - d + 1)) ∧
+    (∀ (n d : ℕ) (C : Finset (Fin n → Bool)),
+      HasMinDist C d → n < 2 * d →
+      C.card * (2 * d - n) ≤ 2 * d) ∧
+    (∀ (q n d : ℕ), 0 < q → 1 ≤ d →
+      ∃ C : Finset (Fin n → Fin q),
+        HasMinDist C d ∧ q ^ n ≤ C.card * hammingBallVol q n (d - 1)) ∧
+    (∀ {K : Type*} [Field K] [Fintype K] [DecidableEq K] (n k : ℕ)
+       (α : Fin n → K), Function.Injective α → 1 ≤ k → k ≤ n →
+       let ev : (Fin k → K) → (Fin n → K) := fun c i =>
+         ∑ j : Fin k, c j * (α i) ^ (j : ℕ)
+       let C : Finset (Fin n → K) := Finset.univ.image ev
+       C.card = Fintype.card K ^ k ∧ HasMinDist C (n - k + 1))
+
+theorem bell_chsh_and_tsirelson_bound :
+    (∀ {Ω : Type*} [Fintype Ω] (p : Ω → ℝ) (a0 a1 b0 b1 : Ω → ℝ),
+      (∀ ω, 0 ≤ p ω) → (∑ ω, p ω = 1) →
+      (∀ ω, a0 ω = 1 ∨ a0 ω = -1) → (∀ ω, a1 ω = 1 ∨ a1 ω = -1) →
+      (∀ ω, b0 ω = 1 ∨ b0 ω = -1) → (∀ ω, b1 ω = 1 ∨ b1 ω = -1) →
+      |∑ ω, p ω * (a0 ω * b0 ω + a0 ω * b1 ω + a1 ω * b0 ω - a1 ω * b1 ω)| ≤ 2) ∧
+    (∀ {d : ℕ} (A0 A1 B0 B1 : Matrix (Fin d) (Fin d) ℂ),
+      A0.IsHermitian → A1.IsHermitian → B0.IsHermitian → B1.IsHermitian →
+      A0 * A0 = 1 → A1 * A1 = 1 → B0 * B0 = 1 → B1 * B1 = 1 →
+      A0 * B0 = B0 * A0 → A0 * B1 = B1 * A0 → A1 * B0 = B0 * A1 → A1 * B1 = B1 * A1 →
+      let S := A0 * B0 + A0 * B1 + A1 * B0 - A1 * B1
+      let c : ℂ := ((Real.sqrt 2)⁻¹ : ℝ)
+      let M0 := A0 - c • (B0 + B1)
+      let M1 := A1 - c • (B0 - B1)
+      S * S = (4 : ℂ) • 1 - (A0 * A1 - A1 * A0) * (B0 * B1 - B1 * B0) ∧
+      ((2 * Real.sqrt 2 : ℝ) : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) - S =
+        c • (M0ᴴ * M0 + M1ᴴ * M1) ∧
+      (∀ ψ : Fin d → ℂ, (cInner ψ ψ).re = 1 → |(cInner ψ (S *ᵥ ψ)).re| ≤ 2 * Real.sqrt 2)) ∧
+    (pauliA0.IsHermitian ∧ pauliA1.IsHermitian ∧ pauliB0.IsHermitian ∧ pauliB1.IsHermitian ∧
+     pauliA0 * pauliA0 = 1 ∧ pauliA1 * pauliA1 = 1 ∧
+     pauliB0 * pauliB0 = 1 ∧ pauliB1 * pauliB1 = 1 ∧
+     pauliA0 * pauliB0 = pauliB0 * pauliA0 ∧ pauliA0 * pauliB1 = pauliB1 * pauliA0 ∧
+     pauliA1 * pauliB0 = pauliB0 * pauliA1 ∧ pauliA1 * pauliB1 = pauliB1 * pauliA1 ∧
+     (cInner bellPhiPlus bellPhiPlus).re = 1 ∧
+     (cInner bellPhiPlus
+       ((pauliA0 * pauliB0 + pauliA0 * pauliB1 + pauliA1 * pauliB0 - pauliA1 * pauliB1) *ᵥ
+         bellPhiPlus)).re = 2 * Real.sqrt 2 ∧
+     (2 : ℝ) < 2 * Real.sqrt 2)
+
+theorem quantum_no_cloning_helstrom_and_fvdg :
+    (∀ (c : ℂ), c = c * c → c = 0 ∨ c = 1) ∧
+    (∀ {d : ℕ} (ψ φ e : Fin d → ℂ), (cInner e e).re = 1 → (cInner e e).im = 0 →
+      cInner ψ φ * cInner e e = cInner ψ φ * cInner ψ φ →
+      cInner ψ φ = 0 ∨ cInner ψ φ = 1) ∧
+    (∀ {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ) (ψ : Fin d → ℂ),
+      A.IsHermitian → B.IsHermitian → (cInner ψ ψ).re = 1 →
+      let μA := (cInner ψ (A *ᵥ ψ)).re
+      let μB := (cInner ψ (B *ᵥ ψ)).re
+      let A' := A - (μA : ℂ) • 1
+      let B' := B - (μB : ℂ) • 1
+      (cInner (A' *ᵥ ψ) (A' *ᵥ ψ)).re * (cInner (B' *ᵥ ψ) (B' *ᵥ ψ)).re ≥
+        (1 / 4 : ℝ) * Complex.normSq (cInner ψ ((A * B - B * A) *ᵥ ψ)) +
+        (1 / 4 : ℝ) * Complex.normSq (cInner ψ ((A' * B' + B' * A') *ᵥ ψ))) ∧
+    (∀ {d : ℕ} (p0 p1 : ℝ) (ρ0 ρ1 : Matrix (Fin d) (Fin d) ℂ)
+       (hρ0 : ρ0.IsHermitian) (hρ1 : ρ1.IsHermitian),
+       0 ≤ p0 → 0 ≤ p1 → p0 + p1 = 1 →
+       (matTrace ρ0).re = 1 → (matTrace ρ1).re = 1 →
+       let Δ : Matrix (Fin d) (Fin d) ℂ := (p0 : ℂ) • ρ0 - (p1 : ℂ) • ρ1
+       let hΔ : Δ.IsHermitian :=
+         (isHerm_smul_real hρ0 p0).sub (isHerm_smul_real hρ1 p1)
+       (∀ E0 : Matrix (Fin d) (Fin d) ℂ, IsCPSDs E0 → IsCPSDs (1 - E0) →
+         p0 * (matTrace (E0 * ρ0)).re + p1 * (matTrace ((1 - E0) * ρ1)).re ≤
+           (1 / 2 : ℝ) * (1 + hermTraceNorm Δ hΔ)) ∧
+       (∃ E0 : Matrix (Fin d) (Fin d) ℂ, IsCPSDs E0 ∧ IsCPSDs (1 - E0) ∧ E0 * E0 = E0 ∧
+         p0 * (matTrace (E0 * ρ0)).re + p1 * (matTrace ((1 - E0) * ρ1)).re =
+           (1 / 2 : ℝ) * (1 + hermTraceNorm Δ hΔ))) ∧
+    (∀ {d : ℕ} (ψ φ : Fin d → ℂ),
+      (cInner ψ ψ).re = 1 → (cInner φ φ).re = 1 →
+      let Δ := pureProj ψ - pureProj φ
+      let hΔ : Δ.IsHermitian := (pureProj_isHerm ψ).sub (pureProj_isHerm φ)
+      (1 / 2 : ℝ) * hermTraceNorm Δ hΔ = Real.sqrt (1 - Complex.normSq (cInner ψ φ)))
+
+theorem coding_bell_quantum_m51_witness :
+    (let C : Finset (Fin 7 → Bool) := Finset.univ.image hamming74Enc
+     C.card = 16 ∧ HasMinDist C 3 ∧
+     C.card * hammingBallVol 2 7 1 = 2 ^ 7 ∧ hammingBallVol 2 7 1 = 8) ∧
+    (let C : Finset (Fin 3 → Bool) := {![false, false, false], ![false, true, true],
+        ![true, false, true], ![true, true, false]}
+     C.card = 4 ∧ HasMinDist C 2 ∧ C.card * (2 * 2 - 3) = 2 * 2) ∧
+    (let ev : (Fin 2 → ZMod 3) → (Fin 3 → ZMod 3) := fun c i =>
+       ∑ j : Fin 2, c j * (i.val : ZMod 3) ^ (j : ℕ)
+     let C : Finset (Fin 3 → ZMod 3) := Finset.univ.image ev
+     C.card = 3 ^ (3 - 2 + 1) ∧ HasMinDist C 2) ∧
+    (let ket0 : Fin 2 → ℂ := ![1, 0]
+     let ketP : Fin 2 → ℂ := ![(((Real.sqrt 2)⁻¹ : ℝ) : ℂ), (((Real.sqrt 2)⁻¹ : ℝ) : ℂ)]
+     cInner ket0 ketP ≠ 0 ∧ cInner ket0 ketP ≠ 1 ∧
+     cInner ket0 ketP ≠ cInner ket0 ketP * cInner ket0 ketP ∧
+     Real.sqrt (1 - Complex.normSq (cInner ket0 ketP)) = (Real.sqrt 2)⁻¹)
 
 ```
