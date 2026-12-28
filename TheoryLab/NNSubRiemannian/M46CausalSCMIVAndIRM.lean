@@ -263,7 +263,7 @@ theorem linear_sem_ols_bias_iv_and_2sls :
         exact Finset.sum_congr rfl fun ω _ => by ring
       rw [hsp, show ∑ ω : Ω, p ω * (X ω * ε ω) = 0 from hXε, add_zero]
     have hbias : β_ols = β + γ * (wExp p (fun ω => X ω * U ω) / wExp p (fun ω => X ω * X ω)) := by
-      dsimp only [β_ols]; rw [hXY]; field_simp [hX2.ne']
+      dsimp only [β_ols]; rw [hXY, add_div, mul_div_cancel_right₀ _ hX2.ne', mul_div_assoc]
     refine ⟨hbias, ?_⟩
     rw [hbias]
     constructor
@@ -293,10 +293,11 @@ theorem linear_sem_ols_bias_iv_and_2sls :
         exact Finset.sum_congr rfl fun ω _ => by ring
       rw [hsp, show ∑ ω : Ω, p ω * (Z ω * X ω) = π * wExp p (fun ω => Z ω * Z ω) from hZX,
         show ∑ ω : Ω, p ω * (Z ω * ε ω) = 0 from hZε, add_zero]
+      rfl
     have hbias : β_iv = β + γ * wExp p (fun ω => Z ω * U ω) / (π * wExp p (fun ω => Z ω * Z ω)) := by
       dsimp only [β_iv]; rw [hZY, hZX]
       have hne : π * wExp p (fun ω => Z ω * Z ω) ≠ 0 := mul_ne_zero hπ hZ2.ne'
-      field_simp [hne]
+      rw [add_div, mul_div_cancel_right₀ _ hne]
     exact ⟨hZX, hbias, fun hZU => by rw [hbias, hZU, mul_zero, zero_div, add_zero]⟩
   · intro σ VarX VarZ π hσ hVX hVZ hπ hR2_le R2
     have hden_pos : 0 < π ^ 2 * VarZ := mul_pos (sq_pos_of_ne_zero hπ) hVZ
@@ -306,8 +307,8 @@ theorem linear_sem_ols_bias_iv_and_2sls :
   · intro n d X Z β e hunit hZe
     have hleft : (Zᵀ * X)⁻¹ * (Zᵀ * X) = 1 :=
       Matrix.nonsing_inv_mul _ (Matrix.isUnit_iff_isUnit_det _ |>.mp hunit)
-    rw [Matrix.mulVec_add, hZe, add_zero, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hleft,
-      Matrix.one_mulVec]
+    rw [Matrix.mulVec_add, hZe, add_zero, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc,
+      hleft, Matrix.one_mulVec]
   · intro n d m X Z β e PZ hunit
     have hleft : (Xᵀ * PZ * X)⁻¹ * (Xᵀ * PZ * X) = 1 :=
       Matrix.nonsing_inv_mul _ (Matrix.isUnit_iff_isUnit_det _ |>.mp hunit)
