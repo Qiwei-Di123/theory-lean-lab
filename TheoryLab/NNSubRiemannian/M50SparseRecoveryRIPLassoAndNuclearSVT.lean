@@ -1569,7 +1569,7 @@ theorem nuclear_norm_duality_and_svt :
     refine Finset.sum_congr rfl fun k _ => ?_
     congr 1
     simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
-    exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by ring
+    rw [Finset.sum_comm]
   have hfro_pair : ∀ {n : ℕ} (U : Matrix (Fin n) (Fin n) ℝ) (hU1 : Uᵀ * U = 1)
       (d₁ d₂ : Fin n → ℝ),
       frobInner (U * Matrix.diagonal d₁ * Uᵀ) (U * Matrix.diagonal d₂ * Uᵀ) =
@@ -1583,9 +1583,8 @@ theorem nuclear_norm_duality_and_svt :
           (Uᵀ * U) * Matrix.diagonal d₂ * (Uᵀ * U) := by simp only [Matrix.mul_assoc]
       rw [ha, hU1, Matrix.one_mul, Matrix.mul_one, Matrix.diagonal_apply_eq]
     rw [← h1]
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul, Finset.mul_sum]
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
     rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
   have hvn : ∀ {n : ℕ} (M B : Matrix (Fin n) (Fin n) ℝ) (hM : M.IsHermitian) (hB : B.IsHermitian),
       |frobInner M B| ≤ symNucNorm M hM * symOpNorm B hB := by
     intro n M B hM hB
@@ -1856,9 +1855,8 @@ theorem sparse_rip_lasso_svt_m50_witness :
             simp only [Matrix.trace, Matrix.diag, Matrix.diagonal_mul]
             refine Finset.sum_congr rfl fun k _ => ?_
             congr 1
-            simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul, Finset.mul_sum]
+            simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
             rw [Finset.sum_comm]
-            exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
           rw [hfd]
           have hbd : ∀ k : Fin 2, |∑ i : Fin 2, ∑ j : Fin 2, Q i k * D i j * Q j k| ≤
               symOpNorm D hD := by
