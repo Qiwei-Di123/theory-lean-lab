@@ -69,7 +69,7 @@ lemma hammingDist_eq_binWt_add {n : ℕ} (u v : Fin n → ZMod 2) :
   congr 1; ext i
   simp only [Pi.add_apply]
   have h : ∀ a b : ZMod 2, a ≠ b ↔ a + b ≠ 0 := by decide
-  exact h (u i) (v i)
+  exact propext (h (u i) (v i))
 
 /-- Additive character `χ : ZMod 2 → ℝ`, mapping `0 ↦ 1` and `1 ↦ -1`. -/
 def binChar (a : ZMod 2) : ℝ :=
@@ -81,7 +81,9 @@ lemma binChar_one : binChar 1 = -1 := by
   unfold binChar; rw [if_neg]; decide
 
 lemma binChar_add (a b : ZMod 2) : binChar (a + b) = binChar a * binChar b := by
-  fin_cases a <;> fin_cases b <;> norm_num [binChar]
+  have h11 : (1 : ZMod 2) + 1 = 0 := by decide
+  have h10 : (1 : ZMod 2) ≠ 0 := by decide
+  fin_cases a <;> fin_cases b <;> simp [binChar, h11, h10]
 
 /-- Bilinear pairing character `(-1)^{⟪u, v⟫}` on `Fin n → ZMod 2`. -/
 def binPair {n : ℕ} (u v : Fin n → ZMod 2) : ℝ :=
@@ -144,6 +146,7 @@ def codeOfParity {r n : ℕ} (H : Matrix (Fin r) (Fin n) (ZMod 2)) :
 lemma sum_binPair_code {n : ℕ} (C : Submodule (ZMod 2) (Fin n → ZMod 2)) (v : Fin n → ZMod 2) :
     ∑ u ∈ codeFinset C, binPair u v =
       if v ∈ dualCode C then (codeCard C : ℝ) else 0 := by
+  classical
   by_cases hv : v ∈ dualCode C
   · rw [if_pos hv]
     have hterm : ∀ u ∈ codeFinset C, binPair u v = 1 := fun u hu => by
@@ -206,15 +209,15 @@ lemma sum_binPair_weight_term {n : ℕ} (u : Fin n → ZMod 2) (x y : ℝ) :
     binChar (u i * b) * (if b = 0 then x else y))]
   rw [hwt_prod u (x + y) (x - y)]
   refine Finset.prod_congr rfl fun i _ => ?_
-  have hsum2 : ∀ g : ZMod 2 → ℝ, ∑ b : ZMod 2, g b = g 0 + g 1 := by
-    intro g
-    rw [Fin.sum_univ_two]
-    rfl
+  have hsum2 : ∀ g : ZMod 2 → ℝ, ∑ b : ZMod 2, g b = g 0 + g 1 := fun g => by
+    have huniv : (Finset.univ : Finset (ZMod 2)) = {0, 1} := by decide
+    rw [huniv, Finset.sum_pair (by decide)]
+  have h10 : (1 : ZMod 2) ≠ 0 := by decide
   rw [hsum2]
   have hui := u i
   fin_cases hui
-  · simp [binChar_zero]; ring
-  · simp [binChar_zero, binChar_one]; ring
+  · simp [binChar_zero, h10]
+  · simp [binChar_zero, binChar_one, h10]; ring
 
 /-- **Theorem 1 (`macwilliams_and_linear_code_duality`)**:
     Exact MacWilliams weight-enumerator identity, cardinality duality `|C| · |C⊥| = 2^n`,
@@ -236,6 +239,7 @@ theorem macwilliams_and_linear_code_duality {n : ℕ}
       M51.HasMinDist (codeFinset (codeOfParity H)) d ↔
         ∀ S : Finset (Fin n), S.Nonempty → S.card < d →
           (∑ i ∈ S, fun k : Fin r => H k i) ≠ 0) := by
+  classical
   have hmac : ∀ x y : ℝ,
       (codeCard C : ℝ) * weightEnum (dualCode C) x y = weightEnum C (x + y) (x - y) := by
     intro x y
@@ -243,7 +247,7 @@ theorem macwilliams_and_linear_code_duality {n : ℕ}
         = ∑ v : Fin n → ZMod 2,
             (if v ∈ dualCode C then (codeCard C : ℝ) else 0) *
               (x ^ (n - binWt v) * y ^ binWt v) := by
-            simp only [weightEnum, Finset.mul_sum, ite_mul, zero_mul]
+            simp only [weightEnum, Finset.mul_sum]
             rw [← Finset.sum_filter]
             refine Finset.sum_congr ?_ (fun _ _ => rfl)
             ext v; simp [mem_codeFinset]
@@ -308,7 +312,7 @@ theorem macwilliams_and_linear_code_duality {n : ℕ}
                       = ∑ v : Fin n → ZMod 2,
                           (if v ∈ dualCode D then (codeCard D : ℝ) else 0) *
                             ((1 : ℝ) ^ (n - binWt v) * (1 : ℝ) ^ binWt v) := by
-                          simp only [weightEnum, Finset.mul_sum, ite_mul, zero_mul]
+                          simp only [weightEnum, Finset.mul_sum]
                           rw [← Finset.sum_filter]
                           refine Finset.sum_congr ?_ (fun _ _ => rfl)
                           ext v; simp [mem_codeFinset]
@@ -369,8 +373,9 @@ theorem macwilliams_and_linear_code_duality {n : ℕ}
       ext k
       simp only [Matrix.mulVec, dotProduct, Finset.sum_apply, Finset.sum_filter]
       refine Finset.sum_congr rfl fun i _ => ?_
+      have h10 : (1 : ZMod 2) ≠ 0 := by decide
       have hu := u i
-      fin_cases hu <;> simp
+      fin_cases hu <;> simp [h10]
     constructor
     · intro hmd S hSne hScard hsum0
       let u : Fin n → ZMod 2 := fun i => if i ∈ S then 1 else 0
@@ -407,7 +412,7 @@ theorem macwilliams_and_linear_code_duality {n : ℕ}
         rw [Finset.not_nonempty_iff_eq_empty] at hemp
         apply hu_ne; ext i
         by_contra hne
-        have : i ∈ S := by simp [S, hne]
+        have : i ∈ S := by simp [S]; exact hne
         rw [hemp] at this; simp at this
       by_contra hlt
       push_neg at hlt
@@ -475,12 +480,55 @@ private lemma peelVar_monomial {K : Type*} [CommRing K] {n : ℕ}
   simp_rw [map_pow]
   ring
 
+private lemma mv_coeff_sum {K σ ι : Type*} [CommRing K]
+    (s : Finset ι) (f : ι → MvPolynomial σ K) (t : σ →₀ ℕ) :
+    MvPolynomial.coeff t (∑ i ∈ s, f i) = ∑ i ∈ s, MvPolynomial.coeff t (f i) :=
+  map_sum (MvPolynomial.coeffAddMonoidHom t) f s
+
+private lemma poly_eq_sum_monomial {R : Type*} [CommRing R] (P : Polynomial R) :
+    P = ∑ k ∈ P.support, Polynomial.monomial k (P.coeff k) := by
+  classical
+  ext m
+  rw [Polynomial.finset_sum_coeff]
+  by_cases hm : m ∈ P.support
+  · rw [Finset.sum_eq_single m]
+    · simp [Polynomial.coeff_monomial]
+    · intro k _ hkm; simp [Polynomial.coeff_monomial, hkm]
+    · intro h; exact absurd hm h
+  · rw [Polynomial.not_mem_support_iff.mp hm]
+    symm; refine Finset.sum_eq_zero fun k hk => ?_
+    have hkm : k ≠ m := fun h => hm (h ▸ hk)
+    simp [Polynomial.coeff_monomial, hkm]
+
+private lemma coeff_monomial_mul_eq {R : Type*} [CommRing R]
+    (m : ℕ) (c : R) (G : Polynomial R) (k : ℕ) :
+    (Polynomial.monomial m c * G).coeff k = if m ≤ k then c * G.coeff (k - m) else 0 := by
+  rw [Polynomial.coeff_mul]
+  by_cases hmk : m ≤ k
+  · rw [if_pos hmk, Finset.sum_eq_single (m, k - m)]
+    · simp [Polynomial.coeff_monomial]
+    · intro p hp hne
+      have h1 : p.1 ≠ m := by
+        intro heq; apply hne
+        have hs := Finset.mem_antidiagonal.mp hp
+        ext1
+        · exact heq
+        · simp [heq] at hs; omega
+      simp [Polynomial.coeff_monomial, h1]
+    · intro hnot
+      exact absurd (Finset.mem_antidiagonal.mpr (by omega)) hnot
+  · rw [if_neg hmk]
+    refine Finset.sum_eq_zero fun p hp => ?_
+    have h1 : p.1 ≠ m := by
+      have hs := Finset.mem_antidiagonal.mp hp; omega
+    simp [Polynomial.coeff_monomial, h1]
+
 private lemma coeff_peelVar_coeff {K : Type*} [CommRing K] {n : ℕ}
     (p : MvPolynomial (Fin (n + 1)) K) (e : ℕ) (t : Fin n →₀ ℕ) :
     MvPolynomial.coeff t ((peelVar p).coeff e) = MvPolynomial.coeff (consFinsupp e t) p := by
   classical
-  conv_lhs => rw [p.as_sum, map_sum, Polynomial.finset_sum_coeff, MvPolynomial.finset_sum_coeff]
-  conv_rhs => rw [p.as_sum, MvPolynomial.finset_sum_coeff]
+  conv_lhs => rw [p.as_sum, map_sum, Polynomial.finset_sum_coeff, mv_coeff_sum]
+  conv_rhs => rw [p.as_sum, mv_coeff_sum]
   refine Finset.sum_congr rfl fun s _ => ?_
   rw [peelVar_monomial, Polynomial.coeff_monomial]
   by_cases hs0 : s 0 = e
@@ -514,7 +562,7 @@ private lemma pDeg_peelVar_le {K : Type*} [CommRing K] {n : ℕ}
   apply Finset.sup_le
   intro k hk
   have hk_ne : (peelVar f).coeff k ≠ 0 := Polynomial.mem_support_iff.mp hk
-  have htd : (peelVar f).coeff k |>.totalDegree ≤ f.totalDegree - k := by
+  have htd : ((peelVar f).coeff k).totalDegree ≤ f.totalDegree - k := by
     apply Finset.sup_le
     intro t ht
     have hcoeff_ne : MvPolynomial.coeff (consFinsupp k t) f ≠ 0 := by
@@ -570,7 +618,7 @@ private lemma totalDegree_finset_prod_le {K : Type*} [CommRing K] {ι σ : Type*
 private lemma totalDegree_unpeelVar_le {K : Type*} [CommRing K] {n : ℕ}
     (P : Polynomial (MvPolynomial (Fin n) K)) :
     (unpeelVar P).totalDegree ≤ pDeg P := by
-  rw [P.as_sum, map_sum]
+  conv_lhs => rw [poly_eq_sum_monomial P, map_sum]
   refine totalDegree_finset_sum_le P.support _ (pDeg P) fun k hk => ?_
   have hterm : unpeelVar (Polynomial.monomial k (P.coeff k)) =
       MvPolynomial.rename Fin.succ (P.coeff k) * MvPolynomial.X 0 ^ k := by
@@ -593,22 +641,31 @@ private lemma pDeg_add_le {K : Type*} [CommRing K] {n : ℕ}
   apply Finset.sup_le
   intro k hk
   have hmem : k ∈ P.support ∨ k ∈ Q.support := by
-    have := Polynomial.support_add P Q hk
-    exact Finset.mem_union.mp this
+    by_contra h
+    push_neg at h
+    exact Polynomial.mem_support_iff.mp hk (by
+      rw [Polynomial.coeff_add, Polynomial.not_mem_support_iff.mp h.1,
+        Polynomial.not_mem_support_iff.mp h.2, add_zero])
   rw [Polynomial.coeff_add]
   have htd := MvPolynomial.totalDegree_add (P.coeff k) (Q.coeff k)
   rcases hmem with hP | hQ
   · by_cases hQ' : k ∈ Q.support
     · have h1 := Finset.le_sup (f := fun j => j + (P.coeff j).totalDegree) hP
       have h2 := Finset.le_sup (f := fun j => j + (Q.coeff j).totalDegree) hQ'
-      omega
+      exact le_trans (Nat.add_le_add_left htd k) (by
+        rcases le_total (P.coeff k).totalDegree (Q.coeff k).totalDegree with hle | hle
+        · rw [max_eq_right hle]; exact le_trans h2 (le_max_right _ _)
+        · rw [max_eq_left hle]; exact le_trans h1 (le_max_left _ _))
     · have hQ0 : Q.coeff k = 0 := Polynomial.not_mem_support_iff.mp hQ'
       rw [hQ0, add_zero]
       exact le_trans (Finset.le_sup (f := fun j => j + (P.coeff j).totalDegree) hP) (le_max_left _ _)
   · by_cases hP' : k ∈ P.support
     · have h1 := Finset.le_sup (f := fun j => j + (P.coeff j).totalDegree) hP'
       have h2 := Finset.le_sup (f := fun j => j + (Q.coeff j).totalDegree) hQ
-      omega
+      exact le_trans (Nat.add_le_add_left htd k) (by
+        rcases le_total (P.coeff k).totalDegree (Q.coeff k).totalDegree with hle | hle
+        · rw [max_eq_right hle]; exact le_trans h2 (le_max_right _ _)
+        · rw [max_eq_left hle]; exact le_trans h1 (le_max_left _ _))
     · have hP0 : P.coeff k = 0 := Polynomial.not_mem_support_iff.mp hP'
       rw [hP0, zero_add]
       exact le_trans (Finset.le_sup (f := fun j => j + (Q.coeff j).totalDegree) hQ) (le_max_right _ _)
@@ -632,7 +689,7 @@ private lemma pDeg_monomial_mul_constCoeff_le {K : Type*} [CommRing K] {n : ℕ}
   have hne : (Polynomial.monomial m c * G).coeff k ≠ 0 := Polynomial.mem_support_iff.mp hk
   have hcoeff : (Polynomial.monomial m c * G).coeff k =
       if m ≤ k then c * G.coeff (k - m) else 0 := by
-    rw [Polynomial.coeff_monomial_mul']
+    rw [coeff_monomial_mul_eq]
   rw [hcoeff] at hne ⊢
   by_cases hmk : m ≤ k
   · rw [if_pos hmk] at hne ⊢
@@ -693,20 +750,21 @@ private lemma weighted_div_monic_const {K : Type*} [Field K] {n : ℕ}
           rcases hkm with hgt | rfl
           · have h1 : P.coeff k = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
             have h2 : (T * G).coeff k = 0 := by
-              rw [Polynomial.coeff_monomial_mul', if_pos (by omega)]
+              rw [coeff_monomial_mul_eq, if_pos (by omega)]
               rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega), mul_zero]
             simp [P', h1, h2]
           · have h2 : (T * G).coeff m = c := by
-              rw [Polynomial.coeff_monomial_mul', if_pos (Nat.sub_le m d)]
+              rw [coeff_monomial_mul_eq, if_pos (Nat.sub_le m d)]
               have : m - (m - d) = d := by omega
               rw [this, hd_def, hG_monic.coeff_natDegree, mul_one]
-            simp [P', Polynomial.leadingCoeff, m, c, h2]
+            rw [Polynomial.coeff_sub, h2]; simp [c, m, Polynomial.leadingCoeff]
         have hm_mem : m ∈ P.support :=
           Polynomial.mem_support_iff.mpr (Polynomial.leadingCoeff_ne_zero.mpr hP0)
         have hmc_le : m + c.totalDegree ≤ pDeg P :=
           Finset.le_sup (f := fun j => j + (P.coeff j).totalDegree) hm_mem
         have hTG_pdeg : pDeg (T * G) ≤ pDeg P := by
           have := pDeg_monomial_mul_constCoeff_le (m - d) c G hG_const
+          rw [← hd_def] at this
           omega
         have hP'_pdeg : pDeg P' ≤ pDeg P :=
           le_trans (pDeg_sub_le P (T * G)) (max_le le_rfl hTG_pdeg)
@@ -716,8 +774,9 @@ private lemma weighted_div_monic_const {K : Type*} [Field K] {n : ℕ}
             intro k hk
             have hk_eq : k = m - d := by
               by_contra hne
+              have hne' : m - d ≠ k := Ne.symm hne
               have := Polynomial.mem_support_iff.mp hk
-              simp [T, Polynomial.coeff_monomial, hne] at this
+              simp [T, Polynomial.coeff_monomial, hne'] at this
             subst hk_eq
             simp [T, Polynomial.coeff_monomial]
           omega
@@ -744,7 +803,7 @@ private lemma alon_ideal_membership' {K : Type*} [Field K] :
       have : f = MvPolynomial.C (MvPolynomial.eval Fin.elim0 f) := by
         induction f using MvPolynomial.induction_on with
         | C c => simp
-        | add p q hp hq => simp [map_add, ← hp, ← hq]
+        | add p q hp hq => rw [map_add, map_add, ← hp, ← hq]
         | mul_X _ i _ => exact Fin.elim0 i
       rw [this, h0, map_zero]
     exact ⟨Fin.elim0, by simp [hf0], fun i => Fin.elim0 i⟩
@@ -776,10 +835,13 @@ private lemma alon_ideal_membership' {K : Type*} [Field K] :
           rw [eval_peelVar, hdiv, Polynomial.map_add, Polynomial.map_mul,
             Polynomial.eval_add, Polynomial.eval_mul] at hfeval
           have hG0 : Polynomial.eval a (G.map (MvPolynomial.eval y)) = 0 := by
-            simp only [G, Polynomial.map_map, g0_poly, Polynomial.eval_map,
-              Polynomial.eval₂_prod, Polynomial.eval₂_sub, Polynomial.eval₂_X,
-              Polynomial.eval₂_C]
-            exact Finset.prod_eq_zero ha (by simp)
+            have hcomp : (MvPolynomial.eval y).comp MvPolynomial.C = RingHom.id K := by
+              ext c; simp
+            rw [show G.map (MvPolynomial.eval y) = g0_poly by
+              simp [G, Polynomial.map_map, hcomp]]
+            simp only [g0_poly, ← Polynomial.coe_evalRingHom, map_prod, map_sub,
+              Polynomial.coe_evalRingHom, Polynomial.eval_X, Polynomial.eval_C]
+            exact Finset.prod_eq_zero ha (sub_self a)
           rw [hG0, mul_zero, zero_add] at hfeval
           exact hfeval
         have hcard1 : (T 0).card ≤ ry.roots.card :=
@@ -812,7 +874,7 @@ private lemma alon_ideal_membership' {K : Type*} [Field K] :
         ∑ j : Fin n, q j.succ * ∏ s ∈ T j.succ, (MvPolynomial.X j.succ - MvPolynomial.C s) := by
       calc unpeelVar R
           = ∑ k ∈ R.support.attach, unpeelVar (Polynomial.monomial k.1 (R.coeff k.1)) := by
-              conv_lhs => rw [R.as_sum, map_sum, ← Finset.sum_attach R.support]
+              conv_lhs => rw [poly_eq_sum_monomial R, map_sum, ← Finset.sum_attach R.support]
         _ = ∑ k ∈ R.support.attach,
               MvPolynomial.rename Fin.succ (R.coeff k.1) * MvPolynomial.X 0 ^ k.1 := by
               refine Finset.sum_congr rfl fun k _ => ?_
@@ -895,7 +957,7 @@ lemma alon_nonvanishing {K : Type*} [Field K] {n : ℕ}
   rcases alon_ideal_membership' n T f hvan with ⟨q, hfeq, hqdeg⟩
   set tf := Finsupp.equivFunOnFinite.symm t
   have hzero : MvPolynomial.coeff tf f = 0 := by
-    rw [hfeq, MvPolynomial.finset_sum_coeff]
+    rw [hfeq, mv_coeff_sum]
     refine Finset.sum_eq_zero fun i _ => ?_
     rcases hqdeg i with hqi0 | hqile
     · simp [hqi0]
@@ -939,7 +1001,7 @@ lemma alon_nonvanishing {K : Type*} [Field K] {n : ℕ}
                 simp [R, P, hUempty, MvPolynomial.totalDegree_zero]
               · refine le_trans (MvPolynomial.totalDegree_mul _ _) ?_
                 have hX : (MvPolynomial.X i : MvPolynomial (Fin n) K).totalDegree ≤ 1 :=
-                  MvPolynomial.totalDegree_X_le i
+                  le_of_eq (MvPolynomial.totalDegree_X i)
                 omega
             · refine le_trans (MvPolynomial.totalDegree_mul _ _) ?_
               have hPdeg : P.totalDegree ≤ U.card := by
@@ -947,7 +1009,7 @@ lemma alon_nonvanishing {K : Type*} [Field K] {n : ℕ}
                 have : ∀ u ∈ U, (MvPolynomial.X i - MvPolynomial.C u :
                     MvPolynomial (Fin n) K).totalDegree ≤ 1 := fun u _ =>
                   le_trans (MvPolynomial.totalDegree_sub _ _)
-                    (max_le (MvPolynomial.totalDegree_X_le i) (by simp [MvPolynomial.totalDegree_C]))
+                    (max_le (le_of_eq (MvPolynomial.totalDegree_X i)) (by simp [MvPolynomial.totalDegree_C]))
                 exact le_trans (Finset.sum_le_sum this) (by simp)
               simp only [MvPolynomial.totalDegree_C, zero_add]
               omega
@@ -969,12 +1031,14 @@ lemma alon_nonvanishing {K : Type*} [Field K] {n : ℕ}
   exact hcoeff hzero
 
 /-- Power-sum vanishing over a finite field: `∑_{x ∈ F} x^e = 0` for `0 ≤ e < |F| - 1`. -/
-private lemma sum_pow_finite_field_eq_zero {F : Type*} [Field F] [Fintype F]
+private lemma sum_pow_finite_field_eq_zero {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     {e : ℕ} (he : e < Fintype.card F - 1) :
     ∑ x : F, x ^ e = 0 := by
   by_cases he0 : e = 0
   · subst he0
-    simp [Finset.card_univ, CharP.cast_card_eq_zero]
+    simp only [pow_zero, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
+    obtain ⟨k, hk⟩ := FiniteField.card F (ringChar F)
+    exact (CharP.cast_eq_zero_iff F (ringChar F) _).mpr (hk ▸ dvd_pow_self _ k.ne_zero)
   · obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Fˣ)
     have hord : orderOf g = Fintype.card F - 1 := by
       rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_eq_fintype_card, Fintype.card_units]
@@ -990,7 +1054,8 @@ private lemma sum_pow_finite_field_eq_zero {F : Type*} [Field F] [Fintype F]
           = ∑ x : F, ((g : F) * x) ^ e := Finset.sum_congr rfl fun x _ => (mul_pow _ _ _).symm
         _ = ∑ x : F, x ^ e :=
             Equiv.sum_comp (Equiv.mulLeft₀ (g : F) g.ne_zero) (fun x => x ^ e)
-    have hsub : ((g : F) ^ e - 1) * ∑ x : F, x ^ e = 0 := by linarith
+    have hsub : ((g : F) ^ e - 1) * ∑ x : F, x ^ e = 0 := by
+      rw [sub_mul, one_mul, hmul, sub_self]
     exact (mul_eq_zero.mp hsub).resolve_left (sub_ne_zero.mpr hge_ne)
 
 /-- Coefficient of `X₀^{t₀} X₁^{t₁}` in `∏_{c ∈ S} (X₀ + X₁ - c)` when `t₀ + t₁ = |S|`. -/
@@ -1023,13 +1088,14 @@ private lemma coeff_prod_add_sub_eq_choose {K : Type*} [CommRing K]
           MvPolynomial (Fin 2) K).totalDegree ≤ 1 := fun a _ =>
         le_trans (MvPolynomial.totalDegree_sub _ _)
           (max_le (le_trans (MvPolynomial.totalDegree_add _ _)
-            (max_le (MvPolynomial.totalDegree_X_le 0) (MvPolynomial.totalDegree_X_le 1)))
+            (max_le (le_of_eq (MvPolynomial.totalDegree_X 0))
+              (le_of_eq (MvPolynomial.totalDegree_X 1))))
             (by simp [MvPolynomial.totalDegree_C]))
       exact le_trans (Finset.sum_le_sum h1) (by simp)
     rw [Finset.prod_insert hc, Finset.card_insert_of_not_mem hc]
     have hsplit : (MvPolynomial.X 0 + MvPolynomial.X 1 - MvPolynomial.C c) * P =
         MvPolynomial.X 0 * P + MvPolynomial.X 1 * P - MvPolynomial.C c * P := by ring
-    rw [hsplit, map_sub, map_add]
+    rw [hsplit, MvPolynomial.coeff_sub, MvPolynomial.coeff_add]
     have hC0 : MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm ![t0, t1])
         (MvPolynomial.C c * P) = 0 := by
       by_contra hne
@@ -1114,19 +1180,19 @@ private lemma coeff_prod_add_sub_eq_choose {K : Type*} [CommRing K]
     Alon's (1999) Combinatorial Nullstellensatz (over any field `K`), Chevalley–Warning Theorem
     (over any finite field `F`, plus nontrivial zero corollary), and Cauchy–Davenport Theorem
     (for any prime `p` and nonempty `A, B ⊆ ZMod p`, directly from Combinatorial Nullstellensatz). -/
-theorem combinatorial_nullstellensatz_chevalley_warning_and_cauchy_davenport :
-    (∀ {K : Type*} [Field K] {n : ℕ}
+theorem combinatorial_nullstellensatz_chevalley_warning_and_cauchy_davenport.{u} :
+    (∀ {K : Type u} [Field K] {n : ℕ}
       (f : MvPolynomial (Fin n) K) (t : Fin n → ℕ) (S : Fin n → Finset K),
         f.totalDegree ≤ ∑ i : Fin n, t i →
         MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm t) f ≠ 0 →
         (∀ i : Fin n, t i < (S i).card) →
         ∃ a : Fin n → K, (∀ i : Fin n, a i ∈ S i) ∧ MvPolynomial.eval a f ≠ 0) ∧
-    (∀ {F : Type*} [Field F] [Fintype F] [DecidableEq F] {n m : ℕ}
+    (∀ {F : Type u} [Field F] [Fintype F] [DecidableEq F] {n m : ℕ}
       (f : Fin m → MvPolynomial (Fin n) F),
         (∑ j : Fin m, (f j).totalDegree) < n →
         ringChar F ∣ (Finset.univ.filter fun a : Fin n → F =>
           ∀ j : Fin m, MvPolynomial.eval a (f j) = 0).card) ∧
-    (∀ {F : Type*} [Field F] [Fintype F] [DecidableEq F] {n m : ℕ}
+    (∀ {F : Type u} [Field F] [Fintype F] [DecidableEq F] {n m : ℕ}
       (f : Fin m → MvPolynomial (Fin n) F),
         (∑ j : Fin m, (f j).totalDegree) < n →
         (∃ a : Fin n → F, ∀ j : Fin m, MvPolynomial.eval a (f j) = 0) →
@@ -1136,7 +1202,7 @@ theorem combinatorial_nullstellensatz_chevalley_warning_and_cauchy_davenport :
     (∀ (p : ℕ) [Fact p.Prime] (A B : Finset (ZMod p)),
       A.Nonempty → B.Nonempty →
       min p (A.card + B.card - 1) ≤ (A.image₂ (· + ·) B).card) := by
-  have hCW : ∀ {F : Type*} [Field F] [Fintype F] [DecidableEq F] {n m : ℕ}
+  have hCW : ∀ {F : Type u} [Field F] [Fintype F] [DecidableEq F] {n m : ℕ}
       (f : Fin m → MvPolynomial (Fin n) F),
         (∑ j : Fin m, (f j).totalDegree) < n →
         ringChar F ∣ (Finset.univ.filter fun a : Fin n → F =>
@@ -1212,7 +1278,7 @@ theorem combinatorial_nullstellensatz_chevalley_warning_and_cauchy_davenport :
         ∀ j : Fin m, MvPolynomial.eval a (f j) = 0).card : F) = 0 := by
       rw [← hsum_zero]
       simp_rw [hP_eval]
-      simp [Finset.sum_boole]
+      rw [Finset.sum_boole]
     exact (CharP.cast_eq_zero_iff F (ringChar F) _).mp hcard_eq
   refine ⟨fun f t S => alon_nonvanishing f t S, hCW, ?_, ?_⟩
   · intro F _ _ _ n m f hdeg ⟨a, ha⟩
@@ -1253,7 +1319,8 @@ theorem combinatorial_nullstellensatz_chevalley_warning_and_cauchy_davenport :
           MvPolynomial (Fin 2) (ZMod p)).totalDegree ≤ 1 := fun c _ =>
         le_trans (MvPolynomial.totalDegree_sub _ _)
           (max_le (le_trans (MvPolynomial.totalDegree_add _ _)
-            (max_le (MvPolynomial.totalDegree_X_le 0) (MvPolynomial.totalDegree_X_le 1)))
+            (max_le (le_of_eq (MvPolynomial.totalDegree_X 0))
+              (le_of_eq (MvPolynomial.totalDegree_X 1))))
             (by simp [MvPolynomial.totalDegree_C]))
       exact le_trans (Finset.sum_le_sum h1) (by simp)
     have hcoeff_ne :
@@ -1345,8 +1412,8 @@ private lemma pmfConv_hasSum {μ ν : ℕ → ℝ}
       | zero => simp
       | succ N ih =>
         rw [Finset.sum_range_succ, ih, Finset.sum_range_succ]
-        simp only [Nat.succ_sub_self, Finset.range_zero, Finset.sum_empty, mul_zero,
-          Nat.succ_sub_succ_eq_sub]
+        simp only [Nat.add_sub_cancel_left, Nat.add_sub_cancel, Finset.range_zero,
+          Finset.sum_empty, mul_zero, Nat.succ_sub_succ_eq_sub]
         have hstep : ∀ j ∈ Finset.range N,
             ∑ m ∈ Finset.range (N + 1 - j), ν m =
               ∑ m ∈ Finset.range (N - j), ν m + ν (N - j) := by
@@ -1368,10 +1435,10 @@ private lemma pmfConv_hasSum {μ ν : ℕ → ℝ}
         = ∑ j ∈ Finset.range N, μ j * ∑ m ∈ Finset.range (N - j), ν m := htri
       _ ≤ ∑ j ∈ Finset.range N, μ j * 1 :=
           Finset.sum_le_sum fun j _ =>
-            mul_le_mul_of_nonneg_left (hν1.sum_le (Finset.range (N - j)) fun m _ => hν0 m) (hμ0 j)
+            mul_le_mul_of_nonneg_left (hν1.tsum_eq ▸ hν1.summable.sum_le_tsum (Finset.range (N - j)) fun m _ => hν0 m) (hμ0 j)
       _ ≤ 1 := by
           simp_rw [mul_one]
-          exact hμ1.sum_le (Finset.range N) fun j _ => hμ0 j
+          exact hμ1.tsum_eq ▸ hμ1.summable.sum_le_tsum (Finset.range N) fun j _ => hμ0 j
   have hge : ∀ M : ℕ, (∑ j ∈ Finset.range M, μ j) * (∑ m ∈ Finset.range M, ν m) ≤
       ∑ k ∈ Finset.range (2 * M), pmfConv μ ν k := by
     intro M
@@ -1388,15 +1455,14 @@ private lemma pmfConv_hasSum {μ ν : ℕ → ℝ}
                 ∑ m ∈ Finset.range (N - j), ν m + ν (N - j) := fun j hj => by
             rw [show N + 1 - j = (N - j) + 1 by have := Finset.mem_range.mp hj; omega,
               Finset.sum_range_succ]
-          rw [show N + 1 - N = 1 by omega, show Finset.range 1 = {0} from rfl,
-            Finset.sum_singleton]
           rw [Finset.sum_range_succ (n := N) (f := fun j => μ j * ν (N - j))]
           have : ∑ j ∈ Finset.range N, μ j * ∑ m ∈ Finset.range (N + 1 - j), ν m =
               ∑ j ∈ Finset.range N, μ j * ∑ m ∈ Finset.range (N - j), ν m +
                 ∑ j ∈ Finset.range N, μ j * ν (N - j) := by
             rw [← Finset.sum_add_distrib]
             exact Finset.sum_congr rfl fun j hj => by rw [hstep j hj, mul_add]
-          rw [this, Nat.sub_self]; ring
+          rw [this, Nat.sub_self, show N + 1 - N = 1 by omega, show Finset.range 1 = {0} from rfl,
+            Finset.sum_singleton]; ring
       exact this (2 * M)
     rw [htri, Finset.sum_mul]
     calc ∑ j ∈ Finset.range M, μ j * ∑ m ∈ Finset.range M, ν m
@@ -1449,7 +1515,7 @@ private lemma poisPMF_conv (lam1 lam2 : ℝ) :
             rw [← Real.exp_add]; congr 1; ring
           rw [hexp]
           field_simp [hfj, hfkj, hkpos.ne']
-          linarith
+          rw [← hch]; ring
     _ = Real.exp (-(lam1 + lam2)) * ((lam1 + lam2) ^ k / (k.factorial : ℝ)) := by
           rw [hbinom, Finset.sum_div]
           congr 1; refine Finset.sum_congr rfl fun j _ => by ring
@@ -1474,15 +1540,14 @@ private lemma tvDist_conv_left_le {μ1 μ2 ν : ℕ → ℝ}
               ∑ m ∈ Finset.range (N - j), ν m + ν (N - j) := fun j hj => by
           rw [show N + 1 - j = (N - j) + 1 by have := Finset.mem_range.mp hj; omega,
             Finset.sum_range_succ]
-        rw [show N + 1 - N = 1 by omega, show Finset.range 1 = {0} from rfl,
-          Finset.sum_singleton, Finset.sum_range_succ (n := N)
-            (f := fun j => |μ1 j - μ2 j| * ν (N - j))]
+        rw [Finset.sum_range_succ (n := N) (f := fun j => |μ1 j - μ2 j| * ν (N - j))]
         have : ∑ j ∈ Finset.range N, |μ1 j - μ2 j| * ∑ m ∈ Finset.range (N + 1 - j), ν m =
             ∑ j ∈ Finset.range N, |μ1 j - μ2 j| * ∑ m ∈ Finset.range (N - j), ν m +
               ∑ j ∈ Finset.range N, |μ1 j - μ2 j| * ν (N - j) := by
           rw [← Finset.sum_add_distrib]
           exact Finset.sum_congr rfl fun j hj => by rw [hstep j hj, mul_add]
-        rw [this, Nat.sub_self]; ring
+        rw [this, Nat.sub_self, show N + 1 - N = 1 by omega, show Finset.range 1 = {0} from rfl,
+          Finset.sum_singleton]; ring
     calc ∑ k ∈ Finset.range N, |pmfConv μ1 ν k - pmfConv μ2 ν k|
         ≤ ∑ k ∈ Finset.range N, ∑ j ∈ Finset.range (k + 1), |μ1 j - μ2 j| * ν (k - j) := by
           refine Finset.sum_le_sum fun k _ => ?_
@@ -1492,7 +1557,7 @@ private lemma tvDist_conv_left_le {μ1 μ2 ν : ℕ → ℝ}
       _ = ∑ j ∈ Finset.range N, |μ1 j - μ2 j| * ∑ m ∈ Finset.range (N - j), ν m := htri
       _ ≤ ∑ j ∈ Finset.range N, |μ1 j - μ2 j| * 1 :=
           Finset.sum_le_sum fun j _ =>
-            mul_le_mul_of_nonneg_left (hν1.sum_le (Finset.range (N - j)) fun m _ => hν0 m)
+            mul_le_mul_of_nonneg_left (hν1.tsum_eq ▸ hν1.summable.sum_le_tsum (Finset.range (N - j)) fun m _ => hν0 m)
               (abs_nonneg _)
       _ ≤ ∑' j : ℕ, |μ1 j - μ2 j| := by
           simp_rw [mul_one]
@@ -1547,9 +1612,11 @@ private lemma tvDist_ber_pois_le {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
       rw [heq]
       exact max_eq_left (mul_nonneg hp0 (by linarith))
     | k + 2 =>
+      have hpos : 0 ≤ Real.exp (-p) * (p ^ (k + 2) / ((k + 2).factorial : ℝ)) :=
+        poisPMF_nonneg hp0 (k + 2)
       simp only [berPMF, poisPMF, Nat.succ_ne_zero, if_false,
         show k + 2 ≠ 1 by omega]
-      exact max_eq_right (by linarith [poisPMF_nonneg hp0 (k + 2)])
+      exact max_eq_right (by linarith)
   have htsum_max : ∑' k : ℕ, max (berPMF p k - poisPMF p k) 0 = p * (1 - Real.exp (-p)) := by
     simp_rw [hmax_val, tsum_ite_eq]
   have htsum_diff : ∑' k : ℕ, (berPMF p k - poisPMF p k) = 0 := by
@@ -1587,7 +1654,7 @@ private lemma poisBinomPMF_cons {n : ℕ} (p0 : ℝ) (p' : Fin n → ℝ) :
     rw [Fintype.sum_prod_type]
     simp only [Fin.consEquiv_apply, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
     have hcard : ∀ (b : Bool) (y : Fin n → Bool),
-        (Finset.univ.filter fun i : Fin (n + 1) => Fin.cons b y i = true).card =
+        (Finset.univ.filter fun i : Fin (n + 1) => Fin.cons (α := fun _ => Bool) b y i = true).card =
           (if b = true then 1 else 0) +
             (Finset.univ.filter fun j : Fin n => y j = true).card := by
       intro b y
@@ -1623,11 +1690,7 @@ private lemma poisBinomPMF_cons {n : ℕ} (p0 : ℝ) (p' : Fin n → ℝ) :
     simp only [berPMF, if_true, Nat.sub_zero, Nat.succ_ne_zero, if_false,
       Nat.add_eq_right, zero_mul, Finset.sum_const_zero, add_zero,
       Nat.add_sub_cancel, show 1 ≤ k + 1 by omega]
-    have hsum0 : ∑ x ∈ Finset.range k,
-        (if x + 1 + 1 = 0 then 1 - p0 else if x + 1 + 1 = 1 then p0 else 0) *
-          poisBinomPMF p' (k + 1 - (x + 1 + 1)) = 0 :=
-      Finset.sum_eq_zero fun x _ => by simp
-    rw [hsum0, zero_add]; ring
+    ring
 
 private lemma tvDist_poisBinom_pois_le :
     ∀ {n : ℕ} (p : Fin n → ℝ), (∀ i, 0 ≤ p i ∧ p i ≤ 1) →
@@ -1727,6 +1790,9 @@ private lemma tvDist_poisBinom_pois_le :
         (poisPMF_nonneg hp0.1) (poisPMF_hasSum p0)
     have h1 := tvDist_ber_pois_le hp0.1 hp0.2
     have h2 := tvDist_poisBinom_pois_le p' hp'
+    have hconv_eq : pmfConv (poisPMF p0) (poisPMF (∑ j : Fin n, p' j)) =
+        poisPMF (p0 + ∑ j : Fin n, p' j) := poisPMF_conv p0 _
+    rw [hconv_eq] at htri hstep2
     linarith
 
 /-- Standard 1D Gaussian probability density function. -/
@@ -1776,10 +1842,13 @@ private lemma chiSq1_lintegral {t : ℝ} (ht : t < 1 / 2) :
   have hmul : ∀ x : ℝ, ENNReal.ofReal (stdGaussPdf x) * ENNReal.ofReal (Real.exp (t * x ^ 2)) =
       ENNReal.ofReal ((Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-((1 - 2 * t) / 2) * x ^ 2)) := by
     intro x
+    unfold stdGaussPdf
     rw [← ENNReal.ofReal_mul (mul_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg _)) (Real.exp_pos _).le)]
-    congr 1; unfold stdGaussPdf
+    congr 1
     rw [mul_assoc, ← Real.exp_add]; congr 2; ring
-  simp_rw [hmul]
+  rw [show (fun a => ENNReal.ofReal (stdGaussPdf a) * ENNReal.ofReal (Real.exp (t * a ^ 2))) =
+    (fun x => ENNReal.ofReal ((Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-((1 - 2 * t) / 2) * x ^ 2)))
+    from funext hmul]
   have hint : Integrable (fun x : ℝ =>
       (Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-((1 - 2 * t) / 2) * x ^ 2)) volume :=
     (integrable_exp_neg_mul_sq hb).const_mul _
@@ -1802,7 +1871,7 @@ private lemma chiSq1_lintegral {t : ℝ} (ht : t < 1 / 2) :
 private lemma isProb_stdGaussMeas : IsProbabilityMeasure stdGaussMeas := by
   constructor
   have h := chiSq1_lintegral (t := 0) (by norm_num)
-  simpa [Measure.univ_eq_univ] using h
+  simpa using h
 
 private lemma isProb_gaussProdMeas : ∀ d : ℕ, IsProbabilityMeasure (gaussProdMeas d)
   | 0 => inferInstanceAs (IsProbabilityMeasure (Measure.dirac ()))
@@ -1848,10 +1917,12 @@ private lemma chiSqD_lintegral :
       congr 2; simp only [chiSqFun, Nat.cast_add, Nat.cast_one]; ring
     show ∫⁻ z : ℝ × GaussSpace d, _ ∂(stdGaussMeas.prod (gaussProdMeas d)) = _
     simp_rw [hsplit]
-    rw [lintegral_prod_mul (by fun_prop) (by
-      exact (ENNReal.measurable_ofReal.comp
+    rw [lintegral_prod_mul (f := fun x : ℝ => ENNReal.ofReal (Real.exp (t * x ^ 2 - t)))
+      (g := fun y : GaussSpace d => ENNReal.ofReal (Real.exp (t * (chiSqFun d y - d))))
+      (by fun_prop)
+      (ENNReal.measurable_ofReal.comp
         (Real.measurable_exp.comp
-          (measurable_const.mul ((measurable_chiSqFun d).sub measurable_const)))).aemeasurable)]
+          (measurable_const.mul ((measurable_chiSqFun d).sub measurable_const)))).aemeasurable]
     have h1 : ∫⁻ x : ℝ, ENNReal.ofReal (Real.exp (t * x ^ 2 - t)) ∂stdGaussMeas =
         ENNReal.ofReal (Real.exp (-(1 / 2 : ℝ) * Real.log (1 - 2 * t) - t)) := by
       have hm : ∀ x : ℝ, ENNReal.ofReal (Real.exp (t * x ^ 2 - t)) =
@@ -1885,8 +1956,11 @@ private lemma lm_upper_cgf_scalar {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t < 1 / 2) :
   have hmono : MonotoneOn φ (Set.Icc 0 t) :=
     monotoneOn_of_deriv_nonneg (convex_Icc 0 t)
       (fun s hs => (hderiv s hs).continuousAt.continuousWithinAt)
-      (fun s hs => (hderiv s (Set.Ioo_subset_Icc_self hs)).differentiableAt.differentiableWithinAt)
       (fun s hs => by
+        rw [interior_Icc] at hs
+        exact (hderiv s (Set.Ioo_subset_Icc_self hs)).differentiableAt.differentiableWithinAt)
+      (fun s hs => by
+        rw [interior_Icc] at hs
         rw [(hderiv s (Set.Ioo_subset_Icc_self hs)).deriv]
         exact div_nonneg (by positivity) (sq_nonneg _))
   have hle : φ 0 ≤ φ t := hmono ⟨le_rfl, ht0⟩ ⟨ht0, le_rfl⟩ ht0
@@ -1903,7 +1977,8 @@ private lemma lm_lower_cgf_scalar {t : ℝ} (ht0 : 0 ≤ t) :
     have hne : 1 + 2 * s ≠ 0 := by linarith [hs.1]
     have h1 : HasDerivAt (fun r => r ^ 2) (2 * s) s := by simpa using hasDerivAt_pow 2 s
     have h2 : HasDerivAt (fun r => 1 + 2 * r) 2 s := by
-      simpa using (hasDerivAt_const s (1 : ℝ)).add ((hasDerivAt_id s).const_mul 2)
+      have hc := (hasDerivAt_const s (1 : ℝ)).add ((hasDerivAt_id s).const_mul (2 : ℝ))
+      convert hc using 1; ring
     have hl : HasDerivAt (fun r => (1 / 2 : ℝ) * Real.log (1 + 2 * r))
         ((1 / 2 : ℝ) * (2 / (1 + 2 * s))) s := (h2.log hne).const_mul (1 / 2)
     have htot := (h1.add hl).sub (hasDerivAt_id s)
@@ -1912,8 +1987,11 @@ private lemma lm_lower_cgf_scalar {t : ℝ} (ht0 : 0 ≤ t) :
   have hmono : MonotoneOn ψ (Set.Icc 0 t) :=
     monotoneOn_of_deriv_nonneg (convex_Icc 0 t)
       (fun s hs => (hderiv s hs).continuousAt.continuousWithinAt)
-      (fun s hs => (hderiv s (Set.Ioo_subset_Icc_self hs)).differentiableAt.differentiableWithinAt)
       (fun s hs => by
+        rw [interior_Icc] at hs
+        exact (hderiv s (Set.Ioo_subset_Icc_self hs)).differentiableAt.differentiableWithinAt)
+      (fun s hs => by
+        rw [interior_Icc] at hs
         rw [(hderiv s (Set.Ioo_subset_Icc_self hs)).deriv]
         exact div_nonneg (by positivity) (by linarith [hs.1]))
   have hle : ψ 0 ≤ ψ t := hmono ⟨le_rfl, ht0⟩ ⟨ht0, le_rfl⟩ ht0
@@ -1995,7 +2073,7 @@ theorem lecam_poisson_stein_and_laurent_massart :
         by_cases hk1 : k = m
         · subst hk1; simp [mul_comm]
         · by_cases hk2 : k = m + 1
-          · subst hk2; simp [mul_comm]
+          · subst hk2; simp [mul_comm]; push_cast; ring
           · simp [hk1, hk2, show k + 1 ≠ m + 1 by omega]
       simp_rw [hfn] at hm
       have hs1 : Summable (fun k : ℕ => if k = m then lam * p m else 0) :=
@@ -2017,18 +2095,25 @@ theorem lecam_poisson_stein_and_laurent_massart :
       rw [Real.exp_eq_exp_ℝ]; exact NormedSpace.expSeries_div_hasSum_exp ℝ lam
     have hp0_eq : p 0 = Real.exp (-lam) := by
       have h1 : HasSum p (p 0 * Real.exp lam) := by
-        simpa [hform] using hexp_sum.mul_left (p 0)
+        have hp_eq : p = fun k => p 0 * (lam ^ k / (k.factorial : ℝ)) := funext hform
+        rw [hp_eq]
+        exact hexp_sum.mul_left (p 0)
       have heq : p 0 * Real.exp lam = 1 := h1.unique hp1
       rw [Real.exp_neg]
       exact eq_inv_of_mul_eq_one_left heq
     intro k; rw [hform k, hp0_eq]; rfl
   · -- Upper CGF
     intro d t hd ht0 ht1
-    have := mul_le_mul_of_nonneg_left (lm_upper_cgf_scalar ht0 ht1) hd
+    have h := mul_le_mul_of_nonneg_left (lm_upper_cgf_scalar ht0 ht1) hd
+    have heq1 : d * (-(1 / 2 : ℝ) * Real.log (1 - 2 * t) - t) =
+        -(d / 2) * Real.log (1 - 2 * t) - d * t := by ring
+    have heq2 : d * (t ^ 2 / (1 - 2 * t)) = d * t ^ 2 / (1 - 2 * t) := by ring
     linarith
   · -- Lower CGF
     intro d t hd ht0
-    have := mul_le_mul_of_nonneg_left (lm_lower_cgf_scalar ht0) hd
+    have h := mul_le_mul_of_nonneg_left (lm_lower_cgf_scalar ht0) hd
+    have heq1 : d * (-(1 / 2 : ℝ) * Real.log (1 + 2 * t) + t) =
+        -(d / 2) * Real.log (1 + 2 * t) + d * t := by ring
     linarith
   · -- Exact d-D Gaussian Laurent–Massart upper & lower tails
     intro d x hx
@@ -2046,8 +2131,8 @@ theorem lecam_poisson_stein_and_laurent_massart :
           have hemp : ({v : Fin 0 → ℝ |
               2 * Real.sqrt ((0 : ℝ) * x) + 2 * x ≤ (∑ i : Fin 0, (v i) ^ 2) - 0} : Set _) = ∅ := by
             ext v; simp; linarith
-          simp [hemp]
-      exact ⟨hle, fun h => absurd h (by omega)⟩
+          rw [hemp, measure_empty]; exact zero_le _
+      exact ⟨hle, fun h => by omega⟩
     · have hdpos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hd0)
       by_cases hx0 : x = 0
       · subst hx0
@@ -2192,7 +2277,7 @@ def condVarCoord {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
   ∑ a : α, p i a * (f (Function.update x i a) - condExpCoord p i f x) ^ 2
 
 /-- Independent-copy swap difference `½ E[(f(X) - f(X^{(i)}))²]`. -/
-def efronSteinDiff {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
+noncomputable def efronSteinDiff {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
     (p : Fin n → α → ℝ) (i : Fin n) (f : (Fin n → α) → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∑ x : Fin n → α, ∑ a : α,
     prodPMF p x * p i a * (f x - f (Function.update x i a)) ^ 2
@@ -2210,9 +2295,8 @@ private lemma efron_stein_ineq :
       (f : (Fin n → α) → ℝ),
       prodVar p f ≤ ∑ i : Fin n, prodExp p (condVarCoord p i f)
   | 0, α, _, _, p, _, _, f => by
-    have h1 : prodExp p f = f Fin.elim0 := by
-      simp [prodExp, prodPMF, Finset.univ_unique]
-    simp [prodVar, prodExp, prodPMF, h1, Finset.univ_unique]
+    have hdef : (default : Fin 0 → α) = Fin.elim0 := Subsingleton.elim _ _
+    simp [prodVar, prodExp, prodPMF, Finset.univ_unique, hdef]
   | n + 1, α, _, _, p, hnn, hsum, f => by
     let p' : Fin n → α → ℝ := fun j => p j.succ
     have hnn' : ∀ j a, 0 ≤ p' j a := fun j a => hnn j.succ a
@@ -2228,7 +2312,7 @@ private lemma efron_stein_ineq :
       refine Finset.sum_congr rfl fun a _ => ?_
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun y _ => ?_
-      simp [e, prodPMF, Fin.prod_univ_succ, p', mul_assoc]
+      simp [e, prodPMF, Fin.prod_univ_succ, p', mul_assoc]; rfl
     let m : α → ℝ := fun a => prodExp p' (fun y => f (Fin.cons a y))
     set μ := prodExp p f
     have hμ : μ = ∑ a : α, p 0 a * m a := hsplit_exp f
@@ -2272,13 +2356,15 @@ private lemma efron_stein_ineq :
             congr 1; refine Finset.sum_congr rfl fun y _ => ?_
             congr 1
             have hupd : ∀ b : α,
-                Function.update (Fin.cons a y) j.succ b = Fin.cons a (Function.update y j b) := by
+                Function.update (Fin.cons (α := fun _ => α) a y) j.succ b =
+                  Fin.cons (α := fun _ => α) a (Function.update y j b) := by
               intro b; ext i; cases i using Fin.cases <;> simp [Function.update, Fin.succ_inj]
             simp [condVarCoord, condExpCoord, hupd, p']
     -- Bound second term by Jensen: `Var_0(E'[f]) ≤ E'[Var_0(f)]`
     have hterm2 : ∑ a : α, p 0 a * (m a - μ) ^ 2 ≤ prodExp p (condVarCoord p 0 f) := by
       have hupd0 : ∀ (a b : α) (y : Fin n → α),
-          Function.update (Fin.cons a y) 0 b = Fin.cons b y := by
+          Function.update (Fin.cons (α := fun _ => α) a y) 0 b =
+            Fin.cons (α := fun _ => α) b y := by
         intro a b y; ext i; cases i using Fin.cases <;> simp [Function.update]
       let e0 : (Fin n → α) → ℝ := fun y => ∑ a : α, p 0 a * f (Fin.cons a y)
       have hμ_swap : μ = ∑ y : Fin n → α, prodPMF p' y * e0 y := by
@@ -2329,29 +2415,45 @@ private lemma efron_stein_ineq :
     rw [Fin.sum_univ_succ, hltv]
     linarith
 
-/-- Exact clean proof of `efronSteinDiff = prodExp condVarCoord` via `Equiv.piFinSuccAbove`. -/
+/-- Self-contained equivalence splitting coordinate `i` from `Fin (m + 1) → α`. -/
+private def piSplitAt {m : ℕ} {α : Type*} (i : Fin (m + 1)) :
+    (α × (Fin m → α)) ≃ (Fin (m + 1) → α) where
+  toFun p := Fin.insertNth i p.1 p.2
+  invFun x := (x i, fun j => x (i.succAbove j))
+  left_inv p := by
+    ext
+    · simp [Fin.insertNth_apply_same]
+    · simp [Fin.insertNth_apply_succAbove]
+  right_inv x := by
+    ext j
+    by_cases hji : j = i
+    · subst hji; simp [Fin.insertNth_apply_same]
+    · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hji
+      simp [Fin.insertNth_apply_succAbove]
+
+/-- Exact clean proof of `efronSteinDiff = prodExp condVarCoord` via `piSplitAt`. -/
 private lemma efron_stein_diff_eq_exp_condVar_clean {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
     (p : Fin n → α → ℝ) (hsum : ∀ i, ∑ a : α, p i a = 1)
     (i : Fin n) (f : (Fin n → α) → ℝ) :
     efronSteinDiff p i f = prodExp p (condVarCoord p i f) := by
-  let e := Equiv.piFinSuccAbove (fun _ : Fin n => α) i
   cases n with
   | zero => exact Fin.elim0 i
   | succ m =>
+    let e := piSplitAt (α := α) i
     let restP (y : Fin m → α) : ℝ := ∏ j : Fin m, p (i.succAbove j) (y j)
     have hprod : ∀ (a : α) (y : Fin m → α),
-        prodPMF p (e.symm (a, y)) = p i a * restP y := by
+        prodPMF p (e (a, y)) = p i a * restP y := by
       intro a y
       unfold prodPMF restP
       rw [Fin.prod_univ_succAbove _ i]
-      simp [e, Equiv.piFinSuccAbove_symm_apply]
+      simp [e, piSplitAt, Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove]
     have hupd : ∀ (a b : α) (y : Fin m → α),
-        Function.update (e.symm (a, y)) i b = e.symm (b, y) := by
+        Function.update (e (a, y)) i b = e (b, y) := by
       intro a b y; ext j
       by_cases hji : j = i
-      · subst hji; simp [e, Equiv.piFinSuccAbove_symm_apply]
+      · subst hji; simp [e, piSplitAt, Fin.insertNth_apply_same]
       · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hji
-        simp [e, Equiv.piFinSuccAbove_symm_apply, Fin.succAbove_ne]
+        simp [e, piSplitAt, Fin.insertNth_apply_succAbove, Fin.succAbove_ne]
     have h1D : ∀ (q : α → ℝ) (hq : ∑ a : α, q a = 1) (g : α → ℝ),
         (1 / 2 : ℝ) * ∑ a : α, ∑ b : α, q a * q b * (g a - g b) ^ 2 =
           ∑ a : α, q a * (g a - ∑ b : α, q b * g b) ^ 2 := by
@@ -2366,26 +2468,26 @@ private lemma efron_stein_diff_eq_exp_condVar_clean {n : ℕ} {α : Type*} [Fint
         ← Finset.mul_sum, hq, one_mul, hzero, mul_zero, sub_zero, Finset.sum_const_zero]
       ring
     unfold efronSteinDiff prodExp
-    rw [← e.symm.sum_comp, Fintype.sum_prod_type]
-    rw [← e.symm.sum_comp, Fintype.sum_prod_type]
+    rw [← e.sum_comp, Fintype.sum_prod_type]
+    rw [← e.sum_comp, Fintype.sum_prod_type]
     rw [Finset.sum_comm, Finset.sum_comm (f := fun a y => _)]
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun y _ => ?_
     have hL : (1 / 2 : ℝ) * ∑ a : α, ∑ b : α,
-          prodPMF p (e.symm (a, y)) * p i b *
-            (f (e.symm (a, y)) - f (Function.update (e.symm (a, y)) i b)) ^ 2 =
+          prodPMF p (e (a, y)) * p i b *
+            (f (e (a, y)) - f (Function.update (e (a, y)) i b)) ^ 2 =
         restP y * ((1 / 2 : ℝ) * ∑ a : α, ∑ b : α,
-          p i a * p i b * (f (e.symm (a, y)) - f (e.symm (b, y))) ^ 2) := by
+          p i a * p i b * (f (e (a, y)) - f (e (b, y))) ^ 2) := by
       simp_rw [hprod, hupd, Finset.mul_sum]
       exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
-    have hR : ∑ a : α, prodPMF p (e.symm (a, y)) * condVarCoord p i f (e.symm (a, y)) =
+    have hR : ∑ a : α, prodPMF p (e (a, y)) * condVarCoord p i f (e (a, y)) =
         restP y * ∑ a : α, p i a *
-          (f (e.symm (a, y)) - ∑ b : α, p i b * f (e.symm (b, y))) ^ 2 := by
+          (f (e (a, y)) - ∑ b : α, p i b * f (e (b, y))) ^ 2 := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun a _ => ?_
       simp_rw [hprod, condVarCoord, condExpCoord, hupd]
       ring
-    rw [hL, hR, h1D (p i) (hsum i) (fun a => f (e.symm (a, y)))]
+    rw [hL, hR, h1D (p i) (hsum i) (fun a => f (e (a, y)))]
 
 /-- **Theorem 4 (`efron_stein_paley_zygmund_and_m56_witness`)**:
     Efron–Stein variance inequality (plus exact swap-diff identity & separable additivity equality)
@@ -2458,14 +2560,14 @@ theorem efron_stein_paley_zygmund_and_m56_witness :
       cases n with
       | zero => exact Fin.elim0 j
       | succ m =>
-        let e := Equiv.piFinSuccAbove (fun _ : Fin (m + 1) => α) j
-        rw [← e.symm.sum_comp, Fintype.sum_prod_type]
+        let e := piSplitAt (α := α) j
+        rw [← e.sum_comp, Fintype.sum_prod_type]
         refine Finset.sum_congr rfl fun a _ => ?_
         have hfac : ∀ y : Fin m → α,
-            prodPMF p (e.symm (a, y)) * h ((e.symm (a, y)) j) =
+            prodPMF p (e (a, y)) * h ((e (a, y)) j) =
               (∏ k : Fin m, p (j.succAbove k) (y k)) * (p j a * h a) := fun y => by
           unfold prodPMF; rw [Fin.prod_univ_succAbove _ j]
-          simp [e, Equiv.piFinSuccAbove_symm_apply]; ring
+          simp [e, piSplitAt, Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove]; ring
         simp_rw [hfac, ← Finset.sum_mul, prodPMF_sum_one (fun k => p (j.succAbove k))
           (fun k => hsum _), one_mul]
     have hcross : ∀ (i j : Fin n), i ≠ j →
@@ -2475,34 +2577,33 @@ theorem efron_stein_paley_zygmund_and_m56_witness :
       | zero => exact Fin.elim0 i
       | succ m =>
         obtain ⟨k, hk⟩ := Fin.exists_succAbove_eq hij.symm
-        let e := Equiv.piFinSuccAbove (fun _ : Fin (m + 1) => α) i
-        rw [← e.symm.sum_comp, Fintype.sum_prod_type]
+        let e := piSplitAt (α := α) i
+        rw [← e.sum_comp, Fintype.sum_prod_type]
         refine Finset.sum_eq_zero fun a _ => ?_
         have hfac : ∀ y : Fin m → α,
-            prodPMF p (e.symm (a, y)) * ((g i (e.symm (a, y) i) - μ i) *
-              (g j (e.symm (a, y) j) - μ j)) =
+            prodPMF p (e (a, y)) * ((g i (e (a, y) i) - μ i) *
+              (g j (e (a, y) j) - μ j)) =
             (p i a * (g i a - μ i)) *
               ((∏ r : Fin m, p (i.succAbove r) (y r)) * (g j (y k) - μ j)) := fun y => by
           unfold prodPMF; rw [Fin.prod_univ_succAbove _ i]
-          simp [e, Equiv.piFinSuccAbove_symm_apply, ← hk]; ring
+          simp [e, piSplitAt, Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove, ← hk]; ring
         simp_rw [hfac, ← Finset.mul_sum]
-        have hjk : ∀ r : Fin m, p (i.succAbove r) = p (i.succAbove r) := fun _ => rfl
         have hy0 : ∑ y : Fin m → α, (∏ r : Fin m, p (i.succAbove r) (y r)) * (g j (y k) - μ j) = 0 := by
           cases m with
           | zero => exact Fin.elim0 k
           | succ m' =>
-            let e2 := Equiv.piFinSuccAbove (fun _ : Fin (m' + 1) => α) k
-            rw [← e2.symm.sum_comp, Fintype.sum_prod_type]
+            let e2 := piSplitAt (α := α) k
+            rw [← e2.sum_comp, Fintype.sum_prod_type]
             have hstep : ∀ b : α,
-                ∑ z : Fin m' → α, (∏ r : Fin (m' + 1), p (i.succAbove r) (e2.symm (b, z) r)) *
-                  (g j (e2.symm (b, z) k) - μ j) = p j b * (g j b - μ j) := fun b => by
+                ∑ z : Fin m' → α, (∏ r : Fin (m' + 1), p (i.succAbove r) (e2 (b, z) r)) *
+                  (g j (e2 (b, z) k) - μ j) = p j b * (g j b - μ j) := fun b => by
               have hf2 : ∀ z : Fin m' → α,
-                  (∏ r : Fin (m' + 1), p (i.succAbove r) (e2.symm (b, z) r)) *
-                    (g j (e2.symm (b, z) k) - μ j) =
+                  (∏ r : Fin (m' + 1), p (i.succAbove r) (e2 (b, z) r)) *
+                    (g j (e2 (b, z) k) - μ j) =
                   (∏ r : Fin m', p (i.succAbove (k.succAbove r)) (z r)) *
                     (p j b * (g j b - μ j)) := fun z => by
                 rw [Fin.prod_univ_succAbove _ k]
-                simp [e2, Equiv.piFinSuccAbove_symm_apply, hk]; ring
+                simp [e2, piSplitAt, Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove, hk]; ring
               simp_rw [hf2, ← Finset.sum_mul, prodPMF_sum_one
                 (fun r => p (i.succAbove (k.succAbove r))) (fun r => hsum _), one_mul]
             simp_rw [hstep, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hsum j, one_mul, μ,
@@ -2516,13 +2617,17 @@ theorem efron_stein_paley_zygmund_and_m56_witness :
       rw [prodVar, hmean]
       have hdiff : ∀ x : Fin n → α, f x - ∑ i : Fin n, μ i = ∑ i : Fin n, (g i (x i) - μ i) :=
         fun x => by simp only [f, Finset.sum_sub_distrib]
-      simp_rw [hdiff, sq, Finset.sum_mul, Finset.mul_sum]
-      rw [Finset.sum_comm]
-      calc ∑ i : Fin n, ∑ x : Fin n → α, ∑ j : Fin n,
-              prodPMF p x * ((g i (x i) - μ i) * (g j (x j) - μ j))
-          = ∑ i : Fin n, ∑ j : Fin n, ∑ x : Fin n → α,
-              prodPMF p x * ((g i (x i) - μ i) * (g j (x j) - μ j)) :=
-            Finset.sum_congr rfl fun i _ => Finset.sum_comm
+      simp_rw [hdiff, sq]
+      calc prodExp p (fun x => (∑ i : Fin n, (g i (x i) - μ i)) * (∑ j : Fin n, (g j (x j) - μ j)))
+          = ∑ x : Fin n → α, ∑ i : Fin n, ∑ j : Fin n,
+              prodPMF p x * ((g i (x i) - μ i) * (g j (x j) - μ j)) := by
+            unfold prodExp
+            exact Finset.sum_congr rfl fun x _ => by
+              simp_rw [Finset.sum_mul, Finset.mul_sum]
+        _ = ∑ i : Fin n, ∑ j : Fin n, ∑ x : Fin n → α,
+              prodPMF p x * ((g i (x i) - μ i) * (g j (x j) - μ j)) := by
+            rw [Finset.sum_comm]
+            exact Finset.sum_congr rfl fun i _ => Finset.sum_comm
         _ = ∑ i : Fin n, ∑ x : Fin n → α, prodPMF p x * ((g i (x i) - μ i) ^ 2) := by
             refine Finset.sum_congr rfl fun i _ => ?_
             rw [Finset.sum_eq_single i]
@@ -2541,7 +2646,7 @@ theorem efron_stein_paley_zygmund_and_m56_witness :
           simp only [f]
           rw [← Finset.add_sum_erase Finset.univ (fun j => g j (Function.update x i a j))
             (Finset.mem_univ i)]
-          simp only [Function.update_self]; congr 1
+          rw [Function.update_self]; congr 1
           exact Finset.sum_congr rfl fun j hj => by simp [(Finset.mem_erase.mp hj).1]
         have he : condExpCoord p i f x = μ i + ∑ j ∈ Finset.univ.erase i, g j (x j) := by
           simp only [condExpCoord, hupd, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul,
@@ -2552,6 +2657,7 @@ theorem efron_stein_paley_zygmund_and_m56_witness :
     rw [hvar, hrhs]
   · -- Paley–Zygmund
     intro Ω _ p Z θ hp hsum hZ hθ0 hθ1
+    classical
     set μ := ∑ ω : Ω, p ω * Z ω
     have hμ0 : 0 ≤ μ := Finset.sum_nonneg fun ω _ => mul_nonneg (hp ω) (hZ ω)
     set S := Finset.univ.filter fun ω : Ω => θ * μ ≤ Z ω
@@ -2644,6 +2750,7 @@ theorem efron_stein_paley_zygmund_and_m56_witness :
       norm_num
     have hself_le : C ≤ dualCode C := by
       rintro _ ⟨m1, rfl⟩ _ ⟨m2, rfl⟩
+      rw [dotProduct_comm]
       have hdot : dotProduct (enc m1) (enc m2) =
           ∑ i : Fin 4, ∑ j : Fin 4, m1 i * m2 j *
             dotProduct (fun c : Fin 8 => H i c) (fun c : Fin 8 => H j c) := by
@@ -2658,7 +2765,10 @@ theorem efron_stein_paley_zygmund_and_m56_witness :
       rw [hdot]
       refine Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun j _ => ?_
       have h0 : dotProduct (fun c : Fin 8 => H i c) (fun c : Fin 8 => H j c) = 0 := by
-        fin_cases i <;> fin_cases j <;> simp [dotProduct, Fin.sum_univ_eight, H] <;> decide
+        fin_cases i <;> fin_cases j <;>
+          simp only [dotProduct, Fin.sum_univ_eight, H, Matrix.cons_val_zero,
+            Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+            Matrix.cons_val, Matrix.head_cons] <;> decide
       rw [h0, mul_zero]
     have hdual_eq : dualCode C = C := by
       have hmul := (macwilliams_and_linear_code_duality C).2.2.1
@@ -2666,7 +2776,8 @@ theorem efron_stein_paley_zygmund_and_m56_witness :
       have hcardD : codeCard (dualCode C) = 16 := by omega
       have hsub : codeFinset C ⊆ codeFinset (dualCode C) := fun u hu =>
         (mem_codeFinset _ u).mpr (hself_le ((mem_codeFinset C u).mp hu))
-      have heq := Finset.eq_of_subset_of_card_le hsub (by rw [hcardC, hcardD])
+      have heq := Finset.eq_of_subset_of_card_le hsub (by
+        change codeCard (dualCode C) ≤ codeCard C; rw [hcardC, hcardD])
       ext u; have := Finset.ext_iff.mp heq u; simpa [mem_codeFinset] using this.symm
     have hwt_enum : ∀ x y : ℝ, weightEnum C x y = x ^ 8 + 14 * x ^ 4 * y ^ 4 + y ^ 8 := by
       intro x y
@@ -2712,7 +2823,11 @@ theorem efron_stein_paley_zygmund_and_m56_witness :
             (if wtF m = 0 then x ^ 8 else 0) +
             (if wtF m = 4 then x ^ 4 * y ^ 4 else 0) +
             (if wtF m = 8 then y ^ 8 else 0) := fun m => by
-        rcases hcases m with h0 | h4 | h8 <;> simp [h0, h4, h8]
+        rcases hcases m with h0 | h4 | h8
+        · simp [h0]
+        · simp [h4]
+        · simp [h8]
+      change ∑ m : Fin 4 → ZMod 2, x ^ (8 - wtF m) * y ^ wtF m = _
       simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_ite, Finset.sum_const,
         Finset.sum_const_zero, add_zero, nsmul_eq_mul, hcount0, hcount4, hcount8]
       push_cast; ring
@@ -2723,9 +2838,9 @@ theorem efron_stein_paley_zygmund_and_m56_witness :
       rcases hmem with ⟨m, hm⟩
       rw [← hm, henc_eq]
       have hne : m ≠ 0 := by
-        intro h0; subst h0; simp at hm
+        intro h0; subst h0; rw [map_zero] at hm
         apply huv; ext i
-        have hi := congrFun hm i; simp at hi
+        have hi := congrFun hm.symm i; simp only [Pi.add_apply, Pi.zero_apply] at hi
         have heq : ∀ a b : ZMod 2, a + b = 0 → a = b := by decide
         exact heq (u i) (v i) hi
       have hge4 : ∀ m : Fin 4 → ZMod 2, m ≠ 0 → 4 ≤ binWt (encF m) := by decide
@@ -2748,16 +2863,25 @@ theorem efron_stein_paley_zygmund_and_m56_witness :
     have hE : prodExp (fun (_ : Fin 2) (_ : Bool) => (1 / 2 : ℝ))
         (fun x => if x 0 = true ∨ x 1 = true then 1 else 0) = 3 / 4 := by
       unfold prodExp prodPMF
-      rw [huniv]; norm_num [Fin.prod_univ_two]
+      rw [huniv]
+      simp only [Finset.sum_insert, Finset.mem_insert, Finset.mem_singleton, Finset.sum_singleton,
+        Fin.prod_univ_two]
+      norm_num
     have hV : prodVar (fun (_ : Fin 2) (_ : Bool) => (1 / 2 : ℝ))
         (fun x => if x 0 = true ∨ x 1 = true then 1 else 0) = 3 / 16 := by
       rw [prodVar, hE]; unfold prodExp prodPMF
-      rw [huniv]; norm_num [Fin.prod_univ_two]
+      rw [huniv]
+      simp only [Finset.sum_insert, Finset.mem_insert, Finset.mem_singleton, Finset.sum_singleton,
+        Fin.prod_univ_two]
+      norm_num
     have hES : ∑ i : Fin 2, efronSteinDiff (fun (_ : Fin 2) (_ : Bool) => (1 / 2 : ℝ)) i
         (fun x => if x 0 = true ∨ x 1 = true then 1 else 0) = 1 / 4 := by
       rw [Fin.sum_univ_two]
       unfold efronSteinDiff prodPMF
-      rw [huniv]; norm_num [Fin.prod_univ_two, Fintype.sum_bool, Function.update]
+      rw [huniv]
+      simp only [Finset.sum_insert, Finset.mem_insert, Finset.mem_singleton, Finset.sum_singleton,
+        Fin.prod_univ_two, Fintype.sum_bool, Function.update]
+      norm_num
     exact ⟨hV, hES⟩
   · -- Witness 6: Bhatia–Davis equality & Paley–Zygmund
     norm_num [Fin.sum_univ_two]
