@@ -257,3 +257,4 @@ import TheoryLab.Support.SSMTustinLovaszOMPKruskalFFT
 import TheoryLab.Support.LaSalleMehlerJacksonNoether
 import TheoryLab.Support.PermutationVariance
 import TheoryLab.NNSubRiemannian.A35HolonomyOrderVariance
+import TheoryLab.NNSubRiemannian.O37AnisotropicFiberDrift
