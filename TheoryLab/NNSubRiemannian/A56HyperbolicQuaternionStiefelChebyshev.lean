@@ -692,7 +692,7 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
       by_cases hyt : eN y t = 0
       · rw [hyt, mul_zero]; positivity
       by_cases hst : eN s t = 0
-      · rw [heN_zero s t hst, heN_self t, mul_zero, zero_add]; exact le_rfl
+      · rw [heN_zero s t hst, heN_self t, mul_zero, zero_add]
       let inv : (Fin d → ℝ) → (Fin d → ℝ) := fun p i => (p i - t i) / (∑ j : Fin d, (p j - t j) ^ 2)
       have hinv_dist : ∀ p q, eN p t ≠ 0 → eN q t ≠ 0 →
           eN (inv p) (inv q) = eN p q / (eN p t * eN q t) := by
@@ -902,16 +902,16 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
       by_cases hyt : y = t
       · subst hyt; left; rw [hsd_self, hsd_self]; linarith [hsd_nn x y, hsd_nn x y]
       · by_cases hxy : x = y
-        · subst hxy; left; rw [hsd_self, zero_add]; exact le_rfl
+        · subst hxy; left; rw [hsd_self, zero_add]
         · by_cases hxt : x = t
-          · subst hxt; right; rw [hsd_self, zero_add]; exact le_rfl
+          · subst hxt; right; rw [hsd_self, zero_add]
           · left; rw [hsd_self, zero_add, hsd_ne y t hyt, hsd_ne x y hxy, hsd_ne x t hxt]; linarith [hrad x]
     · by_cases hyt : y = t
       · subst hyt
         by_cases hxy : x = y
         · subst hxy; left; rw [hsd_self, add_zero, zero_add]; exact (hsd_symm _ _).le
         · by_cases hzy : z = y
-          · subst hzy; right; rw [hsd_self, add_zero]; exact le_rfl
+          · subst hzy; right; rw [hsd_self, add_zero]
           · left; rw [hsd_self, add_zero, hsd_ne x z hxz, hsd_ne x y hxy, hsd_ne z y hzy]; linarith [hrad y]
       · by_cases h1 : x ≠ y ∧ z ≠ t
         · left; rw [hsd_ne x z hxz, hsd_ne y t hyt, hsd_ne x y h1.1, hsd_ne z t h1.2]; linarith
