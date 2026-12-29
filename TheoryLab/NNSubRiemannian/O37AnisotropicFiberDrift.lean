@@ -140,7 +140,7 @@ lemma isOrthEigen_pos_of_spd {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ}
       have hUcol : dotProduct vi (U *ᵥ Pi.single i (1 : ℝ)) = 1 := by
         have hdot : dotProduct vi (U *ᵥ Pi.single i (1 : ℝ)) =
             dotProduct (Uᵀ *ᵥ vi) (Pi.single i (1 : ℝ)) := by
-          rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+          rw [Matrix.dotProduct_mulVec, Matrix.mulVec_transpose]
         rw [hdot, hcol]
         simp [dotProduct, Pi.single_apply]
       rw [hUcol, mul_one]
