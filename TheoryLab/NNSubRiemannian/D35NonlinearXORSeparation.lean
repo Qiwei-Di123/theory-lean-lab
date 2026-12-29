@@ -396,7 +396,7 @@ theorem tangent_subspace_xor_expect_bound {d m : ℕ} {σ : ℝ → ℝ}
   have hpairs_pos : (0 : ℝ) < (d.choose 2 : ℝ) := by
     have hd2 : 2 ≤ d := by
       have : 2 ≤ (Finset.univ : Finset (Fin d)).card :=
-        Finset.card_le_card (Finset.subset_univ {p, q}) |>.trans_eq' hpq_card.symm
+        Finset.card_le_card (Finset.subset_univ {p, q}) |>.trans_eq' hpq_card
       simpa using this
     exact_mod_cast Nat.choose_pos hd2
   exact (le_div_iff₀' hpairs_pos).mpr (by linarith)
@@ -991,11 +991,11 @@ theorem xor_two_coord_alignment_pos {d : ℕ} {w : Fin d → ℝ} {p q : Fin d}
       have he3 : gatedTanh (-w q + w p) = gatedTanh (w p - w q) := by congr 1; ring
       have he4 : gatedTanh (-w p + -w q) = gatedTanh (w p + w q) := by
         rw [← gatedTanh_even]; congr 1; ring
-      have he5 : gatedTanh (w p + -w q) = gatedTanh (w p - w q) := by congr 1; ring
+      have he5 : gatedTanh (w p + -w q) = gatedTanh (w p - w q) := by rw [← sub_eq_add_neg]
       have he6 : gatedTanh (-w p + w q) = gatedTanh (w p - w q) := by
         rw [← gatedTanh_even]; congr 1; ring
       cases hp : x p <;> cases hq : x q <;>
-        simp [sgnB, hp, hq, he1, he2, he3, he4, he5, he6] <;> ring
+        simp [sgnB, he1, he2, he3, he4, he5, he6] <;> ring
     unfold bInner
     simp_rw [hterm, bExp_add, bExp_const, bExp_smul, bExp_walsh]
     simp
