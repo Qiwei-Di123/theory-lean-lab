@@ -1,9 +1,9 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
-  "branch": "auto-explore",
-  "commit_sha": "1981616",
-  "commit_date": "2026-12-29 04:38:10 +0000",
-  "generated_at": "2026-12-29 04:43 UTC",
+  "branch": "main",
+  "commit_sha": "f1fad50",
+  "commit_date": "2026-12-29 04:43:05 +0000",
+  "generated_at": "2026-12-29 05:30 UTC",
   "integrity_passed": true,
   "total_lean_files": 253,
   "total_lines": 222296,
@@ -83,50 +83,50 @@
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 166.4,
-      "est_tokens": 47605
+      "size_kb": 117.1,
+      "est_tokens": 33361
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
       "size_kb": 67.5,
-      "est_tokens": 18209
+      "est_tokens": 18207
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
       "size_kb": 289.8,
-      "est_tokens": 78193
+      "est_tokens": 78191
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
       "size_kb": 318.1,
-      "est_tokens": 85753
+      "est_tokens": 85751
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
       "size_kb": 327.5,
-      "est_tokens": 88467
+      "est_tokens": 88465
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
       "size_kb": 334.8,
-      "est_tokens": 90684
+      "est_tokens": 90682
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
       "rel_path": "docs/review/packet_core_CE.md",
       "size_kb": 42.2,
-      "est_tokens": 11824
+      "est_tokens": 11821
     },
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
       "size_kb": 1505.1,
-      "est_tokens": 408380
+      "est_tokens": 408377
     }
   }
 }
