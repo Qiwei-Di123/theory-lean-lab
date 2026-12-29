@@ -53,7 +53,7 @@ theorem sgnB_subgaussian_mgf {d : ℕ} (v : Fin d → ℝ) (s : ℝ) :
     congr 2
     refine Finset.sum_congr rfl fun j _ => ?_
     simp only [e, Equiv.coe_fn_mk, sgnB, TheoryLab.NNSubRiemannian.A52.rSign]
-    exact (fun b : Bool => by cases b <;> norm_num) (r j)
+    by_cases h : r j = true <;> simp [h]
   rw [hsum]
   have hm := TheoryLab.NNSubRiemannian.A52.rademacher_subgaussian_mgf v s
   exact hm.1.le.trans hm.2
@@ -262,7 +262,7 @@ theorem rademacher_exp_sq_le {d : ℕ} (v : Fin d → ℝ) (hv : ∑ j : Fin d, 
     simp_rw [← hlin]
     rw [← Finset.mul_sum, ← MeasureTheory.integral_finset_sum Finset.univ (fun x _ => hint_x x),
       hpull, MeasureTheory.integral_const_mul]
-    field_simp [h2ne]
+    field_simp [h2ne]; ring
   rw [hlhs]
   have hint_lhs : MeasureTheory.Integrable (fun g : ℝ =>
       Real.exp (-(g ^ 2 / 2)) *
@@ -330,10 +330,11 @@ theorem rademacher_quad_subexp_mgf {d : ℕ} (v : Fin d → ℝ) (hv : ∑ j : F
             refine Finset.sum_congr rfl fun k _ => by simp [bInner_walsh, sq]
   have hμ_abs : |μ| ≤ 1 := by
     calc |μ| ≤ bExp (fun x => |χ x * u x ^ 2|) := by
-            unfold bExp; dsimp only; rw [abs_mul, abs_of_nonneg (by positivity)]
+            change |((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, χ x * u x ^ 2| ≤ ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, |χ x * u x ^ 2|
+            rw [abs_mul, abs_of_nonneg (by positivity)]
             exact mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)
       _ = bExp (fun x => u x ^ 2) := by
-            unfold bExp; congr 1; exact Finset.sum_congr rfl fun x _ => by rw [abs_mul, hχ x, one_mul, abs_of_nonneg (sq_nonneg _)]
+            unfold bExp; congr 1; exact Finset.sum_congr rfl fun x _ => by dsimp only; rw [abs_mul, hχ x, one_mul, abs_of_nonneg (sq_nonneg _)]
       _ ≤ 1 := by rw [hu2_exp]; exact hv
   have hZ_mean : bExp Z = 0 := by
     change bExp (fun x => χ x * u x ^ 2 - μ) = 0
@@ -445,7 +446,7 @@ theorem exists_ball_quarter_net (d : ℕ) :
       N.card ≤ 9 ^ d := by
   let B : Set (EuclideanSpace ℝ (Fin d)) := Metric.closedBall 0 1
   have hcov_le :=
-    (TheoryLab.NNSubRiemannian.M54.covering_packing_dudley_and_gumbel_max.{0, 0}.2.1 d (1 / 4)
+    (TheoryLab.NNSubRiemannian.M54.covering_packing_dudley_and_gumbel_max.{0, 0, 0, 0, 0}.2.1 d (1 / 4)
       (by norm_num)).2
   have hnorm : (1 + 2 / (1 / 4 : ℝ)) ^ d = ((9 ^ d : ℕ) : ℝ) := by norm_num
   rw [hnorm] at hcov_le
