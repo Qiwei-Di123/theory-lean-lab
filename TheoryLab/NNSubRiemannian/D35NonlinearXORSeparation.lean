@@ -124,12 +124,13 @@ theorem bessel_walsh_pair_projection_bound {d : ℕ}
         Finset.sum_comm
     _ ≤ ∑ k : Fin (Module.finrank ℝ V), ‖(b k : EuclideanSpace ℝ (Fin d → Bool))‖ ^ 2 := by
         refine Finset.sum_le_sum fun k _ => ?_
-        calc ∑ S ∈ pairs, (inner ℝ (toL2 (walsh S)) (b k : EuclideanSpace ℝ (Fin d → Bool))) ^ 2
-            = ∑ S ∈ pairs, ‖inner ℝ (toL2 (walsh S)) (b k : EuclideanSpace ℝ (Fin d → Bool))‖ ^ 2 := by
+        calc ∑ S ∈ pairs, (inner ℝ (b k : EuclideanSpace ℝ (Fin d → Bool)) (toL2 (walsh S))) ^ 2
+            = ∑ S ∈ pairs, (inner ℝ (toL2 (walsh S)) (b k : EuclideanSpace ℝ (Fin d → Bool))) ^ 2 :=
+                Finset.sum_congr rfl fun S _ => by rw [real_inner_comm]
+          _ = ∑ S ∈ pairs, ‖inner ℝ (toL2 (walsh S)) (b k : EuclideanSpace ℝ (Fin d → Bool))‖ ^ 2 := by
                 simp only [Real.norm_eq_abs, sq_abs]
           _ ≤ ‖(b k : EuclideanSpace ℝ (Fin d → Bool))‖ ^ 2 :=
                 orthonormal_walsh_L2.sum_inner_products_le (b k : EuclideanSpace ℝ (Fin d → Bool))
-          _ = ‖(b k : EuclideanSpace ℝ (Fin d → Bool))‖ ^ 2 := rfl
     _ = ∑ _k : Fin (Module.finrank ℝ V), (1 : ℝ) := by
         refine Finset.sum_congr rfl fun k _ => ?_
         have hn : ‖(b k : EuclideanSpace ℝ (Fin d → Bool))‖ = 1 := b.orthonormal.1 k
@@ -153,28 +154,36 @@ noncomputable def permL2 {d : ℕ} (π : Equiv.Perm (Fin d)) :
     EuclideanSpace ℝ (Fin d → Bool) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d → Bool) where
   toFun v := WithLp.toLp 2 fun x => v (permInput π.symm x)
   invFun v := WithLp.toLp 2 fun x => v (permInput π x)
-  left_inv v := by ext x; simp [permInput]
-  right_inv v := by ext x; simp [permInput]
+  left_inv v := by
+    ext x
+    change v (permInput π.symm (permInput π x)) = v x
+    congr 1; funext i; simp [permInput]
+  right_inv v := by
+    ext x
+    change v (permInput π (permInput π.symm x)) = v x
+    congr 1; funext i; simp [permInput]
   map_add' u v := by ext x; simp
   map_smul' c v := by ext x; simp
   norm_map' v := by
-    have hsq : ‖WithLp.toLp 2 (fun x => v (permInput π.symm x))‖ ^ 2 = ‖v‖ ^ 2 := by
-      simp only [EuclideanSpace.norm_sq_eq, Real.norm_eq_abs, sq_abs]
+    let w : EuclideanSpace ℝ (Fin d → Bool) := WithLp.toLp 2 fun x => v (permInput π.symm x)
+    have hsq : ‖w‖ ^ 2 = ‖v‖ ^ 2 := by
+      simp only [w, EuclideanSpace.norm_sq_eq, Real.norm_eq_abs, sq_abs]
       let e : (Fin d → Bool) ≃ (Fin d → Bool) :=
         { toFun := permInput π.symm, invFun := permInput π,
           left_inv := fun x => by ext i; simp [permInput],
           right_inv := fun x => by ext i; simp [permInput] }
       exact Fintype.sum_equiv e _ _ (fun _ => rfl)
-    nlinarith [norm_nonneg (WithLp.toLp 2 (fun x => v (permInput π.symm x))), norm_nonneg v]
+    change ‖w‖ = ‖v‖
+    nlinarith [norm_nonneg w, norm_nonneg v]
 
 lemma permL2_toL2 {d : ℕ} (π : Equiv.Perm (Fin d)) (f : (Fin d → Bool) → ℝ) :
     permL2 π (toL2 f) = toL2 (fun x => f (permInput π.symm x)) := rfl
 
 lemma permL2_walsh {d : ℕ} (π : Equiv.Perm (Fin d)) (S : Finset (Fin d)) :
     permL2 π (toL2 (walsh S)) = toL2 (walsh (S.map π.toEmbedding)) := by
+  rw [permL2_toL2]
   ext x
-  simp only [permL2_toL2, toL2, walsh, permInput, Equiv.symm_symm, Finset.prod_map,
-    Equiv.toEmbedding_apply]
+  simp only [toL2, walsh, permInput, Equiv.symm_symm, Finset.prod_map, Equiv.toEmbedding_apply]
 
 /-- Initial affine tangent feature family of `f_θ(x) = (1/m) ∑_{r=1}^m a_r σ(w_rᵀ x)`:
 bias `1` (`none`), readout tangents `∂_{a_r} f`, and input-weight tangents `∂_{w_{r,j}} f`. -/
@@ -211,31 +220,31 @@ lemma initTangentSubspace_perm {d m : ℕ} (σ : ℝ → ℝ) (π : Equiv.Perm (
     initTangentSubspace σ (permInit π ω) =
       (initTangentSubspace σ ω).map (permL2 π).toLinearMap := by
   have hdot : ∀ (r : Fin m) (x : Fin d → Bool),
-      ∑ j : Fin d, (permInit π ω).2 r j * sgnB (x j) =
-      ∑ k : Fin d, ω.2 r k * sgnB ((permInput π.symm x) k) := by
+      ∑ j : Fin d, ω.2 r (π.symm j) * sgnB (x j) =
+      ∑ k : Fin d, ω.2 r k * sgnB (x (π k)) := by
     intro r x
-    simp only [permInit, permInput, Equiv.symm_symm]
-    exact Fintype.sum_equiv π.symm _ _ (fun _ => rfl)
+    exact Fintype.sum_equiv π.symm _ _ fun j => by simp [Equiv.apply_symm_apply]
   let eIdx : Option (Fin m ⊕ (Fin m × Fin d)) ≃ Option (Fin m ⊕ (Fin m × Fin d)) :=
     Equiv.optionCongr (Equiv.sumCongr (Equiv.refl (Fin m)) (Equiv.prodCongr (Equiv.refl (Fin m)) π))
   have hmap_fam : ∀ idx, permL2 π (initTangentFamily σ ω idx) =
       initTangentFamily σ (permInit π ω) (eIdx idx) := by
     intro idx
     cases idx with
-    | none => ext x; simp [initTangentFamily, permL2_toL2, eIdx]
+    | none => simp [initTangentFamily, permL2_toL2, eIdx]
     | some s =>
         cases s with
         | inl r =>
-            ext x
             simp only [initTangentFamily, permL2_toL2, eIdx, Equiv.optionCongr_apply,
-              Option.map_some, Equiv.sumCongr_apply, Sum.map_inl, Equiv.refl_apply, toL2, hdot]
+              Option.map_some, Equiv.sumCongr_apply, Sum.map_inl, Equiv.refl_apply,
+              permInput, Equiv.symm_symm, permInit]
+            congr 1; funext x; rw [hdot]
         | inr rj =>
             rcases rj with ⟨r, j⟩
-            ext x
             simp only [initTangentFamily, permL2_toL2, eIdx, Equiv.optionCongr_apply,
               Option.map_some, Equiv.sumCongr_apply, Sum.map_inr, Equiv.prodCongr_apply,
-              Equiv.refl_apply, Prod.map_apply, toL2, hdot, permInput, Equiv.symm_symm, permInit,
+              Equiv.refl_apply, Prod.map_apply, permInput, Equiv.symm_symm, permInit,
               Equiv.symm_apply_apply]
+            congr 1; funext x; rw [hdot]
   have hrange : Set.range (initTangentFamily σ (permInit π ω)) =
       (permL2 π).toLinearMap '' Set.range (initTangentFamily σ ω) := by
     ext v; constructor
@@ -301,6 +310,7 @@ private lemma exists_perm_map_pair {d : ℕ} {S T : Finset (Fin d)}
     · exact ⟨a, Or.inl rfl, h1⟩
     · exact ⟨b, Or.inr rfl, h2⟩
 
+set_option maxHeartbeats 800000 in
 /-- **Theorem 2 (Flagship D35 Stage 1.1 — Exact Exchangeable Tangent-Space Projection Bound)**:
 For ANY coordinate-exchangeable probability measure `μ` on `(Fin m → ℝ) × (Fin m → Fin d → ℝ)`
 and ANY distinct `p ≠ q : Fin d`:
@@ -490,9 +500,8 @@ theorem tangent_class_xor_risk_asymptotic {d : ℕ} (hd : 1216 ^ 4 ≤ d) {σ : 
     nlinarith
   have hch_eq : ((d.choose 2 : ℕ) : ℝ) = (d : ℝ) * ((d : ℝ) - 1) / 2 := by
     have h2 : 2 * d.choose 2 = d * (d - 1) := by
-      have := Nat.choose_two_right d
-      exact (Nat.mul_div_cancel' (Nat.even_mul_pred_self d).two_dvd).symm ▸ by
-        simpa [Nat.choose_two_right] using (Nat.mul_div_cancel' (Nat.even_mul_pred_self d).two_dvd)
+      rw [Nat.choose_two_right]
+      exact Nat.mul_div_cancel' (Nat.even_mul_pred_self d).two_dvd
     have hcast : (2 : ℝ) * ((d.choose 2 : ℕ) : ℝ) = (d : ℝ) * ((d : ℝ) - 1) := by
       have := congrArg (fun n : ℕ => (n : ℝ)) h2
       push_cast [Nat.cast_sub (by omega : 1 ≤ d)] at this
@@ -513,7 +522,9 @@ theorem tangent_class_xor_risk_asymptotic {d : ℕ} (hd : 1216 ^ 4 ≤ d) {σ : 
     have hsq := pow_le_pow_left₀ hlog_pos.le hlog_rpow 2
     rw [mul_pow, ← Real.rpow_natCast ((d : ℝ) ^ (1 / 4 : ℝ)) 2,
       ← Real.rpow_mul hd_pos.le] at hsq
-    simpa [show (1 / 4 : ℝ) * (2 : ℕ) = 1 / 2 by norm_num] using hsq
+    rw [show (4 : ℝ) ^ 2 = 16 by norm_num,
+      show (1 / 4 : ℝ) * (2 : ℕ) = 1 / 2 by norm_num] at hsq
+    exact hsq
   have hstep1 : (((1 + m * (d + 1) : ℕ) : ℝ) / ((d.choose 2 : ℕ) : ℝ)) / (Real.log (d : ℝ))⁻¹ ≤
       76 * (Real.log (d : ℝ)) ^ 2 / (d : ℝ) := by
     rw [div_inv_eq_mul]
@@ -593,6 +604,7 @@ lemma contDiff_gatedTanh : ContDiff ℝ ⊤ gatedTanh := by
 lemma hasDerivAt_gatedTanh (z : ℝ) :
     HasDerivAt gatedTanh (Real.tanh z + z * (Real.cosh z ^ 2)⁻¹) z := by
   refine ((hasDerivAt_id z).mul (hasDerivAt_tanh_d35 z)).congr_deriv ?_
+  dsimp only [id_eq]
   ring
 
 lemma hasDerivAt_gatedTanh_deriv (z : ℝ) :
@@ -602,13 +614,15 @@ lemma hasDerivAt_gatedTanh_deriv (z : ℝ) :
   rw [hdeq]
   have hsech : HasDerivAt (fun y => (Real.cosh y ^ 2)⁻¹)
       (-2 * Real.tanh z * (Real.cosh z ^ 2)⁻¹) z := by
-    have hpow := (Real.hasDerivAt_cosh z).pow 2
+    have hpow : HasDerivAt (fun y : ℝ => Real.cosh y ^ 2) (2 * Real.cosh z * Real.sinh z) z := by
+      simpa only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one] using (Real.hasDerivAt_cosh z).pow 2
     have hinv := hpow.inv (pow_ne_zero 2 (Real.cosh_pos z).ne')
     refine hinv.congr_deriv ?_
     rw [Real.tanh_eq_sinh_div_cosh]
     field_simp [(Real.cosh_pos z).ne']
     ring
   refine ((hasDerivAt_tanh_d35 z).add ((hasDerivAt_id z).mul hsech)).congr_deriv ?_
+  dsimp only [id_eq]
   ring
 
 lemma gatedTanh_at_zero :
@@ -625,17 +639,20 @@ private lemma tanh_bounds_nonneg {z : ℝ} (hz : 0 ≤ z) :
     have hpyth := Real.cosh_sq_sub_sinh_sq y
     field_simp [hch]
     linarith
+  have hcont_tanh : Continuous Real.tanh := by
+    rw [show Real.tanh = fun y => Real.sinh y / Real.cosh y from funext Real.tanh_eq_sinh_div_cosh]
+    exact Real.continuous_sinh.div Real.continuous_cosh (fun x => (Real.cosh_pos x).ne')
   have h0 : 0 ≤ Real.tanh z := by
     rw [Real.tanh_eq_sinh_div_cosh]
     exact div_nonneg (Real.sinh_nonneg_iff.mpr hz) (Real.cosh_pos z).le
   have hmono1 : MonotoneOn (fun y : ℝ => y - Real.tanh y) (Set.Ici 0) := by
     refine monotoneOn_of_deriv_nonneg (convex_Ici 0)
-      (continuous_id.sub (by
-        rw [show Real.tanh = fun y => Real.sinh y / Real.cosh y from funext Real.tanh_eq_sinh_div_cosh]
-        exact Real.continuous_sinh.div Real.continuous_cosh (fun x => (Real.cosh_pos x).ne'))).continuousOn
+      (continuous_id.sub hcont_tanh).continuousOn
       (fun y _ => ((hasDerivAt_id y).sub (hasDerivAt_tanh_d35 y)).differentiableAt.differentiableWithinAt)
       (fun y _ => ?_)
-    rw [((hasDerivAt_id y).sub (hasDerivAt_tanh_d35 y)).deriv, hsech_eq]
+    have hd : HasDerivAt (fun x : ℝ => x - Real.tanh x) (1 - (Real.cosh y ^ 2)⁻¹) y :=
+      (hasDerivAt_id y).sub (hasDerivAt_tanh_d35 y)
+    rw [hd.deriv, hsech_eq]
     nlinarith [sq_nonneg (Real.tanh y)]
   have hle : Real.tanh z ≤ z := by
     have := hmono1 (Set.left_mem_Ici) hz hz
@@ -643,16 +660,17 @@ private lemma tanh_bounds_nonneg {z : ℝ} (hz : 0 ≤ z) :
     linarith
   have hmono2 : MonotoneOn (fun y : ℝ => Real.tanh y - (y - y ^ 3 / 3)) (Set.Ici 0) := by
     refine monotoneOn_of_deriv_nonneg (convex_Ici 0)
-      ((by
-        rw [show Real.tanh = fun y => Real.sinh y / Real.cosh y from funext Real.tanh_eq_sinh_div_cosh]
-        exact Real.continuous_sinh.div Real.continuous_cosh (fun x => (Real.cosh_pos x).ne')).sub
-        (continuous_id.sub ((continuous_pow 3).div_const 3))).continuousOn
+      (hcont_tanh.sub (continuous_id.sub ((continuous_pow 3).div_const 3))).continuousOn
       (fun y _ => ((hasDerivAt_tanh_d35 y).sub
-        ((hasDerivAt_id y).sub (((hasDerivAt_pow 3 y).div_const 3)))).differentiableAt.differentiableWithinAt)
+        ((hasDerivAt_id y).sub ((hasDerivAt_pow 3 y).div_const 3))).differentiableAt.differentiableWithinAt)
       (fun y hy => ?_)
     have hy0 : 0 ≤ y := le_of_lt (by simpa [interior_Ici] using hy)
-    rw [((hasDerivAt_tanh_d35 y).sub
-      ((hasDerivAt_id y).sub (((hasDerivAt_pow 3 y).div_const 3)))).deriv, hsech_eq]
+    have hd : HasDerivAt (fun x : ℝ => Real.tanh x - (x - x ^ 3 / 3))
+        ((Real.cosh y ^ 2)⁻¹ - (1 - 3 * y ^ 2 / 3)) y := by
+      refine ((hasDerivAt_tanh_d35 y).sub
+        ((hasDerivAt_id y).sub ((hasDerivAt_pow 3 y).div_const 3))).congr_deriv ?_
+      ring
+    rw [hd.deriv, hsech_eq]
     have hty_nn : 0 ≤ Real.tanh y := by
       rw [Real.tanh_eq_sinh_div_cosh]
       exact div_nonneg (Real.sinh_nonneg_iff.mpr hy0) (Real.cosh_pos y).le
@@ -694,6 +712,7 @@ theorem gatedTanh_deriv_lin_approx_bound (z : ℝ) :
     intro y hy
     rcases tanh_bounds_nonneg hy with ⟨h0, hle, hge⟩
     rw [(hasDerivAt_gatedTanh y).deriv, hsech_eq, abs_le]
+    have htsq : Real.tanh y ^ 2 ≤ y ^ 2 := by nlinarith
     constructor <;> nlinarith [sq_nonneg (Real.tanh y)]
   rcases le_or_gt 0 z with hz | hz
   · rw [abs_of_nonneg hz]; exact hpos z hz
@@ -765,7 +784,7 @@ lemma bInner_linPre_sq_xor {d : ℕ} (w : Fin d → ℝ) {p q : Fin d} (hpq : p 
   calc bInner (fun x => linPre w x ^ 2) (walsh {p, q})
       = bExp (fun x => ∑ k : Fin d, ∑ l : Fin d,
           (w k * w l) * (walsh (symmDiff {k} {l}) x * walsh {p, q} x)) := by
-          unfold bInner; congr 1; funext x; rw [h1 x, Finset.sum_mul]
+          unfold bInner; congr 1; funext x; dsimp only []; rw [h1 x, Finset.sum_mul]
           refine Finset.sum_congr rfl fun k _ => ?_
           rw [Finset.sum_mul]
           refine Finset.sum_congr rfl fun l _ => by ring
@@ -801,8 +820,10 @@ lemma bInner_linPre_sq_xor {d : ℕ} (w : Fin d → ℝ) {p q : Fin d} (hpq : p 
               · exact Or.inr ⟨rfl, rfl⟩
               · exact absurd rfl hkl
             · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-              · ext z; simp [Finset.mem_symmDiff, hpq, hpq.symm]; tauto
-              · ext z; simp [Finset.mem_symmDiff, hpq, hpq.symm]; tauto
+              · ext z; by_cases h1 : z = p <;> by_cases h2 : z = q <;>
+                  simp [Finset.mem_symmDiff, h1, h2, hpq, hpq.symm]
+              · ext z; by_cases h1 : z = p <;> by_cases h2 : z = q <;>
+                  simp [Finset.mem_symmDiff, h1, h2, hpq, hpq.symm]
           simp only [hiff, mul_ite, mul_one, mul_zero]
     _ = 2 * w p * w q := by
           have hterm : ∀ k : Fin d,
@@ -950,16 +971,14 @@ theorem xor_two_coord_alignment_pos {d : ℕ} {w : Fin d → ℝ} {p q : Fin d}
         ((gatedTanh (w p + w q) + gatedTanh (w p - w q)) / 2) * walsh {p, q} x := by
       intro x
       rw [hval x, walsh, Finset.prod_pair hpq]
-      cases x p <;> cases x q <;>
-        simp only [sgnB, mul_one, mul_neg, one_mul, neg_mul, neg_neg,
-          show -w p + -w q = -(w p + w q) by ring,
+      cases hp : x p <;> cases hq : x q <;>
+        simp [sgnB, hp, hq, show -w p + -w q = -(w p + w q) by ring,
           show -w p + w q = -(w p - w q) by ring,
           show w p + -w q = w p - w q by ring,
           gatedTanh_even] <;> ring
     unfold bInner
     simp_rw [hterm, bExp_add, bExp_const, bExp_smul, bExp_walsh]
-    have hne : ({p, q} : Finset (Fin d)) ≠ ∅ := by simp
-    simp [hne]
+    simp
   have hstrict : StrictMonoOn gatedTanh (Set.Ici 0) := by
     refine strictMonoOn_of_deriv_pos (convex_Ici 0)
       (contDiff_gatedTanh.continuous.continuousOn) (fun y hy => ?_)
@@ -980,7 +999,7 @@ theorem xor_two_coord_alignment_pos {d : ℕ} {w : Fin d → ℝ} {p q : Fin d}
       · rw [abs_of_nonneg h]
       · rw [abs_of_neg h, gatedTanh_even]
     rw [← heq_abs (w p - w q), ← heq_abs (w p + w q)]
-    exact hstrict (abs_nonneg _) (abs_nonneg _) habs
+    exact hstrict (Set.mem_Ici.mpr (abs_nonneg _)) (Set.mem_Ici.mpr (abs_nonneg _)) habs
   exact ⟨hpair, by rw [hpair]; linarith⟩
 
 /-- **Concrete Stage 1 Witness (`d35_stage1_witness`)**:
@@ -996,7 +1015,7 @@ theorem d35_stage1_witness :
     let w : Fin 4 → ℝ := ![1 / 2, 1 / 2, 0, 0]
     bInner (fun x => gatedTanh (linPre w x)) (walsh {(0 : Fin 4), 1}) = gatedTanh 1 / 2 ∧
     0 < bInner (fun x => gatedTanh (linPre w x)) (walsh {(0 : Fin 4), 1}) := by
-  intro w
+  let w : Fin 4 → ℝ := ![1 / 2, 1 / 2, 0, 0]
   have hratio : ((1 + 1 * (10 + 1) : ℕ) : ℝ) / ((Nat.choose 10 2 : ℕ) : ℝ) = 4 / 15 := by
     norm_num [Nat.choose]
   have h0 := gatedTanh_at_zero
