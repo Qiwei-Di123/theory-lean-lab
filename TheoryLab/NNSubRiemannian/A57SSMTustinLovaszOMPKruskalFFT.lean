@@ -398,21 +398,29 @@ theorem ssm_tustin_jury_lyapunov_and_hankel :
             simp [Finset.sum_const, nsmul_eq_mul, ← pow_mul]; ring
     let Wc : Matrix (Fin n) (Fin n) ℝ := fun i j => ∑' t : ℕ, ((A ^ t * B) * (A ^ t * B)ᵀ) i j
     let Wo : Matrix (Fin n) (Fin n) ℝ := fun i j => ∑' t : ℕ, ((C * A ^ t)ᵀ * (C * A ^ t)) i j
-    have hWc_hs : ∀ i j, HasSum (fun t => ((A ^ t * B) * (A ^ t * B)ᵀ) i j) (Wc i j) :=
+    have hWc_hs : ∀ i j, HasSum (fun t : ℕ => ((A ^ t * B) * (A ^ t * B)ᵀ) i j) (Wc i j) :=
       fun i j => (hWc_sum i j).hasSum
-    have hWo_hs : ∀ i j, HasSum (fun t => ((C * A ^ t)ᵀ * (C * A ^ t)) i j) (Wo i j) :=
+    have hWo_hs : ∀ i j, HasSum (fun t : ℕ => ((C * A ^ t)ᵀ * (C * A ^ t)) i j) (Wo i j) :=
       fun i j => (hWo_sum i j).hasSum
-    have htend_Wc : ∀ i j, Filter.Tendsto (fun T => A54.ctrlGramian A B T i j)
+    have htend_Wc : ∀ i j, Filter.Tendsto (fun T : ℕ => A54.ctrlGramian A B T i j)
         Filter.atTop (nhds (Wc i j)) := fun i j => by
-      have heq : (fun T => A54.ctrlGramian A B T i j) =
-          fun T => ∑ t ∈ Finset.range T, ((A ^ t * B) * (A ^ t * B)ᵀ) i j := funext fun T => by
-        simp [A54.ctrlGramian, Matrix.sum_apply, Fin.sum_univ_eq_sum_range]
+      have heq : (fun T : ℕ => A54.ctrlGramian A B T i j) =
+          fun T : ℕ => ∑ t ∈ Finset.range T, ((A ^ t * B) * (A ^ t * B)ᵀ) i j := funext fun T => by
+        simp only [A54.ctrlGramian, Matrix.sum_apply]
+        have hstep : ∀ t : ℕ, ((A ^ t * B) * (A ^ t * B)ᵀ) i j =
+            ((A ^ t * B) * (Bᵀ * Aᵀ ^ t)) i j := fun t => by
+          rw [Matrix.transpose_mul, Matrix.transpose_pow]
+        simp_rw [hstep]
+        exact Fin.sum_univ_eq_sum_range (fun t : ℕ => ((A ^ t * B) * (Bᵀ * Aᵀ ^ t)) i j) T
       rw [heq]; exact (hWc_hs i j).tendsto_sum_nat
     have htend_zero_pow : Filter.Tendsto (fun T : ℕ => ρ ^ T) Filter.atTop (nhds 0) :=
       tendsto_pow_atTop_nhds_zero_of_lt_one hρ0 hρ1
-    have htend_At : ∀ i j, Filter.Tendsto (fun T => (A ^ T) i j) Filter.atTop (nhds 0) := fun i j =>
-      squeeze_zero_norm (fun T => by rw [Real.norm_eq_abs]; exact hbd T i j)
-        (by simpa [mul_zero] using htend_zero_pow.const_mul M)
+    have htend_At : ∀ i j, Filter.Tendsto (fun T : ℕ => (A ^ T) i j) Filter.atTop (nhds 0) :=
+      fun i j =>
+        tendsto_zero_iff_norm_tendsto_zero.mpr <|
+          squeeze_zero (fun T => norm_nonneg _)
+            (fun T => by rw [Real.norm_eq_abs]; exact hbd T i j)
+            (by simpa only [mul_zero] using htend_zero_pow.const_mul M)
     have hlyap : A * Wc * Aᵀ - Wc + B * Bᵀ = 0 := by
       ext i j
       have hL : Filter.Tendsto
@@ -423,7 +431,7 @@ theorem ssm_tustin_jury_lyapunov_and_hankel :
         refine tendsto_finset_sum _ fun r _ => ?_
         refine (tendsto_finset_sum _ fun s _ => (htend_Wc s r).const_mul (A i s)).mul
           tendsto_const_nhds
-      have hR : Filter.Tendsto (fun T => ((A ^ T * B) * (A ^ T * B)ᵀ) i j) Filter.atTop (nhds 0) := by
+      have hR : Filter.Tendsto (fun T : ℕ => ((A ^ T * B) * (A ^ T * B)ᵀ) i j) Filter.atTop (nhds 0) := by
         have hb : ∀ T, ‖((A ^ T * B) * (A ^ T * B)ᵀ) i j‖ ≤
             (m : ℝ) * ((n : ℝ) * M * MB) ^ 2 * (ρ ^ 2) ^ T := fun T => by
           rw [Real.norm_eq_abs]; simp only [Matrix.mul_apply, Matrix.transpose_apply]
@@ -448,8 +456,10 @@ theorem ssm_tustin_jury_lyapunov_and_hankel :
         | zero => simp [A54.ctrlGramian]
         | succ t ih =>
           have hstep : W = A * W * Aᵀ + B * Bᵀ := by
-            have := congrArg (· + W) hW
-            simp only [zero_add] at this; linear_combination -this
+            have h := congrArg (· + W) hW
+            simp only [zero_add] at h
+            calc W = A * W * Aᵀ - W + B * Bᵀ + W := h.symm
+              _ = A * W * Aᵀ + B * Bᵀ := by abel
           have hcg : A54.ctrlGramian A B (t + 1) =
               A * A54.ctrlGramian A B t * Aᵀ + B * Bᵀ := by
             have h := htel t
@@ -457,13 +467,17 @@ theorem ssm_tustin_jury_lyapunov_and_hankel :
                 A54.ctrlGramian A B t + (A ^ t * B) * (A ^ t * B)ᵀ := by
               simp [A54.ctrlGramian, Fin.sum_univ_castSucc]
             rw [h1]; rw [← h]; abel
-          rw [ih] at hstep
-          rw [hcg, hstep, pow_succ', Matrix.transpose_mul]
-          simp only [mul_add, add_mul, Matrix.mul_assoc]; abel
+          calc W = A * W * Aᵀ + B * Bᵀ := hstep
+            _ = A * (A ^ t * W * (A ^ t)ᵀ + A54.ctrlGramian A B t) * Aᵀ + B * Bᵀ := by
+                  conv_lhs => rw [ih]
+            _ = A ^ (t + 1) * W * (A ^ (t + 1))ᵀ + A54.ctrlGramian A B (t + 1) := by
+                  rw [hcg, pow_succ', Matrix.transpose_mul]
+                  simp only [mul_add, add_mul, Matrix.mul_assoc]; abel
       ext i j
-      have hR : Filter.Tendsto (fun T => (A ^ T * W * (A ^ T)ᵀ + A54.ctrlGramian A B T) i j)
+      have hR : Filter.Tendsto (fun T : ℕ => (A ^ T * W * (A ^ T)ᵀ + A54.ctrlGramian A B T) i j)
           Filter.atTop (nhds (Wc i j)) := by
-        have h0 : Filter.Tendsto (fun T => (A ^ T * W * (A ^ T)ᵀ) i j) Filter.atTop (nhds 0) := by
+        have h0 : Filter.Tendsto (fun T : ℕ => (A ^ T * W * (A ^ T)ᵀ) i j)
+            Filter.atTop (nhds 0) := by
           simp only [Matrix.mul_apply, Matrix.transpose_apply]
           have : (0 : ℝ) = ∑ _r : Fin n, (∑ _s : Fin n, (0 : ℝ) * W _s _r) * (0 : ℝ) := by simp
           rw [this]
@@ -471,7 +485,8 @@ theorem ssm_tustin_jury_lyapunov_and_hankel :
           exact (tendsto_finset_sum _ fun s _ => (htend_At i s).mul_const (W s r)).mul (htend_At j r)
         simpa [zero_add] using h0.add (htend_Wc i j)
       have hL : Filter.Tendsto (fun _ : ℕ => W i j) Filter.atTop (nhds (W i j)) := tendsto_const_nhds
-      have hEq : (fun _ : ℕ => W i j) = fun T => (A ^ T * W * (A ^ T)ᵀ + A54.ctrlGramian A B T) i j :=
+      have hEq : (fun _ : ℕ => W i j) =
+          fun T : ℕ => (A ^ T * W * (A ^ T)ᵀ + A54.ctrlGramian A B T) i j :=
         funext fun T => congrFun (congrFun (hiter T) i) j
       rw [← hEq] at hR
       exact tendsto_nhds_unique hL hR
@@ -480,15 +495,17 @@ theorem ssm_tustin_jury_lyapunov_and_hankel :
       have h1 : HasSum (fun t : ℕ => ((A ^ t * B) * (A ^ t * B)ᵀ) j i) (Wc j i) := hWc_hs j i
       have h2 : (fun t : ℕ => ((A ^ t * B) * (A ^ t * B)ᵀ) j i) =
           fun t : ℕ => ((A ^ t * B) * (A ^ t * B)ᵀ) i j := funext fun t => by
-        simp [Matrix.mul_apply, Matrix.transpose_apply, mul_comm]
+        have ht : ((A ^ t * B) * (A ^ t * B)ᵀ)ᵀ = (A ^ t * B) * (A ^ t * B)ᵀ := by
+          rw [Matrix.transpose_mul, Matrix.transpose_transpose]
+        exact congrFun (congrFun ht i) j
       rw [h2] at h1
       exact h1.unique (hWc_hs i j)
     have hpsd : ∀ x : Fin n → ℝ, 0 ≤ dotProduct x (Wc.mulVec x) := fun x => by
       have hT : ∀ T : ℕ, 0 ≤ dotProduct x ((A54.ctrlGramian A B T).mulVec x) := fun T => by
         simp only [A54.ctrlGramian, Matrix.sum_mulVec, dotProduct_sum]
         refine Finset.sum_nonneg fun t _ => ?_
-        have : dotProduct x (((A ^ t * B) * (A ^ t * B)ᵀ).mulVec x) =
-            dotProduct ((A ^ t * B)ᵀ.mulVec x) ((A ^ t * B)ᵀ.mulVec x) := by
+        have : dotProduct x (((A ^ t.val * B) * (A ^ t.val * B)ᵀ).mulVec x) =
+            dotProduct ((A ^ t.val * B)ᵀ.mulVec x) ((A ^ t.val * B)ᵀ.mulVec x) := by
           rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
         rw [this]
         exact Finset.sum_nonneg fun k _ => mul_self_nonneg _
@@ -503,40 +520,40 @@ theorem ssm_tustin_jury_lyapunov_and_hankel :
         frobNormSq (C * A ^ t * B) = Matrix.trace (Bᵀ * ((C * A ^ t)ᵀ * (C * A ^ t)) * B) := by
       intro t
       have hf : frobNormSq (C * A ^ t * B) = Matrix.trace ((C * A ^ t * B) * (C * A ^ t * B)ᵀ) := by
-        simp [frobNormSq, Matrix.trace, Matrix.diag, Matrix.mul_apply, sq]
+        simp only [frobNormSq, Matrix.trace, Matrix.diag, Matrix.mul_apply,
+          Matrix.transpose_apply, sq]
       constructor
-      · rw [hf, Matrix.transpose_mul, Matrix.transpose_mul]
+      · rw [hf, show (C * A ^ t * B)ᵀ = (A ^ t * B)ᵀ * Cᵀ by
+          rw [Matrix.mul_assoc, Matrix.transpose_mul]]
         congr 1; simp only [Matrix.mul_assoc]
-      · rw [hf, Matrix.trace_mul_comm, Matrix.transpose_mul, Matrix.transpose_mul]
+      · rw [hf, Matrix.trace_mul_comm, Matrix.transpose_mul (C * A ^ t) B]
         congr 1; simp only [Matrix.mul_assoc]
+    have htr_c : ∀ M : Matrix (Fin n) (Fin n) ℝ,
+        Matrix.trace (C * M * Cᵀ) =
+          ∑ k : Fin p, ∑ i : Fin n, ∑ j : Fin n, C k i * M i j * C k j := fun M => by
+      simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
+        Finset.sum_mul]
+      exact Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+    have htr_o : ∀ M : Matrix (Fin n) (Fin n) ℝ,
+        Matrix.trace (Bᵀ * M * B) =
+          ∑ k : Fin m, ∑ i : Fin n, ∑ j : Fin n, B i k * M i j * B j k := fun M => by
+      simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
+        Finset.sum_mul]
+      exact Finset.sum_congr rfl fun _ _ => Finset.sum_comm
     have hh2_c : HasSum (fun t : ℕ => frobNormSq (C * A ^ t * B)) (Matrix.trace (C * Wc * Cᵀ)) := by
-      have hterm : (fun t => frobNormSq (C * A ^ t * B)) =
-          fun t => ∑ k : Fin p, ∑ i : Fin n, ∑ j : Fin n,
+      have hterm : (fun t : ℕ => frobNormSq (C * A ^ t * B)) =
+          fun t : ℕ => ∑ k : Fin p, ∑ i : Fin n, ∑ j : Fin n,
             C k i * ((A ^ t * B) * (A ^ t * B)ᵀ) i j * C k j := funext fun t => by
-        rw [(hh2_eq t).1]
-        simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
-          Finset.sum_mul, Finset.mul_sum]
-      rw [hterm]
-      have : Matrix.trace (C * Wc * Cᵀ) =
-          ∑ k : Fin p, ∑ i : Fin n, ∑ j : Fin n, C k i * Wc i j * C k j := by
-        simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
-          Finset.sum_mul, Finset.mul_sum]
-      rw [this]
+        rw [(hh2_eq t).1, htr_c]
+      rw [hterm, htr_c]
       exact hasSum_sum fun k _ => hasSum_sum fun i _ => hasSum_sum fun j _ =>
         ((hWc_hs i j).mul_left (C k i)).mul_right (C k j)
     have hh2_o : HasSum (fun t : ℕ => frobNormSq (C * A ^ t * B)) (Matrix.trace (Bᵀ * Wo * B)) := by
-      have hterm : (fun t => frobNormSq (C * A ^ t * B)) =
-          fun t => ∑ k : Fin m, ∑ i : Fin n, ∑ j : Fin n,
+      have hterm : (fun t : ℕ => frobNormSq (C * A ^ t * B)) =
+          fun t : ℕ => ∑ k : Fin m, ∑ i : Fin n, ∑ j : Fin n,
             B i k * ((C * A ^ t)ᵀ * (C * A ^ t)) i j * B j k := funext fun t => by
-        rw [(hh2_eq t).2]
-        simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
-          Finset.sum_mul, Finset.mul_sum]
-      rw [hterm]
-      have : Matrix.trace (Bᵀ * Wo * B) =
-          ∑ k : Fin m, ∑ i : Fin n, ∑ j : Fin n, B i k * Wo i j * B j k := by
-        simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
-          Finset.sum_mul, Finset.mul_sum]
-      rw [this]
+        rw [(hh2_eq t).2, htr_o]
+      rw [hterm, htr_o]
       exact hasSum_sum fun k _ => hasSum_sum fun i _ => hasSum_sum fun j _ =>
         ((hWo_hs i j).mul_left (B i k)).mul_right (B j k)
     exact ⟨Wc, Wo, hWc_hs, hWo_hs, hlyap, huniq, hsym, hpsd, hh2_c, hh2_c.unique hh2_o⟩
@@ -709,6 +726,118 @@ private lemma cos_four_pi_div_five :
   have hs5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)
   nlinarith
 
+private lemma lovasz_lower.{u} {V : Type u} [Fintype V] [DecidableEq V] [Nonempty V] {d : ℕ}
+    (adj : V → V → Bool) (u : V → Fin d → ℝ) (c : Fin d → ℝ)
+    (hrep : IsOrthoRepV adj u c) : (indepNumV adj : ℝ) ≤ lovaszValV u c := by
+  obtain ⟨hu1, hc1, horth, hne⟩ := hrep
+  set M := lovaszValV u c
+  have hMpos : 0 < M := by
+    let i0 : V := Classical.arbitrary V
+    have h1 : 0 < 1 / (dotProduct c (u i0)) ^ 2 := div_pos one_pos (sq_pos_of_ne_zero (hne i0))
+    exact lt_of_lt_of_le h1 (Finset.le_sup' (fun i => 1 / (dotProduct c (u i)) ^ 2) (Finset.mem_univ i0))
+  suffices hS : ∀ S : Finset V, IsIndepV adj S → (S.card : ℝ) ≤ M by
+    classical
+    have hnat : ∀ S ∈ Finset.univ.filter (fun S : Finset V => IsIndepV adj S),
+        S.card ≤ Nat.floor M := fun S hmem =>
+      Nat.le_floor (hS S (Finset.mem_filter.mp hmem).2)
+    exact le_trans (Nat.cast_le.mpr (Finset.sup_le hnat)) (Nat.floor_le hMpos.le)
+  intro S hS
+  have hbes := bessel_orthonormal S u c (fun i _ => hu1 i)
+    (fun i hi j hj hij => horth i j hij (hS i hi j hj hij))
+  rw [hc1] at hbes
+  have hlo : (S.card : ℝ) * (1 / M) ≤ ∑ i ∈ S, (dotProduct c (u i)) ^ 2 := by
+    calc (S.card : ℝ) * (1 / M) = ∑ _i ∈ S, (1 / M) := by simp
+      _ ≤ ∑ i ∈ S, (dotProduct c (u i)) ^ 2 := Finset.sum_le_sum fun i _ => by
+          have hle : 1 / (dotProduct c (u i)) ^ 2 ≤ M :=
+            Finset.le_sup' (fun j => 1 / (dotProduct c (u j)) ^ 2) (Finset.mem_univ i)
+          have hp : 0 < (dotProduct c (u i)) ^ 2 := sq_pos_of_ne_zero (hne i)
+          exact (div_le_iff₀ hMpos).mpr (by have := (div_le_iff₀ hp).mp hle; linarith)
+  have hmul := le_trans hlo hbes
+  have := (mul_le_mul_iff_left₀ hMpos).mpr hmul
+  field_simp [hMpos.ne'] at this
+  linarith
+
+private lemma lovasz_pow_bound.{u} {V : Type u} [Fintype V] [DecidableEq V] [Nonempty V] {d : ℕ}
+    (adj : V → V → Bool) (u : V → Fin d → ℝ) (c : Fin d → ℝ) (k : ℕ)
+    (hrep0 : IsOrthoRepV adj u c) :
+    (indepNumV (strongPowV adj k) : ℝ) ≤ (lovaszValV u c) ^ k ∧
+    (1 ≤ k → (indepNumV (strongPowV adj k) : ℝ) ^ (1 / (k : ℝ)) ≤ lovaszValV u c) := by
+  obtain ⟨hu1, hc1, horth, hne⟩ := hrep0
+  have hMpos : 0 < lovaszValV u c := by
+    let i0 : V := Classical.arbitrary V
+    exact lt_of_lt_of_le (div_pos one_pos (sq_pos_of_ne_zero (hne i0)))
+      (Finset.le_sup' (fun i => 1 / (dotProduct c (u i)) ^ 2) (Finset.mem_univ i0))
+  have hpow_rep : ∀ m : ℕ, ∃ (dm : ℕ) (um : (Fin m → V) → Fin dm → ℝ) (cm : Fin dm → ℝ),
+      IsOrthoRepV (strongPowV adj m) um cm ∧ lovaszValV um cm ≤ (lovaszValV u c) ^ m := by
+    intro m; induction m with
+    | zero =>
+      refine ⟨1, fun _ _ => 1, fun _ => 1, ⟨fun _ => by simp [dotProduct], by simp [dotProduct],
+        fun x y hxy => absurd (Subsingleton.elim x y) hxy, fun _ => by simp [dotProduct]⟩, ?_⟩
+      simp [lovaszValV, dotProduct]
+    | succ m ih =>
+      obtain ⟨dm, um, cm, ⟨hum1, hcm1, hum_orth, hum_ne⟩, hMle⟩ := ih
+      let e := finProdFinEquiv (m := d) (n := dm)
+      let u' : (Fin (m + 1) → V) → Fin (d * dm) → ℝ := fun x idx =>
+        u (x 0) (e.symm idx).1 * um (fun r => x r.succ) (e.symm idx).2
+      let c' : Fin (d * dm) → ℝ := fun idx => c (e.symm idx).1 * cm (e.symm idx).2
+      have hdot : ∀ (a₁ a₂ : Fin d → ℝ) (b₁ b₂ : Fin dm → ℝ),
+          dotProduct (fun idx => a₁ (e.symm idx).1 * b₁ (e.symm idx).2)
+            (fun idx => a₂ (e.symm idx).1 * b₂ (e.symm idx).2) =
+          dotProduct a₁ a₂ * dotProduct b₁ b₂ := fun a₁ a₂ b₁ b₂ => by
+        unfold dotProduct
+        rw [← e.sum_comp, Fintype.sum_prod_type]
+        simp only [Equiv.symm_apply_apply]
+        calc ∑ r : Fin d, ∑ s : Fin dm, a₁ r * b₁ s * (a₂ r * b₂ s)
+            = ∑ r : Fin d, (a₁ r * a₂ r) * ∑ s : Fin dm, b₁ s * b₂ s :=
+              Finset.sum_congr rfl fun r _ => by
+                rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun s _ => by ring
+          _ = (∑ r : Fin d, a₁ r * a₂ r) * ∑ s : Fin dm, b₁ s * b₂ s :=
+              (Finset.sum_mul _ _ _).symm
+      have hrep : IsOrthoRepV (strongPowV adj (m + 1)) u' c' := by
+        refine ⟨fun x => by rw [hdot, hu1, hum1, mul_one],
+          by rw [hdot, hc1, hcm1, mul_one], ?_,
+          fun x => by rw [hdot]; exact mul_ne_zero (hne _) (hum_ne _)⟩
+        intro x y hxy hna
+        rw [hdot]
+        simp only [strongPowV, decide_eq_false_iff_not, not_and, not_forall, not_or] at hna
+        obtain ⟨r, hne_r, hadj_r⟩ := hna hxy
+        have hadj_b : adj (x r) (y r) = false := by
+          cases h : adj (x r) (y r) <;> simp_all
+        cases r using Fin.cases with
+        | zero => rw [horth (x 0) (y 0) hne_r hadj_b, zero_mul]
+        | succ s =>
+          have htx : (fun t : Fin m => x t.succ) ≠ (fun t : Fin m => y t.succ) := fun h =>
+            hne_r (congrFun h s)
+          have hna_t : strongPowV adj m (fun t => x t.succ) (fun t => y t.succ) = false := by
+            simp only [strongPowV, decide_eq_false_iff_not, not_and, not_forall, not_or]
+            exact fun _ => ⟨s, hne_r, hadj_r⟩
+          rw [hum_orth _ _ htx hna_t, mul_zero]
+      have hval : lovaszValV u' c' ≤ (lovaszValV u c) ^ (m + 1) := by
+        refine Finset.sup'_le _ _ fun x _ => ?_
+        rw [hdot, mul_pow, show (1 : ℝ) / ((dotProduct c (u (x 0))) ^ 2 *
+            (dotProduct cm (um fun r => x r.succ)) ^ 2) =
+          (1 / (dotProduct c (u (x 0))) ^ 2) * (1 / (dotProduct cm (um fun r => x r.succ)) ^ 2)
+          by ring,
+          show lovaszValV u c ^ (m + 1) = lovaszValV u c * lovaszValV u c ^ m from pow_succ' _ _]
+        have hhead : 1 / (dotProduct c (u (x 0))) ^ 2 ≤ lovaszValV u c :=
+          Finset.le_sup' (fun i => 1 / (dotProduct c (u i)) ^ 2) (Finset.mem_univ (x 0))
+        have htail : 1 / (dotProduct cm (um fun r => x r.succ)) ^ 2 ≤ lovaszValV u c ^ m :=
+          le_trans (Finset.le_sup' (fun y => 1 / (dotProduct cm (um y)) ^ 2)
+            (Finset.mem_univ (fun r => x r.succ))) hMle
+        exact mul_le_mul hhead htail (by positivity) hMpos.le
+      exact ⟨d * dm, u', c', hrep, hval⟩
+  obtain ⟨dk, uk, ck, hrepk, hvalk⟩ := hpow_rep k
+  have h1 : (indepNumV (strongPowV adj k) : ℝ) ≤ (lovaszValV u c) ^ k :=
+    le_trans (lovasz_lower (strongPowV adj k) uk ck hrepk) hvalk
+  refine ⟨h1, fun hk => ?_⟩
+  have hkpos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr (by omega)
+  calc (indepNumV (strongPowV adj k) : ℝ) ^ (1 / (k : ℝ))
+      ≤ ((lovaszValV u c) ^ k) ^ (1 / (k : ℝ)) :=
+        Real.rpow_le_rpow (Nat.cast_nonneg _) h1 (by positivity)
+    _ = lovaszValV u c := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hMpos.le, mul_one_div_cancel hkpos.ne',
+          Real.rpow_one]
+
 set_option maxHeartbeats 800000 in
 /-- **Theorem 2 (`lovasz_theta_shannon_capacity_and_c5`)**:
     (1) Lovász sandwich theorem `α(G) ≤ ϑ(u, c) ≤ χ̄(G)`;
@@ -763,117 +892,8 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
       (∀ k : ℕ, 1 ≤ k → indepNumV (strongPowV c5Adj (2 * k)) = 5 ^ k) ∧
       IsGreatest {r : ℝ | ∃ k : ℕ, 1 ≤ k ∧
         r = (indepNumV (strongPowV c5Adj k) : ℝ) ^ (1 / (k : ℝ))} (Real.sqrt 5)) := by
-  have hlower : ∀ {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V] {d : ℕ}
-      (adj : V → V → Bool) (u : V → Fin d → ℝ) (c : Fin d → ℝ),
-      IsOrthoRepV adj u c → (indepNumV adj : ℝ) ≤ lovaszValV u c := by
-    intro V _ _ _ d adj u c ⟨hu1, hc1, horth, hne⟩
-    set M := lovaszValV u c
-    have hMpos : 0 < M := by
-      let i0 : V := Classical.arbitrary V
-      have h1 : 0 < 1 / (dotProduct c (u i0)) ^ 2 := div_pos one_pos (sq_pos_of_ne_zero (hne i0))
-      exact lt_of_lt_of_le h1 (Finset.le_sup' (fun i => 1 / (dotProduct c (u i)) ^ 2) (Finset.mem_univ i0))
-    suffices hS : ∀ S : Finset V, IsIndepV adj S → (S.card : ℝ) ≤ M by
-      classical
-      have hnat : ∀ S ∈ Finset.univ.filter (fun S : Finset V => IsIndepV adj S),
-          S.card ≤ Nat.floor M := fun S hmem =>
-        Nat.le_floor (hS S (Finset.mem_filter.mp hmem).2)
-      exact le_trans (Nat.cast_le.mpr (Finset.sup_le hnat)) (Nat.floor_le hMpos.le)
-    intro S hS
-    have hbes := bessel_orthonormal S u c (fun i _ => hu1 i)
-      (fun i hi j hj hij => horth i j hij (hS i hi j hj hij))
-    rw [hc1] at hbes
-    have hlo : (S.card : ℝ) * (1 / M) ≤ ∑ i ∈ S, (dotProduct c (u i)) ^ 2 := by
-      calc (S.card : ℝ) * (1 / M) = ∑ _i ∈ S, (1 / M) := by simp
-        _ ≤ ∑ i ∈ S, (dotProduct c (u i)) ^ 2 := Finset.sum_le_sum fun i _ => by
-            have hle : 1 / (dotProduct c (u i)) ^ 2 ≤ M :=
-              Finset.le_sup' (fun j => 1 / (dotProduct c (u j)) ^ 2) (Finset.mem_univ i)
-            have hp : 0 < (dotProduct c (u i)) ^ 2 := sq_pos_of_ne_zero (hne i)
-            exact (div_le_iff₀ hMpos).mpr (by have := (div_le_iff₀ hp).mp hle; linarith)
-    have hmul := le_trans hlo hbes
-    have := (mul_le_mul_iff_left₀ hMpos).mpr hmul
-    field_simp [hMpos.ne'] at this
-    linarith
-  have hpow_bound : ∀ {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V] {d : ℕ}
-      (adj : V → V → Bool) (u : V → Fin d → ℝ) (c : Fin d → ℝ) (k : ℕ),
-      IsOrthoRepV adj u c →
-      (indepNumV (strongPowV adj k) : ℝ) ≤ (lovaszValV u c) ^ k ∧
-      (1 ≤ k → (indepNumV (strongPowV adj k) : ℝ) ^ (1 / (k : ℝ)) ≤ lovaszValV u c) := by
-    intro V _ _ _ d adj u c k ⟨hu1, hc1, horth, hne⟩
-    have hMpos : 0 < lovaszValV u c := by
-      let i0 : V := Classical.arbitrary V
-      exact lt_of_lt_of_le (div_pos one_pos (sq_pos_of_ne_zero (hne i0)))
-        (Finset.le_sup' (fun i => 1 / (dotProduct c (u i)) ^ 2) (Finset.mem_univ i0))
-    have hpow_rep : ∀ m : ℕ, ∃ (dm : ℕ) (um : (Fin m → V) → Fin dm → ℝ) (cm : Fin dm → ℝ),
-        IsOrthoRepV (strongPowV adj m) um cm ∧ lovaszValV um cm ≤ (lovaszValV u c) ^ m := by
-      intro m; induction m with
-      | zero =>
-        refine ⟨1, fun _ _ => 1, fun _ => 1, ⟨fun _ => by simp [dotProduct], by simp [dotProduct],
-          fun x y hxy => absurd (Subsingleton.elim x y) hxy, fun _ => by simp [dotProduct]⟩, ?_⟩
-        simp [lovaszValV, dotProduct]
-      | succ m ih =>
-        obtain ⟨dm, um, cm, ⟨hum1, hcm1, hum_orth, hum_ne⟩, hMle⟩ := ih
-        let e := finProdFinEquiv (m := d) (n := dm)
-        let u' : (Fin (m + 1) → V) → Fin (d * dm) → ℝ := fun x idx =>
-          u (x 0) (e.symm idx).1 * um (fun r => x r.succ) (e.symm idx).2
-        let c' : Fin (d * dm) → ℝ := fun idx => c (e.symm idx).1 * cm (e.symm idx).2
-        have hdot : ∀ (a₁ a₂ : Fin d → ℝ) (b₁ b₂ : Fin dm → ℝ),
-            dotProduct (fun idx => a₁ (e.symm idx).1 * b₁ (e.symm idx).2)
-              (fun idx => a₂ (e.symm idx).1 * b₂ (e.symm idx).2) =
-            dotProduct a₁ a₂ * dotProduct b₁ b₂ := fun a₁ a₂ b₁ b₂ => by
-          unfold dotProduct
-          rw [← e.sum_comp, Fintype.sum_prod_type]
-          simp only [Equiv.symm_apply_apply]
-          calc ∑ r : Fin d, ∑ s : Fin dm, a₁ r * b₁ s * (a₂ r * b₂ s)
-              = ∑ r : Fin d, (a₁ r * a₂ r) * ∑ s : Fin dm, b₁ s * b₂ s :=
-                Finset.sum_congr rfl fun r _ => by
-                  rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun s _ => by ring
-            _ = (∑ r : Fin d, a₁ r * a₂ r) * ∑ s : Fin dm, b₁ s * b₂ s :=
-                (Finset.sum_mul _ _ _).symm
-        have hrep : IsOrthoRepV (strongPowV adj (m + 1)) u' c' := by
-          refine ⟨fun x => by rw [hdot, hu1, hum1, mul_one],
-            by rw [hdot, hc1, hcm1, mul_one], ?_,
-            fun x => by rw [hdot]; exact mul_ne_zero (hne _) (hum_ne _)⟩
-          intro x y hxy hna
-          rw [hdot]
-          simp only [strongPowV, decide_eq_false_iff_not, not_and, not_forall, not_or] at hna
-          obtain ⟨r, hne_r, hadj_r⟩ := hna hxy
-          have hadj_b : adj (x r) (y r) = false := by
-            cases h : adj (x r) (y r) <;> simp_all
-          cases r using Fin.cases with
-          | zero => rw [horth (x 0) (y 0) hne_r hadj_b, zero_mul]
-          | succ s =>
-            have htx : (fun t : Fin m => x t.succ) ≠ (fun t : Fin m => y t.succ) := fun h =>
-              hne_r (congrFun h s)
-            have hna_t : strongPowV adj m (fun t => x t.succ) (fun t => y t.succ) = false := by
-              simp only [strongPowV, decide_eq_false_iff_not, not_and, not_forall, not_or]
-              exact fun _ => ⟨s, hne_r, hadj_r⟩
-            rw [hum_orth _ _ htx hna_t, mul_zero]
-        have hval : lovaszValV u' c' ≤ (lovaszValV u c) ^ (m + 1) := by
-          refine Finset.sup'_le _ _ fun x _ => ?_
-          rw [hdot, mul_pow, show (1 : ℝ) / ((dotProduct c (u (x 0))) ^ 2 *
-              (dotProduct cm (um fun r => x r.succ)) ^ 2) =
-            (1 / (dotProduct c (u (x 0))) ^ 2) * (1 / (dotProduct cm (um fun r => x r.succ)) ^ 2)
-            by ring,
-            show lovaszValV u c ^ (m + 1) = lovaszValV u c * lovaszValV u c ^ m from pow_succ' _ _]
-          have hhead : 1 / (dotProduct c (u (x 0))) ^ 2 ≤ lovaszValV u c :=
-            Finset.le_sup' (fun i => 1 / (dotProduct c (u i)) ^ 2) (Finset.mem_univ (x 0))
-          have htail : 1 / (dotProduct cm (um fun r => x r.succ)) ^ 2 ≤ lovaszValV u c ^ m :=
-            le_trans (Finset.le_sup' (fun y => 1 / (dotProduct cm (um y)) ^ 2)
-              (Finset.mem_univ (fun r => x r.succ))) hMle
-          exact mul_le_mul hhead htail (by positivity) hMpos.le
-        exact ⟨d * dm, u', c', hrep, hval⟩
-    obtain ⟨dk, uk, ck, hrepk, hvalk⟩ := hpow_rep k
-    have h1 : (indepNumV (strongPowV adj k) : ℝ) ≤ (lovaszValV u c) ^ k :=
-      le_trans (by convert hlower (strongPowV adj k) uk ck hrepk using 2) hvalk
-    refine ⟨h1, fun hk => ?_⟩
-    have hkpos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr (by omega)
-    calc (indepNumV (strongPowV adj k) : ℝ) ^ (1 / (k : ℝ))
-        ≤ ((lovaszValV u c) ^ k) ^ (1 / (k : ℝ)) :=
-          Real.rpow_le_rpow (Nat.cast_nonneg _) h1 (by positivity)
-      _ = lovaszValV u c := by
-          rw [← Real.rpow_natCast, ← Real.rpow_mul hMpos.le, mul_one_div_cancel hkpos.ne',
-            Real.rpow_one]
-  refine ⟨hlower, ?_, ?_, hpow_bound, ?_, ?_⟩
+  refine ⟨fun adj u c h => lovasz_lower adj u c h, ?_, ?_,
+    fun adj u c k h => lovasz_pow_bound adj u c k h, ?_, ?_⟩
   · -- (1b) Clique cover upper bound `ϑ = k`
     intro V _ _ k adj col hcol
     have hkpos : 0 < k := Fin.pos (col (Classical.arbitrary V))
@@ -1311,6 +1331,154 @@ private lemma exists_dual_sep {K : Type*} [Field K] {m : ℕ}
       simp [φq]
     exact h1.trans h2
 
+private lemma dual_sep2 {K : Type*} [Field K] {m : ℕ}
+    (v : Fin 2 → Fin m → K) (hv : LinearIndependent K v) :
+    (∃ φ : (Fin m → K) →ₗ[K] K, φ (v 0) = 1 ∧ φ (v 1) = 0) ∧
+    (∃ ψ : (Fin m → K) →ₗ[K] K, ψ (v 0) = 0 ∧ ψ (v 1) = 1) := by
+  classical
+  have h0n : v 0 ∉ Submodule.span K (({v 1} : Finset (Fin m → K)) : Set (Fin m → K)) := by
+    intro hm
+    rw [Finset.coe_singleton, Submodule.mem_span_singleton] at hm
+    obtain ⟨α, hα⟩ := hm
+    have hc := Fintype.linearIndependent_iff.mp hv ![1, -α] (by
+      ext i; simp only [Fin.sum_univ_two, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Pi.zero_apply]
+      have := congrFun hα i; simp only [Pi.smul_apply, smul_eq_mul] at this
+      linear_combination -this) 0
+    simp at hc
+  have h1n : v 1 ∉ Submodule.span K (({v 0} : Finset (Fin m → K)) : Set (Fin m → K)) := by
+    intro hm
+    rw [Finset.coe_singleton, Submodule.mem_span_singleton] at hm
+    obtain ⟨α, hα⟩ := hm
+    have hc := Fintype.linearIndependent_iff.mp hv ![-α, 1] (by
+      ext i; simp only [Fin.sum_univ_two, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Pi.zero_apply]
+      have := congrFun hα i; simp only [Pi.smul_apply, smul_eq_mul] at this
+      linear_combination -this) 1
+    simp at hc
+  obtain ⟨φ, hφ0, hφ1⟩ := exists_dual_sep {v 1} (v 0) h0n
+  obtain ⟨ψ, hψ0, hψ1⟩ := exists_dual_sep {v 0} (v 1) h1n
+  exact ⟨⟨φ, hφ1, hφ0 _ (Finset.mem_singleton_self _)⟩,
+    ⟨ψ, hψ0 _ (Finset.mem_singleton_self _), hψ1⟩⟩
+
+private lemma kruskal_r2_unique.{u} {K : Type u} [Field K] {m₁ m₂ m₃ : ℕ}
+    (a b : Fin 2 → Fin m₁ → K) (c d : Fin 2 → Fin m₂ → K) (e f : Fin 2 → Fin m₃ → K)
+    (ha : LinearIndependent K a) (hb : LinearIndependent K b)
+    (hc : LinearIndependent K c) (hd : LinearIndependent K d)
+    (he : LinearIndependent K e) (hf : LinearIndependent K f)
+    (heq : ∀ i j k, a 0 i * c 0 j * e 0 k + a 1 i * c 1 j * e 1 k =
+      b 0 i * d 0 j * f 0 k + b 1 i * d 1 j * f 1 k) :
+    ((∀ i j k, b 0 i * d 0 j * f 0 k = a 0 i * c 0 j * e 0 k) ∧
+      (∀ i j k, b 1 i * d 1 j * f 1 k = a 1 i * c 1 j * e 1 k)) ∨
+    ((∀ i j k, b 0 i * d 0 j * f 0 k = a 1 i * c 1 j * e 1 k) ∧
+      (∀ i j k, b 1 i * d 1 j * f 1 k = a 0 i * c 0 j * e 0 k)) := by
+  let _ := ha; let _ := hc
+  obtain ⟨⟨φ0, hφ00, hφ01⟩, ⟨φ1, hφ10, hφ11⟩⟩ := dual_sep2 e he
+  obtain ⟨⟨ψ0, hψ00, hψ01⟩, ⟨ψ1, hψ10, hψ11⟩⟩ := dual_sep2 d hd
+  have happly_e : ∀ (φ : (Fin m₃ → K) →ₗ[K] K) (i : Fin m₁) (j : Fin m₂),
+      a 0 i * c 0 j * φ (e 0) + a 1 i * c 1 j * φ (e 1) =
+      b 0 i * d 0 j * φ (f 0) + b 1 i * d 1 j * φ (f 1) := fun φ i j => by
+    have h : (a 0 i * c 0 j) • e 0 + (a 1 i * c 1 j) • e 1 =
+        (b 0 i * d 0 j) • f 0 + (b 1 i * d 1 j) • f 1 := by
+      ext k; simpa [mul_assoc] using heq i j k
+    have := congrArg φ h
+    simpa [map_add, map_smul, smul_eq_mul, mul_comm] using this
+  have hr1_dich : ∀ (u : Fin m₁ → K) (w : Fin m₂ → K) (α₀ α₁ : K),
+      (∀ i j, u i * w j = α₀ * (b 0 i * d 0 j) + α₁ * (b 1 i * d 1 j)) →
+      α₀ = 0 ∨ α₁ = 0 := by
+    intro u w α₀ α₁ h
+    by_contra hboth; push_neg at hboth
+    have h0 : ∀ i, α₀ * b 0 i = (ψ0 w) * u i := fun i => by
+      have hv : (fun j => u i * w j) = (α₀ * b 0 i) • d 0 + (α₁ * b 1 i) • d 1 := by
+        ext j; simpa [mul_assoc] using h i j
+      have := congrArg ψ0 hv
+      simp only [map_add, map_smul, smul_eq_mul, hψ00, hψ01, mul_one, mul_zero, add_zero] at this
+      have hl : ψ0 (fun j => u i * w j) = u i * ψ0 w := by
+        change ψ0 (u i • w) = _; rw [map_smul, smul_eq_mul]
+      rw [hl] at this; linear_combination -this
+    have h1 : ∀ i, α₁ * b 1 i = (ψ1 w) * u i := fun i => by
+      have hv : (fun j => u i * w j) = (α₀ * b 0 i) • d 0 + (α₁ * b 1 i) • d 1 := by
+        ext j; simpa [mul_assoc] using h i j
+      have := congrArg ψ1 hv
+      simp only [map_add, map_smul, smul_eq_mul, hψ10, hψ11, mul_one, mul_zero, zero_add] at this
+      have hl : ψ1 (fun j => u i * w j) = u i * ψ1 w := by
+        change ψ1 (u i • w) = _; rw [map_smul, smul_eq_mul]
+      rw [hl] at this; linear_combination -this
+    have hlin : (ψ1 w * α₀) • b 0 + (-(ψ0 w * α₁)) • b 1 = 0 := by
+      ext i; simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
+      linear_combination ψ1 w * h0 i - ψ0 w * h1 i
+    have hz := Fintype.linearIndependent_iff.mp hb ![ψ1 w * α₀, -(ψ0 w * α₁)] (by
+      simpa [Fin.sum_univ_two] using hlin)
+    have hw0 : ψ0 w = 0 :=
+      (mul_eq_zero.mp (neg_eq_zero.mp (by simpa using hz 1))).resolve_right hboth.2
+    have hb0z : b 0 = 0 := funext fun i => by
+      have := h0 i; rw [hw0, zero_mul] at this
+      exact (mul_eq_zero.mp this).resolve_left hboth.1
+    have hz0 := Fintype.linearIndependent_iff.mp hb ![1, 0] (by simp [Fin.sum_univ_two, hb0z]) 0
+    simp at hz0
+  have hE0 : ∀ i j, a 0 i * c 0 j = φ0 (f 0) * (b 0 i * d 0 j) + φ0 (f 1) * (b 1 i * d 1 j) :=
+    fun i j => by have := happly_e φ0 i j; rw [hφ00, hφ01] at this; linear_combination this
+  have hE1 : ∀ i j, a 1 i * c 1 j = φ1 (f 0) * (b 0 i * d 0 j) + φ1 (f 1) * (b 1 i * d 1 j) :=
+    fun i j => by have := happly_e φ1 i j; rw [hφ10, hφ11] at this; linear_combination this
+  have hf_span : ∀ s : Fin 2, f s = φ0 (f s) • e 0 + φ1 (f s) • e 1 := by
+    intro s
+    obtain ⟨⟨χ0, hχ00, hχ01⟩, ⟨χ1, hχ10, hχ11⟩⟩ := dual_sep2 b hb
+    have ht : ∀ (χ : (Fin m₁ → K) →ₗ[K] K) (ψ : (Fin m₂ → K) →ₗ[K] K),
+        (fun k => χ (a 0) * ψ (c 0) * e 0 k + χ (a 1) * ψ (c 1) * e 1 k) =
+        (fun k => χ (b 0) * ψ (d 0) * f 0 k + χ (b 1) * ψ (d 1) * f 1 k) := fun χ ψ => by
+      ext k
+      have hsum_i : ∀ i : Fin m₁,
+          a 0 i * ψ (c 0) * e 0 k + a 1 i * ψ (c 1) * e 1 k =
+          b 0 i * ψ (d 0) * f 0 k + b 1 i * ψ (d 1) * f 1 k := fun i => by
+        have h := congrArg ψ (show (a 0 i * e 0 k) • c 0 + (a 1 i * e 1 k) • c 1 =
+            (b 0 i * f 0 k) • d 0 + (b 1 i * f 1 k) • d 1 by
+            ext j; simpa [mul_assoc, mul_comm, mul_left_comm] using heq i j k)
+        simp only [map_add, map_smul, smul_eq_mul] at h; linear_combination h
+      have h := congrArg χ (show (ψ (c 0) * e 0 k) • a 0 + (ψ (c 1) * e 1 k) • a 1 =
+          (ψ (d 0) * f 0 k) • b 0 + (ψ (d 1) * f 1 k) • b 1 by
+          ext i; simpa [mul_assoc, mul_comm, mul_left_comm] using hsum_i i)
+      simp only [map_add, map_smul, smul_eq_mul] at h; linear_combination h
+    fin_cases s
+    · have h := ht χ0 ψ0; rw [hχ00, hχ01, hψ00, hψ01] at h
+      have hfeq : f 0 = (χ0 (a 0) * ψ0 (c 0)) • e 0 + (χ0 (a 1) * ψ0 (c 1)) • e 1 := by
+        ext k; simpa using (congrFun h k).symm
+      rw [hfeq]
+      simp [map_add, map_smul, smul_eq_mul, hφ00, hφ01, hφ10, hφ11]
+    · have h := ht χ1 ψ1; rw [hχ10, hχ11, hψ10, hψ11] at h
+      have hfeq : f 1 = (χ1 (a 0) * ψ1 (c 0)) • e 0 + (χ1 (a 1) * ψ1 (c 1)) • e 1 := by
+        ext k; simpa using (congrFun h k).symm
+      rw [hfeq]
+      simp [map_add, map_smul, smul_eq_mul, hφ00, hφ01, hφ10, hφ11]
+  have hcase0 := hr1_dich (a 0) (c 0) (φ0 (f 0)) (φ0 (f 1)) hE0
+  have hcase1 := hr1_dich (a 1) (c 1) (φ1 (f 0)) (φ1 (f 1)) hE1
+  rcases hcase0 with h00 | h01 <;> rcases hcase1 with h10 | h11
+  · exfalso; have hf0 : f 0 = 0 := by rw [hf_span 0, h00, h10]; simp
+    have := Fintype.linearIndependent_iff.mp hf ![1, 0] (by simp [Fin.sum_univ_two, hf0]) 0
+    simp at this
+  · right
+    refine ⟨fun i j k => ?_, fun i j k => ?_⟩
+    · have h0k : f 0 k = φ1 (f 0) * e 1 k := by
+        have := congrFun (hf_span 0) k; simp [h00] at this; exact this
+      rw [h0k]; have := hE1 i j; rw [h11, zero_mul, add_zero] at this
+      linear_combination -e 1 k * this
+    · have h1k : f 1 k = φ0 (f 1) * e 0 k := by
+        have := congrFun (hf_span 1) k; simp [h11] at this; exact this
+      rw [h1k]; have := hE0 i j; rw [h00, zero_mul, zero_add] at this
+      linear_combination -e 0 k * this
+  · left
+    refine ⟨fun i j k => ?_, fun i j k => ?_⟩
+    · have h0k : f 0 k = φ0 (f 0) * e 0 k := by
+        have := congrFun (hf_span 0) k; simp [h10] at this; exact this
+      rw [h0k]; have := hE0 i j; rw [h01, zero_mul, add_zero] at this
+      linear_combination -e 0 k * this
+    · have h1k : f 1 k = φ1 (f 1) * e 1 k := by
+        have := congrFun (hf_span 1) k; simp [h01] at this; exact this
+      rw [h1k]; have := hE1 i j; rw [h10, zero_mul, zero_add] at this
+      linear_combination -e 1 k * this
+  · exfalso; have hf1 : f 1 = 0 := by rw [hf_span 1, h01, h11]; simp
+    have := Fintype.linearIndependent_iff.mp hf ![0, 1] (by simp [Fin.sum_univ_two, hf1]) 1
+    simp at this
+
 set_option maxHeartbeats 800000 in
 /-- **Theorem 3 (`omp_erc_coherence_and_khatri_rao`)**:
     (1) Tropp (2004) Exact Recovery Condition (`ERC < 1`) step-wise OMP selection & `≤ |S|`-step
@@ -1367,7 +1535,7 @@ theorem omp_erc_coherence_and_khatri_rao.{u} :
       have hrr : dotProduct r r = 0 := by
         calc dotProduct r r = dotProduct ((colSubmat D S).mulVec c) r := rfl
           _ = dotProduct c gS := by
-              rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
+              rw [dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
           _ = 0 := by rw [h0, dotProduct_zero]
       exact hr (funext fun k => by
         have h := Finset.sum_eq_zero_iff_of_nonneg (fun k _ => mul_self_nonneg (r k)) |>.mp hrr k
@@ -1470,18 +1638,22 @@ theorem omp_erc_coherence_and_khatri_rao.{u} :
         have hsurj : Function.Surjective (gramSub D S).mulVecLin :=
           (LinearMap.injective_iff_surjective (f := (gramSub D S).mulVecLin)).mp hinj
         let eG := LinearEquiv.ofBijective (gramSub D S).mulVecLin ⟨hinj, hsurj⟩
-        let Ginv := LinearMap.toMatrix' eG.symm.toLinearMap
+        let Ginv : Matrix {i : Fin m // i ∈ S} {i : Fin m // i ∈ S} ℝ :=
+          fun i j => eG.symm (Pi.single j 1) i
         have hleft : Ginv * gramSub D S = 1 := by
           ext i j
-          have := eG.symm_apply_apply (Pi.single j 1)
-          have hmv : (Ginv * gramSub D S).mulVec (Pi.single j 1) = Pi.single j 1 := by
-            rw [← Matrix.mulVec_mulVec]
-            change eG.symm (eG (Pi.single j 1)) = Pi.single j 1
-            exact this
-          simpa [Matrix.mulVec_single, Pi.single_apply, Matrix.one_apply] using congrFun hmv i
+          have heq : (gramSub D S).mulVec (Pi.single j 1) =
+              ∑ k : {i : Fin m // i ∈ S}, gramSub D S k j • Pi.single k (1 : ℝ) := by
+            ext k; simp [Matrix.mulVec_single, Pi.single_apply]
+          have h1 : eG.symm ((gramSub D S).mulVec (Pi.single j 1)) = Pi.single j 1 :=
+            eG.symm_apply_apply (Pi.single j 1)
+          have h2 := congrFun h1 i
+          rw [heq, map_sum] at h2
+          simpa [Matrix.mul_apply, Ginv, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
+            mul_comm, Matrix.one_apply, Pi.single_apply] using h2
         have hmul : (gramSub D S).det * Ginv.det = 1 := by
           rw [mul_comm, ← Matrix.det_mul, hleft, Matrix.det_one]
-        exact isUnit_of_mul_eq_one _ _ hmul
+        exact IsUnit.of_mul_eq_one _ hmul
       refine ⟨hdet, fun j hj => ?_⟩
       set v := ercVec D S j
       have hGv : (gramSub D S).mulVec v = (colSubmat D S)ᵀ.mulVec (fun r => D r j) := by
@@ -1514,7 +1686,11 @@ theorem omp_erc_coherence_and_khatri_rao.{u} :
           have h1 := hB {r0} (by simpa using hkB)
           intro hz
           have := Fintype.linearIndependent_iff.mp h1 (fun _ => 1)
-            (by ext j; simp [hz])
+            (by
+              ext j
+              simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, one_mul,
+                Finset.univ_unique, Finset.sum_singleton, Pi.zero_apply]
+              exact congrFun hz j)
           exact one_ne_zero (this ⟨r0, Finset.mem_singleton_self r0⟩)
         have ⟨j0, hj0⟩ : ∃ j0 : Fin m₂, B j0 r0 ≠ 0 := Function.ne_iff.mp hBr0_ne
         have hli := hA S0 hleA
@@ -1631,139 +1807,8 @@ theorem omp_erc_coherence_and_khatri_rao.{u} :
       convert h using 1
       exact Finset.sum_congr rfl fun j _ => by simp [c0, j.property]) r.val r.property
     simpa [c0, r.property] using this
-  · -- (4) Exact `R = 2` Kruskal CP-tensor uniqueness over ANY field `K`
-    intro K _ m₁ m₂ m₃ a b c d e f ha hb hc hd he hf heq
-    -- Construct dual functionals for `e`, `c`, `d`
-    have hsep2 : ∀ {m : ℕ} (v : Fin 2 → Fin m → K), LinearIndependent K v →
-        (∃ φ : (Fin m → K) →ₗ[K] K, φ (v 0) = 1 ∧ φ (v 1) = 0) ∧
-        (∃ ψ : (Fin m → K) →ₗ[K] K, ψ (v 0) = 0 ∧ ψ (v 1) = 1) := by
-      intro m v hv
-      have h0n : v 0 ∉ Submodule.span K (({v 1} : Finset (Fin m → K)) : Set _) := by
-        intro hm; obtain ⟨α, hα⟩ := Submodule.mem_span_singleton.mp hm
-        have hc := Fintype.linearIndependent_iff.mp hv ![1, -α] (by
-          ext i; simp only [Fin.sum_univ_two, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
-            Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Pi.zero_apply]
-          have := congrFun hα i; simp at this; linear_combination -this) 0
-        simp at hc
-      have h1n : v 1 ∉ Submodule.span K (({v 0} : Finset (Fin m → K)) : Set _) := by
-        intro hm; obtain ⟨α, hα⟩ := Submodule.mem_span_singleton.mp hm
-        have hc := Fintype.linearIndependent_iff.mp hv ![-α, 1] (by
-          ext i; simp only [Fin.sum_univ_two, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
-            Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Pi.zero_apply]
-          have := congrFun hα i; simp at this; linear_combination -this) 1
-        simp at hc
-      obtain ⟨φ, hφ0, hφ1⟩ := exists_dual_sep {v 1} (v 0) h0n
-      obtain ⟨ψ, hψ0, hψ1⟩ := exists_dual_sep {v 0} (v 1) h1n
-      exact ⟨⟨φ, hφ1, hφ0 _ (Finset.mem_singleton_self _)⟩,
-        ⟨ψ, hψ0 _ (Finset.mem_singleton_self _), hψ1⟩⟩
-    obtain ⟨⟨φ0, hφ00, hφ01⟩, ⟨φ1, hφ10, hφ11⟩⟩ := hsep2 e he
-    obtain ⟨⟨ψ0, hψ00, hψ01⟩, ⟨ψ1, hψ10, hψ11⟩⟩ := hsep2 d hd
-    have happly_e : ∀ (φ : (Fin m₃ → K) →ₗ[K] K) (i : Fin m₁) (j : Fin m₂),
-        a 0 i * c 0 j * φ (e 0) + a 1 i * c 1 j * φ (e 1) =
-        b 0 i * d 0 j * φ (f 0) + b 1 i * d 1 j * φ (f 1) := fun φ i j => by
-      have h : (a 0 i * c 0 j) • e 0 + (a 1 i * c 1 j) • e 1 =
-          (b 0 i * d 0 j) • f 0 + (b 1 i * d 1 j) • f 1 := by
-        ext k; simpa [mul_assoc] using heq i j k
-      have := congrArg φ h
-      simpa [map_add, map_smul, smul_eq_mul, mul_comm] using this
-    have hr1_dich : ∀ (u : Fin m₁ → K) (w : Fin m₂ → K) (α₀ α₁ : K),
-        (∀ i j, u i * w j = α₀ * (b 0 i * d 0 j) + α₁ * (b 1 i * d 1 j)) →
-        α₀ = 0 ∨ α₁ = 0 := by
-      intro u w α₀ α₁ h
-      by_contra hboth; push_neg at hboth
-      have h0 : ∀ i, α₀ * b 0 i = (ψ0 w) * u i := fun i => by
-        have hv : (fun j => u i * w j) = (α₀ * b 0 i) • d 0 + (α₁ * b 1 i) • d 1 := by
-          ext j; simpa [mul_assoc] using h i j
-        have := congrArg ψ0 hv
-        simp only [map_add, map_smul, smul_eq_mul, hψ00, hψ01, mul_one, mul_zero, add_zero] at this
-        have hl : ψ0 (fun j => u i * w j) = u i * ψ0 w := by
-          change ψ0 (u i • w) = _; rw [map_smul, smul_eq_mul]
-        rw [hl] at this; linear_combination -this
-      have h1 : ∀ i, α₁ * b 1 i = (ψ1 w) * u i := fun i => by
-        have hv : (fun j => u i * w j) = (α₀ * b 0 i) • d 0 + (α₁ * b 1 i) • d 1 := by
-          ext j; simpa [mul_assoc] using h i j
-        have := congrArg ψ1 hv
-        simp only [map_add, map_smul, smul_eq_mul, hψ10, hψ11, mul_one, mul_zero, zero_add] at this
-        have hl : ψ1 (fun j => u i * w j) = u i * ψ1 w := by
-          change ψ1 (u i • w) = _; rw [map_smul, smul_eq_mul]
-        rw [hl] at this; linear_combination -this
-      have hlin : (ψ1 w * α₀) • b 0 + (-(ψ0 w * α₁)) • b 1 = 0 := by
-        ext i; simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
-        have := h0 i; have := h1 i; linear_combination ψ1 w * h0 i - ψ0 w * h1 i
-      have hz := Fintype.linearIndependent_iff.mp hb ![ψ1 w * α₀, -(ψ0 w * α₁)] (by
-        simpa [Fin.sum_univ_two] using hlin)
-      have hw0 : ψ0 w = 0 := (mul_eq_zero.mp (neg_eq_zero.mp (by simpa using hz 1))).resolve_right hboth.2
-      have hb0z : b 0 = 0 := funext fun i => by
-        have := h0 i; rw [hw0, zero_mul] at this
-        exact (mul_eq_zero.mp this).resolve_left hboth.1
-      have hz0 := Fintype.linearIndependent_iff.mp hb ![1, 0] (by simp [Fin.sum_univ_two, hb0z]) 0
-      simp at hz0
-    have hE0 : ∀ i j, a 0 i * c 0 j = φ0 (f 0) * (b 0 i * d 0 j) + φ0 (f 1) * (b 1 i * d 1 j) :=
-      fun i j => by have := happly_e φ0 i j; rw [hφ00, hφ01] at this; linear_combination this
-    have hE1 : ∀ i j, a 1 i * c 1 j = φ1 (f 0) * (b 0 i * d 0 j) + φ1 (f 1) * (b 1 i * d 1 j) :=
-      fun i j => by have := happly_e φ1 i j; rw [hφ10, hφ11] at this; linear_combination this
-    have hf_span : ∀ s : Fin 2, f s = φ0 (f s) • e 0 + φ1 (f s) • e 1 := by
-      -- Since `e 0, e 1` are linearly independent in `Fin m₃ → K`, test duals `φ0, φ1`!
-      intro s
-      have hsub : f s = φ0 (f s) • e 0 + φ1 (f s) • e 1 := by
-        -- Wait: `f s ∈ span {e 0, e 1}` follows from testing duals of `a, c` on `heq`!
-        obtain ⟨⟨χ0, hχ00, hχ01⟩, ⟨χ1, hχ10, hχ11⟩⟩ := hsep2 b hb
-        have ht : ∀ (χ : (Fin m₁ → K) →ₗ[K] K) (ψ : (Fin m₂ → K) →ₗ[K] K),
-            (fun k => χ (a 0) * ψ (c 0) * e 0 k + χ (a 1) * ψ (c 1) * e 1 k) =
-            (fun k => χ (b 0) * ψ (d 0) * f 0 k + χ (b 1) * ψ (d 1) * f 1 k) := fun χ ψ => by
-          ext k
-          have hsum_i : ∀ i : Fin m₁,
-              a 0 i * ψ (c 0) * e 0 k + a 1 i * ψ (c 1) * e 1 k =
-              b 0 i * ψ (d 0) * f 0 k + b 1 i * ψ (d 1) * f 1 k := fun i => by
-            have h := congrArg ψ (show (a 0 i * e 0 k) • c 0 + (a 1 i * e 1 k) • c 1 =
-                (b 0 i * f 0 k) • d 0 + (b 1 i * f 1 k) • d 1 by
-                ext j; simpa [mul_assoc, mul_comm, mul_left_comm] using heq i j k)
-            simp only [map_add, map_smul, smul_eq_mul] at h; linear_combination h
-          have h := congrArg χ (show (ψ (c 0) * e 0 k) • a 0 + (ψ (c 1) * e 1 k) • a 1 =
-              (ψ (d 0) * f 0 k) • b 0 + (ψ (d 1) * f 1 k) • b 1 by
-              ext i; simpa [mul_assoc, mul_comm, mul_left_comm] using hsum_i i)
-          simp only [map_add, map_smul, smul_eq_mul] at h; linear_combination h
-        fin_cases s
-        · have h := ht χ0 ψ0; rw [hχ00, hχ01, hψ00, hψ01] at h
-          have hfeq : f 0 = (χ0 (a 0) * ψ0 (c 0)) • e 0 + (χ0 (a 1) * ψ0 (c 1)) • e 1 := by
-            ext k; simpa using (congrFun h k).symm
-          rw [hfeq]
-          simp [map_add, map_smul, smul_eq_mul, hφ00, hφ01, hφ10, hφ11]
-        · have h := ht χ1 ψ1; rw [hχ10, hχ11, hψ10, hψ11] at h
-          have hfeq : f 1 = (χ1 (a 0) * ψ1 (c 0)) • e 0 + (χ1 (a 1) * ψ1 (c 1)) • e 1 := by
-            ext k; simpa using (congrFun h k).symm
-          rw [hfeq]
-          simp [map_add, map_smul, smul_eq_mul, hφ00, hφ01, hφ10, hφ11]
-      exact hsub
-    have hcase0 := hr1_dich (a 0) (c 0) (φ0 (f 0)) (φ0 (f 1)) hE0
-    have hcase1 := hr1_dich (a 1) (c 1) (φ1 (f 0)) (φ1 (f 1)) hE1
-    rcases hcase0 with h00 | h01 <;> rcases hcase1 with h10 | h11
-    · exfalso; have hf0 : f 0 = 0 := by rw [hf_span 0, h00, h10]; simp
-      have := Fintype.linearIndependent_iff.mp hf ![1, 0] (by simp [Fin.sum_univ_two, hf0]) 0
-      simp at this
-    · right
-      refine ⟨fun i j k => ?_, fun i j k => ?_⟩
-      · have h0k : f 0 k = φ1 (f 0) * e 1 k := by
-          have := congrFun (hf_span 0) k; simp [h00] at this; exact this
-        rw [h0k]; have := hE1 i j; rw [h11, zero_mul, add_zero] at this
-        linear_combination -e 1 k * this
-      · have h1k : f 1 k = φ0 (f 1) * e 0 k := by
-          have := congrFun (hf_span 1) k; simp [h11] at this; exact this
-        rw [h1k]; have := hE0 i j; rw [h00, zero_mul, zero_add] at this
-        linear_combination -e 0 k * this
-    · left
-      refine ⟨fun i j k => ?_, fun i j k => ?_⟩
-      · have h0k : f 0 k = φ0 (f 0) * e 0 k := by
-          have := congrFun (hf_span 0) k; simp [h10] at this; exact this
-        rw [h0k]; have := hE0 i j; rw [h01, zero_mul, add_zero] at this
-        linear_combination -e 0 k * this
-      · have h1k : f 1 k = φ1 (f 1) * e 1 k := by
-          have := congrFun (hf_span 1) k; simp [h01] at this; exact this
-        rw [h1k]; have := hE1 i j; rw [h10, zero_mul, zero_add] at this
-        linear_combination -e 1 k * this
-    · exfalso; have hf1 : f 1 = 0 := by rw [hf_span 1, h01, h11]; simp
-      have := Fintype.linearIndependent_iff.mp hf ![0, 1] (by simp [Fin.sum_univ_two, hf1]) 1
-      simp at this
+  · exact fun a b c d e f ha hb hc hd he hf heq =>
+      kruskal_r2_unique a b c d e f ha hb hc hd he hf heq
 
 /-! ## Section 4: Fast Walsh–Hadamard & Cooley–Tukey Radix-2 FFT Matching `A49.dft` (`A57 × A49`) -/
 
@@ -1923,24 +1968,26 @@ theorem wht_cooley_tukey_butterfly_and_a57_witness :
             rwa [Nat.mod_eq_of_lt h1i, Nat.mod_eq_of_lt h1j] at h
           · have h1j : ¬ j.val < m := fun hh => h1i (hs.mpr hh)
             have hi' : i.val % m = i.val - m := by
-              have : i.val = (i.val - m) + m := by omega
-              rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by simp [pow_succ] at hi_lt; omega)]
+              have hsp : i.val = (i.val - m) + m := by omega
+              conv_lhs => rw [hsp]
+              rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by simp [pow_succ] at hi_lt; omega)]
             have hj' : j.val % m = j.val - m := by
-              have : j.val = (j.val - m) + m := by omega
-              rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by simp [pow_succ] at hj_lt; omega)]
+              have hsp : j.val = (j.val - m) + m := by omega
+              conv_lhs => rw [hsp]
+              rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by simp [pow_succ] at hj_lt; omega)]
             rw [hi', hj'] at h; omega
         · intro heq; subst heq; rfl
       by_cases hi1 : i.val < m <;> by_cases hj1 : j.val < m
       · simp only [hi1, hj1, if_true, mul_one]
         by_cases hij : i = j
-        · subst hij; simp [pow_succ]; ring
+        · subst hij; simp [show i' = j' from rfl, pow_succ]
         · have : i' ≠ j' := fun h => hij ((hmod_iff (by simp [hi1, hj1])).mp h)
           simp [hij, this]
       · simp [hi1, hj1, show i ≠ j from fun h => hj1 (h ▸ hi1)]
       · simp [hi1, hj1, show i ≠ j from fun h => hi1 (h ▸ hj1)]
       · simp only [hi1, hj1, if_false, mul_neg, mul_one, neg_neg]
         by_cases hij : i = j
-        · subst hij; simp [pow_succ]; ring
+        · subst hij; simp [show i' = j' from rfl, pow_succ]
         · have : i' ≠ j' := fun h => hij ((hmod_iff (by simp [hi1, hj1])).mp h)
           simp [hij, this]
   have hfwht : ∀ (k : ℕ) (x : Fin (2 ^ k) → ℝ), fwht k x = (sylvester k).mulVec x := by
@@ -2051,17 +2098,17 @@ theorem wht_cooley_tukey_butterfly_and_a57_witness :
                 rwa [ZMod.val_natCast_of_lt a.isLt, ZMod.val_natCast_of_lt b.isLt] at hv),
              fun z => ⟨⟨z.val, ZMod.val_lt z⟩, by simp⟩⟩
         exact (Fintype.sum_equiv eZ (fun t => f (t.val : ZMod N)) f fun _ => rfl).symm
-      rw [hzsum (2 ^ k), hzsum (2 ^ k), hzsum (2 ^ (k + 1)), show 2 ^ (k + 1) = m + m by omega]
-      have hev_odd : ∀ (g : ℕ → ℂ),
-          ∑ t ∈ Finset.range (2 * m), g t =
-          ∑ t ∈ Finset.range m, g (2 * t) + ∑ t ∈ Finset.range m, g (2 * t + 1) := fun g => by
-        induction m with
+      rw [hzsum (2 ^ k), hzsum (2 ^ k), hzsum (2 ^ (k + 1))]
+      have hev_odd : ∀ (M : ℕ) (g : ℕ → ℂ),
+          ∑ t ∈ Finset.range (2 * M), g t =
+          ∑ t ∈ Finset.range M, g (2 * t) + ∑ t ∈ Finset.range M, g (2 * t + 1) := fun M g => by
+        induction M with
         | zero => simp
         | succ m' ihm =>
           rw [show 2 * (m' + 1) = 2 * m' + 1 + 1 by omega, Finset.sum_range_succ,
             Finset.sum_range_succ, ihm, Finset.sum_range_succ, Finset.sum_range_succ]
           ring
-      rw [show m + m = 2 * m by ring, hev_odd]
+      rw [show Finset.range (2 ^ (k + 1)) = Finset.range (2 * m) by rw [hm2], hev_odd m]
       refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun t ht => ?_)
         (Finset.sum_congr rfl fun t ht => ?_)
       · have hlt : t < m := Finset.mem_range.mp ht
