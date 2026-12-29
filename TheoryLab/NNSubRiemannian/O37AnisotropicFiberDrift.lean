@@ -6508,7 +6508,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
           hL_bd (fun ω₀ => vecOuter (bf ω₀) (bf ω₀) - η ^ 2 • SigmaM) ((η * Cξ) ^ 2 + η ^ 2 * frobNorm SigmaM) fun ω₀ =>
             (frobNorm_sub_le (vecOuter (bf ω₀) (bf ω₀)) (η ^ 2 • SigmaM)).trans (by
               rw [frobNorm_vecOuter_eq, frobNorm_smul, abs_of_nonneg (sq_nonneg η)]
-              have h : ‖bf ω₀‖ ^ 2 ≤ (η * Cξ) ^ 2 := by
+              have h : ‖bf ω₀‖ * ‖bf ω₀‖ ≤ (η * Cξ) ^ 2 := by
                 simpa only [sq] using mul_le_mul (hbf_bd ω₀) (hbf_bd ω₀) (norm_nonneg _) (mul_nonneg hη0.le sh.hCξ_nn)
               exact add_le_add h le_rfl)⟩
       rw [heq_tot]
@@ -6897,7 +6897,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                 have h := add_le_add_right htel (κ * η * S - V)
                 have hr : -(κ * η * S) + M + (4 * Cξ ^ 2 + 3) * ((m + 1 : ℕ) : ℝ) * η ^ 2 + (κ * η * S - V) =
                     (M - V) + (4 * Cξ ^ 2 + 3) * ((m + 1 : ℕ) : ℝ) * η ^ 2 := by abel
-                rwa [hr] at h
+                linarith only [h, hr]
               have hhalf : κ * η * S - V = (κ / 2) * η * S := by
                 rw [hlamV, show κ * η * S = (κ / 2) * η * S + (κ / 2) * η * S by rw [← add_mul, ← add_mul, add_halves]]
                 exact add_sub_cancel_right _ _
@@ -6998,7 +6998,8 @@ M₂ * (Real.sqrt N / κ) * M₁ +
               have hnt : (j : ℝ) * η ^ 2 ∈ Set.Icc 0 T := ⟨by positivity,
                 (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (by omega)) (sq_nonneg η)).trans hKη⟩
               have hKdiff : frobNorm (Kstar j - ntkMatrix Φ (zpAt j pj)) ≤ LKm * Rz := by
-                have h := frobNorm_ntkMatrix_sub_le sp ⟨(j : ℝ) * η ^ 2, hnt, by simpa using sp.hρ⟩ (sp.hprojP_inTube _ hg_j.2.2.2.2.2.1)
+                have h := frobNorm_ntkMatrix_sub_le sp (x₁ := z ((j : ℝ) * η ^ 2)) (x₂ := zpAt j pj)
+                  ⟨(j : ℝ) * η ^ 2, hnt, by simpa using sp.hρ⟩ (sp.hprojP_inTube _ hg_j.2.2.2.2.2.1)
                 rw [norm_sub_rev, ← hdef_LKm] at h
                 exact h.trans (mul_le_mul_of_nonneg_left hg_j.2.2.2.1 hLKm_nn)
               have ht1 : ‖(Φ (shd (j + 1) pj1) - y) - matVec (1 - η • ntkMatrix Φ (zpAt j pj)) (Φ (shd j pj) - y) +
@@ -7057,7 +7058,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                       (fun r hr => hKstar_hi r (by omega)) (j + 1) (RSeq j) (m + 1) hk (by omega)).trans
                       (mul_le_mul_of_nonneg_left (hR_le j hjm) (pow_nonneg (sub_nonneg.mpr hηκ_le1) _))
                 _ = (∑ j ∈ Finset.range (m + 1), (1 - η * κ) ^ (m - j)) * η * (LKm * Rz * Rr + Cr0 * (Rδ ^ 2 + η)) := by
-                    rw [← Finset.sum_mul, mul_assoc]; congr 1
+                    rw [← Finset.sum_mul, ← mul_assoc]; congr 2
                     refine Finset.sum_congr rfl fun j _ => by congr 1
                 _ ≤ (η * κ)⁻¹ * η * (LKm * Rz * Rr + Cr0 * (Rδ ^ 2 + η)) :=
                     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
@@ -7204,7 +7205,8 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                     have htr : (r : ℝ) * η ^ 2 ≤ T :=
                       (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (by omega)) (sq_nonneg η)).trans hKη
                     exact mul_le_mul_of_nonneg_left (add_le_add hsum_u htr) hCa_nn
-            have hrec : ∀ r ≤ m + 1, eZ r ≤ Cbase * s + ∑ j ∈ Finset.range r, aZ j * eZ j := fun r hr => by
+            have hrec : ∀ r ≤ m + 1, eZ r ≤ Cbase * s + ∑ j ∈ Finset.range r, aZ j * eZ j := by
+              intro r hr
               cases r with
               | zero =>
                 have hz0 : ∃ t ∈ Set.Icc 0 T, ‖z 0 - z t‖ < ρ := ⟨0, ⟨le_rfl, sp.hT.le⟩, by simpa using sp.hρ⟩
@@ -7213,11 +7215,11 @@ M₂ * (Real.sqrt N / κ) * M₁ +
               | succ r' =>
                 have hr'm : r' ≤ m := by omega
                 have hen_r : ∑ j ∈ Finset.range (r' + 1), ‖uW j‖ ^ 2 ≤ CE / η := by
-                  rw [← hen_eq (r' + 1) hr]
                   have hmono : ∑ j ∈ Finset.range (r' + 1), ‖uW j‖ ^ 2 ≤
                       ∑ j ∈ Finset.range (m + 1), ‖uW j‖ ^ 2 :=
                     Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hr) (fun _ _ _ => sq_nonneg _)
-                  rwa [← hen_eq (m + 1) le_rfl] at hmono
+                  rw [← hen_eq (m + 1) le_rfl] at hmono
+                  exact hmono.trans hen1
                 have heta_u_sum : η * ∑ j ∈ Finset.range (r' + 1), ‖uW j‖ ^ 2 ≤ CE := by
                   have := mul_le_mul_of_nonneg_left hen_r hη0.le
                   rwa [mul_div_cancel₀ _ hη0.ne'] at this
@@ -7349,7 +7351,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                   simp_rw [← Finset.sum_add_distrib]
                   refine Finset.sum_congr rfl fun j hj => ?_
                   have hjr' : j ≤ r' := by have := Finset.mem_range.mp hj; omega
-                  simp only [huW_eq j (by omega), hzpW_eq j (by omega), hzpW_eq (j + 1) (by omega),
+                  simp only [hzpW_eq j (by omega), hzpW_eq (j + 1) (by omega),
                     hshdW_eq j (by omega), hgNW_eq j (by omega), hMUW_eq j (by omega)]
                   rw [hstep_z j hjr']; abel
                 -- Bound Term 1: `M_z(r'+1)` ≤ `CMzT * s`.
@@ -7857,6 +7859,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                               2 * Cξ * CWu * (cu + 1) * (Cδ + 1) * T +
                               2 * Cξ * Cdu * (cu ^ 2 + 1) * (Cδ + 1) * T +
                               3 * ((M₁ ^ 4 + 2 * CWu ^ 2 * cu ^ 2 + 2 * Cdu ^ 2 * cu ^ 2) * CE + 2 * (CWu ^ 2 + Cdu ^ 2) * T) := hdef_CdetU
+                          rw [mul_assoc (cu ^ 2) η]
                           exact (add_le_add (add_le_add (add_le_add hp1 hp2) hp3) hp4).trans_eq hCdetU_eq.symm
                         have hmul := mul_le_mul_of_nonneg_left hinner (mul_nonneg hCΛ_nn hs_pos.le)
                         exact hmul.trans_eq (by ring)
@@ -8050,10 +8053,12 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                   have hd2 : ‖η • ΛLM j ((Kstar j - ntkMatrix Φ (zpAt j pj)) * USeq j +
                       USeq j * (Kstar j - ntkMatrix Φ (zpAt j pj)))‖ ≤
                       2 * CΛ * LKm * (η * ‖uAt j pj‖ ^ 2) * eZ j := by
-                    rw [norm_smul, Real.norm_of_nonneg hη0.le]
-                    have h1 := hΛ_bd j (by omega) _
-                    have h2 : frobNorm ((Kstar j - ntkMatrix Φ (zpAt j pj)) * USeq j +
-                        USeq j * (Kstar j - ntkMatrix Φ (zpAt j pj))) ≤
+                    let Mdiff : Matrix (Fin N) (Fin N) ℝ :=
+                      (Kstar j - ntkMatrix Φ (zpAt j pj)) * USeq j +
+                      USeq j * (Kstar j - ntkMatrix Φ (zpAt j pj))
+                    change ‖η • ΛLM j Mdiff‖ ≤ 2 * CΛ * LKm * (η * ‖uAt j pj‖ ^ 2) * eZ j
+                    have h1 : ‖ΛLM j Mdiff‖ ≤ CΛ * frobNorm Mdiff := hΛ_bd j (by omega) Mdiff
+                    have h2 : frobNorm Mdiff ≤
                         2 * LKm * ‖zpAt j pj - z ((j : ℝ) * η ^ 2)‖ * ‖uAt j pj‖ ^ 2 := by
                       have hKs : frobNorm (Kstar j - ntkMatrix Φ (zpAt j pj)) ≤ LKm * ‖zpAt j pj - z ((j : ℝ) * η ^ 2)‖ := by
                         have h := frobNorm_ntkMatrix_sub_le sp hzt hzp_t
@@ -8068,9 +8073,12 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                         (mul_le_mul_of_nonneg_left hKs (sq_nonneg ‖uAt j pj‖))).trans_eq (by ring))
                     have heZ : eZ j = ‖zpAt j pj - z ((j : ℝ) * η ^ 2)‖ := by
                       simp [eZ, show j ≤ m + 1 by omega, pj]
-                    rw [heZ]
-                    exact (mul_le_mul_of_nonneg_left (h1.trans (mul_le_mul_of_nonneg_left h2 hCΛ_nn)) hη0.le).trans
-                      (le_of_eq (by ring))
+                    rw [norm_smul, Real.norm_of_nonneg hη0.le, heZ]
+                    calc η * ‖ΛLM j Mdiff‖
+                        ≤ η * (CΛ * frobNorm Mdiff) := mul_le_mul_of_nonneg_left h1 hη0.le
+                      _ ≤ η * (CΛ * (2 * LKm * ‖zpAt j pj - z ((j : ℝ) * η ^ 2)‖ * ‖uAt j pj‖ ^ 2)) :=
+                          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h2 hCΛ_nn) hη0.le
+                      _ = 2 * CΛ * LKm * (η * ‖uAt j pj‖ ^ 2) * ‖zpAt j pj - z ((j : ℝ) * η ^ 2)‖ := by ring
                   refine (norm_add_le _ _).trans ((add_le_add hd1 hd2).trans ?_)
                   have ha_eq : aZ j = (LD + 2 * CΛ * LKm) * (η * ‖uAt j pj‖ ^ 2 + η ^ 2) := by
                     dsimp only [aZ]; rw [dif_pos (show j ≤ m by omega), hdef_Ca, huW_eq j (by omega)]
