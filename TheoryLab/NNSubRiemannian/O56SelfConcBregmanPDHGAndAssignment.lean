@@ -257,7 +257,7 @@ private lemma loewner_diff_bilinear_le {n : ℕ} {H0 Ht : Matrix (Fin n) (Fin n)
             symm_dot_mulVec hMs v' u']; ring
       have eH := hexp H0 hH0.1
       have eD := hexp Δ hΔ_sym
-      simp only [eH.1, eD.1] at hp1; simp only [eH.2, eD.2] at hp2; linarith
+      simp only [eH.2, eD.2] at hp1; simp only [eH.1, eD.1] at hp2; linarith
     refine abs_le.mpr ⟨?_, ?_⟩
     · have := hsum u (-v)
       rw [Matrix.mulVec_neg, dotProduct_neg, Matrix.mulVec_neg, neg_dotProduct, dotProduct_neg,
@@ -303,6 +303,7 @@ private lemma loewner_diff_bilinear_le {n : ℕ} {H0 Ht : Matrix (Fin n) (Fin n)
         field_simp [hw_p.ne', hd_p.ne']; ring
       linarith
 
+set_option maxHeartbeats 600000 in
 /-- **Theorem 1 (`O56` / `O-20` — Closing `O48`'s 1D Gap): Multi-Dimensional Matrix-Hessian
 Self-Concordant Dikin Sandwich, Damped-Newton Global Decrease, Full-Newton Quadratic Contraction,
 and Polyhedral Log-Barrier Analytic Center** (reusing `O48.scOmega`, `O48.scOmega_ge_quad`, and
@@ -829,7 +830,7 @@ theorem multidim_self_concordant_newton_and_barrier :
       have hratio_ne : (b i₀ - A i₀ ⬝ᵥ y) / (b i₀ - A i₀ ⬝ᵥ x) ≠ 1 := by
         intro h1
         have heq := (div_eq_one_iff_eq (hs i₀).ne').mp h1
-        rw [dotProduct_sub] at hi₀; exact hi₀ (by linarith)
+        rw [dotProduct_sub] at hi₀; exact hi₀ (sub_eq_zero.mpr (by linarith [heq]))
       have hlog_strict : ∀ t : ℝ, 0 < t → t ≠ 1 → Real.log t < t - 1 :=
         fun t ht h1 => Real.log_lt_sub_one_of_pos ht h1
       have hsum_lt : ∑ i : Fin m, Real.log ((b i - A i ⬝ᵥ y) / (b i - A i ⬝ᵥ x)) <
@@ -1206,8 +1207,11 @@ theorem bregman_omd_and_exponentiated_gradient :
             rw [← Finset.sum_neg_distrib]; exact Finset.sum_congr rfl fun t _ => by ring]
           rw [hs]; ring
         rw [htel] at this; simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at this
-        linarith [D40.klDiv_uniform_le (by omega : 0 < d) hu,
-          (D40.klDiv_nonneg_and_eq_zero_iff hu (hpos T)).1]
+        have hkl0 : D40.klDiv u (egSeq grad ηStar 0) ≤ Real.log (d : ℝ) :=
+          D40.klDiv_uniform_le (by omega : 0 < d) hu
+        have hklT : 0 ≤ D40.klDiv u (egSeq grad ηStar T) :=
+          (D40.klDiv_nonneg_and_eq_zero_iff hu (hpos T)).1
+        linarith [this, hkl0, hklT]
       have hdiv := div_le_div_of_nonneg_right hsum hη_p.le
       rw [mul_div_cancel_left₀ _ hη_p.ne'] at hdiv
       refine le_trans hdiv ?_; field_simp [hη_p.ne']; ring_nf; exact le_rfl
@@ -1293,6 +1297,7 @@ private lemma pdhg_three_point {V : Type*} [NormedAddCommGroup V] [InnerProductS
   have h1 : ‖a - c‖ ^ 2 = ‖(a - b) + (b - c)‖ ^ 2 := by congr 1; abel
   rw [h1, norm_add_sq_real, norm_sub_rev b a]; ring
 
+set_option maxHeartbeats 600000 in
 /-- **Theorem 3 (`O56` / `O-20` — Closing `O-12`'s Explicit Gap): Chambolle–Pock (2011)
 Primal–Dual Hybrid Gradient (PDHG) Metric Coercivity, Exact `θ = 1` Telescoping, Ergodic `O(1/T)`
 Lagrangian Gap, Iterate Boundedness, and Linear Convergence under Strong Convexity**. -/
@@ -1342,7 +1347,7 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
       (τ σ L μg μf θ : ℝ) (T : ℕ),
       0 < τ → 0 < σ → 0 ≤ L → 0 < μg → 0 < μf →
       0 < θ → θ < 1 →
-      1 ≤ θ * (1 + 2 * τ * μg) → 1 ≤ θ * (1 + 2 * σ * μf) → τ * σ * L ^ 2 ≤ 1 →
+      1 ≤ θ * (1 + τ * μg) → 1 ≤ θ * (1 + σ * μf) → τ * σ * L ^ 2 ≤ 1 →
       1 ≤ T →
       (∀ u v, ⟪K u, v⟫ = ⟪u, Kstar v⟫) →
       (∀ u, ‖K u‖ ≤ L * ‖u‖) →
@@ -1355,8 +1360,8 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
       (∀ k < T,
         g (x (k + 1)) - g xStar + (μg / 2) * ‖x (k + 1) - xStar‖ ^ 2 ≤
           ⟪(1 / τ) • (x k - x (k + 1)) - Kstar (y (k + 1)), x (k + 1) - xStar⟫) →
-      (1 + 2 * τ * μg) * (‖x T - xStar‖ ^ 2 / (2 * τ)) +
-        (1 + 2 * σ * μf - τ * σ * L ^ 2) * (‖y T - yStar‖ ^ 2 / (2 * σ)) ≤
+      (1 + τ * μg) * (‖x T - xStar‖ ^ 2 / (2 * τ)) +
+        (1 + σ * μf - τ * σ * L ^ 2) * (‖y T - yStar‖ ^ 2 / (2 * σ)) ≤
         θ ^ (T - 1) * (‖x 0 - xStar‖ ^ 2 / (2 * τ) + ‖y 0 - yStar‖ ^ 2 / (2 * σ))) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · -- (1a) Coercivity
@@ -1444,6 +1449,7 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
                 rw [map_sub, ← inner_neg_right, neg_sub]]
         rw [inner_sub_left]; ring
       have hK_bd := pdhg_k_amgm K τ σ L hτ hσ hL hK (Δx k) (y (k + 1) - y k)
+      rw [map_add, inner_add_left] at hK_alg
       unfold saddleLag
       dsimp only [Φ]
       rw [hdx_succ]
@@ -1576,8 +1582,8 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
     have hw_mul_θ : ∀ k : ℕ, w (k + 1) * θ = w k := fun k => by
       dsimp only [w]; rw [pow_succ, mul_assoc, inv_mul_cancel₀ hθ0.ne', mul_one]
     have hstep_w : ∀ k < T,
-        w (k + 1) * ((1 + 2 * τ * μg) * (‖x (k + 1) - xStar‖ ^ 2 / (2 * τ)) +
-          (1 + 2 * σ * μf) * (‖y (k + 1) - yStar‖ ^ 2 / (2 * σ)) +
+        w (k + 1) * ((1 + τ * μg) * (‖x (k + 1) - xStar‖ ^ 2 / (2 * τ)) +
+          (1 + σ * μf) * (‖y (k + 1) - yStar‖ ^ 2 / (2 * σ)) +
           ⟪K (Δx (k + 1)), y (k + 1) - yStar⟫ + ‖Δx (k + 1)‖ ^ 2 / (2 * τ)) ≤
         w (k + 1) * (‖x k - xStar‖ ^ 2 / (2 * τ) + ‖y k - yStar‖ ^ 2 / (2 * σ)) +
           w k * ⟪K (Δx k), y k - yStar⟫ +
@@ -1615,27 +1621,31 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
             ⟪K (Δx k), y k - yStar⟫ + ⟪K (Δx k), y (k + 1) - y k⟫ by
               rw [h1, inner_add_right]]
         rw [map_sub, inner_sub_left, inner_sub_right]
-        rw [show ⟪K (x k), y (k + 1) - yStar⟫ = ⟪K (x k), y (k + 1)⟫ - ⟪K (x k), yStar⟫ by
-              rw [inner_sub_right]]
         ring
       have hK_bd := pdhg_k_amgm K τ σ L hτ hσ hL hK (Δx k) (y (k + 1) - y k)
       have hsc_x : (μg / 2) * ‖x (k + 1) - xStar‖ ^ 2 =
-          2 * τ * μg * (‖x (k + 1) - xStar‖ ^ 2 / (2 * τ)) := by field_simp [hτ.ne']; ring
+          τ * μg * (‖x (k + 1) - xStar‖ ^ 2 / (2 * τ)) := by field_simp [hτ.ne']
       have hsc_y : (μf / 2) * ‖y (k + 1) - yStar‖ ^ 2 =
-          2 * σ * μf * (‖y (k + 1) - yStar‖ ^ 2 / (2 * σ)) := by field_simp [hσ.ne']; ring
-      have hraw : (1 + 2 * τ * μg) * (‖x (k + 1) - xStar‖ ^ 2 / (2 * τ)) +
-          (1 + 2 * σ * μf) * (‖y (k + 1) - yStar‖ ^ 2 / (2 * σ)) +
+          σ * μf * (‖y (k + 1) - yStar‖ ^ 2 / (2 * σ)) := by field_simp [hσ.ne']
+      have hraw : (1 + τ * μg) * (‖x (k + 1) - xStar‖ ^ 2 / (2 * τ)) +
+          (1 + σ * μf) * (‖y (k + 1) - yStar‖ ^ 2 / (2 * σ)) +
           ⟪K (Δx (k + 1)), y (k + 1) - yStar⟫ + ‖Δx (k + 1)‖ ^ 2 / (2 * τ) ≤
           ‖x k - xStar‖ ^ 2 / (2 * τ) + ‖y k - yStar‖ ^ 2 / (2 * σ) +
           θ * ⟪K (Δx k), y k - yStar⟫ +
           θ * (Real.sqrt (τ * σ) * L * (‖Δx k‖ ^ 2 / (2 * τ))) := by
         unfold saddleLag at hsad
         rw [hdx_succ]
+        have hθL : θ * Real.sqrt (τ * σ) * L ≤ 1 := by
+          calc θ * Real.sqrt (τ * σ) * L
+              = θ * (Real.sqrt (τ * σ) * L) := by ring
+            _ ≤ 1 * 1 := mul_le_mul hθ1.le hsqrt_le (by positivity) zero_le_one
+            _ = 1 := one_mul 1
         have hy_drop : 0 ≤ (1 - θ * Real.sqrt (τ * σ) * L) * (‖y (k + 1) - y k‖ ^ 2 / (2 * σ)) :=
-          mul_nonneg (by nlinarith) (by positivity)
+          mul_nonneg (sub_nonneg.mpr hθL) (by positivity)
         have hθ_bd : θ * ⟪K (Δx k), y (k + 1) - y k⟫ ≤
             θ * Real.sqrt (τ * σ) * L * (‖Δx k‖ ^ 2 / (2 * τ) + ‖y (k + 1) - y k‖ ^ 2 / (2 * σ)) := by
-          nlinarith [hK_bd, hθ0]
+          have := mul_le_mul_of_nonneg_left hK_bd hθ0.le
+          linarith
         linarith [hyk, hxk, hsad, hK_alg, hθ_bd, hsc_x, hsc_y, hy_drop]
       have hmul := mul_le_mul_of_nonneg_left hraw (hw_pos (k + 1)).le
       have hc1 : w (k + 1) * (θ * ⟪K (Δx k), y k - yStar⟫) = w k * ⟪K (Δx k), y k - yStar⟫ := by
@@ -1645,8 +1655,8 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
         rw [← mul_assoc, hw_mul_θ k]
       linarith
     have hind : ∀ m : ℕ, 1 ≤ m → m ≤ T →
-        w m * ((1 + 2 * τ * μg) * (‖x m - xStar‖ ^ 2 / (2 * τ)) +
-          (1 + 2 * σ * μf) * (‖y m - yStar‖ ^ 2 / (2 * σ)) +
+        w m * ((1 + τ * μg) * (‖x m - xStar‖ ^ 2 / (2 * τ)) +
+          (1 + σ * μf) * (‖y m - yStar‖ ^ 2 / (2 * σ)) +
           ⟪K (Δx m), y m - yStar⟫ + ‖Δx m‖ ^ 2 / (2 * τ)) ≤
         w 1 * (‖x 0 - xStar‖ ^ 2 / (2 * τ) + ‖y 0 - yStar‖ ^ 2 / (2 * σ)) := by
       intro m hm1 hmT
@@ -1661,16 +1671,16 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
         · have hk1 : 1 ≤ k := by omega
           have ihk := ih hk1 (by omega)
           have hsk := hstep_w k (by omega)
-          have hx_up : w (k + 1) ≤ w k * (1 + 2 * τ * μg) := by
+          have hx_up : w (k + 1) ≤ w k * (1 + τ * μg) := by
             calc w (k + 1) = w (k + 1) * 1 := (mul_one _).symm
-              _ ≤ w (k + 1) * (θ * (1 + 2 * τ * μg)) :=
+              _ ≤ w (k + 1) * (θ * (1 + τ * μg)) :=
                   mul_le_mul_of_nonneg_left hθg (hw_pos (k + 1)).le
-              _ = w k * (1 + 2 * τ * μg) := by rw [← mul_assoc, hw_mul_θ k]
-          have hy_up : w (k + 1) ≤ w k * (1 + 2 * σ * μf) := by
+              _ = w k * (1 + τ * μg) := by rw [← mul_assoc, hw_mul_θ k]
+          have hy_up : w (k + 1) ≤ w k * (1 + σ * μf) := by
             calc w (k + 1) = w (k + 1) * 1 := (mul_one _).symm
-              _ ≤ w (k + 1) * (θ * (1 + 2 * σ * μf)) :=
+              _ ≤ w (k + 1) * (θ * (1 + σ * μf)) :=
                   mul_le_mul_of_nonneg_left hθf (hw_pos (k + 1)).le
-              _ = w k * (1 + 2 * σ * μf) := by rw [← mul_assoc, hw_mul_θ k]
+              _ = w k * (1 + σ * μf) := by rw [← mul_assoc, hw_mul_θ k]
           have hdx_up : w k * (Real.sqrt (τ * σ) * L * (‖Δx k‖ ^ 2 / (2 * τ))) ≤
               w k * (‖Δx k‖ ^ 2 / (2 * τ)) :=
             mul_le_mul_of_nonneg_left
@@ -1688,8 +1698,8 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
           τ * σ * L ^ 2 * (‖y T - yStar‖ ^ 2 / (2 * σ)) := by
         field_simp [hσ.ne']
       linarith
-    have hT_clean : w T * ((1 + 2 * τ * μg) * (‖x T - xStar‖ ^ 2 / (2 * τ)) +
-        (1 + 2 * σ * μf - τ * σ * L ^ 2) * (‖y T - yStar‖ ^ 2 / (2 * σ))) ≤
+    have hT_clean : w T * ((1 + τ * μg) * (‖x T - xStar‖ ^ 2 / (2 * τ)) +
+        (1 + σ * μf - τ * σ * L ^ 2) * (‖y T - yStar‖ ^ 2 / (2 * σ))) ≤
         w 1 * (‖x 0 - xStar‖ ^ 2 / (2 * τ) + ‖y 0 - yStar‖ ^ 2 / (2 * σ)) := by
       have := mul_le_mul_of_nonneg_left hcross (hw_pos T).le
       linarith
