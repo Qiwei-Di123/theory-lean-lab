@@ -53,7 +53,7 @@ theorem sgnB_subgaussian_mgf {d : ℕ} (v : Fin d → ℝ) (s : ℝ) :
     congr 2
     refine Finset.sum_congr rfl fun j _ => ?_
     simp only [e, Equiv.coe_fn_mk, sgnB, TheoryLab.NNSubRiemannian.A52.rSign]
-    cases h : r j <;> simp [h]
+    exact (fun b : Bool => by cases b <;> norm_num) (r j)
   rw [hsum]
   have hm := TheoryLab.NNSubRiemannian.A52.rademacher_subgaussian_mgf v s
   exact hm.1.le.trans hm.2
@@ -244,29 +244,24 @@ theorem rademacher_exp_sq_le {d : ℕ} (v : Fin d → ℝ) (hv : ∑ j : Fin d, 
       (Real.sqrt (2 * Real.pi))⁻¹ *
         ∫ g : ℝ, Real.exp (-(g ^ 2 / 2)) *
           bExp (fun x => Real.exp ((c * g) * ∑ j : Fin d, v j * sgnB (x j))) := by
-    have hb : ∀ g : ℝ, bExp (fun x => Real.exp ((c * g) * ∑ j : Fin d, v j * sgnB (x j))) =
-        ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, Real.exp ((c * g) * ∑ j : Fin d, v j * sgnB (x j)) := fun _ => rfl
-    simp_rw [hb]
-    unfold bExp
-    simp_rw [← hlin]
-    rw [← Finset.mul_sum, ← MeasureTheory.integral_finset_sum Finset.univ (fun x _ => hint_x x)]
+    have h2ne : (2 : ℝ) ^ d ≠ 0 := by positivity
     have hpull : (fun g : ℝ => ∑ x : Fin d → Bool,
           Real.exp (c * (∑ j : Fin d, v j * sgnB (x j)) * g - g ^ 2 / 2)) =
         fun g => (2 : ℝ) ^ d * (Real.exp (-(g ^ 2 / 2)) *
-          (((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool,
-            Real.exp ((c * g) * ∑ j : Fin d, v j * sgnB (x j)))) := by
+          bExp (fun x => Real.exp ((c * g) * ∑ j : Fin d, v j * sgnB (x j)))) := by
       funext g
-      have h2ne : (2 : ℝ) ^ d ≠ 0 := by positivity
       calc ∑ x : Fin d → Bool, Real.exp (c * (∑ j : Fin d, v j * sgnB (x j)) * g - g ^ 2 / 2)
           = ∑ x : Fin d → Bool, Real.exp (-(g ^ 2 / 2)) *
-              Real.exp ((c * g) * ∑ j : Fin d, v j * sgnB (x j)) := by
-            refine Finset.sum_congr rfl fun x _ => by rw [← Real.exp_add]; congr 1; ring
+              Real.exp ((c * g) * ∑ j : Fin d, v j * sgnB (x j)) :=
+            Finset.sum_congr rfl fun x _ => by rw [← Real.exp_add]; congr 1; ring
         _ = Real.exp (-(g ^ 2 / 2)) *
               ∑ x : Fin d → Bool, Real.exp ((c * g) * ∑ j : Fin d, v j * sgnB (x j)) :=
             (Finset.mul_sum _ _ _).symm
-        _ = _ := by field_simp [h2ne]
-    rw [hpull, MeasureTheory.integral_const_mul]
-    have h2ne : (2 : ℝ) ^ d ≠ 0 := by positivity
+        _ = _ := by unfold bExp; field_simp [h2ne]
+    change ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, Real.exp (t * (∑ j : Fin d, v j * sgnB (x j)) ^ 2) = _
+    simp_rw [← hlin]
+    rw [← Finset.mul_sum, ← MeasureTheory.integral_finset_sum Finset.univ (fun x _ => hint_x x),
+      hpull, MeasureTheory.integral_const_mul]
     field_simp [h2ne]
   rw [hlhs]
   have hint_lhs : MeasureTheory.Integrable (fun g : ℝ =>
@@ -338,7 +333,7 @@ theorem rademacher_quad_subexp_mgf {d : ℕ} (v : Fin d → ℝ) (hv : ∑ j : F
             unfold bExp; dsimp only; rw [abs_mul, abs_of_nonneg (by positivity)]
             exact mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)
       _ = bExp (fun x => u x ^ 2) := by
-            congr 1; funext x; rw [abs_mul, hχ x, one_mul, abs_of_nonneg (sq_nonneg _)]
+            unfold bExp; congr 1; exact Finset.sum_congr rfl fun x _ => by rw [abs_mul, hχ x, one_mul, abs_of_nonneg (sq_nonneg _)]
       _ ≤ 1 := by rw [hu2_exp]; exact hv
   have hZ_mean : bExp Z = 0 := by
     change bExp (fun x => χ x * u x ^ 2 - μ) = 0
@@ -450,7 +445,7 @@ theorem exists_ball_quarter_net (d : ℕ) :
       N.card ≤ 9 ^ d := by
   let B : Set (EuclideanSpace ℝ (Fin d)) := Metric.closedBall 0 1
   have hcov_le :=
-    (TheoryLab.NNSubRiemannian.M54.covering_packing_dudley_and_gumbel_max.2.1 d (1 / 4)
+    (TheoryLab.NNSubRiemannian.M54.covering_packing_dudley_and_gumbel_max.{0, 0}.2.1 d (1 / 4)
       (by norm_num)).2
   have hnorm : (1 + 2 / (1 / 4 : ℝ)) ^ d = ((9 ^ d : ℕ) : ℝ) := by norm_num
   rw [hnorm] at hcov_le
@@ -606,7 +601,8 @@ theorem symm_mat_opNorm_le_two_net {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ}
     have h1 := hpol (u₀ - v) u₀
     have h2 := hpol v (u₀ - v)
     have hM_bound : M ≤ ε + (1 / 2 : ℝ) * M := by
-      calc M = |(dotProduct u₀.ofLp (A.mulVec u₀.ofLp) - dotProduct v.ofLp (A.mulVec v.ofLp)) +
+      calc M = |dotProduct u₀.ofLp (A.mulVec u₀.ofLp)| := rfl
+        _ = |(dotProduct u₀.ofLp (A.mulVec u₀.ofLp) - dotProduct v.ofLp (A.mulVec v.ofLp)) +
                 dotProduct v.ofLp (A.mulVec v.ofLp)| := by congr 1; ring
         _ ≤ |dotProduct u₀.ofLp (A.mulVec u₀.ofLp) - dotProduct v.ofLp (A.mulVec v.ofLp)| +
               |dotProduct v.ofLp (A.mulVec v.ofLp)| := abs_add_le _ _
@@ -681,11 +677,11 @@ private lemma prod_bool_sum_pow {d n : ℕ} (f : (Fin d → Bool) → ℝ) :
       ih, ← Finset.sum_mul]
     ring
 
+open Classical in
 /-- **Main Concentration Theorem (`sample_quad_matrix_opNorm_tail`)**:
 For any `d`, any `n ≥ 1`, any `χ : (Fin d → Bool) → ℝ` with `∀ x, |χ x| = 1`, and any
 `0 < ε ≤ 256`, the fraction of samples `S ∈ ({±1}^d)^n` where `‖empQuadMat χ S - expQuadMat χ‖_op > ε`
 is at most `2 * 9^d * exp(-n ε² / 16384)`. -/
-open Classical in
 theorem sample_quad_matrix_opNorm_tail {d n : ℕ} (hn : 1 ≤ n)
     (χ : (Fin d → Bool) → ℝ) (hχ : ∀ x, |χ x| = 1)
     {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 256) :
