@@ -3559,8 +3559,8 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
         exact intervalIntegral.integral_nonneg ht.1 fun s hs =>
           (hf_pos s ⟨hs.1, le_trans hs.2 ht.2⟩).le
       · have := intervalIntegral.integral_add_adjacent_intervals
-          ((hf_cont.mono (Set.Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1)
-          ((hf_cont.mono (Set.Icc_subset_Icc_left ht.1)).intervalIntegrable_of_Icc ht.2)
+          ((hf_cont.mono (Set.Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc (μ := MeasureTheory.volume) ht.1)
+          ((hf_cont.mono (Set.Icc_subset_Icc_left ht.1)).intervalIntegrable_of_Icc (μ := MeasureTheory.volume) ht.2)
         rw [← hF_def t ht, ← hF_def B ⟨hB.le, le_rfl⟩, hFB] at this
         have hnn : 0 ≤ ∫ s in t..B, f s := intervalIntegral.integral_nonneg ht.2 fun s hs =>
           (hf_pos s ⟨le_trans ht.1 hs.1, hs.2⟩).le
