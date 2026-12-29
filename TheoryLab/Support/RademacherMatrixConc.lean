@@ -2,7 +2,7 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.Spectrum
+import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Tactic
 import TheoryLab.Support.BooleanFourierHypercontractivityAndArrow
 import TheoryLab.Support.RKHSZaslavskyTropicalAndJL
