@@ -837,8 +837,8 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
       rw [Real.cosh_eq]; linarith [Real.exp_pos (-t)]
     have hcosh_hi : ∀ t : ℝ, 0 ≤ t → Real.cosh t ≤ Real.exp t := fun t ht => by
       rw [Real.cosh_eq]; linarith [Real.exp_le_exp.mpr (show -t ≤ t by linarith)]
-    have hd_nn : ∀ a b, IsHyperboloid a → IsHyperboloid b → 0 ≤ hypDist a b := fun a b ha hb =>
-      (hmetric a b a ha hb ha).2.1
+    have hd_nn : ∀ a b : Fin (d + 1) → ℝ, IsHyperboloid a → IsHyperboloid b → 0 ≤ hypDist a b :=
+      fun a b ha hb => (hmetric a b a ha hb ha).2.1
     have hL : Real.exp ((hypDist u z + hypDist v w) / 2) / 2 ≤
         Real.sqrt (Real.cosh (hypDist u z) * Real.cosh (hypDist v w)) := by
       rw [show Real.exp ((hypDist u z + hypDist v w) / 2) / 2 =
@@ -872,7 +872,7 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
     set M := max (hypDist u v + hypDist z w) (hypDist u w + hypDist z v)
     have hexp_le : Real.exp ((hypDist u z + hypDist v w) / 2) ≤
         Real.exp (M / 2 + 2 * Real.log 2) := by
-      rw [Real.exp_add, show 2 * Real.log 2 = Real.log (2 ^ 2) by rw [Real.log_pow]; ring,
+      rw [Real.exp_add, show 2 * Real.log 2 = Real.log (2 ^ 2) by rw [Real.log_pow]; push_cast; ring,
           Real.exp_log (by norm_num : (0 : ℝ) < 2 ^ 2)]
       have hm1 : Real.exp ((hypDist u v + hypDist z w) / 2) ≤ Real.exp (M / 2) :=
         Real.exp_le_exp.mpr (by linarith [le_max_left (hypDist u v + hypDist z w) (hypDist u w + hypDist z v)])
