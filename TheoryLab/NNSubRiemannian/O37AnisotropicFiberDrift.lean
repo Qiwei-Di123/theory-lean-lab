@@ -942,8 +942,8 @@ lemma frobNorm_add_le {N : ℕ} (A B : Matrix (Fin N) (Fin N) ℝ) :
       rw [Fintype.sum_prod_type, Fintype.sum_prod_type, Fintype.sum_prod_type] at hflat
       have hab : (∑ i : Fin N, ∑ j : Fin N, A i j * B i j) ^ 2 ≤ (frobNorm A * frobNorm B) ^ 2 := by
         rw [mul_pow, frobNorm_sq, frobNorm_sq]; exact hflat
-      nlinarith [sq_nonneg (∑ i : Fin N, ∑ j : Fin N, A i j * B i j - frobNorm A * frobNorm B),
-        frobNorm_nonneg A, frobNorm_nonneg B]
+      have hprod_nn : 0 ≤ frobNorm A * frobNorm B := mul_nonneg (frobNorm_nonneg A) (frobNorm_nonneg B)
+      by_contra hlt; push_neg at hlt; nlinarith [hab, hprod_nn]
     have hexp : frobNormSq (A + B) = frobNormSq A + frobNormSq B +
         2 * ∑ i : Fin N, ∑ j : Fin N, A i j * B i j := by
       simp only [frobNormSq, Matrix.add_apply, Finset.mul_sum]
@@ -976,7 +976,7 @@ lemma frobNorm_mul_le {N : ℕ} (A B : Matrix (Fin N) (Fin N) ℝ) :
   exact Real.sqrt_le_sqrt hsq
 
 lemma frobNormSq_orth_conj {N : ℕ} {U A : Matrix (Fin N) (Fin N) ℝ}
-    (hUTU : Uᵀ * U = 1) (hUUT : U * Uᵀ = 1) :
+    (_hUTU : Uᵀ * U = 1) (hUUT : U * Uᵀ = 1) :
     frobNormSq (Uᵀ * A * U) = frobNormSq A := by
   rw [frobNormSq_eq_trace, frobNormSq_eq_trace]
   calc Matrix.trace ((Uᵀ * A * U)ᵀ * (Uᵀ * A * U))
@@ -1068,6 +1068,7 @@ lemma matVec_vecOuter {N : ℕ} (u v w : EuclideanSpace ℝ (Fin N)) :
 /-- Explicit continuous-Lyapunov inverse `Q = ℒ_K⁻¹(Y)` solving `K Q + Q K = Y` for SPD `K`. -/
 noncomputable def lyapInv {N : ℕ} (K Y : Matrix (Fin N) (Fin N) ℝ) :
     Matrix (Fin N) (Fin N) ℝ :=
+  letI := Classical.propDecidable (O39.IsSPDMat K)
   if hK : O39.IsSPDMat K then
     let U := (isOrthEigen_pos_of_spd hK).choose
     let lam := (isOrthEigen_pos_of_spd hK).choose_spec.choose
@@ -1077,7 +1078,7 @@ noncomputable def lyapInv {N : ℕ} (K Y : Matrix (Fin N) (Fin N) ℝ) :
 theorem lyapInv_solves {N : ℕ} {K Y : Matrix (Fin N) (Fin N) ℝ} (hK : O39.IsSPDMat K) :
     K * lyapInv K Y + lyapInv K Y * K = Y := by
   unfold lyapInv
-  rw [dif_pos hK]
+  simp only [dif_pos hK]
   set U := (isOrthEigen_pos_of_spd hK).choose
   set lam := (isOrthEigen_pos_of_spd hK).choose_spec.choose
   have hspec_all := (isOrthEigen_pos_of_spd hK).choose_spec.choose_spec
@@ -1155,7 +1156,7 @@ lemma eigen_ge_of_quad_ge {N : ℕ} {K U : Matrix (Fin N) (Fin N) ℝ} {lam : Fi
       ext j; by_cases hij : j = i <;> simp [Matrix.mulVec_diagonal, Pi.single_apply, hij]
     rw [hdiag, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
     have hUcol : dotProduct vi (U *ᵥ Pi.single i (1 : ℝ)) = 1 := by
-      rw [Matrix.dotProduct_mulVec, Matrix.mulVec_transpose, hcol]
+      rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hcol]
       simp [dotProduct, Pi.single_apply]
     rw [hUcol, mul_one]
   have h := hκ vi
@@ -1183,7 +1184,7 @@ lemma eigen_le_of_quad_le {N : ℕ} {K U : Matrix (Fin N) (Fin N) ℝ} {lam : Fi
       ext j; by_cases hij : j = i <;> simp [Matrix.mulVec_diagonal, Pi.single_apply, hij]
     rw [hdiag, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
     have hUcol : dotProduct vi (U *ᵥ Pi.single i (1 : ℝ)) = 1 := by
-      rw [Matrix.dotProduct_mulVec, Matrix.mulVec_transpose, hcol]
+      rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hcol]
       simp [dotProduct, Pi.single_apply]
     rw [hUcol, mul_one]
   have h := hL vi
@@ -1195,7 +1196,7 @@ theorem lyapInv_frobNorm_le {N : ℕ} {K Y : Matrix (Fin N) (Fin N) ℝ} {κ : �
     (hκ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K *ᵥ v)) :
     frobNorm (lyapInv K Y) ≤ (2 * κ)⁻¹ * frobNorm Y := by
   unfold lyapInv
-  rw [dif_pos hK]
+  simp only [dif_pos hK]
   set U := (isOrthEigen_pos_of_spd hK).choose
   set lam := (isOrthEigen_pos_of_spd hK).choose_spec.choose
   have hspec_all := (isOrthEigen_pos_of_spd hK).choose_spec.choose_spec
@@ -1261,7 +1262,7 @@ theorem lyapInv_sub_frobNorm_le {N : ℕ} {K₁ K₂ Y : Matrix (Fin N) (Fin N) 
         mul_le_mul_of_nonneg_left
           (mul_le_mul_of_nonneg_left h3 (mul_nonneg (by norm_num) (frobNorm_nonneg _)))
           (by positivity)
-    _ = (2 * κ ^ 2)⁻¹ * frobNorm (K₁ - K₂) * frobNorm Y := by field_simp; ring
+    _ = (2 * κ ^ 2)⁻¹ * frobNorm (K₁ - K₂) * frobNorm Y := by field_simp
 
 /-- Operator-norm bounds on `K⁻¹` and `I - η K` for SPD `K` with eigenvalues in `[κ, L]`. -/
 lemma inv_spd_isUnit {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ} (hK : O39.IsSPDMat K) :
@@ -1324,7 +1325,7 @@ lemma frobNorm_inv_spd_le {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ} {κ : ℝ}
     calc K⁻¹ = K⁻¹ * (K * (U * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ)) := by
             rw [hmul, Matrix.mul_one]
       _ = (K⁻¹ * K) * (U * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ) := by
-            rw [Matrix.mul_assoc]
+            simp only [Matrix.mul_assoc]
       _ = U * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ := by rw [hleft, Matrix.one_mul]
   have hfsq : frobNormSq K⁻¹ ≤ (N : ℝ) / κ ^ 2 := by
     rw [← frobNormSq_orth_conj hE.1 hE.2.1 (A := K⁻¹), hKinv]
@@ -1360,7 +1361,8 @@ theorem norm_matVec_one_sub_eta_K_le {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ} 
     rw [hE.2.2]
     have h1 : (1 : Matrix (Fin N) (Fin N) ℝ) = U * Matrix.diagonal (fun _ => (1 : ℝ)) * Uᵀ := by
       simp [hE.2.1]
-    rw [h1, Matrix.smul_mul, Matrix.mul_smul, ← Matrix.sub_mul, ← Matrix.mul_sub]
+    rw [h1, show η • (U * Matrix.diagonal lam * Uᵀ) = U * (η • Matrix.diagonal lam) * Uᵀ by
+      rw [Matrix.mul_smul, Matrix.smul_mul], ← Matrix.sub_mul, ← Matrix.mul_sub]
     congr 2; ext i j
     simp [Matrix.diagonal]
   set w : Fin N → ℝ := Uᵀ *ᵥ v.ofLp
@@ -1369,8 +1371,7 @@ theorem norm_matVec_one_sub_eta_K_le {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ} 
     have hdot : dotProduct w w = dotProduct v.ofLp v.ofLp := by
       calc dotProduct (Uᵀ *ᵥ v.ofLp) (Uᵀ *ᵥ v.ofLp)
           = dotProduct v.ofLp (U *ᵥ (Uᵀ *ᵥ v.ofLp)) := by
-              rw [Matrix.dotProduct_mulVec, Matrix.mulVec_transpose]
-              congr 1; exact Matrix.mulVec_transpose Uᵀ _
+              rw [dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.transpose_transpose, dotProduct_comm]
         _ = dotProduct v.ofLp v.ofLp := by rw [Matrix.mulVec_mulVec, hE.2.1, Matrix.one_mulVec]
     rw [hdot]; simp [dotProduct, Real.norm_eq_abs, sq]
   have hnorm_out : ‖matVec (1 - η • K) v‖ ^ 2 = ∑ i : Fin N, (1 - η * lam i) ^ 2 * (w i) ^ 2 := by
@@ -1379,7 +1380,7 @@ theorem norm_matVec_one_sub_eta_K_le {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ} 
     have hUz : (1 - η • K) *ᵥ v.ofLp = U *ᵥ z := by
       rw [h1sub, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     have hdot : dotProduct ((1 - η • K) *ᵥ v.ofLp) ((1 - η • K) *ᵥ v.ofLp) = dotProduct z z := by
-      rw [hUz, Matrix.dotProduct_mulVec, Matrix.mulVec_transpose, Matrix.mulVec_mulVec, hE.1,
+      rw [hUz, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.mulVec_mulVec, hE.1,
         Matrix.one_mulVec]
     calc ∑ i : Fin N, ‖(matVec (1 - η • K) v) i‖ ^ 2
         = dotProduct ((1 - η • K) *ᵥ v.ofLp) ((1 - η • K) *ᵥ v.ofLp) := by
@@ -1394,7 +1395,7 @@ theorem norm_matVec_one_sub_eta_K_le {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ} 
       have := eigen_le_of_quad_le hE hL i0
       nlinarith
     · push_neg at hN
-      haveI : IsEmpty (Fin N) := ⟨fun i => by omega⟩
+      haveI : IsEmpty (Fin N) := ⟨fun i => Nat.not_lt.mp hN i.2⟩
       have hv0 : v = 0 := Subsingleton.elim _ _
       simp [hv0]
   have hsq : ‖matVec (1 - η • K) v‖ ^ 2 ≤ ((1 - η * κ) * ‖v‖) ^ 2 := by
@@ -1476,19 +1477,24 @@ lemma contDiffAt_ntkMatrix_inv
     simpa [ntkMatrix, ntk2] using this
   have hdet_cd : ContDiffAt ℝ 1 (fun p => (ntkMatrix Φ p).det) z := by
     have : (fun p => (ntkMatrix Φ p).det) = fun p =>
-        ∑ σ : Equiv.Perm (Fin N), (Equiv.Perm.sign σ : ℝ) * ∏ k : Fin N, ntkMatrix Φ p (σ k) k := by
-      funext p; rw [Matrix.det_apply]; simp [zsmul_eq_mul]
+        ∑ σ : Equiv.Perm (Fin N), ((Equiv.Perm.sign σ : ℤ) : ℝ) * ∏ k : Fin N, ntkMatrix Φ p (σ k) k := by
+      funext p; rw [Matrix.det_apply]; refine Finset.sum_congr rfl fun σ _ => ?_
+      simp [Units.smul_def, zsmul_eq_mul]
     rw [this]
     refine ContDiffAt.sum fun σ _ => contDiffAt_const.mul ?_
-    exact ContDiffAt.prod fun k _ => hentry (σ k) k
+    exact Finset.prod_induction (fun k => ntkMatrix Φ · (σ k) k) (fun g => ContDiffAt ℝ 1 g z)
+      (fun _ _ ha hb => ha.mul hb) contDiffAt_const fun k _ => hentry (σ k) k
   have hadj_cd : ContDiffAt ℝ 1 (fun p => (ntkMatrix Φ p).adjugate i j) z := by
     have : (fun p => (ntkMatrix Φ p).adjugate i j) = fun p =>
-        ∑ σ : Equiv.Perm (Fin N), (Equiv.Perm.sign σ : ℝ) *
+        ∑ σ : Equiv.Perm (Fin N), ((Equiv.Perm.sign σ : ℤ) : ℝ) *
           ∏ k : Fin N, (Function.update (ntkMatrix Φ p) j (Pi.single i 1)) (σ k) k := by
-      funext p; rw [Matrix.adjugate_apply, Matrix.det_apply]; simp [zsmul_eq_mul]
+      funext p; rw [Matrix.adjugate_apply, Matrix.det_apply]; refine Finset.sum_congr rfl fun σ _ => ?_
+      simp [Units.smul_def, zsmul_eq_mul]
     rw [this]
     refine ContDiffAt.sum fun σ _ => contDiffAt_const.mul ?_
-    refine ContDiffAt.prod fun k _ => ?_
+    refine Finset.prod_induction
+      (fun k => fun p => (Function.update (ntkMatrix Φ p) j (Pi.single i 1)) (σ k) k)
+      (fun g => ContDiffAt ℝ 1 g z) (fun _ _ ha hb => ha.mul hb) contDiffAt_const fun k _ => ?_
     by_cases hσ : σ k = j
     · simp only [hσ, Function.update_self]; exact contDiffAt_const
     · simp only [Function.update_of_ne hσ]; exact hentry (σ k) k
@@ -1507,22 +1513,22 @@ satisfying `Π z = z`, `Φ(Π θ) = y`, and `Π θ - θ ⊥ V_{Π θ}` near `z`:
 2. **`D²Π(z)[w, u] = 0` for ALL horizontal vectors `u, w ∈ H_z = V_zᗮ`**! -/
 theorem fderiv_proj_eq_vertProj_and_fderiv2_horiz_eq_zero
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {Π : E → E} {y : EuclideanSpace ℝ (Fin N)} {z : E}
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {projP : E → E} {y : EuclideanSpace ℝ (Fin N)} {z : E}
     (hΦ : ContDiffAt ℝ 2 Φ z) (hsurj : Function.Surjective (fderiv ℝ Φ z))
-    (hΠ : ContDiffAt ℝ 2 Π z) (hΠz : Π z = z)
-    (hfiber : ∀ᶠ θ in Filter.nhds z, Φ (Π θ) = y)
-    (horth : ∀ᶠ θ in Filter.nhds z, ∀ v ∈ vertSpace Φ (Π θ), inner ℝ (Π θ - θ) v = 0) :
-    (∀ u : E, fderiv ℝ Π z u = vertProj Φ z u) ∧
+    (hprojP : ContDiffAt ℝ 2 projP z) (hprojPz : projP z = z)
+    (hfiber : ∀ᶠ θ in Filter.nhds z, Φ (projP θ) = y)
+    (horth : ∀ᶠ θ in Filter.nhds z, ∀ v ∈ vertSpace Φ (projP θ), inner ℝ (projP θ - θ) v = 0) :
+    (∀ u : E, fderiv ℝ projP z u = vertProj Φ z u) ∧
     (∀ u w : E, u ∈ (vertSpace Φ z)ᗮ → w ∈ (vertSpace Φ z)ᗮ →
-      fderiv ℝ (fderiv ℝ Π) z w u = 0) := by
+      fderiv ℝ (fderiv ℝ projP) z w u = 0) := by
   have hΦ_diff : DifferentiableAt ℝ Φ z := hΦ.differentiableAt (by norm_num)
-  have hΠ_diff : DifferentiableAt ℝ Π z := hΠ.differentiableAt (by norm_num)
+  have hprojP_diff : DifferentiableAt ℝ projP z := hprojP.differentiableAt (by norm_num)
   have hK : O39.IsSPDMat (ntkMatrix Φ z) := ntkMatrix_spd_of_surjective hΦ_diff hsurj
   have hΦ_ev_diff : ∀ᶠ θ in Filter.nhds z, DifferentiableAt ℝ Φ θ := by
     have := hΦ.eventually (by norm_num)
     exact this.mono fun θ hθ => hθ.differentiableAt (by norm_num)
-  have hΠ_ev_diff : ∀ᶠ θ in Filter.nhds z, DifferentiableAt ℝ Π θ := by
-    have := hΠ.eventually (by norm_num)
+  have hprojP_ev_diff : ∀ᶠ θ in Filter.nhds z, DifferentiableAt ℝ projP θ := by
+    have := hprojP.eventually (by norm_num)
     exact this.mono fun θ hθ => hθ.differentiableAt (by norm_num)
   have hK_ev_spd : ∀ᶠ p in Filter.nhds z, O39.IsSPDMat (ntkMatrix Φ p) := by
     have hcont_det : ContinuousAt (fun p => (ntkMatrix Φ p).det) z := by
@@ -1543,8 +1549,9 @@ theorem fderiv_proj_eq_vertProj_and_fderiv2_horiz_eq_zero
               fderiv_scalarFun_apply _ hp w]
         exact (hX a).inner (hX b)
       have hdet : (fun p => (ntkMatrix Φ p).det) = fun p =>
-          ∑ σ : Equiv.Perm (Fin N), (Equiv.Perm.sign σ : ℝ) * ∏ k : Fin N, ntkMatrix Φ p (σ k) k := by
-        funext p; rw [Matrix.det_apply]; simp [zsmul_eq_mul]
+          ∑ σ : Equiv.Perm (Fin N), ((Equiv.Perm.sign σ : ℤ) : ℝ) * ∏ k : Fin N, ntkMatrix Φ p (σ k) k := by
+        funext p; rw [Matrix.det_apply]; refine Finset.sum_congr rfl fun σ _ => ?_
+        simp [Units.smul_def, zsmul_eq_mul]
       rw [hdet]
       exact tendsto_finset_sum _ fun σ _ =>
         continuousAt_const.mul (tendsto_finset_prod _ fun k _ => this (σ k) k)
@@ -1622,121 +1629,121 @@ theorem fderiv_proj_eq_vertProj_and_fderiv2_horiz_eq_zero
     filter_upwards [hΦ_ev_diff, hK_ev_spd] with p hp hKp
     rw [vertProj_formula_of_spd hp hKp v₀, horizField_sum_basis hp]
   -- Part 1: fderiv ℝ Π z u = vertProj Φ z u
-  have h1 : ∀ u : E, fderiv ℝ Π z u = vertProj Φ z u := by
-    have hmem : ∀ u : E, fderiv ℝ Π z u ∈ vertSpace Φ z := by
+  have h1 : ∀ u : E, fderiv ℝ projP z u = vertProj Φ z u := by
+    have hmem : ∀ u : E, fderiv ℝ projP z u ∈ vertSpace Φ z := by
       intro u
-      change fderiv ℝ Φ z (fderiv ℝ Π z u) = 0
-      have hc : HasFDerivAt (fun θ => Φ (Π θ)) ((fderiv ℝ Φ z).comp (fderiv ℝ Π z)) z := by
-        simpa [hΠz] using hΦ_diff.hasFDerivAt.comp z hΠ_diff.hasFDerivAt
-      have hc0 : HasFDerivAt (fun θ => Φ (Π θ)) 0 z :=
+      change fderiv ℝ Φ z (fderiv ℝ projP z u) = 0
+      have hc : HasFDerivAt (fun θ => Φ (projP θ)) ((fderiv ℝ Φ z).comp (fderiv ℝ projP z)) z := by
+        simpa [hprojPz] using hΦ_diff.hasFDerivAt.comp z hprojP_diff.hasFDerivAt
+      have hc0 : HasFDerivAt (fun θ => Φ (projP θ)) 0 z :=
         (hasFDerivAt_const y z).congr_of_eventuallyEq hfiber
       have := congrArg (fun L : E →L[ℝ] EuclideanSpace ℝ (Fin N) => L u) (hc.unique hc0)
       simpa using this
     intro u
-    have hperp : ∀ v₀ ∈ vertSpace Φ z, inner ℝ (fderiv ℝ Π z u - u) v₀ = 0 := by
+    have hperp : ∀ v₀ ∈ vertSpace Φ z, inner ℝ (fderiv ℝ projP z u - u) v₀ = 0 := by
       intro v₀ hv₀
-      let v : E → E := fun θ => vertProj Φ (Π θ) v₀
+      let v : E → E := fun θ => vertProj Φ (projP θ) v₀
       have hv_diff : DifferentiableAt ℝ v z := by
         have := (hvExt_cd v₀).differentiableAt (by norm_num)
-        rw [← hΠz] at this
-        exact this.comp z hΠ_diff
+        rw [← hprojPz] at this
+        exact this.comp z hprojP_diff
       have hvz : v z = v₀ := by
-        dsimp only [v]; rw [hΠz]
+        dsimp only [v]; rw [hprojPz]
         exact (Submodule.starProjection_eq_self_iff).mpr hv₀
-      have hzero_ev : (fun θ => inner ℝ (Π θ - θ) (v θ)) =ᶠ[Filter.nhds z] fun _ => (0 : ℝ) :=
-        horth.mono fun θ hθ => hθ (v θ) (vertProj_mem_vertSpace Φ (Π θ) v₀)
-      have hfd1 := (hΠ_diff.hasFDerivAt.sub (hasFDerivAt_id z)).inner ℝ hv_diff.hasFDerivAt
-      have hfd0 : HasFDerivAt (fun θ => inner ℝ (Π θ - θ) (v θ)) 0 z :=
+      have hzero_ev : (fun θ => inner ℝ (projP θ - θ) (v θ)) =ᶠ[Filter.nhds z] fun _ => (0 : ℝ) :=
+        horth.mono fun θ hθ => hθ (v θ) (vertProj_mem_vertSpace Φ (projP θ) v₀)
+      have hfd1 := (hprojP_diff.hasFDerivAt.sub (hasFDerivAt_id z)).inner ℝ hv_diff.hasFDerivAt
+      have hfd0 : HasFDerivAt (fun θ => inner ℝ (projP θ - θ) (v θ)) 0 z :=
         (hasFDerivAt_const (0 : ℝ) z).congr_of_eventuallyEq hzero_ev
       have heq := congrArg (fun L : E →L[ℝ] ℝ => L u) (hfd1.unique hfd0)
       simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.zero_apply,
-        ContinuousLinearMap.comp_apply, InnerProductSpace.toDual_apply_apply, hΠz, sub_self,
+        ContinuousLinearMap.comp_apply, InnerProductSpace.toDual_apply_apply, hprojPz, sub_self,
         inner_zero_left, add_zero, hvz] at heq
-      have hsub : fderiv ℝ (fun θ => Π θ - θ) z u = fderiv ℝ Π z u - u := by
-        have := (hΠ_diff.hasFDerivAt.sub (hasFDerivAt_id z)).fderiv
+      have hsub : fderiv ℝ (fun θ => projP θ - θ) z u = fderiv ℝ projP z u - u := by
+        have := (hprojP_diff.hasFDerivAt.sub (hasFDerivAt_id z)).fderiv
         simp [this]
       simpa [ContinuousLinearMap.sub_apply, inner_zero_right] using heq
-    have hdiff_mem : fderiv ℝ Π z u - vertProj Φ z u ∈ vertSpace Φ z :=
+    have hdiff_mem : fderiv ℝ projP z u - vertProj Φ z u ∈ vertSpace Φ z :=
       (vertSpace Φ z).sub_mem (hmem u) (vertProj_mem_vertSpace Φ z u)
-    have hself : inner ℝ (fderiv ℝ Π z u - vertProj Φ z u) (fderiv ℝ Π z u - vertProj Φ z u) = 0 := by
+    have hself : inner ℝ (fderiv ℝ projP z u - vertProj Φ z u) (fderiv ℝ projP z u - vertProj Φ z u) = 0 := by
       have hp1 := hperp _ hdiff_mem
-      have hp2 : inner ℝ (vertProj Φ z u - u) (fderiv ℝ Π z u - vertProj Φ z u) = 0 := by
+      have hp2 : inner ℝ (vertProj Φ z u - u) (fderiv ℝ projP z u - vertProj Φ z u) = 0 := by
         rw [real_inner_comm]
         have := (Submodule.starProjection_inner_eq_zero (vertSpace Φ z) u)
         rw [show (vertSpace Φ z).starProjection u = vertProj Φ z u from rfl] at this
-        have h := this (fderiv ℝ Π z u - vertProj Φ z u) hdiff_mem
+        have h := this (fderiv ℝ projP z u - vertProj Φ z u) hdiff_mem
         rw [inner_sub_right] at h ⊢
         linarith
-      calc inner ℝ (fderiv ℝ Π z u - vertProj Φ z u) (fderiv ℝ Π z u - vertProj Φ z u)
-          = inner ℝ (fderiv ℝ Π z u - u) (fderiv ℝ Π z u - vertProj Φ z u) -
-            inner ℝ (vertProj Φ z u - u) (fderiv ℝ Π z u - vertProj Φ z u) := by
+      calc inner ℝ (fderiv ℝ projP z u - vertProj Φ z u) (fderiv ℝ projP z u - vertProj Φ z u)
+          = inner ℝ (fderiv ℝ projP z u - u) (fderiv ℝ projP z u - vertProj Φ z u) -
+            inner ℝ (vertProj Φ z u - u) (fderiv ℝ projP z u - vertProj Φ z u) := by
               rw [← inner_sub_left]; congr 1; abel
         _ = 0 := by rw [hp1, hp2, sub_self]
     exact sub_eq_zero.mp (inner_self_eq_zero.mp hself)
   -- Part 2: D²Π(z)[w, u] = 0 for u, w ∈ H_z = V_zᗮ
   have h2 : ∀ u w : E, u ∈ (vertSpace Φ z)ᗮ → w ∈ (vertSpace Φ z)ᗮ →
-      fderiv ℝ (fderiv ℝ Π) z w u = 0 := by
+      fderiv ℝ (fderiv ℝ projP) z w u = 0 := by
     intro u w hu hw
-    have hDu0 : fderiv ℝ Π z u = 0 := by
+    have hDu0 : fderiv ℝ projP z u = 0 := by
       rw [h1 u]; exact (Submodule.starProjection_apply_eq_zero_iff (vertSpace Φ z)).mpr hu
-    have hDw0 : fderiv ℝ Π z w = 0 := by
+    have hDw0 : fderiv ℝ projP z w = 0 := by
       rw [h1 w]; exact (Submodule.starProjection_apply_eq_zero_iff (vertSpace Φ z)).mpr hw
-    have hd2Π_diff : DifferentiableAt ℝ (fderiv ℝ Π) z :=
-      (hΠ.fderiv_right (by norm_num)).differentiableAt (by norm_num)
+    have hd2projP_diff : DifferentiableAt ℝ (fderiv ℝ projP) z :=
+      (hprojP.fderiv_right (by norm_num)).differentiableAt (by norm_num)
     have hdΦ_diff : DifferentiableAt ℝ (fderiv ℝ Φ) z :=
       (hΦ.fderiv_right (by norm_num)).differentiableAt (by norm_num)
     -- Step 2a: D²Π(z)[w, u] ∈ vertSpace Φ z
-    have hmem : fderiv ℝ (fderiv ℝ Π) z w u ∈ vertSpace Φ z := by
-      change fderiv ℝ Φ z (fderiv ℝ (fderiv ℝ Π) z w u) = 0
-      have hfd_comp : (fun θ => fderiv ℝ Φ (Π θ) (fderiv ℝ Π θ u)) =ᶠ[Filter.nhds z]
+    have hmem : fderiv ℝ (fderiv ℝ projP) z w u ∈ vertSpace Φ z := by
+      change fderiv ℝ Φ z (fderiv ℝ (fderiv ℝ projP) z w u) = 0
+      have hfd_comp : (fun θ => fderiv ℝ Φ (projP θ) (fderiv ℝ projP θ u)) =ᶠ[Filter.nhds z]
           fun _ => (0 : EuclideanSpace ℝ (Fin N)) := by
-        have hfib_nhds : ∀ᶠ θ in Filter.nhds z, (fun x => Φ (Π x)) =ᶠ[Filter.nhds θ] fun _ => y :=
+        have hfib_nhds : ∀ᶠ θ in Filter.nhds z, (fun x => Φ (projP x)) =ᶠ[Filter.nhds θ] fun _ => y :=
           eventually_eventually_nhds.mpr hfiber
-        have hmap_nhds : Filter.Tendsto Π (Filter.nhds z) (Filter.nhds z) := by
-          rw [← hΠz]; exact hΠ_diff.continuousAt
-        filter_upwards [hfib_nhds, hΠ_ev_diff, hmap_nhds.eventually hΦ_ev_diff] with θ hθfib hθΠ hθΦ
-        have hc : HasFDerivAt (fun x => Φ (Π x)) ((fderiv ℝ Φ (Π θ)).comp (fderiv ℝ Π θ)) θ :=
-          hθΦ.hasFDerivAt.comp θ hθΠ.hasFDerivAt
-        have hc0 : HasFDerivAt (fun x => Φ (Π x)) 0 θ :=
+        have hmap_nhds : Filter.Tendsto projP (Filter.nhds z) (Filter.nhds z) := by
+          rw [← hprojPz]; exact hprojP_diff.continuousAt
+        filter_upwards [hfib_nhds, hprojP_ev_diff, hmap_nhds.eventually hΦ_ev_diff] with θ hθfib hθprojP hθΦ
+        have hc : HasFDerivAt (fun x => Φ (projP x)) ((fderiv ℝ Φ (projP θ)).comp (fderiv ℝ projP θ)) θ :=
+          hθΦ.hasFDerivAt.comp θ hθprojP.hasFDerivAt
+        have hc0 : HasFDerivAt (fun x => Φ (projP x)) 0 θ :=
           (hasFDerivAt_const y θ).congr_of_eventuallyEq hθfib
         have := congrArg (fun L : E →L[ℝ] EuclideanSpace ℝ (Fin N) => L u) (hc.unique hc0)
         simpa using this
-      have hL_fd : HasFDerivAt (fun θ => fderiv ℝ Φ (Π θ))
-          ((fderiv ℝ (fderiv ℝ Φ) z).comp (fderiv ℝ Π z)) z := by
-        simpa [hΠz] using hdΦ_diff.hasFDerivAt.comp z hΠ_diff.hasFDerivAt
-      have ha_fd : HasFDerivAt (fun θ => fderiv ℝ Π θ u)
-          ((ContinuousLinearMap.apply ℝ E u).comp (fderiv ℝ (fderiv ℝ Π) z)) z :=
-        (ContinuousLinearMap.apply ℝ E u).hasFDerivAt.comp z hd2Π_diff.hasFDerivAt
+      have hL_fd : HasFDerivAt (fun θ => fderiv ℝ Φ (projP θ))
+          ((fderiv ℝ (fderiv ℝ Φ) z).comp (fderiv ℝ projP z)) z := by
+        simpa [hprojPz] using hdΦ_diff.hasFDerivAt.comp z hprojP_diff.hasFDerivAt
+      have ha_fd : HasFDerivAt (fun θ => fderiv ℝ projP θ u)
+          ((ContinuousLinearMap.apply ℝ E u).comp (fderiv ℝ (fderiv ℝ projP) z)) z :=
+        (ContinuousLinearMap.apply ℝ E u).hasFDerivAt.comp z hd2projP_diff.hasFDerivAt
       have hprod := hL_fd.clm_apply ha_fd
       have h0 := (hasFDerivAt_const (0 : EuclideanSpace ℝ (Fin N)) z).congr_of_eventuallyEq hfd_comp
       have heq := congrArg (fun L : E →L[ℝ] EuclideanSpace ℝ (Fin N) => L w) (hprod.unique h0)
-      simpa [hΠz, hDu0, hDw0] using heq
+      simpa [hprojPz, hDu0, hDw0] using heq
     -- Step 2b: inner ℝ (D²Π(z)[w, u]) v₀ = 0 for all v₀ ∈ vertSpace Φ z
-    set v₀ := fderiv ℝ (fderiv ℝ Π) z w u
-    let v : E → E := fun θ => vertProj Φ (Π θ) v₀
+    set v₀ := fderiv ℝ (fderiv ℝ projP) z w u
+    let v : E → E := fun θ => vertProj Φ (projP θ) v₀
     have hv_cd : ContDiffAt ℝ 1 v z := by
       have := hvExt_cd v₀
-      rw [← hΠz] at this
-      exact this.comp z (hΠ.of_le (by norm_num))
-    have hmap_nhds : Filter.Tendsto Π (Filter.nhds z) (Filter.nhds z) := by
-      rw [← hΠz]; exact hΠ_diff.continuousAt
+      rw [← hprojPz] at this
+      exact this.comp z (hprojP.of_le (by norm_num))
+    have hmap_nhds : Filter.Tendsto projP (Filter.nhds z) (Filter.nhds z) := by
+      rw [← hprojPz]; exact hprojP_diff.continuousAt
     have hv_ev_diff : ∀ᶠ θ in Filter.nhds z, DifferentiableAt ℝ v θ := by
       have := hv_cd.eventually (by norm_num)
       exact this.mono fun θ hθ => hθ.differentiableAt (by norm_num)
     have hDvu0 : fderiv ℝ v z u = 0 := by
       have hve := (hvExt_cd v₀).differentiableAt (by norm_num)
-      rw [← hΠz] at hve
-      have hc := hve.hasFDerivAt.comp z hΠ_diff.hasFDerivAt
+      rw [← hprojPz] at hve
+      have hc := hve.hasFDerivAt.comp z hprojP_diff.hasFDerivAt
       have := congrArg (fun L : E →L[ℝ] E => L u) hc.fderiv
       simpa [hDu0] using this
-    have hzero_ev : (fun θ => inner ℝ (Π θ - θ) (v θ)) =ᶠ[Filter.nhds z] fun _ => (0 : ℝ) :=
-      horth.mono fun θ hθ => hθ (v θ) (vertProj_mem_vertSpace Φ (Π θ) v₀)
-    have hsum_ev : (fun θ => inner ℝ (fderiv ℝ Π θ u - u) (v θ) +
-        inner ℝ (Π θ - θ) (fderiv ℝ v θ u)) =ᶠ[Filter.nhds z] fun _ => (0 : ℝ) := by
+    have hzero_ev : (fun θ => inner ℝ (projP θ - θ) (v θ)) =ᶠ[Filter.nhds z] fun _ => (0 : ℝ) :=
+      horth.mono fun θ hθ => hθ (v θ) (vertProj_mem_vertSpace Φ (projP θ) v₀)
+    have hsum_ev : (fun θ => inner ℝ (fderiv ℝ projP θ u - u) (v θ) +
+        inner ℝ (projP θ - θ) (fderiv ℝ v θ u)) =ᶠ[Filter.nhds z] fun _ => (0 : ℝ) := by
       have hzn := eventually_eventually_nhds.mpr hzero_ev
-      filter_upwards [hzn, hΠ_ev_diff, hv_ev_diff] with θ hθz hθΠ hθv
-      have hfd1 := (hθΠ.hasFDerivAt.sub (hasFDerivAt_id θ)).inner ℝ hθv.hasFDerivAt
-      have hfd0 : HasFDerivAt (fun x => inner ℝ (Π x - x) (v x)) 0 θ :=
+      filter_upwards [hzn, hprojP_ev_diff, hv_ev_diff] with θ hθz hθprojP hθv
+      have hfd1 := (hθprojP.hasFDerivAt.sub (hasFDerivAt_id θ)).inner ℝ hθv.hasFDerivAt
+      have hfd0 : HasFDerivAt (fun x => inner ℝ (projP x - x) (v x)) 0 θ :=
         (hasFDerivAt_const (0 : ℝ) θ).congr_of_eventuallyEq hθz
       have heq := congrArg (fun L : E →L[ℝ] ℝ => L u) (hfd1.unique hfd0)
       simpa only [ContinuousLinearMap.add_apply, ContinuousLinearMap.zero_apply,
@@ -1744,37 +1751,1756 @@ theorem fderiv_proj_eq_vertProj_and_fderiv2_horiz_eq_zero
         ContinuousLinearMap.id_apply, InnerProductSpace.toDual_apply_apply,
         add_comm] using heq
     -- Second term `inner (Π θ - θ) (Dv θ u)` has Fréchet derivative 0 at z via `IsLittleO`!
-    have hg_fd : HasFDerivAt (fun θ => inner ℝ (Π θ - θ) (fderiv ℝ v θ u)) 0 z := by
+    have hg_fd : HasFDerivAt (fun θ => inner ℝ (projP θ - θ) (fderiv ℝ v θ u)) 0 z := by
       rw [hasFDerivAt_iff_isLittleO_nhds_zero]
       have hcont_dv : Filter.Tendsto (fun h => fderiv ℝ v (z + h) u) (Filter.nhds 0) (Filter.nhds 0) := by
         have hc_dv : ContinuousAt (fun θ => fderiv ℝ v θ u) z :=
           ((ContinuousLinearMap.apply ℝ E u).continuous.comp_continuousAt
             (hv_cd.fderiv_right (by norm_num)).continuousAt)
         simpa [hDvu0] using hc_dv.comp (continuous_const.add continuous_id).continuousAt
-      have hlin : (fun h => ‖Π (z + h) - (z + h)‖) =O[Filter.nhds 0] fun h => ‖h‖ := by
-        have hd := (hΠ_diff.hasFDerivAt.sub (hasFDerivAt_id z))
+      have hlin : (fun h => ‖projP (z + h) - (z + h)‖) =O[Filter.nhds 0] fun h => ‖h‖ := by
+        have hd := (hprojP_diff.hasFDerivAt.sub (hasFDerivAt_id z))
         have hlo := (hasFDerivAt_iff_isLittleO_nhds_zero.mp hd).isBigO
-        refine (hlo.add ((fderiv ℝ Π z - ContinuousLinearMap.id ℝ E).isBigO_comp _ _)).congr' ?_ ?_
-        · exact Filter.Eventually.of_forall fun h => by simp [hΠz]
+        refine (hlo.add ((fderiv ℝ projP z - ContinuousLinearMap.id ℝ E).isBigO_comp _ _)).congr' ?_ ?_
+        · exact Filter.Eventually.of_forall fun h => by simp [hprojPz]
         · exact Filter.Eventually.of_forall fun _ => rfl
       have hlo_dv : (fun h => ‖fderiv ℝ v (z + h) u‖) =o[Filter.nhds 0] fun _ => (1 : ℝ) :=
         (Asymptotics.isLittleO_one_iff ℝ).mpr (by simpa using hcont_dv.norm)
       refine (Asymptotics.IsBigO.trans_isLittleO
         (Asymptotics.IsBigO.of_bound 1 (Filter.Eventually.of_forall fun h => by
-          simpa [hΠz, Real.norm_eq_abs] using abs_real_inner_le_norm (Π (z + h) - (z + h)) (fderiv ℝ v (z + h) u)))
+          simpa [hprojPz, Real.norm_eq_abs] using abs_real_inner_le_norm (projP (z + h) - (z + h)) (fderiv ℝ v (z + h) u)))
         (by simpa [mul_one] using hlin.mul_isLittleO hlo_dv))
-    have hf_fd : HasFDerivAt (fun θ => inner ℝ (fderiv ℝ Π θ u - u) (v θ)) _ z :=
-      (((ContinuousLinearMap.apply ℝ E u).hasFDerivAt.comp z hd2Π_diff.hasFDerivAt).sub
+    have hf_fd : HasFDerivAt (fun θ => inner ℝ (fderiv ℝ projP θ u - u) (v θ)) _ z :=
+      (((ContinuousLinearMap.apply ℝ E u).hasFDerivAt.comp z hd2projP_diff.hasFDerivAt).sub
         (hasFDerivAt_const u z)).inner ℝ (hv_cd.differentiableAt (by norm_num)).hasFDerivAt
-    have h0_fd : HasFDerivAt (fun θ => inner ℝ (fderiv ℝ Π θ u - u) (v θ) +
-        inner ℝ (Π θ - θ) (fderiv ℝ v θ u)) 0 z :=
+    have h0_fd : HasFDerivAt (fun θ => inner ℝ (fderiv ℝ projP θ u - u) (v θ) +
+        inner ℝ (projP θ - θ) (fderiv ℝ v θ u)) 0 z :=
       (hasFDerivAt_const (0 : ℝ) z).congr_of_eventuallyEq hsum_ev
     have heq := congrArg (fun L : E →L[ℝ] ℝ => L w) ((hf_fd.add hg_fd).unique h0_fd)
     have hvz : v z = v₀ := by
-      dsimp only [v]; rw [hΠz]; exact (Submodule.starProjection_eq_self_iff).mpr hmem
+      dsimp only [v]; rw [hprojPz]; exact (Submodule.starProjection_eq_self_iff).mpr hmem
     have hself : inner ℝ v₀ v₀ = 0 := by
       simpa [hvz, hDu0, hDvu0, v₀, real_inner_comm] using heq
     exact inner_self_eq_zero.mp hself
   exact ⟨h1, h2⟩
+
+/-! ### Part 6 (Stage 2): Two-Timescale Stochastic Fiber-Tracking Specifications & Step Bounds -/
+
+/-- Geometric, smoothness, and reduced-flow regularity data on the `ρ`-tube around `z([0, T])`
+(every bound follows directly from `C⁵` regularity and uniform `λ_min(K_z) ≥ κ > 0` on a compact
+neighborhood of `z([0, T])`). -/
+structure FiberTrackSpec {P N : ℕ}
+    (Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N))
+    (projP : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin P))
+    (y : EuclideanSpace ℝ (Fin N))
+    (z : ℝ → EuclideanSpace ℝ (Fin P))
+    (SigmaM : Matrix (Fin N) (Fin N) ℝ)
+    (T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃ : ℝ) : Prop where
+  hT : 0 < T
+  hρ : 0 < ρ
+  hκ : 0 < κ
+  hM₁ : 0 ≤ M₁
+  hM₂ : 0 ≤ M₂
+  hM₃ : 0 ≤ M₃
+  hLprojP₁ : 0 ≤ LprojP₁
+  hLprojP₂ : 0 ≤ LprojP₂
+  hLprojP₃ : 0 ≤ LprojP₃
+  hz_zero : ∀ t ∈ Set.Icc 0 T, Φ (z t) = y
+  hz_ode : ∀ t ∈ Set.Icc 0 T,
+    HasDerivAt z (anisoDrift Φ (z t) (ntkMatrix Φ (z t)) (lyapInv (ntkMatrix Φ (z t)) SigmaM)) t
+  hΦ_meas : Measurable Φ
+  hdΦ_meas : Measurable (fderiv ℝ Φ)
+  hprojP_meas : Measurable projP
+  hdprojP_meas : Measurable (fderiv ℝ projP)
+  hΦ_C2 : ∀ x, (∃ t ∈ Set.Icc 0 T, ‖x - z t‖ < ρ) → ContDiffAt ℝ 2 Φ x
+  hΦ_surj : ∀ x, (∃ t ∈ Set.Icc 0 T, ‖x - z t‖ < ρ) → Φ x = y →
+    Function.Surjective (fderiv ℝ Φ x)
+  hK_eig : ∀ x, (∃ t ∈ Set.Icc 0 T, ‖x - z t‖ < ρ) → Φ x = y →
+    ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (ntkMatrix Φ x *ᵥ v)
+  hprojP_C2 : ∀ x, (∃ t ∈ Set.Icc 0 T, ‖x - z t‖ < ρ) → ContDiffAt ℝ 2 projP x
+  hprojP_id : ∀ x, (∃ t ∈ Set.Icc 0 T, ‖x - z t‖ < ρ) → Φ x = y → projP x = x
+  hprojP_fiber : ∀ x, (∃ t ∈ Set.Icc 0 T, ‖x - z t‖ < ρ) → Φ (projP x) = y
+  hprojP_orth : ∀ x, (∃ t ∈ Set.Icc 0 T, ‖x - z t‖ < ρ) →
+    ∀ v ∈ vertSpace Φ (projP x), inner ℝ (projP x - x) v = 0
+  hprojP_inTube : ∀ x, (∃ t ∈ Set.Icc 0 T, ‖x - z t‖ < ρ) →
+    ∃ t ∈ Set.Icc 0 T, ‖projP x - z t‖ < ρ
+  hΦ_d1 : ∀ x, (∃ t ∈ Set.Icc 0 T, ‖x - z t‖ < ρ) → ‖fderiv ℝ Φ x‖ ≤ M₁
+  hΦ_d2 : ∀ x₁ x₂, (∃ t ∈ Set.Icc 0 T, ‖x₁ - z t‖ < ρ) →
+    (∃ t ∈ Set.Icc 0 T, ‖x₂ - z t‖ < ρ) → ‖fderiv ℝ Φ x₁ - fderiv ℝ Φ x₂‖ ≤ M₂ * ‖x₁ - x₂‖
+  hΦ_tay2 : ∀ x₁ x₂, (∃ t ∈ Set.Icc 0 T, ‖x₁ - z t‖ < ρ) →
+    (∃ t ∈ Set.Icc 0 T, ‖x₂ - z t‖ < ρ) →
+    ‖Φ x₁ - Φ x₂ - fderiv ℝ Φ x₂ (x₁ - x₂)‖ ≤ M₂ * ‖x₁ - x₂‖ ^ 2
+  hX_d1 : ∀ x (a : EuclideanSpace ℝ (Fin N)), (∃ t ∈ Set.Icc 0 T, ‖x - z t‖ < ρ) →
+    ‖fderiv ℝ (horizField Φ a) x‖ ≤ M₂ * ‖a‖
+  hX_lip : ∀ x₁ x₂ (a : EuclideanSpace ℝ (Fin N)), (∃ t ∈ Set.Icc 0 T, ‖x₁ - z t‖ < ρ) →
+    (∃ t ∈ Set.Icc 0 T, ‖x₂ - z t‖ < ρ) →
+    ‖horizField Φ a x₁ - horizField Φ a x₂‖ ≤ M₂ * ‖a‖ * ‖x₁ - x₂‖
+  hX_d2 : ∀ x₁ x₂ (a : EuclideanSpace ℝ (Fin N)), (∃ t ∈ Set.Icc 0 T, ‖x₁ - z t‖ < ρ) →
+    (∃ t ∈ Set.Icc 0 T, ‖x₂ - z t‖ < ρ) →
+    ‖fderiv ℝ (horizField Φ a) x₁ - fderiv ℝ (horizField Φ a) x₂‖ ≤ M₃ * ‖a‖ * ‖x₁ - x₂‖
+  hX_tay2 : ∀ x₁ x₂ (a : EuclideanSpace ℝ (Fin N)), (∃ t ∈ Set.Icc 0 T, ‖x₁ - z t‖ < ρ) →
+    (∃ t ∈ Set.Icc 0 T, ‖x₂ - z t‖ < ρ) →
+    ‖horizField Φ a x₁ - horizField Φ a x₂ - fderiv ℝ (horizField Φ a) x₂ (x₁ - x₂)‖ ≤
+      M₃ * ‖a‖ * ‖x₁ - x₂‖ ^ 2
+  hprojP_lip : ∀ x₁ x₂, (∃ t ∈ Set.Icc 0 T, ‖x₁ - z t‖ < ρ) →
+    (∃ t ∈ Set.Icc 0 T, ‖x₂ - z t‖ < ρ) → ‖projP x₁ - projP x₂‖ ≤ LprojP₁ * ‖x₁ - x₂‖
+  hprojP_d1 : ∀ x, (∃ t ∈ Set.Icc 0 T, ‖x - z t‖ < ρ) → ‖fderiv ℝ projP x‖ ≤ LprojP₁
+  hprojP_d2_norm : ∀ x, (∃ t ∈ Set.Icc 0 T, ‖x - z t‖ < ρ) → ‖fderiv ℝ (fderiv ℝ projP) x‖ ≤ LprojP₂
+  hprojP_d2 : ∀ x₁ x₂, (∃ t ∈ Set.Icc 0 T, ‖x₁ - z t‖ < ρ) →
+    (∃ t ∈ Set.Icc 0 T, ‖x₂ - z t‖ < ρ) → ‖fderiv ℝ projP x₁ - fderiv ℝ projP x₂‖ ≤ LprojP₂ * ‖x₁ - x₂‖
+  hprojP_d2_lip : ∀ x₁ x₂, (∃ t ∈ Set.Icc 0 T, ‖x₁ - z t‖ < ρ) →
+    (∃ t ∈ Set.Icc 0 T, ‖x₂ - z t‖ < ρ) →
+    ‖fderiv ℝ (fderiv ℝ projP) x₁ - fderiv ℝ (fderiv ℝ projP) x₂‖ ≤ LprojP₃ * ‖x₁ - x₂‖
+  hprojP_d1_tay2 : ∀ x₁ x₂, (∃ t ∈ Set.Icc 0 T, ‖x₁ - z t‖ < ρ) →
+    (∃ t ∈ Set.Icc 0 T, ‖x₂ - z t‖ < ρ) →
+    ‖fderiv ℝ projP x₁ - fderiv ℝ projP x₂ - fderiv ℝ (fderiv ℝ projP) x₂ (x₁ - x₂)‖ ≤ LprojP₃ * ‖x₁ - x₂‖ ^ 2
+  hprojP_tay3 : ∀ x₁ x₂, (∃ t ∈ Set.Icc 0 T, ‖x₁ - z t‖ < ρ) →
+    (∃ t ∈ Set.Icc 0 T, ‖x₂ - z t‖ < ρ) →
+    ‖projP x₁ - projP x₂ - fderiv ℝ projP x₂ (x₁ - x₂) -
+      (2⁻¹ : ℝ) • fderiv ℝ (fderiv ℝ projP) x₂ (x₁ - x₂) (x₁ - x₂)‖ ≤ LprojP₃ * ‖x₁ - x₂‖ ^ 3
+
+/-- Bounded i.i.d. mini-batch shock distribution `(B, ξ)` on any probability space `(Ω₀, ν)`
+with `𝔼[B] = I_N`, `𝔼[ξ] = 0`, and `𝔼[ξ ξᵀ] = Σ`. -/
+structure ShockSpec {Ω₀ : Type*} [MeasurableSpace Ω₀] (ν : MeasureTheory.Measure Ω₀) {N : ℕ}
+    (SigmaM : Matrix (Fin N) (Fin N) ℝ) (CB Cξ : ℝ) where
+  hprob : MeasureTheory.IsProbabilityMeasure ν
+  B : Ω₀ → Matrix (Fin N) (Fin N) ℝ
+  ξ : Ω₀ → EuclideanSpace ℝ (Fin N)
+  hB_meas : ∀ i j, Measurable (fun ω => B ω i j)
+  hξ_meas : Measurable ξ
+  hCB_nn : 0 ≤ CB
+  hCξ_nn : 0 ≤ Cξ
+  hB_bound : ∀ ω, frobNorm (B ω) ≤ CB
+  hξ_bound : ∀ ω, ‖ξ ω‖ ≤ Cξ
+  hB_mean : ∀ i j, ∫ ω, B ω i j ∂ν = (1 : Matrix (Fin N) (Fin N) ℝ) i j
+  hξ_mean : ∀ i, ∫ ω, (ξ ω) i ∂ν = 0
+  hξ_cov : ∀ i j, ∫ ω, (ξ ω) i * (ξ ω) j ∂ν = SigmaM i j
+
+/-- Exact Jacobian adjoint `J_θᵀ a = DΦ(θ)* a` (equals `horizField Φ a θ` wherever `Φ` is
+differentiable, and depends measurably on `fderiv ℝ Φ θ` globally). -/
+noncomputable def gradAdj {P N : ℕ}
+    (Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N))
+    (a : EuclideanSpace ℝ (Fin N)) (θ : EuclideanSpace ℝ (Fin P)) :
+    EuclideanSpace ℝ (Fin P) :=
+  (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin P))).symm
+    ((innerSL ℝ a).comp (fderiv ℝ Φ θ))
+
+lemma gradAdj_eq_horizField {P N : ℕ}
+    {Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N)}
+    {θ : EuclideanSpace ℝ (Fin P)} (hΦ : DifferentiableAt ℝ Φ θ)
+    (a : EuclideanSpace ℝ (Fin N)) :
+    gradAdj Φ a θ = horizField Φ a θ := by
+  apply ext_inner_right ℝ; intro w
+  rw [gradAdj, InnerProductSpace.toDual_symm_apply, ContinuousLinearMap.comp_apply,
+    innerSL_apply_apply, inner_horizField_eq_inner_fderiv a hΦ w]
+
+/-- One step of normalized momentum SGD:
+`g = J(θ)ᵀ (B (Φ θ - y) - ξ)`, `m' = β m + (1 - β) g`, `θ' = θ - η m'`. -/
+noncomputable def momStep {P N : ℕ} {Ω₀ : Type*}
+    (Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N))
+    (y : EuclideanSpace ℝ (Fin N))
+    (B : Ω₀ → Matrix (Fin N) (Fin N) ℝ)
+    (ξ : Ω₀ → EuclideanSpace ℝ (Fin N))
+    (η β : ℝ)
+    (s : EuclideanSpace ℝ (Fin P) × EuclideanSpace ℝ (Fin P)) (ω₀ : Ω₀) :
+    EuclideanSpace ℝ (Fin P) × EuclideanSpace ℝ (Fin P) :=
+  let g := gradAdj Φ (matVec (B ω₀) (Φ s.1 - y) - ξ ω₀) s.1
+  let m' := β • s.2 + (1 - β) • g
+  (s.1 - η • m', m')
+
+/-- Recursive `n`-step normalized momentum SGD trajectory on `Fin n → Ω₀` (zero `Fin.cast`). -/
+noncomputable def momTraj {P N : ℕ} {Ω₀ : Type*}
+    (Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N))
+    (y : EuclideanSpace ℝ (Fin N))
+    (B : Ω₀ → Matrix (Fin N) (Fin N) ℝ)
+    (ξ : Ω₀ → EuclideanSpace ℝ (Fin N))
+    (η β : ℝ) (θ₀ m₀ : EuclideanSpace ℝ (Fin P)) :
+    ∀ n : ℕ, (Fin n → Ω₀) → EuclideanSpace ℝ (Fin P) × EuclideanSpace ℝ (Fin P)
+  | 0, _ => (θ₀, m₀)
+  | n + 1, ω =>
+    momStep Φ y B ξ η β (momTraj Φ y B ξ η β θ₀ m₀ n (Fin.init ω)) (ω (Fin.last n))
+
+lemma momTraj_snoc {P N : ℕ} {Ω₀ : Type*}
+    (Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N))
+    (y : EuclideanSpace ℝ (Fin N))
+    (B : Ω₀ → Matrix (Fin N) (Fin N) ℝ)
+    (ξ : Ω₀ → EuclideanSpace ℝ (Fin N))
+    (η β : ℝ) (θ₀ m₀ : EuclideanSpace ℝ (Fin P))
+    (n : ℕ) (p : Fin n → Ω₀) (ω₀ : Ω₀) :
+    momTraj Φ y B ξ η β θ₀ m₀ (n + 1) (Fin.snoc p ω₀) =
+      momStep Φ y B ξ η β (momTraj Φ y B ξ η β θ₀ m₀ n p) ω₀ := by
+  simp [momTraj, Fin.init_snoc, Fin.snoc_last]
+
+lemma norm_horizField_le
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {x : E} {M₁ : ℝ}
+    (hΦ : DifferentiableAt ℝ Φ x) (hM₁ : ‖fderiv ℝ Φ x‖ ≤ M₁) (a : EuclideanSpace ℝ (Fin N)) :
+    ‖horizField Φ a x‖ ≤ M₁ * ‖a‖ := by
+  by_cases h0 : horizField Φ a x = 0
+  · rw [h0, norm_zero]
+    exact mul_nonneg (le_trans (norm_nonneg _) hM₁) (norm_nonneg _)
+  · have hpos : 0 < ‖horizField Φ a x‖ := norm_pos_iff.mpr h0
+    have hsq : ‖horizField Φ a x‖ ^ 2 ≤ (M₁ * ‖a‖) * ‖horizField Φ a x‖ := by
+      calc ‖horizField Φ a x‖ ^ 2
+          = inner ℝ (horizField Φ a x) (horizField Φ a x) := (real_inner_self_eq_norm_sq _).symm
+        _ = inner ℝ a (fderiv ℝ Φ x (horizField Φ a x)) := inner_horizField_eq_inner_fderiv a hΦ _
+        _ ≤ ‖a‖ * ‖fderiv ℝ Φ x (horizField Φ a x)‖ := real_inner_le_norm _ _
+        _ ≤ ‖a‖ * (‖fderiv ℝ Φ x‖ * ‖horizField Φ a x‖) :=
+            mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
+        _ ≤ ‖a‖ * (M₁ * ‖horizField Φ a x‖) :=
+            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hM₁ hpos.le) (norm_nonneg _)
+        _ = (M₁ * ‖a‖) * ‖horizField Φ a x‖ := by ring
+    nlinarith
+
+lemma norm_horizField_sub_le_of_fderiv
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {x₁ x₂ : E} {M₂ : ℝ}
+    (hΦ₁ : DifferentiableAt ℝ Φ x₁) (hΦ₂ : DifferentiableAt ℝ Φ x₂)
+    (hM₂ : ‖fderiv ℝ Φ x₁ - fderiv ℝ Φ x₂‖ ≤ M₂ * ‖x₁ - x₂‖)
+    (a : EuclideanSpace ℝ (Fin N)) :
+    ‖horizField Φ a x₁ - horizField Φ a x₂‖ ≤ M₂ * ‖a‖ * ‖x₁ - x₂‖ := by
+  set d := horizField Φ a x₁ - horizField Φ a x₂
+  by_cases h0 : d = 0
+  · rw [h0, norm_zero]
+    have hnn : 0 ≤ M₂ * ‖x₁ - x₂‖ := le_trans (norm_nonneg _) hM₂
+    nlinarith [norm_nonneg a]
+  · have hpos : 0 < ‖d‖ := norm_pos_iff.mpr h0
+    have hsq : ‖d‖ ^ 2 ≤ (M₂ * ‖a‖ * ‖x₁ - x₂‖) * ‖d‖ := by
+      calc ‖d‖ ^ 2 = inner ℝ d d := (real_inner_self_eq_norm_sq _).symm
+        _ = inner ℝ (horizField Φ a x₁) d - inner ℝ (horizField Φ a x₂) d := inner_sub_left _ _ _
+        _ = inner ℝ a (fderiv ℝ Φ x₁ d) - inner ℝ a (fderiv ℝ Φ x₂ d) := by
+            rw [inner_horizField_eq_inner_fderiv a hΦ₁ d, inner_horizField_eq_inner_fderiv a hΦ₂ d]
+        _ = inner ℝ a ((fderiv ℝ Φ x₁ - fderiv ℝ Φ x₂) d) := by
+            rw [← inner_sub_right, ContinuousLinearMap.sub_apply]
+        _ ≤ ‖a‖ * ‖(fderiv ℝ Φ x₁ - fderiv ℝ Φ x₂) d‖ := real_inner_le_norm _ _
+        _ ≤ ‖a‖ * (‖fderiv ℝ Φ x₁ - fderiv ℝ Φ x₂‖ * ‖d‖) :=
+            mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
+        _ ≤ ‖a‖ * ((M₂ * ‖x₁ - x₂‖) * ‖d‖) :=
+            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hM₂ hpos.le) (norm_nonneg _)
+        _ = (M₂ * ‖a‖ * ‖x₁ - x₂‖) * ‖d‖ := by ring
+    nlinarith
+
+lemma fderiv_horizField_sum_basis
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {z : E}
+    (hΦ : ContDiffAt ℝ 2 Φ z) (a : EuclideanSpace ℝ (Fin N)) (v : E) :
+    fderiv ℝ (horizField Φ a) z v =
+      ∑ i : Fin N, a i • fderiv ℝ (horizField Φ (basisVec i)) z v := by
+  have hev_diff : ∀ᶠ p in Filter.nhds z, DifferentiableAt ℝ Φ p :=
+    (hΦ.eventually (by norm_num)).mono fun p hp => hp.differentiableAt (by norm_num)
+  have hev_eq : horizField Φ a =ᶠ[Filter.nhds z]
+      fun p => ∑ i : Fin N, a i • horizField Φ (basisVec i) p :=
+    hev_diff.mono fun p hp => horizField_sum_basis hp a.ofLp
+  have hdiff_i : ∀ i : Fin N, DifferentiableAt ℝ (horizField Φ (basisVec i)) z := by
+    intro i
+    have hscal : ContDiffAt ℝ 2 (scalarFun Φ (basisVec i)) z := by
+      simpa [scalarFun] using (innerSL ℝ (basisVec i)).contDiff.contDiffAt.comp z hΦ
+    have hcd : ContDiffAt ℝ 1 (fun p =>
+        (InnerProductSpace.toDual ℝ E).symm (fderiv ℝ (scalarFun Φ (basisVec i)) p)) z :=
+      (InnerProductSpace.toDual ℝ E).symm.contDiff.contDiffAt.comp z (hscal.fderiv_right (by norm_num))
+    exact (hcd.congr_of_eventuallyEq (hev_diff.mono fun p hp => by
+      apply ext_inner_right ℝ; intro w
+      rw [InnerProductSpace.toDual_symm_apply, inner_horizField_eq_inner_fderiv _ hp w,
+        fderiv_scalarFun_apply _ hp w])).differentiableAt (by norm_num)
+  have hsum : HasFDerivAt (fun p => ∑ i : Fin N, a i • horizField Φ (basisVec i) p)
+      (∑ i : Fin N, a i • fderiv ℝ (horizField Φ (basisVec i)) z) z := by
+    have := HasFDerivAt.sum (u := Finset.univ) (fun i _ => (hdiff_i i).hasFDerivAt.const_smul (a i))
+    convert this using 1; funext p; simp
+  have htot := hsum.congr_of_eventuallyEq hev_eq
+  have := congrArg (fun L : E →L[ℝ] E => L v) htot.fderiv
+  simpa [Finset.sum_apply] using this
+
+lemma norm_basisVec {N : ℕ} (i : Fin N) : ‖basisVec i‖ = 1 := by
+  have hsq : ‖basisVec i‖ ^ 2 = 1 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    simp [basisVec, Pi.single_apply]
+  nlinarith [norm_nonneg (basisVec i)]
+
+lemma ntkMatrix_quad_le
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {x : E} {M₁ : ℝ}
+    (hΦ : DifferentiableAt ℝ Φ x) (hM₁ : ‖fderiv ℝ Φ x‖ ≤ M₁) (v : Fin N → ℝ) :
+    dotProduct v (ntkMatrix Φ x *ᵥ v) ≤ M₁ ^ 2 * dotProduct v v := by
+  let u := WithLp.toLp 2 v
+  have hquad : dotProduct v (ntkMatrix Φ x *ᵥ v) = ‖horizField Φ u x‖ ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq, horizField_sum_basis hΦ v, sum_inner]
+    simp only [dotProduct, Matrix.mulVec, ntkMatrix, Matrix.of_apply, ntk2]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [inner_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [inner_smul_left, inner_smul_right, RCLike.conj_to_real]; ring
+  have hnorm_u : ‖u‖ ^ 2 = dotProduct v v := by
+    rw [EuclideanSpace.norm_sq_eq]; simp [u, dotProduct, Real.norm_eq_abs, sq]
+  have hbound := norm_horizField_le hΦ hM₁ u
+  rw [hquad, ← hnorm_u, ← mul_pow]
+  nlinarith [norm_nonneg (horizField Φ u x), norm_nonneg u, le_trans (norm_nonneg _) hM₁]
+
+lemma frobNorm_SigmaM_le {Ω₀ : Type*} [MeasurableSpace Ω₀] {ν : MeasureTheory.Measure Ω₀}
+    {N : ℕ} {SigmaM : Matrix (Fin N) (Fin N) ℝ} {CB Cξ : ℝ}
+    (S : ShockSpec ν SigmaM CB Cξ) :
+    frobNorm SigmaM ≤ (N : ℝ) * Cξ ^ 2 := by
+  haveI := S.hprob
+  have hentry : ∀ i j : Fin N, |SigmaM i j| ≤ Cξ ^ 2 := by
+    intro i j
+    rw [← S.hξ_cov i j]
+    calc |∫ ω, (S.ξ ω) i * (S.ξ ω) j ∂ν|
+        ≤ ∫ ω, |(S.ξ ω) i * (S.ξ ω) j| ∂ν := by
+            simpa [Real.norm_eq_abs] using MeasureTheory.norm_integral_le_integral_norm
+              (fun ω => (S.ξ ω) i * (S.ξ ω) j)
+      _ ≤ ∫ _, Cξ ^ 2 ∂ν := by
+            refine MeasureTheory.integral_mono ?_ (MeasureTheory.integrable_const _) fun ω => ?_
+            · refine MeasureTheory.Integrable.of_bound
+                ((((EuclideanSpace.proj i).continuous.measurable.comp S.hξ_meas).mul
+                  ((EuclideanSpace.proj j).continuous.measurable.comp S.hξ_meas)).abs).aestronglyMeasurable
+                (Cξ ^ 2) (Filter.Eventually.of_forall fun ω => ?_)
+              rw [Real.norm_eq_abs, abs_abs, abs_mul]
+              have hi : |(S.ξ ω) i| ≤ Cξ :=
+                (PiLp.norm_apply_le (S.ξ ω) i).trans (S.hξ_bound ω)
+              have hj : |(S.ξ ω) j| ≤ Cξ :=
+                (PiLp.norm_apply_le (S.ξ ω) j).trans (S.hξ_bound ω)
+              nlinarith [abs_nonneg ((S.ξ ω) i), abs_nonneg ((S.ξ ω) j), S.hCξ_nn]
+            · rw [abs_mul]
+              have hi : |(S.ξ ω) i| ≤ Cξ :=
+                (PiLp.norm_apply_le (S.ξ ω) i).trans (S.hξ_bound ω)
+              have hj : |(S.ξ ω) j| ≤ Cξ :=
+                (PiLp.norm_apply_le (S.ξ ω) j).trans (S.hξ_bound ω)
+              nlinarith [abs_nonneg ((S.ξ ω) i), abs_nonneg ((S.ξ ω) j), S.hCξ_nn]
+      _ = Cξ ^ 2 := by rw [MeasureTheory.integral_const, MeasureTheory.probReal_univ, one_smul]
+  have hsq : frobNormSq SigmaM ≤ ((N : ℝ) * Cξ ^ 2) ^ 2 := by
+    unfold frobNormSq
+    calc ∑ i : Fin N, ∑ j : Fin N, (SigmaM i j) ^ 2
+        ≤ ∑ _ : Fin N, ∑ _ : Fin N, (Cξ ^ 2) ^ 2 :=
+          Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => by
+            have := hentry i j
+            nlinarith [abs_nonneg (SigmaM i j), sq_abs (SigmaM i j), sq_nonneg Cξ]
+      _ = ((N : ℝ) * Cξ ^ 2) ^ 2 := by simp; ring
+  unfold frobNorm
+  rw [← Real.sqrt_sq (mul_nonneg (Nat.cast_nonneg N) (sq_nonneg Cξ))]
+  exact Real.sqrt_le_sqrt hsq
+
+/-- Uniform Lipschitz bound on `ntkMatrix Φ x` inside the tube. -/
+lemma frobNorm_ntkMatrix_sub_le {P N : ℕ}
+    {Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N)}
+    {projP : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin P)}
+    {y : EuclideanSpace ℝ (Fin N)} {z : ℝ → EuclideanSpace ℝ (Fin P)}
+    {SigmaM : Matrix (Fin N) (Fin N) ℝ} {T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃ : ℝ}
+    (sp : FiberTrackSpec Φ projP y z SigmaM T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃)
+    {x₁ x₂ : EuclideanSpace ℝ (Fin P)}
+    (h1 : ∃ t ∈ Set.Icc 0 T, ‖x₁ - z t‖ < ρ)
+    (h2 : ∃ t ∈ Set.Icc 0 T, ‖x₂ - z t‖ < ρ) :
+    frobNorm (ntkMatrix Φ x₁ - ntkMatrix Φ x₂) ≤ (2 * (N : ℝ) * M₁ * M₂) * ‖x₁ - x₂‖ := by
+  have hd1 : DifferentiableAt ℝ Φ x₁ := (sp.hΦ_C2 x₁ h1).differentiableAt (by norm_num)
+  have hd2 : DifferentiableAt ℝ Φ x₂ := (sp.hΦ_C2 x₂ h2).differentiableAt (by norm_num)
+  have hentry : ∀ i j : Fin N, |(ntkMatrix Φ x₁ - ntkMatrix Φ x₂) i j| ≤
+      2 * M₁ * M₂ * ‖x₁ - x₂‖ := by
+    intro i j
+    simp only [Matrix.sub_apply, ntkMatrix, Matrix.of_apply, ntk2]
+    set a1 := horizField Φ (basisVec i) x₁
+    set a2 := horizField Φ (basisVec i) x₂
+    set b1 := horizField Φ (basisVec j) x₁
+    set b2 := horizField Φ (basisVec j) x₂
+    have ha1 : ‖a1‖ ≤ M₁ := by simpa [norm_basisVec] using norm_horizField_le hd1 (sp.hΦ_d1 x₁ h1) (basisVec i)
+    have hb2 : ‖b2‖ ≤ M₁ := by simpa [norm_basisVec] using norm_horizField_le hd2 (sp.hΦ_d1 x₂ h2) (basisVec j)
+    have ha_sub : ‖a1 - a2‖ ≤ M₂ * ‖x₁ - x₂‖ := by
+      simpa [norm_basisVec] using sp.hX_lip x₁ x₂ (basisVec i) h1 h2
+    have hb_sub : ‖b1 - b2‖ ≤ M₂ * ‖x₁ - x₂‖ := by
+      simpa [norm_basisVec] using sp.hX_lip x₁ x₂ (basisVec j) h1 h2
+    have hsplit : inner ℝ a1 b1 - inner ℝ a2 b2 =
+        inner ℝ a1 (b1 - b2) + inner ℝ (a1 - a2) b2 := by
+      rw [inner_sub_right, inner_sub_left]; ring
+    rw [hsplit]
+    calc |inner ℝ a1 (b1 - b2) + inner ℝ (a1 - a2) b2|
+        ≤ |inner ℝ a1 (b1 - b2)| + |inner ℝ (a1 - a2) b2| := abs_add_le _ _
+      _ ≤ ‖a1‖ * ‖b1 - b2‖ + ‖a1 - a2‖ * ‖b2‖ :=
+          add_le_add (abs_real_inner_le_norm _ _) (abs_real_inner_le_norm _ _)
+      _ ≤ M₁ * (M₂ * ‖x₁ - x₂‖) + (M₂ * ‖x₁ - x₂‖) * M₁ :=
+          add_le_add
+            (mul_le_mul ha1 hb_sub (norm_nonneg _) sp.hM₁)
+            (mul_le_mul ha_sub hb2 (norm_nonneg _) (mul_nonneg sp.hM₂ (norm_nonneg _)))
+      _ = 2 * M₁ * M₂ * ‖x₁ - x₂‖ := by ring
+  have hsq : frobNormSq (ntkMatrix Φ x₁ - ntkMatrix Φ x₂) ≤
+      (2 * (N : ℝ) * M₁ * M₂ * ‖x₁ - x₂‖) ^ 2 := by
+    unfold frobNormSq
+    calc ∑ i : Fin N, ∑ j : Fin N, ((ntkMatrix Φ x₁ - ntkMatrix Φ x₂) i j) ^ 2
+        ≤ ∑ _ : Fin N, ∑ _ : Fin N, (2 * M₁ * M₂ * ‖x₁ - x₂‖) ^ 2 :=
+          Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => by
+            have := hentry i j
+            have hnn : 0 ≤ 2 * M₁ * M₂ * ‖x₁ - x₂‖ := by
+              exact mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) sp.hM₁) sp.hM₂) (norm_nonneg _)
+            nlinarith [abs_nonneg ((ntkMatrix Φ x₁ - ntkMatrix Φ x₂) i j),
+              sq_abs ((ntkMatrix Φ x₁ - ntkMatrix Φ x₂) i j)]
+      _ = (2 * (N : ℝ) * M₁ * M₂ * ‖x₁ - x₂‖) ^ 2 := by simp; ring
+  unfold frobNorm
+  rw [← Real.sqrt_sq (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg N)) sp.hM₁) sp.hM₂) (norm_nonneg _))]
+  exact Real.sqrt_le_sqrt hsq
+
+/-- Uniform bound on `anisoDrift Φ x (ntkMatrix Φ x) X`. -/
+lemma norm_anisoDrift_le {P N : ℕ}
+    {Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N)}
+    {projP : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin P)}
+    {y : EuclideanSpace ℝ (Fin N)} {z : ℝ → EuclideanSpace ℝ (Fin P)}
+    {SigmaM : Matrix (Fin N) (Fin N) ℝ} {T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃ : ℝ}
+    (sp : FiberTrackSpec Φ projP y z SigmaM T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃)
+    {x : EuclideanSpace ℝ (Fin P)}
+    (hx : ∃ t ∈ Set.Icc 0 T, ‖x - z t‖ < ρ) (hfx : Φ x = y)
+    (X : Matrix (Fin N) (Fin N) ℝ) :
+    ‖anisoDrift Φ x (ntkMatrix Φ x) X‖ ≤
+      ((N : ℝ) * Real.sqrt N * M₁ ^ 3 * M₂) * frobNorm X := by
+  have hd : DifferentiableAt ℝ Φ x := (sp.hΦ_C2 x hx).differentiableAt (by norm_num)
+  have hK : O39.IsSPDMat (ntkMatrix Φ x) := ntkMatrix_spd_of_surjective hd (sp.hΦ_surj x hx hfx)
+  have hKf : frobNorm (ntkMatrix Φ x) ≤ Real.sqrt N * M₁ ^ 2 :=
+    frobNorm_spd_le hK (sq_nonneg M₁) (ntkMatrix_quad_le hd (sp.hΦ_d1 x hx))
+  have hS : ∀ i j : Fin N, ‖vertCoupling Φ x (basisVec i) (basisVec j)‖ ≤ M₁ * M₂ := by
+    intro i j
+    unfold vertCoupling rawCoupling vertProj
+    calc ‖(vertSpace Φ x).starProjection (fderiv ℝ (horizField Φ (basisVec i)) x (horizField Φ (basisVec j) x))‖
+        ≤ ‖fderiv ℝ (horizField Φ (basisVec i)) x (horizField Φ (basisVec j) x)‖ :=
+          Submodule.norm_starProjection_apply_le _ _
+      _ ≤ ‖fderiv ℝ (horizField Φ (basisVec i)) x‖ * ‖horizField Φ (basisVec j) x‖ :=
+          ContinuousLinearMap.le_opNorm _ _
+      _ ≤ (M₂ * ‖basisVec i‖) * (M₁ * ‖basisVec j‖) :=
+          mul_le_mul (sp.hX_d1 x (basisVec i) hx) (norm_horizField_le hd (sp.hΦ_d1 x hx) (basisVec j))
+            (norm_nonneg _) (mul_nonneg sp.hM₂ (norm_nonneg _))
+      _ = M₁ * M₂ := by rw [norm_basisVec, norm_basisVec]; ring
+  unfold anisoDrift
+  rw [norm_neg]
+  calc ‖∑ i : Fin N, ∑ j : Fin N, (ntkMatrix Φ x * X) i j • vertCoupling Φ x (basisVec i) (basisVec j)‖
+      ≤ ∑ i : Fin N, ∑ j : Fin N, |(ntkMatrix Φ x * X) i j| * ‖vertCoupling Φ x (basisVec i) (basisVec j)‖ := by
+          refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+          refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+          rw [norm_smul, Real.norm_eq_abs]
+    _ ≤ (∑ i : Fin N, ∑ j : Fin N, |(ntkMatrix Φ x * X) i j|) * (M₁ * M₂) := by
+          rw [Finset.sum_mul]
+          refine Finset.sum_le_sum fun i _ => ?_
+          rw [Finset.sum_mul]
+          exact Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (hS i j) (abs_nonneg _)
+    _ ≤ ((N : ℝ) * frobNorm (ntkMatrix Φ x * X)) * (M₁ * M₂) :=
+          mul_le_mul_of_nonneg_right (frobNorm_sum_entries_le _) (mul_nonneg sp.hM₁ sp.hM₂)
+    _ ≤ ((N : ℝ) * (frobNorm (ntkMatrix Φ x) * frobNorm X)) * (M₁ * M₂) :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left (frobNorm_mul_le _ _) (Nat.cast_nonneg N))
+            (mul_nonneg sp.hM₁ sp.hM₂)
+    _ ≤ ((N : ℝ) * ((Real.sqrt N * M₁ ^ 2) * frobNorm X)) * (M₁ * M₂) :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_right hKf (frobNorm_nonneg X)) (Nat.cast_nonneg N))
+            (mul_nonneg sp.hM₁ sp.hM₂)
+    _ = ((N : ℝ) * Real.sqrt N * M₁ ^ 3 * M₂) * frobNorm X := by ring
+
+/-- Uniform Lipschitz bound on `vertProj Φ x v` across fiber points `x₁, x₂ ∈ U ∩ Γ`. -/
+lemma norm_vertProj_sub_le {P N : ℕ}
+    {Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N)}
+    {projP : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin P)}
+    {y : EuclideanSpace ℝ (Fin N)} {z : ℝ → EuclideanSpace ℝ (Fin P)}
+    {SigmaM : Matrix (Fin N) (Fin N) ℝ} {T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃ : ℝ}
+    (sp : FiberTrackSpec Φ projP y z SigmaM T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃)
+    {x₁ x₂ : EuclideanSpace ℝ (Fin P)}
+    (h1 : ∃ t ∈ Set.Icc 0 T, ‖x₁ - z t‖ < ρ) (hf1 : Φ x₁ = y)
+    (h2 : ∃ t ∈ Set.Icc 0 T, ‖x₂ - z t‖ < ρ) (hf2 : Φ x₂ = y)
+    (v : EuclideanSpace ℝ (Fin P)) :
+    ‖vertProj Φ x₁ v - vertProj Φ x₂ v‖ ≤
+      (M₂ * (Real.sqrt N / κ) * M₁ +
+        M₁ * (((N : ℝ) / κ ^ 2) * (2 * (N : ℝ) * M₁ * M₂) * M₁ + (Real.sqrt N / κ) * M₂)) *
+        ‖x₁ - x₂‖ * ‖v‖ := by
+  have hd1 := (sp.hΦ_C2 x₁ h1).differentiableAt (by norm_num)
+  have hd2 := (sp.hΦ_C2 x₂ h2).differentiableAt (by norm_num)
+  have hK1 := ntkMatrix_spd_of_surjective hd1 (sp.hΦ_surj x₁ h1 hf1)
+  have hK2 := ntkMatrix_spd_of_surjective hd2 (sp.hΦ_surj x₂ h2 hf2)
+  set K₁ := ntkMatrix Φ x₁
+  set K₂ := ntkMatrix Φ x₂
+  set a₁ := matVec K₁⁻¹ (fderiv ℝ Φ x₁ v)
+  set a₂ := matVec K₂⁻¹ (fderiv ℝ Φ x₂ v)
+  rw [vertProj_formula_of_spd hd1 hK1 v, vertProj_formula_of_spd hd2 hK2 v]
+  have hrew : (v - horizField Φ a₁ x₁) - (v - horizField Φ a₂ x₂) =
+      -(horizField Φ a₁ x₁ - horizField Φ a₁ x₂) - horizField Φ (a₁ - a₂) x₂ := by
+    have hlin : horizField Φ (a₁ - a₂) x₂ = horizField Φ a₁ x₂ - horizField Φ a₂ x₂ := by
+      apply ext_inner_right ℝ; intro w
+      rw [inner_sub_left, inner_horizField_eq_inner_fderiv _ hd2 w,
+        inner_horizField_eq_inner_fderiv _ hd2 w, inner_horizField_eq_inner_fderiv _ hd2 w,
+        inner_sub_left]
+    rw [hlin]; abel
+  rw [hrew]
+  have hK1inv : frobNorm K₁⁻¹ ≤ Real.sqrt N / κ := frobNorm_inv_spd_le hK1 sp.hκ (sp.hK_eig x₁ h1 hf1)
+  have hK2inv : frobNorm K₂⁻¹ ≤ Real.sqrt N / κ := frobNorm_inv_spd_le hK2 sp.hκ (sp.hK_eig x₂ h2 hf2)
+  have hKinv_sub : frobNorm (K₁⁻¹ - K₂⁻¹) ≤
+      ((N : ℝ) / κ ^ 2) * (2 * (N : ℝ) * M₁ * M₂) * ‖x₁ - x₂‖ := by
+    have hid : K₁⁻¹ - K₂⁻¹ = K₁⁻¹ * (K₂ - K₁) * K₂⁻¹ := by
+      have h1u := inv_spd_isUnit hK1
+      have h2u := inv_spd_isUnit hK2
+      calc K₁⁻¹ - K₂⁻¹
+          = K₁⁻¹ * (K₂ * K₂⁻¹) - (K₁⁻¹ * K₁) * K₂⁻¹ := by
+              rw [Matrix.mul_nonsing_inv K₂ h2u, Matrix.nonsing_inv_mul K₁ h1u, Matrix.mul_one, Matrix.one_mul]
+        _ = K₁⁻¹ * (K₂ - K₁) * K₂⁻¹ := by noncomm_ring
+    rw [hid]
+    calc frobNorm (K₁⁻¹ * (K₂ - K₁) * K₂⁻¹)
+        ≤ frobNorm K₁⁻¹ * frobNorm (K₂ - K₁) * frobNorm K₂⁻¹ :=
+          (frobNorm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (frobNorm_mul_le _ _) (frobNorm_nonneg _))
+      _ ≤ (Real.sqrt N / κ) * ((2 * (N : ℝ) * M₁ * M₂) * ‖x₁ - x₂‖) * (Real.sqrt N / κ) := by
+          have hsub : frobNorm (K₂ - K₁) ≤ (2 * (N : ℝ) * M₁ * M₂) * ‖x₁ - x₂‖ := by
+            rw [show K₂ - K₁ = -(K₁ - K₂) by abel, frobNorm_neg]
+            exact frobNorm_ntkMatrix_sub_le sp h1 h2
+          exact mul_le_mul
+            (mul_le_mul hK1inv hsub (frobNorm_nonneg _) (div_nonneg (Real.sqrt_nonneg _) sp.hκ.le))
+            hK2inv (frobNorm_nonneg _) (by positivity)
+      _ = ((N : ℝ) / κ ^ 2) * (2 * (N : ℝ) * M₁ * M₂) * ‖x₁ - x₂‖ := by
+          have hsq : Real.sqrt N * Real.sqrt N = (N : ℝ) := Real.mul_self_sqrt (Nat.cast_nonneg N)
+          field_simp; nlinarith [hsq]
+  have ha1_norm : ‖a₁‖ ≤ (Real.sqrt N / κ) * M₁ * ‖v‖ := by
+    calc ‖a₁‖ ≤ frobNorm K₁⁻¹ * ‖fderiv ℝ Φ x₁ v‖ := norm_matVec_le_frobNorm_mul _ _
+      _ ≤ (Real.sqrt N / κ) * (M₁ * ‖v‖) :=
+          mul_le_mul hK1inv ((ContinuousLinearMap.le_opNorm _ _).trans
+            (mul_le_mul_of_nonneg_right (sp.hΦ_d1 x₁ h1) (norm_nonneg _)))
+            (norm_nonneg _) (div_nonneg (Real.sqrt_nonneg _) sp.hκ.le)
+      _ = (Real.sqrt N / κ) * M₁ * ‖v‖ := by ring
+  have ha_sub : ‖a₁ - a₂‖ ≤
+      (((N : ℝ) / κ ^ 2) * (2 * (N : ℝ) * M₁ * M₂) * M₁ + (Real.sqrt N / κ) * M₂) *
+        ‖x₁ - x₂‖ * ‖v‖ := by
+    have hsplit : a₁ - a₂ = matVec (K₁⁻¹ - K₂⁻¹) (fderiv ℝ Φ x₁ v) +
+        matVec K₂⁻¹ ((fderiv ℝ Φ x₁ - fderiv ℝ Φ x₂) v) := by
+      rw [matVec_sub, matVec_map_sub, ContinuousLinearMap.sub_apply]; abel
+    rw [hsplit]
+    calc ‖matVec (K₁⁻¹ - K₂⁻¹) (fderiv ℝ Φ x₁ v) +
+            matVec K₂⁻¹ ((fderiv ℝ Φ x₁ - fderiv ℝ Φ x₂) v)‖
+        ≤ frobNorm (K₁⁻¹ - K₂⁻¹) * ‖fderiv ℝ Φ x₁ v‖ +
+          frobNorm K₂⁻¹ * ‖(fderiv ℝ Φ x₁ - fderiv ℝ Φ x₂) v‖ :=
+          (norm_add_le _ _).trans (add_le_add (norm_matVec_le_frobNorm_mul _ _) (norm_matVec_le_frobNorm_mul _ _))
+      _ ≤ (((N : ℝ) / κ ^ 2) * (2 * (N : ℝ) * M₁ * M₂) * ‖x₁ - x₂‖) * (M₁ * ‖v‖) +
+          (Real.sqrt N / κ) * ((M₂ * ‖x₁ - x₂‖) * ‖v‖) :=
+          add_le_add
+            (mul_le_mul hKinv_sub ((ContinuousLinearMap.le_opNorm _ _).trans
+              (mul_le_mul_of_nonneg_right (sp.hΦ_d1 x₁ h1) (norm_nonneg _))) (norm_nonneg _) (by positivity))
+            (mul_le_mul hK2inv ((ContinuousLinearMap.le_opNorm _ _).trans
+              (mul_le_mul_of_nonneg_right (sp.hΦ_d2 x₁ x₂ h1 h2) (norm_nonneg _))) (norm_nonneg _) (by positivity))
+      _ = _ := by ring
+  calc ‖-(horizField Φ a₁ x₁ - horizField Φ a₁ x₂) - horizField Φ (a₁ - a₂) x₂‖
+      ≤ ‖horizField Φ a₁ x₁ - horizField Φ a₁ x₂‖ + ‖horizField Φ (a₁ - a₂) x₂‖ := by
+          rw [sub_eq_add_neg]; exact (norm_add_le _ _).trans (by rw [norm_neg, norm_neg])
+    _ ≤ M₂ * ‖a₁‖ * ‖x₁ - x₂‖ + M₁ * ‖a₁ - a₂‖ :=
+          add_le_add (sp.hX_lip x₁ x₂ a₁ h1 h2) (norm_horizField_le hd2 (sp.hΦ_d1 x₂ h2) _)
+    _ ≤ M₂ * ((Real.sqrt N / κ) * M₁ * ‖v‖) * ‖x₁ - x₂‖ +
+        M₁ * ((((N : ℝ) / κ ^ 2) * (2 * (N : ℝ) * M₁ * M₂) * M₁ + (Real.sqrt N / κ) * M₂) *
+          ‖x₁ - x₂‖ * ‖v‖) :=
+          add_le_add
+            (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ha1_norm sp.hM₂) (norm_nonneg _))
+            (mul_le_mul_of_nonneg_left ha_sub sp.hM₁)
+    _ = _ := by ring
+
+/-- Exact horizontal residual vs. fiber distance equivalence when `M₂ ‖θ̃ - z_p‖ ≤ √κ / 2`. -/
+lemma delta_vs_res_bounds {P N : ℕ}
+    {Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N)}
+    {projP : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin P)}
+    {y : EuclideanSpace ℝ (Fin N)} {z : ℝ → EuclideanSpace ℝ (Fin P)}
+    {SigmaM : Matrix (Fin N) (Fin N) ℝ} {T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃ : ℝ}
+    (sp : FiberTrackSpec Φ projP y z SigmaM T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃)
+    {θt : EuclideanSpace ℝ (Fin P)}
+    (hθt : ∃ t ∈ Set.Icc 0 T, ‖θt - z t‖ < ρ)
+    (hsmall : M₂ * ‖θt - projP θt‖ ≤ Real.sqrt κ / 2) :
+    let zp := projP θt
+    let δ := θt - zp
+    let r := Φ θt - y
+    let u := matVec (ntkMatrix Φ zp)⁻¹ r
+    ‖δ‖ ≤ (2 / Real.sqrt κ) * ‖r‖ ∧
+    ‖r‖ ≤ (M₁ + Real.sqrt κ / 2) * ‖δ‖ ∧
+    ‖u‖ ≤ κ⁻¹ * ‖r‖ ∧
+    ‖δ - horizField Φ u zp‖ ≤ (M₁ * M₂ / κ) * ‖δ‖ ^ 2 := by
+  intro zp δ r u
+  have hzp : ∃ t ∈ Set.Icc 0 T, ‖zp - z t‖ < ρ := sp.hprojP_inTube θt hθt
+  have hfzp : Φ zp = y := sp.hprojP_fiber θt hθt
+  have hd_zp : DifferentiableAt ℝ Φ zp := (sp.hΦ_C2 zp hzp).differentiableAt (by norm_num)
+  have hK : O39.IsSPDMat (ntkMatrix Φ zp) := ntkMatrix_spd_of_surjective hd_zp (sp.hΦ_surj zp hzp hfzp)
+  have hδ_orth : δ ∈ (vertSpace Φ zp)ᗮ := by
+    rw [Submodule.mem_orthogonal]
+    intro v hv
+    have := sp.hprojP_orth θt hθt v hv
+    rw [real_inner_comm]
+    have hneg : δ = -(zp - θt) := by dsimp [δ, zp]; abel
+    rw [hneg, inner_neg_left, this, neg_zero]
+  set v : EuclideanSpace ℝ (Fin N) := matVec (ntkMatrix Φ zp)⁻¹ (fderiv ℝ Φ zp δ)
+  have hδ_eq : δ = horizField Φ v zp := by
+    have hpv := vertProj_formula_of_spd hd_zp hK δ
+    have hpv0 : vertProj Φ zp δ = 0 :=
+      (Submodule.starProjection_apply_eq_zero_iff (vertSpace Φ zp)).mpr hδ_orth
+    rw [hpv0] at hpv
+    exact sub_eq_zero.mp hpv.symm
+  have hJδ_eq : fderiv ℝ Φ zp δ = matVec (ntkMatrix Φ zp) v := by
+    ext i
+    have h1 := inner_horizField_eq_inner_fderiv (basisVec i) hd_zp δ
+    have h2 : inner ℝ (horizField Φ (basisVec i) zp) δ = (ntkMatrix Φ zp *ᵥ v.ofLp) i := by
+      rw [hδ_eq, horizField_sum_basis hd_zp v.ofLp, inner_sum]
+      simp only [Matrix.mulVec, dotProduct, ntkMatrix, Matrix.of_apply, ntk2]
+      refine Finset.sum_congr rfl fun j _ => by rw [inner_smul_right, mul_comm]
+    have h3 : inner ℝ (basisVec i) (fderiv ℝ Φ zp δ) = (fderiv ℝ Φ zp δ) i := by
+      simp [basisVec, PiLp.inner_apply, Pi.single_apply]
+    linarith
+  have hJδ_ge : Real.sqrt κ * ‖δ‖ ≤ ‖fderiv ℝ Φ zp δ‖ := by
+    have hδ_sq : ‖δ‖ ^ 2 = inner ℝ v (fderiv ℝ Φ zp δ) := by
+      rw [← real_inner_self_eq_norm_sq]
+      conv_lhs => rw [hδ_eq]
+      exact inner_horizField_eq_inner_fderiv v hd_zp δ
+    have hK_lo : κ * ‖v‖ ^ 2 ≤ ‖δ‖ ^ 2 := by
+      have h := sp.hK_eig zp hzp hfzp v.ofLp
+      have hv_sq : dotProduct v.ofLp v.ofLp = ‖v‖ ^ 2 := by
+        rw [EuclideanSpace.norm_sq_eq]; simp [dotProduct, Real.norm_eq_abs, sq]
+      have hdot : dotProduct v.ofLp (ntkMatrix Φ zp *ᵥ v.ofLp) = inner ℝ v (fderiv ℝ Φ zp δ) := by
+        rw [hJδ_eq]; simp [dotProduct, matVec, PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
+        refine Finset.sum_congr rfl fun i _ => by ring
+      linarith
+    have hcs : ‖δ‖ ^ 2 ≤ ‖v‖ * ‖fderiv ℝ Φ zp δ‖ := by
+      rw [hδ_sq]; exact real_inner_le_norm _ _
+    have hsq : (Real.sqrt κ * ‖δ‖) ^ 2 ≤ ‖fderiv ℝ Φ zp δ‖ ^ 2 := by
+      rw [mul_pow, Real.sq_sqrt sp.hκ.le]
+      by_cases hδ0 : ‖δ‖ = 0
+      · simp [hδ0]
+      · have hδ_pos : 0 < ‖δ‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hδ0)
+        have h4 : κ * ‖δ‖ ^ 4 ≤ ‖δ‖ ^ 2 * ‖fderiv ℝ Φ zp δ‖ ^ 2 := by
+          have hv2 : ‖δ‖ ^ 4 ≤ ‖v‖ ^ 2 * ‖fderiv ℝ Φ zp δ‖ ^ 2 := by
+            have := sq_le_sq' (by nlinarith [sq_nonneg ‖δ‖]) hcs
+            nlinarith [sq_nonneg ‖δ‖]
+          nlinarith [mul_le_mul_of_nonneg_right hK_lo (sq_nonneg ‖fderiv ℝ Φ zp δ‖)]
+        nlinarith [sq_nonneg ‖δ‖]
+    nlinarith [Real.sqrt_nonneg κ, norm_nonneg δ, norm_nonneg (fderiv ℝ Φ zp δ)]
+  have htay : ‖r - fderiv ℝ Φ zp δ‖ ≤ M₂ * ‖δ‖ ^ 2 := by
+    simpa [r, hfzp, δ] using sp.hΦ_tay2 θt zp hθt hzp
+  have h1 : ‖δ‖ ≤ (2 / Real.sqrt κ) * ‖r‖ := by
+    have htri : ‖fderiv ℝ Φ zp δ‖ ≤ ‖r‖ + ‖r - fderiv ℝ Φ zp δ‖ := by
+      have := norm_add_le r (fderiv ℝ Φ zp δ - r)
+      have hsub : ‖fderiv ℝ Φ zp δ - r‖ = ‖r - fderiv ℝ Φ zp δ‖ := norm_sub_rev _ _
+      rw [hsub] at this; simpa using this
+    have hsqrt_pos : 0 < Real.sqrt κ := Real.sqrt_pos.mpr sp.hκ
+    have hstep : (Real.sqrt κ / 2) * ‖δ‖ ≤ ‖r‖ := by nlinarith [hJδ_ge, htri, htay, hsmall, norm_nonneg δ]
+    have hmul := mul_le_mul_of_nonneg_left hstep (show 0 ≤ 2 / Real.sqrt κ by positivity)
+    calc ‖δ‖ = (2 / Real.sqrt κ) * ((Real.sqrt κ / 2) * ‖δ‖) := by field_simp
+      _ ≤ (2 / Real.sqrt κ) * ‖r‖ := hmul
+  have h2 : ‖r‖ ≤ (M₁ + Real.sqrt κ / 2) * ‖δ‖ := by
+    have htri : ‖r‖ ≤ ‖fderiv ℝ Φ zp δ‖ + ‖r - fderiv ℝ Φ zp δ‖ := by
+      have := norm_add_le (fderiv ℝ Φ zp δ) (r - fderiv ℝ Φ zp δ)
+      simpa using this
+    have hJ : ‖fderiv ℝ Φ zp δ‖ ≤ M₁ * ‖δ‖ :=
+      (ContinuousLinearMap.le_opNorm _ _).trans
+        (mul_le_mul_of_nonneg_right (sp.hΦ_d1 zp hzp) (norm_nonneg _))
+    nlinarith [htay, hsmall, norm_nonneg δ]
+  have hKinv_op : ∀ w : EuclideanSpace ℝ (Fin N), ‖matVec (ntkMatrix Φ zp)⁻¹ w‖ ≤ κ⁻¹ * ‖w‖ := by
+    intro w
+    rcases isOrthEigen_pos_of_spd hK with ⟨U, lam, hE, hpos⟩
+    have hKinv : (ntkMatrix Φ zp)⁻¹ = U * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ := by
+      have hmul : ntkMatrix Φ zp * (U * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ) = 1 := by
+        rw [hE.2.2]
+        calc (U * Matrix.diagonal lam * Uᵀ) * (U * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ)
+            = U * Matrix.diagonal lam * (Uᵀ * U) * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ := by
+                simp only [Matrix.mul_assoc]
+          _ = U * (Matrix.diagonal lam * Matrix.diagonal (fun i => (lam i)⁻¹)) * Uᵀ := by
+                rw [hE.1, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+          _ = U * 1 * Uᵀ := by
+                congr 2; ext i j
+                simp only [Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply, Matrix.one_apply]
+                split_ifs with h
+                · exact mul_inv_cancel₀ (hpos i).ne'
+                · rfl
+          _ = 1 := by rw [Matrix.mul_one, hE.2.1]
+      calc (ntkMatrix Φ zp)⁻¹
+          = (ntkMatrix Φ zp)⁻¹ * (ntkMatrix Φ zp * (U * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ)) := by
+              rw [hmul, Matrix.mul_one]
+        _ = ((ntkMatrix Φ zp)⁻¹ * ntkMatrix Φ zp) * (U * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ) := by
+              rw [Matrix.mul_assoc]
+        _ = U * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ := by
+              rw [Matrix.nonsing_inv_mul _ (inv_spd_isUnit hK), Matrix.one_mul]
+    set q : Fin N → ℝ := Uᵀ *ᵥ w.ofLp
+    have hq_sq : dotProduct q q = ‖w‖ ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq]
+      have : dotProduct q q = dotProduct w.ofLp w.ofLp := by
+        rw [dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.transpose_transpose,
+          Matrix.mulVec_mulVec, hE.2.1, Matrix.one_mulVec, dotProduct_comm]
+      rw [this]; simp [dotProduct, Real.norm_eq_abs, sq]
+    have hsq : ‖matVec (ntkMatrix Φ zp)⁻¹ w‖ ^ 2 ≤ (κ⁻¹ * ‖w‖) ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq, mul_pow, ← hq_sq, dotProduct, Finset.mul_sum]
+      set s : Fin N → ℝ := Matrix.diagonal (fun i => (lam i)⁻¹) *ᵥ q
+      have hdot : ∑ i : Fin N, ‖(matVec (ntkMatrix Φ zp)⁻¹ w) i‖ ^ 2 = dotProduct s s := by
+        have hUs : (ntkMatrix Φ zp)⁻¹ *ᵥ w.ofLp = U *ᵥ s := by
+          rw [hKinv, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+        calc ∑ i : Fin N, ‖(matVec (ntkMatrix Φ zp)⁻¹ w) i‖ ^ 2
+            = dotProduct ((ntkMatrix Φ zp)⁻¹ *ᵥ w.ofLp) ((ntkMatrix Φ zp)⁻¹ *ᵥ w.ofLp) := by
+                simp [matVec, dotProduct, Real.norm_eq_abs, sq]
+          _ = dotProduct (U *ᵥ s) (U *ᵥ s) := by rw [hUs]
+          _ = dotProduct s s := by
+                rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.mulVec_mulVec,
+                  hE.1, Matrix.one_mulVec]
+      rw [hdot, dotProduct]
+      refine Finset.sum_le_sum fun i _ => ?_
+      have hi := eigen_ge_of_quad_ge hE (sp.hK_eig zp hzp hfzp) i
+      have hinv := inv_anti₀ sp.hκ hi
+      simp only [s, Matrix.mulVec_diagonal]
+      have : ((lam i)⁻¹) ^ 2 ≤ (κ⁻¹) ^ 2 := by nlinarith [inv_nonneg.mpr (hpos i).le]
+      nlinarith [sq_nonneg (q i)]
+    nlinarith [norm_nonneg (matVec (ntkMatrix Φ zp)⁻¹ w), norm_nonneg w, inv_nonneg.mpr sp.hκ.le]
+  have h3 : ‖u‖ ≤ κ⁻¹ * ‖r‖ := hKinv_op r
+  have h4 : ‖δ - horizField Φ u zp‖ ≤ (M₁ * M₂ / κ) * ‖δ‖ ^ 2 := by
+    have hsub : δ - horizField Φ u zp = horizField Φ (v - u) zp := by
+      rw [hδ_eq]
+      apply ext_inner_right ℝ; intro w
+      rw [inner_sub_left, inner_horizField_eq_inner_fderiv _ hd_zp w,
+        inner_horizField_eq_inner_fderiv _ hd_zp w, inner_horizField_eq_inner_fderiv _ hd_zp w,
+        inner_sub_left]
+    rw [hsub]
+    have hvu : ‖v - u‖ ≤ (M₂ / κ) * ‖δ‖ ^ 2 := by
+      rw [show v - u = matVec (ntkMatrix Φ zp)⁻¹ (fderiv ℝ Φ zp δ - r) from
+        (matVec_map_sub _ _ _).symm]
+      calc ‖matVec (ntkMatrix Φ zp)⁻¹ (fderiv ℝ Φ zp δ - r)‖
+          ≤ κ⁻¹ * ‖fderiv ℝ Φ zp δ - r‖ := hKinv_op _
+        _ ≤ κ⁻¹ * (M₂ * ‖δ‖ ^ 2) := by
+            rw [norm_sub_rev]; exact mul_le_mul_of_nonneg_left htay (inv_nonneg.mpr sp.hκ.le)
+        _ = (M₂ / κ) * ‖δ‖ ^ 2 := by ring
+    calc ‖horizField Φ (v - u) zp‖
+        ≤ M₁ * ‖v - u‖ := norm_horizField_le hd_zp (sp.hΦ_d1 zp hzp) _
+      _ ≤ M₁ * ((M₂ / κ) * ‖δ‖ ^ 2) := mul_le_mul_of_nonneg_left hvu sp.hM₁
+      _ = (M₁ * M₂ / κ) * ‖δ‖ ^ 2 := by ring
+  exact ⟨h1, h2, h3, h4⟩
+
+/-- Reduced-flow Euler discretization error from `hz_ode` and Lipschitzness of `anisoDrift`. -/
+lemma ode_euler_bounds {P N : ℕ}
+    {Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N)}
+    {projP : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin P)}
+    {y : EuclideanSpace ℝ (Fin N)} {z : ℝ → EuclideanSpace ℝ (Fin P)}
+    {SigmaM : Matrix (Fin N) (Fin N) ℝ} {T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃ : ℝ}
+    (sp : FiberTrackSpec Φ projP y z SigmaM T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃)
+    {Lz Ldrift : ℝ} (hLz_nn : 0 ≤ Lz) (hLd_nn : 0 ≤ Ldrift)
+    (hLz : ∀ t ∈ Set.Icc 0 T,
+      ‖anisoDrift Φ (z t) (ntkMatrix Φ (z t)) (lyapInv (ntkMatrix Φ (z t)) SigmaM)‖ ≤ Lz)
+    (hLd : ∀ s ∈ Set.Icc 0 T, ∀ t ∈ Set.Icc 0 T,
+      ‖anisoDrift Φ (z s) (ntkMatrix Φ (z s)) (lyapInv (ntkMatrix Φ (z s)) SigmaM) -
+        anisoDrift Φ (z t) (ntkMatrix Φ (z t)) (lyapInv (ntkMatrix Φ (z t)) SigmaM)‖ ≤
+        Ldrift * ‖z s - z t‖) :
+    (∀ s ∈ Set.Icc 0 T, ∀ t ∈ Set.Icc 0 T, ‖z s - z t‖ ≤ Lz * |s - t|) ∧
+    (∀ s ∈ Set.Icc 0 T, ∀ h : ℝ, 0 ≤ h → s + h ∈ Set.Icc 0 T →
+      ‖z (s + h) - z s -
+        h • anisoDrift Φ (z s) (ntkMatrix Φ (z s)) (lyapInv (ntkMatrix Φ (z s)) SigmaM)‖ ≤
+        Ldrift * Lz * h ^ 2) := by
+  have hlip : ∀ s ∈ Set.Icc 0 T, ∀ t ∈ Set.Icc 0 T, ‖z s - z t‖ ≤ Lz * |s - t| := by
+    intro s hs t ht
+    have hmv := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (convex_Icc 0 T)
+      (fun u hu => (sp.hz_ode u hu).hasDerivWithinAt) hLz ht hs
+    simpa [Real.norm_eq_abs] using hmv
+  refine ⟨hlip, ?_⟩
+  intro s hs h hh hsh
+  let v := anisoDrift Φ (z s) (ntkMatrix Φ (z s)) (lyapInv (ntkMatrix Φ (z s)) SigmaM)
+  let g : ℝ → EuclideanSpace ℝ (Fin P) := fun u => z u - u • v
+  have hg_deriv : ∀ u ∈ Set.Icc s (s + h),
+      HasDerivWithinAt g
+        (anisoDrift Φ (z u) (ntkMatrix Φ (z u)) (lyapInv (ntkMatrix Φ (z u)) SigmaM) - v)
+        (Set.Icc s (s + h)) u := by
+    intro u hu
+    have huT : u ∈ Set.Icc 0 T := ⟨le_trans hs.1 hu.1, le_trans hu.2 hsh.2⟩
+    have hlin : HasDerivAt (fun t : ℝ => t • v) v u := by
+      simpa using (hasDerivAt_id u).smul_const v
+    exact ((sp.hz_ode u huT).sub hlin).hasDerivWithinAt
+  have hg_bound : ∀ u ∈ Set.Icc s (s + h),
+      ‖anisoDrift Φ (z u) (ntkMatrix Φ (z u)) (lyapInv (ntkMatrix Φ (z u)) SigmaM) - v‖ ≤
+        Ldrift * Lz * h := by
+    intro u hu
+    have huT : u ∈ Set.Icc 0 T := ⟨le_trans hs.1 hu.1, le_trans hu.2 hsh.2⟩
+    calc ‖anisoDrift Φ (z u) (ntkMatrix Φ (z u)) (lyapInv (ntkMatrix Φ (z u)) SigmaM) - v‖
+        ≤ Ldrift * ‖z u - z s‖ := hLd u huT s hs
+      _ ≤ Ldrift * (Lz * |u - s|) := mul_le_mul_of_nonneg_left (hlip u huT s hs) hLd_nn
+      _ ≤ Ldrift * (Lz * h) := by
+          apply mul_le_mul_of_nonneg_left _ hLd_nn
+          apply mul_le_mul_of_nonneg_left _ hLz_nn
+          rw [abs_of_nonneg (by linarith [hu.1])]; linarith [hu.2]
+      _ = Ldrift * Lz * h := by ring
+  have hmv := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (convex_Icc s (s + h))
+    hg_deriv hg_bound ⟨le_rfl, by linarith⟩ ⟨by linarith, le_rfl⟩
+  have hsub : g (s + h) - g s = z (s + h) - z s - h • v := by
+    simp only [g, add_smul]; abel
+  have habs : ‖(s + h) - s‖ = h := by rw [add_sub_cancel_left, Real.norm_of_nonneg hh]
+  rw [hsub, habs] at hmv
+  linarith
+
+/-- Zero conditional mean of `horizField Φ (matVec (B ω - 1) r - ξ ω) θ` under `ShockSpec`. -/
+lemma integral_horizField_noise_eq_zero {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace Ω₀]
+    {ν : MeasureTheory.Measure Ω₀} {SigmaM : Matrix (Fin N) (Fin N) ℝ} {CB Cξ : ℝ}
+    (S : ShockSpec ν SigmaM CB Cξ)
+    {Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N)}
+    {θ : EuclideanSpace ℝ (Fin P)} (hΦ : DifferentiableAt ℝ Φ θ)
+    (r : EuclideanSpace ℝ (Fin N)) (L : EuclideanSpace ℝ (Fin P) →ₗ[ℝ] ℝ) :
+    ∫ ω, L (horizField Φ (matVec (S.B ω - 1) r - S.ξ ω) θ) ∂ν = 0 := by
+  haveI := S.hprob
+  have hlin : ∀ ω : Ω₀,
+      L (horizField Φ (matVec (S.B ω - 1) r - S.ξ ω) θ) =
+        ∑ i : Fin N, (∑ j : Fin N, (S.B ω i j - (1 : Matrix (Fin N) (Fin N) ℝ) i j) * r j - (S.ξ ω) i) *
+          L (horizField Φ (basisVec i) θ) := by
+    intro ω
+    rw [horizField_sum_basis hΦ, map_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [map_smul, smul_eq_mul]
+    congr 1
+    simp [matVec, Matrix.mulVec, dotProduct]
+  simp_rw [hlin]
+  have hint_B : ∀ i j : Fin N,
+      MeasureTheory.Integrable (fun ω => (S.B ω i j - (1 : Matrix (Fin N) (Fin N) ℝ) i j) * r j) ν := by
+    intro i j
+    refine MeasureTheory.Integrable.of_bound
+      (((S.hB_meas i j).sub measurable_const).mul_const (r j)).aestronglyMeasurable
+      ((CB + 1) * |r j|) (Filter.Eventually.of_forall fun ω => ?_)
+    rw [Real.norm_eq_abs, abs_mul]
+    have h1 : |S.B ω i j| ≤ CB := (frobNorm_entry_le (S.B ω) i j).trans (S.hB_bound ω)
+    have h2 : |(1 : Matrix (Fin N) (Fin N) ℝ) i j| ≤ 1 := by
+      by_cases h : i = j <;> simp [Matrix.one_apply, h]
+    exact mul_le_mul_of_nonneg_right ((abs_sub _ _).trans (add_le_add h1 h2)) (abs_nonneg _)
+  have hint_ξ : ∀ i : Fin N, MeasureTheory.Integrable (fun ω => (S.ξ ω) i) ν := by
+    intro i
+    refine MeasureTheory.Integrable.of_bound
+      ((EuclideanSpace.proj i).continuous.measurable.comp S.hξ_meas).aestronglyMeasurable
+      Cξ (Filter.Eventually.of_forall fun ω => by
+        rw [Real.norm_eq_abs]; exact (PiLp.norm_apply_le (S.ξ ω) i).trans (S.hξ_bound ω))
+  rw [MeasureTheory.integral_finset_sum]
+  · refine Finset.sum_eq_zero fun i _ => ?_
+    rw [MeasureTheory.integral_mul_const,
+      MeasureTheory.integral_sub (MeasureTheory.integrable_finset_sum _ fun j _ => hint_B i j) (hint_ξ i),
+      S.hξ_mean i, sub_zero, MeasureTheory.integral_finset_sum _ fun j _ => hint_B i j]
+    have hsum0 : ∑ j : Fin N, ∫ ω, (S.B ω i j - (1 : Matrix (Fin N) (Fin N) ℝ) i j) * r j ∂ν = 0 := by
+      refine Finset.sum_eq_zero fun j _ => ?_
+      rw [MeasureTheory.integral_mul_const,
+        MeasureTheory.integral_sub (by
+          refine MeasureTheory.Integrable.of_bound (S.hB_meas i j).aestronglyMeasurable CB
+            (Filter.Eventually.of_forall fun ω => by
+              rw [Real.norm_eq_abs]; exact (frobNorm_entry_le _ i j).trans (S.hB_bound ω)))
+          (MeasureTheory.integrable_const _),
+        S.hB_mean i j, MeasureTheory.integral_const, MeasureTheory.probReal_univ, one_smul,
+        sub_self, zero_mul]
+    rw [hsum0, zero_mul]
+  · intro i _
+    exact ((MeasureTheory.integrable_finset_sum _ fun j _ => hint_B i j).sub (hint_ξ i)).mul_const _
+
+/-- Zero conditional mean of any linear functional applied to `B ω - 1` times `r` minus `ξ ω`. -/
+lemma integral_vec_noise_eq_zero {N : ℕ} {Ω₀ : Type*} [MeasurableSpace Ω₀]
+    {ν : MeasureTheory.Measure Ω₀} {SigmaM : Matrix (Fin N) (Fin N) ℝ} {CB Cξ : ℝ}
+    (S : ShockSpec ν SigmaM CB Cξ) (r : EuclideanSpace ℝ (Fin N))
+    (L : EuclideanSpace ℝ (Fin N) →ₗ[ℝ] ℝ) :
+    ∫ ω, L (matVec (S.B ω - 1) r - S.ξ ω) ∂ν = 0 := by
+  haveI := S.hprob
+  have hlin : ∀ ω : Ω₀,
+      L (matVec (S.B ω - 1) r - S.ξ ω) =
+        ∑ i : Fin N, (∑ j : Fin N, (S.B ω i j - (1 : Matrix (Fin N) (Fin N) ℝ) i j) * r j - (S.ξ ω) i) *
+          L (basisVec i) := by
+    intro ω
+    have hv : matVec (S.B ω - 1) r - S.ξ ω =
+        ∑ i : Fin N, ((matVec (S.B ω - 1) r - S.ξ ω) i) • basisVec i := by
+      ext k; simp [basisVec, Pi.single_apply]
+    rw [hv, map_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [map_smul, smul_eq_mul]
+    congr 1; simp [matVec, Matrix.mulVec, dotProduct]
+  simp_rw [hlin]
+  have hint_B : ∀ i j : Fin N,
+      MeasureTheory.Integrable (fun ω => (S.B ω i j - (1 : Matrix (Fin N) (Fin N) ℝ) i j) * r j) ν := by
+    intro i j
+    refine MeasureTheory.Integrable.of_bound
+      (((S.hB_meas i j).sub measurable_const).mul_const (r j)).aestronglyMeasurable
+      ((CB + 1) * |r j|) (Filter.Eventually.of_forall fun ω => ?_)
+    rw [Real.norm_eq_abs, abs_mul]
+    have h1 : |S.B ω i j| ≤ CB := (frobNorm_entry_le (S.B ω) i j).trans (S.hB_bound ω)
+    have h2 : |(1 : Matrix (Fin N) (Fin N) ℝ) i j| ≤ 1 := by
+      by_cases h : i = j <;> simp [Matrix.one_apply, h]
+    exact mul_le_mul_of_nonneg_right ((abs_sub _ _).trans (add_le_add h1 h2)) (abs_nonneg _)
+  have hint_ξ : ∀ i : Fin N, MeasureTheory.Integrable (fun ω => (S.ξ ω) i) ν := by
+    intro i
+    refine MeasureTheory.Integrable.of_bound
+      ((EuclideanSpace.proj i).continuous.measurable.comp S.hξ_meas).aestronglyMeasurable
+      Cξ (Filter.Eventually.of_forall fun ω => by
+        rw [Real.norm_eq_abs]; exact (PiLp.norm_apply_le (S.ξ ω) i).trans (S.hξ_bound ω))
+  rw [MeasureTheory.integral_finset_sum]
+  · refine Finset.sum_eq_zero fun i _ => ?_
+    rw [MeasureTheory.integral_mul_const,
+      MeasureTheory.integral_sub (MeasureTheory.integrable_finset_sum _ fun j _ => hint_B i j) (hint_ξ i),
+      S.hξ_mean i, sub_zero, MeasureTheory.integral_finset_sum _ fun j _ => hint_B i j]
+    have hsum0 : ∑ j : Fin N, ∫ ω, (S.B ω i j - (1 : Matrix (Fin N) (Fin N) ℝ) i j) * r j ∂ν = 0 := by
+      refine Finset.sum_eq_zero fun j _ => ?_
+      rw [MeasureTheory.integral_mul_const,
+        MeasureTheory.integral_sub (by
+          refine MeasureTheory.Integrable.of_bound (S.hB_meas i j).aestronglyMeasurable CB
+            (Filter.Eventually.of_forall fun ω => by
+              rw [Real.norm_eq_abs]; exact (frobNorm_entry_le _ i j).trans (S.hB_bound ω)))
+          (MeasureTheory.integrable_const _),
+        S.hB_mean i j, MeasureTheory.integral_const, MeasureTheory.probReal_univ, one_smul,
+        sub_self, zero_mul]
+    rw [hsum0, zero_mul]
+  · intro i _
+    exact ((MeasureTheory.integrable_finset_sum _ fun j _ => hint_B i j).sub (hint_ξ i)).mul_const _
+
+/-- Zero conditional mean of any linear functional on `vecOuter (ξ ω) (ξ ω) - SigmaM`. -/
+lemma integral_outer_xi_sub_eq_zero {N : ℕ} {Ω₀ : Type*} [MeasurableSpace Ω₀]
+    {ν : MeasureTheory.Measure Ω₀} {SigmaM : Matrix (Fin N) (Fin N) ℝ} {CB Cξ : ℝ}
+    (S : ShockSpec ν SigmaM CB Cξ) (L : Matrix (Fin N) (Fin N) ℝ →ₗ[ℝ] ℝ) :
+    ∫ ω, L (vecOuter (S.ξ ω) (S.ξ ω) - SigmaM) ∂ν = 0 := by
+  haveI := S.hprob
+  have hlin : ∀ ω : Ω₀, L (vecOuter (S.ξ ω) (S.ξ ω) - SigmaM) =
+      ∑ i : Fin N, ∑ j : Fin N, ((S.ξ ω) i * (S.ξ ω) j - SigmaM i j) *
+        L (Matrix.stdBasisMatrix i j (1 : ℝ)) := by
+    intro ω
+    have hM : vecOuter (S.ξ ω) (S.ξ ω) - SigmaM =
+        ∑ i : Fin N, ∑ j : Fin N, ((S.ξ ω) i * (S.ξ ω) j - SigmaM i j) •
+          Matrix.stdBasisMatrix i j (1 : ℝ) := by
+      ext a b
+      simp [vecOuter, Matrix.sum_apply, Matrix.stdBasisMatrix]
+    rw [hM, map_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [map_sum]; refine Finset.sum_congr rfl fun j _ => by rw [map_smul, smul_eq_mul]
+  simp_rw [hlin]
+  have hint : ∀ i j : Fin N,
+      MeasureTheory.Integrable (fun ω => (S.ξ ω) i * (S.ξ ω) j) ν := by
+    intro i j
+    refine MeasureTheory.Integrable.of_bound
+      (((EuclideanSpace.proj i).continuous.measurable.comp S.hξ_meas).mul
+        ((EuclideanSpace.proj j).continuous.measurable.comp S.hξ_meas)).aestronglyMeasurable
+      (Cξ ^ 2) (Filter.Eventually.of_forall fun ω => by
+        rw [Real.norm_eq_abs, abs_mul]
+        have hi := (PiLp.norm_apply_le (S.ξ ω) i).trans (S.hξ_bound ω)
+        have hj := (PiLp.norm_apply_le (S.ξ ω) j).trans (S.hξ_bound ω)
+        nlinarith [abs_nonneg ((S.ξ ω) i), abs_nonneg ((S.ξ ω) j), S.hCξ_nn])
+  rw [MeasureTheory.integral_finset_sum]
+  · refine Finset.sum_eq_zero fun i _ => ?_
+    rw [MeasureTheory.integral_finset_sum]
+    · refine Finset.sum_eq_zero fun j _ => ?_
+      rw [MeasureTheory.integral_mul_const,
+        MeasureTheory.integral_sub (hint i j) (MeasureTheory.integrable_const _),
+        S.hξ_cov i j, MeasureTheory.integral_const, MeasureTheory.probReal_univ, one_smul,
+        sub_self, zero_mul]
+    · intro j _; exact ((hint i j).sub (MeasureTheory.integrable_const _)).mul_const _
+  · intro i _; exact MeasureTheory.integrable_finset_sum _ fun j _ =>
+      ((hint i j).sub (MeasureTheory.integrable_const _)).mul_const _
+
+/-- Zero conditional mean of `L (vecOuter u v + vecOuter v u)` when `v` has zero mean. -/
+lemma integral_sym_outer_eq_zero {N : ℕ} {Ω₀ : Type*} [MeasurableSpace Ω₀]
+    {ν : MeasureTheory.Measure Ω₀} [MeasureTheory.IsProbabilityMeasure ν]
+    (u : EuclideanSpace ℝ (Fin N)) (v : Ω₀ → EuclideanSpace ℝ (Fin N)) {C : ℝ}
+    (hv_meas : Measurable v) (hv_bound : ∀ ω, ‖v ω‖ ≤ C)
+    (hv_mean : ∀ i : Fin N, ∫ ω, (v ω) i ∂ν = 0)
+    (L : Matrix (Fin N) (Fin N) ℝ →ₗ[ℝ] ℝ) :
+    ∫ ω, L (vecOuter u (v ω) + vecOuter (v ω) u) ∂ν = 0 := by
+  have hlin : ∀ ω : Ω₀, L (vecOuter u (v ω) + vecOuter (v ω) u) =
+      ∑ i : Fin N, (v ω) i * L (vecOuter u (basisVec i) + vecOuter (basisVec i) u) := by
+    intro ω
+    have hv : v ω = ∑ i : Fin N, (v ω) i • basisVec i := by
+      ext k; simp [basisVec, Pi.single_apply]
+    have hM : vecOuter u (v ω) + vecOuter (v ω) u =
+        ∑ i : Fin N, (v ω) i • (vecOuter u (basisVec i) + vecOuter (basisVec i) u) := by
+      ext a b
+      simp [vecOuter, Matrix.sum_apply, basisVec, Pi.single_apply]
+      ring
+    rw [hM, map_sum]
+    refine Finset.sum_congr rfl fun i _ => by rw [map_smul, smul_eq_mul]
+  simp_rw [hlin]
+  have hint : ∀ i : Fin N, MeasureTheory.Integrable (fun ω => (v ω) i) ν := fun i =>
+    MeasureTheory.Integrable.of_bound
+      ((EuclideanSpace.proj i).continuous.measurable.comp hv_meas).aestronglyMeasurable
+      C (Filter.Eventually.of_forall fun ω => by
+        rw [Real.norm_eq_abs]; exact (PiLp.norm_apply_le (v ω) i).trans (hv_bound ω))
+  rw [MeasureTheory.integral_finset_sum]
+  · refine Finset.sum_eq_zero fun i _ => ?_
+    rw [MeasureTheory.integral_mul_const, hv_mean i, zero_mul]
+  · intro i _; exact (hint i).mul_const _
+
+/-- Lipschitz constant helper for `vertCoupling`, `anisoDrift`, and `lyapInv` corrector on `U ∩ Γ`. -/
+lemma norm_anisoDrift_sub_le {P N : ℕ}
+    {Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N)}
+    {projP : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin P)}
+    {y : EuclideanSpace ℝ (Fin N)} {z : ℝ → EuclideanSpace ℝ (Fin P)}
+    {SigmaM : Matrix (Fin N) (Fin N) ℝ} {T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃ : ℝ}
+    (sp : FiberTrackSpec Φ projP y z SigmaM T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃)
+    {x₁ x₂ : EuclideanSpace ℝ (Fin P)}
+    (h1 : ∃ t ∈ Set.Icc 0 T, ‖x₁ - z t‖ < ρ) (hf1 : Φ x₁ = y)
+    (h2 : ∃ t ∈ Set.Icc 0 T, ‖x₂ - z t‖ < ρ) (hf2 : Φ x₂ = y)
+    (X : Matrix (Fin N) (Fin N) ℝ) :
+    let LKm := 2 * (N : ℝ) * M₁ * M₂
+    let LPV := M₂ * (Real.sqrt N / κ) * M₁ +
+      M₁ * (((N : ℝ) / κ ^ 2) * LKm * M₁ + (Real.sqrt N / κ) * M₂)
+    let LS := LPV * M₁ * M₂ + M₃ * M₁ + M₂ * M₂
+    let LD := (N : ℝ) * (LKm * M₁ * M₂ + Real.sqrt N * M₁ ^ 2 * LS)
+    ‖anisoDrift Φ x₁ (ntkMatrix Φ x₁) X - anisoDrift Φ x₂ (ntkMatrix Φ x₂) X‖ ≤
+      LD * ‖x₁ - x₂‖ * frobNorm X := by
+  intro LKm LPV LS LD
+  have hd1 := (sp.hΦ_C2 x₁ h1).differentiableAt (by norm_num)
+  have hd2 := (sp.hΦ_C2 x₂ h2).differentiableAt (by norm_num)
+  have hK2 := ntkMatrix_spd_of_surjective hd2 (sp.hΦ_surj x₂ h2 hf2)
+  have hK2f : frobNorm (ntkMatrix Φ x₂) ≤ Real.sqrt N * M₁ ^ 2 :=
+    frobNorm_spd_le hK2 (sq_nonneg M₁) (ntkMatrix_quad_le hd2 (sp.hΦ_d1 x₂ h2))
+  have hS1 : ∀ i j : Fin N, ‖vertCoupling Φ x₁ (basisVec i) (basisVec j)‖ ≤ M₁ * M₂ := by
+    intro i j
+    calc ‖vertProj Φ x₁ (fderiv ℝ (horizField Φ (basisVec i)) x₁ (horizField Φ (basisVec j) x₁))‖
+        ≤ ‖fderiv ℝ (horizField Φ (basisVec i)) x₁ (horizField Φ (basisVec j) x₁)‖ :=
+          Submodule.norm_starProjection_apply_le _ _
+      _ ≤ (M₂ * ‖basisVec i‖) * (M₁ * ‖basisVec j‖) :=
+          (ContinuousLinearMap.le_opNorm _ _).trans
+            (mul_le_mul (sp.hX_d1 x₁ (basisVec i) h1) (norm_horizField_le hd1 (sp.hΦ_d1 x₁ h1) (basisVec j))
+              (norm_nonneg _) (mul_nonneg sp.hM₂ (norm_nonneg _)))
+      _ = M₁ * M₂ := by rw [norm_basisVec, norm_basisVec]; ring
+  have hS_sub : ∀ i j : Fin N,
+      ‖vertCoupling Φ x₁ (basisVec i) (basisVec j) - vertCoupling Φ x₂ (basisVec i) (basisVec j)‖ ≤
+        LS * ‖x₁ - x₂‖ := by
+    intro i j
+    set r1 := rawCoupling Φ x₁ (basisVec i) (basisVec j)
+    set r2 := rawCoupling Φ x₂ (basisVec i) (basisVec j)
+    have hr2 : ‖r2‖ ≤ M₁ * M₂ := by
+      calc ‖fderiv ℝ (horizField Φ (basisVec i)) x₂ (horizField Φ (basisVec j) x₂)‖
+          ≤ (M₂ * ‖basisVec i‖) * (M₁ * ‖basisVec j‖) :=
+            (ContinuousLinearMap.le_opNorm _ _).trans
+              (mul_le_mul (sp.hX_d1 x₂ (basisVec i) h2) (norm_horizField_le hd2 (sp.hΦ_d1 x₂ h2) (basisVec j))
+                (norm_nonneg _) (mul_nonneg sp.hM₂ (norm_nonneg _)))
+        _ = M₁ * M₂ := by rw [norm_basisVec, norm_basisVec]; ring
+    have hr_sub : ‖r1 - r2‖ ≤ (M₃ * M₁ + M₂ * M₂) * ‖x₁ - x₂‖ := by
+      have hsp : r1 - r2 =
+          (fderiv ℝ (horizField Φ (basisVec i)) x₁ - fderiv ℝ (horizField Φ (basisVec i)) x₂)
+            (horizField Φ (basisVec j) x₁) +
+          fderiv ℝ (horizField Φ (basisVec i)) x₂
+            (horizField Φ (basisVec j) x₁ - horizField Φ (basisVec j) x₂) := by
+        simp only [r1, r2, rawCoupling, ContinuousLinearMap.sub_apply, map_sub]; abel
+      rw [hsp]
+      calc ‖_‖
+          ≤ ‖(fderiv ℝ (horizField Φ (basisVec i)) x₁ - fderiv ℝ (horizField Φ (basisVec i)) x₂)
+                (horizField Φ (basisVec j) x₁)‖ +
+            ‖fderiv ℝ (horizField Φ (basisVec i)) x₂
+                (horizField Φ (basisVec j) x₁ - horizField Φ (basisVec j) x₂)‖ := norm_add_le _ _
+        _ ≤ (M₃ * ‖basisVec i‖ * ‖x₁ - x₂‖) * (M₁ * ‖basisVec j‖) +
+            (M₂ * ‖basisVec i‖) * (M₂ * ‖basisVec j‖ * ‖x₁ - x₂‖) :=
+            add_le_add
+              ((ContinuousLinearMap.le_opNorm _ _).trans
+                (mul_le_mul (sp.hX_d2 x₁ x₂ (basisVec i) h1 h2)
+                  (norm_horizField_le hd1 (sp.hΦ_d1 x₁ h1) (basisVec j))
+                  (norm_nonneg _) (by positivity)))
+              ((ContinuousLinearMap.le_opNorm _ _).trans
+                (mul_le_mul (sp.hX_d1 x₂ (basisVec i) h2)
+                  (sp.hX_lip x₁ x₂ (basisVec j) h1 h2)
+                  (norm_nonneg _) (by positivity)))
+        _ = (M₃ * M₁ + M₂ * M₂) * ‖x₁ - x₂‖ := by rw [norm_basisVec, norm_basisVec]; ring
+    have hsplit : vertProj Φ x₁ r1 - vertProj Φ x₂ r2 =
+        vertProj Φ x₁ (r1 - r2) + (vertProj Φ x₁ r2 - vertProj Φ x₂ r2) := by
+      have hm : vertProj Φ x₁ (r1 - r2) = vertProj Φ x₁ r1 - vertProj Φ x₁ r2 := map_sub _ _ _
+      rw [hm]; abel
+    change ‖vertProj Φ x₁ r1 - vertProj Φ x₂ r2‖ ≤ LS * ‖x₁ - x₂‖
+    rw [hsplit]
+    calc ‖vertProj Φ x₁ (r1 - r2) + (vertProj Φ x₁ r2 - vertProj Φ x₂ r2)‖
+        ≤ ‖r1 - r2‖ + LPV * ‖x₁ - x₂‖ * ‖r2‖ :=
+          (norm_add_le _ _).trans (add_le_add (Submodule.norm_starProjection_apply_le _ _)
+            (norm_vertProj_sub_le sp h1 hf1 h2 hf2 r2))
+      _ ≤ (M₃ * M₁ + M₂ * M₂) * ‖x₁ - x₂‖ + LPV * ‖x₁ - x₂‖ * (M₁ * M₂) :=
+          add_le_add hr_sub (mul_le_mul_of_nonneg_left hr2 (by
+            have hLPV_nn : 0 ≤ LPV := by dsimp [LPV, LKm]; positivity [sp.hM₁, sp.hM₂, sp.hκ]
+            exact mul_nonneg hLPV_nn (norm_nonneg _)))
+      _ = LS * ‖x₁ - x₂‖ := by dsimp [LS]; ring
+  set A₁ := ntkMatrix Φ x₁ * X
+  set A₂ := ntkMatrix Φ x₂ * X
+  unfold anisoDrift
+  rw [show -(∑ i, ∑ j, A₁ i j • vertCoupling Φ x₁ (basisVec i) (basisVec j)) -
+      -(∑ i, ∑ j, A₂ i j • vertCoupling Φ x₂ (basisVec i) (basisVec j)) =
+      -(∑ i, ∑ j, ((A₁ - A₂) i j • vertCoupling Φ x₁ (basisVec i) (basisVec j) +
+        A₂ i j • (vertCoupling Φ x₁ (basisVec i) (basisVec j) -
+          vertCoupling Φ x₂ (basisVec i) (basisVec j)))) by
+    simp only [Matrix.sub_apply, sub_smul, smul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+    abel]
+  rw [norm_neg]
+  have hA_sub : frobNorm (A₁ - A₂) ≤ LKm * ‖x₁ - x₂‖ * frobNorm X := by
+    rw [show A₁ - A₂ = (ntkMatrix Φ x₁ - ntkMatrix Φ x₂) * X from (Matrix.sub_mul _ _ _).symm]
+    exact (frobNorm_mul_le _ _).trans
+      (mul_le_mul_of_nonneg_right (frobNorm_ntkMatrix_sub_le sp h1 h2) (frobNorm_nonneg X))
+  have hA2 : frobNorm A₂ ≤ Real.sqrt N * M₁ ^ 2 * frobNorm X :=
+    (frobNorm_mul_le _ _).trans (mul_le_mul_of_nonneg_right hK2f (frobNorm_nonneg X))
+  calc ‖∑ i : Fin N, ∑ j : Fin N,
+          ((A₁ - A₂) i j • vertCoupling Φ x₁ (basisVec i) (basisVec j) +
+            A₂ i j • (vertCoupling Φ x₁ (basisVec i) (basisVec j) -
+              vertCoupling Φ x₂ (basisVec i) (basisVec j)))‖
+      ≤ ∑ i : Fin N, ∑ j : Fin N,
+          (|(A₁ - A₂) i j| * (M₁ * M₂) + |A₂ i j| * (LS * ‖x₁ - x₂‖)) := by
+          refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+          refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+          refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+          · rw [norm_smul, Real.norm_eq_abs]; exact mul_le_mul_of_nonneg_left (hS1 i j) (abs_nonneg _)
+          · rw [norm_smul, Real.norm_eq_abs]; exact mul_le_mul_of_nonneg_left (hS_sub i j) (abs_nonneg _)
+    _ = (∑ i, ∑ j, |(A₁ - A₂) i j|) * (M₁ * M₂) +
+        (∑ i, ∑ j, |A₂ i j|) * (LS * ‖x₁ - x₂‖) := by
+          simp_rw [Finset.sum_add_distrib, ← Finset.sum_mul]
+    _ ≤ ((N : ℝ) * frobNorm (A₁ - A₂)) * (M₁ * M₂) +
+        ((N : ℝ) * frobNorm A₂) * (LS * ‖x₁ - x₂‖) :=
+          add_le_add
+            (mul_le_mul_of_nonneg_right (frobNorm_sum_entries_le _) (mul_nonneg sp.hM₁ sp.hM₂))
+            (mul_le_mul_of_nonneg_right (frobNorm_sum_entries_le _) (by
+              have hLS_nn : 0 ≤ LS := by dsimp [LS, LPV, LKm]; positivity [sp.hM₁, sp.hM₂, sp.hM₃, sp.hκ]
+              exact mul_nonneg hLS_nn (norm_nonneg _)))
+    _ ≤ ((N : ℝ) * (LKm * ‖x₁ - x₂‖ * frobNorm X)) * (M₁ * M₂) +
+        ((N : ℝ) * (Real.sqrt N * M₁ ^ 2 * frobNorm X)) * (LS * ‖x₁ - x₂‖) :=
+          add_le_add
+            (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hA_sub (Nat.cast_nonneg N))
+              (mul_nonneg sp.hM₁ sp.hM₂))
+            (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hA2 (Nat.cast_nonneg N))
+              (by
+                have hLS_nn : 0 ≤ LS := by dsimp [LS, LPV, LKm]; positivity [sp.hM₁, sp.hM₂, sp.hM₃, sp.hκ]
+                exact mul_nonneg hLS_nn (norm_nonneg _)))
+    _ = LD * ‖x₁ - x₂‖ * frobNorm X := by dsimp [LD]; ring
+
+/-- Elementary `sqrt`-only polylog bounds: for `0 < η ≤ min (1/4) ((δ/2)⁴)` (`δ > 0`),
+`1 ≤ log η⁻¹`, `√(η log η⁻¹) ≤ δ`, `η log η⁻¹ ≤ δ³`, and `η (log η⁻¹)² ≤ 4 δ²`. -/
+lemma sqrt_eta_log_bounds {η δ : ℝ} (hδ : 0 < δ) (hη0 : 0 < η)
+    (hη1 : η ≤ 1 / 4) (hη2 : η ≤ (δ / 2) ^ 4) :
+    1 ≤ Real.log η⁻¹ ∧
+    Real.sqrt (η * Real.log η⁻¹) ≤ δ ∧
+    η * Real.log η⁻¹ ≤ δ ^ 3 ∧
+    η * (Real.log η⁻¹) ^ 2 ≤ 4 * δ ^ 2 := by
+  have hinv_ge4 : 4 ≤ η⁻¹ := by
+    rw [le_inv_comm₀ (by norm_num : (0 : ℝ) < 4) hη0]; linarith
+  have hlog_ge1 : 1 ≤ Real.log η⁻¹ := by
+    have he : Real.exp 1 ≤ 4 := by linarith [Real.exp_one_lt_d9]
+    have := Real.log_le_log (Real.exp_pos 1) (he.trans hinv_ge4)
+    simpa [Real.log_exp] using this
+  let s : ℝ := Real.sqrt (Real.sqrt η⁻¹)
+  have hs_pos : 0 < s := Real.sqrt_pos.mpr (Real.sqrt_pos.mpr (inv_pos.mpr hη0))
+  have hs4 : s ^ 4 = η⁻¹ := by
+    have hs2 : s ^ 2 = Real.sqrt η⁻¹ := Real.sq_sqrt (Real.sqrt_nonneg _)
+    calc s ^ 4 = (s ^ 2) ^ 2 := by ring
+      _ = (Real.sqrt η⁻¹) ^ 2 := by rw [hs2]
+      _ = η⁻¹ := Real.sq_sqrt (inv_nonneg.mpr hη0.le)
+  have hη_eq : η = (s ^ 4)⁻¹ := by rw [hs4, inv_inv]
+  have hlog_le : Real.log η⁻¹ ≤ 4 * s := by
+    rw [← hs4, Real.log_pow]
+    push_cast
+    linarith [Real.log_le_sub_one_of_pos hs_pos]
+  have hs_ge : 2 / δ ≤ s := by
+    have h4 : (2 / δ) ^ 4 ≤ s ^ 4 := by
+      rw [hs4]
+      calc (2 / δ) ^ 4 = ((δ / 2) ^ 4)⁻¹ := by field_simp
+        _ ≤ η⁻¹ := inv_anti₀ hη0 hη2
+    by_contra hlt; push_neg at hlt
+    have hpos2 : 0 ≤ 2 / δ := by positivity
+    have hsq1 : s ^ 2 < (2 / δ) ^ 2 := by nlinarith
+    have hsq2 : s ^ 4 < (2 / δ) ^ 4 := by nlinarith [sq_nonneg s, sq_nonneg (2 / δ)]
+    linarith
+  have hlog_nn : 0 ≤ Real.log η⁻¹ := by linarith
+  have h2 : η * Real.log η⁻¹ ≤ δ ^ 3 := by
+    rw [hη_eq]
+    calc (s ^ 4)⁻¹ * Real.log η⁻¹
+        ≤ (s ^ 4)⁻¹ * (4 * s) := mul_le_mul_of_nonneg_left hlog_le (by positivity)
+      _ = 4 / s ^ 3 := by field_simp; ring
+      _ ≤ 4 / (2 / δ) ^ 3 := div_le_div_of_nonneg_left (by norm_num) (by positivity) (by
+          have h1 : (2 / δ) ^ 2 ≤ s ^ 2 := by nlinarith [show 0 ≤ 2 / δ by positivity]
+          nlinarith [show 0 ≤ 2 / δ by positivity])
+      _ = δ ^ 3 / 2 := by field_simp; ring
+      _ ≤ δ ^ 3 := by linarith [pow_pos hδ 3]
+  have h3 : η * (Real.log η⁻¹) ^ 2 ≤ 4 * δ ^ 2 := by
+    rw [hη_eq]
+    have hlsq : (Real.log η⁻¹) ^ 2 ≤ (4 * s) ^ 2 := by nlinarith
+    calc (s ^ 4)⁻¹ * (Real.log η⁻¹) ^ 2
+        ≤ (s ^ 4)⁻¹ * (4 * s) ^ 2 := mul_le_mul_of_nonneg_left hlsq (by positivity)
+      _ = 16 / s ^ 2 := by field_simp; ring
+      _ ≤ 16 / (2 / δ) ^ 2 := div_le_div_of_nonneg_left (by norm_num) (by positivity) (by
+          nlinarith [show 0 ≤ 2 / δ by positivity])
+      _ = 4 * δ ^ 2 := by field_simp; ring
+  have h1 : Real.sqrt (η * Real.log η⁻¹) ≤ δ := by
+    refine Real.sqrt_le_iff.mpr ⟨hδ.le, ?_⟩
+    have h1_le_s : 1 ≤ s := by
+      have h4 : (1 : ℝ) ^ 4 ≤ s ^ 4 := by rw [hs4]; linarith
+      by_contra hlt; push_neg at hlt
+      have : s ^ 2 < 1 := by nlinarith
+      nlinarith [sq_nonneg s]
+    rw [hη_eq]
+    calc (s ^ 4)⁻¹ * Real.log η⁻¹
+        ≤ (s ^ 4)⁻¹ * (4 * s) := mul_le_mul_of_nonneg_left hlog_le (by positivity)
+      _ = 4 / s ^ 3 := by field_simp; ring
+      _ ≤ 4 / s ^ 2 := div_le_div_of_nonneg_left (by norm_num) (by positivity) (by nlinarith)
+      _ ≤ 4 / (2 / δ) ^ 2 := div_le_div_of_nonneg_left (by norm_num) (by positivity) (by
+          nlinarith [show 0 ≤ 2 / δ by positivity])
+      _ = δ ^ 2 := by field_simp; ring
+  exact ⟨hlog_ge1, h1, h2, h3⟩
+
+/-- Elementary super-polynomial exponential decay via 4th-degree Taylor term `x⁴ / 24 ≤ exp x`. -/
+lemma exp_neg_div_eta_le {A T η : ℝ} (hA : 0 < A) (hT : 0 < T) (hη0 : 0 < η)
+    (hη1 : η ≤ 1) (hη2 : η ≤ A ^ 4 / (144 * (T + 2))) :
+    Real.exp (-(A / η)) ≤ η / (6 * (T + 2)) * η ^ 2 := by
+  have hx : 0 ≤ A / η := div_nonneg hA.le hη0.le
+  have htay : (A / η) ^ 4 / 24 ≤ Real.exp (A / η) := by
+    have h := Real.sum_le_exp_of_nonneg hx 5
+    have hnn : ∀ i ∈ Finset.range 5, 0 ≤ (A / η) ^ i / (Nat.factorial i : ℝ) := fun i _ =>
+      by positivity
+    have h4 : (A / η) ^ 4 / (Nat.factorial 4 : ℝ) ≤
+        ∑ i ∈ Finset.range 5, (A / η) ^ i / (Nat.factorial i : ℝ) :=
+      Finset.single_le_sum hnn (by decide : 4 ∈ Finset.range 5)
+    norm_num [Nat.factorial] at h4
+    linarith
+  rw [Real.exp_neg]
+  calc (Real.exp (A / η))⁻¹
+      ≤ ((A / η) ^ 4 / 24)⁻¹ := inv_anti₀ (by positivity) htay
+    _ = 24 * η ^ 4 / A ^ 4 := by field_simp; ring
+    _ = (24 * η / A ^ 4) * η ^ 3 := by ring
+    _ ≤ (1 / (6 * (T + 2))) * η ^ 3 := by
+        apply mul_le_mul_of_nonneg_right _ (by positivity)
+        have hmul : 144 * (T + 2) * η ≤ A ^ 4 := by
+          have := mul_le_mul_of_nonneg_left hη2 (show 0 ≤ 144 * (T + 2) by positivity)
+          rwa [mul_div_cancel₀ _ (by positivity)] at this
+        rw [div_le_div_iff₀ (by positivity) (by positivity)]
+        linarith
+    _ = η / (6 * (T + 2)) * η ^ 2 := by ring
+
+/-! ### Part 6c: Deterministic 1-Step Decompositions (Residual, `u`, `u uᵀ`, Fiber) -/
+
+/-- Exact identity `fderiv ℝ Φ p (horizField Φ a p) = matVec (ntkMatrix Φ p) a`. -/
+lemma fderiv_horizField_eq_matVec_ntkMatrix
+    {P N : ℕ} {Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N)}
+    {p : EuclideanSpace ℝ (Fin P)} (hΦ : DifferentiableAt ℝ Φ p)
+    (a : EuclideanSpace ℝ (Fin N)) :
+    fderiv ℝ Φ p (horizField Φ a p) = matVec (ntkMatrix Φ p) a := by
+  ext i
+  have h1 := inner_horizField_eq_inner_fderiv (basisVec i) hΦ (horizField Φ a p)
+  have h2 : inner ℝ (horizField Φ (basisVec i) p) (horizField Φ a p) =
+      (ntkMatrix Φ p *ᵥ a.ofLp) i := by
+    rw [horizField_sum_basis hΦ a.ofLp, inner_sum]
+    simp only [Matrix.mulVec, dotProduct, ntkMatrix, Matrix.of_apply, ntk2]
+    refine Finset.sum_congr rfl fun j _ => by rw [inner_smul_right, mul_comm]
+  have h3 : inner ℝ (basisVec i) (fderiv ℝ Φ p (horizField Φ a p)) =
+      (fderiv ℝ Φ p (horizField Φ a p)) i := by
+    simp [basisVec, PiLp.inner_apply, Pi.single_apply]
+  linarith
+
+/-- Linearity of `horizField Φ · x` in its output-space costate. -/
+lemma horizField_add
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {x : E} (hΦ : DifferentiableAt ℝ Φ x)
+    (a b : EuclideanSpace ℝ (Fin N)) :
+    horizField Φ (a + b) x = horizField Φ a x + horizField Φ b x := by
+  apply ext_inner_right ℝ; intro w
+  rw [inner_add_left, inner_horizField_eq_inner_fderiv _ hΦ w,
+    inner_horizField_eq_inner_fderiv _ hΦ w, inner_horizField_eq_inner_fderiv _ hΦ w,
+    inner_add_left]
+
+lemma horizField_sub
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {x : E} (hΦ : DifferentiableAt ℝ Φ x)
+    (a b : EuclideanSpace ℝ (Fin N)) :
+    horizField Φ (a - b) x = horizField Φ a x - horizField Φ b x := by
+  apply ext_inner_right ℝ; intro w
+  rw [inner_sub_left, inner_horizField_eq_inner_fderiv _ hΦ w,
+    inner_horizField_eq_inner_fderiv _ hΦ w, inner_horizField_eq_inner_fderiv _ hΦ w,
+    inner_sub_left]
+
+lemma horizField_neg
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {x : E} (hΦ : DifferentiableAt ℝ Φ x)
+    (a : EuclideanSpace ℝ (Fin N)) :
+    horizField Φ (-a) x = -horizField Φ a x := by
+  apply ext_inner_right ℝ; intro w
+  rw [inner_neg_left, inner_horizField_eq_inner_fderiv _ hΦ w,
+    inner_horizField_eq_inner_fderiv _ hΦ w, inner_neg_left]
+
+/-- Exact bilinear identity `fderiv (horizField Φ r) z (horizField Φ u z)` projected to `V_z`
+equals `-anisoDrift Φ z K_z (vecOuter u u)` when `r = K_z u`. -/
+lemma neg_vertProj_deriv_horizField_eq_anisoDrift {P N : ℕ}
+    {Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N)}
+    {zp : EuclideanSpace ℝ (Fin P)} (hΦ : ContDiffAt ℝ 2 Φ zp)
+    (u : EuclideanSpace ℝ (Fin N)) :
+    -(vertProj Φ zp (fderiv ℝ (horizField Φ (matVec (ntkMatrix Φ zp) u)) zp (horizField Φ u zp))) =
+      anisoDrift Φ zp (ntkMatrix Φ zp) (vecOuter u u) := by
+  have hd : DifferentiableAt ℝ Φ zp := hΦ.differentiableAt (by norm_num)
+  rw [fderiv_horizField_sum_basis hΦ, horizField_sum_basis hd u.ofLp]
+  simp only [map_sum, map_smul, Finset.sum_apply, Pi.smul_apply]
+  unfold anisoDrift
+  congr 1
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.smul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [smul_smul]
+  congr 1
+  · simp [matVec, Matrix.mulVec, dotProduct, Matrix.mul_apply, vecOuter, Finset.sum_mul]
+  · rfl
+
+/-- Deterministic 1-step residual expansion:
+`r̃' = (I - η K_p) r̃ - η J(θ̃) gNoise + det_r0`, with
+`‖det_r0‖ ≤ C * η * (‖δ‖² + η)`. -/
+lemma step_decomp_residual_local {P N : ℕ}
+    {Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N)}
+    {projP : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin P)}
+    {y : EuclideanSpace ℝ (Fin N)} {z : ℝ → EuclideanSpace ℝ (Fin P)}
+    {SigmaM : Matrix (Fin N) (Fin N) ℝ} {T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃ : ℝ}
+    (sp : FiberTrackSpec Φ projP y z SigmaM T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃)
+    {θ θt θt' : EuclideanSpace ℝ (Fin P)} {g gNoise : EuclideanSpace ℝ (Fin P)}
+    {η cm G : ℝ} (hη0 : 0 ≤ η) (hη1 : η ≤ 1) (hcm : 0 ≤ cm) (hG : ‖g‖ ≤ G)
+    (hθ : ∃ t ∈ Set.Icc 0 T, ‖θ - z t‖ < ρ)
+    (hθt : ∃ t ∈ Set.Icc 0 T, ‖θt - z t‖ < ρ)
+    (hθt' : ∃ t ∈ Set.Icc 0 T, ‖θt' - z t‖ < ρ)
+    (hstep : θt' = θt - η • g)
+    (hshadow : ‖θ - θt‖ ≤ cm * η)
+    (hsplit : g = horizField Φ (Φ θ - y) θ + gNoise)
+    (hδ_small : M₂ * ‖θt - projP θt‖ ≤ Real.sqrt κ / 2) :
+    let zp := projP θt
+    let δ := θt - zp
+    let r := Φ θt - y
+    let r' := Φ θt' - y
+    let det0 := r' - matVec (1 - η • ntkMatrix Φ zp) r + η • fderiv ℝ Φ θt gNoise
+    let Cr0 := M₂ * G ^ 2 + M₁ ^ 2 * (M₁ * cm + M₂ * cm ^ 2) +
+      M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * (2 + cm)
+    ‖det0‖ ≤ Cr0 * η * (‖δ‖ ^ 2 + η) := by
+  intro zp δ r r' det0 Cr0
+  have hzp := sp.hprojP_inTube θt hθt
+  have hfzp := sp.hprojP_fiber θt hθt
+  have hd_θ := (sp.hΦ_C2 θ hθ).differentiableAt (by norm_num)
+  have hd_θt := (sp.hΦ_C2 θt hθt).differentiableAt (by norm_num)
+  have hd_zp := (sp.hΦ_C2 zp hzp).differentiableAt (by norm_num)
+  have hdb := delta_vs_res_bounds sp hθt hδ_small
+  have hr_le : ‖r‖ ≤ (M₁ + Real.sqrt κ / 2) * ‖δ‖ := hdb.2.1
+  set rθ := Φ θ - y
+  have hr_diff : ‖rθ - r‖ ≤ (M₁ * cm + M₂ * cm ^ 2) * η := by
+    have heq : rθ - r = fderiv ℝ Φ θt (θ - θt) + (Φ θ - Φ θt - fderiv ℝ Φ θt (θ - θt)) := by
+      dsimp [rθ, r]; abel
+    rw [heq]
+    calc ‖fderiv ℝ Φ θt (θ - θt) + (Φ θ - Φ θt - fderiv ℝ Φ θt (θ - θt))‖
+        ≤ ‖fderiv ℝ Φ θt (θ - θt)‖ + ‖Φ θ - Φ θt - fderiv ℝ Φ θt (θ - θt)‖ := norm_add_le _ _
+      _ ≤ M₁ * ‖θ - θt‖ + M₂ * ‖θ - θt‖ ^ 2 :=
+          add_le_add
+            ((ContinuousLinearMap.le_opNorm _ _).trans
+              (mul_le_mul_of_nonneg_right (sp.hΦ_d1 θt hθt) (norm_nonneg _)))
+            (sp.hΦ_tay2 θ θt hθ hθt)
+      _ ≤ M₁ * (cm * η) + M₂ * (cm * η) ^ 2 :=
+          add_le_add (mul_le_mul_of_nonneg_left hshadow sp.hM₁)
+            (mul_le_mul_of_nonneg_left (by nlinarith [norm_nonneg (θ - θt)]) sp.hM₂)
+      _ ≤ (M₁ * cm + M₂ * cm ^ 2) * η := by
+          have : η ^ 2 ≤ η := by nlinarith
+          nlinarith [mul_nonneg sp.hM₂ (sq_nonneg cm)]
+  have hRΦ : ‖r' - r + η • fderiv ℝ Φ θt g‖ ≤ M₂ * G ^ 2 * η ^ 2 := by
+    have heq : r' - r + η • fderiv ℝ Φ θt g =
+        Φ θt' - Φ θt - fderiv ℝ Φ θt (θt' - θt) := by
+      have hd : θt' - θt = -(η • g) := by rw [hstep]; abel
+      rw [hd, map_neg, map_smul]; dsimp [r', r]; abel
+    rw [heq]
+    calc ‖Φ θt' - Φ θt - fderiv ℝ Φ θt (θt' - θt)‖
+        ≤ M₂ * ‖θt' - θt‖ ^ 2 := sp.hΦ_tay2 θt' θt hθt' hθt
+      _ = M₂ * (η * ‖g‖) ^ 2 := by
+          have : θt' - θt = -(η • g) := by rw [hstep]; abel
+          rw [this, norm_neg, norm_smul, Real.norm_of_nonneg hη0]
+      _ ≤ M₂ * (η * G) ^ 2 := mul_le_mul_of_nonneg_left (by nlinarith [norm_nonneg g]) sp.hM₂
+      _ = M₂ * G ^ 2 * η ^ 2 := by ring
+  have hJdiff : ‖fderiv ℝ Φ θt (horizField Φ rθ θ) - matVec (ntkMatrix Φ zp) r‖ ≤
+      (M₁ ^ 2 * (M₁ * cm + M₂ * cm ^ 2) +
+        M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * (2 + cm)) * (‖δ‖ ^ 2 + η) := by
+    have hKeq : matVec (ntkMatrix Φ zp) r = fderiv ℝ Φ zp (horizField Φ r zp) :=
+      (fderiv_horizField_eq_matVec_ntkMatrix hd_zp r).symm
+    have hsplitJ : fderiv ℝ Φ θt (horizField Φ rθ θ) - matVec (ntkMatrix Φ zp) r =
+        fderiv ℝ Φ θt (horizField Φ (rθ - r) θ) +
+        fderiv ℝ Φ θt (horizField Φ r θ - horizField Φ r zp) +
+        (fderiv ℝ Φ θt - fderiv ℝ Φ zp) (horizField Φ r zp) := by
+      rw [hKeq, horizField_sub hd_θ rθ r, map_sub, map_sub, ContinuousLinearMap.sub_apply]; abel
+    rw [hsplitJ]
+    have ht1 : ‖fderiv ℝ Φ θt (horizField Φ (rθ - r) θ)‖ ≤
+        M₁ ^ 2 * (M₁ * cm + M₂ * cm ^ 2) * η := by
+      calc ‖fderiv ℝ Φ θt (horizField Φ (rθ - r) θ)‖
+          ≤ M₁ * ‖horizField Φ (rθ - r) θ‖ :=
+            (ContinuousLinearMap.le_opNorm _ _).trans
+              (mul_le_mul_of_nonneg_right (sp.hΦ_d1 θt hθt) (norm_nonneg _))
+        _ ≤ M₁ * (M₁ * ‖rθ - r‖) :=
+            mul_le_mul_of_nonneg_left (norm_horizField_le hd_θ (sp.hΦ_d1 θ hθ) _) sp.hM₁
+        _ ≤ M₁ * (M₁ * ((M₁ * cm + M₂ * cm ^ 2) * η)) :=
+            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hr_diff sp.hM₁) sp.hM₁
+        _ = M₁ ^ 2 * (M₁ * cm + M₂ * cm ^ 2) * η := by ring
+    have hθzp : ‖θ - zp‖ ≤ ‖δ‖ + cm * η := by
+      rw [show θ - zp = (θ - θt) + δ by dsimp [δ]; abel]
+      exact (norm_add_le _ _).trans (by linarith)
+    have ht2 : ‖fderiv ℝ Φ θt (horizField Φ r θ - horizField Φ r zp)‖ ≤
+        M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * (1 + cm) * (‖δ‖ ^ 2 + η) := by
+      have hprod : ‖δ‖ * (‖δ‖ + cm * η) ≤ (1 + cm) * (‖δ‖ ^ 2 + η) := by
+        have ham : ‖δ‖ * η ≤ (‖δ‖ ^ 2 + η ^ 2) / 2 := by nlinarith [sq_nonneg (‖δ‖ - η)]
+        have hη2 : η ^ 2 ≤ η := by nlinarith
+        nlinarith [sq_nonneg ‖δ‖, hcm, hη0]
+      calc ‖fderiv ℝ Φ θt (horizField Φ r θ - horizField Φ r zp)‖
+          ≤ M₁ * (M₂ * ‖r‖ * ‖θ - zp‖) :=
+            (ContinuousLinearMap.le_opNorm _ _).trans
+              (mul_le_mul (sp.hΦ_d1 θt hθt) (sp.hX_lip θ zp r hθ hzp)
+                (norm_nonneg _) sp.hM₁)
+        _ ≤ M₁ * (M₂ * ((M₁ + Real.sqrt κ / 2) * ‖δ‖) * (‖δ‖ + cm * η)) := by
+            apply mul_le_mul_of_nonneg_left _ sp.hM₁
+            exact mul_le_mul (mul_le_mul_of_nonneg_left hr_le sp.hM₂) hθzp (norm_nonneg _)
+              (mul_nonneg sp.hM₂ (mul_nonneg (by positivity [sp.hM₁]) (norm_nonneg _)))
+        _ = M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * (‖δ‖ * (‖δ‖ + cm * η)) := by ring
+        _ ≤ M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * ((1 + cm) * (‖δ‖ ^ 2 + η)) :=
+            mul_le_mul_of_nonneg_left hprod (mul_nonneg (mul_nonneg sp.hM₁ sp.hM₂) (by positivity [sp.hM₁]))
+        _ = _ := by ring
+    have ht3 : ‖(fderiv ℝ Φ θt - fderiv ℝ Φ zp) (horizField Φ r zp)‖ ≤
+        M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * ‖δ‖ ^ 2 := by
+      calc ‖(fderiv ℝ Φ θt - fderiv ℝ Φ zp) (horizField Φ r zp)‖
+          ≤ (M₂ * ‖δ‖) * (M₁ * ‖r‖) :=
+            (ContinuousLinearMap.le_opNorm _ _).trans
+              (mul_le_mul (sp.hΦ_d2 θt zp hθt hzp) (norm_horizField_le hd_zp (sp.hΦ_d1 zp hzp) r)
+                (norm_nonneg _) (mul_nonneg sp.hM₂ (norm_nonneg _)))
+        _ ≤ (M₂ * ‖δ‖) * (M₁ * ((M₁ + Real.sqrt κ / 2) * ‖δ‖)) :=
+            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hr_le sp.hM₁)
+              (mul_nonneg sp.hM₂ (norm_nonneg _))
+        _ = M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * ‖δ‖ ^ 2 := by ring
+    have htri := (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
+    have hnn1 : 0 ≤ M₁ ^ 2 * (M₁ * cm + M₂ * cm ^ 2) * ‖δ‖ ^ 2 := by
+      have : 0 ≤ M₁ * cm + M₂ * cm ^ 2 := by positivity [sp.hM₁, sp.hM₂, hcm]
+      exact mul_nonneg (mul_nonneg (sq_nonneg M₁) this) (sq_nonneg _)
+    have hnn3 : 0 ≤ M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * η := by positivity [sp.hM₁, sp.hM₂, hη0]
+    linarith
+  have hdet_eq : det0 = (r' - r + η • fderiv ℝ Φ θt g) -
+      η • (fderiv ℝ Φ θt (horizField Φ rθ θ) - matVec (ntkMatrix Φ zp) r) := by
+    dsimp [det0]
+    rw [matVec_sub, matVec_one, matVec_smul]
+    have hg : fderiv ℝ Φ θt g = fderiv ℝ Φ θt (horizField Φ rθ θ) + fderiv ℝ Φ θt gNoise := by
+      rw [hsplit, map_add]
+    rw [hg, smul_add, smul_sub]
+    abel
+  rw [hdet_eq]
+  calc ‖(r' - r + η • fderiv ℝ Φ θt g) -
+          η • (fderiv ℝ Φ θt (horizField Φ rθ θ) - matVec (ntkMatrix Φ zp) r)‖
+      ≤ ‖r' - r + η • fderiv ℝ Φ θt g‖ +
+        η * ‖fderiv ℝ Φ θt (horizField Φ rθ θ) - matVec (ntkMatrix Φ zp) r‖ := by
+          rw [sub_eq_add_neg]; refine (norm_add_le _ _).trans (add_le_add le_rfl ?_)
+          rw [norm_neg, norm_smul, Real.norm_of_nonneg hη0]
+    _ ≤ M₂ * G ^ 2 * η ^ 2 +
+        η * ((M₁ ^ 2 * (M₁ * cm + M₂ * cm ^ 2) +
+          M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * (2 + cm)) * (‖δ‖ ^ 2 + η)) :=
+          add_le_add hRΦ (mul_le_mul_of_nonneg_left hJdiff hη0)
+    _ ≤ Cr0 * η * (‖δ‖ ^ 2 + η) := by
+          dsimp [Cr0]
+          nlinarith [mul_nonneg sp.hM₂ (sq_nonneg G), sq_nonneg ‖δ‖, hη0]
+
+/-- Deterministic 1-step slow-fiber expansion:
+`Π(θ̃') - Π(θ̃) = η • anisoDrift z_p K_p (vecOuter u u) - η • DΠ(θ̃)[gNoise] + det_z`,
+with `‖det_z‖ ≤ C_z * (η * ‖δ‖³ + η² * ‖δ‖ + η³)` (for `‖δ‖ ≤ 1, η ≤ 1`). -/
+lemma step_decomp_fiber_local {P N : ℕ}
+    {Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N)}
+    {projP : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin P)}
+    {y : EuclideanSpace ℝ (Fin N)} {z : ℝ → EuclideanSpace ℝ (Fin P)}
+    {SigmaM : Matrix (Fin N) (Fin N) ℝ} {T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃ : ℝ}
+    (sp : FiberTrackSpec Φ projP y z SigmaM T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃)
+    {θ θt θt' : EuclideanSpace ℝ (Fin P)} {g gNoise : EuclideanSpace ℝ (Fin P)}
+    {g0 : EuclideanSpace ℝ (Fin P)}
+    {η cm G G0 Cg1 : ℝ} (hη0 : 0 ≤ η) (hη1 : η ≤ 1) (hcm : 0 ≤ cm)
+    (hG : ‖g‖ ≤ G) (hG0 : ‖g0‖ ≤ G0) (hCg1 : 0 ≤ Cg1)
+    (hθ : ∃ t ∈ Set.Icc 0 T, ‖θ - z t‖ < ρ)
+    (hθt : ∃ t ∈ Set.Icc 0 T, ‖θt - z t‖ < ρ)
+    (hθt' : ∃ t ∈ Set.Icc 0 T, ‖θt' - z t‖ < ρ)
+    (hstep : θt' = θt - η • g)
+    (hshadow : ‖θ - θt‖ ≤ cm * η)
+    (hsplit : g = horizField Φ (Φ θ - y) θ + gNoise)
+    (hg0_orth : g0 ∈ (vertSpace Φ (projP θt))ᗮ)
+    (hg_diff : ‖g - g0‖ ≤ Cg1 * (‖θt - projP θt‖ + η))
+    (hδ1 : ‖θt - projP θt‖ ≤ 1)
+    (hδ_small : M₂ * ‖θt - projP θt‖ ≤ Real.sqrt κ / 2) :
+    let zp := projP θt
+    let δ := θt - zp
+    let r := Φ θt - y
+    let u := matVec (ntkMatrix Φ zp)⁻¹ r
+    let detz := projP θt' - zp - η • anisoDrift Φ zp (ntkMatrix Φ zp) (vecOuter u u) +
+      η • fderiv ℝ projP θt gNoise
+    let Mf := M₁ + Real.sqrt κ / 2
+    let CprojP := LprojP₃ * G ^ 3 + (2⁻¹ : ℝ) * (LprojP₃ * G0 ^ 2 + LprojP₂ * (G + G0) * Cg1)
+    let Cdrift := LprojP₃ * M₁ * (Mf + M₁ * cm + M₂ * cm ^ 2) +
+      LprojP₂ * (M₁ * (M₁ * cm + M₂ * cm ^ 2) + M₂ * Mf * (1 + cm)) +
+      M₂ * (M₁ * cm + M₂ * cm ^ 2) * (1 + cm) +
+      M₃ * Mf * (2 + 2 * cm ^ 2) +
+      M₂ * Mf * cm +
+      M₂ * Mf * (M₁ * M₂ / κ)
+    ‖detz‖ ≤ (CprojP + Cdrift) * (η * ‖δ‖ ^ 3 + η ^ 2 * ‖δ‖ + η ^ 3) := by
+  intro zp δ r u detz Mf CprojP Cdrift
+  have hzp := sp.hprojP_inTube θt hθt
+  have hfzp := sp.hprojP_fiber θt hθt
+  have hd_θ := (sp.hΦ_C2 θ hθ).differentiableAt (by norm_num)
+  have hd_θt := (sp.hΦ_C2 θt hθt).differentiableAt (by norm_num)
+  have hd_zp := (sp.hΦ_C2 zp hzp).differentiableAt (by norm_num)
+  have hK := ntkMatrix_spd_of_surjective hd_zp (sp.hΦ_surj zp hzp hfzp)
+  have hKu : matVec (ntkMatrix Φ zp) u = r := by
+    ext i
+    have := congrFun (show ntkMatrix Φ zp *ᵥ ((ntkMatrix Φ zp)⁻¹ *ᵥ r.ofLp) = r.ofLp by
+      rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (inv_spd_isUnit hK), Matrix.one_mulVec]) i
+    exact this
+  -- Nearest-point projection derivative identities at zp
+  have hprojP_prop : (∀ w, fderiv ℝ projP zp w = vertProj Φ zp w) ∧
+      (∀ w₁ w₂, w₁ ∈ (vertSpace Φ zp)ᗮ → w₂ ∈ (vertSpace Φ zp)ᗮ →
+        fderiv ℝ (fderiv ℝ projP) zp w₂ w₁ = 0) := by
+    have hopen : ∀ᶠ p in Filter.nhds zp, ∃ t ∈ Set.Icc 0 T, ‖p - z t‖ < ρ := by
+      rcases hzp with ⟨t₀, ht₀, hlt⟩
+      exact (Metric.isOpen_ball.mem_nhds (by simpa [Metric.mem_ball, dist_eq_norm] using hlt)).mono
+        fun p hp => ⟨t₀, ht₀, by simpa [Metric.mem_ball, dist_eq_norm] using hp⟩
+    exact fderiv_proj_eq_vertProj_and_fderiv2_horiz_eq_zero
+      (sp.hΦ_C2 zp hzp) (sp.hΦ_surj zp hzp hfzp) (sp.hprojP_C2 zp hzp)
+      (sp.hprojP_id zp hzp hfzp) (hopen.mono fun p hp => sp.hprojP_fiber p hp)
+      (hopen.mono fun p hp => sp.hprojP_orth p hp)
+  have hδ_orth : δ ∈ (vertSpace Φ zp)ᗮ := by
+    rw [Submodule.mem_orthogonal]; intro v hv
+    rw [real_inner_comm, show δ = -(zp - θt) by dsimp [δ, zp]; abel, inner_neg_left,
+      sp.hprojP_orth θt hθt v hv, neg_zero]
+  have hX_orth : ∀ a : EuclideanSpace ℝ (Fin N), horizField Φ a zp ∈ (vertSpace Φ zp)ᗮ := by
+    intro a; rw [Submodule.mem_orthogonal]; intro v hv
+    rw [real_inner_comm, inner_horizField_eq_inner_fderiv a hd_zp v,
+      show fderiv ℝ Φ zp v = 0 from hv, inner_zero_right]
+  have hdb := delta_vs_res_bounds sp hθt hδ_small
+  have hr_le : ‖r‖ ≤ Mf * ‖δ‖ := hdb.2.1
+  have hδ_u : ‖δ - horizField Φ u zp‖ ≤ (M₁ * M₂ / κ) * ‖δ‖ ^ 2 := hdb.2.2.2
+  have hMf_nn : 0 ≤ Mf := by dsimp [Mf]; positivity [sp.hM₁]
+  set rθ := Φ θ - y
+  have hr_diff : ‖rθ - r‖ ≤ (M₁ * cm + M₂ * cm ^ 2) * η := by
+    have heq : rθ - r = fderiv ℝ Φ θt (θ - θt) + (Φ θ - Φ θt - fderiv ℝ Φ θt (θ - θt)) := by
+      dsimp [rθ, r]; abel
+    rw [heq]
+    calc ‖_‖
+        ≤ M₁ * ‖θ - θt‖ + M₂ * ‖θ - θt‖ ^ 2 :=
+          (norm_add_le _ _).trans (add_le_add
+            ((ContinuousLinearMap.le_opNorm _ _).trans
+              (mul_le_mul_of_nonneg_right (sp.hΦ_d1 θt hθt) (norm_nonneg _)))
+            (sp.hΦ_tay2 θ θt hθ hθt))
+      _ ≤ M₁ * (cm * η) + M₂ * (cm * η) ^ 2 :=
+          add_le_add (mul_le_mul_of_nonneg_left hshadow sp.hM₁)
+            (mul_le_mul_of_nonneg_left (by nlinarith [norm_nonneg (θ - θt)]) sp.hM₂)
+      _ ≤ (M₁ * cm + M₂ * cm ^ 2) * η := by
+          have : η ^ 2 ≤ η := by nlinarith
+          nlinarith [mul_nonneg sp.hM₂ (sq_nonneg cm)]
+  have hθzp : ‖θ - zp‖ ≤ ‖δ‖ + cm * η := by
+    rw [show θ - zp = (θ - θt) + δ by dsimp [δ]; abel]
+    exact (norm_add_le _ _).trans (by linarith)
+  -- Step 1: R_Π = Π(θ̃') - Π(θ̃) + η DΠ(θ̃)[g] ≤ CΠ (η² ‖δ‖ + η³)
+  have hRprojP : ‖projP θt' - zp + η • fderiv ℝ projP θt g‖ ≤ CprojP * (η * ‖δ‖ ^ 3 + η ^ 2 * ‖δ‖ + η ^ 3) := by
+    have hd2_g : ‖fderiv ℝ (fderiv ℝ projP) θt g g‖ ≤
+        (LprojP₃ * G0 ^ 2 + LprojP₂ * (G + G0) * Cg1) * (‖δ‖ + η) := by
+      have h0 : fderiv ℝ (fderiv ℝ projP) zp g0 g0 = 0 := hprojP_prop.2 g0 g0 hg0_orth hg0_orth
+      have hsp : fderiv ℝ (fderiv ℝ projP) θt g g =
+          (fderiv ℝ (fderiv ℝ projP) θt - fderiv ℝ (fderiv ℝ projP) zp) g0 g0 +
+          fderiv ℝ (fderiv ℝ projP) θt (g - g0) g +
+          fderiv ℝ (fderiv ℝ projP) θt g0 (g - g0) := by
+        simp only [ContinuousLinearMap.sub_apply, map_sub, h0]; abel
+      rw [hsp]
+      have ht1 : ‖(fderiv ℝ (fderiv ℝ projP) θt - fderiv ℝ (fderiv ℝ projP) zp) g0 g0‖ ≤
+          LprojP₃ * ‖δ‖ * G0 ^ 2 := by
+        calc ‖_‖
+            ≤ ‖(fderiv ℝ (fderiv ℝ projP) θt - fderiv ℝ (fderiv ℝ projP) zp) g0‖ * ‖g0‖ :=
+              ContinuousLinearMap.le_opNorm _ _
+          _ ≤ (‖fderiv ℝ (fderiv ℝ projP) θt - fderiv ℝ (fderiv ℝ projP) zp‖ * ‖g0‖) * ‖g0‖ :=
+              mul_le_mul_of_nonneg_right (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
+          _ ≤ ((LprojP₃ * ‖δ‖) * G0) * G0 := by
+              have hsub := sp.hprojP_d2_lip θt zp hθt hzp
+              exact mul_le_mul
+                (mul_le_mul hsub hG0 (norm_nonneg _) (mul_nonneg sp.hLprojP₃ (norm_nonneg _)))
+                hG0 (norm_nonneg _) (mul_nonneg (mul_nonneg sp.hLprojP₃ (norm_nonneg _)) (le_trans (norm_nonneg _) hG0))
+          _ = LprojP₃ * ‖δ‖ * G0 ^ 2 := by ring
+      have ht2 : ‖fderiv ℝ (fderiv ℝ projP) θt (g - g0) g‖ ≤ LprojP₂ * ‖g - g0‖ * G := by
+        calc ‖_‖
+            ≤ ‖fderiv ℝ (fderiv ℝ projP) θt (g - g0)‖ * ‖g‖ := ContinuousLinearMap.le_opNorm _ _
+          _ ≤ (LprojP₂ * ‖g - g0‖) * G :=
+              mul_le_mul ((ContinuousLinearMap.le_opNorm _ _).trans
+                (mul_le_mul_of_nonneg_right (sp.hprojP_d2_norm θt hθt) (norm_nonneg _)))
+                hG (norm_nonneg _) (mul_nonneg sp.hLprojP₂ (norm_nonneg _))
+          _ = LprojP₂ * ‖g - g0‖ * G := by ring
+      have ht3 : ‖fderiv ℝ (fderiv ℝ projP) θt g0 (g - g0)‖ ≤ LprojP₂ * G0 * ‖g - g0‖ := by
+        calc ‖_‖
+            ≤ ‖fderiv ℝ (fderiv ℝ projP) θt g0‖ * ‖g - g0‖ := ContinuousLinearMap.le_opNorm _ _
+          _ ≤ (LprojP₂ * G0) * ‖g - g0‖ :=
+              mul_le_mul_of_nonneg_right ((ContinuousLinearMap.le_opNorm _ _).trans
+                (mul_le_mul (sp.hprojP_d2_norm θt hθt) hG0 (norm_nonneg _) sp.hLprojP₂)) (norm_nonneg _)
+          _ = LprojP₂ * G0 * ‖g - g0‖ := by ring
+      have htri := (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
+      have hG_nn := le_trans (norm_nonneg g) hG
+      have hG0_nn := le_trans (norm_nonneg g0) hG0
+      calc ‖fderiv ℝ (fderiv ℝ projP) θt g g‖
+          ≤ LprojP₃ * ‖δ‖ * G0 ^ 2 + LprojP₂ * (G + G0) * ‖g - g0‖ := by linarith
+        _ ≤ LprojP₃ * (‖δ‖ + η) * G0 ^ 2 + LprojP₂ * (G + G0) * (Cg1 * (‖δ‖ + η)) :=
+            add_le_add (by nlinarith [sp.hLprojP₃, sq_nonneg G0])
+              (mul_le_mul_of_nonneg_left hg_diff (mul_nonneg sp.hLprojP₂ (add_nonneg hG_nn hG0_nn)))
+        _ = (LprojP₃ * G0 ^ 2 + LprojP₂ * (G + G0) * Cg1) * (‖δ‖ + η) := by ring
+    have hsp : projP θt' - zp + η • fderiv ℝ projP θt g =
+        (projP θt' - projP θt - fderiv ℝ projP θt (θt' - θt) -
+          (2⁻¹ : ℝ) • fderiv ℝ (fderiv ℝ projP) θt (θt' - θt) (θt' - θt)) +
+        (2⁻¹ * η ^ 2) • fderiv ℝ (fderiv ℝ projP) θt g g := by
+      have hd : θt' - θt = -(η • g) := by rw [hstep]; abel
+      rw [hd, map_neg, map_smul, map_neg, map_smul, ContinuousLinearMap.neg_apply,
+        ContinuousLinearMap.smul_apply, map_neg, map_smul, neg_neg, smul_smul, smul_smul]
+      dsimp [zp]; rw [show (2⁻¹ : ℝ) * (η * η) = 2⁻¹ * η ^ 2 by ring]; abel
+    rw [hsp]
+    have ht3 : ‖projP θt' - projP θt - fderiv ℝ projP θt (θt' - θt) -
+        (2⁻¹ : ℝ) • fderiv ℝ (fderiv ℝ projP) θt (θt' - θt) (θt' - θt)‖ ≤ LprojP₃ * G ^ 3 * η ^ 3 := by
+      calc ‖_‖
+          ≤ LprojP₃ * ‖θt' - θt‖ ^ 3 := sp.hprojP_tay3 θt' θt hθt' hθt
+        _ = LprojP₃ * (η * ‖g‖) ^ 3 := by
+            rw [show θt' - θt = -(η • g) by rw [hstep]; abel, norm_neg, norm_smul,
+              Real.norm_of_nonneg hη0]
+        _ ≤ LprojP₃ * (η * G) ^ 3 :=
+            mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_left hG hη0) 3) sp.hLprojP₃
+        _ = LprojP₃ * G ^ 3 * η ^ 3 := by ring
+    have hq : ‖(2⁻¹ * η ^ 2) • fderiv ℝ (fderiv ℝ projP) θt g g‖ ≤
+        (2⁻¹ : ℝ) * (LprojP₃ * G0 ^ 2 + LprojP₂ * (G + G0) * Cg1) * (η ^ 2 * ‖δ‖ + η ^ 3) := by
+      rw [norm_smul, Real.norm_of_nonneg (by positivity)]
+      have := mul_le_mul_of_nonneg_left hd2_g (show 0 ≤ 2⁻¹ * η ^ 2 by positivity)
+      linarith
+    have htri := norm_add_le _ _
+    have hnn : 0 ≤ CprojP * (η * ‖δ‖ ^ 3) := by
+      dsimp [CprojP]
+      have hG_nn := le_trans (norm_nonneg g) hG
+      have hG0_nn := le_trans (norm_nonneg g0) hG0
+      positivity [sp.hLprojP₂, sp.hLprojP₃]
+    have hnn1 : 0 ≤ LprojP₃ * G ^ 3 * (η ^ 2 * ‖δ‖) := by
+      have hG_nn := le_trans (norm_nonneg g) hG; positivity [sp.hLprojP₃]
+    dsimp [CprojP] at hnn ⊢; linarith
+  -- Step 2: ‖DΠ(θ̃)[gBar] - P_{V_{z_p}}(D X_r(z_p)[X_u(z_p)])‖ ≤ Cdrift * (‖δ‖³ + η ‖δ‖ + η²)
+  set gBar := horizField Φ rθ θ
+  have hdrift : ‖fderiv ℝ projP θt gBar -
+      vertProj Φ zp (fderiv ℝ (horizField Φ r) zp (horizField Φ u zp))‖ ≤
+      Cdrift * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2) := by
+    have hPV_g0 : vertProj Φ zp (horizField Φ r zp) = 0 :=
+      (Submodule.starProjection_apply_eq_zero_iff (vertSpace Φ zp)).mpr (hX_orth r)
+    have hD2_g0 : fderiv ℝ (fderiv ℝ projP) zp δ (horizField Φ r zp) = 0 :=
+      hprojP_prop.2 (horizField Φ r zp) δ (hX_orth r) hδ_orth
+    have hPV_rr : vertProj Φ zp (horizField Φ (rθ - r) zp) = 0 :=
+      (Submodule.starProjection_apply_eq_zero_iff (vertSpace Φ zp)).mpr (hX_orth (rθ - r))
+    have hsplitD : fderiv ℝ projP θt gBar -
+        vertProj Φ zp (fderiv ℝ (horizField Φ r) zp (horizField Φ u zp)) =
+        (fderiv ℝ projP θt - fderiv ℝ projP zp - fderiv ℝ (fderiv ℝ projP) zp δ) gBar +
+        fderiv ℝ (fderiv ℝ projP) zp δ (gBar - horizField Φ r zp) +
+        vertProj Φ zp (horizField Φ (rθ - r) θ - horizField Φ (rθ - r) zp) +
+        vertProj Φ zp (horizField Φ r θ - horizField Φ r zp - fderiv ℝ (horizField Φ r) zp (θ - zp)) +
+        vertProj Φ zp (fderiv ℝ (horizField Φ r) zp (θ - θt)) +
+        vertProj Φ zp (fderiv ℝ (horizField Φ r) zp (δ - horizField Φ u zp)) := by
+      have hm1 : fderiv ℝ projP zp gBar = vertProj Φ zp gBar := hprojP_prop.1 gBar
+      have hm2 : gBar = horizField Φ (rθ - r) θ + horizField Φ r θ := by
+        dsimp [gBar]; rw [← horizField_add hd_θ (rθ - r) r, sub_add_cancel]
+      have hm3 : fderiv ℝ (horizField Φ r) zp (θ - zp) =
+          fderiv ℝ (horizField Φ r) zp (θ - θt) + fderiv ℝ (horizField Φ r) zp δ := by
+        rw [show θ - zp = (θ - θt) + δ by dsimp [δ]; abel, map_add]
+      have hm4 : fderiv ℝ (horizField Φ r) zp δ =
+          fderiv ℝ (horizField Φ r) zp (δ - horizField Φ u zp) +
+          fderiv ℝ (horizField Φ r) zp (horizField Φ u zp) := by
+        rw [← map_add, sub_add_cancel]
+      simp only [ContinuousLinearMap.sub_apply, map_sub, map_add, hD2_g0, hPV_g0, hPV_rr,
+        hm1, hm2, hm3, hm4, sub_zero, add_zero]
+      abel
+    rw [hsplitD]
+    have hgBar_le : ‖gBar‖ ≤ M₁ * (Mf * ‖δ‖ + (M₁ * cm + M₂ * cm ^ 2) * η) := by
+      have hrθ_le : ‖rθ‖ ≤ ‖r‖ + ‖rθ - r‖ := by
+        have := norm_add_le r (rθ - r); simpa using this
+      calc ‖gBar‖ ≤ M₁ * ‖rθ‖ := norm_horizField_le hd_θ (sp.hΦ_d1 θ hθ) rθ
+        _ ≤ M₁ * (Mf * ‖δ‖ + (M₁ * cm + M₂ * cm ^ 2) * η) :=
+            mul_le_mul_of_nonneg_left (by linarith) sp.hM₁
+    have hgb_sub : ‖gBar - horizField Φ r zp‖ ≤
+        (M₁ * (M₁ * cm + M₂ * cm ^ 2) + M₂ * Mf * (1 + cm)) * (‖δ‖ ^ 2 + η) := by
+      have hsp : gBar - horizField Φ r zp =
+          horizField Φ (rθ - r) θ + (horizField Φ r θ - horizField Φ r zp) := by
+        dsimp [gBar]; rw [← horizField_sub hd_θ rθ r]; abel
+      rw [hsp]
+      have hprod : ‖δ‖ * (‖δ‖ + cm * η) ≤ (1 + cm) * (‖δ‖ ^ 2 + η) := by
+        have ham : ‖δ‖ * η ≤ (‖δ‖ ^ 2 + η ^ 2) / 2 := by nlinarith [sq_nonneg (‖δ‖ - η)]
+        have hη2 : η ^ 2 ≤ η := by nlinarith
+        nlinarith [sq_nonneg ‖δ‖, hcm, hη0]
+      calc ‖horizField Φ (rθ - r) θ + (horizField Φ r θ - horizField Φ r zp)‖
+          ≤ M₁ * ‖rθ - r‖ + M₂ * ‖r‖ * ‖θ - zp‖ :=
+            (norm_add_le _ _).trans (add_le_add (norm_horizField_le hd_θ (sp.hΦ_d1 θ hθ) _)
+              (sp.hX_lip θ zp r hθ hzp))
+        _ ≤ M₁ * ((M₁ * cm + M₂ * cm ^ 2) * η) + M₂ * (Mf * ‖δ‖) * (‖δ‖ + cm * η) :=
+            add_le_add (mul_le_mul_of_nonneg_left hr_diff sp.hM₁)
+              (mul_le_mul (mul_le_mul_of_nonneg_left hr_le sp.hM₂) hθzp (norm_nonneg _)
+                (mul_nonneg sp.hM₂ (mul_nonneg hMf_nn (norm_nonneg _))))
+        _ ≤ M₁ * (M₁ * cm + M₂ * cm ^ 2) * (‖δ‖ ^ 2 + η) +
+            M₂ * Mf * ((1 + cm) * (‖δ‖ ^ 2 + η)) :=
+            add_le_add (by
+              have hc : 0 ≤ M₁ * (M₁ * cm + M₂ * cm ^ 2) := by positivity [sp.hM₁, sp.hM₂, hcm]
+              nlinarith [sq_nonneg ‖δ‖])
+              (by
+                rw [show M₂ * (Mf * ‖δ‖) * (‖δ‖ + cm * η) = M₂ * Mf * (‖δ‖ * (‖δ‖ + cm * η)) by ring]
+                exact mul_le_mul_of_nonneg_left hprod (mul_nonneg sp.hM₂ hMf_nn))
+        _ = _ := by ring
+    have ha1 : ‖(fderiv ℝ projP θt - fderiv ℝ projP zp - fderiv ℝ (fderiv ℝ projP) zp δ) gBar‖ ≤
+        LprojP₃ * M₁ * (Mf + M₁ * cm + M₂ * cm ^ 2) * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2) := by
+      have hc1 : ‖δ‖ ^ 2 * ‖δ‖ = ‖δ‖ ^ 3 := by ring
+      have hc2 : ‖δ‖ ^ 2 * η ≤ η * ‖δ‖ := by nlinarith [norm_nonneg δ, hδ1]
+      calc ‖_‖
+          ≤ (LprojP₃ * ‖δ‖ ^ 2) * ‖gBar‖ :=
+            (ContinuousLinearMap.le_opNorm _ _).trans
+              (mul_le_mul_of_nonneg_right (sp.hprojP_d1_tay2 θt zp hθt hzp) (norm_nonneg _))
+        _ ≤ (LprojP₃ * ‖δ‖ ^ 2) * (M₁ * (Mf * ‖δ‖ + (M₁ * cm + M₂ * cm ^ 2) * η)) :=
+            mul_le_mul_of_nonneg_left hgBar_le (by positivity [sp.hLprojP₃])
+        _ = LprojP₃ * M₁ * (Mf * ‖δ‖ ^ 3 + (M₁ * cm + M₂ * cm ^ 2) * (‖δ‖ ^ 2 * η)) := by ring
+        _ ≤ LprojP₃ * M₁ * ((Mf + M₁ * cm + M₂ * cm ^ 2) * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2)) := by
+            apply mul_le_mul_of_nonneg_left _ (mul_nonneg sp.hLprojP₃ sp.hM₁)
+            have hc3 : 0 ≤ M₁ * cm + M₂ * cm ^ 2 := by positivity [sp.hM₁, sp.hM₂, hcm]
+            nlinarith [pow_nonneg (norm_nonneg δ) 3, mul_nonneg hη0 (norm_nonneg δ), sq_nonneg η, hc2]
+        _ = _ := by ring
+    have ha2 : ‖fderiv ℝ (fderiv ℝ projP) zp δ (gBar - horizField Φ r zp)‖ ≤
+        LprojP₂ * (M₁ * (M₁ * cm + M₂ * cm ^ 2) + M₂ * Mf * (1 + cm)) *
+          (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2) := by
+      calc ‖_‖
+          ≤ (LprojP₂ * ‖δ‖) * ‖gBar - horizField Φ r zp‖ :=
+            (ContinuousLinearMap.le_opNorm _ _).trans
+              (mul_le_mul_of_nonneg_right ((ContinuousLinearMap.le_opNorm _ _).trans
+                (mul_le_mul_of_nonneg_right (sp.hprojP_d2_norm zp hzp) (norm_nonneg _))) (norm_nonneg _))
+        _ ≤ (LprojP₂ * ‖δ‖) * ((M₁ * (M₁ * cm + M₂ * cm ^ 2) + M₂ * Mf * (1 + cm)) * (‖δ‖ ^ 2 + η)) :=
+            mul_le_mul_of_nonneg_left hgb_sub (mul_nonneg sp.hLprojP₂ (norm_nonneg _))
+        _ = LprojP₂ * (M₁ * (M₁ * cm + M₂ * cm ^ 2) + M₂ * Mf * (1 + cm)) * (‖δ‖ ^ 3 + η * ‖δ‖) := by ring
+        _ ≤ _ := by
+            apply mul_le_mul_of_nonneg_left (by nlinarith [sq_nonneg η])
+            positivity [sp.hLprojP₂, sp.hM₁, sp.hM₂, hMf_nn, hcm]
+    have ha3 : ‖vertProj Φ zp (horizField Φ (rθ - r) θ - horizField Φ (rθ - r) zp)‖ ≤
+        M₂ * (M₁ * cm + M₂ * cm ^ 2) * (1 + cm) * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2) := by
+      calc ‖_‖
+          ≤ ‖horizField Φ (rθ - r) θ - horizField Φ (rθ - r) zp‖ :=
+            Submodule.norm_starProjection_apply_le _ _
+        _ ≤ M₂ * ‖rθ - r‖ * ‖θ - zp‖ := sp.hX_lip θ zp (rθ - r) hθ hzp
+        _ ≤ M₂ * ((M₁ * cm + M₂ * cm ^ 2) * η) * (‖δ‖ + cm * η) :=
+            mul_le_mul (mul_le_mul_of_nonneg_left hr_diff sp.hM₂) hθzp (norm_nonneg _)
+              (by positivity [sp.hM₁, sp.hM₂, hcm, hη0])
+        _ ≤ M₂ * (M₁ * cm + M₂ * cm ^ 2) * (1 + cm) * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2) := by
+            have hcc : 0 ≤ M₂ * (M₁ * cm + M₂ * cm ^ 2) := by positivity [sp.hM₁, sp.hM₂, hcm]
+            nlinarith [pow_nonneg (norm_nonneg δ) 3, mul_nonneg hη0 (norm_nonneg δ), sq_nonneg η, hcm]
+    have ha4 : ‖vertProj Φ zp (horizField Φ r θ - horizField Φ r zp -
+        fderiv ℝ (horizField Φ r) zp (θ - zp))‖ ≤
+        M₃ * Mf * (2 + 2 * cm ^ 2) * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2) := by
+      have hsq : ‖θ - zp‖ ^ 2 ≤ 2 * ‖δ‖ ^ 2 + 2 * cm ^ 2 * η ^ 2 := by
+        nlinarith [sq_nonneg (‖δ‖ - cm * η), norm_nonneg (θ - zp), hθzp]
+      have hηd : ‖δ‖ * η ^ 2 ≤ η * ‖δ‖ := by nlinarith [norm_nonneg δ, hη0, hη1]
+      calc ‖_‖
+          ≤ M₃ * ‖r‖ * ‖θ - zp‖ ^ 2 :=
+            (Submodule.norm_starProjection_apply_le _ _).trans (sp.hX_tay2 θ zp r hθ hzp)
+        _ ≤ M₃ * (Mf * ‖δ‖) * (2 * ‖δ‖ ^ 2 + 2 * cm ^ 2 * η ^ 2) :=
+            mul_le_mul (mul_le_mul_of_nonneg_left hr_le sp.hM₃) hsq (sq_nonneg _)
+              (by positivity [sp.hM₃, hMf_nn])
+        _ ≤ M₃ * Mf * (2 + 2 * cm ^ 2) * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2) := by
+            apply mul_le_mul_of_nonneg_left _ (mul_nonneg sp.hM₃ hMf_nn)
+            nlinarith [pow_nonneg (norm_nonneg δ) 3, mul_nonneg hη0 (norm_nonneg δ), sq_nonneg η, hηd, sq_nonneg cm]
+    have ha5 : ‖vertProj Φ zp (fderiv ℝ (horizField Φ r) zp (θ - θt))‖ ≤
+        M₂ * Mf * cm * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2) := by
+      calc ‖_‖
+          ≤ (M₂ * ‖r‖) * ‖θ - θt‖ :=
+            (Submodule.norm_starProjection_apply_le _ _).trans
+              ((ContinuousLinearMap.le_opNorm _ _).trans
+                (mul_le_mul_of_nonneg_right (sp.hX_d1 zp r hzp) (norm_nonneg _)))
+        _ ≤ (M₂ * (Mf * ‖δ‖)) * (cm * η) :=
+            mul_le_mul (mul_le_mul_of_nonneg_left hr_le sp.hM₂) hshadow (norm_nonneg _)
+              (by positivity [sp.hM₂, hMf_nn])
+        _ = M₂ * Mf * cm * (η * ‖δ‖) := by ring
+        _ ≤ _ := mul_le_mul_of_nonneg_left (by nlinarith [pow_nonneg (norm_nonneg δ) 3, sq_nonneg η])
+            (by positivity [sp.hM₂, hMf_nn, hcm])
+    have ha6 : ‖vertProj Φ zp (fderiv ℝ (horizField Φ r) zp (δ - horizField Φ u zp))‖ ≤
+        M₂ * Mf * (M₁ * M₂ / κ) * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2) := by
+      calc ‖_‖
+          ≤ (M₂ * ‖r‖) * ‖δ - horizField Φ u zp‖ :=
+            (Submodule.norm_starProjection_apply_le _ _).trans
+              ((ContinuousLinearMap.le_opNorm _ _).trans
+                (mul_le_mul_of_nonneg_right (sp.hX_d1 zp r hzp) (norm_nonneg _)))
+        _ ≤ (M₂ * (Mf * ‖δ‖)) * ((M₁ * M₂ / κ) * ‖δ‖ ^ 2) :=
+            mul_le_mul (mul_le_mul_of_nonneg_left hr_le sp.hM₂) hδ_u (norm_nonneg _)
+              (by positivity [sp.hM₂, hMf_nn])
+        _ = M₂ * Mf * (M₁ * M₂ / κ) * ‖δ‖ ^ 3 := by ring
+        _ ≤ _ := mul_le_mul_of_nonneg_left (by nlinarith [mul_nonneg hη0 (norm_nonneg δ), sq_nonneg η])
+            (by positivity [sp.hM₁, sp.hM₂, hMf_nn, sp.hκ])
+    have htri := (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans
+      (add_le_add ((norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans
+        (add_le_add (norm_add_le _ _) le_rfl)) le_rfl)) le_rfl)) le_rfl)
+    dsimp [Cdrift]; linarith
+  -- Combine Steps 1 and 2
+  have hdet_eq : detz = (projP θt' - zp + η • fderiv ℝ projP θt g) -
+      η • (fderiv ℝ projP θt gBar - vertProj Φ zp (fderiv ℝ (horizField Φ r) zp (horizField Φ u zp))) := by
+    dsimp [detz]
+    have hA : anisoDrift Φ zp (ntkMatrix Φ zp) (vecOuter u u) =
+        -(vertProj Φ zp (fderiv ℝ (horizField Φ r) zp (horizField Φ u zp))) := by
+      rw [← hKu]; exact (neg_vertProj_deriv_horizField_eq_anisoDrift (sp.hΦ_C2 zp hzp) u).symm
+    rw [hA, hsplit, map_add, smul_add, smul_neg, smul_sub]
+    abel
+  rw [hdet_eq]
+  calc ‖_‖
+      ≤ ‖projP θt' - zp + η • fderiv ℝ projP θt g‖ +
+        η * ‖fderiv ℝ projP θt gBar - vertProj Φ zp (fderiv ℝ (horizField Φ r) zp (horizField Φ u zp))‖ := by
+          rw [sub_eq_add_neg]; refine (norm_add_le _ _).trans (add_le_add le_rfl ?_)
+          rw [norm_neg, norm_smul, Real.norm_of_nonneg hη0]
+    _ ≤ CprojP * (η * ‖δ‖ ^ 3 + η ^ 2 * ‖δ‖ + η ^ 3) +
+        η * (Cdrift * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2)) :=
+          add_le_add hRprojP (mul_le_mul_of_nonneg_left hdrift hη0)
+    _ = (CprojP + Cdrift) * (η * ‖δ‖ ^ 3 + η ^ 2 * ‖δ‖ + η ^ 3) := by ring
 
 end TheoryLab.NNSubRiemannian.O37
