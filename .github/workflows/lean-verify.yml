@@ -74,14 +74,15 @@ jobs:
         run: |
           set +e
           rm -f /tmp/o37_mark.txt /tmp/o37_diag.log
-          lake build 2>&1 | tee /tmp/lake_build.log
+          echo "lake build started at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          timeout 600 lake build 2>&1 | tee /tmp/lake_build.log
           RC=${PIPESTATUS[0]}
-          if [ "$RC" -ne 0 ] && grep -q "code 134" /tmp/lake_build.log; then
-            echo "Detected Lean exit code 134 — running O37 marker diagnostic..."
+          echo "lake build exited with RC=$RC at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          if [ "$RC" -ne 0 ] && { [ "$RC" -eq 124 ] || [ "$RC" -eq 134 ] || grep -q "code 134" /tmp/lake_build.log; }; then
+            echo "Detected Lean exit code $RC (timeout or stack overflow) — running O37 marker diagnostic..."
             python3 - <<'PY'
           import pathlib
           src = pathlib.Path("TheoryLab/NNSubRiemannian/O37AnisotropicFiberDrift.lean").read_text(encoding="utf-8")
-          # Test markers across Part 6c, 7a, 7b, 7c
           needles = [
               ("  -- Handle `P = 0` trivially", "5340_P0"),
               ("  -- Choose `δ₀ > 0` small enough", "5355_delta0"),
@@ -89,23 +90,39 @@ jobs:
               ("  -- Step-level radii", "5445_radii"),
               ("  -- Deterministic reference matrices", "5550_Kstar"),
               ("  have hgood_geom :", "5640_hgood_geom"),
-              ("      have hle : Rδ + Rz ≤ δ₀ * Dsum", "5660_hle1"),
-              ("      have hle : cm * η + Rδ + Rz ≤ δ₀ * Dsum", "5675_hle2"),
-              ("    have hδ_1 :", "5695_hd1"),
-              ("    have hδ_sm :", "5705_hdsm"),
-              ("    have hg_le :", "5780_hgle"),
               ("  have hBE_le :", "5900_hBE"),
               ("  have hBR_le :", "5960_hBR"),
               ("  have hBZ_le :", "6070_hBZ"),
               ("  have hBL_le :", "6395_hBL"),
               ("  have hgood_all :", "6430_hgood_all"),
-              ("          -- 3) Fast residual bound:", "6695_ind_hr1"),
-              ("          -- 4) Normal-offset bound:", "6870_ind_hd1"),
-              ("                -- Bound Term 2:", "7150_ind_hT2"),
-              ("                -- Combine all 7 terms via triangle inequality!", "7700_ind_htri7"),
-              ("    have hgron := TheoryLab.Support.discrete_gronwall_exp", "7725_ind_gronwall"),
-              ("    rcases hbad with ⟨k, hk, hgt⟩", "7735_after_hgood_all"),
-              ("  -- Final union bound:", "7755_union"),
+              ("          have hen_eq :", "6595_hen_eq"),
+              ("          have hu_step :", "6608_hu_step"),
+              ("          -- 1) Momentum bound:", "6693_ind_hm1"),
+              ("          -- 2) Energy bound:", "6698_ind_hen1"),
+              ("              have hstep_sum :", "6706_hstep_sum"),
+              ("            have hV_eq :", "6806_hV_eq"),
+              ("            have hgoodE :", "6822_hgoodE"),
+              ("            have hsum_le :", "6846_hsum_le"),
+              ("          -- 3) Fast residual bound:", "6873_ind_hr1"),
+              ("            have hR_le :", "6904_hR_le"),
+              ("            have hM_part :", "6969_hM_part"),
+              ("            have hD_part :", "6999_hD_part"),
+              ("          -- 4) Normal-offset bound:", "7056_ind_hd1"),
+              ("          -- 5) Slow-fiber tracking bound", "7128_ind_hz1"),
+              ("            have hrec :", "7153_hrec"),
+              ("                have hstep_z :", "7193_hstep_z"),
+              ("                have htel_z :", "7248_htel_z"),
+              ("                -- Bound Term 1:", "7297_hT1"),
+              ("                -- Bound Term 2:", "7365_hT2"),
+              ("                -- Bound Term 3:", "7429_hT3"),
+              ("                -- Bound Term 4:", "7510_hT4"),
+              ("                -- Bound Term 5:", "7717_hT5"),
+              ("                -- Bound Term 6:", "7805_hT6"),
+              ("                -- Bound Term 7:", "7853_hT7"),
+              ("                -- Combine all 7 terms via triangle inequality!", "7920_htri7"),
+              ("            have hgron := TheoryLab.Support.discrete_gronwall_exp", "7943_hgron"),
+              ("    rcases hbad with ⟨k, hk, hgt⟩", "7955_after_hgood_all"),
+              ("  -- Final union bound:", "7973_union"),
           ]
           for needle, tag in needles:
               idx = src.find(needle)
@@ -117,7 +134,7 @@ jobs:
                   src = src[:ls] + f'{ind}run_tac (IO.FS.writeFile "/tmp/o37_mark.txt" "{tag}\\n")\n' + src[ls:]
           pathlib.Path("/tmp/o37_diag.lean").write_text(src, encoding="utf-8")
           PY
-            timeout 900 lake env lean /tmp/o37_diag.lean > /tmp/o37_diag.log 2>&1 || true
+            timeout 300 lake env lean /tmp/o37_diag.lean > /tmp/o37_diag.log 2>&1 || true
             echo "Last marker reached:"
             cat /tmp/o37_mark.txt 2>/dev/null || echo "(no marker written)"
           fi
