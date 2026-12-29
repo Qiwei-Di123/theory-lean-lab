@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `688636f`, committed `2026-12-29 00:17:53 +0000`)
-- **Generated**: `2026-12-29 00:23 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 248 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `248` Lean files (`209,958` lines), **`1543`** public `theorem` declarations, **`836`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=54 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `98d6c1e`, committed `2026-12-29 00:49:04 +0000`)
+- **Generated**: `2026-12-29 01:02 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 249 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `249` Lean files (`212,011` lines), **`1548`** public `theorem` declarations, **`836`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=54 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -200,6 +200,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`O-19`** | `O` | Sherman–Morrison–Woodbury & BFGS Quasi-Newton, Sinkhorn–Knopp Existence (`M42` Closed!), Nesterov–Polyak Cubic Newton & Khachiyan Ellipsoid | 🟡 PROTOTYPE | `O55` (246th Lean file, **2,373 verified declarations!** — completes Tier-19 quartet `{M-19, A-19, D-19, O-19}`!) — universal **Woodbury & rank-1 Sherman–Morrison + Matrix Determinant Lemma** over ANY field `K`; **BFGS** inverse/direct updates (secant, symmetry, SPD preservation + curvature `yᵀ s > 0` necessity, `B⁺ H⁺ = 1`, `det(B⁺) = det(B)(yᵀ s)/(sᵀ B s)`), & **Byrd–Nocedal potential** `tr(B) - log det(B) ≥ n` (`= n ↔ B = 1`); cross-pillar **`O55 × D55` Sinkhorn–Knopp** closing `M42`'s fixed-point existence gap (rectangular Birkhoff contraction, `d_H` inversion isometry, `κ₁ κ₂` rate, Cauchy existence/uniqueness up to `(c u, c⁻¹ v)` & geometric `ρ^t` convergence); **Nesterov–Polyak (2006) Cubic Newton** in ANY real inner product space `E` (exact global subproblem optimality, `-(M/12)‖s‖³` decrease, `‖g_{k+1}‖ ≤ M‖s‖²`, `H_{k+1} ⪰ -(3M/2)‖s‖ I`, & `O(T^{-1/3})` complexity); **Khachiyan (1979) Ellipsoid** (half-ball containment, exact determinant ratio, universal `√ratio ≤ exp(-1/(2n))` all `n ≥ 2`, & `2 n² log(R/r)` termination); plus `2×2` BFGS, Sinkhorn `![![2,1],[1,2]]`, 1D cubic `-1/3 ≤ -1/12`, & `n=2` Khachiyan `16/27 ≤ exp(-1/2)` witnesses. Gap: superlinear Dennis–Moré BFGS convergence, multi-step sparse/zero-entry Sinkhorn (support condition), integral derivation of Hessian-Lipschitz cubic Taylor bounds, & full LP-feasibility Khachiyan rounding. |
 | **`M-20`** | `M` | Shearer–Han / Loomis–Whitney Entropy & Projection Bounds, Complete Rényi Divergence Theory & DPI (`M45` Closed!), Kiefer–Wolfowitz Equivalence (`M55 × O55`), and Kirchhoff Matrix-Tree & Cayley `n^{n-2}` | 🟡 PROTOTYPE | `M55` (247th Lean file, **2,378 verified declarations!** — opens Tier-20!) — arbitrary finite joint distribution `p : (Fin n → α) → ℝ` & `k`-fold cover **Shearer's entropy lemma**, **Han's inequality**, zero-prob-safe subadditivity & independence `iff`, generalized **Box Theorem**, & **Loomis–Whitney** `|A|^{n-1} ≤ ∏ |π_{-i}(A)|`; **complete Rényi divergence** closing `M45`'s RDP DPI & `α ∈ (0, 1)` gaps (`D_α ≥ 0, = 0 ↔ p = q`, monotonicity across `(0,1) ∪ {1} ∪ (1,∞)`, `α → 1` KL & `α → +∞` `D_∞` limits, `α = 1/2` Bhattacharyya & `α = 2` `χ²` bridges, product additivity, & full finite Markov-kernel **DPI** for ALL `α > 0, α ≠ 1`); cross-pillar **`M55 × O55` Kiefer–Wolfowitz (1960)** reusing Byrd–Nocedal & Matrix Determinant Lemma (existence, `D-opt ↔ G-opt ↔ max leverage ≤ d`, complementary slackness, unique `M(w*)`, trace `d`, & unique min-volume centered ellipsoid `d⁻¹ M(w*)⁻¹`); self-contained rectangular Cauchy–Binet, reduced-incidence unimodularity (`det² = 1 ↔ IsSpanningTree`), **weighted Kirchhoff Matrix-Tree Theorem** (all `k`, real `w`), & **Cayley's `n^{n-2}`** (all `n ≥ 2`); plus `{0,1}³` vs diagonal, `(1/4, 3/4)` Rényi chain, equilateral triangle `d=2, m=3`, `K₄ = 16` & weighted `K₃` witnesses. Gap: continuous/differential-entropy Loomis–Whitney & Brascamp–Lieb, `MeasureTheory` Lebesgue Rényi DPI, & asymptotic optimality of randomized design rounding. |
 | **`A-20`** | `A` | Hyperbolic / Poincaré Ball & Gromov `2 log 2`-Hyperbolicity, Converse Cayley `O(n) \ {-1} → so(n)` (`A55` Closed!) + Rodrigues & Quaternion `S³ → SO(3)`, Stiefel/Grassmannian (`A56 × C01`), & Chebyshev Minimax / Christoffel–Darboux | 🟡 PROTOTYPE | `A56` (248th Lean file, **2,383 verified declarations!**) — Minkowski `lorentzInner`, hyperboloid `ℍ^d`, reversed CS, explicit Lorentz boost, full metric axioms (incl. triangle inequality), exact stereographic isometry `ℍ^d ↔ 𝔹^d` recovering Poincaré distance, exact hyperbolic Ptolemy via Euclidean inversion, **Gromov `2 log 2`-hyperbolicity of `ℍ^d` for ALL `d`** vs `0`-hyperbolic star trees vs `ℝ²` impossibility for ALL `δ ≥ 0`; reuses `A55.cayley` to close **`A55`'s converse-Cayley gap**, Lie isomorphism `(ℝ³, ×) ≃ so(3)`, Rodrigues `SO(3)` formula, & unit quaternion `S³ → SO(3)` double cover (exact kernel `{±1}`, fiber `{±q}`, Rodrigues bridge); Stiefel `St(n, p)` tangent projection & rectangular Polar/Procrustes optimality (unique when `S` SPD), Grassmannian `Gr(n, p)` `O(p)` gauge equivalence, chordal metric `d_Gr² = p - ‖Uᵀ V‖_F² ∈ [0, p]` with triangle inequality, & **`A56 × C01`** vertical-horizontal splitting; `T_n(cos θ) = cos(n θ)`, full **Chebyshev monic minimax & uniqueness** (ALL `n ≥ 1`), exterior growth extremality `|p(y)| ≤ |T_n(y)|`, exact **Christoffel–Darboux** telescoping & confluent identities (simple real roots), & discrete Chebyshev–Gauss orthogonality (ALL `N ≥ 1, i, j < N`); plus `x = 1/2` in `𝔹¹`, `90°` `z`-rotation quaternion, `Gr(3,1)`, & `T₂`/`N=2` witnesses. Gap: surjectivity `SO(3) → S³/{±1}` explicitly packed, sharp Gromov constant `δ = log(1 + √2)` for `ℍ^d`, geodesic/exponential map on `St(n, p)`, & continuous weighted `L²` orthogonal polynomial completeness. |
+| **`D-20`** | `D` | Burgers Shocks / Lax–Kružkov Entropy / Harten TVD, Bendixson–Dulac / Van der Pol `r* = 2` / Hyperbolic Shadowing, Measure-Theoretic Poincaré–Hopf–Rotation (`D56 × D54`), & Fisher / ESS / Wright–Fisher / Kimura / Peskun MCMC (`D56 × D45`) | 🟡 PROTOTYPE | `D56` (249th Lean file, **2,388 verified declarations!**) — Burgers characteristic blowup `t* = -1/m` vs `m ≥ 0` smoothness, exact Rankine–Hugoniot speed `iff`, Lax entropy `iff uR < uL` (any strictly convex `C¹` flux), Kružkov/Lax FTC identity & sign separation, rarefaction fan PDE & `-1/3` energy balance, and Harten (1983) periodic `Fin (N+1)` TVD (`C_i + D_i ≤ 1`) + max principle (`C_i + D_{i-1} ≤ 1`); exact 2D rectangle Green–Divergence & Bendixson–Dulac flux exclusion, strict-Lyapunov periodic exclusion, Van der Pol `E' = μ(1-x²)y²` & `∫ = π(1-r²/4)` (`r* = 2`), one-sided expanding & two-sided `ℤ` hyperbolic product Shadowing Lemmas on ANY complete metric space + exact `ℝ` sharpness `ε/(λ-1)`; measure-theoretic Poincaré recurrence (first-return & i.o.), Hopf maximal ergodic inequality `0 ≤ ∫_{E_N} f dμ`, & **`D56 × D54`** Poincaré–Arnold circle rotation number (`1/n` rate, `ρ(f^[k]) = kρ(f)`, `p/q`, irrational no-periodic, monotone semi-conjugacy invariance); Fisher Fundamental Theorem `2 Var_p(Wp) ≥ 0`, ESS KL Lyapunov & punctured-neighborhood strict stability (all `n`, interior/boundary), Hawk–Dove `V = C` bifurcation, Wright–Fisher Binomial moments & Kimura (1962) fixation, **`D56 × D45`** Peskun (1973) Dirichlet/asymptotic-variance MCMC dominance, & MH detailed balance + strict Barker dominance; plus 4 witnesses. Gap: closed Jordan-curve parameterization in Green's theorem, irreducibility/Poisson-existence solver for `I - P_i`, and nonlinear Van der Pol Poincaré–Bendixson existence of the limit cycle. |
 
 
 ---
@@ -353,7 +354,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O54`** (5 thms): O54 (`O-18` | NEW Level-2 Frontier: Conjugate Gradient & `A45` Chebyshev Rate, Randomized Kaczmarz & Alternati…
 - **`O55`** (5 thms): O55 (`O-19` | NEW Level-2 Frontier: Sherman–Morrison–Woodbury & BFGS Quasi-Newton, Sinkhorn–Knopp Hilbert Cont…
 
-### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (53 modules)
+### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (54 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -407,6 +408,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D52`** (10 thms): D52 (`D-17` | NEW Level-2 Frontier: Li–Yorke Period-3 Chaos, Derrida REM Freezing Transition, Harris–FKG/Russo…
 - **`D54`** (4 thms): D54 (`D-18` | NEW Level-2 Frontier: Fluctuation Theorems & TUR, 1D/2D Ising & Wilson–Fisher RG, Fekete/Renewal…
 - **`D55`** (5 thms): D55 (`D-19` | NEW Level-2 Frontier: Birkhoff–Hilbert Projective Contraction & Perron–Frobenius, Turing (1952) …
+- **`D56`** (5 thms): D56 (`D-20`): Hyperbolic Conservation Laws & Harten TVD, Bendixson–Dulac / Van der Pol &
 
 ### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (54 modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -467,6 +469,237 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D56` — D56 (`D-20`): Hyperbolic Conservation Laws & Harten TVD, Bendixson–Dulac / Van der Pol &
+*File*: `TheoryLab/NNSubRiemannian/D56BurgersShadowingErgodicAndPeskun.lean` (2053 lines | 5 theorems, 0 lemmas, 13 defs)
+
+```lean
+theorem burgers_shock_rh_lax_and_harten_tvd :
+    (∀ m : ℝ, m < 0 →
+      let tStar := -1 / m
+      0 < tStar ∧
+      (∀ t ∈ Set.Ico (0 : ℝ) tStar,
+        0 < 1 + t * m ∧
+        HasDerivAt (fun s : ℝ => m / (1 + s * m)) (-(m ^ 2) / (1 + t * m) ^ 2) t ∧
+        -(m ^ 2) / (1 + t * m) ^ 2 < 0) ∧
+      Tendsto (fun t : ℝ => m / (1 + t * m)) (nhdsWithin tStar (Set.Iio tStar)) atBot) ∧
+    (∀ m t : ℝ, 0 ≤ m → 0 ≤ t →
+      1 ≤ 1 + t * m ∧ 0 ≤ m / (1 + t * m) ∧ m / (1 + t * m) ≤ m) ∧
+    (∀ (f : ℝ → ℝ) (uL uR s a b t : ℝ), uL ≠ uR → a < s * t → s * t < b →
+      (HasDerivAt (fun τ : ℝ => ∫ x in a..b, if x < s * τ then uL else uR) (f uL - f uR) t ↔
+        s = rhSpeed f uL uR)) ∧
+    (∀ (f f' : ℝ → ℝ) (uL uR : ℝ),
+      StrictConvexOn ℝ Set.univ f → (∀ u : ℝ, HasDerivAt f (f' u) u) → uL ≠ uR →
+      (f' uR < rhSpeed f uL uR ∧ rhSpeed f uL uR < f' uL ↔ uR < uL)) ∧
+    (∀ (f f' η η' η'' q : ℝ → ℝ) (uL uR : ℝ),
+      (∀ u : ℝ, HasDerivAt f (f' u) u) → Continuous f' →
+      (∀ u : ℝ, HasDerivAt η (η' u) u) → (∀ u : ℝ, HasDerivAt η' (η'' u) u) → Continuous η'' →
+      (∀ u : ℝ, HasDerivAt q (η' u * f' u) u) →
+      let s := rhSpeed f uL uR
+      s * (η uL - η uR) + (q uR - q uL) =
+        ∫ u in uR..uL, η'' u * (f u - f uR - s * (u - uR))) ∧
+    (∀ (f f' η η' η'' q : ℝ → ℝ) (uL uR : ℝ),
+      StrictConvexOn ℝ Set.univ f → (∀ u : ℝ, HasDerivAt f (f' u) u) → Continuous f' →
+      (∀ u : ℝ, HasDerivAt η (η' u) u) → (∀ u : ℝ, HasDerivAt η' (η'' u) u) →
+      Continuous η'' → (∀ u : ℝ, 0 < η'' u) →
+      (∀ u : ℝ, HasDerivAt q (η' u * f' u) u) →
+      let s := rhSpeed f uL uR
+      (uR < uL → s * (η uL - η uR) + (q uR - q uL) < 0) ∧
+      (uL < uR → 0 < s * (η uL - η uR) + (q uR - q uL))) ∧
+    (∀ x t : ℝ, 0 < t →
+      (x < 0 → burgersRaref x t = 0) ∧
+      (0 < x → x < t → burgersRaref x t = x / t ∧
+        HasDerivAt (fun τ : ℝ => burgersRaref x τ) (-(x / t ^ 2)) t ∧
+        HasDerivAt (fun ξ : ℝ => burgersRaref ξ t) (1 / t) x ∧
+        (-(x / t ^ 2)) + burgersRaref x t * (1 / t) = 0) ∧
+      (t < x → burgersRaref x t = 1)) ∧
+    (∀ a b t : ℝ, a < 0 → 0 < t → t < b →
+      HasDerivAt (fun τ : ℝ => ∫ x in a..b, (burgersRaref x τ) ^ 2 / 2) (-1 / 3) t) ∧
+    (∀ {N : ℕ} (C D u : Fin (N + 1) → ℝ),
+      (∀ i, 0 ≤ C i) → (∀ i, 0 ≤ D i) → (∀ i, C i + D i ≤ 1) →
+      periodicTV (hartenStep C D u) ≤ periodicTV u) ∧
+    (∀ {N : ℕ} (C D u : Fin (N + 1) → ℝ) (m M : ℝ),
+      (∀ i, 0 ≤ C i) → (∀ i, 0 ≤ D i) → (∀ i, C i + D (i - 1) ≤ 1) →
+      (∀ i, m ≤ u i ∧ u i ≤ M) →
+      ∀ i, m ≤ hartenStep C D u i ∧ hartenStep C D u i ≤ M)
+
+theorem bendixson_dulac_lienard_and_shadowing :
+    (∀ (ρF1 ρF2 Px Qy : ℝ × ℝ → ℝ) (a b c d : ℝ), a < b → c < d →
+      (∀ x y : ℝ, HasDerivAt (fun x' => ρF1 (x', y)) (Px (x, y)) x) →
+      (∀ x y : ℝ, HasDerivAt (fun y' => ρF2 (x, y')) (Qy (x, y)) y) →
+      Continuous Px → Continuous Qy →
+      (∫ x in a..b, ∫ y in c..d, (Px (x, y) + Qy (x, y))) =
+        (∫ y in c..d, (ρF1 (b, y) - ρF1 (a, y))) +
+        (∫ x in a..b, (ρF2 (x, d) - ρF2 (x, c))) ∧
+      ((∀ x ∈ Set.Icc a b, ∀ y ∈ Set.Icc c d, 0 < Px (x, y) + Qy (x, y)) →
+        (∫ y in c..d, (ρF1 (b, y) - ρF1 (a, y))) +
+        (∫ x in a..b, (ρF2 (x, d) - ρF2 (x, c))) ≠ 0) ∧
+      ((∀ x ∈ Set.Icc a b, ∀ y ∈ Set.Icc c d, Px (x, y) + Qy (x, y) < 0) →
+        (∫ y in c..d, (ρF1 (b, y) - ρF1 (a, y))) +
+        (∫ x in a..b, (ρF2 (x, d) - ρF2 (x, c))) ≠ 0)) ∧
+    (∀ (V V' : ℝ → ℝ) (T : ℝ), 0 < T →
+      (∀ t : ℝ, HasDerivAt V (V' t) t) → Continuous V' →
+      (∀ t ∈ Set.Icc (0 : ℝ) T, V' t ≤ 0) →
+      (∃ t ∈ Set.Ioo (0 : ℝ) T, V' t < 0) →
+      V T ≠ V 0) ∧
+    (∀ (x y x' y' : ℝ → ℝ) (μ : ℝ),
+      (∀ t : ℝ, HasDerivAt x (x' t) t ∧ HasDerivAt y (y' t) t ∧
+        x' t = y t ∧ y' t = -x t + μ * (1 - x t ^ 2) * y t) →
+      ∀ t : ℝ, HasDerivAt (fun s : ℝ => (x s ^ 2 + y s ^ 2) / 2)
+        (μ * (1 - x t ^ 2) * y t ^ 2) t) ∧
+    (∀ (x y : ℝ → ℝ) (μ T : ℝ), 0 < T → μ ≠ 0 →
+      (∀ t : ℝ, HasDerivAt x (y t) t ∧ HasDerivAt y (-x t + μ * (1 - x t ^ 2) * y t) t) →
+      Continuous (fun t : ℝ => (1 - x t ^ 2) * y t ^ 2) →
+      x T = x 0 → y T = y 0 →
+      (∫ t in (0 : ℝ)..T, (1 - x t ^ 2) * y t ^ 2) = 0 ∧
+      ((∀ t ∈ Set.Icc (0 : ℝ) T, |x t| < 1) → ∀ t ∈ Set.Icc (0 : ℝ) T, y t = 0) ∧
+      ((∀ t ∈ Set.Icc (0 : ℝ) T, 1 < |x t|) → ∀ t ∈ Set.Icc (0 : ℝ) T, y t = 0)) ∧
+    (∀ r : ℝ, vdpHarmonicIntegral r = Real.pi * (1 - r ^ 2 / 4) ∧
+      (0 < r → r < 2 → 0 < vdpHarmonicIntegral r) ∧
+      (r = 2 → vdpHarmonicIntegral r = 0) ∧
+      (2 < r → vdpHarmonicIntegral r < 0)) ∧
+    (∀ {X : Type*} [MetricSpace X] [CompleteSpace X]
+      (f : X → X) (lam ε : ℝ), 1 < lam → 0 ≤ ε →
+      Function.Surjective f →
+      (∀ x y : X, lam * dist x y ≤ dist (f x) (f y)) →
+      ∀ x : ℕ → X, (∀ n : ℕ, dist (f (x n)) (x (n + 1)) ≤ ε) →
+      ∃! y0 : X, ∀ n : ℕ, dist (f^[n] y0) (x n) ≤ ε / (lam - 1)) ∧
+    (∀ {Xs Xu : Type*} [MetricSpace Xs] [CompleteSpace Xs]
+      [MetricSpace Xu] [CompleteSpace Xu]
+      (fs : Xs → Xs) (fu : Xu → Xu) (μ ε : ℝ), 0 ≤ μ → μ < 1 → 0 ≤ ε →
+      (∀ a b : Xs, dist (fs a) (fs b) ≤ μ * dist a b) →
+      Function.Surjective fu →
+      (∀ a b : Xu, dist a b ≤ μ * dist (fu a) (fu b)) →
+      ∀ (xs : ℤ → Xs) (xu : ℤ → Xu),
+      (∀ n : ℤ, dist (fs (xs n)) (xs (n + 1)) ≤ ε) →
+      (∀ n : ℤ, dist (fu (xu n)) (xu (n + 1)) ≤ ε) →
+      ∃! y : ℤ → Xs × Xu,
+        (∀ n : ℤ, y (n + 1) = (fs (y n).1, fu (y n).2)) ∧
+        (∀ n : ℤ, dist (y n).1 (xs n) ≤ ε / (1 - μ) ∧
+          dist (y n).2 (xu n) ≤ μ * ε / (1 - μ))) ∧
+    (∀ lam ε : ℝ, 1 < lam → 0 ≤ ε →
+      let f : ℝ → ℝ := fun x => lam * x
+      let x : ℕ → ℝ := fun n => ε * (lam ^ n - 1) / (lam - 1)
+      let y0 : ℝ := ε / (lam - 1)
+      (∀ n : ℕ, dist (f (x n)) (x (n + 1)) = ε) ∧
+      (∀ n : ℕ, dist (f^[n] y0) (x n) = ε / (lam - 1)))
+
+theorem poincare_recurrence_hopf_ergodic_and_rotation :
+    (∀ {α : Type*} [MeasurableSpace α] (μ : Measure α) [IsFiniteMeasure μ]
+      (T : α → α) (A : Set α), MeasurePreserving T μ μ → MeasurableSet A →
+      μ (A ∩ {x : α | ∀ n : ℕ, 1 ≤ n → T^[n] x ∉ A}) = 0 ∧
+      μ (A ∩ {x : α | ∃ N : ℕ, ∀ n : ℕ, N ≤ n → T^[n] x ∉ A}) = 0) ∧
+    (∀ {α : Type*} [MeasurableSpace α] (μ : Measure α) [IsFiniteMeasure μ]
+      (T : α → α) (f : α → ℝ) (N : ℕ), MeasurePreserving T μ μ → Measurable f → Integrable f μ →
+      (∀ x : α, 0 < ergMaxPos T f N x ↔ ∃ k ∈ Finset.Icc 1 N, 0 < ergSum T f k x) ∧
+      0 ≤ ∫ x in {x : α | 0 < ergMaxPos T f N x}, f x ∂μ) ∧
+    (∀ (f : ℝ → ℝ), Monotone f → (∀ x : ℝ, f (x + 1) = f x + 1) →
+      Tendsto (fun n : ℕ => circleSupDisp f n / (n : ℝ)) atTop (nhds (rotationNumber f)) ∧
+      (∀ (n : ℕ) (x : ℝ), 1 ≤ n → |(f^[n] x - x) / (n : ℝ) - rotationNumber f| ≤ 1 / (n : ℝ)) ∧
+      (∀ x : ℝ, Tendsto (fun n : ℕ => (f^[n] x - x) / (n : ℝ)) atTop (nhds (rotationNumber f))) ∧
+      (∀ k : ℕ, 1 ≤ k → rotationNumber (f^[k]) = (k : ℝ) * rotationNumber f) ∧
+      (∀ (x : ℝ) (p : ℤ) (q : ℕ), 1 ≤ q → f^[q] x = x + p →
+        rotationNumber f = (p : ℝ) / (q : ℝ)) ∧
+      (Irrational (rotationNumber f) →
+        ∀ (x : ℝ) (p : ℤ) (q : ℕ), 1 ≤ q → f^[q] x ≠ x + p)) ∧
+    (∀ (f g h : ℝ → ℝ),
+      Monotone f → (∀ x : ℝ, f (x + 1) = f x + 1) →
+      Monotone g → (∀ x : ℝ, g (x + 1) = g x + 1) →
+      Monotone h → (∀ x : ℝ, h (x + 1) = h x + 1) →
+      (∀ x : ℝ, h (f x) = g (h x)) →
+      rotationNumber f = rotationNumber g)
+
+theorem fisher_ess_wright_fisher_and_peskun :
+    (∀ {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (p : ℝ → Fin n → ℝ) (t : ℝ),
+      Wᵀ = W → ∑ i : Fin n, p t i = 1 →
+      (∀ i : Fin n, HasDerivAt (fun s => p s i)
+        (p t i * ((W.mulVec (p t)) i - p t ⬝ᵥ W.mulVec (p t))) t) →
+      let wbar := fun s => p s ⬝ᵥ W.mulVec (p s)
+      let varW := ∑ i : Fin n, p t i * ((W.mulVec (p t)) i - wbar t) ^ 2
+      HasDerivAt wbar (2 * varW) t ∧
+      ((∀ i, 0 ≤ p t i) → 0 ≤ 2 * varW)) ∧
+    (∀ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (pStar : Fin n → ℝ) (p : ℝ → Fin n → ℝ) (t : ℝ),
+      (∀ i, 0 ≤ pStar i) → ∑ i, pStar i = 1 →
+      (∀ i, 0 < pStar i → 0 < p t i) →
+      (∀ i, HasDerivAt (fun s => p s i)
+        (p t i * ((A.mulVec (p t)) i - p t ⬝ᵥ A.mulVec (p t))) t) →
+      HasDerivAt (fun s => ∑ i : Fin n, if 0 < pStar i then -pStar i * Real.log (p s i) else 0)
+        (p t ⬝ᵥ A.mulVec (p t) - pStar ⬝ᵥ A.mulVec (p t)) t) ∧
+    (∀ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (pStar : Fin n → ℝ),
+      (∀ i, 0 ≤ pStar i) → ∑ i, pStar i = 1 →
+      (∀ q : Fin n → ℝ, (∀ i, 0 ≤ q i) → ∑ i, q i = 1 → q ≠ pStar →
+        q ⬝ᵥ A.mulVec pStar ≤ pStar ⬝ᵥ A.mulVec pStar ∧
+        (q ⬝ᵥ A.mulVec pStar = pStar ⬝ᵥ A.mulVec pStar →
+          q ⬝ᵥ A.mulVec q < pStar ⬝ᵥ A.mulVec q)) →
+      ∃ δ : ℝ, 0 < δ ∧ ∀ p : Fin n → ℝ, (∀ i, 0 ≤ p i) → ∑ i, p i = 1 → p ≠ pStar →
+        (∑ i : Fin n, |p i - pStar i|) < δ → p ⬝ᵥ A.mulVec p < pStar ⬝ᵥ A.mulVec p) ∧
+    (∀ V C : ℝ, 0 < V → 0 < C →
+      let A : Matrix (Fin 2) (Fin 2) ℝ := ![![(V - C) / 2, V], ![0, V / 2]]
+      (V < C → ∀ q : Fin 2 → ℝ, (∀ i, 0 ≤ q i) → ∑ i, q i = 1 → q ≠ ![V / C, 1 - V / C] →
+        q ⬝ᵥ A.mulVec ![V / C, 1 - V / C] = (![V / C, 1 - V / C] : Fin 2 → ℝ) ⬝ᵥ A.mulVec ![V / C, 1 - V / C] ∧
+        q ⬝ᵥ A.mulVec q < (![V / C, 1 - V / C] : Fin 2 → ℝ) ⬝ᵥ A.mulVec q) ∧
+      (C ≤ V → ∀ q : Fin 2 → ℝ, (∀ i, 0 ≤ q i) → ∑ i, q i = 1 → q ≠ ![1, 0] →
+        q ⬝ᵥ A.mulVec ![1, 0] ≤ (![1, 0] : Fin 2 → ℝ) ⬝ᵥ A.mulVec ![1, 0] ∧
+        (q ⬝ᵥ A.mulVec ![1, 0] = (![1, 0] : Fin 2 → ℝ) ⬝ᵥ A.mulVec ![1, 0] →
+          q ⬝ᵥ A.mulVec q < (![1, 0] : Fin 2 → ℝ) ⬝ᵥ A.mulVec q))) ∧
+    (∀ (M : ℕ) (p : ℝ), 1 ≤ M →
+      ∑ k ∈ Finset.range (M + 1), binomPMF M p k = 1 ∧
+      ∑ k ∈ Finset.range (M + 1), ((k : ℝ) / M) * binomPMF M p k = p ∧
+      ∑ k ∈ Finset.range (M + 1),
+        (2 * ((k : ℝ) / M) * (1 - (k : ℝ) / M)) * binomPMF M p k =
+        (1 - 1 / (M : ℝ)) * (2 * p * (1 - p))) ∧
+    (∀ s p : ℝ,
+      kimuraFix s 0 = 0 ∧ kimuraFix s 1 = 1 ∧
+      HasDerivAt (fun q => kimuraFix s q)
+        (if s = 0 then 1 else 2 * s * Real.exp (-2 * s * p) / (1 - Real.exp (-2 * s))) p ∧
+      HasDerivAt (fun q => if s = 0 then 1 else 2 * s * Real.exp (-2 * s * q) / (1 - Real.exp (-2 * s)))
+        (if s = 0 then 0 else -4 * s ^ 2 * Real.exp (-2 * s * p) / (1 - Real.exp (-2 * s))) p ∧
+      (1 / 2 : ℝ) * (if s = 0 then 0 else -4 * s ^ 2 * Real.exp (-2 * s * p) / (1 - Real.exp (-2 * s))) +
+        s * (if s = 0 then 1 else 2 * s * Real.exp (-2 * s * p) / (1 - Real.exp (-2 * s))) = 0 ∧
+      Tendsto (fun σ : ℝ => kimuraFix σ p) (nhds 0) (nhds p) ∧
+      (0 < s → 0 < p → p < 1 → p < kimuraFix s p)) ∧
+    (∀ {S : Type*} [Fintype S] (π : S → ℝ) (P1 P2 : S → S → ℝ),
+      (∀ x, 0 < π x) →
+      (∀ x y, 0 ≤ P1 x y) → (∀ x, ∑ y : S, P1 x y = 1) → (∀ x y, π x * P1 x y = π y * P1 y x) →
+      (∀ x y, 0 ≤ P2 x y) → (∀ x, ∑ y : S, P2 x y = 1) → (∀ x y, π x * P2 x y = π y * P2 y x) →
+      (∀ x y, x ≠ y → P2 x y ≤ P1 x y) →
+      (∀ f : S → ℝ, TheoryLab.NNSubRiemannian.D45.dirichlet P2 π f ≤
+        TheoryLab.NNSubRiemannian.D45.dirichlet P1 π f) ∧
+      (∀ (f g1 g2 : S → ℝ),
+        (∀ x, g1 x - TheoryLab.NNSubRiemannian.D45.markovApply P1 g1 x = f x) →
+        (∀ x, g2 x - TheoryLab.NNSubRiemannian.D45.markovApply P2 g2 x = f x) →
+        2 * TheoryLab.NNSubRiemannian.D45.piInner π f g1 - TheoryLab.NNSubRiemannian.D45.piInner π f f ≤
+        2 * TheoryLab.NNSubRiemannian.D45.piInner π f g2 - TheoryLab.NNSubRiemannian.D45.piInner π f f)) ∧
+    (∀ {S : Type*} [Fintype S] [DecidableEq S] (π : S → ℝ) (Q α : S → S → ℝ),
+      (∀ x, 0 < π x) →
+      (∀ x y, 0 ≤ Q x y) → (∀ x, ∑ y : S, Q x y = 1) →
+      (∀ x y, 0 ≤ α x y ∧ α x y ≤ 1) →
+      (∀ x y, π x * Q x y * α x y = π y * Q y x * α y x) →
+      (∀ x, ∑ y : S, mhKernel π Q x y = 1) ∧
+      (∀ x y, π x * mhKernel π Q x y = π y * mhKernel π Q y x) ∧
+      (∀ x y, x ≠ y → Q x y * α x y ≤ mhKernel π Q x y) ∧
+      (∀ r : ℝ, 0 < r → r / (1 + r) < min 1 r))
+
+theorem burgers_shadowing_ergodic_peskun_d56_witness :
+    ((let f : ℝ → ℝ := fun u => u ^ 2 / 2
+      let η : ℝ → ℝ := fun u => u ^ 2 / 2
+      let q : ℝ → ℝ := fun u => u ^ 3 / 3
+      rhSpeed f 1 0 = 1 / 2 ∧
+      rhSpeed f 1 0 * (η 1 - η 0) + (q 0 - q 1) = -1 / 12 ∧
+      rhSpeed f 0 1 * (η 0 - η 1) + (q 1 - q 0) = 1 / 12) ∧
+    (vdpHarmonicIntegral 1 = 3 * Real.pi / 4 ∧
+     vdpHarmonicIntegral 2 = 0 ∧
+     vdpHarmonicIntegral 3 = -5 * Real.pi / 4) ∧
+    (1 / 2 < kimuraFix 1 (1 / 2)) ∧
+    (let π : Fin 2 → ℝ := ![1 / 3, 2 / 3]
+     let Q : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 0 else 1
+     let barker : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 0 else π j / (π i + π j)
+     let f : Fin 2 → ℝ := ![2, -1]
+     mhKernel π Q 1 0 = 1 / 2 ∧ barker 1 0 = 1 / 3 ∧
+     TheoryLab.NNSubRiemannian.D45.dirichlet barker π f <
+       TheoryLab.NNSubRiemannian.D45.dirichlet (mhKernel π Q) π f))
+
+```
 
 ### `A56` — A56 (`A-20` | NEW Level-2 Frontier: Hyperbolic / Poincaré Ball & Gromov `2 log 2`-Hyperbolicity, Converse Cayley `O(n) \ {-1} → so(n)` [Closing `A55` Gap!] + Rodrigues & Quaternion
 *File*: `TheoryLab/NNSubRiemannian/A56HyperbolicQuaternionStiefelChebyshev.lean` (2527 lines | 5 theorems, 0 lemmas, 28 defs)
@@ -615,114 +848,5 @@ theorem hyperbolic_quat_stiefel_cheb_a56_witness :
        (chebT 0).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) = 0) ∧
      (∑ k : Fin 2,
        (chebT 1).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) ^ 2 = 1))
-
-```
-
-### `M55` — M55 (`M-20` | NEW Level-2 Frontier: Shearer–Han / Loomis–Whitney Entropy Bounds, Complete Rényi Divergence Theory & DPI, Kiefer–Wolfowitz D/G-Optimality Equivalence [Cross-Pillar `
-*File*: `TheoryLab/NNSubRiemannian/M55ShearerRenyiKWAndKirchhoff.lean` (2668 lines | 5 theorems, 0 lemmas, 16 defs)
-
-```lean
-theorem shearer_han_and_loomis_whitney {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α] :
-    (∀ {m k : ℕ} (p : (Fin n → α) → ℝ) (S : Fin m → Finset (Fin n)),
-      (∀ x, 0 ≤ p x) → ∑ x, p x = 1 →
-      (∀ i : Fin n, k ≤ (Finset.univ.filter (fun j : Fin m => i ∈ S j)).card) →
-      (k : ℝ) * shannonEnt p ≤ ∑ j : Fin m, shannonEnt (marg p (S j))) ∧
-    (∀ (p : (Fin n → α) → ℝ),
-      (∀ x, 0 ≤ p x) → ∑ x, p x = 1 →
-      ((n - 1 : ℕ) : ℝ) * shannonEnt p ≤
-        ∑ i : Fin n, shannonEnt (marg p (Finset.univ.erase i))) ∧
-    (∀ (p : (Fin n → α) → ℝ),
-      (∀ x, 0 ≤ p x) → ∑ x, p x = 1 →
-      shannonEnt p ≤ ∑ i : Fin n, shannonEnt (marg p {i}) ∧
-      (shannonEnt p = ∑ i : Fin n, shannonEnt (marg p {i}) ↔
-        ∀ x : Fin n → α, p x = ∏ i : Fin n, marg1 p i (x i))) ∧
-    (∀ {m k : ℕ} (A : Finset (Fin n → α)) (S : Fin m → Finset (Fin n)),
-      A.Nonempty →
-      (∀ i : Fin n, k ≤ (Finset.univ.filter (fun j : Fin m => i ∈ S j)).card) →
-      A.card ^ k ≤ ∏ j : Fin m, (A.image (restrict (S j))).card) ∧
-    (∀ (A : Finset (Fin n → α)),
-      A.Nonempty →
-      A.card ^ (n - 1) ≤ ∏ i : Fin n, (A.image (restrict (Finset.univ.erase i))).card)
-
-theorem renyi_divergence_complete_theory {n : ℕ}
-    (p q : Fin n → ℝ) (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 ≤ q i)
-    (hsp : ∑ i, p i = 1) (hsq : ∑ i, q i = 1) (hsupp : ∀ i, 0 < p i → 0 < q i) :
-    (∀ α : ℝ, 0 < α → α ≠ 1 → 0 ≤ renyiDiv α p q ∧ (renyiDiv α p q = 0 ↔ p = q)) ∧
-    (∀ α₁ α₂ : ℝ, 0 < α₁ → α₁ ≤ α₂ → α₁ ≠ 1 → α₂ ≠ 1 →
-      renyiDiv α₁ p q ≤ renyiDiv α₂ p q) ∧
-    (∀ α : ℝ, 0 < α → α < 1 → renyiDiv α p q ≤ klDivM55 p q) ∧
-    (∀ α : ℝ, 1 < α → klDivM55 p q ≤ renyiDiv α p q) ∧
-    Filter.Tendsto (fun α => renyiDiv α p q) (nhdsWithin 1 {1}ᶜ) (nhds (klDivM55 p q)) ∧
-    (∃ (hS : (Finset.univ.filter (fun i : Fin n => 0 < p i)).Nonempty),
-      let M := (Finset.univ.filter (fun i : Fin n => 0 < p i)).sup' hS (fun i => p i / q i)
-      Filter.Tendsto (fun α => renyiDiv α p q) Filter.atTop (nhds (Real.log M))) ∧
-    renyiDiv (1 / 2) p q = -2 * Real.log (∑ i : Fin n, Real.sqrt (p i * q i)) ∧
-    ((∀ i, 0 < q i) → Real.exp (renyiDiv 2 p q) = 1 + ∑ i : Fin n, (p i - q i) ^ 2 / q i) ∧
-    (∀ {k : ℕ} (α : ℝ) (p₂ q₂ : Fin k → ℝ), α ≠ 1 →
-      (∀ j, 0 ≤ p₂ j) → (∀ j, 0 ≤ q₂ j) →
-      0 < renyiSum α p q → 0 < renyiSum α p₂ q₂ →
-      renyiDiv α (fun x : Fin n × Fin k => p x.1 * p₂ x.2)
-                 (fun x : Fin n × Fin k => q x.1 * q₂ x.2) =
-        renyiDiv α p q + renyiDiv α p₂ q₂) ∧
-    (∀ {k : ℕ} (α : ℝ) (K : Fin n → Fin k → ℝ), 0 < α → α ≠ 1 →
-      (∀ i j, 0 ≤ K i j) → (∀ i, ∑ j, K i j = 1) →
-      renyiDiv α (fun j => ∑ i, p i * K i j) (fun j => ∑ i, q i * K i j) ≤ renyiDiv α p q)
-
-theorem kiefer_wolfowitz_equivalence {d m : ℕ} (hd : 1 ≤ d) (hm : 1 ≤ m)
-    (x : Fin m → Fin d → ℝ)
-    (hspan : ∀ v : Fin d → ℝ, v ≠ 0 → ∃ i : Fin m, x i ⬝ᵥ v ≠ 0) :
-    (∃ wStar : Fin m → ℝ, IsSimplex m wStar ∧ IsSPD (infoMat x wStar) ∧
-      ∀ w : Fin m → ℝ, IsSimplex m w → (infoMat x w).det ≤ (infoMat x wStar).det) ∧
-    (∀ wStar : Fin m → ℝ, IsSimplex m wStar → IsSPD (infoMat x wStar) →
-      let isDOpt := ∀ w : Fin m → ℝ, IsSimplex m w → (infoMat x w).det ≤ (infoMat x wStar).det
-      let isLevBound := ∀ i : Fin m, levScore x wStar i ≤ (d : ℝ)
-      let isGOpt := ∀ w : Fin m → ℝ, IsSimplex m w → IsSPD (infoMat x w) →
-        ∀ i : Fin m, ∃ j : Fin m, levScore x wStar i ≤ levScore x w j
-      (isDOpt ↔ isLevBound) ∧ (isLevBound ↔ isGOpt) ∧
-      (isLevBound → ∀ i : Fin m, 0 < wStar i → levScore x wStar i = (d : ℝ))) ∧
-    (∀ w₁ w₂ : Fin m → ℝ, IsSimplex m w₁ → IsSimplex m w₂ →
-      IsSPD (infoMat x w₁) → IsSPD (infoMat x w₂) →
-      (∀ w, IsSimplex m w → (infoMat x w).det ≤ (infoMat x w₁).det) →
-      (∀ w, IsSimplex m w → (infoMat x w).det ≤ (infoMat x w₂).det) →
-      infoMat x w₁ = infoMat x w₂) ∧
-    (∀ w : Fin m → ℝ, IsSimplex m w → IsSPD (infoMat x w) →
-      ∑ i : Fin m, w i * levScore x w i = (d : ℝ) ∧
-      ∃ j : Fin m, (d : ℝ) ≤ levScore x w j) ∧
-    (∀ wStar : Fin m → ℝ, IsSimplex m wStar → IsSPD (infoMat x wStar) →
-      (∀ i : Fin m, levScore x wStar i ≤ (d : ℝ)) →
-      let Eopt := (d : ℝ)⁻¹ • (infoMat x wStar)⁻¹
-      (∀ i : Fin m, x i ⬝ᵥ Eopt.mulVec (x i) ≤ 1) ∧
-      (∀ E : Matrix (Fin d) (Fin d) ℝ, IsSPD E →
-        (∀ i : Fin m, x i ⬝ᵥ E.mulVec (x i) ≤ 1) → E.det ≤ Eopt.det))
-
-theorem kirchhoff_matrix_tree_and_cayley :
-    (∀ (k : ℕ) (w : GraphEdge (k + 1) → ℝ),
-      (redLap k w).det =
-        ∑ T ∈ (Finset.univ : Finset (GraphEdge (k + 1))).powerset.filter (IsSpanningTree k),
-          ∏ e ∈ T, w e) ∧
-    (∀ (k : ℕ), 1 ≤ k →
-      ((Finset.univ : Finset (GraphEdge (k + 1))).powerset.filter (IsSpanningTree k)).card =
-        (k + 1) ^ (k - 1))
-
-theorem shearer_renyi_kw_kirchhoff_m55_witness :
-    (let cube : Finset (Fin 3 → Bool) := Finset.univ
-     let diag : Finset (Fin 3 → Bool) := {fun _ => false, fun _ => true}
-     cube.card ^ 2 = ∏ i : Fin 3, (cube.image (restrict (Finset.univ.erase i))).card ∧
-     diag.card ^ 2 < ∏ i : Fin 3, (diag.image (restrict (Finset.univ.erase i))).card) ∧
-    (let p : Fin 2 → ℝ := ![1 / 4, 3 / 4]
-     let q : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-     renyiDiv (1 / 2) p q ≤ klDivM55 p q ∧
-     klDivM55 p q ≤ renyiDiv 2 p q ∧
-     renyiDiv 2 p q = Real.log (5 / 4) ∧
-     Real.log (5 / 4) < Real.log (3 / 2)) ∧
-    (let x : Fin 3 → Fin 2 → ℝ :=
-       ![![1, 0], ![-1 / 2, Real.sqrt 3 / 2], ![-1 / 2, -Real.sqrt 3 / 2]]
-     let wStar : Fin 3 → ℝ := ![1 / 3, 1 / 3, 1 / 3]
-     infoMat x wStar = (1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) ∧
-     (∀ i : Fin 3, levScore x wStar i = 2) ∧
-     (∀ w : Fin 3 → ℝ, IsSimplex 3 w → (infoMat x w).det ≤ (infoMat x wStar).det)) ∧
-    (((Finset.univ : Finset (GraphEdge 4)).powerset.filter (IsSpanningTree 3)).card = 16 ∧
-     ∀ a b c : ℝ,
-       Matrix.det ![![a + b, -b], ![-b, b + c]] = a * b + b * c + a * c)
 
 ```

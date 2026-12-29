@@ -7625,3 +7625,28 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 **`2383`** 条声明（`70608` 常量），`A56` 新增 **`5/5`**（`2378 + 5 = 2383`），逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 248 个 Lean 文件，开辟全新 `A-20` 前沿！已队列化 `D56` [`D-20`：Burgers 激波/Rankine–Hugoniot/Lax-Kružkov 熵/Harten TVD、Bendixson–Dulac/Van der Pol `r* = 2`/双曲轨线 Shadowing 引理、测度论 Poincaré 回归/Hopf 极大遍历/圆周旋转数（`D56 × D54`），以及 Fisher 基本定理/ESS/Wright–Fisher/Kimura/Peskun MCMC 最优性（`D56 × D45`）]！**）。
 ---
+## 2026-12-29 · D56 验真卡片：【开辟全新 Level-2 前沿 `D-20` · **第 249 个 Lean 文件！**】Burgers 激波/Rankine–Hugoniot/Lax–Kružkov 熵与 Harten TVD、Bendixson–Dulac/Van der Pol `r* = 2`/双曲轨线 Shadowing、测度论 Poincaré 回归/Hopf 极大遍历/圆周旋转数（`D56 × D54`），以及 Fisher 基本定理/ESS/Wright–Fisher/Kimura/Peskun MCMC 最优性（`D56 × D45`）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5/5 公开主定理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**，仅无害 `unusedSimpArgs`/风格提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52419972279` / `job 162153145879` / `commit 98d6c1e`，`7994/7994` jobs，`D56` **`36s`**，`TheoryLab` **`4.1s`**，`check_integrity.py` **249** 文件通过，`Checked 2388 declarations (visited 70759 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **5/5 逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D56BurgersShadowingErgodicAndPeskun.lean`
+
+### 一句话白话
+**开辟全新 `D-20` 双曲守恒律–双曲动力系统–测度遍历论–演化博弈与 MCMC 前沿（第 249 个 Lean 文件）！一次性锁死四大基石定理：① 无粘 Burgers 激波爆破 `t* = -1/m` vs `m ≥ 0` 全局光滑、Rankine–Hugoniot 激波速度 `iff`、任意严格凸 `C¹` 通量的 Lax 熵条件 `iff uR < uL`、精确 Kružkov/Lax 熵耗散微积分公式与符号分离、稀疏扇非唯一性及能量变化 `-1/3`，以及 Harten (1983) 周期 TVD（`C_i + D_i ≤ 1`）与离散极大值原理（`C_i + D_{i-1} ≤ 1`）；② 矩形 2D Green–散度恒等式与 Bendixson–Dulac 边界通量排除、严格 Lyapunov 周期轨排除、Van der Pol 能量导数 `μ(1 - x²) y²` 与谐波平衡积分 `π(1 - r²/4)`（精确定位极限环半径 `r* = 2`），以及任意完备度量空间上单边扩张与双边 `ℤ` 乘积双曲 Shadowing 引理（含唯一性与 `ℝ` 上 `ε/(λ - 1)` 紧界！）；③ 任意有限测度空间的测度论 Poincaré 回归（首次与无穷次）、Hopf 极大遍历不等式 `0 ≤ ∫_{E_N} f dμ`，并跨支柱复用 `D54.fekete_renewal_and_kingman_coalescent` 锁死 Poincaré–Arnold 圆周旋转数全套理论（`1/n` 速度、`ρ(f^[k]) = kρ(f)`、周期点 `p/q`、无理旋转无周期点、单调 1 度半共轭不变性）；④ Fisher 自然选择基本定理 `d/dt (pᵀ W p) = 2 Var_p(Wp) ≥ 0`、Maynard Smith–Price ESS 的 KL Lyapunov 与任意维（含边界）穿孔邻域严格稳定性、Hawk–Dove `V = C` 分岔、Wright–Fisher 二项矩与 Kimura (1962) 固定概率公式，并跨支柱复用 `D45.dirichlet` 锁死 Peskun (1973) MCMC 渐近方差支配与 Metropolis–Hastings 对 Barker 的严格优势！**
+
+### 成立前提（与诚实审阅注记）
+- **定理 1、3、5 全部 `MATCHES`（零隐藏假设、零缩水）**！Harten 的离散极大值原理精确区分了 `hartenStep` 的错位下标条件 `C_i + D_{i-1} ≤ 1`（对比 TVD 的 `C_i + D_i ≤ 1`），且圆周旋转数仅要求 `Monotone f`（比同胚更强！）。整体评定 **`MINOR_DIFF`** 含 2 条透明注记：
+  - ① **定理 2(1)**：在矩形 `[a, b] × [c, d]` 上直接证出 Green 边界通量积分 `≠ 0`，未另行参数化矩形内部的封闭 Jordan 曲线；
+  - ② **定理 4(5)**：Peskun 渐近方差支配显式接收 Poisson 方程解 `(I - P_i) g_i = f`（因此无需附加不可约性假设即可覆盖更一般情形）。
+
+### 极简具体例子（`burgers_shadowing_ergodic_peskun_d56_witness`）
+- **Burgers 激波 vs 反向非物理激波**：`f = u²/2, η = u²/2, q = u³/3`；激波 `(uL=1, uR=0)` 速度 `s = 1/2`，熵耗散 `-1/12 < 0`；反向跳变 `(0, 1)` 熵变化 `+1/12 > 0`（违反熵条件，应分裂成稀疏扇）。
+- **Van der Pol 谐波平衡**：`r = 1` 时积分 `3π/4 > 0`（振幅增长），`r = 2` 时精确为 `0`（极限环！），`r = 3` 时 `-5π/4 < 0`（振幅收缩）。
+- **Kimura 固定概率**：有利突变 `s = 1, p = 1/2` 的固定概率严格大于中性值 `1/2`。
+- **2 状态 MH vs Barker**：平稳分布 `(1/3, 2/3)` 对称提议下，`MH` 转移率 `1→0` 为 `1/2 > Barker 1/3`，对 `f = (2, -1)` 的 Dirichlet 型严格更大（渐近方差更小！）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D56BurgersShadowingErgodicAndPeskun.lean` **5/5 公开定理**，0 `sorry`、0 错误、0 自定义公理）：`burgers_shock_rh_lax_and_harten_tvd`、`bendixson_dulac_lienard_and_shadowing`、`poincare_recurrence_hopf_ergodic_and_rotation`、`fisher_ess_wright_fisher_and_peskun`、`burgers_shadowing_ergodic_peskun_d56_witness`。
+- **Kernel 公理核查**：CI 全库 **`2388`** 条声明（`70759` 常量），`D56` 新增 **`5/5`**（`2383 + 5 = 2388`），逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 249 个 Lean 文件，开辟全新 `D-20` 前沿！已队列化 `O56` [`O-20` — **第 250 个 Lean 文件里程碑！**：多维自协调牛顿法与解析中心（闭合 `O48` 1D 缺口）、一般 Bregman OMD 与指数梯度（跨支柱 `O56 × D40`）、Chambolle–Pock PDHG 原始–对偶收敛（闭合 `O-12` 缺口），以及 Monge–Kantorovich 精确分配整数性与匈牙利对偶（跨支柱 `O56 × M53`）]！**）。
+---
+
