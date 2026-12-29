@@ -1628,6 +1628,7 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
           ‖x k - xStar‖ ^ 2 / (2 * τ) + ‖y k - yStar‖ ^ 2 / (2 * σ) +
           θ * ⟪K (Δx k), y k - yStar⟫ +
           θ * (Real.sqrt (τ * σ) * L * (‖Δx k‖ ^ 2 / (2 * τ))) := by
+        rw [sub_div, sub_div] at hyk hxk
         unfold saddleLag at hsad
         rw [hdx_succ]
         have hθL : θ * Real.sqrt (τ * σ) * L ≤ 1 := by
