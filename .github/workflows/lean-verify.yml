@@ -72,8 +72,56 @@ jobs:
       - name: Build Lean 4 library (lake build)
         id: build
         run: |
-          set -o pipefail
+          set +e
+          rm -f /tmp/o37_mark.txt /tmp/o37_diag.log
           lake build 2>&1 | tee /tmp/lake_build.log
+          RC=${PIPESTATUS[0]}
+          if [ "$RC" -ne 0 ] && grep -q "code 134" /tmp/lake_build.log; then
+            echo "Detected Lean exit code 134 — running O37 marker diagnostic..."
+            python3 - <<'PY'
+          import pathlib
+          src = pathlib.Path("TheoryLab/NNSubRiemannian/O37AnisotropicFiberDrift.lean").read_text(encoding="utf-8")
+          # Test markers across Part 6c, 7a, 7b, 7c
+          needles = [
+              ("  -- Handle `P = 0` trivially", "5340_P0"),
+              ("  -- Choose `δ₀ > 0` small enough", "5355_delta0"),
+              ("  -- Choose `η₀ > 0` enforcing", "5405_eta0"),
+              ("  -- Step-level radii", "5445_radii"),
+              ("  -- Deterministic reference matrices", "5550_Kstar"),
+              ("  have hgood_geom :", "5640_hgood_geom"),
+              ("      have hle : Rδ + Rz ≤ δ₀ * Dsum", "5660_hle1"),
+              ("      have hle : cm * η + Rδ + Rz ≤ δ₀ * Dsum", "5675_hle2"),
+              ("    have hδ_1 :", "5695_hd1"),
+              ("    have hδ_sm :", "5705_hdsm"),
+              ("    have hg_le :", "5780_hgle"),
+              ("  have hBE_le :", "5900_hBE"),
+              ("  have hBR_le :", "5960_hBR"),
+              ("  have hBZ_le :", "6070_hBZ"),
+              ("  have hBL_le :", "6395_hBL"),
+              ("  have hgood_all :", "6430_hgood_all"),
+              ("          -- 3) Fast residual bound:", "6695_ind_hr1"),
+              ("          -- 4) Normal-offset bound:", "6870_ind_hd1"),
+              ("                -- Bound Term 2:", "7150_ind_hT2"),
+              ("                -- Combine all 7 terms via triangle inequality!", "7700_ind_htri7"),
+              ("    have hgron := TheoryLab.Support.discrete_gronwall_exp", "7725_ind_gronwall"),
+              ("    rcases hbad with ⟨k, hk, hgt⟩", "7735_after_hgood_all"),
+              ("  -- Final union bound:", "7755_union"),
+          ]
+          for needle, tag in needles:
+              idx = src.find(needle)
+              if idx != -1:
+                  ls = src.rfind("\n", 0, idx) + 1
+                  eol = src.find("\n", ls)
+                  line = src[ls:eol]
+                  ind = line[:len(line) - len(line.lstrip())]
+                  src = src[:ls] + f'{ind}run_tac (IO.FS.writeFile "/tmp/o37_mark.txt" "{tag}\\n")\n' + src[ls:]
+          pathlib.Path("/tmp/o37_diag.lean").write_text(src, encoding="utf-8")
+          PY
+            timeout 900 lake env lean /tmp/o37_diag.lean > /tmp/o37_diag.log 2>&1 || true
+            echo "Last marker reached:"
+            cat /tmp/o37_mark.txt 2>/dev/null || echo "(no marker written)"
+          fi
+          exit "$RC"
 
       - name: Save TheoryLab build cache
         if: steps.build.outcome == 'success' && steps.build-cache-restore.outputs.cache-hit != 'true'
@@ -214,6 +262,11 @@ jobs:
               "#### `#print axioms`",
               "```",
               read_tail("/tmp/axioms.log", 4000),
+              "```",
+              "#### `O37 code 134 marker`",
+              "```",
+              read_tail("/tmp/o37_mark.txt", 500),
+              read_tail("/tmp/o37_diag.log", 1500),
               "```",
           ])
           url = f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/commits/{os.environ['GITHUB_SHA']}/comments"
