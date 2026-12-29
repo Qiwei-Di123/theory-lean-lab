@@ -712,11 +712,11 @@ private lemma fpGen_mul_stdGaussPdf {f : ℝ → ℝ} {x : ℝ}
   have hd_inner : HasDerivAt (fun y => y * (f y * stdGaussPdf y))
       ((f x + x * deriv f x - x ^ 2 * f x) * stdGaussPdf x) x := by
     have h1 := ((hasDerivAt_id x).mul ((hf1 x).hasDerivAt.mul (hasDerivAt_stdGaussPdf x)))
-    exact h1.congr_deriv (by dsimp only [id_eq]; ring)
+    exact h1.congr_deriv (by dsimp only [id_eq, Pi.mul_apply]; ring)
   have hd_dp : HasDerivAt (fun y => (deriv f y - y * f y) * stdGaussPdf y)
       ((deriv (deriv f) x - f x - x * deriv f x - x * (deriv f x - x * f x)) * stdGaussPdf x) x := by
     have hsub := hf2.hasDerivAt.sub ((hasDerivAt_id x).mul (hf1 x).hasDerivAt)
-    exact (hsub.mul (hasDerivAt_stdGaussPdf x)).congr_deriv (by dsimp only [id_eq]; ring)
+    exact (hsub.mul (hasDerivAt_stdGaussPdf x)).congr_deriv (by dsimp only [id_eq, Pi.mul_apply, Pi.sub_apply]; ring)
   unfold fpGen ouGen
   rw [hdp, hd_dp.deriv, hd_inner.deriv]
   ring
@@ -972,8 +972,8 @@ private lemma mehlerK_poly_ibp (t x : ℝ) (ht : 0 < t) (p : Polynomial ℝ) :
     let μ := Real.exp (-t) * x
     Integrable (fun y : ℝ => p.eval y * mehlerK t x y) ∧
     ∫ y : ℝ, y * p.eval y * mehlerK t x y =
-      μ * ∫ y : ℝ, p.eval y * mehlerK t x y +
-        v * ∫ y : ℝ, p.derivative.eval y * mehlerK t x y := by
+      μ * (∫ y : ℝ, p.eval y * mehlerK t x y) +
+        v * (∫ y : ℝ, p.derivative.eval y * mehlerK t x y) := by
   dsimp only
   let v := 1 - Real.exp (-2 * t)
   let μ := Real.exp (-t) * x
@@ -1089,7 +1089,6 @@ private lemma ouSemigroup_hermite_aux (t : ℝ) (ht : 0 < t) :
       have ih1' : (∫ y : ℝ, Polynomial.eval y (hermiteProb (j + 1)) * mehlerK t x y) =
           Real.exp (-((j + 1 : ℕ) : ℝ) * t) * (hermiteProb (j + 1)).eval x := by
         exact (integral_congr_ae (ae_of_all _ fun _ => rfl)).trans ih1
-      dsimp only
       rw [show (∫ y : ℝ, Polynomial.eval y (hermiteProb (j + 1)) * mehlerK t x y) = _ from ih1',
         show (∫ y : ℝ, Polynomial.eval y (hermiteProb (j + 1)).derivative * mehlerK t x y) = _ from hdk]
       have hrec : (hermiteProb (j + 2)).eval x =
@@ -1409,7 +1408,9 @@ theorem ou_fokker_planck_hermite_and_mehler :
               if i = j then (a i) ^ 2 * (Nat.factorial j : ℝ) else 0
           · refine Finset.sum_congr rfl fun j _ => ?_
             rw [integral_const_mul, hermite_orth_aux i j]
-            split_ifs with h <;> [subst h; ring] <;> ring
+            split_ifs with h
+            · subst h; ring
+            · ring
           · simp [hi]
         · intro j _
           exact ((poly_stdGaussPdf_integrable (hermiteProb i * hermiteProb j)).congr
@@ -1767,7 +1768,7 @@ private lemma ehrenfest_walsh_spectral_gap {N : ℕ} (hN : 1 ≤ N) (f : Fin (N 
             ext r; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
             by_cases hr : r = i
             · subst hr; simp [flip]
-            · simp [flip, Function.update_of_ne hr]
+            · simp [flip, hr]
           rw [hset, Finset.card_singleton]
       have hinj : Function.Injective flip := fun i j hij => by
         by_contra hne
@@ -1782,8 +1783,9 @@ private lemma ehrenfest_walsh_spectral_gap {N : ℕ} (hN : 1 ≤ N) (f : Fin (N 
               D45.cubeLazyKernel N x y * (F x - F y) ^ 2 = 0 :=
             Finset.sum_eq_zero fun y hy => by
               have hne := (Finset.mem_filter.mp hy).2
-              unfold D45.cubeLazyKernel
-              split_ifs with h1 h2; · simp; · exact absurd h2 hne; · simp
+              by_cases hxy : x = y
+              · subst hxy; simp
+              · simp [D45.cubeLazyKernel, hxy, hne]
           rw [hzero, add_zero]
           refine Finset.sum_congr rfl fun y hy => ?_
           have h1d := (Finset.mem_filter.mp hy).2
@@ -1803,7 +1805,7 @@ private lemma ehrenfest_walsh_spectral_gap {N : ℕ} (hN : 1 ≤ N) (f : Fin (N 
             insert i (Finset.univ.filter fun r : Fin N => x r = true) := by
           ext r; by_cases hr : r = i
           · subst hr; simp [flip, hi]
-          · simp [flip, Function.update_of_ne hr, hr]
+          · simp [flip, hr]
         have hni : i ∉ Finset.univ.filter (fun r : Fin N => x r = true) := by simp [hi]
         rw [hset, Finset.card_insert_of_notMem hni]
       have hw_true : ∀ i : Fin N, x i = true → D45.hammingWeight (flip i) + 1 = D45.hammingWeight x := by
@@ -1813,7 +1815,7 @@ private lemma ehrenfest_walsh_spectral_gap {N : ℕ} (hN : 1 ≤ N) (f : Fin (N 
             insert i (Finset.univ.filter fun r : Fin N => flip i r = true) := by
           ext r; by_cases hr : r = i
           · subst hr; simp [flip, hi]
-          · simp [flip, Function.update_of_ne hr, hr]
+          · simp [flip, hr]
         have hni : i ∉ Finset.univ.filter (fun r : Fin N => flip i r = true) := by simp [flip, hi]
         rw [hset, Finset.card_insert_of_notMem hni]
       have hsplit_i : ∑ i : Fin N, (F x - F (flip i)) ^ 2 =
@@ -1839,7 +1841,7 @@ private lemma ehrenfest_walsh_spectral_gap {N : ℕ} (hN : 1 ≤ N) (f : Fin (N 
             have hw := hw_false i hfi
             have hlt : D45.hammingWeight x + 1 < N + 1 := by have := (toFin (flip i)).isLt; dsimp [toFin] at this; omega
             simp only [F, hlt, ↓reduceDIte]
-            congr 2; exact Fin.ext (by dsimp [toFin]; exact hw.symm)
+            rw [show toFin (flip i) = ⟨D45.hammingWeight x + 1, hlt⟩ from Fin.ext hw]
           · rw [Finset.sum_const, nsmul_eq_mul, hcF]
         have hpart2 : ∑ i ∈ Finset.univ.filter (fun i : Fin N => ¬x i = false), (F x - F (flip i)) ^ 2 =
             (D45.hammingWeight x : ℝ) *
@@ -1855,8 +1857,8 @@ private lemma ehrenfest_walsh_spectral_gap {N : ℕ} (hN : 1 ≤ N) (f : Fin (N 
             have hw := hw_true i hti
             have hpos : 0 < D45.hammingWeight x := by omega
             simp only [F, hpos, ↓reduceDIte]
-            congr 2; exact Fin.ext (by dsimp [toFin]; omega)
-          · rw [Finset.sum_const, nsmul_eq_mul]
+            rw [show toFin (flip i) = ⟨D45.hammingWeight x - 1, Nat.lt_trans (Nat.sub_lt hpos zero_lt_one) (toFin x).isLt⟩ from Fin.ext (by dsimp [toFin]; omega)]
+          · rw [Finset.sum_const, nsmul_eq_mul]; rfl
         rw [hpart1, hpart2]
       rw [hsplit_i]
       let k := toFin x
@@ -1998,16 +2000,17 @@ private lemma ehrenfest_walsh_spectral_gap {N : ℕ} (hN : 1 ≤ N) (f : Fin (N 
   have hvar_walsh : D45.piVar unif F = ∑ S ∈ Finset.univ.erase (fun _ : Fin N => false), (Fhat S) ^ 2 := by
     have hv_eq : D45.piVar unif F = D45.piInner unif F F - (D45.piMean unif F) ^ 2 := by
       unfold D45.piVar D45.piInner D45.piMean unif
-      have h1 : ∑ x : Fin N → Bool, (1 / (2 : ℝ) ^ N) * (F x - ∑ y, (1 / (2 : ℝ) ^ N) * F y) ^ 2 =
-          (∑ x, (1 / (2 : ℝ) ^ N) * F x * F x) -
-            2 * (∑ y, (1 / (2 : ℝ) ^ N) * F y) * (∑ x, (1 / (2 : ℝ) ^ N) * F x) +
-            (∑ y, (1 / (2 : ℝ) ^ N) * F y) ^ 2 * ∑ _x : Fin N → Bool, (1 / (2 : ℝ) ^ N) := by
-        simp_rw [sub_sq, mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.mul_sum]
-        congr 1
-        · congr 1
-          · refine Finset.sum_congr rfl fun x _ => by ring
-          · rw [Finset.sum_comm]; simp_rw [Finset.mul_sum, Finset.sum_mul]; refine Finset.sum_congr rfl fun x _ => by ring
-        · refine Finset.sum_congr rfl fun x _ => by ring
+      let m := ∑ y : Fin N → Bool, (1 / (2 : ℝ) ^ N) * F y
+      have h1 : ∑ x : Fin N → Bool, (1 / (2 : ℝ) ^ N) * (F x - m) ^ 2 =
+          (∑ x, (1 / (2 : ℝ) ^ N) * F x * F x) - 2 * m * m +
+            m ^ 2 * ∑ _x : Fin N → Bool, (1 / (2 : ℝ) ^ N) := by
+        have hstep : ∀ x : Fin N → Bool,
+            (1 / (2 : ℝ) ^ N) * (F x - m) ^ 2 =
+              (1 / (2 : ℝ) ^ N) * F x * F x - 2 * m * ((1 / (2 : ℝ) ^ N) * F x) +
+                m ^ 2 * (1 / (2 : ℝ) ^ N) := fun x => by ring
+        simp_rw [hstep, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+      change ∑ x : Fin N → Bool, (1 / (2 : ℝ) ^ N) * (F x - m) ^ 2 =
+        (∑ x, (1 / (2 : ℝ) ^ N) * F x * F x) - m ^ 2
       rw [h1, Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin, nsmul_eq_mul]
       push_cast; field_simp; ring
     rw [hv_eq, hparseval_l2 F hinv, hmean_zero,
@@ -2247,19 +2250,18 @@ theorem birth_death_jackson_and_ehrenfest :
         have hkm : r ^ k = r * r ^ (k - 1) := by
           conv_lhs => rw [show k = (k - 1) + 1 by omega, pow_succ']
         have hkp : r ^ (k + 1) = r * r ^ k := pow_succ' r k
-        rw [hkp, hkm]
         have hp_mul : p * r = 1 - p := mul_div_cancel₀ _ hp0.ne'
         have h1mp_mul : (1 - p) * r ^ (k - 1) = p * r ^ k := by rw [← hp_mul, mul_assoc, ← hkm]
-        have heq : p * (r * r ^ k) + (1 - p) * r ^ (k - 1) = r ^ k := by
+        have heq : p * r ^ (k + 1) + (1 - p) * r ^ (k - 1) = r ^ k := by
+          rw [hkp]
           calc p * (r * r ^ k) + (1 - p) * r ^ (k - 1)
               = (p * r) * r ^ k + p * r ^ k := by rw [h1mp_mul]; ring
             _ = (1 - p) * r ^ k + p * r ^ k := by rw [hp_mul]
             _ = r ^ k := by ring
-        have hnum : p * (1 - r * r ^ k) + (1 - p) * (1 - r ^ (k - 1)) = 1 - r ^ k := by linarith
-        show (1 - r ^ k) / (1 - r ^ N) =
-          p * ((1 - r * r ^ k) / (1 - r ^ N)) + (1 - p) * ((1 - r ^ (k - 1)) / (1 - r ^ N))
-        rw [show (1 - r ^ k) / (1 - r ^ N) = (p * (1 - r * r ^ k) + (1 - p) * (1 - r ^ (k - 1))) / (1 - r ^ N) by rw [hnum]]
-        ring
+        have hnum : p * (1 - r ^ (k + 1)) + (1 - p) * (1 - r ^ (k - 1)) = 1 - r ^ k := by linarith
+        change (1 - r ^ k) / (1 - r ^ N) =
+          p * ((1 - r ^ (k + 1)) / (1 - r ^ N)) + (1 - p) * ((1 - r ^ (k - 1)) / (1 - r ^ N))
+        rw [← hnum]; ring
     refine ⟨by unfold gamblerProb; split_ifs <;> simp, ?_, hrec_p, ?_, ?_, ?_, ?_⟩
     · unfold gamblerProb
       by_cases hfair : p = 1 / 2
@@ -3119,8 +3121,8 @@ theorem euler_lagrange_noether_kepler_and_roughgarden_tardos :
       rw [Finset.mul_sum, ← Finset.sum_add_distrib]
       refine Finset.sum_le_sum fun e _ => rt_affine_ineq ?_ ?_ ?_
       · fin_cases e <;> norm_num [aE]
-      · fin_cases e <;> simp [bE] <;> linarith
-      · fin_cases e <;> simp [uE] <;> linarith
+      · fin_cases e <;> (simp [bE]; try linarith)
+      · fin_cases e <;> (simp [uE]; try linarith)
     rw [hcu, hcv]; linarith
   · -- Concrete witnesses across all 4 sections
     refine ⟨by unfold pendulumEnergy; norm_num, ?_, ?_, ?_⟩
