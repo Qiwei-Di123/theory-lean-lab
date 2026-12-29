@@ -1999,7 +1999,7 @@ theorem euler_epoch_transposition_remainder_bound
               (Z π' k - Z π k) +
               η • (fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
                    (rem i (X π' k - θ₀) - rem i (X π k - θ₀))) := by
-            rw [map_sub, smul_add, smul_sub, smul_add, smul_add]; abel
+            simp only [map_sub, smul_add, smul_sub]; abel
           rw [hd]
           have ht1 : ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k)‖ ≤ L₁ * Kw1 * (h * η) := by
             calc ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k)‖
@@ -2186,7 +2186,7 @@ theorem euler_epoch_transposition_remainder_bound
               (Z π' k - Z π k) +
               η • (fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
                    (rem i (X π' k - θ₀) - rem i (X π k - θ₀))) := by
-            rw [map_sub, smul_add, smul_sub, smul_add, smul_add]; abel
+            simp only [map_sub, smul_add, smul_sub]; abel
           rw [hd]
           have hwk := hpost_W_bound k (by omega) hk_lt_N.le
           have hxk : ‖X π' k - X π k‖ ≤ Kw_post * (h * η) := by
