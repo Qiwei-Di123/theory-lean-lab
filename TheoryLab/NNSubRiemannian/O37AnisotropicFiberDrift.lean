@@ -685,7 +685,7 @@ theorem anisotropic_skew_activation_witness :
       have hv_1 : v 1 = 0 := by linarith
       rw [hv_0, hv_1]; ring
     unfold vertProj
-    have h1 := (Submodule.starProjection_eq_self_iff).mpr ((vertSpace gatedWitnessPhi θ₀).smul_mem _ hb2_mem)
+    have h1 := (Submodule.starProjection_eq_self_iff).mpr ((vertSpace gatedWitnessPhi θ₀).smul_mem (w 2) hb2_mem)
     have h2 := (Submodule.starProjection_apply_eq_zero_iff (vertSpace gatedWitnessPhi θ₀)).mpr horth
     calc (vertSpace gatedWitnessPhi θ₀).starProjection w
         = (vertSpace gatedWitnessPhi θ₀).starProjection (w 2 • b₂ + (w - w 2 • b₂)) := by
@@ -714,8 +714,7 @@ theorem anisotropic_skew_activation_witness :
   -- Coupling tensors S, S⁺, S⁻ at θ₀ = 0
   have hS00 : vertCoupling gatedWitnessPhi θ₀ e₀ e₀ = (2 : ℝ) • b₂ := by
     unfold vertCoupling rawCoupling; rw [hX0_0, hDX0, hPV]
-    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hb00, hb01, hb02, hb11, hb12,
-      hb20, hb21, hb22]
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hb00, hb01, hb02, hb22]
     congr 1; norm_num
   have hS01 : vertCoupling gatedWitnessPhi θ₀ e₀ e₁ = b₂ := by
     unfold vertCoupling rawCoupling; rw [hX1_0, hDX0, hPV]
