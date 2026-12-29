@@ -1096,6 +1096,8 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
       intro i j
       have hsub : 2 * Real.pi * ((i.val : ℝ) - (j.val : ℝ)) / 5 =
           2 * Real.pi * (i.val : ℝ) / 5 - 2 * Real.pi * (j.val : ℝ) / 5 := by ring
+      unfold dotProduct
+      rw [Fin.sum_univ_three]
       change r * Real.cos (2 * Real.pi * (i.val : ℝ) / 5) *
           (r * Real.cos (2 * Real.pi * (j.val : ℝ) / 5)) +
           r * Real.sin (2 * Real.pi * (i.val : ℝ) / 5) *
