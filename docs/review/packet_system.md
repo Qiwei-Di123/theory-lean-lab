@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `bc6b6cc`, committed `2026-12-29 10:07:41 +0000`)
-- **Generated**: `2026-12-29 10:12 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 255 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `255` Lean files (`224,163` lines), **`1577`** public `theorem` declarations, **`871`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=36 (Optimizers) | `D`=34 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=91
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0d4ec31`, committed `2026-12-29 10:28:31 +0000`)
+- **Generated**: `2026-12-29 10:33 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 256 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `256` Lean files (`224,976` lines), **`1584`** public `theorem` declarations, **`875`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=34 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=91
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -272,7 +272,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A34`** (6 thms): A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence…
 - **`A35`** (7 thms): A35 (P0 Flagship #1, Stage 1): Training-Order Variance from Vertical Holonomy
 
-#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (36 core modules)
+#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (37 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -309,6 +309,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O34`** (4 thms): O46 (`O-11` | NEW Level-2 Frontier: Acceleration, Composite FISTA & Black-Box Complexity Lower Bounds)
 - **`O35`** (5 thms): O47 (`O-12` | NEW Level-2 Frontier: Monotone Operators, Splitting, ADMM & Primal–Dual Optimization)
 - **`O36`** (4 thms): O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)
+- **`O37`** (7 thms): O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation
 
 #### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (34 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -385,6 +386,84 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `O37` — O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation
+*File*: `TheoryLab/NNSubRiemannian/O37AnisotropicFiberDrift.lean` (813 lines | 7 theorems, 4 lemmas, 6 defs)
+
+```lean
+theorem lyap_sol_unique_of_spd {N : ℕ} {K SigmaM Q₁ Q₂ : Matrix (Fin N) (Fin N) ℝ}
+    (hK : O39.IsSPDMat K)
+    (h₁ : K * Q₁ + Q₁ * K = SigmaM)
+    (h₂ : K * Q₂ + Q₂ * K = SigmaM) :
+    Q₁ = Q₂
+
+theorem lyap_sol_symm_of_spd {N : ℕ} {K SigmaM Q : Matrix (Fin N) (Fin N) ℝ}
+    (hK : O39.IsSPDMat K) (hSigmaM : O39.IsSymmMat SigmaM)
+    (hQ : K * Q + Q * K = SigmaM) :
+    O39.IsSymmMat Q
+
+theorem lyap_commutator_eq_zero_iff {N : ℕ} {K SigmaM Q : Matrix (Fin N) (Fin N) ℝ}
+    (hK : O39.IsSPDMat K) (hQ : K * Q + Q * K = SigmaM) :
+    K * Q - Q * K = 0 ↔ K * SigmaM - SigmaM * K = 0
+
+theorem anisotropic_fiber_drift_decomp
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} (Φ : E → EuclideanSpace ℝ (Fin N)) (z : E)
+    {K SigmaM Q : Matrix (Fin N) (Fin N) ℝ}
+    (hK : O39.IsSPDMat K) (hSigmaM : O39.IsSymmMat SigmaM)
+    (hQ : K * Q + Q * K = SigmaM) :
+    O39.IsSymmMat Q ∧
+    anisoDrift Φ z K Q = symmDrift Φ z SigmaM + skewDrift Φ z K Q
+
+theorem vertProj_gradient_trace_ntkMatrix
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {z : E}
+    (hΦ : ContDiffAt ℝ 2 Φ z) :
+    vertProj Φ z (gradient (fun x => Matrix.trace (ntkMatrix Φ x)) z) =
+      (2 : ℝ) • ∑ i : Fin N, vertCouplingPlus Φ z (basisVec i) (basisVec i)
+
+theorem isotropic_fiber_drift_eq_neg_quarter_trace_grad
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} (Φ : E → EuclideanSpace ℝ (Fin N)) (z : E) (σSq : ℝ)
+    (hΦ : ContDiffAt ℝ 2 Φ z)
+    (hsurj : Function.Surjective (fderiv ℝ Φ z))
+    {Q : Matrix (Fin N) (Fin N) ℝ}
+    (hQ : ntkMatrix Φ z * Q + Q * ntkMatrix Φ z = σSq • (1 : Matrix (Fin N) (Fin N) ℝ)) :
+    let K := ntkMatrix Φ z
+    Q = (σSq / 2) • K⁻¹ ∧
+    K * Q - Q * K = 0 ∧
+    anisoDrift Φ z K Q =
+      -(σSq / 4) • vertProj Φ z (gradient (fun x => Matrix.trace (ntkMatrix Φ x)) z)
+
+theorem anisotropic_skew_activation_witness :
+    let e₀ : EuclideanSpace ℝ (Fin 2) := basisVec 0
+    let e₁ : EuclideanSpace ℝ (Fin 2) := basisVec 1
+    let b₂ : EuclideanSpace ℝ (Fin 3) := basisVec 2
+    let θ₀ : EuclideanSpace ℝ (Fin 3) := 0
+    let K := ntkMatrix gatedWitnessPhi θ₀
+    let SigmaM : Matrix (Fin 2) (Fin 2) ℝ := ![![8, 5], ![5, 4]]
+    let Q : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![1, 2]]
+    let SigmaIso : Matrix (Fin 2) (Fin 2) ℝ := (6 : ℝ) • 1
+    let Qiso : Matrix (Fin 2) (Fin 2) ℝ := ![![3 / 4, 0], ![0, 3]]
+    ContDiff ℝ 2 gatedWitnessPhi ∧
+    Function.Surjective (fderiv ℝ gatedWitnessPhi θ₀) ∧
+    O39.IsSPDMat K ∧
+    K = ![![4, 0], ![0, 1]] ∧
+    O39.IsSPDMat SigmaM ∧
+    K * Q + Q * K = SigmaM ∧
+    K * Q - Q * K = ![![0, 3], ![-3, 0]] ∧
+    vertCouplingMinus gatedWitnessPhi θ₀ e₀ e₁ = (2⁻¹ : ℝ) • b₂ ∧
+    skewDrift gatedWitnessPhi θ₀ K Q = (-(3 / 2 : ℝ)) • b₂ ∧
+    symmDrift gatedWitnessPhi θ₀ SigmaM = (-(21 / 2 : ℝ)) • b₂ ∧
+    anisoDrift gatedWitnessPhi θ₀ K Q = (-(12 : ℝ)) • b₂ ∧
+    vertProj gatedWitnessPhi θ₀ (gradient (fun x => Matrix.trace (ntkMatrix gatedWitnessPhi x)) θ₀) =
+      (4 : ℝ) • b₂ ∧
+    K * Qiso + Qiso * K = SigmaIso ∧
+    anisoDrift gatedWitnessPhi θ₀ K Qiso = (-(6 : ℝ)) • b₂ ∧
+    anisoDrift gatedWitnessPhi θ₀ K Q ≠ anisoDrift gatedWitnessPhi θ₀ K Qiso ∧
+    anisoDrift gatedWitnessPhi θ₀ K Q ≠ symmDrift gatedWitnessPhi θ₀ SigmaM
+
+```
 
 ### `A35` — A35 (P0 Flagship #1, Stage 1): Training-Order Variance from Vertical Holonomy
 *File*: `TheoryLab/NNSubRiemannian/A35HolonomyOrderVariance.lean` (1299 lines | 7 theorems, 10 lemmas, 5 defs)
@@ -505,118 +584,5 @@ theorem tanh_unprojected_vs_projected_opposite_sign_witness :
     holonomyCoeff tanhWitnessPhi tanhWitnessPoint e₀ e₀
       (-gradient ℓ₁ (tanhWitnessPhi tanhWitnessPoint))
       (-gradient ℓ₂ (tanhWitnessPhi tanhWitnessPoint)) = 9 / 13
-
-```
-
-### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
-*File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
-
-```lean
-theorem softmaxEucl_add_smul_ones {T : ℕ} (z : EuclideanSpace ℝ (Fin T)) (c : ℝ) :
-    softmaxEucl (z + c • onesVec_a01) = softmaxEucl z
-
-theorem hasFDerivAt_softmaxEucl {T : ℕ} (hT : 0 < T) (z : EuclideanSpace ℝ (Fin T)) :
-    HasFDerivAt softmaxEucl (softmaxJac (fun k => softmaxEucl z k)) z
-
-theorem contDiff_softmaxEucl {T : ℕ} (hT : 0 < T) {n : WithTop ℕ∞} :
-    ContDiff ℝ n (softmaxEucl (T := T))
-
-theorem inner_softmaxJac_eq_pCov {T : ℕ} {p : Fin T → ℝ} (hsum : ∑ k : Fin T, p k = 1)
-    (u v : EuclideanSpace ℝ (Fin T)) :
-    inner ℝ u (softmaxJac p v) = pCov p (fun i => u i) (fun i => v i)
-
-theorem softmaxJac_symm_and_psd {T : ℕ} {p : Fin T → ℝ}
-    (hnonneg : ∀ i, 0 ≤ p i) (hsum : ∑ k : Fin T, p k = 1)
-    (u v : EuclideanSpace ℝ (Fin T)) :
-    inner ℝ u (softmaxJac p v) = inner ℝ (softmaxJac p u) v ∧
-    0 ≤ inner ℝ u (softmaxJac p u)
-
-theorem softmax_vertSpace_eq_span_ones {T : ℕ} (hT : 0 < T)
-    (z v : EuclideanSpace ℝ (Fin T)) :
-    v ∈ vertSpace softmaxEucl z ↔ ∃ c : ℝ, v = c • onesVec_a01
-
-theorem softmax_horizField_and_ntk2 {T : ℕ} (hT : 0 < T)
-    (z a b : EuclideanSpace ℝ (Fin T)) :
-    horizField softmaxEucl a z = softmaxJac (fun k => softmaxEucl z k) a ∧
-    ntk2 softmaxEucl z a b =
-      inner ℝ (softmaxJac (fun k => softmaxEucl z k) a)
-        (softmaxJac (fun k => softmaxEucl z k) b)
-
-theorem softmaxJac_trace_and_frob_bounds {T : ℕ} (hT : 0 < T) {p : Fin T → ℝ}
-    (hnonneg : ∀ i, 0 ≤ p i) (hsum : ∑ k : Fin T, p k = 1) :
-    (∑ i : Fin T, softmaxJac p (stdE i) i = 1 - ∑ i : Fin T, p i ^ 2) ∧
-    (0 ≤ 1 - ∑ i : Fin T, p i ^ 2) ∧
-    (1 - ∑ i : Fin T, p i ^ 2 ≤ 1 - 1 / (T : ℝ)) ∧
-    ((1 - ∑ i : Fin T, p i ^ 2) -
-        ∑ i : Fin T, ∑ j : Fin T, (softmaxJac p (stdE j) i) ^ 2 =
-      ∑ i : Fin T, p i * (1 - p i) ^ 2 +
-        ∑ i : Fin T, p i * (p i - ∑ k : Fin T, p k ^ 2) ^ 2) ∧
-    (∑ i : Fin T, ∑ j : Fin T, (softmaxJac p (stdE j) i) ^ 2 ≤
-      1 - ∑ i : Fin T, p i ^ 2)
-
-theorem logSumExp_gradient_and_hessian {T : ℕ} (hT : 0 < T) (z : EuclideanSpace ℝ (Fin T)) :
-    gradient logSumExp z = softmaxEucl z ∧
-    fderiv ℝ (gradient logSumExp) z = softmaxJac (fun k => softmaxEucl z k)
-
-theorem negEntropy_hessian_and_fisherRao_duality {T : ℕ}
-    {p : EuclideanSpace ℝ (Fin T)}
-    (hpos : ∀ i, 0 < p i) :
-    (gradient negEntropy p = WithLp.toLp 2 (fun i => Real.log (p i) + 1)) ∧
-    (fderiv ℝ (gradient negEntropy) p = fisherRaoOp (fun i => p i)) ∧
-    (∀ v : EuclideanSpace ℝ (Fin T), ∑ i : Fin T, v i = 0 →
-      softmaxJac (fun i => p i) (fisherRaoOp (fun i => p i) v) = v) ∧
-    (∀ w : EuclideanSpace ℝ (Fin T),
-      fisherRaoOp (fun i => p i) (softmaxJac (fun i => p i) w) =
-        w - pMean (fun i => p i) (fun i => w i) • onesVec_a01)
-
-theorem softmax_horizField_deriv_eq_pCum3 {T : ℕ} (hT : 0 < T)
-    (z a b w : EuclideanSpace ℝ (Fin T)) :
-    inner ℝ b (fderiv ℝ (horizField softmaxEucl a) z w) =
-      pCum3 (fun k => softmaxEucl z k) (fun k => a k) (fun k => b k) (fun k => w k)
-
-theorem softmax_vertCoupling_eq_zero {T : ℕ} (hT : 0 < T)
-    (z a b : EuclideanSpace ℝ (Fin T)) :
-    vertCoupling softmaxEucl z a b = 0 ∧
-    vertCouplingPlus softmaxEucl z a b = 0 ∧
-    vertCouplingMinus softmaxEucl z a b = 0
-
-theorem softmax_collapse_exponential_bound {T : ℕ} (hT : 0 < T)
-    (z : Fin T → ℝ) (i₀ : Fin T) (Δ : ℝ)
-    (hgap : ∀ j : Fin T, j ≠ i₀ → Δ ≤ z i₀ - z j) :
-    (∀ j : Fin T, j ≠ i₀ → softmaxVec z j ≤ Real.exp (-Δ)) ∧
-    (1 - softmaxVec z i₀ ≤ ((T : ℝ) - 1) * Real.exp (-Δ)) ∧
-    (1 - ∑ k : Fin T, softmaxVec z k ^ 2 ≤ 2 * ((T : ℝ) - 1) * Real.exp (-Δ))
-
-theorem qknorm_temperature_lock_theorem {T d : ℕ} (hT : 2 ≤ T)
-    (q : EuclideanSpace ℝ (Fin d)) (K : Fin T → EuclideanSpace ℝ (Fin d))
-    {τ R_q R_k : ℝ} (hτ : 0 < τ) (hRq : 0 ≤ R_q)
-    (hq : ‖q‖ ≤ R_q) (hK : ∀ j, ‖K j‖ ≤ R_k) :
-    let z : Fin T → ℝ := fun j => inner ℝ q (K j) / τ
-    let p : Fin T → ℝ := softmaxVec z
-    let m : ℝ := (1 + ((T : ℝ) - 1) * Real.exp (2 * R_q * R_k / τ))⁻¹
-    0 < m ∧
-    (∀ j : Fin T, m ≤ p j) ∧
-    (((T : ℝ) - 1) * m ≤ 1 - ∑ k : Fin T, p k ^ 2) ∧
-    (((T : ℝ) - 1) * m ≤ shannonEntropy p)
-
-theorem softmax_a01_witnesses :
-    let z0 : EuclideanSpace ℝ (Fin 2) := 0
-    let z1 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![Real.log 3, 0]
-    let p0 : Fin 2 → ℝ := fun k => softmaxEucl z0 k
-    let p1 : Fin 2 → ℝ := fun k => softmaxEucl z1 k
-    (p0 0 = 1 / 2 ∧ p0 1 = 1 / 2 ∧
-      ∑ i : Fin 2, softmaxJac p0 (stdE i) i = 1 / 2 ∧
-      pCum3 p0 (fun k => stdE 0 k) (fun k => stdE 0 k) (fun k => stdE 0 k) = 0 ∧
-      shannonEntropy p0 = Real.log 2) ∧
-    (p1 0 = 3 / 4 ∧ p1 1 = 1 / 4 ∧
-      ∑ i : Fin 2, softmaxJac p1 (stdE i) i = 3 / 8 ∧
-      pCum3 p1 (fun k => stdE 0 k) (fun k => stdE 0 k) (fun k => stdE 0 k) = -3 / 32) ∧
-    (let q : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
-     let K : Fin 2 → EuclideanSpace ℝ (Fin 1) :=
-       ![WithLp.toLp 2 ![1], WithLp.toLp 2 ![-1]]
-     let pK := softmaxVec (fun j : Fin 2 => inner ℝ q (K j) / 1)
-     (1 + Real.exp 2)⁻¹ ≤ pK 0 ∧ (1 + Real.exp 2)⁻¹ ≤ pK 1 ∧
-     (1 + Real.exp 2)⁻¹ ≤ 1 - ∑ k : Fin 2, pK k ^ 2 ∧
-     (1 + Real.exp 2)⁻¹ ≤ shannonEntropy pK)
 
 ```

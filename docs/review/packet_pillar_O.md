@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `bc6b6cc`, committed `2026-12-29 10:07:41 +0000`)
-- **Generated**: `2026-12-29 10:12 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 255 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `255` Lean files (`224,163` lines), **`1577`** public `theorem` declarations, **`871`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=36 (Optimizers) | `D`=34 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=91
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0d4ec31`, committed `2026-12-29 10:28:31 +0000`)
+- **Generated**: `2026-12-29 10:33 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 256 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `256` Lean files (`224,976` lines), **`1584`** public `theorem` declarations, **`875`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=34 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=91
 
 ---
-## All 36 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 37 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -3082,5 +3082,83 @@ theorem kkt_sc_fw_o48_witness :
       (∀ i, 0 ≤ x i) → (∑ i : Fin 8, x i = 1) → (∀ i, i ∉ S → x i = 0) →
       (1 / 16 : ℝ) ≤ (1 / 2 : ℝ) * ∑ i : Fin 8, (x i - 1 / 8) ^ 2 ∧
       (2 * (1 : ℝ) * 2 / ((3 : ℝ) + 2) = 4 / 5))
+
+```
+
+### `O37` — O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation
+*File*: `TheoryLab/NNSubRiemannian/O37AnisotropicFiberDrift.lean` (813 lines | 7 theorems, 4 lemmas, 6 defs)
+
+```lean
+theorem lyap_sol_unique_of_spd {N : ℕ} {K SigmaM Q₁ Q₂ : Matrix (Fin N) (Fin N) ℝ}
+    (hK : O39.IsSPDMat K)
+    (h₁ : K * Q₁ + Q₁ * K = SigmaM)
+    (h₂ : K * Q₂ + Q₂ * K = SigmaM) :
+    Q₁ = Q₂
+
+theorem lyap_sol_symm_of_spd {N : ℕ} {K SigmaM Q : Matrix (Fin N) (Fin N) ℝ}
+    (hK : O39.IsSPDMat K) (hSigmaM : O39.IsSymmMat SigmaM)
+    (hQ : K * Q + Q * K = SigmaM) :
+    O39.IsSymmMat Q
+
+theorem lyap_commutator_eq_zero_iff {N : ℕ} {K SigmaM Q : Matrix (Fin N) (Fin N) ℝ}
+    (hK : O39.IsSPDMat K) (hQ : K * Q + Q * K = SigmaM) :
+    K * Q - Q * K = 0 ↔ K * SigmaM - SigmaM * K = 0
+
+theorem anisotropic_fiber_drift_decomp
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} (Φ : E → EuclideanSpace ℝ (Fin N)) (z : E)
+    {K SigmaM Q : Matrix (Fin N) (Fin N) ℝ}
+    (hK : O39.IsSPDMat K) (hSigmaM : O39.IsSymmMat SigmaM)
+    (hQ : K * Q + Q * K = SigmaM) :
+    O39.IsSymmMat Q ∧
+    anisoDrift Φ z K Q = symmDrift Φ z SigmaM + skewDrift Φ z K Q
+
+theorem vertProj_gradient_trace_ntkMatrix
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {z : E}
+    (hΦ : ContDiffAt ℝ 2 Φ z) :
+    vertProj Φ z (gradient (fun x => Matrix.trace (ntkMatrix Φ x)) z) =
+      (2 : ℝ) • ∑ i : Fin N, vertCouplingPlus Φ z (basisVec i) (basisVec i)
+
+theorem isotropic_fiber_drift_eq_neg_quarter_trace_grad
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} (Φ : E → EuclideanSpace ℝ (Fin N)) (z : E) (σSq : ℝ)
+    (hΦ : ContDiffAt ℝ 2 Φ z)
+    (hsurj : Function.Surjective (fderiv ℝ Φ z))
+    {Q : Matrix (Fin N) (Fin N) ℝ}
+    (hQ : ntkMatrix Φ z * Q + Q * ntkMatrix Φ z = σSq • (1 : Matrix (Fin N) (Fin N) ℝ)) :
+    let K := ntkMatrix Φ z
+    Q = (σSq / 2) • K⁻¹ ∧
+    K * Q - Q * K = 0 ∧
+    anisoDrift Φ z K Q =
+      -(σSq / 4) • vertProj Φ z (gradient (fun x => Matrix.trace (ntkMatrix Φ x)) z)
+
+theorem anisotropic_skew_activation_witness :
+    let e₀ : EuclideanSpace ℝ (Fin 2) := basisVec 0
+    let e₁ : EuclideanSpace ℝ (Fin 2) := basisVec 1
+    let b₂ : EuclideanSpace ℝ (Fin 3) := basisVec 2
+    let θ₀ : EuclideanSpace ℝ (Fin 3) := 0
+    let K := ntkMatrix gatedWitnessPhi θ₀
+    let SigmaM : Matrix (Fin 2) (Fin 2) ℝ := ![![8, 5], ![5, 4]]
+    let Q : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![1, 2]]
+    let SigmaIso : Matrix (Fin 2) (Fin 2) ℝ := (6 : ℝ) • 1
+    let Qiso : Matrix (Fin 2) (Fin 2) ℝ := ![![3 / 4, 0], ![0, 3]]
+    ContDiff ℝ 2 gatedWitnessPhi ∧
+    Function.Surjective (fderiv ℝ gatedWitnessPhi θ₀) ∧
+    O39.IsSPDMat K ∧
+    K = ![![4, 0], ![0, 1]] ∧
+    O39.IsSPDMat SigmaM ∧
+    K * Q + Q * K = SigmaM ∧
+    K * Q - Q * K = ![![0, 3], ![-3, 0]] ∧
+    vertCouplingMinus gatedWitnessPhi θ₀ e₀ e₁ = (2⁻¹ : ℝ) • b₂ ∧
+    skewDrift gatedWitnessPhi θ₀ K Q = (-(3 / 2 : ℝ)) • b₂ ∧
+    symmDrift gatedWitnessPhi θ₀ SigmaM = (-(21 / 2 : ℝ)) • b₂ ∧
+    anisoDrift gatedWitnessPhi θ₀ K Q = (-(12 : ℝ)) • b₂ ∧
+    vertProj gatedWitnessPhi θ₀ (gradient (fun x => Matrix.trace (ntkMatrix gatedWitnessPhi x)) θ₀) =
+      (4 : ℝ) • b₂ ∧
+    K * Qiso + Qiso * K = SigmaIso ∧
+    anisoDrift gatedWitnessPhi θ₀ K Qiso = (-(6 : ℝ)) • b₂ ∧
+    anisoDrift gatedWitnessPhi θ₀ K Q ≠ anisoDrift gatedWitnessPhi θ₀ K Qiso ∧
+    anisoDrift gatedWitnessPhi θ₀ K Q ≠ symmDrift gatedWitnessPhi θ₀ SigmaM
 
 ```

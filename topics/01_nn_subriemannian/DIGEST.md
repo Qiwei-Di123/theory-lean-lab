@@ -7798,3 +7798,35 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **锁死了什么**：`PermutationVariance.lean` 导出 `orderedPairSum`、`perm_orderedPairSum_sq_expect`、`perm_reversal_variance_identity`、`perm_reversal_variance_n3_witness`；`A35HolonomyOrderVariance.lean` 导出 **7 个独立命名的核心定理**（零 mega-conjunction！）：`eulerEpoch_sub_reverse_tendsto`、`pairBrackets_ofFn_eq_sum_pairs`、`nearestPoint_fderiv_eq_vertProj`、`lossGradField_vertProj_lieBracket`、`projected_epoch_reversal_holonomy_limit`、`projected_epoch_order_variance_limit`、`tanh_unprojected_vs_projected_opposite_sign_witness`（连同辅助引理共 **17/17** 条公理核查全部干净 `⊆ [propext, Classical.choice, Quot.sound]`）。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（Stage 1 全部命题 `MATCHES` 无缩水，且显式补齐 `P ∈ C¹` 与淹没正则前提；仅因 Stage 2 定量余项界尚未证明，整个 A35 标记为 `STAGE 1 VERIFIED`，下一步可推进 **`O37` Stage 1** 或继续深化 `A35` Stage 2）。
 ---
+
+## 2026-12-29 · O37（旗舰 #2 · Stage 1）验真卡片：各向异性标签噪声漂移与反对称和乐激活
+
+- **状态**：`🟢 STAGE 1 VERIFIED`（Stage 2 有限步动量 SGD 概率追踪界 `≤ η` 待续）｜ **审阅一致性**：`MINOR_DIFF`（Stage 1 全部命题逐字 `MATCHES`，**0 `sorry`、0 错误、0 自定义公理**；GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过 `run 52501136571` / `job 162423081602` / `commit 0d4ec31`，`8001/8001` jobs，`O37` **`50s`**，仅 8 条无害 unused-simp-arg 提示；`Checked 2463 declarations (visited 72392 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **11/11** 条 `O37` 公开定理/引理逐字干净！）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O37AnisotropicFiberDrift.lean`
+
+### 一句话白话
+在零损失流形 `Γ = Φ⁻¹(y)` 上，如果标签噪声协方差 `Σ` 与核矩阵 `K_z` **不对易**（`[K_z, Σ] ≠ 0`，各向异性），它对应的连续 Lyapunov 稳态解 `K_z Q_z + Q_z K_z = Σ` 必然满足 `[K_z, Q_z] ≠ 0`，从而把垂直漂移精确劈成两项：
+`-(1/2) ∑ Σ_{ij} S⁺(e_i, e_j) - (1/2) ∑ [K_z, Q_z]_{ij} S⁻(e_i, e_j)`——**直接唤醒了反对称和乐张量 `S⁻`！** 反之，一旦噪声各向同性（`Σ = σ² I`）或与 `K_z` 对易，和乐项瞬间归零，各向同性情形精确退化为经典平坦化漂移 `-(σ² / 4) P_V ∇ tr(K_z)`。
+
+### 成立前提（与透明审阅注记）
+1. **任意有限输出维度 `N` 与任意完备实内积空间 `E`**（`anisotropic_fiber_drift_decomp`）：仅需 `O39.IsSPDMat K`（`K` 对称正定）、`O39.IsSymmMat SigmaM`（`Σ` 对称）与 `K * Q + Q * K = Σ`；**不需要**额外假设 `Qᵀ = Q`（Lean 通过 `lyap_sol_symm_of_spd` 与 `lyap_sol_unique_of_spd` 自动证出 `Q` 唯一且对称！）。
+2. **精确对易等价**（`lyap_commutator_eq_zero_iff`）：对 SPD `K` 与 `K Q + Q K = Σ`，严格证明 `[K, Q] = 0 ↔ [K, Σ] = 0`（利用恒等式 `K [K, Q] + [K, Q] K = [K, Σ]` 一行锁死！）。
+3. **各向同性退化**（`isotropic_fiber_drift_eq_neg_quarter_trace_grad`）：显式要求 `ContDiffAt ℝ 2 Φ z` 与 `Function.Surjective (fderiv ℝ Φ z)`（从而 `ntkMatrix_spd_of_surjective` 自动证出 `K_z` 是 SPD 且可逆），再结合 `vertProj_gradient_trace_ntkMatrix`（`P_V ∇ tr(K_z) = 2 ∑ S⁺(e_i, e_i)`）精确推得 `-(σ²/4) P_V ∇ tr(K_z)`。
+4. **透明注记（`MINOR_DIFF`）**：Stage 1 假设 `hQ : K * Q + Q * K = Σ` 给定（存在性已由 `O27` 的正交特征基公式 `contCovFromBasis` 给出）；Stage 2（归一化动量 SGD 在 `T/η²` 步内的概率限制与高概率轨迹追踪界 `≤ η`）仍留在同一文件 `O37AnisotropicFiberDrift.lean` 中待深化。
+
+### 极简具体例子（门控双输出非线性网络 `Φ(x, y, z) = (2x + xz + yz, y)`）
+在零损失点 `θ₀ = (0, 0, 0)` 处对比**同迹**的两组正定噪声（迹均为 `12`）：
+- **核矩阵与几何量**：`K = diag(4, 1)`（严格 SPD），`V₀ = span{e₂}`，`S⁺(e₀, e₀) = 2 e₂`，`S⁺(e₀, e₁) = (1/2) e₂`，`S⁻(e₀, e₁) = +(1/2) e₂ ≠ 0`，`P_V ∇ tr(K) = 4 e₂`；
+- **各向异性正定噪声** `Σ = [[8, 5], [5, 4]]`（`det = 7 > 0`）：
+  - Lyapunov 唯一解 `Q = [[1, 1], [1, 2]]`，对易子 `[K, Q] = [[0, 3], [-3, 0]] ≠ 0`；
+  - 对称漂移项 = `-(1/2)(8·2 + 2·5·1/2) e₂ = -10.5 e₂`；
+  - **反对称和乐漂移项** = `-(1/2)(3·1/2 + (-3)·(-1/2)) e₂ = -1.5 e₂ ≠ 0`！
+  - 总有效漂移 = **`-12 e₂`**；
+- **同迹各向同性噪声** `Σ_iso = 6 I₂`：
+  - `[K, Q_iso] = 0`，总有效漂移 = `-(6/4) × 4 e₂ =` **`-6 e₂`**！
+  - 既严格不同于各向同性（`-12 ≠ -6`），也严格不同于去掉和乐项的纯对称部分（`-12 ≠ -10.5`）！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：导出 **11 个独立命名的定理/引理**（零 mega-conjunction！）：`isOrthEigen_pos_of_spd`、`lyap_sol_unique_of_spd`、`lyap_sol_symm_of_spd`、`lyap_commutator_eq_zero_iff`、`anisotropic_fiber_drift_decomp`、`ntkMatrix_symm`、`horizField_sum_basis`、`ntkMatrix_spd_of_surjective`、`vertProj_gradient_trace_ntkMatrix`、`isotropic_fiber_drift_eq_neg_quarter_trace_grad`、`anisotropic_skew_activation_witness`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（Stage 1 全部结论 `MATCHES` 逐字满分，且额外补齐 `Q` 唯一对称性与 `[K, Q] = 0 ↔ [K, Σ] = 0`；仅因 Stage 2 概率追踪界尚未完成，标记 `STAGE 1 VERIFIED`，立即推进 **`D35` Stage 1**！）。
+---

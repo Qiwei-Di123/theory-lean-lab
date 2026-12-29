@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "bc6b6cc",
-  "commit_date": "2026-12-29 10:07:41 +0000",
-  "generated_at": "2026-12-29 10:12 UTC",
+  "commit_sha": "0d4ec31",
+  "commit_date": "2026-12-29 10:28:31 +0000",
+  "generated_at": "2026-12-29 10:33 UTC",
   "integrity_passed": true,
-  "total_lean_files": 255,
-  "total_lines": 224163,
-  "total_theorems": 1577,
-  "total_lemmas": 871,
+  "total_lean_files": 256,
+  "total_lines": 224976,
+  "total_theorems": 1584,
+  "total_lemmas": 875,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 35,
-    "O": 36,
+    "O": 37,
     "D": 34,
     "M": 28
   },
   "recent_modules": [
+    {
+      "id": "O37",
+      "title": "O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation",
+      "theorems": 7,
+      "file": "TheoryLab/NNSubRiemannian/O37AnisotropicFiberDrift.lean"
+    },
     {
       "id": "A35",
       "title": "A35 (P0 Flagship #1, Stage 1): Training-Order Variance from Vertical Holonomy",
@@ -71,26 +77,20 @@
       "title": "A08 (`A01 × A03 × A07 × C03` | Deepens `A-1`, `A-3`, `A-5`): — Online Softmax (`FlashAttention`) Tiling Associativity & Dynamic `tanh` (`DyT`) Normalization-Free Stability",
       "theorems": 7,
       "file": "TheoryLab/NNSubRiemannian/A08FlashAttnAndDyT.lean"
-    },
-    {
-      "id": "A09",
-      "title": "A09 (`A03 × A05 × A07 × A08` | Deepens `A-2`, `A-3`, `A-5`): — Grouped-Query Attention (`GQA`) Rank/KV-Cache Bounds & Pre-DyT `L`-Layer Residual `HasFDerivAt` Composition",
-      "theorems": 10,
-      "file": "TheoryLab/NNSubRiemannian/A09GQARankAndPreDyTComp.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 95.3,
-      "est_tokens": 27374
+      "size_kb": 93.6,
+      "est_tokens": 26900
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 36.5,
-      "est_tokens": 10113
+      "size_kb": 35.1,
+      "est_tokens": 9762
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,8 +101,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 174.9,
-      "est_tokens": 47164
+      "size_kb": 178.6,
+      "est_tokens": 48214
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 871.5,
-      "est_tokens": 237390
+      "size_kb": 875.2,
+      "est_tokens": 238440
     }
   }
 }

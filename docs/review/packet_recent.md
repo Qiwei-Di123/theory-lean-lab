@@ -20,14 +20,94 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `bc6b6cc`, committed `2026-12-29 10:07:41 +0000`)
-- **Generated**: `2026-12-29 10:12 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 255 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `255` Lean files (`224,163` lines), **`1577`** public `theorem` declarations, **`871`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=36 (Optimizers) | `D`=34 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=91
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0d4ec31`, committed `2026-12-29 10:28:31 +0000`)
+- **Generated**: `2026-12-29 10:33 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 256 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `256` Lean files (`224,976` lines), **`1584`** public `theorem` declarations, **`875`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=34 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=91
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O37` — O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation
+*File*: `TheoryLab/NNSubRiemannian/O37AnisotropicFiberDrift.lean` (813 lines | 7 theorems, 4 lemmas, 6 defs)
+
+**Definitions**: `basisVec`, `ntkMatrix`, `anisoDrift`, `symmDrift`, `skewDrift`, `gatedWitnessPhi`
+
+```lean
+theorem lyap_sol_unique_of_spd {N : ℕ} {K SigmaM Q₁ Q₂ : Matrix (Fin N) (Fin N) ℝ}
+    (hK : O39.IsSPDMat K)
+    (h₁ : K * Q₁ + Q₁ * K = SigmaM)
+    (h₂ : K * Q₂ + Q₂ * K = SigmaM) :
+    Q₁ = Q₂
+
+theorem lyap_sol_symm_of_spd {N : ℕ} {K SigmaM Q : Matrix (Fin N) (Fin N) ℝ}
+    (hK : O39.IsSPDMat K) (hSigmaM : O39.IsSymmMat SigmaM)
+    (hQ : K * Q + Q * K = SigmaM) :
+    O39.IsSymmMat Q
+
+theorem lyap_commutator_eq_zero_iff {N : ℕ} {K SigmaM Q : Matrix (Fin N) (Fin N) ℝ}
+    (hK : O39.IsSPDMat K) (hQ : K * Q + Q * K = SigmaM) :
+    K * Q - Q * K = 0 ↔ K * SigmaM - SigmaM * K = 0
+
+theorem anisotropic_fiber_drift_decomp
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} (Φ : E → EuclideanSpace ℝ (Fin N)) (z : E)
+    {K SigmaM Q : Matrix (Fin N) (Fin N) ℝ}
+    (hK : O39.IsSPDMat K) (hSigmaM : O39.IsSymmMat SigmaM)
+    (hQ : K * Q + Q * K = SigmaM) :
+    O39.IsSymmMat Q ∧
+    anisoDrift Φ z K Q = symmDrift Φ z SigmaM + skewDrift Φ z K Q
+
+theorem vertProj_gradient_trace_ntkMatrix
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {z : E}
+    (hΦ : ContDiffAt ℝ 2 Φ z) :
+    vertProj Φ z (gradient (fun x => Matrix.trace (ntkMatrix Φ x)) z) =
+      (2 : ℝ) • ∑ i : Fin N, vertCouplingPlus Φ z (basisVec i) (basisVec i)
+
+theorem isotropic_fiber_drift_eq_neg_quarter_trace_grad
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} (Φ : E → EuclideanSpace ℝ (Fin N)) (z : E) (σSq : ℝ)
+    (hΦ : ContDiffAt ℝ 2 Φ z)
+    (hsurj : Function.Surjective (fderiv ℝ Φ z))
+    {Q : Matrix (Fin N) (Fin N) ℝ}
+    (hQ : ntkMatrix Φ z * Q + Q * ntkMatrix Φ z = σSq • (1 : Matrix (Fin N) (Fin N) ℝ)) :
+    let K := ntkMatrix Φ z
+    Q = (σSq / 2) • K⁻¹ ∧
+    K * Q - Q * K = 0 ∧
+    anisoDrift Φ z K Q =
+      -(σSq / 4) • vertProj Φ z (gradient (fun x => Matrix.trace (ntkMatrix Φ x)) z)
+
+theorem anisotropic_skew_activation_witness :
+    let e₀ : EuclideanSpace ℝ (Fin 2) := basisVec 0
+    let e₁ : EuclideanSpace ℝ (Fin 2) := basisVec 1
+    let b₂ : EuclideanSpace ℝ (Fin 3) := basisVec 2
+    let θ₀ : EuclideanSpace ℝ (Fin 3) := 0
+    let K := ntkMatrix gatedWitnessPhi θ₀
+    let SigmaM : Matrix (Fin 2) (Fin 2) ℝ := ![![8, 5], ![5, 4]]
+    let Q : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![1, 2]]
+    let SigmaIso : Matrix (Fin 2) (Fin 2) ℝ := (6 : ℝ) • 1
+    let Qiso : Matrix (Fin 2) (Fin 2) ℝ := ![![3 / 4, 0], ![0, 3]]
+    ContDiff ℝ 2 gatedWitnessPhi ∧
+    Function.Surjective (fderiv ℝ gatedWitnessPhi θ₀) ∧
+    O39.IsSPDMat K ∧
+    K = ![![4, 0], ![0, 1]] ∧
+    O39.IsSPDMat SigmaM ∧
+    K * Q + Q * K = SigmaM ∧
+    K * Q - Q * K = ![![0, 3], ![-3, 0]] ∧
+    vertCouplingMinus gatedWitnessPhi θ₀ e₀ e₁ = (2⁻¹ : ℝ) • b₂ ∧
+    skewDrift gatedWitnessPhi θ₀ K Q = (-(3 / 2 : ℝ)) • b₂ ∧
+    symmDrift gatedWitnessPhi θ₀ SigmaM = (-(21 / 2 : ℝ)) • b₂ ∧
+    anisoDrift gatedWitnessPhi θ₀ K Q = (-(12 : ℝ)) • b₂ ∧
+    vertProj gatedWitnessPhi θ₀ (gradient (fun x => Matrix.trace (ntkMatrix gatedWitnessPhi x)) θ₀) =
+      (4 : ℝ) • b₂ ∧
+    K * Qiso + Qiso * K = SigmaIso ∧
+    anisoDrift gatedWitnessPhi θ₀ K Qiso = (-(6 : ℝ)) • b₂ ∧
+    anisoDrift gatedWitnessPhi θ₀ K Q ≠ anisoDrift gatedWitnessPhi θ₀ K Qiso ∧
+    anisoDrift gatedWitnessPhi θ₀ K Q ≠ symmDrift gatedWitnessPhi θ₀ SigmaM
+
+```
 
 ### `A35` — A35 (P0 Flagship #1, Stage 1): Training-Order Variance from Vertical Holonomy
 *File*: `TheoryLab/NNSubRiemannian/A35HolonomyOrderVariance.lean` (1299 lines | 7 theorems, 10 lemmas, 5 defs)
@@ -556,94 +636,5 @@ theorem crossEntropy_a04_witnesses :
      Tendsto (fun t : ℝ =>
        crossEntropy (stdE 0) (t • (WithLp.toLp 2 ![1, 0] : EuclideanSpace ℝ (Fin 2))))
        atTop (nhds 0))
-
-```
-
-### `A05` — A05 (Pillar 4.5): Rotary Position Embedding (RoPE) Geometry, QK-Norm Lock & Conformal Symmetry Breaking
-*File*: `TheoryLab/NNSubRiemannian/A05RoPEGeometry.lean` (598 lines | 5 theorems, 2 lemmas, 11 defs)
-
-**Definitions**: `ropeRot`, `sympJ`, `pairInner`, `pairNormSq`, `ropeApply_a05`, `ropeInner_a05`, `ropeNormSq`, `ropeKernel`, `mat2Apply`, `ropeBilinScore`, `ropeToEucl`
-
-```lean
-theorem rope_group_and_relative_invariance {F : ℕ} (θ : Fin F → ℝ) :
-    (∀ α β : ℝ, ∀ v : ℝ × ℝ, ropeRot (α + β) v = ropeRot α (ropeRot β v)) ∧
-    (∀ α : ℝ, ∀ v : ℝ × ℝ, pairNormSq (ropeRot α v) = pairNormSq v) ∧
-    (∀ (m n : ℝ) (q k : Fin F → ℝ × ℝ),
-      ropeInner_a05 (ropeApply_a05 θ m q) (ropeApply_a05 θ n k) =
-        ropeInner_a05 q (ropeApply_a05 θ (n - m) k)) ∧
-    (∀ (m n t : ℝ) (q k : Fin F → ℝ × ℝ),
-      ropeInner_a05 (ropeApply_a05 θ (m + t) q) (ropeApply_a05 θ (n + t) k) =
-        ropeInner_a05 (ropeApply_a05 θ m q) (ropeApply_a05 θ n k)) ∧
-    (∀ {T : ℕ} (m t τ : ℝ) (n : Fin T → ℝ) (q : Fin F → ℝ × ℝ) (K : Fin T → Fin F → ℝ × ℝ),
-      softmaxVec (fun j => ropeInner_a05 (ropeApply_a05 θ (m + t) q) (ropeApply_a05 θ (n j + t) (K j)) / τ) =
-      softmaxVec (fun j => ropeInner_a05 (ropeApply_a05 θ m q) (ropeApply_a05 θ (n j) (K j)) / τ)) ∧
-    (∀ {T : ℕ}, 2 ≤ T → ∀ {τ R_q R_k : ℝ}, 0 < τ → 0 ≤ R_q →
-      ∀ (m : ℝ) (n : Fin T → ℝ) (q : Fin F → ℝ × ℝ) (K : Fin T → Fin F → ℝ × ℝ),
-        ropeNormSq q ≤ R_q ^ 2 →
-        (∀ j : Fin T, ropeNormSq (K j) ≤ R_k ^ 2) →
-        0 ≤ R_k →
-        let p := softmaxVec (fun j => ropeInner_a05 (ropeApply_a05 θ m q) (ropeApply_a05 θ (n j) (K j)) / τ)
-        let floor := (1 + ((T : ℝ) - 1) * Real.exp (2 * R_q * R_k / τ))⁻¹
-        0 < floor ∧
-        (∀ j : Fin T, floor ≤ p j) ∧
-        ((T : ℝ) - 1) * floor ≤ 1 - ∑ k : Fin T, p k ^ 2 ∧
-        ((T : ℝ) - 1) * floor ≤ shannonEntropy p)
-
-theorem rope_calculus_and_lipschitz :
-    (∀ v : ℝ × ℝ, sympJ (sympJ v) = -v ∧ pairInner v (sympJ v) = 0 ∧
-      pairNormSq (sympJ v) = pairNormSq v) ∧
-    (∀ (θ : ℝ) (q k : ℝ × ℝ) (δ : ℝ),
-      HasDerivAt (fun t : ℝ => pairInner q (ropeRot (t * θ) k))
-        (θ * pairInner q (sympJ (ropeRot (δ * θ) k))) δ ∧
-      HasDerivAt (fun t : ℝ => θ * pairInner q (sympJ (ropeRot (t * θ) k)))
-        (-(θ ^ 2) * pairInner q (ropeRot (δ * θ) k)) δ) ∧
-    (∀ (m n : ℝ) (q k : ℝ × ℝ) (θ : ℝ),
-      HasDerivAt (fun ω : ℝ => pairInner (ropeRot (m * ω) q) (ropeRot (n * ω) k))
-        ((n - m) * pairInner q (sympJ (ropeRot ((n - m) * θ) k))) θ) ∧
-    (∀ (α : ℝ) (q k : ℝ × ℝ),
-      |pairInner q (ropeRot α k) - pairInner q k| ≤
-        |α| * Real.sqrt (pairNormSq q) * Real.sqrt (pairNormSq k))
-
-theorem rope_kernel_psd_and_dirichlet {F : ℕ} (hF : 0 < F) (θ : Fin F → ℝ) :
-    ropeKernel θ 0 = 1 ∧
-    (∀ δ : ℝ, |ropeKernel θ δ| ≤ 1 ∧ ropeKernel θ (-δ) = ropeKernel θ δ) ∧
-    (∀ δ : ℝ, (∃ f : Fin F, Real.cos (δ * θ f) < 1) → ropeKernel θ δ < 1) ∧
-    (∀ {S : ℕ} (c m : Fin S → ℝ),
-      0 ≤ ∑ i : Fin S, ∑ j : Fin S, c i * c j * ropeKernel θ (m j - m i)) ∧
-    (∀ ω δ : ℝ,
-      Real.sin (δ * ω / 2) * (∑ f : Fin F, Real.cos ((f.val : ℝ) * (δ * ω))) =
-        Real.sin ((F : ℝ) * (δ * ω) / 2) * Real.cos (((F : ℝ) - 1) * (δ * ω) / 2)) ∧
-    (∀ ω δ : ℝ, Real.sin (δ * ω / 2) ≠ 0 →
-      |ropeKernel (fun f : Fin F => (f.val : ℝ) * ω) δ| ≤
-        ((F : ℝ) * |Real.sin (δ * ω / 2)|)⁻¹)
-
-theorem rope_conformal_symmetry_dichotomy (M : Matrix (Fin 2) (Fin 2) ℝ) {θ : ℝ} (hθ : θ ≠ 0) :
-    (∀ (m n : ℝ) (q k : ℝ × ℝ),
-      let a := (M 0 0 + M 1 1) / 2
-      let b := (M 0 1 - M 1 0) / 2
-      let c := (M 0 0 - M 1 1) / 2
-      let d := (M 0 1 + M 1 0) / 2
-      ropeBilinScore M θ m n q k =
-        pairInner q (ropeRot ((n - m) * θ) (a * k.1 + b * k.2, -b * k.1 + a * k.2)) +
-        pairInner q (ropeRot (-(m + n) * θ) (c * k.1 + d * k.2, d * k.1 - c * k.2))) ∧
-    ((∀ m n t : ℝ, ∀ q k : ℝ × ℝ,
-        ropeBilinScore M θ (m + t) (n + t) q k = ropeBilinScore M θ m n q k) ↔
-      (M 0 0 = M 1 1 ∧ M 0 1 = -M 1 0)) ∧
-    ((∀ v : ℝ × ℝ, sympJ (mat2Apply M v) = mat2Apply M (sympJ v)) ↔
-      (M 0 0 = M 1 1 ∧ M 0 1 = -M 1 0))
-
-theorem rope_a05_witnesses :
-    (ropeKernel (fun f : Fin 4 => (f.val : ℝ) * (Real.pi / 2)) 1 = 0) ∧
-    (let M : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 0], ![0, 1]]
-     ropeBilinScore M (Real.pi / 2) 0 0 (1, 0) (1, 0) = 2 ∧
-     ropeBilinScore M (Real.pi / 2) 1 1 (1, 0) (1, 0) = 1 ∧
-     ropeBilinScore M (Real.pi / 2) 1 1 (1, 0) (1, 0) ≠
-       ropeBilinScore M (Real.pi / 2) 0 0 (1, 0) (1, 0)) ∧
-    (∀ (m : ℝ) (n : Fin 2 → ℝ),
-      let p := softmaxVec (fun j : Fin 2 =>
-        ropeInner_a05 (ropeApply_a05 (fun _ : Fin 1 => (1 : ℝ)) m (fun _ => (1, 0)))
-                  (ropeApply_a05 (fun _ : Fin 1 => (1 : ℝ)) (n j) (fun _ => if j = 0 then (1, 0) else (-1, 0))) / 1)
-      (1 + Real.exp 2)⁻¹ ≤ p 0 ∧ (1 + Real.exp 2)⁻¹ ≤ p 1 ∧
-      (1 + Real.exp 2)⁻¹ ≤ shannonEntropy p)
 
 ```
