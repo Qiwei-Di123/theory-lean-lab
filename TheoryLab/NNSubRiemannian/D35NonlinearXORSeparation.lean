@@ -1148,7 +1148,8 @@ lemma deriv_gatedTanh_le_nine_sevenths (z : ℝ) :
           (1 - Real.exp (-t)) / (1 + Real.exp (-t)) := by field_simp [h1p.ne', hey.ne']
       have hsech : y * ((Real.exp y * (1 + Real.exp (-t)) / 2) ^ 2)⁻¹ =
           2 * t * Real.exp (-t) / (1 + Real.exp (-t)) ^ 2 := by
-        rw [ht_eq, hinv]
+        conv_lhs => arg 1; rw [ht_eq]
+        rw [hinv]
         have hpos_a : 0 < Real.exp y ^ 2 := by positivity
         have hpos_b : 0 < 1 + (Real.exp y ^ 2)⁻¹ := by positivity
         rw [mul_pow, div_pow, inv_div, ← mul_div_assoc]
@@ -2497,9 +2498,17 @@ theorem init_good_neuron_counts_tail {d m : ℕ} (hd : 2 ≤ d)
                 ∑ f : Fin k → Bool × (Fin d → Bool),
                   Real.exp (-(∑ r : Fin k, (if ind (f r).1 (f r).2 = true then (1 : ℝ) else 0))) := by
               rw [Fintype.sum_prod_type]
-              simp_rw [← Finset.mul_sum]
-              rw [← Finset.sum_mul]
-          _ = _ := by rw [ih]; ring
+              calc ∑ x : Bool × (Fin d → Bool),
+                    ∑ f : Fin k → Bool × (Fin d → Bool),
+                      Real.exp (-(if ind x.1 x.2 = true then (1 : ℝ) else 0)) *
+                      Real.exp (-(∑ r : Fin k, (if ind (f r).1 (f r).2 = true then (1 : ℝ) else 0)))
+                  = ∑ x : Bool × (Fin d → Bool),
+                      Real.exp (-(if ind x.1 x.2 = true then (1 : ℝ) else 0)) *
+                      ∑ f : Fin k → Bool × (Fin d → Bool),
+                        Real.exp (-(∑ r : Fin k, (if ind (f r).1 (f r).2 = true then (1 : ℝ) else 0))) :=
+                    Finset.sum_congr rfl fun _ _ => (Finset.mul_sum _ _ _).symm
+                _ = _ := (Finset.sum_mul _ _ _).symm
+          _ = _ := by rw [ih, pow_succ']
     have hmark : ((B.card : ℝ) / c ^ m) * Real.exp (-((m : ℝ) / 16)) ≤
         Real.exp (-(m : ℝ) / 6) := by
       have hs : ∑ _f ∈ B, Real.exp (-((m : ℝ) / 16)) ≤
@@ -2814,8 +2823,7 @@ lemma empQuadMat_loo_diff_normSq_le {d n : ℕ} (hn : 1 ≤ n)
   have : ((n : ℝ)⁻¹ ^ 2 * dotProduct u (xVec (S i)) ^ 2) * (d : ℝ) ≤
       ((n : ℝ)⁻¹ ^ 2 * (vecNormSq u * (d : ℝ))) * (d : ℝ) :=
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hdp2 (by positivity)) (by positivity)
-  have hn_ne : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-  exact this.trans_eq (by field_simp [hn_ne]; ring)
+  exact this.trans_eq (by rw [inv_pow, div_pow, div_eq_mul_inv]; ring)
 
 /-- Symmetry (`IsHermitian`) of `empQuadMat χ S` over `ℝ`. -/
 lemma d35_empQuadMat_isHermitian {d n : ℕ} (χ : (Fin d → Bool) → ℝ)
@@ -2928,7 +2936,8 @@ lemma d35_eig_loo_diff_le {d n : ℕ} (hn : 1 ≤ n) {p q : Fin d} (hpq : p ≠ 
           exact Eq.symm (by simpa [Matrix.conjTranspose_apply, star_trivial] using this)
         rw [hma]; ring
       rw [h1, hM.mulVec_eigenvectorBasis k]
-      simp only [dotProduct, Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
+      simp only [dotProduct, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun _ _ => by ring
     rw [Matrix.sub_mulVec, dotProduct_sub, hsym, hv_loo_eig]
     have : dotProduct (b k) (fun j => lam_loo * v_loo j) = lam_loo * dotProduct (b k) v_loo := by
       simp only [dotProduct, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
@@ -3168,7 +3177,7 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
       norm_num [Finset.sum_range_succ, Nat.factorial] at hb
       rw [mul_pow, sq_abs] at hb
       have hε2 : ε ^ 2 ≤ ε / 50 := by nlinarith [hε_pos, hε_le]
-      nlinarith [hε_pos, hε_le, hε2]
+      linarith [hb, hε2, hε_pos]
     calc Real.exp (-1800)
         ≤ Real.exp ((T₁ : ℝ) * (-(7 / 10 : ℝ) * ε)) := Real.exp_le_exp.mpr (by
           rw [hε_eq]
@@ -3334,7 +3343,8 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
         exact Eq.symm (by simpa [Matrix.conjTranspose_apply, star_trivial] using this)
       rw [hma]; ring
     rw [hsym, hM_herm.mulVec_eigenvectorBasis k]
-    simp only [dotProduct, Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
+    simp only [dotProduct, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun _ _ => by ring
   have hQbulk_lin_le : ∀ (s : ℝ), s = 1 ∨ s = -1 → ∀ v : Fin d → ℝ,
       vecNorm (Qbulk (fun j => (1 / 2 : ℝ) * v j + s * M.mulVec v j)) ≤
         (55 / 100 : ℝ) * vecNorm (Qbulk v) := by
@@ -3500,7 +3510,7 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
           calc linPre w' (S l) = ∑ j : Fin d,
                 (dotProduct w' (vs_of r') * vs_of r' j +
                  dotProduct w' (vo_of r') * vo_of r' j + Qbulk w' j) * xVec (S l) j := by
-                unfold linPre_eq_dot dotProduct; exact Finset.sum_congr rfl fun j _ => by rw [hdecomp j]
+                rw [linPre_eq_dot]; unfold dotProduct; exact Finset.sum_congr rfl fun j _ => by rw [hdecomp j]
             _ = _ := by
                 simp only [add_mul, Finset.sum_add_distrib, mul_assoc, ← Finset.mul_sum]; rfl
         have hα_abs : |dotProduct w' (vs_of r')| ≤ (5 / 2 : ℝ) * M_env t := by
@@ -3549,10 +3559,10 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
               dotProduct (Qbulk w') (xVec (S l))| ≤
             |dotProduct w' (vs_of r')| * 2 + |dotProduct w' (vo_of r')| * 2 +
             vecNorm (Qbulk w') * Real.sqrt (d : ℝ) := by
-          have ht1 := (abs_add_le _ _).trans (add_le_add_right (abs_add_le _ _) _)
+          have ht1 := (abs_add_le _ _).trans (add_le_add_left (abs_add_le _ _) _)
           rw [abs_mul, abs_mul] at ht1
-          have := mul_le_mul_of_nonneg_left hv_ip_s (abs_nonneg (dotProduct w' (vs_of r')))
-          have := mul_le_mul_of_nonneg_left hv_ip_o (abs_nonneg (dotProduct w' (vo_of r')))
+          have h1 := mul_le_mul_of_nonneg_left hv_ip_s (abs_nonneg (dotProduct w' (vs_of r')))
+          have h2 := mul_le_mul_of_nonneg_left hv_ip_o (abs_nonneg (dotProduct w' (vo_of r')))
           linarith
         have hrem_bd : (2 + Real.sqrt (d : ℝ)) * (3000 * Real.exp 3600 * (d : ℝ)⁻¹ * M_env t) ≤ M_env t := by
           have h3 : (2 + Real.sqrt (d : ℝ)) * (3000 * Real.exp 3600 * (d : ℝ)⁻¹) ≤ 1 := by
@@ -3560,16 +3570,23 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
                   mul_le_mul_of_nonneg_right (by linarith) (by positivity)
               _ = 9000 * Real.exp 3600 * (d : ℝ)⁻¹ * Real.sqrt (d : ℝ) := by ring
               _ ≤ 1 := hE_rem_sd
-          exact (by ring_nf : _ = (2 + Real.sqrt (d : ℝ)) * (3000 * Real.exp 3600 * (d : ℝ)⁻¹) * M_env t).trans_le
-            (by simpa using mul_le_mul_of_nonneg_right h3 (hM_env_pos t).le)
+          calc (2 + Real.sqrt (d : ℝ)) * (3000 * Real.exp 3600 * (d : ℝ)⁻¹ * M_env t)
+              = ((2 + Real.sqrt (d : ℝ)) * (3000 * Real.exp 3600 * (d : ℝ)⁻¹)) * M_env t := by ring
+            _ ≤ 1 * M_env t := mul_le_mul_of_nonneg_right h3 (hM_env_pos t).le
+            _ = M_env t := one_mul _
         have hsd_sq : (55 / 100 : ℝ) ^ t * (Real.sqrt (d : ℝ) * s_init) * Real.sqrt (d : ℝ) =
             (d : ℝ) * (55 / 100 : ℝ) ^ t * s_init := by
           calc _ = (55 / 100 : ℝ) ^ t * (Real.sqrt (d : ℝ) ^ 2) * s_init := by ring
             _ = _ := by rw [hsqrt_d_sq]; ring
         have hd_ge4 : (4 : ℝ) ≤ (d : ℝ) := by linarith [Real.add_one_le_exp (20000 : ℝ)]
         have hterm2 : (55 / 100 : ℝ) ^ t * (2 * s_init) * 2 ≤ (d : ℝ) * (55 / 100 : ℝ) ^ t * s_init := by
-          have : (0 : ℝ) ≤ (55 / 100 : ℝ) ^ t * s_init := by positivity
-          nlinarith
+          have h0 : (0 : ℝ) ≤ (55 / 100 : ℝ) ^ t * s_init := by positivity
+          calc (55 / 100 : ℝ) ^ t * (2 * s_init) * 2 = 4 * ((55 / 100 : ℝ) ^ t * s_init) := by ring
+            _ ≤ (d : ℝ) * ((55 / 100 : ℝ) ^ t * s_init) := mul_le_mul_of_nonneg_right hd_ge4 h0
+            _ = (d : ℝ) * (55 / 100 : ℝ) ^ t * s_init := by ring
+        have hβ2 := mul_le_mul_of_nonneg_right hβ' (by norm_num : (0 : ℝ) ≤ 2)
+        have hρd := mul_le_mul_of_nonneg_right hρ' (Real.sqrt_nonneg (d : ℝ))
+        have hM0 := (hM_env_pos t).le
         linarith
       set w := phase1Traj S p q a₀ W₀ t r
       set c_rem : Fin n → ℝ := fun l =>
@@ -3600,24 +3617,34 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
               rw [mul_inv_le_iff₀ (by positivity)]
               have hsd : (1 : ℝ) ≤ Real.sqrt (d : ℝ) := Real.one_le_sqrt.mpr (by exact_mod_cast hd_ge1)
               have hd4 : (4 : ℝ) * (d : ℝ) ≤ (d : ℝ) ^ 4 := by
-                have : (4 : ℝ) ≤ (d : ℝ) := by linarith [Real.add_one_le_exp (20000 : ℝ)]
-                nlinarith
+                have hd4' : (4 : ℝ) ≤ (d : ℝ) := by linarith [Real.add_one_le_exp (20000 : ℝ)]
+                calc (4 : ℝ) * (d : ℝ) ≤ (d : ℝ) * (d : ℝ) := mul_le_mul_of_nonneg_right hd4' hd_pos.le
+                  _ = (d : ℝ) ^ 2 := by ring
+                  _ ≤ (d : ℝ) ^ 4 := pow_le_pow_right₀ (by linarith) (by norm_num)
               calc (d : ℝ) ≤ (1 / 4 : ℝ) * (d : ℝ) ^ 4 := by linarith
                 _ ≤ (1 / 4 : ℝ) * (3 / 2 : ℝ) ^ T₁ := mul_le_mul_of_nonneg_left h32_ge_d4 (by norm_num)
                 _ ≤ (1 / 4 : ℝ) * ((3 / 2 : ℝ) ^ T₁ * Real.sqrt (d : ℝ)) :=
                     mul_le_mul_of_nonneg_left (le_mul_of_one_le_right (by positivity) hsd) (by norm_num)
-            have : 0 ≤ (d : ℝ) * s_init := by positivity
-            nlinarith
+            have hmul := mul_le_mul_of_nonneg_right hp1 (by positivity : 0 ≤ 2 * (d : ℝ) * s_init)
+            linarith
           linarith
         have hz_cube : z_abs ^ 3 ≤ 1380 * Real.exp 3600 * (d : ℝ)⁻¹ * M_env t := by
-          have hcub : ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → (a + b) ^ 3 ≤ 4 * (a ^ 3 + b ^ 3) := fun a b ha hb => by
-            nlinarith [sq_nonneg (a - b), mul_nonneg ha hb]
+          have hcub : ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → (a + b) ^ 3 ≤ 2 * a ^ 3 + 64 * b ^ 3 := fun a b ha hb => by
+            by_cases h : a ≤ 4 * b
+            · nlinarith [mul_nonneg ha hb, mul_nonneg (sq_nonneg b) hb,
+                mul_le_mul_of_nonneg_right h (mul_nonneg ha hb),
+                mul_le_mul_of_nonneg_right h (sq_nonneg b)]
+            · have h4 : 4 * b ≤ a := le_of_not_ge h
+              have hq : 0 ≤ a ^ 2 - 3 * a * b - 3 * b ^ 2 := by
+                nlinarith [mul_le_mul_of_nonneg_right h4 hb, mul_le_mul_of_nonneg_right h4 ha, sq_nonneg b]
+              nlinarith [mul_nonneg ha hq, pow_nonneg hb 3]
           have h1 := hcub (7 * M_env t) (2 * (d : ℝ) * (55 / 100 : ℝ) ^ t * s_init)
             (by positivity) (by positivity)
           have ht1 : (7 * M_env t) ^ 3 ≤ 343 * Real.exp 3600 * (d : ℝ)⁻¹ * M_env t := by
-            rw [show (7 * M_env t) ^ 3 = 343 * M_env t ^ 2 * M_env t by ring]
-            exact mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_left hMt_sq (by norm_num)) (hM_env_pos t).le
+            calc (7 * M_env t) ^ 3 = 343 * M_env t ^ 2 * M_env t := by ring
+              _ ≤ 343 * (Real.exp 3600 * (d : ℝ)⁻¹) * M_env t :=
+                  mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hMt_sq (by norm_num)) (hM_env_pos t).le
+              _ = 343 * Real.exp 3600 * (d : ℝ)⁻¹ * M_env t := by ring
           have ht2 : (2 * (d : ℝ) * (55 / 100 : ℝ) ^ t * s_init) ^ 3 ≤ 8 * (d : ℝ)⁻¹ * M_env t := by
             have hp3 : ((55 / 100 : ℝ) ^ t) ^ 3 ≤ (3 / 2 + ε) ^ t := by
               rw [← pow_mul, mul_comm t 3, pow_mul]
@@ -3629,7 +3656,12 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
                     (mul_le_mul_of_nonneg_right hp3 hs_init_pos.le) (by positivity) (by positivity)
               _ = 8 * (d : ℝ)⁻¹ * M_env t := by ring
           have he1 : (1 : ℝ) ≤ Real.exp 3600 := Real.one_le_exp (by norm_num)
-          nlinarith [mul_nonneg (inv_nonneg.mpr hd_pos.le) (hM_env_pos t).le]
+          have hdm : 0 ≤ (d : ℝ)⁻¹ * M_env t := by positivity
+          have h32 : 512 * ((d : ℝ)⁻¹ * M_env t) ≤ 512 * Real.exp 3600 * ((d : ℝ)⁻¹ * M_env t) := by
+            nlinarith
+          have h2t := mul_le_mul_of_nonneg_left ht1 (by norm_num : (0 : ℝ) ≤ 2)
+          have h64t := mul_le_mul_of_nonneg_left ht2 (by norm_num : (0 : ℝ) ≤ 64)
+          linarith
         have hR_bd : |deriv gatedTanh (linPre w (S l)) - 2 * linPre w (S l)| ≤
             (4 / 3 : ℝ) * z_abs ^ 3 :=
           (gatedTanh_deriv_lin_approx_bound _).trans
@@ -4199,7 +4231,7 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
     have hσ'_bd : ∀ x : ℝ, |deriv gatedTanh x| ≤ 2 * |x| := fun x => by
       rw [(hasDerivAt_gatedTanh x).deriv]
       have hth : |Real.tanh x| ≤ |x| := by
-        have hmvt := Convex.norm_image_sub_le_of_norm_deriv_le (𝕜 := ℝ)
+        have hmvt := Convex.norm_image_sub_le_of_norm_deriv_le (𝕜 := ℝ) (f := Real.tanh)
           (fun t _ => by
             rw [show Real.tanh = fun y => Real.sinh y / Real.cosh y from funext Real.tanh_eq_sinh_div_cosh]
             exact ((Real.hasDerivAt_sinh t).div (Real.hasDerivAt_cosh t) (Real.cosh_pos t).ne').differentiableAt)
@@ -4216,7 +4248,8 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
         rw [inv_le_one_iff₀]; right; nlinarith [Real.one_le_cosh x]
       calc |Real.tanh x + x * (Real.cosh x ^ 2)⁻¹|
           ≤ |Real.tanh x| + |x| * (Real.cosh x ^ 2)⁻¹ := by
-            simpa [abs_mul, abs_of_pos (inv_pos.mpr (pow_pos (Real.cosh_pos x) 2))] using abs_add_le _ _
+            simpa [abs_mul, abs_of_pos (inv_pos.mpr (pow_pos (Real.cosh_pos x) 2))] using
+              abs_add_le (Real.tanh x) (x * (Real.cosh x ^ 2)⁻¹)
         _ ≤ |x| + |x| * 1 := add_le_add hth (mul_le_mul_of_nonneg_left hsc (abs_nonneg _))
         _ = 2 * |x| := by ring
     have hmvt := Convex.norm_image_sub_le_of_norm_deriv_le (𝕜 := ℝ)
@@ -4226,8 +4259,11 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
         rw [Real.norm_eq_abs]
         have hdist : |t - z₀| ≤ |δ| := by
           rcases Set.mem_uIcc.mp ht with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rw [abs_le] <;>
-            rcases le_or_gt 0 δ with hd0 | hd0 <;>
-            simp [abs_of_nonneg, abs_of_neg, hd0] <;> constructor <;> linarith
+            rcases le_or_gt 0 δ with hd0 | hd0
+          · rw [abs_of_nonneg hd0]; constructor <;> linarith
+          · rw [abs_of_neg hd0]; constructor <;> linarith
+          · rw [abs_of_nonneg hd0]; constructor <;> linarith
+          · rw [abs_of_neg hd0]; constructor <;> linarith
         have ht_le : |t| ≤ |z₀| + |δ| := by
           calc |t| = |(t - z₀) + z₀| := by congr 1; ring
             _ ≤ |t - z₀| + |z₀| := abs_add_le _ _
@@ -4238,18 +4274,18 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
     nlinarith [sq_abs δ]
   have hrem_tiny : 64 * 10 ^ 6 * Real.exp 10800 / (d : ℝ) ≤ ε ^ 2 := by
     have hK : 64 * 10 ^ 6 * Real.exp 10800 ≤ Real.exp 11000 := by
-      calc _ ≤ Real.exp 200 * Real.exp 10800 :=
-            mul_le_mul_of_nonneg_right (by linarith [Real.add_one_le_exp (200 : ℝ)] |> fun _ => by
-              have h1 : (2.7 : ℝ) < Real.exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
-              have h2 := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2.7) h1.le 20
-              rw [← Real.exp_nat_mul] at h2; norm_num at h2
-              linarith [Real.exp_le_exp.mpr (by norm_num : (20 : ℝ) ≤ 200)]) (Real.exp_pos _).le
+      calc _ ≤ Real.exp 200 * Real.exp 10800 := by
+            have h1 : (2.7 : ℝ) < Real.exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
+            have h2 := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2.7) h1.le 20
+            rw [← Real.exp_nat_mul] at h2; norm_num at h2
+            have h3 := Real.exp_le_exp.mpr (by norm_num : (20 : ℝ) ≤ 200)
+            exact mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le
         _ = Real.exp 11000 := by rw [← Real.exp_add]; norm_num
     have hL : (Real.log (d : ℝ)) ^ 2 ≤ 16 * Real.sqrt (d : ℝ) := by
       have := Real.log_le_sub_one_of_pos (Real.rpow_pos_of_pos hd_pos (1 / 4 : ℝ))
       rw [Real.log_rpow hd_pos] at this
       have hsq := pow_le_pow_left₀ hlog_pos.le (by linarith : Real.log (d : ℝ) ≤ 4 * (d : ℝ) ^ (1 / 4 : ℝ)) 2
-      rw [mul_pow, ← Real.rpow_natCast, ← Real.rpow_mul hd_pos.le] at hsq
+      rw [mul_pow, ← Real.rpow_natCast ((d : ℝ) ^ (1 / 4 : ℝ)) 2, ← Real.rpow_mul hd_pos.le] at hsq
       rw [Real.sqrt_eq_rpow]
       simpa [show (4 : ℝ) ^ 2 = 16 by norm_num, show (1 / 4 : ℝ) * (2 : ℕ) = 1 / 2 by norm_num] using hsq
     have hsqd : 16 * Real.exp 11000 ≤ Real.sqrt (d : ℝ) := by
@@ -4283,7 +4319,8 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
     set δ := α * dotProduct dv (xVec x) + dotProduct w_rem (xVec x)
     have hgt := hgt_diff (α * dotProduct u_s (xVec x)) δ
     have hz02 : (α * dotProduct u_s (xVec x)) ^ 2 ≤ 2 * α ^ 2 := by
-      have h := sigVec_dot_xVec_abs_le hpq (by unfold s_val; cases signR r <;> simp) x
+      have h := sigVec_dot_xVec_abs_le hpq (show s_val r = 1 ∨ s_val r = -1 by
+        dsimp only [s_val]; cases signR r <;> simp) x
       have hsq := pow_le_pow_left₀ (abs_nonneg _) h 2; rw [sq_abs, hsqrt2_sq] at hsq
       rw [mul_pow]; exact mul_le_mul_of_nonneg_left hsq (sq_nonneg α)
     have hδ2 : δ ^ 2 ≤ 2 * (α ^ 2 * dotProduct dv (xVec x) ^ 2 + dotProduct w_rem (xVec x) ^ 2) := by
@@ -5444,30 +5481,35 @@ theorem d35_stage2_xor_separation :
       have hsum : (fun j => (TheoryLab.Support.empQuadMat (walsh {p, q}) S - targetMat p q).mulVec u j +
           (MlooOf S i - TheoryLab.Support.empQuadMat (walsh {p, q}) S).mulVec u j) =
           (MlooOf S i - targetMat p q).mulVec u := funext fun j => by
-        simp [Matrix.sub_mulVec]; ring
+        simp [Matrix.sub_mulVec]
       rw [hsum] at htri
       have hn1 : vecNorm ((TheoryLab.Support.empQuadMat (walsh {p, q}) S - targetMat p q).mulVec u) ≤ ε * vecNorm u := by
-        unfold vecNorm; calc Real.sqrt _ ≤ Real.sqrt (ε ^ 2 * vecNormSq u) := Real.sqrt_le_sqrt h1
-          _ = ε * vecNorm u := by rw [Real.sqrt_mul (sq_nonneg ε), Real.sqrt_sq hε_pos.le]
+        calc vecNorm _ = Real.sqrt (vecNormSq _) := rfl
+          _ ≤ Real.sqrt (ε ^ 2 * vecNormSq u) := Real.sqrt_le_sqrt h1
+          _ = ε * vecNorm u := by rw [Real.sqrt_mul (sq_nonneg ε), Real.sqrt_sq hε_pos.le]; rfl
       have hn2 : vecNorm ((MlooOf S i - TheoryLab.Support.empQuadMat (walsh {p, q}) S).mulVec u) ≤ ε * vecNorm u := by
         have hneg : vecNorm ((MlooOf S i - TheoryLab.Support.empQuadMat (walsh {p, q}) S).mulVec u) =
             vecNorm ((TheoryLab.Support.empQuadMat (walsh {p, q}) S - MlooOf S i).mulVec u) := by
           unfold vecNorm vecNormSq; congr 1; refine Finset.sum_congr rfl fun j _ => ?_
-          simp [Matrix.sub_mulVec]; ring
-        rw [hneg]; unfold vecNorm
-        calc Real.sqrt _ ≤ Real.sqrt (((d : ℝ) / (n : ℝ)) ^ 2 * vecNormSq u) := Real.sqrt_le_sqrt h2
-          _ = ((d : ℝ) / (n : ℝ)) * vecNorm u := by rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity)]
+          simp only [Matrix.sub_mulVec, Pi.sub_apply]; ring
+        rw [hneg]
+        calc vecNorm _ = Real.sqrt (vecNormSq _) := rfl
+          _ ≤ Real.sqrt (((d : ℝ) / (n : ℝ)) ^ 2 * vecNormSq u) := Real.sqrt_le_sqrt h2
+          _ = ((d : ℝ) / (n : ℝ)) * vecNorm u := by rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity)]; rfl
           _ ≤ ε * vecNorm u := mul_le_mul_of_nonneg_right hdn_le_eps (vecNorm_nonneg u)
-      have hsq := pow_le_pow_left₀ (vecNorm_nonneg _) (htri.trans (by linarith)) 2
-      rwa [vecNorm_sq, mul_pow, vecNorm_sq] at hsq
-    have hvp_diff_ip : ∀ i : Fin n, |dotProduct (fun j => fullVp S j - sigVec p q 1 j) (xVec (S i))| ≤ 1 := by
+      have hsq : vecNorm ((MlooOf S i - targetMat p q).mulVec u) ^ 2 ≤ (2 * ε * vecNorm u) ^ 2 :=
+        pow_le_pow_left₀ (vecNorm_nonneg _) (htri.trans (by linarith)) 2
+      rw [vecNorm_sq, mul_pow, vecNorm_sq] at hsq
+      exact hsq
+    have hlog_sqrt_eps' : 6 * Real.sqrt (Real.log (d : ℝ)) * (6 * ε) ≤ 1 / 4 := by linarith [hlog_sqrt_eps]
+    have hvp_diff_half : ∀ i : Fin n, |dotProduct (fun j => fullVp S j - sigVec p q 1 j) (xVec (S i))| ≤ 1 / 2 := by
       intro i
       have hgi := hloo_good i
       let hs_eig := hpick_eig (MlooOf S i) (Mloo_herm S i) (2 * ε) (by positivity) (by linarith) hgi
       have hloo_eq : looVp S i = hs_eig.choose := by simp [looVp, dif_pos hgi]
       obtain ⟨h_eig, _, h_n, _, h_lp, _, h_d, _⟩ := hs_eig.choose_spec.choose_spec.choose_spec.choose_spec
       have hloo_ip_dv : |dotProduct (fun j => looVp S i j - sigVec p q 1 j) (xVec (S i))| ≤ 1 / 4 :=
-        (hE5 i).1.trans hlog_sqrt_eps
+        (hE5 i).1.trans hlog_sqrt_eps'
       have hloo_ip : |dotProduct (looVp S i) (xVec (S i))| ≤ 2 := by
         have hus := sigVec_dot_xVec_abs_le hpq (Or.inl rfl) (S i)
         have htri : |dotProduct (looVp S i) (xVec (S i))| ≤
@@ -5481,24 +5523,26 @@ theorem d35_stage2_xor_separation :
         have hs2 : Real.sqrt 2 ≤ 3 / 2 := by nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
         linarith
       have hdiff_v := d35_eig_loo_diff_le hn_ge1 hpq S i hM_h rfl rfl (Or.inl rfl) hε_pos.le (by linarith)
-        (by rwa [hsp_eq])
+        (ks := fullKpos S) (sg := fullSpos S)
+        (by rw [hsp_eq]; exact hsp)
         (fun k hk => by
           rw [hkp_eq] at hk
           by_cases hkm : k = (fullSpec S hMgood).choose_spec.choose
           · right; subst hkm; simpa using hlm
           · left; simpa using hbulk k hk hkm)
         (by rw [hsp_eq, hkp_eq]; exact hdp)
-        (by rwa [← hloo_eq] at h_eig)
-        (by rwa [← hloo_eq] at h_n)
+        (v_loo := looVp S i)
+        (by rw [hloo_eq]; exact h_eig)
+        (by rw [hloo_eq]; exact h_n)
         (by simpa [sub_eq_add_neg] using h_lp)
-        (by rw [← hloo_eq] at h_d; linarith)
+        (by rw [hloo_eq]; linarith)
         hloo_ip
       have hcs : |dotProduct (fun j => fullVp S j - looVp S i j) (xVec (S i))| ≤ 1 / 4 := by
         calc _ ≤ vecNorm (fun j => fullVp S j - looVp S i j) * Real.sqrt (d : ℝ) := by
               have := dotProduct_le_vecNorm_mul (fun j => fullVp S j - looVp S i j) (xVec (S i))
               rwa [show vecNorm (xVec (S i)) = Real.sqrt (d : ℝ) by unfold vecNorm; rw [vecNormSq_xVec]] at this
           _ ≤ (6 * Real.sqrt (d : ℝ) / (n : ℝ)) * Real.sqrt (d : ℝ) :=
-              mul_le_mul_of_nonneg_right (by simpa [hvp_eq, hloo_eq] using hdiff_v) (Real.sqrt_nonneg _)
+              mul_le_mul_of_nonneg_right (by simpa [hvp_eq] using hdiff_v) (Real.sqrt_nonneg _)
           _ = 6 * (d : ℝ) / (n : ℝ) := by
               rw [show (6 * Real.sqrt (d : ℝ) / (n : ℝ)) * Real.sqrt (d : ℝ) =
                 6 * Real.sqrt (d : ℝ) ^ 2 / (n : ℝ) by ring, Real.sq_sqrt hd_pos.le]
@@ -5509,14 +5553,14 @@ theorem d35_stage2_xor_separation :
         unfold dotProduct; simp only [sub_mul, Finset.sum_sub_distrib]; ring
       rw [hsum]; linarith [abs_add_le (dotProduct (fun j => fullVp S j - looVp S i j) (xVec (S i)))
         (dotProduct (fun j => looVp S i j - sigVec p q 1 j) (xVec (S i)))]
-    have hvm_diff_ip : ∀ i : Fin n, |dotProduct (fun j => fullVm S j - sigVec p q (-1) j) (xVec (S i))| ≤ 1 := by
+    have hvm_diff_half : ∀ i : Fin n, |dotProduct (fun j => fullVm S j - sigVec p q (-1) j) (xVec (S i))| ≤ 1 / 2 := by
       intro i
       have hgi := hloo_good i
       let hs_eig := hpick_eig (MlooOf S i) (Mloo_herm S i) (2 * ε) (by positivity) (by linarith) hgi
       have hloo_eq : looVm S i = hs_eig.choose_spec.choose := by simp [looVm, dif_pos hgi]
       obtain ⟨_, h_eig, _, h_n, _, h_lm, _, h_d⟩ := hs_eig.choose_spec.choose_spec.choose_spec.choose_spec
       have hloo_ip_dv : |dotProduct (fun j => looVm S i j - sigVec p q (-1) j) (xVec (S i))| ≤ 1 / 4 :=
-        (hE5 i).2.trans hlog_sqrt_eps
+        (hE5 i).2.trans hlog_sqrt_eps'
       have hloo_ip : |dotProduct (looVm S i) (xVec (S i))| ≤ 2 := by
         have hus := sigVec_dot_xVec_abs_le hpq (Or.inr rfl) (S i)
         have htri : |dotProduct (looVm S i) (xVec (S i))| ≤
@@ -5530,28 +5574,32 @@ theorem d35_stage2_xor_separation :
         have hs2 : Real.sqrt 2 ≤ 3 / 2 := by nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
         linarith
       have hdiff_v := d35_eig_loo_diff_le hn_ge1 hpq S i hM_h rfl rfl (Or.inr rfl) hε_pos.le (by linarith)
-        (by rwa [hsm_eq])
+        (ks := fullKneg S) (sg := fullSneg S)
+        (by rw [hsm_eq]; exact hsm)
         (fun k hk => by
           rw [hkm_eq] at hk
           by_cases hkp : k = (fullSpec S hMgood).choose
           · right; subst hkp; simp only [neg_one_mul]
             rw [show -hM_h.eigenvalues (fullSpec S hMgood).choose + 1 =
-              -(hM_h.eigenvalues (fullSpec S hMgood).choose - 1) by ring, abs_neg]; exact hlp
+              -(hM_h.eigenvalues (fullSpec S hMgood).choose - 1) by ring, abs_neg]
+            exact hlp
           · left; simpa [abs_neg] using hbulk k hkp hk)
         (by rw [hsm_eq, hkm_eq]; exact hdm)
-        (by rwa [← hloo_eq] at h_eig)
-        (by rwa [← hloo_eq] at h_n)
+        (v_loo := looVm S i)
+        (by rw [hloo_eq]; exact h_eig)
+        (by rw [hloo_eq]; exact h_n)
         (by simp only [neg_one_mul]
             rw [show -hs_eig.choose_spec.choose_spec.choose_spec.choose - 1 =
-              -(hs_eig.choose_spec.choose_spec.choose_spec.choose + 1) by ring, abs_neg]; exact h_lm)
-        (by rw [← hloo_eq] at h_d; linarith)
+              -(hs_eig.choose_spec.choose_spec.choose_spec.choose + 1) by ring, abs_neg]
+            exact h_lm)
+        (by rw [hloo_eq]; linarith)
         hloo_ip
       have hcs : |dotProduct (fun j => fullVm S j - looVm S i j) (xVec (S i))| ≤ 1 / 4 := by
         calc _ ≤ vecNorm (fun j => fullVm S j - looVm S i j) * Real.sqrt (d : ℝ) := by
               have := dotProduct_le_vecNorm_mul (fun j => fullVm S j - looVm S i j) (xVec (S i))
               rwa [show vecNorm (xVec (S i)) = Real.sqrt (d : ℝ) by unfold vecNorm; rw [vecNormSq_xVec]] at this
           _ ≤ (6 * Real.sqrt (d : ℝ) / (n : ℝ)) * Real.sqrt (d : ℝ) :=
-              mul_le_mul_of_nonneg_right (by simpa [hvm_eq, hloo_eq] using hdiff_v) (Real.sqrt_nonneg _)
+              mul_le_mul_of_nonneg_right (by simpa [hvm_eq] using hdiff_v) (Real.sqrt_nonneg _)
           _ = 6 * (d : ℝ) / (n : ℝ) := by
               rw [show (6 * Real.sqrt (d : ℝ) / (n : ℝ)) * Real.sqrt (d : ℝ) =
                 6 * Real.sqrt (d : ℝ) ^ 2 / (n : ℝ) by ring, Real.sq_sqrt hd_pos.le]
@@ -5562,103 +5610,22 @@ theorem d35_stage2_xor_separation :
         unfold dotProduct; simp only [sub_mul, Finset.sum_sub_distrib]; ring
       rw [hsum]; linarith [abs_add_le (dotProduct (fun j => fullVm S j - looVm S i j) (xVec (S i)))
         (dotProduct (fun j => looVm S i j - sigVec p q (-1) j) (xVec (S i)))]
+    have hvp_diff_ip : ∀ i : Fin n, |dotProduct (fun j => fullVp S j - sigVec p q 1 j) (xVec (S i))| ≤ 1 :=
+      fun i => (hvp_diff_half i).trans (by norm_num)
+    have hvm_diff_ip : ∀ i : Fin n, |dotProduct (fun j => fullVm S j - sigVec p q (-1) j) (xVec (S i))| ≤ 1 :=
+      fun i => (hvm_diff_half i).trans (by norm_num)
     have hvp_ip_2 : ∀ l : Fin n, |dotProduct (fullVp S) (xVec (S l))| ≤ 2 := fun l => by
       have hus := sigVec_dot_xVec_abs_le hpq (Or.inl rfl) (S l)
-      have hdv := (hvp_diff_ip l).trans (le_refl _)
+      have hdh := hvp_diff_half l
       have : dotProduct (fullVp S) (xVec (S l)) = dotProduct (sigVec p q 1) (xVec (S l)) +
           dotProduct (fun j => fullVp S j - sigVec p q 1 j) (xVec (S l)) := by
         unfold dotProduct; simp only [sub_mul, Finset.sum_sub_distrib]; ring
-      have hdiff_half : |dotProduct (fun j => fullVp S j - sigVec p q 1 j) (xVec (S l))| ≤ 1 / 2 := by
-        have hgi := hloo_good l
-        let hs_eig := hpick_eig (MlooOf S l) (Mloo_herm S l) (2 * ε) (by positivity) (by linarith) hgi
-        have hloo_eq : looVp S l = hs_eig.choose := by simp [looVp, dif_pos hgi]
-        obtain ⟨h_eig, _, h_n, _, h_lp, _, h_d, _⟩ := hs_eig.choose_spec.choose_spec.choose_spec.choose_spec
-        have h1 : |dotProduct (fun j => looVp S l j - sigVec p q 1 j) (xVec (S l))| ≤ 1 / 4 :=
-          (hE5 l).1.trans hlog_sqrt_eps
-        have h2 := d35_eig_loo_diff_le hn_ge1 hpq S l hM_h rfl rfl (Or.inl rfl) hε_pos.le (by linarith)
-          (by rwa [hsp_eq])
-          (fun k hk => by
-            rw [hkp_eq] at hk
-            by_cases hkm : k = (fullSpec S hMgood).choose_spec.choose
-            · right; subst hkm; simpa using hlm
-            · left; simpa using hbulk k hk hkm)
-          (by rw [hsp_eq, hkp_eq]; exact hdp) (by rwa [← hloo_eq] at h_eig)
-          (by rwa [← hloo_eq] at h_n) (by simpa using h_lp) (by rw [← hloo_eq] at h_d; linarith)
-          (by
-            have : dotProduct (looVp S l) (xVec (S l)) = dotProduct (sigVec p q 1) (xVec (S l)) +
-                dotProduct (fun j => looVp S l j - sigVec p q 1 j) (xVec (S l)) := by
-              unfold dotProduct; simp only [sub_mul, Finset.sum_sub_distrib]; ring
-            rw [this]; have := abs_add_le (dotProduct (sigVec p q 1) (xVec (S l)))
-              (dotProduct (fun j => looVp S l j - sigVec p q 1 j) (xVec (S l)))
-            have hs2 : Real.sqrt 2 ≤ 3 / 2 := by nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-            linarith)
-        have hcs : |dotProduct (fun j => fullVp S j - looVp S l j) (xVec (S l))| ≤ 1 / 4 := by
-          calc _ ≤ vecNorm (fun j => fullVp S j - looVp S l j) * Real.sqrt (d : ℝ) := by
-                have := dotProduct_le_vecNorm_mul (fun j => fullVp S j - looVp S l j) (xVec (S l))
-                rwa [show vecNorm (xVec (S l)) = Real.sqrt (d : ℝ) by unfold vecNorm; rw [vecNormSq_xVec]] at this
-            _ ≤ (6 * Real.sqrt (d : ℝ) / (n : ℝ)) * Real.sqrt (d : ℝ) :=
-                mul_le_mul_of_nonneg_right (by simpa [hvp_eq, hloo_eq] using h2) (Real.sqrt_nonneg _)
-            _ = 6 * (d : ℝ) / (n : ℝ) := by
-                rw [show (6 * Real.sqrt (d : ℝ) / (n : ℝ)) * Real.sqrt (d : ℝ) =
-                  6 * Real.sqrt (d : ℝ) ^ 2 / (n : ℝ) by ring, Real.sq_sqrt hd_pos.le]
-            _ ≤ 1 / 4 := hd_n_tiny
-        have : dotProduct (fun j => fullVp S j - sigVec p q 1 j) (xVec (S l)) =
-            dotProduct (fun j => fullVp S j - looVp S l j) (xVec (S l)) +
-            dotProduct (fun j => looVp S l j - sigVec p q 1 j) (xVec (S l)) := by
-          unfold dotProduct; simp only [sub_mul, Finset.sum_sub_distrib]; ring
-        rw [this]; linarith [abs_add_le (dotProduct (fun j => fullVp S j - looVp S l j) (xVec (S l)))
-          (dotProduct (fun j => looVp S l j - sigVec p q 1 j) (xVec (S l)))]
       rw [this]; have hs2 : Real.sqrt 2 ≤ 3 / 2 := by nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
       linarith [abs_add_le (dotProduct (sigVec p q 1) (xVec (S l)))
         (dotProduct (fun j => fullVp S j - sigVec p q 1 j) (xVec (S l)))]
     have hvm_ip_2 : ∀ l : Fin n, |dotProduct (fullVm S) (xVec (S l))| ≤ 2 := fun l => by
       have hus := sigVec_dot_xVec_abs_le hpq (Or.inr rfl) (S l)
-      have hdiff_half : |dotProduct (fun j => fullVm S j - sigVec p q (-1) j) (xVec (S l))| ≤ 1 / 2 := by
-        have hgi := hloo_good l
-        let hs_eig := hpick_eig (MlooOf S l) (Mloo_herm S l) (2 * ε) (by positivity) (by linarith) hgi
-        have hloo_eq : looVm S l = hs_eig.choose_spec.choose := by simp [looVm, dif_pos hgi]
-        obtain ⟨_, h_eig, _, h_n, _, h_lm, _, h_d⟩ := hs_eig.choose_spec.choose_spec.choose_spec.choose_spec
-        have h1 : |dotProduct (fun j => looVm S l j - sigVec p q (-1) j) (xVec (S l))| ≤ 1 / 4 :=
-          (hE5 l).2.trans hlog_sqrt_eps
-        have h2 := d35_eig_loo_diff_le hn_ge1 hpq S l hM_h rfl rfl (Or.inr rfl) hε_pos.le (by linarith)
-          (by rwa [hsm_eq])
-          (fun k hk => by
-            rw [hkm_eq] at hk
-            by_cases hkp : k = (fullSpec S hMgood).choose
-            · right; subst hkp; simp only [neg_one_mul]
-              rw [show -hM_h.eigenvalues (fullSpec S hMgood).choose + 1 =
-                -(hM_h.eigenvalues (fullSpec S hMgood).choose - 1) by ring, abs_neg]; exact hlp
-            · left; simpa [abs_neg] using hbulk k hkp hk)
-          (by rw [hsm_eq, hkm_eq]; exact hdm) (by rwa [← hloo_eq] at h_eig)
-          (by rwa [← hloo_eq] at h_n)
-          (by simp only [neg_one_mul]
-              rw [show -hs_eig.choose_spec.choose_spec.choose_spec.choose - 1 =
-                -(hs_eig.choose_spec.choose_spec.choose_spec.choose + 1) by ring, abs_neg]; exact h_lm)
-          (by rw [← hloo_eq] at h_d; linarith)
-          (by
-            have : dotProduct (looVm S l) (xVec (S l)) = dotProduct (sigVec p q (-1)) (xVec (S l)) +
-                dotProduct (fun j => looVm S l j - sigVec p q (-1) j) (xVec (S l)) := by
-              unfold dotProduct; simp only [sub_mul, Finset.sum_sub_distrib]; ring
-            rw [this]; have := abs_add_le (dotProduct (sigVec p q (-1)) (xVec (S l)))
-              (dotProduct (fun j => looVm S l j - sigVec p q (-1) j) (xVec (S l)))
-            have hs2 : Real.sqrt 2 ≤ 3 / 2 := by nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-            linarith)
-        have hcs : |dotProduct (fun j => fullVm S j - looVm S l j) (xVec (S l))| ≤ 1 / 4 := by
-          calc _ ≤ vecNorm (fun j => fullVm S j - looVm S l j) * Real.sqrt (d : ℝ) := by
-                have := dotProduct_le_vecNorm_mul (fun j => fullVm S j - looVm S l j) (xVec (S l))
-                rwa [show vecNorm (xVec (S l)) = Real.sqrt (d : ℝ) by unfold vecNorm; rw [vecNormSq_xVec]] at this
-            _ ≤ (6 * Real.sqrt (d : ℝ) / (n : ℝ)) * Real.sqrt (d : ℝ) :=
-                mul_le_mul_of_nonneg_right (by simpa [hvm_eq, hloo_eq] using h2) (Real.sqrt_nonneg _)
-            _ = 6 * (d : ℝ) / (n : ℝ) := by
-                rw [show (6 * Real.sqrt (d : ℝ) / (n : ℝ)) * Real.sqrt (d : ℝ) =
-                  6 * Real.sqrt (d : ℝ) ^ 2 / (n : ℝ) by ring, Real.sq_sqrt hd_pos.le]
-            _ ≤ 1 / 4 := hd_n_tiny
-        have : dotProduct (fun j => fullVm S j - sigVec p q (-1) j) (xVec (S l)) =
-            dotProduct (fun j => fullVm S j - looVm S l j) (xVec (S l)) +
-            dotProduct (fun j => looVm S l j - sigVec p q (-1) j) (xVec (S l)) := by
-          unfold dotProduct; simp only [sub_mul, Finset.sum_sub_distrib]; ring
-        rw [this]; linarith [abs_add_le (dotProduct (fun j => fullVm S j - looVm S l j) (xVec (S l)))
-          (dotProduct (fun j => looVm S l j - sigVec p q (-1) j) (xVec (S l)))]
+      have hdh := hvm_diff_half l
       have : dotProduct (fullVm S) (xVec (S l)) = dotProduct (sigVec p q (-1)) (xVec (S l)) +
           dotProduct (fun j => fullVm S j - sigVec p q (-1) j) (xVec (S l)) := by
         unfold dotProduct; simp only [sub_mul, Finset.sum_sub_distrib]; ring
@@ -5887,7 +5854,7 @@ theorem d35_stage2_xor_separation :
       rw [Real.log_rpow hd_pos] at this; linarith
     have hsqrt_le : (Real.log (d : ℝ)) ^ 2 ≤ 16 * (d : ℝ) ^ (1 / 2 : ℝ) := by
       have hsq := pow_le_pow_left₀ hlog_pos.le hlog_rpow 2
-      rw [mul_pow, ← Real.rpow_natCast, ← Real.rpow_mul hd_pos.le] at hsq
+      rw [mul_pow, ← Real.rpow_natCast ((d : ℝ) ^ (1 / 4 : ℝ)) 2, ← Real.rpow_mul hd_pos.le] at hsq
       simpa [show (4 : ℝ) ^ 2 = 16 by norm_num, show (1 / 4 : ℝ) * (2 : ℕ) = 1 / 2 by norm_num] using hsq
     rw [div_inv_eq_mul]
     calc (((1 + m * (d + 1) : ℕ) : ℝ) / ((d.choose 2 : ℕ) : ℝ)) * Real.log (d : ℝ)
@@ -6204,7 +6171,7 @@ theorem d35_stage2_xor_separation :
           have := Real.log_le_sub_one_of_pos (Real.rpow_pos_of_pos hd_pos (1 / 4 : ℝ))
           rw [Real.log_rpow hd_pos] at this
           have hsq := pow_le_pow_left₀ hlog_pos.le (by linarith : Real.log (d : ℝ) ≤ 4 * (d : ℝ) ^ (1 / 4 : ℝ)) 2
-          rw [mul_pow, ← Real.rpow_natCast, ← Real.rpow_mul hd_pos.le] at hsq
+          rw [mul_pow, ← Real.rpow_natCast ((d : ℝ) ^ (1 / 4 : ℝ)) 2, ← Real.rpow_mul hd_pos.le] at hsq
           norm_num at hsq
           have hd2 : (16 : ℝ) ≤ (d : ℝ) ^ (1 / 2 : ℝ) := by
             have := Real.rpow_le_rpow (Real.exp_pos _).le hd_e20k (by norm_num : (0 : ℝ) ≤ 1 / 2)
