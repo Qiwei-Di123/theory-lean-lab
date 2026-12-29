@@ -1778,7 +1778,7 @@ theorem fderiv_proj_eq_vertProj_and_fderiv2_horiz_eq_zero
         ContinuousLinearMap.id_apply, ContinuousLinearMap.zero_apply,
         Pi.sub_apply, id_eq, add_comm] using heq
     -- Second term `inner (Π θ - θ) (Dv θ u)` has Fréchet derivative 0 at z via `IsLittleO`!
-    have hg_fd : HasFDerivAt (fun θ => inner ℝ (projP θ - θ) (fderiv ℝ v θ u)) 0 z := by
+    have hg_fd : HasFDerivAt (fun θ => inner ℝ (projP θ - θ) (fderiv ℝ v θ u)) (0 : E →L[ℝ] ℝ) z := by
       rw [hasFDerivAt_iff_isLittleO_nhds_zero]
       have hcont_dv : Filter.Tendsto (fun h => fderiv ℝ v (z + h) u) (nhds 0) (nhds 0) := by
         have hc_dv : ContinuousAt (fun θ => fderiv ℝ v θ u) z :=
@@ -3127,10 +3127,13 @@ lemma step_decomp_residual_local {P N : ℕ}
             (sp.hΦ_tay2 θ θt hθ hθt)
       _ ≤ M₁ * (cm * η) + M₂ * (cm * η) ^ 2 :=
           add_le_add (mul_le_mul_of_nonneg_left hshadow sp.hM₁)
-            (mul_le_mul_of_nonneg_left (by nlinarith [norm_nonneg (θ - θt)]) sp.hM₂)
+            (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hshadow 2) sp.hM₂)
       _ ≤ (M₁ * cm + M₂ * cm ^ 2) * η := by
-          have : η ^ 2 ≤ η := by nlinarith
-          nlinarith [mul_nonneg sp.hM₂ (sq_nonneg cm)]
+          have hη2 : η ^ 2 ≤ η := by simpa only [sq, mul_one] using mul_le_mul_of_nonneg_left hη1 hη0
+          have hm := mul_le_mul_of_nonneg_left hη2 (mul_nonneg sp.hM₂ (sq_nonneg cm))
+          linarith only [hm,
+            show M₁ * (cm * η) + M₂ * (cm * η) ^ 2 = M₁ * cm * η + M₂ * cm ^ 2 * η ^ 2 by ring,
+            show (M₁ * cm + M₂ * cm ^ 2) * η = M₁ * cm * η + M₂ * cm ^ 2 * η by ring]
   have hRΦ : ‖r' - r + η • fderiv ℝ Φ θt g‖ ≤ M₂ * G ^ 2 * η ^ 2 := by
     have heq : r' - r + η • fderiv ℝ Φ θt g =
         Φ θt' - Φ θt - fderiv ℝ Φ θt (θt' - θt) := by
@@ -3169,18 +3172,17 @@ lemma step_decomp_residual_local {P N : ℕ}
         _ = M₁ ^ 2 * (M₁ * cm + M₂ * cm ^ 2) * η := by ring
     have hθzp : ‖θ - zp‖ ≤ ‖δ‖ + cm * η := by
       rw [show θ - zp = (θ - θt) + δ by dsimp [δ]; abel]
-      exact (norm_add_le _ _).trans (by linarith)
+      exact (norm_add_le _ _).trans (by linarith only [hshadow])
     have ht2 : ‖fderiv ℝ Φ θt (horizField Φ r θ - horizField Φ r zp)‖ ≤
         M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * (1 + cm) * (‖δ‖ ^ 2 + η) := by
       have hprod : ‖δ‖ * (‖δ‖ + cm * η) ≤ (1 + cm) * (‖δ‖ ^ 2 + η) := by
-        have hη2 : η ^ 2 ≤ η := by nlinarith
+        have hη2 : η ^ 2 ≤ η := by simpa only [sq, mul_one] using mul_le_mul_of_nonneg_left hη1 hη0
         have ham : ‖δ‖ * η ≤ ‖δ‖ ^ 2 + η := by
-          have : 0 ≤ (‖δ‖ - η) ^ 2 := sq_nonneg _
-          nlinarith
+          linarith only [sq_nonneg (‖δ‖ - η), hη2]
         have h1 : ‖δ‖ * (‖δ‖ + cm * η) = ‖δ‖ ^ 2 + cm * (‖δ‖ * η) := by ring
         rw [h1]
         have h2 : cm * (‖δ‖ * η) ≤ cm * (‖δ‖ ^ 2 + η) := mul_le_mul_of_nonneg_left ham hcm
-        linarith
+        linarith only [h2]
       calc ‖fderiv ℝ Φ θt (horizField Φ r θ - horizField Φ r zp)‖
           ≤ M₁ * (M₂ * ‖r‖ * ‖θ - zp‖) :=
             (ContinuousLinearMap.le_opNorm _ _).trans
@@ -3214,7 +3216,11 @@ lemma step_decomp_residual_local {P N : ℕ}
         M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * ‖δ‖ ^ 2 ≤
         (M₁ ^ 2 * (M₁ * cm + M₂ * cm ^ 2) +
           M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * (2 + cm)) * (‖δ‖ ^ 2 + η) := by
-      linarith
+      have hrew : (M₁ ^ 2 * (M₁ * cm + M₂ * cm ^ 2) + M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * (2 + cm)) * (‖δ‖ ^ 2 + η) =
+          M₁ ^ 2 * (M₁ * cm + M₂ * cm ^ 2) * η + M₁ ^ 2 * (M₁ * cm + M₂ * cm ^ 2) * ‖δ‖ ^ 2 +
+          M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * (1 + cm) * (‖δ‖ ^ 2 + η) +
+          M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * ‖δ‖ ^ 2 + M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * η := by ring
+      linarith only [hnn1, hnn3, hrew]
     exact ((norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)).trans ((add_le_add (add_le_add ht1 ht2) ht3).trans hsum)
   have hdet_eq : det0 = (r' - r + η • fderiv ℝ Φ θt g) -
       η • (fderiv ℝ Φ θt (horizField Φ rθ θ) - matVec (ntkMatrix Φ zp) r) := by
@@ -3236,10 +3242,15 @@ lemma step_decomp_residual_local {P N : ℕ}
           M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * (2 + cm)) * (‖δ‖ ^ 2 + η)) :=
           add_le_add hRΦ (mul_le_mul_of_nonneg_left hJdiff hη0)
     _ ≤ Cr0 * η * (‖δ‖ ^ 2 + η) := by
-          dsimp [Cr0]
+          have hη2 : η ^ 2 ≤ η := by simpa only [sq, mul_one] using mul_le_mul_of_nonneg_left hη1 hη0
+          have hm := mul_le_mul_of_nonneg_left hη2 (mul_nonneg sp.hM₂ (sq_nonneg G))
           have hnn : 0 ≤ M₂ * G ^ 2 * η * ‖δ‖ ^ 2 :=
             mul_nonneg (mul_nonneg (mul_nonneg sp.hM₂ (sq_nonneg G)) hη0) (sq_nonneg ‖δ‖)
-          linarith
+          have hrew : Cr0 * η * (‖δ‖ ^ 2 + η) =
+              M₂ * G ^ 2 * η ^ 2 + M₂ * G ^ 2 * η * ‖δ‖ ^ 2 +
+              η * ((M₁ ^ 2 * (M₁ * cm + M₂ * cm ^ 2) + M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * (2 + cm)) * (‖δ‖ ^ 2 + η)) +
+              M₂ * G ^ 2 * (η - η ^ 2) := by dsimp [Cr0]; ring
+          linarith only [hm, hnn, hrew]
 
 set_option maxHeartbeats 800000 in
 /-- Deterministic 1-step slow-fiber expansion:
@@ -3330,13 +3341,16 @@ lemma step_decomp_fiber_local {P N : ℕ}
             (sp.hΦ_tay2 θ θt hθ hθt))
       _ ≤ M₁ * (cm * η) + M₂ * (cm * η) ^ 2 :=
           add_le_add (mul_le_mul_of_nonneg_left hshadow sp.hM₁)
-            (mul_le_mul_of_nonneg_left (by nlinarith [norm_nonneg (θ - θt)]) sp.hM₂)
+            (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hshadow 2) sp.hM₂)
       _ ≤ (M₁ * cm + M₂ * cm ^ 2) * η := by
-          have : η ^ 2 ≤ η := by nlinarith
-          nlinarith [mul_nonneg sp.hM₂ (sq_nonneg cm)]
+          have hη2 : η ^ 2 ≤ η := by simpa only [sq, mul_one] using mul_le_mul_of_nonneg_left hη1 hη0
+          have hm := mul_le_mul_of_nonneg_left hη2 (mul_nonneg sp.hM₂ (sq_nonneg cm))
+          linarith only [hm,
+            show M₁ * (cm * η) + M₂ * (cm * η) ^ 2 = M₁ * cm * η + M₂ * cm ^ 2 * η ^ 2 by ring,
+            show (M₁ * cm + M₂ * cm ^ 2) * η = M₁ * cm * η + M₂ * cm ^ 2 * η by ring]
   have hθzp : ‖θ - zp‖ ≤ ‖δ‖ + cm * η := by
     rw [show θ - zp = (θ - θt) + δ by dsimp [δ]; abel]
-    exact (norm_add_le _ _).trans (by linarith)
+    exact (norm_add_le _ _).trans (by linarith only [hshadow])
   -- Step 1: R_Π = Π(θ̃') - Π(θ̃) + η DΠ(θ̃)[g] ≤ CΠ (η² ‖δ‖ + η³)
   have hRprojP : ‖projP θt' - zp + η • fderiv ℝ projP θt g‖ ≤ CprojP * (η * ‖δ‖ ^ 3 + η ^ 2 * ‖δ‖ + η ^ 3) := by
     have hd2_g : ‖fderiv ℝ (fderiv ℝ projP) θt g g‖ ≤
@@ -3419,8 +3433,7 @@ lemma step_decomp_fiber_local {P N : ℕ}
     have hq : ‖(2⁻¹ * η ^ 2) • fderiv ℝ (fderiv ℝ projP) θt g g‖ ≤
         (2⁻¹ : ℝ) * (LprojP₃ * G0 ^ 2 + LprojP₂ * (G + G0) * Cg1) * (η ^ 2 * ‖δ‖ + η ^ 3) := by
       rw [norm_smul, Real.norm_of_nonneg (by positivity)]
-      have := mul_le_mul_of_nonneg_left hd2_g (show 0 ≤ 2⁻¹ * η ^ 2 by positivity)
-      linarith
+      exact (mul_le_mul_of_nonneg_left hd2_g (show 0 ≤ 2⁻¹ * η ^ 2 by positivity)).trans_eq (by ring)
     have hnn : 0 ≤ CprojP * (η * ‖δ‖ ^ 3) := by
       dsimp [CprojP]
       have hG_nn := le_trans (norm_nonneg g) hG
@@ -3466,7 +3479,7 @@ lemma step_decomp_fiber_local {P N : ℕ}
         map_sub (fderiv ℝ (fderiv ℝ projP) zp δ), hD2_g0, sub_zero,
         hprojP_prop.1 gBar,
         hm2, hm3, hm4]
-      simp only [hPV_sub, hPV_add, hPV_g0, hPV_rr, sub_zero, add_zero]
+      simp only [hPV_sub, hPV_add, hPV_g0, hPV_rr, sub_zero]
       abel
     rw [hsplitD]
     have hgBar_le : ‖gBar‖ ≤ M₁ * (Mf * ‖δ‖ + (M₁ * cm + M₂ * cm ^ 2) * η) := by
@@ -3491,7 +3504,7 @@ lemma step_decomp_fiber_local {P N : ℕ}
         have h1 : ‖δ‖ * (‖δ‖ + cm * η) = ‖δ‖ ^ 2 + cm * (‖δ‖ * η) := by ring
         rw [h1]
         have h2 : cm * (‖δ‖ * η) ≤ cm * (‖δ‖ ^ 2 + η) := mul_le_mul_of_nonneg_left ham hcm
-        linarith
+        linarith only [h2]
       calc ‖horizField Φ (rθ - r) θ + (horizField Φ r θ - horizField Φ r zp)‖
           ≤ M₁ * ‖rθ - r‖ + M₂ * ‖r‖ * ‖θ - zp‖ :=
             (norm_add_le _ _).trans (add_le_add (norm_horizField_le hd_θ (sp.hΦ_d1 θ hθ) _)
@@ -3546,7 +3559,7 @@ lemma step_decomp_fiber_local {P N : ℕ}
             mul_le_mul_of_nonneg_left hgb_sub (mul_nonneg sp.hLprojP₂ (norm_nonneg _))
         _ = LprojP₂ * (M₁ * (M₁ * cm + M₂ * cm ^ 2) + M₂ * Mf * (1 + cm)) * (‖δ‖ ^ 3 + η * ‖δ‖) := by ring
         _ ≤ LprojP₂ * (M₁ * (M₁ * cm + M₂ * cm ^ 2) + M₂ * Mf * (1 + cm)) * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2) := by
-            apply mul_le_mul_of_nonneg_left (by linarith [sq_nonneg η])
+            apply mul_le_mul_of_nonneg_left (by linarith only [sq_nonneg η])
             positivity [sp.hLprojP₂, sp.hM₁, sp.hM₂, hMf_nn, hcm]
     have ha3 : ‖vertProj Φ zp (horizField Φ (rθ - r) θ - horizField Φ (rθ - r) zp)‖ ≤
         M₂ * (M₁ * cm + M₂ * cm ^ 2) * (1 + cm) * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2) := by
@@ -3758,8 +3771,8 @@ lemma norm_projP_step_le {P N : ℕ}
               (mul_le_mul_of_nonneg_right (sp.hprojP_d2 θt (projP θt) hθt hzp) (norm_nonneg _))))
       _ ≤ LprojP₁ * (Cg1 * (‖δ‖ + η)) + (LprojP₂ * (‖δ‖ + η)) * G0 :=
           add_le_add (mul_le_mul_of_nonneg_left hg_diff sp.hLprojP₁)
-            (mul_le_mul (mul_le_mul_of_nonneg_left (by linarith) sp.hLprojP₂) hG0 (norm_nonneg _)
-              (mul_nonneg sp.hLprojP₂ (by linarith [norm_nonneg δ])))
+            (mul_le_mul (mul_le_mul_of_nonneg_left (by linarith only [hη0]) sp.hLprojP₂) hG0 (norm_nonneg _)
+              (mul_nonneg sp.hLprojP₂ (by linarith only [norm_nonneg δ, hη0])))
       _ = (LprojP₁ * Cg1 + LprojP₂ * G0) * (‖δ‖ + η) := by ring
   have hd2_g : ‖fderiv ℝ (fderiv ℝ projP) θt g g‖ ≤
       (LprojP₃ * G0 ^ 2 + LprojP₂ * (G + G0) * Cg1) * (‖δ‖ + η) := by
@@ -3801,7 +3814,7 @@ lemma norm_projP_step_le {P N : ℕ}
     calc ‖(fderiv ℝ (fderiv ℝ projP) θt - fderiv ℝ (fderiv ℝ projP) (projP θt)) g0 g0 + fderiv ℝ (fderiv ℝ projP) θt (g - g0) g + fderiv ℝ (fderiv ℝ projP) θt g0 (g - g0)‖
         ≤ LprojP₃ * ‖δ‖ * G0 ^ 2 + LprojP₂ * (G + G0) * ‖g - g0‖ := by
           have htri := (norm_add_le ((fderiv ℝ (fderiv ℝ projP) θt - fderiv ℝ (fderiv ℝ projP) (projP θt)) g0 g0 + fderiv ℝ (fderiv ℝ projP) θt (g - g0) g) (fderiv ℝ (fderiv ℝ projP) θt g0 (g - g0))).trans (add_le_add (norm_add_le _ _) le_rfl)
-          linarith
+          linarith only [htri, ht1, ht2, ht3]
       _ ≤ LprojP₃ * (‖δ‖ + η) * G0 ^ 2 + LprojP₂ * (G + G0) * (Cg1 * (‖δ‖ + η)) :=
           add_le_add
             (mul_le_mul_of_nonneg_right
@@ -4232,13 +4245,16 @@ lemma step_decomp_u_local {P N : ℕ}
             (sp.hΦ_tay2 θ θt hθ hθt))
       _ ≤ M₁ * (cm * η) + M₂ * (cm * η) ^ 2 :=
           add_le_add (mul_le_mul_of_nonneg_left hshadow sp.hM₁)
-            (mul_le_mul_of_nonneg_left (by nlinarith [norm_nonneg (θ - θt)]) sp.hM₂)
+            (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hshadow 2) sp.hM₂)
       _ ≤ (M₁ * cm + M₂ * cm ^ 2) * η := by
-          have : η ^ 2 ≤ η := by nlinarith
-          nlinarith [mul_nonneg sp.hM₂ (sq_nonneg cm)]
+          have hη2 : η ^ 2 ≤ η := by simpa only [sq, mul_one] using mul_le_mul_of_nonneg_left hη1 hη0
+          have hm := mul_le_mul_of_nonneg_left hη2 (mul_nonneg sp.hM₂ (sq_nonneg cm))
+          linarith only [hm,
+            show M₁ * (cm * η) + M₂ * (cm * η) ^ 2 = M₁ * cm * η + M₂ * cm ^ 2 * η ^ 2 by ring,
+            show (M₁ * cm + M₂ * cm ^ 2) * η = M₁ * cm * η + M₂ * cm ^ 2 * η by ring]
   have hθzp : ‖θ - zp‖ ≤ ‖δ‖ + cm * η := by
     rw [show θ - zp = (θ - θt) + δ by dsimp [δ]; abel]
-    exact (norm_add_le _ _).trans (by linarith)
+    exact (norm_add_le _ _).trans (by linarith only [hshadow])
   have hg_split : g = horizField Φ rθ θ + gNoise := by
     rw [hg_eq]
     rw [← horizField_add hd_θ rθ (matVec (B - 1) rθ - ξ)]
@@ -4268,7 +4284,7 @@ lemma step_decomp_u_local {P N : ℕ}
     have hB1 : frobNorm (B - 1) ≤ CB + Real.sqrt N := by
       have h1f : frobNorm (1 : Matrix (Fin N) (Fin N) ℝ) = Real.sqrt N := by
         unfold frobNorm frobNormSq; simp [Matrix.one_apply]
-      exact (frobNorm_sub_le B 1).trans (by rw [h1f]; linarith)
+      exact (frobNorm_sub_le B 1).trans (by rw [h1f]; linarith only [hB])
     have htb : ‖fderiv ℝ Φ θt (horizField Φ (matVec (B - 1) rθ) θ)‖ ≤
         M₁ ^ 2 * (CB + Real.sqrt N) * (Mf + M₁ * cm + M₂ * cm ^ 2) * (‖δ‖ + η) := by
       have hrθ_le : ‖rθ‖ ≤ (Mf + M₁ * cm + M₂ * cm ^ 2) * (‖δ‖ + η) := by
@@ -4276,10 +4292,10 @@ lemma step_decomp_u_local {P N : ℕ}
           have := norm_add_le r (rθ - r); simpa using this
         have hMf_nn : 0 ≤ Mf := by dsimp [Mf]; positivity [sp.hM₁]
         have hcc : 0 ≤ M₁ * cm + M₂ * cm ^ 2 := by positivity [sp.hM₁, sp.hM₂, hcm]
-        have h1 : Mf * ‖δ‖ ≤ Mf * (‖δ‖ + η) := mul_le_mul_of_nonneg_left (by linarith) hMf_nn
+        have h1 : Mf * ‖δ‖ ≤ Mf * (‖δ‖ + η) := mul_le_mul_of_nonneg_left (by linarith only [hη0]) hMf_nn
         have h2 : (M₁ * cm + M₂ * cm ^ 2) * η ≤ (M₁ * cm + M₂ * cm ^ 2) * (‖δ‖ + η) :=
-          mul_le_mul_of_nonneg_left (by linarith [norm_nonneg δ]) hcc
-        linarith
+          mul_le_mul_of_nonneg_left (by linarith only [norm_nonneg δ]) hcc
+        linarith only [htri, hr_le, hr_diff, h1, h2]
       calc ‖fderiv ℝ Φ θt (horizField Φ (matVec (B - 1) rθ) θ)‖
           ≤ M₁ * (M₁ * (frobNorm (B - 1) * ‖rθ‖)) :=
             (ContinuousLinearMap.le_opNorm _ _).trans
@@ -4329,13 +4345,13 @@ lemma step_decomp_u_local {P N : ℕ}
           (by rw [norm_neg]; exact norm_add_le _ _))
       have h1 : M₁ * M₂ * Cξ * (‖δ‖ + cm * η) ≤ M₁ * M₂ * Cξ * (1 + cm) * (‖δ‖ + η) := by
         have hnn : 0 ≤ M₁ * M₂ * Cξ := mul_nonneg (mul_nonneg sp.hM₁ sp.hM₂) hCξ
-        have : ‖δ‖ + cm * η ≤ (1 + cm) * (‖δ‖ + η) := by nlinarith [norm_nonneg δ, hcm, hη0]
+        have : ‖δ‖ + cm * η ≤ (1 + cm) * (‖δ‖ + η) := by linarith only [mul_nonneg hcm (norm_nonneg δ)]
         exact (mul_le_mul_of_nonneg_left this hnn).trans (le_of_eq (by ring))
       have h2 : M₁ * M₂ * Cξ * ‖δ‖ ≤ M₁ * M₂ * Cξ * (1 + cm) * (‖δ‖ + η) := by
         have hnn : 0 ≤ M₁ * M₂ * Cξ := mul_nonneg (mul_nonneg sp.hM₁ sp.hM₂) hCξ
-        have : ‖δ‖ ≤ (1 + cm) * (‖δ‖ + η) := by nlinarith [norm_nonneg δ, hcm, hη0]
+        have : ‖δ‖ ≤ (1 + cm) * (‖δ‖ + η) := by linarith only [mul_nonneg hcm (norm_nonneg δ), mul_nonneg hcm hη0, hη0]
         exact (mul_le_mul_of_nonneg_left this hnn).trans (le_of_eq (by ring))
-      exact htri.trans (by linarith [htb, htξ1, htξ2, h1, h2])
+      linarith only [htri, htb, htξ1, htξ2, h1, h2]
     calc η * ‖matVec K⁻¹ _‖
         ≤ η * (frobNorm K⁻¹ * ‖_‖) := mul_le_mul_of_nonneg_left (norm_matVec_le_frobNorm_mul _ _) hη0
       _ ≤ η * ((Real.sqrt N / κ) * ((M₁ ^ 2 * (CB + Real.sqrt N) * (Mf + M₁ * cm + M₂ * cm ^ 2) +
