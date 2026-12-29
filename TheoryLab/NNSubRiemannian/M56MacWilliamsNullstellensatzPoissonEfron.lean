@@ -2234,6 +2234,9 @@ theorem lecam_poisson_stein_and_laurent_massart :
             simp only [t, u, hsqdx]
             field_simp [hden.ne', hsd.ne']
             nlinarith [hsqd, hsqx]
+          have heq1 : (d : ℝ) * (-(1 / 2 : ℝ) * Real.log (1 - 2 * t) - t) =
+              -((d : ℝ) / 2) * Real.log (1 - 2 * t) - d * t := by ring
+          have heq2 : (d : ℝ) * (t ^ 2 / (1 - 2 * t)) = (d : ℝ) * t ^ 2 / (1 - 2 * t) := by ring
           linarith
         · -- Lower tail via Chernoff at `t = √x / √d > 0`
           intro _
@@ -2269,8 +2272,8 @@ theorem lecam_poisson_stein_and_laurent_massart :
             apply ENNReal.ofReal_le_ofReal; apply Real.exp_le_exp.mpr
             have : 1 - 2 * (-t) = 1 + 2 * t := by ring
             rw [this]; linarith
-          refine le_trans (measure_mono hpre) (le_trans hbound (ENNReal.ofReal_le_ofReal
-            (Real.exp_le_exp.mpr ?_)))
+          refine le_trans (measure_mono (by simpa only [u, neg_mul] using hpre))
+            (le_trans hbound (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr ?_)))
           have hcgf := mul_le_mul_of_nonneg_left (lm_lower_cgf_scalar ht0.le) hdpos.le
           have hopt : (d : ℝ) * t ^ 2 - t * u = -x := by
             have hsqd : Real.sqrt d ^ 2 = d := Real.sq_sqrt hdpos.le
@@ -2280,6 +2283,8 @@ theorem lecam_poisson_stein_and_laurent_massart :
             simp only [t, u, hsqdx]
             field_simp [hsd.ne']
             nlinarith [hsqd, hsqx]
+          have heq1 : (d : ℝ) * (-(1 / 2 : ℝ) * Real.log (1 + 2 * t) + t) =
+              -((d : ℝ) / 2) * Real.log (1 + 2 * t) + d * t := by ring
           linarith
 
 end PoissonAndChiSq
