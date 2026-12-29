@@ -1449,7 +1449,6 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
                 rw [map_sub, ← inner_neg_right, neg_sub]]
         rw [inner_sub_left]; ring
       have hK_bd := pdhg_k_amgm K τ σ L hτ hσ hL hK (Δx k) (y (k + 1) - y k)
-      rw [map_add, inner_add_left] at hK_alg
       unfold saddleLag
       dsimp only [Φ]
       rw [hdx_succ]
@@ -1611,16 +1610,11 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
           saddleLag g fConj K xStar (y (k + 1)) := by
         linarith [hsaddle (x (k + 1)) (y (k + 1))]
       have hK_alg : ⟪K (x (k + 1)), yStar⟫ - ⟪K xStar, y (k + 1)⟫ -
-          ⟪K (x (k + 1) - xStar), y (k + 1)⟫ + ⟪K (x k), y (k + 1) - yStar⟫ +
-          ⟪K (θ • Δx k), y (k + 1) - yStar⟫ =
+          ⟪K (x (k + 1) - xStar), y (k + 1)⟫ + ⟪K (x k + θ • Δx k), y (k + 1) - yStar⟫ =
           θ * ⟪K (Δx k), y k - yStar⟫ - ⟪K (x (k + 1) - x k), y (k + 1) - yStar⟫ +
             θ * ⟪K (Δx k), y (k + 1) - y k⟫ := by
-        have h1 : y (k + 1) - yStar = (y k - yStar) + (y (k + 1) - y k) := by abel
-        rw [map_smul, inner_smul_left]; simp only [conj_trivial]
-        rw [show ⟪K (Δx k), y (k + 1) - yStar⟫ =
-            ⟪K (Δx k), y k - yStar⟫ + ⟪K (Δx k), y (k + 1) - y k⟫ by
-              rw [h1, inner_add_right]]
-        rw [map_sub, inner_sub_left, inner_sub_right]
+        simp only [map_add, map_sub, map_smul, inner_add_left, inner_sub_left,
+          inner_add_right, inner_sub_right, inner_smul_left, conj_trivial]
         ring
       have hK_bd := pdhg_k_amgm K τ σ L hτ hσ hL hK (Δx k) (y (k + 1) - y k)
       have hsc_x : (μg / 2) * ‖x (k + 1) - xStar‖ ^ 2 =
@@ -1960,7 +1954,7 @@ theorem selfconc_bregman_pdhg_assign_o56_witness :
     have hne : (![1 / 2, 0] : Fin 2 → ℝ) ≠ ![0, 0] := by
       intro h; have := congrFun h 0; norm_num at this
     have hT1 := (multidim_self_concordant_newton_and_barrier).2.2.2 A b ![0, 0] hx
-    refine ⟨by simp [polyBarrier, A, b, dotProduct, Fin.sum_univ_four, Fin.sum_univ_two],
+    refine ⟨by simp [polyBarrier, dotProduct, Fin.sum_univ_four, Fin.sum_univ_two],
       hgrad, hhess, hT1.2.1 hrank, hT1.2.2 hrank hgrad ![1 / 2, 0] hy hne⟩
   · -- (2) d = 8, T = 100 EG vs OGD
     have hlog8 : Real.log (8 : ℝ) < 8 := by
