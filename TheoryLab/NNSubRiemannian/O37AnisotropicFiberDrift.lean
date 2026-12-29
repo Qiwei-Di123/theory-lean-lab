@@ -5132,7 +5132,7 @@ lemma measurable_o37TrackState {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace Ω�
         (measurableSet_le hen1 measurable_const))
     exact ⟨hen1, hgd1⟩
 
-set_option maxHeartbeats 2400000 in
+set_option maxHeartbeats 3200000 in
 /-- **Flagship `O37` Stage 2 — Finite-Step Normalized Momentum SGD Fiber Tracking**:
 For normalized momentum SGD (`g_k = J(θ_k)ᵀ (B_k (Φ θ_k - y) - ξ_k)`,
 `m_{k+1} = β m_k + (1 - β) g_k`, `θ_{k+1} = θ_k - η m_{k+1}`, fixed `0 ≤ β < 1`, bounded i.i.d.
@@ -5209,7 +5209,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
     have hhi := ntkMatrix_quad_le hd0 (sp.hΦ_d1 (z 0) hz0) (basisVec ⟨0, hN_pos⟩).ofLp
     have hdot1 : dotProduct (basisVec ⟨0, hN_pos⟩).ofLp (basisVec ⟨0, hN_pos⟩).ofLp = 1 := by
       simp [basisVec, dotProduct, Pi.single_apply]
-    have hsq : κ ≤ M₁ ^ 2 := by rw [hdot1, mul_one, mul_one] at hlo hhi; exact hlo.trans hhi
+    have hsq : κ ≤ M₁ ^ 2 := by rw [hdot1, mul_one] at hlo hhi; exact hlo.trans hhi
     by_contra hle; push_neg at hle
     have h0 : M₁ = 0 := le_antisymm hle sp.hM₁
     rw [h0, zero_pow (by norm_num : 2 ≠ 0)] at hsq; linarith only [sp.hκ, hsq]
@@ -5454,7 +5454,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
   have hδ0_ρ : δ₀ * Dsum < ρ := by
     have h := (min_le_right _ _).trans (min_le_left _ _)
     have hd := (le_trans le_rfl (show δ₀ ≤ ρ / (2 * Dsum) from h))
-    have hD_pos : 0 < Dsum := by dsimp [Dsum]; positivity [hcm_nn, hCδ_pos, hCz_pos, hG_pos]
+    have hD_pos : 0 < Dsum := hDsum_pos
     have hm := mul_le_mul_of_nonneg_right hd hD_pos.le
     calc δ₀ * Dsum ≤ ρ / (2 * Dsum) * Dsum := hm
       _ = ρ / 2 := by field_simp
@@ -5486,7 +5486,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
       positivity [hMf_pos, hCδ_pos, sp.hM₁, sp.hM₂, hcm_nn]
     have hm := mul_le_mul_of_nonneg_left h hpos.le
     have h1 : (Mf * Cδ + M₁ * cm + M₂ * cm ^ 2 + 1) * δ₀ ≤ 1 / 2 :=
-      hm.trans (le_of_eq (by field_simp))
+      hm.trans (le_of_eq (by rw [mul_one_div, mul_comm 2, ← div_div, div_self hpos.ne']))
     exact (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) hδ₀_pos.le).trans (h1.trans (by norm_num))
   have hδ0_Wu : CWu * (Cδ + 1) * δ₀ ≤ 1 := by
     have h : δ₀ ≤ 1 / (2 * (CWu * (Cδ + 1) + 1)) :=
@@ -5511,8 +5511,9 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
         ((min_le_right _ _).trans (min_le_left _ _)))))))
     have hpos : 0 < κ⁻¹ * Cr0 * (Cδ ^ 2 + 1) + 1 := by positivity [sp.hκ, hCr0_nn, hCδ_pos]
     have hm := mul_le_mul_of_nonneg_left h hpos.le
-    have h1 : (κ⁻¹ * Cr0 * (Cδ ^ 2 + 1) + 1) * δ₀ ≤ 1 / 4 := hm.trans (le_of_eq (by field_simp))
-    have hCr1 : 1 ≤ Cr := by dsimp [Cr]; positivity
+    have h1 : (κ⁻¹ * Cr0 * (Cδ ^ 2 + 1) + 1) * δ₀ ≤ 1 / 4 :=
+      hm.trans (le_of_eq (by rw [mul_one_div, mul_comm 4, ← div_div, div_self hpos.ne']))
+    have hCr1 : 1 ≤ Cr := by dsimp [Cr]; exact le_add_of_nonneg_left (by positivity)
     exact (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) hδ₀_pos.le).trans
       (h1.trans (div_le_div_of_nonneg_right hCr1 (by norm_num)))
   have hδ0_u : Cu * δ₀ ≤ 1 := by
@@ -5576,7 +5577,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
       have h2 := hKstar_hi 0 (Nat.zero_le K) (basisVec ⟨0, hN_pos⟩).ofLp
       have hd1 : dotProduct (basisVec ⟨0, hN_pos⟩).ofLp (basisVec ⟨0, hN_pos⟩).ofLp = 1 := by
         simp [basisVec, dotProduct, Pi.single_apply]
-      rw [hd1, mul_one, mul_one] at this h2; exact this.trans h2
+      rw [hd1, mul_one] at this h2; exact this.trans h2
     exact (mul_le_mul_of_nonneg_left hκ_le hη0.le).trans hη_M1
   -- Shorthand accessors for `o37TrackState`, `shd`, `projAt`, `uAt`, `gNoiseAt`, `WuAt`, `ΛAt`.
   let st := o37TrackState Φ projP y z sh.B sh.ξ η β G Rr Rδ Rz CE
@@ -5607,21 +5608,25 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
   have hmeas_good : ∀ n, MeasurableSet {p : Fin n → Ω₀ | good n p} := fun n =>
     (measurable_o37TrackState sp.hΦ_meas sp.hdΦ_meas sp.hprojP_meas sh.hB_meas sh.hξ_meas
       η β G Rr Rδ Rz CE n).2
-  have hmeas_gN : ∀ n, Measurable (fun q : (Fin n → Ω₀) × Ω₀ => gNoiseAt n q.1 q.2) := fun n => by
-    have hθ := (measurable_fst.comp (hmeas_traj n)).comp measurable_fst
+  have hmeas_gN : ∀ n, Measurable (fun q : (Fin n → Ω₀) × Ω₀ => gNoiseAt n q.1 q.2) := fun n =>
+    have hθ : Measurable (fun q : (Fin n → Ω₀) × Ω₀ => (traj n q.1).1) :=
+      (measurable_fst.comp (hmeas_traj n)).comp measurable_fst
     have hB1 : ∀ i j, Measurable (fun q : (Fin n → Ω₀) × Ω₀ => (sh.B q.2 - 1) i j) := fun i j =>
       ((sh.hB_meas i j).comp measurable_snd).sub measurable_const
-    have ha := (measurable_matVec hB1 ((sp.hΦ_meas.comp hθ).sub measurable_const)).sub
-      (sh.hξ_meas.comp measurable_snd)
-    exact measurable_gradAdj sp.hdΦ_meas ha hθ
-  have hmeas_Wu : ∀ n, Measurable (fun q : (Fin n → Ω₀) × Ω₀ => WuAt n q.1 q.2) := fun n => by
-    have hKinv := measurable_matrix_inv
-      (fun i j => measurable_matOfGradAdj sp.hdΦ_meas ((hmeas_zp n).comp measurable_fst) i j)
+    have ha : Measurable (fun q : (Fin n → Ω₀) × Ω₀ =>
+        matVec (sh.B q.2 - 1) (Φ (traj n q.1).1 - y) - sh.ξ q.2) :=
+      (measurable_matVec hB1 ((sp.hΦ_meas.comp hθ).sub measurable_const)).sub
+        (sh.hξ_meas.comp measurable_snd)
+    measurable_gradAdj sp.hdΦ_meas ha hθ
+  have hmeas_Wu : ∀ n, Measurable (fun q : (Fin n → Ω₀) × Ω₀ => WuAt n q.1 q.2) := fun n =>
+    have hKinv : ∀ i j, Measurable (fun q : (Fin n → Ω₀) × Ω₀ => (matOfGradAdj Φ (zpAt n q.1))⁻¹ i j) :=
+      measurable_matrix_inv
+        (fun i j => measurable_matOfGradAdj sp.hdΦ_meas ((hmeas_zp n).comp measurable_fst) i j)
     have hfd : Measurable (fun q : (Fin n → Ω₀) × Ω₀ =>
         fderiv ℝ Φ (shd n q.1) (gNoiseAt n q.1 q.2)) :=
       (isBoundedBilinearMap_apply.continuous.measurable.comp
         ((sp.hdΦ_meas.comp ((hmeas_shd n).comp measurable_fst)).prodMk (hmeas_gN n)))
-    exact (((measurable_matVec hKinv hfd).const_smul η).neg).sub
+    (((measurable_matVec hKinv hfd).const_smul η).neg).sub
       ((sh.hξ_meas.comp measurable_snd).const_smul η)
   -- Helper unpacking all geometric consequences of `good n p` for `n ≤ K`.
   have hgood_geom : ∀ (n : ℕ) (hn : n ≤ K) (p : Fin n → Ω₀), good n p →
@@ -5645,7 +5650,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
     have hspec : ‖(traj n p).2‖ ≤ G ∧ ‖Φ (shd n p) - y‖ ≤ Rr ∧
         ‖shd n p - zpAt n p‖ ≤ Rδ ∧ ‖zpAt n p - z ((n : ℝ) * η ^ 2)‖ ≤ Rz := by
       cases n with
-      | zero => simpa [good, st, o37TrackState, shd, zpAt, traj] using hp
+      | zero => simpa [good, st, o37TrackState, shd, zpAt, traj, momTraj, norm_zero] using hp
       | succ m => exact hp.2.1
     rcases hspec with ⟨hm, hr, hδ, hz⟩
     have hnt : (n : ℝ) * η ^ 2 ∈ Set.Icc 0 T := ⟨by positivity,
@@ -5735,9 +5740,11 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
           mul_le_mul_of_nonneg_left hη_le_δ0 (by positivity [sp.hM₁, sp.hM₂, hcm_nn])
         linarith only [h1, h2]
       have hMr : Mf * ‖shd n p - zpAt n p‖ ≤ Mf * Rδ := mul_le_mul_of_nonneg_left hδ hMf_pos.le
-      linarith only [htri, hdb.2.1, hMr, hdiff, hsum, hδ0_rθ]
+      have hdb_r : ‖Φ (shd n p) - y‖ ≤ Mf * ‖shd n p - zpAt n p‖ := hdb.2.1
+      exact (htri.trans (add_le_add (hdb_r.trans hMr) hdiff)).trans (hsum.trans hδ0_rθ)
     have hu_r : ‖uAt n p‖ ≤ κ⁻¹ * ‖Φ (shd n p) - y‖ := by
-      simpa [uAt, hmat_eq] using hdb.2.2.1
+      change ‖matVec (matOfGradAdj Φ (projP (shd n p)))⁻¹ (Φ (shd n p) - y)‖ ≤ _
+      rw [hmat_eq]; exact hdb.2.2.1
     have hu_Cu : ‖uAt n p‖ ≤ Cu * s :=
       hu_r.trans (by
         have h := mul_le_mul_of_nonneg_left hr (inv_nonneg.mpr sp.hκ.le)
@@ -5745,7 +5752,9 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
     have hu_1 : ‖uAt n p‖ ≤ 1 := hu_Cu.trans ((mul_le_mul_of_nonneg_left hs_le hCu_pos.le).trans hδ0_u)
     have hδ_u : ‖shd n p - zpAt n p‖ ≤ cu * ‖uAt n p‖ := by
       have hKu : matVec (ntkMatrix Φ (zpAt n p)) (uAt n p) = Φ (shd n p) - y := by
-        rw [show uAt n p = matVec (ntkMatrix Φ (zpAt n p))⁻¹ (Φ (shd n p) - y) by simp [uAt, hmat_eq],
+        rw [show uAt n p = matVec (ntkMatrix Φ (zpAt n p))⁻¹ (Φ (shd n p) - y) from by
+            change matVec (matOfGradAdj Φ (projP (shd n p)))⁻¹ _ = _
+            rw [hmat_eq],
           ← matVec_mul, Matrix.mul_nonsing_inv _ (inv_spd_isUnit hK_spd), matVec_one]
       have hKu_le := norm_matVec_spd_le hK_spd (sq_nonneg M₁)
         (ntkMatrix_quad_le hd_zp (sp.hΦ_d1 _ hzp_tube)) (uAt n p)
@@ -5820,7 +5829,10 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
     have hθt'_tube : ∃ t ∈ Set.Icc 0 T, ‖(shd n p - η • g) - z t‖ < ρ := by
       refine ⟨(n : ℝ) * η ^ 2, ⟨by positivity,
         (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hn) (sq_nonneg η)).trans hKη⟩, ?_⟩
-      have hz_le := (by cases n with | zero => simpa [good, st, o37TrackState, shd, zpAt, traj] using hp | succ _ => exact hp.2.1.2.2.2 : ‖zpAt n p - z ((n : ℝ) * η ^ 2)‖ ≤ Rz)
+      have hz_le : ‖zpAt n p - z ((n : ℝ) * η ^ 2)‖ ≤ Rz := by
+        cases n with
+        | zero => simpa [good, st, o37TrackState, shd, zpAt, traj, momTraj] using hp.2.2.2
+        | succ _ => exact hp.2.1.2.2.2
       have htri : ‖(shd n p - η • g) - z ((n : ℝ) * η ^ 2)‖ ≤
           ‖shd n p - zpAt n p‖ + ‖zpAt n p - z ((n : ℝ) * η ^ 2)‖ + η * ‖g‖ := by
         rw [show (shd n p - η • g) - z ((n : ℝ) * η ^ 2) =
@@ -5828,13 +5840,17 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
         exact (norm_add_le _ _).trans (add_le_add (norm_add_le _ _)
           (by rw [norm_neg, norm_smul, Real.norm_of_nonneg hη0.le]))
       have hle : Rδ + Rz + η * G ≤ δ₀ * Dsum := by
-        dsimp [Rδ, Rz, Dsum]
-        have h1 : (Cδ + Cz) * s ≤ (Cδ + Cz) * δ₀ := mul_le_mul_of_nonneg_left hs_le (by positivity [hCδ_pos, hCz_pos])
+        have h1 : Rδ + Rz ≤ (Cδ + Cz) * δ₀ := by
+          rw [show Rδ + Rz = (Cδ + Cz) * s from by dsimp [Rδ, Rz]; exact (add_mul Cδ Cz s).symm]
+          exact mul_le_mul_of_nonneg_left hs_le (add_nonneg hCδ_pos.le hCz_pos.le)
         have h2 : η * G ≤ G * δ₀ := (mul_le_mul_of_nonneg_right hη_le_δ0 hG_pos.le).trans_eq (mul_comm _ _)
-        have h3 : 0 ≤ (cm + 1) * δ₀ := mul_nonneg (by linarith only [hcm_nn]) hδ₀_pos.le
-        linarith only [h1, h2, h3]
+        have h3 : 0 ≤ (cm + 1) * δ₀ := mul_nonneg (add_nonneg hcm_nn zero_le_one) hδ₀_pos.le
+        calc Rδ + Rz + η * G
+            ≤ (Cδ + Cz) * δ₀ + G * δ₀ := add_le_add h1 h2
+          _ ≤ (Cδ + Cz) * δ₀ + G * δ₀ + (cm + 1) * δ₀ := le_add_of_nonneg_right h3
+          _ = δ₀ * Dsum := by dsimp [Dsum]; rw [← add_mul, ← add_mul, mul_comm _ δ₀]; congr 1; ac_rfl
       have hηg : η * ‖g‖ ≤ η * G := mul_le_mul_of_nonneg_left hg_le hη0.le
-      linarith only [htri, hδ_le, hz_le, hηg, hle, hδ0_ρ]
+      exact (htri.trans (add_le_add (add_le_add hδ_le hz_le) hηg)).trans_lt (hle.trans_lt hδ0_ρ)
     have hWu_le : ‖WuAt n p ω₀‖ ≤ CWu * η * (‖shd n p - zpAt n p‖ + η) := by
       have hu := step_decomp_u_local sp hη0.le hη_1 hcm_nn sh.hCB_nn sh.hCξ_nn hg_le hg0_le hCg1_nn
         (sh.hB_bound ω₀) (sh.hξ_bound ω₀) hθ_t hθt_t hθt'_tube rfl hsh hgeq hg0_orth hg_diff hδ_1 hδ_sm
@@ -7892,7 +7908,7 @@ lemma ropePhi_hasFDerivAt (θ : EuclideanSpace ℝ (Fin 3)) :
       x 0 * Real.sin (x 2) + x 1 * Real.cos (x 2)) _ θ :=
     ((hp 0).mul hsin).add ((hp 1).mul hcos)
   have hpi : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 3) => (ropePhi x).ofLp) _ θ := by
-    refine hasFDerivAt_pi.mpr fun i => ?_
+    refine (hasFDerivAt_pi (𝕜 := ℝ)).mpr fun i => ?_
     fin_cases i
     · exact h0
     · exact h1
@@ -7944,7 +7960,7 @@ lemma ropeHoriz_hasFDerivAt (a : EuclideanSpace ℝ (Fin 2)) (θ : EuclideanSpac
     ((((hp 0).mul hsin).add ((hp 1).mul hcos)).const_mul (-2 * a 0)).add
       ((((hp 0).mul hcos).sub ((hp 1).mul hsin)).const_mul (a 1))
   have hpi : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 3) => (ropeHoriz a x).ofLp) _ θ := by
-    refine hasFDerivAt_pi.mpr fun i => ?_
+    refine (hasFDerivAt_pi (𝕜 := ℝ)).mpr fun i => ?_
     fin_cases i
     · exact h0
     · exact h1
@@ -8311,7 +8327,11 @@ private lemma rope_X_d2_lip_tube :
       a 1 * (x₁ 0 * Real.sin (x₁ 2) + x₁ 1 * Real.cos (x₁ 2))) -
       (-2 * a 0 * (x₂ 0 * Real.cos (x₂ 2) - x₂ 1 * Real.sin (x₂ 2)) -
       a 1 * (x₂ 0 * Real.sin (x₂ 2) + x₂ 1 * Real.cos (x₂ 2)))| ≤ 12 * ‖a‖ * ‖x₁ - x₂‖ := by
-    have : _ = -2 * a 0 * ((x₁ 0 * Real.cos (x₁ 2) - x₁ 1 * Real.sin (x₁ 2)) -
+    have : (-2 * a 0 * (x₁ 0 * Real.cos (x₁ 2) - x₁ 1 * Real.sin (x₁ 2)) -
+        a 1 * (x₁ 0 * Real.sin (x₁ 2) + x₁ 1 * Real.cos (x₁ 2))) -
+        (-2 * a 0 * (x₂ 0 * Real.cos (x₂ 2) - x₂ 1 * Real.sin (x₂ 2)) -
+        a 1 * (x₂ 0 * Real.sin (x₂ 2) + x₂ 1 * Real.cos (x₂ 2))) =
+        -2 * a 0 * ((x₁ 0 * Real.cos (x₁ 2) - x₁ 1 * Real.sin (x₁ 2)) -
         (x₂ 0 * Real.cos (x₂ 2) - x₂ 1 * Real.sin (x₂ 2))) -
         a 1 * ((x₁ 0 * Real.sin (x₁ 2) + x₁ 1 * Real.cos (x₁ 2)) -
         (x₂ 0 * Real.sin (x₂ 2) + x₂ 1 * Real.cos (x₂ 2))) := by ring
@@ -8508,14 +8528,12 @@ private lemma rope_fiberTrackSpec
         simpa only [one_mul] using ropeProjCLM_norm_le v
     hprojP_d2_norm := fun _ _ => by
       have : fderiv ℝ ropeProjCLM = fun _ => ropeProjCLM := funext fun _ => ropeProjCLM.fderiv
-      rw [this, fderiv_const_apply, norm_zero]
-      exact le_rfl
+      rw [this, fderiv_const_apply]; exact norm_zero.le
     hprojP_d2 := fun _ _ _ _ => by
       simp [ropeProjCLM.fderiv, sub_self, norm_zero]
     hprojP_d2_lip := fun _ _ _ _ => by
       have : fderiv ℝ ropeProjCLM = fun _ => ropeProjCLM := funext fun _ => ropeProjCLM.fderiv
-      rw [this, fderiv_const_apply, fderiv_const_apply, sub_self, norm_zero, zero_mul]
-      exact le_rfl
+      rw [this, fderiv_const_apply, fderiv_const_apply]; simp only [sub_self, norm_zero, zero_mul, le_refl]
     hprojP_d1_tay2 := fun _ _ _ _ => by
       have : fderiv ℝ ropeProjCLM = fun _ => ropeProjCLM := funext fun _ => ropeProjCLM.fderiv
       rw [this, fderiv_const_apply]; simp
@@ -8523,6 +8541,7 @@ private lemma rope_fiberTrackSpec
       have : fderiv ℝ ropeProjCLM = fun _ => ropeProjCLM := funext fun _ => ropeProjCLM.fderiv
       rw [this, fderiv_const_apply]; simp [map_sub] }
 
+set_option maxHeartbeats 800000 in
 /-- **Concrete Witness for `O37` Stage 2 (`RoPE` Network)**:
 Instantiates `momentum_sgd_fiber_tracking` on the 2-output RoPE-rotated linear network
 `Φ(x, y, z) = (2 (x cos z - y sin z), x sin z + y cos z)` with pure-integer 4-outcome shock
