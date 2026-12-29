@@ -257,8 +257,7 @@ theorem nearestPoint_fderiv_eq_vertProj
         have hle := hmin _ hxt _ hyt hft
         have hmul := mul_le_mul_of_nonneg_left hle (norm_nonneg (t⁻¹ : ℝ))
         rw [← norm_smul, ← norm_smul] at hmul
-        exact sq_le_sq' (by linarith [norm_nonneg (t⁻¹ • ((θ₀ + t • u) - P (θ₀ + t • u))),
-          norm_nonneg (t⁻¹ • ((θ₀ + t • u) - γ t))]) hmul
+        exact pow_le_pow_left₀ (norm_nonneg _) hmul 2
       have ht_lhs : Filter.Tendsto
           (fun t : ℝ => ‖t⁻¹ • ((θ₀ + t • u) - P (θ₀ + t • u))‖ ^ 2)
           (nhdsWithin 0 {0}ᶜ) (nhds (‖u - p‖ ^ 2)) := by
@@ -674,7 +673,7 @@ theorem projected_epoch_reversal_holonomy_limit
     rw [Metric.tendsto_nhds]
     intro ε hε
     filter_upwards [hrem_lo.bound (half_pos hε), self_mem_nhdsWithin] with η hη hη0
-    rw [Real.dist_eq, sub_zero, ← smul_eq_mul, norm_smul, norm_inv]
+    rw [dist_zero_right, ← smul_eq_mul, norm_smul, norm_inv]
     have hpos : 0 < ‖η ^ 2‖ := norm_pos_iff.mpr (pow_ne_zero 2 hη0)
     calc ‖η ^ 2‖⁻¹ * ‖g (γ₁ η) - g (γ₂ η) - L (γ₁ η - γ₂ η)‖
         ≤ ‖η ^ 2‖⁻¹ * (ε / 2 * ‖η ^ 2‖) := mul_le_mul_of_nonneg_left hη (inv_nonneg.mpr hpos.le)
@@ -767,8 +766,9 @@ theorem projected_epoch_order_variance_limit
     have h2 := (h1.pow 2).const_mul (((N : ℝ) ^ 4)⁻¹)
     refine h2.congr' ?_
     filter_upwards [self_mem_nhdsWithin] with h _
-    dsimp only [Function.comp_def, Δ]
+    dsimp only [Function.comp_def, Δ, Fs]
     field_simp [hN_ne]
+    rfl
   have hsum_tend : Filter.Tendsto
       (fun h : ℝ => ∑ π : Equiv.Perm (Fin N), (h ^ 4)⁻¹ * (Δ π h) ^ 2)
       (nhdsWithin 0 {0}ᶜ)
@@ -971,8 +971,10 @@ theorem tanh_unprojected_vs_projected_opposite_sign_witness :
         (p0 x • (((Real.cosh (p1 x + p2 x)) ^ 2)⁻¹ • (p1 + p2)) +
           Real.tanh (p1 x + p2 x) • p0) x := by
       have ht : HasFDerivAt (fun z => Real.tanh (p1 z + p2 z))
-          (((Real.cosh (p1 x + p2 x)) ^ 2)⁻¹ • (p1 + p2)) x :=
-        (hasDerivAt_tanh' (p1 x + p2 x)).comp_hasFDerivAt x (p1.hasFDerivAt.add p2.hasFDerivAt)
+          (((Real.cosh (p1 x + p2 x)) ^ 2)⁻¹ • (p1 + p2)) x := by
+        have h' := (hasDerivAt_tanh' (p1 x + p2 x)).comp_hasFDerivAt x
+          (p1.hasFDerivAt.add p2.hasFDerivAt)
+        simpa only [Function.comp_def, Pi.add_apply] using h'
       exact p0.hasFDerivAt.mul ht
     apply ext_inner_right ℝ; intro w
     rw [inner_horizField_eq_inner_fderiv e₁ (hdiff x) w, ← fderiv_scalarFun_apply e₁ (hdiff x) w,
@@ -1093,7 +1095,7 @@ theorem tanh_unprojected_vs_projected_opposite_sign_witness :
     simp only [p0, p1, ht0, ht1, htanh0, hsech0, ContinuousLinearMap.add_apply,
       ContinuousLinearMap.smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul,
       LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk]
-    ext i; fin_cases i <;> simp [b₀, b₁]
+    ext i; fin_cases i <;> simp [b₀, b₁, Function.comp_apply, ht1, hsech0]
   have hDX1 : ∀ w : EuclideanSpace ℝ (Fin 3),
       fderiv ℝ (horizField tanhWitnessPhi e₁) tanhWitnessPoint w =
         ((3 / 4 : ℝ) * (w 1 + w 2)) • b₀ +
@@ -1218,7 +1220,7 @@ theorem tanh_unprojected_vs_projected_opposite_sign_witness :
         Fin.sum_univ_two, Fin.sum_univ_three] at this
       linarith
     simp only [hphi0, sub_zero, one_smul, ContinuousLinearMap.add_apply,
-      ContinuousLinearMap.smul_apply, ContinuousLinearMap.smulRight_apply,
+      ContinuousLinearMap.smulRight_apply,
       ContinuousLinearMap.neg_apply, ContinuousLinearMap.comp_apply, y0,
       LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk, hjac0, hX0_0]
     rw [neg_smul, sub_eq_add_neg]
@@ -1247,14 +1249,27 @@ theorem tanh_unprojected_vs_projected_opposite_sign_witness :
         Fin.sum_univ_two, Fin.sum_univ_three] at this
       linarith
     simp only [hphi1, show (3 / 2 : ℝ) - 2⁻¹ = 1 by norm_num, one_smul,
-      ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+      ContinuousLinearMap.add_apply,
       ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.neg_apply,
       ContinuousLinearMap.comp_apply, y1, LinearMap.coe_toContinuousLinearMap',
       LinearMap.coe_mk, AddHom.coe_mk, hjac1, hX1_0]
     rw [neg_smul, sub_eq_add_neg]
   have hDq_brF : fderiv ℝ q tanhWitnessPoint (lieBracket F₁ F₂ tanhWitnessPoint) = -(3 / 4 : ℝ) := by
-    rw [lieBracket, hF1_0, hF2_0, hDF2_0, hDF1_0, hDX1, hDX0, hDq_0]
-    simp only [b₀, b₁, b₂, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    have h1 := hDF2_0 b₁
+    have h2 := hDF1_0 ((2⁻¹ : ℝ) • b₀ + (3 / 4 : ℝ) • b₁ + (3 / 4 : ℝ) • b₂)
+    rw [lieBracket, hF1_0, hF2_0, h1, h2, hDX1 b₁,
+      hDX0 ((2⁻¹ : ℝ) • b₀ + (3 / 4 : ℝ) • b₁ + (3 / 4 : ℝ) • b₂), hDq_0]
+    have hb00 : b₀ 0 = 1 := rfl
+    have hb10 : b₁ 0 = 0 := rfl
+    have hb11 : b₁ 1 = 1 := rfl
+    have hb12 : b₁ 2 = 0 := rfl
+    have hb20 : b₂ 0 = 0 := rfl
+    have hb01 : b₀ 1 = 0 := rfl
+    have hb02 : b₀ 2 = 0 := rfl
+    have hb21 : b₂ 1 = 0 := rfl
+    have hb22 : b₂ 2 = 1 := rfl
+    simp only [PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+      hb00, hb01, hb02, hb10, hb11, hb12, hb20, hb21, hb22]
     norm_num
   have hPV_F_eq : vertProj tanhWitnessPhi tanhWitnessPoint (lieBracket F₁ F₂ tanhWitnessPoint) =
       -(2 : ℝ) • vertCouplingMinus tanhWitnessPhi tanhWitnessPoint
