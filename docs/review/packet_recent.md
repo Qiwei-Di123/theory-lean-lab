@@ -20,14 +20,161 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c699535`, committed `2026-12-29 03:19:44 +0000`)
-- **Generated**: `2026-12-29 03:24 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 251 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `251` Lean files (`216,970` lines), **`1557`** public `theorem` declarations, **`853`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=55 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ecc9107`, committed `2026-12-29 03:56:18 +0000`)
+- **Generated**: `2026-12-29 04:01 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 252 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `252` Lean files (`219,154` lines), **`1561`** public `theorem` declarations, **`853`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=55 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A57` — A57 (`A-21` | NEW Level-2 Frontier — Opening Tier-21 Pillar `A`, 252nd Lean File!)
+*File*: `TheoryLab/NNSubRiemannian/A57SSMTustinLovaszOMPKruskalFFT.lean` (2184 lines | 4 theorems, 0 lemmas, 22 defs)
+
+**Definitions**: `tustinScalar`, `tustinMatA`, `tustinMatB`, `frobNormSq`, `IsIndepV`, `indepNumV`, `IsOrthoRepV`, `lovaszValV`, `strongProdV`, `strongPowV`, `c5Adj`, `colSubmat`, `gramSub`, `colGram`, `ercVec`, `khatriRao`, `HasKRank`, `sylvester`, ... (+4 more)
+
+```lean
+theorem ssm_tustin_jury_lyapunov_and_hankel :
+    (∀ {Δ : ℝ} {s : ℂ}, 0 < Δ →
+      (s.re ≤ 0 → 1 - ((Δ / 2 : ℝ) : ℂ) * s ≠ 0) ∧
+      (1 - ((Δ / 2 : ℝ) : ℂ) * s ≠ 0 →
+        (s.re < 0 ↔ ‖tustinScalar Δ s‖ < 1) ∧
+        (s.re = 0 ↔ ‖tustinScalar Δ s‖ = 1) ∧
+        (0 < s.re ↔ 1 < ‖tustinScalar Δ s‖))) ∧
+    (∀ {n m : ℕ} (Δ : ℝ) (A : Matrix (Fin n) (Fin n) ℝ)
+      (B : Matrix (Fin n) (Fin m) ℝ) (W : Matrix (Fin n) (Fin n) ℝ),
+      0 < Δ → IsUnit (1 - (Δ / 2) • A).det →
+      (A * W + W * Aᵀ + B * Bᵀ = 0 ↔
+        tustinMatA Δ A * W * (tustinMatA Δ A)ᵀ - W +
+          tustinMatB Δ A B * (tustinMatB Δ A B)ᵀ = 0)) ∧
+    (∀ a₁ a₀ : ℝ,
+      (∀ z : ℂ, z ^ 2 + (a₁ : ℂ) * z + (a₀ : ℂ) = 0 → ‖z‖ < 1) ↔
+        |a₀| < 1 ∧ 0 < 1 + a₁ + a₀ ∧ 0 < 1 - a₁ + a₀) ∧
+    (∀ {n m p : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+      (C : Matrix (Fin p) (Fin n) ℝ),
+      (∀ T : ℕ, A * A54.ctrlGramian A B T * Aᵀ - A54.ctrlGramian A B T + B * Bᵀ =
+        (A ^ T * B) * (A ^ T * B)ᵀ) ∧
+      ((∃ M ρ : ℝ, 0 ≤ M ∧ 0 ≤ ρ ∧ ρ < 1 ∧
+        ∀ t : ℕ, ∀ i j : Fin n, |(A ^ t) i j| ≤ M * ρ ^ t) →
+        ∃ Wc Wo : Matrix (Fin n) (Fin n) ℝ,
+          (∀ i j, HasSum (fun t : ℕ => ((A ^ t * B) * (A ^ t * B)ᵀ) i j) (Wc i j)) ∧
+          (∀ i j, HasSum (fun t : ℕ => ((C * A ^ t)ᵀ * (C * A ^ t)) i j) (Wo i j)) ∧
+          A * Wc * Aᵀ - Wc + B * Bᵀ = 0 ∧
+          (∀ W : Matrix (Fin n) (Fin n) ℝ, A * W * Aᵀ - W + B * Bᵀ = 0 → W = Wc) ∧
+          Wcᵀ = Wc ∧
+          (∀ x : Fin n → ℝ, 0 ≤ dotProduct x (Wc.mulVec x)) ∧
+          HasSum (fun t : ℕ => frobNormSq (C * A ^ t * B)) (Matrix.trace (C * Wc * Cᵀ)) ∧
+          Matrix.trace (C * Wc * Cᵀ) = Matrix.trace (Bᵀ * Wo * B))) ∧
+    (∀ {n : ℕ} (Wc Wo T : Matrix (Fin n) (Fin n) ℝ), IsUnit T.det →
+      let Wc' := T * Wc * Tᵀ
+      let Wo' := (Tᵀ)⁻¹ * Wo * T⁻¹
+      Wc' * Wo' = T * (Wc * Wo) * T⁻¹ ∧
+      (Wc' * Wo').trace = (Wc * Wo).trace ∧
+      (Wc' * Wo').det = (Wc * Wo).det ∧
+      (Wc' * Wo').charpoly = (Wc * Wo).charpoly) ∧
+    (∀ {a b c : ℝ}, |a| < 1 → b ≠ 0 → c ≠ 0 →
+      let T := Real.sqrt (|c| / |b|)
+      let σH := |b * c| / (1 - a ^ 2)
+      T ^ 2 * (b ^ 2 / (1 - a ^ 2)) = σH ∧
+      T⁻¹ ^ 2 * (c ^ 2 / (1 - a ^ 2)) = σH ∧
+      HasSum (fun t : ℕ => |c * a ^ t * b|) (|b * c| / (1 - |a|)) ∧
+      |b * c| / (1 - |a|) = σH * (1 + |a|) ∧
+      |b * c| / (1 - |a|) ≤ 2 * σH)
+
+theorem lovasz_theta_shannon_capacity_and_c5 :
+    (∀ {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V] {d : ℕ}
+      (adj : V → V → Bool) (u : V → Fin d → ℝ) (c : Fin d → ℝ),
+      IsOrthoRepV adj u c → (indepNumV adj : ℝ) ≤ lovaszValV u c) ∧
+    (∀ {V : Type*} [Fintype V] [Nonempty V] {k : ℕ}
+      (adj : V → V → Bool) (col : V → Fin k),
+      (∀ i j : V, i ≠ j → col i = col j → adj i j = true) →
+      ∃ (u : V → Fin k → ℝ) (c : Fin k → ℝ),
+        IsOrthoRepV adj u c ∧ lovaszValV u c = (k : ℝ)) ∧
+    (∀ {V₁ V₂ : Type*} [Fintype V₁] [Fintype V₂] [DecidableEq V₁] [DecidableEq V₂]
+      [Nonempty V₁] [Nonempty V₂] {d₁ d₂ : ℕ}
+      (adj₁ : V₁ → V₁ → Bool) (adj₂ : V₂ → V₂ → Bool)
+      (u₁ : V₁ → Fin d₁ → ℝ) (c₁ : Fin d₁ → ℝ)
+      (u₂ : V₂ → Fin d₂ → ℝ) (c₂ : Fin d₂ → ℝ),
+      IsOrthoRepV adj₁ u₁ c₁ → IsOrthoRepV adj₂ u₂ c₂ →
+      ∃ (u : V₁ × V₂ → Fin (d₁ * d₂) → ℝ) (c : Fin (d₁ * d₂) → ℝ),
+        IsOrthoRepV (strongProdV adj₁ adj₂) u c ∧
+        lovaszValV u c ≤ lovaszValV u₁ c₁ * lovaszValV u₂ c₂) ∧
+    (∀ {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V] {d : ℕ}
+      (adj : V → V → Bool) (u : V → Fin d → ℝ) (c : Fin d → ℝ) (k : ℕ),
+      IsOrthoRepV adj u c →
+      (indepNumV (strongPowV adj k) : ℝ) ≤ (lovaszValV u c) ^ k ∧
+      (1 ≤ k → (indepNumV (strongPowV adj k) : ℝ) ^ (1 / (k : ℝ)) ≤ lovaszValV u c)) ∧
+    (∀ {n : ℕ} (adj : Fin n → Fin n → Bool) (A : Matrix (Fin n) (Fin n) ℝ)
+      (d lam_min : ℝ), 0 < n → A47.IsRegularAdj A d →
+      (∀ u, A u u = 0) →
+      (∀ u v, u ≠ v → adj u v = false → A u v = 0) →
+      0 ≤ d → lam_min < 0 →
+      (∀ x : Fin n → ℝ, lam_min * A47.normSq x ≤ A47.quadBilin A x x) →
+      let t := (n : ℝ) / (d - lam_min)
+      let B : Matrix (Fin n) (Fin n) ℝ := fun u v => 1 - t * A u v
+      (∀ u, B u u = 1) ∧
+      (∀ u v, u ≠ v → adj u v = false → B u v = 1) ∧
+      (∀ x : Fin n → ℝ, A47.quadBilin B x x ≤
+        ((n : ℝ) * (-lam_min) / (d - lam_min)) * A47.normSq x) ∧
+      (indepNumV adj : ℝ) ≤ (n : ℝ) * (-lam_min) / (d - lam_min)) ∧
+    ((∃ (u : ZMod 5 → Fin 3 → ℝ) (c : Fin 3 → ℝ),
+        IsOrthoRepV c5Adj u c ∧ lovaszValV u c = Real.sqrt 5) ∧
+      indepNumV c5Adj = 2 ∧
+      indepNumV (strongProdV c5Adj c5Adj) = 5 ∧
+      (∀ k : ℕ, 1 ≤ k → indepNumV (strongPowV c5Adj (2 * k)) = 5 ^ k) ∧
+      IsGreatest {r : ℝ | ∃ k : ℕ, 1 ≤ k ∧
+        r = (indepNumV (strongPowV c5Adj k) : ℝ) ^ (1 / (k : ℝ))} (Real.sqrt 5))
+
+theorem omp_erc_coherence_and_khatri_rao.{u} :
+    (∀ {d m : ℕ} (D : Matrix (Fin d) (Fin m) ℝ) (S : Finset (Fin m)) (c : {i : Fin m // i ∈ S} → ℝ),
+      S.Nonempty → IsUnit (gramSub D S).det →
+      (∀ j : Fin m, j ∉ S → ∑ i : {i : Fin m // i ∈ S}, |ercVec D S j i| < 1) →
+      let r := (colSubmat D S).mulVec c
+      r ≠ 0 →
+      (∃ i ∈ S, 0 < |dotProduct (fun k => D k i) r|) ∧
+      (∀ j : Fin m, j ∉ S → ∃ i ∈ S,
+        |dotProduct (fun k => D k j) r| < |dotProduct (fun k => D k i) r|)) ∧
+    (∀ {d m : ℕ} (D : Matrix (Fin d) (Fin m) ℝ) (S : Finset (Fin m)) (μ : ℝ),
+      0 ≤ μ → (∀ i : Fin m, colGram D i i = 1) →
+      (∀ i j : Fin m, i ≠ j → |colGram D i j| ≤ μ) →
+      (2 * (S.card : ℝ) - 1) * μ < 1 →
+      IsUnit (gramSub D S).det ∧
+      (∀ j : Fin m, j ∉ S → ∑ i : {i : Fin m // i ∈ S}, |ercVec D S j i| < 1)) ∧
+    (∀ {K : Type u} [Field K] {m₁ m₂ R kA kB : ℕ}
+      (A : Matrix (Fin m₁) (Fin R) K) (B : Matrix (Fin m₂) (Fin R) K),
+      1 ≤ kA → 1 ≤ kB → HasKRank A kA → HasKRank B kB →
+      HasKRank (khatriRao A B) (min R (kA + kB - 1))) ∧
+    (∀ {K : Type u} [Field K] {m₁ m₂ m₃ : ℕ}
+      (a b : Fin 2 → Fin m₁ → K) (c d : Fin 2 → Fin m₂ → K) (e f : Fin 2 → Fin m₃ → K),
+      LinearIndependent K a → LinearIndependent K b →
+      LinearIndependent K c → LinearIndependent K d →
+      LinearIndependent K e → LinearIndependent K f →
+      (∀ i j k, a 0 i * c 0 j * e 0 k + a 1 i * c 1 j * e 1 k =
+        b 0 i * d 0 j * f 0 k + b 1 i * d 1 j * f 1 k) →
+      ((∀ i j k, b 0 i * d 0 j * f 0 k = a 0 i * c 0 j * e 0 k) ∧
+        (∀ i j k, b 1 i * d 1 j * f 1 k = a 1 i * c 1 j * e 1 k)) ∨
+      ((∀ i j k, b 0 i * d 0 j * f 0 k = a 1 i * c 1 j * e 1 k) ∧
+        (∀ i j k, b 1 i * d 1 j * f 1 k = a 0 i * c 0 j * e 0 k)))
+
+theorem wht_cooley_tukey_butterfly_and_a57_witness :
+    (∀ k : ℕ,
+      (sylvester k)ᵀ = sylvester k ∧
+      sylvester k * (sylvester k)ᵀ = ((2 ^ k : ℕ) : ℝ) • (1 : Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℝ) ∧
+      (∀ x : Fin (2 ^ k) → ℝ, fwht k x = (sylvester k).mulVec x) ∧
+      fwhtOps k = k * 2 ^ k) ∧
+    (∀ (k : ℕ) (x : Fin (2 ^ k) → ℂ) (j : Fin (2 ^ k)),
+      fftRadix2 k x j =
+        A49.dft (2 ^ k) (fun n => x ⟨n.val, ZMod.val_lt n⟩) (j.val : ZMod (2 ^ k))) ∧
+    (∀ k : ℕ, 2 * fftOps k = k * 2 ^ k ∧ (1 ≤ k → fftOps k < (2 ^ k) ^ 2)) ∧
+    (tustinScalar 2 (-1) = 0 ∧ ‖tustinScalar 2 Complex.I‖ = 1 ∧
+      ((|(1 / 4 : ℝ)| < 1 ∧ 0 < 1 + (1 / 2 : ℝ) + 1 / 4 ∧ 0 < 1 - (1 / 2 : ℝ) + 1 / 4) ∧
+        ¬ (|(1 : ℝ)| < 1 ∧ 0 < 1 + (2 : ℝ) + 1 ∧ 0 < 1 - (2 : ℝ) + 1)) ∧
+      ((Real.sqrt (|(1 / 2 : ℝ)| / |(3 : ℝ)|)) ^ 2 * ((3 : ℝ) ^ 2 / (1 - (1 / 2 : ℝ) ^ 2)) = 2)) ∧
+    (fwhtOps 3 = 24 ∧ 24 < (2 ^ 3) ^ 2 ∧ fftOps 2 = 4 ∧ 4 < (2 ^ 2) ^ 2) ∧
+    (Real.sqrt 5 ^ 2 = 5 ∧ (2 : ℝ) < Real.sqrt 5 ∧ Real.sqrt 5 < (3 : ℝ))
+
+```
 
 ### `M56` — M56 (`M-21` | NEW Level-2 Frontier — Opening Tier-21, 251st Lean File!)
 *File*: `TheoryLab/NNSubRiemannian/M56MacWilliamsNullstellensatzPoissonEfron.lean` (2965 lines | 4 theorems, 17 lemmas, 26 defs)
@@ -865,122 +1012,5 @@ theorem shearer_renyi_kw_kirchhoff_m55_witness :
     (((Finset.univ : Finset (GraphEdge 4)).powerset.filter (IsSpanningTree 3)).card = 16 ∧
      ∀ a b c : ℝ,
        Matrix.det ![![a + b, -b], ![-b, b + c]] = a * b + b * c + a * c)
-
-```
-
-### `O55` — O55 (`O-19` | NEW Level-2 Frontier: Sherman–Morrison–Woodbury & BFGS Quasi-Newton, Sinkhorn–Knopp Hilbert Contraction & Existence [Closing `M42` Gap!], Nesterov–Polyak (2006) Cubic
-*File*: `TheoryLab/NNSubRiemannian/O55SMWBFGSSinkhornCubicEllipsoid.lean` (1412 lines | 5 theorems, 0 lemmas, 3 defs)
-
-**Definitions**: `bfgsInvUpdate`, `bfgsDirectUpdate`, `khachiyanDetRatio`
-
-```lean
-theorem sherman_morrison_woodbury_and_bfgs :
-    (∀ {K : Type*} [Field K] {n k : ℕ} (A : Matrix (Fin n) (Fin n) K)
-       (U : Matrix (Fin n) (Fin k) K) (C : Matrix (Fin k) (Fin k) K)
-       (V : Matrix (Fin k) (Fin n) K),
-      IsUnit A → IsUnit C → IsUnit (C⁻¹ + V * A⁻¹ * U) →
-      let W := A⁻¹ - A⁻¹ * U * (C⁻¹ + V * A⁻¹ * U)⁻¹ * V * A⁻¹
-      (A + U * C * V) * W = 1 ∧ W * (A + U * C * V) = 1 ∧ (A + U * C * V)⁻¹ = W) ∧
-    (∀ {K : Type*} [Field K] {n : ℕ} (A : Matrix (Fin n) (Fin n) K) (u v : Fin n → K),
-      IsUnit A → 1 + v ⬝ᵥ A⁻¹.mulVec u ≠ 0 →
-      let S := A⁻¹ - (1 + v ⬝ᵥ A⁻¹.mulVec u)⁻¹ • Matrix.vecMulVec (A⁻¹.mulVec u) (A⁻¹ᵀ.mulVec v)
-      (A + Matrix.vecMulVec u v) * S = 1 ∧ (A + Matrix.vecMulVec u v)⁻¹ = S ∧
-      (A + Matrix.vecMulVec u v).det = A.det * (1 + v ⬝ᵥ A⁻¹.mulVec u)) ∧
-    (∀ {n : ℕ} (B H : Matrix (Fin n) (Fin n) ℝ) (s y : Fin n → ℝ),
-      B.IsSymm → H.IsSymm → B * H = 1 →
-      (∀ x : Fin n → ℝ, x ≠ 0 → 0 < x ⬝ᵥ B.mulVec x) →
-      (∀ x : Fin n → ℝ, x ≠ 0 → 0 < x ⬝ᵥ H.mulVec x) →
-      0 < y ⬝ᵥ s → s ≠ 0 →
-      let Bp := bfgsDirectUpdate B s y
-      let Hp := bfgsInvUpdate H s y
-      Bp.IsSymm ∧ Hp.IsSymm ∧
-      Bp.mulVec s = y ∧ Hp.mulVec y = s ∧
-      Bp * Hp = 1 ∧ Hp * Bp = 1 ∧
-      (∀ x : Fin n → ℝ, x ≠ 0 → 0 < x ⬝ᵥ Hp.mulVec x) ∧
-      (∀ x : Fin n → ℝ, x ≠ 0 → 0 < x ⬝ᵥ Bp.mulVec x) ∧
-      Bp.det = B.det * (y ⬝ᵥ s) / (s ⬝ᵥ B.mulVec s)) ∧
-    (∀ {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) (s y : Fin n → ℝ),
-      (∀ x : Fin n → ℝ, x ≠ 0 → 0 < x ⬝ᵥ B.mulVec x) → B.mulVec s = y → s ≠ 0 → 0 < y ⬝ᵥ s) ∧
-    (∀ {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) (hB : B.IsHermitian),
-      (∀ i : Fin n, 0 < hB.eigenvalues i) →
-      (n : ℝ) ≤ B.trace - Real.log B.det ∧ (B.trace - Real.log B.det = (n : ℝ) ↔ B = 1))
-
-theorem sinkhorn_knopp_hilbert_convergence {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
-    (K : Matrix (Fin m) (Fin n) ℝ) (a : Fin m → ℝ) (b : Fin n → ℝ)
-    (hK : ∀ i j, 0 < K i j) (ha : ∀ i, 0 < a i) (hb : ∀ j, 0 < b j)
-    (hsa : ∑ i, a i = 1) (hsb : ∑ j, b j = 1) :
-    let S : (Fin n → ℝ) → (Fin n → ℝ) :=
-      fun v j => b j / (Kᵀ.mulVec (fun i => a i / K.mulVec v i) j)
-    ∃ ρ : ℝ, 0 ≤ ρ ∧ ρ < 1 ∧
-      (∀ v w : Fin n → ℝ, (∀ j, 0 < v j) → (∀ j, 0 < w j) →
-        TheoryLab.NNSubRiemannian.D55.hilbertDist hn (S v) (S w) ≤
-          ρ * TheoryLab.NNSubRiemannian.D55.hilbertDist hn v w) ∧
-      ∃ (u : Fin m → ℝ) (v : Fin n → ℝ),
-        (∀ i, 0 < u i) ∧ (∀ j, 0 < v j) ∧ ∑ j, v j = 1 ∧
-        (∀ i, ∑ j, u i * K i j * v j = a i) ∧
-        (∀ j, ∑ i, u i * K i j * v j = b j) ∧
-        (∀ (u' : Fin m → ℝ) (v' : Fin n → ℝ), (∀ i, 0 < u' i) → (∀ j, 0 < v' j) →
-          (∀ i, ∑ j, u' i * K i j * v' j = a i) → (∀ j, ∑ i, u' i * K i j * v' j = b j) →
-          ∃ c : ℝ, 0 < c ∧ u' = c • u ∧ v' = c⁻¹ • v) ∧
-        (∀ (v0 : Fin n → ℝ), (∀ j, 0 < v0 j) → ∀ t : ℕ,
-          TheoryLab.NNSubRiemannian.D55.hilbertDist hn (S^[t] v0) v ≤
-            ρ ^ t * TheoryLab.NNSubRiemannian.D55.hilbertDist hn v0 v)
-
-theorem nesterov_polyak_cubic_newton {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
-    (∀ (g s : E) (H : E →ₗ[ℝ] E) (M : ℝ),
-      0 < M →
-      (∀ u v : E, inner ℝ u (H v) = inner ℝ (H u) v) →
-      g + H s + (M / 2 * ‖s‖) • s = 0 →
-      (∀ d : E, 0 ≤ inner ℝ d (H d) + (M / 2 * ‖s‖) * ‖d‖ ^ 2) →
-      let m := fun h : E => inner ℝ g h + (1 / 2 : ℝ) * inner ℝ h (H h) + (M / 6) * ‖h‖ ^ 3
-      (∀ h : E, m s ≤ m h) ∧ m s ≤ -(M / 12) * ‖s‖ ^ 3) ∧
-    (∀ (f : E → ℝ) (x : ℕ → E) (g : ℕ → E) (H : ℕ → (E →ₗ[ℝ] E)) (M fStar : ℝ) (T : ℕ),
-      0 < M → 1 ≤ T → (∀ k, fStar ≤ f (x k)) →
-      (∀ k, ∀ u v : E, inner ℝ u (H k v) = inner ℝ (H k u) v) →
-      (∀ k, let s := x (k + 1) - x k
-        g k + H k s + (M / 2 * ‖s‖) • s = 0 ∧
-        (∀ d : E, 0 ≤ inner ℝ d (H k d) + (M / 2 * ‖s‖) * ‖d‖ ^ 2) ∧
-        f (x (k + 1)) ≤ f (x k) + inner ℝ (g k) s + (1 / 2 : ℝ) * inner ℝ s (H k s) + (M / 6) * ‖s‖ ^ 3 ∧
-        ‖g (k + 1) - (g k + H k s)‖ ≤ (M / 2) * ‖s‖ ^ 2 ∧
-        (∀ d : E, inner ℝ d (H k d) - inner ℝ d (H (k + 1) d) ≤ M * ‖s‖ * ‖d‖ ^ 2)) →
-      (∀ k, f (x (k + 1)) ≤ f (x k) - (M / 12) * ‖x (k + 1) - x k‖ ^ 3) ∧
-      (∀ k, ‖g (k + 1)‖ ≤ M * ‖x (k + 1) - x k‖ ^ 2 ∧
-        ∀ d : E, -(3 * M / 2) * ‖x (k + 1) - x k‖ * ‖d‖ ^ 2 ≤ inner ℝ d (H (k + 1) d)) ∧
-      ∃ k ∈ Finset.range T,
-        ‖x (k + 1) - x k‖ ^ 3 ≤ 12 * (f (x 0) - fStar) / (M * (T : ℝ)))
-
-theorem khachiyan_ellipsoid_method :
-    (∀ (n : ℕ) (hn : 2 ≤ n) (y : Fin n → ℝ),
-      let e0 : Fin n := ⟨0, by omega⟩
-      (∑ i : Fin n, y i ^ 2) ≤ 1 → y e0 ≤ 0 →
-      ((n + 1 : ℝ) / n) ^ 2 * (y e0 + 1 / (n + 1 : ℝ)) ^ 2 +
-        ((n ^ 2 - 1 : ℝ) / n ^ 2) * ∑ i ∈ Finset.univ.erase e0, y i ^ 2 ≤ 1) ∧
-    (∀ (n : ℕ), 2 ≤ n →
-      let ratio := (n ^ 2 / ((n : ℝ) ^ 2 - 1)) ^ n * (((n : ℝ) - 1) / (n + 1))
-      0 < ratio ∧
-      ratio ≤ Real.exp (-1 / (n : ℝ)) ∧
-      Real.sqrt ratio ≤ Real.exp (-1 / (2 * (n : ℝ)))) ∧
-    (∀ (n T : ℕ) (R r : ℝ), 2 ≤ n → 0 < r → r < R →
-      2 * (n : ℝ) ^ 2 * Real.log (R / r) < (T : ℝ) →
-      R ^ n * Real.exp (-(T : ℝ) / (2 * (n : ℝ))) < r ^ n) ∧
-    (∀ (n : ℕ) (hn : 2 ≤ n),
-      let e0 : Fin n → ℝ := Pi.single ⟨0, by omega⟩ 1
-      let A' : Matrix (Fin n) (Fin n) ℝ :=
-        ((n : ℝ) ^ 2 / ((n : ℝ) ^ 2 - 1)) • (1 - (2 / ((n : ℝ) + 1)) • Matrix.vecMulVec e0 e0)
-      A'.det = (n ^ 2 / ((n : ℝ) ^ 2 - 1)) ^ n * (((n : ℝ) - 1) / (n + 1)))
-
-theorem smw_bfgs_sinkhorn_cubic_khachiyan_o55_witness :
-    (let B : Matrix (Fin 2) (Fin 2) ℝ := 1
-     let s : Fin 2 → ℝ := ![1, 0]
-     let y : Fin 2 → ℝ := ![2, 1]
-     (bfgsDirectUpdate B s y).mulVec s = y ∧
-     (bfgsDirectUpdate B s y).det = 2 ∧
-     (bfgsDirectUpdate B s y).trace = 7 / 2) ∧
-    (let K : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 2]]
-     (∀ i : Fin 2, ∑ j : Fin 2, (1 / 3 : ℝ) * K i j * (1 / 2 : ℝ) = 1 / 2) ∧
-     (∀ j : Fin 2, ∑ i : Fin 2, (1 / 3 : ℝ) * K i j * (1 / 2 : ℝ) = 1 / 2)) ∧
-    ((-1 / 2 : ℝ) * 1 + (1 / 6 : ℝ) * 1 ^ 3 = -1 / 3 ∧ (-1 / 3 : ℝ) ≤ -1 / 12) ∧
-    (((2 ^ 2 / ((2 : ℝ) ^ 2 - 1)) ^ 2 * (((2 : ℝ) - 1) / (2 + 1)) : ℝ) = 16 / 27 ∧
-      (16 / 27 : ℝ) ≤ Real.exp (-1 / 2))
 
 ```

@@ -7705,3 +7705,32 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**开启 Tier-21 · 第 251 个 Lean 文件，闭合 `M-16` 与 `M-17` 缺口！已队列化 `A57` [`A-21`：开启 Tier-21 支柱 `A`——S4/Mamba Tustin 双线性离散化与 Jury/Lyapunov/`H₂`/Hankel 平衡截断（`A57 × A54`）、Lovász `ϑ(G)` 夹心与精确 Shannon 容量 `Θ(C₅) = √5`（`A57 × A47`）、Tropp OMP ERC 与互相关桥接 + Khatri–Rao/Kruskal `R = 2` 唯一性（`A57 × A44`），以及快速 Walsh–Hadamard 与匹配 `A49.dft` 的 Cooley–Tukey 基-2 FFT（`A57 × A49`）]！**）。
 ---
 
+## 2026-12-29 · A57 验真卡片：【开启 Tier-21 支柱 `A` · 第 252 个 Lean 文件！】S4/Mamba Tustin 离散化与 Lyapunov/`H₂`/Hankel 平衡截断（`A57 × A54`）、Lovász `ϑ(G)` 夹心与精确 Shannon 容量 `Θ(C₅) = √5`（`A57 × A47`）、Tropp OMP 精确恢复 + 互相关桥接与 Khatri–Rao/Kruskal `R = 2`（`A57 × A44`）、以及快速 Walsh–Hadamard 与匹配 `A49.dft` 的 Cooley–Tukey 基-2 FFT（`A57 × A49`）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4/4 公开主定理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52444815309` / `job 162236405645` / `commit ecc9107`，`7997/7997` jobs，`A57` **`31s`**，`TheoryLab` **`2.0s`**，仅 1 条无害 unused `ring` 警告，`check_integrity.py` **252** 文件通过，`Checked 2418 declarations (visited 71921 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **4/4 主定理逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A57SSMTustinLovaszOMPKruskalFFT.lean`
+
+### 一句话白话
+**开启 Tier-21 支柱 `A`（第 252 个 Lean 文件），一次性打通四座支柱内跨模块桥梁：① `A57 × A54`（状态空间模型与控制）——标量与矩阵 Tustin 双线性变换精确保持稳定域（`Re(s) < 0 ↔ ‖z‖ < 1`）与连续-离散 Lyapunov 方程等价、2 阶 Jury/Schur–Cohn 充要判据、复用 `A54.ctrlGramian` 证明离散 Lyapunov 级数存在唯一性/半正定性/`H₂` Parseval 等式、`W_c W_o` 相似不变量与 1D 平衡截断 `ℓ₁` 误差 `≤ 2 σ_H`；② `A57 × A47`（信息论图容量与谱图论）——Lovász 夹心定理 `α(G) ≤ ϑ(u, c) ≤ χ̄(G)`、强乘积次可乘性与 `k` 次根容量上界、复用 `A47` 的 Lovász–Hoffman 谱界，以及零缩水证明经典名题 **五环图精确 Shannon 容量 `Θ(C₅) = √5`**（`α(C₅) = 2`、`α(C₅ ⊠ C₅) = 5`、`α(C₅^⊠(2k)) = 5^k`、`IsGreatest` 确界可达！）；③ `A57 × A44`（稀疏恢复与张量分解）——Tropp (2004) OMP 精确恢复条件 `ERC < 1` 单步严格选中证明、复用 `A44.gramEntry` 给出互相关桥接 `(2|S| - 1) μ < 1 → IsUnit(det G_S) ∧ ERC < 1`（闭合 `A44` 贪心缺口！）、任意域 `K` 上的 Khatri–Rao Kruskal 秩定理 `min R (k_A + k_B - 1) ≤ kRank(A ⊙ B)` 与精确 `R = 2` CP 张量唯一性；④ `A57 × A49`（快速正交变换）——Sylvester Hadamard 正交性与 `fwht`（`k 2^k` 次运算），以及对所有 `k : ℕ` 与 **`A49.dft (2^k)`** 逐点恒等的递归 Cooley–Tukey 基-2 FFT（`2 * fftOps k = k 2^k < 2 (2^k)²`）！**
+
+### 成立前提（与被 Lean 逼出的真实边界条件）
+- **定理 4（Sylvester `fwht` & Cooley–Tukey FFT 精确匹配 `A49.dft`）`MATCHES` 逐字满分！**
+- **透明审阅注记（`MINOR_DIFF`）**：
+  - ① **定理 1（`ssm_tustin_jury_lyapunov_and_hankel`）**：处处复用了 `A54.ctrlGramian`，但 `W_o` 直接由 `((C * A^t)ᵀ * (C * A^t)) i j` 求和而未调用 `A54.obsGramian`；离散 Lyapunov 存在唯一性/`H₂` 使用显式指数衰减条件 `∃ M ρ, 0 ≤ M ∧ 0 ≤ ρ ∧ ρ < 1 ∧ |(A^t) i j| ≤ M ρ^t`（与谱半径 `< 1` 等价）；平衡截断界 `≤ 2 σ_H` 为 1D 版本。
+  - ② **定理 2（`lovasz_theta_shannon_capacity_and_c5`）**：精确 `Θ(C₅) = √5` 零缩水！仅第 (3) 部分 Lovász–Hoffman 谱界显式补出了 **`0 ≤ d`**（确保 `lam_min < 0` 时分母 `d - lam_min > 0`；对非负正则图自动成立）。
+  - ③ **定理 3（`omp_erc_coherence_and_khatri_rao`）**：第 (1) 部分锁定了核心单步严格占优不等式，未再包一层外层 `≤ |S|` 步循环归纳；第 (4) 部分覆盖 `R = 2`（一般 `k_A + k_B + k_C ≥ 2R + 2` 留待后续）。
+  - ④ **定理 4 见证 3**：为 `√5` 数值夹逼（`(√5)² = 5 ∧ 2 < √5 < 3`），非 `R = 2` 具体张量实例。
+
+### 极简具体例子（`wht_cooley_tukey_butterfly_and_a57_witness`）
+- **Tustin (`Δ = 2`)**：连续左半平面极点 `s = -1` 精确映射到原点 `z = 0`（超稳定！）；虚轴 `s = i` 精确落在单位圆 `|z| = 1`。
+- **Jury 2 阶判据**：`z² + 0.5 z + 0.25` 满足 `|0.25| < 1, 1.75 > 0, 0.75 > 0`（稳定）；`z² + 2 z + 1` 被拒绝（`|1| ≮ 1`）。
+- **1D 平衡实现 (`a = 1/2, b = 3, c = 1/2`)**：缩放因子 `T = √(1/6)` 后可控/可观 Gramian 同时等于 Hankel 奇异值 `σ_H = 2`。
+- **五环图 `C₅`**：单独最大独立集只有 `2`，但 `C₅ ⊠ C₅` 中存在 `{(0,0),(1,2),(2,4),(3,1),(4,3)}` 大小 `5` 的独立集，再被 3D 五角伞 `ϑ(C₅) = √5` 精确封顶，锁定 `Θ(C₅) = √5 ∈ (2, 3)`！
+- **运算量加速**：`N = 8` (`k = 3`) 时 `fwhtOps 3 = 24 < 64`；`N = 4` (`k = 2`) 时 `fftOps 2 = 4 < 16`。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A57SSMTustinLovaszOMPKruskalFFT.lean` **4/4 公开主定理**，0 `sorry`、0 错误、0 自定义公理）：`ssm_tustin_jury_lyapunov_and_hankel`、`lovasz_theta_shannon_capacity_and_c5`、`omp_erc_coherence_and_khatri_rao`、`wht_cooley_tukey_butterfly_and_a57_witness`。
+- **Kernel 公理核查**：CI 全库 **`2418`** 条声明（`71921` 常量），`A57` 新增 **`4/4`**（`2414 + 4 = 2418`），4/4 主定理逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**开启 Tier-21 支柱 `A` · 第 252 个 Lean 文件，闭合 `A-10` / `A44` 贪心 OMP 缺口！已队列化 `D57` [`D-21`：开启 Tier-21 支柱 `D`——Barbalat/LaSalle/Chetaev 与阻尼摆、OU Fokker–Planck Hermite 本征函数与 Mehler 核、生灭过程/Gambler's Ruin/Jackson 乘积形式网络（闭合 `D51` 缺口）/Ehrenfest，以及 1D Euler–Lagrange/Beltrami/Noether/Kepler 第二定律 + Roughgarden–Tardos `4/3` PoA（闭合 `D51` Braess PoA 缺口）]！**）。
+---
+
