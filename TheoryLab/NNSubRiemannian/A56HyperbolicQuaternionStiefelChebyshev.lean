@@ -849,24 +849,18 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
                 hypDist u z + hypDist v w by push_cast; ring, Real.exp_add]; ring,
               Real.sqrt_sq (by positivity)]]
       exact Real.sqrt_le_sqrt (mul_le_mul (hcosh_lo _) (hcosh_lo _) (by positivity) (Real.cosh_pos _).le)
+    have hsqrt_exp : ∀ a b : ℝ, Real.exp ((a + b) / 2) = Real.sqrt (Real.exp a * Real.exp b) :=
+      fun a b => by
+        rw [← Real.exp_add, show Real.exp (a + b) = (Real.exp ((a + b) / 2)) ^ 2 by
+          rw [sq, ← Real.exp_add]; congr 1; ring, Real.sqrt_sq (Real.exp_pos _).le]
     have hR1 : Real.sqrt (Real.cosh (hypDist u v) * Real.cosh (hypDist z w)) ≤
         Real.exp ((hypDist u v + hypDist z w) / 2) := by
-      rw [show Real.exp ((hypDist u v + hypDist z w) / 2) =
-            Real.sqrt (Real.exp (hypDist u v) * Real.exp (hypDist z w)) by
-          rw [← Real.exp_add, show hypDist u v + hypDist z w =
-                2 * ((hypDist u v + hypDist z w) / 2) by ring,
-              show (2 : ℝ) * ((hypDist u v + hypDist z w) / 2) =
-                ((hypDist u v + hypDist z w) / 2) + ((hypDist u v + hypDist z w) / 2) by ring,
-              Real.exp_add, ← sq, Real.sqrt_sq (Real.exp_pos _).le]]
+      rw [hsqrt_exp]
       exact Real.sqrt_le_sqrt (mul_le_mul (hcosh_hi _ (hd_nn u v hu hv)) (hcosh_hi _ (hd_nn z w hz hw))
         (Real.cosh_pos _).le (Real.exp_pos _).le)
     have hR2 : Real.sqrt (Real.cosh (hypDist z v) * Real.cosh (hypDist u w)) ≤
         Real.exp ((hypDist u w + hypDist z v) / 2) := by
-      rw [show Real.exp ((hypDist u w + hypDist z v) / 2) =
-            Real.sqrt (Real.exp (hypDist z v) * Real.exp (hypDist u w)) by
-          rw [← Real.exp_add, show hypDist z v + hypDist u w =
-                ((hypDist u w + hypDist z v) / 2) + ((hypDist u w + hypDist z v) / 2) by ring,
-              Real.exp_add, ← sq, Real.sqrt_sq (Real.exp_pos _).le]]
+      rw [show (hypDist u w + hypDist z v) / 2 = (hypDist z v + hypDist u w) / 2 by ring, hsqrt_exp]
       exact Real.sqrt_le_sqrt (mul_le_mul (hcosh_hi _ (hd_nn z v hz hv)) (hcosh_hi _ (hd_nn u w hu hw))
         (Real.cosh_pos _).le (Real.exp_pos _).le)
     set M := max (hypDist u v + hypDist z w) (hypDist u w + hypDist z v)
