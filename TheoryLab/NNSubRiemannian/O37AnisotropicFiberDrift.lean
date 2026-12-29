@@ -6143,8 +6143,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
       have h1 : ‖shd n p - zpAt n p‖ + η ≤ cu * ‖uAt n p‖ + η := add_le_add hδu le_rfl
       have h2 := mul_le_mul_of_nonneg_left h1 (mul_nonneg hCMz_nn hη0.le)
       have h3 := mul_le_mul_of_nonneg_left hMz hη0.le
-      have hrew : η * (CMz * (‖shd n p - zpAt n p‖ + η)) = CMz * η * (‖shd n p - zpAt n p‖ + η) := by ring
-      exact hcoord.trans (by linarith only [h2, h3, hrew])
+      exact hcoord.trans ((h3.trans_eq (by ring)).trans h2)
     · simp
   have hdZ_mean : ∀ i n p, ∫ ω₀, dZ i n p ω₀ ∂ν = 0 := fun i n p => by
     dsimp [dZ]; split_ifs with h
@@ -6275,14 +6274,13 @@ M₂ * (Real.sqrt N / κ) * M₁ +
         (ntkMatrix_quad_le hg.2.2.2.2.2.2.2.2.1 (sp.hΦ_d1 _ hzp_t)) (uAt n p)
       have ha_le : ‖-(η • matVec (matOfGradAdj Φ (zpAt n p)) (uAt n p))‖ ≤ M₁ ^ 2 * η * ‖uAt n p‖ := by
         rw [norm_neg, norm_smul, Real.norm_of_nonneg hη0.le, hg.2.2.2.2.2.2.2.2.2.1]
-        have h := mul_le_mul_of_nonneg_left hKu_le hη0.le
-        have hrew : η * (M₁ ^ 2 * ‖uAt n p‖) = M₁ ^ 2 * η * ‖uAt n p‖ := by ring
-        linarith only [h, hrew]
+        exact (mul_le_mul_of_nonneg_left hKu_le hη0.le).trans_eq (by ring)
       have hb_le : ‖η • sh.ξ ω₀‖ ≤ Cξ * η := by
         rw [norm_smul, Real.norm_of_nonneg hη0.le]
         exact (mul_le_mul_of_nonneg_left (sh.hξ_bound ω₀) hη0.le).trans_eq (mul_comm _ _)
       have hWu1 : CWu * (‖shd n p - zpAt n p‖ + η) ≤ 1 := by
-        have hsum : ‖shd n p - zpAt n p‖ + η ≤ (Cδ + 1) * δ₀ := by linarith only [hg.2.2.1, hRδ_le_δ0, hη_le_δ0]
+        have hsum : ‖shd n p - zpAt n p‖ + η ≤ (Cδ + 1) * δ₀ :=
+          (add_le_add (hg.2.2.1.trans hRδ_le_δ0) hη_le_δ0).trans_eq (by rw [add_mul, one_mul])
         exact (mul_le_mul_of_nonneg_left hsum hCWu_nn).trans (by simpa only [mul_assoc] using hδ0_Wu)
       have hc_le : ‖WuAt n p ω₀‖ ≤ η := by
         calc _ ≤ CWu * η * (‖shd n p - zpAt n p‖ + η) := hWu
@@ -6298,31 +6296,31 @@ M₂ * (Real.sqrt N / κ) * M₁ +
           (frobNorm_add_le _ _).trans (by
             rw [frobNorm_vecOuter_eq, frobNorm_vecOuter_eq]
             have h := mul_le_mul_of_nonneg_left hb_le (norm_nonneg u)
-            linarith only [h, show ‖b‖ * ‖u‖ = ‖u‖ * ‖b‖ by ring, show ‖u‖ * (Cξ * η) = Cξ * η * ‖u‖ by ring])
+            rw [mul_comm ‖b‖ ‖u‖, ← two_mul]
+            exact (mul_le_mul_of_nonneg_left h (by norm_num)).trans_eq (by ring))
         have ht2 : frobNorm (vecOuter u c + vecOuter c u) ≤ 2 * η * ‖u‖ :=
           (frobNorm_add_le _ _).trans (by
             rw [frobNorm_vecOuter_eq, frobNorm_vecOuter_eq]
             have h := mul_le_mul_of_nonneg_left hc_le (norm_nonneg u)
-            linarith only [h, show ‖c‖ * ‖u‖ = ‖u‖ * ‖c‖ by ring, show ‖u‖ * η = η * ‖u‖ by ring])
+            rw [mul_comm ‖c‖ ‖u‖, ← two_mul]
+            exact (mul_le_mul_of_nonneg_left h (by norm_num)).trans_eq (by ring))
         have ht3 : frobNorm (vecOuter a b + vecOuter b a) ≤ 2 * M₁ ^ 2 * Cξ * η * ‖u‖ :=
           (frobNorm_add_le _ _).trans (by
             rw [frobNorm_vecOuter_eq, frobNorm_vecOuter_eq]
             have hη2 : η ^ 2 ≤ η := by simpa only [sq, mul_one] using mul_le_mul_of_nonneg_left hη_1 hη0.le
             have h1 := mul_le_mul ha_le hb_le (norm_nonneg b) (by positivity [sp.hM₁])
             have h2 := mul_le_mul_of_nonneg_right hη2 (mul_nonneg (mul_nonneg (sq_nonneg M₁) sh.hCξ_nn) (norm_nonneg u))
-            have hrew1 : (M₁ ^ 2 * η * ‖u‖) * (Cξ * η) = η ^ 2 * (M₁ ^ 2 * Cξ * ‖u‖) := by ring
-            have hrew2 : η * (M₁ ^ 2 * Cξ * ‖u‖) = M₁ ^ 2 * Cξ * η * ‖u‖ := by ring
-            linarith only [h1, h2, hrew1, hrew2, show ‖b‖ * ‖a‖ = ‖a‖ * ‖b‖ by ring])
+            have h12 : ‖a‖ * ‖b‖ ≤ M₁ ^ 2 * Cξ * η * ‖u‖ :=
+              (h1.trans_eq (by ring)).trans (h2.trans_eq (by ring))
+            rw [mul_comm ‖b‖ ‖a‖, ← two_mul]
+            exact (mul_le_mul_of_nonneg_left h12 (by norm_num)).trans_eq (by ring))
         have ht4 : frobNorm (vecOuter b b - η ^ 2 • SigmaM) ≤ ((N : ℝ) + 1) * Cξ ^ 2 * η ^ 2 :=
           (frobNorm_sub_le _ _).trans (by
             rw [frobNorm_vecOuter_eq, frobNorm_smul, abs_of_nonneg (sq_nonneg η)]
             have hSig := frobNorm_SigmaM_le sh
             have hbb := mul_le_mul hb_le hb_le (norm_nonneg b) (by positivity [sh.hCξ_nn])
             have hS := mul_le_mul_of_nonneg_left hSig (sq_nonneg η)
-            have hrew1 : (Cξ * η) * (Cξ * η) = Cξ ^ 2 * η ^ 2 := by ring
-            have hrew2 : η ^ 2 * ((N : ℝ) * Cξ ^ 2) = (N : ℝ) * Cξ ^ 2 * η ^ 2 := by ring
-            have hrew3 : ((N : ℝ) + 1) * Cξ ^ 2 * η ^ 2 = Cξ ^ 2 * η ^ 2 + (N : ℝ) * Cξ ^ 2 * η ^ 2 := by ring
-            linarith only [hbb, hS, hrew1, hrew2, hrew3])
+            exact (add_le_add (hbb.trans_eq (by ring)) (hS.trans_eq (by ring))).trans_eq (by ring))
         have htri : frobNorm (MUAt n p ω₀) ≤
             frobNorm (vecOuter u b + vecOuter b u) + frobNorm (vecOuter u c + vecOuter c u) +
             frobNorm (vecOuter a b + vecOuter b a) + frobNorm (vecOuter b b - η ^ 2 • SigmaM) :=
@@ -6334,7 +6332,8 @@ M₂ * (Real.sqrt N / κ) * M₁ +
             (2 * Cξ * η * ‖u‖ + 2 * η * ‖u‖ + 2 * M₁ ^ 2 * Cξ * η * ‖u‖ + ((N : ℝ) + 1) * Cξ ^ 2 * η ^ 2) +
               (2 * Cξ + 2 + 2 * M₁ ^ 2 * Cξ) * η ^ 2 + ((N : ℝ) + 1) * Cξ ^ 2 * η * ‖u‖ := by
           rw [hdef_CMU]; ring
-        linarith only [htri, ht1, ht2, ht3, ht4, hnn1, hnn2, hdiff]
+        exact ((htri.trans (add_le_add (add_le_add (add_le_add ht1 ht2) ht3) ht4)).trans
+          (le_add_of_nonneg_right (add_nonneg hnn1 hnn2))).trans_eq (by rw [← add_assoc]; exact hdiff.symm)
       have hnt : (n : ℝ) * η ^ 2 ∈ Set.Icc 0 T := ⟨by positivity,
         (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr h.2.le) (sq_nonneg η)).trans hKη⟩
       have hzt : ∃ t ∈ Set.Icc 0 T, ‖z ((n : ℝ) * η ^ 2) - z t‖ < ρ := ⟨_, hnt, by simpa using sp.hρ⟩

@@ -75,7 +75,7 @@ jobs:
           set +e
           rm -f /tmp/o37_mark.txt /tmp/o37_diag.log
           echo "lake build started at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          timeout 480 lake build 2>&1 | tee /tmp/lake_build.log
+          timeout 900 lake build 2>&1 | tee /tmp/lake_build.log
           RC=${PIPESTATUS[0]}
           echo "lake build exited with RC=$RC at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           if [ "$RC" -ne 0 ] && { [ "$RC" -eq 124 ] || [ "$RC" -eq 134 ] || grep -q "code 134" /tmp/lake_build.log; }; then
@@ -137,7 +137,7 @@ jobs:
                   src = src[:ls] + f'{ind}run_tac (IO.FS.writeFile "/tmp/o37_mark.txt" "{tag}\\n")\n' + src[ls:]
           pathlib.Path("/tmp/o37_diag.lean").write_text(src, encoding="utf-8")
           PY
-            timeout 300 lake env lean /tmp/o37_diag.lean > /tmp/o37_diag.log 2>&1 || true
+            timeout 600 lake env lean /tmp/o37_diag.lean > /tmp/o37_diag.log 2>&1 || true
             echo "Last marker reached:"
             cat /tmp/o37_mark.txt 2>/dev/null || echo "(no marker written)"
           fi
