@@ -156,12 +156,10 @@ noncomputable def permL2 {d : ℕ} (π : Equiv.Perm (Fin d)) :
   invFun v := WithLp.toLp 2 fun x => v (permInput π x)
   left_inv v := by
     ext x
-    change v (permInput π.symm (permInput π x)) = v x
-    congr 1; funext i; simp [permInput]
+    exact congrArg v.ofLp (funext fun i => by simp [permInput])
   right_inv v := by
     ext x
-    change v (permInput π (permInput π.symm x)) = v x
-    congr 1; funext i; simp [permInput]
+    exact congrArg v.ofLp (funext fun i => by simp [permInput])
   map_add' u v := by ext x; simp
   map_smul' c v := by ext x; simp
   norm_map' v := by
@@ -349,11 +347,27 @@ theorem tangent_subspace_xor_expect_bound {d m : ℕ} {σ : ℝ → ℝ}
     intro S hS
     rcases exists_perm_map_pair hpq_card (Finset.mem_filter.mp hS).2 with ⟨π, hπ⟩
     rw [← hπ]
-    calc ∫ ω, ‖(initTangentSubspace σ ω).starProjection
-            (toL2 (walsh (({p, q} : Finset (Fin d)).map π.toEmbedding)))‖ ^ 2 ∂μ
-        = ∫ ω, ‖(initTangentSubspace σ (permInit π ω)).starProjection
-            (toL2 (walsh (({p, q} : Finset (Fin d)).map π.toEmbedding)))‖ ^ 2 ∂μ :=
-          ((hexch π).integral_comp' _).symm
+    let e : ((Fin m → ℝ) × (Fin m → Fin d → ℝ)) ≃ₜ ((Fin m → ℝ) × (Fin m → Fin d → ℝ)) :=
+      { toFun := permInit π
+        invFun := permInit π.symm
+        left_inv := fun ⟨a, W⟩ => by simp [permInit]
+        right_inv := fun ⟨a, W⟩ => by simp [permInit]
+        continuous_toFun := continuous_fst.prodMk
+          (continuous_pi fun r => continuous_pi fun j =>
+            (continuous_apply (π.symm j)).comp ((continuous_apply r).comp continuous_snd))
+        continuous_invFun := continuous_fst.prodMk
+          (continuous_pi fun r => continuous_pi fun j =>
+            (continuous_apply (π j)).comp ((continuous_apply r).comp continuous_snd)) }
+    let gFn : ((Fin m → ℝ) × (Fin m → Fin d → ℝ)) → ℝ := fun ω =>
+      ‖(initTangentSubspace σ ω).starProjection
+        (toL2 (walsh (({p, q} : Finset (Fin d)).map π.toEmbedding)))‖ ^ 2
+    have hcomp : ∫ ω, gFn ω ∂μ = ∫ ω, gFn (permInit π ω) ∂μ := by
+      have hmap : MeasureTheory.Measure.map (permInit π) μ = μ := (hexch π).map_eq
+      calc ∫ ω, gFn ω ∂μ
+          = ∫ ω, gFn ω ∂(MeasureTheory.Measure.map (permInit π) μ) := by rw [hmap]
+        _ = ∫ ω, gFn (permInit π ω) ∂μ := e.measurableEmbedding.integral_map gFn
+    calc ∫ ω, gFn ω ∂μ
+        = ∫ ω, gFn (permInit π ω) ∂μ := hcomp
       _ = ∫ ω, ‖(initTangentSubspace σ ω).starProjection (toL2 (walsh {p, q}))‖ ^ 2 ∂μ := by
           congr 1; funext ω; exact proj_norm_sq_perm_equivariant σ π ω {p, q}
   have hsum_eq : (d.choose 2 : ℝ) *
@@ -620,7 +634,6 @@ lemma hasDerivAt_gatedTanh_deriv (z : ℝ) :
     refine hinv.congr_deriv ?_
     rw [Real.tanh_eq_sinh_div_cosh]
     field_simp [(Real.cosh_pos z).ne']
-    ring
   refine ((hasDerivAt_tanh_d35 z).add ((hasDerivAt_id z).mul hsech)).congr_deriv ?_
   dsimp only [id_eq]
   ring
@@ -820,9 +833,9 @@ lemma bInner_linPre_sq_xor {d : ℕ} (w : Fin d → ℝ) {p q : Fin d} (hpq : p 
               · exact Or.inr ⟨rfl, rfl⟩
               · exact absurd rfl hkl
             · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-              · ext z; by_cases h1 : z = p <;> by_cases h2 : z = q <;>
+              · ext z; by_cases h1 : z = k <;> by_cases h2 : z = l <;>
                   simp [Finset.mem_symmDiff, h1, h2, hpq, hpq.symm]
-              · ext z; by_cases h1 : z = p <;> by_cases h2 : z = q <;>
+              · ext z; by_cases h1 : z = k <;> by_cases h2 : z = l <;>
                   simp [Finset.mem_symmDiff, h1, h2, hpq, hpq.symm]
           simp only [hiff, mul_ite, mul_one, mul_zero]
     _ = 2 * w p * w q := by
@@ -971,11 +984,18 @@ theorem xor_two_coord_alignment_pos {d : ℕ} {w : Fin d → ℝ} {p q : Fin d}
         ((gatedTanh (w p + w q) + gatedTanh (w p - w q)) / 2) * walsh {p, q} x := by
       intro x
       rw [hval x, walsh, Finset.prod_pair hpq]
+      have he1 : gatedTanh (w q - w p) = gatedTanh (w p - w q) := by
+        rw [← gatedTanh_even]; congr 1; ring
+      have he2 : gatedTanh (-w p - w q) = gatedTanh (w p + w q) := by
+        rw [← gatedTanh_even]; congr 1; ring
+      have he3 : gatedTanh (-w q + w p) = gatedTanh (w p - w q) := by congr 1; ring
+      have he4 : gatedTanh (-w p + -w q) = gatedTanh (w p + w q) := by
+        rw [← gatedTanh_even]; congr 1; ring
+      have he5 : gatedTanh (w p + -w q) = gatedTanh (w p - w q) := by congr 1; ring
+      have he6 : gatedTanh (-w p + w q) = gatedTanh (w p - w q) := by
+        rw [← gatedTanh_even]; congr 1; ring
       cases hp : x p <;> cases hq : x q <;>
-        simp [sgnB, hp, hq, show -w p + -w q = -(w p + w q) by ring,
-          show -w p + w q = -(w p - w q) by ring,
-          show w p + -w q = w p - w q by ring,
-          gatedTanh_even] <;> ring
+        simp [sgnB, hp, hq, he1, he2, he3, he4, he5, he6] <;> ring
     unfold bInner
     simp_rw [hterm, bExp_add, bExp_const, bExp_smul, bExp_walsh]
     simp
