@@ -20,14 +20,96 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0d4ec31`, committed `2026-12-29 10:28:31 +0000`)
-- **Generated**: `2026-12-29 10:33 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 256 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `256` Lean files (`224,976` lines), **`1584`** public `theorem` declarations, **`875`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=34 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=91
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7115948`, committed `2026-12-29 10:52:34 +0000`)
+- **Generated**: `2026-12-29 10:56 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 257 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `257` Lean files (`226,029` lines), **`1594`** public `theorem` declarations, **`895`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=91
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D35` — D35 (P1 Flagship #3, Stage 1): Initial Tangent-Space XOR Hardness & Gated-Tanh Signal Alignment
+*File*: `TheoryLab/NNSubRiemannian/D35NonlinearXORSeparation.lean` (1053 lines | 10 theorems, 20 lemmas, 8 defs)
+
+**Definitions**: `toL2`, `permInput`, `permInit`, `permL2`, `initTangentFamily`, `initTangentSubspace`, `gatedTanh`, `linPre`
+
+```lean
+theorem bessel_walsh_pair_projection_bound {d : ℕ}
+    (V : Submodule ℝ (EuclideanSpace ℝ (Fin d → Bool))) :
+    ∑ S ∈ (Finset.univ : Finset (Finset (Fin d))).filter (fun s => s.card = 2),
+      ‖V.starProjection (toL2 (walsh S))‖ ^ 2 ≤ (Module.finrank ℝ V : ℝ)
+
+theorem tangent_subspace_xor_expect_bound {d m : ℕ} {σ : ℝ → ℝ}
+    {μ : MeasureTheory.Measure ((Fin m → ℝ) × (Fin m → Fin d → ℝ))}
+    [MeasureTheory.IsProbabilityMeasure μ]
+    (hexch : ∀ π : Equiv.Perm (Fin d), MeasureTheory.MeasurePreserving (permInit π) μ μ)
+    (hmeas : ∀ S : Finset (Fin d), S.card = 2 →
+      MeasureTheory.AEStronglyMeasurable
+        (fun ω => ‖(initTangentSubspace σ ω).starProjection (toL2 (walsh S))‖ ^ 2) μ)
+    {p q : Fin d} (hpq : p ≠ q) :
+    ∫ ω, ‖(initTangentSubspace σ ω).starProjection (toL2 (walsh {p, q}))‖ ^ 2 ∂μ ≤
+      ((1 + m * (d + 1) : ℕ) : ℝ) / ((d.choose 2 : ℕ) : ℝ)
+
+theorem tangent_class_xor_risk_markov_bound {d m : ℕ} {σ : ℝ → ℝ}
+    {μ : MeasureTheory.Measure ((Fin m → ℝ) × (Fin m → Fin d → ℝ))}
+    [MeasureTheory.IsProbabilityMeasure μ]
+    (hexch : ∀ π : Equiv.Perm (Fin d), MeasureTheory.MeasurePreserving (permInit π) μ μ)
+    (hmeas : ∀ S : Finset (Fin d), S.card = 2 →
+      MeasureTheory.AEStronglyMeasurable
+        (fun ω => ‖(initTangentSubspace σ ω).starProjection (toL2 (walsh S))‖ ^ 2) μ)
+    {p q : Fin d} (hpq : p ≠ q) {t : ℝ} (ht : 0 < t) :
+    μ.real {ω | ∃ g : (Fin d → Bool) → ℝ,
+        toL2 g ∈ initTangentSubspace σ ω ∧
+        bExp (fun x => (g x - walsh {p, q} x) ^ 2) < 1 - t} ≤
+      (((1 + m * (d + 1) : ℕ) : ℝ) / ((d.choose 2 : ℕ) : ℝ)) / t
+
+theorem tangent_class_xor_risk_asymptotic {d : ℕ} (hd : 1216 ^ 4 ≤ d) {σ : ℝ → ℝ}
+    {μ : MeasureTheory.Measure ((Fin ⌈8 * Real.log (d : ℝ)⌉₊ → ℝ) ×
+      (Fin ⌈8 * Real.log (d : ℝ)⌉₊ → Fin d → ℝ))}
+    [MeasureTheory.IsProbabilityMeasure μ]
+    (hexch : ∀ π : Equiv.Perm (Fin d), MeasureTheory.MeasurePreserving (permInit π) μ μ)
+    (hmeas : ∀ S : Finset (Fin d), S.card = 2 →
+      MeasureTheory.AEStronglyMeasurable
+        (fun ω => ‖(initTangentSubspace σ ω).starProjection (toL2 (walsh S))‖ ^ 2) μ)
+    {p q : Fin d} (hpq : p ≠ q) :
+    μ.real {ω | ∃ g : (Fin d → Bool) → ℝ,
+        toL2 g ∈ initTangentSubspace σ ω ∧
+        bExp (fun x => (g x - walsh {p, q} x) ^ 2) < 1 - (Real.log (d : ℝ))⁻¹} ≤
+      (d : ℝ) ^ (-(1 / 4 : ℝ))
+
+theorem gatedTanh_quad_approx_bound (z : ℝ) :
+    0 ≤ z ^ 2 - gatedTanh z ∧ z ^ 2 - gatedTanh z ≤ z ^ 4 / 3
+
+theorem gatedTanh_deriv_lin_approx_bound (z : ℝ) :
+    |deriv gatedTanh z - 2 * z| ≤ (4 / 3 : ℝ) * |z| ^ 3
+
+theorem xor_readout_alignment_bound {d : ℕ} (w : Fin d → ℝ) {p q : Fin d} (hpq : p ≠ q) :
+    |bInner (fun x => gatedTanh (linPre w x)) (walsh {p, q}) - 2 * w p * w q| ≤
+      3 * (∑ k : Fin d, w k ^ 2) ^ 2
+
+theorem xor_weight_alignment_bound {d : ℕ} (w : Fin d → ℝ) (q : Fin d) :
+    |bInner (fun x => deriv gatedTanh (linPre w x)) (fun x => sgnB (x q)) - 2 * w q| ≤
+      4 * (Real.sqrt (∑ k : Fin d, w k ^ 2)) ^ 3
+
+theorem xor_two_coord_alignment_pos {d : ℕ} {w : Fin d → ℝ} {p q : Fin d}
+    (hpq : p ≠ q) (hsupp : ∀ k : Fin d, k ≠ p → k ≠ q → w k = 0)
+    (hpos : 0 < w p * w q) :
+    bInner (fun x => gatedTanh (linPre w x)) (walsh {p, q}) =
+      (gatedTanh (w p + w q) - gatedTanh (w p - w q)) / 2 ∧
+    0 < bInner (fun x => gatedTanh (linPre w x)) (walsh {p, q})
+
+theorem d35_stage1_witness :
+    ((1 + 1 * (10 + 1) : ℕ) : ℝ) / ((Nat.choose 10 2 : ℕ) : ℝ) = 4 / 15 ∧
+    gatedTanh 0 = 0 ∧
+    deriv gatedTanh 0 = 0 ∧
+    deriv (deriv gatedTanh) 0 = 2 ∧
+    gatedTanh (Real.log 2) = (2 * Real.log 2) / (1 + Real.exp (-2 * Real.log 2)) - Real.log 2 ∧
+    let w : Fin 4 → ℝ := ![1 / 2, 1 / 2, 0, 0]
+    bInner (fun x => gatedTanh (linPre w x)) (walsh {(0 : Fin 4), 1}) = gatedTanh 1 / 2 ∧
+    0 < bInner (fun x => gatedTanh (linPre w x)) (walsh {(0 : Fin 4), 1})
+
+```
 
 ### `O37` — O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation
 *File*: `TheoryLab/NNSubRiemannian/O37AnisotropicFiberDrift.lean` (813 lines | 7 theorems, 4 lemmas, 6 defs)
@@ -535,106 +617,5 @@ theorem resImbalance_const_of_horizFlow_open {m d : ℕ} (α : ℝ)
 theorem resnet_a03_witnesses :
     (let I1 : Matrix (Fin 1) (Fin 1) ℝ := 1
      resNTK2 (L
-
-```
-
-### `A04` — A04 (Pillar 4.4): Softmax Cross-Entropy Loss Geometry, Sharp Smoothness & Implicit Margin Bias
-*File*: `TheoryLab/NNSubRiemannian/A04CrossEntropyGeometry.lean` (1057 lines | 6 theorems, 4 lemmas, 4 defs)
-
-**Definitions**: `crossEntropy`, `klDiv_a04`, `effSharpness`, `labelSmoothTarget`
-
-```lean
-theorem crossEntropy_deriv_and_hessian {T : ℕ} (hT : 0 < T)
-    (y z : EuclideanSpace ℝ (Fin T)) :
-    ((∑ i : Fin T, y i = 1) → ∀ c : ℝ,
-      crossEntropy y (z + c • onesVec_a01) = crossEntropy y z) ∧
-    HasGradientAt (crossEntropy y) (softmaxEucl z - y) z ∧
-    gradient (crossEntropy y) z = softmaxEucl z - y ∧
-    fderiv ℝ (gradient (crossEntropy y)) z = softmaxJac (fun k => softmaxEucl z k) ∧
-    ((∀ i : Fin T, 0 < y i) → (∑ i : Fin T, y i = 1) →
-      crossEntropy y z = klDiv_a04 (fun i => y i) (fun i => softmaxEucl z i) +
-        shannonEntropy (fun i => y i)) ∧
-    (∀ c : Fin T, crossEntropy (stdE c) z = -Real.log (softmaxEucl z c))
-
-theorem softmaxJac_sharp_eigen_bound {T : ℕ} (hT : 0 < T)
-    {p : Fin T → ℝ} (hnn : ∀ i : Fin T, 0 ≤ p i) (hsum : ∑ i : Fin T, p i = 1) :
-    (∃ i₀ : Fin T, (∀ i : Fin T, p i ≤ p i₀) ∧
-      ∀ v : EuclideanSpace ℝ (Fin T),
-        inner ℝ v (softmaxJac p v) ≤ effSharpness (p i₀) * ‖v‖ ^ 2) ∧
-    (∀ v : EuclideanSpace ℝ (Fin T),
-      inner ℝ v (softmaxJac p v) ≤ (1 / 2 : ℝ) * ‖v‖ ^ 2)
-
-theorem crossEntropy_descent_lemma {T : ℕ} (hT : 0 < T) (y z : EuclideanSpace ℝ (Fin T)) :
-    (∀ d : EuclideanSpace ℝ (Fin T),
-      crossEntropy y (z + d) ≤
-        crossEntropy y z + inner ℝ (softmaxEucl z - y) d + (1 / 4 : ℝ) * ‖d‖ ^ 2) ∧
-    (∀ η : ℝ,
-      let g := softmaxEucl z - y
-      crossEntropy y (z - η • g) ≤ crossEntropy y z - η * (1 - η / 4) * ‖g‖ ^ 2) ∧
-    (∀ c : Fin T,
-      let p := softmaxEucl z
-      ‖p - stdE c‖ ^ 2 ≤ 2 * (1 - p c) ^ 2 ∧
-      2 * (1 - p c) ^ 2 ≤ 2 * (1 - p c) ∧
-      2 * (1 - p c) ≤ 2 * crossEntropy (stdE c) z)
-
-theorem onehot_vs_label_smoothing {T : ℕ} (hT : 2 ≤ T) (c : Fin T) :
-    (∀ z : EuclideanSpace ℝ (Fin T), 0 < crossEntropy (stdE c) z) ∧
-    (∀ (z : EuclideanSpace ℝ (Fin T)) (γ : ℝ),
-      (∀ j : Fin T, j ≠ c → γ ≤ z c - z j) →
-      (∃ j₀ : Fin T, j₀ ≠ c ∧ z c - z j₀ = γ) →
-      Real.log (1 + Real.exp (-γ)) ≤ crossEntropy (stdE c) z ∧
-      crossEntropy (stdE c) z ≤ Real.log (1 + ((T : ℝ) - 1) * Real.exp (-γ))) ∧
-    (∀ u : EuclideanSpace ℝ (Fin T), (∀ j : Fin T, j ≠ c → u j < u c) →
-      Tendsto (fun t : ℝ => crossEntropy (stdE c) (t • u)) atTop (nhds 0)) ∧
-    (∀ z_seq : ℕ → EuclideanSpace ℝ (Fin T),
-      Tendsto (fun n => crossEntropy (stdE c) (z_seq n)) atTop (nhds 0) →
-      Tendsto (fun n => softmaxEucl (z_seq n) c) atTop (nhds 1) ∧
-      Tendsto (fun n => ∑ i : Fin T, softmaxJac (fun k => softmaxEucl (z_seq n) k) (stdE i) i)
-        atTop (nhds 0)) ∧
-    (∀ {ε : ℝ}, 0 < ε → ε < 1 →
-      let y := labelSmoothTarget c ε
-      let z_star : EuclideanSpace ℝ (Fin T) := WithLp.toLp 2 (fun i => Real.log (y i))
-      gradient (crossEntropy y) z_star = 0 ∧
-      (∀ j : Fin T, j ≠ c → z_star c - z_star j = Real.log (1 + (T : ℝ) * (1 - ε) / ε)) ∧
-      (∀ z : EuclideanSpace ℝ (Fin T), crossEntropy y z_star ≤ crossEntropy y z) ∧
-      (∀ z : EuclideanSpace ℝ (Fin T),
-        crossEntropy y z = crossEntropy y z_star ↔ softmaxEucl z = y))
-
-theorem linear_ce_separable_norm_growth {T S d : ℕ} (hT : 2 ≤ T) (hS : 0 < S)
-    (x : Fin S → EuclideanSpace ℝ (Fin d)) (c : Fin S → Fin T) :
-    let logits : (Fin T → EuclideanSpace ℝ (Fin d)) → Fin S → EuclideanSpace ℝ (Fin T) :=
-      fun W s => WithLp.toLp 2 (fun i => inner ℝ (W i) (x s))
-    let loss : (Fin T → EuclideanSpace ℝ (Fin d)) → ℝ :=
-      fun W => (S : ℝ)⁻¹ * ∑ s : Fin S, crossEntropy (stdE (c s)) (logits W s)
-    (∀ W, 0 < loss W) ∧
-    (∀ (U : Fin T → EuclideanSpace ℝ (Fin d)) (γ : ℝ), 0 < γ →
-      (∀ s : Fin S, ∀ j : Fin T, j ≠ c s → γ ≤ inner ℝ (U (c s)) (x s) - inner ℝ (U j) (x s)) →
-      (∀ t : ℝ, 0 ≤ t → loss (fun i => t • U i) ≤
-        Real.log (1 + ((T : ℝ) - 1) * Real.exp (-(t * γ)))) ∧
-      Tendsto (fun t : ℝ => loss (fun i => t • U i)) atTop (nhds 0)) ∧
-    (∀ W_seq : ℕ → (Fin T → EuclideanSpace ℝ (Fin d)),
-      Tendsto (fun n => loss (W_seq n)) atTop (nhds 0) →
-      Tendsto (fun n => ∑ i : Fin T, ‖W_seq n i‖ ^ 2) atTop atTop)
-
-theorem crossEntropy_a04_witnesses :
-    (let p0 : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-     let v : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, -1]
-     inner ℝ v (softmaxJac p0 v) = (1 / 2 : ℝ) * ‖v‖ ^ 2 ∧
-     effSharpness (1 / 2) = 1 / 2) ∧
-    (let z1 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![Real.log 3, 0]
-     let p1 := softmaxEucl z1
-     effSharpness (p1 0) = 3 / 8 ∧
-     crossEntropy (stdE 0) z1 = Real.log (4 / 3) ∧
-     ‖p1 - stdE 0‖ ^ 2 = 1 / 8 ∧
-     2 * (1 - p1 0) ^ 2 = 1 / 8) ∧
-    (let y := labelSmoothTarget (T := 2) 0 (1 / 10)
-     let z_star : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 (fun i => Real.log (y i))
-     y 0 = 19 / 20 ∧ y 1 = 1 / 20 ∧
-     z_star 0 - z_star 1 = Real.log 19 ∧
-     gradient (crossEntropy y) z_star = 0 ∧
-     (∀ t : ℝ, 0 < crossEntropy (stdE 0) (t • (WithLp.toLp 2 ![1, 0] : EuclideanSpace ℝ (Fin 2)))) ∧
-     Tendsto (fun t : ℝ =>
-       crossEntropy (stdE 0) (t • (WithLp.toLp 2 ![1, 0] : EuclideanSpace ℝ (Fin 2))))
-       atTop (nhds 0))
 
 ```

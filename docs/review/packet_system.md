@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0d4ec31`, committed `2026-12-29 10:28:31 +0000`)
-- **Generated**: `2026-12-29 10:33 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 256 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `256` Lean files (`224,976` lines), **`1584`** public `theorem` declarations, **`875`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=34 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=91
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7115948`, committed `2026-12-29 10:52:34 +0000`)
+- **Generated**: `2026-12-29 10:56 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 257 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `257` Lean files (`226,029` lines), **`1594`** public `theorem` declarations, **`895`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=91
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -311,7 +311,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O36`** (4 thms): O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)
 - **`O37`** (7 thms): O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation
 
-#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (34 core modules)
+#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (35 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -346,6 +346,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D32`** (4 thms): D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Ch…
 - **`D33`** (4 thms): D45 (`D-11` | New Level-2 Frontier: Reversible Markov Mixing, Cheeger's Inequality & Cutoff Phenomena): — Diri…
 - **`D34`** (4 thms): D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landa…
+- **`D35`** (10 thms): D35 (P1 Flagship #3, Stage 1): Initial Tangent-Space XOR Hardness & Gated-Tanh Signal Alignment
 
 #### Macro Layer (`M`) — Macroscopic Effective Theory (28 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -386,6 +387,86 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D35` — D35 (P1 Flagship #3, Stage 1): Initial Tangent-Space XOR Hardness & Gated-Tanh Signal Alignment
+*File*: `TheoryLab/NNSubRiemannian/D35NonlinearXORSeparation.lean` (1053 lines | 10 theorems, 20 lemmas, 8 defs)
+
+```lean
+theorem bessel_walsh_pair_projection_bound {d : ℕ}
+    (V : Submodule ℝ (EuclideanSpace ℝ (Fin d → Bool))) :
+    ∑ S ∈ (Finset.univ : Finset (Finset (Fin d))).filter (fun s => s.card = 2),
+      ‖V.starProjection (toL2 (walsh S))‖ ^ 2 ≤ (Module.finrank ℝ V : ℝ)
+
+theorem tangent_subspace_xor_expect_bound {d m : ℕ} {σ : ℝ → ℝ}
+    {μ : MeasureTheory.Measure ((Fin m → ℝ) × (Fin m → Fin d → ℝ))}
+    [MeasureTheory.IsProbabilityMeasure μ]
+    (hexch : ∀ π : Equiv.Perm (Fin d), MeasureTheory.MeasurePreserving (permInit π) μ μ)
+    (hmeas : ∀ S : Finset (Fin d), S.card = 2 →
+      MeasureTheory.AEStronglyMeasurable
+        (fun ω => ‖(initTangentSubspace σ ω).starProjection (toL2 (walsh S))‖ ^ 2) μ)
+    {p q : Fin d} (hpq : p ≠ q) :
+    ∫ ω, ‖(initTangentSubspace σ ω).starProjection (toL2 (walsh {p, q}))‖ ^ 2 ∂μ ≤
+      ((1 + m * (d + 1) : ℕ) : ℝ) / ((d.choose 2 : ℕ) : ℝ)
+
+theorem tangent_class_xor_risk_markov_bound {d m : ℕ} {σ : ℝ → ℝ}
+    {μ : MeasureTheory.Measure ((Fin m → ℝ) × (Fin m → Fin d → ℝ))}
+    [MeasureTheory.IsProbabilityMeasure μ]
+    (hexch : ∀ π : Equiv.Perm (Fin d), MeasureTheory.MeasurePreserving (permInit π) μ μ)
+    (hmeas : ∀ S : Finset (Fin d), S.card = 2 →
+      MeasureTheory.AEStronglyMeasurable
+        (fun ω => ‖(initTangentSubspace σ ω).starProjection (toL2 (walsh S))‖ ^ 2) μ)
+    {p q : Fin d} (hpq : p ≠ q) {t : ℝ} (ht : 0 < t) :
+    μ.real {ω | ∃ g : (Fin d → Bool) → ℝ,
+        toL2 g ∈ initTangentSubspace σ ω ∧
+        bExp (fun x => (g x - walsh {p, q} x) ^ 2) < 1 - t} ≤
+      (((1 + m * (d + 1) : ℕ) : ℝ) / ((d.choose 2 : ℕ) : ℝ)) / t
+
+theorem tangent_class_xor_risk_asymptotic {d : ℕ} (hd : 1216 ^ 4 ≤ d) {σ : ℝ → ℝ}
+    {μ : MeasureTheory.Measure ((Fin ⌈8 * Real.log (d : ℝ)⌉₊ → ℝ) ×
+      (Fin ⌈8 * Real.log (d : ℝ)⌉₊ → Fin d → ℝ))}
+    [MeasureTheory.IsProbabilityMeasure μ]
+    (hexch : ∀ π : Equiv.Perm (Fin d), MeasureTheory.MeasurePreserving (permInit π) μ μ)
+    (hmeas : ∀ S : Finset (Fin d), S.card = 2 →
+      MeasureTheory.AEStronglyMeasurable
+        (fun ω => ‖(initTangentSubspace σ ω).starProjection (toL2 (walsh S))‖ ^ 2) μ)
+    {p q : Fin d} (hpq : p ≠ q) :
+    μ.real {ω | ∃ g : (Fin d → Bool) → ℝ,
+        toL2 g ∈ initTangentSubspace σ ω ∧
+        bExp (fun x => (g x - walsh {p, q} x) ^ 2) < 1 - (Real.log (d : ℝ))⁻¹} ≤
+      (d : ℝ) ^ (-(1 / 4 : ℝ))
+
+theorem gatedTanh_quad_approx_bound (z : ℝ) :
+    0 ≤ z ^ 2 - gatedTanh z ∧ z ^ 2 - gatedTanh z ≤ z ^ 4 / 3
+
+theorem gatedTanh_deriv_lin_approx_bound (z : ℝ) :
+    |deriv gatedTanh z - 2 * z| ≤ (4 / 3 : ℝ) * |z| ^ 3
+
+theorem xor_readout_alignment_bound {d : ℕ} (w : Fin d → ℝ) {p q : Fin d} (hpq : p ≠ q) :
+    |bInner (fun x => gatedTanh (linPre w x)) (walsh {p, q}) - 2 * w p * w q| ≤
+      3 * (∑ k : Fin d, w k ^ 2) ^ 2
+
+theorem xor_weight_alignment_bound {d : ℕ} (w : Fin d → ℝ) (q : Fin d) :
+    |bInner (fun x => deriv gatedTanh (linPre w x)) (fun x => sgnB (x q)) - 2 * w q| ≤
+      4 * (Real.sqrt (∑ k : Fin d, w k ^ 2)) ^ 3
+
+theorem xor_two_coord_alignment_pos {d : ℕ} {w : Fin d → ℝ} {p q : Fin d}
+    (hpq : p ≠ q) (hsupp : ∀ k : Fin d, k ≠ p → k ≠ q → w k = 0)
+    (hpos : 0 < w p * w q) :
+    bInner (fun x => gatedTanh (linPre w x)) (walsh {p, q}) =
+      (gatedTanh (w p + w q) - gatedTanh (w p - w q)) / 2 ∧
+    0 < bInner (fun x => gatedTanh (linPre w x)) (walsh {p, q})
+
+theorem d35_stage1_witness :
+    ((1 + 1 * (10 + 1) : ℕ) : ℝ) / ((Nat.choose 10 2 : ℕ) : ℝ) = 4 / 15 ∧
+    gatedTanh 0 = 0 ∧
+    deriv gatedTanh 0 = 0 ∧
+    deriv (deriv gatedTanh) 0 = 2 ∧
+    gatedTanh (Real.log 2) = (2 * Real.log 2) / (1 + Real.exp (-2 * Real.log 2)) - Real.log 2 ∧
+    let w : Fin 4 → ℝ := ![1 / 2, 1 / 2, 0, 0]
+    bInner (fun x => gatedTanh (linPre w x)) (walsh {(0 : Fin 4), 1}) = gatedTanh 1 / 2 ∧
+    0 < bInner (fun x => gatedTanh (linPre w x)) (walsh {(0 : Fin 4), 1})
+
+```
 
 ### `O37` — O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation
 *File*: `TheoryLab/NNSubRiemannian/O37AnisotropicFiberDrift.lean` (813 lines | 7 theorems, 4 lemmas, 6 defs)
@@ -462,127 +543,5 @@ theorem anisotropic_skew_activation_witness :
     anisoDrift gatedWitnessPhi θ₀ K Qiso = (-(6 : ℝ)) • b₂ ∧
     anisoDrift gatedWitnessPhi θ₀ K Q ≠ anisoDrift gatedWitnessPhi θ₀ K Qiso ∧
     anisoDrift gatedWitnessPhi θ₀ K Q ≠ symmDrift gatedWitnessPhi θ₀ SigmaM
-
-```
-
-### `A35` — A35 (P0 Flagship #1, Stage 1): Training-Order Variance from Vertical Holonomy
-*File*: `TheoryLab/NNSubRiemannian/A35HolonomyOrderVariance.lean` (1299 lines | 7 theorems, 10 lemmas, 5 defs)
-
-```lean
-theorem eulerEpoch_sub_reverse_tendsto
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (Ys : List (E → E)) {θ₀ : E}
-    (hYs : ∀ Y ∈ Ys, DifferentiableAt ℝ Y θ₀) :
-    Filter.Tendsto
-      (fun η : ℝ => (η ^ 2)⁻¹ • (eulerEpoch Ys η θ₀ - eulerEpoch Ys.reverse η θ₀))
-      (nhdsWithin 0 {0}ᶜ) (nhds (pairBrackets Ys θ₀))
-
-theorem pairBrackets_ofFn_eq_sum_pairs {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
-    ∀ {N : ℕ} (Ys : Fin N → E → E) {θ₀ : E},
-      (∀ i : Fin N, DifferentiableAt ℝ (Ys i) θ₀) →
-      pairBrackets (List.ofFn Ys) θ₀ =
-        ∑ a : Fin N, ∑ c : Fin N, if a < c then lieBracket (Ys a) (Ys c) θ₀ else 0
-  | 0, _, _, _ => by simp [pairBrackets]
-  | n + 1, Ys, θ₀, hYs => by
-      rw [List.ofFn_succ, pairBrackets,
-        pairBrackets_ofFn_eq_sum_pairs (fun i : Fin n => Ys i.succ) (fun i => hYs i.succ)]
-      have hsf : sumFields (List.ofFn (fun i : Fin n => Ys i.succ)) =
-          fun x => ∑ i : Fin n, Ys i.succ x
-
-theorem nearestPoint_fderiv_eq_vertProj
-    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-    {Φ : E → F} {P : E → E} {θ₀ : E}
-    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
-    (hsurj : Function.Surjective (fderiv ℝ Φ θ₀))
-    (hP0 : P θ₀ = θ₀)
-    (hP_diff : DifferentiableAt ℝ P θ₀)
-    (hP_mem : ∀ᶠ x in nhds θ₀, Φ (P x) = Φ θ₀)
-    (hP_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
-      Φ y = Φ θ₀ → ‖x - P x‖ ≤ ‖x - y‖) :
-    fderiv ℝ P θ₀ = (vertSpace Φ θ₀).starProjection
-
-theorem lossGradField_vertProj_lieBracket
-    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-    {Φ : E → F} {ℓ₁ ℓ₂ : F → ℝ} {θ₀ : E}
-    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
-    (hℓ₁ : ContDiffAt ℝ 2 ℓ₁ (Φ θ₀)) (hℓ₂ : ContDiffAt ℝ 2 ℓ₂ (Φ θ₀)) :
-    vertProj Φ θ₀ (lieBracket (lossGradField Φ ℓ₁) (lossGradField Φ ℓ₂) θ₀) =
-      -(2 : ℝ) • vertCouplingMinus Φ θ₀ (-gradient ℓ₁ (Φ θ₀)) (-gradient ℓ₂ (Φ θ₀))
-
-theorem projected_epoch_reversal_holonomy_limit
-    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-    {N : ℕ} {Φ : E → F} {P : E → E} {θ₀ : E}
-    (ℓ : Fin N → F → ℝ) (a b : F)
-    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
-    (hsurj : Function.Surjective (fderiv ℝ Φ θ₀))
-    (hℓ : ∀ i : Fin N, ContDiffAt ℝ 2 (ℓ i) (Φ θ₀))
-    (hP0 : P θ₀ = θ₀)
-    (hP_c1 : ContDiffAt ℝ 1 P θ₀)
-    (hP_mem : ∀ᶠ x in nhds θ₀, Φ (P x) = Φ θ₀)
-    (hP_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
-      Φ y = Φ θ₀ → ‖x - P x‖ ≤ ‖x - y‖)
-    (π : Equiv.Perm (Fin N)) :
-    let Fs : Fin N → E → E := fun i => lossGradField Φ (ℓ i)
-    let us : Fin N → F := fun i => -gradient (ℓ i) (Φ θ₀)
-    let bij : Fin N → Fin N → ℝ := fun i j => holonomyCoeff Φ θ₀ a b (us i) (us j)
-    Filter.Tendsto
-      (fun η : ℝ => (η ^ 2)⁻¹ *
-        (ntk2 Φ (P (eulerEpoch (permFields Fs π) η θ₀)) a b -
-         ntk2 Φ (P (eulerEpoch (permFields Fs (revOrder π)) η θ₀)) a b))
-      (nhdsWithin 0 {0}ᶜ)
-      (nhds (orderedPairSum bij π))
-
-theorem projected_epoch_order_variance_limit
-    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-    {N : ℕ} (hN : 1 ≤ N) {Φ : E → F} {P : E → E} {θ₀ : E}
-    (ℓ : Fin N → F → ℝ) (a b : F)
-    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
-    (hsurj : Function.Surjective (fderiv ℝ Φ θ₀))
-    (hℓ : ∀ i : Fin N, ContDiffAt ℝ 2 (ℓ i) (Φ θ₀))
-    (hP0 : P θ₀ = θ₀)
-    (hP_c1 : ContDiffAt ℝ 1 P θ₀)
-    (hP_mem : ∀ᶠ x in nhds θ₀, Φ (P x) = Φ θ₀)
-    (hP_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
-      Φ y = Φ θ₀ → ‖x - P x‖ ≤ ‖x - y‖) :
-    let Fs : Fin N → E → E := fun i => lossGradField Φ (ℓ i)
-    let us : Fin N → F := fun i => -gradient (ℓ i) (Φ θ₀)
-    let bij : Fin N → Fin N → ℝ := fun i j => holonomyCoeff Φ θ₀ a b (us i) (us j)
-    let Δ : Equiv.Perm (Fin N) → ℝ → ℝ := fun π h =>
-      ntk2 Φ (P (eulerEpoch (permFields Fs π) (h / (N : ℝ)) θ₀)) a b -
-      ntk2 Φ (P (eulerEpoch (permFields Fs (revOrder π)) (h / (N : ℝ)) θ₀)) a b
-    Filter.Tendsto
-      (fun h : ℝ => (h ^ 4)⁻¹ * permUnifExpect N (fun π => (Δ π h) ^ 2))
-      (nhdsWithin 0 {0}ᶜ)
-      (nhds ((1 / (3 * (N : ℝ) ^ 4)) *
-        ((∑ i : Fin N, ∑ j : Fin N, if i < j then (bij i j) ^ 2 else 0) +
-         (∑ i : Fin N, (∑ j : Fin N, bij i j) ^ 2))))
-
-theorem tanh_unprojected_vs_projected_opposite_sign_witness :
-    let e₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun i => match i with | 0 => 1 | 1 => 0
-    let e₁ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun i => match i with | 0 => 0 | 1 => 1
-    let v₀ : EuclideanSpace ℝ (Fin 3) :=
-      WithLp.toLp 2 fun i => match i with | 0 => 1 | 1 => 0 | 2 => -(2 / 3 : ℝ)
-    let ℓ₁ : EuclideanSpace ℝ (Fin 2) → ℝ := fun y => (2⁻¹ : ℝ) * (y 0 - 1) ^ 2
-    let ℓ₂ : EuclideanSpace ℝ (Fin 2) → ℝ := fun y => (2⁻¹ : ℝ) * (y 1 - 3 / 2) ^ 2
-    let F₁ := lossGradField tanhWitnessPhi ℓ₁
-    let F₂ := lossGradField tanhWitnessPhi ℓ₂
-    let q : EuclideanSpace ℝ (Fin 3) → ℝ := fun θ => ntk2 tanhWitnessPhi θ e₀ e₀
-    ContDiff ℝ 2 tanhWitnessPhi ∧
-    v₀ ∈ vertSpace tanhWitnessPhi tanhWitnessPoint ∧
-    fderiv ℝ q tanhWitnessPoint
-      (lieBracket (horizField tanhWitnessPhi e₀) (horizField tanhWitnessPhi e₁) tanhWitnessPoint) = 0 ∧
-    fderiv ℝ q tanhWitnessPoint
-      (vertProj tanhWitnessPhi tanhWitnessPoint
-        (lieBracket (horizField tanhWitnessPhi e₀) (horizField tanhWitnessPhi e₁) tanhWitnessPoint)) = 9 / 13 ∧
-    fderiv ℝ q tanhWitnessPoint (lieBracket F₁ F₂ tanhWitnessPoint) = -(3 / 4 : ℝ) ∧
-    fderiv ℝ q tanhWitnessPoint
-      (vertProj tanhWitnessPhi tanhWitnessPoint (lieBracket F₁ F₂ tanhWitnessPoint)) = 9 / 13 ∧
-    holonomyCoeff tanhWitnessPhi tanhWitnessPoint e₀ e₀
-      (-gradient ℓ₁ (tanhWitnessPhi tanhWitnessPoint))
-      (-gradient ℓ₂ (tanhWitnessPhi tanhWitnessPoint)) = 9 / 13
 
 ```

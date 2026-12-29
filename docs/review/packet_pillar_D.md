@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0d4ec31`, committed `2026-12-29 10:28:31 +0000`)
-- **Generated**: `2026-12-29 10:33 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 256 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `256` Lean files (`224,976` lines), **`1584`** public `theorem` declarations, **`875`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=34 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=91
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7115948`, committed `2026-12-29 10:52:34 +0000`)
+- **Generated**: `2026-12-29 10:56 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 257 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `257` Lean files (`226,029` lines), **`1594`** public `theorem` declarations, **`895`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=91
 
 ---
-## All 34 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 35 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -2558,5 +2558,85 @@ theorem curie_weiss_d46_witness :
       (1 / 4 : ℝ) < 1 / Real.sqrt ((1 : ℝ)⁻¹ ^ 2 + (2 / 3) * 20)) ∧
     (curieWeissZ 2 1 1 0 = 2 + 2 * Real.exp 1 ∧
       (3 : ℝ)⁻¹ * Real.exp (-2 * curieWeissFreeEnergy 1 1 0 0) ≤ curieWeissZ 2 1 1 0)
+
+```
+
+### `D35` — D35 (P1 Flagship #3, Stage 1): Initial Tangent-Space XOR Hardness & Gated-Tanh Signal Alignment
+*File*: `TheoryLab/NNSubRiemannian/D35NonlinearXORSeparation.lean` (1053 lines | 10 theorems, 20 lemmas, 8 defs)
+
+```lean
+theorem bessel_walsh_pair_projection_bound {d : ℕ}
+    (V : Submodule ℝ (EuclideanSpace ℝ (Fin d → Bool))) :
+    ∑ S ∈ (Finset.univ : Finset (Finset (Fin d))).filter (fun s => s.card = 2),
+      ‖V.starProjection (toL2 (walsh S))‖ ^ 2 ≤ (Module.finrank ℝ V : ℝ)
+
+theorem tangent_subspace_xor_expect_bound {d m : ℕ} {σ : ℝ → ℝ}
+    {μ : MeasureTheory.Measure ((Fin m → ℝ) × (Fin m → Fin d → ℝ))}
+    [MeasureTheory.IsProbabilityMeasure μ]
+    (hexch : ∀ π : Equiv.Perm (Fin d), MeasureTheory.MeasurePreserving (permInit π) μ μ)
+    (hmeas : ∀ S : Finset (Fin d), S.card = 2 →
+      MeasureTheory.AEStronglyMeasurable
+        (fun ω => ‖(initTangentSubspace σ ω).starProjection (toL2 (walsh S))‖ ^ 2) μ)
+    {p q : Fin d} (hpq : p ≠ q) :
+    ∫ ω, ‖(initTangentSubspace σ ω).starProjection (toL2 (walsh {p, q}))‖ ^ 2 ∂μ ≤
+      ((1 + m * (d + 1) : ℕ) : ℝ) / ((d.choose 2 : ℕ) : ℝ)
+
+theorem tangent_class_xor_risk_markov_bound {d m : ℕ} {σ : ℝ → ℝ}
+    {μ : MeasureTheory.Measure ((Fin m → ℝ) × (Fin m → Fin d → ℝ))}
+    [MeasureTheory.IsProbabilityMeasure μ]
+    (hexch : ∀ π : Equiv.Perm (Fin d), MeasureTheory.MeasurePreserving (permInit π) μ μ)
+    (hmeas : ∀ S : Finset (Fin d), S.card = 2 →
+      MeasureTheory.AEStronglyMeasurable
+        (fun ω => ‖(initTangentSubspace σ ω).starProjection (toL2 (walsh S))‖ ^ 2) μ)
+    {p q : Fin d} (hpq : p ≠ q) {t : ℝ} (ht : 0 < t) :
+    μ.real {ω | ∃ g : (Fin d → Bool) → ℝ,
+        toL2 g ∈ initTangentSubspace σ ω ∧
+        bExp (fun x => (g x - walsh {p, q} x) ^ 2) < 1 - t} ≤
+      (((1 + m * (d + 1) : ℕ) : ℝ) / ((d.choose 2 : ℕ) : ℝ)) / t
+
+theorem tangent_class_xor_risk_asymptotic {d : ℕ} (hd : 1216 ^ 4 ≤ d) {σ : ℝ → ℝ}
+    {μ : MeasureTheory.Measure ((Fin ⌈8 * Real.log (d : ℝ)⌉₊ → ℝ) ×
+      (Fin ⌈8 * Real.log (d : ℝ)⌉₊ → Fin d → ℝ))}
+    [MeasureTheory.IsProbabilityMeasure μ]
+    (hexch : ∀ π : Equiv.Perm (Fin d), MeasureTheory.MeasurePreserving (permInit π) μ μ)
+    (hmeas : ∀ S : Finset (Fin d), S.card = 2 →
+      MeasureTheory.AEStronglyMeasurable
+        (fun ω => ‖(initTangentSubspace σ ω).starProjection (toL2 (walsh S))‖ ^ 2) μ)
+    {p q : Fin d} (hpq : p ≠ q) :
+    μ.real {ω | ∃ g : (Fin d → Bool) → ℝ,
+        toL2 g ∈ initTangentSubspace σ ω ∧
+        bExp (fun x => (g x - walsh {p, q} x) ^ 2) < 1 - (Real.log (d : ℝ))⁻¹} ≤
+      (d : ℝ) ^ (-(1 / 4 : ℝ))
+
+theorem gatedTanh_quad_approx_bound (z : ℝ) :
+    0 ≤ z ^ 2 - gatedTanh z ∧ z ^ 2 - gatedTanh z ≤ z ^ 4 / 3
+
+theorem gatedTanh_deriv_lin_approx_bound (z : ℝ) :
+    |deriv gatedTanh z - 2 * z| ≤ (4 / 3 : ℝ) * |z| ^ 3
+
+theorem xor_readout_alignment_bound {d : ℕ} (w : Fin d → ℝ) {p q : Fin d} (hpq : p ≠ q) :
+    |bInner (fun x => gatedTanh (linPre w x)) (walsh {p, q}) - 2 * w p * w q| ≤
+      3 * (∑ k : Fin d, w k ^ 2) ^ 2
+
+theorem xor_weight_alignment_bound {d : ℕ} (w : Fin d → ℝ) (q : Fin d) :
+    |bInner (fun x => deriv gatedTanh (linPre w x)) (fun x => sgnB (x q)) - 2 * w q| ≤
+      4 * (Real.sqrt (∑ k : Fin d, w k ^ 2)) ^ 3
+
+theorem xor_two_coord_alignment_pos {d : ℕ} {w : Fin d → ℝ} {p q : Fin d}
+    (hpq : p ≠ q) (hsupp : ∀ k : Fin d, k ≠ p → k ≠ q → w k = 0)
+    (hpos : 0 < w p * w q) :
+    bInner (fun x => gatedTanh (linPre w x)) (walsh {p, q}) =
+      (gatedTanh (w p + w q) - gatedTanh (w p - w q)) / 2 ∧
+    0 < bInner (fun x => gatedTanh (linPre w x)) (walsh {p, q})
+
+theorem d35_stage1_witness :
+    ((1 + 1 * (10 + 1) : ℕ) : ℝ) / ((Nat.choose 10 2 : ℕ) : ℝ) = 4 / 15 ∧
+    gatedTanh 0 = 0 ∧
+    deriv gatedTanh 0 = 0 ∧
+    deriv (deriv gatedTanh) 0 = 2 ∧
+    gatedTanh (Real.log 2) = (2 * Real.log 2) / (1 + Real.exp (-2 * Real.log 2)) - Real.log 2 ∧
+    let w : Fin 4 → ℝ := ![1 / 2, 1 / 2, 0, 0]
+    bInner (fun x => gatedTanh (linPre w x)) (walsh {(0 : Fin 4), 1}) = gatedTanh 1 / 2 ∧
+    0 < bInner (fun x => gatedTanh (linPre w x)) (walsh {(0 : Fin 4), 1})
 
 ```

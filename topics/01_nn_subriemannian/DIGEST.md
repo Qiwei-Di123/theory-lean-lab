@@ -7830,3 +7830,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **锁死了什么**：导出 **11 个独立命名的定理/引理**（零 mega-conjunction！）：`isOrthEigen_pos_of_spd`、`lyap_sol_unique_of_spd`、`lyap_sol_symm_of_spd`、`lyap_commutator_eq_zero_iff`、`anisotropic_fiber_drift_decomp`、`ntkMatrix_symm`、`horizField_sum_basis`、`ntkMatrix_spd_of_surjective`、`vertProj_gradient_trace_ntkMatrix`、`isotropic_fiber_drift_eq_neg_quarter_trace_grad`、`anisotropic_skew_activation_witness`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（Stage 1 全部结论 `MATCHES` 逐字满分，且额外补齐 `Q` 唯一对称性与 `[K, Q] = 0 ↔ [K, Σ] = 0`；仅因 Stage 2 概率追踪界尚未完成，标记 `STAGE 1 VERIFIED`，立即推进 **`D35` Stage 1**！）。
 ---
+
+## 2026-12-29 · D35（旗舰 #3 · Stage 1）验真卡片：初始切空间 XOR 硬度下界与门控激活信号对齐
+
+- **状态**：`🟢 STAGE 1 VERIFIED`（Stage 2 复用固定样本全批量 GD 收敛与联合分离界 `≥ 1 - d^{-1/4}` 待续）｜ **审阅一致性**：`MINOR_DIFF`（Stage 1 全部命题逐字 `MATCHES`，**0 `sorry`、0 错误、0 自定义公理**；Lean 代码 commit `99cc3be` + CI 公理检查脚本扩容修复 `7115948`，GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 全绿通过 `run 52505016688` / `job 162436295206`，`8002/8002` jobs，`D35` 于 `run 52504265135` 编译 **`20s`**，仅 4 条无害 unused-simp-arg 提示；`Checked 2493 declarations (visited 72474 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **30/30** 条 `D35` 公开定理/引理于 `run 52504265135` 逐字打印干净！）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D35NonlinearXORSeparation.lean`（复用 `TheoryLab/Support/BooleanFourierHypercontractivityAndArrow.lean` [`A51`]）
+
+### 一句话白话
+在 `d` 维布尔超立方体 `{±1}^d` 上学异或目标 `y = x_p x_q`：
+1. **初始核/切空间必败（Stage 1.1）**：只要两层门控网络 `f_θ(x) = (1/m) ∑ a_r σ(w_rᵀ x)` 的初始化对输入坐标置换对称，整个初始仿射切空间 `T_0` 最多有 `1 + m(d+1)` 维，均摊到 `C(d, 2)` 个正交二阶 Walsh 特征上，能解释 `x_p x_q` 的能量期望最多 `(1 + m(d+1)) / C(d, 2)`；因此宽度 `m = ⌈8 log d⌉` 时，**高概率（`≥ 1 - d^{-1/4}`）连 `T_0` 里最好的预测器风险也至少 `1 - 1/log d`**（几乎和瞎猜 `0` 一样糟）。
+2. **门控激活 `σ(z) = z tanh z` 天然对准 XOR（Stage 1.2）**：它既是偶函数又等于 `SiLU(2z) - z`，在原点附近精确贴合抛物线 `z²`（全局误差 `≤ z⁴/3`），导数贴合 `2z`（全局误差 `≤ (4/3)|z|³`）；借助 `A51` 的 Bonami 超收缩不等式，读出层与输入权重层的总体梯度都直接抓住了 `2 w_p w_q` 与 `2 w_q` 的 XOR 信号，余项严格可控！
+
+### 成立前提（与透明审阅注记）
+1. **任意坐标可交换概率测度 `μ`**（`tangent_subspace_xor_expect_bound`、`tangent_class_xor_risk_markov_bound`）：只需 `∀ π ∈ S_d, MeasurePreserving (permInit π) μ μ` 与 Mild 可测性 `hmeas : AEStronglyMeasurable ...`（Bochner 积分所需；原草稿中隐含）。不依赖特定高斯/球面初始化！
+2. **仿射切空间包含 `f_ω` 本身**：`initTangentFamily` 覆盖常数 `1`、`∂_{a_r} f`、`∂_{w_{r,j}} f`；由于 `f_ω` 是 `∂_{a_r} f` 的线性组合，它自然包含整个仿射切空间 `T_0(ω)`。对于一般 `σ`，切向量中写 `deriv σ`，在 `gatedTanh` 上由 `contDiff_gatedTanh`（`C^∞`）保证就是真导数。
+3. **显式维度阈值**（`tangent_class_xor_risk_asymptotic`）：给出显式常数 `d ≥ 1216⁴`、`m = ⌈8 log d⌉₊`、`t = (log d)⁻¹`，失败概率上界严格 `≤ d^{-1/4}`。
+4. **CI 工程修复透明记录**：`run 52504265135` 中 `D35` 编译与 `check_integrity.py` 均通过且 **30/30** `D35` 定理 `#print axioms` 干净，但旧版 `.github/workflows/lean-verify.yml` 把 2,493 个声明名硬编码成 Lean 字面量数组触发了 codegen 递归上限；已在 `7115948` 改为 `IO.FS.lines "/tmp/axiom_targets.txt"` 读取，并在 `run 52505016688` 全绿验证全部 `2493` 个声明！
+5. **未完成范围（`MINOR_DIFF`）**：Stage 2（在 `n = ⌈d log² d⌉` 个固定复用样本上跑 `T = ⌈12 log d⌉` 步全批量 GD 的联合高概率分离界 `R(f_{θ_T}) ≤ 1/log d ∧ inf_{g ∈ T_0} R(g) ≥ 1 - 1/log d`）仍留在同一文件 `D35NonlinearXORSeparation.lean` 中待深化。
+
+### 极简具体例子（`d35_stage1_witness`）
+- **维数容量稀释（`d = 10, m = 1`）**：`T_0` 维数最多 `1 + 1×(10+1) = 12`，二阶 Walsh 特征共有 `C(10, 2) = 45` 个，单个特征的期望投影能量最多 `12 / 45 = 4/15 < 1`；
+- **门控函数与 SiLU 等价**：`σ(0) = 0, σ'(0) = 0, σ''(0) = 2`，在 `z = log 2` 处 `σ(log 2) = (2 log 2) / (1 + exp(-2 log 2)) - log 2`；
+- **精确信号相关性（`d = 4, w = (1/2, 1/2, 0, 0)`）**：`⟨σ(wᵀ x), x₀ x₁⟩ = (σ(1) - σ(0)) / 2 = gatedTanh(1) / 2 > 0`（精确匹配 `xor_two_coord_alignment_pos`，而线性/奇激活在这一项上恒为 0！）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：零 mega-conjunction，导出 **30 个独立命名的定理/引理**，核心包括 `bessel_walsh_pair_projection_bound`、`tangent_subspace_xor_expect_bound`、`subspace_xor_risk_ge`、`tangent_class_xor_risk_markov_bound`、`tangent_class_xor_risk_asymptotic`、`gatedTanh_even`、`gatedTanh_nonneg`、`gatedTanh_eq_silu_two_sub`、`contDiff_gatedTanh`、`hasDerivAt_gatedTanh`、`hasDerivAt_gatedTanh_deriv`、`gatedTanh_at_zero`、`gatedTanh_quad_approx_bound`、`gatedTanh_deriv_lin_approx_bound`、`bExp_linPre_sq`、`bExp_linPre_four_le`、`bInner_linPre_sq_xor`、`xor_readout_alignment_bound`、`xor_weight_alignment_bound`、`xor_two_coord_alignment_pos`、`d35_stage1_witness`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（Stage 1 全部结论 `MATCHES` 逐字满分，且给出全局显式常数 `1/3, 4/3, 3, 4, 1216⁴`；仅因 Stage 2 有限样本复用 GD 收敛尚未完成，标记 `STAGE 1 VERIFIED`！**三大旗舰 `A35 / O37 / D35` 的 Stage 1 至此全部完成验真！** 下一轮将依次推进 Stage 2 定量收敛/余项界）。
+---
