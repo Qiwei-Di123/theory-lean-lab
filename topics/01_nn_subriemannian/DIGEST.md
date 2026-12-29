@@ -7857,3 +7857,28 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **锁死了什么**：零 mega-conjunction，导出 **30 个独立命名的定理/引理**，核心包括 `bessel_walsh_pair_projection_bound`、`tangent_subspace_xor_expect_bound`、`subspace_xor_risk_ge`、`tangent_class_xor_risk_markov_bound`、`tangent_class_xor_risk_asymptotic`、`gatedTanh_even`、`gatedTanh_nonneg`、`gatedTanh_eq_silu_two_sub`、`contDiff_gatedTanh`、`hasDerivAt_gatedTanh`、`hasDerivAt_gatedTanh_deriv`、`gatedTanh_at_zero`、`gatedTanh_quad_approx_bound`、`gatedTanh_deriv_lin_approx_bound`、`bExp_linPre_sq`、`bExp_linPre_four_le`、`bInner_linPre_sq_xor`、`xor_readout_alignment_bound`、`xor_weight_alignment_bound`、`xor_two_coord_alignment_pos`、`d35_stage1_witness`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（Stage 1 全部结论 `MATCHES` 逐字满分，且给出全局显式常数 `1/3, 4/3, 3, 4, 1216⁴`；仅因 Stage 2 有限样本复用 GD 收敛尚未完成，标记 `STAGE 1 VERIFIED`！**三大旗舰 `A35 / O37 / D35` 的 Stage 1 至此全部完成验真！** 下一轮将依次推进 Stage 2 定量收敛/余项界）。
 ---
+
+## 2026-12-29 · A35（旗舰 #1 · Stage 2 · **首个完整闭环旗舰！**）验真卡片：有限 Epoch 训练顺序方差的 `O(h⁵ / N)` 一致定量余项界
+
+- **状态**：`🟢 VERIFIED`（**Stage 1 + Stage 2 全部验真完成，首个完整闭环旗舰！**）｜ **审阅一致性**：`MINOR_DIFF`（Stage 2 核心定量界逐字 `MATCHES`，且弱化了正则性要求；**0 `sorry`、0 错误、0 自定义公理**；Lean 代码 commit `1e76e16`，GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 全绿通过 `run 52512508840` / `job 162461531405`，`8002/8002` jobs，`PermutationVariance` **`22s`、0 警告**，`A35HolonomyOrderVariance` **`115s`、Stage 2 0 警告**，`TheoryLab` **`4.2s`**；`Checked 2499 declarations (visited 72585 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **21/21** 条 `A35` 公开定理/引理逐字打印干净！）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A35HolonomyOrderVariance.lean` + `TheoryLab/Support/PermutationVariance.lean`
+
+### 一句话白话
+把 Stage 1 的「`h → 0` 极限公式」彻底升级成**非渐近、对所有样本数 `N ≥ 1` 一致成立的硬不等式**：只要步长满足 `η = h / N` 且 `0 < h ≤ min(1, r/(M+1))`，把一个完整 epoch 的样本顺序 `π` 倒过来训练 `π^R` 并投影回同一输出纤维后，核函数变化的均方期望与竖直和乐公式 `(h⁴/(3N⁴))(∑_{i<j} b_{ij}² + ∑_i(∑_j b_{ij})²)` 之间的误差严格不超过 **`C · h⁵ / N`**（常数 `C` 显式给出，**完全不依赖 `N`、`h` 或半径 `r`**）。关键突破在于：高阶余项与随机顺序的交叉项并不是 naive 的 `O(h⁵)`，而是借助置换全方差不等式压低到与主项完全同阶的 `O(h⁵ / N)`！
+
+### 成立前提（与被 Lean 逼出的真实条件 / 审阅注记）
+1. **任意实赋范空间 `E`（甚至无限维）**：`euler_epoch_transposition_remainder_bound` 完全不需要 `E` 有限维或 `C³` 光滑性，只需半径 `r > 0` 的开球 `ball θ₀ r` 上一致的 `C^{1,1}`（导数 Lipschitz）界：`‖F_i‖ ≤ M`、`‖DF_i‖ ≤ L₁`、`DF_i` 为 `L₂`-Lipschitz，`‖Dg‖ ≤ G₁`、`Dg` 为 `G₂`-Lipschitz。
+2. **显式步长阈值与无平方根常数**：`h₀ = min(1, r / (M + 1))`（用 `M + 1` 避免 `M = 0` 除零！）；通过 `2|UE| ≤ h U² + h⁻¹ E²` 的 AM-GM 放缩避开了 `Real.sqrt`，直接得到闭式常数 `stage2Const M L₁ L₂ G₁ G₂`。
+3. **可复用置换全方差不等式**（`TheoryLab/Support/PermutationVariance.lean`）：对任意 `N : ℕ` 和任意 `f : S_N → ℝ`，只要任意一次位置对换 `(p, q)` 改变 `f` 不超过 `c`，就有 `Var_π(f) ≤ N c²` 及 `𝔼_π[(f(π) - f(π^R))²] ≤ 4 N c²`（按 `N` 归纳 + 纤维精确对换双射，零重型组合学）。
+4. **透明注记（`MINOR_DIFF`）**：(a) `projected_epoch_order_variance_quantitative_bound` 直接对复合观测量 `z ↦ ntk2 Φ (P z) a b` 施加 `(G₁, G₂)` 界（而非分别从 `Φ, ℓ_i, P` 的二阶导数界自动展开）；(b) `a35_stage2_sharpness_witness` 在 `ℝ³` 多项式场（`N = 2`）上实例化主定理并验证 `Θ(h⁵)` 紧性，未为 `tanhWitnessPhi` 显式构造闭式最近点投影 `P`（`tanh` 的正负号反转已在 Stage 1 单独验真）。
+
+### 极简具体例子（`a35_stage2_sharpness_witness`，`ℝ³`, `N = 2`）
+取 `F₀(x) = (1, 0, 0)`、`F₁(x) = (0, x₀, x₀²)`、`g(x) = x₁ + x₂`、`θ₀ = 0`、`r = 1`、`η = h / 2`（对**所有** `0 < h ≤ 1/3`）：
+- 和乐反对称系数 `b₀₁ = 1, b₁₀ = -1`，公式主项 = `(h⁴ / (3 · 2⁴)) · (1² + ((-1)² + 1²)) =` **`h⁴ / 16`**；
+- 精确模拟两步 Euler：`π = id` 得到 `g = h²/4 + h³/8`，`π^R = swap` 得到 `g = 0`，因此精确均方值 = `(h²/4 + h³/8)² =` **`h⁴/16 + h⁵/16 + h⁶/64`**；
+- 精确误差 = **`h⁵/16 + h⁶/64 = Θ(h⁵)`**，既证明主定理非空（参数 `(M, L₁, L₂, G₁, G₂) = (2, 3, 2, 2, 0)`），也说明余项阶数 `h⁵` 无法再改进到 `o(h⁵)`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：在 `PermutationVariance.lean` 新增 3 个独立导出（`permUnifVar`、`perm_var_le_of_swap_bound`、`perm_sub_rev_sq_expect_le_of_swap_bound`）；在 `A35HolonomyOrderVariance.lean` 新增 4 个独立导出（`stage2Const_nonneg`、`euler_epoch_transposition_remainder_bound`、`projected_epoch_order_variance_quantitative_bound`、`a35_stage2_sharpness_witness`），全文件 **21/21** 条公开定理/引理零 mega-conjunction、全部仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`O(h⁵ / N)` 主结论 `MATCHES` 逐字满分，且放宽至任意赋范空间与 `C^{1,1}`，给出不依赖 `N, h, r` 的闭式常数与紧性见证！**`A35` 成为首个完整闭环旗舰！** 下一步转向 **`O37` Stage 2** 与 **`D35` Stage 2**）。
+---

@@ -20,10 +20,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7115948`, committed `2026-12-29 10:52:34 +0000`)
-- **Generated**: `2026-12-29 10:56 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1e76e16`, committed `2026-12-29 11:38:24 +0000`)
+- **Generated**: `2026-12-29 11:44 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 257 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `257` Lean files (`226,029` lines), **`1594`** public `theorem` declarations, **`895`** public `lemma` declarations
+- **Scale**: `257` Lean files (`227,846` lines), **`1599`** public `theorem` declarations, **`896`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=91
 
 ---
@@ -192,9 +192,9 @@ theorem anisotropic_skew_activation_witness :
 ```
 
 ### `A35` — A35 (P0 Flagship #1, Stage 1): Training-Order Variance from Vertical Holonomy
-*File*: `TheoryLab/NNSubRiemannian/A35HolonomyOrderVariance.lean` (1299 lines | 7 theorems, 10 lemmas, 5 defs)
+*File*: `TheoryLab/NNSubRiemannian/A35HolonomyOrderVariance.lean` (2736 lines | 10 theorems, 11 lemmas, 6 defs)
 
-**Definitions**: `lossGradField`, `holonomyCoeff`, `permFields`, `tanhWitnessPhi`, `tanhWitnessPoint`
+**Definitions**: `lossGradField`, `holonomyCoeff`, `permFields`, `tanhWitnessPhi`, `tanhWitnessPoint`, `stage2Const`
 
 ```lean
 theorem eulerEpoch_sub_reverse_tendsto
@@ -312,6 +312,88 @@ theorem tanh_unprojected_vs_projected_opposite_sign_witness :
     holonomyCoeff tanhWitnessPhi tanhWitnessPoint e₀ e₀
       (-gradient ℓ₁ (tanhWitnessPhi tanhWitnessPoint))
       (-gradient ℓ₂ (tanhWitnessPhi tanhWitnessPoint)) = 9 / 13
+
+theorem euler_epoch_transposition_remainder_bound
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {N : ℕ} (hN : 1 ≤ N) {Fs : Fin N → E → E} {g : E → ℝ} {θ₀ : E}
+    {r M L₁ L₂ G₁ G₂ h : ℝ}
+    (hr : 0 < r) (hM : 0 ≤ M) (hL₁ : 0 ≤ L₁) (hL₂ : 0 ≤ L₂) (hG₁ : 0 ≤ G₁) (hG₂ : 0 ≤ G₂)
+    (hh_pos : 0 < h) (hh_le : h ≤ min 1 (r / (M + 1)))
+    (hF_diff : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, DifferentiableAt ℝ (Fs i) x)
+    (hF_bd : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ‖Fs i x‖ ≤ M)
+    (hDF_bd : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ‖fderiv ℝ (Fs i) x‖ ≤ L₁)
+    (hDF_lip : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ∀ y ∈ Metric.ball θ₀ r,
+      ‖fderiv ℝ (Fs i) x - fderiv ℝ (Fs i) y‖ ≤ L₂ * ‖x - y‖)
+    (hg_diff : ∀ x ∈ Metric.ball θ₀ r, DifferentiableAt ℝ g x)
+    (hDg_bd : ∀ x ∈ Metric.ball θ₀ r, ‖fderiv ℝ g x‖ ≤ G₁)
+    (hDg_lip : ∀ x ∈ Metric.ball θ₀ r, ∀ y ∈ Metric.ball θ₀ r,
+      ‖fderiv ℝ g x - fderiv ℝ g y‖ ≤ G₂ * ‖x - y‖) :
+    let η := h / (N : ℝ)
+    let bij : Fin N → Fin N → ℝ := fun i j => fderiv ℝ g θ₀ (lieBracket (Fs i) (Fs j) θ₀)
+    let Δ : Equiv.Perm (Fin N) → ℝ := fun π =>
+      g (eulerEpoch (permFields Fs π) η θ₀) - g (eulerEpoch (permFields Fs (revOrder π)) η θ₀)
+    |permUnifExpect N (fun π => (Δ π) ^ 2) -
+      (h ^ 4 / (3 * (N : ℝ) ^ 4)) *
+        ((∑ i : Fin N, ∑ j : Fin N, if i < j then (bij i j) ^ 2 else 0) +
+         (∑ i : Fin N, (∑ j : Fin N, bij i j) ^ 2))| ≤
+      stage2Const M L₁ L₂ G₁ G₂ * (h ^ 5 / (N : ℝ))
+
+theorem projected_epoch_order_variance_quantitative_bound
+    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    {N : ℕ} (hN : 1 ≤ N) {Φ : E → F} {P : E → E} {θ₀ : E}
+    (ℓ : Fin N → F → ℝ) (a b : F)
+    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
+    (hsurj : Function.Surjective (fderiv ℝ Φ θ₀))
+    (hℓ : ∀ i : Fin N, ContDiffAt ℝ 2 (ℓ i) (Φ θ₀))
+    (hP0 : P θ₀ = θ₀)
+    (hP_diff_0 : DifferentiableAt ℝ P θ₀)
+    (hP_mem : ∀ᶠ x in nhds θ₀, Φ (P x) = Φ θ₀)
+    (hP_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
+      Φ y = Φ θ₀ → ‖x - P x‖ ≤ ‖x - y‖)
+    {r M L₁ L₂ G₁ G₂ h : ℝ}
+    (hr : 0 < r) (hM : 0 ≤ M) (hL₁ : 0 ≤ L₁) (hL₂ : 0 ≤ L₂) (hG₁ : 0 ≤ G₁) (hG₂ : 0 ≤ G₂)
+    (hh_pos : 0 < h) (hh_le : h ≤ min 1 (r / (M + 1)))
+    (hF_diff : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, DifferentiableAt ℝ (lossGradField Φ (ℓ i)) x)
+    (hF_bd : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ‖lossGradField Φ (ℓ i) x‖ ≤ M)
+    (hDF_bd : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ‖fderiv ℝ (lossGradField Φ (ℓ i)) x‖ ≤ L₁)
+    (hDF_lip : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ∀ y ∈ Metric.ball θ₀ r,
+      ‖fderiv ℝ (lossGradField Φ (ℓ i)) x - fderiv ℝ (lossGradField Φ (ℓ i)) y‖ ≤ L₂ * ‖x - y‖)
+    (hg_diff : ∀ x ∈ Metric.ball θ₀ r, DifferentiableAt ℝ (fun z => ntk2 Φ (P z) a b) x)
+    (hDg_bd : ∀ x ∈ Metric.ball θ₀ r, ‖fderiv ℝ (fun z => ntk2 Φ (P z) a b) x‖ ≤ G₁)
+    (hDg_lip : ∀ x ∈ Metric.ball θ₀ r, ∀ y ∈ Metric.ball θ₀ r,
+      ‖fderiv ℝ (fun z => ntk2 Φ (P z) a b) x - fderiv ℝ (fun z => ntk2 Φ (P z) a b) y‖ ≤
+        G₂ * ‖x - y‖) :
+    let Fs : Fin N → E → E := fun i => lossGradField Φ (ℓ i)
+    let us : Fin N → F := fun i => -gradient (ℓ i) (Φ θ₀)
+    let bij : Fin N → Fin N → ℝ := fun i j => holonomyCoeff Φ θ₀ a b (us i) (us j)
+    let Δ : Equiv.Perm (Fin N) → ℝ := fun π =>
+      ntk2 Φ (P (eulerEpoch (permFields Fs π) (h / (N : ℝ)) θ₀)) a b -
+      ntk2 Φ (P (eulerEpoch (permFields Fs (revOrder π)) (h / (N : ℝ)) θ₀)) a b
+    |permUnifExpect N (fun π => (Δ π) ^ 2) -
+      (h ^ 4 / (3 * (N : ℝ) ^ 4)) *
+        ((∑ i : Fin N, ∑ j : Fin N, if i < j then (bij i j) ^ 2 else 0) +
+         (∑ i : Fin N, (∑ j : Fin N, bij i j) ^ 2))| ≤
+      stage2Const M L₁ L₂ G₁ G₂ * (h ^ 5 / (N : ℝ))
+
+theorem a35_stage2_sharpness_witness (h : ℝ) (hh_pos : 0 < h) (hh_le : h ≤ 1 / 3) :
+    let e0 : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 fun i => match i with | 0 => 1 | 1 => 0 | 2 => 0
+    let e1 : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 fun i => match i with | 0 => 0 | 1 => 1 | 2 => 0
+    let e2 : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 fun i => match i with | 0 => 0 | 1 => 0 | 2 => 1
+    let Fs : Fin 2 → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) := fun i x =>
+      match i with | 0 => e0 | 1 => x 0 • e1 + (x 0) ^ 2 • e2
+    let g : EuclideanSpace ℝ (Fin 3) → ℝ := fun x => x 1 + x 2
+    let θ₀ : EuclideanSpace ℝ (Fin 3) := 0
+    let bij : Fin 2 → Fin 2 → ℝ := fun i j => fderiv ℝ g θ₀ (lieBracket (Fs i) (Fs j) θ₀)
+    let Δ : Equiv.Perm (Fin 2) → ℝ := fun π =>
+      g (eulerEpoch (permFields Fs π) (h / 2) θ₀) -
+      g (eulerEpoch (permFields Fs (revOrder π)) (h / 2) θ₀)
+    permUnifExpect 2 (fun π => (Δ π) ^ 2) = h ^ 4 / 16 + h ^ 5 / 16 + h ^ 6 / 64 ∧
+    (h ^ 4 / (3 * (2 : ℝ) ^ 4)) *
+      ((∑ i : Fin 2, ∑ j : Fin 2, if i < j then (bij i j) ^ 2 else 0) +
+       (∑ i : Fin 2, (∑ j : Fin 2, bij i j) ^ 2)) = h ^ 4 / 16 ∧
+    |permUnifExpect 2 (fun π => (Δ π) ^ 2) - h ^ 4 / 16| ≤
+      stage2Const 2 3 2 2 0 * (h ^ 5 / 2)
 
 ```
 

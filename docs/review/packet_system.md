@@ -21,10 +21,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7115948`, committed `2026-12-29 10:52:34 +0000`)
-- **Generated**: `2026-12-29 10:56 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1e76e16`, committed `2026-12-29 11:38:24 +0000`)
+- **Generated**: `2026-12-29 11:44 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 257 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `257` Lean files (`226,029` lines), **`1594`** public `theorem` declarations, **`895`** public `lemma` declarations
+- **Scale**: `257` Lean files (`227,846` lines), **`1599`** public `theorem` declarations, **`896`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=91
 
 ---
@@ -270,7 +270,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A32`** (4 thms): A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bo…
 - **`A33`** (4 thms): A45 (`A-11` | New Level-2 Frontier: Approximation Theory, Barron Spaces & Depth-Rate Separations): — Maurey–Ba…
 - **`A34`** (6 thms): A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence…
-- **`A35`** (7 thms): A35 (P0 Flagship #1, Stage 1): Training-Order Variance from Vertical Holonomy
+- **`A35`** (10 thms): A35 (P0 Flagship #1, Stage 1): Training-Order Variance from Vertical Holonomy
 
 #### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (37 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics

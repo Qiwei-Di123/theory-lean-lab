@@ -1,14 +1,14 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "7115948",
-  "commit_date": "2026-12-29 10:52:34 +0000",
-  "generated_at": "2026-12-29 10:56 UTC",
+  "commit_sha": "1e76e16",
+  "commit_date": "2026-12-29 11:38:24 +0000",
+  "generated_at": "2026-12-29 11:44 UTC",
   "integrity_passed": true,
   "total_lean_files": 257,
-  "total_lines": 226029,
-  "total_theorems": 1594,
-  "total_lemmas": 895,
+  "total_lines": 227846,
+  "total_theorems": 1599,
+  "total_lemmas": 896,
   "pillar_counts": {
     "C": 6,
     "E": 25,
@@ -33,7 +33,7 @@
     {
       "id": "A35",
       "title": "A35 (P0 Flagship #1, Stage 1): Training-Order Variance from Vertical Holonomy",
-      "theorems": 7,
+      "theorems": 10,
       "file": "TheoryLab/NNSubRiemannian/A35HolonomyOrderVariance.lean"
     },
     {
@@ -89,14 +89,14 @@
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 33.9,
-      "est_tokens": 9448
+      "size_kb": 39.5,
+      "est_tokens": 10928
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 174.0,
-      "est_tokens": 47008
+      "size_kb": 179.6,
+      "est_tokens": 48484
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 879.5,
-      "est_tokens": 239631
+      "size_kb": 885.1,
+      "est_tokens": 241107
     }
   }
 }
