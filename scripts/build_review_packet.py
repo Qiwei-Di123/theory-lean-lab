@@ -345,6 +345,19 @@ def compact_framework_for_packet(text: str, max_cell_chars: int = 220) -> str:
     return "\n".join(out_lines)
 
 
+def classify_shelf(m: ModuleInfo) -> str:
+    """Physical 3-shelf organization matching TheoryLab/{NNSubRiemannian,Support,Archive}/:
+    - 'archive' : TheoryLab/Archive/ (boilerplate wrapper stretch, collapsed in system packet)
+    - 'support' : TheoryLab/Support/ + sealed Pillar E (auxiliary math/systems utilities)
+    - 'core'    : TheoryLab/NNSubRiemannian/ active core ML tracks (C, A, O, D, M)
+    """
+    if m.rel_path.startswith("TheoryLab/Archive/"):
+        return "archive"
+    if m.rel_path.startswith("TheoryLab/Support/") or m.prefix in {"E", "BASE"}:
+        return "support"
+    return "core"
+
+
 def make_referee_prompt(mode_label: str, focus_bullets: list[str]) -> str:
     bullets = "\n".join(f"> - {b}" for b in focus_bullets)
     return f"""# Adversarial External Referee Instructions (Follow Strictly)
@@ -372,10 +385,15 @@ def make_referee_prompt(mode_label: str, focus_bullets: list[str]) -> str:
 def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     all_lean = sorted((ROOT / "TheoryLab").rglob("*.lean"))
-    sub_lean = sorted(LEAN_DIR.glob("*.lean"))
+    nn_lean = sorted(LEAN_DIR.glob("*.lean"))
+    support_lean = sorted((ROOT / "TheoryLab" / "Support").glob("*.lean")) if (ROOT / "TheoryLab" / "Support").exists() else []
+    archive_lean = sorted((ROOT / "TheoryLab" / "Archive").glob("*.lean")) if (ROOT / "TheoryLab" / "Archive").exists() else []
 
     ok, violations = check_integrity(all_lean)
-    modules = parse_modules(sub_lean)
+    modules = parse_modules(nn_lean)
+    support_mods = parse_modules(support_lean)
+    archive_mods = parse_modules(archive_lean)
+    all_parsed = modules + support_mods + archive_mods
     recent_10 = get_recent_modules(modules, limit=10)
 
     branch = run_git(["rev-parse", "--abbrev-ref", "HEAD"]) or "main"
@@ -384,9 +402,9 @@ def main() -> int:
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
     counts = Counter(m.prefix for m in modules)
-    total_theorems = sum(len(m.theorems) for m in modules)
-    total_lemmas = sum(len(m.lemmas) for m in modules)
-    total_lines = sum(m.line_count for m in modules)
+    total_theorems = sum(len(m.theorems) for m in all_parsed)
+    total_lemmas = sum(len(m.lemmas) for m in all_parsed)
+    total_lines = sum(m.line_count for m in all_parsed)
 
     framework_text = (TOPIC_DIR / "FRAMEWORK.md").read_text(encoding="utf-8") if (TOPIC_DIR / "FRAMEWORK.md").exists() else ""
     integrity_line = (
@@ -417,23 +435,40 @@ def main() -> int:
             "Identify the 3 highest-leverage blind spots and propose 3 sharp next conjectures.",
         ],
     )
-    index_lines = ["## Full Module Catalog (Grouped by Pillar, Proof Bodies Stripped)\n"]
+    index_lines = ["## Module Catalog (3-Shelf Organization — Boilerplate Collapsed)\n"]
+    index_lines.append("### 🎯 Shelf 1 — Core ML Theory Spine & Flagship Research Theorems\n")
     for pref, label in [
         ("C", "Pillar 1 (`C`) — Core Sub-Riemannian Base"),
-        ("E", "Pillar 2 (`E`) — Linear Matrix Geometry (CLOSED)"),
         ("A", "Pillar 4 (`A`) — Nonlinear & Architecture Primitives"),
-        ("O", "Pillar 3 (`O`) — Optimizers & Large-Step Stability"),
+        ("O", "Pillar 3 (`O`) — Optimizers & Stochastic Dynamics"),
         ("D", "Pillar 5 (`D`) — Long-Time Dynamics & Generalization"),
-        ("M", "Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field)"),
+        ("M", "Macro Layer (`M`) — Macroscopic Effective Theory"),
     ]:
-        pmods = sorted([m for m in modules if m.prefix == pref], key=lambda x: x.number)
+        pmods = sorted(
+            [m for m in modules if m.prefix == pref and classify_shelf(m) == "core"],
+            key=lambda x: x.number,
+        )
         if not pmods:
             continue
-        index_lines.append(f"### {label} ({len(pmods)} modules)")
+        index_lines.append(f"#### {label} ({len(pmods)} core modules)")
         for m in pmods:
             short_title = m.title[:110] + ("…" if len(m.title) > 110 else "")
             index_lines.append(f"- **`{m.module_id}`** ({len(m.theorems)} thms): {short_title}")
         index_lines.append("")
+
+    e_mods_cnt = counts["E"]
+    index_lines.append(f"### 📚 Shelf 2 — Supporting Math & Systems Library ({len(support_mods)} unnumbered Support + {e_mods_cnt} sealed `E` modules)")
+    index_lines.append(
+        f"- `TheoryLab/Support/` ({len(support_mods)} unnumbered files: systems/serving accounting & classical math/CS utilities) "
+        f"+ sealed linear matrix geometry `E01–E25` ({e_mods_cnt} files). "
+        "Retained for `import` reuse (e.g., `BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`); stripped of `A/O/D/M` numbers."
+    )
+    index_lines.append("")
+    index_lines.append(f"### 📦 Shelf 3 — Archived Boilerplate Stretch (`TheoryLab/Archive/`, {len(archive_mods)} files — Collapsed)")
+    index_lines.append(
+        "- Rounds 16–27 repetitive Jacobian/Muon/PAC/exp/log wrapper stretch moved out of `NNSubRiemannian/` and stripped of active sequence numbers. Kept compiled for import compatibility only."
+    )
+    index_lines.append("")
 
     recent2_block = ["## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)\n"]
     for m in recent_10[:2]:

@@ -4,7 +4,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic
 import TheoryLab.NNSubRiemannian.A19MeanCenterLoRAAndSoftplusRes
 import TheoryLab.NNSubRiemannian.A22LSEShiftTropicalAndBlock
-import TheoryLab.NNSubRiemannian.M22LSEDualityAndEnsemble
+import TheoryLab.Support.LSEDualityAndEnsemble
 import TheoryLab.NNSubRiemannian.O19ProjSubgradNS3IterAndCond
 import TheoryLab.NNSubRiemannian.O20CoCoerciveFWAndKLProx
 

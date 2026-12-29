@@ -6,7 +6,7 @@ import TheoryLab.NNSubRiemannian.D15KLDPIInfoNCEAndRobbinsMonro
 import TheoryLab.NNSubRiemannian.D18BrierAndPolyakRuppert
 import TheoryLab.NNSubRiemannian.O20CoCoerciveFWAndKLProx
 import TheoryLab.NNSubRiemannian.O21ProxComplexityAndRoPEGauge
-import TheoryLab.NNSubRiemannian.M20TP3DPrefixAndMI
+import TheoryLab.Support.TP3DPrefixAndMI
 
 /-!
 # D21 (`D15 × D18 × D19 × D20 × O20 × O21 × O22 × M20` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5`):

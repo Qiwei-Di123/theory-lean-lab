@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `da3e8df`, committed `2026-12-29 06:53:19 +0000`)
-- **Generated**: `2026-12-29 06:58 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 255 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `255` Lean files (`230,329` lines), **`1575`** public `theorem` declarations, **`893`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=56 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=56 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `main` @ `43f1ae4`, committed `2026-12-28 22:23:28 -0800`)
+- **Generated**: `2026-12-29 07:17 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 253 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `253` Lean files (`222,296` lines), **`1565`** public `theorem` declarations, **`853`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=34 (Architecture) | `O`=36 (Optimizers) | `D`=34 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=90
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -50,8 +50,10 @@ $$S_\theta(a, b) := P_{V_\theta}\big((\nabla^2 h_a(\theta)) X_b(\theta)\big) = S
 where $S_\theta^+$ is symmetric in $(a, b)$ and $S_\theta^-$ is skew-symmetric in $(a, b)$.
 
 ## 3. Core Theoretical Claims to Test & Verify in Lean 4
-1. **Closure / Riemannian Submersion**: Gradient flow closes locally on $M = \Phi(\Theta)$ iff $S_\theta^+ \equiv 0$.
-2. **Holonomy & 2nd-Order Feature Learning**: Vertical Lie bracket $P_V[X_u, X_v] = -2 S_\theta^-(u, v)$, and a small control loop shifts $K_\theta^{(2)}$ by $-4\,\delta A\,\langle S_\theta^+, S_\theta^-\rangle_\Theta$.
+1. **Closure / Riemannian Submersion**: On a connected regular fiber component, gradient flow closes locally on $M = \Phi(\Theta)$ iff $S_\theta^+ \equiv 0$ (note: non-trivial closure can still hold when extended by conserved initialization state such as imbalance $C$).
+2. **Holonomy & 2nd-Order Feature Learning (Projected onto Output Fiber)**: Vertical Lie bracket $P_V[X_u, X_v] = -2 S_\theta^-(u, v)$, and the full kernel Lie derivative obeys
+   $$DK_\theta[[X_u, X_v]](a, b) = -4\,\langle S_\theta^+(a, b), S_\theta^-(u, v)\rangle_\Theta + DK_\theta[P_H[X_u, X_v]](a, b)$$
+   (`C05.fderiv_ntk2_lieBracket_decomp`). **Critical qualification**: the pure holonomy shift $-4\,\delta A\,\langle S_\theta^+, S_\theta^-\rangle_\Theta$ governs *function-space-closed loops* (or updates projected back onto the same output fiber $\Pi : \theta \mapsto \mathcal{F}_0$); without cancelling $P_H[X_u, X_v]$, total drift and vertical holonomy can even have opposite signs (e.g., $\Phi(a,u,v)=(a\tanh u, a\tanh(u+v))$ gives $-3/4$ vs. $+9/13$; target of flagship `A58`).
 3. **Mirror Descent / Hessian Geometry Obstruction**: On closed invertible regions ($g = (K^{(2)})^{-1}$), $P_H[X_u, X_v] \equiv 0 \iff g = \nabla^2 \psi$ (static mirror-descent potential exists).
 4. **2-Layer Matrix Factorization ($\Phi(W_1, W_2) = W_2 W_1$) Trichotomy**: Exact Lyapunov equation $\{M_s, W_1 W_1^\top + W_2^\top W_2\} = [C, M_a]$ with imbalance $C = W_1 W_1^\top - W_2^\top W_2$, separating diagonal linear, balanced ($C = cI_r$), and unbalanced ($C \neq cI_r$) regimes.
 5. **RMSNorm / LayerNorm Radial Fiber Theorem**: Radial vertical direction $V_{\text{rad}} = (W, 0)$ satisfies $\langle V_{\text{rad}}, S^+ \rangle = -K_W^{(2)}$ and $\langle V_{\text{rad}}, S^- \rangle \equiv 0$.
@@ -74,11 +76,24 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`M`** | **Macroscopic Effective Theory & Natural Assumptions** (Post-NTK / Post-Mean-Field) | `M01` (Finite-Width Modular Operator Geometry), `M02` (Representation-Space Gram Closure & NFA), `M03` (Fast-Slow Two-Timescale Fiber Dynamics), `M04` (Structured Data Scaling Laws & SNR Separation), ... |
 | **`P`** | **Real-Paper Counterparts** (Paper, reserved) | `P01, P02, ...` (rigorous counterparts to user-supplied ML papers) |
 
-### Open-Ended Multi-Tier Exploration & Anti-Boilerplate Policy
-- **Open-Ended Frontier Map (NOT a Closed Checklist)**: The original 20 Level-1 boxes (`A-1..5`, `O-1..5`, `D-1..5`, `M-1..5`) were only a *first-pass scaffold* and are now complete (`✅ SOLID`). Exploration is now **widened to Level 2+ Deep Frontiers** (`A-6..9`, `O-6..9`, `D-6..9`, `M-6..9`), and the Theorist is **freely encouraged to add brand-new rows (`X-10+`)** whenever genuinely new theoretical territories emerge.
-- **No Boilerplate / No Repetitive Wrapper Pipelines**: Do NOT repeat mechanical templates (such as Rounds 17–27's `Jacobian → Muon ball → exp-rate entry → log entry cert` loop). Every new module must bring genuine mathematical novelty (a new mechanism, phase transition, separation, exact duality, or multi-step dynamical phenomenon).
-- **Balanced Rotation Across `{A, O, D, M}`**: Never run two consecutive modules in the same pillar prefix; rotate freely across open frontiers and cross-pillar bridges.
-- **Sealed Pillars**: `C` (`C01–C06`) is the established base; `E` (`E01–E25`) is **CLOSED** — never queue `E26+`.
+### Post-Review Focused Policy & Physical 3-Shelf Directory Layout (`2026-12-28` Reset & Number Reclamation)
+Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12-28_system_audit.md`), unimportant boilerplate and off-axis classical-math modules have been **physically moved out of `TheoryLab/NNSubRiemannian/` and stripped of `A/O/D/M` numbers**, rolling back the active sequence numbers contiguously (full old→new map in `docs/review/renumber_map.json`):
+
+1. **🎯 Shelf 1 — Core ML Theory Spine (`TheoryLab/NNSubRiemannian/`)**:
+   - `C01–C06` (Core Base), `E01–E25` (Sealed Linear Matrix Geometry), and compacted Core tracks:
+     - **`A01–A34`** (next flagship: **`A35`**, rolled back from `A58`)
+     - **`O01–O36`** (next flagship: **`O37`**, rolled back from `O58`)
+     - **`D01–D34`** (next flagship: **`D35`**, rolled back from `D58`)
+     - **`M01–M28`** (next flagship: **`M29`**, rolled back from `M57`)
+2. **📚 Shelf 2 — Supporting Math & Systems Library (`TheoryLab/Support/`, 41 unnumbered files)**:
+   - Systems/serving accounting (`SpecRooflinePPL`, `TP3DPrefixAndMI`, etc.) + broad classical-math/CS utilities (`BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`, `LaSalleMehlerJacksonNoether`, etc.). Importable whenever needed, but **no `A/O/D/M` sequence numbers** and **NOT** counted as core ML milestones.
+3. **📦 Shelf 3 — Archived Boilerplate Stretch (`TheoryLab/Archive/`, 47 files `Arc_*`)**:
+   - Rounds 16–27 repetitive Jacobian/Muon/PAC/exp/log wrapper stretch. Retained only for Lean import compatibility; collapsed in catalog & review packets.
+
+**Archive & Number-Reclamation Rule**:
+- Whenever future reviews deem certain numbered modules unimportant or off-axis, move them to `TheoryLab/Archive/` or `TheoryLab/Support/` and **roll back the remaining `A/O/D/M` sequence numbers** cleanly (`scripts/reclaim_numbers.py`).
+- **FREEZE horizontal expansion** until the 3 Flagship Conjectures (**`A35`**, **`O37`**, **`D35`**) are genuinely completed.
+- **Strict `SOLID` Gate**: A capability is `✅ SOLID` only when its core behavioral hypotheses are actually discharged for a concrete neural network and optimizer — not merely proved conditionally on an assumed inequality.
 
 ### Pillar Summaries
 1. **Pillar 1 (`C`)**: *Established* for Euclidean gradient flow; generalized to non-Euclidean steepest descent in `O02` and finite-width operator norms in `M01`.
@@ -100,7 +115,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
    - `D04`: Global non-convex PL convergence, discrete LR schedule convergence-vs-stagnation (`∑ η_k = ∞` vs. `< ∞`), and WSD Stable-phase noise floor vs. exact `O(1/n)` Decay-phase telescoping.
 6. **Macroscopic Effective Theory Layer (`M01–M04`) — Post-NTK / Post-Mean-Field Natural Assumptions**:
    - `M01`: Finite-width intrinsic RMS-to-RMS operator geometry (proving NTK is a Euclidean metric artifact, `μP` = finite-width modular operator scaling, and width-and-depth-independent modular composition bounds).
-   - `M02`: Representation-space / Gram-matrix order-parameter closure (exact width-independent closed ODE for `(P, M₁, M₂)`, exact Neural Feature Ansatz `M₁² = AGOP` iff `C = 0`, and low-rank data subspace invariance).
+   - `M02`: Representation-space / Gram-matrix order-parameter closure (exact width-independent closed ODE for `(P, M₁, M₂)`, exact Neural Feature Ansatz `M₁² - Pᵀ P = W₁ᵀ C W₁`, yielding `M₁² = AGOP` **when** `C = 0` — note converse requires full row rank of `W₁`, as shown by `W₁ = diag(1,0), W₂ = I₂` — and low-rank data subspace invariance).
    - `M03`: Fast-horizontal / slow-vertical two-timescale singular perturbation (global `O(ε)` adiabatic trapping tube and Tikhonov slow-manifold shadowing over `O(1/ε)` slow time).
    - `M04`: Structured data geometry (first-principles two-sided Neural Scaling Law `c_lo t^{-(b-1)/a} ≤ L_M(t) ≤ c_hi t^{-(b-1)/a}` for power-law spectral data and spiked signal-before-noise early-stopping window).
 
@@ -113,26 +128,26 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 
 | ID | Pillar | Core Foundational Capability | Status | Current Modules & Remaining Gap |
 | :--- | :---: | :--- | :---: | :--- |
-| **`A-1`** | `A` | Softmax, Cross-Entropy & QK-Norm Attention Geometry | ✅ SOLID | `A01, A04, A08, A11` — Fisher-Rao, sharp `1/2` smoothness, QK-Norm lock, label smoothing vs. margin growth, FlashAttention online-softmax monoid, AND `A11` Gemma-2 `c·tanh(z/c)` soft-capping (`1`-Lip, exact `p_i ≤ e^{2c}… |
-| **`A-2`** | `A` | Positional Encoding & Relative Gauge (`RoPE`) | ✅ SOLID | `A05, A09, A12, A13` — `SO(2)^F` invariance, infinite-context QK-Norm compatibility, Dirichlet decay, conformal breaking, `A12` `ALiBi` exact two-sided decay sandwich/tail/slope hierarchy, AND `A13` `NTK`-aware `RoPE` ba… |
-| **`A-3`** | `A` | Deep Residual + Pre-Norm / Post-Norm Propagation | ✅ SOLID | `A03, A06, A08, A09, A10, A13, A14, A15` — `radNorm`, Post/Pre-Norm, `DyT`, `LoRA`/`rsLoRA`/`DoRA`, dropout `p^L`, `LayerNorm` affine invariance, AND `A15` `RMSNorm` positive-scale invariance, Pythagorean variance split,… |
-| **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | ✅ SOLID | `A02, A07, A11, A14, A15` — multi-neuron competition, `SwiGLU` conservation & indefinite Hessian, `SiLU` `-1` floor, `ReLU`/`LeakyReLU`, AND `A15` symmetric-CDF `GELU`/`SiLU` exact odd/even decomposition & cone bounds! |
-| **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | ✅ SOLID | `A07, A08, A09, A12, A13, A14, A15, M12` — causal/`<BOS>` sink, multi-head, MoE, Mamba-2 SSD, FlashAttention, `GQA`, weight-tying & KV AI, `MLA` `64×` absorption, `SWA` KV cap, AND `A15` `Mixture-of-Depths` exact `C/T` F… |
-| **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID | `O02, O04, O07, O11, O12, O13, O15, M01` — Finsler/Newton-Schulz polar trap + rectangular polar decomposition, `RMS→RMS`/`ℓ₁→RMS`/`RMS→ℓ₂` dualities, `Lion` `ℓ_∞` sign-momentum trust region & absorbing box (`O11`), unifi… |
-| **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | ✅ SOLID | `O03, O06, O09, O10, O11, O13, O14, O15` — GD `2/η` EoS + Heavy-Ball `2(1+β)/η` + Nesterov `NAG` `2(1+β)/(1+2β) ↓ 4/3`, 2D nonlinear self-stabilization, `SAM`, `O13` linear-warmup endpoint iff, `O14` Armijo backtracking… |
-| **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | ✅ SOLID | `O01, O05, O10, O12, O14` — arbitrary-block/dim `Ω(κ log(1/ε))` GD slowdown vs. SignSGD/Adam, `O10` bias-correction ratio & damping threshold, `O12` `Adafactor` rank-1 factorization & cosine decay, AND `O14` exact `ε = 0… |
-| **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | ✅ SOLID | `E02, D04, O05, O13, O14` — `σ²/B` scaling, `η*(B)`, McCandlish critical batch, `O13` gradient accumulation vs. micro-clip erasure, AND `O14` `Polyak–Ruppert` exact Polyak–Juditsky cancellation `v_∞(1+a)/(1-a) = σ²/λ²` &… |
-| **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | ✅ SOLID | `E04, E07, O01, O08, O09, O10, O15` — exact intrinsic `η_eff = η / ‖W‖`, `ε = 0` EMA scale invariance & Kingma-Ba Cauchy-Schwarz norm bound, zero-mean-leakage `r_*`, persistent-leakage absorbing ball, WSD & Cosine schedu… |
-| **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | ✅ SOLID | `D01, D02, D06, D07, D08, D14` — multi-mode logistic/power-law staircase, Lazy-vs-Rich NTK drift/travel/nuclear-norm, uniform-in-time NTK bounds, AND `D14` exact spectral-bias hitting time `t_m = log(r_0/ε)/λ_m`, ratio `… |
-| **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | ✅ SOLID | `D03, A06, A07, D11, D13` — Rayleigh-Oja, Dobrushin `(1-m)^L`, doubly-stochastic collapse, `α = 1/L` ResNet floor, `tanh` pitchfork, `D11` Simplex `ETF`, AND `D13` softmax temperature scaling (`τ > 0` order-preserving, `… |
-| **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | ✅ SOLID | `D04, D08, D09, D10, D11, D13, D14` — global PL, `∑ η_k`, WSD floor & `O(1/n)` decay, `SWA`/`EMA` crossover, OU Gibbs, cosine symmetry, Bregman three-point identity, AND `D14` linear-decay cooldown exact sums, variance-t… |
-| **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | ✅ SOLID | `D05, D07, D08, D09, D12, D13, D14` — min-norm, bias-variance, Woodbury benign overfitting, Grokking, Ridge `λ*`, max-margin, `DPO` Gibbs optimum & `Z`-cancellation, AND `D14` general inner-product-space model-soup exact… |
-| **`D-5`** | `D` | Slow-Manifold Fiber Drift & Grokking Beyond 1D | ✅ SOLID | `D01, O06, D07, D09, D10, D12` — slow-manifold drift, bilinear valley `-η³ s_k³ σ_k²` label-noise drift, `AdamW` Grokking `Ω(μ/λ)` plateau, `SWA`/`EMA` variance reduction, `D10` finite-step sharpness repulsion & basin-se… |
-| **`M-1`** | `M` | Finite-Width Intrinsic Operator Geometry & Width/Depth Scaling (`μP`) | ✅ SOLID | `M01, M11` — `RmsOpLe ↔ SpecLe`, NTK artifact proof, finite-width `μP`, `L`-layer `e^η - 1` budget, AND `M11` exact Yang–Hu `abc`-parametrization characterization (`c_v - b_v = 1/2`), strict `μP`/`NTK`/`SP` width-`n` lim… |
-| **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | ✅ SOLID | `M02, M05, M11` — exact linear closure + general `(m, d, N, σ)` nonlinear residual (`σ''`), generalized NFA/AGOP master identity, AND `M11` arbitrary rectangular `(k, m, d)` active-cone exact `AGOP = c • NFM` & universal Loewner PSD dominance `0 ≤ vᵀ AGOP v ≤ L₂ vᵀ NFM v` for ANY mask `|s_i| ≤ 1`! |
-| **`M-3`** | `M` | Multi-Timescale Fast-Slow Singular Perturbation & Adiabatic Fiber Reduction | ✅ SOLID | `M03, M07` — upgraded from 1D scalar to ANY real inner product space `E` (incl. `r × r` Frobenius imbalance space), time-varying non-symmetric/nonlinear coercive restoring fields `⟪r, F t r⟫ ≥ k_min ‖r‖²`, operator-pertu… |
-| **`M-4`** | `M` | Data–Capacity–Compute Macro Scaling Laws (`N, D, C` & Sample Complexity) | ✅ SOLID | `M04, D05, M08, M09, M10, M12, A12, M13, M15` — two-sided `L(N, T)`, Chinchilla, Muennighoff, `IsoFLOP`, sparse `MoE`, KV AI, Llama-3 inference-aware overtraining, quantization outlier amplification, AND `M15` exact `Roo… |
-| **`M-5`** | `M` | In-Context Learning (ICL) & Compositional / Hierarchical Data Structure | ✅ SOLID | `M06, M08, M09, M10, M13, M14, M15` — linear-attention ICL GD, parity separation, causal induction head, Best-of-`N` `KL`/`pass@k`, `GRPO` affine-invariant advantage, max-entropy ceiling, Bernoulli `Pinsker`, AND `M15` e… |
+| **`A-1`** | `A` | Softmax, Cross-Entropy & QK-Norm Attention Geometry | ✅ SOLID (component-level) | `A01, A04, A08, A11` — Fisher-Rao, sharp `1/2` smoothness, QK-Norm lock, label smoothing vs. margin growth, FlashAttention online-softmax monoid, Gemma-2 soft-capping. |
+| **`A-2`** | `A` | Positional Encoding & Relative Gauge (`RoPE`) | ✅ SOLID (symmetry-level) | `A05, A09, A12, A13` — `SO(2)^F` invariance, infinite-context QK-Norm compatibility, Dirichlet decay, conformal breaking, `ALiBi` decay, `NTK`-aware `RoPE`. |
+| **`A-3`** | `A` | Deep Residual + Pre-Norm / Post-Norm Propagation | 🟡 PROTOTYPE | `A03, A06, A08–A10, A13–A15` — deterministic propagation envelopes; open: trained residual stack signal & gradient conditioning along optimization trajectories. |
+| **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | 🟡 PROTOTYPE | `A02, A07, A11, A14, A15` — activation identities & symmetric bifurcations; open: generic trained multi-neuron feature specialization (`D58`). |
+| **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57` — structural equivalences & LTI SSM identities; open: learned routing & input-dependent selective-SSM stability under non-commuting matrices. |
+| **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID (norm duality) | `O02, O04, O07, O11–O13, O15, M01` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `SignSGD` `ℓ_∞` duality; open: coupled multi-step trajectories. |
+| **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15` — scalar spectral thresholds & 2D self-stabilization; open: rotating eigenspaces & high-D state-dependent curvature. |
+| **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14` — diagonal/independent blocks; open: non-commuting curvature coupled with adaptive second-moment state `(m_t, v_t)`. |
+| **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O39` — variance scaling & quadratic critical batch; open: trajectory-dependent sampling & anisotropic covariance transport (`O58`). |
+| **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01, O08–O10, O15` — `ε = 0` scale invariance & prescribed leakage bounds; open: self-consistent evolution of `ε > 0` leakage along training. |
+| **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14` — independent modes & 1D/linear trajectories; open: generic coupled nonlinear phase transition (`D58`). |
+| **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03, A06, A07, D11, D13` — Rayleigh-Oja, Dobrushin contraction, `α = 1/L` floor, Simplex ETF; open: coupled trained attention+MLP multi-layer dynamics. |
+| **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | ✅ SOLID (conditional analysis) | `D04, D08–D11, D13, D14` — conditional PL convergence, `∑ η_k` dichotomy, WSD noise floor & exact `O(1/n)` / linear cooldown variance laws. |
+| **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14` — linear min-norm interpolation, model soups, Gibbs identities; open: population risk of an adaptively trained nonlinear network (`D58`). |
+| **`D-5`** | `D` | Slow-Manifold Fiber Drift & Grokking Beyond 1D | 🟡 PROTOTYPE | `D01, O06, D07, D09, D10, D12` — optimization plateau & fiber movement; open: stochastic anisotropic fiber drift (`O58`) & delayed test-accuracy transition. |
+| **`M-1`** | `M` | Finite-Width Intrinsic Operator Geometry & Width/Depth Scaling (`μP`) | 🟡 PROTOTYPE | `M01, M11` — dimensionally consistent update rules & `abc`-parametrization; open: proving multi-step feature-evolution limits for trained finite networks. |
+| **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | 🟡 PROTOTYPE | `M02, M05, M11` — exact linear closure (`C = 0 → M₁² = AGOP`, converse needs full row rank) & nonlinear `σ''` obstruction; open: controlling/eliminating closure residual. |
+| **`M-3`** | `M` | Multi-Timescale Fast-Slow Singular Perturbation & Adiabatic Fiber Reduction | ✅ SOLID (abstract coercive) | `M03, M07` — Hilbert-space adiabatic trapping tube & `O(1/ε)` Tikhonov shadowing conditional on coercivity; open: discharging coercivity on concrete networks (`O58`). |
+| **`M-4`** | `M` | Data–Capacity–Compute Macro Scaling Laws (`N, D, C` & Sample Complexity) | 🟡 PROTOTYPE | `M04, D05, M08–M10, M12, M13` — scaling laws from prescribed power-law spectra; open: explaining spectral emergence & separating systems accounting (`M15–M23`). |
+| **`M-5`** | `M` | In-Context Learning (ICL) & Compositional / Hierarchical Data Structure | 🟡 PROTOTYPE | `M06, M08–M10, M13, M14` — constructed ICL circuits & static depth separations; open: proving gradient descent discovers the circuit from finite samples. |
 
 ### 6.2 Level 2+ Deep & Unexplored Frontiers (Open-Ended — Freely Extensible to `X-10+`!)
 
@@ -205,14 +220,14 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`M-21`** | `M` | MacWilliams Coding Duality (`M-16` Closed!), Alon Combinatorial Nullstellensatz / Chevalley–Warning / Cauchy–Davenport (`M-17` Closed!), Le Cam / Poisson Stein / `stdGaussN` Laurent–Massart `χ²_d`, & Efron–Stein / Paley–Zygmund / Bhatia–Davis | 🟡 PROTOTYPE | `M56` (251st Lean file, **2,414 verified declarations!** — opens Tier-21!) — arbitrary binary linear codes `|C|·|C⊥|=2^n`, `(C⊥)⊥=C`, exact **MacWilliams identity** `W_{C⊥}(x,y)=(1/|C|)W_C(x+y,x-y)`, self-dual invariance & **`M51.HasMinDist`** parity-check iff; **Alon (1999) Combinatorial Nullstellensatz** (any field `K`, `deg f ≤ ∑ t_i`), **Chevalley–Warning** (any finite field `F`, + second-zero corollary), & **Cauchy–Davenport** `min p (|A|+|B|-1) ≤ |A+B| `; **Poisson Stein** iff, **Le Cam** `TV(∑Ber(p_i), Poi(λ)) ≤ ∑ p_i²` (all `n`, `p_i∈[0,1]`), & true `MeasureTheory` `d`-D Gaussian `stdGaussN d` **Laurent–Massart `χ²_d` sub-gamma CGF & `e^{-x}` tails** (`1 ≤ d` lower-t… |
 | **`A-21`** | `A` | Tustin SSM / Lyapunov / `H₂` / Hankel (`A57 × A54`), Lovász `ϑ` & Exact `Θ(C₅) = √5` (`A57 × A47`), Tropp OMP `ERC` & Khatri–Rao / Kruskal `R = 2` (`A57 × A44`), & `fwht` / Cooley–Tukey FFT (`A57 × A49`) | 🟡 PROTOTYPE | `A57` (252nd Lean file, **2,418 verified declarations!** — opens Tier-21 pillar `A`!) — scalar/matrix bilinear Tustin transform (`Re(s) < 0 ↔ ‖z‖ < 1`, continuous↔discrete Lyapunov `iff`), 2nd-order Jury/Schur–Cohn `iff`, discrete Lyapunov series/uniqueness/PSD/`H₂` Parseval norm (reusing `A54.ctrlGramian`), Hankel similarity invariance & 1D balanced truncation `≤ 2 σ_H`; finite-graph Lovász sandwich `α(G) ≤ ϑ(u, c) ≤ χ̄(G)`, strong-product submultiplicativity, Lovász–Hoffman spectral bound (`0 ≤ d`, reusing `A47`), and exact **Shannon capacity `Θ(C₅) = √5`** (`α(C₅) = 2, α(C₅ ⊠ C₅) = 5, α(C₅^⊠(2k)) = 5^k, IsGreatest`); Tropp (2004) OMP `ERC < 1` strict step-wise selection, coherence bridge `(2|S| - 1) μ < 1 → IsUnit(det G_S) ∧ ERC < 1` (reusing `A44.gramEntry`, closing `A44` greedy gap!), Khatri–Rao Kruskal rank `min R (k_A + k_B - 1) ≤ kRank(A ⊙ B)` & exact `R = 2` CP-tensor uniqueness over ANY field `K`; Sylves… |
 | **`D-21`** | `D` | Barbalat/LaSalle/Chetaev & Global Damped Pendulum, OU Fokker–Planck Hermite/Mehler, Jackson Product-Form & Ehrenfest (`D57 × D45`), & Euler–Lagrange/Noether/Kepler + Roughgarden–Tardos `4/3` PoA (`D57 × D51`) | 🟡 PROTOTYPE | `D57` (253rd Lean file, **2,422 verified declarations!** — opens Tier-21 pillar `D`!) — Barbalat's lemma + bounded-deriv corollary, LaSalle Invariance Principle in any `MetricSpace E` (`∀ y ∈ K, φ 0 y = y` semiflow ident… |
-| **`O-21`** | `O` | Moreau–Yosida & Rockafellar PPA (`O57 × O47`, `O-12` Closed!), Discounted MDP Bellman / VI / PI (`O57 × O37`), Shapley Uniqueness & Bondareva–Shapley Core (`O57 × O50`), & Regular Myerson / Bulow–Klemperer + Full Hungarian Loop (`O57 × O52 × O56`, `O52`/`O56` Closed!) | 🟡 PROTOTYPE | `O57` (254th Lean file, **2,427 verified declarations!** — completes Tier-21 quartet `{M-21, A-21, D-21, O-21}`!) — arbitrary-`E` Moreau–Yosida envelope (`IsGLB`, quad growth, `1/γ`-smooth `HasFDerivAt`, convexity, argmi… |
-| **`M-22`** | `M` | Krawtchouk & Delsarte (1973) LP Bound (`M-16` Closed!), Method of Types / Sanov / Gibbs Conditioning (`M57 × D40`), Sharp `n² - 2n + 2` BvN (`M-18` Closed!), & Algorithmic Moser–Tardos LLL (`M-17` Closed!) — **255th Lean File & 8,000 Jobs!** | 🟡 PROTOTYPE | `M57` (255th Lean file milestone, **8,000/8,000 Lake jobs, 2,472 verified declarations!** — opens Tier-22!) — binary Krawtchouk genfun/character-sum (`M56.binPair`/`binWt`)/orthogonality/symmetry, arbitrary nonlinear code dual nonnegativity `A_k' ≥ 0`, exact `M56.weightEnum` MacWilliams compatibility, full **Delsarte (1973) LP coding bound** (`M51.HasMinDist`) & Plotkin recovery (closing `M-16`'s LP gap!); Stirling-free empirical type-class sandwich `(n+1)^{-|𝒳|} e^{n H(P)} ≤ |T(P)| ≤ e^{n H(P)}`, exact `Q^n(T(P))` law, non-asymptotic **Sanov** upper/lower bounds, boundary-safe `I`-projection Pythagorean theorem (`P* a = 0 → P a = 0`), & **Gibbs Conditioning Principle** (reusing `D40.finite_pinsker`… |
 
 ---
 
-## Full Module Catalog (Grouped by Pillar, Proof Bodies Stripped)
+## Module Catalog (3-Shelf Organization — Boilerplate Collapsed)
 
-### Pillar 1 (`C`) — Core Sub-Riemannian Base (6 modules)
+### 🎯 Shelf 1 — Core ML Theory Spine & Flagship Research Theorems
+
+#### Pillar 1 (`C`) — Core Sub-Riemannian Base (6 core modules)
 - **`C01`** (8 thms): C01: Matrix Factorization `Φ(W₁, W₂) = W₂ W₁` — Balance Conservation & Imbalance Invariance
 - **`C02`** (20 thms): C02: Matrix Factorization `Φ(W₁, W₂) = W₂ W₁` — Exact Lyapunov Holonomy Equation
 - **`C03`** (10 thms): C03: RMSNorm / 0-Homogeneous Radial Vertical Fiber Identity
@@ -220,34 +235,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`C05`** (13 thms): C05: Proposition 2 — Horizontal Curvature & Infinitesimal Holonomy Shift
 - **`C06`** (8 thms): C06: Proposition 3 — Mirror Descent / Hessian Integrability Obstruction
 
-### Pillar 2 (`E`) — Linear Matrix Geometry (CLOSED) (25 modules)
-- **`E01`** (12 thms): E01: 2-Layer Nonlinear Network — Activation Curvature `σ''` & Holonomy
-- **`E02`** (20 thms): E02: Discrete SGD & Mini-Batch Baker–Campbell–Hausdorff (BCH) Vertical Drift
-- **`E03`** (30 thms): E03: Full Pre-Norm Transformer Block (`RMSNorm + Attention + SwiGLU + Residual`)
-- **`E04`** (24 thms): E04: Real-Training Symmetry Breaking — Weight Decay, Differential LR, Rotational Equilibrium & `ε > 0` RMSNorm
-- **`E05`** (24 thms): E05: Arbitrary-Depth `L`-Layer Linear Networks — Balance Conservation, Weight Decay, Differential LR & Balance…
-- **`E06`** (7 thms): E06: Converse Poincaré Lemma on Star-Shaped Open Sets — Closing Claim 3 (C06) into a Full `iff`
-- **`E07`** (27 thms): E07: Optimizer-Dependent Rotational Equilibrium, Global Multi-Step Convergence & Radial/Balance Leakage
-- **`E08`** (18 thms): E08: Exact Discrete Muon Geometry — Spectral-Norm `1/λ` Envelope, Anisotropic & 2-Step Balance Breaking, and 3…
-- **`E09`** (25 thms): E09: Arbitrary-Depth `L`-Layer Linear Holonomy — Moment-Map Adjoint, Tridiagonal Lyapunov System & Pure `∏ O(d…
-- **`E10`** (20 thms): E10: Arbitrary-Depth `L`-Layer Linear `S⁺ / S⁻` Orthogonal Duality, Zero-Holonomy Balanced Law & Isotropic SGD…
-- **`E11`** (18 thms): E11: Universal `L`-Layer Balanced Isotropic SGD U-Shaped Norm Profile & `L = 2` Geometric Self-Balancing
-- **`E12`** (18 thms): E12: Factorization Mirror-Descent Trichotomy — Diagonal KL / Arcsinh / Tsallis vs. `SPD(2)` Bures-Wasserstein …
-- **`E13`** (14 thms): E13: All-Depth `L ≥ 2` `SPD(2)` No-Mirror-Descent Theorem (Exact Codazzi Obstruction Formula)
-- **`E14`** (14 thms): E14: Canonical All-Depth `SPD(2)` `L`-th Root, Scalar-Point Codazzi Flatness & Unconditional No-Mirror-Descent
-- **`E15`** (11 thms): E15: Universal All-Depth `L ≥ 2`, All-Dimension `SPD(n)` (`n ≥ 2`) No-Mirror-Descent Theorem
-- **`E16`** (17 thms): E16: Scalar-Imbalance `L = 2` Matrix Arcsinh Phase Transition & Global `Sym(n)` Nowhere-Mirror-Descent
-- **`E17`** (16 thms): E17: Diagonal `L = 2` Arcsinh Q-Potential Implicit Bias (`ℓ₂ ↔ ℓ₁` Phase Transition) & Exact Matrix-vs-Spectra…
-- **`E18`** (17 thms): E18: Universal All-Depth `L ≥ 2` Daleckii-Krein Softening Ratio, Conjugate-Depth Duality & Complete `L = 2` Ar…
-- **`E19`** (13 thms): E19: Universal `SPD(n)` / `Sym(n)` Loewner Softening, Anisotropy Monotonicity of `ρ_L`, Exact Condition-Number…
-- **`E20`** (22 thms): E20: Complete `Sym(n)` Arcsinh Loewner Sandwich, Global Isospectral Alignment-Time Speedup & Exact `L ≥ 1` Spe…
-- **`E21`** (9 thms): E21: First-Principles 3D Cone Riemann Tensor, All-Depth Rank-1 Boundary Saturation (`K_link(L, 0⁺) ≡ 2`, `L² -…
-- **`E22`** (7 thms): E22: Negative Sectional Curvature & Scalar Sign-Flip Phase Transition on Unbalanced `L = 2` `Sym(2)` Arcsinh &…
-- **`E23`** (7 thms): E23: Complete All-`Sym(2)` Unbalanced `L = 2` Arcsinh Riemann Tensor, Global Non-Scalar Negative Curvature The…
-- **`E24`** (13 thms): E24: Twin Indefinite `Sym(2)` Warped Cone, Universal `-1/3` Anti-Scalar Duality, — `L = 3` Real Matrix Pullbac…
-- **`E25`** (5 thms): E25: All-Depth Balanced Indefinite Matrix Pullback, Infinite-Depth Curvature Convergence — (Outer `1 + sec²(2φ…
-
-### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (55 modules)
+#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (34 core modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -271,40 +259,19 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A21`** (4 thms): A21 (`A03 × A05 × A09 × A10 × A15 × A17 × A18 × A19 × A20 × O21` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5`):…
 - **`A22`** (4 thms): A22 (`A01 × A04 × A06 × A17 × A18 × A19 × A20 × A21 × M22` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — **120…
 - **`A23`** (4 thms): A23 (`A01 × A04 × A15 × A18 × A19 × A21 × A22 × M22 × M23` | Deepens `A-1`, `A-3`, `A-4`, `A-5` — opens Round …
-- **`A24`** (4 thms): A24 (`A01 × A03 × A05 × A16 × A18 × A22 × A23 × D23 × M24` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — opens…
-- **`A25`** (7 thms): A25 (`A01 × A03 × A05 × A16 × A23 × A24 × O25 × D24 × M25` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — opens…
-- **`A26`** (5 thms): A26 (`A04 × A07 × A11 × A22 × A23 × A24 × A25` | Deepens `A-1`, `A-3`, `A-4`, `A-5` — opens Round 18, 136th Le…
-- **`A27`** (5 thms): A27 (`A01 × A04 × A05 × A11 × A23 × A25 × A26` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — opens Round 19, 1…
-- **`A28`** (5 thms): A28 (`A11 × A24 × A25 × A26 × A27 × M20 × D15` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — opens Round 20, 1…
-- **`A29`** (4 thms): A29 (`A04 × A08 × A22 × A26 × A28 × M22` | Deepens `A-1`, `A-4`, `A-5` — opens Round 21, 148th Lean file): — `…
-- **`A30`** (4 thms): A30 (`A04 × A12 × A23 × A28 × A29` | Deepens `A-1`, `A-4`, `A-5` — **30th `A` milestone, opens Round 22, 152nd…
-- **`A31`** (3 thms): A31 (`A30 × O31 × A29 × A26 × A24` | Deepens `A-1`, `A-4`, `A-5` — **opens Round 23, 156th Lean file!**): — `S…
-- **`A32`** (3 thms): A32 (`A31 × A30 × A27 × A24` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — **opens Round 24, 160th Lean file m…
-- **`A33`** (4 thms): A33 (`A32 × A28 × A24` | Deepens `A-1`, `A-3`, `A-4`, `A-5` — **opens Round 25, 164th Lean file!**): — `SiLU` …
-- **`A34`** (4 thms): A34 (`A01 × A05 × A24 × A31 × A32` | Deepens `A-1`, `A-2`, `A-3`, `A-5` — **opens Round 26, 168th Lean file!**…
-- **`A35`** (4 thms): A35 (`A12 × A14 × A15 × A31 × A32 × A33` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — **opens Round 27, 172nd…
-- **`A36`** (5 thms): A36 (`A-7` | Level-2 Frontier: Generative Flow Matching & Rectified Flow Geometry): — Conditional Flow Matchin…
-- **`A37`** (4 thms): A37 (`A-6` | Level-2 Frontier): Permutation-Invariant Attention vs. Recurrent State-Tracking Separation
-- **`A38`** (6 thms): A38 (`A-8` | Level-2 Frontier: Equivariant, Geometric, Graph & Multimodal Architectures): — DeepSets `S_n` Equ…
-- **`A39`** (5 thms): A39 (`A-9` | Level-2 Frontier: Test-Time Compute, Looped / Universal Transformers & Adaptive Depth): — DEQ Fix…
-- **`A40`** (4 thms): A40 (`A-7` | Level-2 Deepening toward `SOLID`: Generative Models & Continuous-Time Flows): — Exact Tweedie For…
-- **`A41`** (4 thms): A41 (`A-8` | Level-2 Deepening toward `SOLID`: Equivariant, Geometric, Graph & Multimodal Architectures): — `S…
-- **`A42`** (4 thms): A42 (`A-6` | Level-2 Deepening): Dyck-1 / `a^n b^n` vs. Finite-State Automata, Associative Recall & `IP₂` Lind…
-- **`A43`** (4 thms): A43 (`A-9` | Level-2 Deepening): Contractive DEQ Parameter Sensitivity, — Anchored vs. Collapsing Looped Atten…
-- **`A44`** (4 thms): A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bo…
-- **`A45`** (4 thms): A45 (`A-11` | New Level-2 Frontier: Approximation Theory, Barron Spaces & Depth-Rate Separations): — Maurey–Ba…
-- **`A46`** (6 thms): A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence…
-- **`A47`** (3 thms): A47 (`A-13` | NEW Level-2 Frontier: Spectral Graph Theory, Expanders & Electrical Flows)
-- **`A49`** (4 thms): A49 — Harmonic Analysis, Circulant/CNN Equivariance, Donoho–Stark Uncertainty, Aliasing & Haar/FNO (`A-14`)
-- **`A50`** (4 thms): A50 (`A-15` | NEW Level-2 Frontier: Hamiltonian/Symplectic Neural Nets, Continuous Adjoint ODEs & RealNVP Flow…
-- **`A51`** (4 thms): A51 (`A-16` | NEW Level-2 Frontier: Boolean Walsh–Fourier Analysis, Bonami–Beckner Hypercontractivity, Noise S…
-- **`A52`** (15 thms): A52 (`A-17` | NEW Level-2 Frontier: RKHS/Kernel Geometry, Zaslavsky ReLU Linear-Region Bounds, Tropical Ration…
-- **`A54`** (5 thms): A54 (`A-18` | NEW Level-2 Frontier: Simplicial Hodge Decomposition & Euler–Poincaré, Finite-Group Representati…
-- **`A55`** (4 thms): A55 (`A-19` | NEW Level-2 Frontier: Cellular Sheaf Laplacians & Anti-Oversmoothing, 1-Lipschitz Orthogonal Lay…
-- **`A56`** (5 thms): A56 (`A-20` | NEW Level-2 Frontier: Hyperbolic / Poincaré Ball & Gromov `2 log 2`-Hyperbolicity, Converse Cayl…
-- **`A57`** (4 thms): A57 (`A-21` | NEW Level-2 Frontier — Opening Tier-21 Pillar `A`, 252nd Lean File!)
+- **`A24`** (5 thms): A36 (`A-7` | Level-2 Frontier: Generative Flow Matching & Rectified Flow Geometry): — Conditional Flow Matchin…
+- **`A25`** (4 thms): A37 (`A-6` | Level-2 Frontier): Permutation-Invariant Attention vs. Recurrent State-Tracking Separation
+- **`A26`** (6 thms): A38 (`A-8` | Level-2 Frontier: Equivariant, Geometric, Graph & Multimodal Architectures): — DeepSets `S_n` Equ…
+- **`A27`** (5 thms): A39 (`A-9` | Level-2 Frontier: Test-Time Compute, Looped / Universal Transformers & Adaptive Depth): — DEQ Fix…
+- **`A28`** (4 thms): A40 (`A-7` | Level-2 Deepening toward `SOLID`: Generative Models & Continuous-Time Flows): — Exact Tweedie For…
+- **`A29`** (4 thms): A41 (`A-8` | Level-2 Deepening toward `SOLID`: Equivariant, Geometric, Graph & Multimodal Architectures): — `S…
+- **`A30`** (4 thms): A42 (`A-6` | Level-2 Deepening): Dyck-1 / `a^n b^n` vs. Finite-State Automata, Associative Recall & `IP₂` Lind…
+- **`A31`** (4 thms): A43 (`A-9` | Level-2 Deepening): Contractive DEQ Parameter Sensitivity, — Anchored vs. Collapsing Looped Atten…
+- **`A32`** (4 thms): A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bo…
+- **`A33`** (4 thms): A45 (`A-11` | New Level-2 Frontier: Approximation Theory, Barron Spaces & Depth-Rate Separations): — Maurey–Ba…
+- **`A34`** (6 thms): A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence…
 
-### Pillar 3 (`O`) — Optimizers & Large-Step Stability (56 modules)
+#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (36 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -329,40 +296,20 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O22`** (4 thms): O22 (`O01 × O02 × O15 × O17 × O18 × O19 × O20 × O21 × A21` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5`): — Hil…
 - **`O23`** (4 thms): O23 (`O01 × O02 × O15 × O17 × O18 × O19 × O20 × O21 × O22 × A22 × M22` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `…
 - **`O24`** (4 thms): O24 (`O02 × O04 × O15 × O20 × O23 × A23 × D21 × M23` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5`): — `PPO` Cli…
-- **`O25`** (4 thms): O25 (`O02 × O15 × O18 × O20 × O23 × O24 × A24 × M23` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5`): — `Attentio…
-- **`O26`** (4 thms): O26 (`O02 × O20 × O25 × A24 × A25 × M23 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5`): — `Multi-Head` `K…
-- **`O27`** (4 thms): O27 (`O20 × O25 × O26 × A26 × M23 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — 137th Lean file): — `Mo…
-- **`O28`** (4 thms): O28 (`O25 × O26 × O27 × A27 × D15 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — 141st Lean file): — `Mu…
-- **`O29`** (4 thms): O29 (`O25 × O27 × O28 × A28 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — 145th Lean file): — `Muon`-Tr…
-- **`O30`** (4 thms): O30 (`O29 × A29 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **30th `O` milestone, 149th Lean file!**)…
-- **`O31`** (4 thms): O31 (`O30 × A30 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **153rd Lean file!**): — `Muon`-Trained `…
-- **`O32`** (4 thms): O32 (`O31 × A31 × O25 × O29 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **157th Lean file!**): — `Muo…
-- **`O33`** (4 thms): O33 (`O32 × A32 × O25 × O29 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **161st Lean file!**): — `Muo…
-- **`O34`** (4 thms): O34 (`O33 × A33 × O25 × O29 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **165th Lean file!**): — `Muo…
-- **`O35`** (4 thms): O35 (`O34 × O25 × O29 × A34 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **169th Lean file!**): — `Muo…
-- **`O36`** (4 thms): O36 (`O35 × O25 × O29 × A35 × E08` | Deepens `O-1`, `O-2`, `O-3`, `O-4`, `O-5` — **173rd Lean file!**): — `Lay…
-- **`O37`** (5 thms): O37 (`O-8` | Level-2 Frontier: RL Policy-Gradient, Trust-Region Monotonic Improvement & Reward Hacking): — Exa…
-- **`O38`** (4 thms): O38 (`O-7` | Level-2 Frontier): Fisher-Rao Natural Gradient Invariance, Gauss-Newton vs. Hessian PSD Gap & K-F…
-- **`O39`** (7 thms): O39 (`O-6` | Level-2 Frontier: SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics): — Anisotropi…
-- **`O40`** (6 thms): O40 (`O-9` | Level-2 Frontier: Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization): — Strict-Sa…
-- **`O41`** (4 thms): O41 (`O-8` | Level-2 Deepening toward `SOLID`: RL, Post-Training & Preference Optimization Geometry): — Off-Po…
-- **`O42`** (4 thms): O42 (`O-7` | Level-2 Deepening toward `SOLID`: Second-Order, Natural Gradient, K-FAC & Spectral — Precondition…
-- **`O43`** (4 thms): O43 (`O-6` | Level-2 Deepening): Euler–Maruyama OU Variance Bias, Double-Well Kramers/Metropolis — Detailed-Ba…
-- **`O44`** (4 thms): O44 (`O-9` | Level-2 Deepening toward `✅ SOLID`): Hessian-Lipschitz Coupled Saddle Escape, — Heterogeneous Non…
-- **`O45`** (4 thms): O45 (`O-10` | New Level-2 Frontier: Online Convex Optimization, FTRL & Universal Regret): — BTL/FTRL Master Le…
-- **`O46`** (4 thms): O46 (`O-11` | NEW Level-2 Frontier: Acceleration, Composite FISTA & Black-Box Complexity Lower Bounds)
-- **`O47`** (5 thms): O47 (`O-12` | NEW Level-2 Frontier: Monotone Operators, Splitting, ADMM & Primal–Dual Optimization)
-- **`O48`** (4 thms): O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)
-- **`O50`** (4 thms): O50 (`O-14` | NEW Level-2 Frontier: Conic/LP Duality, Zero-Sum Minimax, Submodular `(1 - 1/e)` & Adversarial `…
-- **`O51`** (3 thms): O51 (`O-15` | NEW Level-2 Frontier: Optimal Control, Discrete LQR/DARE, Kalman Duality & `H_∞` Riccati)
-- **`O52`** (4 thms): O52 (`O-16` | NEW Level-2 Frontier: Mechanism Design, Gale–Shapley Stable Matching, DRO Dualities & Rado–Edmon…
-- **`O53`** (6 thms): O53 (`O-17` | NEW Level-2 Frontier: EXP3 Adversarial Bandits, SVRG Variance Reduction, Zeroth-Order Smoothing …
-- **`O54`** (5 thms): O54 (`O-18` | NEW Level-2 Frontier: Conjugate Gradient & `A45` Chebyshev Rate, Randomized Kaczmarz & Alternati…
-- **`O55`** (5 thms): O55 (`O-19` | NEW Level-2 Frontier: Sherman–Morrison–Woodbury & BFGS Quasi-Newton, Sinkhorn–Knopp Hilbert Cont…
-- **`O56`** (5 thms): O56 (`O-20` — **250th Lean File Milestone**, Completing Tier-20 Quartet `{M-20, A-20, D-20, O-20}`!)
-- **`O57`** (5 thms): O57 (`O-21` — Completing Tier-21 `{M-21, A-21, D-21, O-21}`, 254th Lean File!)
+- **`O25`** (5 thms): O37 (`O-8` | Level-2 Frontier: RL Policy-Gradient, Trust-Region Monotonic Improvement & Reward Hacking): — Exa…
+- **`O26`** (4 thms): O38 (`O-7` | Level-2 Frontier): Fisher-Rao Natural Gradient Invariance, Gauss-Newton vs. Hessian PSD Gap & K-F…
+- **`O27`** (7 thms): O39 (`O-6` | Level-2 Frontier: SDE / Fokker-Planck & Continuous-vs-Discrete Stochastic Dynamics): — Anisotropi…
+- **`O28`** (6 thms): O40 (`O-9` | Level-2 Frontier: Non-Convex Saddle Escape, Perturbed GD & Distributed Optimization): — Strict-Sa…
+- **`O29`** (4 thms): O41 (`O-8` | Level-2 Deepening toward `SOLID`: RL, Post-Training & Preference Optimization Geometry): — Off-Po…
+- **`O30`** (4 thms): O42 (`O-7` | Level-2 Deepening toward `SOLID`: Second-Order, Natural Gradient, K-FAC & Spectral — Precondition…
+- **`O31`** (4 thms): O43 (`O-6` | Level-2 Deepening): Euler–Maruyama OU Variance Bias, Double-Well Kramers/Metropolis — Detailed-Ba…
+- **`O32`** (4 thms): O44 (`O-9` | Level-2 Deepening toward `✅ SOLID`): Hessian-Lipschitz Coupled Saddle Escape, — Heterogeneous Non…
+- **`O33`** (4 thms): O45 (`O-10` | New Level-2 Frontier: Online Convex Optimization, FTRL & Universal Regret): — BTL/FTRL Master Le…
+- **`O34`** (4 thms): O46 (`O-11` | NEW Level-2 Frontier: Acceleration, Composite FISTA & Black-Box Complexity Lower Bounds)
+- **`O35`** (5 thms): O47 (`O-12` | NEW Level-2 Frontier: Monotone Operators, Splitting, ADMM & Primal–Dual Optimization)
+- **`O36`** (4 thms): O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)
 
-### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (55 modules)
+#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (34 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -386,40 +333,19 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`D21`** (4 thms): D21 (`D15 × D18 × D19 × D20 × O20 × O21 × O22 × M20` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5`): — `KL` Mirr…
 - **`D22`** (4 thms): D22 (`D15 × D18 × D20 × D21 × O20 × O22 × O23 × A22 × M22` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5`): — Per…
 - **`D23`** (4 thms): D23 (`D13 × D15 × D21 × D22 × A23 × O24 × M22 × M23` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5`): — Exact Dis…
-- **`D24`** (4 thms): D24 (`D04 × D22 × D23 × O25 × A24 × M23 × M24` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **130th Lean File…
-- **`D25`** (4 thms): D25 (`D23 × D24 × O26 × A25 × M24` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5`): — High-Probability `Multi-Hea…
-- **`D26`** (4 thms): D26 (`D23 × D24 × O27 × A26` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — 138th Lean file): — High-Probabilit…
-- **`D27`** (3 thms): D27 (`D24 × D26 × O28 × A27 × D15` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — 142nd Lean file): — Exponenti…
-- **`D28`** (4 thms): D28 (`D24 × D27 × O29 × A28 × D15` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — 146th Lean file): — Exponenti…
-- **`D29`** (4 thms): D29 (`D24 × D28 × O30 × A29` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **150th Lean File Milestone!**): — …
-- **`D30`** (4 thms): D30 (`D29 × O31 × A30` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **30th `D` milestone, 154th Lean file!**)…
-- **`D31`** (4 thms): D31 (`D30 × D24 × O32 × A31` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **158th Lean file!**): — Exponentia…
-- **`D32`** (4 thms): D32 (`D31 × D24 × O33 × A32` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **162nd Lean file!**): — Exponentia…
-- **`D33`** (4 thms): D33 (`D32 × D24 × O34 × A33` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **166th Lean file!**): — Exponentia…
-- **`D34`** (4 thms): D34 (`D33 × D24 × O35 × A34` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **170th Lean file milestone!**): — …
-- **`D35`** (4 thms): D35 (`D34 × D24 × O36 × A35` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5` — **174th Lean file!**): — Exponentia…
-- **`D36`** (5 thms): D36 (`D-8` | Level-2 Frontier: Self-Supervised / Contrastive Learning & BYOL Anti-Collapse): — Hyperspherical …
-- **`D37`** (8 thms): D37 (`D-9` | Level-2 Frontier: Multi-Agent, Self-Play & Game-Theoretic Training Dynamics): — Bilinear Min-Max …
-- **`D38`** (5 thms): D38 (`D-6` | Level-2 Frontier: True Multi-Step Nonlinear Feature Learning & Circuit Formation): — 2-Layer Quad…
-- **`D39`** (5 thms): D39 (`D-7` | Level-2 Frontier: Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts): — Sp…
-- **`D40`** (6 thms): D40 (`D-9` | Level-2 Deepening toward `SOLID`: Multi-Agent & Game-Theoretic Training Dynamics): — Exact Potent…
-- **`D41`** (4 thms): D41 (`D-8` | Level-2 Deepening toward `SOLID`: Self-Supervised, Contrastive & Predictive — Representation Dyna…
-- **`D42`** (4 thms): D42 (`D-6` | Level-2 Deepening): Exact Infinite-Width ReLU `TV¹` Representer Theorem, Homogeneous ReLU Noether…
-- **`D43`** (4 thms): D43 (`D-7` | Level-2 Deepening toward `✅ SOLID`): Nonlinear Logistic Spurious-Shortcut — Equilibrium & Dynamic…
-- **`D44`** (4 thms): D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Ch…
-- **`D45`** (4 thms): D45 (`D-11` | New Level-2 Frontier: Reversible Markov Mixing, Cheeger's Inequality & Cutoff Phenomena): — Diri…
-- **`D46`** (4 thms): D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landa…
-- **`D47`** (4 thms): D47 (`D-13` | NEW Level-2 Frontier: Contraction Theory, Planar Non-Oscillation & Kuramoto Synchronization)
-- **`D49`** (4 thms): D49 — Ergodic Theory (Kac, Koopman, Weyl), Robbins–Monro `O(1/t)` & TD(0) On- vs. Off-Policy Dichotomy (`D-14`…
-- **`D50`** (4 thms): D50 (`D-15` | NEW Level-2 Frontier: Lorenz Dissipative Chaos, Hopf Bifurcations, Lotka–Volterra & SIR/SIS `R₀ …
-- **`D51`** (4 thms): D51 (`D-16` | NEW Level-2 Frontier: Branching Processes & Percolation Threshold, Queueing Theory, Eigen Error …
-- **`D52`** (10 thms): D52 (`D-17` | NEW Level-2 Frontier: Li–Yorke Period-3 Chaos, Derrida REM Freezing Transition, Harris–FKG/Russo…
-- **`D54`** (4 thms): D54 (`D-18` | NEW Level-2 Frontier: Fluctuation Theorems & TUR, 1D/2D Ising & Wilson–Fisher RG, Fekete/Renewal…
-- **`D55`** (5 thms): D55 (`D-19` | NEW Level-2 Frontier: Birkhoff–Hilbert Projective Contraction & Perron–Frobenius, Turing (1952) …
-- **`D56`** (5 thms): D56 (`D-20`): Hyperbolic Conservation Laws & Harten TVD, Bendixson–Dulac / Van der Pol &
-- **`D57`** (4 thms): D57 (`D-21` | NEW Level-2 Frontier — Opening Tier-21 Pillar `D`, 253rd Lean File!)
+- **`D24`** (5 thms): D36 (`D-8` | Level-2 Frontier: Self-Supervised / Contrastive Learning & BYOL Anti-Collapse): — Hyperspherical …
+- **`D25`** (8 thms): D37 (`D-9` | Level-2 Frontier: Multi-Agent, Self-Play & Game-Theoretic Training Dynamics): — Bilinear Min-Max …
+- **`D26`** (5 thms): D38 (`D-6` | Level-2 Frontier: True Multi-Step Nonlinear Feature Learning & Circuit Formation): — 2-Layer Quad…
+- **`D27`** (5 thms): D39 (`D-7` | Level-2 Frontier: Distribution Shift, OOD Generalization, Calibration & Spurious Shortcuts): — Sp…
+- **`D28`** (6 thms): D40 (`D-9` | Level-2 Deepening toward `SOLID`: Multi-Agent & Game-Theoretic Training Dynamics): — Exact Potent…
+- **`D29`** (4 thms): D41 (`D-8` | Level-2 Deepening toward `SOLID`: Self-Supervised, Contrastive & Predictive — Representation Dyna…
+- **`D30`** (4 thms): D42 (`D-6` | Level-2 Deepening): Exact Infinite-Width ReLU `TV¹` Representer Theorem, Homogeneous ReLU Noether…
+- **`D31`** (4 thms): D43 (`D-7` | Level-2 Deepening toward `✅ SOLID`): Nonlinear Logistic Spurious-Shortcut — Equilibrium & Dynamic…
+- **`D32`** (4 thms): D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Ch…
+- **`D33`** (4 thms): D45 (`D-11` | New Level-2 Frontier: Reversible Markov Mixing, Cheeger's Inequality & Cutoff Phenomena): — Diri…
+- **`D34`** (4 thms): D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landa…
 
-### Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field) (56 modules)
+#### Macro Layer (`M`) — Macroscopic Effective Theory (28 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -434,339 +360,330 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`M12`** (3 thms): M12 (`M04 × M10 × A07` | Deepens `M-4`, `A-5`): — Asymmetric Chinchilla `IsoFLOP` Power Laws & Sparse `MoE` Ac…
 - **`M13`** (4 thms): M13 (`M04 × M12 × A01 × A04 × A12` | Deepens `M-4`, `M-5`, `A-1`): — Inference-Aware Overtraining Scaling (Lla…
 - **`M14`** (4 thms): M14 (`M04 × M13 × A01 × A04 × D13` | Deepens `M-4`, `M-5`, `A-1`, `D-4`): — `GRPO` Group-Relative Advantage In…
-- **`M15`** (4 thms): M15 (`M04 × M12 × M13 × A04 × A09` | Deepens `M-4`, `M-5`): — Speculative Decoding Speedup Law, Roofline Criti…
-- **`M16`** (4 thms): M16 (`M12 × M13 × M14 × M15 × A13 × D15` | Deepens `M-4`, `M-5`): — `KV-Cache` Group Quantization, Arbitrary-A…
-- **`M17`** (4 thms): M17 (`M04 × M12 × M13 × M14 × M15 × M16 × D15` | Deepens `M-1`, `M-4`, `M-5`): — `Pipeline-Parallel` Bubble La…
-- **`M18`** (4 thms): M18 (`M04 × M12 × M13 × M14 × M15 × M16 × M17 × D15 × D17` | Deepens `M-1`, `M-4`, `M-5`): — `Amdahl` vs. `Gus…
-- **`M19`** (4 thms): M19 (`M04 × M15 × M16 × M17 × M18 × D15 × D17 × D18 × A18` | Deepens `M-1`, `M-4`, `M-5`): — `Ring All-Reduce`…
-- **`M20`** (4 thms): M20 (`M15 × M17 × M18 × M19 × A18 × A19 × D15 × D19` | Deepens `M-1`, `M-4`, `M-5` — **20th `M` Milestone**): …
-- **`M21`** (4 thms): M21 (`M15 × M16 × M17 × M18 × M19 × M20 × A18 × D15 × D20` | Deepens `M-1`, `M-4`, `M-5`): — `Mutual Informati…
-- **`M22`** (4 thms): M22 (`M15 × M16 × M17 × M18 × M19 × M20 × M21 × D15 × D18 × D21 × O20` | Deepens `M-1`, `M-4`, `M-5`): — Exact…
-- **`M23`** (5 thms): M23 (`M17 × M19 × M20 × M21 × M22 × D22 × O23 × A22` | Deepens `M-1`, `M-4`, `M-5` — closes Round 14): — Macro…
-- **`M24`** (4 thms): M24 (`M13 × M16 × M22 × M23 × D23 × O24 × A23` | Deepens `M-1`, `M-4`, `M-5` — closes Round 15): — Finite-Clas…
-- **`M25`** (4 thms): M25 (`M22 × M23 × M24 × A24 × O25 × D24` | Deepens `M-1`, `M-4`, `M-5` — closes Round 16): — `PAC` Attention S…
-- **`M26`** (4 thms): M26 (`M24 × M25 × A25 × O26 × D25` | Deepens `M-1`, `M-4`, `M-5` — closes Round 17, 135th Lean file): — `PAC` …
-- **`M27`** (4 thms): M27 (`M24 × M25 × M26 × A26 × O27 × D26` | Deepens `M-1`, `M-4`, `M-5` — closes Round 18, 139th Lean file): — …
-- **`M28`** (4 thms): M28 (`M24 × M26 × M27 × A27 × O28 × D27` | Deepens `M-1`, `M-4`, `M-5` — closes Round 19, 143rd Lean file): — …
-- **`M29`** (4 thms): M29 (`M24 × M26 × M28 × A28 × O29 × D28` | Deepens `M-1`, `M-4`, `M-5` — closes Round 20, 147th Lean file): — …
-- **`M30`** (4 thms): M30 (`M24 × M29 × A29 × O30 × D29` | Deepens `M-1`, `M-4`, `M-5` — **30th `M` milestone, closes Round 21, 151s…
-- **`M31`** (4 thms): M31 (`M24 × M30 × A30 × O31 × D30` | Deepens `M-1`, `M-4`, `M-5` — **closes Round 22, 155th Lean file!**): — `…
-- **`M32`** (4 thms): M32 (`M24 × M31 × A31 × O32 × D31` | Deepens `M-1`, `M-4`, `M-5` — **closes Round 23, 159th Lean file!**): — `…
-- **`M33`** (4 thms): M33 (`M24 × M32 × A32 × O33 × D32` | Deepens `M-1`, `M-4`, `M-5` — **closes Round 24, 163rd Lean file!**): — `…
-- **`M34`** (5 thms): M34 (`M24 × M33 × A33 × O34 × D33` | Deepens `M-1`, `M-4`, `M-5` — **closes Round 25, 167th Lean file!**): — T…
-- **`M35`** (5 thms): M35 (`M24 × M34 × A34 × O35 × D34` | Deepens `M-1`, `M-4`, `M-5` — **closes Round 26, 171st Lean file!**): — D…
-- **`M36`** (6 thms): M36 (`M-6` | Level-2 Frontier: Random Matrix Theory & Spiked Spectral Phase Transition): — Rank-1 Spiked Pertu…
-- **`M37`** (4 thms): M37 (`M-7` | Level-2 Frontier: Information Theory, Bottleneck & Rate-Distortion): — Gaussian Rate-Distortion R…
-- **`M38`** (5 thms): M38 (`M-8` | Level-2 Frontier: Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges): — Entropic …
-- **`M39`** (5 thms): M39 (`M-9` | Level-2 Frontier: Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws): — Best-o…
-- **`M40`** (11 thms): M40 (`M-6` | Level-2 Deepening toward `SOLID`: Random Matrix Theory & Free Probability Macro-Laws): — Wigner S…
-- **`M41`** (6 thms): M41 (`M-7` | Level-2 Deepening toward `SOLID`: Information Theory, Compression & Rate-Distortion): — Blahut–Ar…
-- **`M42`** (4 thms): M42 (`M-8` | Level-2 Deepening toward `✅ SOLID`: Mean-Field / Wasserstein Gradient Flow): — Entropic Optimal T…
-- **`M43`** (4 thms): M43 (`M-9` | Level-2 Deepening): Condorcet Majority Vote & Branching-Tree Phase Transition, — UCB1 / PUCT MCTS…
-- **`M44`** (4 thms): M44 (`M-10` | New Level-2 Frontier: Algorithmic Statistical Learning Theory): — PAC-Bayes Donsker–Varadhan / G…
-- **`M45`** (4 thms): M45 (`M-11` | New Level-2 Frontier: Differential Privacy, Rényi DP Composition & Algorithmic Stability): — Lap…
-- **`M46`** (4 thms): M46 (`M-12` | NEW Level-2 Frontier: Causal Inference, Structural Equations, Instrumental Variables & Invariant…
-- **`M47`** (4 thms): M47 (`M-13` | NEW Level-2 Frontier: Statistical Estimation, Minimax Lower Bounds & Shrinkage Dominance)
-- **`M48`** (4 thms): M48 (`M-14` | NEW Level-2 Frontier: Martingales, Ville/E-Values & Sharp Concentration)
-- **`M50`** (4 thms): M50 (`M-15` | NEW Level-2 Frontier: High-Dimensional Sparsity, Compressed Sensing (`NSP iff` / `RIP`), Lasso F…
-- **`M51`** (4 thms): M51 (`M-16` | NEW Level-2 Frontier: Coding Bounds, Reed–Solomon MDS, Bell–CHSH Tsirelson `2√2` & Quantum Infor…
-- **`M52`** (14 thms): M52 (`M-17` | NEW Level-2 Frontier: Extremal Combinatorics, Probabilistic Method & Polynomial Method)
-- **`M53`** (7 thms): M53 (`M-18` | NEW Level-2 Frontier: Sauer–Shelah–Perles / VC-NFL, Golden–Thompson Trace Inequality, Ahlswede–W…
-- **`M54`** (4 thms): M54 (`M-19` | NEW Level-2 Frontier: Covering–Packing & Volumetric `ℝ^d` Bounds, Multi-Scale Dudley Chaining, F…
-- **`M55`** (5 thms): M55 (`M-20` | NEW Level-2 Frontier: Shearer–Han / Loomis–Whitney Entropy Bounds, Complete Rényi Divergence The…
-- **`M56`** (4 thms): M56 (`M-21` | NEW Level-2 Frontier — Opening Tier-21, 251st Lean File!)
-- **`M57`** (5 thms): M57 (`M-22` | NEW Level-2 Frontier — Opening Tier-22, 255th Lean File!)
+- **`M15`** (4 thms): M24 (`M13 × M16 × M22 × M23 × D23 × O24 × A23` | Deepens `M-1`, `M-4`, `M-5` — closes Round 15): — Finite-Clas…
+- **`M16`** (6 thms): M36 (`M-6` | Level-2 Frontier: Random Matrix Theory & Spiked Spectral Phase Transition): — Rank-1 Spiked Pertu…
+- **`M17`** (4 thms): M37 (`M-7` | Level-2 Frontier: Information Theory, Bottleneck & Rate-Distortion): — Gaussian Rate-Distortion R…
+- **`M18`** (5 thms): M38 (`M-8` | Level-2 Frontier: Mean-Field / Wasserstein Gradient Flow & Feature-Learning Bridges): — Entropic …
+- **`M19`** (5 thms): M39 (`M-9` | Level-2 Frontier: Test-Time Scaling, Reasoning Search & Generative Sample-Quality Laws): — Best-o…
+- **`M20`** (11 thms): M40 (`M-6` | Level-2 Deepening toward `SOLID`: Random Matrix Theory & Free Probability Macro-Laws): — Wigner S…
+- **`M21`** (6 thms): M41 (`M-7` | Level-2 Deepening toward `SOLID`: Information Theory, Compression & Rate-Distortion): — Blahut–Ar…
+- **`M22`** (4 thms): M42 (`M-8` | Level-2 Deepening toward `✅ SOLID`: Mean-Field / Wasserstein Gradient Flow): — Entropic Optimal T…
+- **`M23`** (4 thms): M43 (`M-9` | Level-2 Deepening): Condorcet Majority Vote & Branching-Tree Phase Transition, — UCB1 / PUCT MCTS…
+- **`M24`** (4 thms): M44 (`M-10` | New Level-2 Frontier: Algorithmic Statistical Learning Theory): — PAC-Bayes Donsker–Varadhan / G…
+- **`M25`** (4 thms): M45 (`M-11` | New Level-2 Frontier: Differential Privacy, Rényi DP Composition & Algorithmic Stability): — Lap…
+- **`M26`** (4 thms): M46 (`M-12` | NEW Level-2 Frontier: Causal Inference, Structural Equations, Instrumental Variables & Invariant…
+- **`M27`** (4 thms): M47 (`M-13` | NEW Level-2 Frontier: Statistical Estimation, Minimax Lower Bounds & Shrinkage Dominance)
+- **`M28`** (4 thms): M48 (`M-14` | NEW Level-2 Frontier: Martingales, Ville/E-Values & Sharp Concentration)
+
+### 📚 Shelf 2 — Supporting Math & Systems Library (41 unnumbered Support + 25 sealed `E` modules)
+- `TheoryLab/Support/` (41 unnumbered files: systems/serving accounting & classical math/CS utilities) + sealed linear matrix geometry `E01–E25` (25 files). Retained for `import` reuse (e.g., `BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`); stripped of `A/O/D/M` numbers.
+
+### 📦 Shelf 3 — Archived Boilerplate Stretch (`TheoryLab/Archive/`, 47 files — Collapsed)
+- Rounds 16–27 repetitive Jacobian/Muon/PAC/exp/log wrapper stretch moved out of `NNSubRiemannian/` and stripped of active sequence numbers. Kept compiled for import compatibility only.
 
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
 
-### `M57` — M57 (`M-22` | NEW Level-2 Frontier — Opening Tier-22, 255th Lean File!)
-*File*: `TheoryLab/NNSubRiemannian/M57DelsarteSanovCaratheodoryMT.lean` (4057 lines | 5 theorems, 40 lemmas, 36 defs)
+### `O36` — O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)
+*File*: `TheoryLab/NNSubRiemannian/O36KKTSelfConcordanceAndFrankWolfe.lean` (1296 lines | 4 theorems, 7 lemmas, 6 defs)
 
 ```lean
-theorem krawtchouk_and_delsarte_lp_bound {n : ℕ} :
-    (∀ i ≤ n, ∀ z : ℝ,
-      ∑ k ∈ Finset.range (n + 1), krawtchoukNat n k i * z ^ k = (1 + z) ^ (n - i) * (1 - z) ^ i) ∧
-    (∀ k (v : Fin n → ZMod 2),
-      ∑ u ∈ Finset.univ.filter (fun u : Fin n → ZMod 2 => M56.binWt u = k),
-        M56.binPair u v = krawtchoukNat n k (M56.binWt v)) ∧
-    (∀ i ≤ n, ∀ j ≤ n,
-      ∑ k ∈ Finset.range (n + 1), krawtchoukNat n k i * krawtchoukNat n j k =
-        if i = j then (2 : ℝ) ^ n else 0) ∧
-    (∀ k ℓ,
-      ∑ i ∈ Finset.range (n + 1),
-        (Nat.choose n i : ℝ) * krawtchoukNat n k i * krawtchoukNat n ℓ i =
-          if k = ℓ then (2 : ℝ) ^ n * (Nat.choose n k : ℝ) else 0) ∧
-    (∀ k i,
-      (Nat.choose n i : ℝ) * krawtchoukNat n k i = (Nat.choose n k : ℝ) * krawtchoukNat n i k) ∧
-    (∀ (C : Finset (Fin n → ZMod 2)), C.Nonempty → ∀ d : ℕ, M51.HasMinDist C d →
-      distDist C 0 = 1 ∧
-      (∀ i, 0 ≤ distDist C i) ∧
-      (∀ i, 1 ≤ i → i < d → distDist C i = 0) ∧
-      ∑ i ∈ Finset.range (n + 1), distDist C i = (C.card : ℝ) ∧
-      dualDistDist C 0 = 1 ∧
-      (∀ k, 0 ≤ dualDistDist C k) ∧
-      (∀ k, 0 ≤ ∑ i ∈ Finset.range (n + 1), distDist C i * krawtchoukNat n k i)) ∧
-    (∀ (C : Submodule (ZMod 2) (Fin n → ZMod 2)) (x y : ℝ),
-      ∑ k ∈ Finset.range (n + 1), dualDistDist (M56.codeFinset C) k * x ^ (n - k) * y ^ k =
-        M56.weightEnum (M56.dualCode C) x y) ∧
-    (∀ (A f : ℕ → ℝ) (d : ℕ),
-      A 0 = 1 → (∀ i, d ≤ i → i ≤ n → 0 ≤ A i) → (∀ i, 1 ≤ i → i < d → A i = 0) →
-      (∀ k ≤ n, 0 ≤ ∑ i ∈ Finset.range (n + 1), A i * krawtchoukNat n k i) →
-      (∀ k ≤ n, 0 ≤ f k) → 0 < f 0 →
-      (∀ i, d ≤ i → i ≤ n → ∑ k ∈ Finset.range (n + 1), f k * krawtchoukNat n k i ≤ 0) →
-      ∑ i ∈ Finset.range (n + 1), A i ≤
-        (∑ k ∈ Finset.range (n + 1), f k * krawtchoukNat n k 0) / f 0) ∧
-    (∀ (C : Finset (Fin n → ZMod 2)), C.Nonempty → ∀ (d : ℕ), M51.HasMinDist C d →
-      ∀ (f : ℕ → ℝ), (∀ k ≤ n, 0 ≤ f k) → 0 < f 0 →
-      (∀ i, d ≤ i → i ≤ n → ∑ k ∈ Finset.range (n + 1), f k * krawtchoukNat n k i ≤ 0) →
-      (C.card : ℝ) ≤ (∑ k ∈ Finset.range (n + 1), f k * krawtchoukNat n k 0) / f 0) ∧
-    (∀ (C : Finset (Fin n → ZMod 2)), C.Nonempty → ∀ d : ℕ, M51.HasMinDist C d → n < 2 * d →
-      (C.card : ℝ) ≤ (2 * (d : ℝ)) / (2 * (d : ℝ) - (n : ℝ)))
+theorem kkt_saddle_and_penalty_dichotomy :
+    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar : X) (lamStar : Fin m → ℝ),
+      IsKKTSaddle f g xStar lamStar ↔
+        (∀ i, g i xStar ≤ 0) ∧ (∀ i, 0 ≤ lamStar i) ∧
+        (∀ x lam, (∀ i, 0 ≤ lam i) →
+          lagrangian f g xStar lam ≤ lagrangian f g xStar lamStar ∧
+          lagrangian f g xStar lamStar ≤ lagrangian f g x lamStar)) ∧
+    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar : X) (lamStar : Fin m → ℝ),
+      IsKKTSaddle f g xStar lamStar →
+      (∀ x, (∀ i, g i x ≤ 0) → f xStar ≤ f x) ∧
+      (∀ x lam, (∀ i, g i x ≤ 0) → (∀ i, 0 ≤ lam i) →
+        lagrangian f g xStar lam ≤ f xStar ∧ f xStar ≤ f x)) ∧
+    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar : X) (lamStar : Fin m → ℝ)
+      (rho : ℝ),
+      IsKKTSaddle f g xStar lamStar →
+      (∀ i, lamStar i ≤ rho) →
+      (∀ x, exactL1Penalty f g rho xStar ≤ exactL1Penalty f g rho x) ∧
+      ((∀ i, lamStar i < rho) →
+        ∀ x, (∀ y, exactL1Penalty f g rho x ≤ exactL1Penalty f g rho y) →
+          (∀ i, g i x ≤ 0) ∧ f x = f xStar)) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
+      (f : E → ℝ) (g : Fin m → E → ℝ) (xStar v : E) (df : ℝ) (dg : Fin m → ℝ),
+      (∀ i, g i xStar ≤ 0) →
+      HasDerivAt (fun t : ℝ => f (xStar + t • v)) df 0 →
+      (∀ i, HasDerivAt (fun t : ℝ => g i (xStar + t • v)) (dg i) 0) →
+      df < 0 →
+      ∀ rho : ℝ, ¬ ∀ x : E, quadL2Penalty f g rho xStar ≤ quadL2Penalty f g rho x) ∧
+    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar xRho : X)
+      (lamStar : Fin m → ℝ) (rho : ℝ),
+      0 < rho →
+      IsKKTSaddle f g xStar lamStar →
+      quadL2Penalty f g rho xRho ≤ quadL2Penalty f g rho xStar →
+      ∑ i : Fin m, (max 0 (g i xRho)) ^ 2 ≤ 4 * (∑ i : Fin m, (lamStar i) ^ 2) / rho ^ 2) ∧
+    (∀ a μ rho : ℝ, 0 < a → 0 ≤ μ → 0 < rho →
+      (∀ r : ℝ, r < a → ∀ M : ℝ, ∃ x : ℝ, 0 ≤ x ∧
+        exactL1Penalty (fun t => -a * t) (fun _ : Fin 1 => fun t => t) r x < M) ∧
+      (let xRho := a / (μ + rho)
+       0 < xRho ∧
+       (∀ x : ℝ,
+         quadL2Penalty (fun t => (μ / 2) * t ^ 2 - a * t) (fun _ : Fin 1 => fun t => t) rho xRho ≤
+         quadL2Penalty (fun t => (μ / 2) * t ^ 2 - a * t) (fun _ : Fin 1 => fun t => t) rho x)))
 
-theorem method_of_types_sanov_and_gibbs_conditioning {α : Type*} [Fintype α] [DecidableEq α] :
-    (∀ n : ℕ, (Finset.univ.image (empDist (α
+theorem self_concordant_barriers_and_newton :
+    IsSelfConcordant1D (fun x => -Real.log x) (fun x => -(x⁻¹)) (fun x => (x ^ 2)⁻¹)
+      (fun x => -2 * (x ^ 3)⁻¹) (Set.Ioi 0) ∧
+    (∀ {f f' f'' f''' g g' g'' g''' : ℝ → ℝ} {I : Set ℝ},
+      IsSelfConcordant1D f f' f'' f''' I →
+      IsSelfConcordant1D g g' g'' g''' I →
+      IsSelfConcordant1D (fun x => f x + g x) (fun x => f' x + g' x)
+        (fun x => f'' x + g'' x) (fun x => f''' x + g''' x) I) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
+      (a : Fin m → E) (b : Fin m → ℝ) (x y : E),
+      (∀ i, 0 < b i - inner ℝ (a i) x) →
+      (∑ i : Fin m, (inner ℝ (a i) (y - x) / (b i - inner ℝ (a i) x)) ^ 2) < 1 →
+      ∀ i, 0 < b i - inner ℝ (a i) y) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
+      (a : Fin m → E) (b : Fin m → ℝ) (x v : E) (I : Set ℝ),
+      (∀ t ∈ I, ∀ i, 0 < b i - inner ℝ (a i) (x + t • v)) →
+      (∃ i, inner ℝ (a i) v ≠ 0) →
+      IsSelfConcordant1D
+        (fun t => -∑ i : Fin m, Real.log (b i - inner ℝ (a i) (x + t • v)))
+        (fun t => ∑ i : Fin m, inner ℝ (a i) v / (b i - inner ℝ (a i) (x + t • v)))
+        (fun t => ∑ i : Fin m, (inner ℝ (a i) v / (b i - inner ℝ (a i) (x + t • v))) ^ 2)
+        (fun t => 2 * ∑ i : Fin m, (inner ℝ (a i) v / (b i - inner ℝ (a i) (x + t • v))) ^ 3) I) ∧
+    (∀ (f f' f'' f''' : ℝ → ℝ),
+      0 < f'' 0 →
+      let lam := |f' 0| / Real.sqrt (f'' 0)
+      let xPlus := -(1 / (1 + lam)) * (f' 0 / f'' 0)
+      IsSelfConcordant1D f f' f'' f''' (Set.uIcc 0 xPlus) →
+      f xPlus ≤ f 0 - scOmega lam) ∧
+    (∀ (f f' f'' f''' : ℝ → ℝ),
+      0 < f'' 0 →
+      let lam := |f' 0| / Real.sqrt (f'' 0)
+      let d := -f' 0 / f'' 0
+      lam < 1 →
+      IsSelfConcordant1D f f' f'' f''' (Set.uIcc 0 d) →
+      let lamPlus := |f' d| / Real.sqrt (f'' d)
+      lamPlus ≤ lam ^ 2 * (1 + lam) / (1 - lam) ∧
+      lam ^ 2 * (1 + lam) / (1 - lam) ≤ (lam / (1 - lam)) ^ 2 ∧
+      (0 < lam → lam < (3 - Real.sqrt 5) / 2 → lamPlus < lam)) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
+      (f : E → ℝ) (gradF : E → E) (a : Fin m → E) (b : Fin m → ℝ)
+      (xMu x : E) (μ : ℝ),
+      0 < μ →
+      (∀ i, 0 < b i - inner ℝ (a i) xMu) →
+      (∀ i, inner ℝ (a i) x ≤ b i) →
+      f xMu + inner ℝ (gradF xMu) (x - xMu) ≤ f x →
+      gradF xMu + μ • ∑ i : Fin m, (1 / (b i - inner ℝ (a i) xMu)) • a i = 0 →
+      f xMu - f x ≤ (m : ℝ) * μ)
 
-theorem birkhoff_von_neumann_sharp_caratheodory {n : ℕ} (hn : 1 ≤ n) :
-    Module.finrank ℝ (zeroRCSubspace n) = (n - 1) ^ 2 ∧
-    ∀ {M : Matrix (Fin n) (Fin n) ℝ}, M53.IsDoublyStoch M →
-      ∃ (ws : List (ℝ × Equiv.Perm (Fin n))),
-        ws.length ≤ n * n - 2 * n + 2 ∧
-        (∀ p ∈ ws, 0 < p.1) ∧
-        (ws.map Prod.fst).sum = 1 ∧
-        M = (ws.map (fun p => p.1 • M53.permMat p.2)).sum
+theorem frank_wolfe_rate_sparsity_and_lower_bound :
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (f : E → ℝ) (gradF : E → E) (C : Set E) (x s xStar : E),
+      xStar ∈ C →
+      f x + inner ℝ (gradF x) (xStar - x) ≤ f xStar →
+      (∀ y ∈ C, inner ℝ (gradF x) (x - y) ≤ inner ℝ (gradF x) (x - s)) →
+      f x - f xStar ≤ inner ℝ (gradF x) (x - s)) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (f : E → ℝ) (gradF : E → E) (C : Set E) (x s : ℕ → E) (xStar : E) (L D : ℝ),
+      0 ≤ L → 0 ≤ D → xStar ∈ C →
+      (∀ t, x t ∈ C ∧ s t ∈ C) →
+      (∀ u ∈ C, ∀ v ∈ C, ‖u - v‖ ≤ D) →
+      (∀ u v, f v ≤ f u + inner ℝ (gradF u) (v - u) + (L / 2) * ‖v - u‖ ^ 2) →
+      (∀ u, f u + inner ℝ (gradF u) (xStar - u) ≤ f xStar) →
+      (∀ t, ∀ y ∈ C, inner ℝ (gradF (x t)) (x t - y) ≤ inner ℝ (gradF (x t)) (x t - s t)) →
+      (∀ t, x (t + 1) = (1 - 2 / ((t : ℝ) + 2)) • x t + (2 / ((t : ℝ) + 2)) • s t) →
+      ∀ T : ℕ, 1 ≤ T → f (x T) - f xStar ≤ 2 * L * D ^ 2 / ((T : ℝ) + 2)) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (x s : ℕ → E) (γ : ℕ → ℝ),
+      (∀ t, 0 ≤ γ t ∧ γ t ≤ 1) →
+      (∀ t, x (t + 1) = (1 - γ t) • x t + γ t • s t) →
+      ∀ T : ℕ, ∃ (supp : Finset E) (w : E → ℝ),
+        supp.card ≤ T + 1 ∧
+        (∀ v ∈ supp, 0 ≤ w v) ∧
+        (∑ v ∈ supp, w v = 1) ∧
+        (∑ v ∈ supp, w v • v = x T)) ∧
+    (∀ (d k : ℕ) (S : Finset (Fin d)) (x : Fin d → ℝ),
+      S.card = k → 1 ≤ k → k ≤ d →
+      (∀ i, 0 ≤ x i) → (∑ i : Fin d, x i = 1) →
+      (∀ i, i ∉ S → x i = 0) →
+      ((d : ℝ) - (k : ℝ)) / (2 * (d : ℝ) * (k : ℝ)) ≤
+        (1 / 2 : ℝ) * ∑ i : Fin d, (x i - 1 / (d : ℝ)) ^ 2 ∧
+      (∀ T : ℕ, k ≤ T + 1 → 2 * (T + 1) ≤ d →
+        1 / (4 * ((T : ℝ) + 1)) ≤ (1 / 2 : ℝ) * ∑ i : Fin d, (x i - 1 / (d : ℝ)) ^ 2))
 
-theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
-    [Fintype α] [DecidableEq α] [Nonempty α]
-    (μ : Fin k → α → ℝ) (hμ_nn : ∀ v a, 0 ≤ μ v a) (hμ_sum : ∀ v, ∑ a : α, μ v a = 1)
-    (vbl : Fin m → Finset (Fin k))
-    (isBad : Fin m → (Fin k → α) → Bool)
-    (hdep : ∀ i x y, (∀ v ∈ vbl i, x v = y v) → isBad i x = isBad i y) :
-    let Γ : Fin m → Finset (Fin m) := fun i =>
-      Finset.univ.filter fun j => j ≠ i ∧ ¬ Disjoint (vbl i) (vbl j)
-    let p : Fin m → ℝ := fun i => eventBaseProb μ (isBad i)
-    (∀ (x : Fin m → ℝ), (∀ i, 0 ≤ x i) → (∀ i, x i < 1) →
-      (∀ i, p i ≤ x i * ∏ j ∈ Γ i, (1 - x j)) →
-      ∀ (T : ℕ) (i : Fin m),
-        ∑ ω : Fin k → Fin (T + 1) → α,
-          stackProb μ ω * (((mtRun vbl isBad ω T).1.count i : ℕ) : ℝ) ≤ x i / (1 - x i)) ∧
-    (∀ (d : ℕ) (pmax : ℝ), 1 ≤ d → (∀ i, (Γ i).card ≤ d) → (∀ i, p i ≤ pmax) →
-      Real.exp 1 * pmax * ((d : ℝ) + 1) ≤ 1 →
-      ∀ (T : ℕ), 1 ≤ T →
-        (∀ i : Fin m,
-          ∑ ω : Fin k → Fin (T + 1) → α,
-            stackProb μ ω * (((mtRun vbl isBad ω T).1.count i : ℕ) : ℝ) ≤ 1 / (d : ℝ)) ∧
-        (1 - (m : ℝ) / ((d : ℝ) * (T : ℝ)) ≤
-          ∑ ω : Fin k → Fin (T + 1) → α,
-            stackProb μ ω * (if (mtRun vbl isBad ω T).2.2 then 1 else 0)) ∧
-        (∀ ω : Fin k → Fin (T + 1) → α, (mtRun vbl isBad ω T).2.2 = true →
-          ∀ i : Fin m, isBad i (readStack (mtRun vbl isBad ω T).2.1 ω) = false)) ∧
-    (∀ (pmax : ℝ), (∀ i, Γ i = ∅) → (∀ i, p i ≤ pmax) →
-      Real.exp 1 * pmax ≤ 1 →
-      ∀ (T : ℕ) (i : Fin m),
-        ∑ ω : Fin k → Fin (T + 1) → α,
-          stackProb μ ω * (((mtRun vbl isBad ω T).1.count i : ℕ) : ℝ) ≤ pmax / (1 - pmax))
-
-theorem delsarte_sanov_bvn_mt_m57_witness :
-    (krawtchoukNat 3 1 0 = 3 ∧ krawtchoukNat 3 1 2 = -1 ∧
-      ∀ C : Finset (Fin 3 → ZMod 2), C.Nonempty → M51.HasMinDist C 2 → (C.card : ℝ) ≤ 4) ∧
-    (let P : Bool → ℝ := fun _ => (1 / 2 : ℝ);
-      ((typeClass 2 P).card = 2 ∧
-       shannonEnt P = Real.log 2 ∧
-       klDivA P P = 0 ∧
-       eventProb P (typeClass 2 P) = 1 / 2 ∧
-       ((2 + 1 : ℝ) ^ Fintype.card Bool)⁻¹ * Real.exp (2 * shannonEnt P) ≤ 2 ∧
-       (2 : ℝ) ≤ Real.exp (2 * shannonEnt P))) ∧
-    (Module.finrank ℝ (zeroRCSubspace 3) = 4 ∧
-      3 * 3 - 2 * 3 + 2 = 5 ∧
-      ∃ ws : List (ℝ × Equiv.Perm (Fin 3)),
-        ws.length ≤ 5 ∧ (∀ p ∈ ws, 0 < p.1) ∧ (ws.map Prod.fst).sum = 1 ∧
-        (fun (_ _ : Fin 3) => (1 / 3 : ℝ)) = (ws.map (fun p => p.1 • M53.permMat p.2)).sum) ∧
-    (Real.exp 1 * (1 / 8 : ℝ) * (1 + 1) ≤ 1 ∧ (1 : ℝ) / 1 = 1)
+theorem kkt_sc_fw_o48_witness :
+    ((∀ x : ℝ, exactL1Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) 3 0 ≤
+        exactL1Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) 3 x) ∧
+     exactL1Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) 1 10 = -10 ∧
+     (∀ rho : ℝ, 0 < rho →
+       quadL2Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) rho (2 / rho) = -2 / rho ∧
+       -2 / rho < 0)) ∧
+    (|-2 * ((1 / 2 : ℝ) ^ 3)⁻¹| = 2 * ((1 / 2 : ℝ) ^ 2)⁻¹ * Real.sqrt ((1 / 2 : ℝ) ^ 2)⁻¹ ∧
+     ((-Real.log 1 + 2 * 1) - (-Real.log (1 / 2) + 2 * (1 / 2)) = scOmega 1) ∧
+     ((1 / 4 : ℝ) ^ 2 * (1 + 1 / 4) / (1 - 1 / 4) < 1 / 4)) ∧
+    (∀ (S : Finset (Fin 8)) (x : Fin 8 → ℝ),
+      S.card ≤ 4 → 1 ≤ S.card →
+      (∀ i, 0 ≤ x i) → (∑ i : Fin 8, x i = 1) → (∀ i, i ∉ S → x i = 0) →
+      (1 / 16 : ℝ) ≤ (1 / 2 : ℝ) * ∑ i : Fin 8, (x i - 1 / 8) ^ 2 ∧
+      (2 * (1 : ℝ) * 2 / ((3 : ℝ) + 2) = 4 / 5))
 
 ```
 
-### `O57` — O57 (`O-21` — Completing Tier-21 `{M-21, A-21, D-21, O-21}`, 254th Lean File!)
-*File*: `TheoryLab/NNSubRiemannian/O57MoreauBellmanShapleyMyerson.lean` (3976 lines | 5 theorems, 0 lemmas, 19 defs)
+### `O35` — O47 (`O-12` | NEW Level-2 Frontier: Monotone Operators, Splitting, ADMM & Primal–Dual Optimization)
+*File*: `TheoryLab/NNSubRiemannian/O35MonotoneOperatorsSplittingAndADMM.lean` (1402 lines | 5 theorems, 1 lemmas, 20 defs)
 
 ```lean
-theorem moreau_yosida_and_proximal_point (f : E → ℝ) (γ : ℝ) (p : E → E)
-    (hγ : 0 < γ) (hconv : IsConvexFun f) (hprox : IsProx (fun y => γ * f y) p) :
-    ((∀ x : E, IsSubgrad f (p x) (γ⁻¹ • (x - p x))) ∧
-      IsFirmlyNonexpansive p ∧
-      IsNonexpansive p ∧
-      (∀ p' : E → E, IsProx (fun y => γ * f y) p' → p' = p)) ∧
-    (∀ x : E,
-      (∀ y : E, moreauEnv f γ p x + (1 / (2 * γ)) * ‖y - p x‖ ^ 2 ≤
-        f y + (1 / (2 * γ)) * ‖y - x‖ ^ 2) ∧
-      IsGLB (Set.range fun y : E => f y + (1 / (2 * γ)) * ‖y - x‖ ^ 2) (moreauEnv f γ p x) ∧
-      moreauEnv f γ p x ≤ f x) ∧
-    (∀ x : E,
-      let g : E → E := fun z => γ⁻¹ • (z - p z)
-      (∀ y : E, moreauEnv f γ p x + inner ℝ (g x) (y - x) +
-        (1 / (2 * γ)) * ‖(p y - y) - (p x - x)‖ ^ 2 ≤ moreauEnv f γ p y) ∧
-      (∀ y : E, moreauEnv f γ p y ≤
-        moreauEnv f γ p x + inner ℝ (g x) (y - x) + (1 / (2 * γ)) * ‖y - x‖ ^ 2) ∧
-      (∀ y : E, ‖g x - g y‖ ≤ γ⁻¹ * ‖x - y‖) ∧
-      HasFDerivAt (moreauEnv f γ p) (innerSL ℝ (g x)) x) ∧
-    (IsConvexFun (moreauEnv f γ p) ∧
-      (∀ xStar : E,
-        (IsMinOn f Set.univ xStar ↔ IsMinOn (moreauEnv f γ p) Set.univ xStar) ∧
-        (IsMinOn f Set.univ xStar → p xStar = xStar ∧ moreauEnv f γ p xStar = f xStar))) ∧
-    (∀ (x : ℕ → E) (xStar : E),
-      (∀ k : ℕ, x (k + 1) = p (x k)) →
-      IsMinOn f Set.univ xStar →
-      (∀ k : ℕ, 2 * γ * (f (x (k + 1)) - f xStar) + ‖x (k + 1) - xStar‖ ^ 2 +
-        ‖x (k + 1) - x k‖ ^ 2 ≤ ‖x k - xStar‖ ^ 2) ∧
-      (∀ k : ℕ, f (x (k + 1)) + (1 / (2 * γ)) * ‖x (k + 1) - x k‖ ^ 2 ≤ f (x k)) ∧
-      (∀ k : ℕ, ‖x (k + 2) - x (k + 1)‖ ≤ ‖x (k + 1) - x k‖) ∧
-      Tendsto (fun k : ℕ => ‖x (k + 1) - x k‖) atTop (nhds 0) ∧
-      (∀ T : ℕ, 1 ≤ T → ‖x T - x (T - 1)‖ ^ 2 ≤ ‖x 0 - xStar‖ ^ 2 / (T : ℝ)) ∧
-      (∀ T : ℕ, 1 ≤ T → f (x T) - f xStar ≤ ‖x 0 - xStar‖ ^ 2 / (2 * γ * (T : ℝ)))) ∧
-    (∀ (μ : ℝ) (x : ℕ → E) (xStar : E),
-      0 < μ → IsStronglyConvexFun μ f →
-      (∀ k : ℕ, x (k + 1) = p (x k)) →
-      IsMinOn f Set.univ xStar →
-      ∀ T : ℕ, ‖x T - xStar‖ ^ 2 ≤ ((1 + γ * μ)⁻¹) ^ (2 * T) * ‖x 0 - xStar‖ ^ 2)
+theorem firm_nonexpansive_and_minty_moreau :
+    (∀ T : E → E,
+      (IsFirmlyNonexpansive T ↔ IsNonexpansive (reflOp T)) ∧
+      (IsFirmlyNonexpansive T ↔ IsAveraged (1 / 2 : ℝ) T) ∧
+      (IsFirmlyNonexpansive T ↔
+        ∀ x y : E, ‖T x - T y‖ ^ 2 + ‖(x - T x) - (y - T y)‖ ^ 2 ≤ ‖x - y‖ ^ 2) ∧
+      (IsFirmlyNonexpansive T → IsNonexpansive T ∧ IsFirmlyNonexpansive (fun x => x - T x))) ∧
+    (∀ (γ : ℝ) (A : E → E → Prop) (J : E → E),
+      0 < γ → IsMonotoneSet A → IsScaledResolvent γ A J →
+        IsFirmlyNonexpansive J ∧ IsNonexpansive (reflOp J) ∧
+        (∀ J' : E → E, IsScaledResolvent γ A J' → J' = J)) ∧
+    (∀ (A : E → E → Prop) (J Jinv : E → E),
+      IsMonotoneSet A → IsResolvent A J → IsResolvent (IsInverseOp A) Jinv →
+        ∀ x : E, J x + Jinv x = x) ∧
+    (∀ f : E → ℝ, IsMonotoneSet (IsSubgrad f)) ∧
+    (∀ (f : E → ℝ) (x p : E),
+      IsConvexFun f →
+        (IsSubgrad f p (x - p) ↔
+          ∀ y : E, f p + (1 / 2 : ℝ) * ‖p - x‖ ^ 2 ≤ f y + (1 / 2 : ℝ) * ‖y - x‖ ^ 2)) ∧
+    (∀ (f fstar : E → ℝ) (p pstar : E → E),
+      (∀ g : E, IsLUB (Set.range fun y : E => inner ℝ y g - f y) (fstar g)) →
+      IsProx f p → IsProx fstar pstar →
+        ∀ x : E, x = p x + pstar x)
 
-theorem bellman_value_policy_iteration_and_discounted_mdp
-    [Nonempty S] [Nonempty A] [DecidableEq A]
-    (r : S → A → ℝ) (P : S → A → S → ℝ) (γ : ℝ)
-    (hP_nn : ∀ s a s', 0 ≤ P s a s') (hP_sum : ∀ s a, ∑ s', P s a s' = 1)
-    (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) :
-    ((∀ U V : S → ℝ, supNormS (bellmanOpt r P γ U - bellmanOpt r P γ V) ≤ γ * supNormS (U - V)) ∧
-      (∀ U V : S → ℝ, (∀ s, U s ≤ V s) → ∀ s, bellmanOpt r P γ U s ≤ bellmanOpt r P γ V s) ∧
-      (∀ (π : S → A → ℝ), (∀ s a, 0 ≤ π s a) → (∀ s, ∑ a, π s a = 1) →
-        (∀ U V : S → ℝ,
-          supNormS (bellmanPol r P γ π U - bellmanPol r P γ π V) ≤ γ * supNormS (U - V)) ∧
-        (∀ U V : S → ℝ, (∀ s, U s ≤ V s) →
-          ∀ s, bellmanPol r P γ π U s ≤ bellmanPol r P γ π V s))) ∧
-    (∃ Vstar : S → ℝ,
-      bellmanOpt r P γ Vstar = Vstar ∧
-      (∀ V : S → ℝ, bellmanOpt r P γ V = V → V = Vstar) ∧
-      (∃ dStar : S → A,
-        (∀ s, bellmanQ r P γ Vstar s (dStar s) = bellmanOpt r P γ Vstar s) ∧
-        bellmanPol r P γ (detPolicy dStar) Vstar = Vstar) ∧
-      (∀ (π : S → A → ℝ) (Vpi : S → ℝ),
-        (∀ s a, 0 ≤ π s a) → (∀ s, ∑ a, π s a = 1) →
-        bellmanPol r P γ π Vpi = Vpi → ∀ s, Vpi s ≤ Vstar s) ∧
-      (∀ V₀ : S → ℝ, ∀ k : ℕ,
-        supNormS ((bellmanOpt r P γ)^[k] V₀ - Vstar) ≤ γ ^ k * supNormS (V₀ - Vstar)) ∧
-      (∀ V₀ : S → ℝ, Tendsto (fun k => (bellmanOpt r P γ)^[k] V₀) atTop (nhds Vstar))) ∧
-    (∀ (Vstar : S → ℝ), bellmanOpt r P γ Vstar = Vstar →
-      let evalPol (d : S → A) : S → ℝ :=
-        Classical.choose ((bellmanPol_contract r P γ hP_nn hP_sum hγ0 hγ1 (detPolicy d)
-          (fun s a => by unfold detPolicy; split_ifs <;> norm_num)
-          (fun s => by simp [detPolicy])).exists_fixedPoint 0 (edist_ne_top _ _))
-      (∀ (d d' : S → A),
-        (∀ s, bellmanQ r P γ (evalPol d) s (d' s) = bellmanOpt r P γ (evalPol d) s) →
-        (∀ s, evalPol d s ≤ evalPol d' s) ∧
-        (evalPol d = evalPol d' ↔ evalPol d = Vstar) ∧
-        (evalPol d ≠ Vstar → ∑ s, evalPol d s < ∑ s, evalPol d' s)) ∧
-      (∀ d : ℕ → S → A,
-        (∀ k s, bellmanQ r P γ (evalPol (d k)) s (d (k + 1) s) =
-          bellmanOpt r P γ (evalPol (d k)) s) →
-        ∃ k : ℕ, k ≤ Nat.card (S → A) ∧ evalPol (d k) = Vstar)) ∧
-    (∀ (π π' : S → A → ℝ) (μ : S → ℝ) (Vpi Vpi' : S → ℝ),
-      (∀ s a, 0 ≤ π s a) → (∀ s, ∑ a, π s a = 1) →
-      (∀ s a, 0 ≤ π' s a) → (∀ s, ∑ a, π' s a = 1) →
-      (∀ s, 0 ≤ μ s) → ∑ s, μ s = 1 →
-      bellmanPol r P γ π Vpi = Vpi →
-      bellmanPol r P γ π' Vpi' = Vpi' →
-      ∃! d : S → ℝ,
-        (∀ s', d s' = μ s' + γ * ∑ s, d s * ∑ a, π' s a * P s a s') ∧
-        (∀ s, 0 ≤ d s) ∧
-        (∑ s, d s = (1 - γ)⁻¹) ∧
-        (∑ s, μ s * Vpi' s = ∑ s, d s * ∑ a, π' s a * r s a) ∧
-        (∑ s, μ s * (Vpi' s - Vpi s) =
-          ∑ s, d s * ∑ a, π' s a * (bellmanQ r P γ Vpi s a - Vpi s)))
+theorem krasnoselskii_mann_and_douglas_rachford :
+    (∀ (T : E → E) (α : ℝ) (x : ℕ → E) (xstar : E),
+      IsNonexpansive T → 0 < α → α < 1 → T xstar = xstar →
+      (∀ t, x (t + 1) = (1 - α) • x t + α • T (x t)) →
+        (∀ t, ‖x (t + 1) - xstar‖ ^ 2 ≤
+          ‖x t - xstar‖ ^ 2 - α * (1 - α) * ‖T (x t) - x t‖ ^ 2) ∧
+        (∀ t, ‖T (x (t + 1)) - x (t + 1)‖ ≤ ‖T (x t) - x t‖) ∧
+        (∀ N, ∑ t ∈ Finset.range N, ‖T (x t) - x t‖ ^ 2 ≤
+          ‖x 0 - xstar‖ ^ 2 / (α * (1 - α))) ∧
+        (∀ N : ℕ, 1 ≤ N →
+          ‖T (x (N - 1)) - x (N - 1)‖ ^ 2 ≤
+            ‖x 0 - xstar‖ ^ 2 / (α * (1 - α) * (N : ℝ))) ∧
+        Tendsto (fun t => ‖T (x t) - x t‖) atTop (nhds 0)) ∧
+    (∀ (x0 : E), x0 ≠ 0 →
+      let R : E → E := fun x => -x
+      IsNonexpansive R ∧ R 0 = 0 ∧
+      (∀ t, ‖R^[t + 1] x0 - R^[t] x0‖ = 2 * ‖x0‖) ∧
+      ((1 - (1 / 2 : ℝ)) • x0 + (1 / 2 : ℝ) • R x0 = 0)) ∧
+    (∀ (γ : ℝ) (A B : E → E → Prop) (JA JB : E → E) (z : ℕ → E) (zstar : E),
+      0 < γ → IsMonotoneSet A → IsMonotoneSet B →
+      IsScaledResolvent γ A JA → IsScaledResolvent γ B JB →
+      drOp JA JB zstar = zstar →
+      (∀ t, z (t + 1) = drOp JA JB (z t)) →
+        (∀ w : E, drOp JA JB w = w ↔ B (JA w) (-(γ⁻¹ • (w - JA w)))) ∧
+        (∃ u : E, A (JA zstar) u ∧ B (JA zstar) (-u)) ∧
+        prOp JA JB zstar = zstar ∧
+        (∀ x u : E, A x u → B x (-u) → drOp JA JB (x + γ • u) = x + γ • u) ∧
+        (∀ N : ℕ, 1 ≤ N →
+          let xN := JA (z (N - 1))
+          let yN := JB ((2 : ℝ) • xN - z (N - 1))
+          let uN := γ⁻¹ • (z (N - 1) - xN)
+          let vN := γ⁻¹ • ((2 : ℝ) • xN - z (N - 1) - yN)
+          A xN uN ∧ B yN vN ∧
+          ‖yN - xN‖ ^ 2 ≤ 4 * ‖z 0 - zstar‖ ^ 2 / (N : ℝ) ∧
+          uN + vN = γ⁻¹ • (xN - yN)) ∧
+        Tendsto (fun t =>
+          ‖JB ((2 : ℝ) • JA (z t) - z t) - JA (z t)‖) atTop (nhds 0)) ∧
+    (∀ (γ μ L : ℝ) (A B : E → E → Prop) (JA JB : E → E) (zstar : E),
+      0 < γ → 0 < μ → μ ≤ L →
+      IsStronglyMonotoneSet μ A → IsLipschitzSet L A → IsMonotoneSet B →
+      IsScaledResolvent γ A JA → IsScaledResolvent γ B JB →
+      drOp JA JB zstar = zstar →
+        let ρPR := Real.sqrt (1 - 4 * γ * μ / (1 + γ * L) ^ 2)
+        let ρDR := (1 + ρPR) / 2
+        0 ≤ ρPR ∧ ρPR < 1 ∧ ρDR < 1 ∧
+        (∀ x y : E, ‖prOp JA JB x - prOp JA JB y‖ ≤ ρPR * ‖x - y‖) ∧
+        (∀ x y : E, ‖drOp JA JB x - drOp JA JB y‖ ≤ ρDR * ‖x - y‖) ∧
+        (∀ (z0 : E) (t : ℕ),
+          ‖(prOp JA JB)^[t] z0 - zstar‖ ≤ ρPR ^ t * ‖z0 - zstar‖ ∧
+          ‖(drOp JA JB)^[t] z0 - zstar‖ ≤ ρDR ^ t * ‖z0 - zstar‖))
 
-theorem shapley_value_and_bondareva_shapley_core {n : ℕ} :
-    ((∀ v : Finset (Fin n) → ℝ, ∀ i : Fin n,
-        shapleyVal v i = (∑ σ : Equiv.Perm (Fin n), permMarg v σ i) / (n.factorial : ℝ)) ∧
-      (∀ v : Finset (Fin n) → ℝ, 1 ≤ n → v ∅ = 0 → ∑ i : Fin n, shapleyVal v i = v Finset.univ) ∧
-      (∀ (v : Finset (Fin n) → ℝ) (i j : Fin n),
-        (∀ S : Finset (Fin n), i ∉ S → j ∉ S → v (insert i S) = v (insert j S)) →
-        shapleyVal v i = shapleyVal v j) ∧
-      (∀ (v : Finset (Fin n) → ℝ) (i : Fin n),
-        (∀ S : Finset (Fin n), i ∉ S → v (insert i S) = v S) →
-        shapleyVal v i = 0) ∧
-      (∀ (v w : Finset (Fin n) → ℝ) (i : Fin n),
-        shapleyVal (fun S => v S + w S) i = shapleyVal v i + shapleyVal w i)) ∧
-    (∀ φ : (Finset (Fin n) → ℝ) → Fin n → ℝ,
-      1 ≤ n →
-      (∀ v, v ∅ = 0 → ∑ i : Fin n, φ v i = v Finset.univ) →
-      (∀ v i j, v ∅ = 0 →
-        (∀ S, i ∉ S → j ∉ S → v (insert i S) = v (insert j S)) → φ v i = φ v j) →
-      (∀ v i, v ∅ = 0 → (∀ S, i ∉ S → v (insert i S) = v S) → φ v i = 0) →
-      (∀ v w, v ∅ = 0 → w ∅ = 0 → ∀ i, φ (fun S => v S + w S) i = φ v i + φ w i) →
-      ∀ v, v ∅ = 0 → ∀ i : Fin n, φ v i = shapleyVal v i) ∧
-    (∀ v : Finset (Fin n) → ℝ, v ∅ = 0 → IsSupermodularGame v →
-      (∀ σ : Equiv.Perm (Fin n), InCore v (permMarg v σ)) ∧
-      (1 ≤ n → InCore v (shapleyVal v))) ∧
-    (∀ v : Finset (Fin n) → ℝ, v ∅ = 0 →
-      ((∃ x : Fin n → ℝ, InCore v x) ↔ IsBalancedGame v))
+theorem admm_optimality_of_argmin {E : Type*} [AddCommGroup E] [Module ℝ E]
+    (f : E → ℝ) (M : E →ₗ[ℝ] F) (y d : F) (ρ : ℝ) (u : E)
+    (hconv : IsConvexFun f) (hρ : 0 ≤ ρ)
+    (hmin : ∀ w : E,
+      f u + inner ℝ y (M u) + (ρ / 2) * ‖M u - d‖ ^ 2 ≤
+        f w + inner ℝ y (M w) + (ρ / 2) * ‖M w - d‖ ^ 2) :
+    ∀ w : E, f u - f w ≤ -inner ℝ (y + ρ • (M u - d)) (M (u - w))
 
-theorem myerson_regular_bulow_klemperer_and_hungarian_full :
-    (∀ {B : ℝ} (F f x p : ℝ → ℝ),
-      0 < B → ContinuousOn f (Set.Icc 0 B) → (∀ v ∈ Set.Icc 0 B, 0 < f v) →
-      (∀ v ∈ Set.Icc 0 B, F v = ∫ t in (0 : ℝ)..v, f t) → F B = 1 →
-      O52.IsDSIC1D x p B → p 0 = 0 → IntervalIntegrable x MeasureTheory.volume 0 B →
-      ∫ v in (0 : ℝ)..B, p v * f v = ∫ v in (0 : ℝ)..B, virtualVal F f v * x v * f v) ∧
-    (∀ {B : ℝ} {n : ℕ} (F f : ℝ → ℝ) (rStar : ℝ),
-      0 < B → 1 ≤ n →
-      ContinuousOn f (Set.Icc 0 B) → (∀ v ∈ Set.Icc 0 B, 0 < f v) →
-      (∀ v ∈ Set.Icc 0 B, F v = ∫ t in (0 : ℝ)..v, f t) → F B = 1 →
-      MonotoneOn (virtualVal F f) (Set.Icc 0 B) →
-      rStar ∈ Set.Icc 0 B →
-      (∀ v ∈ Set.Icc 0 rStar, virtualVal F f v ≤ 0) →
-      (∀ v ∈ Set.Icc rStar B, 0 ≤ virtualVal F f v) →
-      (∀ (x p : ℝ → ℝ),
-        O52.IsDSIC1D x p B → p 0 ≤ 0 →
-        IntervalIntegrable x MeasureTheory.volume 0 B →
-        (∀ v ∈ Set.Icc 0 B, 0 ≤ x v ∧ x v ≤ 1) →
-        (∀ r ∈ Set.Icc 0 B, (n : ℝ) * ∫ v in r..B, x v * f v ≤ 1 - (F r) ^ n) →
-        (n : ℝ) * ∫ v in (0 : ℝ)..B, p v * f v ≤
-          (n : ℝ) * ∫ v in rStar..B, virtualVal F f v * (F v) ^ (n - 1) * f v)) ∧
-    (∀ {B : ℝ} {n : ℕ} (F f : ℝ → ℝ) (rStar : ℝ),
-      0 < B → 1 ≤ n →
-      ContinuousOn f (Set.Icc 0 B) → (∀ v ∈ Set.Icc 0 B, 0 < f v) →
-      (∀ v ∈ Set.Icc 0 B, F v = ∫ t in (0 : ℝ)..v, f t) → F B = 1 →
-      MonotoneOn (virtualVal F f) (Set.Icc 0 B) →
-      rStar ∈ Set.Icc 0 B →
-      (n : ℝ) * ∫ v in rStar..B, virtualVal F f v * (F v) ^ (n - 1) * f v ≤
-        ((n : ℝ) + 1) * ∫ v in (0 : ℝ)..B, virtualVal F f v * (F v) ^ n * f v) ∧
-    (∀ n : ℕ, 1 ≤ n →
-      (n : ℝ) * ∫ v in (1 / 2 : ℝ)..1, virtualVal id (fun _ => 1) v * v ^ (n - 1) * 1 =
-        O52.myersonRevOpt n ∧
-      ((n : ℝ) + 1) * ∫ v in (0 : ℝ)..1, virtualVal id (fun _ => 1) v * v ^ n * 1 =
-        O52.vickreyRevNoRes n) ∧
-    (∀ {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ),
-      ∃ (σStar : Equiv.Perm (Fin n)) (uStar vStar : Fin n → ℝ),
-        (∀ i j : Fin n, uStar i + vStar j ≤ C i j) ∧
-        (∀ i : Fin n, uStar i + vStar (σStar i) = C i (σStar i)) ∧
-        (∑ i : Fin n, uStar i) + (∑ j : Fin n, vStar j) =
-          O56.assignCost C (M53.permMat σStar) ∧
-        (∀ P : Matrix (Fin n) (Fin n) ℝ, M53.IsDoublyStoch P →
-          O56.assignCost C (M53.permMat σStar) ≤ O56.assignCost C P))
+theorem admm_exact_descent_and_ergodic_rate
+    (A : E₁ →ₗ[ℝ] F) (B : E₂ →ₗ[ℝ] F) (c : F)
+    (f : E₁ → ℝ) (g : E₂ → ℝ) (ρ : ℝ)
+    (xstar : E₁) (zstar : E₂) (ystar : F)
+    (x : ℕ → E₁) (z : ℕ → E₂) (y : ℕ → F)
+    (hρ : 0 < ρ)
+    (hf : IsConvexFun f) (hg : IsConvexFun g)
+    (hfeas_star : A xstar + B zstar = c)
+    (hX_star : ∀ u : E₁, f xstar - f u ≤ -inner ℝ ystar (A (xstar - u)))
+    (hZ_star : ∀ v : E₂, g zstar - g v ≤ -inner ℝ ystar (B (zstar - v)))
+    (hXopt : ∀ k u, f (x (k + 1)) - f u ≤
+      -inner ℝ (y k + ρ • (A (x (k + 1)) + B (z k) - c)) (A (x (k + 1) - u)))
+    (hZopt : ∀ k v, g (z (k + 1)) - g v ≤
+      -inner ℝ (y k + ρ • (A (x (k + 1)) + B (z (k + 1)) - c)) (B (z (k + 1) - v)))
+    (hYupd : ∀ k, y (k + 1) = y k + ρ • (A (x (k + 1)) + B (z (k + 1)) - c)) :
+    let r : ℕ → F := fun k => A (x k) + B (z k) - c
+    let s : ℕ → F := fun k => ρ • B (z (k + 1) - z k)
+    let V : F → ℕ → ℝ := fun yref k => ρ⁻¹ * ‖y k - yref‖ ^ 2 + ρ * ‖B (z k - zstar)‖ ^ 2
+    (∀ k : ℕ, V ystar (k + 2) ≤
+      V ystar (k + 1) - ρ * ‖r (k + 2)‖ ^ 2 - ρ * ‖B (z (k + 2) - z (k + 1))‖ ^ 2) ∧
+    (∀ T : ℕ, ∑ k ∈ Finset.range T,
+      (ρ * ‖r (k + 2)‖ ^ 2 + ρ * ‖B (z (k + 2) - z (k + 1))‖ ^ 2) ≤ V ystar 1) ∧
+    (∀ T : ℕ, 1 ≤ T → ∃ k < T,
+      ‖r (k + 2)‖ ^ 2 + ‖B (z (k + 2) - z (k + 1))‖ ^ 2 ≤ V ystar 1 / (ρ * (T : ℝ))) ∧
+    Tendsto (fun k => ‖r k‖) atTop (nhds 0) ∧
+    Tendsto (fun k => ‖s k‖) atTop (nhds 0) ∧
+    (∀ T : ℕ, 1 ≤ T →
+      let xbar := (T : ℝ)⁻¹ • ∑ k ∈ Finset.range T, x (k + 2)
+      let zbar := (T : ℝ)⁻¹ • ∑ k ∈ Finset.range T, z (k + 2)
+      let rbar := A xbar + B zbar - c
+      let gap := f xbar + g zbar - (f xstar + g zstar)
+      let Cfeas := ρ⁻¹ * (‖y 1 - ystar‖ + 1) ^ 2 + ρ * ‖B (z 1 - zstar)‖ ^ 2
+      (0 ≤ gap + inner ℝ ystar rbar ∧ gap + inner ℝ ystar rbar ≤ V ystar 1 / (2 * (T : ℝ))) ∧
+      ‖rbar‖ ≤ Cfeas / (2 * (T : ℝ)) ∧
+      gap ≤ (ρ⁻¹ * ‖y 1‖ ^ 2 + ρ * ‖B (z 1 - zstar)‖ ^ 2) / (2 * (T : ℝ)) ∧
+      -(‖ystar‖ * (Cfeas / (2 * (T : ℝ)))) ≤ gap)
 
-theorem moreau_bellman_shapley_myerson_o57_witness :
-    (moreauEnv (fun x : ℝ => x ^ 2 / 2) 1 (fun x => x / 2) 2 = 1 ∧
-      IsProx (fun x : ℝ => 1 * (x ^ 2 / 2)) (fun x => x / 2) ∧
-      ((1 + 1 * (1 : ℝ))⁻¹) ^ (2 * 3) = (1 / 64 : ℝ)) ∧
-    (let maj3 : Finset (Fin 3) → ℝ := fun S => if 2 ≤ S.card then 1 else 0;
-      (∀ i : Fin 3, shapleyVal maj3 i = 1 / 3) ∧
-      ¬ IsBalancedGame maj3 ∧
-      ¬ (∃ x : Fin 3 → ℝ, InCore maj3 x)) ∧
-    (O52.myersonRevOpt 1 = 1 / 4 ∧ O52.vickreyRevNoRes 1 = 1 / 3 ∧
-      O52.myersonRevOpt 2 = 5 / 12 ∧ O52.vickreyRevNoRes 2 = 1 / 2 ∧
-      O52.myersonRevOpt 1 < O52.vickreyRevNoRes 1 ∧
-      O52.myersonRevOpt 2 < O52.vickreyRevNoRes 2) ∧
-    (let C : Matrix (Fin 3) (Fin 3) ℝ := ![![4, 1, 3], ![2, 0, 5], ![3, 2, 2]];
-      ∃ (σ : Equiv.Perm (Fin 3)) (u v : Fin 3 → ℝ),
-        (∀ i j : Fin 3, u i + v j ≤ C i j) ∧
-        (∑ i : Fin 3, u i) + (∑ j : Fin 3, v j) = O56.assignCost C (M53.permMat σ) ∧
-        O56.assignCost C (M53.permMat σ) = 5)
+theorem monotone_splitting_o47_witness :
+    (let x0 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+     let Thalf : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+       fun x => (1 / 2 : ℝ) • x + (1 / 2 : ℝ) • rot90 x
+     IsNonexpansive rot90 ∧
+     (∀ t : ℕ, ‖rot90^[t + 1] x0 - rot90^[t] x0‖ = Real.sqrt 2) ∧
+     (∀ t : ℕ, ‖Thalf^[t] x0‖ ^ 2 = (1 / 2 : ℝ) ^ t)) ∧
+    ((∀ u x : ℝ, IsInverseOp absSubgrad u x ↔ boxNormal u x) ∧
+     IsMonotoneSet absSubgrad ∧
+     IsResolvent absSubgrad softThresh1 ∧
+     IsResolvent boxNormal clip1 ∧
+     (∀ x : ℝ, softThresh1 x + clip1 x = x) ∧
+     (softThresh1 (3 / 2) = 1 / 2 ∧ clip1 (3 / 2) = 1) ∧
+     (softThresh1 (-1 / 2) = 0 ∧ clip1 (-1 / 2) = -1 / 2)) ∧
+    (let A : ℝ → ℝ → Prop := fun x u => u = 2 * x
+     let B : ℝ → ℝ → Prop := fun _ u => u = 0
+     let JA : ℝ → ℝ := fun x => x / 2
+     let JB : ℝ → ℝ := id
+     IsStronglyMonotoneSet 2 A ∧ IsLipschitzSet 2 A ∧
+     IsScaledResolvent (1 / 2 : ℝ) A JA ∧ IsScaledResolvent (1 / 2 : ℝ) B JB ∧
+     (∀ x : ℝ, prOp JA JB x = 0) ∧
+     (∀ x : ℝ, drOp JA JB x = x / 2)) ∧
+    (let x : ℕ → ℝ := fun k => if k = 0 then 0 else 1 / 2
+     let z : ℕ → ℝ := fun k => if k = 0 then 0 else -1 / 2 + (1 / 2 : ℝ) ^ (k + 1)
+     let y : ℕ → ℝ := fun k => if k = 0 then 0 else -1 / 2 + (1 / 2 : ℝ) ^ (k + 1)
+     let V : ℕ → ℝ := fun k => (y k - (-1 / 2)) ^ 2 + (-(z k - (-1 / 2))) ^ 2
+     (∀ k : ℕ, 1 ≤ k → V k = 2 * (1 / 4 : ℝ) ^ (k + 1)) ∧
+     V 1 = 1 / 8 ∧ V 2 = 1 / 32 ∧
+     V 2 ≤ V 1 - (x 2 - z 2 - 1) ^ 2 - (-(z 2 - z 1)) ^ 2)
 
 ```

@@ -3,7 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic
 import TheoryLab.NNSubRiemannian.A23SoftmaxJacobianSparsemaxAndRMS
-import TheoryLab.NNSubRiemannian.M22LSEDualityAndEnsemble
+import TheoryLab.Support.LSEDualityAndEnsemble
 
 /-!
 # D23 (`D13 × D15 × D21 × D22 × A23 × O24 × M22 × M23` | Deepens `D-1`, `D-2`, `D-3`, `D-4`, `D-5`):
