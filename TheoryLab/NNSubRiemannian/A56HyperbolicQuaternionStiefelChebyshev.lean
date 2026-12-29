@@ -676,6 +676,9 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
       have hsq_nn : ∀ (p q : Fin d → ℝ), 0 ≤ ∑ i : Fin d, (p i - q i) ^ 2 := fun _ _ =>
         Finset.sum_nonneg fun _ _ => sq_nonneg _
       have heN_nn : ∀ p q, 0 ≤ eN p q := fun _ _ => Real.sqrt_nonneg _
+      have heN_self : ∀ p, eN p p = 0 := fun p => by simp [eN]
+      have heN_symm : ∀ p q, eN p q = eN q p := fun p q => by
+        dsimp only [eN]; congr 1; exact Finset.sum_congr rfl fun _ _ => by ring
       have heN_zero : ∀ p q, eN p q = 0 → p = q := fun p q h0 => by
         have hs0 : ∑ i : Fin d, (p i - q i) ^ 2 = 0 := by
           have := Real.sq_sqrt (hsq_nn p q); dsimp [eN] at h0; nlinarith
@@ -684,25 +687,28 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
           hs0 i (Finset.mem_univ i)
         nlinarith
       by_cases hxt : eN x t = 0
-      · rw [heN_zero x t hxt, zero_mul, zero_add]; exact le_of_eq (mul_comm _ _)
+      · rw [heN_zero x t hxt, heN_self t, zero_mul, add_zero, heN_symm t s, heN_symm t y]
+        exact le_of_eq (mul_comm _ _)
       by_cases hyt : eN y t = 0
       · rw [hyt, mul_zero]; positivity
       by_cases hst : eN s t = 0
-      · rw [heN_zero s t hst, zero_mul, zero_add]; exact le_of_eq rfl
+      · rw [heN_zero s t hst, heN_self t, mul_zero, zero_add]; exact le_rfl
       let inv : (Fin d → ℝ) → (Fin d → ℝ) := fun p i => (p i - t i) / (∑ j : Fin d, (p j - t j) ^ 2)
       have hinv_dist : ∀ p q, eN p t ≠ 0 → eN q t ≠ 0 →
           eN (inv p) (inv q) = eN p q / (eN p t * eN q t) := by
         intro p q hp hq
         set dp := ∑ j : Fin d, (p j - t j) ^ 2
         set dq := ∑ j : Fin d, (q j - t j) ^ 2
-        have hdp : 0 < dp := lt_of_le_of_ne (hsq_nn p t) (Ne.symm fun h => hp (by simp [eN, h]))
-        have hdq : 0 < dq := lt_of_le_of_ne (hsq_nn q t) (Ne.symm fun h => hq (by simp [eN, h]))
+        have hdp : 0 < dp := lt_of_le_of_ne (hsq_nn p t) (Ne.symm fun h => hp (by
+          dsimp only [eN]; rw [show ∑ i : Fin d, (p i - t i) ^ 2 = dp from rfl, h, Real.sqrt_zero]))
+        have hdq : 0 < dq := lt_of_le_of_ne (hsq_nn q t) (Ne.symm fun h => hq (by
+          dsimp only [eN]; rw [show ∑ i : Fin d, (q i - t i) ^ 2 = dq from rfl, h, Real.sqrt_zero]))
         have hdpq : ∑ i : Fin d, (p i - q i) ^ 2 =
             dp + dq - 2 * ∑ i : Fin d, (p i - t i) * (q i - t i) := by
           calc ∑ i : Fin d, (p i - q i) ^ 2
               = ∑ i : Fin d, ((p i - t i) ^ 2 + (q i - t i) ^ 2 - 2 * ((p i - t i) * (q i - t i))) :=
                 Finset.sum_congr rfl fun _ _ => by ring
-            _ = _ := by simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
+            _ = _ := by simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]; rfl
         have hsum_inv : ∑ i : Fin d, (inv p i - inv q i) ^ 2 =
             (∑ i : Fin d, (p i - q i) ^ 2) / (dp * dq) := by
           have hexp : ∑ i : Fin d, (inv p i - inv q i) ^ 2 =
@@ -712,7 +718,7 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
                     2 * ((p i - t i) * (q i - t i)) / (dp * dq)) :=
                   Finset.sum_congr rfl fun _ _ => by field_simp [hdp.ne', hdq.ne']; ring
               _ = _ := by simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib,
-                  Finset.sum_div, ← Finset.mul_sum]
+                  ← Finset.sum_div, ← Finset.mul_sum]; rfl
           rw [hexp, hdpq]; field_simp [hdp.ne', hdq.ne']; ring
         dsimp only [eN]
         rw [hsum_inv, Real.sqrt_div (hsq_nn p q), Real.sqrt_mul hdp.le]
@@ -726,7 +732,7 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
               = ∑ i : Fin d, ((p i - q i) ^ 2 + (q i - r i) ^ 2 + 2 * ((p i - q i) * (q i - r i))) :=
                 Finset.sum_congr rfl fun _ _ => by ring
             _ = _ := by simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
-        have hpr := Real.sqrt_mul (hsq_nn p q) (hsq_nn q r)
+        have hpr := Real.sqrt_mul (hsq_nn p q) (∑ i : Fin d, (q i - r i) ^ 2)
         have hdot : ∑ i : Fin d, (p i - q i) * (q i - r i) ≤ eN p q * eN q r := by
           dsimp [eN]; rw [← hpr]
           nlinarith [hcs, Real.sq_sqrt (mul_nonneg (hsq_nn p q) (hsq_nn q r)),
@@ -760,13 +766,13 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
     have hDpos : 0 < D := by positivity
     rw [show eN x s / (Real.sqrt (1 - ∑ i, x i ^ 2) * Real.sqrt (1 - ∑ i, s i ^ 2)) *
           (eN y t / (Real.sqrt (1 - ∑ i, y i ^ 2) * Real.sqrt (1 - ∑ i, t i ^ 2))) =
-          eN x s * eN y t / D by dsimp only [D]; field_simp [hD1.ne', hD2.ne', hD3.ne', hD4.ne']; ring,
+          eN x s * eN y t / D by dsimp only [D]; field_simp [hD1.ne', hD2.ne', hD3.ne', hD4.ne'],
         show eN x y / (Real.sqrt (1 - ∑ i, x i ^ 2) * Real.sqrt (1 - ∑ i, y i ^ 2)) *
           (eN s t / (Real.sqrt (1 - ∑ i, s i ^ 2) * Real.sqrt (1 - ∑ i, t i ^ 2))) =
-          eN x y * eN s t / D by dsimp only [D]; field_simp [hD1.ne', hD2.ne', hD3.ne', hD4.ne']; ring,
+          eN x y * eN s t / D by dsimp only [D]; field_simp [hD1.ne', hD2.ne', hD3.ne', hD4.ne'],
         show eN x t / (Real.sqrt (1 - ∑ i, x i ^ 2) * Real.sqrt (1 - ∑ i, t i ^ 2)) *
           (eN y s / (Real.sqrt (1 - ∑ i, y i ^ 2) * Real.sqrt (1 - ∑ i, s i ^ 2))) =
-          eN x t * eN y s / D by dsimp only [D]; field_simp [hD1.ne', hD2.ne', hD3.ne', hD4.ne']; ring,
+          eN x t * eN y s / D by dsimp only [D]; field_simp [hD1.ne', hD2.ne', hD3.ne', hD4.ne'],
         ← add_div]
     exact div_le_div_of_nonneg_right hpt_euc hDpos.le
   have hgromov : ∀ {d : ℕ} (u v z w : Fin (d + 1) → ℝ),
@@ -896,16 +902,16 @@ theorem hyperbolic_lorentz_poincare_and_gromov :
       by_cases hyt : y = t
       · subst hyt; left; rw [hsd_self, hsd_self]; linarith [hsd_nn x y, hsd_nn x y]
       · by_cases hxy : x = y
-        · subst hxy; left; rw [hsd_self, zero_add, zero_add]
+        · subst hxy; left; rw [hsd_self, zero_add]; exact le_rfl
         · by_cases hxt : x = t
-          · subst hxt; right; rw [hsd_self, zero_add, zero_add]; exact (hsd_symm _ _).le
+          · subst hxt; right; rw [hsd_self, zero_add]; exact le_rfl
           · left; rw [hsd_self, zero_add, hsd_ne y t hyt, hsd_ne x y hxy, hsd_ne x t hxt]; linarith [hrad x]
     · by_cases hyt : y = t
       · subst hyt
         by_cases hxy : x = y
         · subst hxy; left; rw [hsd_self, add_zero, zero_add]; exact (hsd_symm _ _).le
         · by_cases hzy : z = y
-          · subst hzy; right; rw [hsd_self, add_zero, add_zero]
+          · subst hzy; right; rw [hsd_self, add_zero]; exact le_rfl
           · left; rw [hsd_self, add_zero, hsd_ne x z hxz, hsd_ne x y hxy, hsd_ne z y hzy]; linarith [hrad y]
       · by_cases h1 : x ≠ y ∧ z ≠ t
         · left; rw [hsd_ne x z hxz, hsd_ne y t hyt, hsd_ne x y h1.1, hsd_ne z t h1.2]; linarith
