@@ -6508,12 +6508,15 @@ M₂ * (Real.sqrt N / κ) * M₁ +
           hL_bd (fun ω₀ => vecOuter (bf ω₀) (bf ω₀) - η ^ 2 • SigmaM) ((η * Cξ) ^ 2 + η ^ 2 * frobNorm SigmaM) fun ω₀ =>
             (frobNorm_sub_le (vecOuter (bf ω₀) (bf ω₀)) (η ^ 2 • SigmaM)).trans (by
               rw [frobNorm_vecOuter_eq, frobNorm_smul, abs_of_nonneg (sq_nonneg η)]
-              have h := mul_le_mul (hbf_bd ω₀) (hbf_bd ω₀) (norm_nonneg _) (mul_nonneg hη0.le sh.hCξ_nn)
-              rw [← sq] at h ⊢
+              have h : ‖bf ω₀‖ ^ 2 ≤ (η * Cξ) ^ 2 := by
+                simpa only [sq] using mul_le_mul (hbf_bd ω₀) (hbf_bd ω₀) (norm_nonneg _) (mul_nonneg hη0.le sh.hCξ_nn)
               exact add_le_add h le_rfl)⟩
-      rw [heq_tot, MeasureTheory.integral_add ((hi1.add hi2).add hi3) hi4,
-        MeasureTheory.integral_add (hi1.add hi2) hi3, MeasureTheory.integral_add hi1 hi2,
-        hz1, hz2, hz3, hz4]; ring
+      rw [heq_tot]
+      have hadd1 := MeasureTheory.integral_add ((hi1.add hi2).add hi3) hi4
+      have hadd2 := MeasureTheory.integral_add (hi1.add hi2) hi3
+      have hadd3 := MeasureTheory.integral_add hi1 hi2
+      dsimp only [Pi.add_apply] at hadd1 hadd2 hadd3
+      rw [hadd1, hadd2, hadd3, hz1, hz2, hz3, hz4]; ring
     · simp
   let tL : ℝ := Real.sqrt (2 * VL * η * (Lcp + 3 * Real.log η⁻¹))
   let BL : Set (Fin K → Ω₀) := {ω | ∃ p : Fin (K + 1) × Fin P,
@@ -6635,7 +6638,10 @@ M₂ * (Real.sqrt N / κ) * M₁ +
               rw [Finset.sum_range_succ, ← ihj (by omega), huW_eq j (by omega)]
               change (o37TrackState Φ projP y z sh.B sh.ξ η β G Rr Rδ Rz CE (j + 1)
                 (TheoryLab.Support.pref (j + 1) (by omega) ω)).1 = _
-              simp [o37TrackState, TheoryLab.Support.pref_init, enSum, st, uAt, zpAt, shd, traj]
+              have hgj : (o37TrackState Φ projP y z sh.B sh.ξ η β G Rr Rδ Rz CE j
+                  (TheoryLab.Support.pref j (by omega) ω)).2 := hprev j (by omega)
+              simp only [o37TrackState, TheoryLab.Support.pref_init, enSum, st, uAt, zpAt, shd, traj,
+                hgj, ↓reduceIte]
           -- Helper: one-step `u` decomposition at every `j ≤ m`.
           have hu_step : ∀ j (hj : j ≤ m),
               let pj := TheoryLab.Support.pref j (by omega) ω
@@ -6720,7 +6726,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
             refine ⟨hn_j.2.2.2.2.2.2.1, ?_, hK_lo_u, hKu_le,
               hg_j.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2, hg_j.2.2.1⟩
             have hd := hu_d.2
-            rw [← heq_u, ← heq_u1, ← heq_W] at hd
+            rw [← heq_u, ← heq_u1, ← heq_W, hdef_G0] at hd
             rw [hdef_Cdu, hdef_Cr0, hdef_Cdz, hdef_CprojP, hdef_G0, hdef_Mf]
             exact hd
           -- 1) Momentum bound: `‖m_{m+1}‖ ≤ G`.
@@ -6780,7 +6786,8 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                     · have hη2 : η ^ 2 ≤ δ₀ := (by rw [sq]; exact (mul_le_mul_of_nonneg_left hη_1 hη0.le).trans (by rw [mul_one]) : η ^ 2 ≤ η).trans hη_le_δ0
                       have hb : CWu ^ 2 * δ₀ ≤ 1 / 8 :=
                         (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (sq_nonneg Cdu)) hδ₀_pos.le).trans hδ0_en2
-                      exact (mul_le_mul_of_nonneg_left hη2 (sq_nonneg CWu)).trans hb
+                      have h := (mul_le_mul_of_nonneg_left hη2 (sq_nonneg CWu)).trans hb
+                      linarith only [h]
                     · have hCδ_le : Cδ ≤ Cδ + (1 + LprojP₁) * G + 1 :=
                         le_trans (le_add_of_nonneg_right (mul_nonneg (add_nonneg zero_le_one sp.hLprojP₁) hG_pos.le))
                           (le_add_of_nonneg_right zero_le_one)
@@ -6798,7 +6805,8 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                     · have hη2 : η ^ 2 ≤ δ₀ := (by rw [sq]; exact (mul_le_mul_of_nonneg_left hη_1 hη0.le).trans (by rw [mul_one]) : η ^ 2 ≤ η).trans hη_le_δ0
                       have hb : Cdu ^ 2 * δ₀ ≤ 1 / 8 :=
                         (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left (sq_nonneg CWu)) hδ₀_pos.le).trans hδ0_en2
-                      exact (mul_le_mul_of_nonneg_left hη2 (sq_nonneg Cdu)).trans hb
+                      have h := (mul_le_mul_of_nonneg_left hη2 (sq_nonneg Cdu)).trans hb
+                      linarith only [h]
                     · have hle : 2 * Cdu * cu * Cδ ≤ 4 * M₁ ^ 4 + 8 * CWu ^ 2 * cu ^ 2 + 8 * Cdu ^ 2 * cu ^ 2 + 2 * Cdu * cu * Cδ + 8 * Cdu ^ 2 :=
                         le_trans (le_add_of_nonneg_left (by positivity [sp.hM₁, hCWu_nn, hCdu_nn, hcu_nn]))
                           (le_add_of_nonneg_right (by positivity [hCdu_nn]))
@@ -6808,7 +6816,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                     · have hle : 8 * Cdu ^ 2 ≤ 4 * M₁ ^ 4 + 8 * CWu ^ 2 * cu ^ 2 + 8 * Cdu ^ 2 * cu ^ 2 + 2 * Cdu * cu * Cδ + 8 * Cdu ^ 2 :=
                         le_add_of_nonneg_left (by positivity [sp.hM₁, hCWu_nn, hCdu_nn, hcu_nn, hCδ_pos])
                       exact (mul_le_mul_of_nonneg_left hη_le_δ0 (by positivity [hCdu_nn])).trans
-                        ((mul_le_mul_of_nonneg_right hle hδ₀_pos.le).trans hδ0_en1)
+                        (((mul_le_mul_of_nonneg_right hle hδ₀_pos.le).trans hδ0_en1).trans (by linarith only [sp.hκ]))
                   have hdEj : TheoryLab.Support.martingaleSum dE (j + 1) (TheoryLab.Support.pref (j + 1) (by omega) ω) =
                       TheoryLab.Support.martingaleSum dE j (TheoryLab.Support.pref j (by omega) ω) +
                       2 * inner ℝ (uW j)
@@ -6834,7 +6842,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                         (TheoryLab.Support.martingaleSum dE j (TheoryLab.Support.pref j (by omega) ω) +
                           2 * inner ℝ (uW j) (η • sh.ξ (ω ⟨j, by omega⟩) + WuAt j (TheoryLab.Support.pref j (by omega) ω) (ω ⟨j, by omega⟩))) +
                         (4 * Cξ ^ 2 + 3) * ((j : ℝ) + 1) * η ^ 2 := by
-                    rw [mul_add, mul_add, add_mul, add_mul, one_mul, neg_add]; abel
+                    ring
                   rw [hlhs, ← hrhs]; exact hadd
               exact hstep_sum (m + 1) le_rfl
             have hV_eq : TheoryLab.Support.predictVarSum αEf (m + 1) (TheoryLab.Support.pref (m + 1) hk ω) =
@@ -6874,7 +6882,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
               have hpz : projP (z 0) = z 0 := sp.hprojP_id (z 0) hz0 (sp.hz_zero 0 ⟨le_rfl, sp.hT.le⟩)
               rw [huW_eq 0 (Nat.zero_le K)]
               simp [uAt, shd, zpAt, traj, momTraj, shadowParam, sp.hz_zero 0 ⟨le_rfl, sp.hT.le⟩, matVec]
-            rw [hu0_zero, norm_zero, sq, mul_zero, sub_zero] at htel
+            rw [hu0_zero, norm_zero, zero_pow (by norm_num : 2 ≠ 0), sub_zero] at htel
             have htime : ((m + 1 : ℕ) : ℝ) * η ^ 2 ≤ T :=
               (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hk) (sq_nonneg η)).trans hKη
             have hsum_le : (κ / 2) * η * ∑ j ∈ Finset.range (m + 1),
@@ -6924,7 +6932,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                 matVec (detTrans Kstar η (j + 1) (m + 1)) (fSeq j) := by
               have h := linear_rec_unroll Kstar η
                 (fun j => if j ≤ m then fSeq j else rSeq (j + 1) - matVec (1 - η • Kstar j) (rSeq j))
-                rSeq hr0 (fun j => by split_ifs <;> [exact hr_rec j (by assumption); abel]) (m + 1)
+                rSeq hr0 (fun j => by by_cases hjm : j ≤ m <;> [simp [hjm, hr_rec j hjm]; simp [hjm]]) (m + 1)
               rw [h]; refine Finset.sum_congr rfl fun j hj => ?_
               have hle : j ≤ m := by have := Finset.mem_range.mp hj; omega
               simp [hle]
@@ -6982,7 +6990,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                   ((Φ (shd (j + 1) pj1) - y) - matVec (1 - η • ntkMatrix Φ (zpAt j pj)) (Φ (shd j pj) - y) +
                     η • fderiv ℝ Φ (shd j pj) (gNoiseAt j pj (ω ⟨j, by omega⟩))) +
                   η • matVec (Kstar j - ntkMatrix Φ (zpAt j pj)) (Φ (shd j pj) - y) := by
-                simp only [RSeq, fSeq, WSeq, hj, ↓reduceDIte]
+                simp only [RSeq, fSeq, WSeq, hj, ↓reduceDIte, hshdW_eq j (by omega), hgNW_eq j (by omega)]
                 rw [matVec_sub, matVec_one, matVec_smul, matVec_sub, matVec_one, matVec_smul,
                   matVec_sub, smul_sub]
                 abel
@@ -6990,7 +6998,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
               have hnt : (j : ℝ) * η ^ 2 ∈ Set.Icc 0 T := ⟨by positivity,
                 (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (by omega)) (sq_nonneg η)).trans hKη⟩
               have hKdiff : frobNorm (Kstar j - ntkMatrix Φ (zpAt j pj)) ≤ LKm * Rz := by
-                have h := frobNorm_ntkMatrix_sub_le sp ⟨_, hnt, by simpa using sp.hρ⟩ (sp.hprojP_inTube _ hg_j.2.2.2.2.2.1)
+                have h := frobNorm_ntkMatrix_sub_le sp ⟨(j : ℝ) * η ^ 2, hnt, by simpa using sp.hρ⟩ (sp.hprojP_inTube _ hg_j.2.2.2.2.2.1)
                 rw [norm_sub_rev, ← hdef_LKm] at h
                 exact h.trans (mul_le_mul_of_nonneg_left hg_j.2.2.2.1 hLKm_nn)
               have ht1 : ‖(Φ (shd (j + 1) pj1) - y) - matVec (1 - η • ntkMatrix Φ (zpAt j pj)) (Φ (shd j pj) - y) +
@@ -7003,8 +7011,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                 rw [norm_smul, Real.norm_of_nonneg hη0.le]
                 exact mul_le_mul_of_nonneg_left ((norm_matVec_le_frobNorm_mul _ _).trans
                   (mul_le_mul hKdiff hg_j.2.1 (norm_nonneg _) (by positivity [hLKm_nn, hCz_pos]))) hη0.le
-              exact (norm_add_le _ _).trans ((add_le_add ht1 ht2).trans_eq (by
-                rw [mul_add, add_comm]; congr 1; rw [mul_comm Cr0 η, mul_assoc]))
+              exact (norm_add_le _ _).trans ((add_le_add ht1 ht2).trans_eq (by ring))
             have hM_part : ‖∑ j ∈ Finset.range (m + 1), matVec (detTrans Kstar η (j + 1) (m + 1)) (WSeq j)‖ ≤
                 (Cr / 2) * s := by
               have hth : 0 ≤ tR ∧
@@ -7028,7 +7035,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                       have hgj := hprev j (by omega)
                       have hjm : j ≤ m := by omega
                       have hlt : j < m + 1 := by omega
-                      simp [dR, WSeq, hgj, hjm, hlt, hk]
+                      simp [dR, WSeq, hgj, hjm, hlt, hk, hshdW_eq j (by omega), hgNW_eq j (by omega)]
                   exact hc (m + 1) le_rfl
                 rw [hcoord]
                 by_contra hgt; push_neg at hgt
@@ -7051,7 +7058,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                       (mul_le_mul_of_nonneg_left (hR_le j hjm) (pow_nonneg (sub_nonneg.mpr hηκ_le1) _))
                 _ = (∑ j ∈ Finset.range (m + 1), (1 - η * κ) ^ (m - j)) * η * (LKm * Rz * Rr + Cr0 * (Rδ ^ 2 + η)) := by
                     rw [← Finset.sum_mul, mul_assoc]; congr 1
-                    refine Finset.sum_congr rfl fun j _ => by congr 1; omega
+                    refine Finset.sum_congr rfl fun j _ => by congr 1
                 _ ≤ (η * κ)⁻¹ * η * (LKm * Rz * Rr + Cr0 * (Rδ ^ 2 + η)) :=
                     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
                       (TheoryLab.Support.geom_rev_sum_le_inv hηκ_pos hηκ_le1 (m + 1)) hη0.le)
@@ -7060,10 +7067,10 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                 _ ≤ (Cr / 4) * s + (Cr / 4) * s := by
                     have h1 : κ⁻¹ * (LKm * Rz * Rr) ≤ (Cr / 4) * s := by
                       have : LKm * Rz ≤ κ / 4 := by
-                        dsimp [Rz]; exact (mul_le_mul_of_nonneg_left hs_le (mul_nonneg hLKm_nn hCz_pos.le)).trans hδ0_K
+                        dsimp [Rz]; rw [← mul_assoc]; exact (mul_le_mul_of_nonneg_left hs_le (mul_nonneg hLKm_nn hCz_pos.le)).trans hδ0_K
                       have hm := mul_le_mul_of_nonneg_right this (mul_pos hCr_pos hs_pos).le
                       calc κ⁻¹ * (LKm * Rz * Rr) ≤ κ⁻¹ * ((κ / 4) * Rr) := mul_le_mul_of_nonneg_left hm (inv_nonneg.mpr sp.hκ.le)
-                        _ = (Cr / 4) * s := by dsimp [Rr]; field_simp
+                        _ = (Cr / 4) * s := by dsimp [Rr]; field_simp [sp.hκ.ne']
                     have h2 : κ⁻¹ * (Cr0 * (Rδ ^ 2 + η)) ≤ (Cr / 4) * s := by
                       have hs2_le : Rδ ^ 2 + η ≤ (Cδ ^ 2 + 1) * δ₀ * s := by
                         dsimp [Rδ]
@@ -7084,7 +7091,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                         _ ≤ κ⁻¹ * Cr0 * ((Cδ ^ 2 + 1) * δ₀ * s) := hm
                         _ = (κ⁻¹ * Cr0 * (Cδ ^ 2 + 1) * δ₀) * s := by ring
                         _ ≤ (Cr / 4) * s := mul_le_mul_of_nonneg_right hδ0_res hs_pos.le
-                    exact add_le_add h1 h2
+                    rw [mul_add]; exact add_le_add h1 h2
                 _ = (Cr / 2) * s := by ring
             have hsum_eq : rSeq (m + 1) =
                 (∑ j ∈ Finset.range (m + 1), matVec (detTrans Kstar η (j + 1) (m + 1)) (WSeq j)) +
@@ -7100,7 +7107,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
               zpAt (m + 1) (TheoryLab.Support.pref (m + 1) hk ω)‖ ≤ Rδ := by
             set pm1 := TheoryLab.Support.pref (m + 1) hk ω
             have htr1 : traj (m + 1) pm1 = momStep Φ y sh.B sh.ξ η β (traj m (TheoryLab.Support.pref m (by omega) ω)) (ω ⟨m, hk⟩) := by
-              rw [hpref_snoc m hk]; exact momTraj_snoc _ _ _ _ _ _ _ _ _ _ _
+              dsimp only [pm1, traj]; rw [hpref_snoc m hk]; exact momTraj_snoc _ _ _ _ _ _ _ _ _ _ _
             set g := gradAdj Φ (matVec (sh.B (ω ⟨m, hk⟩)) (Φ (traj m (TheoryLab.Support.pref m (by omega) ω)).1 - y) - sh.ξ (ω ⟨m, hk⟩))
               (traj m (TheoryLab.Support.pref m (by omega) ω)).1
             have hsh1 : shd (m + 1) pm1 = shd m (TheoryLab.Support.pref m (by omega) ω) - η • g := by
@@ -7163,10 +7170,10 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                 calc Rδ + (1 + LprojP₁) * G * η
                     ≤ Cδ * δ₀ + (1 + LprojP₁) * G * δ₀ := add_le_add t1 t2
                   _ ≤ Cδ * δ₀ + (1 + LprojP₁) * G * δ₀ + δ₀ := le_add_of_nonneg_right hδ₀_pos.le
-                  _ = (Cδ + (1 + LprojP₁) * G + 1) * δ₀ := by rw [add_mul, add_mul, one_mul]
-              exact (mul_le_mul_of_nonneg_left (hδ_crude.trans h1) sp.hM₂).trans hδ0_small
+                  _ = (Cδ + (1 + LprojP₁) * G + 1) * δ₀ := by ring
+              exact (mul_le_mul_of_nonneg_left (hδ_crude.trans h1) sp.hM₂).trans (by rw [← mul_assoc]; exact hδ0_small)
             exact (delta_vs_res_bounds sp hθt1_t hδ_sm1).1.trans
-              (by dsimp [Rδ, Rr]; rw [hdef_Cδ]; exact mul_le_mul_of_nonneg_left hr1 (by positivity [sp.hκ]))
+              (by dsimp [Rδ, Rr]; rw [hdef_Cδ, mul_assoc]; exact mul_le_mul_of_nonneg_left hr1 (div_nonneg (by norm_num) (Real.sqrt_nonneg κ)))
           -- 5) Slow-fiber tracking bound via Lyapunov corrector + Abel summation + discrete Grönwall!
           have hz1 : ‖zpAt (m + 1) (TheoryLab.Support.pref (m + 1) hk ω) - z (((m + 1 : ℕ) : ℝ) * η ^ 2)‖ ≤ Rz := by
             let eZ : ℕ → ℝ := fun n =>
@@ -7178,10 +7185,14 @@ M₂ * (Real.sqrt N / κ) * M₁ +
             have ha_sum : ∀ r ≤ m + 1, ∑ j ∈ Finset.range r, aZ j ≤ Ca * (CE + T) := fun r hr => by
               calc ∑ j ∈ Finset.range r, aZ j
                   = Ca * (η * ∑ j ∈ Finset.range r, ‖uW j‖ ^ 2 + (r : ℝ) * η ^ 2) := by
-                      rw [Finset.mul_sum, mul_add, Finset.mul_sum]
-                      refine Finset.sum_congr rfl fun j hj => ?_
-                      have hjm : j ≤ m := by have := Finset.mem_range.mp hj; omega
-                      simp [aZ, hjm, huW_eq j (by omega)]
+                      calc ∑ j ∈ Finset.range r, aZ j
+                          = ∑ j ∈ Finset.range r, (Ca * η * ‖uW j‖ ^ 2 + Ca * η ^ 2) := by
+                              refine Finset.sum_congr rfl fun j hj => ?_
+                              have hjm : j ≤ m := by have := Finset.mem_range.mp hj; omega
+                              simp [aZ, hjm]; ring
+                        _ = Ca * (η * ∑ j ∈ Finset.range r, ‖uW j‖ ^ 2 + (r : ℝ) * η ^ 2) := by
+                              rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
+                                Finset.card_range, nsmul_eq_mul]; ring
                 _ ≤ Ca * (CE + T) := by
                     have hsum_u : η * ∑ j ∈ Finset.range r, ‖uW j‖ ^ 2 ≤ CE := by
                       have hmono : ∑ j ∈ Finset.range r, ‖uW j‖ ^ 2 ≤
@@ -7206,7 +7217,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                   have hmono : ∑ j ∈ Finset.range (r' + 1), ‖uW j‖ ^ 2 ≤
                       ∑ j ∈ Finset.range (m + 1), ‖uW j‖ ^ 2 :=
                     Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hr) (fun _ _ _ => sq_nonneg _)
-                  rw [hen_eq (r' + 1) hr]; rwa [← hen_eq (m + 1) le_rfl] at hmono
+                  rwa [← hen_eq (m + 1) le_rfl] at hmono
                 have heta_u_sum : η * ∑ j ∈ Finset.range (r' + 1), ‖uW j‖ ^ 2 ≤ CE := by
                   have := mul_le_mul_of_nonneg_left hen_r hη0.le
                   rwa [mul_div_cancel₀ _ hη0.ne'] at this
@@ -7238,7 +7249,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                   simp only [ΛLM, hj, ↓reduceDIte, lyapCorrLM, LinearMap.coe_mk, AddHom.coe_mk]
                   rw [← lyapInv_eq_of_solve (hKstar_spd j hj) rfl]
                 -- Exact 1-step decomposition of `z_{j+1} - z_j - (z((j+1)η²) - z(jη²))`.
-                have hstep_z : ∀ j ≤ r',
+                have hstep_z : ∀ j, ∀ hj : j ≤ r',
                     let pj := TheoryLab.Support.pref j (by omega) ω
                     let pj1 := TheoryLab.Support.pref (j + 1) (by omega) ω
                     let Kj := ntkMatrix Φ (zpAt j pj)
@@ -7319,7 +7330,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                         anisoDrift Φ (z ((j : ℝ) * η ^ 2)) (Kstar j) (USeq j)) +
                       η • ΛLM j ((Kstar j - ntkMatrix Φ (zpW j)) * USeq j +
                         USeq j * (Kstar j - ntkMatrix Φ (zpW j))))) := by
-                  have hsum_t : ∀ q ≤ r' + 1,
+                  have hsum_t : ∀ q, ∀ hq : q ≤ r' + 1,
                       zpAt q (TheoryLab.Support.pref q (by omega) ω) - z ((q : ℝ) * η ^ 2) =
                         ∑ j ∈ Finset.range q,
                           ((zpW (j + 1) - z (((j + 1 : ℕ) : ℝ) * η ^ 2)) -
@@ -7494,7 +7505,67 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                     have h1 := hΛ_bd r' (by omega) (USeq (r' + 1))
                     have hU_f : frobNorm (USeq (r' + 1)) = ‖uAt (r' + 1) (TheoryLab.Support.pref (r' + 1) (by omega) ω)‖ ^ 2 := by
                       simp [USeq, frobNorm_vecOuter_eq, sq]
-                    have hgu := (hgood_geom (r' + 1) (by omega) _ (hprev (r' + 1) hr)).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+                    have hgu : ‖uAt (r' + 1) (TheoryLab.Support.pref (r' + 1) (by omega) ω)‖ ≤ Cu * s := by
+                      by_cases hle_m : r' + 1 ≤ m
+                      · exact (hgood_geom (r' + 1) (by omega) _ (hprev (r' + 1) hle_m)).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+                      · have heq_r : r' + 1 = m + 1 := by omega
+                        have hpm : traj (m + 1) (TheoryLab.Support.pref (m + 1) hk ω) =
+                            momStep Φ y sh.B sh.ξ η β (traj m (TheoryLab.Support.pref m (by omega) ω)) (ω ⟨m, hk⟩) := by
+                          dsimp only [traj]; rw [hpref_snoc m hk]; exact momTraj_snoc _ _ _ _ _ _ _ _ _ _ _
+                        have hsh_m1 : shd (m + 1) (TheoryLab.Support.pref (m + 1) hk ω) =
+                            shd m (TheoryLab.Support.pref m (by omega) ω) -
+                              η • gradAdj Φ (matVec (sh.B (ω ⟨m, hk⟩)) (Φ (traj m (TheoryLab.Support.pref m (by omega) ω)).1 - y) -
+                                sh.ξ (ω ⟨m, hk⟩)) (traj m (TheoryLab.Support.pref m (by omega) ω)).1 := by
+                          dsimp [shd]; rw [hpm]; exact shadowParam_step _ _ _ η β hβ1.ne
+                        have hθt_m1 : ∃ t ∈ Set.Icc 0 T,
+                            ‖shd (m + 1) (TheoryLab.Support.pref (m + 1) hk ω) - z t‖ < ρ := by
+                          refine ⟨(m : ℝ) * η ^ 2, ⟨by positivity,
+                            (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (by omega)) (sq_nonneg η)).trans hKη⟩, ?_⟩
+                          rw [hsh_m1]
+                          set gm := gradAdj Φ (matVec (sh.B (ω ⟨m, hk⟩)) (Φ (traj m (TheoryLab.Support.pref m (by omega) ω)).1 - y) -
+                            sh.ξ (ω ⟨m, hk⟩)) (traj m (TheoryLab.Support.pref m (by omega) ω)).1
+                          have htri : ‖(shd m (TheoryLab.Support.pref m (by omega) ω) - η • gm) - z ((m : ℝ) * η ^ 2)‖ ≤
+                              ‖shd m (TheoryLab.Support.pref m (by omega) ω) - zpAt m (TheoryLab.Support.pref m (by omega) ω)‖ +
+                              ‖zpAt m (TheoryLab.Support.pref m (by omega) ω) - z ((m : ℝ) * η ^ 2)‖ + η * ‖gm‖ := by
+                            rw [show (shd m (TheoryLab.Support.pref m (by omega) ω) - η • gm) - z ((m : ℝ) * η ^ 2) =
+                              (shd m (TheoryLab.Support.pref m (by omega) ω) - zpAt m (TheoryLab.Support.pref m (by omega) ω)) +
+                              (zpAt m (TheoryLab.Support.pref m (by omega) ω) - z ((m : ℝ) * η ^ 2)) + -(η • gm) by abel]
+                            exact (norm_add_le _ _).trans (add_le_add (norm_add_le _ _)
+                              (by rw [norm_neg, norm_smul, Real.norm_of_nonneg hη0.le]))
+                          have hD : Rδ + Rz + η * G ≤ δ₀ * Dsum := by
+                            have t1 : Rδ ≤ Cδ * δ₀ := mul_le_mul_of_nonneg_left hs_le hCδ_pos.le
+                            have t2 : Rz ≤ Cz * δ₀ := mul_le_mul_of_nonneg_left hs_le hCz_pos.le
+                            have t3 : η * G ≤ G * δ₀ := (mul_le_mul_of_nonneg_right hη_le_δ0 hG_pos.le).trans_eq (mul_comm _ _)
+                            have t4 : 0 ≤ (cm + 1) * δ₀ := mul_nonneg (add_nonneg hcm_nn zero_le_one) hδ₀_pos.le
+                            calc Rδ + Rz + η * G
+                                ≤ Cδ * δ₀ + Cz * δ₀ + G * δ₀ := add_le_add (add_le_add t1 t2) t3
+                              _ ≤ Cδ * δ₀ + Cz * δ₀ + G * δ₀ + (cm + 1) * δ₀ := le_add_of_nonneg_right t4
+                              _ = δ₀ * Dsum := by rw [hdef_Dsum]; ring
+                          exact (htri.trans (add_le_add (add_le_add hgm.2.2.1 hgm.2.2.2.1)
+                            (mul_le_mul_of_nonneg_left hnm.2.2.1 hη0.le))).trans_lt (hD.trans_lt hδ0_ρ)
+                        have hδ_sm_m1 : M₂ * ‖shd (m + 1) (TheoryLab.Support.pref (m + 1) hk ω) -
+                            zpAt (m + 1) (TheoryLab.Support.pref (m + 1) hk ω)‖ ≤ Real.sqrt κ / 2 := by
+                          have h1 : ‖shd (m + 1) (TheoryLab.Support.pref (m + 1) hk ω) -
+                              zpAt (m + 1) (TheoryLab.Support.pref (m + 1) hk ω)‖ ≤ (Cδ + (1 + LprojP₁) * G + 1) * δ₀ := by
+                            have t1 : Rδ ≤ Cδ * δ₀ := mul_le_mul_of_nonneg_left hs_le hCδ_pos.le
+                            have t2 : 0 ≤ ((1 + LprojP₁) * G + 1) * δ₀ :=
+                              mul_nonneg (add_nonneg (mul_nonneg (add_nonneg zero_le_one sp.hLprojP₁) hG_pos.le) zero_le_one) hδ₀_pos.le
+                            exact hδ1.trans ((t1.trans (le_add_of_nonneg_right t2)).trans_eq (by ring))
+                          exact (mul_le_mul_of_nonneg_left h1 sp.hM₂).trans (by rw [← mul_assoc]; exact hδ0_small)
+                        have hzp_m1 := sp.hprojP_inTube _ hθt_m1
+                        have hd_m1 := (sp.hΦ_C2 _ hzp_m1).differentiableAt (by norm_num)
+                        have hmat_m1 := matOfGradAdj_eq_ntkMatrix hd_m1
+                        have hdb_m1 := (delta_vs_res_bounds sp hθt_m1 hδ_sm_m1).2.2.1
+                        have hres : ‖uAt (m + 1) (TheoryLab.Support.pref (m + 1) hk ω)‖ ≤ Cu * s := by
+                          change ‖matVec (matOfGradAdj Φ (zpAt (m + 1) (TheoryLab.Support.pref (m + 1) hk ω)))⁻¹
+                            (Φ (shd (m + 1) (TheoryLab.Support.pref (m + 1) hk ω)) - y)‖ ≤ Cu * s
+                          rw [hmat_m1]
+                          exact hdb_m1.trans (by
+                            have h := mul_le_mul_of_nonneg_left hr1 (inv_nonneg.mpr sp.hκ.le)
+                            simpa only [hdef_Cu, Rr, mul_assoc] using h)
+                        exact (show ∀ k (hk' : k ≤ K), k = m + 1 →
+                            ‖uAt k (TheoryLab.Support.pref k hk' ω)‖ ≤ Cu * s by
+                          intro k hk' heqk; subst heqk; exact hres) (r' + 1) (by omega) heq_r
                     have hsq_u : ‖uAt (r' + 1) (TheoryLab.Support.pref (r' + 1) (by omega) ω)‖ ^ 2 ≤ Cu ^ 2 * s := by
                       have h1 := pow_le_pow_left₀ (norm_nonneg _) hgu 2
                       have hs1 : s ≤ 1 := hs_le.trans hδ0_1
@@ -7611,12 +7682,15 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                         (vecOuter u e + vecOuter e u) + (vecOuter b c + vecOuter c b) +
                         (vecOuter b e + vecOuter e b) + vecOuter (a + c + e) (a + c + e) := by
                       have hu1_eq : u1 = u + a + b + c + e := by dsimp [a, b, c, e]; abel
-                      have hU1 : USeq (j + 1) = vecOuter u1 u1 := by simp [USeq, show j + 1 ≤ r' + 1 by omega]
-                      have hU0 : USeq j = vecOuter u u := by simp [USeq, show j ≤ r' + 1 by omega]
+                      have hU1 : USeq (j + 1) = vecOuter u1 u1 := by
+                        dsimp only [USeq]; rw [dif_pos (show j + 1 ≤ r' + 1 by omega)]
+                      have hU0 : USeq j = vecOuter u u := by
+                        dsimp only [USeq]; rw [dif_pos (show j ≤ r' + 1 by omega)]
                       have hM_eq : MUAt j pj (ω ⟨j, by omega⟩) =
                           (vecOuter u b + vecOuter b u) + (vecOuter u c + vecOuter c u) +
                           (vecOuter a b + vecOuter b a) + (vecOuter b b - η ^ 2 • SigmaM) := by
-                        simp [MUAt, hmat_j, a, b, c, u]
+                        dsimp only [MUAt]
+                        rw [hmat_j]
                       rw [hU1, hU0, hM_eq, hu1_eq]
                       have := congrArg (fun M => M + η • (Kj * vecOuter u u + vecOuter u u * Kj) - η ^ 2 • SigmaM -
                         ((vecOuter u b + vecOuter b u) + (vecOuter u c + vecOuter c u) +
@@ -7754,7 +7828,13 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                     _ ≤ ∑ j ∈ Finset.range (r' + 1), _ := Finset.sum_le_sum hterm
                     _ ≤ CΛ * CdetU * s := by
                         rw [← Finset.mul_sum]
-                        have hinner : ∑ j ∈ Finset.range (r' + 1), _ ≤ CdetU := by
+                        have hinner : ∑ j ∈ Finset.range (r' + 1),
+                            (2 * Cdu * Cu * (cu ^ 2 * η * ‖uW j‖ ^ 2 + η ^ 2) +
+                             2 * Cξ * CWu * (cu + 1) * (Cδ + 1) * η ^ 2 +
+                             2 * Cξ * Cdu * (cu ^ 2 + 1) * (Cδ + 1) * η ^ 2 +
+                             3 * ((M₁ ^ 4 + 2 * CWu ^ 2 * cu ^ 2 + 2 * Cdu ^ 2 * cu ^ 2) *
+                               (η * ‖uW j‖ ^ 2) +
+                               2 * (CWu ^ 2 + Cdu ^ 2) * η ^ 2)) ≤ CdetU := by
                           simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
                             Finset.card_range, nsmul_eq_mul]
                           have hp1 : 2 * Cdu * Cu * (cu ^ 2 * (η * ∑ j ∈ Finset.range (r' + 1), ‖uW j‖ ^ 2) + ((r' + 1 : ℕ) : ℝ) * η ^ 2) ≤
@@ -7839,11 +7919,12 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                             CdzErr * (η * ‖shd j pj - zpAt j pj‖ ^ 3 + η ^ 2 * ‖shd j pj - zpAt j pj‖ + η ^ 3) := by
                           rw [hdef_CdzErr, hdef_CprojP, hdef_Cdrift, hdef_G0, hdef_Mf]
                           exact step_decomp_fiber_local sp hη0.le hη_1 hcm_nn hn_j.2.2.1
-                            hn_j.2.2.2.1 hCg1_nn hθ_t hθt_t hθt1_t hsh1 hsh hn_j.1
+                            (by rw [← hdef_G0]; exact hn_j.2.2.2.1) hCg1_nn hθ_t hθt_t hθt1_t hsh1 hsh hn_j.1
                             hn_j.2.2.2.2.1 hn_j.2.2.2.2.2.1 hδ_1 hδ_sm
                         have hUeq : USeq j = vecOuter (matVec (ntkMatrix Φ (zpAt j pj))⁻¹ (Φ (shd j pj) - y))
                             (matVec (ntkMatrix Φ (zpAt j pj))⁻¹ (Φ (shd j pj) - y)) := by
-                          simp [USeq, show j ≤ r' + 1 by omega, uAt, hmat_j]
+                          dsimp only [USeq]; rw [dif_pos (show j ≤ r' + 1 by omega)]
+                          simp only [uAt, hmat_j, pj]
                         rw [hUeq]
                         refine hfib.trans ?_
                         have hδ2_le : ‖shd j pj - zpAt j pj‖ ^ 2 ≤ cu ^ 2 * ‖uAt j pj‖ ^ 2 := by
@@ -7878,7 +7959,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                 -- Bound Term 6: ODE Euler error `≤ LΛ * Lz * T * s`.
                 have hT6 : ‖∑ j ∈ Finset.range (r' + 1),
                     (η ^ 2 • anisoDrift Φ (z ((j : ℝ) * η ^ 2)) (Kstar j) (lyapInv (Kstar j) SigmaM) -
-                      (z (((j + 1 : ℕ) : ℝ) * η ^ 2) - z ((j : ℝ) * η ^ 2)))‖ ≤ LΛ * Lz * T * s := by
+                      (z (((j + 1 : ℕ) : ℝ) * η ^ 2) - z ((j : ℝ) * η ^ 2)))‖ ≤ LΛ * ((N : ℝ) * Cξ ^ 2) * Lz * T * s := by
                   have hLz_bd : ∀ t ∈ Set.Icc 0 T,
                       ‖anisoDrift Φ (z t) (ntkMatrix Φ (z t)) (lyapInv (ntkMatrix Φ (z t)) SigmaM)‖ ≤ Lz := fun t ht => by
                     have hzt : ∃ u ∈ Set.Icc 0 T, ‖z t - z u‖ < ρ := ⟨t, ht, by simpa using sp.hρ⟩
@@ -7903,9 +7984,10 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                       rw [hdef_LΛ, hdef_LD, hdef_CD, hdef_LS, hdef_LPV, hdef_LKm]
                       exact norm_lyapCorr_sub_le sp ⟨t₁, ht1, by simpa using sp.hρ⟩ (sp.hz_zero _ ht1)
                         ⟨t₂, ht2, by simpa using sp.hρ⟩ (sp.hz_zero _ ht2) SigmaM
-                    exact h.trans (by
-                      have hm := mul_le_mul_of_nonneg_left (frobNorm_SigmaM_le sh) (mul_nonneg hLΛ_nn (norm_nonneg _))
-                      exact hm.trans_eq (by ring))
+                    calc _ ≤ LΛ * ‖z t₁ - z t₂‖ * frobNorm SigmaM := h
+                      _ ≤ LΛ * ‖z t₁ - z t₂‖ * ((N : ℝ) * Cξ ^ 2) :=
+                          mul_le_mul_of_nonneg_left (frobNorm_SigmaM_le sh) (mul_nonneg hLΛ_nn (norm_nonneg _))
+                      _ = (LΛ * ((N : ℝ) * Cξ ^ 2)) * ‖z t₁ - z t₂‖ := by ring
                   have heul := (ode_euler_bounds sp hLz_nn (by positivity [hLΛ_nn, sh.hCξ_nn]) hLz_bd hLd_bd).2
                   calc _ ≤ ∑ j ∈ Finset.range (r' + 1), _ := norm_sum_le _ _
                     _ ≤ ∑ _j ∈ Finset.range (r' + 1), (LΛ * ((N : ℝ) * Cξ ^ 2)) * Lz * η ^ 4 := by
@@ -7949,7 +8031,8 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                     (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (by omega)) (sq_nonneg η)).trans hKη⟩
                   have hzt : ∃ t ∈ Set.Icc 0 T, ‖z ((j : ℝ) * η ^ 2) - z t‖ < ρ := ⟨_, hnt, by simpa using sp.hρ⟩
                   have hUf : frobNorm (USeq j) = ‖uAt j pj‖ ^ 2 := by
-                    simp [USeq, show j ≤ r' + 1 by omega, frobNorm_vecOuter_eq, sq]
+                    dsimp only [USeq]; rw [dif_pos (show j ≤ r' + 1 by omega)]
+                    simp only [frobNorm_vecOuter_eq, sq, pj]
                   have hd1 : ‖η • (anisoDrift Φ (zpAt j pj) (ntkMatrix Φ (zpAt j pj)) (USeq j) -
                       anisoDrift Φ (z ((j : ℝ) * η ^ 2)) (Kstar j) (USeq j))‖ ≤
                       LD * (η * ‖uAt j pj‖ ^ 2) * eZ j := by
@@ -7990,7 +8073,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                       (le_of_eq (by ring))
                   refine (norm_add_le _ _).trans ((add_le_add hd1 hd2).trans ?_)
                   have ha_eq : aZ j = (LD + 2 * CΛ * LKm) * (η * ‖uAt j pj‖ ^ 2 + η ^ 2) := by
-                    simp [aZ, show j ≤ m by omega, hdef_Ca, pj]
+                    dsimp only [aZ]; rw [dif_pos (show j ≤ m by omega), hdef_Ca, huW_eq j (by omega)]
                   have heZ_nn : 0 ≤ eZ j := by simp [eZ, show j ≤ m + 1 by omega]
                   rw [ha_eq]
                   have h1 : 0 ≤ Ca * η ^ 2 * eZ j := mul_nonneg (mul_nonneg hCa_nn (sq_nonneg η)) heZ_nn
@@ -8021,7 +8104,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                     rw [hdef_Cbase]; simp only [add_mul, one_mul, add_assoc]
                   rw [hCb]
                   exact add_le_add le_rfl hrem
-                exact (add_le_add (add_le_add (add_le_add (add_le_add (add_le_add (add_le_add hT1 hT2) hT3) hT4) hT5) hT6) hT7).trans hsum_c
+                exact (add_le_add (add_le_add (add_le_add (add_le_add (add_le_add (add_le_add hT1 hT2) hT3) hT4) hT5) hT6) hT7).trans (add_le_add hsum_c le_rfl)
             have hgron := TheoryLab.Support.discrete_gronwall_exp (K := m + 1) (e := eZ) (a := aZ)
               (ε := Cbase * s) (mul_nonneg hCbase_nn hs_pos.le)
               ha_nn hrec (m + 1) le_rfl
@@ -8808,13 +8891,13 @@ private lemma rope_fiberTrackSpec
     hprojP_d2_norm := fun _ _ => by
       have : fderiv ℝ ropeProjCLM = fun _ => ropeProjCLM := funext fun _ => ropeProjCLM.fderiv
       rw [this, fderiv_const_apply]
-      erw [norm_zero]; exact le_rfl
+      exact ContinuousLinearMap.opNorm_le_bound _ le_rfl fun _ => by simp
     hprojP_d2 := fun _ _ _ _ => by
       simp only [ropeProjCLM.fderiv, sub_self, norm_zero, zero_mul, le_refl]
     hprojP_d2_lip := fun _ _ _ _ => by
       have : fderiv ℝ ropeProjCLM = fun _ => ropeProjCLM := funext fun _ => ropeProjCLM.fderiv
       rw [this, fderiv_const_apply, fderiv_const_apply, zero_mul]
-      erw [sub_self, norm_zero]; exact le_rfl
+      exact ContinuousLinearMap.opNorm_le_bound _ le_rfl fun _ => by simp
     hprojP_d1_tay2 := fun _ _ _ _ => by
       have : fderiv ℝ ropeProjCLM = fun _ => ropeProjCLM := funext fun _ => ropeProjCLM.fderiv
       rw [this, fderiv_const_apply]; simp
