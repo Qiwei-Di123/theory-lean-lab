@@ -75,6 +75,7 @@ def frobNormSq {n m : ℕ} (M : Matrix (Fin n) (Fin m) ℝ) : ℝ :=
     Tustin scalar/matrix Lyapunov equivalence, 2nd-order Jury/Schur–Cohn stability `iff`,
     discrete Lyapunov series/uniqueness/PSD/`H₂` Parseval norm (reusing `A54.ctrlGramian` &
     `A54.obsGramian`), Hankel similarity invariance, and 1D balanced truncation bound `≤ 2 σ_H`. -/
+set_option maxHeartbeats 800000 in
 theorem ssm_tustin_jury_lyapunov_and_hankel :
     -- (1) Scalar Tustin half-plane ↔ unit disk exact trichotomy
     (∀ {Δ : ℝ} {s : ℂ}, 0 < Δ →
@@ -141,7 +142,7 @@ theorem ssm_tustin_jury_lyapunov_and_hankel :
       rw [hre] at hd
       have hnorm : ‖tustinScalar Δ s‖ =
           ‖1 + ((Δ / 2 : ℝ) : ℂ) * s‖ / ‖1 - ((Δ / 2 : ℝ) : ℂ) * s‖ := by
-        simp [tustinScalar, norm_div]
+        simp [tustinScalar]
       have hdp : 0 < ‖1 - ((Δ / 2 : ℝ) : ℂ) * s‖ := norm_pos_iff.mpr hden
       have hsq1 : ‖1 + ((Δ / 2 : ℝ) : ℂ) * s‖ ^ 2 = Complex.normSq (1 + ((Δ / 2 : ℝ) : ℂ) * s) :=
         (Complex.normSq_eq_norm_sq _).symm
@@ -190,11 +191,18 @@ theorem ssm_tustin_jury_lyapunov_and_hankel :
             = (M * M⁻¹) * P * W * Pᵀ * ((Mᵀ)⁻¹ * Mᵀ) := by simp only [Matrix.mul_assoc]
           _ = P * W * Pᵀ := by rw [hMM, hMTM, Matrix.one_mul, Matrix.mul_one]
       have h2 : M * (tustinMatB Δ A B * (tustinMatB Δ A B)ᵀ) * Mᵀ = Δ • (B * Bᵀ) := by
-        simp only [tustinMatB, Matrix.transpose_smul, Matrix.transpose_mul, hinvT,
-          Matrix.smul_mul, Matrix.mul_smul, smul_smul, Real.mul_self_sqrt hΔ.le]
+        have hBt : (tustinMatB Δ A B)ᵀ = Real.sqrt Δ • (Bᵀ * (Mᵀ)⁻¹) := by
+          change (Real.sqrt Δ • (M⁻¹ * B))ᵀ = _
+          rw [Matrix.transpose_smul, Matrix.transpose_mul, hinvT]
+        have hBm : tustinMatB Δ A B * (tustinMatB Δ A B)ᵀ = Δ • (M⁻¹ * B * (Bᵀ * (Mᵀ)⁻¹)) := by
+          rw [hBt]; change (Real.sqrt Δ • (M⁻¹ * B)) * (Real.sqrt Δ • (Bᵀ * (Mᵀ)⁻¹)) = _
+          rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, Real.mul_self_sqrt hΔ.le]
+        rw [hBm, Matrix.mul_smul, Matrix.smul_mul]
         congr 1
         calc M * (M⁻¹ * B * (Bᵀ * (Mᵀ)⁻¹)) * Mᵀ
-            = (M * M⁻¹) * B * Bᵀ * ((Mᵀ)⁻¹ * Mᵀ) := by simp only [Matrix.mul_assoc]
+            = ((M * M⁻¹) * B) * (Bᵀ * ((Mᵀ)⁻¹ * Mᵀ)) := by
+                rw [Matrix.mul_assoc M (M⁻¹ * B), ← Matrix.mul_assoc M M⁻¹ B,
+                  Matrix.mul_assoc (M * M⁻¹ * B), Matrix.mul_assoc Bᵀ]
           _ = B * Bᵀ := by rw [hMM, hMTM, Matrix.one_mul, Matrix.mul_one]
       have h3 : P * W * Pᵀ - M * W * Mᵀ = Δ • (A * W + W * Aᵀ) := by
         simp only [P, M, Matrix.transpose_add, Matrix.transpose_sub, Matrix.transpose_one,
@@ -629,7 +637,7 @@ private lemma bessel_orthonormal {V : Type*} {d : ℕ} (S : Finset V)
               2 * ∑ r : Fin d, c r * (∑ i ∈ S, (∑ s, c s * u i s) * u i r) +
               ∑ r : Fin d, (∑ i ∈ S, (∑ s, c s * u i s) * u i r) *
                 (∑ j ∈ S, (∑ s, c s * u j s) * u j r) := by
-              simp_rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib, Finset.mul_sum]
+              rw [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
               exact Finset.sum_congr rfl fun r _ => by ring
         _ = _ := by
               congr 1
@@ -695,7 +703,9 @@ private lemma cos_four_pi_div_five :
     have hpos2 : 0 ≤ Real.sqrt 5 := Real.sqrt_nonneg 5
     have heq : 4 * c + 1 = Real.sqrt 5 := by nlinarith
     linarith
-  rw [show 4 * Real.pi / 5 = 2 * θ by dsimp [θ]; ring, Real.cos_two_mul, hc_val]
+  rw [show 4 * Real.pi / 5 = 2 * θ by dsimp [θ]; ring, Real.cos_two_mul]
+  change 2 * c ^ 2 - 1 = -(1 + Real.sqrt 5) / 4
+  rw [hc_val]
   have hs5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)
   nlinarith
 
@@ -704,6 +714,7 @@ private lemma cos_four_pi_div_five :
     (2) Strong-product submultiplicativity `ϑ(G₁ ⊠ G₂) ≤ ϑ(G₁) ϑ(G₂)` & `α(G^⊠k)^{1/k} ≤ ϑ(G)`;
     (3) Lovász–Hoffman spectral bound for `d`-regular graphs reusing `A47.IsRegularAdj`/`quadBilin`;
     (4) Exact Shannon capacity **`Θ(C₅) = √5`** (`α(C₅) = 2`, `α(C₅^⊠(2k)) = 5^k`, `IsGreatest`). -/
+set_option maxHeartbeats 800000 in
 theorem lovasz_theta_shannon_capacity_and_c5 :
     -- (1a) Lovász lower bound: `α(G) ≤ ϑ(u, c)` for any orthonormal rep
     (∀ {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V] {d : ℕ}
@@ -796,9 +807,9 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
         IsOrthoRepV (strongPowV adj m) um cm ∧ lovaszValV um cm ≤ (lovaszValV u c) ^ m := by
       intro m; induction m with
       | zero =>
-        refine ⟨1, fun _ _ => 1, fun _ => 1, ⟨fun _ => by simp, by simp,
-          fun x y hxy => absurd (Subsingleton.elim x y) hxy, fun _ => by simp⟩, ?_⟩
-        simp [lovaszValV]
+        refine ⟨1, fun _ _ => 1, fun _ => 1, ⟨fun _ => by simp [dotProduct], by simp [dotProduct],
+          fun x y hxy => absurd (Subsingleton.elim x y) hxy, fun _ => by simp [dotProduct]⟩, ?_⟩
+        simp [lovaszValV, dotProduct]
       | succ m ih =>
         obtain ⟨dm, um, cm, ⟨hum1, hcm1, hum_orth, hum_ne⟩, hMle⟩ := ih
         let e := finProdFinEquiv (m := d) (n := dm)
@@ -811,8 +822,13 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
             dotProduct a₁ a₂ * dotProduct b₁ b₂ := fun a₁ a₂ b₁ b₂ => by
           unfold dotProduct
           rw [← e.sum_comp, Fintype.sum_prod_type]
-          simp only [Equiv.symm_apply_apply, Finset.sum_mul, Finset.mul_sum]
-          exact Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun s _ => by ring
+          simp only [Equiv.symm_apply_apply]
+          calc ∑ r : Fin d, ∑ s : Fin dm, a₁ r * b₁ s * (a₂ r * b₂ s)
+              = ∑ r : Fin d, (a₁ r * a₂ r) * ∑ s : Fin dm, b₁ s * b₂ s :=
+                Finset.sum_congr rfl fun r _ => by
+                  rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun s _ => by ring
+            _ = (∑ r : Fin d, a₁ r * a₂ r) * ∑ s : Fin dm, b₁ s * b₂ s :=
+                (Finset.sum_mul _ _ _).symm
         have hrep : IsOrthoRepV (strongPowV adj (m + 1)) u' c' := by
           refine ⟨fun x => by rw [hdot, hu1, hum1, mul_one],
             by rw [hdot, hc1, hcm1, mul_one], ?_,
@@ -837,12 +853,14 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
           rw [hdot, mul_pow, show (1 : ℝ) / ((dotProduct c (u (x 0))) ^ 2 *
               (dotProduct cm (um fun r => x r.succ)) ^ 2) =
             (1 / (dotProduct c (u (x 0))) ^ 2) * (1 / (dotProduct cm (um fun r => x r.succ)) ^ 2)
-            by ring, pow_succ']
-          exact mul_le_mul
-            (Finset.le_sup' (fun i => 1 / (dotProduct c (u i)) ^ 2) (Finset.mem_univ (x 0)))
-            (le_trans (Finset.le_sup' (fun y => 1 / (dotProduct cm (um y)) ^ 2)
-              (Finset.mem_univ _)) hMle)
-            (by positivity) hMpos.le
+            by ring,
+            show lovaszValV u c ^ (m + 1) = lovaszValV u c * lovaszValV u c ^ m from pow_succ' _ _]
+          have hhead : 1 / (dotProduct c (u (x 0))) ^ 2 ≤ lovaszValV u c :=
+            Finset.le_sup' (fun i => 1 / (dotProduct c (u i)) ^ 2) (Finset.mem_univ (x 0))
+          have htail : 1 / (dotProduct cm (um fun r => x r.succ)) ^ 2 ≤ lovaszValV u c ^ m :=
+            le_trans (Finset.le_sup' (fun y => 1 / (dotProduct cm (um y)) ^ 2)
+              (Finset.mem_univ (fun r => x r.succ))) hMle
+          exact mul_le_mul hhead htail (by positivity) hMpos.le
         exact ⟨d * dm, u', c', hrep, hval⟩
     obtain ⟨dk, uk, ck, hrepk, hvalk⟩ := hpow_rep k
     have h1 : (indepNumV (strongPowV adj k) : ℝ) ≤ (lovaszValV u c) ^ k :=
@@ -894,8 +912,13 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
           (fun idx => a₂ (e.symm idx).1 * b₂ (e.symm idx).2) =
         dotProduct a₁ a₂ * dotProduct b₁ b₂ := fun a₁ a₂ b₁ b₂ => by
       unfold dotProduct; rw [← e.sum_comp, Fintype.sum_prod_type]
-      simp only [Equiv.symm_apply_apply, Finset.sum_mul, Finset.mul_sum]
-      exact Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun s _ => by ring
+      simp only [Equiv.symm_apply_apply]
+      calc ∑ r : Fin d₁, ∑ s : Fin d₂, a₁ r * b₁ s * (a₂ r * b₂ s)
+          = ∑ r : Fin d₁, (a₁ r * a₂ r) * ∑ s : Fin d₂, b₁ s * b₂ s :=
+            Finset.sum_congr rfl fun r _ => by
+              rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun s _ => by ring
+        _ = (∑ r : Fin d₁, a₁ r * a₂ r) * ∑ s : Fin d₂, b₁ s * b₂ s :=
+            (Finset.sum_mul _ _ _).symm
     have hrep : IsOrthoRepV (strongProdV adj₁ adj₂) u c := by
       refine ⟨fun p => by rw [hdot, hu1, hu2, mul_one],
         by rw [hdot, hc1, hc2, mul_one], ?_,
@@ -1248,9 +1271,9 @@ def khatriRao {K : Type*} [CommRing K] {m₁ m₂ R : ℕ}
   fun p r => A p.1 r * B p.2 r
 
 /-- Matrix `A` has Kruskal rank `≥ k`: every subset of `≤ k` columns is linearly independent. -/
-def HasKRank {K : Type*} [CommRing K] {m R : ℕ} (A : Matrix (Fin m) (Fin R) K) (k : ℕ) : Prop :=
+def HasKRank {K : Type*} [CommRing K] {α : Type*} {R : ℕ} (A : Matrix α (Fin R) K) (k : ℕ) : Prop :=
   ∀ S : Finset (Fin R), S.card ≤ k →
-    LinearIndependent K (fun r : {j : Fin R // j ∈ S} => fun i : Fin m => A i r.val)
+    LinearIndependent K (fun r : {j : Fin R // j ∈ S} => fun i : α => A i r.val)
 
 /-- Existence of a linear functional separating a vector outside a finite-dim subspace. -/
 private lemma exists_dual_sep {K : Type*} [Field K] {m : ℕ}
@@ -1260,30 +1283,30 @@ private lemma exists_dual_sep {K : Type*} [Field K] {m : ℕ}
   let q := U.mkQ v
   have hq : q ≠ 0 := by
     intro h0; exact hv ((Submodule.Quotient.mk_eq_zero U).mp h0)
-  let L : Submodule K ((Fin m → K) ⧸ U) := Submodule.span K {q}
+  let φq : K →ₗ[K] (Fin m → K) ⧸ U := LinearMap.toSpanSingleton K _ q
+  let L : Submodule K ((Fin m → K) ⧸ U) := LinearMap.range φq
   have heq_f : ∀ a b : K, a • q = b • q → a = b := fun a b h => by
     have : (a - b) • q = 0 := by rw [sub_smul, h, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp this).resolve_right hq)
-  let ψ0 : L →ₗ[K] K :=
-    (LinearEquiv.ofBijective (LinearMap.toSpanSingleton K _ q).rangeRestrict
-      ⟨fun a b h => heq_f a b (congrArg Subtype.val h),
-       fun ⟨x, hx⟩ => by
-         obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hx
-         exact ⟨a, Subtype.ext ha⟩⟩).symm.toLinearMap
+  let eL : K ≃ₗ[K] L := LinearEquiv.ofBijective φq.rangeRestrict
+    ⟨fun a b h => heq_f a b (congrArg Subtype.val h),
+     fun ⟨_, hx⟩ => by
+       obtain ⟨a, ha⟩ := LinearMap.mem_range.mp hx
+       exact ⟨a, Subtype.ext ha⟩⟩
+  let ψ0 : L →ₗ[K] K := eL.symm.toLinearMap
   obtain ⟨ψ, hψ⟩ := ψ0.exists_extend
   refine ⟨ψ.comp U.mkQ, fun w hw => ?_, ?_⟩
   · have hmem : w ∈ U := Submodule.subset_span hw
-    simp [Submodule.Quotient.mk_eq_zero.mpr hmem]
-  · have hmem : q ∈ L := Submodule.subset_span (Set.mem_singleton q)
+    change ψ (Submodule.Quotient.mk w) = 0
+    rw [(Submodule.Quotient.mk_eq_zero U).mpr hmem, map_zero]
+  · have hmem : q ∈ L := ⟨1, by simp [φq]⟩
     change ψ q = 1
-    have h1 := LinearMap.congr_fun hψ ⟨q, hmem⟩
+    have h1 : ψ q = ψ0 ⟨q, hmem⟩ := LinearMap.congr_fun hψ ⟨q, hmem⟩
     have h2 : ψ0 ⟨q, hmem⟩ = 1 := by
-      apply (LinearEquiv.ofBijective (LinearMap.toSpanSingleton K _ q).rangeRestrict
-        ⟨fun a b h => heq_f a b (congrArg Subtype.val h),
-         fun ⟨x, hx⟩ => by
-           obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hx
-           exact ⟨a, Subtype.ext ha⟩⟩).injective
-      simp [ψ0]
+      apply eL.injective
+      change eL (eL.symm ⟨q, hmem⟩) = eL 1
+      rw [eL.apply_symm_apply]
+      ext; simp [eL, φq]
     exact h1.trans h2
 
 /-- **Theorem 3 (`omp_erc_coherence_and_khatri_rao`)**:
@@ -1790,18 +1813,10 @@ private lemma sum_fin_two_pow_succ {α : Type*} [AddCommMonoid α] (k : ℕ)
       ∑ i : Fin (2 ^ k), f ⟨i.val, by have := i.isLt; simp [pow_succ]; omega⟩ +
       ∑ i : Fin (2 ^ k), f ⟨i.val + 2 ^ k, by have := i.isLt; simp [pow_succ]; omega⟩ := by
   have hm : 2 ^ (k + 1) = 2 ^ k + 2 ^ k := by simp [pow_succ]; ring
-  rw [Fin.sum_univ_eq_sum_range (fun t => if h : t < 2 ^ (k + 1) then f ⟨t, h⟩ else 0),
-    hm, Finset.sum_range_add, Fin.sum_univ_eq_sum_range, Fin.sum_univ_eq_sum_range]
-  congr 1
-  · refine Finset.sum_congr rfl fun t ht => ?_
-    have hlt : t < 2 ^ k := Finset.mem_range.mp ht
-    have : t < 2 ^ (k + 1) := by omega
-    simp [hlt, this]
-  · refine Finset.sum_congr rfl fun t ht => ?_
-    have hlt : t < 2 ^ k := Finset.mem_range.mp ht
-    have hge : 2 ^ k + t < 2 ^ (k + 1) := by omega
-    simp only [hlt, hge, dif_pos]
-    congr 1; ext; omega
+  have h := Fintype.sum_equiv (finCongr hm) f (fun i => f (finCongr hm.symm i)) (fun _ => by simp)
+  rw [h, Fin.sum_univ_add]
+  refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun i _ => by congr 1) ?_
+  refine Finset.sum_congr rfl fun i _ => by congr 1; ext; simp [Nat.add_comm]
 
 /-- **Theorem 4 (`wht_cooley_tukey_butterfly_and_a57_witness`)**:
     Sylvester Hadamard symmetry/orthogonality, exact `fwht = H_k.mulVec`, Cooley–Tukey radix-2 FFT
@@ -1846,27 +1861,33 @@ theorem wht_cooley_tukey_butterfly_and_a57_witness :
       set m := 2 ^ k
       let i' : Fin m := ⟨i.val % m, Nat.mod_lt _ (by positivity)⟩
       let j' : Fin m := ⟨j.val % m, Nat.mod_lt _ (by positivity)⟩
-      have h1 : ∀ l : Fin m, sylvester (k + 1) i ⟨l.val, by have := l.isLt; simp [pow_succ]; omega⟩ =
-          sylvester k i' l := fun l => by
-        simp only [sylvester, l.isLt, if_true, show l.val % m = l.val from Nat.mod_eq_of_lt l.isLt]
-        split_ifs <;> rfl
-      have h2 : ∀ l : Fin m,
-          sylvester (k + 1) i ⟨l.val + m, by have := l.isLt; simp [pow_succ]; omega⟩ =
-          (if i.val < m then 1 else -1) * sylvester k i' l := fun l => by
-        simp only [sylvester, show ¬ (l.val + m < m) by omega, if_false,
-          show (l.val + m) % m = l.val by rw [Nat.add_mod_right, Nat.mod_eq_of_lt l.isLt]]
-        split_ifs <;> ring
-      have h1j : ∀ l : Fin m, sylvester (k + 1) j ⟨l.val, by have := l.isLt; simp [pow_succ]; omega⟩ =
-          sylvester k j' l := fun l => by
-        simp only [sylvester, l.isLt, if_true, show l.val % m = l.val from Nat.mod_eq_of_lt l.isLt]
-        split_ifs <;> rfl
-      have h2j : ∀ l : Fin m,
-          sylvester (k + 1) j ⟨l.val + m, by have := l.isLt; simp [pow_succ]; omega⟩ =
-          (if j.val < m then 1 else -1) * sylvester k j' l := fun l => by
-        simp only [sylvester, show ¬ (l.val + m < m) by omega, if_false,
-          show (l.val + m) % m = l.val by rw [Nat.add_mod_right, Nat.mod_eq_of_lt l.isLt]]
-        split_ifs <;> ring
-      simp_rw [h1, h2, h1j, h2j]
+      have h1_aux : ∀ (a : Fin (2 ^ (k + 1))) (l : Fin m),
+          sylvester (k + 1) a ⟨l.val, by have := l.isLt; simp [pow_succ]; omega⟩ =
+          sylvester k ⟨a.val % m, Nat.mod_lt _ (by positivity)⟩ l := fun a l => by
+        dsimp only [sylvester]
+        have hl : l.val < 2 ^ k := l.isLt
+        have heq_a : (⟨a.val % 2 ^ k, Nat.mod_lt _ (by positivity)⟩ : Fin (2 ^ k)) =
+            ⟨a.val % m, Nat.mod_lt _ (by positivity)⟩ := Fin.ext rfl
+        have heq_l : (⟨l.val % 2 ^ k, Nat.mod_lt _ (by positivity)⟩ : Fin (2 ^ k)) = l :=
+          Fin.ext (Nat.mod_eq_of_lt hl)
+        by_cases ha : a.val < 2 ^ k
+        · rw [if_pos ha, heq_a, heq_l]
+        · rw [if_neg ha, if_pos hl, heq_a, heq_l]
+      have h2_aux : ∀ (a : Fin (2 ^ (k + 1))) (l : Fin m),
+          sylvester (k + 1) a ⟨l.val + m, by have := l.isLt; simp [pow_succ]; omega⟩ =
+          (if a.val < m then 1 else -1) * sylvester k ⟨a.val % m, Nat.mod_lt _ (by positivity)⟩ l := fun a l => by
+        dsimp only [sylvester]
+        have hlm : ¬ l.val + m < 2 ^ k := by dsimp [m]; omega
+        have hmod : (l.val + m) % 2 ^ k = l.val := by
+          dsimp [m]; rw [Nat.add_mod_right, Nat.mod_eq_of_lt l.isLt]
+        have heq_a : (⟨a.val % 2 ^ k, Nat.mod_lt _ (by positivity)⟩ : Fin (2 ^ k)) =
+            ⟨a.val % m, Nat.mod_lt _ (by positivity)⟩ := Fin.ext rfl
+        have heq_l : (⟨(l.val + m) % 2 ^ k, Nat.mod_lt _ (by positivity)⟩ : Fin (2 ^ k)) = l :=
+          Fin.ext hmod
+        by_cases ha : a.val < 2 ^ k
+        · rw [if_pos ha, if_pos ha, one_mul, heq_a, heq_l]
+        · rw [if_neg ha, if_neg hlm, if_neg ha, neg_one_mul, heq_a, heq_l]
+      simp_rw [h1_aux i, h2_aux i, h1_aux j, h2_aux j]
       have hih := congrFun (congrFun ih i') j'
       simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.smul_apply,
         Matrix.one_apply, smul_eq_mul] at hih
@@ -1922,30 +1943,30 @@ theorem wht_cooley_tukey_butterfly_and_a57_witness :
         ih _
       simp only [Matrix.mulVec, dotProduct]
       rw [sum_fin_two_pow_succ k]
-      by_cases hj : j.val < m
-      · simp only [fwht, hj, dif_pos, he, ho, Matrix.mulVec, dotProduct, ← Finset.sum_add_distrib]
-        refine congrArg₂ (· + ·) ?_ ?_
-        · refine Finset.sum_congr rfl fun l _ => ?_
-          simp only [sylvester, hj, l.isLt, if_true,
-            Nat.mod_eq_of_lt hj, Nat.mod_eq_of_lt l.isLt]
-        · refine Finset.sum_congr rfl fun l _ => ?_
-          simp only [sylvester, hj, show ¬ (l.val + m < m) by omega, if_true,
-            Nat.mod_eq_of_lt hj, show (l.val + m) % m = l.val by
-              rw [Nat.add_mod_right, Nat.mod_eq_of_lt l.isLt]]
+      by_cases hj : j.val < 2 ^ k
+      · have hfw : fwht (k + 1) x j = fwht k (fun i => x ⟨i.val, by have := i.isLt; simp [pow_succ]; omega⟩) ⟨j.val, hj⟩ +
+            fwht k (fun i => x ⟨i.val + 2 ^ k, by have := i.isLt; simp [pow_succ]; omega⟩) ⟨j.val, hj⟩ := by
+          dsimp only [fwht]; exact dif_pos hj
+        rw [hfw, he, ho]; simp only [Matrix.mulVec, dotProduct]
+        refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun l _ => ?_) (Finset.sum_congr rfl fun l _ => ?_)
+        · dsimp only [sylvester]; rw [if_pos hj]
+          congr 1; exact congrArg₂ (sylvester k) (Fin.ext (Nat.mod_eq_of_lt hj).symm) (Fin.ext (Nat.mod_eq_of_lt l.isLt).symm)
+        · dsimp only [sylvester]; rw [if_pos hj]
+          congr 1; exact congrArg₂ (sylvester k) (Fin.ext (Nat.mod_eq_of_lt hj).symm) (Fin.ext (by rw [Nat.add_mod_right, Nat.mod_eq_of_lt l.isLt]).symm)
       · have hj_lt := j.isLt
-        have hjm : j.val - m < m := by simp [pow_succ] at hj_lt; omega
-        have hjmod : j.val % m = j.val - m := by
-          have : j.val = (j.val - m) + m := by omega
-          rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hjm]
-        simp only [fwht, hj, dif_neg, he, ho, Matrix.mulVec, dotProduct, sub_eq_add_neg,
-          ← Finset.sum_neg_distrib]
-        refine congrArg₂ (· + ·) ?_ ?_
-        · refine Finset.sum_congr rfl fun l _ => ?_
-          simp only [sylvester, hj, l.isLt, if_false, if_true, hjmod, Nat.mod_eq_of_lt l.isLt]
-        · refine Finset.sum_congr rfl fun l _ => ?_
-          simp only [sylvester, hj, show ¬ (l.val + m < m) by omega, if_false, hjmod,
-            show (l.val + m) % m = l.val by rw [Nat.add_mod_right, Nat.mod_eq_of_lt l.isLt],
-            neg_mul]
+        have hjm : j.val - 2 ^ k < 2 ^ k := by simp [pow_succ] at hj_lt; omega
+        have hjmod : j.val % 2 ^ k = j.val - 2 ^ k := by
+          have hsp : j.val = (j.val - 2 ^ k) + 2 ^ k := by omega
+          rw [hsp, Nat.add_mod_right, Nat.mod_eq_of_lt hjm]
+        have hfw : fwht (k + 1) x j = fwht k (fun i => x ⟨i.val, by have := i.isLt; simp [pow_succ]; omega⟩) ⟨j.val - 2 ^ k, hjm⟩ -
+            fwht k (fun i => x ⟨i.val + 2 ^ k, by have := i.isLt; simp [pow_succ]; omega⟩) ⟨j.val - 2 ^ k, hjm⟩ := by
+          dsimp only [fwht]; exact dif_neg hj
+        rw [hfw, he, ho, sub_eq_add_neg]; simp only [Matrix.mulVec, dotProduct, ← Finset.sum_neg_distrib]
+        refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun l _ => ?_) (Finset.sum_congr rfl fun l _ => ?_)
+        · dsimp only [sylvester]; rw [if_neg hj, if_pos l.isLt]
+          congr 1; exact congrArg₂ (sylvester k) (Fin.ext hjmod.symm) (Fin.ext (Nat.mod_eq_of_lt l.isLt).symm)
+        · dsimp only [sylvester]; rw [if_neg hj, if_neg (show ¬ l.val + 2 ^ k < 2 ^ k by omega), neg_mul]
+          congr 1; congr 1; exact congrArg₂ (sylvester k) (Fin.ext hjmod.symm) (Fin.ext (by rw [Nat.add_mod_right, Nat.mod_eq_of_lt l.isLt]).symm)
   have hfwhtOps : ∀ k : ℕ, fwhtOps k = k * 2 ^ k := by
     intro k; induction k with
     | zero => simp [fwhtOps]
@@ -1956,7 +1977,7 @@ theorem wht_cooley_tukey_butterfly_and_a57_witness :
     intro k; induction k with
     | zero =>
       intro x j; fin_cases j
-      simp [fftRadix2, A49.dft, A49.eChar_zero]
+      simp [fftRadix2, A49.dft, A49.eChar_zero]; rfl
     | succ k ih =>
       intro x j
       set m := 2 ^ k
@@ -1988,7 +2009,8 @@ theorem wht_cooley_tukey_butterfly_and_a57_witness :
           rw [show r.val = j.val % m from rfl]; exact (ZMod.natCast_mod j.val m).symm
         rw [← hmod, ← Nat.cast_mul, ← Nat.cast_mul, heCharNeg m, heCharNeg (2 ^ (k + 1))]
         congr 1; have hmne : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm_pos.ne'
-        rw [hm2]; push_cast; field_simp [hmne]; ring
+        rw [show ((2 ^ (k + 1) : ℕ) : ℂ) = 2 * (m : ℂ) by exact_mod_cast hm2]
+        push_cast; field_simp [hmne]; ring
       have hchar_odd : ∀ t : ℕ,
           A49.eChar (2 ^ (k + 1)) (-(j.val : ZMod (2 ^ (k + 1)))) *
             A49.eChar m (-((r.val : ZMod m) * (t : ZMod m))) =
@@ -1997,7 +2019,8 @@ theorem wht_cooley_tukey_butterfly_and_a57_witness :
         have hmne : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm_pos.ne'
         rw [hchar_ev t, ← Nat.cast_mul, ← Nat.cast_mul, heCharNeg, heCharNeg, heCharNeg,
           ← Complex.exp_add]
-        congr 1; rw [hm2]; push_cast; field_simp [hmne]; ring
+        congr 1; rw [show ((2 ^ (k + 1) : ℕ) : ℂ) = 2 * (m : ℂ) by exact_mod_cast hm2]
+        push_cast; field_simp [hmne]; ring
       simp only [fftRadix2, he, ho, A49.dft, Finset.mul_sum]
       have hzsum : ∀ (N : ℕ) [NeZero N] (f : ZMod N → ℂ),
           ∑ n : ZMod N, f n = ∑ t ∈ Finset.range N, f (t : ZMod N) := fun N _ f => by
@@ -2009,7 +2032,7 @@ theorem wht_cooley_tukey_butterfly_and_a57_witness :
                 rwa [ZMod.val_natCast_of_lt a.isLt, ZMod.val_natCast_of_lt b.isLt] at hv),
              fun z => ⟨⟨z.val, ZMod.val_lt z⟩, by simp⟩⟩
         exact (Fintype.sum_equiv eZ (fun t => f (t.val : ZMod N)) f fun _ => rfl).symm
-      rw [hzsum m, hzsum m, hzsum (2 ^ (k + 1)), hm2, show 2 * m = m + m by ring]
+      rw [hzsum (2 ^ k), hzsum (2 ^ k), hzsum (2 ^ (k + 1)), show 2 ^ (k + 1) = m + m by omega]
       have hev_odd : ∀ (g : ℕ → ℂ),
           ∑ t ∈ Finset.range (2 * m), g t =
           ∑ t ∈ Finset.range m, g (2 * t) + ∑ t ∈ Finset.range m, g (2 * t + 1) := fun g => by
@@ -2040,13 +2063,14 @@ theorem wht_cooley_tukey_butterfly_and_a57_witness :
       have : k < 2 ^ k := Nat.lt_two_pow_self
       rw [pow_succ]; omega
     have hpos : 0 < 2 ^ k := by positivity
+    rw [pow_succ] at hlt
     nlinarith [pow_two (2 ^ k)]
   · -- Witness 1
     refine ⟨by norm_num [tustinScalar], ?_, ⟨by norm_num, by norm_num⟩, ?_⟩
     · simp only [tustinScalar]; norm_num
       have h1 : (1 + Complex.I : ℂ) ≠ 0 := by intro h; have := congrArg Complex.re h; simp at this
       have h2 : (1 - Complex.I : ℂ) ≠ 0 := by intro h; have := congrArg Complex.re h; simp at this
-      rw [norm_div, div_eq_one_iff_eq (norm_ne_zero_iff.mpr h2)]
+      rw [div_eq_one_iff_eq (norm_ne_zero_iff.mpr h2)]
       have : Complex.normSq (1 + Complex.I) = Complex.normSq (1 - Complex.I) := by
         simp [Complex.normSq_apply]
       nlinarith [Complex.normSq_eq_norm_sq (1 + Complex.I),
