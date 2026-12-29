@@ -1449,6 +1449,7 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
                 rw [map_sub, ← inner_neg_right, neg_sub]]
         rw [inner_sub_left]; ring
       have hK_bd := pdhg_k_amgm K τ σ L hτ hσ hL hK (Δx k) (y (k + 1) - y k)
+      rw [sub_div, sub_div] at hyk hxk
       unfold saddleLag
       dsimp only [Φ]
       rw [hdx_succ]
