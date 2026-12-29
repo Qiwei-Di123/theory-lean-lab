@@ -416,11 +416,12 @@ theorem ssm_tustin_jury_lyapunov_and_hankel :
     have htend_zero_pow : Filter.Tendsto (fun T : ℕ => ρ ^ T) Filter.atTop (nhds 0) :=
       tendsto_pow_atTop_nhds_zero_of_lt_one hρ0 hρ1
     have htend_At : ∀ i j, Filter.Tendsto (fun T : ℕ => (A ^ T) i j) Filter.atTop (nhds 0) :=
-      fun i j =>
-        tendsto_zero_iff_norm_tendsto_zero.mpr <|
-          squeeze_zero (fun T => norm_nonneg _)
-            (fun T => by rw [Real.norm_eq_abs]; exact hbd T i j)
-            (by simpa only [mul_zero] using htend_zero_pow.const_mul M)
+      fun i j => by
+        have h := squeeze_zero (f := fun T : ℕ => |(A ^ T) i j|)
+          (g := fun T : ℕ => M * ρ ^ T) (fun T => abs_nonneg _)
+          (fun T => hbd T i j)
+          (by simpa only [mul_zero] using htend_zero_pow.const_mul M)
+        exact tendsto_zero_iff_norm_tendsto_zero.mpr (by simpa only [Real.norm_eq_abs] using h)
     have hlyap : A * Wc * Aᵀ - Wc + B * Bᵀ = 0 := by
       ext i j
       have hL : Filter.Tendsto
@@ -506,7 +507,7 @@ theorem ssm_tustin_jury_lyapunov_and_hankel :
         refine Finset.sum_nonneg fun t _ => ?_
         have : dotProduct x (((A ^ t.val * B) * (A ^ t.val * B)ᵀ).mulVec x) =
             dotProduct ((A ^ t.val * B)ᵀ.mulVec x) ((A ^ t.val * B)ᵀ.mulVec x) := by
-          rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+          rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
         rw [this]
         exact Finset.sum_nonneg fun k _ => mul_self_nonneg _
       have htend : Filter.Tendsto (fun T => dotProduct x ((A54.ctrlGramian A B T).mulVec x))
@@ -913,7 +914,7 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
       · intro i j hij hna
         have hne : col i ≠ col j := fun heq => by
           have := hcol i j hij heq; simp [hna] at this
-        simp [dotProduct, u, hne]
+        simp [dotProduct, u, hne.symm]
     have hval : lovaszValV u c = (k : ℝ) := by
       unfold lovaszValV
       have heq : (fun i : V => 1 / (dotProduct c (u i)) ^ 2) = fun _ : V => (k : ℝ) :=
@@ -1002,7 +1003,6 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
                 have hcol : ∑ u : Fin n, A u v = d := by simpa [hreg.1] using hreg.2 v
                 calc ∑ u : Fin n, μ * A u v * y v = μ * (∑ u : Fin n, A u v) * y v := by
                       rw [Finset.mul_sum, Finset.sum_mul]
-                      exact Finset.sum_congr rfl fun u _ => by ring
                   _ = μ * d * y v := by rw [hcol]
             _ = μ * d * ∑ v : Fin n, y v := (Finset.mul_sum _ _ _).symm
             _ = 0 := by rw [hysum, mul_zero]
@@ -1011,7 +1011,6 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
               = ∑ u : Fin n, y u * d * μ := Finset.sum_congr rfl fun u _ => by
                 calc ∑ v : Fin n, y u * A u v * μ = y u * (∑ v : Fin n, A u v) * μ := by
                       rw [Finset.mul_sum, Finset.sum_mul]
-                      exact Finset.sum_congr rfl fun v _ => by ring
                   _ = y u * d * μ := by rw [hreg.2 u]
             _ = (d * μ) * ∑ u : Fin n, y u := by
                 rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun u _ => by ring
@@ -1027,7 +1026,7 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
         rw [hexp, h11, h1y, hy1]; ring
       have hJ : ∑ u : Fin n, ∑ v : Fin n, x u * 1 * x v = (n : ℝ) ^ 2 * μ ^ 2 := by
         simp_rw [mul_one, ← Finset.mul_sum, ← Finset.sum_mul, ← sq]
-        dsimp [μ]; field_simp [hnr.ne']; ring
+        dsimp [μ]; field_simp [hnr.ne']
       have hB_eq : A47.quadBilin B x x = (n : ℝ) ^ 2 * μ ^ 2 - t * A47.quadBilin A x x := by
         simp only [A47.quadBilin, B]
         calc ∑ u : Fin n, ∑ v : Fin n, x u * (1 - t * A u v) * x v
@@ -1042,15 +1041,21 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
         dsimp [t]; field_simp [hden_pos.ne']
       rw [hB_eq, hA_split, hns_split]
       have hy_lb := hlam_lb y
-      nlinarith
-    refine ⟨fun u => by simp [B, hdiag u], fun u v hne hf => by simp [B, hna u v hne hf], hquad, ?_⟩
+      calc (n : ℝ) ^ 2 * μ ^ 2 - t * (d * (n : ℝ) * μ ^ 2 + A47.quadBilin A y y)
+          = ((n : ℝ) - t * d) * ((n : ℝ) * μ ^ 2) + (-t) * A47.quadBilin A y y := by ring
+        _ ≤ ((n : ℝ) - t * d) * ((n : ℝ) * μ ^ 2) + (-t) * (lam_min * A47.normSq y) := by
+              nlinarith
+        _ = ((n : ℝ) * (-lam_min) / (d - lam_min)) * ((n : ℝ) * μ ^ 2 + A47.normSq y) := by
+              rw [hcoef, show -t * (lam_min * A47.normSq y) = (-t * lam_min) * A47.normSq y by ring,
+                hcoef2]; ring
+    refine ⟨fun u => by simp [hdiag u], fun u v hne hf => by simp [hna u v hne hf], hquad, ?_⟩
     classical
     have hval_nn : 0 ≤ (n : ℝ) * (-lam_min) / (d - lam_min) :=
       div_nonneg (mul_nonneg (Nat.cast_nonneg n) (by linarith)) hden_pos.le
     refine le_trans (Nat.cast_le.mpr (Finset.sup_le fun S hmem => Nat.le_floor ?_))
       (Nat.floor_le hval_nn)
     by_cases hSe : S.card = 0
-    · simp [hSe, hval_nn]
+    · simp only [hSe, Nat.cast_zero]; exact hval_nn
     · have hSpos : (0 : ℝ) < (S.card : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hSe)
       let x : Fin n → ℝ := fun u => if u ∈ S then 1 else 0
       have hq := hquad x
@@ -1058,9 +1063,11 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
         simp only [A47.quadBilin, x]
         calc ∑ u : Fin n, ∑ v : Fin n, (if u ∈ S then (1 : ℝ) else 0) * B u v *
                 (if v ∈ S then (1 : ℝ) else 0)
-            = ∑ u ∈ S, ∑ v ∈ S, B u v := by
-              simp_rw [mul_ite, mul_one, mul_zero, ite_mul, one_mul, zero_mul, ← Finset.sum_filter]
-              simp
+            = ∑ u : Fin n, if u ∈ S then ∑ v ∈ S, B u v else 0 :=
+              Finset.sum_congr rfl fun u _ => by
+                by_cases hu : u ∈ S <;> simp [hu]
+          _ = ∑ u ∈ S, ∑ v ∈ S, B u v := by
+              rw [← Finset.sum_filter]; simp
           _ = ∑ _u ∈ S, ∑ _v ∈ S, (1 : ℝ) :=
               Finset.sum_congr rfl fun u hu => Finset.sum_congr rfl fun v hv => by
                 by_cases huv : u = v
@@ -1087,10 +1094,9 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
     have hdot5 : ∀ i j : ZMod 5, dotProduct (u5 i) (u5 j) =
         r ^ 2 * Real.cos (2 * Real.pi * ((i.val : ℝ) - (j.val : ℝ)) / 5) + h ^ 2 := by
       intro i j
-      simp only [dotProduct, Fin.sum_univ_three, u5, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.cons_val]
       have hsub : 2 * Real.pi * ((i.val : ℝ) - (j.val : ℝ)) / 5 =
           2 * Real.pi * (i.val : ℝ) / 5 - 2 * Real.pi * (j.val : ℝ) / 5 := by ring
+      simp [dotProduct, Fin.sum_univ_three, u5]
       rw [hsub, Real.cos_sub]; ring
     have hrep5 : IsOrthoRepV c5Adj u5 c5 := by
       refine ⟨fun i => by rw [hdot5]; simp [Real.cos_zero, hr2, hh2],
@@ -1100,16 +1106,19 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
       rw [hdot5]
       have hcos_eq : Real.cos (2 * Real.pi * ((i.val : ℝ) - (j.val : ℝ)) / 5) =
           Real.cos (4 * Real.pi / 5) := by
-        have hdiff : i - j = 2 ∨ i - j = 3 := by
-          fin_cases i <;> fin_cases j <;> simp_all [c5Adj]
-        fin_cases i <;> fin_cases j <;> simp_all [c5Adj] <;>
-          first
-          | (rw [show ∀ a b : ℝ, a = b → Real.cos a = Real.cos b from fun _ _ h => congrArg _ h]; ring)
-          | (rw [show (2 * Real.pi * _ / 5 : ℝ) = -(4 * Real.pi / 5) by ring, Real.cos_neg])
-          | (rw [show (2 * Real.pi * _ / 5 : ℝ) = 2 * Real.pi - 4 * Real.pi / 5 by ring,
-                 Real.cos_two_pi_sub])
-          | (rw [show (2 * Real.pi * _ / 5 : ℝ) = -(2 * Real.pi - 4 * Real.pi / 5) by ring,
-                 Real.cos_neg, Real.cos_two_pi_sub])
+        have hd : ∀ a b : ZMod 5, a ≠ b → c5Adj a b = false →
+            (a.val : ℤ) - (b.val : ℤ) = 2 ∨ (a.val : ℤ) - (b.val : ℤ) = -2 ∨
+            (a.val : ℤ) - (b.val : ℤ) = 3 ∨ (a.val : ℤ) - (b.val : ℤ) = -3 := by decide
+        have hdiff : ((i.val : ℝ) - (j.val : ℝ)) = 2 ∨ ((i.val : ℝ) - (j.val : ℝ)) = -2 ∨
+            ((i.val : ℝ) - (j.val : ℝ)) = 3 ∨ ((i.val : ℝ) - (j.val : ℝ)) = -3 := by
+          exact_mod_cast hd i j hij hna
+        rcases hdiff with h | h | h | h <;> rw [h]
+        · congr 1; ring
+        · rw [show (2 * Real.pi * (-2) / 5 : ℝ) = -(4 * Real.pi / 5) by ring, Real.cos_neg]
+        · rw [show (2 * Real.pi * 3 / 5 : ℝ) = 2 * Real.pi - 4 * Real.pi / 5 by ring,
+              Real.cos_two_pi_sub]
+        · rw [show (2 * Real.pi * (-3) / 5 : ℝ) = -(2 * Real.pi - 4 * Real.pi / 5) by ring,
+              Real.cos_neg, Real.cos_two_pi_sub]
       rw [hcos_eq, cos_four_pi_div_five, hr2, hh2]
       field_simp [hs5pos.ne']; nlinarith [hs5sq]
     have hval5 : lovaszValV u5 c5 = Real.sqrt 5 := by
@@ -1342,7 +1351,7 @@ private lemma dual_sep2 {K : Type*} [Field K] {m : ℕ}
     obtain ⟨α, hα⟩ := hm
     have hc := Fintype.linearIndependent_iff.mp hv ![1, -α] (by
       ext i; simp only [Fin.sum_univ_two, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Pi.zero_apply]
+        Matrix.cons_val_zero, Matrix.cons_val_one, Pi.zero_apply]
       have := congrFun hα i; simp only [Pi.smul_apply, smul_eq_mul] at this
       linear_combination -this) 0
     simp at hc
@@ -1352,7 +1361,7 @@ private lemma dual_sep2 {K : Type*} [Field K] {m : ℕ}
     obtain ⟨α, hα⟩ := hm
     have hc := Fintype.linearIndependent_iff.mp hv ![-α, 1] (by
       ext i; simp only [Fin.sum_univ_two, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Pi.zero_apply]
+        Matrix.cons_val_zero, Matrix.cons_val_one, Pi.zero_apply]
       have := congrFun hα i; simp only [Pi.smul_apply, smul_eq_mul] at this
       linear_combination -this) 1
     simp at hc
@@ -1439,12 +1448,14 @@ private lemma kruskal_r2_unique.{u} {K : Type u} [Field K] {m₁ m₂ m₃ : ℕ
           ext i; simpa [mul_assoc, mul_comm, mul_left_comm] using hsum_i i)
       simp only [map_add, map_smul, smul_eq_mul] at h; linear_combination h
     fin_cases s
-    · have h := ht χ0 ψ0; rw [hχ00, hχ01, hψ00, hψ01] at h
+    · change f 0 = φ0 (f 0) • e 0 + φ1 (f 0) • e 1
+      have h := ht χ0 ψ0; rw [hχ00, hχ01, hψ00, hψ01] at h
       have hfeq : f 0 = (χ0 (a 0) * ψ0 (c 0)) • e 0 + (χ0 (a 1) * ψ0 (c 1)) • e 1 := by
         ext k; simpa using (congrFun h k).symm
       rw [hfeq]
       simp [map_add, map_smul, smul_eq_mul, hφ00, hφ01, hφ10, hφ11]
-    · have h := ht χ1 ψ1; rw [hχ10, hχ11, hψ10, hψ11] at h
+    · change f 1 = φ0 (f 1) • e 0 + φ1 (f 1) • e 1
+      have h := ht χ1 ψ1; rw [hχ10, hχ11, hψ10, hψ11] at h
       have hfeq : f 1 = (χ1 (a 0) * ψ1 (c 0)) • e 0 + (χ1 (a 1) * ψ1 (c 1)) • e 1 := by
         ext k; simpa using (congrFun h k).symm
       rw [hfeq]
@@ -1535,7 +1546,8 @@ theorem omp_erc_coherence_and_khatri_rao.{u} :
       have hrr : dotProduct r r = 0 := by
         calc dotProduct r r = dotProduct ((colSubmat D S).mulVec c) r := rfl
           _ = dotProduct c gS := by
-              rw [dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
+              rw [dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
+                dotProduct_comm]
           _ = 0 := by rw [h0, dotProduct_zero]
       exact hr (funext fun k => by
         have h := Finset.sum_eq_zero_iff_of_nonneg (fun k _ => mul_self_nonneg (r k)) |>.mp hrr k
@@ -1643,7 +1655,8 @@ theorem omp_erc_coherence_and_khatri_rao.{u} :
         have hleft : Ginv * gramSub D S = 1 := by
           ext i j
           have heq : (gramSub D S).mulVec (Pi.single j 1) =
-              ∑ k : {i : Fin m // i ∈ S}, gramSub D S k j • Pi.single k (1 : ℝ) := by
+              ∑ k : {i : Fin m // i ∈ S},
+                gramSub D S k j • (Pi.single k (1 : ℝ) : {i : Fin m // i ∈ S} → ℝ) := by
             ext k; simp [Matrix.mulVec_single, Pi.single_apply]
           have h1 : eG.symm ((gramSub D S).mulVec (Pi.single j 1)) = Pi.single j 1 :=
             eG.symm_apply_apply (Pi.single j 1)
@@ -1980,14 +1993,14 @@ theorem wht_cooley_tukey_butterfly_and_a57_witness :
       by_cases hi1 : i.val < m <;> by_cases hj1 : j.val < m
       · simp only [hi1, hj1, if_true, mul_one]
         by_cases hij : i = j
-        · subst hij; simp [show i' = j' from rfl, pow_succ]
+        · subst hij; simp [show i' = j' from rfl, pow_succ]; ring
         · have : i' ≠ j' := fun h => hij ((hmod_iff (by simp [hi1, hj1])).mp h)
           simp [hij, this]
       · simp [hi1, hj1, show i ≠ j from fun h => hj1 (h ▸ hi1)]
       · simp [hi1, hj1, show i ≠ j from fun h => hi1 (h ▸ hj1)]
       · simp only [hi1, hj1, if_false, mul_neg, mul_one, neg_neg]
         by_cases hij : i = j
-        · subst hij; simp [show i' = j' from rfl, pow_succ]
+        · subst hij; simp [show i' = j' from rfl, pow_succ]; ring
         · have : i' ≠ j' := fun h => hij ((hmod_iff (by simp [hi1, hj1])).mp h)
           simp [hij, this]
   have hfwht : ∀ (k : ℕ) (x : Fin (2 ^ k) → ℝ), fwht k x = (sylvester k).mulVec x := by
@@ -2113,11 +2126,19 @@ theorem wht_cooley_tukey_butterfly_and_a57_witness :
         (Finset.sum_congr rfl fun t ht => ?_)
       · have hlt : t < m := Finset.mem_range.mp ht
         have hlt2 : 2 * t < 2 ^ (k + 1) := by omega
-        rw [ZMod.val_natCast_of_lt hlt, ZMod.val_natCast_of_lt hlt2, hchar_ev t]
+        have hidx : (⟨2 * (t : ZMod (2 ^ k)).val,
+            by have := ZMod.val_lt (t : ZMod (2 ^ k)); simp [pow_succ]; omega⟩ : Fin (2 ^ (k + 1))) =
+            ⟨((2 * t : ℕ) : ZMod (2 ^ (k + 1))).val, ZMod.val_lt _⟩ :=
+          Fin.ext (by dsimp; rw [ZMod.val_natCast_of_lt hlt, ZMod.val_natCast_of_lt hlt2])
+        exact congrArg₂ (· * ·) (congrArg x hidx) (hchar_ev t)
       · have hlt : t < m := Finset.mem_range.mp ht
         have hlt2 : 2 * t + 1 < 2 ^ (k + 1) := by omega
-        rw [ZMod.val_natCast_of_lt hlt, ZMod.val_natCast_of_lt hlt2, ← mul_assoc,
-          mul_comm _ (x _), mul_assoc, hchar_odd t]
+        have hidx : (⟨2 * (t : ZMod (2 ^ k)).val + 1,
+            by have := ZMod.val_lt (t : ZMod (2 ^ k)); simp [pow_succ]; omega⟩ : Fin (2 ^ (k + 1))) =
+            ⟨((2 * t + 1 : ℕ) : ZMod (2 ^ (k + 1))).val, ZMod.val_lt _⟩ :=
+          Fin.ext (by dsimp; rw [ZMod.val_natCast_of_lt hlt, ZMod.val_natCast_of_lt hlt2])
+        rw [← mul_assoc, mul_comm _ (x _), mul_assoc]
+        exact congrArg₂ (· * ·) (congrArg x hidx) (hchar_odd t)
   have hfftOps : ∀ k : ℕ, 2 * fftOps k = k * 2 ^ k := by
     intro k; induction k with
     | zero => simp [fftOps]
