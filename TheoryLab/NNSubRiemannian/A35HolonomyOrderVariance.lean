@@ -2561,36 +2561,34 @@ theorem a35_stage2_sharpness_witness (h : ℝ) (hh_pos : 0 < h) (hh_le : h ≤ 1
   have hlead : (h ^ 4 / (3 * (2 : ℝ) ^ 4)) *
       ((∑ i : Fin 2, ∑ j : Fin 2, if i < j then (bij i j) ^ 2 else 0) +
        (∑ i : Fin 2, (∑ j : Fin 2, bij i j) ^ 2)) = h ^ 4 / 16 := by
-    simp only [Fin.sum_univ_two, hb00, hb01, hb10, hb11]
+    simp only [Fin.sum_univ_two, hb00, hb01, hb10, hb11, Fin.lt_def]
     norm_num; ring
   -- Exact evaluation of 𝔼_π[Δ π²] over S₂ = {1, swap 0 1}
   have hS2_exact : permUnifExpect 2 (fun π => (Δ π) ^ 2) = h ^ 4 / 16 + h ^ 5 / 16 + h ^ 6 / 64 := by
     have huniv : (Finset.univ : Finset (Equiv.Perm (Fin 2))) = {1, Equiv.swap 0 1} := by
       ext π; simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
-      have h0 := π 0
-      fin_cases h0
-      · left; ext i; fin_cases i
-        · simp [‹π 0 = 0›]
+      have h0 : π 0 = 0 ∨ π 0 = 1 := by fin_cases h : π 0 <;> simp
+      rcases h0 with h0 | h0
+      · left; refine Equiv.ext fun i => ?_; fin_cases i
+        · exact h0
         · have hne : π 1 ≠ 0 := fun he => by
-            have : (1 : Fin 2) = 0 := π.injective (he.trans ‹π 0 = 0›.symm)
-            exact by decide
-          have := π 1; fin_cases this
-          · exact absurd rfl hne
-          · simp
-      · right; ext i; fin_cases i
-        · simp [‹π 0 = 1›]
+            have : (1 : Fin 2) = 0 := π.injective (he.trans h0.symm)
+            decide
+          have h1 : π 1 = 0 ∨ π 1 = 1 := by fin_cases h : π 1 <;> simp
+          exact h1.resolve_left hne
+      · right; refine Equiv.ext fun i => ?_; fin_cases i
+        · simpa using h0
         · have hne : π 1 ≠ 1 := fun he => by
-            have : (1 : Fin 2) = 0 := π.injective (he.trans ‹π 0 = 1›.symm)
-            exact by decide
-          have := π 1; fin_cases this
-          · simp
-          · exact absurd rfl hne
+            have : (1 : Fin 2) = 0 := π.injective (he.trans h0.symm)
+            decide
+          have h1 : π 1 = 0 ∨ π 1 = 1 := by fin_cases h : π 1 <;> simp
+          simpa using h1.resolve_right hne
     have hne : (1 : Equiv.Perm (Fin 2)) ≠ Equiv.swap 0 1 := by
       intro he; have := congrArg (fun π : Equiv.Perm (Fin 2) => π 0) he; simp at this
-    have hrev1 : revOrder (1 : Equiv.Perm (Fin 2)) = Equiv.swap 0 1 := by
-      ext i; fin_cases i <;> decide
-    have hrev2 : revOrder (Equiv.swap (0 : Fin 2) 1) = 1 := by
-      ext i; fin_cases i <;> decide
+    have hrev1 : revOrder (1 : Equiv.Perm (Fin 2)) = Equiv.swap 0 1 :=
+      Equiv.ext fun i => by fin_cases i <;> decide
+    have hrev2 : revOrder (Equiv.swap (0 : Fin 2) 1) = 1 :=
+      Equiv.ext fun i => by fin_cases i <;> decide
     have hΔ1 : Δ 1 = h ^ 2 / 4 + h ^ 3 / 8 := by
       simp only [Δ, hrev1, permFields, List.ofFn_succ, List.ofFn_zero, eulerEpoch, eulerStep,
         Fs, g, θ₀, e0, e1, e2, Equiv.Perm.one_apply, Equiv.swap_apply_left, Equiv.swap_apply_right,
@@ -2613,7 +2611,9 @@ theorem a35_stage2_sharpness_witness (h : ℝ) (hh_pos : 0 < h) (hh_le : h ≤ 1
     have hmain := euler_epoch_transposition_remainder_bound (N := 2) (by norm_num)
       (Fs := Fs) (g := g) (θ₀ := θ₀) (r := 1) (M := 2) (L₁ := 3) (L₂ := 2) (G₁ := 2) (G₂ := 0)
       (h := h) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      hh_pos (by simp [min_eq_right (by norm_num : (1 / 3 : ℝ) ≤ 1)]; linarith)
+      hh_pos (by
+        rw [show (1 : ℝ) / (2 + 1) = 1 / 3 by norm_num, min_eq_right (by norm_num : (1 / 3 : ℝ) ≤ 1)]
+        exact hh_le)
       (fun i x _ => by
         fin_cases i
         · exact (hasFDerivAt_const e0 x).differentiableAt
