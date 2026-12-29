@@ -1148,7 +1148,11 @@ lemma deriv_gatedTanh_le_nine_sevenths (z : ℝ) :
           (1 - Real.exp (-t)) / (1 + Real.exp (-t)) := by field_simp [h1p.ne', hey.ne']
       have hsech : y * ((Real.exp y * (1 + Real.exp (-t)) / 2) ^ 2)⁻¹ =
           2 * t * Real.exp (-t) / (1 + Real.exp (-t)) ^ 2 := by
-        rw [ht_eq, hinv]; field_simp [h1p.ne', hey.ne', hy2_ne]; ring
+        rw [ht_eq, hinv]
+        have hpos_a : 0 < Real.exp y ^ 2 := by positivity
+        have hpos_b : 0 < 1 + (Real.exp y ^ 2)⁻¹ := by positivity
+        rw [mul_pow, div_pow, inv_div, ← mul_div_assoc]
+        field_simp [hpos_a.ne', hpos_b.ne']; ring
       rw [hsub, hsech]
       field_simp [h1p.ne']; ring
     rw [halg]
@@ -1960,11 +1964,11 @@ lemma targetMat_mulVec_bulk {d : ℕ} (p q : Fin d) (v : Fin d → ℝ) :
     have : ¬((j = p ∧ k = q) ∨ (j = q ∧ k = p)) := by tauto
     simp [this]
 
+set_option maxHeartbeats 1200000 in
 /-- Elementary spectral perturbation lemma (zero external Davis–Kahan needed):
 If a real symmetric matrix `M` satisfies `‖M - E_{pq}‖_op ≤ ε` with `0 ≤ ε < 1/4`, then `M`
 admits orthonormal eigenvectors `(v₊, v₋)` with eigenvalues `|λ₊ - 1| ≤ ε`, `|λ₋ + 1| ≤ ε`,
 aligned sign `‖v_± - u_±‖₂ ≤ 3 ε`, and ALL remaining eigenvalues satisfying `|λ k| ≤ ε`! -/
-set_option maxHeartbeats 400000 in
 theorem targetMat_symm_perturbation_spectrum {d : ℕ} {p q : Fin d} (hpq : p ≠ q)
     {M : Matrix (Fin d) (Fin d) ℝ} (hSymm : M.IsHermitian)
     {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1 / 4)
@@ -2265,7 +2269,7 @@ theorem targetMat_symm_perturbation_spectrum {d : ℕ} {p q : Fin d} (hpq : p �
           unfold dotProduct vecNormSq
           calc ∑ j, sigVec p q (-1) j * ((-1 : ℝ) * sigVec p q (-1) j)
               = ∑ j, -(sigVec p q (-1) j ^ 2) := Finset.sum_congr rfl fun j _ => by ring
-            _ = -(∑ j, sigVec p q (-1) j ^ 2) := Finset.sum_neg_distrib
+            _ = -(∑ j, sigVec p q (-1) j ^ 2) := by rw [Finset.sum_neg_distrib]
         rw [hdot, hus]
       rw [Matrix.sub_mulVec, dotProduct_sub, hE] at hbd
       linarith [(abs_le.mp hbd).2]
@@ -2302,7 +2306,6 @@ theorem targetMat_symm_perturbation_spectrum {d : ℕ} {p q : Fin d} (hpq : p �
         exact (Finset.sum_congr rfl fun j _ => by simp [u, Real.norm_eq_abs, sq_abs]).trans
           (sigVec_normSq hpq (s := 1) (by norm_num))
       rw [hu] at hparseval
-      have htwo : ‖inner ℝ (b kpos) u‖ ^ 2 + ‖inner ℝ (b kneg) u‖ ^ 2 ≤ 1 := by linarith [hparseval]
       have htwo' : ‖inner ℝ (b kpos) u‖ ^ 2 + ‖inner ℝ (b k) u‖ ^ 2 ≤ 1 := by
         have hsub : ({kpos, k} : Finset (Fin d)) ⊆ Finset.univ := Finset.subset_univ _
         have hs := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => sq_nonneg _)
@@ -2339,9 +2342,9 @@ theorem targetMat_symm_perturbation_spectrum {d : ℕ} {p q : Fin d} (hpq : p �
 
 /-! ### Part 8 (Stage 2): Phase 1 Good-Event Definition & Deterministic Guarantees -/
 
+set_option maxHeartbeats 1200000 in
 /-- Exact uniform initialization-count tail bounds via Hoeffding & Chernoff (`s = 1`):
 for `m ≥ 8 log d`, `m_+ ∈ [m/4, 3m/4]` and `n_+, n_- ≥ m/16` fail with prob `≤ 6 * d^{-3/4}`! -/
-set_option maxHeartbeats 400000 in
 theorem init_good_neuron_counts_tail {d m : ℕ} (hd : 2 ≤ d)
     (hm : 8 * Real.log (d : ℝ) ≤ (m : ℝ)) {p q : Fin d} (hpq : p ≠ q) :
     let mPos := fun z : (Fin m → Bool) × (Fin m → Fin d → Bool) =>
@@ -2442,7 +2445,7 @@ theorem init_good_neuron_counts_tail {d m : ℕ} (hd : 2 ≤ d)
     let B := Finset.univ.filter (fun f : Fin m → Bool × (Fin d → Bool) =>
       ((Finset.univ.filter (fun r : Fin m => ind (f r).1 (f r).2 = true)).card : ℝ) < (m : ℝ) / 16)
     have h1_mgf : c⁻¹ * ∑ x : Bool × (Fin d → Bool),
-        Real.exp (-(if ind x.1 x.2 = true then (1 : ℝ) else 0)) ≤ Real.exp (-(1 / 8 : ℝ)) := by
+        Real.exp (-(if ind x.1 x.2 = true then (1 : ℝ) else 0)) ≤ Real.exp (-(1 / 6 : ℝ)) := by
       have hcnt : ∑ x : Bool × (Fin d → Bool),
           Real.exp (-(if ind x.1 x.2 = true then (1 : ℝ) else 0)) =
           ((Finset.univ.filter (fun x : Bool × (Fin d → Bool) => ind x.1 x.2 = true)).card : ℝ) *
@@ -2455,13 +2458,19 @@ theorem init_good_neuron_counts_tail {d m : ℕ} (hd : 2 ≤ d)
         simp_rw [ht, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
           mul_one, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
         change c + _ = _; ring
-      rw [hcnt, mul_add, mul_sub, show c⁻¹ * ((Finset.univ.filter _).card : ℝ) = 1 / 4 by
-        rwa [← div_eq_inv_mul], inv_mul_cancel₀ hc_pos.ne']
+      have hp14 : c⁻¹ * ((Finset.univ.filter (fun x : Bool × (Fin d → Bool) => ind x.1 x.2 = true)).card : ℝ) = 1 / 4 := by
+        rwa [← div_eq_inv_mul]
+      rw [hcnt, mul_add, mul_sub, ← mul_assoc, hp14, inv_mul_cancel₀ hc_pos.ne']
       have he_m1 : Real.exp (-1) ≤ 3 / 8 := by
         rw [Real.exp_neg, inv_le_comm₀ (Real.exp_pos 1) (by norm_num : (0 : ℝ) < 3 / 8)]
         linarith [Real.exp_one_gt_d9]
-      have he_18 : (7 / 8 : ℝ) ≤ Real.exp (-(1 / 8 : ℝ)) := by
-        linarith [Real.add_one_le_exp (-(1 / 8 : ℝ))]
+      have he_16 : (27 / 32 : ℝ) ≤ Real.exp (-(1 / 6 : ℝ)) := by
+        have hup : Real.exp (1 / 6 : ℝ) ≤ 32 / 27 := by
+          have hb := (abs_le.mp (Real.exp_bound (show |(1 / 6 : ℝ)| ≤ 1 by norm_num) (n := 3) (by norm_num))).2
+          norm_num [Finset.sum_range_succ, Nat.factorial] at hb
+          linarith
+        rw [Real.exp_neg, le_inv_comm₀ (by norm_num : (0 : ℝ) < 27 / 32) (Real.exp_pos _)]
+        norm_num; exact hup
       linarith
     have hprod_eq : ∑ f : Fin m → Bool × (Fin d → Bool),
         Real.exp (-(∑ r : Fin m, (if ind (f r).1 (f r).2 = true then (1 : ℝ) else 0))) =
@@ -2476,12 +2485,23 @@ theorem init_good_neuron_counts_tail {d m : ℕ} (hd : 2 ≤ d)
             invFun := fun f => (f 0, Fin.tail f)
             left_inv := fun ⟨x, f⟩ => by ext <;> simp [Fin.tail]
             right_inv := fun f => Fin.cons_self_tail f }
-        rw [← Equiv.sum_comp e, Fintype.sum_prod_type]
-        simp_rw [e, Equiv.coe_fn_mk, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, neg_add,
-          Real.exp_add, ← Finset.mul_sum, ih, ← Finset.sum_mul]
-        ring
+        calc ∑ f : Fin (k + 1) → Bool × (Fin d → Bool),
+              Real.exp (-(∑ r : Fin (k + 1), (if ind (f r).1 (f r).2 = true then (1 : ℝ) else 0)))
+            = ∑ xf : (Bool × (Fin d → Bool)) × (Fin k → Bool × (Fin d → Bool)),
+                Real.exp (-(if ind xf.1.1 xf.1.2 = true then (1 : ℝ) else 0)) *
+                Real.exp (-(∑ r : Fin k, (if ind (xf.2 r).1 (xf.2 r).2 = true then (1 : ℝ) else 0))) := by
+              rw [← Equiv.sum_comp e]
+              refine Finset.sum_congr rfl fun ⟨x, f⟩ _ => ?_
+              simp only [e, Equiv.coe_fn_mk, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, neg_add, Real.exp_add]
+          _ = (∑ x : Bool × (Fin d → Bool), Real.exp (-(if ind x.1 x.2 = true then (1 : ℝ) else 0))) *
+                ∑ f : Fin k → Bool × (Fin d → Bool),
+                  Real.exp (-(∑ r : Fin k, (if ind (f r).1 (f r).2 = true then (1 : ℝ) else 0))) := by
+              rw [Fintype.sum_prod_type]
+              simp_rw [← Finset.mul_sum]
+              rw [← Finset.sum_mul]
+          _ = _ := by rw [ih]; ring
     have hmark : ((B.card : ℝ) / c ^ m) * Real.exp (-((m : ℝ) / 16)) ≤
-        Real.exp (-(m : ℝ) / 8) := by
+        Real.exp (-(m : ℝ) / 6) := by
       have hs : ∑ _f ∈ B, Real.exp (-((m : ℝ) / 16)) ≤
           ∑ f : Fin m → Bool × (Fin d → Bool),
             Real.exp (-(∑ r : Fin m, (if ind (f r).1 (f r).2 = true then (1 : ℝ) else 0))) := by
@@ -2497,14 +2517,14 @@ theorem init_good_neuron_counts_tail {d m : ℕ} (hd : 2 ≤ d)
       rw [Finset.sum_const, nsmul_eq_mul, hprod_eq] at hs
       have hdiv := mul_le_mul_of_nonneg_left hs (by positivity : (0 : ℝ) ≤ (c ^ m)⁻¹)
       have hpow : (c ^ m)⁻¹ * (∑ x : Bool × (Fin d → Bool),
-          Real.exp (-(if ind x.1 x.2 = true then (1 : ℝ) else 0))) ^ m ≤ Real.exp (-(m : ℝ) / 8) := by
+          Real.exp (-(if ind x.1 x.2 = true then (1 : ℝ) else 0))) ^ m ≤ Real.exp (-(m : ℝ) / 6) := by
         rw [← inv_pow, ← mul_pow]
-        calc _ ≤ (Real.exp (-(1 / 8 : ℝ))) ^ m :=
+        calc _ ≤ (Real.exp (-(1 / 6 : ℝ))) ^ m :=
               pow_le_pow_left₀ (by positivity) h1_mgf m
-          _ = Real.exp (-(m : ℝ) / 8) := by rw [← Real.exp_nat_mul]; congr 1; ring
+          _ = Real.exp (-(m : ℝ) / 6) := by rw [← Real.exp_nat_mul]; congr 1; ring
       calc ((B.card : ℝ) / c ^ m) * Real.exp (-((m : ℝ) / 16))
           = (c ^ m)⁻¹ * ((B.card : ℝ) * Real.exp (-((m : ℝ) / 16))) := by ring
-        _ ≤ Real.exp (-(m : ℝ) / 8) := hdiv.trans hpow
+        _ ≤ Real.exp (-(m : ℝ) / 6) := hdiv.trans hpow
     have hm_exp := mul_le_mul_of_nonneg_right hmark (Real.exp_pos ((m : ℝ) / 16)).le
     rw [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one, ← Real.exp_add] at hm_exp
     refine hm_exp.trans ?_
@@ -2668,7 +2688,7 @@ theorem init_good_neuron_counts_tail {d m : ℕ} (hd : 2 ≤ d)
       · exact Or.inr h
     exact (MeasureTheory.measureReal_mono hsub).trans
       ((MeasureTheory.measureReal_union_le _ _).trans
-        (add_le_add_right (MeasureTheory.measureReal_union_le _ _) _))
+        (add_le_add_left (MeasureTheory.measureReal_union_le _ _) _))
   linarith [Real.rpow_nonneg hd_pos.le (-(3 / 4 : ℝ))]
 
 /-- Concrete `L²`-bound on a single-neuron empirical operator error:
@@ -2795,7 +2815,7 @@ lemma empQuadMat_loo_diff_normSq_le {d n : ℕ} (hn : 1 ≤ n)
       ((n : ℝ)⁻¹ ^ 2 * (vecNormSq u * (d : ℝ))) * (d : ℝ) :=
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hdp2 (by positivity)) (by positivity)
   have hn_ne : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-  exact this.trans_eq (by field_simp [hn_ne])
+  exact this.trans_eq (by field_simp [hn_ne]; ring)
 
 /-- Symmetry (`IsHermitian`) of `empQuadMat χ S` over `ℝ`. -/
 lemma d35_empQuadMat_isHermitian {d n : ℕ} (χ : (Fin d → Bool) → ℝ)
@@ -3034,8 +3054,9 @@ private lemma gdPhase1Step_eigen_expand {d m n : ℕ} (hm : 1 ≤ m) (hd : 1 ≤
         deriv gatedTanh (linPre (W r) (S l)) * sgnB (S l j)) by
       rw [Finset.sum_neg_distrib]; ring]
   rw [← mul_add, ← Finset.sum_add_distrib]
-  congr 1; exact Finset.sum_congr rfl fun l _ => by ring
+  congr 1; congr 1; exact Finset.sum_congr rfl fun l _ => by ring
 
+set_option maxHeartbeats 1200000 in
 /-- Exact Phase 1 full-batch multi-neuron tracking theorem in the empirical eigenbasis of `M̂`:
 with `a_r = d⁻² s_r`, `w_{r,j}^{(0)} = s_init(d) sgnB(ω_{r,j})`, `λ_w = 1/2`, `η_w = (1/2) m d²`,
 and `T₁ = ⌈10 log d⌉₊`, for ALL `d ≥ exp(20000)` under the good event `(E_Sigma, E_M, E_eig_ip, E_init_ip)`:
@@ -3043,7 +3064,6 @@ and `T₁ = ⌈10 log d⌉₊`, for ALL `d ≥ exp(20000)` under the good event 
    `‖w_r(T₁) - ⟨w_r(T₁), v_{s_r}⟩ v_{s_r}‖₂ ≤ 8000 e^{5400} d^{-3/2}`;
 2. Every good neuron (`sgn(ω_{r,p} ω_{r,q}) = s_r`) satisfies
    `(1/2) e^{-1800} d^{-1/2} ≤ |⟨w_r(T₁), v_{s_r}⟩|`. -/
-set_option maxHeartbeats 400000 in
 theorem d35_phase1_full_gd_tracking {d m n : ℕ}
     (hd_large : Real.exp 20000 ≤ (d : ℝ)) (hm : 1 ≤ m)
     (hn : (d : ℝ) * (Real.log (d : ℝ)) ^ 2 ≤ (n : ℝ))
@@ -3147,7 +3167,8 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
       have hb := (abs_le.mp h).2
       norm_num [Finset.sum_range_succ, Nat.factorial] at hb
       rw [mul_pow, sq_abs] at hb
-      nlinarith
+      have hε2 : ε ^ 2 ≤ ε / 50 := by nlinarith [hε_pos, hε_le]
+      nlinarith [hε_pos, hε_le, hε2]
     calc Real.exp (-1800)
         ≤ Real.exp ((T₁ : ℝ) * (-(7 / 10 : ℝ) * ε)) := Real.exp_le_exp.mpr (by
           rw [hε_eq]
@@ -3243,8 +3264,8 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
       simp only [WithLp.ofLp_sum, Finset.sum_apply, WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul] at h
       calc v j = u_e.ofLp j := rfl
         _ = ∑ k : Fin d, inner ℝ (b k) u_e * b k j := h.symm
-        _ = ∑ k : Fin d, dotProduct v (b k) * b k j := Finset.sum_congr rfl fun k _ => ?_
-      congr 1; simp [u_e, PiLp.inner_apply, dotProduct, mul_comm]
+        _ = ∑ k : Fin d, dotProduct v (b k) * b k j :=
+            Finset.sum_congr rfl fun k _ => by simp [u_e, PiLp.inner_apply, dotProduct, mul_comm]
     have hsp : dotProduct v vp * vp j = dotProduct v (b kpos) * b kpos j := by
       have h2 : spos ^ 2 = 1 := by rcases hspos with rfl | rfl <;> norm_num
       have hd : dotProduct v vp = spos * dotProduct v (b kpos) := by
@@ -3437,6 +3458,7 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
       have hMt_sq : M_env t ^ 2 ≤ Real.exp 3600 * (d : ℝ)⁻¹ := by
         have h := pow_le_pow_left₀ (hM_env_pos t).le hMt 2
         rw [div_pow, ← Real.exp_nat_mul, hsqrt_d_sq] at h
+        norm_num at h
         simpa [div_eq_mul_inv] using h
       have hsd_large : Real.exp 10000 ≤ Real.sqrt (d : ℝ) := by
         rw [show Real.sqrt (d : ℝ) = (d : ℝ) ^ (1 / 2 : ℝ) from Real.sqrt_eq_rpow _]
@@ -3475,9 +3497,12 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
             dotProduct w' (vs_of r') * dotProduct (vs_of r') (xVec (S l)) +
             dotProduct w' (vo_of r') * dotProduct (vo_of r') (xVec (S l)) +
             dotProduct (Qbulk w') (xVec (S l)) := by
-          simp only [linPre_eq_dot, dotProduct]
-          conv_lhs => arg 2; ext j; rw [hdecomp j]
-          simp only [add_mul, Finset.sum_add_distrib, mul_assoc, ← Finset.mul_sum]
+          calc linPre w' (S l) = ∑ j : Fin d,
+                (dotProduct w' (vs_of r') * vs_of r' j +
+                 dotProduct w' (vo_of r') * vo_of r' j + Qbulk w' j) * xVec (S l) j := by
+                unfold linPre_eq_dot dotProduct; exact Finset.sum_congr rfl fun j _ => by rw [hdecomp j]
+            _ = _ := by
+                simp only [add_mul, Finset.sum_add_distrib, mul_assoc, ← Finset.mul_sum]; rfl
         have hα_abs : |dotProduct w' (vs_of r')| ≤ (5 / 2 : ℝ) * M_env t := by
           have hi0 : |dotProduct (W₀ r') (vs_of r')| ≤ 2 * s_init := by
             cases hz : z.1 r'
@@ -3497,16 +3522,22 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
           have hE_M := mul_le_mul_of_nonneg_right hE_t_le (hM_env_pos t).le
           linarith
         have hv_ip_s : |dotProduct (vs_of r') (xVec (S l))| ≤ 2 := by
-          cases hz : z.1 r' <;> simp [vs_of, hz, hvp_ip l, hvm_ip l]
+          cases hz : z.1 r'
+          · simp only [vs_of, hz, ite_true]; exact hvp_ip l
+          · simp only [vs_of, hz, Bool.true_eq_false, ite_false]; exact hvm_ip l
         have hv_ip_o : |dotProduct (vo_of r') (xVec (S l))| ≤ 2 := by
-          cases hz : z.1 r' <;> simp [vo_of, hz, hvp_ip l, hvm_ip l]
+          cases hz : z.1 r'
+          · simp only [vo_of, hz, ite_true]; exact hvm_ip l
+          · simp only [vo_of, hz, Bool.true_eq_false, ite_false]; exact hvp_ip l
         have hρ_ip : |dotProduct (Qbulk w') (xVec (S l))| ≤ vecNorm (Qbulk w') * Real.sqrt (d : ℝ) := by
           have := dotProduct_le_vecNorm_mul (Qbulk w') (xVec (S l))
           rwa [show vecNorm (xVec (S l)) = Real.sqrt (d : ℝ) by unfold vecNorm; rw [vecNormSq_xVec]] at this
         have hE_rem_sd : 9000 * Real.exp 3600 * (d : ℝ)⁻¹ * Real.sqrt (d : ℝ) ≤ 1 := by
           have h1 : (9000 : ℝ) * Real.exp 3600 ≤ Real.exp 10000 := by
-            calc _ ≤ Real.exp 6400 * Real.exp 3600 :=
-                  mul_le_mul_of_nonneg_right (by linarith [Real.add_one_le_exp (6400 : ℝ)]) (Real.exp_pos _).le
+            calc _ ≤ Real.exp 6400 * Real.exp 3600 := by
+                  have h64 := Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 6400) 3
+                  norm_num [Finset.sum_range_succ, Nat.factorial] at h64
+                  exact mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le
               _ = Real.exp 10000 := by rw [← Real.exp_add]; norm_num
           calc 9000 * Real.exp 3600 * (d : ℝ)⁻¹ * Real.sqrt (d : ℝ)
               = 9000 * Real.exp 3600 / Real.sqrt (d : ℝ) := by field_simp [hsqrt_d_pos.ne']; rw [hsqrt_d_sq]
@@ -3888,6 +3919,7 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
 
 /-! ### Part 9 (Stage 2): Phase 2 Rank-2 Readout GD & Population Risk Bound -/
 
+set_option maxHeartbeats 1200000 in
 /-- Exact Phase 2 readout convergence & population XOR risk upper bound:
 for fixed weights `W₁` aligned to `α_r v_{s_r}` with `|α_r| ≤ 3 e^{1800} d^{-1/2}`,
 `‖w_r - α_r v_{s_r}‖₂ ≤ 8000 e^{5400} d^{-3/2}`, at least `m/16` good neurons of each sign
@@ -3895,7 +3927,6 @@ with `|α_r| ≥ (1/2) e^{-1800} d^{-1/2}`, sample covariance `‖Σ̂ - I‖_op
 eigen-direction sample concentration `|(v_± - u_±)ᵀ x_l| ≤ 1`, and balanced labels
 `|(1/n) ∑_l y_l| ≤ ε`, running `T₂` steps of `gdPhase2Step` (`η_a = e^{-7210} m d²`) yields
 `bExp_x [(netEval a_{T₂} W₁ x - x_p x_q)²] ≤ 1 / log d` for all `d ≥ exp(exp(exp 10))`. -/
-set_option maxHeartbeats 400000 in
 theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
     (hd_large : Real.exp (Real.exp (Real.exp 10)) ≤ (d : ℝ))
     (hm : 1 ≤ m) (hn : 1 ≤ n)
@@ -4062,7 +4093,8 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
     have hgt_lo : (2 / 3 : ℝ) * (Real.sqrt 2 * α_of r) ^ 2 ≤ gatedTanh (Real.sqrt 2 * α_of r) := by
       have h := (gatedTanh_quad_approx_bound (Real.sqrt 2 * α_of r)).2
       have hsq : (Real.sqrt 2 * α_of r) ^ 2 ≤ 1 := by
-        have := pow_le_pow_left₀ (abs_nonneg _) hz_le1 2; rw [sq_abs] at this; norm_num at this; exact this
+        have h1 : |Real.sqrt 2 * α_of r| ^ 2 ≤ 1 ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hz_le1 2
+        rw [sq_abs, one_pow] at h1; exact h1
       nlinarith
     have hα2 : (1 / 4 : ℝ) * Real.exp (-3600) / (d : ℝ) ≤ α_of r ^ 2 := by
       have h := pow_le_pow_left₀ (by positivity) hlo 2
@@ -4080,8 +4112,9 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
       signR r = false ∧ (1 / 2 : ℝ) * Real.exp (-1800) / Real.sqrt (d : ℝ) ≤ |dotProduct (W₁ r) vp|)
     calc (1 / 576 : ℝ) * Real.exp (-7200)
         = ((m : ℝ) / 16) * ((Real.sqrt (m : ℝ))⁻¹ * ((1 / 6 : ℝ) * Real.exp (-3600))) ^ 2 := by
-            rw [mul_pow, inv_pow, Real.sq_sqrt hm_pos.le, mul_pow, ← Real.exp_nat_mul]
-            field_simp [hm_pos.ne']; norm_num
+            rw [mul_pow, inv_pow, Real.sq_sqrt hm_pos.le, mul_pow, ← Real.exp_nat_mul,
+              show (2 : ℕ) * (-3600 : ℝ) = -7200 by norm_num]
+            field_simp [hm_pos.ne']; ring
       _ ≤ (G.card : ℝ) * ((Real.sqrt (m : ℝ))⁻¹ * ((1 / 6 : ℝ) * Real.exp (-3600))) ^ 2 :=
           mul_le_mul_of_nonneg_right hgood_p (by positivity)
       _ = ∑ _r ∈ G, ((Real.sqrt (m : ℝ))⁻¹ * ((1 / 6 : ℝ) * Real.exp (-3600))) ^ 2 := by
@@ -4097,8 +4130,9 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
       signR r = true ∧ (1 / 2 : ℝ) * Real.exp (-1800) / Real.sqrt (d : ℝ) ≤ |dotProduct (W₁ r) vm|)
     calc (1 / 576 : ℝ) * Real.exp (-7200)
         = ((m : ℝ) / 16) * ((Real.sqrt (m : ℝ))⁻¹ * ((1 / 6 : ℝ) * Real.exp (-3600))) ^ 2 := by
-            rw [mul_pow, inv_pow, Real.sq_sqrt hm_pos.le, mul_pow, ← Real.exp_nat_mul]
-            field_simp [hm_pos.ne']; norm_num
+            rw [mul_pow, inv_pow, Real.sq_sqrt hm_pos.le, mul_pow, ← Real.exp_nat_mul,
+              show (2 : ℕ) * (-3600 : ℝ) = -7200 by norm_num]
+            field_simp [hm_pos.ne']; ring
       _ ≤ (G.card : ℝ) * ((Real.sqrt (m : ℝ))⁻¹ * ((1 / 6 : ℝ) * Real.exp (-3600))) ^ 2 :=
           mul_le_mul_of_nonneg_right hgood_m (by positivity)
       _ = ∑ _r ∈ G, ((Real.sqrt (m : ℝ))⁻¹ * ((1 / 6 : ℝ) * Real.exp (-3600))) ^ 2 := by
@@ -4132,13 +4166,13 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
     rw [hΦ_vec, hbp, hbm]; ring
   have hbStar_norm : vecNorm bStar ≤ 500 * Real.exp 7200 := by
     have hsq : vecNormSq bStar = (4 * vecNormSq pp)⁻¹ + (4 * vecNormSq pm)⁻¹ := by
-      unfold bStar vecNormSq
-      have : ∑ r, ((2 * vecNormSq pp)⁻¹ * pp r - (2 * vecNormSq pm)⁻¹ * pm r) ^ 2 =
+      have hexp : ∑ r, ((2 * vecNormSq pp)⁻¹ * pp r - (2 * vecNormSq pm)⁻¹ * pm r) ^ 2 =
           (2 * vecNormSq pp)⁻¹ ^ 2 * vecNormSq pp + (2 * vecNormSq pm)⁻¹ ^ 2 * vecNormSq pm -
           2 * (2 * vecNormSq pp)⁻¹ * (2 * vecNormSq pm)⁻¹ * dotProduct pp pm := by
         unfold vecNormSq dotProduct; simp only [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
         exact Finset.sum_congr rfl fun _ _ => by ring
-      rw [this, hpp_pm_orth]; field_simp [hpp_pos.ne', hpm_pos.ne']; ring
+      change ∑ r, ((2 * vecNormSq pp)⁻¹ * pp r - (2 * vecNormSq pm)⁻¹ * pm r) ^ 2 = _
+      rw [hexp, hpp_pm_orth]; field_simp [hpp_pos.ne', hpm_pos.ne']; ring
     have h1 : (4 * vecNormSq pp)⁻¹ ≤ 144 * Real.exp 7200 := by
       rw [inv_le_iff_one_le_mul₀ (by positivity)]
       have := mul_le_mul_of_nonneg_left hpp_norm_lo (by positivity : (0 : ℝ) ≤ 4 * 144 * Real.exp 7200)
@@ -5142,7 +5176,7 @@ private lemma card_filter_prod_le_of_forall {α β : Type*} [Fintype α] [Fintyp
   rw [div_le_iff₀ hpos]; linarith
 
 open Classical in
-set_option maxHeartbeats 400000 in
+set_option maxHeartbeats 1600000 in
 /-- **Flagship Theorem (`d35_stage2_xor_separation`) — End-to-End Finite-Sample Nonlinear XOR
 Separation Beyond the Initial Tangent Class**:
 For ALL sufficiently large `d`, with `m = ⌈8 log d⌉₊`, `n = ⌈d log² d⌉₊`, `T = ⌈12 log d⌉₊`
@@ -6028,8 +6062,10 @@ theorem d35_stage2_xor_separation :
         have h1 : 32768 * (d : ℝ) ≤ (n : ℝ) * ε ^ 2 / 2 := by
           calc 32768 * (d : ℝ) = ((d : ℝ) * (Real.log (d : ℝ)) ^ 2) * (256 / Real.log (d : ℝ)) ^ 2 / 2 := by
                 field_simp [hlog_pos.ne']; ring
-            _ ≤ _ := by simp only [ε]; exact div_le_div_of_nonneg_right
-                (mul_le_mul_of_nonneg_right hn_lo (sq_nonneg _)) (by norm_num)
+            _ ≤ _ := by
+                simp only [ε]
+                exact div_le_div_of_nonneg_right
+                  (mul_le_mul_of_nonneg_right hn_lo (sq_nonneg _)) (by norm_num)
         have h2 : Real.log (d : ℝ) ≤ (d : ℝ) := (Real.log_le_sub_one_of_pos hd_pos).trans (by linarith)
         linarith
       linarith
