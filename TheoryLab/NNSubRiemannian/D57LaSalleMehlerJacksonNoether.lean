@@ -2009,6 +2009,7 @@ private lemma ehrenfest_walsh_spectral_gap {N : ℕ} (hN : 1 ≤ N) (f : Fin (N 
               (1 / (2 : ℝ) ^ N) * F x * F x - 2 * m * ((1 / (2 : ℝ) ^ N) * F x) +
                 m ^ 2 * (1 / (2 : ℝ) ^ N) := fun x => by ring
         simp_rw [hstep, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+        rw [show (1 / (2 : ℝ) ^ N) * ∑ i, F i = m by dsimp only [m]; rw [Finset.mul_sum]]
       change ∑ x : Fin N → Bool, (1 / (2 : ℝ) ^ N) * (F x - m) ^ 2 =
         (∑ x, (1 / (2 : ℝ) ^ N) * F x * F x) - m ^ 2
       rw [h1, Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin, nsmul_eq_mul]
@@ -2324,7 +2325,7 @@ theorem birth_death_jackson_and_ehrenfest :
       linarith
     · unfold gamblerTime; split_ifs with hfair
       · simp
-      · have hg0 : gamblerProb N p 0 = 0 := by unfold gamblerProb; split_ifs <;> simp
+      · have hg0 : gamblerProb N p 0 = 0 := by unfold gamblerProb; simp [hfair]
         rw [hg0]; simp
     · unfold gamblerTime
       by_cases hfair : p = 1 / 2
