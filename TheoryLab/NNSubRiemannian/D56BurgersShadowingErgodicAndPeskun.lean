@@ -88,7 +88,7 @@ private lemma strictConvex_hasDerivAt_bounds {f f' : ℝ → ℝ}
       nlinarith
     have htendL : Tendsto (fun t : ℝ => (f (a + t * (b - a)) - f a) / (t * (b - a)))
         (nhdsWithin 0 (Set.Ioi 0)) (nhds (f' a)) := by
-      have hsub := ((by simpa using hderiv a : HasDerivAt f (f' a) (a + 0 * (b - a))).comp 0 ((hasDerivAt_id 0).mul_const (b - a) |>.const_add a)).tendsto_slope_zero_right
+      have hsub := ((by simpa using hderiv a : HasDerivAt f (f' a) (a + 0 * (b - a))).comp 0 (((hasDerivAt_id' 0).mul_const (b - a)).const_add a)).tendsto_slope_zero_right
       have hsimp : (fun t : ℝ => t⁻¹ • (f (a + t * (b - a)) - f a)) =
           (fun t : ℝ => (b - a) * ((f (a + t * (b - a)) - f a) / (t * (b - a)))) := by
         ext t; simp only [smul_eq_mul]; field_simp [hba.ne']
@@ -96,7 +96,7 @@ private lemma strictConvex_hasDerivAt_bounds {f f' : ℝ → ℝ}
       have hl : (b - a)⁻¹ * (f' a * (1 * (b - a))) = f' a := by field_simp [hba.ne']
       rw [hl] at hdiv
       refine hdiv.congr fun t => ?_
-      simp only [smul_eq_mul, id_eq]; field_simp [hba.ne']
+      simp only [smul_eq_mul, zero_add]; field_simp [hba.ne']
     have h1 : f' a ≤ (f b - f a) / (b - a) :=
       le_of_tendsto htendL (by
         filter_upwards [self_mem_nhdsWithin,
@@ -114,13 +114,13 @@ private lemma strictConvex_hasDerivAt_bounds {f f' : ℝ → ℝ}
       nlinarith
     have htendR : Tendsto (fun t : ℝ => (f b - f (b - t * (b - a))) / (t * (b - a)))
         (nhdsWithin 0 (Set.Ioi 0)) (nhds (f' b)) := by
-      have hcomp := (by simpa using hderiv b : HasDerivAt f (f' b) (b - 0 * (b - a))).comp 0 ((hasDerivAt_const 0 b).sub ((hasDerivAt_id 0).mul_const (b - a)))
+      have hcomp := (by simpa using hderiv b : HasDerivAt f (f' b) (b - 0 * (b - a))).comp 0 ((hasDerivAt_const 0 b).sub ((hasDerivAt_id' 0).mul_const (b - a)))
       have hsub := hcomp.tendsto_slope_zero_right
       have hdiv := hsub.const_mul (-(b - a)⁻¹)
       have hl : -(b - a)⁻¹ * (f' b * (0 - 1 * (b - a))) = f' b := by field_simp [hba.ne']
       rw [hl] at hdiv
       refine hdiv.congr fun t => ?_
-      simp only [smul_eq_mul, id_eq]; field_simp [hba.ne']; ring
+      simp only [smul_eq_mul, zero_add]; field_simp [hba.ne']; ring
     have h2 : (f b - f a) / (b - a) ≤ f' b :=
       ge_of_tendsto htendR (by
         filter_upwards [self_mem_nhdsWithin,
@@ -486,15 +486,15 @@ theorem burgers_shock_rh_lax_and_harten_tvd :
     have hdiff : ∀ i : Fin (N + 1),
         hartenStep C D u (i + 1) - hartenStep C D u i =
           C (i + 1) * Δ (i + 1) + (1 - C i - D i) * Δ i + D (i - 1) * Δ (i - 1) := by
-      intro i; unfold hartenStep; dsimp only [Δ]; simp only [add_sub_cancel_right]; ring
+      intro i; unfold hartenStep; dsimp only [Δ]; simp only [add_sub_cancel_right, sub_add_cancel]; ring
     have hpt : ∀ i : Fin (N + 1),
         |hartenStep C D u (i + 1) - hartenStep C D u i| ≤
           C (i + 1) * |Δ (i + 1)| + (1 - C i - D i) * |Δ i| + D (i - 1) * |Δ (i - 1)| := by
       intro i; rw [hdiff i]
       have h1 := abs_add_le (C (i + 1) * Δ (i + 1) + (1 - C i - D i) * Δ i) (D (i - 1) * Δ (i - 1))
       have h2 := abs_add_le (C (i + 1) * Δ (i + 1)) ((1 - C i - D i) * Δ i)
-      rw [abs_mul, abs_of_nonneg (hD _)] at h1
-      rw [abs_mul, abs_mul, abs_of_nonneg (hC _), abs_of_nonneg (by linarith [hCD i])] at h2
+      rw [abs_mul, abs_of_nonneg (hD (i - 1))] at h1
+      rw [abs_mul, abs_of_nonneg (hC (i + 1)), abs_mul, abs_of_nonneg (by linarith [hCD i] : 0 ≤ 1 - C i - D i)] at h2
       linarith
     have hsum_add : ∑ i : Fin (N + 1), C (i + 1) * |Δ (i + 1)| = ∑ i : Fin (N + 1), C i * |Δ i| :=
       Equiv.sum_comp (Equiv.addRight (1 : Fin (N + 1))) (fun i => C i * |Δ i|)
@@ -686,7 +686,7 @@ theorem bendixson_dulac_lienard_and_shadowing :
       obtain ⟨hx, hy⟩ := hode t
       exact (((hx.pow 2).add (hy.pow 2)).div_const 2).congr_deriv (by ring)
     have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hEd t)
-      ((continuous_const.mul hcont).intervalIntegrable 0 T)
+      ((by simpa [mul_assoc] using (continuous_const.mul hcont) : Continuous fun t : ℝ => μ * (1 - x t ^ 2) * y t ^ 2).intervalIntegrable 0 T)
     have hEeq : (x T ^ 2 + y T ^ 2) / 2 = (x 0 ^ 2 + y 0 ^ 2) / 2 := by rw [hxT, hyT]
     have hmul0 : μ * ∫ t in (0 : ℝ)..T, (1 - x t ^ 2) * y t ^ 2 = 0 := by
       have : ∫ t in (0 : ℝ)..T, μ * (1 - x t ^ 2) * y t ^ 2 =
@@ -773,7 +773,7 @@ theorem bendixson_dulac_lienard_and_shadowing :
           _ = lam⁻¹ * (lam⁻¹) ^ k * dist a b := by ring
     have hgf_eq : ∀ z : X, g (f z) = z := fun z => by
       have h := hexp (g (f z)) z; rw [hfg] at h
-      exact dist_eq_zero.mp (le_antisymm (by nlinarith [dist_nonneg (x := g (f z)) (y := z)]) dist_nonneg)
+      exact dist_eq_zero.mp (le_antisymm (nonpos_of_mul_nonpos_right (by linarith : (lam - 1) * dist (g (f z)) z ≤ 0) (by linarith)) dist_nonneg)
     have hr_lt : lam⁻¹ < 1 := inv_lt_one_of_one_lt₀ hlam
     have hr_nn : 0 ≤ lam⁻¹ := inv_nonneg.mpr hlam_pos.le
     let zseq : ℕ → ℕ → X := fun n k => g^[k] (x (n + k))
@@ -804,7 +804,7 @@ theorem bendixson_dulac_lienard_and_shadowing :
         hg_cont.continuousAt.tendsto.comp (hy_tend (n + 1))
       have h2 : (fun k : ℕ => g (zseq (n + 1) k)) = (fun k : ℕ => zseq n (k + 1)) := by
         ext k; dsimp only [zseq]; rw [Function.iterate_succ_apply', show n + 1 + k = n + (k + 1) by omega]
-      rw [Function.comp_def, h2] at h1
+      rw [h2] at h1
       exact tendsto_nhds_unique h1 ((hy_tend n).comp (tendsto_add_atTop_nat 1))
     have hfy : ∀ n : ℕ, f (y n) = y (n + 1) := fun n => by rw [← hg_eq n, hfg]
     have hy_iter : ∀ n : ℕ, f^[n] (y 0) = y n := by
@@ -881,7 +881,7 @@ theorem bendixson_dulac_lienard_and_shadowing :
       have h := hfu_exp (gu a) (gu b); rwa [hfu_gu, hfu_gu] at h
     have hgu_fu : ∀ z : Xu, gu (fu z) = z := fun z => by
       have h := hfu_exp (gu (fu z)) z; rw [hfu_gu] at h
-      exact dist_eq_zero.mp (le_antisymm (by linarith [h]) dist_nonneg)
+      exact dist_eq_zero.mp (le_antisymm (nonpos_of_mul_nonpos_right (by linarith : (1 - μ) * dist (gu (fu z)) z ≤ 0) (by linarith)) dist_nonneg)
     have hgu_iter : ∀ (k : ℕ) (a b : Xu), dist (gu^[k] a) (gu^[k] b) ≤ μ ^ k * dist a b := by
       intro k; induction k with
       | zero => intro a b; simp
@@ -1018,9 +1018,10 @@ private lemma deg1_iter_int {f : ℝ → ℝ} (hdeg : ∀ x : ℝ, f (x + 1) = f
     rw [show x + ((i : ℝ) + 1) = (x + i) + 1 by ring, h1, ih]; ring
   | pred i ih =>
     push_cast at ih ⊢
-    have := h1 (x - i - 1)
-    rw [show x - i - 1 + 1 = x - i by ring] at this
-    linarith [ih, this]
+    have hstep := h1 (x - i - 1)
+    rw [show x - i - 1 + 1 = x - i by ring] at hstep
+    have ih' : f^[n] (x - (i : ℝ)) = f^[n] x - (i : ℝ) := by simpa [sub_eq_add_neg] using ih
+    linarith
 
 private lemma deg1_disp_bound {f : ℝ → ℝ} (hmono : Monotone f)
     (hdeg : ∀ x : ℝ, f (x + 1) = f x + 1) (n : ℕ) (x y : ℝ) :
@@ -1067,7 +1068,7 @@ private lemma circle_rot_spec {f : ℝ → ℝ} (hmono : Monotone f)
         have h1 := deg1_disp_bound hmono hdeg 1 (f^[k] 0) 0
         simp only [Function.iterate_one, sub_zero] at h1
         rw [abs_le] at h1; push_cast; linarith
-    dsimp only [circleSupDisp]; exact (hind n).trans (le_csSup (hbdd_hi n) ⟨0, rfl⟩)
+    dsimp only [circleSupDisp]; exact (by linarith [hind n] : (f 0 - 1) * (n : ℝ) ≤ f^[n] 0 - 0).trans (le_csSup (hbdd_hi n) ⟨0, rfl⟩)
   have hfek : Tendsto (fun n : ℕ => circleSupDisp f n / (n : ℝ)) atTop (nhds (rotationNumber f)) :=
     (TheoryLab.NNSubRiemannian.D54.fekete_renewal_and_kingman_coalescent (S := Unit)).1
       (circleSupDisp f) (f 0 - 1) hsub hlow
@@ -1092,7 +1093,7 @@ private lemma circle_rot_spec {f : ℝ → ℝ} (hmono : Monotone f)
         | succ j ih =>
           rw [Nat.succ_mul, add_comm, Function.iterate_add_apply]
           have hb := (abs_le.mp (deg1_disp_bound hmono hdeg n (f^[j * n] x) x)).1
-          rw [Nat.cast_succ]; linarith
+          push_cast; linarith
       have h1 : (k : ℝ) * (f^[n] x - x - 1) ≤ circleSupDisp f (k * n) :=
         (hind k).trans (le_csSup (hbdd_hi (k * n)) ⟨x, rfl⟩)
       have hk_pos : (0 : ℝ) < k := by exact_mod_cast hk
@@ -1184,13 +1185,13 @@ theorem poincare_recurrence_hopf_ergodic_and_rotation :
       have htop : (∑' _ : ℕ, μ B) = ⊤ := ENNReal.tsum_const_eq_top_of_ne_zero hne
       have hlt : μ (⋃ k : ℕ, T^[k] ⁻¹' B) < ⊤ :=
         lt_of_le_of_lt (measure_mono (Set.subset_univ _)) (measure_lt_top μ Set.univ)
-      rw [htop] at htsum; exact lt_irrefl ⊤ (htsum ▸ hlt)
+      rw [htop] at htsum; rw [← htsum] at hlt; exact lt_irrefl ⊤ hlt
     refine ⟨hμB, ?_⟩
     have hsub : A ∩ {x : α | ∃ N : ℕ, ∀ n : ℕ, N ≤ n → T^[n] x ∉ A} ⊆ ⋃ m : ℕ, T^[m] ⁻¹' B := by
       intro x ⟨hxA, N, hN⟩
-      let S : Finset ℕ := (Finset.range (N + 1)).filter fun m => T^[m] x ∈ A
       classical
-      have hSne : S.Nonempty := ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), by simpa⟩⟩
+      let S : Finset ℕ := (Finset.range (N + 1)).filter fun m => T^[m] x ∈ A
+      have hSne : S.Nonempty := ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.zero_lt_succ N), by simpa⟩⟩
       let m := S.max' hSne
       have hm_mem : T^[m] x ∈ A := (Finset.mem_filter.mp (S.max'_mem hSne)).2
       refine Set.mem_iUnion.mpr ⟨m, hm_mem, fun k hk hhit => ?_⟩
@@ -1256,7 +1257,7 @@ theorem poincare_recurrence_hopf_ergodic_and_rotation :
       intro M; induction M with
       | zero => intro x; simp [ergMaxPos]
       | succ M ih =>
-        intro x; simp only [ergMaxPos]
+        intro x; change max 0 (f x + ergMaxPos T f M (T x)) ≤ max 0 (f x + ergMaxPos T f (M + 1) (T x))
         exact max_le_max_left 0 (by linarith [ih (T x)])
     have hmeas_M : ∀ M : ℕ, Measurable (ergMaxPos T f M) := by
       intro M; induction M with
@@ -1372,7 +1373,7 @@ theorem poincare_recurrence_hopf_ergodic_and_rotation :
         rw [abs_le] at h1 ⊢; constructor <;> linarith [abs_le.mp (le_refl |h 0|)]
       calc |(h (f^[n] 0) - h 0) - (f^[n] 0 - 0)| / (n : ℝ)
           ≤ 2 * (|h 0| + 1) / (n : ℝ) := div_le_div_of_nonneg_right htri hn_pos.le
-        _ = 2 * (|h 0| + 1) * (1 / (n : ℝ)) := by ring
+        _ = 2 * (|h 0| + 1) * ((n : ℝ)⁻¹) := by ring
     have heq := tendsto_nhds_unique (hgt.sub hft) (by simpa using hdiff0)
     linarith
 
@@ -1400,6 +1401,7 @@ def mhKernel {S : Type*} [Fintype S] [DecidableEq S]
 Selection, Maynard Smith–Price ESS Stability & Hawk–Dove Bifurcation, Wright–Fisher / Kimura
 Fixation, and Peskun (1973) MCMC Optimality** (reusing `D45.dirichlet` and
 `D45.reversible_dirichlet_and_l2_mixing`). -/
+set_option maxHeartbeats 800000 in
 theorem fisher_ess_wright_fisher_and_peskun :
     -- (1) Fisher's Fundamental Theorem of Natural Selection (symmetric payoff W & frequency-independent f)
     (∀ {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (p : ℝ → Fin n → ℝ) (t : ℝ),
@@ -1492,7 +1494,7 @@ theorem fisher_ess_wright_fisher_and_peskun :
           (∑ i : Fin n, ∑ j : Fin n,
             ((p t i * ((W.mulVec (p t)) i - p t ⬝ᵥ W.mulVec (p t))) * W i j * p t j +
               p t i * W i j * (p t j * ((W.mulVec (p t)) j - p t ⬝ᵥ W.mulVec (p t))))) t :=
-        HasDerivAt.sum fun i _ => HasDerivAt.sum fun j _ =>
+        HasDerivAt.fun_sum fun i _ => HasDerivAt.fun_sum fun j _ =>
           (((hd i).mul_const (W i j)).mul (hd j))
       have heq_f : (fun s => p s ⬝ᵥ W.mulVec (p s)) =
           (fun s => ∑ i : Fin n, ∑ j : Fin n, p s i * W i j * p s j) := by
@@ -1534,7 +1536,7 @@ theorem fisher_ess_wright_fisher_and_peskun :
         (fun s => ∑ i : Fin n, if 0 < pStar i then -pStar i * Real.log (p s i) else 0)
         (∑ i : Fin n, if 0 < pStar i then
           -pStar i * ((A.mulVec (p t)) i - p t ⬝ᵥ A.mulVec (p t)) else 0) t := by
-      refine HasDerivAt.sum fun i _ => ?_
+      refine HasDerivAt.fun_sum fun i _ => ?_
       by_cases hpos : 0 < pStar i
       · simp only [hpos, ↓reduceIte]
         exact (((Real.hasDerivAt_log (hpt_pos i hpos).ne').comp t (hd i)).const_mul (-pStar i)).congr_deriv
@@ -1550,7 +1552,7 @@ theorem fisher_ess_wright_fisher_and_peskun :
             simp [hpos, h0]
       _ = -(∑ i, pStar i * (A.mulVec (p t)) i) + (∑ i, pStar i) * (p t ⬝ᵥ A.mulVec (p t)) := by
           simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, neg_mul, Finset.sum_neg_distrib]; ring
-      _ = p t ⬝ᵥ A.mulVec (p t) - pStar ⬝ᵥ A.mulVec (p t) := by rw [hps_sum, one_mul]; ring
+      _ = p t ⬝ᵥ A.mulVec (p t) - pStar ⬝ᵥ A.mulVec (p t) := by rw [hps_sum, one_mul]; simp [dotProduct]; ring
   · -- (2b) Punctured-neighborhood strict ESS stability (ALL n, interior or boundary p*!)
     intro n A pStar hps_nn hps_sum hess
     by_contra hnot
@@ -1584,18 +1586,19 @@ theorem fisher_ess_wright_fisher_and_peskun :
       refine IsCompact.of_isClosed_subset (isCompact_closedBall (0 : Fin n → ℝ) 1) ?_ ?_
       · refine ((isClosed_eq (by fun_prop) continuous_const).inter
           ((isClosed_eq (by fun_prop) continuous_const).inter ?_))
+        change IsClosed {v : Fin n → ℝ | ∀ i : Fin n, pStar i = 0 → 0 ≤ v i}
+        simp_rw [Set.setOf_forall]
         exact isClosed_iInter fun i => isClosed_iInter fun _ => isClosed_le continuous_const (continuous_apply i)
       · intro v hv
         rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg (by norm_num)]
         intro i; rw [Real.norm_eq_abs]
-        calc |v i| ≤ ∑ j : Fin n, |v j| := Finset.single_le_sum (fun _ _ => abs_nonneg _) (Finset.mem_univ i)
+        calc |v i| ≤ ∑ j : Fin n, |v j| := Finset.single_le_sum (f := fun j => |v j|) (fun _ _ => abs_nonneg _) (Finset.mem_univ i)
           _ = 1 := hv.2.1
     obtain ⟨vStar, hvStar, φ, hφ_mono, hφ_t⟩ := hV_compact.tendsto_subseq hv_mem
     have heps_t : Tendsto (fun k : ℕ => eps (φ k)) atTop (nhds 0) :=
       squeeze_zero (fun k => (heps_pos _).le) (fun k => (hp_dist (φ k)).le)
         (by
-          have h1 := tendsto_one_div_add_atTop_nhds_zero_nat
-          exact h1.comp hφ_mono.tendsto_atTop)
+          exact (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp hφ_mono.tendsto_atTop)
     -- Construct q = pStar + η • vStar ∈ Δ_{n-1} with q ≠ pStar
     have hsupp_pos : (Finset.univ.filter fun i : Fin n => 0 < pStar i).Nonempty := by
       by_contra hem
@@ -1608,14 +1611,14 @@ theorem fisher_ess_wright_fisher_and_peskun :
     let η : ℝ := (Finset.univ.filter fun i : Fin n => 0 < pStar i).inf' hsupp_pos pStar
     have hη_pos : 0 < η := by
       obtain ⟨i, hi, heq⟩ := Finset.exists_mem_eq_inf' hsupp_pos pStar
-      exact heq ▸ (Finset.mem_filter.mp hi).2
+      exact (show η = pStar i from heq) ▸ (Finset.mem_filter.mp hi).2
     let q : Fin n → ℝ := fun i => pStar i + η * vStar i
     have hq_nn : ∀ i : Fin n, 0 ≤ q i := fun i => by
       by_cases hp : 0 < pStar i
       · have hle : η ≤ pStar i := Finset.inf'_le pStar (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hp⟩)
         have hvge : -1 ≤ vStar i := by
           have : |vStar i| ≤ 1 := by
-            calc |vStar i| ≤ ∑ j : Fin n, |vStar j| := Finset.single_le_sum (fun _ _ => abs_nonneg _) (Finset.mem_univ i)
+            calc |vStar i| ≤ ∑ j : Fin n, |vStar j| := Finset.single_le_sum (f := fun j => |vStar j|) (fun _ _ => abs_nonneg _) (Finset.mem_univ i)
               _ = 1 := hvStar.2.1
           linarith [(abs_le.mp this).1]
         dsimp [q]; nlinarith
@@ -1653,7 +1656,8 @@ theorem fisher_ess_wright_fisher_and_peskun :
     have hv_quad_nn : ∀ m : ℕ, 0 ≤ vseq m ⬝ᵥ A.mulVec (vseq m) := fun m => by
       have h0 : 0 ≤ pseq m ⬝ᵥ A.mulVec (pseq m) - pStar ⬝ᵥ A.mulVec (pseq m) := by linarith [hp_ge m]
       rw [hexp_dot m] at h0
-      nlinarith [heps_pos m, hv_nash m]
+      have h1 : 0 ≤ eps m ^ 2 * (vseq m ⬝ᵥ A.mulVec (vseq m)) := by nlinarith [heps_pos m, hv_nash m]
+      exact nonneg_of_mul_nonneg_right h1 (sq_pos_of_pos (heps_pos m))
     have hv_lin_zero : vStar ⬝ᵥ A.mulVec pStar = 0 := by
       have ht1 : Tendsto (fun k : ℕ => vseq (φ k) ⬝ᵥ A.mulVec pStar +
           eps (φ k) * (vseq (φ k) ⬝ᵥ A.mulVec (vseq (φ k)))) atTop
@@ -1676,7 +1680,7 @@ theorem fisher_ess_wright_fisher_and_peskun :
       calc ∑ i : Fin n, ∑ j : Fin n, (pStar i + η * vStar i) * (A i j * pStar j)
           = (pStar ⬝ᵥ A.mulVec pStar) + η * (vStar ⬝ᵥ A.mulVec pStar) := by
             simp only [dotProduct, Matrix.mulVec, Finset.mul_sum, ← Finset.sum_add_distrib]
-            exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+            exact Finset.sum_congr rfl fun i _ => by rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun j _ => by ring
         _ = pStar ⬝ᵥ A.mulVec pStar := by rw [hv_lin_zero, mul_zero, add_zero]
     have hq_strict := hq_ess.2 hq_eq_nash
     have hv_star_nn : 0 ≤ vStar ⬝ᵥ A.mulVec vStar := ge_of_tendsto
@@ -1713,7 +1717,7 @@ theorem fisher_ess_wright_fisher_and_peskun :
       · intro heq
         simp [A, dotProduct, Matrix.mulVec, Fin.sum_univ_two, hq1] at heq ⊢
         have hVC : V = C := by nlinarith
-        rw [hVC]; nlinarith
+        rw [hVC]; nlinarith [sq_pos_of_pos hq1_pos]
   · -- (4) Wright–Fisher Binomial moments via HasDerivAt at t = 1
     intro M p hM
     have hbin : ∀ t : ℝ, ∑ k ∈ Finset.range (M + 1), binomPMF M p k * t ^ k =
@@ -1726,28 +1730,29 @@ theorem fisher_ess_wright_fisher_and_peskun :
         (M : ℝ) * p * (t * p + (1 - p)) ^ (M - 1) := fun t => by
       have hL : HasDerivAt (fun s : ℝ => ∑ k ∈ Finset.range (M + 1), binomPMF M p k * s ^ k)
           (∑ k ∈ Finset.range (M + 1), binomPMF M p k * ((k : ℝ) * t ^ (k - 1))) t :=
-        HasDerivAt.sum fun k _ => (hasDerivAt_pow k t).const_mul (binomPMF M p k)
+        HasDerivAt.fun_sum fun k _ => (hasDerivAt_pow k t).const_mul (binomPMF M p k)
       have hR : HasDerivAt (fun s : ℝ => (s * p + (1 - p)) ^ M)
           ((M : ℝ) * p * (t * p + (1 - p)) ^ (M - 1)) t :=
-        (((hasDerivAt_id t).mul_const p |>.add_const (1 - p)).pow M).congr_deriv (by ring)
+        (((hasDerivAt_id' t).mul_const p |>.add_const (1 - p)).pow M).congr_deriv (by ring)
       exact hL.unique (hR.congr_of_eventuallyEq (Eventually.of_forall hbin))
     have hmean : ∑ k ∈ Finset.range (M + 1), (k : ℝ) * binomPMF M p k = (M : ℝ) * p := by
       have h := hder1 1; simp only [one_pow, mul_one, add_sub_cancel] at h
-      exact (Finset.sum_congr rfl fun k _ => by ring).trans h
+      refine (Finset.sum_congr rfl fun k _ => mul_comm (k : ℝ) (binomPMF M p k)).trans ?_
+      simpa using h
     have hder2 : ∑ k ∈ Finset.range (M + 1), (k : ℝ) * ((k : ℝ) - 1) * binomPMF M p k =
         (M : ℝ) * ((M : ℝ) - 1) * p ^ 2 := by
       have hL : HasDerivAt (fun s : ℝ => ∑ k ∈ Finset.range (M + 1),
           binomPMF M p k * ((k : ℝ) * s ^ (k - 1)))
           (∑ k ∈ Finset.range (M + 1),
             binomPMF M p k * ((k : ℝ) * (((k - 1 : ℕ) : ℝ) * (1 : ℝ) ^ (k - 1 - 1)))) 1 :=
-        HasDerivAt.sum fun k _ => ((hasDerivAt_pow (k - 1) 1).const_mul (k : ℝ)).const_mul _
+        HasDerivAt.fun_sum fun k _ => ((hasDerivAt_pow (k - 1) 1).const_mul (k : ℝ)).const_mul (binomPMF M p k)
       have hR : HasDerivAt (fun s : ℝ => (M : ℝ) * p * (s * p + (1 - p)) ^ (M - 1))
           ((M : ℝ) * p * (((M - 1 : ℕ) : ℝ) * p * (1 * p + (1 - p)) ^ (M - 1 - 1))) 1 :=
-        ((((hasDerivAt_id 1).mul_const p |>.add_const (1 - p)).pow (M - 1)).const_mul _).congr_deriv
-          (by ring)
+        ((((hasDerivAt_id' 1).mul_const p |>.add_const (1 - p)).pow (M - 1)).const_mul ((M : ℝ) * p)).congr_deriv
+          (by simp; ring)
       have heq := hL.unique (hR.congr_of_eventuallyEq (Eventually.of_forall hder1))
       simp only [one_pow, mul_one, add_sub_cancel, one_mul] at heq
-      have hMsub : ((M - 1 : ℕ) : ℝ) = (M : ℝ) - 1 := by exact_mod_cast Nat.cast_sub hM
+      have hMsub : ((M - 1 : ℕ) : ℝ) = (M : ℝ) - 1 := by rw [Nat.cast_sub hM, Nat.cast_one]
       rw [hMsub] at heq
       refine (Finset.sum_congr rfl fun k _ => ?_).trans (by rw [heq]; ring)
       cases k with
@@ -1755,20 +1760,21 @@ theorem fisher_ess_wright_fisher_and_peskun :
       | succ k => simp only [Nat.add_sub_cancel]; push_cast; ring
     have hM_ne : (M : ℝ) ≠ 0 := by exact_mod_cast (by omega : M ≠ 0)
     refine ⟨hsum1, ?_, ?_⟩
-    · rw [← Finset.sum_div, show ∑ k ∈ Finset.range (M + 1), (k : ℝ) * binomPMF M p k / (M : ℝ) =
-        (∑ k ∈ Finset.range (M + 1), (k : ℝ) * binomPMF M p k) / (M : ℝ) from (Finset.sum_div _ _ _).symm]
-      rw [hmean]; field_simp [hM_ne]
+    · calc ∑ k ∈ Finset.range (M + 1), ((k : ℝ) / (M : ℝ)) * binomPMF M p k
+          = (∑ k ∈ Finset.range (M + 1), (k : ℝ) * binomPMF M p k) / (M : ℝ) := by
+            rw [Finset.sum_div]; exact Finset.sum_congr rfl fun k _ => by ring
+        _ = p := by rw [hmean]; field_simp [hM_ne]
     · have hexp : ∑ k ∈ Finset.range (M + 1), (2 * ((k : ℝ) / M) * (1 - (k : ℝ) / M)) * binomPMF M p k =
           2 / (M : ℝ) ^ 2 * ((M : ℝ) - 1) * (∑ k ∈ Finset.range (M + 1), (k : ℝ) * binomPMF M p k) -
           2 / (M : ℝ) ^ 2 * (∑ k ∈ Finset.range (M + 1), (k : ℝ) * ((k : ℝ) - 1) * binomPMF M p k) := by
         simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
         exact Finset.sum_congr rfl fun k _ => by field_simp [hM_ne]; ring
-      rw [hexp, hmean, hder2]; field_simp [hM_ne]; ring
+      rw [hexp, hmean, hder2]; field_simp [hM_ne]
   · -- (5) Kimura (1962) exact fixation probability
     intro s p
     refine ⟨by unfold kimuraFix; split_ifs <;> simp,
-      by unfold kimuraFix; split_ifs with h; rfl; simp [div_self (sub_ne_zero.mpr (by
-        intro heq; have := Real.exp_eq_one_iff.mp heq.symm; linarith))],
+      by unfold kimuraFix; split_ifs with h; rfl; rw [mul_one]; exact div_self (sub_ne_zero.mpr fun heq => by
+        have := congrArg Real.log heq.symm; simp at this; exact h (by linarith)),
       ?_, ?_, ?_, ?_, ?_⟩
     · unfold kimuraFix; split_ifs with h
       · exact hasDerivAt_id p
@@ -1776,26 +1782,26 @@ theorem fisher_ess_wright_fisher_and_peskun :
           ((Real.hasDerivAt_exp (-2 * s * p)).comp p ((hasDerivAt_id p).const_mul (-2 * s)))).div_const
           (1 - Real.exp (-2 * s))).congr_deriv (by ring)
     · split_ifs with h
-      · exact hasDerivAt_const p 0
+      · exact hasDerivAt_const p (0 : ℝ)
       · exact ((((Real.hasDerivAt_exp (-2 * s * p)).comp p
           ((hasDerivAt_id p).const_mul (-2 * s))).const_mul (2 * s)).div_const
           (1 - Real.exp (-2 * s))).congr_deriv (by ring)
     · split_ifs with h
-      · ring
-      · have hne : 1 - Real.exp (-2 * s) ≠ 0 := by
-          intro heq; have := Real.exp_eq_one_iff.mp heq.symm; linarith
+      · simp [h]
+      · have hne : 1 - Real.exp (-2 * s) ≠ 0 := fun heq => by
+          have := congrArg Real.log heq.symm; simp at this; exact h (by linarith)
         field_simp [hne]; ring
     · -- s → 0 limit via HasDerivAt at 0 of t ↦ 1 - exp(-2 p t) and t ↦ 1 - exp(-2 t)
       have hnum : Tendsto (fun σ : ℝ => (1 - Real.exp (-2 * σ * p)) / σ) (nhdsWithin 0 {0}ᶜ) (nhds (2 * p)) := by
         have hd : HasDerivAt (fun σ : ℝ => 1 - Real.exp (-2 * σ * p)) (2 * p) 0 := by
           have := (hasDerivAt_const (0 : ℝ) 1).sub
-            ((Real.hasDerivAt_exp 0).comp 0 (((hasDerivAt_id 0).const_mul (-2)).mul_const p))
+            ((by simpa using Real.hasDerivAt_exp 0 : HasDerivAt Real.exp (Real.exp 0) (-2 * 0 * p)).comp 0 (((hasDerivAt_id' 0).const_mul (-2)).mul_const p))
           simpa using this.congr_deriv (by ring)
         simpa [smul_eq_mul, div_eq_inv_mul] using hd.tendsto_slope_zero
       have hden : Tendsto (fun σ : ℝ => (1 - Real.exp (-2 * σ)) / σ) (nhdsWithin 0 {0}ᶜ) (nhds 2) := by
         have hd : HasDerivAt (fun σ : ℝ => 1 - Real.exp (-2 * σ)) 2 0 := by
           have := (hasDerivAt_const (0 : ℝ) 1).sub
-            ((Real.hasDerivAt_exp 0).comp 0 ((hasDerivAt_id 0).const_mul (-2)))
+            ((by simpa using Real.hasDerivAt_exp 0 : HasDerivAt Real.exp (Real.exp 0) (-2 * 0)).comp 0 ((hasDerivAt_id' 0).const_mul (-2)))
           simpa using this.congr_deriv (by ring)
         simpa [smul_eq_mul, div_eq_inv_mul] using hd.tendsto_slope_zero
       have hdiv : Tendsto (fun σ : ℝ => kimuraFix σ p) (nhdsWithin 0 {0}ᶜ) (nhds p) := by
@@ -1803,7 +1809,7 @@ theorem fisher_ess_wright_fisher_and_peskun :
         rw [show 2 * p / 2 = p by ring] at hq
         refine hq.congr' ?_
         filter_upwards [self_mem_nhdsWithin] with σ hσ
-        unfold kimuraFix; rw [if_neg hσ]; field_simp [hσ]
+        unfold kimuraFix; dsimp only [Pi.div_apply]; rw [if_neg hσ]; field_simp [hσ]
       rw [tendsto_iff_eventually]
       intro P hP
       have h1 := hdiv.eventually hP
@@ -1821,7 +1827,9 @@ theorem fisher_ess_wright_fisher_and_peskun :
       have hc := hsc.2 (Set.mem_univ (0 : ℝ)) (Set.mem_univ (-2 * s))
         (by linarith : (0 : ℝ) ≠ -2 * s) (by linarith : 0 < 1 - p) hp0 (by ring)
       simp only [smul_eq_mul, mul_zero, zero_add, Real.exp_zero] at hc
-      rw [show p * (-2 * s) = -2 * s * p by ring] at hc; linarith
+      rw [show p * (-2 * s) = -2 * s * p by ring] at hc
+      have hc' : Real.exp (-2 * s * p) < (1 - p) + p * Real.exp (-2 * s) := hc
+      linarith
   · -- (6) Peskun (1973) MCMC Optimality (reusing D45.dirichlet & D45.reversible_dirichlet_and_l2_mixing)
     intro S _ π P1 P2 hπpos hP1nn hP1r hP1rev hP2nn hP2r hP2rev hdom
     have hdir_dom : ∀ f : S → ℝ, TheoryLab.NNSubRiemannian.D45.dirichlet P2 π f ≤
