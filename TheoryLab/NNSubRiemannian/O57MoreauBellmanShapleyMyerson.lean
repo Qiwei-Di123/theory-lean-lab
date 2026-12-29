@@ -1987,17 +1987,23 @@ theorem shapley_value_and_bondareva_shapley_core {n : ℕ} :
                 Finset.univ.powerset.filter fun S : Finset (Fin n) => i ∈ S := by ext S; simp
             rw [← hfilt, ← this]
             refine Finset.sum_congr rfl fun S _ => ?_
-            by_cases hiS : i ∈ S <;> simp [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, u, hiS]
+            change c (Sum.inl S) * (if i ∈ S then (1 : ℝ) else 0) = if i ∈ S then c (Sum.inl S) else 0
+            by_cases hiS : i ∈ S <;> simp [hiS]
           rw [h1]
-          simp [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, u]; ring
+          change (∑ x ∈ Finset.univ.powerset.filter (fun S : Finset (Fin n) => i ∈ S), c (Sum.inl x)) +
+              c (Sum.inr true) * (1 : ℝ) + c (Sum.inr false) * (-1 : ℝ) = _
+          ring
         | none =>
           have h1 : (∑ S : Finset (Fin n), (WithLp.ofLp (c (Sum.inl S) • u (Sum.inl S))) none) =
               -(∑ S : Finset (Fin n), c (Sum.inl S) * v S) := by
             rw [← Finset.sum_neg_distrib]
             refine Finset.sum_congr rfl fun S _ => ?_
-            simp [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, u]
+            change c (Sum.inl S) * (-v S) = -(c (Sum.inl S) * v S)
+            ring
           rw [h1]
-          simp [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, u]; ring
+          change -(∑ S : Finset (Fin n), c (Sum.inl S) * v S) +
+              c (Sum.inr true) * (-v Finset.univ) + c (Sum.inr false) * (v Finset.univ) = _
+          ring
       constructor
       · intro hnc lam hlam0 hlamnn hbal
         by_contra hgt
@@ -2407,7 +2413,9 @@ private lemma myerson_payment_eq_virtual_surplus {B : ℝ} (hB : 0 < B)
               simp [g, Set.indicator, Set.mem_Iic]
         _ = ∫ t in Set.Icc (0 : ℝ) v, xExt t * f v := by
             rw [MeasureTheory.setIntegral_indicator measurableSet_Iic]
-            rw [Set.Icc_inter_Iic, min_eq_right hv.2]
+            have hset : Set.Icc (0 : ℝ) B ∩ Set.Iic v = Set.Icc 0 v := by
+              ext t; exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, le_trans h.2 hv.2⟩, h.2⟩⟩
+            rw [hset]
         _ = (∫ t in Set.Icc (0 : ℝ) v, x t) * f v := by
             rw [MeasureTheory.integral_mul_const]
             congr 1
@@ -2425,7 +2433,9 @@ private lemma myerson_payment_eq_virtual_surplus {B : ℝ} (hB : 0 < B)
               simp [g, Set.indicator, Set.mem_Ici]
         _ = ∫ v in Set.Icc t B, xExt t * f v := by
             rw [MeasureTheory.setIntegral_indicator measurableSet_Ici]
-            rw [Set.Icc_inter_Ici, max_eq_right ht.1]
+            have hset : Set.Icc (0 : ℝ) B ∩ Set.Ici t = Set.Icc t B := by
+              ext v; exact ⟨fun h => ⟨h.2, h.1.2⟩, fun h => ⟨⟨le_trans ht.1 h.1, h.2⟩, h.1⟩⟩
+            rw [hset]
         _ = x t * (∫ v in Set.Icc t B, f v) := by
             rw [MeasureTheory.integral_const_mul, hxExt_eq t ht]
     rw [hinner, MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le ht.2]
@@ -3414,7 +3424,7 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
           IntervalIntegrable (fun v => virtualVal F f v * x v * f v) MeasureTheory.volume a b := by
         intro a b ha hab hbB
         rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
-        have hfi := ((hψf_cont.mono (Set.Icc_subset_Icc ha hbB)).intervalIntegrable_of_Icc hab).1
+        have hfi := ((hψf_cont.mono (Set.Icc_subset_Icc ha hbB)).intervalIntegrable_of_Icc (μ := MeasureTheory.volume) hab).1
         have hxm : MeasureTheory.AEStronglyMeasurable x
             (MeasureTheory.volume.restrict (Set.Ioc a b)) :=
           hxExt_m.aestronglyMeasurable.congr
