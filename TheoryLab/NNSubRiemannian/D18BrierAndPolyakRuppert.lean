@@ -1,7 +1,7 @@
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Tactic
-import TheoryLab.NNSubRiemannian.M16KVQuantHellingerAndMajority
-import TheoryLab.NNSubRiemannian.M17PipelineChinchillaAndRenyi
+import TheoryLab.Support.KVQuantHellingerAndMajority
+import TheoryLab.Support.PipelineChinchillaAndRenyi
 import TheoryLab.NNSubRiemannian.O19ProjSubgradNS3IterAndCond
 
 /-!

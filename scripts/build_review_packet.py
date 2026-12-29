@@ -346,26 +346,15 @@ def compact_framework_for_packet(text: str, max_cell_chars: int = 220) -> str:
 
 
 def classify_shelf(m: ModuleInfo) -> str:
-    """3-shelf organization matching FRAMEWORK.md (2026-12-28 External Review Reset):
-    - 'boilerplate': Rounds 17-27 Muon/log wrapper stretch (collapsed in system packet)
-    - 'supporting' : Sealed E, systems M15-M23, and broad classical-math utilities 47/49-57
-    - 'core'       : Core ML theory spine + Flagship P0/P1 modules (58+)
+    """Physical 3-shelf organization matching TheoryLab/{NNSubRiemannian,Support,Archive}/:
+    - 'archive' : TheoryLab/Archive/ (boilerplate wrapper stretch, collapsed in system packet)
+    - 'support' : TheoryLab/Support/ + sealed Pillar E (auxiliary math/systems utilities)
+    - 'core'    : TheoryLab/NNSubRiemannian/ active core ML tracks (C, A, O, D, M)
     """
-    if (
-        (m.prefix == "A" and 25 <= m.number <= 35)
-        or (m.prefix == "O" and 26 <= m.number <= 36)
-        or (m.prefix == "D" and 25 <= m.number <= 35)
-        or (m.prefix == "M" and 26 <= m.number <= 35)
-    ):
-        return "boilerplate"
-    if (
-        m.prefix == "E"
-        or (m.prefix == "M" and 15 <= m.number <= 23)
-        or (m.prefix in {"A", "D"} and 47 <= m.number <= 57)
-        or (m.prefix in {"O", "M"} and 50 <= m.number <= 57)
-        or m.prefix == "BASE"
-    ):
-        return "supporting"
+    if m.rel_path.startswith("TheoryLab/Archive/"):
+        return "archive"
+    if m.rel_path.startswith("TheoryLab/Support/") or m.prefix in {"E", "BASE"}:
+        return "support"
     return "core"
 
 
@@ -396,10 +385,15 @@ def make_referee_prompt(mode_label: str, focus_bullets: list[str]) -> str:
 def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     all_lean = sorted((ROOT / "TheoryLab").rglob("*.lean"))
-    sub_lean = sorted(LEAN_DIR.glob("*.lean"))
+    nn_lean = sorted(LEAN_DIR.glob("*.lean"))
+    support_lean = sorted((ROOT / "TheoryLab" / "Support").glob("*.lean")) if (ROOT / "TheoryLab" / "Support").exists() else []
+    archive_lean = sorted((ROOT / "TheoryLab" / "Archive").glob("*.lean")) if (ROOT / "TheoryLab" / "Archive").exists() else []
 
     ok, violations = check_integrity(all_lean)
-    modules = parse_modules(sub_lean)
+    modules = parse_modules(nn_lean)
+    support_mods = parse_modules(support_lean)
+    archive_mods = parse_modules(archive_lean)
+    all_parsed = modules + support_mods + archive_mods
     recent_10 = get_recent_modules(modules, limit=10)
 
     branch = run_git(["rev-parse", "--abbrev-ref", "HEAD"]) or "main"
@@ -408,9 +402,9 @@ def main() -> int:
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
     counts = Counter(m.prefix for m in modules)
-    total_theorems = sum(len(m.theorems) for m in modules)
-    total_lemmas = sum(len(m.lemmas) for m in modules)
-    total_lines = sum(m.line_count for m in modules)
+    total_theorems = sum(len(m.theorems) for m in all_parsed)
+    total_lemmas = sum(len(m.lemmas) for m in all_parsed)
+    total_lines = sum(m.line_count for m in all_parsed)
 
     framework_text = (TOPIC_DIR / "FRAMEWORK.md").read_text(encoding="utf-8") if (TOPIC_DIR / "FRAMEWORK.md").exists() else ""
     integrity_line = (
@@ -462,19 +456,17 @@ def main() -> int:
             index_lines.append(f"- **`{m.module_id}`** ({len(m.theorems)} thms): {short_title}")
         index_lines.append("")
 
-    supp_mods = [m for m in modules if classify_shelf(m) == "supporting"]
-    bp_mods = [m for m in modules if classify_shelf(m) == "boilerplate"]
-    index_lines.append(f"### 📚 Shelf 2 — Supporting Math & Systems Library ({len(supp_mods)} modules — Auxiliary Utilities, Frozen)")
+    e_mods_cnt = counts["E"]
+    index_lines.append(f"### 📚 Shelf 2 — Supporting Math & Systems Library ({len(support_mods)} unnumbered Support + {e_mods_cnt} sealed `E` modules)")
     index_lines.append(
-        "- Sealed linear matrix geometry `E01–E25` (25 modules), systems/serving accounting `M15–M23` (9 modules), "
-        "and classical math/CS utility modules `A47–A57, O50–O56, D47–D57, M50–M56` (35 modules). "
-        "Retained for `import` reuse (e.g., `M48`, `A51`, `M53`); NOT counted as core deep-learning breakthroughs."
+        f"- `TheoryLab/Support/` ({len(support_mods)} unnumbered files: systems/serving accounting & classical math/CS utilities) "
+        f"+ sealed linear matrix geometry `E01–E25` ({e_mods_cnt} files). "
+        "Retained for `import` reuse (e.g., `BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`); stripped of `A/O/D/M` numbers."
     )
     index_lines.append("")
-    index_lines.append(f"### 📦 Shelf 3 — Archived Boilerplate Stretch ({len(bp_mods)} modules — Collapsed)")
+    index_lines.append(f"### 📦 Shelf 3 — Archived Boilerplate Stretch (`TheoryLab/Archive/`, {len(archive_mods)} files — Collapsed)")
     index_lines.append(
-        "- Rounds 17–27 repetitive Jacobian/Muon/exp-rate/log-entry wrapper stretch "
-        "(`A25–A35`, `O26–O36`, `D25–D35`, `M26–M35`). Kept compiled for import compatibility only; excluded from main catalog."
+        "- Rounds 16–27 repetitive Jacobian/Muon/PAC/exp/log wrapper stretch moved out of `NNSubRiemannian/` and stripped of active sequence numbers. Kept compiled for import compatibility only."
     )
     index_lines.append("")
 

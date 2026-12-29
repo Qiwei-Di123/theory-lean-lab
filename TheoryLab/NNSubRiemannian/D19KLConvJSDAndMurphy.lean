@@ -1,8 +1,8 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic
 import TheoryLab.NNSubRiemannian.D15KLDPIInfoNCEAndRobbinsMonro
-import TheoryLab.NNSubRiemannian.M16KVQuantHellingerAndMajority
-import TheoryLab.NNSubRiemannian.M17PipelineChinchillaAndRenyi
+import TheoryLab.Support.KVQuantHellingerAndMajority
+import TheoryLab.Support.PipelineChinchillaAndRenyi
 import TheoryLab.NNSubRiemannian.D18BrierAndPolyakRuppert
 
 /-!

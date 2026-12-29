@@ -4,7 +4,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic
 import TheoryLab.NNSubRiemannian.D15KLDPIInfoNCEAndRobbinsMonro
 import TheoryLab.NNSubRiemannian.D19KLConvJSDAndMurphy
-import TheoryLab.NNSubRiemannian.M20TP3DPrefixAndMI
+import TheoryLab.Support.TP3DPrefixAndMI
 import TheoryLab.NNSubRiemannian.O21ProxComplexityAndRoPEGauge
 
 /-!

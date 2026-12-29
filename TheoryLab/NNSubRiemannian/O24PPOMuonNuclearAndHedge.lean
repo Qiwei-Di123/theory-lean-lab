@@ -5,8 +5,8 @@ import TheoryLab.NNSubRiemannian.D15KLDPIInfoNCEAndRobbinsMonro
 import TheoryLab.NNSubRiemannian.D21KLMirrorBrierSoupAndDamped
 import TheoryLab.NNSubRiemannian.E07OptimizerEquilibrium
 import TheoryLab.NNSubRiemannian.E08MuonGeometry
-import TheoryLab.NNSubRiemannian.M16KVQuantHellingerAndMajority
-import TheoryLab.NNSubRiemannian.M23PerplexityTempTVDriftAndUnified
+import TheoryLab.Support.KVQuantHellingerAndMajority
+import TheoryLab.Support.PerplexityTempTVDriftAndUnified
 import TheoryLab.NNSubRiemannian.O20CoCoerciveFWAndKLProx
 
 /-!

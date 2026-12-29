@@ -4,7 +4,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic
 import TheoryLab.NNSubRiemannian.A19MeanCenterLoRAAndSoftplusRes
 import TheoryLab.NNSubRiemannian.A21LoRASoupRoPEQKAndBlock
-import TheoryLab.NNSubRiemannian.M22LSEDualityAndEnsemble
+import TheoryLab.Support.LSEDualityAndEnsemble
 
 /-!
 # A22 (`A01 × A04 × A06 × A17 × A18 × A19 × A20 × A21 × M22` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5` — **120th Lean File Milestone!**):

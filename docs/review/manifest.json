@@ -1,9 +1,9 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "main",
-  "commit_sha": "957ebc8",
-  "commit_date": "2026-12-28 22:03:49 -0800",
-  "generated_at": "2026-12-29 06:23 UTC",
+  "commit_sha": "43f1ae4",
+  "commit_date": "2026-12-28 22:23:28 -0800",
+  "generated_at": "2026-12-29 07:17 UTC",
   "integrity_passed": true,
   "total_lean_files": 253,
   "total_lines": 222296,
@@ -12,109 +12,109 @@
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 55,
-    "O": 55,
-    "D": 55,
-    "M": 55
+    "A": 34,
+    "O": 36,
+    "D": 34,
+    "M": 28
   },
   "recent_modules": [
     {
-      "id": "D57",
-      "title": "D57 (`D-21` | NEW Level-2 Frontier — Opening Tier-21 Pillar `D`, 253rd Lean File!)",
+      "id": "O36",
+      "title": "O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)",
       "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/D57LaSalleMehlerJacksonNoether.lean"
+      "file": "TheoryLab/NNSubRiemannian/O36KKTSelfConcordanceAndFrankWolfe.lean"
     },
     {
-      "id": "A57",
-      "title": "A57 (`A-21` | NEW Level-2 Frontier — Opening Tier-21 Pillar `A`, 252nd Lean File!)",
+      "id": "O35",
+      "title": "O47 (`O-12` | NEW Level-2 Frontier: Monotone Operators, Splitting, ADMM & Primal–Dual Optimization)",
+      "theorems": 5,
+      "file": "TheoryLab/NNSubRiemannian/O35MonotoneOperatorsSplittingAndADMM.lean"
+    },
+    {
+      "id": "O34",
+      "title": "O46 (`O-11` | NEW Level-2 Frontier: Acceleration, Composite FISTA & Black-Box Complexity Lower Bounds)",
       "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/A57SSMTustinLovaszOMPKruskalFFT.lean"
+      "file": "TheoryLab/NNSubRiemannian/O34NesterovAccelerationFISTAAndLowerBound.lean"
     },
     {
-      "id": "M56",
-      "title": "M56 (`M-21` | NEW Level-2 Frontier — Opening Tier-21, 251st Lean File!)",
+      "id": "D34",
+      "title": "D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landau Critical Exponents & Glauber Critical Slowing Down)",
       "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/M56MacWilliamsNullstellensatzPoissonEfron.lean"
+      "file": "TheoryLab/NNSubRiemannian/D34CurieWeissIsingLandauAndCriticalSlowing.lean"
     },
     {
-      "id": "O56",
-      "title": "O56 (`O-20` — **250th Lean File Milestone**, Completing Tier-20 Quartet `{M-20, A-20, D-20, O-20}`!)",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/O56SelfConcBregmanPDHGAndAssignment.lean"
+      "id": "A34",
+      "title": "A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence)",
+      "theorems": 6,
+      "file": "TheoryLab/NNSubRiemannian/A34ModernHopfieldAndAssociativeMemory.lean"
     },
     {
-      "id": "D56",
-      "title": "D56 (`D-20`): Hyperbolic Conservation Laws & Harten TVD, Bendixson–Dulac / Van der Pol &",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/D56BurgersShadowingErgodicAndPeskun.lean"
-    },
-    {
-      "id": "A56",
-      "title": "A56 (`A-20` | NEW Level-2 Frontier: Hyperbolic / Poincaré Ball & Gromov `2 log 2`-Hyperbolicity, Converse Cayley `O(n) \\ {-1} → so(n)` [Closing `A55` Gap!] + Rodrigues & Quaternion",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/A56HyperbolicQuaternionStiefelChebyshev.lean"
-    },
-    {
-      "id": "M55",
-      "title": "M55 (`M-20` | NEW Level-2 Frontier: Shearer–Han / Loomis–Whitney Entropy Bounds, Complete Rényi Divergence Theory & DPI, Kiefer–Wolfowitz D/G-Optimality Equivalence [Cross-Pillar `",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/M55ShearerRenyiKWAndKirchhoff.lean"
-    },
-    {
-      "id": "O55",
-      "title": "O55 (`O-19` | NEW Level-2 Frontier: Sherman–Morrison–Woodbury & BFGS Quasi-Newton, Sinkhorn–Knopp Hilbert Contraction & Existence [Closing `M42` Gap!], Nesterov–Polyak (2006) Cubic",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/O55SMWBFGSSinkhornCubicEllipsoid.lean"
-    },
-    {
-      "id": "D55",
-      "title": "D55 (`D-19` | NEW Level-2 Frontier: Birkhoff–Hilbert Projective Contraction & Perron–Frobenius, Turing (1952) Diffusion-Driven Instability, Subshift Topological Entropy & Artin–Maz",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/D55BirkhoffTuringSymbolicAndSBC.lean"
-    },
-    {
-      "id": "A55",
-      "title": "A55 (`A-19` | NEW Level-2 Frontier: Cellular Sheaf Laplacians & Anti-Oversmoothing, 1-Lipschitz Orthogonal Layers (`Cayley` / `Householder QR` / `GroupSort`), Tensor Decomposition ",
+      "id": "O33",
+      "title": "O45 (`O-10` | New Level-2 Frontier: Online Convex Optimization, FTRL & Universal Regret): — BTL/FTRL Master Lemma, `O(√T)` vs. `O(log T)` Dichotomy, — Data-Adaptive AdaGrad-Norm & ",
       "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/A55SheafCayleyQRTensorAndFrames.lean"
+      "file": "TheoryLab/NNSubRiemannian/O33OnlineConvexOptFTRLAndAdaGrad.lean"
+    },
+    {
+      "id": "D33",
+      "title": "D45 (`D-11` | New Level-2 Frontier: Reversible Markov Mixing, Cheeger's Inequality & Cutoff Phenomena): — Dirichlet-Form Spectral Gap, Full Co-Area Cheeger `Φ²/2 ≤ γ ≤ 2Φ`, Couplin",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/D33MarkovMixingCheegerAndCutoff.lean"
+    },
+    {
+      "id": "A33",
+      "title": "A45 (`A-11` | New Level-2 Frontier: Approximation Theory, Barron Spaces & Depth-Rate Separations): — Maurey–Barron `O(1/m)` Rate, Kolmogorov `m`-Width, Yarotsky `4^{-(K+1)}` ReLU D",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/A33ApproximationBarronAndYarotsky.lean"
+    },
+    {
+      "id": "O32",
+      "title": "O44 (`O-9` | Level-2 Deepening toward `✅ SOLID`): Hessian-Lipschitz Coupled Saddle Escape, — Heterogeneous Non-Scalar Matrix Local-SGD Bias & Random-Delay Async-SGD Moment Separati",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/O32HessianLipEscapeHeteroLocalSGDAndRandomDelay.lean"
+    },
+    {
+      "id": "D32",
+      "title": "D44 (`D-10` | New Level-2 Frontier: Deep Signal Propagation, Edge of Chaos & Dynamical Isometry): — Edge-of-Chaos Variance & Two-Sided `Θ(1/ℓ²)` ReLU Correlation Collapse, — Dynami",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/D32EdgeOfChaosIsometryAndLyapunov.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 103.6,
-      "est_tokens": 29485
+      "size_kb": 100.0,
+      "est_tokens": 28540
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 67.5,
-      "est_tokens": 18207
+      "size_kb": 46.4,
+      "est_tokens": 12486
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 289.8,
-      "est_tokens": 78191
+      "size_kb": 167.2,
+      "est_tokens": 45171
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 318.1,
-      "est_tokens": 85751
+      "size_kb": 174.9,
+      "est_tokens": 47161
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 327.5,
-      "est_tokens": 88465
+      "size_kb": 147.6,
+      "est_tokens": 40071
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 334.8,
-      "est_tokens": 90682
+      "size_kb": 140.2,
+      "est_tokens": 37862
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1505.1,
-      "est_tokens": 408377
+      "size_kb": 864.6,
+      "est_tokens": 235553
     }
   }
 }

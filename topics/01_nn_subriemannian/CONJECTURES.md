@@ -1763,39 +1763,40 @@ Legend:
 
 ---
 
-### 🎯 Flagship Research Queue (`2026-12-28` External-Review Reset — FREEZE Horizontal Expansion!)
+### 🎯 Flagship Research Queue (`2026-12-28` External-Review Reset & Number Reclamation!)
 
 > **STRICT RULES FOR CLOUD & LOCAL EXPLORATION**:
-> 1. **DO NOT open any new numbered modules beyond `{A58, O58, D58}`** until all 3 Flagship Conjectures below are genuinely completed and audited!
-> 2. **Keep `A/O/D/M` sequence numbers sparse**: work **iteratively across multiple rounds inside the SAME flagship file** (e.g., Stage 1 → Stage 2 inside `A58...lean`, `O58...lean`, `D58...lean`), placing reusable pure-math lemmas in unnumbered files under **`TheoryLab/Helpers/`**!
-> 3. **No mega-conjunctions**: export clean, individually named theorems plus separate `*_witness` regression theorems.
+> 1. **Sequence numbers have been reclaimed & rolled back** (`A01–A34`, `O01–O36`, `D01–D34`, `M01–M28`; 47 boilerplate files moved to `TheoryLab/Archive/`, 41 systems/classical-math utilities moved to `TheoryLab/Support/`; full map in `docs/review/renumber_map.json`).
+> 2. **DO NOT open any new numbered modules beyond `{A35, O37, D35}`** until all 3 Flagship Conjectures below are genuinely completed and audited!
+> 3. **Keep `A/O/D/M` sequence numbers compact**: work **iteratively across multiple rounds inside the SAME flagship file** (`A35...lean`, `O37...lean`, `D35...lean`), placing reusable pure-math lemmas in unnumbered files under **`TheoryLab/Support/`**!
+> 4. **No mega-conjunctions**: export clean, individually named theorems plus separate `*_witness` regression theorems.
 
-- [ ] `⚪ QUEUED` **A58 (`P0` Flagship #1 | `C04 × C05 × E02 × M48`) — Training-Order Variance from Vertical Holonomy (`TheoryLab/NNSubRiemannian/A58HolonomyOrderVariance.lean`)**:
+- [ ] `⚪ QUEUED` **A35 (`P0` Flagship #1 | `C04 × C05 × E02 × M28` [formerly `M48`]) — Training-Order Variance from Vertical Holonomy (`TheoryLab/NNSubRiemannian/A35HolonomyOrderVariance.lean`)**:
   - **Goal**: Turn our core sub-Riemannian coupling $(S_\theta^+, S_\theta^-)$ into a quantitative predictor of how example ordering $\pi$ vs. reversal $\pi^R$ changes kernel geometry *after projecting back onto the same output fiber $\mathcal{F}_0 = \{\theta : \Phi(\theta) = \Phi(\theta_0)\}$*!
   - **Stage 1 (Exact Algebra, Projected Commutator & Required Opposite-Sign Witness)**:
-    1. **Exact Permutation-Reversal Variance Identity** (place reusable permutation helper in `TheoryLab/Helpers/PermutationVariance.lean`): for any $N \ge 1$ and antisymmetric matrix $b_{ij} = -b_{ji}$, with $S(\pi) = \sum_{a < b} b_{\pi(a),\pi(b)}$ over uniform random $\pi \in S_N$, prove the exact expectation identity $\mathbb{E}_\pi[(S(\pi) - S(\pi^R))^2] = \frac{4}{3}\bigl(\sum_{i<j} b_{ij}^2 + \sum_i (\sum_j b_{ij})^2\bigr)$ (explicitly capturing the correlated permutation sign cross-term $\sum_i (\sum_j b_{ij})^2$!).
+    1. **Exact Permutation-Reversal Variance Identity** (place reusable permutation helper in `TheoryLab/Support/PermutationVariance.lean`): for any $N \ge 1$ and antisymmetric matrix $b_{ij} = -b_{ji}$, with $S(\pi) = \sum_{a < b} b_{\pi(a),\pi(b)}$ over uniform random $\pi \in S_N$, prove the exact expectation identity $\mathbb{E}_\pi[(S(\pi) - S(\pi^R))^2] = \frac{4}{3}\bigl(\sum_{i<j} b_{ij}^2 + \sum_i (\sum_j b_{ij})^2\bigr)$ (explicitly capturing the correlated permutation sign cross-term $\sum_i (\sum_j b_{ij})^2$!).
     2. **Projected 2nd-Order Euler Epoch Expansion**: for $N$ smooth gradient fields $F_i(\theta) = -J_\theta^\top \nabla \ell_i(\Phi(\theta))$ and local output-fiber projection $\Pi$ onto $\mathcal{F}_0$, prove that the leading $O(\eta^2)$ difference $\Delta_\pi = q(\Pi \theta_\pi) - q(\Pi \theta_{\pi^R})$ is governed strictly by the vertical holonomy coefficients $b_{ij} = -4 \langle S^+(a, b), S^-(u_i, u_j)\rangle$ (cancelling $P_H[X_u, X_v]$!).
     3. **Required Concrete Opposite-Sign Witness (`tanh_unprojected_vs_projected_opposite_sign_witness`)**: Formalize $\Phi(a, u, v) = (a \tanh u, a \tanh(u+v))$ at $\theta_0 = (1, 0, \operatorname{arctanh}(1/2))$ with squared-loss targets $(1, 3/2)$ and $q = K_{11}$, proving explicitly that $Dq[F_1, F_2] = -3/4 < 0$ while $Dq[P_V[F_1, F_2]] = +9/13 > 0$ (opposite signs!).
-  - **Stage 2 (Uniform Finite-Epoch Remainder Bound — Deepen Same File `A58`)**:
+  - **Stage 2 (Uniform Finite-Epoch Remainder Bound — Deepen Same File `A35`)**:
     4. Under uniform $C^2$ bounds $L$ on a common radius-$r$ neighborhood of $\theta_0$ where $\Pi$ is smooth with controlled derivatives and $\eta = h/N$, prove the full quantitative bound:
        $$\left|\mathbb{E}_\pi[\Delta_\pi^2] - \frac{h^4}{3 N^4}\left(\sum_{i<j} b_{ij}^2 + \sum_i\Big(\sum_j b_{ij}\Big)^2\right)\right| \le C \frac{h^5}{N}$$
        for $0 < h < h_0(L, r)$!
 
-- [ ] `⚪ QUEUED` **O58 (`P0` Flagship #2 | `C05 × O01 × O39 × M07 × M48`) — Anisotropic Label-Noise Drift with Momentum & Finite-Step Tracking (`TheoryLab/NNSubRiemannian/O58AnisotropicFiberDrift.lean`)**:
+- [ ] `⚪ QUEUED` **O37 (`P0` Flagship #2 | `C05 × O01 × O27` [formerly `O39`] `× M07 × M28` [formerly `M48`]) — Anisotropic Label-Noise Drift with Momentum & Finite-Step Tracking (`TheoryLab/NNSubRiemannian/O37AnisotropicFiberDrift.lean`)**:
   - **Goal**: Prove that anisotropic label-noise covariance $\Sigma$ directly activates our skew holonomy tensor $S_z^-$ along the zero-loss manifold $\Gamma = \Phi^{-1}(y)$ under normalized momentum SGD!
   - **Stage 1 (Exact Effective Drift Decomposition & Required Nonzero-Skew Witness)**:
     1. **Lyapunov-to-Holonomy Drift Decomposition (`anisotropic_fiber_drift_decomp`)**: For SPD $K_z = J_z J_z^\top$, symmetric $\Sigma$, and $Q_z$ solving $K_z Q_z + Q_z K_z = \Sigma$, prove the exact decomposition:
        $$-\sum_{i,j} (K_z Q_z)_{ij} S_z(e_i, e_j) = -\frac{1}{2}\sum_{i,j} \Sigma_{ij} S_z^+(e_i, e_j) - \frac{1}{2}\sum_{i,j} [K_z, Q_z]_{ij} S_z^-(e_i, e_j),$$
        and prove that isotropic covariance $\Sigma = \sigma^2 I$ yields $[K_z, Q_z] = 0$ and recovers $-\frac{\sigma^2}{4} P_V \nabla \operatorname{tr}(K_z)$!
     2. **Required Concrete Nonzero-Skew Witness (`anisotropic_skew_activation_witness`)**: Construct an explicit 2-output nonlinear network $\Phi$ at $z \in \Gamma$ with non-commuting $[K_z, Q_z] \neq 0$ and $S_z^-(e_1, e_2) \neq 0$, proving strictly that anisotropic $\Sigma$ produces a strictly different vertical drift than equal-trace isotropic $(\operatorname{tr}(\Sigma)/2) I$!
-  - **Stage 2 (Finite-Step Momentum SGD Confinement & High-Probability Tracking — Deepen Same File `O58`)**:
+  - **Stage 2 (Finite-Step Momentum SGD Confinement & High-Probability Tracking — Deepen Same File `O37`)**:
     3. For normalized momentum SGD ($g_k = J_k^\top(B_k(\Phi(\theta_k) - y) - \xi_k)$, $m_{k+1} = \beta m_k + (1-\beta) g_k$, $\theta_{k+1} = \theta_k - \eta m_{k+1}$, fixed $0 \le \beta < 1$, bounded i.i.d. $(B_k, \xi_k)$) under uniform $C^5$ bounds and $\lambda_{\min}(K_z) \ge \kappa > 0$ on a neighborhood of $z([0, T])$, prove probabilistic confinement + high-probability tracking:
        $$\Pr\!\left(\max_{0 \le k \le \lfloor T/\eta^2\rfloor} \|\theta_k - z(k \eta^2)\| > C_T \sqrt{\eta \log(1/\eta)}\right) \le \eta.$$
 
-- [ ] `⚪ QUEUED` **D58 (`P1` Flagship #3 | `A07 × A51 × D38 × D42 × M48 × M53`) — Finite-Sample Nonlinear Gated XOR Learning Beyond Initial Tangent Space (`TheoryLab/NNSubRiemannian/D58NonlinearXORSeparation.lean`)**:
+- [ ] `⚪ QUEUED` **D35 (`P1` Flagship #3 | `A07 × Support.BooleanFourierHypercontractivityAndArrow × D26` [formerly `D38`] `× D30` [formerly `D42`] `× M28` [formerly `M48`] `× Support.SauerShelahGoldenThompsonAndBvN`) — Finite-Sample Nonlinear Gated XOR Learning Beyond Initial Tangent Space (`TheoryLab/NNSubRiemannian/D35NonlinearXORSeparation.lean`)**:
   - **Goal**: Establish an end-to-end statistical separation for a trained smooth gated 2-layer network $f_\theta(x) = \frac{1}{m}\sum_{r=1}^m a_r \sigma(w_r^\top x)$ ($\sigma(z) = z \tanh z$) on $y = x_p x_q$ ($x \sim \operatorname{Unif}\{-1, 1\}^d$) over the ENTIRE initial affine tangent class $\mathcal{T}_0$, using a single fixed reused training sample $S$!
   - **Stage 1 (Exact Initial-Tangent-Space Lower Bound via Walsh Orthogonality)**:
-    1. Prove the exact symmetry/Walsh projection bound $\mathbb{E}\|P_{\operatorname{span}(\mathcal{T}_0)}(x_p x_q)\|_2^2 \le \frac{1 + m(d+1)}{\binom{d}{2}}$ for coordinate-exchangeable initialization (`A51`), yielding the high-probability lower bound $\inf_{g \in \mathcal{T}_0} R(g) \ge 1 - \frac{1}{\log d}$ for $m = \lceil 8 \log d \rceil$ and large $d$!
+    1. Prove the exact symmetry/Walsh projection bound $\mathbb{E}\|P_{\operatorname{span}(\mathcal{T}_0)}(x_p x_q)\|_2^2 \le \frac{1 + m(d+1)}{\binom{d}{2}}$ for coordinate-exchangeable initialization (`TheoryLab.Support.BooleanFourierHypercontractivityAndArrow`), yielding the high-probability lower bound $\inf_{g \in \mathcal{T}_0} R(g) \ge 1 - \frac{1}{\log d}$ for $m = \lceil 8 \log d \rceil$ and large $d$!
     2. Prove exact algebraic derivatives, even symmetry ($\sigma(-z) = \sigma(z)$), and quadratic-near-zero expansion of $\sigma(z) = z \tanh z = \operatorname{SiLU}(2z) - z$ + clean population-gradient signal-alignment lemma!
-  - **Stage 2 (Reused-Sample Full-Batch GD Convergence & Population-Risk Upper Bound — Deepen Same File `D58`)**:
+  - **Stage 2 (Reused-Sample Full-Batch GD Convergence & Population-Risk Upper Bound — Deepen Same File `D35`)**:
     3. Using uniform concentration / leave-one-out control over adaptive sample reuse across $T = \lceil 12 \log d \rceil$ full-batch GD steps on $n = \lceil d \log^2 d \rceil$ fixed examples, prove the joint high-probability separation $\Pr(R(f_{\theta_T}) \le 1/\log d \;\land\; \inf_{g \in \mathcal{T}_0} R(g) \ge 1 - 1/\log d) \ge 1 - d^{-1/4}$ for sufficiently large $d$!

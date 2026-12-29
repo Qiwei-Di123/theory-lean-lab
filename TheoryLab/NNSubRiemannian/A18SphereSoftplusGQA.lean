@@ -3,7 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic
 import TheoryLab.NNSubRiemannian.A16AttnDobrushinGLUAndAdaLN
-import TheoryLab.NNSubRiemannian.M16KVQuantHellingerAndMajority
+import TheoryLab.Support.KVQuantHellingerAndMajority
 
 /-!
 # A18 (`A03 × A09 × A13 × A14 × A15 × A16 × M16` | Deepens `A-1`, `A-2`, `A-3`, `A-4`, `A-5`):

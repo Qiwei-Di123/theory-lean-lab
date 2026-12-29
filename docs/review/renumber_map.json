@@ -1,0 +1,1362 @@
+[
+  {
+    "shelf": "archive",
+    "prefix": "A",
+    "old_id": "A24",
+    "old_path": "TheoryLab/NNSubRiemannian/A24AttnConvexHullRMSAndCausal.lean",
+    "new_path": "TheoryLab/Archive/Arc_A24AttnConvexHullRMSAndCausal.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A24AttnConvexHullRMSAndCausal",
+    "new_mod": "TheoryLab.Archive.Arc_A24AttnConvexHullRMSAndCausal",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "A",
+    "old_id": "A25",
+    "old_path": "TheoryLab/NNSubRiemannian/A25MultiHeadPreNormAndRoPECausal.lean",
+    "new_path": "TheoryLab/Archive/Arc_A25MultiHeadPreNormAndRoPECausal.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A25MultiHeadPreNormAndRoPECausal",
+    "new_mod": "TheoryLab.Archive.Arc_A25MultiHeadPreNormAndRoPECausal",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "A",
+    "old_id": "A26",
+    "old_path": "TheoryLab/NNSubRiemannian/A26LogSmaxFullBlockAndMoE.lean",
+    "new_path": "TheoryLab/Archive/Arc_A26LogSmaxFullBlockAndMoE.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A26LogSmaxFullBlockAndMoE",
+    "new_mod": "TheoryLab.Archive.Arc_A26LogSmaxFullBlockAndMoE",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "A",
+    "old_id": "A27",
+    "old_path": "TheoryLab/NNSubRiemannian/A27SoftcapCETempKLAndMHAStack.lean",
+    "new_path": "TheoryLab/Archive/Arc_A27SoftcapCETempKLAndMHAStack.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A27SoftcapCETempKLAndMHAStack",
+    "new_mod": "TheoryLab.Archive.Arc_A27SoftcapCETempKLAndMHAStack",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "A",
+    "old_id": "A28",
+    "old_path": "TheoryLab/NNSubRiemannian/A28LabelSmoothCausalCapAndSwiGLU.lean",
+    "new_path": "TheoryLab/Archive/Arc_A28LabelSmoothCausalCapAndSwiGLU.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A28LabelSmoothCausalCapAndSwiGLU",
+    "new_mod": "TheoryLab.Archive.Arc_A28LabelSmoothCausalCapAndSwiGLU",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "A",
+    "old_id": "A29",
+    "old_path": "TheoryLab/NNSubRiemannian/A29ZLossCEGradAndGQAStack.lean",
+    "new_path": "TheoryLab/Archive/Arc_A29ZLossCEGradAndGQAStack.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A29ZLossCEGradAndGQAStack",
+    "new_mod": "TheoryLab.Archive.Arc_A29ZLossCEGradAndGQAStack",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "A",
+    "old_id": "A30",
+    "old_path": "TheoryLab/NNSubRiemannian/A30CEFisherSWAAndGQAStack.lean",
+    "new_path": "TheoryLab/Archive/Arc_A30CEFisherSWAAndGQAStack.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A30CEFisherSWAAndGQAStack",
+    "new_mod": "TheoryLab.Archive.Arc_A30CEFisherSWAAndGQAStack",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "A",
+    "old_id": "A31",
+    "old_path": "TheoryLab/NNSubRiemannian/A31SWAScoreJacobianAndTempFisher.lean",
+    "new_path": "TheoryLab/Archive/Arc_A31SWAScoreJacobianAndTempFisher.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A31SWAScoreJacobianAndTempFisher",
+    "new_mod": "TheoryLab.Archive.Arc_A31SWAScoreJacobianAndTempFisher",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "A",
+    "old_id": "A32",
+    "old_path": "TheoryLab/NNSubRiemannian/A32SoftcapSWAJacAndRMSNormJac.lean",
+    "new_path": "TheoryLab/Archive/Arc_A32SoftcapSWAJacAndRMSNormJac.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A32SoftcapSWAJacAndRMSNormJac",
+    "new_mod": "TheoryLab.Archive.Arc_A32SoftcapSWAJacAndRMSNormJac",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "A",
+    "old_id": "A33",
+    "old_path": "TheoryLab/NNSubRiemannian/A33SiLUDerivSwiGLUJacAndPreNorm.lean",
+    "new_path": "TheoryLab/Archive/Arc_A33SiLUDerivSwiGLUJacAndPreNorm.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A33SiLUDerivSwiGLUJacAndPreNorm",
+    "new_mod": "TheoryLab.Archive.Arc_A33SiLUDerivSwiGLUJacAndPreNorm",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "A",
+    "old_id": "A34",
+    "old_path": "TheoryLab/NNSubRiemannian/A34QKNormRoPEJacAndSWA.lean",
+    "new_path": "TheoryLab/Archive/Arc_A34QKNormRoPEJacAndSWA.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A34QKNormRoPEJacAndSWA",
+    "new_mod": "TheoryLab.Archive.Arc_A34QKNormRoPEJacAndSWA",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "A",
+    "old_id": "A35",
+    "old_path": "TheoryLab/NNSubRiemannian/A35LayerNormQuickGELUAndALiBi.lean",
+    "new_path": "TheoryLab/Archive/Arc_A35LayerNormQuickGELUAndALiBi.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A35LayerNormQuickGELUAndALiBi",
+    "new_mod": "TheoryLab.Archive.Arc_A35LayerNormQuickGELUAndALiBi",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "A",
+    "old_id": "A36",
+    "old_path": "TheoryLab/NNSubRiemannian/A36FlowMatchingAndRectifiedFlow.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/A24FlowMatchingAndRectifiedFlow.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A36FlowMatchingAndRectifiedFlow",
+    "new_mod": "TheoryLab.NNSubRiemannian.A24FlowMatchingAndRectifiedFlow",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "A",
+    "old_id": "A37",
+    "old_path": "TheoryLab/NNSubRiemannian/A37AttentionVsRNNStateTracking.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/A25AttentionVsRNNStateTracking.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A37AttentionVsRNNStateTracking",
+    "new_mod": "TheoryLab.NNSubRiemannian.A25AttentionVsRNNStateTracking",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "A",
+    "old_id": "A38",
+    "old_path": "TheoryLab/NNSubRiemannian/A38EquivariantGNNAndWL.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/A26EquivariantGNNAndWL.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A38EquivariantGNNAndWL",
+    "new_mod": "TheoryLab.NNSubRiemannian.A26EquivariantGNNAndWL",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "A",
+    "old_id": "A39",
+    "old_path": "TheoryLab/NNSubRiemannian/A39LoopedDEQAndCoTScratchpad.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/A27LoopedDEQAndCoTScratchpad.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A39LoopedDEQAndCoTScratchpad",
+    "new_mod": "TheoryLab.NNSubRiemannian.A27LoopedDEQAndCoTScratchpad",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "A",
+    "old_id": "A40",
+    "old_path": "TheoryLab/NNSubRiemannian/A40ScoreMatchingTweedieAndPFODE.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/A28ScoreMatchingTweedieAndPFODE.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A40ScoreMatchingTweedieAndPFODE",
+    "new_mod": "TheoryLab.NNSubRiemannian.A28ScoreMatchingTweedieAndPFODE",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "A",
+    "old_id": "A41",
+    "old_path": "TheoryLab/NNSubRiemannian/A41SO3SchurAPPNP2WLAndProcrustes.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/A29SO3SchurAPPNP2WLAndProcrustes.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A41SO3SchurAPPNP2WLAndProcrustes",
+    "new_mod": "TheoryLab.NNSubRiemannian.A29SO3SchurAPPNP2WLAndProcrustes",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "A",
+    "old_id": "A42",
+    "old_path": "TheoryLab/NNSubRiemannian/A42DyckAssociativeRecallIP2AndTelgarsky.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/A30DyckAssociativeRecallIP2AndTelgarsky.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A42DyckAssociativeRecallIP2AndTelgarsky",
+    "new_mod": "TheoryLab.NNSubRiemannian.A30DyckAssociativeRecallIP2AndTelgarsky",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "A",
+    "old_id": "A43",
+    "old_path": "TheoryLab/NNSubRiemannian/A43DEQSensitivityAnchoredAttentionAndPonderNet.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/A31DEQSensitivityAnchoredAttentionAndPonderNet.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A43DEQSensitivityAnchoredAttentionAndPonderNet",
+    "new_mod": "TheoryLab.NNSubRiemannian.A31DEQSensitivityAnchoredAttentionAndPonderNet",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "A",
+    "old_id": "A44",
+    "old_path": "TheoryLab/NNSubRiemannian/A44SuperpositionSAERecoveryAndLEACE.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/A32SuperpositionSAERecoveryAndLEACE.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A44SuperpositionSAERecoveryAndLEACE",
+    "new_mod": "TheoryLab.NNSubRiemannian.A32SuperpositionSAERecoveryAndLEACE",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "A",
+    "old_id": "A45",
+    "old_path": "TheoryLab/NNSubRiemannian/A45ApproximationBarronAndYarotsky.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/A33ApproximationBarronAndYarotsky.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A45ApproximationBarronAndYarotsky",
+    "new_mod": "TheoryLab.NNSubRiemannian.A33ApproximationBarronAndYarotsky",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "A",
+    "old_id": "A46",
+    "old_path": "TheoryLab/NNSubRiemannian/A46ModernHopfieldAndAssociativeMemory.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/A34ModernHopfieldAndAssociativeMemory.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A46ModernHopfieldAndAssociativeMemory",
+    "new_mod": "TheoryLab.NNSubRiemannian.A34ModernHopfieldAndAssociativeMemory",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "A",
+    "old_id": "A47",
+    "old_path": "TheoryLab/NNSubRiemannian/A47ExpanderMixingAlonBoppanaAndResistance.lean",
+    "new_path": "TheoryLab/Support/ExpanderMixingAlonBoppanaAndResistance.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A47ExpanderMixingAlonBoppanaAndResistance",
+    "new_mod": "TheoryLab.Support.ExpanderMixingAlonBoppanaAndResistance",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "A",
+    "old_id": "A49",
+    "old_path": "TheoryLab/NNSubRiemannian/A49HarmonicCirculantAliasingAndHaar.lean",
+    "new_path": "TheoryLab/Support/HarmonicCirculantAliasingAndHaar.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A49HarmonicCirculantAliasingAndHaar",
+    "new_mod": "TheoryLab.Support.HarmonicCirculantAliasingAndHaar",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "A",
+    "old_id": "A50",
+    "old_path": "TheoryLab/NNSubRiemannian/A50HamiltonianSymplecticAdjointAndRealNVP.lean",
+    "new_path": "TheoryLab/Support/HamiltonianSymplecticAdjointAndRealNVP.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A50HamiltonianSymplecticAdjointAndRealNVP",
+    "new_mod": "TheoryLab.Support.HamiltonianSymplecticAdjointAndRealNVP",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "A",
+    "old_id": "A51",
+    "old_path": "TheoryLab/NNSubRiemannian/A51BooleanFourierHypercontractivityAndArrow.lean",
+    "new_path": "TheoryLab/Support/BooleanFourierHypercontractivityAndArrow.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A51BooleanFourierHypercontractivityAndArrow",
+    "new_mod": "TheoryLab.Support.BooleanFourierHypercontractivityAndArrow",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "A",
+    "old_id": "A52",
+    "old_path": "TheoryLab/NNSubRiemannian/A52RKHSZaslavskyTropicalAndJL.lean",
+    "new_path": "TheoryLab/Support/RKHSZaslavskyTropicalAndJL.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A52RKHSZaslavskyTropicalAndJL",
+    "new_mod": "TheoryLab.Support.RKHSZaslavskyTropicalAndJL",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "A",
+    "old_id": "A54",
+    "old_path": "TheoryLab/NNSubRiemannian/A54HodgeSchurCurvatureAndKalman.lean",
+    "new_path": "TheoryLab/Support/HodgeSchurCurvatureAndKalman.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A54HodgeSchurCurvatureAndKalman",
+    "new_mod": "TheoryLab.Support.HodgeSchurCurvatureAndKalman",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "A",
+    "old_id": "A55",
+    "old_path": "TheoryLab/NNSubRiemannian/A55SheafCayleyQRTensorAndFrames.lean",
+    "new_path": "TheoryLab/Support/SheafCayleyQRTensorAndFrames.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A55SheafCayleyQRTensorAndFrames",
+    "new_mod": "TheoryLab.Support.SheafCayleyQRTensorAndFrames",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "A",
+    "old_id": "A56",
+    "old_path": "TheoryLab/NNSubRiemannian/A56HyperbolicQuaternionStiefelChebyshev.lean",
+    "new_path": "TheoryLab/Support/HyperbolicQuaternionStiefelChebyshev.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A56HyperbolicQuaternionStiefelChebyshev",
+    "new_mod": "TheoryLab.Support.HyperbolicQuaternionStiefelChebyshev",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "A",
+    "old_id": "A57",
+    "old_path": "TheoryLab/NNSubRiemannian/A57SSMTustinLovaszOMPKruskalFFT.lean",
+    "new_path": "TheoryLab/Support/SSMTustinLovaszOMPKruskalFFT.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.A57SSMTustinLovaszOMPKruskalFFT",
+    "new_mod": "TheoryLab.Support.SSMTustinLovaszOMPKruskalFFT",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "O",
+    "old_id": "O25",
+    "old_path": "TheoryLab/NNSubRiemannian/O25AttnKLProxMuonEnvAndRMSLeak.lean",
+    "new_path": "TheoryLab/Archive/Arc_O25AttnKLProxMuonEnvAndRMSLeak.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O25AttnKLProxMuonEnvAndRMSLeak",
+    "new_mod": "TheoryLab.Archive.Arc_O25AttnKLProxMuonEnvAndRMSLeak",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "O",
+    "old_id": "O26",
+    "old_path": "TheoryLab/NNSubRiemannian/O26MHAKLProxMuonStackAndRoPE.lean",
+    "new_path": "TheoryLab/Archive/Arc_O26MHAKLProxMuonStackAndRoPE.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O26MHAKLProxMuonStackAndRoPE",
+    "new_mod": "TheoryLab.Archive.Arc_O26MHAKLProxMuonStackAndRoPE",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "O",
+    "old_id": "O27",
+    "old_path": "TheoryLab/NNSubRiemannian/O27MoEKLProxMuonFullStackAndCE.lean",
+    "new_path": "TheoryLab/Archive/Arc_O27MoEKLProxMuonFullStackAndCE.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O27MoEKLProxMuonFullStackAndCE",
+    "new_mod": "TheoryLab.Archive.Arc_O27MoEKLProxMuonFullStackAndCE",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "O",
+    "old_id": "O28",
+    "old_path": "TheoryLab/NNSubRiemannian/O28MuonSoftcapTempKLAndMHAStack.lean",
+    "new_path": "TheoryLab/Archive/Arc_O28MuonSoftcapTempKLAndMHAStack.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O28MuonSoftcapTempKLAndMHAStack",
+    "new_mod": "TheoryLab.Archive.Arc_O28MuonSoftcapTempKLAndMHAStack",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "O",
+    "old_id": "O29",
+    "old_path": "TheoryLab/NNSubRiemannian/O29MuonLabelSmoothSwiGLUAndConcat.lean",
+    "new_path": "TheoryLab/Archive/Arc_O29MuonLabelSmoothSwiGLUAndConcat.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O29MuonLabelSmoothSwiGLUAndConcat",
+    "new_mod": "TheoryLab.Archive.Arc_O29MuonLabelSmoothSwiGLUAndConcat",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "O",
+    "old_id": "O30",
+    "old_path": "TheoryLab/NNSubRiemannian/O30MuonZLossShiftAndGQAStack.lean",
+    "new_path": "TheoryLab/Archive/Arc_O30MuonZLossShiftAndGQAStack.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O30MuonZLossShiftAndGQAStack",
+    "new_mod": "TheoryLab.Archive.Arc_O30MuonZLossShiftAndGQAStack",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "O",
+    "old_id": "O31",
+    "old_path": "TheoryLab/NNSubRiemannian/O31MuonZLossHessianAndSWAStack.lean",
+    "new_path": "TheoryLab/Archive/Arc_O31MuonZLossHessianAndSWAStack.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O31MuonZLossHessianAndSWAStack",
+    "new_mod": "TheoryLab.Archive.Arc_O31MuonZLossHessianAndSWAStack",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "O",
+    "old_id": "O32",
+    "old_path": "TheoryLab/NNSubRiemannian/O32MuonSWAJacTempAndQKV.lean",
+    "new_path": "TheoryLab/Archive/Arc_O32MuonSWAJacTempAndQKV.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O32MuonSWAJacTempAndQKV",
+    "new_mod": "TheoryLab.Archive.Arc_O32MuonSWAJacTempAndQKV",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "O",
+    "old_id": "O33",
+    "old_path": "TheoryLab/NNSubRiemannian/O33MuonSoftcapRMSNormAndQKV.lean",
+    "new_path": "TheoryLab/Archive/Arc_O33MuonSoftcapRMSNormAndQKV.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O33MuonSoftcapRMSNormAndQKV",
+    "new_mod": "TheoryLab.Archive.Arc_O33MuonSoftcapRMSNormAndQKV",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "O",
+    "old_id": "O34",
+    "old_path": "TheoryLab/NNSubRiemannian/O34MuonSwiGLUJacAndPreNormBlock.lean",
+    "new_path": "TheoryLab/Archive/Arc_O34MuonSwiGLUJacAndPreNormBlock.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O34MuonSwiGLUJacAndPreNormBlock",
+    "new_mod": "TheoryLab.Archive.Arc_O34MuonSwiGLUJacAndPreNormBlock",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "O",
+    "old_id": "O35",
+    "old_path": "TheoryLab/NNSubRiemannian/O35MuonQKNormRoPESWA.lean",
+    "new_path": "TheoryLab/Archive/Arc_O35MuonQKNormRoPESWA.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O35MuonQKNormRoPESWA",
+    "new_mod": "TheoryLab.Archive.Arc_O35MuonQKNormRoPESWA",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "O",
+    "old_id": "O36",
+    "old_path": "TheoryLab/NNSubRiemannian/O36MuonLayerNormQuickGELUAndALiBi.lean",
+    "new_path": "TheoryLab/Archive/Arc_O36MuonLayerNormQuickGELUAndALiBi.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O36MuonLayerNormQuickGELUAndALiBi",
+    "new_mod": "TheoryLab.Archive.Arc_O36MuonLayerNormQuickGELUAndALiBi",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "O",
+    "old_id": "O37",
+    "old_path": "TheoryLab/NNSubRiemannian/O37RLPolicyGradAndGoodhart.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/O25RLPolicyGradAndGoodhart.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O37RLPolicyGradAndGoodhart",
+    "new_mod": "TheoryLab.NNSubRiemannian.O25RLPolicyGradAndGoodhart",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "O",
+    "old_id": "O38",
+    "old_path": "TheoryLab/NNSubRiemannian/O38NaturalGradGaussNewtonAndKFAC.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/O26NaturalGradGaussNewtonAndKFAC.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O38NaturalGradGaussNewtonAndKFAC",
+    "new_mod": "TheoryLab.NNSubRiemannian.O26NaturalGradGaussNewtonAndKFAC",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "O",
+    "old_id": "O39",
+    "old_path": "TheoryLab/NNSubRiemannian/O39AnisotropicSGDDiffusion.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/O27AnisotropicSGDDiffusion.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O39AnisotropicSGDDiffusion",
+    "new_mod": "TheoryLab.NNSubRiemannian.O27AnisotropicSGDDiffusion",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "O",
+    "old_id": "O40",
+    "old_path": "TheoryLab/NNSubRiemannian/O40SaddleEscapeDiLoCoAndAsyncSGD.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/O28SaddleEscapeDiLoCoAndAsyncSGD.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O40SaddleEscapeDiLoCoAndAsyncSGD",
+    "new_mod": "TheoryLab.NNSubRiemannian.O28SaddleEscapeDiLoCoAndAsyncSGD",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "O",
+    "old_id": "O41",
+    "old_path": "TheoryLab/NNSubRiemannian/O41OffPolicyISPPOPolicyGradAndRLOO.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/O29OffPolicyISPPOPolicyGradAndRLOO.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O41OffPolicyISPPOPolicyGradAndRLOO",
+    "new_mod": "TheoryLab.NNSubRiemannian.O29OffPolicyISPPOPolicyGradAndRLOO",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "O",
+    "old_id": "O42",
+    "old_path": "TheoryLab/NNSubRiemannian/O42KFACNewtonSOAPAndRankCollapse.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/O30KFACNewtonSOAPAndRankCollapse.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O42KFACNewtonSOAPAndRankCollapse",
+    "new_mod": "TheoryLab.NNSubRiemannian.O30KFACNewtonSOAPAndRankCollapse",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "O",
+    "old_id": "O43",
+    "old_path": "TheoryLab/NNSubRiemannian/O43EulerMaruyamaKramersHeavyTail.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/O31EulerMaruyamaKramersHeavyTail.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O43EulerMaruyamaKramersHeavyTail",
+    "new_mod": "TheoryLab.NNSubRiemannian.O31EulerMaruyamaKramersHeavyTail",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "O",
+    "old_id": "O44",
+    "old_path": "TheoryLab/NNSubRiemannian/O44HessianLipEscapeHeteroLocalSGDAndRandomDelay.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/O32HessianLipEscapeHeteroLocalSGDAndRandomDelay.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O44HessianLipEscapeHeteroLocalSGDAndRandomDelay",
+    "new_mod": "TheoryLab.NNSubRiemannian.O32HessianLipEscapeHeteroLocalSGDAndRandomDelay",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "O",
+    "old_id": "O45",
+    "old_path": "TheoryLab/NNSubRiemannian/O45OnlineConvexOptFTRLAndAdaGrad.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/O33OnlineConvexOptFTRLAndAdaGrad.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O45OnlineConvexOptFTRLAndAdaGrad",
+    "new_mod": "TheoryLab.NNSubRiemannian.O33OnlineConvexOptFTRLAndAdaGrad",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "O",
+    "old_id": "O46",
+    "old_path": "TheoryLab/NNSubRiemannian/O46NesterovAccelerationFISTAAndLowerBound.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/O34NesterovAccelerationFISTAAndLowerBound.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O46NesterovAccelerationFISTAAndLowerBound",
+    "new_mod": "TheoryLab.NNSubRiemannian.O34NesterovAccelerationFISTAAndLowerBound",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "O",
+    "old_id": "O47",
+    "old_path": "TheoryLab/NNSubRiemannian/O47MonotoneOperatorsSplittingAndADMM.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/O35MonotoneOperatorsSplittingAndADMM.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O47MonotoneOperatorsSplittingAndADMM",
+    "new_mod": "TheoryLab.NNSubRiemannian.O35MonotoneOperatorsSplittingAndADMM",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "O",
+    "old_id": "O48",
+    "old_path": "TheoryLab/NNSubRiemannian/O48KKTSelfConcordanceAndFrankWolfe.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/O36KKTSelfConcordanceAndFrankWolfe.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O48KKTSelfConcordanceAndFrankWolfe",
+    "new_mod": "TheoryLab.NNSubRiemannian.O36KKTSelfConcordanceAndFrankWolfe",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "O",
+    "old_id": "O50",
+    "old_path": "TheoryLab/NNSubRiemannian/O50FarkasMinimaxSubmodularAndAdversarial.lean",
+    "new_path": "TheoryLab/Support/FarkasMinimaxSubmodularAndAdversarial.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O50FarkasMinimaxSubmodularAndAdversarial",
+    "new_mod": "TheoryLab.Support.FarkasMinimaxSubmodularAndAdversarial",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "O",
+    "old_id": "O51",
+    "old_path": "TheoryLab/NNSubRiemannian/O51LQRRiccatiKalmanAndPontryagin.lean",
+    "new_path": "TheoryLab/Support/LQRRiccatiKalmanAndPontryagin.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O51LQRRiccatiKalmanAndPontryagin",
+    "new_mod": "TheoryLab.Support.LQRRiccatiKalmanAndPontryagin",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "O",
+    "old_id": "O52",
+    "old_path": "TheoryLab/NNSubRiemannian/O52MechanismStableMatchingDROAndMatroid.lean",
+    "new_path": "TheoryLab/Support/MechanismStableMatchingDROAndMatroid.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O52MechanismStableMatchingDROAndMatroid",
+    "new_mod": "TheoryLab.Support.MechanismStableMatchingDROAndMatroid",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "O",
+    "old_id": "O53",
+    "old_path": "TheoryLab/NNSubRiemannian/O53EXP3SVRGZerothOrderAndProphet.lean",
+    "new_path": "TheoryLab/Support/EXP3SVRGZerothOrderAndProphet.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O53EXP3SVRGZerothOrderAndProphet",
+    "new_mod": "TheoryLab.Support.EXP3SVRGZerothOrderAndProphet",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "O",
+    "old_id": "O54",
+    "old_path": "TheoryLab/NNSubRiemannian/O54KaczmarzCGHuberAndBlackwell.lean",
+    "new_path": "TheoryLab/Support/KaczmarzCGHuberAndBlackwell.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O54KaczmarzCGHuberAndBlackwell",
+    "new_mod": "TheoryLab.Support.KaczmarzCGHuberAndBlackwell",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "O",
+    "old_id": "O55",
+    "old_path": "TheoryLab/NNSubRiemannian/O55SMWBFGSSinkhornCubicEllipsoid.lean",
+    "new_path": "TheoryLab/Support/SMWBFGSSinkhornCubicEllipsoid.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O55SMWBFGSSinkhornCubicEllipsoid",
+    "new_mod": "TheoryLab.Support.SMWBFGSSinkhornCubicEllipsoid",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "O",
+    "old_id": "O56",
+    "old_path": "TheoryLab/NNSubRiemannian/O56SelfConcBregmanPDHGAndAssignment.lean",
+    "new_path": "TheoryLab/Support/SelfConcBregmanPDHGAndAssignment.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.O56SelfConcBregmanPDHGAndAssignment",
+    "new_mod": "TheoryLab.Support.SelfConcBregmanPDHGAndAssignment",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "D",
+    "old_id": "D24",
+    "old_path": "TheoryLab/NNSubRiemannian/D24MuonExpRateAttnHoeffdingAndRMSDecay.lean",
+    "new_path": "TheoryLab/Archive/Arc_D24MuonExpRateAttnHoeffdingAndRMSDecay.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D24MuonExpRateAttnHoeffdingAndRMSDecay",
+    "new_mod": "TheoryLab.Archive.Arc_D24MuonExpRateAttnHoeffdingAndRMSDecay",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "D",
+    "old_id": "D25",
+    "old_path": "TheoryLab/NNSubRiemannian/D25MHAConcMuonStackRateAndRoPE.lean",
+    "new_path": "TheoryLab/Archive/Arc_D25MHAConcMuonStackRateAndRoPE.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D25MHAConcMuonStackRateAndRoPE",
+    "new_mod": "TheoryLab.Archive.Arc_D25MHAConcMuonStackRateAndRoPE",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "D",
+    "old_id": "D26",
+    "old_path": "TheoryLab/NNSubRiemannian/D26MoEConcFullStackAndCERate.lean",
+    "new_path": "TheoryLab/Archive/Arc_D26MoEConcFullStackAndCERate.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D26MoEConcFullStackAndCERate",
+    "new_mod": "TheoryLab.Archive.Arc_D26MoEConcFullStackAndCERate",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "D",
+    "old_id": "D27",
+    "old_path": "TheoryLab/NNSubRiemannian/D27MuonSoftcapKLExpAndMHARate.lean",
+    "new_path": "TheoryLab/Archive/Arc_D27MuonSoftcapKLExpAndMHARate.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D27MuonSoftcapKLExpAndMHARate",
+    "new_mod": "TheoryLab.Archive.Arc_D27MuonSoftcapKLExpAndMHARate",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "D",
+    "old_id": "D28",
+    "old_path": "TheoryLab/NNSubRiemannian/D28MuonLSKLExpAndSwiGLURate.lean",
+    "new_path": "TheoryLab/Archive/Arc_D28MuonLSKLExpAndSwiGLURate.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D28MuonLSKLExpAndSwiGLURate",
+    "new_mod": "TheoryLab.Archive.Arc_D28MuonLSKLExpAndSwiGLURate",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "D",
+    "old_id": "D29",
+    "old_path": "TheoryLab/NNSubRiemannian/D29MuonZLossExpAndGQAEntry.lean",
+    "new_path": "TheoryLab/Archive/Arc_D29MuonZLossExpAndGQAEntry.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D29MuonZLossExpAndGQAEntry",
+    "new_mod": "TheoryLab.Archive.Arc_D29MuonZLossExpAndGQAEntry",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "D",
+    "old_id": "D30",
+    "old_path": "TheoryLab/NNSubRiemannian/D30MuonZLossConvexifyAndSWAEntry.lean",
+    "new_path": "TheoryLab/Archive/Arc_D30MuonZLossConvexifyAndSWAEntry.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D30MuonZLossConvexifyAndSWAEntry",
+    "new_mod": "TheoryLab.Archive.Arc_D30MuonZLossConvexifyAndSWAEntry",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "D",
+    "old_id": "D31",
+    "old_path": "TheoryLab/NNSubRiemannian/D31MuonSWAJacTempExpAndQKV.lean",
+    "new_path": "TheoryLab/Archive/Arc_D31MuonSWAJacTempExpAndQKV.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D31MuonSWAJacTempExpAndQKV",
+    "new_mod": "TheoryLab.Archive.Arc_D31MuonSWAJacTempExpAndQKV",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "D",
+    "old_id": "D32",
+    "old_path": "TheoryLab/NNSubRiemannian/D32MuonSoftcapRMSNormExp.lean",
+    "new_path": "TheoryLab/Archive/Arc_D32MuonSoftcapRMSNormExp.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D32MuonSoftcapRMSNormExp",
+    "new_mod": "TheoryLab.Archive.Arc_D32MuonSoftcapRMSNormExp",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "D",
+    "old_id": "D33",
+    "old_path": "TheoryLab/NNSubRiemannian/D33MuonSwiGLUPreNormExp.lean",
+    "new_path": "TheoryLab/Archive/Arc_D33MuonSwiGLUPreNormExp.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D33MuonSwiGLUPreNormExp",
+    "new_mod": "TheoryLab.Archive.Arc_D33MuonSwiGLUPreNormExp",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "D",
+    "old_id": "D34",
+    "old_path": "TheoryLab/NNSubRiemannian/D34MuonQKNormRoPESWAExp.lean",
+    "new_path": "TheoryLab/Archive/Arc_D34MuonQKNormRoPESWAExp.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D34MuonQKNormRoPESWAExp",
+    "new_mod": "TheoryLab.Archive.Arc_D34MuonQKNormRoPESWAExp",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "D",
+    "old_id": "D35",
+    "old_path": "TheoryLab/NNSubRiemannian/D35MuonLayerNormQuickGELUExp.lean",
+    "new_path": "TheoryLab/Archive/Arc_D35MuonLayerNormQuickGELUExp.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D35MuonLayerNormQuickGELUExp",
+    "new_mod": "TheoryLab.Archive.Arc_D35MuonLayerNormQuickGELUExp",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "D",
+    "old_id": "D36",
+    "old_path": "TheoryLab/NNSubRiemannian/D36ContrastiveETFAndBYOL.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/D24ContrastiveETFAndBYOL.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D36ContrastiveETFAndBYOL",
+    "new_mod": "TheoryLab.NNSubRiemannian.D24ContrastiveETFAndBYOL",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "D",
+    "old_id": "D37",
+    "old_path": "TheoryLab/NNSubRiemannian/D37BilinearMinMaxAndExtragradient.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/D25BilinearMinMaxAndExtragradient.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D37BilinearMinMaxAndExtragradient",
+    "new_mod": "TheoryLab.NNSubRiemannian.D25BilinearMinMaxAndExtragradient",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "D",
+    "old_id": "D38",
+    "old_path": "TheoryLab/NNSubRiemannian/D38NonlinearCircuitsXORParityAndFourier.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/D26NonlinearCircuitsXORParityAndFourier.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D38NonlinearCircuitsXORParityAndFourier",
+    "new_mod": "TheoryLab.NNSubRiemannian.D26NonlinearCircuitsXORParityAndFourier",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "D",
+    "old_id": "D39",
+    "old_path": "TheoryLab/NNSubRiemannian/D39DistributionShiftDROAndCalibration.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/D27DistributionShiftDROAndCalibration.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D39DistributionShiftDROAndCalibration",
+    "new_mod": "TheoryLab.NNSubRiemannian.D27DistributionShiftDROAndCalibration",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "D",
+    "old_id": "D40",
+    "old_path": "TheoryLab/NNSubRiemannian/D40PotentialHedgeReplicatorAndOMWU.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/D28PotentialHedgeReplicatorAndOMWU.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D40PotentialHedgeReplicatorAndOMWU",
+    "new_mod": "TheoryLab.NNSubRiemannian.D28PotentialHedgeReplicatorAndOMWU",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "D",
+    "old_id": "D41",
+    "old_path": "TheoryLab/NNSubRiemannian/D41BarlowJEPAAndInfoNCESeparation.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/D29BarlowJEPAAndInfoNCESeparation.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D41BarlowJEPAAndInfoNCESeparation",
+    "new_mod": "TheoryLab.NNSubRiemannian.D29BarlowJEPAAndInfoNCESeparation",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "D",
+    "old_id": "D42",
+    "old_path": "TheoryLab/NNSubRiemannian/D42ReLUTV1NoetherAndGrokking.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/D30ReLUTV1NoetherAndGrokking.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D42ReLUTV1NoetherAndGrokking",
+    "new_mod": "TheoryLab.NNSubRiemannian.D30ReLUTV1NoetherAndGrokking",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "D",
+    "old_id": "D43",
+    "old_path": "TheoryLab/NNSubRiemannian/D43SpuriousDynamicsTempScalingAndRadonNikodym.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/D31SpuriousDynamicsTempScalingAndRadonNikodym.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D43SpuriousDynamicsTempScalingAndRadonNikodym",
+    "new_mod": "TheoryLab.NNSubRiemannian.D31SpuriousDynamicsTempScalingAndRadonNikodym",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "D",
+    "old_id": "D44",
+    "old_path": "TheoryLab/NNSubRiemannian/D44EdgeOfChaosIsometryAndLyapunov.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/D32EdgeOfChaosIsometryAndLyapunov.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D44EdgeOfChaosIsometryAndLyapunov",
+    "new_mod": "TheoryLab.NNSubRiemannian.D32EdgeOfChaosIsometryAndLyapunov",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "D",
+    "old_id": "D45",
+    "old_path": "TheoryLab/NNSubRiemannian/D45MarkovMixingCheegerAndCutoff.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/D33MarkovMixingCheegerAndCutoff.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D45MarkovMixingCheegerAndCutoff",
+    "new_mod": "TheoryLab.NNSubRiemannian.D33MarkovMixingCheegerAndCutoff",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "D",
+    "old_id": "D46",
+    "old_path": "TheoryLab/NNSubRiemannian/D46CurieWeissIsingLandauAndCriticalSlowing.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/D34CurieWeissIsingLandauAndCriticalSlowing.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D46CurieWeissIsingLandauAndCriticalSlowing",
+    "new_mod": "TheoryLab.NNSubRiemannian.D34CurieWeissIsingLandauAndCriticalSlowing",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "D",
+    "old_id": "D47",
+    "old_path": "TheoryLab/NNSubRiemannian/D47ContractionKuramotoAndAdler.lean",
+    "new_path": "TheoryLab/Support/ContractionKuramotoAndAdler.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D47ContractionKuramotoAndAdler",
+    "new_mod": "TheoryLab.Support.ContractionKuramotoAndAdler",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "D",
+    "old_id": "D49",
+    "old_path": "TheoryLab/NNSubRiemannian/D49ErgodicWeylRobbinsMonroAndTD0.lean",
+    "new_path": "TheoryLab/Support/ErgodicWeylRobbinsMonroAndTD0.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D49ErgodicWeylRobbinsMonroAndTD0",
+    "new_mod": "TheoryLab.Support.ErgodicWeylRobbinsMonroAndTD0",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "D",
+    "old_id": "D50",
+    "old_path": "TheoryLab/NNSubRiemannian/D50LorenzHopfLotkaVolterraAndSIR.lean",
+    "new_path": "TheoryLab/Support/LorenzHopfLotkaVolterraAndSIR.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D50LorenzHopfLotkaVolterraAndSIR",
+    "new_mod": "TheoryLab.Support.LorenzHopfLotkaVolterraAndSIR",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "D",
+    "old_id": "D51",
+    "old_path": "TheoryLab/NNSubRiemannian/D51BranchingQueueingEigenAndBraess.lean",
+    "new_path": "TheoryLab/Support/BranchingQueueingEigenAndBraess.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D51BranchingQueueingEigenAndBraess",
+    "new_mod": "TheoryLab.Support.BranchingQueueingEigenAndBraess",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "D",
+    "old_id": "D52",
+    "old_path": "TheoryLab/NNSubRiemannian/D52LiYorkeREMFKGSandpile.lean",
+    "new_path": "TheoryLab/Support/LiYorkeREMFKGSandpile.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D52LiYorkeREMFKGSandpile",
+    "new_mod": "TheoryLab.Support.LiYorkeREMFKGSandpile",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "D",
+    "old_id": "D54",
+    "old_path": "TheoryLab/NNSubRiemannian/D54FluctuationRGCoalescentAndBKT.lean",
+    "new_path": "TheoryLab/Support/FluctuationRGCoalescentAndBKT.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D54FluctuationRGCoalescentAndBKT",
+    "new_mod": "TheoryLab.Support.FluctuationRGCoalescentAndBKT",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "D",
+    "old_id": "D55",
+    "old_path": "TheoryLab/NNSubRiemannian/D55BirkhoffTuringSymbolicAndSBC.lean",
+    "new_path": "TheoryLab/Support/BirkhoffTuringSymbolicAndSBC.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D55BirkhoffTuringSymbolicAndSBC",
+    "new_mod": "TheoryLab.Support.BirkhoffTuringSymbolicAndSBC",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "D",
+    "old_id": "D56",
+    "old_path": "TheoryLab/NNSubRiemannian/D56BurgersShadowingErgodicAndPeskun.lean",
+    "new_path": "TheoryLab/Support/BurgersShadowingErgodicAndPeskun.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D56BurgersShadowingErgodicAndPeskun",
+    "new_mod": "TheoryLab.Support.BurgersShadowingErgodicAndPeskun",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "D",
+    "old_id": "D57",
+    "old_path": "TheoryLab/NNSubRiemannian/D57LaSalleMehlerJacksonNoether.lean",
+    "new_path": "TheoryLab/Support/LaSalleMehlerJacksonNoether.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.D57LaSalleMehlerJacksonNoether",
+    "new_mod": "TheoryLab.Support.LaSalleMehlerJacksonNoether",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "M",
+    "old_id": "M15",
+    "old_path": "TheoryLab/NNSubRiemannian/M15SpecRooflinePPL.lean",
+    "new_path": "TheoryLab/Support/SpecRooflinePPL.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M15SpecRooflinePPL",
+    "new_mod": "TheoryLab.Support.SpecRooflinePPL",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "M",
+    "old_id": "M16",
+    "old_path": "TheoryLab/NNSubRiemannian/M16KVQuantHellingerAndMajority.lean",
+    "new_path": "TheoryLab/Support/KVQuantHellingerAndMajority.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M16KVQuantHellingerAndMajority",
+    "new_mod": "TheoryLab.Support.KVQuantHellingerAndMajority",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "M",
+    "old_id": "M17",
+    "old_path": "TheoryLab/NNSubRiemannian/M17PipelineChinchillaAndRenyi.lean",
+    "new_path": "TheoryLab/Support/PipelineChinchillaAndRenyi.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M17PipelineChinchillaAndRenyi",
+    "new_mod": "TheoryLab.Support.PipelineChinchillaAndRenyi",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "M",
+    "old_id": "M18",
+    "old_path": "TheoryLab/NNSubRiemannian/M18AmdahlRingAndUnifiedCE.lean",
+    "new_path": "TheoryLab/Support/AmdahlRingAndUnifiedCE.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M18AmdahlRingAndUnifiedCE",
+    "new_mod": "TheoryLab.Support.AmdahlRingAndUnifiedCE",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "M",
+    "old_id": "M19",
+    "old_path": "TheoryLab/NNSubRiemannian/M19OverlapGiniRenyiAndServing.lean",
+    "new_path": "TheoryLab/Support/OverlapGiniRenyiAndServing.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M19OverlapGiniRenyiAndServing",
+    "new_mod": "TheoryLab.Support.OverlapGiniRenyiAndServing",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "M",
+    "old_id": "M20",
+    "old_path": "TheoryLab/NNSubRiemannian/M20TP3DPrefixAndMI.lean",
+    "new_path": "TheoryLab/Support/TP3DPrefixAndMI.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M20TP3DPrefixAndMI",
+    "new_mod": "TheoryLab.Support.TP3DPrefixAndMI",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "M",
+    "old_id": "M21",
+    "old_path": "TheoryLab/NNSubRiemannian/M21MIDPIAndUnifiedServing.lean",
+    "new_path": "TheoryLab/Support/MIDPIAndUnifiedServing.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M21MIDPIAndUnifiedServing",
+    "new_mod": "TheoryLab.Support.MIDPIAndUnifiedServing",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "M",
+    "old_id": "M22",
+    "old_path": "TheoryLab/NNSubRiemannian/M22LSEDualityAndEnsemble.lean",
+    "new_path": "TheoryLab/Support/LSEDualityAndEnsemble.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M22LSEDualityAndEnsemble",
+    "new_mod": "TheoryLab.Support.LSEDualityAndEnsemble",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "M",
+    "old_id": "M23",
+    "old_path": "TheoryLab/NNSubRiemannian/M23PerplexityTempTVDriftAndUnified.lean",
+    "new_path": "TheoryLab/Support/PerplexityTempTVDriftAndUnified.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M23PerplexityTempTVDriftAndUnified",
+    "new_mod": "TheoryLab.Support.PerplexityTempTVDriftAndUnified",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "M",
+    "old_id": "M24",
+    "old_path": "TheoryLab/NNSubRiemannian/M24PACSubGaussianBoNAndUnified.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/M15PACSubGaussianBoNAndUnified.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M24PACSubGaussianBoNAndUnified",
+    "new_mod": "TheoryLab.NNSubRiemannian.M15PACSubGaussianBoNAndUnified",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "M",
+    "old_id": "M25",
+    "old_path": "TheoryLab/NNSubRiemannian/M25PACAttnMuonEntryAndUnified.lean",
+    "new_path": "TheoryLab/Archive/Arc_M25PACAttnMuonEntryAndUnified.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M25PACAttnMuonEntryAndUnified",
+    "new_mod": "TheoryLab.Archive.Arc_M25PACAttnMuonEntryAndUnified",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "M",
+    "old_id": "M26",
+    "old_path": "TheoryLab/NNSubRiemannian/M26PACMHAScoreMuonEntryAndUnified.lean",
+    "new_path": "TheoryLab/Archive/Arc_M26PACMHAScoreMuonEntryAndUnified.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M26PACMHAScoreMuonEntryAndUnified",
+    "new_mod": "TheoryLab.Archive.Arc_M26PACMHAScoreMuonEntryAndUnified",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "M",
+    "old_id": "M27",
+    "old_path": "TheoryLab/NNSubRiemannian/M27PACMoEDualEntryAndUnified.lean",
+    "new_path": "TheoryLab/Archive/Arc_M27PACMoEDualEntryAndUnified.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M27PACMoEDualEntryAndUnified",
+    "new_mod": "TheoryLab.Archive.Arc_M27PACMoEDualEntryAndUnified",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "M",
+    "old_id": "M28",
+    "old_path": "TheoryLab/NNSubRiemannian/M28DualLogMHAKLEntryAndUnified.lean",
+    "new_path": "TheoryLab/Archive/Arc_M28DualLogMHAKLEntryAndUnified.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M28DualLogMHAKLEntryAndUnified",
+    "new_mod": "TheoryLab.Archive.Arc_M28DualLogMHAKLEntryAndUnified",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "M",
+    "old_id": "M29",
+    "old_path": "TheoryLab/NNSubRiemannian/M29QuintLogSwiGLUAndUnified.lean",
+    "new_path": "TheoryLab/Archive/Arc_M29QuintLogSwiGLUAndUnified.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M29QuintLogSwiGLUAndUnified",
+    "new_mod": "TheoryLab.Archive.Arc_M29QuintLogSwiGLUAndUnified",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "M",
+    "old_id": "M30",
+    "old_path": "TheoryLab/NNSubRiemannian/M30ZLossLogGQAScalingAndUnified.lean",
+    "new_path": "TheoryLab/Archive/Arc_M30ZLossLogGQAScalingAndUnified.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M30ZLossLogGQAScalingAndUnified",
+    "new_mod": "TheoryLab.Archive.Arc_M30ZLossLogGQAScalingAndUnified",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "M",
+    "old_id": "M31",
+    "old_path": "TheoryLab/NNSubRiemannian/M31ConvexifyLogSWAScalingAndUnified.lean",
+    "new_path": "TheoryLab/Archive/Arc_M31ConvexifyLogSWAScalingAndUnified.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M31ConvexifyLogSWAScalingAndUnified",
+    "new_mod": "TheoryLab.Archive.Arc_M31ConvexifyLogSWAScalingAndUnified",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "M",
+    "old_id": "M32",
+    "old_path": "TheoryLab/NNSubRiemannian/M32TempPSDLogQKVAndUnified.lean",
+    "new_path": "TheoryLab/Archive/Arc_M32TempPSDLogQKVAndUnified.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M32TempPSDLogQKVAndUnified",
+    "new_mod": "TheoryLab.Archive.Arc_M32TempPSDLogQKVAndUnified",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "M",
+    "old_id": "M33",
+    "old_path": "TheoryLab/NNSubRiemannian/M33RMSNormLogSoftcapQKVAndUnified.lean",
+    "new_path": "TheoryLab/Archive/Arc_M33RMSNormLogSoftcapQKVAndUnified.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M33RMSNormLogSoftcapQKVAndUnified",
+    "new_mod": "TheoryLab.Archive.Arc_M33RMSNormLogSoftcapQKVAndUnified",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "M",
+    "old_id": "M34",
+    "old_path": "TheoryLab/NNSubRiemannian/M34SwiGLUPreNormLogScalingAndUnified.lean",
+    "new_path": "TheoryLab/Archive/Arc_M34SwiGLUPreNormLogScalingAndUnified.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M34SwiGLUPreNormLogScalingAndUnified",
+    "new_mod": "TheoryLab.Archive.Arc_M34SwiGLUPreNormLogScalingAndUnified",
+    "changed": true
+  },
+  {
+    "shelf": "archive",
+    "prefix": "M",
+    "old_id": "M35",
+    "old_path": "TheoryLab/NNSubRiemannian/M35QKNormRoPELogScalingAndUnified.lean",
+    "new_path": "TheoryLab/Archive/Arc_M35QKNormRoPELogScalingAndUnified.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M35QKNormRoPELogScalingAndUnified",
+    "new_mod": "TheoryLab.Archive.Arc_M35QKNormRoPELogScalingAndUnified",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "M",
+    "old_id": "M36",
+    "old_path": "TheoryLab/NNSubRiemannian/M36SpikedRMTAndBBP.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/M16SpikedRMTAndBBP.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M36SpikedRMTAndBBP",
+    "new_mod": "TheoryLab.NNSubRiemannian.M16SpikedRMTAndBBP",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "M",
+    "old_id": "M37",
+    "old_path": "TheoryLab/NNSubRiemannian/M37RateDistortionAndIB.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/M17RateDistortionAndIB.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M37RateDistortionAndIB",
+    "new_mod": "TheoryLab.NNSubRiemannian.M17RateDistortionAndIB",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "M",
+    "old_id": "M38",
+    "old_path": "TheoryLab/NNSubRiemannian/M38MeanFieldEntropicAndMcKeanVlasov.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/M18MeanFieldEntropicAndMcKeanVlasov.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M38MeanFieldEntropicAndMcKeanVlasov",
+    "new_mod": "TheoryLab.NNSubRiemannian.M18MeanFieldEntropicAndMcKeanVlasov",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "M",
+    "old_id": "M39",
+    "old_path": "TheoryLab/NNSubRiemannian/M39TestTimeScalingAndDiffusionKL.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/M19TestTimeScalingAndDiffusionKL.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M39TestTimeScalingAndDiffusionKL",
+    "new_mod": "TheoryLab.NNSubRiemannian.M19TestTimeScalingAndDiffusionKL",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "M",
+    "old_id": "M40",
+    "old_path": "TheoryLab/NNSubRiemannian/M40FreeProbNarayanaWeylDK.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/M20FreeProbNarayanaWeylDK.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M40FreeProbNarayanaWeylDK",
+    "new_mod": "TheoryLab.NNSubRiemannian.M20FreeProbNarayanaWeylDK",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "M",
+    "old_id": "M41",
+    "old_path": "TheoryLab/NNSubRiemannian/M41BlahutArimotoKraftAndLloydMax.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/M21BlahutArimotoKraftAndLloydMax.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M41BlahutArimotoKraftAndLloydMax",
+    "new_mod": "TheoryLab.NNSubRiemannian.M21BlahutArimotoKraftAndLloydMax",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "M",
+    "old_id": "M42",
+    "old_path": "TheoryLab/NNSubRiemannian/M42EntropicOTJKOLSIAndGronwall.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/M22EntropicOTJKOLSIAndGronwall.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M42EntropicOTJKOLSIAndGronwall",
+    "new_mod": "TheoryLab.NNSubRiemannian.M22EntropicOTJKOLSIAndGronwall",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "M",
+    "old_id": "M43",
+    "old_path": "TheoryLab/NNSubRiemannian/M43CondorcetMCTSandReverseDiffusion.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/M23CondorcetMCTSandReverseDiffusion.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M43CondorcetMCTSandReverseDiffusion",
+    "new_mod": "TheoryLab.NNSubRiemannian.M23CondorcetMCTSandReverseDiffusion",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "M",
+    "old_id": "M44",
+    "old_path": "TheoryLab/NNSubRiemannian/M44PACBayesRademacherAndConformalPrediction.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/M24PACBayesRademacherAndConformalPrediction.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M44PACBayesRademacherAndConformalPrediction",
+    "new_mod": "TheoryLab.NNSubRiemannian.M24PACBayesRademacherAndConformalPrediction",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "M",
+    "old_id": "M45",
+    "old_path": "TheoryLab/NNSubRiemannian/M45DifferentialPrivacyRDPAndStability.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/M25DifferentialPrivacyRDPAndStability.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M45DifferentialPrivacyRDPAndStability",
+    "new_mod": "TheoryLab.NNSubRiemannian.M25DifferentialPrivacyRDPAndStability",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "M",
+    "old_id": "M46",
+    "old_path": "TheoryLab/NNSubRiemannian/M46CausalSCMIVAndIRM.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/M26CausalSCMIVAndIRM.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M46CausalSCMIVAndIRM",
+    "new_mod": "TheoryLab.NNSubRiemannian.M26CausalSCMIVAndIRM",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "M",
+    "old_id": "M47",
+    "old_path": "TheoryLab/NNSubRiemannian/M47MinimaxLowerBoundsCramerRaoAndJamesStein.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/M27MinimaxLowerBoundsCramerRaoAndJamesStein.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M47MinimaxLowerBoundsCramerRaoAndJamesStein",
+    "new_mod": "TheoryLab.NNSubRiemannian.M27MinimaxLowerBoundsCramerRaoAndJamesStein",
+    "changed": true
+  },
+  {
+    "shelf": "core",
+    "prefix": "M",
+    "old_id": "M48",
+    "old_path": "TheoryLab/NNSubRiemannian/M48MartingalesVilleAndConcentration.lean",
+    "new_path": "TheoryLab/NNSubRiemannian/M28MartingalesVilleAndConcentration.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M48MartingalesVilleAndConcentration",
+    "new_mod": "TheoryLab.NNSubRiemannian.M28MartingalesVilleAndConcentration",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "M",
+    "old_id": "M50",
+    "old_path": "TheoryLab/NNSubRiemannian/M50SparseRecoveryRIPLassoAndNuclearSVT.lean",
+    "new_path": "TheoryLab/Support/SparseRecoveryRIPLassoAndNuclearSVT.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M50SparseRecoveryRIPLassoAndNuclearSVT",
+    "new_mod": "TheoryLab.Support.SparseRecoveryRIPLassoAndNuclearSVT",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "M",
+    "old_id": "M51",
+    "old_path": "TheoryLab/NNSubRiemannian/M51CodingBoundsBellTsirelsonAndQuantum.lean",
+    "new_path": "TheoryLab/Support/CodingBoundsBellTsirelsonAndQuantum.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M51CodingBoundsBellTsirelsonAndQuantum",
+    "new_mod": "TheoryLab.Support.CodingBoundsBellTsirelsonAndQuantum",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "M",
+    "old_id": "M52",
+    "old_path": "TheoryLab/NNSubRiemannian/M52ExtremalProbabilisticAndPolynomial.lean",
+    "new_path": "TheoryLab/Support/ExtremalProbabilisticAndPolynomial.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M52ExtremalProbabilisticAndPolynomial",
+    "new_mod": "TheoryLab.Support.ExtremalProbabilisticAndPolynomial",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "M",
+    "old_id": "M53",
+    "old_path": "TheoryLab/NNSubRiemannian/M53SauerShelahGoldenThompsonAndBvN.lean",
+    "new_path": "TheoryLab/Support/SauerShelahGoldenThompsonAndBvN.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M53SauerShelahGoldenThompsonAndBvN",
+    "new_mod": "TheoryLab.Support.SauerShelahGoldenThompsonAndBvN",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "M",
+    "old_id": "M54",
+    "old_path": "TheoryLab/NNSubRiemannian/M54CoveringDudleyFlowRSAndShamir.lean",
+    "new_path": "TheoryLab/Support/CoveringDudleyFlowRSAndShamir.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M54CoveringDudleyFlowRSAndShamir",
+    "new_mod": "TheoryLab.Support.CoveringDudleyFlowRSAndShamir",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "M",
+    "old_id": "M55",
+    "old_path": "TheoryLab/NNSubRiemannian/M55ShearerRenyiKWAndKirchhoff.lean",
+    "new_path": "TheoryLab/Support/ShearerRenyiKWAndKirchhoff.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M55ShearerRenyiKWAndKirchhoff",
+    "new_mod": "TheoryLab.Support.ShearerRenyiKWAndKirchhoff",
+    "changed": true
+  },
+  {
+    "shelf": "support",
+    "prefix": "M",
+    "old_id": "M56",
+    "old_path": "TheoryLab/NNSubRiemannian/M56MacWilliamsNullstellensatzPoissonEfron.lean",
+    "new_path": "TheoryLab/Support/MacWilliamsNullstellensatzPoissonEfron.lean",
+    "old_mod": "TheoryLab.NNSubRiemannian.M56MacWilliamsNullstellensatzPoissonEfron",
+    "new_mod": "TheoryLab.Support.MacWilliamsNullstellensatzPoissonEfron",
+    "changed": true
+  }
+]

@@ -44,19 +44,23 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`M`** | **Macroscopic Effective Theory & Natural Assumptions** (Post-NTK / Post-Mean-Field) | `M01` (Finite-Width Modular Operator Geometry), `M02` (Representation-Space Gram Closure & NFA), `M03` (Fast-Slow Two-Timescale Fiber Dynamics), `M04` (Structured Data Scaling Laws & SNR Separation), ... |
 | **`P`** | **Real-Paper Counterparts** (Paper, reserved) | `P01, P02, ...` (rigorous counterparts to user-supplied ML papers) |
 
-### Post-Review Focused Policy & 3-Shelf Organization (`2026-12-28` Reset)
-Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12-28_system_audit.md`), all 253 existing Lean modules are logically organized into **3 shelves** (retaining every valid Lean file to preserve imports, while eliminating catalog noise and stopping rapid sequence-number inflation):
+### Post-Review Focused Policy & Physical 3-Shelf Directory Layout (`2026-12-28` Reset & Number Reclamation)
+Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12-28_system_audit.md`), unimportant boilerplate and off-axis classical-math modules have been **physically moved out of `TheoryLab/NNSubRiemannian/` and stripped of `A/O/D/M` numbers**, rolling back the active sequence numbers contiguously (full old→new map in `docs/review/renumber_map.json`):
 
-1. **🎯 Shelf 1 — Core ML Theory Spine (Active Focus)**:
-   - Foundational geometry `C01–C06`, core ML mechanisms in `A01–A24, A36–A46`, `O01–O24, O37–O48`, `D01–D23, D36–D46`, `M01–M14, M24, M36–M48`, plus the **3 Flagship P0/P1 Research Theorems (`A58`, `O58`, `D58`)**.
-2. **📚 Shelf 2 — Supporting Math & Systems Library (Auxiliary Utilities, Frozen)**:
-   - Sealed linear factorization geometry `E01–E25`, systems/serving accounting `M15–M23`, broad classical-math/CS tools `A47–A57, O50–O56, D47–D57, M50–M56`, and future unnumbered pure-math helpers in **`TheoryLab/Helpers/`**. Available for `import`, but **NOT** counted as deep-learning breakthroughs and **NOT** expanded into Tier-22+ encyclopedias.
-3. **📦 Shelf 3 — Archived Boilerplate Stretch (Collapsed in Catalog & Review Packets)**:
-   - Rounds 17–27 repetitive Jacobian/Muon/exp/log wrapper stretch (`A25–A35`, `O26–O36`, `D25–D35`, `M26–M35`, 43 files). Kept compiled for backward compatibility, collapsed to one archival note in review packets.
+1. **🎯 Shelf 1 — Core ML Theory Spine (`TheoryLab/NNSubRiemannian/`)**:
+   - `C01–C06` (Core Base), `E01–E25` (Sealed Linear Matrix Geometry), and compacted Core tracks:
+     - **`A01–A34`** (next flagship: **`A35`**, rolled back from `A58`)
+     - **`O01–O36`** (next flagship: **`O37`**, rolled back from `O58`)
+     - **`D01–D34`** (next flagship: **`D35`**, rolled back from `D58`)
+     - **`M01–M28`** (next flagship: **`M29`**, rolled back from `M57`)
+2. **📚 Shelf 2 — Supporting Math & Systems Library (`TheoryLab/Support/`, 41 unnumbered files)**:
+   - Systems/serving accounting (`SpecRooflinePPL`, `TP3DPrefixAndMI`, etc.) + broad classical-math/CS utilities (`BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`, `LaSalleMehlerJacksonNoether`, etc.). Importable whenever needed, but **no `A/O/D/M` sequence numbers** and **NOT** counted as core ML milestones.
+3. **📦 Shelf 3 — Archived Boilerplate Stretch (`TheoryLab/Archive/`, 47 files `Arc_*`)**:
+   - Rounds 16–27 repetitive Jacobian/Muon/PAC/exp/log wrapper stretch. Retained only for Lean import compatibility; collapsed in catalog & review packets.
 
-**Flagship-Only Numbering Rule**:
-- **FREEZE horizontal expansion** until the 3 Flagship Conjectures (`A58`, `O58`, `D58`) are genuinely completed.
-- **Do NOT inflate `A/O/D/M` sequence numbers** for minor lemmas or helper math (use `TheoryLab/Helpers/` and deepen ONE flagship module across multiple rounds).
+**Archive & Number-Reclamation Rule**:
+- Whenever future reviews deem certain numbered modules unimportant or off-axis, move them to `TheoryLab/Archive/` or `TheoryLab/Support/` and **roll back the remaining `A/O/D/M` sequence numbers** cleanly (`scripts/reclaim_numbers.py`).
+- **FREEZE horizontal expansion** until the 3 Flagship Conjectures (**`A35`**, **`O37`**, **`D35`**) are genuinely completed.
 - **Strict `SOLID` Gate**: A capability is `✅ SOLID` only when its core behavioral hypotheses are actually discharged for a concrete neural network and optimizer — not merely proved conditionally on an assumed inequality.
 
 ### Pillar Summaries

@@ -4,7 +4,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic
 import TheoryLab.NNSubRiemannian.A18SphereSoftplusGQA
-import TheoryLab.NNSubRiemannian.M22LSEDualityAndEnsemble
+import TheoryLab.Support.LSEDualityAndEnsemble
 
 /-!
 # A23 (`A01 × A04 × A15 × A18 × A19 × A21 × A22 × M22 × M23` | Deepens `A-1`, `A-3`, `A-4`, `A-5` — opens Round 15):
