@@ -75,7 +75,7 @@ jobs:
           set +e
           rm -f /tmp/o37_mark.txt /tmp/o37_diag.log
           echo "lake build started at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          timeout 600 lake build 2>&1 | tee /tmp/lake_build.log
+          timeout 480 lake build 2>&1 | tee /tmp/lake_build.log
           RC=${PIPESTATUS[0]}
           echo "lake build exited with RC=$RC at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           if [ "$RC" -ne 0 ] && { [ "$RC" -eq 124 ] || [ "$RC" -eq 134 ] || grep -q "code 134" /tmp/lake_build.log; }; then
@@ -88,6 +88,9 @@ jobs:
               ("  -- Choose `δ₀ > 0` small enough", "5355_delta0"),
               ("  -- Choose `η₀ > 0` enforcing", "5405_eta0"),
               ("  -- Step-level radii", "5445_radii"),
+              ("  have hδ0_1 :", "5458_hd0_1"),
+              ("  have hδ0_K :", "5505_hd0_K"),
+              ("  have hδ0_en1 :", "5533_hd0_en1"),
               ("  -- Deterministic reference matrices", "5550_Kstar"),
               ("  have hgood_geom :", "5640_hgood_geom"),
               ("  have hBE_le :", "5900_hBE"),
