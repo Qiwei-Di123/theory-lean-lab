@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `98d6c1e`, committed `2026-12-29 00:49:04 +0000`)
-- **Generated**: `2026-12-29 01:02 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 249 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `249` Lean files (`212,011` lines), **`1548`** public `theorem` declarations, **`836`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=54 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f747890`, committed `2026-12-29 01:36:04 +0000`)
+- **Generated**: `2026-12-29 01:41 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 250 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `250` Lean files (`214,005` lines), **`1553`** public `theorem` declarations, **`836`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=55 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=2
 
 ---
-## All 54 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 55 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -5186,5 +5186,230 @@ theorem smw_bfgs_sinkhorn_cubic_khachiyan_o55_witness :
     ((-1 / 2 : ℝ) * 1 + (1 / 6 : ℝ) * 1 ^ 3 = -1 / 3 ∧ (-1 / 3 : ℝ) ≤ -1 / 12) ∧
     (((2 ^ 2 / ((2 : ℝ) ^ 2 - 1)) ^ 2 * (((2 : ℝ) - 1) / (2 + 1)) : ℝ) = 16 / 27 ∧
       (16 / 27 : ℝ) ≤ Real.exp (-1 / 2))
+
+```
+
+### `O56` — O56 (`O-20` — **250th Lean File Milestone**, Completing Tier-20 Quartet `{M-20, A-20, D-20, O-20}`!)
+*File*: `TheoryLab/NNSubRiemannian/O56SelfConcBregmanPDHGAndAssignment.lean` (1994 lines | 5 theorems, 0 lemmas, 12 defs)
+
+```lean
+theorem multidim_self_concordant_newton_and_barrier :
+    (∀ {n : ℕ} (H : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
+      (D3 : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ) → ℝ)
+      (x v : Fin n → ℝ) (φv' φv'' : ℝ → ℝ),
+      IsSPD (H x) →
+      quadNorm (H x) v < 1 →
+      (∀ t ∈ Set.Icc (0 : ℝ) 1,
+        IsSPD (H (x + t • v)) ∧
+        φv'' t = v ⬝ᵥ (H (x + t • v)).mulVec v ∧
+        HasDerivAt φv' (φv'' t) t ∧
+        HasDerivAt φv'' (D3 (x + t • v) v v) t ∧
+        (∀ w : Fin n → ℝ,
+          HasDerivAt (fun s => w ⬝ᵥ (H (x + s • v)).mulVec w) (D3 (x + t • v) v w) t ∧
+          |D3 (x + t • v) v w| ≤ 2 * quadNorm (H (x + t • v)) v * (w ⬝ᵥ (H (x + t • v)).mulVec w))) →
+      let r := quadNorm (H x) v
+      ∀ w : Fin n → ℝ,
+        (1 - r) ^ 2 * (w ⬝ᵥ (H x).mulVec w) ≤ w ⬝ᵥ (H (x + v)).mulVec w ∧
+        w ⬝ᵥ (H (x + v)).mulVec w ≤ (1 / (1 - r) ^ 2) * (w ⬝ᵥ (H x).mulVec w)) ∧
+    (∀ {n : ℕ} (H : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → ℝ)
+      (φ φ' φ'' φ''' : ℝ → ℝ),
+      IsSPD H →
+      let lam := newtonDec H g
+      let tStar := 1 / (1 + lam)
+      φ' 0 = -(lam ^ 2) → φ'' 0 = lam ^ 2 →
+      O48.IsSelfConcordant1D φ φ' φ'' φ''' (Set.Icc 0 tStar) →
+      ContinuousOn φ' (Set.Icc 0 tStar) → ContinuousOn φ'' (Set.Icc 0 tStar) →
+      φ tStar - φ 0 ≤ -O48.scOmega lam ∧
+      φ tStar - φ 0 ≤ -(lam ^ 2 / (2 * (1 + lam)))) ∧
+    (∀ {n : ℕ} (H0 H1 : Matrix (Fin n) (Fin n) ℝ) (Ht : ℝ → Matrix (Fin n) (Fin n) ℝ)
+      (g0 g1 : Fin n → ℝ),
+      IsSPD H0 → IsSPD H1 →
+      let lam0 := newtonDec H0 g0
+      let d := -(H0⁻¹.mulVec g0)
+      lam0 < 1 →
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, (Ht t).IsSymm ∧
+        ∀ w : Fin n → ℝ,
+          (1 - t * lam0) ^ 2 * (w ⬝ᵥ H0.mulVec w) ≤ w ⬝ᵥ (Ht t).mulVec w ∧
+          w ⬝ᵥ (Ht t).mulVec w ≤ (1 / (1 - t * lam0) ^ 2) * (w ⬝ᵥ H0.mulVec w)) →
+      (∀ w : Fin n → ℝ,
+        (1 - lam0) ^ 2 * (w ⬝ᵥ H0.mulVec w) ≤ w ⬝ᵥ H1.mulVec w) →
+      (∀ w : Fin n → ℝ,
+        ContinuousOn (fun t => w ⬝ᵥ (Ht t - H0).mulVec d) (Set.Icc 0 1) ∧
+        w ⬝ᵥ g1 = ∫ t in (0 : ℝ)..1, w ⬝ᵥ (Ht t - H0).mulVec d) →
+      newtonDec H1 g1 ≤ (lam0 / (1 - lam0)) ^ 2 ∧
+      (0 < lam0 → lam0 < (3 - Real.sqrt 5) / 2 → (lam0 / (1 - lam0)) ^ 2 < lam0)) ∧
+    (∀ {m n : ℕ} (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ) (x : Fin n → ℝ),
+      (∀ i : Fin m, A i ⬝ᵥ x < b i) →
+      (∀ v w : Fin n → ℝ,
+        HasDerivAt (fun t : ℝ => polyBarrier A b (x + t • v)) (polyBarrierGrad A b x ⬝ᵥ v) 0 ∧
+        |polyBarrierD3 A b x v w| ≤
+          2 * quadNorm (polyBarrierHess A b x) v * (w ⬝ᵥ (polyBarrierHess A b x).mulVec w)) ∧
+      ((∀ v : Fin n → ℝ, v ≠ 0 → ∃ i : Fin m, A i ⬝ᵥ v ≠ 0) →
+        IsSPD (polyBarrierHess A b x)) ∧
+      ((∀ v : Fin n → ℝ, v ≠ 0 → ∃ i : Fin m, A i ⬝ᵥ v ≠ 0) →
+        polyBarrierGrad A b x = 0 →
+        ∀ y : Fin n → ℝ, (∀ i : Fin m, A i ⬝ᵥ y < b i) → y ≠ x →
+          polyBarrier A b x < polyBarrier A b y))
+
+theorem bregman_omd_and_exponentiated_gradient :
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (φ : E → ℝ) (g : E → E) (x y z : E),
+      bregman φ g x z + bregman φ g z y - bregman φ g x y = ⟪g y - g z, x - z⟫) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (φ : E → ℝ) (g : E → E) (C : Set E) (u xPlus y : E),
+      (0 ≤ ⟪g xPlus - g y, u - xPlus⟫) →
+      bregman φ g u xPlus + bregman φ g xPlus y ≤ bregman φ g u y) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (φ : E → ℝ) (g : E → E) (pNorm dNorm : E → ℝ) (C : Set E)
+      (grad : ℕ → E) (x : ℕ → E) (u : E) (μ η : ℝ) (T : ℕ),
+      0 < μ → 0 < η → u ∈ C →
+      (∀ a : E, pNorm (-a) = pNorm a) →
+      (∀ a b : E, ⟪a, b⟫ ≤ dNorm a * pNorm b) →
+      (∀ a b : E, (μ / 2) * (pNorm (a - b)) ^ 2 ≤ bregman φ g a b) →
+      (∀ a b : E, 0 ≤ bregman φ g a b) →
+      (∀ t : ℕ, x (t + 1) ∈ C ∧
+        0 ≤ ⟪g (x (t + 1)) - (g (x t) - η • grad t), u - x (t + 1)⟫) →
+      ∑ t ∈ Finset.range T, ⟪grad t, x t - u⟫ ≤
+        bregman φ g u (x 0) / η + (η / (2 * μ)) * ∑ t ∈ Finset.range T, (dNorm (grad t)) ^ 2) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (φ : E → ℝ) (g : E → E) (pNorm dNorm : E → ℝ) (C : Set E)
+      (f : E → ℝ) (grad : ℕ → E) (x : ℕ → E) (u : E) (μ D0 G : ℝ) (T : ℕ),
+      0 < μ → 0 < D0 → 0 < G → 1 ≤ T → u ∈ C →
+      (∀ a : E, pNorm (-a) = pNorm a) →
+      (∀ a : E, 0 ≤ dNorm a) →
+      (∀ a b : E, ⟪a, b⟫ ≤ dNorm a * pNorm b) →
+      (∀ a b : E, (μ / 2) * (pNorm (a - b)) ^ 2 ≤ bregman φ g a b) →
+      (∀ a b : E, 0 ≤ bregman φ g a b) →
+      bregman φ g u (x 0) ≤ D0 →
+      (∀ t < T, dNorm (grad t) ≤ G ∧ f (x t) - f u ≤ ⟪grad t, x t - u⟫) →
+      let η := Real.sqrt (2 * μ * D0 / ((T : ℝ) * G ^ 2))
+      (∀ t : ℕ, 0 ≤ ⟪g (x (t + 1)) - (g (x t) - η • grad t), u - x (t + 1)⟫) →
+      (∑ t ∈ Finset.range T, (f (x t) - f u)) / (T : ℝ) ≤
+        G * Real.sqrt (2 * D0 / (μ * (T : ℝ)))) ∧
+    (∀ {d T : ℕ} (grad : ℕ → Fin d → ℝ) (u : Fin d → ℝ) (G η : ℝ),
+      0 < d → D40.IsSimplex u → 0 ≤ G → 0 < η →
+      (∀ t < T, ∀ i : Fin d, |grad t i| ≤ G) →
+      ∑ t ∈ Finset.range T, ∑ i : Fin d, grad t i * (egSeq grad η t i - u i) ≤
+        Real.log (d : ℝ) / η + (η / 2) * (T : ℝ) * G ^ 2) ∧
+    (∀ {d T : ℕ} (grad : ℕ → Fin d → ℝ) (u : Fin d → ℝ) (G : ℝ),
+      2 ≤ d → 1 ≤ T → D40.IsSimplex u → 0 < G →
+      (∀ t < T, ∀ i : Fin d, |grad t i| ≤ G) →
+      let ηStar := Real.sqrt (2 * Real.log (d : ℝ) / ((T : ℝ) * G ^ 2))
+      ∑ t ∈ Finset.range T, ∑ i : Fin d, grad t i * (egSeq grad ηStar t i - u i) ≤
+        G * Real.sqrt (2 * (T : ℝ) * Real.log (d : ℝ)) ∧
+      G * Real.sqrt (2 * (T : ℝ) * Real.log (d : ℝ)) <
+        G * Real.sqrt (2 * (d : ℝ) * (T : ℝ)))
+
+theorem chambolle_pock_pdhg_and_saddle_gap :
+    (∀ {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+      (K : E →ₗ[ℝ] F) (τ σ L : ℝ),
+      0 < τ → 0 < σ → 0 ≤ L → (∀ x : E, ‖K x‖ ≤ L * ‖x‖) →
+      ∀ (x : E) (y : F),
+        (1 - Real.sqrt (τ * σ) * L) * (‖x‖ ^ 2 / (2 * τ) + ‖y‖ ^ 2 / (2 * σ)) ≤
+          pdhgMetric τ σ K x y) ∧
+    (∀ {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+      (K : E →ₗ[ℝ] F) (τ σ L : ℝ) (x0 : E),
+      0 < τ → 0 < σ → 0 < L → 1 < τ * σ * L ^ 2 → x0 ≠ 0 → ‖K x0‖ = L * ‖x0‖ →
+      ∃ y0 : F, pdhgMetric τ σ K x0 y0 < 0) ∧
+    (∀ {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+      (g : E → ℝ) (fConj : F → ℝ) (K : E →ₗ[ℝ] F) (Kstar : F →ₗ[ℝ] E)
+      (x : ℕ → E) (y : ℕ → F) (τ σ L : ℝ) (T : ℕ),
+      0 < τ → 0 < σ → 0 ≤ L → τ * σ * L ^ 2 ≤ 1 → 1 ≤ T →
+      (∀ u v, ⟪K u, v⟫ = ⟪u, Kstar v⟫) →
+      (∀ u, ‖K u‖ ≤ L * ‖u‖) →
+      ConvexOn ℝ Set.univ g → ConvexOn ℝ Set.univ fConj →
+      (∀ k < T, ∀ v : F,
+        fConj (y (k + 1)) - fConj v ≤
+          ⟪(1 / σ) • (y k - y (k + 1)) + K (if k = 0 then x 0 else (2 : ℝ) • x k - x (k - 1)),
+            y (k + 1) - v⟫) →
+      (∀ k < T, ∀ u : E,
+        g (x (k + 1)) - g u ≤
+          ⟪(1 / τ) • (x k - x (k + 1)) - Kstar (y (k + 1)), x (k + 1) - u⟫) →
+      ∀ (u : E) (v : F),
+        (∑ k ∈ Finset.range T, (saddleLag g fConj K (x (k + 1)) v -
+            saddleLag g fConj K u (y (k + 1)))) ≤
+          ‖x 0 - u‖ ^ 2 / (2 * τ) + ‖y 0 - v‖ ^ 2 / (2 * σ) -
+            ‖x T - u‖ ^ 2 / (2 * τ) - (1 - τ * σ * L ^ 2) * (‖y T - v‖ ^ 2 / (2 * σ)) ∧
+        saddleLag g fConj K ((1 / (T : ℝ)) • ∑ k ∈ Finset.range T, x (k + 1)) v -
+          saddleLag g fConj K u ((1 / (T : ℝ)) • ∑ k ∈ Finset.range T, y (k + 1)) ≤
+          (‖x 0 - u‖ ^ 2 / (2 * τ) + ‖y 0 - v‖ ^ 2 / (2 * σ)) / (T : ℝ)) ∧
+    (∀ {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+      (g : E → ℝ) (fConj : F → ℝ) (K : E →ₗ[ℝ] F) (Kstar : F →ₗ[ℝ] E)
+      (x : ℕ → E) (y : ℕ → F) (xStar : E) (yStar : F)
+      (τ σ L μg μf θ : ℝ) (T : ℕ),
+      0 < τ → 0 < σ → 0 ≤ L → 0 < μg → 0 < μf →
+      0 < θ → θ < 1 →
+      1 ≤ θ * (1 + τ * μg) → 1 ≤ θ * (1 + σ * μf) → τ * σ * L ^ 2 ≤ 1 →
+      1 ≤ T →
+      (∀ u v, ⟪K u, v⟫ = ⟪u, Kstar v⟫) →
+      (∀ u, ‖K u‖ ≤ L * ‖u‖) →
+      (∀ u v, saddleLag g fConj K xStar v ≤ saddleLag g fConj K u yStar) →
+      (∀ k < T,
+        fConj (y (k + 1)) - fConj yStar + (μf / 2) * ‖y (k + 1) - yStar‖ ^ 2 ≤
+          ⟪(1 / σ) • (y k - y (k + 1)) +
+            K (if k = 0 then x 0 else x k + θ • (x k - x (k - 1))),
+            y (k + 1) - yStar⟫) →
+      (∀ k < T,
+        g (x (k + 1)) - g xStar + (μg / 2) * ‖x (k + 1) - xStar‖ ^ 2 ≤
+          ⟪(1 / τ) • (x k - x (k + 1)) - Kstar (y (k + 1)), x (k + 1) - xStar⟫) →
+      (1 + τ * μg) * (‖x T - xStar‖ ^ 2 / (2 * τ)) +
+        (1 + σ * μf - τ * σ * L ^ 2) * (‖y T - yStar‖ ^ 2 / (2 * σ)) ≤
+        θ ^ (T - 1) * (‖x 0 - xStar‖ ^ 2 / (2 * τ) + ‖y 0 - yStar‖ ^ 2 / (2 * σ)))
+
+theorem monge_kantorovich_assignment_and_birkhoff :
+    (∀ {n : ℕ} (C P : Matrix (Fin n) (Fin n) ℝ) (u v : Fin n → ℝ),
+      M53.IsDoublyStoch P → (∀ i j : Fin n, u i + v j ≤ C i j) →
+      (∑ i : Fin n, u i) + (∑ j : Fin n, v j) ≤ assignCost C P ∧
+      (assignCost C P = (∑ i : Fin n, u i) + (∑ j : Fin n, v j) ↔
+        ∀ i j : Fin n, 0 < P i j → C i j = u i + v j)) ∧
+    (∀ {n : ℕ} (C P : Matrix (Fin n) (Fin n) ℝ),
+      1 ≤ n → M53.IsDoublyStoch P →
+      ∃ σ : Equiv.Perm (Fin n), assignCost C (M53.permMat σ) ≤ assignCost C P) ∧
+    (∀ {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ),
+      1 ≤ n →
+      ∃ σStar : Equiv.Perm (Fin n),
+        ∀ P : Matrix (Fin n) (Fin n) ℝ, M53.IsDoublyStoch P →
+          assignCost C (M53.permMat σStar) ≤ assignCost C P) ∧
+    (∀ {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) (u v : Fin n → ℝ)
+      (S T : Finset (Fin n)) (δ : ℝ),
+      (∀ i j : Fin n, u i + v j ≤ C i j) →
+      (∀ i ∈ S, ∀ j : Fin n, u i + v j = C i j → j ∈ T) →
+      0 < δ →
+      (∀ i ∈ S, ∀ j ∉ T, δ ≤ C i j - u i - v j) →
+      let u' : Fin n → ℝ := fun i => if i ∈ S then u i + δ else u i
+      let v' : Fin n → ℝ := fun j => if j ∈ T then v j - δ else v j
+      (∀ i j : Fin n, u' i + v' j ≤ C i j) ∧
+      (∀ i j : Fin n, (i ∈ S ↔ j ∈ T) → (u' i + v' j = C i j ↔ u i + v j = C i j)) ∧
+      ((∑ i : Fin n, u' i) + (∑ j : Fin n, v' j)) -
+        ((∑ i : Fin n, u i) + (∑ j : Fin n, v j)) =
+        δ * ((S.card : ℝ) - (T.card : ℝ)) ∧
+      (T.card < S.card →
+        (∑ i : Fin n, u i) + (∑ j : Fin n, v j) <
+          (∑ i : Fin n, u' i) + (∑ j : Fin n, v' j)))
+
+theorem selfconc_bregman_pdhg_assign_o56_witness :
+    (let A : Fin 4 → Fin 2 → ℝ := ![![1, 0], ![-1, 0], ![0, 1], ![0, -1]]
+     let b : Fin 4 → ℝ := ![1, 1, 1, 1]
+     polyBarrier A b ![0, 0] = 0 ∧
+     polyBarrierGrad A b ![0, 0] = 0 ∧
+     polyBarrierHess A b ![0, 0] = (2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) ∧
+     IsSPD (polyBarrierHess A b ![0, 0]) ∧
+     polyBarrier A b ![0, 0] < polyBarrier A b ![1 / 2, 0]) ∧
+    (Real.sqrt (2 * (100 : ℝ) * Real.log 8) < Real.sqrt (2 * (8 : ℝ) * 100)) ∧
+    ((∀ x y : ℝ, (1 / 2 : ℝ) * (x ^ 2 + y ^ 2) ≤ pdhgMetric (1 / 2) (1 / 2) LinearMap.id x y) ∧
+     pdhgMetric 2 2 LinearMap.id (1 : ℝ) (1 : ℝ) = -1 / 2) ∧
+    (let C : Matrix (Fin 3) (Fin 3) ℝ := ![![4, 1, 3], ![2, 0, 5], ![3, 2, 2]]
+     let u : Fin 3 → ℝ := ![1, 0, 1]
+     let v : Fin 3 → ℝ := ![2, 0, 1]
+     let σ : Equiv.Perm (Fin 3) := Equiv.swap 0 1
+     (∀ i j : Fin 3, u i + v j ≤ C i j) ∧
+     (∑ i : Fin 3, u i) + (∑ j : Fin 3, v j) = 5 ∧
+     assignCost C (M53.permMat σ) = 5 ∧
+     ∀ P : Matrix (Fin 3) (Fin 3) ℝ, M53.IsDoublyStoch P →
+       assignCost C (M53.permMat σ) ≤ assignCost C P)
 
 ```

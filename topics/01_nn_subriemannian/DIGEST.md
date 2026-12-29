@@ -7650,3 +7650,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 249 个 Lean 文件，开辟全新 `D-20` 前沿！已队列化 `O56` [`O-20` — **第 250 个 Lean 文件里程碑！**：多维自协调牛顿法与解析中心（闭合 `O48` 1D 缺口）、一般 Bregman OMD 与指数梯度（跨支柱 `O56 × D40`）、Chambolle–Pock PDHG 原始–对偶收敛（闭合 `O-12` 缺口），以及 Monge–Kantorovich 精确分配整数性与匈牙利对偶（跨支柱 `O56 × M53`）]！**）。
 ---
 
+## 2026-12-29 · O56 验真卡片：【🎉 **第 250 个 Lean 文件里程碑！** 开辟 `O-20` 并收官 Tier-20 四重奏 `{M-20, A-20, D-20, O-20}`！】多维自协调牛顿法与解析中心（闭合 `O48` 1D 缺口）、一般 Bregman OMD 与指数梯度（跨支柱 `O56 × D40`）、Chambolle–Pock PDHG 原始–对偶收敛（闭合 `O-12` 缺口），以及 Monge–Kantorovich 精确分配整数性与匈牙利对偶（跨支柱 `O56 × M53`）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5/5 公开主定理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**，仅 5 处无害 `unusedSimpArgs`/未使用变量提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52426377499` / `job 162174806168` / `commit f747890`，`7995/7995` jobs，`O56` **`40s`**，`TheoryLab` **`3.0s`**，`check_integrity.py` **250** 文件通过，`Checked 2393 declarations (visited 70896 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **5/5 逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O56SelfConcBregmanPDHGAndAssignment.lean`
+
+### 一句话白话
+**纪念第 250 个 Lean 文件里程碑，收官 Tier-20 四重奏！一次性锁死四大优化与对偶基石（打通 3 条跨支柱桥、闭合 2 个历史缺口）：① 闭合 `O48` 的 1D 缺口——多维矩阵 Hessian 自协调 Dikin 椭球 Loewner 夹心 `(1 - r)² H(x) ⪯ H(x+v) ⪯ (1 - r)⁻² H(x)`、零谱定理 3 行对称差分界、阻尼牛顿全局下降 `≤ -ω(λ) ≤ -λ²/(2(1+λ))`、全牛顿二次收敛 `λ⁺ ≤ (λ/(1 - λ))²`（阈值 `(3 - √5)/2`），以及多面体对数障碍函数多线性自协调、SPD 与解析中心严格全局唯一；② 跨支柱 `O56 × D40`——任意实内积空间 Bregman 三点恒等式、广义勾股投影、一般对偶范数 OMD 遗憾界与 `O(1/√T)` 批量镜像下降，以及复用 `D40.finite_pinsker` 的单纯形指数梯度（EG/Hedge）`G_∞ √(2 T log d)` 遗憾界（对所有 `d ≥ 2` 严格打败 `L₂`-OGD 的 `G_∞ √(2 d T)`！）；③ 闭合 `O-12` 缺口——任意 `(E, F)` 上的 Chambolle–Pock (2011) PDHG 度量强制性（`τ σ L² < 1` vs `> 1` 失效见证）、`θ = 1` 外推精确望远镜求和与遍历 `O(1/T)` 原始–对偶拉格朗日间隙，以及强凸 `(μ_g, μ_{f*})` 下的线性收敛；④ 跨支柱 `O56 × M53`——复用 `M53.birkhoff_von_neumann` 锁死 Monge–Kantorovich 线性分配弱对偶、互补松弛 `iff`、零整数性间隙（最优值必在置换矩阵处取到！），以及匈牙利/Egerváry 对偶势更新增益 `δ(|S| - |T|) > 0`！**
+
+### 成立前提（与诚实审阅注记）
+- **定理 4（`O56 × M53` 分配整数性与匈牙利对偶）`MATCHES` 逐字满分**，且 **定理 2(4)（`O56 × D40` 指数梯度）比队列更强（`d ≥ 3 → d ≥ 2`）**！形式化过程中 Lean 4 真刀真枪抓出了 **3 个真实数学细节**：
+  - ① **多维 Dikin 下界**：对一般方向 `w ≠ v`，精确普适下界是 `(1 - r)² H(x)`（而非仅 `w = v` 成立的 `H(x)/(1+r)²`）；
+  - ② **PDHG 失稳平衡向量**：`τ σ L² > 1` 时的精确最优反例取 `y₀ = (√(σ/τ)/L) • K x₀`（与此前草稿倒数相反！）；
+  - ③ **PDHG 强凸因子 2**：在标准 `(μ/2) ‖·‖²` 强凸约定下，精确收缩条件为 `1 ≤ θ (1 + τ μ_g)`、`1 ≤ θ (1 + σ μ_f)`（而非省略 `1/2` 约定下的 `1 + 2 τ μ_g`！）。
+- 另有 3 条透明打包注记：定理 2(2)-(3) 显式要求半范数对称性 `pNorm (-a) = pNorm a` 与 `0 ≤ dNorm a`（`C`、`hL` 分别为未使用的签名占位参数）；定理 1(1) 在证明内部自动构造 `φv' ` 的连续延拓原函数 `φv` 来调用 `O48.sc_hessian_sandwich_pos`；见证 (1) 验证了 `polyBarrier = 0, grad = 0, H = 2 I₂, IsSPD, 严格极小`，未单列对称性平凡推论 `D³ = 0`。
+
+### 极简具体例子（`selfconc_bregman_pdhg_assign_o56_witness`）
+- **2D 方盒 `[-1, 1]²` 对数障碍**：中心 `(0, 0)` 处函数值 `0`、梯度 `0`、Hessian 精确为 `2 I₂`（SPD），严格低于偏移点 `(1/2, 0)` 的 `-log(3/4) > 0`。
+- **`d = 8, T = 100` 指数梯度 vs OGD**：`√(200 log 8) < √1600 = 40`！
+- **1D 双线性 PDHG (`K = 1, L = 1`)**：`τ = σ = 1/2`（`τ σ L² = 1/4 < 1`）满足 `pdhgMetric ≥ ½(x² + y²)` 正定；`τ = σ = 2`（`4 > 1`）在 `(1, 1)` 处精确为 `-1/2 < 0` 失稳！
+- **`3 × 3` 线性分配**：`C = [[4,1,3],[2,0,5],[3,2,2]]`，对偶势 `u = (1, 0, 1), v = (2, 0, 1)` 处处可行且总和为 `5`，置换 `0 ↔ 1` 精确取到总成本 `5`，证明全局最优且零整数性间隙！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O56SelfConcBregmanPDHGAndAssignment.lean` **5/5 公开定理**，0 `sorry`、0 错误、0 自定义公理）：`multidim_self_concordant_newton_and_barrier`、`bregman_omd_and_exponentiated_gradient`、`chambolle_pock_pdhg_and_saddle_gap`、`monge_kantorovich_assignment_and_birkhoff`、`selfconc_bregman_pdhg_assign_o56_witness`。
+- **Kernel 公理核查**：CI 全库 **`2393`** 条声明（`70896` 常量），`O56` 新增 **`5/5`**（`2388 + 5 = 2393`），逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**🎉 第 250 个 Lean 文件里程碑！开辟 `O-20` 并完成 Tier-20 四重奏 `{M-20, A-20, D-20, O-20}`！已队列化 `M56` [`M-21`：开启 Tier-21！二元线性码与精确 MacWilliams 恒等式（闭合 `M-16` 缺口）、Alon 组合零点定理 + Chevalley–Warning + Cauchy–Davenport（闭合 `M-17` 缺口）、Le Cam Poisson 逼近 `∑ p_i²` + Stein 恒等式 + Laurent–Massart `χ²_d` 尾界，以及 Efron–Stein 方差不等式 + Paley–Zygmund + Bhatia–Davis]！**）。
+---
+

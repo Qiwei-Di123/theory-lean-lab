@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `98d6c1e`, committed `2026-12-29 00:49:04 +0000`)
-- **Generated**: `2026-12-29 01:02 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 249 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `249` Lean files (`212,011` lines), **`1548`** public `theorem` declarations, **`836`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=54 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f747890`, committed `2026-12-29 01:36:04 +0000`)
+- **Generated**: `2026-12-29 01:41 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 250 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `250` Lean files (`214,005` lines), **`1553`** public `theorem` declarations, **`836`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=55 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -201,6 +201,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`M-20`** | `M` | Shearer–Han / Loomis–Whitney Entropy & Projection Bounds, Complete Rényi Divergence Theory & DPI (`M45` Closed!), Kiefer–Wolfowitz Equivalence (`M55 × O55`), and Kirchhoff Matrix-Tree & Cayley `n^{n-2}` | 🟡 PROTOTYPE | `M55` (247th Lean file, **2,378 verified declarations!** — opens Tier-20!) — arbitrary finite joint distribution `p : (Fin n → α) → ℝ` & `k`-fold cover **Shearer's entropy lemma**, **Han's inequality**, zero-prob-safe subadditivity & independence `iff`, generalized **Box Theorem**, & **Loomis–Whitney** `|A|^{n-1} ≤ ∏ |π_{-i}(A)|`; **complete Rényi divergence** closing `M45`'s RDP DPI & `α ∈ (0, 1)` gaps (`D_α ≥ 0, = 0 ↔ p = q`, monotonicity across `(0,1) ∪ {1} ∪ (1,∞)`, `α → 1` KL & `α → +∞` `D_∞` limits, `α = 1/2` Bhattacharyya & `α = 2` `χ²` bridges, product additivity, & full finite Markov-kernel **DPI** for ALL `α > 0, α ≠ 1`); cross-pillar **`M55 × O55` Kiefer–Wolfowitz (1960)** reusing Byrd–Nocedal & Matrix Determinant Lemma (existence, `D-opt ↔ G-opt ↔ max leverage ≤ d`, complementary slackness, unique `M(w*)`, trace `d`, & unique min-volume centered ellipsoid `d⁻¹ M(w*)⁻¹`); self-contained rectangular Cauchy–Binet, reduced-incidence unimodularity (`det² = 1 ↔ IsSpanningTree`), **weighted Kirchhoff Matrix-Tree Theorem** (all `k`, real `w`), & **Cayley's `n^{n-2}`** (all `n ≥ 2`); plus `{0,1}³` vs diagonal, `(1/4, 3/4)` Rényi chain, equilateral triangle `d=2, m=3`, `K₄ = 16` & weighted `K₃` witnesses. Gap: continuous/differential-entropy Loomis–Whitney & Brascamp–Lieb, `MeasureTheory` Lebesgue Rényi DPI, & asymptotic optimality of randomized design rounding. |
 | **`A-20`** | `A` | Hyperbolic / Poincaré Ball & Gromov `2 log 2`-Hyperbolicity, Converse Cayley `O(n) \ {-1} → so(n)` (`A55` Closed!) + Rodrigues & Quaternion `S³ → SO(3)`, Stiefel/Grassmannian (`A56 × C01`), & Chebyshev Minimax / Christoffel–Darboux | 🟡 PROTOTYPE | `A56` (248th Lean file, **2,383 verified declarations!**) — Minkowski `lorentzInner`, hyperboloid `ℍ^d`, reversed CS, explicit Lorentz boost, full metric axioms (incl. triangle inequality), exact stereographic isometry `ℍ^d ↔ 𝔹^d` recovering Poincaré distance, exact hyperbolic Ptolemy via Euclidean inversion, **Gromov `2 log 2`-hyperbolicity of `ℍ^d` for ALL `d`** vs `0`-hyperbolic star trees vs `ℝ²` impossibility for ALL `δ ≥ 0`; reuses `A55.cayley` to close **`A55`'s converse-Cayley gap**, Lie isomorphism `(ℝ³, ×) ≃ so(3)`, Rodrigues `SO(3)` formula, & unit quaternion `S³ → SO(3)` double cover (exact kernel `{±1}`, fiber `{±q}`, Rodrigues bridge); Stiefel `St(n, p)` tangent projection & rectangular Polar/Procrustes optimality (unique when `S` SPD), Grassmannian `Gr(n, p)` `O(p)` gauge equivalence, chordal metric `d_Gr² = p - ‖Uᵀ V‖_F² ∈ [0, p]` with triangle inequality, & **`A56 × C01`** vertical-horizontal splitting; `T_n(cos θ) = cos(n θ)`, full **Chebyshev monic minimax & uniqueness** (ALL `n ≥ 1`), exterior growth extremality `|p(y)| ≤ |T_n(y)|`, exact **Christoffel–Darboux** telescoping & confluent identities (simple real roots), & discrete Chebyshev–Gauss orthogonality (ALL `N ≥ 1, i, j < N`); plus `x = 1/2` in `𝔹¹`, `90°` `z`-rotation quaternion, `Gr(3,1)`, & `T₂`/`N=2` witnesses. Gap: surjectivity `SO(3) → S³/{±1}` explicitly packed, sharp Gromov constant `δ = log(1 + √2)` for `ℍ^d`, geodesic/exponential map on `St(n, p)`, & continuous weighted `L²` orthogonal polynomial completeness. |
 | **`D-20`** | `D` | Burgers Shocks / Lax–Kružkov Entropy / Harten TVD, Bendixson–Dulac / Van der Pol `r* = 2` / Hyperbolic Shadowing, Measure-Theoretic Poincaré–Hopf–Rotation (`D56 × D54`), & Fisher / ESS / Wright–Fisher / Kimura / Peskun MCMC (`D56 × D45`) | 🟡 PROTOTYPE | `D56` (249th Lean file, **2,388 verified declarations!**) — Burgers characteristic blowup `t* = -1/m` vs `m ≥ 0` smoothness, exact Rankine–Hugoniot speed `iff`, Lax entropy `iff uR < uL` (any strictly convex `C¹` flux), Kružkov/Lax FTC identity & sign separation, rarefaction fan PDE & `-1/3` energy balance, and Harten (1983) periodic `Fin (N+1)` TVD (`C_i + D_i ≤ 1`) + max principle (`C_i + D_{i-1} ≤ 1`); exact 2D rectangle Green–Divergence & Bendixson–Dulac flux exclusion, strict-Lyapunov periodic exclusion, Van der Pol `E' = μ(1-x²)y²` & `∫ = π(1-r²/4)` (`r* = 2`), one-sided expanding & two-sided `ℤ` hyperbolic product Shadowing Lemmas on ANY complete metric space + exact `ℝ` sharpness `ε/(λ-1)`; measure-theoretic Poincaré recurrence (first-return & i.o.), Hopf maximal ergodic inequality `0 ≤ ∫_{E_N} f dμ`, & **`D56 × D54`** Poincaré–Arnold circle rotation number (`1/n` rate, `ρ(f^[k]) = kρ(f)`, `p/q`, irrational no-periodic, monotone semi-conjugacy invariance); Fisher Fundamental Theorem `2 Var_p(Wp) ≥ 0`, ESS KL Lyapunov & punctured-neighborhood strict stability (all `n`, interior/boundary), Hawk–Dove `V = C` bifurcation, Wright–Fisher Binomial moments & Kimura (1962) fixation, **`D56 × D45`** Peskun (1973) Dirichlet/asymptotic-variance MCMC dominance, & MH detailed balance + strict Barker dominance; plus 4 witnesses. Gap: closed Jordan-curve parameterization in Green's theorem, irreducibility/Poisson-existence solver for `I - P_i`, and nonlinear Van der Pol Poincaré–Bendixson existence of the limit cycle. |
+| **`O-20`** | `O` | Multi-D Self-Concordant Newton & Analytic Center (`O48` Closed!), Bregman OMD / Exponentiated Gradient (`O56 × D40`), Chambolle–Pock PDHG (`O-12` Closed!), & Birkhoff Assignment Integrality (`O56 × M53`) — **250th Lean File!** | 🟡 PROTOTYPE | `O56` (250th Lean file milestone, **2,393 verified declarations!** — completes Tier-20 quartet `{M-20, A-20, D-20, O-20}`!) — multi-D matrix-Hessian Dikin Loewner sandwich `(1-r)² H(x) ⪯ H(x+v) ⪯ (1-r)⁻² H(x)` (all `w`), zero-spectral 3-line difference bound, damped-Newton decrease `≤ -ω(λ) ≤ -λ²/(2(1+λ))` (reusing `O48`), full-Newton quadratic contraction `λ⁺ ≤ (λ/(1-λ))²` (`< λ` for `0 < λ < (3-√5)/2`), polyhedral log-barrier multilinear SC `|D³| ≤ 2 ‖v‖_H ‖w‖_H²`, SPD Hessian & strict analytic-center uniqueness; arbitrary-`E` Bregman 3-point identity, Pythagorean projection, universal `μ`-SC OMD regret & `O(1/√T)` batch mirror descent, & **`O56 × D40`** simplex Exponentiated Gradient `G_∞ √(2 T log d)` strictly beating `L₂`-OGD `G_∞ √(2 d T)` (all `d ≥ 2`, via `D40.finite_pinsker`); closing `O-12`'s explicit gap: arbitrary `(E, F)` Chambolle–Pock PDHG metric coercivity (`τ σ L² < 1`) vs failure (`τ σ L² > 1`), exact `θ = 1` telescoping & ergodic `O(1/T)` Lagrangian gap, & linear convergence under `(μ_g, μ_{f*})` SC (`1 + τ μ_g`, `1 + σ μ_f`); **`O56 × M53`** Monge–Kantorovich weak duality & CS `iff`, zero-integrality-gap Birkhoff permutation attainment (reusing `M53.birkhoff_von_neumann`), & Hungarian dual update gain `δ(|S| - |T|)`; plus 4 witnesses. Gap: full matrix-Hessian IFT analytic-center existence, continuous-time mirror-flow ODE limits, and full augmenting-path termination loop for the Hungarian algorithm. |
 
 
 ---
@@ -298,7 +299,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A55`** (4 thms): A55 (`A-19` | NEW Level-2 Frontier: Cellular Sheaf Laplacians & Anti-Oversmoothing, 1-Lipschitz Orthogonal Lay…
 - **`A56`** (5 thms): A56 (`A-20` | NEW Level-2 Frontier: Hyperbolic / Poincaré Ball & Gromov `2 log 2`-Hyperbolicity, Converse Cayl…
 
-### Pillar 3 (`O`) — Optimizers & Large-Step Stability (54 modules)
+### Pillar 3 (`O`) — Optimizers & Large-Step Stability (55 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -353,6 +354,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O53`** (6 thms): O53 (`O-17` | NEW Level-2 Frontier: EXP3 Adversarial Bandits, SVRG Variance Reduction, Zeroth-Order Smoothing …
 - **`O54`** (5 thms): O54 (`O-18` | NEW Level-2 Frontier: Conjugate Gradient & `A45` Chebyshev Rate, Randomized Kaczmarz & Alternati…
 - **`O55`** (5 thms): O55 (`O-19` | NEW Level-2 Frontier: Sherman–Morrison–Woodbury & BFGS Quasi-Newton, Sinkhorn–Knopp Hilbert Cont…
+- **`O56`** (5 thms): O56 (`O-20` — **250th Lean File Milestone**, Completing Tier-20 Quartet `{M-20, A-20, D-20, O-20}`!)
 
 ### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (54 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -469,6 +471,231 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `O56` — O56 (`O-20` — **250th Lean File Milestone**, Completing Tier-20 Quartet `{M-20, A-20, D-20, O-20}`!)
+*File*: `TheoryLab/NNSubRiemannian/O56SelfConcBregmanPDHGAndAssignment.lean` (1994 lines | 5 theorems, 0 lemmas, 12 defs)
+
+```lean
+theorem multidim_self_concordant_newton_and_barrier :
+    (∀ {n : ℕ} (H : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
+      (D3 : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ) → ℝ)
+      (x v : Fin n → ℝ) (φv' φv'' : ℝ → ℝ),
+      IsSPD (H x) →
+      quadNorm (H x) v < 1 →
+      (∀ t ∈ Set.Icc (0 : ℝ) 1,
+        IsSPD (H (x + t • v)) ∧
+        φv'' t = v ⬝ᵥ (H (x + t • v)).mulVec v ∧
+        HasDerivAt φv' (φv'' t) t ∧
+        HasDerivAt φv'' (D3 (x + t • v) v v) t ∧
+        (∀ w : Fin n → ℝ,
+          HasDerivAt (fun s => w ⬝ᵥ (H (x + s • v)).mulVec w) (D3 (x + t • v) v w) t ∧
+          |D3 (x + t • v) v w| ≤ 2 * quadNorm (H (x + t • v)) v * (w ⬝ᵥ (H (x + t • v)).mulVec w))) →
+      let r := quadNorm (H x) v
+      ∀ w : Fin n → ℝ,
+        (1 - r) ^ 2 * (w ⬝ᵥ (H x).mulVec w) ≤ w ⬝ᵥ (H (x + v)).mulVec w ∧
+        w ⬝ᵥ (H (x + v)).mulVec w ≤ (1 / (1 - r) ^ 2) * (w ⬝ᵥ (H x).mulVec w)) ∧
+    (∀ {n : ℕ} (H : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → ℝ)
+      (φ φ' φ'' φ''' : ℝ → ℝ),
+      IsSPD H →
+      let lam := newtonDec H g
+      let tStar := 1 / (1 + lam)
+      φ' 0 = -(lam ^ 2) → φ'' 0 = lam ^ 2 →
+      O48.IsSelfConcordant1D φ φ' φ'' φ''' (Set.Icc 0 tStar) →
+      ContinuousOn φ' (Set.Icc 0 tStar) → ContinuousOn φ'' (Set.Icc 0 tStar) →
+      φ tStar - φ 0 ≤ -O48.scOmega lam ∧
+      φ tStar - φ 0 ≤ -(lam ^ 2 / (2 * (1 + lam)))) ∧
+    (∀ {n : ℕ} (H0 H1 : Matrix (Fin n) (Fin n) ℝ) (Ht : ℝ → Matrix (Fin n) (Fin n) ℝ)
+      (g0 g1 : Fin n → ℝ),
+      IsSPD H0 → IsSPD H1 →
+      let lam0 := newtonDec H0 g0
+      let d := -(H0⁻¹.mulVec g0)
+      lam0 < 1 →
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, (Ht t).IsSymm ∧
+        ∀ w : Fin n → ℝ,
+          (1 - t * lam0) ^ 2 * (w ⬝ᵥ H0.mulVec w) ≤ w ⬝ᵥ (Ht t).mulVec w ∧
+          w ⬝ᵥ (Ht t).mulVec w ≤ (1 / (1 - t * lam0) ^ 2) * (w ⬝ᵥ H0.mulVec w)) →
+      (∀ w : Fin n → ℝ,
+        (1 - lam0) ^ 2 * (w ⬝ᵥ H0.mulVec w) ≤ w ⬝ᵥ H1.mulVec w) →
+      (∀ w : Fin n → ℝ,
+        ContinuousOn (fun t => w ⬝ᵥ (Ht t - H0).mulVec d) (Set.Icc 0 1) ∧
+        w ⬝ᵥ g1 = ∫ t in (0 : ℝ)..1, w ⬝ᵥ (Ht t - H0).mulVec d) →
+      newtonDec H1 g1 ≤ (lam0 / (1 - lam0)) ^ 2 ∧
+      (0 < lam0 → lam0 < (3 - Real.sqrt 5) / 2 → (lam0 / (1 - lam0)) ^ 2 < lam0)) ∧
+    (∀ {m n : ℕ} (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ) (x : Fin n → ℝ),
+      (∀ i : Fin m, A i ⬝ᵥ x < b i) →
+      (∀ v w : Fin n → ℝ,
+        HasDerivAt (fun t : ℝ => polyBarrier A b (x + t • v)) (polyBarrierGrad A b x ⬝ᵥ v) 0 ∧
+        |polyBarrierD3 A b x v w| ≤
+          2 * quadNorm (polyBarrierHess A b x) v * (w ⬝ᵥ (polyBarrierHess A b x).mulVec w)) ∧
+      ((∀ v : Fin n → ℝ, v ≠ 0 → ∃ i : Fin m, A i ⬝ᵥ v ≠ 0) →
+        IsSPD (polyBarrierHess A b x)) ∧
+      ((∀ v : Fin n → ℝ, v ≠ 0 → ∃ i : Fin m, A i ⬝ᵥ v ≠ 0) →
+        polyBarrierGrad A b x = 0 →
+        ∀ y : Fin n → ℝ, (∀ i : Fin m, A i ⬝ᵥ y < b i) → y ≠ x →
+          polyBarrier A b x < polyBarrier A b y))
+
+theorem bregman_omd_and_exponentiated_gradient :
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (φ : E → ℝ) (g : E → E) (x y z : E),
+      bregman φ g x z + bregman φ g z y - bregman φ g x y = ⟪g y - g z, x - z⟫) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (φ : E → ℝ) (g : E → E) (C : Set E) (u xPlus y : E),
+      (0 ≤ ⟪g xPlus - g y, u - xPlus⟫) →
+      bregman φ g u xPlus + bregman φ g xPlus y ≤ bregman φ g u y) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (φ : E → ℝ) (g : E → E) (pNorm dNorm : E → ℝ) (C : Set E)
+      (grad : ℕ → E) (x : ℕ → E) (u : E) (μ η : ℝ) (T : ℕ),
+      0 < μ → 0 < η → u ∈ C →
+      (∀ a : E, pNorm (-a) = pNorm a) →
+      (∀ a b : E, ⟪a, b⟫ ≤ dNorm a * pNorm b) →
+      (∀ a b : E, (μ / 2) * (pNorm (a - b)) ^ 2 ≤ bregman φ g a b) →
+      (∀ a b : E, 0 ≤ bregman φ g a b) →
+      (∀ t : ℕ, x (t + 1) ∈ C ∧
+        0 ≤ ⟪g (x (t + 1)) - (g (x t) - η • grad t), u - x (t + 1)⟫) →
+      ∑ t ∈ Finset.range T, ⟪grad t, x t - u⟫ ≤
+        bregman φ g u (x 0) / η + (η / (2 * μ)) * ∑ t ∈ Finset.range T, (dNorm (grad t)) ^ 2) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      (φ : E → ℝ) (g : E → E) (pNorm dNorm : E → ℝ) (C : Set E)
+      (f : E → ℝ) (grad : ℕ → E) (x : ℕ → E) (u : E) (μ D0 G : ℝ) (T : ℕ),
+      0 < μ → 0 < D0 → 0 < G → 1 ≤ T → u ∈ C →
+      (∀ a : E, pNorm (-a) = pNorm a) →
+      (∀ a : E, 0 ≤ dNorm a) →
+      (∀ a b : E, ⟪a, b⟫ ≤ dNorm a * pNorm b) →
+      (∀ a b : E, (μ / 2) * (pNorm (a - b)) ^ 2 ≤ bregman φ g a b) →
+      (∀ a b : E, 0 ≤ bregman φ g a b) →
+      bregman φ g u (x 0) ≤ D0 →
+      (∀ t < T, dNorm (grad t) ≤ G ∧ f (x t) - f u ≤ ⟪grad t, x t - u⟫) →
+      let η := Real.sqrt (2 * μ * D0 / ((T : ℝ) * G ^ 2))
+      (∀ t : ℕ, 0 ≤ ⟪g (x (t + 1)) - (g (x t) - η • grad t), u - x (t + 1)⟫) →
+      (∑ t ∈ Finset.range T, (f (x t) - f u)) / (T : ℝ) ≤
+        G * Real.sqrt (2 * D0 / (μ * (T : ℝ)))) ∧
+    (∀ {d T : ℕ} (grad : ℕ → Fin d → ℝ) (u : Fin d → ℝ) (G η : ℝ),
+      0 < d → D40.IsSimplex u → 0 ≤ G → 0 < η →
+      (∀ t < T, ∀ i : Fin d, |grad t i| ≤ G) →
+      ∑ t ∈ Finset.range T, ∑ i : Fin d, grad t i * (egSeq grad η t i - u i) ≤
+        Real.log (d : ℝ) / η + (η / 2) * (T : ℝ) * G ^ 2) ∧
+    (∀ {d T : ℕ} (grad : ℕ → Fin d → ℝ) (u : Fin d → ℝ) (G : ℝ),
+      2 ≤ d → 1 ≤ T → D40.IsSimplex u → 0 < G →
+      (∀ t < T, ∀ i : Fin d, |grad t i| ≤ G) →
+      let ηStar := Real.sqrt (2 * Real.log (d : ℝ) / ((T : ℝ) * G ^ 2))
+      ∑ t ∈ Finset.range T, ∑ i : Fin d, grad t i * (egSeq grad ηStar t i - u i) ≤
+        G * Real.sqrt (2 * (T : ℝ) * Real.log (d : ℝ)) ∧
+      G * Real.sqrt (2 * (T : ℝ) * Real.log (d : ℝ)) <
+        G * Real.sqrt (2 * (d : ℝ) * (T : ℝ)))
+
+theorem chambolle_pock_pdhg_and_saddle_gap :
+    (∀ {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+      (K : E →ₗ[ℝ] F) (τ σ L : ℝ),
+      0 < τ → 0 < σ → 0 ≤ L → (∀ x : E, ‖K x‖ ≤ L * ‖x‖) →
+      ∀ (x : E) (y : F),
+        (1 - Real.sqrt (τ * σ) * L) * (‖x‖ ^ 2 / (2 * τ) + ‖y‖ ^ 2 / (2 * σ)) ≤
+          pdhgMetric τ σ K x y) ∧
+    (∀ {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+      (K : E →ₗ[ℝ] F) (τ σ L : ℝ) (x0 : E),
+      0 < τ → 0 < σ → 0 < L → 1 < τ * σ * L ^ 2 → x0 ≠ 0 → ‖K x0‖ = L * ‖x0‖ →
+      ∃ y0 : F, pdhgMetric τ σ K x0 y0 < 0) ∧
+    (∀ {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+      (g : E → ℝ) (fConj : F → ℝ) (K : E →ₗ[ℝ] F) (Kstar : F →ₗ[ℝ] E)
+      (x : ℕ → E) (y : ℕ → F) (τ σ L : ℝ) (T : ℕ),
+      0 < τ → 0 < σ → 0 ≤ L → τ * σ * L ^ 2 ≤ 1 → 1 ≤ T →
+      (∀ u v, ⟪K u, v⟫ = ⟪u, Kstar v⟫) →
+      (∀ u, ‖K u‖ ≤ L * ‖u‖) →
+      ConvexOn ℝ Set.univ g → ConvexOn ℝ Set.univ fConj →
+      (∀ k < T, ∀ v : F,
+        fConj (y (k + 1)) - fConj v ≤
+          ⟪(1 / σ) • (y k - y (k + 1)) + K (if k = 0 then x 0 else (2 : ℝ) • x k - x (k - 1)),
+            y (k + 1) - v⟫) →
+      (∀ k < T, ∀ u : E,
+        g (x (k + 1)) - g u ≤
+          ⟪(1 / τ) • (x k - x (k + 1)) - Kstar (y (k + 1)), x (k + 1) - u⟫) →
+      ∀ (u : E) (v : F),
+        (∑ k ∈ Finset.range T, (saddleLag g fConj K (x (k + 1)) v -
+            saddleLag g fConj K u (y (k + 1)))) ≤
+          ‖x 0 - u‖ ^ 2 / (2 * τ) + ‖y 0 - v‖ ^ 2 / (2 * σ) -
+            ‖x T - u‖ ^ 2 / (2 * τ) - (1 - τ * σ * L ^ 2) * (‖y T - v‖ ^ 2 / (2 * σ)) ∧
+        saddleLag g fConj K ((1 / (T : ℝ)) • ∑ k ∈ Finset.range T, x (k + 1)) v -
+          saddleLag g fConj K u ((1 / (T : ℝ)) • ∑ k ∈ Finset.range T, y (k + 1)) ≤
+          (‖x 0 - u‖ ^ 2 / (2 * τ) + ‖y 0 - v‖ ^ 2 / (2 * σ)) / (T : ℝ)) ∧
+    (∀ {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+      (g : E → ℝ) (fConj : F → ℝ) (K : E →ₗ[ℝ] F) (Kstar : F →ₗ[ℝ] E)
+      (x : ℕ → E) (y : ℕ → F) (xStar : E) (yStar : F)
+      (τ σ L μg μf θ : ℝ) (T : ℕ),
+      0 < τ → 0 < σ → 0 ≤ L → 0 < μg → 0 < μf →
+      0 < θ → θ < 1 →
+      1 ≤ θ * (1 + τ * μg) → 1 ≤ θ * (1 + σ * μf) → τ * σ * L ^ 2 ≤ 1 →
+      1 ≤ T →
+      (∀ u v, ⟪K u, v⟫ = ⟪u, Kstar v⟫) →
+      (∀ u, ‖K u‖ ≤ L * ‖u‖) →
+      (∀ u v, saddleLag g fConj K xStar v ≤ saddleLag g fConj K u yStar) →
+      (∀ k < T,
+        fConj (y (k + 1)) - fConj yStar + (μf / 2) * ‖y (k + 1) - yStar‖ ^ 2 ≤
+          ⟪(1 / σ) • (y k - y (k + 1)) +
+            K (if k = 0 then x 0 else x k + θ • (x k - x (k - 1))),
+            y (k + 1) - yStar⟫) →
+      (∀ k < T,
+        g (x (k + 1)) - g xStar + (μg / 2) * ‖x (k + 1) - xStar‖ ^ 2 ≤
+          ⟪(1 / τ) • (x k - x (k + 1)) - Kstar (y (k + 1)), x (k + 1) - xStar⟫) →
+      (1 + τ * μg) * (‖x T - xStar‖ ^ 2 / (2 * τ)) +
+        (1 + σ * μf - τ * σ * L ^ 2) * (‖y T - yStar‖ ^ 2 / (2 * σ)) ≤
+        θ ^ (T - 1) * (‖x 0 - xStar‖ ^ 2 / (2 * τ) + ‖y 0 - yStar‖ ^ 2 / (2 * σ)))
+
+theorem monge_kantorovich_assignment_and_birkhoff :
+    (∀ {n : ℕ} (C P : Matrix (Fin n) (Fin n) ℝ) (u v : Fin n → ℝ),
+      M53.IsDoublyStoch P → (∀ i j : Fin n, u i + v j ≤ C i j) →
+      (∑ i : Fin n, u i) + (∑ j : Fin n, v j) ≤ assignCost C P ∧
+      (assignCost C P = (∑ i : Fin n, u i) + (∑ j : Fin n, v j) ↔
+        ∀ i j : Fin n, 0 < P i j → C i j = u i + v j)) ∧
+    (∀ {n : ℕ} (C P : Matrix (Fin n) (Fin n) ℝ),
+      1 ≤ n → M53.IsDoublyStoch P →
+      ∃ σ : Equiv.Perm (Fin n), assignCost C (M53.permMat σ) ≤ assignCost C P) ∧
+    (∀ {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ),
+      1 ≤ n →
+      ∃ σStar : Equiv.Perm (Fin n),
+        ∀ P : Matrix (Fin n) (Fin n) ℝ, M53.IsDoublyStoch P →
+          assignCost C (M53.permMat σStar) ≤ assignCost C P) ∧
+    (∀ {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) (u v : Fin n → ℝ)
+      (S T : Finset (Fin n)) (δ : ℝ),
+      (∀ i j : Fin n, u i + v j ≤ C i j) →
+      (∀ i ∈ S, ∀ j : Fin n, u i + v j = C i j → j ∈ T) →
+      0 < δ →
+      (∀ i ∈ S, ∀ j ∉ T, δ ≤ C i j - u i - v j) →
+      let u' : Fin n → ℝ := fun i => if i ∈ S then u i + δ else u i
+      let v' : Fin n → ℝ := fun j => if j ∈ T then v j - δ else v j
+      (∀ i j : Fin n, u' i + v' j ≤ C i j) ∧
+      (∀ i j : Fin n, (i ∈ S ↔ j ∈ T) → (u' i + v' j = C i j ↔ u i + v j = C i j)) ∧
+      ((∑ i : Fin n, u' i) + (∑ j : Fin n, v' j)) -
+        ((∑ i : Fin n, u i) + (∑ j : Fin n, v j)) =
+        δ * ((S.card : ℝ) - (T.card : ℝ)) ∧
+      (T.card < S.card →
+        (∑ i : Fin n, u i) + (∑ j : Fin n, v j) <
+          (∑ i : Fin n, u' i) + (∑ j : Fin n, v' j)))
+
+theorem selfconc_bregman_pdhg_assign_o56_witness :
+    (let A : Fin 4 → Fin 2 → ℝ := ![![1, 0], ![-1, 0], ![0, 1], ![0, -1]]
+     let b : Fin 4 → ℝ := ![1, 1, 1, 1]
+     polyBarrier A b ![0, 0] = 0 ∧
+     polyBarrierGrad A b ![0, 0] = 0 ∧
+     polyBarrierHess A b ![0, 0] = (2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) ∧
+     IsSPD (polyBarrierHess A b ![0, 0]) ∧
+     polyBarrier A b ![0, 0] < polyBarrier A b ![1 / 2, 0]) ∧
+    (Real.sqrt (2 * (100 : ℝ) * Real.log 8) < Real.sqrt (2 * (8 : ℝ) * 100)) ∧
+    ((∀ x y : ℝ, (1 / 2 : ℝ) * (x ^ 2 + y ^ 2) ≤ pdhgMetric (1 / 2) (1 / 2) LinearMap.id x y) ∧
+     pdhgMetric 2 2 LinearMap.id (1 : ℝ) (1 : ℝ) = -1 / 2) ∧
+    (let C : Matrix (Fin 3) (Fin 3) ℝ := ![![4, 1, 3], ![2, 0, 5], ![3, 2, 2]]
+     let u : Fin 3 → ℝ := ![1, 0, 1]
+     let v : Fin 3 → ℝ := ![2, 0, 1]
+     let σ : Equiv.Perm (Fin 3) := Equiv.swap 0 1
+     (∀ i j : Fin 3, u i + v j ≤ C i j) ∧
+     (∑ i : Fin 3, u i) + (∑ j : Fin 3, v j) = 5 ∧
+     assignCost C (M53.permMat σ) = 5 ∧
+     ∀ P : Matrix (Fin 3) (Fin 3) ℝ, M53.IsDoublyStoch P →
+       assignCost C (M53.permMat σ) ≤ assignCost C P)
+
+```
 
 ### `D56` — D56 (`D-20`): Hyperbolic Conservation Laws & Harten TVD, Bendixson–Dulac / Van der Pol &
 *File*: `TheoryLab/NNSubRiemannian/D56BurgersShadowingErgodicAndPeskun.lean` (2053 lines | 5 theorems, 0 lemmas, 13 defs)
@@ -698,155 +925,5 @@ theorem burgers_shadowing_ergodic_peskun_d56_witness :
      mhKernel π Q 1 0 = 1 / 2 ∧ barker 1 0 = 1 / 3 ∧
      TheoryLab.NNSubRiemannian.D45.dirichlet barker π f <
        TheoryLab.NNSubRiemannian.D45.dirichlet (mhKernel π Q) π f))
-
-```
-
-### `A56` — A56 (`A-20` | NEW Level-2 Frontier: Hyperbolic / Poincaré Ball & Gromov `2 log 2`-Hyperbolicity, Converse Cayley `O(n) \ {-1} → so(n)` [Closing `A55` Gap!] + Rodrigues & Quaternion
-*File*: `TheoryLab/NNSubRiemannian/A56HyperbolicQuaternionStiefelChebyshev.lean` (2527 lines | 5 theorems, 0 lemmas, 28 defs)
-
-```lean
-theorem hyperbolic_lorentz_poincare_and_gromov :
-    (∀ {d : ℕ} (u v w : Fin (d + 1) → ℝ),
-      IsHyperboloid u → IsHyperboloid v → IsHyperboloid w →
-      lorentzInner u v ≤ -1 ∧
-      0 ≤ hypDist u v ∧ (hypDist u v = 0 ↔ u = v) ∧
-      hypDist u v = hypDist v u ∧
-      hypDist u w ≤ hypDist u v + hypDist v w) ∧
-    (∀ {d : ℕ} (u : Fin (d + 1) → ℝ), IsHyperboloid u →
-      ∑ i : Fin d, (lorentzToPoincare u i) ^ 2 < 1 ∧
-      poincareToLorentz (lorentzToPoincare u) = u) ∧
-    (∀ {d : ℕ} (x y : Fin d → ℝ),
-      ∑ i : Fin d, x i ^ 2 < 1 → ∑ i : Fin d, y i ^ 2 < 1 →
-      IsHyperboloid (poincareToLorentz x) ∧
-      lorentzToPoincare (poincareToLorentz x) = x ∧
-      hypDist (poincareToLorentz x) (poincareToLorentz y) = poincareDist x y) ∧
-    (∀ {d : ℕ} (u v z w : Fin (d + 1) → ℝ),
-      IsHyperboloid u → IsHyperboloid v → IsHyperboloid z → IsHyperboloid w →
-      Real.sinh (hypDist u z / 2) * Real.sinh (hypDist v w / 2) ≤
-        Real.sinh (hypDist u v / 2) * Real.sinh (hypDist z w / 2) +
-        Real.sinh (hypDist u w / 2) * Real.sinh (hypDist v z / 2)) ∧
-    (∀ {d : ℕ} (u v z w : Fin (d + 1) → ℝ),
-      IsHyperboloid u → IsHyperboloid v → IsHyperboloid z → IsHyperboloid w →
-      hypDist u z + hypDist v w ≤
-        max (hypDist u v + hypDist z w) (hypDist u w + hypDist z v) + 4 * Real.log 2) ∧
-    (∀ {k : ℕ} (w : Fin k → ℝ), (∀ i, 0 ≤ w i) → IsGromovHyperbolic (starDist w) 0) ∧
-    (∀ δ : ℝ, 0 ≤ δ → ¬ IsGromovHyperbolic eucDist2 δ)
-
-theorem converse_cayley_rodrigues_and_quaternion_so3 :
-    (∀ {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ),
-      Qᵀ * Q = 1 → IsUnit (1 + Q) →
-      let A := A55.cayley Q
-      Aᵀ = -A ∧ IsUnit (1 + A) ∧ A55.cayley A = Q ∧ Q.det = 1) ∧
-    (∀ u v : Fin 3 → ℝ,
-      (hat3 u)ᵀ = -hat3 u ∧
-      (hat3 u).mulVec v = cross3 u v ∧
-      hat3 u * hat3 v - hat3 v * hat3 u = hat3 (cross3 u v)) ∧
-    (∀ A : Matrix (Fin 3) (Fin 3) ℝ, Aᵀ = -A → ∃! u : Fin 3 → ℝ, hat3 u = A) ∧
-    (∀ (u : Fin 3 → ℝ) (θ θ₁ θ₂ : ℝ), u ⬝ᵥ u = 1 →
-      (∀ v : Fin 3 → ℝ, (rodrigues u θ).mulVec v =
-        Real.cos θ • v + Real.sin θ • cross3 u v + ((1 - Real.cos θ) * (u ⬝ᵥ v)) • u) ∧
-      (rodrigues u θ)ᵀ * rodrigues u θ = 1 ∧ (rodrigues u θ).det = 1 ∧
-      rodrigues u 0 = 1 ∧
-      rodrigues u θ₁ * rodrigues u θ₂ = rodrigues u (θ₁ + θ₂) ∧
-      (rodrigues u θ).mulVec u = u ∧
-      (rodrigues u θ).trace = 1 + 2 * Real.cos θ) ∧
-    (∀ p q : Quat4,
-      qNormSq (qMul p q) = qNormSq p * qNormSq q ∧
-      quatToMat (qMul p q) = quatToMat p * quatToMat q) ∧
-    (∀ q : Quat4, qNormSq q = 1 →
-      (quatToMat q)ᵀ * quatToMat q = 1 ∧ (quatToMat q).det = 1 ∧
-      (quatToMat q = 1 ↔ q = (1, 0, 0, 0) ∨ q = (-1, 0, 0, 0))) ∧
-    (∀ q₁ q₂ : Quat4, qNormSq q₁ = 1 → qNormSq q₂ = 1 →
-      (quatToMat q₁ = quatToMat q₂ ↔ q₁ = q₂ ∨ q₁ = qNeg q₂)) ∧
-    (∀ (u : Fin 3 → ℝ) (θ : ℝ), u ⬝ᵥ u = 1 →
-      quatToMat (Real.cos (θ / 2), Real.sin (θ / 2) * u 0,
-        Real.sin (θ / 2) * u 1, Real.sin (θ / 2) * u 2) = rodrigues u θ)
-
-theorem stiefel_and_grassmannian_geometry :
-    (∀ {n p : ℕ} (U G H Z : Matrix (Fin n) (Fin p) ℝ),
-      IsStiefel U →
-      IsStiefelTan U (stiefelProj U G) ∧
-      stiefelProj U (stiefelProj U G) = stiefelProj U G ∧
-      frobInner (stiefelProj U G) H = frobInner G (stiefelProj U H) ∧
-      (IsStiefelTan U Z →
-        frobInner (G - stiefelProj U G) Z = 0 ∧
-        frobInner G Z = frobInner (stiefelProj U G) Z) ∧
-      frobNormSq G = frobNormSq (stiefelProj U G) + frobNormSq (G - stiefelProj U G)) ∧
-    (∀ {n p : ℕ} (Q W : Matrix (Fin n) (Fin p) ℝ) (S : Matrix (Fin p) (Fin p) ℝ),
-      IsStiefel Q → IsStiefel W → S.IsHermitian →
-      (∀ v : Fin p → ℝ, 0 ≤ v ⬝ᵥ S.mulVec v) →
-      frobNormSq (Q - Q * S) ≤ frobNormSq (W - Q * S) ∧
-      ((∀ v : Fin p → ℝ, v ≠ 0 → 0 < v ⬝ᵥ S.mulVec v) →
-        (frobNormSq (Q - Q * S) = frobNormSq (W - Q * S) ↔ W = Q))) ∧
-    (∀ {n p : ℕ} (U V : Matrix (Fin n) (Fin p) ℝ) (R : Matrix (Fin p) (Fin p) ℝ),
-      Rᵀ * R = 1 → (U * R) * (U * R)ᵀ = U * Uᵀ) ∧
-    (∀ {n p : ℕ} (U V : Matrix (Fin n) (Fin p) ℝ),
-      IsStiefel U → IsStiefel V →
-      (U * Uᵀ = V * Vᵀ ↔ ∃ R : Matrix (Fin p) (Fin p) ℝ, Rᵀ * R = 1 ∧ V = U * R)) ∧
-    (∀ {n p : ℕ} (U V W : Matrix (Fin n) (Fin p) ℝ),
-      IsStiefel U → IsStiefel V → IsStiefel W →
-      grassDistSq U V = (p : ℝ) - frobNormSq (Uᵀ * V) ∧
-      0 ≤ grassDistSq U V ∧ grassDistSq U V ≤ (p : ℝ) ∧
-      (grassDistSq U V = 0 ↔ U * Uᵀ = V * Vᵀ) ∧
-      (grassDistSq U V = (p : ℝ) ↔ Uᵀ * V = 0) ∧
-      Real.sqrt (grassDistSq U W) ≤ Real.sqrt (grassDistSq U V) + Real.sqrt (grassDistSq V W)) ∧
-    (∀ {n p : ℕ} (U Z : Matrix (Fin n) (Fin p) ℝ),
-      IsStiefel U → IsStiefelTan U Z →
-      let Vpart := U * (Uᵀ * Z)
-      let Hpart := Z - Vpart
-      Z = Vpart + Hpart ∧ (Uᵀ * Z)ᵀ = -(Uᵀ * Z) ∧ Uᵀ * Hpart = 0 ∧
-      frobInner Vpart Hpart = 0)
-
-theorem chebyshev_minimax_and_christoffel_darboux :
-    (∀ (n : ℕ) (θ : ℝ), (chebT n).eval (Real.cos θ) = Real.cos ((n : ℝ) * θ)) ∧
-    (∀ n : ℕ, 1 ≤ n →
-      (chebT n).natDegree = n ∧ (chebT n).leadingCoeff = (2 : ℝ) ^ (n - 1) ∧
-      (∀ x ∈ Set.Icc (-1 : ℝ) 1, |(chebT n).eval x| ≤ 1) ∧
-      (∀ k : ℕ, k ≤ n → (chebT n).eval (Real.cos ((k : ℝ) * Real.pi / n)) = (-1 : ℝ) ^ k)) ∧
-    (∀ (n : ℕ) (p : Polynomial ℝ), 1 ≤ n → p.Monic → p.natDegree = n →
-      (∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 / (2 : ℝ) ^ (n - 1) ≤ |p.eval x|) ∧
-      ((∀ x ∈ Set.Icc (-1 : ℝ) 1, |p.eval x| ≤ 1 / (2 : ℝ) ^ (n - 1)) →
-        p = Polynomial.C (1 / (2 : ℝ) ^ (n - 1)) * chebT n)) ∧
-    (∀ (n : ℕ) (p : Polynomial ℝ) (y : ℝ), 1 ≤ n → p.natDegree ≤ n →
-      (∀ x ∈ Set.Icc (-1 : ℝ) 1, |p.eval x| ≤ 1) → 1 ≤ |y| →
-      |p.eval y| ≤ |(chebT n).eval y|) ∧
-    (∀ (α β : ℕ → ℝ) (h0 : ℝ), 0 < h0 → (∀ k : ℕ, 0 < β (k + 1)) →
-      ∀ (n : ℕ) (x y : ℝ),
-        (x - y) * ∑ k ∈ Finset.range (n + 1),
-            (orthPoly α β k).eval x * (orthPoly α β k).eval y / orthNorm h0 β k =
-          ((orthPoly α β (n + 1)).eval x * (orthPoly α β n).eval y -
-            (orthPoly α β n).eval x * (orthPoly α β (n + 1)).eval y) / orthNorm h0 β n) ∧
-    (∀ (α β : ℕ → ℝ) (h0 : ℝ), 0 < h0 → (∀ k : ℕ, 0 < β (k + 1)) →
-      ∀ (n : ℕ) (x : ℝ),
-        0 < ∑ k ∈ Finset.range (n + 1), ((orthPoly α β k).eval x) ^ 2 / orthNorm h0 β k ∧
-        ∑ k ∈ Finset.range (n + 1), ((orthPoly α β k).eval x) ^ 2 / orthNorm h0 β k =
-          ((orthPoly α β (n + 1)).derivative.eval x * (orthPoly α β n).eval x -
-            (orthPoly α β n).derivative.eval x * (orthPoly α β (n + 1)).eval x) /
-              orthNorm h0 β n ∧
-        ((orthPoly α β (n + 1)).eval x = 0 → (orthPoly α β (n + 1)).derivative.eval x ≠ 0)) ∧
-    (∀ (N i j : ℕ), 1 ≤ N → i < N → j < N →
-      ∑ k : Fin N,
-        (chebT i).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / (2 * N))) *
-        (chebT j).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / (2 * N))) =
-        if i = j then (if i = 0 then (N : ℝ) else (N : ℝ) / 2) else 0)
-
-theorem hyperbolic_quat_stiefel_cheb_a56_witness :
-    (let x : Fin 1 → ℝ := ![1 / 2]
-     poincareToLorentz x = ![5 / 3, 4 / 3] ∧
-     hypDist (Fin.cons 1 (fun _ => 0)) (poincareToLorentz x) = Real.log 3) ∧
-    (let e2 : Fin 3 → ℝ := ![0, 0, 1]
-     rodrigues e2 (Real.pi / 2) = ![![0, -1, 0], ![1, 0, 0], ![0, 0, 1]] ∧
-     quatToMat (Real.sqrt 2 / 2, 0, 0, Real.sqrt 2 / 2) = rodrigues e2 (Real.pi / 2) ∧
-     (rodrigues e2 (Real.pi / 2)).trace = 1) ∧
-    (let U : Matrix (Fin 3) (Fin 1) ℝ := ![![1], ![0], ![0]]
-     let V : Matrix (Fin 3) (Fin 1) ℝ := ![![0], ![1], ![0]]
-     grassDistSq U V = 1) ∧
-    ((chebT 2).eval 1 = 1 ∧ (chebT 2).eval 0 = -1 ∧ (chebT 2).eval (-1) = 1 ∧
-     (chebT 2).eval 2 = 7 ∧
-     (∑ k : Fin 2,
-       (chebT 1).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) *
-       (chebT 0).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) = 0) ∧
-     (∑ k : Fin 2,
-       (chebT 1).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) ^ 2 = 1))
 
 ```
