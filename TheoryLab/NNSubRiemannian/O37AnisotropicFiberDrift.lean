@@ -1,14 +1,19 @@
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Data.Matrix.Mul
+import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Tactic
 import TheoryLab.NNSubRiemannian.SubmersionBase
 import TheoryLab.NNSubRiemannian.C04ClosureSubmersion
 import TheoryLab.NNSubRiemannian.C05HolonomyShift
 import TheoryLab.NNSubRiemannian.O27AnisotropicSGDDiffusion
+import TheoryLab.Support.ProductAzuma
 
 /-!
 # O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation
@@ -809,5 +814,967 @@ theorem anisotropic_skew_activation_witness :
     norm_num at this
   exact ⟨hC2, hsurj, hK_spd, hK_eq, hSigma_spd, hlyap, hcomm, hSm01, hskew_val, hsymm_val,
     haniso_val, htr_grad, hlyap_iso, hiso_val, hne1, hne2⟩
+
+/-! ### Part 5 (Stage 2): Momentum Shadow Coordinate, Lyapunov Inverse & Projection Geometry -/
+
+/-- Exact filtered (shadow) parameter `θ̃ = θ - (η β / (1 - β)) • m` for normalized momentum SGD. -/
+noncomputable def shadowParam
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (θ m : E) (η β : ℝ) : E :=
+  θ - (η * β / (1 - β)) • m
+
+/-- **Exact shadow-parameter recurrence**: under `m' = β m + (1 - β) g` and `θ' = θ - η m'`,
+the shadow coordinate evolves by `θ̃' = θ̃ - η g` identically for ALL `η, β ≠ 1`. -/
+theorem shadowParam_step
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (θ m g : E) (η β : ℝ) (hβ : β ≠ 1) :
+    let m' := β • m + (1 - β) • g
+    let θ' := θ - η • m'
+    shadowParam θ' m' η β = shadowParam θ m η β - η • g := by
+  intro m' θ'
+  have h1β : 1 - β ≠ 0 := sub_ne_zero.mpr hβ.symm
+  unfold shadowParam
+  dsimp only [θ', m']
+  have hc1 : η + η * β / (1 - β) = η / (1 - β) := by field_simp; ring
+  have hc2 : (η / (1 - β)) * β = η * β / (1 - β) := by ring
+  have hc3 : (η / (1 - β)) * (1 - β) = η := div_mul_cancel₀ η h1β
+  calc (θ - η • (β • m + (1 - β) • g)) - (η * β / (1 - β)) • (β • m + (1 - β) • g)
+      = θ - (η + η * β / (1 - β)) • (β • m + (1 - β) • g) := by
+          rw [add_smul]; abel
+    _ = θ - (η / (1 - β)) • (β • m + (1 - β) • g) := by rw [hc1]
+    _ = θ - ((η * β / (1 - β)) • m + η • g) := by
+          rw [smul_add, smul_smul, smul_smul, hc2, hc3]
+    _ = (θ - (η * β / (1 - β)) • m) - η • g := by abel
+
+/-- One-step deterministic momentum norm bound `‖β m + (1 - β) g‖ ≤ G`. -/
+lemma momentum_step_norm_le
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {m g : E} {β G : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
+    (hm : ‖m‖ ≤ G) (hg : ‖g‖ ≤ G) :
+    ‖β • m + (1 - β) • g‖ ≤ G := by
+  calc ‖β • m + (1 - β) • g‖
+      ≤ ‖β • m‖ + ‖(1 - β) • g‖ := norm_add_le _ _
+    _ = β * ‖m‖ + (1 - β) * ‖g‖ := by
+        rw [norm_smul, norm_smul, Real.norm_of_nonneg hβ0, Real.norm_of_nonneg (by linarith)]
+    _ ≤ β * G + (1 - β) * G := add_le_add
+        (mul_le_mul_of_nonneg_left hm hβ0) (mul_le_mul_of_nonneg_left hg (by linarith))
+    _ = G := by ring
+
+/-- Exact distance bound `‖θ - shadowParam θ m η β‖ ≤ (η β / (1 - β)) G`. -/
+lemma norm_sub_shadowParam_le
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {θ m : E} {η β G : ℝ} (hη : 0 ≤ η) (hβ0 : 0 ≤ β) (hβ1 : β < 1) (hm : ‖m‖ ≤ G) :
+    ‖θ - shadowParam θ m η β‖ ≤ (η * β / (1 - β)) * G := by
+  unfold shadowParam
+  rw [sub_sub_cancel, norm_smul, Real.norm_of_nonneg (div_nonneg (mul_nonneg hη hβ0) (by linarith))]
+  exact mul_le_mul_of_nonneg_left hm (div_nonneg (mul_nonneg hη hβ0) (by linarith))
+
+/-- Action of a matrix on `EuclideanSpace ℝ (Fin N)`. -/
+def matVec {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) (v : EuclideanSpace ℝ (Fin N)) :
+    EuclideanSpace ℝ (Fin N) :=
+  WithLp.toLp 2 (A *ᵥ v.ofLp)
+
+/-- Outer product `u vᵀ` as a real `N × N` matrix. -/
+def vecOuter {N : ℕ} (u v : EuclideanSpace ℝ (Fin N)) : Matrix (Fin N) (Fin N) ℝ :=
+  Matrix.of fun i j => u i * v j
+
+/-- Squared Frobenius norm `∑_{i,j} A_{ij}²`. -/
+def frobNormSq {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
+  ∑ i : Fin N, ∑ j : Fin N, (A i j) ^ 2
+
+/-- Frobenius norm `√(∑_{i,j} A_{ij}²)`. -/
+noncomputable def frobNorm {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
+  Real.sqrt (frobNormSq A)
+
+lemma frobNormSq_nonneg {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) : 0 ≤ frobNormSq A :=
+  Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
+
+lemma frobNorm_nonneg {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) : 0 ≤ frobNorm A :=
+  Real.sqrt_nonneg _
+
+lemma frobNorm_sq {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
+    (frobNorm A) ^ 2 = frobNormSq A :=
+  Real.sq_sqrt (frobNormSq_nonneg A)
+
+lemma frobNormSq_eq_trace {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
+    frobNormSq A = Matrix.trace (Aᵀ * A) := by
+  simp only [frobNormSq, Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+
+lemma frobNormSq_transpose {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
+    frobNormSq Aᵀ = frobNormSq A := by
+  simp only [frobNormSq, Matrix.transpose_apply]
+  exact Finset.sum_comm
+
+lemma frobNorm_transpose {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
+    frobNorm Aᵀ = frobNorm A := by
+  unfold frobNorm; rw [frobNormSq_transpose]
+
+lemma frobNorm_smul {N : ℕ} (c : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
+    frobNorm (c • A) = |c| * frobNorm A := by
+  unfold frobNorm frobNormSq
+  have h : ∑ i : Fin N, ∑ j : Fin N, ((c • A) i j) ^ 2 =
+      c ^ 2 * ∑ i : Fin N, ∑ j : Fin N, (A i j) ^ 2 := by
+    simp only [Matrix.smul_apply, smul_eq_mul, mul_pow, ← Finset.mul_sum]
+  rw [h, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs]
+
+lemma frobNorm_neg {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) : frobNorm (-A) = frobNorm A := by
+  unfold frobNorm frobNormSq; simp
+
+lemma frobNorm_entry_le {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) (i j : Fin N) :
+    |A i j| ≤ frobNorm A := by
+  have h1 : (A i j) ^ 2 ≤ frobNormSq A := by
+    unfold frobNormSq
+    calc (A i j) ^ 2 ≤ ∑ j' : Fin N, (A i j') ^ 2 :=
+          Finset.single_le_sum (fun _ _ => sq_nonneg _) (Finset.mem_univ j)
+      _ ≤ ∑ i' : Fin N, ∑ j' : Fin N, (A i' j') ^ 2 :=
+          Finset.single_le_sum (fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _) (Finset.mem_univ i)
+  rw [← Real.sqrt_sq_eq_abs]
+  exact Real.sqrt_le_sqrt h1
+
+lemma frobNorm_add_le {N : ℕ} (A B : Matrix (Fin N) (Fin N) ℝ) :
+    frobNorm (A + B) ≤ frobNorm A + frobNorm B := by
+  have hsq : frobNormSq (A + B) ≤ (frobNorm A + frobNorm B) ^ 2 := by
+    have hcs : ∑ i : Fin N, ∑ j : Fin N, A i j * B i j ≤ frobNorm A * frobNorm B := by
+      have hflat := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin N × Fin N))
+        (fun p => A p.1 p.2) (fun p => B p.1 p.2)
+      rw [Fintype.sum_prod_type, Fintype.sum_prod_type, Fintype.sum_prod_type] at hflat
+      have hab : (∑ i : Fin N, ∑ j : Fin N, A i j * B i j) ^ 2 ≤ (frobNorm A * frobNorm B) ^ 2 := by
+        rw [mul_pow, frobNorm_sq, frobNorm_sq]; exact hflat
+      nlinarith [sq_nonneg (∑ i : Fin N, ∑ j : Fin N, A i j * B i j - frobNorm A * frobNorm B),
+        frobNorm_nonneg A, frobNorm_nonneg B]
+    have hexp : frobNormSq (A + B) = frobNormSq A + frobNormSq B +
+        2 * ∑ i : Fin N, ∑ j : Fin N, A i j * B i j := by
+      simp only [frobNormSq, Matrix.add_apply, Finset.mul_sum]
+      calc ∑ i, ∑ j, (A i j + B i j) ^ 2
+          = ∑ i, ∑ j, ((A i j) ^ 2 + (B i j) ^ 2 + 2 * (A i j * B i j)) :=
+            Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+        _ = _ := by simp only [Finset.sum_add_distrib]
+    nlinarith [frobNorm_sq A, frobNorm_sq B]
+  exact Real.sqrt_le_iff.mpr ⟨add_nonneg (frobNorm_nonneg A) (frobNorm_nonneg B), hsq⟩
+
+lemma frobNorm_sub_le {N : ℕ} (A B : Matrix (Fin N) (Fin N) ℝ) :
+    frobNorm (A - B) ≤ frobNorm A + frobNorm B := by
+  rw [sub_eq_add_neg]; exact (frobNorm_add_le A (-B)).trans (by rw [frobNorm_neg])
+
+lemma frobNorm_mul_le {N : ℕ} (A B : Matrix (Fin N) (Fin N) ℝ) :
+    frobNorm (A * B) ≤ frobNorm A * frobNorm B := by
+  have hsq : frobNormSq (A * B) ≤ frobNormSq A * frobNormSq B := by
+    simp only [frobNormSq, Matrix.mul_apply]
+    calc ∑ i : Fin N, ∑ j : Fin N, (∑ k : Fin N, A i k * B k j) ^ 2
+        ≤ ∑ i : Fin N, ∑ j : Fin N,
+            (∑ k : Fin N, (A i k) ^ 2) * (∑ k : Fin N, (B k j) ^ 2) :=
+          Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ =>
+            Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun k => A i k) (fun k => B k j)
+      _ = (∑ i : Fin N, ∑ k : Fin N, (A i k) ^ 2) * (∑ j : Fin N, ∑ k : Fin N, (B k j) ^ 2) := by
+          simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
+      _ = (∑ i : Fin N, ∑ k : Fin N, (A i k) ^ 2) * (∑ k : Fin N, ∑ j : Fin N, (B k j) ^ 2) := by
+          congr 1; exact Finset.sum_comm
+  unfold frobNorm
+  rw [← Real.sqrt_mul (frobNormSq_nonneg A)]
+  exact Real.sqrt_le_sqrt hsq
+
+lemma frobNormSq_orth_conj {N : ℕ} {U A : Matrix (Fin N) (Fin N) ℝ}
+    (hUTU : Uᵀ * U = 1) (hUUT : U * Uᵀ = 1) :
+    frobNormSq (Uᵀ * A * U) = frobNormSq A := by
+  rw [frobNormSq_eq_trace, frobNormSq_eq_trace]
+  calc Matrix.trace ((Uᵀ * A * U)ᵀ * (Uᵀ * A * U))
+      = Matrix.trace (Uᵀ * Aᵀ * (U * Uᵀ) * A * U) := by
+        simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
+    _ = Matrix.trace ((Uᵀ * Aᵀ * A) * U) := by rw [hUUT, Matrix.mul_one]
+    _ = Matrix.trace (U * (Uᵀ * Aᵀ * A)) := Matrix.trace_mul_comm _ _
+    _ = Matrix.trace ((U * Uᵀ) * (Aᵀ * A)) := by simp only [Matrix.mul_assoc]
+    _ = Matrix.trace (Aᵀ * A) := by rw [hUUT, Matrix.one_mul]
+
+lemma frobNorm_vecOuter_eq {N : ℕ} (u v : EuclideanSpace ℝ (Fin N)) :
+    frobNorm (vecOuter u v) = ‖u‖ * ‖v‖ := by
+  have hsq : frobNormSq (vecOuter u v) = (‖u‖ * ‖v‖) ^ 2 := by
+    rw [mul_pow, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
+    simp only [frobNormSq, vecOuter, Matrix.of_apply, mul_pow, Real.norm_eq_abs, sq_abs,
+      ← Finset.mul_sum, ← Finset.sum_mul]
+  unfold frobNorm
+  rw [hsq, Real.sqrt_sq (mul_nonneg (norm_nonneg u) (norm_nonneg v))]
+
+lemma frobNorm_sum_entries_le {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
+    ∑ i : Fin N, ∑ j : Fin N, |A i j| ≤ (N : ℝ) * frobNorm A := by
+  have hflat := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin N × Fin N))
+    (fun _ => (1 : ℝ)) (fun p => |A p.1 p.2|)
+  simp only [one_mul, one_pow, Finset.sum_const, Finset.card_univ, Fintype.card_prod,
+    Fintype.card_fin, nsmul_eq_mul, mul_one, sq_abs] at hflat
+  rw [Fintype.sum_prod_type, Fintype.sum_prod_type] at hflat
+  have hsq : (∑ i : Fin N, ∑ j : Fin N, |A i j|) ^ 2 ≤ ((N : ℝ) * frobNorm A) ^ 2 := by
+    rw [mul_pow, frobNorm_sq]
+    simpa [frobNormSq, Nat.cast_mul, sq] using hflat
+  have hnn1 : 0 ≤ ∑ i : Fin N, ∑ j : Fin N, |A i j| :=
+    Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hnn2 : 0 ≤ (N : ℝ) * frobNorm A := mul_nonneg (Nat.cast_nonneg N) (frobNorm_nonneg A)
+  nlinarith
+
+lemma norm_matVec_le_frobNorm_mul {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ)
+    (v : EuclideanSpace ℝ (Fin N)) :
+    ‖matVec A v‖ ≤ frobNorm A * ‖v‖ := by
+  have hsq : ‖matVec A v‖ ^ 2 ≤ (frobNorm A * ‖v‖) ^ 2 := by
+    rw [EuclideanSpace.norm_sq_eq, mul_pow, frobNorm_sq, EuclideanSpace.norm_sq_eq]
+    simp only [matVec, Matrix.mulVec, dotProduct, Real.norm_eq_abs, sq_abs, frobNormSq]
+    calc ∑ i : Fin N, (∑ j : Fin N, A i j * v j) ^ 2
+        ≤ ∑ i : Fin N, (∑ j : Fin N, (A i j) ^ 2) * (∑ j : Fin N, (v j) ^ 2) :=
+          Finset.sum_le_sum fun i _ =>
+            Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun j => A i j) (fun j => v j)
+      _ = (∑ i : Fin N, ∑ j : Fin N, (A i j) ^ 2) * (∑ j : Fin N, (v j) ^ 2) := by
+          rw [← Finset.sum_mul]
+  nlinarith [norm_nonneg (matVec A v), mul_nonneg (frobNorm_nonneg A) (norm_nonneg v)]
+
+lemma matVec_mul {N : ℕ} (A B : Matrix (Fin N) (Fin N) ℝ) (v : EuclideanSpace ℝ (Fin N)) :
+    matVec (A * B) v = matVec A (matVec B v) := by
+  ext i; simp [matVec, Matrix.mulVec_mulVec]
+
+lemma matVec_add {N : ℕ} (A B : Matrix (Fin N) (Fin N) ℝ) (v : EuclideanSpace ℝ (Fin N)) :
+    matVec (A + B) v = matVec A v + matVec B v := by
+  ext i; simp [matVec, Matrix.add_mulVec]
+
+lemma matVec_sub {N : ℕ} (A B : Matrix (Fin N) (Fin N) ℝ) (v : EuclideanSpace ℝ (Fin N)) :
+    matVec (A - B) v = matVec A v - matVec B v := by
+  ext i; simp [matVec, Matrix.sub_mulVec]
+
+lemma matVec_one {N : ℕ} (v : EuclideanSpace ℝ (Fin N)) :
+    matVec (1 : Matrix (Fin N) (Fin N) ℝ) v = v := by
+  ext i; simp [matVec]
+
+lemma matVec_smul {N : ℕ} (c : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) (v : EuclideanSpace ℝ (Fin N)) :
+    matVec (c • A) v = c • matVec A v := by
+  ext i; simp [matVec, Matrix.smul_mulVec]
+
+lemma matVec_map_add {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) (u v : EuclideanSpace ℝ (Fin N)) :
+    matVec A (u + v) = matVec A u + matVec A v := by
+  ext i; simp [matVec, Matrix.mulVec_add]
+
+lemma matVec_map_sub {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) (u v : EuclideanSpace ℝ (Fin N)) :
+    matVec A (u - v) = matVec A u - matVec A v := by
+  ext i; simp [matVec, Matrix.mulVec_sub]
+
+lemma matVec_map_smul {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) (c : ℝ) (v : EuclideanSpace ℝ (Fin N)) :
+    matVec A (c • v) = c • matVec A v := by
+  ext i; simp [matVec, Matrix.mulVec_smul]
+
+lemma matVec_vecOuter {N : ℕ} (u v w : EuclideanSpace ℝ (Fin N)) :
+    matVec (vecOuter u v) w = inner ℝ v w • u := by
+  ext i
+  simp only [matVec, Matrix.mulVec, dotProduct, vecOuter, Matrix.of_apply,
+    PiLp.smul_apply, smul_eq_mul, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
+    Finset.sum_mul]
+  refine Finset.sum_congr rfl fun j _ => by ring
+
+/-- Explicit continuous-Lyapunov inverse `Q = ℒ_K⁻¹(Y)` solving `K Q + Q K = Y` for SPD `K`. -/
+noncomputable def lyapInv {N : ℕ} (K Y : Matrix (Fin N) (Fin N) ℝ) :
+    Matrix (Fin N) (Fin N) ℝ :=
+  if hK : O39.IsSPDMat K then
+    let U := (isOrthEigen_pos_of_spd hK).choose
+    let lam := (isOrthEigen_pos_of_spd hK).choose_spec.choose
+    U * (Matrix.of fun i j => (Uᵀ * Y * U) i j / (lam i + lam j)) * Uᵀ
+  else 0
+
+theorem lyapInv_solves {N : ℕ} {K Y : Matrix (Fin N) (Fin N) ℝ} (hK : O39.IsSPDMat K) :
+    K * lyapInv K Y + lyapInv K Y * K = Y := by
+  unfold lyapInv
+  rw [dif_pos hK]
+  set U := (isOrthEigen_pos_of_spd hK).choose
+  set lam := (isOrthEigen_pos_of_spd hK).choose_spec.choose
+  have hspec_all := (isOrthEigen_pos_of_spd hK).choose_spec.choose_spec
+  rcases hspec_all with ⟨⟨hUTU, hUUT, hspec⟩, hpos⟩
+  set D : Matrix (Fin N) (Fin N) ℝ := Matrix.of fun i j => (Uᵀ * Y * U) i j / (lam i + lam j)
+  have h1 : K * (U * D * Uᵀ) = U * (Matrix.diagonal lam * D) * Uᵀ := by
+    rw [hspec]
+    calc (U * Matrix.diagonal lam * Uᵀ) * (U * D * Uᵀ)
+        = U * Matrix.diagonal lam * (Uᵀ * U) * D * Uᵀ := by simp only [Matrix.mul_assoc]
+      _ = U * (Matrix.diagonal lam * D) * Uᵀ := by rw [hUTU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+  have h2 : (U * D * Uᵀ) * K = U * (D * Matrix.diagonal lam) * Uᵀ := by
+    rw [hspec]
+    calc (U * D * Uᵀ) * (U * Matrix.diagonal lam * Uᵀ)
+        = U * D * (Uᵀ * U) * Matrix.diagonal lam * Uᵀ := by simp only [Matrix.mul_assoc]
+      _ = U * (D * Matrix.diagonal lam) * Uᵀ := by rw [hUTU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+  rw [h1, h2, ← Matrix.add_mul, ← Matrix.mul_add]
+  have hmid : Matrix.diagonal lam * D + D * Matrix.diagonal lam = Uᵀ * Y * U := by
+    ext i j
+    simp only [Matrix.add_apply, Matrix.diagonal_mul, Matrix.mul_diagonal, D, Matrix.of_apply]
+    have hne : lam i + lam j ≠ 0 := (add_pos (hpos i) (hpos j)).ne'
+    field_simp; ring
+  rw [hmid]
+  calc U * (Uᵀ * Y * U) * Uᵀ
+      = (U * Uᵀ) * Y * (U * Uᵀ) := by simp only [Matrix.mul_assoc]
+    _ = Y := by rw [hUUT, Matrix.one_mul, Matrix.mul_one]
+
+lemma lyapInv_eq_of_solve {N : ℕ} {K Y Q : Matrix (Fin N) (Fin N) ℝ}
+    (hK : O39.IsSPDMat K) (hQ : K * Q + Q * K = Y) :
+    Q = lyapInv K Y :=
+  lyap_sol_unique_of_spd hK hQ (lyapInv_solves hK)
+
+lemma lyapInv_add {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ} (hK : O39.IsSPDMat K)
+    (Y₁ Y₂ : Matrix (Fin N) (Fin N) ℝ) :
+    lyapInv K (Y₁ + Y₂) = lyapInv K Y₁ + lyapInv K Y₂ := by
+  symm; refine lyapInv_eq_of_solve hK ?_
+  calc K * (lyapInv K Y₁ + lyapInv K Y₂) + (lyapInv K Y₁ + lyapInv K Y₂) * K
+      = (K * lyapInv K Y₁ + lyapInv K Y₁ * K) + (K * lyapInv K Y₂ + lyapInv K Y₂ * K) := by
+          noncomm_ring
+    _ = Y₁ + Y₂ := by rw [lyapInv_solves hK, lyapInv_solves hK]
+
+lemma lyapInv_sub {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ} (hK : O39.IsSPDMat K)
+    (Y₁ Y₂ : Matrix (Fin N) (Fin N) ℝ) :
+    lyapInv K (Y₁ - Y₂) = lyapInv K Y₁ - lyapInv K Y₂ := by
+  symm; refine lyapInv_eq_of_solve hK ?_
+  calc K * (lyapInv K Y₁ - lyapInv K Y₂) + (lyapInv K Y₁ - lyapInv K Y₂) * K
+      = (K * lyapInv K Y₁ + lyapInv K Y₁ * K) - (K * lyapInv K Y₂ + lyapInv K Y₂ * K) := by
+          noncomm_ring
+    _ = Y₁ - Y₂ := by rw [lyapInv_solves hK, lyapInv_solves hK]
+
+lemma lyapInv_smul {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ} (hK : O39.IsSPDMat K)
+    (c : ℝ) (Y : Matrix (Fin N) (Fin N) ℝ) :
+    lyapInv K (c • Y) = c • lyapInv K Y := by
+  symm; refine lyapInv_eq_of_solve hK ?_
+  rw [Matrix.mul_smul, Matrix.smul_mul, ← smul_add, lyapInv_solves hK]
+
+/-- Lower bound on every eigenvalue of `K` from quadratic-form coercivity `κ ‖v‖² ≤ vᵀ K v`. -/
+lemma eigen_ge_of_quad_ge {N : ℕ} {K U : Matrix (Fin N) (Fin N) ℝ} {lam : Fin N → ℝ} {κ : ℝ}
+    (hE : O39.IsOrthEigen K U lam)
+    (hκ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K *ᵥ v)) (i : Fin N) :
+    κ ≤ lam i := by
+  rcases hE with ⟨hUTU, _, hspec⟩
+  let vi : Fin N → ℝ := fun j => U j i
+  have hcol : Uᵀ *ᵥ vi = Pi.single i (1 : ℝ) := by
+    ext j
+    have := congrFun (congrFun hUTU j) i
+    simpa [vi, Matrix.mulVec, dotProduct, Matrix.mul_apply, Matrix.transpose_apply,
+      Matrix.one_apply, Pi.single_apply, eq_comm] using this
+  have hdot : dotProduct vi vi = 1 := by
+    have := congrFun (congrFun hUTU i) i
+    simpa [vi, dotProduct, Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply_eq] using this
+  have hKvi : dotProduct vi (K *ᵥ vi) = lam i := by
+    rw [hspec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hcol]
+    have hdiag : Matrix.diagonal lam *ᵥ (Pi.single i (1 : ℝ) : Fin N → ℝ) =
+        lam i • (Pi.single i (1 : ℝ) : Fin N → ℝ) := by
+      ext j; by_cases hij : j = i <;> simp [Matrix.mulVec_diagonal, Pi.single_apply, hij]
+    rw [hdiag, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
+    have hUcol : dotProduct vi (U *ᵥ Pi.single i (1 : ℝ)) = 1 := by
+      rw [Matrix.dotProduct_mulVec, Matrix.mulVec_transpose, hcol]
+      simp [dotProduct, Pi.single_apply]
+    rw [hUcol, mul_one]
+  have h := hκ vi
+  linarith
+
+/-- Upper bound on every eigenvalue of `K` from `vᵀ K v ≤ L ‖v‖²`. -/
+lemma eigen_le_of_quad_le {N : ℕ} {K U : Matrix (Fin N) (Fin N) ℝ} {lam : Fin N → ℝ} {L : ℝ}
+    (hE : O39.IsOrthEigen K U lam)
+    (hL : ∀ v : Fin N → ℝ, dotProduct v (K *ᵥ v) ≤ L * dotProduct v v) (i : Fin N) :
+    lam i ≤ L := by
+  rcases hE with ⟨hUTU, _, hspec⟩
+  let vi : Fin N → ℝ := fun j => U j i
+  have hcol : Uᵀ *ᵥ vi = Pi.single i (1 : ℝ) := by
+    ext j
+    have := congrFun (congrFun hUTU j) i
+    simpa [vi, Matrix.mulVec, dotProduct, Matrix.mul_apply, Matrix.transpose_apply,
+      Matrix.one_apply, Pi.single_apply, eq_comm] using this
+  have hdot : dotProduct vi vi = 1 := by
+    have := congrFun (congrFun hUTU i) i
+    simpa [vi, dotProduct, Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply_eq] using this
+  have hKvi : dotProduct vi (K *ᵥ vi) = lam i := by
+    rw [hspec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hcol]
+    have hdiag : Matrix.diagonal lam *ᵥ (Pi.single i (1 : ℝ) : Fin N → ℝ) =
+        lam i • (Pi.single i (1 : ℝ) : Fin N → ℝ) := by
+      ext j; by_cases hij : j = i <;> simp [Matrix.mulVec_diagonal, Pi.single_apply, hij]
+    rw [hdiag, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
+    have hUcol : dotProduct vi (U *ᵥ Pi.single i (1 : ℝ)) = 1 := by
+      rw [Matrix.dotProduct_mulVec, Matrix.mulVec_transpose, hcol]
+      simp [dotProduct, Pi.single_apply]
+    rw [hUcol, mul_one]
+  have h := hL vi
+  linarith
+
+/-- Frobenius-norm bound `‖ℒ_K⁻¹(Y)‖_F ≤ (2 κ)⁻¹ ‖Y‖_F`. -/
+theorem lyapInv_frobNorm_le {N : ℕ} {K Y : Matrix (Fin N) (Fin N) ℝ} {κ : ℝ}
+    (hK : O39.IsSPDMat K) (hκ_pos : 0 < κ)
+    (hκ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K *ᵥ v)) :
+    frobNorm (lyapInv K Y) ≤ (2 * κ)⁻¹ * frobNorm Y := by
+  unfold lyapInv
+  rw [dif_pos hK]
+  set U := (isOrthEigen_pos_of_spd hK).choose
+  set lam := (isOrthEigen_pos_of_spd hK).choose_spec.choose
+  have hspec_all := (isOrthEigen_pos_of_spd hK).choose_spec.choose_spec
+  rcases hspec_all with ⟨hE, _⟩
+  have hUTU := hE.1
+  have hUUT := hE.2.1
+  set D : Matrix (Fin N) (Fin N) ℝ := Matrix.of fun i j => (Uᵀ * Y * U) i j / (lam i + lam j)
+  have hconj_eq : Uᵀ * (U * D * Uᵀ) * U = D := by
+    calc Uᵀ * (U * D * Uᵀ) * U = (Uᵀ * U) * D * (Uᵀ * U) := by simp only [Matrix.mul_assoc]
+      _ = D := by rw [hUTU, Matrix.one_mul, Matrix.mul_one]
+  have hfsq : frobNormSq (U * D * Uᵀ) ≤ ((2 * κ)⁻¹) ^ 2 * frobNormSq Y := by
+    rw [← frobNormSq_orth_conj hUTU hUUT (A := U * D * Uᵀ), hconj_eq,
+      ← frobNormSq_orth_conj hUTU hUUT (A := Y)]
+    simp only [frobNormSq, D, Matrix.of_apply, Finset.mul_sum]
+    refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
+    have hi := eigen_ge_of_quad_ge hE hκ i
+    have hj := eigen_ge_of_quad_ge hE hκ j
+    have hden : 2 * κ ≤ lam i + lam j := by linarith
+    have hdiv : ((Uᵀ * Y * U) i j / (lam i + lam j)) ^ 2 =
+        ((lam i + lam j)⁻¹) ^ 2 * ((Uᵀ * Y * U) i j) ^ 2 := by
+      rw [div_eq_mul_inv, mul_pow, mul_comm]
+    rw [hdiv]
+    apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
+    have hinv : (lam i + lam j)⁻¹ ≤ (2 * κ)⁻¹ := inv_anti₀ (by positivity) hden
+    nlinarith [inv_nonneg.mpr (show 0 ≤ lam i + lam j by linarith)]
+  unfold frobNorm
+  rw [← Real.sqrt_sq (show 0 ≤ (2 * κ)⁻¹ by positivity), ← Real.sqrt_mul (sq_nonneg _)]
+  exact Real.sqrt_le_sqrt hfsq
+
+/-- Resolvent Lipschitz bound `‖ℒ_{K₁}⁻¹(Y) - ℒ_{K₂}⁻¹(Y)‖_F ≤ (2 κ²)⁻¹ ‖K₁ - K₂‖_F ‖Y‖_F`. -/
+theorem lyapInv_sub_frobNorm_le {N : ℕ} {K₁ K₂ Y : Matrix (Fin N) (Fin N) ℝ} {κ : ℝ}
+    (hK₁ : O39.IsSPDMat K₁) (hK₂ : O39.IsSPDMat K₂) (hκ_pos : 0 < κ)
+    (hκ₁ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K₁ *ᵥ v))
+    (hκ₂ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K₂ *ᵥ v)) :
+    frobNorm (lyapInv K₁ Y - lyapInv K₂ Y) ≤
+      (2 * κ ^ 2)⁻¹ * frobNorm (K₁ - K₂) * frobNorm Y := by
+  set Q₁ := lyapInv K₁ Y
+  set Q₂ := lyapInv K₂ Y
+  have hdiff_eq : K₁ * (Q₁ - Q₂) + (Q₁ - Q₂) * K₁ = (K₂ - K₁) * Q₂ + Q₂ * (K₂ - K₁) := by
+    have h1 : K₁ * Q₁ + Q₁ * K₁ = Y := lyapInv_solves hK₁
+    have h2 : K₂ * Q₂ + Q₂ * K₂ = Y := lyapInv_solves hK₂
+    calc K₁ * (Q₁ - Q₂) + (Q₁ - Q₂) * K₁
+        = (K₁ * Q₁ + Q₁ * K₁) - (K₁ * Q₂ + Q₂ * K₁) := by noncomm_ring
+      _ = (K₂ * Q₂ + Q₂ * K₂) - (K₁ * Q₂ + Q₂ * K₁) := by rw [h1, h2]
+      _ = (K₂ - K₁) * Q₂ + Q₂ * (K₂ - K₁) := by noncomm_ring
+  have hQdiff : Q₁ - Q₂ = lyapInv K₁ ((K₂ - K₁) * Q₂ + Q₂ * (K₂ - K₁)) :=
+    lyapInv_eq_of_solve hK₁ hdiff_eq
+  rw [hQdiff]
+  have h1 := lyapInv_frobNorm_le hK₁ hκ_pos hκ₁ (Y := (K₂ - K₁) * Q₂ + Q₂ * (K₂ - K₁))
+  have h2 : frobNorm ((K₂ - K₁) * Q₂ + Q₂ * (K₂ - K₁)) ≤ 2 * frobNorm (K₁ - K₂) * frobNorm Q₂ := by
+    calc frobNorm ((K₂ - K₁) * Q₂ + Q₂ * (K₂ - K₁))
+        ≤ frobNorm ((K₂ - K₁) * Q₂) + frobNorm (Q₂ * (K₂ - K₁)) := frobNorm_add_le _ _
+      _ ≤ frobNorm (K₂ - K₁) * frobNorm Q₂ + frobNorm Q₂ * frobNorm (K₂ - K₁) :=
+          add_le_add (frobNorm_mul_le _ _) (frobNorm_mul_le _ _)
+      _ = 2 * frobNorm (K₁ - K₂) * frobNorm Q₂ := by
+          rw [show K₂ - K₁ = -(K₁ - K₂) by abel, frobNorm_neg]; ring
+  have h3 : frobNorm Q₂ ≤ (2 * κ)⁻¹ * frobNorm Y := lyapInv_frobNorm_le hK₂ hκ_pos hκ₂
+  calc frobNorm (lyapInv K₁ ((K₂ - K₁) * Q₂ + Q₂ * (K₂ - K₁)))
+      ≤ (2 * κ)⁻¹ * frobNorm ((K₂ - K₁) * Q₂ + Q₂ * (K₂ - K₁)) := h1
+    _ ≤ (2 * κ)⁻¹ * (2 * frobNorm (K₁ - K₂) * frobNorm Q₂) :=
+        mul_le_mul_of_nonneg_left h2 (by positivity)
+    _ ≤ (2 * κ)⁻¹ * (2 * frobNorm (K₁ - K₂) * ((2 * κ)⁻¹ * frobNorm Y)) :=
+        mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_left h3 (mul_nonneg (by norm_num) (frobNorm_nonneg _)))
+          (by positivity)
+    _ = (2 * κ ^ 2)⁻¹ * frobNorm (K₁ - K₂) * frobNorm Y := by field_simp; ring
+
+/-- Operator-norm bounds on `K⁻¹` and `I - η K` for SPD `K` with eigenvalues in `[κ, L]`. -/
+lemma inv_spd_isUnit {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ} (hK : O39.IsSPDMat K) :
+    IsUnit K.det := by
+  rcases isOrthEigen_pos_of_spd hK with ⟨U, lam, ⟨_, hUUT, hspec⟩, hpos⟩
+  have hdet : K.det = ∏ i : Fin N, lam i := by
+    rw [hspec, Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal]
+    have hUdet : U.det * Uᵀ.det = 1 := by rw [← Matrix.det_mul, hUUT, Matrix.det_one]
+    calc U.det * (∏ i, lam i) * Uᵀ.det = (U.det * Uᵀ.det) * ∏ i, lam i := by ring
+      _ = ∏ i, lam i := by rw [hUdet, one_mul]
+  rw [hdet]
+  exact isUnit_iff_ne_zero.mpr (Finset.prod_ne_zero_iff.mpr fun i _ => (hpos i).ne')
+
+lemma frobNorm_spd_le {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ} {L : ℝ}
+    (hK : O39.IsSPDMat K) (hL_nn : 0 ≤ L)
+    (hL : ∀ v : Fin N → ℝ, dotProduct v (K *ᵥ v) ≤ L * dotProduct v v) :
+    frobNorm K ≤ Real.sqrt N * L := by
+  rcases isOrthEigen_pos_of_spd hK with ⟨U, lam, hE, hpos⟩
+  have hfsq : frobNormSq K ≤ (N : ℝ) * L ^ 2 := by
+    rw [← frobNormSq_orth_conj hE.1 hE.2.1 (A := K)]
+    have hconj : Uᵀ * K * U = Matrix.diagonal lam := by
+      rw [hE.2.2]
+      calc Uᵀ * (U * Matrix.diagonal lam * Uᵀ) * U
+          = (Uᵀ * U) * Matrix.diagonal lam * (Uᵀ * U) := by simp only [Matrix.mul_assoc]
+        _ = Matrix.diagonal lam := by rw [hE.1, Matrix.one_mul, Matrix.mul_one]
+    rw [hconj]
+    simp only [frobNormSq, Matrix.diagonal]
+    calc ∑ i : Fin N, ∑ j : Fin N, (if i = j then lam i else 0) ^ 2
+        = ∑ i : Fin N, (lam i) ^ 2 := by simp
+      _ ≤ ∑ _ : Fin N, L ^ 2 := Finset.sum_le_sum fun i _ => by
+          have h1 := eigen_le_of_quad_le hE hL i
+          have h0 := (hpos i).le
+          nlinarith
+      _ = (N : ℝ) * L ^ 2 := by simp
+  unfold frobNorm
+  rw [← Real.sqrt_sq hL_nn, ← Real.sqrt_mul (Nat.cast_nonneg N)]
+  exact Real.sqrt_le_sqrt hfsq
+
+lemma frobNorm_inv_spd_le {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ} {κ : ℝ}
+    (hK : O39.IsSPDMat K) (hκ_pos : 0 < κ)
+    (hκ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K *ᵥ v)) :
+    frobNorm K⁻¹ ≤ Real.sqrt N / κ := by
+  rcases isOrthEigen_pos_of_spd hK with ⟨U, lam, hE, hpos⟩
+  have hKinv : K⁻¹ = U * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ := by
+    have hmul : K * (U * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ) = 1 := by
+      rw [hE.2.2]
+      calc (U * Matrix.diagonal lam * Uᵀ) * (U * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ)
+          = U * Matrix.diagonal lam * (Uᵀ * U) * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ := by
+              simp only [Matrix.mul_assoc]
+        _ = U * (Matrix.diagonal lam * Matrix.diagonal (fun i => (lam i)⁻¹)) * Uᵀ := by
+              rw [hE.1, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+        _ = U * 1 * Uᵀ := by
+              congr 2; ext i j
+              simp only [Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply, Matrix.one_apply]
+              split_ifs with h
+              · exact mul_inv_cancel₀ (hpos i).ne'
+              · rfl
+        _ = 1 := by rw [Matrix.mul_one, hE.2.1]
+    have hleft := Matrix.nonsing_inv_mul K (inv_spd_isUnit hK)
+    calc K⁻¹ = K⁻¹ * (K * (U * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ)) := by
+            rw [hmul, Matrix.mul_one]
+      _ = (K⁻¹ * K) * (U * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ) := by
+            rw [Matrix.mul_assoc]
+      _ = U * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ := by rw [hleft, Matrix.one_mul]
+  have hfsq : frobNormSq K⁻¹ ≤ (N : ℝ) / κ ^ 2 := by
+    rw [← frobNormSq_orth_conj hE.1 hE.2.1 (A := K⁻¹), hKinv]
+    have hconj : Uᵀ * (U * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ) * U =
+        Matrix.diagonal (fun i => (lam i)⁻¹) := by
+      calc Uᵀ * (U * Matrix.diagonal (fun i => (lam i)⁻¹) * Uᵀ) * U
+          = (Uᵀ * U) * Matrix.diagonal (fun i => (lam i)⁻¹) * (Uᵀ * U) := by
+              simp only [Matrix.mul_assoc]
+        _ = Matrix.diagonal (fun i => (lam i)⁻¹) := by rw [hE.1, Matrix.one_mul, Matrix.mul_one]
+    rw [hconj]
+    simp only [frobNormSq, Matrix.diagonal]
+    calc ∑ i : Fin N, ∑ j : Fin N, (if i = j then (lam i)⁻¹ else 0) ^ 2
+        = ∑ i : Fin N, ((lam i)⁻¹) ^ 2 := by simp
+      _ ≤ ∑ _ : Fin N, (κ⁻¹) ^ 2 := Finset.sum_le_sum fun i _ => by
+          have hi := eigen_ge_of_quad_ge hE hκ i
+          have hinv := inv_anti₀ hκ_pos hi
+          nlinarith [inv_nonneg.mpr (hpos i).le]
+      _ = (N : ℝ) / κ ^ 2 := by simp [div_eq_mul_inv, inv_pow]
+  unfold frobNorm
+  rw [← Real.sqrt_sq hκ_pos.le, ← Real.sqrt_div (Nat.cast_nonneg N)]
+  exact Real.sqrt_le_sqrt hfsq
+
+/-- Exact Euclidean contraction `‖(I - η K) v‖ ≤ (1 - η κ) ‖v‖` for symmetric `K` with spectrum
+in `[κ, L]` and `0 ≤ η ≤ 1 / L` (no commutativity required across varying `K_m`!). -/
+theorem norm_matVec_one_sub_eta_K_le {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ} {κ L η : ℝ}
+    (hK : O39.IsSPDMat K) (hκ_pos : 0 < κ) (hη0 : 0 ≤ η) (hηL : η * L ≤ 1)
+    (hκ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K *ᵥ v))
+    (hL : ∀ v : Fin N → ℝ, dotProduct v (K *ᵥ v) ≤ L * dotProduct v v)
+    (v : EuclideanSpace ℝ (Fin N)) :
+    ‖matVec (1 - η • K) v‖ ≤ (1 - η * κ) * ‖v‖ := by
+  rcases isOrthEigen_pos_of_spd hK with ⟨U, lam, hE, _⟩
+  have h1sub : 1 - η • K = U * Matrix.diagonal (fun i => 1 - η * lam i) * Uᵀ := by
+    rw [hE.2.2]
+    have h1 : (1 : Matrix (Fin N) (Fin N) ℝ) = U * Matrix.diagonal (fun _ => (1 : ℝ)) * Uᵀ := by
+      simp [hE.2.1]
+    rw [h1, Matrix.smul_mul, Matrix.mul_smul, ← Matrix.sub_mul, ← Matrix.mul_sub]
+    congr 2; ext i j
+    simp [Matrix.diagonal]
+  set w : Fin N → ℝ := Uᵀ *ᵥ v.ofLp
+  have hnorm_w : dotProduct w w = ‖v‖ ^ 2 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    have hdot : dotProduct w w = dotProduct v.ofLp v.ofLp := by
+      calc dotProduct (Uᵀ *ᵥ v.ofLp) (Uᵀ *ᵥ v.ofLp)
+          = dotProduct v.ofLp (U *ᵥ (Uᵀ *ᵥ v.ofLp)) := by
+              rw [Matrix.dotProduct_mulVec, Matrix.mulVec_transpose]
+              congr 1; exact Matrix.mulVec_transpose Uᵀ _
+        _ = dotProduct v.ofLp v.ofLp := by rw [Matrix.mulVec_mulVec, hE.2.1, Matrix.one_mulVec]
+    rw [hdot]; simp [dotProduct, Real.norm_eq_abs, sq]
+  have hnorm_out : ‖matVec (1 - η • K) v‖ ^ 2 = ∑ i : Fin N, (1 - η * lam i) ^ 2 * (w i) ^ 2 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    set z : Fin N → ℝ := Matrix.diagonal (fun i => 1 - η * lam i) *ᵥ w
+    have hUz : (1 - η • K) *ᵥ v.ofLp = U *ᵥ z := by
+      rw [h1sub, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+    have hdot : dotProduct ((1 - η • K) *ᵥ v.ofLp) ((1 - η • K) *ᵥ v.ofLp) = dotProduct z z := by
+      rw [hUz, Matrix.dotProduct_mulVec, Matrix.mulVec_transpose, Matrix.mulVec_mulVec, hE.1,
+        Matrix.one_mulVec]
+    calc ∑ i : Fin N, ‖(matVec (1 - η • K) v) i‖ ^ 2
+        = dotProduct ((1 - η • K) *ᵥ v.ofLp) ((1 - η • K) *ᵥ v.ofLp) := by
+            simp [matVec, dotProduct, Real.norm_eq_abs, sq]
+      _ = dotProduct z z := hdot
+      _ = ∑ i : Fin N, (1 - η * lam i) ^ 2 * (w i) ^ 2 := by
+            simp [dotProduct, z, Matrix.mulVec_diagonal]; refine Finset.sum_congr rfl fun i _ => by ring
+  have h1κ_nn : 0 ≤ 1 - η * κ := by
+    by_cases hN : 0 < N
+    · let i0 : Fin N := ⟨0, hN⟩
+      have := eigen_ge_of_quad_ge hE hκ i0
+      have := eigen_le_of_quad_le hE hL i0
+      nlinarith
+    · push_neg at hN
+      haveI : IsEmpty (Fin N) := ⟨fun i => by omega⟩
+      have hv0 : v = 0 := Subsingleton.elim _ _
+      simp [hv0]
+  have hsq : ‖matVec (1 - η • K) v‖ ^ 2 ≤ ((1 - η * κ) * ‖v‖) ^ 2 := by
+    rw [hnorm_out, mul_pow, ← hnorm_w, dotProduct, Finset.mul_sum]
+    refine Finset.sum_le_sum fun i _ => ?_
+    have hi_lo := eigen_ge_of_quad_ge hE hκ i
+    have hi_hi := eigen_le_of_quad_le hE hL i
+    have h0 : 0 ≤ 1 - η * lam i := by nlinarith
+    have hle : 1 - η * lam i ≤ 1 - η * κ := by nlinarith
+    have hsq_le : (1 - η * lam i) ^ 2 ≤ (1 - η * κ) ^ 2 := by nlinarith
+    simpa [sq] using mul_le_mul_of_nonneg_right hsq_le (sq_nonneg (w i))
+  nlinarith [norm_nonneg (matVec (1 - η • K) v), mul_nonneg h1κ_nn (norm_nonneg v)]
+
+/-- Explicit formula for vertical projection `P_V v = v - X_{K⁻¹ DΦ v}` when `K = ntkMatrix Φ p`
+is SPD. -/
+theorem vertProj_formula_of_spd
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {p : E}
+    (hΦ : DifferentiableAt ℝ Φ p) (hK : O39.IsSPDMat (ntkMatrix Φ p)) (v : E) :
+    vertProj Φ p v = v - horizField Φ (matVec (ntkMatrix Φ p)⁻¹ (fderiv ℝ Φ p v)) p := by
+  set K := ntkMatrix Φ p
+  set a := matVec K⁻¹ (fderiv ℝ Φ p v)
+  set w := horizField Φ a p
+  have hKdet : IsUnit K.det := inv_spd_isUnit hK
+  have hfderiv_w : fderiv ℝ Φ p w = fderiv ℝ Φ p v := by
+    ext i
+    have h1 := inner_horizField_eq_inner_fderiv (basisVec i) hΦ w
+    have h2 : inner ℝ (horizField Φ (basisVec i) p) w = (K *ᵥ a.ofLp) i := by
+      rw [show w = horizField Φ a p from rfl, horizField_sum_basis hΦ a.ofLp, inner_sum]
+      simp only [Matrix.mulVec, dotProduct, K, ntkMatrix, Matrix.of_apply, ntk2]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [inner_smul_right, mul_comm]
+    have h3 : (K *ᵥ a.ofLp) i = (fderiv ℝ Φ p v) i := by
+      have : K *ᵥ (K⁻¹ *ᵥ (fderiv ℝ Φ p v).ofLp) = (fderiv ℝ Φ p v).ofLp := by
+        rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv K hKdet, Matrix.one_mulVec]
+      exact congrFun this i
+    have h4 : inner ℝ (basisVec i) (fderiv ℝ Φ p w) = (fderiv ℝ Φ p w) i := by
+      simp [basisVec, PiLp.inner_apply, Pi.single_apply]
+    linarith
+  have hv_sub_mem : v - w ∈ vertSpace Φ p := by
+    change fderiv ℝ Φ p (v - w) = 0
+    rw [map_sub, hfderiv_w, sub_self]
+  have hw_orth : w ∈ (vertSpace Φ p)ᗮ := by
+    rw [Submodule.mem_orthogonal]
+    intro u hu
+    rw [real_inner_comm, inner_horizField_eq_inner_fderiv a hΦ u,
+      show fderiv ℝ Φ p u = 0 from hu, inner_zero_right]
+  unfold vertProj
+  calc (vertSpace Φ p).starProjection v
+      = (vertSpace Φ p).starProjection ((v - w) + w) := by congr 1; abel
+    _ = v - w := by
+        rw [map_add, (Submodule.starProjection_eq_self_iff).mpr hv_sub_mem,
+          (Submodule.starProjection_apply_eq_zero_iff (vertSpace Φ p)).mpr hw_orth, add_zero]
+
+/-- Smoothness of `p ↦ (ntkMatrix Φ p)⁻¹` via Cramer's rule `(det K)⁻¹ • adjugate K`. -/
+lemma contDiffAt_ntkMatrix_inv
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {z : E}
+    (hΦ : ContDiffAt ℝ 2 Φ z) (hK : O39.IsSPDMat (ntkMatrix Φ z)) (i j : Fin N) :
+    ContDiffAt ℝ 1 (fun p => (ntkMatrix Φ p)⁻¹ i j) z := by
+  have hentry : ∀ a b : Fin N, ContDiffAt ℝ 1 (fun p => ntkMatrix Φ p a b) z := by
+    intro a b
+    have hX : ∀ c : Fin N, ContDiffAt ℝ 1 (fun p => horizField Φ (basisVec c) p) z := by
+      intro c
+      have hscal : ContDiffAt ℝ 2 (scalarFun Φ (basisVec c)) z := by
+        have := (innerSL ℝ (basisVec c)).contDiff.contDiffAt.comp z hΦ
+        simpa [scalarFun] using this
+      have hcd : ContDiffAt ℝ 1 (fun p =>
+          (InnerProductSpace.toDual ℝ E).symm (fderiv ℝ (scalarFun Φ (basisVec c)) p)) z :=
+        (InnerProductSpace.toDual ℝ E).symm.contDiff.contDiffAt.comp z
+          (hscal.fderiv_right (by norm_num))
+      refine hcd.congr_of_eventuallyEq ?_
+      filter_upwards [hΦ.eventually (by norm_num)] with p hp
+      have hdp : DifferentiableAt ℝ Φ p := hp.differentiableAt (by norm_num)
+      apply ext_inner_right ℝ; intro w
+      rw [InnerProductSpace.toDual_symm_apply, inner_horizField_eq_inner_fderiv _ hdp w,
+        fderiv_scalarFun_apply _ hdp w]
+    have := (hX a).inner ℝ (hX b)
+    simpa [ntkMatrix, ntk2] using this
+  have hdet_cd : ContDiffAt ℝ 1 (fun p => (ntkMatrix Φ p).det) z := by
+    have : (fun p => (ntkMatrix Φ p).det) = fun p =>
+        ∑ σ : Equiv.Perm (Fin N), (Equiv.Perm.sign σ : ℝ) * ∏ k : Fin N, ntkMatrix Φ p (σ k) k := by
+      funext p; rw [Matrix.det_apply]; simp [zsmul_eq_mul]
+    rw [this]
+    refine ContDiffAt.sum fun σ _ => contDiffAt_const.mul ?_
+    exact ContDiffAt.prod fun k _ => hentry (σ k) k
+  have hadj_cd : ContDiffAt ℝ 1 (fun p => (ntkMatrix Φ p).adjugate i j) z := by
+    have : (fun p => (ntkMatrix Φ p).adjugate i j) = fun p =>
+        ∑ σ : Equiv.Perm (Fin N), (Equiv.Perm.sign σ : ℝ) *
+          ∏ k : Fin N, (Function.update (ntkMatrix Φ p) j (Pi.single i 1)) (σ k) k := by
+      funext p; rw [Matrix.adjugate_apply, Matrix.det_apply]; simp [zsmul_eq_mul]
+    rw [this]
+    refine ContDiffAt.sum fun σ _ => contDiffAt_const.mul ?_
+    refine ContDiffAt.prod fun k _ => ?_
+    by_cases hσ : σ k = j
+    · simp only [hσ, Function.update_self]; exact contDiffAt_const
+    · simp only [Function.update_of_ne hσ]; exact hentry (σ k) k
+  have hdet_ne : (ntkMatrix Φ z).det ≠ 0 := (inv_spd_isUnit hK).ne_zero
+  have heq : (fun p => (ntkMatrix Φ p)⁻¹ i j) =
+      fun p => ((ntkMatrix Φ p).det)⁻¹ * (ntkMatrix Φ p).adjugate i j := by
+    funext p
+    simp [Matrix.inv_def, Matrix.smul_apply, smul_eq_mul]
+  rw [heq]
+  exact (hdet_cd.inv hdet_ne).mul hadj_cd
+
+/-- **Exact First and Second Derivatives of Nearest-Point Projection onto Zero-Loss Fiber `Γ`**:
+At any `C²` submersion point `z ∈ Γ` (`Φ z = y`), for any local `C²` nearest-point projection `Π`
+satisfying `Π z = z`, `Φ(Π θ) = y`, and `Π θ - θ ⊥ V_{Π θ}` near `z`:
+1. `DΠ(z) = P_{V_z}`;
+2. **`D²Π(z)[w, u] = 0` for ALL horizontal vectors `u, w ∈ H_z = V_zᗮ`**! -/
+theorem fderiv_proj_eq_vertProj_and_fderiv2_horiz_eq_zero
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {Π : E → E} {y : EuclideanSpace ℝ (Fin N)} {z : E}
+    (hΦ : ContDiffAt ℝ 2 Φ z) (hsurj : Function.Surjective (fderiv ℝ Φ z))
+    (hΠ : ContDiffAt ℝ 2 Π z) (hΠz : Π z = z)
+    (hfiber : ∀ᶠ θ in Filter.nhds z, Φ (Π θ) = y)
+    (horth : ∀ᶠ θ in Filter.nhds z, ∀ v ∈ vertSpace Φ (Π θ), inner ℝ (Π θ - θ) v = 0) :
+    (∀ u : E, fderiv ℝ Π z u = vertProj Φ z u) ∧
+    (∀ u w : E, u ∈ (vertSpace Φ z)ᗮ → w ∈ (vertSpace Φ z)ᗮ →
+      fderiv ℝ (fderiv ℝ Π) z w u = 0) := by
+  have hΦ_diff : DifferentiableAt ℝ Φ z := hΦ.differentiableAt (by norm_num)
+  have hΠ_diff : DifferentiableAt ℝ Π z := hΠ.differentiableAt (by norm_num)
+  have hK : O39.IsSPDMat (ntkMatrix Φ z) := ntkMatrix_spd_of_surjective hΦ_diff hsurj
+  have hΦ_ev_diff : ∀ᶠ θ in Filter.nhds z, DifferentiableAt ℝ Φ θ := by
+    have := hΦ.eventually (by norm_num)
+    exact this.mono fun θ hθ => hθ.differentiableAt (by norm_num)
+  have hΠ_ev_diff : ∀ᶠ θ in Filter.nhds z, DifferentiableAt ℝ Π θ := by
+    have := hΠ.eventually (by norm_num)
+    exact this.mono fun θ hθ => hθ.differentiableAt (by norm_num)
+  have hK_ev_spd : ∀ᶠ p in Filter.nhds z, O39.IsSPDMat (ntkMatrix Φ p) := by
+    have hcont_det : ContinuousAt (fun p => (ntkMatrix Φ p).det) z := by
+      have : ∀ a b, ContinuousAt (fun p => ntkMatrix Φ p a b) z := by
+        intro a b
+        have hX : ∀ c, ContinuousAt (fun p => horizField Φ (basisVec c) p) z := by
+          intro c
+          have hscal : ContDiffAt ℝ 2 (scalarFun Φ (basisVec c)) z := by
+            simpa [scalarFun] using (innerSL ℝ (basisVec c)).contDiff.contDiffAt.comp z hΦ
+          have hcd : ContDiffAt ℝ 1 (fun p =>
+              (InnerProductSpace.toDual ℝ E).symm (fderiv ℝ (scalarFun Φ (basisVec c)) p)) z :=
+            (InnerProductSpace.toDual ℝ E).symm.contDiff.contDiffAt.comp z
+              (hscal.fderiv_right (by norm_num))
+          refine hcd.continuousAt.congr ?_
+          exact hΦ_ev_diff.mono fun p hp => by
+            apply ext_inner_right ℝ; intro w
+            rw [InnerProductSpace.toDual_symm_apply, inner_horizField_eq_inner_fderiv _ hp w,
+              fderiv_scalarFun_apply _ hp w]
+        exact (hX a).inner (hX b)
+      have hdet : (fun p => (ntkMatrix Φ p).det) = fun p =>
+          ∑ σ : Equiv.Perm (Fin N), (Equiv.Perm.sign σ : ℝ) * ∏ k : Fin N, ntkMatrix Φ p (σ k) k := by
+        funext p; rw [Matrix.det_apply]; simp [zsmul_eq_mul]
+      rw [hdet]
+      exact tendsto_finset_sum _ fun σ _ =>
+        continuousAt_const.mul (tendsto_finset_prod _ fun k _ => this (σ k) k)
+    have hdet_ne : (ntkMatrix Φ z).det ≠ 0 := (inv_spd_isUnit hK).ne_zero
+    filter_upwards [hΦ_ev_diff, hcont_det.eventually_ne hdet_ne] with p hp hdp
+    refine ⟨ntkMatrix_symm Φ p, fun v hv => ?_⟩
+    have hnn : 0 ≤ dotProduct v (ntkMatrix Φ p *ᵥ v) := by
+      let u := WithLp.toLp 2 v
+      have hquad : dotProduct v (ntkMatrix Φ p *ᵥ v) = ‖horizField Φ u p‖ ^ 2 := by
+        rw [← real_inner_self_eq_norm_sq, horizField_sum_basis hp v, sum_inner]
+        simp only [dotProduct, Matrix.mulVec, ntkMatrix, Matrix.of_apply, ntk2]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [inner_sum, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun j _ => ?_
+        rw [inner_smul_left, inner_smul_right, RCLike.conj_to_real]; ring
+      rw [hquad]; exact sq_nonneg _
+    have hne : horizField Φ (WithLp.toLp 2 v) p ≠ 0 := by
+      intro h0
+      have hKv0 : ntkMatrix Φ p *ᵥ v = 0 := by
+        ext i
+        have := inner_horizField_eq_inner_fderiv (basisVec i) hp (horizField Φ (WithLp.toLp 2 v) p)
+        simp only [Matrix.mulVec, dotProduct, ntkMatrix, Matrix.of_apply, ntk2]
+        have hsum : ∑ j, inner ℝ (horizField Φ (basisVec i) p) (horizField Φ (basisVec j) p) * v j =
+            inner ℝ (horizField Φ (basisVec i) p) (horizField Φ (WithLp.toLp 2 v) p) := by
+          rw [horizField_sum_basis hp v, inner_sum]
+          refine Finset.sum_congr rfl fun j _ => by rw [inner_smul_right, mul_comm]
+        rw [hsum, h0, inner_zero_right]
+      have : v = 0 := by
+        have hlin := Matrix.nonsing_inv_mul (ntkMatrix Φ p) (isUnit_iff_ne_zero.mpr hdp)
+        calc v = (1 : Matrix (Fin N) (Fin N) ℝ) *ᵥ v := (Matrix.one_mulVec v).symm
+          _ = ((ntkMatrix Φ p)⁻¹ * ntkMatrix Φ p) *ᵥ v := by rw [hlin]
+          _ = (ntkMatrix Φ p)⁻¹ *ᵥ (ntkMatrix Φ p *ᵥ v) := (Matrix.mulVec_mulVec _ _ _).symm
+          _ = 0 := by rw [hKv0, Matrix.mulVec_zero]
+      exact hv this
+    have hquad : dotProduct v (ntkMatrix Φ p *ᵥ v) = ‖horizField Φ (WithLp.toLp 2 v) p‖ ^ 2 := by
+      rw [← real_inner_self_eq_norm_sq, horizField_sum_basis hp v, sum_inner]
+      simp only [dotProduct, Matrix.mulVec, ntkMatrix, Matrix.of_apply, ntk2]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [inner_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [inner_smul_left, inner_smul_right, RCLike.conj_to_real]; ring
+    rw [hquad]; positivity
+  -- Helper: smooth vertical-vector extension `vExt v₀ p = P_{V_p} v₀` is C¹ near z
+  have hvExt_cd : ∀ v₀ : E, ContDiffAt ℝ 1 (fun p => vertProj Φ p v₀) z := by
+    intro v₀
+    have hX_cd : ∀ c : Fin N, ContDiffAt ℝ 1 (fun p => horizField Φ (basisVec c) p) z := by
+      intro c
+      have hscal : ContDiffAt ℝ 2 (scalarFun Φ (basisVec c)) z := by
+        simpa [scalarFun] using (innerSL ℝ (basisVec c)).contDiff.contDiffAt.comp z hΦ
+      have hcd : ContDiffAt ℝ 1 (fun p =>
+          (InnerProductSpace.toDual ℝ E).symm (fderiv ℝ (scalarFun Φ (basisVec c)) p)) z :=
+        (InnerProductSpace.toDual ℝ E).symm.contDiff.contDiffAt.comp z
+          (hscal.fderiv_right (by norm_num))
+      refine hcd.congr_of_eventuallyEq (hΦ_ev_diff.mono fun p hp => ?_)
+      apply ext_inner_right ℝ; intro w
+      rw [InnerProductSpace.toDual_symm_apply, inner_horizField_eq_inner_fderiv _ hp w,
+        fderiv_scalarFun_apply _ hp w]
+    have hJp_cd : ∀ j : Fin N, ContDiffAt ℝ 1 (fun p => (fderiv ℝ Φ p v₀) j) z := by
+      intro j
+      have hfd : ContDiffAt ℝ 1 (fun p => fderiv ℝ Φ p v₀) z :=
+        (ContinuousLinearMap.apply ℝ (EuclideanSpace ℝ (Fin N)) v₀).contDiff.contDiffAt.comp z
+          (hΦ.fderiv_right (by norm_num))
+      exact (EuclideanSpace.proj j).contDiff.contDiffAt.comp z hfd
+    have ha_cd : ∀ i : Fin N, ContDiffAt ℝ 1
+        (fun p => (matVec (ntkMatrix Φ p)⁻¹ (fderiv ℝ Φ p v₀)) i) z := by
+      intro i
+      change ContDiffAt ℝ 1 (fun p => ∑ j : Fin N, (ntkMatrix Φ p)⁻¹ i j * (fderiv ℝ Φ p v₀) j) z
+      exact ContDiffAt.sum fun j _ =>
+        (contDiffAt_ntkMatrix_inv hΦ hK i j).mul (hJp_cd j)
+    have hsum_cd : ContDiffAt ℝ 1 (fun p =>
+        v₀ - ∑ i : Fin N, (matVec (ntkMatrix Φ p)⁻¹ (fderiv ℝ Φ p v₀)) i •
+          horizField Φ (basisVec i) p) z :=
+      contDiffAt_const.sub (ContDiffAt.sum fun i _ => (ha_cd i).smul (hX_cd i))
+    refine hsum_cd.congr_of_eventuallyEq ?_
+    filter_upwards [hΦ_ev_diff, hK_ev_spd] with p hp hKp
+    rw [vertProj_formula_of_spd hp hKp v₀, horizField_sum_basis hp]
+  -- Part 1: fderiv ℝ Π z u = vertProj Φ z u
+  have h1 : ∀ u : E, fderiv ℝ Π z u = vertProj Φ z u := by
+    have hmem : ∀ u : E, fderiv ℝ Π z u ∈ vertSpace Φ z := by
+      intro u
+      change fderiv ℝ Φ z (fderiv ℝ Π z u) = 0
+      have hc : HasFDerivAt (fun θ => Φ (Π θ)) ((fderiv ℝ Φ z).comp (fderiv ℝ Π z)) z := by
+        simpa [hΠz] using hΦ_diff.hasFDerivAt.comp z hΠ_diff.hasFDerivAt
+      have hc0 : HasFDerivAt (fun θ => Φ (Π θ)) 0 z :=
+        (hasFDerivAt_const y z).congr_of_eventuallyEq hfiber
+      have := congrArg (fun L : E →L[ℝ] EuclideanSpace ℝ (Fin N) => L u) (hc.unique hc0)
+      simpa using this
+    intro u
+    have hperp : ∀ v₀ ∈ vertSpace Φ z, inner ℝ (fderiv ℝ Π z u - u) v₀ = 0 := by
+      intro v₀ hv₀
+      let v : E → E := fun θ => vertProj Φ (Π θ) v₀
+      have hv_diff : DifferentiableAt ℝ v z := by
+        have := (hvExt_cd v₀).differentiableAt (by norm_num)
+        rw [← hΠz] at this
+        exact this.comp z hΠ_diff
+      have hvz : v z = v₀ := by
+        dsimp only [v]; rw [hΠz]
+        exact (Submodule.starProjection_eq_self_iff).mpr hv₀
+      have hzero_ev : (fun θ => inner ℝ (Π θ - θ) (v θ)) =ᶠ[Filter.nhds z] fun _ => (0 : ℝ) :=
+        horth.mono fun θ hθ => hθ (v θ) (vertProj_mem_vertSpace Φ (Π θ) v₀)
+      have hfd1 := (hΠ_diff.hasFDerivAt.sub (hasFDerivAt_id z)).inner ℝ hv_diff.hasFDerivAt
+      have hfd0 : HasFDerivAt (fun θ => inner ℝ (Π θ - θ) (v θ)) 0 z :=
+        (hasFDerivAt_const (0 : ℝ) z).congr_of_eventuallyEq hzero_ev
+      have heq := congrArg (fun L : E →L[ℝ] ℝ => L u) (hfd1.unique hfd0)
+      simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.zero_apply,
+        ContinuousLinearMap.comp_apply, InnerProductSpace.toDual_apply_apply, hΠz, sub_self,
+        inner_zero_left, add_zero, hvz] at heq
+      have hsub : fderiv ℝ (fun θ => Π θ - θ) z u = fderiv ℝ Π z u - u := by
+        have := (hΠ_diff.hasFDerivAt.sub (hasFDerivAt_id z)).fderiv
+        simp [this]
+      simpa [ContinuousLinearMap.sub_apply, inner_zero_right] using heq
+    have hdiff_mem : fderiv ℝ Π z u - vertProj Φ z u ∈ vertSpace Φ z :=
+      (vertSpace Φ z).sub_mem (hmem u) (vertProj_mem_vertSpace Φ z u)
+    have hself : inner ℝ (fderiv ℝ Π z u - vertProj Φ z u) (fderiv ℝ Π z u - vertProj Φ z u) = 0 := by
+      have hp1 := hperp _ hdiff_mem
+      have hp2 : inner ℝ (vertProj Φ z u - u) (fderiv ℝ Π z u - vertProj Φ z u) = 0 := by
+        rw [real_inner_comm]
+        have := (Submodule.starProjection_inner_eq_zero (vertSpace Φ z) u)
+        rw [show (vertSpace Φ z).starProjection u = vertProj Φ z u from rfl] at this
+        have h := this (fderiv ℝ Π z u - vertProj Φ z u) hdiff_mem
+        rw [inner_sub_right] at h ⊢
+        linarith
+      calc inner ℝ (fderiv ℝ Π z u - vertProj Φ z u) (fderiv ℝ Π z u - vertProj Φ z u)
+          = inner ℝ (fderiv ℝ Π z u - u) (fderiv ℝ Π z u - vertProj Φ z u) -
+            inner ℝ (vertProj Φ z u - u) (fderiv ℝ Π z u - vertProj Φ z u) := by
+              rw [← inner_sub_left]; congr 1; abel
+        _ = 0 := by rw [hp1, hp2, sub_self]
+    exact sub_eq_zero.mp (inner_self_eq_zero.mp hself)
+  -- Part 2: D²Π(z)[w, u] = 0 for u, w ∈ H_z = V_zᗮ
+  have h2 : ∀ u w : E, u ∈ (vertSpace Φ z)ᗮ → w ∈ (vertSpace Φ z)ᗮ →
+      fderiv ℝ (fderiv ℝ Π) z w u = 0 := by
+    intro u w hu hw
+    have hDu0 : fderiv ℝ Π z u = 0 := by
+      rw [h1 u]; exact (Submodule.starProjection_apply_eq_zero_iff (vertSpace Φ z)).mpr hu
+    have hDw0 : fderiv ℝ Π z w = 0 := by
+      rw [h1 w]; exact (Submodule.starProjection_apply_eq_zero_iff (vertSpace Φ z)).mpr hw
+    have hd2Π_diff : DifferentiableAt ℝ (fderiv ℝ Π) z :=
+      (hΠ.fderiv_right (by norm_num)).differentiableAt (by norm_num)
+    have hdΦ_diff : DifferentiableAt ℝ (fderiv ℝ Φ) z :=
+      (hΦ.fderiv_right (by norm_num)).differentiableAt (by norm_num)
+    -- Step 2a: D²Π(z)[w, u] ∈ vertSpace Φ z
+    have hmem : fderiv ℝ (fderiv ℝ Π) z w u ∈ vertSpace Φ z := by
+      change fderiv ℝ Φ z (fderiv ℝ (fderiv ℝ Π) z w u) = 0
+      have hfd_comp : (fun θ => fderiv ℝ Φ (Π θ) (fderiv ℝ Π θ u)) =ᶠ[Filter.nhds z]
+          fun _ => (0 : EuclideanSpace ℝ (Fin N)) := by
+        have hfib_nhds : ∀ᶠ θ in Filter.nhds z, (fun x => Φ (Π x)) =ᶠ[Filter.nhds θ] fun _ => y :=
+          eventually_eventually_nhds.mpr hfiber
+        have hmap_nhds : Filter.Tendsto Π (Filter.nhds z) (Filter.nhds z) := by
+          rw [← hΠz]; exact hΠ_diff.continuousAt
+        filter_upwards [hfib_nhds, hΠ_ev_diff, hmap_nhds.eventually hΦ_ev_diff] with θ hθfib hθΠ hθΦ
+        have hc : HasFDerivAt (fun x => Φ (Π x)) ((fderiv ℝ Φ (Π θ)).comp (fderiv ℝ Π θ)) θ :=
+          hθΦ.hasFDerivAt.comp θ hθΠ.hasFDerivAt
+        have hc0 : HasFDerivAt (fun x => Φ (Π x)) 0 θ :=
+          (hasFDerivAt_const y θ).congr_of_eventuallyEq hθfib
+        have := congrArg (fun L : E →L[ℝ] EuclideanSpace ℝ (Fin N) => L u) (hc.unique hc0)
+        simpa using this
+      have hL_fd : HasFDerivAt (fun θ => fderiv ℝ Φ (Π θ))
+          ((fderiv ℝ (fderiv ℝ Φ) z).comp (fderiv ℝ Π z)) z := by
+        simpa [hΠz] using hdΦ_diff.hasFDerivAt.comp z hΠ_diff.hasFDerivAt
+      have ha_fd : HasFDerivAt (fun θ => fderiv ℝ Π θ u)
+          ((ContinuousLinearMap.apply ℝ E u).comp (fderiv ℝ (fderiv ℝ Π) z)) z :=
+        (ContinuousLinearMap.apply ℝ E u).hasFDerivAt.comp z hd2Π_diff.hasFDerivAt
+      have hprod := hL_fd.clm_apply ha_fd
+      have h0 := (hasFDerivAt_const (0 : EuclideanSpace ℝ (Fin N)) z).congr_of_eventuallyEq hfd_comp
+      have heq := congrArg (fun L : E →L[ℝ] EuclideanSpace ℝ (Fin N) => L w) (hprod.unique h0)
+      simpa [hΠz, hDu0, hDw0] using heq
+    -- Step 2b: inner ℝ (D²Π(z)[w, u]) v₀ = 0 for all v₀ ∈ vertSpace Φ z
+    set v₀ := fderiv ℝ (fderiv ℝ Π) z w u
+    let v : E → E := fun θ => vertProj Φ (Π θ) v₀
+    have hv_cd : ContDiffAt ℝ 1 v z := by
+      have := hvExt_cd v₀
+      rw [← hΠz] at this
+      exact this.comp z (hΠ.of_le (by norm_num))
+    have hmap_nhds : Filter.Tendsto Π (Filter.nhds z) (Filter.nhds z) := by
+      rw [← hΠz]; exact hΠ_diff.continuousAt
+    have hv_ev_diff : ∀ᶠ θ in Filter.nhds z, DifferentiableAt ℝ v θ := by
+      have := hv_cd.eventually (by norm_num)
+      exact this.mono fun θ hθ => hθ.differentiableAt (by norm_num)
+    have hDvu0 : fderiv ℝ v z u = 0 := by
+      have hve := (hvExt_cd v₀).differentiableAt (by norm_num)
+      rw [← hΠz] at hve
+      have hc := hve.hasFDerivAt.comp z hΠ_diff.hasFDerivAt
+      have := congrArg (fun L : E →L[ℝ] E => L u) hc.fderiv
+      simpa [hDu0] using this
+    have hzero_ev : (fun θ => inner ℝ (Π θ - θ) (v θ)) =ᶠ[Filter.nhds z] fun _ => (0 : ℝ) :=
+      horth.mono fun θ hθ => hθ (v θ) (vertProj_mem_vertSpace Φ (Π θ) v₀)
+    have hsum_ev : (fun θ => inner ℝ (fderiv ℝ Π θ u - u) (v θ) +
+        inner ℝ (Π θ - θ) (fderiv ℝ v θ u)) =ᶠ[Filter.nhds z] fun _ => (0 : ℝ) := by
+      have hzn := eventually_eventually_nhds.mpr hzero_ev
+      filter_upwards [hzn, hΠ_ev_diff, hv_ev_diff] with θ hθz hθΠ hθv
+      have hfd1 := (hθΠ.hasFDerivAt.sub (hasFDerivAt_id θ)).inner ℝ hθv.hasFDerivAt
+      have hfd0 : HasFDerivAt (fun x => inner ℝ (Π x - x) (v x)) 0 θ :=
+        (hasFDerivAt_const (0 : ℝ) θ).congr_of_eventuallyEq hθz
+      have heq := congrArg (fun L : E →L[ℝ] ℝ => L u) (hfd1.unique hfd0)
+      simpa only [ContinuousLinearMap.add_apply, ContinuousLinearMap.zero_apply,
+        ContinuousLinearMap.comp_apply, ContinuousLinearMap.sub_apply,
+        ContinuousLinearMap.id_apply, InnerProductSpace.toDual_apply_apply,
+        add_comm] using heq
+    -- Second term `inner (Π θ - θ) (Dv θ u)` has Fréchet derivative 0 at z via `IsLittleO`!
+    have hg_fd : HasFDerivAt (fun θ => inner ℝ (Π θ - θ) (fderiv ℝ v θ u)) 0 z := by
+      rw [hasFDerivAt_iff_isLittleO_nhds_zero]
+      have hcont_dv : Filter.Tendsto (fun h => fderiv ℝ v (z + h) u) (Filter.nhds 0) (Filter.nhds 0) := by
+        have hc_dv : ContinuousAt (fun θ => fderiv ℝ v θ u) z :=
+          ((ContinuousLinearMap.apply ℝ E u).continuous.comp_continuousAt
+            (hv_cd.fderiv_right (by norm_num)).continuousAt)
+        simpa [hDvu0] using hc_dv.comp (continuous_const.add continuous_id).continuousAt
+      have hlin : (fun h => ‖Π (z + h) - (z + h)‖) =O[Filter.nhds 0] fun h => ‖h‖ := by
+        have hd := (hΠ_diff.hasFDerivAt.sub (hasFDerivAt_id z))
+        have hlo := (hasFDerivAt_iff_isLittleO_nhds_zero.mp hd).isBigO
+        refine (hlo.add ((fderiv ℝ Π z - ContinuousLinearMap.id ℝ E).isBigO_comp _ _)).congr' ?_ ?_
+        · exact Filter.Eventually.of_forall fun h => by simp [hΠz]
+        · exact Filter.Eventually.of_forall fun _ => rfl
+      have hlo_dv : (fun h => ‖fderiv ℝ v (z + h) u‖) =o[Filter.nhds 0] fun _ => (1 : ℝ) :=
+        (Asymptotics.isLittleO_one_iff ℝ).mpr (by simpa using hcont_dv.norm)
+      refine (Asymptotics.IsBigO.trans_isLittleO
+        (Asymptotics.IsBigO.of_bound 1 (Filter.Eventually.of_forall fun h => by
+          simpa [hΠz, Real.norm_eq_abs] using abs_real_inner_le_norm (Π (z + h) - (z + h)) (fderiv ℝ v (z + h) u)))
+        (by simpa [mul_one] using hlin.mul_isLittleO hlo_dv))
+    have hf_fd : HasFDerivAt (fun θ => inner ℝ (fderiv ℝ Π θ u - u) (v θ)) _ z :=
+      (((ContinuousLinearMap.apply ℝ E u).hasFDerivAt.comp z hd2Π_diff.hasFDerivAt).sub
+        (hasFDerivAt_const u z)).inner ℝ (hv_cd.differentiableAt (by norm_num)).hasFDerivAt
+    have h0_fd : HasFDerivAt (fun θ => inner ℝ (fderiv ℝ Π θ u - u) (v θ) +
+        inner ℝ (Π θ - θ) (fderiv ℝ v θ u)) 0 z :=
+      (hasFDerivAt_const (0 : ℝ) z).congr_of_eventuallyEq hsum_ev
+    have heq := congrArg (fun L : E →L[ℝ] ℝ => L w) ((hf_fd.add hg_fd).unique h0_fd)
+    have hvz : v z = v₀ := by
+      dsimp only [v]; rw [hΠz]; exact (Submodule.starProjection_eq_self_iff).mpr hmem
+    have hself : inner ℝ v₀ v₀ = 0 := by
+      simpa [hvz, hDu0, hDvu0, v₀, real_inner_comm] using heq
+    exact inner_self_eq_zero.mp hself
+  exact ⟨h1, h2⟩
 
 end TheoryLab.NNSubRiemannian.O37

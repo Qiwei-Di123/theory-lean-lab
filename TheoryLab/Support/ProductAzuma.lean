@@ -51,9 +51,13 @@ lemma cosh_le_exp_half_sq (t : ℝ) :
     have he1 : HasDerivAt Real.exp (Real.exp x) x := Real.hasDerivAt_exp x
     have he2 : HasDerivAt (fun u => Real.exp (-u)) (Real.exp (-x) * (-1)) x :=
       (hasDerivAt_neg x).exp
-    have hsub := (he1.sub he2).div_const 2
-    have hadd := (he1.add he2).div_const 2
-    have hmul := (hasDerivAt_id x).mul hadd
+    have hsub : HasDerivAt (fun u => (Real.exp u - Real.exp (-u)) / 2)
+        ((Real.exp x - Real.exp (-x) * (-1)) / 2) x := (he1.sub he2).div_const 2
+    have hadd : HasDerivAt (fun u => (Real.exp u + Real.exp (-u)) / 2)
+        ((Real.exp x + Real.exp (-x) * (-1)) / 2) x := (he1.add he2).div_const 2
+    have hmul : HasDerivAt (fun u => u * ((Real.exp u + Real.exp (-u)) / 2))
+        (1 * ((Real.exp x + Real.exp (-x)) / 2) + x * ((Real.exp x + Real.exp (-x) * (-1)) / 2)) x :=
+      (hasDerivAt_id x).mul hadd
     convert hsub.sub hmul using 1
     ring
   have hh_le : ∀ x : ℝ, 0 ≤ x → h x ≤ 0 := by
@@ -85,7 +89,8 @@ lemma cosh_le_exp_half_sq (t : ℝ) :
     have he1 : HasDerivAt Real.exp (Real.exp x) x := Real.hasDerivAt_exp x
     have he2 : HasDerivAt (fun u => Real.exp (-u)) (Real.exp (-x) * (-1)) x :=
       (hasDerivAt_neg x).exp
-    have hcosh := (he1.add he2).div_const 2
+    have hcosh : HasDerivAt (fun u => (Real.exp u + Real.exp (-u)) / 2)
+        ((Real.exp x + Real.exp (-x) * (-1)) / 2) x := (he1.add he2).div_const 2
     convert hexp.mul hcosh using 1
     simp only [h]; ring
   have hg_le : g s ≤ 1 := by
@@ -97,7 +102,7 @@ lemma cosh_le_exp_half_sq (t : ℝ) :
         ⟨c, hc, hslope⟩
       have hd_np : Real.exp (-(c ^ 2 / 2)) * h c ≤ 0 :=
         mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (hh_le c hc.1.le)
-      have hg0 : g 0 = 1 := by simp [g]; norm_num
+      have hg0 : g 0 = 1 := by simp [g]
       rw [hg0, sub_zero] at hslope
       have hdiv : (g s - 1) / s ≤ 0 := by linarith
       have := mul_nonpos_of_nonpos_of_nonneg hdiv hs_pos.le
@@ -251,7 +256,7 @@ lemma lintegral_pi_succ_snoc {Ω₀ : Type*} [MeasurableSpace Ω₀] (ν : Measu
         Fin.snoc q.2 q.1 := by
     intro ⟨y, p⟩
     funext i
-    simp [MeasurableEquiv.piFinSuccAbove_symm_apply, Fin.insertNth_last]
+    simp [MeasurableEquiv.piFinSuccAbove_symm_apply]
   simp_rw [heq]
   have hF_prod : Measurable (fun q : Ω₀ × (Fin n → Ω₀) => F (Fin.snoc q.2 q.1)) := by
     have := hF.comp (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => Ω₀) (Fin.last n)).symm.measurable
@@ -304,10 +309,12 @@ theorem product_self_norm_supermartingale_le
         simp only [F, martingaleSum_snoc, predictVarSum_snoc]
         rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]
         congr 2; ring
+      have hg_meas : Measurable (fun y : Ω₀ => ENNReal.ofReal (Real.exp (lam * d n p y))) :=
+        ENNReal.measurable_ofReal.comp
+          (Real.continuous_exp.measurable.comp
+            (measurable_const.mul ((hd_meas n).comp (measurable_const.prodMk measurable_id))))
       simp_rw [hfactor]
-      rw [lintegral_const_mul _ (ENNReal.measurable_ofReal.comp
-        (Real.continuous_exp.measurable.comp
-          (measurable_const.mul ((hd_meas n).comp (measurable_const.prodMk measurable_id)))))]
+      rw [lintegral_const_mul _ hg_meas]
       have hh := lintegral_hoeffding_cgf_symmetric ν
         ((hd_meas n).comp (measurable_const.prodMk measurable_id))
         (hα_nn n p) (hbound n p) (hmean n p) lam
@@ -342,6 +349,7 @@ theorem product_self_norm_tail_bound
     (K : ℕ) {t v : ℝ} (ht : 0 ≤ t) (hv : 0 < v) :
     (Measure.pi fun _ : Fin K => ν) {ω | t ≤ martingaleSum d K ω ∧ predictVarSum α K ω ≤ v} ≤
       ENNReal.ofReal (Real.exp (-(t ^ 2 / (2 * v)))) := by
+  let μ := Measure.pi fun _ : Fin K => ν
   let lam : ℝ := t / v
   have hlam : 0 ≤ lam := div_nonneg ht hv.le
   let Z : (Fin K → Ω₀) → ℝ≥0∞ := fun ω =>
@@ -365,16 +373,24 @@ theorem product_self_norm_tail_bound
     have h3 : t * lam - (lam ^ 2 / 2) * v = t ^ 2 / (2 * v) := by
       simp only [lam]; field_simp; ring
     linarith
-  have hmarkov := mul_meas_ge_le_lintegral₀ hZ_meas.aemeasurable c
-  have hsup := product_self_norm_supermartingale_le ν d α hd_meas hα_meas hα_nn hbound hmean lam K
-  calc (Measure.pi fun _ : Fin K => ν) {ω | t ≤ martingaleSum d K ω ∧ predictVarSum α K ω ≤ v}
-      ≤ (Measure.pi fun _ : Fin K => ν) {ω | c ≤ Z ω} := measure_mono hsub
-    _ = c⁻¹ * (c * (Measure.pi fun _ : Fin K => ν) {ω | c ≤ Z ω}) := by
+  have hmarkov := mul_meas_ge_le_lintegral₀ (μ := μ) hZ_meas.aemeasurable c
+  have hsup : ∫⁻ ω, Z ω ∂μ ≤ 1 :=
+    product_self_norm_supermartingale_le ν d α hd_meas hα_meas hα_nn hbound hmean lam K
+  calc μ {ω | t ≤ martingaleSum d K ω ∧ predictVarSum α K ω ≤ v}
+      ≤ μ {ω | c ≤ Z ω} := measure_mono hsub
+    _ = c⁻¹ * (c * μ {ω | c ≤ Z ω}) := by
         rw [← mul_assoc, ENNReal.inv_mul_cancel hc_ne0 hc_neTop, one_mul]
     _ ≤ c⁻¹ * 1 := mul_le_mul_left' (hmarkov.trans hsup) _
     _ = c⁻¹ := mul_one _
     _ = ENNReal.ofReal (Real.exp (-(t ^ 2 / (2 * v)))) := by
         simp only [c, ← ENNReal.ofReal_inv_of_pos (Real.exp_pos _), Real.exp_neg]
+
+lemma martingaleSum_neg {Ω₀ : Type*} (d : ∀ k : ℕ, (Fin k → Ω₀) → Ω₀ → ℝ) :
+    ∀ n (ω : Fin n → Ω₀), martingaleSum (fun k p y => -d k p y) n ω = -martingaleSum d n ω
+  | 0, _ => by simp [martingaleSum]
+  | n + 1, ω => by
+    simp only [martingaleSum, martingaleSum_neg d n (Fin.init ω)]
+    ring
 
 /-- **Self-Normalized Two-Sided Tail Bound**. -/
 theorem product_self_norm_abs_tail_bound
@@ -393,17 +409,10 @@ theorem product_self_norm_abs_tail_bound
       {ω | t ≤ martingaleSum d K ω ∧ predictVarSum α K ω ≤ v} ∪
       {ω | t ≤ martingaleSum (fun k p y => -d k p y) K ω ∧ predictVarSum α K ω ≤ v} := by
     intro ω ⟨hab, hV⟩
-    have hneg : martingaleSum (fun k p y => -d k p y) K ω = -martingaleSum d K ω := by
-      clear hab hV
-      induction K with
-      | zero => simp [martingaleSum]
-      | succ n ih =>
-        simp only [martingaleSum, ih (Fin.init ω)]
-        ring
-    rw [hneg]
     rcases le_abs.mp hab with h | h
     · exact Or.inl ⟨h, hV⟩
-    · exact Or.inr ⟨h, hV⟩
+    · refine Or.inr ⟨?_, hV⟩
+      rw [martingaleSum_neg]; exact h
   have hpos := product_self_norm_tail_bound ν d α hd_meas hα_meas hα_nn hbound hmean K ht hv
   have hneg := product_self_norm_tail_bound ν (fun k p y => -d k p y) α
     (fun k => (hd_meas k).neg) hα_meas hα_nn
@@ -416,7 +425,8 @@ theorem product_self_norm_abs_tail_bound
     _ ≤ ENNReal.ofReal (Real.exp (-(t ^ 2 / (2 * v)))) +
         ENNReal.ofReal (Real.exp (-(t ^ 2 / (2 * v)))) := add_le_add hpos hneg
     _ = ENNReal.ofReal (2 * Real.exp (-(t ^ 2 / (2 * v)))) := by
-        rw [← ENNReal.ofReal_add (Real.exp_pos _).le (Real.exp_pos _).le, two_mul]
+        rw [← ENNReal.ofReal_add (Real.exp_pos _).le (Real.exp_pos _).le]
+        congr 1; ring
 
 /-- **Supermartingale Energy-Absorption Bound**:
 `ν^{⊗K} {ω | lam * M_K(ω) - (lam² / 2) * V_K(ω) ≥ s} ≤ exp (-s)` for all `lam, s : ℝ`. -/
@@ -433,6 +443,7 @@ theorem product_self_norm_energy_bound
     (Measure.pi fun _ : Fin K => ν)
       {ω | s ≤ lam * martingaleSum d K ω - (lam ^ 2 / 2) * predictVarSum α K ω} ≤
       ENNReal.ofReal (Real.exp (-s)) := by
+  let μ := Measure.pi fun _ : Fin K => ν
   let Z : (Fin K → Ω₀) → ℝ≥0∞ := fun ω =>
     ENNReal.ofReal (Real.exp (lam * martingaleSum d K ω - (lam ^ 2 / 2) * predictVarSum α K ω))
   have hZ_meas : Measurable Z :=
@@ -445,12 +456,12 @@ theorem product_self_norm_energy_bound
   have hc_neTop : c ≠ ⊤ := ENNReal.ofReal_ne_top
   have hsub : {ω | s ≤ lam * martingaleSum d K ω - (lam ^ 2 / 2) * predictVarSum α K ω} ⊆
       {ω | c ≤ Z ω} := fun ω h => ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr h)
-  have hmarkov := mul_meas_ge_le_lintegral₀ hZ_meas.aemeasurable c
-  have hsup := product_self_norm_supermartingale_le ν d α hd_meas hα_meas hα_nn hbound hmean lam K
-  calc (Measure.pi fun _ : Fin K => ν)
-          {ω | s ≤ lam * martingaleSum d K ω - (lam ^ 2 / 2) * predictVarSum α K ω}
-      ≤ (Measure.pi fun _ : Fin K => ν) {ω | c ≤ Z ω} := measure_mono hsub
-    _ = c⁻¹ * (c * (Measure.pi fun _ : Fin K => ν) {ω | c ≤ Z ω}) := by
+  have hmarkov := mul_meas_ge_le_lintegral₀ (μ := μ) hZ_meas.aemeasurable c
+  have hsup : ∫⁻ ω, Z ω ∂μ ≤ 1 :=
+    product_self_norm_supermartingale_le ν d α hd_meas hα_meas hα_nn hbound hmean lam K
+  calc μ {ω | s ≤ lam * martingaleSum d K ω - (lam ^ 2 / 2) * predictVarSum α K ω}
+      ≤ μ {ω | c ≤ Z ω} := measure_mono hsub
+    _ = c⁻¹ * (c * μ {ω | c ≤ Z ω}) := by
         rw [← mul_assoc, ENNReal.inv_mul_cancel hc_ne0 hc_neTop, one_mul]
     _ ≤ c⁻¹ * 1 := mul_le_mul_left' (hmarkov.trans hsup) _
     _ = ENNReal.ofReal (Real.exp (-s)) := by
@@ -485,49 +496,83 @@ theorem product_azuma_hoeffding_bound
   exact product_self_norm_abs_tail_bound ν d (fun k _ => c k) hd_meas
     (fun _ => measurable_const) (fun k _ => hc_nn k) hbound hmean K ht hv
 
+/-- Prefix projection `Fin K → Ω₀` to `Fin n → Ω₀` for `n ≤ K`. -/
+def pref {Ω₀ : Type*} {K : ℕ} (n : ℕ) (hn : n ≤ K) (ω : Fin K → Ω₀) : Fin n → Ω₀ :=
+  fun i => ω ⟨i.1, lt_of_lt_of_le i.2 hn⟩
+
+lemma pref_init {Ω₀ : Type*} {K : ℕ} (n : ℕ) (hn : n + 1 ≤ K) (ω : Fin K → Ω₀) :
+    Fin.init (pref (n + 1) hn ω) = pref n (by omega) ω := rfl
+
+lemma pref_last {Ω₀ : Type*} {K : ℕ} (n : ℕ) (hn : n + 1 ≤ K) (ω : Fin K → Ω₀) :
+    pref (n + 1) hn ω (Fin.last n) = ω ⟨n, hn⟩ := rfl
+
+lemma measurePreserving_finInit {Ω₀ : Type*} [MeasurableSpace Ω₀] (ν : Measure Ω₀)
+    [IsProbabilityMeasure ν] (n : ℕ) :
+    MeasurePreserving (Fin.init : (Fin (n + 1) → Ω₀) → (Fin n → Ω₀))
+      (Measure.pi fun _ : Fin (n + 1) => ν) (Measure.pi fun _ : Fin n => ν) := by
+  have h1 := measurePreserving_piFinSuccAbove (fun _ : Fin (n + 1) => ν) (Fin.last n)
+  have h2 := measurePreserving_snd (μ := ν) (ν := Measure.pi fun _ : Fin n => ν)
+  have hcomp := h2.comp h1
+  convert hcomp using 1
+  funext ω i
+  simp [Fin.init, Fin.succAbove_last]
+
+lemma measurePreserving_pref {Ω₀ : Type*} [MeasurableSpace Ω₀] (ν : Measure Ω₀)
+    [IsProbabilityMeasure ν] :
+    ∀ {K n : ℕ} (hn : n ≤ K),
+      MeasurePreserving (pref n hn : (Fin K → Ω₀) → (Fin n → Ω₀))
+        (Measure.pi fun _ : Fin K => ν) (Measure.pi fun _ : Fin n => ν)
+  | 0, 0, _ => MeasurePreserving.id _
+  | K + 1, n, hn => by
+    by_cases h : n = K + 1
+    · subst h
+      have heq : (pref (K + 1) hn : (Fin (K + 1) → Ω₀) → (Fin (K + 1) → Ω₀)) = id := rfl
+      rw [heq]; exact MeasurePreserving.id _
+    · have hn' : n ≤ K := by omega
+      have hcomp := (measurePreserving_pref ν hn').comp (measurePreserving_finInit ν K)
+      exact hcomp
+
 /-- **Discrete Grönwall Inequality**:
-If `0 ≤ ε`, `0 ≤ a j`, `0 ≤ e m`, and `e m ≤ ε + ∑_{j<m} a j * e j` for all `m ≤ K`,
+If `0 ≤ ε`, `0 ≤ a j`, and `e m ≤ ε + ∑_{j<m} a j * e j` for all `m ≤ K`,
 then `e m ≤ ε * exp (∑_{j<m} a j)` for all `m ≤ K`. -/
 theorem discrete_gronwall_exp {K : ℕ} {e a : ℕ → ℝ} {ε : ℝ}
     (hε : 0 ≤ ε) (ha : ∀ j < K, 0 ≤ a j)
     (hrec : ∀ m ≤ K, e m ≤ ε + ∑ j ∈ Finset.range m, a j * e j) :
     ∀ m ≤ K, e m ≤ ε * Real.exp (∑ j ∈ Finset.range m, a j) := by
+  have hprod_bound : ∀ r ≤ K,
+      ε + ∑ j ∈ Finset.range r, a j * (ε * Real.exp (∑ i ∈ Finset.range j, a i)) ≤
+        ε * Real.exp (∑ j ∈ Finset.range r, a j) := by
+    intro r hr
+    induction r with
+    | zero => simp
+    | succ k ihk =>
+      rw [Finset.sum_range_succ, Finset.sum_range_succ]
+      have h1 := ihk (by omega)
+      have hlin : 1 + a k ≤ Real.exp (a k) := by linarith [Real.add_one_le_exp (a k)]
+      calc ε + (∑ j ∈ Finset.range k, a j * (ε * Real.exp (∑ i ∈ Finset.range j, a i)) +
+            a k * (ε * Real.exp (∑ i ∈ Finset.range k, a i)))
+          = (ε + ∑ j ∈ Finset.range k, a j * (ε * Real.exp (∑ i ∈ Finset.range j, a i))) +
+            a k * (ε * Real.exp (∑ i ∈ Finset.range k, a i)) := by ring
+        _ ≤ ε * Real.exp (∑ i ∈ Finset.range k, a i) +
+            a k * (ε * Real.exp (∑ i ∈ Finset.range k, a i)) := by linarith
+        _ = (ε * Real.exp (∑ i ∈ Finset.range k, a i)) * (1 + a k) := by ring
+        _ ≤ (ε * Real.exp (∑ i ∈ Finset.range k, a i)) * Real.exp (a k) :=
+            mul_le_mul_of_nonneg_left hlin (mul_nonneg hε (Real.exp_pos _).le)
+        _ = ε * Real.exp ((∑ i ∈ Finset.range k, a i) + a k) := by
+            rw [mul_assoc, ← Real.exp_add]
   intro m hm
-  induction m with
-  | zero =>
-    simpa using hrec 0 (Nat.zero_le K)
-  | succ n ih =>
-    have hstep : ∀ j ∈ Finset.range (n + 1),
+  induction m using Nat.strong_induction_on with
+  | _ m ih =>
+    have hstep : ∀ j ∈ Finset.range m,
         a j * e j ≤ a j * (ε * Real.exp (∑ i ∈ Finset.range j, a i)) := by
       intro j hj
-      have hjn : j ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
-      exact mul_le_mul_of_nonneg_left (ih hjn (by omega)) (ha j (by omega))
-    have hprod_bound : ∀ r ≤ K,
-        ε + ∑ j ∈ Finset.range r, a j * (ε * Real.exp (∑ i ∈ Finset.range j, a i)) ≤
-          ε * Real.exp (∑ j ∈ Finset.range r, a j) := by
-      intro r hr
-      induction r with
-      | zero => simp
-      | succ k ihk =>
-        rw [Finset.sum_range_succ, Finset.sum_range_succ]
-        have h1 := ihk (by omega)
-        have hlin : 1 + a k ≤ Real.exp (a k) := by linarith [Real.add_one_le_exp (a k)]
-        calc ε + (∑ j ∈ Finset.range k, a j * (ε * Real.exp (∑ i ∈ Finset.range j, a i)) +
-              a k * (ε * Real.exp (∑ i ∈ Finset.range k, a i)))
-            = (ε + ∑ j ∈ Finset.range k, a j * (ε * Real.exp (∑ i ∈ Finset.range j, a i))) +
-              a k * (ε * Real.exp (∑ i ∈ Finset.range k, a i)) := by ring
-          _ ≤ ε * Real.exp (∑ i ∈ Finset.range k, a i) +
-              a k * (ε * Real.exp (∑ i ∈ Finset.range k, a i)) := by linarith
-          _ = (ε * Real.exp (∑ i ∈ Finset.range k, a i)) * (1 + a k) := by ring
-          _ ≤ (ε * Real.exp (∑ i ∈ Finset.range k, a i)) * Real.exp (a k) :=
-              mul_le_mul_of_nonneg_left hlin (mul_nonneg hε (Real.exp_pos _).le)
-          _ = ε * Real.exp ((∑ i ∈ Finset.range k, a i) + a k) := by
-              rw [mul_assoc, ← Real.exp_add]
-    calc e (n + 1)
-        ≤ ε + ∑ j ∈ Finset.range (n + 1), a j * e j := hrec (n + 1) hm
-      _ ≤ ε + ∑ j ∈ Finset.range (n + 1), a j * (ε * Real.exp (∑ i ∈ Finset.range j, a i)) := by
+      have hjm : j < m := Finset.mem_range.mp hj
+      exact mul_le_mul_of_nonneg_left (ih j hjm (by omega)) (ha j (by omega))
+    calc e m
+        ≤ ε + ∑ j ∈ Finset.range m, a j * e j := hrec m hm
+      _ ≤ ε + ∑ j ∈ Finset.range m, a j * (ε * Real.exp (∑ i ∈ Finset.range j, a i)) := by
           linarith [Finset.sum_le_sum hstep]
-      _ ≤ ε * Real.exp (∑ j ∈ Finset.range (n + 1), a j) := hprod_bound (n + 1) hm
+      _ ≤ ε * Real.exp (∑ j ∈ Finset.range m, a j) := hprod_bound m hm
 
 /-- Geometric sum bound `∑_{j<k} (1 - r)^(k - 1 - j) ≤ r⁻¹` for `0 < r ≤ 1`. -/
 lemma geom_rev_sum_le_inv {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) (k : ℕ) :
@@ -538,10 +583,8 @@ lemma geom_rev_sum_le_inv {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) (k : ℕ) :
       ∑ j ∈ Finset.range k, (1 - r) ^ j :=
     Finset.sum_range_reflect (fun j => (1 - r) ^ j) k
   rw [hrev, geom_sum_eq h1r_lt.ne]
-  have hnum : (1 - r) ^ k - 1 ≤ 0 := by
-    have := pow_le_one₀ h1r h1r_lt.le (n := k); linarith
   have hden : 1 - r - 1 = -r := by ring
-  rw [hden, neg_div_neg_eq]
+  rw [hden, show ((1 - r) ^ k - 1) / -r = (1 - (1 - r) ^ k) / r by field_simp; ring]
   have : (1 - (1 - r) ^ k) / r ≤ 1 / r := by
     apply div_le_div_of_nonneg_right _ hr0.le
     linarith [pow_nonneg h1r k]
