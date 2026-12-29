@@ -3998,12 +3998,12 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
         |dotProduct (W₁ r) (vs_of r) - lam_s r ^ T₁ * dotProduct (W₀ r) (vs_of r)| := by
       calc _ = |dotProduct (W₁ r) (vs_of r) - (dotProduct (W₁ r) (vs_of r) - _)| := by congr 1; ring
         _ ≤ _ := abs_sub _ _
-    dsimp only [vs_of] at htri hlo_main
+    dsimp only [vs_of] at htri hlo_main hα
     linarith only [hlo_main, hα, herr_le, htri]
 
 /-! ### Part 9 (Stage 2): Phase 2 Rank-2 Readout GD & Population Risk Bound -/
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 6000000 in
 /-- Exact Phase 2 readout convergence & population XOR risk upper bound:
 for fixed weights `W₁` aligned to `α_r v_{s_r}` with `|α_r| ≤ 3 e^{1800} d^{-1/2}`,
 `‖w_r - α_r v_{s_r}‖₂ ≤ 8000 e^{5400} d^{-3/2}`, at least `m/16` good neurons of each sign
@@ -4070,11 +4070,13 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
   have hsd_large : Real.exp 20000 ≤ Real.sqrt (d : ℝ) := by
     have h1 : Real.exp 40000 ≤ (d : ℝ) := by
       have h2 := Real.exp_le_exp.mpr he10_ge
-      have : (40000 : ℝ) ≤ Real.exp (Real.exp 10) := by
-        have := Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 20000) 3
-        norm_num [Finset.sum_range_succ, Nat.factorial] at this
-        linarith
-      exact (Real.exp_le_exp.mpr this).trans hd_large
+      have h40 : (40000 : ℝ) ≤ Real.exp (Real.exp 10) := by
+        have hsum := Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 20000) 3
+        norm_num [Finset.sum_range_succ, Nat.factorial] at hsum
+        linarith only [hsum, h2]
+      have h10k : Real.exp (Real.exp 10) ≤ Real.exp (Real.exp 10000) :=
+        Real.exp_le_exp.mpr (Real.exp_le_exp.mpr (by norm_num : (10 : ℝ) ≤ 10000))
+      exact (Real.exp_le_exp.mpr (h40.trans h10k)).trans hd_large
     rw [show Real.sqrt (d : ℝ) = (d : ℝ) ^ (1 / 2 : ℝ) from Real.sqrt_eq_rpow _]
     have := Real.rpow_le_rpow (Real.exp_pos _).le h1 (by norm_num : (0 : ℝ) ≤ 1 / 2)
     rw [← Real.exp_mul] at this; norm_num at this; exact this
@@ -4649,7 +4651,7 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
     intro t x; unfold netEval dotProduct b_traj Φ
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun r _ => ?_
     have hsm2 : Real.sqrt (m : ℝ) ^ 2 = (m : ℝ) := Real.sq_sqrt hm_pos.le
-    field_simp [hd_pos.ne', hsqrt_m_pos.ne', hm_pos.ne']; rw [hsm2]
+    field_simp [hd_pos.ne', hsqrt_m_pos.ne', hm_pos.ne']; rw [hsm2]; ring
   have hb_step : ∀ t r, b_traj (t + 1) r =
       b_traj t r - α_a * ((n : ℝ)⁻¹ * ∑ l : Fin n,
         (dotProduct (b_traj t) (Φ (S l)) - walsh {p, q} (S l)) * Φ (S l) r) := by
@@ -4666,7 +4668,7 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
       simp only [Finset.mul_sum, mul_sub]
       congr 1; refine Finset.sum_congr rfl fun l _ => ?_
       have hsm2 : Real.sqrt (m : ℝ) ^ 2 = (m : ℝ) := Real.sq_sqrt hm_pos.le
-      field_simp [hd_pos.ne', hsqrt_m_pos.ne', hm_pos.ne', hn_pos.ne']; rw [hsm2]
+      field_simp [hd_pos.ne', hsqrt_m_pos.ne', hm_pos.ne', hn_pos.ne']
     exact h1
   set fp : ℝ := (1 + (n : ℝ)⁻¹ * ∑ l : Fin n, walsh {p, q} (S l)) / 2
   set fm : ℝ := (1 - (n : ℝ)⁻¹ * ∑ l : Fin n, walsh {p, q} (S l)) / 2
@@ -4851,9 +4853,9 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
     have h4 := (havg_vec_norm _ _).trans (mul_le_mul_of_nonneg_right (hdp_s bStar (fun l => E (S l))) (Real.sqrt_nonneg _))
     have h5 := (havg_vec_norm _ _).trans (mul_le_mul_of_nonneg_right (hdp_s bStar (fun l => E (S l))) (Real.sqrt_nonneg _))
     rw [hsplit]
-    have htri := (vecNorm_add_le _ _).trans (add_le_add_right
-      ((vecNorm_add_le _ _).trans (add_le_add_right
-        ((vecNorm_add_le _ _).trans (add_le_add_right (vecNorm_add_le _ _) _)) _)) _)
+    have htri := (vecNorm_add_le _ _).trans (add_le_add
+      ((vecNorm_add_le _ _).trans (add_le_add
+        ((vecNorm_add_le _ _).trans (add_le_add (vecNorm_add_le _ _) le_rfl)) le_rfl)) le_rfl)
     have hK_big : 10 ^ 8 * Real.exp 14400 ≤ K_g := by
       have he : (10 ^ 8 : ℝ) ≤ Real.exp 600 := by
         have h1 : (2.7 : ℝ) < Real.exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
@@ -4896,7 +4898,19 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
     have h3' := h3.trans (mul_le_mul (mul_le_mul_of_nonneg_left hΦs_s (vecNorm_nonneg _)) hE_s (Real.sqrt_nonneg _) (by positivity))
     have h4' := h4.trans (mul_le_mul (mul_le_mul_of_nonneg_left hE_s (vecNorm_nonneg _)) hE_s (Real.sqrt_nonneg _) (by positivity))
     have h5' := h5.trans (mul_le_mul (mul_le_mul_of_nonneg_left hE_s (vecNorm_nonneg _)) hΦs_s (Real.sqrt_nonneg _) (by positivity))
-    nlinarith [vecNorm_nonneg Δ, Real.exp_pos 14400]
+    have h3b : vecNorm Δ * (40 * Real.exp 3600) * (300 * Real.exp 3600 * ε) =
+        12000 * Real.exp 7200 * ε * vecNorm Δ := by
+      rw [show vecNorm Δ * (40 * Real.exp 3600) * (300 * Real.exp 3600 * ε) =
+        12000 * (Real.exp 3600 * Real.exp 3600) * ε * vecNorm Δ by ring, ← Real.exp_add]; norm_num
+    have he_mul := mul_le_mul_of_nonneg_right he72 (mul_nonneg hε_pos.le (vecNorm_nonneg Δ))
+    have hcoeff : (114000 * vecNorm Δ + 51 * 10 ^ 6) * Real.exp 14400 * ε ≤
+        10 ^ 8 * Real.exp 14400 * ε * (vecNorm Δ + 1) := by
+      have hpos : 0 ≤ Real.exp 14400 * ε := by positivity
+      have := mul_le_mul_of_nonneg_right (show 114000 * vecNorm Δ + 51 * 10 ^ 6 ≤ 10 ^ 8 * (vecNorm Δ + 1) by
+        linarith only [vecNorm_nonneg Δ]) hpos
+      linarith only [this]
+    have hfin := mul_le_mul_of_nonneg_right hK_big (mul_nonneg hε_pos.le (add_nonneg (vecNorm_nonneg Δ) (by norm_num)))
+    linarith only [htri, h1', h1b, h2', h2b, h3', h3b, h4', h4b, h5', h5b, he_mul, hcoeff, hfin]
   -- Contraction of `I - α_a G*` in `ℓ₂`
   have hI_G_nonexp : ∀ v : Fin m → ℝ,
       vecNorm (fun r => v r - α_a * (4 * fp * dotProduct v pp * pp r + 4 * fm * dotProduct v pm * pm r)) ≤
@@ -5079,8 +5093,9 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
           4 * fm * dotProduct (Δ t) pm * dotProduct pm up) by
       unfold dotProduct; simp only [sub_mul, add_mul, Finset.sum_sub_distrib, Finset.sum_add_distrib,
         mul_assoc, ← Finset.mul_sum]]
+    have hp : 0 < vecNorm pp := Real.sqrt_pos.mpr hpp_pos
     rw [h1, h2, h3, show lam_p = 4 * α_a * fp * vecNormSq pp from rfl, ← vecNorm_sq pp]
-    field_simp [(Real.sqrt_pos.mpr hpp_pos).ne']; ring) T₂ (le_refl _)
+    field_simp [hp.ne']; ring) T₂ (le_refl _)
   have hΔm := hproj_rec um lam_m hum_n hlam_m_bd.1 hlam_m_bd.2 (fun t => by
     have h1 : dotProduct pm um = vecNorm pm := by
       simp only [um, dotProduct, mul_left_comm, ← Finset.mul_sum]
@@ -5098,8 +5113,9 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
           4 * fm * dotProduct (Δ t) pm * dotProduct pm um) by
       unfold dotProduct; simp only [sub_mul, add_mul, Finset.sum_sub_distrib, Finset.sum_add_distrib,
         mul_assoc, ← Finset.mul_sum]]
+    have hm' : 0 < vecNorm pm := Real.sqrt_pos.mpr hpm_pos
     rw [h1, h2, h3, show lam_m = 4 * α_a * fm * vecNormSq pm from rfl, ← vecNorm_sq pm]
-    field_simp [(Real.sqrt_pos.mpr hpm_pos).ne']; ring) T₂ (le_refl _)
+    field_simp [hm'.ne']; ring) T₂ (le_refl _)
   -- Final population risk assembly: `R(f_{θ_T}) ≤ O(1 / log² d) ≤ 1 / log d`!
   have hlog_dom : (16 * (M_b ^ 2 * (80000 * Real.exp 7200 * 256 ^ 2) +
       (80 * Real.exp 3600) ^ 2 * (2 * (Real.exp 1 * M_b) + 2 * (α_a * K_g * 256 * M_b / c_min)) ^ 2)) ≤
@@ -5410,9 +5426,11 @@ theorem d35_stage2_xor_separation :
     (by linarith [Real.add_one_le_exp (20000 : ℝ)] : (20000 : ℝ) ≤ Real.exp 20000).trans hlog_ge_e20k
   have hlog_pos : 0 < Real.log (d : ℝ) := by linarith
   have hd_e20k : Real.exp 20000 ≤ (d : ℝ) := by
-    have : (20000 : ℝ) ≤ Real.exp (Real.exp 10) := by
-      linarith [Real.add_one_le_exp (20000 : ℝ), Real.exp_le_exp.mpr he10_ge]
-    exact (Real.exp_le_exp.mpr this).trans hd_large
+    have h1 : (20000 : ℝ) ≤ Real.exp (Real.exp 10) := by
+      linarith only [Real.add_one_le_exp (20000 : ℝ), Real.exp_le_exp.mpr he10_ge]
+    have h2 : Real.exp (Real.exp 10) ≤ Real.exp (Real.exp 10000) :=
+      Real.exp_le_exp.mpr (Real.exp_le_exp.mpr (by norm_num : (10 : ℝ) ≤ 10000))
+    exact (Real.exp_le_exp.mpr (h1.trans h2)).trans hd_large
   have hd_ge_1216_4 : 1216 ^ 4 ≤ d := by
     have : ((1216 : ℝ) ^ 4) ≤ Real.exp 20000 := by
       have h1 : (2.7 : ℝ) < Real.exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
@@ -5977,7 +5995,9 @@ theorem d35_stage2_xor_separation :
           MeasureTheory.stronglyMeasurable_const.indicator (measurableSet_singleton ω₀)
       refine hg_sm.aestronglyMeasurable.congr ?_
       have hae : ∀ᵐ ω ∂(d35InitMeas d m), ω ∈ Set.range (d35InitEmbed d m) := by
-        rw [MeasureTheory.ae_iff, d35InitMeas,
+        rw [MeasureTheory.ae_iff,
+          show {a | a ∉ Set.range (d35InitEmbed d m)} = (Set.range (d35InitEmbed d m))ᶜ from rfl,
+          d35InitMeas,
           MeasureTheory.Measure.map_apply (measurable_of_finite _) hfin.measurableSet.compl]
         have hempty : d35InitEmbed d m ⁻¹' (Set.range (d35InitEmbed d m))ᶜ = ∅ := by
           ext z; simp
@@ -6151,15 +6171,14 @@ theorem d35_stage2_xor_separation :
             {g : Fin n → Bool × ({j : Fin d // j ≠ p} → Bool) //
               ∀ l : Fin n, ((g l).1 != (g l).2 ⟨q, hpq.symm⟩) = y l} :=
           { toFun := fun ⟨f, _⟩ => ⟨fun l => (xor (y l) (f l ⟨q, hpq.symm⟩), f l), fun l => by
-              cases y l <;> cases f l ⟨q, hpq.symm⟩ <;> rfl⟩
+              dsimp only; cases hy : y l <;> cases hf : f l ⟨q, hpq.symm⟩ <;> simp [hy, hf]⟩
             invFun := fun ⟨g, _⟩ => ⟨fun l => (g l).2, trivial⟩
             left_inv := fun ⟨_, _⟩ => rfl
             right_inv := fun ⟨g, hg⟩ => Subtype.ext (funext fun l => Prod.ext (by
+              dsimp only
               have hl := hg l
-              generalize (g l).1 = b1 at hl ⊢
-              generalize (g l).2 ⟨q, hpq.symm⟩ = b2 at hl
-              generalize y l = b3 at hl ⊢
-              cases b1 <;> cases b2 <;> cases b3 <;> simp_all) rfl) }
+              cases h1 : (g l).1 <;> cases h2 : (g l).2 ⟨q, hpq.symm⟩ <;> cases h3 : y l <;>
+                simp_all) rfl) }
         have htot := Fintype.card_congr e2
         simp only [Fintype.card_subtype_true, Fintype.card_subtype, Fintype.card_pi,
           Finset.prod_const, Finset.card_univ, Fintype.card_fin, Fintype.card_bool,
@@ -6330,7 +6349,8 @@ theorem d35_stage2_xor_separation :
           simp only [Fintype.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_bool]
           rw [Fintype.card_subtype_compl, Fintype.card_fin,
             show Fintype.card {l : Fin n // l = i} = 1 from
-              Fintype.card_eq_one_iff.mpr ⟨⟨i, rfl⟩, fun ⟨_, hx⟩ => Subtype.ext hx⟩]
+              Fintype.card_eq_one_iff.mpr ⟨⟨i, rfl⟩, fun ⟨_, hx⟩ => Subtype.ext hx⟩,
+            Fintype.card_fin]
         exact_mod_cast (by rw [h1, ← pow_succ, show n - 1 + 1 = n by omega] :
           Fintype.card (∀ l : {l : Fin n // l ≠ i}, Fin d → Bool) * 2 ^ d = (2 ^ d) ^ n)
       rw [div_le_iff₀ (by positivity)]
@@ -6427,30 +6447,36 @@ theorem d35_stage2_xor_separation :
           calc _ ≤ vecNormSq dv := Finset.sum_le_sum fun j _ => by unfold v_bulk; split_ifs <;> simp [sq_nonneg]
             _ ≤ (3 * ε) ^ 2 := by have := pow_le_pow_left₀ (vecNorm_nonneg dv) hdv 2; rwa [vecNorm_sq] at this
             _ = 9 * ε ^ 2 := by ring
-        have hrad := TheoryLab.Support.rademacher_linear_tail (d := d) v_bulk (t := 1 / 8) (by norm_num)
         have hω : ((Finset.univ.filter (fun ω : Fin d → Bool =>
             1 / 8 < |∑ j : Fin d, v_bulk j * sgnB (ω j)|)).card : ℝ) / (2 : ℝ) ^ d ≤
             2 * (d : ℝ) ^ (-10 : ℝ) := by
-          refine hrad.trans (mul_le_mul_of_nonneg_left ?_ (by norm_num))
-          rw [Real.rpow_def_of_pos hd_pos]; apply Real.exp_le_exp.mpr
           by_cases hv0 : ∑ j : Fin d, v_bulk j ^ 2 = 0
-          · rw [hv0]; simp; linarith
+          · have hvb0 : ∀ j : Fin d, v_bulk j = 0 := fun j =>
+              sq_eq_zero_iff.mp ((Finset.sum_eq_zero_iff_of_nonneg (fun k _ => sq_nonneg (v_bulk k))).mp hv0 j (Finset.mem_univ j))
+            have hempty : Finset.univ.filter (fun ω : Fin d → Bool =>
+                1 / 8 < |∑ j : Fin d, v_bulk j * sgnB (ω j)|) = ∅ := by
+              ext ω; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false, not_lt]
+              simp_rw [hvb0, zero_mul, Finset.sum_const_zero, abs_zero]; norm_num
+            rw [hempty, Finset.card_empty, Nat.cast_zero, zero_div]; positivity
           have hv_pos : 0 < ∑ j : Fin d, v_bulk j ^ 2 :=
             lt_of_le_of_ne (Finset.sum_nonneg fun _ _ => sq_nonneg _) (Ne.symm hv0)
-          rw [neg_div, le_neg, show -(Real.log (d : ℝ) * -10) = 10 * Real.log (d : ℝ) by ring,
-            le_div_iff₀ (by positivity)]
-          have : 10 * Real.log (d : ℝ) * (2 * (9 * ε ^ 2)) ≤ (1 / 8 : ℝ) ^ 2 := by
+          have hrad := TheoryLab.Support.rademacher_linear_tail (d := d) v_bulk (t := 1 / 8) (by norm_num)
+          refine hrad.trans (mul_le_mul_of_nonneg_left ?_ (by norm_num))
+          rw [Real.rpow_def_of_pos hd_pos]; apply Real.exp_le_exp.mpr
+          rw [neg_div, show Real.log (d : ℝ) * -10 = -(10 * Real.log (d : ℝ)) by ring,
+            neg_le_neg_iff, le_div_iff₀ (by positivity)]
+          have hcap : 10 * Real.log (d : ℝ) * (2 * (9 * ε ^ 2)) ≤ (1 / 8 : ℝ) ^ 2 := by
             simp only [ε]
             rw [show 10 * Real.log (d : ℝ) * (2 * (9 * (256 / Real.log (d : ℝ)) ^ 2)) =
               180 * 256 ^ 2 / Real.log (d : ℝ) by field_simp [hlog_pos.ne']; ring,
               div_le_iff₀ hlog_pos]
-            have : (180 * 256 ^ 2 * 64 : ℝ) ≤ Real.exp 20000 := by
+            have hconst : (180 * 256 ^ 2 * 64 : ℝ) ≤ Real.exp 20000 := by
               have h1 : (2.7 : ℝ) < Real.exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
               have h2 := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2.7) h1.le 30
               rw [← Real.exp_nat_mul] at h2; norm_num at h2
-              linarith [Real.exp_le_exp.mpr (by norm_num : (30 : ℝ) ≤ 20000)]
-            linarith [hlog_ge_e20k]
-          nlinarith
+              linarith only [h2, Real.exp_le_exp.mpr (by norm_num : (30 : ℝ) ≤ 20000)]
+            linarith only [hconst, hlog_ge_e20k]
+          exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hvn (by norm_num : (0 : ℝ) ≤ 2)) (by positivity)).trans hcap
         -- Pull back from `ω : Fin d → Bool` to `z : Ω_z` (coordinate `r`)
         let e := Equiv.piSplitAt r (fun _ : Fin m => Fin d → Bool)
         have hc : (Finset.univ.filter (fun z : Ω_z =>
@@ -6460,7 +6486,7 @@ theorem d35_stage2_xor_separation :
             (Finset.univ.filter (fun ω : Fin d → Bool =>
               1 / 8 < |∑ j : Fin d, v_bulk j * sgnB (ω j)|)).card := by
           simp_rw [hsum_eq]
-          rw [Finset.card_filter, Fintype.sum_prod_type, Finset.sum_const, Finset.card_univ, smul_eq_mul]
+          rw [Finset.card_filter, Fintype.sum_prod_type]; dsimp only; rw [Finset.sum_const, Finset.card_univ, smul_eq_mul]
           congr 1; rw [← Equiv.sum_comp e.symm, Fintype.sum_prod_type]
           have : ∑ ω : Fin d → Bool, ∑ rest : ∀ r' : {r' : Fin m // r' ≠ r}, Fin d → Bool,
               (if 1 / 8 < |∑ j : Fin d, v_bulk j * sgnB (e.symm (ω, rest) r j)| then 1 else 0) =
@@ -6474,10 +6500,13 @@ theorem d35_stage2_xor_separation :
             (Fintype.card (∀ r' : {r' : Fin m // r' ≠ r}, Fin d → Bool) : ℝ) * (2 : ℝ) ^ d := by
           have h1 : Fintype.card (∀ r' : {r' : Fin m // r' ≠ r}, Fin d → Bool) = (2 ^ d) ^ (m - 1) := by
             simp only [Fintype.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_bool]
-            rw [Fintype.card_subtype_compl, Fintype.card_fin, Fintype.card_unique]
-          rw [hcard_z]; simp only [Fintype.card_pi, Finset.prod_const, Finset.card_univ,
+            rw [Fintype.card_subtype_compl, Fintype.card_fin,
+              show Fintype.card {r' : Fin m // r' = r} = 1 from
+                Fintype.card_eq_one_iff.mpr ⟨⟨r, rfl⟩, fun ⟨_, hx⟩ => Subtype.ext hx⟩,
+              Fintype.card_fin]
+          rw [hcard_z, h1]; simp only [Fintype.card_pi, Finset.prod_const, Finset.card_univ,
             Fintype.card_bool, Fintype.card_fin]
-          exact_mod_cast (by rw [h1, mul_assoc, ← pow_succ, show m - 1 + 1 = m by omega] :
+          exact_mod_cast (by rw [mul_assoc, ← pow_succ, show m - 1 + 1 = m by omega] :
             2 ^ m * (2 ^ d) ^ m = 2 ^ m * ((2 ^ d) ^ (m - 1) * 2 ^ d))
         rw [hc, Nat.cast_mul, Nat.cast_mul, htot]
         have hc1 : (0 : ℝ) < (Fintype.card (Fin m → Bool) : ℝ) := by positivity
@@ -6532,7 +6561,13 @@ theorem d35_stage2_xor_separation :
         Finset.univ.filter E1 ∪ Finset.univ.filter E2 ∪ Finset.univ.filter E3 ∪
         Finset.univ.filter E4 ∪ Finset.univ.filter E5 ∪ Finset.univ.filter E6c := by
       intro sz h; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union] at h ⊢
-      rcases hsub sz h with h1 | h2 | h3 | h4 | h5 | h6 <;> tauto
+      rcases hsub sz h with h1 | h2 | h3 | h4 | h5 | h6
+      · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl h1))))
+      · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inr h2))))
+      · exact Or.inl (Or.inl (Or.inl (Or.inr h3)))
+      · exact Or.inl (Or.inl (Or.inr h4))
+      · exact Or.inl (Or.inr h5)
+      · exact Or.inr h6
     exact_mod_cast (Finset.card_le_card hs).trans (by
       have := Finset.card_union_le (Finset.univ.filter E1 ∪ Finset.univ.filter E2 ∪ Finset.univ.filter E3 ∪
         Finset.univ.filter E4 ∪ Finset.univ.filter E5) (Finset.univ.filter E6c)
