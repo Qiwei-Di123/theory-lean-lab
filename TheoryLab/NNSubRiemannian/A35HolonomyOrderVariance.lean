@@ -122,9 +122,9 @@ theorem eulerEpoch_sub_reverse_tendsto
       (2 : ℝ) • pairBrackets Ys θ₀ := by
     have hd1 := eulerDrift_eq_pairBrackets_sub_diagSecond Ys hYs
     have hd2 := eulerDrift_eq_pairBrackets_sub_diagSecond Ys.reverse hrev_diff
+    unfold eulerDrift at hd1 hd2
     rw [sumFields_reverse', diagSecond_reverse'] at hd2
     rw [pairBrackets_reverse Ys hYs] at hd2
-    unfold eulerDrift at hd1 hd2
     have hdiff : ((2 : ℝ) • eulerCross Ys θ₀ - fderiv ℝ (sumFields Ys) θ₀ (sumFields Ys θ₀)) -
         ((2 : ℝ) • eulerCross Ys.reverse θ₀ - fderiv ℝ (sumFields Ys) θ₀ (sumFields Ys θ₀)) =
         (pairBrackets Ys θ₀ - diagSecond Ys θ₀) - (-pairBrackets Ys θ₀ - diagSecond Ys θ₀) := by
@@ -205,32 +205,32 @@ any differentiable local Euclidean nearest-point projection `Π` onto the output
 theorem nearestPoint_fderiv_eq_vertProj
     {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-    {Φ : E → F} {Π : E → E} {θ₀ : E}
+    {Φ : E → F} {P : E → E} {θ₀ : E}
     (hΦ : ContDiffAt ℝ 2 Φ θ₀)
     (hsurj : Function.Surjective (fderiv ℝ Φ θ₀))
-    (hΠ0 : Π θ₀ = θ₀)
-    (hΠ_diff : DifferentiableAt ℝ Π θ₀)
-    (hΠ_mem : ∀ᶠ x in nhds θ₀, Φ (Π x) = Φ θ₀)
-    (hΠ_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
-      Φ y = Φ θ₀ → ‖x - Π x‖ ≤ ‖x - y‖) :
-    fderiv ℝ Π θ₀ = (vertSpace Φ θ₀).starProjection := by
+    (hP0 : P θ₀ = θ₀)
+    (hP_diff : DifferentiableAt ℝ P θ₀)
+    (hP_mem : ∀ᶠ x in nhds θ₀, Φ (P x) = Φ θ₀)
+    (hP_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
+      Φ y = Φ θ₀ → ‖x - P x‖ ≤ ‖x - y‖) :
+    fderiv ℝ P θ₀ = (vertSpace Φ θ₀).starProjection := by
   ext u
-  set p : E := fderiv ℝ Π θ₀ u
+  set p : E := fderiv ℝ P θ₀ u
   -- Step A: p ∈ V_{θ₀} since Φ(Π(θ₀ + t u)) ≡ Φ θ₀ near t = 0
   have hline : HasDerivAt (fun t : ℝ => θ₀ + t • u) u 0 := by
     simpa only [one_smul] using ((hasDerivAt_id (0 : ℝ)).smul_const u).const_add θ₀
   have hline_tend : Filter.Tendsto (fun t : ℝ => θ₀ + t • u) (nhds 0) (nhds θ₀) := by
     simpa only [zero_smul, add_zero] using hline.continuousAt.tendsto
-  have hΠ_line : HasDerivAt (fun t : ℝ => Π (θ₀ + t • u)) p 0 := by
-    have hp : HasFDerivAt Π (fderiv ℝ Π θ₀) (θ₀ + (0 : ℝ) • u) := by
-      simpa only [zero_smul, add_zero] using hΠ_diff.hasFDerivAt
+  have hP_line : HasDerivAt (fun t : ℝ => P (θ₀ + t • u)) p 0 := by
+    have hp : HasFDerivAt P (fderiv ℝ P θ₀) (θ₀ + (0 : ℝ) • u) := by
+      simpa only [zero_smul, add_zero] using hP_diff.hasFDerivAt
     exact hp.comp_hasDerivAt 0 hline
-  have hΦ_line : HasDerivAt (fun t : ℝ => Φ (Π (θ₀ + t • u))) (fderiv ℝ Φ θ₀ p) 0 := by
-    have hΦp : HasFDerivAt Φ (fderiv ℝ Φ θ₀) (Π (θ₀ + (0 : ℝ) • u)) := by
-      simpa only [zero_smul, add_zero, hΠ0] using (hΦ.differentiableAt (by norm_num)).hasFDerivAt
-    exact hΦp.comp_hasDerivAt 0 hΠ_line
-  have hconst : HasDerivAt (fun t : ℝ => Φ (Π (θ₀ + t • u))) 0 0 :=
-    (hasDerivAt_const (0 : ℝ) (Φ θ₀)).congr_of_eventuallyEq (hline_tend.eventually hΠ_mem)
+  have hΦ_line : HasDerivAt (fun t : ℝ => Φ (P (θ₀ + t • u))) (fderiv ℝ Φ θ₀ p) 0 := by
+    have hΦp : HasFDerivAt Φ (fderiv ℝ Φ θ₀) (P (θ₀ + (0 : ℝ) • u)) := by
+      simpa only [zero_smul, add_zero, hP0] using (hΦ.differentiableAt (by norm_num)).hasFDerivAt
+    exact hΦp.comp_hasDerivAt 0 hP_line
+  have hconst : HasDerivAt (fun t : ℝ => Φ (P (θ₀ + t • u))) 0 0 :=
+    (hasDerivAt_const (0 : ℝ) (Φ θ₀)).congr_of_eventuallyEq (hline_tend.eventually hP_mem)
   have hp_mem : p ∈ vertSpace Φ θ₀ := hΦ_line.unique hconst
   -- Step B: u - p ∈ (V_{θ₀})ᗮ via nearest-point inequality along fiber curves
   have hup_orth : u - p ∈ (vertSpace Φ θ₀)ᗮ := by
@@ -241,11 +241,11 @@ theorem nearestPoint_fderiv_eq_vertProj
       have hw_mem : p + s • v ∈ vertSpace Φ θ₀ :=
         (vertSpace Φ θ₀).add_mem hp_mem ((vertSpace Φ θ₀).smul_mem s hv)
       rcases exists_fiber_curve_of_surjective_fderiv hΦ hsurj hw_mem with ⟨γ, hγ0, hγd, hγfib⟩
-      rcases hΠ_min with ⟨δ, hδ, hmin⟩
+      rcases hP_min with ⟨δ, hδ, hmin⟩
       have hγ_tend : Filter.Tendsto γ (nhds 0) (nhds θ₀) := by
         simpa only [hγ0] using hγd.continuousAt.tendsto
       have hev_ineq : ∀ᶠ t in nhdsWithin (0 : ℝ) {0}ᶜ,
-          ‖t⁻¹ • ((θ₀ + t • u) - Π (θ₀ + t • u))‖ ^ 2 ≤
+          ‖t⁻¹ • ((θ₀ + t • u) - P (θ₀ + t • u))‖ ^ 2 ≤
           ‖t⁻¹ • ((θ₀ + t • u) - γ t)‖ ^ 2 := by
         have hev_x : ∀ᶠ t in nhds (0 : ℝ), θ₀ + t • u ∈ Metric.ball θ₀ δ :=
           hline_tend.eventually (Metric.ball_mem_nhds θ₀ hδ)
@@ -257,23 +257,23 @@ theorem nearestPoint_fderiv_eq_vertProj
         have hle := hmin _ hxt _ hyt hft
         have hmul := mul_le_mul_of_nonneg_left hle (norm_nonneg (t⁻¹ : ℝ))
         rw [← norm_smul, ← norm_smul] at hmul
-        exact sq_le_sq' (by linarith [norm_nonneg (t⁻¹ • ((θ₀ + t • u) - Π (θ₀ + t • u))),
+        exact sq_le_sq' (by linarith [norm_nonneg (t⁻¹ • ((θ₀ + t • u) - P (θ₀ + t • u))),
           norm_nonneg (t⁻¹ • ((θ₀ + t • u) - γ t))]) hmul
       have ht_lhs : Filter.Tendsto
-          (fun t : ℝ => ‖t⁻¹ • ((θ₀ + t • u) - Π (θ₀ + t • u))‖ ^ 2)
+          (fun t : ℝ => ‖t⁻¹ • ((θ₀ + t • u) - P (θ₀ + t • u))‖ ^ 2)
           (nhdsWithin 0 {0}ᶜ) (nhds (‖u - p‖ ^ 2)) := by
-        have hslope_Π : Filter.Tendsto (fun t : ℝ => t⁻¹ • (Π (θ₀ + t • u) - θ₀))
+        have hslope_P : Filter.Tendsto (fun t : ℝ => t⁻¹ • (P (θ₀ + t • u) - θ₀))
             (nhdsWithin 0 {0}ᶜ) (nhds p) := by
-          have := hasDerivAt_iff_tendsto_slope.mp hΠ_line
+          have := hasDerivAt_iff_tendsto_slope.mp hP_line
           refine this.congr fun t => ?_
-          simp [slope_def_module, hΠ0]
-        have hlim : Filter.Tendsto (fun t : ℝ => u - t⁻¹ • (Π (θ₀ + t • u) - θ₀))
+          simp [slope_def_module, hP0]
+        have hlim : Filter.Tendsto (fun t : ℝ => u - t⁻¹ • (P (θ₀ + t • u) - θ₀))
             (nhdsWithin 0 {0}ᶜ) (nhds (u - p)) :=
-          tendsto_const_nhds.sub hslope_Π
+          tendsto_const_nhds.sub hslope_P
         refine (hlim.norm.pow 2).congr' ?_
         filter_upwards [self_mem_nhdsWithin] with t ht0
         congr 2
-        have : (θ₀ + t • u) - Π (θ₀ + t • u) = t • u - (Π (θ₀ + t • u) - θ₀) := by abel
+        have : (θ₀ + t • u) - P (θ₀ + t • u) = t • u - (P (θ₀ + t • u) - θ₀) := by abel
         rw [this, smul_sub, smul_smul, inv_mul_cancel₀ ht0, one_smul]
       have ht_rhs : Filter.Tendsto
           (fun t : ℝ => ‖t⁻¹ • ((θ₀ + t • u) - γ t)‖ ^ 2)
@@ -383,7 +383,8 @@ lemma horizField_mem_vertOrth
     horizField Φ u θ ∈ (vertSpace Φ θ)ᗮ := by
   rw [Submodule.mem_orthogonal]
   intro w hw
-  rw [real_inner_comm, inner_horizField_eq_inner_fderiv u hΦ w, hw, inner_zero_right]
+  have hw0 : fderiv ℝ Φ θ w = 0 := hw
+  rw [real_inner_comm, inner_horizField_eq_inner_fderiv u hΦ w, hw0, inner_zero_right]
 
 lemma vertProj_horizField_eq_zero
     {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -482,6 +483,9 @@ lemma vertProj_fderiv_lossGradField
          (fderiv ℝ (c k) θ₀).smulRight (horizField Φ (b k) θ₀)) θ₀ :=
       fun k => (hc_diff k).hasFDerivAt.smul (differentiableAt_horizField (b k) hΦ).hasFDerivAt
     have htot := HasFDerivAt.sum (u := Finset.univ) (fun k _ => hterm k)
+    have hfun : (fun x => ∑ k, c k x • horizField Φ (b k) x) =
+        ∑ k, fun x => c k x • horizField Φ (b k) x := by funext x; simp
+    rw [hfun]
     have h := congrArg (fun L : E →L[ℝ] E => L v) htot.fderiv
     simpa [Finset.sum_apply, ContinuousLinearMap.add_apply,
       ContinuousLinearMap.smul_apply, ContinuousLinearMap.smulRight_apply] using h
@@ -510,6 +514,9 @@ lemma vertProj_fderiv_lossGradField
         (c k θ₀ • fderiv ℝ (horizField Φ (b k)) θ₀) θ₀ :=
       fun k => (differentiableAt_horizField (b k) hΦ).hasFDerivAt.const_smul (c k θ₀)
     have htot := HasFDerivAt.sum (u := Finset.univ) (fun k _ => hterm k)
+    have hfun : (fun x => ∑ k, c k θ₀ • horizField Φ (b k) x) =
+        ∑ k, fun x => c k θ₀ • horizField Φ (b k) x := by funext x; simp
+    rw [hfun]
     have h := congrArg (fun L : E →L[ℝ] E => L v) htot.fderiv
     simpa [Finset.sum_apply, ContinuousLinearMap.smul_apply] using h
   rw [hev_eq.fderiv_eq, hsum_fd, hrhs_exp]
@@ -591,42 +598,42 @@ where `b_{ij} = -4 ⟪S_{θ₀}⁺(a, b), S_{θ₀}⁻(u_i, u_j)⟫`.
 theorem projected_epoch_reversal_holonomy_limit
     {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-    {N : ℕ} {Φ : E → F} {Π : E → E} {θ₀ : E}
+    {N : ℕ} {Φ : E → F} {P : E → E} {θ₀ : E}
     (ℓ : Fin N → F → ℝ) (a b : F)
     (hΦ : ContDiffAt ℝ 2 Φ θ₀)
     (hsurj : Function.Surjective (fderiv ℝ Φ θ₀))
     (hℓ : ∀ i : Fin N, ContDiffAt ℝ 2 (ℓ i) (Φ θ₀))
-    (hΠ0 : Π θ₀ = θ₀)
-    (hΠ_c1 : ContDiffAt ℝ 1 Π θ₀)
-    (hΠ_mem : ∀ᶠ x in nhds θ₀, Φ (Π x) = Φ θ₀)
-    (hΠ_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
-      Φ y = Φ θ₀ → ‖x - Π x‖ ≤ ‖x - y‖)
+    (hP0 : P θ₀ = θ₀)
+    (hP_c1 : ContDiffAt ℝ 1 P θ₀)
+    (hP_mem : ∀ᶠ x in nhds θ₀, Φ (P x) = Φ θ₀)
+    (hP_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
+      Φ y = Φ θ₀ → ‖x - P x‖ ≤ ‖x - y‖)
     (π : Equiv.Perm (Fin N)) :
     let Fs : Fin N → E → E := fun i => lossGradField Φ (ℓ i)
     let us : Fin N → F := fun i => -gradient (ℓ i) (Φ θ₀)
     let bij : Fin N → Fin N → ℝ := fun i j => holonomyCoeff Φ θ₀ a b (us i) (us j)
     Filter.Tendsto
       (fun η : ℝ => (η ^ 2)⁻¹ *
-        (ntk2 Φ (Π (eulerEpoch (permFields Fs π) η θ₀)) a b -
-         ntk2 Φ (Π (eulerEpoch (permFields Fs (revOrder π)) η θ₀)) a b))
+        (ntk2 Φ (P (eulerEpoch (permFields Fs π) η θ₀)) a b -
+         ntk2 Φ (P (eulerEpoch (permFields Fs (revOrder π)) η θ₀)) a b))
       (nhdsWithin 0 {0}ᶜ)
       (nhds (orderedPairSum bij π)) := by
   intro Fs us bij
   let q : E → ℝ := fun x => ntk2 Φ x a b
-  let g : E → ℝ := fun x => q (Π x)
+  let g : E → ℝ := fun x => q (P x)
   have hq_c1 : ContDiffAt ℝ 1 q θ₀ := contDiffAt_ntk2 hΦ a b
-  have hq_strict : HasStrictFDerivAt q (fderiv ℝ q θ₀) (Π θ₀) := by
-    rw [hΠ0]; exact hq_c1.hasStrictFDerivAt (by norm_num)
-  have hΠ_diff : DifferentiableAt ℝ Π θ₀ := hΠ_c1.differentiableAt (by norm_num)
-  have hΠ_strict : HasStrictFDerivAt Π (fderiv ℝ Π θ₀) θ₀ :=
-    hΠ_c1.hasStrictFDerivAt (by norm_num)
-  have hg_strict : HasStrictFDerivAt g ((fderiv ℝ q θ₀).comp (fderiv ℝ Π θ₀)) θ₀ :=
-    hq_strict.comp θ₀ hΠ_strict
-  have hDΠ : fderiv ℝ Π θ₀ = (vertSpace Φ θ₀).starProjection :=
-    nearestPoint_fderiv_eq_vertProj hΦ hsurj hΠ0 hΠ_diff hΠ_mem hΠ_min
-  let L : E →L[ℝ] ℝ := (fderiv ℝ q θ₀).comp (fderiv ℝ Π θ₀)
+  have hq_strict : HasStrictFDerivAt q (fderiv ℝ q θ₀) (P θ₀) := by
+    rw [hP0]; exact hq_c1.hasStrictFDerivAt (by norm_num)
+  have hP_diff : DifferentiableAt ℝ P θ₀ := hP_c1.differentiableAt (by norm_num)
+  have hP_strict : HasStrictFDerivAt P (fderiv ℝ P θ₀) θ₀ :=
+    hP_c1.hasStrictFDerivAt (by norm_num)
+  have hg_strict : HasStrictFDerivAt g ((fderiv ℝ q θ₀).comp (fderiv ℝ P θ₀)) θ₀ :=
+    hq_strict.comp θ₀ hP_strict
+  have hDP : fderiv ℝ P θ₀ = (vertSpace Φ θ₀).starProjection :=
+    nearestPoint_fderiv_eq_vertProj hΦ hsurj hP0 hP_diff hP_mem hP_min
+  let L : E →L[ℝ] ℝ := (fderiv ℝ q θ₀).comp (fderiv ℝ P θ₀)
   have hL_apply : ∀ w : E, L w = fderiv ℝ q θ₀ (vertProj Φ θ₀ w) := by
-    intro w; simp [L, hDΠ, vertProj]
+    intro w; simp [L, hDP, vertProj]
   have hF_diff : ∀ i : Fin N, DifferentiableAt ℝ (Fs i) θ₀ :=
     fun i => differentiableAt_lossGradField hΦ (hℓ i)
   have hlist_diff : ∀ Y ∈ permFields Fs π, DifferentiableAt ℝ Y θ₀ := by
@@ -716,22 +723,22 @@ random permutations `π ∈ S_N` converges as `h → 0` to
 theorem projected_epoch_order_variance_limit
     {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-    {N : ℕ} (hN : 1 ≤ N) {Φ : E → F} {Π : E → E} {θ₀ : E}
+    {N : ℕ} (hN : 1 ≤ N) {Φ : E → F} {P : E → E} {θ₀ : E}
     (ℓ : Fin N → F → ℝ) (a b : F)
     (hΦ : ContDiffAt ℝ 2 Φ θ₀)
     (hsurj : Function.Surjective (fderiv ℝ Φ θ₀))
     (hℓ : ∀ i : Fin N, ContDiffAt ℝ 2 (ℓ i) (Φ θ₀))
-    (hΠ0 : Π θ₀ = θ₀)
-    (hΠ_c1 : ContDiffAt ℝ 1 Π θ₀)
-    (hΠ_mem : ∀ᶠ x in nhds θ₀, Φ (Π x) = Φ θ₀)
-    (hΠ_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
-      Φ y = Φ θ₀ → ‖x - Π x‖ ≤ ‖x - y‖) :
+    (hP0 : P θ₀ = θ₀)
+    (hP_c1 : ContDiffAt ℝ 1 P θ₀)
+    (hP_mem : ∀ᶠ x in nhds θ₀, Φ (P x) = Φ θ₀)
+    (hP_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
+      Φ y = Φ θ₀ → ‖x - P x‖ ≤ ‖x - y‖) :
     let Fs : Fin N → E → E := fun i => lossGradField Φ (ℓ i)
     let us : Fin N → F := fun i => -gradient (ℓ i) (Φ θ₀)
     let bij : Fin N → Fin N → ℝ := fun i j => holonomyCoeff Φ θ₀ a b (us i) (us j)
     let Δ : Equiv.Perm (Fin N) → ℝ → ℝ := fun π h =>
-      ntk2 Φ (Π (eulerEpoch (permFields Fs π) (h / (N : ℝ)) θ₀)) a b -
-      ntk2 Φ (Π (eulerEpoch (permFields Fs (revOrder π)) (h / (N : ℝ)) θ₀)) a b
+      ntk2 Φ (P (eulerEpoch (permFields Fs π) (h / (N : ℝ)) θ₀)) a b -
+      ntk2 Φ (P (eulerEpoch (permFields Fs (revOrder π)) (h / (N : ℝ)) θ₀)) a b
     Filter.Tendsto
       (fun h : ℝ => (h ^ 4)⁻¹ * permUnifExpect N (fun π => (Δ π h) ^ 2))
       (nhdsWithin 0 {0}ᶜ)
@@ -755,7 +762,7 @@ theorem projected_epoch_order_variance_limit
         (nhdsWithin 0 {0}ᶜ)
         (nhds (((N : ℝ) ^ 4)⁻¹ * (orderedPairSum bij π) ^ 2)) := by
     intro π
-    have h1 := (projected_epoch_reversal_holonomy_limit ℓ a b hΦ hsurj hℓ hΠ0 hΠ_c1 hΠ_mem hΠ_min π).comp
+    have h1 := (projected_epoch_reversal_holonomy_limit ℓ a b hΦ hsurj hℓ hP0 hP_c1 hP_mem hP_min π).comp
       hscale_tend
     have h2 := (h1.pow 2).const_mul (((N : ℝ) ^ 4)⁻¹)
     refine h2.congr' ?_
@@ -815,7 +822,9 @@ lemma tanh_half_log_three : Real.tanh ((2⁻¹ : ℝ) * Real.log 3) = (2⁻¹ : 
   rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq]
   rw [Real.exp_neg]
   field_simp [hpos.ne']
-  nlinarith [hsq]
+  have hsq' : Real.exp (Real.log 3 / 2) ^ 2 = 3 := by
+    rw [sq, ← Real.exp_add, show Real.log 3 / 2 + Real.log 3 / 2 = Real.log 3 by ring, hlog]
+  nlinarith [hsq']
 
 private lemma hasDerivAt_tanh' (x : ℝ) : HasDerivAt Real.tanh ((Real.cosh x) ^ 2)⁻¹ x := by
   have heq : Real.tanh = fun y => Real.sinh y / Real.cosh y := funext Real.tanh_eq_sinh_div_cosh
@@ -836,7 +845,6 @@ private lemma hasDerivAt_sechSq (x : ℝ) :
   refine hinv.congr_deriv ?_
   rw [Real.tanh_eq_sinh_div_cosh]
   field_simp [hch]
-  ring
 
 private lemma cosh_sq_inv_half_log_three :
     ((Real.cosh ((2⁻¹ : ℝ) * Real.log 3)) ^ 2)⁻¹ = (3 / 4 : ℝ) := by
@@ -844,7 +852,10 @@ private lemma cosh_sq_inv_half_log_three :
   rw [Real.tanh_eq_sinh_div_cosh] at ht
   have hch : Real.cosh ((2⁻¹ : ℝ) * Real.log 3) ≠ 0 := (Real.cosh_pos _).ne'
   have hsh : Real.sinh ((2⁻¹ : ℝ) * Real.log 3) = (2⁻¹ : ℝ) * Real.cosh ((2⁻¹ : ℝ) * Real.log 3) := by
-    field_simp [hch] at ht; linarith
+    have : Real.log 3 / 2 = (2⁻¹ : ℝ) * Real.log 3 := by ring
+    field_simp [hch] at ht
+    rw [this] at ht
+    linarith
   have hpyth := Real.cosh_sq_sub_sinh_sq ((2⁻¹ : ℝ) * Real.log 3)
   have hcsq : (Real.cosh ((2⁻¹ : ℝ) * Real.log 3)) ^ 2 = (4 / 3 : ℝ) := by
     rw [hsh] at hpyth; linarith
@@ -958,9 +969,11 @@ theorem tanh_unprojected_vs_projected_opposite_sign_witness :
       ring
     have hfd : HasFDerivAt (fun z => p0 z * Real.tanh (p1 z + p2 z))
         (p0 x • (((Real.cosh (p1 x + p2 x)) ^ 2)⁻¹ • (p1 + p2)) +
-          Real.tanh (p1 x + p2 x) • p0) x :=
-      p0.hasFDerivAt.mul
-        ((hasDerivAt_tanh' (p1 x + p2 x)).comp_hasFDerivAt x (p1.hasFDerivAt.add p2.hasFDerivAt))
+          Real.tanh (p1 x + p2 x) • p0) x := by
+      have ht : HasFDerivAt (fun z => Real.tanh (p1 z + p2 z))
+          (((Real.cosh (p1 x + p2 x)) ^ 2)⁻¹ • (p1 + p2)) x :=
+        (hasDerivAt_tanh' (p1 x + p2 x)).comp_hasFDerivAt x (p1.hasFDerivAt.add p2.hasFDerivAt)
+      exact p0.hasFDerivAt.mul ht
     apply ext_inner_right ℝ; intro w
     rw [inner_horizField_eq_inner_fderiv e₁ (hdiff x) w, ← fderiv_scalarFun_apply e₁ (hdiff x) w,
       hscal, hfd.fderiv]
@@ -971,7 +984,7 @@ theorem tanh_unprojected_vs_projected_opposite_sign_witness :
     ring
   have hX0_0 : horizField tanhWitnessPhi e₀ tanhWitnessPoint = b₁ := by
     rw [hX0 tanhWitnessPoint]
-    simp [p0, p1, ht0, ht1, htanh0, hsech0]
+    simp [p0, p1, ht0, ht1, htanh0]
   have hX1_0 : horizField tanhWitnessPhi e₁ tanhWitnessPoint =
       (2⁻¹ : ℝ) • b₀ + (3 / 4 : ℝ) • b₁ + (3 / 4 : ℝ) • b₂ := by
     rw [hX1 tanhWitnessPoint]
@@ -1003,10 +1016,11 @@ theorem tanh_unprojected_vs_projected_opposite_sign_witness :
         (vertSpace tanhWitnessPhi tanhWitnessPoint)ᗮ := by
       rw [Submodule.mem_orthogonal]
       intro z hz
+      have hz' : fderiv ℝ tanhWitnessPhi tanhWitnessPoint z = 0 := hz
       have hz0 : inner ℝ (horizField tanhWitnessPhi e₀ tanhWitnessPoint) z = 0 := by
-        rw [inner_horizField_eq_inner_fderiv e₀ (hdiff tanhWitnessPoint) z, hz, inner_zero_right]
+        rw [inner_horizField_eq_inner_fderiv e₀ (hdiff tanhWitnessPoint) z, hz', inner_zero_right]
       have hz1 : inner ℝ (horizField tanhWitnessPhi e₁ tanhWitnessPoint) z = 0 := by
-        rw [inner_horizField_eq_inner_fderiv e₁ (hdiff tanhWitnessPoint) z, hz, inner_zero_right]
+        rw [inner_horizField_eq_inner_fderiv e₁ (hdiff tanhWitnessPoint) z, hz', inner_zero_right]
       rw [hX0_0] at hz0; rw [hX1_0] at hz1
       simp only [b₀, b₁, b₂, PiLp.inner_apply, PiLp.add_apply, PiLp.smul_apply,
         smul_eq_mul, RCLike.inner_apply, conj_trivial, Fin.sum_univ_three] at hz0 hz1
@@ -1052,7 +1066,9 @@ theorem tanh_unprojected_vs_projected_opposite_sign_witness :
         tanhWitnessPoint := by
       have hs := (hasDerivAt_sechSq (p1 tanhWitnessPoint)).comp_hasFDerivAt tanhWitnessPoint p1.hasFDerivAt
       simpa [pow_one, smul_smul, mul_assoc] using hs.pow 2
-    have htot := h1.add (h2a.mul h2b)
+    have htot : HasFDerivAt (fun x => (Real.tanh (p1 x)) ^ 2 +
+        (p0 x) ^ 2 * (((Real.cosh (p1 x)) ^ 2)⁻¹) ^ 2) _ tanhWitnessPoint :=
+      h1.add (h2a.mul h2b)
     rw [hq_eq, htot.fderiv]
     simp only [p0, p1, ht0, ht1, htanh0, hsech0, ContinuousLinearMap.add_apply,
       ContinuousLinearMap.smul_apply, smul_eq_mul, LinearMap.coe_toContinuousLinearMap',
@@ -1071,7 +1087,9 @@ theorem tanh_unprojected_vs_projected_opposite_sign_witness :
     have hb := (p0.hasFDerivAt.mul
       ((hasDerivAt_sechSq (p1 tanhWitnessPoint)).comp_hasFDerivAt tanhWitnessPoint
         p1.hasFDerivAt)).smul_const b₁
-    rw [(ha.add hb).fderiv]
+    have htot : HasFDerivAt (fun x => Real.tanh (p1 x) • b₀ +
+        (p0 x * ((Real.cosh (p1 x)) ^ 2)⁻¹) • b₁) _ tanhWitnessPoint := ha.add hb
+    rw [htot.fderiv]
     simp only [p0, p1, ht0, ht1, htanh0, hsech0, ContinuousLinearMap.add_apply,
       ContinuousLinearMap.smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul,
       LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk]
@@ -1096,7 +1114,10 @@ theorem tanh_unprojected_vs_projected_opposite_sign_witness :
     have hc := (p0.hasFDerivAt.mul
       ((hasDerivAt_sechSq (p1 tanhWitnessPoint + p2 tanhWitnessPoint)).comp_hasFDerivAt
         tanhWitnessPoint hsum_fd)).smul_const b₂
-    rw [((ha.add hb).add hc).fderiv]
+    have htot : HasFDerivAt (fun x => Real.tanh (p1 x + p2 x) • b₀ +
+        (p0 x * ((Real.cosh (p1 x + p2 x)) ^ 2)⁻¹) • b₁ +
+        (p0 x * ((Real.cosh (p1 x + p2 x)) ^ 2)⁻¹) • b₂) _ tanhWitnessPoint := (ha.add hb).add hc
+    rw [htot.fderiv]
     simp only [p0, p1, p2, ht0, ht1, ht2, zero_add, htanh_v, hsech_v,
       ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
       ContinuousLinearMap.smulRight_apply, smul_eq_mul,
@@ -1186,7 +1207,8 @@ theorem tanh_unprojected_vs_projected_opposite_sign_witness :
       (hasFDerivAt_const (1 : ℝ) tanhWitnessPoint).sub
         (y0.hasFDerivAt.comp tanhWitnessPoint (hdiff tanhWitnessPoint).hasFDerivAt) |>.congr_fderiv
         (by ext z; simp)
-    have htot := hcoeff.smul (differentiableAt_horizField e₀ (hC2.contDiffAt)).hasFDerivAt
+    have htot : HasFDerivAt (fun x => (1 - tanhWitnessPhi x 0) • horizField tanhWitnessPhi e₀ x)
+        _ tanhWitnessPoint := hcoeff.smul (differentiableAt_horizField e₀ (hC2.contDiffAt)).hasFDerivAt
     rw [htot.fderiv]
     have hphi0 : tanhWitnessPhi tanhWitnessPoint 0 = 0 := by simp [tanhWitnessPhi, ht1, htanh0]
     have hjac0 : fderiv ℝ tanhWitnessPhi tanhWitnessPoint w 0 = w 1 := by
@@ -1211,7 +1233,8 @@ theorem tanh_unprojected_vs_projected_opposite_sign_witness :
       (hasFDerivAt_const (3 / 2 : ℝ) tanhWitnessPoint).sub
         (y1.hasFDerivAt.comp tanhWitnessPoint (hdiff tanhWitnessPoint).hasFDerivAt) |>.congr_fderiv
         (by ext z; simp)
-    have htot := hcoeff.smul (differentiableAt_horizField e₁ (hC2.contDiffAt)).hasFDerivAt
+    have htot : HasFDerivAt (fun x => (3 / 2 - tanhWitnessPhi x 1) • horizField tanhWitnessPhi e₁ x)
+        _ tanhWitnessPoint := hcoeff.smul (differentiableAt_horizField e₁ (hC2.contDiffAt)).hasFDerivAt
     rw [htot.fderiv]
     have hphi1 : tanhWitnessPhi tanhWitnessPoint 1 = (2⁻¹ : ℝ) := by
       simp [tanhWitnessPhi, ht0, ht1, ht2, htanh_v]
