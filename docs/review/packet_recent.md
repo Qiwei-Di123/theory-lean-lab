@@ -20,14 +20,130 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f747890`, committed `2026-12-29 01:36:04 +0000`)
-- **Generated**: `2026-12-29 01:41 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 250 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `250` Lean files (`214,005` lines), **`1553`** public `theorem` declarations, **`836`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=55 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c699535`, committed `2026-12-29 03:19:44 +0000`)
+- **Generated**: `2026-12-29 03:24 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 251 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `251` Lean files (`216,970` lines), **`1557`** public `theorem` declarations, **`853`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=55 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M56` — M56 (`M-21` | NEW Level-2 Frontier — Opening Tier-21, 251st Lean File!)
+*File*: `TheoryLab/NNSubRiemannian/M56MacWilliamsNullstellensatzPoissonEfron.lean` (2965 lines | 4 theorems, 17 lemmas, 26 defs)
+
+**Definitions**: `binWt`, `binChar`, `binPair`, `dualCode`, `codeFinset`, `codeCard`, `weightEnum`, `codeOfParity`, `poisPMF`, `berPMF`, `pmfConv`, `tvDist`, `poisBinomPMF`, `stdGaussPdf`, `GaussSpace`, `stdGaussMeas`, `gaussProdMeas`, `chiSqFun`, ... (+8 more)
+
+```lean
+theorem macwilliams_and_linear_code_duality {n : ℕ}
+    (C : Submodule (ZMod 2) (Fin n → ZMod 2)) :
+    (∀ x y : ℝ,
+      (codeCard C : ℝ) * weightEnum (dualCode C) x y = weightEnum C (x + y) (x - y)) ∧
+    (∀ x y : ℝ,
+      weightEnum (dualCode C) x y =
+        (1 / (codeCard C : ℝ)) * weightEnum C (x + y) (x - y)) ∧
+    codeCard C * codeCard (dualCode C) = 2 ^ n ∧
+    dualCode (dualCode C) = C ∧
+    (dualCode C = C →
+      codeCard C ^ 2 = 2 ^ n ∧
+      ∀ x y : ℝ, (codeCard C : ℝ) * weightEnum C x y = weightEnum C (x + y) (x - y)) ∧
+    (∀ {r : ℕ} (H : Matrix (Fin r) (Fin n) (ZMod 2)) (d : ℕ),
+      M51.HasMinDist (codeFinset (codeOfParity H)) d ↔
+        ∀ S : Finset (Fin n), S.Nonempty → S.card < d →
+          (∑ i ∈ S, fun k : Fin r => H k i) ≠ 0)
+
+theorem combinatorial_nullstellensatz_chevalley_warning_and_cauchy_davenport.{u} :
+    (∀ {K : Type u} [Field K] {n : ℕ}
+      (f : MvPolynomial (Fin n) K) (t : Fin n → ℕ) (S : Fin n → Finset K),
+        f.totalDegree ≤ ∑ i : Fin n, t i →
+        MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm t) f ≠ 0 →
+        (∀ i : Fin n, t i < (S i).card) →
+        ∃ a : Fin n → K, (∀ i : Fin n, a i ∈ S i) ∧ MvPolynomial.eval a f ≠ 0) ∧
+    (∀ {F : Type u} [Field F] [Fintype F] [DecidableEq F] {n m : ℕ}
+      (f : Fin m → MvPolynomial (Fin n) F),
+        (∑ j : Fin m, (f j).totalDegree) < n →
+        ringChar F ∣ (Finset.univ.filter fun a : Fin n → F =>
+          ∀ j : Fin m, MvPolynomial.eval a (f j) = 0).card) ∧
+    (∀ {F : Type u} [Field F] [Fintype F] [DecidableEq F] {n m : ℕ}
+      (f : Fin m → MvPolynomial (Fin n) F),
+        (∑ j : Fin m, (f j).totalDegree) < n →
+        (∃ a : Fin n → F, ∀ j : Fin m, MvPolynomial.eval a (f j) = 0) →
+        ∃ a b : Fin n → F, a ≠ b ∧
+          (∀ j : Fin m, MvPolynomial.eval a (f j) = 0) ∧
+          (∀ j : Fin m, MvPolynomial.eval b (f j) = 0)) ∧
+    (∀ (p : ℕ) [Fact p.Prime] (A B : Finset (ZMod p)),
+      A.Nonempty → B.Nonempty →
+      min p (A.card + B.card - 1) ≤ (A.image₂ (· + ·) B).card)
+
+theorem lecam_poisson_stein_and_laurent_massart :
+    (∀ {lam : ℝ}, 0 ≤ lam →
+      (∀ g : ℕ → ℝ, (∃ B : ℝ, ∀ k, |g k| ≤ B) →
+        ∑' k : ℕ, poisPMF lam k * (lam * g (k + 1) - (k : ℝ) * g k) = 0)) ∧
+    (∀ {lam : ℝ} {p : ℕ → ℝ}, 0 ≤ lam → (∀ k, 0 ≤ p k) → HasSum p 1 →
+      (∀ m : ℕ,
+        ∑' k : ℕ, p k * (lam * (if k + 1 = m + 1 then (1 : ℝ) else 0) -
+          (k : ℝ) * (if k = m + 1 then (1 : ℝ) else 0)) = 0) →
+      ∀ k : ℕ, p k = poisPMF lam k) ∧
+    (∀ {n : ℕ} (p : Fin n → ℝ), (∀ i, 0 ≤ p i ∧ p i ≤ 1) →
+      tvDist (poisBinomPMF p) (poisPMF (∑ i : Fin n, p i)) ≤ ∑ i : Fin n, (p i) ^ 2) ∧
+    (∀ {d t : ℝ}, 0 ≤ d → 0 ≤ t → t < 1 / 2 →
+      -(d / 2) * Real.log (1 - 2 * t) - d * t ≤ d * t ^ 2 / (1 - 2 * t)) ∧
+    (∀ {d t : ℝ}, 0 ≤ d → 0 ≤ t →
+      -(d / 2) * Real.log (1 + 2 * t) + d * t ≤ d * t ^ 2) ∧
+    (∀ (d : ℕ) {x : ℝ}, 0 ≤ x →
+      stdGaussN d {v : Fin d → ℝ |
+        2 * Real.sqrt ((d : ℝ) * x) + 2 * x ≤ (∑ i : Fin d, (v i) ^ 2) - (d : ℝ)} ≤
+          ENNReal.ofReal (Real.exp (-x)) ∧
+      (1 ≤ d → stdGaussN d {v : Fin d → ℝ |
+        (∑ i : Fin d, (v i) ^ 2) - (d : ℝ) ≤ -2 * Real.sqrt ((d : ℝ) * x)} ≤
+          ENNReal.ofReal (Real.exp (-x))))
+
+theorem efron_stein_paley_zygmund_and_m56_witness :
+    (∀ {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
+      (p : Fin n → α → ℝ) (_hnn : ∀ i a, 0 ≤ p i a) (hsum : ∀ i, ∑ a : α, p i a = 1)
+      (f : (Fin n → α) → ℝ) (i : Fin n),
+        efronSteinDiff p i f = prodExp p (condVarCoord p i f)) ∧
+    (∀ {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
+      (p : Fin n → α → ℝ) (hnn : ∀ i a, 0 ≤ p i a) (hsum : ∀ i, ∑ a : α, p i a = 1)
+      (f : (Fin n → α) → ℝ),
+        prodVar p f ≤ ∑ i : Fin n, prodExp p (condVarCoord p i f) ∧
+        prodVar p f ≤ ∑ i : Fin n, efronSteinDiff p i f) ∧
+    (∀ {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
+      (p : Fin n → α → ℝ) (hsum : ∀ i, ∑ a : α, p i a = 1)
+      (g : Fin n → α → ℝ),
+        prodVar p (fun x => ∑ i : Fin n, g i (x i)) =
+          ∑ i : Fin n, prodExp p (condVarCoord p i (fun x => ∑ j : Fin n, g j (x j)))) ∧
+    (∀ {Ω : Type*} [Fintype Ω] (p Z : Ω → ℝ) (θ : ℝ),
+      (∀ ω, 0 ≤ p ω) → ∑ ω : Ω, p ω = 1 → (∀ ω, 0 ≤ Z ω) → 0 ≤ θ → θ ≤ 1 →
+      (1 - θ) ^ 2 * (∑ ω : Ω, p ω * Z ω) ^ 2 ≤
+        (∑ ω : Ω, if θ * (∑ ω' : Ω, p ω' * Z ω') ≤ Z ω then p ω else 0) *
+          (∑ ω : Ω, p ω * (Z ω) ^ 2)) ∧
+    (∀ {Ω : Type*} [Fintype Ω] (p Z : Ω → ℝ) (m M : ℝ),
+      (∀ ω, 0 ≤ p ω) → ∑ ω : Ω, p ω = 1 → (∀ ω, m ≤ Z ω ∧ Z ω ≤ M) →
+      (∑ ω : Ω, p ω * (Z ω - ∑ ω' : Ω, p ω' * Z ω') ^ 2) ≤
+        (M - ∑ ω : Ω, p ω * Z ω) * ((∑ ω : Ω, p ω * Z ω) - m)) ∧
+    (∃ (C : Submodule (ZMod 2) (Fin 8 → ZMod 2)),
+      dualCode C = C ∧ codeCard C = 16 ∧
+      (∀ x y : ℝ, weightEnum C x y = x ^ 8 + 14 * x ^ 4 * y ^ 4 + y ^ 8) ∧
+      M51.HasMinDist (codeFinset C) 4) ∧
+    (let A : Finset (ZMod 5) := {0, 1}
+     let B1 : Finset (ZMod 5) := {0, 2}
+     let B2 : Finset (ZMod 5) := {0, 1}
+     (A.image₂ (· + ·) B1).card = 4 ∧ (A.image₂ (· + ·) B2).card = 3) ∧
+    (tvDist (poisBinomPMF (fun _ : Fin 10 => (1 / 100 : ℝ))) (poisPMF (1 / 10 : ℝ)) ≤
+      (1 / 1000 : ℝ)) ∧
+    ((4 : ℝ) * (1 / 4 : ℝ) ^ 2 / (1 - 2 * (1 / 4 : ℝ)) - (1 / 4 : ℝ) * (2 * Real.sqrt (4 * 1) + 2 * 1) = -1) ∧
+    (let p : Fin 2 → Bool → ℝ := fun _ _ => 1 / 2
+     let f : (Fin 2 → Bool) → ℝ := fun x => if x 0 = true ∨ x 1 = true then 1 else 0
+     prodVar p f = 3 / 16 ∧ ∑ i : Fin 2, efronSteinDiff p i f = 1 / 4) ∧
+    (let p : Fin 2 → ℝ := ![2 / 3, 1 / 3]
+     let Z : Fin 2 → ℝ := ![0, 3]
+     let μ := ∑ i : Fin 2, p i * Z i
+     μ = 1 ∧ (∑ i : Fin 2, p i * (Z i - μ) ^ 2) = 2 ∧
+     (3 - μ) * (μ - 0) = 2 ∧
+     (1 - (1 / 2 : ℝ)) ^ 2 * μ ^ 2 / (∑ i : Fin 2, p i * (Z i) ^ 2) = 1 / 12)
+
+```
 
 ### `O56` — O56 (`O-20` — **250th Lean File Milestone**, Completing Tier-20 Quartet `{M-20, A-20, D-20, O-20}`!)
 *File*: `TheoryLab/NNSubRiemannian/O56SelfConcBregmanPDHGAndAssignment.lean` (1994 lines | 5 theorems, 0 lemmas, 12 defs)
@@ -866,147 +982,5 @@ theorem smw_bfgs_sinkhorn_cubic_khachiyan_o55_witness :
     ((-1 / 2 : ℝ) * 1 + (1 / 6 : ℝ) * 1 ^ 3 = -1 / 3 ∧ (-1 / 3 : ℝ) ≤ -1 / 12) ∧
     (((2 ^ 2 / ((2 : ℝ) ^ 2 - 1)) ^ 2 * (((2 : ℝ) - 1) / (2 + 1)) : ℝ) = 16 / 27 ∧
       (16 / 27 : ℝ) ≤ Real.exp (-1 / 2))
-
-```
-
-### `D55` — D55 (`D-19` | NEW Level-2 Frontier: Birkhoff–Hilbert Projective Contraction & Perron–Frobenius, Turing (1952) Diffusion-Driven Instability, Subshift Topological Entropy & Artin–Maz
-*File*: `TheoryLab/NNSubRiemannian/D55BirkhoffTuringSymbolicAndSBC.lean` (1900 lines | 5 theorems, 0 lemmas, 8 defs)
-
-**Definitions**: `hilbertMax`, `hilbertMin`, `hilbertDist`, `birkhoffPsi`, `birkhoffDiam`, `turingMat`, `wordCount`, `goldenMat`
-
-```lean
-theorem birkhoff_hilbert_and_perron_frobenius {n : ℕ} (hn : 0 < n) :
-    (∀ (x y z : Fin n → ℝ), (∀ i, 0 < x i) → (∀ i, 0 < y i) → (∀ i, 0 < z i) →
-      0 ≤ hilbertDist hn x y ∧
-      (hilbertDist hn x y = 0 ↔ ∃ c : ℝ, 0 < c ∧ x = c • y) ∧
-      hilbertDist hn x y = hilbertDist hn y x ∧
-      hilbertDist hn x z ≤ hilbertDist hn x y + hilbertDist hn y z ∧
-      ∀ a b : ℝ, 0 < a → 0 < b →
-        hilbertDist hn (a • x) (b • y) = hilbertDist hn x y) ∧
-    (∀ (A : Matrix (Fin n) (Fin n) ℝ), (∀ i j, 0 < A i j) →
-      let κ := Real.tanh (birkhoffDiam hn A / 4)
-      0 ≤ κ ∧ κ < 1 ∧
-      (∀ (x y : Fin n → ℝ), (∀ i, 0 < x i) → (∀ i, 0 < y i) →
-        hilbertDist hn (A.mulVec x) (A.mulVec y) ≤ κ * hilbertDist hn x y) ∧
-      ∃ (lam : ℝ) (v : Fin n → ℝ),
-        0 < lam ∧ (∀ i, 0 < v i) ∧ ∑ i, v i = 1 ∧ A.mulVec v = lam • v ∧
-        (∀ (mu : ℝ) (w : Fin n → ℝ), (∀ i, 0 < w i) → A.mulVec w = mu • w →
-          mu = lam ∧ ∃ c : ℝ, 0 < c ∧ w = c • v) ∧
-        (∀ (x : Fin n → ℝ), (∀ i, 0 < x i) →
-          (∀ t : ℕ, hilbertDist hn ((A.mulVec)^[t] x) v ≤ κ ^ t * hilbertDist hn x v) ∧
-          hilbertMin hn (A.mulVec x) x ≤ lam ∧ lam ≤ hilbertMax hn (A.mulVec x) x))
-
-theorem turing_instability_1952 (a b c d D1 D2 : ℝ) (hD1 : 0 < D1) (hD2 : 0 < D2)
-    (htr : a + d < 0) (hdet : 0 < a * d - b * c) :
-    let trA := a + d
-    let detA := a * d - b * c
-    let β := D2 * a + D1 * d
-    let qStar := β / (2 * D1 * D2)
-    (∀ q : ℝ, (turingMat a b c d D1 D2 q).trace = trA - q * (D1 + D2) ∧
-      (turingMat a b c d D1 D2 q).det = D1 * D2 * q ^ 2 - β * q + detA) ∧
-    ((∃ q : ℝ, 0 < q ∧ (turingMat a b c d D1 D2 q).det < 0) ↔
-      0 < β ∧ 4 * D1 * D2 * detA < β ^ 2) ∧
-    ((∃ q : ℝ, 0 < q ∧ (turingMat a b c d D1 D2 q).det < 0) ↔
-      2 * Real.sqrt (D1 * D2 * detA) < β) ∧
-    (0 < β ∧ 4 * D1 * D2 * detA < β ^ 2 →
-      0 < qStar ∧
-      (turingMat a b c d D1 D2 qStar).det = detA - β ^ 2 / (4 * D1 * D2) ∧
-      (turingMat a b c d D1 D2 qStar).det < 0 ∧
-      (∀ q : ℝ, (turingMat a b c d D1 D2 qStar).det ≤ (turingMat a b c d D1 D2 q).det) ∧
-      a * d < 0 ∧ b * c < 0 ∧ D1 ≠ D2 ∧ (0 < a → D1 < D2) ∧
-      (let rad := Real.sqrt (β ^ 2 - 4 * D1 * D2 * detA)
-       let qm := (β - rad) / (2 * D1 * D2)
-       let qp := (β + rad) / (2 * D1 * D2)
-       0 < qm ∧ qm < qp ∧
-       ∀ q : ℝ, (turingMat a b c d D1 D2 q).det < 0 ↔ qm < q ∧ q < qp)) ∧
-    (∀ q : ℝ, 0 ≤ q → (turingMat a b c d D1 D2 q).det < 0 →
-      let M := turingMat a b c d D1 D2 q
-      let lam := (M.trace + Real.sqrt (M.trace ^ 2 - 4 * M.det)) / 2
-      0 < lam ∧ M.trace < 0 ∧
-      ∃ v : Fin 2 → ℝ, v ≠ 0 ∧ M.mulVec v = lam • v ∧
-        ∀ (t : ℝ) (i : Fin 2),
-          HasDerivAt (fun s => Real.exp (lam * s) * v i)
-            (M.mulVec (fun j => Real.exp (lam * t) * v j) i) t) ∧
-    (D1 = D2 → ∀ q : ℝ, 0 ≤ q →
-      (turingMat a b c d D1 D2 q).trace < 0 ∧ 0 < (turingMat a b c d D1 D2 q).det)
-
-theorem symbolic_dynamics_and_zeta :
-    (∀ (k : ℕ) (M : Matrix (Fin k) (Fin k) ℕ),
-      (∀ m n : ℕ, wordCount M (m + n) ≤ wordCount M m * wordCount M n) ∧
-      ((∀ n : ℕ, 1 ≤ wordCount M n) →
-        Tendsto (fun n : ℕ => Real.log (wordCount M n : ℝ) / (n : ℝ)) atTop
-          (𝓝 (sInf {x : ℝ | ∃ m : ℕ, 1 ≤ m ∧ x = Real.log (wordCount M m : ℝ) / (m : ℝ)})))) ∧
-    (∀ (k : ℕ) (hk : 0 < k) (M : Matrix (Fin k) (Fin k) ℕ) (lam : ℝ) (v : Fin k → ℝ),
-      0 < lam → (∀ i, 0 < v i) →
-      (M.map (Nat.cast : ℕ → ℝ)).mulVec v = lam • v →
-      Tendsto (fun n : ℕ => Real.log (wordCount M n : ℝ) / (n : ℝ)) atTop (𝓝 (Real.log lam))) ∧
-    (let φ := (1 + Real.sqrt 5) / 2
-     let ψ := (1 - Real.sqrt 5) / 2
-     (∀ n : ℕ, wordCount goldenMat n = Nat.fib (n + 3)) ∧
-     (∀ n : ℕ, ((goldenMat ^ n).trace : ℝ) = φ ^ n + ψ ^ n) ∧
-     Tendsto (fun n : ℕ => Real.log (wordCount goldenMat n : ℝ) / (n : ℝ)) atTop (𝓝 (Real.log φ)) ∧
-     Real.log φ < Real.log 2) ∧
-    (∀ (k : ℕ) (M P : Matrix (Fin k) (Fin k) ℝ) (lam : Fin k → ℝ) (z : ℝ),
-      IsUnit P → M = P * Matrix.diagonal lam * P⁻¹ →
-      (∀ i : Fin k, |lam i * z| < 1) →
-      HasSum (fun n : ℕ => (M ^ (n + 1)).trace * z ^ (n + 1) / ((n + 1 : ℕ) : ℝ))
-        (-∑ i : Fin k, Real.log (1 - lam i * z)) ∧
-      Real.exp (∑' n : ℕ, (M ^ (n + 1)).trace * z ^ (n + 1) / ((n + 1 : ℕ) : ℝ)) =
-        ((1 - z • M).det)⁻¹) ∧
-    (let φ := (1 + Real.sqrt 5) / 2
-     ∀ z : ℝ, |z| < φ⁻¹ →
-      Real.exp (∑' n : ℕ, ((goldenMat ^ (n + 1)).trace : ℝ) * z ^ (n + 1) / ((n + 1 : ℕ) : ℝ)) =
-        (1 - z - z ^ 2)⁻¹)
-
-theorem sbc_nesterov_ode_and_heavy_ball :
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-       (r t0 : ℝ) (f : E → ℝ) (g : E → E) (x v : ℝ → E) (xStar : E),
-      3 ≤ r → 0 < t0 →
-      (∀ y : E, f y + inner ℝ (g y) (xStar - y) ≤ f xStar) →
-      (∀ y : E, f xStar ≤ f y) →
-      (∀ t : ℝ, t0 ≤ t → HasDerivAt x (v t) t) →
-      (∀ t : ℝ, t0 ≤ t → HasDerivAt v (-(r / t) • v t - g (x t)) t) →
-      (∀ t : ℝ, t0 ≤ t → HasDerivAt (fun s => f (x s)) (inner ℝ (g (x t)) (v t)) t) →
-      let α := r - 1
-      let u := fun t : ℝ => x t - xStar + (t / α) • v t
-      let Efun := fun t : ℝ => t ^ 2 * (f (x t) - f xStar) + (α ^ 2 / 2) * ‖u t‖ ^ 2
-      (∀ t : ℝ, t0 ≤ t →
-        ∃ d : ℝ, HasDerivAt Efun d t ∧ d ≤ -(r - 3) * t * (f (x t) - f xStar) ∧ d ≤ 0) ∧
-      (∀ t : ℝ, t0 ≤ t → f (x t) - f xStar ≤ Efun t0 / t ^ 2)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-       (γ : ℝ) (f : E → ℝ) (g : E → E) (x v : ℝ → E),
-      0 ≤ γ →
-      (∀ t : ℝ, HasDerivAt v (-γ • v t - g (x t)) t) →
-      (∀ t : ℝ, HasDerivAt (fun s => f (x s)) (inner ℝ (g (x t)) (v t)) t) →
-      ∀ t : ℝ, HasDerivAt (fun s => f (x s) + (1 / 2 : ℝ) * ‖v s‖ ^ 2) (-γ * ‖v t‖ ^ 2) t ∧
-        -γ * ‖v t‖ ^ 2 ≤ 0) ∧
-    (∀ (μ γ c1 c2 : ℝ), 0 < μ → 0 < γ →
-      (let xCrit := fun t : ℝ => (c1 + c2 * t) * Real.exp (-Real.sqrt μ * t)
-       γ = 2 * Real.sqrt μ → ∀ t : ℝ,
-         deriv (deriv xCrit) t + γ * deriv xCrit t + μ * xCrit t = 0) ∧
-      (γ < 2 * Real.sqrt μ →
-       let ω := Real.sqrt (4 * μ - γ ^ 2) / 2
-       let xUnd := fun t : ℝ => Real.exp (-(γ / 2) * t) * (c1 * Real.cos (ω * t) + c2 * Real.sin (ω * t))
-       0 < ω ∧ γ / 2 < Real.sqrt μ ∧
-       ∀ t : ℝ, deriv (deriv xUnd) t + γ * deriv xUnd t + μ * xUnd t = 0) ∧
-      (2 * Real.sqrt μ < γ →
-       let rp := (-γ + Real.sqrt (γ ^ 2 - 4 * μ)) / 2
-       let rm := (-γ - Real.sqrt (γ ^ 2 - 4 * μ)) / 2
-       let xOvr := fun t : ℝ => c1 * Real.exp (rp * t) + c2 * Real.exp (rm * t)
-       rm < -Real.sqrt μ ∧ -Real.sqrt μ < rp ∧ rp < 0 ∧
-       ∀ t : ℝ, deriv (deriv xOvr) t + γ * deriv xOvr t + μ * xOvr t = 0))
-
-theorem birkhoff_turing_symbolic_sbc_d55_witness :
-    (let A : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 2]]
-     birkhoffPsi (by norm_num) A = 4 ∧
-     Real.tanh (birkhoffDiam (by norm_num) A / 4) = 1 / 3 ∧
-     A.mulVec ![1 / 2, 1 / 2] = (3 : ℝ) • ![1 / 2, 1 / 2]) ∧
-    ((turingMat 1 (-2) 2 (-2) 1 16 (7 / 16)).det = -17 / 16 ∧
-     (turingMat 1 (-2) 2 (-2) 1 16 0).trace = -1 ∧
-     (turingMat 1 (-2) 2 (-2) 1 16 0).det = 2) ∧
-    (wordCount goldenMat 3 = 8 ∧
-     (goldenMat ^ 4).trace = 7 ∧
-     Real.exp (∑' n : ℕ, ((goldenMat ^ (n + 1)).trace : ℝ) * (1 / 2 : ℝ) ^ (n + 1) / ((n + 1 : ℕ) : ℝ)) = 4) ∧
-    ((1 / 2 : ℝ) < Real.sqrt 1 ∧ -Real.sqrt 1 < (-4 + Real.sqrt (4 ^ 2 - 4 * 1)) / 2)
 
 ```

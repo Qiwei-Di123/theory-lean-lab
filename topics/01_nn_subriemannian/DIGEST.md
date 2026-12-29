@@ -7677,3 +7677,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**🎉 第 250 个 Lean 文件里程碑！开辟 `O-20` 并完成 Tier-20 四重奏 `{M-20, A-20, D-20, O-20}`！已队列化 `M56` [`M-21`：开启 Tier-21！二元线性码与精确 MacWilliams 恒等式（闭合 `M-16` 缺口）、Alon 组合零点定理 + Chevalley–Warning + Cauchy–Davenport（闭合 `M-17` 缺口）、Le Cam Poisson 逼近 `∑ p_i²` + Stein 恒等式 + Laurent–Massart `χ²_d` 尾界，以及 Efron–Stein 方差不等式 + Paley–Zygmund + Bhatia–Davis]！**）。
 ---
 
+## 2026-12-29 · M56 验真卡片：【开启 Tier-21 · 第 251 个 Lean 文件！】二元线性码 MacWilliams 对偶（闭合 `M-16` 缺口）、Alon 组合零点定理 + Chevalley–Warning + Cauchy–Davenport（闭合 `M-17` 缺口）、Le Cam Poisson 逼近 + Stein + Laurent–Massart `χ²_d` 尾界、以及 Efron–Stein + Paley–Zygmund + Bhatia–Davis
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4/4 公开主定理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52440065292` / `job 162220648053` / `commit c699535`，`7996/7996` jobs，`M56` **`27s`**，`TheoryLab` **`3.4s`**，`check_integrity.py` **251** 文件通过，`Checked 2414 declarations (visited 71745 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **4/4 主定理逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M56MacWilliamsNullstellensatzPoissonEfron.lean`
+
+### 一句话白话
+**正式开启 Tier-21（第 251 个 Lean 文件），一次性打通编码对偶、多项式组合、稀有事件逼近与方差集中四大经典基石（并闭合 `M-16`、`M-17` 两个历史缺口）：① 闭合 `M-16` 缺口——任意二元线性码 `C` 与对偶码 `C⊥` 满足 `|C|·|C⊥| = 2^n`、`(C⊥)⊥ = C`、精确 MacWilliams 重量枚举子变换 `W_{C⊥}(x, y) = (1/|C|) W_C(x + y, x - y)`，以及直接桥接 `M51.HasMinDist` 的校验矩阵最小距离等价刻画；② 闭合 `M-17` 缺口——任意域 `K` 上的 Alon (1999) 组合零点定理（`deg f ≤ ∑ t_i`）、任意有限域上的 Chevalley–Warning 定理（`∑ deg f_j < n ⇒ char(F) ∣ |Z|`，附第二零点推论），以及由此直接推出的素域 Cauchy–Davenport 不等式 `|A + B| ≥ min(p, |A| + |B| - 1)`；③ Poisson Stein 恒等式双向刻画、对所有 `n` 和 `p_i ∈ [0, 1]` 成立的 Le Cam 逼近 `TV(∑ Ber(p_i), Poi(∑ p_i)) ≤ ∑ p_i²`，以及真正基于 Mathlib `MeasureTheory` `d` 维标准高斯测度 `stdGaussN d` 的 Laurent–Massart (2000) `χ²_d` 上/下尾指数界 `e^{-x}`（`2√(dx) + 2x` 与 `-2√(dx)`）；④ 任意有限乘积空间上的精确 Efron–Stein 方差不等式（含可加函数等号）、免分母版 Paley–Zygmund 下尾界与 Bhatia–Davis 方差上界 `(M - μ)(μ - m)`！**
+
+### 成立前提（与被 Lean 逼出的真实边界条件）
+- **定理 1（MacWilliams & `M51.HasMinDist`）与定理 2（组合零点定理 / Chevalley–Warning / Cauchy–Davenport）`MATCHES` 逐字满分**，且还比队列更强（额外给出 `(C⊥)⊥ = C`、Chevalley–Warning 非平凡第二零点推论，并将 `deg f = ∑ t_i` 放宽为 `deg f ≤ ∑ t_i`）。
+- **透明审阅注记（`MINOR_DIFF`）**：
+  - ① **定理 3（Laurent–Massart `d = 0` 真实边界）**：Lean 逼出了下尾的精确前提 **`1 ≤ d`**——当 `d = 0, x > 0` 时，事件 `0 ≤ -2√0 = 0` 的概率恒为 `1 > e^{-x}`，确实不成立！另外正向 Poisson Stein 显式假设 `g` 有界（保证绝对可和），逆向用指示函数 `1_{k=m+1}` 递归推出唯一分布；
+  - ② **定理 4（打包细节）**：Paley–Zygmund 采用更一般的免分母乘法形式 `(1 - θ)² μ² ≤ P(Z ≥ θ μ) 𝔼[Z²]`（允许 `𝔼[Z²] = 0`）；Bhatia–Davis 证了 `≤` 上界（等号 `2 = 2` 在见证 6 验证，未另行导出 `iff`）；见证 4 修正最优参数为 `t* = 1/4`。
+
+### 极简具体例子（`efron_stein_paley_zygmund_and_m56_witness`）
+- **`[8, 4, 4]_2` 扩展汉明自对偶码**：`C⊥ = C`，`|C| = 16`，最小距离 `4`，重量枚举子 `x⁸ + 14 x⁴ y⁴ + y⁸` 在 `(x, y) ↦ (x + y, x - y)/2` 下精确不动！
+- **`ZMod 5` 上的 Cauchy–Davenport**：`A = {0, 1}` 与 `B₁ = {0, 2}` 相加得 `4` 个元素（严格大于 `3`）；与 `B₂ = {0, 1}` 相加得 `3` 个元素（紧致取等！）。
+- **Le Cam (`n = 10, p = 1/100`)**：`TV(Bin(10, 0.01), Poi(0.1)) ≤ 10 × 0.0001 = 0.001`。
+- **Laurent–Massart (`d = 4, x = 1, t* = 1/4`)**：`4·(1/16)/(1/2) - (1/4)·(2√4 + 2) = 1/2 - 3/2 = -1`。
+- **`max(X₀, X₁)`（公平 `Ber(1/2)²`）**：精确方差 `3/16 < Efron–Stein 上界 1/4`（严格间隙！）。
+- **两点分布 `{0, 3}`（概率 `2/3, 1/3`）**：均值 `1`，方差 `2 = (3 - 1)(1 - 0)`（Bhatia–Davis 精确取等！），`θ = 1/2` 时 Paley–Zygmund 下界为 `1/12`。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M56MacWilliamsNullstellensatzPoissonEfron.lean` **4/4 公开主定理**，0 `sorry`、0 错误、0 自定义公理）：`macwilliams_and_linear_code_duality`、`combinatorial_nullstellensatz_chevalley_warning_and_cauchy_davenport`、`lecam_poisson_stein_and_laurent_massart`、`efron_stein_paley_zygmund_and_m56_witness`。
+- **Kernel 公理核查**：CI 全库 **`2414`** 条声明（`71745` 常量），`M56` 新增 **`21`** 条（含 4 主定理 + 17 导出引理，`2393 + 21 = 2414`），4/4 主定理逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**开启 Tier-21 · 第 251 个 Lean 文件，闭合 `M-16` 与 `M-17` 缺口！已队列化 `A57` [`A-21`：开启 Tier-21 支柱 `A`——S4/Mamba Tustin 双线性离散化与 Jury/Lyapunov/`H₂`/Hankel 平衡截断（`A57 × A54`）、Lovász `ϑ(G)` 夹心与精确 Shannon 容量 `Θ(C₅) = √5`（`A57 × A47`）、Tropp OMP ERC 与互相关桥接 + Khatri–Rao/Kruskal `R = 2` 唯一性（`A57 × A44`），以及快速 Walsh–Hadamard 与匹配 `A49.dft` 的 Cooley–Tukey 基-2 FFT（`A57 × A49`）]！**）。
+---
+

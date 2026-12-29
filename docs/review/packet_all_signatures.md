@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f747890`, committed `2026-12-29 01:36:04 +0000`)
-- **Generated**: `2026-12-29 01:41 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 250 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `250` Lean files (`214,005` lines), **`1553`** public `theorem` declarations, **`836`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=55 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c699535`, committed `2026-12-29 03:19:44 +0000`)
+- **Generated**: `2026-12-29 03:24 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 251 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `251` Lean files (`216,970` lines), **`1557`** public `theorem` declarations, **`853`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=55 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=2
 
 ---
-## All 250 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 251 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -20170,7 +20170,7 @@ theorem burgers_shadowing_ergodic_peskun_d56_witness :
 
 ```
 
-## === Pillar `M` (54 modules) ===
+## === Pillar `M` (55 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -25583,5 +25583,119 @@ theorem shearer_renyi_kw_kirchhoff_m55_witness :
     (((Finset.univ : Finset (GraphEdge 4)).powerset.filter (IsSpanningTree 3)).card = 16 ∧
      ∀ a b c : ℝ,
        Matrix.det ![![a + b, -b], ![-b, b + c]] = a * b + b * c + a * c)
+
+```
+
+### `M56` — M56 (`M-21` | NEW Level-2 Frontier — Opening Tier-21, 251st Lean File!)
+*File*: `TheoryLab/NNSubRiemannian/M56MacWilliamsNullstellensatzPoissonEfron.lean` (2965 lines | 4 theorems, 17 lemmas, 26 defs)
+
+```lean
+theorem macwilliams_and_linear_code_duality {n : ℕ}
+    (C : Submodule (ZMod 2) (Fin n → ZMod 2)) :
+    (∀ x y : ℝ,
+      (codeCard C : ℝ) * weightEnum (dualCode C) x y = weightEnum C (x + y) (x - y)) ∧
+    (∀ x y : ℝ,
+      weightEnum (dualCode C) x y =
+        (1 / (codeCard C : ℝ)) * weightEnum C (x + y) (x - y)) ∧
+    codeCard C * codeCard (dualCode C) = 2 ^ n ∧
+    dualCode (dualCode C) = C ∧
+    (dualCode C = C →
+      codeCard C ^ 2 = 2 ^ n ∧
+      ∀ x y : ℝ, (codeCard C : ℝ) * weightEnum C x y = weightEnum C (x + y) (x - y)) ∧
+    (∀ {r : ℕ} (H : Matrix (Fin r) (Fin n) (ZMod 2)) (d : ℕ),
+      M51.HasMinDist (codeFinset (codeOfParity H)) d ↔
+        ∀ S : Finset (Fin n), S.Nonempty → S.card < d →
+          (∑ i ∈ S, fun k : Fin r => H k i) ≠ 0)
+
+theorem combinatorial_nullstellensatz_chevalley_warning_and_cauchy_davenport.{u} :
+    (∀ {K : Type u} [Field K] {n : ℕ}
+      (f : MvPolynomial (Fin n) K) (t : Fin n → ℕ) (S : Fin n → Finset K),
+        f.totalDegree ≤ ∑ i : Fin n, t i →
+        MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm t) f ≠ 0 →
+        (∀ i : Fin n, t i < (S i).card) →
+        ∃ a : Fin n → K, (∀ i : Fin n, a i ∈ S i) ∧ MvPolynomial.eval a f ≠ 0) ∧
+    (∀ {F : Type u} [Field F] [Fintype F] [DecidableEq F] {n m : ℕ}
+      (f : Fin m → MvPolynomial (Fin n) F),
+        (∑ j : Fin m, (f j).totalDegree) < n →
+        ringChar F ∣ (Finset.univ.filter fun a : Fin n → F =>
+          ∀ j : Fin m, MvPolynomial.eval a (f j) = 0).card) ∧
+    (∀ {F : Type u} [Field F] [Fintype F] [DecidableEq F] {n m : ℕ}
+      (f : Fin m → MvPolynomial (Fin n) F),
+        (∑ j : Fin m, (f j).totalDegree) < n →
+        (∃ a : Fin n → F, ∀ j : Fin m, MvPolynomial.eval a (f j) = 0) →
+        ∃ a b : Fin n → F, a ≠ b ∧
+          (∀ j : Fin m, MvPolynomial.eval a (f j) = 0) ∧
+          (∀ j : Fin m, MvPolynomial.eval b (f j) = 0)) ∧
+    (∀ (p : ℕ) [Fact p.Prime] (A B : Finset (ZMod p)),
+      A.Nonempty → B.Nonempty →
+      min p (A.card + B.card - 1) ≤ (A.image₂ (· + ·) B).card)
+
+theorem lecam_poisson_stein_and_laurent_massart :
+    (∀ {lam : ℝ}, 0 ≤ lam →
+      (∀ g : ℕ → ℝ, (∃ B : ℝ, ∀ k, |g k| ≤ B) →
+        ∑' k : ℕ, poisPMF lam k * (lam * g (k + 1) - (k : ℝ) * g k) = 0)) ∧
+    (∀ {lam : ℝ} {p : ℕ → ℝ}, 0 ≤ lam → (∀ k, 0 ≤ p k) → HasSum p 1 →
+      (∀ m : ℕ,
+        ∑' k : ℕ, p k * (lam * (if k + 1 = m + 1 then (1 : ℝ) else 0) -
+          (k : ℝ) * (if k = m + 1 then (1 : ℝ) else 0)) = 0) →
+      ∀ k : ℕ, p k = poisPMF lam k) ∧
+    (∀ {n : ℕ} (p : Fin n → ℝ), (∀ i, 0 ≤ p i ∧ p i ≤ 1) →
+      tvDist (poisBinomPMF p) (poisPMF (∑ i : Fin n, p i)) ≤ ∑ i : Fin n, (p i) ^ 2) ∧
+    (∀ {d t : ℝ}, 0 ≤ d → 0 ≤ t → t < 1 / 2 →
+      -(d / 2) * Real.log (1 - 2 * t) - d * t ≤ d * t ^ 2 / (1 - 2 * t)) ∧
+    (∀ {d t : ℝ}, 0 ≤ d → 0 ≤ t →
+      -(d / 2) * Real.log (1 + 2 * t) + d * t ≤ d * t ^ 2) ∧
+    (∀ (d : ℕ) {x : ℝ}, 0 ≤ x →
+      stdGaussN d {v : Fin d → ℝ |
+        2 * Real.sqrt ((d : ℝ) * x) + 2 * x ≤ (∑ i : Fin d, (v i) ^ 2) - (d : ℝ)} ≤
+          ENNReal.ofReal (Real.exp (-x)) ∧
+      (1 ≤ d → stdGaussN d {v : Fin d → ℝ |
+        (∑ i : Fin d, (v i) ^ 2) - (d : ℝ) ≤ -2 * Real.sqrt ((d : ℝ) * x)} ≤
+          ENNReal.ofReal (Real.exp (-x))))
+
+theorem efron_stein_paley_zygmund_and_m56_witness :
+    (∀ {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
+      (p : Fin n → α → ℝ) (_hnn : ∀ i a, 0 ≤ p i a) (hsum : ∀ i, ∑ a : α, p i a = 1)
+      (f : (Fin n → α) → ℝ) (i : Fin n),
+        efronSteinDiff p i f = prodExp p (condVarCoord p i f)) ∧
+    (∀ {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
+      (p : Fin n → α → ℝ) (hnn : ∀ i a, 0 ≤ p i a) (hsum : ∀ i, ∑ a : α, p i a = 1)
+      (f : (Fin n → α) → ℝ),
+        prodVar p f ≤ ∑ i : Fin n, prodExp p (condVarCoord p i f) ∧
+        prodVar p f ≤ ∑ i : Fin n, efronSteinDiff p i f) ∧
+    (∀ {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
+      (p : Fin n → α → ℝ) (hsum : ∀ i, ∑ a : α, p i a = 1)
+      (g : Fin n → α → ℝ),
+        prodVar p (fun x => ∑ i : Fin n, g i (x i)) =
+          ∑ i : Fin n, prodExp p (condVarCoord p i (fun x => ∑ j : Fin n, g j (x j)))) ∧
+    (∀ {Ω : Type*} [Fintype Ω] (p Z : Ω → ℝ) (θ : ℝ),
+      (∀ ω, 0 ≤ p ω) → ∑ ω : Ω, p ω = 1 → (∀ ω, 0 ≤ Z ω) → 0 ≤ θ → θ ≤ 1 →
+      (1 - θ) ^ 2 * (∑ ω : Ω, p ω * Z ω) ^ 2 ≤
+        (∑ ω : Ω, if θ * (∑ ω' : Ω, p ω' * Z ω') ≤ Z ω then p ω else 0) *
+          (∑ ω : Ω, p ω * (Z ω) ^ 2)) ∧
+    (∀ {Ω : Type*} [Fintype Ω] (p Z : Ω → ℝ) (m M : ℝ),
+      (∀ ω, 0 ≤ p ω) → ∑ ω : Ω, p ω = 1 → (∀ ω, m ≤ Z ω ∧ Z ω ≤ M) →
+      (∑ ω : Ω, p ω * (Z ω - ∑ ω' : Ω, p ω' * Z ω') ^ 2) ≤
+        (M - ∑ ω : Ω, p ω * Z ω) * ((∑ ω : Ω, p ω * Z ω) - m)) ∧
+    (∃ (C : Submodule (ZMod 2) (Fin 8 → ZMod 2)),
+      dualCode C = C ∧ codeCard C = 16 ∧
+      (∀ x y : ℝ, weightEnum C x y = x ^ 8 + 14 * x ^ 4 * y ^ 4 + y ^ 8) ∧
+      M51.HasMinDist (codeFinset C) 4) ∧
+    (let A : Finset (ZMod 5) := {0, 1}
+     let B1 : Finset (ZMod 5) := {0, 2}
+     let B2 : Finset (ZMod 5) := {0, 1}
+     (A.image₂ (· + ·) B1).card = 4 ∧ (A.image₂ (· + ·) B2).card = 3) ∧
+    (tvDist (poisBinomPMF (fun _ : Fin 10 => (1 / 100 : ℝ))) (poisPMF (1 / 10 : ℝ)) ≤
+      (1 / 1000 : ℝ)) ∧
+    ((4 : ℝ) * (1 / 4 : ℝ) ^ 2 / (1 - 2 * (1 / 4 : ℝ)) - (1 / 4 : ℝ) * (2 * Real.sqrt (4 * 1) + 2 * 1) = -1) ∧
+    (let p : Fin 2 → Bool → ℝ := fun _ _ => 1 / 2
+     let f : (Fin 2 → Bool) → ℝ := fun x => if x 0 = true ∨ x 1 = true then 1 else 0
+     prodVar p f = 3 / 16 ∧ ∑ i : Fin 2, efronSteinDiff p i f = 1 / 4) ∧
+    (let p : Fin 2 → ℝ := ![2 / 3, 1 / 3]
+     let Z : Fin 2 → ℝ := ![0, 3]
+     let μ := ∑ i : Fin 2, p i * Z i
+     μ = 1 ∧ (∑ i : Fin 2, p i * (Z i - μ) ^ 2) = 2 ∧
+     (3 - μ) * (μ - 0) = 2 ∧
+     (1 - (1 / 2 : ℝ)) ^ 2 * μ ^ 2 / (∑ i : Fin 2, p i * (Z i) ^ 2) = 1 / 12)
 
 ```
