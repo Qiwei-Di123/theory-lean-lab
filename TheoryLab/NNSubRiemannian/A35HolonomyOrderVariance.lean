@@ -2,12 +2,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+import Mathlib.Tactic
 import TheoryLab.NNSubRiemannian.SubmersionBase
 import TheoryLab.NNSubRiemannian.C04ClosureSubmersion
 import TheoryLab.NNSubRiemannian.C05HolonomyShift

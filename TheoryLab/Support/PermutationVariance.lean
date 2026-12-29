@@ -1,11 +1,7 @@
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+import Mathlib.Tactic
 
 /-!
 # Support: Exact Permutation-Reversal Variance Identity for Antisymmetric Pair Sums
@@ -161,8 +157,7 @@ private lemma sign_triple_cycle_eq_one {N : ℕ} {p q r : Fin N}
   | (exfalso; exact lt_asymm (lt_trans hpr' hqr') hpq')
   | (exfalso; exact lt_asymm (lt_trans hpq' hpr') hqr')
   | (dsimp only [s]
-     simp [hpq', hpr', hqr', not_lt.mpr hpq'.le, not_lt.mpr hpr'.le, not_lt.mpr hqr'.le]
-     norm_num)
+     simp [hpq', hpr', hqr', not_lt.mpr hpq'.le, not_lt.mpr hpr'.le, not_lt.mpr hqr'.le])
 
 /-- Adjacent pairs sharing one vertex have sign correlation `1/3` over `S_N`. -/
 lemma three_mul_sum_pairSign_mul_adj {N : ℕ} {v x y : Fin N}
@@ -171,7 +166,7 @@ lemma three_mul_sum_pairSign_mul_adj {N : ℕ} {v x y : Fin N}
       (Fintype.card (Equiv.Perm (Fin N)) : ℝ) := by
   let c : Equiv.Perm (Fin N) := (Equiv.swap v x).trans (Equiv.swap x y)
   have hc_v : c.symm v = x := by
-    simp [c, Equiv.symm_trans_apply, Equiv.swap_apply_of_ne_of_ne hvy.symm hvx]
+    simp [c, Equiv.symm_trans_apply, Equiv.swap_apply_of_ne_of_ne hvx hvy]
   have hc_x : c.symm x = y := by
     simp [c, Equiv.symm_trans_apply, Equiv.swap_apply_of_ne_of_ne hvy.symm hxy.symm]
   have hc_y : c.symm y = v := by
@@ -229,10 +224,12 @@ theorem three_mul_sum_pairSign_mul {N : ℕ} (i j k l : Fin N) :
          kdelta i k + kdelta j l - kdelta i l - kdelta j k) := by
   by_cases hij : i = j
   · subst hij
-    simp [pairSign_self, kdelta]
+    simp only [pairSign_self, zero_mul, Finset.sum_const_zero, mul_zero, kdelta]
+    by_cases h1 : i = k <;> by_cases h2 : i = l <;> simp [h1, h2]
   by_cases hkl : k = l
   · subst hkl
-    simp [pairSign_self, kdelta]
+    simp only [pairSign_self, mul_zero, Finset.sum_const_zero, kdelta]
+    by_cases h1 : i = k <;> by_cases h2 : j = k <;> simp [h1, h2]
   by_cases hik : i = k
   · subst hik
     by_cases hjl : j = l
@@ -247,7 +244,7 @@ theorem three_mul_sum_pairSign_mul {N : ℕ} (i j k l : Fin N) :
       simp [kdelta, hij, Ne.symm hij]
       ring
     · rw [three_mul_sum_pairSign_mul_adj hij hkl hjl]
-      simp [kdelta, hij, Ne.symm hij, hkl, Ne.symm hkl, hjl]
+      simp [kdelta, Ne.symm hij, hkl, hjl]
   · by_cases hjl : j = l
     · subst hjl
       have hrew : ∀ π : Equiv.Perm (Fin N),
@@ -255,7 +252,7 @@ theorem three_mul_sum_pairSign_mul {N : ℕ} (i j k l : Fin N) :
         intro π; rw [pairSign_antisymm π i j, pairSign_antisymm π k j]; ring
       simp_rw [hrew]
       rw [three_mul_sum_pairSign_mul_adj (Ne.symm hij) (Ne.symm hkl) hik]
-      simp [kdelta, hij, Ne.symm hij, hkl, Ne.symm hkl, hik]
+      simp [kdelta, hij, Ne.symm hkl, hik]
     · by_cases hil : i = l
       · subst hil
         by_cases hjk : j = k
@@ -276,7 +273,7 @@ theorem three_mul_sum_pairSign_mul {N : ℕ} (i j k l : Fin N) :
             intro π; rw [pairSign_antisymm π k i]; ring
           simp_rw [hrew, Finset.sum_neg_distrib, mul_neg]
           rw [three_mul_sum_pairSign_mul_adj hij (Ne.symm hkl) hjk]
-          simp [kdelta, hij, Ne.symm hij, hkl, Ne.symm hkl, hjk]
+          simp [kdelta, Ne.symm hij, Ne.symm hkl, hjk]
       · by_cases hjk : j = k
         · subst hjk
           have hrew : ∀ π : Equiv.Perm (Fin N),
@@ -284,7 +281,7 @@ theorem three_mul_sum_pairSign_mul {N : ℕ} (i j k l : Fin N) :
             intro π; rw [pairSign_antisymm π i j]; ring
           simp_rw [hrew, Finset.sum_neg_distrib, mul_neg]
           rw [three_mul_sum_pairSign_mul_adj (Ne.symm hij) hkl hil]
-          simp [kdelta, hij, Ne.symm hij, hkl, Ne.symm hkl, hil]
+          simp [kdelta, hij, hkl, hil]
         · -- Disjoint case: swap i and j on the value side
           let τ : Equiv.Perm (Fin N) := Equiv.swap i j
           have hzero : ∑ π : Equiv.Perm (Fin N), pairSign π i j * pairSign π k l = 0 := by
@@ -298,9 +295,9 @@ theorem three_mul_sum_pairSign_mul {N : ℕ} (i j k l : Fin N) :
               have hti : τ.symm i = j := by simp [τ]
               have htj : τ.symm j = i := by simp [τ]
               have htk : τ.symm k = k := by
-                simp [τ, Equiv.swap_apply_of_ne_of_ne hik.symm hjk.symm]
+                simp [τ, Equiv.swap_apply_of_ne_of_ne (Ne.symm hik) (Ne.symm hjk)]
               have htl : τ.symm l = l := by
-                simp [τ, Equiv.swap_apply_of_ne_of_ne hil.symm hjl.symm]
+                simp [τ, Equiv.swap_apply_of_ne_of_ne (Ne.symm hil) (Ne.symm hjl)]
               rw [hti, htj, htk, htl, pairSign_antisymm π i j]
               ring
             linarith
@@ -557,7 +554,7 @@ theorem perm_reversal_variance_n3_witness :
   intro b
   have hb : ∀ i j : Fin 3, b j i = -b i j := fun i j => by simp [b]
   have hs1 : (∑ i : Fin 3, ∑ j : Fin 3, if i < j then (b i j) ^ 2 else 0) = 6 := by
-    simp [Fin.sum_univ_three, Fin.lt_def, b]; norm_num
+    simp [Fin.sum_univ_three, b]; norm_num
   have hs2 : (∑ i : Fin 3, (∑ j : Fin 3, b i j) ^ 2) = 18 := by
     simp [Fin.sum_univ_three, b]; norm_num
   have hvar :
