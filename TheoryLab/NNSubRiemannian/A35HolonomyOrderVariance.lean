@@ -865,6 +865,7 @@ private lemma contDiff_tanh' : ContDiff ℝ 2 Real.tanh := by
   rw [heq]
   exact Real.contDiff_sinh.div Real.contDiff_cosh (fun x => (Real.cosh_pos x).ne')
 
+set_option maxHeartbeats 800000 in
 /-- **Theorem 7 (Required Concrete Opposite-Sign Witness for Flagship A35)**:
 On `Φ(a, u, v) = (a tanh u, a tanh(u + v))` at `θ₀ = (1, 0, (1/2) log 3)` with squared-loss
 targets `y₁ = 1` (output 0) and `y₂ = 3/2` (output 1), and kernel observable `q(θ) = K_θ^{(2)}(e₀, e₀)`
@@ -875,7 +876,6 @@ targets `y₁ = 1` (output 0) and `y₂ = 3/2` (output 1), and kernel observable
    **`Dq[P_V[F₁, F₂]] = +9/13 > 0`** (strict opposite signs!), proving that discarding
    `P_H[F₁, F₂]` can invert the predicted direction of kernel change;
 4. `holonomyCoeff Φ θ₀ e₀ e₀ u₁ u₂ = 9/13`, exactly matching `Dq[P_V[F₁, F₂]]`. -/
-set_option maxHeartbeats 800000 in
 theorem tanh_unprojected_vs_projected_opposite_sign_witness :
     let e₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun i => match i with | 0 => 1 | 1 => 0
     let e₁ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun i => match i with | 0 => 0 | 1 => 1
@@ -1121,7 +1121,7 @@ theorem tanh_unprojected_vs_projected_opposite_sign_witness :
         (p0 x * ((Real.cosh (p1 x + p2 x)) ^ 2)⁻¹) • b₁ +
         (p0 x * ((Real.cosh (p1 x + p2 x)) ^ 2)⁻¹) • b₂) _ tanhWitnessPoint := (ha.add hb).add hc
     rw [htot.fderiv]
-    simp only [p0, p1, p2, ht0, ht1, ht2, zero_add, htanh_v, hsech_v,
+    simp only [p0, p1, p2, Function.comp_apply, ht0, ht1, ht2, zero_add, htanh_v, hsech_v,
       ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
       ContinuousLinearMap.smulRight_apply, smul_eq_mul,
       LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk]
