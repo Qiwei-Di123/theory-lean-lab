@@ -1096,7 +1096,11 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
       intro i j
       have hsub : 2 * Real.pi * ((i.val : ℝ) - (j.val : ℝ)) / 5 =
           2 * Real.pi * (i.val : ℝ) / 5 - 2 * Real.pi * (j.val : ℝ) / 5 := by ring
-      simp [dotProduct, Fin.sum_univ_three, u5]
+      change r * Real.cos (2 * Real.pi * (i.val : ℝ) / 5) *
+          (r * Real.cos (2 * Real.pi * (j.val : ℝ) / 5)) +
+          r * Real.sin (2 * Real.pi * (i.val : ℝ) / 5) *
+          (r * Real.sin (2 * Real.pi * (j.val : ℝ) / 5)) + h * h =
+        r ^ 2 * Real.cos (2 * Real.pi * ((i.val : ℝ) - (j.val : ℝ)) / 5) + h ^ 2
       rw [hsub, Real.cos_sub]; ring
     have hrep5 : IsOrthoRepV c5Adj u5 c5 := by
       refine ⟨fun i => by rw [hdot5]; simp [Real.cos_zero, hr2, hh2],
@@ -1137,7 +1141,7 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
           simp only [Finset.mem_filter, Finset.mem_univ, true_and, IsIndepV]; decide
         exact le_trans (by decide : 2 ≤ ({0, 2} : Finset (ZMod 5)).card)
           (Finset.le_sup (f := Finset.card) hmem)
-      have hle2 : (indepNumV c5Adj : ℝ) ≤ Real.sqrt 5 := hval5 ▸ hlower c5Adj u5 c5 hrep5
+      have hle2 : (indepNumV c5Adj : ℝ) ≤ Real.sqrt 5 := hval5 ▸ lovasz_lower c5Adj u5 c5 hrep5
       have hlt3 : indepNumV c5Adj < 3 := by
         by_contra h; push_neg at h
         have h3r : (3 : ℝ) ≤ (indepNumV c5Adj : ℝ) := Nat.cast_le.mpr h
@@ -1148,15 +1152,19 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
     have hS5_card : S5.card = 5 := by decide
     have hS5_ind : IsIndepV (strongProdV c5Adj c5Adj) S5 := by
       intro p hp q hq hpq
-      revert hp hq hpq; decide
+      have hdec : ∀ a b : ZMod 5 × ZMod 5,
+          a ∈ ({(0, 0), (1, 2), (2, 4), (3, 1), (4, 3)} : Finset (ZMod 5 × ZMod 5)) →
+          b ∈ ({(0, 0), (1, 2), (2, 4), (3, 1), (4, 3)} : Finset (ZMod 5 × ZMod 5)) →
+          a ≠ b → strongProdV c5Adj c5Adj a b = false := by decide
+      exact hdec p q hp hq hpq
     have halpha25 : indepNumV (strongProdV c5Adj c5Adj) = 5 := by
       classical
       have hge5 : 5 ≤ indepNumV (strongProdV c5Adj c5Adj) := by
         have hmem : S5 ∈ Finset.univ.filter (IsIndepV (strongProdV c5Adj c5Adj)) :=
           Finset.mem_filter.mpr ⟨Finset.mem_univ S5, hS5_ind⟩
-        exact hS5_card ▸ Finset.le_sup (f := Finset.card) hmem
+        exact le_trans (by omega : 5 ≤ S5.card) (Finset.le_sup (f := Finset.card) hmem)
       have hle5_r : (indepNumV (strongProdV c5Adj c5Adj) : ℝ) ≤ 5 := by
-        have heq := hpow_bound c5Adj u5 c5 2 hrep5
+        have heq := lovasz_pow_bound c5Adj u5 c5 2 hrep5
         rw [hval5, hs5sq] at heq
         -- Bridge `strongPowV c5Adj 2` ↔ `strongProdV c5Adj c5Adj`
         let e2 : (Fin 2 → ZMod 5) ≃ (ZMod 5 × ZMod 5) :=
@@ -1209,7 +1217,7 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
     have hpow2k : ∀ k : ℕ, 1 ≤ k → indepNumV (strongPowV c5Adj (2 * k)) = 5 ^ k := by
       intro k _
       have hup_r : (indepNumV (strongPowV c5Adj (2 * k)) : ℝ) ≤ (5 : ℝ) ^ k := by
-        have h := (hpow_bound c5Adj u5 c5 (2 * k) hrep5).1
+        have h := (lovasz_pow_bound c5Adj u5 c5 (2 * k) hrep5).1
         rw [hval5, pow_mul, hs5sq] at h; exact h
       have hup : indepNumV (strongPowV c5Adj (2 * k)) ≤ 5 ^ k := by exact_mod_cast hup_r
       -- Embed `Fin k → S5` into `Fin (2 * k) → ZMod 5`
@@ -1266,10 +1274,11 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
         s = (indepNumV (strongPowV c5Adj k) : ℝ) ^ (1 / (k : ℝ))} (Real.sqrt 5) := by
       refine ⟨⟨2, by omega, ?_⟩, ?_⟩
       · have h2 := hpow2k 1 le_rfl
-        simp only [mul_one, pow_one] at h2
-        rw [h2, show (1 : ℝ) / ((2 : ℕ) : ℝ) = (1 : ℝ) / 2 by norm_num, Real.sqrt_eq_rpow]
+        simp only [pow_one] at h2
+        rw [h2, Nat.cast_ofNat, show (1 : ℝ) / ((2 : ℕ) : ℝ) = (1 : ℝ) / 2 by norm_num,
+          Real.sqrt_eq_rpow]
       · rintro s ⟨k, hk, rfl⟩
-        exact hval5 ▸ (hpow_bound c5Adj u5 c5 k hrep5).2 hk
+        exact hval5 ▸ (lovasz_pow_bound c5Adj u5 c5 k hrep5).2 hk
     exact ⟨⟨u5, c5, hrep5, hval5⟩, halpha5, halpha25, hpow2k, hgreat⟩
 
 /-! ## Section 3: Tropp OMP Exact Recovery Condition + Coherence Bridge & Khatri–Rao / Kruskal (`A57 × A44`) -/
