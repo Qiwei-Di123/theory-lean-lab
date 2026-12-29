@@ -219,7 +219,7 @@ private lemma damped_pendulum_angle_tendsto {θ : ℝ → ℝ}
     push_neg at hge
     have hmono : Real.sin (Real.pi / 6) ≤ Real.sin |θ T - (k : ℝ) * Real.pi| :=
       Real.strictMonoOn_sin.monotoneOn
-        ⟨by linarith, by linarith⟩ ⟨abs_nonneg _, abs_le.mpr ⟨hrange_lo, hrange_hi⟩⟩ hge
+        ⟨by linarith, by linarith⟩ ⟨abs_nonneg (θ T - (k : ℝ) * Real.pi), abs_le.mpr ⟨hrange_lo, hrange_hi⟩⟩ hge
     linarith
   have htrap : ∀ t : ℝ, T ≤ t → |θ t - (k : ℝ) * Real.pi| < Real.pi / 6 := by
     intro t ht
@@ -231,13 +231,13 @@ private lemma damped_pendulum_angle_tendsto {θ : ℝ → ℝ}
     · have hhi : Real.pi / 6 ≤ θ t - (k : ℝ) * Real.pi := by rwa [abs_of_nonneg hp] at hge
       obtain ⟨s, hs, hval⟩ := intermediate_value_Icc ht hcont_sub ⟨(abs_lt.mp hT_abs_lt).2.le, hhi⟩
       have h1 := hT_sin s hs.1
-      rw [← hshift_sin (θ s), hval, hsin_pi6, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at h1
+      rw [← hshift_sin (θ s), show θ s - (k : ℝ) * Real.pi = Real.pi / 6 from hval, hsin_pi6, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at h1
       linarith
     · have hlo : θ t - (k : ℝ) * Real.pi ≤ -(Real.pi / 6) := by
         rw [abs_of_neg hn] at hge; linarith
       obtain ⟨s, hs, hval⟩ := intermediate_value_Icc' ht hcont_sub ⟨hlo, (abs_lt.mp hT_abs_lt).1.le⟩
       have h1 := hT_sin s hs.1
-      rw [← hshift_sin (θ s), hval, Real.sin_neg, hsin_pi6, abs_neg,
+      rw [← hshift_sin (θ s), show θ s - (k : ℝ) * Real.pi = -(Real.pi / 6) from hval, Real.sin_neg, hsin_pi6, abs_neg,
         abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at h1
       linarith
   refine ⟨k, ?_⟩
@@ -257,7 +257,7 @@ private lemma damped_pendulum_angle_tendsto {θ : ℝ → ℝ}
   push_neg at hge
   have hge' : ε' ≤ |θ t - (k : ℝ) * Real.pi| := (min_le_left _ _).trans hge
   have hmono : Real.sin ε' ≤ Real.sin |θ t - (k : ℝ) * Real.pi| :=
-    Real.strictMonoOn_sin.monotoneOn ⟨by linarith, by linarith⟩ ⟨abs_nonneg _, by linarith⟩ hge'
+    Real.strictMonoOn_sin.monotoneOn ⟨by linarith, by linarith⟩ ⟨abs_nonneg (θ t - (k : ℝ) * Real.pi), by linarith⟩ hge'
   rw [hsin_abs_eq (θ t) (by linarith)] at hmono
   linarith
 
@@ -472,7 +472,7 @@ theorem barbalat_lasalle_chetaev_and_damped_pendulum :
           closure U ∩ {y : E | y ∈ Metric.closedBall (0 : E) r ∧ V (x 0) ≤ V y} := by
         ext y; simp only [Set.mem_inter_iff, Set.mem_setOf_eq]; tauto
       rw [heq]; exact isClosed_closure.inter hS_closed
-    have hS_ne : S.Nonempty := ⟨x 0, ⟨⟨hx0.2, subset_closure hx0.1⟩, le_rfl⟩⟩
+    have hS_ne : S.Nonempty := ⟨x 0, ⟨⟨hx0.2, subset_closure hx0.1⟩, show V (x 0) ≤ V (x 0) from le_rfl⟩⟩
     have hVdot_S_pos : ∀ y ∈ S, 0 < Vdot y := by
       rintro y ⟨⟨hyK, hycl⟩, hyV⟩
       have hyU : y ∈ U := by
@@ -686,8 +686,7 @@ private lemma hermiteProb_ou_eigen (n : ℕ) (x : ℝ) :
   cases n with
   | zero => simp [hermiteProb]
   | succ k =>
-    rw [hermiteProb_deriv_succ k, Polynomial.derivative_smul, Polynomial.eval_smul,
-      Polynomial.eval_smul]
+    rw [hermiteProb_deriv_succ k, Polynomial.derivative_smul, Polynomial.eval_smul]
     simp only [smul_eq_mul]
     have hrec : (hermiteProb (k + 1)).eval x =
         x * (hermiteProb k).eval x - (hermiteProb k).derivative.eval x := by
@@ -712,11 +711,11 @@ private lemma fpGen_mul_stdGaussPdf {f : ℝ → ℝ} {x : ℝ}
   have hd_inner : HasDerivAt (fun y => y * (f y * stdGaussPdf y))
       ((f x + x * deriv f x - x ^ 2 * f x) * stdGaussPdf x) x := by
     have h1 := ((hasDerivAt_id x).mul ((hf1 x).hasDerivAt.mul (hasDerivAt_stdGaussPdf x)))
-    exact h1.congr_deriv (by dsimp only [id_eq]; ring)
+    exact h1.congr_deriv (by dsimp only [id_eq]; ring_nf; ring)
   have hd_dp : HasDerivAt (fun y => (deriv f y - y * f y) * stdGaussPdf y)
       ((deriv (deriv f) x - f x - x * deriv f x - x * (deriv f x - x * f x)) * stdGaussPdf x) x := by
     have hsub := hf2.hasDerivAt.sub ((hasDerivAt_id x).mul (hf1 x).hasDerivAt)
-    exact (hsub.mul (hasDerivAt_stdGaussPdf x)).congr_deriv (by dsimp only [id_eq]; ring)
+    exact (hsub.mul (hasDerivAt_stdGaussPdf x)).congr_deriv (by dsimp only [id_eq]; simp only [id]; ring)
   unfold fpGen ouGen
   rw [hdp, hd_dp.deriv, hd_inner.deriv]
   ring
@@ -801,7 +800,7 @@ private lemma pow_exp_neg_tendsto_zero {b : ℝ} (hb : 0 < b) (k : ℕ) :
         _ = (Nat.factorial (k + 1) : ℝ) := by field_simp
     have hmul : |x| ^ k * Real.exp (-b * x ^ 2) =
         (|x| ^ (k + 1) * Real.exp (-b * x ^ 2)) * |x|⁻¹ := by
-      rw [pow_succ]; field_simp [hax.ne']
+      rw [pow_succ, mul_assoc, mul_comm |x| (Real.exp (-b * x ^ 2)), ← mul_assoc]; field_simp [hax.ne']
     rw [hmul]; exact mul_le_mul_of_nonneg_right hcore (by positivity)
   constructor
   · refine squeeze_zero_norm' ?_ (by simpa using (tendsto_inv_atTop_zero.comp tendsto_abs_atTop_atTop).const_mul K)
@@ -1037,9 +1036,7 @@ private lemma mehlerK_poly_ibp (t x : ℝ) (ht : 0 < t) (p : Polynomial ℝ) :
     rw [hGeq, integral_sub hint_yp hsum_int,
       integral_add (hint_p.const_mul μ) (hint_dp.const_mul v),
       integral_const_mul, integral_const_mul]
-  change (∫ y, y * p.eval y * mehlerK t x y) =
-    μ * (∫ y, p.eval y * mehlerK t x y) + v * (∫ y, p.derivative.eval y * mehlerK t x y)
-  linarith
+  linarith [h0, hsplit]
 
 private lemma ouSemigroup_hermite_aux (t : ℝ) (ht : 0 < t) :
     ∀ n : ℕ, ∀ x : ℝ,
@@ -1062,9 +1059,7 @@ private lemma ouSemigroup_hermite_aux (t : ℝ) (ht : 0 < t) :
       have heq : (fun y => (hermiteProb 1).eval y * mehlerK t x y) =
           fun y => y * (hermiteProb 0).eval y * mehlerK t x y := by
         ext y; simp [hermiteProb]
-      rw [heq, hibp]
-      dsimp only
-      rw [h0]
+      rw [heq, hibp, h0]
       simp [hermiteProb]
     | j + 2 =>
       rw [hcomm]
@@ -1091,7 +1086,7 @@ private lemma ouSemigroup_hermite_aux (t : ℝ) (ht : 0 < t) :
             fun y => (j + 1 : ℝ) * ((hermiteProb j).eval y * mehlerK t x y) := by
           ext y; simp [Polynomial.eval_smul]; ring
         rw [heq, integral_const_mul, ih0]
-      dsimp only; rw [ih1, hdk]
+      rw [ih1, hdk]
       have hrec : (hermiteProb (j + 2)).eval x =
           x * (hermiteProb (j + 1)).eval x - (j + 1 : ℝ) * (hermiteProb j).eval x := by
         change (Polynomial.X * hermiteProb (j + 1) - (hermiteProb (j + 1)).derivative).eval x = _
@@ -1116,7 +1111,7 @@ private lemma ouSemigroup_hermite_aux (t : ℝ) (ht : 0 < t) :
 private lemma mehlerK_reversibility (t x y : ℝ) :
     stdGaussPdf x * mehlerK t x y = stdGaussPdf y * mehlerK t y x := by
   by_cases hv : 1 - Real.exp (-2 * t) = 0
-  · unfold mehlerK; rw [show -(2 * t) = -2 * t by ring, hv]; simp
+  · unfold mehlerK; rw [hv]; simp
   · unfold stdGaussPdf mehlerK
     rw [show (Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-x ^ 2 / 2) *
           ((Real.sqrt (2 * Real.pi * (1 - Real.exp (-2 * t))))⁻¹ *
@@ -1219,7 +1214,6 @@ private lemma mehlerK_backward_pde (t x y : ℝ) (ht : 0 < t) :
     have h1 := (hd_v.const_mul (2 * Real.pi)).sqrt (by positivity)
     refine (h1.inv (Real.sqrt_pos.mpr (by positivity)).ne').congr_deriv ?_
     have hsq : Real.sqrt (2 * Real.pi * v) ^ 2 = 2 * Real.pi * v := Real.sq_sqrt (by positivity)
-    rw [show -(2 * t) = -2 * t by ring]
     field_simp
     change -(v * Real.sqrt (2 * Real.pi * v)) = -(Real.sqrt (2 * Real.pi * v) ^ 2 / (2 * Real.pi) * Real.sqrt (2 * Real.pi * v))
     rw [hsq]; field_simp
@@ -1232,7 +1226,7 @@ private lemma mehlerK_backward_pde (t x y : ℝ) (ht : 0 < t) :
     have hden := hd_v.const_mul 2
     have hq := hnum.div hden (by positivity)
     exact ((Real.hasDerivAt_exp _).comp t hq).congr_deriv (by
-      rw [show -(2 * t) = -2 * t by ring]; dsimp only [u, v, r]; field_simp; ring)
+      dsimp only [u, v, r, Pi.div_apply, Pi.neg_apply, Pi.pow_apply]; field_simp; ring)
   have hdt : HasDerivAt (fun s => mehlerK s x y)
       ((-(r ^ 2 / v) - r * x * u / v + r ^ 2 * u ^ 2 / v ^ 2) * mehlerK t x y) t := by
     unfold mehlerK
@@ -1485,7 +1479,9 @@ theorem ou_fokker_planck_hermite_and_mehler :
           exact hKc.aestronglyMeasurable.mul hmeas
         · rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hK_nn x y)]
           have h1 : |f y| ≤ (1 + (f y) ^ 2) / 2 := by
-            have := sq_nonneg (|f y| - 1); rw [sq_abs] at this; linarith
+            have hsq := sq_nonneg (|f y| - 1)
+            have habs : |f y| ^ 2 = (f y) ^ 2 := sq_abs (f y)
+            nlinarith
           nlinarith [hK_nn x y]
       let c := ouSemigroup t f x
       have hnn : 0 ≤ ∫ y : ℝ, mehlerK t x y * (f y - c) ^ 2 :=
@@ -1585,7 +1581,7 @@ private lemma hasSum_prod_of_nonneg {α β : Type*} {f : α → ℝ} {g : β →
             exact Finset.mem_product.mpr ⟨Finset.mem_image_of_mem _ hp, Finset.mem_image_of_mem _ hp⟩
       _ = (∑ x ∈ s.image Prod.fst, f x) * (∑ y ∈ s.image Prod.snd, g y) := by
             rw [Finset.sum_product, Finset.sum_mul]
-            refine Finset.sum_congr rfl fun x _ => (Finset.mul_sum _ _ _).symm
+            refine Finset.sum_congr rfl fun x _ => Finset.mul_sum _ _ _
       _ ≤ a * b := by
             exact mul_le_mul (hf.summable.sum_le_tsum _ (fun x _ => hf_nn x) |>.trans_eq hf.tsum_eq)
               (hg.summable.sum_le_tsum _ (fun y _ => hg_nn y) |>.trans_eq hg.tsum_eq)
@@ -1665,7 +1661,8 @@ private lemma jacksonPi_eq_zero_of_rho_zero {M : ℕ} (ρ : Fin M → ℝ) (n : 
 
 private lemma card_hammingWeight_eq {N k : ℕ} :
     (Finset.univ.filter fun x : Fin N → Bool => D45.hammingWeight x = k).card = Nat.choose N k := by
-  rw [show N = (Finset.univ : Finset (Fin N)).card by simp, ← Finset.card_powersetCard k (Finset.univ : Finset (Fin N))]
+  have hcard : (Finset.powersetCard k (Finset.univ : Finset (Fin N))).card = Nat.choose N k := by rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
+  rw [← hcard]
   refine Finset.card_bij (fun x _ => Finset.univ.filter fun j : Fin N => x j = true) ?_ ?_ ?_
   · intro x hx
     simp only [Finset.mem_powersetCard, Finset.subset_univ, true_and]
@@ -1674,14 +1671,14 @@ private lemma card_hammingWeight_eq {N k : ℕ} :
     ext j
     have hj : (x₁ j = true) ↔ (x₂ j = true) := by
       have := Finset.ext_iff.mp heq j
-      simpa using this
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at this; exact this
     cases h1 : x₁ j <;> cases h2 : x₂ j <;> simp_all
   · intro S hS
     refine ⟨fun j => decide (j ∈ S), ?_, ?_⟩
     · simp only [Finset.mem_filter, Finset.mem_univ, true_and, D45.hammingWeight, decide_eq_true_eq]
       have : (Finset.univ.filter fun j : Fin N => j ∈ S) = S := by ext j; simp
       rw [this]; exact (Finset.mem_powersetCard.mp hS).2
-    · ext j; simp
+    · ext j; simp only [Finset.mem_filter, Finset.mem_univ, true_and, decide_eq_true_eq]
 
 private lemma cube_sum_of_weight {N : ℕ} (g : ℕ → ℝ) :
     ∑ x : Fin N → Bool, g (D45.hammingWeight x) =
@@ -1780,7 +1777,7 @@ private lemma ehrenfest_walsh_spectral_gap {N : ℕ} (hN : 1 ≤ N) (f : Fin (N 
             Finset.sum_eq_zero fun y hy => by
               have hne := (Finset.mem_filter.mp hy).2
               unfold D45.cubeLazyKernel
-              split_ifs with heq <;> [subst heq; exact absurd rfl hne] <;> simp [hne]
+              unfold D45.cubeLazyKernel; split_ifs with h1 h2; · simp; · exact absurd h2 hne; · simp
           rw [hzero, add_zero]
           refine Finset.sum_congr rfl fun y hy => ?_
           have h1d := (Finset.mem_filter.mp hy).2
@@ -1817,7 +1814,7 @@ private lemma ehrenfest_walsh_spectral_gap {N : ℕ} (hN : 1 ≤ N) (f : Fin (N 
           ((N - D45.hammingWeight x : ℕ) : ℝ) *
             (if hk : D45.hammingWeight x + 1 < N + 1 then (f (toFin x) - f ⟨D45.hammingWeight x + 1, hk⟩) ^ 2 else 0) +
           (D45.hammingWeight x : ℝ) *
-            (if hk : 0 < D45.hammingWeight x then (f (toFin x) - f ⟨D45.hammingWeight x - 1, by have := (toFin x).isLt; dsimp [toFin] at this; omega⟩) ^ 2 else 0) := by
+            (if hk : 0 < D45.hammingWeight x then (f (toFin x) - f ⟨D45.hammingWeight x - 1, Nat.lt_trans (Nat.sub_lt hk zero_lt_one) (toFin x).isLt⟩) ^ 2 else 0) := by
         rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Fin N => x i = false)]
         have hcF : (Finset.univ.filter fun i : Fin N => x i = false).card = N - D45.hammingWeight x := by
           have htot := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin N))) (fun i => x i = false)
@@ -1834,9 +1831,9 @@ private lemma ehrenfest_walsh_spectral_gap {N : ℕ} (hN : 1 ≤ N) (f : Fin (N 
           · refine Finset.sum_congr rfl fun i hi => ?_
             have hfi := (Finset.mem_filter.mp hi).2
             have hw := hw_false i hfi
-            have hlt : D45.hammingWeight x + 1 < N + 1 := hw ▸ (toFin (flip i)).isLt
+            have hlt : D45.hammingWeight x + 1 < N + 1 := by have := (toFin (flip i)).isLt; dsimp [toFin] at this; omega
             simp only [F, hlt, ↓reduceDIte]
-            congr 2; exact Fin.ext hw
+            congr 2; exact Fin.ext (by dsimp [toFin]; exact hw.symm)
           · rw [Finset.sum_const, nsmul_eq_mul, hcF]
         have hpart2 : ∑ i ∈ Finset.univ.filter (fun i : Fin N => ¬x i = false), (F x - F (flip i)) ^ 2 =
             (D45.hammingWeight x : ℝ) *
@@ -1960,8 +1957,8 @@ private lemma ehrenfest_walsh_spectral_gap {N : ℕ} (hN : 1 ≤ N) (f : Fin (N 
       calc ∑ S : Fin N → Bool, Fhat S * D45.walshSign S x
           = (1 / (2 : ℝ) ^ N) * ∑ S : Fin N → Bool, ∑ y : Fin N → Bool, F y * (D45.walshSign S y * D45.walshSign S x) := by
               rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun S _ => by
-                dsimp [Fhat]; rw [mul_assoc, Finset.sum_mul, Finset.mul_sum]
-                refine Finset.sum_congr rfl fun y _ => by ring
+                dsimp [Fhat]; rw [mul_assoc, Finset.sum_mul]
+                congr 1; exact Finset.sum_congr rfl fun y _ => by ring
         _ = (1 / (2 : ℝ) ^ N) * ∑ y : Fin N → Bool, F y * ∑ S : Fin N → Bool, D45.walshSign y S * D45.walshSign x S := by
               congr 1; rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun y _ => by
                 rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun S _ => by rw [hsym S y]
@@ -1984,13 +1981,14 @@ private lemma ehrenfest_walsh_spectral_gap {N : ℕ} (hN : 1 ≤ N) (f : Fin (N 
               congr 1; simp_rw [Finset.sum_mul, Finset.mul_sum]
               rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun S _ => by
                 rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun T _ => by
-                  rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun x _ => by ring
+                  refine Finset.sum_congr rfl fun x _ => by ring
     rw [this]; simp_rw [horth]
     simp only [mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, ← sq]
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun S _ => by field_simp
   have hmean_zero : D45.piMean unif F = Fhat (fun _ => false) := by
     unfold D45.piMean unif; dsimp [Fhat]
-    congr 1; refine Finset.sum_congr rfl fun x _ => by simp [D45.walshSign]
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun x _ => by simp [D45.walshSign]
   have hvar_walsh : D45.piVar unif F = ∑ S ∈ Finset.univ.erase (fun _ : Fin N => false), (Fhat S) ^ 2 := by
     have hv_eq : D45.piVar unif F = D45.piInner unif F F - (D45.piMean unif F) ^ 2 := by
       unfold D45.piVar D45.piInner D45.piMean unif
@@ -2002,8 +2000,8 @@ private lemma ehrenfest_walsh_spectral_gap {N : ℕ} (hN : 1 ≤ N) (f : Fin (N 
         congr 1
         · congr 1
           · refine Finset.sum_congr rfl fun x _ => by ring
-          · refine Finset.sum_congr rfl fun x _ => by ring
-        · refine Finset.sum_congr rfl fun x _ => by ring
+          · rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun x _ => by ring
+        · rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun x _ => by ring
       rw [h1, Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin, nsmul_eq_mul]
       push_cast; field_simp; ring
     rw [hv_eq, hparseval_l2 F hinv, hmean_zero,
@@ -2050,7 +2048,7 @@ private lemma ehrenfest_walsh_spectral_gap {N : ℕ} (hN : 1 ≤ N) (f : Fin (N 
                 refine Finset.sum_congr rfl fun y _ => by rw [← hinv y]
           _ = ∑ S, Fhat S * ∑ y, D45.cubeLazyKernel N x y * D45.walshSign S y := by
                 simp_rw [Finset.mul_sum]; rw [Finset.sum_comm]
-                exact Finset.sum_congr rfl fun S _ => by rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun y _ => by ring
+                exact Finset.sum_congr rfl fun S _ => by exact Finset.sum_congr rfl fun y _ => by ring
           _ = ∑ S, (1 - (D45.hammingWeight S : ℝ) / (N : ℝ)) * Fhat S * D45.walshSign S x := by
                 refine Finset.sum_congr rfl fun S _ => by
                   have h := heig_c S x; unfold D45.markovApply at h; rw [h]; ring
@@ -2074,10 +2072,10 @@ private lemma ehrenfest_walsh_spectral_gap {N : ℕ} (hN : 1 ≤ N) (f : Fin (N 
                 congr 1; simp_rw [Finset.sum_mul, Finset.mul_sum]
                 rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun S _ => by
                   rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun T _ => by
-                    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun x _ => by ring
+                    exact Finset.sum_congr rfl fun x _ => by ring
     rw [hcalc]; simp_rw [horth]
     simp only [mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-    rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun S _ => by field_simp; ring
+    rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun S _ => by field_simp
   rw [hvar, hdir_eq, hvar_walsh, hdir_walsh,
     ← Finset.add_sum_erase Finset.univ (fun S => ((D45.hammingWeight S : ℝ) / (N : ℝ)) * (Fhat S) ^ 2)
       (Finset.mem_univ (fun _ : Fin N => false))]
@@ -2091,7 +2089,7 @@ private lemma ehrenfest_walsh_spectral_gap {N : ℕ} (hN : 1 ≤ N) (f : Fin (N 
   have hne : S ≠ (fun _ : Fin N => false) := (Finset.mem_erase.mp hS).1
   have hge1 : 1 ≤ D45.hammingWeight S := by
     obtain ⟨j, hj⟩ : ∃ j : Fin N, S j ≠ false := by by_contra h; push_neg at h; exact hne (funext h)
-    have htrue : S j = true := by cases h : S j <;> simp_all
+    have htrue : S j = true := by cases h : S j; · exact absurd h hj; · rfl
     exact Finset.card_pos.mpr ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, htrue⟩⟩
   refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
   exact div_le_div_of_nonneg_right (by exact_mod_cast hge1) (by positivity)
@@ -2251,8 +2249,9 @@ theorem birth_death_jackson_and_ehrenfest :
               = (p * r) * r ^ k + p * r ^ k := by rw [h1mp_mul]; ring
             _ = (1 - p) * r ^ k + p * r ^ k := by rw [hp_mul]
             _ = r ^ k := by ring
+        change (1 - r ^ k) / (1 - r ^ N) =
+          p * ((1 - r * r ^ k) / (1 - r ^ N)) + (1 - p) * ((1 - r ^ (k - 1)) / (1 - r ^ N))
         field_simp [hden_ne]
-        have : p * (1 - r * r ^ k) + (1 - p) * (1 - r ^ (k - 1)) = 1 - r ^ k := by linarith
         linarith
     refine ⟨by unfold gamblerProb; split_ifs <;> simp, ?_, hrec_p, ?_, ?_, ?_, ?_⟩
     · unfold gamblerProb
@@ -2496,7 +2495,7 @@ theorem birth_death_jackson_and_ehrenfest :
       unfold ehrenfestPi ehrenfestP
       by_cases h1 : (j : ℕ) = (k : ℕ) + 1
       · have h2 : ¬((k : ℕ) = (j : ℕ) + 1) := by omega
-        rw [if_pos h1, if_neg h1, if_pos h2, h1]
+        rw [if_pos h1, if_neg h2, if_pos h2, h1]
         have hcr : (Nat.choose N (k : ℕ) : ℝ) * ((N - (k : ℕ) : ℕ) : ℝ) =
             (Nat.choose N ((k : ℕ) + 1) : ℝ) * ((k : ℕ) + 1 : ℝ) := by exact_mod_cast (Nat.choose_succ_right_eq N _).symm
         push_cast; field_simp; linarith
@@ -2563,7 +2562,7 @@ theorem birth_death_jackson_and_ehrenfest :
         intro k j; unfold ehrenfestPi ehrenfestP
         by_cases h1 : (j : ℕ) = (k : ℕ) + 1
         · have h2 : ¬((k : ℕ) = (j : ℕ) + 1) := by omega
-          rw [if_pos h1, if_neg h1, if_pos h2, h1]
+          rw [if_pos h1, if_neg h2, if_pos h2, h1]
           have hcr : (Nat.choose N (k : ℕ) : ℝ) * ((N - (k : ℕ) : ℕ) : ℝ) =
               (Nat.choose N ((k : ℕ) + 1) : ℝ) * ((k : ℕ) + 1 : ℝ) := by exact_mod_cast (Nat.choose_succ_right_eq N _).symm
           push_cast; field_simp; linarith
@@ -2575,7 +2574,7 @@ theorem birth_death_jackson_and_ehrenfest :
           · rw [if_neg h1, if_neg h2, if_neg h2, if_neg h1]; ring
       have hst : ∀ k : Fin (N + 1), ∑ j : Fin (N + 1), ehrenfestP N k j = 1 := by
         intro k
-                have hp0 : ∀ j : Fin (N + 1), (j : ℕ) ≠ (k : ℕ) + 1 → (k : ℕ) ≠ (j : ℕ) + 1 → ehrenfestP N k j = 0 :=
+        have hp0 : ∀ j : Fin (N + 1), (j : ℕ) ≠ (k : ℕ) + 1 → (k : ℕ) ≠ (j : ℕ) + 1 → ehrenfestP N k j = 0 :=
           fun j h1 h2 => by simp [ehrenfestP, h1, h2]
         by_cases hup : (k : ℕ) + 1 < N + 1 <;> by_cases hdn : 0 < (k : ℕ)
         · let jup : Fin (N + 1) := ⟨(k : ℕ) + 1, hup⟩
@@ -2669,7 +2668,7 @@ private lemma covBump_hasDerivAt {u v : ℝ} (huv : u < v) (t : ℝ) :
       rw [hd0]; exact (hasDerivAt_const t (0 : ℝ)).congr_of_eventuallyEq hev
     · push_neg at hlt_u hgt_v
       rcases eq_or_lt_of_le hlt_u with htu | hgt_u
-      · rw [← htu] at huv ⊢
+      · rw [htu] at huv ⊢
         have hleft : HasDerivWithinAt (covBump t v) 0 (Iic t) t := by
           refine (hasDerivWithinAt_const t (Iic t) (0 : ℝ)).congr ?_ (by simp [covBump])
           intro s hs; rcases eq_or_lt_of_le (show s ≤ t from hs) with hst | hs'
@@ -2685,7 +2684,7 @@ private lemma covBump_hasDerivAt {u v : ℝ} (huv : u < v) (t : ℝ) :
         rw [h0]
         exact hasDerivWithinAt_univ.mp (by rw [← Iic_union_Ici (a := t)]; exact hleft.union hright)
       · rcases eq_or_lt_of_le hgt_v with htv | hlt_v
-        · rw [htv] at huv ⊢
+        · rw [← htv] at huv ⊢
           have hright : HasDerivWithinAt (covBump u t) 0 (Ici t) t := by
             refine (hasDerivWithinAt_const t (Ici t) (0 : ℝ)).congr ?_ (by simp [covBump])
             intro s hs; rcases eq_or_lt_of_le (show t ≤ s from hs) with hts | hs'
@@ -2718,7 +2717,7 @@ private lemma covBump_contDiff {u v : ℝ} (huv : u < v) : ContDiff ℝ 1 (covBu
     split_ifs with h1 h2 h3 <;> try rfl
     · have : t = u := le_antisymm h2 h1.1; subst this; ring
     · exact absurd h1.2 h3
-    · exact absurd ⟨le_of_not_ge h2, h3⟩ h1
+    · exact absurd ⟨le_of_not_ge h1, le_of_not_ge h2⟩ h3
   rw [heq2]
   refine Continuous.if_le continuous_const
     (Continuous.if_le (by fun_prop) continuous_const continuous_id continuous_const (fun t ht => by subst ht; ring))
@@ -2769,16 +2768,22 @@ private lemma fund_lemma_cov {a b : ℝ} {g : ℝ → ℝ} (hab : a < b)
         have h2 := intervalIntegral.integral_add_adjacent_intervals
           (hint_all a v le_rfl (hau.le.trans huv.le) hvb.le)
           (hint_all v b (hau.le.trans huv.le) hvb.le le_rfl)
-        have hz1 : ∫ t in a..u, h t * covBump u v t = 0 :=
-          intervalIntegral.integral_congr_ae (ae_of_all _ fun t ht => by
-            rw [Set.uIoc_of_le hau.le] at ht
-            simp [covBump, not_le_of_gt ht.2])
-            |>.trans intervalIntegral.integral_zero
-        have hz2 : ∫ t in v..b, h t * covBump u v t = 0 :=
-          intervalIntegral.integral_congr_ae (ae_of_all _ fun t ht => by
-            rw [Set.uIoc_of_le hvb.le] at ht
-            simp [covBump, not_le_of_gt ht.1])
-            |>.trans intervalIntegral.integral_zero
+        have hz1 : ∫ t in a..u, h t * covBump u v t = 0 := by
+          have : ∫ t in a..u, h t * covBump u v t = ∫ _t in a..u, (0 : ℝ) :=
+            intervalIntegral.integral_congr fun t ht => by
+              rw [Set.uIcc_of_le hau.le] at ht
+              rcases eq_or_lt_of_le ht.2 with rfl | hlt
+              · simp [covBump]
+              · simp [covBump, not_le_of_gt hlt]
+          rw [this, intervalIntegral.integral_zero]
+        have hz2 : ∫ t in v..b, h t * covBump u v t = 0 := by
+          have : ∫ t in v..b, h t * covBump u v t = ∫ _t in v..b, (0 : ℝ) :=
+            intervalIntegral.integral_congr fun t ht => by
+              rw [Set.uIcc_of_le hvb.le] at ht
+              rcases eq_or_lt_of_le ht.1 with rfl | hlt
+              · simp [covBump]
+              · simp [covBump, not_le_of_gt hlt]
+          rw [this, intervalIntegral.integral_zero]
         linarith
       have hlo_pt : ∀ t ∈ Icc u v, (h t₀ / 2) * covBump u v t ≤ h t * covBump u v t := by
         intro t ht
@@ -2798,9 +2803,9 @@ private lemma fund_lemma_cov {a b : ℝ} {g : ℝ → ℝ} (hab : a < b)
           ⟨t₀, ⟨by dsimp [u]; linarith, by dsimp [v]; linarith⟩, ?_⟩
         simp only [covBump, show u ≤ t₀ by dsimp [u]; linarith,
           show t₀ ≤ v by dsimp [v]; linarith, and_self, ↓reduceIte]
-        have : t₀ - u = δ := by dsimp [u]; ring
-        have : v - t₀ = δ := by dsimp [v]; ring
-        positivity
+        have h1 : t₀ - u = δ := by dsimp [u]; ring
+        have h2 : v - t₀ = δ := by dsimp [v]; ring
+        rw [h1, h2]; positivity
       have hge : (h t₀ / 2) * (∫ t in u..v, covBump u v t) ≤ ∫ t in u..v, h t * covBump u v t := by
         rw [← intervalIntegral.integral_const_mul]
         exact intervalIntegral.integral_mono_on huv.le
@@ -2815,16 +2820,22 @@ private lemma fund_lemma_cov {a b : ℝ} {g : ℝ → ℝ} (hab : a < b)
         (by linarith)
     · exact hpos_case g hg horth hpos
   intro t ht
-  rcases eq_or_lt_of_le ht.1 with rfl | hgt_a
-  · have hlim : Tendsto g (𝓝[>] t) (𝓝 (g t)) :=
-      (hg t ht).tendsto.mono_left (nhdsWithin_mono t (fun s hs => ⟨hs.le, by linarith⟩))
-    exact tendsto_nhds_unique hlim (tendsto_const_nhds.congr' (by
-      filter_upwards [Ioo_mem_nhdsGT hab] with s hs; exact (hioo s hs).symm))
-  · rcases eq_or_lt_of_le ht.2 with rfl | hlt_b
-    · have hlim : Tendsto g (𝓝[<] t) (𝓝 (g t)) :=
-        (hg t ht).tendsto.mono_left (nhdsWithin_mono t (fun s hs => ⟨by linarith, hs.le⟩))
-      exact tendsto_nhds_unique hlim (tendsto_const_nhds.congr' (by
-        filter_upwards [Ioo_mem_nhdsLT hab] with s hs; exact (hioo s hs).symm))
+  rcases eq_or_lt_of_le ht.1 with hta | hgt_a
+  · rw [← hta] at ht ⊢
+    have hlim : Tendsto g (𝓝[>] a) (𝓝 (g a)) :=
+      (hg a ht).tendsto.comp (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+        (tendsto_id.mono_left nhdsWithin_le_nhds)
+        (by filter_upwards [Ioo_mem_nhdsGT hab] with s hs; exact ⟨hs.1.le, hs.2.le⟩))
+    refine tendsto_nhds_unique hlim (tendsto_const_nhds.congr' ?_)
+    filter_upwards [Ioo_mem_nhdsGT hab] with s hs; exact (hioo s hs).symm
+  · rcases eq_or_lt_of_le ht.2 with htb | hlt_b
+    · rw [htb] at ht ⊢
+      have hlim : Tendsto g (𝓝[<] b) (𝓝 (g b)) :=
+        (hg b ht).tendsto.comp (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+          (tendsto_id.mono_left nhdsWithin_le_nhds)
+          (by filter_upwards [Ioo_mem_nhdsLT hab] with s hs; exact ⟨hs.1.le, hs.2.le⟩))
+      refine tendsto_nhds_unique hlim (tendsto_const_nhds.congr' ?_)
+      filter_upwards [Ioo_mem_nhdsLT hab] with s hs; exact (hioo s hs).symm
     · exact hioo t ⟨hgt_a, hlt_b⟩
 
 /-- **Roughgarden–Tardos (2002) core algebraic inequality** for affine latencies `a u + b`. -/
@@ -2914,6 +2925,7 @@ theorem euler_lagrange_noether_kepler_and_roughgarden_tardos :
     rw [hasDerivAt_iff_tendsto_slope]
     rw [Metric.tendsto_nhdsWithin_nhds]
     intro δ hδ
+    have hba : 0 < b - a := sub_pos.mpr hab
     have hη_pos : 0 < δ / (2 * (b - a)) := by positivity
     obtain ⟨ρ, hρ_pos, hρ_uc⟩ := Metric.uniformContinuousOn_iff.mp huc (δ / (2 * (b - a))) hη_pos
     refine ⟨min ρ 1, lt_min hρ_pos zero_lt_one, fun ε hε_ne hε_dist => ?_⟩
@@ -2934,7 +2946,7 @@ theorem euler_lagrange_noether_kepler_and_roughgarden_tardos :
             (by simpa [min_eq_right hneg.le, max_eq_left hneg.le] using hcont_s)
             (fun s hs => hdF t ht s ⟨hε_mem.1.trans hs.1.le, hs.2.le.trans (by norm_num)⟩)
           refine ⟨c, by simpa [min_eq_right hneg.le, max_eq_left hneg.le] using hc, ?_⟩
-          rw [hval]; field_simp; ring
+          rw [hval]; field_simp
         · obtain ⟨c, hc, hval⟩ := exists_hasDerivAt_eq_slope (fun s => F s t) (fun s => dF s t) hpos
             (by simpa [min_eq_left hpos.le, max_eq_right hpos.le] using hcont_s)
             (fun s hs => hdF t ht s ⟨by linarith [hs.1], hs.2.le.trans hε_mem.2⟩)
@@ -2944,14 +2956,15 @@ theorem euler_lagrange_noether_kepler_and_roughgarden_tardos :
       have hc_mem : c ∈ Icc (-1 : ℝ) 1 :=
         ⟨(le_min (by norm_num) hε_mem.1).trans hc.1.le, hc.2.le.trans (max_le (by norm_num) hε_mem.2)⟩
       have hcd : dist (c, t) (0, t) < ρ := by
-        simp only [Prod.dist_eq, dist_self, max_eq_left (dist_nonneg : (0 : ℝ) ≤ dist c 0), Real.dist_eq, sub_zero]
         have hc_abs : |c| < |ε| := by
           rcases lt_or_gt_of_ne hε_ne0 with hneg | hpos
           · rw [min_eq_right hneg.le, max_eq_left hneg.le] at hc
             rw [abs_of_neg hc.2, abs_of_neg hneg]; linarith [hc.1]
           · rw [min_eq_left hpos.le, max_eq_right hpos.le] at hc
             rw [abs_of_pos hc.1, abs_of_pos hpos]; linarith [hc.2]
-        exact hc_abs.trans (hε_dist.trans_le (min_le_left _ _))
+        have hlt : dist c 0 < ρ := by
+          rw [Real.dist_eq, sub_zero]; exact hc_abs.trans (hε_dist.trans_le (min_le_left _ _))
+        simpa [Prod.dist_eq, dist_self, max_eq_left (dist_nonneg : (0 : ℝ) ≤ dist c 0)] using hlt
       have hclose := hρ_uc (c, t) ⟨hc_mem, ht⟩ (0, t) ⟨⟨by norm_num, by norm_num⟩, ht⟩ hcd
       rw [Real.dist_eq] at hclose
       have heq_sl : ε⁻¹ * (F ε t - F 0 t) = dF c t := by rw [hval]; ring
@@ -2971,7 +2984,7 @@ theorem euler_lagrange_noether_kepler_and_roughgarden_tardos :
         rw [Set.uIoc_of_le hab.le] at ht
         simpa [Real.norm_eq_abs] using hdiff_bound t ⟨ht.1.le, ht.2⟩)
     rw [Real.norm_eq_abs, abs_of_pos (sub_pos.mpr hab)] at hnorm
-    have : δ / (2 * (b - a)) * (b - a) = δ / 2 := by field_simp
+    have : δ / (2 * (b - a)) * (b - a) = δ / 2 := by field_simp [hba.ne']
     linarith
   · -- 1D Euler–Lagrange from exact first-variation orthogonality + IBP
     intro a b Lq Lv dLv hab hLv_d hLq_c hLv_c hdLv_c hvar
@@ -2989,7 +3002,7 @@ theorem euler_lagrange_noether_kepler_and_roughgarden_tardos :
             rw [Set.uIcc_of_le hab.le] at ht
             exact (hLv_d t ht).mul (hη_d t))
           (((hdLv_c.mul hη.continuous.continuousOn).add (hLv_c.mul hη'_c.continuousOn)).intervalIntegrable_of_Icc hab.le)
-        rw [h, hηa, hηb, mul_zero, mul_zero, sub_self]
+        dsimp only at h; rw [h, hηa, hηb, mul_zero, mul_zero, sub_self]
       have hsplit : (fun t => (Lq t - dLv t) * η t) =
           fun t => (Lq t * η t + Lv t * deriv η t) - (dLv t * η t + Lv t * deriv η t) := by
         ext t; ring
@@ -3027,7 +3040,7 @@ theorem euler_lagrange_noether_kepler_and_roughgarden_tardos :
       obtain ⟨hxs, hys, _, _, hvxs, hvys⟩ := hpol s
       have htrig := Real.sin_sq_add_cos_sq (θ s)
       have hxy : x s * vy s - y s * vx s = (r s) ^ 2 * dθ s := by
-        rw [hxs, hys, hvxs, hvys]; nlinarith [htrig]
+        rw [hxs, hys, hvxs, hvys]; linear_combination (r s) ^ 2 * dθ s * htrig
       linarith [hLconst s]
     exact ⟨by linarith [hcalc t], by simp_rw [hcalc, intervalIntegral.integral_const, smul_eq_mul]; ring⟩
   · -- Roughgarden–Tardos (2002) Universal 4/3 Affine-Latency Price of Anarchy
