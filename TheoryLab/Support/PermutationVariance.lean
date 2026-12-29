@@ -496,7 +496,9 @@ theorem perm_orderedPairSum_sq_expect {N : ℕ} {b : Fin N → Fin N → ℝ}
         b i j * b k l * kdelta j l -
         b i j * b k l * kdelta i l -
         b i j * b k l * kdelta j k := by intros; ring
-    simp_rw [hsplit, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+    simp_rw [hsplit]
+    simp_rw [Finset.sum_sub_distrib, Finset.sum_add_distrib]
+    simp_rw [Finset.sum_sub_distrib]
     rw [ht1, ht2, ht3, ht4, ht5, ht6]
     ring
   unfold permUnifExpect
