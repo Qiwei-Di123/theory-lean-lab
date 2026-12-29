@@ -262,7 +262,7 @@ theorem rademacher_exp_sq_le {d : ℕ} (v : Fin d → ℝ) (hv : ∑ j : Fin d, 
     simp_rw [← hlin]
     rw [← Finset.mul_sum, ← MeasureTheory.integral_finset_sum Finset.univ (fun x _ => hint_x x),
       hpull, MeasureTheory.integral_const_mul]
-    field_simp [h2ne]; ring
+    rw [mul_left_comm ((2 : ℝ) ^ d)⁻¹, ← mul_assoc ((2 : ℝ) ^ d)⁻¹, inv_mul_cancel₀ h2ne, one_mul]
   rw [hlhs]
   have hint_lhs : MeasureTheory.Integrable (fun g : ℝ =>
       Real.exp (-(g ^ 2 / 2)) *
