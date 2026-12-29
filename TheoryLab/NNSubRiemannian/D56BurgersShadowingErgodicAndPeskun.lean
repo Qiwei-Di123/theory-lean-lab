@@ -96,7 +96,7 @@ private lemma strictConvex_hasDerivAt_bounds {f f' : ℝ → ℝ}
       have hl : (b - a)⁻¹ * (f' a * (1 * (b - a))) = f' a := by field_simp [hba.ne']
       rw [hl] at hdiv
       refine hdiv.congr fun t => ?_
-      simp only [Function.comp_apply, smul_eq_mul, zero_add, zero_mul, add_zero]; field_simp [hba.ne']; ring
+      simp only [Function.comp_apply, smul_eq_mul, zero_add, zero_mul, add_zero]; field_simp [hba.ne']
     have h1 : f' a ≤ (f b - f a) / (b - a) :=
       le_of_tendsto htendL (by
         filter_upwards [self_mem_nhdsWithin,
@@ -1091,7 +1091,7 @@ private lemma circle_rot_spec {f : ℝ → ℝ} (hmono : Monotone f)
         intro j; induction j with
         | zero => simp
         | succ j ih =>
-          rw [Nat.succ_mul, add_comm, Function.iterate_add_apply]
+          rw [Nat.succ_mul, add_comm (j * n) n, Function.iterate_add_apply]
           have hb := (abs_le.mp (deg1_disp_bound hmono hdeg n (f^[j * n] x) x)).1
           have hcast : ((j + 1 : ℕ) : ℝ) * (f^[n] x - x - 1) = (j : ℝ) * (f^[n] x - x - 1) + (f^[n] x - x - 1) := by push_cast; ring
           rw [hcast]; linarith [ih, hb]
@@ -1717,8 +1717,8 @@ theorem fisher_ess_wright_fisher_and_peskun :
       · intro heq
         simp [A, dotProduct, Matrix.mulVec, Fin.sum_univ_two, hq1] at heq ⊢
         have hVC : V = C := by nlinarith
-        have hpos : 0 < C * q 1 ^ 2 := mul_pos hC (sq_pos_of_pos hq1_pos)
-        rw [hVC]; ring_nf; linarith
+        have hpos : 0 < C * (1 - q 0) ^ 2 := by rw [← hq1]; exact mul_pos hC (sq_pos_of_pos hq1_pos)
+        rw [hVC]; ring_nf at hpos ⊢; linarith
   · -- (4) Wright–Fisher Binomial moments via HasDerivAt at t = 1
     intro M p hM
     have hbin : ∀ t : ℝ, ∑ k ∈ Finset.range (M + 1), binomPMF M p k * t ^ k =
