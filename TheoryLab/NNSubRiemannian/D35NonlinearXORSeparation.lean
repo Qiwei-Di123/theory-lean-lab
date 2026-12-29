@@ -3999,7 +3999,13 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
       calc _ = |dotProduct (W₁ r) (vs_of r) - (dotProduct (W₁ r) (vs_of r) - _)| := by congr 1; ring
         _ ≤ _ := abs_sub _ _
     dsimp only [vs_of] at htri hlo_main hα
-    linarith only [hlo_main, hα, herr_le, htri]
+    calc (1 / 2 : ℝ) * Real.exp (-1800) / Real.sqrt (d : ℝ)
+        = Real.exp (-1800) / Real.sqrt (d : ℝ) - (1 / 2 : ℝ) * Real.exp (-1800) / Real.sqrt (d : ℝ) := by ring
+      _ ≤ |lam_s r ^ T₁ * dotProduct (W₀ r) (if z.1 r = false then vp else vm)| -
+          |dotProduct (W₁ r) (if z.1 r = false then vp else vm) -
+            lam_s r ^ T₁ * dotProduct (W₀ r) (if z.1 r = false then vp else vm)| :=
+          sub_le_sub hlo_main (hα.trans herr_le)
+      _ ≤ |dotProduct (W₁ r) (if z.1 r = false then vp else vm)| := by linarith only [htri]
 
 /-! ### Part 9 (Stage 2): Phase 2 Rank-2 Readout GD & Population Risk Bound -/
 
@@ -4548,7 +4554,7 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
             have hpos : 0 ≤ Real.exp 7200 * ε ^ 2 := by positivity
             linarith only [hA', hB', hC', h4', hpos]
         _ = 80000 * Real.exp 7200 * ε ^ 2 / (m : ℝ) := by ring
-    have := Finset.sum_le_sum fun r _ => hper_r r
+    have := Finset.sum_le_sum (s := Finset.univ) fun r _ => hper_r r
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
       mul_div_cancel₀ _ hm_pos.ne'] at this
     exact this
@@ -4847,15 +4853,40 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
       rw [show vecNorm v * Real.sqrt _ = Real.sqrt (vecNormSq v * _) by
         unfold vecNorm; rw [← Real.sqrt_mul (vecNormSq_nonneg v)]]
       exact Real.sqrt_le_sqrt hsq
-    have h1 := (havg_vec_norm _ _).trans (mul_le_mul_of_nonneg_right (hdp_s Δ (fun l => E (S l))) (Real.sqrt_nonneg _))
-    have h2 := (havg_vec_norm _ _).trans (mul_le_mul_of_nonneg_right (hdp_s Δ (fun l => E (S l))) (Real.sqrt_nonneg _))
-    have h3 := (havg_vec_norm _ _).trans (mul_le_mul_of_nonneg_right (hdp_s Δ (fun l => Φs (S l))) (Real.sqrt_nonneg _))
-    have h4 := (havg_vec_norm _ _).trans (mul_le_mul_of_nonneg_right (hdp_s bStar (fun l => E (S l))) (Real.sqrt_nonneg _))
-    have h5 := (havg_vec_norm _ _).trans (mul_le_mul_of_nonneg_right (hdp_s bStar (fun l => E (S l))) (Real.sqrt_nonneg _))
-    rw [hsplit]
-    have htri := (vecNorm_add_le _ _).trans (add_le_add
-      ((vecNorm_add_le _ _).trans (add_le_add
-        ((vecNorm_add_le _ _).trans (add_le_add (vecNorm_add_le _ _) le_rfl)) le_rfl)) le_rfl)
+    let t1 : Fin m → ℝ := fun r => (n : ℝ)⁻¹ * ∑ l, dotProduct Δ (E (S l)) * E (S l) r
+    let t2 : Fin m → ℝ := fun r => (n : ℝ)⁻¹ * ∑ l, dotProduct Δ (E (S l)) * Φs (S l) r
+    let t3 : Fin m → ℝ := fun r => (n : ℝ)⁻¹ * ∑ l, dotProduct Δ (Φs (S l)) * E (S l) r
+    let t4 : Fin m → ℝ := fun r => (n : ℝ)⁻¹ * ∑ l, dotProduct bStar (E (S l)) * E (S l) r
+    let t5 : Fin m → ℝ := fun r => (n : ℝ)⁻¹ * ∑ l, dotProduct bStar (E (S l)) * Φs (S l) r
+    have h1 : vecNorm t1 ≤ vecNorm Δ * Real.sqrt ((n : ℝ)⁻¹ * ∑ l, vecNormSq (E (S l))) *
+        Real.sqrt ((n : ℝ)⁻¹ * ∑ l, vecNormSq (E (S l))) :=
+      (havg_vec_norm (fun l => dotProduct Δ (E (S l))) (fun l => E (S l))).trans
+        (mul_le_mul_of_nonneg_right (hdp_s Δ (fun l => E (S l))) (Real.sqrt_nonneg _))
+    have h2 : vecNorm t2 ≤ vecNorm Δ * Real.sqrt ((n : ℝ)⁻¹ * ∑ l, vecNormSq (E (S l))) *
+        Real.sqrt ((n : ℝ)⁻¹ * ∑ l, vecNormSq (Φs (S l))) :=
+      (havg_vec_norm (fun l => dotProduct Δ (E (S l))) (fun l => Φs (S l))).trans
+        (mul_le_mul_of_nonneg_right (hdp_s Δ (fun l => E (S l))) (Real.sqrt_nonneg _))
+    have h3 : vecNorm t3 ≤ vecNorm Δ * Real.sqrt ((n : ℝ)⁻¹ * ∑ l, vecNormSq (Φs (S l))) *
+        Real.sqrt ((n : ℝ)⁻¹ * ∑ l, vecNormSq (E (S l))) :=
+      (havg_vec_norm (fun l => dotProduct Δ (Φs (S l))) (fun l => E (S l))).trans
+        (mul_le_mul_of_nonneg_right (hdp_s Δ (fun l => Φs (S l))) (Real.sqrt_nonneg _))
+    have h4 : vecNorm t4 ≤ vecNorm bStar * Real.sqrt ((n : ℝ)⁻¹ * ∑ l, vecNormSq (E (S l))) *
+        Real.sqrt ((n : ℝ)⁻¹ * ∑ l, vecNormSq (E (S l))) :=
+      (havg_vec_norm (fun l => dotProduct bStar (E (S l))) (fun l => E (S l))).trans
+        (mul_le_mul_of_nonneg_right (hdp_s bStar (fun l => E (S l))) (Real.sqrt_nonneg _))
+    have h5 : vecNorm t5 ≤ vecNorm bStar * Real.sqrt ((n : ℝ)⁻¹ * ∑ l, vecNormSq (E (S l))) *
+        Real.sqrt ((n : ℝ)⁻¹ * ∑ l, vecNormSq (Φs (S l))) :=
+      (havg_vec_norm (fun l => dotProduct bStar (E (S l))) (fun l => Φs (S l))).trans
+        (mul_le_mul_of_nonneg_right (hdp_s bStar (fun l => E (S l))) (Real.sqrt_nonneg _))
+    have hsplit' : g_err = fun r => t1 r + t2 r + t3 r + t4 r + t5 r := hsplit
+    rw [hsplit']
+    have htri : vecNorm (fun r => t1 r + t2 r + t3 r + t4 r + t5 r) ≤
+        vecNorm t1 + vecNorm t2 + vecNorm t3 + vecNorm t4 + vecNorm t5 := by
+      have ha := vecNorm_add_le (fun r => t1 r + t2 r + t3 r + t4 r) t5
+      have hb := vecNorm_add_le (fun r => t1 r + t2 r + t3 r) t4
+      have hc := vecNorm_add_le (fun r => t1 r + t2 r) t3
+      have hd := vecNorm_add_le t1 t2
+      linarith only [ha, hb, hc, hd]
     have hK_big : 10 ^ 8 * Real.exp 14400 ≤ K_g := by
       have he : (10 ^ 8 : ℝ) ≤ Real.exp 600 := by
         have h1 : (2.7 : ℝ) < Real.exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
@@ -5282,11 +5313,15 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
         (1 + walsh {p, q} x) * (vecNorm pp * dotProduct (Δ T₂) up) +
         (1 - walsh {p, q} x) * (vecNorm pm * dotProduct (Δ T₂) um) := by
       have hp1 : vecNorm pp * dotProduct (Δ T₂) up = dotProduct (Δ T₂) pp := by
-        simp only [up, dotProduct, mul_left_comm, ← Finset.mul_sum]
-        rw [← mul_assoc, mul_inv_cancel₀ (Real.sqrt_pos.mpr hpp_pos).ne', one_mul]
+        have hp_pos : 0 < vecNorm pp := Real.sqrt_pos.mpr hpp_pos
+        rw [show dotProduct (Δ T₂) up = (vecNorm pp)⁻¹ * dotProduct (Δ T₂) pp by
+          unfold dotProduct; rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun r _ => by dsimp only [up]; ring,
+          ← mul_assoc, mul_inv_cancel₀ hp_pos.ne', one_mul]
       have hm1 : vecNorm pm * dotProduct (Δ T₂) um = dotProduct (Δ T₂) pm := by
-        simp only [um, dotProduct, mul_left_comm, ← Finset.mul_sum]
-        rw [← mul_assoc, mul_inv_cancel₀ (Real.sqrt_pos.mpr hpm_pos).ne', one_mul]
+        have hm_pos' : 0 < vecNorm pm := Real.sqrt_pos.mpr hpm_pos
+        rw [show dotProduct (Δ T₂) um = (vecNorm pm)⁻¹ * dotProduct (Δ T₂) pm by
+          unfold dotProduct; rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun r _ => by dsimp only [um]; ring,
+          ← mul_assoc, mul_inv_cancel₀ hm_pos'.ne', one_mul]
       rw [hp1, hm1]; unfold dotProduct
       conv_lhs => arg 2; ext r; rw [hΦs_decomp x r]
       simp only [mul_add, Finset.sum_add_distrib, Finset.mul_sum]
@@ -6081,10 +6116,10 @@ theorem d35_stage2_xor_separation :
       (fun _ => by rw [hprob_eq]; exact ht)
   have hP3 : ((Finset.univ.filter E3).card : ℝ) / (Fintype.card (Ω_S × Ω_z) : ℝ) ≤
       4 * Real.exp (-(d : ℝ)) := by
-    have h1 := TheoryLab.Support.sample_quad_matrix_opNorm_tail hn_ge1 (fun _ => 1)
+    have h1 := TheoryLab.Support.sample_quad_matrix_opNorm_tail (d := d) hn_ge1 (fun _ => 1)
       (fun _ => by norm_num) hε_pos hε_le_256
     rw [expQuadMat_one_eq_one] at h1
-    have h2 := TheoryLab.Support.sample_quad_matrix_opNorm_tail hn_ge1 (walsh {p, q})
+    have h2 := TheoryLab.Support.sample_quad_matrix_opNorm_tail (d := d) hn_ge1 (walsh {p, q})
       (fun x => by rw [walsh, Finset.prod_pair hpq, abs_mul]
                    have ha : ∀ b : Bool, |sgnB b| = 1 := fun b => by cases b <;> norm_num [sgnB]
                    rw [ha, ha, mul_one]) hε_pos hε_le_256
@@ -6486,7 +6521,8 @@ theorem d35_stage2_xor_separation :
             (Finset.univ.filter (fun ω : Fin d → Bool =>
               1 / 8 < |∑ j : Fin d, v_bulk j * sgnB (ω j)|)).card := by
           simp_rw [hsum_eq]
-          rw [Finset.card_filter, Fintype.sum_prod_type]; dsimp only; rw [Finset.sum_const, Finset.card_univ, smul_eq_mul]
+          rw [Finset.card_filter, Fintype.sum_prod_type]; dsimp only
+          rw [Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_assoc]
           congr 1; rw [← Equiv.sum_comp e.symm, Fintype.sum_prod_type]
           have : ∑ ω : Fin d → Bool, ∑ rest : ∀ r' : {r' : Fin m // r' ≠ r}, Fin d → Bool,
               (if 1 / 8 < |∑ j : Fin d, v_bulk j * sgnB (e.symm (ω, rest) r j)| then 1 else 0) =
@@ -6507,7 +6543,7 @@ theorem d35_stage2_xor_separation :
           rw [hcard_z, h1]; simp only [Fintype.card_pi, Finset.prod_const, Finset.card_univ,
             Fintype.card_bool, Fintype.card_fin]
           exact_mod_cast (by rw [mul_assoc, ← pow_succ, show m - 1 + 1 = m by omega] :
-            2 ^ m * (2 ^ d) ^ m = 2 ^ m * ((2 ^ d) ^ (m - 1) * 2 ^ d))
+            2 ^ m * (2 ^ d) ^ m = 2 ^ m * (2 ^ d) ^ (m - 1) * 2 ^ d)
         rw [hc, Nat.cast_mul, Nat.cast_mul, htot]
         have hc1 : (0 : ℝ) < (Fintype.card (Fin m → Bool) : ℝ) := by positivity
         have hc2 : (0 : ℝ) < (Fintype.card (∀ r' : {r' : Fin m // r' ≠ r}, Fin d → Bool) : ℝ) := by positivity
