@@ -7790,3 +7790,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 ---
 
 
+
+## 2026-12-29 · M57 验真卡片：【开启 Tier-22 支柱 `M` · 第 255 个 Lean 文件 · 8,000/8,000 编译任务里程碑！】二元 Krawtchouk 多项式与 Delsarte (1973) LP 编码界（`M57 × M56 × M51`，闭合 `M-16` 缺口）、Csiszár–Körner 类型方法 / Sanov 定理与 Gibbs 条件原理（`M57 × D40`）、Carathéodory 紧 Birkhoff–von Neumann `n² - 2n + 2` 界（`M57 × M53`，闭合 `M-18` 缺口），以及算法版 Moser–Tardos (2010) 见证树熵压缩 LLL（`M57 × M52`，闭合 `M-17` 缺口）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5/5 公开主定理 + 40 条导出引理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52468072731` / `job 162312818158` / `commit da3e8df`，**`8000/8000` jobs 里程碑**，`M57` **`41s`**，`TheoryLab` **`3.6s`**，仅 7 条无害 unused-tactic/var/simp 警告，`check_integrity.py` **255** 文件通过，`Checked 2472 declarations (visited 72937 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **5/5 主定理逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M57DelsarteSanovCaratheodoryMT.lean`
+
+### 一句话白话
+**开启 Tier-22 支柱 `M`（第 255 个 Lean 文件，突破 `8,000/8,000` Lake 构建任务里程碑！），一次性打通编码理论 LP 对偶、大偏差类型方法、双随机多胞体极小分解与构造性 LLL 熵压缩四大基石，并闭合 `M-16`、`M-17`、`M-18` 三个历史缺口：① 二元 Krawtchouk 多项式生成函数、特征和 `∑_{wt(u)=k} (-1)^{⟪u,v⟫} = K_k(wt(v))`（复用 `M56.binPair`/`binWt`）、正交性与对称性，对任意（甚至非线性）二元码证出对偶距离分布非负 `A_k' ≥ 0` 与 `M56.weightEnum` 的精确 MacWilliams 兼容，建立完整 **Delsarte (1973) LP 编码上界**并直接回收 Plotkin 界 `|C| ≤ 2d/(2d-n)`；② 有限字母表经验类型类 `T(P)` 的无 Stirling 计数三明治 `(n+1)^{-|𝒳|} e^{n H(P)} ≤ |T(P)| ≤ e^{n H(P)}`、精确概率公式 `Q^n(T(P)) = |T(P)| e^{-n(D(P‖Q)+H(P))}`、非渐近 **Sanov 定理**上下界，以及允许 `P*(a) = 0` 边界的 `I`-投影勾股定理与复用 `D40.finite_pinsker` 的 **Gibbs 条件原理**；③ 将 `M53.birkhoff_von_neumann` 的 `≤ n²` 置换分解收紧到 Carathéodory / Marcus–Ree 紧界 **`≤ (n - 1)² + 1 = n² - 2n + 2`**（精确计算行列和为零子空间维数 `(n-1)²` 并逐次核消元削减冗余项）；④ 在有限视野随机栈 `Ω_T = Fin k → Fin (T+1) → α` 上构造性实现 **Moser–Tardos (2010) 重采样算法**，通过规范见证树 `TreeAt m h` 与单射耦合证明非对称期望重采样 `𝔼[N_i] ≤ x_i / (1 - x_i)`、对称 LLL（`e p_max (d+1) ≤ 1`）`𝔼[N_i] ≤ 1/d`（`d ≥ 1`）及有限步停机概率 `≥ 1 - m / (d T)`，并单独给出独立情形 `d = 0` 的 `p_max / (1 - p_max)` 界！**
+
+### 成立前提（与被 Lean 逼出的真实边界条件）
+- **定理 1（`krawtchouk_and_delsarte_lp_bound`）`MATCHES` 逐字满分！** 完整桥接 `M56` 与 `M51.HasMinDist`，对任意非线性码成立零缩水。
+- **透明审阅注记（`MINOR_DIFF`）**：
+  - ① **定理 2（Sanov 与 Gibbs）**：第 (3)-(4) 部分显式附带 `[DecidablePred (· ∈ Γ)]` 可判定性参数；`I`-投影勾股定理完整覆盖边界 `P* a = 0 → P a = 0`（使用 `Real.log_le_sub_one_of_pos`，零微积分极限依赖）。
+  - ② **定理 3（紧 BvN `n² - 2n + 2`）**：证明了真实上界 `(n - 1)² + 1`（对一切 `n ≥ 2` 精确等于 `n² - 2n + 2`）；**捕捉到一个有趣的 `ℕ` 截断减法细节**：当 `n = 1` 时 `ℕ` 表达式 `1*1 - 2*1 + 2 = (1 - 2) + 2 = 2`，严格松于实际证出的 `1`。
+  - ③ **定理 4（Moser–Tardos LLL）**：采用有限视野乘积栈 `Ω_T` 给出精确单射见证树压缩与马尔可夫停机下界 `1 - m/(d T)`，独立区分 `d = 0` 与 `d ≥ 1`；证明为完全自包含的构造性证明（引用 `M52.symmetric_lll` 为语境背景，未在证明体中调用它）。
+  - ④ **定理 5 见证 (4)**：为数值条件检查 `e * (1/8) * 2 ≤ 1 ∧ 1/1 = 1`，未在具体 `(k=5, m=2)` 变量图上实例化运行 `mtRun`。
+
+### 极简具体例子（`delsarte_sanov_bvn_mt_m57_witness`）
+- **Krawtchouk / Delsarte LP（`n = 3, d = 2`）**：`K₁(0) = 3, K₁(2) = -1`，取 `f = (1, 1, 0, 0)` 直接给出 `|C| ≤ 4`（由偶重码 `{(0,0,0),(0,1,1),(1,0,1),(1,1,0)}` 紧取等！）。
+- **类型方法（`α = Bool, n = 2, P = Q = (1/2, 1/2)`）**：`|T(P)| = 2`（即 `[true, false]` 与 `[false, true]`），`H(P) = log 2`，`D(P‖P) = 0`，`Q²(T(P)) = 1/2`，满足 `4/9 ≤ 2 ≤ 4`。
+- **紧 Birkhoff–von Neumann（`n = 3`）**：`dim(zeroRCSubspace 3) = 4`，任意 `3×3` 双随机矩阵（包括均匀矩阵 `1/3`）最多仅需 **`5 < 9 = n²`** 个置换矩阵即可表示！
+- **Moser–Tardos 对称 LLL（`d = 1, p = 1/8`）**：`e × (1/8) × (1 + 1) = e/4 ≈ 0.68 ≤ 1`，每个坏事件期望重采样次数 `≤ 1/1 = 1`。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`M57DelsarteSanovCaratheodoryMT.lean` **5/5 公开主定理 + 40 条导出引理**，0 `sorry`、0 错误、0 自定义公理）：`krawtchouk_and_delsarte_lp_bound`、`method_of_types_sanov_and_gibbs_conditioning`、`birkhoff_von_neumann_sharp_caratheodory`、`moser_tardos_lll_entropy_compression`、`delsarte_sanov_bvn_mt_m57_witness`。
+- **Kernel 公理核查**：CI 全库 **`2472`** 条声明（`72937` 常量），`M57` 新增 **`45`** 条导出声明（`2427 + 45 = 2472`，含 **5/5** 主定理），全部逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**开启 Tier-22 支柱 `M` · 第 255 个 Lean 文件 · 8,000/8,000 构建任务里程碑，闭合 `M-16`、`M-17`、`M-18` 三个历史缺口！已队列化 `A58` [`A-22`：开启 Tier-22 支柱 `A`——一般域 Kruskal (1977) CP 张量唯一性（`A58 × A57`，闭合 `A-21` `R=2` 缺口）、双曲 `ℍ^d` 精确 Gromov 常数 `log(1+√2)` 与 `S³ → SO(3)` 满射（`A58 × A56`，闭合 `A-20` 双缺口）、Batson–Spielman–Srivastava (2012) 谱稀疏化（`A58 × A47 × O55`，闭合 `A-13` 缺口），以及 KKL `Ω(log n / n)` 最大影响定理 + Chernoff–JL `O(ε⁻² log N)` 嵌入（`A58 × A51 × A52`，闭合 `A-16`/`A-17` 缺口）]！**）。
+---
