@@ -133,7 +133,8 @@ lemma isOrthEigen_pos_of_spd {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ}
         Matrix.one_apply, Pi.single_apply, eq_comm] using this
     have hKvi : dotProduct vi (K *ᵥ vi) = lam i := by
       rw [hspec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hcol]
-      have hdiag : Matrix.diagonal lam *ᵥ Pi.single i (1 : ℝ) = lam i • Pi.single i (1 : ℝ) := by
+      have hdiag : Matrix.diagonal lam *ᵥ (Pi.single i (1 : ℝ) : Fin N → ℝ) =
+          lam i • (Pi.single i (1 : ℝ) : Fin N → ℝ) := by
         ext j; by_cases hij : j = i <;> simp [Matrix.mulVec_diagonal, Pi.single_apply, hij]
       rw [hdiag, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
       have hUcol : dotProduct vi (U *ᵥ Pi.single i (1 : ℝ)) = 1 := by
@@ -680,7 +681,9 @@ theorem anisotropic_skew_activation_witness :
         hb00, hb01, hb02, hb10, hb11, hb12] at hv0 hv1
       simp only [PiLp.inner_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul,
         RCLike.inner_apply, conj_trivial, Fin.sum_univ_three, hb20, hb21, hb22]
-      linarith
+      have hv_0 : v 0 = 0 := by linarith
+      have hv_1 : v 1 = 0 := by linarith
+      rw [hv_0, hv_1]; ring
     unfold vertProj
     have h1 := (Submodule.starProjection_eq_self_iff).mpr ((vertSpace gatedWitnessPhi θ₀).smul_mem _ hb2_mem)
     have h2 := (Submodule.starProjection_apply_eq_zero_iff (vertSpace gatedWitnessPhi θ₀)).mpr horth
@@ -702,8 +705,7 @@ theorem anisotropic_skew_activation_witness :
       (ha.add hb).add hc
     rw [htot.fderiv]
     simp only [p0, p1, p2, ContinuousLinearMap.add_apply, ContinuousLinearMap.smulRight_apply,
-      LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
-      ContinuousLinearMap.zero_apply, zero_add]
+      LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk, zero_add]
   have hDX1 : ∀ w : EuclideanSpace ℝ (Fin 3),
       fderiv ℝ (horizField gatedWitnessPhi e₁) θ₀ w = 0 := by
     intro w
@@ -712,7 +714,7 @@ theorem anisotropic_skew_activation_witness :
   -- Coupling tensors S, S⁺, S⁻ at θ₀ = 0
   have hS00 : vertCoupling gatedWitnessPhi θ₀ e₀ e₀ = (2 : ℝ) • b₂ := by
     unfold vertCoupling rawCoupling; rw [hX0_0, hDX0, hPV]
-    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hb00, hb01, hb02, hb10, hb11, hb12,
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hb00, hb01, hb02, hb11, hb12,
       hb20, hb21, hb22]
     congr 1; norm_num
   have hS01 : vertCoupling gatedWitnessPhi θ₀ e₀ e₁ = b₂ := by
@@ -798,13 +800,13 @@ theorem anisotropic_skew_activation_witness :
     rw [haniso_val, hiso_val]
     intro h
     have := congrArg (fun x : EuclideanSpace ℝ (Fin 3) => x 2) h
-    simp [b₂, basisVec] at this
+    simp only [PiLp.smul_apply, smul_eq_mul, hb22, mul_one] at this
     norm_num at this
   have hne2 : anisoDrift gatedWitnessPhi θ₀ K Q ≠ symmDrift gatedWitnessPhi θ₀ SigmaM := by
     rw [haniso_val, hsymm_val]
     intro h
     have := congrArg (fun x : EuclideanSpace ℝ (Fin 3) => x 2) h
-    simp [b₂, basisVec] at this
+    simp only [PiLp.smul_apply, smul_eq_mul, hb22, mul_one] at this
     norm_num at this
   exact ⟨hC2, hsurj, hK_spd, hK_eq, hSigma_spd, hlyap, hcomm, hSm01, hskew_val, hsymm_val,
     haniso_val, htr_grad, hlyap_iso, hiso_val, hne1, hne2⟩
