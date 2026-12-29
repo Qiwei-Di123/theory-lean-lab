@@ -92,7 +92,7 @@ jobs:
         id: axioms
         run: |
           set -o pipefail
-          python3 - <<'PY' > /tmp/check_axioms.lean
+          python3 - <<'PY'
           import pathlib, re, subprocess
           decl_re = re.compile(r"^(?:theorem|lemma)\s+([A-Za-z0-9_']+)", re.MULTILINE)
           all_names = []
@@ -101,7 +101,8 @@ jobs:
               ns_m = re.search(r"^namespace\s+([A-Za-z0-9_.]+)", txt, re.MULTILINE)
               ns = ns_m.group(1) + "." if ns_m else ""
               for name in decl_re.findall(txt):
-                  all_names.append(f"`{ns}{name}")
+                  all_names.append(f"{ns}{name}")
+          pathlib.Path("/tmp/axiom_targets.txt").write_text("\n".join(all_names) + "\n", encoding="utf-8")
           # Also print axioms verbatim for newly added/changed TheoryLab files in HEAD
           changed = []
           try:
@@ -115,35 +116,40 @@ jobs:
                       changed.append(p)
           except Exception:
               pass
-          print("import Lean")
-          print("import TheoryLab")
-          print("open Lean in")
-          print("#eval show CoreM Unit from do")
-          print("  let env ← getEnv")
-          print("  let allowed : List Name := [`propext, `Classical.choice, `Quot.sound]")
-          print(f"  let targets : Array Name := #[{', '.join(all_names)}]")
-          print("  for n in targets do")
-          print("    unless (env.checked.get.find? n).isSome do")
-          print("      throwError s!\"Declaration not found in kernel environment: {n}\"")
-          print("  let (_, st) := ((targets.forM CollectAxioms.collect).run env).run {}")
-          print("  let bad := st.axioms.filter fun a => !allowed.contains a")
-          print("  IO.println s!\"Checked {targets.size} declarations (visited {st.visited.size} constants).\"")
-          print("  IO.println s!\"Union of kernel axioms: {st.axioms.toList}\"")
-          print("  unless bad.isEmpty do")
-          print("    IO.println s!\"FORBIDDEN AXIOMS FOUND: {bad.toList}\"")
-          print("    for n in targets do")
-          print("      let ax ← collectAxioms n")
-          print("      let nbad := ax.filter fun a => !allowed.contains a")
-          print("      unless nbad.isEmpty do")
-          print("        IO.println s!\"  OFFENDER: {n} depends on {ax.toList}\"")
-          print("    throwError \"Non-standard axioms detected!\"")
-          print("  IO.println \"ALL KERNEL AXIOMS CLEAN!\"")
+          lines = [
+              "import Lean",
+              "import TheoryLab",
+              "open Lean in",
+              "#eval show CoreM Unit from do",
+              "  let env ← getEnv",
+              "  let allowed : List Name := [`propext, `Classical.choice, `Quot.sound]",
+              "  let rawLines ← IO.FS.lines \"/tmp/axiom_targets.txt\"",
+              "  let targets : Array Name := (rawLines.filter fun s => !s.isEmpty).map fun s =>",
+              "    (s.splitOn \".\").foldl Name.str Name.anonymous",
+              "  for n in targets do",
+              "    unless (env.checked.get.find? n).isSome do",
+              "      throwError s!\"Declaration not found in kernel environment: {n}\"",
+              "  let (_, st) := ((targets.forM CollectAxioms.collect).run env).run {}",
+              "  let bad := st.axioms.filter fun a => !allowed.contains a",
+              "  IO.println s!\"Checked {targets.size} declarations (visited {st.visited.size} constants).\"",
+              "  IO.println s!\"Union of kernel axioms: {st.axioms.toList}\"",
+              "  unless bad.isEmpty do",
+              "    IO.println s!\"FORBIDDEN AXIOMS FOUND: {bad.toList}\"",
+              "    for n in targets do",
+              "      let ax ← collectAxioms n",
+              "      let nbad := ax.filter fun a => !allowed.contains a",
+              "      unless nbad.isEmpty do",
+              "        IO.println s!\"  OFFENDER: {n} depends on {ax.toList}\"",
+              "    throwError \"Non-standard axioms detected!\"",
+              "  IO.println \"ALL KERNEL AXIOMS CLEAN!\"",
+          ]
           for p in sorted(changed):
               txt = p.read_text(encoding="utf-8")
               ns_m = re.search(r"^namespace\s+([A-Za-z0-9_.]+)", txt, re.MULTILINE)
               ns = ns_m.group(1) + "." if ns_m else ""
               for name in decl_re.findall(txt):
-                  print(f"#print axioms {ns}{name}")
+                  lines.append(f"#print axioms {ns}{name}")
+          pathlib.Path("/tmp/check_axioms.lean").write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
           lake env lean /tmp/check_axioms.lean 2>&1 | tee /tmp/axioms.log
 
