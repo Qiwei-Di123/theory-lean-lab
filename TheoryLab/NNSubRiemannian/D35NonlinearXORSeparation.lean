@@ -1152,7 +1152,7 @@ lemma deriv_gatedTanh_le_nine_sevenths (z : ℝ) :
         rw [hinv]
         have hpos_a : 0 < Real.exp y ^ 2 := by positivity
         have hpos_b : 0 < 1 + (Real.exp y ^ 2)⁻¹ := by positivity
-        rw [mul_pow, div_pow, inv_div, ← mul_div_assoc]
+        rw [div_pow, mul_pow, inv_div, ← mul_div_assoc]
         field_simp [hpos_a.ne', hpos_b.ne']; ring
       rw [hsub, hsech]
       field_simp [h1p.ne']; ring
@@ -2476,8 +2476,11 @@ theorem init_good_neuron_counts_tail {d m : ℕ} (hd : 2 ≤ d)
     have hprod_eq : ∑ f : Fin m → Bool × (Fin d → Bool),
         Real.exp (-(∑ r : Fin m, (if ind (f r).1 (f r).2 = true then (1 : ℝ) else 0))) =
         (∑ x : Bool × (Fin d → Bool), Real.exp (-(if ind x.1 x.2 = true then (1 : ℝ) else 0))) ^ m := by
-      clear h1_mgf B
-      induction m with
+      suffices h : ∀ r : ℕ, ∑ f : Fin r → Bool × (Fin d → Bool),
+          Real.exp (-(∑ i : Fin r, (if ind (f i).1 (f i).2 = true then (1 : ℝ) else 0))) =
+          (∑ x : Bool × (Fin d → Bool), Real.exp (-(if ind x.1 x.2 = true then (1 : ℝ) else 0))) ^ r from h m
+      intro r
+      induction r with
       | zero => simp
       | succ k ih =>
         let e : ((Bool × (Fin d → Bool)) × (Fin k → Bool × (Fin d → Bool))) ≃
@@ -2823,7 +2826,7 @@ lemma empQuadMat_loo_diff_normSq_le {d n : ℕ} (hn : 1 ≤ n)
   have : ((n : ℝ)⁻¹ ^ 2 * dotProduct u (xVec (S i)) ^ 2) * (d : ℝ) ≤
       ((n : ℝ)⁻¹ ^ 2 * (vecNormSq u * (d : ℝ))) * (d : ℝ) :=
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hdp2 (by positivity)) (by positivity)
-  exact this.trans_eq (by rw [inv_pow, div_pow, div_eq_mul_inv]; ring)
+  exact this.trans_eq (by unfold vecNormSq; rw [inv_pow, div_pow, div_eq_mul_inv]; ring)
 
 /-- Symmetry (`IsHermitian`) of `empQuadMat χ S` over `ℝ`. -/
 lemma d35_empQuadMat_isHermitian {d n : ℕ} (χ : (Fin d → Bool) → ℝ)
@@ -3065,7 +3068,7 @@ private lemma gdPhase1Step_eigen_expand {d m n : ℕ} (hm : 1 ≤ m) (hd : 1 ≤
   rw [← mul_add, ← Finset.sum_add_distrib]
   congr 1; congr 1; exact Finset.sum_congr rfl fun l _ => by ring
 
-set_option maxHeartbeats 1200000 in
+set_option maxHeartbeats 2400000 in
 /-- Exact Phase 1 full-batch multi-neuron tracking theorem in the empirical eigenbasis of `M̂`:
 with `a_r = d⁻² s_r`, `w_{r,j}^{(0)} = s_init(d) sgnB(ω_{r,j})`, `λ_w = 1/2`, `η_w = (1/2) m d²`,
 and `T₁ = ⌈10 log d⌉₊`, for ALL `d ≥ exp(20000)` under the good event `(E_Sigma, E_M, E_eig_ip, E_init_ip)`:
@@ -3177,6 +3180,7 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
       norm_num [Finset.sum_range_succ, Nat.factorial] at hb
       rw [mul_pow, sq_abs] at hb
       have hε2 : ε ^ 2 ≤ ε / 50 := by nlinarith [hε_pos, hε_le]
+      rw [show -(7 / 10 : ℝ) * ε = -(7 / 10 * ε) by ring]
       linarith [hb, hε2, hε_pos]
     calc Real.exp (-1800)
         ≤ Real.exp ((T₁ : ℝ) * (-(7 / 10 : ℝ) * ε)) := Real.exp_le_exp.mpr (by
@@ -3512,7 +3516,9 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
                  dotProduct w' (vo_of r') * vo_of r' j + Qbulk w' j) * xVec (S l) j := by
                 rw [linPre_eq_dot]; unfold dotProduct; exact Finset.sum_congr rfl fun j _ => by rw [hdecomp j]
             _ = _ := by
-                simp only [add_mul, Finset.sum_add_distrib, mul_assoc, ← Finset.mul_sum]; rfl
+                simp only [add_mul, Finset.sum_add_distrib, dotProduct, Finset.mul_sum]
+                congr 1
+                · congr 1 <;> exact Finset.sum_congr rfl fun j _ => by ring
         have hα_abs : |dotProduct w' (vs_of r')| ≤ (5 / 2 : ℝ) * M_env t := by
           have hi0 : |dotProduct (W₀ r') (vs_of r')| ≤ 2 * s_init := by
             cases hz : z.1 r'
@@ -3626,14 +3632,18 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
                 _ ≤ (1 / 4 : ℝ) * ((3 / 2 : ℝ) ^ T₁ * Real.sqrt (d : ℝ)) :=
                     mul_le_mul_of_nonneg_left (le_mul_of_one_le_right (by positivity) hsd) (by norm_num)
             have hmul := mul_le_mul_of_nonneg_right hp1 (by positivity : 0 ≤ 2 * (d : ℝ) * s_init)
+            have hrew : 2 * (d : ℝ) * (55 / 100 : ℝ) ^ t * s_init = (55 / 100 : ℝ) ^ t * (2 * (d : ℝ) * s_init) := by ring
             linarith
           linarith
         have hz_cube : z_abs ^ 3 ≤ 1380 * Real.exp 3600 * (d : ℝ)⁻¹ * M_env t := by
           have hcub : ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → (a + b) ^ 3 ≤ 2 * a ^ 3 + 64 * b ^ 3 := fun a b ha hb => by
             by_cases h : a ≤ 4 * b
-            · nlinarith [mul_nonneg ha hb, mul_nonneg (sq_nonneg b) hb,
-                mul_le_mul_of_nonneg_right h (mul_nonneg ha hb),
-                mul_le_mul_of_nonneg_right h (sq_nonneg b)]
+            · have hdiff : 2 * a ^ 3 + 64 * b ^ 3 - (a + b) ^ 3 =
+                  a ^ 3 + (4 * b - a) * (3 * a * b) + 3 * b ^ 2 * (21 * b - 5 * a) := by ring
+              have h1 : 0 ≤ a ^ 3 := pow_nonneg ha 3
+              have h2 : 0 ≤ (4 * b - a) * (3 * a * b) := mul_nonneg (by linarith) (by positivity)
+              have h3 : 0 ≤ 3 * b ^ 2 * (21 * b - 5 * a) := mul_nonneg (by positivity) (by linarith)
+              linarith
             · have h4 : 4 * b ≤ a := le_of_not_ge h
               have hq : 0 ≤ a ^ 2 - 3 * a * b - 3 * b ^ 2 := by
                 nlinarith [mul_le_mul_of_nonneg_right h4 hb, mul_le_mul_of_nonneg_right h4 ha, sq_nonneg b]
@@ -3661,6 +3671,10 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
             nlinarith
           have h2t := mul_le_mul_of_nonneg_left ht1 (by norm_num : (0 : ℝ) ≤ 2)
           have h64t := mul_le_mul_of_nonneg_left ht2 (by norm_num : (0 : ℝ) ≤ 64)
+          have h1198 : (1198 : ℝ) * (Real.exp 3600 * (d : ℝ)⁻¹ * M_env t) ≤
+              1380 * Real.exp 3600 * (d : ℝ)⁻¹ * M_env t := by
+            have : 0 ≤ Real.exp 3600 * (d : ℝ)⁻¹ * M_env t := by positivity
+            linarith
           linarith
         have hR_bd : |deriv gatedTanh (linPre w (S l)) - 2 * linPre w (S l)| ≤
             (4 / 3 : ℝ) * z_abs ^ 3 :=
@@ -3696,7 +3710,13 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
             calc _ = |(deriv gatedTanh (linPre w (S l)) - 2 * linPre w (S l)) + 2 * linPre w (S l)| := by congr 1; ring
               _ ≤ |deriv gatedTanh (linPre w (S l)) - 2 * linPre w (S l)| + |2 * linPre w (S l)| := abs_add_le _ _
               _ ≤ _ := by rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]; linarith
-          nlinarith [pow_le_pow_left₀ (abs_nonneg _) hz1 2]
+          have hsq1 : |linPre w (S l)| ^ 2 ≤ 1 := by
+            have h := pow_le_pow_left₀ (abs_nonneg _) hz1 2; norm_num at h; exact h
+          have hcub1 : |linPre w (S l)| ^ 3 ≤ |linPre w (S l)| := by
+            calc |linPre w (S l)| ^ 3 = |linPre w (S l)| * |linPre w (S l)| ^ 2 := by ring
+              _ ≤ |linPre w (S l)| * 1 := mul_le_mul_of_nonneg_left hsq1 (abs_nonneg _)
+              _ = |linPre w (S l)| := mul_one _
+          linarith
         have hs1 : |s_of r| = 1 := by unfold s_of; cases z.1 r <;> norm_num [sgnB]
         have hw1 : |walsh {p, q} (S l)| = 1 := by
           rw [walsh, Finset.prod_pair hpq, abs_mul]
@@ -3951,7 +3971,7 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
 
 /-! ### Part 9 (Stage 2): Phase 2 Rank-2 Readout GD & Population Risk Bound -/
 
-set_option maxHeartbeats 1200000 in
+set_option maxHeartbeats 2400000 in
 /-- Exact Phase 2 readout convergence & population XOR risk upper bound:
 for fixed weights `W₁` aligned to `α_r v_{s_r}` with `|α_r| ≤ 3 e^{1800} d^{-1/2}`,
 `‖w_r - α_r v_{s_r}‖₂ ≤ 8000 e^{5400} d^{-3/2}`, at least `m/16` good neurons of each sign
@@ -4248,11 +4268,11 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
         rw [inv_le_one_iff₀]; right; nlinarith [Real.one_le_cosh x]
       calc |Real.tanh x + x * (Real.cosh x ^ 2)⁻¹|
           ≤ |Real.tanh x| + |x| * (Real.cosh x ^ 2)⁻¹ := by
-            simpa [abs_mul, abs_of_pos (inv_pos.mpr (pow_pos (Real.cosh_pos x) 2))] using
+            simpa [abs_mul, abs_inv, abs_of_pos (pow_pos (Real.cosh_pos x) 2)] using
               abs_add_le (Real.tanh x) (x * (Real.cosh x ^ 2)⁻¹)
         _ ≤ |x| + |x| * 1 := add_le_add hth (mul_le_mul_of_nonneg_left hsc (abs_nonneg _))
         _ = 2 * |x| := by ring
-    have hmvt := Convex.norm_image_sub_le_of_norm_deriv_le (𝕜 := ℝ)
+    have hmvt := Convex.norm_image_sub_le_of_norm_deriv_le (𝕜 := ℝ) (C := 2 * (|z₀| + |δ|))
       (fun t _ => (hasDerivAt_gatedTanh t).differentiableAt)
       (s := Set.uIcc z₀ (z₀ + δ))
       (fun t ht => by
@@ -4287,7 +4307,8 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
       have hsq := pow_le_pow_left₀ hlog_pos.le (by linarith : Real.log (d : ℝ) ≤ 4 * (d : ℝ) ^ (1 / 4 : ℝ)) 2
       rw [mul_pow, ← Real.rpow_natCast ((d : ℝ) ^ (1 / 4 : ℝ)) 2, ← Real.rpow_mul hd_pos.le] at hsq
       rw [Real.sqrt_eq_rpow]
-      simpa [show (4 : ℝ) ^ 2 = 16 by norm_num, show (1 / 4 : ℝ) * (2 : ℕ) = 1 / 2 by norm_num] using hsq
+      norm_num at hsq ⊢
+      exact hsq
     have hsqd : 16 * Real.exp 11000 ≤ Real.sqrt (d : ℝ) := by
       have : (16 : ℝ) * Real.exp 11000 ≤ Real.exp 20000 := by
         calc _ ≤ Real.exp 9000 * Real.exp 11000 :=
@@ -4322,7 +4343,7 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
       have h := sigVec_dot_xVec_abs_le hpq (show s_val r = 1 ∨ s_val r = -1 by
         dsimp only [s_val]; cases signR r <;> simp) x
       have hsq := pow_le_pow_left₀ (abs_nonneg _) h 2; rw [sq_abs, hsqrt2_sq] at hsq
-      rw [mul_pow]; exact mul_le_mul_of_nonneg_left hsq (sq_nonneg α)
+      rw [mul_pow]; have := mul_le_mul_of_nonneg_left hsq (sq_nonneg α); linarith
     have hδ2 : δ ^ 2 ≤ 2 * (α ^ 2 * dotProduct dv (xVec x) ^ 2 + dotProduct w_rem (xVec x) ^ 2) := by
       nlinarith [sq_nonneg (α * dotProduct dv (xVec x) - dotProduct w_rem (xVec x))]
     have hδ4 : δ ^ 4 ≤ 8 * (α ^ 4 * dotProduct dv (xVec x) ^ 4 + dotProduct w_rem (xVec x) ^ 4) := by
@@ -5213,7 +5234,7 @@ private lemma card_filter_prod_le_of_forall {α β : Type*} [Fintype α] [Fintyp
   rw [div_le_iff₀ hpos]; linarith
 
 open Classical in
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 2400000 in
 /-- **Flagship Theorem (`d35_stage2_xor_separation`) — End-to-End Finite-Sample Nonlinear XOR
 Separation Beyond the Initial Tangent Class**:
 For ALL sufficiently large `d`, with `m = ⌈8 log d⌉₊`, `n = ⌈d log² d⌉₊`, `T = ⌈12 log d⌉₊`
@@ -5643,7 +5664,8 @@ theorem d35_stage2_xor_separation :
       have hs_pos : 0 < d35InitWeightScale d := by unfold d35InitWeightScale; positivity
       have hcoord : ∀ j : Fin d, |v j - sigVec p q s j| ≤ 3 * ε := fun j => by
         have h1 : (v j - sigVec p q s j) ^ 2 ≤ vecNormSq (fun k => v k - sigVec p q s k) :=
-          Finset.single_le_sum (fun _ _ => sq_nonneg _) (Finset.mem_univ j)
+          Finset.single_le_sum (f := fun k => (v k - sigVec p q s k) ^ 2)
+            (fun _ _ => sq_nonneg _) (Finset.mem_univ j)
         have h2 := pow_le_pow_left₀ (vecNorm_nonneg _) hvd 2; rw [vecNorm_sq] at h2
         nlinarith [sq_abs (v j - sigVec p q s j), abs_nonneg (v j - sigVec p q s j)]
       have hmem : q ∈ Finset.univ.erase p := Finset.mem_erase.mpr ⟨hpq.symm, Finset.mem_univ _⟩
