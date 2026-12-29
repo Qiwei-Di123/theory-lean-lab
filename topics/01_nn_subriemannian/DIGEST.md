@@ -7762,3 +7762,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**开启 Tier-21 支柱 `D` · 第 253 个 Lean 文件，闭合 `D51` 的 Jackson 网络与 Braess `4/3` PoA 两个缺口！已队列化 `O57` [`O-21`：收官 Tier-21 `{M-21, A-21, D-21, O-21}`——Moreau–Yosida 包络与 Rockafellar 邻近点算法（`O57 × O47`，闭合 `O-12` 缺口）、折扣 MDP Bellman 最优算子与值/策略迭代（`O57 × O41`）、Shapley 值公理唯一性与 Bondareva–Shapley 核心定理（`O57 × O50`），以及一般正则分布 Myerson / Bulow–Klemperer + 完整匈牙利算法外循环（`O57 × O52 × O56`，闭合 `O52` 与 `O56` 缺口）]！**）。
 ---
 
+## 2026-12-29 · O57 验真卡片：【收官 Tier-21 `{M-21, A-21, D-21, O-21}` · 第 254 个 Lean 文件！】Moreau–Yosida 包络与 Rockafellar 邻近点算法（`O57 × O47`，闭合 `O-12` 缺口）、折扣 MDP Bellman 与值/策略迭代（`O57 × O37`）、Shapley 值公理唯一性与 Bondareva–Shapley 核心定理（`O57 × O50`），以及正则分布 Myerson / 一般 Bulow–Klemperer + 完整匈牙利算法外循环（`O57 × O52 × O56`，闭合 `O52` 与 `O56` 缺口）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5/5 公开主定理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52459850884` / `job 162285850180` / `commit 3bc0da8`，`7999/7999` jobs，`O57` **`34s`**，`TheoryLab` **`3.6s`**，仅 5 条无害 unused-var/simp 警告，`check_integrity.py` **254** 文件通过，`Checked 2427 declarations (visited 72519 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **5/5 主定理逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O57MoreauBellmanShapleyMyerson.lean`
+
+### 一句话白话
+**收官 Tier-21 四重奏（第 254 个 Lean 文件），一次性打通非光滑凸优化、强化学习动态规划、合作博弈论与拍卖/指派算法四大基石，并闭合 `O-12`、`O52`、`O56` 三处历史缺口：① 任意实内积空间上的 Moreau–Yosida 包络 `M_γ f(x)` 复用 `O47.IsProx` / 坚定非扩张性，锁定 `IsGLB` 下确界、二次增长、`1/γ`-光滑 Fréchet 梯度 `γ⁻¹(x - prox_{γf}(x))`、凸性与最优解集保持，并证明 Rockafellar (1976) 邻近点算法的 Fejér 单调性、`‖x_{k+1}-x_k‖ → 0`、`O(1/T)` 函数值/步长平方衰变与 `μ`-强凸 `(1+γμ)^{-2T}` 线性收敛；② 有限状态/动作折扣 MDP（`γ ∈ [0,1)`）Bellman 算子的 `ℓ_∞` `γ`-压缩、唯一最优值 `V*` 与贪心策略 `d*`、值迭代 `γ^k` 速率、策略迭代单调提升与 `≤ Nat.card (S → A)` 有限终止，以及折扣占用测度存在唯一性与 `O37.performance_difference_lemma` 精确桥接；③ 合作 TU 博弈 Shapley 值的封闭式 = 排列平均、四大公理、**无需齐次性的实数域 Shapley (1953) 公理唯一性**（Möbius 一致博弈展开）、超模/凸博弈核心包含全部边际向量与 Shapley 值，以及复用 `O50.farkas_cone` 的完整 **Bondareva–Shapley 定理**（核心非空 `↔` 平衡博弈）；④ 复用 `O52.IsDSIC1D` / `O52.myerson_1d_iff` 与 Fubini 交换证明 Myerson (1981) 期望支付 = 期望虚拟剩余、正则对称 `n` 买家 Border 可行最优性、**一般正则分布对称 Bulow–Klemperer (1996)**（`R_M(n) ≤ R_V(n+1)`，闭合 `O52` 仅证均匀分布的缺口！）并精确桥接 `O52.myersonRevOpt` / `O52.vickreyRevNoRes`，以及复用 `O56.assignCost` / `M53.permMat` 的**完整构造性匈牙利算法（Kuhn–Munkres）有限步终止（`≤ n(n+1)+n`）与强对偶定理**（闭合 `O56` 缺口！）！**
+
+### 成立前提（与被 Lean 逼出的真实边界条件）
+- **定理 1（Moreau–Yosida / PPA）与定理 3（Shapley 唯一性 / Bondareva–Shapley）`MATCHES` 逐字满分！** 甚至 Lean 提示 `hconv` 在定理 1 中无需显式使用（因为 `IsProx (γ • f) p` 已蕴含子梯度单调性与坚定非扩张性）；Shapley (1953) 唯一性在 `ℝ` 上甚至**无需齐次性公理**。
+- **透明审阅注记（`MINOR_DIFF`）**：
+  - ① **定理 2（MDP / PDL 桥接）**：实际复用了仓库中 PDL 所在的 **`O37.performance_difference_lemma`**（而非队列草稿里随手写的 `O41`），策略迭代有限终止上界写为 `Nat.card (S → A)`。
+  - ② **定理 4（Myerson / Bulow–Klemperer / 匈牙利）**：Myerson 与 Border 最优性假设连续正密度 `f` 在 `[0, B]`、`F B = 1`、`IntervalIntegrable x` 及最优性零点 `rStar ∈ [0, B]`（`ψ ≤ 0` 在 `[0, rStar]`、`ψ ≥ 0` 在 `[rStar, B]`）；而第 (3) 部分 **Bulow–Klemperer 不等式反而在任意 `rStar ∈ [0, B]` 下无条件成立**（强于要求 `ψ(rStar) = 0`！）。
+  - ③ **定理 5 见证文档差异**：文件注释提到 2 状态/2 动作折扣 MDP 见证，但实际编译的 `moreau_bellman_shapley_myerson_o57_witness` 包含 4 个见证（1D 二次函数 Moreau、3 人多数博弈、Uniform `[0,1]` `n=1,2` BK、3×3 匈牙利指派 `5=5`），如实标注。
+
+### 极简具体例子（`moreau_bellman_shapley_myerson_o57_witness`）
+- **1D 二次函数 `f(x) = x²/2, γ = 1`**：`prox(x) = x/2`，`M₁(2) = 1`，强凸 3 步收缩因子 `(1 + 1·1)^{-6} = 1/64`。
+- **3 人多数表决博弈（`|S| ≥ 2` 得 1 分）**：Shapley 值对称平分 `(1/3, 1/3, 1/3)`，但对三对双人联盟各赋平衡权重 `1/2` 得 `3/2 > 1`，违反 Bondareva–Shapley，故**核心严格为空集 `Core = ∅`**！
+- **均匀分布 `[0, 1]` Bulow–Klemperer**：`n = 1` 时 `1/4 < 1/3`，`n = 2` 时 `5/12 < 1/2`，完全吻合 `O52.myersonRevOpt` 与 `O52.vickreyRevNoRes`。
+- **`3×3` 指派矩阵 `[[4,1,3],[2,0,5],[3,2,2]]`**：匈牙利算法给出对偶证书 `u = (1,0,1), v = (2,0,1)` 与置换 `swap 0 1`，对偶和 = 原始最优成本 = **`5`**。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`O57MoreauBellmanShapleyMyerson.lean` **5/5 公开主定理**，0 `sorry`、0 错误、0 自定义公理）：`moreau_yosida_and_proximal_point`、`bellman_value_policy_iteration_and_discounted_mdp`、`shapley_value_and_bondareva_shapley_core`、`myerson_regular_bulow_klemperer_and_hungarian_full`、`moreau_bellman_shapley_myerson_o57_witness`。
+- **Kernel 公理核查**：CI 全库 **`2427`** 条声明（`72519` 常量），`O57` 新增 **`5/5`**（`2422 + 5 = 2427`），5/5 主定理逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**收官 Tier-21 `{M-21, A-21, D-21, O-21}` · 第 254 个 Lean 文件，闭合 `O-12`、`O52`、`O56` 三个历史缺口！已队列化 `M57` [`M-22`：开启 Tier-22，第 255 个 Lean 文件——二元 Krawtchouk 多项式与 Delsarte (1973) LP 编码上界（`M57 × M56 × M51`，闭合 `M-16` 缺口）、Csiszár–Körner 类型方法 / Sanov 定理与 Gibbs 条件原理、Carathéodory 紧 Birkhoff–von Neumann `n² - 2n + 2` 界（`M57 × M53`，闭合 `M-18` 缺口），以及算法版 Moser–Tardos (2010) 对称 LLL 熵压缩终止定理（`M57 × M52`，闭合 `M-17` 缺口）]！**）。
+---
+
+

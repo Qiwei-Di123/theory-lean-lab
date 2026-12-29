@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1981616`, committed `2026-12-29 04:38:10 +0000`)
-- **Generated**: `2026-12-29 04:43 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 253 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `253` Lean files (`222,296` lines), **`1565`** public `theorem` declarations, **`853`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=55 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3bc0da8`, committed `2026-12-29 05:52:46 +0000`)
+- **Generated**: `2026-12-29 05:57 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 254 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `254` Lean files (`226,272` lines), **`1570`** public `theorem` declarations, **`853`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=56 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=2
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`)
@@ -205,6 +205,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 | **`M-21`** | `M` | MacWilliams Coding Duality (`M-16` Closed!), Alon Combinatorial Nullstellensatz / Chevalley–Warning / Cauchy–Davenport (`M-17` Closed!), Le Cam / Poisson Stein / `stdGaussN` Laurent–Massart `χ²_d`, & Efron–Stein / Paley–Zygmund / Bhatia–Davis | 🟡 PROTOTYPE | `M56` (251st Lean file, **2,414 verified declarations!** — opens Tier-21!) — arbitrary binary linear codes `|C|·|C⊥|=2^n`, `(C⊥)⊥=C`, exact **MacWilliams identity** `W_{C⊥}(x,y)=(1/|C|)W_C(x+y,x-y)`, self-dual invariance & **`M51.HasMinDist`** parity-check iff; **Alon (1999) Combinatorial Nullstellensatz** (any field `K`, `deg f ≤ ∑ t_i`), **Chevalley–Warning** (any finite field `F`, + second-zero corollary), & **Cauchy–Davenport** `min p (|A|+|B|-1) ≤ |A+B|`; **Poisson Stein** iff, **Le Cam** `TV(∑Ber(p_i), Poi(λ)) ≤ ∑ p_i²` (all `n`, `p_i∈[0,1]`), & true `MeasureTheory` `d`-D Gaussian `stdGaussN d` **Laurent–Massart `χ²_d` sub-gamma CGF & `e^{-x}` tails** (`1 ≤ d` lower-tail boundary caught!); **Efron–Stein** variance inequality (+ exact swap-diff & separable equality), denominator-free **Paley–Zygmund**, & **Bhatia–Davis**; plus `[8,4,4]_2` ext. Hamming (`1+14z⁴+z⁸`), `ZMod 5` CD, `n=10` Le Cam, `t*=1/4` LM, `max(X₀,X₁)`, & `{0,3}` witnesses. Gap: `q`-ary MacWilliams & Delsarte LP coding bounds, continuous/infinite-product Efron–Stein, and Bhatia–Davis equality `iff` export. |
 | **`A-21`** | `A` | Tustin SSM / Lyapunov / `H₂` / Hankel (`A57 × A54`), Lovász `ϑ` & Exact `Θ(C₅) = √5` (`A57 × A47`), Tropp OMP `ERC` & Khatri–Rao / Kruskal `R = 2` (`A57 × A44`), & `fwht` / Cooley–Tukey FFT (`A57 × A49`) | 🟡 PROTOTYPE | `A57` (252nd Lean file, **2,418 verified declarations!** — opens Tier-21 pillar `A`!) — scalar/matrix bilinear Tustin transform (`Re(s) < 0 ↔ ‖z‖ < 1`, continuous↔discrete Lyapunov `iff`), 2nd-order Jury/Schur–Cohn `iff`, discrete Lyapunov series/uniqueness/PSD/`H₂` Parseval norm (reusing `A54.ctrlGramian`), Hankel similarity invariance & 1D balanced truncation `≤ 2 σ_H`; finite-graph Lovász sandwich `α(G) ≤ ϑ(u, c) ≤ χ̄(G)`, strong-product submultiplicativity, Lovász–Hoffman spectral bound (`0 ≤ d`, reusing `A47`), and exact **Shannon capacity `Θ(C₅) = √5`** (`α(C₅) = 2, α(C₅ ⊠ C₅) = 5, α(C₅^⊠(2k)) = 5^k, IsGreatest`); Tropp (2004) OMP `ERC < 1` strict step-wise selection, coherence bridge `(2|S| - 1) μ < 1 → IsUnit(det G_S) ∧ ERC < 1` (reusing `A44.gramEntry`, closing `A44` greedy gap!), Khatri–Rao Kruskal rank `min R (k_A + k_B - 1) ≤ kRank(A ⊙ B)` & exact `R = 2` CP-tensor uniqueness over ANY field `K`; Sylvester Hadamard orthogonality & `fwht` (`k 2^k` ops), and recursive Cooley–Tukey radix-2 FFT matching **`A49.dft (2^k)`** identically for ALL `k : ℕ` (`2 * fftOps k = k 2^k`). Gap: general `n`-state balanced truncation error bound `≤ 2 ∑_{k>r} σ_k`, `A54.obsGramian` reuse, general `k_A + k_B + k_C ≥ 2R + 2` Kruskal uniqueness, and mixed-radix / Bluestein FFT. |
 | **`D-21`** | `D` | Barbalat/LaSalle/Chetaev & Global Damped Pendulum, OU Fokker–Planck Hermite/Mehler, Jackson Product-Form & Ehrenfest (`D57 × D45`), & Euler–Lagrange/Noether/Kepler + Roughgarden–Tardos `4/3` PoA (`D57 × D51`) | 🟡 PROTOTYPE | `D57` (253rd Lean file, **2,422 verified declarations!** — opens Tier-21 pillar `D`!) — Barbalat's lemma + bounded-deriv corollary, LaSalle Invariance Principle in any `MetricSpace E` (`∀ y ∈ K, φ 0 y = y` semiflow identity), Chetaev instability in any real normed space `E`, & global `ℝ × ℝ` damped pendulum convergence to `(k π, 0)` (two Barbalat passes); OU Fokker–Planck duality, Hermite Appell derivative & `L²(γ)` `n!` orthogonality, Mehler kernel normalization/reversibility/semigroup/backward & forward PDEs, exact `e^{-nt}` eigenfunction decay, `e^{-2t}` squared-`L²` gap on finite mean-zero Hermite expansions, & general `L²(γ)` contraction (`AEStronglyMeasurable`); finite/countable `ℕ` birth–death detailed balance (`D51.mm1Pi`), Gambler's Ruin exact absorption/uniqueness/expected time, full **Jackson (1957)** open queueing network product-form (`λ_j = 0` & self-loops allowed, traffic uniqueness, mean queue length bridging `D51.mm1Pi` — closing `D51` gap!), & **Ehrenfest urn** exact spectral gap `2/N` (reusing `D45.hypercube_walsh_mixing_and_cutoff`); Fundamental Lemma of CoV, genuine MVT + compact uniform-continuity first-variation `HasDerivAt` (`IntervalIntegrable (F ε)`), 1D Euler–Lagrange, Beltrami, `n`-D Noether, Kepler's 2nd law, & **Roughgarden–Tardos (2002) `4/3`** affine-latency PoA bridging `D51.IsBraessWardrop` (closing `D51` Braess PoA gap!); plus exact `c = 0` `2 = (4/3)(3/2)` tightness & 4-section witnesses. Gap: infinite-dim Hermite `L²(γ)` basis completeness for full OU spectral gap, nonlinear non-affine Pigou/smoothness PoA bounds, & stochastic Itô SDE derivation of OU/Mehler. |
+| **`O-21`** | `O` | Moreau–Yosida & Rockafellar PPA (`O57 × O47`, `O-12` Closed!), Discounted MDP Bellman / VI / PI (`O57 × O37`), Shapley Uniqueness & Bondareva–Shapley Core (`O57 × O50`), & Regular Myerson / Bulow–Klemperer + Full Hungarian Loop (`O57 × O52 × O56`, `O52`/`O56` Closed!) | 🟡 PROTOTYPE | `O57` (254th Lean file, **2,427 verified declarations!** — completes Tier-21 quartet `{M-21, A-21, D-21, O-21}`!) — arbitrary-`E` Moreau–Yosida envelope (`IsGLB`, quad growth, `1/γ`-smooth `HasFDerivAt`, convexity, argmin preservation, `O47.IsProx` / firm non-expansiveness bridge) & Rockafellar (1976) PPA Fejér / `‖x_{k+1}-x_k‖ → 0` / `O(1/T)` / `μ`-SC `(1+γμ)^{-2T}` (closing `O-12` gap!); finite discounted MDP Bellman `ℓ_∞` `γ`-contraction, unique `V*` & greedy `d*`, VI `γ^k` & `Tendsto`, PI monotone / `iff` / strict / `≤ Nat.card (S → A)` finite termination, & discounted occupancy uniqueness + **`O37.performance_difference_lemma`** bridge; Shapley value permutation-average + 4 axioms + **homogeneity-free Shapley (1953) uniqueness over `ℝ`** (Möbius unanimity expansion), supermodular core membership, & full **Bondareva–Shapley** `iff` via `O50.farkas_cone`; Myerson (1981) virtual-surplus identity via Fubini (`O52.IsDSIC1D`/`O52.myerson_1d_iff`), regular `n`-bidder Border-feasible optimality, **general `n`-bidder regular symmetric Bulow–Klemperer (1996)** (for ANY `rStar ∈ [0, B]`, closing `O52`'s Uniform-only gap!) + exact `O52.myersonRevOpt`/`O52.vickreyRevNoRes` bridge, & full constructive **Hungarian / Kuhn–Munkres** termination (`≤ n(n+1)+n`) + Birkhoff strong duality (reusing `O56.assignCost`/`M53.permMat`, closing `O56`'s gap!); plus 4 witnesses (`x²/2` Moreau, 3-player majority empty Core, `O52` `n=1,2` BK, `3×3` assignment `5=5`). Gap: 2-state MDP numeric witness (docstring note), irregular ironing Myerson optimality, asymmetric Bulow–Klemperer, and `O(n³)` Hungarian runtime bound. |
 
 
 ---
@@ -303,7 +304,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`A56`** (5 thms): A56 (`A-20` | NEW Level-2 Frontier: Hyperbolic / Poincaré Ball & Gromov `2 log 2`-Hyperbolicity, Converse Cayl…
 - **`A57`** (4 thms): A57 (`A-21` | NEW Level-2 Frontier — Opening Tier-21 Pillar `A`, 252nd Lean File!)
 
-### Pillar 3 (`O`) — Optimizers & Large-Step Stability (55 modules)
+### Pillar 3 (`O`) — Optimizers & Large-Step Stability (56 modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -359,6 +360,7 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 - **`O54`** (5 thms): O54 (`O-18` | NEW Level-2 Frontier: Conjugate Gradient & `A45` Chebyshev Rate, Randomized Kaczmarz & Alternati…
 - **`O55`** (5 thms): O55 (`O-19` | NEW Level-2 Frontier: Sherman–Morrison–Woodbury & BFGS Quasi-Newton, Sinkhorn–Knopp Hilbert Cont…
 - **`O56`** (5 thms): O56 (`O-20` — **250th Lean File Milestone**, Completing Tier-20 Quartet `{M-20, A-20, D-20, O-20}`!)
+- **`O57`** (5 thms): O57 (`O-21` — Completing Tier-21 `{M-21, A-21, D-21, O-21}`, 254th Lean File!)
 
 ### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (55 modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -477,6 +479,190 @@ To keep each foundational pillar cleanly separated and easy to navigate, every m
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `O57` — O57 (`O-21` — Completing Tier-21 `{M-21, A-21, D-21, O-21}`, 254th Lean File!)
+*File*: `TheoryLab/NNSubRiemannian/O57MoreauBellmanShapleyMyerson.lean` (3976 lines | 5 theorems, 0 lemmas, 19 defs)
+
+```lean
+theorem moreau_yosida_and_proximal_point (f : E → ℝ) (γ : ℝ) (p : E → E)
+    (hγ : 0 < γ) (hconv : IsConvexFun f) (hprox : IsProx (fun y => γ * f y) p) :
+    ((∀ x : E, IsSubgrad f (p x) (γ⁻¹ • (x - p x))) ∧
+      IsFirmlyNonexpansive p ∧
+      IsNonexpansive p ∧
+      (∀ p' : E → E, IsProx (fun y => γ * f y) p' → p' = p)) ∧
+    (∀ x : E,
+      (∀ y : E, moreauEnv f γ p x + (1 / (2 * γ)) * ‖y - p x‖ ^ 2 ≤
+        f y + (1 / (2 * γ)) * ‖y - x‖ ^ 2) ∧
+      IsGLB (Set.range fun y : E => f y + (1 / (2 * γ)) * ‖y - x‖ ^ 2) (moreauEnv f γ p x) ∧
+      moreauEnv f γ p x ≤ f x) ∧
+    (∀ x : E,
+      let g : E → E := fun z => γ⁻¹ • (z - p z)
+      (∀ y : E, moreauEnv f γ p x + inner ℝ (g x) (y - x) +
+        (1 / (2 * γ)) * ‖(p y - y) - (p x - x)‖ ^ 2 ≤ moreauEnv f γ p y) ∧
+      (∀ y : E, moreauEnv f γ p y ≤
+        moreauEnv f γ p x + inner ℝ (g x) (y - x) + (1 / (2 * γ)) * ‖y - x‖ ^ 2) ∧
+      (∀ y : E, ‖g x - g y‖ ≤ γ⁻¹ * ‖x - y‖) ∧
+      HasFDerivAt (moreauEnv f γ p) (innerSL ℝ (g x)) x) ∧
+    (IsConvexFun (moreauEnv f γ p) ∧
+      (∀ xStar : E,
+        (IsMinOn f Set.univ xStar ↔ IsMinOn (moreauEnv f γ p) Set.univ xStar) ∧
+        (IsMinOn f Set.univ xStar → p xStar = xStar ∧ moreauEnv f γ p xStar = f xStar))) ∧
+    (∀ (x : ℕ → E) (xStar : E),
+      (∀ k : ℕ, x (k + 1) = p (x k)) →
+      IsMinOn f Set.univ xStar →
+      (∀ k : ℕ, 2 * γ * (f (x (k + 1)) - f xStar) + ‖x (k + 1) - xStar‖ ^ 2 +
+        ‖x (k + 1) - x k‖ ^ 2 ≤ ‖x k - xStar‖ ^ 2) ∧
+      (∀ k : ℕ, f (x (k + 1)) + (1 / (2 * γ)) * ‖x (k + 1) - x k‖ ^ 2 ≤ f (x k)) ∧
+      (∀ k : ℕ, ‖x (k + 2) - x (k + 1)‖ ≤ ‖x (k + 1) - x k‖) ∧
+      Tendsto (fun k : ℕ => ‖x (k + 1) - x k‖) atTop (nhds 0) ∧
+      (∀ T : ℕ, 1 ≤ T → ‖x T - x (T - 1)‖ ^ 2 ≤ ‖x 0 - xStar‖ ^ 2 / (T : ℝ)) ∧
+      (∀ T : ℕ, 1 ≤ T → f (x T) - f xStar ≤ ‖x 0 - xStar‖ ^ 2 / (2 * γ * (T : ℝ)))) ∧
+    (∀ (μ : ℝ) (x : ℕ → E) (xStar : E),
+      0 < μ → IsStronglyConvexFun μ f →
+      (∀ k : ℕ, x (k + 1) = p (x k)) →
+      IsMinOn f Set.univ xStar →
+      ∀ T : ℕ, ‖x T - xStar‖ ^ 2 ≤ ((1 + γ * μ)⁻¹) ^ (2 * T) * ‖x 0 - xStar‖ ^ 2)
+
+theorem bellman_value_policy_iteration_and_discounted_mdp
+    [Nonempty S] [Nonempty A] [DecidableEq A]
+    (r : S → A → ℝ) (P : S → A → S → ℝ) (γ : ℝ)
+    (hP_nn : ∀ s a s', 0 ≤ P s a s') (hP_sum : ∀ s a, ∑ s', P s a s' = 1)
+    (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) :
+    ((∀ U V : S → ℝ, supNormS (bellmanOpt r P γ U - bellmanOpt r P γ V) ≤ γ * supNormS (U - V)) ∧
+      (∀ U V : S → ℝ, (∀ s, U s ≤ V s) → ∀ s, bellmanOpt r P γ U s ≤ bellmanOpt r P γ V s) ∧
+      (∀ (π : S → A → ℝ), (∀ s a, 0 ≤ π s a) → (∀ s, ∑ a, π s a = 1) →
+        (∀ U V : S → ℝ,
+          supNormS (bellmanPol r P γ π U - bellmanPol r P γ π V) ≤ γ * supNormS (U - V)) ∧
+        (∀ U V : S → ℝ, (∀ s, U s ≤ V s) →
+          ∀ s, bellmanPol r P γ π U s ≤ bellmanPol r P γ π V s))) ∧
+    (∃ Vstar : S → ℝ,
+      bellmanOpt r P γ Vstar = Vstar ∧
+      (∀ V : S → ℝ, bellmanOpt r P γ V = V → V = Vstar) ∧
+      (∃ dStar : S → A,
+        (∀ s, bellmanQ r P γ Vstar s (dStar s) = bellmanOpt r P γ Vstar s) ∧
+        bellmanPol r P γ (detPolicy dStar) Vstar = Vstar) ∧
+      (∀ (π : S → A → ℝ) (Vpi : S → ℝ),
+        (∀ s a, 0 ≤ π s a) → (∀ s, ∑ a, π s a = 1) →
+        bellmanPol r P γ π Vpi = Vpi → ∀ s, Vpi s ≤ Vstar s) ∧
+      (∀ V₀ : S → ℝ, ∀ k : ℕ,
+        supNormS ((bellmanOpt r P γ)^[k] V₀ - Vstar) ≤ γ ^ k * supNormS (V₀ - Vstar)) ∧
+      (∀ V₀ : S → ℝ, Tendsto (fun k => (bellmanOpt r P γ)^[k] V₀) atTop (nhds Vstar))) ∧
+    (∀ (Vstar : S → ℝ), bellmanOpt r P γ Vstar = Vstar →
+      let evalPol (d : S → A) : S → ℝ :=
+        Classical.choose ((bellmanPol_contract r P γ hP_nn hP_sum hγ0 hγ1 (detPolicy d)
+          (fun s a => by unfold detPolicy; split_ifs <;> norm_num)
+          (fun s => by simp [detPolicy])).exists_fixedPoint 0 (edist_ne_top _ _))
+      (∀ (d d' : S → A),
+        (∀ s, bellmanQ r P γ (evalPol d) s (d' s) = bellmanOpt r P γ (evalPol d) s) →
+        (∀ s, evalPol d s ≤ evalPol d' s) ∧
+        (evalPol d = evalPol d' ↔ evalPol d = Vstar) ∧
+        (evalPol d ≠ Vstar → ∑ s, evalPol d s < ∑ s, evalPol d' s)) ∧
+      (∀ d : ℕ → S → A,
+        (∀ k s, bellmanQ r P γ (evalPol (d k)) s (d (k + 1) s) =
+          bellmanOpt r P γ (evalPol (d k)) s) →
+        ∃ k : ℕ, k ≤ Nat.card (S → A) ∧ evalPol (d k) = Vstar)) ∧
+    (∀ (π π' : S → A → ℝ) (μ : S → ℝ) (Vpi Vpi' : S → ℝ),
+      (∀ s a, 0 ≤ π s a) → (∀ s, ∑ a, π s a = 1) →
+      (∀ s a, 0 ≤ π' s a) → (∀ s, ∑ a, π' s a = 1) →
+      (∀ s, 0 ≤ μ s) → ∑ s, μ s = 1 →
+      bellmanPol r P γ π Vpi = Vpi →
+      bellmanPol r P γ π' Vpi' = Vpi' →
+      ∃! d : S → ℝ,
+        (∀ s', d s' = μ s' + γ * ∑ s, d s * ∑ a, π' s a * P s a s') ∧
+        (∀ s, 0 ≤ d s) ∧
+        (∑ s, d s = (1 - γ)⁻¹) ∧
+        (∑ s, μ s * Vpi' s = ∑ s, d s * ∑ a, π' s a * r s a) ∧
+        (∑ s, μ s * (Vpi' s - Vpi s) =
+          ∑ s, d s * ∑ a, π' s a * (bellmanQ r P γ Vpi s a - Vpi s)))
+
+theorem shapley_value_and_bondareva_shapley_core {n : ℕ} :
+    ((∀ v : Finset (Fin n) → ℝ, ∀ i : Fin n,
+        shapleyVal v i = (∑ σ : Equiv.Perm (Fin n), permMarg v σ i) / (n.factorial : ℝ)) ∧
+      (∀ v : Finset (Fin n) → ℝ, 1 ≤ n → v ∅ = 0 → ∑ i : Fin n, shapleyVal v i = v Finset.univ) ∧
+      (∀ (v : Finset (Fin n) → ℝ) (i j : Fin n),
+        (∀ S : Finset (Fin n), i ∉ S → j ∉ S → v (insert i S) = v (insert j S)) →
+        shapleyVal v i = shapleyVal v j) ∧
+      (∀ (v : Finset (Fin n) → ℝ) (i : Fin n),
+        (∀ S : Finset (Fin n), i ∉ S → v (insert i S) = v S) →
+        shapleyVal v i = 0) ∧
+      (∀ (v w : Finset (Fin n) → ℝ) (i : Fin n),
+        shapleyVal (fun S => v S + w S) i = shapleyVal v i + shapleyVal w i)) ∧
+    (∀ φ : (Finset (Fin n) → ℝ) → Fin n → ℝ,
+      1 ≤ n →
+      (∀ v, v ∅ = 0 → ∑ i : Fin n, φ v i = v Finset.univ) →
+      (∀ v i j, v ∅ = 0 →
+        (∀ S, i ∉ S → j ∉ S → v (insert i S) = v (insert j S)) → φ v i = φ v j) →
+      (∀ v i, v ∅ = 0 → (∀ S, i ∉ S → v (insert i S) = v S) → φ v i = 0) →
+      (∀ v w, v ∅ = 0 → w ∅ = 0 → ∀ i, φ (fun S => v S + w S) i = φ v i + φ w i) →
+      ∀ v, v ∅ = 0 → ∀ i : Fin n, φ v i = shapleyVal v i) ∧
+    (∀ v : Finset (Fin n) → ℝ, v ∅ = 0 → IsSupermodularGame v →
+      (∀ σ : Equiv.Perm (Fin n), InCore v (permMarg v σ)) ∧
+      (1 ≤ n → InCore v (shapleyVal v))) ∧
+    (∀ v : Finset (Fin n) → ℝ, v ∅ = 0 →
+      ((∃ x : Fin n → ℝ, InCore v x) ↔ IsBalancedGame v))
+
+theorem myerson_regular_bulow_klemperer_and_hungarian_full :
+    (∀ {B : ℝ} (F f x p : ℝ → ℝ),
+      0 < B → ContinuousOn f (Set.Icc 0 B) → (∀ v ∈ Set.Icc 0 B, 0 < f v) →
+      (∀ v ∈ Set.Icc 0 B, F v = ∫ t in (0 : ℝ)..v, f t) → F B = 1 →
+      O52.IsDSIC1D x p B → p 0 = 0 → IntervalIntegrable x MeasureTheory.volume 0 B →
+      ∫ v in (0 : ℝ)..B, p v * f v = ∫ v in (0 : ℝ)..B, virtualVal F f v * x v * f v) ∧
+    (∀ {B : ℝ} {n : ℕ} (F f : ℝ → ℝ) (rStar : ℝ),
+      0 < B → 1 ≤ n →
+      ContinuousOn f (Set.Icc 0 B) → (∀ v ∈ Set.Icc 0 B, 0 < f v) →
+      (∀ v ∈ Set.Icc 0 B, F v = ∫ t in (0 : ℝ)..v, f t) → F B = 1 →
+      MonotoneOn (virtualVal F f) (Set.Icc 0 B) →
+      rStar ∈ Set.Icc 0 B →
+      (∀ v ∈ Set.Icc 0 rStar, virtualVal F f v ≤ 0) →
+      (∀ v ∈ Set.Icc rStar B, 0 ≤ virtualVal F f v) →
+      (∀ (x p : ℝ → ℝ),
+        O52.IsDSIC1D x p B → p 0 ≤ 0 →
+        IntervalIntegrable x MeasureTheory.volume 0 B →
+        (∀ v ∈ Set.Icc 0 B, 0 ≤ x v ∧ x v ≤ 1) →
+        (∀ r ∈ Set.Icc 0 B, (n : ℝ) * ∫ v in r..B, x v * f v ≤ 1 - (F r) ^ n) →
+        (n : ℝ) * ∫ v in (0 : ℝ)..B, p v * f v ≤
+          (n : ℝ) * ∫ v in rStar..B, virtualVal F f v * (F v) ^ (n - 1) * f v)) ∧
+    (∀ {B : ℝ} {n : ℕ} (F f : ℝ → ℝ) (rStar : ℝ),
+      0 < B → 1 ≤ n →
+      ContinuousOn f (Set.Icc 0 B) → (∀ v ∈ Set.Icc 0 B, 0 < f v) →
+      (∀ v ∈ Set.Icc 0 B, F v = ∫ t in (0 : ℝ)..v, f t) → F B = 1 →
+      MonotoneOn (virtualVal F f) (Set.Icc 0 B) →
+      rStar ∈ Set.Icc 0 B →
+      (n : ℝ) * ∫ v in rStar..B, virtualVal F f v * (F v) ^ (n - 1) * f v ≤
+        ((n : ℝ) + 1) * ∫ v in (0 : ℝ)..B, virtualVal F f v * (F v) ^ n * f v) ∧
+    (∀ n : ℕ, 1 ≤ n →
+      (n : ℝ) * ∫ v in (1 / 2 : ℝ)..1, virtualVal id (fun _ => 1) v * v ^ (n - 1) * 1 =
+        O52.myersonRevOpt n ∧
+      ((n : ℝ) + 1) * ∫ v in (0 : ℝ)..1, virtualVal id (fun _ => 1) v * v ^ n * 1 =
+        O52.vickreyRevNoRes n) ∧
+    (∀ {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ),
+      ∃ (σStar : Equiv.Perm (Fin n)) (uStar vStar : Fin n → ℝ),
+        (∀ i j : Fin n, uStar i + vStar j ≤ C i j) ∧
+        (∀ i : Fin n, uStar i + vStar (σStar i) = C i (σStar i)) ∧
+        (∑ i : Fin n, uStar i) + (∑ j : Fin n, vStar j) =
+          O56.assignCost C (M53.permMat σStar) ∧
+        (∀ P : Matrix (Fin n) (Fin n) ℝ, M53.IsDoublyStoch P →
+          O56.assignCost C (M53.permMat σStar) ≤ O56.assignCost C P))
+
+theorem moreau_bellman_shapley_myerson_o57_witness :
+    (moreauEnv (fun x : ℝ => x ^ 2 / 2) 1 (fun x => x / 2) 2 = 1 ∧
+      IsProx (fun x : ℝ => 1 * (x ^ 2 / 2)) (fun x => x / 2) ∧
+      ((1 + 1 * (1 : ℝ))⁻¹) ^ (2 * 3) = (1 / 64 : ℝ)) ∧
+    (let maj3 : Finset (Fin 3) → ℝ := fun S => if 2 ≤ S.card then 1 else 0;
+      (∀ i : Fin 3, shapleyVal maj3 i = 1 / 3) ∧
+      ¬ IsBalancedGame maj3 ∧
+      ¬ (∃ x : Fin 3 → ℝ, InCore maj3 x)) ∧
+    (O52.myersonRevOpt 1 = 1 / 4 ∧ O52.vickreyRevNoRes 1 = 1 / 3 ∧
+      O52.myersonRevOpt 2 = 5 / 12 ∧ O52.vickreyRevNoRes 2 = 1 / 2 ∧
+      O52.myersonRevOpt 1 < O52.vickreyRevNoRes 1 ∧
+      O52.myersonRevOpt 2 < O52.vickreyRevNoRes 2) ∧
+    (let C : Matrix (Fin 3) (Fin 3) ℝ := ![![4, 1, 3], ![2, 0, 5], ![3, 2, 2]];
+      ∃ (σ : Equiv.Perm (Fin 3)) (u v : Fin 3 → ℝ),
+        (∀ i j : Fin 3, u i + v j ≤ C i j) ∧
+        (∑ i : Fin 3, u i) + (∑ j : Fin 3, v j) = O56.assignCost C (M53.permMat σ) ∧
+        O56.assignCost C (M53.permMat σ) = 5)
+
+```
 
 ### `D57` — D57 (`D-21` | NEW Level-2 Frontier — Opening Tier-21 Pillar `D`, 253rd Lean File!)
 *File*: `TheoryLab/NNSubRiemannian/D57LaSalleMehlerJacksonNoether.lean` (3142 lines | 4 theorems, 0 lemmas, 17 defs)
@@ -675,150 +861,5 @@ theorem euler_lagrange_noether_kepler_and_roughgarden_tardos :
      (D51.IsBraessWardrop 0 0 0 1 ∧ D51.braessTotalLatency 0 0 0 1 = 2 ∧
       D51.braessTotalLatency 0 (1 / 2) (1 / 2) 0 = 3 / 2 ∧
       (2 : ℝ) = (4 / 3 : ℝ) * (3 / 2 : ℝ)))
-
-```
-
-### `A57` — A57 (`A-21` | NEW Level-2 Frontier — Opening Tier-21 Pillar `A`, 252nd Lean File!)
-*File*: `TheoryLab/NNSubRiemannian/A57SSMTustinLovaszOMPKruskalFFT.lean` (2184 lines | 4 theorems, 0 lemmas, 22 defs)
-
-```lean
-theorem ssm_tustin_jury_lyapunov_and_hankel :
-    (∀ {Δ : ℝ} {s : ℂ}, 0 < Δ →
-      (s.re ≤ 0 → 1 - ((Δ / 2 : ℝ) : ℂ) * s ≠ 0) ∧
-      (1 - ((Δ / 2 : ℝ) : ℂ) * s ≠ 0 →
-        (s.re < 0 ↔ ‖tustinScalar Δ s‖ < 1) ∧
-        (s.re = 0 ↔ ‖tustinScalar Δ s‖ = 1) ∧
-        (0 < s.re ↔ 1 < ‖tustinScalar Δ s‖))) ∧
-    (∀ {n m : ℕ} (Δ : ℝ) (A : Matrix (Fin n) (Fin n) ℝ)
-      (B : Matrix (Fin n) (Fin m) ℝ) (W : Matrix (Fin n) (Fin n) ℝ),
-      0 < Δ → IsUnit (1 - (Δ / 2) • A).det →
-      (A * W + W * Aᵀ + B * Bᵀ = 0 ↔
-        tustinMatA Δ A * W * (tustinMatA Δ A)ᵀ - W +
-          tustinMatB Δ A B * (tustinMatB Δ A B)ᵀ = 0)) ∧
-    (∀ a₁ a₀ : ℝ,
-      (∀ z : ℂ, z ^ 2 + (a₁ : ℂ) * z + (a₀ : ℂ) = 0 → ‖z‖ < 1) ↔
-        |a₀| < 1 ∧ 0 < 1 + a₁ + a₀ ∧ 0 < 1 - a₁ + a₀) ∧
-    (∀ {n m p : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
-      (C : Matrix (Fin p) (Fin n) ℝ),
-      (∀ T : ℕ, A * A54.ctrlGramian A B T * Aᵀ - A54.ctrlGramian A B T + B * Bᵀ =
-        (A ^ T * B) * (A ^ T * B)ᵀ) ∧
-      ((∃ M ρ : ℝ, 0 ≤ M ∧ 0 ≤ ρ ∧ ρ < 1 ∧
-        ∀ t : ℕ, ∀ i j : Fin n, |(A ^ t) i j| ≤ M * ρ ^ t) →
-        ∃ Wc Wo : Matrix (Fin n) (Fin n) ℝ,
-          (∀ i j, HasSum (fun t : ℕ => ((A ^ t * B) * (A ^ t * B)ᵀ) i j) (Wc i j)) ∧
-          (∀ i j, HasSum (fun t : ℕ => ((C * A ^ t)ᵀ * (C * A ^ t)) i j) (Wo i j)) ∧
-          A * Wc * Aᵀ - Wc + B * Bᵀ = 0 ∧
-          (∀ W : Matrix (Fin n) (Fin n) ℝ, A * W * Aᵀ - W + B * Bᵀ = 0 → W = Wc) ∧
-          Wcᵀ = Wc ∧
-          (∀ x : Fin n → ℝ, 0 ≤ dotProduct x (Wc.mulVec x)) ∧
-          HasSum (fun t : ℕ => frobNormSq (C * A ^ t * B)) (Matrix.trace (C * Wc * Cᵀ)) ∧
-          Matrix.trace (C * Wc * Cᵀ) = Matrix.trace (Bᵀ * Wo * B))) ∧
-    (∀ {n : ℕ} (Wc Wo T : Matrix (Fin n) (Fin n) ℝ), IsUnit T.det →
-      let Wc' := T * Wc * Tᵀ
-      let Wo' := (Tᵀ)⁻¹ * Wo * T⁻¹
-      Wc' * Wo' = T * (Wc * Wo) * T⁻¹ ∧
-      (Wc' * Wo').trace = (Wc * Wo).trace ∧
-      (Wc' * Wo').det = (Wc * Wo).det ∧
-      (Wc' * Wo').charpoly = (Wc * Wo).charpoly) ∧
-    (∀ {a b c : ℝ}, |a| < 1 → b ≠ 0 → c ≠ 0 →
-      let T := Real.sqrt (|c| / |b|)
-      let σH := |b * c| / (1 - a ^ 2)
-      T ^ 2 * (b ^ 2 / (1 - a ^ 2)) = σH ∧
-      T⁻¹ ^ 2 * (c ^ 2 / (1 - a ^ 2)) = σH ∧
-      HasSum (fun t : ℕ => |c * a ^ t * b|) (|b * c| / (1 - |a|)) ∧
-      |b * c| / (1 - |a|) = σH * (1 + |a|) ∧
-      |b * c| / (1 - |a|) ≤ 2 * σH)
-
-theorem lovasz_theta_shannon_capacity_and_c5 :
-    (∀ {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V] {d : ℕ}
-      (adj : V → V → Bool) (u : V → Fin d → ℝ) (c : Fin d → ℝ),
-      IsOrthoRepV adj u c → (indepNumV adj : ℝ) ≤ lovaszValV u c) ∧
-    (∀ {V : Type*} [Fintype V] [Nonempty V] {k : ℕ}
-      (adj : V → V → Bool) (col : V → Fin k),
-      (∀ i j : V, i ≠ j → col i = col j → adj i j = true) →
-      ∃ (u : V → Fin k → ℝ) (c : Fin k → ℝ),
-        IsOrthoRepV adj u c ∧ lovaszValV u c = (k : ℝ)) ∧
-    (∀ {V₁ V₂ : Type*} [Fintype V₁] [Fintype V₂] [DecidableEq V₁] [DecidableEq V₂]
-      [Nonempty V₁] [Nonempty V₂] {d₁ d₂ : ℕ}
-      (adj₁ : V₁ → V₁ → Bool) (adj₂ : V₂ → V₂ → Bool)
-      (u₁ : V₁ → Fin d₁ → ℝ) (c₁ : Fin d₁ → ℝ)
-      (u₂ : V₂ → Fin d₂ → ℝ) (c₂ : Fin d₂ → ℝ),
-      IsOrthoRepV adj₁ u₁ c₁ → IsOrthoRepV adj₂ u₂ c₂ →
-      ∃ (u : V₁ × V₂ → Fin (d₁ * d₂) → ℝ) (c : Fin (d₁ * d₂) → ℝ),
-        IsOrthoRepV (strongProdV adj₁ adj₂) u c ∧
-        lovaszValV u c ≤ lovaszValV u₁ c₁ * lovaszValV u₂ c₂) ∧
-    (∀ {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V] {d : ℕ}
-      (adj : V → V → Bool) (u : V → Fin d → ℝ) (c : Fin d → ℝ) (k : ℕ),
-      IsOrthoRepV adj u c →
-      (indepNumV (strongPowV adj k) : ℝ) ≤ (lovaszValV u c) ^ k ∧
-      (1 ≤ k → (indepNumV (strongPowV adj k) : ℝ) ^ (1 / (k : ℝ)) ≤ lovaszValV u c)) ∧
-    (∀ {n : ℕ} (adj : Fin n → Fin n → Bool) (A : Matrix (Fin n) (Fin n) ℝ)
-      (d lam_min : ℝ), 0 < n → A47.IsRegularAdj A d →
-      (∀ u, A u u = 0) →
-      (∀ u v, u ≠ v → adj u v = false → A u v = 0) →
-      0 ≤ d → lam_min < 0 →
-      (∀ x : Fin n → ℝ, lam_min * A47.normSq x ≤ A47.quadBilin A x x) →
-      let t := (n : ℝ) / (d - lam_min)
-      let B : Matrix (Fin n) (Fin n) ℝ := fun u v => 1 - t * A u v
-      (∀ u, B u u = 1) ∧
-      (∀ u v, u ≠ v → adj u v = false → B u v = 1) ∧
-      (∀ x : Fin n → ℝ, A47.quadBilin B x x ≤
-        ((n : ℝ) * (-lam_min) / (d - lam_min)) * A47.normSq x) ∧
-      (indepNumV adj : ℝ) ≤ (n : ℝ) * (-lam_min) / (d - lam_min)) ∧
-    ((∃ (u : ZMod 5 → Fin 3 → ℝ) (c : Fin 3 → ℝ),
-        IsOrthoRepV c5Adj u c ∧ lovaszValV u c = Real.sqrt 5) ∧
-      indepNumV c5Adj = 2 ∧
-      indepNumV (strongProdV c5Adj c5Adj) = 5 ∧
-      (∀ k : ℕ, 1 ≤ k → indepNumV (strongPowV c5Adj (2 * k)) = 5 ^ k) ∧
-      IsGreatest {r : ℝ | ∃ k : ℕ, 1 ≤ k ∧
-        r = (indepNumV (strongPowV c5Adj k) : ℝ) ^ (1 / (k : ℝ))} (Real.sqrt 5))
-
-theorem omp_erc_coherence_and_khatri_rao.{u} :
-    (∀ {d m : ℕ} (D : Matrix (Fin d) (Fin m) ℝ) (S : Finset (Fin m)) (c : {i : Fin m // i ∈ S} → ℝ),
-      S.Nonempty → IsUnit (gramSub D S).det →
-      (∀ j : Fin m, j ∉ S → ∑ i : {i : Fin m // i ∈ S}, |ercVec D S j i| < 1) →
-      let r := (colSubmat D S).mulVec c
-      r ≠ 0 →
-      (∃ i ∈ S, 0 < |dotProduct (fun k => D k i) r|) ∧
-      (∀ j : Fin m, j ∉ S → ∃ i ∈ S,
-        |dotProduct (fun k => D k j) r| < |dotProduct (fun k => D k i) r|)) ∧
-    (∀ {d m : ℕ} (D : Matrix (Fin d) (Fin m) ℝ) (S : Finset (Fin m)) (μ : ℝ),
-      0 ≤ μ → (∀ i : Fin m, colGram D i i = 1) →
-      (∀ i j : Fin m, i ≠ j → |colGram D i j| ≤ μ) →
-      (2 * (S.card : ℝ) - 1) * μ < 1 →
-      IsUnit (gramSub D S).det ∧
-      (∀ j : Fin m, j ∉ S → ∑ i : {i : Fin m // i ∈ S}, |ercVec D S j i| < 1)) ∧
-    (∀ {K : Type u} [Field K] {m₁ m₂ R kA kB : ℕ}
-      (A : Matrix (Fin m₁) (Fin R) K) (B : Matrix (Fin m₂) (Fin R) K),
-      1 ≤ kA → 1 ≤ kB → HasKRank A kA → HasKRank B kB →
-      HasKRank (khatriRao A B) (min R (kA + kB - 1))) ∧
-    (∀ {K : Type u} [Field K] {m₁ m₂ m₃ : ℕ}
-      (a b : Fin 2 → Fin m₁ → K) (c d : Fin 2 → Fin m₂ → K) (e f : Fin 2 → Fin m₃ → K),
-      LinearIndependent K a → LinearIndependent K b →
-      LinearIndependent K c → LinearIndependent K d →
-      LinearIndependent K e → LinearIndependent K f →
-      (∀ i j k, a 0 i * c 0 j * e 0 k + a 1 i * c 1 j * e 1 k =
-        b 0 i * d 0 j * f 0 k + b 1 i * d 1 j * f 1 k) →
-      ((∀ i j k, b 0 i * d 0 j * f 0 k = a 0 i * c 0 j * e 0 k) ∧
-        (∀ i j k, b 1 i * d 1 j * f 1 k = a 1 i * c 1 j * e 1 k)) ∨
-      ((∀ i j k, b 0 i * d 0 j * f 0 k = a 1 i * c 1 j * e 1 k) ∧
-        (∀ i j k, b 1 i * d 1 j * f 1 k = a 0 i * c 0 j * e 0 k)))
-
-theorem wht_cooley_tukey_butterfly_and_a57_witness :
-    (∀ k : ℕ,
-      (sylvester k)ᵀ = sylvester k ∧
-      sylvester k * (sylvester k)ᵀ = ((2 ^ k : ℕ) : ℝ) • (1 : Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℝ) ∧
-      (∀ x : Fin (2 ^ k) → ℝ, fwht k x = (sylvester k).mulVec x) ∧
-      fwhtOps k = k * 2 ^ k) ∧
-    (∀ (k : ℕ) (x : Fin (2 ^ k) → ℂ) (j : Fin (2 ^ k)),
-      fftRadix2 k x j =
-        A49.dft (2 ^ k) (fun n => x ⟨n.val, ZMod.val_lt n⟩) (j.val : ZMod (2 ^ k))) ∧
-    (∀ k : ℕ, 2 * fftOps k = k * 2 ^ k ∧ (1 ≤ k → fftOps k < (2 ^ k) ^ 2)) ∧
-    (tustinScalar 2 (-1) = 0 ∧ ‖tustinScalar 2 Complex.I‖ = 1 ∧
-      ((|(1 / 4 : ℝ)| < 1 ∧ 0 < 1 + (1 / 2 : ℝ) + 1 / 4 ∧ 0 < 1 - (1 / 2 : ℝ) + 1 / 4) ∧
-        ¬ (|(1 : ℝ)| < 1 ∧ 0 < 1 + (2 : ℝ) + 1 ∧ 0 < 1 - (2 : ℝ) + 1)) ∧
-      ((Real.sqrt (|(1 / 2 : ℝ)| / |(3 : ℝ)|)) ^ 2 * ((3 : ℝ) ^ 2 / (1 - (1 / 2 : ℝ) ^ 2)) = 2)) ∧
-    (fwhtOps 3 = 24 ∧ 24 < (2 ^ 3) ^ 2 ∧ fftOps 2 = 4 ∧ 4 < (2 ^ 2) ^ 2) ∧
-    (Real.sqrt 5 ^ 2 = 5 ∧ (2 : ℝ) < Real.sqrt 5 ∧ Real.sqrt 5 < (3 : ℝ))
 
 ```

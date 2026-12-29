@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1981616`, committed `2026-12-29 04:38:10 +0000`)
-- **Generated**: `2026-12-29 04:43 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 253 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `253` Lean files (`222,296` lines), **`1565`** public `theorem` declarations, **`853`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=55 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3bc0da8`, committed `2026-12-29 05:52:46 +0000`)
+- **Generated**: `2026-12-29 05:57 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 254 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `254` Lean files (`226,272` lines), **`1570`** public `theorem` declarations, **`853`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=56 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=2
 
 ---
-## All 55 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 56 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -5411,5 +5411,189 @@ theorem selfconc_bregman_pdhg_assign_o56_witness :
      assignCost C (M53.permMat σ) = 5 ∧
      ∀ P : Matrix (Fin 3) (Fin 3) ℝ, M53.IsDoublyStoch P →
        assignCost C (M53.permMat σ) ≤ assignCost C P)
+
+```
+
+### `O57` — O57 (`O-21` — Completing Tier-21 `{M-21, A-21, D-21, O-21}`, 254th Lean File!)
+*File*: `TheoryLab/NNSubRiemannian/O57MoreauBellmanShapleyMyerson.lean` (3976 lines | 5 theorems, 0 lemmas, 19 defs)
+
+```lean
+theorem moreau_yosida_and_proximal_point (f : E → ℝ) (γ : ℝ) (p : E → E)
+    (hγ : 0 < γ) (hconv : IsConvexFun f) (hprox : IsProx (fun y => γ * f y) p) :
+    ((∀ x : E, IsSubgrad f (p x) (γ⁻¹ • (x - p x))) ∧
+      IsFirmlyNonexpansive p ∧
+      IsNonexpansive p ∧
+      (∀ p' : E → E, IsProx (fun y => γ * f y) p' → p' = p)) ∧
+    (∀ x : E,
+      (∀ y : E, moreauEnv f γ p x + (1 / (2 * γ)) * ‖y - p x‖ ^ 2 ≤
+        f y + (1 / (2 * γ)) * ‖y - x‖ ^ 2) ∧
+      IsGLB (Set.range fun y : E => f y + (1 / (2 * γ)) * ‖y - x‖ ^ 2) (moreauEnv f γ p x) ∧
+      moreauEnv f γ p x ≤ f x) ∧
+    (∀ x : E,
+      let g : E → E := fun z => γ⁻¹ • (z - p z)
+      (∀ y : E, moreauEnv f γ p x + inner ℝ (g x) (y - x) +
+        (1 / (2 * γ)) * ‖(p y - y) - (p x - x)‖ ^ 2 ≤ moreauEnv f γ p y) ∧
+      (∀ y : E, moreauEnv f γ p y ≤
+        moreauEnv f γ p x + inner ℝ (g x) (y - x) + (1 / (2 * γ)) * ‖y - x‖ ^ 2) ∧
+      (∀ y : E, ‖g x - g y‖ ≤ γ⁻¹ * ‖x - y‖) ∧
+      HasFDerivAt (moreauEnv f γ p) (innerSL ℝ (g x)) x) ∧
+    (IsConvexFun (moreauEnv f γ p) ∧
+      (∀ xStar : E,
+        (IsMinOn f Set.univ xStar ↔ IsMinOn (moreauEnv f γ p) Set.univ xStar) ∧
+        (IsMinOn f Set.univ xStar → p xStar = xStar ∧ moreauEnv f γ p xStar = f xStar))) ∧
+    (∀ (x : ℕ → E) (xStar : E),
+      (∀ k : ℕ, x (k + 1) = p (x k)) →
+      IsMinOn f Set.univ xStar →
+      (∀ k : ℕ, 2 * γ * (f (x (k + 1)) - f xStar) + ‖x (k + 1) - xStar‖ ^ 2 +
+        ‖x (k + 1) - x k‖ ^ 2 ≤ ‖x k - xStar‖ ^ 2) ∧
+      (∀ k : ℕ, f (x (k + 1)) + (1 / (2 * γ)) * ‖x (k + 1) - x k‖ ^ 2 ≤ f (x k)) ∧
+      (∀ k : ℕ, ‖x (k + 2) - x (k + 1)‖ ≤ ‖x (k + 1) - x k‖) ∧
+      Tendsto (fun k : ℕ => ‖x (k + 1) - x k‖) atTop (nhds 0) ∧
+      (∀ T : ℕ, 1 ≤ T → ‖x T - x (T - 1)‖ ^ 2 ≤ ‖x 0 - xStar‖ ^ 2 / (T : ℝ)) ∧
+      (∀ T : ℕ, 1 ≤ T → f (x T) - f xStar ≤ ‖x 0 - xStar‖ ^ 2 / (2 * γ * (T : ℝ)))) ∧
+    (∀ (μ : ℝ) (x : ℕ → E) (xStar : E),
+      0 < μ → IsStronglyConvexFun μ f →
+      (∀ k : ℕ, x (k + 1) = p (x k)) →
+      IsMinOn f Set.univ xStar →
+      ∀ T : ℕ, ‖x T - xStar‖ ^ 2 ≤ ((1 + γ * μ)⁻¹) ^ (2 * T) * ‖x 0 - xStar‖ ^ 2)
+
+theorem bellman_value_policy_iteration_and_discounted_mdp
+    [Nonempty S] [Nonempty A] [DecidableEq A]
+    (r : S → A → ℝ) (P : S → A → S → ℝ) (γ : ℝ)
+    (hP_nn : ∀ s a s', 0 ≤ P s a s') (hP_sum : ∀ s a, ∑ s', P s a s' = 1)
+    (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) :
+    ((∀ U V : S → ℝ, supNormS (bellmanOpt r P γ U - bellmanOpt r P γ V) ≤ γ * supNormS (U - V)) ∧
+      (∀ U V : S → ℝ, (∀ s, U s ≤ V s) → ∀ s, bellmanOpt r P γ U s ≤ bellmanOpt r P γ V s) ∧
+      (∀ (π : S → A → ℝ), (∀ s a, 0 ≤ π s a) → (∀ s, ∑ a, π s a = 1) →
+        (∀ U V : S → ℝ,
+          supNormS (bellmanPol r P γ π U - bellmanPol r P γ π V) ≤ γ * supNormS (U - V)) ∧
+        (∀ U V : S → ℝ, (∀ s, U s ≤ V s) →
+          ∀ s, bellmanPol r P γ π U s ≤ bellmanPol r P γ π V s))) ∧
+    (∃ Vstar : S → ℝ,
+      bellmanOpt r P γ Vstar = Vstar ∧
+      (∀ V : S → ℝ, bellmanOpt r P γ V = V → V = Vstar) ∧
+      (∃ dStar : S → A,
+        (∀ s, bellmanQ r P γ Vstar s (dStar s) = bellmanOpt r P γ Vstar s) ∧
+        bellmanPol r P γ (detPolicy dStar) Vstar = Vstar) ∧
+      (∀ (π : S → A → ℝ) (Vpi : S → ℝ),
+        (∀ s a, 0 ≤ π s a) → (∀ s, ∑ a, π s a = 1) →
+        bellmanPol r P γ π Vpi = Vpi → ∀ s, Vpi s ≤ Vstar s) ∧
+      (∀ V₀ : S → ℝ, ∀ k : ℕ,
+        supNormS ((bellmanOpt r P γ)^[k] V₀ - Vstar) ≤ γ ^ k * supNormS (V₀ - Vstar)) ∧
+      (∀ V₀ : S → ℝ, Tendsto (fun k => (bellmanOpt r P γ)^[k] V₀) atTop (nhds Vstar))) ∧
+    (∀ (Vstar : S → ℝ), bellmanOpt r P γ Vstar = Vstar →
+      let evalPol (d : S → A) : S → ℝ :=
+        Classical.choose ((bellmanPol_contract r P γ hP_nn hP_sum hγ0 hγ1 (detPolicy d)
+          (fun s a => by unfold detPolicy; split_ifs <;> norm_num)
+          (fun s => by simp [detPolicy])).exists_fixedPoint 0 (edist_ne_top _ _))
+      (∀ (d d' : S → A),
+        (∀ s, bellmanQ r P γ (evalPol d) s (d' s) = bellmanOpt r P γ (evalPol d) s) →
+        (∀ s, evalPol d s ≤ evalPol d' s) ∧
+        (evalPol d = evalPol d' ↔ evalPol d = Vstar) ∧
+        (evalPol d ≠ Vstar → ∑ s, evalPol d s < ∑ s, evalPol d' s)) ∧
+      (∀ d : ℕ → S → A,
+        (∀ k s, bellmanQ r P γ (evalPol (d k)) s (d (k + 1) s) =
+          bellmanOpt r P γ (evalPol (d k)) s) →
+        ∃ k : ℕ, k ≤ Nat.card (S → A) ∧ evalPol (d k) = Vstar)) ∧
+    (∀ (π π' : S → A → ℝ) (μ : S → ℝ) (Vpi Vpi' : S → ℝ),
+      (∀ s a, 0 ≤ π s a) → (∀ s, ∑ a, π s a = 1) →
+      (∀ s a, 0 ≤ π' s a) → (∀ s, ∑ a, π' s a = 1) →
+      (∀ s, 0 ≤ μ s) → ∑ s, μ s = 1 →
+      bellmanPol r P γ π Vpi = Vpi →
+      bellmanPol r P γ π' Vpi' = Vpi' →
+      ∃! d : S → ℝ,
+        (∀ s', d s' = μ s' + γ * ∑ s, d s * ∑ a, π' s a * P s a s') ∧
+        (∀ s, 0 ≤ d s) ∧
+        (∑ s, d s = (1 - γ)⁻¹) ∧
+        (∑ s, μ s * Vpi' s = ∑ s, d s * ∑ a, π' s a * r s a) ∧
+        (∑ s, μ s * (Vpi' s - Vpi s) =
+          ∑ s, d s * ∑ a, π' s a * (bellmanQ r P γ Vpi s a - Vpi s)))
+
+theorem shapley_value_and_bondareva_shapley_core {n : ℕ} :
+    ((∀ v : Finset (Fin n) → ℝ, ∀ i : Fin n,
+        shapleyVal v i = (∑ σ : Equiv.Perm (Fin n), permMarg v σ i) / (n.factorial : ℝ)) ∧
+      (∀ v : Finset (Fin n) → ℝ, 1 ≤ n → v ∅ = 0 → ∑ i : Fin n, shapleyVal v i = v Finset.univ) ∧
+      (∀ (v : Finset (Fin n) → ℝ) (i j : Fin n),
+        (∀ S : Finset (Fin n), i ∉ S → j ∉ S → v (insert i S) = v (insert j S)) →
+        shapleyVal v i = shapleyVal v j) ∧
+      (∀ (v : Finset (Fin n) → ℝ) (i : Fin n),
+        (∀ S : Finset (Fin n), i ∉ S → v (insert i S) = v S) →
+        shapleyVal v i = 0) ∧
+      (∀ (v w : Finset (Fin n) → ℝ) (i : Fin n),
+        shapleyVal (fun S => v S + w S) i = shapleyVal v i + shapleyVal w i)) ∧
+    (∀ φ : (Finset (Fin n) → ℝ) → Fin n → ℝ,
+      1 ≤ n →
+      (∀ v, v ∅ = 0 → ∑ i : Fin n, φ v i = v Finset.univ) →
+      (∀ v i j, v ∅ = 0 →
+        (∀ S, i ∉ S → j ∉ S → v (insert i S) = v (insert j S)) → φ v i = φ v j) →
+      (∀ v i, v ∅ = 0 → (∀ S, i ∉ S → v (insert i S) = v S) → φ v i = 0) →
+      (∀ v w, v ∅ = 0 → w ∅ = 0 → ∀ i, φ (fun S => v S + w S) i = φ v i + φ w i) →
+      ∀ v, v ∅ = 0 → ∀ i : Fin n, φ v i = shapleyVal v i) ∧
+    (∀ v : Finset (Fin n) → ℝ, v ∅ = 0 → IsSupermodularGame v →
+      (∀ σ : Equiv.Perm (Fin n), InCore v (permMarg v σ)) ∧
+      (1 ≤ n → InCore v (shapleyVal v))) ∧
+    (∀ v : Finset (Fin n) → ℝ, v ∅ = 0 →
+      ((∃ x : Fin n → ℝ, InCore v x) ↔ IsBalancedGame v))
+
+theorem myerson_regular_bulow_klemperer_and_hungarian_full :
+    (∀ {B : ℝ} (F f x p : ℝ → ℝ),
+      0 < B → ContinuousOn f (Set.Icc 0 B) → (∀ v ∈ Set.Icc 0 B, 0 < f v) →
+      (∀ v ∈ Set.Icc 0 B, F v = ∫ t in (0 : ℝ)..v, f t) → F B = 1 →
+      O52.IsDSIC1D x p B → p 0 = 0 → IntervalIntegrable x MeasureTheory.volume 0 B →
+      ∫ v in (0 : ℝ)..B, p v * f v = ∫ v in (0 : ℝ)..B, virtualVal F f v * x v * f v) ∧
+    (∀ {B : ℝ} {n : ℕ} (F f : ℝ → ℝ) (rStar : ℝ),
+      0 < B → 1 ≤ n →
+      ContinuousOn f (Set.Icc 0 B) → (∀ v ∈ Set.Icc 0 B, 0 < f v) →
+      (∀ v ∈ Set.Icc 0 B, F v = ∫ t in (0 : ℝ)..v, f t) → F B = 1 →
+      MonotoneOn (virtualVal F f) (Set.Icc 0 B) →
+      rStar ∈ Set.Icc 0 B →
+      (∀ v ∈ Set.Icc 0 rStar, virtualVal F f v ≤ 0) →
+      (∀ v ∈ Set.Icc rStar B, 0 ≤ virtualVal F f v) →
+      (∀ (x p : ℝ → ℝ),
+        O52.IsDSIC1D x p B → p 0 ≤ 0 →
+        IntervalIntegrable x MeasureTheory.volume 0 B →
+        (∀ v ∈ Set.Icc 0 B, 0 ≤ x v ∧ x v ≤ 1) →
+        (∀ r ∈ Set.Icc 0 B, (n : ℝ) * ∫ v in r..B, x v * f v ≤ 1 - (F r) ^ n) →
+        (n : ℝ) * ∫ v in (0 : ℝ)..B, p v * f v ≤
+          (n : ℝ) * ∫ v in rStar..B, virtualVal F f v * (F v) ^ (n - 1) * f v)) ∧
+    (∀ {B : ℝ} {n : ℕ} (F f : ℝ → ℝ) (rStar : ℝ),
+      0 < B → 1 ≤ n →
+      ContinuousOn f (Set.Icc 0 B) → (∀ v ∈ Set.Icc 0 B, 0 < f v) →
+      (∀ v ∈ Set.Icc 0 B, F v = ∫ t in (0 : ℝ)..v, f t) → F B = 1 →
+      MonotoneOn (virtualVal F f) (Set.Icc 0 B) →
+      rStar ∈ Set.Icc 0 B →
+      (n : ℝ) * ∫ v in rStar..B, virtualVal F f v * (F v) ^ (n - 1) * f v ≤
+        ((n : ℝ) + 1) * ∫ v in (0 : ℝ)..B, virtualVal F f v * (F v) ^ n * f v) ∧
+    (∀ n : ℕ, 1 ≤ n →
+      (n : ℝ) * ∫ v in (1 / 2 : ℝ)..1, virtualVal id (fun _ => 1) v * v ^ (n - 1) * 1 =
+        O52.myersonRevOpt n ∧
+      ((n : ℝ) + 1) * ∫ v in (0 : ℝ)..1, virtualVal id (fun _ => 1) v * v ^ n * 1 =
+        O52.vickreyRevNoRes n) ∧
+    (∀ {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ),
+      ∃ (σStar : Equiv.Perm (Fin n)) (uStar vStar : Fin n → ℝ),
+        (∀ i j : Fin n, uStar i + vStar j ≤ C i j) ∧
+        (∀ i : Fin n, uStar i + vStar (σStar i) = C i (σStar i)) ∧
+        (∑ i : Fin n, uStar i) + (∑ j : Fin n, vStar j) =
+          O56.assignCost C (M53.permMat σStar) ∧
+        (∀ P : Matrix (Fin n) (Fin n) ℝ, M53.IsDoublyStoch P →
+          O56.assignCost C (M53.permMat σStar) ≤ O56.assignCost C P))
+
+theorem moreau_bellman_shapley_myerson_o57_witness :
+    (moreauEnv (fun x : ℝ => x ^ 2 / 2) 1 (fun x => x / 2) 2 = 1 ∧
+      IsProx (fun x : ℝ => 1 * (x ^ 2 / 2)) (fun x => x / 2) ∧
+      ((1 + 1 * (1 : ℝ))⁻¹) ^ (2 * 3) = (1 / 64 : ℝ)) ∧
+    (let maj3 : Finset (Fin 3) → ℝ := fun S => if 2 ≤ S.card then 1 else 0;
+      (∀ i : Fin 3, shapleyVal maj3 i = 1 / 3) ∧
+      ¬ IsBalancedGame maj3 ∧
+      ¬ (∃ x : Fin 3 → ℝ, InCore maj3 x)) ∧
+    (O52.myersonRevOpt 1 = 1 / 4 ∧ O52.vickreyRevNoRes 1 = 1 / 3 ∧
+      O52.myersonRevOpt 2 = 5 / 12 ∧ O52.vickreyRevNoRes 2 = 1 / 2 ∧
+      O52.myersonRevOpt 1 < O52.vickreyRevNoRes 1 ∧
+      O52.myersonRevOpt 2 < O52.vickreyRevNoRes 2) ∧
+    (let C : Matrix (Fin 3) (Fin 3) ℝ := ![![4, 1, 3], ![2, 0, 5], ![3, 2, 2]];
+      ∃ (σ : Equiv.Perm (Fin 3)) (u v : Fin 3 → ℝ),
+        (∀ i j : Fin 3, u i + v j ≤ C i j) ∧
+        (∑ i : Fin 3, u i) + (∑ j : Fin 3, v j) = O56.assignCost C (M53.permMat σ) ∧
+        O56.assignCost C (M53.permMat σ) = 5)
 
 ```

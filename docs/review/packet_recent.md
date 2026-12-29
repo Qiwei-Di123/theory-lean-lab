@@ -20,14 +20,200 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1981616`, committed `2026-12-29 04:38:10 +0000`)
-- **Generated**: `2026-12-29 04:43 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 253 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `253` Lean files (`222,296` lines), **`1565`** public `theorem` declarations, **`853`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=55 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3bc0da8`, committed `2026-12-29 05:52:46 +0000`)
+- **Generated**: `2026-12-29 05:57 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 254 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `254` Lean files (`226,272` lines), **`1570`** public `theorem` declarations, **`853`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=56 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O57` — O57 (`O-21` — Completing Tier-21 `{M-21, A-21, D-21, O-21}`, 254th Lean File!)
+*File*: `TheoryLab/NNSubRiemannian/O57MoreauBellmanShapleyMyerson.lean` (3976 lines | 5 theorems, 0 lemmas, 19 defs)
+
+**Definitions**: `moreauEnv`, `IsStronglyConvexFun`, `supNormS`, `bellmanQ`, `bellmanOpt`, `bellmanPol`, `detPolicy`, `permPred`, `permMarg`, `shapleyWeight`, `shapleyVal`, `unanimityGame`, `InCore`, `IsBalancedGame`, `IsSupermodularGame`, `virtualVal`, `IsTightMatching`, `matchCard`, ... (+1 more)
+
+```lean
+theorem moreau_yosida_and_proximal_point (f : E → ℝ) (γ : ℝ) (p : E → E)
+    (hγ : 0 < γ) (hconv : IsConvexFun f) (hprox : IsProx (fun y => γ * f y) p) :
+    ((∀ x : E, IsSubgrad f (p x) (γ⁻¹ • (x - p x))) ∧
+      IsFirmlyNonexpansive p ∧
+      IsNonexpansive p ∧
+      (∀ p' : E → E, IsProx (fun y => γ * f y) p' → p' = p)) ∧
+    (∀ x : E,
+      (∀ y : E, moreauEnv f γ p x + (1 / (2 * γ)) * ‖y - p x‖ ^ 2 ≤
+        f y + (1 / (2 * γ)) * ‖y - x‖ ^ 2) ∧
+      IsGLB (Set.range fun y : E => f y + (1 / (2 * γ)) * ‖y - x‖ ^ 2) (moreauEnv f γ p x) ∧
+      moreauEnv f γ p x ≤ f x) ∧
+    (∀ x : E,
+      let g : E → E := fun z => γ⁻¹ • (z - p z)
+      (∀ y : E, moreauEnv f γ p x + inner ℝ (g x) (y - x) +
+        (1 / (2 * γ)) * ‖(p y - y) - (p x - x)‖ ^ 2 ≤ moreauEnv f γ p y) ∧
+      (∀ y : E, moreauEnv f γ p y ≤
+        moreauEnv f γ p x + inner ℝ (g x) (y - x) + (1 / (2 * γ)) * ‖y - x‖ ^ 2) ∧
+      (∀ y : E, ‖g x - g y‖ ≤ γ⁻¹ * ‖x - y‖) ∧
+      HasFDerivAt (moreauEnv f γ p) (innerSL ℝ (g x)) x) ∧
+    (IsConvexFun (moreauEnv f γ p) ∧
+      (∀ xStar : E,
+        (IsMinOn f Set.univ xStar ↔ IsMinOn (moreauEnv f γ p) Set.univ xStar) ∧
+        (IsMinOn f Set.univ xStar → p xStar = xStar ∧ moreauEnv f γ p xStar = f xStar))) ∧
+    (∀ (x : ℕ → E) (xStar : E),
+      (∀ k : ℕ, x (k + 1) = p (x k)) →
+      IsMinOn f Set.univ xStar →
+      (∀ k : ℕ, 2 * γ * (f (x (k + 1)) - f xStar) + ‖x (k + 1) - xStar‖ ^ 2 +
+        ‖x (k + 1) - x k‖ ^ 2 ≤ ‖x k - xStar‖ ^ 2) ∧
+      (∀ k : ℕ, f (x (k + 1)) + (1 / (2 * γ)) * ‖x (k + 1) - x k‖ ^ 2 ≤ f (x k)) ∧
+      (∀ k : ℕ, ‖x (k + 2) - x (k + 1)‖ ≤ ‖x (k + 1) - x k‖) ∧
+      Tendsto (fun k : ℕ => ‖x (k + 1) - x k‖) atTop (nhds 0) ∧
+      (∀ T : ℕ, 1 ≤ T → ‖x T - x (T - 1)‖ ^ 2 ≤ ‖x 0 - xStar‖ ^ 2 / (T : ℝ)) ∧
+      (∀ T : ℕ, 1 ≤ T → f (x T) - f xStar ≤ ‖x 0 - xStar‖ ^ 2 / (2 * γ * (T : ℝ)))) ∧
+    (∀ (μ : ℝ) (x : ℕ → E) (xStar : E),
+      0 < μ → IsStronglyConvexFun μ f →
+      (∀ k : ℕ, x (k + 1) = p (x k)) →
+      IsMinOn f Set.univ xStar →
+      ∀ T : ℕ, ‖x T - xStar‖ ^ 2 ≤ ((1 + γ * μ)⁻¹) ^ (2 * T) * ‖x 0 - xStar‖ ^ 2)
+
+theorem bellman_value_policy_iteration_and_discounted_mdp
+    [Nonempty S] [Nonempty A] [DecidableEq A]
+    (r : S → A → ℝ) (P : S → A → S → ℝ) (γ : ℝ)
+    (hP_nn : ∀ s a s', 0 ≤ P s a s') (hP_sum : ∀ s a, ∑ s', P s a s' = 1)
+    (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) :
+    ((∀ U V : S → ℝ, supNormS (bellmanOpt r P γ U - bellmanOpt r P γ V) ≤ γ * supNormS (U - V)) ∧
+      (∀ U V : S → ℝ, (∀ s, U s ≤ V s) → ∀ s, bellmanOpt r P γ U s ≤ bellmanOpt r P γ V s) ∧
+      (∀ (π : S → A → ℝ), (∀ s a, 0 ≤ π s a) → (∀ s, ∑ a, π s a = 1) →
+        (∀ U V : S → ℝ,
+          supNormS (bellmanPol r P γ π U - bellmanPol r P γ π V) ≤ γ * supNormS (U - V)) ∧
+        (∀ U V : S → ℝ, (∀ s, U s ≤ V s) →
+          ∀ s, bellmanPol r P γ π U s ≤ bellmanPol r P γ π V s))) ∧
+    (∃ Vstar : S → ℝ,
+      bellmanOpt r P γ Vstar = Vstar ∧
+      (∀ V : S → ℝ, bellmanOpt r P γ V = V → V = Vstar) ∧
+      (∃ dStar : S → A,
+        (∀ s, bellmanQ r P γ Vstar s (dStar s) = bellmanOpt r P γ Vstar s) ∧
+        bellmanPol r P γ (detPolicy dStar) Vstar = Vstar) ∧
+      (∀ (π : S → A → ℝ) (Vpi : S → ℝ),
+        (∀ s a, 0 ≤ π s a) → (∀ s, ∑ a, π s a = 1) →
+        bellmanPol r P γ π Vpi = Vpi → ∀ s, Vpi s ≤ Vstar s) ∧
+      (∀ V₀ : S → ℝ, ∀ k : ℕ,
+        supNormS ((bellmanOpt r P γ)^[k] V₀ - Vstar) ≤ γ ^ k * supNormS (V₀ - Vstar)) ∧
+      (∀ V₀ : S → ℝ, Tendsto (fun k => (bellmanOpt r P γ)^[k] V₀) atTop (nhds Vstar))) ∧
+    (∀ (Vstar : S → ℝ), bellmanOpt r P γ Vstar = Vstar →
+      let evalPol (d : S → A) : S → ℝ :=
+        Classical.choose ((bellmanPol_contract r P γ hP_nn hP_sum hγ0 hγ1 (detPolicy d)
+          (fun s a => by unfold detPolicy; split_ifs <;> norm_num)
+          (fun s => by simp [detPolicy])).exists_fixedPoint 0 (edist_ne_top _ _))
+      (∀ (d d' : S → A),
+        (∀ s, bellmanQ r P γ (evalPol d) s (d' s) = bellmanOpt r P γ (evalPol d) s) →
+        (∀ s, evalPol d s ≤ evalPol d' s) ∧
+        (evalPol d = evalPol d' ↔ evalPol d = Vstar) ∧
+        (evalPol d ≠ Vstar → ∑ s, evalPol d s < ∑ s, evalPol d' s)) ∧
+      (∀ d : ℕ → S → A,
+        (∀ k s, bellmanQ r P γ (evalPol (d k)) s (d (k + 1) s) =
+          bellmanOpt r P γ (evalPol (d k)) s) →
+        ∃ k : ℕ, k ≤ Nat.card (S → A) ∧ evalPol (d k) = Vstar)) ∧
+    (∀ (π π' : S → A → ℝ) (μ : S → ℝ) (Vpi Vpi' : S → ℝ),
+      (∀ s a, 0 ≤ π s a) → (∀ s, ∑ a, π s a = 1) →
+      (∀ s a, 0 ≤ π' s a) → (∀ s, ∑ a, π' s a = 1) →
+      (∀ s, 0 ≤ μ s) → ∑ s, μ s = 1 →
+      bellmanPol r P γ π Vpi = Vpi →
+      bellmanPol r P γ π' Vpi' = Vpi' →
+      ∃! d : S → ℝ,
+        (∀ s', d s' = μ s' + γ * ∑ s, d s * ∑ a, π' s a * P s a s') ∧
+        (∀ s, 0 ≤ d s) ∧
+        (∑ s, d s = (1 - γ)⁻¹) ∧
+        (∑ s, μ s * Vpi' s = ∑ s, d s * ∑ a, π' s a * r s a) ∧
+        (∑ s, μ s * (Vpi' s - Vpi s) =
+          ∑ s, d s * ∑ a, π' s a * (bellmanQ r P γ Vpi s a - Vpi s)))
+
+theorem shapley_value_and_bondareva_shapley_core {n : ℕ} :
+    ((∀ v : Finset (Fin n) → ℝ, ∀ i : Fin n,
+        shapleyVal v i = (∑ σ : Equiv.Perm (Fin n), permMarg v σ i) / (n.factorial : ℝ)) ∧
+      (∀ v : Finset (Fin n) → ℝ, 1 ≤ n → v ∅ = 0 → ∑ i : Fin n, shapleyVal v i = v Finset.univ) ∧
+      (∀ (v : Finset (Fin n) → ℝ) (i j : Fin n),
+        (∀ S : Finset (Fin n), i ∉ S → j ∉ S → v (insert i S) = v (insert j S)) →
+        shapleyVal v i = shapleyVal v j) ∧
+      (∀ (v : Finset (Fin n) → ℝ) (i : Fin n),
+        (∀ S : Finset (Fin n), i ∉ S → v (insert i S) = v S) →
+        shapleyVal v i = 0) ∧
+      (∀ (v w : Finset (Fin n) → ℝ) (i : Fin n),
+        shapleyVal (fun S => v S + w S) i = shapleyVal v i + shapleyVal w i)) ∧
+    (∀ φ : (Finset (Fin n) → ℝ) → Fin n → ℝ,
+      1 ≤ n →
+      (∀ v, v ∅ = 0 → ∑ i : Fin n, φ v i = v Finset.univ) →
+      (∀ v i j, v ∅ = 0 →
+        (∀ S, i ∉ S → j ∉ S → v (insert i S) = v (insert j S)) → φ v i = φ v j) →
+      (∀ v i, v ∅ = 0 → (∀ S, i ∉ S → v (insert i S) = v S) → φ v i = 0) →
+      (∀ v w, v ∅ = 0 → w ∅ = 0 → ∀ i, φ (fun S => v S + w S) i = φ v i + φ w i) →
+      ∀ v, v ∅ = 0 → ∀ i : Fin n, φ v i = shapleyVal v i) ∧
+    (∀ v : Finset (Fin n) → ℝ, v ∅ = 0 → IsSupermodularGame v →
+      (∀ σ : Equiv.Perm (Fin n), InCore v (permMarg v σ)) ∧
+      (1 ≤ n → InCore v (shapleyVal v))) ∧
+    (∀ v : Finset (Fin n) → ℝ, v ∅ = 0 →
+      ((∃ x : Fin n → ℝ, InCore v x) ↔ IsBalancedGame v))
+
+theorem myerson_regular_bulow_klemperer_and_hungarian_full :
+    (∀ {B : ℝ} (F f x p : ℝ → ℝ),
+      0 < B → ContinuousOn f (Set.Icc 0 B) → (∀ v ∈ Set.Icc 0 B, 0 < f v) →
+      (∀ v ∈ Set.Icc 0 B, F v = ∫ t in (0 : ℝ)..v, f t) → F B = 1 →
+      O52.IsDSIC1D x p B → p 0 = 0 → IntervalIntegrable x MeasureTheory.volume 0 B →
+      ∫ v in (0 : ℝ)..B, p v * f v = ∫ v in (0 : ℝ)..B, virtualVal F f v * x v * f v) ∧
+    (∀ {B : ℝ} {n : ℕ} (F f : ℝ → ℝ) (rStar : ℝ),
+      0 < B → 1 ≤ n →
+      ContinuousOn f (Set.Icc 0 B) → (∀ v ∈ Set.Icc 0 B, 0 < f v) →
+      (∀ v ∈ Set.Icc 0 B, F v = ∫ t in (0 : ℝ)..v, f t) → F B = 1 →
+      MonotoneOn (virtualVal F f) (Set.Icc 0 B) →
+      rStar ∈ Set.Icc 0 B →
+      (∀ v ∈ Set.Icc 0 rStar, virtualVal F f v ≤ 0) →
+      (∀ v ∈ Set.Icc rStar B, 0 ≤ virtualVal F f v) →
+      (∀ (x p : ℝ → ℝ),
+        O52.IsDSIC1D x p B → p 0 ≤ 0 →
+        IntervalIntegrable x MeasureTheory.volume 0 B →
+        (∀ v ∈ Set.Icc 0 B, 0 ≤ x v ∧ x v ≤ 1) →
+        (∀ r ∈ Set.Icc 0 B, (n : ℝ) * ∫ v in r..B, x v * f v ≤ 1 - (F r) ^ n) →
+        (n : ℝ) * ∫ v in (0 : ℝ)..B, p v * f v ≤
+          (n : ℝ) * ∫ v in rStar..B, virtualVal F f v * (F v) ^ (n - 1) * f v)) ∧
+    (∀ {B : ℝ} {n : ℕ} (F f : ℝ → ℝ) (rStar : ℝ),
+      0 < B → 1 ≤ n →
+      ContinuousOn f (Set.Icc 0 B) → (∀ v ∈ Set.Icc 0 B, 0 < f v) →
+      (∀ v ∈ Set.Icc 0 B, F v = ∫ t in (0 : ℝ)..v, f t) → F B = 1 →
+      MonotoneOn (virtualVal F f) (Set.Icc 0 B) →
+      rStar ∈ Set.Icc 0 B →
+      (n : ℝ) * ∫ v in rStar..B, virtualVal F f v * (F v) ^ (n - 1) * f v ≤
+        ((n : ℝ) + 1) * ∫ v in (0 : ℝ)..B, virtualVal F f v * (F v) ^ n * f v) ∧
+    (∀ n : ℕ, 1 ≤ n →
+      (n : ℝ) * ∫ v in (1 / 2 : ℝ)..1, virtualVal id (fun _ => 1) v * v ^ (n - 1) * 1 =
+        O52.myersonRevOpt n ∧
+      ((n : ℝ) + 1) * ∫ v in (0 : ℝ)..1, virtualVal id (fun _ => 1) v * v ^ n * 1 =
+        O52.vickreyRevNoRes n) ∧
+    (∀ {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ),
+      ∃ (σStar : Equiv.Perm (Fin n)) (uStar vStar : Fin n → ℝ),
+        (∀ i j : Fin n, uStar i + vStar j ≤ C i j) ∧
+        (∀ i : Fin n, uStar i + vStar (σStar i) = C i (σStar i)) ∧
+        (∑ i : Fin n, uStar i) + (∑ j : Fin n, vStar j) =
+          O56.assignCost C (M53.permMat σStar) ∧
+        (∀ P : Matrix (Fin n) (Fin n) ℝ, M53.IsDoublyStoch P →
+          O56.assignCost C (M53.permMat σStar) ≤ O56.assignCost C P))
+
+theorem moreau_bellman_shapley_myerson_o57_witness :
+    (moreauEnv (fun x : ℝ => x ^ 2 / 2) 1 (fun x => x / 2) 2 = 1 ∧
+      IsProx (fun x : ℝ => 1 * (x ^ 2 / 2)) (fun x => x / 2) ∧
+      ((1 + 1 * (1 : ℝ))⁻¹) ^ (2 * 3) = (1 / 64 : ℝ)) ∧
+    (let maj3 : Finset (Fin 3) → ℝ := fun S => if 2 ≤ S.card then 1 else 0;
+      (∀ i : Fin 3, shapleyVal maj3 i = 1 / 3) ∧
+      ¬ IsBalancedGame maj3 ∧
+      ¬ (∃ x : Fin 3 → ℝ, InCore maj3 x)) ∧
+    (O52.myersonRevOpt 1 = 1 / 4 ∧ O52.vickreyRevNoRes 1 = 1 / 3 ∧
+      O52.myersonRevOpt 2 = 5 / 12 ∧ O52.vickreyRevNoRes 2 = 1 / 2 ∧
+      O52.myersonRevOpt 1 < O52.vickreyRevNoRes 1 ∧
+      O52.myersonRevOpt 2 < O52.vickreyRevNoRes 2) ∧
+    (let C : Matrix (Fin 3) (Fin 3) ℝ := ![![4, 1, 3], ![2, 0, 5], ![3, 2, 2]];
+      ∃ (σ : Equiv.Perm (Fin 3)) (u v : Fin 3 → ℝ),
+        (∀ i j : Fin 3, u i + v j ≤ C i j) ∧
+        (∑ i : Fin 3, u i) + (∑ j : Fin 3, v j) = O56.assignCost C (M53.permMat σ) ∧
+        O56.assignCost C (M53.permMat σ) = 5)
+
+```
 
 ### `D57` — D57 (`D-21` | NEW Level-2 Frontier — Opening Tier-21 Pillar `D`, 253rd Lean File!)
 *File*: `TheoryLab/NNSubRiemannian/D57LaSalleMehlerJacksonNoether.lean` (3142 lines | 4 theorems, 0 lemmas, 17 defs)
@@ -951,157 +1137,5 @@ theorem burgers_shadowing_ergodic_peskun_d56_witness :
      mhKernel π Q 1 0 = 1 / 2 ∧ barker 1 0 = 1 / 3 ∧
      TheoryLab.NNSubRiemannian.D45.dirichlet barker π f <
        TheoryLab.NNSubRiemannian.D45.dirichlet (mhKernel π Q) π f))
-
-```
-
-### `A56` — A56 (`A-20` | NEW Level-2 Frontier: Hyperbolic / Poincaré Ball & Gromov `2 log 2`-Hyperbolicity, Converse Cayley `O(n) \ {-1} → so(n)` [Closing `A55` Gap!] + Rodrigues & Quaternion
-*File*: `TheoryLab/NNSubRiemannian/A56HyperbolicQuaternionStiefelChebyshev.lean` (2527 lines | 5 theorems, 0 lemmas, 28 defs)
-
-**Definitions**: `arcoshR`, `lorentzInner`, `IsHyperboloid`, `hypDist`, `lorentzToPoincare`, `poincareToLorentz`, `poincareDist`, `IsGromovHyperbolic`, `eucDist2`, `starDist`, `cross3`, `hat3`, `rodrigues`, `Quat4`, `qMul`, `qNeg`, `qNormSq`, `quatToMat`, ... (+10 more)
-
-```lean
-theorem hyperbolic_lorentz_poincare_and_gromov :
-    (∀ {d : ℕ} (u v w : Fin (d + 1) → ℝ),
-      IsHyperboloid u → IsHyperboloid v → IsHyperboloid w →
-      lorentzInner u v ≤ -1 ∧
-      0 ≤ hypDist u v ∧ (hypDist u v = 0 ↔ u = v) ∧
-      hypDist u v = hypDist v u ∧
-      hypDist u w ≤ hypDist u v + hypDist v w) ∧
-    (∀ {d : ℕ} (u : Fin (d + 1) → ℝ), IsHyperboloid u →
-      ∑ i : Fin d, (lorentzToPoincare u i) ^ 2 < 1 ∧
-      poincareToLorentz (lorentzToPoincare u) = u) ∧
-    (∀ {d : ℕ} (x y : Fin d → ℝ),
-      ∑ i : Fin d, x i ^ 2 < 1 → ∑ i : Fin d, y i ^ 2 < 1 →
-      IsHyperboloid (poincareToLorentz x) ∧
-      lorentzToPoincare (poincareToLorentz x) = x ∧
-      hypDist (poincareToLorentz x) (poincareToLorentz y) = poincareDist x y) ∧
-    (∀ {d : ℕ} (u v z w : Fin (d + 1) → ℝ),
-      IsHyperboloid u → IsHyperboloid v → IsHyperboloid z → IsHyperboloid w →
-      Real.sinh (hypDist u z / 2) * Real.sinh (hypDist v w / 2) ≤
-        Real.sinh (hypDist u v / 2) * Real.sinh (hypDist z w / 2) +
-        Real.sinh (hypDist u w / 2) * Real.sinh (hypDist v z / 2)) ∧
-    (∀ {d : ℕ} (u v z w : Fin (d + 1) → ℝ),
-      IsHyperboloid u → IsHyperboloid v → IsHyperboloid z → IsHyperboloid w →
-      hypDist u z + hypDist v w ≤
-        max (hypDist u v + hypDist z w) (hypDist u w + hypDist z v) + 4 * Real.log 2) ∧
-    (∀ {k : ℕ} (w : Fin k → ℝ), (∀ i, 0 ≤ w i) → IsGromovHyperbolic (starDist w) 0) ∧
-    (∀ δ : ℝ, 0 ≤ δ → ¬ IsGromovHyperbolic eucDist2 δ)
-
-theorem converse_cayley_rodrigues_and_quaternion_so3 :
-    (∀ {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ),
-      Qᵀ * Q = 1 → IsUnit (1 + Q) →
-      let A := A55.cayley Q
-      Aᵀ = -A ∧ IsUnit (1 + A) ∧ A55.cayley A = Q ∧ Q.det = 1) ∧
-    (∀ u v : Fin 3 → ℝ,
-      (hat3 u)ᵀ = -hat3 u ∧
-      (hat3 u).mulVec v = cross3 u v ∧
-      hat3 u * hat3 v - hat3 v * hat3 u = hat3 (cross3 u v)) ∧
-    (∀ A : Matrix (Fin 3) (Fin 3) ℝ, Aᵀ = -A → ∃! u : Fin 3 → ℝ, hat3 u = A) ∧
-    (∀ (u : Fin 3 → ℝ) (θ θ₁ θ₂ : ℝ), u ⬝ᵥ u = 1 →
-      (∀ v : Fin 3 → ℝ, (rodrigues u θ).mulVec v =
-        Real.cos θ • v + Real.sin θ • cross3 u v + ((1 - Real.cos θ) * (u ⬝ᵥ v)) • u) ∧
-      (rodrigues u θ)ᵀ * rodrigues u θ = 1 ∧ (rodrigues u θ).det = 1 ∧
-      rodrigues u 0 = 1 ∧
-      rodrigues u θ₁ * rodrigues u θ₂ = rodrigues u (θ₁ + θ₂) ∧
-      (rodrigues u θ).mulVec u = u ∧
-      (rodrigues u θ).trace = 1 + 2 * Real.cos θ) ∧
-    (∀ p q : Quat4,
-      qNormSq (qMul p q) = qNormSq p * qNormSq q ∧
-      quatToMat (qMul p q) = quatToMat p * quatToMat q) ∧
-    (∀ q : Quat4, qNormSq q = 1 →
-      (quatToMat q)ᵀ * quatToMat q = 1 ∧ (quatToMat q).det = 1 ∧
-      (quatToMat q = 1 ↔ q = (1, 0, 0, 0) ∨ q = (-1, 0, 0, 0))) ∧
-    (∀ q₁ q₂ : Quat4, qNormSq q₁ = 1 → qNormSq q₂ = 1 →
-      (quatToMat q₁ = quatToMat q₂ ↔ q₁ = q₂ ∨ q₁ = qNeg q₂)) ∧
-    (∀ (u : Fin 3 → ℝ) (θ : ℝ), u ⬝ᵥ u = 1 →
-      quatToMat (Real.cos (θ / 2), Real.sin (θ / 2) * u 0,
-        Real.sin (θ / 2) * u 1, Real.sin (θ / 2) * u 2) = rodrigues u θ)
-
-theorem stiefel_and_grassmannian_geometry :
-    (∀ {n p : ℕ} (U G H Z : Matrix (Fin n) (Fin p) ℝ),
-      IsStiefel U →
-      IsStiefelTan U (stiefelProj U G) ∧
-      stiefelProj U (stiefelProj U G) = stiefelProj U G ∧
-      frobInner (stiefelProj U G) H = frobInner G (stiefelProj U H) ∧
-      (IsStiefelTan U Z →
-        frobInner (G - stiefelProj U G) Z = 0 ∧
-        frobInner G Z = frobInner (stiefelProj U G) Z) ∧
-      frobNormSq G = frobNormSq (stiefelProj U G) + frobNormSq (G - stiefelProj U G)) ∧
-    (∀ {n p : ℕ} (Q W : Matrix (Fin n) (Fin p) ℝ) (S : Matrix (Fin p) (Fin p) ℝ),
-      IsStiefel Q → IsStiefel W → S.IsHermitian →
-      (∀ v : Fin p → ℝ, 0 ≤ v ⬝ᵥ S.mulVec v) →
-      frobNormSq (Q - Q * S) ≤ frobNormSq (W - Q * S) ∧
-      ((∀ v : Fin p → ℝ, v ≠ 0 → 0 < v ⬝ᵥ S.mulVec v) →
-        (frobNormSq (Q - Q * S) = frobNormSq (W - Q * S) ↔ W = Q))) ∧
-    (∀ {n p : ℕ} (U V : Matrix (Fin n) (Fin p) ℝ) (R : Matrix (Fin p) (Fin p) ℝ),
-      Rᵀ * R = 1 → (U * R) * (U * R)ᵀ = U * Uᵀ) ∧
-    (∀ {n p : ℕ} (U V : Matrix (Fin n) (Fin p) ℝ),
-      IsStiefel U → IsStiefel V →
-      (U * Uᵀ = V * Vᵀ ↔ ∃ R : Matrix (Fin p) (Fin p) ℝ, Rᵀ * R = 1 ∧ V = U * R)) ∧
-    (∀ {n p : ℕ} (U V W : Matrix (Fin n) (Fin p) ℝ),
-      IsStiefel U → IsStiefel V → IsStiefel W →
-      grassDistSq U V = (p : ℝ) - frobNormSq (Uᵀ * V) ∧
-      0 ≤ grassDistSq U V ∧ grassDistSq U V ≤ (p : ℝ) ∧
-      (grassDistSq U V = 0 ↔ U * Uᵀ = V * Vᵀ) ∧
-      (grassDistSq U V = (p : ℝ) ↔ Uᵀ * V = 0) ∧
-      Real.sqrt (grassDistSq U W) ≤ Real.sqrt (grassDistSq U V) + Real.sqrt (grassDistSq V W)) ∧
-    (∀ {n p : ℕ} (U Z : Matrix (Fin n) (Fin p) ℝ),
-      IsStiefel U → IsStiefelTan U Z →
-      let Vpart := U * (Uᵀ * Z)
-      let Hpart := Z - Vpart
-      Z = Vpart + Hpart ∧ (Uᵀ * Z)ᵀ = -(Uᵀ * Z) ∧ Uᵀ * Hpart = 0 ∧
-      frobInner Vpart Hpart = 0)
-
-theorem chebyshev_minimax_and_christoffel_darboux :
-    (∀ (n : ℕ) (θ : ℝ), (chebT n).eval (Real.cos θ) = Real.cos ((n : ℝ) * θ)) ∧
-    (∀ n : ℕ, 1 ≤ n →
-      (chebT n).natDegree = n ∧ (chebT n).leadingCoeff = (2 : ℝ) ^ (n - 1) ∧
-      (∀ x ∈ Set.Icc (-1 : ℝ) 1, |(chebT n).eval x| ≤ 1) ∧
-      (∀ k : ℕ, k ≤ n → (chebT n).eval (Real.cos ((k : ℝ) * Real.pi / n)) = (-1 : ℝ) ^ k)) ∧
-    (∀ (n : ℕ) (p : Polynomial ℝ), 1 ≤ n → p.Monic → p.natDegree = n →
-      (∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 / (2 : ℝ) ^ (n - 1) ≤ |p.eval x|) ∧
-      ((∀ x ∈ Set.Icc (-1 : ℝ) 1, |p.eval x| ≤ 1 / (2 : ℝ) ^ (n - 1)) →
-        p = Polynomial.C (1 / (2 : ℝ) ^ (n - 1)) * chebT n)) ∧
-    (∀ (n : ℕ) (p : Polynomial ℝ) (y : ℝ), 1 ≤ n → p.natDegree ≤ n →
-      (∀ x ∈ Set.Icc (-1 : ℝ) 1, |p.eval x| ≤ 1) → 1 ≤ |y| →
-      |p.eval y| ≤ |(chebT n).eval y|) ∧
-    (∀ (α β : ℕ → ℝ) (h0 : ℝ), 0 < h0 → (∀ k : ℕ, 0 < β (k + 1)) →
-      ∀ (n : ℕ) (x y : ℝ),
-        (x - y) * ∑ k ∈ Finset.range (n + 1),
-            (orthPoly α β k).eval x * (orthPoly α β k).eval y / orthNorm h0 β k =
-          ((orthPoly α β (n + 1)).eval x * (orthPoly α β n).eval y -
-            (orthPoly α β n).eval x * (orthPoly α β (n + 1)).eval y) / orthNorm h0 β n) ∧
-    (∀ (α β : ℕ → ℝ) (h0 : ℝ), 0 < h0 → (∀ k : ℕ, 0 < β (k + 1)) →
-      ∀ (n : ℕ) (x : ℝ),
-        0 < ∑ k ∈ Finset.range (n + 1), ((orthPoly α β k).eval x) ^ 2 / orthNorm h0 β k ∧
-        ∑ k ∈ Finset.range (n + 1), ((orthPoly α β k).eval x) ^ 2 / orthNorm h0 β k =
-          ((orthPoly α β (n + 1)).derivative.eval x * (orthPoly α β n).eval x -
-            (orthPoly α β n).derivative.eval x * (orthPoly α β (n + 1)).eval x) /
-              orthNorm h0 β n ∧
-        ((orthPoly α β (n + 1)).eval x = 0 → (orthPoly α β (n + 1)).derivative.eval x ≠ 0)) ∧
-    (∀ (N i j : ℕ), 1 ≤ N → i < N → j < N →
-      ∑ k : Fin N,
-        (chebT i).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / (2 * N))) *
-        (chebT j).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / (2 * N))) =
-        if i = j then (if i = 0 then (N : ℝ) else (N : ℝ) / 2) else 0)
-
-theorem hyperbolic_quat_stiefel_cheb_a56_witness :
-    (let x : Fin 1 → ℝ := ![1 / 2]
-     poincareToLorentz x = ![5 / 3, 4 / 3] ∧
-     hypDist (Fin.cons 1 (fun _ => 0)) (poincareToLorentz x) = Real.log 3) ∧
-    (let e2 : Fin 3 → ℝ := ![0, 0, 1]
-     rodrigues e2 (Real.pi / 2) = ![![0, -1, 0], ![1, 0, 0], ![0, 0, 1]] ∧
-     quatToMat (Real.sqrt 2 / 2, 0, 0, Real.sqrt 2 / 2) = rodrigues e2 (Real.pi / 2) ∧
-     (rodrigues e2 (Real.pi / 2)).trace = 1) ∧
-    (let U : Matrix (Fin 3) (Fin 1) ℝ := ![![1], ![0], ![0]]
-     let V : Matrix (Fin 3) (Fin 1) ℝ := ![![0], ![1], ![0]]
-     grassDistSq U V = 1) ∧
-    ((chebT 2).eval 1 = 1 ∧ (chebT 2).eval 0 = -1 ∧ (chebT 2).eval (-1) = 1 ∧
-     (chebT 2).eval 2 = 7 ∧
-     (∑ k : Fin 2,
-       (chebT 1).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) *
-       (chebT 0).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) = 0) ∧
-     (∑ k : Fin 2,
-       (chebT 1).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) ^ 2 = 1))
 
 ```
