@@ -3915,7 +3915,7 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
       simp [g₂, hμ_sum v]
     have htot_len : ∑ ω : Fin k → Fin (T + 1) → α,
         stackProb μ ω * ((mtRun vbl isBad ω T).1.length : ℝ) ≤ (m : ℝ) / (d : ℝ) := by
-      have hcnt_sum : ∀ ω, ((mtRun vbl isBad ω T).1.length : ℝ) =
+      have hcnt_sum : ∀ (ω : Fin k → Fin (T + 1) → α), ((mtRun vbl isBad ω T).1.length : ℝ) =
           ∑ i : Fin m, (((mtRun vbl isBad ω T).1.count i : ℕ) : ℝ) := by
         intro ω; exact_mod_cast (by
           have hl : ∀ (xs : List (Fin m)), xs.length = ∑ i : Fin m, xs.count i := by
