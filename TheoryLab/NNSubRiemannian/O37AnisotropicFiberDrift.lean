@@ -1685,10 +1685,10 @@ theorem fderiv_proj_eq_vertProj_and_fderiv2_horiz_eq_zero
       have hfd0 : HasFDerivAt (fun θ => inner ℝ (projP θ - θ) (v θ)) 0 z :=
         (hasFDerivAt_const (𝕜 := ℝ) (0 : ℝ) z).congr_of_eventuallyEq hzero_ev
       have heq := congrArg (fun L : E →L[ℝ] ℝ => L u) (hfd1.unique hfd0)
-      simp only [fderivInnerCLM_apply, ContinuousLinearMap.prod_apply,
-        ContinuousLinearMap.sub_apply, Pi.sub_apply, id_eq, ContinuousLinearMap.zero_apply,
-        hprojPz, sub_self, inner_zero_left, add_zero, hvz] at heq
-      rw [hprojPz, sub_self, inner_zero_left, zero_add] at heq
+      simp only [ContinuousLinearMap.comp_apply, fderivInnerCLM_apply,
+        ContinuousLinearMap.prod_apply, ContinuousLinearMap.sub_apply,
+        ContinuousLinearMap.id_apply, Pi.sub_apply, id_eq,
+        ContinuousLinearMap.zero_apply, hprojPz, sub_self, inner_zero_left, zero_add, hvz] at heq
       exact heq
     have hdiff_mem : fderiv ℝ projP z u - vertProj Φ z u ∈ vertSpace Φ z :=
       (vertSpace Φ z).sub_mem (hmem u) (vertProj_mem_vertSpace Φ z u)
@@ -3557,7 +3557,9 @@ lemma step_decomp_fiber_local {P N : ℕ}
         _ ≤ M₂ * (M₁ * cm + M₂ * cm ^ 2) * (1 + cm) * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2) := by
             have hcc : 0 ≤ M₂ * (M₁ * cm + M₂ * cm ^ 2) := by positivity [sp.hM₁, sp.hM₂, hcm]
             rw [show M₂ * ((M₁ * cm + M₂ * cm ^ 2) * η) * (‖δ‖ + cm * η) =
-                M₂ * (M₁ * cm + M₂ * cm ^ 2) * (η * ‖δ‖ + cm * η ^ 2) by ring, mul_assoc]
+                M₂ * (M₁ * cm + M₂ * cm ^ 2) * (η * ‖δ‖ + cm * η ^ 2) by ring,
+              show M₂ * (M₁ * cm + M₂ * cm ^ 2) * (1 + cm) * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2) =
+                M₂ * (M₁ * cm + M₂ * cm ^ 2) * ((1 + cm) * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2)) by ring]
             apply mul_le_mul_of_nonneg_left _ hcc
             have t1 : η * ‖δ‖ ≤ ‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2 := by
               linarith only [pow_nonneg (norm_nonneg δ) 3, sq_nonneg η]
@@ -3584,7 +3586,9 @@ lemma step_decomp_fiber_local {P N : ℕ}
               (by positivity [sp.hM₃, hMf_nn])
         _ ≤ M₃ * Mf * (2 + 2 * cm ^ 2) * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2) := by
             rw [show M₃ * (Mf * ‖δ‖) * (2 * ‖δ‖ ^ 2 + 2 * cm ^ 2 * η ^ 2) =
-                M₃ * Mf * (2 * ‖δ‖ ^ 3 + 2 * cm ^ 2 * (‖δ‖ * η ^ 2)) by ring, mul_assoc]
+                M₃ * Mf * (2 * ‖δ‖ ^ 3 + 2 * cm ^ 2 * (‖δ‖ * η ^ 2)) by ring,
+              show M₃ * Mf * (2 + 2 * cm ^ 2) * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2) =
+                M₃ * Mf * ((2 + 2 * cm ^ 2) * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2)) by ring]
             apply mul_le_mul_of_nonneg_left _ (mul_nonneg sp.hM₃ hMf_nn)
             have t1 : 2 * ‖δ‖ ^ 3 ≤ 2 * (‖δ‖ ^ 3 + η * ‖δ‖ + η ^ 2) := by
               linarith only [mul_nonneg hη0 (norm_nonneg δ), sq_nonneg η]
@@ -4232,7 +4236,7 @@ lemma step_decomp_u_local {P N : ℕ}
       have hf : fderiv ℝ Φ θt (horizField Φ (matVec (B - 1) rθ - ξ) θ) =
           A - (B1 + B2 + fderiv ℝ Φ zp (horizField Φ ξ zp)) := by
         rw [horizField_sub hd_θ (matVec (B - 1) rθ) ξ, map_sub]
-        dsimp [A, B1, B2]; rw [map_sub, ContinuousLinearMap.sub_apply]; abel
+        dsimp [A, B1, B2]; rw [map_sub]; abel
       dsimp [Wu, gNoise]
       change -(η • matVec K⁻¹ (fderiv ℝ Φ θt (horizField Φ (matVec (B - 1) rθ - ξ) θ))) - η • ξ =
         -(η • matVec K⁻¹ (A - (B1 + B2)))
@@ -5109,7 +5113,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
         rwa [div_mul_cancel₀ _ (by positivity)] at this
       rw [htraj0, hz_const _ hkT, sub_self, norm_zero]
       have hlog_nn : 0 ≤ Real.log η⁻¹ := by
-        have h4 : 4 ≤ η⁻¹ := by rw [le_inv_comm₀ (by norm_num : (0 : ℝ) < 4) hη0]; linarith
+        have h4 : 4 ≤ η⁻¹ := by rw [le_inv_comm₀ (by norm_num : (0 : ℝ) < 4) hη0]; linarith only [hη1]
         exact le_trans (by norm_num : (0 : ℝ) ≤ 1)
           (by simpa [Real.log_exp] using Real.log_le_log (Real.exp_pos 1) (exp_one_le_four.trans h4))
       positivity
@@ -5124,10 +5128,10 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
     have hhi := ntkMatrix_quad_le hd0 (sp.hΦ_d1 (z 0) hz0) (basisVec ⟨0, hN_pos⟩).ofLp
     have hdot1 : dotProduct (basisVec ⟨0, hN_pos⟩).ofLp (basisVec ⟨0, hN_pos⟩).ofLp = 1 := by
       simp [basisVec, dotProduct, Pi.single_apply]
-    have hsq : κ ≤ M₁ ^ 2 := by nlinarith
+    have hsq : κ ≤ M₁ ^ 2 := by rw [hdot1, mul_one, mul_one] at hlo hhi; exact hlo.trans hhi
     by_contra hle; push_neg at hle
     have h0 : M₁ = 0 := le_antisymm hle sp.hM₁
-    nlinarith [sp.hκ]
+    rw [h0, zero_pow (by norm_num : 2 ≠ 0)] at hsq; linarith only [sp.hκ, hsq]
   -- All η-independent geometric, momentum, variance, and Grönwall constants.
   let G : ℝ := M₁ * (CB + Cξ) + 1
   let cm : ℝ := (β / (1 - β)) * G
@@ -5188,7 +5192,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
   -- Nonnegativity & positivity facts.
   have hG_pos : 0 < G := by dsimp [G]; positivity [sp.hM₁, sh.hCB_nn, sh.hCξ_nn]
   have hcm_nn : 0 ≤ cm := by
-    dsimp [cm]; exact mul_nonneg (div_nonneg hβ0 (by linarith)) hG_pos.le
+    dsimp [cm]; exact mul_nonneg (div_nonneg hβ0 (by linarith only [hβ1])) hG_pos.le
   have hMf_pos : 0 < Mf := by dsimp [Mf]; positivity [hM₁_pos, sp.hκ]
   have hCg1_nn : 0 ≤ Cg1 := by dsimp [Cg1]; positivity [sp.hM₂, sh.hCB_nn, sh.hCξ_nn, hcm_nn]
   have hcu_nn : 0 ≤ cu := by dsimp [cu]; positivity [sp.hκ]
@@ -5237,6 +5241,17 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
       positivity [h1, h2, hCΛ_nn, hCu_pos.le, hLΛ_nn, hLz_nn, hCE_pos.le, h3, h4, sh.hCξ_nn, sp.hT.le]
     dsimp [Cz]
     exact add_pos_of_nonneg_of_pos (mul_nonneg h5 (Real.exp_pos _).le) one_pos
+  have hCbase_nn : 0 ≤ Cbase := by
+    have h1 : 0 ≤ CMzT := mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+    have h2 : 0 ≤ CMLT := mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+    have h3 : 0 ≤ CdetU := by
+      dsimp [CdetU]
+      positivity [hCdu_nn, hCu_pos.le, hcu_nn, hCE_pos.le, sp.hT.le, sh.hCξ_nn, hCWu_nn, hCδ_pos.le, sp.hM₁]
+    have h4 : 0 ≤ CdetZ := by
+      dsimp [CdetZ]
+      positivity [hCdzErr_nn, hCδ_pos.le, hcu_nn, hCE_pos.le, sp.hT.le]
+    dsimp [Cbase]
+    positivity [h1, h2, hCΛ_nn, hCu_pos.le, hLΛ_nn, hLz_nn, hCE_pos.le, h3, h4, sh.hCξ_nn, sp.hT.le]
   have hCT_pos : 0 < CT := by dsimp [CT]; positivity [hcm_nn, hCδ_pos, hCz_pos]
   -- Handle `P = 0` trivially (parameter space is a singleton).
   by_cases hP0 : P = 0
@@ -5328,7 +5343,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
       ((min_le_right _ _).trans (min_le_left _ _))))
     have hm := mul_le_mul_of_nonneg_right h (show 0 ≤ M₁ ^ 2 + 1 by positivity)
     rw [one_div_mul_cancel (by positivity)] at hm
-    nlinarith
+    linarith only [hm, hη0]
   have hlog_b := sqrt_eta_log_bounds hδ₀_pos hη0 hη_q hη_d4
   set s := Real.sqrt (η * Real.log η⁻¹)
   have hlog_ge1 : 1 ≤ Real.log η⁻¹ := hlog_b.1
@@ -5337,10 +5352,11 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
   have hs_pos : 0 < s := Real.sqrt_pos.mpr (by positivity)
   have hs_sq : s ^ 2 = η * Real.log η⁻¹ := Real.sq_sqrt (by positivity)
   have hη_le_s : η ≤ s := by
-    have h1 : η ≤ η * Real.log η⁻¹ := by nlinarith
+    have h1 : η ≤ η * Real.log η⁻¹ := by simpa only [mul_one] using mul_le_mul_of_nonneg_left hlog_ge1 hη0.le
     have hs1 : s ≤ 1 := hs_le.trans (min_le_left _ _)
     have h2 : η ≤ s ^ 2 := by rw [hs_sq]; exact h1
-    nlinarith
+    have hs2_s : s ^ 2 ≤ s := by simpa only [sq, mul_one] using mul_le_mul_of_nonneg_left hs1 hs_pos.le
+    exact h2.trans hs2_s
   -- Step-level radii `Rr = Cr * s`, `Rδ = Cδ * s`, `Rz = Cz * s`.
   let Rr : ℝ := Cr * s
   let Rδ : ℝ := Cδ * s
@@ -5358,7 +5374,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
     have hm := mul_le_mul_of_nonneg_right hd hD_pos.le
     calc δ₀ * Dsum ≤ ρ / (2 * Dsum) * Dsum := hm
       _ = ρ / 2 := by field_simp
-      _ < ρ := by linarith [sp.hρ]
+      _ < ρ := by linarith only [sp.hρ]
   have hδ0_small : M₂ * (Cδ + (1 + LprojP₁) * G + 1) * δ₀ ≤ Real.sqrt κ / 2 := by
     have h : δ₀ ≤ Real.sqrt κ / (4 * (M₂ * (Cδ + (1 + LprojP₁) * G + 1) + 1)) :=
       (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
@@ -5370,7 +5386,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
           exact mul_le_mul_of_nonneg_right (by linarith only []) hδ₀_pos.le
       _ ≤ Real.sqrt κ / 4 := by
           refine hm.trans (le_of_eq ?_); field_simp
-      _ ≤ Real.sqrt κ / 2 := by linarith [Real.sqrt_nonneg κ]
+      _ ≤ Real.sqrt κ / 2 := by linarith only [Real.sqrt_nonneg κ]
   have hδ0_d1 : (Cδ + (1 + LprojP₁) * G + 1) * δ₀ ≤ 1 := by
     have h : δ₀ ≤ 1 / (2 * (Cδ + (1 + LprojP₁) * G + 1)) :=
       (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
@@ -5475,8 +5491,8 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
       have h2 := hKstar_hi 0 (Nat.zero_le K) (basisVec ⟨0, hN_pos⟩).ofLp
       have hd1 : dotProduct (basisVec ⟨0, hN_pos⟩).ofLp (basisVec ⟨0, hN_pos⟩).ofLp = 1 := by
         simp [basisVec, dotProduct, Pi.single_apply]
-      nlinarith
-    nlinarith
+      rw [hd1, mul_one, mul_one] at this h2; exact this.trans h2
+    exact (mul_le_mul_of_nonneg_left hκ_le hη0.le).trans hη_M1
   -- Shorthand accessors for `o37TrackState`, `shd`, `projAt`, `uAt`, `gNoiseAt`, `WuAt`, `ΛAt`.
   let st := o37TrackState Φ projP y z sh.B sh.ξ η β G Rr Rδ Rz CE
   let good : ∀ n, (Fin n → Ω₀) → Prop := fun n p => (st n p).2
@@ -5559,9 +5575,10 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
         exact norm_add_le _ _
       have hle : Rδ + Rz ≤ δ₀ * Dsum := by
         dsimp [Rδ, Rz, Dsum]
-        have : (Cδ + Cz) * s ≤ (Cδ + Cz) * δ₀ := mul_le_mul_of_nonneg_left hs_le (by positivity)
-        nlinarith [hcm_nn, hG_pos.le, hδ₀_pos]
-      linarith
+        have h1 : (Cδ + Cz) * s ≤ (Cδ + Cz) * δ₀ := mul_le_mul_of_nonneg_left hs_le (by positivity [hCδ_pos, hCz_pos])
+        have h2 : 0 ≤ (cm + G + 1) * δ₀ := mul_nonneg (by linarith only [hcm_nn, hG_pos]) hδ₀_pos.le
+        linarith only [h1, h2]
+      linarith only [htri, hδ, hz, hle, hδ0_ρ]
     have hθ_tube : ∃ t ∈ Set.Icc 0 T, ‖(traj n p).1 - z t‖ < ρ := by
       refine ⟨(n : ℝ) * η ^ 2, hnt, ?_⟩
       have htri : ‖(traj n p).1 - z ((n : ℝ) * η ^ 2)‖ ≤
@@ -5575,7 +5592,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
         have h2 : (Cδ + Cz) * s ≤ (Cδ + Cz) * δ₀ := mul_le_mul_of_nonneg_left hs_le (by positivity)
         have h3 : 0 ≤ (G + 1) * δ₀ := mul_nonneg (by linarith only [hG_pos]) hδ₀_pos.le
         linarith only [h1, h2, h3]
-      linarith
+      linarith only [htri, hsh, hδ, hz, hle, hδ0_ρ]
     have hzp_tube := sp.hprojP_inTube _ hθt_tube
     have hd_θ := (sp.hΦ_C2 _ hθ_tube).differentiableAt (by norm_num)
     have hd_θt := (sp.hΦ_C2 _ hθt_tube).differentiableAt (by norm_num)
@@ -5588,15 +5605,15 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
         have t2 : 0 ≤ ((1 + LprojP₁) * G + 1) * δ₀ :=
           mul_nonneg (by linarith only [mul_nonneg (by linarith only [sp.hLprojP₁] : 0 ≤ 1 + LprojP₁) hG_pos.le]) hδ₀_pos.le
         linarith only [t1, t2]
-      linarith
+      linarith only [hδ, this, hδ0_d1]
     have hδ_sm : M₂ * ‖shd n p - zpAt n p‖ ≤ Real.sqrt κ / 2 := by
       have h1 : ‖shd n p - zpAt n p‖ ≤ (Cδ + (1 + LprojP₁) * G + 1) * δ₀ := by
         have t1 : Rδ ≤ Cδ * δ₀ := mul_le_mul_of_nonneg_left hs_le hCδ_pos.le
         have t2 : 0 ≤ ((1 + LprojP₁) * G + 1) * δ₀ :=
           mul_nonneg (by linarith only [mul_nonneg (by linarith only [sp.hLprojP₁] : 0 ≤ 1 + LprojP₁) hG_pos.le]) hδ₀_pos.le
         have hR : Rδ ≤ (Cδ + (1 + LprojP₁) * G + 1) * δ₀ := by linarith only [t1, t2]
-        linarith
-      exact (mul_le_mul_of_nonneg_left h1 sp.hM₂).trans (by linarith [hδ0_small])
+        linarith only [hδ, hR]
+      exact (mul_le_mul_of_nonneg_left h1 sp.hM₂).trans (by simpa only [mul_assoc] using hδ0_small)
     have hdb := delta_vs_res_bounds sp hθt_tube hδ_sm
     have hrθ_1 : ‖Φ (traj n p).1 - y‖ ≤ 1 := by
       have hdiff : ‖(Φ (traj n p).1 - y) - (Φ (shd n p) - y)‖ ≤ (M₁ * cm + M₂ * cm ^ 2) * η := by
@@ -5613,21 +5630,28 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
               add_le_add (mul_le_mul_of_nonneg_left hsh sp.hM₁)
                 (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hsh 2) sp.hM₂)
           _ ≤ (M₁ * cm + M₂ * cm ^ 2) * η := by
-              have : η ^ 2 ≤ η := by nlinarith
-              nlinarith [mul_nonneg sp.hM₂ (sq_nonneg cm)]
+              have hη2 : η ^ 2 ≤ η := by simpa only [sq, mul_one] using mul_le_mul_of_nonneg_left hη_1 hη0.le
+              have hm2 := mul_le_mul_of_nonneg_left hη2 (mul_nonneg sp.hM₂ (sq_nonneg cm))
+              have hrew1 : M₁ * (cm * η) + M₂ * (cm * η) ^ 2 = M₁ * cm * η + M₂ * cm ^ 2 * η ^ 2 := by ring
+              have hrew2 : (M₁ * cm + M₂ * cm ^ 2) * η = M₁ * cm * η + M₂ * cm ^ 2 * η := by ring
+              linarith only [hm2, hrew1, hrew2]
       have htri : ‖Φ (traj n p).1 - y‖ ≤ ‖Φ (shd n p) - y‖ + ‖(Φ (traj n p).1 - y) - (Φ (shd n p) - y)‖ := by
         have := norm_add_le (Φ (shd n p) - y) ((Φ (traj n p).1 - y) - (Φ (shd n p) - y)); simpa using this
       have hsum : Mf * Rδ + (M₁ * cm + M₂ * cm ^ 2) * η ≤ (Mf * Cδ + M₁ * cm + M₂ * cm ^ 2) * δ₀ := by
         dsimp [Rδ]
-        have h1 : Mf * (Cδ * s) ≤ Mf * Cδ * δ₀ := by nlinarith [hMf_pos, hCδ_pos, hs_le]
+        have h1 : Mf * (Cδ * s) ≤ Mf * Cδ * δ₀ := by
+          rw [← mul_assoc]; exact mul_le_mul_of_nonneg_left hs_le (mul_nonneg hMf_pos.le hCδ_pos.le)
         have h2 : (M₁ * cm + M₂ * cm ^ 2) * η ≤ (M₁ * cm + M₂ * cm ^ 2) * δ₀ :=
           mul_le_mul_of_nonneg_left hη_le_δ0 (by positivity [sp.hM₁, sp.hM₂, hcm_nn])
-        linarith
-      linarith [hdb.2.1]
+        linarith only [h1, h2]
+      have hMr : Mf * ‖shd n p - zpAt n p‖ ≤ Mf * Rδ := mul_le_mul_of_nonneg_left hδ hMf_pos.le
+      linarith only [htri, hdb.2.1, hMr, hdiff, hsum, hδ0_rθ]
     have hu_r : ‖uAt n p‖ ≤ κ⁻¹ * ‖Φ (shd n p) - y‖ := by
       simpa [uAt, hmat_eq] using hdb.2.2.1
     have hu_Cu : ‖uAt n p‖ ≤ Cu * s :=
-      hu_r.trans (by dsimp [Cu, Rr]; nlinarith [inv_nonneg.mpr sp.hκ.le])
+      hu_r.trans (by
+        have h := mul_le_mul_of_nonneg_left hr (inv_nonneg.mpr sp.hκ.le)
+        simpa only [Cu, Rr, mul_assoc] using h)
     have hu_1 : ‖uAt n p‖ ≤ 1 := hu_Cu.trans ((mul_le_mul_of_nonneg_left hs_le hCu_pos.le).trans hδ0_u)
     have hδ_u : ‖shd n p - zpAt n p‖ ≤ cu * ‖uAt n p‖ := by
       have hKu : matVec (ntkMatrix Φ (zpAt n p)) (uAt n p) = Φ (shd n p) - y := by
@@ -5636,7 +5660,9 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
       have hKu_le := norm_matVec_spd_le hK_spd (sq_nonneg M₁)
         (ntkMatrix_quad_le hd_zp (sp.hΦ_d1 _ hzp_tube)) (uAt n p)
       rw [hKu] at hKu_le
-      exact hdb.1.trans (by dsimp [cu]; nlinarith [Real.sqrt_nonneg κ, sp.hκ])
+      exact hdb.1.trans (by
+        have h := mul_le_mul_of_nonneg_left hKu_le (show 0 ≤ 2 / Real.sqrt κ by positivity [sp.hκ])
+        simpa only [cu, mul_assoc] using h)
     exact ⟨hm, hr, hδ, hz, hθ_tube, hθt_tube, hd_θ, hd_θt, hd_zp, hmat_eq, hK_spd,
       hsh, hrθ_1, hδ_1, hδ_sm, hu_r, hu_Cu, hu_1, hδ_u⟩
   -- Helper: bound on `g`, `gNoise`, `Wu` under `good n p`.
@@ -5675,11 +5701,11 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
       rw [hgeq]
       have := (norm_horizField_le hd_θ (sp.hΦ_d1 _ hθ_t) _).trans
         (mul_le_mul_of_nonneg_left ha_le sp.hM₁)
-      dsimp [G]; linarith
+      dsimp [G]; linarith only [this]
     have hg0_le : ‖g0‖ ≤ G0 := by
       have := (norm_horizField_le hd_zp (sp.hΦ_d1 _ hzp_t) _).trans
         (mul_le_mul_of_nonneg_left ha_le sp.hM₁)
-      dsimp [G0, G]; linarith
+      dsimp [G0, G]; linarith only [this]
     have hg0_orth : g0 ∈ (vertSpace Φ (zpAt n p))ᗮ := by
       rw [Submodule.mem_orthogonal]; intro v hv
       rw [real_inner_comm, inner_horizField_eq_inner_fderiv _ hd_zp v,
@@ -5688,12 +5714,14 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
       rw [hgeq]
       have hθzp : ‖(traj n p).1 - zpAt n p‖ ≤ ‖shd n p - zpAt n p‖ + cm * η := by
         rw [show (traj n p).1 - zpAt n p = ((traj n p).1 - shd n p) + (shd n p - zpAt n p) by abel]
-        exact (norm_add_le _ _).trans (by linarith)
+        exact (norm_add_le _ _).trans (by linarith only [hsh])
       calc _ ≤ M₂ * ‖matVec (sh.B ω₀) rθ - sh.ξ ω₀‖ * ‖(traj n p).1 - zpAt n p‖ :=
             sp.hX_lip _ _ _ hθ_t hzp_t
         _ ≤ M₂ * (CB + Cξ) * ((1 + cm) * (‖shd n p - zpAt n p‖ + η)) :=
             mul_le_mul (mul_le_mul_of_nonneg_left ha_le sp.hM₂)
-              (by nlinarith [norm_nonneg (shd n p - zpAt n p), hcm_nn, hη0])
+              (by
+                have h1 : 0 ≤ cm * ‖shd n p - zpAt n p‖ := mul_nonneg hcm_nn (norm_nonneg _)
+                linarith only [hθzp, h1, hη0])
               (norm_nonneg _) (mul_nonneg sp.hM₂ (add_nonneg sh.hCB_nn sh.hCξ_nn))
         _ = Cg1 * (‖shd n p - zpAt n p‖ + η) := by dsimp [Cg1]; ring
     have hstep_t : shadowParam (momStep Φ y sh.B sh.ξ η β (traj n p) ω₀).1
@@ -5711,11 +5739,12 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
           (by rw [norm_neg, norm_smul, Real.norm_of_nonneg hη0.le]))
       have hle : Rδ + Rz + η * G ≤ δ₀ * Dsum := by
         dsimp [Rδ, Rz, Dsum]
-        have h1 : (Cδ + Cz) * s ≤ (Cδ + Cz) * δ₀ := mul_le_mul_of_nonneg_left hs_le (by positivity)
-        have h2 : η * G ≤ G * δ₀ := by nlinarith [hη_le_δ0, hG_pos]
-        nlinarith [hcm_nn, hδ₀_pos]
-      have : η * ‖g‖ ≤ η * G := mul_le_mul_of_nonneg_left hg_le hη0.le
-      linarith
+        have h1 : (Cδ + Cz) * s ≤ (Cδ + Cz) * δ₀ := mul_le_mul_of_nonneg_left hs_le (by positivity [hCδ_pos, hCz_pos])
+        have h2 : η * G ≤ G * δ₀ := (mul_le_mul_of_nonneg_right hη_le_δ0 hG_pos.le).trans_eq (mul_comm _ _)
+        have h3 : 0 ≤ (cm + 1) * δ₀ := mul_nonneg (by linarith only [hcm_nn]) hδ₀_pos.le
+        linarith only [h1, h2, h3]
+      have hηg : η * ‖g‖ ≤ η * G := mul_le_mul_of_nonneg_left hg_le hη0.le
+      linarith only [htri, hδ_le, hz_le, hηg, hle, hδ0_ρ]
     have hWu_le : ‖WuAt n p ω₀‖ ≤ CWu * η * (‖shd n p - zpAt n p‖ + η) := by
       have hu := step_decomp_u_local sp hη0.le hη_1 hcm_nn sh.hCB_nn sh.hCξ_nn hg_le hg0_le hCg1_nn
         (sh.hB_bound ω₀) (sh.hξ_bound ω₀) hθ_t hθt_t hθt'_tube rfl hsh hgeq hg0_orth hg_diff hδ_1 hδ_sm
@@ -5727,7 +5756,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
     have hB1 : frobNorm (sh.B ω₀ - 1) ≤ CB + Real.sqrt N := by
       have h1f : frobNorm (1 : Matrix (Fin N) (Fin N) ℝ) = Real.sqrt N := by
         unfold frobNorm frobNormSq; simp [Matrix.one_apply]
-      exact (frobNorm_sub_le _ _).trans (by rw [h1f]; linarith [sh.hB_bound ω₀])
+      exact (frobNorm_sub_le _ _).trans (by rw [h1f]; linarith only [sh.hB_bound ω₀])
     have hWr_le : ‖fderiv ℝ Φ (shd n p) (gNoiseAt n p ω₀)‖ ≤ CWr := by
       rw [hgNeq]
       have han : ‖matVec (sh.B ω₀ - 1) rθ - sh.ξ ω₀‖ ≤ CB + Real.sqrt N + Cξ := by
@@ -5754,14 +5783,17 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
           WuAt n p ω₀ + η • sh.ξ ω₀ := by dsimp [WuAt]; abel
       rw [hid]
       have hWu1 : CWu * (‖shd n p - zpAt n p‖ + η) ≤ 1 := by
-        have : ‖shd n p - zpAt n p‖ + η ≤ (Cδ + 1) * δ₀ := by
-          have : Rδ ≤ Cδ * δ₀ := hRδ_le_δ0; linarith
-        exact (mul_le_mul_of_nonneg_left this hCWu_nn).trans (by linarith [hδ0_Wu])
+        have hsum : ‖shd n p - zpAt n p‖ + η ≤ (Cδ + 1) * δ₀ := by
+          linarith only [hδ_le, hRδ_le_δ0, hη_le_δ0]
+        exact (mul_le_mul_of_nonneg_left hsum hCWu_nn).trans (by simpa only [mul_assoc] using hδ0_Wu)
       calc _ ≤ ‖WuAt n p ω₀‖ + η * ‖sh.ξ ω₀‖ :=
             (norm_add_le _ _).trans (add_le_add le_rfl (by rw [norm_smul, Real.norm_of_nonneg hη0.le]))
         _ ≤ CWu * η * (‖shd n p - zpAt n p‖ + η) + η * Cξ :=
             add_le_add hWu_le (mul_le_mul_of_nonneg_left (sh.hξ_bound ω₀) hη0.le)
-        _ ≤ 1 * η + η * Cξ := by nlinarith
+        _ ≤ 1 * η + η * Cξ := by
+            have h := mul_le_mul_of_nonneg_right hWu1 hη0.le
+            have hrew : CWu * η * (‖shd n p - zpAt n p‖ + η) = CWu * (‖shd n p - zpAt n p‖ + η) * η := by ring
+            linarith only [h, hrew]
         _ = (Cξ + 1) * η := by ring
     exact ⟨hsplit, hgNeq, hg_le, hg0_le, hg0_orth, hg_diff, hWu_le, hWr_le, hMz_le, hKW_le⟩
   -- =========================================================================
@@ -5833,12 +5865,16 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
         refine (TheoryLab.Support.product_self_norm_energy_bound ν dE αEf hdE_meas hαE_meas hαE_nn
           hdE_bd hdE_mean k.1 lamE lamE).trans (ENNReal.ofReal_le_ofReal ?_)
         have hexp := exp_neg_div_eta_le hAE_pos sp.hT hη0 hη_1 hη_AE
-        have hKη2 : ((K : ℝ) + 1) * η ^ 2 ≤ T + 2 := by nlinarith [hKη, hη_1]
+        have hKη2 : ((K : ℝ) + 1) * η ^ 2 ≤ T + 2 := by
+          have hη2 : η ^ 2 ≤ 1 := by simpa only [sq, mul_one] using mul_le_mul hη_1 hη_1 hη0.le zero_le_one
+          linarith only [hKη, hη2]
         refine hexp.trans ?_
         rw [show η / (6 * (T + 2)) * η ^ 2 = η ^ 3 / (6 * (T + 2)) by ring,
           show η / (6 * ((K : ℝ) + 1)) = η / (6 * ((K : ℝ) + 1)) from rfl,
           div_le_div_iff₀ (by positivity) (by positivity)]
-        nlinarith [hη0]
+        have h1 : η ^ 3 * (6 * ((K : ℝ) + 1)) = η * (6 * (((K : ℝ) + 1) * η ^ 2)) := by ring
+        have h2 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hKη2 (by norm_num : (0 : ℝ) ≤ 6)) hη0.le
+        linarith only [h1, h2]
     refine hE.trans (ENNReal.ofReal_le_ofReal ?_)
     have hK1 : ((K + 1 : ℕ) : ℝ) = (K : ℝ) + 1 := by push_cast; ring
     rw [hK1]; field_simp; rfl
@@ -5857,7 +5893,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
   let cR : ℕ → ℕ → ℝ := fun k n => if n < k ∧ k ≤ K then (1 - η * κ) ^ (k - 1 - n) * (η * CWr) else 0
   have hcR_nn : ∀ k n, 0 ≤ cR k n := fun k n => by
     dsimp [cR]; split_ifs
-    · exact mul_nonneg (pow_nonneg (by linarith) _) (mul_nonneg hη0.le hCWr_nn)
+    · exact mul_nonneg (pow_nonneg (by linarith only [hηκ_le1]) _) (mul_nonneg hη0.le hCWr_nn)
     · rfl
   have hdR_bd : ∀ k i n p ω₀, |dR k i n p ω₀| ≤ cR k n := fun k i n p ω₀ => by
     dsimp [dR, cR]; split_ifs with h1 h2
@@ -5870,10 +5906,11 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
         (matVec (detTrans Kstar η (n + 1) k) (-(η • fderiv ℝ Φ (shd n p) (gNoiseAt n p ω₀)))) i
       rw [Real.norm_eq_abs] at hcoord
       have harg : ‖-(η • fderiv ℝ Φ (shd n p) (gNoiseAt n p ω₀))‖ ≤ η * CWr := by
-        rw [norm_neg, norm_smul, Real.norm_of_nonneg hη0.le]; nlinarith
+        rw [norm_neg, norm_smul, Real.norm_of_nonneg hη0.le]
+        exact mul_le_mul_of_nonneg_left hWr hη0.le
       refine hcoord.trans (hcon.trans ?_)
       rw [show k - (n + 1) = k - 1 - n by omega]
-      exact mul_le_mul_of_nonneg_left harg (pow_nonneg (by linarith) _)
+      exact mul_le_mul_of_nonneg_left harg (pow_nonneg (by linarith only [hηκ_le1]) _)
     · exact absurd h1.2 h2
     · simp
     · simp
@@ -5929,7 +5966,9 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
           have hgeom := TheoryLab.Support.geom_rev_sq_sum_le_inv hηκ_pos hηκ_le1 pq.1.1
           calc _ ≤ (η * CWr) ^ 2 * (η * κ)⁻¹ := mul_le_mul_of_nonneg_left hgeom (sq_nonneg _)
             _ = (CWr ^ 2 / κ) * η := by field_simp
-            _ ≤ Vr * η := by dsimp [Vr]; nlinarith
+            _ ≤ Vr * η := by
+                have h : CWr ^ 2 / κ ≤ Vr := by dsimp [Vr]; linarith only []
+                exact mul_le_mul_of_nonneg_right h hη0.le
         exact (TheoryLab.Support.product_azuma_hoeffding_bound ν (dR pq.1.1 pq.2) (cR pq.1.1)
           (hdR_meas pq.1.1 pq.2) (hcR_nn pq.1.1) (hdR_bd pq.1.1 pq.2) (hdR_mean pq.1.1 pq.2)
           pq.1.1 hth.1 (by positivity [hVr_pos]) hsum).trans (ENNReal.ofReal_le_ofReal hth.2.1)
@@ -5960,7 +5999,11 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
       have hMz := (hgood_noise n h.2.le p ω₀ h.1).2.2.2.2.2.2.2.2.1
       have hcoord := PiLp.norm_apply_le (-(η • fderiv ℝ projP (shd n p) (gNoiseAt n p ω₀))) i
       rw [Real.norm_eq_abs, norm_neg, norm_smul, Real.norm_of_nonneg hη0.le] at hcoord
-      exact hcoord.trans (by nlinarith)
+      have h1 : ‖shd n p - zpAt n p‖ + η ≤ cu * ‖uAt n p‖ + η := add_le_add_right hδu η
+      have h2 := mul_le_mul_of_nonneg_left h1 (mul_nonneg hCMz_nn hη0.le)
+      have h3 := mul_le_mul_of_nonneg_left hMz hη0.le
+      have hrew : η * (CMz * (‖shd n p - zpAt n p‖ + η)) = CMz * η * (‖shd n p - zpAt n p‖ + η) := by ring
+      exact hcoord.trans (by linarith only [h2, h3, hrew])
     · simp
   have hdZ_mean : ∀ i n p, ∫ ω₀, dZ i n p ω₀ ∂ν = 0 := fun i n p => by
     dsimp [dZ]; split_ifs with h
@@ -6069,12 +6112,16 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
       have hKu_le := norm_matVec_spd_le hg.2.2.2.2.2.2.2.2.2.2.1 (sq_nonneg M₁)
         (ntkMatrix_quad_le hg.2.2.2.2.2.2.2.2.1 (sp.hΦ_d1 _ hzp_t)) (uAt n p)
       have ha_le : ‖-(η • matVec (matOfGradAdj Φ (zpAt n p)) (uAt n p))‖ ≤ M₁ ^ 2 * η * ‖uAt n p‖ := by
-        rw [norm_neg, norm_smul, Real.norm_of_nonneg hη0.le, hg.2.2.2.2.2.2.2.2.2.1]; nlinarith
+        rw [norm_neg, norm_smul, Real.norm_of_nonneg hη0.le, hg.2.2.2.2.2.2.2.2.2.1]
+        have h := mul_le_mul_of_nonneg_left hKu_le hη0.le
+        have hrew : η * (M₁ ^ 2 * ‖uAt n p‖) = M₁ ^ 2 * η * ‖uAt n p‖ := by ring
+        linarith only [h, hrew]
       have hb_le : ‖η • sh.ξ ω₀‖ ≤ Cξ * η := by
-        rw [norm_smul, Real.norm_of_nonneg hη0.le]; nlinarith [sh.hξ_bound ω₀]
+        rw [norm_smul, Real.norm_of_nonneg hη0.le]
+        exact (mul_le_mul_of_nonneg_left (sh.hξ_bound ω₀) hη0.le).trans_eq (mul_comm _ _)
       have hWu1 : CWu * (‖shd n p - zpAt n p‖ + η) ≤ 1 := by
-        have : ‖shd n p - zpAt n p‖ + η ≤ (Cδ + 1) * δ₀ := by linarith [hg.2.2.1, hRδ_le_δ0, hη_le_δ0]
-        exact (mul_le_mul_of_nonneg_left this hCWu_nn).trans (by linarith [hδ0_Wu])
+        have hsum : ‖shd n p - zpAt n p‖ + η ≤ (Cδ + 1) * δ₀ := by linarith only [hg.2.2.1, hRδ_le_δ0, hη_le_δ0]
+        exact (mul_le_mul_of_nonneg_left hsum hCWu_nn).trans (by simpa only [mul_assoc] using hδ0_Wu)
       have hc_le : ‖WuAt n p ω₀‖ ≤ η := by
         calc _ ≤ CWu * η * (‖shd n p - zpAt n p‖ + η) := hWu
           _ = (CWu * (‖shd n p - zpAt n p‖ + η)) * η := by ring
@@ -6087,20 +6134,33 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
         set c := WuAt n p ω₀
         have ht1 : frobNorm (vecOuter u b + vecOuter b u) ≤ 2 * Cξ * η * ‖u‖ :=
           (frobNorm_add_le _ _).trans (by
-            rw [frobNorm_vecOuter_eq, frobNorm_vecOuter_eq]; nlinarith [norm_nonneg u])
+            rw [frobNorm_vecOuter_eq, frobNorm_vecOuter_eq]
+            have h := mul_le_mul_of_nonneg_left hb_le (norm_nonneg u)
+            linarith only [h, show ‖b‖ * ‖u‖ = ‖u‖ * ‖b‖ by ring, show ‖u‖ * (Cξ * η) = Cξ * η * ‖u‖ by ring])
         have ht2 : frobNorm (vecOuter u c + vecOuter c u) ≤ 2 * η * ‖u‖ :=
           (frobNorm_add_le _ _).trans (by
-            rw [frobNorm_vecOuter_eq, frobNorm_vecOuter_eq]; nlinarith [norm_nonneg u])
+            rw [frobNorm_vecOuter_eq, frobNorm_vecOuter_eq]
+            have h := mul_le_mul_of_nonneg_left hc_le (norm_nonneg u)
+            linarith only [h, show ‖c‖ * ‖u‖ = ‖u‖ * ‖c‖ by ring, show ‖u‖ * η = η * ‖u‖ by ring])
         have ht3 : frobNorm (vecOuter a b + vecOuter b a) ≤ 2 * M₁ ^ 2 * Cξ * η * ‖u‖ :=
           (frobNorm_add_le _ _).trans (by
             rw [frobNorm_vecOuter_eq, frobNorm_vecOuter_eq]
-            have : η ^ 2 ≤ η := by nlinarith
-            nlinarith [norm_nonneg u, sq_nonneg M₁, sh.hCξ_nn])
+            have hη2 : η ^ 2 ≤ η := by simpa only [sq, mul_one] using mul_le_mul_of_nonneg_left hη_1 hη0.le
+            have h1 := mul_le_mul ha_le hb_le (norm_nonneg b) (by positivity [sp.hM₁])
+            have h2 := mul_le_mul_of_nonneg_right hη2 (mul_nonneg (mul_nonneg (sq_nonneg M₁) sh.hCξ_nn) (norm_nonneg u))
+            have hrew1 : (M₁ ^ 2 * η * ‖u‖) * (Cξ * η) = η ^ 2 * (M₁ ^ 2 * Cξ * ‖u‖) := by ring
+            have hrew2 : η * (M₁ ^ 2 * Cξ * ‖u‖) = M₁ ^ 2 * Cξ * η * ‖u‖ := by ring
+            linarith only [h1, h2, hrew1, hrew2, show ‖b‖ * ‖a‖ = ‖a‖ * ‖b‖ by ring])
         have ht4 : frobNorm (vecOuter b b - η ^ 2 • SigmaM) ≤ ((N : ℝ) + 1) * Cξ ^ 2 * η ^ 2 :=
           (frobNorm_sub_le _ _).trans (by
             rw [frobNorm_vecOuter_eq, frobNorm_smul, Real.norm_of_nonneg (sq_nonneg η)]
             have hSig := frobNorm_SigmaM_le sh
-            nlinarith [sq_nonneg η, sq_nonneg Cξ])
+            have hbb := mul_le_mul hb_le hb_le (norm_nonneg b) (by positivity [sh.hCξ_nn])
+            have hS := mul_le_mul_of_nonneg_left hSig (sq_nonneg η)
+            have hrew1 : (Cξ * η) * (Cξ * η) = Cξ ^ 2 * η ^ 2 := by ring
+            have hrew2 : η ^ 2 * ((N : ℝ) * Cξ ^ 2) = (N : ℝ) * Cξ ^ 2 * η ^ 2 := by ring
+            have hrew3 : ((N : ℝ) + 1) * Cξ ^ 2 * η ^ 2 = Cξ ^ 2 * η ^ 2 + (N : ℝ) * Cξ ^ 2 * η ^ 2 := by ring
+            linarith only [hbb, hS, hrew1, hrew2, hrew3])
         have htri : frobNorm (MUAt n p ω₀) ≤
             frobNorm (vecOuter u b + vecOuter b u) + frobNorm (vecOuter u c + vecOuter c u) +
             frobNorm (vecOuter a b + vecOuter b a) + frobNorm (vecOuter b b - η ^ 2 • SigmaM) :=
@@ -6108,7 +6168,11 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
             (add_le_add (frobNorm_add_le _ _) le_rfl)) le_rfl)
         have hnn1 : 0 ≤ (2 * Cξ + 2 + 2 * M₁ ^ 2 * Cξ) * η ^ 2 := by positivity [sh.hCξ_nn]
         have hnn2 : 0 ≤ ((N : ℝ) + 1) * Cξ ^ 2 * η * ‖u‖ := by positivity [sh.hCξ_nn]
-        dsimp [CMU]; linarith
+        have hdiff : CMU * η * (‖u‖ + η) =
+            (2 * Cξ * η * ‖u‖ + 2 * η * ‖u‖ + 2 * M₁ ^ 2 * Cξ * η * ‖u‖ + ((N : ℝ) + 1) * Cξ ^ 2 * η ^ 2) +
+              (2 * Cξ + 2 + 2 * M₁ ^ 2 * Cξ) * η ^ 2 + ((N : ℝ) + 1) * Cξ ^ 2 * η * ‖u‖ := by
+          dsimp [CMU]; ring
+        linarith only [htri, ht1, ht2, ht3, ht4, hnn1, hnn2, hdiff]
       have hnt : (n : ℝ) * η ^ 2 ∈ Set.Icc 0 T := ⟨by positivity,
         (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr h.2.le) (sq_nonneg η)).trans hKη⟩
       have hzt : ∃ t ∈ Set.Icc 0 T, ‖z ((n : ℝ) * η ^ 2) - z t‖ < ρ := ⟨_, hnt, by simpa using sp.hρ⟩
@@ -6121,7 +6185,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
       have hcoord := PiLp.norm_apply_le (ΛAt n (MUAt n p ω₀)) i
       rw [Real.norm_eq_abs] at hcoord
       exact hcoord.trans (hΛ_le.trans (by
-        have := mul_le_mul_of_nonneg_left hMU_f hCΛ_nn; linarith))
+        simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hMU_f hCΛ_nn))
     · simp
   have hdL_mean : ∀ i n p, ∫ ω₀, dL i n p ω₀ ∂ν = 0 := fun i n p => by
     dsimp [dL]; split_ifs with h
@@ -6208,15 +6272,26 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
       have hpr : ∀ (f : Ω₀ → EuclideanSpace ℝ (Fin N)) k, Measurable f → Measurable fun ω₀ => (f ω₀) k :=
         fun f k hf => (EuclideanSpace.proj k).continuous.measurable.comp hf
       have hi1 := hint_term _ (hL_meas _ fun r c => ((measurable_const.mul (hpr _ c hbf_m)).add ((hpr _ r hbf_m).mul measurable_const)))
-        ⟨_, hL_bd _ (2 * ‖u‖ * (η * Cξ)) fun ω₀ => (frobNorm_add_le _ _).trans (by rw [frobNorm_vecOuter_eq, frobNorm_vecOuter_eq]; nlinarith [hbf_bd ω₀, norm_nonneg u])⟩
+        ⟨_, hL_bd _ (2 * ‖u‖ * (η * Cξ)) fun ω₀ => (frobNorm_add_le _ _).trans (by
+          rw [frobNorm_vecOuter_eq, frobNorm_vecOuter_eq]
+          have h := mul_le_mul_of_nonneg_left (hbf_bd ω₀) (norm_nonneg u)
+          linarith only [h, show ‖bf ω₀‖ * ‖u‖ = ‖u‖ * ‖bf ω₀‖ by ring])⟩
       have hi2 := hint_term _ (hL_meas _ fun r c => ((measurable_const.mul (hpr _ c hcf_m)).add ((hpr _ r hcf_m).mul measurable_const)))
-        ⟨_, hL_bd _ (2 * ‖u‖ * (CWu * η * (‖shd n p - zpAt n p‖ + η))) fun ω₀ => (frobNorm_add_le _ _).trans (by rw [frobNorm_vecOuter_eq, frobNorm_vecOuter_eq]; nlinarith [hcf_bd ω₀, norm_nonneg u])⟩
+        ⟨_, hL_bd _ (2 * ‖u‖ * (CWu * η * (‖shd n p - zpAt n p‖ + η))) fun ω₀ => (frobNorm_add_le _ _).trans (by
+          rw [frobNorm_vecOuter_eq, frobNorm_vecOuter_eq]
+          have h := mul_le_mul_of_nonneg_left (hcf_bd ω₀) (norm_nonneg u)
+          linarith only [h, show ‖cf ω₀‖ * ‖u‖ = ‖u‖ * ‖cf ω₀‖ by ring])⟩
       have hi3 := hint_term _ (hL_meas _ fun r c => ((measurable_const.mul (hpr _ c hbf_m)).add ((hpr _ r hbf_m).mul measurable_const)))
-        ⟨_, hL_bd _ (2 * ‖a‖ * (η * Cξ)) fun ω₀ => (frobNorm_add_le _ _).trans (by rw [frobNorm_vecOuter_eq, frobNorm_vecOuter_eq]; nlinarith [hbf_bd ω₀, norm_nonneg a])⟩
+        ⟨_, hL_bd _ (2 * ‖a‖ * (η * Cξ)) fun ω₀ => (frobNorm_add_le _ _).trans (by
+          rw [frobNorm_vecOuter_eq, frobNorm_vecOuter_eq]
+          have h := mul_le_mul_of_nonneg_left (hbf_bd ω₀) (norm_nonneg a)
+          linarith only [h, show ‖bf ω₀‖ * ‖a‖ = ‖a‖ * ‖bf ω₀‖ by ring])⟩
       have hi4 := hint_term _ (hL_meas _ fun r c => (((hpr _ r hbf_m).mul (hpr _ c hbf_m)).sub measurable_const))
         ⟨_, hL_bd _ ((η * Cξ) ^ 2 + η ^ 2 * frobNorm SigmaM) fun ω₀ => (frobNorm_sub_le _ _).trans (by
           rw [frobNorm_vecOuter_eq, frobNorm_smul, Real.norm_of_nonneg (sq_nonneg η)]
-          nlinarith [hbf_bd ω₀, norm_nonneg (bf ω₀)])⟩
+          have h := mul_le_mul (hbf_bd ω₀) (hbf_bd ω₀) (norm_nonneg _) (by positivity [sh.hCξ_nn])
+          rw [← sq] at h
+          linarith only [h])⟩
       rw [heq_tot, MeasureTheory.integral_add ((hi1.add hi2).add hi3) hi4,
         MeasureTheory.integral_add (hi1.add hi2) hi3, MeasureTheory.integral_add hi1 hi2,
         hz1, hz2, hz3, hz4]; ring
@@ -6354,8 +6429,8 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                 have t3 : η * G ≤ G * δ₀ := (mul_le_mul_of_nonneg_right hη_le_δ0 hG_pos.le).trans_eq (mul_comm _ _)
                 have t4 : 0 ≤ (cm + 1) * δ₀ := mul_nonneg (by linarith only [hcm_nn]) hδ₀_pos.le
                 dsimp [Dsum]; linarith only [t1, t2, t3, t4]
-              have := mul_le_mul_of_nonneg_left hn_j.2.2.1 hη0.le
-              linarith [hg_j.2.2.1, hg_j.2.2.2.1]
+              have hηg := mul_le_mul_of_nonneg_left hn_j.2.2.1 hη0.le
+              linarith only [htri, hg_j.2.2.1, hg_j.2.2.2.1, hηg, this, hδ0_ρ]
             have hzp1_t := sp.hprojP_inTube _ hθt1_tube
             have hd_zp1 := (sp.hΦ_C2 _ hzp1_t).differentiableAt (by norm_num)
             have hmat1 : matOfGradAdj Φ (zpAt (j + 1) pj1) = ntkMatrix Φ (zpAt (j + 1) pj1) :=
@@ -6375,7 +6450,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                   inner ℝ (uAt j pj) (matVec (ntkMatrix Φ (zpAt j pj)) (uAt j pj)) := by
                 simp [dotProduct, matVec, PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
                 refine Finset.sum_congr rfl fun i _ => by ring
-              linarith
+              linarith only [h, h1, h2]
             have hKu_le := norm_matVec_spd_le hg_j.2.2.2.2.2.2.2.2.2.2.1 (sq_nonneg M₁)
               (ntkMatrix_quad_le hg_j.2.2.2.2.2.2.2.2.1 (sp.hΦ_d1 _ (sp.hprojP_inTube _ hg_j.2.2.2.2.2.1))) (uAt j pj)
             have heq_W : WuAt j pj (ω ⟨j, by omega⟩) =
@@ -6473,7 +6548,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                     have hlt : j < K := by omega
                     simp only [dE, hgj, hlt, and_self, ↓reduceIte]
                     congr 2; dsimp [WuAt]; abel
-                  rw [Finset.sum_range_succ, hdEj]; push_cast; linarith
+                  rw [Finset.sum_range_succ, hdEj]; push_cast; linarith only [hprevj, hs_e]
               exact hstep_sum (m + 1) le_rfl
             have hV_eq : TheoryLab.Support.predictVarSum αEf (m + 1) (TheoryLab.Support.pref (m + 1) hk ω) =
                 αE ^ 2 * η ^ 2 * ∑ j ∈ Finset.range (m + 1), ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2 := by
@@ -6515,11 +6590,13 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
               (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hk) (sq_nonneg η)).trans hKη
             have hsum_le : (κ / 2) * η * ∑ j ∈ Finset.range (m + 1),
                 ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2 ≤ (4 * Cξ ^ 2 + 3) * T + 1 := by
-              nlinarith [sq_nonneg ‖uAt (m + 1) (TheoryLab.Support.pref (m + 1) hk ω)‖, hgoodE, hlamV, htel, htime]
+              have ht := mul_le_mul_of_nonneg_left htime (by positivity [sh.hCξ_nn] : 0 ≤ 4 * Cξ ^ 2 + 3)
+              have hrew : (4 * Cξ ^ 2 + 3) * (((m + 1 : ℕ) : ℝ) * η ^ 2) = (4 * Cξ ^ 2 + 3) * ((m + 1 : ℕ) : ℝ) * η ^ 2 := by ring
+              linarith only [sq_nonneg ‖uAt (m + 1) (TheoryLab.Support.pref (m + 1) hk ω)‖, hgoodE, hlamV, htel, ht, hrew]
             have hCE_eq : CE / η = ((4 * Cξ ^ 2 + 3) * T + 1) / ((κ / 2) * η) := by
               dsimp [CE]; field_simp; ring
             rw [hCE_eq, le_div_iff₀ (by positivity [sp.hκ, hη0])]
-            linarith
+            linarith only [hsum_le]
           -- 3) Fast residual bound: `‖r_{m+1}‖ ≤ Rr`.
           have hr1 : ‖Φ (shd (m + 1) (TheoryLab.Support.pref (m + 1) hk ω)) - y‖ ≤ Rr := by
             let rSeq : ℕ → EuclideanSpace ℝ (Fin N) := fun j =>
@@ -6579,8 +6656,8 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                   have t3 : η * G ≤ G * δ₀ := (mul_le_mul_of_nonneg_right hη_le_δ0 hG_pos.le).trans_eq (mul_comm _ _)
                   have t4 : 0 ≤ (cm + 1) * δ₀ := mul_nonneg (by linarith only [hcm_nn]) hδ₀_pos.le
                   dsimp [Dsum]; linarith only [t1, t2, t3, t4]
-                have := mul_le_mul_of_nonneg_left hn_j.2.2.1 hη0.le
-                linarith [hg_j.2.2.1, hg_j.2.2.2.1]
+                have hηg := mul_le_mul_of_nonneg_left hn_j.2.2.1 hη0.le
+                linarith only [htri, hg_j.2.2.1, hg_j.2.2.2.1, hηg, this, hδ0_ρ]
               have hres0 := step_decomp_residual_local sp hη0.le hη_1 hcm_nn hn_j.2.2.1
                 hg_j.2.2.2.2.1 hg_j.2.2.2.2.2.1 hθt1_tube hsh1
                 hg_j.2.2.2.2.2.2.2.2.2.2.2.1 hn_j.1 hg_j.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
@@ -6602,14 +6679,14 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
               have ht1 : ‖(Φ (shd (j + 1) pj1) - y) - matVec (1 - η • ntkMatrix Φ (zpAt j pj)) (Φ (shd j pj) - y) +
                   η • fderiv ℝ Φ (shd j pj) (gNoiseAt j pj (ω ⟨j, by omega⟩))‖ ≤ Cr0 * η * (Rδ ^ 2 + η) := by
                 refine hres0.trans ?_
-                have : ‖shd j pj - zpAt j pj‖ ^ 2 ≤ Rδ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hg_j.2.2.1 2
-                nlinarith [hCr0_nn, hη0]
+                have hsq : ‖shd j pj - zpAt j pj‖ ^ 2 ≤ Rδ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hg_j.2.2.1 2
+                exact mul_le_mul_of_nonneg_left (add_le_add_right hsq η) (mul_nonneg hCr0_nn hη0.le)
               have ht2 : ‖η • matVec (Kstar j - ntkMatrix Φ (zpAt j pj)) (Φ (shd j pj) - y)‖ ≤
                   η * (LKm * Rz * Rr) := by
                 rw [norm_smul, Real.norm_of_nonneg hη0.le]
                 exact mul_le_mul_of_nonneg_left ((norm_matVec_le_frobNorm_mul _ _).trans
                   (mul_le_mul hKdiff hg_j.2.1 (norm_nonneg _) (by positivity [hLKm_nn, hCz_pos]))) hη0.le
-              exact (norm_add_le _ _).trans (by linarith)
+              exact (norm_add_le _ _).trans (by linarith only [ht1, ht2])
             have hM_part : ‖∑ j ∈ Finset.range (m + 1), matVec (detTrans Kstar η (j + 1) (m + 1)) (WSeq j)‖ ≤
                 (Cr / 2) * s := by
               refine (norm_le_sqrt_mul_of_coord_le hth.1 fun i => ?_).trans ?_
@@ -6635,7 +6712,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                 exact hnR ⟨(⟨m + 1, by omega⟩, i), hgt.le⟩
               · have hth := azuma_threshold_bound sp.hT hVr_pos hN_pos hη0 hη_q hK_le
                 have := mul_le_mul_of_nonneg_left hth.2.2 (Real.sqrt_nonneg N)
-                exact this.trans (by dsimp [Cr]; linarith)
+                exact this.trans (by dsimp [Cr]; linarith only [hs_pos])
             have hD_part : ‖∑ j ∈ Finset.range (m + 1), matVec (detTrans Kstar η (j + 1) (m + 1)) (RSeq j)‖ ≤
                 (Cr / 2) * s := by
               calc _ ≤ ∑ j ∈ Finset.range (m + 1), ‖matVec (detTrans Kstar η (j + 1) (m + 1)) (RSeq j)‖ := norm_sum_le _ _
@@ -6645,7 +6722,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                     exact (norm_matVec_detTrans_le sp.hκ hη0.le hη_M1
                       (fun r hr => hKstar_spd r (by omega)) (fun r hr => hKstar_lo r (by omega))
                       (fun r hr => hKstar_hi r (by omega)) (j + 1) (RSeq j) (m + 1) hk (by omega)).trans
-                      (mul_le_mul_of_nonneg_left (hR_le j hjm) (pow_nonneg (by linarith) _))
+                      (mul_le_mul_of_nonneg_left (hR_le j hjm) (pow_nonneg (by linarith only [hηκ_le1]) _))
                 _ = (∑ j ∈ Finset.range (m + 1), (1 - η * κ) ^ (m - j)) * η * (LKm * Rz * Rr + Cr0 * (Rδ ^ 2 + η)) := by
                     rw [← Finset.sum_mul, mul_assoc]; congr 1
                     refine Finset.sum_congr rfl fun j _ => by congr 1; omega
@@ -6664,16 +6741,23 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                     have h2 : κ⁻¹ * (Cr0 * (Rδ ^ 2 + η)) ≤ (Cr / 4) * s := by
                       have hs2_le : Rδ ^ 2 + η ≤ (Cδ ^ 2 + 1) * δ₀ * s := by
                         dsimp [Rδ]
-                        have h1 : Cδ ^ 2 * s ^ 2 ≤ Cδ ^ 2 * δ₀ * s := by nlinarith [hs_le, sq_nonneg Cδ, hs_pos]
+                        have h1 : (Cδ * s) ^ 2 ≤ Cδ ^ 2 * δ₀ * s := by
+                          have := mul_le_mul_of_nonneg_right hs_le (mul_nonneg (sq_nonneg Cδ) hs_pos.le)
+                          linarith only [this, show (Cδ * s) ^ 2 = s * (Cδ ^ 2 * s) by ring, show Cδ ^ 2 * δ₀ * s = δ₀ * (Cδ ^ 2 * s) by ring]
                         have h2 : η ≤ δ₀ * s := by
-                          have : η * Real.log η⁻¹ ≤ δ₀ ^ 3 := hs_sq_le
-                          nlinarith [hη_le_s, hη_le_δ0, hδ0_1]
-                        linarith
+                          have hη_s2 : η ≤ s ^ 2 := by
+                            rw [hs_sq]; simpa only [mul_one] using mul_le_mul_of_nonneg_left hlog_ge1 hη0.le
+                          have hs2_ds : s ^ 2 ≤ δ₀ * s := by
+                            rw [sq]; exact mul_le_mul_of_nonneg_right hs_le hs_pos.le
+                          exact hη_s2.trans hs2_ds
+                        linarith only [h1, h2]
                       have hm := mul_le_mul_of_nonneg_left hs2_le (mul_nonneg (inv_nonneg.mpr sp.hκ.le) hCr0_nn)
-                      calc κ⁻¹ * Cr0 * (Cδ ^ 2 + 1) * (δ₀ * s)
-                          ≤ κ⁻¹ * Cr0 * (Cδ ^ 2 + 1) * δ₀ * s := by linarith
+                      calc κ⁻¹ * (Cr0 * (Rδ ^ 2 + η))
+                          = κ⁻¹ * Cr0 * (Rδ ^ 2 + η) := by ring
+                        _ ≤ κ⁻¹ * Cr0 * ((Cδ ^ 2 + 1) * δ₀ * s) := hm
+                        _ = (κ⁻¹ * Cr0 * (Cδ ^ 2 + 1) * δ₀) * s := by ring
                         _ ≤ (Cr / 4) * s := mul_le_mul_of_nonneg_right hδ0_res hs_pos.le
-                    linarith
+                    exact add_le_add h1 h2
                 _ = (Cr / 2) * s := by ring
             have hsum_eq : rSeq (m + 1) =
                 (∑ j ∈ Finset.range (m + 1), matVec (detTrans Kstar η (j + 1) (m + 1)) (WSeq j)) +
@@ -6682,7 +6766,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
               refine Finset.sum_congr rfl fun j _ => by
                 rw [← matVec_map_add]; congr 1; dsimp [RSeq]; abel
             have : ‖rSeq (m + 1)‖ ≤ Rr := by
-              rw [hsum_eq]; exact (norm_add_le _ _).trans (by dsimp [Rr]; linarith)
+              rw [hsum_eq]; exact (norm_add_le _ _).trans (by dsimp [Rr]; linarith only [hM_part, hD_part])
             simpa [rSeq] using this
           -- 4) Normal-offset bound: `‖δ_{m+1}‖ ≤ Rδ`.
           have hδ1 : ‖shd (m + 1) (TheoryLab.Support.pref (m + 1) hk ω) -
@@ -6712,12 +6796,13 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                 have t3 : η * G ≤ G * δ₀ := (mul_le_mul_of_nonneg_right hη_le_δ0 hG_pos.le).trans_eq (mul_comm _ _)
                 have t4 : 0 ≤ (cm + 1) * δ₀ := mul_nonneg (by linarith only [hcm_nn]) hδ₀_pos.le
                 dsimp [Dsum]; linarith only [t1, t2, t3, t4]
-              have := mul_le_mul_of_nonneg_left hnm.2.2.1 hη0.le
-              linarith [hgm.2.2.1, hgm.2.2.2.1]
+              have hηg := mul_le_mul_of_nonneg_left hnm.2.2.1 hη0.le
+              linarith only [htri, hgm.2.2.1, hgm.2.2.2.1, hηg, this, hδ0_ρ]
             have hδ_crude : ‖shd (m + 1) pm1 - zpAt (m + 1) pm1‖ ≤ Rδ + (1 + LprojP₁) * G * η := by
               have hstep_n : ‖shd (m + 1) pm1 - shd m (TheoryLab.Support.pref m (by omega) ω)‖ ≤ G * η := by
                 rw [hsh1, show shd m _ - η • g - shd m _ = -(η • g) by abel, norm_neg, norm_smul,
-                  Real.norm_of_nonneg hη0.le]; nlinarith [hnm.2.2.1]
+                  Real.norm_of_nonneg hη0.le]
+                exact (mul_le_mul_of_nonneg_left hnm.2.2.1 hη0.le).trans_eq (mul_comm _ _)
               have hzp_lip : ‖zpAt (m + 1) pm1 - zpAt m (TheoryLab.Support.pref m (by omega) ω)‖ ≤ LprojP₁ * (G * η) :=
                 (sp.hprojP_lip _ _ hθt1_t hgm.2.2.2.2.2.1).trans
                   (mul_le_mul_of_nonneg_left hstep_n sp.hLprojP₁)
@@ -6730,7 +6815,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                   (shd (m + 1) pm1 - shd m (TheoryLab.Support.pref m (by omega) ω)) -
                   (zpAt (m + 1) pm1 - zpAt m (TheoryLab.Support.pref m (by omega) ω)) by abel, sub_eq_add_neg]
                 exact (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) (by rw [norm_neg]))
-              linarith [hgm.2.2.1]
+              linarith only [htri, hgm.2.2.1, hstep_n, hzp_lip]
             have hδ_sm1 : M₂ * ‖shd (m + 1) pm1 - zpAt (m + 1) pm1‖ ≤ Real.sqrt κ / 2 := by
               have h1 : Rδ + (1 + LprojP₁) * G * η ≤ (Cδ + (1 + LprojP₁) * G + 1) * δ₀ := by
                 have t1 : Rδ ≤ Cδ * δ₀ := mul_le_mul_of_nonneg_left hs_le hCδ_pos.le
@@ -6834,7 +6919,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                   have hlin_u : η • anisoDrift Φ (z ((j : ℝ) * η ^ 2)) (Kstar j) (USeq j) =
                       η • ΛLM j ((Kstar j - Kj) * USeq j + USeq j * (Kstar j - Kj)) +
                       η • ΛLM j (Kj * USeq j + USeq j * Kj) := by
-                    rw [← smul_add, ← map_add, ← hΛ_solve j (by omega) (USeq j), ← map_smul, ← map_smul]
+                    rw [← smul_add, ← map_add, ← hΛ_solve j (by omega) (USeq j)]
                     congr 2; noncomm_ring
                   have hlyap_eq : η • ΛLM j (Kj * USeq j + USeq j * Kj) =
                       ΛLM j (USeq j - USeq (j + 1)) +
@@ -6922,13 +7007,30 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                         simp only [αZf, hgj, hlt, and_self, ↓reduceIte]
                         have hsq : (CMz * η * (cu * ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ + η)) ^ 2 ≤
                             2 * CMz ^ 2 * η ^ 2 * (cu ^ 2 * ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2 + η ^ 2) := by
-                          nlinarith [sq_nonneg (cu * ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ - η), sq_nonneg (CMz * η)]
-                        push_cast; linarith [ihj (by omega)]
+                          have h2ab : (cu * ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ + η) ^ 2 ≤
+                              2 * (cu ^ 2 * ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2 + η ^ 2) := by
+                            linarith only [sq_nonneg (cu * ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ - η)]
+                          have hm := mul_le_mul_of_nonneg_left h2ab (sq_nonneg (CMz * η))
+                          linarith only [hm,
+                            show (CMz * η * (cu * ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ + η)) ^ 2 =
+                              (CMz * η) ^ 2 * (cu * ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ + η) ^ 2 by ring,
+                            show (CMz * η) ^ 2 * (2 * (cu ^ 2 * ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2 + η ^ 2)) =
+                              2 * CMz ^ 2 * η ^ 2 * (cu ^ 2 * ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2 + η ^ 2) by ring]
+                        push_cast
+                        have hih := ihj (by omega)
+                        linarith only [hih, hsq]
                     have h1 := hv (r' + 1) le_rfl
                     have h2 : cu ^ 2 * (η * ∑ j ∈ Finset.range (r' + 1), ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2) ≤ cu ^ 2 * CE :=
                       mul_le_mul_of_nonneg_left heta_u_sum (sq_nonneg cu)
-                    have h3 : η * (((r' + 1 : ℕ) : ℝ) * η ^ 2) ≤ T := by nlinarith [hr_time, hη_1, sp.hT]
-                    dsimp [Vz]; nlinarith [sq_nonneg CMz, hη0]
+                    have h3 : η * (((r' + 1 : ℕ) : ℝ) * η ^ 2) ≤ T := by
+                      calc η * (((r' + 1 : ℕ) : ℝ) * η ^ 2) ≤ 1 * T := mul_le_mul hη_1 hr_time (by positivity) zero_le_one
+                        _ = T := one_mul T
+                    have h4 := mul_le_mul_of_nonneg_left (add_le_add h2 h3) (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (sq_nonneg CMz)) hη0.le)
+                    have hVz : 2 * CMz ^ 2 * (cu ^ 2 * CE + T) ≤ Vz := by dsimp [Vz]; linarith only []
+                    have h5 := mul_le_mul_of_nonneg_right hVz hη0.le
+                    have hrew : 2 * CMz ^ 2 * η ^ 2 * (cu ^ 2 * ∑ j ∈ Finset.range (r' + 1), ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2 + ((r' + 1 : ℕ) : ℝ) * η ^ 2) =
+                        2 * CMz ^ 2 * η * (cu ^ 2 * (η * ∑ j ∈ Finset.range (r' + 1), ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2) + η * (((r' + 1 : ℕ) : ℝ) * η ^ 2)) := by ring
+                    linarith only [h1, h4, h5, hrew]
                   have hth := azuma_threshold_bound sp.hT hVz_pos hP_pos hη0 hη_q hK_le
                   refine (norm_le_sqrt_mul_of_coord_le hth.1 fun i => ?_).trans
                     ((mul_le_mul_of_nonneg_left hth.2.2 (Real.sqrt_nonneg P)).trans (le_of_eq (by dsimp [CMzT]; ring)))
@@ -6970,11 +7072,28 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                         simp only [αLf, hgj, hlt, and_self, ↓reduceIte]
                         have hsq : (CΛ * CMU * η * (‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ + η)) ^ 2 ≤
                             2 * CΛ ^ 2 * CMU ^ 2 * η ^ 2 * (‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2 + η ^ 2) := by
-                          nlinarith [sq_nonneg (‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ - η), sq_nonneg (CΛ * CMU * η)]
-                        push_cast; linarith [ihj (by omega)]
+                          have h2ab : (‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ + η) ^ 2 ≤
+                              2 * (‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2 + η ^ 2) := by
+                            linarith only [sq_nonneg (‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ - η)]
+                          have hm := mul_le_mul_of_nonneg_left h2ab (sq_nonneg (CΛ * CMU * η))
+                          linarith only [hm,
+                            show (CΛ * CMU * η * (‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ + η)) ^ 2 =
+                              (CΛ * CMU * η) ^ 2 * (‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ + η) ^ 2 by ring,
+                            show (CΛ * CMU * η) ^ 2 * (2 * (‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2 + η ^ 2)) =
+                              2 * CΛ ^ 2 * CMU ^ 2 * η ^ 2 * (‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2 + η ^ 2) by ring]
+                        push_cast
+                        have hih := ihj (by omega)
+                        linarith only [hih, hsq]
                     have h1 := hv (r' + 1) le_rfl
-                    have h3 : η * (((r' + 1 : ℕ) : ℝ) * η ^ 2) ≤ T := by nlinarith [hr_time, hη_1, sp.hT]
-                    dsimp [VL]; nlinarith [sq_nonneg (CΛ * CMU), hη0, heta_u_sum]
+                    have h3 : η * (((r' + 1 : ℕ) : ℝ) * η ^ 2) ≤ T := by
+                      calc η * (((r' + 1 : ℕ) : ℝ) * η ^ 2) ≤ 1 * T := mul_le_mul hη_1 hr_time (by positivity) zero_le_one
+                        _ = T := one_mul T
+                    have h4 := mul_le_mul_of_nonneg_left (add_le_add heta_u_sum h3) (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (sq_nonneg (CΛ * CMU))) hη0.le)
+                    have hVL : 2 * CΛ ^ 2 * CMU ^ 2 * (CE + T) ≤ VL := by dsimp [VL]; linarith only []
+                    have h5 := mul_le_mul_of_nonneg_right hVL hη0.le
+                    have hrew : 2 * CΛ ^ 2 * CMU ^ 2 * η ^ 2 * (∑ j ∈ Finset.range (r' + 1), ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2 + ((r' + 1 : ℕ) : ℝ) * η ^ 2) =
+                        2 * (CΛ * CMU) ^ 2 * η * (η * ∑ j ∈ Finset.range (r' + 1), ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2 + η * (((r' + 1 : ℕ) : ℝ) * η ^ 2)) := by ring
+                    linarith only [h1, h4, h5, hrew]
                   have hth := azuma_threshold_bound sp.hT hVL_pos hP_pos hη0 hη_q hK_le
                   refine (norm_le_sqrt_mul_of_coord_le hth.1 fun i => ?_).trans
                     ((mul_le_mul_of_nonneg_left hth.2.2 (Real.sqrt_nonneg P)).trans (le_of_eq (by dsimp [CMLT]; ring)))
@@ -7018,9 +7137,13 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                     have hsq_u : ‖uAt (r' + 1) (TheoryLab.Support.pref (r' + 1) (by omega) ω)‖ ^ 2 ≤ Cu ^ 2 * s := by
                       have h1 := pow_le_pow_left₀ (norm_nonneg _) hgu 2
                       have hs1 : s ≤ 1 := hs_le.trans hδ0_1
-                      nlinarith [sq_nonneg Cu, hs_pos]
+                      calc ‖uAt (r' + 1) (TheoryLab.Support.pref (r' + 1) (by omega) ω)‖ ^ 2
+                          ≤ (Cu * s) ^ 2 := h1
+                        _ = Cu ^ 2 * (s * s) := by ring
+                        _ ≤ Cu ^ 2 * (s * 1) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hs1 hs_pos.le) (sq_nonneg Cu)
+                        _ = Cu ^ 2 * s := by ring
                     rw [hU_f] at h1
-                    exact h1.trans (by have := mul_le_mul_of_nonneg_left hsq_u hCΛ_nn; linarith)
+                    exact h1.trans (by simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hsq_u hCΛ_nn)
                   have hint : ‖∑ j ∈ Finset.range r', (ΛLM (j + 1) (USeq (j + 1)) - ΛLM j (USeq (j + 1)))‖ ≤
                       LΛ * Lz * CE * s := by
                     have hLz_bd : ∀ t ∈ Set.Icc 0 T,
@@ -7060,17 +7183,20 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                           rw [hUf] at hL
                           exact hL.trans (by
                             have := mul_le_mul_of_nonneg_left (hlip_z j hlt) hLΛ_nn
-                            nlinarith [sq_nonneg ‖uAt (j + 1) (TheoryLab.Support.pref (j + 1) (by omega) ω)‖])
+                            exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hlip_z j hlt) hLΛ_nn)
+                              (sq_nonneg ‖uAt (j + 1) (TheoryLab.Support.pref (j + 1) (by omega) ω)‖)).trans_eq (by ring))
                       _ = (LΛ * Lz * η) * (η * ∑ j ∈ Finset.range r', ‖uAt (j + 1) (TheoryLab.Support.pref (j + 1) (by omega) ω)‖ ^ 2) := by
                           rw [← Finset.mul_sum]; ring
                       _ ≤ (LΛ * Lz * η) * CE := by
                           apply mul_le_mul_of_nonneg_left _ (by positivity [hLΛ_nn, hLz_nn])
                           have hsub_s : ∑ j ∈ Finset.range r', ‖uAt (j + 1) (TheoryLab.Support.pref (j + 1) (by omega) ω)‖ ^ 2 ≤
                               ∑ j ∈ Finset.range (r' + 1), ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2 := by
-                            rw [Finset.sum_range_succ']; linarith [sq_nonneg ‖uAt 0 (TheoryLab.Support.pref 0 (by omega) ω)‖]
+                            rw [Finset.sum_range_succ']; linarith only [sq_nonneg ‖uAt 0 (TheoryLab.Support.pref 0 (by omega) ω)‖]
                           exact (mul_le_mul_of_nonneg_left hsub_s hη0.le).trans heta_u_sum
-                      _ ≤ LΛ * Lz * CE * s := by nlinarith [hη_le_s, hLΛ_nn, hLz_nn, hCE_pos]
-                  exact (norm_add_le _ _).trans (by linarith)
+                      _ ≤ LΛ * Lz * CE * s := by
+                          rw [show (LΛ * Lz * η) * CE = (LΛ * Lz * CE) * η by ring]
+                          exact mul_le_mul_of_nonneg_left hη_le_s (by positivity [hLΛ_nn, hLz_nn, hCE_pos])
+                  exact (norm_add_le _ _).trans (by linarith only [hbd, hint])
                 -- Bound Term 4: `∑ Λ_j(detU_j) ≤ CΛ * CdetU * s`.
                 have hT4 : ‖∑ j ∈ Finset.range (r' + 1), ΛLM j ((USeq (j + 1) - USeq j) +
                     η • (ntkMatrix Φ (zpAt j (TheoryLab.Support.pref j (by omega) ω)) * USeq j +
@@ -7126,52 +7252,62 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                     rw [heq_U]
                     refine (hΛ_bd j (by omega) _).trans ?_
                     have hb_le : ‖b‖ ≤ Cξ * η := by
-                      dsimp [b]; rw [norm_smul, Real.norm_of_nonneg hη0.le]; nlinarith [sh.hξ_bound (ω ⟨j, by omega⟩)]
+                      dsimp [b]; rw [norm_smul, Real.norm_of_nonneg hη0.le]
+                      exact (mul_le_mul_of_nonneg_left (sh.hξ_bound (ω ⟨j, by omega⟩)) hη0.le).trans_eq (mul_comm _ _)
                     have ha_le : ‖a‖ ≤ M₁ ^ 2 * η * ‖u‖ := by
-                      dsimp [a]; rw [norm_neg, norm_smul, Real.norm_of_nonneg hη0.le]; nlinarith [hus.2.2.2.1]
+                      dsimp [a]; rw [norm_neg, norm_smul, Real.norm_of_nonneg hη0.le]
+                      exact (mul_le_mul_of_nonneg_left hus.2.2.2.1 hη0.le).trans_eq (by ring)
                     have hc_le : ‖c‖ ≤ CWu * η * (cu * ‖u‖ + η) :=
-                      hus.1.trans (mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg hCWu_nn hη0.le))
+                      hus.1.trans (mul_le_mul_of_nonneg_left (add_le_add_right hδ_u η) (mul_nonneg hCWu_nn hη0.le))
                     have hδ2_le : ‖shd j pj - zpAt j pj‖ ^ 2 ≤ cu ^ 2 * ‖u‖ ^ 2 := by
                       simpa [mul_pow] using pow_le_pow_left₀ (norm_nonneg _) hδ_u 2
                     have he_le : ‖e‖ ≤ Cdu * η * (cu ^ 2 * ‖u‖ ^ 2 + η) :=
-                      hus.2.1.trans (mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg hCdu_nn hη0.le))
+                      hus.2.1.trans (mul_le_mul_of_nonneg_left (add_le_add_right hδ2_le η) (mul_nonneg hCdu_nn hη0.le))
                     have hδ2_1 : ‖shd j pj - zpAt j pj‖ ^ 2 ≤ 1 := by
-                      have := pow_le_pow_left₀ (norm_nonneg _) hδ_1 2; linarith
+                      have := pow_le_pow_left₀ (norm_nonneg _) hδ_1 2; simpa only [one_pow] using this
                     have hue : frobNorm (vecOuter u e + vecOuter e u) ≤
                         s * (2 * Cdu * Cu * (cu ^ 2 * η * ‖u‖ ^ 2 + η ^ 2)) := by
                       refine (frobNorm_add_le _ _).trans ?_
                       rw [frobNorm_vecOuter_eq, frobNorm_vecOuter_eq]
                       have h1 : ‖u‖ * ‖e‖ ≤ (Cu * s) * (Cdu * η * (cu ^ 2 * ‖u‖ ^ 2 + η)) :=
                         mul_le_mul hu_Cu he_le (norm_nonneg _) (by positivity [hCu_pos])
-                      linarith
+                      linarith only [h1, show ‖e‖ * ‖u‖ = ‖u‖ * ‖e‖ by ring,
+                        show 2 * ((Cu * s) * (Cdu * η * (cu ^ 2 * ‖u‖ ^ 2 + η))) =
+                          s * (2 * Cdu * Cu * (cu ^ 2 * η * ‖u‖ ^ 2 + η ^ 2)) by ring]
                     have hbc : frobNorm (vecOuter b c + vecOuter c b) ≤
                         s * (2 * Cξ * CWu * (cu + 1) * (Cδ + 1) * η ^ 2) := by
                       refine (frobNorm_add_le _ _).trans ?_
                       rw [frobNorm_vecOuter_eq, frobNorm_vecOuter_eq]
-                      have hδ_le_s : ‖shd j pj - zpAt j pj‖ ≤ Cδ * s := by
-                        exact (hgood_geom j (by omega) _ hgj).2.2.1
+                      have hδ_le_s : ‖shd j pj - zpAt j pj‖ ≤ Cδ * s :=
+                        (hgood_geom j (by omega) _ hgj).2.2.1
                       have hc1 : ‖c‖ ≤ CWu * η * ((Cδ + 1) * s) :=
-                        hus.1.trans (mul_le_mul_of_nonneg_left (by linarith [hη_le_s]) (mul_nonneg hCWu_nn hη0.le))
+                        hus.1.trans (mul_le_mul_of_nonneg_left (by linarith only [hδ_le_s, hη_le_s]) (mul_nonneg hCWu_nn hη0.le))
                       have hm : ‖b‖ * ‖c‖ ≤ (Cξ * η) * (CWu * η * ((Cδ + 1) * s)) :=
                         mul_le_mul hb_le hc1 (norm_nonneg _) (by positivity [sh.hCξ_nn])
                       have hnn : 0 ≤ Cξ * CWu * cu * (Cδ + 1) * η ^ 2 * s := by positivity [sh.hCξ_nn, hCWu_nn, hcu_nn, hCδ_pos]
-                      linarith
+                      linarith only [hm, hnn, show ‖c‖ * ‖b‖ = ‖b‖ * ‖c‖ by ring,
+                        show s * (2 * Cξ * CWu * (cu + 1) * (Cδ + 1) * η ^ 2) =
+                          2 * ((Cξ * η) * (CWu * η * ((Cδ + 1) * s))) + 2 * (Cξ * CWu * cu * (Cδ + 1) * η ^ 2 * s) by ring]
                     have hbe : frobNorm (vecOuter b e + vecOuter e b) ≤
                         s * (2 * Cξ * Cdu * (cu ^ 2 + 1) * (Cδ + 1) * η ^ 2) := by
                       refine (frobNorm_add_le _ _).trans ?_
                       rw [frobNorm_vecOuter_eq, frobNorm_vecOuter_eq]
                       have he1 : ‖e‖ ≤ Cdu * η * ((cu ^ 2 + 1) * (Cδ * s + η)) := by
                         have hδs : ‖shd j pj - zpAt j pj‖ ^ 2 ≤ Cδ * s := by
-                          have := mul_le_mul hδ_1 (hgood_geom j (by omega) _ hgj).2.2.1 (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 1)
-                          dsimp [Rδ] at this; linarith
+                          have h := mul_le_mul hδ_1 (hgood_geom j (by omega) _ hgj).2.2.1 (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 1)
+                          simpa only [one_mul, ← sq, Rδ] using h
+                        have hcu_nn' : 0 ≤ cu ^ 2 * (Cδ * s + η) :=
+                          mul_nonneg (sq_nonneg cu) (add_nonneg (mul_nonneg hCδ_pos.le hs_pos.le) hη0.le)
                         exact hus.2.1.trans (mul_le_mul_of_nonneg_left
-                          (by nlinarith [sq_nonneg cu, hCδ_pos, hs_pos, hη0]) (mul_nonneg hCdu_nn hη0.le))
-                      have hsm : Cδ * s + η ≤ (Cδ + 1) * s := by linarith [hη_le_s]
+                          (by linarith only [hδs, hcu_nn']) (mul_nonneg hCdu_nn hη0.le))
+                      have hsm : Cδ * s + η ≤ (Cδ + 1) * s := by linarith only [hη_le_s]
                       have hm : ‖b‖ * ‖e‖ ≤ (Cξ * η) * (Cdu * η * ((cu ^ 2 + 1) * ((Cδ + 1) * s))) :=
                         mul_le_mul hb_le (he1.trans (mul_le_mul_of_nonneg_left
                           (mul_le_mul_of_nonneg_left hsm (by positivity)) (mul_nonneg hCdu_nn hη0.le)))
                           (norm_nonneg _) (by positivity [sh.hCξ_nn])
-                      linarith
+                      linarith only [hm, show ‖e‖ * ‖b‖ = ‖b‖ * ‖e‖ by ring,
+                        show 2 * ((Cξ * η) * (Cdu * η * ((cu ^ 2 + 1) * ((Cδ + 1) * s)))) =
+                          s * (2 * Cξ * Cdu * (cu ^ 2 + 1) * (Cδ + 1) * η ^ 2) by ring]
                     have hace : frobNorm (vecOuter (a + c + e) (a + c + e)) ≤
                         s * (3 * ((M₁ ^ 4 + 2 * CWu ^ 2 * cu ^ 2 + 2 * Cdu ^ 2 * cu ^ 2) *
                           (η * ‖u‖ ^ 2) + 2 * (CWu ^ 2 + Cdu ^ 2) * η ^ 2)) := by
@@ -7180,41 +7316,63 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                         (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
                       have hsq3 : ‖a + c + e‖ * ‖a + c + e‖ ≤ 3 * (‖a‖ ^ 2 + ‖c‖ ^ 2 + ‖e‖ ^ 2) := by
                         have h1 := pow_le_pow_left₀ (norm_nonneg _) htri 2
-                        nlinarith [sq_nonneg (‖a‖ - ‖c‖), sq_nonneg (‖a‖ - ‖e‖), sq_nonneg (‖c‖ - ‖e‖)]
+                        have hrew : (‖a‖ + ‖c‖ + ‖e‖) ^ 2 + (‖a‖ - ‖c‖) ^ 2 + (‖a‖ - ‖e‖) ^ 2 + (‖c‖ - ‖e‖) ^ 2 =
+                            3 * (‖a‖ ^ 2 + ‖c‖ ^ 2 + ‖e‖ ^ 2) := by ring
+                        linarith only [h1, hrew, sq (‖a + c + e‖), sq_nonneg (‖a‖ - ‖c‖), sq_nonneg (‖a‖ - ‖e‖), sq_nonneg (‖c‖ - ‖e‖)]
                       have ha2 : ‖a‖ ^ 2 ≤ M₁ ^ 4 * η ^ 2 * ‖u‖ ^ 2 := by
-                        have := pow_le_pow_left₀ (norm_nonneg _) ha_le 2; linarith
+                        have h := pow_le_pow_left₀ (norm_nonneg _) ha_le 2
+                        linarith only [h, show (M₁ ^ 2 * η * ‖u‖) ^ 2 = M₁ ^ 4 * η ^ 2 * ‖u‖ ^ 2 by ring]
                       have hc2 : ‖c‖ ^ 2 ≤ CWu ^ 2 * η ^ 2 * (2 * cu ^ 2 * ‖u‖ ^ 2 + 2 * η ^ 2) := by
                         have h1 := pow_le_pow_left₀ (norm_nonneg _) hc_le 2
-                        nlinarith [sq_nonneg (cu * ‖u‖ - η), sq_nonneg (CWu * η)]
+                        have h2ab : (cu * ‖u‖ + η) ^ 2 ≤ 2 * cu ^ 2 * ‖u‖ ^ 2 + 2 * η ^ 2 := by
+                          linarith only [sq_nonneg (cu * ‖u‖ - η)]
+                        have hm := mul_le_mul_of_nonneg_left h2ab (sq_nonneg (CWu * η))
+                        linarith only [h1, hm, show (CWu * η * (cu * ‖u‖ + η)) ^ 2 = (CWu * η) ^ 2 * (cu * ‖u‖ + η) ^ 2 by ring,
+                          show (CWu * η) ^ 2 * (2 * cu ^ 2 * ‖u‖ ^ 2 + 2 * η ^ 2) = CWu ^ 2 * η ^ 2 * (2 * cu ^ 2 * ‖u‖ ^ 2 + 2 * η ^ 2) by ring]
                       have he2 : ‖e‖ ^ 2 ≤ Cdu ^ 2 * η ^ 2 * (2 * cu ^ 2 * ‖u‖ ^ 2 + 2 * η ^ 2) := by
-                        have h1 := pow_le_pow_left₀ (norm_nonneg _) he_le 2
                         have hδ4 : (‖shd j pj - zpAt j pj‖ ^ 2) ^ 2 ≤ cu ^ 2 * ‖u‖ ^ 2 := by
-                          have : ‖shd j pj - zpAt j pj‖ ^ 2 ≤ 1 := hδ2_1
-                          nlinarith [hδ2_le, sq_nonneg (‖shd j pj - zpAt j pj‖ ^ 2)]
+                          have h := mul_le_mul hδ2_1 hδ2_le (sq_nonneg _) zero_le_one
+                          simpa only [one_mul, ← sq] using h
                         have hsq_e := pow_le_pow_left₀ (norm_nonneg _) hus.2.1 2
-                        nlinarith [sq_nonneg (‖shd j pj - zpAt j pj‖ ^ 2 - η), sq_nonneg (Cdu * η), hδ4]
-                      have hηs : η ≤ s := hη_le_s
-                      have hη2_s : η ^ 2 ≤ s * η := by nlinarith
-                      have hη4_s : η ^ 4 ≤ s * η ^ 2 := by nlinarith [sq_nonneg η, hη_1]
+                        have h2ab : (‖shd j pj - zpAt j pj‖ ^ 2 + η) ^ 2 ≤ 2 * (‖shd j pj - zpAt j pj‖ ^ 2) ^ 2 + 2 * η ^ 2 := by
+                          linarith only [sq_nonneg (‖shd j pj - zpAt j pj‖ ^ 2 - η)]
+                        have hm := mul_le_mul_of_nonneg_left (h2ab.trans (by linarith only [hδ4])) (sq_nonneg (Cdu * η))
+                        linarith only [hsq_e, hm,
+                          show (Cdu * η * (‖shd j pj - zpAt j pj‖ ^ 2 + η)) ^ 2 = (Cdu * η) ^ 2 * (‖shd j pj - zpAt j pj‖ ^ 2 + η) ^ 2 by ring,
+                          show (Cdu * η) ^ 2 * (2 * cu ^ 2 * ‖u‖ ^ 2 + 2 * η ^ 2) = Cdu ^ 2 * η ^ 2 * (2 * cu ^ 2 * ‖u‖ ^ 2 + 2 * η ^ 2) by ring]
+                      have hη2_s : η ^ 2 ≤ s * η := by
+                        rw [sq]; exact mul_le_mul_of_nonneg_right hη_le_s hη0.le
+                      have hη4_s : η ^ 4 ≤ s * η ^ 2 := by
+                        calc η ^ 4 = η ^ 2 * η ^ 2 := by ring
+                          _ ≤ η * η ^ 2 := mul_le_mul_of_nonneg_right (by simpa only [sq, mul_one] using mul_le_mul_of_nonneg_left hη_1 hη0.le) (sq_nonneg η)
+                          _ ≤ s * η ^ 2 := mul_le_mul_of_nonneg_right hη_le_s (sq_nonneg η)
                       have hsum : ‖a‖ ^ 2 + ‖c‖ ^ 2 + ‖e‖ ^ 2 ≤
                           s * ((M₁ ^ 4 + 2 * CWu ^ 2 * cu ^ 2 + 2 * Cdu ^ 2 * cu ^ 2) * (η * ‖u‖ ^ 2) +
                             2 * (CWu ^ 2 + Cdu ^ 2) * η ^ 2) := by
                         have h1 : (M₁ ^ 4 + 2 * CWu ^ 2 * cu ^ 2 + 2 * Cdu ^ 2 * cu ^ 2) * η ^ 2 * ‖u‖ ^ 2 ≤
                             s * ((M₁ ^ 4 + 2 * CWu ^ 2 * cu ^ 2 + 2 * Cdu ^ 2 * cu ^ 2) * (η * ‖u‖ ^ 2)) := by
-                          have := mul_le_mul_of_nonneg_right hη2_s (mul_nonneg (by positivity) (sq_nonneg ‖u‖))
-                          linarith
+                          have h := mul_le_mul_of_nonneg_right hη2_s (mul_nonneg (by positivity [sp.hM₁, hCWu_nn, hCdu_nn, hcu_nn] : 0 ≤ M₁ ^ 4 + 2 * CWu ^ 2 * cu ^ 2 + 2 * Cdu ^ 2 * cu ^ 2) (sq_nonneg ‖u‖))
+                          linarith only [h,
+                            show (M₁ ^ 4 + 2 * CWu ^ 2 * cu ^ 2 + 2 * Cdu ^ 2 * cu ^ 2) * η ^ 2 * ‖u‖ ^ 2 = η ^ 2 * ((M₁ ^ 4 + 2 * CWu ^ 2 * cu ^ 2 + 2 * Cdu ^ 2 * cu ^ 2) * ‖u‖ ^ 2) by ring,
+                            show s * ((M₁ ^ 4 + 2 * CWu ^ 2 * cu ^ 2 + 2 * Cdu ^ 2 * cu ^ 2) * (η * ‖u‖ ^ 2)) = s * η * ((M₁ ^ 4 + 2 * CWu ^ 2 * cu ^ 2 + 2 * Cdu ^ 2 * cu ^ 2) * ‖u‖ ^ 2) by ring]
                         have h2 : 2 * (CWu ^ 2 + Cdu ^ 2) * η ^ 4 ≤ s * (2 * (CWu ^ 2 + Cdu ^ 2) * η ^ 2) := by
-                          have := mul_le_mul_of_nonneg_left hη4_s (by positivity [hCWu_nn, hCdu_nn])
-                          linarith
-                        linarith
-                      linarith
+                          have h := mul_le_mul_of_nonneg_left hη4_s (by positivity [hCWu_nn, hCdu_nn] : 0 ≤ 2 * (CWu ^ 2 + Cdu ^ 2))
+                          linarith only [h,
+                            show s * (2 * (CWu ^ 2 + Cdu ^ 2) * η ^ 2) = 2 * (CWu ^ 2 + Cdu ^ 2) * (s * η ^ 2) by ring]
+                        have hcomb : M₁ ^ 4 * η ^ 2 * ‖u‖ ^ 2 +
+                            CWu ^ 2 * η ^ 2 * (2 * cu ^ 2 * ‖u‖ ^ 2 + 2 * η ^ 2) +
+                            Cdu ^ 2 * η ^ 2 * (2 * cu ^ 2 * ‖u‖ ^ 2 + 2 * η ^ 2) =
+                            (M₁ ^ 4 + 2 * CWu ^ 2 * cu ^ 2 + 2 * Cdu ^ 2 * cu ^ 2) * η ^ 2 * ‖u‖ ^ 2 +
+                            2 * (CWu ^ 2 + Cdu ^ 2) * η ^ 4 := by ring
+                        linarith only [ha2, hc2, he2, hcomb, h1, h2]
+                      linarith only [hsq3, hsum]
                     have htri : frobNorm ((vecOuter u e + vecOuter e u) + (vecOuter b c + vecOuter c b) +
                         (vecOuter b e + vecOuter e b) + vecOuter (a + c + e) (a + c + e)) ≤
                         frobNorm (vecOuter u e + vecOuter e u) + frobNorm (vecOuter b c + vecOuter c b) +
                         frobNorm (vecOuter b e + vecOuter e b) + frobNorm (vecOuter (a + c + e) (a + c + e)) :=
                       (frobNorm_add_le _ _).trans (add_le_add ((frobNorm_add_le _ _).trans
                         (add_le_add (frobNorm_add_le _ _) le_rfl)) le_rfl)
-                    exact (mul_le_mul_of_nonneg_left (htri.trans (by linarith)) hCΛ_nn).trans (le_of_eq (by ring))
+                    exact (mul_le_mul_of_nonneg_left (htri.trans (add_le_add (add_le_add (add_le_add hue hbc) hbe) hace)) hCΛ_nn).trans (le_of_eq (by ring))
                   calc _ ≤ ∑ j ∈ Finset.range (r' + 1), _ := norm_sum_le _ _
                     _ ≤ ∑ j ∈ Finset.range (r' + 1), _ := Finset.sum_le_sum hterm
                     _ ≤ CΛ * CdetU * s := by
@@ -7222,10 +7380,29 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                         have hinner : ∑ j ∈ Finset.range (r' + 1), _ ≤ CdetU := by
                           simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
                             Finset.card_range, nsmul_eq_mul]
-                          dsimp [CdetU]
-                          nlinarith [heta_u_sum, hr_time, hCdu_nn, hCu_pos, hcu_nn, sh.hCξ_nn, hCWu_nn, sp.hM₁]
-                        have := mul_le_mul_of_nonneg_left hinner (mul_nonneg hCΛ_nn hs_pos.le)
-                        linarith
+                          have hp1 : 2 * Cdu * Cu * (cu ^ 2 * (η * ∑ j ∈ Finset.range (r' + 1), ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2) + ((r' + 1 : ℕ) : ℝ) * η ^ 2) ≤
+                              2 * Cdu * Cu * (cu ^ 2 * CE + T) :=
+                            mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_left heta_u_sum (sq_nonneg cu)) hr_time) (by positivity [hCdu_nn, hCu_pos])
+                          have hp2 : 2 * Cξ * CWu * (cu + 1) * (Cδ + 1) * (((r' + 1 : ℕ) : ℝ) * η ^ 2) ≤
+                              2 * Cξ * CWu * (cu + 1) * (Cδ + 1) * T :=
+                            mul_le_mul_of_nonneg_left hr_time (by positivity [sh.hCξ_nn, hCWu_nn, hcu_nn, hCδ_pos])
+                          have hp3 : 2 * Cξ * Cdu * (cu ^ 2 + 1) * (Cδ + 1) * (((r' + 1 : ℕ) : ℝ) * η ^ 2) ≤
+                              2 * Cξ * Cdu * (cu ^ 2 + 1) * (Cδ + 1) * T :=
+                            mul_le_mul_of_nonneg_left hr_time (by positivity [sh.hCξ_nn, hCdu_nn, hcu_nn, hCδ_pos])
+                          have hp4 : 3 * ((M₁ ^ 4 + 2 * CWu ^ 2 * cu ^ 2 + 2 * Cdu ^ 2 * cu ^ 2) *
+                              (η * ∑ j ∈ Finset.range (r' + 1), ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2) +
+                              2 * (CWu ^ 2 + Cdu ^ 2) * (((r' + 1 : ℕ) : ℝ) * η ^ 2)) ≤
+                              3 * ((M₁ ^ 4 + 2 * CWu ^ 2 * cu ^ 2 + 2 * Cdu ^ 2 * cu ^ 2) * CE + 2 * (CWu ^ 2 + Cdu ^ 2) * T) :=
+                            mul_le_mul_of_nonneg_left (add_le_add
+                              (mul_le_mul_of_nonneg_left heta_u_sum (by positivity [sp.hM₁, hCWu_nn, hCdu_nn, hcu_nn]))
+                              (mul_le_mul_of_nonneg_left hr_time (by positivity [hCWu_nn, hCdu_nn]))) (by norm_num)
+                          have hCdetU_eq : CdetU = 2 * Cdu * Cu * (cu ^ 2 * CE + T) +
+                              2 * Cξ * CWu * (cu + 1) * (Cδ + 1) * T +
+                              2 * Cξ * Cdu * (cu ^ 2 + 1) * (Cδ + 1) * T +
+                              3 * ((M₁ ^ 4 + 2 * CWu ^ 2 * cu ^ 2 + 2 * Cdu ^ 2 * cu ^ 2) * CE + 2 * (CWu ^ 2 + Cdu ^ 2) * T) := rfl
+                          linarith only [hp1, hp2, hp3, hp4, hCdetU_eq]
+                        have hmul := mul_le_mul_of_nonneg_left hinner (mul_nonneg hCΛ_nn hs_pos.le)
+                        exact hmul.trans_eq (by ring)
                 -- Bound Term 5: `∑ detz_j ≤ CdetZ * s`.
                 have hT5 : ‖∑ j ∈ Finset.range (r' + 1),
                     (zpAt (j + 1) (TheoryLab.Support.pref (j + 1) (by omega) ω) -
@@ -7267,7 +7444,8 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                             have t3 : η * G ≤ G * δ₀ := (mul_le_mul_of_nonneg_right hη_le_δ0 hG_pos.le).trans_eq (mul_comm _ _)
                             have t4 : 0 ≤ (cm + 1) * δ₀ := mul_nonneg (by linarith only [hcm_nn]) hδ₀_pos.le
                             dsimp [Dsum]; linarith only [t1, t2, t3, t4]
-                          have := mul_le_mul_of_nonneg_left hn_j.2.2.1 hη0.le; linarith
+                          have hηg := mul_le_mul_of_nonneg_left hn_j.2.2.1 hη0.le
+                          linarith only [htri, hδ_le, hz_le, hηg, this, hδ0_ρ]
                         have hfib := step_decomp_fiber_local sp hη0.le hη_1 hcm_nn hn_j.2.2.1
                           hn_j.2.2.2.1 hCg1_nn hθ_t hθt_t hθt1_t hsh1 hsh hn_j.1
                           hn_j.2.2.2.2.1 hn_j.2.2.2.2.2.1 hδ_1 hδ_sm
@@ -7280,27 +7458,31 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                           simpa [mul_pow] using pow_le_pow_left₀ (norm_nonneg _) hδ_u 2
                         have ht1 : η * ‖shd j pj - zpAt j pj‖ ^ 3 ≤
                             s * (Cδ * cu ^ 2 * (η * ‖uAt j pj‖ ^ 2)) := by
-                          have : ‖shd j pj - zpAt j pj‖ ^ 3 ≤ (Cδ * s) * (cu ^ 2 * ‖uAt j pj‖ ^ 2) := by
-                            have := mul_le_mul hδ_le hδ2_le (sq_nonneg _) (by dsimp [Rδ]; positivity)
-                            dsimp [Rδ] at this; linarith
-                          have := mul_le_mul_of_nonneg_left this hη0.le; linarith
+                          have h3 : ‖shd j pj - zpAt j pj‖ ^ 3 ≤ (Cδ * s) * (cu ^ 2 * ‖uAt j pj‖ ^ 2) := by
+                            have h := mul_le_mul hδ_le hδ2_le (sq_nonneg _) (by dsimp [Rδ]; positivity)
+                            have hpow : ‖shd j pj - zpAt j pj‖ ^ 3 = ‖shd j pj - zpAt j pj‖ * ‖shd j pj - zpAt j pj‖ ^ 2 := by ring
+                            exact hpow.le.trans (by simpa only [Rδ] using h)
+                          exact (mul_le_mul_of_nonneg_left h3 hη0.le).trans_eq (by ring)
                         have ht2 : η ^ 2 * ‖shd j pj - zpAt j pj‖ ≤ s * (Cδ * η ^ 2) := by
-                          have := mul_le_mul_of_nonneg_left hδ_le (sq_nonneg η); dsimp [Rδ] at this; linarith
-                        have ht3 : η ^ 3 ≤ s * η ^ 2 := by nlinarith [hη_le_s, sq_nonneg η]
-                        have := mul_le_mul_of_nonneg_left (show η * ‖shd j pj - zpAt j pj‖ ^ 3 +
-                          η ^ 2 * ‖shd j pj - zpAt j pj‖ + η ^ 3 ≤
-                          s * (Cδ * cu ^ 2 * (η * ‖uAt j pj‖ ^ 2) + Cδ * η ^ 2 + η ^ 2) by linarith) hCdzErr_nn
-                        linarith
+                          exact (mul_le_mul_of_nonneg_left (show ‖shd j pj - zpAt j pj‖ ≤ Cδ * s from hδ_le) (sq_nonneg η)).trans_eq (by ring)
+                        have ht3 : η ^ 3 ≤ s * η ^ 2 := by
+                          rw [show η ^ 3 = η * η ^ 2 by ring]; exact mul_le_mul_of_nonneg_right hη_le_s (sq_nonneg η)
+                        have hsum_t : η * ‖shd j pj - zpAt j pj‖ ^ 3 + η ^ 2 * ‖shd j pj - zpAt j pj‖ + η ^ 3 ≤
+                            s * (Cδ * cu ^ 2 * (η * ‖uAt j pj‖ ^ 2) + Cδ * η ^ 2 + η ^ 2) := by
+                          linarith only [ht1, ht2, ht3]
+                        exact (mul_le_mul_of_nonneg_left hsum_t hCdzErr_nn).trans_eq (by ring)
                     _ ≤ CdetZ * s := by
                         rw [← Finset.mul_sum]
                         simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
                           Finset.card_range, nsmul_eq_mul]
-                        have : Cδ * cu ^ 2 * (η * ∑ j ∈ Finset.range (r' + 1), ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2) +
+                        have h1 := mul_le_mul_of_nonneg_left heta_u_sum (mul_nonneg hCδ_pos.le (sq_nonneg cu))
+                        have h2 := mul_le_mul_of_nonneg_left hr_time hCδ_pos.le
+                        have hsum_z : Cδ * cu ^ 2 * (η * ∑ j ∈ Finset.range (r' + 1), ‖uAt j (TheoryLab.Support.pref j (by omega) ω)‖ ^ 2) +
                             Cδ * (((r' + 1 : ℕ) : ℝ) * η ^ 2) + ((r' + 1 : ℕ) : ℝ) * η ^ 2 ≤
                             Cδ * cu ^ 2 * CE + Cδ * T + T := by
-                          nlinarith [heta_u_sum, hr_time, hCδ_pos, sq_nonneg cu]
-                        have := mul_le_mul_of_nonneg_left this (mul_nonneg hCdzErr_nn hs_pos.le)
-                        dsimp [CdetZ]; linarith
+                          linarith only [h1, h2, hr_time]
+                        have hmul := mul_le_mul_of_nonneg_left hsum_z (mul_nonneg hCdzErr_nn hs_pos.le)
+                        exact hmul.trans_eq (by dsimp [CdetZ]; ring)
                 -- Bound Term 6: ODE Euler error `≤ LΛ * Lz * T * s`.
                 have hT6 : ‖∑ j ∈ Finset.range (r' + 1),
                     (η ^ 2 • anisoDrift Φ (z ((j : ℝ) * η ^ 2)) (Kstar j) (lyapInv (Kstar j) SigmaM) -
@@ -7321,8 +7503,8 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                     have h := norm_lyapCorr_sub_le sp ⟨t₁, ht1, by simpa using sp.hρ⟩ (sp.hz_zero _ ht1)
                       ⟨t₂, ht2, by simpa using sp.hρ⟩ (sp.hz_zero _ ht2) SigmaM
                     exact h.trans (by
-                      have := mul_le_mul_of_nonneg_left (frobNorm_SigmaM_le sh) (mul_nonneg hLΛ_nn (norm_nonneg _))
-                      linarith)
+                      have hm := mul_le_mul_of_nonneg_left (frobNorm_SigmaM_le sh) (mul_nonneg hLΛ_nn (norm_nonneg _))
+                      linarith only [hm, show LΛ * ‖z t₁ - z t₂‖ * ((N : ℝ) * Cξ ^ 2) = (LΛ * ((N : ℝ) * Cξ ^ 2)) * ‖z t₁ - z t₂‖ by ring])
                   have heul := (ode_euler_bounds sp hLz_nn (by positivity [hLΛ_nn, sh.hCξ_nn]) hLz_bd hLd_bd).2
                   calc _ ≤ ∑ j ∈ Finset.range (r' + 1), _ := norm_sum_le _ _
                     _ ≤ ∑ _j ∈ Finset.range (r' + 1), (LΛ * ((N : ℝ) * Cξ ^ 2)) * Lz * η ^ 4 := by
@@ -7341,10 +7523,14 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                     _ = ((LΛ * ((N : ℝ) * Cξ ^ 2)) * Lz) * (((r' + 1 : ℕ) : ℝ) * η ^ 2) * η ^ 2 := by
                         simp [Finset.sum_const, nsmul_eq_mul]; ring
                     _ ≤ LΛ * ((N : ℝ) * Cξ ^ 2) * Lz * T * s := by
-                        have hη2_s : η ^ 2 ≤ s := by nlinarith [hη_le_s, hη_1]
+                        have hη2_s : η ^ 2 ≤ s :=
+                          (show η ^ 2 ≤ η by simpa only [sq, mul_one] using mul_le_mul_of_nonneg_left hη_1 hη0.le).trans hη_le_s
                         have h1 : (((r' + 1 : ℕ) : ℝ) * η ^ 2) * η ^ 2 ≤ T * s := mul_le_mul hr_time hη2_s (sq_nonneg η) sp.hT.le
                         have h2 := mul_le_mul_of_nonneg_left h1 (show 0 ≤ LΛ * ((N : ℝ) * Cξ ^ 2) * Lz by positivity [hLΛ_nn, hLz_nn])
-                        linarith
+                        linarith only [h2,
+                          show LΛ * ((N : ℝ) * Cξ ^ 2) * Lz * ((((r' + 1 : ℕ) : ℝ) * η ^ 2) * η ^ 2) =
+                            ((LΛ * ((N : ℝ) * Cξ ^ 2)) * Lz) * (((r' + 1 : ℕ) : ℝ) * η ^ 2) * η ^ 2 by ring,
+                          show LΛ * ((N : ℝ) * Cξ ^ 2) * Lz * (T * s) = LΛ * ((N : ℝ) * Cξ ^ 2) * Lz * T * s by ring]
                 -- Bound Term 7: Grönwall sum `∑ aZ j * eZ j`.
                 have hT7 : ‖∑ j ∈ Finset.range (r' + 1),
                     (η • (anisoDrift Φ (zpAt j (TheoryLab.Support.pref j (by omega) ω))
@@ -7390,7 +7576,12 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                       have hm1 := frobNorm_mul_le (Kstar j - ntkMatrix Φ (zpAt j pj)) (USeq j)
                       have hm2 := frobNorm_mul_le (USeq j) (Kstar j - ntkMatrix Φ (zpAt j pj))
                       rw [hUf] at hm1 hm2
-                      nlinarith [sq_nonneg ‖uAt j pj‖]
+                      have hadd := add_le_add hm1 hm2
+                      linarith only [hadd,
+                        mul_le_mul_of_nonneg_right hKs (sq_nonneg ‖uAt j pj‖),
+                        show LKm * ‖zpAt j pj - z ((j : ℝ) * η ^ 2)‖ * ‖uAt j pj‖ ^ 2 +
+                          ‖uAt j pj‖ ^ 2 * (LKm * ‖zpAt j pj - z ((j : ℝ) * η ^ 2)‖) =
+                          2 * LKm * ‖zpAt j pj - z ((j : ℝ) * η ^ 2)‖ * ‖uAt j pj‖ ^ 2 by ring]
                     have heZ : eZ j = ‖zpAt j pj - z ((j : ℝ) * η ^ 2)‖ := by
                       simp [eZ, show j ≤ m + 1 by omega, pj]
                     rw [heZ]
@@ -7401,7 +7592,11 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                     simp [aZ, show j ≤ m by omega, Ca, pj]
                   have heZ_nn : 0 ≤ eZ j := by simp [eZ, show j ≤ m + 1 by omega]
                   rw [ha_eq]
-                  nlinarith [hCa_nn, sq_nonneg η, heZ_nn]
+                  have h1 : 0 ≤ Ca * η ^ 2 * eZ j := mul_nonneg (mul_nonneg hCa_nn (sq_nonneg η)) heZ_nn
+                  have hrew : (LD + 2 * CΛ * LKm) * (η * ‖uAt j pj‖ ^ 2 + η ^ 2) * eZ j =
+                      LD * (η * ‖uAt j pj‖ ^ 2) * eZ j + 2 * CΛ * LKm * (η * ‖uAt j pj‖ ^ 2) * eZ j + Ca * η ^ 2 * eZ j := by
+                    dsimp [Ca]; ring
+                  linarith only [h1, hrew]
                 -- Combine all 7 terms via triangle inequality!
                 have htri7 : ∀ x₁ x₂ x₃ x₄ x₅ x₆ x₇ : EuclideanSpace ℝ (Fin P),
                     ‖x₁ + x₂ + x₃ + x₄ + x₅ + x₆ + x₇‖ ≤
@@ -7417,18 +7612,22 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
                 refine (htri7 _ _ _ _ _ _ _).trans ?_
                 have hsum_c : CMzT * s + CMLT * s + (CΛ * Cu ^ 2 + LΛ * Lz * CE) * s +
                     CΛ * CdetU * s + CdetZ * s + LΛ * ((N : ℝ) * Cξ ^ 2) * Lz * T * s ≤ Cbase * s := by
-                  dsimp [Cbase]; linarith [hs_pos]
-                linarith
+                  have hrem : 0 ≤ (LΛ * ((N : ℝ) * Cξ ^ 2) * Lz * T + 1) * s :=
+                    mul_nonneg (by positivity [hLΛ_nn, hLz_nn, sp.hT]) hs_pos.le
+                  have hCb : Cbase * s = CMzT * s + CMLT * s + (CΛ * Cu ^ 2 + LΛ * Lz * CE) * s +
+                      CΛ * CdetU * s + CdetZ * s + (LΛ * ((N : ℝ) * Cξ ^ 2) * Lz * T + 1) * s := by
+                    dsimp [Cbase]; ring
+                  linarith only [hrem, hCb]
+                linarith only [hT1, hT2, hT3, hT4, hT5, hT6, hT7, hsum_c]
             have hgron := TheoryLab.Support.discrete_gronwall_exp (K := m + 1) (e := eZ) (a := aZ)
-              (ε := Cbase * s) (by dsimp [Cbase, CMzT, CMLT, CdetU, CdetZ]; positivity)
+              (ε := Cbase * s) (mul_nonneg hCbase_nn hs_pos.le)
               ha_nn hrec (m + 1) le_rfl
             have hbound : eZ (m + 1) ≤ Rz :=
               hgron.trans (by
                 have hexp := Real.exp_le_exp.mpr (ha_sum (m + 1) le_rfl)
-                dsimp [Rz, Cz]
-                have hCb_nn : 0 ≤ Cbase := by dsimp [Cbase, CMzT, CMLT, CdetU, CdetZ]; positivity
-                have := mul_le_mul_of_nonneg_left hexp (mul_nonneg hCb_nn hs_pos.le)
-                linarith [hs_pos])
+                have hm := mul_le_mul_of_nonneg_left hexp (mul_nonneg hCbase_nn hs_pos.le)
+                have hRz_eq : Rz = Cbase * s * Real.exp (Ca * (CE + T)) + s := by dsimp [Rz, Cz]; ring
+                linarith only [hm, hRz_eq, hs_pos])
             simpa [eZ] using hbound
           exact ⟨hgood_m, ⟨hm1, hr1, hδ1, hz1⟩, hen1⟩
     rcases hbad with ⟨k, hk, hgt⟩
@@ -7443,10 +7642,11 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
         (zpAt k (TheoryLab.Support.pref k hk ω) - z ((k : ℝ) * η ^ 2)) by abel]
       exact (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
     have hle : cm * η + Rδ + Rz ≤ CT * s := by
-      dsimp [Rδ, Rz, CT]
-      have : cm * η ≤ cm * s := mul_le_mul_of_nonneg_left hη_le_s hcm_nn
-      linarith
-    linarith [hgk.2.2.2.2.2.2.2.2.2.2.2.1, hgk.2.2.1, hgk.2.2.2.1]
+      have h1 : cm * η ≤ cm * s := mul_le_mul_of_nonneg_left hη_le_s hcm_nn
+      have hCT : CT * s = cm * s + Rδ + Rz + s := by dsimp [Rδ, Rz, CT]; ring
+      linarith only [h1, hCT, hs_pos]
+    have hsh_le := hgk.2.2.2.2.2.2.2.2.2.2.2.1
+    linarith only [hgt, htri, hsh_le, hgk.2.2.1, hgk.2.2.2.1, hle]
   -- Final union bound: `4 * (η / 6) ≤ η`.
   calc (MeasureTheory.Measure.pi fun _ : Fin K => ν) _
       ≤ (MeasureTheory.Measure.pi fun _ : Fin K => ν) (BE ∪ BR ∪ BZ ∪ BL) := MeasureTheory.measure_mono hbad_sub
@@ -7465,7 +7665,7 @@ theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace
             ← ENNReal.ofReal_add (by positivity) (by positivity),
             ← ENNReal.ofReal_add (by positivity) (by positivity)]
           congr 1; ring
-    _ ≤ ENNReal.ofReal η := ENNReal.ofReal_le_ofReal (by linarith)
+    _ ≤ ENNReal.ofReal η := ENNReal.ofReal_le_ofReal (by linarith only [hη0])
 
 /-! ### Part 7c: Concrete Non-Commuting Pure-Holonomy Witness (`RoPE` Network) -/
 
