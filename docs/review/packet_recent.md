@@ -20,14 +20,166 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5f7a4a5`, committed `2026-12-28 23:12:06 +0000`)
-- **Generated**: `2026-12-28 23:16 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 249 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `249` Lean files (`210,865` lines), **`1548`** public `theorem` declarations, **`836`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=54 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `688636f`, committed `2026-12-29 00:17:53 +0000`)
+- **Generated**: `2026-12-29 00:23 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 248 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `248` Lean files (`209,958` lines), **`1543`** public `theorem` declarations, **`836`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=54 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A56` — A56 (`A-20` | NEW Level-2 Frontier: Hyperbolic / Poincaré Ball & Gromov `2 log 2`-Hyperbolicity, Converse Cayley `O(n) \ {-1} → so(n)` [Closing `A55` Gap!] + Rodrigues & Quaternion
+*File*: `TheoryLab/NNSubRiemannian/A56HyperbolicQuaternionStiefelChebyshev.lean` (2527 lines | 5 theorems, 0 lemmas, 28 defs)
+
+**Definitions**: `arcoshR`, `lorentzInner`, `IsHyperboloid`, `hypDist`, `lorentzToPoincare`, `poincareToLorentz`, `poincareDist`, `IsGromovHyperbolic`, `eucDist2`, `starDist`, `cross3`, `hat3`, `rodrigues`, `Quat4`, `qMul`, `qNeg`, `qNormSq`, `quatToMat`, ... (+10 more)
+
+```lean
+theorem hyperbolic_lorentz_poincare_and_gromov :
+    (∀ {d : ℕ} (u v w : Fin (d + 1) → ℝ),
+      IsHyperboloid u → IsHyperboloid v → IsHyperboloid w →
+      lorentzInner u v ≤ -1 ∧
+      0 ≤ hypDist u v ∧ (hypDist u v = 0 ↔ u = v) ∧
+      hypDist u v = hypDist v u ∧
+      hypDist u w ≤ hypDist u v + hypDist v w) ∧
+    (∀ {d : ℕ} (u : Fin (d + 1) → ℝ), IsHyperboloid u →
+      ∑ i : Fin d, (lorentzToPoincare u i) ^ 2 < 1 ∧
+      poincareToLorentz (lorentzToPoincare u) = u) ∧
+    (∀ {d : ℕ} (x y : Fin d → ℝ),
+      ∑ i : Fin d, x i ^ 2 < 1 → ∑ i : Fin d, y i ^ 2 < 1 →
+      IsHyperboloid (poincareToLorentz x) ∧
+      lorentzToPoincare (poincareToLorentz x) = x ∧
+      hypDist (poincareToLorentz x) (poincareToLorentz y) = poincareDist x y) ∧
+    (∀ {d : ℕ} (u v z w : Fin (d + 1) → ℝ),
+      IsHyperboloid u → IsHyperboloid v → IsHyperboloid z → IsHyperboloid w →
+      Real.sinh (hypDist u z / 2) * Real.sinh (hypDist v w / 2) ≤
+        Real.sinh (hypDist u v / 2) * Real.sinh (hypDist z w / 2) +
+        Real.sinh (hypDist u w / 2) * Real.sinh (hypDist v z / 2)) ∧
+    (∀ {d : ℕ} (u v z w : Fin (d + 1) → ℝ),
+      IsHyperboloid u → IsHyperboloid v → IsHyperboloid z → IsHyperboloid w →
+      hypDist u z + hypDist v w ≤
+        max (hypDist u v + hypDist z w) (hypDist u w + hypDist z v) + 4 * Real.log 2) ∧
+    (∀ {k : ℕ} (w : Fin k → ℝ), (∀ i, 0 ≤ w i) → IsGromovHyperbolic (starDist w) 0) ∧
+    (∀ δ : ℝ, 0 ≤ δ → ¬ IsGromovHyperbolic eucDist2 δ)
+
+theorem converse_cayley_rodrigues_and_quaternion_so3 :
+    (∀ {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ),
+      Qᵀ * Q = 1 → IsUnit (1 + Q) →
+      let A := A55.cayley Q
+      Aᵀ = -A ∧ IsUnit (1 + A) ∧ A55.cayley A = Q ∧ Q.det = 1) ∧
+    (∀ u v : Fin 3 → ℝ,
+      (hat3 u)ᵀ = -hat3 u ∧
+      (hat3 u).mulVec v = cross3 u v ∧
+      hat3 u * hat3 v - hat3 v * hat3 u = hat3 (cross3 u v)) ∧
+    (∀ A : Matrix (Fin 3) (Fin 3) ℝ, Aᵀ = -A → ∃! u : Fin 3 → ℝ, hat3 u = A) ∧
+    (∀ (u : Fin 3 → ℝ) (θ θ₁ θ₂ : ℝ), u ⬝ᵥ u = 1 →
+      (∀ v : Fin 3 → ℝ, (rodrigues u θ).mulVec v =
+        Real.cos θ • v + Real.sin θ • cross3 u v + ((1 - Real.cos θ) * (u ⬝ᵥ v)) • u) ∧
+      (rodrigues u θ)ᵀ * rodrigues u θ = 1 ∧ (rodrigues u θ).det = 1 ∧
+      rodrigues u 0 = 1 ∧
+      rodrigues u θ₁ * rodrigues u θ₂ = rodrigues u (θ₁ + θ₂) ∧
+      (rodrigues u θ).mulVec u = u ∧
+      (rodrigues u θ).trace = 1 + 2 * Real.cos θ) ∧
+    (∀ p q : Quat4,
+      qNormSq (qMul p q) = qNormSq p * qNormSq q ∧
+      quatToMat (qMul p q) = quatToMat p * quatToMat q) ∧
+    (∀ q : Quat4, qNormSq q = 1 →
+      (quatToMat q)ᵀ * quatToMat q = 1 ∧ (quatToMat q).det = 1 ∧
+      (quatToMat q = 1 ↔ q = (1, 0, 0, 0) ∨ q = (-1, 0, 0, 0))) ∧
+    (∀ q₁ q₂ : Quat4, qNormSq q₁ = 1 → qNormSq q₂ = 1 →
+      (quatToMat q₁ = quatToMat q₂ ↔ q₁ = q₂ ∨ q₁ = qNeg q₂)) ∧
+    (∀ (u : Fin 3 → ℝ) (θ : ℝ), u ⬝ᵥ u = 1 →
+      quatToMat (Real.cos (θ / 2), Real.sin (θ / 2) * u 0,
+        Real.sin (θ / 2) * u 1, Real.sin (θ / 2) * u 2) = rodrigues u θ)
+
+theorem stiefel_and_grassmannian_geometry :
+    (∀ {n p : ℕ} (U G H Z : Matrix (Fin n) (Fin p) ℝ),
+      IsStiefel U →
+      IsStiefelTan U (stiefelProj U G) ∧
+      stiefelProj U (stiefelProj U G) = stiefelProj U G ∧
+      frobInner (stiefelProj U G) H = frobInner G (stiefelProj U H) ∧
+      (IsStiefelTan U Z →
+        frobInner (G - stiefelProj U G) Z = 0 ∧
+        frobInner G Z = frobInner (stiefelProj U G) Z) ∧
+      frobNormSq G = frobNormSq (stiefelProj U G) + frobNormSq (G - stiefelProj U G)) ∧
+    (∀ {n p : ℕ} (Q W : Matrix (Fin n) (Fin p) ℝ) (S : Matrix (Fin p) (Fin p) ℝ),
+      IsStiefel Q → IsStiefel W → S.IsHermitian →
+      (∀ v : Fin p → ℝ, 0 ≤ v ⬝ᵥ S.mulVec v) →
+      frobNormSq (Q - Q * S) ≤ frobNormSq (W - Q * S) ∧
+      ((∀ v : Fin p → ℝ, v ≠ 0 → 0 < v ⬝ᵥ S.mulVec v) →
+        (frobNormSq (Q - Q * S) = frobNormSq (W - Q * S) ↔ W = Q))) ∧
+    (∀ {n p : ℕ} (U V : Matrix (Fin n) (Fin p) ℝ) (R : Matrix (Fin p) (Fin p) ℝ),
+      Rᵀ * R = 1 → (U * R) * (U * R)ᵀ = U * Uᵀ) ∧
+    (∀ {n p : ℕ} (U V : Matrix (Fin n) (Fin p) ℝ),
+      IsStiefel U → IsStiefel V →
+      (U * Uᵀ = V * Vᵀ ↔ ∃ R : Matrix (Fin p) (Fin p) ℝ, Rᵀ * R = 1 ∧ V = U * R)) ∧
+    (∀ {n p : ℕ} (U V W : Matrix (Fin n) (Fin p) ℝ),
+      IsStiefel U → IsStiefel V → IsStiefel W →
+      grassDistSq U V = (p : ℝ) - frobNormSq (Uᵀ * V) ∧
+      0 ≤ grassDistSq U V ∧ grassDistSq U V ≤ (p : ℝ) ∧
+      (grassDistSq U V = 0 ↔ U * Uᵀ = V * Vᵀ) ∧
+      (grassDistSq U V = (p : ℝ) ↔ Uᵀ * V = 0) ∧
+      Real.sqrt (grassDistSq U W) ≤ Real.sqrt (grassDistSq U V) + Real.sqrt (grassDistSq V W)) ∧
+    (∀ {n p : ℕ} (U Z : Matrix (Fin n) (Fin p) ℝ),
+      IsStiefel U → IsStiefelTan U Z →
+      let Vpart := U * (Uᵀ * Z)
+      let Hpart := Z - Vpart
+      Z = Vpart + Hpart ∧ (Uᵀ * Z)ᵀ = -(Uᵀ * Z) ∧ Uᵀ * Hpart = 0 ∧
+      frobInner Vpart Hpart = 0)
+
+theorem chebyshev_minimax_and_christoffel_darboux :
+    (∀ (n : ℕ) (θ : ℝ), (chebT n).eval (Real.cos θ) = Real.cos ((n : ℝ) * θ)) ∧
+    (∀ n : ℕ, 1 ≤ n →
+      (chebT n).natDegree = n ∧ (chebT n).leadingCoeff = (2 : ℝ) ^ (n - 1) ∧
+      (∀ x ∈ Set.Icc (-1 : ℝ) 1, |(chebT n).eval x| ≤ 1) ∧
+      (∀ k : ℕ, k ≤ n → (chebT n).eval (Real.cos ((k : ℝ) * Real.pi / n)) = (-1 : ℝ) ^ k)) ∧
+    (∀ (n : ℕ) (p : Polynomial ℝ), 1 ≤ n → p.Monic → p.natDegree = n →
+      (∃ x ∈ Set.Icc (-1 : ℝ) 1, 1 / (2 : ℝ) ^ (n - 1) ≤ |p.eval x|) ∧
+      ((∀ x ∈ Set.Icc (-1 : ℝ) 1, |p.eval x| ≤ 1 / (2 : ℝ) ^ (n - 1)) →
+        p = Polynomial.C (1 / (2 : ℝ) ^ (n - 1)) * chebT n)) ∧
+    (∀ (n : ℕ) (p : Polynomial ℝ) (y : ℝ), 1 ≤ n → p.natDegree ≤ n →
+      (∀ x ∈ Set.Icc (-1 : ℝ) 1, |p.eval x| ≤ 1) → 1 ≤ |y| →
+      |p.eval y| ≤ |(chebT n).eval y|) ∧
+    (∀ (α β : ℕ → ℝ) (h0 : ℝ), 0 < h0 → (∀ k : ℕ, 0 < β (k + 1)) →
+      ∀ (n : ℕ) (x y : ℝ),
+        (x - y) * ∑ k ∈ Finset.range (n + 1),
+            (orthPoly α β k).eval x * (orthPoly α β k).eval y / orthNorm h0 β k =
+          ((orthPoly α β (n + 1)).eval x * (orthPoly α β n).eval y -
+            (orthPoly α β n).eval x * (orthPoly α β (n + 1)).eval y) / orthNorm h0 β n) ∧
+    (∀ (α β : ℕ → ℝ) (h0 : ℝ), 0 < h0 → (∀ k : ℕ, 0 < β (k + 1)) →
+      ∀ (n : ℕ) (x : ℝ),
+        0 < ∑ k ∈ Finset.range (n + 1), ((orthPoly α β k).eval x) ^ 2 / orthNorm h0 β k ∧
+        ∑ k ∈ Finset.range (n + 1), ((orthPoly α β k).eval x) ^ 2 / orthNorm h0 β k =
+          ((orthPoly α β (n + 1)).derivative.eval x * (orthPoly α β n).eval x -
+            (orthPoly α β n).derivative.eval x * (orthPoly α β (n + 1)).eval x) /
+              orthNorm h0 β n ∧
+        ((orthPoly α β (n + 1)).eval x = 0 → (orthPoly α β (n + 1)).derivative.eval x ≠ 0)) ∧
+    (∀ (N i j : ℕ), 1 ≤ N → i < N → j < N →
+      ∑ k : Fin N,
+        (chebT i).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / (2 * N))) *
+        (chebT j).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / (2 * N))) =
+        if i = j then (if i = 0 then (N : ℝ) else (N : ℝ) / 2) else 0)
+
+theorem hyperbolic_quat_stiefel_cheb_a56_witness :
+    (let x : Fin 1 → ℝ := ![1 / 2]
+     poincareToLorentz x = ![5 / 3, 4 / 3] ∧
+     hypDist (Fin.cons 1 (fun _ => 0)) (poincareToLorentz x) = Real.log 3) ∧
+    (let e2 : Fin 3 → ℝ := ![0, 0, 1]
+     rodrigues e2 (Real.pi / 2) = ![![0, -1, 0], ![1, 0, 0], ![0, 0, 1]] ∧
+     quatToMat (Real.sqrt 2 / 2, 0, 0, Real.sqrt 2 / 2) = rodrigues e2 (Real.pi / 2) ∧
+     (rodrigues e2 (Real.pi / 2)).trace = 1) ∧
+    (let U : Matrix (Fin 3) (Fin 1) ℝ := ![![1], ![0], ![0]]
+     let V : Matrix (Fin 3) (Fin 1) ℝ := ![![0], ![1], ![0]]
+     grassDistSq U V = 1) ∧
+    ((chebT 2).eval 1 = 1 ∧ (chebT 2).eval 0 = -1 ∧ (chebT 2).eval (-1) = 1 ∧
+     (chebT 2).eval 2 = 7 ∧
+     (∑ k : Fin 2,
+       (chebT 1).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) *
+       (chebT 0).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) = 0) ∧
+     (∑ k : Fin 2,
+       (chebT 1).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) ^ 2 = 1))
+
+```
 
 ### `M55` — M55 (`M-20` | NEW Level-2 Frontier: Shearer–Han / Loomis–Whitney Entropy Bounds, Complete Rényi Divergence Theory & DPI, Kiefer–Wolfowitz D/G-Optimality Equivalence [Cross-Pillar `
 *File*: `TheoryLab/NNSubRiemannian/M55ShearerRenyiKWAndKirchhoff.lean` (2668 lines | 5 theorems, 0 lemmas, 16 defs)
@@ -688,134 +840,5 @@ theorem gaussian_epi_debruijn_stam_and_m54_witness :
       ∀ s : ZMod 5, ∀ y : ({1} : Finset (Fin 3)) → ZMod 5,
         (Finset.univ.filter fun r : Fin 1 → ZMod 5 =>
           ∀ i : ({1} : Finset (Fin 3)), (shamirPoly (t
-
-```
-
-### `O54` — O54 (`O-18` | NEW Level-2 Frontier: Conjugate Gradient & `A45` Chebyshev Rate, Randomized Kaczmarz & Alternating Projections, Huber / Median / Geometric-Median Breakdown & Blackwel
-*File*: `TheoryLab/NNSubRiemannian/O54KaczmarzCGHuberAndBlackwell.lean` (2460 lines | 5 theorems, 0 lemmas, 10 defs)
-
-**Definitions**: `aInner`, `aNormSq`, `CGState`, `cgStep`, `cgIter`, `kaczStep`, `rkExpect`, `huber`, `huberGrad`, `IsSampleMedian`
-
-```lean
-theorem conjugate_gradient_krylov_and_chebyshev {n : ℕ}
-    {A : Matrix (Fin n) (Fin n) ℝ} (hAsym : A.IsSymm)
-    (hApd : ∀ v : Fin n → ℝ, v ≠ 0 → 0 < aNormSq A v)
-    (b x₀ xstar : Fin n → ℝ) (hxstar : A.mulVec xstar = b) :
-    let hAh : A.IsHermitian
-
-theorem randomized_kaczmarz_and_alt_proj :
-    (∀ {m n : ℕ} (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ) (xstar x₀ : Fin n → ℝ) (lam_min : ℝ),
-      0 < m →
-      (∀ i : Fin m, 0 < dotProduct (A i) (A i)) →
-      (∀ i : Fin m, dotProduct (A i) xstar = b i) →
-      let rowSpace := Submodule.span ℝ (Set.range A);
-      let frobSq := ∑ i : Fin m, dotProduct (A i) (A i);
-      let p : Fin m → ℝ := fun i => dotProduct (A i) (A i) / frobSq;
-      x₀ - xstar ∈ rowSpace →
-      0 ≤ lam_min →
-      (∀ v ∈ rowSpace, lam_min * dotProduct v v ≤ ∑ i : Fin m, (dotProduct (A i) v) ^ 2) →
-      (∀ i : Fin m, ∀ x : Fin n → ℝ,
-        dotProduct (kaczStep A b i x - xstar) (kaczStep A b i x - xstar) =
-          dotProduct (x - xstar) (x - xstar) -
-            (dotProduct (A i) (x - xstar)) ^ 2 / dotProduct (A i) (A i)) ∧
-      0 ≤ 1 - lam_min / frobSq ∧
-      (∀ T : ℕ, rkExpect A b p xstar T x₀ ≤
-        (1 - lam_min / frobSq) ^ T * dotProduct (x₀ - xstar) (x₀ - xstar))) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (M N : Submodule ℝ E) (PM PN PI : E →ₗ[ℝ] E) (cF : ℝ),
-      (∀ x, PM x ∈ M ∧ ∀ y ∈ M, ⟪x - PM x, y⟫ = 0) →
-      (∀ x, PN x ∈ N ∧ ∀ y ∈ N, ⟪x - PN x, y⟫ = 0) →
-      (∀ x, PI x ∈ M ⊓ N ∧ ∀ y ∈ M ⊓ N, ⟪x - PI x, y⟫ = 0) →
-      0 ≤ cF → cF ≤ 1 →
-      (∀ u ∈ M, ∀ v ∈ N, PI u = 0 → PI v = 0 → |⟪u, v⟫| ≤ cF * ‖u‖ * ‖v‖) →
-      (∀ x : E, ∀ t : ℕ, 1 ≤ t →
-        ‖(PN ∘ PM)^[t] x - PI x‖ ≤ cF ^ (2 * t - 1) * ‖x - PI x‖) ∧
-      (∀ u ∈ M, ∀ t : ℕ,
-        ‖(PM ∘ PN)^[t] u - PI u‖ ≤ cF ^ (2 * t) * ‖u - PI u‖))
-
-theorem huber_median_and_geometric_median_breakdown :
-    (∀ {δ : ℝ}, 0 < δ →
-      (∀ t : ℝ, HasDerivAt (huber δ) (huberGrad δ t) t) ∧
-      ConvexOn ℝ Set.univ (huber δ) ∧
-      (∀ s t : ℝ, |huber δ s - huber δ t| ≤ δ * |s - t|) ∧
-      (∀ s t : ℝ, |huberGrad δ s - huberGrad δ t| ≤ |s - t|) ∧
-      (∀ t : ℝ, |huberGrad δ t| ≤ δ) ∧
-      (∀ t : ℝ, 0 ≤ huber δ t ∧ (huber δ t = 0 ↔ t = 0))) ∧
-    (∀ {n : ℕ}, 0 < n → ∀ (x : Fin n → ℝ) (i₀ : Fin n) (M : ℝ),
-      ∃ x' : Fin n → ℝ, (∀ i, i ≠ i₀ → x' i = x i) ∧
-        M < |(∑ i : Fin n, x' i) / (n : ℝ)|) ∧
-    (∀ {n : ℕ}, 0 < n →
-      (∀ x : Fin n → ℝ, ∃ m, IsSampleMedian x m) ∧
-      (∀ (x x' : Fin n → ℝ) (G : Finset (Fin n)) (R : ℝ),
-        0 ≤ R → (∀ i ∈ G, |x i| ≤ R) → (∀ i ∈ G, x' i = x i) →
-        n - G.card < (n + 1) / 2 →
-        ∀ m, IsSampleMedian x' m → |m| ≤ R) ∧
-      (∀ (x : Fin n → ℝ) (M : ℝ), ∃ (x' : Fin n → ℝ) (G : Finset (Fin n)),
-        n - G.card = (n + 1) / 2 ∧ (∀ i ∈ G, x' i = x i) ∧
-        ∃ m, IsSampleMedian x' m ∧ M < m)) ∧
-    (∀ {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
-      {n : ℕ} (x : Fin n → E) (G : Finset (Fin n)) (c m : E) (R : ℝ),
-      0 ≤ R → n < 2 * G.card →
-      (∀ i ∈ G, ‖x i - c‖ ≤ R) →
-      (∑ i : Fin n, ‖m - x i‖ ≤ ∑ i : Fin n, ‖c - x i‖) →
-      ‖m - c‖ ≤ (2 * (G.card : ℝ) / (2 * (G.card : ℝ) - (n : ℝ))) * R)
-
-theorem blackwell_approachability_and_regret_matching :
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (S : Set E) (proj : E → E) (v : ℕ → E) (D : ℝ),
-      (∀ z, proj z ∈ S ∧ ∀ s ∈ S, ⟪z - proj z, s - proj z⟫ ≤ 0) →
-      0 ≤ D →
-      (∀ t : ℕ, ∀ s ∈ S, ‖v t - s‖ ≤ D) →
-      (∀ t : ℕ, 1 ≤ t →
-        let m_t := (t : ℝ)⁻¹ • ∑ r ∈ Finset.range t, v r
-        ∃ s_t ∈ S, ⟪m_t - proj m_t, v t⟫ ≤ ⟪m_t - proj m_t, s_t⟫) →
-      ∀ T : ℕ, 1 ≤ T →
-        let m_T := (T : ℝ)⁻¹ • ∑ r ∈ Finset.range T, v r
-        ‖m_T - proj m_T‖ ≤ D / Real.sqrt (T : ℝ)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (S : Set E) (proj : E → E) (v : ℕ → E) (D : ℝ),
-      (0 : E) ∈ S →
-      (∀ s ∈ S, ∀ c : ℝ, 0 ≤ c → c • s ∈ S) →
-      (∀ z, proj z ∈ S ∧ ∀ s ∈ S, ⟪z - proj z, s - proj z⟫ ≤ 0) →
-      0 ≤ D →
-      (∀ t : ℕ, ‖v t‖ ≤ D) →
-      (∀ t : ℕ,
-        let S_t := ∑ r ∈ Finset.range t, v r
-        ∃ s_t ∈ S, ⟪S_t - proj S_t, v t⟫ ≤ ⟪S_t - proj S_t, s_t⟫) →
-      ∀ T : ℕ, 1 ≤ T →
-        let m_T := (T : ℝ)⁻¹ • ∑ r ∈ Finset.range T, v r
-        ‖m_T - proj m_T‖ ≤ D / Real.sqrt (T : ℝ)) ∧
-    (∀ {d : ℕ} (hd : 0 < d) (ℓ : ℕ → Fin d → ℝ) (p : ℕ → Fin d → ℝ) (L : ℝ),
-      0 ≤ L →
-      (∀ t i, 0 ≤ ℓ t i ∧ ℓ t i ≤ L) →
-      (∀ t, (∀ i, 0 ≤ p t i) ∧ (∑ i : Fin d, p t i = 1) ∧
-        (let R : Fin d → ℝ := fun i =>
-          max 0 (∑ r ∈ Finset.range t, ((∑ j : Fin d, p r j * ℓ r j) - ℓ r i))
-         0 < ∑ i : Fin d, R i → ∀ i, p t i = R i / ∑ j : Fin d, R j)) →
-      ∀ T : ℕ, 1 ≤ T → ∀ iStar : Fin d,
-        ((∑ r ∈ Finset.range T, ∑ j : Fin d, p r j * ℓ r j) -
-          ∑ r ∈ Finset.range T, ℓ r iStar) / (T : ℝ) ≤
-            L * Real.sqrt ((d : ℝ) / (T : ℝ)))
-
-theorem kaczmarz_cg_huber_blackwell_o54_witness :
-    (let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 4]
-     let b : Fin 2 → ℝ := ![1, 4]
-     let xstar : Fin 2 → ℝ := ![1, 1]
-     (cgIter A b 0 2).x = xstar ∧
-     2 * ((Real.sqrt (4 / 1) - 1) / (Real.sqrt (4 / 1) + 1)) ^ 1 = (2 : ℝ) / 3 ∧
-     Real.sqrt (aNormSq A ((cgIter A b 0 1).x - xstar)) <
-       (2 / 3) * Real.sqrt (aNormSq A (0 - xstar))) ∧
-    (let A : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 1 else 0
-     (∀ T : ℕ, rkExpect A ![1, 1] (fun _ => 1 / 2) ![1, 1] T 0 ≤ (1 / 2 : ℝ) ^ T * 2) ∧
-     (∀ t : ℕ, 1 ≤ t →
-       let M : Submodule ℝ (EuclideanSpace ℝ (Fin 2)) :=
-         Submodule.span ℝ {(WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1, 0]}
-       let N : Submodule ℝ (EuclideanSpace ℝ (Fin 2)) :=
-         Submodule.span ℝ {(WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1 / 2, Real.sqrt 3 / 2]}
-       let e1 : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1, 0]
-       let eN : EuclideanSpace ℝ (Fin 2) :=
-         (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1 / 2, Real.sqrt 3 / 2]
-       let PM : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2) :=
-         { toFun
 
 ```

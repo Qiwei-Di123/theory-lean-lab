@@ -7599,3 +7599,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **Kernel 公理核查**：CI 全库 **`2378`** 条声明（`70379` 常量），`M55` 新增 **`5/5`**（`2373 + 5 = 2378`），逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 247 个 Lean 文件，开辟全新 `M-20` 前沿并开启 Tier-20！已队列化 `A56` [`A-20`：双曲 `ℍ^d` / Poincaré 球与 Gromov `2 log 2`-双曲性、闭合 `A55` 缺口的逆 Cayley `O(n) \ {-1} → so(n)` + Rodrigues 与四元数 `S³ → SO(3)` 双覆盖、Stiefel 与 Grassmannian 流形几何、以及 Chebyshev 首一极小极大与 Christoffel–Darboux 正交多项式]！**）。
 ---
+
+## 2026-12-28 · A56 验真卡片：【开辟全新 Level-2 前沿 `A-20` · **第 248 个 Lean 文件！**】双曲 `ℍ^d` / Poincaré 球与 Gromov `2 log 2`-双曲性、闭合 `A55` 缺口的逆 Cayley `O(n) \ {-1} → so(n)` + Rodrigues 与四元数 `S³ → SO(3)` 双覆盖、跨支柱 `A56 × C01` Stiefel/Grassmannian 流形几何与 Chebyshev 首一极小极大 / Christoffel–Darboux 正交多项式
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**5/5 公开主定理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**，仅无害 `unusedSimpArgs`/弃用提示；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52415653034` / `job 162138408213` / `commit 688636f`，`7993/7993` jobs，`A56` **`85s`**，`TheoryLab` **`4.2s`**，`check_integrity.py` **248** 文件通过，`Checked 2383 declarations (visited 70608 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **5/5 逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A56HyperbolicQuaternionStiefelChebyshev.lean`
+
+### 一句话白话
+**开辟全新 `A-20` 非欧几何–李群旋转–流形优化–逼近论前沿（第 248 个 Lean 文件）！一次性锁死四大基石定理：① 双曲几何全套地基（全维 `ℍ^d` Minkowski 反向 Cauchy–Schwarz、反射 Lorentz boost、双曲距离完整度量公理含三角不等式、`ℍ^d ↔ 𝔹^d` 球极等距精确还原 Poincaré 球距离、欧氏反演证出双曲 Ptolemy 不等式、以及 `ℍ^d` 的 Gromov `2 log 2`-双曲性 vs 加权星树 `0`-双曲性 vs `ℝ²` 对所有 `δ ≥ 0` 不可能双曲！）；② 直接复用 `A55.cayley` 彻底闭合 `A55` 遗留的逆 Cayley 缺口（`Q ∈ O(n), -1 ∉ spec(Q) ⇒ Aᵀ = -A, cayley A = Q, det Q = 1`），并锁死李代数同构 `(ℝ³, ×) ≃ so(3)`、Rodrigues `SO(3)` 旋转公式与单位四元数 `S³ → SO(3)` 双覆盖（核精确 `{±1}`、光纤精确 `{±q}`）；③ 跨支柱 `A56 × C01` Stiefel `St(n, p)` 切空间正交投影与矩形 Polar/Procrustes 全局最优性、Grassmannian `Gr(n, p)` `O(p)` 规范等价与弦距 `d_Gr² = p - ‖Uᵀ V‖_F²` 三角不等式，以及 `T_U St` 垂直–水平正交直和分解；④ Chebyshev 首一极小极大定理与严格唯一性（全 `n ≥ 1`）、区间外增长极值 `|p(y)| ≤ |T_n(y)|`（`|y| ≥ 1`）、精确 Christoffel–Darboux 望远镜与合流恒等式（实单根），以及离散 Chebyshev–Gauss 正交性（全 `N ≥ 1, i, j < N`）！**
+
+### 成立前提（与诚实审阅注记）
+- **定理 1、2、3、5 全部 `MATCHES`（零隐藏假设、零缩水）**；定理 2 完整闭合 `A55` 逆 Cayley 缺口，定理 3 显式打通 `A56 × C01`！整体评定 **`MINOR_DIFF`** 含 2 条透明打包注记（均在定理 4）：
+  - ① `T_n(cosh t) = cosh(n t)` 以内部引理 `chebT_eval_cosh` 完整证明并驱动区间外增长极值，未单列为 `chebyshev_minimax_and_christoffel_darboux` 的顶层合取项；
+  - ② 合流 Christoffel–Darboux 在证明内部用 `HasDerivAt`（`hdL`/`hdR`）导出，顶层陈述使用 `.derivative.eval x`；“零公共根”可直接由左侧平方和严格 `> 0` 与合流恒等式矛盾立即推出，未单列为单独蕴含合取项。
+- **排错亮点**：接手 `auto-explore` 遗留的 Ptolemy 欧氏反演与 `starDist` 尾段，修复 `heN_self`/`heN_symm` 与 `← Finset.sum_div`、去掉 4 处触发 `No goals` 的多余 `exact le_rfl`、为 `hd_nn` 补齐显式 `Fin (d + 1) → ℝ` 类型注解并在 `hR1`/`hR2` 提取 `hsqrt_exp` 防止 `rw` 过度改写，一次全绿通过 `lake build` 与全库内核公理核查！
+
+### 极简具体例子（`hyperbolic_quat_stiefel_cheb_a56_witness`）
+- **双曲 `ℍ¹ ↔ 𝔹¹`**：Poincaré 球点 `x = 1/2` 精确映射到双曲面 `u = (5/3, 4/3)`，距顶点距离 `d_ℍ(e₀, u) = arcosh(5/3) = log 3`！
+- **四元数 `S³ → SO(3)` 与 Rodrigues**：绕 `z` 轴旋转 `90°`，四元数 `(√2/2, 0, 0, √2/2)` 精确对应矩阵 `[[0, -1, 0], [1, 0, 0], [0, 0, 1]]`，迹 `1 = 1 + 2 cos(π/2)`！
+- **Grassmannian `Gr(3, 1)`**：正交直线 `e₀` 与 `e₁` 精确撞顶最大弦距 `d_Gr² = 1 = p`！
+- **Chebyshev `T₂ = 2X² - 1`**：在 `1, 0, -1` 上精确等交错取值 `1, -1, 1`，区间外 `T₂(2) = 7`，且 `N = 2` 离散节点精确正交 `⟨T₁, T₀⟩ = 0, ⟨T₁, T₁⟩ = 1`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`A56HyperbolicQuaternionStiefelChebyshev.lean` **5/5 公开定理**，0 `sorry`、0 错误、0 自定义公理）：`hyperbolic_lorentz_poincare_and_gromov`、`converse_cayley_rodrigues_and_quaternion_so3`、`stiefel_and_grassmannian_geometry`、`chebyshev_minimax_and_christoffel_darboux`、`hyperbolic_quat_stiefel_cheb_a56_witness`。
+- **Kernel 公理核查**：CI 全库 **`2383`** 条声明（`70608` 常量），`A56` 新增 **`5/5`**（`2378 + 5 = 2383`），逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**第 248 个 Lean 文件，开辟全新 `A-20` 前沿！已队列化 `D56` [`D-20`：Burgers 激波/Rankine–Hugoniot/Lax-Kružkov 熵/Harten TVD、Bendixson–Dulac/Van der Pol `r* = 2`/双曲轨线 Shadowing 引理、测度论 Poincaré 回归/Hopf 极大遍历/圆周旋转数（`D56 × D54`），以及 Fisher 基本定理/ESS/Wright–Fisher/Kimura/Peskun MCMC 最优性（`D56 × D45`）]！**）。
+---

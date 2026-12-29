@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5f7a4a5`, committed `2026-12-28 23:12:06 +0000`)
-- **Generated**: `2026-12-28 23:16 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 249 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `249` Lean files (`210,865` lines), **`1548`** public `theorem` declarations, **`836`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=54 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `688636f`, committed `2026-12-29 00:17:53 +0000`)
+- **Generated**: `2026-12-29 00:23 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 248 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `248` Lean files (`209,958` lines), **`1543`** public `theorem` declarations, **`836`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=54 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=2
 
 ---
-## All 249 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 248 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -9430,7 +9430,7 @@ theorem parseval_frames_naimark_and_a55_witness :
 ```
 
 ### `A56` — A56 (`A-20` | NEW Level-2 Frontier: Hyperbolic / Poincaré Ball & Gromov `2 log 2`-Hyperbolicity, Converse Cayley `O(n) \ {-1} → so(n)` [Closing `A55` Gap!] + Rodrigues & Quaternion
-*File*: `TheoryLab/NNSubRiemannian/A56HyperbolicQuaternionStiefelChebyshev.lean` (2382 lines | 5 theorems, 0 lemmas, 28 defs)
+*File*: `TheoryLab/NNSubRiemannian/A56HyperbolicQuaternionStiefelChebyshev.lean` (2527 lines | 5 theorems, 0 lemmas, 28 defs)
 
 ```lean
 theorem hyperbolic_lorentz_poincare_and_gromov :
@@ -9472,7 +9472,7 @@ theorem converse_cayley_rodrigues_and_quaternion_so3 :
     (∀ A : Matrix (Fin 3) (Fin 3) ℝ, Aᵀ = -A → ∃! u : Fin 3 → ℝ, hat3 u = A) ∧
     (∀ (u : Fin 3 → ℝ) (θ θ₁ θ₂ : ℝ), u ⬝ᵥ u = 1 →
       (∀ v : Fin 3 → ℝ, (rodrigues u θ).mulVec v =
-        Real.cos θ • v + Real.sin θ • cross3 u v + (1 - Real.cos θ) * (u ⬝ᵥ v) • u) ∧
+        Real.cos θ • v + Real.sin θ • cross3 u v + ((1 - Real.cos θ) * (u ⬝ᵥ v)) • u) ∧
       (rodrigues u θ)ᵀ * rodrigues u θ = 1 ∧ (rodrigues u θ).det = 1 ∧
       rodrigues u 0 = 1 ∧
       rodrigues u θ₁ * rodrigues u θ₂ = rodrigues u (θ₁ + θ₂) ∧
@@ -14741,7 +14741,7 @@ theorem smw_bfgs_sinkhorn_cubic_khachiyan_o55_witness :
 
 ```
 
-## === Pillar `D` (54 modules) ===
+## === Pillar `D` (53 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -19711,126 +19711,6 @@ theorem birkhoff_turing_symbolic_sbc_d55_witness :
      (goldenMat ^ 4).trace = 7 ∧
      Real.exp (∑' n : ℕ, ((goldenMat ^ (n + 1)).trace : ℝ) * (1 / 2 : ℝ) ^ (n + 1) / ((n + 1 : ℕ) : ℝ)) = 4) ∧
     ((1 / 2 : ℝ) < Real.sqrt 1 ∧ -Real.sqrt 1 < (-4 + Real.sqrt (4 ^ 2 - 4 * 1)) / 2)
-
-```
-
-### `D56` — D56 (`D-20` | NEW Level-2 Frontier: 1D Inviscid Burgers Shocks, Rankine–Hugoniot & Lax Entropy Dissipation, Floquet Discriminant / Meissner Resonance & Kapitza Stabilization, Arnol
-*File*: `TheoryLab/NNSubRiemannian/D56BurgersFloquetCatMapESS.lean` (1052 lines | 5 theorems, 0 lemmas, 14 defs)
-
-```lean
-theorem burgers_shock_rankine_hugoniot_and_lax_entropy :
-    (∀ (f f' f'' u : ℝ → ℝ) (x0 t : ℝ) (du0 : ℝ),
-      (∀ s, HasDerivAt f (f' s) s) →
-      (∀ s, HasDerivAt f' (f'' s) s) →
-      HasDerivAt u du0 x0 →
-      1 + t * f'' (u x0) * du0 ≠ 0 →
-      ∀ (U : ℝ → ℝ) (ux : ℝ),
-        HasDerivAt U ux (x0 + t * f' (u x0)) →
-        (∀ᶠ y in nhds x0, U (y + t * f' (u y)) = u y) →
-        ux = du0 / (1 + t * f'' (u x0) * du0)) ∧
-    (∀ (du0 : ℝ), du0 < 0 →
-      let tstar := -1 / du0
-      0 < tstar ∧
-      (∀ t : ℝ, 0 ≤ t → t < tstar → 1 + t * du0 > 0 ∧ du0 / (1 + t * du0) < 0) ∧
-      Filter.Tendsto (fun t : ℝ => du0 / (1 + t * du0)) (nhdsWithin tstar (Set.Iio tstar))
-        Filter.atBot) ∧
-    (∀ (f : ℝ → ℝ) (uL uR s a b t0 : ℝ),
-      uL ≠ uR → a < s * t0 → s * t0 < b →
-      HasDerivAt (fun t : ℝ => (s * t - a) * uL + (b - s * t) * uR) (f uL - f uR) t0 →
-      s = (f uL - f uR) / (uL - uR)) ∧
-    (∀ (f f' : ℝ → ℝ) (uL uR : ℝ),
-      (∀ x, HasDerivAt f (f' x) x) → StrictMono f' → uL ≠ uR →
-      let s := (f uL - f uR) / (uL - uR)
-      ((f' uR < s ∧ s < f' uL) ↔ uR < uL)) ∧
-    (∀ (f f' f'' η η' η'' q : ℝ → ℝ) (uL uR : ℝ),
-      (∀ x, HasDerivAt f (f' x) x) → (∀ x, HasDerivAt f' (f'' x) x) →
-      (∀ x, HasDerivAt η (η' x) x) → (∀ x, HasDerivAt η' (η'' x) x) →
-      (∀ x, HasDerivAt q (η' x * f' x) x) →
-      (∀ x, 0 < f'' x) → (∀ x, 0 < η'' x) → uL ≠ uR →
-      let s := (f uL - f uR) / (uL - uR)
-      let σ := s * (η uL - η uR) - (q uL - q uR)
-      (σ < 0 ↔ uR < uL) ∧ (0 < σ ↔ uL < uR)) ∧
-    (∀ (uL uR : ℝ), uL ≠ uR →
-      let s := (uL ^ 2 / 2 - uR ^ 2 / 2) / (uL - uR)
-      s = (uL + uR) / 2 ∧
-      s * (uL ^ 2 / 2 - uR ^ 2 / 2) - (uL ^ 3 / 3 - uR ^ 3 / 3) =
-        -(1 / 12 : ℝ) * (uL - uR) ^ 3)
-
-theorem floquet_discriminant_meissner_and_kapitza :
-    (∀ M : Matrix (Fin 2) (Fin 2) ℝ, M.det = 1 → |M.trace| < 2 →
-      (∀ μ : ℝ, (M - μ • 1).det ≠ 0) ∧
-      ∃ P : Matrix (Fin 2) (Fin 2) ℝ, IsSPD2 P ∧ Mᵀ * P * M = P ∧
-        ∀ (k : ℕ) (x : Fin 2 → ℝ), (M ^ k).mulVec x ⬝ᵥ P.mulVec ((M ^ k).mulVec x) = x ⬝ᵥ P.mulVec x) ∧
-    (∀ M : Matrix (Fin 2) (Fin 2) ℝ, M.det = 1 → (M.trace = 2 ∨ M.trace = -2) →
-      let s := M.trace / 2
-      let N := s • M - 1
-      N * N = 0 ∧ ∀ k : ℕ, M ^ k = s ^ k • (1 + (k : ℝ) • N)) ∧
-    (∀ M : Matrix (Fin 2) (Fin 2) ℝ, M.det = 1 → 2 < |M.trace| →
-      let τ := M.trace
-      let μ₁ := (τ + Real.sqrt (τ ^ 2 - 4)) / 2
-      let μ₂ := (τ - Real.sqrt (τ ^ 2 - 4)) / 2
-      μ₁ * μ₂ = 1 ∧ (1 < |μ₁| ∨ 1 < |μ₂|) ∧
-      ∃ μ : ℝ, 1 < |μ| ∧ ∃ v : Fin 2 → ℝ, v ≠ 0 ∧ ∀ k : ℕ, (M ^ k).mulVec v = μ ^ k • v) ∧
-    (∀ (ω₁ ω₂ T₁ T₂ : ℝ), ω₁ ≠ 0 → ω₂ ≠ 0 →
-      (rotStep ω₂ T₂ * rotStep ω₁ T₁).det = 1 ∧
-      (rotStep ω₂ T₂ * rotStep ω₁ T₁).trace =
-        2 * Real.cos (ω₁ * T₁) * Real.cos (ω₂ * T₂) -
-        (ω₁ / ω₂ + ω₂ / ω₁) * Real.sin (ω₁ * T₁) * Real.sin (ω₂ * T₂)) ∧
-    (∀ (ω₁ ω₂ : ℝ), 0 < ω₁ → 0 < ω₂ → ω₁ ≠ ω₂ →
-      2 < |(rotStep ω₂ (Real.pi / (2 * ω₂)) * rotStep ω₁ (Real.pi / (2 * ω₁))).trace|) ∧
-    (∀ (ω γ T : ℝ), ω ≠ 0 → γ ≠ 0 →
-      (rotStep ω T * invStep γ T).det = 1 ∧
-      (rotStep ω T * invStep γ T).trace =
-        2 * Real.cos (ω * T) * Real.cosh (γ * T) +
-        (γ / ω - ω / γ) * Real.sin (ω * T) * Real.sinh (γ * T)) ∧
-    |(rotStep 2 (Real.pi / 4) * invStep 1 (Real.pi / 4)).trace| < 2
-
-theorem arnold_cat_map_and_toral_chaos :
-    catMatZ.det = 1 ∧
-    (∀ n : ℕ, 1 ≤ n →
-      catMatZ ^ n = ![![(Nat.fib (2 * n + 1) : ℤ), (Nat.fib (2 * n) : ℤ)],
-                      ![(Nat.fib (2 * n) : ℤ), (Nat.fib (2 * n - 1) : ℤ)]]) ∧
-    1 < phi ^ 2 ∧ 0 < phi ^ (-2 : ℤ) ∧ phi ^ (-2 : ℤ) < 1 ∧
-    (let vP : Fin 2 → ℝ := ![phi, 1]
-     let vM : Fin 2 → ℝ := ![1, -phi]
-     vP ⬝ᵥ vM = 0 ∧
-     (∀ n : ℕ, (catMatR ^ n).mulVec vP = (phi ^ 2) ^ n • vP) ∧
-     (∀ n : ℕ, (catMatR ^ n).mulVec vM = (phi ^ (-2 : ℤ)) ^ n • vM)) ∧
-    (∀ q : ℕ, 1 ≤ q → Function.Bijective (catMod q) ∧
-      ∀ p : ZMod q × ZMod q, ∃ T : ℕ, 1 ≤ T ∧ T ≤ q ^ 2 ∧ (catMod q)^[T] p = p) ∧
-    (∀ k l : Fin 2 → ℤ, k ≠ 0 →
-      ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ((catMatZᵀ) ^ n).mulVec k ≠ l)
-
-theorem maynard_smith_ess_and_kl_lyapunov :
-    (∀ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (pStar : Fin n → ℝ),
-      IsESS A pStar → (∀ i, 0 < pStar i) →
-      (∀ q : Fin n → ℝ, IsProbSimp q → q ≠ pStar → 0 < (pStar - q) ⬝ᵥ A.mulVec q) ∧
-      (∀ (p : ℝ → Fin n → ℝ) (t : ℝ),
-        IsProbSimp (p t) → (∀ i, 0 < p t i) → p t ≠ pStar →
-        IsReplicatorAt A p t →
-        ∃ d < 0, HasDerivAt (fun s => klSimp pStar (p s)) d t)) ∧
-    (∀ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (pStar : Fin n → ℝ),
-      IsESS A pStar →
-      ∃ ε > 0, ∀ q : Fin n → ℝ, IsProbSimp q → q ≠ pStar →
-        (∑ i : Fin n, |q i - pStar i|) < ε →
-        0 < (pStar - q) ⬝ᵥ A.mulVec q) ∧
-    (∀ V C : ℝ, 0 < V → 0 < C →
-      (V < C → IsESS (hawkDove V C) ![V / C, 1 - V / C]) ∧
-      (C ≤ V → IsESS (hawkDove V C) ![1, 0])) ∧
-    (IsNashSym rpsMat ![1 / 3, 1 / 3, 1 / 3] ∧
-      (∀ pStar : Fin 3 → ℝ, IsNashSym rpsMat pStar → pStar = ![1 / 3, 1 / 3, 1 / 3]) ∧
-      (∀ pStar : Fin 3 → ℝ, ¬ IsESS rpsMat pStar) ∧
-      (∀ (p : ℝ → Fin 3 → ℝ) (t : ℝ), IsReplicatorAt rpsMat p t →
-        HasDerivAt (fun s => p s 0 * p s 1 * p s 2) 0 t))
-
-theorem burgers_floquet_cat_ess_d56_witness :
-    ((2 ^ 2 / 2 - 0 ^ 2 / 2 : ℝ) / (2 - 0) = 1 ∧
-     (1 : ℝ) * (2 ^ 2 / 2 - 0 ^ 2 / 2) - (2 ^ 3 / 3 - 0 ^ 3 / 3) = -(2 / 3)) ∧
-    ((rotStep 2 (Real.pi / 4) * rotStep 1 (Real.pi / 2)).trace = -(5 / 2 : ℝ)) ∧
-    (catMatZ ^ 2 = ![![5, 3], ![3, 2]] ∧
-     (catMod 2)^[3] (1, 0) = (1, 0)) ∧
-    (IsESS (hawkDove 1 2) ![1 / 2, 1 / 2] ∧
-     (![1 / 2, 1 / 2] - ![1, 0]) ⬝ᵥ (hawkDove 1 2).mulVec ![1, 0] = 1 / 4)
 
 ```
 
