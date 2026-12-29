@@ -88,7 +88,7 @@ private lemma strictConvex_hasDerivAt_bounds {f f' : ℝ → ℝ}
       nlinarith
     have htendL : Tendsto (fun t : ℝ => (f (a + t * (b - a)) - f a) / (t * (b - a)))
         (nhdsWithin 0 (Set.Ioi 0)) (nhds (f' a)) := by
-      have hsub := ((by simpa using hderiv a : HasDerivAt f (f' a) (a + 0 * (b - a))).comp 0 (((hasDerivAt_id' 0).mul_const (b - a)).const_add a)).tendsto_slope_zero_right
+      have hsub := ((by rw [zero_mul, add_zero]; exact hderiv a : HasDerivAt f (f' a) (a + 0 * (b - a))).comp 0 (((hasDerivAt_id' 0).mul_const (b - a)).const_add a)).tendsto_slope_zero_right
       have hsimp : (fun t : ℝ => t⁻¹ • (f (a + t * (b - a)) - f a)) =
           (fun t : ℝ => (b - a) * ((f (a + t * (b - a)) - f a) / (t * (b - a)))) := by
         ext t; simp only [smul_eq_mul]; field_simp [hba.ne']
@@ -96,7 +96,7 @@ private lemma strictConvex_hasDerivAt_bounds {f f' : ℝ → ℝ}
       have hl : (b - a)⁻¹ * (f' a * (1 * (b - a))) = f' a := by field_simp [hba.ne']
       rw [hl] at hdiv
       refine hdiv.congr fun t => ?_
-      simp only [smul_eq_mul, zero_add]; field_simp [hba.ne']
+      simp only [smul_eq_mul, zero_add, zero_mul, add_zero]; field_simp [hba.ne']
     have h1 : f' a ≤ (f b - f a) / (b - a) :=
       le_of_tendsto htendL (by
         filter_upwards [self_mem_nhdsWithin,
@@ -114,13 +114,13 @@ private lemma strictConvex_hasDerivAt_bounds {f f' : ℝ → ℝ}
       nlinarith
     have htendR : Tendsto (fun t : ℝ => (f b - f (b - t * (b - a))) / (t * (b - a)))
         (nhdsWithin 0 (Set.Ioi 0)) (nhds (f' b)) := by
-      have hcomp := (by simpa using hderiv b : HasDerivAt f (f' b) (b - 0 * (b - a))).comp 0 ((hasDerivAt_const 0 b).sub ((hasDerivAt_id' 0).mul_const (b - a)))
+      have hcomp := (by rw [zero_mul, sub_zero]; exact hderiv b : HasDerivAt f (f' b) (b - 0 * (b - a))).comp 0 ((hasDerivAt_const 0 b).sub ((hasDerivAt_id' 0).mul_const (b - a)))
       have hsub := hcomp.tendsto_slope_zero_right
       have hdiv := hsub.const_mul (-(b - a)⁻¹)
       have hl : -(b - a)⁻¹ * (f' b * (0 - 1 * (b - a))) = f' b := by field_simp [hba.ne']
       rw [hl] at hdiv
       refine hdiv.congr fun t => ?_
-      simp only [smul_eq_mul, zero_add]; field_simp [hba.ne']; ring
+      simp only [smul_eq_mul, zero_add, zero_mul, sub_zero]; field_simp [hba.ne']; ring
     have h2 : (f b - f a) / (b - a) ≤ f' b :=
       ge_of_tendsto htendR (by
         filter_upwards [self_mem_nhdsWithin,
@@ -773,7 +773,8 @@ theorem bendixson_dulac_lienard_and_shadowing :
           _ = lam⁻¹ * (lam⁻¹) ^ k * dist a b := by ring
     have hgf_eq : ∀ z : X, g (f z) = z := fun z => by
       have h := hexp (g (f z)) z; rw [hfg] at h
-      exact dist_eq_zero.mp (le_antisymm (nonpos_of_mul_nonpos_right (by linarith : (lam - 1) * dist (g (f z)) z ≤ 0) (by linarith)) dist_nonneg)
+      have hm : (lam - 1) * dist (g (f z)) z ≤ 0 := by rw [sub_mul, one_mul]; linarith
+      exact dist_eq_zero.mp (le_antisymm (nonpos_of_mul_nonpos_right hm (by linarith)) dist_nonneg)
     have hr_lt : lam⁻¹ < 1 := inv_lt_one_of_one_lt₀ hlam
     have hr_nn : 0 ≤ lam⁻¹ := inv_nonneg.mpr hlam_pos.le
     let zseq : ℕ → ℕ → X := fun n k => g^[k] (x (n + k))
@@ -881,7 +882,8 @@ theorem bendixson_dulac_lienard_and_shadowing :
       have h := hfu_exp (gu a) (gu b); rwa [hfu_gu, hfu_gu] at h
     have hgu_fu : ∀ z : Xu, gu (fu z) = z := fun z => by
       have h := hfu_exp (gu (fu z)) z; rw [hfu_gu] at h
-      exact dist_eq_zero.mp (le_antisymm (nonpos_of_mul_nonpos_right (by linarith : (1 - μ) * dist (gu (fu z)) z ≤ 0) (by linarith)) dist_nonneg)
+      have hm : (1 - μ) * dist (gu (fu z)) z ≤ 0 := by rw [sub_mul, one_mul]; linarith
+      exact dist_eq_zero.mp (le_antisymm (nonpos_of_mul_nonpos_right hm (by linarith)) dist_nonneg)
     have hgu_iter : ∀ (k : ℕ) (a b : Xu), dist (gu^[k] a) (gu^[k] b) ≤ μ ^ k * dist a b := by
       intro k; induction k with
       | zero => intro a b; simp
@@ -1021,7 +1023,7 @@ private lemma deg1_iter_int {f : ℝ → ℝ} (hdeg : ∀ x : ℝ, f (x + 1) = f
     have hstep := h1 (x - i - 1)
     rw [show x - i - 1 + 1 = x - i by ring] at hstep
     have ih' : f^[n] (x - (i : ℝ)) = f^[n] x - (i : ℝ) := by simpa [sub_eq_add_neg] using ih
-    linarith
+    rw [show x + (-(i : ℝ) - 1) = x - (i : ℝ) - 1 by ring]; linarith
 
 private lemma deg1_disp_bound {f : ℝ → ℝ} (hmono : Monotone f)
     (hdeg : ∀ x : ℝ, f (x + 1) = f x + 1) (n : ℕ) (x y : ℝ) :
@@ -1093,7 +1095,8 @@ private lemma circle_rot_spec {f : ℝ → ℝ} (hmono : Monotone f)
         | succ j ih =>
           rw [Nat.succ_mul, add_comm, Function.iterate_add_apply]
           have hb := (abs_le.mp (deg1_disp_bound hmono hdeg n (f^[j * n] x) x)).1
-          push_cast; linarith
+          have hcast : ((j + 1 : ℕ) : ℝ) * (f^[n] x - x - 1) = (j : ℝ) * (f^[n] x - x - 1) + (f^[n] x - x - 1) := by push_cast; ring
+          linarith
       have h1 : (k : ℝ) * (f^[n] x - x - 1) ≤ circleSupDisp f (k * n) :=
         (hind k).trans (le_csSup (hbdd_hi (k * n)) ⟨x, rfl⟩)
       have hk_pos : (0 : ℝ) < k := by exact_mod_cast hk
@@ -1307,7 +1310,7 @@ theorem poincare_recurrence_hopf_ergodic_and_rotation :
         have h4 : ∫ x in E, ergMaxPos T f (M + 1) (T x) ∂μ ≤ ∫ x, ergMaxPos T f (M + 1) (T x) ∂μ :=
           setIntegral_le_integral hint_MT (Eventually.of_forall fun x => hnn (M + 1) (T x))
         have h5 : ∫ x, ergMaxPos T f (M + 1) (T x) ∂μ = ∫ x, ergMaxPos T f (M + 1) x ∂μ := by
-          have := MeasureTheory.integral_map hT.measurable.aemeasurable (hmeas_M (M + 1)).aestronglyMeasurable
+          have := MeasureTheory.integral_map (μ := μ) hT.measurable.aemeasurable (hmeas_M (M + 1)).aestronglyMeasurable
           rw [hT.map_eq] at this; exact this.symm
         linarith
   · -- (3) Poincaré–Arnold Circle Rotation Number (reusing D54 Fekete)
@@ -1397,11 +1400,11 @@ def mhKernel {S : Type*} [Fintype S] [DecidableEq S]
   if x = y then 1 - ∑ z ∈ Finset.univ.erase x, Q x z * mhAccept π Q x z
   else Q x y * mhAccept π Q x y
 
+set_option maxHeartbeats 800000 in
 /-- **Theorem 4 (`D56` / `D-20` — Cross-Pillar `D56 × D45`): Fisher's Fundamental Theorem of Natural
 Selection, Maynard Smith–Price ESS Stability & Hawk–Dove Bifurcation, Wright–Fisher / Kimura
 Fixation, and Peskun (1973) MCMC Optimality** (reusing `D45.dirichlet` and
 `D45.reversible_dirichlet_and_l2_mixing`). -/
-set_option maxHeartbeats 800000 in
 theorem fisher_ess_wright_fisher_and_peskun :
     -- (1) Fisher's Fundamental Theorem of Natural Selection (symmetric payoff W & frequency-independent f)
     (∀ {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (p : ℝ → Fin n → ℝ) (t : ℝ),
@@ -1679,8 +1682,11 @@ theorem fisher_ess_wright_fisher_and_peskun :
       dsimp [q]; simp only [dotProduct, Matrix.mulVec, Finset.mul_sum, Finset.sum_mul]
       calc ∑ i : Fin n, ∑ j : Fin n, (pStar i + η * vStar i) * (A i j * pStar j)
           = (pStar ⬝ᵥ A.mulVec pStar) + η * (vStar ⬝ᵥ A.mulVec pStar) := by
-            simp only [dotProduct, Matrix.mulVec, Finset.mul_sum, ← Finset.sum_add_distrib]
-            exact Finset.sum_congr rfl fun i _ => by rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun j _ => by ring
+            simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
+            rw [← Finset.sum_add_distrib]
+            refine Finset.sum_congr rfl fun i _ => ?_
+            rw [← Finset.sum_add_distrib]
+            exact Finset.sum_congr rfl fun j _ => by ring
         _ = pStar ⬝ᵥ A.mulVec pStar := by rw [hv_lin_zero, mul_zero, add_zero]
     have hq_strict := hq_ess.2 hq_eq_nash
     have hv_star_nn : 0 ≤ vStar ⬝ᵥ A.mulVec vStar := ge_of_tendsto
@@ -1717,7 +1723,7 @@ theorem fisher_ess_wright_fisher_and_peskun :
       · intro heq
         simp [A, dotProduct, Matrix.mulVec, Fin.sum_univ_two, hq1] at heq ⊢
         have hVC : V = C := by nlinarith
-        rw [hVC]; nlinarith [sq_pos_of_pos hq1_pos]
+        rw [hVC]; nlinarith [mul_pos hC (sq_pos_of_pos hq1_pos)]
   · -- (4) Wright–Fisher Binomial moments via HasDerivAt at t = 1
     intro M p hM
     have hbin : ∀ t : ℝ, ∑ k ∈ Finset.range (M + 1), binomPMF M p k * t ^ k =
@@ -1737,8 +1743,9 @@ theorem fisher_ess_wright_fisher_and_peskun :
       exact hL.unique (hR.congr_of_eventuallyEq (Eventually.of_forall hbin))
     have hmean : ∑ k ∈ Finset.range (M + 1), (k : ℝ) * binomPMF M p k = (M : ℝ) * p := by
       have h := hder1 1; simp only [one_pow, mul_one, add_sub_cancel] at h
-      refine (Finset.sum_congr rfl fun k _ => mul_comm (k : ℝ) (binomPMF M p k)).trans ?_
-      simpa using h
+      rw [show ∑ k ∈ Finset.range (M + 1), (k : ℝ) * binomPMF M p k =
+        ∑ k ∈ Finset.range (M + 1), binomPMF M p k * (k : ℝ) from Finset.sum_congr rfl fun k _ => mul_comm _ _]
+      exact h
     have hder2 : ∑ k ∈ Finset.range (M + 1), (k : ℝ) * ((k : ℝ) - 1) * binomPMF M p k =
         (M : ℝ) * ((M : ℝ) - 1) * p ^ 2 := by
       have hL : HasDerivAt (fun s : ℝ => ∑ k ∈ Finset.range (M + 1),
@@ -1749,7 +1756,7 @@ theorem fisher_ess_wright_fisher_and_peskun :
       have hR : HasDerivAt (fun s : ℝ => (M : ℝ) * p * (s * p + (1 - p)) ^ (M - 1))
           ((M : ℝ) * p * (((M - 1 : ℕ) : ℝ) * p * (1 * p + (1 - p)) ^ (M - 1 - 1))) 1 :=
         ((((hasDerivAt_id' 1).mul_const p |>.add_const (1 - p)).pow (M - 1)).const_mul ((M : ℝ) * p)).congr_deriv
-          (by simp; ring)
+          (by simp)
       have heq := hL.unique (hR.congr_of_eventuallyEq (Eventually.of_forall hder1))
       simp only [one_pow, mul_one, add_sub_cancel, one_mul] at heq
       have hMsub : ((M - 1 : ℕ) : ℝ) = (M : ℝ) - 1 := by rw [Nat.cast_sub hM, Nat.cast_one]
@@ -1782,34 +1789,35 @@ theorem fisher_ess_wright_fisher_and_peskun :
           ((Real.hasDerivAt_exp (-2 * s * p)).comp p ((hasDerivAt_id p).const_mul (-2 * s)))).div_const
           (1 - Real.exp (-2 * s))).congr_deriv (by ring)
     · split_ifs with h
-      · exact hasDerivAt_const p (0 : ℝ)
+      · exact hasDerivAt_const p (1 : ℝ)
       · exact ((((Real.hasDerivAt_exp (-2 * s * p)).comp p
           ((hasDerivAt_id p).const_mul (-2 * s))).const_mul (2 * s)).div_const
           (1 - Real.exp (-2 * s))).congr_deriv (by ring)
     · split_ifs with h
       · simp [h]
       · have hne : 1 - Real.exp (-2 * s) ≠ 0 := fun heq => by
-          have := congrArg Real.log heq.symm; simp at this; exact h (by linarith)
+          have h1 : Real.exp (-2 * s) = 1 := (sub_eq_zero.mp heq).symm
+          have := congrArg Real.log h1; rw [Real.log_exp, Real.log_one] at this; exact h (by linarith)
         field_simp [hne]; ring
     · -- s → 0 limit via HasDerivAt at 0 of t ↦ 1 - exp(-2 p t) and t ↦ 1 - exp(-2 t)
       have hnum : Tendsto (fun σ : ℝ => (1 - Real.exp (-2 * σ * p)) / σ) (nhdsWithin 0 {0}ᶜ) (nhds (2 * p)) := by
         have hd : HasDerivAt (fun σ : ℝ => 1 - Real.exp (-2 * σ * p)) (2 * p) 0 := by
           have := (hasDerivAt_const (0 : ℝ) 1).sub
             ((by simpa using Real.hasDerivAt_exp 0 : HasDerivAt Real.exp (Real.exp 0) (-2 * 0 * p)).comp 0 (((hasDerivAt_id' 0).const_mul (-2)).mul_const p))
-          simpa using this.congr_deriv (by ring)
+          exact this.congr_deriv (by simp [Real.exp_zero]; ring)
         simpa [smul_eq_mul, div_eq_inv_mul] using hd.tendsto_slope_zero
       have hden : Tendsto (fun σ : ℝ => (1 - Real.exp (-2 * σ)) / σ) (nhdsWithin 0 {0}ᶜ) (nhds 2) := by
         have hd : HasDerivAt (fun σ : ℝ => 1 - Real.exp (-2 * σ)) 2 0 := by
           have := (hasDerivAt_const (0 : ℝ) 1).sub
             ((by simpa using Real.hasDerivAt_exp 0 : HasDerivAt Real.exp (Real.exp 0) (-2 * 0)).comp 0 ((hasDerivAt_id' 0).const_mul (-2)))
-          simpa using this.congr_deriv (by ring)
+          exact this.congr_deriv (by simp [Real.exp_zero])
         simpa [smul_eq_mul, div_eq_inv_mul] using hd.tendsto_slope_zero
       have hdiv : Tendsto (fun σ : ℝ => kimuraFix σ p) (nhdsWithin 0 {0}ᶜ) (nhds p) := by
         have hq := hnum.div hden (by norm_num : (2 : ℝ) ≠ 0)
         rw [show 2 * p / 2 = p by ring] at hq
         refine hq.congr' ?_
         filter_upwards [self_mem_nhdsWithin] with σ hσ
-        unfold kimuraFix; dsimp only [Pi.div_apply]; rw [if_neg hσ]; field_simp [hσ]
+        dsimp only [Pi.div_apply, kimuraFix]; rw [if_neg hσ]; field_simp [hσ]
       rw [tendsto_iff_eventually]
       intro P hP
       have h1 := hdiv.eventually hP
@@ -1828,7 +1836,7 @@ theorem fisher_ess_wright_fisher_and_peskun :
         (by linarith : (0 : ℝ) ≠ -2 * s) (by linarith : 0 < 1 - p) hp0 (by ring)
       simp only [smul_eq_mul, mul_zero, zero_add, Real.exp_zero] at hc
       rw [show p * (-2 * s) = -2 * s * p by ring] at hc
-      have hc' : Real.exp (-2 * s * p) < (1 - p) + p * Real.exp (-2 * s) := hc
+      have hc' : Real.exp (-2 * s * p) < (1 - p) + p * Real.exp (-2 * s) := by simpa [mul_one] using hc
       linarith
   · -- (6) Peskun (1973) MCMC Optimality (reusing D45.dirichlet & D45.reversible_dirichlet_and_l2_mixing)
     intro S _ π P1 P2 hπpos hP1nn hP1r hP1rev hP2nn hP2r hP2rev hdom
@@ -1865,9 +1873,11 @@ theorem fisher_ess_wright_fisher_and_peskun :
         Finset.sum_congr rfl fun _ _ => by ring
       rw [hba]; congr 1
       have h1' : ∑ x : S, π x * a x * TheoryLab.NNSubRiemannian.D45.markovApply P2 b x =
-          ∑ x : S, π x * TheoryLab.NNSubRiemannian.D45.markovApply P2 a x * b x :=
-        ((hrev2 b a).1.symm.trans (Finset.sum_congr rfl fun _ _ => by ring)).symm.trans
-          (Finset.sum_congr rfl fun _ _ => by ring)
+          ∑ x : S, π x * b x * TheoryLab.NNSubRiemannian.D45.markovApply P2 a x := by
+        have h := (hrev2 a b).1
+        unfold TheoryLab.NNSubRiemannian.D45.piInner at h
+        rw [h]
+        exact Finset.sum_congr rfl fun _ _ => by ring
       exact h1'
     have hD2_nn : ∀ a : S → ℝ, 0 ≤ D2 a a := fun a => by rw [hD2_diag]; exact (hrev2 a a).2.2.1
     -- Cauchy–Schwarz for PSD symmetric bilinear form D2
@@ -1876,12 +1886,23 @@ theorem fisher_ess_wright_fisher_and_peskun :
         have := hD2_nn (fun x => g1 x + t * g2 x)
         have hexp : D2 (fun x => g1 x + t * g2 x) (fun x => g1 x + t * g2 x) =
             D2 g1 g1 + 2 * t * D2 g1 g2 + t ^ 2 * D2 g2 g2 := by
-          dsimp only [D2]; unfold TheoryLab.NNSubRiemannian.D45.piInner TheoryLab.NNSubRiemannian.D45.markovApply
-          have hcross := hD2_symm g1 g2
-          dsimp only [D2] at hcross; unfold TheoryLab.NNSubRiemannian.D45.piInner TheoryLab.NNSubRiemannian.D45.markovApply at hcross
-          simp only [mul_add, add_mul, Finset.sum_add_distrib, Finset.mul_sum, ← Finset.sum_sub_distrib,
-            sub_mul, mul_sub, Finset.sum_sub_distrib] at hcross ⊢
-          linarith
+          let L : (S → ℝ) → S → ℝ := fun u x => u x - TheoryLab.NNSubRiemannian.D45.markovApply P2 u x
+          have hLlin : ∀ x : S, L (fun y => g1 y + t * g2 y) x = L g1 x + t * L g2 x := fun x => by
+            dsimp only [L]; unfold TheoryLab.NNSubRiemannian.D45.markovApply
+            have hs : ∑ y : S, P2 x y * (g1 y + t * g2 y) =
+                (∑ y : S, P2 x y * g1 y) + t * (∑ y : S, P2 x y * g2 y) := by
+              rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+              exact Finset.sum_congr rfl fun _ _ => by ring
+            rw [hs]; ring
+          have hcross : D2 g2 g1 = D2 g1 g2 := hD2_symm g2 g1
+          change ∑ x : S, π x * (g1 x + t * g2 x) * L (fun y => g1 y + t * g2 y) x = _
+          calc ∑ x : S, π x * (g1 x + t * g2 x) * L (fun y => g1 y + t * g2 y) x
+              = ∑ x : S, (π x * g1 x * L g1 x + t * (π x * g1 x * L g2 x) +
+                  t * (π x * g2 x * L g1 x) + t ^ 2 * (π x * g2 x * L g2 x)) :=
+                Finset.sum_congr rfl fun x _ => by rw [hLlin x]; ring
+            _ = D2 g1 g1 + t * D2 g1 g2 + t * D2 g2 g1 + t ^ 2 * D2 g2 g2 := by
+                simp only [Finset.sum_add_distrib, ← Finset.mul_sum]; rfl
+            _ = D2 g1 g1 + 2 * t * D2 g1 g2 + t ^ 2 * D2 g2 g2 := by rw [hcross]; ring
         linarith
       by_cases h0 : D2 g2 g2 = 0
       · rw [h0, mul_zero]
@@ -1966,9 +1987,9 @@ theorem fisher_ess_wright_fisher_and_peskun :
             have hpyx : 0 < π y * Q y x := mul_pos (hπpos y) (lt_of_le_of_ne (hQnn y x) (Ne.symm hQyx))
             rcases le_total (π y * Q y x) (π x * Q x y) with hle | hle
             · rw [min_eq_right ((div_le_one hpxy).mpr hle), min_eq_left ((one_le_div hpyx).mpr hle)]
-              field_simp [hpxy.ne']
+              field_simp [(hπpos x).ne', hQxy]
             · rw [min_eq_left ((one_le_div hpxy).mpr hle), min_eq_right ((div_le_one hpyx).mpr hle)]
-              field_simp [hpyx.ne']
+              field_simp [(hπpos y).ne', hQyx]
     · intro x y hxy
       unfold mhKernel; rw [if_neg hxy]; unfold mhAccept
       by_cases hQxy : Q x y = 0
@@ -2018,7 +2039,7 @@ theorem burgers_shadowing_ergodic_peskun_d56_witness :
   refine ⟨?_, ?_, ?_, ?_⟩
   · unfold rhSpeed; norm_num
   · exact ⟨by rw [(hvdp 1).1]; ring, (hvdp 2).2.2.1 rfl, by rw [(hvdp 3).1]; ring⟩
-  · exact (fisher_ess_wright_fisher_and_peskun).2.2.2.2.2.1 1 (1 / 2) |>.2.2.2.2.2.2
+  · exact (fisher_ess_wright_fisher_and_peskun.{0, 0}).2.2.2.2.2.1 1 (1 / 2) |>.2.2.2.2.2.2
       (by norm_num) (by norm_num) (by norm_num)
   · dsimp only
     have hmh : mhKernel ![1 / 3, 2 / 3] (fun i j => if i = j then 0 else 1) 1 0 = 1 / 2 := by
