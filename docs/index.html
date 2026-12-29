@@ -303,7 +303,7 @@
       </div>
       <div class="actions">
         <button class="btn primary" id="btn-copy-open">
-          📋 Copy Full Packet &amp; Open ChatGPT
+          📋 Copy Review Prompt
         </button>
         <button class="btn green" id="btn-chatgpt-url">
           🌐 Open ChatGPT with Live URL
@@ -316,7 +316,7 @@
       <div class="status-toast" id="toast"></div>
 
       <div class="tip">
-        <strong>Best for ChatGPT Pro / Thinking / Deep Research</strong>: Click the blue button → paste (<code>Cmd/Ctrl+V</code>) into ChatGPT → press Enter (100% lossless, zero web truncation).
+        <strong>Best for ChatGPT Pro / Thinking / Deep Research</strong>: Click <strong>Copy Review Prompt</strong> → paste (<code>Cmd/Ctrl+V</code>) into your ChatGPT chat → press Enter (100% lossless, zero web truncation).
         For quick mobile use, click the green button to pre-fill ChatGPT with a live raw URL (best for <code>system</code>, <code>recent</code>, or <code>core_CE</code>).
       </div>
 
@@ -380,7 +380,7 @@
       { key: "pillar_D",       icon: "📈", name: "Pillar D · Dynamics",   desc: "All dynamics & generalization signatures" },
       { key: "pillar_M",       icon: "🌐", name: "Pillar M · Macro",      desc: "All macro effective-theory signatures" },
       { key: "core_CE",        icon: "🧱", name: "Core Base C + E",       desc: "C01–C06 signatures + closed Pillar E index" },
-      { key: "all_signatures", icon: "📦", name: "Full Library (Upload)", desc: "All 1,176 theorem statements (.md upload for Pro)" },
+      { key: "all_signatures", icon: "📦", name: "Full Library (Upload)", desc: "All public theorem statements (.md upload for Pro)" },
     ];
 
     let state = { branch: "main", mode: "system", manifest: null, packetText: "" };
@@ -506,8 +506,7 @@ Follow the Adversarial External Referee Instructions at the top of the packet st
       const info = state.manifest?.packets?.[state.mode];
       try {
         await navigator.clipboard.writeText(state.packetText);
-        showToast(`✅ Copied full packet (${info.size_kb} KB / ~${(info.est_tokens/1000).toFixed(1)}k tokens)! Opening ChatGPT — just paste and hit Enter.`);
-        setTimeout(() => window.open("https://chatgpt.com/", "_blank", "noopener"), 280);
+        showToast(`✅ Copied full review prompt (${info.size_kb} KB / ~${(info.est_tokens/1000).toFixed(1)}k tokens)! Paste it into ChatGPT whenever you're ready.`);
       } catch (_) {
         showToast("Clipboard blocked by browser — click 'Download .md' or copy from the preview below.", true);
       }
