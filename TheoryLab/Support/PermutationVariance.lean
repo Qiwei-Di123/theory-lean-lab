@@ -155,7 +155,6 @@ private lemma sign_triple_cycle_eq_one {N : ℕ} {p q r : Fin N}
   first
   | (exfalso; exact lt_asymm (lt_trans hpq' hqr') hpr')
   | (exfalso; exact lt_asymm (lt_trans hpr' hqr') hpq')
-  | (exfalso; exact lt_asymm (lt_trans hpq' hpr') hqr')
   | (dsimp only [s]
      simp [hpq', hpr', hqr', not_lt.mpr hpq'.le, not_lt.mpr hpr'.le, not_lt.mpr hqr'.le])
 

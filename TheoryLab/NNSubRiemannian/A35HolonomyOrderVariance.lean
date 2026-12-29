@@ -273,7 +273,7 @@ theorem nearestPoint_fderiv_eq_vertProj
         filter_upwards [self_mem_nhdsWithin] with t ht0
         congr 2
         have : (θ₀ + t • u) - P (θ₀ + t • u) = t • u - (P (θ₀ + t • u) - θ₀) := by abel
-        rw [this, smul_sub, smul_smul, inv_mul_cancel₀ ht0, one_smul]
+        rw [this, smul_sub t⁻¹ (t • u), smul_smul, inv_mul_cancel₀ ht0, one_smul]
       have ht_rhs : Filter.Tendsto
           (fun t : ℝ => ‖t⁻¹ • ((θ₀ + t • u) - γ t)‖ ^ 2)
           (nhdsWithin 0 {0}ᶜ) (nhds (‖u - (p + s • v)‖ ^ 2)) := by
@@ -289,7 +289,7 @@ theorem nearestPoint_fderiv_eq_vertProj
         filter_upwards [self_mem_nhdsWithin] with t ht0
         congr 2
         have : (θ₀ + t • u) - γ t = t • u - (γ t - θ₀) := by abel
-        rw [this, smul_sub, smul_smul, inv_mul_cancel₀ ht0, one_smul]
+        rw [this, smul_sub t⁻¹ (t • u), smul_smul, inv_mul_cancel₀ ht0, one_smul]
       exact le_of_tendsto_of_tendsto ht_lhs ht_rhs hev_ineq
     have hinner : ∀ s : ℝ, 0 ≤ -2 * s * inner ℝ v (u - p) + s ^ 2 * ‖v‖ ^ 2 := by
       intro s
@@ -308,7 +308,7 @@ theorem nearestPoint_fderiv_eq_vertProj
     set s₀ : ℝ := inner ℝ v (u - p) / ‖v‖ ^ 2
     have hbad := hinner s₀
     have hval : -2 * s₀ * inner ℝ v (u - p) + s₀ ^ 2 * ‖v‖ ^ 2 =
-        -(inner ℝ v (u - p)) ^ 2 / ‖v‖ ^ 2 := by
+        -((inner ℝ v (u - p)) ^ 2 / ‖v‖ ^ 2) := by
       dsimp only [s₀]
       field_simp [hv_pos.ne']
       ring
@@ -768,7 +768,6 @@ theorem projected_epoch_order_variance_limit
     filter_upwards [self_mem_nhdsWithin] with h _
     dsimp only [Function.comp_def, Δ, Fs]
     field_simp [hN_ne]
-    rfl
   have hsum_tend : Filter.Tendsto
       (fun h : ℝ => ∑ π : Equiv.Perm (Fin N), (h ^ 4)⁻¹ * (Δ π h) ^ 2)
       (nhdsWithin 0 {0}ᶜ)
@@ -876,6 +875,7 @@ targets `y₁ = 1` (output 0) and `y₂ = 3/2` (output 1), and kernel observable
    **`Dq[P_V[F₁, F₂]] = +9/13 > 0`** (strict opposite signs!), proving that discarding
    `P_H[F₁, F₂]` can invert the predicted direction of kernel change;
 4. `holonomyCoeff Φ θ₀ e₀ e₀ u₁ u₂ = 9/13`, exactly matching `Dq[P_V[F₁, F₂]]`. -/
+set_option maxHeartbeats 800000 in
 theorem tanh_unprojected_vs_projected_opposite_sign_witness :
     let e₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun i => match i with | 0 => 1 | 1 => 0
     let e₁ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun i => match i with | 0 => 0 | 1 => 1
@@ -1095,7 +1095,7 @@ theorem tanh_unprojected_vs_projected_opposite_sign_witness :
     simp only [p0, p1, ht0, ht1, htanh0, hsech0, ContinuousLinearMap.add_apply,
       ContinuousLinearMap.smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul,
       LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk]
-    ext i; fin_cases i <;> simp [b₀, b₁, Function.comp_apply, ht1, hsech0]
+    ext i; fin_cases i <;> simp [b₀, b₁, Function.comp_apply, ht1]
   have hDX1 : ∀ w : EuclideanSpace ℝ (Fin 3),
       fderiv ℝ (horizField tanhWitnessPhi e₁) tanhWitnessPoint w =
         ((3 / 4 : ℝ) * (w 1 + w 2)) • b₀ +
@@ -1107,7 +1107,8 @@ theorem tanh_unprojected_vs_projected_opposite_sign_witness :
         (p0 x * ((Real.cosh (p1 x + p2 x)) ^ 2)⁻¹) • b₁ +
         (p0 x * ((Real.cosh (p1 x + p2 x)) ^ 2)⁻¹) • b₂ := funext hX1
     rw [hfun]
-    have hsum_fd := p1.hasFDerivAt.add p2.hasFDerivAt
+    have hsum_fd : HasFDerivAt (fun x => p1 x + p2 x) (p1 + p2) tanhWitnessPoint :=
+      (p1.hasFDerivAt (x := tanhWitnessPoint)).add (p2.hasFDerivAt (x := tanhWitnessPoint))
     have ha := ((hasDerivAt_tanh' (p1 tanhWitnessPoint + p2 tanhWitnessPoint)).comp_hasFDerivAt
       tanhWitnessPoint hsum_fd).smul_const b₀
     have hb := (p0.hasFDerivAt.mul
