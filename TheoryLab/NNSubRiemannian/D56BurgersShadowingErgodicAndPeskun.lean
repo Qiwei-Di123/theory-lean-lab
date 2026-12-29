@@ -96,7 +96,7 @@ private lemma strictConvex_hasDerivAt_bounds {f f' : ℝ → ℝ}
       have hl : (b - a)⁻¹ * (f' a * (1 * (b - a))) = f' a := by field_simp [hba.ne']
       rw [hl] at hdiv
       refine hdiv.congr fun t => ?_
-      simp only [smul_eq_mul, zero_add, zero_mul, add_zero]; field_simp [hba.ne']
+      simp only [Function.comp_apply, smul_eq_mul, zero_add, zero_mul, add_zero]; field_simp [hba.ne']; ring
     have h1 : f' a ≤ (f b - f a) / (b - a) :=
       le_of_tendsto htendL (by
         filter_upwards [self_mem_nhdsWithin,
@@ -117,10 +117,10 @@ private lemma strictConvex_hasDerivAt_bounds {f f' : ℝ → ℝ}
       have hcomp := (by rw [zero_mul, sub_zero]; exact hderiv b : HasDerivAt f (f' b) (b - 0 * (b - a))).comp 0 ((hasDerivAt_const 0 b).sub ((hasDerivAt_id' 0).mul_const (b - a)))
       have hsub := hcomp.tendsto_slope_zero_right
       have hdiv := hsub.const_mul (-(b - a)⁻¹)
-      have hl : -(b - a)⁻¹ * (f' b * (0 - 1 * (b - a))) = f' b := by field_simp [hba.ne']
+      have hl : -(b - a)⁻¹ * (f' b * (0 - 1 * (b - a))) = f' b := by field_simp [hba.ne']; ring
       rw [hl] at hdiv
       refine hdiv.congr fun t => ?_
-      simp only [smul_eq_mul, zero_add, zero_mul, sub_zero]; field_simp [hba.ne']; ring
+      simp only [Function.comp_apply, Pi.sub_apply, smul_eq_mul, zero_add, zero_mul, sub_zero]; field_simp [hba.ne']; ring
     have h2 : (f b - f a) / (b - a) ≤ f' b :=
       ge_of_tendsto htendR (by
         filter_upwards [self_mem_nhdsWithin,
@@ -772,9 +772,8 @@ theorem bendixson_dulac_lienard_and_shadowing :
               mul_le_mul_of_nonneg_left (ih a b) (inv_nonneg.mpr hlam_pos.le)
           _ = lam⁻¹ * (lam⁻¹) ^ k * dist a b := by ring
     have hgf_eq : ∀ z : X, g (f z) = z := fun z => by
-      have h := hexp (g (f z)) z; rw [hfg] at h
-      have hm : (lam - 1) * dist (g (f z)) z ≤ 0 := by rw [sub_mul, one_mul]; linarith
-      exact dist_eq_zero.mp (le_antisymm (nonpos_of_mul_nonpos_right hm (by linarith)) dist_nonneg)
+      have h := hexp (g (f z)) z; rw [hfg, dist_self] at h
+      exact dist_eq_zero.mp (le_antisymm (nonpos_of_mul_nonpos_right h hlam_pos) dist_nonneg)
     have hr_lt : lam⁻¹ < 1 := inv_lt_one_of_one_lt₀ hlam
     have hr_nn : 0 ≤ lam⁻¹ := inv_nonneg.mpr hlam_pos.le
     let zseq : ℕ → ℕ → X := fun n k => g^[k] (x (n + k))
@@ -881,9 +880,8 @@ theorem bendixson_dulac_lienard_and_shadowing :
     have hgu_lip : ∀ a b : Xu, dist (gu a) (gu b) ≤ μ * dist a b := fun a b => by
       have h := hfu_exp (gu a) (gu b); rwa [hfu_gu, hfu_gu] at h
     have hgu_fu : ∀ z : Xu, gu (fu z) = z := fun z => by
-      have h := hfu_exp (gu (fu z)) z; rw [hfu_gu] at h
-      have hm : (1 - μ) * dist (gu (fu z)) z ≤ 0 := by rw [sub_mul, one_mul]; linarith
-      exact dist_eq_zero.mp (le_antisymm (nonpos_of_mul_nonpos_right hm (by linarith)) dist_nonneg)
+      have h := hfu_exp (gu (fu z)) z; rw [hfu_gu, dist_self, mul_zero] at h
+      exact dist_eq_zero.mp (le_antisymm h dist_nonneg)
     have hgu_iter : ∀ (k : ℕ) (a b : Xu), dist (gu^[k] a) (gu^[k] b) ≤ μ ^ k * dist a b := by
       intro k; induction k with
       | zero => intro a b; simp
@@ -1096,7 +1094,7 @@ private lemma circle_rot_spec {f : ℝ → ℝ} (hmono : Monotone f)
           rw [Nat.succ_mul, add_comm, Function.iterate_add_apply]
           have hb := (abs_le.mp (deg1_disp_bound hmono hdeg n (f^[j * n] x) x)).1
           have hcast : ((j + 1 : ℕ) : ℝ) * (f^[n] x - x - 1) = (j : ℝ) * (f^[n] x - x - 1) + (f^[n] x - x - 1) := by push_cast; ring
-          linarith
+          rw [hcast]; linarith [ih, hb]
       have h1 : (k : ℝ) * (f^[n] x - x - 1) ≤ circleSupDisp f (k * n) :=
         (hind k).trans (le_csSup (hbdd_hi (k * n)) ⟨x, rfl⟩)
       have hk_pos : (0 : ℝ) < k := by exact_mod_cast hk
@@ -1679,15 +1677,11 @@ theorem fisher_ess_wright_fisher_and_peskun :
         (Eventually.of_forall fun k => hv_nash (φ k))
       linarith
     have hq_eq_nash : q ⬝ᵥ A.mulVec pStar = pStar ⬝ᵥ A.mulVec pStar := by
-      dsimp [q]; simp only [dotProduct, Matrix.mulVec, Finset.mul_sum, Finset.sum_mul]
-      calc ∑ i : Fin n, ∑ j : Fin n, (pStar i + η * vStar i) * (A i j * pStar j)
-          = (pStar ⬝ᵥ A.mulVec pStar) + η * (vStar ⬝ᵥ A.mulVec pStar) := by
-            simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
-            rw [← Finset.sum_add_distrib]
-            refine Finset.sum_congr rfl fun i _ => ?_
-            rw [← Finset.sum_add_distrib]
-            exact Finset.sum_congr rfl fun j _ => by ring
-        _ = pStar ⬝ᵥ A.mulVec pStar := by rw [hv_lin_zero, mul_zero, add_zero]
+      have hlin : q ⬝ᵥ A.mulVec pStar =
+          pStar ⬝ᵥ A.mulVec pStar + η * (vStar ⬝ᵥ A.mulVec pStar) := by
+        simp only [q, dotProduct, Finset.mul_sum, ← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl fun i _ => by ring
+      rw [hlin, hv_lin_zero, mul_zero, add_zero]
     have hq_strict := hq_ess.2 hq_eq_nash
     have hv_star_nn : 0 ≤ vStar ⬝ᵥ A.mulVec vStar := ge_of_tendsto
       ((by fun_prop : Continuous fun v : Fin n → ℝ => v ⬝ᵥ A.mulVec v).continuousAt.tendsto.comp hφ_t)
@@ -1723,7 +1717,8 @@ theorem fisher_ess_wright_fisher_and_peskun :
       · intro heq
         simp [A, dotProduct, Matrix.mulVec, Fin.sum_univ_two, hq1] at heq ⊢
         have hVC : V = C := by nlinarith
-        rw [hVC]; nlinarith [mul_pos hC (sq_pos_of_pos hq1_pos)]
+        have hpos : 0 < C * q 1 ^ 2 := mul_pos hC (sq_pos_of_pos hq1_pos)
+        rw [hVC]; ring_nf; linarith
   · -- (4) Wright–Fisher Binomial moments via HasDerivAt at t = 1
     intro M p hM
     have hbin : ∀ t : ℝ, ∑ k ∈ Finset.range (M + 1), binomPMF M p k * t ^ k =
@@ -1742,7 +1737,7 @@ theorem fisher_ess_wright_fisher_and_peskun :
         (((hasDerivAt_id' t).mul_const p |>.add_const (1 - p)).pow M).congr_deriv (by ring)
       exact hL.unique (hR.congr_of_eventuallyEq (Eventually.of_forall hbin))
     have hmean : ∑ k ∈ Finset.range (M + 1), (k : ℝ) * binomPMF M p k = (M : ℝ) * p := by
-      have h := hder1 1; simp only [one_pow, mul_one, add_sub_cancel] at h
+      have h := hder1 1; simp only [one_pow, one_mul, mul_one, add_sub_cancel] at h
       rw [show ∑ k ∈ Finset.range (M + 1), (k : ℝ) * binomPMF M p k =
         ∑ k ∈ Finset.range (M + 1), binomPMF M p k * (k : ℝ) from Finset.sum_congr rfl fun k _ => mul_comm _ _]
       exact h
@@ -1804,7 +1799,7 @@ theorem fisher_ess_wright_fisher_and_peskun :
         have hd : HasDerivAt (fun σ : ℝ => 1 - Real.exp (-2 * σ * p)) (2 * p) 0 := by
           have := (hasDerivAt_const (0 : ℝ) 1).sub
             ((by simpa using Real.hasDerivAt_exp 0 : HasDerivAt Real.exp (Real.exp 0) (-2 * 0 * p)).comp 0 (((hasDerivAt_id' 0).const_mul (-2)).mul_const p))
-          exact this.congr_deriv (by simp [Real.exp_zero]; ring)
+          exact this.congr_deriv (by simp [Real.exp_zero])
         simpa [smul_eq_mul, div_eq_inv_mul] using hd.tendsto_slope_zero
       have hden : Tendsto (fun σ : ℝ => (1 - Real.exp (-2 * σ)) / σ) (nhdsWithin 0 {0}ᶜ) (nhds 2) := by
         have hd : HasDerivAt (fun σ : ℝ => 1 - Real.exp (-2 * σ)) 2 0 := by
@@ -1817,7 +1812,8 @@ theorem fisher_ess_wright_fisher_and_peskun :
         rw [show 2 * p / 2 = p by ring] at hq
         refine hq.congr' ?_
         filter_upwards [self_mem_nhdsWithin] with σ hσ
-        dsimp only [Pi.div_apply, kimuraFix]; rw [if_neg hσ]; field_simp [hσ]
+        have hσ' : σ ≠ 0 := hσ
+        dsimp only [Pi.div_apply, kimuraFix]; rw [if_neg hσ']; field_simp [hσ']
       rw [tendsto_iff_eventually]
       intro P hP
       have h1 := hdiv.eventually hP
@@ -1876,7 +1872,7 @@ theorem fisher_ess_wright_fisher_and_peskun :
           ∑ x : S, π x * b x * TheoryLab.NNSubRiemannian.D45.markovApply P2 a x := by
         have h := (hrev2 a b).1
         unfold TheoryLab.NNSubRiemannian.D45.piInner at h
-        rw [h]
+        rw [← h]
         exact Finset.sum_congr rfl fun _ _ => by ring
       exact h1'
     have hD2_nn : ∀ a : S → ℝ, 0 ≤ D2 a a := fun a => by rw [hD2_diag]; exact (hrev2 a a).2.2.1
@@ -2035,7 +2031,7 @@ theorem burgers_shadowing_ergodic_peskun_d56_witness :
      mhKernel π Q 1 0 = 1 / 2 ∧ barker 1 0 = 1 / 3 ∧
      TheoryLab.NNSubRiemannian.D45.dirichlet barker π f <
        TheoryLab.NNSubRiemannian.D45.dirichlet (mhKernel π Q) π f)) := by
-  have hvdp := (bendixson_dulac_lienard_and_shadowing).2.2.2.2.1
+  have hvdp := (bendixson_dulac_lienard_and_shadowing.{0, 0, 0}).2.2.2.2.1
   refine ⟨?_, ?_, ?_, ?_⟩
   · unfold rhSpeed; norm_num
   · exact ⟨by rw [(hvdp 1).1]; ring, (hvdp 2).2.2.1 rfl, by rw [(hvdp 3).1]; ring⟩
