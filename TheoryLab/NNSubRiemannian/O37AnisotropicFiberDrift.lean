@@ -1763,6 +1763,12 @@ theorem fderiv_proj_eq_vertProj_and_fderiv2_horiz_eq_zero
       have hc := hve.hasFDerivAt.comp z hprojP_diff.hasFDerivAt
       have := congrArg (fun L : E →L[ℝ] E => L u) hc.fderiv
       simpa [hDu0] using this
+    have hDvw0 : fderiv ℝ v z w = 0 := by
+      have hve := (hvExt_cd v₀).differentiableAt (by norm_num)
+      rw [← hprojPz] at hve
+      have hc := hve.hasFDerivAt.comp z hprojP_diff.hasFDerivAt
+      have := congrArg (fun L : E →L[ℝ] E => L w) hc.fderiv
+      simpa [hDw0] using this
     have hzero_ev : (fun θ => inner ℝ (projP θ - θ) (v θ)) =ᶠ[nhds z] fun _ => (0 : ℝ) :=
       horth.mono fun θ hθ => hθ (v θ) (vertProj_mem_vertSpace Φ (projP θ) v₀)
     have hsum_ev : (fun θ => inner ℝ (fderiv ℝ projP θ u - u) (v θ) +
@@ -1782,9 +1788,13 @@ theorem fderiv_proj_eq_vertProj_and_fderiv2_horiz_eq_zero
       rw [hasFDerivAt_iff_isLittleO_nhds_zero]
       have hcont_dv : Filter.Tendsto (fun h => fderiv ℝ v (z + h) u) (nhds 0) (nhds 0) := by
         have hc_dv : ContinuousAt (fun θ => fderiv ℝ v θ u) z :=
-          ((ContinuousLinearMap.apply ℝ E u).continuous.comp_continuousAt
-            (hv_cd.fderiv_right (by norm_num)).continuousAt)
-        simpa [hDvu0] using hc_dv.comp (continuous_const.add continuous_id).continuousAt
+          ((ContinuousLinearMap.apply ℝ E u).continuous.continuousAt (x := fderiv ℝ v z)).comp
+            (hv_cd.fderiv_right (by norm_num)).continuousAt
+        have hadd : ContinuousAt (fun h : E => z + h) 0 :=
+          (continuous_const.add continuous_id).continuousAt
+        have hc_comp : ContinuousAt (fun h : E => fderiv ℝ v (z + h) u) 0 :=
+          ContinuousAt.comp (show ContinuousAt (fun θ => fderiv ℝ v θ u) (z + 0) by simpa using hc_dv) hadd
+        simpa [hDvu0] using hc_comp.tendsto
       have hlin : (fun h => ‖projP (z + h) - (z + h)‖) =O[nhds 0] fun h => ‖h‖ := by
         have hd := (hprojP_diff.hasFDerivAt.sub (hasFDerivAt_id z))
         have hlo := (hasFDerivAt_iff_isLittleO_nhds_zero.mp hd).isBigO
@@ -1797,8 +1807,12 @@ theorem fderiv_proj_eq_vertProj_and_fderiv2_horiz_eq_zero
       have hlo_dv : (fun h => ‖fderiv ℝ v (z + h) u‖) =o[nhds 0] fun _ => (1 : ℝ) :=
         (Asymptotics.isLittleO_one_iff ℝ).mpr (by simpa using hcont_dv.norm)
       refine (Asymptotics.IsBigO.trans_isLittleO
+        (g := fun h => ‖projP (z + h) - (z + h)‖ * ‖fderiv ℝ v (z + h) u‖)
         (Asymptotics.IsBigO.of_bound 1 (Filter.Eventually.of_forall fun h => by
-          simpa [hprojPz, Real.norm_eq_abs] using abs_real_inner_le_norm (projP (z + h) - (z + h)) (fderiv ℝ v (z + h) u)))
+          simp only [hprojPz, sub_self, inner_zero_left, sub_zero,
+            ContinuousLinearMap.zero_apply, one_mul,
+            Real.norm_eq_abs, norm_mul, norm_norm]
+          exact abs_real_inner_le_norm (projP (z + h) - (z + h)) (fderiv ℝ v (z + h) u)))
         (by simpa [mul_one] using hlin.mul_isLittleO hlo_dv))
     have hf_fd :=
       (((ContinuousLinearMap.apply ℝ E u).hasFDerivAt.comp z hd2projP_diff.hasFDerivAt).sub
@@ -1810,7 +1824,7 @@ theorem fderiv_proj_eq_vertProj_and_fderiv2_horiz_eq_zero
     have hvz : v z = v₀ := by
       dsimp only [v]; rw [hprojPz]; exact (Submodule.starProjection_eq_self_iff).mpr hmem
     have hself : inner ℝ v₀ v₀ = 0 := by
-      simpa [hvz, hDu0, hDvu0, v₀, real_inner_comm] using heq
+      simpa [hvz, hDu0, hDvw0, v₀, real_inner_comm] using heq
     exact inner_self_eq_zero.mp hself
   exact ⟨h1, h2⟩
 
@@ -3178,11 +3192,12 @@ lemma step_decomp_residual_local {P N : ℕ}
       have hprod : ‖δ‖ * (‖δ‖ + cm * η) ≤ (1 + cm) * (‖δ‖ ^ 2 + η) := by
         have hη2 : η ^ 2 ≤ η := by simpa only [sq, mul_one] using mul_le_mul_of_nonneg_left hη1 hη0
         have ham : ‖δ‖ * η ≤ ‖δ‖ ^ 2 + η := by
-          linarith only [sq_nonneg (‖δ‖ - η), hη2]
+          linarith only [sq_nonneg (‖δ‖ - η), hη2, sq_nonneg ‖δ‖, hη0]
         have h1 : ‖δ‖ * (‖δ‖ + cm * η) = ‖δ‖ ^ 2 + cm * (‖δ‖ * η) := by ring
         rw [h1]
         have h2 : cm * (‖δ‖ * η) ≤ cm * (‖δ‖ ^ 2 + η) := mul_le_mul_of_nonneg_left ham hcm
-        linarith only [h2]
+        linarith only [h2, hη0,
+          show (1 + cm) * (‖δ‖ ^ 2 + η) = ‖δ‖ ^ 2 + η + cm * (‖δ‖ ^ 2 + η) by ring]
       calc ‖fderiv ℝ Φ θt (horizField Φ r θ - horizField Φ r zp)‖
           ≤ M₁ * (M₂ * ‖r‖ * ‖θ - zp‖) :=
             (ContinuousLinearMap.le_opNorm _ _).trans
@@ -3242,15 +3257,13 @@ lemma step_decomp_residual_local {P N : ℕ}
           M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * (2 + cm)) * (‖δ‖ ^ 2 + η)) :=
           add_le_add hRΦ (mul_le_mul_of_nonneg_left hJdiff hη0)
     _ ≤ Cr0 * η * (‖δ‖ ^ 2 + η) := by
-          have hη2 : η ^ 2 ≤ η := by simpa only [sq, mul_one] using mul_le_mul_of_nonneg_left hη1 hη0
-          have hm := mul_le_mul_of_nonneg_left hη2 (mul_nonneg sp.hM₂ (sq_nonneg G))
           have hnn : 0 ≤ M₂ * G ^ 2 * η * ‖δ‖ ^ 2 :=
             mul_nonneg (mul_nonneg (mul_nonneg sp.hM₂ (sq_nonneg G)) hη0) (sq_nonneg ‖δ‖)
           have hrew : Cr0 * η * (‖δ‖ ^ 2 + η) =
               M₂ * G ^ 2 * η ^ 2 + M₂ * G ^ 2 * η * ‖δ‖ ^ 2 +
-              η * ((M₁ ^ 2 * (M₁ * cm + M₂ * cm ^ 2) + M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * (2 + cm)) * (‖δ‖ ^ 2 + η)) +
-              M₂ * G ^ 2 * (η - η ^ 2) := by dsimp [Cr0]; ring
-          linarith only [hm, hnn, hrew]
+              η * ((M₁ ^ 2 * (M₁ * cm + M₂ * cm ^ 2) + M₁ * M₂ * (M₁ + Real.sqrt κ / 2) * (2 + cm)) * (‖δ‖ ^ 2 + η)) := by
+            dsimp [Cr0]; ring
+          linarith only [hnn, hrew]
 
 set_option maxHeartbeats 800000 in
 /-- Deterministic 1-step slow-fiber expansion:
@@ -3500,11 +3513,12 @@ lemma step_decomp_fiber_local {P N : ℕ}
             _ ≤ η * 1 := mul_le_mul_of_nonneg_left hη1 hη0
             _ = η := mul_one η
         have ham : ‖δ‖ * η ≤ ‖δ‖ ^ 2 + η := by
-          nlinarith only [sq_nonneg (‖δ‖ - η), hη2]
+          linarith only [sq_nonneg (‖δ‖ - η), hη2, sq_nonneg ‖δ‖, hη0]
         have h1 : ‖δ‖ * (‖δ‖ + cm * η) = ‖δ‖ ^ 2 + cm * (‖δ‖ * η) := by ring
         rw [h1]
         have h2 : cm * (‖δ‖ * η) ≤ cm * (‖δ‖ ^ 2 + η) := mul_le_mul_of_nonneg_left ham hcm
-        linarith only [h2]
+        linarith only [h2, hη0,
+          show (1 + cm) * (‖δ‖ ^ 2 + η) = ‖δ‖ ^ 2 + η + cm * (‖δ‖ ^ 2 + η) by ring]
       calc ‖horizField Φ (rθ - r) θ + (horizField Φ r θ - horizField Φ r zp)‖
           ≤ M₁ * ‖rθ - r‖ + M₂ * ‖r‖ * ‖θ - zp‖ :=
             (norm_add_le _ _).trans (add_le_add (norm_horizField_le hd_θ (sp.hΦ_d1 θ hθ) _)
@@ -4345,11 +4359,15 @@ lemma step_decomp_u_local {P N : ℕ}
           (by rw [norm_neg]; exact norm_add_le _ _))
       have h1 : M₁ * M₂ * Cξ * (‖δ‖ + cm * η) ≤ M₁ * M₂ * Cξ * (1 + cm) * (‖δ‖ + η) := by
         have hnn : 0 ≤ M₁ * M₂ * Cξ := mul_nonneg (mul_nonneg sp.hM₁ sp.hM₂) hCξ
-        have : ‖δ‖ + cm * η ≤ (1 + cm) * (‖δ‖ + η) := by linarith only [mul_nonneg hcm (norm_nonneg δ)]
+        have : ‖δ‖ + cm * η ≤ (1 + cm) * (‖δ‖ + η) := by
+          linarith only [mul_nonneg hcm (norm_nonneg δ), hη0,
+            show (1 + cm) * (‖δ‖ + η) = ‖δ‖ + cm * η + cm * ‖δ‖ + η by ring]
         exact (mul_le_mul_of_nonneg_left this hnn).trans (le_of_eq (by ring))
       have h2 : M₁ * M₂ * Cξ * ‖δ‖ ≤ M₁ * M₂ * Cξ * (1 + cm) * (‖δ‖ + η) := by
         have hnn : 0 ≤ M₁ * M₂ * Cξ := mul_nonneg (mul_nonneg sp.hM₁ sp.hM₂) hCξ
-        have : ‖δ‖ ≤ (1 + cm) * (‖δ‖ + η) := by linarith only [mul_nonneg hcm (norm_nonneg δ), mul_nonneg hcm hη0, hη0]
+        have : ‖δ‖ ≤ (1 + cm) * (‖δ‖ + η) := by
+          linarith only [mul_nonneg hcm (norm_nonneg δ), mul_nonneg hcm hη0, hη0,
+            show (1 + cm) * (‖δ‖ + η) = ‖δ‖ + cm * ‖δ‖ + cm * η + η by ring]
         exact (mul_le_mul_of_nonneg_left this hnn).trans (le_of_eq (by ring))
       linarith only [htri, htb, htξ1, htξ2, h1, h2]
     calc η * ‖matVec K⁻¹ _‖
