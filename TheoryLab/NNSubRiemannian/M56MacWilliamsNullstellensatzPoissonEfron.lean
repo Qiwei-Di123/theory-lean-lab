@@ -2199,10 +2199,11 @@ theorem lecam_poisson_stein_and_laurent_massart :
             intro z hz
             simp only [Set.mem_preimage, Set.mem_setOf_eq, sum_sq_gaussSpaceToFin] at hz ⊢
             exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hz ht0.le))
-          have hmarkov := mul_meas_ge_le_lintegral₀
+          have hmarkov := mul_meas_ge_le_lintegral₀ (μ := gaussProdMeas d)
+            (f := fun z => ENNReal.ofReal (Real.exp (t * (chiSqFun d z - (d : ℝ)))))
             ((ENNReal.measurable_ofReal.comp
               (Real.measurable_exp.comp
-                (measurable_const.mul ((measurable_chiSqFun d).sub measurable_const)))).aemeasurable)
+                ((measurable_const (a := t)).mul ((measurable_chiSqFun d).sub (measurable_const (a := (d : ℝ))))))).aemeasurable)
             (ENNReal.ofReal (Real.exp (t * u)))
           have hbound : (gaussProdMeas d) {z : GaussSpace d |
               ENNReal.ofReal (Real.exp (t * u)) ≤
@@ -2247,10 +2248,11 @@ theorem lecam_poisson_stein_and_laurent_massart :
             intro z hz
             simp only [Set.mem_preimage, Set.mem_setOf_eq, sum_sq_gaussSpaceToFin] at hz ⊢
             exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr (by nlinarith))
-          have hmarkov := mul_meas_ge_le_lintegral₀
+          have hmarkov := mul_meas_ge_le_lintegral₀ (μ := gaussProdMeas d)
+            (f := fun z => ENNReal.ofReal (Real.exp ((-t) * (chiSqFun d z - (d : ℝ)))))
             ((ENNReal.measurable_ofReal.comp
               (Real.measurable_exp.comp
-                (measurable_const.mul ((measurable_chiSqFun d).sub measurable_const)))).aemeasurable)
+                ((measurable_const (a := -t)).mul ((measurable_chiSqFun d).sub (measurable_const (a := (d : ℝ))))))).aemeasurable)
             (ENNReal.ofReal (Real.exp (t * u)))
           rw [chiSqD_lintegral d ht_lt] at hmarkov
           have hbound : (gaussProdMeas d) {z : GaussSpace d |
