@@ -1153,7 +1153,7 @@ lemma deriv_gatedTanh_le_nine_sevenths (z : ℝ) :
         have hpos_a : 0 < Real.exp y ^ 2 := by positivity
         have hpos_b : 0 < 1 + (Real.exp y ^ 2)⁻¹ := by positivity
         rw [div_pow, mul_pow, inv_div, ← mul_div_assoc]
-        field_simp [hpos_a.ne', hpos_b.ne']; ring
+        field_simp [hpos_a.ne', hpos_b.ne']
       rw [hsub, hsech]
       field_simp [h1p.ne']; ring
     rw [halg]
@@ -3518,7 +3518,9 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
             _ = _ := by
                 simp only [add_mul, Finset.sum_add_distrib, dotProduct, Finset.mul_sum]
                 congr 1
-                · congr 1 <;> exact Finset.sum_congr rfl fun j _ => by ring
+                · congr 1
+                  · exact Finset.sum_congr rfl fun j _ => by ring
+                  · exact Finset.sum_congr rfl fun j _ => by ring
         have hα_abs : |dotProduct w' (vs_of r')| ≤ (5 / 2 : ℝ) * M_env t := by
           have hi0 : |dotProduct (W₀ r') (vs_of r')| ≤ 2 * s_init := by
             cases hz : z.1 r'
@@ -3633,7 +3635,7 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
                     mul_le_mul_of_nonneg_left (le_mul_of_one_le_right (by positivity) hsd) (by norm_num)
             have hmul := mul_le_mul_of_nonneg_right hp1 (by positivity : 0 ≤ 2 * (d : ℝ) * s_init)
             have hrew : 2 * (d : ℝ) * (55 / 100 : ℝ) ^ t * s_init = (55 / 100 : ℝ) ^ t * (2 * (d : ℝ) * s_init) := by ring
-            linarith
+            rw [hrew]; linarith [hs_le]
           linarith
         have hz_cube : z_abs ^ 3 ≤ 1380 * Real.exp 3600 * (d : ℝ)⁻¹ * M_env t := by
           have hcub : ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → (a + b) ^ 3 ≤ 2 * a ^ 3 + 64 * b ^ 3 := fun a b ha hb => by
@@ -3675,6 +3677,11 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
               1380 * Real.exp 3600 * (d : ℝ)⁻¹ * M_env t := by
             have : 0 ≤ Real.exp 3600 * (d : ℝ)⁻¹ * M_env t := by positivity
             linarith
+          have hsum_eq : 2 * (343 * Real.exp 3600 * (d : ℝ)⁻¹ * M_env t) +
+              64 * (8 * Real.exp 3600 * (d : ℝ)⁻¹ * M_env t) =
+              1198 * (Real.exp 3600 * (d : ℝ)⁻¹ * M_env t) := by ring
+          have h64b : 64 * (8 * (d : ℝ)⁻¹ * M_env t) ≤
+              64 * (8 * Real.exp 3600 * (d : ℝ)⁻¹ * M_env t) := by linarith [h32]
           linarith
         have hR_bd : |deriv gatedTanh (linPre w (S l)) - 2 * linPre w (S l)| ≤
             (4 / 3 : ℝ) * z_abs ^ 3 :=
@@ -3711,11 +3718,13 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
               _ ≤ |deriv gatedTanh (linPre w (S l)) - 2 * linPre w (S l)| + |2 * linPre w (S l)| := abs_add_le _ _
               _ ≤ _ := by rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]; linarith
           have hsq1 : |linPre w (S l)| ^ 2 ≤ 1 := by
-            have h := pow_le_pow_left₀ (abs_nonneg _) hz1 2; norm_num at h; exact h
+            have h : |linPre w (S l)| ^ 2 ≤ 1 ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hz1 2
+            rwa [one_pow] at h
           have hcub1 : |linPre w (S l)| ^ 3 ≤ |linPre w (S l)| := by
             calc |linPre w (S l)| ^ 3 = |linPre w (S l)| * |linPre w (S l)| ^ 2 := by ring
               _ ≤ |linPre w (S l)| * 1 := mul_le_mul_of_nonneg_left hsq1 (abs_nonneg _)
               _ = |linPre w (S l)| := mul_one _
+          have hz_nn : 0 ≤ z_abs := by positivity
           linarith
         have hs1 : |s_of r| = 1 := by unfold s_of; cases z.1 r <;> norm_num [sgnB]
         have hw1 : |walsh {p, q} (S l)| = 1 := by
@@ -3787,9 +3796,11 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
           rw [abs_of_pos (by linarith [(hlam_s_bd r).1])]; exact (hlam_s_bd r).2
         have hr_dp : |dotProduct rem_vec (vs_of r)| ≤ 1100 * Real.exp 3600 * (d : ℝ)⁻¹ * M_env t :=
           (dotProduct_le_vecNorm_mul rem_vec (vs_of r)).trans (by rw [hvs_n, mul_one]; exact hrem_tight)
-        calc |lam_s r * (dotProduct w (vs_of r) - _) + dotProduct rem_vec (vs_of r)|
-            ≤ |lam_s r| * |dotProduct w (vs_of r) - _| + |dotProduct rem_vec (vs_of r)| := by
-              simpa [abs_mul] using abs_add_le _ _
+        calc |lam_s r * (dotProduct w (vs_of r) - lam_s r ^ t * dotProduct (W₀ r) (vs_of r)) + dotProduct rem_vec (vs_of r)|
+            ≤ |lam_s r| * |dotProduct w (vs_of r) - lam_s r ^ t * dotProduct (W₀ r) (vs_of r)| + |dotProduct rem_vec (vs_of r)| := by
+              simpa [abs_mul] using
+                abs_add_le (lam_s r * (dotProduct w (vs_of r) - lam_s r ^ t * dotProduct (W₀ r) (vs_of r)))
+                  (dotProduct rem_vec (vs_of r))
           _ ≤ (3 / 2 + ε) * (1100 * (t : ℝ) * Real.exp 3600 * (d : ℝ)⁻¹ * M_env t) +
               1100 * Real.exp 3600 * (d : ℝ)⁻¹ * M_env t :=
               add_le_add (mul_le_mul hlam_abs hαt (abs_nonneg _) (by positivity)) hr_dp
@@ -3808,7 +3819,8 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
           (dotProduct_le_vecNorm_mul rem_vec (vo_of r)).trans (by rw [hvo_n, mul_one]; exact hrem_tight)
         calc |lam_o r * dotProduct w (vo_of r) + dotProduct rem_vec (vo_of r)|
             ≤ |lam_o r| * |dotProduct w (vo_of r)| + |dotProduct rem_vec (vo_of r)| := by
-              simpa [abs_mul] using abs_add_le _ _
+              simpa [abs_mul] using
+                abs_add_le (lam_o r * dotProduct w (vo_of r)) (dotProduct rem_vec (vo_of r))
           _ ≤ (55 / 100 : ℝ) * ((55 / 100 : ℝ) ^ t * (2 * s_init) + 3000 * Real.exp 3600 * (d : ℝ)⁻¹ * M_env t) +
               1100 * Real.exp 3600 * (d : ℝ)⁻¹ * M_env t :=
               add_le_add (mul_le_mul (hlam_o_bd r) hβt (abs_nonneg _) (by norm_num)) hr_dp
@@ -3852,7 +3864,9 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
             rw [Real.exp_nat_mul, Real.exp_log (by norm_num)]
     calc (55 / 100 : ℝ) ^ T₁ * (Real.sqrt (d : ℝ) * s_init)
         = ((55 / 100 : ℝ) / (3 / 2 : ℝ)) ^ T₁ := by
-          unfold s_init d35InitWeightScale; rw [div_pow]
+          unfold s_init d35InitWeightScale
+          change (55 / 100 : ℝ) ^ T₁ * (Real.sqrt (d : ℝ) * ((3 / 2 : ℝ) ^ T₁ * Real.sqrt (d : ℝ))⁻¹) = _
+          rw [div_pow]
           field_simp [hsqrt_d_pos.ne', (pow_pos (by norm_num : (0 : ℝ) < 3 / 2) T₁).ne']
       _ ≤ (d : ℝ) ^ (-10 : ℝ) := hratio
       _ ≤ (d : ℝ) ^ (-(3 / 2 : ℝ)) :=
@@ -3878,7 +3892,10 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
       _ ≤ 1100 * Real.exp 3600 * (d : ℝ) ^ (-(3 / 4 : ℝ)) :=
           mul_le_mul_of_nonneg_left hT₁_dinv (by positivity)
       _ = (1 / 2 : ℝ) * Real.exp (-3600) * (2200 * Real.exp 7200 * (d : ℝ) ^ (-(3 / 4 : ℝ))) := by
-          rw [show Real.exp (-3600) * Real.exp 7200 = Real.exp 3600 by rw [← Real.exp_add]; norm_num]; ring
+          calc 1100 * Real.exp 3600 * (d : ℝ) ^ (-(3 / 4 : ℝ))
+              = 1100 * (Real.exp (-3600) * Real.exp 7200) * (d : ℝ) ^ (-(3 / 4 : ℝ)) := by
+                  rw [← Real.exp_add]; norm_num
+            _ = _ := by ring
       _ ≤ (1 / 2 : ℝ) * Real.exp (-3600) * 1 := by
           refine mul_le_mul_of_nonneg_left ?_ (by positivity)
           calc 2200 * Real.exp 7200 * (d : ℝ) ^ (-(3 / 4 : ℝ))
@@ -3931,14 +3948,25 @@ theorem d35_phase1_full_gd_tracking {d m n : ℕ}
         calc _ ≤ 3000 * Real.exp 3600 * (d : ℝ)⁻¹ * (Real.exp 1800 / Real.sqrt (d : ℝ)) :=
               mul_le_mul_of_nonneg_left hMT₁ (by positivity)
           _ = 3000 * Real.exp 5400 / ((d : ℝ) * Real.sqrt (d : ℝ)) := by
-              rw [show Real.exp 3600 * Real.exp 1800 = Real.exp 5400 by rw [← Real.exp_add]; norm_num]
-              field_simp [hd_pos.ne', hsqrt_d_pos.ne']
+              rw [show 3000 * Real.exp 3600 * (d : ℝ)⁻¹ * (Real.exp 1800 / Real.sqrt (d : ℝ)) =
+                3000 * (Real.exp 3600 * Real.exp 1800) / ((d : ℝ) * Real.sqrt (d : ℝ)) by
+                  field_simp [hd_pos.ne', hsqrt_d_pos.ne'], ← Real.exp_add]; norm_num
       have ha : (55 / 100 : ℝ) ^ T₁ * (2 * s_init) ≤ Real.exp 5400 / ((d : ℝ) * Real.sqrt (d : ℝ)) := by
         calc _ ≤ (55 / 100 : ℝ) ^ T₁ * (Real.sqrt (d : ℝ) * s_init) := by
               have : 0 ≤ (55 / 100 : ℝ) ^ T₁ * s_init := by positivity
               nlinarith
           _ ≤ _ := h55_tiny
-      linarith [show (0 : ℝ) ≤ Real.exp 5400 / ((d : ℝ) * Real.sqrt (d : ℝ)) by positivity]
+      have hpos_e : (0 : ℝ) ≤ Real.exp 5400 / ((d : ℝ) * Real.sqrt (d : ℝ)) := by positivity
+      have hsum_e : Real.exp 5400 / ((d : ℝ) * Real.sqrt (d : ℝ)) +
+          Real.exp 5400 / ((d : ℝ) * Real.sqrt (d : ℝ)) +
+          3000 * Real.exp 5400 / ((d : ℝ) * Real.sqrt (d : ℝ)) ≤
+          8000 * Real.exp 5400 / ((d : ℝ) * Real.sqrt (d : ℝ)) := by
+        have hrew : 3000 * Real.exp 5400 / ((d : ℝ) * Real.sqrt (d : ℝ)) =
+            3000 * (Real.exp 5400 / ((d : ℝ) * Real.sqrt (d : ℝ))) := by ring
+        have hrew8 : 8000 * Real.exp 5400 / ((d : ℝ) * Real.sqrt (d : ℝ)) =
+            8000 * (Real.exp 5400 / ((d : ℝ) * Real.sqrt (d : ℝ))) := by ring
+        linarith
+      linarith
     exact ⟨hα_hi, hrem_hi⟩
   · intro r hgood
     obtain ⟨hα, _, _⟩ := hind T₁ (le_refl _) r
@@ -4268,8 +4296,9 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
         rw [inv_le_one_iff₀]; right; nlinarith [Real.one_le_cosh x]
       calc |Real.tanh x + x * (Real.cosh x ^ 2)⁻¹|
           ≤ |Real.tanh x| + |x| * (Real.cosh x ^ 2)⁻¹ := by
-            simpa [abs_mul, abs_inv, abs_of_pos (pow_pos (Real.cosh_pos x) 2)] using
-              abs_add_le (Real.tanh x) (x * (Real.cosh x ^ 2)⁻¹)
+            have h := abs_add_le (Real.tanh x) (x * (Real.cosh x ^ 2)⁻¹)
+            rw [abs_mul, abs_of_pos (inv_pos.mpr (pow_pos (Real.cosh_pos x) 2))] at h
+            exact h
         _ ≤ |x| + |x| * 1 := add_le_add hth (mul_le_mul_of_nonneg_left hsc (abs_nonneg _))
         _ = 2 * |x| := by ring
     have hmvt := Convex.norm_image_sub_le_of_norm_deriv_le (𝕜 := ℝ) (C := 2 * (|z₀| + |δ|))
@@ -4366,7 +4395,8 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
     have h := pow_le_pow_left₀ (abs_nonneg _) (hW_upper r).1 2
     rw [sq_abs, div_pow, mul_pow, ← Real.exp_nat_mul, hsqrt_d_sq] at h
     have := mul_le_mul_of_nonneg_left h hd_pos.le
-    field_simp [hd_pos.ne'] at this; linarith
+    have hrew : (d : ℝ) * (9 * Real.exp 3600 / (d : ℝ)) = 9 * Real.exp 3600 := by field_simp [hd_pos.ne']
+    linarith
   have hrem_pt : ∀ (r : Fin m) (x : Fin d → Bool),
       dotProduct (fun j => W₁ r j - α_of r * vs_of r j) (xVec x) ^ 2 ≤
         64 * 10 ^ 6 * Real.exp 10800 / (d : ℝ) ^ 2 := fun r x => by
@@ -4380,7 +4410,7 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
         _ = 8000 * Real.exp 5400 / (d : ℝ) := by field_simp [hsqrt_d_pos.ne', hd_pos.ne']
     have hsq := pow_le_pow_left₀ (abs_nonneg _) h1 2
     rw [sq_abs, div_pow, mul_pow, ← Real.exp_nat_mul] at hsq
-    norm_num at hsq; exact hsq
+    norm_num at hsq ⊢; exact hsq
   -- Empirical error: `(1/n) ∑_l ‖E(S l)‖₂² ≤ 80000 exp(7200) ε²`
   have hE_emp_sq : (n : ℝ)⁻¹ * ∑ l : Fin n, vecNormSq (E (S l)) ≤ 80000 * Real.exp 7200 * ε ^ 2 := by
     rw [show ∑ l : Fin n, vecNormSq (E (S l)) = ∑ r : Fin m, ∑ l : Fin n, E (S l) r ^ 2 from Finset.sum_comm,
@@ -4402,29 +4432,37 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
                   (dv i * sgnB (S l i)) * (dv j * sgnB (S l j)) := by
                 refine Finset.sum_congr rfl fun l _ => ?_; congr 1; rw [sq, Finset.sum_mul]
                 exact Finset.sum_congr rfl fun _ _ => by rw [Finset.mul_sum]
+            _ = ∑ i : Fin d, ∑ j : Fin d, ∑ l : Fin n,
+                  (n : ℝ)⁻¹ * ((dv i * sgnB (S l i)) * (dv j * sgnB (S l j))) := by
+                rw [Finset.sum_comm]
+                exact Finset.sum_congr rfl fun i _ => Finset.sum_comm
             _ = _ := by
-                rw [Finset.sum_comm]; simp_rw [Finset.sum_comm (s := Finset.univ)]
-                refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+                exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
                   Finset.sum_congr rfl fun l _ => by ring
         rw [heq]
         have hcs := dotProduct_le_vecNorm_mul dv ((TheoryLab.Support.empQuadMat (fun _ => 1) S - 1).mulVec dv)
         have hop : vecNorm ((TheoryLab.Support.empQuadMat (fun _ => 1) S - 1).mulVec dv) ≤ ε * vecNorm dv := by
           unfold vecNorm; calc Real.sqrt _ ≤ Real.sqrt (ε ^ 2 * vecNormSq dv) := Real.sqrt_le_sqrt (hSig dv)
             _ = ε * Real.sqrt (vecNormSq dv) := by rw [Real.sqrt_mul (sq_nonneg ε), Real.sqrt_sq hε_pos.le]
-        rw [Matrix.sub_mulVec, dotProduct_sub, Matrix.one_mulVec] at hcs
-        have hdd : dotProduct dv dv = vecNormSq dv := by simp [dotProduct, vecNormSq, sq]
+        have hcs' : dotProduct dv ((TheoryLab.Support.empQuadMat (fun _ => 1) S).mulVec dv) - vecNormSq dv ≤
+            vecNorm dv * vecNorm ((TheoryLab.Support.empQuadMat (fun _ => 1) S - 1).mulVec dv) := by
+          have hdd : dotProduct dv dv = vecNormSq dv := by simp [dotProduct, vecNormSq, sq]
+          have h := (abs_le.mp hcs).2
+          rwa [Matrix.sub_mulVec, dotProduct_sub, Matrix.one_mulVec, hdd] at h
         have hdiff : dotProduct dv ((TheoryLab.Support.empQuadMat (fun _ => 1) S).mulVec dv) - vecNormSq dv ≤
             ε * vecNormSq dv := by
-          calc _ ≤ vecNorm dv * vecNorm _ := by rw [← hdd]; exact (abs_le.mp hcs).2
+          calc _ ≤ vecNorm dv * vecNorm ((TheoryLab.Support.empQuadMat (fun _ => 1) S - 1).mulVec dv) := hcs'
             _ ≤ vecNorm dv * (ε * vecNorm dv) := mul_le_mul_of_nonneg_left hop (vecNorm_nonneg dv)
             _ = ε * vecNormSq dv := by rw [← vecNorm_sq dv]; ring
         have hdvn2 : vecNormSq dv ≤ 9 * ε ^ 2 := by
-          have := pow_le_pow_left₀ (vecNorm_nonneg dv) hdv_norm 2; rwa [vecNorm_sq] at this
+          have h := pow_le_pow_left₀ (vecNorm_nonneg dv) hdv_norm 2
+          rw [vecNorm_sq] at h; linarith
         nlinarith
       have hdv4_emp : (n : ℝ)⁻¹ * ∑ l : Fin n, dotProduct dv (xVec (S l)) ^ 4 ≤ 10 * ε ^ 2 := by
         refine (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun l _ => ?_) (by positivity)).trans hdv_sq_emp
         have h1 : dotProduct dv (xVec (S l)) ^ 2 ≤ 1 := by
-          have := pow_le_pow_left₀ (abs_nonneg _) (hdv_ip l) 2; rwa [sq_abs] at this
+          have h := pow_le_pow_left₀ (abs_nonneg _) (hdv_ip l) 2
+          rw [sq_abs, one_pow] at h; exact h
         nlinarith [sq_nonneg (dotProduct dv (xVec (S l)))]
       have hrem2_emp : (d : ℝ) * ((n : ℝ)⁻¹ * ∑ l : Fin n, dotProduct w_rem (xVec (S l)) ^ 2) ≤ ε ^ 2 := by
         calc _ ≤ (d : ℝ) * (64 * 10 ^ 6 * Real.exp 10800 / (d : ℝ) ^ 2) := by
@@ -4438,9 +4476,12 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
       have hrem4_emp : (d : ℝ) ^ 2 * ((n : ℝ)⁻¹ * ∑ l : Fin n, dotProduct w_rem (xVec (S l)) ^ 4) ≤ ε ^ 2 := by
         have hpt4 : ∀ l : Fin n, (d : ℝ) ^ 2 * dotProduct w_rem (xVec (S l)) ^ 4 ≤ ε ^ 2 := fun l => by
           have h1 : (d : ℝ) * dotProduct w_rem (xVec (S l)) ^ 2 ≤ ε ^ 2 := by
-            have := mul_le_mul_of_nonneg_left (hrem_pt r (S l)) hd_pos.le
-            field_simp [hd_pos.ne'] at this; linarith
-          nlinarith [sq_nonneg (dotProduct w_rem (xVec (S l))), show ε ^ 2 ≤ 1 by nlinarith]
+            have h := mul_le_mul_of_nonneg_left (hrem_pt r (S l)) hd_pos.le
+            have hrew : (d : ℝ) * (64 * 10 ^ 6 * Real.exp 10800 / (d : ℝ) ^ 2) =
+                64 * 10 ^ 6 * Real.exp 10800 / (d : ℝ) := by field_simp [hd_pos.ne']
+            linarith [hrem_tiny]
+          have hε1 : ε ^ 2 ≤ 1 := by nlinarith [hε_pos, hε_le_1]
+          nlinarith [sq_nonneg (dotProduct w_rem (xVec (S l)))]
         calc _ = (n : ℝ)⁻¹ * ∑ l : Fin n, (d : ℝ) ^ 2 * dotProduct w_rem (xVec (S l)) ^ 4 := by
               rw [← Finset.mul_sum]; ring
           _ ≤ (n : ℝ)⁻¹ * ∑ _l : Fin n, ε ^ 2 :=
@@ -4462,7 +4503,8 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
             refine mul_le_mul_of_nonneg_left ?_ (by positivity)
             have hdα4 : ((d : ℝ) * α_of r ^ 2) ^ 2 ≤ 81 * Real.exp 7200 := by
               have h := pow_le_pow_left₀ (by positivity) (hα2_d r) 2
-              rw [mul_pow, ← Real.exp_nat_mul] at h; norm_num at h; exact h
+              calc ((d : ℝ) * α_of r ^ 2) ^ 2 ≤ (9 * Real.exp 3600) ^ 2 := h
+                _ = 81 * Real.exp 7200 := by rw [mul_pow, ← Real.exp_nat_mul]; norm_num
             have he1 : Real.exp 3600 ≤ Real.exp 7200 := Real.exp_le_exp.mpr (by norm_num)
             have he2 : (1 : ℝ) ≤ Real.exp 7200 := Real.one_le_exp (by norm_num)
             have hA := mul_le_mul hdα4 hdv_sq_emp (by positivity) (by positivity)
@@ -4484,10 +4526,13 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
       set w_rem : Fin d → ℝ := fun j => W₁ r j - α_of r * vs_of r j
       have hdv2 : ∑ j, dv j ^ 2 ≤ 9 * ε ^ 2 := by
         have h : vecNorm dv ≤ 3 * ε := by cases hz : signR r <;> simp [dv, vs_of, s_val, hz, hvp_dist, hvm_dist]
-        have := pow_le_pow_left₀ (vecNorm_nonneg dv) h 2; rwa [vecNorm_sq] at this
+        have h2 := pow_le_pow_left₀ (vecNorm_nonneg dv) h 2
+        rw [vecNorm_sq] at h2; unfold vecNormSq at h2; linarith
       have hrem2_pt : ∀ x, (d : ℝ) * dotProduct w_rem (xVec x) ^ 2 ≤ ε ^ 2 := fun x => by
-        have := mul_le_mul_of_nonneg_left (hrem_pt r x) hd_pos.le
-        field_simp [hd_pos.ne'] at this; linarith
+        have h := mul_le_mul_of_nonneg_left (hrem_pt r x) hd_pos.le
+        have hrew : (d : ℝ) * (64 * 10 ^ 6 * Real.exp 10800 / (d : ℝ) ^ 2) =
+            64 * 10 ^ 6 * Real.exp 10800 / (d : ℝ) := by field_simp [hd_pos.ne']
+        linarith [hrem_tiny]
       have hrem4_pt : ∀ x, (d : ℝ) ^ 2 * dotProduct w_rem (xVec x) ^ 4 ≤ ε ^ 2 := fun x => by
         nlinarith [hrem2_pt x, sq_nonneg (dotProduct w_rem (xVec x)), show ε ^ 2 ≤ 1 by nlinarith]
       calc bExp (fun x => E x r ^ 2)
@@ -4514,7 +4559,8 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
               have := bExp_mono hrem4_pt; rwa [bExp_const] at this
             have hdα4 : ((d : ℝ) * α_of r ^ 2) ^ 2 ≤ 81 * Real.exp 7200 := by
               have h := pow_le_pow_left₀ (by positivity) (hα2_d r) 2
-              rw [mul_pow, ← Real.exp_nat_mul] at h; norm_num at h; exact h
+              calc ((d : ℝ) * α_of r ^ 2) ^ 2 ≤ (9 * Real.exp 3600) ^ 2 := h
+                _ = 81 * Real.exp 7200 := by rw [mul_pow, ← Real.exp_nat_mul]; norm_num
             have hε4 : ε ^ 4 ≤ ε ^ 2 := by nlinarith [show ε ^ 2 ≤ 1 by nlinarith]
             have he1 : Real.exp 3600 ≤ Real.exp 7200 := Real.exp_le_exp.mpr (by norm_num)
             have he2 : (1 : ℝ) ≤ Real.exp 7200 := Real.one_le_exp (by norm_num)
@@ -5680,7 +5726,10 @@ theorem d35_stage2_xor_separation :
       have ha : ∀ b : Bool, |sgnB b| = 1 := fun b => by cases b <;> norm_num [sgnB]
       have hp1 : |sgnB (ω p) * (v p - sigVec p q s p)| ≤ 3 * ε := by rw [abs_mul, ha, one_mul]; exact hcoord p
       have hq1 : |sgnB (ω q) * (v q - sigVec p q s q)| ≤ 3 * ε := by rw [abs_mul, ha, one_mul]; exact hcoord q
-      have htri := (abs_add_le _ _).trans (add_le_add_right (abs_add_le _ _) _)
+      have htri := (abs_add_le
+        (sgnB (ω p) * (v p - sigVec p q s p) + sgnB (ω q) * (v q - sigVec p q s q))
+        (∑ j ∈ (Finset.univ.erase p).erase q, sgnB (ω j) * (v j - sigVec p q s j))).trans
+        (add_le_add_left (abs_add_le _ _) _)
       have : 6 * ε + 1 / 8 ≤ 1 / 4 := by linarith
       nlinarith
     have hinit_p : ∀ r : Fin m,
