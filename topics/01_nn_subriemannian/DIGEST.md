@@ -64,6 +64,7 @@
 | **M06** | 【跨支柱 `M × D` · 填补 `M-5`】`k` 层线性/Softmax 注意力等价预条件上下文 GD、最优白化矩阵 `P*` 与指数级组合深度分离 | 🟢 已验真 | `MINOR_DIFF` | `M06InContextAndHierarchy.lean` |
 | **A07** | 【支柱 4 · 填补 `A-5` + 升级 `A-4`】SwiGLU 门控双线性/不定鞍点曲率、因果 `<BOS>` 坍缩、多头正交、MoE 均衡与 Mamba-2 SSD 对偶 | 🟢 已验真 | `MINOR_DIFF` | `A07GatedCausalMoE.lean` |
 | **O06** | 【跨支柱 `O01 × O03 × D04 × M03` · 升级 `O-2`+`D-5`】Heavy-Ball 动量稳定边缘 `2(1+β)/η`、Polyak `√β` 与噪声驱动平坦化漂移 | 🟢 已验真 | `MINOR_DIFF` | `O06MomentumEoSAndFlatness.lean` |
+| **O37** | 【P0 旗舰 #2 · Stage 1+2 完整闭环】各向异性标签噪声激活反对称和乐 $S^-$ 与动量 SGD 有限步高概率纤维追踪（含 RoPE 100% 纯和乐漂移见证） | 🟢 已验真 | `MINOR_DIFF` | `O37AnisotropicFiberDrift.lean` |
 
 ---
 
@@ -7882,3 +7883,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **锁死了什么**：在 `PermutationVariance.lean` 新增 3 个独立导出（`permUnifVar`、`perm_var_le_of_swap_bound`、`perm_sub_rev_sq_expect_le_of_swap_bound`）；在 `A35HolonomyOrderVariance.lean` 新增 4 个独立导出（`stage2Const_nonneg`、`euler_epoch_transposition_remainder_bound`、`projected_epoch_order_variance_quantitative_bound`、`a35_stage2_sharpness_witness`），全文件 **21/21** 条公开定理/引理零 mega-conjunction、全部仅依赖 `[propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`O(h⁵ / N)` 主结论 `MATCHES` 逐字满分，且放宽至任意赋范空间与 `C^{1,1}`，给出不依赖 `N, h, r` 的闭式常数与紧性见证！**`A35` 成为首个完整闭环旗舰！** 下一步转向 **`O37` Stage 2** 与 **`D35` Stage 2**）。
 ---
+
+## 2026-12-29 · O37（旗舰 #2 · Stage 2 · **第二个完整闭环旗舰！**）验真卡片：各向异性标签噪声下动量 SGD 的有限步高概率纤维追踪
+
+- **状态**：`🟢 VERIFIED`（**Stage 1 + Stage 2 全部验真完成，第二个完整闭环旗舰！**）｜ **审阅一致性**：`MINOR_DIFF`（有限步高概率追踪主定理 `MATCHES` 逐字满分，且将 `C⁵` 弱化至显式 `C² + Lip` 并覆盖 `N = 0` 退化情况；**0 `sorry`、0 错误、0 自定义公理**；Lean 代码 commit `0877f6b`，GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 全绿通过 `run 52600042808` / `job 162763275807`，`8003/8003` jobs，`O37AnisotropicFiberDrift` **`678s`、0 错误**，`TheoryLab` **`6.0s`**；`check_integrity.py` **258 Lean files, 0 `sorry`, 0 custom axioms**；`Checked 2633 declarations (visited 73136 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — 包括 `momentum_sgd_fiber_tracking` 与 `rope_holonomy_tracking_witness` 在内的全部 `O37` 定理逐字打印干净！）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O37AnisotropicFiberDrift.lean`
+
+### 一句话白话
+彻底把 Stage 1 的“瞬时有效漂移公式”升级成了**真实随机离散算法的全轨迹硬保证**：在零损失流形 `Γ = Φ⁻¹(y)` 附近，只要用固定动量 `0 ≤ β < 1` 的归一化动量 SGD（每步承受有界独立随机标签噪声 `ξ_k` 和 mini-batch 曲率矩阵 `B_k`，`𝔼[ξ] = 0, 𝔼[ξξᵀ] = Σ, 𝔼[B] = I`）从 `(z(0), 0)` 出发跑 `⌊T / η²⌋` 步，参数轨迹 `θ_k` 不会飞出管子，而且以至少 **`1 - η`** 的高概率全程紧贴由各向异性 Lyapunov–和乐方程驱动的慢流形轨迹 `z(k η²)`，最大偏差严格不超过 **`C_T · √(η · log(1/η))`**！并且我们在一张**真实非线性的 2 输出 RoPE 旋转网络**上把所有假设一条不差全部验真，构造出 **`S⁺ ≡ 0`、100% 纯反对称和乐漂移** 的实例！
+
+### 成立前提（与被 Lean 逼出的真实条件 / 审阅注记）
+1. **动量、噪声与维度完全一般**：`momentum_sgd_fiber_tracking` 对任意参数维 `P`、任意输出维 `N`（含 `N = 0` 退化情况！）、任意动量 `0 ≤ β < 1`、任意有界独立同分布概率空间 `(Ω₀, ν)` 上的 `(B_k, ξ_k)`（`ShockSpec`：`‖B‖_F ≤ C_B`, `‖ξ‖ ≤ C_ξ`, `𝔼[B] = I`, `𝔼[ξ] = 0`, `𝔼[ξξᵀ] = Σ`）成立。
+2. **显式管状正则性与可测性（`FiberTrackSpec`，`MINOR_DIFF` 透明注记）**：Lean 要求在 `z([0, T])` 的 `ρ`-管内显式给出 `Φ`、`horizField` 和纤维最近点投影 `projP` 的 `C²` + Taylor-2/3 Lipschitz 常数 `(M₁, M₂, M₃, LprojP₁, LprojP₂, LprojP₃)`、最小特征值下界 `λ_min(K_z) ≥ κ > 0`、纤维正交性以及可测性（`Φ, fderiv Φ, projP, fderiv projP`），而非从单一 `ContDiffOn ℝ 5` 通过隐函数定理自动推导——实际上把原猜想的 `C⁵` 弱化成了 `C² + Lip`！
+3. **初始条件**：从零损失流形上的 `(z(0), 0)`（零初始动量）启动；证明利用影子参数 `θ̃_k = θ_k - (η β / (1-β)) m_k`、预测方差鞅不等式（`ProductAzuma`）、Lyapunov 校正子与 Abel 分部求和 + 离散 Grönwall 不等式一步步锁死全程追踪。
+4. **反作弊核查**：非空性不仅靠抽象定理，更靠 `rope_holonomy_tracking_witness` 在真实 RoPE 网络上把 `FiberTrackSpec` 与 `ShockSpec` **每一条字段**（含 `C²`、泰勒余项、`κ = 1`、投影正交性、管内不变性、离散噪声均值与协方差）逐项真证完毕！
+
+### 极简具体例子（`rope_holonomy_tracking_witness`，2 输出 RoPE 旋转网络）
+取 `Φ(x, y, z) = (2(x cos z - y sin z), x sin z + y cos z)`、`y = 0`（零损失纤维就是 `z`-轴 `(0, 0, z)`），`β = 1/2, T = 1, ρ = 1, κ = 1`，搭配 4 点等概率纯离散噪声 `ξ` 使 `Σ = [[8, 4], [4, 4]]`（对比同迹各向同性噪声 `6 I₂`）：
+- **核矩阵恒为对角 SPD**：`K(0, 0, z) = diag(4, 1)`，最小特征值 `κ = 1 > 0`；
+- **纯和乐结构**：`S⁺(e_i, e_j) ≡ 0` 处处恒为零（完全没有对称梯度/迹梯度漂移！），而 `S⁻(e₀, e₁) = -2 e₂ ≠ 0`；
+- **Lyapunov 换位子**：`Q = [[1, 4/5], [4/5, 2]]` 解出 `K Q + Q K = Σ`，`[K, Q] = [[0, 12/5], [-12/5, 0]] ≠ 0`；
+- **漂移截然不同**：各向异性噪声推动旋转角以精确速度 **`(24/5) e₂`** 沿纤维匀速滑移（`z(t) = (0, 0, 24t/5)`），而同迹各向同性 `6 I₂` 漂移精确为 **`0`**；
+- **有限步真追踪**：`momentum_sgd_fiber_tracking` 在 `Φ` 上直接推出 `Pr(∃ k ≤ ⌊1/η²⌋, ‖θ_k - z(k η²)‖ > C_T √(η log η⁻¹)) ≤ η`。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：导出主定理 `momentum_sgd_fiber_tracking` 与完整 RoPE 见证 `rope_holonomy_tracking_witness`，连同独立可复用的 `FiberTrackSpec`、`ShockSpec`、`gradAdj`、`momStep`、`momTraj`、`detTrans`、`lyapCorrLM`、`step_decomp_residual_local`、`step_decomp_fiber_local`、`step_decomp_u_local`、`step_decomp_energy_local`、`norm_anisoDrift_sub_le`、`azuma_threshold_bound` 等（零 mega-conjunction，全部 `#print axioms ⊆ [propext, Classical.choice, Quot.sound]`）。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（核心高概率追踪结论逐字 `MATCHES`，并把 `C⁵` 放宽为显式 `C² + Lip`、补齐 `N = 0` 边界与完整非线性 RoPE 实例化见证！**三大旗舰已完成 2/3（`A35` ✅、`O37` ✅）**，下一轮集中火力攻克最后一个旗舰 **`D35` Stage 2**！）。
+---
+

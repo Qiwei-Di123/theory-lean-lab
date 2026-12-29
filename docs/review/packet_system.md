@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1e76e16`, committed `2026-12-29 11:38:24 +0000`)
-- **Generated**: `2026-12-29 11:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 257 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `257` Lean files (`227,846` lines), **`1599`** public `theorem` declarations, **`896`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=91
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0877f6b`, committed `2026-12-29 19:47:46 +0000`)
+- **Generated**: `2026-12-29 20:04 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 260 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `260` Lean files (`238,267` lines), **`1621`** public `theorem` declarations, **`1019`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=94
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -136,16 +136,16 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID (norm duality) | `O02, O04, O07, O11–O13, O15, M01` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `SignSGD` `ℓ_∞` duality; open: coupled multi-step trajectories. |
 | **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15` — scalar spectral thresholds & 2D self-stabilization; open: rotating eigenspaces & high-D state-dependent curvature. |
 | **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14` — diagonal/independent blocks; open: non-commuting curvature coupled with adaptive second-moment state `(m_t, v_t)`. |
-| **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O39` — variance scaling & quadratic critical batch; open: trajectory-dependent sampling & anisotropic covariance transport (`O58`). |
+| **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a concrete RoPE network (`rope_holonomy_tracking_witness`); open: non-… |
 | **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01, O08–O10, O15` — `ε = 0` scale invariance & prescribed leakage bounds; open: self-consistent evolution of `ε > 0` leakage along training. |
-| **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14` — independent modes & 1D/linear trajectories; open: generic coupled nonlinear phase transition (`D58`). |
+| **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14` — independent modes & 1D/linear trajectories; open: generic coupled nonlinear phase transition (`D35`). |
 | **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03, A06, A07, D11, D13` — Rayleigh-Oja, Dobrushin contraction, `α = 1/L` floor, Simplex ETF; open: coupled trained attention+MLP multi-layer dynamics. |
 | **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | ✅ SOLID (conditional analysis) | `D04, D08–D11, D13, D14` — conditional PL convergence, `∑ η_k` dichotomy, WSD noise floor & exact `O(1/n)` / linear cooldown variance laws. |
-| **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14` — linear min-norm interpolation, model soups, Gibbs identities; open: population risk of an adaptively trained nonlinear network (`D58`). |
-| **`D-5`** | `D` | Slow-Manifold Fiber Drift & Grokking Beyond 1D | 🟡 PROTOTYPE | `D01, O06, D07, D09, D10, D12` — optimization plateau & fiber movement; open: stochastic anisotropic fiber drift (`O58`) & delayed test-accuracy transition. |
+| **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14` — linear min-norm interpolation, model soups, Gibbs identities; open: population risk of an adaptively trained nonlinear network (`D35`). |
+| **`D-5`** | `D` | Slow-Manifold Fiber Drift & Grokking Beyond 1D | 🟡 PROTOTYPE | `D01, O06, O07, D09, D10, D12, O37` — `O37` Stage 1+2 proves stochastic anisotropic momentum-SGD fiber drift & `√(η log η⁻¹)` tracking on a concrete RoPE network (`S⁺ ≡ 0`, pure `S⁻` drift); open: delayed test-accuracy G… |
 | **`M-1`** | `M` | Finite-Width Intrinsic Operator Geometry & Width/Depth Scaling (`μP`) | 🟡 PROTOTYPE | `M01, M11` — dimensionally consistent update rules & `abc`-parametrization; open: proving multi-step feature-evolution limits for trained finite networks. |
 | **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | 🟡 PROTOTYPE | `M02, M05, M11` — exact linear closure (`C = 0 → M₁² = AGOP`, converse needs full row rank) & nonlinear `σ''` obstruction; open: controlling/eliminating closure residual. |
-| **`M-3`** | `M` | Multi-Timescale Fast-Slow Singular Perturbation & Adiabatic Fiber Reduction | ✅ SOLID (abstract coercive) | `M03, M07` — Hilbert-space adiabatic trapping tube & `O(1/ε)` Tikhonov shadowing conditional on coercivity; open: discharging coercivity on concrete networks (`O58`). |
+| **`M-3`** | `M` | Multi-Timescale Fast-Slow Singular Perturbation & Adiabatic Fiber Reduction | ✅ SOLID (coercivity discharged on RoPE) | `M03, M07, O37` — Hilbert-space adiabatic trapping tube & `O(1/ε)` Tikhonov shadowing plus `O37` Stage 2 finite-step stochastic momentum-SGD fiber tracking with coercivity (`κ = 1`) discharged on concrete nonlinear RoPE… |
 | **`M-4`** | `M` | Data–Capacity–Compute Macro Scaling Laws (`N, D, C` & Sample Complexity) | 🟡 PROTOTYPE | `M04, D05, M08–M10, M12, M13` — scaling laws from prescribed power-law spectra; open: explaining spectral emergence & separating systems accounting (`M15–M23`). |
 | **`M-5`** | `M` | In-Context Learning (ICL) & Compositional / Hierarchical Data Structure | 🟡 PROTOTYPE | `M06, M08–M10, M13, M14` — constructed ICL circuits & static depth separations; open: proving gradient descent discovers the circuit from finite samples. |
 
@@ -309,7 +309,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O34`** (4 thms): O46 (`O-11` | NEW Level-2 Frontier: Acceleration, Composite FISTA & Black-Box Complexity Lower Bounds)
 - **`O35`** (5 thms): O47 (`O-12` | NEW Level-2 Frontier: Monotone Operators, Splitting, ADMM & Primal–Dual Optimization)
 - **`O36`** (4 thms): O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)
-- **`O37`** (7 thms): O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation
+- **`O37`** (16 thms): O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation
 
 #### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (35 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -378,8 +378,8 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`M27`** (4 thms): M47 (`M-13` | NEW Level-2 Frontier: Statistical Estimation, Minimax Lower Bounds & Shrinkage Dominance)
 - **`M28`** (4 thms): M48 (`M-14` | NEW Level-2 Frontier: Martingales, Ville/E-Values & Sharp Concentration)
 
-### 📚 Shelf 2 — Supporting Math & Systems Library (42 unnumbered Support + 25 sealed `E` modules)
-- `TheoryLab/Support/` (42 unnumbered files: systems/serving accounting & classical math/CS utilities) + sealed linear matrix geometry `E01–E25` (25 files). Retained for `import` reuse (e.g., `BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`); stripped of `A/O/D/M` numbers.
+### 📚 Shelf 2 — Supporting Math & Systems Library (45 unnumbered Support + 25 sealed `E` modules)
+- `TheoryLab/Support/` (45 unnumbered files: systems/serving accounting & classical math/CS utilities) + sealed linear matrix geometry `E01–E25` (25 files). Retained for `import` reuse (e.g., `BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`); stripped of `A/O/D/M` numbers.
 
 ### 📦 Shelf 3 — Archived Boilerplate Stretch (`TheoryLab/Archive/`, 47 files — Collapsed)
 - Rounds 16–27 repetitive Jacobian/Muon/PAC/exp/log wrapper stretch moved out of `NNSubRiemannian/` and stripped of active sequence numbers. Kept compiled for import compatibility only.
@@ -469,7 +469,7 @@ theorem d35_stage1_witness :
 ```
 
 ### `O37` — O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation
-*File*: `TheoryLab/NNSubRiemannian/O37AnisotropicFiberDrift.lean` (813 lines | 7 theorems, 4 lemmas, 6 defs)
+*File*: `TheoryLab/NNSubRiemannian/O37AnisotropicFiberDrift.lean` (9041 lines | 16 theorems, 106 lemmas, 32 defs)
 
 ```lean
 theorem lyap_sol_unique_of_spd {N : ℕ} {K SigmaM Q₁ Q₂ : Matrix (Fin N) (Fin N) ℝ}
@@ -543,5 +543,91 @@ theorem anisotropic_skew_activation_witness :
     anisoDrift gatedWitnessPhi θ₀ K Qiso = (-(6 : ℝ)) • b₂ ∧
     anisoDrift gatedWitnessPhi θ₀ K Q ≠ anisoDrift gatedWitnessPhi θ₀ K Qiso ∧
     anisoDrift gatedWitnessPhi θ₀ K Q ≠ symmDrift gatedWitnessPhi θ₀ SigmaM
+
+theorem shadowParam_step
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (θ m g : E) (η β : ℝ) (hβ : β ≠ 1) :
+    let m' := β • m + (1 - β) • g
+    let θ' := θ - η • m'
+    shadowParam θ' m' η β = shadowParam θ m η β - η • g
+
+theorem lyapInv_solves {N : ℕ} {K Y : Matrix (Fin N) (Fin N) ℝ} (hK : O39.IsSPDMat K) :
+    K * lyapInv K Y + lyapInv K Y * K = Y
+
+theorem lyapInv_frobNorm_le {N : ℕ} {K Y : Matrix (Fin N) (Fin N) ℝ} {κ : ℝ}
+    (hK : O39.IsSPDMat K) (hκ_pos : 0 < κ)
+    (hκ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K *ᵥ v)) :
+    frobNorm (lyapInv K Y) ≤ (2 * κ)⁻¹ * frobNorm Y
+
+theorem lyapInv_sub_frobNorm_le {N : ℕ} {K₁ K₂ Y : Matrix (Fin N) (Fin N) ℝ} {κ : ℝ}
+    (hK₁ : O39.IsSPDMat K₁) (hK₂ : O39.IsSPDMat K₂) (hκ_pos : 0 < κ)
+    (hκ₁ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K₁ *ᵥ v))
+    (hκ₂ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K₂ *ᵥ v)) :
+    frobNorm (lyapInv K₁ Y - lyapInv K₂ Y) ≤
+      (2 * κ ^ 2)⁻¹ * frobNorm (K₁ - K₂) * frobNorm Y
+
+theorem norm_matVec_one_sub_eta_K_le {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ} {κ L η : ℝ}
+    (hK : O39.IsSPDMat K) (hκ_pos : 0 < κ) (hη0 : 0 ≤ η) (hηL : η * L ≤ 1)
+    (hκ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K *ᵥ v))
+    (hL : ∀ v : Fin N → ℝ, dotProduct v (K *ᵥ v) ≤ L * dotProduct v v)
+    (v : EuclideanSpace ℝ (Fin N)) :
+    ‖matVec (1 - η • K) v‖ ≤ (1 - η * κ) * ‖v‖
+
+theorem vertProj_formula_of_spd
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {p : E}
+    (hΦ : DifferentiableAt ℝ Φ p) (hK : O39.IsSPDMat (ntkMatrix Φ p)) (v : E) :
+    vertProj Φ p v = v - horizField Φ (matVec (ntkMatrix Φ p)⁻¹ (fderiv ℝ Φ p v)) p
+
+theorem fderiv_proj_eq_vertProj_and_fderiv2_horiz_eq_zero
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {projP : E → E} {y : EuclideanSpace ℝ (Fin N)} {z : E}
+    (hΦ : ContDiffAt ℝ 2 Φ z) (hsurj : Function.Surjective (fderiv ℝ Φ z))
+    (hprojP : ContDiffAt ℝ 2 projP z) (hprojPz : projP z = z)
+    (hfiber : ∀ᶠ θ in nhds z, Φ (projP θ) = y)
+    (horth : ∀ᶠ θ in nhds z, ∀ v ∈ vertSpace Φ (projP θ), inner ℝ (projP θ - θ) v = 0) :
+    (∀ u : E, fderiv ℝ projP z u = vertProj Φ z u) ∧
+    (∀ u w : E, u ∈ (vertSpace Φ z)ᗮ → w ∈ (vertSpace Φ z)ᗮ →
+      fderiv ℝ (fderiv ℝ projP) z w u = 0)
+
+theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace Ω₀]
+    {ν : MeasureTheory.Measure Ω₀}
+    {Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N)}
+    {projP : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin P)}
+    {y : EuclideanSpace ℝ (Fin N)} {z : ℝ → EuclideanSpace ℝ (Fin P)}
+    {SigmaM : Matrix (Fin N) (Fin N) ℝ}
+    {T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃ CB Cξ β : ℝ}
+    (sp : FiberTrackSpec Φ projP y z SigmaM T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃)
+    (sh : ShockSpec ν SigmaM CB Cξ)
+    (hβ0 : 0 ≤ β) (hβ1 : β < 1) :
+    ∃ CT : ℝ, 0 < CT ∧ ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
+      (MeasureTheory.Measure.pi fun _ : Fin ⌊T / η ^ 2⌋₊ => ν)
+        {ω | ∃ k : ℕ, ∃ hk : k ≤ ⌊T / η ^ 2⌋₊,
+          ‖(momTraj Φ y sh.B sh.ξ η β (z 0) 0 k (TheoryLab.Support.pref k hk ω)).1 -
+            z ((k : ℝ) * η ^ 2)‖ > CT * Real.sqrt (η * Real.log η⁻¹)} ≤
+        ENNReal.ofReal η
+
+theorem rope_holonomy_tracking_witness :
+    let e2 : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![0, 0, 1]
+    (∀ z : ℝ, ntkMatrix ropePhi (WithLp.toLp 2 ![0, 0, z]) = ![![4, 0], ![0, 1]]) ∧
+    (∀ (z : ℝ) (i j : Fin 2),
+      vertCouplingPlus ropePhi (WithLp.toLp 2 ![0, 0, z]) (basisVec i) (basisVec j) = 0) ∧
+    (∀ z : ℝ,
+      vertCouplingMinus ropePhi (WithLp.toLp 2 ![0, 0, z]) (basisVec 0) (basisVec 1) = (-2 : ℝ) • e2) ∧
+    (∀ z : ℝ,
+      anisoDrift ropePhi (WithLp.toLp 2 ![0, 0, z])
+        (ntkMatrix ropePhi (WithLp.toLp 2 ![0, 0, z]))
+        (lyapInv (ntkMatrix ropePhi (WithLp.toLp 2 ![0, 0, z])) ropeSigma) = (24 / 5 : ℝ) • e2) ∧
+    (∀ z : ℝ,
+      anisoDrift ropePhi (WithLp.toLp 2 ![0, 0, z])
+        (ntkMatrix ropePhi (WithLp.toLp 2 ![0, 0, z]))
+        (lyapInv (ntkMatrix ropePhi (WithLp.toLp 2 ![0, 0, z])) ropeIsoSigma) = 0) ∧
+    (∃ CT : ℝ, 0 < CT ∧ ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
+      (MeasureTheory.Measure.pi fun _ : Fin ⌊(1 : ℝ) / η ^ 2⌋₊ => ropeNu)
+        {ω | ∃ k : ℕ, ∃ hk : k ≤ ⌊(1 : ℝ) / η ^ 2⌋₊,
+          ‖(momTraj ropePhi 0 (fun _ => 1) ropeXi η (1 / 2) (ropeZ 0) 0 k
+              (TheoryLab.Support.pref k hk ω)).1 -
+            ropeZ ((k : ℝ) * η ^ 2)‖ > CT * Real.sqrt (η * Real.log η⁻¹)} ≤
+        ENNReal.ofReal η)
 
 ```

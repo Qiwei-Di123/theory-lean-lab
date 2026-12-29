@@ -1,14 +1,14 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "1e76e16",
-  "commit_date": "2026-12-29 11:38:24 +0000",
-  "generated_at": "2026-12-29 11:44 UTC",
+  "commit_sha": "0877f6b",
+  "commit_date": "2026-12-29 19:47:46 +0000",
+  "generated_at": "2026-12-29 20:04 UTC",
   "integrity_passed": true,
-  "total_lean_files": 257,
-  "total_lines": 227846,
-  "total_theorems": 1599,
-  "total_lemmas": 896,
+  "total_lean_files": 260,
+  "total_lines": 238267,
+  "total_theorems": 1621,
+  "total_lemmas": 1019,
   "pillar_counts": {
     "C": 6,
     "E": 25,
@@ -27,7 +27,7 @@
     {
       "id": "O37",
       "title": "O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation",
-      "theorems": 7,
+      "theorems": 16,
       "file": "TheoryLab/NNSubRiemannian/O37AnisotropicFiberDrift.lean"
     },
     {
@@ -83,26 +83,26 @@
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 91.2,
-      "est_tokens": 26291
+      "size_kb": 96.4,
+      "est_tokens": 27709
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 39.5,
-      "est_tokens": 10928
+      "size_kb": 44.8,
+      "est_tokens": 12338
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
       "size_kb": 179.6,
-      "est_tokens": 48484
+      "est_tokens": 48485
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 178.6,
-      "est_tokens": 48214
+      "size_kb": 183.7,
+      "est_tokens": 49574
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -114,7 +114,7 @@
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
       "size_kb": 140.2,
-      "est_tokens": 37864
+      "est_tokens": 37865
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 885.1,
-      "est_tokens": 241107
+      "size_kb": 890.1,
+      "est_tokens": 242467
     }
   }
 }

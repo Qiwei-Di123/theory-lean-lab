@@ -20,11 +20,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1e76e16`, committed `2026-12-29 11:38:24 +0000`)
-- **Generated**: `2026-12-29 11:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 257 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `257` Lean files (`227,846` lines), **`1599`** public `theorem` declarations, **`896`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=91
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0877f6b`, committed `2026-12-29 19:47:46 +0000`)
+- **Generated**: `2026-12-29 20:04 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 260 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `260` Lean files (`238,267` lines), **`1621`** public `theorem` declarations, **`1019`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=94
 
 ---
 ## All 168 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
@@ -10882,7 +10882,7 @@ theorem kkt_sc_fw_o48_witness :
 ```
 
 ### `O37` — O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation
-*File*: `TheoryLab/NNSubRiemannian/O37AnisotropicFiberDrift.lean` (813 lines | 7 theorems, 4 lemmas, 6 defs)
+*File*: `TheoryLab/NNSubRiemannian/O37AnisotropicFiberDrift.lean` (9041 lines | 16 theorems, 106 lemmas, 32 defs)
 
 ```lean
 theorem lyap_sol_unique_of_spd {N : ℕ} {K SigmaM Q₁ Q₂ : Matrix (Fin N) (Fin N) ℝ}
@@ -10956,6 +10956,92 @@ theorem anisotropic_skew_activation_witness :
     anisoDrift gatedWitnessPhi θ₀ K Qiso = (-(6 : ℝ)) • b₂ ∧
     anisoDrift gatedWitnessPhi θ₀ K Q ≠ anisoDrift gatedWitnessPhi θ₀ K Qiso ∧
     anisoDrift gatedWitnessPhi θ₀ K Q ≠ symmDrift gatedWitnessPhi θ₀ SigmaM
+
+theorem shadowParam_step
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (θ m g : E) (η β : ℝ) (hβ : β ≠ 1) :
+    let m' := β • m + (1 - β) • g
+    let θ' := θ - η • m'
+    shadowParam θ' m' η β = shadowParam θ m η β - η • g
+
+theorem lyapInv_solves {N : ℕ} {K Y : Matrix (Fin N) (Fin N) ℝ} (hK : O39.IsSPDMat K) :
+    K * lyapInv K Y + lyapInv K Y * K = Y
+
+theorem lyapInv_frobNorm_le {N : ℕ} {K Y : Matrix (Fin N) (Fin N) ℝ} {κ : ℝ}
+    (hK : O39.IsSPDMat K) (hκ_pos : 0 < κ)
+    (hκ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K *ᵥ v)) :
+    frobNorm (lyapInv K Y) ≤ (2 * κ)⁻¹ * frobNorm Y
+
+theorem lyapInv_sub_frobNorm_le {N : ℕ} {K₁ K₂ Y : Matrix (Fin N) (Fin N) ℝ} {κ : ℝ}
+    (hK₁ : O39.IsSPDMat K₁) (hK₂ : O39.IsSPDMat K₂) (hκ_pos : 0 < κ)
+    (hκ₁ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K₁ *ᵥ v))
+    (hκ₂ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K₂ *ᵥ v)) :
+    frobNorm (lyapInv K₁ Y - lyapInv K₂ Y) ≤
+      (2 * κ ^ 2)⁻¹ * frobNorm (K₁ - K₂) * frobNorm Y
+
+theorem norm_matVec_one_sub_eta_K_le {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ} {κ L η : ℝ}
+    (hK : O39.IsSPDMat K) (hκ_pos : 0 < κ) (hη0 : 0 ≤ η) (hηL : η * L ≤ 1)
+    (hκ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K *ᵥ v))
+    (hL : ∀ v : Fin N → ℝ, dotProduct v (K *ᵥ v) ≤ L * dotProduct v v)
+    (v : EuclideanSpace ℝ (Fin N)) :
+    ‖matVec (1 - η • K) v‖ ≤ (1 - η * κ) * ‖v‖
+
+theorem vertProj_formula_of_spd
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {p : E}
+    (hΦ : DifferentiableAt ℝ Φ p) (hK : O39.IsSPDMat (ntkMatrix Φ p)) (v : E) :
+    vertProj Φ p v = v - horizField Φ (matVec (ntkMatrix Φ p)⁻¹ (fderiv ℝ Φ p v)) p
+
+theorem fderiv_proj_eq_vertProj_and_fderiv2_horiz_eq_zero
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {projP : E → E} {y : EuclideanSpace ℝ (Fin N)} {z : E}
+    (hΦ : ContDiffAt ℝ 2 Φ z) (hsurj : Function.Surjective (fderiv ℝ Φ z))
+    (hprojP : ContDiffAt ℝ 2 projP z) (hprojPz : projP z = z)
+    (hfiber : ∀ᶠ θ in nhds z, Φ (projP θ) = y)
+    (horth : ∀ᶠ θ in nhds z, ∀ v ∈ vertSpace Φ (projP θ), inner ℝ (projP θ - θ) v = 0) :
+    (∀ u : E, fderiv ℝ projP z u = vertProj Φ z u) ∧
+    (∀ u w : E, u ∈ (vertSpace Φ z)ᗮ → w ∈ (vertSpace Φ z)ᗮ →
+      fderiv ℝ (fderiv ℝ projP) z w u = 0)
+
+theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace Ω₀]
+    {ν : MeasureTheory.Measure Ω₀}
+    {Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N)}
+    {projP : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin P)}
+    {y : EuclideanSpace ℝ (Fin N)} {z : ℝ → EuclideanSpace ℝ (Fin P)}
+    {SigmaM : Matrix (Fin N) (Fin N) ℝ}
+    {T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃ CB Cξ β : ℝ}
+    (sp : FiberTrackSpec Φ projP y z SigmaM T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃)
+    (sh : ShockSpec ν SigmaM CB Cξ)
+    (hβ0 : 0 ≤ β) (hβ1 : β < 1) :
+    ∃ CT : ℝ, 0 < CT ∧ ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
+      (MeasureTheory.Measure.pi fun _ : Fin ⌊T / η ^ 2⌋₊ => ν)
+        {ω | ∃ k : ℕ, ∃ hk : k ≤ ⌊T / η ^ 2⌋₊,
+          ‖(momTraj Φ y sh.B sh.ξ η β (z 0) 0 k (TheoryLab.Support.pref k hk ω)).1 -
+            z ((k : ℝ) * η ^ 2)‖ > CT * Real.sqrt (η * Real.log η⁻¹)} ≤
+        ENNReal.ofReal η
+
+theorem rope_holonomy_tracking_witness :
+    let e2 : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![0, 0, 1]
+    (∀ z : ℝ, ntkMatrix ropePhi (WithLp.toLp 2 ![0, 0, z]) = ![![4, 0], ![0, 1]]) ∧
+    (∀ (z : ℝ) (i j : Fin 2),
+      vertCouplingPlus ropePhi (WithLp.toLp 2 ![0, 0, z]) (basisVec i) (basisVec j) = 0) ∧
+    (∀ z : ℝ,
+      vertCouplingMinus ropePhi (WithLp.toLp 2 ![0, 0, z]) (basisVec 0) (basisVec 1) = (-2 : ℝ) • e2) ∧
+    (∀ z : ℝ,
+      anisoDrift ropePhi (WithLp.toLp 2 ![0, 0, z])
+        (ntkMatrix ropePhi (WithLp.toLp 2 ![0, 0, z]))
+        (lyapInv (ntkMatrix ropePhi (WithLp.toLp 2 ![0, 0, z])) ropeSigma) = (24 / 5 : ℝ) • e2) ∧
+    (∀ z : ℝ,
+      anisoDrift ropePhi (WithLp.toLp 2 ![0, 0, z])
+        (ntkMatrix ropePhi (WithLp.toLp 2 ![0, 0, z]))
+        (lyapInv (ntkMatrix ropePhi (WithLp.toLp 2 ![0, 0, z])) ropeIsoSigma) = 0) ∧
+    (∃ CT : ℝ, 0 < CT ∧ ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
+      (MeasureTheory.Measure.pi fun _ : Fin ⌊(1 : ℝ) / η ^ 2⌋₊ => ropeNu)
+        {ω | ∃ k : ℕ, ∃ hk : k ≤ ⌊(1 : ℝ) / η ^ 2⌋₊,
+          ‖(momTraj ropePhi 0 (fun _ => 1) ropeXi η (1 / 2) (ropeZ 0) 0 k
+              (TheoryLab.Support.pref k hk ω)).1 -
+            ropeZ ((k : ℝ) * η ^ 2)‖ > CT * Real.sqrt (η * Real.log η⁻¹)} ≤
+        ENNReal.ofReal η)
 
 ```
 
