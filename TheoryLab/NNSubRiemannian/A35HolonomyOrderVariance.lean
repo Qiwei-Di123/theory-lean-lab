@@ -2251,8 +2251,9 @@ theorem euler_epoch_transposition_remainder_bound
             mul_le_mul (mul_le_mul_of_nonneg_left hmax hG₂) hXN_diff (norm_nonneg _) (by positivity)
         _ = G₂ * M * Kw_post * (h ^ 2 * η) := by ring
     have hsub : f π' - f π = fderiv ℝ g θ₀ (Z π' N - Z π N) + (H (X π' N) - H (X π N)) := by
-      change (fderiv ℝ g θ₀ (Z π' N) + H (X π' N)) - (fderiv ℝ g θ₀ (Z π N) + H (X π N)) = _
-      rw [map_sub]; ring
+      rw [ContinuousLinearMap.map_sub]
+      dsimp only [f]
+      ring
     rw [hsub]
     have htri := (abs_add_le _ _).trans (add_le_add h1 h2)
     have hη_eq : h ^ 2 * η = h ^ 3 / (N : ℝ) := by dsimp only [η]; ring
@@ -2422,7 +2423,7 @@ theorem euler_epoch_transposition_remainder_bound
         _ ≤ h * (U π) ^ 2 + h⁻¹ * (Err π) ^ 2 := hexp
     calc |2 * U π * Err π + (Err π) ^ 2|
         ≤ |2 * U π * Err π| + |(Err π) ^ 2| := abs_add_le _ _
-      _ = |2 * U π * Err π| + (Err π) ^ 2 := by rw [abs_of_nonneg (sq_nonneg _)]
+      _ = |2 * U π * Err π| + (Err π) ^ 2 := by rw [abs_of_nonneg (sq_nonneg (Err π))]
       _ ≤ h * (U π) ^ 2 + (h⁻¹ + 1) * (Err π) ^ 2 := by linarith
   have habs_exp :
       |permUnifExpect N (fun π => 2 * U π * Err π + (Err π) ^ 2)| ≤
@@ -2440,8 +2441,9 @@ theorem euler_epoch_transposition_remainder_bound
           (h⁻¹ + 1) * ((Fintype.card (Equiv.Perm (Fin N)) : ℝ)⁻¹ * ∑ π, (Err π) ^ 2) := by
           rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]; ring
   have hh6_le : h ^ 6 ≤ h ^ 5 := by
-    have : 0 ≤ h ^ 5 := by positivity
-    nlinarith
+    calc h ^ 6 = h ^ 5 * h := by ring
+      _ ≤ h ^ 5 * 1 := mul_le_mul_of_nonneg_left hh_one (by positivity)
+      _ = h ^ 5 := mul_one _
   have h1_term : h * permUnifExpect N (fun π => (U π) ^ 2) ≤ Ku * (h ^ 5 / (N : ℝ)) := by
     calc h * permUnifExpect N (fun π => (U π) ^ 2)
         ≤ h * (Ku * (h ^ 4 / (N : ℝ))) := mul_le_mul_of_nonneg_left hU_le hh_pos.le
@@ -2452,11 +2454,11 @@ theorem euler_epoch_transposition_remainder_bound
         ≤ (h⁻¹ + 1) * (4 * Kf ^ 2 * (h ^ 6 / (N : ℝ))) :=
           mul_le_mul_of_nonneg_left hE_le (by positivity)
       _ = 4 * Kf ^ 2 * (h ^ 5 / (N : ℝ)) + 4 * Kf ^ 2 * (h ^ 6 / (N : ℝ)) := by
-          field_simp [hh_pos.ne', hN_ne]; ring
+          field_simp [hh_pos.ne', hN_ne]
       _ ≤ 4 * Kf ^ 2 * (h ^ 5 / (N : ℝ)) + 4 * Kf ^ 2 * (h ^ 5 / (N : ℝ)) := by
-          have : 0 ≤ 4 * Kf ^ 2 / (N : ℝ) := by positivity
-          have : h ^ 6 / (N : ℝ) ≤ h ^ 5 / (N : ℝ) := div_le_div_of_nonneg_right hh6_le hN_pos.le
-          nlinarith [sq_nonneg Kf]
+          have hstep := mul_le_mul_of_nonneg_left
+            (div_le_div_of_nonneg_right hh6_le hN_pos.le) (by positivity : 0 ≤ 4 * Kf ^ 2)
+          linarith
       _ = 8 * Kf ^ 2 * (h ^ 5 / (N : ℝ)) := by ring
   have hconst : stage2Const M L₁ L₂ G₁ G₂ = Ku + 8 * Kf ^ 2 := by
     dsimp only [stage2Const, Ku, B, Kf, Kz, Kz_post, Kw_post, Kz_mid, K2, Kw1, K₁, eL]
