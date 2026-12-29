@@ -7734,3 +7734,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**开启 Tier-21 支柱 `A` · 第 252 个 Lean 文件，闭合 `A-10` / `A44` 贪心 OMP 缺口！已队列化 `D57` [`D-21`：开启 Tier-21 支柱 `D`——Barbalat/LaSalle/Chetaev 与阻尼摆、OU Fokker–Planck Hermite 本征函数与 Mehler 核、生灭过程/Gambler's Ruin/Jackson 乘积形式网络（闭合 `D51` 缺口）/Ehrenfest，以及 1D Euler–Lagrange/Beltrami/Noether/Kepler 第二定律 + Roughgarden–Tardos `4/3` PoA（闭合 `D51` Braess PoA 缺口）]！**）。
 ---
 
+## 2026-12-29 · D57 验真卡片：【开启 Tier-21 支柱 `D` · 第 253 个 Lean 文件！】Barbalat/LaSalle/Chetaev 与全球阻尼摆、OU Fokker–Planck Hermite 本征函数与 Mehler 核、生灭过程/Gambler's Ruin/Jackson 乘积形式网络（闭合 `D51` 缺口）/Ehrenfest（`D57 × D45`），以及 1D Euler–Lagrange/Beltrami/Noether/Kepler 第二定律 + Roughgarden–Tardos `4/3` PoA（闭合 `D51` Braess PoA 缺口）
+
+- **状态**：`🟢 VERIFIED` ｜ **审阅一致性**：`MINOR_DIFF`（**4/4 公开主定理全内核核查通过，0 `sorry`、0 错误、0 自定义公理**；**GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过** `run 52450201425` / `job 162254186876` / `commit 1981616`，`7998/7998` jobs，`D57` **`29s`**，`TheoryLab` **`3.3s`**，仅 1 条无害 unused simp arg 警告 `hfair` 与 1 条 `ring_nf` 提示，`check_integrity.py` **253** 文件通过，`Checked 2422 declarations (visited 72259 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **4/4 主定理逐字干净！**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D57LaSalleMehlerJacksonNoether.lean`
+
+### 一句话白话
+**开启 Tier-21 支柱 `D`（第 253 个 Lean 文件），一次性打通非自治/非线性稳定性、随机扩散谱理论、排队/随机游走网络与变分力学/博弈无政府代价四大基石（并闭合 `D51` 的两处历史缺口）：① 任意度量空间上的 Barbalat 引理 + 有界导数推论、LaSalle 不变性原理、任意实赋范空间 Chetaev 不稳定性定理，以及全空间 `ℝ × ℝ` 阻尼单摆 `θ̈ + c θ̇ + g sin θ = 0` 全局收敛到平衡点 `(k π, 0)`（连用两次 Barbalat 避开角度无界非紧性！）；② Ornstein–Uhlenbeck 生成元与 Fokker–Planck 对偶、概率论 Hermite 多项式 Appell 导数与精确 `L²(γ)` 正交归一化（`n!`）、Mehler 转移核归一化/可逆性/半群性/前后向 PDE、精确本征衰变 `e^{-nt}`、均值零有限 Hermite 展开的 `e^{-2t}` 谱隙衰变（即 `L²` 范数 `e^{-t}`）与一般 `L²(γ)` 压缩；③ 有限与可数 `ℕ` 生灭过程细致平衡（桥接 `D51.mm1Pi`）、Gambler's Ruin 吸收概率唯一性与期望时间、允许 `λ_j = 0` 与自环的完整 **Jackson (1957) 开放排队网乘积形式稳态定理**（闭合 `D51` 单队列缺口！），以及复用 `D45.hypercube_walsh_mixing_and_cutoff` 证明的 **Ehrenfest 瓮模型可逆性与精确谱隙 `2/N`**；④ 变分法基本引理、基于紧集一致连续性与中值定理的真实一阶变分求导、1D Euler–Lagrange 方程、Beltrami 恒等式、`n`-D Noether 准对称守恒律、Kepler 第二定律（角动量与恒定面积速度），以及 **Roughgarden–Tardos (2002) 普适 `4/3` 仿射时延无政府代价定理** 并直接桥接 `D51.IsBraessWardrop`（闭合 `D51` Braess PoA 缺口！）！**
+
+### 成立前提（与被 Lean 逼出的真实边界条件）
+- **定理 3（生灭过程 / Gambler's Ruin / Jackson 网络 / Ehrenfest 谱隙 `2/N`）`MATCHES` 逐字满分！** 不仅覆盖了 `λ_j = 0` 与自环 `i = j` 的边界情形，还完整复用了 `D51.mm1Pi` 与 `D45` 超立方体 Walsh 混合定理！
+- **透明审阅注记（`MINOR_DIFF`）**：
+  - ① **定理 1（LaSalle 半流恒等条件）**：Lean 逼出了标准半流恒等前提 **`∀ y ∈ K, φ 0 y = y`**（否则 `V (φ 0 y)` 未必等于 `V y = L`）；阻尼单摆收敛到 `(k π, 0)` 通过连续两次调用 Barbalat 引理直接成立在全平面 `ℝ × ℝ` 上。
+  - ② **定理 2（OU 谱隙 `e^{-t}`）**：精确 `e^{-2t}` 平方 `L²(γ)` 衰变证明在所有有限阶均值零 Hermite 展开（`c 0 = 0`）上，同时配套给出了对任意 `AEStronglyMeasurable` `f ∈ L²(γ)` 的一般 `L²(γ)` 压缩 `∫ (P_t f)² γ ≤ ∫ f² γ`（无穷维 Hermite 完备基展开留待后续）。
+  - ③ **定理 4（一阶变分可积前提）**：真实 MVT + 紧集一致连续性版本的积分号下求导显式假设 `∀ ε ∈ Icc (-1) 1, IntervalIntegrable (fun t => F ε t) volume a b`（确保 `∫ F ε t` 在 `[-1, 1]` 良好定义）；`D51.IsBraessWardrop` 桥接适用于 `0 ≤ c`（与 `D51` 一致）。
+
+### 极简具体例子
+- **阻尼摆能量 (`g = 1, θ = 0, ω = 1`)**：`pendulumEnergy 1 0 1 = 1/2`，沿任意阻尼轨线能量导数恒为 `-c ω² ≤ 0`。
+- **Hermite 多项式与 OU 生成元**：`H₀ = 1, H₁ = x, H₂ = x² - 1`，`ouGen H₃ 2 = -3 H₃(2)`，`∫ H₂(x)² γ(dx) = 2! = 2`。
+- **Gambler's Ruin (`N = 4, k = 1`)**：公平硬币 `p = 1/2` 吸收概率精确为 `1/4`；偏置 `p = 2/3` 跃升至 `8/15`。
+- **Jackson 两站平均队长 (`ρ = (1/2, 1/4)`)**：`1 + 1/3 = 4/3`，与逐站 `D51.mm1Pi` 期望求和完全一致。
+- **Braess `c = 0` 精确达到 `4/3` 上界**：Wardrop 均衡全走中间捷径 `(0, 0, 1)` 总时延为 `2`，社会最优分流 `(1/2, 1/2, 0)` 总时延为 `3/2`，`2 = (4/3) × (3/2)` 精确取等！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**（`D57LaSalleMehlerJacksonNoether.lean` **4/4 公开主定理**，0 `sorry`、0 错误、0 自定义公理）：`barbalat_lasalle_chetaev_and_damped_pendulum`、`ou_fokker_planck_hermite_and_mehler`、`birth_death_jackson_and_ehrenfest`、`euler_lagrange_noether_kepler_and_roughgarden_tardos`。
+- **Kernel 公理核查**：CI 全库 **`2422`** 条声明（`72259` 常量），`D57` 新增 **`4/4`**（`2418 + 4 = 2422`），4/4 主定理逐字仅依赖 `[propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**开启 Tier-21 支柱 `D` · 第 253 个 Lean 文件，闭合 `D51` 的 Jackson 网络与 Braess `4/3` PoA 两个缺口！已队列化 `O57` [`O-21`：收官 Tier-21 `{M-21, A-21, D-21, O-21}`——Moreau–Yosida 包络与 Rockafellar 邻近点算法（`O57 × O47`，闭合 `O-12` 缺口）、折扣 MDP Bellman 最优算子与值/策略迭代（`O57 × O41`）、Shapley 值公理唯一性与 Bondareva–Shapley 核心定理（`O57 × O50`），以及一般正则分布 Myerson / Bulow–Klemperer + 完整匈牙利算法外循环（`O57 × O52 × O56`，闭合 `O52` 与 `O56` 缺口）]！**）。
+---
+

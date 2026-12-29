@@ -20,14 +20,216 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ecc9107`, committed `2026-12-29 03:56:18 +0000`)
-- **Generated**: `2026-12-29 04:01 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 252 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `252` Lean files (`219,154` lines), **`1561`** public `theorem` declarations, **`853`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=55 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=2
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1981616`, committed `2026-12-29 04:38:10 +0000`)
+- **Generated**: `2026-12-29 04:43 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 253 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `253` Lean files (`222,296` lines), **`1565`** public `theorem` declarations, **`853`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=55 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=2
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D57` — D57 (`D-21` | NEW Level-2 Frontier — Opening Tier-21 Pillar `D`, 253rd Lean File!)
+*File*: `TheoryLab/NNSubRiemannian/D57LaSalleMehlerJacksonNoether.lean` (3142 lines | 4 theorems, 0 lemmas, 17 defs)
+
+**Definitions**: `omegaLimit`, `pendulumEnergy`, `hermiteProb`, `stdGaussPdf`, `ouGen`, `fpGen`, `mehlerK`, `ouSemigroup`, `bdWeight`, `gamblerProb`, `gamblerTime`, `jacksonPi`, `incState`, `decState`, `shiftState`, `ehrenfestP`, `ehrenfestPi`
+
+```lean
+theorem barbalat_lasalle_chetaev_and_damped_pendulum :
+    (∀ (f : ℝ → ℝ) (L : ℝ),
+      UniformContinuousOn f (Ici 0) →
+      (∀ T : ℝ, 0 ≤ T → IntervalIntegrable f volume 0 T) →
+      Tendsto (fun T : ℝ => ∫ t in (0 : ℝ)..T, f t) atTop (𝓝 L) →
+      Tendsto f atTop (𝓝 0)) ∧
+    (∀ (f f' : ℝ → ℝ) (M L : ℝ),
+      0 ≤ M →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt f (f' t) t) →
+      (∀ t : ℝ, 0 ≤ t → |f' t| ≤ M) →
+      (∀ T : ℝ, 0 ≤ T → IntervalIntegrable f volume 0 T) →
+      Tendsto (fun T : ℝ => ∫ t in (0 : ℝ)..T, f t) atTop (𝓝 L) →
+      Tendsto f atTop (𝓝 0)) ∧
+    (∀ {E : Type*} [MetricSpace E] (K : Set E) (φ : ℝ → E → E) (x₀ : E) (V Vdot : E → ℝ),
+      IsCompact K →
+      (∀ s : ℝ, 0 ≤ s → Continuous (φ s)) →
+      (∀ s t : ℝ, 0 ≤ s → 0 ≤ t → φ (s + t) x₀ = φ s (φ t x₀)) →
+      (∀ y ∈ K, φ 0 y = y) →
+      (∀ t : ℝ, 0 ≤ t → φ t x₀ ∈ K) →
+      ContinuousOn V K →
+      AntitoneOn (fun t => V (φ t x₀)) (Ici 0) →
+      (∀ y ∈ K, HasDerivAt (fun s => V (φ s y)) (Vdot y) 0) →
+      let x := fun t => φ t x₀
+      (∃ L : ℝ,
+        Tendsto (fun t => V (x t)) atTop (𝓝 L) ∧
+        (omegaLimit x).Nonempty ∧
+        omegaLimit x ⊆ K ∧
+        (∀ y ∈ omegaLimit x, V y = L ∧ Vdot y = 0) ∧
+        (∀ y ∈ omegaLimit x, ∀ s : ℝ, 0 ≤ s → φ s y ∈ omegaLimit x) ∧
+        (∀ M : Set E,
+          (∀ S : Set E, S ⊆ {y ∈ K | Vdot y = 0} →
+            (∀ y ∈ S, ∀ s : ℝ, 0 ≤ s → φ s y ∈ S) → S ⊆ M) →
+          omegaLimit x ⊆ M ∧ Tendsto (fun t => Metric.infDist (x t) M) atTop (𝓝 0)))) ∧
+    (∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+      (r : ℝ) (U : Set E) (V Vdot : E → ℝ) (x : ℝ → E),
+      0 < r → IsCompact (Metric.closedBall (0 : E) r) → IsOpen U →
+      ContinuousOn V (Metric.closedBall (0 : E) r) →
+      ContinuousOn Vdot (Metric.closedBall (0 : E) r) →
+      (∀ y ∈ frontier U ∩ Metric.closedBall (0 : E) r, V y ≤ 0) →
+      (∀ y ∈ U ∩ Metric.closedBall (0 : E) r, 0 < V y → 0 < Vdot y) →
+      x 0 ∈ U ∩ Metric.closedBall (0 : E) r → 0 < V (x 0) →
+      ContinuousOn x (Ici 0) →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt (fun s => V (x s)) (Vdot (x t)) t) →
+      ∃ T : ℝ, 0 < T ∧ r < ‖x T‖) ∧
+    (∀ (c g : ℝ) (θ ω : ℝ → ℝ), 0 < c → 0 < g →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt θ (ω t) t ∧ HasDerivAt ω (-c * ω t - g * Real.sin (θ t)) t) →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt (fun s => pendulumEnergy g (θ s) (ω s)) (-c * (ω t) ^ 2) t) ∧
+      Tendsto ω atTop (𝓝 0) ∧
+      Tendsto (fun t => Real.sin (θ t)) atTop (𝓝 0) ∧
+      ∃ k : ℤ, Tendsto θ atTop (𝓝 ((k : ℝ) * Real.pi)))
+
+theorem ou_fokker_planck_hermite_and_mehler :
+    (∀ n : ℕ, (hermiteProb (n + 1)).derivative = (n + 1 : ℝ) • hermiteProb n) ∧
+    (∀ n : ℕ, ∀ x : ℝ,
+      ouGen (fun y => (hermiteProb n).eval y) x = -(n : ℝ) * (hermiteProb n).eval x) ∧
+    (∀ f : ℝ → ℝ, ∀ x : ℝ,
+      (∀ y, DifferentiableAt ℝ f y) → DifferentiableAt ℝ (deriv f) x →
+      fpGen (fun y => f y * stdGaussPdf y) x = ouGen f x * stdGaussPdf x) ∧
+    (∀ n : ℕ, ∀ x : ℝ,
+      fpGen (fun y => (hermiteProb n).eval y * stdGaussPdf y) x =
+        -(n : ℝ) * ((hermiteProb n).eval x * stdGaussPdf x)) ∧
+    (∀ m n : ℕ,
+      ∫ x : ℝ, (hermiteProb m).eval x * (hermiteProb n).eval x * stdGaussPdf x =
+        if m = n then (Nat.factorial n : ℝ) else 0) ∧
+    (∀ t x : ℝ, 0 < t → ∫ y : ℝ, mehlerK t x y = 1) ∧
+    (∀ t x y : ℝ, stdGaussPdf x * mehlerK t x y = stdGaussPdf y * mehlerK t y x) ∧
+    (∀ s t x z : ℝ, 0 < s → 0 < t →
+      ∫ y : ℝ, mehlerK s x y * mehlerK t y z = mehlerK (s + t) x z) ∧
+    (∀ t x y : ℝ, 0 < t →
+      HasDerivAt (fun s => mehlerK s x y) (ouGen (fun z => mehlerK t z y) x) t ∧
+      HasDerivAt (fun s => mehlerK s x y) (fpGen (fun z => mehlerK t x z) y) t) ∧
+    (∀ t : ℝ, 0 < t → ∀ n : ℕ, ∀ x : ℝ,
+      ouSemigroup t (fun y => (hermiteProb n).eval y) x =
+        Real.exp (-(n : ℝ) * t) * (hermiteProb n).eval x) ∧
+    (∀ t : ℝ, 0 < t → ∀ N : ℕ, ∀ c : ℕ → ℝ, c 0 = 0 →
+      let f := fun x : ℝ => ∑ k ∈ Finset.range (N + 1), c k * (hermiteProb k).eval x
+      (∫ x : ℝ, (ouSemigroup t f x) ^ 2 * stdGaussPdf x) ≤
+        Real.exp (-2 * t) * ∫ x : ℝ, (f x) ^ 2 * stdGaussPdf x) ∧
+    (∀ t : ℝ, 0 < t → ∀ f : ℝ → ℝ, AEStronglyMeasurable f volume →
+      Integrable (fun x : ℝ => (f x) ^ 2 * stdGaussPdf x) →
+      (∫ x : ℝ, (ouSemigroup t f x) ^ 2 * stdGaussPdf x) ≤
+        ∫ x : ℝ, (f x) ^ 2 * stdGaussPdf x)
+
+theorem birth_death_jackson_and_ehrenfest :
+    (∀ (N : ℕ) (lam mu : Fin N → ℝ), (∀ i, 0 < lam i) → (∀ i, 0 < mu i) →
+      let w := bdWeight lam mu
+      let Z := ∑ k : Fin (N + 1), w k
+      let π := fun k : Fin (N + 1) => w k / Z
+      (0 < Z ∧ ∑ k : Fin (N + 1), π k = 1) ∧
+      (∀ i : Fin N, π i.castSucc * lam i = π i.succ * mu i) ∧
+      (∀ π' : Fin (N + 1) → ℝ, (∑ k, π' k = 1) →
+        (∀ i : Fin N, π' i.castSucc * lam i = π' i.succ * mu i) → π' = π)) ∧
+    (∀ (lam mu : ℝ), 0 < lam → 0 < mu → lam < mu →
+      let ρ := lam / mu
+      (∀ n : ℕ, D51.mm1Pi ρ n * lam = D51.mm1Pi ρ (n + 1) * mu) ∧
+      HasSum (D51.mm1Pi ρ) 1) ∧
+    (∀ (N : ℕ) (p : ℝ), 1 ≤ N → 0 < p → p < 1 →
+      gamblerProb N p 0 = 0 ∧ gamblerProb N p N = 1 ∧
+      (∀ k : ℕ, 1 ≤ k → k < N →
+        gamblerProb N p k = p * gamblerProb N p (k + 1) + (1 - p) * gamblerProb N p (k - 1)) ∧
+      (∀ h : ℕ → ℝ, h 0 = 0 → h N = 1 →
+        (∀ k : ℕ, 1 ≤ k → k < N → h k = p * h (k + 1) + (1 - p) * h (k - 1)) →
+        ∀ k ≤ N, h k = gamblerProb N p k) ∧
+      gamblerTime N p 0 = 0 ∧ gamblerTime N p N = 0 ∧
+      (∀ k : ℕ, 1 ≤ k → k < N →
+        gamblerTime N p k = 1 + p * gamblerTime N p (k + 1) + (1 - p) * gamblerTime N p (k - 1))) ∧
+    (∀ {M : ℕ} (γ μ lam : Fin M → ℝ) (P : Fin M → Fin M → ℝ),
+      (∀ i, 0 ≤ γ i) → (∀ i, 0 < μ i) →
+      (∀ i j, 0 ≤ P i j) → (∀ i, ∑ j : Fin M, P i j ≤ 1) →
+      (∀ j, lam j = γ j + ∑ i : Fin M, lam i * P i j) →
+      (∀ j, 0 ≤ lam j ∧ lam j < μ j) →
+      let ρ := fun i => lam i / μ i
+      let π := jacksonPi ρ
+      HasSum π 1 ∧
+      (∀ n : Fin M → ℕ,
+        ((∑ i : Fin M, γ i) + ∑ i : Fin M, if 0 < n i then μ i else 0) * π n =
+          (∑ i : Fin M, if 0 < n i then γ i * π (decState n i) else 0) +
+          (∑ i : Fin M, μ i * (1 - ∑ j : Fin M, P i j) * π (incState n i)) +
+          (∑ i : Fin M, ∑ j : Fin M, if 0 < n j then μ i * P i j * π (shiftState n i j) else 0)) ∧
+      (∀ lam' : Fin M → ℝ, (∀ i, ∑ j : Fin M, P i j < 1) →
+        (∀ j, lam' j = γ j + ∑ i : Fin M, lam' i * P i j) → lam' = lam) ∧
+      (∑ i : Fin M, ρ i / (1 - ρ i) = ∑ i : Fin M, ∑' k : ℕ, (k : ℝ) * D51.mm1Pi (ρ i) k)) ∧
+    (∀ (N : ℕ), 1 ≤ N →
+      (∀ k j : Fin (N + 1), 0 ≤ ehrenfestP N k j) ∧
+      (∀ k : Fin (N + 1), ∑ j : Fin (N + 1), ehrenfestP N k j = 1) ∧
+      (∀ k j : Fin (N + 1), ehrenfestPi N k * ehrenfestP N k j = ehrenfestPi N j * ehrenfestP N j k) ∧
+      (∀ f : Fin (N + 1) → ℝ,
+        (2 / (N : ℝ)) * D45.piVar (ehrenfestPi N) f ≤
+          D45.dirichlet (ehrenfestP N) (ehrenfestPi N) f) ∧
+      (let g1 : Fin (N + 1) → ℝ := fun k => 2 * (k : ℝ) - (N : ℝ)
+       (∀ k : Fin (N + 1),
+         D45.markovApply (ehrenfestP N) g1 k = (1 - 2 / (N : ℝ)) * g1 k) ∧
+       D45.dirichlet (ehrenfestP N) (ehrenfestPi N) g1 =
+         (2 / (N : ℝ)) * D45.piVar (ehrenfestPi N) g1))
+
+theorem euler_lagrange_noether_kepler_and_roughgarden_tardos :
+    (∀ (a b : ℝ) (g : ℝ → ℝ), a < b → ContinuousOn g (Icc a b) →
+      (∀ η : ℝ → ℝ, ContDiff ℝ 1 η → η a = 0 → η b = 0 → ∫ t in a..b, g t * η t = 0) →
+      ∀ t ∈ Icc a b, g t = 0) ∧
+    (∀ (a b : ℝ) (F dF : ℝ → ℝ → ℝ), a < b →
+      (∀ ε ∈ Icc (-1 : ℝ) 1, IntervalIntegrable (fun t => F ε t) volume a b) →
+      (∀ t ∈ Icc a b, ∀ s ∈ Icc (-1 : ℝ) 1, HasDerivAt (fun r => F r t) (dF s t) s) →
+      ContinuousOn (Function.uncurry dF) (Icc (-1 : ℝ) 1 ×ˢ Icc a b) →
+      HasDerivAt (fun ε => ∫ t in a..b, F ε t) (∫ t in a..b, dF 0 t) 0) ∧
+    (∀ (a b : ℝ) (Lq Lv dLv : ℝ → ℝ),
+      a < b →
+      (∀ t ∈ Icc a b, HasDerivAt Lv (dLv t) t) →
+      ContinuousOn Lq (Icc a b) → ContinuousOn Lv (Icc a b) → ContinuousOn dLv (Icc a b) →
+      (∀ η : ℝ → ℝ, ContDiff ℝ 1 η → η a = 0 → η b = 0 →
+        ∫ t in a..b, (Lq t * η t + Lv t * deriv η t) = 0) →
+      ∀ t ∈ Icc a b, Lq t = dLv t) ∧
+    (∀ (L₀ : ℝ → ℝ → ℝ) (q q' Lq Lv dLv : ℝ → ℝ) (t : ℝ),
+      HasDerivAt q (q' t) t → HasDerivAt q' (deriv q' t) t →
+      HasDerivAt (fun s => L₀ (q s) (q' s)) (Lq t * q' t + Lv t * deriv q' t) t →
+      HasDerivAt Lv (dLv t) t → Lq t = dLv t →
+      HasDerivAt (fun s => q' s * Lv s - L₀ (q s) (q' s)) 0 t) ∧
+    (∀ {n : ℕ} (Lq Lv dLv ξ dξ : Fin n → ℝ → ℝ) (K dK : ℝ → ℝ) (t : ℝ),
+      (∀ i, HasDerivAt (Lv i) (dLv i t) t) →
+      (∀ i, HasDerivAt (ξ i) (dξ i t) t) →
+      HasDerivAt K (dK t) t →
+      (∀ i, Lq i t = dLv i t) →
+      (∑ i : Fin n, (Lq i t * ξ i t + Lv i t * dξ i t)) = dK t →
+      HasDerivAt (fun s => (∑ i : Fin n, Lv i s * ξ i s) - K s) 0 t) ∧
+    (∀ (x y vx vy f : ℝ → ℝ) (r θ dr dθ : ℝ → ℝ) (a b : ℝ),
+      (∀ t : ℝ, HasDerivAt x (vx t) t ∧ HasDerivAt y (vy t) t ∧
+        HasDerivAt vx (f t * x t) t ∧ HasDerivAt vy (f t * y t) t) →
+      (∀ t : ℝ, HasDerivAt (fun s => x s * vy s - y s * vx s) 0 t) ∧
+      (∀ t : ℝ, x t * vy t - y t * vx t = x a * vy a - y a * vx a) ∧
+      ((∀ t : ℝ, x t = r t * Real.cos (θ t) ∧ y t = r t * Real.sin (θ t) ∧
+          HasDerivAt r (dr t) t ∧ HasDerivAt θ (dθ t) t ∧
+          vx t = dr t * Real.cos (θ t) - r t * Real.sin (θ t) * dθ t ∧
+          vy t = dr t * Real.sin (θ t) + r t * Real.cos (θ t) * dθ t) →
+        ∀ t : ℝ,
+          (1 / 2 : ℝ) * (r t) ^ 2 * dθ t = (1 / 2 : ℝ) * (x a * vy a - y a * vx a) ∧
+          ∫ s in a..b, (1 / 2 : ℝ) * (r s) ^ 2 * dθ s =
+            ((x a * vy a - y a * vx a) / 2) * (b - a))) ∧
+    (∀ {E : Type*} (S : Finset E) (a b u v : E → ℝ),
+      (∀ e ∈ S, 0 ≤ a e ∧ 0 ≤ b e ∧ 0 ≤ u e ∧ 0 ≤ v e) →
+      (∑ e ∈ S, (a e * u e + b e) * (u e - v e) ≤ 0) →
+      (∑ e ∈ S, (a e * u e + b e) * u e) ≤ (4 / 3 : ℝ) * ∑ e ∈ S, (a e * v e + b e) * v e) ∧
+    (∀ (c x y z x' y' z' : ℝ), 0 ≤ c →
+      D51.IsBraessWardrop c x y z → D51.IsBraessFlow x' y' z' →
+      D51.braessTotalLatency c x y z ≤ (4 / 3 : ℝ) * D51.braessTotalLatency c x' y' z') ∧
+    (pendulumEnergy 1 0 1 = 1 / 2 ∧
+     (hermiteProb 0 = 1 ∧ hermiteProb 1 = Polynomial.X ∧
+      hermiteProb 2 = Polynomial.X ^ 2 - 1 ∧
+      ouGen (fun x => (hermiteProb 3).eval x) 2 = -3 * (hermiteProb 3).eval 2 ∧
+      ∫ x : ℝ, (hermiteProb 2).eval x * (hermiteProb 2).eval x * stdGaussPdf x = 2) ∧
+     (gamblerProb 4 (1 / 2) 1 = 1 / 4 ∧ gamblerProb 4 (2 / 3) 1 = 8 / 15 ∧
+      (∑ i : Fin 2, (![1 / 2, 1 / 4] : Fin 2 → ℝ) i / (1 - ![1 / 2, 1 / 4] i)) = 4 / 3) ∧
+     (D51.IsBraessWardrop 0 0 0 1 ∧ D51.braessTotalLatency 0 0 0 1 = 2 ∧
+      D51.braessTotalLatency 0 (1 / 2) (1 / 2) 0 = 3 / 2 ∧
+      (2 : ℝ) = (4 / 3 : ℝ) * (3 / 2 : ℝ)))
+
+```
 
 ### `A57` — A57 (`A-21` | NEW Level-2 Frontier — Opening Tier-21 Pillar `A`, 252nd Lean File!)
 *File*: `TheoryLab/NNSubRiemannian/A57SSMTustinLovaszOMPKruskalFFT.lean` (2184 lines | 4 theorems, 0 lemmas, 22 defs)
@@ -901,116 +1103,5 @@ theorem hyperbolic_quat_stiefel_cheb_a56_witness :
        (chebT 0).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) = 0) ∧
      (∑ k : Fin 2,
        (chebT 1).eval (Real.cos ((2 * (k : ℝ) + 1) * Real.pi / 4)) ^ 2 = 1))
-
-```
-
-### `M55` — M55 (`M-20` | NEW Level-2 Frontier: Shearer–Han / Loomis–Whitney Entropy Bounds, Complete Rényi Divergence Theory & DPI, Kiefer–Wolfowitz D/G-Optimality Equivalence [Cross-Pillar `
-*File*: `TheoryLab/NNSubRiemannian/M55ShearerRenyiKWAndKirchhoff.lean` (2668 lines | 5 theorems, 0 lemmas, 16 defs)
-
-**Definitions**: `restrict`, `marg`, `marg1`, `shannonEnt`, `renyiSum`, `renyiDiv`, `klDivM55`, `IsSimplex`, `infoMat`, `levScore`, `IsSPD`, `GraphEdge`, `redInc`, `redLap`, `edgeRel`, `IsSpanningTree`
-
-```lean
-theorem shearer_han_and_loomis_whitney {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α] :
-    (∀ {m k : ℕ} (p : (Fin n → α) → ℝ) (S : Fin m → Finset (Fin n)),
-      (∀ x, 0 ≤ p x) → ∑ x, p x = 1 →
-      (∀ i : Fin n, k ≤ (Finset.univ.filter (fun j : Fin m => i ∈ S j)).card) →
-      (k : ℝ) * shannonEnt p ≤ ∑ j : Fin m, shannonEnt (marg p (S j))) ∧
-    (∀ (p : (Fin n → α) → ℝ),
-      (∀ x, 0 ≤ p x) → ∑ x, p x = 1 →
-      ((n - 1 : ℕ) : ℝ) * shannonEnt p ≤
-        ∑ i : Fin n, shannonEnt (marg p (Finset.univ.erase i))) ∧
-    (∀ (p : (Fin n → α) → ℝ),
-      (∀ x, 0 ≤ p x) → ∑ x, p x = 1 →
-      shannonEnt p ≤ ∑ i : Fin n, shannonEnt (marg p {i}) ∧
-      (shannonEnt p = ∑ i : Fin n, shannonEnt (marg p {i}) ↔
-        ∀ x : Fin n → α, p x = ∏ i : Fin n, marg1 p i (x i))) ∧
-    (∀ {m k : ℕ} (A : Finset (Fin n → α)) (S : Fin m → Finset (Fin n)),
-      A.Nonempty →
-      (∀ i : Fin n, k ≤ (Finset.univ.filter (fun j : Fin m => i ∈ S j)).card) →
-      A.card ^ k ≤ ∏ j : Fin m, (A.image (restrict (S j))).card) ∧
-    (∀ (A : Finset (Fin n → α)),
-      A.Nonempty →
-      A.card ^ (n - 1) ≤ ∏ i : Fin n, (A.image (restrict (Finset.univ.erase i))).card)
-
-theorem renyi_divergence_complete_theory {n : ℕ}
-    (p q : Fin n → ℝ) (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 ≤ q i)
-    (hsp : ∑ i, p i = 1) (hsq : ∑ i, q i = 1) (hsupp : ∀ i, 0 < p i → 0 < q i) :
-    (∀ α : ℝ, 0 < α → α ≠ 1 → 0 ≤ renyiDiv α p q ∧ (renyiDiv α p q = 0 ↔ p = q)) ∧
-    (∀ α₁ α₂ : ℝ, 0 < α₁ → α₁ ≤ α₂ → α₁ ≠ 1 → α₂ ≠ 1 →
-      renyiDiv α₁ p q ≤ renyiDiv α₂ p q) ∧
-    (∀ α : ℝ, 0 < α → α < 1 → renyiDiv α p q ≤ klDivM55 p q) ∧
-    (∀ α : ℝ, 1 < α → klDivM55 p q ≤ renyiDiv α p q) ∧
-    Filter.Tendsto (fun α => renyiDiv α p q) (nhdsWithin 1 {1}ᶜ) (nhds (klDivM55 p q)) ∧
-    (∃ (hS : (Finset.univ.filter (fun i : Fin n => 0 < p i)).Nonempty),
-      let M := (Finset.univ.filter (fun i : Fin n => 0 < p i)).sup' hS (fun i => p i / q i)
-      Filter.Tendsto (fun α => renyiDiv α p q) Filter.atTop (nhds (Real.log M))) ∧
-    renyiDiv (1 / 2) p q = -2 * Real.log (∑ i : Fin n, Real.sqrt (p i * q i)) ∧
-    ((∀ i, 0 < q i) → Real.exp (renyiDiv 2 p q) = 1 + ∑ i : Fin n, (p i - q i) ^ 2 / q i) ∧
-    (∀ {k : ℕ} (α : ℝ) (p₂ q₂ : Fin k → ℝ), α ≠ 1 →
-      (∀ j, 0 ≤ p₂ j) → (∀ j, 0 ≤ q₂ j) →
-      0 < renyiSum α p q → 0 < renyiSum α p₂ q₂ →
-      renyiDiv α (fun x : Fin n × Fin k => p x.1 * p₂ x.2)
-                 (fun x : Fin n × Fin k => q x.1 * q₂ x.2) =
-        renyiDiv α p q + renyiDiv α p₂ q₂) ∧
-    (∀ {k : ℕ} (α : ℝ) (K : Fin n → Fin k → ℝ), 0 < α → α ≠ 1 →
-      (∀ i j, 0 ≤ K i j) → (∀ i, ∑ j, K i j = 1) →
-      renyiDiv α (fun j => ∑ i, p i * K i j) (fun j => ∑ i, q i * K i j) ≤ renyiDiv α p q)
-
-theorem kiefer_wolfowitz_equivalence {d m : ℕ} (hd : 1 ≤ d) (hm : 1 ≤ m)
-    (x : Fin m → Fin d → ℝ)
-    (hspan : ∀ v : Fin d → ℝ, v ≠ 0 → ∃ i : Fin m, x i ⬝ᵥ v ≠ 0) :
-    (∃ wStar : Fin m → ℝ, IsSimplex m wStar ∧ IsSPD (infoMat x wStar) ∧
-      ∀ w : Fin m → ℝ, IsSimplex m w → (infoMat x w).det ≤ (infoMat x wStar).det) ∧
-    (∀ wStar : Fin m → ℝ, IsSimplex m wStar → IsSPD (infoMat x wStar) →
-      let isDOpt := ∀ w : Fin m → ℝ, IsSimplex m w → (infoMat x w).det ≤ (infoMat x wStar).det
-      let isLevBound := ∀ i : Fin m, levScore x wStar i ≤ (d : ℝ)
-      let isGOpt := ∀ w : Fin m → ℝ, IsSimplex m w → IsSPD (infoMat x w) →
-        ∀ i : Fin m, ∃ j : Fin m, levScore x wStar i ≤ levScore x w j
-      (isDOpt ↔ isLevBound) ∧ (isLevBound ↔ isGOpt) ∧
-      (isLevBound → ∀ i : Fin m, 0 < wStar i → levScore x wStar i = (d : ℝ))) ∧
-    (∀ w₁ w₂ : Fin m → ℝ, IsSimplex m w₁ → IsSimplex m w₂ →
-      IsSPD (infoMat x w₁) → IsSPD (infoMat x w₂) →
-      (∀ w, IsSimplex m w → (infoMat x w).det ≤ (infoMat x w₁).det) →
-      (∀ w, IsSimplex m w → (infoMat x w).det ≤ (infoMat x w₂).det) →
-      infoMat x w₁ = infoMat x w₂) ∧
-    (∀ w : Fin m → ℝ, IsSimplex m w → IsSPD (infoMat x w) →
-      ∑ i : Fin m, w i * levScore x w i = (d : ℝ) ∧
-      ∃ j : Fin m, (d : ℝ) ≤ levScore x w j) ∧
-    (∀ wStar : Fin m → ℝ, IsSimplex m wStar → IsSPD (infoMat x wStar) →
-      (∀ i : Fin m, levScore x wStar i ≤ (d : ℝ)) →
-      let Eopt := (d : ℝ)⁻¹ • (infoMat x wStar)⁻¹
-      (∀ i : Fin m, x i ⬝ᵥ Eopt.mulVec (x i) ≤ 1) ∧
-      (∀ E : Matrix (Fin d) (Fin d) ℝ, IsSPD E →
-        (∀ i : Fin m, x i ⬝ᵥ E.mulVec (x i) ≤ 1) → E.det ≤ Eopt.det))
-
-theorem kirchhoff_matrix_tree_and_cayley :
-    (∀ (k : ℕ) (w : GraphEdge (k + 1) → ℝ),
-      (redLap k w).det =
-        ∑ T ∈ (Finset.univ : Finset (GraphEdge (k + 1))).powerset.filter (IsSpanningTree k),
-          ∏ e ∈ T, w e) ∧
-    (∀ (k : ℕ), 1 ≤ k →
-      ((Finset.univ : Finset (GraphEdge (k + 1))).powerset.filter (IsSpanningTree k)).card =
-        (k + 1) ^ (k - 1))
-
-theorem shearer_renyi_kw_kirchhoff_m55_witness :
-    (let cube : Finset (Fin 3 → Bool) := Finset.univ
-     let diag : Finset (Fin 3 → Bool) := {fun _ => false, fun _ => true}
-     cube.card ^ 2 = ∏ i : Fin 3, (cube.image (restrict (Finset.univ.erase i))).card ∧
-     diag.card ^ 2 < ∏ i : Fin 3, (diag.image (restrict (Finset.univ.erase i))).card) ∧
-    (let p : Fin 2 → ℝ := ![1 / 4, 3 / 4]
-     let q : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-     renyiDiv (1 / 2) p q ≤ klDivM55 p q ∧
-     klDivM55 p q ≤ renyiDiv 2 p q ∧
-     renyiDiv 2 p q = Real.log (5 / 4) ∧
-     Real.log (5 / 4) < Real.log (3 / 2)) ∧
-    (let x : Fin 3 → Fin 2 → ℝ :=
-       ![![1, 0], ![-1 / 2, Real.sqrt 3 / 2], ![-1 / 2, -Real.sqrt 3 / 2]]
-     let wStar : Fin 3 → ℝ := ![1 / 3, 1 / 3, 1 / 3]
-     infoMat x wStar = (1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) ∧
-     (∀ i : Fin 3, levScore x wStar i = 2) ∧
-     (∀ w : Fin 3 → ℝ, IsSimplex 3 w → (infoMat x w).det ≤ (infoMat x wStar).det)) ∧
-    (((Finset.univ : Finset (GraphEdge 4)).powerset.filter (IsSpanningTree 3)).card = 16 ∧
-     ∀ a b c : ℝ,
-       Matrix.det ![![a + b, -b], ![-b, b + c]] = a * b + b * c + a * c)
 
 ```
