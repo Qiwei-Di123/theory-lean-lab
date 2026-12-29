@@ -178,7 +178,12 @@ lemma sum_binPair_code {n : ℕ} (C : Submodule (ZMod 2) (Fin n → ZMod 2)) (v 
                 ext i; simp only [Pi.add_apply]
                 have h : ∀ a b : ZMod 2, a + b + b = a := by decide
                 exact h (u i) (u₀ i)
-              · intro u _; dsimp only; rw [add_assoc, show u₀ + u₀ = 0 by ext i; have h : ∀ a : ZMod 2, a + a = 0 := by decide; exact h (u₀ i), add_zero]
+              · intro u _
+                dsimp only
+                have hu02 : u₀ + u₀ = 0 := by
+                  ext i; change u₀ i + u₀ i = 0
+                  exact (by decide : ∀ a : ZMod 2, a + a = 0) (u₀ i)
+                rw [add_assoc, hu02, add_zero]
         _ = ∑ u ∈ codeFinset C, binPair u v * binPair u₀ v := by
               exact Finset.sum_congr rfl fun u _ => binPair_add_left u u₀ v
         _ = -(∑ u ∈ codeFinset C, binPair u v) := by
@@ -1473,8 +1478,8 @@ private lemma pmfConv_hasSum {μ ν : ℕ → ℝ}
                 ∑ j ∈ Finset.range N, μ j * ν (N - j) := by
             rw [← Finset.sum_add_distrib]
             exact Finset.sum_congr rfl fun j hj => by rw [hstep j hj, mul_add]
-          rw [this, Finset.sum_range_succ (n := N) (f := fun j => μ j * ∑ m ∈ Finset.range (N + 1 - j), ν m),
-            show N + 1 - N = 1 by omega, show Finset.range 1 = {0} from rfl,
+          rw [Finset.sum_range_succ (n := N) (f := fun j => μ j * ∑ m ∈ Finset.range (N + 1 - j), ν m),
+            this, show N + 1 - N = 1 by omega, show Finset.range 1 = {0} from rfl,
             Finset.sum_singleton, Nat.sub_self]; ring
       exact this (2 * M)
     rw [htri, Finset.sum_mul]
@@ -1558,9 +1563,9 @@ private lemma tvDist_conv_left_le {μ1 μ2 ν : ℕ → ℝ}
               ∑ j ∈ Finset.range N, |μ1 j - μ2 j| * ν (N - j) := by
           rw [← Finset.sum_add_distrib]
           exact Finset.sum_congr rfl fun j hj => by rw [hstep j hj, mul_add]
-        rw [this, Finset.sum_range_succ (n := N)
+        rw [Finset.sum_range_succ (n := N)
             (f := fun j => |μ1 j - μ2 j| * ∑ m ∈ Finset.range (N + 1 - j), ν m),
-          show N + 1 - N = 1 by omega, show Finset.range 1 = {0} from rfl,
+          this, show N + 1 - N = 1 by omega, show Finset.range 1 = {0} from rfl,
           Finset.sum_singleton, Nat.sub_self]; ring
     calc ∑ k ∈ Finset.range N, |pmfConv μ1 ν k - pmfConv μ2 ν k|
         ≤ ∑ k ∈ Finset.range N, ∑ j ∈ Finset.range (k + 1), |μ1 j - μ2 j| * ν (k - j) := by
@@ -1594,7 +1599,7 @@ private lemma pmfConv_comm (μ ν : ℕ → ℝ) (k : ℕ) : pmfConv μ ν k = p
     omega
   · intro j hj
     have hj' : j < k + 1 := Finset.mem_range.mp hj
-    exact ⟨k - j, Finset.mem_range.mpr (by dsimp only; omega), by dsimp only; omega⟩
+    exact ⟨k - j, Finset.mem_range.mpr (by omega), by dsimp only; omega⟩
   · intro j hj
     have hj' : j < k + 1 := Finset.mem_range.mp hj
     rw [show k - (k - j) = j by omega, mul_comm]
@@ -2122,7 +2127,8 @@ theorem lecam_poisson_stein_and_laurent_massart :
       have h1 : HasSum p (p 0 * Real.exp lam) := by
         have hp_eq : p = fun k => p 0 * (lam ^ k / (k.factorial : ℝ)) := funext hform
         rw [hp_eq]
-        exact hexp_sum.mul_left (p 0)
+        simpa only [pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, mul_one] using
+          hexp_sum.mul_left (p 0)
       have heq : p 0 * Real.exp lam = 1 := h1.unique hp1
       rw [Real.exp_neg]
       exact eq_inv_of_mul_eq_one_left heq
@@ -2338,7 +2344,8 @@ private lemma efron_stein_ineq :
       refine Finset.sum_congr rfl fun a _ => ?_
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun y _ => ?_
-      simp [e, Fin.consEquiv_apply, prodPMF, Fin.prod_univ_succ, p', mul_assoc]
+      have he : e (a, y) = Fin.cons a y := rfl
+      simp only [he, prodPMF, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ, p', mul_assoc]
     let m : α → ℝ := fun a => prodExp p' (fun y => f (Fin.cons a y))
     set μ := prodExp p f
     have hμ : μ = ∑ a : α, p 0 a * m a := hsplit_exp f
