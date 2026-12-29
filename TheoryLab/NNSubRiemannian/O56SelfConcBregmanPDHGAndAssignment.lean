@@ -114,7 +114,7 @@ private lemma isSPD_isUnit_det {n : ℕ} {H : Matrix (Fin n) (Fin n) ℝ} (hH : 
       rw [Matrix.mulVec_sub, huv, sub_self] at this
       exact this rfl
     have := Matrix.mulVec_injective_iff_isUnit.mp hinj
-    exact hdet (by rw [← isUnit_iff_ne_zero]; exact (Matrix.isUnit_iff_isUnit_det H).mp this)
+    exact absurd ((Matrix.isUnit_iff_isUnit_det H).mp this) (by rwa [isUnit_iff_ne_zero, not_not])
   obtain ⟨v, hv, hMv⟩ := hker
   have hpos := hH.2 v hv
   rw [hMv, dotProduct_zero] at hpos
@@ -124,7 +124,7 @@ private lemma isSPD_inv {n : ℕ} {H : Matrix (Fin n) (Fin n) ℝ} (hH : IsSPD H
     IsSPD H⁻¹ := by
   have hu : IsUnit H.det := isSPD_isUnit_det hH
   have hinv_sym : (H⁻¹).IsSymm := by
-    rw [Matrix.IsSymm, ← Matrix.transpose_nonsing_inv, hH.1.eq]
+    rw [Matrix.IsSymm, Matrix.transpose_nonsing_inv, hH.1.eq]
   refine ⟨hinv_sym, fun v hv => ?_⟩
   have hMv : H⁻¹.mulVec v ≠ 0 := by
     intro h0
@@ -156,7 +156,7 @@ private lemma isSPD_cauchy_schwarz {n : ℕ} {H : Matrix (Fin n) (Fin n) ℝ} (h
   by_cases hb : v ⬝ᵥ H.mulVec v = 0
   · have := hquad (-(u ⬝ᵥ H.mulVec u + 1) / (2 * (u ⬝ᵥ H.mulVec v)))
     by_cases hc : u ⬝ᵥ H.mulVec v = 0
-    · rw [hc]; positivity
+    · rw [hc, hb]; norm_num
     · rw [hexp, hb] at this
       have h2 : 2 * (u ⬝ᵥ H.mulVec v) ≠ 0 := mul_ne_zero two_ne_zero hc
       have : 2 * (u ⬝ᵥ H.mulVec v) * (-(u ⬝ᵥ H.mulVec u + 1) / (2 * (u ⬝ᵥ H.mulVec v))) =
@@ -223,7 +223,6 @@ private lemma loewner_diff_bilinear_le {n : ℕ} {H0 Ht : Matrix (Fin n) (Fin n)
   have h1mc_le : 1 - c ≤ r ^ 2 := by
     dsimp only [c]
     have : 1 / r ^ 2 - 1 ≥ 1 - r ^ 2 := by
-      have : (1 - r ^ 2) * (1 - r ^ 2) ≥ 0 := sq_nonneg _
       have : (1 / r ^ 2 - 1) - (1 - r ^ 2) = (1 - r ^ 2) ^ 2 / r ^ 2 := by
         field_simp [hr2.ne']; ring
       linarith [div_nonneg (sq_nonneg (1 - r ^ 2)) hr2.le]
@@ -258,7 +257,7 @@ private lemma loewner_diff_bilinear_le {n : ℕ} {H0 Ht : Matrix (Fin n) (Fin n)
             symm_dot_mulVec hMs v' u']; ring
       have eH := hexp H0 hH0.1
       have eD := hexp Δ hΔ_sym
-      linarith [eH.1, eH.2, eD.1, eD.2]
+      rw [eH.1, eD.1] at hp1; rw [eH.2, eD.2] at hp2; linarith
     refine abs_le.mpr ⟨?_, ?_⟩
     · have := hsum u (-v)
       rw [Matrix.mulVec_neg, dotProduct_neg, Matrix.mulVec_neg, neg_dotProduct, dotProduct_neg,
@@ -272,13 +271,13 @@ private lemma loewner_diff_bilinear_le {n : ℕ} {H0 Ht : Matrix (Fin n) (Fin n)
       have := Real.sq_sqrt hw_nn; unfold quadNorm at hw0; nlinarith
     have hw_zero : w = 0 := by
       by_contra hne; exact (hH0.2 w hne).ne' hq0
-    simp [hw_zero, hw0]
+    simp [hw_zero, quadNorm]; positivity
   · by_cases hd0 : quadNorm H0 d = 0
     · have hq0 : d ⬝ᵥ H0.mulVec d = 0 := by
         have := Real.sq_sqrt hd_nn; unfold quadNorm at hd0; nlinarith
       have hd_zero : d = 0 := by
         by_contra hne; exact (hH0.2 d hne).ne' hq0
-      simp [hd_zero, hd0]
+      simp [hd_zero, quadNorm]; positivity
     · have hw_p : 0 < quadNorm H0 w := lt_of_le_of_ne (Real.sqrt_nonneg _) (Ne.symm hw0)
       have hd_p : 0 < quadNorm H0 d := lt_of_le_of_ne (Real.sqrt_nonneg _) (Ne.symm hd0)
       let α : ℝ := Real.sqrt (quadNorm H0 d / quadNorm H0 w)
@@ -293,7 +292,7 @@ private lemma loewner_diff_bilinear_le {n : ℕ} {H0 Ht : Matrix (Fin n) (Fin n)
         rw [Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul]; simp only [smul_eq_mul]; ring
       have hq2 : (α⁻¹ • d) ⬝ᵥ H0.mulVec (α⁻¹ • d) = (α ^ 2)⁻¹ * (d ⬝ᵥ H0.mulVec d) := by
         rw [Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul]; simp only [smul_eq_mul]
-        rw [inv_pow]; ring
+        rw [sq, mul_inv]; ring
       rw [hl, hq1, hq2, hα2, inv_div] at h
       have hsw : w ⬝ᵥ H0.mulVec w = quadNorm H0 w ^ 2 := (Real.sq_sqrt hw_nn).symm
       have hsd : d ⬝ᵥ H0.mulVec d = quadNorm H0 d ^ 2 := (Real.sq_sqrt hd_nn).symm
@@ -371,12 +370,12 @@ theorem multidim_self_concordant_newton_and_barrier :
           polyBarrier A b x < polyBarrier A b y)) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · -- (1) Multi-D Dikin Loewner sandwich
-    intro n H D3 x v φv' φv'' hHx hr hreg w
+    intro n H D3 x v φv' φv'' hHx hr hreg r w
     by_cases hv : v = 0
-    · simp [hv, quadNorm]
+    · simp [hv, r, quadNorm]
     · by_cases hw : w = 0
       · simp [hw]
-      · let r := quadNorm (H x) v
+      ·
         have hvv_pos : 0 < v ⬝ᵥ (H x).mulVec v := hHx.2 v hv
         have hr_pos : 0 < r := Real.sqrt_pos.mpr hvv_pos
         have hr_lt : r < 1 := hr
@@ -389,7 +388,7 @@ theorem multidim_self_concordant_newton_and_barrier :
           have : 2 * quadNorm (H (x + t • v)) v * (v ⬝ᵥ (H (x + t • v)).mulVec v) =
               2 * φv'' t * Real.sqrt (φv'' t) := by
             unfold quadNorm; rw [← hφeq]; ring
-          refine ⟨hasDerivAt_const t 0, hd1, hd2, hpos, by rwa [this] at hbd⟩
+          refine ⟨hasDerivAt_const t (0 : ℝ), hd1, hd2, hpos, by rwa [this] at hbd⟩
         have hv_upper : ∀ t ∈ Set.Icc (0 : ℝ) 1,
             quadNorm (H (x + t • v)) v ≤ r / (1 - t * r) := by
           intro t ht
@@ -572,8 +571,8 @@ theorem multidim_self_concordant_newton_and_barrier :
           have : tStar * lam = lam / (1 + lam) := by dsimp only [tStar]; ring
           have : lam / (1 + lam) < 1 := (div_lt_one h1pl).mpr (by linarith)
           linarith
-        have hd1 : HasDerivAt (fun u => -(lam ^ 2 + lam) * u) (-(lam ^ 2 + lam)) s := by
-          simpa using (hasDerivAt_id s).const_mul (-(lam ^ 2 + lam))
+        have hd1 : HasDerivAt (fun u => -(lam ^ 2 + lam) * u) (-(lam ^ 2 + lam)) s :=
+          ((hasDerivAt_id s).mul_const (-(lam ^ 2 + lam))).congr_deriv (by ring)
         have hd_lin : HasDerivAt (fun u => 1 - u * lam) (-lam) s := by
           simpa using (hasDerivAt_const s (1 : ℝ)).sub ((hasDerivAt_id s).mul_const lam)
         have hd2 : HasDerivAt (fun u => Real.log (1 - u * lam)) (-lam / (1 - s * lam)) s := by
@@ -616,7 +615,7 @@ theorem multidim_self_concordant_newton_and_barrier :
     have hlam_nn : 0 ≤ lam0 := Real.sqrt_nonneg _
     have h1ml : 0 < 1 - lam0 := by linarith
     have hd_norm : quadNorm H0 d = lam0 := by
-      unfold quadNorm newtonDec d
+      dsimp only [d, lam0]; unfold quadNorm newtonDec
       rw [Matrix.mulVec_neg, neg_dotProduct, dotProduct_neg, neg_neg]
     have hgw_bound : ∀ w : Fin n → ℝ,
         |w ⬝ᵥ g1| ≤ (lam0 ^ 2 / (1 - lam0)) * quadNorm H0 w := by
@@ -702,7 +701,7 @@ theorem multidim_self_concordant_newton_and_barrier :
       · change Real.sqrt (w1 ⬝ᵥ H1.mulVec w1) ≤ _
         change newtonDec H1 g1 ^ 2 ≤ _ at hmul
         change 0 < newtonDec H1 g1 at hp
-        nlinarith
+        rw [sq] at hmul; exact le_of_mul_le_mul_right hmul hp
     refine ⟨hlam1_le, fun hpos hlt => ?_⟩
     have hsq5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
     have hquad : 0 < lam0 ^ 2 - 3 * lam0 + 1 := by
@@ -749,7 +748,7 @@ theorem multidim_self_concordant_newton_and_barrier :
         have hlin : (fun t : ℝ => b i - A i ⬝ᵥ (x + t • v)) =
             fun t => (b i - A i ⬝ᵥ x) - t * (A i ⬝ᵥ v) := by
           ext t; rw [dotProduct_add, dotProduct_smul, smul_eq_mul]; ring
-        rw [hlin]
+        simp_rw [hlin]
         have hd_arg : HasDerivAt (fun t : ℝ => (b i - A i ⬝ᵥ x) - t * (A i ⬝ᵥ v))
             (-(A i ⬝ᵥ v)) 0 := by
           simpa using (hasDerivAt_const (0 : ℝ) (b i - A i ⬝ᵥ x)).sub
@@ -759,11 +758,12 @@ theorem multidim_self_concordant_newton_and_barrier :
         convert this using 1; rw [harg0]; ring
       have hsum : HasDerivAt (fun t : ℝ => ∑ i : Fin m, -Real.log (b i - A i ⬝ᵥ (x + t • v)))
           (∑ i : Fin m, (A i ⬝ᵥ v) / (b i - A i ⬝ᵥ x)) 0 := by
-        simpa using HasDerivAt.sum fun i (_ : i ∈ Finset.univ) => hterm i
+        simpa using HasDerivAt.fun_sum fun i (_ : i ∈ Finset.univ) => hterm i
       have hgrad_eq : ∑ i : Fin m, (A i ⬝ᵥ v) / (b i - A i ⬝ᵥ x) = polyBarrierGrad A b x ⬝ᵥ v := by
         simp only [polyBarrierGrad, dotProduct, Finset.sum_mul]
         rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun i _ => by rw [← Finset.sum_div]
+        exact Finset.sum_congr rfl fun i _ => by
+          rw [Finset.sum_div]; exact Finset.sum_congr rfl fun j _ => by ring
       rw [hgrad_eq] at hsum
       simpa [polyBarrier, Finset.sum_neg_distrib] using hsum
     · -- Exact multilinear self-concordance `|D³| ≤ 2 ‖v‖_H ‖w‖_H²`
@@ -772,7 +772,7 @@ theorem multidim_self_concordant_newton_and_barrier :
         unfold quadNorm; rw [hq_eq v]
         have hsq : ((A i ⬝ᵥ v) / (b i - A i ⬝ᵥ x)) ^ 2 ≤
             ∑ j : Fin m, ((A j ⬝ᵥ v) / (b j - A j ⬝ᵥ x)) ^ 2 :=
-          Finset.single_le_sum (fun j _ => sq_nonneg _) (Finset.mem_univ i)
+          Finset.single_le_sum (f := fun j : Fin m => ((A j ⬝ᵥ v) / (b j - A j ⬝ᵥ x)) ^ 2) (fun j _ => sq_nonneg _) (Finset.mem_univ i)
         calc |(A i ⬝ᵥ v) / (b i - A i ⬝ᵥ x)|
             = Real.sqrt (((A i ⬝ᵥ v) / (b i - A i ⬝ᵥ x)) ^ 2) := (Real.sqrt_sq_eq_abs _).symm
           _ ≤ Real.sqrt (∑ j : Fin m, ((A j ⬝ᵥ v) / (b j - A j ⬝ᵥ x)) ^ 2) := Real.sqrt_le_sqrt hsq
@@ -785,9 +785,10 @@ theorem multidim_self_concordant_newton_and_barrier :
               ((A i ⬝ᵥ w) / (b i - A i ⬝ᵥ x)) ^ 2 := by
             refine Finset.sum_congr rfl fun i _ => ?_
             have : 2 * (A i ⬝ᵥ v) * (A i ⬝ᵥ w) ^ 2 / (b i - A i ⬝ᵥ x) ^ 3 =
-                2 * ((A i ⬝ᵥ v) / (b i - A i ⬝ᵥ x)) * ((A i ⬝ᵥ w) / (b i - A i ⬝ᵥ x)) ^ 2 := by ring
+                2 * ((A i ⬝ᵥ v) / (b i - A i ⬝ᵥ x)) * ((A i ⬝ᵥ w) / (b i - A i ⬝ᵥ x)) ^ 2 := by
+              field_simp [(hs i).ne']
             rw [this, abs_mul, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2),
-              abs_of_nonneg (sq_nonneg _)]
+              abs_of_nonneg (sq_nonneg ((A i ⬝ᵥ w) / (b i - A i ⬝ᵥ x)))]
         _ ≤ ∑ i : Fin m, 2 * quadNorm (polyBarrierHess A b x) v *
               ((A i ⬝ᵥ w) / (b i - A i ⬝ᵥ x)) ^ 2 :=
             Finset.sum_le_sum fun i _ => by
@@ -810,7 +811,7 @@ theorem multidim_self_concordant_newton_and_barrier :
       have hratio_ne : (b i₀ - A i₀ ⬝ᵥ y) / (b i₀ - A i₀ ⬝ᵥ x) ≠ 1 := by
         intro h1
         have heq := (div_eq_one_iff_eq (hs i₀).ne').mp h1
-        rw [dotProduct_sub] at hi₀; linarith
+        rw [dotProduct_sub] at hi₀; exact hi₀ (by linarith)
       have hlog_strict : ∀ t : ℝ, 0 < t → t ≠ 1 → Real.log t < t - 1 :=
         fun t ht h1 => Real.log_lt_sub_one_of_pos ht h1
       have hsum_lt : ∑ i : Fin m, Real.log ((b i - A i ⬝ᵥ y) / (b i - A i ⬝ᵥ x)) <
@@ -827,7 +828,8 @@ theorem multidim_self_concordant_newton_and_barrier :
             polyBarrierGrad A b x ⬝ᵥ (y - x) := by
           simp only [polyBarrierGrad, dotProduct, Finset.sum_mul]
           rw [Finset.sum_comm]
-          exact Finset.sum_congr rfl fun i _ => by rw [← Finset.sum_div]
+          exact Finset.sum_congr rfl fun i _ => by
+          rw [Finset.sum_div]; exact Finset.sum_congr rfl fun j _ => by ring
         rw [h2, hgrad, zero_dotProduct]
       have hlhs_eq : ∑ i : Fin m, Real.log ((b i - A i ⬝ᵥ y) / (b i - A i ⬝ᵥ x)) =
           polyBarrier A b x - polyBarrier A b y := by
@@ -835,7 +837,7 @@ theorem multidim_self_concordant_newton_and_barrier :
         rw [show -(∑ i : Fin m, Real.log (b i - A i ⬝ᵥ x)) -
               -(∑ i : Fin m, Real.log (b i - A i ⬝ᵥ y)) =
               ∑ i : Fin m, (Real.log (b i - A i ⬝ᵥ y) - Real.log (b i - A i ⬝ᵥ x)) by
-            rw [← Finset.sum_sub_distrib]; ring]
+            rw [neg_sub_neg, ← Finset.sum_sub_distrib]]
         exact Finset.sum_congr rfl fun i _ =>
           Real.log_div (sub_pos.mpr (hy i)).ne' (hs i).ne'
       linarith
@@ -845,7 +847,7 @@ theorem multidim_self_concordant_newton_and_barrier :
 /-- Bregman divergence `D_φ(x, y) = φ(x) - φ(y) - ⟪∇φ(y), x - y⟫` in any real inner product space. -/
 def bregman {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (φ : E → ℝ) (g : E → E) (x y : E) : ℝ :=
-  φ x - φ y - ⟪g y, x - y⟫_ℝ
+  φ x - φ y - ⟪g y, x - y⟫
 
 /-- Multi-step Exponentiated Gradient / Hedge trajectory starting at `uniformDist d`. -/
 def egSeq {d : ℕ} (grad : ℕ → Fin d → ℝ) (η : ℝ) : ℕ → Fin d → ℝ
@@ -860,10 +862,10 @@ theorem bregman_omd_and_exponentiated_gradient :
     -- (1) Exact Bregman three-point identity & generalized Pythagorean projection inequality
     (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       (φ : E → ℝ) (g : E → E) (x y z : E),
-      bregman φ g x z + bregman φ g z y - bregman φ g x y = ⟪g y - g z, x - z⟫_ℝ) ∧
+      bregman φ g x z + bregman φ g z y - bregman φ g x y = ⟪g y - g z, x - z⟫) ∧
     (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       (φ : E → ℝ) (g : E → E) (C : Set E) (u xPlus y : E),
-      (0 ≤ ⟪g xPlus - g y, u - xPlus⟫_ℝ) →
+      (0 ≤ ⟪g xPlus - g y, u - xPlus⟫) →
       bregman φ g u xPlus + bregman φ g xPlus y ≤ bregman φ g u y) ∧
     -- (2) Universal OMD regret bound in ANY real inner product space E with ANY dual norm pair
     (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -871,12 +873,12 @@ theorem bregman_omd_and_exponentiated_gradient :
       (grad : ℕ → E) (x : ℕ → E) (u : E) (μ η : ℝ) (T : ℕ),
       0 < μ → 0 < η → u ∈ C →
       (∀ a : E, pNorm (-a) = pNorm a) →
-      (∀ a b : E, ⟪a, b⟫_ℝ ≤ dNorm a * pNorm b) →
+      (∀ a b : E, ⟪a, b⟫ ≤ dNorm a * pNorm b) →
       (∀ a b : E, (μ / 2) * (pNorm (a - b)) ^ 2 ≤ bregman φ g a b) →
       (∀ a b : E, 0 ≤ bregman φ g a b) →
       (∀ t : ℕ, x (t + 1) ∈ C ∧
-        0 ≤ ⟪g (x (t + 1)) - (g (x t) - η • grad t), u - x (t + 1)⟫_ℝ) →
-      ∑ t ∈ Finset.range T, ⟪grad t, x t - u⟫_ℝ ≤
+        0 ≤ ⟪g (x (t + 1)) - (g (x t) - η • grad t), u - x (t + 1)⟫) →
+      ∑ t ∈ Finset.range T, ⟪grad t, x t - u⟫ ≤
         bregman φ g u (x 0) / η + (η / (2 * μ)) * ∑ t ∈ Finset.range T, (dNorm (grad t)) ^ 2) ∧
     -- (3) Optimal-step batch Mirror Descent `O(1/√T)` convergence
     (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -884,13 +886,13 @@ theorem bregman_omd_and_exponentiated_gradient :
       (f : E → ℝ) (grad : ℕ → E) (x : ℕ → E) (u : E) (μ D0 G : ℝ) (T : ℕ),
       0 < μ → 0 < D0 → 0 < G → 1 ≤ T → u ∈ C →
       (∀ a : E, pNorm (-a) = pNorm a) →
-      (∀ a b : E, ⟪a, b⟫_ℝ ≤ dNorm a * pNorm b) →
+      (∀ a b : E, ⟪a, b⟫ ≤ dNorm a * pNorm b) →
       (∀ a b : E, (μ / 2) * (pNorm (a - b)) ^ 2 ≤ bregman φ g a b) →
       (∀ a b : E, 0 ≤ bregman φ g a b) →
       bregman φ g u (x 0) ≤ D0 →
-      (∀ t < T, dNorm (grad t) ≤ G ∧ f (x t) - f u ≤ ⟪grad t, x t - u⟫_ℝ) →
+      (∀ t < T, dNorm (grad t) ≤ G ∧ f (x t) - f u ≤ ⟪grad t, x t - u⟫) →
       let η := Real.sqrt (2 * μ * D0 / ((T : ℝ) * G ^ 2))
-      (∀ t : ℕ, 0 ≤ ⟪g (x (t + 1)) - (g (x t) - η • grad t), u - x (t + 1)⟫_ℝ) →
+      (∀ t : ℕ, 0 ≤ ⟪g (x (t + 1)) - (g (x t) - η • grad t), u - x (t + 1)⟫) →
       (∑ t ∈ Finset.range T, (f (x t) - f u)) / (T : ℝ) ≤
         G * Real.sqrt (2 * D0 / (μ * (T : ℝ)))) ∧
     -- (4) Cross-pillar O56 × D40: Simplex Exponentiated Gradient / Hedge `G_∞ √(2 T log d)` regret
@@ -910,7 +912,7 @@ theorem bregman_omd_and_exponentiated_gradient :
         G * Real.sqrt (2 * (d : ℝ) * (T : ℝ))) := by
   have h3pt : ∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       (φ : E → ℝ) (g : E → E) (x y z : E),
-      bregman φ g x z + bregman φ g z y - bregman φ g x y = ⟪g y - g z, x - z⟫_ℝ := by
+      bregman φ g x z + bregman φ g z y - bregman φ g x y = ⟪g y - g z, x - z⟫ := by
     intro E _ _ φ g x y z
     unfold bregman
     rw [show x - y = (x - z) + (z - y) by abel, inner_add_right, inner_sub_left]
@@ -920,28 +922,28 @@ theorem bregman_omd_and_exponentiated_gradient :
       (grad : ℕ → E) (x : ℕ → E) (u : E) (μ η : ℝ) (T : ℕ),
       0 < μ → 0 < η →
       (∀ a : E, pNorm (-a) = pNorm a) →
-      (∀ a b : E, ⟪a, b⟫_ℝ ≤ dNorm a * pNorm b) →
+      (∀ a b : E, ⟪a, b⟫ ≤ dNorm a * pNorm b) →
       (∀ a b : E, (μ / 2) * (pNorm (a - b)) ^ 2 ≤ bregman φ g a b) →
       (∀ a b : E, 0 ≤ bregman φ g a b) →
-      (∀ t : ℕ, 0 ≤ ⟪g (x (t + 1)) - (g (x t) - η • grad t), u - x (t + 1)⟫_ℝ) →
-      ∑ t ∈ Finset.range T, ⟪grad t, x t - u⟫_ℝ ≤
+      (∀ t : ℕ, 0 ≤ ⟪g (x (t + 1)) - (g (x t) - η • grad t), u - x (t + 1)⟫) →
+      ∑ t ∈ Finset.range T, ⟪grad t, x t - u⟫ ≤
         bregman φ g u (x 0) / η + (η / (2 * μ)) * ∑ t ∈ Finset.range T, (dNorm (grad t)) ^ 2 := by
     intro E _ _ φ g pNorm dNorm grad x u μ η T hμ hη hsym hpair hsc hnn hopt
-    have hstep : ∀ t : ℕ, η * ⟪grad t, x t - u⟫_ℝ ≤
+    have hstep : ∀ t : ℕ, η * ⟪grad t, x t - u⟫ ≤
         bregman φ g u (x t) - bregman φ g u (x (t + 1)) + η ^ 2 / (2 * μ) * (dNorm (grad t)) ^ 2 := by
       intro t
       have ho := hopt t
-      have hrewrite : ⟪g (x (t + 1)) - (g (x t) - η • grad t), u - x (t + 1)⟫_ℝ =
-          ⟪g (x (t + 1)) - g (x t), u - x (t + 1)⟫_ℝ + η * ⟪grad t, u - x (t + 1)⟫_ℝ := by
+      have hrewrite : ⟪g (x (t + 1)) - (g (x t) - η • grad t), u - x (t + 1)⟫ =
+          ⟪g (x (t + 1)) - g (x t), u - x (t + 1)⟫ + η * ⟪grad t, u - x (t + 1)⟫ := by
         rw [show g (x (t + 1)) - (g (x t) - η • grad t) =
             (g (x (t + 1)) - g (x t)) + η • grad t by abel, inner_add_left, inner_smul_left]
         simp
       rw [hrewrite] at ho
       have h3 := h3pt φ g u (x t) (x (t + 1))
-      have hflip : ⟪g (x t) - g (x (t + 1)), u - x (t + 1)⟫_ℝ =
-          -⟪g (x (t + 1)) - g (x t), u - x (t + 1)⟫_ℝ := by
+      have hflip : ⟪g (x t) - g (x (t + 1)), u - x (t + 1)⟫ =
+          -⟪g (x (t + 1)) - g (x t), u - x (t + 1)⟫ := by
         rw [show g (x t) - g (x (t + 1)) = -(g (x (t + 1)) - g (x t)) by abel, inner_neg_left]
-      have hsplit : ⟪grad t, x t - u⟫_ℝ = ⟪grad t, x t - x (t + 1)⟫_ℝ - ⟪grad t, u - x (t + 1)⟫_ℝ := by
+      have hsplit : ⟪grad t, x t - u⟫ = ⟪grad t, x t - x (t + 1)⟫ - ⟪grad t, u - x (t + 1)⟫ := by
         rw [show x t - u = (x t - x (t + 1)) - (u - x (t + 1)) by abel, inner_sub_right]
       have hcs := hpair (grad t) (x t - x (t + 1))
       have hsc_t := hsc (x (t + 1)) (x t)
@@ -958,7 +960,7 @@ theorem bregman_omd_and_exponentiated_gradient :
           rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2), ← Real.sqrt_div (by positivity)]
           congr 1; ring
         rw [hrel]; field_simp [hs_p.ne']
-      have hcs_clean : η * ⟪grad t, x t - x (t + 1)⟫_ℝ ≤
+      have hcs_clean : η * ⟪grad t, x t - x (t + 1)⟫ ≤
           (μ / 2) * (pNorm (x t - x (t + 1))) ^ 2 + η ^ 2 / (2 * μ) * (dNorm (grad t)) ^ 2 := by
         have hexp : (Real.sqrt (μ / 2) * pNorm (x t - x (t + 1)) -
             η / Real.sqrt (2 * μ) * dNorm (grad t)) ^ 2 =
@@ -974,11 +976,11 @@ theorem bregman_omd_and_exponentiated_gradient :
             _ = _ := by rw [h1, h2, h3p]; ring
         nlinarith [hsq, hexp, hcs, hη]
       rw [hsplit, mul_sub]; linarith [ho, h3, hflip, hsc_t, hcs_clean]
-    have hsum : η * ∑ t ∈ Finset.range T, ⟪grad t, x t - u⟫_ℝ ≤
+    have hsum : η * ∑ t ∈ Finset.range T, ⟪grad t, x t - u⟫ ≤
         bregman φ g u (x 0) - bregman φ g u (x T) +
           (η ^ 2 / (2 * μ)) * ∑ t ∈ Finset.range T, (dNorm (grad t)) ^ 2 := by
       rw [Finset.mul_sum]
-      calc ∑ t ∈ Finset.range T, η * ⟪grad t, x t - u⟫_ℝ
+      calc ∑ t ∈ Finset.range T, η * ⟪grad t, x t - u⟫
           ≤ ∑ t ∈ Finset.range T, (bregman φ g u (x t) - bregman φ g u (x (t + 1)) +
               η ^ 2 / (2 * μ) * (dNorm (grad t)) ^ 2) :=
             Finset.sum_le_sum fun t _ => hstep t
@@ -994,7 +996,7 @@ theorem bregman_omd_and_exponentiated_gradient :
                 rw [← Finset.sum_neg_distrib]; exact Finset.sum_congr rfl fun t _ => by ring]
             rw [hs]; ring
     have hdiv := div_le_div_of_nonneg_right
-      (show η * ∑ t ∈ Finset.range T, ⟪grad t, x t - u⟫_ℝ ≤
+      (show η * ∑ t ∈ Finset.range T, ⟪grad t, x t - u⟫ ≤
         bregman φ g u (x 0) + (η ^ 2 / (2 * μ)) * ∑ t ∈ Finset.range T, (dNorm (grad t)) ^ 2 by
           linarith [hnn u (x T)]) hη.le
     rw [mul_div_cancel_left₀ _ hη.ne'] at hdiv
@@ -1018,7 +1020,7 @@ theorem bregman_omd_and_exponentiated_gradient :
     have hη_p : 0 < η := Real.sqrt_pos.mpr (by positivity)
     have hreg := homd φ g pNorm dNorm grad x u μ η T hμ hη_p hsym hpair hsc hnn hopt
     have hf_le : ∑ t ∈ Finset.range T, (f (x t) - f u) ≤
-        ∑ t ∈ Finset.range T, ⟪grad t, x t - u⟫_ℝ :=
+        ∑ t ∈ Finset.range T, ⟪grad t, x t - u⟫ :=
       Finset.sum_le_sum fun t ht => (hfg t (Finset.mem_range.mp ht)).2
     have hG_le : ∑ t ∈ Finset.range T, (dNorm (grad t)) ^ 2 ≤ (T : ℝ) * G ^ 2 := by
       calc ∑ t ∈ Finset.range T, (dNorm (grad t)) ^ 2
@@ -1215,13 +1217,13 @@ theorem bregman_omd_and_exponentiated_gradient :
 def pdhgMetric {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     (τ σ : ℝ) (K : E →ₗ[ℝ] F) (x : E) (y : F) : ℝ :=
-  ‖x‖ ^ 2 / (2 * τ) + ‖y‖ ^ 2 / (2 * σ) - ⟪K x, y⟫_ℝ
+  ‖x‖ ^ 2 / (2 * τ) + ‖y‖ ^ 2 / (2 * σ) - ⟪K x, y⟫
 
 /-- Saddle-point Lagrangian `ℒ(x, y) = g(x) + ⟪K x, y⟫ - f*(y)`. -/
 def saddleLag {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     (g : E → ℝ) (fConj : F → ℝ) (K : E →ₗ[ℝ] F) (x : E) (y : F) : ℝ :=
-  g x + ⟪K x, y⟫_ℝ - fConj y
+  g x + ⟪K x, y⟫ - fConj y
 
 /-- **Theorem 3 (`O56` / `O-20` — Closing `O-12`'s Explicit Gap): Chambolle–Pock (2011)
 Primal–Dual Hybrid Gradient (PDHG) Metric Coercivity, Exact `θ = 1` Telescoping, Ergodic `O(1/T)`
@@ -1246,16 +1248,16 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
       (g : E → ℝ) (fConj : F → ℝ) (K : E →ₗ[ℝ] F) (Kstar : F →ₗ[ℝ] E)
       (x : ℕ → E) (y : ℕ → F) (τ σ L : ℝ) (T : ℕ),
       0 < τ → 0 < σ → 0 ≤ L → τ * σ * L ^ 2 ≤ 1 → 1 ≤ T →
-      (∀ u v, ⟪K u, v⟫_ℝ = ⟪u, Kstar v⟫_ℝ) →
+      (∀ u v, ⟪K u, v⟫ = ⟪u, Kstar v⟫) →
       (∀ u, ‖K u‖ ≤ L * ‖u‖) →
       ConvexOn ℝ Set.univ g → ConvexOn ℝ Set.univ fConj →
       (∀ k < T, ∀ v : F,
         fConj (y (k + 1)) - fConj v ≤
           ⟪(1 / σ) • (y k - y (k + 1)) + K (if k = 0 then x 0 else (2 : ℝ) • x k - x (k - 1)),
-            y (k + 1) - v⟫_ℝ) →
+            y (k + 1) - v⟫) →
       (∀ k < T, ∀ u : E,
         g (x (k + 1)) - g u ≤
-          ⟪(1 / τ) • (x k - x (k + 1)) - Kstar (y (k + 1)), x (k + 1) - u⟫_ℝ) →
+          ⟪(1 / τ) • (x k - x (k + 1)) - Kstar (y (k + 1)), x (k + 1) - u⟫) →
       ∀ (u : E) (v : F),
         (∑ k ∈ Finset.range T, (saddleLag g fConj K (x (k + 1)) v -
             saddleLag g fConj K u (y (k + 1)))) ≤
@@ -1274,17 +1276,17 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
       0 < θ → θ < 1 →
       1 ≤ θ * (1 + 2 * τ * μg) → 1 ≤ θ * (1 + 2 * σ * μf) → τ * σ * L ^ 2 ≤ 1 →
       1 ≤ T →
-      (∀ u v, ⟪K u, v⟫_ℝ = ⟪u, Kstar v⟫_ℝ) →
+      (∀ u v, ⟪K u, v⟫ = ⟪u, Kstar v⟫) →
       (∀ u, ‖K u‖ ≤ L * ‖u‖) →
       (∀ u v, saddleLag g fConj K xStar v ≤ saddleLag g fConj K u yStar) →
       (∀ k < T,
         fConj (y (k + 1)) - fConj yStar + (μf / 2) * ‖y (k + 1) - yStar‖ ^ 2 ≤
           ⟪(1 / σ) • (y k - y (k + 1)) +
             K (if k = 0 then x 0 else x k + θ • (x k - x (k - 1))),
-            y (k + 1) - yStar⟫_ℝ) →
+            y (k + 1) - yStar⟫) →
       (∀ k < T,
         g (x (k + 1)) - g xStar + (μg / 2) * ‖x (k + 1) - xStar‖ ^ 2 ≤
-          ⟪(1 / τ) • (x k - x (k + 1)) - Kstar (y (k + 1)), x (k + 1) - xStar⟫_ℝ) →
+          ⟪(1 / τ) • (x k - x (k + 1)) - Kstar (y (k + 1)), x (k + 1) - xStar⟫) →
       (1 + 2 * τ * μg) * (‖x T - xStar‖ ^ 2 / (2 * τ)) +
         (1 + 2 * σ * μf - τ * σ * L ^ 2) * (‖y T - yStar‖ ^ 2 / (2 * σ)) ≤
         θ ^ (T - 1) * (‖x 0 - xStar‖ ^ 2 / (2 * τ) + ‖y 0 - yStar‖ ^ 2 / (2 * σ))) := by
@@ -1293,10 +1295,10 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
       (K : E →ₗ[ℝ] F) (τ σ L : ℝ), 0 < τ → 0 < σ → 0 ≤ L →
       (∀ u, ‖K u‖ ≤ L * ‖u‖) →
       ∀ (u : E) (v : F),
-        ⟪K u, v⟫_ℝ ≤ Real.sqrt (τ * σ) * L * (‖u‖ ^ 2 / (2 * τ) + ‖v‖ ^ 2 / (2 * σ)) := by
+        ⟪K u, v⟫ ≤ Real.sqrt (τ * σ) * L * (‖u‖ ^ 2 / (2 * τ) + ‖v‖ ^ 2 / (2 * σ)) := by
     intro E F _ _ _ _ K τ σ L hτ hσ hL hK u v
-    have hcs : ⟪K u, v⟫_ℝ ≤ L * ‖u‖ * ‖v‖ := by
-      calc ⟪K u, v⟫_ℝ ≤ ‖K u‖ * ‖v‖ := real_inner_le_norm _ _
+    have hcs : ⟪K u, v⟫ ≤ L * ‖u‖ * ‖v‖ := by
+      calc ⟪K u, v⟫ ≤ ‖K u‖ * ‖v‖ := real_inner_le_norm _ _
         _ ≤ (L * ‖u‖) * ‖v‖ := mul_le_mul_of_nonneg_right (hK u) (norm_nonneg v)
     have hsq : 0 ≤ (‖u‖ / Real.sqrt τ - ‖v‖ / Real.sqrt σ) ^ 2 := sq_nonneg _
     have hst : Real.sqrt τ ^ 2 = τ := Real.sq_sqrt hτ.le
@@ -1316,9 +1318,9 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
       [NormedAddCommGroup F] [InnerProductSpace ℝ F]
       (K : E →ₗ[ℝ] F) (τ L : ℝ), 0 < τ → 0 ≤ L →
       (∀ u, ‖K u‖ ≤ L * ‖u‖) →
-      ∀ (u : E) (v : F), ⟪K u, v⟫_ℝ ≤ ‖u‖ ^ 2 / (2 * τ) + τ * L ^ 2 * ‖v‖ ^ 2 / 2 := by
+      ∀ (u : E) (v : F), ⟪K u, v⟫ ≤ ‖u‖ ^ 2 / (2 * τ) + τ * L ^ 2 * ‖v‖ ^ 2 / 2 := by
     intro E F _ _ _ _ K τ L hτ hL hK u v
-    have hcs : ⟪K u, v⟫_ℝ ≤ L * ‖u‖ * ‖v‖ :=
+    have hcs : ⟪K u, v⟫ ≤ L * ‖u‖ * ‖v‖ :=
       le_trans (real_inner_le_norm _ _) (mul_le_mul_of_nonneg_right (hK u) (norm_nonneg v))
     have hsq : 0 ≤ (‖u‖ - τ * L * ‖v‖) ^ 2 := sq_nonneg _
     have hmul : 2 * τ * (L * ‖u‖ * ‖v‖) ≤ ‖u‖ ^ 2 + τ ^ 2 * L ^ 2 * ‖v‖ ^ 2 := by nlinarith
@@ -1327,7 +1329,7 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
       field_simp [hτ.ne'] at hdiv ⊢; linarith
     exact le_trans hcs hfin
   have hthree : ∀ {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (a b c : V),
-      2 * ⟪a - b, b - c⟫_ℝ = ‖a - c‖ ^ 2 - ‖b - c‖ ^ 2 - ‖b - a‖ ^ 2 := by
+      2 * ⟪a - b, b - c⟫ = ‖a - c‖ ^ 2 - ‖b - c‖ ^ 2 - ‖b - a‖ ^ 2 := by
     intro V _ _ a b c
     have h1 : ‖a - c‖ ^ 2 = ‖(a - b) + (b - c)‖ ^ 2 := by congr 1; abel
     rw [h1, norm_add_sq_real, norm_sub_rev b a]; ring
@@ -1345,7 +1347,7 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
         hKx0, show Real.sqrt (σ / τ) / L * (L * ‖x0‖) = Real.sqrt (σ / τ) * ‖x0‖ by
           field_simp [hL.ne'],
         mul_pow, Real.sq_sqrt (div_pos hσ hτ).le]
-    have hin : ⟪K x0, (Real.sqrt (σ / τ) / L) • K x0⟫_ℝ = Real.sqrt (σ / τ) * L * ‖x0‖ ^ 2 := by
+    have hin : ⟪K x0, (Real.sqrt (σ / τ) / L) • K x0⟫ = Real.sqrt (σ / τ) * L * ‖x0‖ ^ 2 := by
       rw [inner_smul_right, real_inner_self_eq_norm_sq, hKx0]; field_simp [hL.ne']; ring
     rw [hsn, hin]
     have hsqrt_gt : 1 < Real.sqrt (τ * σ) * L := by
@@ -1371,7 +1373,7 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
       nlinarith [mul_nonneg (Real.sqrt_nonneg (τ * σ)) hL]
     let Δx : ℕ → E := fun k => if k = 0 then 0 else x k - x (k - 1)
     let Φ : ℕ → ℝ := fun k =>
-      ‖x k - u‖ ^ 2 / (2 * τ) + ‖y k - v‖ ^ 2 / (2 * σ) + ⟪K (Δx k), y k - v⟫_ℝ
+      ‖x k - u‖ ^ 2 / (2 * τ) + ‖y k - v‖ ^ 2 / (2 * σ) + ⟪K (Δx k), y k - v⟫
     have hstep : ∀ k < T,
         saddleLag g fConj K (x (k + 1)) v - saddleLag g fConj K u (y (k + 1)) ≤
           (Φ k - Φ (k + 1)) -
@@ -1389,31 +1391,31 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
       rw [hxk_bar, inner_add_left, inner_smul_left] at hyk
       rw [inner_sub_left, inner_smul_left] at hxk
       simp only [conj_trivial] at hyk hxk
-      have hy3 : (1 / σ) * ⟪y k - y (k + 1), y (k + 1) - v⟫_ℝ =
+      have hy3 : (1 / σ) * ⟪y k - y (k + 1), y (k + 1) - v⟫ =
           (‖y k - v‖ ^ 2 - ‖y (k + 1) - v‖ ^ 2 - ‖y (k + 1) - y k‖ ^ 2) / (2 * σ) := by
         have := hthree (y k) (y (k + 1)) v; field_simp [hσ.ne']; linarith
-      have hx3 : (1 / τ) * ⟪x k - x (k + 1), x (k + 1) - u⟫_ℝ =
+      have hx3 : (1 / τ) * ⟪x k - x (k + 1), x (k + 1) - u⟫ =
           (‖x k - u‖ ^ 2 - ‖x (k + 1) - u‖ ^ 2 - ‖x (k + 1) - x k‖ ^ 2) / (2 * τ) := by
         have := hthree (x k) (x (k + 1)) u; field_simp [hτ.ne']; linarith
       rw [hy3] at hyk
       rw [hx3, ← hadj (x (k + 1) - u) (y (k + 1))] at hxk
-      have hK_alg : ⟪K (x (k + 1)), v⟫_ℝ - ⟪K u, y (k + 1)⟫_ℝ -
-          ⟪K (x (k + 1) - u), y (k + 1)⟫_ℝ + ⟪K (x k + Δx k), y (k + 1) - v⟫_ℝ =
-          ⟪K (Δx k), y k - v⟫_ℝ - ⟪K (x (k + 1) - x k), y (k + 1) - v⟫_ℝ +
-            ⟪K (Δx k), y (k + 1) - y k⟫_ℝ := by
+      have hK_alg : ⟪K (x (k + 1)), v⟫ - ⟪K u, y (k + 1)⟫ -
+          ⟪K (x (k + 1) - u), y (k + 1)⟫ + ⟪K (x k + Δx k), y (k + 1) - v⟫ =
+          ⟪K (Δx k), y k - v⟫ - ⟪K (x (k + 1) - x k), y (k + 1) - v⟫ +
+            ⟪K (Δx k), y (k + 1) - y k⟫ := by
         have h1 : y (k + 1) - v = (y k - v) + (y (k + 1) - y k) := by abel
         have h2 : x (k + 1) - u = x (k + 1) - u := rfl
         rw [map_add, inner_add_left, map_sub, inner_sub_left]
-        rw [show ⟪K (Δx k), y (k + 1) - v⟫_ℝ =
-            ⟪K (Δx k), y k - v⟫_ℝ + ⟪K (Δx k), y (k + 1) - y k⟫_ℝ by
+        rw [show ⟪K (Δx k), y (k + 1) - v⟫ =
+            ⟪K (Δx k), y k - v⟫ + ⟪K (Δx k), y (k + 1) - y k⟫ by
               rw [h1, inner_add_right]]
-        rw [show ⟪K (x k), y (k + 1) - v⟫_ℝ = -⟪K (x k), v - y (k + 1)⟫_ℝ by
+        rw [show ⟪K (x k), y (k + 1) - v⟫ = -⟪K (x k), v - y (k + 1)⟫ by
               rw [← inner_neg_right, neg_sub]]
-        rw [show ⟪K (x (k + 1)), v⟫_ℝ - ⟪K u, y (k + 1)⟫_ℝ -
-              (⟪K (x (k + 1)), y (k + 1)⟫_ℝ - ⟪K u, y (k + 1)⟫_ℝ) =
-              ⟪K (x (k + 1)), v - y (k + 1)⟫_ℝ by rw [inner_sub_right]; ring]
-        rw [show ⟪K (x (k + 1) - x k), y (k + 1) - v⟫_ℝ =
-              -⟪K (x (k + 1)) - K (x k), v - y (k + 1)⟫_ℝ by
+        rw [show ⟪K (x (k + 1)), v⟫ - ⟪K u, y (k + 1)⟫ -
+              (⟪K (x (k + 1)), y (k + 1)⟫ - ⟪K u, y (k + 1)⟫) =
+              ⟪K (x (k + 1)), v - y (k + 1)⟫ by rw [inner_sub_right]; ring]
+        rw [show ⟪K (x (k + 1) - x k), y (k + 1) - v⟫ =
+              -⟪K (x (k + 1)) - K (x k), v - y (k + 1)⟫ by
                 rw [map_sub, ← inner_neg_right, neg_sub]]
         rw [inner_sub_left]; ring
       have hK_bd := hK_amgm K τ σ L hτ hσ hL hK (Δx k) (y (k + 1) - y k)
@@ -1463,7 +1465,7 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
       Finset.sum_nonneg fun k _ => mul_nonneg (by linarith) (by positivity)
     have hΦ0 : Φ 0 = ‖x 0 - u‖ ^ 2 / (2 * τ) + ‖y 0 - v‖ ^ 2 / (2 * σ) := by
       simp [Φ, Δx]
-    have hcross : -⟪K (Δx T), y T - v⟫_ℝ ≤
+    have hcross : -⟪K (Δx T), y T - v⟫ ≤
         ‖Δx T‖ ^ 2 / (2 * τ) + τ * σ * L ^ 2 * (‖y T - v‖ ^ 2 / (2 * σ)) := by
       have := hK_amgm2 K τ L hτ hL hK (-Δx T) (y T - v)
       rw [map_neg, inner_neg_left, norm_neg] at this
@@ -1490,11 +1492,11 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
         (1 / (T : ℝ)) * ∑ k ∈ Finset.range T, fConj (y (k + 1)) := by
       rw [Finset.smul_sum, Finset.mul_sum]
       exact hf.map_sum_le hw_nn hw_sum (fun _ _ => Set.mem_univ _)
-    have hKx_avg : ⟪K ((1 / (T : ℝ)) • ∑ k ∈ Finset.range T, x (k + 1)), v⟫_ℝ =
-        (1 / (T : ℝ)) * ∑ k ∈ Finset.range T, ⟪K (x (k + 1)), v⟫_ℝ := by
+    have hKx_avg : ⟪K ((1 / (T : ℝ)) • ∑ k ∈ Finset.range T, x (k + 1)), v⟫ =
+        (1 / (T : ℝ)) * ∑ k ∈ Finset.range T, ⟪K (x (k + 1)), v⟫ := by
       rw [map_smul, map_sum, inner_smul_left, sum_inner]; simp
-    have hKy_avg : ⟪K u, (1 / (T : ℝ)) • ∑ k ∈ Finset.range T, y (k + 1)⟫_ℝ =
-        (1 / (T : ℝ)) * ∑ k ∈ Finset.range T, ⟪K u, y (k + 1)⟫_ℝ := by
+    have hKy_avg : ⟪K u, (1 / (T : ℝ)) • ∑ k ∈ Finset.range T, y (k + 1)⟫ =
+        (1 / (T : ℝ)) * ∑ k ∈ Finset.range T, ⟪K u, y (k + 1)⟫ := by
       rw [inner_smul_right, inner_sum]
     have hlag_le : saddleLag g fConj K ((1 / (T : ℝ)) • ∑ k ∈ Finset.range T, x (k + 1)) v -
         saddleLag g fConj K u ((1 / (T : ℝ)) • ∑ k ∈ Finset.range T, y (k + 1)) ≤
@@ -1502,10 +1504,10 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
           (saddleLag g fConj K (x (k + 1)) v - saddleLag g fConj K u (y (k + 1))) := by
       unfold saddleLag
       rw [hKx_avg, hKy_avg]
-      have : ∑ k ∈ Finset.range T, (g (x (k + 1)) + ⟪K (x (k + 1)), v⟫_ℝ - fConj v -
-            (g u + ⟪K u, y (k + 1)⟫_ℝ - fConj (y (k + 1)))) =
-          (∑ k ∈ Finset.range T, g (x (k + 1))) + (∑ k ∈ Finset.range T, ⟪K (x (k + 1)), v⟫_ℝ) -
-          (T : ℝ) * fConj v - (T : ℝ) * g u - (∑ k ∈ Finset.range T, ⟪K u, y (k + 1)⟫_ℝ) +
+      have : ∑ k ∈ Finset.range T, (g (x (k + 1)) + ⟪K (x (k + 1)), v⟫ - fConj v -
+            (g u + ⟪K u, y (k + 1)⟫ - fConj (y (k + 1)))) =
+          (∑ k ∈ Finset.range T, g (x (k + 1))) + (∑ k ∈ Finset.range T, ⟪K (x (k + 1)), v⟫) -
+          (T : ℝ) * fConj v - (T : ℝ) * g u - (∑ k ∈ Finset.range T, ⟪K u, y (k + 1)⟫) +
           (∑ k ∈ Finset.range T, fConj (y (k + 1))) := by
         simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const,
           Finset.card_range, nsmul_eq_mul]; ring
@@ -1542,9 +1544,9 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
     have hstep_w : ∀ k < T,
         w (k + 1) * ((1 + 2 * τ * μg) * (‖x (k + 1) - xStar‖ ^ 2 / (2 * τ)) +
           (1 + 2 * σ * μf) * (‖y (k + 1) - yStar‖ ^ 2 / (2 * σ)) +
-          ⟪K (Δx (k + 1)), y (k + 1) - yStar⟫_ℝ + ‖Δx (k + 1)‖ ^ 2 / (2 * τ)) ≤
+          ⟪K (Δx (k + 1)), y (k + 1) - yStar⟫ + ‖Δx (k + 1)‖ ^ 2 / (2 * τ)) ≤
         w (k + 1) * (‖x k - xStar‖ ^ 2 / (2 * τ) + ‖y k - yStar‖ ^ 2 / (2 * σ)) +
-          w k * ⟪K (Δx k), y k - yStar⟫_ℝ +
+          w k * ⟪K (Δx k), y k - yStar⟫ +
           w k * (Real.sqrt (τ * σ) * L * (‖Δx k‖ ^ 2 / (2 * τ))) := by
       intro k hk
       have hxk_bar : (if k = 0 then x 0 else x k + θ • (x k - x (k - 1))) = x k + θ • Δx k := by
@@ -1557,10 +1559,10 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
       rw [hxk_bar, inner_add_left, inner_smul_left] at hyk
       rw [inner_sub_left, inner_smul_left] at hxk
       simp only [conj_trivial] at hyk hxk
-      have hy3 : (1 / σ) * ⟪y k - y (k + 1), y (k + 1) - yStar⟫_ℝ =
+      have hy3 : (1 / σ) * ⟪y k - y (k + 1), y (k + 1) - yStar⟫ =
           (‖y k - yStar‖ ^ 2 - ‖y (k + 1) - yStar‖ ^ 2 - ‖y (k + 1) - y k‖ ^ 2) / (2 * σ) := by
         have := hthree (y k) (y (k + 1)) yStar; field_simp [hσ.ne']; linarith
-      have hx3 : (1 / τ) * ⟪x k - x (k + 1), x (k + 1) - xStar⟫_ℝ =
+      have hx3 : (1 / τ) * ⟪x k - x (k + 1), x (k + 1) - xStar⟫ =
           (‖x k - xStar‖ ^ 2 - ‖x (k + 1) - xStar‖ ^ 2 - ‖x (k + 1) - x k‖ ^ 2) / (2 * τ) := by
         have := hthree (x k) (x (k + 1)) xStar; field_simp [hτ.ne']; linarith
       rw [hy3] at hyk
@@ -1568,18 +1570,18 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
       have hsad : 0 ≤ saddleLag g fConj K (x (k + 1)) yStar -
           saddleLag g fConj K xStar (y (k + 1)) := by
         linarith [hsaddle (x (k + 1)) (y (k + 1))]
-      have hK_alg : ⟪K (x (k + 1)), yStar⟫_ℝ - ⟪K xStar, y (k + 1)⟫_ℝ -
-          ⟪K (x (k + 1) - xStar), y (k + 1)⟫_ℝ + ⟪K (x k), y (k + 1) - yStar⟫_ℝ +
-          ⟪K (θ • Δx k), y (k + 1) - yStar⟫_ℝ =
-          θ * ⟪K (Δx k), y k - yStar⟫_ℝ - ⟪K (x (k + 1) - x k), y (k + 1) - yStar⟫_ℝ +
-            θ * ⟪K (Δx k), y (k + 1) - y k⟫_ℝ := by
+      have hK_alg : ⟪K (x (k + 1)), yStar⟫ - ⟪K xStar, y (k + 1)⟫ -
+          ⟪K (x (k + 1) - xStar), y (k + 1)⟫ + ⟪K (x k), y (k + 1) - yStar⟫ +
+          ⟪K (θ • Δx k), y (k + 1) - yStar⟫ =
+          θ * ⟪K (Δx k), y k - yStar⟫ - ⟪K (x (k + 1) - x k), y (k + 1) - yStar⟫ +
+            θ * ⟪K (Δx k), y (k + 1) - y k⟫ := by
         have h1 : y (k + 1) - yStar = (y k - yStar) + (y (k + 1) - y k) := by abel
         rw [map_smul, inner_smul_left]; simp only [conj_trivial]
-        rw [show ⟪K (Δx k), y (k + 1) - yStar⟫_ℝ =
-            ⟪K (Δx k), y k - yStar⟫_ℝ + ⟪K (Δx k), y (k + 1) - y k⟫_ℝ by
+        rw [show ⟪K (Δx k), y (k + 1) - yStar⟫ =
+            ⟪K (Δx k), y k - yStar⟫ + ⟪K (Δx k), y (k + 1) - y k⟫ by
               rw [h1, inner_add_right]]
         rw [map_sub, inner_sub_left, inner_sub_right]
-        rw [show ⟪K (x k), y (k + 1) - yStar⟫_ℝ = ⟪K (x k), y (k + 1)⟫_ℝ - ⟪K (x k), yStar⟫_ℝ by
+        rw [show ⟪K (x k), y (k + 1) - yStar⟫ = ⟪K (x k), y (k + 1)⟫ - ⟪K (x k), yStar⟫ by
               rw [inner_sub_right]]
         ring
       have hK_bd := hK_amgm K τ σ L hτ hσ hL hK (Δx k) (y (k + 1) - y k)
@@ -1589,20 +1591,20 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
           2 * σ * μf * (‖y (k + 1) - yStar‖ ^ 2 / (2 * σ)) := by field_simp [hσ.ne']; ring
       have hraw : (1 + 2 * τ * μg) * (‖x (k + 1) - xStar‖ ^ 2 / (2 * τ)) +
           (1 + 2 * σ * μf) * (‖y (k + 1) - yStar‖ ^ 2 / (2 * σ)) +
-          ⟪K (Δx (k + 1)), y (k + 1) - yStar⟫_ℝ + ‖Δx (k + 1)‖ ^ 2 / (2 * τ) ≤
+          ⟪K (Δx (k + 1)), y (k + 1) - yStar⟫ + ‖Δx (k + 1)‖ ^ 2 / (2 * τ) ≤
           ‖x k - xStar‖ ^ 2 / (2 * τ) + ‖y k - yStar‖ ^ 2 / (2 * σ) +
-          θ * ⟪K (Δx k), y k - yStar⟫_ℝ +
+          θ * ⟪K (Δx k), y k - yStar⟫ +
           θ * (Real.sqrt (τ * σ) * L * (‖Δx k‖ ^ 2 / (2 * τ))) := by
         unfold saddleLag at hsad
         rw [hdx_succ]
         have hy_drop : 0 ≤ (1 - θ * Real.sqrt (τ * σ) * L) * (‖y (k + 1) - y k‖ ^ 2 / (2 * σ)) :=
           mul_nonneg (by nlinarith) (by positivity)
-        have hθ_bd : θ * ⟪K (Δx k), y (k + 1) - y k⟫_ℝ ≤
+        have hθ_bd : θ * ⟪K (Δx k), y (k + 1) - y k⟫ ≤
             θ * Real.sqrt (τ * σ) * L * (‖Δx k‖ ^ 2 / (2 * τ) + ‖y (k + 1) - y k‖ ^ 2 / (2 * σ)) := by
           nlinarith [hK_bd, hθ0]
         linarith [hyk, hxk, hsad, hK_alg, hθ_bd, hsc_x, hsc_y, hy_drop]
       have hmul := mul_le_mul_of_nonneg_left hraw (hw_pos (k + 1)).le
-      have hc1 : w (k + 1) * (θ * ⟪K (Δx k), y k - yStar⟫_ℝ) = w k * ⟪K (Δx k), y k - yStar⟫_ℝ := by
+      have hc1 : w (k + 1) * (θ * ⟪K (Δx k), y k - yStar⟫) = w k * ⟪K (Δx k), y k - yStar⟫ := by
         rw [← mul_assoc, hw_mul_θ k]
       have hc2 : w (k + 1) * (θ * (Real.sqrt (τ * σ) * L * (‖Δx k‖ ^ 2 / (2 * τ)))) =
           w k * (Real.sqrt (τ * σ) * L * (‖Δx k‖ ^ 2 / (2 * τ))) := by
@@ -1611,7 +1613,7 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
     have hind : ∀ m : ℕ, 1 ≤ m → m ≤ T →
         w m * ((1 + 2 * τ * μg) * (‖x m - xStar‖ ^ 2 / (2 * τ)) +
           (1 + 2 * σ * μf) * (‖y m - yStar‖ ^ 2 / (2 * σ)) +
-          ⟪K (Δx m), y m - yStar⟫_ℝ + ‖Δx m‖ ^ 2 / (2 * τ)) ≤
+          ⟪K (Δx m), y m - yStar⟫ + ‖Δx m‖ ^ 2 / (2 * τ)) ≤
         w 1 * (‖x 0 - xStar‖ ^ 2 / (2 * τ) + ‖y 0 - yStar‖ ^ 2 / (2 * σ)) := by
       intro m hm1 hmT
       induction m with
@@ -1640,7 +1642,7 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
           have hyn : 0 ≤ ‖y k - yStar‖ ^ 2 / (2 * σ) := by positivity
           nlinarith [hsk, ihk, hx_up, hy_up, hdx_up, hxn, hyn]
     have hT_ineq := hind T hT (le_refl T)
-    have hcross : -⟪K (Δx T), y T - yStar⟫_ℝ ≤
+    have hcross : -⟪K (Δx T), y T - yStar⟫ ≤
         ‖Δx T‖ ^ 2 / (2 * τ) + τ * σ * L ^ 2 * (‖y T - yStar‖ ^ 2 / (2 * σ)) := by
       have := hK_amgm2 K τ L hτ hL hK (-Δx T) (y T - yStar)
       rw [map_neg, inner_neg_left, norm_neg] at this
@@ -1766,10 +1768,10 @@ theorem monge_kantorovich_assignment_and_birkhoff :
           rcases le_total (assignCost C (M53.permMat p.2)) (assignCost C (M53.permMat σ)) with hle | hle
           · refine ⟨p.2, ?_⟩
             simp only [List.map_cons, List.sum_cons] at hσ ⊢
-            nlinarith
+            nlinarith [hle, hp_nn, hq_nn, hσ]
           · refine ⟨σ, ?_⟩
             simp only [List.map_cons, List.sum_cons] at hσ ⊢
-            nlinarith
+            nlinarith [hle, hp_nn, hq_nn, hσ]
     have hne : ws ≠ [] := by
       intro h; rw [h] at hwsum; norm_num at hwsum
     obtain ⟨σ, hσ⟩ := hmin_exists ws hne hwpos
@@ -1907,7 +1909,7 @@ theorem selfconc_bregman_pdhg_assign_o56_witness :
       intro i; fin_cases i <;> simp [A, b, dotProduct, Fin.sum_univ_two] <;> norm_num
     have hne : (![1 / 2, 0] : Fin 2 → ℝ) ≠ ![0, 0] := by
       intro h; have := congrFun h 0; norm_num at this
-    have hT1 := (multidim_self_concordant_newton_and_barrier.{0}).2.2.2 A b ![0, 0] hx
+    have hT1 := (multidim_self_concordant_newton_and_barrier).2.2.2 A b ![0, 0] hx
     refine ⟨by simp [polyBarrier, A, b, dotProduct, Fin.sum_univ_four, Fin.sum_univ_two],
       hgrad, hhess, hT1.2.1 hrank, hT1.2.2 hrank hgrad ![1 / 2, 0] hy hne⟩
   · -- (2) d = 8, T = 100 EG vs OGD
@@ -1935,7 +1937,8 @@ theorem selfconc_bregman_pdhg_assign_o56_witness :
     have hsum : (∑ i : Fin 3, u i) + (∑ j : Fin 3, v j) = 5 := by
       simp [u, v, Fin.sum_univ_three]; norm_num
     have hcost : assignCost C (M53.permMat σ) = 5 := by
-      simp [assignCost, C, M53.permMat, σ, Fin.sum_univ_three]; norm_num
+      simp [assignCost, C, M53.permMat, σ, Fin.sum_univ_three,
+        Equiv.swap_apply_of_ne_of_ne (by decide : (2 : Fin 3) ≠ 0) (by decide : (2 : Fin 3) ≠ 1)]; norm_num
     refine ⟨hfeas, hsum, hcost, fun P hP => ?_⟩
     have hw := ((monge_kantorovich_assignment_and_birkhoff).1 C P u v hP hfeas).1
     linarith
