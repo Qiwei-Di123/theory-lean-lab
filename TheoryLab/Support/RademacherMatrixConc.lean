@@ -53,7 +53,7 @@ theorem sgnB_subgaussian_mgf {d : ℕ} (v : Fin d → ℝ) (s : ℝ) :
     congr 2
     refine Finset.sum_congr rfl fun j _ => ?_
     simp only [e, Equiv.coe_fn_mk, sgnB, TheoryLab.NNSubRiemannian.A52.rSign]
-    cases r j <;> simp
+    cases h : r j <;> simp [h]
   rw [hsum]
   have hm := TheoryLab.NNSubRiemannian.A52.rademacher_subgaussian_mgf v s
   exact hm.1.le.trans hm.2
@@ -138,7 +138,7 @@ lemma exp_le_one_add_add_half_sq_exp_abs (r : ℝ) :
     let g : ℝ → ℝ := fun x => 1 + x + (x ^ 2 / 2) * Real.exp x - Real.exp x
     let g' : ℝ → ℝ := fun x => 1 + (x + x ^ 2 / 2 - 1) * Real.exp x
     have hg_d : ∀ x, HasDerivAt g (g' x) x := fun x => by
-      have h1 : HasDerivAt (fun u : ℝ => 1 + u) 1 x := (hasDerivAt_const x 1).add (hasDerivAt_id x)
+      have h1 : HasDerivAt (fun u : ℝ => 1 + u) 1 x := by simpa using (hasDerivAt_const x (1 : ℝ)).add (hasDerivAt_id x)
       have h2 : HasDerivAt (fun u : ℝ => u ^ 2 / 2) x x := by
         convert (hasDerivAt_pow 2 x).div_const 2 using 1; ring
       convert (h1.add (h2.mul (Real.hasDerivAt_exp x))).sub (Real.hasDerivAt_exp x) using 1
@@ -244,6 +244,9 @@ theorem rademacher_exp_sq_le {d : ℕ} (v : Fin d → ℝ) (hv : ∑ j : Fin d, 
       (Real.sqrt (2 * Real.pi))⁻¹ *
         ∫ g : ℝ, Real.exp (-(g ^ 2 / 2)) *
           bExp (fun x => Real.exp ((c * g) * ∑ j : Fin d, v j * sgnB (x j))) := by
+    have hb : ∀ g : ℝ, bExp (fun x => Real.exp ((c * g) * ∑ j : Fin d, v j * sgnB (x j))) =
+        ((2 : ℝ) ^ d)⁻¹ * ∑ x : Fin d → Bool, Real.exp ((c * g) * ∑ j : Fin d, v j * sgnB (x j)) := fun _ => rfl
+    simp_rw [hb]
     unfold bExp
     simp_rw [← hlin]
     rw [← Finset.mul_sum, ← MeasureTheory.integral_finset_sum Finset.univ (fun x _ => hint_x x)]
@@ -332,7 +335,7 @@ theorem rademacher_quad_subexp_mgf {d : ℕ} (v : Fin d → ℝ) (hv : ∑ j : F
             refine Finset.sum_congr rfl fun k _ => by simp [bInner_walsh, sq]
   have hμ_abs : |μ| ≤ 1 := by
     calc |μ| ≤ bExp (fun x => |χ x * u x ^ 2|) := by
-            unfold bExp; rw [abs_mul, abs_of_nonneg (by positivity)]
+            unfold bExp; dsimp only; rw [abs_mul, abs_of_nonneg (by positivity)]
             exact mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)
       _ = bExp (fun x => u x ^ 2) := by
             congr 1; funext x; rw [abs_mul, hχ x, one_mul, abs_of_nonneg (sq_nonneg _)]
@@ -341,8 +344,8 @@ theorem rademacher_quad_subexp_mgf {d : ℕ} (v : Fin d → ℝ) (hv : ∑ j : F
     change bExp (fun x => χ x * u x ^ 2 - μ) = 0
     unfold bExp
     simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_pi,
-      Fintype.card_bool, Finset.prod_const, Finset.card_fin, nsmul_eq_mul, Nat.cast_pow,
-      Nat.cast_ofNat, mul_sub]
+      Fintype.card_bool, Finset.prod_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+      Nat.cast_pow, Nat.cast_ofNat, mul_sub]
     have h2ne : (2 : ℝ) ^ d ≠ 0 := by positivity
     change μ - ((2 : ℝ) ^ d)⁻¹ * ((2 : ℝ) ^ d * μ) = 0
     field_simp [h2ne]; ring
@@ -373,8 +376,10 @@ theorem rademacher_quad_subexp_mgf {d : ℕ} (v : Fin d → ℝ) (hv : ∑ j : F
         mul_le_mul hs hZ_abs (abs_nonneg _) (by norm_num)
       linarith
     have he18 : Real.exp (1 / 8 : ℝ) ≤ 2 := by
-      have h1 : Real.exp (1 / 8 : ℝ) ≤ Real.exp 1 := Real.exp_le_exp.mpr (by norm_num)
-      linarith [Real.exp_one_lt_d9]
+      have h := Real.exp_bound (show |(1 / 8 : ℝ)| ≤ 1 by norm_num) (n := 2) (by norm_num)
+      have hb := (abs_le.mp h).2
+      norm_num [Finset.sum_range_succ, Nat.factorial] at hb
+      linarith
     have hsqrt2 : (1 : ℝ) ≤ 1024 / (514 * Real.sqrt 2) := by
       have hs2 : Real.sqrt 2 ≤ 3 / 2 := by
         have : (2 : ℝ) ≤ (3 / 2 : ℝ) ^ 2 := by norm_num
@@ -387,8 +392,8 @@ theorem rademacher_quad_subexp_mgf {d : ℕ} (v : Fin d → ℝ) (hv : ∑ j : F
           mul_le_mul hZ_sq hexp_sZ (Real.exp_pos _).le (by positivity)
       _ ≤ (256 * Real.exp ((1 / 8 : ℝ) * u x ^ 2) + Real.exp ((1 / 8 : ℝ) * u x ^ 2)) *
             (2 * Real.exp ((1 / 8 : ℝ) * u x ^ 2)) := by
-          have he1 : 1 ≤ Real.exp ((1 / 8 : ℝ) * u x ^ 2) := by
-            linarith [Real.add_one_le_exp ((1 / 8 : ℝ) * u x ^ 2)]
+          have he1 : 1 ≤ Real.exp ((1 / 8 : ℝ) * u x ^ 2) :=
+            Real.one_le_exp (by positivity)
           refine mul_le_mul (by linarith) ?_ (by positivity) (by positivity)
           exact mul_le_mul_of_nonneg_right he18 (Real.exp_pos _).le
       _ = 514 * Real.exp ((1 / 4 : ℝ) * u x ^ 2) := by
@@ -433,7 +438,7 @@ theorem rademacher_quad_subexp_mgf {d : ℕ} (v : Fin d → ℝ) (hv : ∑ j : F
             mul_le_mul_of_nonneg_left h14 (by positivity)
           nlinarith [sq_nonneg s]
       _ = 1 + 1024 * s ^ 2 := by
-          rw [div_mul_cancel₀ _ (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne']
+          field_simp [(Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne']
   exact hstep1.trans (by linarith [Real.add_one_le_exp (1024 * s ^ 2)])
 
 /-- Existence of an internal `1/4`-cover of the closed unit ball in `ℝ^d` with `card ≤ 9^d`,
@@ -451,13 +456,29 @@ theorem exists_ball_quarter_net (d : ℕ) :
   rw [hnorm] at hcov_le
   have hne : {k : ℕ | ∃ T : Finset (EuclideanSpace ℝ (Fin d)),
       TheoryLab.NNSubRiemannian.M54.IsInternalEpsCover B T (1 / 4) ∧ T.card = k}.Nonempty := by
-    have hcomp : CompactSpace B := isCompact_iff_compactSpace.mp (isCompact_closedBall 0 1)
+    classical
     have htb : TotallyBounded B := (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin d)) 1).totallyBounded
-    rcases (totallyBounded_iff_subset.mp htb) (1 / 4) (by norm_num) with ⟨T, hTB, hTfin, hTcov⟩
-    refine ⟨hTfin.toFinset.card, hTfin.toFinset, ⟨fun t ht => hTB (hTfin.mem_toFinset.mp ht), ?_⟩, rfl⟩
-    intro x hx
-    rcases Set.mem_iUnion₂.mp (hTcov hx) with ⟨t, ht, hdist⟩
-    exact ⟨t, hTfin.mem_toFinset.mpr ht, (Metric.mem_ball.mp hdist).le⟩
+    rcases Metric.totallyBounded_iff.mp htb (1 / 8) (by norm_num) with ⟨T, hTfin, hTcov⟩
+    let pick : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) := fun t =>
+      if h : (B ∩ Metric.ball t (1 / 8)).Nonempty then h.choose else 0
+    let Tint : Finset (EuclideanSpace ℝ (Fin d)) := hTfin.toFinset.image pick
+    refine ⟨Tint.card, Tint, ⟨?_, ?_⟩, rfl⟩
+    · intro y hy
+      rcases Finset.mem_image.mp hy with ⟨t, _, rfl⟩
+      dsimp only [pick]
+      split_ifs with h
+      · exact h.choose_spec.1
+      · exact Metric.mem_closedBall_self (by norm_num)
+    · intro x hx
+      rcases Set.mem_iUnion₂.mp (hTcov hx) with ⟨t, ht, hxt⟩
+      have hne : (B ∩ Metric.ball t (1 / 8)).Nonempty := ⟨x, hx, hxt⟩
+      refine ⟨pick t, Finset.mem_image_of_mem pick (hTfin.mem_toFinset.mpr ht), ?_⟩
+      have hp : pick t ∈ B ∩ Metric.ball t (1 / 8) := by simp only [pick, dif_pos hne]; exact hne.choose_spec
+      have d1 : dist x t < 1 / 8 := Metric.mem_ball.mp hxt
+      have d2 : dist (pick t) t < 1 / 8 := Metric.mem_ball.mp hp.2
+      calc dist x (pick t) ≤ dist x t + dist t (pick t) := dist_triangle _ _ _
+        _ = dist x t + dist (pick t) t := by rw [dist_comm t (pick t)]
+        _ ≤ 1 / 4 := by linarith
   obtain ⟨T, hTcov, hTcard⟩ := Nat.sInf_mem hne
   refine ⟨T, hTcov, ?_⟩
   have hnat : TheoryLab.NNSubRiemannian.M54.intCovNum B (1 / 4) ≤ 9 ^ d := by
@@ -517,7 +538,7 @@ theorem symm_mat_opNorm_le_two_net {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ}
       |dotProduct x.ofLp (A.mulVec y.ofLp)| ≤ M * ‖x‖ * ‖y‖ := by
     intro x y
     have hsym_xy : dotProduct y.ofLp (A.mulVec x.ofLp) = dotProduct x.ofLp (A.mulVec y.ofLp) := by
-      have hAT : Aᵀ = A := by simpa [Matrix.IsHermitian, Matrix.conjTranspose] using hSymm
+      have hAT : A.transpose = A := by simpa [Matrix.IsHermitian, Matrix.conjTranspose] using hSymm
       rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hAT, dotProduct_comm]
     have hunit : ∀ a b : EuclideanSpace ℝ (Fin d), ‖a‖ = 1 → ‖b‖ = 1 →
         |dotProduct a.ofLp (A.mulVec b.ofLp)| ≤ M := by
@@ -526,7 +547,7 @@ theorem symm_mat_opNorm_le_two_net {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ}
           dotProduct (a + b).ofLp (A.mulVec (a + b).ofLp) -
           dotProduct (a - b).ofLp (A.mulVec (a - b).ofLp) := by
         have hba : dotProduct b.ofLp (A.mulVec a.ofLp) = dotProduct a.ofLp (A.mulVec b.ofLp) := by
-          have hAT : Aᵀ = A := by simpa [Matrix.IsHermitian, Matrix.conjTranspose] using hSymm
+          have hAT : A.transpose = A := by simpa [Matrix.IsHermitian, Matrix.conjTranspose] using hSymm
           rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hAT, dotProduct_comm]
         change 4 * _ = dotProduct (a.ofLp + b.ofLp) (A.mulVec (a.ofLp + b.ofLp)) -
           dotProduct (a.ofLp - b.ofLp) (A.mulVec (a.ofLp - b.ofLp))
@@ -575,7 +596,7 @@ theorem symm_mat_opNorm_le_two_net {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ}
     have hdu : ‖u₀ - v‖ ≤ 1 / 4 := by rwa [dist_eq_norm] at hdist
     have hsym_uv : dotProduct v.ofLp (A.mulVec (u₀ - v).ofLp) =
         dotProduct (u₀ - v).ofLp (A.mulVec v.ofLp) := by
-      have hAT : Aᵀ = A := by simpa [Matrix.IsHermitian, Matrix.conjTranspose] using hSymm
+      have hAT : A.transpose = A := by simpa [Matrix.IsHermitian, Matrix.conjTranspose] using hSymm
       rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hAT, dotProduct_comm]
     have hdiff : dotProduct u₀.ofLp (A.mulVec u₀.ofLp) - dotProduct v.ofLp (A.mulVec v.ofLp) =
         dotProduct (u₀ - v).ofLp (A.mulVec u₀.ofLp) + dotProduct v.ofLp (A.mulVec (u₀ - v).ofLp) := by
@@ -616,7 +637,7 @@ theorem symm_mat_opNorm_le_two_net {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ}
     let Au : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 (A.mulVec u)
     have hsq := hpol (WithLp.toLp 2 u) Au
     have hlhs : dotProduct u (A.mulVec (A.mulVec u)) = ∑ j : Fin d, (A.mulVec u) j ^ 2 := by
-      have hAT : Aᵀ = A := by simpa [Matrix.IsHermitian, Matrix.conjTranspose] using hSymm
+      have hAT : A.transpose = A := by simpa [Matrix.IsHermitian, Matrix.conjTranspose] using hSymm
       rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hAT]
       simp [dotProduct, sq]
     change |dotProduct u (A.mulVec (A.mulVec u))| ≤ _ at hsq
@@ -664,6 +685,7 @@ private lemma prod_bool_sum_pow {d n : ℕ} (f : (Fin d → Bool) → ℝ) :
 For any `d`, any `n ≥ 1`, any `χ : (Fin d → Bool) → ℝ` with `∀ x, |χ x| = 1`, and any
 `0 < ε ≤ 256`, the fraction of samples `S ∈ ({±1}^d)^n` where `‖empQuadMat χ S - expQuadMat χ‖_op > ε`
 is at most `2 * 9^d * exp(-n ε² / 16384)`. -/
+open Classical in
 theorem sample_quad_matrix_opNorm_tail {d n : ℕ} (hn : 1 ≤ n)
     (χ : (Fin d → Bool) → ℝ) (hχ : ∀ x, |χ x| = 1)
     {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 256) :
@@ -695,7 +717,7 @@ theorem sample_quad_matrix_opNorm_tail {d n : ℕ} (hn : 1 ≤ n)
       intro S
       have h1 : dotProduct v.ofLp ((empQuadMat χ S).mulVec v.ofLp) =
           (n : ℝ)⁻¹ * ∑ l : Fin n, χ (S l) * (∑ j : Fin d, v.ofLp j * sgnB (S l j)) ^ 2 := by
-        simp only [dotProduct, Matrix.mulVec, empQuadMat, Finset.mul_sum]
+        simp only [dotProduct, Matrix.mulVec, empQuadMat, Finset.mul_sum, Finset.sum_mul]
         calc ∑ i : Fin d, ∑ j : Fin d, ∑ l : Fin n,
               v.ofLp i * ((n : ℝ)⁻¹ * (χ (S l) * sgnB (S l i) * sgnB (S l j)) * v.ofLp j)
             = ∑ l : Fin n, (n : ℝ)⁻¹ * (χ (S l) *
@@ -711,7 +733,7 @@ theorem sample_quad_matrix_opNorm_tail {d n : ℕ} (hn : 1 ≤ n)
               congr 2; rw [sq, Finset.sum_mul]
               refine Finset.sum_congr rfl fun i _ => by rw [Finset.mul_sum]
       have h2 : dotProduct v.ofLp ((expQuadMat χ).mulVec v.ofLp) = μ := by
-        simp only [μ, dotProduct, Matrix.mulVec, expQuadMat, bExp, Finset.mul_sum]
+        simp only [μ, dotProduct, Matrix.mulVec, expQuadMat, bExp, Finset.mul_sum, Finset.sum_mul]
         calc ∑ i : Fin d, ∑ j : Fin d, ∑ x : Fin d → Bool,
               v.ofLp i * (((2 : ℝ) ^ d)⁻¹ * (χ x * sgnB (x i) * sgnB (x j)) * v.ofLp j)
             = ∑ x : Fin d → Bool, ((2 : ℝ) ^ d)⁻¹ * (χ x *
@@ -729,7 +751,7 @@ theorem sample_quad_matrix_opNorm_tail {d n : ℕ} (hn : 1 ≤ n)
       rw [Matrix.sub_mulVec, dotProduct_sub, h1, h2]
       rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
         mul_sub]
-      field_simp [hn_pos.ne']; ring
+      field_simp [hn_pos.ne']
     have hone : ∀ s : ℝ, |s| ≤ 1 / 8 → 0 ≤ s →
         ∀ sign : ℝ, sign = 1 ∨ sign = -1 →
         ((Finset.univ.filter (fun S : Fin n → Fin d → Bool =>
@@ -790,7 +812,7 @@ theorem sample_quad_matrix_opNorm_tail {d n : ℕ} (hn : 1 ≤ n)
       exact hm.trans_eq (by congr 1; ring)
     set s : ℝ := ε / 4096
     have hs_nn : 0 ≤ s := by positivity
-    have hs_abs : |s| ≤ 1 / 8 := by rw [abs_of_nonneg hs_nn]; linarith
+    have hs_abs : |s| ≤ 1 / 8 := by rw [abs_of_nonneg hs_nn]; simp only [s]; linarith
     have hp := hone s hs_abs hs_nn 1 (Or.inl rfl)
     have hn1 := hone s hs_abs hs_nn (-1) (Or.inr rfl)
     have hexp_eq : (n : ℝ) * (1024 * s ^ 2 - s * (ε / 2)) = -(n : ℝ) * ε ^ 2 / 16384 := by
