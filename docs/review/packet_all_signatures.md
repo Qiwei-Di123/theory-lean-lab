@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `main` @ `43f1ae4`, committed `2026-12-28 22:23:28 -0800`)
-- **Generated**: `2026-12-29 07:17 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 253 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `253` Lean files (`222,296` lines), **`1565`** public `theorem` declarations, **`853`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=34 (Architecture) | `O`=36 (Optimizers) | `D`=34 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=90
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `bc6b6cc`, committed `2026-12-29 10:07:41 +0000`)
+- **Generated**: `2026-12-29 10:12 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 255 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `255` Lean files (`224,163` lines), **`1577`** public `theorem` declarations, **`871`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=36 (Optimizers) | `D`=34 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=91
 
 ---
-## All 165 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 166 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (34 modules) ===
+## === Pillar `A` (35 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -7616,6 +7616,128 @@ theorem hopfield_memory_a46_witness :
       classicalHopfieldEnergy W (ξ2 0) = -1 ∧
       classicalHopfieldEnergy W (ξ2 0) - classicalHopfieldEnergy W sBad = -1 ∧
       (∀ i : Fin 4, localField (hebbianWeights ξ4) (ξ4 0) i = 0))
+
+```
+
+### `A35` — A35 (P0 Flagship #1, Stage 1): Training-Order Variance from Vertical Holonomy
+*File*: `TheoryLab/NNSubRiemannian/A35HolonomyOrderVariance.lean` (1299 lines | 7 theorems, 10 lemmas, 5 defs)
+
+```lean
+theorem eulerEpoch_sub_reverse_tendsto
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (Ys : List (E → E)) {θ₀ : E}
+    (hYs : ∀ Y ∈ Ys, DifferentiableAt ℝ Y θ₀) :
+    Filter.Tendsto
+      (fun η : ℝ => (η ^ 2)⁻¹ • (eulerEpoch Ys η θ₀ - eulerEpoch Ys.reverse η θ₀))
+      (nhdsWithin 0 {0}ᶜ) (nhds (pairBrackets Ys θ₀))
+
+theorem pairBrackets_ofFn_eq_sum_pairs {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
+    ∀ {N : ℕ} (Ys : Fin N → E → E) {θ₀ : E},
+      (∀ i : Fin N, DifferentiableAt ℝ (Ys i) θ₀) →
+      pairBrackets (List.ofFn Ys) θ₀ =
+        ∑ a : Fin N, ∑ c : Fin N, if a < c then lieBracket (Ys a) (Ys c) θ₀ else 0
+  | 0, _, _, _ => by simp [pairBrackets]
+  | n + 1, Ys, θ₀, hYs => by
+      rw [List.ofFn_succ, pairBrackets,
+        pairBrackets_ofFn_eq_sum_pairs (fun i : Fin n => Ys i.succ) (fun i => hYs i.succ)]
+      have hsf : sumFields (List.ofFn (fun i : Fin n => Ys i.succ)) =
+          fun x => ∑ i : Fin n, Ys i.succ x
+
+theorem nearestPoint_fderiv_eq_vertProj
+    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    {Φ : E → F} {P : E → E} {θ₀ : E}
+    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
+    (hsurj : Function.Surjective (fderiv ℝ Φ θ₀))
+    (hP0 : P θ₀ = θ₀)
+    (hP_diff : DifferentiableAt ℝ P θ₀)
+    (hP_mem : ∀ᶠ x in nhds θ₀, Φ (P x) = Φ θ₀)
+    (hP_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
+      Φ y = Φ θ₀ → ‖x - P x‖ ≤ ‖x - y‖) :
+    fderiv ℝ P θ₀ = (vertSpace Φ θ₀).starProjection
+
+theorem lossGradField_vertProj_lieBracket
+    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    {Φ : E → F} {ℓ₁ ℓ₂ : F → ℝ} {θ₀ : E}
+    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
+    (hℓ₁ : ContDiffAt ℝ 2 ℓ₁ (Φ θ₀)) (hℓ₂ : ContDiffAt ℝ 2 ℓ₂ (Φ θ₀)) :
+    vertProj Φ θ₀ (lieBracket (lossGradField Φ ℓ₁) (lossGradField Φ ℓ₂) θ₀) =
+      -(2 : ℝ) • vertCouplingMinus Φ θ₀ (-gradient ℓ₁ (Φ θ₀)) (-gradient ℓ₂ (Φ θ₀))
+
+theorem projected_epoch_reversal_holonomy_limit
+    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    {N : ℕ} {Φ : E → F} {P : E → E} {θ₀ : E}
+    (ℓ : Fin N → F → ℝ) (a b : F)
+    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
+    (hsurj : Function.Surjective (fderiv ℝ Φ θ₀))
+    (hℓ : ∀ i : Fin N, ContDiffAt ℝ 2 (ℓ i) (Φ θ₀))
+    (hP0 : P θ₀ = θ₀)
+    (hP_c1 : ContDiffAt ℝ 1 P θ₀)
+    (hP_mem : ∀ᶠ x in nhds θ₀, Φ (P x) = Φ θ₀)
+    (hP_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
+      Φ y = Φ θ₀ → ‖x - P x‖ ≤ ‖x - y‖)
+    (π : Equiv.Perm (Fin N)) :
+    let Fs : Fin N → E → E := fun i => lossGradField Φ (ℓ i)
+    let us : Fin N → F := fun i => -gradient (ℓ i) (Φ θ₀)
+    let bij : Fin N → Fin N → ℝ := fun i j => holonomyCoeff Φ θ₀ a b (us i) (us j)
+    Filter.Tendsto
+      (fun η : ℝ => (η ^ 2)⁻¹ *
+        (ntk2 Φ (P (eulerEpoch (permFields Fs π) η θ₀)) a b -
+         ntk2 Φ (P (eulerEpoch (permFields Fs (revOrder π)) η θ₀)) a b))
+      (nhdsWithin 0 {0}ᶜ)
+      (nhds (orderedPairSum bij π))
+
+theorem projected_epoch_order_variance_limit
+    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    {N : ℕ} (hN : 1 ≤ N) {Φ : E → F} {P : E → E} {θ₀ : E}
+    (ℓ : Fin N → F → ℝ) (a b : F)
+    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
+    (hsurj : Function.Surjective (fderiv ℝ Φ θ₀))
+    (hℓ : ∀ i : Fin N, ContDiffAt ℝ 2 (ℓ i) (Φ θ₀))
+    (hP0 : P θ₀ = θ₀)
+    (hP_c1 : ContDiffAt ℝ 1 P θ₀)
+    (hP_mem : ∀ᶠ x in nhds θ₀, Φ (P x) = Φ θ₀)
+    (hP_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
+      Φ y = Φ θ₀ → ‖x - P x‖ ≤ ‖x - y‖) :
+    let Fs : Fin N → E → E := fun i => lossGradField Φ (ℓ i)
+    let us : Fin N → F := fun i => -gradient (ℓ i) (Φ θ₀)
+    let bij : Fin N → Fin N → ℝ := fun i j => holonomyCoeff Φ θ₀ a b (us i) (us j)
+    let Δ : Equiv.Perm (Fin N) → ℝ → ℝ := fun π h =>
+      ntk2 Φ (P (eulerEpoch (permFields Fs π) (h / (N : ℝ)) θ₀)) a b -
+      ntk2 Φ (P (eulerEpoch (permFields Fs (revOrder π)) (h / (N : ℝ)) θ₀)) a b
+    Filter.Tendsto
+      (fun h : ℝ => (h ^ 4)⁻¹ * permUnifExpect N (fun π => (Δ π h) ^ 2))
+      (nhdsWithin 0 {0}ᶜ)
+      (nhds ((1 / (3 * (N : ℝ) ^ 4)) *
+        ((∑ i : Fin N, ∑ j : Fin N, if i < j then (bij i j) ^ 2 else 0) +
+         (∑ i : Fin N, (∑ j : Fin N, bij i j) ^ 2))))
+
+theorem tanh_unprojected_vs_projected_opposite_sign_witness :
+    let e₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun i => match i with | 0 => 1 | 1 => 0
+    let e₁ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun i => match i with | 0 => 0 | 1 => 1
+    let v₀ : EuclideanSpace ℝ (Fin 3) :=
+      WithLp.toLp 2 fun i => match i with | 0 => 1 | 1 => 0 | 2 => -(2 / 3 : ℝ)
+    let ℓ₁ : EuclideanSpace ℝ (Fin 2) → ℝ := fun y => (2⁻¹ : ℝ) * (y 0 - 1) ^ 2
+    let ℓ₂ : EuclideanSpace ℝ (Fin 2) → ℝ := fun y => (2⁻¹ : ℝ) * (y 1 - 3 / 2) ^ 2
+    let F₁ := lossGradField tanhWitnessPhi ℓ₁
+    let F₂ := lossGradField tanhWitnessPhi ℓ₂
+    let q : EuclideanSpace ℝ (Fin 3) → ℝ := fun θ => ntk2 tanhWitnessPhi θ e₀ e₀
+    ContDiff ℝ 2 tanhWitnessPhi ∧
+    v₀ ∈ vertSpace tanhWitnessPhi tanhWitnessPoint ∧
+    fderiv ℝ q tanhWitnessPoint
+      (lieBracket (horizField tanhWitnessPhi e₀) (horizField tanhWitnessPhi e₁) tanhWitnessPoint) = 0 ∧
+    fderiv ℝ q tanhWitnessPoint
+      (vertProj tanhWitnessPhi tanhWitnessPoint
+        (lieBracket (horizField tanhWitnessPhi e₀) (horizField tanhWitnessPhi e₁) tanhWitnessPoint)) = 9 / 13 ∧
+    fderiv ℝ q tanhWitnessPoint (lieBracket F₁ F₂ tanhWitnessPoint) = -(3 / 4 : ℝ) ∧
+    fderiv ℝ q tanhWitnessPoint
+      (vertProj tanhWitnessPhi tanhWitnessPoint (lieBracket F₁ F₂ tanhWitnessPoint)) = 9 / 13 ∧
+    holonomyCoeff tanhWitnessPhi tanhWitnessPoint e₀ e₀
+      (-gradient ℓ₁ (tanhWitnessPhi tanhWitnessPoint))
+      (-gradient ℓ₂ (tanhWitnessPhi tanhWitnessPoint)) = 9 / 13
 
 ```
 

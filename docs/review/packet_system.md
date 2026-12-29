@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `main` @ `43f1ae4`, committed `2026-12-28 22:23:28 -0800`)
-- **Generated**: `2026-12-29 07:17 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 253 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `253` Lean files (`222,296` lines), **`1565`** public `theorem` declarations, **`853`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=34 (Architecture) | `O`=36 (Optimizers) | `D`=34 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=90
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `bc6b6cc`, committed `2026-12-29 10:07:41 +0000`)
+- **Generated**: `2026-12-29 10:12 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 255 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `255` Lean files (`224,163` lines), **`1577`** public `theorem` declarations, **`871`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=36 (Optimizers) | `D`=34 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=91
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -235,7 +235,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`C05`** (13 thms): C05: Proposition 2 — Horizontal Curvature & Infinitesimal Holonomy Shift
 - **`C06`** (8 thms): C06: Proposition 3 — Mirror Descent / Hessian Integrability Obstruction
 
-#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (34 core modules)
+#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (35 core modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -270,6 +270,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A32`** (4 thms): A44 (`A-10` | New Level-2 Frontier: Mechanistic Interpretability, Superposition & Concept Erasure): — Welch Bo…
 - **`A33`** (4 thms): A45 (`A-11` | New Level-2 Frontier: Approximation Theory, Barron Spaces & Depth-Rate Separations): — Maurey–Ba…
 - **`A34`** (6 thms): A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence…
+- **`A35`** (7 thms): A35 (P0 Flagship #1, Stage 1): Training-Order Variance from Vertical Holonomy
 
 #### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (36 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
@@ -375,8 +376,8 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`M27`** (4 thms): M47 (`M-13` | NEW Level-2 Frontier: Statistical Estimation, Minimax Lower Bounds & Shrinkage Dominance)
 - **`M28`** (4 thms): M48 (`M-14` | NEW Level-2 Frontier: Martingales, Ville/E-Values & Sharp Concentration)
 
-### 📚 Shelf 2 — Supporting Math & Systems Library (41 unnumbered Support + 25 sealed `E` modules)
-- `TheoryLab/Support/` (41 unnumbered files: systems/serving accounting & classical math/CS utilities) + sealed linear matrix geometry `E01–E25` (25 files). Retained for `import` reuse (e.g., `BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`); stripped of `A/O/D/M` numbers.
+### 📚 Shelf 2 — Supporting Math & Systems Library (42 unnumbered Support + 25 sealed `E` modules)
+- `TheoryLab/Support/` (42 unnumbered files: systems/serving accounting & classical math/CS utilities) + sealed linear matrix geometry `E01–E25` (25 files). Retained for `import` reuse (e.g., `BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`); stripped of `A/O/D/M` numbers.
 
 ### 📦 Shelf 3 — Archived Boilerplate Stretch (`TheoryLab/Archive/`, 47 files — Collapsed)
 - Rounds 16–27 repetitive Jacobian/Muon/PAC/exp/log wrapper stretch moved out of `NNSubRiemannian/` and stripped of active sequence numbers. Kept compiled for import compatibility only.
@@ -385,305 +386,237 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
 
-### `O36` — O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)
-*File*: `TheoryLab/NNSubRiemannian/O36KKTSelfConcordanceAndFrankWolfe.lean` (1296 lines | 4 theorems, 7 lemmas, 6 defs)
+### `A35` — A35 (P0 Flagship #1, Stage 1): Training-Order Variance from Vertical Holonomy
+*File*: `TheoryLab/NNSubRiemannian/A35HolonomyOrderVariance.lean` (1299 lines | 7 theorems, 10 lemmas, 5 defs)
 
 ```lean
-theorem kkt_saddle_and_penalty_dichotomy :
-    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar : X) (lamStar : Fin m → ℝ),
-      IsKKTSaddle f g xStar lamStar ↔
-        (∀ i, g i xStar ≤ 0) ∧ (∀ i, 0 ≤ lamStar i) ∧
-        (∀ x lam, (∀ i, 0 ≤ lam i) →
-          lagrangian f g xStar lam ≤ lagrangian f g xStar lamStar ∧
-          lagrangian f g xStar lamStar ≤ lagrangian f g x lamStar)) ∧
-    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar : X) (lamStar : Fin m → ℝ),
-      IsKKTSaddle f g xStar lamStar →
-      (∀ x, (∀ i, g i x ≤ 0) → f xStar ≤ f x) ∧
-      (∀ x lam, (∀ i, g i x ≤ 0) → (∀ i, 0 ≤ lam i) →
-        lagrangian f g xStar lam ≤ f xStar ∧ f xStar ≤ f x)) ∧
-    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar : X) (lamStar : Fin m → ℝ)
-      (rho : ℝ),
-      IsKKTSaddle f g xStar lamStar →
-      (∀ i, lamStar i ≤ rho) →
-      (∀ x, exactL1Penalty f g rho xStar ≤ exactL1Penalty f g rho x) ∧
-      ((∀ i, lamStar i < rho) →
-        ∀ x, (∀ y, exactL1Penalty f g rho x ≤ exactL1Penalty f g rho y) →
-          (∀ i, g i x ≤ 0) ∧ f x = f xStar)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
-      (f : E → ℝ) (g : Fin m → E → ℝ) (xStar v : E) (df : ℝ) (dg : Fin m → ℝ),
-      (∀ i, g i xStar ≤ 0) →
-      HasDerivAt (fun t : ℝ => f (xStar + t • v)) df 0 →
-      (∀ i, HasDerivAt (fun t : ℝ => g i (xStar + t • v)) (dg i) 0) →
-      df < 0 →
-      ∀ rho : ℝ, ¬ ∀ x : E, quadL2Penalty f g rho xStar ≤ quadL2Penalty f g rho x) ∧
-    (∀ {X : Type*} {m : ℕ} (f : X → ℝ) (g : Fin m → X → ℝ) (xStar xRho : X)
-      (lamStar : Fin m → ℝ) (rho : ℝ),
-      0 < rho →
-      IsKKTSaddle f g xStar lamStar →
-      quadL2Penalty f g rho xRho ≤ quadL2Penalty f g rho xStar →
-      ∑ i : Fin m, (max 0 (g i xRho)) ^ 2 ≤ 4 * (∑ i : Fin m, (lamStar i) ^ 2) / rho ^ 2) ∧
-    (∀ a μ rho : ℝ, 0 < a → 0 ≤ μ → 0 < rho →
-      (∀ r : ℝ, r < a → ∀ M : ℝ, ∃ x : ℝ, 0 ≤ x ∧
-        exactL1Penalty (fun t => -a * t) (fun _ : Fin 1 => fun t => t) r x < M) ∧
-      (let xRho := a / (μ + rho)
-       0 < xRho ∧
-       (∀ x : ℝ,
-         quadL2Penalty (fun t => (μ / 2) * t ^ 2 - a * t) (fun _ : Fin 1 => fun t => t) rho xRho ≤
-         quadL2Penalty (fun t => (μ / 2) * t ^ 2 - a * t) (fun _ : Fin 1 => fun t => t) rho x)))
+theorem eulerEpoch_sub_reverse_tendsto
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (Ys : List (E → E)) {θ₀ : E}
+    (hYs : ∀ Y ∈ Ys, DifferentiableAt ℝ Y θ₀) :
+    Filter.Tendsto
+      (fun η : ℝ => (η ^ 2)⁻¹ • (eulerEpoch Ys η θ₀ - eulerEpoch Ys.reverse η θ₀))
+      (nhdsWithin 0 {0}ᶜ) (nhds (pairBrackets Ys θ₀))
 
-theorem self_concordant_barriers_and_newton :
-    IsSelfConcordant1D (fun x => -Real.log x) (fun x => -(x⁻¹)) (fun x => (x ^ 2)⁻¹)
-      (fun x => -2 * (x ^ 3)⁻¹) (Set.Ioi 0) ∧
-    (∀ {f f' f'' f''' g g' g'' g''' : ℝ → ℝ} {I : Set ℝ},
-      IsSelfConcordant1D f f' f'' f''' I →
-      IsSelfConcordant1D g g' g'' g''' I →
-      IsSelfConcordant1D (fun x => f x + g x) (fun x => f' x + g' x)
-        (fun x => f'' x + g'' x) (fun x => f''' x + g''' x) I) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
-      (a : Fin m → E) (b : Fin m → ℝ) (x y : E),
-      (∀ i, 0 < b i - inner ℝ (a i) x) →
-      (∑ i : Fin m, (inner ℝ (a i) (y - x) / (b i - inner ℝ (a i) x)) ^ 2) < 1 →
-      ∀ i, 0 < b i - inner ℝ (a i) y) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
-      (a : Fin m → E) (b : Fin m → ℝ) (x v : E) (I : Set ℝ),
-      (∀ t ∈ I, ∀ i, 0 < b i - inner ℝ (a i) (x + t • v)) →
-      (∃ i, inner ℝ (a i) v ≠ 0) →
-      IsSelfConcordant1D
-        (fun t => -∑ i : Fin m, Real.log (b i - inner ℝ (a i) (x + t • v)))
-        (fun t => ∑ i : Fin m, inner ℝ (a i) v / (b i - inner ℝ (a i) (x + t • v)))
-        (fun t => ∑ i : Fin m, (inner ℝ (a i) v / (b i - inner ℝ (a i) (x + t • v))) ^ 2)
-        (fun t => 2 * ∑ i : Fin m, (inner ℝ (a i) v / (b i - inner ℝ (a i) (x + t • v))) ^ 3) I) ∧
-    (∀ (f f' f'' f''' : ℝ → ℝ),
-      0 < f'' 0 →
-      let lam := |f' 0| / Real.sqrt (f'' 0)
-      let xPlus := -(1 / (1 + lam)) * (f' 0 / f'' 0)
-      IsSelfConcordant1D f f' f'' f''' (Set.uIcc 0 xPlus) →
-      f xPlus ≤ f 0 - scOmega lam) ∧
-    (∀ (f f' f'' f''' : ℝ → ℝ),
-      0 < f'' 0 →
-      let lam := |f' 0| / Real.sqrt (f'' 0)
-      let d := -f' 0 / f'' 0
-      lam < 1 →
-      IsSelfConcordant1D f f' f'' f''' (Set.uIcc 0 d) →
-      let lamPlus := |f' d| / Real.sqrt (f'' d)
-      lamPlus ≤ lam ^ 2 * (1 + lam) / (1 - lam) ∧
-      lam ^ 2 * (1 + lam) / (1 - lam) ≤ (lam / (1 - lam)) ^ 2 ∧
-      (0 < lam → lam < (3 - Real.sqrt 5) / 2 → lamPlus < lam)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
-      (f : E → ℝ) (gradF : E → E) (a : Fin m → E) (b : Fin m → ℝ)
-      (xMu x : E) (μ : ℝ),
-      0 < μ →
-      (∀ i, 0 < b i - inner ℝ (a i) xMu) →
-      (∀ i, inner ℝ (a i) x ≤ b i) →
-      f xMu + inner ℝ (gradF xMu) (x - xMu) ≤ f x →
-      gradF xMu + μ • ∑ i : Fin m, (1 / (b i - inner ℝ (a i) xMu)) • a i = 0 →
-      f xMu - f x ≤ (m : ℝ) * μ)
+theorem pairBrackets_ofFn_eq_sum_pairs {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
+    ∀ {N : ℕ} (Ys : Fin N → E → E) {θ₀ : E},
+      (∀ i : Fin N, DifferentiableAt ℝ (Ys i) θ₀) →
+      pairBrackets (List.ofFn Ys) θ₀ =
+        ∑ a : Fin N, ∑ c : Fin N, if a < c then lieBracket (Ys a) (Ys c) θ₀ else 0
+  | 0, _, _, _ => by simp [pairBrackets]
+  | n + 1, Ys, θ₀, hYs => by
+      rw [List.ofFn_succ, pairBrackets,
+        pairBrackets_ofFn_eq_sum_pairs (fun i : Fin n => Ys i.succ) (fun i => hYs i.succ)]
+      have hsf : sumFields (List.ofFn (fun i : Fin n => Ys i.succ)) =
+          fun x => ∑ i : Fin n, Ys i.succ x
 
-theorem frank_wolfe_rate_sparsity_and_lower_bound :
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (f : E → ℝ) (gradF : E → E) (C : Set E) (x s xStar : E),
-      xStar ∈ C →
-      f x + inner ℝ (gradF x) (xStar - x) ≤ f xStar →
-      (∀ y ∈ C, inner ℝ (gradF x) (x - y) ≤ inner ℝ (gradF x) (x - s)) →
-      f x - f xStar ≤ inner ℝ (gradF x) (x - s)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (f : E → ℝ) (gradF : E → E) (C : Set E) (x s : ℕ → E) (xStar : E) (L D : ℝ),
-      0 ≤ L → 0 ≤ D → xStar ∈ C →
-      (∀ t, x t ∈ C ∧ s t ∈ C) →
-      (∀ u ∈ C, ∀ v ∈ C, ‖u - v‖ ≤ D) →
-      (∀ u v, f v ≤ f u + inner ℝ (gradF u) (v - u) + (L / 2) * ‖v - u‖ ^ 2) →
-      (∀ u, f u + inner ℝ (gradF u) (xStar - u) ≤ f xStar) →
-      (∀ t, ∀ y ∈ C, inner ℝ (gradF (x t)) (x t - y) ≤ inner ℝ (gradF (x t)) (x t - s t)) →
-      (∀ t, x (t + 1) = (1 - 2 / ((t : ℝ) + 2)) • x t + (2 / ((t : ℝ) + 2)) • s t) →
-      ∀ T : ℕ, 1 ≤ T → f (x T) - f xStar ≤ 2 * L * D ^ 2 / ((T : ℝ) + 2)) ∧
-    (∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      (x s : ℕ → E) (γ : ℕ → ℝ),
-      (∀ t, 0 ≤ γ t ∧ γ t ≤ 1) →
-      (∀ t, x (t + 1) = (1 - γ t) • x t + γ t • s t) →
-      ∀ T : ℕ, ∃ (supp : Finset E) (w : E → ℝ),
-        supp.card ≤ T + 1 ∧
-        (∀ v ∈ supp, 0 ≤ w v) ∧
-        (∑ v ∈ supp, w v = 1) ∧
-        (∑ v ∈ supp, w v • v = x T)) ∧
-    (∀ (d k : ℕ) (S : Finset (Fin d)) (x : Fin d → ℝ),
-      S.card = k → 1 ≤ k → k ≤ d →
-      (∀ i, 0 ≤ x i) → (∑ i : Fin d, x i = 1) →
-      (∀ i, i ∉ S → x i = 0) →
-      ((d : ℝ) - (k : ℝ)) / (2 * (d : ℝ) * (k : ℝ)) ≤
-        (1 / 2 : ℝ) * ∑ i : Fin d, (x i - 1 / (d : ℝ)) ^ 2 ∧
-      (∀ T : ℕ, k ≤ T + 1 → 2 * (T + 1) ≤ d →
-        1 / (4 * ((T : ℝ) + 1)) ≤ (1 / 2 : ℝ) * ∑ i : Fin d, (x i - 1 / (d : ℝ)) ^ 2))
+theorem nearestPoint_fderiv_eq_vertProj
+    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    {Φ : E → F} {P : E → E} {θ₀ : E}
+    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
+    (hsurj : Function.Surjective (fderiv ℝ Φ θ₀))
+    (hP0 : P θ₀ = θ₀)
+    (hP_diff : DifferentiableAt ℝ P θ₀)
+    (hP_mem : ∀ᶠ x in nhds θ₀, Φ (P x) = Φ θ₀)
+    (hP_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
+      Φ y = Φ θ₀ → ‖x - P x‖ ≤ ‖x - y‖) :
+    fderiv ℝ P θ₀ = (vertSpace Φ θ₀).starProjection
 
-theorem kkt_sc_fw_o48_witness :
-    ((∀ x : ℝ, exactL1Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) 3 0 ≤
-        exactL1Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) 3 x) ∧
-     exactL1Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) 1 10 = -10 ∧
-     (∀ rho : ℝ, 0 < rho →
-       quadL2Penalty (fun t => -2 * t) (fun _ : Fin 1 => fun t => t) rho (2 / rho) = -2 / rho ∧
-       -2 / rho < 0)) ∧
-    (|-2 * ((1 / 2 : ℝ) ^ 3)⁻¹| = 2 * ((1 / 2 : ℝ) ^ 2)⁻¹ * Real.sqrt ((1 / 2 : ℝ) ^ 2)⁻¹ ∧
-     ((-Real.log 1 + 2 * 1) - (-Real.log (1 / 2) + 2 * (1 / 2)) = scOmega 1) ∧
-     ((1 / 4 : ℝ) ^ 2 * (1 + 1 / 4) / (1 - 1 / 4) < 1 / 4)) ∧
-    (∀ (S : Finset (Fin 8)) (x : Fin 8 → ℝ),
-      S.card ≤ 4 → 1 ≤ S.card →
-      (∀ i, 0 ≤ x i) → (∑ i : Fin 8, x i = 1) → (∀ i, i ∉ S → x i = 0) →
-      (1 / 16 : ℝ) ≤ (1 / 2 : ℝ) * ∑ i : Fin 8, (x i - 1 / 8) ^ 2 ∧
-      (2 * (1 : ℝ) * 2 / ((3 : ℝ) + 2) = 4 / 5))
+theorem lossGradField_vertProj_lieBracket
+    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    {Φ : E → F} {ℓ₁ ℓ₂ : F → ℝ} {θ₀ : E}
+    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
+    (hℓ₁ : ContDiffAt ℝ 2 ℓ₁ (Φ θ₀)) (hℓ₂ : ContDiffAt ℝ 2 ℓ₂ (Φ θ₀)) :
+    vertProj Φ θ₀ (lieBracket (lossGradField Φ ℓ₁) (lossGradField Φ ℓ₂) θ₀) =
+      -(2 : ℝ) • vertCouplingMinus Φ θ₀ (-gradient ℓ₁ (Φ θ₀)) (-gradient ℓ₂ (Φ θ₀))
+
+theorem projected_epoch_reversal_holonomy_limit
+    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    {N : ℕ} {Φ : E → F} {P : E → E} {θ₀ : E}
+    (ℓ : Fin N → F → ℝ) (a b : F)
+    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
+    (hsurj : Function.Surjective (fderiv ℝ Φ θ₀))
+    (hℓ : ∀ i : Fin N, ContDiffAt ℝ 2 (ℓ i) (Φ θ₀))
+    (hP0 : P θ₀ = θ₀)
+    (hP_c1 : ContDiffAt ℝ 1 P θ₀)
+    (hP_mem : ∀ᶠ x in nhds θ₀, Φ (P x) = Φ θ₀)
+    (hP_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
+      Φ y = Φ θ₀ → ‖x - P x‖ ≤ ‖x - y‖)
+    (π : Equiv.Perm (Fin N)) :
+    let Fs : Fin N → E → E := fun i => lossGradField Φ (ℓ i)
+    let us : Fin N → F := fun i => -gradient (ℓ i) (Φ θ₀)
+    let bij : Fin N → Fin N → ℝ := fun i j => holonomyCoeff Φ θ₀ a b (us i) (us j)
+    Filter.Tendsto
+      (fun η : ℝ => (η ^ 2)⁻¹ *
+        (ntk2 Φ (P (eulerEpoch (permFields Fs π) η θ₀)) a b -
+         ntk2 Φ (P (eulerEpoch (permFields Fs (revOrder π)) η θ₀)) a b))
+      (nhdsWithin 0 {0}ᶜ)
+      (nhds (orderedPairSum bij π))
+
+theorem projected_epoch_order_variance_limit
+    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    {N : ℕ} (hN : 1 ≤ N) {Φ : E → F} {P : E → E} {θ₀ : E}
+    (ℓ : Fin N → F → ℝ) (a b : F)
+    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
+    (hsurj : Function.Surjective (fderiv ℝ Φ θ₀))
+    (hℓ : ∀ i : Fin N, ContDiffAt ℝ 2 (ℓ i) (Φ θ₀))
+    (hP0 : P θ₀ = θ₀)
+    (hP_c1 : ContDiffAt ℝ 1 P θ₀)
+    (hP_mem : ∀ᶠ x in nhds θ₀, Φ (P x) = Φ θ₀)
+    (hP_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
+      Φ y = Φ θ₀ → ‖x - P x‖ ≤ ‖x - y‖) :
+    let Fs : Fin N → E → E := fun i => lossGradField Φ (ℓ i)
+    let us : Fin N → F := fun i => -gradient (ℓ i) (Φ θ₀)
+    let bij : Fin N → Fin N → ℝ := fun i j => holonomyCoeff Φ θ₀ a b (us i) (us j)
+    let Δ : Equiv.Perm (Fin N) → ℝ → ℝ := fun π h =>
+      ntk2 Φ (P (eulerEpoch (permFields Fs π) (h / (N : ℝ)) θ₀)) a b -
+      ntk2 Φ (P (eulerEpoch (permFields Fs (revOrder π)) (h / (N : ℝ)) θ₀)) a b
+    Filter.Tendsto
+      (fun h : ℝ => (h ^ 4)⁻¹ * permUnifExpect N (fun π => (Δ π h) ^ 2))
+      (nhdsWithin 0 {0}ᶜ)
+      (nhds ((1 / (3 * (N : ℝ) ^ 4)) *
+        ((∑ i : Fin N, ∑ j : Fin N, if i < j then (bij i j) ^ 2 else 0) +
+         (∑ i : Fin N, (∑ j : Fin N, bij i j) ^ 2))))
+
+theorem tanh_unprojected_vs_projected_opposite_sign_witness :
+    let e₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun i => match i with | 0 => 1 | 1 => 0
+    let e₁ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun i => match i with | 0 => 0 | 1 => 1
+    let v₀ : EuclideanSpace ℝ (Fin 3) :=
+      WithLp.toLp 2 fun i => match i with | 0 => 1 | 1 => 0 | 2 => -(2 / 3 : ℝ)
+    let ℓ₁ : EuclideanSpace ℝ (Fin 2) → ℝ := fun y => (2⁻¹ : ℝ) * (y 0 - 1) ^ 2
+    let ℓ₂ : EuclideanSpace ℝ (Fin 2) → ℝ := fun y => (2⁻¹ : ℝ) * (y 1 - 3 / 2) ^ 2
+    let F₁ := lossGradField tanhWitnessPhi ℓ₁
+    let F₂ := lossGradField tanhWitnessPhi ℓ₂
+    let q : EuclideanSpace ℝ (Fin 3) → ℝ := fun θ => ntk2 tanhWitnessPhi θ e₀ e₀
+    ContDiff ℝ 2 tanhWitnessPhi ∧
+    v₀ ∈ vertSpace tanhWitnessPhi tanhWitnessPoint ∧
+    fderiv ℝ q tanhWitnessPoint
+      (lieBracket (horizField tanhWitnessPhi e₀) (horizField tanhWitnessPhi e₁) tanhWitnessPoint) = 0 ∧
+    fderiv ℝ q tanhWitnessPoint
+      (vertProj tanhWitnessPhi tanhWitnessPoint
+        (lieBracket (horizField tanhWitnessPhi e₀) (horizField tanhWitnessPhi e₁) tanhWitnessPoint)) = 9 / 13 ∧
+    fderiv ℝ q tanhWitnessPoint (lieBracket F₁ F₂ tanhWitnessPoint) = -(3 / 4 : ℝ) ∧
+    fderiv ℝ q tanhWitnessPoint
+      (vertProj tanhWitnessPhi tanhWitnessPoint (lieBracket F₁ F₂ tanhWitnessPoint)) = 9 / 13 ∧
+    holonomyCoeff tanhWitnessPhi tanhWitnessPoint e₀ e₀
+      (-gradient ℓ₁ (tanhWitnessPhi tanhWitnessPoint))
+      (-gradient ℓ₂ (tanhWitnessPhi tanhWitnessPoint)) = 9 / 13
 
 ```
 
-### `O35` — O47 (`O-12` | NEW Level-2 Frontier: Monotone Operators, Splitting, ADMM & Primal–Dual Optimization)
-*File*: `TheoryLab/NNSubRiemannian/O35MonotoneOperatorsSplittingAndADMM.lean` (1402 lines | 5 theorems, 1 lemmas, 20 defs)
+### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
+*File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
 
 ```lean
-theorem firm_nonexpansive_and_minty_moreau :
-    (∀ T : E → E,
-      (IsFirmlyNonexpansive T ↔ IsNonexpansive (reflOp T)) ∧
-      (IsFirmlyNonexpansive T ↔ IsAveraged (1 / 2 : ℝ) T) ∧
-      (IsFirmlyNonexpansive T ↔
-        ∀ x y : E, ‖T x - T y‖ ^ 2 + ‖(x - T x) - (y - T y)‖ ^ 2 ≤ ‖x - y‖ ^ 2) ∧
-      (IsFirmlyNonexpansive T → IsNonexpansive T ∧ IsFirmlyNonexpansive (fun x => x - T x))) ∧
-    (∀ (γ : ℝ) (A : E → E → Prop) (J : E → E),
-      0 < γ → IsMonotoneSet A → IsScaledResolvent γ A J →
-        IsFirmlyNonexpansive J ∧ IsNonexpansive (reflOp J) ∧
-        (∀ J' : E → E, IsScaledResolvent γ A J' → J' = J)) ∧
-    (∀ (A : E → E → Prop) (J Jinv : E → E),
-      IsMonotoneSet A → IsResolvent A J → IsResolvent (IsInverseOp A) Jinv →
-        ∀ x : E, J x + Jinv x = x) ∧
-    (∀ f : E → ℝ, IsMonotoneSet (IsSubgrad f)) ∧
-    (∀ (f : E → ℝ) (x p : E),
-      IsConvexFun f →
-        (IsSubgrad f p (x - p) ↔
-          ∀ y : E, f p + (1 / 2 : ℝ) * ‖p - x‖ ^ 2 ≤ f y + (1 / 2 : ℝ) * ‖y - x‖ ^ 2)) ∧
-    (∀ (f fstar : E → ℝ) (p pstar : E → E),
-      (∀ g : E, IsLUB (Set.range fun y : E => inner ℝ y g - f y) (fstar g)) →
-      IsProx f p → IsProx fstar pstar →
-        ∀ x : E, x = p x + pstar x)
+theorem softmaxEucl_add_smul_ones {T : ℕ} (z : EuclideanSpace ℝ (Fin T)) (c : ℝ) :
+    softmaxEucl (z + c • onesVec_a01) = softmaxEucl z
 
-theorem krasnoselskii_mann_and_douglas_rachford :
-    (∀ (T : E → E) (α : ℝ) (x : ℕ → E) (xstar : E),
-      IsNonexpansive T → 0 < α → α < 1 → T xstar = xstar →
-      (∀ t, x (t + 1) = (1 - α) • x t + α • T (x t)) →
-        (∀ t, ‖x (t + 1) - xstar‖ ^ 2 ≤
-          ‖x t - xstar‖ ^ 2 - α * (1 - α) * ‖T (x t) - x t‖ ^ 2) ∧
-        (∀ t, ‖T (x (t + 1)) - x (t + 1)‖ ≤ ‖T (x t) - x t‖) ∧
-        (∀ N, ∑ t ∈ Finset.range N, ‖T (x t) - x t‖ ^ 2 ≤
-          ‖x 0 - xstar‖ ^ 2 / (α * (1 - α))) ∧
-        (∀ N : ℕ, 1 ≤ N →
-          ‖T (x (N - 1)) - x (N - 1)‖ ^ 2 ≤
-            ‖x 0 - xstar‖ ^ 2 / (α * (1 - α) * (N : ℝ))) ∧
-        Tendsto (fun t => ‖T (x t) - x t‖) atTop (nhds 0)) ∧
-    (∀ (x0 : E), x0 ≠ 0 →
-      let R : E → E := fun x => -x
-      IsNonexpansive R ∧ R 0 = 0 ∧
-      (∀ t, ‖R^[t + 1] x0 - R^[t] x0‖ = 2 * ‖x0‖) ∧
-      ((1 - (1 / 2 : ℝ)) • x0 + (1 / 2 : ℝ) • R x0 = 0)) ∧
-    (∀ (γ : ℝ) (A B : E → E → Prop) (JA JB : E → E) (z : ℕ → E) (zstar : E),
-      0 < γ → IsMonotoneSet A → IsMonotoneSet B →
-      IsScaledResolvent γ A JA → IsScaledResolvent γ B JB →
-      drOp JA JB zstar = zstar →
-      (∀ t, z (t + 1) = drOp JA JB (z t)) →
-        (∀ w : E, drOp JA JB w = w ↔ B (JA w) (-(γ⁻¹ • (w - JA w)))) ∧
-        (∃ u : E, A (JA zstar) u ∧ B (JA zstar) (-u)) ∧
-        prOp JA JB zstar = zstar ∧
-        (∀ x u : E, A x u → B x (-u) → drOp JA JB (x + γ • u) = x + γ • u) ∧
-        (∀ N : ℕ, 1 ≤ N →
-          let xN := JA (z (N - 1))
-          let yN := JB ((2 : ℝ) • xN - z (N - 1))
-          let uN := γ⁻¹ • (z (N - 1) - xN)
-          let vN := γ⁻¹ • ((2 : ℝ) • xN - z (N - 1) - yN)
-          A xN uN ∧ B yN vN ∧
-          ‖yN - xN‖ ^ 2 ≤ 4 * ‖z 0 - zstar‖ ^ 2 / (N : ℝ) ∧
-          uN + vN = γ⁻¹ • (xN - yN)) ∧
-        Tendsto (fun t =>
-          ‖JB ((2 : ℝ) • JA (z t) - z t) - JA (z t)‖) atTop (nhds 0)) ∧
-    (∀ (γ μ L : ℝ) (A B : E → E → Prop) (JA JB : E → E) (zstar : E),
-      0 < γ → 0 < μ → μ ≤ L →
-      IsStronglyMonotoneSet μ A → IsLipschitzSet L A → IsMonotoneSet B →
-      IsScaledResolvent γ A JA → IsScaledResolvent γ B JB →
-      drOp JA JB zstar = zstar →
-        let ρPR := Real.sqrt (1 - 4 * γ * μ / (1 + γ * L) ^ 2)
-        let ρDR := (1 + ρPR) / 2
-        0 ≤ ρPR ∧ ρPR < 1 ∧ ρDR < 1 ∧
-        (∀ x y : E, ‖prOp JA JB x - prOp JA JB y‖ ≤ ρPR * ‖x - y‖) ∧
-        (∀ x y : E, ‖drOp JA JB x - drOp JA JB y‖ ≤ ρDR * ‖x - y‖) ∧
-        (∀ (z0 : E) (t : ℕ),
-          ‖(prOp JA JB)^[t] z0 - zstar‖ ≤ ρPR ^ t * ‖z0 - zstar‖ ∧
-          ‖(drOp JA JB)^[t] z0 - zstar‖ ≤ ρDR ^ t * ‖z0 - zstar‖))
+theorem hasFDerivAt_softmaxEucl {T : ℕ} (hT : 0 < T) (z : EuclideanSpace ℝ (Fin T)) :
+    HasFDerivAt softmaxEucl (softmaxJac (fun k => softmaxEucl z k)) z
 
-theorem admm_optimality_of_argmin {E : Type*} [AddCommGroup E] [Module ℝ E]
-    (f : E → ℝ) (M : E →ₗ[ℝ] F) (y d : F) (ρ : ℝ) (u : E)
-    (hconv : IsConvexFun f) (hρ : 0 ≤ ρ)
-    (hmin : ∀ w : E,
-      f u + inner ℝ y (M u) + (ρ / 2) * ‖M u - d‖ ^ 2 ≤
-        f w + inner ℝ y (M w) + (ρ / 2) * ‖M w - d‖ ^ 2) :
-    ∀ w : E, f u - f w ≤ -inner ℝ (y + ρ • (M u - d)) (M (u - w))
+theorem contDiff_softmaxEucl {T : ℕ} (hT : 0 < T) {n : WithTop ℕ∞} :
+    ContDiff ℝ n (softmaxEucl (T := T))
 
-theorem admm_exact_descent_and_ergodic_rate
-    (A : E₁ →ₗ[ℝ] F) (B : E₂ →ₗ[ℝ] F) (c : F)
-    (f : E₁ → ℝ) (g : E₂ → ℝ) (ρ : ℝ)
-    (xstar : E₁) (zstar : E₂) (ystar : F)
-    (x : ℕ → E₁) (z : ℕ → E₂) (y : ℕ → F)
-    (hρ : 0 < ρ)
-    (hf : IsConvexFun f) (hg : IsConvexFun g)
-    (hfeas_star : A xstar + B zstar = c)
-    (hX_star : ∀ u : E₁, f xstar - f u ≤ -inner ℝ ystar (A (xstar - u)))
-    (hZ_star : ∀ v : E₂, g zstar - g v ≤ -inner ℝ ystar (B (zstar - v)))
-    (hXopt : ∀ k u, f (x (k + 1)) - f u ≤
-      -inner ℝ (y k + ρ • (A (x (k + 1)) + B (z k) - c)) (A (x (k + 1) - u)))
-    (hZopt : ∀ k v, g (z (k + 1)) - g v ≤
-      -inner ℝ (y k + ρ • (A (x (k + 1)) + B (z (k + 1)) - c)) (B (z (k + 1) - v)))
-    (hYupd : ∀ k, y (k + 1) = y k + ρ • (A (x (k + 1)) + B (z (k + 1)) - c)) :
-    let r : ℕ → F := fun k => A (x k) + B (z k) - c
-    let s : ℕ → F := fun k => ρ • B (z (k + 1) - z k)
-    let V : F → ℕ → ℝ := fun yref k => ρ⁻¹ * ‖y k - yref‖ ^ 2 + ρ * ‖B (z k - zstar)‖ ^ 2
-    (∀ k : ℕ, V ystar (k + 2) ≤
-      V ystar (k + 1) - ρ * ‖r (k + 2)‖ ^ 2 - ρ * ‖B (z (k + 2) - z (k + 1))‖ ^ 2) ∧
-    (∀ T : ℕ, ∑ k ∈ Finset.range T,
-      (ρ * ‖r (k + 2)‖ ^ 2 + ρ * ‖B (z (k + 2) - z (k + 1))‖ ^ 2) ≤ V ystar 1) ∧
-    (∀ T : ℕ, 1 ≤ T → ∃ k < T,
-      ‖r (k + 2)‖ ^ 2 + ‖B (z (k + 2) - z (k + 1))‖ ^ 2 ≤ V ystar 1 / (ρ * (T : ℝ))) ∧
-    Tendsto (fun k => ‖r k‖) atTop (nhds 0) ∧
-    Tendsto (fun k => ‖s k‖) atTop (nhds 0) ∧
-    (∀ T : ℕ, 1 ≤ T →
-      let xbar := (T : ℝ)⁻¹ • ∑ k ∈ Finset.range T, x (k + 2)
-      let zbar := (T : ℝ)⁻¹ • ∑ k ∈ Finset.range T, z (k + 2)
-      let rbar := A xbar + B zbar - c
-      let gap := f xbar + g zbar - (f xstar + g zstar)
-      let Cfeas := ρ⁻¹ * (‖y 1 - ystar‖ + 1) ^ 2 + ρ * ‖B (z 1 - zstar)‖ ^ 2
-      (0 ≤ gap + inner ℝ ystar rbar ∧ gap + inner ℝ ystar rbar ≤ V ystar 1 / (2 * (T : ℝ))) ∧
-      ‖rbar‖ ≤ Cfeas / (2 * (T : ℝ)) ∧
-      gap ≤ (ρ⁻¹ * ‖y 1‖ ^ 2 + ρ * ‖B (z 1 - zstar)‖ ^ 2) / (2 * (T : ℝ)) ∧
-      -(‖ystar‖ * (Cfeas / (2 * (T : ℝ)))) ≤ gap)
+theorem inner_softmaxJac_eq_pCov {T : ℕ} {p : Fin T → ℝ} (hsum : ∑ k : Fin T, p k = 1)
+    (u v : EuclideanSpace ℝ (Fin T)) :
+    inner ℝ u (softmaxJac p v) = pCov p (fun i => u i) (fun i => v i)
 
-theorem monotone_splitting_o47_witness :
-    (let x0 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
-     let Thalf : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
-       fun x => (1 / 2 : ℝ) • x + (1 / 2 : ℝ) • rot90 x
-     IsNonexpansive rot90 ∧
-     (∀ t : ℕ, ‖rot90^[t + 1] x0 - rot90^[t] x0‖ = Real.sqrt 2) ∧
-     (∀ t : ℕ, ‖Thalf^[t] x0‖ ^ 2 = (1 / 2 : ℝ) ^ t)) ∧
-    ((∀ u x : ℝ, IsInverseOp absSubgrad u x ↔ boxNormal u x) ∧
-     IsMonotoneSet absSubgrad ∧
-     IsResolvent absSubgrad softThresh1 ∧
-     IsResolvent boxNormal clip1 ∧
-     (∀ x : ℝ, softThresh1 x + clip1 x = x) ∧
-     (softThresh1 (3 / 2) = 1 / 2 ∧ clip1 (3 / 2) = 1) ∧
-     (softThresh1 (-1 / 2) = 0 ∧ clip1 (-1 / 2) = -1 / 2)) ∧
-    (let A : ℝ → ℝ → Prop := fun x u => u = 2 * x
-     let B : ℝ → ℝ → Prop := fun _ u => u = 0
-     let JA : ℝ → ℝ := fun x => x / 2
-     let JB : ℝ → ℝ := id
-     IsStronglyMonotoneSet 2 A ∧ IsLipschitzSet 2 A ∧
-     IsScaledResolvent (1 / 2 : ℝ) A JA ∧ IsScaledResolvent (1 / 2 : ℝ) B JB ∧
-     (∀ x : ℝ, prOp JA JB x = 0) ∧
-     (∀ x : ℝ, drOp JA JB x = x / 2)) ∧
-    (let x : ℕ → ℝ := fun k => if k = 0 then 0 else 1 / 2
-     let z : ℕ → ℝ := fun k => if k = 0 then 0 else -1 / 2 + (1 / 2 : ℝ) ^ (k + 1)
-     let y : ℕ → ℝ := fun k => if k = 0 then 0 else -1 / 2 + (1 / 2 : ℝ) ^ (k + 1)
-     let V : ℕ → ℝ := fun k => (y k - (-1 / 2)) ^ 2 + (-(z k - (-1 / 2))) ^ 2
-     (∀ k : ℕ, 1 ≤ k → V k = 2 * (1 / 4 : ℝ) ^ (k + 1)) ∧
-     V 1 = 1 / 8 ∧ V 2 = 1 / 32 ∧
-     V 2 ≤ V 1 - (x 2 - z 2 - 1) ^ 2 - (-(z 2 - z 1)) ^ 2)
+theorem softmaxJac_symm_and_psd {T : ℕ} {p : Fin T → ℝ}
+    (hnonneg : ∀ i, 0 ≤ p i) (hsum : ∑ k : Fin T, p k = 1)
+    (u v : EuclideanSpace ℝ (Fin T)) :
+    inner ℝ u (softmaxJac p v) = inner ℝ (softmaxJac p u) v ∧
+    0 ≤ inner ℝ u (softmaxJac p u)
+
+theorem softmax_vertSpace_eq_span_ones {T : ℕ} (hT : 0 < T)
+    (z v : EuclideanSpace ℝ (Fin T)) :
+    v ∈ vertSpace softmaxEucl z ↔ ∃ c : ℝ, v = c • onesVec_a01
+
+theorem softmax_horizField_and_ntk2 {T : ℕ} (hT : 0 < T)
+    (z a b : EuclideanSpace ℝ (Fin T)) :
+    horizField softmaxEucl a z = softmaxJac (fun k => softmaxEucl z k) a ∧
+    ntk2 softmaxEucl z a b =
+      inner ℝ (softmaxJac (fun k => softmaxEucl z k) a)
+        (softmaxJac (fun k => softmaxEucl z k) b)
+
+theorem softmaxJac_trace_and_frob_bounds {T : ℕ} (hT : 0 < T) {p : Fin T → ℝ}
+    (hnonneg : ∀ i, 0 ≤ p i) (hsum : ∑ k : Fin T, p k = 1) :
+    (∑ i : Fin T, softmaxJac p (stdE i) i = 1 - ∑ i : Fin T, p i ^ 2) ∧
+    (0 ≤ 1 - ∑ i : Fin T, p i ^ 2) ∧
+    (1 - ∑ i : Fin T, p i ^ 2 ≤ 1 - 1 / (T : ℝ)) ∧
+    ((1 - ∑ i : Fin T, p i ^ 2) -
+        ∑ i : Fin T, ∑ j : Fin T, (softmaxJac p (stdE j) i) ^ 2 =
+      ∑ i : Fin T, p i * (1 - p i) ^ 2 +
+        ∑ i : Fin T, p i * (p i - ∑ k : Fin T, p k ^ 2) ^ 2) ∧
+    (∑ i : Fin T, ∑ j : Fin T, (softmaxJac p (stdE j) i) ^ 2 ≤
+      1 - ∑ i : Fin T, p i ^ 2)
+
+theorem logSumExp_gradient_and_hessian {T : ℕ} (hT : 0 < T) (z : EuclideanSpace ℝ (Fin T)) :
+    gradient logSumExp z = softmaxEucl z ∧
+    fderiv ℝ (gradient logSumExp) z = softmaxJac (fun k => softmaxEucl z k)
+
+theorem negEntropy_hessian_and_fisherRao_duality {T : ℕ}
+    {p : EuclideanSpace ℝ (Fin T)}
+    (hpos : ∀ i, 0 < p i) :
+    (gradient negEntropy p = WithLp.toLp 2 (fun i => Real.log (p i) + 1)) ∧
+    (fderiv ℝ (gradient negEntropy) p = fisherRaoOp (fun i => p i)) ∧
+    (∀ v : EuclideanSpace ℝ (Fin T), ∑ i : Fin T, v i = 0 →
+      softmaxJac (fun i => p i) (fisherRaoOp (fun i => p i) v) = v) ∧
+    (∀ w : EuclideanSpace ℝ (Fin T),
+      fisherRaoOp (fun i => p i) (softmaxJac (fun i => p i) w) =
+        w - pMean (fun i => p i) (fun i => w i) • onesVec_a01)
+
+theorem softmax_horizField_deriv_eq_pCum3 {T : ℕ} (hT : 0 < T)
+    (z a b w : EuclideanSpace ℝ (Fin T)) :
+    inner ℝ b (fderiv ℝ (horizField softmaxEucl a) z w) =
+      pCum3 (fun k => softmaxEucl z k) (fun k => a k) (fun k => b k) (fun k => w k)
+
+theorem softmax_vertCoupling_eq_zero {T : ℕ} (hT : 0 < T)
+    (z a b : EuclideanSpace ℝ (Fin T)) :
+    vertCoupling softmaxEucl z a b = 0 ∧
+    vertCouplingPlus softmaxEucl z a b = 0 ∧
+    vertCouplingMinus softmaxEucl z a b = 0
+
+theorem softmax_collapse_exponential_bound {T : ℕ} (hT : 0 < T)
+    (z : Fin T → ℝ) (i₀ : Fin T) (Δ : ℝ)
+    (hgap : ∀ j : Fin T, j ≠ i₀ → Δ ≤ z i₀ - z j) :
+    (∀ j : Fin T, j ≠ i₀ → softmaxVec z j ≤ Real.exp (-Δ)) ∧
+    (1 - softmaxVec z i₀ ≤ ((T : ℝ) - 1) * Real.exp (-Δ)) ∧
+    (1 - ∑ k : Fin T, softmaxVec z k ^ 2 ≤ 2 * ((T : ℝ) - 1) * Real.exp (-Δ))
+
+theorem qknorm_temperature_lock_theorem {T d : ℕ} (hT : 2 ≤ T)
+    (q : EuclideanSpace ℝ (Fin d)) (K : Fin T → EuclideanSpace ℝ (Fin d))
+    {τ R_q R_k : ℝ} (hτ : 0 < τ) (hRq : 0 ≤ R_q)
+    (hq : ‖q‖ ≤ R_q) (hK : ∀ j, ‖K j‖ ≤ R_k) :
+    let z : Fin T → ℝ := fun j => inner ℝ q (K j) / τ
+    let p : Fin T → ℝ := softmaxVec z
+    let m : ℝ := (1 + ((T : ℝ) - 1) * Real.exp (2 * R_q * R_k / τ))⁻¹
+    0 < m ∧
+    (∀ j : Fin T, m ≤ p j) ∧
+    (((T : ℝ) - 1) * m ≤ 1 - ∑ k : Fin T, p k ^ 2) ∧
+    (((T : ℝ) - 1) * m ≤ shannonEntropy p)
+
+theorem softmax_a01_witnesses :
+    let z0 : EuclideanSpace ℝ (Fin 2) := 0
+    let z1 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![Real.log 3, 0]
+    let p0 : Fin 2 → ℝ := fun k => softmaxEucl z0 k
+    let p1 : Fin 2 → ℝ := fun k => softmaxEucl z1 k
+    (p0 0 = 1 / 2 ∧ p0 1 = 1 / 2 ∧
+      ∑ i : Fin 2, softmaxJac p0 (stdE i) i = 1 / 2 ∧
+      pCum3 p0 (fun k => stdE 0 k) (fun k => stdE 0 k) (fun k => stdE 0 k) = 0 ∧
+      shannonEntropy p0 = Real.log 2) ∧
+    (p1 0 = 3 / 4 ∧ p1 1 = 1 / 4 ∧
+      ∑ i : Fin 2, softmaxJac p1 (stdE i) i = 3 / 8 ∧
+      pCum3 p1 (fun k => stdE 0 k) (fun k => stdE 0 k) (fun k => stdE 0 k) = -3 / 32) ∧
+    (let q : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
+     let K : Fin 2 → EuclideanSpace ℝ (Fin 1) :=
+       ![WithLp.toLp 2 ![1], WithLp.toLp 2 ![-1]]
+     let pK := softmaxVec (fun j : Fin 2 => inner ℝ q (K j) / 1)
+     (1 + Real.exp 2)⁻¹ ≤ pK 0 ∧ (1 + Real.exp 2)⁻¹ ≤ pK 1 ∧
+     (1 + Real.exp 2)⁻¹ ≤ 1 - ∑ k : Fin 2, pK k ^ 2 ∧
+     (1 + Real.exp 2)⁻¹ ≤ shannonEntropy pK)
 
 ```

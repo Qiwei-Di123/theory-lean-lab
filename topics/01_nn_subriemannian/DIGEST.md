@@ -7762,3 +7762,39 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（**开启 Tier-21 支柱 `D` · 第 253 个 Lean 文件，闭合 `D51` 的 Jackson 网络与 Braess `4/3` PoA 两个缺口！已队列化 `O57` [`O-21`：收官 Tier-21 `{M-21, A-21, D-21, O-21}`——Moreau–Yosida 包络与 Rockafellar 邻近点算法（`O57 × O47`，闭合 `O-12` 缺口）、折扣 MDP Bellman 最优算子与值/策略迭代（`O57 × O41`）、Shapley 值公理唯一性与 Bondareva–Shapley 核心定理（`O57 × O50`），以及一般正则分布 Myerson / Bulow–Klemperer + 完整匈牙利算法外循环（`O57 × O52 × O56`，闭合 `O52` 与 `O56` 缺口）]！**）。
 ---
 
+
+## 2026-12-29 · A35（旗舰 #1 · Stage 1）验真卡片：垂直和乐驱动的训练顺序方差与反号实证
+
+- **状态**：`🟢 STAGE 1 VERIFIED`（Stage 2 有限 epoch 一致余项界 `≤ C h⁵/N` 待续）｜ **审阅一致性**：`MINOR_DIFF`（Stage 1 全部核心声明逐字 `MATCHES`，且显式写死了 `Π` 的 `C¹` 与淹没正则前提；**0 `sorry`、0 错误、0 自定义公理**；GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 编译通过 `run 52497711846` / `job 162411426053` / `commit bc6b6cc`，`8000/8000` jobs，`PermutationVariance` **`19s` 0 警告**，`A35` **`34s` 0 错误**，仅 3 条无害 lint 提示；`Checked 2452 declarations (visited 72367 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A35HolonomyOrderVariance.lean` + 辅助纯数学模块 `TheoryLab/Support/PermutationVariance.lean`
+
+### 一句话白话
+把训练样本顺序从 `π` 倒过来变成 `π^R`，只要再把终点参数投影回**同一个函数值纤维** `𝓕₀ = {θ : Φ(θ) = Φ(θ₀)}` 上，一阶漂移和二阶对角噪声漂移（IGR）就会**100% 互相抵消**，剩下 `O(η²)` 的核函数（NTK）变化量**纯粹由反对称垂直和乐系数** `b_{ij} = -4 ⟪S⁺(a, b), S⁻(u_i, u_j)⟫` 决定；而且随机打乱顺序的方差里**多出一个极其重要的相关行和项** `∑_i (∑_j b_{ij})²`（若误当独立符号会严重低估）！同时我们给出了一个真实 `tanh` 神经网络的具体反例：如果不投影回同一输出纤维，核变化方向会算成 `-3/4 < 0`，**与投影后的真实和乐 `+9/13 > 0` 完全相反！**
+
+### 成立前提（与被 Lean 逼出的隐藏假设）
+1. **独立置换方差恒等式（`PermutationVariance.lean`）**：对**任意** `N : ℕ`（连 `N ≥ 1` 都不需要！）和任意反对称矩阵 `b_{ji} = -b_{ij}` 精确成立，**零隐藏假设**。
+   - `perm_orderedPairSum_sq_expect`：`𝔼_π[S(π)²] = (1/3) (∑_{i<j} b_{ij}² + ∑_i (∑_j b_{ij})²)`；
+   - `perm_reversal_variance_identity`：`𝔼_π[(S(π) - S(π^R))²] = (4/3) (∑_{i<j} b_{ij}² + ∑_i (∑_j b_{ij})²)`（因为 `S(π) - S(π^R) = 2 S(π)`）。
+2. **投影微分与渐近极限的显式正则前提**：
+   - `nearestPoint_fderiv_eq_vertProj` 显式要求：`Φ` 在 `θ₀` 处 `C²`、`DΦ(θ₀)` 满射（淹没条件）、输出空间 `F` 有限维、以及局部最近点投影 `P` 在 `θ₀` 处可微（推出 `DP(θ₀) = P_{V_{θ₀}}`）；
+   - `projected_epoch_reversal_holonomy_limit` 显式要求 `ContDiffAt ℝ 1 P θ₀`（以便 `q ∘ P` 满足严格 Fréchet 可微余项 `o(‖γ₁ - γ₂‖) = o(η²)`，从而精确消去水平曲率项 `P_H[F_i, F_j]`）。
+   - `lossGradField_vertProj_lieBracket` 要求 `ℓ_i` 在 `Φ θ₀` 处 `C²`，证出对 `u_i(θ) = -∇ℓ_i(Φ θ)` 求导产生的额外项严格落在水平空间内，被 `P_V` 一刀切掉。
+3. **系数核对（1/3 vs 4/3）**：单次 epoch 与倒序的差 `Δ_π = q(P θ_π) - q(P θ_{π^R})` 本身就等于 `(h/N)² S(π) + o(h²)`（即 `½ (S(π) - S(π^R))`），所以 `𝔼_π[Δ_π²]` 的渐近系数精确是 `1/(3 N⁴)`，与 `CONJECTURES.md` Stage 2 完全一致！
+4. **未完成范围（诚实标注）**：Stage 1 已闭环；Stage 2（一致 `C²` 邻域上的有限步定量余项界 `≤ C h⁵ / N`）仍在同一文件 `A35HolonomyOrderVariance.lean` 中待深化，不提前标 `SOLID`。
+
+### 极简具体例子
+1. **置换相关项放大 4 倍（`N = 3`, `b_{ij} = i - j`）**：
+   - 上三角平方和 `∑_{i<j} b_{ij}² = (-1)² + (-2)² + (-1)² = 6`；
+   - 若误把每对的先后符号当独立同分布，会算出 `(4/3) × 6 = 8`；
+   - 但行和是 `(-3, 0, 3)`，相关行和项 `∑_i (∑_j b_{ij})² = 9 + 0 + 9 = 18`；
+   - 真实精确方差 = `(4/3) × (6 + 18) = 32`（是独立近似的整整 **4 倍**！）。
+2. **`tanh` 双输出网络正负号彻底反转 witness**：
+   取 `Φ(a, u, v) = (a tanh u, a tanh(u + v))`，基点 `θ₀ = (1, 0, (1/2) log 3)`（恰好 `tanh v₀ = 1/2, sech² v₀ = 3/4`），平方损失目标 `y₁ = 1, y₂ = 3/2`（于是 `-∇ℓ₁ = e₀, -∇ℓ₂ = e₁`），观测量 `q = K_{00}`：
+   - 垂直纤维 `V_{θ₀} = span{(1, 0, -2/3)}`；
+   - 原始坐标场：`Dq[X₀, X₁] = 0`，而投影后 `Dq[P_V[X₀, X₁]] = +9/13`；
+   - 真实平方损失梯度场：`[F₁, F₂]_0 = -3/8`、`Dq w = 2 w_0`，故未投影 `Dq[F₁, F₂] = -3/4 < 0`（预测 NTK 变小！）；但投影回 `𝓕₀` 后 `Dq[P_V[F₁, F₂]] = +9/13 = holonomyCoeff > 0`（真实净和乐让 NTK 变大！）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：`PermutationVariance.lean` 导出 `orderedPairSum`、`perm_orderedPairSum_sq_expect`、`perm_reversal_variance_identity`、`perm_reversal_variance_n3_witness`；`A35HolonomyOrderVariance.lean` 导出 **7 个独立命名的核心定理**（零 mega-conjunction！）：`eulerEpoch_sub_reverse_tendsto`、`pairBrackets_ofFn_eq_sum_pairs`、`nearestPoint_fderiv_eq_vertProj`、`lossGradField_vertProj_lieBracket`、`projected_epoch_reversal_holonomy_limit`、`projected_epoch_order_variance_limit`、`tanh_unprojected_vs_projected_opposite_sign_witness`（连同辅助引理共 **17/17** 条公理核查全部干净 `⊆ [propext, Classical.choice, Quot.sound]`）。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（Stage 1 全部命题 `MATCHES` 无缩水，且显式补齐 `P ∈ C¹` 与淹没正则前提；仅因 Stage 2 定量余项界尚未证明，整个 A35 标记为 `STAGE 1 VERIFIED`，下一步可推进 **`O37` Stage 1** 或继续深化 `A35` Stage 2）。
+---
