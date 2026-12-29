@@ -132,7 +132,7 @@ lemma isOrthEigen_pos_of_spd {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ}
       simpa [vi, Matrix.mulVec, dotProduct, Matrix.mul_apply, Matrix.transpose_apply,
         Matrix.one_apply, Pi.single_apply, eq_comm] using this
     have hKvi : dotProduct vi (K *ᵥ vi) = lam i := by
-      rw [hspec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hcol]
+      rw [hspec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hcol]
       have hdiag : Matrix.diagonal lam *ᵥ Pi.single i (1 : ℝ) = lam i • Pi.single i (1 : ℝ) := by
         ext j; by_cases hij : j = i <;> simp [Matrix.mulVec_diagonal, Pi.single_apply, hij]
       rw [hdiag, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
@@ -196,7 +196,8 @@ theorem lyap_sol_symm_of_spd {N : ℕ} {K SigmaM Q : Matrix (Fin N) (Fin N) ℝ}
     O39.IsSymmMat Q := by
   have hQt : K * Qᵀ + Qᵀ * K = SigmaM := by
     have htr := congrArg Matrix.transpose hQ
-    simp only [Matrix.transpose_add, Matrix.transpose_mul, hK.1, hSigmaM] at htr
+    simp only [Matrix.transpose_add, Matrix.transpose_mul, hK.1] at htr
+    rw [show SigmaMᵀ = SigmaM from hSigmaM] at htr
     rwa [add_comm] at htr
   exact lyap_sol_unique_of_spd hK hQt hQ
 
@@ -213,7 +214,7 @@ theorem lyap_commutator_eq_zero_iff {N : ℕ} {K SigmaM Q : Matrix (Fin N) (Fin 
       _ = K * (K * Q) + K * (Q * K) - ((K * Q) * K + (Q * K) * K) := by
           simp only [Matrix.mul_add, Matrix.add_mul]
       _ = K * (Q * K) + K * (Q * K) - ((Q * K) * K + (Q * K) * K) := by rw [hKQ]
-      _ = 0 := by noncomm_ring
+      _ = 0 := by rw [← Matrix.mul_assoc K Q K, hKQ, Matrix.mul_assoc]; noncomm_ring
   · intro hcomm
     have hlyap : K * (K * Q - Q * K) + (K * Q - Q * K) * K = 0 := by
       calc K * (K * Q - Q * K) + (K * Q - Q * K) * K
@@ -355,9 +356,9 @@ lemma ntkMatrix_spd_of_surjective
     rw [← real_inner_self_eq_norm_sq, horizField_sum_basis hΦ v, sum_inner]
     simp only [dotProduct, Matrix.mulVec, ntkMatrix, Matrix.of_apply, ntk2]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [inner_sum, inner_smul_left, RCLike.conj_to_real, Finset.mul_sum]
+    rw [inner_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [inner_smul_right]
+    rw [inner_smul_left, inner_smul_right, RCLike.conj_to_real]
     ring
   rw [hquad]
   have hne : horizField Φ u θ ≠ 0 := by
@@ -384,11 +385,11 @@ theorem vertProj_gradient_trace_ntkMatrix
   have hdiff_i : ∀ i : Fin N, DifferentiableAt ℝ (fun x => ntk2 Φ x (basisVec i) (basisVec i)) z :=
     fun i => differentiableAt_ntk2 hΦ (basisVec i) (basisVec i)
   have htr_diff : DifferentiableAt ℝ (fun x => ∑ i : Fin N, ntk2 Φ x (basisVec i) (basisVec i)) z :=
-    DifferentiableAt.sum fun i _ => hdiff_i i
+    DifferentiableAt.fun_sum fun i _ => hdiff_i i
   have hrhs_mem : (2 : ℝ) • ∑ i : Fin N, vertCouplingPlus Φ z (basisVec i) (basisVec i) ∈
       vertSpace Φ z :=
     (vertSpace Φ z).smul_mem 2
-      ((vertSpace Φ z).sum_mem fun i _ => vertCouplingPlus_mem_vertSpace hΦ (basisVec i) (basisVec i))
+      ((vertSpace Φ z).sum_mem fun i _ => vertCouplingPlus_mem_vertSpace Φ z (basisVec i) (basisVec i))
   have hlhs_mem : vertProj Φ z
       (gradient (fun x => ∑ i : Fin N, ntk2 Φ x (basisVec i) (basisVec i)) z) ∈
       vertSpace Φ z :=
@@ -498,6 +499,7 @@ def gatedWitnessPhi (θ : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 
     | 0 => 2 * θ 0 + θ 0 * θ 2 + θ 1 * θ 2
     | 1 => θ 1
 
+set_option maxHeartbeats 800000 in
 /-- **Theorem 4 (Required Concrete Nonzero-Skew Witness for Flagship O37)**:
 On `Φ(x, y, z) = (2x + xz + yz, y)` at the zero-loss point `θ₀ = 0`, comparing strictly PD
 anisotropic covariance `Σ = ![![8, 5], ![5, 4]]` against equal-trace isotropic
@@ -539,6 +541,19 @@ theorem anisotropic_skew_activation_witness :
   intro e₀ e₁ b₂ θ₀ K SigmaM Q SigmaIso Qiso
   let b₀ : EuclideanSpace ℝ (Fin 3) := basisVec 0
   let b₁ : EuclideanSpace ℝ (Fin 3) := basisVec 1
+  have he00 : e₀ 0 = 1 := by simp [e₀, basisVec]
+  have he01 : e₀ 1 = 0 := by simp [e₀, basisVec]
+  have he10 : e₁ 0 = 0 := by simp [e₁, basisVec]
+  have he11 : e₁ 1 = 1 := by simp [e₁, basisVec]
+  have hb00 : b₀ 0 = 1 := by simp [b₀, basisVec]
+  have hb01 : b₀ 1 = 0 := by simp [b₀, basisVec]
+  have hb02 : b₀ 2 = 0 := by simp [b₀, basisVec]
+  have hb10 : b₁ 0 = 0 := by simp [b₁, basisVec]
+  have hb11 : b₁ 1 = 1 := by simp [b₁, basisVec]
+  have hb12 : b₁ 2 = 0 := by simp [b₁, basisVec]
+  have hb20 : b₂ 0 = 0 := by simp [b₂, basisVec]
+  have hb21 : b₂ 1 = 0 := by simp [b₂, basisVec]
+  have hb22 : b₂ 2 = 1 := by simp [b₂, basisVec]
   let p0 : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ :=
     LinearMap.toContinuousLinearMap
       { toFun := fun x => x 0, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
@@ -550,7 +565,7 @@ theorem anisotropic_skew_activation_witness :
       { toFun := fun x => x 2, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
   have hΦ_eq : gatedWitnessPhi = fun x =>
       ((2 : ℝ) * p0 x + p0 x * p2 x + p1 x * p2 x) • e₀ + (p1 x) • e₁ := by
-    funext x; ext i; fin_cases i <;> simp [gatedWitnessPhi, e₀, e₁, basisVec, p0, p1, p2]
+    funext x; ext i; fin_cases i <;> simp [gatedWitnessPhi, he00, he01, he10, he11, p0, p1, p2]
   have hC2 : ContDiff ℝ 2 gatedWitnessPhi := by
     rw [hΦ_eq]
     exact ((((contDiff_const.mul p0.contDiff).add (p0.contDiff.mul p2.contDiff)).add
@@ -564,39 +579,39 @@ theorem anisotropic_skew_activation_witness :
     have hscal : scalarFun gatedWitnessPhi e₀ = fun z =>
         2 * p0 z + p0 z * p2 z + p1 z * p2 z := by
       funext z
-      simp only [scalarFun, gatedWitnessPhi, e₀, basisVec, p0, p1, p2,
+      simp only [scalarFun, gatedWitnessPhi, p0, p1, p2,
         PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fin.sum_univ_two,
         LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
-        Pi.single_apply, ite_true, ite_false]
-      norm_num
+        he00, he01]
+      ring
     have hfd : HasFDerivAt (fun z => 2 * p0 z + p0 z * p2 z + p1 z * p2 z)
         ((2 : ℝ) • p0 + (p0 x • p2 + p2 x • p0) + (p1 x • p2 + p2 x • p1)) x :=
-      ((p0.hasFDerivAt.const_mul 2).add (p0.hasFDerivAt.mul p2.hasFDerivAt)).add
-        (p1.hasFDerivAt.mul p2.hasFDerivAt)
+      (((p0.hasFDerivAt (x := x)).const_mul 2).add ((p0.hasFDerivAt (x := x)).mul (p2.hasFDerivAt (x := x)))).add
+        ((p1.hasFDerivAt (x := x)).mul (p2.hasFDerivAt (x := x)))
     apply ext_inner_right ℝ; intro w
     rw [inner_horizField_eq_inner_fderiv e₀ (hdiff x) w, ← fderiv_scalarFun_apply e₀ (hdiff x) w,
       hscal, hfd.fderiv]
-    simp only [b₀, b₁, b₂, basisVec, p0, p1, p2, ContinuousLinearMap.add_apply,
+    simp only [p0, p1, p2, ContinuousLinearMap.add_apply,
       ContinuousLinearMap.smul_apply, smul_eq_mul, PiLp.inner_apply, PiLp.add_apply,
       PiLp.smul_apply, RCLike.inner_apply, conj_trivial, Fin.sum_univ_three,
       LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
-      Pi.single_apply]
+      hb00, hb01, hb02, hb10, hb11, hb12, hb20, hb21, hb22]
     ring
   have hX1 : ∀ x, horizField gatedWitnessPhi e₁ x = b₁ := by
     intro x
     have hscal : scalarFun gatedWitnessPhi e₁ = fun z => p1 z := by
       funext z
-      simp only [scalarFun, gatedWitnessPhi, e₁, basisVec, p1,
+      simp only [scalarFun, gatedWitnessPhi, p1,
         PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fin.sum_univ_two,
         LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
-        Pi.single_apply]
-      norm_num
+        he10, he11]
+      ring
     apply ext_inner_right ℝ; intro w
     rw [inner_horizField_eq_inner_fderiv e₁ (hdiff x) w, ← fderiv_scalarFun_apply e₁ (hdiff x) w,
-      hscal, p1.hasFDerivAt.fderiv]
-    simp only [b₁, basisVec, p1, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
+      hscal, (p1.hasFDerivAt (x := x)).fderiv]
+    simp only [p1, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
       Fin.sum_univ_three, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
-      Pi.single_apply]
+      hb10, hb11, hb12]
     ring
   have hX0_0 : horizField gatedWitnessPhi e₀ θ₀ = (2 : ℝ) • b₀ := by
     rw [hX0 θ₀]; simp [θ₀, p0, p1, p2]
@@ -608,24 +623,27 @@ theorem anisotropic_skew_activation_witness :
     ext i; fin_cases i
     · have := inner_horizField_eq_inner_fderiv e₀ (hdiff θ₀) ((y 0 / 2) • b₀ + y 1 • b₁)
       rw [hX0_0] at this
-      simp only [e₀, b₀, b₁, basisVec, PiLp.inner_apply, PiLp.add_apply, PiLp.smul_apply,
+      simp only [PiLp.inner_apply, PiLp.add_apply, PiLp.smul_apply,
         smul_eq_mul, RCLike.inner_apply, conj_trivial, Fin.sum_univ_two, Fin.sum_univ_three,
-        Pi.single_apply] at this
+        he00, he01, hb00, hb01, hb02, hb10, hb11, hb12] at this
+      change (fderiv ℝ gatedWitnessPhi θ₀ ((y 0 / 2) • b₀ + y 1 • b₁)) 0 = y 0
       linarith
     · have := inner_horizField_eq_inner_fderiv e₁ (hdiff θ₀) ((y 0 / 2) • b₀ + y 1 • b₁)
       rw [hX1_0] at this
-      simp only [e₁, b₀, b₁, basisVec, PiLp.inner_apply, PiLp.add_apply, PiLp.smul_apply,
+      simp only [PiLp.inner_apply, PiLp.add_apply, PiLp.smul_apply,
         smul_eq_mul, RCLike.inner_apply, conj_trivial, Fin.sum_univ_two, Fin.sum_univ_three,
-        Pi.single_apply] at this
+        he10, he11, hb00, hb01, hb02, hb10, hb11, hb12] at this
+      change (fderiv ℝ gatedWitnessPhi θ₀ ((y 0 / 2) • b₀ + y 1 • b₁)) 1 = y 1
       linarith
   -- K = diag(4, 1) and SPD
   have hK_eq : K = ![![4, 0], ![0, 1]] := by
     ext i j; fin_cases i <;> fin_cases j <;>
     simp only [K, ntkMatrix, Matrix.of_apply, ntk2, show basisVec 0 = e₀ from rfl,
-      show basisVec 1 = e₁ from rfl, hX0_0, hX1_0, b₀, b₁, basisVec,
+      show basisVec 1 = e₁ from rfl, hX0_0, hX1_0,
       PiLp.inner_apply, PiLp.smul_apply, smul_eq_mul, RCLike.inner_apply, conj_trivial,
-      Fin.sum_univ_three, Pi.single_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons] <;> norm_num
+      Fin.sum_univ_three, hb00, hb01, hb02, hb10, hb11, hb12,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
+      Fin.zero_eta, Fin.mk_one] <;> norm_num
   have hK_spd : O39.IsSPDMat K := ntkMatrix_spd_of_surjective (hdiff θ₀) hsurj
   -- Vertical projection P_V w = w_2 • b₂
   have hb2_mem : b₂ ∈ vertSpace gatedWitnessPhi θ₀ := by
@@ -633,15 +651,18 @@ theorem anisotropic_skew_activation_witness :
     ext i; fin_cases i
     · have := inner_horizField_eq_inner_fderiv e₀ (hdiff θ₀) b₂
       rw [hX0_0] at this
-      simp only [e₀, b₀, b₂, basisVec, PiLp.inner_apply, PiLp.smul_apply, smul_eq_mul,
+      simp only [PiLp.inner_apply, PiLp.smul_apply, smul_eq_mul,
         RCLike.inner_apply, conj_trivial, Fin.sum_univ_two, Fin.sum_univ_three,
-        Pi.single_apply] at this
-      simpa using this.symm
+        he00, he01, hb00, hb01, hb02, hb20, hb21, hb22] at this
+      change (fderiv ℝ gatedWitnessPhi θ₀ b₂) 0 = 0
+      linarith
     · have := inner_horizField_eq_inner_fderiv e₁ (hdiff θ₀) b₂
       rw [hX1_0] at this
-      simp only [e₁, b₁, b₂, basisVec, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
-        Fin.sum_univ_two, Fin.sum_univ_three, Pi.single_apply] at this
-      simpa using this.symm
+      simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
+        Fin.sum_univ_two, Fin.sum_univ_three,
+        he10, he11, hb10, hb11, hb12, hb20, hb21, hb22] at this
+      change (fderiv ℝ gatedWitnessPhi θ₀ b₂) 1 = 0
+      linarith
   have hPV : ∀ w : EuclideanSpace ℝ (Fin 3), vertProj gatedWitnessPhi θ₀ w = w 2 • b₂ := by
     intro w
     have horth : w - w 2 • b₂ ∈ (vertSpace gatedWitnessPhi θ₀)ᗮ := by
@@ -654,11 +675,11 @@ theorem anisotropic_skew_activation_witness :
         rw [inner_horizField_eq_inner_fderiv e₁ (hdiff θ₀) v, show fderiv ℝ gatedWitnessPhi θ₀ v = 0 from hv,
           inner_zero_right]
       rw [hX0_0] at hv0; rw [hX1_0] at hv1
-      simp only [b₀, b₁, basisVec, PiLp.inner_apply, PiLp.smul_apply, smul_eq_mul,
-        RCLike.inner_apply, conj_trivial, Fin.sum_univ_three, Pi.single_apply] at hv0 hv1
-      simp only [b₂, basisVec, PiLp.inner_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul,
-        RCLike.inner_apply, conj_trivial, Fin.sum_univ_three, Pi.single_apply]
-      norm_num at hv0 hv1 ⊢
+      simp only [PiLp.inner_apply, PiLp.smul_apply, smul_eq_mul,
+        RCLike.inner_apply, conj_trivial, Fin.sum_univ_three,
+        hb00, hb01, hb02, hb10, hb11, hb12] at hv0 hv1
+      simp only [PiLp.inner_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul,
+        RCLike.inner_apply, conj_trivial, Fin.sum_univ_three, hb20, hb21, hb22]
       linarith
     unfold vertProj
     have h1 := (Submodule.starProjection_eq_self_iff).mpr ((vertSpace gatedWitnessPhi θ₀).smul_mem _ hb2_mem)
@@ -677,7 +698,9 @@ theorem anisotropic_skew_activation_witness :
     have ha := ((hasFDerivAt_const (2 : ℝ) θ₀).add (p2.hasFDerivAt (x := θ₀))).smul_const b₀
     have hb := (p2.hasFDerivAt (x := θ₀)).smul_const b₁
     have hc := ((p0.hasFDerivAt (x := θ₀)).add (p1.hasFDerivAt (x := θ₀))).smul_const b₂
-    rw [((ha.add hb).add hc).fderiv]
+    have htot : HasFDerivAt (fun x => (2 + p2 x) • b₀ + p2 x • b₁ + (p0 x + p1 x) • b₂) _ θ₀ :=
+      (ha.add hb).add hc
+    rw [htot.fderiv]
     simp only [p0, p1, p2, ContinuousLinearMap.add_apply, ContinuousLinearMap.smulRight_apply,
       LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
       ContinuousLinearMap.zero_apply, zero_add]
@@ -688,9 +711,15 @@ theorem anisotropic_skew_activation_witness :
     simp
   -- Coupling tensors S, S⁺, S⁻ at θ₀ = 0
   have hS00 : vertCoupling gatedWitnessPhi θ₀ e₀ e₀ = (2 : ℝ) • b₂ := by
-    unfold vertCoupling rawCoupling; rw [hX0_0, hDX0, hPV]; simp [b₀, basisVec]
+    unfold vertCoupling rawCoupling; rw [hX0_0, hDX0, hPV]
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hb00, hb01, hb02, hb10, hb11, hb12,
+      hb20, hb21, hb22]
+    congr 1; norm_num
   have hS01 : vertCoupling gatedWitnessPhi θ₀ e₀ e₁ = b₂ := by
-    unfold vertCoupling rawCoupling; rw [hX1_0, hDX0, hPV]; simp [b₁, basisVec]
+    unfold vertCoupling rawCoupling; rw [hX1_0, hDX0, hPV]
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hb00, hb01, hb02, hb10, hb11, hb12,
+      hb20, hb21, hb22]
+    simp
   have hS10 : vertCoupling gatedWitnessPhi θ₀ e₁ e₀ = 0 := by
     unfold vertCoupling rawCoupling; rw [hDX1, hPV]; simp
   have hS11 : vertCoupling gatedWitnessPhi θ₀ e₁ e₁ = 0 := by
@@ -723,7 +752,7 @@ theorem anisotropic_skew_activation_witness :
     push_neg at hle
     have h1 : v 1 = 0 := by nlinarith [sq_nonneg (v 0 + (5 / 8 : ℝ) * v 1), sq_nonneg (v 1)]
     have h0 : v 0 = 0 := by nlinarith [sq_nonneg (v 0 + (5 / 8 : ℝ) * v 1), h1]
-    exact hv (funext fun i => by fin_cases i <;> assumption)
+    exact hv (funext fun i => by fin_cases i; exact h0; exact h1)
   have hlyap : K * Q + Q * K = SigmaM := by
     rw [hK_eq]; ext i j; fin_cases i <;> fin_cases j <;>
     simp [Q, SigmaM, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
