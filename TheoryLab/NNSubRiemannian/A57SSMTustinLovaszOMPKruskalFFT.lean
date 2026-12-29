@@ -71,11 +71,11 @@ noncomputable def tustinMatB {n m : ℕ} (Δ : ℝ) (A : Matrix (Fin n) (Fin n) 
 def frobNormSq {n m : ℕ} (M : Matrix (Fin n) (Fin m) ℝ) : ℝ :=
   ∑ i : Fin n, ∑ j : Fin m, (M i j) ^ 2
 
+set_option maxHeartbeats 800000 in
 /-- **Theorem 1 (`ssm_tustin_jury_lyapunov_and_hankel`)**:
     Tustin scalar/matrix Lyapunov equivalence, 2nd-order Jury/Schur–Cohn stability `iff`,
     discrete Lyapunov series/uniqueness/PSD/`H₂` Parseval norm (reusing `A54.ctrlGramian` &
     `A54.obsGramian`), Hankel similarity invariance, and 1D balanced truncation bound `≤ 2 σ_H`. -/
-set_option maxHeartbeats 800000 in
 theorem ssm_tustin_jury_lyapunov_and_hankel :
     -- (1) Scalar Tustin half-plane ↔ unit disk exact trichotomy
     (∀ {Δ : ℝ} {s : ℂ}, 0 < Δ →
@@ -200,9 +200,10 @@ theorem ssm_tustin_jury_lyapunov_and_hankel :
         rw [hBm, Matrix.mul_smul, Matrix.smul_mul]
         congr 1
         calc M * (M⁻¹ * B * (Bᵀ * (Mᵀ)⁻¹)) * Mᵀ
-            = ((M * M⁻¹) * B) * (Bᵀ * ((Mᵀ)⁻¹ * Mᵀ)) := by
-                rw [Matrix.mul_assoc M (M⁻¹ * B), ← Matrix.mul_assoc M M⁻¹ B,
-                  Matrix.mul_assoc (M * M⁻¹ * B), Matrix.mul_assoc Bᵀ]
+            = (M * (M⁻¹ * B)) * (Bᵀ * (Mᵀ)⁻¹) * Mᵀ := by rw [Matrix.mul_assoc M (M⁻¹ * B)]
+          _ = ((M * M⁻¹) * B) * ((Bᵀ * (Mᵀ)⁻¹) * Mᵀ) := by
+                rw [Matrix.mul_assoc (M * (M⁻¹ * B)), ← Matrix.mul_assoc M M⁻¹ B]
+          _ = ((M * M⁻¹) * B) * (Bᵀ * ((Mᵀ)⁻¹ * Mᵀ)) := by rw [Matrix.mul_assoc Bᵀ]
           _ = B * Bᵀ := by rw [hMM, hMTM, Matrix.one_mul, Matrix.mul_one]
       have h3 : P * W * Pᵀ - M * W * Mᵀ = Δ • (A * W + W * Aᵀ) := by
         simp only [P, M, Matrix.transpose_add, Matrix.transpose_sub, Matrix.transpose_one,
@@ -215,7 +216,7 @@ theorem ssm_tustin_jury_lyapunov_and_hankel :
       rw [h1, h2]
       calc P * W * Pᵀ - M * W * Mᵀ + Δ • (B * Bᵀ)
           = Δ • (A * W + W * Aᵀ) + Δ • (B * Bᵀ) := by rw [h3]
-        _ = Δ • (A * W + W * Aᵀ + B * Bᵀ) := by rw [smul_add]
+        _ = Δ • (A * W + W * Aᵀ + B * Bᵀ) := by rw [← smul_add]
     constructor
     · intro h
       have h0 : M * X * Mᵀ = 0 := by rw [hkey, h, smul_zero]
@@ -285,10 +286,10 @@ theorem ssm_tustin_jury_lyapunov_and_hankel :
         have hs_lt2 : s < 2 - a₁ := by nlinarith [sq_nonneg s]
         rcases mul_eq_zero.mp hmul0 with h | h
         · have hz1 : z = r₁ := sub_eq_zero.mp h
-          rw [hz1, Complex.norm_real, abs_lt]
+          rw [hz1, Complex.norm_real, Real.norm_eq_abs, abs_lt]
           exact ⟨by dsimp [r₁]; linarith, by dsimp [r₁]; linarith⟩
         · have hz2 : z = r₂ := sub_eq_zero.mp h
-          rw [hz2, Complex.norm_real, abs_lt]
+          rw [hz2, Complex.norm_real, Real.norm_eq_abs, abs_lt]
           exact ⟨by dsimp [r₂]; linarith, by dsimp [r₂]; linarith⟩
       · push_neg at hD
         set ω := Real.sqrt (-D) / 2
@@ -325,7 +326,7 @@ theorem ssm_tustin_jury_lyapunov_and_hankel :
           simp [A54.ctrlGramian, Fin.sum_univ_castSucc]
         have hpow : A * ((A ^ t * B) * (A ^ t * B)ᵀ) * Aᵀ =
             (A ^ (t + 1) * B) * (A ^ (t + 1) * B)ᵀ := by
-          rw [pow_succ', Matrix.transpose_mul, Matrix.transpose_mul]
+          rw [pow_succ', Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_mul]
           simp only [Matrix.mul_assoc]
         rw [hstep, mul_add, add_mul, hpow]
         calc A * A54.ctrlGramian A B t * Aᵀ + (A ^ (t + 1) * B) * (A ^ (t + 1) * B)ᵀ -
@@ -341,13 +342,13 @@ theorem ssm_tustin_jury_lyapunov_and_hankel :
     have hMB0 : 0 ≤ MB := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
     have hMC0 : 0 ≤ MC := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
     have hB_le : ∀ i j, |B i j| ≤ MB := fun i j =>
-      le_trans (Finset.single_le_sum (fun _ _ => abs_nonneg _) (Finset.mem_univ j))
-        (Finset.single_le_sum (fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _)
-          (Finset.mem_univ i))
+      le_trans (Finset.single_le_sum (f := fun j' => |B i j'|) (fun _ _ => abs_nonneg _) (Finset.mem_univ j))
+        (Finset.single_le_sum (f := fun i' => ∑ j' : Fin m, |B i' j'|)
+          (fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _) (Finset.mem_univ i))
     have hC_le : ∀ k i, |C k i| ≤ MC := fun k i =>
-      le_trans (Finset.single_le_sum (fun _ _ => abs_nonneg _) (Finset.mem_univ i))
-        (Finset.single_le_sum (fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _)
-          (Finset.mem_univ k))
+      le_trans (Finset.single_le_sum (f := fun i' => |C k i'|) (fun _ _ => abs_nonneg _) (Finset.mem_univ i))
+        (Finset.single_le_sum (f := fun k' => ∑ i' : Fin n, |C k' i'|)
+          (fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _) (Finset.mem_univ k))
     have hAtB : ∀ t i k, |(A ^ t * B) i k| ≤ (n : ℝ) * M * MB * ρ ^ t := fun t i k => by
       simp only [Matrix.mul_apply]
       calc |∑ r : Fin n, (A ^ t) i r * B r k|
@@ -550,8 +551,7 @@ theorem ssm_tustin_jury_lyapunov_and_hankel :
       rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul T hT, Matrix.one_mul]
     have hdet : (T * (Wc * Wo) * T⁻¹).det = (Wc * Wo).det := by
       rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_nonsing_inv]
-      have hne : T.det ≠ 0 := hT.ne_zero
-      field_simp [hne]
+      rw [mul_right_comm, Ring.mul_inverse_cancel _ hT, one_mul]
     have hch : (T * (Wc * Wo) * T⁻¹).charpoly = (Wc * Wo).charpoly := by
       let u : (Matrix (Fin n) (Fin n) ℝ)ˣ :=
         ⟨T, T⁻¹, Matrix.mul_nonsing_inv T hT, Matrix.nonsing_inv_mul T hT⟩
@@ -709,12 +709,12 @@ private lemma cos_four_pi_div_five :
   have hs5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)
   nlinarith
 
+set_option maxHeartbeats 800000 in
 /-- **Theorem 2 (`lovasz_theta_shannon_capacity_and_c5`)**:
     (1) Lovász sandwich theorem `α(G) ≤ ϑ(u, c) ≤ χ̄(G)`;
     (2) Strong-product submultiplicativity `ϑ(G₁ ⊠ G₂) ≤ ϑ(G₁) ϑ(G₂)` & `α(G^⊠k)^{1/k} ≤ ϑ(G)`;
     (3) Lovász–Hoffman spectral bound for `d`-regular graphs reusing `A47.IsRegularAdj`/`quadBilin`;
     (4) Exact Shannon capacity **`Θ(C₅) = √5`** (`α(C₅) = 2`, `α(C₅^⊠(2k)) = 5^k`, `IsGreatest`). -/
-set_option maxHeartbeats 800000 in
 theorem lovasz_theta_shannon_capacity_and_c5 :
     -- (1a) Lovász lower bound: `α(G) ≤ ϑ(u, c)` for any orthonormal rep
     (∀ {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V] {d : ℕ}
@@ -864,7 +864,7 @@ theorem lovasz_theta_shannon_capacity_and_c5 :
         exact ⟨d * dm, u', c', hrep, hval⟩
     obtain ⟨dk, uk, ck, hrepk, hvalk⟩ := hpow_rep k
     have h1 : (indepNumV (strongPowV adj k) : ℝ) ≤ (lovaszValV u c) ^ k :=
-      le_trans (hlower _ uk ck hrepk) hvalk
+      le_trans (by convert hlower (strongPowV adj k) uk ck hrepk using 2) hvalk
     refine ⟨h1, fun hk => ?_⟩
     have hkpos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr (by omega)
     calc (indepNumV (strongPowV adj k) : ℝ) ^ (1 / (k : ℝ))
@@ -1306,9 +1306,12 @@ private lemma exists_dual_sep {K : Type*} [Field K] {m : ℕ}
       apply eL.injective
       change eL (eL.symm ⟨q, hmem⟩) = eL 1
       rw [eL.apply_symm_apply]
-      ext; simp [eL, φq]
+      apply Subtype.ext
+      change q = φq 1
+      simp [φq]
     exact h1.trans h2
 
+set_option maxHeartbeats 800000 in
 /-- **Theorem 3 (`omp_erc_coherence_and_khatri_rao`)**:
     (1) Tropp (2004) Exact Recovery Condition (`ERC < 1`) step-wise OMP selection & `≤ |S|`-step
         exact termination;
@@ -1363,8 +1366,8 @@ theorem omp_erc_coherence_and_khatri_rao.{u} :
       intro h0
       have hrr : dotProduct r r = 0 := by
         calc dotProduct r r = dotProduct ((colSubmat D S).mulVec c) r := rfl
-          _ = dotProduct c ((colSubmat D S)ᵀ.mulVec r) := by
-              rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+          _ = dotProduct c gS := by
+              rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
           _ = 0 := by rw [h0, dotProduct_zero]
       exact hr (funext fun k => by
         have h := Finset.sum_eq_zero_iff_of_nonneg (fun k _ => mul_self_nonneg (r k)) |>.mp hrr k
@@ -1386,7 +1389,7 @@ theorem omp_erc_coherence_and_khatri_rao.{u} :
       calc dotProduct (fun k => D k j) r
           = dotProduct (fun k => D k j) ((colSubmat D S).mulVec c) := rfl
         _ = dotProduct ((colSubmat D S)ᵀ.mulVec (fun k => D k j)) c := by
-            rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, dotProduct_comm]
+            rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, dotProduct_comm]
         _ = dotProduct ((colSubmat D S)ᵀ.mulVec (fun k => D k j)) ((gramSub D S)⁻¹.mulVec gS) := by
             rw [hc_eq]
         _ = dotProduct (ercVec D S j) gS := by
@@ -1449,9 +1452,10 @@ theorem omp_erc_coherence_and_khatri_rao.{u} :
                   Fintype.card_coe, Nat.cast_sub hSpos]; ring
         have htri : |v i₀| - |∑ j ∈ Finset.univ.erase i₀, gramSub D S i₀ j * v j| ≤
             |(gramSub D S).mulVec v i₀| := by
-          rw [hsplit]
-          have := abs_sub_abs_le_abs_sub (v i₀) (-(∑ j ∈ Finset.univ.erase i₀, gramSub D S i₀ j * v j))
-          simpa [sub_neg_eq_add, abs_neg] using this
+          set rest := ∑ j ∈ Finset.univ.erase i₀, gramSub D S i₀ j * v j
+          have h := abs_add_le (v i₀ + rest) (-rest)
+          rw [add_neg_cancel_right, abs_neg, ← hsplit] at h
+          linarith
         dsimp [denom]; linarith
       have hinj : Function.Injective (gramSub D S).mulVecLin := by
         intro v w hvw
@@ -1466,7 +1470,7 @@ theorem omp_erc_coherence_and_khatri_rao.{u} :
         have hsurj : Function.Surjective (gramSub D S).mulVecLin :=
           (LinearMap.injective_iff_surjective (f := (gramSub D S).mulVecLin)).mp hinj
         let eG := LinearEquiv.ofBijective (gramSub D S).mulVecLin ⟨hinj, hsurj⟩
-        let Ginv := Matrix.toMatrix' eG.symm.toLinearMap
+        let Ginv := LinearMap.toMatrix' eG.symm.toLinearMap
         have hleft : Ginv * gramSub D S = 1 := by
           ext i j
           have := eG.symm_apply_apply (Pi.single j 1)
@@ -1481,7 +1485,8 @@ theorem omp_erc_coherence_and_khatri_rao.{u} :
       refine ⟨hdet, fun j hj => ?_⟩
       set v := ercVec D S j
       have hGv : (gramSub D S).mulVec v = (colSubmat D S)ᵀ.mulVec (fun r => D r j) := by
-        simp [v, ercVec, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet]
+        change (gramSub D S).mulVec ((gramSub D S)⁻¹.mulVec ((colSubmat D S)ᵀ.mulVec (fun r => D r j))) = _
+        rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]
       obtain ⟨i₀, hi₀, hlb⟩ := hdom v
       rw [hGv] at hlb
       have hrhs : |((colSubmat D S)ᵀ.mulVec (fun r => D r j)) i₀| ≤ μ := by
@@ -1491,10 +1496,10 @@ theorem omp_erc_coherence_and_khatri_rao.{u} :
       calc ∑ i : {i : Fin m // i ∈ S}, |v i|
           ≤ ∑ _i : {i : Fin m // i ∈ S}, (μ / denom) :=
             Finset.sum_le_sum fun i _ => le_trans (hi₀ i) hvi0
-        _ = (S.card : ℝ) * μ / denom := by simp [Finset.card_univ, Fintype.card_coe]; ring
+        _ = (S.card : ℝ) * μ / denom := by simp; ring
         _ < 1 := (div_lt_one hdenom_pos).mpr (by dsimp [denom]; linarith)
   · -- (3) Khatri–Rao Kruskal rank bound over ANY field `K`
-    intro K _ m₁ m₂ R kA kB hkA hkB hA hB S hS
+    intro K _ m₁ m₂ R kA kB A B hkA hkB hA hB S hS
     have hSc : S.card ≤ kA + kB - 1 := le_trans hS (min_le_right _ _)
     rw [Fintype.linearIndependent_iff]
     intro c hc
@@ -1816,7 +1821,7 @@ private lemma sum_fin_two_pow_succ {α : Type*} [AddCommMonoid α] (k : ℕ)
   have h := Fintype.sum_equiv (finCongr hm) f (fun i => f (finCongr hm.symm i)) (fun _ => by simp)
   rw [h, Fin.sum_univ_add]
   refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun i _ => by congr 1) ?_
-  refine Finset.sum_congr rfl fun i _ => by congr 1; ext; simp [Nat.add_comm]
+  refine Finset.sum_congr rfl fun i _ => by congr 1; ext; simp
 
 /-- **Theorem 4 (`wht_cooley_tukey_butterfly_and_a57_witness`)**:
     Sylvester Hadamard symmetry/orthogonality, exact `fwht = H_k.mulVec`, Cooley–Tukey radix-2 FFT
@@ -1887,7 +1892,16 @@ theorem wht_cooley_tukey_butterfly_and_a57_witness :
         by_cases ha : a.val < 2 ^ k
         · rw [if_pos ha, if_pos ha, one_mul, heq_a, heq_l]
         · rw [if_neg ha, if_neg hlm, if_neg ha, neg_one_mul, heq_a, heq_l]
-      simp_rw [h1_aux i, h2_aux i, h1_aux j, h2_aux j]
+      have hsum1 : ∑ l : Fin (2 ^ k), sylvester (k + 1) i ⟨l.val, by have := l.isLt; simp [pow_succ]; omega⟩ *
+            sylvester (k + 1) j ⟨l.val, by have := l.isLt; simp [pow_succ]; omega⟩ =
+          ∑ l : Fin m, sylvester k i' l * sylvester k j' l :=
+        Finset.sum_congr rfl fun l _ => by rw [h1_aux i l, h1_aux j l]
+      have hsum2 : ∑ l : Fin (2 ^ k), sylvester (k + 1) i ⟨l.val + 2 ^ k, by have := l.isLt; simp [pow_succ]; omega⟩ *
+            sylvester (k + 1) j ⟨l.val + 2 ^ k, by have := l.isLt; simp [pow_succ]; omega⟩ =
+          ∑ l : Fin m, ((if i.val < m then (1 : ℝ) else -1) * sylvester k i' l) *
+            ((if j.val < m then (1 : ℝ) else -1) * sylvester k j' l) :=
+        Finset.sum_congr rfl fun l _ => by rw [h2_aux i l, h2_aux j l]
+      rw [hsum1, hsum2]
       have hih := congrFun (congrFun ih i') j'
       simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.smul_apply,
         Matrix.one_apply, smul_eq_mul] at hih
@@ -1952,12 +1966,13 @@ theorem wht_cooley_tukey_butterfly_and_a57_witness :
         · dsimp only [sylvester]; rw [if_pos hj]
           congr 1; exact congrArg₂ (sylvester k) (Fin.ext (Nat.mod_eq_of_lt hj).symm) (Fin.ext (Nat.mod_eq_of_lt l.isLt).symm)
         · dsimp only [sylvester]; rw [if_pos hj]
-          congr 1; exact congrArg₂ (sylvester k) (Fin.ext (Nat.mod_eq_of_lt hj).symm) (Fin.ext (by rw [Nat.add_mod_right, Nat.mod_eq_of_lt l.isLt]).symm)
+          congr 1; exact congrArg₂ (sylvester k) (Fin.ext (Nat.mod_eq_of_lt hj).symm) (Fin.ext (by dsimp; rw [Nat.add_mod_right, Nat.mod_eq_of_lt l.isLt]))
       · have hj_lt := j.isLt
         have hjm : j.val - 2 ^ k < 2 ^ k := by simp [pow_succ] at hj_lt; omega
         have hjmod : j.val % 2 ^ k = j.val - 2 ^ k := by
           have hsp : j.val = (j.val - 2 ^ k) + 2 ^ k := by omega
-          rw [hsp, Nat.add_mod_right, Nat.mod_eq_of_lt hjm]
+          conv_lhs => rw [hsp]
+          rw [Nat.add_mod_right, Nat.mod_eq_of_lt hjm]
         have hfw : fwht (k + 1) x j = fwht k (fun i => x ⟨i.val, by have := i.isLt; simp [pow_succ]; omega⟩) ⟨j.val - 2 ^ k, hjm⟩ -
             fwht k (fun i => x ⟨i.val + 2 ^ k, by have := i.isLt; simp [pow_succ]; omega⟩) ⟨j.val - 2 ^ k, hjm⟩ := by
           dsimp only [fwht]; exact dif_neg hj
@@ -1966,7 +1981,7 @@ theorem wht_cooley_tukey_butterfly_and_a57_witness :
         · dsimp only [sylvester]; rw [if_neg hj, if_pos l.isLt]
           congr 1; exact congrArg₂ (sylvester k) (Fin.ext hjmod.symm) (Fin.ext (Nat.mod_eq_of_lt l.isLt).symm)
         · dsimp only [sylvester]; rw [if_neg hj, if_neg (show ¬ l.val + 2 ^ k < 2 ^ k by omega), neg_mul]
-          congr 1; congr 1; exact congrArg₂ (sylvester k) (Fin.ext hjmod.symm) (Fin.ext (by rw [Nat.add_mod_right, Nat.mod_eq_of_lt l.isLt]).symm)
+          congr 1; congr 1; exact congrArg₂ (sylvester k) (Fin.ext hjmod.symm) (Fin.ext (by dsimp; rw [Nat.add_mod_right, Nat.mod_eq_of_lt l.isLt]))
   have hfwhtOps : ∀ k : ℕ, fwhtOps k = k * 2 ^ k := by
     intro k; induction k with
     | zero => simp [fwhtOps]
@@ -2010,7 +2025,7 @@ theorem wht_cooley_tukey_butterfly_and_a57_witness :
         rw [← hmod, ← Nat.cast_mul, ← Nat.cast_mul, heCharNeg m, heCharNeg (2 ^ (k + 1))]
         congr 1; have hmne : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm_pos.ne'
         rw [show ((2 ^ (k + 1) : ℕ) : ℂ) = 2 * (m : ℂ) by exact_mod_cast hm2]
-        push_cast; field_simp [hmne]; ring
+        push_cast; field_simp [hmne]
       have hchar_odd : ∀ t : ℕ,
           A49.eChar (2 ^ (k + 1)) (-(j.val : ZMod (2 ^ (k + 1)))) *
             A49.eChar m (-((r.val : ZMod m) * (t : ZMod m))) =
@@ -2021,7 +2036,11 @@ theorem wht_cooley_tukey_butterfly_and_a57_witness :
           ← Complex.exp_add]
         congr 1; rw [show ((2 ^ (k + 1) : ℕ) : ℂ) = 2 * (m : ℂ) by exact_mod_cast hm2]
         push_cast; field_simp [hmne]; ring
-      simp only [fftRadix2, he, ho, A49.dft, Finset.mul_sum]
+      change fftRadix2 k (fun i => x ⟨2 * i.val, by have := i.isLt; simp [pow_succ]; omega⟩) r +
+        A49.eChar (2 ^ (k + 1)) (-(j.val : ZMod (2 ^ (k + 1)))) *
+          fftRadix2 k (fun i => x ⟨2 * i.val + 1, by have := i.isLt; simp [pow_succ]; omega⟩) r =
+        A49.dft (2 ^ (k + 1)) (fun n => x ⟨n.val, ZMod.val_lt n⟩) (j.val : ZMod (2 ^ (k + 1)))
+      rw [he, ho]; simp only [A49.dft, Finset.mul_sum]
       have hzsum : ∀ (N : ℕ) [NeZero N] (f : ZMod N → ℂ),
           ∑ n : ZMod N, f n = ∑ t ∈ Finset.range N, f (t : ZMod N) := fun N _ f => by
         rw [← Fin.sum_univ_eq_sum_range]
