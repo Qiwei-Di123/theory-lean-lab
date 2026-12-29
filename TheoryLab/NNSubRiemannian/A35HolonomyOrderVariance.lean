@@ -1593,7 +1593,7 @@ private lemma eulerC2_N_sub_rev {E : Type*} [NormedAddCommGroup E] [NormedSpace 
 private lemma one_add_le_exp_mul {a η : ℝ} : 1 + a * η ≤ Real.exp (a * η) := by
   linarith [Real.add_one_le_exp (a * η)]
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 1200000 in
 /-- **Theorem 8 (Flagship A35 Stage 2 — Quantitative Finite-Epoch Remainder Bound)**:
 For ANY `N ≥ 1`, ANY `C²` vector fields `Fs : Fin N → E → E` and observable `g : E → ℝ` with uniform
 bounds `(M, L₁, L₂, G₁, G₂)` on `Metric.ball θ₀ r` (`r > 0`), and ANY `0 < h ≤ min 1 (r / (M + 1))`
@@ -1927,7 +1927,7 @@ theorem euler_epoch_transposition_remainder_bound
           rw [hd]
           have hstep : η * ‖Fs (π ⟨k, hk_lt_N⟩) (X π' k) - Fs (π ⟨k, hk_lt_N⟩) (X π k)‖ ≤
               L₁ * K₁ * η ^ 2 := by
-            have h1 := hF_lip _ _ (hX_ball π' k hk_lt_N.le) _ (hX_ball π k hk_lt_N.le)
+            have h1 := hF_lip (π ⟨k, hk_lt_N⟩) (X π' k) (hX_ball π' k hk_lt_N.le) (X π k) (hX_ball π k hk_lt_N.le)
             have h2 := hmid_X_K1 k (by omega) hk_lt_q.le
             calc η * ‖Fs (π ⟨k, hk_lt_N⟩) (X π' k) - Fs (π ⟨k, hk_lt_N⟩) (X π k)‖
                 ≤ η * (L₁ * ‖X π' k - X π k‖) := mul_le_mul_of_nonneg_left h1 hη_pos.le
@@ -1953,8 +1953,8 @@ theorem euler_epoch_transposition_remainder_bound
           ≤ 2 * L₁ * M * h * η + (m : ℝ) * (L₁ * K₁ * η ^ 2) := hmid_W m (by omega)
         _ = 2 * L₁ * M * h * η + L₁ * K₁ * ((m : ℝ) * η) * η := by ring
         _ ≤ 2 * L₁ * M * h * η + L₁ * K₁ * h * η := by
-            have : 0 ≤ L₁ * K₁ * η := by positivity
-            nlinarith
+            have hterm := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hm_h (mul_nonneg hL₁ hK1_nn)) hη_pos.le
+            linarith
         _ = Kw1 * (h * η) := by dsimp only [Kw1, K₁]; ring
     have hmid_Z : ∀ m : ℕ, (p : ℕ) + 1 + m ≤ (q : ℕ) →
         ‖Z π' ((p : ℕ) + 1 + m) - Z π ((p : ℕ) + 1 + m)‖ ≤
@@ -1999,7 +1999,7 @@ theorem euler_epoch_transposition_remainder_bound
               (Z π' k - Z π k) +
               η • (fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
                    (rem i (X π' k - θ₀) - rem i (X π k - θ₀))) := by
-            rw [map_sub]; module
+            rw [map_sub, smul_add, smul_sub, smul_add, smul_add]; abel
           rw [hd]
           have ht1 : ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k)‖ ≤ L₁ * Kw1 * (h * η) := by
             calc ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k)‖
@@ -2186,7 +2186,7 @@ theorem euler_epoch_transposition_remainder_bound
               (Z π' k - Z π k) +
               η • (fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
                    (rem i (X π' k - θ₀) - rem i (X π k - θ₀))) := by
-            rw [map_sub]; module
+            rw [map_sub, smul_add, smul_sub, smul_add, smul_add]; abel
           rw [hd]
           have hwk := hpost_W_bound k (by omega) hk_lt_N.le
           have hxk : ‖X π' k - X π k‖ ≤ Kw_post * (h * η) := by
@@ -2234,8 +2234,8 @@ theorem euler_epoch_transposition_remainder_bound
             hpost_Z m (by omega)
         _ = (2 * K2 + Kz_mid) * (h ^ 2 * η) + Kz_post * h * ((m : ℝ) * η) * η := by ring
         _ ≤ (2 * K2 + Kz_mid) * (h ^ 2 * η) + Kz_post * h * h * η := by
-            have : 0 ≤ Kz_post * h * η := by positivity
-            nlinarith
+            have hterm := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hm_h (mul_nonneg hKz_post_nn hh_pos.le)) hη_pos.le
+            linarith
         _ = Kz * (h ^ 2 * η) := by dsimp only [Kz]; ring
     have h1 : |fderiv ℝ g θ₀ (Z π' N - Z π N)| ≤ G₁ * Kz * (h ^ 2 * η) := by
       have := ((fderiv ℝ g θ₀).le_opNorm (Z π' N - Z π N)).trans
@@ -2251,7 +2251,8 @@ theorem euler_epoch_transposition_remainder_bound
             mul_le_mul (mul_le_mul_of_nonneg_left hmax hG₂) hXN_diff (norm_nonneg _) (by positivity)
         _ = G₂ * M * Kw_post * (h ^ 2 * η) := by ring
     have hsub : f π' - f π = fderiv ℝ g θ₀ (Z π' N - Z π N) + (H (X π' N) - H (X π N)) := by
-      dsimp only [f]; rw [map_sub]; ring
+      change (fderiv ℝ g θ₀ (Z π' N) + H (X π' N)) - (fderiv ℝ g θ₀ (Z π N) + H (X π N)) = _
+      rw [map_sub]; ring
     rw [hsub]
     have htri := (abs_add_le _ _).trans (add_le_add h1 h2)
     have hη_eq : h ^ 2 * η = h ^ 3 / (N : ℝ) := by dsimp only [η]; ring
@@ -2281,7 +2282,11 @@ theorem euler_epoch_transposition_remainder_bound
         X σ N - θ₀ = S1 σ N + C2 σ N + Z σ N := fun σ => by dsimp only [Z, W]; abel
     have hdg_split : g (X π N) - g (X (revOrder π) N) =
         fderiv ℝ g θ₀ (X π N - X (revOrder π) N) + (H (X π N) - H (X (revOrder π) N)) := by
-      dsimp only [H]; rw [map_sub]; ring
+      dsimp only [H]
+      rw [map_sub (fderiv ℝ g θ₀) (X π N) (X (revOrder π) N),
+          map_sub (fderiv ℝ g θ₀) (X π N) θ₀,
+          map_sub (fderiv ℝ g θ₀) (X (revOrder π) N) θ₀]
+      ring
     have hx_diff : X π N - X (revOrder π) N =
         (C2 π N - C2 (revOrder π) N) + (Z π N - Z (revOrder π) N) := by
       have h1 := hX_split π
@@ -2381,13 +2386,13 @@ theorem euler_epoch_transposition_remainder_bound
              (∑ i : Fin N, (∑ j : Fin N, bij i j) ^ 2))
         ≤ (h ^ 4 / (3 * (N : ℝ) ^ 4)) * (2 * (N : ℝ) ^ 3 * B ^ 2) :=
           mul_le_mul_of_nonneg_left hsum_le hfac_nn
-      _ = Ku * (h ^ 4 / (N : ℝ)) := by dsimp only [Ku]; field_simp [hN_ne]; ring
+      _ = Ku * (h ^ 4 / (N : ℝ)) := by dsimp only [Ku]; field_simp [hN_ne]
   -- Step 5: Variance bound on Err and AM-GM combination (zero sqrt!)
   have hE_le : permUnifExpect N (fun π => (Err π) ^ 2) ≤ 4 * Kf ^ 2 * (h ^ 6 / (N : ℝ)) := by
     have hv := perm_sub_rev_sq_expect_le_of_swap_bound (by positivity : 0 ≤ Kf * (h ^ 3 / (N : ℝ))) hf_swap
     calc permUnifExpect N (fun π => (Err π) ^ 2)
         ≤ 4 * (N : ℝ) * (Kf * (h ^ 3 / (N : ℝ))) ^ 2 := hv
-      _ = 4 * Kf ^ 2 * (h ^ 6 / (N : ℝ)) := by field_simp [hN_ne]; ring
+      _ = 4 * Kf ^ 2 * (h ^ 6 / (N : ℝ)) := by field_simp [hN_ne]
   have hdiff_eq :
       permUnifExpect N (fun π => (Δ π) ^ 2) - permUnifExpect N (fun π => (U π) ^ 2) =
       permUnifExpect N (fun π => 2 * U π * Err π + (Err π) ^ 2) := by
