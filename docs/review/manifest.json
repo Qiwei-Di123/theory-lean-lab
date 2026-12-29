@@ -1,9 +1,9 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "3bc0da8",
-  "commit_date": "2026-12-29 05:52:46 +0000",
-  "generated_at": "2026-12-29 05:57 UTC",
+  "commit_sha": "bb7d709",
+  "commit_date": "2026-12-29 05:58:03 +0000",
+  "generated_at": "2026-12-29 06:04 UTC",
   "integrity_passed": true,
   "total_lean_files": 254,
   "total_lines": 226272,
@@ -55,36 +55,36 @@
       "file": "TheoryLab/NNSubRiemannian/D56BurgersShadowingErgodicAndPeskun.lean"
     },
     {
-      "id": "A56",
-      "title": "A56 (`A-20` | NEW Level-2 Frontier: Hyperbolic / Poincaré Ball & Gromov `2 log 2`-Hyperbolicity, Converse Cayley `O(n) \\ {-1} → so(n)` [Closing `A55` Gap!] + Rodrigues & Quaternion",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/A56HyperbolicQuaternionStiefelChebyshev.lean"
+      "id": "A01",
+      "title": "A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling",
+      "theorems": 15,
+      "file": "TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean"
     },
     {
-      "id": "M55",
-      "title": "M55 (`M-20` | NEW Level-2 Frontier: Shearer–Han / Loomis–Whitney Entropy Bounds, Complete Rényi Divergence Theory & DPI, Kiefer–Wolfowitz D/G-Optimality Equivalence [Cross-Pillar `",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/M55ShearerRenyiKWAndKirchhoff.lean"
+      "id": "A02",
+      "title": "A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)",
+      "theorems": 8,
+      "file": "TheoryLab/NNSubRiemannian/A02MultiNeuronCompetition.lean"
     },
     {
-      "id": "O55",
-      "title": "O55 (`O-19` | NEW Level-2 Frontier: Sherman–Morrison–Woodbury & BFGS Quasi-Newton, Sinkhorn–Knopp Hilbert Contraction & Existence [Closing `M42` Gap!], Nesterov–Polyak (2006) Cubic",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/O55SMWBFGSSinkhornCubicEllipsoid.lean"
+      "id": "A03",
+      "title": "A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)",
+      "theorems": 10,
+      "file": "TheoryLab/NNSubRiemannian/A03DeepResidualChains.lean"
     },
     {
-      "id": "D55",
-      "title": "D55 (`D-19` | NEW Level-2 Frontier: Birkhoff–Hilbert Projective Contraction & Perron–Frobenius, Turing (1952) Diffusion-Driven Instability, Subshift Topological Entropy & Artin–Maz",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/D55BirkhoffTuringSymbolicAndSBC.lean"
+      "id": "A04",
+      "title": "A04 (Pillar 4.4): Softmax Cross-Entropy Loss Geometry, Sharp Smoothness & Implicit Margin Bias",
+      "theorems": 6,
+      "file": "TheoryLab/NNSubRiemannian/A04CrossEntropyGeometry.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 170.8,
-      "est_tokens": 48831
+      "size_kb": 120.2,
+      "est_tokens": 34180
     },
     "recent": {
       "filename": "packet_recent.md",

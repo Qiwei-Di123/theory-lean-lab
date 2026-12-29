@@ -330,6 +330,21 @@ def format_module_signatures(m: ModuleInfo, include_lemmas: bool = False, includ
     return "\n".join(parts)
 
 
+def compact_framework_for_packet(text: str, max_cell_chars: int = 220) -> str:
+    """Keep FRAMEWORK.md structure & every frontier row intact while capping huge table cells
+    so packet_system.md always fits cleanly inside ChatGPT Plus / web-fetch limits."""
+    out_lines: list[str] = []
+    for line in text.splitlines():
+        if line.startswith("|") and line.count("|") >= 5 and not re.match(r"^\|\s*:?---", line):
+            cells = line.split("|")
+            # cells[0] and cells[-1] are empty around outer pipes; cap long rightmost summary cell
+            if len(cells) >= 6 and len(cells[-2].strip()) > max_cell_chars:
+                cells[-2] = " " + cells[-2].strip()[:max_cell_chars].rstrip() + "… "
+                line = "|".join(cells)
+        out_lines.append(line)
+    return "\n".join(out_lines)
+
+
 def make_referee_prompt(mode_label: str, focus_bullets: list[str]) -> str:
     bullets = "\n".join(f"> - {b}" for b in focus_bullets)
     return f"""# Adversarial External Referee Instructions (Follow Strictly)
@@ -425,8 +440,9 @@ def main() -> int:
         recent2_block.append(format_module_signatures(m, include_lemmas=False, include_defs=False))
 
     p_sys = OUT_DIR / "packet_system.md"
+    compact_fw = compact_framework_for_packet(framework_text)
     p_sys.write_text(
-        sys_prompt + header_meta + "## Current Framework & Frontier Map (`FRAMEWORK.md`)\n\n" + framework_text + "\n\n---\n\n" + "\n".join(index_lines) + "\n---\n\n" + "\n".join(recent2_block),
+        sys_prompt + header_meta + "## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)\n\n" + compact_fw + "\n\n---\n\n" + "\n".join(index_lines) + "\n---\n\n" + "\n".join(recent2_block),
         encoding="utf-8",
     )
     written["system"] = p_sys
