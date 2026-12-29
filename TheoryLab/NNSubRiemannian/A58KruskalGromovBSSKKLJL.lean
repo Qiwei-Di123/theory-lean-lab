@@ -113,13 +113,14 @@ private lemma exists_sep_functional {K : Type*} [Field K] {m : ℕ}
   let φ : (Fin m → K) →ₗ[K] K := ψ.comp U.mkQ
   let x : Fin m → K := fun i => φ (Pi.single i 1)
   have hdot : ∀ w : Fin m → K, x ⬝ᵥ w = φ w := fun w => by
-    have hw : w = ∑ i : Fin m, w i • Pi.single i (1 : K) := by
+    have hw : w = ∑ i : Fin m, w i • (Pi.single i (1 : K) : Fin m → K) := by
       ext j; simp [Finset.sum_apply, Pi.single_apply]
     conv_rhs => rw [hw, map_sum]
     simp only [dotProduct, x, map_smul, smul_eq_mul, mul_comm]
   refine ⟨x, fun w hw => ?_, ?_⟩
   · rw [hdot w]
     change ψ (U.mkQ w) = 0
+    change ψ (Submodule.Quotient.mk w) = 0
     rw [(Submodule.Quotient.mk_eq_zero U).mpr hw, map_zero]
   · rw [hdot v]; exact hψ
 
@@ -201,7 +202,8 @@ private lemma exists_mem_avoid_subspaces {L V : Type*} [Field L] [AddCommGroup V
       let badSet : Finset L := Finset.univ.image badF
       have hsub : ∃ n : ℕ, t n ∉ badSet := by
         by_contra hall; push_neg at hall
-        have hle := Finset.card_le_card_of_injOn (fun i : Fin (badSet.card + 1) => t i.val)
+        have hle := Finset.card_le_card_of_injOn (s := (Finset.univ : Finset (Fin (badSet.card + 1))))
+          (fun i => t i.val)
           (fun i _ => hall i.val)
           (fun i _ j _ h => Fin.ext (ht h))
         simp [Finset.card_fin] at hle
@@ -249,7 +251,7 @@ private lemma rank_bound_diag_supp {L : Type*} [Field L] {m₁ m₂ R kA kB : �
           simp [hv0]
         rw [hdrop]
         refine Finset.sum_congr rfl fun r _ => ?_
-        rw [Finset.sum_mul]
+        rw [Finset.mul_sum, Finset.sum_mul]
         exact Finset.sum_congr rfl fun j _ => by ring
       rw [hvec]
       refine U'.sum_mem fun r hr => U'.smul_mem _ (Submodule.subset_span ⟨⟨r, hr⟩, Set.mem_univ _, rfl⟩)
@@ -599,7 +601,7 @@ private lemma kruskal_packing_lt {R k : ℕ} (hk : 3 ≤ k) (hR : k < R)
                 have hd2 : Disjoint T₂ (M.erase x) := Finset.disjoint_left.mpr fun y hy1 hy2 =>
                   (Finset.mem_sdiff.mp (hT₂.1 hy1)).2 (Finset.mem_of_mem_erase hy2)
                 calc T₁ = (T₁ ∪ M.erase x) \ M.erase x := (Finset.union_sdiff_cancel_right hd1).symm
-                  _ = (T₂ ∪ M.erase x) \ M.erase x := by rw [heq]
+                  _ = (T₂ ∪ M.erase x) \ M.erase x := congrArg (· \ M.erase x) heq
                   _ = T₂ := Finset.union_sdiff_cancel_right hd2
           _ = M.card * Nat.choose (R - M.card) (k - 1 - M.card) := by simp
       · intro x₁ hx₁ x₂ hx₂ hne
@@ -609,10 +611,10 @@ private lemma kruskal_packing_lt {R k : ℕ} (hk : 3 ≤ k) (hR : k < R)
         simp only [Finset.mem_image, Finset.mem_powersetCard] at hE₁ hE₂
         obtain ⟨T₁, ⟨hT₁, _⟩, rfl⟩ := hE₁
         obtain ⟨T₂, ⟨hT₂, _⟩, heq⟩ := hE₂
-        have : x₂ ∈ T₁ ∪ M.erase x₁ := heq ▸ Finset.mem_union_right _ (Finset.mem_erase.mpr ⟨hne.symm, hx₂⟩)
+        have : x₂ ∈ T₁ ∪ M.erase x₁ := heq ▸ Finset.mem_union_right _ (Finset.mem_erase.mpr ⟨Ne.symm hne, hx₂⟩)
         rcases Finset.mem_union.mp this with hx₂T | hx₂M
         · exact (Finset.mem_sdiff.mp (hT₁ hx₂T)).2 hx₂
-        · exact (Finset.mem_erase.mp hx₂M).1 rfl
+        · exact (Finset.mem_erase.mp hx₂M).1 (Eq.refl x₂)
     have hdisj_B : Set.PairwiseDisjoint (ℳ : Set (Finset (Fin R))) ℬ := by
       intro M₁ hM₁ M₂ hM₂ hne
       dsimp only [Function.onFun]
@@ -694,7 +696,8 @@ private lemma kruskal_packing_lt {R k : ℕ} (hk : 3 ≤ k) (hR : k < R)
       have hdisj : Disjoint M M0 := by
         rw [Finset.disjoint_iff_inter_eq_empty, ← Finset.card_eq_zero]
         have hM0c : M0.card = 2 := hs_eq2
-        have := Finset.card_union_add_card_inter M0 M
+        have := Finset.card_union_add_card_inter M M0
+        rw [Finset.union_comm] at this
         omega
       exact ⟨hmc, hdisj⟩
     have hM'_card : (k - 1) * ℳ'.card ≤ Nat.choose (R - 2) (k - 2) := by
@@ -763,7 +766,7 @@ private lemma kruskal_packing_lt {R k : ℕ} (hk : 3 ≤ k) (hR : k < R)
       have h3 : ∀ n r : ℕ, r ≤ n → 1 ≤ n → Nat.choose n r * (n - r) = n * Nat.choose (n - 1) r := by
         intro n r hr hn
         by_cases heq : r = n
-        · subst heq; simp [Nat.choose_eq_zero_of_lt (by omega : n - 1 < n)]
+        · rw [heq]; simp [Nat.choose_eq_zero_of_lt (by omega : n - 1 < n)]
         · have hfac_pos : 0 < r.factorial * (n - 1 - r).factorial :=
             Nat.mul_pos (Nat.factorial_pos r) (Nat.factorial_pos (n - 1 - r))
           refine Nat.eq_of_mul_eq_mul_right hfac_pos ?_
@@ -778,7 +781,7 @@ private lemma kruskal_packing_lt {R k : ℕ} (hk : 3 ≤ k) (hR : k < R)
             calc n * Nat.choose (n - 1) r * (r.factorial * (n - 1 - r).factorial)
                 = n * (Nat.choose (n - 1) r * r.factorial * (n - 1 - r).factorial) := by ring
               _ = n * (n - 1).factorial := by rw [Nat.choose_mul_factorial_mul_factorial (by omega)]
-              _ = n.factorial := by rw [show n = (n - 1) + 1 by omega, Nat.factorial_succ]
+              _ = n.factorial := by conv_rhs => rw [show n = (n - 1) + 1 by omega, Nat.factorial_succ]
           exact hl.trans hr'.symm
       exact h3 R (k - 2) (by omega) (by omega)
     have hcast : ((Nat.choose R (k - 2) * (R - (k - 2)) : ℕ) : ℝ) = ((R * rhs : ℕ) : ℝ) := by
@@ -876,7 +879,10 @@ private lemma kruskal_packing_lt {R k : ℕ} (hk : 3 ≤ k) (hR : k < R)
       have hposE : (0 : ℝ) < (R - k + 2 : ℝ) := by linarith
       have hs3' : (3 : ℝ) ≤ s := by exact_mod_cast hs3
       have hrhs_p : (0 : ℝ) < rhs := by exact_mod_cast hRHS_pos
-      have hrat : (R : ℝ) < (s : ℝ) * (R - k + 2 : ℝ) := by nlinarith
+      have hrat : (R : ℝ) < (s : ℝ) * (R - k + 2 : ℝ) := by
+        have hk3' : (3 : ℝ) ≤ k := by exact_mod_cast hk
+        calc (R : ℝ) < 3 * (R - k + 2 : ℝ) := by linarith
+          _ ≤ (s : ℝ) * (R - k + 2 : ℝ) := mul_le_mul_of_nonneg_right hs3' hposE.le
       have hmul : (s : ℝ) * (R - k + 2 : ℝ) * ((a : ℝ) + (b : ℝ)) <
           (s : ℝ) * (R - k + 2 : ℝ) * (rhs : ℝ) := by
         calc (s : ℝ) * (R - k + 2 : ℝ) * ((a : ℝ) + (b : ℝ))
@@ -885,7 +891,7 @@ private lemma kruskal_packing_lt {R k : ℕ} (hk : 3 ≤ k) (hR : k < R)
               mul_le_mul_of_nonneg_left hE hposE.le
           _ = (R : ℝ) * (rhs : ℝ) := hE_id
           _ < (s : ℝ) * (R - k + 2 : ℝ) * (rhs : ℝ) := mul_lt_mul_of_pos_right hrat hrhs_p
-      exact lt_of_mul_lt_mul_left hmul (mul_pos (by linarith) hposE).le
+      exact lt_of_mul_lt_mul_left hmul (mul_pos (by linarith : (0 : ℝ) < s) hposE).le
   · -- Case 2: 3 ≤ s and 2 * s ≤ k (so k ≥ 6, t = k + 1 - s ≥ 4)
     have h2s_le : 2 * s ≤ k := by omega
     have ht_eq : t = k + 1 - s := max_eq_right (by omega)
@@ -1153,7 +1159,9 @@ private lemma kruskal_permutation_lemma_inf {L : Type*} [Field L]
       · intro hnotV heq
         exact hxF (Hsub r) (Finset.mem_image_of_mem Hsub (Finset.mem_sdiff.mpr ⟨Finset.mem_univ r, hnotV⟩)) heq
     have hdom_x := hdom x (hsup'_card.trans (by omega))
-    rw [hsup_eq, Finset.card_sdiff_of_subset (Finset.subset_univ V), Finset.card_univ, Fintype.card_fin] at hdom_x
+    have hdom_le : R - V.card ≤ R - U.card := by
+      have := hdom_x.trans hsup'_card
+      rwa [hsup_eq, Finset.card_sdiff_of_subset (Finset.subset_univ V), Finset.card_univ, Fintype.card_fin] at this
     have hUleR : U.card ≤ R := by simpa using Finset.card_le_univ U
     have hVleR : V.card ≤ R := by simpa using Finset.card_le_univ V
     exact ⟨by omega, hVle⟩
@@ -1256,7 +1264,7 @@ private lemma kruskal_permutation_lemma_inf {L : Type*} [Field L]
       obtain ⟨_, hdim', _, _⟩ := hS_bij S' hS'card
       have hli' := hli_of_card S' (by rwa [hS'card])
       exact hli'.comp (fun r : {j // j ∈ S} => ⟨r.val, hSS' r.property⟩)
-        (fun a b h => Subtype.ext (congrArg Subtype.val h))
+        (fun a b h => Subtype.ext (show a.val = b.val from congrArg Subtype.val h))
   let Vmap : Finset (Fin R) → Finset (Fin R) := fun S =>
     Finset.univ.filter fun r : Fin R => colC r ∈ Submodule.span L (Set.range fun j : {j // j ∈ S} => colC' j.val)
   have hV_inj : ∀ S₁ S₂ : Finset (Fin R), S₁.card = kC - 1 → S₂.card = kC - 1 →
@@ -1317,7 +1325,9 @@ private lemma kruskal_permutation_lemma_inf {L : Type*} [Field L]
         by_contra hlt; push_neg at hlt
         interval_cases hm : M.card
         · have := Finset.card_eq_zero.mp hm; subst this
-          have h := hM.2.1; dsimp only [inSpan] at h; simp at h; exact hQne h
+          have h := hM.2.1; dsimp only [inSpan] at h
+          have hem : (Set.range fun r : {r // r ∈ (∅ : Finset (Fin R))} => colC r.val) = ∅ := by ext v; simp
+          rw [hem, Submodule.span_empty, Submodule.mem_bot] at h; exact hQne h
         · obtain ⟨r, rfl⟩ := Finset.card_eq_one.mp hm
           have : colC' j ∈ Submodule.span L ({colC r} : Set (Fin m → L)) := by
             have := hM.2.1; dsimp [inSpan] at this
@@ -1414,7 +1424,7 @@ private lemma kruskal_permutation_lemma_inf {L : Type*} [Field L]
           have := Nat.choose_pos (by omega : kC - 2 ≤ kC - 1); omega
         · obtain ⟨M0, hM0⟩ := Finset.card_eq_one.mp hc1
           have hs2 : 2 ≤ M0.card := hsz_lo M0 (hM0 ▸ Finset.mem_singleton_self _)
-          have hmaps2 : ∀ V ∈ ℱ, ∃ r ∈ Finset.univ.filter (fun r : Fin R => r ∉ M0), V = Finset.univ.erase r := by
+          have hmaps2 : ∀ V ∈ ℱ, ∃ r ∈ Finset.univ.filter (fun r : Fin kC => r ∉ M0), V = Finset.univ.erase r := by
             intro V hV
             simp only [ℱ, Finset.mem_filter, Finset.mem_powersetCard, Finset.subset_univ, true_and, hM0] at hV
             have hcompl : (Finset.univ \ V).card = 1 := by
@@ -1430,7 +1440,7 @@ private lemma kruskal_permutation_lemma_inf {L : Type*} [Field L]
             · intro hxr; by_contra hxV
               have : x ∈ Finset.univ \ V := Finset.mem_sdiff.mpr ⟨Finset.mem_univ x, hxV⟩
               rw [hr, Finset.mem_singleton] at this; exact hxr this
-          have hF_le : ℱ.card ≤ (Finset.univ.filter fun r : Fin R => r ∉ M0).card :=
+          have hF_le : ℱ.card ≤ (Finset.univ.filter fun r : Fin kC => r ∉ M0).card :=
             Finset.card_le_card_of_injOn (fun V => if h : (Finset.univ \ V).card = 1 then
                 Classical.choose (Finset.card_eq_one.mp h) else j)
               (fun V hV => by
@@ -1460,12 +1470,13 @@ private lemma kruskal_permutation_lemma_inf {L : Type*} [Field L]
                   have := (Classical.choose_spec (Finset.card_eq_one.mp hc2)) ▸ Finset.mem_singleton_self _
                   rw [hV₂eq] at this; simpa using this
                 rw [hV₁eq, hV₂eq, ← hr1, ← hr2, heq])
-          have hcard_c : (Finset.univ.filter fun r : Fin R => r ∉ M0).card = kC - M0.card := by
-            have : (Finset.univ.filter fun r : Fin R => r ∉ M0) = Finset.univ \ M0 := by ext r; simp
+          have hcard_c : (Finset.univ.filter fun r : Fin kC => r ∉ M0).card = kC - M0.card := by
+            have : (Finset.univ.filter fun r : Fin kC => r ∉ M0) = Finset.univ \ M0 := by ext r; simp
             rw [this, Finset.card_sdiff_of_subset (Finset.subset_univ M0), Finset.card_univ, Fintype.card_fin]
           have hch : Nat.choose (kC - 1) (kC - 2) = kC - 1 := by
             rw [show kC - 1 = (kC - 2) + 1 by omega, Nat.choose_succ_self_right]
-          rw [hch] at hle_F; omega
+          have hle2 := (hle_F.trans hF_le).trans hcard_c.le
+          rw [hch] at hle2; omega
       · have hlt_F := kruskal_packing_lt hk3 (by omega) ℳ hsz_lo hsz_hi hunion
         omega
     obtain ⟨r, hr⟩ := hcoline
@@ -1554,9 +1565,13 @@ theorem kruskal_full_uniqueness_theorem.{u} :
             ∑ k : Fin p₃, x k * algebraMap K L (∑ r : Fin R, U i r * V j r * W k r) := by
         intro U V W
         simp only [dotProduct, map_sum, map_mul, Finset.mul_sum]
-        simp_rw [Finset.sum_mul]
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun k _ => by ring
+        calc ∑ r : Fin R, (∑ k : Fin p₃, x k * algebraMap K L (W k r)) *
+              algebraMap K L (U i r) * algebraMap K L (V j r)
+            = ∑ r : Fin R, ∑ k : Fin p₃, x k * (algebraMap K L (U i r) * algebraMap K L (V j r) * algebraMap K L (W k r)) := by
+              refine Finset.sum_congr rfl fun r _ => ?_
+              rw [Finset.sum_mul, Finset.sum_mul]
+              exact Finset.sum_congr rfl fun k _ => by ring
+          _ = _ := Finset.sum_comm
       simpa [XL, XL', YL, YL', ZL, ZL'] using (hslice X Y Z).trans
         ((Finset.sum_congr rfl fun k _ => by rw [hXYZ i j k]).trans (hslice X' Y' Z').symm)
     obtain ⟨π, γL, hγL0, hZL'⟩ := kruskal_permutation_lemma_inf tSeq ht_inj (by omega) h3R
@@ -1651,7 +1666,7 @@ theorem kruskal_full_uniqueness_theorem.{u} :
     have hr0J : r0 ∉ J := fun h => (Finset.notMem_erase r0 _) (Finset.mem_of_mem_erase (hJsub h))
     have hσS : σ r0 ∉ S := fun hm => by
       rcases Finset.mem_insert.mp hm with h | h
-      · exact hne (Eq.symm h)
+      · exact hne h
       · exact (Finset.notMem_erase (σ r0) _) (hJsub h)
     have hScard : S.card = R - kC + 1 := by rw [Finset.card_insert_of_notMem hr0J, hJcard]
     obtain ⟨x, hx0, hx1⟩ := hslice_sep r0 S (Finset.mem_insert_self _ _) hScard
@@ -1797,7 +1812,7 @@ theorem kruskal_full_uniqueness_theorem.{u} :
     have hli_B := hB {r0, τ r0} (by rw [Finset.card_pair (Ne.symm hne)]; exact hkB2)
     have hrelB : (cAB r0 * v r0) • (fun j => B j (τ r0)) + (-(v r0)) • (fun j => B j r0) = 0 := by
       ext j; have := congrFun hcomb j
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at this ⊢; linarith
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at this ⊢; linear_combination this
     have hc := Fintype.linearIndependent_iff.mp hli_B
       (fun r => if r.val = τ r0 then cAB r0 * v r0 else -v r0)
       (by
@@ -1942,6 +1957,7 @@ private lemma aBall_eq_norm_mul_inv {d : ℕ} (x y : Fin d → ℝ) (hy : 0 < eS
   rw [eDist, ← Real.sqrt_mul hy.le]; congr 1
   have h : ∑ i : Fin d, (x i - y i / eSq y) ^ 2 =
       eSq x - 2 * (∑ i : Fin d, x i * y i) / eSq y + (∑ i : Fin d, y i ^ 2) / eSq y ^ 2 := by
+    unfold eSq
     rw [Finset.mul_sum, Finset.sum_div, Finset.sum_div, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun i _ => by field_simp [hy.ne']; ring
   rw [h]; change _ = eSq y * (eSq x - 2 * (∑ i, x i * y i) / eSq y + eSq y / eSq y ^ 2)
@@ -1978,12 +1994,11 @@ private lemma visual_metric_triangle {d : ℕ} (x y z : Fin d → ℝ)
     have htri := eDist_triangle (fun i => x i / eSq x) (fun i => y i / eSq y) (fun i => z i / eSq z)
     rw [eDist_inv x y hx_pos hy_pos, eDist_inv x z hx_pos hz_pos, eDist_inv z y hz_pos hy_pos] at htri
     have hmul := mul_le_mul_of_nonneg_right htri (show 0 ≤ nx * ny * nz by positivity)
-    have hmul' : eDist x y * nz ≤ eDist x z * ny + eDist z y * nx := by
-      field_simp [(Real.sqrt_pos.mpr hx_pos).ne', (Real.sqrt_pos.mpr hy_pos).ne',
-        (Real.sqrt_pos.mpr hz_pos).ne'] at hmul
-      dsimp only [nx, ny, nz]
-      linarith
-    exact hmul'
+    have h1 : eDist x y / (nx * ny) * (nx * ny * nz) = eDist x y * nz := by
+      field_simp [(Real.sqrt_pos.mpr hx_pos).ne', (Real.sqrt_pos.mpr hy_pos).ne']
+    have h2 : (eDist x z / (nx * nz) + eDist z y / (nz * ny)) * (nx * ny * nz) = eDist x z * ny + eDist z y * nx := by
+      field_simp [(Real.sqrt_pos.mpr hx_pos).ne', (Real.sqrt_pos.mpr hy_pos).ne', (Real.sqrt_pos.mpr hz_pos).ne']
+    linarith [h1, h2, hmul]
   have hrho1 : vRho1 x y ≤ vRho1 x z + vRho1 z y := by
     have hsum : eDist x y * (1 + nz) ≤ eDist x z * (1 + ny) + eDist z y * (1 + nx) := by
       linarith [eDist_triangle x y z, hptol0]
@@ -2105,7 +2120,8 @@ private lemma exp_neg_gp_eq_vRho {d : ℕ} (x y : Fin d → ℝ) (hx : eSq x < 1
         have : 0 ≤ 2 * (∑ i : Fin d, (x i - y i) ^ 2) / ((1 - eSq x) * (1 - eSq y)) :=
           div_nonneg (mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => sq_nonneg _)) (by positivity)
         linarith
-      exact Real.exp_log (by linarith [hC1, Real.sqrt_nonneg (C ^ 2 - 1)])
+      have hposC : 0 < C + Real.sqrt (C ^ 2 - 1) := by linarith [hC1, Real.sqrt_nonneg (C ^ 2 - 1)]
+      exact Real.exp_log hposC
     have hsq_rhs : ((eDist x y + Real.sqrt (1 - 2 * (∑ i : Fin d, x i * y i) + eSq x * eSq y)) /
         Real.sqrt ((1 - eSq x) * (1 - eSq y))) ^ 2 = C + Real.sqrt (C ^ 2 - 1) := by
       set d2 := ∑ i : Fin d, (x i - y i) ^ 2
@@ -2309,7 +2325,7 @@ theorem hyperbolic_sharp_gromov_and_so3_surjectivity :
           Finset.sum_congr rfl fun _ _ => by ring
         have h3 : ∑ i : Fin d, α * w i.succ * (β * w i.succ) = ∑ i : Fin d, α * (β * (w i.succ * w i.succ)) :=
           Finset.sum_congr rfl fun _ _ => by ring
-        rw [h1, h2, h3]; ring
+        rw [h1, h2, h3, ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum]; ring
       have hcomm : A56.lorentzInner w b = A56.lorentzInner b w := by
         unfold A56.lorentzInner; congr 1
         · ring
@@ -2444,14 +2460,14 @@ theorem hyperbolic_sharp_gromov_and_so3_surjectivity :
             have hn1 : i.val ≠ 1 := fun h => hne.2 (Fin.ext h)
             simp [e1, e2, Fin.val_succ, show i.val + 1 ≠ 1 by omega, show i.val + 1 ≠ 2 by omega])
           (fun hm => (hm (Finset.mem_univ _)).elim) (fun hm => (hm (Finset.mem_univ _)).elim)]
-        simp [e1, e2]; ring
+        simp [e1, e2, Fin.val_succ]; ring
       have hsum' : ∑ i : Fin d,
           (if i.val + 1 = 0 then Real.cosh R else Real.sinh R * (s1 * e1 i.succ + s2 * e2 i.succ)) *
           (if i.val + 1 = 0 then Real.cosh R else Real.sinh R * (t1 * e1 i.succ + t2 * e2 i.succ)) =
           (s1 * t1 + s2 * t2) * Real.sinh R ^ 2 := by simpa [Nat.succ_ne_zero] using hsum
       simp only [Fin.val_zero, ↓reduceIte, Fin.val_succ]; rw [hsum']; ring
     have hcosh_mk : ∀ s1 s2 : ℝ, s1 ^ 2 + s2 ^ 2 = 1 → A56.IsHyperboloid (mkPt s1 s2) := fun s1 s2 hs =>
-      ⟨by have := hdot s1 s2 s1 s2; nlinarith [Real.cosh_sq_sub_sinh_sq R, hs],
+      ⟨by have h1 := hdot s1 s2 s1 s2; rw [show s1 * s1 + s2 * s2 = 1 by nlinarith [hs], one_mul] at h1; linarith [Real.cosh_sq_sub_sinh_sq R],
        by simp [mkPt, Real.cosh_pos]⟩
     refine ⟨mkPt 1 0, mkPt 0 1, mkPt (-1) 0, mkPt 0 (-1),
       hcosh_mk 1 0 (by norm_num), hcosh_mk 0 1 (by norm_num),
@@ -2459,14 +2475,14 @@ theorem hyperbolic_sharp_gromov_and_so3_surjectivity :
     have hd_diag : ∀ s1 s2 : ℝ, s1 ^ 2 + s2 ^ 2 = 1 →
         A56.hypDist (mkPt s1 s2) (mkPt (-s1) (-s2)) = 2 * R := fun s1 s2 hs => by
       rw [A56.hypDist, hdot, show Real.cosh R ^ 2 - (s1 * -s1 + s2 * -s2) * Real.sinh R ^ 2 =
-        Real.cosh (2 * R) by rw [Real.cosh_two_mul']; nlinarith [hs]]
+        Real.cosh (2 * R) by rw [show 2 * R = R + R by ring, Real.cosh_add]; nlinarith [hs]]
       unfold A56.arcoshR
       rw [show Real.cosh (2 * R) ^ 2 - 1 = Real.sinh (2 * R) ^ 2 by linarith [Real.cosh_sq_sub_sinh_sq (2 * R)],
           Real.sqrt_sq (Real.sinh_nonneg_iff.mpr (by linarith)), Real.cosh_add_sinh, Real.log_exp]
     have hd_side : ∀ a b c e : ℝ, a * c + b * e = 0 →
         A56.hypDist (mkPt a b) (mkPt c e) ≤ Real.log (2 * Real.cosh R ^ 2) := fun a b c e h0 => by
       rw [A56.hypDist, hdot, h0, zero_mul, sub_zero]; unfold A56.arcoshR
-      apply Real.log_le_log (by linarith [Real.cosh_pos R, Real.sqrt_nonneg ((Real.cosh R ^ 2) ^ 2 - 1)])
+      apply Real.log_le_log (by nlinarith [Real.cosh_pos R, Real.sqrt_nonneg ((Real.cosh R ^ 2) ^ 2 - 1)])
       have hsq : Real.sqrt ((Real.cosh R ^ 2) ^ 2 - 1) ≤ Real.cosh R ^ 2 := by
         calc Real.sqrt ((Real.cosh R ^ 2) ^ 2 - 1) ≤ Real.sqrt ((Real.cosh R ^ 2) ^ 2) :=
               Real.sqrt_le_sqrt (by linarith)
@@ -2480,8 +2496,8 @@ theorem hyperbolic_sharp_gromov_and_so3_surjectivity :
     have hcos_sq : 2 * Real.cosh R ^ 2 = Real.exp (2 * R) / 2 * (1 + Real.exp (-2 * R)) ^ 2 := by
       rw [Real.cosh_eq, show (Real.exp R + Real.exp (-R)) / 2 =
         Real.exp R / 2 * (1 + Real.exp (-2 * R)) by
-        rw [mul_add, mul_one, show Real.exp R * Real.exp (-2 * R) = Real.exp (-R) by
-          rw [← Real.exp_add]; congr 1; ring]; ring,
+        rw [mul_add, mul_one, mul_comm (Real.exp R / 2), mul_div_assoc,
+            show Real.exp (-2 * R) * Real.exp R = Real.exp (-R) by rw [← Real.exp_add]; congr 1; ring]; ring,
         mul_pow, div_pow, ← Real.exp_nat_mul]; push_cast; ring
     have hlt_exp : 2 * Real.cosh R ^ 2 * Real.exp δ < Real.exp (2 * R) := by
       rw [hcos_sq]
@@ -2515,32 +2531,44 @@ theorem hyperbolic_sharp_gromov_and_so3_surjectivity :
             2 * (1 - α) * α * ∑ i : Fin d, a i.succ * b i.succ := by
           simp_rw [Finset.mul_sum, ← Finset.sum_add_distrib]
           exact Finset.sum_congr rfl fun i _ => by ring
-        rw [hexp]; linarith
-      have hcc_pos : 0 < -A56.lorentzInner c c := by rw [hcc]; nlinarith [ha.2, hb.2]
-      refine ⟨⟨?_, div_pos (by dsimp [c]; nlinarith [ha.2, hb.2]) (Real.sqrt_pos.mpr hcc_pos)⟩, hcc_pos⟩
+        rw [hexp]
+        linear_combination (1 - α) ^ 2 * ha1 + α ^ 2 * hb1
+      have hcc_pos : 0 < -A56.lorentzInner c c := by
+        rw [hcc]
+        have h2 : 0 < (1 - α) ^ 2 + α ^ 2 := by nlinarith
+        have h3 : 0 ≤ 2 * (1 - α) * α * (-A56.lorentzInner a b) :=
+          mul_nonneg (mul_nonneg (by linarith) hα0) (by linarith)
+        linarith
+      refine ⟨⟨?_, div_pos (by dsimp [c]; nlinarith [ha.2, hb.2, hα0, hα1]) (Real.sqrt_pos.mpr hcc_pos)⟩, hcc_pos⟩
       unfold hypGeodPt; change A56.lorentzInner (fun i => c i / Real.sqrt (-A56.lorentzInner c c)) _ = -1
       have hscale : A56.lorentzInner (fun i => c i / Real.sqrt (-A56.lorentzInner c c))
           (fun i => c i / Real.sqrt (-A56.lorentzInner c c)) =
           A56.lorentzInner c c / (Real.sqrt (-A56.lorentzInner c c)) ^ 2 := by
         unfold A56.lorentzInner
-        rw [show ∀ x y : ℝ, x / Real.sqrt (-A56.lorentzInner c c) * (y / Real.sqrt (-A56.lorentzInner c c)) =
-          x * y / Real.sqrt (-A56.lorentzInner c c) ^ 2 from fun _ _ => by ring]
-        simp_rw [← Finset.sum_div]; ring
+        set s0 := Real.sqrt (-(-(c 0 * c 0) + ∑ i : Fin d, c i.succ * c i.succ))
+        have hd : ∀ x y : ℝ, x / s0 * (y / s0) = x * y / s0 ^ 2 := fun _ _ => by ring
+        simp_rw [hd, ← Finset.sum_div]; ring
       rw [hscale, Real.sq_sqrt hcc_pos.le]; field_simp [hcc_pos.ne']
     have hp_hyp : A56.IsHyperboloid p := (hhyp_comb u v s hu hv hs0 hs1).1
     obtain ⟨L, hisom, hpres, hLlin, hLp⟩ := hboost_eq p hp_hyp
     have hLgeod : ∀ (a b : Fin (d + 1) → ℝ) (α : ℝ),
         A56.IsHyperboloid a → A56.IsHyperboloid b → 0 ≤ α → α ≤ 1 →
         L (hypGeodPt a b α) = hypGeodPt (L a) (L b) α := fun a b α _ _ _ _ => by
+      have hL0 : L (fun _ => 0) = fun _ => 0 := by
+        have h := hLlin (fun _ => 0) (fun _ => 0) 0
+        ext i; have hi := congrFun h i; simp at hi; exact hi
       have hscale : ∀ x : Fin (d + 1) → ℝ, ∀ k : ℝ, L (fun i => k * x i) = fun i => k * L x i :=
-        fun x k => by simpa [hLlin (fun _ => 0) (fun _ => 0) 0] using hLlin x (fun _ => 0) k
+        fun x k => by simpa [hL0] using hLlin x (fun _ => 0) k
       let c := fun i => (1 - α) * a i + α * b i
       have hLc : L c = fun i => (1 - α) * L a i + α * L b i := by
         simpa [c, hscale b α] using hLlin a (fun i => α * b i) (1 - α)
       unfold hypGeodPt
       rw [show (fun i => c i / Real.sqrt (-A56.lorentzInner c c)) =
           fun i => (Real.sqrt (-A56.lorentzInner c c))⁻¹ * c i by ext i; ring,
-          hscale, hLc, show -A56.lorentzInner (L c) (L c) = -A56.lorentzInner c c by rw [hisom]]
+          hscale, hLc]
+      ext i; dsimp only [c]; rw [show -A56.lorentzInner (fun j => (1 - α) * L a j + α * L b j)
+        (fun j => (1 - α) * L a j + α * L b j) = -A56.lorentzInner c c from by
+          rw [← hLc, hisom]]; ring
       ext i; ring
     let u' := L u; let v' := L v; let w' := L w
     have hu' := hpres u hu; have hv' := hpres v hv; have hw' := hpres w hw
@@ -2580,7 +2608,8 @@ theorem hyperbolic_sharp_gromov_and_so3_surjectivity :
             2 * (1 - t) * t * ∑ i : Fin d, a i.succ * w' i.succ := by
           simp_rw [Finset.mul_sum, ← Finset.sum_add_distrib]
           exact Finset.sum_congr rfl fun i _ => by ring
-        rw [hexp, h1mt]; dsimp [t]; field_simp [show a 0 + w' 0 ≠ 0 by linarith]; nlinarith [ha1, hw1]
+        rw [hexp, h1mt]; dsimp [t]; field_simp [show a 0 + w' 0 ≠ 0 by linarith]
+        linear_combination (w' 0) ^ 2 * ha1 + (a 0) ^ 2 * hw1
       have hsq_le : (c 0 / Real.sqrt (-A56.lorentzInner c c)) ^ 2 ≤ 2 := by
         rw [div_pow, Real.sq_sqrt hcc_pos.le, div_le_iff₀ hcc_pos, hc0, hcc, div_pow, mul_div_assoc',
             div_le_div_iff_of_pos_right (by positivity : (0 : ℝ) < (a 0 + w' 0) ^ 2)]
@@ -2602,7 +2631,8 @@ theorem hyperbolic_sharp_gromov_and_so3_surjectivity :
           add_zero, one_mul] at this; linarith
       unfold A56.arcoshR
       apply Real.log_le_log (by linarith [Real.sqrt_nonneg (q 0 ^ 2 - 1)])
-      have : q 0 ^ 2 - 1 ≤ Real.sqrt 2 ^ 2 - 1 := by rw [Real.sq_sqrt (by norm_num)]; nlinarith
+      have : q 0 ^ 2 - 1 ≤ Real.sqrt 2 ^ 2 - 1 := by
+        have hq2 := mul_le_mul hq0 hq0 (by linarith) (Real.sqrt_nonneg 2); nlinarith
       linarith [Real.sqrt_le_sqrt this]
     by_cases hsu : su ≤ 0
     · obtain ⟨ht0, ht1, hle⟩ := hkey u' hu' hsu
@@ -2631,7 +2661,7 @@ theorem hyperbolic_sharp_gromov_and_so3_surjectivity :
         rcases le_total δ 0 with h | h
         · rw [max_eq_right h, Real.cosh_zero]; exact Real.one_lt_cosh.mpr hΔ_pos.ne'
         · rw [max_eq_left h]
-          exact (Real.strictMonoOn_cosh.lt_iff_lt h hΔ_pos.le).mpr hδ
+          exact Real.strictMonoOn_cosh h hΔ_pos.le hδ
       have hcΔ : Real.cosh Δ = Real.sqrt 2 := by
         rw [Real.cosh_eq, show Real.exp Δ = 1 + Real.sqrt 2 from Real.exp_log (by positivity),
             Real.exp_neg, show Real.exp Δ = 1 + Real.sqrt 2 from Real.exp_log (by positivity)]
@@ -2644,7 +2674,7 @@ theorem hyperbolic_sharp_gromov_and_so3_surjectivity :
     have hR_sq : 1 / (2 - M) < Real.cosh R ^ 2 := by
       have h1 : Real.sqrt (1 / (2 - M)) < R := by dsimp [R]; linarith
       have h2 : R ≤ Real.cosh R := by
-        rw [Real.cosh_eq]; linarith [Real.add_one_le_exp R, Real.exp_pos (-R)]
+        rw [Real.cosh_eq]; linarith [Real.add_one_le_exp R, Real.exp_pos (-R), Real.add_one_le_exp (-R)]
       have h3 : 1 / (2 - M) < R ^ 2 := by
         calc 1 / (2 - M) = Real.sqrt (1 / (2 - M)) ^ 2 := (Real.sq_sqrt (by positivity)).symm
           _ < R ^ 2 := sq_lt_sq' (by linarith [Real.sqrt_nonneg (1 / (2 - M))]) h1
@@ -2666,14 +2696,14 @@ theorem hyperbolic_sharp_gromov_and_so3_surjectivity :
             have hn1 : i.val ≠ 1 := fun h => hne.2 (Fin.ext h)
             simp [e1, e2, Fin.val_succ, show i.val + 1 ≠ 1 by omega, show i.val + 1 ≠ 2 by omega])
           (fun hm => (hm (Finset.mem_univ _)).elim) (fun hm => (hm (Finset.mem_univ _)).elim)]
-        simp [e1, e2]; ring
+        simp [e1, e2, Fin.val_succ]; ring
       have hsum' : ∑ i : Fin d,
           (if i.val + 1 = 0 then Real.cosh R else Real.sinh R * (s1 * e1 i.succ + s2 * e2 i.succ)) *
           (if i.val + 1 = 0 then Real.cosh R else Real.sinh R * (t1 * e1 i.succ + t2 * e2 i.succ)) =
           (s1 * t1 + s2 * t2) * Real.sinh R ^ 2 := by simpa [Nat.succ_ne_zero] using hsum
       simp only [Fin.val_zero, ↓reduceIte, Fin.val_succ]; rw [hsum']; ring
     have hcosh_mk : ∀ s1 s2 : ℝ, s1 ^ 2 + s2 ^ 2 = 1 → A56.IsHyperboloid (mkPt s1 s2) := fun s1 s2 hs =>
-      ⟨by have := hdot s1 s2 s1 s2; nlinarith [Real.cosh_sq_sub_sinh_sq R, hs],
+      ⟨by have h1 := hdot s1 s2 s1 s2; rw [show s1 * s1 + s2 * s2 = 1 by nlinarith [hs], one_mul] at h1; linarith [Real.cosh_sq_sub_sinh_sq R],
        by simp [mkPt, Real.cosh_pos]⟩
     have hmid : hypGeodPt (mkPt 1 0) (mkPt (-1) 0) (1 / 2) = Fin.cons 1 (fun _ => 0) := by
       have hc : (fun i => (1 - (1 / 2 : ℝ)) * mkPt 1 0 i + (1 / 2 : ℝ) * mkPt (-1) 0 i) =
@@ -2800,11 +2830,11 @@ private lemma spd_inv_props {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ} (hM : IsS
       RCLike.ofReal_real_eq_id] using hM.1.spectral_theorem
   have heig : ∀ i : Fin d, 0 < hM.1.eigenvalues i := fun i => by
     let e := U.mulVec (Pi.single i 1)
-    have hUte : Uᵀ.mulVec e = Pi.single i 1 := by simp [e, Matrix.mulVec_mulVec, hUtU]
+    have hUte : Uᵀ.mulVec e = Pi.single i 1 := by change Uᵀ.mulVec (U.mulVec (Pi.single i 1)) = Pi.single i 1; rw [Matrix.mulVec_mulVec, hUtU, Matrix.one_mulVec]
     have he_ne : e ≠ 0 := fun h0 => by
       have := congrFun hUte.symm i; rw [h0] at this; simp at this
     have hq : qf M e = hM.1.eigenvalues i := by
-      unfold qf; rw [hspec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hUte,
+      unfold qf; rw [hspec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hUte,
         Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hUte]
       simp [dotProduct, Matrix.mulVec_diagonal, Pi.single_apply]
     linarith [hM.2 e he_ne]
@@ -2812,13 +2842,13 @@ private lemma spd_inv_props {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ} (hM : IsS
     rw [Matrix.diagonal_mul_diagonal]
     convert Matrix.diagonal_one using 2; ext i; exact mul_inv_cancel₀ (heig i).ne'
   have hdet_pos : 0 < M.det := by
-    conv_lhs => rw [hspec]
+    rw [hspec]
     rw [Matrix.det_mul, Matrix.det_mul, mul_comm (U.det * _), ← mul_assoc, ← Matrix.det_mul,
       hUtU, Matrix.det_one, one_mul, Matrix.det_diagonal]
     exact Finset.prod_pos fun i _ => heig i
   have hU_M : IsUnit M := (Matrix.isUnit_iff_isUnit_det M).mpr (isUnit_iff_ne_zero.mpr hdet_pos.ne')
   have hMinv_eq : M⁻¹ = U * Matrix.diagonal (fun i => (hM.1.eigenvalues i)⁻¹) * Uᵀ := by
-    symm; refine Matrix.inv_eq_right_inv ?_
+    refine Matrix.inv_eq_right_inv ?_
     calc M * (U * Matrix.diagonal (fun i => (hM.1.eigenvalues i)⁻¹) * Uᵀ)
         = U * (Matrix.diagonal hM.1.eigenvalues * (Uᵀ * U) *
             Matrix.diagonal (fun i => (hM.1.eigenvalues i)⁻¹)) * Uᵀ := by
@@ -2833,7 +2863,7 @@ private lemma spd_inv_props {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ} (hM : IsS
     have hy_ne : y ≠ 0 := fun h0 => hx (by
       have := congrArg U.mulVec h0; simpa [y, Matrix.mulVec_mulVec, hUUt] using this)
     have hq : qf M⁻¹ x = ∑ i : Fin d, (hM.1.eigenvalues i)⁻¹ * y i ^ 2 := by
-      unfold qf; rw [hMinv_eq, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+      unfold qf; rw [hMinv_eq, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
         Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
       simp [y, dotProduct, Matrix.mulVec_diagonal]; exact Finset.sum_congr rfl fun i _ => by ring
     rw [hq]; obtain ⟨i0, hi0⟩ := Function.ne_iff.mp hy_ne
@@ -2856,11 +2886,11 @@ private lemma spd_inv_props {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ} (hM : IsS
       rw [dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.transpose_transpose,
           Matrix.mulVec_mulVec, hUUt, Matrix.one_mulVec, dotProduct_comm]
     have hqx : qf M x = ∑ i : Fin d, hM.1.eigenvalues i * y i ^ 2 := by
-      unfold qf; rw [hspec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+      unfold qf; rw [hspec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
         Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
       simp [y, dotProduct, Matrix.mulVec_diagonal]; exact Finset.sum_congr rfl fun i _ => by ring
     have hqv : qf M⁻¹ v = ∑ i : Fin d, (hM.1.eigenvalues i)⁻¹ * z i ^ 2 := by
-      unfold qf; rw [hMinv_eq, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+      unfold qf; rw [hMinv_eq, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
         Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
       simp [z, dotProduct, Matrix.mulVec_diagonal]; exact Finset.sum_congr rfl fun i _ => by ring
     rw [hxy, hqx, hqv, show y ⬝ᵥ z = ∑ i : Fin d, (Real.sqrt (hM.1.eigenvalues i) * y i) *
@@ -2912,7 +2942,7 @@ private lemma trace_inv_shift {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ} (hM : I
     have hy_ne : y ≠ 0 := fun h0 => hx (by
       have := congrArg U.mulVec h0; simpa [y, Matrix.mulVec_mulVec, hUUt] using this)
     have hq : qf (M + δ • 1) x = ∑ i : Fin d, (hM.1.eigenvalues i + δ) * y i ^ 2 := by
-      unfold qf; rw [hspec', Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+      unfold qf; rw [hspec', ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
         Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
       simp [y, dotProduct, Matrix.mulVec_diagonal]; exact Finset.sum_congr rfl fun i _ => by ring
     rw [hq]; obtain ⟨i0, hi0⟩ := Function.ne_iff.mp hy_ne
@@ -2920,7 +2950,7 @@ private lemma trace_inv_shift {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ} (hM : I
       ⟨i0, Finset.mem_univ i0, mul_pos (hδ i0) (sq_pos_of_ne_zero hi0)⟩
   have hinv_eq : (M + δ • (1 : Matrix (Fin d) (Fin d) ℝ))⁻¹ =
       U * Matrix.diagonal (fun i => (hM.1.eigenvalues i + δ)⁻¹) * Uᵀ := by
-    symm; refine Matrix.inv_eq_right_inv ?_
+    refine Matrix.inv_eq_right_inv ?_
     calc (M + δ • 1) * (U * Matrix.diagonal (fun i => (hM.1.eigenvalues i + δ)⁻¹) * Uᵀ)
         = U * (Matrix.diagonal (fun i => hM.1.eigenvalues i + δ) * (Uᵀ * U) *
             Matrix.diagonal (fun i => (hM.1.eigenvalues i + δ)⁻¹)) * Uᵀ := by
@@ -2964,11 +2994,11 @@ private lemma bss_barrier_step {d m : ℕ} (hd : 1 ≤ d)
       ((u + δU) • 1 - A')⁻¹.trace ≤ (u • 1 - A)⁻¹.trace ∧
       (A' - (ℓ + δL) • 1)⁻¹.trace ≤ (A - ℓ • 1)⁻¹.trace := by
   classical
-  obtain ⟨_, hλ_pos, _, htrU0, _, _⟩ := spd_inv_props hAu
+  obtain ⟨_, hlam_pos, _, htrU0, _, _⟩ := spd_inv_props hAu
   obtain ⟨_, hμ_pos, _, htrL0, _, _⟩ := spd_inv_props hAℓ
   have hMu_eq : (u + δU) • (1 : Matrix (Fin d) (Fin d) ℝ) - A = (u • 1 - A) + δU • 1 := by
     rw [add_smul]; abel
-  obtain ⟨hMu_spd, htrMu1, htrMu2⟩ := trace_inv_shift hAu (fun j => by linarith [hλ_pos j])
+  obtain ⟨hMu_spd, htrMu1, htrMu2⟩ := trace_inv_shift hAu (fun j => by linarith [hlam_pos j])
   rw [← hMu_eq] at hMu_spd htrMu1 htrMu2
   have hμ_gt : ∀ j : Fin d, δL < hAℓ.1.eigenvalues j := fun j => by
     have hinv_le : (hAℓ.1.eigenvalues j)⁻¹ ≤ εL :=
@@ -2989,7 +3019,7 @@ private lemma bss_barrier_step {d m : ℕ} (hd : 1 ≤ d)
   have hΔU_pos : 0 < ΔU := by
     dsimp [ΔU]; rw [htrU0, htrMu1, ← Finset.sum_sub_distrib]
     exact Finset.sum_pos (fun j _ => by
-      linarith [inv_strictAnti₀ (hλ_pos j) (show hAu.1.eigenvalues j < hAu.1.eigenvalues j + δU by linarith)])
+      linarith [inv_strictAnti₀ (hlam_pos j) (show hAu.1.eigenvalues j < hAu.1.eigenvalues j + δU by linarith)])
       ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
   have hΔL_pos : 0 < ΔL := by
     dsimp [ΔL]; rw [htrMℓ1, htrL0, ← Finset.sum_sub_distrib]
@@ -3004,7 +3034,7 @@ private lemma bss_barrier_step {d m : ℕ} (hd : 1 ≤ d)
       rw [div_le_div_iff₀ hΔU_pos hδU, one_mul, htrMu2]
       dsimp [ΔU]; rw [htrU0, htrMu1, ← Finset.sum_sub_distrib, Finset.mul_sum, Finset.mul_sum]
       refine Finset.sum_le_sum fun j _ => ?_
-      have hp1 := hλ_pos j; have hp2 : 0 < hAu.1.eigenvalues j + δU := by linarith
+      have hp1 := hlam_pos j; have hp2 : 0 < hAu.1.eigenvalues j + δU := by linarith
       field_simp [hp1.ne', hp2.ne']; nlinarith
     dsimp [Umat]
     rw [Matrix.trace_add, Matrix.trace_smul, smul_eq_mul,
@@ -3230,7 +3260,7 @@ theorem bss_twice_ramanujan_spectral_sparsifier :
     set q : ℝ := (k : ℝ) / (d : ℝ)
     have hd_pos : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
     have hq_ge : 1 / ε ^ 2 ≤ q := by
-      dsimp [q]; rw [div_le_div_iff₀ (by positivity) hd_pos]; rwa [div_le_iff₀ (by positivity)] at hk
+      dsimp [q]; rw [div_le_div_iff₀ (by positivity) hd_pos]; rw [div_le_iff₀ (by positivity)] at hk; linarith
     have hq_gt1 : 1 < q := by
       have : 1 < 1 / ε ^ 2 := by rw [one_lt_div (by positivity)]; nlinarith
       linarith
@@ -3255,7 +3285,7 @@ theorem bss_twice_ramanujan_spectral_sparsifier :
     have hgap : εU + εL ≤ 1 / δL - 1 / δU := by
       dsimp [δL, δU, εL, εU]
       field_simp [show sq ≠ 0 by linarith, show sq + 1 ≠ 0 by linarith, show sq - 1 ≠ 0 by linarith]
-      ring_nf; linarith
+      nlinarith [hsq_gt1]
     set u0 : ℝ := (d : ℝ) / εU
     set ℓ0 : ℝ := -(d : ℝ) / εL
     have hiter : ∀ t : ℕ, ∃ s : Fin m → ℝ,
@@ -3267,7 +3297,7 @@ theorem bss_twice_ramanujan_spectral_sparsifier :
       intro t; induction t with
       | zero =>
         refine ⟨fun _ => 0, fun _ => le_refl 0, by simp, ?_, ?_, ?_, ?_⟩
-        · have heq : (u0 + 0 * δU) • (1 : Matrix (Fin d) (Fin d) ℝ) -
+        · have heq : (u0 + ((0 : ℕ) : ℝ) * δU) • (1 : Matrix (Fin d) (Fin d) ℝ) -
               ∑ i : Fin m, (0 : ℝ) • Matrix.vecMulVec (v i) (v i) = u0 • 1 := by simp
           rw [heq]; refine ⟨by rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]; simp,
             fun x hx => ?_⟩
@@ -3276,7 +3306,7 @@ theorem bss_twice_ramanujan_spectral_sparsifier :
           exact mul_pos (div_pos hd_pos hεU)
             (Finset.sum_pos' (fun j _ => mul_self_nonneg _) ⟨j0, Finset.mem_univ j0, mul_self_pos.mpr hj0⟩)
         · have heq : (∑ i : Fin m, (0 : ℝ) • Matrix.vecMulVec (v i) (v i)) -
-              (ℓ0 + 0 * δL) • (1 : Matrix (Fin d) (Fin d) ℝ) = (-ℓ0) • 1 := by simp
+              (ℓ0 + ((0 : ℕ) : ℝ) * δL) • (1 : Matrix (Fin d) (Fin d) ℝ) = (-ℓ0) • 1 := by simp
           rw [heq]; refine ⟨by rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]; simp,
             fun x hx => ?_⟩
           simp only [qf, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_smul, smul_eq_mul]
@@ -3284,16 +3314,16 @@ theorem bss_twice_ramanujan_spectral_sparsifier :
           have hneg : 0 < -ℓ0 := by dsimp [ℓ0]; rw [neg_div, neg_neg]; positivity
           exact mul_pos hneg
             (Finset.sum_pos' (fun j _ => mul_self_nonneg _) ⟨j0, Finset.mem_univ j0, mul_self_pos.mpr hj0⟩)
-        · have heq : (u0 + 0 * δU) • (1 : Matrix (Fin d) (Fin d) ℝ) -
+        · have heq : (u0 + ((0 : ℕ) : ℝ) * δU) • (1 : Matrix (Fin d) (Fin d) ℝ) -
               ∑ i : Fin m, (0 : ℝ) • Matrix.vecMulVec (v i) (v i) = u0 • 1 := by simp
           have hinv : (u0 • (1 : Matrix (Fin d) (Fin d) ℝ))⁻¹ = u0⁻¹ • 1 :=
-            Matrix.inv_eq_right_inv (by rw [Matrix.smul_mul_smul_comm, mul_inv_cancel₀ (by positivity : u0 ≠ 0), one_smul, Matrix.one_mul])
+            Matrix.inv_eq_right_inv (by rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ (by positivity : u0 ≠ 0), one_smul, Matrix.one_mul])
           rw [heq, hinv]; simp [Matrix.trace_smul, smul_eq_mul, u0, hεU.ne', hd_pos.ne']
         · have heq : (∑ i : Fin m, (0 : ℝ) • Matrix.vecMulVec (v i) (v i)) -
-              (ℓ0 + 0 * δL) • (1 : Matrix (Fin d) (Fin d) ℝ) = (-ℓ0) • 1 := by simp
+              (ℓ0 + ((0 : ℕ) : ℝ) * δL) • (1 : Matrix (Fin d) (Fin d) ℝ) = (-ℓ0) • 1 := by simp
           have hneg : 0 < -ℓ0 := by dsimp [ℓ0]; rw [neg_div, neg_neg]; positivity
           have hinv : ((-ℓ0) • (1 : Matrix (Fin d) (Fin d) ℝ))⁻¹ = (-ℓ0)⁻¹ • 1 :=
-            Matrix.inv_eq_right_inv (by rw [Matrix.smul_mul_smul_comm, mul_inv_cancel₀ hneg.ne', one_smul, Matrix.one_mul])
+            Matrix.inv_eq_right_inv (by rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ hneg.ne', one_smul, Matrix.one_mul])
           rw [heq, hinv]; simp [Matrix.trace_smul, smul_eq_mul, ℓ0, hεL.ne', hd_pos.ne']
       | succ t ih =>
         obtain ⟨s, hs_nn, hs_card, hAu, hAℓ, hΦu, hΦℓ⟩ := ih
@@ -3330,7 +3360,7 @@ theorem bss_twice_ramanujan_spectral_sparsifier :
       exact hs_card
     · have hsum_eq : ∑ i : Fin m, α * s i * (v i ⬝ᵥ x) ^ 2 =
           α * qf (∑ i : Fin m, s i • Matrix.vecMulVec (v i) (v i)) x := by
-        rw [Finset.mul_sum]; unfold qf
+        unfold qf
         simp only [Matrix.sum_mulVec, dotProduct_sum, Matrix.smul_mulVec, dotProduct_smul,
           smul_eq_mul, Finset.mul_sum]
         refine Finset.sum_congr rfl fun i _ => ?_
@@ -3345,10 +3375,13 @@ theorem bss_twice_ramanujan_spectral_sparsifier :
       · have hlo := hAℓ.2 x hx0; have hhi := hAu.2 x hx0
         simp only [qf, Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec,
           dotProduct_sub, dotProduct_smul, smul_eq_mul] at hlo hhi
-        have h1 : (1 - ε) ^ 2 ≤ (1 - 1 / sq) ^ 2 := by nlinarith [hinv_le, hε1, show 0 < 1 / sq by positivity]
-        have h2 : (1 + 1 / sq) ^ 2 ≤ (1 + ε) ^ 2 := by nlinarith [hinv_le, hε0, show 0 < 1 / sq by positivity]
-        exact ⟨by nlinarith [hlo, hℓ_eq, hα_pos, h1, hxx_nn],
-               by nlinarith [hhi, hu_eq, hα_pos, h2, hxx_nn]⟩
+        have hsq_pos : 0 < 1 / sq := div_pos one_pos (by linarith)
+        have h1 : (1 - ε) ^ 2 ≤ (1 - 1 / sq) ^ 2 := pow_le_pow_left₀ (by linarith) (by linarith) 2
+        have h2 : (1 + 1 / sq) ^ 2 ≤ (1 + ε) ^ 2 := pow_le_pow_left₀ (by linarith) (by linarith) 2
+        exact ⟨(mul_le_mul_of_nonneg_right h1 hxx_nn).trans (by rw [← hℓ_eq]; linarith [mul_le_mul_of_nonneg_left hlo.le hα_pos.le]),
+               (by rw [← hu_eq]; linarith [mul_le_mul_of_nonneg_left hhi.le hα_pos.le] :
+                 α * qf (∑ i : Fin m, s i • Matrix.vecMulVec (v i) (v i)) x ≤ (1 + 1 / sq) ^ 2 * (x ⬝ᵥ x)).trans
+                 (mul_le_mul_of_nonneg_right h2 hxx_nn)⟩
   refine ⟨hbss, ?_⟩
   · intro n W hW hε0 hε1
     have hL_herm : (A47.graphLap W).IsHermitian := A47.graphLap_isHermitian hW
@@ -3364,9 +3397,9 @@ theorem bss_twice_ramanujan_spectral_sparsifier :
         RCLike.ofReal_real_eq_id] using hL_herm.spectral_theorem
     have heig_nn : ∀ i : Fin n, 0 ≤ hL_herm.eigenvalues i := fun i => by
       let e := U.mulVec (Pi.single i 1)
-      have hUte : Uᵀ.mulVec e = Pi.single i 1 := by simp [e, Matrix.mulVec_mulVec, hUtU]
+      have hUte : Uᵀ.mulVec e = Pi.single i 1 := by change Uᵀ.mulVec (U.mulVec (Pi.single i 1)) = Pi.single i 1; rw [Matrix.mulVec_mulVec, hUtU, Matrix.one_mulVec]
       have hq : e ⬝ᵥ (A47.graphLap W).mulVec e = hL_herm.eigenvalues i := by
-        rw [hspec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hUte,
+        rw [hspec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hUte,
             Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hUte]
         simp [dotProduct, Matrix.mulVec_diagonal, Pi.single_apply]
       rw [← hq]; exact A47.graphLap_psd hW e
@@ -3399,7 +3432,7 @@ theorem bss_twice_ramanujan_spectral_sparsifier :
         have hq : ∑ i : Fin n, hL_herm.eigenvalues i * y i ^ 2 = 0 := by
           have h0 : (fun _ : Fin n => (1 : ℝ)) ⬝ᵥ (A47.graphLap W).mulVec (fun _ => 1) = 0 := by
             rw [h1ker, dotProduct_zero]
-          rw [hspec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+          rw [hspec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
               Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose] at h0
           simpa [y, dotProduct, Matrix.mulVec_diagonal, mul_assoc, mul_comm, mul_left_comm, sq] using h0
         have hy0 : y = 0 := funext fun i => sq_eq_zero_iff.mp ((mul_eq_zero.mp
@@ -3420,14 +3453,14 @@ theorem bss_twice_ramanujan_spectral_sparsifier :
     have hiso : ∑ e : Fin edges.card, Matrix.vecMulVec (vVec e) (vVec e) = 1 := by
       ext a b; rw [Matrix.sum_apply, Matrix.one_apply]
       set ia := (ePos a).val; set ib := (ePos b).val
-      have hλa : 0 < hL_herm.eigenvalues ia := (Finset.mem_filter.mp (ePos a).property).2
-      have hλb : 0 < hL_herm.eigenvalues ib := (Finset.mem_filter.mp (ePos b).property).2
+      have hlama : 0 < hL_herm.eigenvalues ia := (Finset.mem_filter.mp (ePos a).property).2
+      have hlamb : 0 < hL_herm.eigenvalues ib := (Finset.mem_filter.mp (ePos b).property).2
       have hdir : (fun u => U u ia) ⬝ᵥ (A47.graphLap W).mulVec (fun u => U u ib) =
           if a = b then hL_herm.eigenvalues ia else 0 := by
         have hUte : ∀ j : Fin n, Uᵀ.mulVec (fun u => U u j) = Pi.single j 1 := fun j => by
           ext k; simp only [Matrix.mulVec, Matrix.transpose_apply, dotProduct, Pi.single_apply]
           simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun hUtU k) j
-        rw [hspec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hUte ib,
+        rw [hspec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hUte ib,
             Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hUte ia]
         simp only [dotProduct, Matrix.mulVec_diagonal, Pi.single_apply]
         by_cases hab : a = b
@@ -3498,8 +3531,8 @@ theorem bss_twice_ramanujan_spectral_sparsifier :
       rw [hterm, hpair, hdir]
       by_cases hab : a = b
       · subst hab; simp only [ite_true]
-        field_simp [(Real.sqrt_pos.mpr hλa).ne']
-        exact (Real.sq_sqrt hλa.le).symm
+        field_simp [(Real.sqrt_pos.mpr hlama).ne']
+        exact (Real.sq_sqrt hlama.le).symm
       · simp [hab]
     set k := Nat.ceil (((n - 1 : ℕ) : ℝ) / ε ^ 2)
     have hk_ge : (r : ℝ) / ε ^ 2 ≤ (k : ℝ) :=
@@ -3535,7 +3568,7 @@ theorem bss_twice_ramanujan_spectral_sparsifier :
     · let y : Fin r → ℝ := fun a =>
         Real.sqrt (hL_herm.eigenvalues (ePos a).val) * (Uᵀ.mulVec x) (ePos a).val
       have hy_sq : y ⬝ᵥ y = x ⬝ᵥ (A47.graphLap W).mulVec x := by
-        rw [hspec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+        rw [hspec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
             Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
         have hR : (Uᵀ.mulVec x) ⬝ᵥ (Matrix.diagonal hL_herm.eigenvalues).mulVec (Uᵀ.mulVec x) =
             ∑ i : Fin n, hL_herm.eigenvalues i * (Uᵀ.mulVec x i) ^ 2 := by
@@ -3556,8 +3589,8 @@ theorem bss_twice_ramanujan_spectral_sparsifier :
             ∑ i ∈ posIdx, (U p.1 i - U p.2 i) * (Uᵀ.mulVec x) i := by
           rw [← Finset.sum_coe_sort posIdx, ← Equiv.sum_comp ePos, Finset.mul_sum]
           refine Finset.sum_congr rfl fun a _ => ?_
-          have hλp : 0 < hL_herm.eigenvalues (ePos a).val := (Finset.mem_filter.mp (ePos a).property).2
-          dsimp [vVec, y]; field_simp [(Real.sqrt_pos.mpr hλp).ne']
+          have hlamp : 0 < hL_herm.eigenvalues (ePos a).val := (Finset.mem_filter.mp (ePos a).property).2
+          dsimp [vVec, y]; field_simp [(Real.sqrt_pos.mpr hlamp).ne']
         by_cases hWp : W p.1 p.2 = 0
         · rw [hterm, hWp, Real.sqrt_zero, zero_mul, zero_mul]
         · have hadd0 : ∑ i ∈ posIdx, (U p.1 i - U p.2 i) * (Uᵀ.mulVec x) i =
@@ -3570,7 +3603,7 @@ theorem bss_twice_ramanujan_spectral_sparsifier :
                 have hUte : Uᵀ.mulVec ui = Pi.single i 1 := by
                   ext k; simp only [Matrix.mulVec, Matrix.transpose_apply, dotProduct, Pi.single_apply, ui]
                   simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun hUtU k) i
-                rw [hspec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hUte,
+                rw [hspec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hUte,
                     Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hUte]
                 simp [dotProduct, Matrix.mulVec_diagonal, Pi.single_apply, hz]
               rw [A47.graphLap_quad_eq_dirichlet hW ui] at hq0
@@ -3654,7 +3687,7 @@ private lemma inv_sqrt_one_sub_two_le_exp {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤
         rw [(hf' t hmem).deriv]
         have hpos : 0 < 1 - 2 * t := by linarith [hmem.2]
         rw [show 1 + 4 * t - 1 / (1 - 2 * t) = 2 * t * (1 - 4 * t) / (1 - 2 * t) by
-          field_simp [hpos.ne']; ring]
+          rw [eq_div_iff hpos.ne']; field_simp [hpos.ne']; ring]
         exact div_nonneg (mul_nonneg (by linarith [hmem.1]) (by linarith [hmem.2])) hpos.le)
   have hf_nn : 0 ≤ f s := by
     have := hmono ⟨le_refl 0, by norm_num⟩ ⟨hs0, hs1⟩ hs0; simpa [f] using this
@@ -3749,7 +3782,7 @@ private lemma rademacher_sq_mgf_upper {d : ℕ} (x : Fin d → ℝ)
           (inv_nonneg.mpr hsqrt2pi_pos.le)
     _ = (Real.sqrt (1 - 2 * s))⁻¹ := by
         rw [integral_gaussian ((1 - 2 * s) / 2),
-            show Real.pi / ((1 - 2 * s) / 2) = 2 * Real.pi / (1 - 2 * s) by ring,
+            show Real.pi / ((1 - 2 * s) / 2) = 2 * Real.pi / (1 - 2 * s) by field_simp [show 1 - 2 * s ≠ 0 by linarith],
             Real.sqrt_div (by positivity)]
         field_simp [hsqrt2pi_pos.ne', (Real.sqrt_pos.mpr (by linarith : 0 < 1 - 2 * s)).ne']
     _ ≤ Real.exp (s + 2 * s ^ 2) := inv_sqrt_one_sub_two_le_exp hs0 hs1
@@ -3814,7 +3847,7 @@ theorem kkl_max_influence_and_jl_chernoff :
     have htal : 0 < A51.bVar g → (1 / 8 : ℝ) * A51.bVar g * Real.log (1 / δ) ≤ A51.bTotalInf g := by
       intro hVpos
       set V := A51.bVar g; set I := A51.bTotalInf g
-      have hI_ge_V : V ≤ I := A51.boolean_fourier_parseval_and_poincare.2.2.1 g
+      have hI_ge_V : V ≤ I := A51.boolean_fourier_parseval_and_poincare.2.2.2.2.2.2.1 g
       have hI_pos : 0 < I := lt_of_lt_of_le hVpos hI_ge_V
       have hI_le : I ≤ (n : ℝ) * δ :=
         (Finset.sum_le_sum fun i _ => him_max i (Finset.mem_univ i)).trans_eq (by simp)
@@ -3829,7 +3862,7 @@ theorem kkl_max_influence_and_jl_chernoff :
         have habs_deriv : ∀ x : Fin n → Bool, |A51.bDeriv i g x| = indAi x := fun x => by
           have hd : A51.bDeriv i g x = (g (A51.setCoord i x false) - g (A51.setCoord i x true)) / 2 := rfl
           cases hf0 : f (A51.setCoord i x false) <;> cases hf1 : f (A51.setCoord i x true) <;>
-            simp [indAi, Ai, hd, g, hf0, hf1, A51.sgnB] <;> norm_num
+            simp only [indAi, Ai, Finset.mem_filter, Finset.mem_univ, true_and, hd, g, hf0, hf1, A51.sgnB] <;> norm_num
         have hmu_eq : (Ai.card : ℝ) / (2 : ℝ) ^ n = A51.bInf i g := by
           unfold A51.bInf A51.bExp; rw [div_eq_inv_mul]; congr 1
           have : ∑ x : Fin n → Bool, A51.bDeriv i g x ^ 2 = ∑ x : Fin n → Bool, indAi x :=
@@ -3841,7 +3874,7 @@ theorem kkl_max_influence_and_jl_chernoff :
           refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun x _ => ?_) (by positivity)
           rw [A51.noise_stability_and_bonami_hypercontractivity.1 (1 / 3) (A51.bDeriv i g) x,
               A51.noise_stability_and_bonami_hypercontractivity.1 (1 / 3) indAi x,
-              Finset.sum_mul, Finset.sum_mul]
+              Finset.mul_sum, Finset.mul_sum]
           refine Finset.sum_le_sum fun y _ => ?_
           have hk_nn := (A51.noise_stability_and_bonami_hypercontractivity.2.1 (1 / 3) x y
             (by norm_num) (by norm_num)).1
@@ -3851,7 +3884,7 @@ theorem kkl_max_influence_and_jl_chernoff :
                 mul_le_mul_of_nonneg_left ((le_abs_self _).trans (by rw [abs_mul])) hk_nn
             _ = A51.noiseKernel (1 / 3) x y * indAi y * indAi x := by rw [habs_deriv y, habs_deriv x]; ring
         have hsse : A51.noiseStab (1 / 3) indAi ≤ Real.sqrt (A51.bInf i g ^ 3) := by
-          simpa [indAi, hmu_eq] using A51.noise_stability_and_bonami_hypercontractivity.2.2.2.2.2 Ai
+          simpa [indAi, hmu_eq] using A51.noise_stability_and_bonami_hypercontractivity.2.2.2.2.2.2 Ai
         have hfour : A51.noiseStab (1 / 3) (A51.bDeriv i g) =
             ∑ S : Finset (Fin n), (if i ∈ S then (1 / 3 : ℝ) ^ (S.card - 1) * A51.bHat g S ^ 2 else 0) := by
           rw [A51.noise_stability_and_bonami_hypercontractivity.2.2.1 (1 / 3) (A51.bDeriv i g)]
@@ -3861,13 +3894,14 @@ theorem kkl_max_influence_and_jl_chernoff :
               have hi1 : i ∉ T₁ := fun hm => by rw [A51.bHat_bDeriv] at h1; simp [hm] at h1
               have hi2 : i ∉ T₂ := fun hm => by rw [A51.bHat_bDeriv] at h2; simp [hm] at h2
               calc T₁ = (insert i T₁).erase i := (Finset.erase_insert hi1).symm
-                _ = (insert i T₂).erase i := by rw [heq]
+                _ = (insert i T₂).erase i := congrArg (·.erase i) heq
                 _ = T₂ := Finset.erase_insert hi2)
             (fun S _ hS => by
               have hiS : i ∈ S := by by_contra h; simp [h] at hS
               refine ⟨S.erase i, Finset.mem_univ _, ?_, Finset.insert_erase hiS⟩
-              simp only [hiS, ite_true, ne_eq, mul_eq_zero, pow_eq_zero_iff', not_or] at hS
-              rw [A51.bHat_bDeriv]; simp [Finset.notMem_erase, Finset.insert_erase hiS, hS.2])
+              simp only [hiS, ite_true, ne_eq, mul_eq_zero] at hS
+              have hhat : A51.bHat g S ≠ 0 := fun h0 => hS (Or.inr (by rw [h0]; norm_num))
+              rw [A51.bHat_bDeriv]; simp [Finset.notMem_erase, Finset.insert_erase hiS, hhat])
             (fun T _ hT => by
               have hiT : i ∉ T := fun hm => by rw [A51.bHat_bDeriv] at hT; simp [hm] at hT
               rw [A51.bHat_bDeriv]; simp [hiT, Finset.card_insert_of_notMem hiT])
@@ -3903,7 +3937,7 @@ theorem kkl_max_influence_and_jl_chernoff :
         simp only [ite_true, zero_add]
         exact Finset.sum_congr rfl fun S hS => by simp [Finset.ne_of_mem_erase hS]
       have hI_eq : I = ∑ S : Finset (Fin n), (S.card : ℝ) * A51.bHat g S ^ 2 :=
-        A51.boolean_fourier_parseval_and_poincare.2.1 g
+        A51.boolean_fourier_parseval_and_poincare.2.2.2.2.2.1 g
       set k := Nat.ceil (2 * I / V)
       have hk_ge2 : 2 ≤ k := by
         exact_mod_cast (show (2 : ℝ) ≤ 2 * I / V by rw [le_div_iff₀ hVpos]; linarith).trans (Nat.le_ceil _)
@@ -3934,14 +3968,16 @@ theorem kkl_max_influence_and_jl_chernoff :
               exact_mod_cast Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hcond.1)
             have hpow : (1 / 3 : ℝ) ^ (k - 1) ≤ (1 / 3 : ℝ) ^ (S.card - 1) :=
               pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
-            nlinarith [sq_nonneg (A51.bHat g S), show (0 : ℝ) ≤ (1 / 3 : ℝ) ^ (k - 1) by positivity]
+            have hstep : (1 / 3 : ℝ) ^ (k - 1) ≤ (S.card : ℝ) * (1 / 3 : ℝ) ^ (S.card - 1) :=
+              hpow.trans (le_mul_of_one_le_left (by positivity) h1)
+            exact mul_le_mul_of_nonneg_right hstep (sq_nonneg _)
           · rw [mul_zero]; positivity
         nlinarith [hhigh, hsplit, hmul_low, hsum_all, show (0 : ℝ) < (1 / 3 : ℝ) ^ (k - 1) by positivity]
       have hlog := Real.log_le_log (by positivity) hlow
       rw [Real.log_mul (by positivity) (by positivity), Real.log_pow,
           Real.log_div (by positivity) (by norm_num),
           Real.log_mul (Real.sqrt_pos.mpr hδ_pos).ne' hI_pos.ne',
-          Real.log_sqrt hδ_pos.le, one_div, Real.log_inv] at hlog
+          Real.log_sqrt hδ_pos.le] at hlog
       have hlog_inv_δ : Real.log (1 / δ) = -Real.log δ := by rw [one_div, Real.log_inv]
       have hlog_IV : Real.log (I / V) ≤ I / V - 1 := Real.log_le_sub_one_of_pos (div_pos hI_pos hVpos)
       rw [Real.log_div hI_pos.ne' hVpos.ne'] at hlog_IV
@@ -3967,19 +4003,23 @@ theorem kkl_max_influence_and_jl_chernoff :
       field_simp [hVpos.ne'] at this; linarith
     refine ⟨fun hVpos => ⟨δ, fun i => him_max i (Finset.mem_univ i), ⟨im, rfl⟩, htal hVpos⟩, im, ?_⟩
     rcases eq_or_lt_of_le hvar_nn with hV0 | hVpos
-    · rw [← hV0]; simp only [mul_zero]; exact A51.bExp_nonneg fun _ => sq_nonneg _
+    · rw [← hV0]; simp only [mul_zero, zero_mul]; exact A51.bExp_nonneg fun _ => sq_nonneg _
     · have hn_pos : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
       by_cases hbig : 1 / Real.sqrt (n : ℝ) ≤ δ
       · have hlogn : Real.log (n : ℝ) ≤ 2 * Real.sqrt (n : ℝ) := by
           have := Real.log_le_sub_one_of_pos (Real.sqrt_pos.mpr hn_pos)
           rw [Real.log_sqrt hn_pos.le] at this; linarith
         have hrat : Real.log (n : ℝ) / (n : ℝ) ≤ 2 / Real.sqrt (n : ℝ) := by
-          rw [div_le_div_iff₀ hn_pos (Real.sqrt_pos.mpr hn_pos)]; nlinarith [Real.sq_sqrt hn_pos.le]
-        have h1 : (1 / 16 : ℝ) * A51.bVar g * (Real.log (n : ℝ) / (n : ℝ)) ≤ 1 / (8 * Real.sqrt (n : ℝ)) := by
-          nlinarith [hvar_le1, hrat, Real.log_nonneg (by exact_mod_cast hn : (1 : ℝ) ≤ n)]
-        linarith [show 0 < Real.sqrt (n : ℝ) by positivity]
+          rw [div_le_div_iff₀ hn_pos (Real.sqrt_pos.mpr hn_pos)]
+          calc Real.log (n : ℝ) * Real.sqrt (n : ℝ) ≤ (2 * Real.sqrt (n : ℝ)) * Real.sqrt (n : ℝ) := mul_le_mul_of_nonneg_right hlogn (Real.sqrt_nonneg _)
+            _ = 2 * Real.sqrt (n : ℝ) ^ 2 := by ring
+            _ = 2 * (n : ℝ) := by rw [Real.sq_sqrt hn_pos.le]
+        have h1 : (1 / 16 : ℝ) * A51.bVar g * (Real.log (n : ℝ) / (n : ℝ)) ≤ (1 / 16 : ℝ) * 1 * (2 / Real.sqrt (n : ℝ)) :=
+          mul_le_mul (by linarith [hvar_le1]) hrat (div_nonneg (Real.log_nonneg (by exact_mod_cast hn : (1 : ℝ) ≤ n)) hn_pos.le) (by norm_num)
+        have h2 : (1 / 16 : ℝ) * 1 * (2 / Real.sqrt (n : ℝ)) = (1 / 8 : ℝ) * (1 / Real.sqrt (n : ℝ)) := by ring
+        linarith
       · push_neg at hbig
-        have hI_ge_V : A51.bVar g ≤ A51.bTotalInf g := A51.boolean_fourier_parseval_and_poincare.2.2.1 g
+        have hI_ge_V : A51.bVar g ≤ A51.bTotalInf g := A51.boolean_fourier_parseval_and_poincare.2.2.2.2.2.2.1 g
         have hI_le : A51.bTotalInf g ≤ (n : ℝ) * δ :=
           (Finset.sum_le_sum fun i _ => him_max i (Finset.mem_univ i)).trans_eq (by simp)
         have hδ_pos : 0 < δ := by nlinarith
@@ -4017,7 +4057,7 @@ theorem kkl_max_influence_and_jl_chernoff :
       dsimp [y]; simp_rw [div_pow, Real.sq_sqrt hnx2_nn, ← Finset.sum_div]; exact div_self hnx2_pos.ne'
     have hscale : ∀ R : Fin k → Fin d → Bool,
         A52.achlioptasNormSq R x = nx2 * A52.achlioptasNormSq R y := fun R => by
-      unfold A52.achlioptasNormSq; rw [mul_comm nx2, ← mul_assoc, mul_comm nx2, mul_assoc]
+      unfold A52.achlioptasNormSq; rw [mul_comm nx2, mul_assoc]
       congr 1; rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ => ?_
       have : ∑ j : Fin d, A52.rSign (R i j) * x j =
           Real.sqrt nx2 * ∑ j : Fin d, A52.rSign (R i j) * y j := by
@@ -4034,8 +4074,8 @@ theorem kkl_max_influence_and_jl_chernoff :
             1 + ε < A52.achlioptasNormSq R y).card : ℝ) ≤
           ∑ R : Fin k → Fin d → Bool, ∏ i : Fin k, Real.exp (s * Z (R i)) := by
         rw [show Real.exp (s * (k : ℝ) * (1 + ε)) *
-            ((Finset.univ.filter fun R => 1 + ε < A52.achlioptasNormSq R y).card : ℝ) =
-            ∑ _R ∈ Finset.univ.filter (fun R => 1 + ε < A52.achlioptasNormSq R y),
+            ((Finset.univ.filter fun R : Fin k → Fin d → Bool => 1 + ε < A52.achlioptasNormSq R y).card : ℝ) =
+            ∑ _R ∈ Finset.univ.filter (fun R : Fin k → Fin d → Bool => 1 + ε < A52.achlioptasNormSq R y),
               Real.exp (s * (k : ℝ) * (1 + ε)) by simp [mul_comm]]
         calc _ ≤ ∑ R ∈ Finset.univ.filter (fun R => 1 + ε < A52.achlioptasNormSq R y),
               ∏ i : Fin k, Real.exp (s * Z (R i)) := Finset.sum_le_sum fun R hR => by
@@ -4045,9 +4085,9 @@ theorem kkl_max_influence_and_jl_chernoff :
                 have : (k : ℝ) * (1 + ε) < ∑ i : Fin k, Z (R i) := by
                   unfold A52.achlioptasNormSq at hgt
                   rwa [one_div_mul_eq_div, lt_div_iff₀ hk_pos, mul_comm] at hgt
-                nlinarith
+                exact mul_le_mul_of_nonneg_left (by linarith) (by linarith : (0 : ℝ) ≤ s)
           _ ≤ _ := Finset.sum_le_univ_sum_of_nonneg fun R => Finset.prod_nonneg fun _ _ => (Real.exp_pos _).le
-      have hmgf1 := rademacher_sq_mgf_upper y hy_sq (by dsimp [s]; linarith) (by dsimp [s]; linarith)
+      have hmgf1 := rademacher_sq_mgf_upper y hy_sq (by linarith : (0 : ℝ) ≤ s) (by linarith : s ≤ 1 / 4)
       have hstep : Real.exp (s * (k : ℝ) * (1 + ε)) *
           (((1 : ℝ) / ((2 : ℝ) ^ d) ^ k) *
             ((Finset.univ.filter fun R : Fin k → Fin d → Bool =>
@@ -4081,7 +4121,7 @@ theorem kkl_max_influence_and_jl_chernoff :
             simp_rw [this, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
               Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_bool,
               Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat]
-            field_simp [show ((2 : ℝ) ^ d) ≠ 0 by positivity]; ring
+            field_simp [show ((2 : ℝ) ^ d) ≠ 0 by positivity]
           have hs4 : 0 ≤ ∑ j : Fin d, y j ^ 4 := Finset.sum_nonneg fun _ _ => by positivity
           linarith
         calc ((1 : ℝ) / (2 : ℝ) ^ d) * ∑ r : Fin d → Bool, Real.exp (-s * Z r)
@@ -4094,7 +4134,7 @@ theorem kkl_max_influence_and_jl_chernoff :
               simp only [mul_pow, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
                 ← Finset.sum_div, Finset.sum_const, Finset.card_univ, Fintype.card_fun,
                 Fintype.card_bool, Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat]
-              field_simp [show ((2 : ℝ) ^ d) ≠ 0 by positivity]; ring
+              field_simp [show ((2 : ℝ) ^ d) ≠ 0 by positivity]
           _ ≤ 1 - s + 3 * s ^ 2 / 2 := by rw [h2]; nlinarith [h4, show 0 ≤ s ^ 2 by positivity]
           _ ≤ Real.exp (-s + 3 * s ^ 2 / 2) := by linarith [Real.add_one_le_exp (-s + 3 * s ^ 2 / 2)]
       have hmarkov : Real.exp (-s * (k : ℝ) * (1 - ε)) *
@@ -4255,8 +4295,10 @@ theorem kruskal_gromov_bss_kkl_jl_a58_witness :
     have h1 : ∑ x : {j : Fin 3 // j ∈ S}, c x * C 1 x.val = 0 := by
       simpa [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, C] using congrFun hc 1
     have hpair : ∀ (a b : Fin 3) (_ : a ≠ b) (u v : ZMod 2),
-        u * C 0 a + v * C 0 b = 0 → u * C 1 a + v * C 1 b = 0 → u = 0 ∧ v = 0 := by decide
-    have hsingle : ∀ (a : Fin 3) (u : ZMod 2), u * C 0 a = 0 → u * C 1 a = 0 → u = 0 := by decide
+        u * C 0 a + v * C 0 b = 0 → u * C 1 a + v * C 1 b = 0 → u = 0 ∧ v = 0 := by
+      dsimp only [C]; decide
+    have hsingle : ∀ (a : Fin 3) (u : ZMod 2), u * C 0 a = 0 → u * C 1 a = 0 → u = 0 := by
+      dsimp only [C]; decide
     interval_cases hsc : S.card
     · exact (by simpa [Finset.card_eq_zero.mp hsc] using r.property : False).elim
     · obtain ⟨a, rfl⟩ := Finset.card_eq_one.mp hsc
