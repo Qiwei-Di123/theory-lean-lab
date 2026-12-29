@@ -366,7 +366,16 @@ theorem moreau_yosida_and_proximal_point (f : E → ℝ) (γ : ℝ) (p : E → E
     have hnr1 : ‖xStar - x (k + 1)‖ = ‖x (k + 1) - xStar‖ := norm_sub_rev _ _
     have hnr2 : ‖xStar - x k‖ = ‖x k - xStar‖ := norm_sub_rev _ _
     rw [hnr1, hnr2] at hmul
-    rw [mul_add, mul_add, mul_add, ← mul_assoc, ← mul_assoc, ← mul_assoc, h1, one_mul, one_mul, one_mul] at hmul
+    have hmulL : 2 * γ * (f (x (k + 1)) + 1 / (2 * γ) * ‖x (k + 1) - x k‖ ^ 2 +
+        1 / (2 * γ) * ‖x (k + 1) - xStar‖ ^ 2) =
+        2 * γ * f (x (k + 1)) + ‖x (k + 1) - x k‖ ^ 2 + ‖x (k + 1) - xStar‖ ^ 2 := by
+      have hne : (2 : ℝ) * γ ≠ 0 := (mul_pos two_pos hγ).ne'
+      field_simp
+    have hmulR : 2 * γ * (f xStar + 1 / (2 * γ) * ‖x k - xStar‖ ^ 2) =
+        2 * γ * f xStar + ‖x k - xStar‖ ^ 2 := by
+      have hne : (2 : ℝ) * γ ≠ 0 := (mul_pos two_pos hγ).ne'
+      field_simp
+    rw [hmulL, hmulR] at hmul
     linarith
   have hfdec : ∀ (x : ℕ → E), (∀ k : ℕ, x (k + 1) = p (x k)) →
       ∀ k : ℕ, f (x (k + 1)) + (1 / (2 * γ)) * ‖x (k + 1) - x k‖ ^ 2 ≤ f (x k) := by
@@ -603,12 +612,12 @@ private lemma bellmanOpt_contract [Nonempty S] [Nonempty A]
     have hq := (abs_le.mp (bellmanQ_diff_le r P γ hP_nn hP_sum hγ0 X Y s a)).2
     have hle : bellmanQ r P γ Y s a ≤ bellmanOpt r P γ Y s :=
       Finset.le_sup' (fun b => bellmanQ r P γ Y s b) (Finset.mem_univ a)
-    unfold bellmanOpt at ha ⊢; linarith
+    change bellmanOpt r P γ X s = bellmanQ r P γ X s a at ha; linarith
   have hrev : supNormS (V - U) = supNormS (U - V) := by
     unfold supNormS
     refine Finset.sup'_congr _ rfl fun t _ => ?_
     simp [abs_sub_comm]
-  exact abs_le.mpr ⟨by linarith [h1 V U, hrev], h1 U V⟩
+  exact abs_le.mpr ⟨by have := h1 V U; rw [hrev] at this; linarith, h1 U V⟩
 
 private lemma bellmanPol_contract [Nonempty S]
     (r : S → A → ℝ) (P : S → A → S → ℝ) (γ : ℝ)
@@ -856,7 +865,7 @@ theorem bellman_value_policy_iteration_and_discounted_mdp
     ⟨Vstar, hVstar_fix, hVstar_uniq, hdStar_ex, hle_Vstar, hvi_rate, hvi_lim⟩, ?_, ?_⟩
   · intro Vs hVs
     have hVs_eq : Vs = Vstar := hVstar_uniq Vs hVs
-    subst hVs_eq
+    rw [hVs_eq]
     dsimp only
     let evalPol (d : S → A) : S → ℝ :=
       Classical.choose ((bellmanPol_contract r P γ hP_nn hP_sum hγ0 hγ1 (detPolicy d)
@@ -917,14 +926,20 @@ theorem bellman_value_policy_iteration_and_discounted_mdp
         (Set.Iic (Fintype.card (S → A))) := by
       intro a ha b hb hab
       induction hab with
-      | refl => exact (hpi_step (d a) (d (a + 1)) (hgr a)).2.2 (hall a (by rw [Nat.card_eq_fintype_card]; omega))
+      | refl =>
+        exact (hpi_step (d a) (d (a + 1)) (hgr a)).2.2
+          (hall a (lt_of_lt_of_le (by omega : a < Fintype.card (S → A))
+            (by rw [Nat.card_eq_fintype_card]; exact le_of_eq (Fintype.card_congr (Equiv.refl _)))))
       | @step m hm ih =>
         have h1 := ih (Nat.le_of_lt (lt_of_lt_of_le (Nat.lt_succ_self m) hb))
-        have h2 := (hpi_step (d m) (d (m + 1)) (hgr m)).2.2 (hall m (by rw [Nat.card_eq_fintype_card]; omega))
+        have h2 := (hpi_step (d m) (d (m + 1)) (hgr m)).2.2
+          (hall m (lt_of_lt_of_le (by omega : m < Fintype.card (S → A))
+            (by rw [Nat.card_eq_fintype_card]; exact le_of_eq (Fintype.card_congr (Equiv.refl _)))))
         exact lt_trans h1 h2
     have hinj : Function.Injective (fun k : Fin (Fintype.card (S → A) + 1) => d k.val) := by
       intro i j hij
-      have hval_eq : ∑ s, evalPol (d i.val) s = ∑ s, evalPol (d j.val) s := by rw [hij]
+      have hval_eq : ∑ s, evalPol (d i.val) s = ∑ s, evalPol (d j.val) s :=
+        congrArg (fun x => ∑ s, evalPol x s) hij
       rcases lt_trichotomy i.val j.val with hlt | heq | hgt
       · exact absurd hval_eq (ne_of_lt (hsm (Nat.le_of_lt_succ i.isLt) (Nat.le_of_lt_succ j.isLt) hlt))
       · exact Fin.ext heq
@@ -1261,8 +1276,12 @@ private lemma perm_pred_card_eq {n : ℕ} (i : Fin n) (S : Finset (Fin n)) (hi :
         left_inv := by
           rintro ⟨σ, hσ⟩
           apply Subtype.ext; ext t
-          change (if htL : t ∈ L then ((toFun ⟨σ, hσ⟩).1 ⟨t, htL⟩).val
-            else if htR : t ∈ R then ((toFun ⟨σ, hσ⟩).2 ⟨t, htR⟩).val else i) = σ t
+          have hinv_eq : (invFun (toFun ⟨σ, hσ⟩)).1 t =
+              if htL : t ∈ L then ((toFun ⟨σ, hσ⟩).1 ⟨t, htL⟩).val
+              else if htR : t ∈ R then ((toFun ⟨σ, hσ⟩).2 ⟨t, htR⟩).val else i := by
+            simp [invFun, Equiv.ofBijective_apply]
+          change (invFun (toFun ⟨σ, hσ⟩)).1 t = σ t
+          rw [hinv_eq]
           have hpos : σ.symm i = kf := by
             have h1 : (permPred σ i).card = (σ.symm i).val := by
               have : (permPred σ i).card =
@@ -1300,7 +1319,7 @@ private lemma perm_pred_card_eq {n : ℕ} (i : Fin n) (S : Finset (Fin n)) (hi :
           apply Prod.ext <;> apply Equiv.ext
           · rintro ⟨t, htL⟩
             apply Subtype.ext
-            simp [toFun, invFun, Equiv.ofBijective_apply, htL]
+            simp [toFun, invFun, Equiv.ofBijective_apply]
           · rintro ⟨t, htR⟩
             apply Subtype.ext
             have hnotL : t ∉ L := by simp [L, R] at htR ⊢; omega
@@ -1420,6 +1439,7 @@ private lemma mobius_unanimity_expansion {n : ℕ} (v : Finset (Fin n) → ℝ) 
               exact Finset.sdiff_subset_sdiff hT.1 subset_rfl
             · intro T₁ hT₁ T₂ hT₂ heq
               simp only [Finset.mem_filter, Finset.mem_powerset] at hT₁ hT₂
+              dsimp only at heq
               have h1 := Finset.sdiff_union_of_subset hT₁.2
               have h2 := Finset.sdiff_union_of_subset hT₂.2
               rw [heq] at h1; exact h1.symm.trans h2
@@ -1467,8 +1487,9 @@ private lemma mobius_unanimity_expansion {n : ℕ} (v : Finset (Fin n) → ℝ) 
   rw [← hfull]
   have hsplit : Finset.univ.powerset = insert (∅ : Finset (Fin n))
       (Finset.univ.powerset.filter fun T : Finset (Fin n) => T.Nonempty) := by
-    ext T; simp [Finset.nonempty_iff_ne_empty, eq_comm, em]
-  rw [hsplit, Finset.sum_insert (by simp), hd_empty, zero_mul, zero_add]
+    ext T; simp [Finset.nonempty_iff_ne_empty, eq_comm]
+  conv_lhs => rw [hsplit]
+  rw [Finset.sum_insert (by simp), hd_empty, zero_mul, zero_add]
 
 /-- **Theorem 3 (`O57` / `O-21` — Cross-Pillar `O57 × O50`): Shapley Value Axiomatic Uniqueness
 (Shapley 1953, without homogeneity!), Convex-Game Core Membership, and Full Bondareva–Shapley
@@ -1529,12 +1550,15 @@ theorem shapley_value_and_bondareva_shapley_core {n : ℕ} :
       exact hi (this ▸ haS)
     · intro S₁ _ S₂ _ heq
       ext a
+      dsimp only at heq
       have hmem : sw a ∈ S₁.image sw ↔ sw a ∈ S₂.image sw := by rw [heq]
       constructor
-      · intro ha; exact (Finset.mem_image.mp (hmem.mp ⟨a, ha, rfl⟩)).elim fun b ⟨hb, hba⟩ =>
-          (sw.injective hba) ▸ hb
-      · intro ha; exact (Finset.mem_image.mp (hmem.mpr ⟨a, ha, rfl⟩)).elim fun b ⟨hb, hba⟩ =>
-          (sw.injective hba) ▸ hb
+      · intro ha
+        exact (Finset.mem_image.mp (hmem.mp (Finset.mem_image.mpr ⟨a, ha, rfl⟩))).elim
+          fun b ⟨hb, hba⟩ => (sw.injective hba) ▸ hb
+      · intro ha
+        exact (Finset.mem_image.mp (hmem.mpr (Finset.mem_image.mpr ⟨a, ha, rfl⟩))).elim
+          fun b ⟨hb, hba⟩ => (sw.injective hba) ▸ hb
     · intro T hT
       have hj : j ∉ T := (Finset.mem_filter.mp hT).2
       refine ⟨T.image sw, ?_, ?_⟩
@@ -1665,7 +1689,7 @@ theorem shapley_value_and_bondareva_shapley_core {n : ℕ} :
           intro k _ hk; exact hdum_out k hk
         rw [hsplit, Finset.sum_congr rfl heq_mem, Finset.sum_const, nsmul_eq_mul] at htot
         have huniv : c * unanimityGame T Finset.univ = c := by simp [unanimityGame]
-        rw [huniv] at htot
+        dsimp only at htot; rw [huniv] at htot
         have hTpos : (T.card : ℝ) ≠ 0 := by exact_mod_cast (Finset.card_pos.mpr hT).ne'
         rw [eq_div_iff hTpos]; linarith
       · rw [if_neg hjT]
@@ -1736,7 +1760,7 @@ theorem shapley_value_and_bondareva_shapley_core {n : ℕ} :
           intro k _ hk; exact hdum_out k hk
         rw [hsplit, Finset.sum_congr rfl heq_mem, Finset.sum_const, nsmul_eq_mul] at htot
         have huniv : c * unanimityGame T Finset.univ = c := by simp [unanimityGame]
-        rw [huniv] at htot
+        dsimp only at htot; rw [huniv] at htot
         have hTpos : (T.card : ℝ) ≠ 0 := by exact_mod_cast (Finset.card_pos.mpr hT).ne'
         rw [eq_div_iff hTpos]; linarith
       · rw [if_neg hjT]
@@ -1752,9 +1776,9 @@ theorem shapley_value_and_bondareva_shapley_core {n : ℕ} :
       obtain ⟨t, ht⟩ := (Finset.mem_filter.mp hT).2
       unfold unanimityGame
       rw [if_neg (fun h => Finset.notMem_empty t (h ht)), mul_zero]
-    rw [hveq,
-      hφ_sum ts (fun T S => d T * unanimityGame T S) hg0_all i,
-      hsh_sum ts (fun T S => d T * unanimityGame T S) i]
+    have hL := hφ_sum ts (fun T S => d T * unanimityGame T S) hg0_all i
+    have hR := hsh_sum ts (fun T S => d T * unanimityGame T S) i
+    rw [hveq, hL, hR]
     exact Finset.sum_congr rfl fun T hT => by
       have hTne : T.Nonempty := (Finset.mem_filter.mp hT).2
       rw [hφ_unim T (d T) hTne i, hsh_unim T (d T) hTne i]
@@ -1962,18 +1986,22 @@ theorem shapley_value_and_bondareva_shapley_core {n : ℕ} :
                 Finset.univ.powerset.filter fun S : Finset (Fin n) => i ∈ S := by ext S; simp
             rw [← hfilt, ← this]
             exact Finset.sum_congr rfl fun S _ => by
-              simp only [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, u, mul_ite, mul_one, mul_zero]
+              simp only [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, u, WithLp.ofLp_toLp,
+                mul_ite, mul_one, mul_zero]
           rw [h1]
-          simp only [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, u, mul_one, mul_neg]
+          simp only [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, u, WithLp.ofLp_toLp,
+            mul_one, mul_neg]
           ring
         | none =>
           have h1 : (∑ S : Finset (Fin n), (WithLp.ofLp (c (Sum.inl S) • u (Sum.inl S))) none) =
               -(∑ S : Finset (Fin n), c (Sum.inl S) * v S) := by
             rw [← Finset.sum_neg_distrib]
             exact Finset.sum_congr rfl fun S _ => by
-              simp only [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, u, mul_neg]
+              simp only [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, u, WithLp.ofLp_toLp,
+                mul_neg]
           rw [h1]
-          simp only [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, u, mul_neg]
+          simp only [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, u, WithLp.ofLp_toLp,
+            mul_neg]
           ring
       constructor
       · intro hnc lam hlam0 hlamnn hbal
@@ -2014,12 +2042,14 @@ theorem shapley_value_and_bondareva_shapley_core {n : ℕ} :
               c (Sum.inl S) = b - a := by
           intro i
           have h := congrArg (fun w : V => w (some i)) hceq
+          dsimp only at h
           rw [hsum_eval c (some i)] at h
           change _ = (0 : ℝ) at h
           dsimp only [a, b]; linarith
         have hcoord_none :
             (∑ S : Finset (Fin n), c (Sum.inl S) * v S) - (b - a) * v Finset.univ = 1 := by
           have h := congrArg (fun w : V => w none) hceq
+          dsimp only at h
           rw [hsum_eval c none] at h
           change _ = (-1 : ℝ) at h
           dsimp only [a, b]; linarith
@@ -2138,6 +2168,45 @@ private lemma sum_by_parts_tail (N : ℕ) (ψ D : ℕ → ℝ) :
       rw [Finset.sum_range_succ (fun k => (ψ (k + 1) - ψ k) * D (k + 1)) r]
       ring
 
+private lemma integrableOn_bdd_mul {s : Set ℝ} {g f : ℝ → ℝ}
+    (hf : MeasureTheory.IntegrableOn f s MeasureTheory.volume)
+    (hg : MeasureTheory.AEStronglyMeasurable g (MeasureTheory.volume.restrict s))
+    (C : ℝ) (hbd : ∀ᵐ t ∂(MeasureTheory.volume.restrict s), |g t| ≤ C) :
+    MeasureTheory.IntegrableOn (fun t => g t * f t) s MeasureTheory.volume :=
+  (hf.norm.const_mul C).mono' (hg.mul hf.aestronglyMeasurable)
+    (hbd.mono fun t ht => by
+      rw [norm_mul, Real.norm_eq_abs]
+      exact mul_le_mul_of_nonneg_right ht (norm_nonneg _))
+
+private lemma integrableOn_uIcc_of_intervalIntegrable {B : ℝ} (hB : 0 ≤ B) {x : ℝ → ℝ}
+    (hx : IntervalIntegrable x MeasureTheory.volume 0 B) :
+    MeasureTheory.IntegrableOn x (Set.uIcc (0 : ℝ) B) MeasureTheory.volume := by
+  have hsub : Set.Icc (0 : ℝ) B = {0} ∪ Set.Ioc 0 B := by
+    ext t; simp only [Set.mem_Icc, Set.mem_union, Set.mem_singleton_iff, Set.mem_Ioc]
+    constructor
+    · rintro ⟨h1, h2⟩
+      rcases eq_or_lt_of_le h1 with rfl | hlt
+      · exact Or.inl rfl
+      · exact Or.inr ⟨hlt, h2⟩
+    · rintro (rfl | ⟨h1, h2⟩)
+      · exact ⟨le_rfl, hB⟩
+      · exact ⟨h1.le, h2⟩
+  rw [Set.uIcc_of_le hB, hsub]
+  have h0 : MeasureTheory.IntegrableOn x {0} MeasureTheory.volume := by
+    simp [MeasureTheory.IntegrableOn, MeasureTheory.Measure.restrict_eq_zero.mpr
+      (MeasureTheory.measure_singleton (0 : ℝ))]
+  exact h0.union ((intervalIntegrable_iff_integrableOn_Ioc_of_le hB).mp hx)
+
+private lemma intervalIntegral_eq_zero_of_Ioo {a b : ℝ} (hab : a ≤ b) {g : ℝ → ℝ}
+    (hg : ∀ s ∈ Set.Ioo a b, g s = 0) :
+    ∫ s in a..b, g s = 0 := by
+  rw [intervalIntegral.integral_of_le hab]
+  refine MeasureTheory.setIntegral_eq_zero_of_ae_eq_zero ?_
+  filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioc,
+    MeasureTheory.ae_restrict_of_ae (show ∀ᵐ s ∂MeasureTheory.volume, s ≠ b from
+      MeasureTheory.compl_mem_ae_iff.mpr (MeasureTheory.measure_singleton b))] with s hs hne
+  exact hg s ⟨hs.1, lt_of_le_of_ne hs.2 hne⟩
+
 private lemma integral_monotone_mul_ge_zero {a b : ℝ} (hab : a ≤ b) {ψ h D : ℝ → ℝ}
     (hψ : MonotoneOn ψ (Set.Icc a b))
     (hh_int : IntervalIntegrable h MeasureTheory.volume a b)
@@ -2158,10 +2227,10 @@ private lemma integral_monotone_mul_ge_zero {a b : ℝ} (hab : a ≤ b) {ψ h D 
       hψExt_meas.aestronglyMeasurable.congr
         ((MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun t ht =>
           hψExt_eq t ⟨ht.1.le, ht.2⟩)
-    have hbd : ∀ᵐ t ∂(MeasureTheory.volume.restrict (Set.Ioc a b)), ‖ψ t‖ ≤ Mψ :=
-      (MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun t ht => by
-        rw [Real.norm_eq_abs]; exact hψExt_bdd t ⟨ht.1.le, ht.2⟩
-    exact hh_int.bdd_mul hmeas ⟨Mψ, hbd⟩
+    have hbd : ∀ᵐ t ∂(MeasureTheory.volume.restrict (Set.Ioc a b)), |ψ t| ≤ Mψ :=
+      (MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun t ht =>
+        hψExt_bdd t ⟨ht.1.le, ht.2⟩
+    exact integrableOn_bdd_mul hh_int hmeas Mψ hbd
   have happrox : ∀ N : ℕ, 0 < N →
       -((M * (b - a) * (ψ b - ψ a)) / (N : ℝ)) ≤ ∫ t in a..b, ψ t * h t := by
     intro N hN
@@ -2170,7 +2239,7 @@ private lemma integral_monotone_mul_ge_zero {a b : ℝ} (hab : a ≤ b) {ψ h D 
     have hpt_step : ∀ k : ℕ, pt (k + 1) - pt k = (b - a) / (N : ℝ) := fun k => by
       dsimp only [pt]; push_cast; ring
     have hpt_le : ∀ k : ℕ, pt k ≤ pt (k + 1) := fun k => by
-      have : 0 ≤ (b - a) / (N : ℝ) := by positivity
+      have : 0 ≤ (b - a) / (N : ℝ) := div_nonneg (sub_nonneg.mpr hab) hNpos.le
       linarith [hpt_step k]
     have hpt_mem : ∀ k : ℕ, k ≤ N → pt k ∈ Set.Icc a b := fun k hk => by
       dsimp only [pt]
@@ -2277,7 +2346,8 @@ private lemma integral_monotone_mul_ge_zero {a b : ℝ} (hab : a ≤ b) {ψ h D 
     have hN0 : N = 0 := by omega
     subst hN0
     have hψd : 0 ≤ ψ b - ψ a := sub_nonneg.mpr (hψ ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩ hab)
-    have : 0 ≤ (M * (b - a) * (ψ b - ψ a)) / ε := by positivity
+    have : 0 ≤ (M * (b - a) * (ψ b - ψ a)) / ε :=
+      div_nonneg (mul_nonneg (mul_nonneg hM0 (sub_nonneg.mpr hab)) hψd) hε.le
     simp at hN; linarith
   have hNposR : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hNpos
   have h1 := happrox N hNpos
@@ -2329,7 +2399,7 @@ private lemma myerson_payment_eq_virtual_surplus {B : ℝ} (hB : 0 < B)
       exact mul_nonneg (le_trans (abs_nonneg (x 0)) (le_max_left _ _)) (le_max_right _ _)
   have hg_int : MeasureTheory.Integrable g (μ.prod μ) :=
     MeasureTheory.Integrable.of_bound hg_meas (Mx * max Mf 0) hg_bd
-  have hswap := MeasureTheory.integral_integral_swap hg_int
+  have hswap := MeasureTheory.integral_integral_swap (f := fun t v => g (t, v)) hg_int
   have hLHS : ∫ v, (∫ t, g (t, v) ∂μ) ∂μ =
       ∫ v in (0 : ℝ)..B, (∫ t in (0 : ℝ)..v, x t) * f v := by
     rw [intervalIntegral.integral_of_le hB.le, ← MeasureTheory.integral_Icc_eq_integral_Ioc]
@@ -2385,10 +2455,10 @@ private lemma myerson_payment_eq_virtual_surplus {B : ℝ} (hB : 0 < B)
       hxExt_meas.aestronglyMeasurable.congr
         ((MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun v hv =>
           hxExt_eq v ⟨hv.1.le, hv.2⟩)
-    have hbd : ∀ᵐ v ∂(MeasureTheory.volume.restrict (Set.Ioc 0 B)), ‖x v‖ ≤ Mx :=
-      (MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun v hv => by
-        rw [Real.norm_eq_abs]; exact hxExt_bdd v ⟨hv.1.le, hv.2⟩
-    exact (hvf_i.bdd_mul hmeas ⟨Mx, hbd⟩).congr_fun
+    have hbd : ∀ᵐ v ∂(MeasureTheory.volume.restrict (Set.Ioc 0 B)), |x v| ≤ Mx :=
+      (MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun v hv =>
+        hxExt_bdd v ⟨hv.1.le, hv.2⟩
+    exact (integrableOn_bdd_mul hvf_i hmeas Mx hbd).congr_fun
       (fun v _ => by ring) measurableSet_Ioc
   have hU_int : IntervalIntegrable (fun v => (∫ t in (0 : ℝ)..v, x t) * f v)
       MeasureTheory.volume 0 B := by
@@ -2396,15 +2466,15 @@ private lemma myerson_payment_eq_virtual_surplus {B : ℝ} (hB : 0 < B)
     have hfi : MeasureTheory.IntegrableOn f (Set.Ioc 0 B) :=
       (hf_cont.intervalIntegrable_of_Icc hB.le).1
     have hUc : ContinuousOn (fun v => ∫ t in (0 : ℝ)..v, x t) (Set.Icc 0 B) := by
-      have hi : MeasureTheory.IntegrableOn x (Set.uIcc (0 : ℝ) B) := by
-        rw [Set.uIcc_of_le hB.le, MeasureTheory.integrableOn_Icc_iff_integrableOn_Ioc]
-        exact (intervalIntegrable_iff_integrableOn_Ioc_of_le hB.le).mp hx_int
+      have hi : MeasureTheory.IntegrableOn x (Set.uIcc (0 : ℝ) B) :=
+        integrableOn_uIcc_of_intervalIntegrable hB.le hx_int
       have := intervalIntegral.continuousOn_primitive_interval hi
       simpa [Set.uIcc_of_le hB.le] using this
     obtain ⟨MU, hMU⟩ := (isCompact_Icc.image_of_continuousOn hUc).isBounded.exists_norm_le
-    exact hfi.bdd_mul (hUc.aestronglyMeasurable measurableSet_Icc |>.mono_set Set.Ioc_subset_Icc_self)
-      ⟨MU, (MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun v hv =>
-        hMU _ ⟨v, ⟨hv.1.le, hv.2⟩, rfl⟩⟩
+    exact integrableOn_bdd_mul hfi
+      (hUc.aestronglyMeasurable measurableSet_Icc |>.mono_set Set.Ioc_subset_Icc_self) MU
+      ((MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun v hv => by
+        simpa [Real.norm_eq_abs] using hMU _ ⟨v, ⟨hv.1.le, hv.2⟩, rfl⟩)
   have hxF_int : IntervalIntegrable (fun v => x v * (1 - F v)) MeasureTheory.volume 0 B := by
     rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hB.le]
     have hFc : ContinuousOn (fun v => 1 - F v) (Set.Icc 0 B) := by
@@ -2420,10 +2490,10 @@ private lemma myerson_payment_eq_virtual_surplus {B : ℝ} (hB : 0 < B)
       hxExt_meas.aestronglyMeasurable.congr
         ((MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun v hv =>
           hxExt_eq v ⟨hv.1.le, hv.2⟩)
-    have hbd : ∀ᵐ v ∂(MeasureTheory.volume.restrict (Set.Ioc 0 B)), ‖x v‖ ≤ Mx :=
-      (MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun v hv => by
-        rw [Real.norm_eq_abs]; exact hxExt_bdd v ⟨hv.1.le, hv.2⟩
-    exact (hFi.bdd_mul hmeas ⟨Mx, hbd⟩).congr_fun
+    have hbd : ∀ᵐ v ∂(MeasureTheory.volume.restrict (Set.Ioc 0 B)), |x v| ≤ Mx :=
+      (MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun v hv =>
+        hxExt_bdd v ⟨hv.1.le, hv.2⟩
+    exact (integrableOn_bdd_mul hFi hmeas Mx hbd).congr_fun
       (fun v _ => by ring) measurableSet_Ioc
   calc ∫ v in (0 : ℝ)..B, p v * f v
       = ∫ v in (0 : ℝ)..B, (v * x v * f v - (∫ t in (0 : ℝ)..v, x t) * f v) :=
@@ -2647,13 +2717,14 @@ private lemma hungarian_augment {n : ℕ} {C : Matrix (Fin n) (Fin n) ℝ}
     by_contra hne
     have hab : a ≠ b := fun h => hne (Fin.ext h)
     wlog hlt : a < b generalizing a b
-    · exact this b hb a ha heq.symm hbL haL heq'.symm hab.symm
+    · exact this b hb a ha heq.symm hab.symm
         (lt_of_le_of_ne (not_lt.mp hlt) hab.symm)
     by_cases hblast : b + 1 = L.length
     · have hp : (L[b]'hbL).2 = jEnd := by
         have hgl : L.getLast? = some (L[b]'hbL) := by
           rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)]
-          congr 1; exact congrArg (L[·]) (by omega)
+          have hidx : L.length - 1 = b := by omega
+          simp [hidx]
         have h1 : (L.getLast?.map Prod.snd) = some (L[b]'hbL).2 := by rw [hgl]; rfl
         rw [h1] at hLend; exact Option.some.inj hLend
       have hpr := altList_prefix hL (a + 1) (Nat.succ_pos a)
@@ -2676,9 +2747,9 @@ private lemma hungarian_augment {n : ℕ} {C : Matrix (Fin n) (Fin n) ℝ}
         have hlast' : L'.getLast? = L.getLast? := by
           rw [List.getLast?_append_of_ne_nil _ hdrop_ne, List.getLast?_drop,
             if_neg (by omega : ¬ L.length ≤ b + 1)]
-        have haux_drop : ∀ (xs : List (Fin n × Fin n)) (pj : Fin n) (k : ℕ) (hk : k < xs.length),
+        have haux_drop : ∀ (xs : List (Fin n × Fin n)) (pj : Fin n) (k : ℕ) (hk : k + 1 < xs.length),
             IsAltList.IsAltListAux C u v M pj xs →
-            IsAltList.IsAltListAux C u v M (xs[k]'hk).2 (xs.drop (k + 1)) := by
+            IsAltList.IsAltListAux C u v M (xs[k]'(by omega)).2 (xs.drop (k + 1)) := by
           intro xs
           induction xs with
           | nil => intro _ _ hk; simp at hk
@@ -2703,7 +2774,7 @@ private lemma hungarian_augment {n : ℕ} {C : Matrix (Fin n) (Fin n) ℝ}
             | cons q qs =>
               cases b with
               | zero => exact hL.2.2.2
-              | succ r => exact haux_drop (q :: qs) p.2 r (by simpa using hbL) hL.2.2.2
+              | succ r => exact haux_drop (q :: qs) p.2 r (by simpa using hblt) hL.2.2.2
         rw [← heq'] at hdrop_aux
         have hglue : ∀ (xs ys : List (Fin n × Fin n)),
             IsAltList C u v M xs → ys ≠ [] →
@@ -2763,23 +2834,25 @@ private lemma hungarian_augment {n : ℕ} {C : Matrix (Fin n) (Fin n) ℝ}
     by_contra hne
     have hab : a ≠ b := fun h => hne (Fin.ext h)
     wlog hlt : a < b generalizing a b
-    · exact this b hb a ha heq.symm hbL haL heq'.symm hab.symm
+    · exact this b hb a ha heq.symm hab.symm
         (lt_of_le_of_ne (not_lt.mp hlt) hab.symm)
     cases a with
     | zero =>
       have hmb : M (L[b]'hbL).1 = some (L[b - 1]'(by omega)).2 := by
-        have := altList_prev_edge L hL (b - 1) (by omega)
-        rwa [show b - 1 + 1 = b by omega] at this
+        have hpe := altList_prev_edge L hL (b - 1) (by omega)
+        have hba : b - 1 + 1 = b := by omega
+        simpa [hba] using hpe
       rw [← heq', h0_none] at hmb; simp at hmb
     | succ a' =>
       have hma : M (L[a' + 1]'haL).1 = some (L[a']'(by omega)).2 :=
         altList_prev_edge L hL a' (by omega)
       have hmb : M (L[b]'hbL).1 = some (L[b - 1]'(by omega)).2 := by
-        have := altList_prev_edge L hL (b - 1) (by omega)
-        rwa [show b - 1 + 1 = b by omega] at this
+        have hpe := altList_prev_edge L hL (b - 1) (by omega)
+        have hba : b - 1 + 1 = b := by omega
+        simpa [hba] using hpe
       rw [← heq', hma, Option.some.injEq] at hmb
       have hidx := (List.nodup_iff_injective_getElem.mp hsnd_nodup)
-        (i := ⟨a', by simp; omega⟩) (j := ⟨b - 1, by simp; omega⟩) (by simpa using hmb)
+        (a₁ := ⟨a', by simp; omega⟩) (a₂ := ⟨b - 1, by simp; omega⟩) (by simpa using hmb)
       have : a' = b - 1 := congrArg Fin.val hidx
       omega
   obtain ⟨htight, hhead, htail⟩ := altList_fst_mem_tight_and_match hL
@@ -2804,7 +2877,7 @@ private lemma hungarian_augment {n : ℕ} {C : Matrix (Fin n) (Fin n) ℝ}
           obtain ⟨a, ha, rfl⟩ := List.getElem_of_mem hp₁L
           obtain ⟨b, hb, rfl⟩ := List.getElem_of_mem hp₂L
           have hidx := (List.nodup_iff_injective_getElem.mp hsnd_nodup)
-            (i := ⟨a, by simpa using ha⟩) (j := ⟨b, by simpa using hb⟩) (by simpa using h1.trans h2.symm)
+            (a₁ := ⟨a, by simpa using ha⟩) (a₂ := ⟨b, by simpa using hb⟩) (by simpa using h1.trans h2.symm)
           have hab : a = b := congrArg Fin.val hidx
           subst hab; exact hp₁1.symm.trans hp₂1
         | none =>
@@ -2812,8 +2885,9 @@ private lemma hungarian_augment {n : ℕ} {C : Matrix (Fin n) (Fin n) ℝ}
           obtain ⟨a, ha, rfl⟩ := List.getElem_of_mem hp₁L
           by_cases ha_last : a + 1 = L.length
           · have hgl : L.getLast? = some (L[a]'ha) := by
-              rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem ha]
-              congr 1; exact congrArg (L[·]) (by omega)
+              rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)]
+              have hidx : L.length - 1 = a := by omega
+              simp [hidx]
             exact absurd (h1 ▸ h2) (hLend_un (L[a]'ha) hgl i₂)
           · have hnxt : M (L[a + 1]'(by omega)).1 = some (L[a]'ha).2 :=
               altList_prev_edge L hL a (by omega)
@@ -2830,8 +2904,9 @@ private lemma hungarian_augment {n : ℕ} {C : Matrix (Fin n) (Fin n) ℝ}
           obtain ⟨b, hb, rfl⟩ := List.getElem_of_mem hp₂L
           by_cases hb_last : b + 1 = L.length
           · have hgl : L.getLast? = some (L[b]'hb) := by
-              rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem hb]
-              congr 1; exact congrArg (L[·]) (by omega)
+              rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)]
+              have hidx : L.length - 1 = b := by omega
+              simp [hidx]
             exact absurd (h2 ▸ h1) (hLend_un (L[b]'hb) hgl i₁)
           · have hnxt : M (L[b + 1]'(by omega)).1 = some (L[b]'hb).2 :=
               altList_prev_edge L hL b (by omega)
@@ -2916,9 +2991,10 @@ private lemma hungTseq_step_mono {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ)
     classical
     simp only [hungTseq, hungStepR, hungStepL, Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
     obtain ⟨i, hi, ht⟩ := hj
-    exact ⟨i, by rcases hi with h0 | ⟨j', hj', hmj'⟩
-               · exact Or.inl h0
-               · exact Or.inr ⟨j', ih hj', hmj'⟩, ht⟩
+    refine ⟨i, ?_, ht⟩
+    rcases hi with h0 | ⟨j', hj', hmj'⟩
+    · exact Or.inl h0
+    · exact Or.inr ⟨j', ih hj', hmj'⟩
 
 private lemma hungTseq_mono {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ)
     (u v : Fin n → ℝ) (M : Fin n → Option (Fin n)) {a b : ℕ} (hab : a ≤ b) :
@@ -3153,7 +3229,8 @@ private lemma hungarian_outer {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) :
         omega
       exact ih newLex hlt_b u v M' hfeas hM' le_rfl
     · have hall : ∀ i : Fin n, (M i).isSome := by
-        have hcard : (Finset.univ.filter fun i : Fin n => (M i).isSome).card = Finset.univ.card := by
+        have hcard : (Finset.univ.filter fun i : Fin n => (M i).isSome).card =
+            (Finset.univ : Finset (Fin n)).card := by
           simpa [matchCard, Fintype.card_fin] using hfull
         have heq := Finset.eq_of_subset_of_card_le (Finset.filter_subset _ _) hcard.ge
         intro i
@@ -3224,7 +3301,7 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
           O56.assignCost C (M53.permMat σStar) ≤ O56.assignCost C P)) := by
   have hF_cont_of : ∀ {B : ℝ} {F f : ℝ → ℝ}, 0 < B → ContinuousOn f (Set.Icc 0 B) →
       (∀ v ∈ Set.Icc 0 B, F v = ∫ t in (0 : ℝ)..v, f t) →
-      ContinuousOn F (Set.Icc 0 B) := fun hB hf_cont hF_def => by
+      ContinuousOn F (Set.Icc 0 B) := fun {B F f} hB hf_cont hF_def => by
     have hi : MeasureTheory.IntegrableOn f (Set.uIcc (0 : ℝ) B) := by
       rw [Set.uIcc_of_le hB.le]; exact hf_cont.integrableOn_Icc
     have h1 : ContinuousOn (fun v => ∫ t in (0 : ℝ)..v, f t) (Set.Icc 0 B) := by
@@ -3277,9 +3354,8 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
       have hpi : IntervalIntegrable (fun v => p v * f v) MeasureTheory.volume 0 B := by
         obtain ⟨hmono, hpeq⟩ := (O52.myerson_1d_iff x p hB.le hx_int).mp hdsic
         have hcU : ContinuousOn (fun v => ∫ t in (0 : ℝ)..v, x t) (Set.Icc 0 B) := by
-          have hi : MeasureTheory.IntegrableOn x (Set.uIcc (0 : ℝ) B) := by
-            rw [Set.uIcc_of_le hB.le, MeasureTheory.integrableOn_Icc_iff_integrableOn_Ioc]
-            exact (intervalIntegrable_iff_integrableOn_Ioc_of_le hB.le).mp hx_int
+          have hi : MeasureTheory.IntegrableOn x (Set.uIcc (0 : ℝ) B) :=
+            integrableOn_uIcc_of_intervalIntegrable hB.le hx_int
           simpa [Set.uIcc_of_le hB.le] using intervalIntegral.continuousOn_primitive_interval hi
         have hp_ext : IntervalIntegrable (fun v => (p 0 + v * x v - ∫ t in (0 : ℝ)..v, x t) * f v)
             MeasureTheory.volume 0 B := by
@@ -3295,8 +3371,9 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
                   hxExt_eq v ⟨hv.1.le, hv.2⟩)))).sub
               (hcU.aestronglyMeasurable measurableSet_Icc |>.mono_set Set.Ioc_subset_Icc_self))
           obtain ⟨MU, hMU⟩ := (isCompact_Icc.image_of_continuousOn hcU).isBounded.exists_norm_le
-          refine hfi.bdd_mul h1 ⟨|p 0| + B * max |x 0| |x B| + max MU 0,
-            (MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun v hv => ?_⟩
+          refine integrableOn_bdd_mul hfi h1 (|p 0| + B * max |x 0| |x B| + max MU 0)
+            ((MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun v hv => ?_)
+          rw [← Real.norm_eq_abs]
           have hxm := hxExt_b v ⟨hv.1.le, hv.2⟩
           have hUm : |∫ t in (0 : ℝ)..v, x t| ≤ max MU 0 :=
             le_trans (by simpa [Real.norm_eq_abs] using hMU _ ⟨v, ⟨hv.1.le, hv.2⟩, rfl⟩)
@@ -3328,7 +3405,7 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
       have hψf_cont : ContinuousOn (fun v => virtualVal F f v * f v) (Set.Icc 0 B) := by
         have hFc : ContinuousOn F (Set.Icc 0 B) := hF_cont_of hB hf_cont hF_def
         exact ((continuousOn_id.mul hf_cont).sub (continuousOn_const.sub hFc)).congr fun v hv => by
-          have hfne := (hf_pos v hv).ne'; unfold virtualVal; dsimp only [id]; field_simp; ring
+          have hfne := (hf_pos v hv).ne'; unfold virtualVal; dsimp only [id]; field_simp
       obtain ⟨hmono, _⟩ := (O52.myerson_1d_iff x p hB.le hx_int).mp hdsic
       obtain ⟨xExt, hxExt_m, hxExt_eq, hxExt_b⟩ := monotoneOn_ext_measurable hB.le hmono
       have hint_sub : ∀ a b, 0 ≤ a → a ≤ b → b ≤ B →
@@ -3341,9 +3418,9 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
           hxExt_m.aestronglyMeasurable.congr
             ((MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun v hv =>
               hxExt_eq v ⟨le_trans ha hv.1.le, le_trans hv.2 hbB⟩)
-        exact (hfi.bdd_mul hxm ⟨max |x 0| |x B|,
-          (MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun v hv => by
-            rw [Real.norm_eq_abs]; exact hxExt_b v ⟨le_trans ha hv.1.le, le_trans hv.2 hbB⟩⟩).congr_fun
+        exact (integrableOn_bdd_mul hfi hxm (max |x 0| |x B|)
+          ((MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun v hv =>
+            hxExt_b v ⟨le_trans ha hv.1.le, le_trans hv.2 hbB⟩)).congr_fun
           (fun v _ => by ring) measurableSet_Ioc
       exact (intervalIntegral.integral_add_adjacent_intervals
         (hint_sub 0 rStar le_rfl hrStar.1 hrStar.2)
@@ -3379,12 +3456,12 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
           MeasureTheory.volume t B := fun t ht => by
         rw [intervalIntegrable_iff_integrableOn_Ioc_of_le ht.2]
         have hfi := ((hf_cont.mono (Set.Icc_subset_Icc_left ht.1)).intervalIntegrable_of_Icc ht.2).1
-        exact hfi.bdd_mul (hxExt_m.aestronglyMeasurable.congr
+        exact integrableOn_bdd_mul hfi (hxExt_m.aestronglyMeasurable.congr
           ((MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun s hs =>
-            hxExt_eq s ⟨le_trans ht.1 hs.1.le, hs.2⟩))
-          ⟨1, (MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun s hs => by
-            rw [Real.norm_eq_abs, abs_of_nonneg (hx_bd s ⟨le_trans ht.1 hs.1.le, hs.2⟩).1]
-            exact (hx_bd s ⟨le_trans ht.1 hs.1.le, hs.2⟩).2⟩
+            hxExt_eq s ⟨le_trans ht.1 hs.1.le, hs.2⟩)) 1
+          ((MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun s hs => by
+            rw [abs_of_nonneg (hx_bd s ⟨le_trans ht.1 hs.1.le, hs.2⟩).1]
+            exact (hx_bd s ⟨le_trans ht.1 hs.1.le, hs.2⟩).2)
       have hpow_int : IntervalIntegrable (fun s => (n : ℝ) * (F s) ^ (n - 1) * f s)
           MeasureTheory.volume rStar B :=
         ((continuousOn_const.mul ((hFc.mono (Set.Icc_subset_Icc_left hrStar.1)).pow (n - 1))).mul
@@ -3428,7 +3505,7 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
             (continuousOn_const.sub (hFc.mono (Set.Icc_subset_Icc_left hrStar.1)))).congr
             fun v hv => by
               have hvm : v ∈ Set.Icc 0 B := ⟨le_trans hrStar.1 hv.1, hv.2⟩
-              have hfne := (hf_pos v hvm).ne'; unfold virtualVal; dsimp only [id]; field_simp; ring
+              have hfne := (hf_pos v hvm).ne'; unfold virtualVal; dsimp only [id]; field_simp
         exact (hψf_c.mul ((hFc.mono (Set.Icc_subset_Icc_left hrStar.1)).pow (n - 1))).intervalIntegrable_of_Icc
           hrStar.2 |>.congr fun v _ => by ring
       have hψx_int : IntervalIntegrable (fun v => virtualVal F f v * x v * f v)
@@ -3439,14 +3516,14 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
             (continuousOn_const.sub (hFc.mono (Set.Icc_subset_Icc_left hrStar.1)))).congr
             fun v hv => by
               have hvm : v ∈ Set.Icc 0 B := ⟨le_trans hrStar.1 hv.1, hv.2⟩
-              have hfne := (hf_pos v hvm).ne'; unfold virtualVal; dsimp only [id]; field_simp; ring
+              have hfne := (hf_pos v hvm).ne'; unfold virtualVal; dsimp only [id]; field_simp
         have hfi := (hψf_c.intervalIntegrable_of_Icc hrStar.2).1
-        exact (hfi.bdd_mul (hxExt_m.aestronglyMeasurable.congr
+        exact (integrableOn_bdd_mul hfi (hxExt_m.aestronglyMeasurable.congr
           ((MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun v hv =>
-            hxExt_eq v ⟨le_trans hrStar.1 hv.1.le, hv.2⟩))
-          ⟨1, (MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun v hv => by
-            rw [Real.norm_eq_abs, abs_of_nonneg (hx_bd v ⟨le_trans hrStar.1 hv.1.le, hv.2⟩).1]
-            exact (hx_bd v ⟨le_trans hrStar.1 hv.1.le, hv.2⟩).2⟩).congr_fun
+            hxExt_eq v ⟨le_trans hrStar.1 hv.1.le, hv.2⟩)) 1
+          ((MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun v hv => by
+            rw [abs_of_nonneg (hx_bd v ⟨le_trans hrStar.1 hv.1.le, hv.2⟩).1]
+            exact (hx_bd v ⟨le_trans hrStar.1 hv.1.le, hv.2⟩).2)).congr_fun
           (fun v _ => by ring) measurableSet_Ioc
       have hrew : ∫ t in rStar..B, virtualVal F f t * hfun t =
           (n : ℝ) * (∫ t in rStar..B, virtualVal F f t * (F t) ^ (n - 1) * f t) -
@@ -3473,13 +3550,13 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
           (hf_pos s ⟨le_trans ht.1 hs.1, hs.2⟩).le
         linarith
     have hF_mono : MonotoneOn F (Set.Icc 0 B) := fun a ha b hb hab => by
-      have := intervalIntegral.integral_add_adjacent_intervals
+      have hadd := intervalIntegral.integral_add_adjacent_intervals
         ((hf_cont.mono (Set.Icc_subset_Icc_right ha.2)).intervalIntegrable_of_Icc ha.1)
         ((hf_cont.mono (Set.Icc_subset_Icc ha.1 hb.2)).intervalIntegrable_of_Icc hab)
-      rw [← hF_def a ha, ← hF_def b hb] at this
+      rw [← hF_def a ha, ← hF_def b hb] at hadd
       have hnn : 0 ≤ ∫ s in a..b, f s := intervalIntegral.integral_nonneg hab fun s hs =>
         (hf_pos s ⟨le_trans ha.1 hs.1, le_trans hs.2 hb.2⟩).le
-      linarith
+      linarith [hadd, hnn]
     have hψ_zero : ∫ v in (0 : ℝ)..B, virtualVal F f v * f v = 0 := by
       have h := myerson_payment_eq_virtual_surplus hB hf_cont hf_pos hF_def hFB
         (x := fun _ => 1) (p := fun _ => 0)
@@ -3555,12 +3632,12 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
         rw [hFB, one_pow] at this; push_cast at this; simpa using this
       have hI3 : ∫ s in t..B, (F rStar) ^ n * f s = (F rStar) ^ n * (1 - F t) := by
         rw [intervalIntegral.integral_const_mul]
-        have := intervalIntegral.integral_add_adjacent_intervals
+        have hadd := intervalIntegral.integral_add_adjacent_intervals
           ((hf_cont.mono (Set.Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1)
           ((hf_cont.mono (Set.Icc_subset_Icc_left ht.1)).intervalIntegrable_of_Icc ht.2)
-        rw [← hF_def t ht, ← hF_def B ⟨hB.le, le_rfl⟩, hFB] at this
-        have : ∫ s in t..B, f s = 1 - F t := by linarith
-        rw [this]
+        rw [← hF_def t ht, ← hF_def B ⟨hB.le, le_rfl⟩, hFB] at hadd
+        congr 1
+        linarith [hadd]
       have hsplit_h : ∫ s in t..B, hfun s =
           (∫ s in t..B, ((n : ℝ) + 1) * (F s) ^ n * f s) -
           (∫ s in t..B, (if rStar ≤ s then (n : ℝ) * (F s) ^ (n - 1) else 0) * f s) -
@@ -3581,11 +3658,8 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
         rw [hI2, pow_succ]; ring
       · rw [if_neg hrt]
         have htr : t ≤ rStar := le_of_not_ge hrt
-        have hI2L : ∫ s in t..rStar, (if rStar ≤ s then (n : ℝ) * (F s) ^ (n - 1) else 0) * f s = 0 := by
-          rw [intervalIntegral.integral_of_le htr, ← MeasureTheory.integral_Ioo_eq_integral_Ioc,
-            MeasureTheory.setIntegral_congr_fun measurableSet_Ioo (g := fun _ => (0 : ℝ))
-              (fun s hs => by simp [not_le.mpr hs.2])]
-          simp
+        have hI2L : ∫ s in t..rStar, (if rStar ≤ s then (n : ℝ) * (F s) ^ (n - 1) else 0) * f s = 0 :=
+          intervalIntegral_eq_zero_of_Ioo htr fun s hs => by simp [not_le.mpr hs.2]
         have hI2R : ∫ s in rStar..B, (if rStar ≤ s then (n : ℝ) * (F s) ^ (n - 1) else 0) * f s =
             1 - (F rStar) ^ n := by
           have hc : ∫ s in rStar..B, (if rStar ≤ s then (n : ℝ) * (F s) ^ (n - 1) else 0) * f s =
@@ -3609,16 +3683,19 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
         exact mul_nonneg (hF_bd t ht).1 (sub_nonneg.mpr (pow_le_pow_left₀ (hF_bd t ht).1
           (hF_mono ht hrStar (le_of_not_ge hrt)) n))
     have hD0 : Dfun 0 = 0 := by
-      dsimp only [Dfun]; rw [hF_def 0 ⟨le_rfl, hB.le⟩, intervalIntegral.integral_same]
-      split_ifs <;> simp
+      dsimp only [Dfun]
+      split_ifs with hr0
+      · have heq : rStar = 0 := le_antisymm hr0 hrStar.1
+        subst heq; simp
+      · rw [hF_def 0 ⟨le_rfl, hB.le⟩, intervalIntegral.integral_same]; simp
     have hge := integral_monotone_mul_ge_zero hB.le hreg hh_int hh_bdd hD_eq hD_nn
       (by rw [hD0, mul_zero])
     have hψf_c : ContinuousOn (fun v => virtualVal F f v * f v) (Set.Icc 0 B) :=
       ((continuousOn_id.mul hf_cont).sub (continuousOn_const.sub hFc)).congr fun v hv => by
-        have hfne := (hf_pos v hv).ne'; unfold virtualVal; dsimp only [id]; field_simp; ring
+        have hfne := (hf_pos v hv).ne'; unfold virtualVal; dsimp only [id]; field_simp
     have hiψ1 : IntervalIntegrable (fun t => ((n : ℝ) + 1) * (virtualVal F f t * (F t) ^ n * f t))
         MeasureTheory.volume 0 B :=
-      ((continuousOn_const.mul (hψf_c.mul (hFc.pow n))).intervalIntegrable_of_Icc hB.le).congr
+      (((continuousOn_const (c := (n : ℝ) + 1)).mul (hψf_c.mul (hFc.pow n))).intervalIntegrable_of_Icc hB.le).congr
         fun t _ => by ring
     have hiψ3 : IntervalIntegrable (fun t => (F rStar) ^ n * (virtualVal F f t * f t))
         MeasureTheory.volume 0 B :=
@@ -3642,11 +3719,8 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
         (n : ℝ) * ∫ t in rStar..B, virtualVal F f t * (F t) ^ (n - 1) * f t := by
       rw [← intervalIntegral.integral_add_adjacent_intervals hiψ2L hiψ2R]
       have hL0 : ∫ t in (0 : ℝ)..rStar,
-          virtualVal F f t * ((if rStar ≤ t then (n : ℝ) * (F t) ^ (n - 1) else 0) * f t) = 0 := by
-        rw [intervalIntegral.integral_of_le hrStar.1, ← MeasureTheory.integral_Ioo_eq_integral_Ioc,
-          MeasureTheory.setIntegral_congr_fun measurableSet_Ioo (g := fun _ => (0 : ℝ))
-            (fun t ht => by simp [not_le.mpr ht.2])]
-        simp
+          virtualVal F f t * ((if rStar ≤ t then (n : ℝ) * (F t) ^ (n - 1) else 0) * f t) = 0 :=
+        intervalIntegral_eq_zero_of_Ioo hrStar.1 fun t ht => by simp [not_le.mpr ht.2]
       have hReq : ∫ t in rStar..B,
           virtualVal F f t * ((if rStar ≤ t then (n : ℝ) * (F t) ^ (n - 1) else 0) * f t) =
           (n : ℝ) * ∫ t in rStar..B, virtualVal F f t * (F t) ^ (n - 1) * f t := by
@@ -3658,8 +3732,10 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
         ((n : ℝ) + 1) * (∫ t in (0 : ℝ)..B, virtualVal F f t * (F t) ^ n * f t) -
         (n : ℝ) * (∫ t in rStar..B, virtualVal F f t * (F t) ^ (n - 1) * f t) -
         (F rStar) ^ n * (∫ t in (0 : ℝ)..B, virtualVal F f t * f t) := by
-      rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
-        ← hIψ2, ← intervalIntegral.integral_sub hiψ1 hiψ2,
+      rw [← hIψ2,
+        ← intervalIntegral.integral_const_mul ((n : ℝ) + 1) (fun t => virtualVal F f t * (F t) ^ n * f t),
+        ← intervalIntegral.integral_const_mul ((F rStar) ^ n) (fun t => virtualVal F f t * f t),
+        ← intervalIntegral.integral_sub hiψ1 hiψ2,
         ← intervalIntegral.integral_sub (hiψ1.sub hiψ2) hiψ3]
       exact intervalIntegral.integral_congr fun t _ => by dsimp only [hfun]; ring
     rw [hrew, hψ_zero, mul_zero, sub_zero] at hge
@@ -3698,7 +3774,8 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
       have hnp1 : (n : ℝ) + 1 ≠ 0 := by positivity
       have h2p : (1 / 2 : ℝ) ^ (n + 1) = (1 / 2 : ℝ) ^ n / 2 := by rw [pow_succ]; ring
       have h2inv : (1 / 2 : ℝ) ^ n = 1 / (2 : ℝ) ^ n := by rw [one_div, inv_pow, one_div]
-      rw [h2p, h2inv]; field_simp; ring
+      dsimp only
+      rw [one_pow, one_pow, h2p, h2inv]; field_simp; ring
     · have h1 : ∫ v in (0 : ℝ)..1, virtualVal id (fun _ => 1) v * v ^ n * 1 =
           ∫ v in (0 : ℝ)..1, ((2 : ℝ) * v ^ (n + 1) - v ^ n) :=
         intervalIntegral.integral_congr fun v _ => by
@@ -3727,7 +3804,8 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
       have hnp2 : (n : ℝ) + 2 ≠ 0 := by positivity
       have hz1 : (0 : ℝ) ^ (n + 2) = 0 := zero_pow (by omega)
       have hz2 : (0 : ℝ) ^ (n + 1) = 0 := zero_pow (by omega)
-      rw [hz1, hz2]; field_simp; ring
+      dsimp only
+      rw [one_pow, one_pow, hz1, hz2]; field_simp; ring
   · -- (4) Full constructive Hungarian / Kuhn–Munkres algorithm & strong duality
     intro n C
     by_cases hn0 : n = 0
@@ -3782,17 +3860,17 @@ theorem moreau_bellman_shapley_myerson_o57_witness :
       IsProx (fun x : ℝ => 1 * (x ^ 2 / 2)) (fun x => x / 2) ∧
       ((1 + 1 * (1 : ℝ))⁻¹) ^ (2 * 3) = (1 / 64 : ℝ)) ∧
     -- (2) 2-player & 3-player majority game: Shapley = (1/3, 1/3, 1/3) & Core = ∅
-    (let maj3 : Finset (Fin 3) → ℝ := fun S => if 2 ≤ S.card then 1 else 0
+    (let maj3 : Finset (Fin 3) → ℝ := fun S => if 2 ≤ S.card then 1 else 0;
       (∀ i : Fin 3, shapleyVal maj3 i = 1 / 3) ∧
       ¬ IsBalancedGame maj3 ∧
-      ¬ ∃ x : Fin 3 → ℝ, InCore maj3 x) ∧
+      ¬ (∃ x : Fin 3 → ℝ, InCore maj3 x)) ∧
     -- (3) Uniform[0, 1] Bulow–Klemperer bridge to O52 (n = 1 and n = 2)
     (O52.myersonRevOpt 1 = 1 / 4 ∧ O52.vickreyRevNoRes 1 = 1 / 3 ∧
       O52.myersonRevOpt 2 = 5 / 12 ∧ O52.vickreyRevNoRes 2 = 1 / 2 ∧
       O52.myersonRevOpt 1 < O52.vickreyRevNoRes 1 ∧
       O52.myersonRevOpt 2 < O52.vickreyRevNoRes 2) ∧
     -- (4) 3 × 3 assignment strong duality certificate from Hungarian theorem
-    (let C : Matrix (Fin 3) (Fin 3) ℝ := ![![4, 1, 3], ![2, 0, 5], ![3, 2, 2]]
+    (let C : Matrix (Fin 3) (Fin 3) ℝ := ![![4, 1, 3], ![2, 0, 5], ![3, 2, 2]];
       ∃ (σ : Equiv.Perm (Fin 3)) (u v : Fin 3 → ℝ),
         (∀ i j : Fin 3, u i + v j ≤ C i j) ∧
         (∑ i : Fin 3, u i) + (∑ j : Fin 3, v j) = O56.assignCost C (M53.permMat σ) ∧
