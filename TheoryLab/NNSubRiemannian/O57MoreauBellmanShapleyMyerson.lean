@@ -1990,8 +1990,10 @@ theorem shapley_value_and_bondareva_shapley_core {n : ℕ} :
             change c (Sum.inl S) * (if i ∈ S then (1 : ℝ) else 0) = if i ∈ S then c (Sum.inl S) else 0
             by_cases hiS : i ∈ S <;> simp [hiS]
           rw [h1]
-          change (∑ x ∈ Finset.univ.powerset.filter (fun S : Finset (Fin n) => i ∈ S), c (Sum.inl x)) +
-              c (Sum.inr true) * (1 : ℝ) + c (Sum.inr false) * (-1 : ℝ) = _
+          change (∑ S ∈ Finset.univ.powerset.filter (fun S : Finset (Fin n) => i ∈ S), c (Sum.inl S)) +
+              (c (Sum.inr true) * (1 : ℝ) + c (Sum.inr false) * (-1 : ℝ)) =
+            (∑ S ∈ Finset.univ.powerset.filter (fun S : Finset (Fin n) => i ∈ S), c (Sum.inl S)) +
+              c (Sum.inr true) - c (Sum.inr false)
           ring
         | none =>
           have h1 : (∑ S : Finset (Fin n), (WithLp.ofLp (c (Sum.inl S) • u (Sum.inl S))) none) =
@@ -2002,7 +2004,9 @@ theorem shapley_value_and_bondareva_shapley_core {n : ℕ} :
             ring
           rw [h1]
           change -(∑ S : Finset (Fin n), c (Sum.inl S) * v S) +
-              c (Sum.inr true) * (-v Finset.univ) + c (Sum.inr false) * (v Finset.univ) = _
+              (c (Sum.inr true) * (-v Finset.univ) + c (Sum.inr false) * (v Finset.univ)) =
+            -(∑ S : Finset (Fin n), c (Sum.inl S) * v S) -
+              c (Sum.inr true) * v Finset.univ + c (Sum.inr false) * v Finset.univ
           ring
       constructor
       · intro hnc lam hlam0 hlamnn hbal
@@ -3458,8 +3462,8 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
           exact intervalIntegral.integral_nonneg ht.1 fun s hs =>
             (hf_pos s ⟨hs.1, le_trans hs.2 ht.2⟩).le
         · have := intervalIntegral.integral_add_adjacent_intervals
-            ((hf_cont.mono (Set.Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1)
-            ((hf_cont.mono (Set.Icc_subset_Icc_left ht.1)).intervalIntegrable_of_Icc ht.2)
+            ((hf_cont.mono (Set.Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc (μ := MeasureTheory.volume) ht.1)
+            ((hf_cont.mono (Set.Icc_subset_Icc_left ht.1)).intervalIntegrable_of_Icc (μ := MeasureTheory.volume) ht.2)
           rw [← hF_def t ht, ← hF_def B ⟨hB.le, le_rfl⟩, hFB] at this
           have hnn : 0 ≤ ∫ s in t..B, f s := intervalIntegral.integral_nonneg ht.2 fun s hs =>
             (hf_pos s ⟨le_trans ht.1 hs.1, hs.2⟩).le
@@ -3477,7 +3481,7 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
       have hpow_int : IntervalIntegrable (fun s => (n : ℝ) * (F s) ^ (n - 1) * f s)
           MeasureTheory.volume rStar B :=
         ((continuousOn_const.mul ((hFc.mono (Set.Icc_subset_Icc_left hrStar.1)).pow (n - 1))).mul
-          (hf_cont.mono (Set.Icc_subset_Icc_left hrStar.1))).intervalIntegrable_of_Icc hrStar.2
+          (hf_cont.mono (Set.Icc_subset_Icc_left hrStar.1))).intervalIntegrable_of_Icc (μ := MeasureTheory.volume) hrStar.2
       have hh_int : IntervalIntegrable hfun MeasureTheory.volume rStar B :=
         (hpow_int.sub ((hxf_int rStar hrStar).const_mul (n : ℝ))).congr fun s _ => by
           dsimp only [hfun]; ring
@@ -3518,7 +3522,7 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
             fun v hv => by
               have hvm : v ∈ Set.Icc 0 B := ⟨le_trans hrStar.1 hv.1, hv.2⟩
               have hfne := (hf_pos v hvm).ne'; unfold virtualVal; dsimp only [id]; field_simp
-        exact (hψf_c.mul ((hFc.mono (Set.Icc_subset_Icc_left hrStar.1)).pow (n - 1))).intervalIntegrable_of_Icc
+        exact (hψf_c.mul ((hFc.mono (Set.Icc_subset_Icc_left hrStar.1)).pow (n - 1))).intervalIntegrable_of_Icc (μ := MeasureTheory.volume)
           hrStar.2 |>.congr fun v _ => by ring
       have hψx_int : IntervalIntegrable (fun v => virtualVal F f v * x v * f v)
           MeasureTheory.volume rStar B := by
@@ -3529,7 +3533,7 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
             fun v hv => by
               have hvm : v ∈ Set.Icc 0 B := ⟨le_trans hrStar.1 hv.1, hv.2⟩
               have hfne := (hf_pos v hvm).ne'; unfold virtualVal; dsimp only [id]; field_simp
-        have hfi := (hψf_c.intervalIntegrable_of_Icc hrStar.2).1
+        have hfi := (hψf_c.intervalIntegrable_of_Icc (μ := MeasureTheory.volume) hrStar.2).1
         exact (integrableOn_bdd_mul hfi (hxExt_m.aestronglyMeasurable.congr
           ((MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun v hv =>
             hxExt_eq v ⟨le_trans hrStar.1 hv.1.le, hv.2⟩)) 1
