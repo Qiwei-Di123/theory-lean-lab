@@ -668,8 +668,7 @@ private def consPermEquiv (n : ℕ) :
       simp [Equiv.trans_apply]
     refine Prod.ext hv (Equiv.ext fun k => ?_)
     apply Fin.succ_injective n
-    dsimp only
-    rw [Fin.succ_pred, hv, hcomp, liftPermZero_succ]
+    simp only [Equiv.coe_fn_mk, Fin.succ_pred, hv, hcomp, liftPermZero_succ]
   right_inv π := by
     refine Equiv.ext fun i => ?_
     simp only [Equiv.trans_apply]
