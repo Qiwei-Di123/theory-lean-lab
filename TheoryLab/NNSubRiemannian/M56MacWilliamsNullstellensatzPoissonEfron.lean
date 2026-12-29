@@ -178,7 +178,7 @@ lemma sum_binPair_code {n : ℕ} (C : Submodule (ZMod 2) (Fin n → ZMod 2)) (v 
                 ext i; simp only [Pi.add_apply]
                 have h : ∀ a b : ZMod 2, a + b + b = a := by decide
                 exact h (u i) (u₀ i)
-              · intro u _; rfl
+              · intro u _; dsimp only; rw [add_assoc, show u₀ + u₀ = 0 by ext i; have h : ∀ a : ZMod 2, a + a = 0 := by decide; exact h (u₀ i), add_zero]
         _ = ∑ u ∈ codeFinset C, binPair u v * binPair u₀ v := by
               exact Finset.sum_congr rfl fun u _ => binPair_add_left u u₀ v
         _ = -(∑ u ∈ codeFinset C, binPair u v) := by
@@ -810,6 +810,7 @@ private lemma alon_ideal_membership' {K : Type*} [Field K] :
     have h0 : MvPolynomial.eval Fin.elim0 f = 0 := hf Fin.elim0 (fun i => Fin.elim0 i)
     have hf0 : f = 0 := by
       have : f = MvPolynomial.C (MvPolynomial.eval Fin.elim0 f) := by
+        clear hf h0
         induction f using MvPolynomial.induction_on with
         | C c => simp
         | add p q hp hq =>
@@ -1301,7 +1302,7 @@ theorem combinatorial_nullstellensatz_chevalley_warning_and_cauchy_davenport.{u}
     have hdvd : ringChar F ∣ Z.card := hCW f hdeg
     have hpos : 0 < Z.card := Finset.card_pos.mpr ⟨a, Finset.mem_filter.mpr ⟨Finset.mem_univ a, ha⟩⟩
     have hne0 : NeZero (ringChar F) := ⟨CharP.char_ne_zero_of_finite F (ringChar F)⟩
-    have hp_ge2 : 2 ≤ ringChar F := (CharP.char_is_prime_of_pos F (ringChar F)).two_le
+    have hp_ge2 : 2 ≤ ringChar F := (CharP.char_is_prime_of_pos F (ringChar F)).out.two_le
     have hge2 : 2 ≤ Z.card := le_trans hp_ge2 (Nat.le_of_dvd hpos hdvd)
     obtain ⟨b, hb, hba⟩ := Finset.exists_ne_of_one_lt_card hge2 a
     exact ⟨a, b, hba.symm, ha, (Finset.mem_filter.mp hb).2⟩
@@ -1467,7 +1468,6 @@ private lemma pmfConv_hasSum {μ ν : ℕ → ℝ}
                 ∑ m ∈ Finset.range (N - j), ν m + ν (N - j) := fun j hj => by
             rw [show N + 1 - j = (N - j) + 1 by have := Finset.mem_range.mp hj; omega,
               Finset.sum_range_succ]
-          rw [Finset.sum_range_succ (n := N) (f := fun j => μ j * ν (N - j))]
           have : ∑ j ∈ Finset.range N, μ j * ∑ m ∈ Finset.range (N + 1 - j), ν m =
               ∑ j ∈ Finset.range N, μ j * ∑ m ∈ Finset.range (N - j), ν m +
                 ∑ j ∈ Finset.range N, μ j * ν (N - j) := by
@@ -1553,7 +1553,6 @@ private lemma tvDist_conv_left_le {μ1 μ2 ν : ℕ → ℝ}
               ∑ m ∈ Finset.range (N - j), ν m + ν (N - j) := fun j hj => by
           rw [show N + 1 - j = (N - j) + 1 by have := Finset.mem_range.mp hj; omega,
             Finset.sum_range_succ]
-        rw [Finset.sum_range_succ (n := N) (f := fun j => |μ1 j - μ2 j| * ν (N - j))]
         have : ∑ j ∈ Finset.range N, |μ1 j - μ2 j| * ∑ m ∈ Finset.range (N + 1 - j), ν m =
             ∑ j ∈ Finset.range N, |μ1 j - μ2 j| * ∑ m ∈ Finset.range (N - j), ν m +
               ∑ j ∈ Finset.range N, |μ1 j - μ2 j| * ν (N - j) := by
@@ -1587,7 +1586,7 @@ private lemma pmfConv_comm (μ ν : ℕ → ℝ) (k : ℕ) : pmfConv μ ν k = p
   refine Finset.sum_bij (fun j _ => k - j) ?_ ?_ ?_ ?_
   · intro j hj
     have hj' : j < k + 1 := Finset.mem_range.mp hj
-    exact Finset.mem_range.mpr (by omega)
+    exact Finset.mem_range.mpr (by dsimp only; omega)
   · intro j1 hj1 j2 hj2 h
     have h1 : j1 < k + 1 := Finset.mem_range.mp hj1
     have h2 : j2 < k + 1 := Finset.mem_range.mp hj2
@@ -1595,7 +1594,7 @@ private lemma pmfConv_comm (μ ν : ℕ → ℝ) (k : ℕ) : pmfConv μ ν k = p
     omega
   · intro j hj
     have hj' : j < k + 1 := Finset.mem_range.mp hj
-    exact ⟨k - j, Finset.mem_range.mpr (by omega), by omega⟩
+    exact ⟨k - j, Finset.mem_range.mpr (by dsimp only; omega), by dsimp only; omega⟩
   · intro j hj
     have hj' : j < k + 1 := Finset.mem_range.mp hj
     rw [show k - (k - j) = j by omega, mul_comm]
@@ -1684,7 +1683,7 @@ private lemma poisBinomPMF_cons {n : ℕ} (p0 : ℝ) (p' : Fin n → ℝ) :
         ext i; cases i using Fin.cases with
         | zero => by_cases hb : b = true <;> simp [hb]
         | succ j => by_cases hb : b = true <;> simp [hb, Fin.succ_ne_zero]
-      rw [this, Finset.card_union_of_disjoint, Finset.card_image_of_injective _ Fin.succ_injective]
+      rw [this, Finset.card_union_of_disjoint, Finset.card_image_of_injective _ (Fin.succ_injective n)]
       · by_cases hb : b = true <;> simp [hb]
       · by_cases hb : b = true <;> simp [hb, Finset.disjoint_left, Fin.succ_ne_zero]
     rw [Fintype.sum_bool]
@@ -1722,6 +1721,7 @@ private lemma tvDist_poisBinom_pois_le :
     set p' : Fin n → ℝ := fun j => p j.succ
     have hpeq : Fin.cons p0 p' = p := by ext i; cases i using Fin.cases <;> rfl
     rw [← hpeq, Fin.sum_univ_succ, Fin.sum_univ_succ, poisBinomPMF_cons, ← poisPMF_conv]
+    simp only [Fin.cons_zero, Fin.cons_succ]
     have hp0 : 0 ≤ p0 ∧ p0 ≤ 1 := hp 0
     have hp' : ∀ j, 0 ≤ p' j ∧ p' j ≤ 1 := fun j => hp j.succ
     have hlam' : 0 ≤ ∑ j : Fin n, p' j := Finset.sum_nonneg fun j _ => (hp' j).1
@@ -1812,8 +1812,7 @@ private lemma tvDist_poisBinom_pois_le :
     have h2 := tvDist_poisBinom_pois_le p' hp'
     have hconv_eq : pmfConv (poisPMF p0) (poisPMF (∑ j : Fin n, p' j)) =
         poisPMF (p0 + ∑ j : Fin n, p' j) := poisPMF_conv p0 _
-    rw [hconv_eq] at htri hstep2
-    rw [← hconv_eq]
+    rw [hconv_eq] at htri hstep2 ⊢
     linarith
 
 /-- Standard 1D Gaussian probability density function. -/
@@ -2006,8 +2005,10 @@ private lemma lm_lower_cgf_scalar {t : ℝ} (ht0 : 0 ≤ t) :
     have hl : HasDerivAt (fun r => (1 / 2 : ℝ) * Real.log (1 + 2 * r))
         ((1 / 2 : ℝ) * (2 / (1 + 2 * s))) s := (h2.log hne).const_mul (1 / 2)
     have htot := (h1.add hl).sub (hasDerivAt_id s)
-    convert htot using 1
-    field_simp [hne]; ring
+    have heq_d : 2 * s + 1 / 2 * (2 / (1 + 2 * s)) - 1 = 4 * s ^ 2 / (1 + 2 * s) := by
+      field_simp [hne]; ring
+    rw [← heq_d]
+    exact htot
   have hmono : MonotoneOn ψ (Set.Icc 0 t) :=
     monotoneOn_of_deriv_nonneg (convex_Icc 0 t)
       (fun s hs => (hderiv s hs).continuousAt.continuousWithinAt)
@@ -2120,8 +2121,8 @@ theorem lecam_poisson_stein_and_laurent_massart :
     have hp0_eq : p 0 = Real.exp (-lam) := by
       have h1 : HasSum p (p 0 * Real.exp lam) := by
         have hp_eq : p = fun k => p 0 * (lam ^ k / (k.factorial : ℝ)) := funext hform
-        have h := hexp_sum.mul_left (p 0)
-        simpa [hp_eq] using h
+        rw [hp_eq]
+        exact hexp_sum.mul_left (p 0)
       have heq : p 0 * Real.exp lam = 1 := h1.unique hp1
       rw [Real.exp_neg]
       exact eq_inv_of_mul_eq_one_left heq
@@ -2155,6 +2156,7 @@ theorem lecam_poisson_stein_and_laurent_massart :
           have hemp : ({v : Fin 0 → ℝ |
               2 * Real.sqrt ((0 : ℝ) * x) + 2 * x ≤ (∑ i : Fin 0, (v i) ^ 2) - 0} : Set _) = ∅ := by
             ext v; simp; linarith
+          simp only [Nat.cast_zero] at ⊢
           rw [hemp, measure_empty]; exact zero_le _
       exact ⟨hle, fun h => by omega⟩
     · have hdpos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hd0)
@@ -2336,7 +2338,7 @@ private lemma efron_stein_ineq :
       refine Finset.sum_congr rfl fun a _ => ?_
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun y _ => ?_
-      simp [e, prodPMF, Fin.prod_univ_succ, p', mul_assoc]
+      simp [e, Fin.consEquiv_apply, prodPMF, Fin.prod_univ_succ, p', mul_assoc]
     let m : α → ℝ := fun a => prodExp p' (fun y => f (Fin.cons a y))
     set μ := prodExp p f
     have hμ : μ = ∑ a : α, p 0 a * m a := hsplit_exp f
@@ -2383,9 +2385,9 @@ private lemma efron_stein_ineq :
                 Function.update (Fin.cons (α := fun _ => α) a y) j.succ b =
                   Fin.cons (α := fun _ => α) a (Function.update y j b) := by
               intro b; ext i; cases i using Fin.cases with
-              | zero => simp [Function.update, Fin.succ_ne_zero.symm]
+              | zero => simp [Function.update, (Fin.succ_ne_zero j).symm]
               | succ k => by_cases hk : k = j <;> simp [Function.update, hk, Fin.succ_inj]
-            simp [condVarCoord, condExpCoord, hupd, p']
+            simp only [condVarCoord, condExpCoord, hupd, p', Fin.cons_succ]
     -- Bound second term by Jensen: `Var_0(E'[f]) ≤ E'[Var_0(f)]`
     have hterm2 : ∑ a : α, p 0 a * (m a - μ) ^ 2 ≤ prodExp p (condVarCoord p 0 f) := by
       have hupd0 : ∀ (a b : α) (y : Fin n → α),
@@ -2490,10 +2492,19 @@ private lemma efron_stein_diff_eq_exp_condVar_clean {n : ℕ} {α : Type*} [Fint
       have hsq : ∀ a b : α, q a * q b * (g a - g b) ^ 2 =
           q b * (q a * (g a - μ) ^ 2) + q a * (q b * (g b - μ) ^ 2) -
             (2 * q a * (g a - μ)) * (q b * (g b - μ)) := fun a b => by ring
-      simp_rw [hsq, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.sum_mul,
-        ← Finset.mul_sum, hq, one_mul, hzero, mul_zero, sub_zero]
-      simp only [Finset.sum_const_zero, zero_mul, sub_zero]
-      ring
+      have hsum_eq : ∑ a : α, ∑ b : α, q a * q b * (g a - g b) ^ 2 =
+          2 * ∑ a : α, q a * (g a - μ) ^ 2 := by
+        simp_rw [hsq, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+        have hs1 : ∑ a : α, ∑ b : α, q b * (q a * (g a - μ) ^ 2) =
+            ∑ a : α, q a * (g a - μ) ^ 2 :=
+          Finset.sum_congr rfl fun a _ => by rw [← Finset.sum_mul, hq, one_mul]
+        have hs2 : ∑ a : α, ∑ b : α, q a * (q b * (g b - μ) ^ 2) =
+            ∑ b : α, q b * (g b - μ) ^ 2 := by
+          simp_rw [← Finset.mul_sum]; rw [← Finset.sum_mul, hq, one_mul]
+        have hs3 : ∑ a : α, ∑ b : α, (2 * q a * (g a - μ)) * (q b * (g b - μ)) = 0 := by
+          simp_rw [← Finset.mul_sum, hzero, mul_zero, Finset.sum_const_zero]
+        rw [hs1, hs2, hs3]; ring
+      rw [hsum_eq]; ring
     unfold efronSteinDiff prodExp
     rw [← e.sum_comp, Fintype.sum_prod_type]
     rw [← e.sum_comp, Fintype.sum_prod_type]
@@ -2511,10 +2522,15 @@ private lemma efron_stein_diff_eq_exp_condVar_clean {n : ℕ} {α : Type*} [Fint
     have hR : ∑ a : α, prodPMF p (e (a, y)) * condVarCoord p i f (e (a, y)) =
         restP y * ∑ a : α, p i a *
           (f (e (a, y)) - ∑ b : α, p i b * f (e (b, y))) ^ 2 := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun a _ => ?_
-      simp_rw [hprod, condVarCoord, condExpCoord, hupd]
-      ring
+      have hcv : ∀ a : α, condVarCoord p i f (e (a, y)) =
+          ∑ b : α, p i b * (f (e (b, y)) - ∑ c : α, p i c * f (e (c, y))) ^ 2 := by
+        intro a; simp only [condVarCoord, condExpCoord, hupd]
+      simp_rw [hprod, hcv]
+      calc ∑ a : α, p i a * restP y * ∑ b : α, p i b * (f (e (b, y)) - ∑ c : α, p i c * f (e (c, y))) ^ 2
+          = ∑ a : α, p i a * (restP y * ∑ b : α, p i b * (f (e (b, y)) - ∑ c : α, p i c * f (e (c, y))) ^ 2) :=
+            Finset.sum_congr rfl fun a _ => by ring
+        _ = restP y * ∑ b : α, p i b * (f (e (b, y)) - ∑ c : α, p i c * f (e (c, y))) ^ 2 := by
+            rw [← Finset.sum_mul, hsum i, one_mul]
     rw [hL, hR, h1D (p i) (hsum i) (fun a => f (e (a, y)))]
 
 /-- **Theorem 4 (`efron_stein_paley_zygmund_and_m56_witness`)**:
@@ -2649,8 +2665,10 @@ theorem efron_stein_paley_zygmund_and_m56_witness :
       rw [prodVar, hmean]
       have hdiff : ∀ x : Fin n → α, f x - ∑ i : Fin n, μ i = ∑ i : Fin n, (g i (x i) - μ i) :=
         fun x => by simp only [f, Finset.sum_sub_distrib]
-      simp_rw [hdiff, sq]
-      change prodExp p (fun x => (∑ i : Fin n, (g i (x i) - μ i)) * (∑ j : Fin n, (g j (x j) - μ j))) = _
+      have hprod_eq : prodExp p (fun x => (f x - ∑ i : Fin n, μ i) ^ 2) =
+          prodExp p (fun x => (∑ i : Fin n, (g i (x i) - μ i)) * (∑ j : Fin n, (g j (x j) - μ j))) := by
+        congr 1; ext x; rw [hdiff x, sq]
+      rw [hprod_eq]
       calc prodExp p (fun x => (∑ i : Fin n, (g i (x i) - μ i)) * (∑ j : Fin n, (g j (x j) - μ j)))
           = ∑ x : Fin n → α, ∑ i : Fin n, ∑ j : Fin n,
               prodPMF p x * ((g i (x i) - μ i) * (g j (x j) - μ j)) := by
@@ -2788,12 +2806,20 @@ theorem efron_stein_paley_zygmund_and_m56_witness :
           ∑ i : Fin 4, ∑ j : Fin 4, m1 i * m2 j *
             dotProduct (fun c : Fin 8 => H i c) (fun c : Fin 8 => H j c) := by
         simp only [enc, Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct,
-          Matrix.transpose_apply, Finset.sum_mul, Finset.mul_sum]
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun i _ => ?_
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun j _ => ?_
-        exact Finset.sum_congr rfl fun c _ => by ring
+          Matrix.transpose_apply]
+        calc ∑ c : Fin 8, (∑ i : Fin 4, H i c * m1 i) * (∑ j : Fin 4, H j c * m2 j)
+            = ∑ c : Fin 8, ∑ i : Fin 4, ∑ j : Fin 4, m1 i * m2 j * (H i c * H j c) :=
+              Finset.sum_congr rfl fun c _ => by
+                rw [Finset.sum_mul]
+                refine Finset.sum_congr rfl fun i _ => ?_
+                rw [Finset.mul_sum]
+                exact Finset.sum_congr rfl fun j _ => by ring
+          _ = ∑ i : Fin 4, ∑ c : Fin 8, ∑ j : Fin 4, m1 i * m2 j * (H i c * H j c) :=
+              Finset.sum_comm
+          _ = ∑ i : Fin 4, ∑ j : Fin 4, ∑ c : Fin 8, m1 i * m2 j * (H i c * H j c) :=
+              Finset.sum_congr rfl fun i _ => Finset.sum_comm
+          _ = ∑ i : Fin 4, ∑ j : Fin 4, m1 i * m2 j * ∑ c : Fin 8, H i c * H j c :=
+              Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => (Finset.mul_sum _ _ _).symm
       rw [hdot]
       refine Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun j _ => ?_
       have h0 : dotProduct (fun c : Fin 8 => H i c) (fun c : Fin 8 => H j c) = 0 := by
