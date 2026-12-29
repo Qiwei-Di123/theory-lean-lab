@@ -139,7 +139,7 @@ lemma coeff_one_add_pow_mul_one_sub_pow (n i k : ℕ) :
   simp_rw [hcoeff1, hcoeff2]
   refine Finset.sum_bij (fun j _ => k - j) ?_ ?_ ?_ ?_
   · intro j hj; simp only [Finset.mem_range] at hj ⊢; omega
-  · intro j₁ hj₁ j₂ hj₂ h; simp only [Finset.mem_range] at hj₁ hj₂; omega
+  · intro j₁ hj₁ j₂ hj₂ h; simp only [Finset.mem_range] at hj₁ hj₂; dsimp only at h; omega
   · intro j hj; simp only [Finset.mem_range] at hj
     exact ⟨k - j, Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.sub_le k j)), Nat.sub_sub_self (Nat.le_of_lt_succ hj)⟩
   · intro j hj; simp only [Finset.mem_range] at hj
@@ -397,7 +397,7 @@ lemma krawtchouk_orthogonality_row (n k ℓ : ℕ) :
             · refine Finset.sum_congr ?_ (fun _ _ => rfl)
               ext v; simp only [Finset.mem_biUnion, Finset.mem_range, Finset.mem_filter,
                 Finset.mem_univ, true_and]
-              exact ⟨fun ⟨_, _, _⟩ => Finset.mem_univ v, fun _ => ⟨M56.binWt v, Nat.lt_succ_of_le (binWt_le v), rfl⟩⟩
+              exact ⟨fun _ => ⟨M56.binWt v, Nat.lt_succ_of_le (binWt_le v), rfl⟩, fun _ => trivial⟩
             · intro i₁ _ i₂ _ hne
               exact Finset.disjoint_left.mpr fun v h₁ h₂ =>
                 hne ((Finset.mem_filter.mp h₁).2.symm.trans (Finset.mem_filter.mp h₂).2)
@@ -508,12 +508,19 @@ lemma sum_distDist_mul {n : ℕ} (C : Finset (Fin n → ZMod 2)) (g : ℕ → �
                 ∑ _p ∈ (C ×ˢ C).filter (fun p => M51.hammingDist p.1 p.2 = i), g i :=
               Finset.sum_congr rfl fun p hp => by rw [(Finset.mem_filter.mp hp).2]
             rw [hcg, Finset.sum_const, nsmul_eq_mul]
-  have hR : (1 / (C.card : ℝ)) * ∑ u ∈ C, ∑ v ∈ C, g (M51.hammingDist u v) =
-      (1 / (C.card : ℝ)) * ∑ i ∈ Finset.range (n + 1),
-        (((C ×ˢ C).filter fun p => M51.hammingDist p.1 p.2 = i).card : ℝ) * g i := by
-    rw [← Finset.sum_product', hpart]
-  rw [Finset.sum_product', hR, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => by ring
+  have hR : ∑ i ∈ Finset.range (n + 1),
+        (1 / (C.card : ℝ)) * (((C ×ˢ C).filter fun p => M51.hammingDist p.1 p.2 = i).card : ℝ) * g i =
+      ∑ u ∈ C, (1 / (C.card : ℝ)) * ∑ v ∈ C, g (M51.hammingDist u v) := by
+    rw [← Finset.mul_sum, ← hpart]
+    refine (Finset.sum_congr rfl fun i _ => by ring).trans ?_
+    rw [← Finset.mul_sum]
+  calc ∑ x ∈ C ×ˢ C, (1 / (C.card : ℝ)) * g (M51.hammingDist x.1 x.2)
+      = ∑ u ∈ C, ∑ v ∈ C, (1 / (C.card : ℝ)) * g (M51.hammingDist u v) := Finset.sum_product ..
+    _ = ∑ u ∈ C, (1 / (C.card : ℝ)) * ∑ v ∈ C, g (M51.hammingDist u v) :=
+          Finset.sum_congr rfl fun u _ => (Finset.mul_sum ..).symm
+    _ = ∑ i ∈ Finset.range (n + 1),
+          (1 / (C.card : ℝ)) * (((C ×ˢ C).filter fun p => M51.hammingDist p.1 p.2 = i).card : ℝ) * g i :=
+          hR.symm
 
 lemma dualDistDist_eq_sum_sq {n : ℕ} (C : Finset (Fin n → ZMod 2)) (k : ℕ) :
     dualDistDist C k =
@@ -722,7 +729,7 @@ theorem krawtchouk_and_delsarte_lp_bound {n : ℕ} :
             (x ^ (n - k) * y ^ k) =
             (∑ i ∈ Finset.range (n + 1), distDist (M56.codeFinset C) i * krawtchoukNat n k i) *
             x ^ (n - k) * y ^ k := by ring
-        rw [hmul, hstep]
+        rw [mul_assoc, hmul, hstep]
       rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum, Finset.sum_comm]
       congr 1
       have hinner : ∀ i ∈ Finset.range (n + 1),
@@ -751,7 +758,7 @@ theorem krawtchouk_and_delsarte_lp_bound {n : ℕ} :
               · simp [Nat.choose_eq_zero_of_lt hgt]
               · simp [Nat.choose_eq_zero_of_lt (show n - i < n - j by omega)]
             · intro h; simp only [Finset.mem_range] at h; omega
-          rw [hkn, one_pow, mul_one, show (-y : ℝ) ^ i = (-1 : ℝ) ^ i * y ^ i by rw [← mul_pow]; simp]
+          rw [hkn, show (-y : ℝ) ^ i = (-1 : ℝ) ^ i * y ^ i by rw [← mul_pow]; simp]
           calc (-1 : ℝ) ^ i * y ^ n = (-1 : ℝ) ^ i * (y ^ (n - i) * y ^ i) := by
                 rw [← pow_add, Nat.sub_add_cancel hin]
             _ = y ^ (n - i) * ((-1 : ℝ) ^ i * y ^ i) := by ring
@@ -822,7 +829,8 @@ theorem krawtchouk_and_delsarte_lp_bound {n : ℕ} :
           _ = 1 := by simp
       have : (C.card : ℝ) ≤ 1 := by exact_mod_cast hc1
       have hd1 : (2 * (d : ℝ)) / (2 * (d : ℝ) - ((0 : ℕ) : ℝ)) = 1 := by
-        rw [Nat.cast_zero, sub_zero, div_self (by simp at hd_pos; linarith)]
+        have hdp : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hd_pos
+        rw [Nat.cast_zero, sub_zero, div_self (by linarith)]
       linarith
     · let f : ℕ → ℝ := fun k => if k = 0 then 2 * (d : ℝ) - (n : ℝ) else if k = 1 then 1 else 0
       obtain ⟨hA0, hAnn, hAz, hsum, _, _, hKnn⟩ := hprimal C hC d hmin
@@ -1092,7 +1100,7 @@ lemma card_typeClass_mul_fact {α : Type*} [Fintype α] [DecidableEq α] {n : �
                         have hm' : (0 : Fin (bs.length + 1)) ∈ Finset.univ.image Fin.succ := by
                           rcases Finset.mem_image.mp hm with ⟨j, _, hj⟩
                           exact Finset.mem_image.mpr ⟨j, Finset.mem_univ j, hj⟩
-                        exact hm'),
+                        exact h0n hm'),
                         Finset.card_image_of_injective _ (Fin.succ_injective _)]
                       simp [hba, add_comm]
                     · rw [if_neg (by simpa using hba),
@@ -1594,7 +1602,7 @@ theorem method_of_types_sanov_and_gibbs_conditioning {α : Type*} [Fintype α] [
         · refine Finset.sum_congr ?_ (fun _ _ => rfl)
           ext x; simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, types,
             Finset.mem_image, typeClass, Finset.mem_filter]
-          exact ⟨fun _ => Finset.mem_univ x, fun _ => ⟨empDist x, ⟨x, rfl⟩, fun _ => rfl⟩⟩
+          exact ⟨fun _ => ⟨empDist x, ⟨x, rfl⟩, fun _ => rfl⟩, fun _ => trivial⟩
         · intro P₁ _ P₂ _ hne
           exact Finset.disjoint_left.mpr fun x h₁ h₂ =>
             hne (funext fun a => ((Finset.mem_filter.mp h₁).2 a).symm.trans ((Finset.mem_filter.mp h₂).2 a))
@@ -1727,7 +1735,8 @@ theorem method_of_types_sanov_and_gibbs_conditioning {α : Type*} [Fintype α] [
     calc ((n + 1 : ℝ) ^ Fintype.card α)⁻¹ * Real.exp (-(n : ℝ) * (klDivA Pstar Q + δ))
         ≤ ((n + 1 : ℝ) ^ Fintype.card α)⁻¹ * Real.exp (-(n : ℝ) * klDivA P_n Q) := by
             refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity)
-            nlinarith [Nat.cast_nonneg n]
+            have hn0 : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+            nlinarith
       _ ≤ eventProb Q E := hsanov_lo n hn P_n Q Γ hQnn hPn_type hPn_mem (fun a _ => hQpos a)
   have hEpos : 0 < eventProb Q E := lt_of_lt_of_le (by positivity) hElo
   have hEbad_up : eventProb Q Ebad ≤
@@ -1992,12 +2001,10 @@ theorem birkhoff_von_neumann_sharp_caratheodory {n : ℕ} (hn : 1 ≤ n) :
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn
   have hdim_eq : (1 + m) * (1 + m) - 2 * (1 + m) + 2 = m * m + 1 := by
     cases m with
-    | zero => rfl
+    | zero => norm_num
     | succ m' =>
       have hle : 2 * (1 + (m' + 1)) ≤ (1 + (m' + 1)) * (1 + (m' + 1)) := by nlinarith
-      have hsub : (1 + (m' + 1)) * (1 + (m' + 1)) - 2 * (1 + (m' + 1)) = m' * m' + 2 * m' := by
-        zify [hle]; ring
-      omega
+      zify [hle]; ring
   rw [hdim_eq]
   -- Reduce length whenever `ws.length > m * m + 1`!
   have hstep : ∀ k (ws : List (ℝ × Equiv.Perm (Fin (1 + m)))),
@@ -2292,7 +2299,7 @@ lemma validTreeWeightSum_succ {m : ℕ} (Γ : Fin m → Finset (Fin m)) (p : Fin
       unfold validTreeWeightSum
       symm
       refine Finset.sum_bij (fun c hc => (⟨some c, ⟨hj, (Finset.mem_filter.mp hc).2⟩⟩ : optType j)) ?_ ?_ ?_ ?_
-      · intro c _; exact Finset.mem_erase.mpr ⟨fun h => by cases congrArg Subtype.val h, Finset.mem_univ _⟩
+      · intro c _; exact Finset.mem_erase.mpr ⟨fun h => (by cases congrArg Subtype.val h), Finset.mem_univ _⟩
       · intro c₁ _ c₂ _ heq; exact Option.some.inj (congrArg Subtype.val heq)
       · intro ⟨o, ho⟩ hne
         cases o with
@@ -2305,7 +2312,6 @@ lemma validTreeWeightSum_succ {m : ℕ} (Γ : Fin m → Finset (Fin m)) (p : Fin
         | none => rfl
         | some c => exact absurd ho.1 hj
       rw [Finset.sum_eq_single ⟨none, trivial⟩]
-      · rfl
       · intro o _ hne; exact absurd (huniq o) hne
       · intro h; exact absurd (Finset.mem_univ _) h
   simp_rw [hfactor]
@@ -2478,7 +2484,7 @@ lemma prod_flattenTreeAt_eq_treeWeight {m h : ℕ} (p : Fin m → ℝ) (τ : Tre
               match ch j with | none => [] | some c => nodesAtDepth c d).map p).prod =
               ∏ j : Fin m, match ch j with
                 | none => 1 | some c => ((nodesAtDepth c d).map p).prod := by
-            have hp := hprod_fm (List.finRange m) (fun j => match ch j with | none => [] | some c => nodesAtDepth c d)
+            have hp := hprod_fm (List.finRange m) (fun j : Fin m => match ch j with | none => [] | some c => nodesAtDepth c d)
             rw [hp]
             have hnd : (List.finRange m).Nodup := List.nodup_finRange m
             rw [← List.prod_toFinset _ hnd]
@@ -2492,7 +2498,7 @@ lemma prod_flattenTreeAt_eq_treeWeight {m h : ℕ} (p : Fin m → ℝ) (τ : Tre
           (List.range (r + 1)).reverse.flatMap fun d => (List.finRange m).flatMap fun j =>
             match ch j with | none => [] | some c => nodesAtDepth c d := by
         rw [List.flatMap_map]; rfl
-      change (((List.range (r + 1)).reverse.map Nat.succ).flatMap (nodesAtDepth (h := r + 1) (u, ch)) |>.map p).prod = _
+      dsimp only [treeWeight]
       rw [hL, hspec]
       refine Finset.prod_congr rfl fun j _ => by
         cases ch j with
@@ -2686,7 +2692,11 @@ lemma stackProb_checkSeq {k m T : ℕ} {α : Type*} [Fintype α] [DecidableEq α
           if isBad i (fun v => if h : v ∈ vbl i then u ⟨v, h⟩ else a₀) then 1 else 0)]
       refine Finset.sum_congr rfl fun f _ => ?_
       congr 1
-      · exact (Equiv.prod_comp eSV (fun v : vbl i => μ v.val (f (eSV.symm v)))).symm
+      · rw [← Equiv.prod_comp eSV.symm (fun p : S => μ p.val.1 (f p))]
+        exact Finset.prod_congr rfl fun v _ => by
+          have hv1 : (eSV.symm v).val.1 = v.val := rfl
+          change μ v.val (f (eSV.symm v)) = μ (eSV.symm v).val.1 (f (eSV.symm v))
+          rw [hv1]
       · congr 1; refine hdep i _ _ fun v hv => by simp [eSV, hv]
     have hfactor2 : ∑ g : ↥Sᶜ → α, (∏ p : ↥Sᶜ, μ p.val.1 (g p)) * (if gRest g then 1 else 0) =
         (rest.map fun j => eventBaseProb μ (isBad j)).prod := by
@@ -2785,8 +2795,10 @@ lemma mtRun_invariants {k m T : ℕ} {α : Type*}
     rw [hstep_eq]
     cases hp : pickBad isBad (readStack ctr ω) with
     | none =>
+      dsimp only
       refine ⟨by omega, hctr, fun _ i => pickBad_none_all_good isBad _ hp i, fun hf => by cases hf, hbad⟩
     | some i =>
+      dsimp only
       have hbad_i : isBad i (readStack ctr ω) = true := pickBad_some_isBad isBad _ hp
       have hnot_halt : halted = false := by
         cases halted with
@@ -2799,7 +2811,7 @@ lemma mtRun_invariants {k m T : ℕ} {α : Type*}
         have hnone : pickBad isBad (readStack (bumpCtr ctr (vbl i)) ω) = none := by
           cases hq : pickBad isBad (readStack (bumpCtr ctr (vbl i)) ω) with
           | none => rfl
-          | some _ => rw [hq] at hh; simp at hh
+          | some _ => simp [hq] at hh
         exact pickBad_none_all_good isBad _ hnone j
       · intro t ht
         rw [List.length_append, List.length_singleton] at ht
@@ -2916,7 +2928,7 @@ lemma buildWitnessEntries_go_inv {k m : ℕ} (vbl : Fin m → Finset (Fin k)) (L
         · exact ⟨by have := (hmem e h).1; omega, (hmem e h).2⟩
       · exact List.nodup_cons.mpr ⟨hs_not_in, hnd⟩
       · intro e he; rcases List.mem_cons.mp he with rfl | h
-        · have := hdep p₀ hp₀_acc; omega
+        · have := hdep p₀ hp₀_acc; dsimp only; omega
         · have := hdep e h; omega
       · intro e he hpos; rcases List.mem_cons.mp he with rfl | h
         · exact ⟨p₀, List.mem_cons_of_mem _ hp₀_acc, by have := (hmem p₀ hp₀_acc).1; omega, hp₀_d, hp₀_ndj⟩
@@ -2926,7 +2938,7 @@ lemma buildWitnessEntries_go_inv {k m : ℕ} (vbl : Fin m → Finset (Fin k)) (L
         rcases List.mem_cons.mp h₁ with rfl | h1a <;> rcases List.mem_cons.mp h₂ with rfl | h2a
         · omega
         · have hp_e : e₂ ∈ elig := List.mem_filter.mpr ⟨h2a, by simpa using hndj⟩
-          have := hmx_ge e₂ hp_e; rw [hmx] at this; omega
+          have hge := hmx_ge e₂ hp_e; rw [hmx] at hge; dsimp only; omega
         · have := (hmem e₁ h1a).1; omega
         · exact hord e₁ h1a e₂ h2a hlt hndj
       · intro r hr1 hr2 hr3 hex
@@ -3016,8 +3028,12 @@ lemma buildTreeAtFrom_nodes_eq_filter {k m H : ℕ} (vbl : Fin m → Finset (Fin
         rcases List.getElem_of_mem h₂ with ⟨i₂, hi₂, rfl⟩
         have hmap : (entries.map Prod.fst)[i₁]'(by simp [hi₁]) =
             (entries.map Prod.fst)[i₂]'(by simp [hi₂]) := by simpa using hfeq
-        have hi := (List.nodup_iff_injective_getElem.mp hnd) (by simpa using hmap)
-        subst hi; rfl)
+        have hi : (⟨i₁, by simp [hi₁]⟩ : Fin (entries.map Prod.fst).length) =
+            ⟨i₂, by simp [hi₂]⟩ := by
+          exact Fin.ext ((List.nodup_iff_injective_getElem.mp hnd) (i := i₁) (j := i₂)
+            (by simp [hi₁]) (by simp [hi₂]) (by simpa using hmap))
+        have hieq : i₁ = i₂ := congrArg Fin.val hi
+        subst hieq; rfl)
     have hdj := hdisj c₁ h₁ c₂ h₂ hstep_ne (hp1.symm.trans hp2)
     rw [hlbl] at hdj
     rcases hnonempty c₂ h₂ with ⟨v, hv⟩
@@ -3045,8 +3061,9 @@ lemma buildTreeAtFrom_nodes_eq_filter {k m H : ℕ} (vbl : Fin m → Finset (Fin
       nodesAtDepth (buildTreeAtFrom vbl entries h u) d = (descList d u).map (fun e => e.2.2) := by
     intro h; induction h with
     | zero =>
-      intro d u hd; have : d = 0 := by omega; subst this
-      simp [nodesAtDepth, buildTreeAtFrom, descList, M57.descList]
+      intro d u hd; cases d with
+      | zero => simp [nodesAtDepth, buildTreeAtFrom, descList, M57.descList]
+      | succ d => omega
     | succ h ihh =>
       intro d u hd
       cases d with
@@ -3084,6 +3101,7 @@ lemma buildTreeAtFrom_nodes_eq_filter {k m H : ℕ} (vbl : Fin m → Finset (Fin
         | some c => exact ihd c (List.mem_filter.mp (List.mem_of_mem_head? hh)).1
       · refine List.Pairwise.imp (fun {j₁ j₂} hne => ?_) (List.nodup_finRange m)
         intro e he₁ he₂
+        dsimp only at he₁ he₂
         cases h1 : (entries.filter fun e' => e'.2.2 = j₁ ∧ assignParent vbl entries e' = some u).head? with
         | none => rw [h1] at he₁; cases he₁
         | some c₁ =>
@@ -3142,7 +3160,7 @@ lemma buildTreeAtFrom_nodes_eq_filter {k m H : ℕ} (vbl : Fin m → Finset (Fin
           | none =>
             have hnil := List.head?_eq_none_iff.mp hh
             have hm : e ∈ entries.filter (fun e' => e'.2.2 = e.2.2 ∧ assignParent vbl entries e' = some p) :=
-              List.mem_filter.mpr ⟨he', rfl, hpe⟩
+              List.mem_filter.mpr ⟨he', by simpa using ⟨rfl, hpe⟩⟩
             rw [hnil] at hm; cases hm
           | some c =>
             have hcm := List.mem_filter.mp (List.mem_of_mem_head? hh)
@@ -3170,7 +3188,7 @@ lemma buildTreeAtFrom_nodes_eq_filter {k m H : ℕ} (vbl : Fin m → Finset (Fin
         constructor
         · intro he
           obtain ⟨h1, h2⟩ := hdesc_depth d root hr_mem e he
-          exact List.mem_filter.mpr ⟨h1, by omega⟩
+          exact List.mem_filter.mpr ⟨h1, by simpa using (by omega : e.2.1 = d)⟩
         · intro he
           have hm := List.mem_filter.mp he
           exact hdesc_mem d e hm.1 (by simpa using hm.2)
@@ -3300,7 +3318,7 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
                 exact Finset.mem_image.mpr ⟨j, Finset.mem_univ j, hj⟩)),
                 Finset.card_image_of_injective _ (Fin.succ_injective _)]
               simp only [List.length_cons, beq_iff_eq, hbi, ↓reduceIte, add_comm]
-              congr 1; exact ihs
+              exact ihs
             · rw [if_neg (by simpa using hbi), Finset.card_image_of_injective _ (Fin.succ_injective _)]
               simp only [beq_iff_eq, hbi, ↓reduceIte]; exact ihs
         exact hlist L
@@ -3324,8 +3342,8 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
           (List.mem_cons_self ..)
           (fun e he => by simp only [List.mem_singleton] at he; subst he; exact ⟨le_rfl, le_rfl, t.isLt, rfl⟩)
           (by simp)
-          (fun e he => by simp only [List.mem_singleton] at he; subst he; omega)
-          (fun e he hp => by simp only [List.mem_singleton] at he; subst he; omega)
+          (fun e he => by simp only [List.mem_singleton] at he; subst he; dsimp only; omega)
+          (fun e he hp => by simp only [List.mem_singleton] at he; subst he; dsimp only at hp; omega)
           (fun e₁ h₁ e₂ h₂ hlt => by simp only [List.mem_singleton] at h₁ h₂; subst h₁; subst h₂; omega)
           (fun r h1 h2 => by omega)
       have htree_mem : ∀ t ∈ occ, mkTree t ∈ properFin.filter fun τ =>
@@ -3364,7 +3382,7 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
                   | succ d0 =>
                     exact ihs _ (fun x hx hx0 => by
                       rcases List.mem_cons.mp hx with rfl | ha
-                      · omega
+                      · dsimp only at hx0; omega
                       · exact h x ha hx0)
                 · exact ihs acc h
             exact hgo0 t.val [(t.val, 0, L[t.val])]
@@ -3374,7 +3392,7 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
           have heq_lbl : e₁.2.2 = e₂.2.2 := by rw [hl1, hl2]; simp [hs1, hs2]
           exact Prod.ext (hs1.trans hs2.symm) (Prod.ext (hz1.trans hz2.symm) heq_lbl)
         obtain ⟨hperm_d, hval⟩ := buildTreeAtFrom_nodes_eq_filter (H := T) vbl (mkEntries t) hnd hdisj hpar hne huniq0
-          (fun e he => by have := hdepth e he; have := t.isLt; omega) hroot rfl
+          (fun e he => by have h1 := hdepth e he; have h2 := t.isLt; change L.length ≤ T at hlen; omega) hroot rfl
         have hperm_flat : (flattenTreeAt (mkTree t)).Perm
             (((List.range (T + 1)).reverse.flatMap fun d => (mkEntries t).filter fun e => e.2.1 = d).map fun e => e.2.2) := by
           unfold flattenTreeAt
@@ -3396,7 +3414,7 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
           simp only [List.mem_flatMap, List.mem_reverse, List.mem_range, List.mem_filter, beq_iff_eq]
           constructor
           · rintro ⟨_, _, hm, _⟩; exact hm
-          · intro hm; exact ⟨e.2.1, by have := hdepth e hm; omega, hm, rfl⟩
+          · intro hm; exact ⟨e.2.1, by have h1 := hdepth e hm; have h2 := t.isLt; change L.length ≤ T at hlen; omega, hm, by simp⟩
         have hsize : treeSize (mkTree t) ≤ T := by
           rw [← flattenTreeAt_length, hperm_flat.length_eq, List.length_map, hflat_nodup_e.length_eq]
           have hsub : ((mkEntries t).map Prod.fst).toFinset ⊆ Finset.range (t.val + 1) := by
@@ -3407,7 +3425,7 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
             _ = ((mkEntries t).map Prod.fst).toFinset.card := (List.toFinset_card_of_nodup hnd).symm
             _ ≤ (Finset.range (t.val + 1)).card := Finset.card_le_card hsub
             _ = t.val + 1 := Finset.card_range _
-            _ ≤ T := by have := t.isLt; omega
+            _ ≤ T := by have h2 := t.isLt; change L.length ≤ T at hlen; omega
         have hpair : ∀ d : ℕ, (nodesAtDepth (mkTree t) d).Pairwise fun a b => Disjoint (vbl a) (vbl b) := by
           intro d
           have hpw_e : ((mkEntries t).filter fun e => e.2.1 = d).Pairwise fun e₁ e₂ => Disjoint (vbl e₁.2.2) (vbl e₂.2.2) := by
@@ -3446,7 +3464,7 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
                 | cons a as iha =>
                   intro l₂ c
                   simp only [List.cons_append, checkSeq, Bool.and_assoc, iha, List.filter_cons]
-                  congr 2; funext v; unfold bumpCtr; split_ifs <;> simp <;> omega
+                  congr 1; funext v; unfold bumpCtr; split_ifs <;> simp <;> omega
               rw [hcheck_app]
               have hlevel_ok : ∀ (es : List (ℕ × ℕ × Fin m)) (c : Fin k → ℕ),
                   (∀ e ∈ es, e ∈ mkEntries t ∧ e.2.1 = d) →
@@ -3489,15 +3507,15 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
                     rw [ihp _ (List.pairwise_cons.mp hpw).2]
                   | swap a b l =>
                     intro hpw
-                    have hab : Disjoint (vbl b) (vbl a) := (List.pairwise_cons.mp hpw).1 a List.mem_cons_self
+                    have hab : Disjoint (vbl a) (vbl b) := (List.pairwise_cons.mp hpw).1 b List.mem_cons_self
                     simp only [checkSeq, ← Bool.and_assoc]
                     have hr1 : isBad b (readStack c ω) = isBad b (readStack (bumpCtr c (vbl a)) ω) :=
                       hdep b _ _ fun v hv => by
-                        have : v ∉ vbl a := fun h => Finset.disjoint_left.mp hab hv h
+                        have : v ∉ vbl a := fun h => Finset.disjoint_left.mp hab h hv
                         simp [readStack, bumpCtr, this]
                     have hr2 : isBad a (readStack (bumpCtr c (vbl b)) ω) = isBad a (readStack c ω) :=
                       hdep a _ _ fun v hv => by
-                        have : v ∉ vbl b := fun h => Finset.disjoint_left.mp hab h hv
+                        have : v ∉ vbl b := fun h => Finset.disjoint_left.mp hab hv h
                         simp [readStack, bumpCtr, this]
                     have hbump_comm : bumpCtr (bumpCtr c (vbl b)) (vbl a) = bumpCtr (bumpCtr c (vbl a)) (vbl b) := by
                       funext v; unfold bumpCtr; split_ifs <;> omega
@@ -3536,8 +3554,8 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
                     intro xs; induction xs with
                     | nil => simp
                     | cons b bs ihs =>
-                      rw [List.filter_cons, List.length_cons]
-                      have hsplit : (Finset.range (bs.length + 1)).filter (fun r => ∃ hr : r < bs.length + 1, v ∈ vbl (b :: bs)[r]) =
+                      rw [List.filter_cons]
+                      have hsplit : (Finset.range (b :: bs).length).filter (fun r => ∃ hr : r < (b :: bs).length, v ∈ vbl (b :: bs)[r]) =
                           (if v ∈ vbl b then {0} else ∅) ∪
                           ((Finset.range bs.length).filter fun r => ∃ hr : r < bs.length, v ∈ vbl bs[r]).image Nat.succ := by
                         ext r; cases r with
@@ -3546,11 +3564,14 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
                       rw [hsplit, Finset.card_union_of_disjoint (by split_ifs <;> simp)]
                       rw [Finset.card_image_of_injective _ Nat.succ_injective, ← ihs]
                       split_ifs <;> simp [add_comm]
-                  rw [hlist (L.take e.1), htake_len]
-                  congr 1; ext r; simp only [Finset.mem_filter, Finset.mem_range]
-                  constructor
-                  · rintro ⟨hr, hr', hv'⟩; exact ⟨hr, by omega, by simpa [List.getElem_take] using hv'⟩
-                  · rintro ⟨hr, hr', hv'⟩; exact ⟨hr, by omega, by simpa [List.getElem_take] using hv'⟩
+                  rw [hlist (L.take e.1)]
+                  have hfeq : ((Finset.range (L.take e.1).length).filter fun r => ∃ hr : r < (L.take e.1).length, v ∈ vbl (L.take e.1)[r]) =
+                      ((Finset.range e.1).filter fun r => ∃ hr : r < L.length, v ∈ vbl L[r]) := by
+                    ext r; simp only [Finset.mem_filter, Finset.mem_range, htake_len]
+                    constructor
+                    · rintro ⟨hr, hr', hv'⟩; exact ⟨hr, by omega, by simpa [List.getElem_take] using hv'⟩
+                    · rintro ⟨hr, hr', hv'⟩; exact ⟨hr, by omega, by simpa [List.getElem_take] using hv'⟩
+                  exact congrArg Finset.card hfeq
                 rw [hcnt_L]
                 have hnd_q : ((mkEntries t).filter fun q => q.2.1 ∈ seen ∧ v ∈ vbl q.2.2).Nodup :=
                   (hnd.of_map Prod.fst).filter _
@@ -3568,7 +3589,7 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
                     · have hqeq : q = e := by
                         rcases List.getElem_of_mem hq_e with ⟨i₁, hi₁, rfl⟩
                         rcases List.getElem_of_mem he_m with ⟨i₂, hi₂, rfl⟩
-                        have hi := (List.nodup_iff_injective_getElem.mp hnd) (by simpa using heq.symm)
+                        have hi : i₁ = i₂ := (List.nodup_iff_injective_getElem.mp hnd) (by simp [hi₁]) (by simp [hi₂]) (by simpa using heq.symm)
                         subst hi; rfl
                       rw [hqeq, he_d] at hlt_d; omega
                     · have hndj : ¬ Disjoint (vbl e.2.2) (vbl q.2.2) :=
@@ -3580,8 +3601,7 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
                   have hq2 := (List.mem_filter.mp (List.mem_toFinset.mp h₂)).1
                   rcases List.getElem_of_mem hq1 with ⟨i₁, hi₁, rfl⟩
                   rcases List.getElem_of_mem hq2 with ⟨i₂, hi₂, rfl⟩
-                  have hi := (List.nodup_iff_injective_getElem.mp hnd) (i := ⟨i₁, by simp [hi₁]⟩) (j := ⟨i₂, by simp [hi₂]⟩) (by simpa using hfeq)
-                  have hieq : i₁ = i₂ := congrArg Fin.val hi
+                  have hieq : i₁ = i₂ := (List.nodup_iff_injective_getElem.mp hnd) (by simp [hi₁]) (by simp [hi₂]) (by simpa using hfeq)
                   subst hieq; rfl
                 · intro r hr
                   have hrm := Finset.mem_filter.mp hr
@@ -3592,8 +3612,9 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
                     fun hd => Finset.disjoint_left.mp hd hv_r hv
                   obtain ⟨dr, hdr⟩ := hcov r (by omega) hr_lt ⟨e, he_m, hrt, hndj⟩
                   have hdr_gt : d < dr := by
-                    have := hord (r, dr, L[r]) hdr e he_m hrt hndj; omega
-                  have hdr_le : dr ≤ T := by have := hdepth (r, dr, L[r]) hdr; omega
+                    have ho := hord (r, dr, L[r]) hdr e he_m hrt hndj; dsimp only at ho; omega
+                  have hdr_le : dr ≤ T := by
+                    have hd1 := hdepth (r, dr, L[r]) hdr; have ht2 := t.isLt; change L.length ≤ T at hlen; dsimp only at hd1; omega
                   have hdr_seen : dr ∈ seen := by
                     by_contra hns
                     have hinds : dr ∉ d :: ds := by
@@ -3601,7 +3622,7 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
                       · omega
                       · have := (List.pairwise_cons.mp hds_pw).1 dr hds'; omega
                     exact hcov_d dr hns hinds hdr_le
-                  exact ⟨(r, dr, L[r]), List.mem_toFinset.mpr (List.mem_filter.mpr ⟨hdr, hdr_seen, hv_r⟩), rfl⟩
+                  exact ⟨(r, dr, L[r]), List.mem_toFinset.mpr (List.mem_filter.mpr ⟨hdr, by simpa using ⟨hdr_seen, hv_r⟩⟩), rfl⟩
               rw [Bool.and_eq_true]
               refine ⟨hnod_ok, ihd (insert d seen) _ (List.nodup_cons.mp hds_nd).2
                 (List.pairwise_cons.mp hds_pw).2 ?_ ?_ ?_ ?_⟩
@@ -3623,7 +3644,7 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
                       ((((mkEntries t).filter fun q => q.2.1 = d).map fun q => q.2.2).filter fun j => v ∈ vbl j) :=
                     (hperm_d d).filter _
                   rw [hperm_f.length_eq, List.filter_map, List.length_map, List.filter_filter]
-                  congr 1; refine List.filter_congr fun q _ => by simp [and_comm]
+                  congr 1; refine List.filter_congr fun q _ => by by_cases h1 : q.2.1 = d <;> by_cases h2 : v ∈ vbl q.2.2 <;> simp [h1, h2]
                 rw [hp_len]
                 have hnd1 : ((mkEntries t).filter fun q => q.2.1 ∈ seen ∧ v ∈ vbl q.2.2).Nodup :=
                   (hnd.of_map Prod.fst).filter _
@@ -3633,7 +3654,7 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
                   (hnd.of_map Prod.fst).filter _
                 rw [← List.toFinset_card_of_nodup hnd1, ← List.toFinset_card_of_nodup hnd2,
                   ← List.toFinset_card_of_nodup hnd3, ← Finset.card_union_of_disjoint]
-                · congr 1; ext q; simp [Finset.mem_insert, or_and_right]
+                · congr 1; ext q; simp only [Finset.mem_union, List.mem_toFinset, List.mem_filter, decide_eq_true_eq, Finset.mem_insert]; tauto
                 · refine Finset.disjoint_left.mpr fun q h1 h2 => ?_
                   have h1' := List.mem_filter.mp (List.mem_toFinset.mp h1)
                   have h2' := List.mem_filter.mp (List.mem_toFinset.mp h2)
@@ -3649,12 +3670,12 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
             (fun d _ h2 h3 => h2 (List.mem_reverse.mpr (List.mem_range.mpr (by omega))))
             (fun _ => by simp)
           exact this
-        exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hval |> fun hv => by rwa [hti] at hv, hsize, hpair⟩, hcheck⟩
+        exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rwa [hti] at hval, hsize, hpair⟩, hcheck⟩
       -- Injectivity of `t ↦ mkTree t` on `occ`!
       have hinj : Set.InjOn mkTree occ := by
         intro t₁ h₁ t₂ h₂ heq
-        have hi1 : L[t₁.val] = i := (Finset.mem_filter.mp h₁).2
-        have hi2 : L[t₂.val] = i := (Finset.mem_filter.mp h₂).2
+        have hi1 : L[t₁.val] = i := (Finset.mem_filter.mp (Finset.mem_coe.mp h₁)).2
+        have hi2 : L[t₂.val] = i := (Finset.mem_filter.mp (Finset.mem_coe.mp h₂)).2
         by_contra hne
         have hlt_or : t₁.val < t₂.val ∨ t₂.val < t₁.val := by
           rcases lt_or_gt_of_ne (fun hv => hne (Fin.ext hv)) with h | h
@@ -3696,7 +3717,7 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
                   | succ d0 =>
                     exact ihs _ (fun x hx hx0 => by
                       rcases List.mem_cons.mp hx with rfl | ha
-                      · omega
+                      · dsimp only at hx0; omega
                       · exact h x ha hx0)
                 · exact ihs acc h
             exact hgo0 t.val [(t.val, 0, L[t.val])]
@@ -3805,13 +3826,13 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
             stackProb μ ω * (if checkSeq vbl isBad (fun _ => 0) ω (flattenTreeAt τ) then 1 else 0) := by
             simp_rw [show ∀ ω, ((properFin.filter fun τ => checkSeq vbl isBad (fun _ => 0) ω (flattenTreeAt τ)).card : ℝ) =
               ∑ τ ∈ properFin, if checkSeq vbl isBad (fun _ => 0) ω (flattenTreeAt τ) then (1 : ℝ) else 0
-              from fun ω => by simp [Finset.sum_boole], Finset.mul_sum]
+              from fun ω => by rw [Finset.card_filter]; push_cast; rfl, Finset.mul_sum]
             exact Finset.sum_comm
       _ = ∑ τ ∈ properFin, treeWeight p τ := by
             refine Finset.sum_congr rfl fun τ hτ => ?_
             have hsz : treeSize τ ≤ T := (Finset.mem_filter.mp hτ).2.2.1
             rw [stackProb_checkSeq μ hμ_sum vbl isBad hdep (flattenTreeAt τ) (fun _ => 0)
-              (fun _ => by rw [flattenTreeAt_length]; omega)]
+              (fun _ => by rw [flattenTreeAt_length]; dsimp only; omega)]
             exact prod_flattenTreeAt_eq_treeWeight p τ
       _ ≤ validTreeWeightSum Γ p T i := by
             unfold validTreeWeightSum
@@ -3860,11 +3881,14 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
           _ = (1 / ((d : ℝ) + 1)) * ((((d : ℝ) + 1) / (d : ℝ)) ^ d)⁻¹ := by field_simp
       calc p i ≤ pmax := hpmax i
         _ ≤ (1 / ((d : ℝ) + 1)) * ((d : ℝ) / ((d : ℝ) + 1)) ^ d := hpm_le
-        _ ≤ x i * ∏ j ∈ Γ i, (1 - x j) := mul_le_mul_of_nonneg_left hprod_ge (by dsimp [x]; positivity)
+        _ ≤ x i * ∏ j ∈ Γ i, (1 - x j) := mul_le_mul_of_nonneg_left hprod_ge (by positivity)
     have hE : ∀ i : Fin m, ∑ ω : Fin k → Fin (T + 1) → α,
         stackProb μ ω * (((mtRun vbl isBad ω T).1.count i : ℕ) : ℝ) ≤ 1 / (d : ℝ) := by
       intro i
-      have hx_rat : x i / (1 - x i) = 1 / (d : ℝ) := by dsimp [x]; field_simp; ring
+      have hx_rat : x i / (1 - x i) = 1 / (d : ℝ) := by
+        have hd_ne : (d : ℝ) ≠ 0 := ne_of_gt hd_pos
+        have hd1_ne : (d : ℝ) + 1 ≠ 0 := ne_of_gt hd1_pos
+        dsimp [x]; field_simp [hd_ne, hd1_ne]; ring
       rw [← hx_rat]
       exact hasym x (fun _ => by dsimp [x]; positivity)
         (fun _ => by dsimp [x]; rw [div_lt_one hd1_pos]; linarith) hcond_x T i
@@ -3965,7 +3989,7 @@ theorem delsarte_sanov_bvn_mt_m57_witness :
       by rw [krawtchoukNat_one 3 2 (by omega)]; norm_num, ?_⟩
     intro C hC hmin
     have h := (krawtchouk_and_delsarte_lp_bound (n := 3)).2.2.2.2.2.2.2.2.2 C hC 2 hmin (by omega)
-    norm_num at h; exact h
+    norm_num at h; exact_mod_cast h
   · dsimp only
     let P : Bool → ℝ := fun _ => (1 / 2 : ℝ)
     have hcard : (typeClass 2 P).card = 2 := by
@@ -3982,13 +4006,13 @@ theorem delsarte_sanov_bvn_mt_m57_witness :
           have hT := hx true
           rw [hsum2] at hT
           cases h0 : x 0 <;> cases h1 : x 1 <;> simp [h0, h1] at hT
-          · left; funext i; fin_cases i <;> simp [h0, h1]
           · right; funext i; fin_cases i <;> simp [h0, h1]
+          · left; funext i; fin_cases i <;> simp [h0, h1]
         · rintro (rfl | rfl) b <;> cases b <;> (rw [hsum2]; norm_num)
       rw [hset, Finset.card_pair]
       intro h; have := congrFun h 0; simp at this
     have hH : shannonEnt P = Real.log 2 := by
-      unfold shannonEnt; simp [P, Real.log_inv]; ring
+      unfold shannonEnt; simp [P, Real.log_inv]
     have hkl : klDivA P P = 0 := by unfold klDivA; simp [P]
     have hprob : eventProb P (typeClass 2 P) = 1 / 2 := by
       unfold eventProb
@@ -3996,7 +4020,7 @@ theorem delsarte_sanov_bvn_mt_m57_witness :
         unfold prodLaw; simp [P]; norm_num
       rw [Finset.sum_congr rfl this, Finset.sum_const, hcard, nsmul_eq_mul]; norm_num
     have hPt : IsType 2 P := ⟨![true, false], by
-      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun b => ?_⟩
+      rw [typeClass, Finset.mem_filter]; refine ⟨Finset.mem_univ _, fun b => ?_⟩
       unfold empDist symCount P
       have hsum2 : ∀ f : Fin 2 → Prop, ∀ [DecidablePred f],
           (Finset.univ.filter f).card = (if f 0 then 1 else 0) + (if f 1 then 1 else 0) := by
@@ -4007,8 +4031,8 @@ theorem delsarte_sanov_bvn_mt_m57_witness :
     have hs := (method_of_types_sanov_and_gibbs_conditioning (α := Bool)).2.1 2 (by omega) P P hPt
       (fun _ => by norm_num) (fun _ _ => by norm_num)
     refine ⟨hcard, hH, hkl, hprob, ?_, ?_⟩
-    · have := hs.2.1; rw [hcard] at this; simpa using this
-    · have := hs.2.2.1; rw [hcard] at this; simpa using this
+    · have h1 := hs.2.1; rw [hcard] at h1; simpa [P] using h1
+    · have h2 := hs.2.2.1; rw [hcard] at h2; simpa [P] using h2
   · obtain ⟨hdim, hbv⟩ := birkhoff_von_neumann_sharp_caratheodory (n := 3) (by omega)
     have hDS : M53.IsDoublyStoch (fun (_ _ : Fin 3) => (1 / 3 : ℝ)) :=
       ⟨fun _ _ => by norm_num, fun _ => by norm_num, fun _ => by norm_num⟩
