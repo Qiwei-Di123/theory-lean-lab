@@ -2494,7 +2494,7 @@ lemma prod_flattenTreeAt_eq_treeWeight {m h : ℕ} (p : Fin m → ℝ) (τ : Tre
           (List.range (r + 1)).reverse.flatMap fun d => (List.finRange m).flatMap fun j =>
             match ch j with | none => [] | some c => nodesAtDepth c d := by
         rw [List.flatMap_map]; rfl
-      rw [hL, hspec]
+      rw [← List.map_reverse, hL, hspec]
       refine Finset.prod_congr rfl fun j _ => by
         cases ch j with
         | none => rfl
@@ -3460,7 +3460,7 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
                   have hc : (fun v => bumpCtr c (vbl a) v + (as.filter fun j => v ∈ vbl j).length) =
                       (fun v => c v + (if decide (v ∈ vbl a) = true then a :: as.filter fun j => v ∈ vbl j
                         else as.filter fun j => v ∈ vbl j).length) := by
-                    funext v; unfold bumpCtr; split_ifs <;> simp <;> omega
+                    funext v; unfold bumpCtr; by_cases hva : v ∈ vbl a <;> simp [hva, add_assoc, add_comm]
                   rw [hc]
               rw [hcheck_app]
               have hlevel_ok : ∀ (es : List (ℕ × ℕ × Fin m)) (c : Fin k → ℕ),
@@ -3516,17 +3516,8 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
                         simp [readStack, bumpCtr, this]
                     have hbump_comm : bumpCtr (bumpCtr c (vbl b)) (vbl a) = bumpCtr (bumpCtr c (vbl a)) (vbl b) := by
                       funext v; unfold bumpCtr; split_ifs <;> omega
-                    have hr1' : isBad b (readStack c ω) = isBad b (readStack (bumpCtr c (vbl a)) ω) := hr1
-                    have hr2' : isBad a (readStack (bumpCtr c (vbl b)) ω) = isBad a (readStack c ω) := hr2
-                    rw [show checkSeq vbl isBad c ω (b :: a :: l) =
-                          (isBad b (readStack c ω) && isBad a (readStack (bumpCtr c (vbl b)) ω)) &&
-                            checkSeq vbl isBad (bumpCtr (bumpCtr c (vbl b)) (vbl a)) ω l by
-                          simp only [checkSeq, ← Bool.and_assoc],
-                        show checkSeq vbl isBad c ω (a :: b :: l) =
-                          (isBad a (readStack c ω) && isBad b (readStack (bumpCtr c (vbl a)) ω)) &&
-                            checkSeq vbl isBad (bumpCtr (bumpCtr c (vbl a)) (vbl b)) ω l by
-                          simp only [checkSeq, ← Bool.and_assoc],
-                        hr1', hr2', hbump_comm]
+                    unfold readStack at hr1 hr2
+                    rw [hr1, hr2, hbump_comm]
                     congr 1; exact Bool.and_comm _ _
                   | trans hp1 hp2 ih1 ih2 =>
                     intro hpw
@@ -3565,9 +3556,9 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
                         ext r; cases r with
                         | zero => by_cases hvb : v ∈ vbl b <;> simp [hvb]
                         | succ r => by_cases hvb : v ∈ vbl b <;> simp [hvb, Finset.mem_image]
-                      rw [hsplit, Finset.card_union_of_disjoint (by split_ifs <;> simp)]
+                      rw [hsplit, Finset.card_union_of_disjoint (by by_cases hvb : v ∈ vbl b <;> simp [hvb])]
                       rw [Finset.card_image_of_injective _ Nat.succ_injective, ← ihs]
-                      split_ifs <;> simp [add_comm]
+                      by_cases hvb : v ∈ vbl b <;> simp [hvb, add_comm]
                   rw [hlist (L.take e.1)]
                   have hfeq : ((Finset.range (L.take e.1).length).filter fun r => ∃ hr : r < (L.take e.1).length, v ∈ vbl (L.take e.1)[r]) =
                       ((Finset.range e.1).filter fun r => ∃ hr : r < L.length, v ∈ vbl L[r]) := by
@@ -3682,7 +3673,7 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
             (fun d _ h2 h3 => h2 (List.mem_reverse.mpr (List.mem_range.mpr (by omega))))
             (fun _ => by simp)
           exact this
-        exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rwa [hti] at hval, hsize, hpair⟩, hcheck⟩
+        exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hti ▸ hval, hsize, hpair⟩, hcheck⟩
       -- Injectivity of `t ↦ mkTree t` on `occ`!
       have hinj : Set.InjOn mkTree occ := by
         intro t₁ h₁ t₂ h₂ heq
@@ -3757,33 +3748,35 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
               have hnd_e : (mkEntries t).Nodup := (hent_props t).2.2.1.of_map Prod.fst
               have hnd_l : ((List.range (T + 1)).reverse.flatMap fun d => (mkEntries t).filter fun e => e.2.1 = d).Nodup := by
                 refine List.nodup_flatMap.mpr ⟨fun d _ => hnd_e.filter _, ?_⟩
-                refine List.Pairwise.imp (fun {d₁ d₂} hn e h1 h2 => hn ((List.mem_filter.mp h1).2.symm.trans (List.mem_filter.mp h2).2))
+                refine List.Pairwise.imp (fun {d₁ d₂} hn e h1 h2 => hn ((by simpa using (List.mem_filter.mp h1).2 : e.2.1 = d₁).symm.trans (by simpa using (List.mem_filter.mp h2).2 : e.2.1 = d₂)))
                   (List.nodup_reverse.mpr List.nodup_range)
               have h2 : ((List.range (T + 1)).reverse.flatMap fun d => (mkEntries t).filter fun e => e.2.1 = d).Perm (mkEntries t) :=
                 (List.perm_ext_iff_of_nodup hnd_l hnd_e).mpr fun e => by
                   simp only [List.mem_flatMap, List.mem_reverse, List.mem_range, List.mem_filter, beq_iff_eq]
-                  exact ⟨fun ⟨_, _, hm, _⟩ => hm, fun hm => ⟨e.2.1, by have := hdt e hm; omega, hm, rfl⟩⟩
+                  exact ⟨fun ⟨_, _, hm, _⟩ => hm, fun hm => ⟨e.2.1, by have := hdt e hm; omega, hm, by simp⟩⟩
               exact h1.trans (h2.map _)
             rw [hperm.count_eq, List.count_eq_length_filter, List.filter_map, List.length_map]
             rfl
+          have hL_le : L.length ≤ T := hlen
           have hpa_perm := (buildTreeAtFrom_nodes_eq_filter (H := T) vbl (mkEntries a) hnda hdisja hpa hnea hu0a
             (fun e he => by have := hda e he; have := a.isLt; omega) hra rfl).1
           have hpb_perm := (buildTreeAtFrom_nodes_eq_filter (H := T) vbl (mkEntries b) hndb hdisjb hpb hneb hu0b
             (fun e he => by have := hdb e he; have := b.isLt; omega) hrb rfl).1
-          rw [hcnt_eq a (fun e he => by have := hda e he; omega) hpa_perm,
-            hcnt_eq b (fun e he => by have := hdb e he; omega) hpb_perm]
+          rw [hcnt_eq a (fun e he => by have := hda e he; have := a.isLt; omega) hpa_perm,
+            hcnt_eq b (fun e he => by have := hdb e he; have := b.isLt; omega) hpb_perm]
           -- Depth induction: every step `x ∈ mkEntries a` lies in `(mkEntries b).map Prod.fst`!
           have hsub_up : ∀ d : ℕ, ∀ x ∈ mkEntries a, x.2.1 = d → x.1 ∈ (mkEntries b).map Prod.fst := by
             intro d; induction d with
             | zero =>
               intro x hx hx0
               have hxa := hu0 a x hx hx0
-              have hndj' : ¬ Disjoint (vbl L[x.1]) (vbl L[b.val]) := by
-                rw [hxa, hai, hbi]
+              obtain ⟨_, hxl, _⟩ := hma x hx
+              have hndj' : ¬ Disjoint (vbl (L[x.1]'hxl)) (vbl L[b.val]) := by
+                have hxeq : L[x.1]'hxl = L[a.val] := by simp [hxa]
+                rw [hxeq, hai, hbi]
                 obtain ⟨v, hv⟩ := hnea (a.val, 0, L[a.val]) hra
                 have hv' : v ∈ vbl i := by simpa [hai] using hv
                 exact fun hd => Finset.disjoint_left.mp hd hv' hv'
-              obtain ⟨_, hxl, _⟩ := hma x hx
               obtain ⟨d', hd'⟩ := hcovb x.1 (by omega) hxl ⟨(b.val, 0, L[b.val]), hrb, by omega, hndj'⟩
               exact List.mem_map.mpr ⟨(x.1, d', L[x.1]), hd', rfl⟩
             | succ d ihd =>
@@ -3836,10 +3829,13 @@ theorem moser_tardos_lll_entropy_compression {k m : ℕ} {α : Type*}
             Finset.sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left (by exact_mod_cast hpt ω) (hstack_nn ω)
       _ = ∑ τ ∈ properFin, ∑ ω : Fin k → Fin (T + 1) → α,
             stackProb μ ω * (if checkSeq vbl isBad (fun _ => 0) ω (flattenTreeAt τ) then 1 else 0) := by
-            simp_rw [show ∀ ω, ((properFin.filter fun τ => checkSeq vbl isBad (fun _ => 0) ω (flattenTreeAt τ)).card : ℝ) =
-              ∑ τ ∈ properFin, if checkSeq vbl isBad (fun _ => 0) ω (flattenTreeAt τ) then (1 : ℝ) else 0
-              from fun ω => by rw [Finset.card_filter]; push_cast; rfl, Finset.mul_sum]
-            exact Finset.sum_comm
+            calc ∑ ω : Fin k → Fin (T + 1) → α, stackProb μ ω *
+                    ((properFin.filter fun τ => checkSeq vbl isBad (fun _ => 0) ω (flattenTreeAt τ)).card : ℝ)
+                = ∑ ω : Fin k → Fin (T + 1) → α, ∑ τ ∈ properFin,
+                    stackProb μ ω * (if checkSeq vbl isBad (fun _ => 0) ω (flattenTreeAt τ) then (1 : ℝ) else 0) :=
+                    Finset.sum_congr rfl fun ω _ => by
+                      rw [Finset.card_filter]; push_cast; rw [Finset.mul_sum]
+              _ = _ := Finset.sum_comm
       _ = ∑ τ ∈ properFin, treeWeight p τ := by
             refine Finset.sum_congr rfl fun τ hτ => ?_
             have hsz : treeSize τ ≤ T := (Finset.mem_filter.mp hτ).2.2.1
