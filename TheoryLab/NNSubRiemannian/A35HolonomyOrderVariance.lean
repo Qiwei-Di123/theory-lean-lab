@@ -1525,12 +1525,15 @@ private lemma eulerS1_swap_sub_mid {E : Type*} [NormedAddCommGroup E] [NormedSpa
       if a = p then Fs (π q) θ₀ - Fs (π p) θ₀ else 0 := by
     intro a
     by_cases hap : a = p
-    · rw [hap]; simp [h1, Ne.symm (ne_of_gt hpq)]
+    · rw [hap]; simp [h1]
     · by_cases haq : a = q
-      · rw [haq]; have hnot : ¬ (q : ℕ) < k := not_lt.mpr h2; simp [hnot, Ne.symm (ne_of_lt hpq), ne_of_gt hpq]
+      · rw [haq]; have hnot : ¬ (q : ℕ) < k := not_lt.mpr h2; simp [hnot, ne_of_gt hpq]
       · simp [Equiv.swap_apply_of_ne_of_ne hap haq, hap]
-  simp_rw [hterm]
-  simp
+  calc ∑ a : Fin N, ((if (a : ℕ) < k then Fs (π (Equiv.swap p q a)) θ₀ else 0) -
+        (if (a : ℕ) < k then Fs (π a) θ₀ else 0))
+      = ∑ a : Fin N, if a = p then Fs (π q) θ₀ - Fs (π p) θ₀ else 0 :=
+        Finset.sum_congr rfl fun a _ => hterm a
+    _ = Fs (π q) θ₀ - Fs (π p) θ₀ := by simp
 
 private lemma eulerC2_N_sub_rev {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {N : ℕ}
     (Fs : Fin N → E → E) (π : Equiv.Perm (Fin N)) (η : ℝ) (θ₀ : E) :
@@ -1679,7 +1682,9 @@ theorem euler_epoch_transposition_remainder_bound
         have hxk_mem : X π k ∈ Metric.ball θ₀ r := by
           simpa [Metric.mem_ball, dist_eq_norm] using hxk_lt
         have hstep : X π (k + 1) - θ₀ = (X π k - θ₀) + η • Fs (π ⟨k, hlt⟩) (X π k) := by
-          change (X π k + η • Fs (π ⟨k, hlt⟩) (X π k)) - θ₀ = _; abel
+          have hx1 : X π (k + 1) = X π k + η • Fs (π ⟨k, hlt⟩) (X π k) := by
+            simp only [X]; rw [eulerIter]; simp only [hlt, ↓reduceDIte]
+          rw [hx1]; abel
         rw [hstep]
         calc ‖(X π k - θ₀) + η • Fs (π ⟨k, hlt⟩) (X π k)‖
             ≤ ‖X π k - θ₀‖ + ‖η • Fs (π ⟨k, hlt⟩) (X π k)‖ := norm_add_le _ _
@@ -1819,8 +1824,11 @@ theorem euler_epoch_transposition_remainder_bound
           have hπp0 : π ⟨(p : ℕ), hpN⟩ = π p := by simp
           have hd : X π' ((p : ℕ) + 1) - X π ((p : ℕ) + 1) =
               η • (Fs (π q) (X π p) - Fs (π p) (X π p)) := by
-            change (X π' p + η • Fs (π' ⟨p, hpN⟩) (X π' p)) - (X π p + η • Fs (π ⟨p, hpN⟩) (X π p)) = _
-            rw [hpre_p.1, hπp, hπp0, smul_sub]; abel
+            have hx1 : X π' ((p : ℕ) + 1) = X π' p + η • Fs (π' ⟨p, hpN⟩) (X π' p) := by
+              simp only [X]; rw [eulerIter]; simp only [hpN, ↓reduceDIte]
+            have hx2 : X π ((p : ℕ) + 1) = X π p + η • Fs (π ⟨p, hpN⟩) (X π p) := by
+              simp only [X]; rw [eulerIter]; simp only [hpN, ↓reduceDIte]
+            rw [hx1, hx2, hpre_p.1, hπp, hπp0, smul_sub]; abel
           rw [hd, norm_smul, Real.norm_of_nonneg hη_pos.le]
           have h2M : ‖Fs (π q) (X π p) - Fs (π p) (X π p)‖ ≤ 2 * M :=
             (norm_sub_le _ _).trans (by
@@ -1839,8 +1847,11 @@ theorem euler_epoch_transposition_remainder_bound
             simp [π', Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne hne_p hne_q]
           have hd : X π' (k + 1) - X π (k + 1) =
               (X π' k - X π k) + η • (Fs (π ⟨k, hk_lt_N⟩) (X π' k) - Fs (π ⟨k, hk_lt_N⟩) (X π k)) := by
-            change (X π' k + η • Fs (π' ⟨k, hk_lt_N⟩) (X π' k)) - (X π k + η • Fs (π ⟨k, hk_lt_N⟩) (X π k)) = _
-            rw [hπk, smul_sub]; abel
+            have hx1 : X π' (k + 1) = X π' k + η • Fs (π' ⟨k, hk_lt_N⟩) (X π' k) := by
+              simp only [X]; rw [eulerIter]; simp only [hk_lt_N, ↓reduceDIte]
+            have hx2 : X π (k + 1) = X π k + η • Fs (π ⟨k, hk_lt_N⟩) (X π k) := by
+              simp only [X]; rw [eulerIter]; simp only [hk_lt_N, ↓reduceDIte]
+            rw [hx1, hx2, hπk, smul_sub]; abel
           have hidx : (p : ℕ) + 1 + (m + 1) = k + 1 := by omega
           rw [hidx, hd]
           calc ‖(X π' k - X π k) + η • (Fs (π ⟨k, hk_lt_N⟩) (X π' k) - Fs (π ⟨k, hk_lt_N⟩) (X π k))‖
@@ -1887,7 +1898,7 @@ theorem euler_epoch_transposition_remainder_bound
           have hd : W π p + η • (Fs (π q) (X π p) - Fs (π q) θ₀) -
               (W π p + η • (Fs (π p) (X π p) - Fs (π p) θ₀)) =
               η • ((Fs (π q) (X π p) - Fs (π q) θ₀) - (Fs (π p) (X π p) - Fs (π p) θ₀)) := by
-            rw [smul_sub]; abel
+            simp only [smul_sub]; abel
           rw [hd, norm_smul, Real.norm_of_nonneg hη_pos.le]
           have hq1 : ‖Fs (π q) (X π p) - Fs (π q) θ₀‖ ≤ L₁ * (M * h) :=
             (hF_lip _ _ (hX_ball π p hpN.le) θ₀ hθ₀).trans
@@ -1918,10 +1929,14 @@ theorem euler_epoch_transposition_remainder_bound
               L₁ * K₁ * η ^ 2 := by
             have h1 := hF_lip _ _ (hX_ball π' k hk_lt_N.le) _ (hX_ball π k hk_lt_N.le)
             have h2 := hmid_X_K1 k (by omega) hk_lt_q.le
-            nlinarith
+            calc η * ‖Fs (π ⟨k, hk_lt_N⟩) (X π' k) - Fs (π ⟨k, hk_lt_N⟩) (X π k)‖
+                ≤ η * (L₁ * ‖X π' k - X π k‖) := mul_le_mul_of_nonneg_left h1 hη_pos.le
+              _ ≤ η * (L₁ * (K₁ * η)) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h2 hL₁) hη_pos.le
+              _ = L₁ * K₁ * η ^ 2 := by ring
           calc ‖(W π' k - W π k) + η • (Fs (π ⟨k, hk_lt_N⟩) (X π' k) - Fs (π ⟨k, hk_lt_N⟩) (X π k))‖
               ≤ ‖W π' k - W π k‖ + η * ‖Fs (π ⟨k, hk_lt_N⟩) (X π' k) - Fs (π ⟨k, hk_lt_N⟩) (X π k)‖ := by
-                simpa [norm_smul, Real.norm_of_nonneg hη_pos.le] using norm_add_le _ _
+                refine (norm_add_le _ _).trans ?_
+                rw [norm_smul, Real.norm_of_nonneg hη_pos.le]
             _ ≤ (2 * L₁ * M * h * η + (m : ℝ) * (L₁ * K₁ * η ^ 2)) + L₁ * K₁ * η ^ 2 :=
                 add_le_add (ih (by omega)) hstep
             _ = 2 * L₁ * M * h * η + ((m + 1 : ℕ) : ℝ) * (L₁ * K₁ * η ^ 2) := by push_cast; ring
@@ -1956,13 +1971,16 @@ theorem euler_epoch_transposition_remainder_bound
               (Z π p + η • (fderiv ℝ (Fs (π p)) θ₀ (W π p) + rem (π p) (X π p - θ₀))) =
               η • ((fderiv ℝ (Fs (π q)) θ₀ (W π p) + rem (π q) (X π p - θ₀)) -
                    (fderiv ℝ (Fs (π p)) θ₀ (W π p) + rem (π p) (X π p - θ₀))) := by
-            rw [smul_sub]; abel
+            simp only [smul_sub]; abel
           rw [hd, norm_smul, Real.norm_of_nonneg hη_pos.le]
-          have hsub := (norm_sub_le _ _).trans
-            (add_le_add (hZterm_norm π (π q) p hpN.le) (hZterm_norm π (π p) p hpN.le))
-          have : η * (2 * ((L₁ ^ 2 * M + L₂ * M ^ 2) * h ^ 2)) = K2 * (h ^ 2 * η) := by
-            dsimp only [K2]; ring
-          nlinarith
+          have hsub : ‖(fderiv ℝ (Fs (π q)) θ₀ (W π p) + rem (π q) (X π p - θ₀)) -
+              (fderiv ℝ (Fs (π p)) θ₀ (W π p) + rem (π p) (X π p - θ₀))‖ ≤
+              2 * ((L₁ ^ 2 * M + L₂ * M ^ 2) * h ^ 2) :=
+            (norm_sub_le _ _).trans (by linarith [hZterm_norm π (π q) p hpN.le, hZterm_norm π (π p) p hpN.le])
+          calc η * ‖(fderiv ℝ (Fs (π q)) θ₀ (W π p) + rem (π q) (X π p - θ₀)) -
+                (fderiv ℝ (Fs (π p)) θ₀ (W π p) + rem (π p) (X π p - θ₀))‖
+              ≤ η * (2 * ((L₁ ^ 2 * M + L₂ * M ^ 2) * h ^ 2)) := mul_le_mul_of_nonneg_left hsub hη_pos.le
+            _ = K2 * (h ^ 2 * η) := by dsimp only [K2]; ring
       | succ m ih =>
           set k := (p : ℕ) + 1 + m
           have hk_lt_q : k < (q : ℕ) := by omega
@@ -1981,7 +1999,7 @@ theorem euler_epoch_transposition_remainder_bound
               (Z π' k - Z π k) +
               η • (fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
                    (rem i (X π' k - θ₀) - rem i (X π k - θ₀))) := by
-            rw [map_sub]; simp only [smul_add, smul_sub]; abel
+            rw [map_sub]; module
           rw [hd]
           have ht1 : ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k)‖ ≤ L₁ * Kw1 * (h * η) := by
             calc ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k)‖
@@ -2004,14 +2022,16 @@ theorem euler_epoch_transposition_remainder_bound
           have hstep : η * ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
               (rem i (X π' k - θ₀) - rem i (X π k - θ₀))‖ ≤ Kz_mid * (h * η ^ 2) := by
             have hadd := (norm_add_le _ _).trans (add_le_add ht1 ht2)
-            have : η * (L₁ * Kw1 * (h * η) + L₂ * M * K₁ * (h * η)) = Kz_mid * (h * η ^ 2) := by
-              dsimp only [Kz_mid]; ring
-            nlinarith
+            calc η * ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
+                  (rem i (X π' k - θ₀) - rem i (X π k - θ₀))‖
+                ≤ η * (L₁ * Kw1 * (h * η) + L₂ * M * K₁ * (h * η)) := mul_le_mul_of_nonneg_left hadd hη_pos.le
+              _ = Kz_mid * (h * η ^ 2) := by dsimp only [Kz_mid]; ring
           calc ‖(Z π' k - Z π k) + η • (fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
                   (rem i (X π' k - θ₀) - rem i (X π k - θ₀)))‖
               ≤ ‖Z π' k - Z π k‖ + η * ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
                   (rem i (X π' k - θ₀) - rem i (X π k - θ₀))‖ := by
-                simpa [norm_smul, Real.norm_of_nonneg hη_pos.le] using norm_add_le _ _
+                refine (norm_add_le _ _).trans ?_
+                rw [norm_smul, Real.norm_of_nonneg hη_pos.le]
             _ ≤ (K2 * (h ^ 2 * η) + (m : ℝ) * (Kz_mid * (h * η ^ 2))) + Kz_mid * (h * η ^ 2) :=
                 add_le_add (ih (by omega)) hstep
             _ = K2 * (h ^ 2 * η) + ((m + 1 : ℕ) : ℝ) * (Kz_mid * (h * η ^ 2)) := by push_cast; ring
@@ -2042,7 +2062,7 @@ theorem euler_epoch_transposition_remainder_bound
           (W π q + η • (Fs (π q) (X π q) - Fs (π q) θ₀)) =
           (W π' q - W π q) +
           η • ((Fs (π p) (X π' q) - Fs (π p) θ₀) - (Fs (π q) (X π q) - Fs (π q) θ₀)) := by
-        rw [smul_sub]; abel
+        simp only [smul_sub]; abel
       rw [hd]
       have hp1 : ‖Fs (π p) (X π' q) - Fs (π p) θ₀‖ ≤ L₁ * (M * h) :=
         (hF_lip _ _ (hX_ball π' q hqN.le) θ₀ hθ₀).trans
@@ -2050,7 +2070,8 @@ theorem euler_epoch_transposition_remainder_bound
       have hq1 : ‖Fs (π q) (X π q) - Fs (π q) θ₀‖ ≤ L₁ * (M * h) :=
         (hF_lip _ _ (hX_ball π q hqN.le) θ₀ hθ₀).trans
           (mul_le_mul_of_nonneg_left (hX_Mh π q hqN.le) hL₁)
-      have hsub := (norm_sub_le _ _).trans (add_le_add hp1 hq1)
+      have hsub : ‖(Fs (π p) (X π' q) - Fs (π p) θ₀) - (Fs (π q) (X π q) - Fs (π q) θ₀)‖ ≤
+          2 * (L₁ * (M * h)) := (norm_sub_le _ _).trans (by linarith [hp1, hq1])
       have hbound : ‖(W π' q - W π q) +
           η • ((Fs (π p) (X π' q) - Fs (π p) θ₀) - (Fs (π q) (X π q) - Fs (π q) θ₀))‖ ≤
           Kw1 * (h * η) + η * (2 * (L₁ * (M * h))) := by
@@ -2068,10 +2089,12 @@ theorem euler_epoch_transposition_remainder_bound
           (Z π' q - Z π q) +
           η • ((fderiv ℝ (Fs (π p)) θ₀ (W π' q) + rem (π p) (X π' q - θ₀)) -
                (fderiv ℝ (Fs (π q)) θ₀ (W π q) + rem (π q) (X π q - θ₀))) := by
-        rw [smul_sub]; abel
+        simp only [smul_sub]; abel
       rw [hd]
-      have hsub := (norm_sub_le _ _).trans
-        (add_le_add (hZterm_norm π' (π p) q hqN.le) (hZterm_norm π (π q) q hqN.le))
+      have hsub : ‖(fderiv ℝ (Fs (π p)) θ₀ (W π' q) + rem (π p) (X π' q - θ₀)) -
+          (fderiv ℝ (Fs (π q)) θ₀ (W π q) + rem (π q) (X π q - θ₀))‖ ≤
+          2 * ((L₁ ^ 2 * M + L₂ * M ^ 2) * h ^ 2) :=
+        (norm_sub_le _ _).trans (by linarith [hZterm_norm π' (π p) q hqN.le, hZterm_norm π (π q) q hqN.le])
       have hbound : ‖(Z π' q - Z π q) +
           η • ((fderiv ℝ (Fs (π p)) θ₀ (W π' q) + rem (π p) (X π' q - θ₀)) -
                (fderiv ℝ (Fs (π q)) θ₀ (W π q) + rem (π q) (X π q - θ₀)))‖ ≤
@@ -2163,7 +2186,7 @@ theorem euler_epoch_transposition_remainder_bound
               (Z π' k - Z π k) +
               η • (fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
                    (rem i (X π' k - θ₀) - rem i (X π k - θ₀))) := by
-            rw [map_sub]; simp only [smul_add, smul_sub]; abel
+            rw [map_sub]; module
           rw [hd]
           have hwk := hpost_W_bound k (by omega) hk_lt_N.le
           have hxk : ‖X π' k - X π k‖ ≤ Kw_post * (h * η) := by
@@ -2175,22 +2198,23 @@ theorem euler_epoch_transposition_remainder_bound
             have hrl := hrem_lip i (X π' k) (hX_ball π' k hk_lt_N.le)
               (X π k) (hX_ball π k hk_lt_N.le)
             have hmax : max ‖X π' k - θ₀‖ ‖X π k - θ₀‖ ≤ M := by
-              have h1 := hX_Mh π' k hk_lt_N.le
-              have h2 := hX_Mh π k hk_lt_N.le
-              exact max_le (by nlinarith) (by nlinarith)
+              have hMh : M * h ≤ M := mul_le_of_le_one_right hM hh_one
+              exact max_le ((hX_Mh π' k hk_lt_N.le).trans hMh) ((hX_Mh π k hk_lt_N.le).trans hMh)
             exact hrl.trans (mul_le_mul (mul_le_mul_of_nonneg_left hmax hL₂) hxk
               (norm_nonneg _) (by positivity))
           have hstep : η * ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
               (rem i (X π' k - θ₀) - rem i (X π k - θ₀))‖ ≤ Kz_post * (h * η ^ 2) := by
             have hadd := (norm_add_le _ _).trans (add_le_add ht1 ht2)
-            have heq : η * (L₁ * (Kw_post * (h * η)) + L₂ * M * (Kw_post * (h * η))) =
-                Kz_post * (h * η ^ 2) := by dsimp only [Kz_post]; ring
-            nlinarith
+            calc η * ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
+                  (rem i (X π' k - θ₀) - rem i (X π k - θ₀))‖
+                ≤ η * (L₁ * (Kw_post * (h * η)) + L₂ * M * (Kw_post * (h * η))) := mul_le_mul_of_nonneg_left hadd hη_pos.le
+              _ = Kz_post * (h * η ^ 2) := by dsimp only [Kz_post]; ring
           calc ‖(Z π' k - Z π k) + η • (fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
                   (rem i (X π' k - θ₀) - rem i (X π k - θ₀)))‖
               ≤ ‖Z π' k - Z π k‖ + η * ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
                   (rem i (X π' k - θ₀) - rem i (X π k - θ₀))‖ := by
-                simpa [norm_smul, Real.norm_of_nonneg hη_pos.le] using norm_add_le _ _
+                refine (norm_add_le _ _).trans ?_
+                rw [norm_smul, Real.norm_of_nonneg hη_pos.le]
             _ ≤ ((2 * K2 + Kz_mid) * (h ^ 2 * η) + (m : ℝ) * (Kz_post * (h * η ^ 2))) +
                 Kz_post * (h * η ^ 2) := add_le_add (ih (by omega)) hstep
             _ = (2 * K2 + Kz_mid) * (h ^ 2 * η) + ((m + 1 : ℕ) : ℝ) * (Kz_post * (h * η ^ 2)) := by
@@ -2556,7 +2580,7 @@ theorem a35_stage2_sharpness_witness (h : ℝ) (hh_pos : 0 < h) (hh_le : h ≤ 1
     intro x
     have h1 := (p0.hasFDerivAt (x := x)).smul_const e1
     have h2 := ((p0.hasFDerivAt (x := x)).pow 2).smul_const e2
-    exact (h1.add h2).congr_fderiv (by ext v; simp [p0, pow_one, mul_comm, mul_assoc]) |>.fderiv
+    exact (h1.add h2).congr_fderiv (by ext v; simp [p0, pow_one, mul_assoc]) |>.fderiv
   -- Exact evaluation of b_{ij}
   have hb00 : bij 0 0 = 0 := by simp [bij, lieBracket]
   have hb11 : bij 1 1 = 0 := by simp [bij, lieBracket]
@@ -2585,14 +2609,14 @@ theorem a35_stage2_sharpness_witness (h : ℝ) (hh_pos : 0 < h) (hh_le : h ≤ 1
         · exact h0
         · have hne : π 1 ≠ 0 := fun he => by
             have : (1 : Fin 2) = 0 := π.injective (he.trans h0.symm)
-            decide
+            exact absurd this (by decide)
           have h1 : π 1 = 0 ∨ π 1 = 1 := by generalize π 1 = a; fin_cases a <;> simp
           exact h1.resolve_left hne
       · right; refine Equiv.ext fun i => ?_; fin_cases i
         · simpa using h0
         · have hne : π 1 ≠ 1 := fun he => by
             have : (1 : Fin 2) = 0 := π.injective (he.trans h0.symm)
-            decide
+            exact absurd this (by decide)
           have h1 : π 1 = 0 ∨ π 1 = 1 := by generalize π 1 = a; fin_cases a <;> simp
           simpa using h1.resolve_right hne
     have hne : (1 : Equiv.Perm (Fin 2)) ≠ Equiv.swap 0 1 := by
@@ -2605,17 +2629,17 @@ theorem a35_stage2_sharpness_witness (h : ℝ) (hh_pos : 0 < h) (hh_le : h ≤ 1
       simp only [Δ, hrev1, permFields, List.ofFn_succ, List.ofFn_zero, eulerEpoch, eulerStep,
         Fs, g, θ₀, e0, e1, e2, Equiv.Perm.one_apply, Equiv.swap_apply_left, Equiv.swap_apply_right,
         Fin.isValue, Fin.succ_zero_eq_one, PiLp.add_apply, PiLp.smul_apply, PiLp.zero_apply,
-        smul_eq_mul, Fin.zero_eta, Fin.mk_one, WithLp.ofLp_toLp]
+        smul_eq_mul, WithLp.ofLp_toLp]
       norm_num; ring
     have hΔ2 : Δ (Equiv.swap 0 1) = -(h ^ 2 / 4 + h ^ 3 / 8) := by
       simp only [Δ, hrev2, permFields, List.ofFn_succ, List.ofFn_zero, eulerEpoch, eulerStep,
         Fs, g, θ₀, e0, e1, e2, Equiv.Perm.one_apply, Equiv.swap_apply_left, Equiv.swap_apply_right,
         Fin.isValue, Fin.succ_zero_eq_one, PiLp.add_apply, PiLp.smul_apply, PiLp.zero_apply,
-        smul_eq_mul, Fin.zero_eta, Fin.mk_one, WithLp.ofLp_toLp]
+        smul_eq_mul, WithLp.ofLp_toLp]
       norm_num; ring
     unfold permUnifExpect
     rw [huniv, Finset.sum_pair hne, hΔ1, hΔ2]
-    have hcard : Fintype.card (Equiv.Perm (Fin 2)) = 2 := by simp
+    have hcard : Fintype.card (Equiv.Perm (Fin 2)) = 2 := by decide
     rw [hcard]; norm_num; ring
   -- Apply Theorem 8 with (M, L₁, L₂, G₁, G₂) = (2, 3, 2, 2, 0)
   have hbound : |permUnifExpect 2 (fun π => (Δ π) ^ 2) - h ^ 4 / 16| ≤
@@ -2645,7 +2669,7 @@ theorem a35_stage2_sharpness_witness (h : ℝ) (hh_pos : 0 < h) (hh_le : h ≤ 1
             _ = |x 0| + (x 0) ^ 2 := by
                 rw [norm_smul, norm_smul, he1, he2, Real.norm_eq_abs,
                   Real.norm_of_nonneg (sq_nonneg _)]; ring
-            _ ≤ 1 + 1 := add_le_add hx0 (by nlinarith [sq_abs (x 0)])
+            _ ≤ 1 + 1 := add_le_add hx0 (by rw [← sq_abs]; nlinarith [abs_nonneg (x 0), hx0])
             _ = 2 := by norm_num)
       (fun i x hx => by
         have hx0 : |x 0| ≤ 1 := by
@@ -2684,7 +2708,8 @@ theorem a35_stage2_sharpness_witness (h : ℝ) (hh_pos : 0 < h) (hh_le : h ≤ 1
             congr 1; ring
           rw [hdiff, norm_smul, he2, mul_one, Real.norm_eq_abs, abs_mul, abs_mul,
             abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-          nlinarith)
+          calc 2 * |x 0 - y 0| * |v 0|
+              ≤ 2 * ‖x - y‖ * ‖v‖ := mul_le_mul (mul_le_mul_of_nonneg_left hxy0 (by norm_num)) hv0 (abs_nonneg _) (by positivity))
       (fun x _ => (p1.hasFDerivAt.add p2.hasFDerivAt).differentiableAt)
       (fun x _ => by
         rw [hDg_eq]
@@ -2694,7 +2719,10 @@ theorem a35_stage2_sharpness_witness (h : ℝ) (hh_pos : 0 < h) (hh_le : h ≤ 1
         change |v 1 + v 2| ≤ 2 * ‖v‖
         exact (abs_add_le _ _).trans (by linarith))
       (fun x _ y _ => by rw [hDg_eq, hDg_eq]; simp)
-    simpa only [hlead] using hmain
+    dsimp only [Δ, bij] at hmain ⊢
+    rw [Nat.cast_ofNat] at hmain
+    rw [hlead] at hmain
+    exact hmain
   exact ⟨hS2_exact, hlead, hbound⟩
 
 end TheoryLab.NNSubRiemannian.A35
