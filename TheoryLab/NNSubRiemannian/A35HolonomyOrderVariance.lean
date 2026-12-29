@@ -1295,5 +1295,1395 @@ theorem tanh_unprojected_vs_projected_opposite_sign_witness :
     ring
   exact ⟨hC2, hv0_mem, hDq_brX, hDq_PVX, hDq_brF, hDq_PVF, hcoeff⟩
 
+/-! ### Part 6: Flagship A35 Stage 2 — Uniform Finite-Epoch `O(h⁵ / N)` Remainder Bound -/
+
+/-- Explicit Stage 2 remainder constant `C(M, L₁, L₂, G₁, G₂)` (independent of `N`, `h`, `r`). -/
+noncomputable def stage2Const (M L₁ L₂ G₁ G₂ : ℝ) : ℝ :=
+  let eL := Real.exp L₁
+  let K₁ := 2 * M * eL
+  let Kw1 := 2 * L₁ * M * (1 + eL)
+  let K2 := 2 * (L₁ ^ 2 * M + L₂ * M ^ 2)
+  let Kz_mid := L₁ * Kw1 + L₂ * M * K₁
+  let Kw_post := eL * (2 * L₁ * M * (2 + eL))
+  let Kz_post := (L₁ + L₂ * M) * Kw_post
+  let Kz := 2 * K2 + Kz_mid + Kz_post
+  let Kf := G₁ * Kz + G₂ * M * Kw_post
+  (2 / 3 : ℝ) * (2 * G₁ * L₁ * M) ^ 2 + 8 * Kf ^ 2
+
+lemma stage2Const_nonneg (M L₁ L₂ G₁ G₂ : ℝ) : 0 ≤ stage2Const M L₁ L₂ G₁ G₂ := by
+  unfold stage2Const
+  positivity
+
+/-- 1st-order Taylor remainder Lipschitz bound on an open ball (no `C³` or integrals needed). -/
+private lemma taylor1_rem_lip_on_ball
+    {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup G] [NormedSpace ℝ G]
+    {f : E → G} {θ₀ x y : E} {r L₂ : ℝ}
+    (hL₂ : 0 ≤ L₂)
+    (hx : x ∈ Metric.ball θ₀ r) (hy : y ∈ Metric.ball θ₀ r)
+    (hdiff : ∀ z ∈ Metric.ball θ₀ r, DifferentiableAt ℝ f z)
+    (hlip : ∀ z₁ ∈ Metric.ball θ₀ r, ∀ z₂ ∈ Metric.ball θ₀ r,
+      ‖fderiv ℝ f z₁ - fderiv ℝ f z₂‖ ≤ L₂ * ‖z₁ - z₂‖) :
+    ‖(f x - f θ₀ - fderiv ℝ f θ₀ (x - θ₀)) - (f y - f θ₀ - fderiv ℝ f θ₀ (y - θ₀))‖ ≤
+      L₂ * max ‖x - θ₀‖ ‖y - θ₀‖ * ‖x - y‖ := by
+  have hr : 0 < r := lt_of_le_of_lt (norm_nonneg (x - θ₀)) (by simpa [Metric.mem_ball, dist_eq_norm] using hx)
+  have hθ₀ : θ₀ ∈ Metric.ball θ₀ r := Metric.mem_ball_self hr
+  let ρ : ℝ := max ‖x - θ₀‖ ‖y - θ₀‖
+  have hρ_lt : ρ < r := max_lt
+    (by simpa [Metric.mem_ball, dist_eq_norm] using hx)
+    (by simpa [Metric.mem_ball, dist_eq_norm] using hy)
+  have hsub : Metric.closedBall θ₀ ρ ⊆ Metric.ball θ₀ r :=
+    Metric.closedBall_subset_ball hρ_lt
+  let φ : E → G := fun z => f z - f θ₀ - fderiv ℝ f θ₀ (z - θ₀)
+  have hφ_diff : ∀ z ∈ Metric.closedBall θ₀ ρ, DifferentiableAt ℝ φ z := by
+    intro z hz
+    exact ((hdiff z (hsub hz)).sub_const (f θ₀)).sub
+      ((fderiv ℝ f θ₀).differentiableAt.comp z (differentiableAt_id.sub_const θ₀))
+  have hφ_bound : ∀ z ∈ Metric.closedBall θ₀ ρ, ‖fderiv ℝ φ z‖ ≤ L₂ * ρ := by
+    intro z hz
+    have hfd : HasFDerivAt φ (fderiv ℝ f z - fderiv ℝ f θ₀) z := by
+      have h1 := (hdiff z (hsub hz)).hasFDerivAt.sub_const (f θ₀)
+      have h2 := (fderiv ℝ f θ₀).hasFDerivAt.comp z (hasFDerivAt_id z |>.sub_const θ₀)
+      exact (h1.sub h2).congr_fderiv (by ext v; simp)
+    rw [hfd.fderiv]
+    have hz_norm : ‖z - θ₀‖ ≤ ρ := by simpa [Metric.mem_closedBall, dist_eq_norm] using hz
+    exact (hlip z (hsub hz) θ₀ hθ₀).trans (mul_le_mul_of_nonneg_left hz_norm hL₂)
+  exact Convex.norm_image_sub_le_of_norm_fderiv_le hφ_diff hφ_bound
+    (convex_closedBall θ₀ ρ)
+    (by simp [Metric.mem_closedBall, dist_eq_norm, ρ])
+    (by simp [Metric.mem_closedBall, dist_eq_norm, ρ])
+
+private lemma taylor1_rem_norm_on_ball
+    {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup G] [NormedSpace ℝ G]
+    {f : E → G} {θ₀ x : E} {r L₂ : ℝ}
+    (hL₂ : 0 ≤ L₂)
+    (hx : x ∈ Metric.ball θ₀ r)
+    (hdiff : ∀ z ∈ Metric.ball θ₀ r, DifferentiableAt ℝ f z)
+    (hlip : ∀ z₁ ∈ Metric.ball θ₀ r, ∀ z₂ ∈ Metric.ball θ₀ r,
+      ‖fderiv ℝ f z₁ - fderiv ℝ f z₂‖ ≤ L₂ * ‖z₁ - z₂‖) :
+    ‖f x - f θ₀ - fderiv ℝ f θ₀ (x - θ₀)‖ ≤ L₂ * ‖x - θ₀‖ ^ 2 := by
+  have hr : 0 < r := lt_of_le_of_lt (norm_nonneg (x - θ₀)) (by simpa [Metric.mem_ball, dist_eq_norm] using hx)
+  have h := taylor1_rem_lip_on_ball hL₂ hx (Metric.mem_ball_self hr) hdiff hlip
+  simpa [sub_self, map_zero, max_eq_left (norm_nonneg (x - θ₀)), sq] using h
+
+private lemma lip_on_ball_of_norm_fderiv_le
+    {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup G] [NormedSpace ℝ G]
+    {f : E → G} {θ₀ x y : E} {r L₁ : ℝ}
+    (hx : x ∈ Metric.ball θ₀ r) (hy : y ∈ Metric.ball θ₀ r)
+    (hdiff : ∀ z ∈ Metric.ball θ₀ r, DifferentiableAt ℝ f z)
+    (hb : ∀ z ∈ Metric.ball θ₀ r, ‖fderiv ℝ f z‖ ≤ L₁) :
+    ‖f x - f y‖ ≤ L₁ * ‖x - y‖ :=
+  Convex.norm_image_sub_le_of_norm_fderiv_le hdiff hb (convex_ball θ₀ r) hy hx
+
+/-- Indexed partial Euler epoch trajectory `x_0, ..., x_N` for permutation `π ∈ S_N`. -/
+private def eulerIter {E : Type*} [Add E] [SMul ℝ E] {N : ℕ}
+    (Fs : Fin N → E → E) (π : Equiv.Perm (Fin N)) (η : ℝ) (θ₀ : E) : ℕ → E
+  | 0 => θ₀
+  | k + 1 =>
+      if hk : k < N then
+        eulerIter Fs π η θ₀ k + η • Fs (π ⟨k, hk⟩) (eulerIter Fs π η θ₀ k)
+      else eulerIter Fs π η θ₀ k
+
+private lemma eulerIter_eq_eulerEpoch_drop {E : Type*} [Add E] [SMul ℝ E] {N : ℕ}
+    (Fs : Fin N → E → E) (π : Equiv.Perm (Fin N)) (η : ℝ) (θ₀ : E) :
+    ∀ k : ℕ, k ≤ N →
+      eulerEpoch ((permFields Fs π).drop k) η (eulerIter Fs π η θ₀ k) =
+        eulerEpoch (permFields Fs π) η θ₀
+  | 0, _ => by simp [eulerIter]
+  | k + 1, hk => by
+      have hlt : k < N := Nat.lt_of_succ_le hk
+      have hlen : k < (permFields Fs π).length := by simpa [permFields] using hlt
+      have hdrop : (permFields Fs π).drop k =
+          (permFields Fs π)[k]'hlen :: (permFields Fs π).drop (k + 1) :=
+        List.drop_eq_getElem_cons hlen
+      have ih := eulerIter_eq_eulerEpoch_drop Fs π η θ₀ k (Nat.le_of_lt hlt)
+      rw [hdrop, eulerEpoch, eulerStep] at ih
+      simpa [eulerIter, hlt, permFields] using ih
+
+private lemma eulerIter_N_eq_eulerEpoch {E : Type*} [Add E] [SMul ℝ E] {N : ℕ}
+    (Fs : Fin N → E → E) (π : Equiv.Perm (Fin N)) (η : ℝ) (θ₀ : E) :
+    eulerIter Fs π η θ₀ N = eulerEpoch (permFields Fs π) η θ₀ := by
+  have h := eulerIter_eq_eulerEpoch_drop Fs π η θ₀ N le_rfl
+  have hdrop : (permFields Fs π).drop N = [] := by
+    rw [List.drop_eq_nil_iff]; simp [permFields]
+  rw [hdrop, eulerEpoch] at h
+  exact h
+
+/-- 1st-order base-point sum `s_k = η ∑_{a < k} F_{π(a)}(θ₀)`. -/
+private noncomputable def eulerS1 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {N : ℕ}
+    (Fs : Fin N → E → E) (π : Equiv.Perm (Fin N)) (η : ℝ) (θ₀ : E) (k : ℕ) : E :=
+  η • ∑ a : Fin N, if (a : ℕ) < k then Fs (π a) θ₀ else 0
+
+/-- 2nd-order ordered cross-derivative sum `c_{2,k} = η² ∑_{a < c < k} DF_{π(c)}(θ₀)[F_{π(a)}(θ₀)]`. -/
+private noncomputable def eulerC2 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {N : ℕ}
+    (Fs : Fin N → E → E) (π : Equiv.Perm (Fin N)) (η : ℝ) (θ₀ : E) (k : ℕ) : E :=
+  (η ^ 2) • ∑ a : Fin N, ∑ c : Fin N,
+    if (a : ℕ) < (c : ℕ) ∧ (c : ℕ) < k then fderiv ℝ (Fs (π c)) θ₀ (Fs (π a) θ₀) else 0
+
+private lemma eulerS1_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {N : ℕ}
+    (Fs : Fin N → E → E) (π : Equiv.Perm (Fin N)) (η : ℝ) (θ₀ : E) :
+    eulerS1 Fs π η θ₀ 0 = 0 := by simp [eulerS1]
+
+private lemma eulerS1_succ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {N : ℕ}
+    (Fs : Fin N → E → E) (π : Equiv.Perm (Fin N)) (η : ℝ) (θ₀ : E) {k : ℕ} (hk : k < N) :
+    eulerS1 Fs π η θ₀ (k + 1) = eulerS1 Fs π η θ₀ k + η • Fs (π ⟨k, hk⟩) θ₀ := by
+  unfold eulerS1
+  rw [← smul_add]
+  congr 1
+  have hsplit : ∀ a : Fin N,
+      (if (a : ℕ) < k + 1 then Fs (π a) θ₀ else 0) =
+      (if (a : ℕ) < k then Fs (π a) θ₀ else 0) + (if a = ⟨k, hk⟩ then Fs (π a) θ₀ else 0) := by
+    intro a
+    by_cases hlt : (a : ℕ) < k
+    · have hne : a ≠ ⟨k, hk⟩ := fun h => by rw [h] at hlt; exact lt_irrefl k hlt
+      simp [hlt, Nat.lt_succ_of_lt hlt, hne]
+    · by_cases heq : (a : ℕ) = k
+      · have ha : a = ⟨k, hk⟩ := Fin.ext heq
+        simp [ha]
+      · have hne : a ≠ ⟨k, hk⟩ := fun h => heq (congrArg Fin.val h)
+        have hnot : ¬ (a : ℕ) < k + 1 := by omega
+        simp [hlt, hne, hnot]
+  simp_rw [hsplit, Finset.sum_add_distrib]
+  simp
+
+private lemma eulerC2_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {N : ℕ}
+    (Fs : Fin N → E → E) (π : Equiv.Perm (Fin N)) (η : ℝ) (θ₀ : E) :
+    eulerC2 Fs π η θ₀ 0 = 0 := by simp [eulerC2]
+
+private lemma eulerC2_succ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {N : ℕ}
+    (Fs : Fin N → E → E) (π : Equiv.Perm (Fin N)) (η : ℝ) (θ₀ : E) {k : ℕ} (hk : k < N) :
+    eulerC2 Fs π η θ₀ (k + 1) =
+      eulerC2 Fs π η θ₀ k + η • fderiv ℝ (Fs (π ⟨k, hk⟩)) θ₀ (eulerS1 Fs π η θ₀ k) := by
+  unfold eulerC2 eulerS1
+  rw [map_smul, smul_smul, ← sq, ← smul_add, map_sum]
+  congr 1
+  have hsplit : ∀ a c : Fin N,
+      (if (a : ℕ) < (c : ℕ) ∧ (c : ℕ) < k + 1 then fderiv ℝ (Fs (π c)) θ₀ (Fs (π a) θ₀) else 0) =
+      (if (a : ℕ) < (c : ℕ) ∧ (c : ℕ) < k then fderiv ℝ (Fs (π c)) θ₀ (Fs (π a) θ₀) else 0) +
+      (if c = ⟨k, hk⟩ then if (a : ℕ) < k then fderiv ℝ (Fs (π c)) θ₀ (Fs (π a) θ₀) else 0 else 0) := by
+    intro a c
+    by_cases hck : (c : ℕ) < k
+    · have hne : c ≠ ⟨k, hk⟩ := fun h => by rw [h] at hck; exact lt_irrefl k hck
+      simp [hck, Nat.lt_succ_of_lt hck, hne]
+    · by_cases heq : (c : ℕ) = k
+      · have hc : c = ⟨k, hk⟩ := Fin.ext heq
+        simp [hc]
+      · have hne : c ≠ ⟨k, hk⟩ := fun h => heq (congrArg Fin.val h)
+        have hnot : ¬ (c : ℕ) < k + 1 := by omega
+        simp [hck, hne, hnot]
+  simp_rw [hsplit, Finset.sum_add_distrib]
+  congr 1
+  refine Finset.sum_congr rfl fun a _ => ?_
+  by_cases ha : (a : ℕ) < k <;> simp [ha]
+
+private lemma eulerS1_N_eq_sum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {N : ℕ}
+    (Fs : Fin N → E → E) (π : Equiv.Perm (Fin N)) (η : ℝ) (θ₀ : E) :
+    eulerS1 Fs π η θ₀ N = η • ∑ i : Fin N, Fs i θ₀ := by
+  unfold eulerS1
+  congr 1
+  calc ∑ a : Fin N, (if (a : ℕ) < N then Fs (π a) θ₀ else 0)
+      = ∑ a : Fin N, Fs (π a) θ₀ := Finset.sum_congr rfl fun a _ => by simp [a.isLt]
+    _ = ∑ i : Fin N, Fs i θ₀ := Equiv.sum_comp π (fun i => Fs i θ₀)
+
+private lemma eulerS1_swap_eq_of_le_or_gt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {N : ℕ} (Fs : Fin N → E → E) (π : Equiv.Perm (Fin N)) (η : ℝ) (θ₀ : E)
+    {p q : Fin N} (hpq : p < q) {k : ℕ} (hk : k ≤ (p : ℕ) ∨ (q : ℕ) < k) :
+    eulerS1 Fs ((Equiv.swap p q).trans π) η θ₀ k = eulerS1 Fs π η θ₀ k := by
+  unfold eulerS1
+  congr 1
+  rcases hk with hle | hgt
+  · refine Finset.sum_congr rfl fun a _ => ?_
+    by_cases ha : (a : ℕ) < k
+    · have hne_p : a ≠ p := fun h => by rw [h] at ha; omega
+      have hne_q : a ≠ q := fun h => by rw [h] at ha; omega
+      simp [ha, Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne hne_p hne_q]
+    · simp [ha]
+  · calc ∑ a : Fin N, (if (a : ℕ) < k then Fs (π (Equiv.swap p q a)) θ₀ else 0)
+        = ∑ a : Fin N, (if (Equiv.swap p q a : ℕ) < k then Fs (π (Equiv.swap p q a)) θ₀ else 0) := by
+          refine Finset.sum_congr rfl fun a _ => ?_
+          by_cases h1 : a = p
+          · subst h1; have hp' : (p : ℕ) < k := lt_trans hpq hgt; simp [hp', hgt]
+          · by_cases h2 : a = q
+            · subst h2; have hp' : (p : ℕ) < k := lt_trans hpq hgt; simp [hp', hgt]
+            · simp [Equiv.swap_apply_of_ne_of_ne h1 h2]
+      _ = ∑ a : Fin N, (if (a : ℕ) < k then Fs (π a) θ₀ else 0) :=
+          Equiv.sum_comp (Equiv.swap p q) (fun a => if (a : ℕ) < k then Fs (π a) θ₀ else 0)
+
+private lemma eulerS1_swap_sub_mid {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {N : ℕ} (Fs : Fin N → E → E) (π : Equiv.Perm (Fin N)) (η : ℝ) (θ₀ : E)
+    {p q : Fin N} (hpq : p < q) {k : ℕ} (h1 : (p : ℕ) < k) (h2 : k ≤ (q : ℕ)) :
+    eulerS1 Fs ((Equiv.swap p q).trans π) η θ₀ k - eulerS1 Fs π η θ₀ k =
+      η • (Fs (π q) θ₀ - Fs (π p) θ₀) := by
+  unfold eulerS1
+  rw [← smul_sub, ← Finset.sum_sub_distrib]
+  congr 1
+  have hterm : ∀ a : Fin N,
+      (if (a : ℕ) < k then Fs (π (Equiv.swap p q a)) θ₀ else 0) -
+        (if (a : ℕ) < k then Fs (π a) θ₀ else 0) =
+      if a = p then Fs (π q) θ₀ - Fs (π p) θ₀ else 0 := by
+    intro a
+    by_cases hap : a = p
+    · subst hap; simp [h1]
+    · by_cases haq : a = q
+      · subst haq; have hnot : ¬ (q : ℕ) < k := not_lt.mpr h2; simp [hnot, hap]
+      · simp [Equiv.swap_apply_of_ne_of_ne hap haq, hap]
+  simp_rw [hterm]
+  simp
+
+private lemma eulerC2_N_sub_rev {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {N : ℕ}
+    (Fs : Fin N → E → E) (π : Equiv.Perm (Fin N)) (η : ℝ) (θ₀ : E) :
+    eulerC2 Fs π η θ₀ N - eulerC2 Fs (revOrder π) η θ₀ N =
+      (η ^ 2) • ∑ a : Fin N, ∑ c : Fin N,
+        if a < c then lieBracket (Fs (π a)) (Fs (π c)) θ₀ else 0 := by
+  unfold eulerC2
+  rw [← smul_sub]
+  congr 1
+  have hrev_eq :
+      (∑ a : Fin N, ∑ c : Fin N,
+        if (a : ℕ) < (c : ℕ) ∧ (c : ℕ) < N then
+          fderiv ℝ (Fs (revOrder π c)) θ₀ (Fs (revOrder π a) θ₀)
+        else 0) =
+      ∑ a : Fin N, ∑ c : Fin N,
+        if a < c then fderiv ℝ (Fs (π a)) θ₀ (Fs (π c) θ₀) else 0 := by
+    calc ∑ a : Fin N, ∑ c : Fin N,
+            (if (a : ℕ) < (c : ℕ) ∧ (c : ℕ) < N then
+              fderiv ℝ (Fs (revOrder π c)) θ₀ (Fs (revOrder π a) θ₀) else 0)
+        = ∑ a : Fin N, ∑ c : Fin N,
+            (if a < c then fderiv ℝ (Fs (π c.rev)) θ₀ (Fs (π a.rev) θ₀) else 0) := by
+          refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun c _ => ?_
+          simp [c.isLt, Fin.lt_def, revOrder, Equiv.trans_apply, Fin.revPerm_apply]
+      _ = ∑ c' : Fin N, ∑ a' : Fin N,
+            (if c'.rev < a'.rev then fderiv ℝ (Fs (π a')) θ₀ (Fs (π c') θ₀) else 0) := by
+          calc _ = ∑ c' : Fin N, ∑ c : Fin N,
+                (if c'.rev < c then fderiv ℝ (Fs (π c.rev)) θ₀ (Fs (π c'.rev.rev) θ₀) else 0) :=
+              (Equiv.sum_comp Fin.revPerm _).symm
+            _ = ∑ c' : Fin N, ∑ a' : Fin N,
+                (if c'.rev < a'.rev then fderiv ℝ (Fs (π a')) θ₀ (Fs (π c') θ₀) else 0) := by
+              refine Finset.sum_congr rfl fun c' _ => ?_
+              simpa [Fin.revPerm_apply, Fin.rev_rev] using
+                (Equiv.sum_comp Fin.revPerm (fun c : Fin N =>
+                  if c'.rev < c then fderiv ℝ (Fs (π c.rev)) θ₀ (Fs (π c') θ₀) else 0)).symm
+      _ = ∑ a' : Fin N, ∑ c' : Fin N,
+            (if a' < c' then fderiv ℝ (Fs (π a')) θ₀ (Fs (π c') θ₀) else 0) := by
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun a' _ => Finset.sum_congr rfl fun c' _ => ?_
+          simp [Fin.rev_lt_rev]
+  have hf_eq :
+      (∑ a : Fin N, ∑ c : Fin N,
+        if (a : ℕ) < (c : ℕ) ∧ (c : ℕ) < N then
+          fderiv ℝ (Fs (π c)) θ₀ (Fs (π a) θ₀)
+        else 0) =
+      ∑ a : Fin N, ∑ c : Fin N,
+        if a < c then fderiv ℝ (Fs (π c)) θ₀ (Fs (π a) θ₀) else 0 := by
+    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun c _ => ?_
+    simp [c.isLt, Fin.lt_def]
+  rw [hf_eq, hrev_eq, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  by_cases hac : a < c
+  · simp [hac, lieBracket]
+  · simp [hac]
+
+private lemma one_add_le_exp_mul {a η : ℝ} : 1 + a * η ≤ Real.exp (a * η) := by
+  linarith [Real.add_one_le_exp (a * η)]
+
+/-- **Theorem 8 (Flagship A35 Stage 2 — Quantitative Finite-Epoch Remainder Bound)**:
+For ANY `N ≥ 1`, ANY `C²` vector fields `Fs : Fin N → E → E` and observable `g : E → ℝ` with uniform
+bounds `(M, L₁, L₂, G₁, G₂)` on `Metric.ball θ₀ r` (`r > 0`), and ANY `0 < h ≤ min 1 (r / (M + 1))`
+with `η = h / N`, setting `bij i j = Dg(θ₀) [Fs i, Fs j](θ₀)` and
+`Δ π = g(θ_π(η)) - g(θ_{π^R}(η))`:
+`|𝔼_π[Δ π²] - (h⁴ / (3 N⁴)) (∑_{i<j} b_{ij}² + ∑_i (∑_j b_{ij})²)| ≤ stage2Const * (h⁵ / N)`. -/
+theorem euler_epoch_transposition_remainder_bound
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {N : ℕ} (hN : 1 ≤ N) {Fs : Fin N → E → E} {g : E → ℝ} {θ₀ : E}
+    {r M L₁ L₂ G₁ G₂ h : ℝ}
+    (hr : 0 < r) (hM : 0 ≤ M) (hL₁ : 0 ≤ L₁) (hL₂ : 0 ≤ L₂) (hG₁ : 0 ≤ G₁) (hG₂ : 0 ≤ G₂)
+    (hh_pos : 0 < h) (hh_le : h ≤ min 1 (r / (M + 1)))
+    (hF_diff : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, DifferentiableAt ℝ (Fs i) x)
+    (hF_bd : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ‖Fs i x‖ ≤ M)
+    (hDF_bd : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ‖fderiv ℝ (Fs i) x‖ ≤ L₁)
+    (hDF_lip : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ∀ y ∈ Metric.ball θ₀ r,
+      ‖fderiv ℝ (Fs i) x - fderiv ℝ (Fs i) y‖ ≤ L₂ * ‖x - y‖)
+    (hg_diff : ∀ x ∈ Metric.ball θ₀ r, DifferentiableAt ℝ g x)
+    (hDg_bd : ∀ x ∈ Metric.ball θ₀ r, ‖fderiv ℝ g x‖ ≤ G₁)
+    (hDg_lip : ∀ x ∈ Metric.ball θ₀ r, ∀ y ∈ Metric.ball θ₀ r,
+      ‖fderiv ℝ g x - fderiv ℝ g y‖ ≤ G₂ * ‖x - y‖) :
+    let η := h / (N : ℝ)
+    let bij : Fin N → Fin N → ℝ := fun i j => fderiv ℝ g θ₀ (lieBracket (Fs i) (Fs j) θ₀)
+    let Δ : Equiv.Perm (Fin N) → ℝ := fun π =>
+      g (eulerEpoch (permFields Fs π) η θ₀) - g (eulerEpoch (permFields Fs (revOrder π)) η θ₀)
+    |permUnifExpect N (fun π => (Δ π) ^ 2) -
+      (h ^ 4 / (3 * (N : ℝ) ^ 4)) *
+        ((∑ i : Fin N, ∑ j : Fin N, if i < j then (bij i j) ^ 2 else 0) +
+         (∑ i : Fin N, (∑ j : Fin N, bij i j) ^ 2))| ≤
+      stage2Const M L₁ L₂ G₁ G₂ * (h ^ 5 / (N : ℝ)) := by
+  intro η bij Δ
+  have hN_pos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (Nat.lt_of_lt_of_le Nat.zero_lt_one hN)
+  have hN_ne : (N : ℝ) ≠ 0 := hN_pos.ne'
+  have hη_pos : 0 < η := div_pos hh_pos hN_pos
+  have hNη : (N : ℝ) * η = h := mul_div_cancel₀ h hN_ne
+  have hh_one : h ≤ 1 := hh_le.trans (min_le_left _ _)
+  have hh_r : h ≤ r / (M + 1) := hh_le.trans (min_le_right _ _)
+  have hMh_lt : M * h < r := by
+    have h1 : M * h ≤ M * (r / (M + 1)) := mul_le_mul_of_nonneg_left hh_r hM
+    have h2 : M * (r / (M + 1)) < r := by
+      have hMp : 0 < M + 1 := by linarith
+      have : M * r < (M + 1) * r := by nlinarith
+      rw [mul_div_assoc', div_lt_iff₀ hMp]
+      linarith
+    linarith
+  have hη_le_h : η ≤ h := by
+    have : 1 ≤ (N : ℝ) := by exact_mod_cast hN
+    exact div_le_self hh_pos.le this
+  have hθ₀ : θ₀ ∈ Metric.ball θ₀ r := Metric.mem_ball_self hr
+  -- Abbreviations for trajectory pieces
+  let X : Equiv.Perm (Fin N) → ℕ → E := fun π k => eulerIter Fs π η θ₀ k
+  let S1 : Equiv.Perm (Fin N) → ℕ → E := fun π k => eulerS1 Fs π η θ₀ k
+  let C2 : Equiv.Perm (Fin N) → ℕ → E := fun π k => eulerC2 Fs π η θ₀ k
+  let W : Equiv.Perm (Fin N) → ℕ → E := fun π k => X π k - θ₀ - S1 π k
+  let Z : Equiv.Perm (Fin N) → ℕ → E := fun π k => W π k - C2 π k
+  let rem : Fin N → E → E := fun i d => Fs i (θ₀ + d) - Fs i θ₀ - fderiv ℝ (Fs i) θ₀ d
+  let H : E → ℝ := fun x => g x - g θ₀ - fderiv ℝ g θ₀ (x - θ₀)
+  have hF_lip : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ∀ y ∈ Metric.ball θ₀ r,
+      ‖Fs i x - Fs i y‖ ≤ L₁ * ‖x - y‖ :=
+    fun i x hx y hy => lip_on_ball_of_norm_fderiv_le hx hy (hF_diff i) (hDF_bd i)
+  have hrem_norm : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r,
+      ‖rem i (x - θ₀)‖ ≤ L₂ * ‖x - θ₀‖ ^ 2 := by
+    intro i x hx
+    simpa [rem] using taylor1_rem_norm_on_ball hL₂ hx (hF_diff i) (hDF_lip i)
+  have hrem_lip : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ∀ y ∈ Metric.ball θ₀ r,
+      ‖rem i (x - θ₀) - rem i (y - θ₀)‖ ≤ L₂ * max ‖x - θ₀‖ ‖y - θ₀‖ * ‖x - y‖ := by
+    intro i x hx y hy
+    simpa [rem] using taylor1_rem_lip_on_ball hL₂ hx hy (hF_diff i) (hDF_lip i)
+  have hH_lip : ∀ x ∈ Metric.ball θ₀ r, ∀ y ∈ Metric.ball θ₀ r,
+      |H x - H y| ≤ G₂ * max ‖x - θ₀‖ ‖y - θ₀‖ * ‖x - y‖ := by
+    intro x hx y hy
+    simpa [H, Real.norm_eq_abs] using taylor1_rem_lip_on_ball hG₂ hx hy hg_diff hDg_lip
+  -- Step 1: Uniform bounds on X, W for every permutation π and k ≤ N
+  have hX_norm : ∀ π k, k ≤ N → ‖X π k - θ₀‖ ≤ (k : ℝ) * η * M := by
+    intro π k hk
+    induction k with
+    | zero => simp [X, eulerIter]
+    | succ k ih =>
+        have hlt : k < N := Nat.lt_of_succ_le hk
+        have hprev := ih (Nat.le_of_lt hlt)
+        have hxk_lt : ‖X π k - θ₀‖ < r := by
+          have hkη : (k : ℝ) * η ≤ h := by
+            have : (k : ℝ) ≤ (N : ℝ) := by exact_mod_cast (Nat.le_of_lt hlt)
+            nlinarith
+          nlinarith
+        have hxk_mem : X π k ∈ Metric.ball θ₀ r := by
+          simpa [Metric.mem_ball, dist_eq_norm] using hxk_lt
+        have hstep : X π (k + 1) - θ₀ = (X π k - θ₀) + η • Fs (π ⟨k, hlt⟩) (X π k) := by
+          simp only [X, eulerIter, hlt, ↓reduceDIte]; abel
+        rw [hstep]
+        calc ‖(X π k - θ₀) + η • Fs (π ⟨k, hlt⟩) (X π k)‖
+            ≤ ‖X π k - θ₀‖ + ‖η • Fs (π ⟨k, hlt⟩) (X π k)‖ := norm_add_le _ _
+          _ = ‖X π k - θ₀‖ + η * ‖Fs (π ⟨k, hlt⟩) (X π k)‖ := by
+              rw [norm_smul, Real.norm_of_nonneg hη_pos.le]
+          _ ≤ (k : ℝ) * η * M + η * M := add_le_add hprev
+              (mul_le_mul_of_nonneg_left (hF_bd _ _ hxk_mem) hη_pos.le)
+          _ = ((k + 1 : ℕ) : ℝ) * η * M := by push_cast; ring
+  have hX_ball : ∀ π k, k ≤ N → X π k ∈ Metric.ball θ₀ r := by
+    intro π k hk
+    have hkη : (k : ℝ) * η ≤ h := by
+      have : (k : ℝ) ≤ (N : ℝ) := by exact_mod_cast hk
+      nlinarith
+    have hlt : ‖X π k - θ₀‖ < r := lt_of_le_of_lt (hX_norm π k hk) (by nlinarith)
+    simpa [Metric.mem_ball, dist_eq_norm] using hlt
+  have hX_Mh : ∀ π k, k ≤ N → ‖X π k - θ₀‖ ≤ M * h := by
+    intro π k hk
+    have hkη : (k : ℝ) * η ≤ h := by
+      have : (k : ℝ) ≤ (N : ℝ) := by exact_mod_cast hk
+      nlinarith
+    exact (hX_norm π k hk).trans (by nlinarith)
+  -- Recurrences for W and Z
+  have hW_zero : ∀ π, W π 0 = 0 := fun π => by simp [W, X, eulerIter, S1, eulerS1_zero]
+  have hW_succ : ∀ π k (hk : k < N),
+      W π (k + 1) = W π k + η • (Fs (π ⟨k, hk⟩) (X π k) - Fs (π ⟨k, hk⟩) θ₀) := by
+    intro π k hk
+    simp only [W, X, eulerIter, hk, ↓reduceDIte, S1, eulerS1_succ Fs π η θ₀ hk]
+    rw [smul_sub]; abel
+  have hZ_zero : ∀ π, Z π 0 = 0 := fun π => by simp [Z, hW_zero, C2, eulerC2_zero]
+  have hZ_succ : ∀ π k (hk : k < N),
+      Z π (k + 1) = Z π k + η • (fderiv ℝ (Fs (π ⟨k, hk⟩)) θ₀ (W π k) +
+        rem (π ⟨k, hk⟩) (X π k - θ₀)) := by
+    intro π k hk
+    simp only [Z, hW_succ π k hk, C2, eulerC2_succ Fs π η θ₀ hk, rem]
+    have hx_eq : θ₀ + (X π k - θ₀) = X π k := by abel
+    have hsplit : X π k - θ₀ = S1 π k + W π k := by simp [W]
+    rw [hx_eq, hsplit, map_add]
+    simp only [smul_add, smul_sub]
+    abel
+  have hW_norm : ∀ π k, k ≤ N → ‖W π k‖ ≤ (k : ℝ) * η * (L₁ * M * h) := by
+    intro π k hk
+    induction k with
+    | zero => simp [hW_zero]
+    | succ k ih =>
+        have hlt : k < N := Nat.lt_of_succ_le hk
+        rw [hW_succ π k hlt]
+        calc ‖W π k + η • (Fs (π ⟨k, hlt⟩) (X π k) - Fs (π ⟨k, hlt⟩) θ₀)‖
+            ≤ ‖W π k‖ + η * ‖Fs (π ⟨k, hlt⟩) (X π k) - Fs (π ⟨k, hlt⟩) θ₀‖ := by
+              simpa [norm_smul, Real.norm_of_nonneg hη_pos.le] using
+                norm_add_le (W π k) (η • (Fs (π ⟨k, hlt⟩) (X π k) - Fs (π ⟨k, hlt⟩) θ₀))
+          _ ≤ (k : ℝ) * η * (L₁ * M * h) + η * (L₁ * ‖X π k - θ₀‖) :=
+              add_le_add (ih (Nat.le_of_lt hlt))
+                (mul_le_mul_of_nonneg_left (hF_lip _ _ (hX_ball π k (Nat.le_of_lt hlt)) θ₀ hθ₀) hη_pos.le)
+          _ ≤ (k : ℝ) * η * (L₁ * M * h) + η * (L₁ * (M * h)) :=
+              add_le_add_left (mul_le_mul_of_nonneg_left
+                (mul_le_mul_of_nonneg_left (hX_Mh π k (Nat.le_of_lt hlt)) hL₁) hη_pos.le) _
+          _ = ((k + 1 : ℕ) : ℝ) * η * (L₁ * M * h) := by push_cast; ring
+  have hW_h2 : ∀ π k, k ≤ N → ‖W π k‖ ≤ L₁ * M * h ^ 2 := by
+    intro π k hk
+    have hkη : (k : ℝ) * η ≤ h := by
+      have : (k : ℝ) ≤ (N : ℝ) := by exact_mod_cast hk
+      nlinarith
+    exact (hW_norm π k hk).trans (by
+      have h0 : 0 ≤ L₁ * M * h := by positivity
+      calc (k : ℝ) * η * (L₁ * M * h) ≤ h * (L₁ * M * h) := mul_le_mul_of_nonneg_right hkη h0
+        _ = L₁ * M * h ^ 2 := by ring)
+  -- Constants for transposition sensitivity
+  set eL : ℝ := Real.exp L₁
+  set K₁ : ℝ := 2 * M * eL
+  set Kw1 : ℝ := 2 * L₁ * M * (1 + eL)
+  set K2 : ℝ := 2 * (L₁ ^ 2 * M + L₂ * M ^ 2)
+  set Kz_mid : ℝ := L₁ * Kw1 + L₂ * M * K₁
+  set Kw_post : ℝ := eL * (2 * L₁ * M * (2 + eL))
+  set Kz_post : ℝ := (L₁ + L₂ * M) * Kw_post
+  set Kz : ℝ := 2 * K2 + Kz_mid + Kz_post
+  set Kf : ℝ := G₁ * Kz + G₂ * M * Kw_post
+  have heL_ge1 : 1 ≤ eL := Real.one_le_exp hL₁
+  have hK1_nn : 0 ≤ K₁ := by positivity
+  have hKw1_nn : 0 ≤ Kw1 := by positivity
+  have hK2_nn : 0 ≤ K2 := by positivity
+  have hKz_mid_nn : 0 ≤ Kz_mid := by positivity
+  have hKw_post_nn : 0 ≤ Kw_post := by positivity
+  have hKz_post_nn : 0 ≤ Kz_post := by positivity
+  have hKz_nn : 0 ≤ Kz := by positivity
+  have hKf_nn : 0 ≤ Kf := by positivity
+  -- Helper: bound on `A_i(W_k) + rem_i(X_k - θ₀)`
+  have hZterm_norm : ∀ π i k, k ≤ N →
+      ‖fderiv ℝ (Fs i) θ₀ (W π k) + rem i (X π k - θ₀)‖ ≤ (L₁ ^ 2 * M + L₂ * M ^ 2) * h ^ 2 := by
+    intro π i k hk
+    have h1 : ‖fderiv ℝ (Fs i) θ₀ (W π k)‖ ≤ L₁ * (L₁ * M * h ^ 2) :=
+      ((fderiv ℝ (Fs i) θ₀).le_opNorm (W π k)).trans
+        (mul_le_mul (hDF_bd i θ₀ hθ₀) (hW_h2 π k hk) (norm_nonneg _) hL₁)
+    have h2 : ‖rem i (X π k - θ₀)‖ ≤ L₂ * (M * h) ^ 2 :=
+      (hrem_norm i (X π k) (hX_ball π k hk)).trans
+        (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) (hX_Mh π k hk) 2) hL₂)
+    calc ‖fderiv ℝ (Fs i) θ₀ (W π k) + rem i (X π k - θ₀)‖
+        ≤ ‖fderiv ℝ (Fs i) θ₀ (W π k)‖ + ‖rem i (X π k - θ₀)‖ := norm_add_le _ _
+      _ ≤ L₁ * (L₁ * M * h ^ 2) + L₂ * (M * h) ^ 2 := add_le_add h1 h2
+      _ = (L₁ ^ 2 * M + L₂ * M ^ 2) * h ^ 2 := by ring
+  -- Step 2: Transposition sensitivity of f(π) = Dg(θ₀)(Z_N(π)) + H(X_N(π))
+  let f : Equiv.Perm (Fin N) → ℝ := fun π => fderiv ℝ g θ₀ (Z π N) + H (X π N)
+  have hf_swap_lt : ∀ (π : Equiv.Perm (Fin N)) (p q : Fin N), p < q →
+      |f ((Equiv.swap p q).trans π) - f π| ≤ Kf * (h ^ 3 / (N : ℝ)) := by
+    intro π p q hpq
+    set π' : Equiv.Perm (Fin N) := (Equiv.swap p q).trans π
+    -- Phase 1: k ≤ p, trajectories coincide
+    have hpre : ∀ k, k ≤ (p : ℕ) →
+        X π' k = X π k ∧ W π' k = W π k ∧ Z π' k = Z π k := by
+      intro k hk
+      induction k with
+      | zero => exact ⟨rfl, by rw [hW_zero, hW_zero], by rw [hZ_zero, hZ_zero]⟩
+      | succ k ih =>
+          have hlt : k < (p : ℕ) := Nat.lt_of_succ_le hk
+          have hltN : k < N := lt_trans hlt p.isLt
+          have hne_p : (⟨k, hltN⟩ : Fin N) ≠ p := fun h => by
+            have := congrArg Fin.val h; omega
+          have hne_q : (⟨k, hltN⟩ : Fin N) ≠ q := fun h => by
+            have := congrArg Fin.val h; have : (p : ℕ) < (q : ℕ) := hpq; omega
+          have hπk : π' ⟨k, hltN⟩ = π ⟨k, hltN⟩ := by
+            simp [π', Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne hne_p hne_q]
+          obtain ⟨hX, hW, hZ⟩ := ih (Nat.le_of_lt hlt)
+          refine ⟨?_, ?_, ?_⟩
+          · simp [X, eulerIter, hltN, hX, hπk]
+          · rw [hW_succ π' k hltN, hW_succ π k hltN, hW, hX, hπk]
+          · rw [hZ_succ π' k hltN, hZ_succ π k hltN, hZ, hW, hX, hπk]
+    have hpre_p := hpre (p : ℕ) le_rfl
+    -- Phase 2: p + 1 ≤ k ≤ q
+    have hmid_X : ∀ m : ℕ, (p : ℕ) + 1 + m ≤ (q : ℕ) →
+        ‖X π' ((p : ℕ) + 1 + m) - X π ((p : ℕ) + 1 + m)‖ ≤
+          2 * M * η * Real.exp (L₁ * (m : ℝ) * η) := by
+      intro m hm
+      induction m with
+      | zero =>
+          simp only [add_zero, Nat.cast_zero, mul_zero, zero_mul, Real.exp_zero, mul_one]
+          have hpN : (p : ℕ) < N := p.isLt
+          have hπp : π' ⟨(p : ℕ), hpN⟩ = π q := by simp [π', Equiv.trans_apply]
+          have hπp0 : π ⟨(p : ℕ), hpN⟩ = π p := by simp
+          have hd : X π' ((p : ℕ) + 1) - X π ((p : ℕ) + 1) =
+              η • (Fs (π q) (X π p) - Fs (π p) (X π p)) := by
+            simp only [X, eulerIter, hpN, ↓reduceDIte, hpre_p.1, hπp, hπp0]
+            rw [smul_sub]; abel
+          rw [hd, norm_smul, Real.norm_of_nonneg hη_pos.le]
+          have h2M : ‖Fs (π q) (X π p) - Fs (π p) (X π p)‖ ≤ 2 * M :=
+            (norm_sub_le _ _).trans (by
+              linarith [hF_bd (π q) (X π p) (hX_ball π p p.isLt.le),
+                        hF_bd (π p) (X π p) (hX_ball π p p.isLt.le)])
+          nlinarith
+      | succ m ih =>
+          set k := (p : ℕ) + 1 + m
+          have hk_lt_q : k < (q : ℕ) := by omega
+          have hk_lt_N : k < N := lt_trans hk_lt_q q.isLt
+          have hne_p : (⟨k, hk_lt_N⟩ : Fin N) ≠ p := fun h => by
+            have := congrArg Fin.val h; omega
+          have hne_q : (⟨k, hk_lt_N⟩ : Fin N) ≠ q := fun h => by
+            have := congrArg Fin.val h; omega
+          have hπk : π' ⟨k, hk_lt_N⟩ = π ⟨k, hk_lt_N⟩ := by
+            simp [π', Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne hne_p hne_q]
+          have hd : X π' (k + 1) - X π (k + 1) =
+              (X π' k - X π k) + η • (Fs (π ⟨k, hk_lt_N⟩) (X π' k) - Fs (π ⟨k, hk_lt_N⟩) (X π k)) := by
+            simp only [X, eulerIter, hk_lt_N, ↓reduceDIte, hπk]
+            rw [smul_sub]; abel
+          have hidx : (p : ℕ) + 1 + (m + 1) = k + 1 := by omega
+          rw [hidx, hd]
+          calc ‖(X π' k - X π k) + η • (Fs (π ⟨k, hk_lt_N⟩) (X π' k) - Fs (π ⟨k, hk_lt_N⟩) (X π k))‖
+              ≤ ‖X π' k - X π k‖ + η * (L₁ * ‖X π' k - X π k‖) := by
+                refine (norm_add_le _ _).trans (add_le_add_left ?_ _)
+                rw [norm_smul, Real.norm_of_nonneg hη_pos.le]
+                exact mul_le_mul_of_nonneg_left
+                  (hF_lip _ _ (hX_ball π' k hk_lt_N.le) _ (hX_ball π k hk_lt_N.le)) hη_pos.le
+            _ = (1 + L₁ * η) * ‖X π' k - X π k‖ := by ring
+            _ ≤ Real.exp (L₁ * η) * (2 * M * η * Real.exp (L₁ * (m : ℝ) * η)) :=
+                mul_le_mul one_add_le_exp_mul (ih (by omega)) (norm_nonneg _) (Real.exp_pos _).le
+            _ = 2 * M * η * Real.exp (L₁ * ((m + 1 : ℕ) : ℝ) * η) := by
+                have he : Real.exp (L₁ * η) * Real.exp (L₁ * (m : ℝ) * η) =
+                    Real.exp (L₁ * ((m + 1 : ℕ) : ℝ) * η) := by
+                  rw [← Real.exp_add]; congr 1; push_cast; ring
+                linarith [he]
+    have hmid_X_K1 : ∀ k, (p : ℕ) + 1 ≤ k → k ≤ (q : ℕ) → ‖X π' k - X π k‖ ≤ K₁ * η := by
+      intro k hk1 hk2
+      set m := k - ((p : ℕ) + 1)
+      have hkm : k = (p : ℕ) + 1 + m := by omega
+      have hm_le : (m : ℝ) * η ≤ 1 := by
+        have h1 : (m : ℝ) ≤ (N : ℝ) := by exact_mod_cast (by omega : m ≤ N)
+        calc (m : ℝ) * η ≤ (N : ℝ) * η := mul_le_mul_of_nonneg_right h1 hη_pos.le
+          _ = h := hNη
+          _ ≤ 1 := hh_one
+      rw [hkm]
+      calc ‖X π' ((p : ℕ) + 1 + m) - X π ((p : ℕ) + 1 + m)‖
+          ≤ 2 * M * η * Real.exp (L₁ * (m : ℝ) * η) := hmid_X m (by omega)
+        _ ≤ 2 * M * η * Real.exp L₁ := by
+            refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity)
+            nlinarith
+        _ = K₁ * η := by dsimp only [K₁, eL]; ring
+    have hmid_W : ∀ m : ℕ, (p : ℕ) + 1 + m ≤ (q : ℕ) →
+        ‖W π' ((p : ℕ) + 1 + m) - W π ((p : ℕ) + 1 + m)‖ ≤
+          2 * L₁ * M * h * η + (m : ℝ) * (L₁ * K₁ * η ^ 2) := by
+      intro m hm
+      induction m with
+      | zero =>
+          simp only [add_zero, Nat.cast_zero, zero_mul]
+          have hpN : (p : ℕ) < N := p.isLt
+          have hπp : π' ⟨(p : ℕ), hpN⟩ = π q := by simp [π', Equiv.trans_apply]
+          have hπp0 : π ⟨(p : ℕ), hpN⟩ = π p := by simp
+          rw [hW_succ π' p hpN, hW_succ π p hpN, hpre_p.2.1, hpre_p.1, hπp, hπp0]
+          have hd : W π p + η • (Fs (π q) (X π p) - Fs (π q) θ₀) -
+              (W π p + η • (Fs (π p) (X π p) - Fs (π p) θ₀)) =
+              η • ((Fs (π q) (X π p) - Fs (π q) θ₀) - (Fs (π p) (X π p) - Fs (π p) θ₀)) := by
+            rw [smul_sub]; abel
+          rw [hd, norm_smul, Real.norm_of_nonneg hη_pos.le]
+          have hq1 : ‖Fs (π q) (X π p) - Fs (π q) θ₀‖ ≤ L₁ * (M * h) :=
+            (hF_lip _ _ (hX_ball π p hpN.le) θ₀ hθ₀).trans
+              (mul_le_mul_of_nonneg_left (hX_Mh π p hpN.le) hL₁)
+          have hp1 : ‖Fs (π p) (X π p) - Fs (π p) θ₀‖ ≤ L₁ * (M * h) :=
+            (hF_lip _ _ (hX_ball π p hpN.le) θ₀ hθ₀).trans
+              (mul_le_mul_of_nonneg_left (hX_Mh π p hpN.le) hL₁)
+          have hsub := (norm_sub_le _ _).trans (add_le_add hq1 hp1)
+          nlinarith
+      | succ m ih =>
+          set k := (p : ℕ) + 1 + m
+          have hk_lt_q : k < (q : ℕ) := by omega
+          have hk_lt_N : k < N := lt_trans hk_lt_q q.isLt
+          have hne_p : (⟨k, hk_lt_N⟩ : Fin N) ≠ p := fun h => by
+            have := congrArg Fin.val h; omega
+          have hne_q : (⟨k, hk_lt_N⟩ : Fin N) ≠ q := fun h => by
+            have := congrArg Fin.val h; omega
+          have hπk : π' ⟨k, hk_lt_N⟩ = π ⟨k, hk_lt_N⟩ := by
+            simp [π', Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne hne_p hne_q]
+          have hidx : (p : ℕ) + 1 + (m + 1) = k + 1 := by omega
+          rw [hidx, hW_succ π' k hk_lt_N, hW_succ π k hk_lt_N, hπk]
+          have hd : W π' k + η • (Fs (π ⟨k, hk_lt_N⟩) (X π' k) - Fs (π ⟨k, hk_lt_N⟩) θ₀) -
+              (W π k + η • (Fs (π ⟨k, hk_lt_N⟩) (X π k) - Fs (π ⟨k, hk_lt_N⟩) θ₀)) =
+              (W π' k - W π k) + η • (Fs (π ⟨k, hk_lt_N⟩) (X π' k) - Fs (π ⟨k, hk_lt_N⟩) (X π k)) := by
+            simp only [smul_sub]; abel
+          rw [hd]
+          have hstep : η * ‖Fs (π ⟨k, hk_lt_N⟩) (X π' k) - Fs (π ⟨k, hk_lt_N⟩) (X π k)‖ ≤
+              L₁ * K₁ * η ^ 2 := by
+            have h1 := hF_lip _ _ (hX_ball π' k hk_lt_N.le) _ (hX_ball π k hk_lt_N.le)
+            have h2 := hmid_X_K1 k (by omega) hk_lt_q.le
+            nlinarith
+          calc ‖(W π' k - W π k) + η • (Fs (π ⟨k, hk_lt_N⟩) (X π' k) - Fs (π ⟨k, hk_lt_N⟩) (X π k))‖
+              ≤ ‖W π' k - W π k‖ + η * ‖Fs (π ⟨k, hk_lt_N⟩) (X π' k) - Fs (π ⟨k, hk_lt_N⟩) (X π k)‖ := by
+                simpa [norm_smul, Real.norm_of_nonneg hη_pos.le] using norm_add_le _ _
+            _ ≤ (2 * L₁ * M * h * η + (m : ℝ) * (L₁ * K₁ * η ^ 2)) + L₁ * K₁ * η ^ 2 :=
+                add_le_add (ih (by omega)) hstep
+            _ = 2 * L₁ * M * h * η + ((m + 1 : ℕ) : ℝ) * (L₁ * K₁ * η ^ 2) := by push_cast; ring
+    have hmid_W_Kw1 : ∀ k, (p : ℕ) + 1 ≤ k → k ≤ (q : ℕ) → ‖W π' k - W π k‖ ≤ Kw1 * (h * η) := by
+      intro k hk1 hk2
+      set m := k - ((p : ℕ) + 1)
+      have hkm : k = (p : ℕ) + 1 + m := by omega
+      have hm_h : (m : ℝ) * η ≤ h := by
+        have h1 : (m : ℝ) ≤ (N : ℝ) := by exact_mod_cast (by omega : m ≤ N)
+        calc (m : ℝ) * η ≤ (N : ℝ) * η := mul_le_mul_of_nonneg_right h1 hη_pos.le
+          _ = h := hNη
+      rw [hkm]
+      calc ‖W π' ((p : ℕ) + 1 + m) - W π ((p : ℕ) + 1 + m)‖
+          ≤ 2 * L₁ * M * h * η + (m : ℝ) * (L₁ * K₁ * η ^ 2) := hmid_W m (by omega)
+        _ = 2 * L₁ * M * h * η + L₁ * K₁ * ((m : ℝ) * η) * η := by ring
+        _ ≤ 2 * L₁ * M * h * η + L₁ * K₁ * h * η := by
+            have : 0 ≤ L₁ * K₁ * η := by positivity
+            nlinarith
+        _ = Kw1 * (h * η) := by dsimp only [Kw1, K₁]; ring
+    have hmid_Z : ∀ m : ℕ, (p : ℕ) + 1 + m ≤ (q : ℕ) →
+        ‖Z π' ((p : ℕ) + 1 + m) - Z π ((p : ℕ) + 1 + m)‖ ≤
+          K2 * (h ^ 2 * η) + (m : ℝ) * (Kz_mid * (h * η ^ 2)) := by
+      intro m hm
+      induction m with
+      | zero =>
+          simp only [add_zero, Nat.cast_zero, zero_mul]
+          have hpN : (p : ℕ) < N := p.isLt
+          have hπp : π' ⟨(p : ℕ), hpN⟩ = π q := by simp [π', Equiv.trans_apply]
+          have hπp0 : π ⟨(p : ℕ), hpN⟩ = π p := by simp
+          rw [hZ_succ π' p hpN, hZ_succ π p hpN, hpre_p.2.2, hpre_p.2.1, hpre_p.1, hπp, hπp0]
+          have hd : Z π p + η • (fderiv ℝ (Fs (π q)) θ₀ (W π p) + rem (π q) (X π p - θ₀)) -
+              (Z π p + η • (fderiv ℝ (Fs (π p)) θ₀ (W π p) + rem (π p) (X π p - θ₀))) =
+              η • ((fderiv ℝ (Fs (π q)) θ₀ (W π p) + rem (π q) (X π p - θ₀)) -
+                   (fderiv ℝ (Fs (π p)) θ₀ (W π p) + rem (π p) (X π p - θ₀))) := by
+            rw [smul_sub]; abel
+          rw [hd, norm_smul, Real.norm_of_nonneg hη_pos.le]
+          have hsub := (norm_sub_le _ _).trans
+            (add_le_add (hZterm_norm π (π q) p hpN.le) (hZterm_norm π (π p) p hpN.le))
+          have : η * (2 * ((L₁ ^ 2 * M + L₂ * M ^ 2) * h ^ 2)) = K2 * (h ^ 2 * η) := by
+            dsimp only [K2]; ring
+          nlinarith
+      | succ m ih =>
+          set k := (p : ℕ) + 1 + m
+          have hk_lt_q : k < (q : ℕ) := by omega
+          have hk_lt_N : k < N := lt_trans hk_lt_q q.isLt
+          have hne_p : (⟨k, hk_lt_N⟩ : Fin N) ≠ p := fun h => by
+            have := congrArg Fin.val h; omega
+          have hne_q : (⟨k, hk_lt_N⟩ : Fin N) ≠ q := fun h => by
+            have := congrArg Fin.val h; omega
+          have hπk : π' ⟨k, hk_lt_N⟩ = π ⟨k, hk_lt_N⟩ := by
+            simp [π', Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne hne_p hne_q]
+          have hidx : (p : ℕ) + 1 + (m + 1) = k + 1 := by omega
+          rw [hidx, hZ_succ π' k hk_lt_N, hZ_succ π k hk_lt_N, hπk]
+          set i := π ⟨k, hk_lt_N⟩
+          have hd : Z π' k + η • (fderiv ℝ (Fs i) θ₀ (W π' k) + rem i (X π' k - θ₀)) -
+              (Z π k + η • (fderiv ℝ (Fs i) θ₀ (W π k) + rem i (X π k - θ₀))) =
+              (Z π' k - Z π k) +
+              η • (fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
+                   (rem i (X π' k - θ₀) - rem i (X π k - θ₀))) := by
+            rw [map_sub]; simp only [smul_add, smul_sub]; abel
+          rw [hd]
+          have ht1 : ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k)‖ ≤ L₁ * Kw1 * (h * η) := by
+            calc ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k)‖
+                ≤ ‖fderiv ℝ (Fs i) θ₀‖ * ‖W π' k - W π k‖ := (fderiv ℝ (Fs i) θ₀).le_opNorm _
+              _ ≤ L₁ * (Kw1 * (h * η)) :=
+                  mul_le_mul (hDF_bd i θ₀ hθ₀) (hmid_W_Kw1 k (by omega) hk_lt_q.le)
+                    (norm_nonneg _) hL₁
+              _ = L₁ * Kw1 * (h * η) := by ring
+          have ht2 : ‖rem i (X π' k - θ₀) - rem i (X π k - θ₀)‖ ≤ L₂ * M * K₁ * (h * η) := by
+            have hrl := hrem_lip i (X π' k) (hX_ball π' k hk_lt_N.le)
+              (X π k) (hX_ball π k hk_lt_N.le)
+            have hmax : max ‖X π' k - θ₀‖ ‖X π k - θ₀‖ ≤ M * h :=
+              max_le (hX_Mh π' k hk_lt_N.le) (hX_Mh π k hk_lt_N.le)
+            have hxd := hmid_X_K1 k (by omega) hk_lt_q.le
+            calc ‖rem i (X π' k - θ₀) - rem i (X π k - θ₀)‖
+                ≤ L₂ * max ‖X π' k - θ₀‖ ‖X π k - θ₀‖ * ‖X π' k - X π k‖ := hrl
+              _ ≤ L₂ * (M * h) * (K₁ * η) :=
+                  mul_le_mul (mul_le_mul_of_nonneg_left hmax hL₂) hxd (norm_nonneg _) (by positivity)
+              _ = L₂ * M * K₁ * (h * η) := by ring
+          have hstep : η * ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
+              (rem i (X π' k - θ₀) - rem i (X π k - θ₀))‖ ≤ Kz_mid * (h * η ^ 2) := by
+            have hadd := (norm_add_le _ _).trans (add_le_add ht1 ht2)
+            have : η * (L₁ * Kw1 * (h * η) + L₂ * M * K₁ * (h * η)) = Kz_mid * (h * η ^ 2) := by
+              dsimp only [Kz_mid]; ring
+            nlinarith
+          calc ‖(Z π' k - Z π k) + η • (fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
+                  (rem i (X π' k - θ₀) - rem i (X π k - θ₀)))‖
+              ≤ ‖Z π' k - Z π k‖ + η * ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
+                  (rem i (X π' k - θ₀) - rem i (X π k - θ₀))‖ := by
+                simpa [norm_smul, Real.norm_of_nonneg hη_pos.le] using norm_add_le _ _
+            _ ≤ (K2 * (h ^ 2 * η) + (m : ℝ) * (Kz_mid * (h * η ^ 2))) + Kz_mid * (h * η ^ 2) :=
+                add_le_add (ih (by omega)) hstep
+            _ = K2 * (h ^ 2 * η) + ((m + 1 : ℕ) : ℝ) * (Kz_mid * (h * η ^ 2)) := by push_cast; ring
+    have hq_W : ‖W π' q - W π q‖ ≤ Kw1 * (h * η) := hmid_W_Kw1 q (by omega) le_rfl
+    have hq_Z : ‖Z π' q - Z π q‖ ≤ (K2 + Kz_mid) * (h ^ 2 * η) := by
+      set m := (q : ℕ) - ((p : ℕ) + 1)
+      have hqm : (q : ℕ) = (p : ℕ) + 1 + m := by omega
+      have hm_h : (m : ℝ) * η ≤ h := by
+        have h1 : (m : ℝ) ≤ (N : ℝ) := by exact_mod_cast (by omega : m ≤ N)
+        calc (m : ℝ) * η ≤ (N : ℝ) * η := mul_le_mul_of_nonneg_right h1 hη_pos.le
+          _ = h := hNη
+      rw [hqm]
+      calc ‖Z π' ((p : ℕ) + 1 + m) - Z π ((p : ℕ) + 1 + m)‖
+          ≤ K2 * (h ^ 2 * η) + (m : ℝ) * (Kz_mid * (h * η ^ 2)) := hmid_Z m (by omega)
+        _ = K2 * (h ^ 2 * η) + Kz_mid * h * ((m : ℝ) * η) * η := by ring
+        _ ≤ K2 * (h ^ 2 * η) + Kz_mid * h * h * η := by
+            have : 0 ≤ Kz_mid * h * η := by positivity
+            nlinarith
+        _ = (K2 + Kz_mid) * (h ^ 2 * η) := by ring
+    -- Phase 3: step q → q + 1
+    have hqN : (q : ℕ) < N := q.isLt
+    have hπq : π' ⟨(q : ℕ), hqN⟩ = π p := by simp [π', Equiv.trans_apply]
+    have hπq0 : π ⟨(q : ℕ), hqN⟩ = π q := by simp
+    have hq1_W : ‖W π' ((q : ℕ) + 1) - W π ((q : ℕ) + 1)‖ ≤
+        2 * L₁ * M * (2 + eL) * (h * η) := by
+      rw [hW_succ π' q hqN, hW_succ π q hqN, hπq, hπq0]
+      have hd : W π' q + η • (Fs (π p) (X π' q) - Fs (π p) θ₀) -
+          (W π q + η • (Fs (π q) (X π q) - Fs (π q) θ₀)) =
+          (W π' q - W π q) +
+          η • ((Fs (π p) (X π' q) - Fs (π p) θ₀) - (Fs (π q) (X π q) - Fs (π q) θ₀)) := by
+        rw [smul_sub]; abel
+      rw [hd]
+      have hp1 : ‖Fs (π p) (X π' q) - Fs (π p) θ₀‖ ≤ L₁ * (M * h) :=
+        (hF_lip _ _ (hX_ball π' q hqN.le) θ₀ hθ₀).trans
+          (mul_le_mul_of_nonneg_left (hX_Mh π' q hqN.le) hL₁)
+      have hq1 : ‖Fs (π q) (X π q) - Fs (π q) θ₀‖ ≤ L₁ * (M * h) :=
+        (hF_lip _ _ (hX_ball π q hqN.le) θ₀ hθ₀).trans
+          (mul_le_mul_of_nonneg_left (hX_Mh π q hqN.le) hL₁)
+      have hsub := (norm_sub_le _ _).trans (add_le_add hp1 hq1)
+      have hbound : ‖(W π' q - W π q) +
+          η • ((Fs (π p) (X π' q) - Fs (π p) θ₀) - (Fs (π q) (X π q) - Fs (π q) θ₀))‖ ≤
+          Kw1 * (h * η) + η * (2 * (L₁ * (M * h))) := by
+        refine (norm_add_le _ _).trans (add_le_add hq_W ?_)
+        rw [norm_smul, Real.norm_of_nonneg hη_pos.le]
+        exact mul_le_mul_of_nonneg_left hsub hη_pos.le
+      have heq : Kw1 * (h * η) + η * (2 * (L₁ * (M * h))) = 2 * L₁ * M * (2 + eL) * (h * η) := by
+        dsimp only [Kw1]; ring
+      linarith
+    have hq1_Z : ‖Z π' ((q : ℕ) + 1) - Z π ((q : ℕ) + 1)‖ ≤
+        (2 * K2 + Kz_mid) * (h ^ 2 * η) := by
+      rw [hZ_succ π' q hqN, hZ_succ π q hqN, hπq, hπq0]
+      have hd : Z π' q + η • (fderiv ℝ (Fs (π p)) θ₀ (W π' q) + rem (π p) (X π' q - θ₀)) -
+          (Z π q + η • (fderiv ℝ (Fs (π q)) θ₀ (W π q) + rem (π q) (X π q - θ₀))) =
+          (Z π' q - Z π q) +
+          η • ((fderiv ℝ (Fs (π p)) θ₀ (W π' q) + rem (π p) (X π' q - θ₀)) -
+               (fderiv ℝ (Fs (π q)) θ₀ (W π q) + rem (π q) (X π q - θ₀))) := by
+        rw [smul_sub]; abel
+      rw [hd]
+      have hsub := (norm_sub_le _ _).trans
+        (add_le_add (hZterm_norm π' (π p) q hqN.le) (hZterm_norm π (π q) q hqN.le))
+      have hbound : ‖(Z π' q - Z π q) +
+          η • ((fderiv ℝ (Fs (π p)) θ₀ (W π' q) + rem (π p) (X π' q - θ₀)) -
+               (fderiv ℝ (Fs (π q)) θ₀ (W π q) + rem (π q) (X π q - θ₀)))‖ ≤
+          (K2 + Kz_mid) * (h ^ 2 * η) + η * (2 * ((L₁ ^ 2 * M + L₂ * M ^ 2) * h ^ 2)) := by
+        refine (norm_add_le _ _).trans (add_le_add hq_Z ?_)
+        rw [norm_smul, Real.norm_of_nonneg hη_pos.le]
+        exact mul_le_mul_of_nonneg_left hsub hη_pos.le
+      have heq : (K2 + Kz_mid) * (h ^ 2 * η) + η * (2 * ((L₁ ^ 2 * M + L₂ * M ^ 2) * h ^ 2)) =
+          (2 * K2 + Kz_mid) * (h ^ 2 * η) := by dsimp only [K2]; ring
+      linarith
+    -- Phase 4: q + 1 ≤ k ≤ N, S1 coincides so X' - X = W' - W
+    have hpost_XW : ∀ k, (q : ℕ) < k → X π' k - X π k = W π' k - W π k := by
+      intro k hk
+      have hs : S1 π' k = S1 π k := eulerS1_swap_eq_of_le_or_gt Fs π η θ₀ hpq (Or.inr hk)
+      dsimp only [W]; rw [hs]; abel
+    have hpost_W : ∀ m : ℕ, (q : ℕ) + 1 + m ≤ N →
+        ‖W π' ((q : ℕ) + 1 + m) - W π ((q : ℕ) + 1 + m)‖ ≤
+          2 * L₁ * M * (2 + eL) * (h * η) * Real.exp (L₁ * (m : ℝ) * η) := by
+      intro m hm
+      induction m with
+      | zero => simpa using hq1_W
+      | succ m ih =>
+          set k := (q : ℕ) + 1 + m
+          have hk_lt_N : k < N := by omega
+          have hne_p : (⟨k, hk_lt_N⟩ : Fin N) ≠ p := fun h => by
+            have := congrArg Fin.val h; have : (p : ℕ) < (q : ℕ) := hpq; omega
+          have hne_q : (⟨k, hk_lt_N⟩ : Fin N) ≠ q := fun h => by
+            have := congrArg Fin.val h; omega
+          have hπk : π' ⟨k, hk_lt_N⟩ = π ⟨k, hk_lt_N⟩ := by
+            simp [π', Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne hne_p hne_q]
+          have hidx : (q : ℕ) + 1 + (m + 1) = k + 1 := by omega
+          rw [hidx, hW_succ π' k hk_lt_N, hW_succ π k hk_lt_N, hπk]
+          have hd : W π' k + η • (Fs (π ⟨k, hk_lt_N⟩) (X π' k) - Fs (π ⟨k, hk_lt_N⟩) θ₀) -
+              (W π k + η • (Fs (π ⟨k, hk_lt_N⟩) (X π k) - Fs (π ⟨k, hk_lt_N⟩) θ₀)) =
+              (W π' k - W π k) + η • (Fs (π ⟨k, hk_lt_N⟩) (X π' k) - Fs (π ⟨k, hk_lt_N⟩) (X π k)) := by
+            simp only [smul_sub]; abel
+          rw [hd]
+          have hxw : ‖X π' k - X π k‖ = ‖W π' k - W π k‖ := by
+            rw [hpost_XW k (by omega)]
+          calc ‖(W π' k - W π k) + η • (Fs (π ⟨k, hk_lt_N⟩) (X π' k) - Fs (π ⟨k, hk_lt_N⟩) (X π k))‖
+              ≤ ‖W π' k - W π k‖ + η * (L₁ * ‖W π' k - W π k‖) := by
+                refine (norm_add_le _ _).trans (add_le_add_left ?_ _)
+                rw [norm_smul, Real.norm_of_nonneg hη_pos.le, ← hxw]
+                exact mul_le_mul_of_nonneg_left
+                  (hF_lip _ _ (hX_ball π' k hk_lt_N.le) _ (hX_ball π k hk_lt_N.le)) hη_pos.le
+            _ = (1 + L₁ * η) * ‖W π' k - W π k‖ := by ring
+            _ ≤ Real.exp (L₁ * η) * (2 * L₁ * M * (2 + eL) * (h * η) * Real.exp (L₁ * (m : ℝ) * η)) :=
+                mul_le_mul one_add_le_exp_mul (ih (by omega)) (norm_nonneg _) (Real.exp_pos _).le
+            _ = 2 * L₁ * M * (2 + eL) * (h * η) * Real.exp (L₁ * ((m + 1 : ℕ) : ℝ) * η) := by
+                have he : Real.exp (L₁ * η) * Real.exp (L₁ * (m : ℝ) * η) =
+                    Real.exp (L₁ * ((m + 1 : ℕ) : ℝ) * η) := by
+                  rw [← Real.exp_add]; congr 1; push_cast; ring
+                linarith [he]
+    have hpost_W_bound : ∀ k, (q : ℕ) + 1 ≤ k → k ≤ N → ‖W π' k - W π k‖ ≤ Kw_post * (h * η) := by
+      intro k hk1 hk2
+      set m := k - ((q : ℕ) + 1)
+      have hkm : k = (q : ℕ) + 1 + m := by omega
+      have hm_le : (m : ℝ) * η ≤ 1 := by
+        have h1 : (m : ℝ) ≤ (N : ℝ) := by exact_mod_cast (by omega : m ≤ N)
+        calc (m : ℝ) * η ≤ (N : ℝ) * η := mul_le_mul_of_nonneg_right h1 hη_pos.le
+          _ = h := hNη
+          _ ≤ 1 := hh_one
+      rw [hkm]
+      calc ‖W π' ((q : ℕ) + 1 + m) - W π ((q : ℕ) + 1 + m)‖
+          ≤ 2 * L₁ * M * (2 + eL) * (h * η) * Real.exp (L₁ * (m : ℝ) * η) := hpost_W m (by omega)
+        _ ≤ 2 * L₁ * M * (2 + eL) * (h * η) * eL :=
+            mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by nlinarith)) (by positivity)
+        _ = Kw_post * (h * η) := by dsimp only [Kw_post]; ring
+    have hpost_Z : ∀ m : ℕ, (q : ℕ) + 1 + m ≤ N →
+        ‖Z π' ((q : ℕ) + 1 + m) - Z π ((q : ℕ) + 1 + m)‖ ≤
+          (2 * K2 + Kz_mid) * (h ^ 2 * η) + (m : ℝ) * (Kz_post * (h * η ^ 2)) := by
+      intro m hm
+      induction m with
+      | zero => simpa using hq1_Z
+      | succ m ih =>
+          set k := (q : ℕ) + 1 + m
+          have hk_lt_N : k < N := by omega
+          have hne_p : (⟨k, hk_lt_N⟩ : Fin N) ≠ p := fun h => by
+            have := congrArg Fin.val h; have : (p : ℕ) < (q : ℕ) := hpq; omega
+          have hne_q : (⟨k, hk_lt_N⟩ : Fin N) ≠ q := fun h => by
+            have := congrArg Fin.val h; omega
+          have hπk : π' ⟨k, hk_lt_N⟩ = π ⟨k, hk_lt_N⟩ := by
+            simp [π', Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne hne_p hne_q]
+          have hidx : (q : ℕ) + 1 + (m + 1) = k + 1 := by omega
+          rw [hidx, hZ_succ π' k hk_lt_N, hZ_succ π k hk_lt_N, hπk]
+          set i := π ⟨k, hk_lt_N⟩
+          have hd : Z π' k + η • (fderiv ℝ (Fs i) θ₀ (W π' k) + rem i (X π' k - θ₀)) -
+              (Z π k + η • (fderiv ℝ (Fs i) θ₀ (W π k) + rem i (X π k - θ₀))) =
+              (Z π' k - Z π k) +
+              η • (fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
+                   (rem i (X π' k - θ₀) - rem i (X π k - θ₀))) := by
+            rw [map_sub]; simp only [smul_add, smul_sub]; abel
+          rw [hd]
+          have hwk := hpost_W_bound k (by omega) hk_lt_N.le
+          have hxk : ‖X π' k - X π k‖ ≤ Kw_post * (h * η) := by
+            rw [hpost_XW k (by omega)]; exact hwk
+          have ht1 : ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k)‖ ≤ L₁ * (Kw_post * (h * η)) :=
+            ((fderiv ℝ (Fs i) θ₀).le_opNorm _).trans
+              (mul_le_mul (hDF_bd i θ₀ hθ₀) hwk (norm_nonneg _) hL₁)
+          have ht2 : ‖rem i (X π' k - θ₀) - rem i (X π k - θ₀)‖ ≤ L₂ * M * (Kw_post * (h * η)) := by
+            have hrl := hrem_lip i (X π' k) (hX_ball π' k hk_lt_N.le)
+              (X π k) (hX_ball π k hk_lt_N.le)
+            have hmax : max ‖X π' k - θ₀‖ ‖X π k - θ₀‖ ≤ M := by
+              have h1 := hX_Mh π' k hk_lt_N.le
+              have h2 := hX_Mh π k hk_lt_N.le
+              exact max_le (by nlinarith) (by nlinarith)
+            exact hrl.trans (mul_le_mul (mul_le_mul_of_nonneg_left hmax hL₂) hxk
+              (norm_nonneg _) (by positivity))
+          have hstep : η * ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
+              (rem i (X π' k - θ₀) - rem i (X π k - θ₀))‖ ≤ Kz_post * (h * η ^ 2) := by
+            have hadd := (norm_add_le _ _).trans (add_le_add ht1 ht2)
+            have heq : η * (L₁ * (Kw_post * (h * η)) + L₂ * M * (Kw_post * (h * η))) =
+                Kz_post * (h * η ^ 2) := by dsimp only [Kz_post]; ring
+            nlinarith
+          calc ‖(Z π' k - Z π k) + η • (fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
+                  (rem i (X π' k - θ₀) - rem i (X π k - θ₀)))‖
+              ≤ ‖Z π' k - Z π k‖ + η * ‖fderiv ℝ (Fs i) θ₀ (W π' k - W π k) +
+                  (rem i (X π' k - θ₀) - rem i (X π k - θ₀))‖ := by
+                simpa [norm_smul, Real.norm_of_nonneg hη_pos.le] using norm_add_le _ _
+            _ ≤ ((2 * K2 + Kz_mid) * (h ^ 2 * η) + (m : ℝ) * (Kz_post * (h * η ^ 2))) +
+                Kz_post * (h * η ^ 2) := add_le_add (ih (by omega)) hstep
+            _ = (2 * K2 + Kz_mid) * (h ^ 2 * η) + ((m + 1 : ℕ) : ℝ) * (Kz_post * (h * η ^ 2)) := by
+                push_cast; ring
+    have hXN_diff : ‖X π' N - X π N‖ ≤ Kw_post * (h * η) := by
+      rw [hpost_XW N q.isLt]; exact hpost_W_bound N (by omega) le_rfl
+    have hZN_diff : ‖Z π' N - Z π N‖ ≤ Kz * (h ^ 2 * η) := by
+      set m := N - ((q : ℕ) + 1)
+      have hNm : N = (q : ℕ) + 1 + m := by omega
+      have hm_h : (m : ℝ) * η ≤ h := by
+        have h1 : (m : ℝ) ≤ (N : ℝ) := by exact_mod_cast (by omega : m ≤ N)
+        calc (m : ℝ) * η ≤ (N : ℝ) * η := mul_le_mul_of_nonneg_right h1 hη_pos.le
+          _ = h := hNη
+      rw [hNm]
+      calc ‖Z π' ((q : ℕ) + 1 + m) - Z π ((q : ℕ) + 1 + m)‖
+          ≤ (2 * K2 + Kz_mid) * (h ^ 2 * η) + (m : ℝ) * (Kz_post * (h * η ^ 2)) :=
+            hpost_Z m (by omega)
+        _ = (2 * K2 + Kz_mid) * (h ^ 2 * η) + Kz_post * h * ((m : ℝ) * η) * η := by ring
+        _ ≤ (2 * K2 + Kz_mid) * (h ^ 2 * η) + Kz_post * h * h * η := by
+            have : 0 ≤ Kz_post * h * η := by positivity
+            nlinarith
+        _ = Kz * (h ^ 2 * η) := by dsimp only [Kz]; ring
+    have h1 : |fderiv ℝ g θ₀ (Z π' N - Z π N)| ≤ G₁ * Kz * (h ^ 2 * η) := by
+      have := ((fderiv ℝ g θ₀).le_opNorm (Z π' N - Z π N)).trans
+        (mul_le_mul (hDg_bd θ₀ hθ₀) hZN_diff (norm_nonneg _) hG₁)
+      simpa [Real.norm_eq_abs, mul_assoc] using this
+    have h2 : |H (X π' N) - H (X π N)| ≤ G₂ * M * Kw_post * (h ^ 2 * η) := by
+      have hhl := hH_lip (X π' N) (hX_ball π' N le_rfl) (X π N) (hX_ball π N le_rfl)
+      have hmax : max ‖X π' N - θ₀‖ ‖X π N - θ₀‖ ≤ M * h :=
+        max_le (hX_Mh π' N le_rfl) (hX_Mh π N le_rfl)
+      calc |H (X π' N) - H (X π N)|
+          ≤ G₂ * max ‖X π' N - θ₀‖ ‖X π N - θ₀‖ * ‖X π' N - X π N‖ := hhl
+        _ ≤ G₂ * (M * h) * (Kw_post * (h * η)) :=
+            mul_le_mul (mul_le_mul_of_nonneg_left hmax hG₂) hXN_diff (norm_nonneg _) (by positivity)
+        _ = G₂ * M * Kw_post * (h ^ 2 * η) := by ring
+    have hsub : f π' - f π = fderiv ℝ g θ₀ (Z π' N - Z π N) + (H (X π' N) - H (X π N)) := by
+      dsimp only [f]; rw [map_sub]; ring
+    rw [hsub]
+    have htri := (abs_add_le _ _).trans (add_le_add h1 h2)
+    have hη_eq : h ^ 2 * η = h ^ 3 / (N : ℝ) := by dsimp only [η]; ring
+    rw [hη_eq] at htri
+    linarith [show G₁ * Kz * (h ^ 3 / (N : ℝ)) + G₂ * M * Kw_post * (h ^ 3 / (N : ℝ)) =
+      Kf * (h ^ 3 / (N : ℝ)) by dsimp only [Kf]; ring]
+  -- Symmetrize transposition bound for all p, q : Fin N
+  have hf_swap : ∀ (π : Equiv.Perm (Fin N)) (p q : Fin N),
+      |f ((Equiv.swap p q).trans π) - f π| ≤ Kf * (h ^ 3 / (N : ℝ)) := by
+    intro π p q
+    rcases lt_trichotomy p q with hpq | hpq | hpq
+    · exact hf_swap_lt π p q hpq
+    · subst hpq
+      simp only [Equiv.swap_self, Equiv.refl_trans, sub_self, abs_zero]
+      positivity
+    · rw [Equiv.swap_comm]
+      exact hf_swap_lt π q p hpq
+  -- Step 3: Exact decomposition Δ π = U π + Err π
+  let U : Equiv.Perm (Fin N) → ℝ := fun π => (η ^ 2) * orderedPairSum bij π
+  let Err : Equiv.Perm (Fin N) → ℝ := fun π => f π - f (revOrder π)
+  have hΔ_eq : ∀ π : Equiv.Perm (Fin N), Δ π = U π + Err π := by
+    intro π
+    dsimp only [Δ]
+    rw [← eulerIter_N_eq_eulerEpoch Fs π η θ₀, ← eulerIter_N_eq_eulerEpoch Fs (revOrder π) η θ₀]
+    change g (X π N) - g (X (revOrder π) N) = U π + Err π
+    have hX_split : ∀ σ : Equiv.Perm (Fin N),
+        X σ N - θ₀ = S1 σ N + C2 σ N + Z σ N := fun σ => by dsimp only [Z, W]; abel
+    have hdg_split : g (X π N) - g (X (revOrder π) N) =
+        fderiv ℝ g θ₀ (X π N - X (revOrder π) N) + (H (X π N) - H (X (revOrder π) N)) := by
+      dsimp only [H]; rw [map_sub]; ring
+    have hx_diff : X π N - X (revOrder π) N =
+        (C2 π N - C2 (revOrder π) N) + (Z π N - Z (revOrder π) N) := by
+      have h1 := hX_split π
+      have h2 := hX_split (revOrder π)
+      have hs : S1 π N = S1 (revOrder π) N := by
+        dsimp only [S1]; rw [eulerS1_N_eq_sum, eulerS1_N_eq_sum]
+      calc X π N - X (revOrder π) N = (X π N - θ₀) - (X (revOrder π) N - θ₀) := by abel
+        _ = (S1 π N + C2 π N + Z π N) - (S1 (revOrder π) N + C2 (revOrder π) N + Z (revOrder π) N) := by
+            rw [h1, h2]
+        _ = (C2 π N - C2 (revOrder π) N) + (Z π N - Z (revOrder π) N) := by rw [hs]; abel
+    have hU_eq : fderiv ℝ g θ₀ (C2 π N - C2 (revOrder π) N) = U π := by
+      dsimp only [C2, U, orderedPairSum]
+      rw [eulerC2_N_sub_rev, map_smul, smul_eq_mul, map_sum]
+      congr 1
+      refine Finset.sum_congr rfl fun a _ => ?_
+      rw [map_sum]
+      refine Finset.sum_congr rfl fun c _ => ?_
+      by_cases hac : a < c <;> simp [hac, bij]
+    rw [hdg_split, hx_diff, map_add, hU_eq]
+    dsimp only [Err, f]
+    rw [map_sub]
+    ring
+  -- Step 4: Exact expectation of U² and upper bound Ku * (h⁴ / N)
+  have hbij_anti : ∀ i j : Fin N, bij j i = -bij i j := by
+    intro i j
+    dsimp only [bij, lieBracket]
+    rw [← map_neg]
+    congr 1; abel
+  have hU_exp : permUnifExpect N (fun π => (U π) ^ 2) =
+      (h ^ 4 / (3 * (N : ℝ) ^ 4)) *
+        ((∑ i : Fin N, ∑ j : Fin N, if i < j then (bij i j) ^ 2 else 0) +
+         (∑ i : Fin N, (∑ j : Fin N, bij i j) ^ 2)) := by
+    have hsq : ∀ π, (U π) ^ 2 = (η ^ 4) * (orderedPairSum bij π) ^ 2 := fun π => by
+      dsimp only [U]; ring
+    unfold permUnifExpect
+    simp_rw [hsq, ← Finset.mul_sum]
+    have he := perm_orderedPairSum_sq_expect hbij_anti
+    unfold permUnifExpect at he
+    have h1 : (Fintype.card (Equiv.Perm (Fin N)) : ℝ)⁻¹ *
+          (η ^ 4 * ∑ π, (orderedPairSum bij π) ^ 2) =
+        η ^ 4 * ((Fintype.card (Equiv.Perm (Fin N)) : ℝ)⁻¹ * ∑ π, (orderedPairSum bij π) ^ 2) := by ring
+    rw [h1, he]
+    dsimp only [η]
+    ring
+  set B : ℝ := 2 * G₁ * L₁ * M
+  have hbij_bd : ∀ i j : Fin N, |bij i j| ≤ B := by
+    intro i j
+    have hbr : ‖lieBracket (Fs i) (Fs j) θ₀‖ ≤ 2 * L₁ * M := by
+      dsimp only [lieBracket]
+      have h1 : ‖fderiv ℝ (Fs j) θ₀ (Fs i θ₀)‖ ≤ L₁ * M :=
+        ((fderiv ℝ (Fs j) θ₀).le_opNorm _).trans
+          (mul_le_mul (hDF_bd j θ₀ hθ₀) (hF_bd i θ₀ hθ₀) (norm_nonneg _) hL₁)
+      have h2 : ‖fderiv ℝ (Fs i) θ₀ (Fs j θ₀)‖ ≤ L₁ * M :=
+        ((fderiv ℝ (Fs i) θ₀).le_opNorm _).trans
+          (mul_le_mul (hDF_bd i θ₀ hθ₀) (hF_bd j θ₀ hθ₀) (norm_nonneg _) hL₁)
+      exact (norm_sub_le _ _).trans (by linarith)
+    calc |bij i j| = ‖fderiv ℝ g θ₀ (lieBracket (Fs i) (Fs j) θ₀)‖ := (Real.norm_eq_abs _).symm
+      _ ≤ ‖fderiv ℝ g θ₀‖ * ‖lieBracket (Fs i) (Fs j) θ₀‖ := (fderiv ℝ g θ₀).le_opNorm _
+      _ ≤ G₁ * (2 * L₁ * M) := mul_le_mul (hDg_bd θ₀ hθ₀) hbr (norm_nonneg _) hG₁
+      _ = B := by dsimp only [B]; ring
+  set Ku : ℝ := (2 / 3 : ℝ) * B ^ 2
+  have hU_le : permUnifExpect N (fun π => (U π) ^ 2) ≤ Ku * (h ^ 4 / (N : ℝ)) := by
+    rw [hU_exp]
+    have hs1 : (∑ i : Fin N, ∑ j : Fin N, if i < j then (bij i j) ^ 2 else 0) ≤
+        (N : ℝ) ^ 2 * B ^ 2 := by
+      calc (∑ i : Fin N, ∑ j : Fin N, if i < j then (bij i j) ^ 2 else 0)
+          ≤ ∑ _i : Fin N, ∑ _j : Fin N, B ^ 2 := by
+            refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
+            by_cases hij : i < j
+            · simp only [hij, ↓reduceIte]
+              have := pow_le_pow_left₀ (abs_nonneg _) (hbij_bd i j) 2
+              rwa [sq_abs] at this
+            · simp only [hij, ↓reduceIte]; positivity
+        _ = (N : ℝ) ^ 2 * B ^ 2 := by simp [sq, mul_assoc]
+    have hs2 : (∑ i : Fin N, (∑ j : Fin N, bij i j) ^ 2) ≤ (N : ℝ) ^ 3 * B ^ 2 := by
+      calc ∑ i : Fin N, (∑ j : Fin N, bij i j) ^ 2
+          ≤ ∑ _i : Fin N, ((N : ℝ) * B) ^ 2 := by
+            refine Finset.sum_le_sum fun i _ => ?_
+            have ha : |∑ j : Fin N, bij i j| ≤ (N : ℝ) * B := by
+              calc |∑ j : Fin N, bij i j| ≤ ∑ j : Fin N, |bij i j| :=
+                    Finset.abs_sum_le_sum_abs _ _
+                _ ≤ ∑ _j : Fin N, B := Finset.sum_le_sum fun j _ => hbij_bd i j
+                _ = (N : ℝ) * B := by simp
+            have := pow_le_pow_left₀ (abs_nonneg _) ha 2
+            rwa [sq_abs] at this
+        _ = (N : ℝ) ^ 3 * B ^ 2 := by simp; ring
+    have hN23 : (N : ℝ) ^ 2 ≤ (N : ℝ) ^ 3 := by
+      have h1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+      nlinarith
+    have hsum_le :
+        (∑ i : Fin N, ∑ j : Fin N, if i < j then (bij i j) ^ 2 else 0) +
+        (∑ i : Fin N, (∑ j : Fin N, bij i j) ^ 2) ≤ 2 * (N : ℝ) ^ 3 * B ^ 2 := by
+      nlinarith [sq_nonneg B]
+    have hfac_nn : 0 ≤ h ^ 4 / (3 * (N : ℝ) ^ 4) := by positivity
+    calc (h ^ 4 / (3 * (N : ℝ) ^ 4)) *
+            ((∑ i : Fin N, ∑ j : Fin N, if i < j then (bij i j) ^ 2 else 0) +
+             (∑ i : Fin N, (∑ j : Fin N, bij i j) ^ 2))
+        ≤ (h ^ 4 / (3 * (N : ℝ) ^ 4)) * (2 * (N : ℝ) ^ 3 * B ^ 2) :=
+          mul_le_mul_of_nonneg_left hsum_le hfac_nn
+      _ = Ku * (h ^ 4 / (N : ℝ)) := by dsimp only [Ku]; field_simp [hN_ne]; ring
+  -- Step 5: Variance bound on Err and AM-GM combination (zero sqrt!)
+  have hE_le : permUnifExpect N (fun π => (Err π) ^ 2) ≤ 4 * Kf ^ 2 * (h ^ 6 / (N : ℝ)) := by
+    have hv := perm_sub_rev_sq_expect_le_of_swap_bound (by positivity : 0 ≤ Kf * (h ^ 3 / (N : ℝ))) hf_swap
+    calc permUnifExpect N (fun π => (Err π) ^ 2)
+        ≤ 4 * (N : ℝ) * (Kf * (h ^ 3 / (N : ℝ))) ^ 2 := hv
+      _ = 4 * Kf ^ 2 * (h ^ 6 / (N : ℝ)) := by field_simp [hN_ne]; ring
+  have hdiff_eq :
+      permUnifExpect N (fun π => (Δ π) ^ 2) - permUnifExpect N (fun π => (U π) ^ 2) =
+      permUnifExpect N (fun π => 2 * U π * Err π + (Err π) ^ 2) := by
+    unfold permUnifExpect
+    rw [← mul_sub, ← Finset.sum_sub_distrib]
+    congr 1
+    refine Finset.sum_congr rfl fun π _ => ?_
+    rw [hΔ_eq π]; ring
+  rw [← hU_exp, hdiff_eq]
+  have hcard_pos : (0 : ℝ) < (Fintype.card (Equiv.Perm (Fin N)) : ℝ) := by
+    exact_mod_cast Fintype.card_pos (α := Equiv.Perm (Fin N))
+  have hamgm : ∀ π : Equiv.Perm (Fin N),
+      |2 * U π * Err π + (Err π) ^ 2| ≤ h * (U π) ^ 2 + (h⁻¹ + 1) * (Err π) ^ 2 := by
+    intro π
+    have h1 : |2 * U π * Err π| ≤ h * (U π) ^ 2 + h⁻¹ * (Err π) ^ 2 := by
+      have hsq : 0 ≤ (h * |U π| - |Err π|) ^ 2 := sq_nonneg _
+      have hexp : 2 * |U π| * |Err π| ≤ h * (U π) ^ 2 + h⁻¹ * (Err π) ^ 2 := by
+        have hmul : 0 ≤ h⁻¹ * (h * |U π| - |Err π|) ^ 2 :=
+          mul_nonneg (inv_nonneg.mpr hh_pos.le) hsq
+        have hid : h⁻¹ * (h * |U π| - |Err π|) ^ 2 =
+            h * |U π| ^ 2 + h⁻¹ * |Err π| ^ 2 - 2 * |U π| * |Err π| := by
+          field_simp [hh_pos.ne']; ring
+        rw [hid, sq_abs, sq_abs] at hmul
+        linarith
+      calc |2 * U π * Err π| = 2 * |U π| * |Err π| := by
+            rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+        _ ≤ h * (U π) ^ 2 + h⁻¹ * (Err π) ^ 2 := hexp
+    calc |2 * U π * Err π + (Err π) ^ 2|
+        ≤ |2 * U π * Err π| + |(Err π) ^ 2| := abs_add_le _ _
+      _ = |2 * U π * Err π| + (Err π) ^ 2 := by rw [abs_of_nonneg (sq_nonneg _)]
+      _ ≤ h * (U π) ^ 2 + (h⁻¹ + 1) * (Err π) ^ 2 := by linarith
+  have habs_exp :
+      |permUnifExpect N (fun π => 2 * U π * Err π + (Err π) ^ 2)| ≤
+      h * permUnifExpect N (fun π => (U π) ^ 2) +
+      (h⁻¹ + 1) * permUnifExpect N (fun π => (Err π) ^ 2) := by
+    unfold permUnifExpect
+    rw [abs_mul, abs_of_pos (inv_pos.mpr hcard_pos)]
+    calc (Fintype.card (Equiv.Perm (Fin N)) : ℝ)⁻¹ * |∑ π, (2 * U π * Err π + (Err π) ^ 2)|
+        ≤ (Fintype.card (Equiv.Perm (Fin N)) : ℝ)⁻¹ * ∑ π, |2 * U π * Err π + (Err π) ^ 2| :=
+          mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)
+      _ ≤ (Fintype.card (Equiv.Perm (Fin N)) : ℝ)⁻¹ *
+            ∑ π, (h * (U π) ^ 2 + (h⁻¹ + 1) * (Err π) ^ 2) :=
+          mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun π _ => hamgm π) (by positivity)
+      _ = h * ((Fintype.card (Equiv.Perm (Fin N)) : ℝ)⁻¹ * ∑ π, (U π) ^ 2) +
+          (h⁻¹ + 1) * ((Fintype.card (Equiv.Perm (Fin N)) : ℝ)⁻¹ * ∑ π, (Err π) ^ 2) := by
+          rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]; ring
+  have hh6_le : h ^ 6 ≤ h ^ 5 := by
+    have : 0 ≤ h ^ 5 := by positivity
+    nlinarith
+  have h1_term : h * permUnifExpect N (fun π => (U π) ^ 2) ≤ Ku * (h ^ 5 / (N : ℝ)) := by
+    calc h * permUnifExpect N (fun π => (U π) ^ 2)
+        ≤ h * (Ku * (h ^ 4 / (N : ℝ))) := mul_le_mul_of_nonneg_left hU_le hh_pos.le
+      _ = Ku * (h ^ 5 / (N : ℝ)) := by ring
+  have h2_term : (h⁻¹ + 1) * permUnifExpect N (fun π => (Err π) ^ 2) ≤
+      8 * Kf ^ 2 * (h ^ 5 / (N : ℝ)) := by
+    calc (h⁻¹ + 1) * permUnifExpect N (fun π => (Err π) ^ 2)
+        ≤ (h⁻¹ + 1) * (4 * Kf ^ 2 * (h ^ 6 / (N : ℝ))) :=
+          mul_le_mul_of_nonneg_left hE_le (by positivity)
+      _ = 4 * Kf ^ 2 * (h ^ 5 / (N : ℝ)) + 4 * Kf ^ 2 * (h ^ 6 / (N : ℝ)) := by
+          field_simp [hh_pos.ne', hN_ne]; ring
+      _ ≤ 4 * Kf ^ 2 * (h ^ 5 / (N : ℝ)) + 4 * Kf ^ 2 * (h ^ 5 / (N : ℝ)) := by
+          have : 0 ≤ 4 * Kf ^ 2 / (N : ℝ) := by positivity
+          have : h ^ 6 / (N : ℝ) ≤ h ^ 5 / (N : ℝ) := div_le_div_of_nonneg_right hh6_le hN_pos.le
+          nlinarith [sq_nonneg Kf]
+      _ = 8 * Kf ^ 2 * (h ^ 5 / (N : ℝ)) := by ring
+  have hconst : stage2Const M L₁ L₂ G₁ G₂ = Ku + 8 * Kf ^ 2 := by
+    dsimp only [stage2Const, Ku, B, Kf, Kz, Kz_post, Kw_post, Kz_mid, K2, Kw1, K₁, eL]
+  rw [hconst]
+  linarith
+
+/-- **Theorem 9 (Flagship A35 Stage 2 — Projected Sub-Riemannian Holonomy Variance Bound)**:
+Connects `euler_epoch_transposition_remainder_bound` directly to smooth example-loss gradient fields
+`Fs i = lossGradField Φ (ℓ i)`, local nearest-point output-fiber projection `P`, kernel observable
+`q θ = ntk2 Φ θ a b`, and exact antisymmetric vertical holonomy coefficients
+`b_{ij} = -4 ⟪S_{θ₀}⁺(a, b), S_{θ₀}⁻(u_i, u_j)⟫`. -/
+theorem projected_epoch_order_variance_quantitative_bound
+    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    {N : ℕ} (hN : 1 ≤ N) {Φ : E → F} {P : E → E} {θ₀ : E}
+    (ℓ : Fin N → F → ℝ) (a b : F)
+    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
+    (hsurj : Function.Surjective (fderiv ℝ Φ θ₀))
+    (hℓ : ∀ i : Fin N, ContDiffAt ℝ 2 (ℓ i) (Φ θ₀))
+    (hP0 : P θ₀ = θ₀)
+    (hP_diff_0 : DifferentiableAt ℝ P θ₀)
+    (hP_mem : ∀ᶠ x in nhds θ₀, Φ (P x) = Φ θ₀)
+    (hP_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
+      Φ y = Φ θ₀ → ‖x - P x‖ ≤ ‖x - y‖)
+    {r M L₁ L₂ G₁ G₂ h : ℝ}
+    (hr : 0 < r) (hM : 0 ≤ M) (hL₁ : 0 ≤ L₁) (hL₂ : 0 ≤ L₂) (hG₁ : 0 ≤ G₁) (hG₂ : 0 ≤ G₂)
+    (hh_pos : 0 < h) (hh_le : h ≤ min 1 (r / (M + 1)))
+    (hF_diff : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, DifferentiableAt ℝ (lossGradField Φ (ℓ i)) x)
+    (hF_bd : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ‖lossGradField Φ (ℓ i) x‖ ≤ M)
+    (hDF_bd : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ‖fderiv ℝ (lossGradField Φ (ℓ i)) x‖ ≤ L₁)
+    (hDF_lip : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ∀ y ∈ Metric.ball θ₀ r,
+      ‖fderiv ℝ (lossGradField Φ (ℓ i)) x - fderiv ℝ (lossGradField Φ (ℓ i)) y‖ ≤ L₂ * ‖x - y‖)
+    (hg_diff : ∀ x ∈ Metric.ball θ₀ r, DifferentiableAt ℝ (fun z => ntk2 Φ (P z) a b) x)
+    (hDg_bd : ∀ x ∈ Metric.ball θ₀ r, ‖fderiv ℝ (fun z => ntk2 Φ (P z) a b) x‖ ≤ G₁)
+    (hDg_lip : ∀ x ∈ Metric.ball θ₀ r, ∀ y ∈ Metric.ball θ₀ r,
+      ‖fderiv ℝ (fun z => ntk2 Φ (P z) a b) x - fderiv ℝ (fun z => ntk2 Φ (P z) a b) y‖ ≤
+        G₂ * ‖x - y‖) :
+    let Fs : Fin N → E → E := fun i => lossGradField Φ (ℓ i)
+    let us : Fin N → F := fun i => -gradient (ℓ i) (Φ θ₀)
+    let bij : Fin N → Fin N → ℝ := fun i j => holonomyCoeff Φ θ₀ a b (us i) (us j)
+    let Δ : Equiv.Perm (Fin N) → ℝ := fun π =>
+      ntk2 Φ (P (eulerEpoch (permFields Fs π) (h / (N : ℝ)) θ₀)) a b -
+      ntk2 Φ (P (eulerEpoch (permFields Fs (revOrder π)) (h / (N : ℝ)) θ₀)) a b
+    |permUnifExpect N (fun π => (Δ π) ^ 2) -
+      (h ^ 4 / (3 * (N : ℝ) ^ 4)) *
+        ((∑ i : Fin N, ∑ j : Fin N, if i < j then (bij i j) ^ 2 else 0) +
+         (∑ i : Fin N, (∑ j : Fin N, bij i j) ^ 2))| ≤
+      stage2Const M L₁ L₂ G₁ G₂ * (h ^ 5 / (N : ℝ)) := by
+  intro Fs us bij Δ
+  let q : E → ℝ := fun x => ntk2 Φ x a b
+  let g : E → ℝ := fun x => q (P x)
+  have hq_diff : DifferentiableAt ℝ q (P θ₀) := by
+    rw [hP0]; exact (contDiffAt_ntk2 hΦ a b).differentiableAt (by norm_num)
+  have hDP : fderiv ℝ P θ₀ = (vertSpace Φ θ₀).starProjection :=
+    nearestPoint_fderiv_eq_vertProj hΦ hsurj hP0 hP_diff_0 hP_mem hP_min
+  have hDg_eq : fderiv ℝ g θ₀ = (fderiv ℝ q θ₀).comp (fderiv ℝ P θ₀) := by
+    have hfd := (hq_diff.hasFDerivAt.comp θ₀ hP_diff_0.hasFDerivAt).fderiv
+    simpa [g, hP0] using hfd
+  have hbij_eq : ∀ i j : Fin N, fderiv ℝ g θ₀ (lieBracket (Fs i) (Fs j) θ₀) = bij i j := by
+    intro i j
+    rw [hDg_eq, ContinuousLinearMap.comp_apply, hDP]
+    change fderiv ℝ q θ₀ (vertProj Φ θ₀ (lieBracket (lossGradField Φ (ℓ i))
+      (lossGradField Φ (ℓ j)) θ₀)) = bij i j
+    rw [lossGradField_vertProj_lieBracket hΦ (hℓ i) (hℓ j)]
+    have hmem : vertCouplingMinus Φ θ₀ (us i) (us j) ∈ vertSpace Φ θ₀ :=
+      (vertSpace Φ θ₀).smul_mem _
+        ((vertSpace Φ θ₀).sub_mem
+          (vertProj_mem_vertSpace Φ θ₀ _) (vertProj_mem_vertSpace Φ θ₀ _))
+    rw [map_smul, fderiv_ntk2_apply_eq_two_inner_vertCouplingPlus hΦ a b hmem,
+      smul_eq_mul, real_inner_comm]
+    dsimp only [bij, holonomyCoeff]
+    ring
+  have hmain := euler_epoch_transposition_remainder_bound hN hr hM hL₁ hL₂ hG₁ hG₂ hh_pos hh_le
+    hF_diff hF_bd hDF_bd hDF_lip hg_diff hDg_bd hDg_lip
+  simpa only [hbij_eq] using hmain
+
+/-- **Regression Witness for A35 Stage 2 (`O(h⁵ / N)` Non-Vacuity & Sharpness)**:
+On `ℝ³` with `F₀(x) = (1, 0, 0)`, `F₁(x) = (0, x₀, x₀²)`, `g(x) = x₁ + x₂`, `θ₀ = 0`, `r = 1`, `N = 2`:
+1. The exact reversal-variance difference equals `h⁴ / 16 + h⁵ / 16 + h⁶ / 64`, while the leading
+   holonomy prediction `(h⁴ / (3 · 2⁴)) (∑_{i<j} b_{ij}² + ∑_i (∑_j b_{ij})²)` equals **`h⁴ / 16`**
+   (showing the exact `Θ(h⁵)` remainder cannot be improved to `o(h⁵)`!);
+2. `euler_epoch_transposition_remainder_bound` holds with explicit bounds `(M, L₁, L₂, G₁, G₂) = (2, 3, 2, 2, 0)`
+   for ALL `0 < h ≤ 1/3`! -/
+theorem a35_stage2_sharpness_witness (h : ℝ) (hh_pos : 0 < h) (hh_le : h ≤ 1 / 3) :
+    let e0 : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 fun i => match i with | 0 => 1 | 1 => 0 | 2 => 0
+    let e1 : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 fun i => match i with | 0 => 0 | 1 => 1 | 2 => 0
+    let e2 : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 fun i => match i with | 0 => 0 | 1 => 0 | 2 => 1
+    let Fs : Fin 2 → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) := fun i x =>
+      match i with | 0 => e0 | 1 => x 0 • e1 + (x 0) ^ 2 • e2
+    let g : EuclideanSpace ℝ (Fin 3) → ℝ := fun x => x 1 + x 2
+    let θ₀ : EuclideanSpace ℝ (Fin 3) := 0
+    let bij : Fin 2 → Fin 2 → ℝ := fun i j => fderiv ℝ g θ₀ (lieBracket (Fs i) (Fs j) θ₀)
+    let Δ : Equiv.Perm (Fin 2) → ℝ := fun π =>
+      g (eulerEpoch (permFields Fs π) (h / 2) θ₀) -
+      g (eulerEpoch (permFields Fs (revOrder π)) (h / 2) θ₀)
+    permUnifExpect 2 (fun π => (Δ π) ^ 2) = h ^ 4 / 16 + h ^ 5 / 16 + h ^ 6 / 64 ∧
+    (h ^ 4 / (3 * (2 : ℝ) ^ 4)) *
+      ((∑ i : Fin 2, ∑ j : Fin 2, if i < j then (bij i j) ^ 2 else 0) +
+       (∑ i : Fin 2, (∑ j : Fin 2, bij i j) ^ 2)) = h ^ 4 / 16 ∧
+    |permUnifExpect 2 (fun π => (Δ π) ^ 2) - h ^ 4 / 16| ≤
+      stage2Const 2 3 2 2 0 * (h ^ 5 / 2) := by
+  intro e0 e1 e2 Fs g θ₀ bij Δ
+  let p0 : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ :=
+    LinearMap.toContinuousLinearMap
+      { toFun := fun x => x 0, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
+  let p1 : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ :=
+    LinearMap.toContinuousLinearMap
+      { toFun := fun x => x 1, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
+  let p2 : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ :=
+    LinearMap.toContinuousLinearMap
+      { toFun := fun x => x 2, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
+  have hDg_eq : ∀ x, fderiv ℝ g x = p1 + p2 := by
+    intro x
+    exact (p1.hasFDerivAt.add p2.hasFDerivAt).fderiv
+  have hDF0 : ∀ x, fderiv ℝ (Fs 0) x = 0 := fun x => (hasFDerivAt_const e0 x).fderiv
+  have hDF1 : ∀ x, fderiv ℝ (Fs 1) x = p0.smulRight e1 + ((2 * x 0) • p0).smulRight e2 := by
+    intro x
+    have h1 := p0.hasFDerivAt.smul_const e1
+    have h2 := ((p0.hasFDerivAt (x := x)).pow 2).smul_const e2
+    exact (h1.add h2).congr_fderiv (by ext v; simp [p0, pow_one, mul_comm, mul_assoc]) |>.fderiv
+  -- Exact evaluation of b_{ij}
+  have hb00 : bij 0 0 = 0 := by simp [bij, lieBracket]
+  have hb11 : bij 1 1 = 0 := by simp [bij, lieBracket]
+  have hb01 : bij 0 1 = 1 := by
+    dsimp only [bij, lieBracket]
+    rw [hDg_eq, hDF1, hDF0]
+    simp [Fs, θ₀, e0, e1, e2, p0, p1, p2]
+  have hb10 : bij 1 0 = -1 := by
+    dsimp only [bij, lieBracket]
+    rw [hDg_eq, hDF1, hDF0]
+    simp [Fs, θ₀, e0, e1, e2, p0, p1, p2]
+  have hlead : (h ^ 4 / (3 * (2 : ℝ) ^ 4)) *
+      ((∑ i : Fin 2, ∑ j : Fin 2, if i < j then (bij i j) ^ 2 else 0) +
+       (∑ i : Fin 2, (∑ j : Fin 2, bij i j) ^ 2)) = h ^ 4 / 16 := by
+    simp only [Fin.sum_univ_two, hb00, hb01, hb10, hb11]
+    norm_num; ring
+  -- Exact evaluation of 𝔼_π[Δ π²] over S₂ = {1, swap 0 1}
+  have hS2_exact : permUnifExpect 2 (fun π => (Δ π) ^ 2) = h ^ 4 / 16 + h ^ 5 / 16 + h ^ 6 / 64 := by
+    have huniv : (Finset.univ : Finset (Equiv.Perm (Fin 2))) = {1, Equiv.swap 0 1} := by
+      ext π; simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
+      have h0 := π 0
+      fin_cases h0
+      · left; ext i; fin_cases i
+        · simp [‹π 0 = 0›]
+        · have hne : π 1 ≠ 0 := fun he => by
+            have : (1 : Fin 2) = 0 := π.injective (he.trans ‹π 0 = 0›.symm)
+            exact by decide
+          have := π 1; fin_cases this
+          · exact absurd rfl hne
+          · simp
+      · right; ext i; fin_cases i
+        · simp [‹π 0 = 1›]
+        · have hne : π 1 ≠ 1 := fun he => by
+            have : (1 : Fin 2) = 0 := π.injective (he.trans ‹π 0 = 1›.symm)
+            exact by decide
+          have := π 1; fin_cases this
+          · simp
+          · exact absurd rfl hne
+    have hne : (1 : Equiv.Perm (Fin 2)) ≠ Equiv.swap 0 1 := by
+      intro he; have := congrArg (fun π : Equiv.Perm (Fin 2) => π 0) he; simp at this
+    have hrev1 : revOrder (1 : Equiv.Perm (Fin 2)) = Equiv.swap 0 1 := by
+      ext i; fin_cases i <;> decide
+    have hrev2 : revOrder (Equiv.swap (0 : Fin 2) 1) = 1 := by
+      ext i; fin_cases i <;> decide
+    have hΔ1 : Δ 1 = h ^ 2 / 4 + h ^ 3 / 8 := by
+      simp only [Δ, hrev1, permFields, List.ofFn_succ, List.ofFn_zero, eulerEpoch, eulerStep,
+        Fs, g, θ₀, e0, e1, e2, Equiv.Perm.one_apply, Equiv.swap_apply_left, Equiv.swap_apply_right,
+        Fin.isValue, PiLp.add_apply, PiLp.smul_apply, PiLp.zero_apply, smul_eq_mul,
+        Fin.zero_eta, Fin.mk_one]
+      norm_num; ring
+    have hΔ2 : Δ (Equiv.swap 0 1) = -(h ^ 2 / 4 + h ^ 3 / 8) := by
+      simp only [Δ, hrev2, permFields, List.ofFn_succ, List.ofFn_zero, eulerEpoch, eulerStep,
+        Fs, g, θ₀, e0, e1, e2, Equiv.Perm.one_apply, Equiv.swap_apply_left, Equiv.swap_apply_right,
+        Fin.isValue, PiLp.add_apply, PiLp.smul_apply, PiLp.zero_apply, smul_eq_mul,
+        Fin.zero_eta, Fin.mk_one]
+      norm_num; ring
+    unfold permUnifExpect
+    rw [huniv, Finset.sum_pair hne, hΔ1, hΔ2]
+    have hcard : Fintype.card (Equiv.Perm (Fin 2)) = 2 := by simp
+    rw [hcard]; norm_num; ring
+  -- Apply Theorem 8 with (M, L₁, L₂, G₁, G₂) = (2, 3, 2, 2, 0)
+  have hbound : |permUnifExpect 2 (fun π => (Δ π) ^ 2) - h ^ 4 / 16| ≤
+      stage2Const 2 3 2 2 0 * (h ^ 5 / 2) := by
+    have hmain := euler_epoch_transposition_remainder_bound (N := 2) (by norm_num)
+      (Fs := Fs) (g := g) (θ₀ := θ₀) (r := 1) (M := 2) (L₁ := 3) (L₂ := 2) (G₁ := 2) (G₂ := 0)
+      (h := h) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      hh_pos (by simp [min_eq_right (by norm_num : (1 / 3 : ℝ) ≤ 1)]; linarith)
+      (fun i x _ => by
+        fin_cases i
+        · exact (hasFDerivAt_const e0 x).differentiableAt
+        · exact ((p0.hasFDerivAt.smul_const e1).add
+            (((p0.hasFDerivAt (x := x)).pow 2).smul_const e2)).differentiableAt)
+      (fun i x hx => by
+        have hx0 : |x 0| ≤ 1 := by
+          have : ‖x‖ < 1 := by simpa [Metric.mem_ball, dist_eq_norm, θ₀] using hx
+          exact (PiLp.norm_apply_le x (0 : Fin 3)).trans this.le
+        have he0 : ‖e0‖ = 1 := by simp [e0, EuclideanSpace.norm_eq, Fin.sum_univ_three]
+        have he1 : ‖e1‖ = 1 := by simp [e1, EuclideanSpace.norm_eq, Fin.sum_univ_three]
+        have he2 : ‖e2‖ = 1 := by simp [e2, EuclideanSpace.norm_eq, Fin.sum_univ_three]
+        fin_cases i
+        · simp [Fs, he0]
+        · calc ‖x 0 • e1 + (x 0) ^ 2 • e2‖
+              ≤ ‖x 0 • e1‖ + ‖(x 0) ^ 2 • e2‖ := norm_add_le _ _
+            _ = |x 0| + (x 0) ^ 2 := by
+                rw [norm_smul, norm_smul, he1, he2, Real.norm_eq_abs,
+                  Real.norm_of_nonneg (sq_nonneg _)]; ring
+            _ ≤ 1 + 1 := add_le_add hx0 (by nlinarith [sq_abs (x 0)])
+            _ = 2 := by norm_num)
+      (fun i x hx => by
+        have hx0 : |x 0| ≤ 1 := by
+          have : ‖x‖ < 1 := by simpa [Metric.mem_ball, dist_eq_norm, θ₀] using hx
+          exact (PiLp.norm_apply_le x (0 : Fin 3)).trans this.le
+        have he1 : ‖e1‖ = 1 := by simp [e1, EuclideanSpace.norm_eq, Fin.sum_univ_three]
+        have he2 : ‖e2‖ = 1 := by simp [e2, EuclideanSpace.norm_eq, Fin.sum_univ_three]
+        fin_cases i
+        · rw [hDF0]; norm_num
+        · rw [hDF1]
+          refine ContinuousLinearMap.opNorm_le_bound _ (by norm_num) fun v => ?_
+          have hv0 : |v 0| ≤ ‖v‖ := PiLp.norm_apply_le v (0 : Fin 3)
+          calc ‖v 0 • e1 + (2 * x 0 * v 0) • e2‖
+              ≤ ‖v 0 • e1‖ + ‖(2 * x 0 * v 0) • e2‖ := norm_add_le _ _
+            _ = |v 0| + 2 * |x 0| * |v 0| := by
+                rw [norm_smul, norm_smul, he1, he2, mul_one, mul_one, Real.norm_eq_abs,
+                  Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+            _ ≤ ‖v‖ + 2 * 1 * ‖v‖ := by nlinarith [abs_nonneg (x 0), abs_nonneg (v 0)]
+            _ = 3 * ‖v‖ := by ring)
+      (fun i x _ y _ => by
+        have he2 : ‖e2‖ = 1 := by simp [e2, EuclideanSpace.norm_eq, Fin.sum_univ_three]
+        fin_cases i
+        · rw [hDF0, hDF0]; simp
+        · rw [hDF1, hDF1]
+          refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v => ?_
+          have hv0 : |v 0| ≤ ‖v‖ := PiLp.norm_apply_le v (0 : Fin 3)
+          have hxy0 : |x 0 - y 0| ≤ ‖x - y‖ := by
+            simpa [PiLp.sub_apply] using PiLp.norm_apply_le (x - y) (0 : Fin 3)
+          have hdiff : ((p0.smulRight e1 + ((2 * x 0) • p0).smulRight e2) -
+              (p0.smulRight e1 + ((2 * y 0) • p0).smulRight e2)) v =
+              (2 * (x 0 - y 0) * v 0) • e2 := by
+            simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.add_apply,
+              ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.smul_apply, p0,
+              smul_eq_mul, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk]
+            rw [add_sub_add_left_eq_sub, ← sub_smul]
+            congr 1; ring
+          rw [hdiff, norm_smul, he2, mul_one, Real.norm_eq_abs, abs_mul, abs_mul,
+            abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+          nlinarith)
+      (fun x _ => (p1.hasFDerivAt.add p2.hasFDerivAt).differentiableAt)
+      (fun x _ => by
+        rw [hDg_eq]
+        refine ContinuousLinearMap.opNorm_le_bound _ (by norm_num) fun v => ?_
+        have h1 : |v 1| ≤ ‖v‖ := PiLp.norm_apply_le v (1 : Fin 3)
+        have h2 : |v 2| ≤ ‖v‖ := PiLp.norm_apply_le v (2 : Fin 3)
+        change |v 1 + v 2| ≤ 2 * ‖v‖
+        exact (abs_add_le _ _).trans (by linarith))
+      (fun x _ y _ => by rw [hDg_eq, hDg_eq]; simp)
+    simpa only [hlead] using hmain
+  exact ⟨hS2_exact, hlead, hbound⟩
+
 end TheoryLab.NNSubRiemannian.A35
 

@@ -565,4 +565,343 @@ theorem perm_reversal_variance_n3_witness :
   refine ⟨hb, hs1, hs2, hvar, ?_⟩
   rw [hs1]; norm_num
 
+/-! ### Permutation Variance Inequality Under Transposition Sensitivity -/
+
+/-- Uniform variance over all permutations `π ∈ S_N`. -/
+noncomputable def permUnifVar (N : ℕ) (f : Equiv.Perm (Fin N) → ℝ) : ℝ :=
+  permUnifExpect N (fun π => (f π - permUnifExpect N f) ^ 2)
+
+private lemma permUnifExpect_const (N : ℕ) (c : ℝ) :
+    permUnifExpect N (fun _ => c) = c := by
+  unfold permUnifExpect
+  have hpos : (0 : ℝ) < (Fintype.card (Equiv.Perm (Fin N)) : ℝ) := by
+    exact_mod_cast Fintype.card_pos (α := Equiv.Perm (Fin N))
+  simp [hpos.ne']
+
+private lemma permUnifExpect_add (N : ℕ) (f g : Equiv.Perm (Fin N) → ℝ) :
+    permUnifExpect N (fun π => f π + g π) = permUnifExpect N f + permUnifExpect N g := by
+  unfold permUnifExpect
+  rw [Finset.sum_add_distrib, mul_add]
+
+private lemma permUnifExpect_mul_const (N : ℕ) (f : Equiv.Perm (Fin N) → ℝ) (c : ℝ) :
+    permUnifExpect N (fun π => c * f π) = c * permUnifExpect N f := by
+  unfold permUnifExpect
+  rw [← Finset.mul_sum]; ring
+
+private lemma permUnifExpect_mono {N : ℕ} {f g : Equiv.Perm (Fin N) → ℝ}
+    (h : ∀ π, f π ≤ g π) :
+    permUnifExpect N f ≤ permUnifExpect N g := by
+  unfold permUnifExpect
+  refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun π _ => h π) ?_
+  positivity
+
+private lemma permUnifExpect_nonneg {N : ℕ} {f : Equiv.Perm (Fin N) → ℝ}
+    (h : ∀ π, 0 ≤ f π) :
+    0 ≤ permUnifExpect N f := by
+  unfold permUnifExpect
+  exact mul_nonneg (by positivity) (Finset.sum_nonneg fun π _ => h π)
+
+/-- Embed `σ ∈ S_n` as a permutation of `Fin (n + 1)` fixing `0`. -/
+private def liftPermZero {n : ℕ} (σ : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (n + 1)) where
+  toFun := Fin.cases 0 (fun k => (σ k).succ)
+  invFun := Fin.cases 0 (fun k => (σ.symm k).succ)
+  left_inv i := by refine Fin.cases ?_ ?_ i <;> simp
+  right_inv i := by refine Fin.cases ?_ ?_ i <;> simp
+
+private lemma liftPermZero_zero {n : ℕ} (σ : Equiv.Perm (Fin n)) :
+    liftPermZero σ 0 = 0 := rfl
+
+private lemma liftPermZero_succ {n : ℕ} (σ : Equiv.Perm (Fin n)) (k : Fin n) :
+    liftPermZero σ k.succ = (σ k).succ := rfl
+
+private lemma liftPermZero_trans_swap {n : ℕ} (σ : Equiv.Perm (Fin n)) (p q : Fin n) :
+    (Equiv.swap p.succ q.succ).trans (liftPermZero σ) =
+      liftPermZero ((Equiv.swap p q).trans σ) := by
+  ext i
+  refine Fin.cases ?_ ?_ i
+  · simp [liftPermZero, Equiv.swap_apply_of_ne_of_ne (Fin.succ_ne_zero p).symm (Fin.succ_ne_zero q).symm]
+  · intro k
+    change liftPermZero σ (Equiv.swap p.succ q.succ k.succ) = (σ (Equiv.swap p q k)).succ
+    by_cases h1 : k = p
+    · subst h1; simp [liftPermZero]
+    · by_cases h2 : k = q
+      · subst h2; simp [liftPermZero]
+      · have h1' : k.succ ≠ p.succ := fun h => h1 (Fin.succ_injective n h)
+        have h2' : k.succ ≠ q.succ := fun h => h2 (Fin.succ_injective n h)
+        simp [liftPermZero, Equiv.swap_apply_of_ne_of_ne h1 h2,
+          Equiv.swap_apply_of_ne_of_ne h1' h2']
+
+/-- Bijection `Fin (n + 1) × S_n ≃ S_{n + 1}` mapping `(v, σ)` to a permutation with `π 0 = v`. -/
+private def consPermEquiv (n : ℕ) :
+    Fin (n + 1) × Equiv.Perm (Fin n) ≃ Equiv.Perm (Fin (n + 1)) where
+  toFun p := (liftPermZero p.2).trans (Equiv.swap 0 p.1)
+  invFun π :=
+    let v := π 0
+    let π' := π.trans (Equiv.swap 0 v)
+    have h0 : π' 0 = 0 := by simp [π', v]
+    have h0_inv : π'.symm 0 = 0 := by
+      have := congrArg π'.symm h0
+      simpa using this.symm
+    let σ : Equiv.Perm (Fin n) :=
+      { toFun := fun k => (π' k.succ).pred (by
+          intro h
+          have : k.succ = 0 := π'.injective (h.trans h0.symm)
+          exact Fin.succ_ne_zero k this)
+        invFun := fun k => (π'.symm k.succ).pred (by
+          intro h
+          have : k.succ = 0 := π'.symm.injective (h.trans h0_inv.symm)
+          exact Fin.succ_ne_zero k this)
+        left_inv := fun k => by
+          apply Fin.succ_injective n
+          simp [Fin.succ_pred]
+        right_inv := fun k => by
+          apply Fin.succ_injective n
+          simp [Fin.succ_pred] }
+    (v, σ)
+  left_inv p := by
+    rcases p with ⟨v, σ⟩
+    have hv : ((liftPermZero σ).trans (Equiv.swap 0 v)) 0 = v := by
+      simp [liftPermZero_zero]
+    ext
+    · exact hv
+    · simp only [Equiv.trans_apply]
+      rw [hv]
+      have hcomp : ((liftPermZero σ).trans (Equiv.swap 0 v)).trans (Equiv.swap 0 v) =
+          liftPermZero σ := by
+        ext i; simp [Equiv.trans_apply]
+      simp [hcomp, liftPermZero_succ]
+  right_inv π := by
+    ext i
+    simp only [Equiv.trans_apply]
+    refine Fin.cases ?_ ?_ i
+    · simp [liftPermZero_zero]
+    · intro k
+      simp [liftPermZero_succ, Fin.succ_pred]
+
+/-- **Reusable Permutation Variance Bound (McDiarmid / Total-Variance Induction)**:
+If swapping any two positions `p, q` in `π ∈ S_N` changes `f π` by at most `c ≥ 0`, then
+`Var_π(f) ≤ N * c²` (for ALL `N : ℕ`). -/
+theorem perm_var_le_of_swap_bound :
+    ∀ {N : ℕ} {f : Equiv.Perm (Fin N) → ℝ} {c : ℝ},
+      0 ≤ c →
+      (∀ (π : Equiv.Perm (Fin N)) (p q : Fin N),
+        |f ((Equiv.swap p q).trans π) - f π| ≤ c) →
+      permUnifVar N f ≤ (N : ℝ) * c ^ 2
+  | 0, f, c, _, _ => by
+      have hsub : Subsingleton (Equiv.Perm (Fin 0)) := inferInstance
+      have hzero : permUnifVar 0 f = 0 := by
+        unfold permUnifVar permUnifExpect
+        have hconst : ∀ π : Equiv.Perm (Fin 0),
+            f π = (Fintype.card (Equiv.Perm (Fin 0)) : ℝ)⁻¹ * ∑ σ, f σ := by
+          intro π
+          have hcard : Fintype.card (Equiv.Perm (Fin 0)) = 1 := by simp
+          have huniv : (Finset.univ : Finset (Equiv.Perm (Fin 0))) = {π} := by
+            ext σ; simp [Subsingleton.elim σ π]
+          rw [hcard, huniv]
+          simp
+        simp_rw [hconst, sub_self, sq, mul_zero, Finset.sum_const_zero, mul_zero]
+      simp [hzero]
+  | n + 1, f, c, hc, hswap => by
+      set g : Fin (n + 1) → Equiv.Perm (Fin n) → ℝ :=
+        fun v σ => f (consPermEquiv n (v, σ))
+      set μ : Fin (n + 1) → ℝ := fun v => permUnifExpect n (g v)
+      set m : ℝ := ((n + 1 : ℕ) : ℝ)⁻¹ * ∑ v : Fin (n + 1), μ v
+      have hcard_eq : (Fintype.card (Equiv.Perm (Fin (n + 1))) : ℝ) =
+          ((n + 1 : ℕ) : ℝ) * (Fintype.card (Equiv.Perm (Fin n)) : ℝ) := by
+        have h := Fintype.card_congr (consPermEquiv n)
+        rw [Fintype.card_prod, Fintype.card_fin] at h
+        exact_mod_cast h.symm
+      have hn1_pos : (0 : ℝ) < ((n + 1 : ℕ) : ℝ) := by positivity
+      have hcn_pos : (0 : ℝ) < (Fintype.card (Equiv.Perm (Fin n)) : ℝ) := by
+        exact_mod_cast Fintype.card_pos (α := Equiv.Perm (Fin n))
+      -- Total mean equals average of conditional means μ v
+      have hm_eq : permUnifExpect (n + 1) f = m := by
+        unfold permUnifExpect
+        rw [← Equiv.sum_comp (consPermEquiv n), Fintype.sum_prod_type, hcard_eq]
+        simp only [m, μ, permUnifExpect, ← Finset.mul_sum]
+        field_simp [hn1_pos.ne', hcn_pos.ne']
+      -- Law of total variance
+      have htot_var : permUnifVar (n + 1) f =
+          ((n + 1 : ℕ) : ℝ)⁻¹ * ∑ v : Fin (n + 1), permUnifVar n (g v) +
+          ((n + 1 : ℕ) : ℝ)⁻¹ * ∑ v : Fin (n + 1), (μ v - m) ^ 2 := by
+        unfold permUnifVar
+        rw [hm_eq]
+        unfold permUnifExpect
+        rw [← Equiv.sum_comp (consPermEquiv n), Fintype.sum_prod_type, hcard_eq]
+        have hinner : ∀ v : Fin (n + 1),
+            (Fintype.card (Equiv.Perm (Fin n)) : ℝ)⁻¹ * ∑ σ, (g v σ - m) ^ 2 =
+            permUnifVar n (g v) + (μ v - m) ^ 2 := by
+          intro v
+          have hcross : ∑ σ : Equiv.Perm (Fin n), (g v σ - μ v) = 0 := by
+            rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+            dsimp only [μ, permUnifExpect]
+            field_simp [hcn_pos.ne']
+            ring
+          have hexp : ∀ σ : Equiv.Perm (Fin n),
+              (g v σ - m) ^ 2 = (g v σ - μ v) ^ 2 + 2 * (μ v - m) * (g v σ - μ v) + (μ v - m) ^ 2 :=
+            fun σ => by ring
+          simp_rw [hexp, Finset.sum_add_distrib, ← Finset.mul_sum, hcross, mul_zero, add_zero]
+          simp only [permUnifVar, permUnifExpect, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+          field_simp [hcn_pos.ne']
+          ring
+        have hsum_eq :
+            (((n + 1 : ℕ) : ℝ) * (Fintype.card (Equiv.Perm (Fin n)) : ℝ))⁻¹ *
+              ∑ v : Fin (n + 1), ∑ σ : Equiv.Perm (Fin n), (g v σ - m) ^ 2 =
+            ((n + 1 : ℕ) : ℝ)⁻¹ * ∑ v : Fin (n + 1),
+              ((Fintype.card (Equiv.Perm (Fin n)) : ℝ)⁻¹ * ∑ σ, (g v σ - m) ^ 2) := by
+          rw [← Finset.mul_sum]; ring
+        rw [hsum_eq]
+        simp_rw [hinner, Finset.sum_add_distrib, mul_add]
+      -- Bound conditional variances by IH
+      have hcond_le : ∀ v : Fin (n + 1), permUnifVar n (g v) ≤ (n : ℝ) * c ^ 2 := by
+        intro v
+        refine perm_var_le_of_swap_bound hc ?_
+        intro σ p q
+        have heq : consPermEquiv n (v, (Equiv.swap p q).trans σ) =
+            (Equiv.swap p.succ q.succ).trans (consPermEquiv n (v, σ)) := by
+          simp only [consPermEquiv, Equiv.coe_fn_mk, ← liftPermZero_trans_swap, Equiv.trans_assoc]
+        change |f (consPermEquiv n (v, (Equiv.swap p q).trans σ)) -
+            f (consPermEquiv n (v, σ))| ≤ c
+        rw [heq]
+        exact hswap _ p.succ q.succ
+      -- Bound |μ v - μ w| ≤ c via the exact swap bijection between fibers {π 0 = v} and {π 0 = w}
+      have hμ_lip : ∀ v w : Fin (n + 1), |μ v - μ w| ≤ c := by
+        intro v w
+        let φ : Equiv.Perm (Fin n) → Equiv.Perm (Fin n) := fun σ =>
+          let π := consPermEquiv n (v, σ)
+          let π' := (Equiv.swap 0 (π.symm w)).trans π
+          ((consPermEquiv n).symm π').2
+        have hφ_fst : ∀ σ : Equiv.Perm (Fin n),
+            let π := consPermEquiv n (v, σ)
+            let π' := (Equiv.swap 0 (π.symm w)).trans π
+            ((consPermEquiv n).symm π').1 = w := by
+          intro σ
+          change ((Equiv.swap 0 ((consPermEquiv n (v, σ)).symm w)).trans
+            (consPermEquiv n (v, σ))) 0 = w
+          simp
+        have hφ_eq : ∀ σ : Equiv.Perm (Fin n),
+            consPermEquiv n (w, φ σ) =
+              (Equiv.swap 0 ((consPermEquiv n (v, σ)).symm w)).trans (consPermEquiv n (v, σ)) := by
+          intro σ
+          have hpair : (w, φ σ) = (consPermEquiv n).symm
+              ((Equiv.swap 0 ((consPermEquiv n (v, σ)).symm w)).trans (consPermEquiv n (v, σ))) :=
+            Prod.ext (hφ_fst σ).symm rfl
+          rw [hpair, Equiv.apply_symm_apply]
+        have hφ_inj : Function.Injective φ := by
+          intro σ₁ σ₂ h12
+          have hπ_eq : consPermEquiv n (w, φ σ₁) = consPermEquiv n (w, φ σ₂) := by rw [h12]
+          rw [hφ_eq σ₁, hφ_eq σ₂] at hπ_eq
+          set π₁ := consPermEquiv n (v, σ₁)
+          set π₂ := consPermEquiv n (v, σ₂)
+          set r₁ := π₁.symm w
+          set r₂ := π₂.symm w
+          have hr1 : ((Equiv.swap 0 r₁).trans π₁).symm v = r₁ := by
+            apply ((Equiv.swap 0 r₁).trans π₁).injective
+            rw [Equiv.apply_symm_apply]
+            change π₁ (Equiv.swap 0 r₁ r₁) = v
+            rw [Equiv.swap_apply_right]
+            change (consPermEquiv n (v, σ₁)) 0 = v
+            simp [consPermEquiv, liftPermZero_zero]
+          have hr2 : ((Equiv.swap 0 r₂).trans π₂).symm v = r₂ := by
+            apply ((Equiv.swap 0 r₂).trans π₂).injective
+            rw [Equiv.apply_symm_apply]
+            change π₂ (Equiv.swap 0 r₂ r₂) = v
+            rw [Equiv.swap_apply_right]
+            change (consPermEquiv n (v, σ₂)) 0 = v
+            simp [consPermEquiv, liftPermZero_zero]
+          have hr_eq : r₁ = r₂ := by rw [← hr1, ← hr2, hπ_eq]
+          have hπ_orig : π₁ = π₂ := by
+            have := congrArg (fun τ : Equiv.Perm (Fin (n + 1)) => (Equiv.swap 0 r₁).trans τ) hπ_eq
+            rw [hr_eq] at this
+            ext x
+            have hx := congrArg (fun τ : Equiv.Perm (Fin (n + 1)) => τ x) this
+            simpa [Equiv.trans_apply, hr_eq] using hx
+          have hp := congrArg (fun τ => ((consPermEquiv n).symm τ).2) hπ_orig
+          simpa using hp
+        have hφ_bij : Function.Bijective φ := Finite.injective_iff_bijective.mp hφ_inj
+        let eφ : Equiv.Perm (Fin n) ≃ Equiv.Perm (Fin n) := Equiv.ofBijective φ hφ_bij
+        have hμw : μ w = permUnifExpect n (fun σ => g w (φ σ)) := by
+          unfold μ permUnifExpect
+          congr 1
+          exact (Equiv.sum_comp eφ (g w)).symm
+        rw [hμw]
+        have hdiff : μ v - permUnifExpect n (fun σ => g w (φ σ)) =
+            permUnifExpect n (fun σ => g v σ - g w (φ σ)) := by
+          unfold μ permUnifExpect
+          rw [← mul_sub, ← Finset.sum_sub_distrib]
+        rw [hdiff]
+        unfold permUnifExpect
+        rw [abs_mul, abs_of_pos (inv_pos.mpr hcn_pos)]
+        calc (Fintype.card (Equiv.Perm (Fin n)) : ℝ)⁻¹ * |∑ σ, (g v σ - g w (φ σ))|
+            ≤ (Fintype.card (Equiv.Perm (Fin n)) : ℝ)⁻¹ * ∑ σ, |g v σ - g w (φ σ)| :=
+              mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)
+          _ ≤ (Fintype.card (Equiv.Perm (Fin n)) : ℝ)⁻¹ * ∑ _σ : Equiv.Perm (Fin n), c := by
+              refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun σ _ => ?_) (by positivity)
+              change |f (consPermEquiv n (v, σ)) - f (consPermEquiv n (w, φ σ))| ≤ c
+              rw [hφ_eq σ, abs_sub_comm]
+              exact hswap _ 0 _
+          _ = c := by simp [hcn_pos.ne']
+      -- Bound |μ v - m| ≤ c, hence between-group variance ≤ c²
+      have hμ_var : ((n + 1 : ℕ) : ℝ)⁻¹ * ∑ v : Fin (n + 1), (μ v - m) ^ 2 ≤ c ^ 2 := by
+        have hpt : ∀ v : Fin (n + 1), (μ v - m) ^ 2 ≤ c ^ 2 := by
+          intro v
+          have habs : |μ v - m| ≤ c := by
+            have heq : μ v - m = ((n + 1 : ℕ) : ℝ)⁻¹ * ∑ w : Fin (n + 1), (μ v - μ w) := by
+              rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+                nsmul_eq_mul]
+              dsimp only [m]
+              field_simp [hn1_pos.ne']
+            rw [heq, abs_mul, abs_of_pos (inv_pos.mpr hn1_pos)]
+            calc ((n + 1 : ℕ) : ℝ)⁻¹ * |∑ w, (μ v - μ w)|
+                ≤ ((n + 1 : ℕ) : ℝ)⁻¹ * ∑ w, |μ v - μ w| :=
+                  mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)
+              _ ≤ ((n + 1 : ℕ) : ℝ)⁻¹ * ∑ _w : Fin (n + 1), c :=
+                  mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun w _ => hμ_lip v w) (by positivity)
+              _ = c := by simp [hn1_pos.ne']
+          have hsq : |μ v - m| ^ 2 ≤ c ^ 2 := pow_le_pow_left₀ (abs_nonneg _) habs 2
+          rwa [sq_abs] at hsq
+        calc ((n + 1 : ℕ) : ℝ)⁻¹ * ∑ v : Fin (n + 1), (μ v - m) ^ 2
+            ≤ ((n + 1 : ℕ) : ℝ)⁻¹ * ∑ _v : Fin (n + 1), c ^ 2 :=
+              mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun v _ => hpt v) (by positivity)
+          _ = c ^ 2 := by simp [hn1_pos.ne']
+      have hwithin : ((n + 1 : ℕ) : ℝ)⁻¹ * ∑ v : Fin (n + 1), permUnifVar n (g v) ≤
+          (n : ℝ) * c ^ 2 := by
+        calc ((n + 1 : ℕ) : ℝ)⁻¹ * ∑ v : Fin (n + 1), permUnifVar n (g v)
+            ≤ ((n + 1 : ℕ) : ℝ)⁻¹ * ∑ _v : Fin (n + 1), (n : ℝ) * c ^ 2 :=
+              mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun v _ => hcond_le v) (by positivity)
+          _ = (n : ℝ) * c ^ 2 := by simp [hn1_pos.ne']
+      rw [htot_var]
+      push_cast
+      linarith
+
+/-- Corollary: `𝔼_π[(f π - f π^R)²] ≤ 4 * N * c²` whenever every position swap changes `f` by `≤ c`. -/
+theorem perm_sub_rev_sq_expect_le_of_swap_bound {N : ℕ} {f : Equiv.Perm (Fin N) → ℝ} {c : ℝ}
+    (hc : 0 ≤ c)
+    (hswap : ∀ (π : Equiv.Perm (Fin N)) (p q : Fin N),
+      |f ((Equiv.swap p q).trans π) - f π| ≤ c) :
+    permUnifExpect N (fun π => (f π - f (revOrder π)) ^ 2) ≤ 4 * (N : ℝ) * c ^ 2 := by
+  let m := permUnifExpect N f
+  let revE : Equiv.Perm (Fin N) ≃ Equiv.Perm (Fin N) :=
+    { toFun := revOrder
+      invFun := revOrder
+      left_inv := fun π => by ext x; simp [revOrder, Fin.revPerm]
+      right_inv := fun π => by ext x; simp [revOrder, Fin.revPerm] }
+  have hrev_var : permUnifExpect N (fun π => (f (revOrder π) - m) ^ 2) = permUnifVar N f := by
+    unfold permUnifVar permUnifExpect
+    congr 1
+    exact Equiv.sum_comp revE (fun π => (f π - m) ^ 2)
+  have hpt : ∀ π : Equiv.Perm (Fin N),
+      (f π - f (revOrder π)) ^ 2 ≤ 2 * (f π - m) ^ 2 + 2 * (f (revOrder π) - m) ^ 2 := by
+    intro π; nlinarith [sq_nonneg ((f π - m) + (f (revOrder π) - m))]
+  calc permUnifExpect N (fun π => (f π - f (revOrder π)) ^ 2)
+      ≤ permUnifExpect N (fun π => 2 * (f π - m) ^ 2 + 2 * (f (revOrder π) - m) ^ 2) :=
+        permUnifExpect_mono hpt
+    _ = 2 * permUnifVar N f + 2 * permUnifExpect N (fun π => (f (revOrder π) - m) ^ 2) := by
+        rw [permUnifExpect_add, permUnifExpect_mul_const, permUnifExpect_mul_const]
+        rfl
+    _ = 4 * permUnifVar N f := by rw [hrev_var]; ring
+    _ ≤ 4 * ((N : ℝ) * c ^ 2) := by
+        linarith [perm_var_le_of_swap_bound hc hswap]
+    _ = 4 * (N : ℝ) * c ^ 2 := by ring
+
 end TheoryLab.Support
