@@ -7059,7 +7059,7 @@ M₂ * (Real.sqrt N / κ) * M₁ +
                       (mul_le_mul_of_nonneg_left (hR_le j hjm) (pow_nonneg (sub_nonneg.mpr hηκ_le1) _))
                 _ = (∑ j ∈ Finset.range (m + 1), (1 - η * κ) ^ (m - j)) * η * (LKm * Rz * Rr + Cr0 * (Rδ ^ 2 + η)) := by
                     rw [← Finset.sum_mul, ← mul_assoc]; congr 2
-                    refine Finset.sum_congr rfl fun j _ => by congr 1
+                    refine Finset.sum_congr rfl fun j _ => by rw [Nat.succ_sub_succ]
                 _ ≤ (η * κ)⁻¹ * η * (LKm * Rz * Rr + Cr0 * (Rδ ^ 2 + η)) :=
                     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
                       (TheoryLab.Support.geom_rev_sum_le_inv hηκ_pos hηκ_le1 (m + 1)) hη0.le)
