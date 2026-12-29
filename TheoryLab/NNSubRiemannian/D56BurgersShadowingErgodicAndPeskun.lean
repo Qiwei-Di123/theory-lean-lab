@@ -43,6 +43,7 @@ import TheoryLab.NNSubRiemannian.D54FluctuationRGCoalescentAndBKT
 -/
 
 open Filter Topology MeasureTheory BigOperators
+open scoped Matrix
 
 namespace TheoryLab.NNSubRiemannian.D56
 
@@ -87,7 +88,7 @@ private lemma strictConvex_hasDerivAt_bounds {f f' : ℝ → ℝ}
       nlinarith
     have htendL : Tendsto (fun t : ℝ => (f (a + t * (b - a)) - f a) / (t * (b - a)))
         (nhdsWithin 0 (Set.Ioi 0)) (nhds (f' a)) := by
-      have hsub := ((hderiv a).comp 0 ((hasDerivAt_id 0).mul_const (b - a) |>.const_add a)).tendsto_slope_zero_right
+      have hsub := ((by simpa using hderiv a : HasDerivAt f (f' a) (a + 0 * (b - a))).comp 0 ((hasDerivAt_id 0).mul_const (b - a) |>.const_add a)).tendsto_slope_zero_right
       have hsimp : (fun t : ℝ => t⁻¹ • (f (a + t * (b - a)) - f a)) =
           (fun t : ℝ => (b - a) * ((f (a + t * (b - a)) - f a) / (t * (b - a)))) := by
         ext t; simp only [smul_eq_mul]; field_simp [hba.ne']
@@ -113,7 +114,7 @@ private lemma strictConvex_hasDerivAt_bounds {f f' : ℝ → ℝ}
       nlinarith
     have htendR : Tendsto (fun t : ℝ => (f b - f (b - t * (b - a))) / (t * (b - a)))
         (nhdsWithin 0 (Set.Ioi 0)) (nhds (f' b)) := by
-      have hcomp := (hderiv b).comp 0 ((hasDerivAt_const 0 b).sub ((hasDerivAt_id 0).mul_const (b - a)))
+      have hcomp := (by simpa using hderiv b : HasDerivAt f (f' b) (b - 0 * (b - a))).comp 0 ((hasDerivAt_const 0 b).sub ((hasDerivAt_id 0).mul_const (b - a)))
       have hsub := hcomp.tendsto_slope_zero_right
       have hdiv := hsub.const_mul (-(b - a)⁻¹)
       have hl : -(b - a)⁻¹ * (f' b * (0 - 1 * (b - a))) = f' b := by field_simp [hba.ne']
@@ -145,19 +146,19 @@ private lemma strictConvex_hasDerivAt_bounds {f f' : ℝ → ℝ}
 private lemma piecewise_step_integral {uL uR a b c : ℝ} (hac : a ≤ c) (hcb : c ≤ b) :
     ∫ x in a..b, (if x < c then uL else uR) = (c - a) * uL + (b - c) * uR := by
   have hi1 : IntervalIntegrable (fun x : ℝ => if x < c then uL else uR) volume a c := by
-    refine IntervalIntegrable.congr_ae ?_ (intervalIntegrable_const (μ := volume) (c := uL))
+    refine (intervalIntegrable_const (μ := volume) (c := uL)).congr_ae ?_
     rw [Filter.EventuallyEq, ae_restrict_iff' measurableSet_uIoc]
     have hne : ∀ᵐ x : ℝ ∂volume, x ≠ c := by
       rw [ae_iff]; simp [Real.volume_singleton]
     filter_upwards [hne] with x hx hmem
     rw [Set.uIoc_of_le hac] at hmem
-    exact if_pos (lt_of_le_of_ne hmem.2 hx) |>.symm
+    exact (if_pos (lt_of_le_of_ne hmem.2 hx)).symm
   have hi2 : IntervalIntegrable (fun x : ℝ => if x < c then uL else uR) volume c b := by
-    refine IntervalIntegrable.congr_ae ?_ (intervalIntegrable_const (μ := volume) (c := uR))
+    refine (intervalIntegrable_const (μ := volume) (c := uR)).congr_ae ?_
     rw [Filter.EventuallyEq, ae_restrict_iff' measurableSet_uIoc]
     filter_upwards with x hmem
     rw [Set.uIoc_of_le hcb] at hmem
-    exact if_neg (not_lt.mpr hmem.1.le) |>.symm
+    exact (if_neg (not_lt.mpr hmem.1.le)).symm
   rw [← intervalIntegral.integral_add_adjacent_intervals hi1 hi2]
   have hL : ∫ x in a..c, (if x < c then uL else uR) = (c - a) * uL := by
     have : ∫ x in a..c, (if x < c then uL else uR) = ∫ _ in a..c, uL := by
@@ -235,14 +236,14 @@ theorem burgers_shock_rh_lax_and_harten_tvd :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · -- (1a) Blowup
     intro m hm
-    have htstar : 0 < -1 / m := by positivity
+    have htstar : 0 < -1 / m := div_pos_of_neg_of_neg (by norm_num) hm
     refine ⟨htstar, ?_, ?_⟩
     · intro t ht
       have hpos : 0 < 1 + t * m := by
         have : t < -1 / m := ht.2
         have htm : t * m > -1 := by
           have := mul_lt_mul_of_neg_right this hm
-          rwa [show -1 / m * m = -1 by field_simp [hm.ne']] at this
+          rwa [show -1 / m * m = -1 by rw [div_mul_cancel₀ _ hm.ne]] at this
         linarith
       have hd : HasDerivAt (fun s : ℝ => m / (1 + s * m)) (-(m ^ 2) / (1 + t * m) ^ 2) t := by
         have hd_den : HasDerivAt (fun s : ℝ => 1 + s * m) m t := by
@@ -253,12 +254,12 @@ theorem burgers_shock_rh_lax_and_harten_tvd :
           (nhdsWithin (-1 / m) (Set.Iio (-1 / m))) (nhdsWithin 0 (Set.Ioi 0)) := by
         refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
         · have hc : Continuous (fun t : ℝ => 1 + t * m) := by fun_prop
-          have h0 : 1 + (-1 / m) * m = 0 := by field_simp [hm.ne']; ring
-          simpa [h0] using hc.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+          have h0 : 1 + (-1 / m) * m = 0 := by rw [div_mul_cancel₀ _ hm.ne]; ring
+          simpa [h0] using (hc.continuousAt (x := -1 / m)).tendsto.mono_left nhdsWithin_le_nhds
         · filter_upwards [self_mem_nhdsWithin] with t ht
           have htm : t * m > -1 := by
             have := mul_lt_mul_of_neg_right ht hm
-            rwa [show -1 / m * m = -1 by field_simp [hm.ne']] at this
+            rwa [show -1 / m * m = -1 by rw [div_mul_cancel₀ _ hm.ne]] at this
           show 0 < 1 + t * m; linarith
       have hinv : Tendsto (fun t : ℝ => (1 + t * m)⁻¹)
           (nhdsWithin (-1 / m) (Set.Iio (-1 / m))) atTop :=
@@ -311,7 +312,7 @@ theorem burgers_shock_rh_lax_and_harten_tvd :
     have hGd : ∀ u : ℝ, HasDerivAt G (-(η'' u * (f u - f uR - s * (u - uR)))) u := by
       intro u
       have hlin : HasDerivAt (fun v : ℝ => f v - f uR - s * (v - uR)) (f' u - s) u :=
-        ((hf u).sub_const _).sub (((hasDerivAt_id u).sub_const uR).const_mul s)
+        (((hf u).sub_const _).sub (((hasDerivAt_id' u).sub_const uR).const_mul s)).congr_deriv (by ring)
       exact (((hq u).sub ((hη u).const_mul s)).sub ((hη' u).mul hlin)).congr_deriv (by ring)
     have hfc : Continuous f := continuous_iff_continuousAt.mpr fun u => (hf u).continuousAt
     have hη'c : Continuous η' := continuous_iff_continuousAt.mpr fun u => (hη' u).continuousAt
@@ -339,7 +340,7 @@ theorem burgers_shock_rh_lax_and_harten_tvd :
         intro u
         have hlin : HasDerivAt (fun v : ℝ => f v - f b - rhSpeed f a b * (v - b))
             (f' u - rhSpeed f a b) u :=
-          ((hf u).sub_const _).sub (((hasDerivAt_id u).sub_const b).const_mul _)
+          (((hf u).sub_const _).sub (((hasDerivAt_id' u).sub_const b).const_mul _)).congr_deriv (by ring)
         exact (((hq u).sub ((hη u).const_mul _)).sub ((hη' u).mul hlin)).congr_deriv (by ring)
       have hfc : Continuous f := continuous_iff_continuousAt.mpr fun u => (hf u).continuousAt
       have hint : IntervalIntegrable (fun u : ℝ => -(η'' u * (f u - f b - rhSpeed f a b * (u - b))))
@@ -429,7 +430,7 @@ theorem burgers_shock_rh_lax_and_harten_tvd :
         unfold burgersRaref
         rw [min_eq_right ((div_le_one ht).mpr hξ.2.le), max_eq_right (div_nonneg hξ.1.le ht.le)]
       have hdt : HasDerivAt (fun τ : ℝ => burgersRaref x τ) (-(x / t ^ 2)) t :=
-        (((hasDerivAt_const t x).div (hasDerivAt_id t) ht.ne').congr_deriv (by ring)).congr_of_eventuallyEq hev_t
+        (((hasDerivAt_const t x).div (hasDerivAt_id' t) ht.ne').congr_deriv (by ring)).congr_of_eventuallyEq hev_t
       have hdx : HasDerivAt (fun ξ : ℝ => burgersRaref ξ t) (1 / t) x :=
         (((hasDerivAt_id x).div_const t).congr_deriv (by ring)).congr_of_eventuallyEq hev_x
       refine ⟨hval, hdt, hdx, ?_⟩
@@ -485,15 +486,15 @@ theorem burgers_shock_rh_lax_and_harten_tvd :
     have hdiff : ∀ i : Fin (N + 1),
         hartenStep C D u (i + 1) - hartenStep C D u i =
           C (i + 1) * Δ (i + 1) + (1 - C i - D i) * Δ i + D (i - 1) * Δ (i - 1) := by
-      intro i; unfold hartenStep; dsimp only [Δ]; rw [add_sub_cancel_right]; ring
+      intro i; unfold hartenStep; dsimp only [Δ]; simp only [add_sub_cancel_right]; ring
     have hpt : ∀ i : Fin (N + 1),
         |hartenStep C D u (i + 1) - hartenStep C D u i| ≤
           C (i + 1) * |Δ (i + 1)| + (1 - C i - D i) * |Δ i| + D (i - 1) * |Δ (i - 1)| := by
       intro i; rw [hdiff i]
       have h1 := abs_add_le (C (i + 1) * Δ (i + 1) + (1 - C i - D i) * Δ i) (D (i - 1) * Δ (i - 1))
       have h2 := abs_add_le (C (i + 1) * Δ (i + 1)) ((1 - C i - D i) * Δ i)
-      rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg (hC _),
-          abs_of_nonneg (by linarith [hCD i]), abs_of_nonneg (hD _)] at h1 h2
+      rw [abs_mul, abs_of_nonneg (hD _)] at h1
+      rw [abs_mul, abs_mul, abs_of_nonneg (hC _), abs_of_nonneg (by linarith [hCD i])] at h2
       linarith
     have hsum_add : ∑ i : Fin (N + 1), C (i + 1) * |Δ (i + 1)| = ∑ i : Fin (N + 1), C i * |Δ i| :=
       Equiv.sum_comp (Equiv.addRight (1 : Fin (N + 1))) (fun i => C i * |Δ i|)
@@ -612,17 +613,19 @@ theorem bendixson_dulac_lienard_and_shadowing :
           ((hPxc.comp (continuous_const.prodMk continuous_id)).intervalIntegrable c d)
           ((hQyc.comp (continuous_const.prodMk continuous_id)).intervalIntegrable c d)
       simp_rw [hsplit]
-      have hi1 : IntervalIntegrable (fun x => ∫ y in c..d, Px (x, y)) volume a b := by
-        refine Continuous.intervalIntegrable ?_ a b
-        exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hPxc c d
-      have hi2 : IntervalIntegrable (fun x => ∫ y in c..d, Qy (x, y)) volume a b := by
-        refine Continuous.intervalIntegrable ?_ a b
-        exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hQyc c d
+      have hi1 : IntervalIntegrable (fun x => ∫ y in c..d, Px (x, y)) volume a b :=
+        (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+          (f := fun x y => Px (x, y)) hPxc c d).intervalIntegrable a b
+      have hi2 : IntervalIntegrable (fun x => ∫ y in c..d, Qy (x, y)) volume a b :=
+        (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+          (f := fun x y => Qy (x, y)) hQyc c d).intervalIntegrable a b
       rw [intervalIntegral.integral_add hi1 hi2]
       have hswap : (∫ x in a..b, ∫ y in c..d, Px (x, y)) = ∫ y in c..d, ∫ x in a..b, Px (x, y) := by
-        have hPxm : Integrable (fun p : ℝ × ℝ => Px p)
-            ((volume.restrict (Set.uIoc a b)).prod (volume.restrict (Set.uIoc c d))) := hintPx
-        exact intervalIntegral.integral_integral_swap (f := fun x y => Px (x, y)) hPxm
+        simp_rw [intervalIntegral.integral_of_le hab.le, intervalIntegral.integral_of_le hcd.le]
+        have hintPx' : Integrable (Function.uncurry fun x y => Px (x, y))
+            ((volume.restrict (Set.Ioc a b)).prod (volume.restrict (Set.Ioc c d))) := by
+          simpa [Set.uIoc_of_le hab.le, Set.uIoc_of_le hcd.le] using hintPx
+        exact MeasureTheory.integral_integral_swap hintPx'
       rw [hswap]
       congr 1
       · refine intervalIntegral.integral_congr fun y _ => ?_
@@ -683,7 +686,7 @@ theorem bendixson_dulac_lienard_and_shadowing :
       obtain ⟨hx, hy⟩ := hode t
       exact (((hx.pow 2).add (hy.pow 2)).div_const 2).congr_deriv (by ring)
     have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hEd t)
-      ((hcont.const_mul μ).intervalIntegrable 0 T)
+      ((continuous_const.mul hcont).intervalIntegrable 0 T)
     have hEeq : (x T ^ 2 + y T ^ 2) / 2 = (x 0 ^ 2 + y 0 ^ 2) / 2 := by rw [hxT, hyT]
     have hmul0 : μ * ∫ t in (0 : ℝ)..T, (1 - x t ^ 2) * y t ^ 2 = 0 := by
       have : ∫ t in (0 : ℝ)..T, μ * (1 - x t ^ 2) * y t ^ 2 =
@@ -758,7 +761,7 @@ theorem bendixson_dulac_lienard_and_shadowing :
     have hfg : ∀ z : X, f (g z) = z := Function.surjInv_eq hsurj
     have hg_lip : ∀ a b : X, dist (g a) (g b) ≤ lam⁻¹ * dist a b := fun a b => by
       have h := hexp (g a) (g b); rw [hfg, hfg] at h
-      rw [inv_mul_eq_div, le_div_iff₀ hlam_pos]; linarith
+      rw [inv_mul_eq_div, le_div_iff₀ hlam_pos, mul_comm]; exact h
     have hg_iter_lip : ∀ (k : ℕ) (a b : X), dist (g^[k] a) (g^[k] b) ≤ (lam⁻¹) ^ k * dist a b := by
       intro k; induction k with
       | zero => intro a b; simp
@@ -788,6 +791,7 @@ theorem bendixson_dulac_lienard_and_shadowing :
         _ = (lam⁻¹ * ε) * (lam⁻¹) ^ k := by ring
     have hcauchy : ∀ n : ℕ, CauchySeq (zseq n) := fun n =>
       cauchySeq_of_le_geometric lam⁻¹ (lam⁻¹ * ε) hr_lt (hstep n)
+    haveI : Nonempty X := ⟨x 0⟩
     let y : ℕ → X := fun n => limUnder atTop (zseq n)
     have hy_tend : ∀ n : ℕ, Tendsto (zseq n) atTop (nhds (y n)) := fun n =>
       tendsto_nhds_limUnder (cauchySeq_tendsto_of_complete (hcauchy n))
@@ -800,7 +804,7 @@ theorem bendixson_dulac_lienard_and_shadowing :
         hg_cont.continuousAt.tendsto.comp (hy_tend (n + 1))
       have h2 : (fun k : ℕ => g (zseq (n + 1) k)) = (fun k : ℕ => zseq n (k + 1)) := by
         ext k; dsimp only [zseq]; rw [Function.iterate_succ_apply', show n + 1 + k = n + (k + 1) by omega]
-      rw [h2] at h1
+      rw [Function.comp_def, h2] at h1
       exact tendsto_nhds_unique h1 ((hy_tend n).comp (tendsto_add_atTop_nat 1))
     have hfy : ∀ n : ℕ, f (y n) = y (n + 1) := fun n => by rw [← hg_eq n, hfg]
     have hy_iter : ∀ n : ℕ, f^[n] (y 0) = y n := by
@@ -854,6 +858,7 @@ theorem bendixson_dulac_lienard_and_shadowing :
             rw [dist_comm, sub_add_cancel]
         _ ≤ μ ^ k * ε := mul_le_mul_of_nonneg_left (hps (n - k - 1)) (pow_nonneg hμ0 k)
         _ = ε * μ ^ k := by ring
+    haveI : Nonempty Xs := ⟨xs 0⟩
     let ys : ℤ → Xs := fun n => limUnder atTop (sseq n)
     have hys_t : ∀ n : ℤ, Tendsto (sseq n) atTop (nhds (ys n)) := fun n =>
       tendsto_nhds_limUnder (cauchySeq_tendsto_of_complete (cauchySeq_of_le_geometric μ ε hμ1 (hs_step n)))
@@ -863,7 +868,7 @@ theorem bendixson_dulac_lienard_and_shadowing :
       have h2 : (fun k : ℕ => fs (sseq n k)) = (fun k : ℕ => sseq (n + 1) (k + 1)) := by
         ext k; dsimp only [sseq]; rw [Function.iterate_succ_apply']
         congr 2; push_cast; ring
-      rw [h2] at h1
+      rw [Function.comp_def, h2] at h1
       exact tendsto_nhds_unique ((hys_t (n + 1)).comp (tendsto_add_atTop_nat 1)) h1
     have hys_bd : ∀ n : ℤ, dist (ys n) (xs n) ≤ ε / (1 - μ) := fun n => by
       have h := dist_le_of_le_geometric_of_tendsto μ ε hμ1 (hs_step n) (hys_t n) 0
@@ -876,7 +881,7 @@ theorem bendixson_dulac_lienard_and_shadowing :
       have h := hfu_exp (gu a) (gu b); rwa [hfu_gu, hfu_gu] at h
     have hgu_fu : ∀ z : Xu, gu (fu z) = z := fun z => by
       have h := hfu_exp (gu (fu z)) z; rw [hfu_gu] at h
-      exact dist_eq_zero.mp (le_antisymm (by nlinarith [dist_nonneg (x := gu (fu z)) (y := z)]) dist_nonneg)
+      exact dist_eq_zero.mp (le_antisymm (by linarith [h]) dist_nonneg)
     have hgu_iter : ∀ (k : ℕ) (a b : Xu), dist (gu^[k] a) (gu^[k] b) ≤ μ ^ k * dist a b := by
       intro k; induction k with
       | zero => intro a b; simp
@@ -895,6 +900,7 @@ theorem bendixson_dulac_lienard_and_shadowing :
         _ ≤ μ ^ k * (μ * ε) :=
             mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hpu (n + k)) hμ0) (pow_nonneg hμ0 k)
         _ = (μ * ε) * μ ^ k := by ring
+    haveI : Nonempty Xu := ⟨xu 0⟩
     let yu : ℤ → Xu := fun n => limUnder atTop (useq n)
     have hyu_t : ∀ n : ℤ, Tendsto (useq n) atTop (nhds (yu n)) := fun n =>
       tendsto_nhds_limUnder (cauchySeq_tendsto_of_complete (cauchySeq_of_le_geometric μ (μ * ε) hμ1 (hu_step n)))
@@ -904,7 +910,7 @@ theorem bendixson_dulac_lienard_and_shadowing :
       have h2 : (fun k : ℕ => gu (useq (n + 1) k)) = (fun k : ℕ => useq n (k + 1)) := by
         ext k; dsimp only [useq]; rw [Function.iterate_succ_apply']
         congr 2; push_cast; ring
-      rw [h2] at h1
+      rw [Function.comp_def, h2] at h1
       have hgeq : gu (yu (n + 1)) = yu n :=
         tendsto_nhds_unique h1 ((hyu_t n).comp (tendsto_add_atTop_nat 1))
       rw [← hgeq, hfu_gu]
@@ -925,7 +931,7 @@ theorem bendixson_dulac_lienard_and_shadowing :
           | succ j ih =>
             intro m
             have hd1 : (w (m + (j : ℤ) + 1)).1 = fs (w (m + j)).1 := congrArg Prod.fst (hwd (m + j))
-            rw [show m + ((j + 1 : ℕ) : ℤ) = m + j + 1 by push_cast; ring, hd1, hys_dyn, pow_succ']
+            rw [show m + ((j + 1 : ℕ) : ℤ) = m + (j : ℤ) + 1 by push_cast; ring, hd1, hys_dyn (m + (j : ℤ)), pow_succ']
             exact (hfs _ _).trans ((mul_le_mul_of_nonneg_left (ih m) hμ0).trans_eq (by ring))
         have h1 := hstep_b k (n - k)
         rw [show n - (k : ℤ) + k = n by ring] at h1
@@ -1006,11 +1012,11 @@ private lemma deg1_iter_int {f : ℝ → ℝ} (hdeg : ∀ x : ℝ, f (x + 1) = f
   intro n k x
   have h1 := deg1_iter hdeg n
   induction k using Int.induction_on with
-  | hz => simp
-  | hp i ih =>
+  | zero => simp
+  | succ i ih =>
     push_cast at ih ⊢
     rw [show x + ((i : ℝ) + 1) = (x + i) + 1 by ring, h1, ih]; ring
-  | hn i ih =>
+  | pred i ih =>
     push_cast at ih ⊢
     have := h1 (x - i - 1)
     rw [show x - i - 1 + 1 = x - i by ring] at this
@@ -1061,7 +1067,7 @@ private lemma circle_rot_spec {f : ℝ → ℝ} (hmono : Monotone f)
         have h1 := deg1_disp_bound hmono hdeg 1 (f^[k] 0) 0
         simp only [Function.iterate_one, sub_zero] at h1
         rw [abs_le] at h1; push_cast; linarith
-    exact (hind n).trans (le_csSup (hbdd_hi n) ⟨0, rfl⟩)
+    dsimp only [circleSupDisp]; exact (hind n).trans (le_csSup (hbdd_hi n) ⟨0, rfl⟩)
   have hfek : Tendsto (fun n : ℕ => circleSupDisp f n / (n : ℝ)) atTop (nhds (rotationNumber f)) :=
     (TheoryLab.NNSubRiemannian.D54.fekete_renewal_and_kingman_coalescent (S := Unit)).1
       (circleSupDisp f) (f 0 - 1) hsub hlow
@@ -1085,8 +1091,8 @@ private lemma circle_rot_spec {f : ℝ → ℝ} (hmono : Monotone f)
         | zero => simp
         | succ j ih =>
           rw [Nat.succ_mul, add_comm, Function.iterate_add_apply]
-          have hb := deg1_disp_bound hmono hdeg n (f^[j * n] x) x
-          rw [abs_le] at hb; push_cast; linarith
+          have hb := (abs_le.mp (deg1_disp_bound hmono hdeg n (f^[j * n] x) x)).1
+          rw [Nat.cast_succ]; linarith
       have h1 : (k : ℝ) * (f^[n] x - x - 1) ≤ circleSupDisp f (k * n) :=
         (hind k).trans (le_csSup (hbdd_hi (k * n)) ⟨x, rfl⟩)
       have hk_pos : (0 : ℝ) < k := by exact_mod_cast hk
@@ -1098,7 +1104,7 @@ private lemma circle_rot_spec {f : ℝ → ℝ} (hmono : Monotone f)
         atTop (nhds (rotationNumber f)) :=
       hfek.comp (tendsto_atTop_atTop.mpr fun b => ⟨b, fun k hk => le_trans hk (Nat.le_mul_of_pos_right k hn)⟩)
     have hlo_rho : (f^[n] x - x) / (n : ℝ) - 1 / (n : ℝ) ≤ rotationNumber f :=
-      le_of_tendsto htend_sub (by
+      ge_of_tendsto htend_sub (by
         filter_upwards [Filter.eventually_ge_atTop 1] with k hk; exact hmul_lo k hk)
     rw [abs_le]
     constructor
@@ -1153,11 +1159,11 @@ theorem poincare_recurrence_hopf_ergodic_and_rotation :
       constructor
       · intro ⟨hxA, hx⟩; exact ⟨hxA, fun n => hx (n + 1) (by omega)⟩
       · intro ⟨hxA, hx⟩; exact ⟨hxA, fun n hn => by
-          obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega); exact hx m⟩
+          obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0); exact hx m⟩
     have hB_meas : MeasurableSet B := by
       rw [hB_eq]
       exact hA.inter (MeasurableSet.iInter fun n => (hT.measurable.iterate (n + 1)) hA.compl)
-    have hdisj : Pairwise (Disjoint on fun k : ℕ => T^[k] ⁻¹' B) := by
+    have hdisj : Pairwise (Function.onFun Disjoint fun k : ℕ => T^[k] ⁻¹' B) := by
       intro i j hij
       rw [Function.onFun, Set.disjoint_iff]
       intro x ⟨hxi, hxj⟩
@@ -1196,53 +1202,38 @@ theorem poincare_recurrence_hopf_ergodic_and_rotation :
     exact measure_mono_null hsub (measure_iUnion_null fun m => by rw [hmeas_eq m, hμB])
   · -- (2) Hopf's Maximal Ergodic Inequality
     intro α _ μ _ T f N hT hfm hf
-    have hiff : ∀ (M : ℕ) (x : α),
-        0 < ergMaxPos T f M x ↔ ∃ k ∈ Finset.Icc 1 M, 0 < ergSum T f k x := by
-      intro M; induction M with
-      | zero => intro x; simp [ergMaxPos]
-      | succ M ih =>
-        intro x; simp only [ergMaxPos, lt_max_iff, lt_self_iff_false, false_or]
-        constructor
-        · intro hpos
-          by_cases h1 : 0 < ergMaxPos T f M (T x)
-          · obtain ⟨k, hk, hsk⟩ := (ih (T x)).mp h1
-            have hk1 : 1 ≤ k ∧ k ≤ M := Finset.mem_Icc.mp hk
-            have heq_s : ergSum T f (k + 1) x = f x + ergSum T f k (T x) := by
-              unfold ergSum; rw [Finset.sum_range_succ']
-              simp only [Function.iterate_zero_apply, Function.iterate_succ_apply, add_comm]
-            -- Notice f x could be negative, so handle f x + ergMaxPos > 0 directly via induction helper!
-            exact ⟨k + 1, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, by linarith⟩
-          · have h0 : ergMaxPos T f M (T x) = 0 :=
-              le_antisymm (not_lt.mp h1) (by cases M <;> simp [ergMaxPos])
-            rw [h0, add_zero] at hpos
-            exact ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩, by simpa [ergSum] using hpos⟩
-        · intro ⟨k, hk, hsk⟩
-          have hk' := Finset.mem_Icc.mp hk
-          by_cases hk1 : k = 1
-          · subst hk1; have : f x = ergSum T f 1 x := by simp [ergSum]
-            have hnn : 0 ≤ ergMaxPos T f M (T x) := by cases M <;> simp [ergMaxPos]
-            linarith
-          · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-            have heq_s : ergSum T f (j + 1) x = f x + ergSum T f j (T x) := by
-              unfold ergSum; rw [Finset.sum_range_succ']
-              simp only [Function.iterate_zero_apply, Function.iterate_succ_apply, add_comm]
-            have hle_M : ∀ (m : ℕ) (y : α) (j' : ℕ), 1 ≤ j' → j' ≤ m →
-                ergSum T f j' y ≤ ergMaxPos T f m y := by
-              intro m; induction m with
-              | zero => intro _ _ h1 h2; omega
-              | succ m ihm =>
-                intro y j' h1 h2; simp only [ergMaxPos]
-                by_cases hj1 : j' = 1
-                · subst hj1
-                  have hnn : 0 ≤ ergMaxPos T f m (T y) := by cases m <;> simp [ergMaxPos]
-                  exact le_trans (by simp [ergSum]; linarith) (le_max_right 0 _)
-                · obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : j' ≠ 0)
-                  have hs : ergSum T f (r + 1) y = f y + ergSum T f r (T y) := by
-                    unfold ergSum; rw [Finset.sum_range_succ']
-                    simp only [Function.iterate_zero_apply, Function.iterate_succ_apply, add_comm]
-                  exact le_trans (by linarith [ihm (T y) r (by omega) (by omega)]) (le_max_right 0 _)
-            linarith [hle_M M (T x) j (by omega) (by omega)]
-    -- Note: clean fix in the → branch uses equality ergMaxPos = f x + ergSum j (T x)
+    have hiff_mpr : ∀ (M : ℕ) (x : α),
+        (∃ k ∈ Finset.Icc 1 M, 0 < ergSum T f k x) → 0 < ergMaxPos T f M x := by
+      intro M x ⟨k, hk, hsk⟩
+      cases M with
+      | zero => have := Finset.mem_Icc.mp hk; omega
+      | succ M =>
+        simp only [ergMaxPos, lt_max_iff, lt_self_iff_false, false_or]
+        have hk' := Finset.mem_Icc.mp hk
+        by_cases hk1 : k = 1
+        · subst hk1; have : f x = ergSum T f 1 x := by simp [ergSum]
+          have hnn : 0 ≤ ergMaxPos T f M (T x) := by cases M <;> simp [ergMaxPos]
+          linarith
+        · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+          have heq_s : ergSum T f (j + 1) x = f x + ergSum T f j (T x) := by
+            unfold ergSum; rw [Finset.sum_range_succ']
+            simp only [Function.iterate_zero_apply, Function.iterate_succ_apply, add_comm]
+          have hle_M : ∀ (m : ℕ) (y : α) (j' : ℕ), 1 ≤ j' → j' ≤ m →
+              ergSum T f j' y ≤ ergMaxPos T f m y := by
+            intro m; induction m with
+            | zero => intro _ _ h1 h2; omega
+            | succ m ihm =>
+              intro y j' h1 h2; simp only [ergMaxPos]
+              by_cases hj1 : j' = 1
+              · subst hj1
+                have hnn : 0 ≤ ergMaxPos T f m (T y) := by cases m <;> simp [ergMaxPos]
+                exact le_trans (by simp [ergSum]; linarith) (le_max_right 0 _)
+              · obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : j' ≠ 0)
+                have hs : ergSum T f (r + 1) y = f y + ergSum T f r (T y) := by
+                  unfold ergSum; rw [Finset.sum_range_succ']
+                  simp only [Function.iterate_zero_apply, Function.iterate_succ_apply, add_comm]
+                exact le_trans (by linarith [ihm (T y) r (by omega) (by omega)]) (le_max_right 0 _)
+          linarith [hle_M M (T x) j (by omega) (by omega)]
     have hsup_eq : ∀ (M : ℕ) (x : α), 0 < ergMaxPos T f M x →
         ∃ k ∈ Finset.Icc 1 M, ergMaxPos T f M x = ergSum T f k x := by
       intro M; induction M with
@@ -1266,16 +1257,19 @@ theorem poincare_recurrence_hopf_ergodic_and_rotation :
       | zero => intro x; simp [ergMaxPos]
       | succ M ih =>
         intro x; simp only [ergMaxPos]
-        exact max_le_max_left 0 (add_le_add_left (ih (T x)) (f x))
+        exact max_le_max_left 0 (by linarith [ih (T x)])
+    have hmeas_M : ∀ M : ℕ, Measurable (ergMaxPos T f M) := by
+      intro M; induction M with
+      | zero => simp [ergMaxPos]
+      | succ M ih => simp only [ergMaxPos]; exact measurable_const.max (hfm.add (ih.comp hT.measurable))
     have hint : ∀ M : ℕ, Integrable (ergMaxPos T f M) μ := by
       intro M; induction M with
       | zero => simp [ergMaxPos]
       | succ M ih =>
-        exact (integrable_zero α ℝ μ).sup (hf.add (ih.comp_measurePreserving hT))
-    have hmeas_M : ∀ M : ℕ, Measurable (ergMaxPos T f M) := by
-      intro M; induction M with
-      | zero => simp [ergMaxPos]; exact measurable_const
-      | succ M ih => simp only [ergMaxPos]; exact measurable_const.max (hfm.add (ih.comp hT.measurable))
+        have hcomp : Integrable (fun x => ergMaxPos T f M (T x)) μ :=
+          (integrable_map_measure (hmeas_M M).aestronglyMeasurable hT.measurable.aemeasurable).mp
+            (by rwa [hT.map_eq])
+        exact (integrable_zero α ℝ μ).sup (hf.add hcomp)
     have hmeas_E : MeasurableSet {x : α | 0 < ergMaxPos T f N x} :=
       measurableSet_lt measurable_const (hmeas_M N)
     refine ⟨?_, ?_⟩
@@ -1283,18 +1277,20 @@ theorem poincare_recurrence_hopf_ergodic_and_rotation :
       constructor
       · intro hpos; obtain ⟨k, hk, hkeq⟩ := hsup_eq N x hpos
         exact ⟨k, hk, by linarith⟩
-      · exact (hiff N x).mpr
+      · exact hiff_mpr N x
     · cases N with
       | zero => simp [ergMaxPos]
       | succ M =>
         set E : Set α := {x : α | 0 < ergMaxPos T f (M + 1) x}
         have hpt : ∀ x ∈ E, ergMaxPos T f (M + 1) x - ergMaxPos T f (M + 1) (T x) ≤ f x := by
           intro x hx
-          have heq : ergMaxPos T f (M + 1) x = f x + ergMaxPos T f M (T x) :=
-            max_eq_right (by simpa [E, ergMaxPos] using (show 0 < max 0 (f x + ergMaxPos T f M (T x)) from hx).le)
+          have heq : ergMaxPos T f (M + 1) x = f x + ergMaxPos T f M (T x) := by
+            have hx' : 0 < max 0 (f x + ergMaxPos T f M (T x)) := hx
+            exact max_eq_right (le_of_not_gt fun hlt => by rw [max_eq_left hlt.le] at hx'; exact lt_irrefl 0 hx')
           linarith [hmono M (T x)]
         have hint_MT : Integrable (fun x => ergMaxPos T f (M + 1) (T x)) μ :=
-          (hint (M + 1)).comp_measurePreserving hT
+          (integrable_map_measure (hmeas_M (M + 1)).aestronglyMeasurable hT.measurable.aemeasurable).mp
+            (by rw [hT.map_eq]; exact hint (M + 1))
         have h1 : ∫ x in E, (ergMaxPos T f (M + 1) x - ergMaxPos T f (M + 1) (T x)) ∂μ ≤
             ∫ x in E, f x ∂μ :=
           setIntegral_mono_on (((hint (M + 1)).sub hint_MT).integrableOn) hf.integrableOn hmeas_E hpt
@@ -1309,8 +1305,9 @@ theorem poincare_recurrence_hopf_ergodic_and_rotation :
           rw [hzero, add_zero]
         have h4 : ∫ x in E, ergMaxPos T f (M + 1) (T x) ∂μ ≤ ∫ x, ergMaxPos T f (M + 1) (T x) ∂μ :=
           setIntegral_le_integral hint_MT (Eventually.of_forall fun x => hnn (M + 1) (T x))
-        have h5 : ∫ x, ergMaxPos T f (M + 1) (T x) ∂μ = ∫ x, ergMaxPos T f (M + 1) x ∂μ :=
-          hT.integral_comp' (g := ergMaxPos T f (M + 1))
+        have h5 : ∫ x, ergMaxPos T f (M + 1) (T x) ∂μ = ∫ x, ergMaxPos T f (M + 1) x ∂μ := by
+          have := MeasureTheory.integral_map hT.measurable.aemeasurable (hmeas_M (M + 1)).aestronglyMeasurable
+          rw [hT.map_eq] at this; exact this.symm
         linarith
   · -- (3) Poincaré–Arnold Circle Rotation Number (reusing D54 Fekete)
     intro f hmono hdeg
@@ -1326,7 +1323,7 @@ theorem poincare_recurrence_hopf_ergodic_and_rotation :
         filter_upwards [Filter.eventually_ge_atTop 1] with n hn
         have hn_ne : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
         have hk_ne : (k : ℝ) ≠ 0 := by exact_mod_cast (by omega : k ≠ 0)
-        rw [← Function.iterate_mul]; push_cast; field_simp [hn_ne, hk_ne]
+        dsimp only [Function.comp_apply]; rw [← Function.iterate_mul]; push_cast; field_simp [hn_ne, hk_ne]
       exact tendsto_nhds_unique ((circle_rot_spec (hmono.iterate k) (deg1_iter hdeg k)).2.2 0) h2
     have hper : ∀ (x : ℝ) (p : ℤ) (q : ℕ), 1 ≤ q → f^[q] x = x + p →
         rotationNumber f = (p : ℝ) / (q : ℝ) := by
@@ -1336,6 +1333,7 @@ theorem poincare_recurrence_hopf_ergodic_and_rotation :
         | zero => simp
         | succ k ih =>
           rw [Nat.succ_mul, add_comm, Function.iterate_add_apply, ih,
+              show x + (k : ℤ) * (p : ℝ) = x + (((k : ℤ) * p : ℤ) : ℝ) by push_cast; ring,
               deg1_iter_int hdeg q ((k : ℤ) * p) x, hx]; push_cast; ring
       have hsub_t := (htend_x x).comp (tendsto_atTop_atTop.mpr fun b =>
         ⟨b, fun k hk => le_trans hk (Nat.le_mul_of_pos_right k hq)⟩ :
@@ -1355,7 +1353,7 @@ theorem poincare_recurrence_hopf_ergodic_and_rotation :
     have hiter : ∀ (n : ℕ) (x : ℝ), h (f^[n] x) = g^[n] (h x) := by
       intro n; induction n with
       | zero => intro x; rfl
-      | succ n ih => intro x; rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, hconj]
+      | succ n ih => intro x; rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ← ih, hconj]
     have hh_bd : ∀ x : ℝ, |h x - x| ≤ |h 0| + 1 := by
       intro x
       have h0 := deg1_disp_bound hhm hhd 1 x 0
@@ -1365,7 +1363,7 @@ theorem poincare_recurrence_hopf_ergodic_and_rotation :
     have hgt := (circle_rot_spec hgm hgd).2.2 (h 0)
     have hdiff0 : Tendsto (fun n : ℕ => (g^[n] (h 0) - h 0) / (n : ℝ) - (f^[n] 0 - 0) / (n : ℝ))
         atTop (nhds 0) := by
-      refine squeeze_zero_norm' ?_ ((tendsto_one_div_atTop_nhds_zero_nat).const_mul (2 * (|h 0| + 1)))
+      refine squeeze_zero_norm' ?_ (by simpa using tendsto_one_div_atTop_nhds_zero_nat.const_mul (2 * (|h 0| + 1)))
       filter_upwards [Filter.eventually_ge_atTop 1] with n hn
       have hn_pos : (0 : ℝ) < n := by exact_mod_cast hn
       rw [Real.norm_eq_abs, ← sub_div, abs_div, abs_of_pos hn_pos, ← hiter n 0]
@@ -2018,7 +2016,7 @@ theorem burgers_shadowing_ergodic_peskun_d56_witness :
     have hmh : mhKernel ![1 / 3, 2 / 3] (fun i j => if i = j then 0 else 1) 1 0 = 1 / 2 := by
       simp [mhKernel, mhAccept]; norm_num
     have hmh01 : mhKernel ![1 / 3, 2 / 3] (fun i j => if i = j then 0 else 1) 0 1 = 1 := by
-      simp [mhKernel, mhAccept]; norm_num
+      simp [mhKernel, mhAccept]
     refine ⟨hmh, by norm_num, ?_⟩
     unfold TheoryLab.NNSubRiemannian.D45.dirichlet
     simp only [Fin.sum_univ_two, sub_self, sq, mul_zero, add_zero, zero_add,
