@@ -95,7 +95,7 @@ def polyBarrierD3 {m n : ℕ} (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ) 
 private lemma symm_dot_mulVec {n : ℕ} {H : Matrix (Fin n) (Fin n) ℝ} (hS : H.IsSymm)
     (u v : Fin n → ℝ) : u ⬝ᵥ H.mulVec v = v ⬝ᵥ H.mulVec u := by
   calc u ⬝ᵥ H.mulVec v
-      = Matrix.vecMul u H ⬝ᵥ v := (Matrix.dotProduct_mulVec u H v).symm
+      = Matrix.vecMul u H ⬝ᵥ v := Matrix.dotProduct_mulVec u H v
     _ = Hᵀ.mulVec u ⬝ᵥ v := by rw [← Matrix.mulVec_transpose]
     _ = H.mulVec u ⬝ᵥ v := by rw [hS.eq]
     _ = v ⬝ᵥ H.mulVec u := dotProduct_comm _ _
@@ -243,8 +243,8 @@ private lemma loewner_diff_bilinear_le {n : ℕ} {H0 Ht : Matrix (Fin n) (Fin n)
     have hsum : ∀ u' v' : Fin n → ℝ,
         2 * (u' ⬝ᵥ Δ.mulVec v') ≤ c * (u' ⬝ᵥ H0.mulVec u' + v' ⬝ᵥ H0.mulVec v') := by
       intro u' v'
-      have hp1 := hP1 (u' - v')
-      have hp2 := hP2 (u' + v')
+      have hp1 := hP1 (u' + v')
+      have hp2 := hP2 (u' - v')
       have hexp : ∀ (M : Matrix (Fin n) (Fin n) ℝ), M.IsSymm →
           (u' - v') ⬝ᵥ M.mulVec (u' - v') =
             u' ⬝ᵥ M.mulVec u' - 2 * (u' ⬝ᵥ M.mulVec v') + v' ⬝ᵥ M.mulVec v' ∧
@@ -613,7 +613,7 @@ theorem multidim_self_concordant_newton_and_barrier :
       have hsub2 : -(lam ^ 2 + lam) * tStar = -lam := by
         dsimp only [tStar]; field_simp [h1pl.ne']; ring
       rw [hsub1, hsub2, Real.log_inv]
-      simp only [mul_zero, sub_zero, Real.log_one, O48.scOmega]; ring
+      simp only [mul_zero, sub_zero, Real.log_one, O48.scOmega]; ring_nf; rw [Real.log_one]; ring
     have hmain : φ tStar - φ 0 ≤ -O48.scOmega lam := by
       rw [hftc1]
       calc ∫ s in (0 : ℝ)..tStar, φ' s
@@ -809,8 +809,8 @@ theorem multidim_self_concordant_newton_and_barrier :
               abs_of_nonneg (sq_nonneg ((A i ⬝ᵥ w) / (b i - A i ⬝ᵥ x)))]
         _ ≤ ∑ i : Fin m, 2 * quadNorm (polyBarrierHess A b x) v *
               ((A i ⬝ᵥ w) / (b i - A i ⬝ᵥ x)) ^ 2 :=
-            Finset.sum_le_sum fun i _ => by
-              nlinarith [hα_le i, sq_nonneg ((A i ⬝ᵥ w) / (b i - A i ⬝ᵥ x))]
+            Finset.sum_le_sum fun i _ =>
+              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hα_le i) (by norm_num)) (sq_nonneg _)
         _ = 2 * quadNorm (polyBarrierHess A b x) v *
               ∑ i : Fin m, ((A i ⬝ᵥ w) / (b i - A i ⬝ᵥ x)) ^ 2 :=
             (Finset.mul_sum _ _ _).symm
@@ -1000,6 +1000,7 @@ theorem bregman_omd_and_exponentiated_gradient :
       (f : E → ℝ) (grad : ℕ → E) (x : ℕ → E) (u : E) (μ D0 G : ℝ) (T : ℕ),
       0 < μ → 0 < D0 → 0 < G → 1 ≤ T → u ∈ C →
       (∀ a : E, pNorm (-a) = pNorm a) →
+      (∀ a : E, 0 ≤ dNorm a) →
       (∀ a b : E, ⟪a, b⟫ ≤ dNorm a * pNorm b) →
       (∀ a b : E, (μ / 2) * (pNorm (a - b)) ^ 2 ≤ bregman φ g a b) →
       (∀ a b : E, 0 ≤ bregman φ g a b) →
@@ -1028,12 +1029,14 @@ theorem bregman_omd_and_exponentiated_gradient :
   · -- (1b) Generalized Pythagorean projection inequality
     intro E _ _ φ g _ u xPlus y hopt
     have h := bregman_three_point φ g u y xPlus
+    have hf : ⟪g y - g xPlus, u - xPlus⟫ = -⟪g xPlus - g y, u - xPlus⟫ := by
+      rw [← inner_neg_left, neg_sub]
     linarith
   · -- (2) Universal OMD regret
     intro E _ _ φ g pNorm dNorm _ grad x u μ η T hμ hη _ hsym hpair hsc hnn hopt
     exact bregman_omd_aux φ g pNorm dNorm grad x u μ η T hμ hη hsym hpair hsc hnn (fun t => (hopt t).2)
   · -- (3) Batch mirror descent O(1/√T)
-    intro E _ _ φ g pNorm dNorm _ f grad x u μ D0 G T hμ hD0 hG hT _ hsym hpair hsc hnn hD0_le hfg η hopt
+    intro E _ _ φ g pNorm dNorm _ f grad x u μ D0 G T hμ hD0 hG hT _ hsym hdnn hpair hsc hnn hD0_le hfg η hopt
     have hT_p : (0 : ℝ) < (T : ℝ) := by exact_mod_cast (by omega : 0 < T)
     have hη_p : 0 < η := Real.sqrt_pos.mpr (by positivity)
     have hreg := bregman_omd_aux φ g pNorm dNorm grad x u μ η T hμ hη_p hsym hpair hsc hnn hopt
@@ -1045,7 +1048,7 @@ theorem bregman_omd_and_exponentiated_gradient :
           ≤ ∑ _t ∈ Finset.range T, G ^ 2 :=
             Finset.sum_le_sum fun t ht => by
               have h := (hfg t (Finset.mem_range.mp ht)).1
-              nlinarith
+              nlinarith [hdnn (grad t), hG]
         _ = (T : ℝ) * G ^ 2 := by simp
     have hstep1 : ∑ t ∈ Finset.range T, (f (x t) - f u) ≤
         D0 / η + (η / (2 * μ)) * ((T : ℝ) * G ^ 2) := by
@@ -1072,8 +1075,10 @@ theorem bregman_omd_and_exponentiated_gradient :
         rw [hη_sq]; field_simp [hT_p.ne', hG.ne', hμ.ne']
       have hl_nn : 0 ≤ 2 * ((η / (2 * μ)) * ((T : ℝ) * G ^ 2)) / (T : ℝ) := by positivity
       have hr_nn : 0 ≤ G * Real.sqrt (2 * D0 / (μ * (T : ℝ))) := by positivity
-      nlinarith [sq_nonneg (2 * ((η / (2 * μ)) * ((T : ℝ) * G ^ 2)) / (T : ℝ) -
-        G * Real.sqrt (2 * D0 / (μ * (T : ℝ))))]
+      have heq2 : ((η / (2 * μ)) * ((T : ℝ) * G ^ 2) + (η / (2 * μ)) * ((T : ℝ) * G ^ 2)) / (T : ℝ) =
+          2 * ((η / (2 * μ)) * ((T : ℝ) * G ^ 2)) / (T : ℝ) := by ring
+      rw [heq2]
+      nlinarith [hsq_eq, hl_nn, hr_nn]
     rw [← hopt_eq]
     exact div_le_div_of_nonneg_right hstep1 hT_p.le
   · -- (4a) Cross-pillar O56 × D40: Simplex Exponentiated Gradient via D40.finite_pinsker
@@ -1140,8 +1145,8 @@ theorem bregman_omd_and_exponentiated_gradient :
     have hklT : 0 ≤ D40.klDiv u (egSeq grad η T) :=
       (D40.klDiv_nonneg_and_eq_zero_iff hu (hpos T)).1
     rw [← Finset.mul_sum] at hsum
-    have hdiv := div_le_div_of_nonneg_right (show η * _ ≤ Real.log (d : ℝ) +
-        (T : ℝ) * ((η ^ 2 / 2) * G ^ 2) by linarith) hη.le
+    have hdiv := div_le_div_of_nonneg_right (show η * ∑ t ∈ Finset.range T, ∑ i : Fin d, grad t i * (egSeq grad η t i - u i) ≤ Real.log (d : ℝ) +
+        (T : ℝ) * ((η ^ 2 / 2) * G ^ 2) by linarith [hsum, hkl0, hklT]) hη.le
     rw [mul_div_cancel_left₀ _ hη.ne'] at hdiv
     refine le_trans hdiv ?_
     field_simp [hη.ne']; ring_nf; exact le_rfl
@@ -1187,8 +1192,8 @@ theorem bregman_omd_and_exponentiated_gradient :
         rw [hsplit, mul_sub]; nlinarith [h3, hp, hpair_inf, hsq, hη_p]
       have hsum : ηStar * ∑ t ∈ Finset.range T, ∑ i : Fin d, grad t i * (egSeq grad ηStar t i - u i) ≤
           Real.log (d : ℝ) + (T : ℝ) * ((ηStar ^ 2 / 2) * G ^ 2) := by
-        rw [Finset.mul_sum]
         have := Finset.sum_le_sum fun t (ht : t ∈ Finset.range T) => hstep t (Finset.mem_range.mp ht)
+        rw [← Finset.mul_sum] at this
         rw [Finset.sum_add_distrib] at this
         have htel : ∑ t ∈ Finset.range T,
             (D40.klDiv u (egSeq grad ηStar t) - D40.klDiv u (egSeq grad ηStar (t + 1))) =
@@ -1214,15 +1219,20 @@ theorem bregman_omd_and_exponentiated_gradient :
           rw [hη_sq]; field_simp [hT_p.ne', hG.ne']
         linarith
       rw [hhalf]
+      have hrhs_sq : (G * Real.sqrt (2 * (T : ℝ) * Real.log (d : ℝ))) ^ 2 =
+          G ^ 2 * (2 * (T : ℝ) * Real.log (d : ℝ)) := by
+        rw [mul_pow, Real.sq_sqrt (by positivity)]
       have hsq : (2 * ((ηStar / 2) * (T : ℝ) * G ^ 2)) ^ 2 =
           (G * Real.sqrt (2 * (T : ℝ) * Real.log (d : ℝ))) ^ 2 := by
-        rw [mul_pow, Real.sq_sqrt (by positivity)]
+        rw [hrhs_sq]
         calc (2 * ((ηStar / 2) * (T : ℝ) * G ^ 2)) ^ 2
             = ηStar ^ 2 * (T : ℝ) ^ 2 * G ^ 4 := by ring
           _ = 2 * Real.log (d : ℝ) / ((T : ℝ) * G ^ 2) * (T : ℝ) ^ 2 * G ^ 4 := by rw [hη_sq]
           _ = G ^ 2 * (2 * (T : ℝ) * Real.log (d : ℝ)) := by field_simp [hT_p.ne', hG.ne']
-      nlinarith [sq_nonneg (2 * ((ηStar / 2) * (T : ℝ) * G ^ 2) -
-        G * Real.sqrt (2 * (T : ℝ) * Real.log (d : ℝ)))]
+      rw [show (ηStar / 2) * (T : ℝ) * G ^ 2 + (ηStar / 2) * (T : ℝ) * G ^ 2 =
+          2 * ((ηStar / 2) * (T : ℝ) * G ^ 2) by ring]
+      nlinarith [hsq, show 0 ≤ 2 * ((ηStar / 2) * (T : ℝ) * G ^ 2) by positivity,
+        show 0 ≤ G * Real.sqrt (2 * (T : ℝ) * Real.log (d : ℝ)) by positivity]
     refine ⟨by linarith, ?_⟩
     have hlog_lt : Real.log (d : ℝ) < (d : ℝ) := by
       have := Real.log_le_sub_one_of_pos hd_p; linarith
@@ -1413,7 +1423,7 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
           (‖x k - u‖ ^ 2 - ‖x (k + 1) - u‖ ^ 2 - ‖x (k + 1) - x k‖ ^ 2) / (2 * τ) := by
         have := pdhg_three_point (x k) (x (k + 1)) u; field_simp [hτ.ne']; linarith
       rw [hy3] at hyk
-      rw [hx3, real_inner_comm (Kstar (y (k + 1))), ← hadj (x (k + 1) - u) (y (k + 1))] at hxk
+      rw [hx3, real_inner_comm (x (k + 1) - u), ← hadj (x (k + 1) - u) (y (k + 1))] at hxk
       have hK_alg : ⟪K (x (k + 1)), v⟫ - ⟪K u, y (k + 1)⟫ -
           ⟪K (x (k + 1) - u), y (k + 1)⟫ + ⟪K (x k + Δx k), y (k + 1) - v⟫ =
           ⟪K (Δx k), y k - v⟫ - ⟪K (x (k + 1) - x k), y (k + 1) - v⟫ +
@@ -1447,14 +1457,22 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
           ((1 - Real.sqrt (τ * σ) * L) * (‖y (k + 1) - y k‖ ^ 2 / (2 * σ))) := by
       have h1 := Finset.sum_le_sum fun k (hk : k ∈ Finset.range T) =>
         hstep k (Finset.mem_range.mp hk)
-      rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib] at h1
       have htel : ∑ k ∈ Finset.range T, (Φ k - Φ (k + 1)) = Φ 0 - Φ T := by
         have hs := Finset.sum_range_sub Φ T
         rw [show ∑ k ∈ Finset.range T, (Φ k - Φ (k + 1)) =
             -(∑ k ∈ Finset.range T, (Φ (k + 1) - Φ k)) by
             rw [← Finset.sum_neg_distrib]; exact Finset.sum_congr rfl fun k _ => by ring]
         rw [hs]; ring
-      rw [htel] at h1; linarith
+      have hrhs_split : ∑ k ∈ Finset.range T, ((Φ k - Φ (k + 1)) -
+          (‖Δx (k + 1)‖ ^ 2 / (2 * τ) - Real.sqrt (τ * σ) * L * (‖Δx k‖ ^ 2 / (2 * τ))) -
+          ((1 - Real.sqrt (τ * σ) * L) * (‖y (k + 1) - y k‖ ^ 2 / (2 * σ)))) =
+          (∑ k ∈ Finset.range T, (Φ k - Φ (k + 1))) -
+          (∑ k ∈ Finset.range T, (‖Δx (k + 1)‖ ^ 2 / (2 * τ) -
+            Real.sqrt (τ * σ) * L * (‖Δx k‖ ^ 2 / (2 * τ)))) -
+          (∑ k ∈ Finset.range T,
+            ((1 - Real.sqrt (τ * σ) * L) * (‖y (k + 1) - y k‖ ^ 2 / (2 * σ)))) := by
+        rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib]
+      rw [hrhs_split, htel] at h1; exact h1
     have hdx_tel : ‖Δx T‖ ^ 2 / (2 * τ) ≤
         ∑ k ∈ Finset.range T, (‖Δx (k + 1)‖ ^ 2 / (2 * τ) -
           Real.sqrt (τ * σ) * L * (‖Δx k‖ ^ 2 / (2 * τ))) := by
@@ -1468,10 +1486,11 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
             ‖Δx T‖ ^ 2 / (2 * τ) - ‖Δx 0‖ ^ 2 / (2 * τ) +
             ∑ k ∈ Finset.range T, ‖Δx k‖ ^ 2 / (2 * τ) := by
           rw [Finset.sum_sub_distrib] at hs; linarith [hs]
-        rw [hrel, ← Finset.mul_sum]; ring
+        have h0 : Δx 0 = 0 := by simp [Δx]
+        rw [hrel, ← Finset.mul_sum, h0, norm_zero]; ring
       rw [hsplit]
       have h0 : Δx 0 = 0 := by simp [Δx]
-      rw [h0, norm_zero, zero_pow two_ne_zero, zero_div, mul_zero, sub_zero]
+      simp only [h0, norm_zero, zero_pow two_ne_zero, zero_div, mul_zero, sub_zero]
       have hnn : 0 ≤ (1 - Real.sqrt (τ * σ) * L) * ∑ k ∈ Finset.range T, (‖Δx k‖ ^ 2 / (2 * τ)) :=
         mul_nonneg (by linarith) (Finset.sum_nonneg fun k _ => by positivity)
       linarith
@@ -1581,7 +1600,7 @@ theorem chambolle_pock_pdhg_and_saddle_gap :
           (‖x k - xStar‖ ^ 2 - ‖x (k + 1) - xStar‖ ^ 2 - ‖x (k + 1) - x k‖ ^ 2) / (2 * τ) := by
         have := pdhg_three_point (x k) (x (k + 1)) xStar; field_simp [hτ.ne']; linarith
       rw [hy3] at hyk
-      rw [hx3, real_inner_comm (Kstar (y (k + 1))), ← hadj (x (k + 1) - xStar) (y (k + 1))] at hxk
+      rw [hx3, real_inner_comm (x (k + 1) - xStar), ← hadj (x (k + 1) - xStar) (y (k + 1))] at hxk
       have hsad : 0 ≤ saddleLag g fConj K (x (k + 1)) yStar -
           saddleLag g fConj K xStar (y (k + 1)) := by
         linarith [hsaddle (x (k + 1)) (y (k + 1))]
@@ -1786,11 +1805,13 @@ theorem monge_kantorovich_assignment_and_birkhoff :
               exact (hp r (List.mem_cons_of_mem p hr)).le
           rcases le_total (assignCost C (M53.permMat p.2)) (assignCost C (M53.permMat σ)) with hle | hle
           · refine ⟨p.2, ?_⟩
-            simp only [List.map_cons, List.sum_cons] at hσ ⊢
-            linarith [mul_le_mul_of_nonneg_left hle hq_nn, hσ]
+            simp only [List.map_cons, List.sum_cons] at hσ hq_nn ⊢
+            have h1 := mul_le_mul_of_nonneg_left hle hq_nn
+            linarith [h1, hσ]
           · refine ⟨σ, ?_⟩
-            simp only [List.map_cons, List.sum_cons] at hσ ⊢
-            linarith [mul_le_mul_of_nonneg_left hle hp_nn, hσ]
+            simp only [List.map_cons, List.sum_cons] at hσ hq_nn ⊢
+            have h1 := mul_le_mul_of_nonneg_left hle hp_nn
+            linarith [h1, hσ]
     have hne : ws ≠ [] := by
       intro h; rw [h] at hwsum; norm_num at hwsum
     obtain ⟨σ, hσ⟩ := hmin_exists ws hne hwpos
@@ -1937,7 +1958,7 @@ theorem selfconc_bregman_pdhg_assign_o56_witness :
     exact Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
   · -- (3) 1D PDHG K = 1
     refine ⟨fun x y => ?_, ?_⟩
-    · have h := (chambolle_pock_pdhg_and_saddle_gap.{0, 0}).1 (LinearMap.id : ℝ →ₗ[ℝ] ℝ)
+    · have h := (chambolle_pock_pdhg_and_saddle_gap.{0, 0, 0, 0, 0, 0, 0, 0}).1 (LinearMap.id : ℝ →ₗ[ℝ] ℝ)
         (1 / 2) (1 / 2) 1 (by norm_num) (by norm_num) (by norm_num) (fun u => by simp) x y
       have hsq : Real.sqrt ((1 / 2 : ℝ) * (1 / 2)) = 1 / 2 := by
         rw [show (1 / 2 : ℝ) * (1 / 2) = (1 / 2) ^ 2 by ring, Real.sqrt_sq (by norm_num)]
