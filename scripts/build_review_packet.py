@@ -345,6 +345,30 @@ def compact_framework_for_packet(text: str, max_cell_chars: int = 220) -> str:
     return "\n".join(out_lines)
 
 
+def classify_shelf(m: ModuleInfo) -> str:
+    """3-shelf organization matching FRAMEWORK.md (2026-12-28 External Review Reset):
+    - 'boilerplate': Rounds 17-27 Muon/log wrapper stretch (collapsed in system packet)
+    - 'supporting' : Sealed E, systems M15-M23, and broad classical-math utilities 47/49-57
+    - 'core'       : Core ML theory spine + Flagship P0/P1 modules (58+)
+    """
+    if (
+        (m.prefix == "A" and 25 <= m.number <= 35)
+        or (m.prefix == "O" and 26 <= m.number <= 36)
+        or (m.prefix == "D" and 25 <= m.number <= 35)
+        or (m.prefix == "M" and 26 <= m.number <= 35)
+    ):
+        return "boilerplate"
+    if (
+        m.prefix == "E"
+        or (m.prefix == "M" and 15 <= m.number <= 23)
+        or (m.prefix in {"A", "D"} and 47 <= m.number <= 57)
+        or (m.prefix in {"O", "M"} and 50 <= m.number <= 57)
+        or m.prefix == "BASE"
+    ):
+        return "supporting"
+    return "core"
+
+
 def make_referee_prompt(mode_label: str, focus_bullets: list[str]) -> str:
     bullets = "\n".join(f"> - {b}" for b in focus_bullets)
     return f"""# Adversarial External Referee Instructions (Follow Strictly)
@@ -417,23 +441,42 @@ def main() -> int:
             "Identify the 3 highest-leverage blind spots and propose 3 sharp next conjectures.",
         ],
     )
-    index_lines = ["## Full Module Catalog (Grouped by Pillar, Proof Bodies Stripped)\n"]
+    index_lines = ["## Module Catalog (3-Shelf Organization — Boilerplate Collapsed)\n"]
+    index_lines.append("### 🎯 Shelf 1 — Core ML Theory Spine & Flagship Research Theorems\n")
     for pref, label in [
         ("C", "Pillar 1 (`C`) — Core Sub-Riemannian Base"),
-        ("E", "Pillar 2 (`E`) — Linear Matrix Geometry (CLOSED)"),
         ("A", "Pillar 4 (`A`) — Nonlinear & Architecture Primitives"),
-        ("O", "Pillar 3 (`O`) — Optimizers & Large-Step Stability"),
+        ("O", "Pillar 3 (`O`) — Optimizers & Stochastic Dynamics"),
         ("D", "Pillar 5 (`D`) — Long-Time Dynamics & Generalization"),
-        ("M", "Macro Layer (`M`) — Macroscopic Effective Theory (Post-NTK / Mean-Field)"),
+        ("M", "Macro Layer (`M`) — Macroscopic Effective Theory"),
     ]:
-        pmods = sorted([m for m in modules if m.prefix == pref], key=lambda x: x.number)
+        pmods = sorted(
+            [m for m in modules if m.prefix == pref and classify_shelf(m) == "core"],
+            key=lambda x: x.number,
+        )
         if not pmods:
             continue
-        index_lines.append(f"### {label} ({len(pmods)} modules)")
+        index_lines.append(f"#### {label} ({len(pmods)} core modules)")
         for m in pmods:
             short_title = m.title[:110] + ("…" if len(m.title) > 110 else "")
             index_lines.append(f"- **`{m.module_id}`** ({len(m.theorems)} thms): {short_title}")
         index_lines.append("")
+
+    supp_mods = [m for m in modules if classify_shelf(m) == "supporting"]
+    bp_mods = [m for m in modules if classify_shelf(m) == "boilerplate"]
+    index_lines.append(f"### 📚 Shelf 2 — Supporting Math & Systems Library ({len(supp_mods)} modules — Auxiliary Utilities, Frozen)")
+    index_lines.append(
+        "- Sealed linear matrix geometry `E01–E25` (25 modules), systems/serving accounting `M15–M23` (9 modules), "
+        "and classical math/CS utility modules `A47–A57, O50–O56, D47–D57, M50–M56` (35 modules). "
+        "Retained for `import` reuse (e.g., `M48`, `A51`, `M53`); NOT counted as core deep-learning breakthroughs."
+    )
+    index_lines.append("")
+    index_lines.append(f"### 📦 Shelf 3 — Archived Boilerplate Stretch ({len(bp_mods)} modules — Collapsed)")
+    index_lines.append(
+        "- Rounds 17–27 repetitive Jacobian/Muon/exp-rate/log-entry wrapper stretch "
+        "(`A25–A35`, `O26–O36`, `D25–D35`, `M26–M35`). Kept compiled for import compatibility only; excluded from main catalog."
+    )
+    index_lines.append("")
 
     recent2_block = ["## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)\n"]
     for m in recent_10[:2]:

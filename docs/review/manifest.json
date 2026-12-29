@@ -1,9 +1,9 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "main",
-  "commit_sha": "f1fad50",
-  "commit_date": "2026-12-29 04:43:05 +0000",
-  "generated_at": "2026-12-29 05:30 UTC",
+  "commit_sha": "957ebc8",
+  "commit_date": "2026-12-28 22:03:49 -0800",
+  "generated_at": "2026-12-29 06:23 UTC",
   "integrity_passed": true,
   "total_lean_files": 253,
   "total_lines": 222296,
@@ -83,8 +83,8 @@
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 117.1,
-      "est_tokens": 33361
+      "size_kb": 103.6,
+      "est_tokens": 29485
     },
     "recent": {
       "filename": "packet_recent.md",

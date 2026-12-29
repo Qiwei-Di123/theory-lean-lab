@@ -18,16 +18,16 @@ Both **local interactive sessions** (`main` branch) and **cloud Remote Agents** 
   - `D` = Pillar 5 (Long-Time Dynamics: `D01`, `D02`, `D03`, `D04`, ...)
   - `M` = Macroscopic Effective Theory & Post-NTK/Mean-Field Natural Assumptions (`M01`, `M02`, `M03`, `M04`, ...)
   - `P` = Real-Paper Counterparts (`P01`, `P02`, ... — reserved for user-supplied ML papers)
-- **Open-Ended Frontier Exploration & Anti-Boilerplate Rule (MANDATORY)**:
-  1. **Active exploration tracks** are the 4 pillars **`A`**, **`O`**, **`D`**, and **`M`**. Always execute the top `⚪ QUEUED` item first.
-  2. **Open-Ended, Self-Expanding Capability Map (NOT a closed 20-box checklist)**: Consult `FRAMEWORK.md` Section 6 (Level 1 Foundation + Level 2+ Deep Frontiers):
-     - **Priority 1 (`⬜ OPEN` / `⬜ MISSING`)**: Explore genuinely untouched deep frontiers (`A-6..9`, `O-6..9`, `D-6..9`, `M-6..9`, and beyond).
-     - **Priority 2 (`🟡 PROTOTYPE` → `✅ SOLID`)**: Upgrade 1D / linear / static prototypes into genuine multi-step, high-dimensional, nonlinear, or stochastic theorems.
-     - **Free Frontier Expansion**: Whenever free exploration uncovers a major new theoretical direction not yet listed in Section 6, you are **actively encouraged to append a new row** (`A-10+`, `O-10+`, `D-10+`, `M-10+`) and explore it!
-  3. **STRICT ANTI-BOILERPLATE / TRUE-NOVELTY GUARDRAIL**:
-     - **EXPLICITLY BANNED**: Never repeat mechanical multi-round wrapper pipelines like Rounds 17–27 (`1-block Jacobian/Lipschitz → Muon spectral ball wrapper → exp-rate ball entry → log entry scaling → unified cert`).
-     - Every new module MUST introduce at least ONE **genuinely new mathematical object, phase transition, impossibility/separation theorem, dynamical mechanism, or exact conservation/duality law** — never just swapping an activation (`SiLU` → `QuickGELU`) or wrapping a prior Lipschitz constant into `exp(-ηλt)` / `log(...)`.
-  4. **No Consecutive Same-Prefix Runs**: NEVER run two consecutive modules with the same prefix. Rotate freely across `{A, O, D, M}` toward the most open and mathematically fertile frontiers, prioritizing **cross-pillar bridges** whenever natural.
+- **Post-Review Focused Research & Flagship-Only Numbering Mandate (`2026-12-28`, MANDATORY)**:
+  1. **FREEZE HORIZONTAL EXPANSION**: Do **NOT** open Tier-22+ classical-math/CS encyclopedic quartets (no more 4-in-1 unrelated bundles like pendulum + queueing + Kepler + PoA). Complete the **3 Flagship P0/P1 Conjectures (`A58`, `O58`, `D58`)** in `CONJECTURES.md` before opening ANY new research territory!
+  2. **KEEP `A / O / D / M` SEQUENCE NUMBERS SPARSE & SACRED**:
+     - **NEVER mint a new numbered file** (`A59+`, `O59+`, `D59+`, `M59+`) for minor incremental lemmas, wrapper variations, or standalone classical-math utilities!
+     - Any reusable pure-math auxiliary lemmas needed to support a flagship theorem (e.g., permutation algebra, martingale tails, matrix calculus, Walsh orthogonality) MUST be placed in unnumbered files under **`TheoryLab/Helpers/`** — do NOT burn `A/O/D/M` numbers on helper math!
+     - **Deep Multi-Round Craftsmanship**: Hard flagship theorems (`A58`, `O58`, `D58`) are expected to take **multiple rounds inside the SAME flagship file** (closing Stage 1 → Stage 2 iteratively inside `A58...lean`, `O58...lean`, `D58...lean`, plus `TheoryLab/Helpers/`). Spending 3–5 rounds completing ONE genuine flagship theorem is 100× better than minting 5 shallow numbered modules!
+  3. **NO MEGA-CONJUNCTIONS & NO BOILERPLATE**:
+     - Export **individually named, reusable mathematical primitives** (NEVER pack 4 unrelated theorems + witnesses into one mega-conjunction!). Put concrete numerical witnesses in dedicated `*_witness` theorems.
+     - Explicitly banned: mechanical wrapper pipelines (`Jacobian → Muon ball → exp-rate → log cert`) and encyclopedic grab-bags. Every new flagship result must have a clear downstream consumer and an explicit failure/separation witness.
+  4. **Sealed & Supporting Shelves**: `C` (`C01–C06`) is the established core base; `E` (`E01–E25`) is **CLOSED** (`E26+` forbidden); `M15–M23` and `49–57` are classified as the **Supporting Math & Systems Library** (importable utilities, NOT expanded further unless a flagship theorem specifically requires a lemma in `TheoryLab/Helpers/`).
 - **Anti-Drift & Grounding Rule**: Never queue new conjectures inside a `CLOSED` pillar (`E26+`). Every proposed conjecture must use its track's dedicated prefix (`A`/`O`/`D`/`M`/`P`), be grounded in real neural network architectures, optimizers, or training dynamics — no castles in the air — and serve as a clean reusable building block.
 - Write down the **exact mathematical intent**: assumptions, conclusion, and why it matters.
 
@@ -48,5 +48,5 @@ Both **local interactive sessions** (`main` branch) and **cloud Remote Agents** 
      - **成立前提**：必须满足哪些条件才成立？（有没有被 Lean 逼出来的隐藏假设？）
      - **极简具体例子**：用 1 个 $1\times 1$ 或 $2\times 2$ 矩阵/标量小例子算一遍直觉。
      - **审阅结论**：Lean 100% 锁死了哪部分？与原推导有无缩水？
-  3. **Honest Frontier Matrix Update (`FRAMEWORK.md` Section 6)**: After a module is marked `🟢 VERIFIED`, update the corresponding capability row(s) in `FRAMEWORK.md` Section 6.2 honestly: promote `⬜ OPEN` → `🟡 PROTOTYPE` (first result) or `✅ SOLID` (only when genuinely proved in general/high-D/nonlinear form, NOT a 1-step toy wrapper!). You may also append brand-new frontier rows (`A-10+`, `O-10+`, `D-10+`, `M-10+`) whenever free exploration opens a new major theoretical territory.
+  3. **Strict Frontier Matrix Update (`FRAMEWORK.md` Section 6)**: After a module is marked `🟢 VERIFIED`, update the corresponding capability row(s) in `FRAMEWORK.md` honestly: **NEVER promote a box to `✅ SOLID` unless its principal behavioral assumptions (coercivity, compactness, confinement, sample-reuse concentration, non-commuting curvature, etc.) are actually discharged for a concrete neural network and optimizer** (conditional classical analysis stays `🟡 PROTOTYPE`). Do NOT append new Tier-22+ frontier rows while the Horizontal Freeze is active!
   4. **Refresh External Review Packets (Takes <1s)**: Before committing, run `python3 scripts/build_review_packet.py` so `docs/review/` stays up to date for the one-click ChatGPT Review Portal (zero CI quota required).
