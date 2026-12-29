@@ -365,7 +365,7 @@ theorem moreau_yosida_and_proximal_point (f : E → ℝ) (γ : ℝ) (p : E → E
     have h1 : 2 * γ * (1 / (2 * γ)) = 1 := by field_simp
     have hnr1 : ‖xStar - x (k + 1)‖ = ‖x (k + 1) - xStar‖ := norm_sub_rev _ _
     have hnr2 : ‖xStar - x k‖ = ‖x k - xStar‖ := norm_sub_rev _ _
-    rw [hnr1, hnr2, hrec k] at hmul
+    rw [hnr1, hnr2, ← hrec k] at hmul
     have hmulL : 2 * γ * (f (x (k + 1)) + 1 / (2 * γ) * ‖x (k + 1) - x k‖ ^ 2 +
         1 / (2 * γ) * ‖x (k + 1) - xStar‖ ^ 2) =
         2 * γ * f (x (k + 1)) + ‖x (k + 1) - x k‖ ^ 2 + ‖x (k + 1) - xStar‖ ^ 2 := by
@@ -924,18 +924,17 @@ theorem bellman_value_policy_iteration_and_discounted_mdp
     push_neg at hall
     have hcard_eq : Fintype.card (S → A) = Nat.card (S → A) := by
       rw [Nat.card_eq_fintype_card]
-      exact Fintype.card_congr (Equiv.refl _)
     have hsm : StrictMonoOn (fun k : ℕ => ∑ s, evalPol (d k) s)
         (Set.Iic (Fintype.card (S → A))) := by
       intro a ha b hb hab
       induction hab with
       | refl =>
         exact (hpi_step (d a) (d (a + 1)) (hgr a)).2.2
-          (hall a (hcard_eq ▸ Nat.lt_of_succ_le hb))
+          (hall a (hcard_eq ▸ Nat.le_of_lt (Nat.lt_of_succ_le hb)))
       | @step m hm ih =>
         have h1 := ih (Nat.le_of_lt (lt_of_lt_of_le (Nat.lt_succ_self m) hb))
         have h2 := (hpi_step (d m) (d (m + 1)) (hgr m)).2.2
-          (hall m (hcard_eq ▸ Nat.lt_of_succ_le hb))
+          (hall m (hcard_eq ▸ Nat.le_of_lt (Nat.lt_of_succ_le hb)))
         exact lt_trans h1 h2
     have hinj : Function.Injective (fun k : Fin (Fintype.card (S → A) + 1) => d k.val) := by
       intro i j hij
@@ -1306,7 +1305,7 @@ private lemma perm_pred_card_eq {n : ℕ} (i : Fin n) (S : Finset (Fin n)) (hi :
                 · intro a _ b _ h; exact Fin.ext h
                 · intro m hm
                   have hm' : m < (σ.symm i).val := Finset.mem_range.mp hm
-                  exact ⟨⟨m, lt_trans hm' (σ.symm i).isLt⟩, by simp [hm'], rfl⟩
+                  exact ⟨⟨m, lt_trans hm' (σ.symm i).isLt⟩, by simp only [Finset.mem_filter, Finset.mem_univ, true_and]; exact hm', rfl⟩
               rw [hb2, Finset.card_range]
             exact Fin.ext (by rw [← h1, hσ])
           by_cases htL : t ∈ L
@@ -1368,7 +1367,7 @@ private lemma permMarg_sum_eq {n : ℕ} (v : Finset (Fin n) → ℝ) (hv0 : v �
     (σ : Equiv.Perm (Fin n)) : ∑ i : Fin n, permMarg v σ i = v Finset.univ := by
   let pref : ℕ → Finset (Fin n) := fun k => Finset.univ.filter fun j => (σ.symm j).val < k
   have hpref0 : pref 0 = ∅ := by ext j; simp [pref]
-  have hprefn : pref n = Finset.univ := by ext j; simp [pref, (σ.symm j).isLt]
+  have hprefn : pref n = Finset.univ := by ext j; simp [pref]
   have hstep : ∀ k : ℕ, (hk : k < n) →
       permMarg v σ (σ ⟨k, hk⟩) = v (pref (k + 1)) - v (pref k) := by
     intro k hk
@@ -1634,7 +1633,7 @@ theorem shapley_value_and_bondareva_shapley_core {n : ℕ} :
     have hφ_zero : ∀ j : Fin n, φ (fun _ => 0) j = 0 := fun j => by
       have := hφ_add (fun _ => 0) (fun _ => 0) rfl rfl j
       simp only [add_zero] at this; linarith
-    have hφ_sum : ∀ {ι : Type*} (s : Finset ι) (g : ι → Finset (Fin n) → ℝ),
+    have hφ_sum : ∀ {ι : Type} (s : Finset ι) (g : ι → Finset (Fin n) → ℝ),
         (∀ a ∈ s, g a ∅ = 0) → ∀ j : Fin n,
         φ (fun S => ∑ a ∈ s, g a S) j = ∑ a ∈ s, φ (g a) j := by
       classical
@@ -1704,7 +1703,7 @@ theorem shapley_value_and_bondareva_shapley_core {n : ℕ} :
               exact this.resolve_left (fun heq => hjT (heq ▸ ht))
             · intro h; exact subset_trans h (Finset.subset_insert j S)
           simp only [this]
-    have hsh_sum : ∀ {ι : Type*} (s : Finset ι) (g : ι → Finset (Fin n) → ℝ) (j : Fin n),
+    have hsh_sum : ∀ {ι : Type} (s : Finset ι) (g : ι → Finset (Fin n) → ℝ) (j : Fin n),
         shapleyVal (fun S => ∑ a ∈ s, g a S) j = ∑ a ∈ s, shapleyVal (g a) j := by
       classical
       intro ι s g j
@@ -1813,7 +1812,7 @@ theorem shapley_value_and_bondareva_shapley_core {n : ℕ} :
       refine ⟨permMarg_sum_eq v hv0 σ, fun S => ?_⟩
       let pref : ℕ → Finset (Fin n) := fun k => Finset.univ.filter fun j => (σ.symm j).val < k
       have hpref0 : pref 0 = ∅ := by ext j; simp [pref]
-      have hprefn : pref n = Finset.univ := by ext j; simp [pref, (σ.symm j).isLt]
+      have hprefn : pref n = Finset.univ := by ext j; simp [pref]
       have hstep : ∀ k : ℕ, (hk : k < n) →
           v (S ∩ pref (k + 1)) - v (S ∩ pref k) ≤
             if σ ⟨k, hk⟩ ∈ S then permMarg v σ (σ ⟨k, hk⟩) else 0 := by
@@ -1926,7 +1925,7 @@ theorem shapley_value_and_bondareva_shapley_core {n : ℕ} :
         simp only [dotProduct, star_trivial, Fintype.sum_option]
         cases j with
         | inl S =>
-          simp only [u, mul_neg, ite_mul, one_mul, zero_mul, Finset.sum_ite_mem,
+          simp only [u, ite_mul, one_mul, zero_mul, Finset.sum_ite_mem,
             Finset.univ_inter]
           ring
         | inr b =>
@@ -1988,17 +1987,17 @@ theorem shapley_value_and_bondareva_shapley_core {n : ℕ} :
                 Finset.univ.powerset.filter fun S : Finset (Fin n) => i ∈ S := by ext S; simp
             rw [← hfilt, ← this]
             refine Finset.sum_congr rfl fun S _ => ?_
-            by_cases hiS : i ∈ S <;> simp [u, hiS]
+            by_cases hiS : i ∈ S <;> simp [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, u, hiS]
           rw [h1]
-          simp [u]; ring
+          simp [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, u]; ring
         | none =>
           have h1 : (∑ S : Finset (Fin n), (WithLp.ofLp (c (Sum.inl S) • u (Sum.inl S))) none) =
               -(∑ S : Finset (Fin n), c (Sum.inl S) * v S) := by
             rw [← Finset.sum_neg_distrib]
             refine Finset.sum_congr rfl fun S _ => ?_
-            simp [u]
+            simp [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, u]
           rw [h1]
-          simp [u]; ring
+          simp [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, u]; ring
       constructor
       · intro hnc lam hlam0 hlamnn hbal
         by_contra hgt
@@ -2197,10 +2196,10 @@ private lemma intervalIntegral_eq_zero_of_Ioo {a b : ℝ} (hab : a ≤ b) {g : �
     (hg : ∀ s ∈ Set.Ioo a b, g s = 0) :
     ∫ s in a..b, g s = 0 := by
   rw [intervalIntegral.integral_of_le hab]
-  refine MeasureTheory.setIntegral_eq_zero_of_ae_eq_zero ?_
   have hne_ae : ∀ᵐ s ∂(MeasureTheory.volume.restrict (Set.Ioc a b)), s ≠ b :=
     MeasureTheory.ae_restrict_of_ae
       (MeasureTheory.compl_mem_ae_iff.mpr (MeasureTheory.measure_singleton b))
+  refine MeasureTheory.integral_eq_zero_of_ae ?_
   filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioc, hne_ae] with s hs hne
   exact hg s ⟨hs.1, lt_of_le_of_ne hs.2 hne⟩
 
@@ -2408,8 +2407,7 @@ private lemma myerson_payment_eq_virtual_surplus {B : ℝ} (hB : 0 < B)
               simp [g, Set.indicator, Set.mem_Iic]
         _ = ∫ t in Set.Icc (0 : ℝ) v, xExt t * f v := by
             rw [MeasureTheory.setIntegral_indicator measurableSet_Iic]
-            congr 1; ext t; simp only [Set.mem_inter_iff, Set.mem_Icc, Set.mem_Iic]
-            exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, le_trans h.2 hv.2⟩, h.2⟩⟩
+            rw [Set.Icc_inter_Iic, min_eq_right hv.2]
         _ = (∫ t in Set.Icc (0 : ℝ) v, x t) * f v := by
             rw [MeasureTheory.integral_mul_const]
             congr 1
@@ -2427,8 +2425,7 @@ private lemma myerson_payment_eq_virtual_surplus {B : ℝ} (hB : 0 < B)
               simp [g, Set.indicator, Set.mem_Ici]
         _ = ∫ v in Set.Icc t B, xExt t * f v := by
             rw [MeasureTheory.setIntegral_indicator measurableSet_Ici]
-            congr 1; ext v; simp only [Set.mem_inter_iff, Set.mem_Icc, Set.mem_Ici]
-            exact ⟨fun h => ⟨h.2, h.1.2⟩, fun h => ⟨⟨le_trans ht.1 h.1, h.2⟩, h.1⟩⟩
+            rw [Set.Icc_inter_Ici, max_eq_right ht.1]
         _ = x t * (∫ v in Set.Icc t B, f v) := by
             rw [MeasureTheory.integral_const_mul, hxExt_eq t ht]
     rw [hinner, MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le ht.2]
@@ -3370,7 +3367,7 @@ theorem myerson_regular_bulow_klemperer_and_hungarian_full :
           have h1 : MeasureTheory.AEStronglyMeasurable
               (fun v => p 0 + v * x v - ∫ t in (0 : ℝ)..v, x t)
               (MeasureTheory.volume.restrict (Set.Ioc 0 B)) :=
-            ((aestronglyMeasurable_const.add (measurable_id.aestronglyMeasurable.mul
+            ((MeasureTheory.aestronglyMeasurable_const.add (measurable_id.aestronglyMeasurable.mul
               (hxExt_m.aestronglyMeasurable.congr
                 ((MeasureTheory.ae_restrict_mem measurableSet_Ioc).mono fun v hv =>
                   hxExt_eq v ⟨hv.1.le, hv.2⟩)))).sub
@@ -3883,6 +3880,7 @@ theorem moreau_bellman_shapley_myerson_o57_witness :
   refine ⟨?_, ?_, ?_, ?_⟩
   · refine ⟨by norm_num [moreauEnv], fun x y => ?_, by norm_num⟩
     have hinner : inner ℝ (x - x / 2) (y - x / 2) = (y - x / 2) * (x - x / 2) := rfl
+    dsimp only
     rw [hinner, one_mul, one_mul]
     nlinarith [sq_nonneg (y - x / 2)]
   · intro maj3
