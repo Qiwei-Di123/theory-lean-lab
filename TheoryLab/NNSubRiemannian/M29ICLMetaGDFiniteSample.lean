@@ -64,7 +64,7 @@ private lemma bExp_sgnB_mul_sgnB {d : ℕ} (a b : Fin d) :
     have hw : (fun x : Fin d → Bool => sgnB (x a) * sgnB (x b)) = walsh ({a, b} : Finset (Fin d)) := by
       funext x; rw [walsh, Finset.prod_pair h]
     rw [hw, bExp_walsh]
-    simp [Finset.pair_ne_empty]
+    exact if_neg (Finset.insert_ne_empty a {b})
 
 private lemma bExp_dot_sq {d : ℕ} (v : Fin d → ℝ) :
     bExp (fun x : Fin d → Bool => (∑ j : Fin d, v j * sgnB (x j)) ^ 2) = ∑ j : Fin d, v j ^ 2 := by
@@ -87,7 +87,7 @@ private lemma bExp_dot_sq {d : ℕ} (v : Fin d → ℝ) :
 private lemma bExp_mulVec_sq_sum {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
     bExp (fun w : Fin d → Bool => ∑ j : Fin d, (A.mulVec (fun k => sgnB (w k)) j) ^ 2) =
       frobNormSq A := by
-  rw [bExp_sum, frobNormSq_eq_sum]
+  rw [bExp_sum, frobNormSq_eq_sum]; simp_rw [← sq]
   refine Finset.sum_congr rfl fun j _ => ?_
   have h : (fun w : Fin d → Bool => (A.mulVec (fun k => sgnB (w k)) j) ^ 2) =
       fun w => (∑ k : Fin d, A j k * sgnB (w k)) ^ 2 := by
@@ -107,7 +107,7 @@ private lemma avg_samples_single {d n : ℕ} (i : Fin n) (f : (Fin d → Bool) �
         = ∑ x : Fin d → Bool, (Fintype.card (∀ l : {l : Fin n // l ≠ i}, Fin d → Bool) : ℝ) * f x :=
             Finset.sum_congr rfl fun x _ => by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       _ = _ := by rw [← Finset.mul_sum]
-  have hn1 : 1 ≤ n := Nat.succ_le_of_lt i.isLt
+  have hn1 : 1 ≤ n := by omega
   have hcard : (Fintype.card (∀ l : {l : Fin n // l ≠ i}, Fin d → Bool) : ℝ) = ((2 : ℝ) ^ d) ^ (n - 1) := by
     have hc : Fintype.card (∀ l : {l : Fin n // l ≠ i}, Fin d → Bool) = (2 ^ d) ^ (n - 1) := by
       simp only [Fintype.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_bool]
@@ -165,7 +165,7 @@ private lemma avg_samples_pair_ne {d n : ℕ} {i l : Fin n} (hil : i ≠ l)
           Fintype.card_eq_one_iff.mpr ⟨⟨i, rfl⟩, fun ⟨_, hx⟩ => Subtype.ext hx⟩]
     have hc : Fintype.card (∀ m : {m : {m : Fin n // m ≠ i} // m ≠ l'}, Fin d → Bool) =
         (2 ^ d) ^ (n - 2) := by
-      simp only [Fintype.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_bool]
+      simp only [Fintype.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_bool, Fintype.card_fin]
       rw [Fintype.card_subtype_compl,
         show Fintype.card {m : {m : Fin n // m ≠ i} // m = l'} = 1 from
           Fintype.card_eq_one_iff.mpr ⟨⟨l', rfl⟩, fun ⟨_, hx⟩ => Subtype.ext hx⟩,
@@ -188,7 +188,6 @@ lemma avg_empQuadMat_one_eq_id {d n : ℕ} (hn : 1 ≤ n) (a b : Fin d) :
       = (n : ℝ)⁻¹ * ∑ i : Fin n,
           (((2 : ℝ) ^ d) ^ n)⁻¹ * ∑ X : Fin n → Fin d → Bool, sgnB (X i a) * sgnB (X i b) := by
           rw [← Finset.mul_sum, Finset.sum_comm, ← Finset.mul_sum, mul_left_comm]
-          congr 1; exact Finset.mul_sum _ _ _
     _ = (n : ℝ)⁻¹ * ∑ _i : Fin n, (if a = b then (1 : ℝ) else 0) :=
           congrArg _ (Finset.sum_congr rfl fun i _ => by
             rw [avg_samples_single i (fun x => sgnB (x a) * sgnB (x b)), bExp_sgnB_mul_sgnB])
@@ -216,7 +215,7 @@ lemma avg_empQuadMat_sq_eq {d n : ℕ} (hn : 1 ≤ n) (a b : Fin d) :
             rw [show ((n : ℝ)⁻¹ * ∑ i, sgnB (X i a) * sgnB (X i c)) *
                 ((n : ℝ)⁻¹ * ∑ l, sgnB (X l c) * sgnB (X l b)) =
               ((n : ℝ) ^ 2)⁻¹ * ((∑ i, sgnB (X i a) * sgnB (X i c)) *
-                (∑ l, sgnB (X l c) * sgnB (X l b))) by rw [inv_pow, sq]; ring]
+                (∑ l, sgnB (X l c) * sgnB (X l b))) by rw [sq, mul_inv]; ring]
             congr 1; rw [Finset.sum_mul]
             exact Finset.sum_congr rfl fun i _ => Finset.mul_sum _ _ _
       _ = ((n : ℝ) ^ 2)⁻¹ * ∑ c : Fin d, ∑ i : Fin n, ∑ l : Fin n,
@@ -304,7 +303,7 @@ theorem icl_pop_risk_exact {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n)
   intro α
   have hd_pos : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hd
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
-  have hden_pos : (0 : ℝ) < (n : ℝ) + (d : ℝ) - 1 := by linarith
+  have hden_pos : (0 : ℝ) < (n : ℝ) + (d : ℝ) - 1 := by linarith [show (1 : ℝ) ≤ (d : ℝ) by exact_mod_cast hd]
   have hα_pos : 0 < α := by dsimp [α]; positivity
   have hred : ∀ X : Fin n → Fin d → Bool,
       bExp (fun w : Fin d → Bool =>
@@ -328,7 +327,7 @@ theorem icl_pop_risk_exact {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n)
         funext xq; congr 1
         rw [show P.mulVec ((empQuadMat (fun _ => 1) X).mulVec (fun j => sgnB (w j))) =
             (P * empQuadMat (fun _ => 1) X).mulVec (fun j => sgnB (w j)) from
-              (Matrix.mulVec_mulVec _ _ _).symm]
+              Matrix.mulVec_mulVec _ _ _]
         simp only [dotProduct, Matrix.sub_mulVec, Matrix.one_mulVec, Pi.sub_apply, sub_mul,
           Finset.sum_sub_distrib]
       rw [hdot, bExp_dot_sq]
@@ -345,54 +344,46 @@ theorem icl_pop_risk_exact {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n)
           (∑ i : Fin d, ∑ j : Fin d, P i j *
             ∑ k : Fin d, P i k * (empQuadMat (fun _ => 1) X * empQuadMat (fun _ => 1) X) k j) -
           2 * (∑ i : Fin d, ∑ k : Fin d, P i k * empQuadMat (fun _ => 1) X k i) + (d : ℝ) := fun X => by
-      have h1 : frobNormSq (P * empQuadMat (fun _ => 1) X) =
-          ∑ i : Fin d, ∑ j : Fin d, P i j *
-            ∑ k : Fin d, P i k * (empQuadMat (fun _ => 1) X * empQuadMat (fun _ => 1) X) k j := by
+      set S := empQuadMat (fun _ => 1) X
+      have hsymS : ∀ a b : Fin d, S a b = S b a := fun a b => by
+        simpa [Matrix.transpose_apply, S] using congrFun (congrFun (hS_symm X) b) a
+      have h1 : frobNormSq (P * S) =
+          ∑ i : Fin d, ∑ j : Fin d, P i j * ∑ k : Fin d, P i k * (S * S) k j := by
         rw [frobNormSq_eq_sum]
-        calc ∑ i : Fin d, ∑ r : Fin d, (P * empQuadMat (fun _ => 1) X) i r ^ 2
-            = ∑ i : Fin d, ∑ r : Fin d,
-                (∑ k : Fin d, P i k * empQuadMat (fun _ => 1) X k r) *
-                (∑ j : Fin d, P i j * empQuadMat (fun _ => 1) X j r) :=
-                Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by
-                  rw [sq, Matrix.mul_apply]
-          _ = ∑ i : Fin d, ∑ j : Fin d, P i j * ∑ k : Fin d, P i k *
-                ∑ r : Fin d, empQuadMat (fun _ => 1) X k r * empQuadMat (fun _ => 1) X r j := by
-                refine Finset.sum_congr rfl fun i _ => ?_
-                calc ∑ r : Fin d, (∑ k, P i k * empQuadMat (fun _ => 1) X k r) *
-                        (∑ j, P i j * empQuadMat (fun _ => 1) X j r)
-                    = ∑ r : Fin d, ∑ j : Fin d, ∑ k : Fin d,
-                        P i j * (P i k * (empQuadMat (fun _ => 1) X k r *
-                          empQuadMat (fun _ => 1) X r j)) :=
-                        Finset.sum_congr rfl fun r _ => by
-                          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun j _ => ?_
-                          rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun k _ => ?_
-                          have hsym : empQuadMat (fun _ => 1) X j r = empQuadMat (fun _ => 1) X r j := by
-                            simpa [Matrix.transpose_apply] using congrFun (congrFun (hS_symm X) r) j
-                          rw [hsym]; ring
-                  _ = ∑ j : Fin d, ∑ r : Fin d, ∑ k : Fin d,
-                        P i j * (P i k * (empQuadMat (fun _ => 1) X k r *
-                          empQuadMat (fun _ => 1) X r j)) := Finset.sum_comm
-                  _ = ∑ j : Fin d, ∑ k : Fin d, ∑ r : Fin d,
-                        P i j * (P i k * (empQuadMat (fun _ => 1) X k r *
-                          empQuadMat (fun _ => 1) X r j)) :=
-                        Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-                  _ = _ := Finset.sum_congr rfl fun _ _ => by
-                        simp_rw [← Finset.mul_sum]
-          _ = _ := rfl
-      rw [frobNormSq_eq_sum]
-      calc ∑ i : Fin d, ∑ j : Fin d, (P * empQuadMat (fun _ => 1) X - (1 : Matrix (Fin d) (Fin d) ℝ)) i j ^ 2
-          = (∑ i : Fin d, ∑ j : Fin d, (P * empQuadMat (fun _ => 1) X) i j ^ 2) -
-            2 * (∑ i : Fin d, ∑ j : Fin d,
-              (P * empQuadMat (fun _ => 1) X) i j * (1 : Matrix (Fin d) (Fin d) ℝ) i j) +
+        refine Finset.sum_congr rfl fun i _ => ?_
+        calc ∑ r : Fin d, (P * S) i r * (P * S) i r
+            = ∑ r : Fin d, ∑ j : Fin d, ∑ k : Fin d, P i j * (P i k * (S k r * S r j)) :=
+                Finset.sum_congr rfl fun r _ => by
+                  simp only [Matrix.mul_apply]; rw [Finset.mul_sum]
+                  refine Finset.sum_congr rfl fun j _ => ?_
+                  rw [Finset.sum_mul]
+                  refine Finset.sum_congr rfl fun k _ => by rw [hsymS j r]; ring
+          _ = ∑ j : Fin d, ∑ r : Fin d, ∑ k : Fin d, P i j * (P i k * (S k r * S r j)) :=
+                Finset.sum_comm
+          _ = ∑ j : Fin d, ∑ k : Fin d, ∑ r : Fin d, P i j * (P i k * (S k r * S r j)) :=
+                Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+          _ = ∑ j : Fin d, P i j * ∑ k : Fin d, P i k * (S * S) k j :=
+                Finset.sum_congr rfl fun j _ => by
+                  rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ => ?_
+                  rw [Finset.mul_sum, Matrix.mul_apply, Finset.mul_sum, Finset.mul_sum]
+      change frobNormSq (P * S - 1) = _
+      rw [frobNormSq_eq_sum]; simp_rw [← sq]
+      calc ∑ i : Fin d, ∑ j : Fin d, (P * S - (1 : Matrix (Fin d) (Fin d) ℝ)) i j ^ 2
+          = (∑ i : Fin d, ∑ j : Fin d, (P * S) i j ^ 2) -
+            2 * (∑ i : Fin d, ∑ j : Fin d, (P * S) i j * (1 : Matrix (Fin d) (Fin d) ℝ) i j) +
             (∑ i : Fin d, ∑ j : Fin d, (1 : Matrix (Fin d) (Fin d) ℝ) i j ^ 2) := by
               simp_rw [Matrix.sub_apply, sub_sq, Finset.sum_add_distrib, Finset.sum_sub_distrib,
                 mul_assoc, ← Finset.mul_sum]
-        _ = _ := by
-              rw [← frobNormSq_eq_sum, h1]
-              congr 1
-              · congr 1; congr 1; refine Finset.sum_congr rfl fun i _ => ?_
-                simp [Matrix.one_apply, Matrix.mul_apply]
-              · simp [Matrix.one_apply]
+        _ = frobNormSq (P * S) - 2 * (∑ i : Fin d, ∑ k : Fin d, P i k * S k i) + (d : ℝ) := by
+              have hf : ∑ i : Fin d, ∑ j : Fin d, (P * S) i j ^ 2 = frobNormSq (P * S) := by
+                rw [frobNormSq_eq_sum]; simp_rw [sq]
+              have ht : ∑ i : Fin d, ∑ j : Fin d, (P * S) i j * (1 : Matrix (Fin d) (Fin d) ℝ) i j =
+                  ∑ i : Fin d, ∑ k : Fin d, P i k * S k i :=
+                Finset.sum_congr rfl fun i _ => by simp [Matrix.one_apply, Matrix.mul_apply]
+              have hd1 : ∑ i : Fin d, ∑ j : Fin d, (1 : Matrix (Fin d) (Fin d) ℝ) i j ^ 2 = (d : ℝ) := by
+                simp [Matrix.one_apply]
+              rw [hf, ht, hd1]
+        _ = _ := by rw [h1]
     simp_rw [hexp, Finset.sum_add_distrib, Finset.sum_sub_distrib, mul_add, mul_sub]
     have ht1 : (((2 : ℝ) ^ d) ^ n)⁻¹ *
         ∑ X : Fin n → Fin d → Bool, ∑ i : Fin d, ∑ j : Fin d, P i j *
@@ -526,7 +517,7 @@ theorem hasDerivAt_iclEmpMetaLoss_entry {d n K : ℕ}
             sgnB (W_data k j)) =
           fun t => (∑ c : Fin d, Function.update (P j) b t c * s k c) - sgnB (W_data k j) := by
         funext t; simp [Matrix.mulVec, dotProduct, Matrix.updateRow_self]
-      rw [heq]; simpa using hs.sub (hasDerivAt_const _ _)
+      rw [heq]; exact hs.sub_const (sgnB (W_data k j))
     · simp only [hj, ite_false]
       have heq : (fun t : ℝ => (Matrix.updateRow P a (Function.update (P a) b t)).mulVec (s k) j -
             sgnB (W_data k j)) =
@@ -579,8 +570,10 @@ theorem hasDerivAt_iclEmpMetaLoss_entry {d n K : ℕ}
                     · exact Finset.sum_comm
                 _ = _ := by
                     rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ => ?_
-                    simp_rw [← Finset.mul_sum]; rw [Finset.mul_sum]
-                    exact Finset.sum_congr rfl fun _ _ => by rw [← Finset.mul_sum]
+                    rw [Finset.sum_mul, Finset.mul_sum]
+                    refine Finset.sum_congr rfl fun r _ => ?_
+                    rw [Finset.mul_sum, Finset.mul_sum]
+                    exact Finset.sum_congr rfl fun t _ => by ring
         _ = _ := rfl
     have hWS : (Wh * S) a b = (K : ℝ)⁻¹ * ∑ k : Fin K, sgnB (W_data k a) * s k b := by
       simp only [Matrix.mul_apply, Wh, empQuadMat, one_mul, s, Matrix.mulVec, dotProduct]
@@ -658,11 +651,11 @@ theorem icl_emp_gd_frob_contraction {d : ℕ}
       simpa [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply, sq, v] using h1
     have hGv : G.mulVec v = fun i => lam j * v i := by
       have hv_eq : v = U.mulVec (Pi.single j 1) := by
-        funext i; simp [Matrix.mulVec, dotProduct, v]
+        funext i; simp [Matrix.mulVec, dotProduct, Pi.single_apply, v]
       rw [hspec, hv_eq, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
         show (U * Matrix.diagonal lam * Uᵀ) * U = U * Matrix.diagonal lam * (Uᵀ * U) by
           simp only [Matrix.mul_assoc],
-        hU1, Matrix.mul_one, ← Matrix.mulVec_mulVec]
+        hU1, Matrix.mul_one, Matrix.mulVec_mulVec]
       have hd : (Matrix.diagonal lam).mulVec (Pi.single j (1 : ℝ)) = lam j • Pi.single j 1 := by
         funext k; by_cases h : k = j <;> simp [Matrix.mulVec_diagonal, Pi.single_apply, h]
       rw [hd, Matrix.mulVec_smul]; funext i; simp [Pi.smul_apply, smul_eq_mul, v]
@@ -685,7 +678,7 @@ theorem icl_emp_gd_frob_contraction {d : ℕ}
       frobNormSq (A * ((1 : Matrix (Fin d) (Fin d) ℝ) - η • G)) ≤
         (1 - η * μ) ^ 2 * frobNormSq A := fun A => by
     have hAU_norm : frobNormSq A = ∑ i : Fin d, ∑ j : Fin d, ((A * U) i j) ^ 2 := by
-      rw [← frobNormSq_mul_orth_right A U hU2, frobNormSq_eq_sum]
+      rw [← frobNormSq_mul_orth_right A U hU2, frobNormSq_eq_sum]; simp_rw [← sq]
     have hassoc : A * (U * Matrix.diagonal (fun j => 1 - η * lam j) * Uᵀ) =
         (A * U * Matrix.diagonal (fun j => 1 - η * lam j)) * Uᵀ := by
       simp only [Matrix.mul_assoc]
@@ -705,7 +698,7 @@ theorem icl_emp_gd_frob_contraction {d : ℕ}
     have hsq : (1 - η * lam j) ^ 2 ≤ (1 - η * μ) ^ 2 := pow_le_pow_left₀ hlo hhi 2
     nlinarith [sq_nonneg ((A * U) i j)]
   intro t; induction t with
-  | zero => simp
+  | zero => simp only [mul_zero, pow_zero, one_mul]; exact le_rfl
   | succ t ih =>
     have hrec : P (t + 1) - P_star = (P t - P_star) * ((1 : Matrix (Fin d) (Fin d) ℝ) - η • G) := by
       change (P t - η • (P t * G - B)) - P_star = _
@@ -858,11 +851,11 @@ theorem emp_meta_spectral_and_inv_bound {d : ℕ}
             rw [inv_mul_cancel_left₀ hpos.ne']
       _ ≤ ((1 - ε) ^ 2)⁻¹ * ∑ j : Fin d, u j ^ 2 := mul_le_mul_of_nonneg_left h (inv_nonneg.mpr hpos.le)
   have hfrob_inv : frobNormSq S⁻¹ ≤ (d : ℝ) / (1 - ε) ^ 2 := by
-    rw [frobNormSq_eq_sum, Finset.sum_comm]
+    rw [frobNormSq_eq_sum]; simp_rw [← sq]; rw [Finset.sum_comm]
     calc ∑ k : Fin d, ∑ j : Fin d, (S⁻¹ j k) ^ 2
         = ∑ k : Fin d, ∑ j : Fin d, (S⁻¹.mulVec (Pi.single k 1) j) ^ 2 :=
             Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun j _ => by
-              simp [Matrix.mulVec, dotProduct]
+              simp [Matrix.mulVec, dotProduct, Pi.single_apply]
       _ ≤ ∑ k : Fin d, ((1 - ε) ^ 2)⁻¹ * ∑ j : Fin d, (Pi.single k (1 : ℝ) j) ^ 2 :=
             Finset.sum_le_sum fun k _ => hinv_norm _
       _ = ∑ _k : Fin d, ((1 - ε) ^ 2)⁻¹ :=
@@ -872,11 +865,11 @@ theorem emp_meta_spectral_and_inv_bound {d : ℕ}
   have hfrob_diff : frobNormSq (S⁻¹ - 1) ≤ (d : ℝ) * (ε / (1 - ε)) ^ 2 := by
     have hdiff_eq : S⁻¹ - 1 = -(S - 1) * S⁻¹ := by
       rw [Matrix.neg_mul, Matrix.sub_mul, Matrix.one_mul, hS_mul_inv]; abel
-    rw [frobNormSq_eq_sum, Finset.sum_comm]
+    rw [frobNormSq_eq_sum]; simp_rw [← sq]; rw [Finset.sum_comm]
     calc ∑ k : Fin d, ∑ j : Fin d, ((S⁻¹ - 1) j k) ^ 2
         = ∑ k : Fin d, ∑ j : Fin d, ((S⁻¹ - 1).mulVec (Pi.single k 1) j) ^ 2 :=
             Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun j _ => by
-              simp [Matrix.mulVec, dotProduct]
+              simp [Matrix.mulVec, dotProduct, Pi.single_apply]
       _ ≤ ∑ k : Fin d, (ε / (1 - ε)) ^ 2 := Finset.sum_le_sum fun k _ => by
             have heq : (S⁻¹ - 1).mulVec (Pi.single k 1) =
                 -((S - 1).mulVec (S⁻¹.mulVec (Pi.single k 1))) := by
@@ -886,7 +879,11 @@ theorem emp_meta_spectral_and_inv_bound {d : ℕ}
                 ≤ ε ^ 2 * ∑ j : Fin d, (S⁻¹.mulVec (Pi.single k 1) j) ^ 2 := hS_bd _
               _ ≤ ε ^ 2 * (((1 - ε) ^ 2)⁻¹ * ∑ j : Fin d, (Pi.single k (1 : ℝ) j) ^ 2) :=
                   mul_le_mul_of_nonneg_left (hinv_norm _) (sq_nonneg ε)
-              _ = (ε / (1 - ε)) ^ 2 := by simp [Pi.single_apply, div_pow, div_eq_mul_inv]
+              _ = (ε / (1 - ε)) ^ 2 := by
+                  simp only [Pi.single_apply, ite_pow, one_pow, ne_eq, OfNat.ofNat_ne_zero,
+                    not_false_eq_true, zero_pow, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+                    mul_one]
+                  rw [div_pow, div_eq_mul_inv]
       _ = (d : ℝ) * (ε / (1 - ε)) ^ 2 := by
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   exact ⟨hdet_unit, hSinv_mul, hG_herm, hG_quad, hPstar_eq, hfrob_inv, hfrob_diff⟩
@@ -933,7 +930,7 @@ theorem icl_finite_sample_meta_gd_pac {d n K : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n
   have h1pε_pos : 0 < 1 + ε := by linarith
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
   have hd_pos : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hd
-  have hden_pos : (0 : ℝ) < (n : ℝ) + (d : ℝ) - 1 := by linarith
+  have hden_pos : (0 : ℝ) < (n : ℝ) + (d : ℝ) - 1 := by linarith [show (1 : ℝ) ≤ (d : ℝ) by exact_mod_cast hd]
   have hα_pos : 0 < α := by dsimp [α]; positivity
   let badS : (Fin n → Fin d → Bool) → Prop := fun X =>
     ∃ u : Fin d → ℝ, ε ^ 2 * ∑ j : Fin d, u j ^ 2 <
@@ -974,7 +971,10 @@ theorem icl_finite_sample_meta_gd_pac {d n K : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n
         Nat.rec (0 : Matrix (Fin d) (Fin d) ℝ) (fun _ Pk => Pk - η • (Pk * (S * Wh * S) - Wh * S)) T := by
       induction T with
       | zero => rfl
-      | succ k ih => simp [iclEmpGDTraj, iclEmpMetaGrad, S, Wh, ih]
+      | succ k ih =>
+        change iclEmpGDTraj p.1 p.2 η 0 k - η • (iclEmpGDTraj p.1 p.2 η 0 k * (S * Wh * S) - Wh * S) = _
+        rw [ih]
+    dsimp only at hgd
     rw [← htraj_eq] at hgd
     have h0_sub : frobNormSq ((0 : Matrix (Fin d) (Fin d) ℝ) - S⁻¹) = frobNormSq S⁻¹ := by
       simp [frobNormSq_eq_sum]
@@ -1023,15 +1023,15 @@ theorem icl_finite_sample_meta_gd_pac {d n K : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n
         (2 : ℝ)⁻¹ * (α * errB + (d : ℝ) * ((d : ℝ) - 1) / ((n : ℝ) + (d : ℝ) - 1)) := by
       rw [hpop_eq]
       exact mul_le_mul_of_nonneg_left
-        (add_le_add_right (mul_le_mul_of_nonneg_left hPT_bd hα_pos.le) _) (by norm_num)
+        (add_le_add (mul_le_mul_of_nonneg_left hPT_bd hα_pos.le) le_rfl) (by norm_num)
     exact hp.2 ⟨hPT_bd, hpop_bd⟩
   have hc_S : ((Finset.univ.filter (fun p : Ω => badS p.1)).card : ℝ) / (Fintype.card Ω : ℝ) ≤
       2 * (9 : ℝ) ^ d * Real.exp (-(n : ℝ) * ε ^ 2 / 16384) := by
     have hprod_card : (Finset.univ.filter (fun p : Ω => badS p.1)).card =
         (Finset.univ.filter badS).card * Fintype.card (Fin K → Fin d → Bool) := by
-      rw [Finset.card_filter, Fintype.sum_prod_type]
+      rw [Finset.card_filter, Fintype.sum_prod_type]; dsimp only
       simp_rw [Finset.sum_const, Finset.card_univ, smul_eq_mul]
-      rw [← Finset.sum_mul, Finset.card_filter]
+      rw [← Finset.mul_sum, Finset.card_filter, mul_comm]
     have htot : (Fintype.card Ω : ℝ) = ((2 : ℝ) ^ d) ^ n * (Fintype.card (Fin K → Fin d → Bool) : ℝ) := by
       rw [Fintype.card_prod, Nat.cast_mul]; congr 1
       simp [Fintype.card_pi, Finset.prod_const, Fintype.card_fin, Fintype.card_bool]
@@ -1046,8 +1046,8 @@ theorem icl_finite_sample_meta_gd_pac {d n K : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n
       2 * (9 : ℝ) ^ d * Real.exp (-(K : ℝ) * ε ^ 2 / 16384) := by
     have hprod_card : (Finset.univ.filter (fun p : Ω => badW p.2)).card =
         Fintype.card (Fin n → Fin d → Bool) * (Finset.univ.filter badW).card := by
-      rw [Finset.card_filter, Fintype.sum_prod_type, Finset.sum_const, Finset.card_univ,
-        smul_eq_mul, Finset.card_filter]
+      rw [Finset.card_filter, Fintype.sum_prod_type]; dsimp only
+      rw [Finset.sum_const, Finset.card_univ, smul_eq_mul, Finset.card_filter]
     have htot : (Fintype.card Ω : ℝ) = (Fintype.card (Fin n → Fin d → Bool) : ℝ) * ((2 : ℝ) ^ d) ^ K := by
       rw [Fintype.card_prod, Nat.cast_mul]; congr 1
       simp [Fintype.card_pi, Finset.prod_const, Fintype.card_fin, Fintype.card_bool]
@@ -1096,7 +1096,7 @@ theorem icl_meta_gd_strictly_beats_zero_pac {d n K T : ℕ}
   have hd_pos : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hd
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn1
   have hn_ge : 10 * (d : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have hden_pos : (0 : ℝ) < (n : ℝ) + (d : ℝ) - 1 := by linarith
+  have hden_pos : (0 : ℝ) < (n : ℝ) + (d : ℝ) - 1 := by linarith [show (1 : ℝ) ≤ (d : ℝ) by exact_mod_cast hd]
   have hpac := icl_finite_sample_meta_gd_pac (d := d) (n := n) (K := K) hd hn1 hK
     (ε := (1 / 8 : ℝ)) (by norm_num) (by norm_num) T
   have hzero : iclPopRisk d n 0 = (d : ℝ) / 2 := (icl_pop_risk_exact hd hn1 0).2
@@ -1129,6 +1129,7 @@ theorem icl_meta_gd_strictly_beats_zero_pac {d n K T : ℕ}
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hρ_le (by norm_num)) (by positivity)
       have h2 : 4 * (d : ℝ) * ((d : ℝ) / (n : ℝ)) ^ 2 ≤ 4 * (d : ℝ) * (1 / 100) :=
         mul_le_mul_of_nonneg_left hdn_sq (by positivity)
+      norm_num at h1 ⊢
       linarith
     have hmul : (((n : ℝ) + (d : ℝ) - 1) / (n : ℝ)) *
         (2 * (1 - η * (1 - (1 / 8 : ℝ)) ^ 3) ^ (2 * T) * ((d : ℝ) / (1 - (1 / 8 : ℝ)) ^ 2) +
