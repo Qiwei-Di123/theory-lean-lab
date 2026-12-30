@@ -283,3 +283,4 @@ import TheoryLab.NNSubRiemannian.O42NonCommutingAdamGlobal
 import TheoryLab.NNSubRiemannian.D40GeneralKStaircaseGD
 import TheoryLab.NNSubRiemannian.M34SoftmaxICLFreshPrompt
 import TheoryLab.NNSubRiemannian.A41TrainedTanhPrePostNormGD
+import TheoryLab.NNSubRiemannian.O43RotatingAndBilinearEoS
