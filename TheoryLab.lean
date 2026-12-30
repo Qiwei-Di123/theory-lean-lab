@@ -292,3 +292,4 @@ import TheoryLab.NNSubRiemannian.D42AnisotropicDoubleDescent
 import TheoryLab.NNSubRiemannian.M36ReLUKinkAndCoerciveNFA
 import TheoryLab.NNSubRiemannian.A43MultiTokenAttnPrePostNorm
 import TheoryLab.NNSubRiemannian.O45AdamWRmsNormEpsNonlinear
+import TheoryLab.NNSubRiemannian.D43AttentionGrokking
