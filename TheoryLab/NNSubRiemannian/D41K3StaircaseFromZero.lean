@@ -410,6 +410,7 @@ discrete GD `w_{t+1} = stairGDStep 1 η w_t` starting from **exact zero `w₀ = 
    while preserving exact causal ordering `0 ≤ w_t 2 ≤ w_t 1 ≤ w_t 0` for all `t ≤ T`;
 2. Converges globally geometrically thereafter: `L(w_{T + s}) ≤ (1 - η / (2 C_PL))^s * (19/20)² / 2`;
 3. Drives `L(w_t) → 0` and `w_t → (1, 1, 1)` (simultaneously learning `x₀`, `x₀ x₁`, and `x₀ x₁ x₂`!). -/
+set_option maxHeartbeats 600000 in
 theorem staircase_k3_gd_from_zero :
     ∃ (C_PL η₀ : ℝ), 0 < C_PL ∧ 0 < η₀ ∧
       ∀ η : ℝ, 0 < η → η ≤ η₀ →
@@ -668,7 +669,7 @@ theorem staircase_k3_gd_from_zero :
     have h1 := htest.2.2.2 1
     have hL_nn : 0 ≤ D38Staircase.staircaseLoss (fun _ => 1)
         ((D40Staircase.stairGDStep (fun _ => 1) η)^[1] ![1, 1, 3 / 4]) := by
-      rw [(k3_grad_and_loss_exact _).1]; positivity
+      rw [(k3_grad_and_loss_exact _).1]; exact mul_nonneg (by norm_num) (add_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (sq_nonneg _))
     have hL0 : D38Staircase.staircaseLoss (fun _ => 1) ![1, 1, 3 / 4] = 1 / 32 := by
       rw [(k3_grad_and_loss_exact ![1, 1, 3 / 4]).1]; simp; norm_num
     rw [pow_one, hL0] at h1
@@ -681,7 +682,8 @@ theorem staircase_k3_gd_from_zero :
     rw [hshift_eq s] at hs
     exact hs.trans (mul_le_mul_of_nonneg_left hlossT (pow_nonneg hq_nn s))
   have hL_nn_all : ∀ v : Fin 3 → ℝ, 0 ≤ D38Staircase.staircaseLoss (fun _ => 1) v := fun v => by
-    rw [(k3_grad_and_loss_exact v).1]; positivity
+    rw [(k3_grad_and_loss_exact v).1]
+    exact mul_nonneg (by norm_num) (add_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (sq_nonneg _))
   have hL_tend : Tendsto (fun t => D38Staircase.staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) := by
     have hpow0 : Tendsto (fun s : ℕ => (1 - η / (2 * C_PL)) ^ s * ((19 / 20 : ℝ) ^ 2 / 2)) atTop (𝓝 0) := by
       have ht := (tendsto_pow_atTop_nhds_zero_of_lt_one hq_nn hq_lt1).mul_const ((19 / 20 : ℝ) ^ 2 / 2)
