@@ -199,7 +199,7 @@ theorem mlpSubStep_coexp_lower {T : ℕ} (hT : 0 < T)
     (hcoexp : ∀ u v : E, μ_M * ‖u - v‖ ^ 2 ≤ inner ℝ (u - v) (M u - M v))
     (y : Fin T → E) :
     Real.sqrt (1 + 2 * β * μ_M) * tokenStd y ≤ tokenStd (fun i => y i + β • M (y i)) := by
-  refine tokenStd_map_antiLip hT (Real.sqrt_nonneg _) ?_ y
+  refine tokenStd_map_antiLip (f := fun u => u + β • M u) hT (Real.sqrt_nonneg _) ?_ y
   intro u v
   have hsq : (Real.sqrt (1 + 2 * β * μ_M) * ‖u - v‖) ^ 2 ≤
       ‖(u + β • M u) - (v + β • M v)‖ ^ 2 := by
@@ -300,7 +300,7 @@ theorem coupled_attn_mlp_collapse_bound {T : ℕ} (hT : 0 < T)
           ≤ tokenStd y + tokenStd (fun i => β ℓ • M ℓ (y i)) := tokenStd_add_le _ _
         _ = tokenStd y + |β ℓ| * tokenStd (fun i => M ℓ (y i)) := by rw [tokenStd_smul]
         _ ≤ tokenStd y + |β ℓ| * (L_M * tokenStd y) := by
-            have := mul_le_mul_of_nonneg_left (tokenStd_map_lip hT hLM (hMlip ℓ) y) (abs_nonneg _)
+            have := mul_le_mul_of_nonneg_left (tokenStd_map_lip hT hLM (hMlip ℓ) y) (abs_nonneg (β ℓ))
             linarith
         _ = (1 + |β ℓ| * L_M) * tokenStd y := by ring
     calc tokenStd (mlpSubStep (M ℓ) (β ℓ) y)
@@ -407,7 +407,8 @@ theorem mlpSubStep_lip_lower {T : ℕ} (hT : 0 < T)
     (hlip : ∀ u v : E, ‖M u - M v‖ ≤ L_M * ‖u - v‖)
     (y : Fin T → E) :
     (1 - β * L_M) * tokenStd y ≤ tokenStd (mlpSubStep M β y) := by
-  refine tokenStd_map_antiLip hT (by linarith) ?_ y
+  unfold mlpSubStep
+  refine tokenStd_map_antiLip (f := fun u => u + β • M u) hT (by linarith) ?_ y
   intro u v
   have hpt : (u + β • M u) - (v + β • M v) = (u - v) + β • (M u - M v) := by
     rw [smul_sub]; abel
@@ -450,7 +451,7 @@ theorem coupled_attn_mlp_resnet_diversity_floor {T : ℕ} (hT : 0 < T)
     linarith
   have hb_le : b ≤ 1 / 2 := by
     rw [show b = L_M / (L : ℝ) from rfl, div_le_div_iff₀ hLpos (by norm_num : (0 : ℝ) < 2)]
-    linarith
+    linarith [mul_nonneg (Real.sqrt_nonneg C_col) hLV]
   have h1L_le : (L : ℝ)⁻¹ ≤ 1 := by
     rw [inv_le_one_iff₀]; right; linarith [mul_nonneg (Real.sqrt_nonneg C_col) hLV]
   have hstep : ∀ ℓ (x : Fin T → E),
@@ -520,7 +521,7 @@ theorem coupled_attn_mlp_resnet_diversity_floor {T : ℕ} (hT : 0 < T)
   have hsr_L : Real.exp (-2 * (1 + Real.sqrt C_col * L_V + L_M)) * tokenStd x₀ ≤
       tokenStd (transIter A V M (fun _ => (L : ℝ)⁻¹) (fun _ => (L : ℝ)⁻¹) x₀ L) :=
     le_trans (mul_le_mul_of_nonneg_right hexp_L (tokenStd_nonneg x₀)) (hind L)
-  have hsq := pow_le_pow_left₀ (by positivity) hsr_L 2
+  have hsq := pow_le_pow_left₀ (mul_nonneg (Real.exp_pos _).le (tokenStd_nonneg x₀)) hsr_L 2
   rw [mul_pow, ← Real.exp_nat_mul, tokenStd_sq, tokenStd_sq,
     show ((2 : ℕ) : ℝ) * (-2 * (1 + Real.sqrt C_col * L_V + L_M)) =
       -4 * (1 + Real.sqrt C_col * L_V + L_M) by push_cast; ring] at hsq
@@ -693,7 +694,7 @@ private lemma selfAttn_row_dev_sq_le {T : ℕ} (hT : 0 < T)
       _ ≤ ∑ j : Fin T, (4 * M / (T : ℝ)) * ‖x j - μ‖ :=
           Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_right (hPdev j) (norm_nonneg _)
   have hcs : (∑ j : Fin T, ‖x j - μ‖) ^ 2 ≤ (T : ℝ) * (2 * tokenVar x) := by
-    have h := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset T)
+    have h := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin T))
       (fun _ => (1 : ℝ)) (fun j => ‖x j - μ‖)
     simpa [two_mul_tokenVar_eq] using h
   have hsq := pow_le_pow_left₀ (norm_nonneg _) hnorm_le 2
@@ -714,13 +715,13 @@ theorem selfAttn_quadratic_collapse_bound {T : ℕ} (hT : 0 < T)
     tokenVar (selfAttnApply β x) ≤ 32 * β ^ 2 * R ^ 2 * tokenVar x ^ 2 := by
   have hTpos : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.mpr hT
   set M : ℝ := |β| * R * tokenStd x
-  have hM0 : 0 ≤ M := by dsimp [M]; positivity
+  have hM0 : 0 ≤ M := mul_nonneg (mul_nonneg (abs_nonneg β) hR) (tokenStd_nonneg x)
   have hM1 : M ≤ 1 / 4 := by linarith
   have hrow_bd : ∀ i j : Fin T, |β * inner ℝ (x i) (x j - tokenMean x)| ≤ M := by
     intro i j
     have hdj : ‖x j - tokenMean x‖ ≤ tokenStd x := by
       have h1 : ‖x j - tokenMean x‖ ^ 2 ≤ ∑ k : Fin T, ‖x k - tokenMean x‖ ^ 2 :=
-        Finset.single_le_sum (fun _ _ => sq_nonneg _) (Finset.mem_univ j)
+        Finset.single_le_sum (f := fun k => ‖x k - tokenMean x‖ ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ j)
       rw [← two_mul_tokenVar_eq] at h1
       have hsr := Real.sqrt_le_sqrt h1
       rwa [Real.sqrt_sq (norm_nonneg _)] at hsr
@@ -741,7 +742,7 @@ theorem selfAttn_quadratic_collapse_bound {T : ℕ} (hT : 0 < T)
           (by norm_num)
     _ = 16 * M ^ 2 * tokenVar x := by
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-        field_simp [hTpos.ne']; ring
+        field_simp [hTpos.ne']
     _ = 32 * β ^ 2 * R ^ 2 * tokenVar x ^ 2 := by
         dsimp [M]; rw [mul_pow, mul_pow, sq_abs, tokenStd_sq]; ring
 
@@ -764,11 +765,11 @@ theorem selfAttn_cubic_collapse_bound {T : ℕ} (hT : 0 < T)
     set M_i : ℝ := |β| * ‖x i - tokenMean x‖ * tokenStd x
     have hdi_le : ‖x i - tokenMean x‖ ≤ tokenStd x := by
       have h1 : ‖x i - tokenMean x‖ ^ 2 ≤ ∑ k : Fin T, ‖x k - tokenMean x‖ ^ 2 :=
-        Finset.single_le_sum (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
+        Finset.single_le_sum (f := fun k => ‖x k - tokenMean x‖ ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
       rw [← two_mul_tokenVar_eq] at h1
       have hsr := Real.sqrt_le_sqrt h1
       rwa [Real.sqrt_sq (norm_nonneg _)] at hsr
-    have hMi0 : 0 ≤ M_i := by dsimp [M_i]; positivity
+    have hMi0 : 0 ≤ M_i := mul_nonneg (mul_nonneg (abs_nonneg β) (norm_nonneg _)) (tokenStd_nonneg x)
     have hMi1 : M_i ≤ 1 / 4 := by
       have h1 : M_i ≤ |β| * tokenStd x ^ 2 := by
         dsimp [M_i]; rw [sq]
@@ -780,7 +781,7 @@ theorem selfAttn_cubic_collapse_bound {T : ℕ} (hT : 0 < T)
     refine selfAttn_row_dev_sq_le hT β x i hMi0 hMi1 fun j => ?_
     have hdj : ‖x j - tokenMean x‖ ≤ tokenStd x := by
       have h1 : ‖x j - tokenMean x‖ ^ 2 ≤ ∑ k : Fin T, ‖x k - tokenMean x‖ ^ 2 :=
-        Finset.single_le_sum (fun _ _ => sq_nonneg _) (Finset.mem_univ j)
+        Finset.single_le_sum (f := fun k => ‖x k - tokenMean x‖ ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ j)
       rw [← two_mul_tokenVar_eq] at h1
       have hsr := Real.sqrt_le_sqrt h1
       rwa [Real.sqrt_sq (norm_nonneg _)] at hsr
@@ -804,8 +805,8 @@ theorem selfAttn_cubic_collapse_bound {T : ℕ} (hT : 0 < T)
         mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ => hrow_le i) (by norm_num)
     _ = (16 * β ^ 2 * tokenStd x ^ 2 * tokenVar x / (T : ℝ)) *
           ∑ i : Fin T, ‖x i - tokenMean x‖ ^ 2 := by
-        rw [Finset.mul_sum]
-        congr 1; refine Finset.sum_congr rfl fun i _ => ?_
+        rw [Finset.mul_sum, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun i _ => ?_
         rw [mul_pow, mul_pow, sq_abs]; ring
     _ = (64 * β ^ 2 / (T : ℝ)) * tokenVar x ^ 3 := by
         rw [← two_mul_tokenVar_eq, tokenStd_sq]; ring
@@ -857,7 +858,7 @@ theorem selfAttn_balanced_tokens_exact {K : ℕ} (hK : 0 < K)
     have hcomp : Finset.univ.filter (fun i => s i = -1) =
         (Finset.univ.filter (fun i => s i = 1))ᶜ := by
       ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_compl]
-      rcases hpm i with h | h <;> simp [h]
+      rcases hpm i with h | h <;> simp [h] <;> norm_num
     rw [hcomp, Finset.card_compl, Fintype.card_fin, hbal]; omega
   have hsum_s : ∑ j : Fin (2 * K), s j = 0 := by
     have hsplit := Finset.sum_filter_add_sum_filter_not Finset.univ (fun j => s j = 1) s
@@ -868,7 +869,7 @@ theorem selfAttn_balanced_tokens_exact {K : ℕ} (hK : 0 < K)
     have hnot : Finset.univ.filter (fun j => ¬s j = 1) =
         Finset.univ.filter (fun j => s j = -1) := by
       ext j; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      rcases hpm j with h | h <;> simp [h]
+      rcases hpm j with h | h <;> simp [h] <;> norm_num
     have h2 : ∑ j ∈ Finset.univ.filter (fun j => s j = -1), s j = -(K : ℝ) := by
       have : ∀ j ∈ Finset.univ.filter (fun j => s j = -1), s j = -1 := fun j hj =>
         (Finset.mem_filter.mp hj).2
@@ -878,7 +879,7 @@ theorem selfAttn_balanced_tokens_exact {K : ℕ} (hK : 0 < K)
     dsimp [x]
     rw [inner_add_left, inner_add_right, inner_add_right, inner_smul_left, inner_smul_right,
       inner_smul_left, inner_smul_right, real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq,
-      hδ, hμδ, real_inner_comm δ μ, hμδ]
+      hδ, RCLike.conj_to_real, real_inner_comm δ μ, hμδ]
     simp; ring
   have hsum_exp_s : ∀ u : ℝ, ∑ j : Fin (2 * K), Real.exp (s j * u) =
       ((2 * K : ℕ) : ℝ) * Real.cosh u := fun u => by
@@ -1008,7 +1009,7 @@ theorem coupledDiscLoss_eq_and_grads {K : ℕ} (hK : 0 < K)
         simp only [zero_add] at hAi
         simp only [transBlockStep, mlpSubStep, attnSubStep, selfAttnApply, id_eq, sub_self,
           zero_smul, one_smul, zero_add] at hAi ⊢
-        rw [hAi, ← add_smul, ← mul_assoc]
+        rw [hAi, smul_smul, ← add_smul]
         congr 1; ring
       rw [hi, ← sub_smul, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, hδ]
       have hs2 : s i ^ 2 = 1 := by rcases hpm i with h | h <;> simp [h]
@@ -1029,7 +1030,7 @@ theorem coupledDiscLoss_eq_and_grads {K : ℕ} (hK : 0 < K)
     have htanh := (hasDerivAt_tanh (β * r ^ 2)).comp β hlin
     have hinner := (htanh.const_mul (1 + m)).sub_const c
     have hsq := (hinner.pow 2).const_mul ((K : ℝ) * r ^ 2)
-    exact hsq.congr_deriv (by ring)
+    exact hsq.congr_deriv (by simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat]; ring)
   have hm_deriv : HasDerivAt (fun m' => coupledDiscLoss s δ c β m')
       (-(2 * (K : ℝ) * r ^ 2 * Real.tanh (β * r ^ 2) *
         (c - (1 + m) * Real.tanh (β * r ^ 2)))) m := by
@@ -1039,7 +1040,7 @@ theorem coupledDiscLoss_eq_and_grads {K : ℕ} (hK : 0 < K)
     rw [hfun]
     have hinner := (((hasDerivAt_id m).const_add 1).mul_const (Real.tanh (β * r ^ 2))).sub_const c
     have hsq := (hinner.pow 2).const_mul ((K : ℝ) * r ^ 2)
-    exact hsq.congr_deriv (by dsimp only [id_eq]; ring)
+    exact hsq.congr_deriv (by simp only [id_eq, Nat.add_one_sub_one, pow_one, Nat.cast_ofNat]; ring)
   exact ⟨hloss β m, hβ_deriv, hm_deriv⟩
 
 /-- **D37 Theorem 4c (Exact All-Orders Nonlinear Hyperbolic Conservation Law)**:
@@ -1068,7 +1069,7 @@ theorem coupled_attn_mlp_hyperbolic_conservation
     have h1 := hsh.pow 2
     have h2 := (((hm t ht).const_add 1).pow 2).const_mul (r ^ 4)
     refine (h1.sub h2).congr_deriv ?_
-    rw [Real.tanh_eq_sinh_div_cosh]
+    simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat, Real.tanh_eq_sinh_div_cosh]
     field_simp [(Real.cosh_pos _).ne']; ring
   have hQconst : ∀ t : ℝ, 0 ≤ t → Q t = Q 0 := by
     intro t ht
@@ -1185,8 +1186,7 @@ theorem causal_coupled_collapse_bound {T : ℕ} (hT : 0 < T)
     have hD0 : 0 ≤ D := bosMaxDist_nonneg hT x
     have hy0 : y ⟨0, hT⟩ = x ⟨0, hT⟩ := by
       dsimp [y, attnSubStep]
-      rw [show (fun j => id (x j)) = x from rfl,
-        causal_attn_bos_fixed hT (A ℓ) (hrow ℓ) (hcausal ℓ) x, ← add_smul]
+      rw [causal_attn_bos_fixed hT (A ℓ) (hrow ℓ) (hcausal ℓ) x, ← add_smul]
       simp
     refine Finset.sup'_le _ _ fun i _ => ?_
     have hA_diff : ‖attnApply (A ℓ) x i - x ⟨0, hT⟩‖ ≤ (1 - m) * D := by
@@ -1216,8 +1216,8 @@ theorem causal_coupled_collapse_bound {T : ℕ} (hT : 0 < T)
       rw [hy0]; dsimp [y, attnSubStep]
       have hsplit : (1 - α ℓ) • x i + α ℓ • attnApply (A ℓ) x i - x ⟨0, hT⟩ =
           (1 - α ℓ) • (x i - x ⟨0, hT⟩) + α ℓ • (attnApply (A ℓ) x i - x ⟨0, hT⟩) := by
-        rw [smul_sub, smul_sub, sub_smul, one_smul]; abel
-      rw [show (fun j => id (x j)) = x from rfl, hsplit]
+        module
+      rw [show attnApply (A ℓ) (fun j => x j) i = attnApply (A ℓ) x i from rfl, hsplit]
       calc ‖(1 - α ℓ) • (x i - x ⟨0, hT⟩) + α ℓ • (attnApply (A ℓ) x i - x ⟨0, hT⟩)‖
           ≤ ‖(1 - α ℓ) • (x i - x ⟨0, hT⟩)‖ + ‖α ℓ • (attnApply (A ℓ) x i - x ⟨0, hT⟩)‖ :=
             norm_add_le _ _
@@ -1290,8 +1290,7 @@ theorem causal_coupled_resnet_floor {T : ℕ} (hT : 0 < T)
     set D := bosMaxDist hT x
     have hy0 : y ⟨0, hT⟩ = x ⟨0, hT⟩ := by
       dsimp [y, attnSubStep]
-      rw [show (fun j => id (x j)) = x from rfl,
-        causal_attn_bos_fixed hT (A ℓ) (hrow ℓ) (hcausal ℓ) x, ← add_smul]
+      rw [causal_attn_bos_fixed hT (A ℓ) (hrow ℓ) (hcausal ℓ) x, ← add_smul]
       simp
     rcases exists_eq_bosMaxDist hT x with ⟨istar, histar⟩
     have hA_le : ‖attnApply (A ℓ) x istar - x ⟨0, hT⟩‖ ≤ D := by
@@ -1315,8 +1314,8 @@ theorem causal_coupled_resnet_floor {T : ℕ} (hT : 0 < T)
       have hsplit : (1 - (L : ℝ)⁻¹) • x istar + (L : ℝ)⁻¹ • attnApply (A ℓ) x istar - x ⟨0, hT⟩ =
           (1 - (L : ℝ)⁻¹) • (x istar - x ⟨0, hT⟩) +
             (L : ℝ)⁻¹ • (attnApply (A ℓ) x istar - x ⟨0, hT⟩) := by
-        rw [smul_sub, smul_sub, sub_smul, one_smul]; abel
-      rw [show (fun j => id (x j)) = x from rfl, hsplit]
+        module
+      rw [show attnApply (A ℓ) (fun j => x j) istar = attnApply (A ℓ) x istar from rfl, hsplit]
       have htri := norm_add_le
         ((1 - (L : ℝ)⁻¹) • (x istar - x ⟨0, hT⟩) +
           (L : ℝ)⁻¹ • (attnApply (A ℓ) x istar - x ⟨0, hT⟩))
@@ -1346,7 +1345,8 @@ theorem causal_coupled_resnet_floor {T : ℕ} (hT : 0 < T)
           ‖y istar - y ⟨0, hT⟩‖ - (L : ℝ)⁻¹ * (L_M * ‖y istar - y ⟨0, hT⟩‖) := by ring
       linarith
     calc (1 - L_M / (L : ℝ)) * (1 - 2 / (L : ℝ)) * D
-        ≤ (1 - L_M / (L : ℝ)) * ‖y istar - y ⟨0, hT⟩‖ :=
+        = (1 - L_M / (L : ℝ)) * ((1 - 2 / (L : ℝ)) * D) := by ring
+      _ ≤ (1 - L_M / (L : ℝ)) * ‖y istar - y ⟨0, hT⟩‖ :=
           mul_le_mul_of_nonneg_left hy_ge (by linarith)
       _ ≤ ‖transBlockStep (A ℓ) id (M ℓ) (L : ℝ)⁻¹ (L : ℝ)⁻¹ x istar -
             transBlockStep (A ℓ) id (M ℓ) (L : ℝ)⁻¹ (L : ℝ)⁻¹ x ⟨0, hT⟩‖ := hm_ge
@@ -1419,8 +1419,8 @@ theorem d37_coupled_attn_mlp_witness :
      tokenVar (selfAttnApply 1 x) ≤ 1 / 4096) ∧
     -- (3) Exact trained coupled gradients at (β=0, m=0) for K=2, r=1, c=1
     (let s : Fin 4 → ℝ := ![1, 1, -1, -1]
-     HasDerivAt (fun β' => coupledDiscLoss s (1 : ℝ) 1 β' 0) (-4) 0 ∧
-     HasDerivAt (fun m' => coupledDiscLoss s (1 : ℝ) 1 0 m') 0 0) ∧
+     HasDerivAt (fun β' => coupledDiscLoss (K := 2) s (1 : ℝ) 1 β' 0) (-4) 0 ∧
+     HasDerivAt (fun m' => coupledDiscLoss (K := 2) s (1 : ℝ) 1 0 m') 0 0) ∧
     -- (4) Causal `<BOS>` sink collapse vs. context-free `1/L` floor
     (let A_c : Fin 3 → Fin 3 → ℝ :=
        ![![1, 0, 0], ![1 / 2, 1 / 2, 0], ![1 / 2, 0, 1 / 2]]
