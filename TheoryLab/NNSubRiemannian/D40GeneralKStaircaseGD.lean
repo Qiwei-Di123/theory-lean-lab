@@ -70,7 +70,7 @@ lemma prodExcept_eq_prev_mul_tail {K : ℕ} (w : Fin K → ℝ) (i : Fin K) {m :
   by_cases hlt : j.val < i.val
   · have h1 : j.val ≤ m ∧ j ≠ i := ⟨le_trans hlt.le him, fun h => by subst h; omega⟩
     have h2 : ¬ (i.val < j.val ∧ j.val ≤ m) := by omega
-    simp [hlt, h1, h2]
+    rw [if_pos h1, if_pos hlt, if_neg h2, mul_one]
   · by_cases heq : j = i
     · subst heq; simp
     · have hgt : i.val < j.val := by
@@ -96,7 +96,7 @@ theorem stairNegRem_last {K : ℕ} (α w : Fin K → ℝ) (i : Fin K) (hlast : i
   dsimp only [stairNegRem]
   rw [Finset.sum_eq_single i]
   · have htail : stairTailProd w i i.val = 1 :=
-      Finset.prod_eq_one fun j _ => by simp [show ¬ (i.val < j.val ∧ j.val ≤ i.val) by omega]
+      Finset.prod_eq_one fun j _ => by simp
     simp [htail]
   · intro m _ hm
     have hlt : ¬ i.val ≤ m.val := by
@@ -111,7 +111,7 @@ theorem stairNegRem_succ {K : ℕ} (α w : Fin K → ℝ) (i : Fin K) (hnext : i
     stairNegRem α w i = (α i - D38Staircase.prefixProdW w i.val) + w i1 * stairNegRem α w i1 := by
   intro i1
   have htail_eq : stairTailProd w i i.val = 1 :=
-    Finset.prod_eq_one fun j _ => by simp [show ¬ (i.val < j.val ∧ j.val ≤ i.val) by omega]
+    Finset.prod_eq_one fun j _ => by simp
   have htail_step : ∀ m : Fin K, i1.val ≤ m.val →
       stairTailProd w i m.val = w i1 * stairTailProd w i1 m.val := fun m hm => by
     dsimp only [stairTailProd]
@@ -119,14 +119,13 @@ theorem stairNegRem_succ {K : ℕ} (α w : Fin K → ℝ) (i : Fin K) (hnext : i
         ← Finset.mul_prod_erase Finset.univ (fun j : Fin K => if i1.val < j.val ∧ j.val ≤ m.val then w j else 1) (Finset.mem_univ i1)]
     have hi1_L : i.val < i1.val ∧ i1.val ≤ m.val := ⟨Nat.lt_succ_self _, hm⟩
     have hi1_R : ¬ (i1.val < i1.val ∧ i1.val ≤ m.val) := by omega
-    simp only [hi1_L, ↓reduceIte, hi1_R, one_mul]
-    congr 1
-    refine Finset.prod_congr rfl fun j hj => ?_
-    have hne : j ≠ i1 := Finset.ne_of_mem_erase hj
-    have hval_ne : j.val ≠ i.val + 1 := fun h => hne (Fin.ext h)
-    have hiff : (i.val < j.val ∧ j.val ≤ m.val) ↔ (i1.val < j.val ∧ j.val ≤ m.val) := by
-      dsimp only [i1]; omega
-    simp [hiff]
+    rw [if_pos hi1_L, if_neg hi1_R, one_mul]
+    exact congrArg (w i1 * ·) (Finset.prod_congr rfl fun j hj => by
+      have hne : j ≠ i1 := Finset.ne_of_mem_erase hj
+      have hval_ne : j.val ≠ i.val + 1 := fun h => hne (Fin.ext h)
+      have hiff : (i.val < j.val ∧ j.val ≤ m.val) ↔ (i1.val < j.val ∧ j.val ≤ m.val) := by
+        dsimp only [i1]; omega
+      simp only [hiff])
   dsimp only [stairNegRem]
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), Finset.mul_sum]
   have hhead : (if i.val ≤ i.val then (α i - D38Staircase.prefixProdW w i.val) * stairTailProd w i i.val else 0) =
@@ -162,18 +161,21 @@ theorem staircase_zero_coord_strict_repulsion {K : ℕ} (α w : Fin K → ℝ)
   have htail_nn : ∀ k : Fin K, 0 ≤ stairTailProd w m k.val := fun k =>
     Finset.prod_nonneg fun j _ => by split_ifs <;> [exact hw j; exact zero_le_one]
   have htail_self : stairTailProd w m m.val = 1 :=
-    Finset.prod_eq_one fun j _ => by simp [show ¬ (m.val < j.val ∧ j.val ≤ m.val) by omega]
+    Finset.prod_eq_one fun j _ => by simp
   have hrem_ge : α m ≤ stairNegRem α w m := by
     dsimp only [stairNegRem]
-    have hsingle : α m = (if m.val ≤ m.val then (α m - D38Staircase.prefixProdW w m.val) *
-        stairTailProd w m m.val else 0) := by simp [hp_zero m le_rfl, htail_self]
+    let gTerm : Fin K → ℝ := fun k =>
+      if m.val ≤ k.val then (α k - D38Staircase.prefixProdW w k.val) * stairTailProd w m k.val else 0
+    have hsingle : α m = gTerm m := by
+      dsimp only [gTerm]; rw [if_pos le_rfl, hp_zero m le_rfl, htail_self, sub_zero, mul_one]
     rw [hsingle]
-    exact Finset.single_le_sum
+    exact Finset.single_le_sum (f := gTerm)
       (fun k _ => by
+        dsimp only [gTerm]
         by_cases hmk : m.val ≤ k.val
-        · simp only [hmk, ↓reduceIte, hp_zero k hmk, sub_zero]
+        · rw [if_pos hmk, hp_zero k hmk, sub_zero]
           exact mul_nonneg (hα k).le (htail_nn k)
-        · simp [hmk])
+        · rw [if_neg hmk])
       (Finset.mem_univ m)
   have hprev_pos : 0 < stairPrevProd w m :=
     Finset.prod_pos fun j _ => by
@@ -222,6 +224,7 @@ theorem staircase_unique_crit_pt_nonneg {K : ℕ} (α w : Fin K → ℝ)
     intro m
     by_cases hnext : m.val + 1 < K
     · have hrec := stairNegRem_succ α w m hnext
+      dsimp only at hrec
       rw [hrem0 m, hrem0 ⟨m.val + 1, hnext⟩, mul_zero, add_zero] at hrec
       linarith
     · have hlast : m.val + 1 = K := by omega
@@ -303,7 +306,7 @@ theorem staircase_first_weight_ceiling {K : ℕ} (hK : 1 ≤ K) (w : Fin K → �
         simp [this]
       · intro hi; exact (hi (Finset.mem_univ i0)).elim
     have htt : stairTailProd w i0 i0.val = 1 :=
-      Finset.prod_eq_one fun j _ => by simp [show ¬ (i0.val < j.val ∧ j.val ≤ i0.val) by omega]
+      Finset.prod_eq_one fun j _ => by simp
     simp [htp, htt]
   rw [hhead]
   have hterm_le : ∀ m : Fin K,
@@ -354,11 +357,17 @@ theorem staircase_prefix_ceiling {K : ℕ} (w : Fin K → ℝ) (i : Fin K)
     by_cases him : i.val ≤ m.val
     · simp only [him, ↓reduceIte]
       have hpe : w i * D38Staircase.prodExcept w m.val i = D38Staircase.prefixProdW w m.val := by
-        dsimp only [D38Staircase.prefixProdW, D38Staircase.prodExcept]
-        rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i),
-            ← Finset.mul_prod_erase Finset.univ (fun j : Fin K => if j.val ≤ m.val ∧ j ≠ i then w j else 1) (Finset.mem_univ i)]
-        simp only [him, ↓reduceIte, ne_eq, not_true_eq_false, and_false, one_mul]
-        congr 1; refine Finset.prod_congr rfl fun j hj => by simp [Finset.ne_of_mem_erase hj]
+        have hL : D38Staircase.prodExcept w m.val i =
+            ∏ j ∈ Finset.univ.erase i, if j.val ≤ m.val ∧ j ≠ i then w j else 1 := by
+          dsimp only [D38Staircase.prodExcept]
+          rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i)]
+          simp only [ne_eq, not_true_eq_false, and_false, ↓reduceIte, one_mul]
+        have hR : D38Staircase.prefixProdW w m.val =
+            w i * ∏ j ∈ Finset.univ.erase i, if j.val ≤ m.val then w j else 1 := by
+          dsimp only [D38Staircase.prefixProdW]
+          rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i), if_pos him]
+        rw [hL, hR]
+        exact congrArg (w i * ·) (Finset.prod_congr rfl fun j hj => by simp [Finset.ne_of_mem_erase hj])
       calc w i * ((1 - D38Staircase.prefixProdW w m.val) * D38Staircase.prodExcept w m.val i)
           = (w i * D38Staircase.prodExcept w m.val i) * (1 - D38Staircase.prefixProdW w m.val) := by ring
         _ = D38Staircase.prefixProdW w m.val * (1 - D38Staircase.prefixProdW w m.val) := by rw [hpe]
@@ -371,13 +380,17 @@ theorem staircase_prefix_ceiling {K : ℕ} (w : Fin K → ℝ) (i : Fin K)
         (fun m _ => m.val - (i.val + 1))
         (fun m hm => by
           simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hm
-          rw [Finset.mem_range]; omega)
+          have := m.isLt; rw [Finset.mem_range]; omega)
         (fun m₁ hm₁ m₂ hm₂ heq => by
           simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hm₁ hm₂
-          ext; omega)
+          have := m₁.isLt; have := m₂.isLt
+          exact Fin.ext (by omega))
         (fun r hr => by
           rw [Finset.mem_range] at hr
-          exact ⟨⟨r + (i.val + 1), by omega⟩, (by simp; omega), (by dsimp only; omega)⟩)
+          have := i.isLt
+          exact ⟨⟨r + (i.val + 1), by omega⟩,
+            (by simp only [Finset.mem_filter, Finset.mem_univ, true_and]; omega),
+            (by dsimp only; omega)⟩)
       simpa [Finset.card_range] using h
     rw [hbi]
     have hsub : K - (i.val + 1) = (K - i.val) - 1 := by omega
@@ -386,6 +399,7 @@ theorem staircase_prefix_ceiling {K : ℕ} (w : Fin K → ℝ) (i : Fin K)
   have hquad : ((K - i.val : ℕ) : ℝ) ≤ (2 * p - 1) ^ 2 := by
     have h1 : Real.sqrt ((K - i.val : ℕ) : ℝ) ≤ 2 * p - 1 := by linarith
     have hsq := Real.sq_sqrt (Nat.cast_nonneg (K - i.val))
+    have hsnn := Real.sqrt_nonneg ((K - i.val : ℕ) : ℝ)
     nlinarith
   have hsum_le : ∑ m : Fin K,
       (if i.val ≤ m.val then D38Staircase.prefixProdW w m.val * (1 - D38Staircase.prefixProdW w m.val) else 0) ≤
@@ -428,7 +442,7 @@ theorem staircase_sublevel_active_box {K : ℕ} {δ : ℝ} (hδ0 : 0 < δ) (hδ1
     have hsq : (D38Staircase.prefixProdW w k.val - 1) ^ 2 ≤ δ ^ 2 := by
       have hsingle : (D38Staircase.prefixProdW w k.val - 1) ^ 2 ≤
           ∑ j : Fin K, (D38Staircase.prefixProdW w j.val - 1) ^ 2 :=
-        Finset.single_le_sum (fun j _ => sq_nonneg _) (Finset.mem_univ k)
+        Finset.single_le_sum (f := fun j : Fin K => (D38Staircase.prefixProdW w j.val - 1) ^ 2) (fun j _ => sq_nonneg _) (Finset.mem_univ k)
       dsimp only [D38Staircase.staircaseLoss] at hL; linarith
     constructor <;> nlinarith
   refine ⟨hp_b, fun i => ?_⟩
@@ -473,7 +487,7 @@ theorem staircase_sublevel_active_box {K : ℕ} {δ : ℝ} (hδ0 : 0 < δ) (hδ1
 
 /-- Self-contained inductive Taylor remainder bound for finite products `∏_{j < k} (w j + η g j)`.
 Zero MVT imports needed! -/
-lemma prefixProd_taylor_bound (w g : ℕ → ℝ) {M η : ℝ} (hM : 1 ≤ M) (hη : 0 ≤ η)
+lemma prefixProd_taylor_bound (w g : ℕ → ℝ) {M η : ℝ} (hM : 1 ≤ M) (_hη : 0 ≤ η)
     (hw : ∀ j, |w j| ≤ M) (hg : ∀ j, |η * g j| ≤ 1) :
     ∀ k : ℕ,
       |(∏ j ∈ Finset.range k, (w j + η * g j)) - (∏ j ∈ Finset.range k, w j) -
@@ -553,6 +567,7 @@ lemma prefixProd_taylor_bound (w g : ℕ → ℝ) {M η : ℝ} (hM : 1 ≤ M) (h
             nlinarith
         _ = (M + 1) ^ (k + 1) * η ^ 2 * (S + |g k|) ^ 2 := by rw [pow_succ]; ring
 
+set_option maxHeartbeats 600000 in
 /-- **D40 Theorem 4 (Arbitrary-`K` Global Sublevel-Set Geometric GD Convergence)**:
 For EVERY `K ≥ 1` and EVERY `δ ∈ (0, 1)`, reusing `D38Staircase.staircase_pl_inequality` on the
 box `[(1 - δ)/(1 + δ), (1 + δ)/(1 - δ)]^K`, there exist explicit `(C_PL, η₀) > 0` such that for
@@ -592,14 +607,16 @@ theorem staircase_sublevel_global_exp_conv {K : ℕ} (hK : 1 ≤ K) {δ : ℝ}
   have hC_L_pos : 0 < C_L := by positivity
   have hA_ge1 : 1 ≤ (max 1 δBox⁻¹) ^ K * (1 + (K : ℝ) * (1 + M) ^ K) := by
     have h1 : 1 ≤ (max 1 δBox⁻¹) ^ K := one_le_pow₀ (le_max_left 1 δBox⁻¹)
-    have h2 : 1 ≤ 1 + (K : ℝ) * (1 + M) ^ K := by positivity
+    have h2 : 1 ≤ 1 + (K : ℝ) * (1 + M) ^ K := by linarith [show 0 ≤ (K : ℝ) * (1 + M) ^ K by positivity]
     nlinarith
   have hC_PL_ge_half : (1 / 2 : ℝ) ≤ C_PL := by
     have hsingle : (1 : ℝ) ≤ ∑ j : Fin K,
         ((max 1 δBox⁻¹) ^ K * (1 + (K : ℝ) * (1 + M) ^ K)) ^ (2 * (K - j.val)) := by
       calc (1 : ℝ) ≤ ((max 1 δBox⁻¹) ^ K * (1 + (K : ℝ) * (1 + M) ^ K)) ^ (2 * (K - 0)) :=
             one_le_pow₀ hA_ge1
-        _ ≤ _ := Finset.single_le_sum (fun j _ => pow_nonneg (by linarith) _)
+        _ ≤ _ := Finset.single_le_sum
+            (f := fun j : Fin K => ((max 1 δBox⁻¹) ^ K * (1 + (K : ℝ) * (1 + M) ^ K)) ^ (2 * (K - j.val)))
+            (fun j _ => pow_nonneg (by linarith) _)
             (Finset.mem_univ (⟨0, hK⟩ : Fin K))
     dsimp only [C_PL]; linarith
   have hC_PL_pos : 0 < C_PL := by linarith
@@ -669,11 +686,12 @@ theorem staircase_sublevel_global_exp_conv {K : ℕ} (hK : 1 ≤ K) {δ : ℝ}
       have h1 : η * |g i| ≤ η * (2 * (K : ℝ) * M ^ K) := mul_le_mul_of_nonneg_left (hg_abs i) hη0.le
       have hM_pos : 0 < M := by linarith
       have h2 : η * (2 * (K : ℝ) * M ^ K) ≤ M⁻¹ := by
-        rw [le_inv_iff₀ hM_pos]
+        rw [inv_eq_one_div, le_div_iff₀ hM_pos]
         have : η * (2 * (K : ℝ) * M ^ K) * M = η * (2 * (K : ℝ) * M ^ (K + 1)) := by
           rw [pow_succ]; ring
         linarith only [hη1, this]
-      rw [hδBox_inv.symm, inv_inv] at h2
+      have hMinv : M⁻¹ = δBox := by rw [← hδBox_inv, inv_inv]
+      rw [hMinv] at h2
       exact le_trans h1 h2
     have hw'_nn : ∀ i : Fin K, 0 ≤ w' i := fun i => by
       have h1 := (abs_le.mp (hηg_le_δBox i)).1
@@ -705,7 +723,12 @@ theorem staircase_sublevel_global_exp_conv {K : ℕ} (hK : 1 ≤ K) {δ : ℝ}
           have hle1 : η * (2 * (K : ℝ) * M ^ K) ≤ 1 := by
             have : 1 ≤ M := hM_ge1
             have : η * (2 * (K : ℝ) * M ^ K) ≤ η * (2 * (K : ℝ) * M ^ (K + 1)) := by
-              rw [pow_succ]; nlinarith [pow_nonneg (by linarith : (0 : ℝ) ≤ M) K]
+              rw [pow_succ]
+              have hleM : 2 * (K : ℝ) * M ^ K ≤ 2 * (K : ℝ) * (M ^ K * M) :=
+                mul_le_mul_of_nonneg_left
+                  (le_mul_of_one_le_right (pow_nonneg (by linarith : (0 : ℝ) ≤ M) K) hM_ge1)
+                  (by positivity)
+              exact mul_le_mul_of_nonneg_left hleM hη0.le
             linarith only [hη1, this]
           exact pow_le_pow_left₀ (by positivity) hle1 2
         linarith
@@ -727,14 +750,17 @@ theorem staircase_sublevel_global_exp_conv {K : ℕ} (hK : 1 ≤ K) {δ : ℝ}
         refine Finset.prod_bij (fun j _ => j.val)
           (fun j hj => by
             simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
+            have := j.isLt; have := k.isLt
             rw [Finset.mem_range]; omega)
           (fun j₁ _ j₂ _ h => Fin.ext h)
           (fun r hr => by
             rw [Finset.mem_range] at hr
-            exact ⟨⟨r, by omega⟩, by simp; omega, rfl⟩)
+            have := k.isLt
+            exact ⟨⟨r, by omega⟩,
+              by simp only [Finset.mem_filter, Finset.mem_univ, true_and]; omega, rfl⟩)
           (fun j _ => (hv j).symm)
     have hR_bound : ∀ k : Fin K, |Rk k| ≤ η ^ 2 * C_R * gNormSq := fun k => by
-      have htay := prefixProd_taylor_bound wExt gExt hM_ge1 hη0 hwExt hgExt (k.val + 1)
+      have htay := prefixProd_taylor_bound wExt gExt hM_ge1 hη0.le hwExt hgExt (k.val + 1)
       have hP' := hprefix_ext w' (fun j => wExt j + η * gExt j)
         (fun j => by simp [wExt, gExt, j.isLt, w', stairGDStep]) k
       have hP := hprefix_ext w wExt (fun j => by simp [wExt, j.isLt]) k
@@ -744,11 +770,14 @@ theorem staircase_sublevel_global_exp_conv {K : ℕ} (hK : 1 ≤ K) {δ : ℝ}
         refine Finset.sum_bij (fun j _ => j.val)
           (fun j hj => by
             simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
+            have := j.isLt; have := k.isLt
             rw [Finset.mem_range]; omega)
           (fun j₁ _ j₂ _ h => Fin.ext h)
           (fun r hr => by
             rw [Finset.mem_range] at hr
-            exact ⟨⟨r, by omega⟩, by simp; omega, rfl⟩)
+            have := k.isLt
+            exact ⟨⟨r, by omega⟩,
+              by simp only [Finset.mem_filter, Finset.mem_univ, true_and]; omega, rfl⟩)
           (fun j _ => by
             simp only [gExt, j.isLt, ↓reduceDIte]
             congr 1
@@ -756,11 +785,12 @@ theorem staircase_sublevel_global_exp_conv {K : ℕ} (hK : 1 ≤ K) {δ : ℝ}
             refine Finset.prod_bij (fun l _ => l.val)
               (fun l hl => by
                 simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hl
-                exact Finset.mem_erase.mpr ⟨fun h => hl.2 (Fin.ext h), Finset.mem_range.mpr (by omega)⟩)
+                exact Finset.mem_erase.mpr ⟨fun h => hl.2 (Fin.ext h), Finset.mem_range.mpr (by have := l.isLt; have := k.isLt; omega)⟩)
               (fun l₁ _ l₂ _ h => Fin.ext h)
               (fun r hr => by
                 rcases Finset.mem_erase.mp hr with ⟨hne, hr'⟩
                 rw [Finset.mem_range] at hr'
+                have := k.isLt
                 exact ⟨⟨r, by omega⟩, (by simp only [Finset.mem_filter, Finset.mem_univ, true_and]; exact ⟨by omega, fun h => hne (congrArg Fin.val h)⟩), rfl⟩)
               (fun l _ => by simp [wExt, l.isLt]))
       have hS_sq : (∑ j ∈ Finset.range (k.val + 1), |gExt j|) ^ 2 ≤ (K : ℝ) * gNormSq := by
@@ -770,14 +800,16 @@ theorem staircase_sublevel_global_exp_conv {K : ℕ} (hK : 1 ≤ K) {δ : ℝ}
         have h2 : ∑ j ∈ Finset.range (k.val + 1), |gExt j| ^ 2 ≤ gNormSq := by
           calc ∑ j ∈ Finset.range (k.val + 1), |gExt j| ^ 2
               = ∑ j ∈ Finset.univ.filter (fun j : Fin K => j.val ≤ k.val), g j ^ 2 := by
-                refine Finset.sum_bij (fun r hr => ⟨r, by rw [Finset.mem_range] at hr; omega⟩)
-                  (fun r hr => by rw [Finset.mem_range] at hr; simp; omega)
+                refine Finset.sum_bij (fun r hr => ⟨r, by rw [Finset.mem_range] at hr; have := k.isLt; omega⟩)
+                  (fun r hr => by rw [Finset.mem_range] at hr; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; omega)
                   (fun r₁ _ r₂ _ h => congrArg Fin.val h)
                   (fun j hj => ⟨j.val, (by
                     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
+                    have := j.isLt; have := k.isLt
                     rw [Finset.mem_range]; omega), rfl⟩)
                   (fun r hr => by
                     rw [Finset.mem_range] at hr
+                    have := k.isLt
                     simp [gExt, show r < K by omega, sq_abs])
             _ ≤ gNormSq := Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
                 (fun _ _ _ => sq_nonneg _)
@@ -892,13 +924,23 @@ theorem staircase_sublevel_global_exp_conv {K : ℕ} (hK : 1 ≤ K) {δ : ℝ}
         have hRk2 : Rk k ^ 2 ≤ η ^ 2 * (K : ℝ) * C_R ^ 2 * gNormSq := by
           have h1 : Rk k ^ 2 ≤ (η ^ 2 * C_R * gNormSq) ^ 2 := by
             rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hR_bound k) 2
-          calc Rk k ^ 2 ≤ (η ^ 2 * gNormSq) * (η ^ 2 * C_R ^ 2 * gNormSq) := by linarith [h1, show (η ^ 2 * C_R * gNormSq) ^ 2 = (η ^ 2 * gNormSq) * (η ^ 2 * C_R ^ 2 * gNormSq) by ring]
+          have hfac : (η ^ 2 * C_R * gNormSq) ^ 2 =
+              (η ^ 2 * gNormSq) * (η ^ 2 * C_R ^ 2 * gNormSq) := by ring
+          have hnn : 0 ≤ η ^ 2 * C_R ^ 2 * gNormSq :=
+            mul_nonneg (mul_nonneg (sq_nonneg η) (sq_nonneg C_R)) hgn_nn
+          calc Rk k ^ 2 ≤ (η ^ 2 * gNormSq) * (η ^ 2 * C_R ^ 2 * gNormSq) := by
+                rw [← hfac]; exact h1
             _ ≤ (K : ℝ) * (η ^ 2 * C_R ^ 2 * gNormSq) :=
-                mul_le_mul_of_nonneg_right hη2_gn_le (by positivity)
+                mul_le_mul_of_nonneg_right hη2_gn_le hnn
             _ = η ^ 2 * (K : ℝ) * C_R ^ 2 * gNormSq := by ring
         have hLk2 : η ^ 2 * Lk k ^ 2 ≤ η ^ 2 * C_L * gNormSq := by
-          have := mul_le_mul_of_nonneg_left (hL_sq k) (sq_nonneg η); linarith
-        nlinarith [sq_nonneg (η * Lk k - Rk k)]
+          have h := mul_le_mul_of_nonneg_left (hL_sq k) (sq_nonneg η)
+          linarith only [h, show η ^ 2 * (C_L * gNormSq) = η ^ 2 * C_L * gNormSq by ring]
+        linarith only [sq_nonneg (η * Lk k - Rk k), hLk2, hRk2,
+          show (1 / 2 : ℝ) * (η * Lk k + Rk k) ^ 2 + (1 / 2 : ℝ) * (η * Lk k - Rk k) ^ 2 =
+            η ^ 2 * Lk k ^ 2 + Rk k ^ 2 by ring,
+          show η ^ 2 * C_L * gNormSq + η ^ 2 * (K : ℝ) * C_R ^ 2 * gNormSq =
+            η ^ 2 * (C_L + (K : ℝ) * C_R ^ 2) * gNormSq by ring]
       calc (1 / 2 : ℝ) * ∑ k : Fin K, (η * Lk k + Rk k) ^ 2
           = ∑ k : Fin K, (1 / 2 : ℝ) * (η * Lk k + Rk k) ^ 2 := Finset.mul_sum _ _ _
         _ ≤ ∑ _k : Fin K, (η ^ 2 * (C_L + (K : ℝ) * C_R ^ 2) * gNormSq) :=
