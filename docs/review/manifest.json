@@ -1,14 +1,14 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "248c170",
-  "commit_date": "2026-12-30 15:08:34 +0000",
-  "generated_at": "2026-12-30 15:12 UTC",
+  "commit_sha": "9b53f7b",
+  "commit_date": "2026-12-30 16:23:47 +0000",
+  "generated_at": "2026-12-30 16:28 UTC",
   "integrity_passed": true,
   "total_lean_files": 284,
-  "total_lines": 276483,
-  "total_theorems": 1931,
-  "total_lemmas": 1207,
+  "total_lines": 277366,
+  "total_theorems": 1939,
+  "total_lemmas": 1212,
   "pillar_counts": {
     "C": 6,
     "E": 25,
@@ -18,6 +18,12 @@
     "M": 35
   },
   "recent_modules": [
+    {
+      "id": "M35",
+      "title": "M35 (`M-1` | `M33 × M34`): Random-Init `λ_min(K(0))` & Output Concentration, — Unconditional High-Probability Global NTK Convergence & `n > d` Non-Orthogonal `tanh` Positivity",
+      "theorems": 15,
+      "file": "TheoryLab/NNSubRiemannian/M35RandomInitNTK.lean"
+    },
     {
       "id": "D41",
       "title": "D41 (`D-1` | `D38 × D40`): — Exact General-`K` Staircase Balance Identity & End-to-End `K = 3` — Simultaneous Discrete GD Convergence From Exact Zero `(0, 0, 0)`",
@@ -71,26 +77,20 @@
       "title": "D39 (`D-4` | `D05 × D09 × M16` | High-Dimensional Isotropic Ridge & Ridgeless Double Descent)",
       "theorems": 24,
       "file": "TheoryLab/NNSubRiemannian/D39HighDimDoubleDescent.lean"
-    },
-    {
-      "id": "O41",
-      "title": "O41 (`O-1` | `O02 × O07 × E08`): — Coupled Multi-Step `Muon` Trajectories: Spectral Stationarity, `O(m) × O(n)` Equivariance, — `κ`-Free Rates, Period-2 Limit Cycles & `√r` Speedup",
-      "theorems": 11,
-      "file": "TheoryLab/NNSubRiemannian/O41MuonMultiStepTrajectories.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 101.9,
-      "est_tokens": 29231
+      "size_kb": 108.9,
+      "est_tokens": 31136
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 50.8,
-      "est_tokens": 13938
+      "size_kb": 55.9,
+      "est_tokens": 15391
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -113,8 +113,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 189.1,
-      "est_tokens": 51131
+      "size_kb": 198.9,
+      "est_tokens": 53816
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1083.8,
-      "est_tokens": 294887
+      "size_kb": 1093.7,
+      "est_tokens": 297572
     }
   }
 }

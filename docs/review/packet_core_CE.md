@@ -19,10 +19,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `248c170`, committed `2026-12-30 15:08:34 +0000`)
-- **Generated**: `2026-12-30 15:12 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9b53f7b`, committed `2026-12-30 16:23:47 +0000`)
+- **Generated**: `2026-12-30 16:28 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 284 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `284` Lean files (`276,483` lines), **`1931`** public `theorem` declarations, **`1207`** public `lemma` declarations
+- **Scale**: `284` Lean files (`277,366` lines), **`1939`** public `theorem` declarations, **`1212`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=43 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
 
 ---
