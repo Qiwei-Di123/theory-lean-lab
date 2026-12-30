@@ -285,3 +285,4 @@ import TheoryLab.NNSubRiemannian.M34SoftmaxICLFreshPrompt
 import TheoryLab.NNSubRiemannian.A41TrainedTanhPrePostNormGD
 import TheoryLab.NNSubRiemannian.O43RotatingAndBilinearEoS
 import TheoryLab.NNSubRiemannian.D41K3StaircaseFromZero
+import TheoryLab.NNSubRiemannian.M35RandomInitNTK
