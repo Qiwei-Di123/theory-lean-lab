@@ -296,3 +296,4 @@ import TheoryLab.NNSubRiemannian.O46AdamWRmsNormEpsNonlinear
 import TheoryLab.NNSubRiemannian.D43AttentionGrokking
 import TheoryLab.NNSubRiemannian.M37MahalanobisModularAndRank1Spike
 import TheoryLab.NNSubRiemannian.O48GaugeCovariantFiberBalance
+import TheoryLab.NNSubRiemannian.O47AsymmetricPolarParetoAndCycles
