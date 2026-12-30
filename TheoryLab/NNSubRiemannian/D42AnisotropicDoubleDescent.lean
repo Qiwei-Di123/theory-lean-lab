@@ -80,8 +80,10 @@ noncomputable def silvD {p : ℕ} (s : Fin p → ℝ) (γ v : ℝ) : ℝ :=
 lemma silvG_eq_mul_silvF {p : ℕ} (s : Fin p → ℝ) (γ : ℝ) {v : ℝ} (hv : v ≠ 0) :
     silvG s γ v = v * silvF s γ v := by
   unfold silvG silvF
-  rw [mul_sub, mul_inv_cancel₀ hv, mul_left_comm, Finset.mul_sum]
-  congr 1; congr 1; refine Finset.sum_congr rfl fun k _ => by ring
+  rw [mul_sub, mul_inv_cancel₀ hv]
+  congr 1
+  rw [mul_left_comm, Finset.mul_sum]
+  exact congrArg _ (Finset.sum_congr rfl fun k _ => by ring)
 
 /-- Strict anti-monotonicity of `silvG` on `(0, ∞)`. -/
 lemma silvG_strictAntiOn {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
@@ -200,7 +202,7 @@ theorem silv_eq_d39_of_iso {p : ℕ} (hp : 0 < p) {γ lam : ℝ} (hγ : 0 < γ) 
     simp only [one_mul, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     rw [show γ / (p : ℝ) * ((p : ℝ) * (v / (1 + v)) ^ 2) = γ * (v / (1 + v)) ^ 2 by
       field_simp [hp_ne]]
-    field_simp [h1v.ne']; ring
+    field_simp [h1v.ne']
 
 /-- Exact derivative `silvF'(v) = -D_Σ(γ, v) / v²` and `silvD'(v) = -(2 γ / p) ∑ s_k² v / (1 + s_k v)³ < 0`. -/
 lemma hasDerivAt_silvF_and_silvD {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
@@ -224,7 +226,9 @@ lemma hasDerivAt_silvF_and_silvD {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs 
     unfold silvD
     have hsum_eq : ∑ k : Fin p, (s k * v / (1 + s k * v)) ^ 2 =
         v ^ 2 * ∑ k : Fin p, s k ^ 2 / (1 + s k * v) ^ 2 := by
-      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ => by ring
+      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ => ?_
+      have hden : 0 < 1 + s k * v := by nlinarith [hs k]
+      field_simp [hden.ne']
     rw [hsum_eq]
     have hneg : ∑ k : Fin p, -(s k ^ 2) / (1 + s k * v) ^ 2 =
         -∑ k : Fin p, s k ^ 2 / (1 + s k * v) ^ 2 := by
@@ -242,7 +246,10 @@ lemma hasDerivAt_silvF_and_silvD {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs 
       refine (hnum.div hden_d hden.ne').congr_deriv ?_
       field_simp [hden.ne']; ring
     refine (hq.pow 2).congr_deriv ?_
-    field_simp [hden.ne']; ring
+    push_cast
+    rw [show (2 : ℕ) - 1 = 1 by rfl, pow_one]
+    field_simp [hden.ne']
+    ring
   have hdD : HasDerivAt (silvD s γ)
       (-(2 * γ / (p : ℝ)) * ∑ k : Fin p, s k ^ 2 * v / (1 + s k * v) ^ 3) v := by
     refine ((hasDerivAt_const v 1).sub (hd_sumD.const_mul (γ / (p : ℝ)))).congr_deriv ?_
@@ -268,10 +275,9 @@ theorem silvV_strictAnti_lam {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : �
   rcases eq_or_lt_of_le hle with rfl | hgt
   · linarith
   · have hpos : ∀ v ∈ Set.Icc v1 v2, 0 ≤ silvF s γ v := fun v hv => by
-      have hg := silvG_strictAntiOn hp hs hγ hv1 (lt_of_lt_of_le hv1 hv.1)
       have hv_pos : 0 < v := lt_of_lt_of_le hv1 hv.1
       have hle_g : silvG s γ v2 ≤ silvG s γ v :=
-        (silvG_strictAntiOn hp hs hγ).antitoneOn hv1 hv2 hv.2
+        (silvG_strictAntiOn hp hs hγ).antitoneOn hv_pos hv2 hv.2
       rw [silvG_eq_mul_silvF s γ hv2.ne', h2, silvG_eq_mul_silvF s γ hv_pos.ne'] at hle_g
       have : 0 ≤ v2 * lam2 := by nlinarith
       nlinarith
@@ -305,23 +311,25 @@ noncomputable def anisoRisk {p : ℕ} (s β : Fin p → ℝ) (γ σ v : ℝ) : �
 theorem aniso_eq_d39_of_iso {p : ℕ} (hp : 0 < p) (β : Fin p → ℝ) {γ σ r lam : ℝ}
     (hγ : 0 < γ) (hlam : 0 < lam) (hr : ∑ k : Fin p, β k ^ 2 = r ^ 2) :
     let v := D39DoubleDescent.mpCompNeg γ lam
-    anisoBias (fun _ => 1) β γ v = D39DoubleDescent.hdRidgeBias γ lam r ∧
-    anisoVar (fun _ => 1) γ σ v = D39DoubleDescent.hdRidgeVar γ lam σ := by
+    anisoBias (fun _ : Fin p => (1 : ℝ)) β γ v = D39DoubleDescent.hdRidgeBias γ lam r ∧
+    anisoVar (fun _ : Fin p => (1 : ℝ)) γ σ v = D39DoubleDescent.hdRidgeVar γ lam σ := by
   intro v
-  have hp_ne : (p : ℝ) ≠ 0 := (Nat.cast_pos.mpr hp).ne'
   have hv_pos : 0 < v := D39DoubleDescent.mpCompNeg_pos hγ.le hlam
   have h1v : 0 < 1 + v := by linarith
   have hD := (silv_eq_d39_of_iso hp hγ hlam).2
   have hmpD_pos : 0 < D39DoubleDescent.mpDenom γ v := D39DoubleDescent.mpDenom_pos hγ.le hlam
+  have hmpD_ne : (1 + v) ^ 2 - γ * v ^ 2 ≠ 0 := by
+    simpa [D39DoubleDescent.mpDenom] using hmpD_pos.ne'
   constructor
   · unfold anisoBias D39DoubleDescent.hdRidgeBias
     rw [hD]
     have hsum : ∑ k : Fin p, (1 : ℝ) * β k ^ 2 / (1 + 1 * v) ^ 2 = r ^ 2 / (1 + v) ^ 2 := by
       simp_rw [one_mul, ← Finset.sum_div, hr]
-    rw [hsum]; field_simp [h1v.ne', hmpD_pos.ne']
+    rw [hsum]; dsimp only [v] at *; field_simp [h1v.ne', hmpD_pos.ne']; ring
   · unfold anisoVar D39DoubleDescent.hdRidgeVar
     rw [hD]; unfold D39DoubleDescent.mpDenom
-    field_simp [h1v.ne', hmpD_pos.ne']; ring
+    dsimp only [v] at *
+    field_simp [h1v.ne', hmpD_ne]; ring
 
 /-- **Exact Universal Decomposition for Isotropic Signal Prior (`β_k² = r² / p`)**:
 `R_Σ(γ, λ) = r² / (γ v) - σ² + (σ² - r² λ / γ) / D_Σ(γ, v)`
@@ -360,6 +368,7 @@ theorem anisoRisk_exact_decomp {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : 
   have hterm : (r ^ 2 / (p : ℝ)) * ∑ k : Fin p, s k / (1 + s k * v) ^ 2 =
       (r ^ 2 / γ) * ((silvD s γ v - lam * v) / v) := by
     rw [← hkey]; field_simp [hγ.ne', hp_pos.ne']
+    exact congrArg _ (Finset.sum_congr rfl fun k _ => by ring)
   rw [hterm]
   field_simp [hγ.ne', hv.ne', hD_pos.ne']; ring
 
@@ -397,8 +406,13 @@ theorem anisoRisk_unique_opt_sigma_indep {p : ℕ} (hp : 0 < p) {s : Fin p → �
     obtain ⟨hdF, hdD, _⟩ := hasDerivAt_silvF_and_silvD hp hs hγ hw
     have hd1 : HasDerivAt (fun x : ℝ => r ^ 2 / (γ * x) - σ ^ 2)
         (-(r ^ 2 / (γ * w ^ 2))) w := by
-      have h := ((hasDerivAt_inv hw.ne').const_mul (r ^ 2 / γ)).sub_const (σ ^ 2)
-      refine h.congr_deriv (by field_simp [hγ.ne', hw.ne'])
+      have h : HasDerivAt (fun x : ℝ => r ^ 2 / γ * x⁻¹ - σ ^ 2)
+          (r ^ 2 / γ * -(w ^ 2)⁻¹) w :=
+        ((hasDerivAt_inv hw.ne').const_mul (r ^ 2 / γ)).sub_const (σ ^ 2)
+      have hfun : (fun x : ℝ => r ^ 2 / (γ * x) - σ ^ 2) =
+          fun x : ℝ => r ^ 2 / γ * x⁻¹ - σ ^ 2 := by ext x; ring
+      rw [hfun]
+      exact h.congr_deriv (by ring)
     have hd_num : HasDerivAt (fun x : ℝ => σ ^ 2 - r ^ 2 * silvF s γ x / γ)
         (-(r ^ 2 / γ) * (-(silvD s γ w / w ^ 2))) w := by
       have h := (hasDerivAt_const w (σ ^ 2)).sub ((hdF.const_mul (r ^ 2)).div_const γ)
@@ -425,10 +439,13 @@ theorem anisoRisk_unique_opt_sigma_indep {p : ℕ} (hp : 0 < p) {s : Fin p → �
         by_cases hwy : w = v
         · subst hwy; exact hFv.ge
         · have hw_lt : w < v := lt_of_le_of_ne hw.2 hwy
-          have hG := silvG_strictAntiOn hp hs hγ (lt_of_lt_of_le hvStar hw.1) hv hw_lt
+          have hw_pos : 0 < w := lt_of_lt_of_le hvStar hw.1
+          have hG := silvG_strictAntiOn hp hs hγ hw_pos hv hw_lt
           rw [silvG_eq_mul_silvF s γ hv.ne', hFv,
-              silvG_eq_mul_silvF s γ (lt_of_lt_of_le hvStar hw.1).ne'] at hG
-          nlinarith [hlam]⟩
+              silvG_eq_mul_silvF s γ hw_pos.ne'] at hG
+          by_contra hc; push_neg at hc
+          have : w * silvF s γ w ≤ v * lam := by nlinarith [hw_pos, hw_lt, hlam, hc]
+          linarith⟩
     have hmono : StrictMonoOn Φ (Set.Icc vStar v) :=
       strictMonoOn_of_deriv_pos (convex_Icc vStar v)
         (fun w hw => (hΦ_deriv w (lt_of_lt_of_le hvStar hw.1)
@@ -440,7 +457,9 @@ theorem anisoRisk_unique_opt_sigma_indep {p : ℕ} (hp : 0 < p) {s : Fin p → �
           have hFw_lt : silvF s γ w < lamStar := by
             have hG := silvG_strictAntiOn hp hs hγ hvStar hw_pos hw.1
             rw [silvG_eq_mul_silvF s γ hvStar.ne', hFvStar, silvG_eq_mul_silvF s γ hw_pos.ne'] at hG
-            nlinarith [hlamStar_pos]
+            by_contra hc; push_neg at hc
+            have : vStar * lamStar ≤ w * silvF s γ w := by nlinarith [hvStar, hw.1, hlamStar_pos, hc]
+            linarith
           rw [(hΦ_deriv w hw_pos hFw_nn).deriv]
           have hD_pos := silvD_pos_of_nonneg hp hs hγ hw_pos hFw_nn
           have hfac1 : 0 < σ ^ 2 - r ^ 2 * silvF s γ w / γ := by
@@ -451,11 +470,11 @@ theorem anisoRisk_unique_opt_sigma_indep {p : ℕ} (hp : 0 < p) {s : Fin p → �
               linarith
             linarith
           have hfac2 := (hasDerivAt_silvF_and_silvD hp hs hγ hw_pos).2.2
-          exact mul_pos hfac1 (div_pos (neg_pos.mpr hfac2) (sq_pos_of_pos hD_pos)))
+          exact div_pos (mul_pos hfac1 (neg_pos.mpr hfac2)) (sq_pos_of_pos hD_pos))
     have := hmono (Set.left_mem_Icc.mpr hv_gt.le) (Set.right_mem_Icc.mpr hv_gt.le) hv_gt
     rw [show Φ vStar = r ^ 2 / (γ * vStar) - σ ^ 2 by
       dsimp only [Φ]; rw [hFvStar, hlamStar]; field_simp [hγ.ne', hr.ne']; ring] at this
-    rwa [show Φ v = R lam v from (anisoRisk_exact_decomp hp hs hγ hlam.le hv hFv).symm] at this
+    rwa [show Φ v = R lam v from (anisoRisk_exact_decomp (σ := σ) (r := r) hp hs hγ hlam.le hv hFv).symm] at this
   · have hv_lt : v < vStar := silvV_strictAnti_lam hp hs hγ hlamStar_pos.le hgt hvStar hv hFvStar hFv
     have hF_lo : ∀ w ∈ Set.Icc v vStar, lamStar ≤ silvF s γ w := fun w hw => by
       by_cases hwy : w = vStar
@@ -476,7 +495,9 @@ theorem anisoRisk_unique_opt_sigma_indep {p : ℕ} (hp : 0 < p) {s : Fin p → �
           have hFw_gt : lamStar < silvF s γ w := by
             have hG := silvG_strictAntiOn hp hs hγ hw_pos hvStar hw.2
             rw [silvG_eq_mul_silvF s γ hvStar.ne', hFvStar, silvG_eq_mul_silvF s γ hw_pos.ne'] at hG
-            nlinarith [hlamStar_pos]
+            by_contra hc; push_neg at hc
+            have : w * silvF s γ w ≤ vStar * lamStar := by nlinarith [hw_pos, hw.2, hlamStar_pos, hc]
+            linarith
           rw [(hΦ_deriv w hw_pos hFw_nn).deriv]
           have hD_pos := silvD_pos_of_nonneg hp hs hγ hw_pos hFw_nn
           have hfac1 : σ ^ 2 - r ^ 2 * silvF s γ w / γ < 0 := by
@@ -487,11 +508,11 @@ theorem anisoRisk_unique_opt_sigma_indep {p : ℕ} (hp : 0 < p) {s : Fin p → �
               linarith
             linarith
           have hfac2 := (hasDerivAt_silvF_and_silvD hp hs hγ hw_pos).2.2
-          exact mul_neg_of_neg_of_pos hfac1 (div_pos (neg_pos.mpr hfac2) (sq_pos_of_pos hD_pos)))
+          exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hfac1 (neg_pos.mpr hfac2)) (sq_pos_of_pos hD_pos))
     have := hanti (Set.left_mem_Icc.mpr hv_lt.le) (Set.right_mem_Icc.mpr hv_lt.le) hv_lt
     rw [show Φ vStar = r ^ 2 / (γ * vStar) - σ ^ 2 by
       dsimp only [Φ]; rw [hFvStar, hlamStar]; field_simp [hγ.ne', hr.ne']; ring] at this
-    rwa [show Φ v = R lam v from (anisoRisk_exact_decomp hp hs hγ hlam.le hv hFv).symm] at this
+    rwa [show Φ v = R lam v from (anisoRisk_exact_decomp (σ := σ) (r := r) hp hs hγ hlam.le hv hFv).symm] at this
 
 /-! ### 3. Anisotropic Ridgeless Universality (`γ < 1`, Pole at `γ = 1`, `γ > 1` Root) -/
 
@@ -513,7 +534,7 @@ theorem aniso_underparam_var_universal {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ
     refine hsq.congr' (Filter.eventually_atTop.mpr ⟨1, fun v hv => ?_⟩)
     have hsv : 0 < s k * v := mul_pos (hs k) (by linarith)
     have hd : 0 < 1 + s k * v := by linarith
-    congr 1; field_simp [hsv.ne', hd.ne']
+    congr 1; rw [show 1 + (s k * v)⁻¹ = (s k * v + 1) / (s k * v) by field_simp [hsv.ne'], inv_div, add_comm]
   have hD : Tendsto (fun v => silvD s γ v) atTop (𝓝 (1 - γ)) := by
     unfold silvD
     have hsum : Tendsto (fun v : ℝ => ∑ k : Fin p, (s k * v / (1 + s k * v)) ^ 2)
@@ -549,14 +570,14 @@ theorem aniso_pole_at_gamma_one {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs :
     refine hsq.congr' (Filter.eventually_atTop.mpr ⟨1, fun v hv => ?_⟩)
     have hsv : 0 < s k * v := mul_pos (hs k) (by linarith)
     have hd : 0 < 1 + s k * v := by linarith
-    congr 1; field_simp [hsv.ne', hd.ne']
+    congr 1; rw [show 1 + (s k * v)⁻¹ = (s k * v + 1) / (s k * v) by field_simp [hsv.ne'], inv_div, add_comm]
   have hD0 : Tendsto (fun v => silvD s 1 v) atTop (𝓝 0) := by
     unfold silvD
     have hsum : Tendsto (fun v : ℝ => ∑ k : Fin p, (s k * v / (1 + s k * v)) ^ 2)
         atTop (𝓝 (p : ℝ)) := by simpa using tendsto_finset_sum Finset.univ fun k _ => hterm k
     have hmul := hsum.const_mul (1 / (p : ℝ))
     rw [show (1 / (p : ℝ)) * (p : ℝ) = 1 by field_simp [hp_pos.ne']] at hmul
-    simpa only [sub_self] using tendsto_const_nhds.sub hmul
+    simpa only [sub_self] using (tendsto_const_nhds (x := (1 : ℝ))).sub hmul
   have hDpos : ∀ᶠ v : ℝ in atTop, 0 < silvD s 1 v :=
     Filter.eventually_atTop.mpr ⟨1, fun v hv => by
       unfold silvD
@@ -620,7 +641,7 @@ theorem aniso_overparam_root_exists_unique {p : ℕ} (hp : 0 < p) {s : Fin p →
         calc 2 / (γ - 1) = sMin * b := by dsimp only [b]; field_simp [hsMin_pos.ne']
           _ ≤ s k * b := mul_le_mul_of_nonneg_right hsk_ge hb_pos.le
       have h1 : 0 < 1 + (γ - 1) / 2 := by linarith
-      have h2 : 0 < 1 + s k * b := by linarith [show 0 < 2 / (γ - 1) by positivity]
+      have h2 : 0 < 1 + s k * b := by linarith [show 0 < 2 / (γ - 1) by exact div_pos (by norm_num) (by linarith)]
       rw [div_le_div_iff₀ h1 h2]
       have : 1 ≤ ((γ - 1) / 2) * (s k * b) := by
         have h := mul_le_mul_of_nonneg_left hsb_ge (show 0 ≤ (γ - 1) / 2 by linarith)
@@ -701,7 +722,8 @@ theorem bartlett_spiked_tail_benign_overfitting (n : ℕ) (hn : 5 ≤ n)
     have h0 : f (s k0) = f 1 := by simp [s, k0]
     have hrest : ∀ k ∈ Finset.univ.erase k0, f (s k) = f ((n : ℝ) ^ 2)⁻¹ := fun k hk => by
       have hne : k.val ≠ 0 := fun h => (Finset.ne_of_mem_erase hk) (Fin.ext h)
-      simp [s, hne]
+      have hs_eq : s k = ((n : ℝ) ^ 2)⁻¹ := by dsimp only [s]; exact if_neg hne
+      rw [hs_eq]
     rw [h0, Finset.sum_congr rfl hrest, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ k0),
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     have hcard : ((p - 1 : ℕ) : ℝ) = (n : ℝ) ^ 2 := by
@@ -724,14 +746,17 @@ theorem bartlett_spiked_tail_benign_overfitting (n : ℕ) (hn : 5 ≤ n)
   -- Exact two-sided pin on `v₀`: `n - 1 ≤ v₀`!
   have hv0_ge : (n : ℝ) - 1 ≤ v0 := by
     have h1 : v0 / (1 + v0) < 1 := (div_lt_one (by linarith)).mpr (by linarith)
-    have h2 : v0 / (1 + v0 / (n : ℝ) ^ 2) ≤ v0 := div_le_self hv0_pos.le (by positivity)
+    have h2 : v0 / (1 + v0 / (n : ℝ) ^ 2) ≤ v0 := div_le_self hv0_pos.le (by linarith [show 0 ≤ v0 / (n : ℝ) ^ 2 by positivity])
     linarith
   have hv0_le2 : v0 ≤ (n : ℝ) + 2 := by
     by_contra hgt; push_neg at hgt
     have hpos : 0 < v0 / (1 + v0) := by positivity
     have hmono : ((n : ℝ) + 2) / (1 + ((n : ℝ) + 2) / (n : ℝ) ^ 2) ≤
         v0 / (1 + v0 / (n : ℝ) ^ 2) := by
-      rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith
+      rw [div_le_div_iff₀ (by positivity) (by positivity)]
+      have hdiff : ((n : ℝ) + 2) * (1 + v0 / (n : ℝ) ^ 2) - v0 * (1 + ((n : ℝ) + 2) / (n : ℝ) ^ 2) =
+          (n : ℝ) + 2 - v0 := by ring
+      linarith
     have hlow : (n : ℝ) ≤ ((n : ℝ) + 2) / (1 + ((n : ℝ) + 2) / (n : ℝ) ^ 2) := by
       rw [le_div_iff₀ (by positivity)]
       have hcalc : (n : ℝ) * (1 + ((n : ℝ) + 2) / (n : ℝ) ^ 2) =
@@ -745,6 +770,7 @@ theorem bartlett_spiked_tail_benign_overfitting (n : ℕ) (hn : 5 ≤ n)
     unfold silvD
     rw [hγp, hsum_split (fun x => (x * v0 / (1 + x * v0)) ^ 2)]
     have ht1 : ((1 : ℝ) * v0 / (1 + 1 * v0)) ^ 2 ≤ 1 := by
+      simp only [one_mul]
       have : 0 < v0 / (1 + v0) := by positivity
       have : v0 / (1 + v0) ≤ 1 := (div_le_one (by linarith)).mpr (by linarith)
       nlinarith
@@ -761,7 +787,7 @@ theorem bartlett_spiked_tail_benign_overfitting (n : ℕ) (hn : 5 ≤ n)
         have h := div_le_one_of_le₀ htail_le_n hn_pos.le
         have : (v0 / (n : ℝ)) / (1 + v0 / (n : ℝ) ^ 2) = (v0 / (1 + v0 / (n : ℝ) ^ 2)) / (n : ℝ) := by ring
         rw [this]; exact h
-      have hfac3 : (1 + v0 / (n : ℝ) ^ 2)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by positivity)
+      have hfac3 : (1 + v0 / (n : ℝ) ^ 2)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith [show 0 ≤ v0 / (n : ℝ) ^ 2 by positivity])
       rw [heq_t]
       calc (v0 / (n : ℝ)) * ((v0 / (n : ℝ)) / (1 + v0 / (n : ℝ) ^ 2)) * (1 + v0 / (n : ℝ) ^ 2)⁻¹
           ≤ (3 / 2) * 1 * 1 := mul_le_mul (mul_le_mul hfac1 hfac2 (by positivity) (by norm_num)) hfac3 (by positivity) (by norm_num)
@@ -781,8 +807,9 @@ theorem bartlett_spiked_tail_benign_overfitting (n : ℕ) (hn : 5 ≤ n)
       rw [Finset.sum_eq_single k0]
       · simp [s, β, k0]
       · intro k _ hne
-        have : k.val ≠ 0 := fun h => hne (Fin.ext h)
-        simp [β, this]
+        have hval : k.val ≠ 0 := fun h => hne (Fin.ext h)
+        have hβ : β k = 0 := by dsimp only [β]; exact if_neg hval
+        simp [hβ]
       · intro h; exact absurd (Finset.mem_univ k0) h
     rw [hsum]
     have h1v_ge : (n : ℝ) ≤ 1 + v0 := by linarith
@@ -849,7 +876,7 @@ theorem d42_anisotropic_double_descent_witness :
       simpa only [Nat.cast_ofNat, heq] using hR_le
     · unfold D39DoubleDescent.ridgelessRisk
       have hgt : (1 : ℝ) < ((1 + 16 ^ 2 : ℕ) : ℝ) / 16 := by push_cast; norm_num
-      rw [if_neg (not_lt.mpr hgt.le), if_neg hgt.ne']
+      rw [if_neg (not_lt.mpr hgt.le)]
       push_cast; norm_num
 
 end TheoryLab.NNSubRiemannian.D42AnisoDD
