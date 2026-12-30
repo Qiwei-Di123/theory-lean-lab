@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "852174d",
-  "commit_date": "2026-12-30 09:40:02 +0000",
-  "generated_at": "2026-12-30 09:44 UTC",
+  "commit_sha": "03f0a1a",
+  "commit_date": "2026-12-30 10:22:12 +0000",
+  "generated_at": "2026-12-30 10:26 UTC",
   "integrity_passed": true,
-  "total_lean_files": 274,
-  "total_lines": 261260,
-  "total_theorems": 1800,
-  "total_lemmas": 1131,
+  "total_lean_files": 275,
+  "total_lines": 262234,
+  "total_theorems": 1824,
+  "total_lemmas": 1134,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 39,
     "O": 41,
-    "D": 38,
+    "D": 39,
     "M": 32
   },
   "recent_modules": [
+    {
+      "id": "D39",
+      "title": "D39 (`D-4` | `D05 × D09 × M16` | High-Dimensional Isotropic Ridge & Ridgeless Double Descent)",
+      "theorems": 24,
+      "file": "TheoryLab/NNSubRiemannian/D39HighDimDoubleDescent.lean"
+    },
     {
       "id": "O41",
       "title": "O41 (`O-1` | `O02 × O07 × E08`): — Coupled Multi-Step `Muon` Trajectories: Spectral Stationarity, `O(m) × O(n)` Equivariance, — `κ`-Free Rates, Period-2 Limit Cycles & `√r` Speedup",
@@ -71,26 +77,20 @@
       "title": "O39 (`O-2` | `O03 × E08`): — High-Dimensional Edge of Stability: Rotating Eigenspaces, Re-Stabilization Islands & Matrix Curvature",
       "theorems": 12,
       "file": "TheoryLab/NNSubRiemannian/O39HighDimEoSRotatingCurvature.lean"
-    },
-    {
-      "id": "A37",
-      "title": "A37 (`A-5` | `A07 × E08`): — Non-Commuting Selective-SSM (Mamba/DeltaNet) Stability & Learned Softmax MoE Routing Dynamics",
-      "theorems": 14,
-      "file": "TheoryLab/NNSubRiemannian/A37SelectiveSSMAndLearnedMoE.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 105.3,
-      "est_tokens": 29963
+      "size_kb": 100.1,
+      "est_tokens": 28704
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 48.2,
-      "est_tokens": 13043
+      "size_kb": 50.6,
+      "est_tokens": 13701
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -107,8 +107,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 184.1,
-      "est_tokens": 49988
+      "size_kb": 190.2,
+      "est_tokens": 51677
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1006.6,
-      "est_tokens": 273960
+      "size_kb": 1012.7,
+      "est_tokens": 275649
     }
   }
 }

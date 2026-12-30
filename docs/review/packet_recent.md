@@ -20,14 +20,150 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `852174d`, committed `2026-12-30 09:40:02 +0000`)
-- **Generated**: `2026-12-30 09:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 274 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `274` Lean files (`261,260` lines), **`1800`** public `theorem` declarations, **`1131`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=41 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=32 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `03f0a1a`, committed `2026-12-30 10:22:12 +0000`)
+- **Generated**: `2026-12-30 10:26 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 275 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `275` Lean files (`262,234` lines), **`1824`** public `theorem` declarations, **`1134`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=41 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=32 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D39` — D39 (`D-4` | `D05 × D09 × M16` | High-Dimensional Isotropic Ridge & Ridgeless Double Descent)
+*File*: `TheoryLab/NNSubRiemannian/D39HighDimDoubleDescent.lean` (974 lines | 24 theorems, 3 lemmas, 9 defs)
+
+**Definitions**: `mpCompNeg`, `mpStieltjesNeg`, `mpDenom`, `empStieltjes`, `hdRidgeBias`, `hdRidgeVar`, `hdRidgeRisk`, `hdRidgeOptRisk`, `ridgelessRisk`
+
+```lean
+theorem mpCompNeg_pos {γ lam : ℝ} (hγ : 0 ≤ γ) (hlam : 0 < lam) :
+    0 < mpCompNeg γ lam
+
+theorem mpCompNeg_quad {γ lam : ℝ} (hγ : 0 ≤ γ) (hlam : 0 < lam) :
+    let v := mpCompNeg γ lam
+    lam * v ^ 2 + (lam + γ - 1) * v - 1 = 0
+
+theorem mpCompNeg_inv_eq {γ lam : ℝ} (hγ : 0 ≤ γ) (hlam : 0 < lam) :
+    let v := mpCompNeg γ lam
+    1 / v - γ / (1 + v) = lam
+
+theorem mpCompNeg_eq_unique {γ lam v : ℝ} (hγ : 0 ≤ γ) (hlam : 0 < lam)
+    (hv : 0 < v) (hq : lam * v ^ 2 + (lam + γ - 1) * v - 1 = 0) :
+    v = mpCompNeg γ lam
+
+theorem mpCompNeg_bridge_mpZ {γ lam : ℝ} (hγ : 0 ≤ γ) (hlam : 0 < lam) :
+    M36.mpZ γ (-(mpCompNeg γ lam)) = -lam
+
+theorem mpDenom_pos {γ lam : ℝ} (hγ : 0 ≤ γ) (hlam : 0 < lam) :
+    0 < mpDenom γ (mpCompNeg γ lam)
+
+theorem mpStieltjesNeg_relation {γ lam : ℝ} (hγ : 0 ≤ γ) (hlam : 0 < lam) :
+    γ * mpStieltjesNeg γ lam = mpCompNeg γ lam - (1 - γ) / lam
+
+theorem mpStieltjesNeg_pos {γ lam : ℝ} (hγ : 0 ≤ γ) (hlam : 0 < lam) :
+    0 < mpStieltjesNeg γ lam
+
+theorem mpCompNeg_hasDerivAt {γ lam : ℝ} (hγ : 0 ≤ γ) (hlam : 0 < lam) :
+    let v := mpCompNeg γ lam
+    HasDerivAt (mpCompNeg γ) (-(v ^ 2 * (1 + v) ^ 2) / mpDenom γ v) lam
+
+theorem mpStieltjesNeg_hasDerivAt {γ lam : ℝ} (hγ : 0 ≤ γ) (hlam : 0 < lam) :
+    let v := mpCompNeg γ lam
+    let m := mpStieltjesNeg γ lam
+    let D := mpDenom γ v
+    HasDerivAt (mpStieltjesNeg γ) (-(1 / (lam ^ 2 * D))) lam ∧
+    lam ^ 2 * (1 / (lam ^ 2 * D)) = 1 / D ∧
+    m + lam * (-(1 / (lam ^ 2 * D))) = v ^ 2 / D
+
+theorem mpCompNeg_strictAnti_lam {γ lam₁ lam₂ : ℝ} (hγ : 0 ≤ γ)
+    (h1 : 0 < lam₁) (h2 : 0 < lam₂) (hlt : lam₁ < lam₂) :
+    mpCompNeg γ lam₂ < mpCompNeg γ lam₁
+
+theorem mpCompNeg_strictAnti_gamma {γ₁ γ₂ lam : ℝ} (h1 : 0 ≤ γ₁) (h2 : 0 ≤ γ₂)
+    (hlam : 0 < lam) (hlt : γ₁ < γ₂) :
+    mpCompNeg γ₂ lam < mpCompNeg γ₁ lam
+
+theorem finite_empirical_ridge_eq_stieltjes_deriv {p : ℕ} (hp : 0 < p)
+    (s : Fin p → ℝ) (r σ γ lam : ℝ)
+    (hs : ∀ k : Fin p, 0 ≤ s k) (hlam : 0 < lam) :
+    let m' := -((p : ℝ)⁻¹ * ∑ k : Fin p, (s k + lam)⁻¹ ^ 2)
+    HasDerivAt (empStieltjes s) m' lam ∧
+    TheoryLab.NNSubRiemannian.ridgeRisk s (fun _ => r ^ 2 / (p : ℝ)) (σ ^ 2 * γ / (p : ℝ)) lam =
+      r ^ 2 * lam ^ 2 * (-m') + σ ^ 2 * γ * (empStieltjes s lam + lam * m')
+
+theorem hdRidgeRisk_eq_stieltjes_deriv {γ lam r σ : ℝ} (hγ : 0 ≤ γ) (hlam : 0 < lam) :
+    ∃ m' : ℝ, HasDerivAt (mpStieltjesNeg γ) m' lam ∧
+      hdRidgeBias γ lam r = r ^ 2 * lam ^ 2 * (-m') ∧
+      hdRidgeVar γ lam σ = σ ^ 2 * γ * (mpStieltjesNeg γ lam + lam * m') ∧
+      hdRidgeRisk γ lam r σ =
+        r ^ 2 * lam ^ 2 * (-m') + σ ^ 2 * γ * (mpStieltjesNeg γ lam + lam * m')
+
+theorem hdRidgeRisk_opt_gap {γ lam r σ : ℝ} (hγ : 0 < γ) (hlam : 0 < lam)
+    (hr : 0 < r) (hσ : 0 < σ) :
+    let lamStar := γ * σ ^ 2 / r ^ 2
+    let v := mpCompNeg γ lam
+    let vStar := mpCompNeg γ lamStar
+    hdRidgeRisk γ lam r σ - hdRidgeOptRisk γ r σ =
+      r ^ 2 * (v - vStar) ^ 2 / (vStar * (1 + vStar) * mpDenom γ v)
+
+theorem hdRidgeRisk_unique_opt {γ r σ : ℝ} (hγ : 0 < γ) (hr : 0 < r) (hσ : 0 < σ) :
+    let lamStar := γ * σ ^ 2 / r ^ 2
+    hdRidgeRisk γ lamStar r σ = hdRidgeOptRisk γ r σ ∧
+    ∀ lam : ℝ, 0 < lam →
+      hdRidgeOptRisk γ r σ ≤ hdRidgeRisk γ lam r σ ∧
+      (lam ≠ lamStar → hdRidgeOptRisk γ r σ < hdRidgeRisk γ lam r σ)
+
+theorem hdRidgeOptRisk_strictMono_gamma {γ₁ γ₂ r σ : ℝ}
+    (h1 : 0 < γ₁) (h2 : 0 < γ₂) (hlt : γ₁ < γ₂) (hr : 0 < r) (hσ : 0 < σ) :
+    hdRidgeOptRisk γ₁ r σ < hdRidgeOptRisk γ₂ r σ ∧
+    hdRidgeOptRisk γ₂ r σ < r ^ 2
+
+theorem hdRidgeOptRisk_lt_null {γ r σ : ℝ} (hγ : 0 < γ) (hr : 0 < r) (hσ : 0 < σ) :
+    hdRidgeOptRisk γ r σ < r ^ 2
+
+theorem hdRidgeRisk_tendsto_under {γ r σ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1) :
+    Tendsto (mpCompNeg γ) (𝓝[>] 0) atTop ∧
+    Tendsto (fun lam => hdRidgeBias γ lam r) (𝓝[>] 0) (𝓝 0) ∧
+    Tendsto (fun lam => hdRidgeVar γ lam σ) (𝓝[>] 0) (𝓝 (σ ^ 2 * γ / (1 - γ))) ∧
+    Tendsto (fun lam => hdRidgeRisk γ lam r σ) (𝓝[>] 0) (𝓝 (ridgelessRisk γ r σ))
+
+theorem hdRidgeRisk_tendsto_over {γ r σ : ℝ} (hγ1 : 1 < γ) :
+    Tendsto (mpCompNeg γ) (𝓝[>] 0) (𝓝 (γ - 1)⁻¹) ∧
+    Tendsto (fun lam => hdRidgeBias γ lam r) (𝓝[>] 0) (𝓝 (r ^ 2 * (1 - 1 / γ))) ∧
+    Tendsto (fun lam => hdRidgeVar γ lam σ) (𝓝[>] 0) (𝓝 (σ ^ 2 / (γ - 1))) ∧
+    Tendsto (fun lam => hdRidgeRisk γ lam r σ) (𝓝[>] 0) (𝓝 (ridgelessRisk γ r σ))
+
+theorem hdRidgeVar_tendsto_atTop_one {r σ : ℝ} (hσ : 0 < σ) :
+    Tendsto (mpCompNeg 1) (𝓝[>] 0) atTop ∧
+    Tendsto (fun lam => hdRidgeBias 1 lam r) (𝓝[>] 0) (𝓝 0) ∧
+    Tendsto (fun lam => hdRidgeVar 1 lam σ) (𝓝[>] 0) atTop
+
+theorem ridgelessRisk_over_phase_transition {r σ : ℝ} (hr : 0 < r) (hσ : 0 < σ) :
+    (σ < r →
+      let γStar := r / (r - σ)
+      1 < γStar ∧
+      ridgelessRisk γStar r σ = 2 * r * σ - σ ^ 2 ∧
+      2 * r * σ - σ ^ 2 < r ^ 2 ∧
+      (∀ γ : ℝ, 1 < γ →
+        ridgelessRisk γStar r σ ≤ ridgelessRisk γ r σ ∧
+        (γ ≠ γStar → ridgelessRisk γStar r σ < ridgelessRisk γ r σ)) ∧
+      (∀ γ : ℝ, 1 < γ →
+        (ridgelessRisk γ r σ < r ^ 2 ↔ r ^ 2 / (r ^ 2 - σ ^ 2) < γ))) ∧
+    (r ≤ σ → ∀ γ : ℝ, 1 < γ → r ^ 2 < ridgelessRisk γ r σ)
+
+theorem hdRidgeOpt_beats_ridgeless {γ r σ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ ≠ 1)
+    (hr : 0 < r) (hσ : 0 < σ) :
+    hdRidgeOptRisk γ r σ < ridgelessRisk γ r σ
+
+theorem d39_double_descent_witness :
+    ridgelessRisk (1 / 5) 2 1 = 1 / 4 ∧
+    ridgelessRisk (9 / 10) 2 1 = 9 ∧
+    ridgelessRisk (10 / 9) 2 1 = 47 / 5 ∧
+    ridgelessRisk 2 2 1 = 3 ∧
+    (3 : ℝ) < 2 ^ 2 ∧
+    hdRidgeOptRisk 1 2 1 = (Real.sqrt 17 - 1) / 2 ∧
+    hdRidgeOptRisk 1 2 1 < 2
+
+```
 
 ### `O41` — O41 (`O-1` | `O02 × O07 × E08`): — Coupled Multi-Step `Muon` Trajectories: Spectral Stationarity, `O(m) × O(n)` Equivariance, — `κ`-Free Rates, Period-2 Limit Cycles & `√r` Speedup
 *File*: `TheoryLab/NNSubRiemannian/O41MuonMultiStepTrajectories.lean` (655 lines | 11 theorems, 1 lemmas, 1 defs)
@@ -748,79 +884,5 @@ theorem o40_self_consistent_eps_witness :
     (let u₀ := rotEqRadius (1 / 4) 1 (1 * 1 ^ 2) ^ 2
      u₀ / 2 ≤ epsSgdwEqSq (1 / 100) u₀ ∧
      u₀ ^ 2 / 20 ≤ epsSgdwEqSq 10 u₀ ∧ epsSgdwEqSq 10 u₀ < u₀ ^ 2 / 10)
-
-```
-
-### `A38` — A38 (`A-4` | `A11 × M31`): — SwiGLU Exact Gate–Value Balance, SiLU Euler Asymmetry & Multi-Feature Specialization Dynamics
-*File*: `TheoryLab/NNSubRiemannian/A38SwiGLUBalanceAndSpecialization.lean` (382 lines | 8 theorems, 2 lemmas, 4 defs)
-
-**Definitions**: `siluDeriv`, `vdot`, `pairedSwiGLU`, `multiFeatureSwiGLULoss`
-
-```lean
-theorem silu_sub_neg_eq_id (z : ℝ) : silu z - silu (-z) = z
-
-theorem swiglu_antipodal_pair_eq_mul (u v : ℝ) :
-    swiglu u v + swiglu (-u) (-v) = u * v
-
-theorem silu_euler_residual_identity (z : ℝ) :
-    z * siluDeriv z - silu z = z ^ 2 * sigmoid z * (1 - sigmoid z) ∧
-    0 ≤ z * siluDeriv z - silu z ∧
-    (z ≠ 0 → 0 < z * siluDeriv z - silu z)
-
-theorem swiglu_tail_bounds :
-    (∀ z : ℝ, 0 < z → z / 2 < silu z ∧ silu z < z) ∧
-    (∀ z : ℝ, z < 0 → silu z < 0 ∧ |silu z| ≤ |z| * Real.exp z)
-
-theorem swiglu_balance_and_gate_excess_ode {m d N : ℕ} (lam : ℝ)
-    (X : Fin N → Fin d → ℝ)
-    {a : ℝ → Fin m → ℝ} {Wg Wv : ℝ → Fin m → Fin d → ℝ} {u : ℝ → Fin N → ℝ}
-    (ha : ∀ t, 0 ≤ t → ∀ j,
-      HasDerivAt (fun s => a s j)
-        (-lam * a t j + ∑ α : Fin N, u t α * swiglu (vdot (Wg t j) (X α)) (vdot (Wv t j) (X α))) t)
-    (hWv : ∀ t, 0 ≤ t → ∀ j k,
-      HasDerivAt (fun s => Wv s j k)
-        (-lam * Wv t j k + a t j * ∑ α : Fin N, u t α * silu (vdot (Wg t j) (X α)) * X α k) t)
-    (hWg : ∀ t, 0 ≤ t → ∀ j k,
-      HasDerivAt (fun s => Wg s j k)
-        (-lam * Wg t j k +
-          a t j * ∑ α : Fin N, u t α * siluDeriv (vdot (Wg t j) (X α)) * vdot (Wv t j) (X α) * X α k) t)
-    (j : Fin m) :
-    (∀ t : ℝ, 0 ≤ t →
-      (∑ k : Fin d, Wv t j k ^ 2) - a t j ^ 2 =
-        Real.exp (-(2 * lam) * t) * ((∑ k : Fin d, Wv 0 j k ^ 2) - a 0 j ^ 2)) ∧
-    (∀ t : ℝ, 0 ≤ t →
-      HasDerivAt (fun s => (∑ k : Fin d, Wg s j k ^ 2) - ∑ k : Fin d, Wv s j k ^ 2)
-        (-(2 * lam) * ((∑ k : Fin d, Wg t j k ^ 2) - ∑ k : Fin d, Wv t j k ^ 2) +
-          2 * a t j * ∑ α : Fin N, u t α * vdot (Wv t j) (X α) *
-            (vdot (Wg t j) (X α) ^ 2 * sigmoid (vdot (Wg t j) (X α)) *
-              (1 - sigmoid (vdot (Wg t j) (X α))))) t)
-
-theorem swiglu_multi_feature_specialization {k d : ℕ} (v : Fin k → Fin d → ℝ)
-    (horth : ∀ r₁ r₂ : Fin k, vdot (v r₁) (v r₂) = if r₁ = r₂ then 1 else 0)
-    (c a s : Fin k → ℝ) :
-    (∀ x : Fin d → ℝ, pairedSwiGLU v a s x = ∑ r : Fin k, (a r * s r ^ 2) * vdot (v r) x ^ 2) ∧
-    (∀ r₀ : Fin k, pairedSwiGLU v a s (v r₀) = a r₀ * s r₀ ^ 2) ∧
-    (∀ r₀ : Fin k,
-      HasDerivAt (fun ar => multiFeatureSwiGLULoss v c (Function.update a r₀ ar) s)
-        (-(s r₀ ^ 2 * (c r₀ - a r₀ * s r₀ ^ 2))) (a r₀)) ∧
-    (∀ r₀ : Fin k,
-      HasDerivAt (fun sr => multiFeatureSwiGLULoss v c a (Function.update s r₀ sr))
-        (-(2 * a r₀ * s r₀ * (c r₀ - a r₀ * s r₀ ^ 2))) (s r₀))
-
-theorem swiglu_paired_feature_balance_decay {lam : ℝ} {a s R : ℝ → ℝ}
-    (ha : ∀ t, 0 ≤ t → HasDerivAt a (-lam * a t + R t * s t ^ 2) t)
-    (hs : ∀ t, 0 ≤ t → HasDerivAt s (-lam * s t + 2 * R t * a t * s t) t) :
-    ∀ t : ℝ, 0 ≤ t →
-      s t ^ 2 - 2 * a t ^ 2 = Real.exp (-(2 * lam) * t) * (s 0 ^ 2 - 2 * a 0 ^ 2)
-
-theorem a38_swiglu_witness :
-    (swiglu 2 3 + swiglu (-2) (-3) = 6) ∧
-    (0 < 1 * siluDeriv 1 - silu 1) ∧
-    ((5 / 2 : ℝ) < silu 5 ∧ silu 5 < 5 ∧ silu (-5) < 0 ∧ |silu (-5)| ≤ 5 * Real.exp (-5)) ∧
-    (let v : Fin 2 → Fin 2 → ℝ := fun r i => if r = i then 1 else 0
-     pairedSwiGLU v ![1, 2] ![1, 1] (v 0) = 1 ∧
-     pairedSwiGLU v ![1, 2] ![1, 1] (v 1) = 2 ∧
-     HasDerivAt (fun ar => multiFeatureSwiGLULoss v ![2, 3] (Function.update ![1, 1] 0 ar) ![1, 1]) (-1) 1 ∧
-     HasDerivAt (fun sr => multiFeatureSwiGLULoss v ![2, 3] ![1, 1] (Function.update ![1, 1] 0 sr)) (-2) 1)
 
 ```
