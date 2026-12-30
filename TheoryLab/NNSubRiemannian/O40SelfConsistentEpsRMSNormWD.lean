@@ -552,7 +552,7 @@ theorem rmsnormEps_radial_step_exact {d : ℕ} {η lam a₀ ε : ℝ} (hd : 0 < 
       change Real.sqrt (d : ℝ) / Real.sqrt s * (a₀ - a₀ * ‖W‖ ^ 2 / s) =
         a₀ * γ * Real.sqrt (d : ℝ) / (s * Real.sqrt s)
       field_simp [hs_pos.ne', (Real.sqrt_pos.mpr hs_pos).ne']
-      rw [← hγs]; ring
+      rw [← hγs]
     have hW'_eq : W' =
         ((1 - η * lam) + η * a₀ * γ * Real.sqrt (d : ℝ) / (s * Real.sqrt s)) • W := by
       dsimp only [W']; rw [hg, smul_smul, ← add_smul]; congr 1; ring
