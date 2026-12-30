@@ -141,8 +141,8 @@ private lemma mat2_pow_complex_formula (M : Matrix (Fin 2) (Fin 2) ℝ)
             (Real.sin (((k : ℝ) - 1) * θ) / Real.sin θ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) * M =
           r • ((Real.sin (((k + 1 : ℕ) : ℝ) * θ) / Real.sin θ) • (r⁻¹ • M) -
             (Real.sin ((k : ℝ) * θ) / Real.sin θ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) := by
-        rw [Matrix.sub_mul, Matrix.smul_mul, Matrix.smul_mul, Matrix.one_mul,
-          Matrix.smul_mul, ← sq, hCH]
+        rw [Matrix.sub_mul, Matrix.smul_mul, Matrix.smul_mul, Matrix.smul_mul,
+          Matrix.one_mul, ← sq, hCH]
         have hsin_rec : 2 * Real.cos θ * Real.sin ((k : ℝ) * θ) - Real.sin (((k : ℝ) - 1) * θ) =
             Real.sin (((k + 1 : ℕ) : ℝ) * θ) := by
           have h1 : Real.sin (((k + 1 : ℕ) : ℝ) * θ) = Real.sin ((k : ℝ) * θ + θ) := by
@@ -174,7 +174,7 @@ private lemma mat2_pow_double_formula (M : Matrix (Fin 2) (Fin 2) ℝ)
     let lam := Matrix.trace M / 2
     let N := M - lam • (1 : Matrix (Fin 2) (Fin 2) ℝ)
     ∀ k : ℕ, M ^ (k + 1) =
-      lam ^ (k + 1) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + ((k + 1 : ℕ) : ℝ) * lam ^ k • N := by
+      lam ^ (k + 1) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + (((k + 1 : ℕ) : ℝ) * lam ^ k) • N := by
   intro lam N k
   have hN2 : N * N = 0 := by
     have hCH := mat2_cayley_hamilton M
@@ -184,7 +184,8 @@ private lemma mat2_pow_double_formula (M : Matrix (Fin 2) (Fin 2) ℝ)
       Matrix.one_mul, Matrix.mul_one, ← sq, hCH, hΔ]
     have ht_eq : Matrix.trace M = 2 * lam := by dsimp only [lam]; ring
     ext i j
-    simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply, smul_eq_mul, ht_eq]
+    simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.zero_apply,
+      smul_eq_mul, ht_eq]
     ring
   have hMN : N * M = lam • N := by
     have hM_eq : M = lam • (1 : Matrix (Fin 2) (Fin 2) ℝ) + N := by
@@ -194,7 +195,7 @@ private lemma mat2_pow_double_formula (M : Matrix (Fin 2) (Fin 2) ℝ)
       _ = lam • N := by rw [Matrix.mul_one, hN2, add_zero]
   induction k with
   | zero =>
-      simp only [zero_add, pow_one, Nat.cast_one, pow_zero, mul_one, one_smul, N]
+      simp only [zero_add, pow_one, pow_zero, mul_one, one_smul, Nat.cast_one, N]
       abel
   | succ k ih =>
       rw [pow_succ, ih, Matrix.add_mul, Matrix.smul_mul, Matrix.one_mul, Matrix.smul_mul, hMN,
@@ -270,15 +271,16 @@ theorem mat2_pow_tendsto_zero_iff_jury (M : Matrix (Fin 2) (Fin 2) ℝ) :
         intro k
         have hdet_eq : Matrix.det (M ^ k) = Δ ^ k := by rw [Matrix.det_pow]
         have h1_le : (1 : ℝ) ≤ (Matrix.det (M ^ k)) ^ 2 := by
-          rw [hdet_eq, ← abs_pow, ← sq_abs]
+          rw [hdet_eq, ← sq_abs, abs_pow]
           have : (1 : ℝ) ≤ |Δ| ^ k := one_le_pow₀ hge
-          rw [abs_pow] at this ⊢; nlinarith
+          nlinarith
         have hcs : (Matrix.det (M ^ k)) ^ 2 ≤
             dotProduct ((M ^ k).mulVec e0) ((M ^ k).mulVec e0) *
             dotProduct ((M ^ k).mulVec e1) ((M ^ k).mulVec e1) := by
           rw [Matrix.det_fin_two, normSq2_eq, normSq2_eq]
-          simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, e0, e1,
-            Matrix.cons_val_zero, Matrix.cons_val_one, mul_one, mul_zero, add_zero, zero_add]
+          simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, e0, e1, Fin.isValue,
+            Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, mul_one, mul_zero,
+            add_zero, zero_add]
           nlinarith [sq_nonneg ((M ^ k) 0 0 * (M ^ k) 1 0 + (M ^ k) 0 1 * (M ^ k) 1 1)]
         linarith
       have hge1 : (1 : ℝ) ≤ 0 :=
@@ -289,7 +291,7 @@ theorem mat2_pow_tendsto_zero_iff_jury (M : Matrix (Fin 2) (Fin 2) ℝ) :
       push_neg at hge
       have hdisc_nn : 0 ≤ t ^ 2 - 4 * Δ := by
         have h1 : (1 + Δ) ^ 2 ≤ t ^ 2 := by
-          have := sq_le_sq' (by linarith [abs_nonneg t]) hge
+          have := sq_le_sq' (by linarith [abs_nonneg t, (abs_lt.mp hΔ_lt).1]) hge
           rwa [sq_abs] at this
         nlinarith [sq_nonneg (1 - Δ)]
       set δ := Real.sqrt (t ^ 2 - 4 * Δ)
@@ -316,7 +318,7 @@ theorem mat2_pow_tendsto_zero_iff_jury (M : Matrix (Fin 2) (Fin 2) ℝ) :
           rw [abs_of_nonpos (by linarith)]; linarith
       rcases hex_lam with ⟨lam, hchar, hlam_abs⟩
       have hdet0 : (M 0 0 - lam) * (M 1 1 - lam) - M 0 1 * M 1 0 = 0 := by
-        have ht_e : t = M 0 0 + M 1 1 := by simp [t, Matrix.trace, Matrix.diag]
+        have ht_e : t = M 0 0 + M 1 1 := by simp [t, Matrix.trace, Matrix.diag, Fin.sum_univ_two]
         have hΔ_e : Δ = M 0 0 * M 1 1 - M 0 1 * M 1 0 := by simp [Δ, Matrix.det_fin_two]
         nlinarith
       have hex_eig : ∃ v : Fin 2 → ℝ, 0 < dotProduct v v ∧ M.mulVec v = lam • v := by
@@ -332,7 +334,7 @@ theorem mat2_pow_tendsto_zero_iff_jury (M : Matrix (Fin 2) (Fin 2) ℝ) :
             · rw [normSq2_eq]; simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
               positivity
             · ext i; fin_cases i <;>
-                simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h01] <;> linarith
+                simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h01] <;> nlinarith
           · push_neg at h10
             rw [h01, h10, mul_zero, sub_zero, mul_eq_zero] at hdet0
             rcases hdet0 with h00 | h11
@@ -460,7 +462,10 @@ theorem mat2_pow_tendsto_zero_iff_jury (M : Matrix (Fin 2) (Fin 2) ℝ) :
         · have hscaled : Tendsto (fun k : ℕ => ((k + 1 : ℕ) : ℝ) ^ 2 * (lam ^ 2) ^ k) atTop (𝓝 0) := by
             have := hk_shift.const_mul (lam ^ 2)⁻¹
             rw [mul_zero] at this
-            exact this.congr fun k => by rw [pow_succ]; field_simp [hlam_pos.ne']
+            exact this.congr fun k => by
+              change (lam ^ 2)⁻¹ * (((k + 1 : ℕ) : ℝ) ^ 2 * (lam ^ 2) ^ (k + 1)) =
+                ((k + 1 : ℕ) : ℝ) ^ 2 * (lam ^ 2) ^ k
+              rw [pow_succ]; field_simp [hlam_pos.ne']
           simpa using (hscaled.const_mul 2).mul_const (dotProduct (N.mulVec x₀) (N.mulVec x₀))
       have hshift : Tendsto (fun k : ℕ =>
           dotProduct ((M ^ (k + 1)).mulVec x₀) ((M ^ (k + 1)).mulVec x₀)) atTop (𝓝 0) :=
@@ -494,9 +499,9 @@ theorem mat2_pow_tendsto_zero_iff_jury (M : Matrix (Fin 2) (Fin 2) ℝ) :
         rw [hform k]
         have hsub :
             dotProduct ((((l1 ^ (k + 1) - l2 ^ (k + 1)) / (l1 - l2)) • M -
-              ((l1 * l2 * (l1 ^ k - l2 ^ k)) / (l1 - l2)) • (1 : Matrix (Fin 2) (Fin 2) ℝ))).mulVec x₀)
+              ((l1 * l2 * (l1 ^ k - l2 ^ k)) / (l1 - l2)) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec x₀)
               ((((l1 ^ (k + 1) - l2 ^ (k + 1)) / (l1 - l2)) • M -
-              ((l1 * l2 * (l1 ^ k - l2 ^ k)) / (l1 - l2)) • (1 : Matrix (Fin 2) (Fin 2) ℝ))).mulVec x₀) ≤
+              ((l1 * l2 * (l1 ^ k - l2 ^ k)) / (l1 - l2)) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec x₀) ≤
             2 * dotProduct ((((l1 ^ (k + 1) - l2 ^ (k + 1)) / (l1 - l2)) • M).mulVec x₀)
               ((((l1 ^ (k + 1) - l2 ^ (k + 1)) / (l1 - l2)) • M).mulVec x₀) +
             2 * dotProduct ((-((l1 * l2 * (l1 ^ k - l2 ^ k)) / (l1 - l2)) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec x₀)
@@ -566,13 +571,13 @@ theorem rotating_eos_general_angle_iff (ω η lam₁ lam₂ : ℝ) :
   intro d₁ d₂ x
   have htr : Matrix.trace (monoMat ω η lam₁ lam₂) = (d₁ + d₂) * Real.cos ω := by
     simp only [monoMat, rot2, diag2, Matrix.trace, Matrix.diag, Matrix.mul_apply,
-      Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
       Real.cos_neg, Real.sin_neg]
     dsimp only [d₁, d₂]; ring
   have hdet : Matrix.det (monoMat ω η lam₁ lam₂) = d₁ * d₂ := by
     rw [monoMat, Matrix.det_mul]
     have hd1 : Matrix.det (rot2 (-ω)) = 1 := by
-      simp only [rot2, Matrix.det_fin_two, Matrix.of_apply, Matrix.cons_val_zero,
+      simp only [rot2, Matrix.det_fin_two, Matrix.cons_val_zero,
         Matrix.cons_val_one, Real.cos_neg, Real.sin_neg]
       have := Real.cos_sq_add_sin_sq ω; linarith
     have hd2 : Matrix.det (diag2 (1 - η * lam₁) (1 - η * lam₂)) = d₁ * d₂ := by
@@ -647,27 +652,21 @@ def signedCycShiftMat (d : ℕ) (hd : 0 < d) : Matrix (Fin d) (Fin d) ℝ :=
 
 private lemma add_mod_inj {d m a b : ℕ} (ha : a < d) (hb : b < d)
     (h : (a + m) % d = (b + m) % d) : a = b := by
-  have h1 : (a + m) % d = (a + m % d) % d := by rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
-  have h2 : (b + m) % d = (b + m % d) % d := by rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
-  rw [h1, h2] at h
+  have h1 : (a + m) % d = (a + m % d) % d := by simp [Nat.add_mod]
+  have h2 : (b + m) % d = (b + m % d) % d := by simp [Nat.add_mod]
+  have h' : (a + m % d) % d = (b + m % d) % d := by rwa [← h1, ← h2]
   have hm : m % d < d := Nat.mod_lt m (by omega)
+  have hwrap : ∀ x : ℕ, x < d → ¬ x + m % d < d → (x + m % d) % d = x + m % d - d := by
+    intro x hx hge
+    have hsub : x + m % d = (x + m % d - d) + d := by omega
+    calc (x + m % d) % d = ((x + m % d - d) + d) % d := by rw [← hsub]
+      _ = (x + m % d - d) % d := Nat.add_mod_right _ _
+      _ = x + m % d - d := Nat.mod_eq_of_lt (by omega)
   by_cases ha' : a + m % d < d <;> by_cases hb' : b + m % d < d
-  · rw [Nat.mod_eq_of_lt ha', Nat.mod_eq_of_lt hb'] at h; omega
-  · have hbm : (b + m % d) % d = b + m % d - d := by
-      have hsub : b + m % d = (b + m % d - d) + d := by omega
-      rw [hsub, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-    rw [Nat.mod_eq_of_lt ha', hbm] at h; omega
-  · have ham : (a + m % d) % d = a + m % d - d := by
-      have hsub : a + m % d = (a + m % d - d) + d := by omega
-      rw [hsub, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-    rw [ham, Nat.mod_eq_of_lt hb'] at h; omega
-  · have ham : (a + m % d) % d = a + m % d - d := by
-      have hsub : a + m % d = (a + m % d - d) + d := by omega
-      rw [hsub, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-    have hbm : (b + m % d) % d = b + m % d - d := by
-      have hsub : b + m % d = (b + m % d - d) + d := by omega
-      rw [hsub, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-    rw [ham, hbm] at h; omega
+  · rw [Nat.mod_eq_of_lt ha', Nat.mod_eq_of_lt hb'] at h'; omega
+  · rw [Nat.mod_eq_of_lt ha', hwrap b hb hb'] at h'; omega
+  · rw [hwrap a ha ha', Nat.mod_eq_of_lt hb'] at h'; omega
+  · rw [hwrap a ha ha', hwrap b hb hb'] at h'; omega
 
 lemma cycNext_inj {d : ℕ} (hd : 0 < d) : Function.Injective (cycNext d hd) := by
   intro a b hab
@@ -735,7 +734,7 @@ theorem cyclic_rotating_eos_iff {d : ℕ} (hd : 0 < d) (η : ℝ) (lam : Fin d �
       Matrix.transpose_apply, signedCycShiftMat, Matrix.of_apply, Matrix.diagonal_apply]
     rw [Finset.sum_eq_single (cycNext d hd i)]
     · rw [Finset.sum_eq_single (cycNext d hd i)]
-      · simp
+      · simp only [↓reduceIte, mul_assoc]
       · intro l _ hl; simp [hl]
       · intro h; exact absurd (Finset.mem_univ _) h
     · intro j _ hj
@@ -767,14 +766,23 @@ theorem cyclic_rotating_eos_iff {d : ℕ} (hd : 0 < d) (η : ℝ) (lam : Fin d �
         have hsh : ∀ r : ℕ, shift r (cycNext d hd i) = shift (r + 1) i := by
           intro r; apply Fin.ext; dsimp only [shift, cycNext]
           rw [Nat.mod_add_mod]; congr 1; omega
-        simp only [hsh, Finset.prod_range_succ', shift, Nat.add_zero, Nat.mod_eq_of_lt i.isLt, sgn]
-        rw [show (⟨(i.val + 1) % d, Nat.mod_lt _ hd⟩ : Fin d) = shift 1 i from rfl]
-        ring
+        rw [Finset.prod_range_succ']
+        have hprod_eq : ∏ r ∈ Finset.range m, sgn (shift r (cycNext d hd i)) *
+              (1 - η * lam (shift (r + 1) (cycNext d hd i))) =
+            ∏ r ∈ Finset.range m, sgn (shift (r + 1) i) * (1 - η * lam (shift (r + 2) i)) := by
+          refine Finset.prod_congr rfl fun r _ => ?_
+          rw [hsh r, hsh (r + 1)]
+        have hv_eq : shift m (cycNext d hd i) = shift (m + 1) i := hsh m
+        have h0_eq : shift 0 i = i := Fin.ext (Nat.mod_eq_of_lt i.isLt)
+        have h1_eq : shift 1 i = cycNext d hd i := rfl
+        rw [hprod_eq, hv_eq, h0_eq, h1_eq]
+        dsimp only [sgn]; ring
   have hMd : M ^ d = (s * p) • (1 : Matrix (Fin d) (Fin d) ℝ) := by
     ext i j
     have hv := hMk d (Pi.single j 1) i
-    simp only [Matrix.mulVec, dotProduct, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-      Finset.mem_univ, ite_true] at hv
+    have hlhs : (M ^ d).mulVec (Pi.single j 1) i = (M ^ d) i j := by
+      simp [Matrix.mulVec, dotProduct, Pi.single_apply]
+    rw [hlhs] at hv
     rw [hv, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
     have hshift_d : shift d i = i := by
       apply Fin.ext; dsimp only [shift]; rw [Nat.add_mod_right, Nat.mod_eq_of_lt i.isLt]
@@ -850,7 +858,8 @@ theorem cyclic_rotating_eos_iff {d : ℕ} (hd : 0 < d) (η : ℝ) (lam : Fin d �
             congr 1
             have hbij : Function.Bijective (cycNext d hd) :=
               (Fintype.bijective_iff_injective_and_card _).mpr ⟨cycNext_inj hd, rfl⟩
-            rw [Equiv.sum_comp (Equiv.ofBijective _ hbij)]
+            change ∑ i : Fin d, v (Equiv.ofBijective (cycNext d hd) hbij i) ^ 2 = dotProduct v v
+            rw [Equiv.sum_comp (Equiv.ofBijective (cycNext d hd) hbij) (fun k => v k ^ 2)]
             simp [dotProduct, sq]
     have hM_rem : ∀ r (v : Fin d → ℝ),
         dotProduct ((M ^ r).mulVec v) ((M ^ r).mulVec v) ≤ B ^ r * dotProduct v v := by
@@ -906,10 +915,11 @@ theorem cyclic_rotating_eos_super_deadbeat {d : ℕ} (hd : 0 < d) (lam : Fin d �
     {i₀ : Fin d} (h1 : lam i₀ = 1) (x₀ : Fin d → ℝ) :
     (cycMonoMat hd 1 lam ^ d).mulVec x₀ = 0 := by
   have hMd := (cyclic_rotating_eos_iff hd 1 lam).1
+  dsimp only at hMd
   rw [hMd]
   have hp0 : ∏ i : Fin d, (1 - (1 : ℝ) * lam i) = 0 :=
     Finset.prod_eq_zero (Finset.mem_univ i₀) (by rw [h1]; ring)
-  simp [hp0]
+  rw [hp0, mul_zero, zero_smul, Matrix.zero_mulVec]
 
 /-! ### 3. Arbitrary-Dimension `d ≥ 1` Exact Coupled Bilinear EoS Dynamics -/
 
@@ -963,12 +973,14 @@ theorem hasDerivAt_bilinearVecLoss {d : ℕ} (z : ℝ) (a b : Fin d → ℝ) (i 
         simp only [Function.update_self] at this
         linarith
       rw [heq]
-      simpa using (((hasDerivAt_id (a i)).sub_const (a i)).mul_const (b i)).add_const _
+      simpa using (((hasDerivAt_id (a i)).sub_const (a i)).mul_const (b i)).add_const
+        (dotProduct a b - z)
     have hsq := ((hlin.pow 2).const_mul (1 / 2 : ℝ))
-    have hval : (1 / 2 : ℝ) * (2 * (dotProduct (Function.update a i (a i)) b - z) ^ 1 * b i) =
+    have hval : (1 / 2 : ℝ) * (↑2 * (dotProduct (Function.update a i (a i)) b - z) ^ (2 - 1) * b i) =
         bilinearRes z a b * b i := by
       simp [bilinearRes]; ring
-    simpa [bilinearVecLoss, hval] using hsq
+    rw [hval] at hsq
+    exact hsq
   · have hlin : HasDerivAt (fun s => dotProduct a (Function.update b i s) - z) (a i) (b i) := by
       have heq : (fun s => dotProduct a (Function.update b i s) - z) =
           (fun s => (s - b i) * a i + (dotProduct a b - z)) := by
@@ -981,12 +993,14 @@ theorem hasDerivAt_bilinearVecLoss {d : ℕ} (z : ℝ) (a b : Fin d → ℝ) (i 
         simp only [Function.update_self] at this
         linarith
       rw [heq]
-      simpa using (((hasDerivAt_id (b i)).sub_const (b i)).mul_const (a i)).add_const _
+      simpa using (((hasDerivAt_id (b i)).sub_const (b i)).mul_const (a i)).add_const
+        (dotProduct a b - z)
     have hsq := ((hlin.pow 2).const_mul (1 / 2 : ℝ))
-    have hval : (1 / 2 : ℝ) * (2 * (dotProduct a (Function.update b i (b i)) - z) ^ 1 * a i) =
+    have hval : (1 / 2 : ℝ) * (↑2 * (dotProduct a (Function.update b i (b i)) - z) ^ (2 - 1) * a i) =
         bilinearRes z a b * a i := by
       simp [bilinearRes]; ring
-    simpa [bilinearVecLoss, hval] using hsq
+    rw [hval] at hsq
+    exact hsq
 
 /-- **O43 Theorem 3b (Exact Closed Macroscopic & Hyperbolic Reduction, ALL `d ≥ 1`)**:
 With zero approximation and zero dimension restriction, every GD step obeys:
@@ -1011,7 +1025,13 @@ theorem bilinearVec_exact_macro_step {d : ℕ} (η z : ℝ) (a b : Fin d → ℝ
     bilinearRes z a' b' = (1 - η * S) * r + η ^ 2 * r ^ 2 * (r + z) ∧
     S = α + β ∧ 2 * (r + z) = α - β ∧ S ^ 2 = 4 * (α * β) + 4 * (r + z) ^ 2 ∧
     2 * |r + z| ≤ S := by
-  intro p r S C α β
+  dsimp only
+  set p := bilinearVecStep η z (a, b)
+  set r := bilinearRes z a b
+  set S := bilinearSharp a b
+  set C := bilinearImb a b
+  set α := bilinearAlpha a b
+  set β := bilinearBeta a b
   have hsum_eq : p.1 + p.2 = (1 - η * r) • (a + b) := by
     ext i; simp [p, bilinearVecStep, r]; ring
   have hdiff_eq : p.1 - p.2 = (1 + η * r) • (a - b) := by
@@ -1107,9 +1127,11 @@ theorem bilinear_z0_eos_self_stabilization {d : ℕ} {η : ℝ} (hη : 0 < η)
     intro t
     have hm := bilinearVec_exact_macro_step η 0 (traj t).1 (traj t).2
     refine ⟨by simpa [traj, bilinearVecIter, S, r] using hm.2.2.2.2.1,
-      by have := hm.2.2.2.2.2.1; dsimp [traj, bilinearVecIter, S, r] at this ⊢; linarith,
+      by have h := hm.2.2.2.2.2.1; change r (t + 1) = (1 - η * S t) * r t + η ^ 2 * r t ^ 2 * (r t + 0) at h; linarith,
       by simpa [traj, bilinearVecIter, C, r] using hm.2.2.2.1,
       by simpa [traj, bilinearVecIter, S, r] using hm.2.2.2.2.2.2.2.2.2⟩
+  have hS0_eq : S 0 = bilinearSharp a₀ b₀ := rfl
+  have hS0_lt' : η * S 0 < 4 := by rwa [hS0_eq]
   have hmono_le0 : ∀ t, S (t + 1) ≤ S t ∧ (r t ≠ 0 → S (t + 1) < S t) ∧ S t ≤ S 0 := by
     intro t
     induction t with
@@ -1122,7 +1144,7 @@ theorem bilinear_z0_eos_self_stabilization {d : ℕ} {η : ℝ} (hη : 0 < η)
           mul_neg_of_pos_of_neg (mul_pos hη (sq_pos_of_ne_zero hr)) (by linarith)
         linarith
     | succ t ih =>
-        have hSt_lt : η * S (t + 1) < 4 := by nlinarith [ih.1, ih.2.2]
+        have hSt_lt : η * S (t + 1) < 4 := by nlinarith [ih.1, ih.2.2, hS0_lt']
         have hs := (hstep (t + 1)).1
         have hdrop : η * r (t + 1) ^ 2 * (η * S (t + 1) - 4) ≤ 0 :=
           mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hη.le (sq_nonneg _)) (by linarith)
@@ -1149,7 +1171,7 @@ theorem bilinear_z0_eos_self_stabilization {d : ℕ} {η : ℝ} (hη : 0 < η)
           have h1 := (hstep T).1
           have h2 : η * S T ≤ η * S 0 := mul_le_mul_of_nonneg_left (hmono_le0 T).2.2 hη.le
           have h3 : η * (4 - η * S 0) * r T ^ 2 ≤ S T - S (T + 1) := by
-            nlinarith [sq_nonneg (r T)]
+            nlinarith [sq_nonneg (r T), hη.le]
           linarith
     rw [le_div_iff₀ hgap_pos]; linarith [hS_nn T]
   have hsum_bdd : Summable (fun t => r t ^ 2) :=
@@ -1191,8 +1213,10 @@ theorem bilinear_z0_eos_self_stabilization {d : ℕ} {η : ℝ} (hη : 0 < η)
               rw [abs_of_neg (by linarith)]; linarith
             nlinarith [abs_nonneg (r (T + k))]
           exact ih.trans (by simpa [Nat.add_assoc] using hstep_abs)
-    have hle0 : |r T| ≤ 0 := ge_of_tendsto (hr_tend.abs.comp (tendsto_add_atTop_nat T))
-      (Eventually.of_forall hgrow)
+    have habs0 : Tendsto (fun k => |r (k + T)|) atTop (𝓝 0) := by
+      simpa [abs_zero] using hr_tend.abs.comp (tendsto_add_atTop_nat T)
+    have hle0 : |r T| ≤ 0 := ge_of_tendsto habs0
+      (Eventually.of_forall fun k => by simpa [Nat.add_comm] using hgrow k)
     exact hr_ne T (abs_eq_zero.mp (le_antisymm hle0 (abs_nonneg _)))
   have hC_bal : η * S 0 < 2 * Real.sqrt 2 →
       ∀ t, |C (t + 1)| ≤ |C t| ∧ (r t ≠ 0 → C t ≠ 0 → |C (t + 1)| < |C t|) := by
@@ -1292,7 +1316,7 @@ theorem bilinear_z0_sharp_4_over_eta_boundary {d : ℕ} {η : ℝ} (hη : 0 < η
       intro t; induction t with
       | zero => simp
       | succ t ih =>
-          rw [pow_succ']
+          rw [pow_succ', mul_assoc]
           calc q * (q ^ t * r 0) ≤ q * r t := mul_le_mul_of_nonneg_left ih (by linarith)
             _ ≤ r (t + 1) := (hmono t).2.2
     exact tendsto_atTop_mono hpow ((tendsto_pow_atTop_atTop_of_one_lt hq_gt1).atTop_mul_const hr0)
@@ -1305,10 +1329,13 @@ theorem bilinear_z0_below_eos_contraction {d : ℕ} {η : ℝ} (hη : 0 < η)
     let s := η * bilinearSharp a b
     let ρ := max ((1 - s / 2) ^ 2) (s - 1)
     ρ < 1 ∧ |bilinearRes 0 a' b'| ≤ ρ * |bilinearRes 0 a b| := by
-  intro p s ρ
-  have hm := bilinearVec_exact_macro_step η 0 a b
+  dsimp only
+  set p := bilinearVecStep η 0 (a, b)
   set r := bilinearRes 0 a b
   set S := bilinearSharp a b
+  set s := η * S
+  set ρ := max ((1 - s / 2) ^ 2) (s - 1)
+  have hm := bilinearVec_exact_macro_step η 0 a b
   have hs_pos : 0 < s := mul_pos hη hS_pos
   have hr' : bilinearRes 0 p.1 p.2 = (1 - s + η ^ 2 * r ^ 2) * r := by
     have := hm.2.2.2.2.2.1; dsimp [p, s, r, S] at this ⊢; linarith
@@ -1362,7 +1389,7 @@ theorem bilinear_nonzero_target_hyperbolic_eos {d : ℕ} {η z c : ℝ}
     have hm := bilinearVec_exact_macro_step η z (traj t).1 (traj t).2
     refine ⟨by simpa [traj, bilinearVecIter, P, r] using hm.2.2.1,
       by simpa [traj, bilinearVecIter, C, r] using hm.2.2.2.1,
-      by have := hm.2.2.2.2.2.1; dsimp [traj, bilinearVecIter, S, r] at this ⊢; linarith,
+      by have h := hm.2.2.2.2.2.1; change r (t + 1) = (1 - η * S t) * r t + η ^ 2 * r t ^ 2 * (r t + z) at h; linarith,
       by simpa [traj, bilinearVecIter, S, P, r] using hm.2.2.2.2.2.2.2.2.1,
       add_nonneg (Finset.sum_nonneg fun i _ => mul_self_nonneg _)
         (Finset.sum_nonneg fun i _ => mul_self_nonneg _)⟩
@@ -1464,8 +1491,10 @@ theorem bilinear_nonzero_target_hyperbolic_eos {d : ℕ} {η z c : ℝ}
               rw [abs_of_neg (by linarith)]; linarith
             nlinarith [abs_nonneg (r (T + k))]
           exact ih.trans (by simpa [Nat.add_assoc] using hst)
-    have hle0 : |r T| ≤ 0 := ge_of_tendsto (hr_tend.abs.comp (tendsto_add_atTop_nat T))
-      (Eventually.of_forall hgrow)
+    have habs0 : Tendsto (fun k => |r (k + T)|) atTop (𝓝 0) := by
+      simpa [abs_zero] using hr_tend.abs.comp (tendsto_add_atTop_nat T)
+    have hle0 : |r T| ≤ 0 := ge_of_tendsto habs0
+      (Eventually.of_forall fun k => by simpa [Nat.add_comm] using hgrow k)
     exact hr_ne T (abs_eq_zero.mp (le_antisymm hle0 (abs_nonneg _)))
   exact ⟨hr_tend, hS_tend, hS_le⟩
 
@@ -1512,8 +1541,10 @@ theorem o43_rotating_and_bilinear_eos_witness :
      bilinearSharp (tr 0).1 (tr 0).2 = 529 / 100 ∧
      P 2 < P 1 ∧ P 1 < P 0 ∧ C 2 < C 1 ∧ C 1 < C 0) := by
   refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩
-  · rw [(rotating_eos_general_angle_iff 0 (17/40) 5 1).2.2, rotating_eos_recovers_static]
-    norm_num
+  · rw [(rotating_eos_general_angle_iff 0 (17/40) 5 1).2.2]
+    have hst := rotating_eos_recovers_static (17/40) 5 1
+    dsimp only at hst
+    rw [hst]; norm_num
   · rw [(rotating_eos_general_angle_iff (Real.pi/3) (17/40) 5 1).2.2, Real.cos_pi_div_three]
     norm_num
   · rw [(rotating_eos_general_angle_iff (Real.pi/3) (11/10) 5 1).2.2, Real.cos_pi_div_three]
@@ -1529,50 +1560,44 @@ theorem o43_rotating_and_bilinear_eos_witness :
     have hstab := bilinear_z0_eos_self_stabilization (η := 1/2) (by norm_num)
       (![2, 1] : Fin 2 → ℝ) ![1, -1] (by rw [hS0]; norm_num) (by rw [hS0]; norm_num)
     have hbd_fix := (bilinear_z0_sharp_4_over_eta_boundary (η := 1/2) (by norm_num)
-      (![2, 0] : Fin 2 → ℝ) ![2, 0]).2 rfl (by simp [bilinearRes, dotProduct, Fin.sum_univ_two])
+      (![2, 0] : Fin 2 → ℝ) ![2, 0]).2 rfl
+      (by simp [bilinearVecIter, bilinearRes, dotProduct, Fin.sum_univ_two])
     have hbd_div := (bilinear_z0_sharp_4_over_eta_boundary (η := 1/2) (by norm_num)
-      (![2, 1] : Fin 2 → ℝ) ![2, 1]).2 rfl (by simp [bilinearRes, dotProduct, Fin.sum_univ_two]; norm_num)
+      (![2, 1] : Fin 2 → ℝ) ![2, 1]).2 rfl
+      (by simp [bilinearVecIter, bilinearRes, dotProduct, Fin.sum_univ_two]; norm_num)
     refine ⟨hS0, ?_, ?_, hstab.2.2.1, ?_, ?_⟩
     · simp only [bilinearVecIter, bilinearVecStep, bilinearSharp, bilinearRes, dotProduct,
         Fin.sum_univ_two, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
         Matrix.cons_val_zero, Matrix.cons_val_one]
       norm_num
-    · have hm0 := bilinearVec_exact_macro_step (1/2 : ℝ) 0 (![2, 1] : Fin 2 → ℝ) ![1, -1]
-      have hm1 := bilinearVec_exact_macro_step (1/2 : ℝ) 0
-        (bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![1, -1] 1).1
-        (bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![1, -1] 1).2
-      have hm2 := bilinearVec_exact_macro_step (1/2 : ℝ) 0
-        (bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![1, -1] 2).1
-        (bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![1, -1] 2).2
-      have hr0 : bilinearRes 0 (![2, 1] : Fin 2 → ℝ) ![1, -1] = 1 := by
-        simp [bilinearRes, dotProduct, Fin.sum_univ_two]; norm_num
-      have hS1 : bilinearSharp (bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![1, -1] 1).1
-          (bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![1, -1] 1).2 = 27 / 4 := by
-        have := hm0.2.2.2.2.1; change _ = _ at this; rw [hS0, hr0] at this
-        simpa [bilinearVecIter] using this.trans (by norm_num)
-      have hr1 : bilinearRes 0 (bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![1, -1] 1).1
-          (bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![1, -1] 1).2 = -9 / 4 := by
-        have := hm0.2.2.2.2.2.1; change _ = _ at this; rw [hS0, hr0] at this
-        simpa [bilinearVecIter] using this.trans (by norm_num)
-      have hS2 : bilinearSharp (bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![1, -1] 2).1
-          (bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![1, -1] 2).2 = 1323 / 256 := by
-        have := hm1.2.2.2.2.1; change _ = _ at this; rw [hS1, hr1] at this
-        simpa [bilinearVecIter] using this.trans (by norm_num)
-      have hr2 : bilinearRes 0 (bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![1, -1] 2).1
-          (bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![1, -1] 2).2 = 1278 / 512 := by
-        have := hm1.2.2.2.2.2.1; change _ = _ at this; rw [hS1, hr1] at this
-        simpa [bilinearVecIter] using this.trans (by norm_num)
-      have hS3 : bilinearSharp (bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![1, -1] 3).1
-          (bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![1, -1] 3).2 < 1 := by
-        have := hm2.2.2.2.2.1; change _ = _ at this; rw [hS2, hr2] at this
-        change bilinearSharp (bilinearVecStep (1/2) 0 _).1 (bilinearVecStep (1/2) 0 _).2 < 1
-        linarith [show (1323 : ℝ) / 256 + 1 / 2 * (1278 / 512) ^ 2 * (1 / 2 * (1323 / 256) - 4) -
-          4 * (1 / 2) * 0 * (1278 / 512) < 1 by norm_num]
+    · set tr0 := bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![1, -1]
+      have hm0 := bilinearVec_exact_macro_step (1/2 : ℝ) 0 (tr0 0).1 (tr0 0).2
+      have hm1 := bilinearVec_exact_macro_step (1/2 : ℝ) 0 (tr0 1).1 (tr0 1).2
+      have hm2 := bilinearVec_exact_macro_step (1/2 : ℝ) 0 (tr0 2).1 (tr0 2).2
+      dsimp only at hm0 hm1 hm2
+      have hS0' : bilinearSharp (tr0 0).1 (tr0 0).2 = 7 := hS0
+      have hr0 : bilinearRes 0 (tr0 0).1 (tr0 0).2 = 1 := by
+        simp [tr0, bilinearVecIter, bilinearRes, dotProduct, Fin.sum_univ_two]; norm_num
+      have hS1 : bilinearSharp (tr0 1).1 (tr0 1).2 = 27 / 4 := by
+        have h : bilinearSharp (tr0 1).1 (tr0 1).2 = _ := hm0.2.2.2.2.1
+        rw [h, hS0', hr0]; norm_num
+      have hr1 : bilinearRes 0 (tr0 1).1 (tr0 1).2 = -9 / 4 := by
+        have h : bilinearRes 0 (tr0 1).1 (tr0 1).2 = _ := hm0.2.2.2.2.2.1
+        rw [h, hS0', hr0]; norm_num
+      have hS2 : bilinearSharp (tr0 2).1 (tr0 2).2 = 1323 / 256 := by
+        have h : bilinearSharp (tr0 2).1 (tr0 2).2 = _ := hm1.2.2.2.2.1
+        rw [h, hS1, hr1]; norm_num
+      have hr2 : bilinearRes 0 (tr0 2).1 (tr0 2).2 = 1278 / 512 := by
+        have h : bilinearRes 0 (tr0 2).1 (tr0 2).2 = _ := hm1.2.2.2.2.2.1
+        rw [h, hS1, hr1]; norm_num
+      have hS3 : bilinearSharp (tr0 3).1 (tr0 3).2 < 1 := by
+        have h : bilinearSharp (tr0 3).1 (tr0 3).2 = _ := hm2.2.2.2.2.1
+        rw [h, hS2, hr2]; norm_num
       exact hS3
     · intro t
-      have h := (hbd_fix.1 (by simp [bilinearSharp, dotProduct, Fin.sum_univ_two]; norm_num) t).2
+      have h := (hbd_fix.1 (by simp [bilinearVecIter, bilinearSharp, dotProduct, Fin.sum_univ_two]; norm_num) t).2
       linarith
-    · exact (hbd_div.2 (by simp [bilinearSharp, dotProduct, Fin.sum_univ_two]; norm_num)).2
+    · exact (hbd_div.2 (by simp [bilinearVecIter, bilinearSharp, dotProduct, Fin.sum_univ_two]; norm_num)).2
   · dsimp only
     set tr := bilinearVecIter (1/2) 1 (![2, 1] : Fin 2 → ℝ) ![1/2, 1/5]
     have hS0 : bilinearSharp (tr 0).1 (tr 0).2 = 529 / 100 := by
@@ -1581,31 +1606,31 @@ theorem o43_rotating_and_bilinear_eos_witness :
       simp [tr, bilinearVecIter, bilinearRes, dotProduct, Fin.sum_univ_two]; norm_num
     have hC0 : bilinearImb (tr 0).1 (tr 0).2 = 471 / 100 := by
       simp [tr, bilinearVecIter, bilinearImb, dotProduct, Fin.sum_univ_two]; norm_num
-    have hP0_pos : 0 < bilinearAlpha (tr 0).1 (tr 0).2 * bilinearBeta (tr 0).1 (tr 0).2 := by
-      have hm0 := bilinearVec_exact_macro_step (1/2 : ℝ) 1 (tr 0).1 (tr 0).2
-      have hsq := hm0.2.2.2.2.2.2.2.2.1
-      rw [hS0, hr0] at hsq; nlinarith
     have hm0 := bilinearVec_exact_macro_step (1/2 : ℝ) 1 (tr 0).1 (tr 0).2
     have hm1 := bilinearVec_exact_macro_step (1/2 : ℝ) 1 (tr 1).1 (tr 1).2
+    dsimp only at hm0 hm1
+    have hP0_pos : 0 < bilinearAlpha (tr 0).1 (tr 0).2 * bilinearBeta (tr 0).1 (tr 0).2 := by
+      have hsq := hm0.2.2.2.2.2.2.2.2.1
+      rw [hS0, hr0] at hsq; nlinarith
     have hP1 : bilinearAlpha (tr 1).1 (tr 1).2 * bilinearBeta (tr 1).1 (tr 1).2 =
         (99 / 100) ^ 2 * (bilinearAlpha (tr 0).1 (tr 0).2 * bilinearBeta (tr 0).1 (tr 0).2) := by
-      have := hm0.2.2.1; change _ = _ at this; rw [hr0] at this
-      simpa [tr, bilinearVecIter] using this.trans (by ring)
+      have h : bilinearAlpha (tr 1).1 (tr 1).2 * bilinearBeta (tr 1).1 (tr 1).2 = _ := hm0.2.2.1
+      rw [h, hr0]; norm_num
     have hC1 : bilinearImb (tr 1).1 (tr 1).2 = 99 / 100 * (471 / 100) := by
-      have := hm0.2.2.2.1; change _ = _ at this; rw [hr0, hC0] at this
-      simpa [tr, bilinearVecIter] using this.trans (by norm_num)
+      have h : bilinearImb (tr 1).1 (tr 1).2 = _ := hm0.2.2.2.1
+      rw [h, hr0, hC0]; norm_num
     have hr1 : bilinearRes 1 (tr 1).1 (tr 1).2 = -317 / 1000 := by
-      have := hm0.2.2.2.2.2.1; change _ = _ at this; rw [hS0, hr0] at this
-      simpa [tr, bilinearVecIter] using this.trans (by norm_num)
+      have h : bilinearRes 1 (tr 1).1 (tr 1).2 = _ := hm0.2.2.2.2.2.1
+      rw [h, hS0, hr0]; norm_num
     have hP2 : bilinearAlpha (tr 2).1 (tr 2).2 * bilinearBeta (tr 2).1 (tr 2).2 =
         (1 - (1/2 : ℝ) ^ 2 * (-317 / 1000) ^ 2) ^ 2 *
           (bilinearAlpha (tr 1).1 (tr 1).2 * bilinearBeta (tr 1).1 (tr 1).2) := by
-      have := hm1.2.2.1; change _ = _ at this; rw [hr1] at this
-      simpa [tr, bilinearVecIter] using this
+      have h : bilinearAlpha (tr 2).1 (tr 2).2 * bilinearBeta (tr 2).1 (tr 2).2 = _ := hm1.2.2.1
+      rw [h, hr1]
     have hC2 : bilinearImb (tr 2).1 (tr 2).2 =
         (1 - (1/2 : ℝ) ^ 2 * (-317 / 1000) ^ 2) * (99 / 100 * (471 / 100)) := by
-      have := hm1.2.2.2.1; change _ = _ at this; rw [hr1, hC1] at this
-      simpa [tr, bilinearVecIter] using this
+      have h : bilinearImb (tr 2).1 (tr 2).2 = _ := hm1.2.2.2.1
+      rw [h, hr1, hC1]
     refine ⟨hS0, ?_, ?_, ?_, ?_⟩
     · rw [hP2]; nlinarith [hP1, hP0_pos]
     · rw [hP1]; nlinarith [hP0_pos]
