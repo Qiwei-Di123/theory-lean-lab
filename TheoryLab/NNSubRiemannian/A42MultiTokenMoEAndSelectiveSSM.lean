@@ -342,9 +342,15 @@ theorem hasDerivAt_mtMoeBatchAuxLoss_router {N E d : ℕ} (hE : 0 < E)
       = ((E : ℝ) / (N : ℝ)) * ∑ e : Fin E, ∑ i : Fin N,
           mtMoeAvgLoad R x e * mtMoeProb R x i e *
             ((if e = e₀ then 1 else 0) - mtMoeProb R x i e₀) * x i k₀ := by
-          rw [div_eq_mul_inv, mul_assoc, Finset.mul_sum, Finset.mul_sum]
+          rw [Finset.mul_sum, Finset.mul_sum]
           refine Finset.sum_congr rfl fun e _ => ?_
-          rw [pow_one, Finset.mul_sum, Finset.mul_sum]
+          rw [pow_one]
+          have hlhs : (2 : ℝ)⁻¹ * (E : ℝ) * (2 * mtMoeAvgLoad R x e * ((N : ℝ)⁻¹ *
+                ∑ i : Fin N, mtMoeProb R x i e * ((if e = e₀ then 1 else 0) - mtMoeProb R x i e₀) * x i k₀)) =
+              ((E : ℝ) / (N : ℝ) * mtMoeAvgLoad R x e) *
+                ∑ i : Fin N, mtMoeProb R x i e * ((if e = e₀ then 1 else 0) - mtMoeProb R x i e₀) * x i k₀ := by
+            rw [div_eq_mul_inv]; ring
+          rw [hlhs, Finset.mul_sum, Finset.mul_sum]
           refine Finset.sum_congr rfl fun i _ => by ring
     _ = ((E : ℝ) / (N : ℝ)) * ∑ i : Fin N,
           mtMoeProb R x i e₀ *
@@ -356,8 +362,11 @@ theorem hasDerivAt_mtMoeBatchAuxLoss_router {N E d : ℕ} (hE : 0 < E)
               ((∑ e : Fin E, if e = e₀ then mtMoeAvgLoad R x e * mtMoeProb R x i e else 0) -
                 mtMoeProb R x i e₀ * ∑ e : Fin E, mtMoeAvgLoad R x e * mtMoeProb R x i e) * x i k₀ := by
             rw [sub_mul, Finset.sum_mul, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib]
-            refine Finset.sum_congr rfl fun e _ => by by_cases he : e = e₀ <;> simp [he] <;> ring
-          rw [hsplit]; simp; ring
+            refine Finset.sum_congr rfl fun e _ => by
+              by_cases he : e = e₀
+              · simp only [he, ↓reduceIte]; ring
+              · simp only [he, ↓reduceIte]; ring
+          rw [hsplit]; simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]; ring
 
 /-! ### Part 2: Dense-vs-MoE Task-Switching Separation & Hard-Routing Emergence -/
 
@@ -732,22 +741,34 @@ private lemma moe2_wd_step_alg {τk sk q2 τ' lamW η : ℝ}
           _ = (49 / 288 : ℝ) * η * lamW := by ring
       have hηlam_nn : 0 ≤ η * lamW := mul_nonneg hη_pos.le hlam0.le
       have hneg_term : τk * w' ≤ τk * q2 - (9 / 32 : ℝ) * η * lamW := by
-        have hmul := mul_le_mul_of_nonneg_left hδw_neg (by linarith : 0 ≤ τk)
+        have hτk_nn : 0 ≤ τk := by linarith only [hτk_lo]
+        have hmul := mul_le_mul_of_nonneg_left hδw_neg hτk_nn
         have h1 : τk * (-(3 / 8 : ℝ) * η * lamW) ≤ -(9 / 32 : ℝ) * η * lamW := by
-          have := mul_le_mul_of_nonneg_right hτk_lo.le hηlam_nn
-          linarith
+          calc τk * (-(3 / 8 : ℝ) * η * lamW)
+              = -(3 / 8 : ℝ) * (τk * (η * lamW)) := by ring
+            _ ≤ -(3 / 8 : ℝ) * ((3 / 4 : ℝ) * (η * lamW)) :=
+                mul_le_mul_of_nonpos_left (mul_le_mul_of_nonneg_right hτk_lo.le hηlam_nn) (by norm_num)
+            _ = -(9 / 32 : ℝ) * η * lamW := by ring
         calc τk * w' = τk * q2 + τk * (η * (rk * τk - lamW * q2)) := by dsimp only [w']; ring
-          _ ≤ τk * q2 + τk * (-(3 / 8 : ℝ) * η * lamW) := add_le_add_left hmul _
-          _ ≤ τk * q2 - (9 / 32 : ℝ) * η * lamW := by linarith [h1]
+          _ ≤ τk * q2 + τk * (-(3 / 8 : ℝ) * η * lamW) := add_le_add le_rfl hmul
+          _ ≤ τk * q2 + (-(9 / 32 : ℝ) * η * lamW) := add_le_add le_rfl h1
+          _ = τk * q2 - (9 / 32 : ℝ) * η * lamW := by ring
       have h49 : (49 / 288 : ℝ) * η * lamW ≤ (9 / 32 : ℝ) * η * lamW := by
-        have := mul_le_mul_of_nonneg_right (by norm_num : (49 / 288 : ℝ) ≤ 9 / 32) hηlam_nn
-        linarith
+        rw [mul_assoc, mul_assoc]
+        exact mul_le_mul_of_nonneg_right (by norm_num : (49 / 288 : ℝ) ≤ 9 / 32) hηlam_nn
       have hcomb : τ' * w' ≤ τk * q2 := by
-        have hmd : (τk + η * rk * q2 * sk * sk) * w' = τk * w' + (η * rk * q2 * sk * sk) * w' := by
-          ring
-        linarith [hprod, hmd, hcross, hpos_term, hneg_term, h49]
+        calc τ' * w'
+            ≤ (τk + η * rk * q2 * sk * sk) * w' := hprod
+          _ = τk * w' + (η * rk * q2 * sk * sk) * w' := by ring
+          _ ≤ (τk * q2 - (9 / 32 : ℝ) * η * lamW) + (η * rk * q2 * sk * sk) * q2 :=
+              add_le_add hneg_term hcross
+          _ ≤ (τk * q2 - (9 / 32 : ℝ) * η * lamW) + (49 / 288 : ℝ) * η * lamW :=
+              add_le_add le_rfl hpos_term
+          _ ≤ (τk * q2 - (9 / 32 : ℝ) * η * lamW) + (9 / 32 : ℝ) * η * lamW :=
+              add_le_add le_rfl h49
+          _ = τk * q2 := by ring
       dsimp only [rk] at hrk_lo ⊢
-      linarith
+      linarith only [hrk_lo, hcomb]
   have hw'_hi : w' ≤ 4 / 3 := by nlinarith
   exact ⟨hw'_lo, hw'_hi, hr'_lo⟩
 
@@ -810,7 +831,7 @@ theorem moe2_with_wd_hard_routing_emergence {η lamW β₀ w₀ : ℝ}
             have : Real.exp (-q.1) ≤ Real.exp q.1 := Real.exp_le_exp.mpr (by linarith)
             linarith
           have hexp_sq : Real.exp (-(2 * q.1)) = (Real.exp q.1)⁻¹ ^ 2 := by
-            rw [inv_pow, ← Real.exp_nat_mul, ← Real.exp_neg]; congr 1; push_cast
+            rw [inv_pow, ← Real.exp_nat_mul, ← Real.exp_neg]; congr 1
           rw [hexp_sq]
           exact pow_le_pow_left₀ (by positivity) (inv_anti₀ (Real.cosh_pos _) hcosh_le) 2
         have hδβ_ge : (η * lamW / 8) * Real.exp (-(2 * q.1)) ≤ η * rk * q.2 * sk := by
@@ -908,7 +929,11 @@ private lemma bExp_linear_sq {m : ℕ} (c : Fin m → ℝ) :
           _ = -(((2 : ℝ) ^ m)⁻¹ * ∑ x : Fin m → Bool, sgnB (x i) * sgnB (x j)) := by
                 rw [Finset.sum_neg_distrib, mul_neg]
       linarith
-  simp_rw [sq, Finset.sum_mul_sum]
+  have hsq_exp : ∀ x : Fin m → Bool,
+      (∑ i : Fin m, c i * sgnB (x i)) ^ 2 =
+        ∑ i : Fin m, ∑ j : Fin m, (c i * sgnB (x i)) * (c j * sgnB (x j)) := fun x => by
+    rw [sq, Finset.sum_mul_sum]
+  simp_rw [hsq_exp]
   calc bExp (fun x => ∑ i, ∑ j, (c i * sgnB (x i)) * (c j * sgnB (x j)))
       = ∑ i : Fin m, ∑ j : Fin m, c i * c j * bExp (fun x => sgnB (x i) * sgnB (x j)) := by
           unfold bExp
