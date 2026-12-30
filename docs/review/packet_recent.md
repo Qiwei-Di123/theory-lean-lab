@@ -20,14 +20,147 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b2e8b22`, committed `2026-12-30 09:23:12 +0000`)
-- **Generated**: `2026-12-30 09:27 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 273 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `273` Lean files (`260,605` lines), **`1789`** public `theorem` declarations, **`1130`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=32 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `852174d`, committed `2026-12-30 09:40:02 +0000`)
+- **Generated**: `2026-12-30 09:44 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 274 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `274` Lean files (`261,260` lines), **`1800`** public `theorem` declarations, **`1131`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=41 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=32 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O41` — O41 (`O-1` | `O02 × O07 × E08`): — Coupled Multi-Step `Muon` Trajectories: Spectral Stationarity, `O(m) × O(n)` Equivariance, — `κ`-Free Rates, Period-2 Limit Cycles & `√r` Speedup
+*File*: `TheoryLab/NNSubRiemannian/O41MuonMultiStepTrajectories.lean` (655 lines | 11 theorems, 1 lemmas, 1 defs)
+
+**Definitions**: `realSign`
+
+```lean
+theorem spec_smooth_muon_descent_step {m n : ℕ}
+    {f : Matrix (Fin m) (Fin n) ℝ → ℝ}
+    {W G P : Matrix (Fin m) (Fin n) ℝ} {S : Matrix (Fin n) (Fin n) ℝ}
+    {η L_spec : ℝ} (hη : 0 ≤ η) (hpol : IsRectPolar G P S)
+    (hsmooth : f (W - η • P) ≤ f W - η * frobInner G P + (L_spec / 2) * η ^ 2) :
+    f (W - η • P) ≤ f W - η * Matrix.trace S + (L_spec / 2) * η ^ 2 ∧
+    (∀ V : Matrix (Fin m) (Fin n) ℝ, SpecLe V 1 → frobInner G V ≤ Matrix.trace S) ∧
+    (0 ≤ Matrix.trace S) ∧
+    (0 ≤ η * Matrix.trace S)
+
+theorem muon_nonconvex_stationarity_rate {T : ℕ} (hT : 0 < T)
+    (fVal gNuc : ℕ → ℝ) {fStar η L_spec : ℝ}
+    (hη : 0 < η) (hL : 0 < L_spec)
+    (hf_lo : fStar ≤ fVal T)
+    (hstep : ∀ t < T, fVal (t + 1) ≤ fVal t - η * gNuc t + (L_spec / 2) * η ^ 2) :
+    (∑ t ∈ Finset.range T, gNuc t ≤ (fVal 0 - fStar) / η + (L_spec / 2) * η * (T : ℝ)) ∧
+    (∃ t < T, gNuc t ≤ (fVal 0 - fStar) / (η * (T : ℝ)) + (L_spec / 2) * η) ∧
+    (∀ Δ : ℝ, fVal 0 - fStar ≤ Δ → 0 < Δ →
+      η = Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) →
+      ∃ t < T, gNuc t ≤ Real.sqrt (2 * L_spec * Δ / (T : ℝ)))
+
+theorem isRectPolar_orth_conj {m n : ℕ}
+    {G P : Matrix (Fin m) (Fin n) ℝ} {S : Matrix (Fin n) (Fin n) ℝ}
+    {U : Matrix (Fin m) (Fin m) ℝ} {V : Matrix (Fin n) (Fin n) ℝ}
+    (_hU1 : U * Uᵀ = 1) (hU2 : Uᵀ * U = 1)
+    (hV1 : V * Vᵀ = 1) (hV2 : Vᵀ * V = 1)
+    (hpol : IsRectPolar G P S) :
+    IsRectPolar (U * G * Vᵀ) (U * P * Vᵀ) (V * S * Vᵀ) ∧
+    Matrix.trace (V * S * Vᵀ) = Matrix.trace S
+
+theorem muonIter_orth_equivariant {m n : ℕ}
+    (U : Matrix (Fin m) (Fin m) ℝ) (V : Matrix (Fin n) (Fin n) ℝ)
+    (hU1 : U * Uᵀ = 1) (hU2 : Uᵀ * U = 1)
+    (hV1 : V * Vᵀ = 1) (hV2 : Vᵀ * V = 1)
+    (η : ℕ → ℝ) (W P : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    (S : ℕ → Matrix (Fin n) (Fin n) ℝ)
+    (g : Matrix (Fin m) (Fin n) ℝ → Matrix (Fin m) (Fin n) ℝ)
+    (hg_eq : ∀ X, g (U * X * Vᵀ) = U * g X * Vᵀ)
+    (hstep : ∀ t, W (t + 1) = W t - η t • P t ∧ IsRectPolar (g (W t)) (P t) (S t)) :
+    let Wt : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t => U * W t * Vᵀ
+    let Pt : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t => U * P t * Vᵀ
+    let St : ℕ → Matrix (Fin n) (Fin n) ℝ := fun t => V * S t * Vᵀ
+    ∀ t : ℕ, Wt (t + 1) = Wt t - η t • Pt t ∧ IsRectPolar (g (Wt t)) (Pt t) (St t) ∧
+      Matrix.trace (St t) = Matrix.trace (S t)
+
+theorem muon_aniso_const_hit_and_exp_decay {n : ℕ}
+    (U : Matrix (Fin n) (Fin n) ℝ) (hU1 : U * Uᵀ = 1) (hU2 : Uᵀ * U = 1)
+    (a r₀ : Fin n → ℝ) (ha : ∀ i, 0 < a i) {B : ℝ} (hB : 0 ≤ B)
+    (hr₀ : ∀ i, |r₀ i| ≤ B) :
+    let A : Matrix (Fin n) (Fin n) ℝ := U * Matrix.diagonal a * Uᵀ
+    let traj (η : ℕ → ℝ) (t : ℕ) (i : Fin n) : ℝ :=
+      Nat.rec (r₀ i) (fun k x => x - η k * realSign x) t
+    let R (η : ℕ → ℝ) (t : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+      U * Matrix.diagonal (traj η t) * Uᵀ
+    let P (η : ℕ → ℝ) (t : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+      U * Matrix.diagonal (fun i => realSign (traj η t i)) * Uᵀ
+    let S (η : ℕ → ℝ) (t : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+      U * Matrix.diagonal (fun i => a i * |traj η t i|) * Uᵀ
+    (∀ η t, R η (t + 1) = R η t - η t • P η t ∧ IsRectPolar (A * R η t) (P η t) (S η t)) ∧
+    (∀ η : ℝ, 0 < η → ∀ T : ℕ, B ≤ (T : ℝ) * η → SpecLe (R (fun _ => η) T) η) ∧
+    (∀ t : ℕ, SpecLe (R (fun k => B * ((1 / 2 : ℝ) ^ (k + 1))) t) (B * (1 / 2 : ℝ) ^ t))
+
+theorem gd_aniso_stability_lower {κ η rMin : ℝ} (hκ : 2 ≤ κ) (_hη0 : 0 ≤ η)
+    (hstab : |1 - η * κ| ≤ 1) (T : ℕ) :
+    (1 - 2 / κ) ^ T * |rMin| ≤ |(1 - η) ^ T * rMin|
+
+theorem muon_const_step_period2_cycle {m n : ℕ}
+    {P : Matrix (Fin m) (Fin n) ℝ} (hPP : Pᵀ * P = 1) {c η : ℝ}
+    (hc0 : 0 < c) (hcη : c < η) :
+    let R : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t =>
+      if Even t then c • P else (-(η - c)) • P
+    let dir : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t =>
+      if Even t then P else -P
+    let S : ℕ → Matrix (Fin n) (Fin n) ℝ := fun t =>
+      (if Even t then c else (η - c)) • (1 : Matrix (Fin n) (Fin n) ℝ)
+    (∀ t : ℕ, R (t + 1) = R t - η • dir t ∧ IsRectPolar (R t) (dir t) (S t)) ∧
+    (∀ t : ℕ, η / 2 ≤ max c (η - c) ∧
+      (R (t + 2) = R t))
+
+theorem muonW_finite_time_spec_envelope {m n : ℕ} {η lam R₀ : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1) (_hR₀ : 0 ≤ R₀)
+    (W P : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    (hW₀ : SpecLe (W 0) R₀)
+    (hstep : ∀ t, W (t + 1) = (1 - η * lam) • W t - η • P t)
+    (hP : ∀ t, SpecLe (P t) 1) :
+    ∀ t : ℕ, SpecLe (W t) ((1 - η * lam) ^ t * R₀ + (1 - (1 - η * lam) ^ t) / lam)
+
+theorem muon_vs_normFrob_rank_speedup {m n : ℕ}
+    {P : Matrix (Fin m) (Fin n) ℝ} {r : ℕ} (hr : 0 < r)
+    (hP_frob : frobInner P P = (r : ℝ))
+    (hP_norm1 : ∃ v : Fin n → ℝ, dotProduct v v = 1 ∧ dotProduct (P.mulVec v) (P.mulVec v) = 1)
+    {B η ε : ℝ} (_hB : 0 < B) (hη : 0 < η) (hε0 : 0 ≤ ε) :
+    let W_nf (t : ℕ) : Matrix (Fin m) (Fin n) ℝ := ((t : ℝ) * (η / frobNorm P)) • P
+    frobNorm P = Real.sqrt (r : ℝ) ∧
+    (∀ T : ℕ, SpecLe (W_nf T - B • P) ε → Real.sqrt (r : ℝ) * (B - ε) / η ≤ (T : ℝ))
+
+theorem muon_spiked_tail_amplification {n : ℕ} (hn : 2 ≤ n) {ε η : ℝ}
+    (hε0 : 0 < ε) (hε1 : ε < 1) (hη : 0 < η) :
+    let g : Fin n → ℝ := fun i => if i.val = 0 then 1 else ε
+    let G : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal g
+    IsRectPolar G 1 G ∧
+    (∀ i : Fin n, i.val ≠ 0 →
+      (η • (1 : Matrix (Fin n) (Fin n) ℝ)) i i = η ∧
+      (η • ((frobNorm G)⁻¹ • G)) i i ≤ η * ε ∧
+      1 / ε ≤ (η • (1 : Matrix (Fin n) (Fin n) ℝ)) i i / (η • ((frobNorm G)⁻¹ • G)) i i)
+
+theorem o41_muon_multistep_witness :
+    let q : ℝ := (Real.sqrt 2)⁻¹
+    let U : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![q, -q], ![q, q]]
+    let a : Fin 2 → ℝ := ![100, 1]
+    let r₀ : Fin 2 → ℝ := ![1, 1]
+    let G : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal (fun i : Fin 2 => if i.val = 0 then 1 else 1 / 100)
+    (∀ η : ℝ, 0 ≤ η → |1 - η * 100| ≤ 1 → (4 / 5 : ℝ) ≤ |(1 - η) ^ 10 * 1|) ∧
+    (SpecLe (U * Matrix.diagonal
+      (fun i => Nat.rec (r₀ i) (fun k x => x - (1 / 2 : ℝ) ^ (k + 1) * realSign x) 10) * Uᵀ)
+      (1 / 1024 : ℝ)) ∧
+    (∀ t : ℕ, max (1 / 3 : ℝ) (1 - 1 / 3) = 2 / 3 ∧
+      (if Even (t + 2) then (1 / 3 : ℝ) else -(1 - 1 / 3)) =
+      (if Even t then (1 / 3 : ℝ) else -(1 - 1 / 3))) ∧
+    (∀ T : ℕ, SpecLe (((T : ℝ) * ((1 / 4 : ℝ) / frobNorm (1 : Matrix (Fin 4) (Fin 4) ℝ))) •
+        (1 : Matrix (Fin 4) (Fin 4) ℝ) - (1 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ)) (1 / 4) →
+      (6 : ℝ) ≤ (T : ℝ)) ∧
+    ((100 : ℝ) ≤ ((1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 1 1 /
+      ((1 : ℝ) • ((frobNorm G)⁻¹ • G)) 1 1)
+
+```
 
 ### `A39` — A39 (`A-3` | `A06 × A36 × O40`): — Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Gradient-Vanishing Dichotomy & Curse of Depth
 *File*: `TheoryLab/NNSubRiemannian/A39PrePostRMSNormEpsDichotomy.lean` (1433 lines | 17 theorems, 6 lemmas, 10 defs)
@@ -689,156 +822,5 @@ theorem a38_swiglu_witness :
      pairedSwiGLU v ![1, 2] ![1, 1] (v 1) = 2 ∧
      HasDerivAt (fun ar => multiFeatureSwiGLULoss v ![2, 3] (Function.update ![1, 1] 0 ar) ![1, 1]) (-1) 1 ∧
      HasDerivAt (fun sr => multiFeatureSwiGLULoss v ![2, 3] ![1, 1] (Function.update ![1, 1] 0 sr)) (-2) 1)
-
-```
-
-### `M31` — M31 (`M-2` | `M05 × E08`): — Dynamic Nonlinear NFA / AGOP Closure Control, Mixed Active+Dead ReLU Extinction & Nullspace Alignment
-*File*: `TheoryLab/NNSubRiemannian/M31NonlinearNFAClosureControl.lean` (845 lines | 9 theorems, 8 lemmas, 0 defs)
-
-```lean
-theorem nfa_hadamard_frob_le {m d : ℕ} (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ)
-    (E : Matrix (Fin m) (Fin m) ℝ) {ε : ℝ} (hε : 0 ≤ ε)
-    (hE : ∀ j₁ j₂, |E j₁ j₂| ≤ ε) :
-    frobNorm (Wᵀ * Matrix.of (fun j₁ j₂ => a j₁ * a j₂ * E j₁ j₂) * W) ≤
-      ε * (∑ j : Fin m, a j ^ 2) * frobNorm W ^ 2
-
-theorem p_homog_wd_balance_exp_decay {m d N : ℕ} (σ : ℝ → ℝ) (p lam : ℝ)
-    (X : Matrix (Fin d) (Fin N) ℝ)
-    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
-    (hhom : ∀ z : ℝ, z * deriv σ z = p * σ z)
-    (ha : ∀ t, 0 ≤ t → ∀ j,
-      HasDerivAt (fun s => a s j)
-        (-lam * a t j + ∑ α : Fin N, u t α * σ (nlPreAct (W t) X j α)) t)
-    (hW : ∀ t, 0 ≤ t → ∀ j k,
-      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizW σ (a t) (W t) X (u t) j k) t)
-    (j : Fin m) :
-    ∀ t : ℝ, 0 ≤ t →
-      (∑ k : Fin d, W t j k ^ 2) - p * a t j ^ 2 =
-        Real.exp (-(2 * lam) * t) * ((∑ k : Fin d, W 0 j k ^ 2) - p * a 0 j ^ 2)
-
-theorem active_cone_imbalance_wd_decay {m d N : ℕ} (σ : ℝ → ℝ) (lam : ℝ)
-    (X : Matrix (Fin d) (Fin N) ℝ)
-    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
-    (ha : ∀ t, 0 ≤ t → ∀ j,
-      HasDerivAt (fun s => a s j)
-        (-lam * a t j + ∑ α : Fin N, u t α * σ (nlPreAct (W t) X j α)) t)
-    (hW : ∀ t, 0 ≤ t → ∀ j k,
-      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizW σ (a t) (W t) X (u t) j k) t)
-    {j₁ j₂ : Fin m}
-    (hact₁ : ∀ t, 0 ≤ t → ∀ α, deriv σ (nlPreAct (W t) X j₁ α) = 1 ∧
-      σ (nlPreAct (W t) X j₁ α) = nlPreAct (W t) X j₁ α)
-    (hact₂ : ∀ t, 0 ≤ t → ∀ α, deriv σ (nlPreAct (W t) X j₂ α) = 1 ∧
-      σ (nlPreAct (W t) X j₂ α) = nlPreAct (W t) X j₂ α) :
-    ∀ t : ℝ, 0 ≤ t →
-      nlImbalance (a t) (W t) j₁ j₂ =
-        Real.exp (-(2 * lam) * t) * nlImbalance (a 0) (W 0) j₁ j₂
-
-theorem dead_neuron_wd_extinction {m d N : ℕ} (σ : ℝ → ℝ) (lam : ℝ)
-    (X : Matrix (Fin d) (Fin N) ℝ)
-    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
-    (ha : ∀ t, 0 ≤ t → ∀ j,
-      HasDerivAt (fun s => a s j)
-        (-lam * a t j + ∑ α : Fin N, u t α * σ (nlPreAct (W t) X j α)) t)
-    (hW : ∀ t, 0 ≤ t → ∀ j k,
-      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizW σ (a t) (W t) X (u t) j k) t)
-    {j : Fin m}
-    (hdead : ∀ t, 0 ≤ t → ∀ α, deriv σ (nlPreAct (W t) X j α) = 0 ∧
-      σ (nlPreAct (W t) X j α) = 0) :
-    ∀ t : ℝ, 0 ≤ t →
-      a t j = Real.exp (-lam * t) * a 0 j ∧
-      ∀ k : Fin d, W t j k = Real.exp (-lam * t) * W 0 j k
-
-theorem mixed_active_dead_nfa_exp_decay {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
-    {lam B : ℝ} (hlam : 0 ≤ lam) (hB : 0 ≤ B)
-    (X : Matrix (Fin d) (Fin N) ℝ) (isActive : Fin m → Bool)
-    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
-    (ha : ∀ t, 0 ≤ t → ∀ j,
-      HasDerivAt (fun s => a s j)
-        (-lam * a t j + ∑ α : Fin N, u t α * σ (nlPreAct (W t) X j α)) t)
-    (hW : ∀ t, 0 ≤ t → ∀ j k,
-      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizW σ (a t) (W t) X (u t) j k) t)
-    (hact : ∀ j, isActive j = true → ∀ t, 0 ≤ t → ∀ α,
-      deriv σ (nlPreAct (W t) X j α) = 1 ∧ σ (nlPreAct (W t) X j α) = nlPreAct (W t) X j α)
-    (hdead : ∀ j, isActive j = false → ∀ t, 0 ≤ t → ∀ α,
-      deriv σ (nlPreAct (W t) X j α) = 0 ∧ σ (nlPreAct (W t) X j α) = 0)
-    (hbound : ∀ t, 0 ≤ t →
-      frobNorm (Matrix.of fun j k => if isActive j then W t j k else 0) ≤ B) :
-    let W_A : ℝ → Matrix (Fin m) (Fin d) ℝ :=
-      fun t => Matrix.of fun j k => if isActive j then W t j k else 0
-    let W_D0 : Matrix (Fin m) (Fin d) ℝ :=
-      Matrix.of fun j k => if isActive j then 0 else W 0 j k
-    let C_A0 : Matrix (Fin m) (Fin m) ℝ :=
-      Matrix.of fun j₁ j₂ => if isActive j₁ && isActive j₂ then nlImbalance (a 0) (W 0) j₁ j₂ else 0
-    let G_D0 : Matrix (Fin d) (Fin d) ℝ := featGram W_D0
-    (∀ t, 0 ≤ t →
-      featGram (W t) * featGram (W t) - nlAGOP σ (a t) (W t) X =
-        Real.exp (-(2 * lam) * t) •
-          ((W_A t)ᵀ * C_A0 * W_A t + featGram (W_A t) * G_D0 + G_D0 * featGram (W_A t) +
-            Real.exp (-(2 * lam) * t) • (G_D0 * G_D0))) ∧
-    (∀ t, 0 ≤ t →
-      frobNorm (featGram (W t) * featGram (W t) - nlAGOP σ (a t) (W t) X) ≤
-        Real.exp (-(2 * lam) * t) *
-          (B ^ 2 * frobNorm C_A0 + 2 * B ^ 2 * frobNorm G_D0 + frobNorm G_D0 ^ 2))
-
-theorem leaky_relu_nfa_frob_bound {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
-    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
-    {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
-    (hlo : ∀ j α, γ ≤ deriv σ (nlPreAct W X j α))
-    (hhi : ∀ j α, deriv σ (nlPreAct W X j α) ≤ 1) :
-    frobNorm (featGram W * featGram W - nlAGOP σ a W X) ≤
-      frobNorm W ^ 2 * (frobNorm (nlImbalance a W) + (1 - γ ^ 2) * ∑ j : Fin m, a j ^ 2)
-
-theorem smooth_nfa_agop_frob_bound {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
-    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
-    {L₁ L₂ Z_max : ℝ} (hZ : 0 ≤ Z_max)
-    (hσ' : Differentiable ℝ (deriv σ))
-    (h0 : deriv σ 0 = 1)
-    (hb1 : ∀ ξ : ℝ, |deriv σ ξ| ≤ L₁)
-    (hb2 : ∀ ξ : ℝ, |deriv (deriv σ) ξ| ≤ L₂)
-    (hz : ∀ j α, |nlPreAct W X j α| ≤ Z_max) :
-    frobNorm (featGram W * featGram W - nlAGOP σ a W X) ≤
-      frobNorm W ^ 2 *
-        (frobNorm (nlImbalance a W) + 2 * L₁ * L₂ * Z_max * ∑ j : Fin m, a j ^ 2)
-
-theorem nonlinear_gram_nullspace_wd_decay {m d N : ℕ} (σ : ℝ → ℝ) (lam : ℝ)
-    (X : Matrix (Fin d) (Fin N) ℝ) (v : Fin d → ℝ)
-    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
-    (hnull : ∀ α : Fin N, ∑ k : Fin d, X k α * v k = 0)
-    (hW : ∀ t, 0 ≤ t → ∀ j k,
-      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizW σ (a t) (W t) X (u t) j k) t) :
-    ∀ t : ℝ, 0 ≤ t →
-      (∑ k₁ : Fin d, ∑ k₂ : Fin d, v k₁ * featGram (W t) k₁ k₂ * v k₂) =
-        Real.exp (-(2 * lam) * t) *
-          (∑ k₁ : Fin d, ∑ k₂ : Fin d, v k₁ * featGram (W 0) k₁ k₂ * v k₂)
-
-theorem m31_nfa_closure_control_witness :
-    (∀ (a : ℝ → Fin 1 → ℝ) (W : ℝ → Matrix (Fin 1) (Fin 2) ℝ) (u : ℝ → Fin 1 → ℝ),
-      a 0 0 = 1 → W 0 0 0 = 2 → W 0 0 1 = 0 →
-      (∀ t, 0 ≤ t → HasDerivAt (fun s => a s 0)
-        (-1 * a t 0 + ∑ α : Fin 1, u t α * (nlPreAct (W t) ![![1], ![0]] 0 α) ^ 2) t) →
-      (∀ t, 0 ≤ t → ∀ k, HasDerivAt (fun s => W s 0 k)
-        (-1 * W t 0 k + nlHorizW (fun z => z ^ 2) (a t) (W t) ![![1], ![0]] (u t) 0 k) t) →
-      ∀ t, 0 ≤ t → (W t 0 0 ^ 2 + W t 0 1 ^ 2) - 2 * a t 0 ^ 2 = 2 * Real.exp (-2 * t)) ∧
-    (let X : Matrix (Fin 2) (Fin 1) ℝ := ![![1], ![0]]
-     let W₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 0], ![-1, 0]]
-     let a₀ : Fin 2 → ℝ := ![1, 3]
-     let isA : Fin 2 → Bool := ![true, false]
-     let W : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun t => Real.exp (-t) • W₀
-     let a : ℝ → Fin 2 → ℝ := fun t => Real.exp (-t) • a₀
-     ∀ t, 0 ≤ t →
-       (featGram (W t) * featGram (W t) - nlAGOP (fun z => max z 0) (a t) (W t) X) 0 0 =
-         21 * Real.exp (-4 * t) ∧
-       (∀ j, isA j = true → ∀ α, deriv (fun z => max z 0) (nlPreAct (W t) X j α) = 1) ∧
-       (∀ j, isA j = false → ∀ α, deriv (fun z => max z 0) (nlPreAct (W t) X j α) = 0)) ∧
-    (1 - (4 / 5 : ℝ) ^ 2 = 9 / 25) ∧
-    (let X : Matrix (Fin 2) (Fin 1) ℝ := ![![1], ![0]]
-     let v : Fin 2 → ℝ := ![0, 1]
-     ∀ (σ : ℝ → ℝ) (a : ℝ → Fin 1 → ℝ) (W : ℝ → Matrix (Fin 1) (Fin 2) ℝ) (u : ℝ → Fin 1 → ℝ),
-       W 0 0 1 = 3 →
-       (∀ t, 0 ≤ t → ∀ j k, HasDerivAt (fun s => W s j k)
-         (-1 * W t j k + nlHorizW σ (a t) (W t) X (u t) j k) t) →
-       ∀ t, 0 ≤ t →
-         (∑ k₁ : Fin 2, ∑ k₂ : Fin 2, v k₁ * featGram (W t) k₁ k₂ * v k₂) =
-           9 * Real.exp (-2 * t))
 
 ```

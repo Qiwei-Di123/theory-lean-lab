@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b2e8b22`, committed `2026-12-30 09:23:12 +0000`)
-- **Generated**: `2026-12-30 09:27 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 273 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `273` Lean files (`260,605` lines), **`1789`** public `theorem` declarations, **`1130`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=32 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `852174d`, committed `2026-12-30 09:40:02 +0000`)
+- **Generated**: `2026-12-30 09:44 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 274 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `274` Lean files (`261,260` lines), **`1800`** public `theorem` declarations, **`1131`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=41 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=32 (Macro Effective Theory) | Base=93
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -133,7 +133,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`A-3`** | `A` | Deep Residual + Pre-Norm / Post-Norm Propagation | 🟡 PROTOTYPE | `A03, A06, A08–A10, A13–A15, A36, A39` — deterministic envelopes + `A36` balanced continuous-flow power-law conditioning (`∀ L, d, U(t)`), end-to-end finite-step GD on non-commuting linear ResNets (`δ ≤ 1/40`, `[14/15, 1… |
 | **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | 🟡 PROTOTYPE | `A02, A07, A11, A14, A15, D35, A38` — activation identities, symmetric bifurcations, `D35` Stage 1+2 trained 2-layer `z tanh z` (`SiLU(2z) - z`) feature specialization on XOR (`2`-phase GD, `d ≥ D₀`), & `A38` antipodal `… |
 | **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57, A37` — structural equivalences, LTI SSM identities & `A37` non-commuting selective-SSM unrolling/contraction/BIBO, Gated DeltaNet `α(I - β k kᵀ)` erasure & retention, common-Lyapunov non-normal st… |
-| **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID (norm duality) | `O02, O04, O07, O11–O13, O15, M01` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `SignSGD` `ℓ_∞` duality; open: coupled multi-step trajectories. |
+| **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID (norm duality) | `O02, O04, O07, O11–O13, O15, M01, O41` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `SignSGD` `ℓ_∞` duality, AND `O41` multi-step `Muon` trajectories (`√(2 L_spec Δ/T)` nuclear-norm stationarity, `O(m)… |
 | **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15, O39` — scalar spectral thresholds, 2D self-stabilization & `O39` full-matrix rotating-curvature EoS `L(x,S)=½ xᵀ S x` (non-commuting `[S_t, S_{t+1}] ≠ 0`, `L²` oscillation energy `(2/η) tr(S₀… |
 | **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14, O38` — diagonal blocks + `O38` universal flat-eigenmode diagonal-preconditioning condition-number collapse (`∀ D > 0`), exact 2D rotated Jacobi `κ_eff`, global Lyapunov convergence of coupled st… |
 | **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a concrete RoPE network (`rope_holonomy_tracking_witness`); open: non-… |
@@ -276,7 +276,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A38`** (8 thms): A38 (`A-4` | `A11 × M31`): — SwiGLU Exact Gate–Value Balance, SiLU Euler Asymmetry & Multi-Feature Specializat…
 - **`A39`** (17 thms): A39 (`A-3` | `A06 × A36 × O40`): — Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Gradient-Vanishing Dichotomy & Curs…
 
-#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (40 core modules)
+#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (41 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -317,6 +317,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O38`** (6 thms): O38 (`O-3` | `O01 × O05 × E08`): — Non-Commuting Curvature Under Stateful Adaptive Preconditioning (`RMSProp` …
 - **`O39`** (12 thms): O39 (`O-2` | `O03 × E08`): — High-Dimensional Edge of Stability: Rotating Eigenspaces, Re-Stabilization Island…
 - **`O40`** (15 thms): O40 (`O-5` | `E04 × E07 × O08`): — Self-Consistent `ε > 0` RMSNorm Leakage, Weight-Decay Bifurcation & Coupled…
+- **`O41`** (11 thms): O41 (`O-1` | `O02 × O07 × E08`): — Coupled Multi-Step `Muon` Trajectories: Spectral Stationarity, `O(m) × O(n)…
 
 #### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (38 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -401,6 +402,137 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `O41` — O41 (`O-1` | `O02 × O07 × E08`): — Coupled Multi-Step `Muon` Trajectories: Spectral Stationarity, `O(m) × O(n)` Equivariance, — `κ`-Free Rates, Period-2 Limit Cycles & `√r` Speedup
+*File*: `TheoryLab/NNSubRiemannian/O41MuonMultiStepTrajectories.lean` (655 lines | 11 theorems, 1 lemmas, 1 defs)
+
+```lean
+theorem spec_smooth_muon_descent_step {m n : ℕ}
+    {f : Matrix (Fin m) (Fin n) ℝ → ℝ}
+    {W G P : Matrix (Fin m) (Fin n) ℝ} {S : Matrix (Fin n) (Fin n) ℝ}
+    {η L_spec : ℝ} (hη : 0 ≤ η) (hpol : IsRectPolar G P S)
+    (hsmooth : f (W - η • P) ≤ f W - η * frobInner G P + (L_spec / 2) * η ^ 2) :
+    f (W - η • P) ≤ f W - η * Matrix.trace S + (L_spec / 2) * η ^ 2 ∧
+    (∀ V : Matrix (Fin m) (Fin n) ℝ, SpecLe V 1 → frobInner G V ≤ Matrix.trace S) ∧
+    (0 ≤ Matrix.trace S) ∧
+    (0 ≤ η * Matrix.trace S)
+
+theorem muon_nonconvex_stationarity_rate {T : ℕ} (hT : 0 < T)
+    (fVal gNuc : ℕ → ℝ) {fStar η L_spec : ℝ}
+    (hη : 0 < η) (hL : 0 < L_spec)
+    (hf_lo : fStar ≤ fVal T)
+    (hstep : ∀ t < T, fVal (t + 1) ≤ fVal t - η * gNuc t + (L_spec / 2) * η ^ 2) :
+    (∑ t ∈ Finset.range T, gNuc t ≤ (fVal 0 - fStar) / η + (L_spec / 2) * η * (T : ℝ)) ∧
+    (∃ t < T, gNuc t ≤ (fVal 0 - fStar) / (η * (T : ℝ)) + (L_spec / 2) * η) ∧
+    (∀ Δ : ℝ, fVal 0 - fStar ≤ Δ → 0 < Δ →
+      η = Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) →
+      ∃ t < T, gNuc t ≤ Real.sqrt (2 * L_spec * Δ / (T : ℝ)))
+
+theorem isRectPolar_orth_conj {m n : ℕ}
+    {G P : Matrix (Fin m) (Fin n) ℝ} {S : Matrix (Fin n) (Fin n) ℝ}
+    {U : Matrix (Fin m) (Fin m) ℝ} {V : Matrix (Fin n) (Fin n) ℝ}
+    (_hU1 : U * Uᵀ = 1) (hU2 : Uᵀ * U = 1)
+    (hV1 : V * Vᵀ = 1) (hV2 : Vᵀ * V = 1)
+    (hpol : IsRectPolar G P S) :
+    IsRectPolar (U * G * Vᵀ) (U * P * Vᵀ) (V * S * Vᵀ) ∧
+    Matrix.trace (V * S * Vᵀ) = Matrix.trace S
+
+theorem muonIter_orth_equivariant {m n : ℕ}
+    (U : Matrix (Fin m) (Fin m) ℝ) (V : Matrix (Fin n) (Fin n) ℝ)
+    (hU1 : U * Uᵀ = 1) (hU2 : Uᵀ * U = 1)
+    (hV1 : V * Vᵀ = 1) (hV2 : Vᵀ * V = 1)
+    (η : ℕ → ℝ) (W P : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    (S : ℕ → Matrix (Fin n) (Fin n) ℝ)
+    (g : Matrix (Fin m) (Fin n) ℝ → Matrix (Fin m) (Fin n) ℝ)
+    (hg_eq : ∀ X, g (U * X * Vᵀ) = U * g X * Vᵀ)
+    (hstep : ∀ t, W (t + 1) = W t - η t • P t ∧ IsRectPolar (g (W t)) (P t) (S t)) :
+    let Wt : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t => U * W t * Vᵀ
+    let Pt : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t => U * P t * Vᵀ
+    let St : ℕ → Matrix (Fin n) (Fin n) ℝ := fun t => V * S t * Vᵀ
+    ∀ t : ℕ, Wt (t + 1) = Wt t - η t • Pt t ∧ IsRectPolar (g (Wt t)) (Pt t) (St t) ∧
+      Matrix.trace (St t) = Matrix.trace (S t)
+
+theorem muon_aniso_const_hit_and_exp_decay {n : ℕ}
+    (U : Matrix (Fin n) (Fin n) ℝ) (hU1 : U * Uᵀ = 1) (hU2 : Uᵀ * U = 1)
+    (a r₀ : Fin n → ℝ) (ha : ∀ i, 0 < a i) {B : ℝ} (hB : 0 ≤ B)
+    (hr₀ : ∀ i, |r₀ i| ≤ B) :
+    let A : Matrix (Fin n) (Fin n) ℝ := U * Matrix.diagonal a * Uᵀ
+    let traj (η : ℕ → ℝ) (t : ℕ) (i : Fin n) : ℝ :=
+      Nat.rec (r₀ i) (fun k x => x - η k * realSign x) t
+    let R (η : ℕ → ℝ) (t : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+      U * Matrix.diagonal (traj η t) * Uᵀ
+    let P (η : ℕ → ℝ) (t : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+      U * Matrix.diagonal (fun i => realSign (traj η t i)) * Uᵀ
+    let S (η : ℕ → ℝ) (t : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+      U * Matrix.diagonal (fun i => a i * |traj η t i|) * Uᵀ
+    (∀ η t, R η (t + 1) = R η t - η t • P η t ∧ IsRectPolar (A * R η t) (P η t) (S η t)) ∧
+    (∀ η : ℝ, 0 < η → ∀ T : ℕ, B ≤ (T : ℝ) * η → SpecLe (R (fun _ => η) T) η) ∧
+    (∀ t : ℕ, SpecLe (R (fun k => B * ((1 / 2 : ℝ) ^ (k + 1))) t) (B * (1 / 2 : ℝ) ^ t))
+
+theorem gd_aniso_stability_lower {κ η rMin : ℝ} (hκ : 2 ≤ κ) (_hη0 : 0 ≤ η)
+    (hstab : |1 - η * κ| ≤ 1) (T : ℕ) :
+    (1 - 2 / κ) ^ T * |rMin| ≤ |(1 - η) ^ T * rMin|
+
+theorem muon_const_step_period2_cycle {m n : ℕ}
+    {P : Matrix (Fin m) (Fin n) ℝ} (hPP : Pᵀ * P = 1) {c η : ℝ}
+    (hc0 : 0 < c) (hcη : c < η) :
+    let R : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t =>
+      if Even t then c • P else (-(η - c)) • P
+    let dir : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t =>
+      if Even t then P else -P
+    let S : ℕ → Matrix (Fin n) (Fin n) ℝ := fun t =>
+      (if Even t then c else (η - c)) • (1 : Matrix (Fin n) (Fin n) ℝ)
+    (∀ t : ℕ, R (t + 1) = R t - η • dir t ∧ IsRectPolar (R t) (dir t) (S t)) ∧
+    (∀ t : ℕ, η / 2 ≤ max c (η - c) ∧
+      (R (t + 2) = R t))
+
+theorem muonW_finite_time_spec_envelope {m n : ℕ} {η lam R₀ : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1) (_hR₀ : 0 ≤ R₀)
+    (W P : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    (hW₀ : SpecLe (W 0) R₀)
+    (hstep : ∀ t, W (t + 1) = (1 - η * lam) • W t - η • P t)
+    (hP : ∀ t, SpecLe (P t) 1) :
+    ∀ t : ℕ, SpecLe (W t) ((1 - η * lam) ^ t * R₀ + (1 - (1 - η * lam) ^ t) / lam)
+
+theorem muon_vs_normFrob_rank_speedup {m n : ℕ}
+    {P : Matrix (Fin m) (Fin n) ℝ} {r : ℕ} (hr : 0 < r)
+    (hP_frob : frobInner P P = (r : ℝ))
+    (hP_norm1 : ∃ v : Fin n → ℝ, dotProduct v v = 1 ∧ dotProduct (P.mulVec v) (P.mulVec v) = 1)
+    {B η ε : ℝ} (_hB : 0 < B) (hη : 0 < η) (hε0 : 0 ≤ ε) :
+    let W_nf (t : ℕ) : Matrix (Fin m) (Fin n) ℝ := ((t : ℝ) * (η / frobNorm P)) • P
+    frobNorm P = Real.sqrt (r : ℝ) ∧
+    (∀ T : ℕ, SpecLe (W_nf T - B • P) ε → Real.sqrt (r : ℝ) * (B - ε) / η ≤ (T : ℝ))
+
+theorem muon_spiked_tail_amplification {n : ℕ} (hn : 2 ≤ n) {ε η : ℝ}
+    (hε0 : 0 < ε) (hε1 : ε < 1) (hη : 0 < η) :
+    let g : Fin n → ℝ := fun i => if i.val = 0 then 1 else ε
+    let G : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal g
+    IsRectPolar G 1 G ∧
+    (∀ i : Fin n, i.val ≠ 0 →
+      (η • (1 : Matrix (Fin n) (Fin n) ℝ)) i i = η ∧
+      (η • ((frobNorm G)⁻¹ • G)) i i ≤ η * ε ∧
+      1 / ε ≤ (η • (1 : Matrix (Fin n) (Fin n) ℝ)) i i / (η • ((frobNorm G)⁻¹ • G)) i i)
+
+theorem o41_muon_multistep_witness :
+    let q : ℝ := (Real.sqrt 2)⁻¹
+    let U : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![q, -q], ![q, q]]
+    let a : Fin 2 → ℝ := ![100, 1]
+    let r₀ : Fin 2 → ℝ := ![1, 1]
+    let G : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal (fun i : Fin 2 => if i.val = 0 then 1 else 1 / 100)
+    (∀ η : ℝ, 0 ≤ η → |1 - η * 100| ≤ 1 → (4 / 5 : ℝ) ≤ |(1 - η) ^ 10 * 1|) ∧
+    (SpecLe (U * Matrix.diagonal
+      (fun i => Nat.rec (r₀ i) (fun k x => x - (1 / 2 : ℝ) ^ (k + 1) * realSign x) 10) * Uᵀ)
+      (1 / 1024 : ℝ)) ∧
+    (∀ t : ℕ, max (1 / 3 : ℝ) (1 - 1 / 3) = 2 / 3 ∧
+      (if Even (t + 2) then (1 / 3 : ℝ) else -(1 - 1 / 3)) =
+      (if Even t then (1 / 3 : ℝ) else -(1 - 1 / 3))) ∧
+    (∀ T : ℕ, SpecLe (((T : ℝ) * ((1 / 4 : ℝ) / frobNorm (1 : Matrix (Fin 4) (Fin 4) ℝ))) •
+        (1 : Matrix (Fin 4) (Fin 4) ℝ) - (1 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ)) (1 / 4) →
+      (6 : ℝ) ≤ (T : ℝ)) ∧
+    ((100 : ℝ) ≤ ((1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 1 1 /
+      ((1 : ℝ) • ((frobNorm G)⁻¹ • G)) 1 1)
+
+```
 
 ### `A39` — A39 (`A-3` | `A06 × A36 × O40`): — Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Gradient-Vanishing Dichotomy & Curse of Depth
 *File*: `TheoryLab/NNSubRiemannian/A39PrePostRMSNormEpsDichotomy.lean` (1433 lines | 17 theorems, 6 lemmas, 10 defs)
@@ -590,143 +722,5 @@ theorem a39_pre_post_rmsnorm_witness :
       fun _ z => WithLp.toLp 2 ![1, 1] + (1 / 8 : ℝ) • tanhVec2 z
     let DFtanh : ℕ → EuclideanSpace ℝ (Fin 2) →
         (EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2))
-
-```
-
-### `M32` — M32 (`M-4` | `M04`): — First-Principles Spectral Emergence & Systems-Overhead Distortion for Neural Scaling Laws
-*File*: `TheoryLab/NNSubRiemannian/M32SpectralEmergenceAndOverhead.lean` (1195 lines | 14 theorems, 0 lemmas, 5 defs)
-
-```lean
-theorem spectral_transfer_to_m04 {a b κ_lo κ_hi μ_lo μ_hi : ℝ} {lam cSq : ℕ → ℝ} {M : ℕ}
-    (ha : 0 < a) (hb : 1 < b) (hκlo : 0 < κ_lo) (hκhi : 0 < κ_hi)
-    (hμlo : 0 < μ_lo) (hμhi : 0 < μ_hi)
-    (hlam_lo : ∀ k ∈ Finset.Icc 1 M, κ_lo * (k : ℝ) ^ (-a) ≤ lam k)
-    (hlam_hi : ∀ k ∈ Finset.Icc 1 M, lam k ≤ κ_hi * (k : ℝ) ^ (-a))
-    (hc_lo : ∀ k ∈ Finset.Icc 1 M, μ_lo * (k : ℝ) ^ (-b) ≤ cSq k)
-    (hc_hi : ∀ k ∈ Finset.Icc 1 M, cSq k ≤ μ_hi * (k : ℝ) ^ (-b)) :
-    let γ : ℝ := (b - 1) / a
-    let p : ℕ := Nat.ceil (b / a)
-    let c_lo : ℝ := (4 : ℝ) ^ (-b) * Real.exp (-2)
-    let c_hi : ℝ := ((p.factorial : ℝ) / (2 : ℝ) ^ p) * (2 : ℝ) ^ ((p : ℝ) * a - b + 1) +
-        (1 + 1 / (b - 1))
-    (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_lo * t →
-      generalSpectralLoss lam cSq M t ≤ μ_hi * c_hi * (κ_lo * t) ^ (-γ)) ∧
-    (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_hi * t → 2 * Nat.ceil ((κ_hi * t) ^ (1 / a)) ≤ M →
-      μ_lo * c_lo * (κ_hi * t) ^ (-γ) ≤ generalSpectralLoss lam cSq M t)
-
-theorem hierTreeCov_haar_eigenvalue_exact (L : ℕ) (q : ℝ) {d m : ℕ}
-    (hd : d < L) (hm : m < 2 ^ d) :
-    ((hierTreeCov L q).mulVec (haarVec L d m) = fun i => hierTreeEig L d q * haarVec L d m i) ∧
-    ((hierTreeCov L q).mulVec (fun _ => (1 : ℝ)) =
-      fun _ => ∑ d' ∈ Finset.range (L + 1), q ^ d' * (2 : ℝ) ^ (L - d'))
-
-theorem haarVec_orthogonal {L d₁ m₁ d₂ m₂ : ℕ}
-    (hd₁ : d₁ < L) (hm₁ : m₁ < 2 ^ d₁) (hd₂ : d₂ < L) (hm₂ : m₂ < 2 ^ d₂) :
-    (∑ i : Fin (2 ^ L), haarVec L d₁ m₁ i = 0) ∧
-    (∑ i : Fin (2 ^ L), haarVec L d₁ m₁ i * haarVec L d₂ m₂ i =
-      if d₁ = d₂ ∧ m₁ = m₂ then (2 : ℝ) ^ (L - d₁) else 0)
-
-theorem hierTree_emergent_powerlaw_scaling {L : ℕ} {q s : ℝ}
-    (hq0 : 0 < q) (hq2 : q < 2) (hs0 : 0 < s) (hs1 : s < 1 / 2) :
-    let r : ℝ := q / 2
-    let a : ℝ := Real.log (2 / q) / Real.log 2
-    let b : ℝ := Real.log (1 / s) / Real.log 2
-    let γ : ℝ := Real.log (1 / (2 * s)) / Real.log (2 / q)
-    let lam : ℕ → ℝ := fun k => (2 : ℝ)⁻¹ ^ L * hierTreeEig L (Nat.log 2 k) q
-    let cSq : ℕ → ℝ := fun k => s ^ Nat.log 2 k
-    let p : ℕ := Nat.ceil (b / a)
-    let c_lo : ℝ := (4 : ℝ) ^ (-b) * Real.exp (-2)
-    let c_hi : ℝ := ((p.factorial : ℝ) / (2 : ℝ) ^ p) * (2 : ℝ) ^ ((p : ℝ) * a - b + 1) +
-        (1 + 1 / (b - 1))
-    (0 < a ∧ 1 < b ∧ γ = (b - 1) / a) ∧
-    (∀ t : ℝ, 0 ≤ t → 1 ≤ r * t →
-      generalSpectralLoss lam cSq (2 ^ L - 1) t ≤ s⁻¹ * c_hi * (r * t) ^ (-γ)) ∧
-    (∀ t : ℝ, 0 ≤ t → 1 ≤ (1 / (1 - r)) * t →
-      2 * Nat.ceil (((1 / (1 - r)) * t) ^ (1 / a)) ≤ 2 ^ L - 1 →
-      c_lo * ((1 / (1 - r)) * t) ^ (-γ) ≤ generalSpectralLoss lam cSq (2 ^ L - 1) t)
-
-theorem discrete_laplacian_eig_exact {N : ℕ} (hN : 1 ≤ N) (k x : ℤ) :
-    let ω : ℂ := Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) / (N : ℂ))
-    2 * ω ^ x - ω ^ (x - 1) - ω ^ (x + 1) = (lapEig N k.natAbs : ℂ) * ω ^ x
-
-theorem discrete_laplacian_two_sided_bound {N k : ℕ} (hN : 2 ≤ N) (hk1 : 1 ≤ k) (hk2 : 2 * k ≤ N) :
-    16 * (k : ℝ) ^ 2 / (N : ℝ) ^ 2 ≤ lapEig N k ∧
-    lapEig N k ≤ 4 * Real.pi ^ 2 * (k : ℝ) ^ 2 / (N : ℝ) ^ 2
-
-theorem sobolev_energy_tail_bound {N K M : ℕ} {s B : ℝ} {cSq : ℕ → ℝ}
-    (hN : 2 ≤ N) (hM : 2 * M ≤ N) (hK : 1 ≤ K) (hs : 0 < s)
-    (hc_nn : ∀ k ∈ Finset.Icc 1 M, 0 ≤ cSq k)
-    (hsob : ∑ k ∈ Finset.Icc 1 M, ((N : ℝ) ^ 2 * lapEig N k) ^ s * cSq k ≤ B ^ 2) :
-    ∑ k ∈ Finset.Icc K M, cSq k ≤ B ^ 2 * ((16 : ℝ) ^ (-s)) * (K : ℝ) ^ (-2 * s)
-
-theorem sobolev_matern_emergent_scaling {N M : ℕ} {α s : ℝ}
-    (hN : 2 ≤ N) (hM : 2 * M ≤ N) (hα : 0 < α) (hs : 1 / 2 < s) :
-    let lam : ℕ → ℝ := fun k => ((N : ℝ) ^ 2 * lapEig N k) ^ (-α)
-    let cSq : ℕ → ℝ := fun k => ((N : ℝ) ^ 2 * lapEig N k) ^ (-s)
-    let a : ℝ := 2 * α
-    let b : ℝ := 2 * s
-    let γ : ℝ := (2 * s - 1) / (2 * α)
-    let κ_lo : ℝ := (4 * Real.pi ^ 2) ^ (-α)
-    let κ_hi : ℝ := (16 : ℝ) ^ (-α)
-    let μ_lo : ℝ := (4 * Real.pi ^ 2) ^ (-s)
-    let μ_hi : ℝ := (16 : ℝ) ^ (-s)
-    let p : ℕ := Nat.ceil (b / a)
-    let c_lo : ℝ := (4 : ℝ) ^ (-b) * Real.exp (-2)
-    let c_hi : ℝ := ((p.factorial : ℝ) / (2 : ℝ) ^ p) * (2 : ℝ) ^ ((p : ℝ) * a - b + 1) +
-        (1 + 1 / (b - 1))
-    (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_lo * t →
-      generalSpectralLoss lam cSq M t ≤ μ_hi * c_hi * (κ_lo * t) ^ (-γ)) ∧
-    (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_hi * t → 2 * Nat.ceil ((κ_hi * t) ^ (1 / a)) ≤ M →
-      μ_lo * c_lo * (κ_hi * t) ^ (-γ) ≤ generalSpectralLoss lam cSq M t)
-
-theorem exp_kernel_rough_target_log_plateau {α b t : ℝ} {M : ℕ}
-    (hα : 0 < α) (hb : 1 < b) (ht : 1 ≤ t)
-    (hM : 2 * max 1 (Nat.ceil (Real.log t / α)) ≤ M) :
-    (2 : ℝ) ^ (-b) * Real.exp (-2) * (Real.log t / α + 1) ^ (-(b - 1)) ≤
-      generalSpectralLoss (fun k => Real.exp (-α * (k : ℝ))) (fun k => (k : ℝ) ^ (-b)) M t
-
-theorem log_plateau_beats_every_powerlaw {α b γ C₁ C₂ : ℝ}
-    (hα : 0 < α) (hb : 1 < b) (hγ : 0 < γ) (hC₁ : 0 < C₁) (hC₂ : 0 < C₂) :
-    ∀ᶠ t : ℝ in atTop, C₂ * t ^ (-γ) < C₁ * (Real.log t / α + 1) ^ (-(b - 1))
-
-theorem powerlaw_kernel_analytic_target_stretched_exp {a β t : ℝ} {M : ℕ}
-    (ha : 0 < a) (hβ : 0 < β) (ht : 1 ≤ t) :
-    generalSpectralLoss (fun k => (k : ℝ) ^ (-a)) (fun k => Real.exp (-β * (k : ℝ))) M t ≤
-      (2 / (1 - Real.exp (-β))) * Real.exp (-min 2 β * t ^ (1 / (a + 1)))
-
-theorem fixed_overhead_apparent_plateau_and_recovery {cStep cFixed γ c_lo c_hi t L : ℝ}
-    (hcs : 0 < cStep) (hcf : 0 < cFixed) (hγ : 0 < γ) (hlo : 0 < c_lo) (hhi : 0 < c_hi)
-    (ht : 0 < t) (hL_lo : c_lo * t ^ (-γ) ≤ L) (hL_hi : L ≤ c_hi * t ^ (-γ)) :
-    let C := cStep * t + cFixed
-    (t ≤ cFixed / cStep → cFixed ≤ C ∧ C ≤ 2 * cFixed ∧ c_lo * (cFixed / cStep) ^ (-γ) ≤ L) ∧
-    (cFixed / cStep ≤ t →
-      cStep * t ≤ C ∧ C ≤ 2 * cStep * t ∧
-      c_lo * cStep ^ γ * C ^ (-γ) ≤ L ∧ L ≤ c_hi * (2 * cStep) ^ γ * C ^ (-γ))
-
-theorem superlinear_overhead_degrades_exponent {cLo cHi β γ c_lo c_hi t C L : ℝ}
-    (hcLo : 0 < cLo) (hcHi : 0 < cHi) (hβ : 1 < β) (hγ : 0 < γ)
-    (hlo : 0 < c_lo) (hhi : 0 < c_hi) (ht : 0 < t)
-    (hC_lo : cLo * t ^ β ≤ C) (hC_hi : C ≤ cHi * t ^ β)
-    (hL_lo : c_lo * t ^ (-γ) ≤ L) (hL_hi : L ≤ c_hi * t ^ (-γ)) :
-    γ / β < γ ∧
-    c_lo * cLo ^ (γ / β) * C ^ (-(γ / β)) ≤ L ∧
-    L ≤ c_hi * cHi ^ (γ / β) * C ^ (-(γ / β))
-
-theorem m32_spectral_emergence_witness :
-    (hierTreeEig 3 0 1 = 7 ∧ hierTreeEig 3 1 1 = 3 ∧ hierTreeEig 3 2 1 = 1 ∧
-      (∑ i : Fin (2 ^ 3), haarVec 3 0 0 i * haarVec 3 0 0 i = 8) ∧
-      (∑ i : Fin (2 ^ 3), haarVec 3 0 0 i * haarVec 3 1 0 i = 0) ∧
-      Real.log (1 / (2 * (1 / 4 : ℝ))) / Real.log (2 / (1 : ℝ)) = 1) ∧
-    (lapEig 8 2 = 2 ∧ lapEig 8 4 = 4 ∧
-      16 * (2 : ℝ) ^ 2 / (8 : ℝ) ^ 2 ≤ lapEig 8 2 ∧
-      lapEig 8 2 ≤ 4 * Real.pi ^ 2 * (2 : ℝ) ^ 2 / (8 : ℝ) ^ 2) ∧
-    ((∀ t : ℝ, 1 ≤ t → ∀ M : ℕ, 2 * max 1 (Nat.ceil (Real.log t / 1)) ≤ M →
-        (1 / 4 : ℝ) * Real.exp (-2) * (Real.log t + 1) ^ (-(1 : ℝ)) ≤
-          generalSpectralLoss (fun k => Real.exp (-1 * (k : ℝ))) (fun k => (k : ℝ) ^ (-(2 : ℝ))) M t) ∧
-      (∀ t : ℝ, 1 ≤ t → ∀ M : ℕ,
-        generalSpectralLoss (fun k => (k : ℝ) ^ (-(1 : ℝ))) (fun k => Real.exp (-1 * (k : ℝ))) M t ≤
-          (2 / (1 - Real.exp (-1))) * Real.exp (-t ^ (1 / 2 : ℝ)))) ∧
-    ((1 : ℝ) / 2 < 1 ∧ ∀ t : ℝ, 0 < t →
-      (1 : ℝ) * (1 : ℝ) ^ ((1 : ℝ) / 2) * (t ^ (2 : ℝ)) ^ (-(1 / 2 : ℝ)) ≤ t ^ (-(1 : ℝ)))
 
 ```

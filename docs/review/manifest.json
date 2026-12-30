@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "b2e8b22",
-  "commit_date": "2026-12-30 09:23:12 +0000",
-  "generated_at": "2026-12-30 09:27 UTC",
+  "commit_sha": "852174d",
+  "commit_date": "2026-12-30 09:40:02 +0000",
+  "generated_at": "2026-12-30 09:44 UTC",
   "integrity_passed": true,
-  "total_lean_files": 273,
-  "total_lines": 260605,
-  "total_theorems": 1789,
-  "total_lemmas": 1130,
+  "total_lean_files": 274,
+  "total_lines": 261260,
+  "total_theorems": 1800,
+  "total_lemmas": 1131,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 39,
-    "O": 40,
+    "O": 41,
     "D": 38,
     "M": 32
   },
   "recent_modules": [
+    {
+      "id": "O41",
+      "title": "O41 (`O-1` | `O02 × O07 × E08`): — Coupled Multi-Step `Muon` Trajectories: Spectral Stationarity, `O(m) × O(n)` Equivariance, — `κ`-Free Rates, Period-2 Limit Cycles & `√r` Speedup",
+      "theorems": 11,
+      "file": "TheoryLab/NNSubRiemannian/O41MuonMultiStepTrajectories.lean"
+    },
     {
       "id": "A39",
       "title": "A39 (`A-3` | `A06 × A36 × O40`): — Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Gradient-Vanishing Dichotomy & Curse of Depth",
@@ -71,26 +77,20 @@
       "title": "A37 (`A-5` | `A07 × E08`): — Non-Commuting Selective-SSM (Mamba/DeltaNet) Stability & Learned Softmax MoE Routing Dynamics",
       "theorems": 14,
       "file": "TheoryLab/NNSubRiemannian/A37SelectiveSSMAndLearnedMoE.lean"
-    },
-    {
-      "id": "M30",
-      "title": "M30 (`M-1` | `M01 × M02 × E08`): — Multi-Step Finite-Width `μP` Macroscopic Closure, Exact Width Transfer & Nonlinear NTK Freezing",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/M30MuPMultiStepFeatureEvolution.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 105.7,
-      "est_tokens": 30087
+      "size_kb": 105.3,
+      "est_tokens": 29963
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 49.3,
-      "est_tokens": 13345
+      "size_kb": 48.2,
+      "est_tokens": 13043
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,8 +101,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 204.7,
-      "est_tokens": 55279
+      "size_kb": 212.1,
+      "est_tokens": 57279
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 999.2,
-      "est_tokens": 271961
+      "size_kb": 1006.6,
+      "est_tokens": 273960
     }
   }
 }

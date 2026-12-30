@@ -8308,3 +8308,33 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **锁死了什么**：导出 23 条独立可复用定理/引理 + 7 个核心定义（`8018/8018` jobs，0 错误、0 警告，`45s` 编译，全部 `⊆ [propext, Classical.choice, Quot.sound]`）。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`A-3` 保持 `🟡 PROTOTYPE`；下一轮按 `A → O → D → M` 轮转推进 **`O41` (`O-1`)**：多步耦合 `Muon` 极分解最速下降轨迹 vs `GD`/`Normalized-Frobenius` 速率与常数步长极限环分离，使用命名空间 `O41Muon` 避让压缩后的 `O29`！）。
 ---
+
+## O41 — 多步耦合 `Muon` 轨迹：核范数平稳率、`O(m)×O(n)` 等变性、`κ` 无关收敛、周期-2 极限环与 `√r` 加速 vs 尖峰放大（`O-1`）
+- **状态**：`🟢 VERIFIED`（Lean 4.27.0-rc1 + Mathlib4，CI run `52723178240`，commit `852174d`，**`8019/8019` jobs，`9.3s`，0 错误** [仅 2 条无害 linter 提示：`a` 未直接出现在见证类型、`norm_num` 冗余]；`274` 文件、0 `sorry`、0 自定义 `axiom`；`2,938` 条验证声明，`12/12` 条 `O41Muon` 公开定理/引理全部 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O41MuonMultiStepTrajectories.lean`（命名空间 `O41Muon`）
+
+### 一句话白话
+把 `O02 / O07 / E08` 里停留在“单步极分解对偶”的 `Muon` 理论真正推进到**多步耦合迭代轨迹**：
+1. **任意秩非凸核范数平稳率**：只要损失满足谱范数光滑上界，多步 `Muon` 在 `η = √(2Δ/(L_spec T))` 下必达 **`min_{t<T} ‖G_t‖_* ≤ √(2 L_spec Δ / T)`**；
+2. **全轨迹 `O(m)×O(n)` 严格正交等变性**：任意旋转 `(U, V) ∈ O(m) × O(n)` 下 `Muon` 更新完全同步旋转、核范数 `tr(S)` 毫发无损（与 `O38` 中 `Adam`/`RMSProp` 一旋转就退化回 `κ` 形成鲜明对照！）；
+3. **`κ` 无关收敛 vs `GD` 的 `Ω(κ)` 拖慢**：在任意旋转正交基 `U` 与任意条件数 `κ ≥ 1` 下，同特征基初始残差的 `Muon` 退化成与曲率完全无关的符号递推 `r - η sign(r)`，几何衰减 `η_t = B·2^{-(t+1)}` 给出 **`‖R_t‖_op ≤ B·2^{-t}`**，而稳定 `GD` 慢模被死锁在 `≥ (1 - 2/κ)^T`；
+4. **为什么常数步长 `Muon` 必须配衰减或 `WD`**：从 `c·P`（`0 < c < η`）出发，常数步长 `Muon` 永远停在**精确周期-2 极限环 `c·P ↔ -(η-c)·P`**（残差 `≥ η/2`）；而 `MuonW` 给出精确有限时间包络 `(1-ηλ)^t R₀ + (1-(1-ηλ)^t)/λ`；
+5. **双刃剑——`√r` 满秩加速 vs `1/ε` 尖峰噪音放大**：秩 `r` 等奇异值目标上 `Normalized-Frobenius` 需 `≥ √r(B-ε)/η` 步（比 `Muon` 慢 `√r` 倍）；但在尖峰梯度 `diag(1, ε, ..., ε)` 上，`Muon` 把微小尾部方向硬拉大 **`≥ 1/ε` 倍**！
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+- **四项透明审阅注记（`MINOR_DIFF`）**：
+  - **(a)** `spec_smooth_muon_descent_step` 与 `muon_nonconvex_stationarity_rate` 显式以谱范数光滑不等式 `hsmooth` 为前提；
+  - **(b)** `muon_aniso_const_hit_and_exp_decay` 要求初始误差 `R₀` 与曲率矩阵 `A` 共享同一旋转正交基 `U`（一般非对易 `[A, R₀] ≠ 0` 极分解轨迹与带动量 `Muon` 仍待攻克）；
+  - **(c)** `muon_vs_normFrob_rank_speedup` 证明了 `Normalized-Frobenius` 下界 `√r(B-ε)/η`（配合定理 3 的 `Muon` 上界 `B/η`）；
+  - **(d)** `isRectPolar_orth_conj` 的 `_hU1`、`gd_aniso_stability_lower` 的 `_hη0`、`muon_vs_normFrob_rank_speedup` 的 `_hB` 标注为未使用；`o41_muon_multistep_witness` 有 2 条无害 linter 提示（不影响证明正确性）。
+
+### 极简具体例子（`o41_muon_multistep_witness`）
+1. **`2×2` 旋转 `R(π/4) diag(100, 1) R(π/4)ᵀ`（`κ = 100, t = 10`）**：稳定 `GD`（`η ≤ 1/50`）慢模误差仍 **`≥ 4/5`**，而 `Muon`（`η_t = 2^{-(t+1)}`）已压到 **`‖R₁₀‖_op ≤ 1/1024`**（缩小 **800 多倍**！）。
+2. **常数步长周期-2 极限环（`c = 1/3, η = 1`）**：在 `1/3 ↔ -2/3` 之间永久震荡（残留 `2/3`）。
+3. **`4×4` 满秩目标（`η = ε = 1/4`）**：`Normalized-Frobenius` 至少需 **`6` 步** vs `Muon` `4` 步（`√4 = 2×` 系数）。
+4. **`2×2` 尖峰 `diag(1, 1/100)`**：`Muon` 把第 2 维尾梯度相对 `Normalized-Frobenius` 硬放大 **`≥ 100×`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：导出 12 条独立可复用定理/引理 + 1 个核心定义（`8019/8019` jobs，`9.3s` 编译，0 错误，全部 `⊆ [propext, Classical.choice, Quot.sound]`）。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`O-1` 保持 `✅ SOLID (norm duality)`，非对易 `[A, R₀] ≠ 0` 与动量 `Muon` 留待后续；下一轮按 `O → D → M → A` 轮转建议推进 **`D39` (`D-4`)**：高维岭/无岭回归双下降奇点 `γ = p/n = 1` 与最优 `λ*` 消峰，命名空间用 `D39DoubleDescent` 避让压缩后的 `D27`！）。
+---
