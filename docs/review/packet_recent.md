@@ -20,14 +20,88 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `946d6bb`, committed `2026-12-30 12:30:58 +0000`)
-- **Generated**: `2026-12-30 12:36 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 278 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `278` Lean files (`267,624` lines), **`1858`** public `theorem` declarations, **`1158`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=42 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=33 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ed71a1e`, committed `2026-12-30 12:47:20 +0000`)
+- **Generated**: `2026-12-30 12:52 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 279 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `279` Lean files (`268,668` lines), **`1869`** public `theorem` declarations, **`1160`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=42 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=33 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D40` — D40 (`D-1` | `D38`): — General-`K` Coupled Hierarchical Staircase Geometry: — Unique Critical Point on `[0, ∞)^K`, Prefix Ceilings & Global Sublevel-Set GD Convergence
+*File*: `TheoryLab/NNSubRiemannian/D40GeneralKStaircaseGD.lean` (1044 lines | 11 theorems, 2 lemmas, 4 defs)
+
+**Definitions**: `stairPrevProd`, `stairTailProd`, `stairNegRem`, `stairGDStep`
+
+```lean
+theorem stairNegGrad_eq_prev_mul_rem {K : ℕ} (α w : Fin K → ℝ) (i : Fin K) :
+    D38Staircase.stairNegGrad α w i = stairPrevProd w i * stairNegRem α w i
+
+theorem stairNegRem_last {K : ℕ} (α w : Fin K → ℝ) (i : Fin K) (hlast : i.val + 1 = K) :
+    stairNegRem α w i = α i - D38Staircase.prefixProdW w i.val
+
+theorem stairNegRem_succ {K : ℕ} (α w : Fin K → ℝ) (i : Fin K) (hnext : i.val + 1 < K) :
+    let i1 : Fin K := ⟨i.val + 1, hnext⟩
+    stairNegRem α w i = (α i - D38Staircase.prefixProdW w i.val) + w i1 * stairNegRem α w i1
+
+theorem staircase_zero_coord_strict_repulsion {K : ℕ} (α w : Fin K → ℝ)
+    (hα : ∀ j, 0 < α j) (hw : ∀ j, 0 ≤ w j) (m : Fin K)
+    (hm0 : w m = 0) (hprev : ∀ j : Fin K, j.val < m.val → 0 < w j) :
+    α m ≤ stairNegRem α w m ∧
+    0 < stairPrevProd w m ∧
+    stairPrevProd w m * α m ≤ D38Staircase.stairNegGrad α w m
+
+theorem staircase_unique_crit_pt_nonneg {K : ℕ} (α w : Fin K → ℝ)
+    (hα : ∀ j, 0 < α j) (hw : ∀ j, 0 ≤ w j) :
+    (∀ i : Fin K, D38Staircase.stairNegGrad α w i = 0) ↔
+      (∀ m : Fin K, D38Staircase.prefixProdW w m.val = α m)
+
+theorem staircase_unique_crit_pt_ones {K : ℕ} (w : Fin K → ℝ) (hw : ∀ j, 0 ≤ w j) :
+    (∀ i : Fin K, D38Staircase.stairNegGrad (fun _ => 1) w i = 0) ↔
+      (∀ i : Fin K, w i = 1)
+
+theorem staircase_first_weight_ceiling {K : ℕ} (hK : 1 ≤ K) (w : Fin K → ℝ)
+    (_hw : ∀ j, 0 ≤ w j) (hw0 : (1 + Real.sqrt (K : ℝ)) / 2 ≤ w ⟨0, hK⟩) :
+    D38Staircase.stairNegGrad (fun _ => 1) w ⟨0, hK⟩ ≤ 0
+
+theorem staircase_prefix_ceiling {K : ℕ} (w : Fin K → ℝ) (i : Fin K)
+    (hwi : 0 < w i) (hpi : (1 + Real.sqrt ((K - i.val : ℕ) : ℝ)) / 2 ≤ D38Staircase.prefixProdW w i.val) :
+    D38Staircase.stairNegGrad (fun _ => 1) w i ≤ 0
+
+theorem staircase_sublevel_active_box {K : ℕ} {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    {w : Fin K → ℝ} (hw : ∀ i, 0 ≤ w i)
+    (hL : D38Staircase.staircaseLoss (fun _ => 1) w ≤ δ ^ 2 / 2) :
+    (∀ k : Fin K, 1 - δ ≤ D38Staircase.prefixProdW w k.val ∧ D38Staircase.prefixProdW w k.val ≤ 1 + δ) ∧
+    (∀ i : Fin K, (1 - δ) / (1 + δ) ≤ w i ∧ w i ≤ (1 + δ) / (1 - δ))
+
+theorem staircase_sublevel_global_exp_conv {K : ℕ} (hK : 1 ≤ K) {δ : ℝ}
+    (hδ0 : 0 < δ) (hδ1 : δ < 1) :
+    let δBox := (1 - δ) / (1 + δ)
+    let M := (1 + δ) / (1 - δ)
+    let C_PL := (1 / 2 : ℝ) * ∑ j : Fin K,
+      ((max 1 δBox⁻¹) ^ K * (1 + (K : ℝ) * (1 + M) ^ K)) ^ (2 * (K - j.val))
+    let C_R := (K : ℝ) * (M + 1) ^ K
+    let C_L := (K : ℝ) * M ^ (2 * K)
+    let η₀ := min ((2 * (K : ℝ) * M ^ (K + 1))⁻¹)
+      ((2 * (K : ℝ) * (C_R + C_L + (K : ℝ) * C_R ^ 2))⁻¹)
+    0 < C_PL ∧ 0 < η₀ ∧
+    ∀ {η : ℝ}, 0 < η → η ≤ η₀ →
+    ∀ w₀ : Fin K → ℝ, (∀ i, 0 ≤ w₀ i) →
+      D38Staircase.staircaseLoss (fun _ => 1) w₀ ≤ δ ^ 2 / 2 →
+    let traj : ℕ → Fin K → ℝ := fun t => (stairGDStep (fun _ => 1) η)^[t] w₀
+    (∀ t i, δBox ≤ traj t i ∧ traj t i ≤ M) ∧
+    (∀ t, D38Staircase.staircaseLoss (fun _ => 1) (traj t) ≤ δ ^ 2 / 2) ∧
+    (∀ t, D38Staircase.staircaseLoss (fun _ => 1) (traj (t + 1)) ≤
+      D38Staircase.staircaseLoss (fun _ => 1) (traj t) -
+        (η / 2) * ∑ i : Fin K, D38Staircase.stairNegGrad (fun _ => 1) (traj t) i ^ 2) ∧
+    (∀ t, D38Staircase.staircaseLoss (fun _ => 1) (traj t) ≤
+      (1 - η / (2 * C_PL)) ^ t * D38Staircase.staircaseLoss (fun _ => 1) w₀)
+
+theorem d40_general_k_staircase_witness :
+    (D38Staircase.stairNegGrad (K
+
+```
 
 ### `O42` — O42 (`O-3` | `O01 × O05 × E08 × O38`): — Coupled Stateful `(x_t, m_t, v_t)` Adam Global Linear Convergence, — Bias-Corrected Kingma–Ba Lyapunov, Warmup Boost & Cold-Start Instabili
 *File*: `TheoryLab/NNSubRiemannian/O42NonCommutingAdamGlobal.lean` (1580 lines | 12 theorems, 8 lemmas, 9 defs)
@@ -806,198 +880,5 @@ theorem o41_muon_multistep_witness :
       (6 : ℝ) ≤ (T : ℝ)) ∧
     ((100 : ℝ) ≤ ((1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 1 1 /
       ((1 : ℝ) • ((frobNorm G)⁻¹ • G)) 1 1)
-
-```
-
-### `A39` — A39 (`A-3` | `A06 × A36 × O40`): — Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Gradient-Vanishing Dichotomy & Curse of Depth
-*File*: `TheoryLab/NNSubRiemannian/A39PrePostRMSNormEpsDichotomy.lean` (1433 lines | 17 theorems, 6 lemmas, 10 defs)
-
-**Definitions**: `rmsNormEpsDerivCLM`, `postNormEpsState`, `preNormEpsState`, `postNormEpsJac`, `postNormEpsFlow`, `preNormEpsFlow`, `preNormEpsJac`, `skew2`, `tanhVec2`, `tanhVec2Deriv`
-
-```lean
-theorem rmsNormEps_norm_sq_eq {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
-    (v : EuclideanSpace ℝ (Fin d)) :
-    ‖rmsNormEps ε v‖ ^ 2 = ((d : ℝ) * ‖v‖ ^ 2) / (‖v‖ ^ 2 + (d : ℝ) * ε) ∧
-    ‖rmsNormEps ε v‖ ^ 2 < (d : ℝ)
-
-theorem hasFDerivAt_rmsNormEps {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
-    (v : EuclideanSpace ℝ (Fin d)) :
-    HasFDerivAt (rmsNormEps (d := d) ε) (rmsNormEpsDerivCLM ε v) v
-
-theorem rmsNormEpsDeriv_norm_le {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
-    (v h : EuclideanSpace ℝ (Fin d)) :
-    ‖rmsNormEpsDeriv ε v h‖ ≤ (Real.sqrt (d : ℝ) / Real.sqrt (‖v‖ ^ 2 + (d : ℝ) * ε)) * ‖h‖
-
-theorem rmsNormEpsDerivCLM_opNorm_le {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
-    (v : EuclideanSpace ℝ (Fin d)) :
-    ‖rmsNormEpsDerivCLM ε v‖ ≤ Real.sqrt (d : ℝ) / Real.sqrt (‖v‖ ^ 2 + (d : ℝ) * ε)
-
-theorem rmsNormEpsDeriv_radial_and_perp {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
-    (v : EuclideanSpace ℝ (Fin d)) :
-    let s := ‖v‖ ^ 2 + (d : ℝ) * ε
-    let μPerp := Real.sqrt (d : ℝ) / Real.sqrt s
-    let μRad := rmsNormEpsLeakage ε v * μPerp
-    (rmsNormEpsDeriv ε v v = μRad • v) ∧
-    (∀ h : EuclideanSpace ℝ (Fin d), inner ℝ v h = 0 → rmsNormEpsDeriv ε v h = μPerp • h) ∧
-    (v ≠ 0 → 0 < μRad ∧ μRad < μPerp)
-
-theorem postNormEps_forward_invariant {d : ℕ} {ε α b : ℝ} (hd : 0 < d) (hε : 0 < ε)
-    (F : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
-    (x₀ : EuclideanSpace ℝ (Fin d))
-    (hx₀ : (1 - ε) * (d : ℝ) ≤ ‖x₀‖ ^ 2)
-    (halign : ∀ ℓ, 0 ≤ inner ℝ (postNormEpsState ε α F x₀ ℓ)
-      (F ℓ (postNormEpsState ε α F x₀ ℓ)))
-    (hα : 0 ≤ α)
-    (hnorm : ∀ ℓ, b ^ 2 * (d : ℝ) ≤ ‖F ℓ (postNormEpsState ε α F x₀ ℓ)‖ ^ 2) :
-    ∀ ℓ : ℕ,
-      (1 - ε) * (d : ℝ) ≤ ‖postNormEpsState ε α F x₀ ℓ‖ ^ 2 ∧
-      (1 ≤ ℓ → ‖postNormEpsState ε α F x₀ ℓ‖ ^ 2 < (d : ℝ)) ∧
-      (1 + α ^ 2 * b ^ 2) * (d : ℝ) ≤
-        ‖postNormEpsState ε α F x₀ ℓ + α • F ℓ (postNormEpsState ε α F x₀ ℓ)‖ ^ 2 +
-          (d : ℝ) * ε
-
-theorem postNormEps_zero_branch_exact {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
-    (x₀ : EuclideanSpace ℝ (Fin d)) (hx₀ : ‖x₀‖ ^ 2 = (d : ℝ)) :
-    let F0 : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) := fun _ _ => 0
-    let u : ℕ → ℝ := fun ℓ => ‖postNormEpsState ε 1 F0 x₀ ℓ‖ ^ 2 / (d : ℝ)
-    (∀ L : ℕ, 0 < u L ∧ (u L)⁻¹ = ∑ k ∈ Finset.range (L + 1), ε ^ k) ∧
-    (ε < 1 → ∀ L : ℕ,
-      u L = (1 - ε) / (1 - ε ^ (L + 1)) ∧
-      ∏ k ∈ Finset.range L,
-        (rmsNormEpsLeakage ε (postNormEpsState ε 1 F0 x₀ k) *
-          (Real.sqrt (d : ℝ) / Real.sqrt (‖postNormEpsState ε 1 F0 x₀ k‖ ^ 2 + (d : ℝ) * ε))) ≤
-        ε ^ L) ∧
-    (ε = 1 → ∀ L : ℕ, u L = 1 / ((L : ℝ) + 1)) ∧
-    (1 < ε → ∀ L : ℕ, u L ≤ (ε⁻¹) ^ L)
-
-theorem hasFDerivAt_postNormEpsState {d : ℕ} {ε α : ℝ} (hd : 0 < d) (hε : 0 < ε)
-    (F : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
-    (DF : ℕ → EuclideanSpace ℝ (Fin d) →
-      (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)))
-    (hDF : ∀ k x, HasFDerivAt (F k) (DF k x) x) :
-    ∀ (n ℓ : ℕ) (x : EuclideanSpace ℝ (Fin d)),
-      HasFDerivAt (postNormEpsFlow ε α F ℓ n) (postNormEpsJac ε α F DF ℓ n x) x
-
-theorem postNormEps_jacobian_exp_vanishing {d : ℕ} {ε α b L_F : ℝ} (hd : 0 < d) (hε : 0 < ε)
-    (hα : 0 ≤ α) (hLF : 0 ≤ L_F)
-    (F : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
-    (DF : ℕ → EuclideanSpace ℝ (Fin d) →
-      (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))) :
-    ∀ (n ℓ : ℕ) (x : EuclideanSpace ℝ (Fin d)),
-      (∀ k < n,
-        (1 + α ^ 2 * b ^ 2) * (d : ℝ) ≤
-          ‖postNormEpsFlow ε α F ℓ k x + α • F (ℓ + k) (postNormEpsFlow ε α F ℓ k x)‖ ^ 2 +
-            (d : ℝ) * ε) →
-      (∀ k < n, ‖DF (ℓ + k) (postNormEpsFlow ε α F ℓ k x)‖ ≤ L_F) →
-      let q := (1 + α * L_F) / Real.sqrt (1 + α ^ 2 * b ^ 2)
-      ‖postNormEpsJac ε α F DF ℓ n x‖ ≤ q ^ n ∧
-      ‖ContinuousLinearMap.adjoint (postNormEpsJac ε α F DF ℓ n x)‖ ≤ q ^ n
-
-theorem postNormEps_param_grad_vanishing {d : ℕ} {ε α b L_F : ℝ} {P : Type*}
-    [NormedAddCommGroup P] [NormedSpace ℝ P]
-    (hd : 0 < d) (hε : 0 < ε) (hα : 0 ≤ α) (hLF : 0 ≤ L_F)
-    (F : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
-    (DF : ℕ → EuclideanSpace ℝ (Fin d) →
-      (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)))
-    (hDF : ∀ k x, HasFDerivAt (F k) (DF k x) x)
-    (x₀ gL : EuclideanSpace ℝ (Fin d)) (ℓ L : ℕ) (hℓL : ℓ < L)
-    (Bℓ : P → EuclideanSpace ℝ (Fin d)) (DBℓ : P →L[ℝ] EuclideanSpace ℝ (Fin d)) (θ₀ : P)
-    (hB : HasFDerivAt Bℓ DBℓ θ₀)
-    (hB_eq : Bℓ θ₀ = F ℓ (postNormEpsState ε α F x₀ ℓ))
-    (hden : ∀ k, ℓ ≤ k → k < L →
-      (1 + α ^ 2 * b ^ 2) * (d : ℝ) ≤
-        ‖postNormEpsState ε α F x₀ k + α • F k (postNormEpsState ε α F x₀ k)‖ ^ 2 + (d : ℝ) * ε)
-    (hlip : ∀ k, ℓ < k → k < L → ‖DF k (postNormEpsState ε α F x₀ k)‖ ≤ L_F) :
-    let xℓ := postNormEpsState ε α F x₀ ℓ
-    let obj : P → ℝ := fun θ =>
-      inner ℝ gL (postNormEpsFlow ε α F (ℓ + 1) (L - 1 - ℓ) (rmsNormEps ε (xℓ + α • Bℓ θ)))
-    let gradCLM := (innerSL ℝ gL).comp
-      ((postNormEpsJac ε α F DF (ℓ + 1) (L - 1 - ℓ) (postNormEpsState ε α F x₀ (ℓ + 1))).comp
-        ((rmsNormEpsDerivCLM ε (xℓ + α • F ℓ xℓ)).comp (α • DBℓ)))
-    let q := (1 + α * L_F) / Real.sqrt (1 + α ^ 2 * b ^ 2)
-    HasFDerivAt obj gradCLM θ₀ ∧
-    ‖gradCLM‖ ≤ q ^ (L - 1 - ℓ) * (α / Real.sqrt (1 + α ^ 2 * b ^ 2)) * ‖DBℓ‖ * ‖gL‖
-
-theorem preNormEps_forward_growth_and_damping {d : ℕ} {ε α b B : ℝ}
-    (hd : 0 < d) (hε : 0 < ε) (hα : 0 ≤ α) (hb : 0 ≤ b) (_hB : 0 ≤ B)
-    (F : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
-    (x₀ : EuclideanSpace ℝ (Fin d)) :
-    ((∀ k, ‖F k (rmsNormEps ε (preNormEpsState ε α F x₀ k))‖ ≤ B * Real.sqrt (d : ℝ)) →
-      ∀ ℓ : ℕ, ‖preNormEpsState ε α F x₀ ℓ‖ ≤ ‖x₀‖ + (ℓ : ℝ) * α * B * Real.sqrt (d : ℝ)) ∧
-    ((∀ k, inner ℝ (preNormEpsState ε α F x₀ k)
-        (F k (rmsNormEps ε (preNormEpsState ε α F x₀ k))) = 0) →
-      (∀ k, b * Real.sqrt (d : ℝ) ≤ ‖F k (rmsNormEps ε (preNormEpsState ε α F x₀ k))‖ ∧
-        ‖F k (rmsNormEps ε (preNormEpsState ε α F x₀ k))‖ ≤ B * Real.sqrt (d : ℝ)) →
-      ∀ ℓ : ℕ,
-        ‖x₀‖ ^ 2 + (ℓ : ℝ) * α ^ 2 * b ^ 2 * (d : ℝ) ≤ ‖preNormEpsState ε α F x₀ ℓ‖ ^ 2 ∧
-        ‖preNormEpsState ε α F x₀ ℓ‖ ^ 2 ≤ ‖x₀‖ ^ 2 + (ℓ : ℝ) * α ^ 2 * B ^ 2 * (d : ℝ) ∧
-        ‖rmsNormEpsDerivCLM ε (preNormEpsState ε α F x₀ ℓ)‖ ≤
-          1 / Real.sqrt (‖x₀‖ ^ 2 / (d : ℝ) + (ℓ : ℝ) * α ^ 2 * b ^ 2 + ε))
-
-theorem hasFDerivAt_preNormEpsState {d : ℕ} {ε α : ℝ} (hd : 0 < d) (hε : 0 < ε)
-    (F : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
-    (DF : ℕ → EuclideanSpace ℝ (Fin d) →
-      (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)))
-    (hDF : ∀ k z, HasFDerivAt (F k) (DF k z) z) :
-    ∀ (n ℓ : ℕ) (h : EuclideanSpace ℝ (Fin d)),
-      HasFDerivAt (preNormEpsFlow ε α F ℓ n) (preNormEpsJac ε α F DF ℓ n h) h
-
-theorem preNormEps_jacobian_two_sided_bounds {d : ℕ} {ε α : ℝ} (hd : 0 < d) (hε : 0 < ε)
-    (hα : 0 ≤ α)
-    (F : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
-    (DF : ℕ → EuclideanSpace ℝ (Fin d) →
-      (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)))
-    (γ : ℕ → ℝ) :
-    ∀ (n ℓ : ℕ) (h : EuclideanSpace ℝ (Fin d)),
-      (∀ k < n, 0 ≤ γ (ℓ + k) ∧ γ (ℓ + k) ≤ 1) →
-      (∀ k < n,
-        α * ‖DF (ℓ + k) (rmsNormEps ε (preNormEpsFlow ε α F ℓ k h))‖ *
-          (Real.sqrt (d : ℝ) /
-            Real.sqrt (‖preNormEpsFlow ε α F ℓ k h‖ ^ 2 + (d : ℝ) * ε)) ≤ γ (ℓ + k)) →
-      let J := preNormEpsJac ε α F DF ℓ n h
-      (∀ v : EuclideanSpace ℝ (Fin d),
-        (∏ k ∈ Finset.range n, (1 - γ (ℓ + k))) * ‖v‖ ≤ ‖J v‖ ∧
-        ‖J v‖ ≤ (∏ k ∈ Finset.range n, (1 + γ (ℓ + k))) * ‖v‖) ∧
-      (∀ v : EuclideanSpace ℝ (Fin d),
-        (∏ k ∈ Finset.range n, (1 - γ (ℓ + k))) * ‖v‖ ≤ ‖ContinuousLinearMap.adjoint J v‖ ∧
-        ‖ContinuousLinearMap.adjoint J v‖ ≤ (∏ k ∈ Finset.range n, (1 + γ (ℓ + k))) * ‖v‖)
-
-theorem preNormEps_inv_depth_uniform_conditioning {d L : ℕ} {ε c₀ L_F : ℝ}
-    (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε) (hc₀ : 0 < c₀) (hLF : 0 ≤ L_F)
-    (F : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
-    (DF : ℕ → EuclideanSpace ℝ (Fin d) →
-      (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)))
-    (x₀ : EuclideanSpace ℝ (Fin d))
-    (hγ_lt : L_F / Real.sqrt (c₀ + ε) < 1)
-    (hnorm_lo : ∀ k < L, c₀ * (d : ℝ) ≤ ‖preNormEpsState ε (1 / (L : ℝ)) F x₀ k‖ ^ 2)
-    (hlip : ∀ k < L, ‖DF k (rmsNormEps ε (preNormEpsState ε (1 / (L : ℝ)) F x₀ k))‖ ≤ L_F) :
-    let γ := L_F / Real.sqrt (c₀ + ε)
-    ∀ ℓ ≤ L,
-      let J := preNormEpsJac ε (1 / (L : ℝ)) F DF ℓ (L - ℓ) (preNormEpsState ε (1 / (L : ℝ)) F x₀ ℓ)
-      (∀ v : EuclideanSpace ℝ (Fin d), (1 - γ) * ‖v‖ ≤ ‖J v‖ ∧ ‖J v‖ ≤ Real.exp γ * ‖v‖) ∧
-      (∀ v : EuclideanSpace ℝ (Fin d),
-        (1 - γ) * ‖v‖ ≤ ‖ContinuousLinearMap.adjoint J v‖ ∧
-        ‖ContinuousLinearMap.adjoint J v‖ ≤ Real.exp γ * ‖v‖)
-
-theorem preNormEps_unscaled_skew_damping {ε : ℝ} (hε : 0 < ε)
-    (x₀ : EuclideanSpace ℝ (Fin 2)) (hx₀ : ‖x₀‖ ^ 2 = 2) :
-    ∀ ℓ : ℕ,
-      1 + (ℓ : ℝ) / (1 + ε) ≤ ‖preNormEpsState ε 1 (fun _ => skew2) x₀ ℓ‖ ^ 2 / 2 ∧
-      ‖rmsNormEpsDerivCLM ε (preNormEpsState ε 1 (fun _ => skew2) x₀ ℓ)‖ ≤
-        1 / Real.sqrt (1 + (ℓ : ℝ) / (1 + ε) + ε)
-
-theorem tanhShift_post_vs_pre_dichotomy :
-    let F : ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
-      fun _ z => WithLp.toLp 2 ![1, 1] + (1 / 8 : ℝ) • tanhVec2 z
-    let DF : ℕ → EuclideanSpace ℝ (Fin 2) →
-        (EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2))
-
-theorem a39_pre_post_rmsnorm_witness :
-    let x₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 1]
-    let F0 : ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) := fun _ _ => 0
-    let Ftanh : ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
-      fun _ z => WithLp.toLp 2 ![1, 1] + (1 / 8 : ℝ) • tanhVec2 z
-    let DFtanh : ℕ → EuclideanSpace ℝ (Fin 2) →
-        (EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2))
 
 ```

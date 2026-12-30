@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "946d6bb",
-  "commit_date": "2026-12-30 12:30:58 +0000",
-  "generated_at": "2026-12-30 12:36 UTC",
+  "commit_sha": "ed71a1e",
+  "commit_date": "2026-12-30 12:47:20 +0000",
+  "generated_at": "2026-12-30 12:52 UTC",
   "integrity_passed": true,
-  "total_lean_files": 278,
-  "total_lines": 267624,
-  "total_theorems": 1858,
-  "total_lemmas": 1158,
+  "total_lean_files": 279,
+  "total_lines": 268668,
+  "total_theorems": 1869,
+  "total_lemmas": 1160,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 40,
     "O": 42,
-    "D": 39,
+    "D": 40,
     "M": 33
   },
   "recent_modules": [
+    {
+      "id": "D40",
+      "title": "D40 (`D-1` | `D38`): — General-`K` Coupled Hierarchical Staircase Geometry: — Unique Critical Point on `[0, ∞)^K`, Prefix Ceilings & Global Sublevel-Set GD Convergence",
+      "theorems": 11,
+      "file": "TheoryLab/NNSubRiemannian/D40GeneralKStaircaseGD.lean"
+    },
     {
       "id": "O42",
       "title": "O42 (`O-3` | `O01 × O05 × E08 × O38`): — Coupled Stateful `(x_t, m_t, v_t)` Adam Global Linear Convergence, — Bias-Corrected Kingma–Ba Lyapunov, Warmup Boost & Cold-Start Instabili",
@@ -71,26 +77,20 @@
       "title": "O40 (`O-5` | `E04 × E07 × O08`): — Self-Consistent `ε > 0` RMSNorm Leakage, Weight-Decay Bifurcation & Coupled `AdamW` Dynamics",
       "theorems": 15,
       "file": "TheoryLab/NNSubRiemannian/O40SelfConsistentEpsRMSNormWD.lean"
-    },
-    {
-      "id": "A38",
-      "title": "A38 (`A-4` | `A11 × M31`): — SwiGLU Exact Gate–Value Balance, SiLU Euler Asymmetry & Multi-Feature Specialization Dynamics",
-      "theorems": 8,
-      "file": "TheoryLab/NNSubRiemannian/A38SwiGLUBalanceAndSpecialization.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 108.2,
-      "est_tokens": 30827
+      "size_kb": 101.6,
+      "est_tokens": 29050
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 57.9,
-      "est_tokens": 15558
+      "size_kb": 50.2,
+      "est_tokens": 13610
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -107,8 +107,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 190.2,
-      "est_tokens": 51677
+      "size_kb": 194.1,
+      "est_tokens": 52742
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1041.8,
-      "est_tokens": 283388
+      "size_kb": 1045.7,
+      "est_tokens": 284454
     }
   }
 }
