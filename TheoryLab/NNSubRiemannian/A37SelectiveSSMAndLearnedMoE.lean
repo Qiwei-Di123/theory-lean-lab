@@ -275,7 +275,10 @@ theorem selSSM_state_expansion {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) ℝ
         have hjt : j ≤ t := Finset.mem_Iic.mp hj
         rw [selProd_succ_of_le A hjt]
         have heq := congrFun (Matrix.mulVec_mulVec (u j) (A t) (selProd A j t)) c
-        simpa only [Matrix.mulVec, dotProduct] using heq.symm
+        have hstep : ∑ i, ∑ k, A t c i * (selProd A j t i k * u j k) =
+            ∑ i, A t c i * ∑ k, selProd A j t i k * u j k :=
+          Finset.sum_congr rfl fun i _ => (Finset.mul_sum _ _ _).symm
+        exact hstep.trans (by simpa only [Matrix.mulVec, dotProduct] using heq.symm)
       rw [hmul_sum, add_comm]
 
 /-- **A37 Theorem 1b (Exact Specialization Bridge to `A07.causalDecay` / Mamba-2 SSD)**:
@@ -606,7 +609,7 @@ theorem spectral_radius_lt_one_noncommuting_explosion :
           have hev : Even (2 * k) := ⟨k, by omega⟩
           simp only [A, if_neg hodd, if_pos hev]
           ext i; fin_cases i <;>
-            simp [A₀, A₁, Matrix.mulVec, dotProduct, Fin.sum_univ_two, pow_succ] <;> ring
+            (simp [A₀, A₁, Matrix.mulVec, dotProduct, Fin.sum_univ_two, pow_succ]; ring)
     refine ⟨hvec, ?_⟩
     rw [hvec]
     simp only [dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -682,10 +685,8 @@ theorem hasDerivAt_moeTaskLoss_plus_aux {E : ℕ} (hE : 0 < E) (lam : ℝ)
     simp only [add_zero, Function.update_eq_self, rBar, Finset.mul_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
     dsimp only [p, moeRouter, Z]
-    have hZne : (∑ j : Fin E, Real.exp (s j)) ≠ 0 := hZ_pos.ne'
-    calc r k * Real.exp (s k)
-        = (∑ j : Fin E, Real.exp (s j)) * (Real.exp (s k) / (∑ j : Fin E, Real.exp (s j)) * r k) := by
-            rw [mul_comm (Real.exp (s k) / _), ← mul_assoc, mul_div_cancel₀ _ hZne, mul_comm]
+    symm
+    rw [← mul_assoc, mul_div_cancel₀ _ hZ_pos.ne', mul_comm]
   have htask_eq : (fun t : ℝ => moeTaskLoss r (moeRouter (Function.update s e (s e + t)))) =
       fun t => -((∑ k : Fin E, r k * Real.exp (Function.update s e (s e + t) k)) /
         (∑ k : Fin E, Real.exp (Function.update s e (s e + t) k))) := by
@@ -1017,7 +1018,7 @@ theorem moeKL_l2_sandwich {E : ℕ} (hE : 0 < E) (s : Fin E → ℝ) :
         (2 : ℝ)⁻¹ * ∑ k : Fin E, (p k - (E : ℝ)⁻¹) ^ 2 := by
       have hterm : ∀ k : Fin E,
           ((E : ℝ) * p k - 1) ^ 2 / (2 * (E : ℝ) ^ 2) = (2 : ℝ)⁻¹ * (p k - (E : ℝ)⁻¹) ^ 2 :=
-        fun k => by field_simp [hE_pos.ne']; ring
+        fun k => by field_simp [hE_pos.ne']
       simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const,
         Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Finset.mul_sum, hp_sum, mul_one,
         sub_self, zero_add]
@@ -1221,7 +1222,15 @@ theorem moe_aux_global_exp_convergence {E : ℕ} (hE : 0 < E) (s₀ : Fin E → 
       have heq : 2 * η ^ 2 * (E : ℝ) ^ 2 = 2 * (η * (E : ℝ)) ^ 2 := by ring
       rw [heq]
       exact mul_le_mul_of_nonneg_right hcoeff_le hvar_nn
-    linarith [hdiff_kl, hlog_le, hpg, hquad_le, hterm_le]
+    have hpg_lin : η * (∑ k : Fin E, p k * g k) =
+        η * (E : ℝ) * (∑ k : Fin E, p k * (p k - pBar) ^ 2) := by rw [hpg]; ring
+    have hquad_lin : 2 * η ^ 2 * (∑ k : Fin E, p k * g k ^ 2) ≤
+        2 * η ^ 2 * (E : ℝ) ^ 2 * (∑ k : Fin E, p k * (p k - pBar) ^ 2) := by
+      linarith [hquad_le]
+    have hsub_le : moeKL (moeRouterStep η 1 0 u) - moeKL u ≤
+        -(η * (E : ℝ) / 2) * (∑ k : Fin E, p k * (p k - pBar) ^ 2) := by
+      linarith [hdiff_kl, hlog_le, hpg_lin, hquad_lin, hterm_le]
+    linarith [hsub_le]
   have hdesc : ∀ t, moeKL (s (t + 1)) ≤ moeKL (s t) -
       (η * (E : ℝ) / 2) * ∑ k : Fin E, moeRouter (s t) k *
         (moeRouter (s t) k - ∑ j : Fin E, moeRouter (s t) j * moeRouter (s t) j) ^ 2 := fun t => by
@@ -1324,7 +1333,7 @@ theorem moe_aux_global_exp_convergence {E : ℕ} (hE : 0 < E) (s₀ : Fin E → 
               _ = ∑ k : Fin E, c₀ * ((q k - (E : ℝ)⁻¹) ^ 2 / q k) := Finset.mul_sum _ _ _
               _ ≤ ∑ k : Fin E, (q k - (E : ℝ)⁻¹) ^ 2 := by
                     refine Finset.sum_le_sum fun k _ => ?_
-                    rw [mul_div_assoc', div_le_iff₀ (moeRouter_pos hE u k)]
+                    rw [mul_div_assoc', div_le_iff₀ (moeRouter_pos hE u k), mul_comm c₀]
                     exact mul_le_mul_of_nonneg_left (hfl k) (sq_nonneg _)
           have hc2_kl : c₀ ^ 2 * moeKL u ≤ ∑ k : Fin E, q k * (q k - qBar) ^ 2 := by
             calc c₀ ^ 2 * moeKL u = c₀ * (c₀ * moeKL u) := by ring
@@ -1509,11 +1518,13 @@ theorem a37_selective_ssm_witness :
         (fun v => by rw [hP_eval, hvv]; nlinarith [sq_nonneg (v 0)])
         (fun m v => by
           rw [hP_eval, hP_eval]
-          rcases Fin.eq_zero_or_eq_one (σ m) with hσ | hσ
-          · simp [hσ, B, B₀, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-            nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
-          · simp [hσ, B, B₁, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-            nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (3 * v 0 - 5 * v 1)])).1 j t hjt
+          match σ m with
+          | ⟨0, _⟩ =>
+              simp [B, B₀, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+              nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
+          | ⟨1, _⟩ =>
+              simp [B, B₁, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+              nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (3 * v 0 - 5 * v 1)])).1 j t hjt
       have hsqrt : Real.sqrt ((16 : ℝ) / 1) = 4 := by
         rw [show (16 : ℝ) / 1 = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
       rwa [hsqrt] at hlyap
@@ -1574,12 +1585,14 @@ theorem a37_learned_moe_witness :
     refine ⟨haux.1, fun t => ?_⟩
     have h1 := haux.2.2.2.2.1 t
     have h2 := haux.2.2.2.2.2 t
+    dsimp only [c₀] at h1 h2 ⊢
+    simp only [neg_mul] at h1 h2 ⊢
     norm_num at h1 h2 ⊢
-    exact ⟨h1, h2⟩
+    exact ⟨h1.trans (le_of_eq (by ring)), h2.trans (le_of_eq (by ring))⟩
   · have hp1 : moeRouter (![2, 0] : Fin 2 → ℝ) 1 ≤ (4 : ℝ)⁻¹ := by
       unfold moeRouter
       rw [Fin.sum_univ_two]
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Real.exp_zero]
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Real.exp_zero]
       have he2 : 4 ≤ Real.exp 2 := by
         have h1 : 2 ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
         have : Real.exp 2 = Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add]; norm_num
