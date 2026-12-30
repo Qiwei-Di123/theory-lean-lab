@@ -266,17 +266,18 @@ theorem k3_phase1_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
   have hlag' : w' 0 - w' 1 ≤ 51 / 100 := by
     rw [hw0'_eq, hw1'_eq]
     rcases le_or_gt (w0 - w1) (1 / 2) with hle | hgt
-    · nlinarith
+    · nlinarith only [hle, hη0, hη_hi, hg0_hi, hg1_nn]
     · have hw0_lo : (1 / 2 : ℝ) ≤ w0 := by linarith
-      have hp1_ub : p1 ≤ w0 * (w0 - 1 / 2) := by dsimp only [p1]; nlinarith
-      have hr1_lb : 1 - w0 * (w0 - 1 / 2) ≤ r1 := by dsimp only [r1]; nlinarith
+      have hp1_ub : p1 ≤ w0 * (w0 - 1 / 2) := by dsimp only [p1]; nlinarith only [hw0_nn, hgt]
+      have hr1_lb : 1 - w0 * (w0 - 1 / 2) ≤ r1 := by
+        dsimp only [r1]; linarith [hp1_ub, mul_nonneg hw2_nn (show 0 ≤ 1 - p2 by linarith)]
       have hhalf : 1 - w0 ≤ (1 / 2) * r1 := by
         have hpoly : 0 ≤ (2 * w0 - 1) * (2 - w0) := mul_nonneg (by linarith) (by linarith)
-        nlinarith
+        nlinarith only [hpoly, hr1_lb]
       have hg_diff : g0 - g1 ≤ 0 := by
         have hid : g0 - g1 = (1 - w0) - (w0 - w1) * r1 := by rw [hg0_eq, hg1_eq]; ring
-        rw [hid]; nlinarith
-      nlinarith
+        rw [hid]; nlinarith only [hhalf, hgt, hr1_nn]
+      nlinarith only [hlag, hη0, hg_diff]
   have hbar' : w' 1 ^ 2 / 2 - 3 * η * w' 1 ≤ w' 2 := by
     rw [hw1'_eq, hw2'_eq, hg1_eq, hg2_eq]
     exact quad_barrier_step hη0 hw0_nn hw1_nn hw10 hw1_le1 hw2_nn hp2_le1 hp1_le1 hbar
@@ -321,11 +322,11 @@ theorem k3_phase2_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
   have hp2_hi : p2 ≤ 1 := by dsimp only [p2]; nlinarith only [hp1_nn, hp1_hi, hw2_nn, hw2_le]
   have hr1_lo : (153 / 1000 : ℝ) ≤ r1 := by dsimp only [r1]; linarith [hp1_hi, mul_nonneg hw2_nn (show 0 ≤ 1 - p2 by linarith)]
   have hr1_hi : r1 ≤ 17 / 10 := by dsimp only [r1]; nlinarith only [hp1_nn, hw2_nn, hw2_le, hp2_nn]
-  have hg0_hi : g0 ≤ 3 := by rw [hg0_eq]; nlinarith
+  have hg0_hi : g0 ≤ 3 := by rw [hg0_eq]; nlinarith only [hw0_lo, hw1_nn, hw1_hi, hr1_lo, hr1_hi]
   have hg1_lo : (3 / 20 : ℝ) ≤ g1 := by rw [hg1_eq]; nlinarith only [hw0_lo, hr1_lo]
   have hg1_hi : g1 ≤ 3 := by rw [hg1_eq]; nlinarith only [hw0_nn, hw0_hi, hr1_lo, hr1_hi]
   have hg2_nn : 0 ≤ g2 := by rw [hg2_eq]; exact mul_nonneg hp1_nn (by linarith)
-  have hg2_hi : g2 ≤ 1 := by rw [hg2_eq]; nlinarith
+  have hg2_hi : g2 ≤ 1 := by rw [hg2_eq]; nlinarith only [hp1_nn, hp1_le1, hp2_nn, hp2_hi]
   have hw0'_eq : w' 0 = w0 + η * g0 := rfl
   have hw1'_eq : w' 1 = w1 + η * g1 := rfl
   have hw2'_eq : w' 2 = w2 + η * g2 := rfl
@@ -340,8 +341,8 @@ theorem k3_phase2_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
     rw [hw0'_eq, hw1'_eq]
     have hg_diff : g0 - g1 ≤ 0 := by
       have hid : g0 - g1 = (1 - w0) - (w0 - w1) * r1 := by rw [hg0_eq, hg1_eq]; ring
-      rw [hid]; nlinarith
-    nlinarith
+      rw [hid]; nlinarith only [hw0_lo, hlag, hw1_hi, hr1_lo]
+    nlinarith only [hlag, hη0, hg_diff]
   have h21' : w' 2 ≤ w' 1 := by
     rw [hw1'_eq, hw2'_eq, ← sub_nonneg]
     have hid : (w1 + η * g1) - (w2 + η * g2) =
