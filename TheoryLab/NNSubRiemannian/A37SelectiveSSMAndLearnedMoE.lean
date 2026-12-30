@@ -278,7 +278,7 @@ theorem selSSM_state_expansion {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) ℝ
         have hstep : ∑ i, ∑ k, A t c i * (selProd A j t i k * u j k) =
             ∑ i, A t c i * ∑ k, selProd A j t i k * u j k :=
           Finset.sum_congr rfl fun i _ => (Finset.mul_sum _ _ _).symm
-        exact hstep.trans (by simpa only [Matrix.mulVec, dotProduct] using heq.symm)
+        exact hstep.trans (by simpa only [Matrix.mulVec, dotProduct] using heq)
       rw [hmul_sum, add_comm]
 
 /-- **A37 Theorem 1b (Exact Specialization Bridge to `A07.causalDecay` / Mamba-2 SSD)**:
@@ -609,7 +609,7 @@ theorem spectral_radius_lt_one_noncommuting_explosion :
           have hev : Even (2 * k) := ⟨k, by omega⟩
           simp only [A, if_neg hodd, if_pos hev]
           ext i; fin_cases i <;>
-            (simp [A₀, A₁, Matrix.mulVec, dotProduct, Fin.sum_univ_two, pow_succ]; ring)
+            simp [A₀, A₁, Matrix.mulVec, dotProduct, Fin.sum_univ_two, pow_succ]
     refine ⟨hvec, ?_⟩
     rw [hvec]
     simp only [dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -1518,13 +1518,11 @@ theorem a37_selective_ssm_witness :
         (fun v => by rw [hP_eval, hvv]; nlinarith [sq_nonneg (v 0)])
         (fun m v => by
           rw [hP_eval, hP_eval]
-          match σ m with
-          | ⟨0, _⟩ =>
-              simp [B, B₀, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-              nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
-          | ⟨1, _⟩ =>
-              simp [B, B₁, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-              nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (3 * v 0 - 5 * v 1)])).1 j t hjt
+          by_cases hσ : σ m = 0
+          · simp [hσ, B, B₀, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+            nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
+          · simp [hσ, B, B₁, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+            nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (3 * v 0 - 5 * v 1)])).1 j t hjt
       have hsqrt : Real.sqrt ((16 : ℝ) / 1) = 4 := by
         rw [show (16 : ℝ) / 1 = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
       rwa [hsqrt] at hlyap
