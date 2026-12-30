@@ -524,8 +524,11 @@ theorem rmsNormEpsDerivCLM_sub_le {d : ℕ} {ε c₀ : ℝ}
     simp only [rmsNormEpsDerivCLM, ContinuousLinearMap.smul_apply, ContinuousLinearMap.sub_apply,
       ContinuousLinearMap.id_apply, ContinuousLinearMap.smulRight_apply, innerSL_apply_apply,
       smul_eq_mul, hsz_sq]
-    rw [Real.sqrt_sq hsz_pos.le, real_inner_smul_left, smul_sub, smul_smul, smul_smul]
-    congr 2 <;> field_simp [hsz_pos.ne']
+    rw [Real.sqrt_sq hsz_pos.le, real_inner_smul_left]
+    simp only [smul_sub, smul_smul]
+    exact congrArg₂ (fun a b : Euc d => a - b)
+      (congrArg (fun c : ℝ => c • v) (by field_simp [hsz_pos.ne']))
+      (congrArg (fun c : ℝ => c • z) (by field_simp [hsz_pos.ne']; ring))
   rw [hrepr x sx rfl, hrepr y sy rfl, ← smul_sub,
     norm_smul, Real.norm_eq_abs, abs_of_pos (Real.sqrt_pos.mpr hd_pos)]
   have hinner_diff :
@@ -583,6 +586,7 @@ theorem rmsNormEpsDerivCLM_sub_le {d : ℕ} {ε c₀ : ℝ}
         have hs0_sq : s0 ^ 2 = (d : ℝ) * (c₀ ^ 2 + ε) := Real.sq_sqrt (by positivity)
         rw [hs0_sq]
         field_simp [(Real.sqrt_pos.mpr hd_pos).ne', (by positivity : c₀ ^ 2 + ε ≠ 0)]
+        rw [Real.sq_sqrt hd_pos.le]
 
 /-! ### 2. Exact Full-Stack Backpropagation (`HasDerivAt`) -/
 
@@ -2566,8 +2570,10 @@ lemma layerGrad_sub_le {T d L : ℕ} {ε M_B R_W R_δ : ℝ}
             ((mul_le_mul_of_nonneg_left
               (by
                 have hj : ‖Z' j - Z j‖ ≤ dZ := norm_le_tokMax hT (fun r => rnSeq ε X' r - rnSeq ε X r) j
-                exact (norm_sub_le _ _).trans ((add_le_add hj (hdzb i)).trans_eq (by ring)))
-              (norm_nonneg _)).trans_eq (by ring))
+                exact (norm_sub_le _ _).trans
+                  ((add_le_add hj (hdzb i)).trans_eq
+                    (by ring : dZ + (L_AB * dB + L_AZ * dZ) = dZ + L_AB * dB + L_AZ * dZ)))
+              (norm_nonneg _)).trans_eq (mul_comm _ _))
         linarith [abs_add_le (inner ℝ (c' i - c i) (Z' j - zb' i))
           (inner ℝ (c i) ((Z' j - Z j) - (zb' i - zb i)))]
       have h1 : frobNorm ((p' i j * (inner ℝ (c' i) (Z' j - zb' i) - inner ℝ (c i) (Z j - zb i))) •
@@ -2689,27 +2695,39 @@ lemma layerGrad_sub_le {T d L : ℕ} {ε M_B R_W R_δ : ℝ}
             linarith
           linarith
 
-set_option maxHeartbeats 1200000 in
-/-- **A44 Theorem 3 (Full-Stack `(β₀ / L)`-Smoothness on the Parameter Ball)**:
-For ALL `T, d, L ≥ 1`, ALL `ε > 0`, `0 < R_W < 1`, `0 ≤ M_B`, and ANY `(B, W), (B', W')` inside
-`{‖W_ℓ‖_F ≤ R_W, ‖B_ℓ‖_F ≤ M_B}` (with `‖X_{0,i}‖ ≥ √d` and `‖r‖₂ ≤ R_r`):
-`paramDist (∇B' - ∇B) (∇W' - ∇W) ≤ (smoothConst0 T d ε R_W M_B R_r / L) * paramDist (B' - B) (W' - W)`. -/
-theorem exactGrad_lipschitz_on_ball {T d L : ℕ} {ε R_W M_B R_r : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
-    (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1) (hMB : 0 ≤ M_B) (hRr : 0 ≤ R_r)
-    (X₀ YStar : Fin T → Euc d) (hX₀_lo : ∀ i : Fin T, Real.sqrt (d : ℝ) ≤ ‖X₀ i‖)
-    (B W B' W' : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R_W) (hW' : ∀ ℓ : Fin L, frobNorm (W' ℓ) ≤ R_W)
-    (hB : ∀ ℓ : Fin L, frobNorm (B ℓ) ≤ M_B) (hB' : ∀ ℓ : Fin L, frobNorm (B' ℓ) ≤ M_B)
-    (hr_le : Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B W X₀ L i - YStar i)) ≤ R_r)
-    (hr'_le : Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ L i - YStar i)) ≤ R_r) :
-    paramDist (fun ℓ => exactGradB ε B' W' X₀ YStar ℓ - exactGradB ε B W X₀ YStar ℓ)
-      (fun ℓ => exactGradW ε B' W' X₀ YStar ℓ - exactGradW ε B W X₀ YStar ℓ) ≤
-    (smoothConst0 T d ε R_W M_B R_r / (L : ℝ)) *
-      paramDist (fun ℓ => B' ℓ - B ℓ) (fun ℓ => W' ℓ - W ℓ) := by
-  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
-  have hL_pos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
-  have hc0_pos : 0 < (1 - R_W) ^ 2 := by nlinarith
+private lemma smoothConst0_spec (T d : ℕ) (ε R_W M_B R_r : ℝ) :
+    ∃ (sqd sqT Lφ1 LφZ Lφ2 L_pZ L_pB L_AZ L_AB γ_fwd C_fwd Kg γ_bk R_δ K_gB K_gZ C_δ
+       b_W c_W a_B b_B c_B : ℝ),
+      sqd = Real.sqrt (d : ℝ) ∧
+      sqT = Real.sqrt (T : ℝ) ∧
+      Lφ1 = 1 / Real.sqrt ((1 - R_W) ^ 2 + ε) ∧
+      LφZ = 2 * Lφ1 ∧
+      Lφ2 = 6 / (sqd * ((1 - R_W) ^ 2 + ε)) ∧
+      L_pZ = 4 * sqd * M_B ∧
+      L_pB = 2 * (d : ℝ) ∧
+      L_AZ = 1 + 4 * (d : ℝ) * M_B ∧
+      L_AB = 2 * (d : ℝ) * sqd ∧
+      γ_fwd = R_W * L_AZ * LφZ ∧
+      C_fwd = Real.exp γ_fwd * Real.sqrt 2 * (sqd + R_W * L_AB) ∧
+      Kg = sqT + 2 * (d : ℝ) * M_B * (1 + sqT) ∧
+      γ_bk = Lφ1 * Kg * R_W ∧
+      R_δ = Real.exp γ_bk * R_r ∧
+      K_gB = 2 * sqT * (1 + 2 * (d : ℝ) * M_B) * L_pB +
+             2 * sqT * M_B * sqd * L_AB + 4 * sqT * (d : ℝ) ∧
+      K_gZ = 2 * sqT * (1 + 2 * (d : ℝ) * M_B) * L_pZ +
+             2 * sqT * M_B * sqd * (1 + L_AZ) + 4 * sqT * sqd * M_B ∧
+      C_δ = Real.exp γ_bk * (sqT * C_fwd +
+        Real.sqrt 2 * (Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) +
+        (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * C_fwd) ∧
+      b_W = sqT * R_δ * L_AB ∧
+      c_W = sqT * sqd * C_δ + sqT * R_δ * L_AZ * LφZ * C_fwd ∧
+      a_B = 2 * (d : ℝ) * sqd * sqT * R_δ ∧
+      b_B = 2 * (d : ℝ) * sqd * sqT * R_W * R_δ * (L_AB / sqd + L_pB) ∧
+      c_B = 2 * (d : ℝ) * sqd * sqT * R_W * C_δ +
+            sqT * (d : ℝ) * R_W * R_δ * (1 + L_AZ) * LφZ * C_fwd +
+            2 * (d : ℝ) * sqd * sqT * R_W * R_δ * L_pZ * LφZ * C_fwd +
+            4 * (d : ℝ) * sqT * R_W * R_δ * LφZ * C_fwd ∧
+      smoothConst0 T d ε R_W M_B R_r = 2 * (0 + b_W + c_W + a_B + b_B + c_B) + 1 := by
   let sqd := Real.sqrt (d : ℝ)
   let sqT := Real.sqrt (T : ℝ)
   let Lφ1 := 1 / Real.sqrt ((1 - R_W) ^ 2 + ε)
@@ -2731,74 +2749,49 @@ theorem exactGrad_lipschitz_on_ball {T d L : ℕ} {ε R_W M_B R_r : ℝ}
   let C_δ := Real.exp γ_bk * (sqT * C_fwd +
     Real.sqrt 2 * (Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) +
     (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * C_fwd)
-  have hsqd_nn : 0 ≤ sqd := Real.sqrt_nonneg _
-  have hsqT_nn : 0 ≤ sqT := Real.sqrt_nonneg _
-  have hLφ1_nn : 0 ≤ Lφ1 := div_nonneg zero_le_one (Real.sqrt_nonneg _)
-  have hLφZ_nn : 0 ≤ LφZ := mul_nonneg (by norm_num) hLφ1_nn
-  have hLφ2_nn : 0 ≤ Lφ2 := div_nonneg (by norm_num) (mul_nonneg hsqd_nn (add_nonneg (sq_nonneg _) hε.le))
-  have hLpZ_nn : 0 ≤ L_pZ := mul_nonneg (mul_nonneg (by norm_num) hsqd_nn) hMB
-  have hLpB_nn : 0 ≤ L_pB := mul_nonneg (by norm_num) hd_pos.le
-  have hLAZ_nn : 0 ≤ L_AZ := add_nonneg zero_le_one (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hMB)
-  have hLAB_nn : 0 ≤ L_AB := mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn
-  have hγf_nn : 0 ≤ γ_fwd := mul_nonneg (mul_nonneg hRW_pos.le hLAZ_nn) hLφZ_nn
-  have hCf_nn : 0 ≤ C_fwd := mul_nonneg (mul_nonneg (Real.exp_pos _).le (Real.sqrt_nonneg _))
-    (add_nonneg hsqd_nn (mul_nonneg hRW_pos.le hLAB_nn))
-  have hKg_nn : 0 ≤ Kg := add_nonneg hsqT_nn (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hMB) (add_nonneg zero_le_one hsqT_nn))
-  have hγb_nn : 0 ≤ γ_bk := mul_nonneg (mul_nonneg hLφ1_nn hKg_nn) hRW_pos.le
-  have hRδ_nn : 0 ≤ R_δ := mul_nonneg (Real.exp_pos _).le hRr
-  have hKgB_nn : 0 ≤ K_gB := add_nonneg (add_nonneg
-    (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn) (add_nonneg zero_le_one (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hMB))) hLpB_nn)
-    (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn) hMB) hsqd_nn) hLAB_nn))
-    (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn) hd_pos.le)
-  have hKgZ_nn : 0 ≤ K_gZ := add_nonneg (add_nonneg
-    (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn) (add_nonneg zero_le_one (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hMB))) hLpZ_nn)
-    (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn) hMB) hsqd_nn) (add_nonneg zero_le_one hLAZ_nn)))
-    (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn) hsqd_nn) hMB)
-  have hCδ_nn : 0 ≤ C_δ := mul_nonneg (Real.exp_pos _).le (add_nonneg (add_nonneg
-    (mul_nonneg hsqT_nn hCf_nn)
-    (mul_nonneg (Real.sqrt_nonneg _) (add_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hKg_nn) hRδ_nn)
-      (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgB_nn))))
-    (mul_nonneg (add_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLφ2_nn hKg_nn) hRW_pos.le) hRδ_nn)
-      (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgZ_nn) hLφZ_nn)) hCf_nn))
+  let b_W := sqT * R_δ * L_AB
+  let c_W := sqT * sqd * C_δ + sqT * R_δ * L_AZ * LφZ * C_fwd
+  let a_B := 2 * (d : ℝ) * sqd * sqT * R_δ
+  let b_B := 2 * (d : ℝ) * sqd * sqT * R_W * R_δ * (L_AB / sqd + L_pB)
+  let c_B := 2 * (d : ℝ) * sqd * sqT * R_W * C_δ +
+             sqT * (d : ℝ) * R_W * R_δ * (1 + L_AZ) * LφZ * C_fwd +
+             2 * (d : ℝ) * sqd * sqT * R_W * R_δ * L_pZ * LφZ * C_fwd +
+             4 * (d : ℝ) * sqT * R_W * R_δ * LφZ * C_fwd
+  exact ⟨sqd, sqT, Lφ1, LφZ, Lφ2, L_pZ, L_pB, L_AZ, L_AB, γ_fwd, C_fwd, Kg, γ_bk, R_δ, K_gB, K_gZ, C_δ,
+    b_W, c_W, a_B, b_B, c_B,
+    rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
+    rfl, rfl, rfl, rfl, rfl, by unfold smoothConst0; rfl⟩
+
+private lemma exactGrad_fwd_diff_le {T d L : ℕ} {ε R_W M_B : ℝ}
+    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
+    (hRW_pos : 0 < R_W) (hMB : 0 ≤ M_B)
+    (sqd LφZ L_AZ L_AB γ_fwd C_fwd : ℝ)
+    (hsqd : sqd = Real.sqrt (d : ℝ))
+    (hLAZ : L_AZ = 1 + 4 * (d : ℝ) * M_B)
+    (hLAB : L_AB = 2 * (d : ℝ) * sqd)
+    (hγf : γ_fwd = R_W * L_AZ * LφZ)
+    (hCf : C_fwd = Real.exp γ_fwd * Real.sqrt 2 * (sqd + R_W * L_AB))
+    (hsqd_nn : 0 ≤ sqd) (hLφZ_nn : 0 ≤ LφZ) (hLAZ_nn : 0 ≤ L_AZ) (hLAB_nn : 0 ≤ L_AB)
+    (hγf_nn : 0 ≤ γ_fwd)
+    (X₀ : Fin T → Euc d)
+    (B W B' W' : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R_W)
+    (hB : ∀ ℓ : Fin L, frobNorm (B ℓ) ≤ M_B)
+    (hZ_diff_le : ∀ k ≤ L,
+      tokMax hT (fun j => rnSeq ε (preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k) j -
+        rnSeq ε (preNormAttnState ε (1 / (L : ℝ)) B W X₀ k) j) ≤
+      LφZ * tokMax hT (fun j => preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k j -
+        preNormAttnState ε (1 / (L : ℝ)) B W X₀ k j)) :
+    ∀ k ≤ L,
+      tokMax hT (fun i => preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k i -
+        preNormAttnState ε (1 / (L : ℝ)) B W X₀ k i) ≤
+      (C_fwd / Real.sqrt (L : ℝ)) * paramDist (fun ℓ => B' ℓ - B ℓ) (fun ℓ => W' ℓ - W ℓ) := by
+  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
+  have hL_pos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
   let ΔB : Fin L → Matrix (Fin d) (Fin d) ℝ := fun ℓ => B' ℓ - B ℓ
   let ΔW : Fin L → Matrix (Fin d) (Fin d) ℝ := fun ℓ => W' ℓ - W ℓ
-  set D := paramDist ΔB ΔW
-  have hD_nn : 0 ≤ D := Real.sqrt_nonneg _
   let X := preNormAttnState ε (1 / (L : ℝ)) B W X₀
   let X' := preNormAttnState ε (1 / (L : ℝ)) B' W' X₀
-  let δ := deltaAt ε B W X₀ YStar
-  let δ' := deltaAt ε B' W' X₀ YStar
-  have hX_lo : ∀ k ≤ L, ∀ i : Fin T, (1 - R_W) * sqd ≤ ‖X k i‖ := fun k hk i => by
-    have hd0 := preNormAttnState_drift_le hT hd hL hε hRW_pos.le B W hW X₀ k hk
-    have hkL : (k : ℝ) / (L : ℝ) ≤ 1 := (div_le_one hL_pos).mpr (by exact_mod_cast hk)
-    have hdi : ‖X k i - X₀ i‖ ≤ R_W * sqd := ((norm_le_tokMax hT _ i).trans hd0).trans (by
-      calc ((k : ℝ) / (L : ℝ)) * R_W * sqd ≤ 1 * R_W * sqd :=
-            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hkL hRW_pos.le) (Real.sqrt_nonneg _)
-        _ = R_W * sqd := by ring)
-    have htri := norm_sub_norm_le (X₀ i) (X₀ i - X k i)
-    rw [sub_sub_cancel, norm_sub_rev] at htri; linarith [hX₀_lo i]
-  have hX'_lo : ∀ k ≤ L, ∀ i : Fin T, (1 - R_W) * sqd ≤ ‖X' k i‖ := fun k hk i => by
-    have hd0 := preNormAttnState_drift_le hT hd hL hε hRW_pos.le B' W' hW' X₀ k hk
-    have hkL : (k : ℝ) / (L : ℝ) ≤ 1 := (div_le_one hL_pos).mpr (by exact_mod_cast hk)
-    have hdi : ‖X' k i - X₀ i‖ ≤ R_W * sqd := ((norm_le_tokMax hT _ i).trans hd0).trans (by
-      calc ((k : ℝ) / (L : ℝ)) * R_W * sqd ≤ 1 * R_W * sqd :=
-            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hkL hRW_pos.le) (Real.sqrt_nonneg _)
-        _ = R_W * sqd := by ring)
-    have htri := norm_sub_norm_le (X₀ i) (X₀ i - X' k i)
-    rw [sub_sub_cancel, norm_sub_rev] at htri; linarith [hX₀_lo i]
-  have hZ_diff_le : ∀ k ≤ L, tokMax hT (fun j => rnSeq ε (X' k) j - rnSeq ε (X k) j) ≤
-      LφZ * tokMax hT (fun j => X' k j - X k j) := fun k hk => by
-    rw [tokMax_le_iff]; intro j
-    have h1 : (1 - R_W) ^ 2 * (d : ℝ) ≤ ‖X k j‖ ^ 2 := by
-      have := pow_le_pow_left₀ (mul_nonneg (by linarith) (Real.sqrt_nonneg _)) (hX_lo k hk j) 2
-      rwa [mul_pow, Real.sq_sqrt hd_pos.le] at this
-    have h2 : (1 - R_W) ^ 2 * (d : ℝ) ≤ ‖X' k j‖ ^ 2 := by
-      have := pow_le_pow_left₀ (mul_nonneg (by linarith) (Real.sqrt_nonneg _)) (hX'_lo k hk j) 2
-      rwa [mul_pow, Real.sq_sqrt hd_pos.le] at this
-    have hlip := norm_rmsNormEps_sub_le_two hd hε hc0_pos h1 h2
-    rw [show 2 / Real.sqrt ((1 - R_W) ^ 2 + ε) = LφZ by dsimp only [LφZ, Lφ1]; ring] at hlip
-    exact hlip.trans (mul_le_mul_of_nonneg_left (norm_le_tokMax hT _ j) (by dsimp only [LφZ, Lφ1]; positivity))
-  -- 1. Forward difference: `tokMax (X' k - X k) ≤ (C_fwd / √L) * D`
   have hfwd_sum : ∀ k ≤ L,
       tokMax hT (fun i => X' k i - X k i) ≤
         (1 + γ_fwd / (L : ℝ)) ^ k * ((1 / (L : ℝ)) *
@@ -2820,46 +2813,40 @@ theorem exactGrad_lipschitz_on_ball {T d L : ℕ} {ε R_W M_B R_r : ℝ}
           dsimp only [X, X', ΔW]; rw [preNormAttnState.eq_2, preNormAttnState.eq_2, dif_pos hk_lt, dif_pos hk_lt]
           dsimp only [attnOut]
           rw [matCLM_sub, ContinuousLinearMap.sub_apply, map_sub, map_sub, smul_sub]
-          have : matCLM (W' idx) (attnAvg (B' idx) (rnSeq ε (X' k)) i) -
-              matCLM (W idx) (attnAvg (B idx) (rnSeq ε (X k)) i) =
-              (matCLM (W' idx) (attnAvg (B' idx) (rnSeq ε (X' k)) i) -
-                matCLM (W idx) (attnAvg (B' idx) (rnSeq ε (X' k)) i)) +
-              (matCLM (W idx) (attnAvg (B' idx) (rnSeq ε (X' k)) i) -
-                matCLM (W idx) (attnAvg (B idx) (rnSeq ε (X' k)) i)) +
-              (matCLM (W idx) (attnAvg (B idx) (rnSeq ε (X' k)) i) -
-                matCLM (W idx) (attnAvg (B idx) (rnSeq ε (X k)) i)) := by abel
           simp only [smul_add]; abel
         rw [heq]
-        have h1 : ‖matCLM (ΔW idx) (attnAvg (B' idx) (rnSeq ε (X' k)) i)‖ ≤ sqd * frobNorm (ΔW idx) :=
-          (ContinuousLinearMap.le_opNorm _ _).trans
+        have h1 : ‖matCLM (ΔW idx) (attnAvg (B' idx) (rnSeq ε (X' k)) i)‖ ≤ sqd * frobNorm (ΔW idx) := by
+          rw [hsqd]
+          exact (ContinuousLinearMap.le_opNorm _ _).trans
             ((mul_le_mul (matCLM_opNorm_le_frobNorm _)
               (norm_attnAvg_le_of_tokMax hT (B' idx) _ (tokMax_rnSeq_le hT hd hε _) i)
-              (norm_nonneg _) (M31.frobNorm_nonneg _)).trans_eq (by ring))
+              (norm_nonneg _) (M31.frobNorm_nonneg _)).trans_eq (mul_comm _ _))
         have h2 : ‖matCLM (W idx) (attnAvg (B' idx) (rnSeq ε (X' k)) i - attnAvg (B idx) (rnSeq ε (X' k)) i)‖ ≤
-            R_W * L_AB * frobNorm (ΔB idx) :=
-          (ContinuousLinearMap.le_opNorm _ _).trans
+            R_W * L_AB * frobNorm (ΔB idx) := by
+          rw [hLAB, hsqd]
+          exact (ContinuousLinearMap.le_opNorm _ _).trans
             ((mul_le_mul ((matCLM_opNorm_le_frobNorm _).trans (hW idx))
               (norm_attnAvg_sub_B_le hT hd (B idx) (B' idx) _ (tokMax_rnSeq_le hT hd hε _) i)
-              (norm_nonneg _) hRW_pos.le).trans_eq (by dsimp only [L_AB]; ring))
+              (norm_nonneg _) hRW_pos.le).trans_eq (by ring))
         have h3 : ‖matCLM (W idx) (attnAvg (B idx) (rnSeq ε (X' k)) i - attnAvg (B idx) (rnSeq ε (X k)) i)‖ ≤
             γ_fwd * tokMax hT (fun j => X' k j - X k j) := by
           have ha := attnAvg_tokMax_lip hT (B idx) (rnSeq ε (X k)) (rnSeq ε (X' k))
             (Real.sqrt_nonneg _) (tokMax_rnSeq_le hT hd hε _) (tokMax_rnSeq_le hT hd hε _) i
           rw [Real.sq_sqrt hd_pos.le] at ha
-          have ha' := ha.trans (mul_le_mul_of_nonneg_right
-            (by dsimp only [L_AZ]; nlinarith [hB idx, hd_pos]) (tokMax_nonneg hT _))
-          have ha'' := ha'.trans (mul_le_mul_of_nonneg_left (hZ_diff_le k hk_lt.le) (by dsimp only [L_AZ]; positivity))
+          have hcoef : 1 + 4 * (d : ℝ) * frobNorm (B idx) ≤ L_AZ := by
+            rw [hLAZ]; nlinarith [hB idx, hd_pos]
+          have ha' := ha.trans (mul_le_mul_of_nonneg_right hcoef (tokMax_nonneg hT _))
+          have ha'' := ha'.trans (mul_le_mul_of_nonneg_left (hZ_diff_le k hk_lt.le) hLAZ_nn)
           exact (ContinuousLinearMap.le_opNorm _ _).trans
             ((mul_le_mul ((matCLM_opNorm_le_frobNorm _).trans (hW idx)) ha''
-              (norm_nonneg _) hRW_pos.le).trans_eq (by dsimp only [γ_fwd]; ring))
+              (norm_nonneg _) hRW_pos.le).trans_eq (by rw [hγf]; ring))
         have htri := norm_add_le (X' k i - X k i) _
         rw [norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos one_pos hL_pos)] at htri
         have htri2 := (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
         have hbase := norm_le_tokMax hT (fun j => X' k j - X k j) i
         have hmul := mul_le_mul_of_nonneg_left (htri2.trans (add_le_add (add_le_add h1 h2) h3))
-          (by positivity : 0 ≤ 1 / (L : ℝ))
-        linarith
-      have hge1 : 1 ≤ (1 + γ_fwd / (L : ℝ)) ^ (k + 1) := one_le_pow₀ (by dsimp only [γ_fwd, L_AZ, LφZ, Lφ1]; positivity)
+          (div_nonneg zero_le_one hL_pos.le)
+        linarith only [htri, hbase, hmul]
       have hsplit : (∑ j : Fin L, if j.val < k + 1 then (sqd * frobNorm (ΔW j) + R_W * L_AB * frobNorm (ΔB j)) else 0) =
           (∑ j : Fin L, if j.val < k then (sqd * frobNorm (ΔW j) + R_W * L_AB * frobNorm (ΔB j)) else 0) +
           (sqd * frobNorm (ΔW idx) + R_W * L_AB * frobNorm (ΔB idx)) := by
@@ -2881,10 +2868,8 @@ theorem exactGrad_lipschitz_on_ball {T d L : ℕ} {ε R_W M_B R_r : ℝ}
         mul_nonneg (div_nonneg zero_le_one hL_pos.le)
           (add_nonneg (mul_nonneg hsqd_nn (M31.frobNorm_nonneg _))
             (mul_nonneg (mul_nonneg hRW_pos.le hLAB_nn) (M31.frobNorm_nonneg _)))
-      have hpow_mul : (1 + γ_fwd / (L : ℝ)) * (1 + γ_fwd / (L : ℝ)) ^ k = (1 + γ_fwd / (L : ℝ)) ^ (k + 1) := by
-        rw [pow_succ']
       have h1_le : (1 : ℝ) ≤ (1 + γ_fwd / (L : ℝ)) ^ (k + 1) :=
-        one_le_pow₀ (by linarith only [div_nonneg hγf_nn hL_pos.le])
+        one_le_pow₀ (le_add_of_nonneg_right (div_nonneg hγf_nn hL_pos.le))
       rw [hsplit]
       calc _ ≤ (1 + γ_fwd / (L : ℝ)) * ((1 + γ_fwd / (L : ℝ)) ^ k *
                 ((1 / (L : ℝ)) * ∑ j : Fin L, if j.val < k then (sqd * frobNorm (ΔW j) + R_W * L_AB * frobNorm (ΔB j)) else 0)) +
@@ -2893,59 +2878,119 @@ theorem exactGrad_lipschitz_on_ball {T d L : ℕ} {ε R_W M_B R_r : ℝ}
               ((1 / (L : ℝ)) * ∑ j : Fin L, if j.val < k then (sqd * frobNorm (ΔW j) + R_W * L_AB * frobNorm (ΔB j)) else 0) +
               (1 + γ_fwd / (L : ℝ)) ^ (k + 1) *
               ((1 / (L : ℝ)) * (sqd * frobNorm (ΔW idx) + R_W * L_AB * frobNorm (ΔB idx))) := by
-            have heq_l : (1 + γ_fwd / (L : ℝ)) * ((1 + γ_fwd / (L : ℝ)) ^ k *
-                ((1 / (L : ℝ)) * ∑ j : Fin L, if j.val < k then (sqd * frobNorm (ΔW j) + R_W * L_AB * frobNorm (ΔB j)) else 0)) =
-                (1 + γ_fwd / (L : ℝ)) ^ (k + 1) *
-                ((1 / (L : ℝ)) * ∑ j : Fin L, if j.val < k then (sqd * frobNorm (ΔW j) + R_W * L_AB * frobNorm (ΔB j)) else 0) := by
-              rw [← mul_assoc, hpow_mul]
-            rw [heq_l]
+            rw [← mul_assoc, ← pow_succ']
             exact add_le_add_left (by simpa only [one_mul] using mul_le_mul_of_nonneg_right h1_le hnn) _
         _ = _ := by ring
-  have hfwd_le : ∀ k ≤ L, tokMax hT (fun i => X' k i - X k i) ≤ (C_fwd / Real.sqrt (L : ℝ)) * D := fun k hk => by
-    have hexp : (1 + γ_fwd / (L : ℝ)) ^ k ≤ Real.exp γ_fwd := by
-      calc (1 + γ_fwd / (L : ℝ)) ^ k
-          ≤ (Real.exp (γ_fwd / (L : ℝ))) ^ k :=
-            pow_le_pow_left₀ (by dsimp only [γ_fwd, L_AZ, LφZ, Lφ1]; positivity)
-              (by linarith [Real.add_one_le_exp (γ_fwd / (L : ℝ))]) k
-        _ = Real.exp ((k : ℝ) * (γ_fwd / (L : ℝ))) := (Real.exp_nat_mul _ k).symm
-        _ ≤ Real.exp γ_fwd := Real.exp_le_exp.mpr (by
-            have hle : (k : ℝ) ≤ (L : ℝ) := by exact_mod_cast hk
-            calc (k : ℝ) * (γ_fwd / (L : ℝ)) = ((k : ℝ) / (L : ℝ)) * γ_fwd := by ring
-              _ ≤ 1 * γ_fwd := mul_le_mul_of_nonneg_right ((div_le_one hL_pos).mpr hle)
-                  (by dsimp only [γ_fwd, L_AZ, LφZ, Lφ1]; positivity)
-              _ = γ_fwd := one_mul _)
-    have hsum_bd : ∑ j : Fin L, (if j.val < k then (sqd * frobNorm (ΔW j) + R_W * L_AB * frobNorm (ΔB j)) else 0) ≤
-        (sqd + R_W * L_AB) * (Real.sqrt (2 * (L : ℝ)) * D) := by
-      calc _ ≤ ∑ j : Fin L, (sqd * frobNorm (ΔW j) + R_W * L_AB * frobNorm (ΔB j)) :=
-            Finset.sum_le_sum fun j _ => by split_ifs; exact le_rfl; dsimp only [L_AB]; positivity
-        _ ≤ ∑ j : Fin L, (sqd + R_W * L_AB) * (frobNorm (ΔB j) + frobNorm (ΔW j)) :=
-            Finset.sum_le_sum fun j _ => by
-              have h1 := M31.frobNorm_nonneg (ΔB j); have h2 := M31.frobNorm_nonneg (ΔW j)
-              have h3 : 0 ≤ R_W * L_AB := by dsimp only [L_AB]; positivity
-              nlinarith [Real.sqrt_nonneg (d : ℝ)]
-        _ = (sqd + R_W * L_AB) * ∑ j : Fin L, (frobNorm (ΔB j) + frobNorm (ΔW j)) := (Finset.mul_sum _ _ _).symm
-        _ ≤ (sqd + R_W * L_AB) * (Real.sqrt (2 * (L : ℝ)) * D) :=
-            mul_le_mul_of_nonneg_left (sum_frobNorm_le_sqrt_L_paramDist ΔB ΔW) (by dsimp only [L_AB]; positivity)
-    calc tokMax hT (fun i => X' k i - X k i)
-        ≤ Real.exp γ_fwd * ((1 / (L : ℝ)) * ((sqd + R_W * L_AB) * (Real.sqrt (2 * (L : ℝ)) * D))) :=
-          (hfwd_sum k hk).trans (mul_le_mul hexp
-            (mul_le_mul_of_nonneg_left hsum_bd (by positivity))
-            (mul_nonneg (by positivity) (Finset.sum_nonneg fun j _ => by split_ifs; dsimp only [L_AB]; positivity; exact le_rfl))
-            (Real.exp_pos _).le)
-      _ = (C_fwd / Real.sqrt (L : ℝ)) * D := by
-          dsimp only [C_fwd]; rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
-          have hLsq : Real.sqrt (L : ℝ) * Real.sqrt (L : ℝ) = (L : ℝ) := Real.mul_self_sqrt hL_pos.le
-          field_simp [(Real.sqrt_pos.mpr hL_pos).ne']
-          nlinarith [hLsq]
-  -- 2. Backward cotangent bounds and difference: `‖δ' k - δ k‖₂ ≤ (C_δ / √L) * D`
-  have hδ_bd : ∀ k ≤ L, Real.sqrt (tokNormSq (δ k)) ≤ R_δ := fun k hk =>
-    (backprop_delta_bounds hT hd hL hε hRW_pos.le hRW_lt hMB (Nat.cast_nonneg T) B W X₀ YStar
-      hB hW (fun j hj i => hX_lo j hj.le i) (fun ℓ => colMaxProb_le_T hT _ _) k hk).1.trans
-      (mul_le_mul_of_nonneg_left hr_le (Real.exp_pos _).le)
-  have hδ'_bd : ∀ k ≤ L, Real.sqrt (tokNormSq (δ' k)) ≤ R_δ := fun k hk =>
-    (backprop_delta_bounds hT hd hL hε hRW_pos.le hRW_lt hMB (Nat.cast_nonneg T) B' W' X₀ YStar
-      hB' hW' (fun j hj i => hX'_lo j hj.le i) (fun ℓ => colMaxProb_le_T hT _ _) k hk).1.trans
-      (mul_le_mul_of_nonneg_left hr'_le (Real.exp_pos _).le)
+  intro k hk
+  have hexp : (1 + γ_fwd / (L : ℝ)) ^ k ≤ Real.exp γ_fwd := by
+    calc (1 + γ_fwd / (L : ℝ)) ^ k
+        ≤ (Real.exp (γ_fwd / (L : ℝ))) ^ k :=
+          pow_le_pow_left₀ (add_nonneg zero_le_one (div_nonneg hγf_nn hL_pos.le))
+            (by linarith only [Real.add_one_le_exp (γ_fwd / (L : ℝ))]) k
+      _ = Real.exp ((k : ℝ) * (γ_fwd / (L : ℝ))) := (Real.exp_nat_mul _ k).symm
+      _ ≤ Real.exp γ_fwd := Real.exp_le_exp.mpr (by
+          have hle : (k : ℝ) ≤ (L : ℝ) := by exact_mod_cast hk
+          calc (k : ℝ) * (γ_fwd / (L : ℝ)) = ((k : ℝ) / (L : ℝ)) * γ_fwd := by ring
+            _ ≤ 1 * γ_fwd := mul_le_mul_of_nonneg_right ((div_le_one hL_pos).mpr hle) hγf_nn
+            _ = γ_fwd := one_mul _)
+  have hsum_bd : ∑ j : Fin L, (if j.val < k then (sqd * frobNorm (ΔW j) + R_W * L_AB * frobNorm (ΔB j)) else 0) ≤
+      (sqd + R_W * L_AB) * (Real.sqrt (2 * (L : ℝ)) * paramDist ΔB ΔW) := by
+    calc _ ≤ ∑ j : Fin L, (sqd * frobNorm (ΔW j) + R_W * L_AB * frobNorm (ΔB j)) :=
+          Finset.sum_le_sum fun j _ => by
+            split_ifs
+            · exact le_rfl
+            · exact add_nonneg (mul_nonneg hsqd_nn (M31.frobNorm_nonneg _))
+                (mul_nonneg (mul_nonneg hRW_pos.le hLAB_nn) (M31.frobNorm_nonneg _))
+      _ ≤ ∑ j : Fin L, (sqd + R_W * L_AB) * (frobNorm (ΔB j) + frobNorm (ΔW j)) :=
+          Finset.sum_le_sum fun j _ => by
+            have h1 := M31.frobNorm_nonneg (ΔB j); have h2 := M31.frobNorm_nonneg (ΔW j)
+            have h3 : 0 ≤ R_W * L_AB := mul_nonneg hRW_pos.le hLAB_nn
+            nlinarith only [h1, h2, h3, hsqd_nn]
+      _ = (sqd + R_W * L_AB) * ∑ j : Fin L, (frobNorm (ΔB j) + frobNorm (ΔW j)) := (Finset.mul_sum _ _ _).symm
+      _ ≤ (sqd + R_W * L_AB) * (Real.sqrt (2 * (L : ℝ)) * paramDist ΔB ΔW) :=
+          mul_le_mul_of_nonneg_left (sum_frobNorm_le_sqrt_L_paramDist ΔB ΔW)
+            (add_nonneg hsqd_nn (mul_nonneg hRW_pos.le hLAB_nn))
+  calc tokMax hT (fun i => X' k i - X k i)
+      ≤ Real.exp γ_fwd * ((1 / (L : ℝ)) * ((sqd + R_W * L_AB) * (Real.sqrt (2 * (L : ℝ)) * paramDist ΔB ΔW))) :=
+        (hfwd_sum k hk).trans (mul_le_mul hexp
+          (mul_le_mul_of_nonneg_left hsum_bd (div_nonneg zero_le_one hL_pos.le))
+          (mul_nonneg (div_nonneg zero_le_one hL_pos.le) (Finset.sum_nonneg fun j _ => by
+            split_ifs
+            · exact add_nonneg (mul_nonneg hsqd_nn (M31.frobNorm_nonneg _))
+                (mul_nonneg (mul_nonneg hRW_pos.le hLAB_nn) (M31.frobNorm_nonneg _))
+            · exact le_rfl))
+          (Real.exp_pos _).le)
+    _ = (C_fwd / Real.sqrt (L : ℝ)) * paramDist ΔB ΔW := by
+        rw [hCf, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
+        have hLsq : Real.sqrt (L : ℝ) * Real.sqrt (L : ℝ) = (L : ℝ) := Real.mul_self_sqrt hL_pos.le
+        field_simp [(Real.sqrt_pos.mpr hL_pos).ne']
+        nlinarith only [hLsq]
+
+set_option maxHeartbeats 400000 in
+private lemma exactGrad_bwd_diff_le {T d L : ℕ} {ε R_W M_B R_r : ℝ}
+    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
+    (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1) (hMB : 0 ≤ M_B) (hRr : 0 ≤ R_r)
+    (sqd sqT Lφ1 LφZ Lφ2 L_pZ L_pB L_AZ L_AB C_fwd Kg γ_bk R_δ K_gB K_gZ C_δ : ℝ)
+    (hsqd : sqd = Real.sqrt (d : ℝ))
+    (hsqT : sqT = Real.sqrt (T : ℝ))
+    (hLφ1 : Lφ1 = 1 / Real.sqrt ((1 - R_W) ^ 2 + ε))
+    (hLφ2 : Lφ2 = 6 / (sqd * ((1 - R_W) ^ 2 + ε)))
+    (hLpZ : L_pZ = 4 * sqd * M_B)
+    (hLpB : L_pB = 2 * (d : ℝ))
+    (hLAZ : L_AZ = 1 + 4 * (d : ℝ) * M_B)
+    (hLAB : L_AB = 2 * (d : ℝ) * sqd)
+    (hKg : Kg = sqT + 2 * (d : ℝ) * M_B * (1 + sqT))
+    (hγb : γ_bk = Lφ1 * Kg * R_W)
+    (hKgB : K_gB = 2 * sqT * (1 + 2 * (d : ℝ) * M_B) * L_pB +
+            2 * sqT * M_B * sqd * L_AB + 4 * sqT * (d : ℝ))
+    (hKgZ : K_gZ = 2 * sqT * (1 + 2 * (d : ℝ) * M_B) * L_pZ +
+            2 * sqT * M_B * sqd * (1 + L_AZ) + 4 * sqT * sqd * M_B)
+    (hCδ : C_δ = Real.exp γ_bk * (sqT * C_fwd +
+      Real.sqrt 2 * (Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) +
+      (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * C_fwd))
+    (hsqd_nn : 0 ≤ sqd) (hsqT_nn : 0 ≤ sqT) (hLφ1_nn : 0 ≤ Lφ1) (hLφZ_nn : 0 ≤ LφZ)
+    (hLφ2_nn : 0 ≤ Lφ2) (hCf_nn : 0 ≤ C_fwd) (hKg_nn : 0 ≤ Kg) (hγb_nn : 0 ≤ γ_bk)
+    (hRδ_nn : 0 ≤ R_δ) (hKgB_nn : 0 ≤ K_gB) (hKgZ_nn : 0 ≤ K_gZ)
+    (X₀ YStar : Fin T → Euc d)
+    (B W B' W' : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R_W) (hW' : ∀ ℓ : Fin L, frobNorm (W' ℓ) ≤ R_W)
+    (hB : ∀ ℓ : Fin L, frobNorm (B ℓ) ≤ M_B) (hB' : ∀ ℓ : Fin L, frobNorm (B' ℓ) ≤ M_B)
+    (hX_lo : ∀ k ≤ L, ∀ i : Fin T, (1 - R_W) * sqd ≤ ‖preNormAttnState ε (1 / (L : ℝ)) B W X₀ k i‖)
+    (hX'_lo : ∀ k ≤ L, ∀ i : Fin T, (1 - R_W) * sqd ≤ ‖preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k i‖)
+    (hZ_diff_le : ∀ k ≤ L,
+      tokMax hT (fun j => rnSeq ε (preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k) j -
+        rnSeq ε (preNormAttnState ε (1 / (L : ℝ)) B W X₀ k) j) ≤
+      LφZ * tokMax hT (fun j => preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k j -
+        preNormAttnState ε (1 / (L : ℝ)) B W X₀ k j))
+    (hfwd_le : ∀ k ≤ L,
+      tokMax hT (fun i => preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k i -
+        preNormAttnState ε (1 / (L : ℝ)) B W X₀ k i) ≤
+      (C_fwd / Real.sqrt (L : ℝ)) * paramDist (fun ℓ => B' ℓ - B ℓ) (fun ℓ => W' ℓ - W ℓ))
+    (hδ_bd : ∀ k ≤ L, Real.sqrt (tokNormSq (deltaAt ε B W X₀ YStar k)) ≤ R_δ)
+    (hδ'_bd : ∀ k ≤ L, Real.sqrt (tokNormSq (deltaAt ε B' W' X₀ YStar k)) ≤ R_δ) :
+    ∀ k ≤ L,
+      Real.sqrt (tokNormSq (fun i => deltaAt ε B' W' X₀ YStar k i - deltaAt ε B W X₀ YStar k i)) ≤
+      (C_δ / Real.sqrt (L : ℝ)) * paramDist (fun ℓ => B' ℓ - B ℓ) (fun ℓ => W' ℓ - W ℓ) := by
+  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
+  have hL_pos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
+  let ΔB : Fin L → Matrix (Fin d) (Fin d) ℝ := fun ℓ => B' ℓ - B ℓ
+  let ΔW : Fin L → Matrix (Fin d) (Fin d) ℝ := fun ℓ => W' ℓ - W ℓ
+  set D := paramDist ΔB ΔW
+  have hD_nn : 0 ≤ D := Real.sqrt_nonneg _
+  let X := preNormAttnState ε (1 / (L : ℝ)) B W X₀
+  let X' := preNormAttnState ε (1 / (L : ℝ)) B' W' X₀
+  let δ := deltaAt ε B W X₀ YStar
+  let δ' := deltaAt ε B' W' X₀ YStar
+  have hterm_nn : ∀ j : Fin L, 0 ≤
+      (Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB j) + frobNorm (ΔW j)) +
+      (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D := fun j =>
+    add_nonneg
+      (mul_nonneg (add_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hKg_nn) hRδ_nn)
+        (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgB_nn))
+        (add_nonneg (M31.frobNorm_nonneg _) (M31.frobNorm_nonneg _)))
+      (mul_nonneg (mul_nonneg (add_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLφ2_nn hKg_nn) hRW_pos.le) hRδ_nn)
+        (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgZ_nn) hLφZ_nn))
+        (div_nonneg hCf_nn (Real.sqrt_nonneg _))) hD_nn)
   have hbk_sum : ∀ s ≤ L,
       Real.sqrt (tokNormSq (fun i => δ' (L - s) i - δ (L - s) i)) ≤
         (1 + γ_bk / (L : ℝ)) ^ s * (sqT * (C_fwd / Real.sqrt (L : ℝ)) * D +
@@ -2961,22 +3006,16 @@ theorem exactGrad_lipschitz_on_ball {T d L : ℕ} {ε R_W M_B R_r : ℝ}
       have hsub : (fun i => (X' L i - YStar i) - (X L i - YStar i)) = fun i => X' L i - X L i := by
         funext i; abel
       rw [hsub]
-      have h1 := (sqrt_tokNormSq_le_sqrt_T_mul_tokMax hT _).trans
-        (mul_le_mul_of_nonneg_left (hfwd_le L le_rfl) (Real.sqrt_nonneg _))
+      have h1 : Real.sqrt (tokNormSq (fun i => X' L i - X L i)) ≤ sqT * ((C_fwd / Real.sqrt (L : ℝ)) * D) := by
+        rw [hsqT]
+        exact (sqrt_tokNormSq_le_sqrt_T_mul_tokMax hT _).trans
+          (mul_le_mul_of_nonneg_left (hfwd_le L le_rfl) (Real.sqrt_nonneg _))
       have hnn : 0 ≤ (1 / (L : ℝ)) * ∑ j : Fin L, if L ≤ j.val then
           ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB j) + frobNorm (ΔW j)) +
            (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D) else 0 :=
         mul_nonneg (div_nonneg zero_le_one hL_pos.le) (Finset.sum_nonneg fun j _ => by
-          split_ifs
-          · exact add_nonneg
-              (mul_nonneg (add_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hKg_nn) hRδ_nn)
-                (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgB_nn))
-                (add_nonneg (M31.frobNorm_nonneg _) (M31.frobNorm_nonneg _)))
-              (mul_nonneg (mul_nonneg (add_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLφ2_nn hKg_nn) hRW_pos.le) hRδ_nn)
-                (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgZ_nn) hLφZ_nn))
-                (div_nonneg hCf_nn (Real.sqrt_nonneg _))) hD_nn)
-          · exact le_rfl)
-      linarith
+          split_ifs; · exact hterm_nn j; · exact le_rfl)
+      linarith only [h1, hnn]
     | succ s ih =>
       have hk : L - (s + 1) < L := by omega
       let k := L - (s + 1)
@@ -3006,37 +3045,49 @@ theorem exactGrad_lipschitz_on_ball {T d L : ℕ} {ε R_W M_B R_r : ℝ}
                 (rmsNormEpsDerivCLM ε (X' k i) (g i) - rmsNormEpsDerivCLM ε (X k i) (g i)) := by
             funext i; rw [map_sub]; abel
           rw [hs2]
-          have h1 := sqrt_tokNormSq_le_of_norm_le _ (fun i => g' i - g i) (by dsimp only [Lφ1]; positivity) fun i => by
+          have h1 := sqrt_tokNormSq_le_of_norm_le _ (fun i => g' i - g i) hLφ1_nn fun i => by
             have hxsq : (1 - R_W) ^ 2 * (d : ℝ) ≤ ‖X' k i‖ ^ 2 := by
-              have := pow_le_pow_left₀ (mul_nonneg (by linarith) (Real.sqrt_nonneg _)) (hX'_lo k hk.le i) 2
-              rwa [mul_pow, Real.sq_sqrt hd_pos.le] at this
+              have := pow_le_pow_left₀ (mul_nonneg (by linarith only [hRW_lt]) hsqd_nn) (hX'_lo k hk.le i) 2
+              rw [mul_pow, hsqd, Real.sq_sqrt hd_pos.le] at this; exact this
+            rw [hLφ1]
             exact (ContinuousLinearMap.le_opNorm _ _).trans
-              (mul_le_mul_of_nonneg_right (rmsNormEpsDerivCLM_opNorm_le_div hd hε (by linarith) hxsq) (norm_nonneg _))
-          have h2 := sqrt_tokNormSq_le_of_norm_le _ g (by dsimp only [Lφ2]; positivity : 0 ≤ Lφ2 * tokMax hT (fun j => X' k j - X k j)) fun i => by
+              (mul_le_mul_of_nonneg_right (rmsNormEpsDerivCLM_opNorm_le_div hd hε (by linarith only [hRW_lt]) hxsq) (norm_nonneg _))
+          have h2 := sqrt_tokNormSq_le_of_norm_le _ g (mul_nonneg hLφ2_nn (tokMax_nonneg hT _)) fun i => by
             have hxsq : (1 - R_W) ^ 2 * (d : ℝ) ≤ ‖X k i‖ ^ 2 := by
-              have := pow_le_pow_left₀ (mul_nonneg (by linarith) (Real.sqrt_nonneg _)) (hX_lo k hk.le i) 2
-              rwa [mul_pow, Real.sq_sqrt hd_pos.le] at this
+              have := pow_le_pow_left₀ (mul_nonneg (by linarith only [hRW_lt]) hsqd_nn) (hX_lo k hk.le i) 2
+              rw [mul_pow, hsqd, Real.sq_sqrt hd_pos.le] at this; exact this
             have hxsq' : (1 - R_W) ^ 2 * (d : ℝ) ≤ ‖X' k i‖ ^ 2 := by
-              have := pow_le_pow_left₀ (mul_nonneg (by linarith) (Real.sqrt_nonneg _)) (hX'_lo k hk.le i) 2
-              rwa [mul_pow, Real.sq_sqrt hd_pos.le] at this
-            exact (rmsNormEpsDerivCLM_sub_le hd hε (by linarith) hxsq' hxsq (g i)).trans
+              have := pow_le_pow_left₀ (mul_nonneg (by linarith only [hRW_lt]) hsqd_nn) (hX'_lo k hk.le i) 2
+              rw [mul_pow, hsqd, Real.sq_sqrt hd_pos.le] at this; exact this
+            rw [hLφ2, hsqd]
+            exact (rmsNormEpsDerivCLM_sub_le hd hε (by linarith only [hRW_lt]) hxsq' hxsq (g i)).trans
               (mul_le_mul_of_nonneg_right
-                (mul_le_mul_of_nonneg_left (norm_le_tokMax hT _ i) (by dsimp only [Lφ2]; positivity)) (norm_nonneg _))
-          linarith [sqrt_tokNormSq_add_le (fun i => rmsNormEpsDerivCLM ε (X' k i) (g' i - g i))
+                (mul_le_mul_of_nonneg_left (norm_le_tokMax hT _ i)
+                  (div_nonneg (by norm_num) (mul_nonneg (Real.sqrt_nonneg _) (add_nonneg (sq_nonneg _) hε.le))))
+                (norm_nonneg _))
+          linarith only [h1, h2, sqrt_tokNormSq_add_le (fun i => rmsNormEpsDerivCLM ε (X' k i) (g' i - g i))
             (fun i => rmsNormEpsDerivCLM ε (X' k i) (g i) - rmsNormEpsDerivCLM ε (X k i) (g i))]
-        have hg_bd : Real.sqrt (tokNormSq g) ≤ Kg * R_W * R_δ :=
-          (attnAdjG_tokNorm_le hT hd hMB hRW_pos.le (Nat.cast_nonneg T) (B idx) (W idx)
+        have hg_bd : Real.sqrt (tokNormSq g) ≤ Kg * R_W * R_δ := by
+          rw [hKg, hsqT]
+          exact (attnAdjG_tokNorm_le hT hd hMB hRW_pos.le (Nat.cast_nonneg T) (B idx) (W idx)
             (rnSeq ε (X k)) (δ (k + 1)) (hB idx) (hW idx) (tokMax_rnSeq_le hT hd hε _) (colMaxProb_le_T hT _ _)).trans
-            (mul_le_mul_of_nonneg_left (hδ_bd (k + 1) hk) (by dsimp only [Kg]; positivity))
-        have hdg_bd := attnAdjG_sub_le hT hd hMB hRW_pos.le (by dsimp only [R_δ]; positivity)
-          (B idx) (B' idx) (W idx) (W' idx) (rnSeq ε (X k)) (rnSeq ε (X' k)) (δ (k + 1)) (δ' (k + 1))
-          (hB idx) (hB' idx) (hW idx) (hW' idx) (tokMax_rnSeq_le hT hd hε _) (tokMax_rnSeq_le hT hd hε _)
-          (hδ_bd (k + 1) hk) (hδ'_bd (k + 1) hk)
-        have hdZ_bd := (hZ_diff_le k hk.le).trans
-          (mul_le_mul_of_nonneg_left (hfwd_le k hk.le) (by dsimp only [LφZ, Lφ1]; positivity))
+            (mul_le_mul_of_nonneg_left (hδ_bd (k + 1) hk) (by rw [← hsqT, ← hKg]; exact mul_nonneg hKg_nn hRW_pos.le))
+        have hdg_bd : Real.sqrt (tokNormSq (fun i => g' i - g i)) ≤
+            Kg * R_W * Real.sqrt (tokNormSq (fun i => δ' (k + 1) i - δ (k + 1) i)) +
+            Kg * R_δ * frobNorm (ΔW idx) +
+            R_W * R_δ * (K_gB * frobNorm (ΔB idx) +
+              K_gZ * tokMax hT (fun j => rnSeq ε (X' k) j - rnSeq ε (X k) j)) := by
+          rw [hKgB, hKgZ, hKg, hLAB, hLAZ, hLpB, hLpZ, hsqT, hsqd]
+          exact attnAdjG_sub_le hT hd hMB hRW_pos.le hRδ_nn
+            (B idx) (B' idx) (W idx) (W' idx) (rnSeq ε (X k)) (rnSeq ε (X' k)) (δ (k + 1)) (δ' (k + 1))
+            (hB idx) (hB' idx) (hW idx) (hW' idx) (tokMax_rnSeq_le hT hd hε _) (tokMax_rnSeq_le hT hd hε _)
+            (hδ_bd (k + 1) hk) (hδ'_bd (k + 1) hk)
+        have hdZ_bd : tokMax hT (fun j => rnSeq ε (X' k) j - rnSeq ε (X k) j) ≤
+            LφZ * ((C_fwd / Real.sqrt (L : ℝ)) * D) :=
+          (hZ_diff_le k hk.le).trans (mul_le_mul_of_nonneg_left (hfwd_le k hk.le) hLφZ_nn)
         have htri := sqrt_tokNormSq_add_le (fun i => δ' (k + 1) i - δ (k + 1) i) _
         rw [sqrt_tokNormSq_smul, abs_of_pos (div_pos one_pos hL_pos)] at htri
-        have hmul_L := mul_le_mul_of_nonneg_left hphi_split (by positivity : 0 ≤ 1 / (L : ℝ))
+        have hmul_L := mul_le_mul_of_nonneg_left hphi_split (div_nonneg zero_le_one hL_pos.le)
         have h1 := mul_le_mul_of_nonneg_left hdg_bd hLφ1_nn
         have h2 := mul_le_mul (mul_le_mul_of_nonneg_left (hfwd_le k hk.le) hLφ2_nn) hg_bd
           (Real.sqrt_nonneg _) (mul_nonneg hLφ2_nn (mul_nonneg (div_nonneg hCf_nn (Real.sqrt_nonneg _)) hD_nn))
@@ -3045,19 +3096,17 @@ theorem exactGrad_lipschitz_on_ball {T d L : ℕ} {ε R_W M_B R_r : ℝ}
         have hnnW : 0 ≤ frobNorm (ΔW idx) := M31.frobNorm_nonneg _
         have hnn_kB : 0 ≤ Lφ1 * R_W * R_δ * K_gB := mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgB_nn
         have hnn_kg : 0 ≤ Lφ1 * Kg * R_δ := mul_nonneg (mul_nonneg hLφ1_nn hKg_nn) hRδ_nn
-        have hγ_eq : Lφ1 * (Kg * R_W) = γ_bk := by dsimp only [γ_bk]; ring
+        have hkBW : Lφ1 * Kg * R_δ * frobNorm (ΔW idx) + Lφ1 * R_W * R_δ * K_gB * frobNorm (ΔB idx) ≤
+            (Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB idx) + frobNorm (ΔW idx)) := by
+          linarith only [add_nonneg (mul_nonneg hnn_kg hnnB) (mul_nonneg hnn_kB hnnW)]
+        have hgam : Lφ1 * (Kg * R_W * Real.sqrt (tokNormSq (fun i => δ' (k + 1) i - δ (k + 1) i))) =
+            γ_bk * Real.sqrt (tokNormSq (fun i => δ' (k + 1) i - δ (k + 1) i)) := by
+          rw [hγb]; ring
         have hcore : Lφ1 * Real.sqrt (tokNormSq (fun i => g' i - g i)) +
             Lφ2 * tokMax hT (fun j => X' k j - X k j) * Real.sqrt (tokNormSq g) ≤
             γ_bk * Real.sqrt (tokNormSq (fun i => δ' (k + 1) i - δ (k + 1) i)) +
             ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB idx) + frobNorm (ΔW idx)) +
               (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D) := by
-          have hkBW : Lφ1 * Kg * R_δ * frobNorm (ΔW idx) + Lφ1 * R_W * R_δ * K_gB * frobNorm (ΔB idx) ≤
-              (Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB idx) + frobNorm (ΔW idx)) := by
-            have := add_nonneg (mul_nonneg hnn_kg hnnB) (mul_nonneg hnn_kB hnnW)
-            linarith only [this]
-          have hgam : Lφ1 * (Kg * R_W * Real.sqrt (tokNormSq (fun i => δ' (k + 1) i - δ (k + 1) i))) =
-              γ_bk * Real.sqrt (tokNormSq (fun i => δ' (k + 1) i - δ (k + 1) i)) := by
-            rw [← mul_assoc, ← mul_assoc, hγ_eq]
           linarith only [h1, h2, h3, hkBW, hgam]
         have hcore_L := mul_le_mul_of_nonneg_left hcore (div_nonneg zero_le_one hL_pos.le)
         calc Real.sqrt (tokNormSq (fun i => δ' k i - δ k i))
@@ -3092,19 +3141,10 @@ theorem exactGrad_lipschitz_on_ball {T d L : ℕ} {ε R_W M_B R_r : ℝ}
             have hne : x.val ≠ k := fun h => (Finset.ne_of_mem_erase hx) (Fin.ext h)
             simp only [show k ≤ x.val ↔ L - s ≤ x.val by omega]
         rw [hr]; ring
-      have hge1 : 1 ≤ (1 + γ_bk / (L : ℝ)) ^ (s + 1) := one_le_pow₀ (by linarith only [div_nonneg hγb_nn hL_pos.le])
+      have hge1 : 1 ≤ (1 + γ_bk / (L : ℝ)) ^ (s + 1) :=
+        one_le_pow₀ (le_add_of_nonneg_right (div_nonneg hγb_nn hL_pos.le))
       have hih := mul_le_mul_of_nonneg_left (ih (by omega)) (add_nonneg zero_le_one (div_nonneg hγb_nn hL_pos.le))
-      have hnn_term : 0 ≤ (1 / (L : ℝ)) * ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB idx) + frobNorm (ΔW idx)) +
-          (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D) :=
-        mul_nonneg (div_nonneg zero_le_one hL_pos.le) (add_nonneg
-          (mul_nonneg (add_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hKg_nn) hRδ_nn)
-            (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgB_nn))
-            (add_nonneg (M31.frobNorm_nonneg _) (M31.frobNorm_nonneg _)))
-          (mul_nonneg (mul_nonneg (add_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLφ2_nn hKg_nn) hRW_pos.le) hRδ_nn)
-            (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgZ_nn) hLφZ_nn))
-            (div_nonneg hCf_nn (Real.sqrt_nonneg _))) hD_nn))
-      have hpow_mul : (1 + γ_bk / (L : ℝ)) * (1 + γ_bk / (L : ℝ)) ^ s = (1 + γ_bk / (L : ℝ)) ^ (s + 1) := by
-        rw [pow_succ']
+      have hnn_term := mul_nonneg (div_nonneg zero_le_one hL_pos.le) (hterm_nn idx)
       rw [hsplit]
       calc _ ≤ (1 + γ_bk / (L : ℝ)) * ((1 + γ_bk / (L : ℝ)) ^ s *
                 (sqT * (C_fwd / Real.sqrt (L : ℝ)) * D +
@@ -3121,111 +3161,154 @@ theorem exactGrad_lipschitz_on_ball {T d L : ℕ} {ε R_W M_B R_r : ℝ}
               (1 + γ_bk / (L : ℝ)) ^ (s + 1) * ((1 / (L : ℝ)) *
                 ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB idx) + frobNorm (ΔW idx)) +
                  (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D)) := by
-            rw [← mul_assoc, hpow_mul]
+            rw [← mul_assoc, ← pow_succ']
             exact add_le_add_left (by simpa only [one_mul] using mul_le_mul_of_nonneg_right hge1 hnn_term) _
         _ = _ := by ring
-  have hδ_diff_le : ∀ k ≤ L, Real.sqrt (tokNormSq (fun i => δ' k i - δ k i)) ≤ (C_δ / Real.sqrt (L : ℝ)) * D := fun k hk => by
-    have hs := hbk_sum (L - k) (by omega)
-    rw [show L - (L - k) = k by omega] at hs
-    have hexp : (1 + γ_bk / (L : ℝ)) ^ (L - k) ≤ Real.exp γ_bk := by
-      calc _ ≤ (Real.exp (γ_bk / (L : ℝ))) ^ (L - k) :=
-            pow_le_pow_left₀ (by dsimp only [γ_bk, Lφ1, Kg]; positivity)
-              (by linarith [Real.add_one_le_exp (γ_bk / (L : ℝ))]) _
-        _ = Real.exp (((L - k : ℕ) : ℝ) * (γ_bk / (L : ℝ))) := (Real.exp_nat_mul _ _).symm
-        _ ≤ Real.exp γ_bk := Real.exp_le_exp.mpr (by
-            have hle : ((L - k : ℕ) : ℝ) ≤ (L : ℝ) := by exact_mod_cast (Nat.sub_le L k)
-            calc ((L - k : ℕ) : ℝ) * (γ_bk / (L : ℝ)) = (((L - k : ℕ) : ℝ) / (L : ℝ)) * γ_bk := by ring
-              _ ≤ 1 * γ_bk := mul_le_mul_of_nonneg_right ((div_le_one hL_pos).mpr hle)
-                  (by dsimp only [γ_bk, Lφ1, Kg]; positivity)
-              _ = γ_bk := one_mul _)
-    have hsum_bd : (1 / (L : ℝ)) * ∑ j : Fin L, (if k ≤ j.val then
-          ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB j) + frobNorm (ΔW j)) +
-           (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D) else 0) ≤
-        (Real.sqrt 2 * (Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) +
-          (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * C_fwd) * (D / Real.sqrt (L : ℝ)) := by
-      have hdrop : ∑ j : Fin L, (if k ≤ j.val then _ else 0) ≤
-          (Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * ∑ j : Fin L, (frobNorm (ΔB j) + frobNorm (ΔW j)) +
-          (L : ℝ) * ((Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D) := by
-        calc _ ≤ ∑ j : Fin L, ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB j) + frobNorm (ΔW j)) +
-                (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D) :=
-              Finset.sum_le_sum fun j _ => by
-                split_ifs
-                · exact le_rfl
-                · exact add_nonneg
-                    (mul_nonneg (add_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hKg_nn) hRδ_nn)
-                      (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgB_nn))
-                      (add_nonneg (M31.frobNorm_nonneg _) (M31.frobNorm_nonneg _)))
-                    (mul_nonneg (mul_nonneg (add_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLφ2_nn hKg_nn) hRW_pos.le) hRδ_nn)
-                      (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgZ_nn) hLφZ_nn))
-                      (div_nonneg hCf_nn (Real.sqrt_nonneg _))) hD_nn)
-          _ = _ := by
-              rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-      have hcs_bd := mul_le_mul_of_nonneg_left (sum_frobNorm_le_sqrt_L_paramDist ΔB ΔW)
-        (by dsimp only [Lφ1, Kg, R_δ, K_gB, L_pB, L_AB]; positivity : 0 ≤ Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB)
-      have hLsq : Real.sqrt (L : ℝ) * Real.sqrt (L : ℝ) = (L : ℝ) := Real.mul_self_sqrt hL_pos.le
-      calc _ ≤ (1 / (L : ℝ)) * ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (Real.sqrt (2 * (L : ℝ)) * D) +
-              (L : ℝ) * ((Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D)) :=
-            mul_le_mul_of_nonneg_left (hdrop.trans (add_le_add hcs_bd le_rfl)) (by positivity)
+  intro k hk
+  have hs := hbk_sum (L - k) (by omega)
+  rw [show L - (L - k) = k by omega] at hs
+  have hexp : (1 + γ_bk / (L : ℝ)) ^ (L - k) ≤ Real.exp γ_bk := by
+    calc _ ≤ (Real.exp (γ_bk / (L : ℝ))) ^ (L - k) :=
+          pow_le_pow_left₀ (add_nonneg zero_le_one (div_nonneg hγb_nn hL_pos.le))
+            (by linarith only [Real.add_one_le_exp (γ_bk / (L : ℝ))]) _
+      _ = Real.exp (((L - k : ℕ) : ℝ) * (γ_bk / (L : ℝ))) := (Real.exp_nat_mul _ _).symm
+      _ ≤ Real.exp γ_bk := Real.exp_le_exp.mpr (by
+          have hle : ((L - k : ℕ) : ℝ) ≤ (L : ℝ) := by exact_mod_cast (Nat.sub_le L k)
+          calc ((L - k : ℕ) : ℝ) * (γ_bk / (L : ℝ)) = (((L - k : ℕ) : ℝ) / (L : ℝ)) * γ_bk := by ring
+            _ ≤ 1 * γ_bk := mul_le_mul_of_nonneg_right ((div_le_one hL_pos).mpr hle) hγb_nn
+            _ = γ_bk := one_mul _)
+  have hsum_bd : (1 / (L : ℝ)) * ∑ j : Fin L, (if k ≤ j.val then
+        ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB j) + frobNorm (ΔW j)) +
+         (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D) else 0) ≤
+      (Real.sqrt 2 * (Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) +
+        (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * C_fwd) * (D / Real.sqrt (L : ℝ)) := by
+    have hdrop : ∑ j : Fin L, (if k ≤ j.val then _ else 0) ≤
+        (Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * ∑ j : Fin L, (frobNorm (ΔB j) + frobNorm (ΔW j)) +
+        (L : ℝ) * ((Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D) := by
+      calc _ ≤ ∑ j : Fin L, ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB j) + frobNorm (ΔW j)) +
+              (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D) :=
+            Finset.sum_le_sum fun j _ => by split_ifs; · exact le_rfl; · exact hterm_nn j
         _ = _ := by
-            rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
-            field_simp [(Real.sqrt_pos.mpr hL_pos).ne']
-            nlinarith [hLsq]
-    have hnn_in : 0 ≤ sqT * (C_fwd / Real.sqrt (L : ℝ)) * D +
-        (1 / (L : ℝ)) * ∑ j : Fin L, if k ≤ j.val then _ else 0 := by
-      refine add_nonneg (by dsimp only [C_fwd, γ_fwd, L_AZ, L_AB, LφZ, Lφ1]; positivity) ?_
-      exact mul_nonneg (by positivity) (Finset.sum_nonneg fun j _ => by
-        split_ifs
-        · exact add_nonneg
-            (mul_nonneg (add_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hKg_nn) hRδ_nn)
-              (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgB_nn))
-              (add_nonneg (M31.frobNorm_nonneg _) (M31.frobNorm_nonneg _)))
-            (mul_nonneg (mul_nonneg (add_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLφ2_nn hKg_nn) hRW_pos.le) hRδ_nn)
-              (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgZ_nn) hLφZ_nn))
-              (div_nonneg hCf_nn (Real.sqrt_nonneg _))) hD_nn)
-        · exact le_rfl)
-    calc Real.sqrt (tokNormSq (fun i => δ' k i - δ k i))
-        ≤ Real.exp γ_bk * (sqT * (C_fwd / Real.sqrt (L : ℝ)) * D +
-            (Real.sqrt 2 * (Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) +
-              (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * C_fwd) * (D / Real.sqrt (L : ℝ))) :=
-          hs.trans (mul_le_mul hexp (add_le_add le_rfl hsum_bd) hnn_in (Real.exp_pos _).le)
-      _ = (C_δ / Real.sqrt (L : ℝ)) * D := by dsimp only [C_δ]; ring
-  -- 3. Combine layerwise gradient differences into `paramDist`
-  let b_W := sqT * R_δ * L_AB
-  let c_W := sqT * sqd * C_δ + sqT * R_δ * L_AZ * LφZ * C_fwd
-  let a_B := 2 * (d : ℝ) * sqd * sqT * R_δ
-  let b_B := 2 * (d : ℝ) * sqd * sqT * R_W * R_δ * (L_AB / sqd + L_pB)
-  let c_B := 2 * (d : ℝ) * sqd * sqT * R_W * C_δ +
-             sqT * (d : ℝ) * R_W * R_δ * (1 + L_AZ) * LφZ * C_fwd +
-             2 * (d : ℝ) * sqd * sqT * R_W * R_δ * L_pZ * LφZ * C_fwd +
-             4 * (d : ℝ) * sqT * R_W * R_δ * LφZ * C_fwd
+            rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    have hcs_bd := mul_le_mul_of_nonneg_left (sum_frobNorm_le_sqrt_L_paramDist ΔB ΔW)
+      (add_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hKg_nn) hRδ_nn)
+        (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgB_nn))
+    have hLsq : Real.sqrt (L : ℝ) * Real.sqrt (L : ℝ) = (L : ℝ) := Real.mul_self_sqrt hL_pos.le
+    calc _ ≤ (1 / (L : ℝ)) * ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (Real.sqrt (2 * (L : ℝ)) * D) +
+            (L : ℝ) * ((Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D)) :=
+          mul_le_mul_of_nonneg_left (hdrop.trans (add_le_add hcs_bd le_rfl)) (div_nonneg zero_le_one hL_pos.le)
+      _ = _ := by
+          rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
+          field_simp [(Real.sqrt_pos.mpr hL_pos).ne']
+          nlinarith only [hLsq]
+  have hnn_in : 0 ≤ sqT * (C_fwd / Real.sqrt (L : ℝ)) * D +
+      (1 / (L : ℝ)) * ∑ j : Fin L, if k ≤ j.val then _ else 0 :=
+    add_nonneg (mul_nonneg (mul_nonneg hsqT_nn (div_nonneg hCf_nn (Real.sqrt_nonneg _))) hD_nn)
+      (mul_nonneg (div_nonneg zero_le_one hL_pos.le) (Finset.sum_nonneg fun j _ => by
+        split_ifs; · exact hterm_nn j; · exact le_rfl))
+  calc Real.sqrt (tokNormSq (fun i => δ' k i - δ k i))
+      ≤ Real.exp γ_bk * (sqT * (C_fwd / Real.sqrt (L : ℝ)) * D +
+          (Real.sqrt 2 * (Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) +
+            (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * C_fwd) * (D / Real.sqrt (L : ℝ))) :=
+        hs.trans (mul_le_mul hexp (add_le_add le_rfl hsum_bd) hnn_in (Real.exp_pos _).le)
+    _ = (C_δ / Real.sqrt (L : ℝ)) * D := by rw [hCδ]; ring
+
+private lemma exactGrad_combine_le {T d L : ℕ} {ε R_W M_B β₀ : ℝ}
+    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
+    (hRW_pos : 0 < R_W) (hMB : 0 ≤ M_B) (hβ_pos : 0 < β₀)
+    (sqd sqT LφZ L_pZ L_pB L_AZ L_AB C_fwd R_δ C_δ b_W c_W a_B b_B c_B : ℝ)
+    (hsqd : sqd = Real.sqrt (d : ℝ))
+    (hsqT : sqT = Real.sqrt (T : ℝ))
+    (hLpZ : L_pZ = 4 * sqd * M_B)
+    (hLpB : L_pB = 2 * (d : ℝ))
+    (hLAZ : L_AZ = 1 + 4 * (d : ℝ) * M_B)
+    (hLAB : L_AB = 2 * (d : ℝ) * sqd)
+    (hbW : b_W = sqT * R_δ * L_AB)
+    (hcW : c_W = sqT * sqd * C_δ + sqT * R_δ * L_AZ * LφZ * C_fwd)
+    (haB : a_B = 2 * (d : ℝ) * sqd * sqT * R_δ)
+    (hbB : b_B = 2 * (d : ℝ) * sqd * sqT * R_W * R_δ * (L_AB / sqd + L_pB))
+    (hcB : c_B = 2 * (d : ℝ) * sqd * sqT * R_W * C_δ +
+           sqT * (d : ℝ) * R_W * R_δ * (1 + L_AZ) * LφZ * C_fwd +
+           2 * (d : ℝ) * sqd * sqT * R_W * R_δ * L_pZ * LφZ * C_fwd +
+           4 * (d : ℝ) * sqT * R_W * R_δ * LφZ * C_fwd)
+    (hβ : β₀ = 2 * (0 + b_W + c_W + a_B + b_B + c_B) + 1)
+    (hsqd_nn : 0 ≤ sqd) (hsqT_nn : 0 ≤ sqT) (hLφZ_nn : 0 ≤ LφZ)
+    (hLpZ_nn : 0 ≤ L_pZ) (hLpB_nn : 0 ≤ L_pB) (hLAZ_nn : 0 ≤ L_AZ) (hLAB_nn : 0 ≤ L_AB)
+    (hCf_nn : 0 ≤ C_fwd) (hRδ_nn : 0 ≤ R_δ) (hCδ_nn : 0 ≤ C_δ)
+    (X₀ YStar : Fin T → Euc d)
+    (B W B' W' : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R_W)
+    (hB : ∀ ℓ : Fin L, frobNorm (B ℓ) ≤ M_B)
+    (hZ_diff_le : ∀ k ≤ L,
+      tokMax hT (fun j => rnSeq ε (preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k) j -
+        rnSeq ε (preNormAttnState ε (1 / (L : ℝ)) B W X₀ k) j) ≤
+      LφZ * tokMax hT (fun j => preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k j -
+        preNormAttnState ε (1 / (L : ℝ)) B W X₀ k j))
+    (hfwd_le : ∀ k ≤ L,
+      tokMax hT (fun i => preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k i -
+        preNormAttnState ε (1 / (L : ℝ)) B W X₀ k i) ≤
+      (C_fwd / Real.sqrt (L : ℝ)) * paramDist (fun ℓ => B' ℓ - B ℓ) (fun ℓ => W' ℓ - W ℓ))
+    (hδ_bd : ∀ k ≤ L, Real.sqrt (tokNormSq (deltaAt ε B W X₀ YStar k)) ≤ R_δ)
+    (hδ'_bd : ∀ k ≤ L, Real.sqrt (tokNormSq (deltaAt ε B' W' X₀ YStar k)) ≤ R_δ)
+    (hδ_diff_le : ∀ k ≤ L,
+      Real.sqrt (tokNormSq (fun i => deltaAt ε B' W' X₀ YStar k i - deltaAt ε B W X₀ YStar k i)) ≤
+      (C_δ / Real.sqrt (L : ℝ)) * paramDist (fun ℓ => B' ℓ - B ℓ) (fun ℓ => W' ℓ - W ℓ)) :
+    paramDist (fun ℓ => exactGradB ε B' W' X₀ YStar ℓ - exactGradB ε B W X₀ YStar ℓ)
+      (fun ℓ => exactGradW ε B' W' X₀ YStar ℓ - exactGradW ε B W X₀ YStar ℓ) ≤
+    (β₀ / (L : ℝ)) * paramDist (fun ℓ => B' ℓ - B ℓ) (fun ℓ => W' ℓ - W ℓ) := by
+  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
+  have hL_pos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
+  let ΔB : Fin L → Matrix (Fin d) (Fin d) ℝ := fun ℓ => B' ℓ - B ℓ
+  let ΔW : Fin L → Matrix (Fin d) (Fin d) ℝ := fun ℓ => W' ℓ - W ℓ
+  set D := paramDist ΔB ΔW
+  have hD_nn : 0 ≤ D := Real.sqrt_nonneg _
+  let X := preNormAttnState ε (1 / (L : ℝ)) B W X₀
+  let X' := preNormAttnState ε (1 / (L : ℝ)) B' W' X₀
+  let δ := deltaAt ε B W X₀ YStar
+  let δ' := deltaAt ε B' W' X₀ YStar
   have hlayer : ∀ ℓ : Fin L,
       frobNorm (exactGradW ε B' W' X₀ YStar ℓ - exactGradW ε B W X₀ YStar ℓ) ≤
         (1 / (L : ℝ)) * (b_W * frobNorm (ΔB ℓ) + c_W * (D / Real.sqrt (L : ℝ))) ∧
       frobNorm (exactGradB ε B' W' X₀ YStar ℓ - exactGradB ε B W X₀ YStar ℓ) ≤
         (1 / (L : ℝ)) * (a_B * frobNorm (ΔW ℓ) + b_B * frobNorm (ΔB ℓ) + c_B * (D / Real.sqrt (L : ℝ))) := fun ℓ => by
-    have ⟨hglW, hglB⟩ := layerGrad_sub_le hT hd hL hε hMB hRW_pos.le (by dsimp only [R_δ]; positivity)
-      (B ℓ) (B' ℓ) (W ℓ) (W' ℓ) (X ℓ.val) (X' ℓ.val) (δ (ℓ.val + 1)) (δ' (ℓ.val + 1))
-      (hB ℓ) (hW ℓ) (hδ_bd (ℓ.val + 1) (Nat.succ_le_of_lt ℓ.isLt))
-      (hδ'_bd (ℓ.val + 1) (Nat.succ_le_of_lt ℓ.isLt))
+    have ⟨hglW, hglB⟩ :
+        frobNorm (exactGradW ε B' W' X₀ YStar ℓ - exactGradW ε B W X₀ YStar ℓ) ≤
+          (1 / (L : ℝ)) * (sqT * sqd * Real.sqrt (tokNormSq (fun i => δ' (ℓ.val + 1) i - δ (ℓ.val + 1) i)) +
+            sqT * R_δ * (L_AB * frobNorm (ΔB ℓ) + L_AZ * tokMax hT (fun j => rnSeq ε (X' ℓ.val) j - rnSeq ε (X ℓ.val) j))) ∧
+        frobNorm (exactGradB ε B' W' X₀ YStar ℓ - exactGradB ε B W X₀ YStar ℓ) ≤
+          (1 / (L : ℝ)) * (2 * (d : ℝ) * sqd * sqT * R_δ * frobNorm (ΔW ℓ) +
+            2 * (d : ℝ) * sqd * sqT * R_W * R_δ * (L_AB / sqd + L_pB) * frobNorm (ΔB ℓ) +
+            2 * (d : ℝ) * sqd * sqT * R_W * Real.sqrt (tokNormSq (fun i => δ' (ℓ.val + 1) i - δ (ℓ.val + 1) i)) +
+            (sqT * (d : ℝ) * R_W * R_δ * (1 + L_AZ) +
+              2 * (d : ℝ) * sqd * sqT * R_W * R_δ * L_pZ +
+              4 * (d : ℝ) * sqT * R_W * R_δ) * tokMax hT (fun j => rnSeq ε (X' ℓ.val) j - rnSeq ε (X ℓ.val) j)) := by
+      rw [hLAB, hLAZ, hLpB, hLpZ, hsqT, hsqd]
+      exact layerGrad_sub_le hT hd hL hε hMB hRW_pos.le hRδ_nn
+        (B ℓ) (B' ℓ) (W ℓ) (W' ℓ) (X ℓ.val) (X' ℓ.val) (δ (ℓ.val + 1)) (δ' (ℓ.val + 1))
+        (hB ℓ) (hW ℓ) (hδ_bd (ℓ.val + 1) (Nat.succ_le_of_lt ℓ.isLt))
+        (hδ'_bd (ℓ.val + 1) (Nat.succ_le_of_lt ℓ.isLt))
     have hdZ_ℓ : tokMax hT (fun j => rnSeq ε (X' ℓ.val) j - rnSeq ε (X ℓ.val) j) ≤
         LφZ * C_fwd * (D / Real.sqrt (L : ℝ)) :=
       (hZ_diff_le ℓ.val ℓ.isLt.le).trans
-        ((mul_le_mul_of_nonneg_left (hfwd_le ℓ.val ℓ.isLt.le) (by dsimp only [LφZ, Lφ1]; positivity)).trans_eq (by ring))
-    have hdδ_ℓ := (hδ_diff_le (ℓ.val + 1) (Nat.succ_le_of_lt ℓ.isLt)).trans_eq (by ring : (C_δ / Real.sqrt (L : ℝ)) * D = C_δ * (D / Real.sqrt (L : ℝ)))
-    exact ⟨hglW.trans (mul_le_mul_of_nonneg_left (by
-        have h1 := mul_le_mul_of_nonneg_left hdδ_ℓ (by positivity : 0 ≤ sqT * sqd)
-        have h2 := mul_le_mul_of_nonneg_left hdZ_ℓ (by dsimp only [R_δ, L_AZ]; positivity : 0 ≤ sqT * R_δ * L_AZ)
-        dsimp only [b_W, c_W]; linarith) (by positivity)),
-      hglB.trans (mul_le_mul_of_nonneg_left (by
-        have h1 := mul_le_mul_of_nonneg_left hdδ_ℓ (by positivity : 0 ≤ 2 * (d : ℝ) * sqd * sqT * R_W)
-        have h2 := mul_le_mul_of_nonneg_left hdZ_ℓ
-          (by dsimp only [R_δ, L_AZ, L_pZ]; positivity : 0 ≤ sqT * (d : ℝ) * R_W * R_δ * (1 + L_AZ) +
-            2 * (d : ℝ) * sqd * sqT * R_W * R_δ * L_pZ + 4 * (d : ℝ) * sqT * R_W * R_δ)
-        dsimp only [a_B, b_B, c_B]; linarith) (by positivity))⟩
+        ((mul_le_mul_of_nonneg_left (hfwd_le ℓ.val ℓ.isLt.le) hLφZ_nn).trans_eq (by ring))
+    have hdδ_ℓ := (hδ_diff_le (ℓ.val + 1) (Nat.succ_le_of_lt ℓ.isLt)).trans_eq
+      (by ring : (C_δ / Real.sqrt (L : ℝ)) * D = C_δ * (D / Real.sqrt (L : ℝ)))
+    refine ⟨hglW.trans (mul_le_mul_of_nonneg_left ?_ (div_nonneg zero_le_one hL_pos.le)),
+      hglB.trans (mul_le_mul_of_nonneg_left ?_ (div_nonneg zero_le_one hL_pos.le))⟩
+    · have h1 := mul_le_mul_of_nonneg_left hdδ_ℓ (mul_nonneg hsqT_nn hsqd_nn)
+      have h2 := mul_le_mul_of_nonneg_left hdZ_ℓ (mul_nonneg (mul_nonneg hsqT_nn hRδ_nn) hLAZ_nn)
+      rw [hbW, hcW]; linarith only [h1, h2]
+    · have h1 := mul_le_mul_of_nonneg_left hdδ_ℓ
+        (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn) hsqT_nn) hRW_pos.le)
+      have h2 := mul_le_mul_of_nonneg_left hdZ_ℓ (add_nonneg (add_nonneg
+        (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hsqT_nn hd_pos.le) hRW_pos.le) hRδ_nn) (add_nonneg zero_le_one hLAZ_nn))
+        (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn) hsqT_nn) hRW_pos.le) hRδ_nn) hLpZ_nn))
+        (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqT_nn) (mul_nonneg hRW_pos.le hRδ_nn)))
+      rw [haB, hbB, hcB]; linarith only [h1, h2]
   have hsq_all : paramDistSq
         (fun ℓ => exactGradB ε B' W' X₀ YStar ℓ - exactGradB ε B W X₀ YStar ℓ)
         (fun ℓ => exactGradW ε B' W' X₀ YStar ℓ - exactGradW ε B W X₀ YStar ℓ) ≤
-      ((smoothConst0 T d ε R_W M_B R_r / (L : ℝ)) * D) ^ 2 := by
+      ((β₀ / (L : ℝ)) * D) ^ 2 := by
     have hpt : ∀ ℓ : Fin L,
         frobNorm (exactGradB ε B' W' X₀ YStar ℓ - exactGradB ε B W X₀ YStar ℓ) ^ 2 +
         frobNorm (exactGradW ε B' W' X₀ YStar ℓ - exactGradW ε B W X₀ YStar ℓ) ^ 2 ≤
@@ -3287,45 +3370,174 @@ theorem exactGrad_lipschitz_on_ball {T d L : ℕ} {ε R_W M_B R_r : ℝ}
             have t2 := mul_le_mul_of_nonneg_left hB_sum (add_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 3) (sq_nonneg b_B))
               (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (sq_nonneg b_W)))
             linarith only [t1, t2, mul_nonneg (show 0 ≤ (3 : ℝ) * c_B ^ 2 + 2 * c_W ^ 2 by positivity) (sq_nonneg D)]
-    have hconst : 3 * a_B ^ 2 + 3 * b_B ^ 2 + 3 * c_B ^ 2 + 2 * b_W ^ 2 + 2 * c_W ^ 2 ≤
-        smoothConst0 T d ε R_W M_B R_r ^ 2 := by
-      have haB : 0 ≤ a_B := mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn) hsqT_nn) hRδ_nn
-      have hbB : 0 ≤ b_B := mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn) hsqT_nn) hRW_pos.le) hRδ_nn)
-        (add_nonneg (div_nonneg hLAB_nn hsqd_nn) hLpB_nn)
-      have hcB : 0 ≤ c_B := add_nonneg (add_nonneg (add_nonneg
-        (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn) hsqT_nn) hRW_pos.le) hCδ_nn)
-        (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hsqT_nn hd_pos.le) hRW_pos.le) hRδ_nn) (add_nonneg zero_le_one hLAZ_nn)) hLφZ_nn) hCf_nn))
-        (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn) hsqT_nn) hRW_pos.le) hRδ_nn) hLpZ_nn) hLφZ_nn) hCf_nn))
-        (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqT_nn) hRW_pos.le) hRδ_nn) hLφZ_nn) hCf_nn)
-      have hbW : 0 ≤ b_W := mul_nonneg (mul_nonneg hsqT_nn hRδ_nn) hLAB_nn
-      have hcW : 0 ≤ c_W := add_nonneg (mul_nonneg (mul_nonneg hsqT_nn hsqd_nn) hCδ_nn)
-        (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hsqT_nn hRδ_nn) hLAZ_nn) hLφZ_nn) hCf_nn)
-      have hβ : smoothConst0 T d ε R_W M_B R_r = 2 * (0 + b_W + c_W + a_B + b_B + c_B) + 1 := by
-        unfold smoothConst0; rfl
+    have hconst : 3 * a_B ^ 2 + 3 * b_B ^ 2 + 3 * c_B ^ 2 + 2 * b_W ^ 2 + 2 * c_W ^ 2 ≤ β₀ ^ 2 := by
+      have haB_nn : 0 ≤ a_B := by
+        rw [haB]; exact mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn) hsqT_nn) hRδ_nn
+      have hbB_nn : 0 ≤ b_B := by
+        rw [hbB]
+        exact mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn) hsqT_nn) hRW_pos.le) hRδ_nn)
+          (add_nonneg (div_nonneg hLAB_nn hsqd_nn) hLpB_nn)
+      have hcB_nn : 0 ≤ c_B := by
+        rw [hcB]
+        exact add_nonneg (add_nonneg (add_nonneg
+          (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn) hsqT_nn) hRW_pos.le) hCδ_nn)
+          (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hsqT_nn hd_pos.le) hRW_pos.le) hRδ_nn) (add_nonneg zero_le_one hLAZ_nn)) hLφZ_nn) hCf_nn))
+          (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn) hsqT_nn) hRW_pos.le) hRδ_nn) hLpZ_nn) hLφZ_nn) hCf_nn))
+          (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqT_nn) hRW_pos.le) hRδ_nn) hLφZ_nn) hCf_nn)
+      have hbW_nn : 0 ≤ b_W := by rw [hbW]; exact mul_nonneg (mul_nonneg hsqT_nn hRδ_nn) hLAB_nn
+      have hcW_nn : 0 ≤ c_W := by
+        rw [hcW]; exact add_nonneg (mul_nonneg (mul_nonneg hsqT_nn hsqd_nn) hCδ_nn)
+          (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hsqT_nn hRδ_nn) hLAZ_nn) hLφZ_nn) hCf_nn)
       rw [hβ]
       have hsq_pos : 3 * a_B ^ 2 + 3 * b_B ^ 2 + 3 * c_B ^ 2 + 2 * b_W ^ 2 + 2 * c_W ^ 2 ≤
           4 * (a_B + b_B + c_B + b_W + c_W) ^ 2 := by
         have hcross : 0 ≤ a_B * b_B + a_B * c_B + a_B * b_W + a_B * c_W +
             b_B * c_B + b_B * b_W + b_B * c_W + c_B * b_W + c_B * c_W + b_W * c_W := by
           repeat (first | apply add_nonneg | exact mul_nonneg (by assumption) (by assumption))
-        have h1 : 0 ≤ a_B ^ 2 + b_B ^ 2 + c_B ^ 2 + 2 * b_W ^ 2 + 2 * c_W ^ 2 := by
-          positivity
+        have h1 : 0 ≤ a_B ^ 2 + b_B ^ 2 + c_B ^ 2 + 2 * b_W ^ 2 + 2 * c_W ^ 2 := by positivity
         linarith only [hcross, h1, show 4 * (a_B + b_B + c_B + b_W + c_W) ^ 2 =
           4 * (a_B ^ 2 + b_B ^ 2 + c_B ^ 2 + b_W ^ 2 + c_W ^ 2) +
           8 * (a_B * b_B + a_B * c_B + a_B * b_W + a_B * c_W +
             b_B * c_B + b_B * b_W + b_B * c_W + c_B * b_W + c_B * c_W + b_W * c_W) by ring]
-      have hs0 : 0 ≤ a_B + b_B + c_B + b_W + c_W := by linarith only [haB, hbB, hcB, hbW, hcW]
+      have hs0 : 0 ≤ a_B + b_B + c_B + b_W + c_W := by linarith only [haB_nn, hbB_nn, hcB_nn, hbW_nn, hcW_nn]
       have hsq2 : 4 * (a_B + b_B + c_B + b_W + c_W) ^ 2 ≤ (2 * (0 + b_W + c_W + a_B + b_B + c_B) + 1) ^ 2 := by
         have heq_sq : (2 * (0 + b_W + c_W + a_B + b_B + c_B) + 1) ^ 2 =
             4 * (a_B + b_B + c_B + b_W + c_W) ^ 2 + 4 * (a_B + b_B + c_B + b_W + c_W) + 1 := by ring
         linarith only [heq_sq, hs0]
       exact hsq_pos.trans hsq2
     exact hsum_le.trans (by
-      calc _ ≤ (1 / (L : ℝ)) ^ 2 * smoothConst0 T d ε R_W M_B R_r ^ 2 * D ^ 2 :=
+      calc _ ≤ (1 / (L : ℝ)) ^ 2 * β₀ ^ 2 * D ^ 2 :=
             mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hconst (sq_nonneg _)) (sq_nonneg _)
-        _ = ((smoothConst0 T d ε R_W M_B R_r / (L : ℝ)) * D) ^ 2 := by ring)
+        _ = ((β₀ / (L : ℝ)) * D) ^ 2 := by ring)
   have hsr := Real.sqrt_le_sqrt hsq_all
-  rwa [Real.sqrt_sq (mul_nonneg (div_nonneg (smoothConst0_pos T d hε hRW_pos.le hMB hRr).le hL_pos.le) hD_nn)] at hsr
+  rwa [Real.sqrt_sq (mul_nonneg (div_nonneg hβ_pos.le hL_pos.le) hD_nn)] at hsr
+
+/-- **A44 Theorem 3 (Full-Stack `(β₀ / L)`-Smoothness on the Parameter Ball)**:
+For ALL `T, d, L ≥ 1`, ALL `ε > 0`, `0 < R_W < 1`, `0 ≤ M_B`, and ANY `(B, W), (B', W')` inside
+`{‖W_ℓ‖_F ≤ R_W, ‖B_ℓ‖_F ≤ M_B}` (with `‖X_{0,i}‖ ≥ √d` and `‖r‖₂ ≤ R_r`):
+`paramDist (∇B' - ∇B) (∇W' - ∇W) ≤ (smoothConst0 T d ε R_W M_B R_r / L) * paramDist (B' - B) (W' - W)`. -/
+theorem exactGrad_lipschitz_on_ball {T d L : ℕ} {ε R_W M_B R_r : ℝ}
+    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
+    (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1) (hMB : 0 ≤ M_B) (hRr : 0 ≤ R_r)
+    (X₀ YStar : Fin T → Euc d) (hX₀_lo : ∀ i : Fin T, Real.sqrt (d : ℝ) ≤ ‖X₀ i‖)
+    (B W B' W' : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R_W) (hW' : ∀ ℓ : Fin L, frobNorm (W' ℓ) ≤ R_W)
+    (hB : ∀ ℓ : Fin L, frobNorm (B ℓ) ≤ M_B) (hB' : ∀ ℓ : Fin L, frobNorm (B' ℓ) ≤ M_B)
+    (hr_le : Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B W X₀ L i - YStar i)) ≤ R_r)
+    (hr'_le : Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ L i - YStar i)) ≤ R_r) :
+    paramDist (fun ℓ => exactGradB ε B' W' X₀ YStar ℓ - exactGradB ε B W X₀ YStar ℓ)
+      (fun ℓ => exactGradW ε B' W' X₀ YStar ℓ - exactGradW ε B W X₀ YStar ℓ) ≤
+    (smoothConst0 T d ε R_W M_B R_r / (L : ℝ)) *
+      paramDist (fun ℓ => B' ℓ - B ℓ) (fun ℓ => W' ℓ - W ℓ) := by
+  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
+  have hL_pos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
+  have hc0_pos : 0 < (1 - R_W) ^ 2 := by nlinarith only [hRW_lt]
+  obtain ⟨sqd, sqT, Lφ1, LφZ, Lφ2, L_pZ, L_pB, L_AZ, L_AB, γ_fwd, C_fwd, Kg, γ_bk, R_δ, K_gB, K_gZ, C_δ,
+    b_W, c_W, a_B, b_B, c_B,
+    hsqd, hsqT, hLφ1, hLφZ, hLφ2, hLpZ, hLpB, hLAZ, hLAB, hγf, hCf, hKg, hγb, hRδ, hKgB, hKgZ, hCδ,
+    hbW, hcW, haB, hbB, hcB, hβ⟩ := smoothConst0_spec T d ε R_W M_B R_r
+  have hsqd_nn : 0 ≤ sqd := by rw [hsqd]; exact Real.sqrt_nonneg _
+  have hsqT_nn : 0 ≤ sqT := by rw [hsqT]; exact Real.sqrt_nonneg _
+  have hLφ1_nn : 0 ≤ Lφ1 := by rw [hLφ1]; exact div_nonneg zero_le_one (Real.sqrt_nonneg _)
+  have hLφZ_nn : 0 ≤ LφZ := by rw [hLφZ]; exact mul_nonneg (by norm_num) hLφ1_nn
+  have hLφ2_nn : 0 ≤ Lφ2 := by
+    rw [hLφ2]; exact div_nonneg (by norm_num) (mul_nonneg hsqd_nn (add_nonneg (sq_nonneg _) hε.le))
+  have hLpZ_nn : 0 ≤ L_pZ := by rw [hLpZ]; exact mul_nonneg (mul_nonneg (by norm_num) hsqd_nn) hMB
+  have hLpB_nn : 0 ≤ L_pB := by rw [hLpB]; exact mul_nonneg (by norm_num) hd_pos.le
+  have hLAZ_nn : 0 ≤ L_AZ := by rw [hLAZ]; exact add_nonneg zero_le_one (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hMB)
+  have hLAB_nn : 0 ≤ L_AB := by rw [hLAB]; exact mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn
+  have hγf_nn : 0 ≤ γ_fwd := by rw [hγf]; exact mul_nonneg (mul_nonneg hRW_pos.le hLAZ_nn) hLφZ_nn
+  have hCf_nn : 0 ≤ C_fwd := by
+    rw [hCf]; exact mul_nonneg (mul_nonneg (Real.exp_pos _).le (Real.sqrt_nonneg _))
+      (add_nonneg hsqd_nn (mul_nonneg hRW_pos.le hLAB_nn))
+  have hKg_nn : 0 ≤ Kg := by
+    rw [hKg]; exact add_nonneg hsqT_nn
+      (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hMB) (add_nonneg zero_le_one hsqT_nn))
+  have hγb_nn : 0 ≤ γ_bk := by rw [hγb]; exact mul_nonneg (mul_nonneg hLφ1_nn hKg_nn) hRW_pos.le
+  have hRδ_nn : 0 ≤ R_δ := by rw [hRδ]; exact mul_nonneg (Real.exp_pos _).le hRr
+  have hKgB_nn : 0 ≤ K_gB := by
+    rw [hKgB]; exact add_nonneg (add_nonneg
+      (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn)
+        (add_nonneg zero_le_one (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hMB))) hLpB_nn)
+      (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn) hMB) hsqd_nn) hLAB_nn))
+      (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn) hd_pos.le)
+  have hKgZ_nn : 0 ≤ K_gZ := by
+    rw [hKgZ]; exact add_nonneg (add_nonneg
+      (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn)
+        (add_nonneg zero_le_one (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hMB))) hLpZ_nn)
+      (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn) hMB) hsqd_nn)
+        (add_nonneg zero_le_one hLAZ_nn)))
+      (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn) hsqd_nn) hMB)
+  have hCδ_nn : 0 ≤ C_δ := by
+    rw [hCδ]; exact mul_nonneg (Real.exp_pos _).le (add_nonneg (add_nonneg
+      (mul_nonneg hsqT_nn hCf_nn)
+      (mul_nonneg (Real.sqrt_nonneg _) (add_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hKg_nn) hRδ_nn)
+        (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgB_nn))))
+      (mul_nonneg (add_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLφ2_nn hKg_nn) hRW_pos.le) hRδ_nn)
+        (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgZ_nn) hLφZ_nn)) hCf_nn))
+  have hX_lo : ∀ k ≤ L, ∀ i : Fin T, (1 - R_W) * sqd ≤ ‖preNormAttnState ε (1 / (L : ℝ)) B W X₀ k i‖ := fun k hk i => by
+    have hd0 := preNormAttnState_drift_le hT hd hL hε hRW_pos.le B W hW X₀ k hk
+    have hkL : (k : ℝ) / (L : ℝ) ≤ 1 := (div_le_one hL_pos).mpr (by exact_mod_cast hk)
+    have hdi : ‖preNormAttnState ε (1 / (L : ℝ)) B W X₀ k i - X₀ i‖ ≤ R_W * sqd :=
+      ((norm_le_tokMax hT _ i).trans hd0).trans (by
+        rw [hsqd]
+        calc ((k : ℝ) / (L : ℝ)) * R_W * Real.sqrt (d : ℝ) ≤ 1 * R_W * Real.sqrt (d : ℝ) :=
+              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hkL hRW_pos.le) (Real.sqrt_nonneg _)
+          _ = R_W * Real.sqrt (d : ℝ) := by ring)
+    have htri := norm_sub_norm_le (X₀ i) (X₀ i - preNormAttnState ε (1 / (L : ℝ)) B W X₀ k i)
+    rw [sub_sub_cancel, norm_sub_rev] at htri
+    rw [hsqd] at hdi ⊢; linarith only [htri, hdi, hX₀_lo i]
+  have hX'_lo : ∀ k ≤ L, ∀ i : Fin T, (1 - R_W) * sqd ≤ ‖preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k i‖ := fun k hk i => by
+    have hd0 := preNormAttnState_drift_le hT hd hL hε hRW_pos.le B' W' hW' X₀ k hk
+    have hkL : (k : ℝ) / (L : ℝ) ≤ 1 := (div_le_one hL_pos).mpr (by exact_mod_cast hk)
+    have hdi : ‖preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k i - X₀ i‖ ≤ R_W * sqd :=
+      ((norm_le_tokMax hT _ i).trans hd0).trans (by
+        rw [hsqd]
+        calc ((k : ℝ) / (L : ℝ)) * R_W * Real.sqrt (d : ℝ) ≤ 1 * R_W * Real.sqrt (d : ℝ) :=
+              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hkL hRW_pos.le) (Real.sqrt_nonneg _)
+          _ = R_W * Real.sqrt (d : ℝ) := by ring)
+    have htri := norm_sub_norm_le (X₀ i) (X₀ i - preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k i)
+    rw [sub_sub_cancel, norm_sub_rev] at htri
+    rw [hsqd] at hdi ⊢; linarith only [htri, hdi, hX₀_lo i]
+  have hZ_diff_le : ∀ k ≤ L,
+      tokMax hT (fun j => rnSeq ε (preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k) j -
+        rnSeq ε (preNormAttnState ε (1 / (L : ℝ)) B W X₀ k) j) ≤
+      LφZ * tokMax hT (fun j => preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k j -
+        preNormAttnState ε (1 / (L : ℝ)) B W X₀ k j) := fun k hk => by
+    rw [tokMax_le_iff]; intro j
+    have h1 : (1 - R_W) ^ 2 * (d : ℝ) ≤ ‖preNormAttnState ε (1 / (L : ℝ)) B W X₀ k j‖ ^ 2 := by
+      have := pow_le_pow_left₀ (mul_nonneg (by linarith only [hRW_lt]) hsqd_nn) (hX_lo k hk j) 2
+      rwa [mul_pow, hsqd, Real.sq_sqrt hd_pos.le] at this
+    have h2 : (1 - R_W) ^ 2 * (d : ℝ) ≤ ‖preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k j‖ ^ 2 := by
+      have := pow_le_pow_left₀ (mul_nonneg (by linarith only [hRW_lt]) hsqd_nn) (hX'_lo k hk j) 2
+      rwa [mul_pow, hsqd, Real.sq_sqrt hd_pos.le] at this
+    have hlip := norm_rmsNormEps_sub_le_two hd hε hc0_pos h1 h2
+    rw [show 2 / Real.sqrt ((1 - R_W) ^ 2 + ε) = LφZ by rw [hLφZ, hLφ1]; ring] at hlip
+    exact hlip.trans (mul_le_mul_of_nonneg_left (norm_le_tokMax hT _ j) hLφZ_nn)
+  have hfwd_le := exactGrad_fwd_diff_le hT hd hL hε hRW_pos hMB
+    sqd LφZ L_AZ L_AB γ_fwd C_fwd hsqd hLAZ hLAB hγf hCf
+    hsqd_nn hLφZ_nn hLAZ_nn hLAB_nn hγf_nn X₀ B W B' W' hW hB hZ_diff_le
+  have hδ_bd : ∀ k ≤ L, Real.sqrt (tokNormSq (deltaAt ε B W X₀ YStar k)) ≤ R_δ := fun k hk => by
+    have h := (backprop_delta_bounds hT hd hL hε hRW_pos.le hRW_lt hMB (Nat.cast_nonneg T) B W X₀ YStar
+      hB hW (fun j hj i => by rw [← hsqd]; exact hX_lo j hj.le i) (fun ℓ => colMaxProb_le_T hT _ _) k hk).1.trans
+      (mul_le_mul_of_nonneg_left hr_le (Real.exp_pos _).le)
+    rwa [hRδ, hγb, hLφ1, hKg, hsqT]
+  have hδ'_bd : ∀ k ≤ L, Real.sqrt (tokNormSq (deltaAt ε B' W' X₀ YStar k)) ≤ R_δ := fun k hk => by
+    have h := (backprop_delta_bounds hT hd hL hε hRW_pos.le hRW_lt hMB (Nat.cast_nonneg T) B' W' X₀ YStar
+      hB' hW' (fun j hj i => by rw [← hsqd]; exact hX'_lo j hj.le i) (fun ℓ => colMaxProb_le_T hT _ _) k hk).1.trans
+      (mul_le_mul_of_nonneg_left hr'_le (Real.exp_pos _).le)
+    rwa [hRδ, hγb, hLφ1, hKg, hsqT]
+  have hδ_diff_le := exactGrad_bwd_diff_le hT hd hL hε hRW_pos hRW_lt hMB hRr
+    sqd sqT Lφ1 LφZ Lφ2 L_pZ L_pB L_AZ L_AB C_fwd Kg γ_bk R_δ K_gB K_gZ C_δ
+    hsqd hsqT hLφ1 hLφ2 hLpZ hLpB hLAZ hLAB hKg hγb hKgB hKgZ hCδ
+    hsqd_nn hsqT_nn hLφ1_nn hLφZ_nn hLφ2_nn hCf_nn hKg_nn hγb_nn hRδ_nn hKgB_nn hKgZ_nn
+    X₀ YStar B W B' W' hW hW' hB hB' hX_lo hX'_lo hZ_diff_le hfwd_le hδ_bd hδ'_bd
+  exact exactGrad_combine_le hT hd hL hε hRW_pos hMB
+    (smoothConst0_pos T d hε hRW_pos.le hMB hRr)
+    sqd sqT LφZ L_pZ L_pB L_AZ L_AB C_fwd R_δ C_δ b_W c_W a_B b_B c_B
+    hsqd hsqT hLpZ hLpB hLAZ hLAB hbW hcW haB hbB hcB hβ
+    hsqd_nn hsqT_nn hLφZ_nn hLpZ_nn hLpB_nn hLAZ_nn hLAB_nn hCf_nn hRδ_nn hCδ_nn
+    X₀ YStar B W B' W' hW hB hZ_diff_le hfwd_le hδ_bd hδ'_bd hδ_diff_le
 
 /-- **A44 Descent Lemma (`L`-Scaled Smooth Descent Step)**:
 If the entire line segment from `(B, W)` to `(B - η ∇B, W - η ∇W)` stays in the ball `ℬ`
@@ -4195,18 +4407,23 @@ theorem a44_exact_grad_gd_and_learnedB_post_witness :
           calc _ ≤ Real.exp (Lφ1 * Kg2 * R_W) * Real.exp (-(Lφ1 * Kg2 * R_W)) :=
                 mul_le_mul_of_nonneg_left (by linarith) (Real.exp_pos _).le
             _ = 1 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
-        have hpos_d : 0 < 1 - Lφ1 * Kg2 * R_W := by linarith only [hγ_hi]
+        have hpos_d : 0 < 1 - Lφ1 * Kg2 * R_W := sub_pos.mpr (lt_of_le_of_lt hγ_hi (by norm_num))
         have hexp_ub : Real.exp (Lφ1 * Kg2 * R_W) ≤ 1 / (1 - Lφ1 * Kg2 * R_W) :=
           (le_div_iff₀ hpos_d).mpr hmul
         have hfrac : 1 / (1 - Lφ1 * Kg2 * R_W) - 1 ≤ 2 * (Lφ1 * Kg2 * R_W) := by
           have : 1 / (1 - Lφ1 * Kg2 * R_W) - 1 = (Lφ1 * Kg2 * R_W) / (1 - Lφ1 * Kg2 * R_W) := by
             field_simp [hpos_d.ne']; ring
           rw [this, div_le_iff₀ hpos_d]
-          have h12 : (1 : ℝ) ≤ 2 * (1 - Lφ1 * Kg2 * R_W) := by linarith only [hx1]
+          have h2x : 2 * (Lφ1 * Kg2 * R_W) ≤ 1 :=
+            (mul_le_mul_of_nonneg_left hx1 (by norm_num : (0 : ℝ) ≤ 2)).trans_eq (by norm_num)
+          have h12 : (1 : ℝ) ≤ 2 * (1 - Lφ1 * Kg2 * R_W) := by
+            rw [mul_sub, mul_one]
+            exact le_sub_iff_add_le.mpr
+              ((add_le_add_left h2x 1).trans_eq (by norm_num))
           calc Lφ1 * Kg2 * R_W = (Lφ1 * Kg2 * R_W) * 1 := (mul_one _).symm
             _ ≤ (Lφ1 * Kg2 * R_W) * (2 * (1 - Lφ1 * Kg2 * R_W)) := mul_le_mul_of_nonneg_left h12 hx0
             _ = 2 * (Lφ1 * Kg2 * R_W) * (1 - Lφ1 * Kg2 * R_W) := by ring
-        linarith only [hexp_ub, hfrac]
+        exact (sub_le_sub_right hexp_ub 1).trans hfrac
       have hrt4 : Real.sqrt (2 * 2) = 2 := by norm_num
       have hterm1 : Real.sqrt 2 * ((1 + 4 * 2 * (1 * Real.sqrt 2)) * (2 * Lφ1) * R_W * Real.sqrt 2 +
             2 * 2 * Real.sqrt 2 * R_B) ≤ 1 / 50 := by
@@ -4242,8 +4459,18 @@ theorem a44_exact_grad_gd_and_learnedB_post_witness :
         dsimp only [gap]; rw [le_div_iff₀ (by linarith [Real.exp_pos s])]; linarith
       have hsg : 1 / 3 ≤ s₀ * gap := by
         calc (1 / 3 : ℝ) = 1 * (1 / 3) := by norm_num
-          _ ≤ s₀ * gap := mul_le_mul hs₀_lo hgap_lo (by norm_num) (by linarith only [hs₀_lo])
-      rw [hrt4]; linarith only [hterm1, hexp_sub, hγ_hi, hsg]
+          _ ≤ s₀ * gap := mul_le_mul hs₀_lo hgap_lo (by norm_num) (zero_le_one.trans hs₀_lo)
+      rw [hrt4]
+      have hterm2 : 2 * (Real.exp (Lφ1 * Kg2 * R_W) - 1) ≤ 4 / 500 := by
+        calc 2 * (Real.exp (Lφ1 * Kg2 * R_W) - 1)
+            ≤ 2 * (2 * (Lφ1 * Kg2 * R_W)) := mul_le_mul_of_nonneg_left hexp_sub (by norm_num)
+          _ = 4 * (Lφ1 * Kg2 * R_W) := by ring
+          _ ≤ 4 * (1 / 500) := mul_le_mul_of_nonneg_left hγ_hi (by norm_num)
+          _ = 4 / 500 := by norm_num
+      have hsg2 : (1 / 6 : ℝ) ≤ s₀ * gap / 2 :=
+        (by norm_num : (1 / 6 : ℝ) = (1 / 3) / 2).le.trans
+          (div_le_div_of_nonneg_right hsg (by norm_num))
+      exact ((add_le_add hterm1 hterm2).trans (by norm_num : (1 : ℝ) / 50 + 4 / 500 ≤ 1 / 6)).trans hsg2
     have hX_L0 : preNormAttnState (1 / 4) (1 / (L : ℝ)) B₀ W₀ X₀ L = X₀ := by
       have hind : ∀ k : ℕ, preNormAttnState (1 / 4) (1 / (L : ℝ)) B₀ W₀ X₀ k = X₀ := fun k => by
         induction k with
@@ -4296,23 +4523,33 @@ theorem a44_exact_grad_gd_and_learnedB_post_witness :
       (fun _ => by simp [W₀, frobNorm, frobInner_eq_sum]; dsimp only [R_W]; norm_num)
       hcol_small hpert hcη_pos hβ_mono (min_le_right _ _)
       (by
-        dsimp only
-        rw [hr₀_eq, div_le_iff₀ (sub_pos.mpr hsq_lt)]
+        have hpos_q : 0 < 1 - Real.sqrt q := sub_pos.mpr hsq_lt
         have h1 : Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) ≤
             (R_W / 2) * (1 - Real.sqrt q) / (c_η * C_W) :=
           hY.trans ((min_le_right _ _).trans (min_le_left _ _))
         have h2 := (le_div_iff₀ (mul_pos hcη_pos hCW_pos)).mp h1
-        exact (by ring : c_η * C_W * Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) =
-          Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) * (c_η * C_W)).le.trans h2)
-      (by
+        have h3 : c_η * C_W * Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) / (1 - Real.sqrt q) ≤ R_W / 2 :=
+          (div_le_iff₀ hpos_q).mpr
+            ((by ring : c_η * C_W * Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) =
+              Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) * (c_η * C_W)).le.trans h2)
         dsimp only
-        rw [hr₀_eq, div_le_iff₀ (sub_pos.mpr hsq_lt)]
+        rw [hr₀_eq]
+        dsimp only [C_W, Lφ1, Kg2, M_B, q, μ₀, s₀, gap, s] at h3
+        exact h3)
+      (by
+        have hpos_q : 0 < 1 - Real.sqrt q := sub_pos.mpr hsq_lt
         have h1 : Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) ≤
             (R_B / 2) * (1 - Real.sqrt q) / (c_η * C_B) :=
           hY.trans ((min_le_right _ _).trans (min_le_right _ _))
         have h2 := (le_div_iff₀ (mul_pos hcη_pos hCB_pos)).mp h1
-        exact (by ring : c_η * C_B * Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) =
-          Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) * (c_η * C_B)).le.trans h2)
+        have h3 : c_η * C_B * Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) / (1 - Real.sqrt q) ≤ R_B / 2 :=
+          (div_le_iff₀ hpos_q).mpr
+            ((by ring : c_η * C_B * Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) =
+              Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) * (c_η * C_B)).le.trans h2)
+        dsimp only
+        rw [hr₀_eq]
+        dsimp only [C_B, Lφ1, Kg2, M_B, q, μ₀, s₀, gap, s] at h3
+        exact h3)
     exact ⟨fun t => (hmain.2.2.2.1 t).2.2, hmain.2.2.2.2⟩
 
 end TheoryLab.NNSubRiemannian.A44AttnExactGD
