@@ -567,7 +567,7 @@ private lemma psd_pow_rayleigh_transfer {d L : ℕ} (hL : 0 < L)
         ∑ i : Fin d, lam i ^ k * (Uᵀ.mulVec x i) ^ 2 := fun k x => by
     rw [hspec, pow_diag_conj_orth U lam hU1 hU2 k,
       ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose]
-    simp [Matrix.mulVec_diagonal, dotProduct, sq, mul_assoc, mul_left_comm, mul_comm]
+    simp [Matrix.mulVec_diagonal, dotProduct, sq, mul_left_comm]
   have hlam_nn : ∀ i : Fin d, 0 ≤ lam i := fun i => by
     let u : Fin d → ℝ := fun j => U j i
     have hUu : Uᵀ.mulVec u = Pi.single i 1 := by
@@ -711,7 +711,7 @@ lemma sq_transpose_rayleigh_transfer {d : ℕ} (R : Matrix (Fin d) (Fin d) ℝ)
             exact congrArg (fun M => dotProduct v (M.mulVec v)) hspec
       _ = ∑ i : Fin d, lam i * (Uᵀ.mulVec v i) ^ 2 := by
             rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose]
-            simp [Matrix.mulVec_diagonal, dotProduct, sq, mul_assoc, mul_left_comm, mul_comm]
+            simp [Matrix.mulVec_diagonal, dotProduct, sq, mul_left_comm]
   have hw_norm : ∑ i : Fin d, (Uᵀ.mulVec v i) ^ 2 = dotProduct v v := by
     have h : dotProduct (Uᵀ.mulVec v) (Uᵀ.mulVec v) = dotProduct v v := by
       rw [dotProduct_mulVec_transpose, Matrix.transpose_transpose, Matrix.mulVec_mulVec, hU1,
@@ -1126,8 +1126,9 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
                   (prefixProd (L := L) (dims := fun _ => d) A k.val (Nat.le_of_lt k.isLt))ᵀ *
                   prefixProd (L := L) (dims := fun _ => d) A k.val (Nat.le_of_lt k.isLt)) := by
             rw [partialLinear_top_eq_deepDRealize, deepDRealize]
-            simp only [Δ, deepHorizStep, Matrix.mul_smul, Matrix.smul_mul, ← Finset.smul_sum,
-              neg_smul, Matrix.mul_assoc]
+            simp only [Δ, deepHorizStep, neg_smul, Matrix.neg_mul, Matrix.mul_neg,
+              Matrix.smul_mul, Matrix.mul_smul, Finset.sum_neg_distrib, ← Finset.smul_sum,
+              Matrix.mul_assoc]
           have hT1_eq : T1 = s • E + partialLinear A Δ L le_rfl := by
             rw [hlin, ← sub_eq_add_neg]
             simp only [T1, Finset.sum_sub_distrib, smul_sub, hsumE, Matrix.mul_assoc]
@@ -1382,7 +1383,7 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
         (16 / 15 : ℝ) * Real.sqrt (dotProduct v v) := fun ℓ hℓ v => by
     have hsub := specLe_mono
       ((prod_sub_one_specLe (fun k => α • W t k) (by dsimp only [r]; positivity) hB).1 ℓ hℓ)
-      (sub_le_iff_le_add.mpr (by rw [add_comm]; exact hpow_le ℓ hℓ))
+      (sub_le_iff_le_add.mpr ((hpow_le ℓ hℓ).trans_eq (add_comm 1 ε)))
     have h2 := specLe_two_sided_of_sub_one hsub v
     have he1 : 1 - ε = 14 / 15 := by norm_num [ε]
     have he2 : 1 + ε = 16 / 15 := by norm_num [ε]
@@ -1396,7 +1397,7 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
         (16 / 15 : ℝ) * Real.sqrt (dotProduct g g) := fun ℓ hℓ g => by
     have hsub := specLe_transpose (specLe_mono
       ((prod_sub_one_specLe (fun k => α • W t k) (by dsimp only [r]; positivity) hB).2 ℓ hℓ)
-      (sub_le_iff_le_add.mpr (by rw [add_comm]; exact hpow_le (L - ℓ) (Nat.sub_le L ℓ))))
+      (sub_le_iff_le_add.mpr ((hpow_le (L - ℓ) (Nat.sub_le L ℓ)).trans_eq (add_comm 1 ε))))
     have hsub' : SpecLe ((suffixProd (L := L) (dims := fun _ => d) (resWeights α (W t)) ℓ hℓ)ᵀ - 1) ε := by
       simpa only [Matrix.transpose_sub, Matrix.transpose_one] using hsub
     have h2 := specLe_two_sided_of_sub_one hsub' g
