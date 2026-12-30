@@ -21,10 +21,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c1bf5ff`, committed `2026-12-30 05:25:11 +0000`)
-- **Generated**: `2026-12-30 05:29 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7a6be47`, committed `2026-12-30 05:45:37 +0000`)
+- **Generated**: `2026-12-30 05:49 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 266 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `266` Lean files (`252,332` lines), **`1697`** public `theorem` declarations, **`1096`** public `lemma` declarations
+- **Scale**: `266` Lean files (`252,357` lines), **`1697`** public `theorem` declarations, **`1096`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=39 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=30 (Macro Effective Theory) | Base=93
 
 ---
@@ -134,7 +134,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | 🟡 PROTOTYPE | `A02, A07, A11, A14, A15, D35` — activation identities, symmetric bifurcations & `D35` Stage 1+2 trained 2-layer `z tanh z` (`SiLU(2z) - z`) feature specialization on XOR (`2`-phase GD, `d ≥ D₀`); open: general deep `Swi… |
 | **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57, A37` — structural equivalences, LTI SSM identities & `A37` non-commuting selective-SSM unrolling/contraction/BIBO, Gated DeltaNet `α(I - β k kᵀ)` erasure & retention, common-Lyapunov non-normal st… |
 | **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID (norm duality) | `O02, O04, O07, O11–O13, O15, M01` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `SignSGD` `ℓ_∞` duality; open: coupled multi-step trajectories. |
-| **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15` — scalar spectral thresholds & 2D self-stabilization; open: rotating eigenspaces & high-D state-dependent curvature. |
+| **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15, O39` — scalar spectral thresholds, 2D self-stabilization & `O39` full-matrix rotating-curvature EoS `L(x,S)=½ xᵀ S x` (non-commuting `[S_t, S_{t+1}] ≠ 0`, `L²` oscillation energy `(2/η) tr(S₀… |
 | **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14, O38` — diagonal blocks + `O38` universal flat-eigenmode diagonal-preconditioning condition-number collapse (`∀ D > 0`), exact 2D rotated Jacobi `κ_eff`, global Lyapunov convergence of coupled st… |
 | **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a concrete RoPE network (`rope_holonomy_tracking_witness`); open: non-… |
 | **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01, O08–O10, O15` — `ε = 0` scale invariance & prescribed leakage bounds; open: self-consistent evolution of `ε > 0` leakage along training. |
@@ -395,6 +395,118 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
 
+### `O39` — O39 (`O-2` | `O03 × E08`): — High-Dimensional Edge of Stability: Rotating Eigenspaces, Re-Stabilization Islands & Matrix Curvature
+*File*: `TheoryLab/NNSubRiemannian/O39HighDimEoSRotatingCurvature.lean` (823 lines | 12 theorems, 4 lemmas, 9 defs)
+
+```lean
+theorem hasDerivAt_highDimEosLoss_x {d : ℕ} (x : Fin d → ℝ)
+    (S : Matrix (Fin d) (Fin d) ℝ) (hS : Sᵀ = S) (i : Fin d) :
+    HasDerivAt (fun t : ℝ => highDimEosLoss (Function.update x i (x i + t)) S)
+      (S.mulVec x i) 0
+
+theorem hasDerivAt_highDimEosLoss_S {d : ℕ} (x : Fin d → ℝ)
+    (S : Matrix (Fin d) (Fin d) ℝ) (i j : Fin d) :
+    HasDerivAt (fun t : ℝ => highDimEosLoss x (S + t • outer (fun k => if k = i then 1 else 0)
+        (fun k => if k = j then 1 else 0)))
+      ((1 / 2 : ℝ) * x i * x j) 0
+
+theorem highDim_eos_sym_trace_and_energy_bounds {d : ℕ} {η : ℝ} (hη : 0 < η)
+    (x₀ : Fin d → ℝ) (S₀ : Matrix (Fin d) (Fin d) ℝ) (hS₀ : S₀ᵀ = S₀) :
+    let p : ℕ → (Fin d → ℝ) × Matrix (Fin d) (Fin d) ℝ := fun t => (highDimEosStep η)^[t] (x₀, S₀)
+    (∀ t, (p t).2ᵀ = (p t).2) ∧
+    (∀ t, Matrix.trace (p (t + 1)).2 = Matrix.trace (p t).2 - (η / 2) * dotProduct (p t).1 (p t).1) ∧
+    (∀ t, (p t).2 * (p (t + 1)).2 - (p (t + 1)).2 * (p t).2 =
+      -(η / 2) • ((p t).2 * outer (p t).1 (p t).1 - outer (p t).1 (p t).1 * (p t).2)) ∧
+    (∀ t, frobNorm ((p (t + 1)).2 - (p t).2) = (η / 2) * dotProduct (p t).1 (p t).1) ∧
+    (∀ T : ℕ, (∀ v : Fin d → ℝ, 0 ≤ dotProduct v ((p T).2.mulVec v)) →
+      (∑ t ∈ Finset.range T, dotProduct (p t).1 (p t).1 ≤ (2 / η) * Matrix.trace S₀) ∧
+      (∑ t ∈ Finset.range T, frobNorm ((p (t + 1)).2 - (p t).2) ≤ Matrix.trace S₀))
+
+theorem highDim_eos_rayleigh_and_crossing {d : ℕ} (_hd : 0 < d) {η : ℝ} (hη : 0 < η)
+    (x₀ : Fin d → ℝ) (hx₀ : 0 < dotProduct x₀ x₀)
+    (S₀ : Matrix (Fin d) (Fin d) ℝ) (hS₀ : S₀ᵀ = S₀) :
+    let p : ℕ → (Fin d → ℝ) × Matrix (Fin d) (Fin d) ℝ := fun t => (highDimEosStep η)^[t] (x₀, S₀)
+    (∀ (x : Fin d → ℝ) (S : Matrix (Fin d) (Fin d) ℝ), Sᵀ = S →
+      dotProduct (x - η • S.mulVec x) (x - η • S.mulVec x) - dotProduct x x =
+        η * (η * dotProduct (S.mulVec x) (S.mulVec x) - 2 * dotProduct x (S.mulVec x))) ∧
+    (∀ (x : Fin d → ℝ) (S : Matrix (Fin d) (Fin d) ℝ), Sᵀ = S →
+      (∀ v : Fin d → ℝ, (2 / η) * dotProduct v v ≤ dotProduct v (S.mulVec v)) →
+      dotProduct x x ≤ dotProduct (x - η • S.mulVec x) (x - η • S.mulVec x)) ∧
+    (∃ N : ℕ, (∃ v : Fin d → ℝ, dotProduct v ((p N).2.mulVec v) < (2 / η) * dotProduct v v) ∧
+      (∀ t : ℕ, (∀ s ≤ t, ∀ v : Fin d → ℝ, (2 / η) * dotProduct v v ≤ dotProduct v ((p s).2.mulVec v)) →
+        Matrix.trace (p t).2 ≤ Matrix.trace S₀ - (t : ℝ) * ((η / 2) * dotProduct x₀ x₀)))
+
+theorem rotating_gd_corotating_reduction (ω η lam₁ lam₂ : ℝ) (x₀ : Fin 2 → ℝ) (t : ℕ) :
+    let x := rotGDIter ω η lam₁ lam₂ x₀
+    let M := monoMat ω η lam₁ lam₂
+    (rot2 ((t : ℝ) * ω))ᵀ.mulVec (x t) = (M ^ t).mulVec x₀ ∧
+    dotProduct (x t) (x t) = dotProduct ((M ^ t).mulVec x₀) ((M ^ t).mulVec x₀)
+
+theorem rotating_eos_quarter_turn_iff (η lam₁ lam₂ : ℝ) :
+    let M := monoMat (Real.pi / 2) η lam₁ lam₂
+    let μ := |(1 - η * lam₁) * (1 - η * lam₂)|
+    let x := fun x₀ => rotGDIter (Real.pi / 2) η lam₁ lam₂ x₀
+    M ^ 2 = -((1 - η * lam₁) * (1 - η * lam₂)) • (1 : Matrix (Fin 2) (Fin 2) ℝ) ∧
+    (∀ x₀ k, dotProduct (x x₀ (2 * k)) (x x₀ (2 * k)) = μ ^ (2 * k) * dotProduct x₀ x₀) ∧
+    (μ < 1 → ∀ x₀, Tendsto (fun t => dotProduct (x x₀ t) (x x₀ t)) atTop (𝓝 0)) ∧
+    (μ = 1 → ∀ x₀ k, dotProduct (x x₀ (2 * k)) (x x₀ (2 * k)) = dotProduct x₀ x₀ ∧
+      x x₀ (4 * k) = x₀) ∧
+    (1 < μ → ∀ x₀, 0 < dotProduct x₀ x₀ →
+      Tendsto (fun k => dotProduct (x x₀ (2 * k)) (x x₀ (2 * k))) atTop atTop)
+
+theorem rotating_eos_isotropic_invariant (ω η lam : ℝ) (x₀ : Fin 2 → ℝ) (t : ℕ) :
+    dotProduct (rotGDIter ω η lam lam x₀ t) (rotGDIter ω η lam lam x₀ t) =
+      (1 - η * lam) ^ (2 * t) * dotProduct x₀ x₀
+
+theorem rotating_eos_kappa2_uniform_expansion {η : ℝ} (hη0 : 0 < η) (hη_lt : η < 3 / 2) :
+    |(1 - η * 2) * (1 - η * 1)| < 1 ∧
+    (∀ x₀ : Fin 2 → ℝ, Tendsto (fun t =>
+      dotProduct (rotGDIter (Real.pi / 2) η 2 1 x₀ t) (rotGDIter (Real.pi / 2) η 2 1 x₀ t))
+      atTop (𝓝 0)) ∧
+    (1 < η → Tendsto (fun t => |quadGDIter η 2 1 t|) atTop atTop)
+
+theorem hasDerivAt_bilinearLoss_a {d r : ℕ} (y : Fin d → ℝ) (a : Fin r → ℝ)
+    (B : Matrix (Fin d) (Fin r) ℝ) (j : Fin r) :
+    HasDerivAt (fun t : ℝ => bilinearLoss y (Function.update a j (a j + t)) B)
+      (Bᵀ.mulVec (B.mulVec a - y) j) 0
+
+theorem hasDerivAt_bilinearLoss_B {d r : ℕ} (y : Fin d → ℝ) (a : Fin r → ℝ)
+    (B : Matrix (Fin d) (Fin r) ℝ) (i : Fin d) (j : Fin r) :
+    HasDerivAt (fun t : ℝ => bilinearLoss y a
+        (B + t • outer (fun k => if k = i then 1 else 0) (fun k => if k = j then 1 else 0)))
+      ((B.mulVec a - y) i * a j) 0
+
+theorem bilinear_highd_imbalance_cancellation {d r : ℕ} (η : ℝ) (y : Fin d → ℝ)
+    (a : Fin r → ℝ) (B : Matrix (Fin d) (Fin r) ℝ) :
+    let e := B.mulVec a - y
+    let g := Bᵀ.mulVec e
+    let a' := a - η • g
+    let B' := B - η • outer e a
+    B'ᵀ * B' - outer a' a' =
+      (Bᵀ * B - outer a a) + η ^ 2 • (dotProduct e e • outer a a - outer g g)
+
+theorem o39_highdim_eos_witness :
+    let S₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![4, 1], ![1, 2]]
+    let p := fun t => (highDimEosStep 1)^[t] (![1, 0], S₀)
+    (S₀ * (p 1).2 - (p 1).2 * S₀ ≠ 0 ∧
+      Matrix.trace (p 1).2 = 11 / 2 ∧
+      ∃ N : ℕ, ∃ v : Fin 2 → ℝ, dotProduct v ((p N).2.mulVec v) < 2 * dotProduct v v) ∧
+    (dotProduct (rotGDIter (Real.pi / 2) (5 / 4) 2 1 ![1, 0] 2)
+        (rotGDIter (Real.pi / 2) (5 / 4) 2 1 ![1, 0] 2) = (3 / 8 : ℝ) ^ 2 ∧
+      Tendsto (fun t => dotProduct (rotGDIter (Real.pi / 2) (5 / 4) 2 1 ![1, 0] t)
+        (rotGDIter (Real.pi / 2) (5 / 4) 2 1 ![1, 0] t)) atTop (𝓝 0) ∧
+      Tendsto (fun t => |quadGDIter (5 / 4) 2 1 t|) atTop atTop) ∧
+    (dotProduct (rotGDIter (Real.pi / 2) (1 / 2) 10 1 ![1, 0] 2)
+        (rotGDIter (Real.pi / 2) (1 / 2) 10 1 ![1, 0] 2) = 4 ∧
+      (∀ x₀ : Fin 2 → ℝ, rotGDIter (Real.pi / 2) 1 10 1 x₀ 2 = 0) ∧
+      dotProduct (rotGDIter (Real.pi / 2) (21 / 20) 10 1 ![1, 0] 2)
+        (rotGDIter (Real.pi / 2) (21 / 20) 10 1 ![1, 0] 2) = (19 / 40 : ℝ) ^ 2) ∧
+    (∀ ω η : ℝ, ∀ t : ℕ,
+      dotProduct (rotGDIter ω η 2 2 ![1, 0] t) (rotGDIter ω η 2 2 ![1, 0] t) =
+        (1 - 2 * η) ^ (2 * t))
+
+```
+
 ### `A37` — A37 (`A-5` | `A07 × E08`): — Non-Commuting Selective-SSM (Mamba/DeltaNet) Stability & Learned Softmax MoE Routing Dynamics
 *File*: `TheoryLab/NNSubRiemannian/A37SelectiveSSMAndLearnedMoE.lean` (1614 lines | 14 theorems, 5 lemmas, 7 defs)
 
@@ -538,75 +650,5 @@ theorem a37_learned_moe_witness :
       ∀ s : Fin 2 → ℝ, moeRouterStep (1 / 10) 3 ![1, 0] s = s →
         (∀ e : Fin 2, (1 / 3 : ℝ) ≤ moeRouter s e) ∧
         (∀ i j : Fin 2, moeRouter s i - moeRouter s j ≤ (1 / 6 : ℝ)))
-
-```
-
-### `M30` — M30 (`M-1` | `M01 × M02 × E08`): — Multi-Step Finite-Width `μP` Macroscopic Closure, Exact Width Transfer & Nonlinear NTK Freezing
-*File*: `TheoryLab/NNSubRiemannian/M30MuPMultiStepFeatureEvolution.lean` (748 lines | 4 theorems, 2 lemmas, 6 defs)
-
-```lean
-theorem mup_multistep_exact_closure {N d : ℕ} (hN : 0 < N) (hd : 0 < d) (η : ℝ)
-    (gFn : (Fin d → ℝ) → Fin d → ℝ) (a₀ : Fin N → ℝ) (W₀ : Matrix (Fin N) (Fin d) ℝ) (t : ℕ) :
-    let st := (mupNetStep η gFn)^[t] (a₀, W₀)
-    let ms := (mupMacroStep η gFn)^[t] (extractMacro a₀ W₀)
-    extractMacro st.1 st.2 = ms ∧
-    ∀ x : Fin d → ℝ, dotProduct st.1 (st.2.mulVec x) / (N : ℝ) = dotProduct ms.p x
-
-theorem mup_exact_width_transfer {N₁ N₂ d : ℕ} (hN₁ : 0 < N₁) (hN₂ : 0 < N₂) (hd : 0 < d)
-    (η : ℝ) (gFn : (Fin d → ℝ) → Fin d → ℝ)
-    (a₁ : Fin N₁ → ℝ) (W₁ : Matrix (Fin N₁) (Fin d) ℝ)
-    (a₂ : Fin N₂ → ℝ) (W₂ : Matrix (Fin N₂) (Fin d) ℝ)
-    (hinit : extractMacro a₁ W₁ = extractMacro a₂ W₂) (t : ℕ) :
-    let s₁ := (mupNetStep η gFn)^[t] (a₁, W₁)
-    let s₂ := (mupNetStep η gFn)^[t] (a₂, W₂)
-    extractMacro s₁.1 s₁.2 = extractMacro s₂.1 s₂.2 ∧
-    ∀ x : Fin d → ℝ,
-      dotProduct s₁.1 (s₁.2.mulVec x) / (N₁ : ℝ) =
-      dotProduct s₂.1 (s₂.2.mulVec x) / (N₂ : ℝ)
-
-theorem ntk_nonlinear_multistep_kernel_freeze {N d n T : ℕ}
-    (hN : 0 < N) (hd : 0 < d) (hn : 0 < n)
-    (σ σ' : ℝ → ℝ) {Lσ R B A₀ W₀ η : ℝ}
-    (hLσ : 0 ≤ Lσ) (hR : 0 ≤ R) (hB : 0 ≤ B) (hA₀ : 0 ≤ A₀) (hW₀ : 0 ≤ W₀) (hη : 0 ≤ η)
-    (hσ0 : σ 0 = 0)
-    (hσ_deriv : ∀ z : ℝ, HasDerivAt σ (σ' z) z)
-    (hσ'_bd : ∀ z : ℝ, |σ' z| ≤ Lσ)
-    (X : Fin n → Fin d → ℝ) (y : Fin n → ℝ)
-    (hX : ∀ i : Fin n, rmsNormSq (X i) ≤ R ^ 2)
-    (a₀ : Fin N → ℝ) (W₀_mat : Fin N → Fin d → ℝ)
-    (ha₀ : ∀ j : Fin N, |a₀ j| ≤ A₀)
-    (hW₀_mat : ∀ j : Fin N, dotProduct (W₀_mat j) (W₀_mat j) ≤ W₀ ^ 2)
-    (hbud_a : η * (T : ℝ) * B * Lσ * (W₀ + 1) * Real.sqrt (d : ℝ) * R / Real.sqrt (N : ℝ) ≤ A₀)
-    (hbud_w : 2 * η * (T : ℝ) * A₀ * Lσ * B * Real.sqrt (d : ℝ) * R / Real.sqrt (N : ℝ) ≤ 1)
-    (hloss : ∀ t : ℕ, t < T →
-      let st := (ntkNonlinearStep σ σ' X y η)^[t] (a₀, W₀_mat)
-      (∑ i : Fin n,
-        ((∑ j : Fin N, st.1 j * σ (dotProduct (st.2 j) (X i))) / Real.sqrt (N : ℝ) - y i) ^ 2) /
-        (n : ℝ) ≤ B ^ 2) :
-    let traj := fun t : ℕ => (ntkNonlinearStep σ σ' X y η)^[t] (a₀, W₀_mat)
-    let Cw := 2 * η * A₀ * Lσ * B * Real.sqrt (d : ℝ) * R / Real.sqrt (N : ℝ)
-    let Ca := η * B * Lσ * (W₀ + 1) * Real.sqrt (d : ℝ) * R / Real.sqrt (N : ℝ)
-    ∀ t : ℕ, t ≤ T →
-      (∀ j : Fin N, |((traj t).1 j) - a₀ j| ≤ (t : ℝ) * Ca) ∧
-      (∀ j : Fin N, dotProduct ((traj t).2 j - W₀_mat j) ((traj t).2 j - W₀_mat j) ≤
-        ((t : ℝ) * Cw) ^ 2) ∧
-      (∀ i₁ i₂ : Fin n, |featKernel σ X (traj t).2 i₁ i₂ - featKernel σ X W₀_mat i₁ i₂| ≤
-        2 * Lσ ^ 2 * (W₀ + 1) * (d : ℝ) * R ^ 2 * ((t : ℝ) * Cw))
-
-theorem m30_mup_ntk_sp_witness {N : ℕ} (hN : 0 < N) :
-    let gFn : (Fin 1 → ℝ) → Fin 1 → ℝ := fun p _ => 1 - p 0
-    let a₀ : Fin N → ℝ := fun _ => 1
-    let W₀ : Matrix (Fin N) (Fin 1) ℝ := 0
-    let s1 := mupNetStep (1 / 2) gFn (a₀, W₀)
-    let s2 := (mupNetStep (1 / 2) gFn)^[2] (a₀, W₀)
-    let W_ntk1 : Matrix (Fin N) (Fin 1) ℝ := Matrix.of fun _ _ => (1 / 2) / Real.sqrt (N : ℝ)
-    let W_sp1 : Matrix (Fin N) (Fin 1) ℝ := Matrix.of fun _ _ => (1 / 2 : ℝ)
-    (extractMacro s1.1 s1.2).p 0 = 1 / 2 ∧
-    (extractMacro s1.1 s1.2).H 0 0 = 1 / 4 ∧
-    (extractMacro s2.1 s2.2).α = 81 / 64 ∧
-    (extractMacro s2.1 s2.2).p 0 = 27 / 32 ∧
-    (extractMacro s2.1 s2.2).H 0 0 = 9 / 16 ∧
-    (extractMacro a₀ W_ntk1).H 0 0 = 1 / (4 * (N : ℝ)) ∧
-    dotProduct a₀ (W_sp1.mulVec (fun _ => 1)) = (N : ℝ) / 2
 
 ```

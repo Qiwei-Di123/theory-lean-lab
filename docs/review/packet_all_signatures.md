@@ -20,10 +20,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c1bf5ff`, committed `2026-12-30 05:25:11 +0000`)
-- **Generated**: `2026-12-30 05:29 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7a6be47`, committed `2026-12-30 05:45:37 +0000`)
+- **Generated**: `2026-12-30 05:49 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 266 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `266` Lean files (`252,332` lines), **`1697`** public `theorem` declarations, **`1096`** public `lemma` declarations
+- **Scale**: `266` Lean files (`252,357` lines), **`1697`** public `theorem` declarations, **`1096`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=39 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=30 (Macro Effective Theory) | Base=93
 
 ---
@@ -11410,7 +11410,7 @@ theorem o38_noncommuting_adam_witness :
 ```
 
 ### `O39` — O39 (`O-2` | `O03 × E08`): — High-Dimensional Edge of Stability: Rotating Eigenspaces, Re-Stabilization Islands & Matrix Curvature
-*File*: `TheoryLab/NNSubRiemannian/O39HighDimEoSRotatingCurvature.lean` (798 lines | 12 theorems, 4 lemmas, 8 defs)
+*File*: `TheoryLab/NNSubRiemannian/O39HighDimEoSRotatingCurvature.lean` (823 lines | 12 theorems, 4 lemmas, 9 defs)
 
 ```lean
 theorem hasDerivAt_highDimEosLoss_x {d : ℕ} (x : Fin d → ℝ)
@@ -11436,7 +11436,7 @@ theorem highDim_eos_sym_trace_and_energy_bounds {d : ℕ} {η : ℝ} (hη : 0 < 
       (∑ t ∈ Finset.range T, dotProduct (p t).1 (p t).1 ≤ (2 / η) * Matrix.trace S₀) ∧
       (∑ t ∈ Finset.range T, frobNorm ((p (t + 1)).2 - (p t).2) ≤ Matrix.trace S₀))
 
-theorem highDim_eos_rayleigh_and_crossing {d : ℕ} (hd : 0 < d) {η : ℝ} (hη : 0 < η)
+theorem highDim_eos_rayleigh_and_crossing {d : ℕ} (_hd : 0 < d) {η : ℝ} (hη : 0 < η)
     (x₀ : Fin d → ℝ) (hx₀ : 0 < dotProduct x₀ x₀)
     (S₀ : Matrix (Fin d) (Fin d) ℝ) (hS₀ : S₀ᵀ = S₀) :
     let p : ℕ → (Fin d → ℝ) × Matrix (Fin d) (Fin d) ℝ := fun t => (highDimEosStep η)^[t] (x₀, S₀)
@@ -11514,7 +11514,7 @@ theorem o39_highdim_eos_witness :
         (rotGDIter (Real.pi / 2) (1 / 2) 10 1 ![1, 0] 2) = 4 ∧
       (∀ x₀ : Fin 2 → ℝ, rotGDIter (Real.pi / 2) 1 10 1 x₀ 2 = 0) ∧
       dotProduct (rotGDIter (Real.pi / 2) (21 / 20) 10 1 ![1, 0] 2)
-        (rotGDIter (Real.pi / 2) (21 / 20) 10 1 ![1, 0] 2) = (11 / 20 : ℝ) ^ 2) ∧
+        (rotGDIter (Real.pi / 2) (21 / 20) 10 1 ![1, 0] 2) = (19 / 40 : ℝ) ^ 2) ∧
     (∀ ω η : ℝ, ∀ t : ℕ,
       dotProduct (rotGDIter ω η 2 2 ![1, 0] t) (rotGDIter ω η 2 2 ![1, 0] t) =
         (1 - 2 * η) ^ (2 * t))

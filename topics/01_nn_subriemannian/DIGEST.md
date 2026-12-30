@@ -8103,3 +8103,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **锁死了什么**：导出 19 条独立可复用定理/引理（涵盖非交换乘积展开与 `A07.causalDecay` 桥接、一致收缩/BIBO、DeltaNet 擦写与正交记忆保留、公共 Lyapunov 稳定性、幂零非交换爆炸、真实 `HasDerivAt` 路由梯度、MoE 坍缩、`KL–L₂/χ²` 双侧夹逼、全局非坍缩指数收敛、饥饿复活、稳态负载均衡与两大定量见证），零 mega-conjunction，全部 `⊆ [propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`0` 错误 `0` 警告干净过审！`A-5` 保持 `🟡 PROTOTYPE`；下一轮按 `A → O → D → M` 轮转立即推进 **`O39` (`O-2`)**：高维旋转特征空间与全矩阵状态相关曲率的 Edge of Stability！）。
 ---
+
+## O39 — 高维 Edge of Stability（EoS）：旋转特征空间、再稳定岛与全矩阵状态相关曲率（`O-2`）
+- **状态**：`🟢 VERIFIED`（Lean 4.27.0-rc1 + Mathlib4，CI run `52689213270`，commit `7a6be47`，**`8011/8011` jobs，0 错误、0 警告！**；**`2,800` 条验证声明里程碑！** `266` 文件、0 `sorry`、0 自定义 `axiom`；`16/16` 公开声明全部 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O39HighDimEoSRotatingCurvature.lean`
+
+### 一句话白话
+把 `O-2`（`2/η` 稳定边界）从“1D 标量 / 固定特征方向”推进到了**会旋转的高维曲率**：(1) 对任意 `d` 维全矩阵耦合系统 `L(x, S) = ½ xᵀ S x`，秩-1 更新 `-(η/2) x_t x_tᵀ` 每一步都与 `S_t` 不交换（特征子空间真的在旋转！），但精确守恒对称性、把总振荡能量锁死在 **`∑ ‖x_t‖₂² ≤ (2/η) tr(S₀)`**、把总曲率漂移锁死在 **`∑ ‖S_{t+1} - S_t‖_F ≤ tr(S₀)`**，并仅靠 Cauchy–Schwarz 证明 `S_t` **绝不可能永远保持在 `(2/η) I_d` 以上**（必在有限步内跌出！）；(2) 在旋转特征基 `H(t) = R(t ω) diag(λ₁, λ₂) R(t ω)ᵀ` 上精确推导出共旋单值矩阵 `M = R(-ω) diag(1 - η λ₁, 1 - η λ₂)`——证明**各向同性（`λ₁ = λ₂`）时旋转毫无影响**，而**各向异性时 `ω = π/2` 的稳定性严格由 `μ = |(1 - η λ₁)(1 - η λ₂)|` 决定**，不仅把 `κ = 2` 的 EoS 边界零缺口拉宽 **+50%**，还在 `κ = 10` 上出现**不稳定孤岛 + 超越静态 EoS `5×` 的“2 步精准归零（deadbeat）”再稳定岛**！(3) 对任意 `(d, r)` 双线性网络 `L(a, B) = ½ ‖B a - y‖₂²`，矩阵不平衡量 `Bᵀ B - a aᵀ` 的一阶 `O(η)` 交叉项在所有维度下恒等抵消！
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+1. **无谱定理、仅需终点 PSD**：`highDim_eos_sym_trace_and_energy_bounds` 只需终点 `(p T).2 ⪰ 0`（无需中间每步都 PSD！），`highDim_eos_rayleigh_and_crossing` 直接靠 Cauchy–Schwarz 完成，完全绕开谱分解。
+2. **四项透明审阅注记（`MINOR_DIFF`）**：
+   - **(a) 退出条件诚实修正**：草稿注释曾误写 `tr(S_N) < (2/η) d`，编译前已自审修正为 `∃ v, vᵀ S_N v < (2/η) ‖v‖₂²`（各向异性矩阵可以在总迹仍高时已跌出一致 `S_N ⪰ (2/η) I_d`）。
+   - **(b) Lean 现场抓住口算笔误**：在 `κ = 10, η = 21/20` 处，`|(1 - 21/2)(1 - 21/20)| = (-19/2)(-1/20) = 19/40`（`361/1600`），Lean 当场抓出我脑算的 `11/20`（`19/40 = 0.475` 甚至收缩更强！）。
+   - **(c) 旋转精确解范围**：`rotating_eos_quarter_turn_iff` 给出 `2D`、`ω = π/2` 精确闭式三分法；一般高维 `d` 与任意角 `ω ≠ π/2` 的 Schur–Cohn 区域仍开放。
+   - **(d) 双线性耦合轨迹仍开放**：`bilinear_highd_imbalance_cancellation` 锁死任意 `(d, r)` 单步 `O(η)` 精准抵消，多步耦合 EoS 收敛率仍待推进，故 `O-2` 保持 `🟡 PROTOTYPE`。
+
+### 极简具体例子（`o39_highdim_eos_witness`）
+1. **全矩阵旋转曲率（`S₀ = ![![4, 1], ![1, 2]], η = 1, x₀ = (1, 0)`）**：一步后 `[S₀, S₁] ≠ 0`（特征子空间真实旋转），迹从 `6` 精准跌至 **`11/2`**，且有限步后必存在方向 `v` 满足 `vᵀ S_N v < 2 ‖v‖₂²`！
+2. **`κ = 2`（`diag(2, 1), η = 5/4`）**：静态 GD（`ω = 0`）按 `(3/2)^t` 爆炸；`90°` 旋转 GD 按 **`(3/8)^{2k}`** 收敛（对整个 `η ∈ (0, 3/2)` 零缺口稳定，比静态 `η < 1` 宽 **+50%**）！
+3. **`κ = 10`（`diag(10, 1)`，静态极限 `η = 1/5`）**：`90°` 旋转在 `η = 1/2` 处处于不稳定孤岛（2 步放大 **`4×`**），但在 **`η = 1`（超静态极限 `5×`！）** 对**所有初值 `x₀`** 精确 **2 步归零 `x₂ = 0`**，在 **`η = 21/20`（超静态 `5.25×`！）** 依然按 **`(19/40)^{2k}`** 稳定收缩！
+4. **各向同性对照（`diag(2, 2)`）**：无论怎么旋转 `ω`，`‖x_t‖₂² ≡ (1 - 2η)^{2t}` 完全不变。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：导出 16 条独立可复用定理/引理（`hasDerivAt_highDimEosLoss_{x,S}`、`highDim_eos_sym_trace_and_energy_bounds`、`highDim_eos_rayleigh_and_crossing`、`rot2_*`、`rotating_gd_corotating_reduction`、`rotating_eos_quarter_turn_iff`、`rotating_eos_isotropic_invariant`、`rotating_eos_kappa2_uniform_expansion`、`hasDerivAt_bilinearLoss_{a,B}`、`bilinear_highd_imbalance_cancellation`、`o39_highdim_eos_witness`），零 mega-conjunction，全部 `⊆ [propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`0` 错误 `0` 警告，`2,800` 条验证声明里程碑！`O-2` 保持 `🟡 PROTOTYPE`；下一轮按 `O → D → M → A` 轮转继续推进 **`D37` (`D-2`)**：耦合 Attention + Residual MLP 多层 token 秩坍缩与对抗平衡动力学！）。
+---

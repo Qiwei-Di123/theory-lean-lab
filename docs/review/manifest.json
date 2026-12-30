@@ -1,12 +1,12 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "c1bf5ff",
-  "commit_date": "2026-12-30 05:25:11 +0000",
-  "generated_at": "2026-12-30 05:29 UTC",
+  "commit_sha": "7a6be47",
+  "commit_date": "2026-12-30 05:45:37 +0000",
+  "generated_at": "2026-12-30 05:49 UTC",
   "integrity_passed": true,
   "total_lean_files": 266,
-  "total_lines": 252332,
+  "total_lines": 252357,
   "total_theorems": 1697,
   "total_lemmas": 1096,
   "pillar_counts": {
@@ -18,6 +18,12 @@
     "M": 30
   },
   "recent_modules": [
+    {
+      "id": "O39",
+      "title": "O39 (`O-2` | `O03 × E08`): — High-Dimensional Edge of Stability: Rotating Eigenspaces, Re-Stabilization Islands & Matrix Curvature",
+      "theorems": 12,
+      "file": "TheoryLab/NNSubRiemannian/O39HighDimEoSRotatingCurvature.lean"
+    },
     {
       "id": "A37",
       "title": "A37 (`A-5` | `A07 × E08`): — Non-Commuting Selective-SSM (Mamba/DeltaNet) Stability & Learned Softmax MoE Routing Dynamics",
@@ -71,26 +77,20 @@
       "title": "A35 (P0 Flagship #1, Stage 1): Training-Order Variance from Vertical Holonomy",
       "theorems": 10,
       "file": "TheoryLab/NNSubRiemannian/A35HolonomyOrderVariance.lean"
-    },
-    {
-      "id": "A01",
-      "title": "A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling",
-      "theorems": 15,
-      "file": "TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 97.5,
-      "est_tokens": 27934
+      "size_kb": 100.3,
+      "est_tokens": 28738
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 42.4,
-      "est_tokens": 11623
+      "size_kb": 44.5,
+      "est_tokens": 12203
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -102,7 +102,7 @@
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
       "size_kb": 195.3,
-      "est_tokens": 52760
+      "est_tokens": 52761
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -126,7 +126,7 @@
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
       "size_kb": 943.6,
-      "est_tokens": 257052
+      "est_tokens": 257053
     }
   }
 }
