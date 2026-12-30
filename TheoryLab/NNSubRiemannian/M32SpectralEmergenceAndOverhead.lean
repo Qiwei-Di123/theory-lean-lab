@@ -347,7 +347,7 @@ theorem haarVec_orthogonal {L d₁ m₁ d₂ m₂ : ℕ}
     · simp only [hmeq, and_false, ↓reduceIte]
       refine Finset.sum_eq_zero fun i _ => ?_
       unfold haarVec; dsimp only
-      split_ifs <;> first | ring | omega
+      split_ifs <;> first | (exfalso; omega) | ring
   · simp only [hdeq, false_and, ↓reduceIte]
     have horth_lt : ∀ {a ma b mb : ℕ}, a < b → b < L → ma < 2 ^ a → mb < 2 ^ b →
         ∑ i : Fin (2 ^ L), haarVec L a ma i * haarVec L b mb i = 0 := by
@@ -627,9 +627,7 @@ theorem discrete_laplacian_eig_exact {N : ℕ} (hN : 1 ≤ N) (k x : ℤ) :
         calc (k : ℝ) = ((k.natAbs : ℤ) : ℝ) := by exact congrArg Int.cast hk
           _ = (k.natAbs : ℝ) := Int.cast_natCast _
       rw [hk_r]
-    · have hk_r : (k : ℝ) = -(k.natAbs : ℝ) := by
-        calc (k : ℝ) = ((-(k.natAbs : ℤ)) : ℝ) := by exact congrArg Int.cast hk
-          _ = -(k.natAbs : ℝ) := by rw [Int.cast_neg, Int.cast_natCast]
+    · have hk_r : (k : ℝ) = -(k.natAbs : ℝ) := by exact_mod_cast hk
       rw [hk_r, show Real.pi * -(k.natAbs : ℝ) / (N : ℝ) = -(Real.pi * (k.natAbs : ℝ) / (N : ℝ)) by ring,
         Real.sin_neg, neg_sq]
   rw [hsq]
