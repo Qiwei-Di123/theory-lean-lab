@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9b53f7b`, committed `2026-12-30 16:23:47 +0000`)
-- **Generated**: `2026-12-30 16:28 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 284 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `284` Lean files (`277,366` lines), **`1939`** public `theorem` declarations, **`1212`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=43 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5c129bd`, committed `2026-12-30 17:02:47 +0000`)
+- **Generated**: `2026-12-30 17:07 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 285 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `285` Lean files (`278,740` lines), **`1955`** public `theorem` declarations, **`1219`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=43 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -132,7 +132,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`A-2`** | `A` | Positional Encoding & Relative Gauge (`RoPE`) | ✅ SOLID (symmetry-level) | `A05, A09, A12, A13` — `SO(2)^F` invariance, infinite-context QK-Norm compatibility, Dirichlet decay, conformal breaking, `ALiBi` decay, `NTK`-aware `RoPE`. |
 | **`A-3`** | `A` | Deep Residual + Pre-Norm / Post-Norm Propagation | 🟡 PROTOTYPE | `A03, A06, A08–A10, A13–A15, A36, A39, A41` — deterministic envelopes + `A36` balanced continuous-flow power-law conditioning (`∀ L, d, U(t)`), end-to-end finite-step GD on non-commuting linear ResNets (`δ ≤ 1/40`), `A39… |
 | **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | 🟡 PROTOTYPE | `A02, A07, A11, A14, A15, D35, A38` — activation identities, symmetric bifurcations, `D35` Stage 1+2 trained 2-layer `z tanh z` (`SiLU(2z) - z`) feature specialization on XOR (`2`-phase GD, `d ≥ D₀`), & `A38` antipodal `… |
-| **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57, A37, A40` — structural equivalences, LTI SSM identities & `A37` non-commuting selective-SSM/DeltaNet + pure-aux MoE; AND `A40` (`277` files, **`3,003` decls**, `0` warnings!) coupled task+aux MoE… |
+| **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57, A37, A40, A42` — structural equivalences, LTI SSM identities, `A37` non-commuting selective-SSM/DeltaNet + pure-aux MoE, `A40` coupled task+aux MoE joint training, AND `A42` (`285` files, **`3,181` decls**, **`0` warnings**!) general `(N, E, d)` multi-token input-dependent MoE gradients & Switch bounds, `y = s·c` separation (linear `≥ 1/2` vs auto-balanced `L_aux ≡ 1`, zero-WD exp conv & expert-WD emergent hard routing `p_0(+1) ≥ 1 - (e^{2β₀} + η lamW t/4)⁻¹ → 1`), and copy-with-distractors SSM separation (all stable LTI `|a| ≤ 1` collapse `≥ T/(T+1)`, unstable `|a|>1` blowup `2|a|^T` vs BIBO-stable `|h_T| ≤ 1` gated selective-SSM zero-saddle `O(t^{-1/2})` GD convergence for all `η > 0`); open: full multi-parameter `(R, W)` Top-k sparse MoE & jointly trained multi-channel `(W_A, W_B, W_C)` selective-SSM projections. |
 | **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID (norm duality) | `O02, O04, O07, O11–O13, O15, M01, O41` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `SignSGD` `ℓ_∞` duality, AND `O41` multi-step `Muon` trajectories (`√(2 L_spec Δ/T)` nuclear-norm stationarity, `O(m)… |
 | **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15, O39, O43` — scalar spectral thresholds, 2D self-stabilization, `O39` full-matrix rotating-curvature EoS `L(x,S)=½ xᵀ S x`, AND `O43` (`282` files, **`3,124` decls**!) exact `2×2` Jury `iff`, arbitrary-angle `ω` rotating-eigenbasis EoS monotonicity in `|cos ω| ` (minimized at `ω = π/2`, recovering static `2/η` at `ω = 0`), arbitrary-`d` orthogonal signed cyclic-shift rotating-curvature exact monodromy stability `iff` & `d`-step super-EoS deadbeat (`λ_{i₀} = 1, η = 1`), and exa… |
 | **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14, O38, O42` — diagonal blocks + `O38` universal flat-eigenmode collapse & RMSProp convergence; AND `O42` (`278` files, **`3,023` decls**, `0` warnings!) coupled stateful `(x_t, m_t, v_t)` **Adam**… |
@@ -235,7 +235,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`C05`** (13 thms): C05: Proposition 2 — Horizontal Curvature & Infinitesimal Holonomy Shift
 - **`C06`** (8 thms): C06: Proposition 3 — Mirror Descent / Hessian Integrability Obstruction
 
-#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (41 core modules)
+#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (42 core modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -277,6 +277,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A39`** (17 thms): A39 (`A-3` | `A06 × A36 × O40`): — Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Gradient-Vanishing Dichotomy & Curs…
 - **`A40`** (12 thms): A40 (`A-5` | `A07 × A37`): — Coupled Task + Load-Balancing MoE Joint Training Trajectories, — Exact `λ_crit` P…
 - **`A41`** (10 thms): A41 (`A-3` | `A39 × M31`): — Trained Zero-Bias `tanh` + Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Finite-Step GD…
+- **`A42`** (16 thms): A42 (`A-5` | `A07 × A40`): Multi-Token Input-Dependent Soft-Mixture MoE — & Data-Dependent Selective-SSM (Mamb…
 
 #### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (43 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
@@ -412,6 +413,125 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `A42` — A42 (`A-5` | `A07 × A40`): Multi-Token Input-Dependent Soft-Mixture MoE — & Data-Dependent Selective-SSM (Mamba) Copy-With-Distractors Training Trajectories
+*File*: `TheoryLab/NNSubRiemannian/A42MultiTokenMoEAndSelectiveSSM.lean` (1374 lines | 16 theorems, 7 lemmas, 15 defs)
+
+```lean
+theorem mtMoeBatchAuxLoss_bounds {N E d : ℕ} (hN : 0 < N) (hE : 0 < E)
+    (R : Fin E → Fin d → ℝ) (x : Fin N → Fin d → ℝ) :
+    1 ≤ mtMoeBatchAuxLoss R x ∧ mtMoeBatchAuxLoss R x ≤ (E : ℝ)
+
+theorem hasDerivAt_mtMoeTaskLoss_expert {N E d : ℕ}
+    (R W : Fin E → Fin d → ℝ) (x : Fin N → Fin d → ℝ) (y : Fin N → ℝ)
+    (e₀ : Fin E) (k₀ : Fin d) :
+    HasDerivAt
+      (fun t : ℝ => mtMoeTaskLoss R (Function.update W e₀ (Function.update (W e₀) k₀ t)) x y)
+      ((N : ℝ)⁻¹ * ∑ i : Fin N, (mtMoePred R W x i - y i) * mtMoeProb R x i e₀ * x i k₀)
+      (W e₀ k₀)
+
+theorem hasDerivAt_mtMoeTaskLoss_router {N E d : ℕ} (hE : 0 < E)
+    (R W : Fin E → Fin d → ℝ) (x : Fin N → Fin d → ℝ) (y : Fin N → ℝ)
+    (e₀ : Fin E) (k₀ : Fin d) :
+    HasDerivAt
+      (fun t : ℝ => mtMoeTaskLoss (Function.update R e₀ (Function.update (R e₀) k₀ t)) W x y)
+      ((N : ℝ)⁻¹ * ∑ i : Fin N,
+        (mtMoePred R W x i - y i) * mtMoeProb R x i e₀ *
+          (dotProduct (W e₀) (x i) - mtMoePred R W x i) * x i k₀)
+      (R e₀ k₀)
+
+theorem hasDerivAt_mtMoeBatchAuxLoss_router {N E d : ℕ} (hE : 0 < E)
+    (R : Fin E → Fin d → ℝ) (x : Fin N → Fin d → ℝ) (e₀ : Fin E) (k₀ : Fin d) :
+    HasDerivAt
+      (fun t : ℝ => (2 : ℝ)⁻¹ *
+        mtMoeBatchAuxLoss (Function.update R e₀ (Function.update (R e₀) k₀ t)) x)
+      (((E : ℝ) / (N : ℝ)) * ∑ i : Fin N,
+        mtMoeProb R x i e₀ *
+          (mtMoeAvgLoad R x e₀ - ∑ a : Fin E, mtMoeAvgLoad R x a * mtMoeProb R x i a) * x i k₀)
+      (R e₀ k₀)
+
+theorem dense_linear_task_switch_lower (ws wc b : ℝ) :
+    (2 * (4 : ℝ))⁻¹ * ∑ i : Fin 4, (ws * switchX i 0 + wc * switchX i 1 + b - switchY i) ^ 2 =
+      (2 : ℝ)⁻¹ * (ws ^ 2 + wc ^ 2 + b ^ 2 + 1) ∧
+    (2 : ℝ)⁻¹ ≤ (2 * (4 : ℝ))⁻¹ *
+      ∑ i : Fin 4, (ws * switchX i 0 + wc * switchX i 1 + b - switchY i) ^ 2
+
+theorem moe2_task_switch_exact (β w : ℝ) :
+    let R : Fin 2 → Fin 2 → ℝ := ![![0, β], ![0, -β]]
+    let W : Fin 2 → Fin 2 → ℝ := ![![w, 0], ![-w, 0]]
+    (∀ e : Fin 2, mtMoeAvgLoad R switchX e = (1 / 2 : ℝ)) ∧
+    mtMoeBatchAuxLoss R switchX = 1 ∧
+    mtMoeTaskLoss R W switchX switchY = (2 : ℝ)⁻¹ * (Real.tanh β * w - 1) ^ 2
+
+theorem moe2_zero_wd_global_exp_conv {η β₀ w₀ : ℝ}
+    (hβ₀ : 0 < β₀) (hw₀ : 0 ≤ w₀) (hr₀ : Real.tanh β₀ * w₀ ≤ 1)
+    (hη_pos : 0 < η) (hη_ub : η * ((Real.tanh β₀)⁻¹ + 1) ^ 2 ≤ 1) (t : ℕ) :
+    let p := (moe2Step η 0)^[t] (β₀, w₀)
+    let τ₀ := Real.tanh β₀
+    β₀ ≤ p.1 ∧ w₀ ≤ p.2 ∧ 0 ≤ 1 - Real.tanh p.1 * p.2 ∧
+    1 - Real.tanh p.1 * p.2 ≤ (1 - η * τ₀ ^ 2) ^ t * (1 - τ₀ * w₀) ∧
+    (2 : ℝ)⁻¹ * (Real.tanh p.1 * p.2 - 1) ^ 2 ≤
+      (1 - η * τ₀ ^ 2) ^ (2 * t) * ((2 : ℝ)⁻¹ * (τ₀ * w₀ - 1) ^ 2)
+
+theorem moe2_with_wd_hard_routing_emergence {η lamW β₀ w₀ : ℝ}
+    (hβ₀ : 1 ≤ β₀) (hlam0 : 0 < lamW) (hlam1 : lamW ≤ 1 / 4)
+    (hw₀ : 1 / 2 ≤ w₀) (hr₀ : lamW / 4 ≤ 1 - Real.tanh β₀ * w₀)
+    (hη_pos : 0 < η) (hη_ub : η ≤ lamW / 16) (t : ℕ) :
+    let p := (moe2Step η lamW)^[t] (β₀, w₀)
+    1 ≤ p.1 ∧ 1 / 2 ≤ p.2 ∧ p.2 ≤ 4 / 3 ∧
+    lamW / 4 ≤ 1 - Real.tanh p.1 * p.2 ∧
+    Real.exp (2 * β₀) + (η * lamW / 4) * (t : ℝ) ≤ Real.exp (2 * p.1) ∧
+    1 - (Real.exp (2 * β₀) + (η * lamW / 4) * (t : ℝ))⁻¹ ≤ moeRouter ![p.1, -p.1] 0
+
+theorem ltiCopyLoss_exact (T : ℕ) (a b : ℝ) :
+    ltiCopyLoss T a b = (b * a ^ T - 1) ^ 2 + b ^ 2 * ∑ k : Fin T, a ^ (2 * k.val)
+
+theorem lti_stable_copy_loss_lower (T : ℕ) (a b : ℝ) (ha : |a| ≤ 1) :
+    (T : ℝ) / ((T : ℝ) + 1) ≤ ltiCopyLoss T a b
+
+theorem lti_unstable_sensitivity_blowup (T : ℕ) {a b : ℝ} (hb : b * a ^ T = 1) (s : ℝ) :
+    |ltiState (2 * T) a b s (fun _ => 0) - ltiState (2 * T) a b (-s) (fun _ => 0)| =
+      2 * |a| ^ T * |s|
+
+theorem selState_bibo_stable (T : ℕ) (α s : ℝ) (d : Fin T → ℝ)
+    (hs : |s| ≤ 1) (hd : ∀ k : Fin T, |d k| ≤ 1) :
+    |selState T α s d| ≤ 1
+
+theorem selCopyLoss_exact (T : ℕ) (α : ℝ) :
+    let p := selSigmoid α
+    selCopyLoss T α = (1 - p ^ (T + 1)) ^ 2 + ((1 - p) / (1 + p)) * (1 - p ^ (2 * T))
+
+theorem hasDerivAt_selCopyLoss (T : ℕ) (hT : 1 ≤ T) (α : ℝ) :
+    HasDerivAt (selCopyLoss T) (selCopyGrad T α) α ∧ selCopyGrad T α < 0
+
+theorem sel_ssm_gd_global_convergence (T : ℕ) (hT : 1 ≤ T) {η α₀ : ℝ}
+    (hη : 0 < η) (hα₀ : 0 ≤ α₀) (t : ℕ) :
+    let α := (selStep T η)^[t] α₀
+    α₀ ≤ α ∧
+    Real.exp (2 * α₀) + (η / 8) * (t : ℝ) ≤ Real.exp (2 * α) ∧
+    1 - selSigmoid α ≤ (Real.sqrt (Real.exp (2 * α₀) + (η / 8) * (t : ℝ)))⁻¹ ∧
+    selCopyLoss T α ≤ (((T : ℝ) + 1) ^ 2 + 1) /
+      Real.sqrt (Real.exp (2 * α₀) + (η / 8) * (t : ℝ))
+
+theorem a42_mtmoe_and_selssm_witness :
+    (∀ ws wc b : ℝ, (2 : ℝ)⁻¹ ≤ (2 * (4 : ℝ))⁻¹ *
+      ∑ i : Fin 4, (ws * switchX i 0 + wc * switchX i 1 + b - switchY i) ^ 2) ∧
+    (∀ t : ℕ,
+      let p := (moe2Step (1 / 16) 0)^[t] (1, 1 / 2)
+      mtMoeBatchAuxLoss ![![0, p.1], ![0, -p.1]] switchX = 1 ∧
+      (2 : ℝ)⁻¹ * (Real.tanh p.1 * p.2 - 1) ^ 2 ≤
+        (1 - (9 / 256 : ℝ)) ^ (2 * t) * ((2 : ℝ)⁻¹ * (Real.tanh 1 * (1 / 2) - 1) ^ 2)) ∧
+    (∀ t : ℕ,
+      let p := (moe2Step (1 / 64) (1 / 4))^[t] (1, 1 / 2)
+      1 - (Real.exp 2 + (t : ℝ) / 1024)⁻¹ ≤ moeRouter ![p.1, -p.1] 0) ∧
+    (∀ a b : ℝ, |a| ≤ 1 → (10 / 11 : ℝ) ≤ ltiCopyLoss 10 a b) ∧
+    (∀ t : ℕ,
+      let α := (selStep 10 1)^[t] 0
+      (∀ s d, |s| ≤ 1 → (∀ k : Fin 10, |d k| ≤ 1) → |selState 10 α s d| ≤ 1) ∧
+      selCopyLoss 10 α ≤ (122 : ℝ) / Real.sqrt (1 + (t : ℝ) / 8)) ∧
+    (∃ t : ℕ, selCopyLoss 10 ((selStep 10 1)^[t] 0) < (1 / 2 : ℝ))
+
+```
 
 ### `M35` — M35 (`M-1` | `M33 × M34`): Random-Init `λ_min(K(0))` & Output Concentration, — Unconditional High-Probability Global NTK Convergence & `n > d` Non-Orthogonal `tanh` Positivity
 *File*: `TheoryLab/NNSubRiemannian/M35RandomInitNTK.lean` (1573 lines | 15 theorems, 10 lemmas, 7 defs)
@@ -675,99 +795,5 @@ theorem m35_random_init_ntk_witness :
       dotProduct v v = 2 ∧
       dotProduct v ((ntkGram (fun z => (Real.cosh z)⁻¹ ^ 2) xAnt W).mulVec v) = 0 ∧
       dotProduct v ((ntkPopGram (fun z => (Real.cosh z)⁻¹ ^ 2) xAnt (rademacherW 2)).mulVec v) = 0)
-
-```
-
-### `D41` — D41 (`D-1` | `D38 × D40`): — Exact General-`K` Staircase Balance Identity & End-to-End `K = 3` — Simultaneous Discrete GD Convergence From Exact Zero `(0, 0, 0)`
-*File*: `TheoryLab/NNSubRiemannian/D41K3StaircaseFromZero.lean` (797 lines | 9 theorems, 0 lemmas, 2 defs)
-
-```lean
-theorem staircase_coord_energy_eq {K : ℕ} (α w : Fin K → ℝ) (i : Fin K) :
-    w i * D38Staircase.stairNegGrad α w i =
-      ∑ m : Fin K, if i.val ≤ m.val then (α m - D38Staircase.prefixProdW w m.val) *
-        D38Staircase.prefixProdW w m.val else 0
-
-theorem staircase_adj_balance_diff {K : ℕ} (α w : Fin K → ℝ) (i : Fin K)
-    (hnext : i.val + 1 < K) :
-    let i1 : Fin K := ⟨i.val + 1, hnext⟩
-    w i * D38Staircase.stairNegGrad α w i - w i1 * D38Staircase.stairNegGrad α w i1 =
-      (α i - D38Staircase.prefixProdW w i.val) * D38Staircase.prefixProdW w i.val
-
-theorem k3_grad_and_loss_exact (w : Fin 3 → ℝ) :
-    let w0 := w 0; let w1 := w 1; let w2 := w 2
-    let p1 := w0 * w1; let p2 := p1 * w2
-    let r1 := (1 - p1) + w2 * (1 - p2)
-    D38Staircase.staircaseLoss (fun _ => 1) w =
-      (1 / 2 : ℝ) * ((1 - w0) ^ 2 + (1 - p1) ^ 2 + (1 - p2) ^ 2) ∧
-    D38Staircase.stairNegGrad (fun _ => 1) w 0 = (1 - w0) + w1 * r1 ∧
-    D38Staircase.stairNegGrad (fun _ => 1) w 1 = w0 * r1 ∧
-    D38Staircase.stairNegGrad (fun _ => 1) w 2 = p1 * (1 - p2)
-
-theorem k3_phase1_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
-    {w : Fin 3 → ℝ} (hw : InK3Phase1 η w) :
-    let w' := D40Staircase.stairGDStep (fun _ => 1) η w
-    let g0 := D38Staircase.stairNegGrad (fun _ => 1) w 0
-    let g1 := D38Staircase.stairNegGrad (fun _ => 1) w 1
-    let g2 := D38Staircase.stairNegGrad (fun _ => 1) w 2
-    (4 / 25 : ℝ) ≤ g0 ∧ g0 ≤ 3 ∧ 0 ≤ g1 ∧ g1 ≤ 2 ∧ 0 ≤ g2 ∧ g2 ≤ 1 ∧
-    w 0 ≤ w' 0 ∧ w 1 ≤ w' 1 ∧ w 2 ≤ w' 2 ∧
-    0 ≤ w' 2 ∧ w' 2 ≤ w' 1 ∧ w' 1 ≤ w' 0 ∧
-    w' 0 - w' 1 ≤ 51 / 100 ∧
-    w' 1 ^ 2 / 2 - 3 * η * w' 1 ≤ w' 2
-
-theorem k3_phase2_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
-    {w : Fin 3 → ℝ} (hw : InK3Phase2 η w) :
-    let w' := D40Staircase.stairGDStep (fun _ => 1) η w
-    let g0 := D38Staircase.stairNegGrad (fun _ => 1) w 0
-    let g1 := D38Staircase.stairNegGrad (fun _ => 1) w 1
-    let g2 := D38Staircase.stairNegGrad (fun _ => 1) w 2
-    w 0 ≤ 121 / 100 ∧ g0 ≤ 3 ∧ (3 / 20 : ℝ) ≤ g1 ∧ g1 ≤ 3 ∧ 0 ≤ g2 ∧ g2 ≤ 1 ∧
-    1 ≤ w' 0 ∧ w' 0 - w' 1 ≤ 51 / 100 ∧
-    0 ≤ w' 2 ∧ w' 2 ≤ w' 1 ∧ w' 1 ≤ w' 0 ∧
-    w' 1 ^ 2 / 2 - 3 * η * w' 1 ≤ w' 2
-
-theorem k3_handoff_loss_le {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
-    {w : Fin 3 → ℝ} (hw0_lo : 1 ≤ w 0) (hw0_hi : w 0 ≤ 122 / 100)
-    (hw1_lo : 7 / 10 ≤ w 1) (hw1_hi : w 1 ≤ 1 + 3 * η)
-    (hw2_le1 : w 2 ≤ 1 + 3 * η) (hbar : w 1 ^ 2 / 2 - 3 * η * w 1 ≤ w 2) :
-    D38Staircase.staircaseLoss (fun _ => 1) w ≤ (19 / 20 : ℝ) ^ 2 / 2
-
-theorem k3_handoff_1b_loss_le {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
-    {w : Fin 3 → ℝ} (hw1_lo : 4 / 5 ≤ w 1) (hw10 : w 1 ≤ w 0)
-    (hw0_hi : w 0 ≤ 1 + 3 * η) (hw21 : w 2 ≤ w 1)
-    (hbar : w 1 ^ 2 / 2 - 3 * η * w 1 ≤ w 2) :
-    D38Staircase.staircaseLoss (fun _ => 1) w ≤ (19 / 20 : ℝ) ^ 2 / 2
-
-theorem staircase_k3_gd_from_zero :
-    ∃ (C_PL η₀ : ℝ), 0 < C_PL ∧ 0 < η₀ ∧
-      ∀ η : ℝ, 0 < η → η ≤ η₀ →
-        let w : ℕ → Fin 3 → ℝ := fun t => (D40Staircase.stairGDStep (fun _ => 1) η)^[t] 0
-        ∃ T : ℕ, (T : ℝ) ≤ 12 / η + 2 ∧
-          (∀ t ≤ T, 0 ≤ w t 2 ∧ w t 2 ≤ w t 1 ∧ w t 1 ≤ w t 0) ∧
-          D38Staircase.staircaseLoss (fun _ => 1) (w T) ≤ (19 / 20 : ℝ) ^ 2 / 2 ∧
-          (∀ s : ℕ, D38Staircase.staircaseLoss (fun _ => 1) (w (T + s)) ≤
-            (1 - η / (2 * C_PL)) ^ s * ((19 / 20 : ℝ) ^ 2 / 2)) ∧
-          Tendsto (fun t => D38Staircase.staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
-          Tendsto (fun t => w t 0) atTop (𝓝 1) ∧
-          Tendsto (fun t => w t 1) atTop (𝓝 1) ∧
-          Tendsto (fun t => w t 2) atTop (𝓝 1)
-
-theorem d41_k3_staircase_from_zero_witness :
-    (let w : Fin 3 → ℝ := ![1 / 2, 1 / 3, 1 / 4]
-     w 0 * D38Staircase.stairNegGrad (fun _ => 1) w 0 -
-       w 1 * D38Staircase.stairNegGrad (fun _ => 1) w 1 = 1 / 4 ∧
-     w 1 * D38Staircase.stairNegGrad (fun _ => 1) w 1 -
-       w 2 * D38Staircase.stairNegGrad (fun _ => 1) w 2 = 5 / 36) ∧
-    (∃ (η C_PL : ℝ), 0 < η ∧ 0 < C_PL ∧
-      let w : ℕ → Fin 3 → ℝ := fun t => (D40Staircase.stairGDStep (fun _ => 1) η)^[t] 0
-      ∃ T : ℕ, (T : ℝ) ≤ 12 / η + 2 ∧
-        D38Staircase.staircaseLoss (fun _ => 1) (w T) ≤ (19 / 20 : ℝ) ^ 2 / 2 ∧
-        (∀ s : ℕ, D38Staircase.staircaseLoss (fun _ => 1) (w (T + s)) ≤
-          (1 - η / (2 * C_PL)) ^ s * ((19 / 20 : ℝ) ^ 2 / 2)) ∧
-        Tendsto (fun t => w t 0) atTop (𝓝 1) ∧
-        Tendsto (fun t => w t 1) atTop (𝓝 1) ∧
-        Tendsto (fun t => w t 2) atTop (𝓝 1)) ∧
-    (∀ η : ℝ, ∀ t : ℕ,
-      D38Staircase.leapLoss (K
 
 ```

@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "9b53f7b",
-  "commit_date": "2026-12-30 16:23:47 +0000",
-  "generated_at": "2026-12-30 16:28 UTC",
+  "commit_sha": "5c129bd",
+  "commit_date": "2026-12-30 17:02:47 +0000",
+  "generated_at": "2026-12-30 17:07 UTC",
   "integrity_passed": true,
-  "total_lean_files": 284,
-  "total_lines": 277366,
-  "total_theorems": 1939,
-  "total_lemmas": 1212,
+  "total_lean_files": 285,
+  "total_lines": 278740,
+  "total_theorems": 1955,
+  "total_lemmas": 1219,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 41,
+    "A": 42,
     "O": 43,
     "D": 41,
     "M": 35
   },
   "recent_modules": [
+    {
+      "id": "A42",
+      "title": "A42 (`A-5` | `A07 × A40`): Multi-Token Input-Dependent Soft-Mixture MoE — & Data-Dependent Selective-SSM (Mamba) Copy-With-Distractors Training Trajectories",
+      "theorems": 16,
+      "file": "TheoryLab/NNSubRiemannian/A42MultiTokenMoEAndSelectiveSSM.lean"
+    },
     {
       "id": "M35",
       "title": "M35 (`M-1` | `M33 × M34`): Random-Init `λ_min(K(0))` & Output Concentration, — Unconditional High-Probability Global NTK Convergence & `n > d` Non-Orthogonal `tanh` Positivity",
@@ -71,32 +77,26 @@
       "title": "M33 (`M-1` | `M01 × M30` | Unconditional Nonlinear `NTK` Convergence & `μP` Coupling Limit)",
       "theorems": 10,
       "file": "TheoryLab/NNSubRiemannian/M33NonlinearNTKAndMuPLimit.lean"
-    },
-    {
-      "id": "D39",
-      "title": "D39 (`D-4` | `D05 × D09 × M16` | High-Dimensional Isotropic Ridge & Ridgeless Double Descent)",
-      "theorems": 24,
-      "file": "TheoryLab/NNSubRiemannian/D39HighDimDoubleDescent.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 108.9,
-      "est_tokens": 31136
+      "size_kb": 110.7,
+      "est_tokens": 31617
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 55.9,
-      "est_tokens": 15391
+      "size_kb": 58.3,
+      "est_tokens": 16026
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 229.3,
-      "est_tokens": 61859
+      "size_kb": 235.5,
+      "est_tokens": 63517
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1093.7,
-      "est_tokens": 297572
+      "size_kb": 1099.8,
+      "est_tokens": 299230
     }
   }
 }
