@@ -290,8 +290,7 @@ theorem iclCELoss_eq_lse_shift {d n : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ)
       · rw [if_pos hl, if_neg (not_not.mpr hl), shiftedLogit_eq_zero_of_eq Q X istar l hl,
           Real.exp_zero, add_zero]
       · rw [if_neg hl, if_pos hl, zero_add]
-    simp_rw [hpt]
-    rw [Finset.sum_add_distrib]
+    rw [Finset.sum_congr rfl fun l _ => hpt l, Finset.sum_add_distrib]
     congr 1
     dsimp only [matchCount]
     rw [← Finset.sum_filter]
@@ -524,7 +523,10 @@ theorem iclCELoss_scalar_upper {d n : ℕ} {β : ℝ} (hβ : 0 ≤ β)
       _ = -2 * β := by ring
   rw [iclCELoss_eq_lse_shift]
   set M : ℝ := (matchCount X istar : ℝ)
-  have hM_ge1 : 1 ≤ M := by exact_mod_cast Nat.succ_le_of_lt (matchCount_pos X istar)
+  have hM_ge1 : 1 ≤ M := by
+    have hmc : 1 ≤ matchCount X istar := matchCount_pos X istar
+    change (1 : ℝ) ≤ (matchCount X istar : ℝ)
+    exact_mod_cast hmc
   have hM_pos : 0 < M := lt_of_lt_of_le one_pos hM_ge1
   set S : ℝ := ∑ j : Fin n,
     if X j ≠ X istar then Real.exp (shiftedLogit (β • (1 : Matrix (Fin d) (Fin d) ℝ)) X istar j)
@@ -1012,7 +1014,7 @@ private lemma attnLogit_scalar_flip {d n : ℕ} (β : ℝ) (a : Fin d) (p : Prom
     by_cases hra : r = a
     · subst hra; simp only [↓reduceIte, sgnB_not]; ring
     · simp [hra]
-  · simp [Matrix.one_apply, hrc]
+  · simp [hrc]
 
 private lemma attnProb_scalar_flip {d n : ℕ} (β : ℝ) (a : Fin d) (p : Prompt d n) (j : Fin n) :
     attnProb (β • (1 : Matrix (Fin d) (Fin d) ℝ))
@@ -1233,7 +1235,7 @@ theorem iclPopCEGrad_scalar_diag {d n : ℕ} (hd : 0 < d) (hn : 0 < n) (β : ℝ
     by_cases hne : p.1 j ≠ p.1 p.2
     · rw [if_pos (hiff.mpr hne), if_pos hne, attnProb_scalar_swap β a b p j]
       dsimp only [swapPromptCoord, Equiv.coe_fn_mk]
-      simp only [Equiv.swap_apply_left]
+      simp only [Equiv.swap_apply_left]; rfl
     · rw [if_neg (mt hiff.mp hne), if_neg hne]
   let a0 : Fin d := ⟨0, hd⟩
   let g : ℝ := -iclPopCEGrad d n Q a0 a0
@@ -1267,10 +1269,10 @@ theorem iclPopCEGrad_scalar_diag {d n : ℕ} (hd : 0 < d) (hn : 0 < n) (β : ℝ
     rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun j _ => ?_
     by_cases hne : p.1 j ≠ p.1 p.2
-    · simp only [hne, ne_eq, not_false_eq_true, ↓reduceIte, ← Finset.mul_sum,
-        ← Finset.sum_neg_distrib]
+    · simp only [hne, ne_eq, not_false_eq_true, ↓reduceIte, ← Finset.mul_sum]
       rw [← mul_neg]
       congr 1
+      rw [← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun a _ => ?_
       have hsq := sgnB_mul_self (p.1 p.2 a)
       linarith
@@ -2371,7 +2373,7 @@ theorem icl_softmax_beats_zero_pac {d n K : ℕ} (hd : 0 < d) (hn4 : 4 ≤ n) (h
             matchProb (iclGDIter S η T 0) p.1 p.2 ≤ 1 / 2)).card =
           Fintype.card (Prompt d n) := by
         simpa only [not_lt] using
-          Finset.filter_card_add_filter_neg_card_eq_card (s := Finset.univ)
+          Finset.card_filter_add_card_filter_not (s := Finset.univ)
             (p := fun p : Prompt d n => (1 : ℝ) / 2 < matchProb (iclGDIter S η T 0) p.1 p.2)
       exact_mod_cast hnat
     have hC_pos : 0 < (Fintype.card (Prompt d n) : ℝ) := card_prompt_pos hn
@@ -2391,7 +2393,7 @@ theorem icl_softmax_beats_zero_pac {d n K : ℕ} (hd : 0 < d) (hn4 : 4 ≤ n) (h
       Real.exp (-((K : ℝ) * (1 / 16 : ℝ) ^ 2) / (2 * B ^ 2)) ≤ γ := by
     set X : ℝ := ((K : ℝ) * (1 / 16 : ℝ) ^ 2) / (2 * B ^ 2)
     have hX_ge : 2 * ((2 * m + 1 : ℝ) ^ (d * d)) / γ ≤ X := by
-      have h512 : X = (K : ℝ) / (512 * B ^ 2) := by dsimp only [X]; ring
+      have h512 : X = (K : ℝ) / (512 * B ^ 2) := by dsimp only [X]; ring_nf
       rw [h512, le_div_iff₀ (by positivity)]
       linarith
     have hexp_ge : 2 * ((2 * m + 1 : ℝ) ^ (d * d)) / γ ≤ Real.exp X :=
@@ -2403,15 +2405,7 @@ theorem icl_softmax_beats_zero_pac {d n K : ℕ} (hd : 0 < d) (hn4 : 4 ≤ n) (h
     rw [mul_one, ← mul_assoc, mul_div_cancel₀ _ hγ.ne'] at hfin
     rw [show -((K : ℝ) * (1 / 16 : ℝ) ^ 2) / (2 * B ^ 2) = -X by dsimp only [X]; ring]
     exact hfin
-  have hcard : ((Finset.univ.filter (fun S : Fin K → Prompt d n =>
-      ¬ (iclPopCELoss d n (iclGDIter S η T 0) ≤ 1 / 4 ∧
-        1 / 4 < iclPopCELoss d n (0 : Matrix (Fin d) (Fin d) ℝ) ∧
-        (1 : ℝ) / 2 < ((Finset.univ.filter (fun p : Prompt d n =>
-            (1 : ℝ) / 2 < matchProb (iclGDIter S η T 0) p.1 p.2)).card : ℝ) /
-            (Fintype.card (Prompt d n) : ℝ) ∧
-        (Fintype.card (Prompt d n) : ℝ)⁻¹ *
-            ∑ p : Prompt d n, valueCopyMSE (iclGDIter S η T 0) p.1 p.2 ≤ 1 / 2))).card : ℝ) ≤ _ := by
-    exact_mod_cast Finset.card_le_card hsub
+  have hcard := Nat.cast_le (α := ℝ).mpr (Finset.card_le_card hsub)
   exact ((div_le_div_of_nonneg_right hcard (by positivity)).trans hpac).trans htail_le
 
 /-! ### Part 8: Concrete `d = 2, n = 4` Witness & Non-Vacuity Check -/
