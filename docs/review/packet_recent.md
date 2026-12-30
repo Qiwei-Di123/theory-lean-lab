@@ -20,14 +20,140 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c633ce7`, committed `2026-12-30 02:44:27 +0000`)
-- **Generated**: `2026-12-30 02:49 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 260 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `260` Lean files (`244,512` lines), **`1637`** public `theorem` declarations, **`1053`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `11d53ae`, committed `2026-12-30 03:40:16 +0000`)
+- **Generated**: `2026-12-30 03:45 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 261 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `261` Lean files (`246,471` lines), **`1649`** public `theorem` declarations, **`1078`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A36` — A36 (`A-3` | `A03 × A06 × E05 × E08`): — Trained Deep Residual Stack Signal & Gradient Conditioning Along Gradient Flow and Finite-Step GD
+*File*: `TheoryLab/NNSubRiemannian/A36TrainedResNetConditioning.lean` (1959 lines | 12 theorems, 25 lemmas, 9 defs)
+
+**Definitions**: `partialLinear`, `resLoss`, `resGrad`, `resGDStep`, `resGDTraj`, `nonlinearResLayer`, `nonlinearResFlow`, `nonlinearResLayerJac`, `nonlinearResJac`
+
+```lean
+theorem prod_sub_one_specLe {L d : ℕ} (B : Fin L → Matrix (Fin d) (Fin d) ℝ) {b : ℝ}
+    (_hb : 0 ≤ b) (hB : ∀ k, SpecLe (B k) b) :
+    (∀ (i : ℕ) (hi : i ≤ L),
+      SpecLe (prefixProd (L
+
+theorem prefixProd_taylor_frob_le {L d : ℕ} (A Δ : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    {a b f : ℝ} (ha : 1 ≤ a) (hb : 0 ≤ b) (hf : 0 ≤ f)
+    (hA : ∀ k, SpecLe (A k) a) (hΔs : ∀ k, SpecLe (Δ k) b) (hΔf : ∀ k, frobNorm (Δ k) ≤ f) :
+    ∀ (i : ℕ) (hi : i ≤ L),
+      frobNorm (prefixProd (L
+
+theorem prefixProd_taylor_spec_le {L d : ℕ} (A Δ : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    {a b : ℝ} (ha : 1 ≤ a) (hb : 0 ≤ b)
+    (hA : ∀ k, SpecLe (A k) a) (hΔ : ∀ k, SpecLe (Δ k) b) :
+    ∀ (i : ℕ) (hi : i ≤ L),
+      SpecLe (prefixProd (L
+
+theorem resFlow_balanced_conditioning {m d : ℕ} (α : ℝ)
+    {s : Set ℝ} (hs : IsOpen s) (hs' : IsPreconnected s)
+    (W : ℝ → Fin (m + 1) → Matrix (Fin d) (Fin d) ℝ)
+    (U : ℝ → Matrix (Fin d) (Fin d) ℝ)
+    {t₀ t : ℝ} (ht₀ : t₀ ∈ s) (ht : t ∈ s)
+    (hinit : W t₀ = 0)
+    (hflow : ∀ τ ∈ s, ∀ k a b,
+      HasDerivAt (fun r => W r k a b) (resHorizStep α (W τ) (U τ) k a b) τ)
+    {cLo cHi : ℝ} (hcLo : 0 < cLo) (hcHi : cLo ≤ cHi)
+    (hR : ∀ v : Fin d → ℝ,
+      cLo ^ 2 * dotProduct v v ≤
+        dotProduct ((resRealize α (W t)).mulVec v) ((resRealize α (W t)).mulVec v) ∧
+      dotProduct ((resRealize α (W t)).mulVec v) ((resRealize α (W t)).mulVec v) ≤
+        cHi ^ 2 * dotProduct v v) :
+    (∀ j : Fin m, resImbalance α (W t) j = 0) ∧
+    (∀ (ℓ : ℕ) (hℓ : ℓ ≤ m + 1) (v : Fin d → ℝ),
+      cLo ^ (2 * (ℓ : ℝ) / ((m + 1 : ℕ) : ℝ)) * dotProduct v v ≤
+        dotProduct ((prefixProd (L
+
+theorem hasDerivAt_resLoss_entry {L d : ℕ} (α : ℝ) (Y : Matrix (Fin d) (Fin d) ℝ)
+    (W : Fin L → Matrix (Fin d) (Fin d) ℝ) (k₀ : Fin L) (a₀ b₀ : Fin d) :
+    HasDerivAt (fun τ : ℝ => resLoss α Y (fun k =>
+        if k = k₀ then W k + τ • Matrix.single a₀ b₀ (1 : ℝ) else W k))
+      (resGrad α Y W k₀ a₀ b₀) 0
+
+theorem resGD_scaling_invariance {L d : ℕ} (hL : 0 < L)
+    {α₁ α₂ : ℝ} (hα₁ : α₁ ≠ 0) (hα₂ : α₂ ≠ 0)
+    (s : ℝ) (Y : Matrix (Fin d) (Fin d) ℝ) :
+    ∀ t : ℕ,
+      resWeights α₁ (resGDTraj (L
+
+theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L)
+    {α δ s : ℝ} (hα : 0 < α) (hδ0 : 0 ≤ δ) (hδ : δ ≤ 1 / 40) (hs0 : 0 < s) (hs : s ≤ 1 / 2)
+    (Y : Matrix (Fin d) (Fin d) ℝ) (hY : SpecLe (Y - 1) δ) :
+    let η := s / ((L : ℝ) * α ^ 2)
+    let W := resGDTraj (L := L) α η Y
+    ∀ t : ℕ,
+      SpecLe (resRealize α (W t) - Y) ((1 - s / 2) ^ t * δ) ∧
+      frobNorm (resRealize α (W t) - Y) ≤ (1 - s / 2) ^ t * frobNorm (1 - Y) ∧
+      (∀ k : Fin L, SpecLe (W t k) (1 / (16 * (L : ℝ) * α))) ∧
+      (∀ (ℓ : ℕ) (hℓ : ℓ ≤ L) (v : Fin d → ℝ),
+        (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤
+          Real.sqrt (dotProduct ((prefixProd (L
+
+theorem hasFDerivAt_nonlinearResFlow {L d : ℕ} (α : ℝ) (σ σ' : ℝ → ℝ)
+    (hσ : ∀ z, HasDerivAt σ (σ' z) z) (W : Fin L → Matrix (Fin d) (Fin d) ℝ) :
+    ∀ (ℓ₁ n : ℕ) (h : ℓ₁ + n ≤ L) (x : Fin d → ℝ),
+      HasFDerivAt (nonlinearResFlow α σ W ℓ₁ n h)
+        ((nonlinearResJac α σ σ' W ℓ₁ n h x).mulVecLin.toContinuousLinearMap) x
+
+theorem nonlinearRes_signal_and_jacobian_conditioning {L d : ℕ} (hL : 0 < L)
+    (α : ℝ) (hα : 0 < α) (σ σ' : ℝ → ℝ)
+    (hσ0 : σ 0 = 0) (hσd : ∀ z, HasDerivAt σ (σ' z) z)
+    {Lσ R : ℝ} (hLσ : 0 ≤ Lσ) (hR : 0 ≤ R) (hRL : R * Lσ ≤ 1 / 16)
+    (hσb : ∀ z, |σ' z| ≤ Lσ)
+    (W : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (hW : ∀ k, SpecLe (W k) (R / (α * (L : ℝ)))) :
+    let c := R * Lσ
+    (∀ (ℓ : ℕ) (hℓ : ℓ ≤ L) (x : Fin d → ℝ),
+      (14 / 15 : ℝ) * Real.sqrt (dotProduct x x) ≤
+        Real.sqrt (dotProduct (nonlinearResFlow α σ W 0 ℓ (by omega) x)
+          (nonlinearResFlow α σ W 0 ℓ (by omega) x)) ∧
+      Real.sqrt (dotProduct (nonlinearResFlow α σ W 0 ℓ (by omega) x)
+          (nonlinearResFlow α σ W 0 ℓ (by omega) x)) ≤
+        (16 / 15 : ℝ) * Real.sqrt (dotProduct x x)) ∧
+    (∀ (ℓ₁ n : ℕ) (h : ℓ₁ + n ≤ L) (x v : Fin d → ℝ),
+      let J := nonlinearResJac α σ σ' W ℓ₁ n h x
+      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ∧
+      Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v) ∧
+      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ∧
+      Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v))
+
+theorem tanhRes_signal_and_jacobian_conditioning {L d : ℕ} (hL : 0 < L)
+    (α : ℝ) (hα : 0 < α) (W : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (hW : ∀ k, SpecLe (W k) (1 / (16 * α * (L : ℝ)))) :
+    let σ' := fun z : ℝ => (Real.cosh z ^ 2)⁻¹
+    (∀ (ℓ : ℕ) (hℓ : ℓ ≤ L) (x : Fin d → ℝ),
+      (14 / 15 : ℝ) * Real.sqrt (dotProduct x x) ≤
+        Real.sqrt (dotProduct (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)
+          (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)) ∧
+      Real.sqrt (dotProduct (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)
+          (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)) ≤
+        (16 / 15 : ℝ) * Real.sqrt (dotProduct x x)) ∧
+    (∀ (ℓ₁ n : ℕ) (h : ℓ₁ + n ≤ L) (x v : Fin d → ℝ),
+      let J := nonlinearResJac α Real.tanh σ' W ℓ₁ n h x
+      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ∧
+      Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v) ∧
+      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ∧
+      Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v))
+
+theorem resGD_unscaled_alpha_one_explosion {L d : ℕ} (s δ : ℝ) (hs : 0 ≤ s) (hδ : 0 ≤ δ) :
+    resRealize (L
+
+theorem a36_trained_resnet_witness :
+    let E01 : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 1], ![0, 0]]
+    let Y : Matrix (Fin 2) (Fin 2) ℝ := 1 + (1 / 40 : ℝ) • E01
+    let W2 : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ := resGDTraj (1 / 2) 1 Y 2
+    SpecLe (Y - 1) (1 / 40) ∧
+    (∀ (L : ℕ), 0 < L → ∀ t : ℕ,
+      SpecLe (resRealize (L
+
+```
 
 ### `M29` — M29 (`M-5` | `M06 × M08 × Support.RademacherMatrixConc`): — Finite-Sample Meta-GD Discovery of In-Context Linear Regression
 *File*: `TheoryLab/NNSubRiemannian/M29ICLMetaGDFiniteSample.lean` (1236 lines | 7 theorems, 2 lemmas, 4 defs)
@@ -832,135 +958,5 @@ theorem softmax_a01_witnesses :
      (1 + Real.exp 2)⁻¹ ≤ pK 0 ∧ (1 + Real.exp 2)⁻¹ ≤ pK 1 ∧
      (1 + Real.exp 2)⁻¹ ≤ 1 - ∑ k : Fin 2, pK k ^ 2 ∧
      (1 + Real.exp 2)⁻¹ ≤ shannonEntropy pK)
-
-```
-
-### `A02` — A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
-*File*: `TheoryLab/NNSubRiemannian/A02MultiNeuronCompetition.lean` (740 lines | 8 theorems, 0 lemmas, 3 defs)
-
-**Definitions**: `splitModeVec`, `twinPerturb`, `neuronBalance`
-
-```lean
-theorem twoLayer_mem_vertSpace_iff {m d N : ℕ} (σ : ℝ → ℝ)
-    (X : Fin N → EuclideanSpace ℝ (Fin d)) {θ : TwoLayerParam m d}
-    (hσ : ∀ j α, DifferentiableAt ℝ σ (preActCLM X j α θ))
-    (v : TwoLayerParam m d) :
-    v ∈ vertSpace (twoLayerNet σ X) θ ↔
-      ∀ α : Fin N,
-        ∑ j : Fin m, (v (Sum.inl j) * σ (preActCLM X j α θ) +
-          θ (Sum.inl j) * deriv σ (preActCLM X j α θ) * preActCLM X j α v) = 0
-
-theorem multiNeuron_inner_vertCouplingMinus_decomp {m d N : ℕ} (σ : ℝ → ℝ)
-    (X : Fin N → EuclideanSpace ℝ (Fin d)) {θ : TwoLayerParam m d}
-    (hσ : ∀ j α, ContDiffAt ℝ 2 σ (preActCLM X j α θ))
-    (u w : EuclideanSpace ℝ (Fin N))
-    {v : TwoLayerParam m d} (hv : v ∈ vertSpace (twoLayerNet σ X) θ) :
-    inner ℝ v (vertCouplingMinus (twoLayerNet σ X) θ u w) =
-      (2⁻¹ : ℝ) * ∑ j : Fin m, ∑ k : Fin d,
-        v (Sum.inr (j, k)) *
-          (actS σ X θ w j * featG σ X θ u j k - actS σ X θ u j * featG σ X θ w j k) +
-      (2⁻¹ : ℝ) * ∑ j : Fin m, θ (Sum.inl j) ^ 2 * ∑ k : Fin d,
-        v (Sum.inr (j, k)) *
-          ∑ k' : Fin d,
-            (curvH σ X θ u j k k' * featG σ X θ w j k' -
-              curvH σ X θ w j k k' * featG σ X θ u j k')
-
-theorem twin_neuron_splitting_mode_holonomy {m d N : ℕ} (σ : ℝ → ℝ)
-    (X : Fin N → EuclideanSpace ℝ (Fin d)) {θ : TwoLayerParam m d}
-    (hσ : ∀ j α, ContDiffAt ℝ 2 σ (preActCLM X j α θ))
-    {j₁ j₂ : Fin m} (hne : j₁ ≠ j₂)
-    (hw_eq : ∀ k : Fin d, θ (Sum.inr (j₁, k)) = θ (Sum.inr (j₂, k)))
-    (ha₁ : θ (Sum.inl j₁) ≠ 0) (ha₂ : θ (Sum.inl j₂) ≠ 0)
-    (h : Fin d → ℝ) (u w : EuclideanSpace ℝ (Fin N)) :
-    let v := splitModeVec j₁ j₂ (θ (Sum.inl j₁)) (θ (Sum.inl j₂)) h
-    v ∈ vertSpace (twoLayerNet σ X) θ ∧
-    inner ℝ v (vertCouplingMinus (twoLayerNet σ X) θ u w) =
-      (2⁻¹ : ℝ) * ((θ (Sum.inl j₁))⁻¹ - (θ (Sum.inl j₂))⁻¹) *
-        ∑ k : Fin d, h k *
-          (actS σ X θ w j₁ * featG σ X θ u j₁ k - actS σ X θ u j₁ * featG σ X θ w j₁ k) +
-      (2⁻¹ : ℝ) * (θ (Sum.inl j₁) - θ (Sum.inl j₂)) *
-        ∑ k : Fin d, h k *
-          ∑ k' : Fin d,
-            (curvH σ X θ u j₁ k k' * featG σ X θ w j₁ k' -
-              curvH σ X θ w j₁ k k' * featG σ X θ u j₁ k')
-
-theorem twin_neuron_horizField_eq {m d N : ℕ} (σ : ℝ → ℝ)
-    (X : Fin N → EuclideanSpace ℝ (Fin d)) {θ : TwoLayerParam m d}
-    (hσ : ∀ j α, DifferentiableAt ℝ σ (preActCLM X j α θ))
-    {j₁ j₂ : Fin m}
-    (ha_eq : θ (Sum.inl j₁) = θ (Sum.inl j₂))
-    (hw_eq : ∀ k : Fin d, θ (Sum.inr (j₁, k)) = θ (Sum.inr (j₂, k)))
-    (u : EuclideanSpace ℝ (Fin N)) :
-    horizField (twoLayerNet σ X) u θ (Sum.inl j₁) =
-      horizField (twoLayerNet σ X) u θ (Sum.inl j₂) ∧
-    ∀ k : Fin d,
-      horizField (twoLayerNet σ X) u θ (Sum.inr (j₁, k)) =
-        horizField (twoLayerNet σ X) u θ (Sum.inr (j₂, k))
-
-theorem twin_neuron_competition_bifurcation {m d N : ℕ} (σ : ℝ → ℝ)
-    (X : Fin N → EuclideanSpace ℝ (Fin d)) {θ : TwoLayerParam m d}
-    (hσ : ∀ j α, ContDiffAt ℝ 2 σ (preActCLM X j α θ))
-    {j₁ j₂ : Fin m} (hne : j₁ ≠ j₂)
-    (ha_eq : θ (Sum.inl j₁) = θ (Sum.inl j₂))
-    (hw_eq : ∀ k : Fin d, θ (Sum.inr (j₁, k)) = θ (Sum.inr (j₂, k)))
-    (u : EuclideanSpace ℝ (Fin N)) (δa : ℝ) (δw : Fin d → ℝ) :
-    let δ := twinPerturb j₁ j₂ δa δw
-    let Da : ℝ := ∑ k : Fin d, featG σ X θ u j₁ k * δw k
-    let Dw : Fin d → ℝ := fun k =>
-      δa * featG σ X θ u j₁ k +
-        θ (Sum.inl j₁) * ∑ k' : Fin d, curvH σ X θ u j₁ k k' * δw k'
-    HasDerivAt (fun t : ℝ =>
-        (horizField (twoLayerNet σ X) u (θ + t • δ) (Sum.inl j₁) -
-         horizField (twoLayerNet σ X) u (θ + t • δ) (Sum.inl j₂)) / 2) Da 0 ∧
-    (∀ k : Fin d, HasDerivAt (fun t : ℝ =>
-        (horizField (twoLayerNet σ X) u (θ + t • δ) (Sum.inr (j₁, k)) -
-         horizField (twoLayerNet σ X) u (θ + t • δ) (Sum.inr (j₂, k))) / 2) (Dw k) 0) ∧
-    (δa * Da + ∑ k : Fin d, δw k * Dw k =
-      2 * δa * ∑ k : Fin d, featG σ X θ u j₁ k * δw k +
-      θ (Sum.inl j₁) * ∑ α : Fin N,
-        u α * deriv (deriv σ) (preActCLM X j₁ α θ) * (∑ k : Fin d, δw k * X α k) ^ 2)
-
-theorem homogeneous_neuron_balance_hasDerivAt_zero {m d N : ℕ} (σ : ℝ → ℝ)
-    (X : Fin N → EuclideanSpace ℝ (Fin d)) (p : ℝ) (j : Fin m)
-    (θ : ℝ → TwoLayerParam m d) (u : ℝ → EuclideanSpace ℝ (Fin N)) (t : ℝ)
-    (hσ : ∀ j' α, DifferentiableAt ℝ σ (preActCLM X j' α (θ t)))
-    (hhom : ∀ α : Fin N,
-      preActCLM X j α (θ t) * deriv σ (preActCLM X j α (θ t)) = p * σ (preActCLM X j α (θ t)))
-    (hflow : HasDerivAt θ (horizField (twoLayerNet σ X) (u t) (θ t)) t) :
-    HasDerivAt (fun s => neuronBalance p (θ s) j) 0 t
-
-theorem homogeneous_neuron_balance_const_open {m d N : ℕ} (σ : ℝ → ℝ)
-    (X : Fin N → EuclideanSpace ℝ (Fin d)) (p : ℝ) (j : Fin m)
-    {s : Set ℝ} (hs : IsOpen s) (hs' : IsPreconnected s)
-    (θ : ℝ → TwoLayerParam m d) (u : ℝ → EuclideanSpace ℝ (Fin N))
-    (hσ : ∀ t ∈ s, ∀ j' α, DifferentiableAt ℝ σ (preActCLM X j' α (θ t)))
-    (hhom : ∀ t ∈ s, ∀ α : Fin N,
-      preActCLM X j α (θ t) * deriv σ (preActCLM X j α (θ t)) = p * σ (preActCLM X j α (θ t)))
-    (hflow : ∀ t ∈ s, HasDerivAt θ (horizField (twoLayerNet σ X) (u t) (θ t)) t)
-    {t₁ t₂ : ℝ} (ht₁ : t₁ ∈ s) (ht₂ : t₂ ∈ s) :
-    neuronBalance p (θ t₁) j = neuronBalance p (θ t₂) j
-
-theorem multiNeuron_a02_witnesses :
-    (let X1 : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
-       ![WithLp.toLp 2 ![1, 0], WithLp.toLp 2 ![1, 1]]
-     let θ1 : TwoLayerParam 2 2 :=
-       twoLayerVec ![2, 1] ![fun k => if k = 0 then 1 else 0, fun k => if k = 0 then 1 else 0]
-     let v1 := splitModeVec (0 : Fin 2) 1 2 1 (fun k => if k = 1 then 1 else 0)
-     v1 ∈ vertSpace (twoLayerNet id X1) θ1 ∧
-     inner ℝ v1 (vertCouplingMinus (twoLayerNet id X1) θ1 (stdE 0) (stdE 1)) = 1 / 4) ∧
-    (let X2 : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
-       ![WithLp.toLp 2 ![1, 1], WithLp.toLp 2 ![1, -1]]
-     let θ2 : TwoLayerParam 2 2 :=
-       twoLayerVec ![1, 1] ![fun k => if k = 0 then 1 else 0, fun k => if k = 0 then 1 else 0]
-     let u2 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 1]
-     let δw2 : Fin 2 → ℝ := fun k => if k = 1 then 1 else 0
-     ∀ c : ℝ,
-       let σc : ℝ → ℝ := fun z => z + (c / 2) * z ^ 2
-       (∑ k : Fin 2, featG σc X2 θ2 u2 0 k * δw2 k = 0) ∧
-       (θ2 (Sum.inl 0) * ∑ α : Fin 2,
-         u2 α * deriv (deriv σc) (preActCLM X2 0 α θ2) * (∑ k : Fin 2, δw2 k * X2 α k) ^ 2 =
-         2 * c)) ∧
-    ((∀ z : ℝ, z * deriv (fun t : ℝ => t) z = 1 * z) ∧
-     (∀ z : ℝ, z * deriv (fun t : ℝ => t ^ 2) z = 2 * z ^ 2))
 
 ```

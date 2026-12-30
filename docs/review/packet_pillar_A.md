@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c633ce7`, committed `2026-12-30 02:44:27 +0000`)
-- **Generated**: `2026-12-30 02:49 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 260 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `260` Lean files (`244,512` lines), **`1637`** public `theorem` declarations, **`1053`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `11d53ae`, committed `2026-12-30 03:40:16 +0000`)
+- **Generated**: `2026-12-30 03:45 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 261 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `261` Lean files (`246,471` lines), **`1649`** public `theorem` declarations, **`1078`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
 
 ---
-## All 35 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 36 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -3107,5 +3107,129 @@ theorem a35_stage2_sharpness_witness (h : ℝ) (hh_pos : 0 < h) (hh_le : h ≤ 1
        (∑ i : Fin 2, (∑ j : Fin 2, bij i j) ^ 2)) = h ^ 4 / 16 ∧
     |permUnifExpect 2 (fun π => (Δ π) ^ 2) - h ^ 4 / 16| ≤
       stage2Const 2 3 2 2 0 * (h ^ 5 / 2)
+
+```
+
+### `A36` — A36 (`A-3` | `A03 × A06 × E05 × E08`): — Trained Deep Residual Stack Signal & Gradient Conditioning Along Gradient Flow and Finite-Step GD
+*File*: `TheoryLab/NNSubRiemannian/A36TrainedResNetConditioning.lean` (1959 lines | 12 theorems, 25 lemmas, 9 defs)
+
+```lean
+theorem prod_sub_one_specLe {L d : ℕ} (B : Fin L → Matrix (Fin d) (Fin d) ℝ) {b : ℝ}
+    (_hb : 0 ≤ b) (hB : ∀ k, SpecLe (B k) b) :
+    (∀ (i : ℕ) (hi : i ≤ L),
+      SpecLe (prefixProd (L
+
+theorem prefixProd_taylor_frob_le {L d : ℕ} (A Δ : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    {a b f : ℝ} (ha : 1 ≤ a) (hb : 0 ≤ b) (hf : 0 ≤ f)
+    (hA : ∀ k, SpecLe (A k) a) (hΔs : ∀ k, SpecLe (Δ k) b) (hΔf : ∀ k, frobNorm (Δ k) ≤ f) :
+    ∀ (i : ℕ) (hi : i ≤ L),
+      frobNorm (prefixProd (L
+
+theorem prefixProd_taylor_spec_le {L d : ℕ} (A Δ : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    {a b : ℝ} (ha : 1 ≤ a) (hb : 0 ≤ b)
+    (hA : ∀ k, SpecLe (A k) a) (hΔ : ∀ k, SpecLe (Δ k) b) :
+    ∀ (i : ℕ) (hi : i ≤ L),
+      SpecLe (prefixProd (L
+
+theorem resFlow_balanced_conditioning {m d : ℕ} (α : ℝ)
+    {s : Set ℝ} (hs : IsOpen s) (hs' : IsPreconnected s)
+    (W : ℝ → Fin (m + 1) → Matrix (Fin d) (Fin d) ℝ)
+    (U : ℝ → Matrix (Fin d) (Fin d) ℝ)
+    {t₀ t : ℝ} (ht₀ : t₀ ∈ s) (ht : t ∈ s)
+    (hinit : W t₀ = 0)
+    (hflow : ∀ τ ∈ s, ∀ k a b,
+      HasDerivAt (fun r => W r k a b) (resHorizStep α (W τ) (U τ) k a b) τ)
+    {cLo cHi : ℝ} (hcLo : 0 < cLo) (hcHi : cLo ≤ cHi)
+    (hR : ∀ v : Fin d → ℝ,
+      cLo ^ 2 * dotProduct v v ≤
+        dotProduct ((resRealize α (W t)).mulVec v) ((resRealize α (W t)).mulVec v) ∧
+      dotProduct ((resRealize α (W t)).mulVec v) ((resRealize α (W t)).mulVec v) ≤
+        cHi ^ 2 * dotProduct v v) :
+    (∀ j : Fin m, resImbalance α (W t) j = 0) ∧
+    (∀ (ℓ : ℕ) (hℓ : ℓ ≤ m + 1) (v : Fin d → ℝ),
+      cLo ^ (2 * (ℓ : ℝ) / ((m + 1 : ℕ) : ℝ)) * dotProduct v v ≤
+        dotProduct ((prefixProd (L
+
+theorem hasDerivAt_resLoss_entry {L d : ℕ} (α : ℝ) (Y : Matrix (Fin d) (Fin d) ℝ)
+    (W : Fin L → Matrix (Fin d) (Fin d) ℝ) (k₀ : Fin L) (a₀ b₀ : Fin d) :
+    HasDerivAt (fun τ : ℝ => resLoss α Y (fun k =>
+        if k = k₀ then W k + τ • Matrix.single a₀ b₀ (1 : ℝ) else W k))
+      (resGrad α Y W k₀ a₀ b₀) 0
+
+theorem resGD_scaling_invariance {L d : ℕ} (hL : 0 < L)
+    {α₁ α₂ : ℝ} (hα₁ : α₁ ≠ 0) (hα₂ : α₂ ≠ 0)
+    (s : ℝ) (Y : Matrix (Fin d) (Fin d) ℝ) :
+    ∀ t : ℕ,
+      resWeights α₁ (resGDTraj (L
+
+theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L)
+    {α δ s : ℝ} (hα : 0 < α) (hδ0 : 0 ≤ δ) (hδ : δ ≤ 1 / 40) (hs0 : 0 < s) (hs : s ≤ 1 / 2)
+    (Y : Matrix (Fin d) (Fin d) ℝ) (hY : SpecLe (Y - 1) δ) :
+    let η := s / ((L : ℝ) * α ^ 2)
+    let W := resGDTraj (L := L) α η Y
+    ∀ t : ℕ,
+      SpecLe (resRealize α (W t) - Y) ((1 - s / 2) ^ t * δ) ∧
+      frobNorm (resRealize α (W t) - Y) ≤ (1 - s / 2) ^ t * frobNorm (1 - Y) ∧
+      (∀ k : Fin L, SpecLe (W t k) (1 / (16 * (L : ℝ) * α))) ∧
+      (∀ (ℓ : ℕ) (hℓ : ℓ ≤ L) (v : Fin d → ℝ),
+        (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤
+          Real.sqrt (dotProduct ((prefixProd (L
+
+theorem hasFDerivAt_nonlinearResFlow {L d : ℕ} (α : ℝ) (σ σ' : ℝ → ℝ)
+    (hσ : ∀ z, HasDerivAt σ (σ' z) z) (W : Fin L → Matrix (Fin d) (Fin d) ℝ) :
+    ∀ (ℓ₁ n : ℕ) (h : ℓ₁ + n ≤ L) (x : Fin d → ℝ),
+      HasFDerivAt (nonlinearResFlow α σ W ℓ₁ n h)
+        ((nonlinearResJac α σ σ' W ℓ₁ n h x).mulVecLin.toContinuousLinearMap) x
+
+theorem nonlinearRes_signal_and_jacobian_conditioning {L d : ℕ} (hL : 0 < L)
+    (α : ℝ) (hα : 0 < α) (σ σ' : ℝ → ℝ)
+    (hσ0 : σ 0 = 0) (hσd : ∀ z, HasDerivAt σ (σ' z) z)
+    {Lσ R : ℝ} (hLσ : 0 ≤ Lσ) (hR : 0 ≤ R) (hRL : R * Lσ ≤ 1 / 16)
+    (hσb : ∀ z, |σ' z| ≤ Lσ)
+    (W : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (hW : ∀ k, SpecLe (W k) (R / (α * (L : ℝ)))) :
+    let c := R * Lσ
+    (∀ (ℓ : ℕ) (hℓ : ℓ ≤ L) (x : Fin d → ℝ),
+      (14 / 15 : ℝ) * Real.sqrt (dotProduct x x) ≤
+        Real.sqrt (dotProduct (nonlinearResFlow α σ W 0 ℓ (by omega) x)
+          (nonlinearResFlow α σ W 0 ℓ (by omega) x)) ∧
+      Real.sqrt (dotProduct (nonlinearResFlow α σ W 0 ℓ (by omega) x)
+          (nonlinearResFlow α σ W 0 ℓ (by omega) x)) ≤
+        (16 / 15 : ℝ) * Real.sqrt (dotProduct x x)) ∧
+    (∀ (ℓ₁ n : ℕ) (h : ℓ₁ + n ≤ L) (x v : Fin d → ℝ),
+      let J := nonlinearResJac α σ σ' W ℓ₁ n h x
+      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ∧
+      Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v) ∧
+      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ∧
+      Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v))
+
+theorem tanhRes_signal_and_jacobian_conditioning {L d : ℕ} (hL : 0 < L)
+    (α : ℝ) (hα : 0 < α) (W : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (hW : ∀ k, SpecLe (W k) (1 / (16 * α * (L : ℝ)))) :
+    let σ' := fun z : ℝ => (Real.cosh z ^ 2)⁻¹
+    (∀ (ℓ : ℕ) (hℓ : ℓ ≤ L) (x : Fin d → ℝ),
+      (14 / 15 : ℝ) * Real.sqrt (dotProduct x x) ≤
+        Real.sqrt (dotProduct (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)
+          (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)) ∧
+      Real.sqrt (dotProduct (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)
+          (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)) ≤
+        (16 / 15 : ℝ) * Real.sqrt (dotProduct x x)) ∧
+    (∀ (ℓ₁ n : ℕ) (h : ℓ₁ + n ≤ L) (x v : Fin d → ℝ),
+      let J := nonlinearResJac α Real.tanh σ' W ℓ₁ n h x
+      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ∧
+      Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v) ∧
+      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ∧
+      Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v))
+
+theorem resGD_unscaled_alpha_one_explosion {L d : ℕ} (s δ : ℝ) (hs : 0 ≤ s) (hδ : 0 ≤ δ) :
+    resRealize (L
+
+theorem a36_trained_resnet_witness :
+    let E01 : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 1], ![0, 0]]
+    let Y : Matrix (Fin 2) (Fin 2) ℝ := 1 + (1 / 40 : ℝ) • E01
+    let W2 : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ := resGDTraj (1 / 2) 1 Y 2
+    SpecLe (Y - 1) (1 / 40) ∧
+    (∀ (L : ℕ), 0 < L → ∀ t : ℕ,
+      SpecLe (resRealize (L
 
 ```

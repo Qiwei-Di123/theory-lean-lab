@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "c633ce7",
-  "commit_date": "2026-12-30 02:44:27 +0000",
-  "generated_at": "2026-12-30 02:49 UTC",
+  "commit_sha": "11d53ae",
+  "commit_date": "2026-12-30 03:40:16 +0000",
+  "generated_at": "2026-12-30 03:45 UTC",
   "integrity_passed": true,
-  "total_lean_files": 260,
-  "total_lines": 244512,
-  "total_theorems": 1637,
-  "total_lemmas": 1053,
+  "total_lean_files": 261,
+  "total_lines": 246471,
+  "total_theorems": 1649,
+  "total_lemmas": 1078,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 35,
+    "A": 36,
     "O": 37,
     "D": 35,
     "M": 29
   },
   "recent_modules": [
+    {
+      "id": "A36",
+      "title": "A36 (`A-3` | `A03 × A06 × E05 × E08`): — Trained Deep Residual Stack Signal & Gradient Conditioning Along Gradient Flow and Finite-Step GD",
+      "theorems": 12,
+      "file": "TheoryLab/NNSubRiemannian/A36TrainedResNetConditioning.lean"
+    },
     {
       "id": "M29",
       "title": "M29 (`M-5` | `M06 × M08 × Support.RademacherMatrixConc`): — Finite-Sample Meta-GD Discovery of In-Context Linear Regression",
@@ -71,32 +77,26 @@
       "title": "A05 (Pillar 4.5): Rotary Position Embedding (RoPE) Geometry, QK-Norm Lock & Conformal Symmetry Breaking",
       "theorems": 5,
       "file": "TheoryLab/NNSubRiemannian/A05RoPEGeometry.lean"
-    },
-    {
-      "id": "A06",
-      "title": "A06 (`A03 × D03 × A02` | Upgrades `A-3` & `D-2`): Pre-Norm vs. Post-Norm Deep Residual Propagation & Attention-MLP Counter-Balance Against Rank Collapse",
-      "theorems": 16,
-      "file": "TheoryLab/NNSubRiemannian/A06PrePostNormAndRankBalance.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 100.9,
-      "est_tokens": 28962
+      "size_kb": 95.6,
+      "est_tokens": 27448
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 55.0,
-      "est_tokens": 15164
+      "size_kb": 54.8,
+      "est_tokens": 15114
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 179.6,
-      "est_tokens": 48485
+      "size_kb": 186.4,
+      "est_tokens": 50350
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 902.9,
-      "est_tokens": 246003
+      "size_kb": 909.8,
+      "est_tokens": 247869
     }
   }
 }

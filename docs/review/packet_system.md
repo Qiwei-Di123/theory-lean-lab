@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c633ce7`, committed `2026-12-30 02:44:27 +0000`)
-- **Generated**: `2026-12-30 02:49 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 260 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `260` Lean files (`244,512` lines), **`1637`** public `theorem` declarations, **`1053`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `11d53ae`, committed `2026-12-30 03:40:16 +0000`)
+- **Generated**: `2026-12-30 03:45 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 261 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `261` Lean files (`246,471` lines), **`1649`** public `theorem` declarations, **`1078`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -130,7 +130,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | :--- | :---: | :--- | :---: | :--- |
 | **`A-1`** | `A` | Softmax, Cross-Entropy & QK-Norm Attention Geometry | ✅ SOLID (component-level) | `A01, A04, A08, A11` — Fisher-Rao, sharp `1/2` smoothness, QK-Norm lock, label smoothing vs. margin growth, FlashAttention online-softmax monoid, Gemma-2 soft-capping. |
 | **`A-2`** | `A` | Positional Encoding & Relative Gauge (`RoPE`) | ✅ SOLID (symmetry-level) | `A05, A09, A12, A13` — `SO(2)^F` invariance, infinite-context QK-Norm compatibility, Dirichlet decay, conformal breaking, `ALiBi` decay, `NTK`-aware `RoPE`. |
-| **`A-3`** | `A` | Deep Residual + Pre-Norm / Post-Norm Propagation | 🟡 PROTOTYPE | `A03, A06, A08–A10, A13–A15` — deterministic propagation envelopes; open: trained residual stack signal & gradient conditioning along optimization trajectories. |
+| **`A-3`** | `A` | Deep Residual + Pre-Norm / Post-Norm Propagation | 🟡 PROTOTYPE | `A03, A06, A08–A10, A13–A15, A36` — deterministic envelopes + `A36` balanced continuous-flow power-law conditioning (`∀ L, d, U(t)`), end-to-end finite-step GD on non-commuting linear ResNets (`δ ≤ 1/40`, `[14/15, 16/15]… |
 | **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | 🟡 PROTOTYPE | `A02, A07, A11, A14, A15, D35` — activation identities, symmetric bifurcations & `D35` Stage 1+2 trained 2-layer `z tanh z` (`SiLU(2z) - z`) feature specialization on XOR (`2`-phase GD, `d ≥ D₀`); open: general deep `Swi… |
 | **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57` — structural equivalences & LTI SSM identities; open: learned routing & input-dependent selective-SSM stability under non-commuting matrices. |
 | **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID (norm duality) | `O02, O04, O07, O11–O13, O15, M01` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `SignSGD` `ℓ_∞` duality; open: coupled multi-step trajectories. |
@@ -235,7 +235,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`C05`** (13 thms): C05: Proposition 2 — Horizontal Curvature & Infinitesimal Holonomy Shift
 - **`C06`** (8 thms): C06: Proposition 3 — Mirror Descent / Hessian Integrability Obstruction
 
-#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (35 core modules)
+#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (36 core modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -271,6 +271,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A33`** (4 thms): A45 (`A-11` | New Level-2 Frontier: Approximation Theory, Barron Spaces & Depth-Rate Separations): — Maurey–Ba…
 - **`A34`** (6 thms): A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence…
 - **`A35`** (10 thms): A35 (P0 Flagship #1, Stage 1): Training-Order Variance from Vertical Holonomy
+- **`A36`** (12 thms): A36 (`A-3` | `A03 × A06 × E05 × E08`): — Trained Deep Residual Stack Signal & Gradient Conditioning Along Grad…
 
 #### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (37 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
@@ -389,6 +390,130 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
 
+### `A36` — A36 (`A-3` | `A03 × A06 × E05 × E08`): — Trained Deep Residual Stack Signal & Gradient Conditioning Along Gradient Flow and Finite-Step GD
+*File*: `TheoryLab/NNSubRiemannian/A36TrainedResNetConditioning.lean` (1959 lines | 12 theorems, 25 lemmas, 9 defs)
+
+```lean
+theorem prod_sub_one_specLe {L d : ℕ} (B : Fin L → Matrix (Fin d) (Fin d) ℝ) {b : ℝ}
+    (_hb : 0 ≤ b) (hB : ∀ k, SpecLe (B k) b) :
+    (∀ (i : ℕ) (hi : i ≤ L),
+      SpecLe (prefixProd (L
+
+theorem prefixProd_taylor_frob_le {L d : ℕ} (A Δ : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    {a b f : ℝ} (ha : 1 ≤ a) (hb : 0 ≤ b) (hf : 0 ≤ f)
+    (hA : ∀ k, SpecLe (A k) a) (hΔs : ∀ k, SpecLe (Δ k) b) (hΔf : ∀ k, frobNorm (Δ k) ≤ f) :
+    ∀ (i : ℕ) (hi : i ≤ L),
+      frobNorm (prefixProd (L
+
+theorem prefixProd_taylor_spec_le {L d : ℕ} (A Δ : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    {a b : ℝ} (ha : 1 ≤ a) (hb : 0 ≤ b)
+    (hA : ∀ k, SpecLe (A k) a) (hΔ : ∀ k, SpecLe (Δ k) b) :
+    ∀ (i : ℕ) (hi : i ≤ L),
+      SpecLe (prefixProd (L
+
+theorem resFlow_balanced_conditioning {m d : ℕ} (α : ℝ)
+    {s : Set ℝ} (hs : IsOpen s) (hs' : IsPreconnected s)
+    (W : ℝ → Fin (m + 1) → Matrix (Fin d) (Fin d) ℝ)
+    (U : ℝ → Matrix (Fin d) (Fin d) ℝ)
+    {t₀ t : ℝ} (ht₀ : t₀ ∈ s) (ht : t ∈ s)
+    (hinit : W t₀ = 0)
+    (hflow : ∀ τ ∈ s, ∀ k a b,
+      HasDerivAt (fun r => W r k a b) (resHorizStep α (W τ) (U τ) k a b) τ)
+    {cLo cHi : ℝ} (hcLo : 0 < cLo) (hcHi : cLo ≤ cHi)
+    (hR : ∀ v : Fin d → ℝ,
+      cLo ^ 2 * dotProduct v v ≤
+        dotProduct ((resRealize α (W t)).mulVec v) ((resRealize α (W t)).mulVec v) ∧
+      dotProduct ((resRealize α (W t)).mulVec v) ((resRealize α (W t)).mulVec v) ≤
+        cHi ^ 2 * dotProduct v v) :
+    (∀ j : Fin m, resImbalance α (W t) j = 0) ∧
+    (∀ (ℓ : ℕ) (hℓ : ℓ ≤ m + 1) (v : Fin d → ℝ),
+      cLo ^ (2 * (ℓ : ℝ) / ((m + 1 : ℕ) : ℝ)) * dotProduct v v ≤
+        dotProduct ((prefixProd (L
+
+theorem hasDerivAt_resLoss_entry {L d : ℕ} (α : ℝ) (Y : Matrix (Fin d) (Fin d) ℝ)
+    (W : Fin L → Matrix (Fin d) (Fin d) ℝ) (k₀ : Fin L) (a₀ b₀ : Fin d) :
+    HasDerivAt (fun τ : ℝ => resLoss α Y (fun k =>
+        if k = k₀ then W k + τ • Matrix.single a₀ b₀ (1 : ℝ) else W k))
+      (resGrad α Y W k₀ a₀ b₀) 0
+
+theorem resGD_scaling_invariance {L d : ℕ} (hL : 0 < L)
+    {α₁ α₂ : ℝ} (hα₁ : α₁ ≠ 0) (hα₂ : α₂ ≠ 0)
+    (s : ℝ) (Y : Matrix (Fin d) (Fin d) ℝ) :
+    ∀ t : ℕ,
+      resWeights α₁ (resGDTraj (L
+
+theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L)
+    {α δ s : ℝ} (hα : 0 < α) (hδ0 : 0 ≤ δ) (hδ : δ ≤ 1 / 40) (hs0 : 0 < s) (hs : s ≤ 1 / 2)
+    (Y : Matrix (Fin d) (Fin d) ℝ) (hY : SpecLe (Y - 1) δ) :
+    let η := s / ((L : ℝ) * α ^ 2)
+    let W := resGDTraj (L := L) α η Y
+    ∀ t : ℕ,
+      SpecLe (resRealize α (W t) - Y) ((1 - s / 2) ^ t * δ) ∧
+      frobNorm (resRealize α (W t) - Y) ≤ (1 - s / 2) ^ t * frobNorm (1 - Y) ∧
+      (∀ k : Fin L, SpecLe (W t k) (1 / (16 * (L : ℝ) * α))) ∧
+      (∀ (ℓ : ℕ) (hℓ : ℓ ≤ L) (v : Fin d → ℝ),
+        (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤
+          Real.sqrt (dotProduct ((prefixProd (L
+
+theorem hasFDerivAt_nonlinearResFlow {L d : ℕ} (α : ℝ) (σ σ' : ℝ → ℝ)
+    (hσ : ∀ z, HasDerivAt σ (σ' z) z) (W : Fin L → Matrix (Fin d) (Fin d) ℝ) :
+    ∀ (ℓ₁ n : ℕ) (h : ℓ₁ + n ≤ L) (x : Fin d → ℝ),
+      HasFDerivAt (nonlinearResFlow α σ W ℓ₁ n h)
+        ((nonlinearResJac α σ σ' W ℓ₁ n h x).mulVecLin.toContinuousLinearMap) x
+
+theorem nonlinearRes_signal_and_jacobian_conditioning {L d : ℕ} (hL : 0 < L)
+    (α : ℝ) (hα : 0 < α) (σ σ' : ℝ → ℝ)
+    (hσ0 : σ 0 = 0) (hσd : ∀ z, HasDerivAt σ (σ' z) z)
+    {Lσ R : ℝ} (hLσ : 0 ≤ Lσ) (hR : 0 ≤ R) (hRL : R * Lσ ≤ 1 / 16)
+    (hσb : ∀ z, |σ' z| ≤ Lσ)
+    (W : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (hW : ∀ k, SpecLe (W k) (R / (α * (L : ℝ)))) :
+    let c := R * Lσ
+    (∀ (ℓ : ℕ) (hℓ : ℓ ≤ L) (x : Fin d → ℝ),
+      (14 / 15 : ℝ) * Real.sqrt (dotProduct x x) ≤
+        Real.sqrt (dotProduct (nonlinearResFlow α σ W 0 ℓ (by omega) x)
+          (nonlinearResFlow α σ W 0 ℓ (by omega) x)) ∧
+      Real.sqrt (dotProduct (nonlinearResFlow α σ W 0 ℓ (by omega) x)
+          (nonlinearResFlow α σ W 0 ℓ (by omega) x)) ≤
+        (16 / 15 : ℝ) * Real.sqrt (dotProduct x x)) ∧
+    (∀ (ℓ₁ n : ℕ) (h : ℓ₁ + n ≤ L) (x v : Fin d → ℝ),
+      let J := nonlinearResJac α σ σ' W ℓ₁ n h x
+      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ∧
+      Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v) ∧
+      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ∧
+      Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v))
+
+theorem tanhRes_signal_and_jacobian_conditioning {L d : ℕ} (hL : 0 < L)
+    (α : ℝ) (hα : 0 < α) (W : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (hW : ∀ k, SpecLe (W k) (1 / (16 * α * (L : ℝ)))) :
+    let σ' := fun z : ℝ => (Real.cosh z ^ 2)⁻¹
+    (∀ (ℓ : ℕ) (hℓ : ℓ ≤ L) (x : Fin d → ℝ),
+      (14 / 15 : ℝ) * Real.sqrt (dotProduct x x) ≤
+        Real.sqrt (dotProduct (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)
+          (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)) ∧
+      Real.sqrt (dotProduct (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)
+          (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)) ≤
+        (16 / 15 : ℝ) * Real.sqrt (dotProduct x x)) ∧
+    (∀ (ℓ₁ n : ℕ) (h : ℓ₁ + n ≤ L) (x v : Fin d → ℝ),
+      let J := nonlinearResJac α Real.tanh σ' W ℓ₁ n h x
+      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ∧
+      Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v) ∧
+      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ∧
+      Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v))
+
+theorem resGD_unscaled_alpha_one_explosion {L d : ℕ} (s δ : ℝ) (hs : 0 ≤ s) (hδ : 0 ≤ δ) :
+    resRealize (L
+
+theorem a36_trained_resnet_witness :
+    let E01 : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 1], ![0, 0]]
+    let Y : Matrix (Fin 2) (Fin 2) ℝ := 1 + (1 / 40 : ℝ) • E01
+    let W2 : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ := resGDTraj (1 / 2) 1 Y 2
+    SpecLe (Y - 1) (1 / 40) ∧
+    (∀ (L : ℕ), 0 < L → ∀ t : ℕ,
+      SpecLe (resRealize (L
+
+```
+
 ### `M29` — M29 (`M-5` | `M06 × M08 × Support.RademacherMatrixConc`): — Finite-Sample Meta-GD Discovery of In-Context Linear Regression
 *File*: `TheoryLab/NNSubRiemannian/M29ICLMetaGDFiniteSample.lean` (1236 lines | 7 theorems, 2 lemmas, 4 defs)
 
@@ -478,228 +603,5 @@ theorem m29_icl_finite_sample_witness :
     (∀ v : Fin 2 → ℝ,
       (27 / 64 : ℝ) * ∑ j : Fin 2, v j ^ 2 ≤ dotProduct v ((S * Wh * S).mulVec v) ∧
       dotProduct v ((S * Wh * S).mulVec v) ≤ (125 / 64 : ℝ) * ∑ j : Fin 2, v j ^ 2)
-
-```
-
-### `D35` — D35 (P1 Flagship #3, Stage 1): Initial Tangent-Space XOR Hardness & Gated-Tanh Signal Alignment
-*File*: `TheoryLab/NNSubRiemannian/D35NonlinearXORSeparation.lean` (6775 lines | 19 theorems, 58 lemmas, 31 defs)
-
-```lean
-theorem bessel_walsh_pair_projection_bound {d : ℕ}
-    (V : Submodule ℝ (EuclideanSpace ℝ (Fin d → Bool))) :
-    ∑ S ∈ (Finset.univ : Finset (Finset (Fin d))).filter (fun s => s.card = 2),
-      ‖V.starProjection (toL2 (walsh S))‖ ^ 2 ≤ (Module.finrank ℝ V : ℝ)
-
-theorem tangent_subspace_xor_expect_bound {d m : ℕ} {σ : ℝ → ℝ}
-    {μ : MeasureTheory.Measure ((Fin m → ℝ) × (Fin m → Fin d → ℝ))}
-    [MeasureTheory.IsProbabilityMeasure μ]
-    (hexch : ∀ π : Equiv.Perm (Fin d), MeasureTheory.MeasurePreserving (permInit π) μ μ)
-    (hmeas : ∀ S : Finset (Fin d), S.card = 2 →
-      MeasureTheory.AEStronglyMeasurable
-        (fun ω => ‖(initTangentSubspace σ ω).starProjection (toL2 (walsh S))‖ ^ 2) μ)
-    {p q : Fin d} (hpq : p ≠ q) :
-    ∫ ω, ‖(initTangentSubspace σ ω).starProjection (toL2 (walsh {p, q}))‖ ^ 2 ∂μ ≤
-      ((1 + m * (d + 1) : ℕ) : ℝ) / ((d.choose 2 : ℕ) : ℝ)
-
-theorem tangent_class_xor_risk_markov_bound {d m : ℕ} {σ : ℝ → ℝ}
-    {μ : MeasureTheory.Measure ((Fin m → ℝ) × (Fin m → Fin d → ℝ))}
-    [MeasureTheory.IsProbabilityMeasure μ]
-    (hexch : ∀ π : Equiv.Perm (Fin d), MeasureTheory.MeasurePreserving (permInit π) μ μ)
-    (hmeas : ∀ S : Finset (Fin d), S.card = 2 →
-      MeasureTheory.AEStronglyMeasurable
-        (fun ω => ‖(initTangentSubspace σ ω).starProjection (toL2 (walsh S))‖ ^ 2) μ)
-    {p q : Fin d} (hpq : p ≠ q) {t : ℝ} (ht : 0 < t) :
-    μ.real {ω | ∃ g : (Fin d → Bool) → ℝ,
-        toL2 g ∈ initTangentSubspace σ ω ∧
-        bExp (fun x => (g x - walsh {p, q} x) ^ 2) < 1 - t} ≤
-      (((1 + m * (d + 1) : ℕ) : ℝ) / ((d.choose 2 : ℕ) : ℝ)) / t
-
-theorem tangent_class_xor_risk_asymptotic {d : ℕ} (hd : 1216 ^ 4 ≤ d) {σ : ℝ → ℝ}
-    {μ : MeasureTheory.Measure ((Fin ⌈8 * Real.log (d : ℝ)⌉₊ → ℝ) ×
-      (Fin ⌈8 * Real.log (d : ℝ)⌉₊ → Fin d → ℝ))}
-    [MeasureTheory.IsProbabilityMeasure μ]
-    (hexch : ∀ π : Equiv.Perm (Fin d), MeasureTheory.MeasurePreserving (permInit π) μ μ)
-    (hmeas : ∀ S : Finset (Fin d), S.card = 2 →
-      MeasureTheory.AEStronglyMeasurable
-        (fun ω => ‖(initTangentSubspace σ ω).starProjection (toL2 (walsh S))‖ ^ 2) μ)
-    {p q : Fin d} (hpq : p ≠ q) :
-    μ.real {ω | ∃ g : (Fin d → Bool) → ℝ,
-        toL2 g ∈ initTangentSubspace σ ω ∧
-        bExp (fun x => (g x - walsh {p, q} x) ^ 2) < 1 - (Real.log (d : ℝ))⁻¹} ≤
-      (d : ℝ) ^ (-(1 / 4 : ℝ))
-
-theorem gatedTanh_quad_approx_bound (z : ℝ) :
-    0 ≤ z ^ 2 - gatedTanh z ∧ z ^ 2 - gatedTanh z ≤ z ^ 4 / 3
-
-theorem gatedTanh_deriv_lin_approx_bound (z : ℝ) :
-    |deriv gatedTanh z - 2 * z| ≤ (4 / 3 : ℝ) * |z| ^ 3
-
-theorem xor_readout_alignment_bound {d : ℕ} (w : Fin d → ℝ) {p q : Fin d} (hpq : p ≠ q) :
-    |bInner (fun x => gatedTanh (linPre w x)) (walsh {p, q}) - 2 * w p * w q| ≤
-      3 * (∑ k : Fin d, w k ^ 2) ^ 2
-
-theorem xor_weight_alignment_bound {d : ℕ} (w : Fin d → ℝ) (q : Fin d) :
-    |bInner (fun x => deriv gatedTanh (linPre w x)) (fun x => sgnB (x q)) - 2 * w q| ≤
-      4 * (Real.sqrt (∑ k : Fin d, w k ^ 2)) ^ 3
-
-theorem xor_two_coord_alignment_pos {d : ℕ} {w : Fin d → ℝ} {p q : Fin d}
-    (hpq : p ≠ q) (hsupp : ∀ k : Fin d, k ≠ p → k ≠ q → w k = 0)
-    (hpos : 0 < w p * w q) :
-    bInner (fun x => gatedTanh (linPre w x)) (walsh {p, q}) =
-      (gatedTanh (w p + w q) - gatedTanh (w p - w q)) / 2 ∧
-    0 < bInner (fun x => gatedTanh (linPre w x)) (walsh {p, q})
-
-theorem d35_stage1_witness :
-    ((1 + 1 * (10 + 1) : ℕ) : ℝ) / ((Nat.choose 10 2 : ℕ) : ℝ) = 4 / 15 ∧
-    gatedTanh 0 = 0 ∧
-    deriv gatedTanh 0 = 0 ∧
-    deriv (deriv gatedTanh) 0 = 2 ∧
-    gatedTanh (Real.log 2) = (2 * Real.log 2) / (1 + Real.exp (-2 * Real.log 2)) - Real.log 2 ∧
-    let w : Fin 4 → ℝ := ![1 / 2, 1 / 2, 0, 0]
-    bInner (fun x => gatedTanh (linPre w x)) (walsh {(0 : Fin 4), 1}) = gatedTanh 1 / 2 ∧
-    0 < bInner (fun x => gatedTanh (linPre w x)) (walsh {(0 : Fin 4), 1})
-
-theorem deriv_gatedTanh_taylor2 (z δ : ℝ) :
-    |deriv gatedTanh (z + δ) - deriv gatedTanh z - deriv (deriv gatedTanh) z * δ| ≤ 5 * δ ^ 2
-
-theorem hasDerivAt_empLoss_A {d m n : ℕ} (S : Fin n → Fin d → Bool) (p q : Fin d)
-    (a : Fin m → ℝ) (W : Fin m → Fin d → ℝ) (r : Fin m) :
-    HasDerivAt (fun t : ℝ => empLoss S p q (Function.update a r t) W)
-      (empGradA S p q a W r) (a r)
-
-theorem hasDerivAt_empLoss_W {d m n : ℕ} (S : Fin n → Fin d → Bool) (p q : Fin d)
-    (a : Fin m → ℝ) (W : Fin m → Fin d → ℝ) (r : Fin m) (j : Fin d) :
-    HasDerivAt (fun t : ℝ => empLoss S p q a (Function.update W r (Function.update (W r) j t)))
-      (empGradW S p q a W r j) (W r j)
-
-theorem targetMat_symm_perturbation_spectrum {d : ℕ} {p q : Fin d} (hpq : p ≠ q)
-    {M : Matrix (Fin d) (Fin d) ℝ} (hSymm : M.IsHermitian)
-    {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1 / 4)
-    (hpert : ∀ u : Fin d → ℝ, vecNormSq ((M - targetMat p q).mulVec u) ≤ ε ^ 2 * vecNormSq u) :
-    ∃ (kpos kneg : Fin d) (spos sneg : ℝ),
-      kpos ≠ kneg ∧ (spos = 1 ∨ spos = -1) ∧ (sneg = 1 ∨ sneg = -1) ∧
-      |hSymm.eigenvalues kpos - 1| ≤ ε ∧
-      |hSymm.eigenvalues kneg + 1| ≤ ε ∧
-      vecNorm (fun j => spos * hSymm.eigenvectorBasis kpos j - sigVec p q 1 j) ≤ 3 * ε ∧
-      vecNorm (fun j => sneg * hSymm.eigenvectorBasis kneg j - sigVec p q (-1) j) ≤ 3 * ε ∧
-      (∀ k : Fin d, k ≠ kpos → k ≠ kneg → |hSymm.eigenvalues k| ≤ ε)
-
-theorem init_good_neuron_counts_tail {d m : ℕ} (hd : 2 ≤ d)
-    (hm : 8 * Real.log (d : ℝ) ≤ (m : ℝ)) {p q : Fin d} (hpq : p ≠ q) :
-    let mPos := fun z : (Fin m → Bool) × (Fin m → Fin d → Bool) =>
-      (Finset.univ.filter (fun r : Fin m => z.1 r = false)).card
-    let nGoodP := fun z : (Fin m → Bool) × (Fin m → Fin d → Bool) =>
-      (Finset.univ.filter (fun r : Fin m => z.1 r = false ∧ z.2 r p = z.2 r q)).card
-    let nGoodM := fun z : (Fin m → Bool) × (Fin m → Fin d → Bool) =>
-      (Finset.univ.filter (fun r : Fin m => z.1 r = true ∧ z.2 r p ≠ z.2 r q)).card
-    (d35InitCodeMeas d m).real
-      {z | (mPos z : ℝ) < (m : ℝ) / 4 ∨ (3 * (m : ℝ)) / 4 < (mPos z : ℝ) ∨
-           (nGoodP z : ℝ) < (m : ℝ) / 16 ∨ (nGoodM z : ℝ) < (m : ℝ) / 16} ≤
-      6 * (d : ℝ) ^ (-(3 / 4 : ℝ))
-
-theorem d35_phase1_full_gd_tracking {d m n : ℕ}
-    (hd_large : Real.exp 20000 ≤ (d : ℝ)) (hm : 1 ≤ m)
-    (hn : (d : ℝ) * (Real.log (d : ℝ)) ^ 2 ≤ (n : ℝ))
-    {p q : Fin d} (hpq : p ≠ q)
-    (S : Fin n → Fin d → Bool)
-    (z : (Fin m → Bool) × (Fin m → Fin d → Bool))
-    (ε : ℝ) (hε_eq : ε = 256 / Real.log (d : ℝ))
-    (hSig : ∀ u : Fin d → ℝ,
-      vecNormSq ((TheoryLab.Support.empQuadMat (fun _ => 1) S - 1).mulVec u) ≤
-        ε ^ 2 * vecNormSq u)
-    {kpos kneg : Fin d} {spos sneg : ℝ}
-    (hkne : kpos ≠ kneg) (hspos : spos = 1 ∨ spos = -1) (hsneg : sneg = 1 ∨ sneg = -1)
-    (hM_herm : (TheoryLab.Support.empQuadMat (walsh {p, q}) S).IsHermitian)
-    (hlam_p : |hM_herm.eigenvalues kpos - 1| ≤ ε)
-    (hlam_m : |hM_herm.eigenvalues kneg + 1| ≤ ε)
-    (hlam_bulk : ∀ k : Fin d, k ≠ kpos → k ≠ kneg → |hM_herm.eigenvalues k| ≤ ε)
-    (hvp_ip : ∀ l : Fin n,
-      |dotProduct (fun j => spos * hM_herm.eigenvectorBasis kpos j) (xVec (S l))| ≤ 2)
-    (hvm_ip : ∀ l : Fin n,
-      |dotProduct (fun j => sneg * hM_herm.eigenvectorBasis kneg j) (xVec (S l))| ≤ 2)
-    (hinit_p : ∀ r : Fin m,
-      |dotProduct (fun j => d35InitWeightScale d * sgnB (z.2 r j))
-        (fun j => spos * hM_herm.eigenvectorBasis kpos j)| ≤ 2 * d35InitWeightScale d)
-    (hinit_m : ∀ r : Fin m,
-      |dotProduct (fun j => d35InitWeightScale d * sgnB (z.2 r j))
-        (fun j => sneg * hM_herm.eigenvectorBasis kneg j)| ≤ 2 * d35InitWeightScale d)
-    (hinit_good_p : ∀ r : Fin m, z.1 r = false → z.2 r p = z.2 r q →
-      d35InitWeightScale d ≤ |dotProduct (fun j => d35InitWeightScale d * sgnB (z.2 r j))
-        (fun j => spos * hM_herm.eigenvectorBasis kpos j)|)
-    (hinit_good_m : ∀ r : Fin m, z.1 r = true → z.2 r p ≠ z.2 r q →
-      d35InitWeightScale d ≤ |dotProduct (fun j => d35InitWeightScale d * sgnB (z.2 r j))
-        (fun j => sneg * hM_herm.eigenvectorBasis kneg j)|) :
-    let T₁ := ⌈10 * Real.log (d : ℝ)⌉₊
-    let a₀ := (d35InitEmbed d m z).1
-    let W₀ := (d35InitEmbed d m z).2
-    let W₁ := phase1Traj S p q a₀ W₀ T₁
-    let vp : Fin d → ℝ := fun j => spos * hM_herm.eigenvectorBasis kpos j
-    let vm : Fin d → ℝ := fun j => sneg * hM_herm.eigenvectorBasis kneg j
-    (∀ r : Fin m,
-      let vs := if z.1 r = false then vp else vm
-      let α := dotProduct (W₁ r) vs
-      |α| ≤ 3 * Real.exp 1800 / Real.sqrt (d : ℝ) ∧
-      vecNorm (fun j => W₁ r j - α * vs j) ≤
-        8000 * Real.exp 5400 / ((d : ℝ) * Real.sqrt (d : ℝ))) ∧
-    (∀ r : Fin m,
-      (z.1 r = false ∧ z.2 r p = z.2 r q) ∨ (z.1 r = true ∧ z.2 r p ≠ z.2 r q) →
-      let vs := if z.1 r = false then vp else vm
-      (1 / 2 : ℝ) * Real.exp (-1800) / Real.sqrt (d : ℝ) ≤ |dotProduct (W₁ r) vs|)
-
-theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
-    (hd_large : Real.exp (Real.exp (Real.exp 10000)) ≤ (d : ℝ))
-    (hm : 1 ≤ m) (hn : 1 ≤ n)
-    (hT₂_lo : 2 * Real.log (d : ℝ) - 1 ≤ (T₂ : ℝ))
-    (hT₂_hi : (T₂ : ℝ) ≤ 2 * Real.log (d : ℝ) + 1)
-    {p q : Fin d} (hpq : p ≠ q)
-    (S : Fin n → Fin d → Bool)
-    (a₀ : Fin m → ℝ) (ha₀ : ∀ r, |a₀ r| = ((d : ℝ) ^ 2)⁻¹)
-    (signR : Fin m → Bool)
-    (W₁ : Fin m → Fin d → ℝ)
-    (vp vm : Fin d → ℝ)
-    (ε : ℝ) (hε_eq : ε = 256 / Real.log (d : ℝ))
-    (hvp_dist : vecNorm (fun j => vp j - sigVec p q 1 j) ≤ 3 * ε)
-    (hvm_dist : vecNorm (fun j => vm j - sigVec p q (-1) j) ≤ 3 * ε)
-    (hvp_ip : ∀ l : Fin n, |dotProduct (fun j => vp j - sigVec p q 1 j) (xVec (S l))| ≤ 1)
-    (hvm_ip : ∀ l : Fin n, |dotProduct (fun j => vm j - sigVec p q (-1) j) (xVec (S l))| ≤ 1)
-    (hSig : ∀ u : Fin d → ℝ,
-      vecNormSq ((TheoryLab.Support.empQuadMat (fun _ => 1) S - 1).mulVec u) ≤
-        ε ^ 2 * vecNormSq u)
-    (hy_bal : |(n : ℝ)⁻¹ * ∑ l : Fin n, walsh {p, q} (S l)| ≤ ε)
-    (hW_upper : ∀ r : Fin m,
-      let vs := if signR r = false then vp else vm
-      |dotProduct (W₁ r) vs| ≤ 3 * Real.exp 1800 / Real.sqrt (d : ℝ) ∧
-      vecNorm (fun j => W₁ r j - dotProduct (W₁ r) vs * vs j) ≤
-        8000 * Real.exp 5400 / ((d : ℝ) * Real.sqrt (d : ℝ)))
-    (hgood_p : (m : ℝ) / 16 ≤ ((Finset.univ.filter (fun r : Fin m =>
-      signR r = false ∧ (1 / 2 : ℝ) * Real.exp (-1800) / Real.sqrt (d : ℝ) ≤
-        |dotProduct (W₁ r) vp|)).card : ℝ))
-    (hgood_m : (m : ℝ) / 16 ≤ ((Finset.univ.filter (fun r : Fin m =>
-      signR r = true ∧ (1 / 2 : ℝ) * Real.exp (-1800) / Real.sqrt (d : ℝ) ≤
-        |dotProduct (W₁ r) vm|)).card : ℝ)) :
-    bExp (fun x => (netEval (phase2Traj S p q W₁ a₀ T₂) W₁ x - walsh {p, q} x) ^ 2) ≤
-      (Real.log (d : ℝ))⁻¹
-
-theorem d35_stage2_xor_separation :
-    ∃ D₀ : ℕ, ∀ d ≥ D₀, ∀ (p q : Fin d), p ≠ q →
-      let m := ⌈8 * Real.log (d : ℝ)⌉₊
-      let n := ⌈(d : ℝ) * (Real.log (d : ℝ)) ^ 2⌉₊
-      let T := ⌈12 * Real.log (d : ℝ)⌉₊
-      let T₁ := ⌈10 * Real.log (d : ℝ)⌉₊
-      let T₂ := T - T₁
-      let Ω_S := Fin n → Fin d → Bool
-      let Ω_z := (Fin m → Bool) × (Fin m → Fin d → Bool)
-      let bad : Set (Ω_S × Ω_z) := {sz |
-        ¬(let θ₀ := d35InitEmbed d m sz.2
-          let θT := d35FullTraj sz.1 p q T₁ T₂ θ₀.1 θ₀.2
-          bExp (fun x => (netEval θT.1 θT.2 x - walsh {p, q} x) ^ 2) ≤ (Real.log (d : ℝ))⁻¹ ∧
-          ∀ g : (Fin d → Bool) → ℝ,
-            toL2 g ∈ initTangentSubspace gatedTanh θ₀ →
-            1 - (Real.log (d : ℝ))⁻¹ ≤ bExp (fun x => (g x - walsh {p, q} x) ^ 2))}
-      (((Finset.univ.filter (fun sz : Ω_S × Ω_z => sz ∈ bad)).card : ℝ) /
-        (Fintype.card (Ω_S × Ω_z) : ℝ)) ≤ (d : ℝ) ^ (-(1 / 4 : ℝ))
-
-theorem d35_stage2_witness :
-    TheoryLab.Support.expQuadMat (d
 
 ```

@@ -7968,3 +7968,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **锁死了什么**：导出 9 条独立可复用定理/引理（`avg_empQuadMat_one_eq_id`、`avg_empQuadMat_sq_eq`、`icl_pop_risk_exact`、`hasDerivAt_iclEmpMetaLoss_entry`、`icl_emp_gd_frob_contraction`、`emp_meta_spectral_and_inv_bound`、`icl_finite_sample_meta_gd_pac`、`icl_meta_gd_strictly_beats_zero_pac`、`m29_icl_finite_sample_witness`），零 mega-conjunction，全部 `#print axioms ⊆ [propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`M-5` 保持 `🟡 PROTOTYPE`，诚实标注共享提示设计与线性注意力范围，待后续推广到独立提示与非线性 softmax 注意力）。
 ---
+
+## 2026-12-29 · A36（推进 `A-3`）验真卡片：深度残差网络在连续梯度流、有限步非交换 GD 与 `tanh` 非线性栈上的信号与梯度条件数锁死
+
+- **状态**：`🟢 VERIFIED`（**第 261 个 Lean 文件！**）｜ **审阅一致性**：`MINOR_DIFF`（连续流平衡幂律条件数、跨缩放轨迹不变性、未缩放 `α = 1` 单步爆炸以及有限步线性非交换 GD 收敛与全层条件数均 **`MATCHES` 逐字满分**；`δ ≤ 1/40` 适用范围、非线性 `tanh` 栈以权重球为前提与见证简写已逐项透明披露；**0 `sorry`、0 错误、0 自定义公理**；Lean 代码 commit `11d53ae`，GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 全绿通过 `run 52672826698` / `job 163007957600`，**`8006/8006` jobs**，`A36TrainedResNetConditioning` **`31s`、0 错误**，`TheoryLab` **`3.2s`**；`check_integrity.py` **261 Lean files, 0 `sorry`, 0 custom axioms**；`Checked 2734 declarations (visited 73516 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — 新增 **37** 条验证声明，末尾 **35/35** 逐字打印干净！）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A36TrainedResNetConditioning.lean`
+
+### 一句话白话
+把 `A03` 的静态残差链推进到了**真实训练轨迹上的信号与梯度良态性硬定理**：对于任意深度 `L ≥ 1` 的残差网络 `R_L(α, W) = (I + α W_{L-1}) ⋯ (I + α W_0)`，只要从 `W⁽⁰⁾ = 0` 出发用归一化步长 `η = s / (L α²)` 训练（比如 `α = 1/L, η = s L` 或 `α = 1/√L, η = s`），即使目标矩阵 `Y` 非对称、非正规且诱发**互不交换的层权重**，损失仍以与深度 `L` 和宽度 `d` 完全无关的速率 `(1 - s/2)^t` 线性收敛，而且**每一层、每一步、任意深度**的前向信号和反向梯度范数都被死死锁在 **`[14/15, 16/15]`** 之间（条件数 `≤ 8/7`），任意两层梯度范数之比恒 `< (8/7)⁴ ≈ 1.71`；而一旦取消缩放（`α = 1` 配固定步长 `η = s`），仅需 **1 步**就会以 `(1 + s δ)^L → +∞` 爆炸！
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+1. **连续流零小扰动假设**：`resFlow_balanced_conditioning` 直接复用 `A03` 的平移平衡守恒与 `E05` 的 Gram 幂律，对**任意** `L = m + 1`、**任意** `d`、**任意** `α ∈ ℝ`、**任意**随时间变化的代价态 `U(t)` 无条件成立，把端到端奇异值 `[cLo, cHi]` 精确摊薄为第 `ℓ` 层前缀 `[cLo^{ℓ/L}, cHi^{ℓ/L}]` 与后缀反传 `[cLo^{(L-ℓ)/L}, cHi^{(L-ℓ)/L}]`。
+2. **三项透明注记（`MINOR_DIFF`）**：
+   - **(a) 有限步 GD 的近恒等域**：`resGD_uniform_depth_convergence_and_conditioning` 在 `‖Y - I‖_op ≤ δ ≤ 1/40` 与 `0 < s ≤ 1/2` 下从 `W⁽⁰⁾ = 0` 端到端闭环证明了权重球不变性、线性收敛与全层条件数；更大 `δ` 仍由连续流定理覆盖，尚未推广到有限步大扰动。
+   - **(b) 非线性残差栈条件性**：`nonlinearRes_signal_and_jacobian_conditioning` 与 `tanhRes_signal_and_jacobian_conditioning`（含精确 `HasFDerivAt` 复合 Jacobian 验证）以 `‖W_k‖_op ≤ R / (α L)`（`R L_σ ≤ 1/16`）作为前提，尚未把非线性 `tanh` 残差网络的有限步 GD 权重球闭环推出。
+   - **(c) 见证简写**：`a36_trained_resnet_witness` 的 `tanh` 子条款只显式写出了前向信号下界 `(14/15) ‖x‖ ≤ ‖h_ℓ(x)‖`（上界与 Jacobian 双侧界直接由 `tanhRes_signal_and_jacobian_conditioning` 给出）。
+3. **无阶乘二阶乘积泰勒界**：`prefixProd_taylor_frob_le` 与 `prefixProd_taylor_spec_le` 用仅 10 行归纳直接锁定 `‖∏(A_k + Δ_k) - ∏ A_k - D‖ ≤ (L² / 2)(a + b)^L b f`，避开了二项式和与阶乘。
+
+### 极简具体例子（`a36_trained_resnet_witness`，非正规 `2×2` 矩阵 + `L = 100`）
+取严格非正规上三角目标 `Y = I₂ + (1/40) E₀₁`（`E₀₁ = [[0, 1], [0, 0]]`，满足 `‖Y - I‖_op = 1/40`）：
+- **从零初始化 2 步长出非交换层（`L = 2, α = 1/2, η = 1`）**：第 1 步两层相同 `W₀⁽¹⁾ = W₁⁽¹⁾ = (1/80) E₀₁`；第 2 步 `Aᵀ` 引入下三角项 `E₁₀`，直接分裂出 `W₀⁽²⁾ = (3/160) E₀₁ + (1/25600) E₁₁` 与 `W₁⁽²⁾ = (3/160) E₀₁ + (1/25600) E₀₀`——不仅 `W₀⁽²⁾ ≠ W₁⁽²⁾`，而且 **`W₀⁽²⁾ W₁⁽²⁾ = 0 ≠ (3/2048000) E₀₁ = W₁⁽²⁾ W₀⁽²⁾`**！
+- **`L = 100` 缩放生死分界（`s = 1/2, δ = 1/40`）**：`α = 1, η = 1/2` 跑 1 步残差就炸到 `(1 + 1/80)¹⁰⁰ - 41/40 ≥ 49/40 > 1`；而 `α = 1/100, η = 50` 永远按 `(3/4)^t` 稳定收敛且所有层信号与梯度锁死在 `[14/15, 16/15]`！
+- **100 层 `tanh` 非线性栈**：每层 `W_k = (1/16) E₀₁`（满足 `‖W_k‖_op ≤ 1/(16 · (1/100) · 100)`），全部 `0 ≤ ℓ ≤ 100` 层信号不低于 `(14/15) ‖x‖`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：导出 37 条独立命名的可复用定理/引理（零 mega-conjunction，全部 `⊆ [propext, Classical.choice, Quot.sound]`），核心包括 `prod_sub_one_specLe`、`prefixProd_taylor_frob_le`、`prefixProd_taylor_spec_le`、`sq_transpose_rayleigh_transfer`、`resFlow_balanced_conditioning`、`hasDerivAt_resLoss_entry`、`resGD_scaling_invariance`、`resGD_uniform_depth_convergence_and_conditioning`、`hasFDerivAt_nonlinearResFlow`、`nonlinearRes_signal_and_jacobian_conditioning`、`tanhRes_signal_and_jacobian_conditioning`、`resGD_unscaled_alpha_one_explosion` 与 `a36_trained_resnet_witness`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`A-3` 保持 `🟡 PROTOTYPE`，诚实标注有限步 GD 的 `δ ≤ 1/40` 线性域与非线性 `tanh` 权重球前提；下一步轮转推进 **`O38` (`O-3`)**：非交换曲率下有状态自适应 `RMSProp`/`Adam` 的条件数失效与全局收敛）。
+---
+
