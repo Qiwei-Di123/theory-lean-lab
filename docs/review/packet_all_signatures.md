@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9095170`, committed `2026-12-30 02:06:24 +0000`)
-- **Generated**: `2026-12-30 02:24 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 259 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `259` Lean files (`243,276` lines), **`1630`** public `theorem` declarations, **`1051`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c633ce7`, committed `2026-12-30 02:44:27 +0000`)
+- **Generated**: `2026-12-30 02:49 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 260 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `260` Lean files (`244,512` lines), **`1637`** public `theorem` declarations, **`1053`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
 
 ---
-## All 168 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 169 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -13802,7 +13802,7 @@ theorem d35_stage2_witness :
 
 ```
 
-## === Pillar `M` (28 modules) ===
+## === Pillar `M` (29 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -16231,5 +16231,97 @@ theorem martingale_concentration_m48_witness :
      9 * (2 * (5 : ℝ) ^ 2 / 100) < (5 : ℝ) ^ 2 / (2 * (1 + 1 * 5 / 3))) ∧
     (kellyLogGrowth (3 / 4) (1 / 2) = (3 / 4 : ℝ) * Real.log (3 / 2) + (1 / 4 : ℝ) * Real.log (1 / 2) ∧
      0 < kellyLogGrowth (3 / 4) (1 / 2))
+
+```
+
+### `M29` — M29 (`M-5` | `M06 × M08 × Support.RademacherMatrixConc`): — Finite-Sample Meta-GD Discovery of In-Context Linear Regression
+*File*: `TheoryLab/NNSubRiemannian/M29ICLMetaGDFiniteSample.lean` (1236 lines | 7 theorems, 2 lemmas, 4 defs)
+
+```lean
+theorem icl_pop_risk_exact {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n)
+    (P : Matrix (Fin d) (Fin d) ℝ) :
+    let α := ((n : ℝ) + (d : ℝ) - 1) / (n : ℝ)
+    iclPopRisk d n P =
+      (2 : ℝ)⁻¹ * (α * frobNormSq (P - α⁻¹ • (1 : Matrix (Fin d) (Fin d) ℝ)) +
+        (d : ℝ) * ((d : ℝ) - 1) / ((n : ℝ) + (d : ℝ) - 1)) ∧
+    iclPopRisk d n 0 = (d : ℝ) / 2
+
+theorem hasDerivAt_iclEmpMetaLoss_entry {d n K : ℕ}
+    (X : Fin n → Fin d → Bool) (W_data : Fin K → Fin d → Bool)
+    (P : Matrix (Fin d) (Fin d) ℝ) (a b : Fin d) :
+    HasDerivAt
+      (fun t : ℝ => iclEmpMetaLoss X W_data (Matrix.updateRow P a (Function.update (P a) b t)))
+      (iclEmpMetaGrad X W_data P a b) (P a b)
+
+theorem icl_emp_gd_frob_contraction {d : ℕ}
+    (G B P₀ P_star : Matrix (Fin d) (Fin d) ℝ) (hG : G.IsHermitian)
+    {μ L η : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L)
+    (hquad : ∀ v : Fin d → ℝ,
+      μ * ∑ j : Fin d, v j ^ 2 ≤ dotProduct v (G.mulVec v) ∧
+      dotProduct v (G.mulVec v) ≤ L * ∑ j : Fin d, v j ^ 2)
+    (hη0 : 0 < η) (hηL : η ≤ 1 / L)
+    (hPstar : P_star * G = B) :
+    let P : ℕ → Matrix (Fin d) (Fin d) ℝ :=
+      Nat.rec P₀ fun _ Pk => Pk - η • (Pk * G - B)
+    ∀ t : ℕ, frobNormSq (P t - P_star) ≤ (1 - η * μ) ^ (2 * t) * frobNormSq (P₀ - P_star)
+
+theorem emp_meta_spectral_and_inv_bound {d : ℕ}
+    (S Wh : Matrix (Fin d) (Fin d) ℝ)
+    (hS_sym : S.IsHermitian) (hW_sym : Wh.IsHermitian)
+    {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1)
+    (hS_bd : ∀ u : Fin d → ℝ,
+      ∑ j : Fin d, ((S - 1).mulVec u j) ^ 2 ≤ ε ^ 2 * ∑ j : Fin d, u j ^ 2)
+    (hW_bd : ∀ u : Fin d → ℝ,
+      ∑ j : Fin d, ((Wh - 1).mulVec u j) ^ 2 ≤ ε ^ 2 * ∑ j : Fin d, u j ^ 2) :
+    IsUnit S.det ∧
+    S⁻¹ * S = 1 ∧
+    (S * Wh * S).IsHermitian ∧
+    (∀ v : Fin d → ℝ,
+      (1 - ε) ^ 3 * ∑ j : Fin d, v j ^ 2 ≤ dotProduct v ((S * Wh * S).mulVec v) ∧
+      dotProduct v ((S * Wh * S).mulVec v) ≤ (1 + ε) ^ 3 * ∑ j : Fin d, v j ^ 2) ∧
+    S⁻¹ * (S * Wh * S) = Wh * S ∧
+    frobNormSq S⁻¹ ≤ (d : ℝ) / (1 - ε) ^ 2 ∧
+    frobNormSq (S⁻¹ - 1) ≤ (d : ℝ) * (ε / (1 - ε)) ^ 2
+
+theorem icl_finite_sample_meta_gd_pac {d n K : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n) (hK : 1 ≤ K)
+    {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 4) (T : ℕ) :
+    let α := ((n : ℝ) + (d : ℝ) - 1) / (n : ℝ)
+    let η := ((1 + ε) ^ 3)⁻¹
+    let ρ := 1 - η * (1 - ε) ^ 3
+    let errB := 2 * ρ ^ (2 * T) * ((d : ℝ) / (1 - ε) ^ 2) +
+      4 * (d : ℝ) * ((ε / (1 - ε)) ^ 2 + ((d : ℝ) / (n : ℝ)) ^ 2)
+    let Ω := (Fin n → Fin d → Bool) × (Fin K → Fin d → Bool)
+    ((Finset.univ.filter (fun p : Ω =>
+      let PT := iclEmpGDTraj p.1 p.2 η 0 T
+      ¬(frobNormSq (PT - α⁻¹ • (1 : Matrix (Fin d) (Fin d) ℝ)) ≤ errB ∧
+        iclPopRisk d n PT ≤
+          (2 : ℝ)⁻¹ * (α * errB + (d : ℝ) * ((d : ℝ) - 1) / ((n : ℝ) + (d : ℝ) - 1))))).card : ℝ) /
+      (Fintype.card Ω : ℝ) ≤
+      2 * (9 : ℝ) ^ d * Real.exp (-(n : ℝ) * ε ^ 2 / 16384) +
+      2 * (9 : ℝ) ^ d * Real.exp (-(K : ℝ) * ε ^ 2 / 16384)
+
+theorem icl_meta_gd_strictly_beats_zero_pac {d n K T : ℕ}
+    (hd : 1 ≤ d) (hn : 10 * d ≤ n) (hK : 1 ≤ K) (hT : 6 ≤ T) :
+    let η := ((1 + (1 / 8 : ℝ)) ^ 3)⁻¹
+    let Ω := (Fin n → Fin d → Bool) × (Fin K → Fin d → Bool)
+    ((Finset.univ.filter (fun p : Ω =>
+      ¬(iclPopRisk d n (iclEmpGDTraj p.1 p.2 η 0 T) < (d : ℝ) / 4 ∧
+        (d : ℝ) / 4 < iclPopRisk d n 0))).card : ℝ) /
+      (Fintype.card Ω : ℝ) ≤
+      2 * (9 : ℝ) ^ d * Real.exp (-(n : ℝ) / 1048576) +
+      2 * (9 : ℝ) ^ d * Real.exp (-(K : ℝ) / 1048576)
+
+theorem m29_icl_finite_sample_witness :
+    iclPopRisk 2 2 ((2 / 3 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) = 1 / 3 ∧
+    iclPopRisk 2 2 (1 : Matrix (Fin 2) (Fin 2) ℝ) = 1 / 2 ∧
+    iclPopRisk 2 2 (0 : Matrix (Fin 2) (Fin 2) ℝ) = 1 ∧
+    let S : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1 / 4], ![1 / 4, 1]]
+    let Wh : Matrix (Fin 2) (Fin 2) ℝ := ![![1, -(1 / 8)], ![-(1 / 8), 1]]
+    let Pstar : Matrix (Fin 2) (Fin 2) ℝ := ![![16 / 15, -(4 / 15)], ![-(4 / 15), 16 / 15]]
+    Pstar * S = 1 ∧
+    Pstar * (S * Wh * S) = Wh * S ∧
+    (∀ v : Fin 2 → ℝ,
+      (27 / 64 : ℝ) * ∑ j : Fin 2, v j ^ 2 ≤ dotProduct v ((S * Wh * S).mulVec v) ∧
+      dotProduct v ((S * Wh * S).mulVec v) ≤ (125 / 64 : ℝ) * ∑ j : Fin 2, v j ^ 2)
 
 ```

@@ -7944,3 +7944,27 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（单份复用样本下的非线性特征学习统计分离核心结论逐字 `MATCHES`，且下界加强为 `span{1, ∂_a f, ∂_w f}`、集中/谱/留一法工具全部真证无公理！2 阶段解耦学习率、维度缩放初始化与 `D₀ = ⌈exp(exp(exp 10000))⌉₊` 已透明披露）。
 - **里程碑总结**：**2026-12-28 外部审阅指定的三大旗舰（`A35` ✅、`O37` ✅、`D35` ✅）现已 3/3 全部闭环验真**——把核心几何（`S⁺/S⁻`）、随机动量动力学（`RoPE` 纤维追踪）与有限样本非线性特征学习（门控 XOR 超越初始切空间）完整串成了一条 100% 经 Lean 4 内核锁死的理论主脊！下一步建议等待人类/外部审阅决定新一轮核心研究题目（不盲目重启无界横向堆砌）。
 ---
+
+## 2026-12-29 · M29（推进 `M-5`）验真卡片：有限样本经验元梯度下降自动发现上下文线性回归电路
+
+- **状态**：`🟢 VERIFIED`（**第 260 个 Lean 文件！**）｜ **审阅一致性**：`MINOR_DIFF`（全部 5 条目标 `MATCHES` 逐字满分，共享提示设计矩阵 `X`、查询 `x_q` 解析平均与有限样本常数 `16384` 已透明披露；**0 `sorry`、0 错误、0 自定义公理**；Lean 代码 commit `c633ce7`，GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 全绿通过 `run 52665266810` / `job 162983206450`，**`8005/8005` jobs**，`M29ICLMetaGDFiniteSample` **`15s`、0 错误**，`TheoryLab` **`3.4s`**；`check_integrity.py` **260 Lean files, 0 `sorry`, 0 custom axioms**；`Checked 2697 declarations (visited 73423 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]` — **9/9** 公开 `M29` 定理逐字打印干净！）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M29ICLMetaGDFiniteSample.lean`
+
+### 一句话白话
+把 `M08` 的“精确总体损失下元梯度下降收敛”推进到**真正的有限样本元训练**：对单层线性自注意力 `f_P(X, y, x_q) = ⟨P (S_n(X) w), x_q⟩`（`S_n = (1/n) ∑ x_i x_iᵀ`），在只看有限提示 `X` 和 `K` 个独立 Rademacher 任务 `w_k ~ Unif{±1}^d` 的经验元损失 `L̂(P)` 上从 `P₀ = 0` 跑仅 **`T ≥ 6` 步**真实梯度下降，只要 `n ≥ 10 d`，就能以显式 PAC 高概率学出逼近总体最优预条件矩阵 **`P* = (n/(n+d-1)) I_d`** 的电路，把全新任务上的总体风险压到 **`< d / 4`**（严格优于零注意力基准 **`d / 2`** 的 2 倍以上！）。
+
+### 成立前提（与被 Lean 逼出的真实条件 / 审阅注记）
+1. **复用基础设施、零额外假设**：直接复用 `M08.frobNormSq_mul_orth_right/diagonal` 做谱分解 Frobenius 收缩，直接复用 `Support.RademacherMatrixConc.sample_quad_matrix_opNorm_tail` 从零证明 `‖S_n - I‖_op ≤ ε` 与 `‖Ŵ - I‖_op ≤ ε` 的联合集中不等式。
+2. **三项透明注记（`MINOR_DIFF`）**：
+   - **(a) 共享提示设计**：`icl_finite_sample_meta_gd_pac` 让 `K` 个任务共享同一份采样提示矩阵 `X`（因此经验极小点是 `P̂* = S_n⁻¹` 而非 `α_n⁻¹ I_d`），并显式计入 `‖S_n⁻¹ - α_n⁻¹ I_d‖_F` 的 `O(d/n)` 偏差；而通用收敛定理 `icl_emp_gd_frob_contraction` 适用于任意对称 `Ĝ`（含每任务独立提示 `X_k`）。
+   - **(b) 查询解析平均**：`iclEmpMetaLoss` 对查询向量 `x_q` 解析取期望（`‖P s_k - w_k‖₂²`），有限样本随机性在 `(X, W_data)` 上。
+   - **(c) 样本复杂度常数 & 步数**：失败上界 `2 · 9^d (e^{-n ε²/16384} + e^{-K ε²/16384})` 继承自 `RademacherMatrixConc`（`ε = 1/8` 时需 `min(n, K) ≳ 2.3×10⁶ d` 使失败率 `< 1/2`）；`icl_meta_gd_strictly_beats_zero_pac` 将步数定为 `T ≥ 6` 以精确确保 `(386/729)^{12} ≤ 1/1024`。
+
+### 极简具体例子（`m29_icl_finite_sample_witness`，`d = 2`）
+- **精确总体风险排序（`d = 2, n = 2`）**：`α₂ = (2 + 2 - 1) / 2 = 3/2`，最优电路 `P* = (2/3) I₂` 的总体风险为 **`1/3`**，单位矩阵 `I₂` 为 **`1/2`**，零注意力 `P = 0` 为 **`1`**（严格排序 `1/3 < 1/2 < 1`）。
+- **非对角有限样本扰动矩阵**：取 `S = [[1, 1/4], [1/4, 1]]`、`Ŵ = [[1, -1/8], [-1/8, 1]]`（`ε = 1/4`），则 `P̂* = S⁻¹ = [[16/15, -4/15], [-4/15, 16/15]]` 精确满足 `P̂* (S Ŵ S) = Ŵ S`，且 `G = S Ŵ S` 的二次型被夹在 **`[(27/64) ‖v‖², (125/64) ‖v‖²]`** 之间！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：导出 9 条独立可复用定理/引理（`avg_empQuadMat_one_eq_id`、`avg_empQuadMat_sq_eq`、`icl_pop_risk_exact`、`hasDerivAt_iclEmpMetaLoss_entry`、`icl_emp_gd_frob_contraction`、`emp_meta_spectral_and_inv_bound`、`icl_finite_sample_meta_gd_pac`、`icl_meta_gd_strictly_beats_zero_pac`、`m29_icl_finite_sample_witness`），零 mega-conjunction，全部 `#print axioms ⊆ [propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`M-5` 保持 `🟡 PROTOTYPE`，诚实标注共享提示设计与线性注意力范围，待后续推广到独立提示与非线性 softmax 注意力）。
+---

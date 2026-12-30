@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "9095170",
-  "commit_date": "2026-12-30 02:06:24 +0000",
-  "generated_at": "2026-12-30 02:24 UTC",
+  "commit_sha": "c633ce7",
+  "commit_date": "2026-12-30 02:44:27 +0000",
+  "generated_at": "2026-12-30 02:49 UTC",
   "integrity_passed": true,
-  "total_lean_files": 259,
-  "total_lines": 243276,
-  "total_theorems": 1630,
-  "total_lemmas": 1051,
+  "total_lean_files": 260,
+  "total_lines": 244512,
+  "total_theorems": 1637,
+  "total_lemmas": 1053,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 35,
     "O": 37,
     "D": 35,
-    "M": 28
+    "M": 29
   },
   "recent_modules": [
+    {
+      "id": "M29",
+      "title": "M29 (`M-5` | `M06 × M08 × Support.RademacherMatrixConc`): — Finite-Sample Meta-GD Discovery of In-Context Linear Regression",
+      "theorems": 7,
+      "file": "TheoryLab/NNSubRiemannian/M29ICLMetaGDFiniteSample.lean"
+    },
     {
       "id": "D35",
       "title": "D35 (P1 Flagship #3, Stage 1): Initial Tangent-Space XOR Hardness & Gated-Tanh Signal Alignment",
@@ -71,26 +77,20 @@
       "title": "A06 (`A03 × D03 × A02` | Upgrades `A-3` & `D-2`): Pre-Norm vs. Post-Norm Deep Residual Propagation & Attention-MLP Counter-Balance Against Rank Collapse",
       "theorems": 16,
       "file": "TheoryLab/NNSubRiemannian/A06PrePostNormAndRankBalance.lean"
-    },
-    {
-      "id": "A07",
-      "title": "A07 (Pillar 4 | Fills `A-5` Causal/Multi-Head/MoE/SSM Duality + Upgrades `A-4` SwiGLU): — Gated MLPs, Causal Attention Sinks, Multi-Head Orthogonality, MoE Load-Balancing & SSM Dua",
-      "theorems": 11,
-      "file": "TheoryLab/NNSubRiemannian/A07GatedCausalMoE.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 104.8,
-      "est_tokens": 30023
+      "size_kb": 100.9,
+      "est_tokens": 28962
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 53.0,
-      "est_tokens": 14631
+      "size_kb": 55.0,
+      "est_tokens": 15164
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -113,8 +113,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 140.2,
-      "est_tokens": 37865
+      "size_kb": 144.8,
+      "est_tokens": 39154
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 898.2,
-      "est_tokens": 244714
+      "size_kb": 902.9,
+      "est_tokens": 246003
     }
   }
 }
