@@ -1,19 +1,19 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "main",
-  "commit_sha": "d2c3416",
-  "commit_date": "2026-12-30 18:52:04 +0000",
-  "generated_at": "2026-12-30 19:21 UTC",
+  "commit_sha": "6c4ab69",
+  "commit_date": "2026-12-30 11:48:10 -0800",
+  "generated_at": "2026-12-30 19:58 UTC",
   "integrity_passed": true,
-  "total_lean_files": 289,
-  "total_lines": 283838,
-  "total_theorems": 2000,
+  "total_lean_files": 290,
+  "total_lines": 284739,
+  "total_theorems": 2009,
   "total_lemmas": 1259,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 43,
-    "O": 44,
+    "O": 45,
     "D": 42,
     "M": 36
   },
@@ -83,14 +83,20 @@
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 112.4,
-      "est_tokens": 32106
+      "size_kb": 112.5,
+      "est_tokens": 32145
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
       "size_kb": 60.5,
       "est_tokens": 16620
+    },
+    "papers": {
+      "filename": "packet_papers.md",
+      "rel_path": "docs/review/packet_papers.md",
+      "size_kb": 40.3,
+      "est_tokens": 11934
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,8 +107,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 238.1,
-      "est_tokens": 64318
+      "size_kb": 244.3,
+      "est_tokens": 66037
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1134.5,
-      "est_tokens": 308742
+      "size_kb": 1140.7,
+      "est_tokens": 310462
     }
   }
 }

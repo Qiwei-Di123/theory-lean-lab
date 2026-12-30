@@ -373,7 +373,8 @@
     const REPO = "Qiwei-Di123/theory-lean-lab";
     const INBOX_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxAT6IsmllZh8RIPfIhPEk2QdgQhTyHDDUiMO9otQHIFV2PdCYiS_ZZB4qBH2AAy3sF/exec";
     const MODES = [
-      { key: "system",         icon: "🧭", name: "System-Level Audit",    desc: "Recommended: roadmap, blind spots & loop detection" },
+      { key: "papers",         icon: "📑", name: "Paper Audits (P01+)",   desc: "Paper reports, B-pool, O45 & new conjectures" },
+      { key: "system",         icon: "🧭", name: "System-Level Audit",    desc: "Roadmap, blind spots & loop detection" },
       { key: "recent",         icon: "🔍", name: "Recent-6 Audit",        desc: "Exact Lean statements of 6 newest modules" },
       { key: "pillar_A",       icon: "🏗️", name: "Pillar A · Arch",       desc: "All architecture theorem signatures" },
       { key: "pillar_O",       icon: "⚙️", name: "Pillar O · Optimizers", desc: "All optimizer theorem signatures" },
@@ -383,7 +384,9 @@
       { key: "all_signatures", icon: "📦", name: "Full Library (Upload)", desc: "All public theorem statements (.md upload for Pro)" },
     ];
 
-    let state = { branch: "main", mode: "system", manifest: null, packetText: "" };
+    const urlMode = new URLSearchParams(window.location.search).get("mode");
+    const initialMode = MODES.some(m => m.key === urlMode) ? urlMode : "papers";
+    let state = { branch: "main", mode: initialMode, manifest: null, packetText: "" };
 
     function rawUrl(branch, relPath) {
       return `https://raw.githubusercontent.com/${REPO}/${branch}/${relPath}`;

@@ -8760,3 +8760,21 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **锁死了什么**：22 条独立可复用定理/引理 + 12 个定义 + 1 个私有辅助引理（`8034/8034` jobs，`22s` 编译，0 错误，仅 2 条无害未使用变量警告 `hT`/`hL`，全部公理 `⊆ [propext, Quot.sound, Classical.choice]`，总验证声明升至 **`3,266`** 条！）。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实写明 Post-Norm 均匀注意力、`G_ℓ` 梯度代理及多步 GD 追踪待续；`A-3` 保持 `🟡 PROTOTYPE`；下一轮按 `A → O → D → M` 轮转推进 **`O45`**！）。
 ---
+
+## `O45` (`O-1` | `O02 × O07 × O15 × O41 × E07` | 由 `P01` 触发) — 非对称预条件极分解、噪声白化唯一性、各向异性权重衰减与单边平衡破坏
+- **状态**：`🟢 VERIFIED`（`MATCHES` | 第 `290` 个 Lean 文件，0 错误 0 警告，0 `sorry`，0 自定义公理）
+
+### 一句话白话
+把真实论文 `P01`（Toner, `arXiv:2612.47176v1`）背后去掉论文名字依然成立的 4 组通用数学定理全部在 Lean 4 中锁死：
+1. **任意形状与秩的普遍下降性（`asymmetric_polar_universal_descent`）**：对任意维度 $(m, n)$（包括宽矩阵 $m < n$）、任意正交特征基 $Q \in O(n)$、任意正特征值 $d_a, d_b > 0$，都有精确谱迹恒等式 $\langle M, P H_b\rangle_F = \sum_i (d_{b,i}/d_{a,i})(Q^\top S Q)_{ii} \ge 0$，且只要 $M \neq 0$ 就严格大于 $0$。
+2. **精确单调性二分与非 Finsler 不可能性（`symmetric_polar_monotone_1x2`, `asymmetric_polar_symm_jac_det`）**：在 $1\times 2$ 向量上，$r_a = r_b$ 时算子全局单调；一般 $r_a, r_b > 0$ 下用 `HasDerivAt` 证出精确雅可比对称部分行列式 $\det J_{\text{sym}} = -\frac{(r_a-r_b)^2}{4}\frac{(r_a x)^2 y^2}{\rho^6} < 0 \iff r_a \neq r_b \land x \neq 0 \land y \neq 0$，证明 $a \neq b$ 时绝不可能是任何凸对偶范数的最速下降。
+3. **三线相图与噪声白化唯一性（`asymmetric_polar_equilibration_and_three_line_intersection`, `right_precond_noise_whitening_unique`）**：连续两模态相对速率 $\dot x/x - \dot y/y = (1 - \kappa^{1-(a+b)})/\rho$（等速收敛 $\iff a + b = 1$）；非标量协方差 $C$ 下右预条件噪声协方差各向同性 $\iff a = 1/2$；三条线 $a=1/2, a=b, a+b=1$ 交于唯一一点 $(1/2, 1/2)$。
+4. **各向异性权重衰减的反向不变球、发散边界与单边平衡破坏（`anisotropic_shaped_wd_inverse_ball`, `anisotropic_shaped_wd_divergence`, `one_sided_right_precond_breaks_balance_2x2`）**：在 $\eta\lambda r_i^2 \le 1$ 时每条特征方向精确满足反向不变球 $\|(W_t R) q_i\|_2 \le s/\lambda$（且全局 $\|W_t R\|_F^2 \le n(s/\lambda)^2$），而在 $\eta\lambda r_i^2 > 2$ 时零梯度下按 $|1 - \eta\lambda r_i^2|^t$ 符号翻转指数发散；与 `E07.muon_polar_preserves_balance` 相反，即使 $a=b$ 的单边右预条件也会在一步内破坏两层平衡。
+
+### 极简具体例子（`o45_asymmetric_polar_and_shaped_wd_witness`）
+- **非单调纯有理数反例**：$(a, b) = (1/2, 1/8)$，$C = \operatorname{diag}(256, 1)$（$r_a = 1/16, r_b = 1/2$），$m_1 = (64, 3) \implies D(m_1)=(2/5, 3/5)$，$m_2 = (96, 8) \implies D(m_2)=(3/10, 4/5)$，$\langle m_2 - m_1, D(m_2) - D(m_1)\rangle = -11/5 < 0$；
+- **两层平衡破坏**：$W_1 = W_2 = I_2, U = \begin{pmatrix}0&1\\-1&0\end{pmatrix}, R = \operatorname{diag}(2, 1), \eta = 1/10 \implies C'_{\text{bal}} = \operatorname{diag}(-3/100, 3/100) \neq 0$。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：9 条独立命名定理 + 3 个定义，全部 `HasDerivAt` / 矩阵谱代数零作弊形式化，且 Lean 4 形式化过程顺手抓出了一个关键细节：各向异性 WD 的严格不变性是对每条特征方向 $\|(W_t R) q_i\|_2 \le s/\lambda$ 以及全局 Frobenius 范数 $\|W_t R\|_F \le \sqrt{n} s/\lambda$ 成立，而混合特征方向的谱范数在 $R$ 非标量时可能损失最高 $\sqrt{2}$ 因子。
+---
