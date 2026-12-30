@@ -115,7 +115,17 @@ theorem mtMoeBatchAuxLoss_bounds {N E d : ℕ} (hN : 0 < N) (hE : 0 < E)
     1 ≤ mtMoeBatchAuxLoss R x ∧ mtMoeBatchAuxLoss R x ≤ (E : ℝ) := by
   obtain ⟨hpos, hsum⟩ := mtMoeAvgLoad_simplex hN hE R x
   have h := moe_aux_loss_variance_and_bounds hE (mtMoeAvgLoad R x) (fun e => (hpos e).le) hsum
-  exact ⟨by linarith [h.1, h.2.1], h.2.2⟩
+  have hub : mtMoeBatchAuxLoss R x ≤ (E : ℝ) := by
+    unfold mtMoeBatchAuxLoss moeAuxLoss
+    have hle1 : ∀ e : Fin E, mtMoeAvgLoad R x e ≤ 1 := fun e => by
+      have := Finset.single_le_sum (fun k _ => (hpos k).le) (Finset.mem_univ e)
+      linarith [hsum]
+    have hsum_le : ∑ e : Fin E, mtMoeAvgLoad R x e * mtMoeAvgLoad R x e ≤
+        ∑ e : Fin E, mtMoeAvgLoad R x e :=
+      Finset.sum_le_sum fun e _ => by nlinarith [hpos e, hle1 e]
+    have hE_nn : (0 : ℝ) ≤ (E : ℝ) := Nat.cast_nonneg E
+    nlinarith [hsum_le, hsum, hE_nn]
+  exact ⟨h.2.1, hub⟩
 
 private lemma hasDerivAt_dot_update {d : ℕ} (w x : Fin d → ℝ) (k₀ : Fin d) :
     HasDerivAt (fun t : ℝ => dotProduct (Function.update w k₀ t) x) (x k₀) (w k₀) := by
@@ -148,12 +158,14 @@ private lemma hasDerivAt_moeRouter_coord {E : ℕ} (hE : 0 < E) (s : Fin E → �
       · subst hk; simpa using Real.hasDerivAt_exp (s k)
       · simpa [Function.update_of_ne hk, hk] using hasDerivAt_const (s e₀) (Real.exp (s k))
     simpa using hs
-  have hdiv := hnum.div hden hZ_pos.ne'
+  have hZ_ne : ∑ k : Fin E, Real.exp (Function.update s e₀ (s e₀) k) ≠ 0 := by
+    simpa only [Function.update_eq_self] using hZ_pos.ne'
+  have hdiv := hnum.div hden hZ_ne
   refine hdiv.congr_deriv ?_
   dsimp only [moeRouter]
   by_cases he : e = e₀
-  · subst he; simp; field_simp [hZ_pos.ne']; ring
-  · simp [he]; field_simp [hZ_pos.ne']; ring
+  · subst he; simp; field_simp [hZ_pos.ne']
+  · simp [he]; field_simp [hZ_pos.ne']
 
 /-- Exact entrywise expert gradient `∂_{W_{e₀, k₀}} L_task = N⁻¹ ∑_i r_i p_{i,e₀} x_{i,k₀}`. -/
 theorem hasDerivAt_mtMoeTaskLoss_expert {N E d : ℕ}
@@ -191,7 +203,6 @@ theorem hasDerivAt_mtMoeTaskLoss_expert {N E d : ℕ}
     rw [hupd]; ring
   have hmul := hsum.const_mul (2 * (N : ℝ))⁻¹
   refine hmul.congr_deriv ?_
-  rw [← Finset.mul_sum]
   calc (2 * (N : ℝ))⁻¹ * ∑ i : Fin N, 2 * (mtMoePred R W x i - y i) * (mtMoeProb R x i e₀ * x i k₀)
       = (2 * (N : ℝ))⁻¹ * (2 * ∑ i : Fin N, (mtMoePred R W x i - y i) * mtMoeProb R x i e₀ * x i k₀) := by
           congr 1; rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ => by ring
@@ -230,7 +241,10 @@ theorem hasDerivAt_mtMoeTaskLoss_router {N E d : ℕ} (hE : 0 < E)
     have hd1 := hasDerivAt_dot_update (R e₀) (x i) k₀
     have hd2 := hasDerivAt_moeRouter_coord hE s e₀ e
     have hval : dotProduct (Function.update (R e₀) k₀ (R e₀ k₀)) (x i) = s e₀ := by simp [s]
-    have hcompd := hd2.comp (R e₀ k₀) (by rwa [hval] at hd1)
+    have hd2' : HasDerivAt (fun t : ℝ => moeRouter (Function.update s e₀ t) e)
+        (moeRouter s e * ((if e = e₀ then 1 else 0) - moeRouter s e₀))
+        (dotProduct (Function.update (R e₀) k₀ (R e₀ k₀)) (x i)) := by rwa [hval]
+    have hcompd := hd2'.comp (R e₀ k₀) hd1
     exact hcompd.congr_deriv (by rfl)
   have hpred : ∀ i : Fin N,
       HasDerivAt
@@ -307,7 +321,10 @@ theorem hasDerivAt_mtMoeBatchAuxLoss_router {N E d : ℕ} (hE : 0 < E)
       have hd1 := hasDerivAt_dot_update (R e₀) (x i) k₀
       have hd2 := hasDerivAt_moeRouter_coord hE s e₀ e
       have hval : dotProduct (Function.update (R e₀) k₀ (R e₀ k₀)) (x i) = s e₀ := by simp [s]
-      exact (hd2.comp (R e₀ k₀) (by rwa [hval] at hd1)).congr_deriv rfl
+      have hd2' : HasDerivAt (fun t : ℝ => moeRouter (Function.update s e₀ t) e)
+          (moeRouter s e * ((if e = e₀ then 1 else 0) - moeRouter s e₀))
+          (dotProduct (Function.update (R e₀) k₀ (R e₀ k₀)) (x i)) := by rwa [hval]
+      exact (hd2'.comp (R e₀ k₀) hd1).congr_deriv rfl
     exact (HasDerivAt.fun_sum fun i _ => hprob i).const_mul (N : ℝ)⁻¹
   have hsum := HasDerivAt.fun_sum fun e _ => (hload e).pow 2
   have hupd : Function.update R e₀ (Function.update (R e₀) k₀ (R e₀ k₀)) = R := by simp
@@ -376,26 +393,21 @@ theorem moe2_task_switch_exact (β w : ℝ) :
   have hpos : 0 < Real.exp β + Real.exp (-β) := add_pos (Real.exp_pos _) (Real.exp_pos _)
   have hload : ∀ e : Fin 2, mtMoeAvgLoad R switchX e = (1 / 2 : ℝ) := fun e => by
     unfold mtMoeAvgLoad mtMoeProb moeRouter
-    fin_cases e <;>
-      simp [Fin.sum_univ_four, Fin.sum_univ_two, dotProduct, R, switchX] <;>
-      field_simp [hpos.ne'] <;> ring
+    fin_cases e
+    · simp [Fin.sum_univ_four, Fin.sum_univ_two, dotProduct, R, switchX]
+      field_simp [hpos.ne']; ring
+    · simp [Fin.sum_univ_four, Fin.sum_univ_two, dotProduct, R, switchX]
+      field_simp [hpos.ne']; ring
   have haux : mtMoeBatchAuxLoss R switchX = 1 := by
     unfold mtMoeBatchAuxLoss moeAuxLoss
     simp [Fin.sum_univ_two, hload]; norm_num
   have htask : mtMoeTaskLoss R W switchX switchY = (2 : ℝ)⁻¹ * (Real.tanh β * w - 1) ^ 2 := by
     unfold mtMoeTaskLoss mtMoePred mtMoeProb moeRouter
     simp [Fin.sum_univ_four, Fin.sum_univ_two, dotProduct, R, W, switchX, switchY]
-    have h0 : Real.exp β / (Real.exp β + Real.exp (-β)) * w +
-        Real.exp (-β) / (Real.exp β + Real.exp (-β)) * (-w) = Real.tanh β * w := by
-      rw [← htanh]; field_simp [hpos.ne']; ring
-    have h1 : Real.exp (-β) / (Real.exp (-β) + Real.exp β) * w +
-        Real.exp β / (Real.exp (-β) + Real.exp β) * (-w) = -Real.tanh β * w := by
-      have : (Real.exp (-β) - Real.exp β) / (Real.exp (-β) + Real.exp β) = -Real.tanh β := htanh_neg
-      rw [show Real.exp (-β) / (Real.exp (-β) + Real.exp β) * w +
-          Real.exp β / (Real.exp (-β) + Real.exp β) * (-w) =
-          (Real.exp (-β) - Real.exp β) / (Real.exp (-β) + Real.exp β) * w by
-            field_simp [hpos.ne', (add_pos (Real.exp_pos (-β)) (Real.exp_pos β)).ne']; ring, this]
-    rw [h0, h1]; ring
+    have hpos' : 0 < Real.exp (-β) + Real.exp β := add_pos (Real.exp_pos _) (Real.exp_pos _)
+    rw [← htanh]
+    field_simp [hpos.ne', hpos'.ne']
+    ring
   exact ⟨hload, haux, htask⟩
 
 /-- Exact coupled GD step on `½ (tanh β · w - 1)² + (lamW / 2) w²` (unregularized router `β`). -/
@@ -422,7 +434,7 @@ lemma hasDerivAt_moe2Loss (lamW β w : ℝ) :
     exact (h1.add_const ((lamW / 2) * w ^ 2)).congr_deriv (by ring)
   · have h1 := ((((hasDerivAt_id w).const_mul (Real.tanh β)).sub_const 1).pow 2).const_mul (2 : ℝ)⁻¹
     have h2 := ((hasDerivAt_pow 2 w).const_mul (lamW / 2))
-    exact (h1.add h2).congr_deriv (by ring)
+    exact (h1.add h2).congr_deriv (by dsimp only [id]; ring)
 
 private lemma hasDerivAt_tanh' (z : ℝ) : HasDerivAt Real.tanh ((Real.cosh z)⁻¹ ^ 2) z := by
   have hc : Real.cosh z ≠ 0 := (Real.cosh_pos z).ne'
@@ -456,8 +468,9 @@ private lemma tanh_add_le_lin {β δ : ℝ} (hβ : 0 ≤ β) (hδ : 0 ≤ δ) :
   let g : ℝ → ℝ := fun u => Real.tanh β + u * (Real.cosh β)⁻¹ ^ 2 - Real.tanh (β + u)
   have hgd : ∀ u : ℝ, HasDerivAt g ((Real.cosh β)⁻¹ ^ 2 - (Real.cosh (β + u))⁻¹ ^ 2) u := fun u => by
     have h1 : HasDerivAt (fun v : ℝ => Real.tanh β + v * (Real.cosh β)⁻¹ ^ 2)
-        ((Real.cosh β)⁻¹ ^ 2) u := by
-      simpa using (hasDerivAt_const u (Real.tanh β)).add ((hasDerivAt_id u).mul_const _)
+        ((Real.cosh β)⁻¹ ^ 2) u :=
+      ((hasDerivAt_const u (Real.tanh β)).add ((hasDerivAt_id u).mul_const ((Real.cosh β)⁻¹ ^ 2))).congr_deriv
+        (by ring)
     have h2 : HasDerivAt (fun v : ℝ => Real.tanh (β + v)) ((Real.cosh (β + u))⁻¹ ^ 2) u := by
       have hc := (hasDerivAt_tanh' (β + u)).comp u ((hasDerivAt_id u).const_add β)
       simpa using hc
@@ -534,13 +547,9 @@ theorem moe2_zero_wd_global_exp_conv {η β₀ w₀ : ℝ}
         have hτk_lt1 : τk < 1 := tanh_lt_one q.1
         have hwk_nn : 0 ≤ q.2 := le_trans hw₀ hwk
         have hwk_le : q.2 ≤ Wmax := by
-          dsimp only [Wmax]; rw [le_inv_comm₀ hτ₀_pos hwk_nn]
-          by_cases hw0 : q.2 = 0
-          · simp [hw0]
-          · have hpos : 0 < q.2 := lt_of_le_of_ne hwk_nn (Ne.symm hw0)
-            rw [le_inv_comm₀ hpos hτ₀_pos]
-            have : τ₀ * q.2 ≤ 1 := by nlinarith
-            exact (le_div_iff₀ hτ₀_pos).mpr (by linarith) |>.trans_eq (one_div _)
+          dsimp only [Wmax]
+          rw [le_inv_iff₀ hτ₀_pos]
+          nlinarith [hτk_ge, hwk_nn, hrk_nn]
         have hsk_nn : 0 ≤ sk := sq_nonneg _
         have hsk_le1 : sk ≤ 1 := by rw [sech_sq_eq_one_sub_tanh_sq]; nlinarith
         have hδβ_nn : 0 ≤ η * rk * q.2 * sk := by positivity
@@ -599,6 +608,92 @@ theorem moe2_zero_wd_global_exp_conv {η β₀ w₀ : ℝ}
     rw [mul_pow, ← pow_mul, mul_comm t 2]; ring
   rw [heq1]; linarith [hsq, heq2]
 
+private lemma moe2_wd_step_alg {τk sk q2 τ' lamW η : ℝ}
+    (hlam0 : 0 < lamW) (hlam1 : lamW ≤ 1 / 4)
+    (hη_pos : 0 < η) (hη_ub : η ≤ lamW / 16)
+    (hτk_lo : 3 / 4 < τk) (hτk_lt1 : τk < 1)
+    (hsk_pos : 0 < sk) (hsk_le : sk ≤ 7 / 16)
+    (hq2_lo : 1 / 2 ≤ q2) (hq2_hi : q2 ≤ 4 / 3)
+    (hrk_lo : lamW / 4 ≤ 1 - τk * q2)
+    (hτ'_lo : 3 / 4 < τ')
+    (hτ'_up : τ' ≤ τk + (η * (1 - τk * q2) * q2 * sk) * sk) :
+    let rk := 1 - τk * q2
+    let w' := q2 + η * (rk * τk - lamW * q2)
+    1 / 2 ≤ w' ∧ w' ≤ 4 / 3 ∧ lamW / 4 ≤ 1 - τ' * w' := by
+  intro rk w'
+  have hη_le : η ≤ 1 / 64 := by linarith
+  have hrk_pos : 0 < rk := by linarith
+  have hrk_le1 : rk ≤ 1 := by dsimp only [rk]; nlinarith
+  have hw'_lo : 1 / 2 ≤ w' := by
+    dsimp only [w']
+    by_cases hw34 : q2 ≤ 3 / 4
+    · have hr34 : (1 / 4 : ℝ) ≤ rk := by dsimp only [rk]; nlinarith
+      have hd : 0 ≤ rk * τk - lamW * q2 := by nlinarith
+      have hmul : 0 ≤ η * (rk * τk - lamW * q2) := mul_nonneg hη_pos.le hd
+      linarith
+    · push_neg at hw34
+      have h1 : (1 - η * lamW) * q2 ≤ q2 + η * (rk * τk - lamW * q2) := by
+        have : 0 ≤ η * (rk * τk) := by positivity
+        linarith
+      have h2 : (1 / 2 : ℝ) ≤ (1 - η * lamW) * q2 := by nlinarith
+      linarith
+  have hw'_nn : 0 ≤ w' := by linarith
+  have hr'_lo : lamW / 4 ≤ 1 - τ' * w' := by
+    by_cases hcase : lamW / 2 ≤ rk
+    · have hδτ : η * rk * q2 * sk * sk ≤ η := by
+        have h1 : q2 * sk ≤ 7 / 12 := by nlinarith
+        have h2 : rk * (q2 * sk) * sk ≤ 1 := by nlinarith
+        have hmul := mul_le_mul_of_nonneg_left h2 hη_pos.le
+        linarith
+      have hδw : η * (rk * τk - lamW * q2) ≤ η := by
+        have : rk * τk - lamW * q2 ≤ 1 := by nlinarith
+        have hmul := mul_le_mul_of_nonneg_left this hη_pos.le
+        linarith
+      have hprod : τ' * w' ≤ (τk + η) * (q2 + η) :=
+        mul_le_mul (by linarith) (by dsimp only [w']; linarith) hw'_nn (by linarith)
+      have hup : (τk + η) * (q2 + η) ≤ τk * q2 + 4 * η := by
+        have hsum : τk + q2 + η ≤ 4 := by linarith
+        have hmul := mul_le_mul_of_nonneg_left hsum hη_pos.le
+        linarith
+      dsimp only [rk] at hcase ⊢
+      linarith
+    · push_neg at hcase
+      have hw78 : (7 / 8 : ℝ) ≤ q2 := by
+        have : 1 - lamW / 2 ≤ τk * q2 := by dsimp only [rk] at hcase; linarith
+        nlinarith
+      have hΔw_le : rk * τk - lamW * q2 ≤ -(3 / 8 : ℝ) * lamW := by nlinarith
+      have hδw_neg : η * (rk * τk - lamW * q2) ≤ -(3 / 8 : ℝ) * η * lamW := by
+        have hmul := mul_le_mul_of_nonneg_left hΔw_le hη_pos.le
+        linarith
+      have hw'_le : w' ≤ q2 := by dsimp only [w']; nlinarith
+      have hprod : τ' * w' ≤ (τk + η * rk * q2 * sk * sk) * w' :=
+        mul_le_mul_of_nonneg_right hτ'_up hw'_nn
+      have hcross : (η * rk * q2 * sk * sk) * w' ≤ (η * rk * q2 * sk * sk) * q2 :=
+        mul_le_mul_of_nonneg_left hw'_le (by positivity)
+      have hpos_term : (η * rk * q2 * sk * sk) * q2 ≤ (49 / 288 : ℝ) * η * lamW := by
+        have hq2s2 : q2 ^ 2 * sk ^ 2 ≤ (16 / 9) * (49 / 256) :=
+          mul_le_mul (by nlinarith) (by nlinarith) (sq_nonneg _) (by positivity)
+        calc (η * rk * q2 * sk * sk) * q2
+            = (η * rk) * (q2 ^ 2 * sk ^ 2) := by ring
+          _ ≤ (η * rk) * ((16 / 9) * (49 / 256)) :=
+              mul_le_mul_of_nonneg_left hq2s2 (by positivity)
+          _ ≤ (η * (lamW / 2)) * ((16 / 9) * (49 / 256)) :=
+              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcase.le hη_pos.le) (by positivity)
+          _ = (49 / 288 : ℝ) * η * lamW := by ring
+      have hneg_term : τk * w' ≤ τk * q2 - (9 / 32 : ℝ) * η * lamW := by
+        have h1 : τk * (-(3 / 8 : ℝ) * η * lamW) ≤ (3 / 4 : ℝ) * (-(3 / 8 : ℝ) * η * lamW) := by
+          have : 0 ≤ η * lamW := by positivity
+          nlinarith
+        dsimp only [w']
+        have hmul := mul_le_mul_of_nonneg_left hδw_neg (by linarith : 0 ≤ τk)
+        linarith
+      have hηlam_nn : 0 ≤ η * lamW := by positivity
+      have hcomb : τ' * w' ≤ τk * q2 := by linarith
+      dsimp only [rk] at hrk_lo ⊢
+      linarith
+  have hw'_hi : w' ≤ 4 / 3 := by nlinarith
+  exact ⟨hw'_lo, hw'_hi, hr'_lo⟩
+
 /-- **Emergent Hard Routing Under Weight Decay on Experts (`w`) Only**:
 for `β₀ ≥ 1`, `0 < lamW ≤ 1/4`, `1/2 ≤ w₀`, `lamW / 4 ≤ 1 - tanh β₀ · w₀`, and `0 < η ≤ lamW / 16`:
 1. Residual stays permanently bounded below `lamW / 4 ≤ 1 - tanh β_t · w_t`;
@@ -638,73 +733,19 @@ theorem moe2_with_wd_hard_routing_emergence {η lamW β₀ w₀ : ℝ}
         have hτk_lo : (3 / 4 : ℝ) < τk := lt_of_lt_of_le hτ1 (tanh_mono hβk)
         have hτk_lt1 : τk < 1 := tanh_lt_one q.1
         have hsk_pos : 0 < sk := by positivity
-        have hsk_le : sk ≤ 7 / 16 := by rw [sech_sq_eq_one_sub_tanh_sq]; nlinarith
+        have hsk_le : sk ≤ 7 / 16 := by
+          dsimp only [sk]; rw [sech_sq_eq_one_sub_tanh_sq]; nlinarith
+        have hrk_pos : 0 < rk := by linarith
         have hδβ_nn : 0 ≤ η * rk * q.2 * sk := by positivity
-        have hrk_le1 : rk ≤ 1 := by dsimp only [rk]; nlinarith
         set β' := q.1 + η * rk * q.2 * sk
         set w' := q.2 + η * (rk * τk - lamW * q.2)
         have hβ'_ge : 1 ≤ β' := by dsimp only [β']; linarith
-        have hw'_lo : 1 / 2 ≤ w' := by
-          dsimp only [w']
-          by_cases hw34 : q.2 ≤ 3 / 4
-          · have hr34 : (1 / 4 : ℝ) ≤ rk := by dsimp only [rk]; nlinarith
-            have hd : 0 ≤ rk * τk - lamW * q.2 := by nlinarith
-            nlinarith
-          · push_neg at hw34
-            have : -(lamW * q.2) ≤ rk * τk - lamW * q.2 := by nlinarith
-            have h1 : (1 - η * lamW) * q.2 ≤ q.2 + η * (rk * τk - lamW * q.2) := by nlinarith
-            nlinarith
-        have hr'_lo : lamW / 4 ≤ 1 - Real.tanh β' * w' := by
-          have ht_up : Real.tanh β' ≤ τk + (η * rk * q.2 * sk) * sk :=
-            tanh_add_le_lin (by linarith) hδβ_nn
-          by_cases hcase : lamW / 2 ≤ rk
-          · have hδτ : η * rk * q.2 * sk * sk ≤ η := by
-              have h1 : q.2 * sk ≤ 7 / 12 := by nlinarith
-              nlinarith
-            have hδw : η * (rk * τk - lamW * q.2) ≤ η := by nlinarith
-            have hw'_nn : 0 ≤ w' := by linarith
-            have hprod := mul_le_mul_of_nonneg_right ht_up hw'_nn
-            have hprod2 : (τk + η) * (q.2 + η) ≥ (τk + η * rk * q.2 * sk * sk) * w' := by
-              apply mul_le_mul
-              · linarith
-              · dsimp only [w']; linarith
-              · exact hw'_nn
-              · linarith
-            have hup : (τk + η) * (q.2 + η) ≤ τk * q.2 + 4 * η := by nlinarith
-            dsimp only [rk] at hcase ⊢
-            linarith
-          · push_neg at hcase
-            have hw78 : (7 / 8 : ℝ) ≤ q.2 := by
-              have : 1 - lamW / 2 ≤ τk * q.2 := by dsimp only [rk] at hcase; linarith
-              nlinarith
-            have hΔw_le : rk * τk - lamW * q.2 ≤ -(3 / 8 : ℝ) * lamW := by nlinarith
-            have hδw_neg : η * (rk * τk - lamW * q.2) ≤ -(3 / 8 : ℝ) * η * lamW := by nlinarith
-            have hw'_le : w' ≤ q.2 := by dsimp only [w']; nlinarith
-            have hw'_nn : 0 ≤ w' := by linarith
-            have hprod := mul_le_mul_of_nonneg_right ht_up hw'_nn
-            have hcross : (η * rk * q.2 * sk * sk) * w' ≤ (η * rk * q.2 * sk * sk) * q.2 :=
-              mul_le_mul_of_nonneg_left hw'_le (by positivity)
-            have hpos_term : (η * rk * q.2 * sk * sk) * q.2 ≤ (49 / 288 : ℝ) * η * lamW := by
-              have hq2 : q.2 ^ 2 ≤ 16 / 9 := by nlinarith
-              have hs2 : sk ^ 2 ≤ 49 / 256 := by nlinarith
-              have hq2s2 : q.2 ^ 2 * sk ^ 2 ≤ (16 / 9) * (49 / 256) :=
-                mul_le_mul hq2 hs2 (sq_nonneg _) (by positivity)
-              have hr_pos : 0 ≤ η * rk := by positivity
-              calc (η * rk * q.2 * sk * sk) * q.2
-                  = (η * rk) * (q.2 ^ 2 * sk ^ 2) := by ring
-                _ ≤ (η * rk) * ((16 / 9) * (49 / 256)) := mul_le_mul_of_nonneg_left hq2s2 hr_pos
-                _ ≤ (η * (lamW / 2)) * ((16 / 9) * (49 / 256)) :=
-                    mul_le_mul_of_nonneg_right (by nlinarith) (by positivity)
-                _ = (49 / 288 : ℝ) * η * lamW := by ring
-            have hneg_term : τk * w' ≤ τk * q.2 - (9 / 32 : ℝ) * η * lamW := by
-              dsimp only [w']; nlinarith
-            have hgap : (49 / 288 : ℝ) < 9 / 32 := by norm_num
-            have hcomb : Real.tanh β' * w' ≤ τk * q.2 := by nlinarith
-            dsimp only [rk] at hrk_lo ⊢
-            linarith
-        have hw'_hi : w' ≤ 4 / 3 := by
-          have hτ'_lo : (3 / 4 : ℝ) < Real.tanh β' := lt_of_lt_of_le hτ1 (tanh_mono hβ'_ge)
-          nlinarith
+        have hτ'_lo : (3 / 4 : ℝ) < Real.tanh β' := lt_of_lt_of_le hτ1 (tanh_mono hβ'_ge)
+        have hτ'_up : Real.tanh β' ≤ τk + (η * rk * q.2 * sk) * sk :=
+          tanh_add_le_lin (by linarith) hδβ_nn
+        obtain ⟨hw'_lo, hw'_hi, hr'_lo⟩ :=
+          moe2_wd_step_alg hlam0 hlam1 hη_pos hη_ub hτk_lo hτk_lt1 hsk_pos hsk_le
+            hwk_lo hwk_hi hrk_lo hτ'_lo hτ'_up
         have hsech_ge : Real.exp (-(2 * q.1)) ≤ sk := by
           dsimp only [sk]
           have hcosh_le : Real.cosh q.1 ≤ Real.exp q.1 := by
@@ -791,28 +832,29 @@ private lemma bExp_linear_sq {m : ℕ} (c : Fin m → ℝ) :
       have heq : bExp (fun x => sgnB (x i) * sgnB (x j)) =
           -bExp (fun x => sgnB (x i) * sgnB (x j)) := by
         unfold bExp
-        calc ((2 : ℝ) ^ m)⁻¹ * ∑ x, sgnB (x i) * sgnB (x j)
-            = ((2 : ℝ) ^ m)⁻¹ * ∑ x, sgnB (e x i) * sgnB (e x j) := by
-                congr 1; exact (Equiv.sum_comp e _).symm
-          _ = ((2 : ℝ) ^ m)⁻¹ * ∑ x, -(sgnB (x i) * sgnB (x j)) := by
+        calc ((2 : ℝ) ^ m)⁻¹ * ∑ x : Fin m → Bool, sgnB (x i) * sgnB (x j)
+            = ((2 : ℝ) ^ m)⁻¹ * ∑ x : Fin m → Bool, sgnB (e x i) * sgnB (e x j) := by
+                congr 1; exact (Equiv.sum_comp e (fun x => sgnB (x i) * sgnB (x j))).symm
+          _ = ((2 : ℝ) ^ m)⁻¹ * ∑ x : Fin m → Bool, -(sgnB (x i) * sgnB (x j)) := by
                 congr 1; refine Finset.sum_congr rfl fun x _ => ?_
                 have hsg : sgnB (!(x i)) = -sgnB (x i) := by cases x i <;> norm_num [sgnB]
                 simp [e, Function.update_of_ne (Ne.symm hij), hsg]
-          _ = -(((2 : ℝ) ^ m)⁻¹ * ∑ x, sgnB (x i) * sgnB (x j)) := by
+          _ = -(((2 : ℝ) ^ m)⁻¹ * ∑ x : Fin m → Bool, sgnB (x i) * sgnB (x j)) := by
                 rw [Finset.sum_neg_distrib, mul_neg]
       linarith
   simp_rw [sq, Finset.sum_mul_sum]
   calc bExp (fun x => ∑ i, ∑ j, (c i * sgnB (x i)) * (c j * sgnB (x j)))
       = ∑ i : Fin m, ∑ j : Fin m, c i * c j * bExp (fun x => sgnB (x i) * sgnB (x j)) := by
-          unfold bExp; rw [Finset.mul_sum]; rw [Finset.sum_comm]
+          unfold bExp
+          rw [Finset.sum_comm, Finset.mul_sum]
           refine Finset.sum_congr rfl fun i _ => ?_
-          rw [Finset.mul_sum]; rw [Finset.sum_comm]
+          rw [Finset.sum_comm, Finset.mul_sum]
           refine Finset.sum_congr rfl fun j _ => ?_
-          rw [← mul_assoc, mul_comm (c i * c j), mul_assoc, Finset.mul_sum]
+          rw [Finset.mul_sum, Finset.mul_sum]
           refine Finset.sum_congr rfl fun x _ => by ring
     _ = ∑ i : Fin m, c i ^ 2 := by
           refine Finset.sum_congr rfl fun i _ => ?_
-          simp_rw [horth i]; simp; ring
+          simp_rw [horth i]; simp [sq]
 
 /-- Exact closed form `L_LTI(T, a, b) = (b a^T - 1)² + b² ∑_{k<T} a^{2k}`. -/
 theorem ltiCopyLoss_exact (T : ℕ) (a b : ℝ) :
@@ -851,7 +893,7 @@ theorem lti_stable_copy_loss_lower (T : ℕ) (a b : ℝ) (ha : |a| ≤ 1) :
   have hsq : 0 ≤ ((T : ℝ) + 1) * (b * a ^ T - 1 / ((T : ℝ) + 1)) ^ 2 := by positivity
   have hid : (b * a ^ T - 1) ^ 2 + b ^ 2 * ((T : ℝ) * a ^ (2 * T)) - (T : ℝ) / ((T : ℝ) + 1) =
       ((T : ℝ) + 1) * (b * a ^ T - 1 / ((T : ℝ) + 1)) ^ 2 := by
-    have hpow2 : (a ^ T) ^ 2 = a ^ (2 * T) := by rw [← pow_mul, mul_comm]
+    have hpow2 : a ^ (2 * T) = (a ^ T) ^ 2 := by rw [mul_comm, pow_mul]
     have hne : (T : ℝ) + 1 ≠ 0 := by linarith
     field_simp [hne]; rw [hpow2]; ring
   have hmul : b ^ 2 * ((T : ℝ) * a ^ (2 * T)) ≤ b ^ 2 * S :=
@@ -880,17 +922,17 @@ lemma selSigmoid_bounds (z : ℝ) : 0 < selSigmoid z ∧ selSigmoid z < 1 := by
 lemma one_sub_selSigmoid (z : ℝ) : 1 - selSigmoid z = selSigmoid (-z) := by
   unfold selSigmoid
   have h1 : 0 < 1 + Real.exp (-z) := by positivity
-  have h2 : 0 < 1 + Real.exp (- -z) := by positivity
-  field_simp [h1.ne', h2.ne']
   rw [neg_neg]
+  have h2 : 0 < 1 + Real.exp z := by positivity
+  field_simp [h1.ne', h2.ne']
   have hmul : Real.exp (-z) * Real.exp z = 1 := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
   nlinarith
 
 lemma hasDerivAt_selSigmoid (z : ℝ) :
     HasDerivAt selSigmoid (selSigmoid z * (1 - selSigmoid z)) z := by
   unfold selSigmoid
-  have hd : HasDerivAt (fun t : ℝ => 1 + Real.exp (-t)) (-Real.exp (-z)) z := by
-    simpa using (hasDerivAt_const z (1 : ℝ)).add ((Real.hasDerivAt_exp (-z)).comp z (hasDerivAt_id z).neg)
+  have hd : HasDerivAt (fun t : ℝ => 1 + Real.exp (-t)) (-Real.exp (-z)) z :=
+    (((hasDerivAt_id z).neg.exp).const_add 1).congr_deriv (by ring)
   have hinv := hd.inv (by positivity : 1 + Real.exp (-z) ≠ 0)
   refine hinv.congr_deriv ?_
   have hne : 1 + Real.exp (-z) ≠ 0 := by positivity
@@ -946,7 +988,7 @@ theorem selCopyLoss_exact (T : ℕ) (α : ℝ) :
       selState T α (sgnB (x 0)) (fun k => sgnB (x k.succ)) - sgnB (x 0) =
         ∑ i : Fin (T + 1), c i * sgnB (x i) := fun x => by
     rw [Fin.sum_univ_succ]; simp only [c, Fin.cons_zero, Fin.cons_succ, selState]
-    rw [Finset.mul_sum]; ring
+    rw [Finset.mul_sum]; simp_rw [mul_assoc]; ring
   unfold selCopyLoss
   simp_rw [hsum]
   rw [bExp_linear_sq c, Fin.sum_univ_succ]
@@ -989,15 +1031,14 @@ theorem hasDerivAt_selCopyLoss (T : ℕ) (hT : 1 ≤ T) (α : ℝ) :
   have h1p : 0 < 1 + p := by linarith
   have hg1 : HasDerivAt (fun q : ℝ => (1 - q ^ (T + 1)) ^ 2)
       (-2 * ((T : ℝ) + 1) * p ^ T * (1 - p ^ (T + 1))) p := by
-    have h := ((hasDerivAt_const p (1 : ℝ)).sub (hasDerivAt_pow (T + 1) p)).pow 2
+    have h := ((hasDerivAt_pow (T + 1) p).const_sub 1).pow 2
     refine h.congr_deriv ?_
     simp only [Nat.cast_add, Nat.cast_one, add_tsub_cancel_right]; ring
   have hrat : HasDerivAt (fun q : ℝ => (1 - q) / (1 + q)) (-2 / (1 + p) ^ 2) p := by
-    have h := ((hasDerivAt_const p (1 : ℝ)).sub (hasDerivAt_id p)).div
-      ((hasDerivAt_const p (1 : ℝ)).add (hasDerivAt_id p)) h1p.ne'
+    have h := ((hasDerivAt_id p).const_sub 1).div ((hasDerivAt_id p).const_add 1) h1p.ne'
     refine h.congr_deriv ?_
     field_simp [h1p.ne']; ring
-  have hg2 := hrat.mul ((hasDerivAt_const p (1 : ℝ)).sub (hasDerivAt_pow (2 * T) p))
+  have hg2 := hrat.mul ((hasDerivAt_pow (2 * T) p).const_sub 1)
   have hg : HasDerivAt g
       (-2 * ((T : ℝ) + 1) * p ^ T * (1 - p ^ (T + 1)) -
         2 * (1 - p ^ (2 * T)) / (1 + p) ^ 2 -
@@ -1010,8 +1051,9 @@ theorem hasDerivAt_selCopyLoss (T : ℕ) (hT : 1 ≤ T) (α : ℝ) :
   have hneg : selCopyGrad T α < 0 := by
     dsimp only [selCopyGrad]
     have hT_pos : (0 : ℝ) < (T : ℝ) := by exact_mod_cast hT
-    have hpT_lt : p ^ (T + 1) < 1 := pow_lt_one₀ hp0.le hp1 (by omega)
-    have hp2T_lt : p ^ (2 * T) < 1 := pow_lt_one₀ hp0.le hp1 (by omega)
+    have h1mp : 0 < 1 - p := by linarith
+    have h1m1 : 0 < 1 - p ^ (T + 1) := by linarith [pow_lt_one₀ hp0.le hp1 (n := T + 1) (by omega)]
+    have h1m2 : 0 < 1 - p ^ (2 * T) := by linarith [pow_lt_one₀ hp0.le hp1 (n := 2 * T) (by omega)]
     have h1 : 0 < 2 * ((T : ℝ) + 1) * p ^ T * (1 - p ^ (T + 1)) := by positivity
     have h2 : 0 < 2 * (1 - p ^ (2 * T)) / (1 + p) ^ 2 := by positivity
     have h3 : 0 ≤ 2 * (T : ℝ) * p ^ (2 * T - 1) * ((1 - p) / (1 + p)) := by positivity
@@ -1071,8 +1113,9 @@ theorem sel_ssm_gd_global_convergence (T : ℕ) (hT : 1 ≤ T) {η α₀ : ℝ}
           have hpT_le : p ^ (2 * T) ≤ p := by
             have : 1 ≤ 2 * T := by omega
             simpa only [pow_one] using pow_le_pow_of_le_one hp0.le hp1.le this
-          have hterm1 : 0 ≤ 2 * ((T : ℝ) + 1) * p ^ T * (1 - p ^ (T + 1)) := by
-            have : p ^ (T + 1) ≤ 1 := pow_le_one₀ hp0.le hp1.le; positivity
+          have h1mp_nn : 0 ≤ 1 - p := by linarith
+          have h1mp1_nn : 0 ≤ 1 - p ^ (T + 1) := by linarith [pow_le_one₀ hp0.le hp1.le (n := T + 1)]
+          have hterm1 : 0 ≤ 2 * ((T : ℝ) + 1) * p ^ T * (1 - p ^ (T + 1)) := by positivity
           have hterm3 : 0 ≤ 2 * (T : ℝ) * p ^ (2 * T - 1) * ((1 - p) / (1 + p)) := by positivity
           have hterm2 : (1 / 2 : ℝ) * (1 - p) ≤ 2 * (1 - p ^ (2 * T)) / (1 + p) ^ 2 := by
             have hnum : 1 - p ≤ 1 - p ^ (2 * T) := by linarith
@@ -1082,7 +1125,7 @@ theorem sel_ssm_gd_global_convergence (T : ℕ) (hT : 1 ≤ T) {η α₀ : ℝ}
               2 * ((T : ℝ) + 1) * p ^ T * (1 - p ^ (T + 1)) +
               2 * (1 - p ^ (2 * T)) / (1 + p) ^ 2 +
               2 * (T : ℝ) * p ^ (2 * T - 1) * ((1 - p) / (1 + p)) := by linarith
-          have hmul := mul_le_mul hmag (by linarith : (1 / 2 : ℝ) * (1 - p) ≤ p * (1 - p))
+          have hmul := mul_le_mul hmag (by nlinarith : (1 / 2 : ℝ) * (1 - p) ≤ p * (1 - p))
             (by positivity) (by positivity)
           nlinarith
         have hstep_ge : (η / 16) * Real.exp (-(2 * ak)) ≤ -(η * selCopyGrad T ak) := by
@@ -1158,8 +1201,8 @@ theorem sel_ssm_gd_global_convergence (T : ℕ) (hT : 1 ≤ T) {η α₀ : ℝ}
         ≤ (((T : ℝ) + 1) ^ 2 + 1) * (1 - p) := by linarith
       _ ≤ (((T : ℝ) + 1) ^ 2 + 1) * (Real.sqrt (Real.exp (2 * α₀) + (η / 8) * (t : ℝ)))⁻¹ :=
           mul_le_mul_of_nonneg_left h1mp_le (by positivity)
-      _ = (((T : ℝ) + 1) ^ 2 + 1) / Real.sqrt (Real.exp (2 * α₀) + (η / 8) * (t : ℝ)) := by
-          rw [div_eq_mul_inv]
+      _ = (((T : ℝ) + 1) ^ 2 + 1) / Real.sqrt (Real.exp (2 * α₀) + (η / 8) * (t : ℝ)) :=
+          (div_eq_mul_inv _ _).symm
   exact ⟨hα, hexp, h1mp_le, hloss⟩
 
 /-- **A42 Concrete Quantitative Witness (`y = c · s` MoE & `T = 10` Selective-SSM)**:
@@ -1208,8 +1251,9 @@ theorem a42_mtmoe_and_selssm_witness :
       (β₀ := 1) (w₀ := 1 / 2) le_rfl (by norm_num) (by norm_num) le_rfl hr₀
       (by norm_num) (by norm_num) t
     have h := hres.2.2.2.2.2
-    refine (le_of_eq ?_).trans h
-    congr 2; ring
+    have heq : Real.exp (2 * (1 : ℝ)) + ((1 / 64 : ℝ) * (1 / 4 : ℝ) / 4) * (t : ℝ) =
+        Real.exp 2 + (t : ℝ) / 256 := by ring_nf
+    rwa [heq] at h
   · intro a b ha
     have := lti_stable_copy_loss_lower 10 a b ha
     norm_num at this; exact this
@@ -1218,7 +1262,10 @@ theorem a42_mtmoe_and_selssm_witness :
     have h := (sel_ssm_gd_global_convergence 10 (by norm_num) (η := 1) (α₀ := 0)
       one_pos le_rfl t).2.2.2
     refine h.trans_eq ?_
-    norm_num
+    have hnum : ((10 : ℝ) + 1) ^ 2 + 1 = 122 := by norm_num
+    have hden : Real.exp (2 * (0 : ℝ)) + (1 / 8 : ℝ) * (t : ℝ) = 1 + (t : ℝ) / 8 := by
+      rw [mul_zero, Real.exp_zero]; ring
+    simp only [Nat.cast_ofNat, hnum, hden]
   · refine ⟨480000, ?_⟩
     have h := (sel_ssm_gd_global_convergence 10 (by norm_num) (η := 1) (α₀ := 0)
       one_pos le_rfl 480000).2.2.2
