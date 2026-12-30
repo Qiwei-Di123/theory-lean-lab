@@ -269,3 +269,4 @@ import TheoryLab.NNSubRiemannian.M30MuPMultiStepFeatureEvolution
 import TheoryLab.NNSubRiemannian.A37SelectiveSSMAndLearnedMoE
 import TheoryLab.NNSubRiemannian.O39HighDimEoSRotatingCurvature
 import TheoryLab.NNSubRiemannian.D37CoupledAttnMLPRankDynamics
+import TheoryLab.NNSubRiemannian.M31NonlinearNFAClosureControl
