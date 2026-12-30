@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `866c90b`, committed `2026-12-30 18:47:17 +0000`)
-- **Generated**: `2026-12-30 18:52 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 289 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `289` Lean files (`283,838` lines), **`2000`** public `theorem` declarations, **`1259`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=44 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `edf0108`, committed `2026-12-30 19:29:47 +0000`)
+- **Generated**: `2026-12-30 19:36 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 290 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `290` Lean files (`286,293` lines), **`2016`** public `theorem` declarations, **`1285`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=45 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
 
 ---
-## All 44 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 45 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -4216,5 +4216,237 @@ theorem o44_nonaligned_and_momentum_muon_witness :
       let run (c : ℝ) : ℕ → ℝ × ℝ :=
         Nat.rec (1, 0) (fun _ p => let m' := (9 / 10 : ℝ) * p.2 + c * p.1; (p.1 - (1 / 4) * sgnR m', m'))
       (run 100 t).1 = (run 1 t).1)
+
+```
+
+### `O45` — O45 (`O-5` | `O40 × O42 × E04`): — Exact `AdamW` Implicit Regularizer, Global Nonlinear Stateful `(w_t, m_t, v_t)` Convergence — & Rotational Symmetry Breaking on Real `ε_n > 0` `R
+*File*: `TheoryLab/NNSubRiemannian/O45AdamWRmsNormEpsNonlinear.lean` (2455 lines | 16 theorems, 26 lemmas, 17 defs)
+
+```lean
+theorem hasDerivAt_adamwPsi {lam εa x : ℝ} (hlam : 0 < lam) (hεa : 0 < εa)
+    (hx : |x| < 1 / lam) :
+    HasDerivAt (adamwPsi lam εa) (adamwPsiDeriv lam εa x) x
+
+theorem adamwPsiDeriv_lipschitz {lam εa R x y : ℝ} (hlam : 0 < lam) (hεa : 0 < εa)
+    (hR0 : 0 ≤ R) (hR : R < 1 / lam) (hx : |x| ≤ R) (hy : |y| ≤ R) :
+    |adamwPsiDeriv lam εa x - adamwPsiDeriv lam εa y| ≤
+      (εa * lam / (1 - lam * R) ^ 2) * |x - y|
+
+theorem adamwShrink_eq_neg_iff {lam εa x g : ℝ} (hlam : 0 < lam) (hεa : 0 < εa)
+    (hx : |x| < 1 / lam) :
+    lam * x + adamwShrink εa g = 0 ↔ g + adamwPsiDeriv lam εa x = 0
+
+theorem adamwShrink_lip_and_coercive {εa Gmax a b : ℝ} (hεa : 0 < εa)
+    (ha : |a| ≤ Gmax) (hb : |b| ≤ Gmax) :
+    |adamwShrink εa a - adamwShrink εa b| ≤ (1 / εa) * |a - b| ∧
+    (εa / (Gmax + εa) ^ 2) * (a - b) ^ 2 ≤ (adamwShrink εa a - adamwShrink εa b) * (a - b)
+
+theorem adamw_step_tracking_diff_sq {d : ℕ} {εa : ℝ} (hεa : 0 < εa)
+    {m v g : Fin d → ℝ} (hv : ∀ i, 0 ≤ v i) :
+    vecNormSq (fun i => m i / (Real.sqrt (v i) + εa) - adamwShrink εa (g i)) ≤
+      (2 / εa ^ 2) * vecNormSq (m - g) + (2 / εa ^ 4) * vecNormSq (v - vecSq g)
+
+theorem adamw_nonlinear_global_convergence {d : ℕ}
+    {L : (Fin d → ℝ) → ℝ} {g : (Fin d → ℝ) → Fin d → ℝ}
+    {β₁ β₂ lam εa G Lg η : ℝ} {st₀ : AdamWState d}
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1)
+    (hlam : 0 < lam) (hεa : 0 < εa) (hG : 0 ≤ G) (hLg : 0 ≤ Lg)
+    (hL_nn : ∀ w, 0 ≤ L w)
+    (hL_smooth : ∀ w w', L w' ≤ L w + vecDot (g w) (w' - w) + (Lg / 2) * vecNormSq (w' - w))
+    (hg_bound : ∀ w i, |g w i| ≤ G)
+    (hg_lip : ∀ w w', vecNormSq (g w' - g w) ≤ Lg ^ 2 * vecNormSq (w' - w))
+    (hw₀ : ∀ i, |st₀.w i| < 1 / lam)
+    (hm₀ : ∀ i, |st₀.m i| ≤ G)
+    (hv₀ : ∀ i, 0 ≤ st₀.v i)
+    (hη_pos : 0 < η)
+    (hη_one : η ≤ 1)
+    (hη_init :
+      let Ecap := adamwObj L lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let Bpsi := εa * lam * R / (1 - lam * R)
+      let Gmax := max G Bpsi
+      let cpsi := εa / (Gmax + εa) ^ 2
+      let Kδ := 1 / cpsi + 1
+      η * ((6 * Kδ / (εa ^ 2 * (1 - β₁))) * vecNormSq (st₀.m - g st₀.w) +
+           (6 * Kδ / (εa ^ 4 * (1 - β₂))) * vecNormSq (st₀.v - vecSq (g st₀.w))) ≤ 1)
+    (hη_step :
+      let Ecap := adamwObj L lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let R' := (R + 1 / lam) / 2
+      η * (1 + G / εa) ≤ R' - R)
+    (hη_smooth :
+      let Ecap := adamwObj L lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let R' := (R + 1 / lam) / 2
+      let LPhi := Lg + εa * lam / (1 - lam * R') ^ 2
+      let Bpsi := εa * lam * R / (1 - lam * R)
+      let Gmax := max G Bpsi
+      let cs := εa ^ 3 / (Gmax + εa) ^ 2
+      η * LPhi ≤ min 1 (cs / 4))
+    (hη_ema :
+      let Ecap := adamwObj L lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let Bpsi := εa * lam * R / (1 - lam * R)
+      let Gmax := max G Bpsi
+      let cpsi := εa / (Gmax + εa) ^ 2
+      let cs := εa ^ 3 / (Gmax + εa) ^ 2
+      let Kδ := 1 / cpsi + 1
+      let Cq := (12 * Kδ / (εa ^ 2 * (1 - β₁) ^ 2) +
+                 48 * G ^ 2 * Kδ / (εa ^ 4 * (1 - β₂) ^ 2)) * Lg ^ 2
+      2 * Cq * η ^ 2 ≤ min (cs / 4) Kδ) :
+    let Ecap := adamwObj L lam εa st₀.w + 1
+    let R := adamwBarrierRadius lam εa Ecap
+    let Bpsi := εa * lam * R / (1 - lam * R)
+    let Gmax := max G Bpsi
+    let cpsi := εa / (Gmax + εa) ^ 2
+    let Kδ := 1 / cpsi + 1
+    let tr := adamwTraj β₁ β₂ η lam εa g st₀
+    (∀ t i, |((tr t).w) i| < R) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T, vecNormSq (adamwObjGrad g lam εa (tr t).w) ≤
+      4 * Ecap / (η * cpsi)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T,
+        vecNormSq (fun i => lam * (tr t).w i + adamwShrink εa (g (tr t).w i)) ≤
+      4 * Ecap / (η * cpsi * εa ^ 2)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T, vecNormSq ((tr (t + 1)).m - g (tr t).w) ≤
+      εa ^ 2 * Ecap / (2 * η * Kδ)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T, vecNormSq ((tr (t + 1)).v - vecSq (g (tr t).w)) ≤
+      εa ^ 4 * Ecap / (2 * η * Kδ)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T, vecNormSq (adamwExecDir β₁ β₂ lam εa (tr t) (g (tr t).w)) ≤
+      (8 / (η * cpsi * εa ^ 2) + 2 / (η * Kδ)) * Ecap)
+
+theorem norm_rmsNormEps_sub_le_global {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 0 < εn)
+    (v v' : EuclideanSpace ℝ (Fin d)) :
+    ‖TheoryLab.NNSubRiemannian.rmsNormEps εn v' -
+      TheoryLab.NNSubRiemannian.rmsNormEps εn v‖ ≤ (2 / Real.sqrt εn) * ‖v' - v‖
+
+theorem rmsGrad_global_bound_and_lip {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 0 < εn)
+    (yStar : Fin d → ℝ) :
+    let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+    let Lg := (7 + 5 * ‖toEuc yStar‖ / Real.sqrt (d : ℝ)) / εn
+    0 ≤ G ∧ 0 ≤ Lg ∧
+    (∀ w i, |rmsGrad εn yStar w i| ≤ G) ∧
+    (∀ w w', vecNormSq (rmsGrad εn yStar w' - rmsGrad εn yStar w) ≤
+      Lg ^ 2 * vecNormSq (w' - w))
+
+theorem hasDerivAt_rmsLoss_line {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 0 < εn)
+    (yStar w u : Fin d → ℝ) (s : ℝ) :
+    HasDerivAt (fun t : ℝ => rmsLoss εn yStar (w + t • u))
+      (vecDot (rmsGrad εn yStar (w + s • u)) u) s
+
+theorem rmsLoss_smooth_global {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 0 < εn)
+    (yStar w w' : Fin d → ℝ) :
+    let Lg := (7 + 5 * ‖toEuc yStar‖ / Real.sqrt (d : ℝ)) / εn
+    rmsLoss εn yStar w' ≤ rmsLoss εn yStar w +
+      vecDot (rmsGrad εn yStar w) (w' - w) + (Lg / 2) * vecNormSq (w' - w)
+
+theorem adamw_rmsnormEps_exact_global_conv {d : ℕ} {εn εa lam β₁ β₂ η : ℝ}
+    {yStar : Fin d → ℝ} {st₀ : AdamWState d}
+    (hd : 0 < d) (hεn : 0 < εn) (hεa : 0 < εa) (hlam : 0 < lam)
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1)
+    (hw₀ : ∀ i, |st₀.w i| < 1 / lam)
+    (hm₀ : ∀ i, |st₀.m i| ≤ (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn)
+    (hv₀ : ∀ i, 0 ≤ st₀.v i)
+    (hη_pos : 0 < η) (hη_one : η ≤ 1)
+    (hη_init :
+      let Ecap := adamwObj (rmsLoss εn yStar) lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+      let Gmax := max G (εa * lam * R / (1 - lam * R))
+      let Kδ := 1 / (εa / (Gmax + εa) ^ 2) + 1
+      η * ((6 * Kδ / (εa ^ 2 * (1 - β₁))) * vecNormSq (st₀.m - rmsGrad εn yStar st₀.w) +
+           (6 * Kδ / (εa ^ 4 * (1 - β₂))) * vecNormSq (st₀.v - vecSq (rmsGrad εn yStar st₀.w))) ≤ 1)
+    (hη_step :
+      let Ecap := adamwObj (rmsLoss εn yStar) lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+      η * (1 + G / εa) ≤ (R + 1 / lam) / 2 - R)
+    (hη_smooth :
+      let Ecap := adamwObj (rmsLoss εn yStar) lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let R' := (R + 1 / lam) / 2
+      let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+      let Lg := (7 + 5 * ‖toEuc yStar‖ / Real.sqrt (d : ℝ)) / εn
+      let Gmax := max G (εa * lam * R / (1 - lam * R))
+      η * (Lg + εa * lam / (1 - lam * R') ^ 2) ≤ min 1 ((εa ^ 3 / (Gmax + εa) ^ 2) / 4))
+    (hη_ema :
+      let Ecap := adamwObj (rmsLoss εn yStar) lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+      let Lg := (7 + 5 * ‖toEuc yStar‖ / Real.sqrt (d : ℝ)) / εn
+      let Gmax := max G (εa * lam * R / (1 - lam * R))
+      let cpsi := εa / (Gmax + εa) ^ 2
+      let cs := εa ^ 3 / (Gmax + εa) ^ 2
+      let Kδ := 1 / cpsi + 1
+      let Cq := (12 * Kδ / (εa ^ 2 * (1 - β₁) ^ 2) +
+                 48 * G ^ 2 * Kδ / (εa ^ 4 * (1 - β₂) ^ 2)) * Lg ^ 2
+      2 * Cq * η ^ 2 ≤ min (cs / 4) Kδ) :
+    let Ecap := adamwObj (rmsLoss εn yStar) lam εa st₀.w + 1
+    let R := adamwBarrierRadius lam εa Ecap
+    let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+    let Gmax := max G (εa * lam * R / (1 - lam * R))
+    let cpsi := εa / (Gmax + εa) ^ 2
+    let tr := adamwTraj β₁ β₂ η lam εa (rmsGrad εn yStar) st₀
+    (∀ t i, |((tr t).w) i| < R) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T,
+        vecNormSq (fun i => lam * (tr t).w i + adamwShrink εa (rmsGrad εn yStar (tr t).w i)) ≤
+      4 * Ecap / (η * cpsi * εa ^ 2)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T,
+        vecNormSq (adamwExecDir β₁ β₂ lam εa (tr t) (rmsGrad εn yStar (tr t).w)) ≤
+      (8 / (η * cpsi * εa ^ 2) + 2 / (η * (1 / cpsi + 1))) * Ecap)
+
+theorem rmsGrad_cross_det {d : ℕ} {εn : ℝ} (yStar w : Fin d → ℝ) (i j : Fin d) :
+    rmsGrad εn yStar w j * w i - rmsGrad εn yStar w i * w j =
+      (Real.sqrt (d : ℝ) / Real.sqrt (inner ℝ (toEuc w) (toEuc w) + (d : ℝ) * εn)) *
+        (yStar i * w j - yStar j * w i)
+
+theorem adamw_rmsnormEps_fixed_point_exists {d : ℕ} {εn εa lam : ℝ}
+    (hd : 0 < d) (hεn : 0 < εn) (hεa : 0 < εa) (hlam : 0 < lam)
+    (yStar : Fin d → ℝ) :
+    ∃ w : Fin d → ℝ,
+      (∀ i, |w i| < 1 / lam) ∧
+      (∀ u, (∀ i, |u i| < 1 / lam) → adamwObj (rmsLoss εn yStar) lam εa w ≤ adamwObj (rmsLoss εn yStar) lam εa u) ∧
+      (∀ i, adamwObjGrad (rmsGrad εn yStar) lam εa w i = 0) ∧
+      (∀ β₁ β₂ η : ℝ,
+        adamwStateStep β₁ β₂ η lam εa ⟨w, rmsGrad εn yStar w, vecSq (rmsGrad εn yStar w)⟩
+          (rmsGrad εn yStar w) = ⟨w, rmsGrad εn yStar w, vecSq (rmsGrad εn yStar w)⟩)
+
+theorem adamw_vs_l2_rotational_symmetry_breaking {εn εa lam y₀ y₁ : ℝ}
+    (hεn : 0 < εn) (hεa : 0 < εa) (hlam : 0 < lam) (hy₁ : 0 < y₁) (hy : y₁ < y₀) :
+    let yStar : Fin 2 → ℝ := ![y₀, y₁]
+    (∃ w : Fin 2 → ℝ,
+      0 < w 1 ∧ w 1 < w 0 ∧ w 0 < 1 / lam ∧
+      w 0 * y₁ < w 1 * y₀ ∧
+      (∀ β₁ β₂ η : ℝ,
+        adamwStateStep β₁ β₂ η lam εa ⟨w, rmsGrad εn yStar w, vecSq (rmsGrad εn yStar w)⟩
+          (rmsGrad εn yStar w) = ⟨w, rmsGrad εn yStar w, vecSq (rmsGrad εn yStar w)⟩)) ∧
+    (∀ wL2 : Fin 2 → ℝ,
+      (∀ i, rmsGrad εn yStar wL2 i + lam * wL2 i = 0) →
+      wL2 0 * y₁ = wL2 1 * y₀)
+
+theorem zero_wd_rmsnormEps_no_aligned_fixed_point {εn c : ℝ} (hεn : 0 < εn) (hc : 0 < c) :
+    let yStar : Fin 2 → ℝ := ![1, 1]
+    let w : Fin 2 → ℝ := ![c, c]
+    vecDot w (rmsGrad εn yStar w) < 0
+
+theorem o45_adamw_rmsnorm_eps_witness :
+    let yStar : Fin 2 → ℝ := ![2, 1]
+    (∃ η : ℝ, 0 < η ∧
+      let Ecap := adamwObj (rmsLoss 1 yStar) (1 / 2) 1 0 + 1
+      let R := adamwBarrierRadius (1 / 2) 1 Ecap
+      let tr := adamwTraj (1 / 2) (3 / 4) η (1 / 2) 1 (rmsGrad 1 yStar) ⟨0, 0, 0⟩
+      R < 2 ∧
+      (∀ t i, |((tr t).w) i| < R) ∧
+      (∃ C : ℝ, 0 < C ∧ ∀ T : ℕ,
+        ∑ t ∈ Finset.range T,
+          vecNormSq (fun i => (1 / 2 : ℝ) * (tr t).w i + adamwShrink 1 (rmsGrad 1 yStar (tr t).w i)) ≤ C)) ∧
+    (∃ w : Fin 2 → ℝ,
+      0 < w 1 ∧ w 1 < w 0 ∧ w 0 < 2 ∧ w 0 < 2 * w 1 ∧
+      (∀ β₁ β₂ η : ℝ,
+        adamwStateStep β₁ β₂ η (1 / 2) 1 ⟨w, rmsGrad 1 yStar w, vecSq (rmsGrad 1 yStar w)⟩
+          (rmsGrad 1 yStar w) = ⟨w, rmsGrad 1 yStar w, vecSq (rmsGrad 1 yStar w)⟩)) ∧
+    (∀ wL2 : Fin 2 → ℝ,
+      (∀ i, rmsGrad 1 yStar wL2 i + (1 / 2 : ℝ) * wL2 i = 0) →
+      wL2 0 = 2 * wL2 1) ∧
+    (∀ c : ℝ, 0 < c → vecDot (![c, c] : Fin 2 → ℝ) (rmsGrad 1 (![1, 1] : Fin 2 → ℝ) ![c, c]) < 0)
 
 ```

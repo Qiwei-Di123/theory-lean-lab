@@ -20,14 +20,248 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `866c90b`, committed `2026-12-30 18:47:17 +0000`)
-- **Generated**: `2026-12-30 18:52 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 289 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `289` Lean files (`283,838` lines), **`2000`** public `theorem` declarations, **`1259`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=44 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `edf0108`, committed `2026-12-30 19:29:47 +0000`)
+- **Generated**: `2026-12-30 19:36 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 290 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `290` Lean files (`286,293` lines), **`2016`** public `theorem` declarations, **`1285`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=45 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O45` — O45 (`O-5` | `O40 × O42 × E04`): — Exact `AdamW` Implicit Regularizer, Global Nonlinear Stateful `(w_t, m_t, v_t)` Convergence — & Rotational Symmetry Breaking on Real `ε_n > 0` `R
+*File*: `TheoryLab/NNSubRiemannian/O45AdamWRmsNormEpsNonlinear.lean` (2455 lines | 16 theorems, 26 lemmas, 17 defs)
+
+**Definitions**: `vecNormSq`, `vecDot`, `vecSq`, `toEuc`, `ofEuc`, `adamwPsi`, `adamwPsiDeriv`, `adamwShrink`, `adamwObj`, `adamwObjGrad`, `adamwBarrierRadius`, `AdamWState`, `adamwStateStep`, `adamwExecDir`, `adamwTraj`, `rmsLoss`, `rmsGrad`
+
+```lean
+theorem hasDerivAt_adamwPsi {lam εa x : ℝ} (hlam : 0 < lam) (hεa : 0 < εa)
+    (hx : |x| < 1 / lam) :
+    HasDerivAt (adamwPsi lam εa) (adamwPsiDeriv lam εa x) x
+
+theorem adamwPsiDeriv_lipschitz {lam εa R x y : ℝ} (hlam : 0 < lam) (hεa : 0 < εa)
+    (hR0 : 0 ≤ R) (hR : R < 1 / lam) (hx : |x| ≤ R) (hy : |y| ≤ R) :
+    |adamwPsiDeriv lam εa x - adamwPsiDeriv lam εa y| ≤
+      (εa * lam / (1 - lam * R) ^ 2) * |x - y|
+
+theorem adamwShrink_eq_neg_iff {lam εa x g : ℝ} (hlam : 0 < lam) (hεa : 0 < εa)
+    (hx : |x| < 1 / lam) :
+    lam * x + adamwShrink εa g = 0 ↔ g + adamwPsiDeriv lam εa x = 0
+
+theorem adamwShrink_lip_and_coercive {εa Gmax a b : ℝ} (hεa : 0 < εa)
+    (ha : |a| ≤ Gmax) (hb : |b| ≤ Gmax) :
+    |adamwShrink εa a - adamwShrink εa b| ≤ (1 / εa) * |a - b| ∧
+    (εa / (Gmax + εa) ^ 2) * (a - b) ^ 2 ≤ (adamwShrink εa a - adamwShrink εa b) * (a - b)
+
+theorem adamw_step_tracking_diff_sq {d : ℕ} {εa : ℝ} (hεa : 0 < εa)
+    {m v g : Fin d → ℝ} (hv : ∀ i, 0 ≤ v i) :
+    vecNormSq (fun i => m i / (Real.sqrt (v i) + εa) - adamwShrink εa (g i)) ≤
+      (2 / εa ^ 2) * vecNormSq (m - g) + (2 / εa ^ 4) * vecNormSq (v - vecSq g)
+
+theorem adamw_nonlinear_global_convergence {d : ℕ}
+    {L : (Fin d → ℝ) → ℝ} {g : (Fin d → ℝ) → Fin d → ℝ}
+    {β₁ β₂ lam εa G Lg η : ℝ} {st₀ : AdamWState d}
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1)
+    (hlam : 0 < lam) (hεa : 0 < εa) (hG : 0 ≤ G) (hLg : 0 ≤ Lg)
+    (hL_nn : ∀ w, 0 ≤ L w)
+    (hL_smooth : ∀ w w', L w' ≤ L w + vecDot (g w) (w' - w) + (Lg / 2) * vecNormSq (w' - w))
+    (hg_bound : ∀ w i, |g w i| ≤ G)
+    (hg_lip : ∀ w w', vecNormSq (g w' - g w) ≤ Lg ^ 2 * vecNormSq (w' - w))
+    (hw₀ : ∀ i, |st₀.w i| < 1 / lam)
+    (hm₀ : ∀ i, |st₀.m i| ≤ G)
+    (hv₀ : ∀ i, 0 ≤ st₀.v i)
+    (hη_pos : 0 < η)
+    (hη_one : η ≤ 1)
+    (hη_init :
+      let Ecap := adamwObj L lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let Bpsi := εa * lam * R / (1 - lam * R)
+      let Gmax := max G Bpsi
+      let cpsi := εa / (Gmax + εa) ^ 2
+      let Kδ := 1 / cpsi + 1
+      η * ((6 * Kδ / (εa ^ 2 * (1 - β₁))) * vecNormSq (st₀.m - g st₀.w) +
+           (6 * Kδ / (εa ^ 4 * (1 - β₂))) * vecNormSq (st₀.v - vecSq (g st₀.w))) ≤ 1)
+    (hη_step :
+      let Ecap := adamwObj L lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let R' := (R + 1 / lam) / 2
+      η * (1 + G / εa) ≤ R' - R)
+    (hη_smooth :
+      let Ecap := adamwObj L lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let R' := (R + 1 / lam) / 2
+      let LPhi := Lg + εa * lam / (1 - lam * R') ^ 2
+      let Bpsi := εa * lam * R / (1 - lam * R)
+      let Gmax := max G Bpsi
+      let cs := εa ^ 3 / (Gmax + εa) ^ 2
+      η * LPhi ≤ min 1 (cs / 4))
+    (hη_ema :
+      let Ecap := adamwObj L lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let Bpsi := εa * lam * R / (1 - lam * R)
+      let Gmax := max G Bpsi
+      let cpsi := εa / (Gmax + εa) ^ 2
+      let cs := εa ^ 3 / (Gmax + εa) ^ 2
+      let Kδ := 1 / cpsi + 1
+      let Cq := (12 * Kδ / (εa ^ 2 * (1 - β₁) ^ 2) +
+                 48 * G ^ 2 * Kδ / (εa ^ 4 * (1 - β₂) ^ 2)) * Lg ^ 2
+      2 * Cq * η ^ 2 ≤ min (cs / 4) Kδ) :
+    let Ecap := adamwObj L lam εa st₀.w + 1
+    let R := adamwBarrierRadius lam εa Ecap
+    let Bpsi := εa * lam * R / (1 - lam * R)
+    let Gmax := max G Bpsi
+    let cpsi := εa / (Gmax + εa) ^ 2
+    let Kδ := 1 / cpsi + 1
+    let tr := adamwTraj β₁ β₂ η lam εa g st₀
+    (∀ t i, |((tr t).w) i| < R) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T, vecNormSq (adamwObjGrad g lam εa (tr t).w) ≤
+      4 * Ecap / (η * cpsi)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T,
+        vecNormSq (fun i => lam * (tr t).w i + adamwShrink εa (g (tr t).w i)) ≤
+      4 * Ecap / (η * cpsi * εa ^ 2)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T, vecNormSq ((tr (t + 1)).m - g (tr t).w) ≤
+      εa ^ 2 * Ecap / (2 * η * Kδ)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T, vecNormSq ((tr (t + 1)).v - vecSq (g (tr t).w)) ≤
+      εa ^ 4 * Ecap / (2 * η * Kδ)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T, vecNormSq (adamwExecDir β₁ β₂ lam εa (tr t) (g (tr t).w)) ≤
+      (8 / (η * cpsi * εa ^ 2) + 2 / (η * Kδ)) * Ecap)
+
+theorem norm_rmsNormEps_sub_le_global {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 0 < εn)
+    (v v' : EuclideanSpace ℝ (Fin d)) :
+    ‖TheoryLab.NNSubRiemannian.rmsNormEps εn v' -
+      TheoryLab.NNSubRiemannian.rmsNormEps εn v‖ ≤ (2 / Real.sqrt εn) * ‖v' - v‖
+
+theorem rmsGrad_global_bound_and_lip {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 0 < εn)
+    (yStar : Fin d → ℝ) :
+    let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+    let Lg := (7 + 5 * ‖toEuc yStar‖ / Real.sqrt (d : ℝ)) / εn
+    0 ≤ G ∧ 0 ≤ Lg ∧
+    (∀ w i, |rmsGrad εn yStar w i| ≤ G) ∧
+    (∀ w w', vecNormSq (rmsGrad εn yStar w' - rmsGrad εn yStar w) ≤
+      Lg ^ 2 * vecNormSq (w' - w))
+
+theorem hasDerivAt_rmsLoss_line {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 0 < εn)
+    (yStar w u : Fin d → ℝ) (s : ℝ) :
+    HasDerivAt (fun t : ℝ => rmsLoss εn yStar (w + t • u))
+      (vecDot (rmsGrad εn yStar (w + s • u)) u) s
+
+theorem rmsLoss_smooth_global {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 0 < εn)
+    (yStar w w' : Fin d → ℝ) :
+    let Lg := (7 + 5 * ‖toEuc yStar‖ / Real.sqrt (d : ℝ)) / εn
+    rmsLoss εn yStar w' ≤ rmsLoss εn yStar w +
+      vecDot (rmsGrad εn yStar w) (w' - w) + (Lg / 2) * vecNormSq (w' - w)
+
+theorem adamw_rmsnormEps_exact_global_conv {d : ℕ} {εn εa lam β₁ β₂ η : ℝ}
+    {yStar : Fin d → ℝ} {st₀ : AdamWState d}
+    (hd : 0 < d) (hεn : 0 < εn) (hεa : 0 < εa) (hlam : 0 < lam)
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1)
+    (hw₀ : ∀ i, |st₀.w i| < 1 / lam)
+    (hm₀ : ∀ i, |st₀.m i| ≤ (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn)
+    (hv₀ : ∀ i, 0 ≤ st₀.v i)
+    (hη_pos : 0 < η) (hη_one : η ≤ 1)
+    (hη_init :
+      let Ecap := adamwObj (rmsLoss εn yStar) lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+      let Gmax := max G (εa * lam * R / (1 - lam * R))
+      let Kδ := 1 / (εa / (Gmax + εa) ^ 2) + 1
+      η * ((6 * Kδ / (εa ^ 2 * (1 - β₁))) * vecNormSq (st₀.m - rmsGrad εn yStar st₀.w) +
+           (6 * Kδ / (εa ^ 4 * (1 - β₂))) * vecNormSq (st₀.v - vecSq (rmsGrad εn yStar st₀.w))) ≤ 1)
+    (hη_step :
+      let Ecap := adamwObj (rmsLoss εn yStar) lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+      η * (1 + G / εa) ≤ (R + 1 / lam) / 2 - R)
+    (hη_smooth :
+      let Ecap := adamwObj (rmsLoss εn yStar) lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let R' := (R + 1 / lam) / 2
+      let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+      let Lg := (7 + 5 * ‖toEuc yStar‖ / Real.sqrt (d : ℝ)) / εn
+      let Gmax := max G (εa * lam * R / (1 - lam * R))
+      η * (Lg + εa * lam / (1 - lam * R') ^ 2) ≤ min 1 ((εa ^ 3 / (Gmax + εa) ^ 2) / 4))
+    (hη_ema :
+      let Ecap := adamwObj (rmsLoss εn yStar) lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+      let Lg := (7 + 5 * ‖toEuc yStar‖ / Real.sqrt (d : ℝ)) / εn
+      let Gmax := max G (εa * lam * R / (1 - lam * R))
+      let cpsi := εa / (Gmax + εa) ^ 2
+      let cs := εa ^ 3 / (Gmax + εa) ^ 2
+      let Kδ := 1 / cpsi + 1
+      let Cq := (12 * Kδ / (εa ^ 2 * (1 - β₁) ^ 2) +
+                 48 * G ^ 2 * Kδ / (εa ^ 4 * (1 - β₂) ^ 2)) * Lg ^ 2
+      2 * Cq * η ^ 2 ≤ min (cs / 4) Kδ) :
+    let Ecap := adamwObj (rmsLoss εn yStar) lam εa st₀.w + 1
+    let R := adamwBarrierRadius lam εa Ecap
+    let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+    let Gmax := max G (εa * lam * R / (1 - lam * R))
+    let cpsi := εa / (Gmax + εa) ^ 2
+    let tr := adamwTraj β₁ β₂ η lam εa (rmsGrad εn yStar) st₀
+    (∀ t i, |((tr t).w) i| < R) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T,
+        vecNormSq (fun i => lam * (tr t).w i + adamwShrink εa (rmsGrad εn yStar (tr t).w i)) ≤
+      4 * Ecap / (η * cpsi * εa ^ 2)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T,
+        vecNormSq (adamwExecDir β₁ β₂ lam εa (tr t) (rmsGrad εn yStar (tr t).w)) ≤
+      (8 / (η * cpsi * εa ^ 2) + 2 / (η * (1 / cpsi + 1))) * Ecap)
+
+theorem rmsGrad_cross_det {d : ℕ} {εn : ℝ} (yStar w : Fin d → ℝ) (i j : Fin d) :
+    rmsGrad εn yStar w j * w i - rmsGrad εn yStar w i * w j =
+      (Real.sqrt (d : ℝ) / Real.sqrt (inner ℝ (toEuc w) (toEuc w) + (d : ℝ) * εn)) *
+        (yStar i * w j - yStar j * w i)
+
+theorem adamw_rmsnormEps_fixed_point_exists {d : ℕ} {εn εa lam : ℝ}
+    (hd : 0 < d) (hεn : 0 < εn) (hεa : 0 < εa) (hlam : 0 < lam)
+    (yStar : Fin d → ℝ) :
+    ∃ w : Fin d → ℝ,
+      (∀ i, |w i| < 1 / lam) ∧
+      (∀ u, (∀ i, |u i| < 1 / lam) → adamwObj (rmsLoss εn yStar) lam εa w ≤ adamwObj (rmsLoss εn yStar) lam εa u) ∧
+      (∀ i, adamwObjGrad (rmsGrad εn yStar) lam εa w i = 0) ∧
+      (∀ β₁ β₂ η : ℝ,
+        adamwStateStep β₁ β₂ η lam εa ⟨w, rmsGrad εn yStar w, vecSq (rmsGrad εn yStar w)⟩
+          (rmsGrad εn yStar w) = ⟨w, rmsGrad εn yStar w, vecSq (rmsGrad εn yStar w)⟩)
+
+theorem adamw_vs_l2_rotational_symmetry_breaking {εn εa lam y₀ y₁ : ℝ}
+    (hεn : 0 < εn) (hεa : 0 < εa) (hlam : 0 < lam) (hy₁ : 0 < y₁) (hy : y₁ < y₀) :
+    let yStar : Fin 2 → ℝ := ![y₀, y₁]
+    (∃ w : Fin 2 → ℝ,
+      0 < w 1 ∧ w 1 < w 0 ∧ w 0 < 1 / lam ∧
+      w 0 * y₁ < w 1 * y₀ ∧
+      (∀ β₁ β₂ η : ℝ,
+        adamwStateStep β₁ β₂ η lam εa ⟨w, rmsGrad εn yStar w, vecSq (rmsGrad εn yStar w)⟩
+          (rmsGrad εn yStar w) = ⟨w, rmsGrad εn yStar w, vecSq (rmsGrad εn yStar w)⟩)) ∧
+    (∀ wL2 : Fin 2 → ℝ,
+      (∀ i, rmsGrad εn yStar wL2 i + lam * wL2 i = 0) →
+      wL2 0 * y₁ = wL2 1 * y₀)
+
+theorem zero_wd_rmsnormEps_no_aligned_fixed_point {εn c : ℝ} (hεn : 0 < εn) (hc : 0 < c) :
+    let yStar : Fin 2 → ℝ := ![1, 1]
+    let w : Fin 2 → ℝ := ![c, c]
+    vecDot w (rmsGrad εn yStar w) < 0
+
+theorem o45_adamw_rmsnorm_eps_witness :
+    let yStar : Fin 2 → ℝ := ![2, 1]
+    (∃ η : ℝ, 0 < η ∧
+      let Ecap := adamwObj (rmsLoss 1 yStar) (1 / 2) 1 0 + 1
+      let R := adamwBarrierRadius (1 / 2) 1 Ecap
+      let tr := adamwTraj (1 / 2) (3 / 4) η (1 / 2) 1 (rmsGrad 1 yStar) ⟨0, 0, 0⟩
+      R < 2 ∧
+      (∀ t i, |((tr t).w) i| < R) ∧
+      (∃ C : ℝ, 0 < C ∧ ∀ T : ℕ,
+        ∑ t ∈ Finset.range T,
+          vecNormSq (fun i => (1 / 2 : ℝ) * (tr t).w i + adamwShrink 1 (rmsGrad 1 yStar (tr t).w i)) ≤ C)) ∧
+    (∃ w : Fin 2 → ℝ,
+      0 < w 1 ∧ w 1 < w 0 ∧ w 0 < 2 ∧ w 0 < 2 * w 1 ∧
+      (∀ β₁ β₂ η : ℝ,
+        adamwStateStep β₁ β₂ η (1 / 2) 1 ⟨w, rmsGrad 1 yStar w, vecSq (rmsGrad 1 yStar w)⟩
+          (rmsGrad 1 yStar w) = ⟨w, rmsGrad 1 yStar w, vecSq (rmsGrad 1 yStar w)⟩)) ∧
+    (∀ wL2 : Fin 2 → ℝ,
+      (∀ i, rmsGrad 1 yStar wL2 i + (1 / 2 : ℝ) * wL2 i = 0) →
+      wL2 0 = 2 * wL2 1) ∧
+    (∀ c : ℝ, 0 < c → vecDot (![c, c] : Fin 2 → ℝ) (rmsGrad 1 (![1, 1] : Fin 2 → ℝ) ![c, c]) < 0)
+
+```
 
 ### `A43` — A43 (`A-3` | `A39 × A41`): — Multi-Token Self-Attention Transformer Pre-Norm vs. Post-Norm `RMSNorm_ε` Conditioning & PL Theory
 *File*: `TheoryLab/NNSubRiemannian/A43MultiTokenAttnPrePostNorm.lean` (1330 lines | 11 theorems, 11 lemmas, 12 defs)
@@ -779,272 +1013,5 @@ theorem a42_mtmoe_and_selssm_witness :
       (∀ s d, |s| ≤ 1 → (∀ k : Fin 10, |d k| ≤ 1) → |selState 10 α s d| ≤ 1) ∧
       selCopyLoss 10 α ≤ (122 : ℝ) / Real.sqrt (1 + (t : ℝ) / 8)) ∧
     (∃ t : ℕ, selCopyLoss 10 ((selStep 10 1)^[t] 0) < (1 / 2 : ℝ))
-
-```
-
-### `M35` — M35 (`M-1` | `M33 × M34`): Random-Init `λ_min(K(0))` & Output Concentration, — Unconditional High-Probability Global NTK Convergence & `n > d` Non-Orthogonal `tanh` Positivity
-*File*: `TheoryLab/NNSubRiemannian/M35RandomInitNTK.lean` (1573 lines | 15 theorems, 10 lemmas, 7 defs)
-
-**Definitions**: `NeuronInit`, `initA`, `initW`, `rademacherW`, `ntkFeatPopGram`, `ntkPopGram`, `biasData3`
-
-```lean
-theorem ntkPopGram_psd_and_upper {Ω : Type*} [Fintype Ω] [Nonempty Ω] {n d : ℕ}
-    {σ' : ℝ → ℝ} {L₁ R : ℝ} (hL₁ : 0 ≤ L₁) (hR : 0 ≤ R)
-    (hσ' : ∀ z, |σ' z| ≤ L₁) (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (wOf : Ω → Fin d → ℝ) (v : Fin n → ℝ) :
-    0 ≤ dotProduct v ((ntkPopGram σ' x wOf).mulVec v) ∧
-    dotProduct v ((ntkPopGram σ' x wOf).mulVec v) ≤
-      ((n : ℝ) * L₁ ^ 2 * R ^ 2) * dotProduct v v
-
-theorem ntkPopGram_quad_ge_feature_mul_min_norm_sq {Ω : Type*} [Fintype Ω] {n d : ℕ}
-    (σ' : ℝ → ℝ) (x : Fin n → Fin d → ℝ) (wOf : Ω → Fin d → ℝ)
-    {lamH rMin : ℝ} (hlamH : 0 ≤ lamH) (hrMin : 0 ≤ rMin)
-    (hH : ∀ u : Fin n → ℝ,
-      lamH * dotProduct u u ≤ dotProduct u ((ntkFeatPopGram σ' x wOf).mulVec u))
-    (hx : ∀ i : Fin n, rMin ≤ vecNorm (x i)) (v : Fin n → ℝ) :
-    (lamH * rMin ^ 2) * dotProduct v v ≤ dotProduct v ((ntkPopGram σ' x wOf).mulVec v)
-
-theorem finite_hoeffding_abs_bound {Ω : Type*} [Fintype Ω] [Nonempty Ω]
-    (g : Ω → ℝ) {M : ℝ} (hM : 0 < M) (hbound : ∀ ω, |g ω| ≤ M)
-    (N : ℕ) (hN : 0 < N) {τ : ℝ} (hτ : 0 ≤ τ) :
-    let μ := (Fintype.card Ω : ℝ)⁻¹ * ∑ ω : Ω, g ω
-    ((Finset.univ.filter (fun s : Fin N → Ω =>
-        τ ≤ |(N : ℝ)⁻¹ * (∑ j : Fin N, g (s j)) - μ|)).card : ℝ) /
-        (Fintype.card Ω : ℝ) ^ N ≤
-      2 * Real.exp (-((N : ℝ) * τ ^ 2) / (8 * M ^ 2))
-
-theorem ntkGram_spectral_conc {Ω : Type*} [Fintype Ω] [Nonempty Ω] {N n d : ℕ}
-    (hN : 0 < N) (hn : 0 < n) {σ' : ℝ → ℝ} {L₁ R ε : ℝ}
-    (hL₁ : 0 < L₁) (hR : 0 < R) (hε : 0 < ε)
-    (hσ' : ∀ z, |σ' z| ≤ L₁) (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (wOf : Ω → Fin d → ℝ) :
-    ((Finset.univ.filter (fun Widx : Fin N → Ω =>
-        ∃ v : Fin n → ℝ,
-          ε * dotProduct v v <
-            |dotProduct v ((ntkGram σ' x (fun j => wOf (Widx j)) -
-              ntkPopGram σ' x wOf).mulVec v)|)).card : ℝ) /
-        (Fintype.card Ω : ℝ) ^ N ≤
-      2 * (n : ℝ) ^ 2 * Real.exp (-((N : ℝ) * ε ^ 2) / (8 * (n : ℝ) ^ 2 * L₁ ^ 4 * R ^ 4))
-
-theorem ntkGram_lambda_min_conc {Ω : Type*} [Fintype Ω] [Nonempty Ω] {N n d : ℕ}
-    (hN : 0 < N) (hn : 0 < n) {σ' : ℝ → ℝ} {L₁ R lamInf : ℝ}
-    (hL₁ : 0 < L₁) (hR : 0 < R) (hlamInf : 0 < lamInf)
-    (hσ' : ∀ z, |σ' z| ≤ L₁) (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (wOf : Ω → Fin d → ℝ)
-    (hKInf : ∀ v : Fin n → ℝ,
-      lamInf * dotProduct v v ≤ dotProduct v ((ntkPopGram σ' x wOf).mulVec v)) :
-    ((Finset.univ.filter (fun Widx : Fin N → Ω =>
-        ¬ ∀ v : Fin n → ℝ,
-          (lamInf / 2) * dotProduct v v ≤
-            dotProduct v ((ntkGram σ' x (fun j => wOf (Widx j))).mulVec v))).card : ℝ) /
-        (Fintype.card Ω : ℝ) ^ N ≤
-      2 * (n : ℝ) ^ 2 * Real.exp (-((N : ℝ) * lamInf ^ 2) / (32 * (n : ℝ) ^ 2 * L₁ ^ 4 * R ^ 4))
-
-theorem ntkGram_lambda_min_conc_paired {Ω : Type*} [Fintype Ω] [Nonempty Ω] {N n d : ℕ}
-    (hN : 0 < N) (hn : 0 < n) {σ' : ℝ → ℝ} {L₁ R lamInf : ℝ}
-    (hL₁ : 0 < L₁) (hR : 0 < R) (hlamInf : 0 < lamInf)
-    (hσ' : ∀ z, |σ' z| ≤ L₁) (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (wOf : Ω → Fin d → ℝ)
-    (hKInf : ∀ v : Fin n → ℝ,
-      lamInf * dotProduct v v ≤ dotProduct v ((ntkPopGram σ' x wOf).mulVec v)) :
-    ((Finset.univ.filter (fun s : Fin N → NeuronInit Ω =>
-        ¬ ∀ v : Fin n → ℝ,
-          (lamInf / 2) * dotProduct v v ≤
-            dotProduct v ((ntkGram σ' x (initW wOf s)).mulVec v))).card : ℝ) /
-        (Fintype.card (NeuronInit Ω) : ℝ) ^ N ≤
-      2 * (n : ℝ) ^ 2 * Real.exp (-((N : ℝ) * lamInf ^ 2) / (32 * (n : ℝ) ^ 2 * L₁ ^ 4 * R ^ 4))
-
-theorem ntkPred_init_conc_paired {Ω : Type*} [Fintype Ω] [Nonempty Ω] {N n d : ℕ}
-    (hN : 0 < N) {σ : ℝ → ℝ} {R Bσ t : ℝ}
-    (_hR : 0 ≤ R) (hBσ : 0 < Bσ) (ht : 0 ≤ t)
-    (hσ_bd : ∀ z, |z| ≤ R → |σ z| ≤ Bσ)
-    (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (wOf : Ω → Fin d → ℝ) (hw : ∀ ω, vecNorm (wOf ω) ≤ 1) :
-    ((Finset.univ.filter (fun s : Fin N → NeuronInit Ω =>
-        ∃ i : Fin n, t < |ntkPred (initA s) σ (initW wOf s) (x i)|)).card : ℝ) /
-        (Fintype.card (NeuronInit Ω) : ℝ) ^ N ≤
-      2 * (n : ℝ) * Real.exp (-(t ^ 2) / (8 * Bσ ^ 2))
-
-theorem ntk_random_init_global_exp_conv_whp {Ω : Type*} [Fintype Ω] [Nonempty Ω] {N n d : ℕ}
-    (hN : 0 < N) (hn : 0 < n)
-    {σ σ' : ℝ → ℝ} {L₁ L₂ R Bσ lamInf η t δ : ℝ}
-    (hL₁ : 0 < L₁) (hL₂ : 0 ≤ L₂) (hR : 0 < R) (hBσ : 0 < Bσ)
-    (hlamInf : 0 < lamInf) (hη : 0 < η) (ht : 0 ≤ t)
-    (hd : ∀ z, HasDerivAt σ (σ' z) z)
-    (hσ' : ∀ z, |σ' z| ≤ L₁) (hlip : ∀ z₁ z₂, |σ' z₁ - σ' z₂| ≤ L₂ * |z₁ - z₂|)
-    (hσ_bd : ∀ z, |z| ≤ R → |σ z| ≤ Bσ)
-    (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (y : Fin n → ℝ) (wOf : Ω → Fin d → ℝ) (hw : ∀ ω, vecNorm (wOf ω) ≤ 1)
-    (hKInf : ∀ v : Fin n → ℝ,
-      lamInf * dotProduct v v ≤ dotProduct v ((ntkPopGram σ' x wOf).mulVec v))
-    (hη_ub : η * ((n : ℝ) * L₁ ^ 2 * R ^ 2) ≤ 1)
-    (hprobK : 2 * (n : ℝ) ^ 2 *
-        Real.exp (-((N : ℝ) * lamInf ^ 2) / (32 * (n : ℝ) ^ 2 * L₁ ^ 4 * R ^ 4)) ≤ δ / 2)
-    (hprobF : 2 * (n : ℝ) * Real.exp (-(t ^ 2) / (8 * Bσ ^ 2)) ≤ δ / 2)
-    (hW1 : 2 * (n : ℝ) * L₁ * L₂ * R ^ 3 *
-        (4 * L₁ * R * Real.sqrt n * (vecNorm y + Real.sqrt n * t) /
-          ((lamInf / 2) * Real.sqrt N)) ≤ (lamInf / 2) / 2) :
-    let rBound := vecNorm y + Real.sqrt n * t
-    let ρ := 1 - η * lamInf / 8
-    let Dmax := 8 * L₁ * R * Real.sqrt n * rBound / (lamInf * Real.sqrt N)
-    let Good := Finset.univ.filter (fun s : Fin N → NeuronInit Ω =>
-      let W : ℕ → Fin N → Fin d → ℝ :=
-        fun k => (ntkStep η (initA s) σ σ' x y)^[k] (initW wOf s)
-      vecNorm (ntkRes (initA s) σ x y (initW wOf s)) ≤ rBound ∧
-      (∀ v : Fin n → ℝ, (lamInf / 2) * dotProduct v v ≤
-        dotProduct v ((ntkGram σ' x (initW wOf s)).mulVec v)) ∧
-      (∀ k : ℕ,
-        vecNorm (ntkRes (initA s) σ x y (W k)) ≤ ρ ^ k * rBound ∧
-        (∀ j : Fin N, vecNorm (W k j - initW wOf s j) ≤ Dmax) ∧
-        (∀ v : Fin n → ℝ,
-          |dotProduct v ((ntkGram σ' x (W k) - ntkGram σ' x (initW wOf s)).mulVec v)| ≤
-            (lamInf / 4) * dotProduct v v) ∧
-        (∀ v : Fin n → ℝ, (lamInf / 4) * dotProduct v v ≤
-          dotProduct v ((ntkGram σ' x (W k)).mulVec v))))
-    1 - δ ≤ (Good.card : ℝ) / (Fintype.card (NeuronInit Ω) : ℝ) ^ N
-
-theorem ntk_random_init_global_exp_conv_explicit_N {Ω : Type*} [Fintype Ω] [Nonempty Ω] {N n d : ℕ}
-    (hN : 0 < N) (hn : 0 < n)
-    {σ σ' : ℝ → ℝ} {L₁ L₂ R Bσ lamInf η δ : ℝ}
-    (hL₁ : 0 < L₁) (hL₂ : 0 ≤ L₂) (hR : 0 < R) (hBσ : 0 < Bσ)
-    (hlamInf : 0 < lamInf) (hη : 0 < η) (hδ0 : 0 < δ) (hδ1 : δ < 1)
-    (hd : ∀ z, HasDerivAt σ (σ' z) z)
-    (hσ' : ∀ z, |σ' z| ≤ L₁) (hlip : ∀ z₁ z₂, |σ' z₁ - σ' z₂| ≤ L₂ * |z₁ - z₂|)
-    (hσ_bd : ∀ z, |z| ≤ R → |σ z| ≤ Bσ)
-    (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (y : Fin n → ℝ) (wOf : Ω → Fin d → ℝ) (hw : ∀ ω, vecNorm (wOf ω) ≤ 1)
-    (hKInf : ∀ v : Fin n → ℝ,
-      lamInf * dotProduct v v ≤ dotProduct v ((ntkPopGram σ' x wOf).mulVec v))
-    (hη_ub : η * ((n : ℝ) * L₁ ^ 2 * R ^ 2) ≤ 1)
-    (hNK : (32 * (n : ℝ) ^ 2 * L₁ ^ 4 * R ^ 4 / lamInf ^ 2) *
-        Real.log (4 * (n : ℝ) ^ 2 / δ) ≤ (N : ℝ))
-    (hNW : let t := Bσ * Real.sqrt (8 * Real.log (4 * (n : ℝ) / δ))
-        let rBound := vecNorm y + Real.sqrt n * t
-        4096 * (n : ℝ) ^ 3 * L₁ ^ 4 * L₂ ^ 2 * R ^ 8 * rBound ^ 2 / lamInf ^ 4 ≤ (N : ℝ)) :
-    let t := Bσ * Real.sqrt (8 * Real.log (4 * (n : ℝ) / δ))
-    let rBound := vecNorm y + Real.sqrt n * t
-    let ρ := 1 - η * lamInf / 8
-    let Dmax := 8 * L₁ * R * Real.sqrt n * rBound / (lamInf * Real.sqrt N)
-    let Good := Finset.univ.filter (fun s : Fin N → NeuronInit Ω =>
-      let W : ℕ → Fin N → Fin d → ℝ :=
-        fun k => (ntkStep η (initA s) σ σ' x y)^[k] (initW wOf s)
-      vecNorm (ntkRes (initA s) σ x y (initW wOf s)) ≤ rBound ∧
-      (∀ v : Fin n → ℝ, (lamInf / 2) * dotProduct v v ≤
-        dotProduct v ((ntkGram σ' x (initW wOf s)).mulVec v)) ∧
-      (∀ k : ℕ,
-        vecNorm (ntkRes (initA s) σ x y (W k)) ≤ ρ ^ k * rBound ∧
-        (∀ j : Fin N, vecNorm (W k j - initW wOf s j) ≤ Dmax) ∧
-        (∀ v : Fin n → ℝ,
-          |dotProduct v ((ntkGram σ' x (W k) - ntkGram σ' x (initW wOf s)).mulVec v)| ≤
-            (lamInf / 4) * dotProduct v v) ∧
-        (∀ v : Fin n → ℝ, (lamInf / 4) * dotProduct v v ≤
-          dotProduct v ((ntkGram σ' x (W k)).mulVec v))))
-    1 - δ ≤ (Good.card : ℝ) / (Fintype.card (NeuronInit Ω) : ℝ) ^ N ∧ Good.Nonempty
-
-theorem ntk_rademacher_init_global_exp_conv_explicit_N {N n d : ℕ}
-    (hN : 0 < N) (hn : 0 < n) (hd_pos : 0 < d)
-    {σ σ' : ℝ → ℝ} {L₁ L₂ R Bσ lamInf η δ : ℝ}
-    (hL₁ : 0 < L₁) (hL₂ : 0 ≤ L₂) (hR : 0 < R) (hBσ : 0 < Bσ)
-    (hlamInf : 0 < lamInf) (hη : 0 < η) (hδ0 : 0 < δ) (hδ1 : δ < 1)
-    (hd : ∀ z, HasDerivAt σ (σ' z) z)
-    (hσ' : ∀ z, |σ' z| ≤ L₁) (hlip : ∀ z₁ z₂, |σ' z₁ - σ' z₂| ≤ L₂ * |z₁ - z₂|)
-    (hσ_bd : ∀ z, |z| ≤ R → |σ z| ≤ Bσ)
-    (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (y : Fin n → ℝ)
-    (hKInf : ∀ v : Fin n → ℝ,
-      lamInf * dotProduct v v ≤ dotProduct v ((ntkPopGram σ' x (rademacherW d)).mulVec v))
-    (hη_ub : η * ((n : ℝ) * L₁ ^ 2 * R ^ 2) ≤ 1)
-    (hNK : (32 * (n : ℝ) ^ 2 * L₁ ^ 4 * R ^ 4 / lamInf ^ 2) *
-        Real.log (4 * (n : ℝ) ^ 2 / δ) ≤ (N : ℝ))
-    (hNW : let t := Bσ * Real.sqrt (8 * Real.log (4 * (n : ℝ) / δ))
-        let rBound := vecNorm y + Real.sqrt n * t
-        4096 * (n : ℝ) ^ 3 * L₁ ^ 4 * L₂ ^ 2 * R ^ 8 * rBound ^ 2 / lamInf ^ 4 ≤ (N : ℝ)) :
-    let t := Bσ * Real.sqrt (8 * Real.log (4 * (n : ℝ) / δ))
-    let rBound := vecNorm y + Real.sqrt n * t
-    let ρ := 1 - η * lamInf / 8
-    let Dmax := 8 * L₁ * R * Real.sqrt n * rBound / (lamInf * Real.sqrt N)
-    let Good := Finset.univ.filter (fun s : Fin N → NeuronInit (Fin d → Bool) =>
-      let W : ℕ → Fin N → Fin d → ℝ :=
-        fun k => (ntkStep η (initA s) σ σ' x y)^[k] (initW (rademacherW d) s)
-      vecNorm (ntkRes (initA s) σ x y (initW (rademacherW d) s)) ≤ rBound ∧
-      (∀ v : Fin n → ℝ, (lamInf / 2) * dotProduct v v ≤
-        dotProduct v ((ntkGram σ' x (initW (rademacherW d) s)).mulVec v)) ∧
-      (∀ k : ℕ,
-        vecNorm (ntkRes (initA s) σ x y (W k)) ≤ ρ ^ k * rBound ∧
-        (∀ j : Fin N, vecNorm (W k j - initW (rademacherW d) s j) ≤ Dmax) ∧
-        (∀ v : Fin n → ℝ,
-          |dotProduct v ((ntkGram σ' x (W k) - ntkGram σ' x (initW (rademacherW d) s)).mulVec v)| ≤
-            (lamInf / 4) * dotProduct v v) ∧
-        (∀ v : Fin n → ℝ, (lamInf / 4) * dotProduct v v ≤
-          dotProduct v ((ntkGram σ' x (W k)).mulVec v))))
-    1 - δ ≤ (Good.card : ℝ) / (Fintype.card (NeuronInit (Fin d → Bool)) : ℝ) ^ N ∧
-      Good.Nonempty
-
-theorem ntkGram_orthogonal_det_lambda_min {N n d : ℕ} (hN : 0 < N)
-    {σ' : ℝ → ℝ} {R rMin cMin : ℝ} (hrMin : 0 ≤ rMin) (hcMin : 0 ≤ cMin)
-    (x : Fin n → Fin d → ℝ)
-    (horth : ∀ i i' : Fin n, i ≠ i' → dotProduct (x i) (x i') = 0)
-    (hnorm_lo : ∀ i : Fin n, rMin ≤ vecNorm (x i))
-    (hnorm_hi : ∀ i : Fin n, vecNorm (x i) ≤ R)
-    (hσ'_lo : ∀ z : ℝ, |z| ≤ R → cMin ≤ |σ' z|)
-    (W : Fin N → Fin d → ℝ) (hW : ∀ j : Fin N, vecNorm (W j) ≤ 1)
-    (v : Fin n → ℝ) :
-    (cMin ^ 2 * rMin ^ 2) * dotProduct v v ≤ dotProduct v ((ntkGram σ' x W).mulVec v)
-
-theorem ntkGram_antipodal_singular {N n d : ℕ}
-    {σ' : ℝ → ℝ} (heven : ∀ z, σ' (-z) = σ' z)
-    (x : Fin n → Fin d → ℝ) {i₀ i₁ : Fin n} (hne : i₀ ≠ i₁) (hant : x i₁ = -x i₀)
-    (W : Fin N → Fin d → ℝ) :
-    let v : Fin n → ℝ := Pi.single i₀ 1 + Pi.single i₁ 1
-    dotProduct v v = 2 ∧ dotProduct v ((ntkGram σ' x W).mulVec v) = 0
-
-theorem ntkPopGram_antipodal_singular {Ω : Type*} [Fintype Ω] {n d : ℕ}
-    {σ' : ℝ → ℝ} (heven : ∀ z, σ' (-z) = σ' z)
-    (x : Fin n → Fin d → ℝ) {i₀ i₁ : Fin n} (hne : i₀ ≠ i₁) (hant : x i₁ = -x i₀)
-    (wOf : Ω → Fin d → ℝ) :
-    let v : Fin n → ℝ := Pi.single i₀ 1 + Pi.single i₁ 1
-    dotProduct v v = 2 ∧ dotProduct v ((ntkPopGram σ' x wOf).mulVec v) = 0
-
-theorem tanh_ntkPopGram_n3_d2_pos (v : Fin 3 → ℝ) :
-    (1 / 144 : ℝ) * dotProduct v v ≤
-      dotProduct v ((ntkPopGram (fun z => (Real.cosh z)⁻¹ ^ 2) biasData3 (rademacherW 2)).mulVec v)
-
-theorem m35_random_init_ntk_witness :
-    (∀ v : Fin 3 → ℝ,
-      (1 / 144 : ℝ) * dotProduct v v ≤
-        dotProduct v ((ntkPopGram (fun z => (Real.cosh z)⁻¹ ^ 2) biasData3 (rademacherW 2)).mulVec v)) ∧
-    (∀ (N : ℕ), 0 < N →
-      let y : Fin 3 → ℝ := ![1, -1, 1]
-      let t := Real.sqrt (8 * Real.log 120)
-      let rBound := vecNorm y + Real.sqrt 3 * t
-      let Dmax := 8 * Real.sqrt 2 * Real.sqrt 3 * rBound / ((1 / 144 : ℝ) * Real.sqrt N)
-      ((32 * 9 * 1 * 4 / ((1 / 144 : ℝ) ^ 2)) * Real.log 360 ≤ (N : ℝ)) →
-      (4096 * 27 * 1 * 4 * 16 * rBound ^ 2 / ((1 / 144 : ℝ) ^ 4) ≤ (N : ℝ)) →
-      let Good := Finset.univ.filter (fun s : Fin N → NeuronInit (Fin 2 → Bool) =>
-        let W : ℕ → Fin N → Fin 2 → ℝ :=
-          fun k => (ntkStep (1 / 6) (initA s) Real.tanh (fun z => (Real.cosh z)⁻¹ ^ 2)
-            biasData3 y)^[k] (initW (rademacherW 2) s)
-        vecNorm (ntkRes (initA s) Real.tanh biasData3 y (initW (rademacherW 2) s)) ≤ rBound ∧
-        (∀ v : Fin 3 → ℝ, (1 / 288 : ℝ) * dotProduct v v ≤
-          dotProduct v ((ntkGram (fun z => (Real.cosh z)⁻¹ ^ 2) biasData3
-            (initW (rademacherW 2) s)).mulVec v)) ∧
-        (∀ k : ℕ,
-          vecNorm (ntkRes (initA s) Real.tanh biasData3 y (W k)) ≤
-            (1 - (1 / 6912 : ℝ)) ^ k * rBound ∧
-          (∀ j : Fin N, vecNorm (W k j - initW (rademacherW 2) s j) ≤ Dmax) ∧
-          (∀ v : Fin 3 → ℝ, (1 / 576 : ℝ) * dotProduct v v ≤
-            dotProduct v ((ntkGram (fun z => (Real.cosh z)⁻¹ ^ 2) biasData3 (W k)).mulVec v))))
-      (9 / 10 : ℝ) ≤ (Good.card : ℝ) / (Fintype.card (NeuronInit (Fin 2 → Bool)) : ℝ) ^ N ∧
-        Good.Nonempty) ∧
-    (∀ (N : ℕ), 0 < N → ∀ (W : Fin N → Fin 2 → ℝ), (∀ j, vecNorm (W j) ≤ 1) →
-      let xOrth : Fin 2 → Fin 2 → ℝ := ![![(1 : ℝ), 0], ![0, 1]]
-      ∀ v : Fin 2 → ℝ, (1 / 16 : ℝ) * dotProduct v v ≤
-        dotProduct v ((ntkGram (fun z => (Real.cosh z)⁻¹ ^ 2) xOrth W).mulVec v)) ∧
-    (∀ (N : ℕ) (W : Fin N → Fin 2 → ℝ),
-      let xAnt : Fin 2 → Fin 2 → ℝ := ![![(-1 : ℝ), 1], ![1, -1]]
-      let v : Fin 2 → ℝ := Pi.single 0 1 + Pi.single 1 1
-      dotProduct v v = 2 ∧
-      dotProduct v ((ntkGram (fun z => (Real.cosh z)⁻¹ ^ 2) xAnt W).mulVec v) = 0 ∧
-      dotProduct v ((ntkPopGram (fun z => (Real.cosh z)⁻¹ ^ 2) xAnt (rademacherW 2)).mulVec v) = 0)
 
 ```

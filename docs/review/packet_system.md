@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `866c90b`, committed `2026-12-30 18:47:17 +0000`)
-- **Generated**: `2026-12-30 18:52 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 289 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `289` Lean files (`283,838` lines), **`2000`** public `theorem` declarations, **`1259`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=44 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `edf0108`, committed `2026-12-30 19:29:47 +0000`)
+- **Generated**: `2026-12-30 19:36 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 290 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `290` Lean files (`286,293` lines), **`2016`** public `theorem` declarations, **`1285`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=45 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -137,7 +137,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15, O39, O43` — scalar spectral thresholds, 2D self-stabilization, `O39` full-matrix rotating-curvature EoS `L(x,S)=½ xᵀ S x`, AND `O43` (`282` files, **`3,124` decls**!) exact `2×2` Jury `iff`, arbitrary-angle `ω` rotating-eigenbasis EoS monotonicity in `|cos ω| ` (minimized at `ω = π/2`, recovering static `2/η` at `ω = 0`), arbitrary-`d` orthogonal signed cyclic-shift rotating-curvature exact monodromy stability `iff` & `d`-step super-EoS deadbeat (`λ_{i₀} = 1, η = 1`), and exa… |
 | **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14, O38, O42` — diagonal blocks + `O38` universal flat-eigenmode collapse & RMSProp convergence; AND `O42` (`278` files, **`3,023` decls**, `0` warnings!) coupled stateful `(x_t, m_t, v_t)` **Adam**… |
 | **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a concrete RoPE network (`rope_holonomy_tracking_witness`); open: non-… |
-| **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01, O08–O10, O15, O40` — `ε = 0` scale invariance, prescribed leakage bounds, AND `O40` self-consistent `ε > 0` `RMSNorm_ε` leakage (`1/√ε` bound, `1/4 → 1/2` exponent shift, `ηλ = 1` chaos cure, `ε_c = (a₀/λ… |
+| **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01, O08–O10, O15, O40, O45` — `ε = 0` scale invariance, prescribed leakage bounds, `O40` self-consistent `ε > 0` `RMSNorm_ε` leakage (`1/√ε` bound, `1/4 → 1/2` shift, `ηλ = 1` chaos cure, `ε_c = (a₀/λ)²`, double-`ε` scalar-`v` `AdamW` trap), AND **`O45`** (`290` files, **`3,308` decls**!) exact separable `AdamW` implicit regularizer `Ψ_{λ,ε_a}(x) = ε_a(-(1/λ)log(1-λ|x|)-|x|)` (`C¹` incl. `0`), non-local **global stateful per-coordinate `(w_t, m_t, v_t)` raw-EMA `AdamW` `O(1/T)` convergence & automatic barrier trapping `|w_{t,i}| < R < 1/λ`** (no `β₁² < β₂`, no `λ > L_g`, no convexity), fully discharged on single-vector `RMSNorm_ε` MSE (`∀ d ≥ 1, ε_n, ε_a, λ > 0, y* ∈ ℝ^d`) via global `L_g = (7+5‖y*‖/√d)/ε_n`, compactness fixed-point existence, *… |
 | **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35, D38, D40, D41` — independent modes, 1D/linear trajectories, `D35` Stage 1+2 XOR, `D38` `K = 2` staircase from `(0, 0)`, `D40` arbitrary-`K` staircase geometry & sublevel global geometric GD,… |
 | **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03, A06, A07, D11, D13, D37` — Rayleigh-Oja, Dobrushin contraction, `α = 1/L` floor, Simplex ETF & `D37` discrete coupled Attn+Residual-MLP collapse/co-expansive/depth-independent `1/L` bounds, real data-dependent soft… |
 | **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | ✅ SOLID (conditional analysis) | `D04, D08–D11, D13, D14` — conditional PL convergence, `∑ η_k` dichotomy, WSD noise floor & exact `O(1/n)` / linear cooldown variance laws. |
@@ -280,7 +280,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A42`** (16 thms): A42 (`A-5` | `A07 × A40`): Multi-Token Input-Dependent Soft-Mixture MoE — & Data-Dependent Selective-SSM (Mamb…
 - **`A43`** (11 thms): A43 (`A-3` | `A39 × A41`): — Multi-Token Self-Attention Transformer Pre-Norm vs. Post-Norm `RMSNorm_ε` Conditi…
 
-#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (44 core modules)
+#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (45 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -325,6 +325,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O42`** (12 thms): O42 (`O-3` | `O01 × O05 × E08 × O38`): — Coupled Stateful `(x_t, m_t, v_t)` Adam Global Linear Convergence, — …
 - **`O43`** (13 thms): O43 (`O-2` | `O03 × O39 × C01`): — General-Angle & Arbitrary-`d` Rotating-Eigenspace EoS Phase Diagrams — and …
 - **`O44`** (9 thms): O44 (`O-1` | `O07 × E08 × O41`): — Momentum-`Muon` Non-Convex Stationarity, Non-Aligned `[A, R₀] ≠ 0` Global C…
+- **`O45`** (16 thms): O45 (`O-5` | `O40 × O42 × E04`): — Exact `AdamW` Implicit Regularizer, Global Nonlinear Stateful `(w_t, m_t, v…
 
 #### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (42 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -417,6 +418,238 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `O45` — O45 (`O-5` | `O40 × O42 × E04`): — Exact `AdamW` Implicit Regularizer, Global Nonlinear Stateful `(w_t, m_t, v_t)` Convergence — & Rotational Symmetry Breaking on Real `ε_n > 0` `R
+*File*: `TheoryLab/NNSubRiemannian/O45AdamWRmsNormEpsNonlinear.lean` (2455 lines | 16 theorems, 26 lemmas, 17 defs)
+
+```lean
+theorem hasDerivAt_adamwPsi {lam εa x : ℝ} (hlam : 0 < lam) (hεa : 0 < εa)
+    (hx : |x| < 1 / lam) :
+    HasDerivAt (adamwPsi lam εa) (adamwPsiDeriv lam εa x) x
+
+theorem adamwPsiDeriv_lipschitz {lam εa R x y : ℝ} (hlam : 0 < lam) (hεa : 0 < εa)
+    (hR0 : 0 ≤ R) (hR : R < 1 / lam) (hx : |x| ≤ R) (hy : |y| ≤ R) :
+    |adamwPsiDeriv lam εa x - adamwPsiDeriv lam εa y| ≤
+      (εa * lam / (1 - lam * R) ^ 2) * |x - y|
+
+theorem adamwShrink_eq_neg_iff {lam εa x g : ℝ} (hlam : 0 < lam) (hεa : 0 < εa)
+    (hx : |x| < 1 / lam) :
+    lam * x + adamwShrink εa g = 0 ↔ g + adamwPsiDeriv lam εa x = 0
+
+theorem adamwShrink_lip_and_coercive {εa Gmax a b : ℝ} (hεa : 0 < εa)
+    (ha : |a| ≤ Gmax) (hb : |b| ≤ Gmax) :
+    |adamwShrink εa a - adamwShrink εa b| ≤ (1 / εa) * |a - b| ∧
+    (εa / (Gmax + εa) ^ 2) * (a - b) ^ 2 ≤ (adamwShrink εa a - adamwShrink εa b) * (a - b)
+
+theorem adamw_step_tracking_diff_sq {d : ℕ} {εa : ℝ} (hεa : 0 < εa)
+    {m v g : Fin d → ℝ} (hv : ∀ i, 0 ≤ v i) :
+    vecNormSq (fun i => m i / (Real.sqrt (v i) + εa) - adamwShrink εa (g i)) ≤
+      (2 / εa ^ 2) * vecNormSq (m - g) + (2 / εa ^ 4) * vecNormSq (v - vecSq g)
+
+theorem adamw_nonlinear_global_convergence {d : ℕ}
+    {L : (Fin d → ℝ) → ℝ} {g : (Fin d → ℝ) → Fin d → ℝ}
+    {β₁ β₂ lam εa G Lg η : ℝ} {st₀ : AdamWState d}
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1)
+    (hlam : 0 < lam) (hεa : 0 < εa) (hG : 0 ≤ G) (hLg : 0 ≤ Lg)
+    (hL_nn : ∀ w, 0 ≤ L w)
+    (hL_smooth : ∀ w w', L w' ≤ L w + vecDot (g w) (w' - w) + (Lg / 2) * vecNormSq (w' - w))
+    (hg_bound : ∀ w i, |g w i| ≤ G)
+    (hg_lip : ∀ w w', vecNormSq (g w' - g w) ≤ Lg ^ 2 * vecNormSq (w' - w))
+    (hw₀ : ∀ i, |st₀.w i| < 1 / lam)
+    (hm₀ : ∀ i, |st₀.m i| ≤ G)
+    (hv₀ : ∀ i, 0 ≤ st₀.v i)
+    (hη_pos : 0 < η)
+    (hη_one : η ≤ 1)
+    (hη_init :
+      let Ecap := adamwObj L lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let Bpsi := εa * lam * R / (1 - lam * R)
+      let Gmax := max G Bpsi
+      let cpsi := εa / (Gmax + εa) ^ 2
+      let Kδ := 1 / cpsi + 1
+      η * ((6 * Kδ / (εa ^ 2 * (1 - β₁))) * vecNormSq (st₀.m - g st₀.w) +
+           (6 * Kδ / (εa ^ 4 * (1 - β₂))) * vecNormSq (st₀.v - vecSq (g st₀.w))) ≤ 1)
+    (hη_step :
+      let Ecap := adamwObj L lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let R' := (R + 1 / lam) / 2
+      η * (1 + G / εa) ≤ R' - R)
+    (hη_smooth :
+      let Ecap := adamwObj L lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let R' := (R + 1 / lam) / 2
+      let LPhi := Lg + εa * lam / (1 - lam * R') ^ 2
+      let Bpsi := εa * lam * R / (1 - lam * R)
+      let Gmax := max G Bpsi
+      let cs := εa ^ 3 / (Gmax + εa) ^ 2
+      η * LPhi ≤ min 1 (cs / 4))
+    (hη_ema :
+      let Ecap := adamwObj L lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let Bpsi := εa * lam * R / (1 - lam * R)
+      let Gmax := max G Bpsi
+      let cpsi := εa / (Gmax + εa) ^ 2
+      let cs := εa ^ 3 / (Gmax + εa) ^ 2
+      let Kδ := 1 / cpsi + 1
+      let Cq := (12 * Kδ / (εa ^ 2 * (1 - β₁) ^ 2) +
+                 48 * G ^ 2 * Kδ / (εa ^ 4 * (1 - β₂) ^ 2)) * Lg ^ 2
+      2 * Cq * η ^ 2 ≤ min (cs / 4) Kδ) :
+    let Ecap := adamwObj L lam εa st₀.w + 1
+    let R := adamwBarrierRadius lam εa Ecap
+    let Bpsi := εa * lam * R / (1 - lam * R)
+    let Gmax := max G Bpsi
+    let cpsi := εa / (Gmax + εa) ^ 2
+    let Kδ := 1 / cpsi + 1
+    let tr := adamwTraj β₁ β₂ η lam εa g st₀
+    (∀ t i, |((tr t).w) i| < R) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T, vecNormSq (adamwObjGrad g lam εa (tr t).w) ≤
+      4 * Ecap / (η * cpsi)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T,
+        vecNormSq (fun i => lam * (tr t).w i + adamwShrink εa (g (tr t).w i)) ≤
+      4 * Ecap / (η * cpsi * εa ^ 2)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T, vecNormSq ((tr (t + 1)).m - g (tr t).w) ≤
+      εa ^ 2 * Ecap / (2 * η * Kδ)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T, vecNormSq ((tr (t + 1)).v - vecSq (g (tr t).w)) ≤
+      εa ^ 4 * Ecap / (2 * η * Kδ)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T, vecNormSq (adamwExecDir β₁ β₂ lam εa (tr t) (g (tr t).w)) ≤
+      (8 / (η * cpsi * εa ^ 2) + 2 / (η * Kδ)) * Ecap)
+
+theorem norm_rmsNormEps_sub_le_global {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 0 < εn)
+    (v v' : EuclideanSpace ℝ (Fin d)) :
+    ‖TheoryLab.NNSubRiemannian.rmsNormEps εn v' -
+      TheoryLab.NNSubRiemannian.rmsNormEps εn v‖ ≤ (2 / Real.sqrt εn) * ‖v' - v‖
+
+theorem rmsGrad_global_bound_and_lip {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 0 < εn)
+    (yStar : Fin d → ℝ) :
+    let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+    let Lg := (7 + 5 * ‖toEuc yStar‖ / Real.sqrt (d : ℝ)) / εn
+    0 ≤ G ∧ 0 ≤ Lg ∧
+    (∀ w i, |rmsGrad εn yStar w i| ≤ G) ∧
+    (∀ w w', vecNormSq (rmsGrad εn yStar w' - rmsGrad εn yStar w) ≤
+      Lg ^ 2 * vecNormSq (w' - w))
+
+theorem hasDerivAt_rmsLoss_line {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 0 < εn)
+    (yStar w u : Fin d → ℝ) (s : ℝ) :
+    HasDerivAt (fun t : ℝ => rmsLoss εn yStar (w + t • u))
+      (vecDot (rmsGrad εn yStar (w + s • u)) u) s
+
+theorem rmsLoss_smooth_global {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 0 < εn)
+    (yStar w w' : Fin d → ℝ) :
+    let Lg := (7 + 5 * ‖toEuc yStar‖ / Real.sqrt (d : ℝ)) / εn
+    rmsLoss εn yStar w' ≤ rmsLoss εn yStar w +
+      vecDot (rmsGrad εn yStar w) (w' - w) + (Lg / 2) * vecNormSq (w' - w)
+
+theorem adamw_rmsnormEps_exact_global_conv {d : ℕ} {εn εa lam β₁ β₂ η : ℝ}
+    {yStar : Fin d → ℝ} {st₀ : AdamWState d}
+    (hd : 0 < d) (hεn : 0 < εn) (hεa : 0 < εa) (hlam : 0 < lam)
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1)
+    (hw₀ : ∀ i, |st₀.w i| < 1 / lam)
+    (hm₀ : ∀ i, |st₀.m i| ≤ (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn)
+    (hv₀ : ∀ i, 0 ≤ st₀.v i)
+    (hη_pos : 0 < η) (hη_one : η ≤ 1)
+    (hη_init :
+      let Ecap := adamwObj (rmsLoss εn yStar) lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+      let Gmax := max G (εa * lam * R / (1 - lam * R))
+      let Kδ := 1 / (εa / (Gmax + εa) ^ 2) + 1
+      η * ((6 * Kδ / (εa ^ 2 * (1 - β₁))) * vecNormSq (st₀.m - rmsGrad εn yStar st₀.w) +
+           (6 * Kδ / (εa ^ 4 * (1 - β₂))) * vecNormSq (st₀.v - vecSq (rmsGrad εn yStar st₀.w))) ≤ 1)
+    (hη_step :
+      let Ecap := adamwObj (rmsLoss εn yStar) lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+      η * (1 + G / εa) ≤ (R + 1 / lam) / 2 - R)
+    (hη_smooth :
+      let Ecap := adamwObj (rmsLoss εn yStar) lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let R' := (R + 1 / lam) / 2
+      let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+      let Lg := (7 + 5 * ‖toEuc yStar‖ / Real.sqrt (d : ℝ)) / εn
+      let Gmax := max G (εa * lam * R / (1 - lam * R))
+      η * (Lg + εa * lam / (1 - lam * R') ^ 2) ≤ min 1 ((εa ^ 3 / (Gmax + εa) ^ 2) / 4))
+    (hη_ema :
+      let Ecap := adamwObj (rmsLoss εn yStar) lam εa st₀.w + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+      let Lg := (7 + 5 * ‖toEuc yStar‖ / Real.sqrt (d : ℝ)) / εn
+      let Gmax := max G (εa * lam * R / (1 - lam * R))
+      let cpsi := εa / (Gmax + εa) ^ 2
+      let cs := εa ^ 3 / (Gmax + εa) ^ 2
+      let Kδ := 1 / cpsi + 1
+      let Cq := (12 * Kδ / (εa ^ 2 * (1 - β₁) ^ 2) +
+                 48 * G ^ 2 * Kδ / (εa ^ 4 * (1 - β₂) ^ 2)) * Lg ^ 2
+      2 * Cq * η ^ 2 ≤ min (cs / 4) Kδ) :
+    let Ecap := adamwObj (rmsLoss εn yStar) lam εa st₀.w + 1
+    let R := adamwBarrierRadius lam εa Ecap
+    let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+    let Gmax := max G (εa * lam * R / (1 - lam * R))
+    let cpsi := εa / (Gmax + εa) ^ 2
+    let tr := adamwTraj β₁ β₂ η lam εa (rmsGrad εn yStar) st₀
+    (∀ t i, |((tr t).w) i| < R) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T,
+        vecNormSq (fun i => lam * (tr t).w i + adamwShrink εa (rmsGrad εn yStar (tr t).w i)) ≤
+      4 * Ecap / (η * cpsi * εa ^ 2)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T,
+        vecNormSq (adamwExecDir β₁ β₂ lam εa (tr t) (rmsGrad εn yStar (tr t).w)) ≤
+      (8 / (η * cpsi * εa ^ 2) + 2 / (η * (1 / cpsi + 1))) * Ecap)
+
+theorem rmsGrad_cross_det {d : ℕ} {εn : ℝ} (yStar w : Fin d → ℝ) (i j : Fin d) :
+    rmsGrad εn yStar w j * w i - rmsGrad εn yStar w i * w j =
+      (Real.sqrt (d : ℝ) / Real.sqrt (inner ℝ (toEuc w) (toEuc w) + (d : ℝ) * εn)) *
+        (yStar i * w j - yStar j * w i)
+
+theorem adamw_rmsnormEps_fixed_point_exists {d : ℕ} {εn εa lam : ℝ}
+    (hd : 0 < d) (hεn : 0 < εn) (hεa : 0 < εa) (hlam : 0 < lam)
+    (yStar : Fin d → ℝ) :
+    ∃ w : Fin d → ℝ,
+      (∀ i, |w i| < 1 / lam) ∧
+      (∀ u, (∀ i, |u i| < 1 / lam) → adamwObj (rmsLoss εn yStar) lam εa w ≤ adamwObj (rmsLoss εn yStar) lam εa u) ∧
+      (∀ i, adamwObjGrad (rmsGrad εn yStar) lam εa w i = 0) ∧
+      (∀ β₁ β₂ η : ℝ,
+        adamwStateStep β₁ β₂ η lam εa ⟨w, rmsGrad εn yStar w, vecSq (rmsGrad εn yStar w)⟩
+          (rmsGrad εn yStar w) = ⟨w, rmsGrad εn yStar w, vecSq (rmsGrad εn yStar w)⟩)
+
+theorem adamw_vs_l2_rotational_symmetry_breaking {εn εa lam y₀ y₁ : ℝ}
+    (hεn : 0 < εn) (hεa : 0 < εa) (hlam : 0 < lam) (hy₁ : 0 < y₁) (hy : y₁ < y₀) :
+    let yStar : Fin 2 → ℝ := ![y₀, y₁]
+    (∃ w : Fin 2 → ℝ,
+      0 < w 1 ∧ w 1 < w 0 ∧ w 0 < 1 / lam ∧
+      w 0 * y₁ < w 1 * y₀ ∧
+      (∀ β₁ β₂ η : ℝ,
+        adamwStateStep β₁ β₂ η lam εa ⟨w, rmsGrad εn yStar w, vecSq (rmsGrad εn yStar w)⟩
+          (rmsGrad εn yStar w) = ⟨w, rmsGrad εn yStar w, vecSq (rmsGrad εn yStar w)⟩)) ∧
+    (∀ wL2 : Fin 2 → ℝ,
+      (∀ i, rmsGrad εn yStar wL2 i + lam * wL2 i = 0) →
+      wL2 0 * y₁ = wL2 1 * y₀)
+
+theorem zero_wd_rmsnormEps_no_aligned_fixed_point {εn c : ℝ} (hεn : 0 < εn) (hc : 0 < c) :
+    let yStar : Fin 2 → ℝ := ![1, 1]
+    let w : Fin 2 → ℝ := ![c, c]
+    vecDot w (rmsGrad εn yStar w) < 0
+
+theorem o45_adamw_rmsnorm_eps_witness :
+    let yStar : Fin 2 → ℝ := ![2, 1]
+    (∃ η : ℝ, 0 < η ∧
+      let Ecap := adamwObj (rmsLoss 1 yStar) (1 / 2) 1 0 + 1
+      let R := adamwBarrierRadius (1 / 2) 1 Ecap
+      let tr := adamwTraj (1 / 2) (3 / 4) η (1 / 2) 1 (rmsGrad 1 yStar) ⟨0, 0, 0⟩
+      R < 2 ∧
+      (∀ t i, |((tr t).w) i| < R) ∧
+      (∃ C : ℝ, 0 < C ∧ ∀ T : ℕ,
+        ∑ t ∈ Finset.range T,
+          vecNormSq (fun i => (1 / 2 : ℝ) * (tr t).w i + adamwShrink 1 (rmsGrad 1 yStar (tr t).w i)) ≤ C)) ∧
+    (∃ w : Fin 2 → ℝ,
+      0 < w 1 ∧ w 1 < w 0 ∧ w 0 < 2 ∧ w 0 < 2 * w 1 ∧
+      (∀ β₁ β₂ η : ℝ,
+        adamwStateStep β₁ β₂ η (1 / 2) 1 ⟨w, rmsGrad 1 yStar w, vecSq (rmsGrad 1 yStar w)⟩
+          (rmsGrad 1 yStar w) = ⟨w, rmsGrad 1 yStar w, vecSq (rmsGrad 1 yStar w)⟩)) ∧
+    (∀ wL2 : Fin 2 → ℝ,
+      (∀ i, rmsGrad 1 yStar wL2 i + (1 / 2 : ℝ) * wL2 i = 0) →
+      wL2 0 = 2 * wL2 1) ∧
+    (∀ c : ℝ, 0 < c → vecDot (![c, c] : Fin 2 → ℝ) (rmsGrad 1 (![1, 1] : Fin 2 → ℝ) ![c, c]) < 0)
+
+```
 
 ### `A43` — A43 (`A-3` | `A39 × A41`): — Multi-Token Self-Attention Transformer Pre-Norm vs. Post-Norm `RMSNorm_ε` Conditioning & PL Theory
 *File*: `TheoryLab/NNSubRiemannian/A43MultiTokenAttnPrePostNorm.lean` (1330 lines | 11 theorems, 11 lemmas, 12 defs)
@@ -557,266 +790,5 @@ theorem a43_multitoken_attn_pre_post_witness :
         ∑ ℓ : Fin L, frobNorm ((1 / (L : ℝ)) • ∑ i : Fin 2,
           outerVec (preNormAttnState (1 / 4) (1 / (L : ℝ)) B W X₀ L i - YStar i)
             (attnAvg (B ℓ) (rnSeq (1 / 4) (preNormAttnState (1 / 4) (1 / (L : ℝ)) B W X₀ ℓ.val)) i)) ^ 2)
-
-```
-
-### `M36` — M36 (`M-2` | `M05 × M31`): — Coercive Regularized-MSE Energy Bounds, ReLU Kink-Crossing Trajectories & Post-Crossing NFA Decay
-*File*: `TheoryLab/NNSubRiemannian/M36ReLUKinkAndCoerciveNFA.lean` (1656 lines | 12 theorems, 11 lemmas, 8 defs)
-
-```lean
-theorem regMSE_hasDerivAt_dissipation_subgrad {m d N : ℕ} (σ : ℝ → ℝ) (lam : ℝ)
-    (X : Matrix (Fin d) (Fin N) ℝ) (y : Fin N → ℝ)
-    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
-    {g : Fin m → Fin N → ℝ} {t : ℝ}
-    (ha : ∀ j, HasDerivAt (fun s => a s j)
-      (-lam * a t j + ∑ α : Fin N, (y α - nlEval σ (a t) (W t) X α) *
-        σ (nlPreAct (W t) X j α)) t)
-    (hW : ∀ j k, HasDerivAt (fun s => W s j k)
-      (-lam * W t j k +
-        nlHorizWG (a t) X g (fun α => y α - nlEval σ (a t) (W t) X α) j k) t)
-    (hσz : ∀ j α, HasDerivAt (fun s => σ (nlPreAct (W s) X j α))
-      (g j α * ∑ k : Fin d,
-        (-lam * W t j k +
-          nlHorizWG (a t) X g (fun β => y β - nlEval σ (a t) (W t) X β) j k) * X k α) t) :
-    let u : Fin N → ℝ := fun α => y α - nlEval σ (a t) (W t) X α
-    let adot : Fin m → ℝ := fun j =>
-      -lam * a t j + ∑ α : Fin N, u α * σ (nlPreAct (W t) X j α)
-    let Wdot : Matrix (Fin m) (Fin d) ℝ :=
-      Matrix.of fun j k => -lam * W t j k + nlHorizWG (a t) X g u j k
-    HasDerivAt (fun s => regMSE σ lam X y (a s) (W s))
-      (-(∑ j : Fin m, adot j ^ 2) - frobNorm Wdot ^ 2) t
-
-theorem regMSE_piecewise_nonincreasing {m d N : ℕ} (σ : ℝ → ℝ) (lam : ℝ)
-    (X : Matrix (Fin d) (Fin N) ℝ) (y : Fin N → ℝ)
-    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
-    {g : ℝ → Fin m → Fin N → ℝ} {S : Finset ℝ} {t₀ t₁ : ℝ}
-    (ht : t₀ ≤ t₁)
-    (hσ_cont : Continuous σ)
-    (ha_cont : ∀ j, ContinuousOn (fun s => a s j) (Set.Icc t₀ t₁))
-    (hW_cont : ∀ j k, ContinuousOn (fun s => W s j k) (Set.Icc t₀ t₁))
-    (ha : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ j,
-      HasDerivAt (fun s => a s j)
-        (-lam * a t j + ∑ α : Fin N, (y α - nlEval σ (a t) (W t) X α) *
-          σ (nlPreAct (W t) X j α)) t)
-    (hW : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ j k,
-      HasDerivAt (fun s => W s j k)
-        (-lam * W t j k +
-          nlHorizWG (a t) X (g t) (fun α => y α - nlEval σ (a t) (W t) X α) j k) t)
-    (hσz : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ j α,
-      HasDerivAt (fun s => σ (nlPreAct (W s) X j α))
-        (g t j α * ∑ k : Fin d,
-          (-lam * W t j k +
-            nlHorizWG (a t) X (g t) (fun β => y β - nlEval σ (a t) (W t) X β) j k) * X k α) t) :
-    regMSE σ lam X y (a t₁) (W t₁) ≤ regMSE σ lam X y (a t₀) (W t₀)
-
-theorem regMSE_coercive_weight_bounds {m d N : ℕ} (σ : ℝ → ℝ) {lam E₀ : ℝ} (hlam : 0 < lam)
-    (X : Matrix (Fin d) (Fin N) ℝ) (y : Fin N → ℝ)
-    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ)
-    (hE : regMSE σ lam X y a W ≤ E₀) :
-    let B : ℝ := Real.sqrt (2 * E₀ / lam)
-    (∑ j : Fin m, a j ^ 2) ≤ 2 * E₀ / lam ∧
-    frobNorm W ^ 2 ≤ 2 * E₀ / lam ∧
-    (∀ mask : Fin m → Bool,
-      frobNorm (Matrix.of fun j k => if mask j then W j k else 0) ≤ B) ∧
-    (∀ j α, |nlPreAct W X j α| ≤ B * Real.sqrt (∑ k : Fin d, X k α ^ 2))
-
-theorem coercive_smooth_nfa_agop_frob_bound {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
-    {lam E₀ L₁ L₂ X_max : ℝ} (hlam : 0 < lam) (hX : 0 ≤ X_max)
-    (X : Matrix (Fin d) (Fin N) ℝ) (y : Fin N → ℝ)
-    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ)
-    (hE : regMSE σ lam X y a W ≤ E₀)
-    (hσ' : Differentiable ℝ (deriv σ))
-    (h0 : deriv σ 0 = 1)
-    (hb1 : ∀ ξ : ℝ, |deriv σ ξ| ≤ L₁)
-    (hb2 : ∀ ξ : ℝ, |deriv (deriv σ) ξ| ≤ L₂)
-    (hXmax : ∀ α : Fin N, Real.sqrt (∑ k : Fin d, X k α ^ 2) ≤ X_max) :
-    let B2 : ℝ := 2 * E₀ / lam
-    frobNorm (featGram W * featGram W - nlAGOP σ a W X) ≤
-      B2 * (frobNorm (nlImbalance a W) + 2 * L₁ * L₂ * (Real.sqrt B2 * X_max) * B2)
-
-theorem imbalance_cross_pattern_hasDerivAt {m d N : ℕ} (σ : ℝ → ℝ) (lam : ℝ)
-    (X : Matrix (Fin d) (Fin N) ℝ)
-    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
-    {g : Fin m → Fin N → ℝ} {u : Fin N → ℝ} {t : ℝ} {j₁ j₂ : Fin m}
-    (hhom₁ : ∀ α : Fin N, σ (nlPreAct (W t) X j₁ α) = nlPreAct (W t) X j₁ α * g j₁ α)
-    (hhom₂ : ∀ α : Fin N, σ (nlPreAct (W t) X j₂ α) = nlPreAct (W t) X j₂ α * g j₂ α)
-    (ha₁ : HasDerivAt (fun s => a s j₁)
-      (-lam * a t j₁ + ∑ α : Fin N, u α * σ (nlPreAct (W t) X j₁ α)) t)
-    (ha₂ : HasDerivAt (fun s => a s j₂)
-      (-lam * a t j₂ + ∑ α : Fin N, u α * σ (nlPreAct (W t) X j₂ α)) t)
-    (hW₁ : ∀ k, HasDerivAt (fun s => W s j₁ k)
-      (-lam * W t j₁ k + nlHorizWG (a t) X g u j₁ k) t)
-    (hW₂ : ∀ k, HasDerivAt (fun s => W s j₂ k)
-      (-lam * W t j₂ k + nlHorizWG (a t) X g u j₂ k) t) :
-    HasDerivAt (fun s => nlImbalance (a s) (W s) j₁ j₂)
-      (-(2 * lam) * nlImbalance (a t) (W t) j₁ j₂ +
-        ∑ α : Fin N, u α * (g j₁ α - g j₂ α) *
-          (a t j₁ * nlPreAct (W t) X j₂ α - a t j₂ * nlPreAct (W t) X j₁ α)) t
-
-theorem shared_pattern_imbalance_wd_decay_Icc {m d N : ℕ} (σ : ℝ → ℝ) (lam : ℝ)
-    (X : Matrix (Fin d) (Fin N) ℝ)
-    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
-    {g : ℝ → Fin m → Fin N → ℝ} {u : ℝ → Fin N → ℝ} {S : Finset ℝ} {t₀ t₁ : ℝ}
-    {j₁ j₂ : Fin m} (ht : t₀ ≤ t₁)
-    (ha_cont : ∀ j, ContinuousOn (fun s => a s j) (Set.Icc t₀ t₁))
-    (hW_cont : ∀ j k, ContinuousOn (fun s => W s j k) (Set.Icc t₀ t₁))
-    (hhom₁ : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ α,
-      σ (nlPreAct (W t) X j₁ α) = nlPreAct (W t) X j₁ α * g t j₁ α)
-    (hhom₂ : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ α,
-      σ (nlPreAct (W t) X j₂ α) = nlPreAct (W t) X j₂ α * g t j₂ α)
-    (hshare : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ α, g t j₁ α = g t j₂ α)
-    (ha : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ j,
-      HasDerivAt (fun s => a s j)
-        (-lam * a t j + ∑ α : Fin N, u t α * σ (nlPreAct (W t) X j α)) t)
-    (hW : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ j k,
-      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizWG (a t) X (g t) (u t) j k) t) :
-    nlImbalance (a t₁) (W t₁) j₁ j₂ =
-      Real.exp (-(2 * lam) * (t₁ - t₀)) * nlImbalance (a t₀) (W t₀) j₁ j₂
-
-theorem relu_diagonal_balance_decay_across_kinks {m d N : ℕ} (lam : ℝ)
-    (X : Matrix (Fin d) (Fin N) ℝ)
-    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
-    {g : ℝ → Fin m → Fin N → ℝ} {u : ℝ → Fin N → ℝ} {S : Finset ℝ} {t₀ t₁ : ℝ}
-    {j : Fin m} (ht : t₀ ≤ t₁)
-    (ha_cont : ContinuousOn (fun s => a s j) (Set.Icc t₀ t₁))
-    (hW_cont : ∀ k, ContinuousOn (fun s => W s j k) (Set.Icc t₀ t₁))
-    (hrelu_g : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ α,
-      relu (nlPreAct (W t) X j α) = nlPreAct (W t) X j α * g t j α)
-    (ha : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S →
-      HasDerivAt (fun s => a s j)
-        (-lam * a t j + ∑ α : Fin N, u t α * relu (nlPreAct (W t) X j α)) t)
-    (hW : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ k,
-      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizWG (a t) X (g t) (u t) j k) t) :
-    nlImbalance (a t₁) (W t₁) j j =
-      Real.exp (-(2 * lam) * (t₁ - t₀)) * nlImbalance (a t₀) (W t₀) j j
-
-theorem dead_neuron_trapping_relu {m d N : ℕ} (lam : ℝ)
-    (X : Matrix (Fin d) (Fin N) ℝ)
-    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
-    {g : ℝ → Fin m → Fin N → ℝ} {u : ℝ → Fin N → ℝ} {S : Finset ℝ} {t₀ t₁ : ℝ}
-    {j : Fin m} (_ht : t₀ ≤ t₁)
-    (hinit : ∀ α : Fin N, nlPreAct (W t₀) X j α < 0)
-    (ha_cont : ContinuousOn (fun s => a s j) (Set.Icc t₀ t₁))
-    (hW_cont : ∀ k, ContinuousOn (fun s => W s j k) (Set.Icc t₀ t₁))
-    (hg_neg : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ α,
-      nlPreAct (W t) X j α < 0 → g t j α = 0)
-    (ha : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S →
-      HasDerivAt (fun s => a s j)
-        (-lam * a t j + ∑ α : Fin N, u t α * relu (nlPreAct (W t) X j α)) t)
-    (hW : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ k,
-      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizWG (a t) X (g t) (u t) j k) t) :
-    ∀ t ∈ Set.Icc t₀ t₁,
-      (∀ α : Fin N, nlPreAct (W t) X j α < 0) ∧
-      a t j = Real.exp (-lam * (t - t₀)) * a t₀ j ∧
-      (∀ k : Fin d, W t j k = Real.exp (-lam * (t - t₀)) * W t₀ j k)
-
-theorem coercive_post_crossing_mixed_nfa_decay {m d N : ℕ} (hN : 0 < N)
-    {lam : ℝ} (hlam : 0 < lam)
-    (X : Matrix (Fin d) (Fin N) ℝ) (y : Fin N → ℝ) (isActive : Fin m → Bool)
-    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
-    {g : ℝ → Fin m → Fin N → ℝ} {S : Finset ℝ} {t₀ t₁ : ℝ}
-    (ht₀ : 0 ≤ t₀) (ht₁ : t₀ ≤ t₁)
-    (ha_cont : ∀ j, ContinuousOn (fun s => a s j) (Set.Icc 0 t₁))
-    (hW_cont : ∀ j k, ContinuousOn (fun s => W s j k) (Set.Icc 0 t₁))
-    (hg_pos : ∀ t ∈ Set.Ioo 0 t₁, t ∉ S → ∀ j α,
-      0 < nlPreAct (W t) X j α → g t j α = 1)
-    (hg_neg : ∀ t ∈ Set.Ioo 0 t₁, t ∉ S → ∀ j α,
-      nlPreAct (W t) X j α < 0 → g t j α = 0)
-    (ha : ∀ t ∈ Set.Ioo 0 t₁, t ∉ S → ∀ j,
-      HasDerivAt (fun s => a s j)
-        (-lam * a t j + ∑ α : Fin N, (y α - nlEval relu (a t) (W t) X α) *
-          relu (nlPreAct (W t) X j α)) t)
-    (hW : ∀ t ∈ Set.Ioo 0 t₁, t ∉ S → ∀ j k,
-      HasDerivAt (fun s => W s j k)
-        (-lam * W t j k +
-          nlHorizWG (a t) X (g t) (fun α => y α - nlEval relu (a t) (W t) X α) j k) t)
-    (hσz : ∀ t ∈ Set.Ioo 0 t₁, t ∉ S → ∀ j α,
-      HasDerivAt (fun s => relu (nlPreAct (W s) X j α))
-        (g t j α * ∑ k : Fin d,
-          (-lam * W t j k +
-            nlHorizWG (a t) X (g t) (fun β => y β - nlEval relu (a t) (W t) X β) j k) * X k α) t)
-    (hact : ∀ j, isActive j = true → ∀ t ∈ Set.Icc t₀ t₁, ∀ α, 0 < nlPreAct (W t) X j α)
-    (hdead_init : ∀ j, isActive j = false → ∀ α, nlPreAct (W t₀) X j α < 0) :
-    let B2 : ℝ := 2 * regMSE relu lam X y (a 0) (W 0) / lam
-    let W_A : ℝ → Matrix (Fin m) (Fin d) ℝ :=
-      fun t => Matrix.of fun j k => if isActive j then W t j k else 0
-    let W_D0 : Matrix (Fin m) (Fin d) ℝ :=
-      Matrix.of fun j k => if isActive j then 0 else W t₀ j k
-    let C_A0 : Matrix (Fin m) (Fin m) ℝ :=
-      Matrix.of fun j₁ j₂ =>
-        if isActive j₁ && isActive j₂ then nlImbalance (a t₀) (W t₀) j₁ j₂ else 0
-    let G_D0 : Matrix (Fin d) (Fin d) ℝ := featGram W_D0
-    (∀ t ∈ Set.Icc t₀ t₁,
-      featGram (W t) * featGram (W t) - nlAGOP relu (a t) (W t) X =
-        Real.exp (-(2 * lam) * (t - t₀)) •
-          ((W_A t)ᵀ * C_A0 * W_A t + featGram (W_A t) * G_D0 + G_D0 * featGram (W_A t) +
-            Real.exp (-(2 * lam) * (t - t₀)) • (G_D0 * G_D0))) ∧
-    (∀ t ∈ Set.Icc t₀ t₁,
-      frobNorm (featGram (W t) * featGram (W t) - nlAGOP relu (a t) (W t) X) ≤
-        Real.exp (-(2 * lam) * (t - t₀)) *
-          (B2 * frobNorm C_A0 + 2 * B2 * frobNorm G_D0 + frobNorm G_D0 ^ 2))
-
-theorem relu_autonomous_kink_crossing_exact :
-    ∃ tstar : ℝ,
-      tstar ∈ Set.Ioo 0 (Real.log (3 / 2)) ∧
-      nlPreAct (kinkW tstar) kinkX 0 1 = 0 ∧
-      (∀ t : ℝ, 0 < nlPreAct (kinkW t) kinkX 0 0) ∧
-      (∀ t ∈ Set.Ico 0 tstar, nlPreAct (kinkW t) kinkX 0 1 < 0) ∧
-      (∀ t, tstar < t → 0 < nlPreAct (kinkW t) kinkX 0 1) ∧
-      (∀ t ∈ Set.Ico 0 tstar,
-        HasDerivAt (fun s => kinkA s 0)
-          (-1 * kinkA t 0 + ∑ α : Fin 2, (kinkY α - nlEval relu (kinkA t) (kinkW t) kinkX α) *
-            relu (nlPreAct (kinkW t) kinkX 0 α)) t ∧
-        ∀ k : Fin 2, HasDerivAt (fun s => kinkW s 0 k)
-          (-1 * kinkW t 0 k + nlHorizW relu (kinkA t) (kinkW t) kinkX
-            (fun α => kinkY α - nlEval relu (kinkA t) (kinkW t) kinkX α) 0 k) t) ∧
-      (∀ t : ℝ, nlImbalance (kinkA t) (kinkW t) 0 0 = (9 / 4 : ℝ) * Real.exp (-2 * t)) ∧
-      regMSE relu 1 kinkX kinkY (kinkA 0) (kinkW 0) = 181 / 8 ∧
-      regMSE relu 1 kinkX kinkY (kinkA tstar) (kinkW tstar) <
-        regMSE relu 1 kinkX kinkY (kinkA 0) (kinkW 0)
-
-theorem relu_post_crossing_positive_cone_invariance {tstar t₁ : ℝ}
-    (ht : tstar < t₁)
-    (hE_star : regMSE relu 1 kinkX kinkY (kinkA tstar) (kinkW tstar) ≤ 181 / 8)
-    {a : ℝ → Fin 1 → ℝ} {W : ℝ → Matrix (Fin 1) (Fin 2) ℝ}
-    (ha_init : a tstar = kinkA tstar)
-    (hW_init : W tstar = kinkW tstar)
-    (ha_cont : ContinuousOn (fun s => a s 0) (Set.Icc tstar t₁))
-    (hW_cont : ∀ k : Fin 2, ContinuousOn (fun s => W s 0 k) (Set.Icc tstar t₁))
-    (hlaunch : ∃ δ : ℝ, 0 < δ ∧ tstar + δ ≤ t₁ ∧
-      ∀ s ∈ Set.Ioo tstar (tstar + δ),
-        0 < a s 0 ∧ 0 < nlPreAct (W s) kinkX 0 0 ∧ 0 < nlPreAct (W s) kinkX 0 1)
-    (ha_ode : ∀ s ∈ Set.Ioo tstar t₁,
-      0 < nlPreAct (W s) kinkX 0 0 → 0 < nlPreAct (W s) kinkX 0 1 →
-      HasDerivAt (fun τ => a τ 0)
-        (-1 * a s 0 + ∑ α : Fin 2, (kinkY α - nlEval relu (a s) (W s) kinkX α) *
-          relu (nlPreAct (W s) kinkX 0 α)) s)
-    (hW_ode : ∀ s ∈ Set.Ioo tstar t₁,
-      0 < nlPreAct (W s) kinkX 0 0 → 0 < nlPreAct (W s) kinkX 0 1 →
-      ∀ k : Fin 2, HasDerivAt (fun τ => W τ 0 k)
-        (-1 * W s 0 k + nlHorizW relu (a s) (W s) kinkX
-          (fun α => kinkY α - nlEval relu (a s) (W s) kinkX α) 0 k) s) :
-    ∀ t ∈ Set.Ioc tstar t₁,
-      (0 < a t 0 ∧ 0 < nlPreAct (W t) kinkX 0 0 ∧ 0 < nlPreAct (W t) kinkX 0 1) ∧
-      featGram (W t) * featGram (W t) - nlAGOP relu (a t) (W t) kinkX =
-        Real.exp (-2 * (t - tstar)) • ((W t)ᵀ * nlImbalance (a tstar) (W tstar) * W t) ∧
-      frobNorm (featGram (W t) * featGram (W t) - nlAGOP relu (a t) (W t) kinkX) ≤
-        (181 / 4) * (9 / 4) * Real.exp (-2 * t)
-
-theorem relu_kink_offdiag_imbalance_generation_witness :
-    let X : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![0, 1]]
-    let a₀ : Fin 2 → ℝ := ![1, -2]
-    let W₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![1, -3 / 2], ![-1 / 2, 1]]
-    let u₀ : Fin 2 → ℝ := ![2, 2]
-    nlImbalance a₀ W₀ 0 1 = 0 ∧
-    (0 < nlPreAct W₀ X 0 0 ∧ nlPreAct W₀ X 0 1 < 0) ∧
-    (nlPreAct W₀ X 1 0 < 0 ∧ 0 < nlPreAct W₀ X 1 1) ∧
-    ∀ (a : ℝ → Fin 2 → ℝ) (W : ℝ → Matrix (Fin 2) (Fin 2) ℝ),
-      a 0 = a₀ → W 0 = W₀ →
-      (∀ j, HasDerivAt (fun s => a s j)
-        (-1 * a 0 j + ∑ α : Fin 2, u₀ α * relu (nlPreAct (W 0) X j α)) 0) →
-      (∀ j k, HasDerivAt (fun s => W s j k)
-        (-1 * W 0 j k + nlHorizW relu (a 0) (W 0) X u₀ j k) 0) →
-      HasDerivAt (fun s => nlImbalance (a s) (W s) 0 1) 4 0
 
 ```

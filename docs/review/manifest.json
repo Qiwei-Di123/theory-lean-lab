@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "866c90b",
-  "commit_date": "2026-12-30 18:47:17 +0000",
-  "generated_at": "2026-12-30 18:52 UTC",
+  "commit_sha": "edf0108",
+  "commit_date": "2026-12-30 19:29:47 +0000",
+  "generated_at": "2026-12-30 19:36 UTC",
   "integrity_passed": true,
-  "total_lean_files": 289,
-  "total_lines": 283838,
-  "total_theorems": 2000,
-  "total_lemmas": 1259,
+  "total_lean_files": 290,
+  "total_lines": 286293,
+  "total_theorems": 2016,
+  "total_lemmas": 1285,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 43,
-    "O": 44,
+    "O": 45,
     "D": 42,
     "M": 36
   },
   "recent_modules": [
+    {
+      "id": "O45",
+      "title": "O45 (`O-5` | `O40 × O42 × E04`): — Exact `AdamW` Implicit Regularizer, Global Nonlinear Stateful `(w_t, m_t, v_t)` Convergence — & Rotational Symmetry Breaking on Real `ε_n > 0` `R",
+      "theorems": 16,
+      "file": "TheoryLab/NNSubRiemannian/O45AdamWRmsNormEpsNonlinear.lean"
+    },
     {
       "id": "A43",
       "title": "A43 (`A-3` | `A39 × A41`): — Multi-Token Self-Attention Transformer Pre-Norm vs. Post-Norm `RMSNorm_ε` Conditioning & PL Theory",
@@ -71,26 +77,20 @@
       "title": "A41 (`A-3` | `A39 × M31`): — Trained Zero-Bias `tanh` + Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Finite-Step GD Trajectories",
       "theorems": 10,
       "file": "TheoryLab/NNSubRiemannian/A41TrainedTanhPrePostNormGD.lean"
-    },
-    {
-      "id": "M34",
-      "title": "M34 (`M-5` | `M29 × M31 × Support.BooleanFourierHypercontractivityAndArrow × Support.ProductAzuma`): — Fresh-Prompt-Per-Task Nonlinear Softmax Attention In-Context Retrieval & Full",
-      "theorems": 23,
-      "file": "TheoryLab/NNSubRiemannian/M34SoftmaxICLFreshPrompt.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 112.4,
-      "est_tokens": 32108
+      "size_kb": 110.2,
+      "est_tokens": 31558
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 60.5,
-      "est_tokens": 16623
+      "size_kb": 56.9,
+      "est_tokens": 15670
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,8 +101,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 238.1,
-      "est_tokens": 64320
+      "size_kb": 250.1,
+      "est_tokens": 67611
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1134.5,
-      "est_tokens": 308745
+      "size_kb": 1146.5,
+      "est_tokens": 312035
     }
   }
 }
