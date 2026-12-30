@@ -92,10 +92,11 @@ private lemma dotProduct_mulVec_sym {n : Type*} [Fintype n] {S : Matrix n n ℝ}
 
 private lemma frobNorm_smul_outer {d : ℕ} (c : ℝ) (hc : 0 ≤ c) (x : Fin d → ℝ) :
     frobNorm (c • outer x x) = c * dotProduct x x := by
-  unfold frobNorm
-  have hsum : ∑ i : Fin d, ∑ j : Fin d, ((c • outer x x) i j) ^ 2 =
+  unfold frobNorm frobInner
+  have hsum : ∑ i : Fin d, ∑ j : Fin d, (c • outer x x) i j * (c • outer x x) i j =
       (c * dotProduct x x) ^ 2 := by
-    have h1 : ∀ i j : Fin d, ((c • outer x x) i j) ^ 2 = c ^ 2 * ((x i * x i) * (x j * x j)) :=
+    have h1 : ∀ i j : Fin d, (c • outer x x) i j * (c • outer x x) i j =
+        c ^ 2 * ((x i * x i) * (x j * x j)) :=
       fun i j => by simp [outer, Matrix.smul_apply, smul_eq_mul]; ring
     simp_rw [h1, ← Finset.mul_sum, ← Finset.sum_mul]
     simp only [dotProduct]; ring
@@ -104,12 +105,12 @@ private lemma frobNorm_smul_outer {d : ℕ} (c : ℝ) (hc : 0 ≤ c) (x : Fin d 
 /-! ### 1. Full-Matrix High-D State-Dependent Curvature EoS -/
 
 /-- Coupled high-D EoS loss `L(x, S) = ½ xᵀ S x`. -/
-def highDimEosLoss {d : ℕ} (x : Fin d → ℝ) (S : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
+noncomputable def highDimEosLoss {d : ℕ} (x : Fin d → ℝ) (S : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
   (1 / 2 : ℝ) * dotProduct x (S.mulVec x)
 
 /-- One coupled discrete GD step on `L(x, S) = ½ xᵀ S x`:
 `x' = x - η S x`, `S' = S - (η / 2) x xᵀ`. -/
-def highDimEosStep {d : ℕ} (η : ℝ) (p : (Fin d → ℝ) × Matrix (Fin d) (Fin d) ℝ) :
+noncomputable def highDimEosStep {d : ℕ} (η : ℝ) (p : (Fin d → ℝ) × Matrix (Fin d) (Fin d) ℝ) :
     (Fin d → ℝ) × Matrix (Fin d) (Fin d) ℝ :=
   (p.1 - η • p.2.mulVec p.1, p.2 - (η / 2) • outer p.1 p.1)
 
@@ -148,8 +149,8 @@ theorem hasDerivAt_highDimEosLoss_x {d : ℕ} (x : Fin d → ℝ)
       (hasDerivAt_id' (0 : ℝ)).mul_const (S.mulVec x i)
     exact ((hasDerivAt_const (0 : ℝ) (highDimEosLoss x S)).add ht).congr_deriv (by ring)
   have h2 : HasDerivAt (fun t : ℝ => (1 / 2 : ℝ) * S i i * t ^ 2) 0 0 := by
-    have ht2 : HasDerivAt (fun t : ℝ => t ^ 2) (2 * (0 : ℝ) ^ 1) 0 := (hasDerivAt_id' (0 : ℝ)).pow 2
-    exact (ht2.const_mul ((1 / 2 : ℝ) * S i i)).congr_deriv (by ring)
+    have ht2 := ((hasDerivAt_id' (0 : ℝ)).pow 2).const_mul ((1 / 2 : ℝ) * S i i)
+    exact ht2.congr_deriv (by simp)
   exact (h1.add h2).congr_deriv (by ring)
 
 theorem hasDerivAt_highDimEosLoss_S {d : ℕ} (x : Fin d → ℝ)
@@ -224,7 +225,7 @@ theorem highDim_eos_sym_trace_and_energy_bounds {d : ℕ} {η : ℝ} (hη : 0 < 
     rw [hneg]
     have hfe : frobNorm (-((η / 2) • outer (p t).1 (p t).1)) =
         frobNorm ((η / 2) • outer (p t).1 (p t).1) := by
-      unfold frobNorm; simp [neg_sq]
+      unfold frobNorm frobInner; simp [Matrix.neg_apply, neg_mul_neg]
     rw [hfe, frobNorm_smul_outer (η / 2) (by linarith) (p t).1]
   have htele : ∀ T : ℕ, Matrix.trace (p T).2 =
       Matrix.trace S₀ - (η / 2) * ∑ t ∈ Finset.range T, dotProduct (p t).1 (p t).1 := by
@@ -354,7 +355,8 @@ theorem highDim_eos_rayleigh_and_crossing {d : ℕ} (hd : 0 < d) {η : ℝ} (hη
             have h2 : dotProduct (fun k => if k = i then (1 : ℝ) else 0)
                 ((p t).2.mulVec (fun k => if k = i then (1 : ℝ) else 0)) = (p t).2 i i := by
               simp [dotProduct, Matrix.mulVec]
-            linarith
+            rw [h1, mul_one, h2] at hi
+            exact hi
     have hstep_pos : 0 < (η / 2) * dotProduct x₀ x₀ := mul_pos (by positivity) hx₀
     obtain ⟨N, hN⟩ := exists_nat_gt ((Matrix.trace S₀ - (2 / η) * (d : ℝ)) /
       ((η / 2) * dotProduct x₀ x₀))
@@ -389,9 +391,12 @@ lemma rot2_orth_dot (θ : ℝ) (v : Fin 2 → ℝ) :
   have hpyth := Real.cos_sq_add_sin_sq θ
   nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
 
+/-- Explicit `2 × 2` diagonal matrix `diag(a, b)` with fixed `Matrix (Fin 2) (Fin 2) ℝ` type. -/
+def diag2 (a b : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := ![![a, 0], ![0, b]]
+
 /-- Rotating anisotropic curvature `H(t) = R(t ω) diag(λ₁, λ₂) R(t ω)ᵀ`. -/
 noncomputable def rotHess (ω lam₁ lam₂ : ℝ) (t : ℕ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  rot2 ((t : ℝ) * ω) * ![![lam₁, 0], ![0, lam₂]] * (rot2 ((t : ℝ) * ω))ᵀ
+  rot2 ((t : ℝ) * ω) * diag2 lam₁ lam₂ * (rot2 ((t : ℝ) * ω))ᵀ
 
 /-- GD trajectory `x_{t+1} = (I - η H(t)) x_t` under rotating curvature `rotHess`. -/
 noncomputable def rotGDIter (ω η lam₁ lam₂ : ℝ) (x₀ : Fin 2 → ℝ) : ℕ → Fin 2 → ℝ
@@ -401,7 +406,7 @@ noncomputable def rotGDIter (ω η lam₁ lam₂ : ℝ) (x₀ : Fin 2 → ℝ) :
 
 /-- Co-rotating monodromy matrix `M(ω, η, λ₁, λ₂) = R(-ω) diag(1 - η λ₁, 1 - η λ₂)`. -/
 noncomputable def monoMat (ω η lam₁ lam₂ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  rot2 (-ω) * ![![1 - η * lam₁, 0], ![0, 1 - η * lam₂]]
+  rot2 (-ω) * diag2 (1 - η * lam₁) (1 - η * lam₂)
 
 /-- **O39 Theorem 2a (Exact Isometric Co-Rotating Reduction)**:
 In the co-rotating frame `y_t = R(t ω)ᵀ x_t`, time-varying rotating-eigenbasis GD reduces
@@ -427,24 +432,24 @@ theorem rotating_gd_corotating_reduction (ω η lam₁ lam₂ : ℝ) (x₀ : Fin
             rw [rot2_mul]; congr 1; push_cast; ring
           have hcancel : rot2 (-((t : ℝ) * ω)) * rot2 ((t : ℝ) * ω) = 1 := by
             rw [rot2_mul, neg_add_cancel, rot2_zero]
-          have hD : (1 : Matrix (Fin 2) (Fin 2) ℝ) - η • (![![lam₁, 0], ![0, lam₂]] :
-              Matrix (Fin 2) (Fin 2) ℝ) = ![![1 - η * lam₁, 0], ![0, 1 - η * lam₂]] := by
-            ext i j; fin_cases i <;> fin_cases j <;> simp
+          have hD : (1 : Matrix (Fin 2) (Fin 2) ℝ) - η • diag2 lam₁ lam₂ =
+              diag2 (1 - η * lam₁) (1 - η * lam₂) := by
+            ext i j; fin_cases i <;> fin_cases j <;> simp [diag2]
           rw [h1, Matrix.mul_sub, Matrix.mul_one, Matrix.mul_smul]
           calc rot2 (-ω) * rot2 (-((t : ℝ) * ω)) -
                 η • (rot2 (-ω) * rot2 (-((t : ℝ) * ω)) *
-                  (rot2 ((t : ℝ) * ω) * ![![lam₁, 0], ![0, lam₂]] * rot2 (-((t : ℝ) * ω))))
+                  (rot2 ((t : ℝ) * ω) * diag2 lam₁ lam₂ * rot2 (-((t : ℝ) * ω))))
               = rot2 (-ω) * rot2 (-((t : ℝ) * ω)) -
                 η • (rot2 (-ω) * ((rot2 (-((t : ℝ) * ω)) * rot2 ((t : ℝ) * ω)) *
-                  ![![lam₁, 0], ![0, lam₂]]) * rot2 (-((t : ℝ) * ω))) := by
+                  diag2 lam₁ lam₂) * rot2 (-((t : ℝ) * ω))) := by
                   simp only [Matrix.mul_assoc]
             _ = rot2 (-ω) * (1 : Matrix (Fin 2) (Fin 2) ℝ) * rot2 (-((t : ℝ) * ω)) -
-                rot2 (-ω) * (η • ![![lam₁, 0], ![0, lam₂]]) * rot2 (-((t : ℝ) * ω)) := by
+                rot2 (-ω) * (η • diag2 lam₁ lam₂) * rot2 (-((t : ℝ) * ω)) := by
                   rw [hcancel, Matrix.one_mul, Matrix.mul_one, Matrix.mul_smul, Matrix.smul_mul]
-            _ = rot2 (-ω) * ((1 : Matrix (Fin 2) (Fin 2) ℝ) - η • ![![lam₁, 0], ![0, lam₂]]) *
+            _ = rot2 (-ω) * ((1 : Matrix (Fin 2) (Fin 2) ℝ) - η • diag2 lam₁ lam₂) *
                   rot2 (-((t : ℝ) * ω)) := by
                   rw [Matrix.mul_sub, Matrix.sub_mul]
-            _ = rot2 (-ω) * ![![1 - η * lam₁, 0], ![0, 1 - η * lam₂]] * rot2 (-((t : ℝ) * ω)) := by
+            _ = rot2 (-ω) * diag2 (1 - η * lam₁) (1 - η * lam₂) * rot2 (-((t : ℝ) * ω)) := by
                   rw [hD]
         change (rot2 (((t + 1 : ℕ) : ℝ) * ω))ᵀ.mulVec
             (((1 : Matrix (Fin 2) (Fin 2) ℝ) - η • rotHess ω lam₁ lam₂ t).mulVec (x t)) = _
@@ -474,7 +479,7 @@ theorem rotating_eos_quarter_turn_iff (η lam₁ lam₂ : ℝ) :
   have hM2 : M ^ 2 = -((1 - η * lam₁) * (1 - η * lam₂)) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
     rw [sq]
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [M, monoMat, rot2, Matrix.mul_apply, Fin.sum_univ_two,
+      simp [M, monoMat, diag2, rot2, Matrix.mul_apply, Fin.sum_univ_two,
         Real.cos_neg, Real.sin_neg, Real.cos_pi_div_two, Real.sin_pi_div_two] <;> ring
   have hM2k : ∀ k : ℕ, M ^ (2 * k) =
       (-((1 - η * lam₁) * (1 - η * lam₂))) ^ k • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
@@ -484,7 +489,8 @@ theorem rotating_eos_quarter_turn_iff (η lam₁ lam₂ : ℝ) :
       μ ^ (2 * k) * dotProduct x₀ x₀ := by
     intro x₀ k
     rw [(rotating_gd_corotating_reduction (Real.pi / 2) η lam₁ lam₂ x₀ (2 * k)).2,
-      hM2k k, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_smul, smul_dotProduct, smul_eq_mul]
+      hM2k k, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_smul, smul_dotProduct,
+      smul_eq_mul, smul_eq_mul]
     have hpow : (-((1 - η * lam₁) * (1 - η * lam₂))) ^ k *
         (-((1 - η * lam₁) * (1 - η * lam₂))) ^ k = μ ^ (2 * k) := by
       dsimp only [μ]
@@ -500,7 +506,7 @@ theorem rotating_eos_quarter_turn_iff (η lam₁ lam₂ : ℝ) :
       intro v
       have h1 : dotProduct (M.mulVec v) (M.mulVec v) =
           (1 - η * lam₁) ^ 2 * v 0 ^ 2 + (1 - η * lam₂) ^ 2 * v 1 ^ 2 := by
-        simp [M, monoMat, rot2, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
+        simp [M, monoMat, diag2, rot2, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
           Real.cos_neg, Real.sin_neg, Real.cos_pi_div_two, Real.sin_pi_div_two]; ring
       have hv : dotProduct v v = v 0 ^ 2 + v 1 ^ 2 := by
         simp [dotProduct, Fin.sum_univ_two]; ring
@@ -522,7 +528,9 @@ theorem rotating_eos_quarter_turn_iff (η lam₁ lam₂ : ℝ) :
               have h1 : 2 * (k + 1) = (2 * (k + 1) - 1) + 1 := by omega
               rw [h1, pow_succ]
               have hnn : 0 ≤ μ ^ (2 * (k + 1) - 1) := pow_nonneg (abs_nonneg _) _
-              nlinarith
+              calc μ ^ (2 * (k + 1) - 1) * μ ≤ μ ^ (2 * (k + 1) - 1) * 1 :=
+                    mul_le_mul_of_nonneg_left hμ.le hnn
+                _ = μ ^ (2 * (k + 1) - 1) := mul_one _
         have hx0_nn : 0 ≤ dotProduct x₀ x₀ := dotProduct_self_nn x₀
         calc μ ^ (2 * k) * dotProduct x₀ x₀
             ≤ μ ^ (2 * k - 1) * dotProduct x₀ x₀ := mul_le_mul_of_nonneg_right hpow_le hx0_nn
@@ -567,11 +575,14 @@ theorem rotating_eos_quarter_turn_iff (η lam₁ lam₂ : ℝ) :
         rw [neg_sq, ← sq_abs]; dsimp only [μ] at hμ; rw [hμ]; norm_num
       rw [hsq1, one_pow, one_smul]
     have hrot : rot2 (((4 * k : ℕ) : ℝ) * (Real.pi / 2)) = 1 := by
-      have heq : ((4 * k : ℕ) : ℝ) * (Real.pi / 2) = (k : ℝ) * (2 * Real.pi) := by
-        push_cast; ring
-      rw [heq]
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp [rot2, Real.cos_nat_mul_two_pi, Real.sin_nat_mul_two_pi]
+      induction k with
+      | zero => simpa using rot2_zero
+      | succ k ih =>
+          have heq : ((4 * (k + 1) : ℕ) : ℝ) * (Real.pi / 2) =
+              ((4 * k : ℕ) : ℝ) * (Real.pi / 2) + 2 * Real.pi := by push_cast; ring
+          rw [heq, ← rot2_mul, ih, Matrix.one_mul]
+          ext i j; fin_cases i <;> fin_cases j <;>
+            simp [rot2, Real.cos_two_pi, Real.sin_two_pi]
     rw [hrot, Matrix.transpose_one, Matrix.one_mulVec, hM4k, Matrix.one_mulVec] at hred
     exact hred
   · intro hμ x₀ hx₀
@@ -592,14 +603,15 @@ theorem rotating_eos_isotropic_invariant (ω η lam : ℝ) (x₀ : Fin 2 → ℝ
   have hM : monoMat ω η lam lam = (1 - η * lam) • rot2 (-ω) := by
     unfold monoMat
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [rot2, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+      simp [rot2, diag2, Matrix.mul_apply, Fin.sum_univ_two, Real.cos_neg, Real.sin_neg] <;> ring
   have hpow : ∀ n : ℕ, (monoMat ω η lam lam ^ n) = (1 - η * lam) ^ n • rot2 (-((n : ℝ) * ω)) := by
     intro n; induction n with
     | zero => simp [rot2_zero]
     | succ n ih =>
-        rw [pow_succ', hM, ih, Matrix.smul_mul, Matrix.mul_smul, smul_smul, rot2_mul, ← pow_succ']
+        rw [pow_succ', ih, hM, Matrix.smul_mul, Matrix.mul_smul, smul_smul, rot2_mul, ← pow_succ']
         congr 2; push_cast; ring
-  rw [hpow t, Matrix.smul_mulVec, dotProduct_smul, smul_dotProduct, smul_eq_mul, rot2_orth_dot]
+  rw [hpow t, Matrix.smul_mulVec, dotProduct_smul, smul_dotProduct,
+    smul_eq_mul, smul_eq_mul, rot2_orth_dot]
   rw [← mul_assoc, ← pow_add, show t + t = 2 * t by omega]
 
 /-- **O39 Theorem 2d (`κ = 2` Uniform +50% EoS Expansion With Zero Unstable Gap)**:
@@ -618,14 +630,14 @@ theorem rotating_eos_kappa2_uniform_expansion {η : ℝ} (hη0 : 0 < η) (hη_lt
     · nlinarith [sq_nonneg (η - 3 / 4)]
     · nlinarith
   refine ⟨hμ, (rotating_eos_quarter_turn_iff η 2 1).2.2.1 hμ, fun hη1 => ?_⟩
-  have h := (gd_quadratic_stability_trichotomy η 2 1 hη0 (by norm_num)).2.2 (by linarith)
-    (by norm_num)
-  exact h
+  exact (gd_quadratic_stability_trichotomy (η := η) (lam := 2) (x₀ := 1) hη0 (by norm_num)).2.2
+    (by linarith) (by norm_num)
 
 /-! ### 3. Arbitrary-`(d, r)` Bilinear Factorization High-D Imbalance Cancellation -/
 
 /-- Bilinear factorization loss `L(a, B) = ½ ‖B a - y‖₂²` (`a ∈ ℝ^r`, `B ∈ ℝ^{d×r}`). -/
-def bilinearLoss {d r : ℕ} (y : Fin d → ℝ) (a : Fin r → ℝ) (B : Matrix (Fin d) (Fin r) ℝ) : ℝ :=
+noncomputable def bilinearLoss {d r : ℕ} (y : Fin d → ℝ) (a : Fin r → ℝ)
+    (B : Matrix (Fin d) (Fin r) ℝ) : ℝ :=
   (1 / 2 : ℝ) * dotProduct (B.mulVec a - y) (B.mulVec a - y)
 
 /-- **O39 Theorem 3a (Exact `HasDerivAt` Gradients of `bilinearLoss`)**. -/
@@ -657,11 +669,10 @@ theorem hasDerivAt_bilinearLoss_a {d r : ℕ} (y : Fin d → ℝ) (a : Fin r →
     have ht := (hasDerivAt_id' (0 : ℝ)).mul_const (dotProduct e (B.mulVec ej))
     exact ((hasDerivAt_const (0 : ℝ) (bilinearLoss y a B)).add ht).congr_deriv (by ring)
   have h2 : HasDerivAt (fun t : ℝ => (1 / 2 : ℝ) * dotProduct (B.mulVec ej) (B.mulVec ej) * t ^ 2)
-      0 0 := by
-    have ht2 := (hasDerivAt_id' (0 : ℝ)).pow 2
-    exact (ht2.const_mul ((1 / 2 : ℝ) * dotProduct (B.mulVec ej) (B.mulVec ej))).congr_deriv
-      (by ring)
-  exact (h1.add h2).congr_deriv (by rw [hgrad]; ring)
+      0 0 :=
+    (((hasDerivAt_id' (0 : ℝ)).pow 2).const_mul
+      ((1 / 2 : ℝ) * dotProduct (B.mulVec ej) (B.mulVec ej))).congr_deriv (by simp)
+  exact (h1.add h2).congr_deriv (by rw [hgrad, add_zero])
 
 theorem hasDerivAt_bilinearLoss_B {d r : ℕ} (y : Fin d → ℝ) (a : Fin r → ℝ)
     (B : Matrix (Fin d) (Fin r) ℝ) (i : Fin d) (j : Fin r) :
@@ -688,11 +699,10 @@ theorem hasDerivAt_bilinearLoss_B {d r : ℕ} (y : Fin d → ℝ) (a : Fin r →
     have ht := (hasDerivAt_id' (0 : ℝ)).mul_const (dotProduct e (Eij.mulVec a))
     exact ((hasDerivAt_const (0 : ℝ) (bilinearLoss y a B)).add ht).congr_deriv (by ring)
   have h2 : HasDerivAt (fun t : ℝ => (1 / 2 : ℝ) * dotProduct (Eij.mulVec a) (Eij.mulVec a) * t ^ 2)
-      0 0 := by
-    have ht2 := (hasDerivAt_id' (0 : ℝ)).pow 2
-    exact (ht2.const_mul ((1 / 2 : ℝ) * dotProduct (Eij.mulVec a) (Eij.mulVec a))).congr_deriv
-      (by ring)
-  exact (h1.add h2).congr_deriv (by rw [hgrad]; ring)
+      0 0 :=
+    (((hasDerivAt_id' (0 : ℝ)).pow 2).const_mul
+      ((1 / 2 : ℝ) * dotProduct (Eij.mulVec a) (Eij.mulVec a))).congr_deriv (by simp)
+  exact (h1.add h2).congr_deriv (by rw [hgrad, add_zero])
 
 /-- **O39 Theorem 3b (Exact Arbitrary-`(d, r)` High-D Bilinear Imbalance Cancellation)**:
 Along discrete GD `a' = a - η Bᵀ e`, `B' = B - η (e ⊗ a)` (`e = B a - y`), all `O(η)` cross terms
@@ -754,7 +764,7 @@ theorem o39_highdim_eos_witness :
   have hbase := highDim_eos_sym_trace_and_energy_bounds (d := 2) (η := 1) (by norm_num)
     ![1, 0] S₀ hS₀_sym
   have hcross := (highDim_eos_rayleigh_and_crossing (d := 2) (by norm_num) (η := 1) (by norm_num)
-    ![1, 0] hx0 S₀ hS₀_sym).2.2.1
+    ![1, 0] hx0 S₀ hS₀_sym).2.2
   have hk2 := rotating_eos_kappa2_uniform_expansion (η := 5 / 4) (by norm_num) (by norm_num)
   refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, hk2.2.1 ![1, 0], hk2.2.2 (by norm_num)⟩, ⟨?_, ?_, ?_⟩, ?_⟩
   · intro h
@@ -769,7 +779,8 @@ theorem o39_highdim_eos_witness :
     rw [hp0] at ht
     simp [S₀, Matrix.trace, Matrix.diag, dotProduct, Fin.sum_univ_two] at ht
     linarith
-  · simpa using hcross
+  · obtain ⟨N, hN, _⟩ := hcross
+    exact ⟨N, by simpa [p] using hN⟩
   · have h := (rotating_eos_quarter_turn_iff (5 / 4) 2 1).2.1 ![1, 0] 1
     norm_num [dotProduct, Fin.sum_univ_two] at h ⊢
     exact h
