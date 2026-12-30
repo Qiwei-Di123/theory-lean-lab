@@ -1682,7 +1682,8 @@ theorem moe_joint_no_aux_collapse_and_extinction {E d : ℕ} (hE : 2 ≤ E)
               (by linarith [(hα_bd t e₀).2]))]
       _ ≤ (1 - ηw * (1 + lamW)) * |α t e₀ - (1 + lamW)⁻¹| + ηw * (1 - p t e₀) := by
           have h1 : 1 - α t e₀ ≤ 1 := by linarith [(hα_bd t e₀).1]
-          nlinarith only [h1, hηw, moeRouter_le_one' hEpos (traj t).1 e₀]
+          have h2 := mul_le_mul_of_nonneg_left h1 (mul_nonneg hηw.le (by linarith [moeRouter_le_one' hEpos (traj t).1 e₀]))
+          linarith
   have hw_win_lim : Tendsto (fun t => ∑ i : Fin d, ((traj t).2 e₀ i - (1 + lamW)⁻¹ * y e₀ i) ^ 2)
       atTop (nhds 0) := by
     have heq : (fun t => ∑ i : Fin d, ((traj t).2 e₀ i - (1 + lamW)⁻¹ * y e₀ i) ^ 2) =
