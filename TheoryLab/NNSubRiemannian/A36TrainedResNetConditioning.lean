@@ -961,6 +961,7 @@ non-commuting!) targets `Y` with `SpecLe (Y - 1) δ` (`0 ≤ δ ≤ 1/40`), and 
 3. Uniform-in-depth forward signal conditioning `(14/15) ‖v‖₂ ≤ ‖P_ℓ v‖₂ ≤ (16/15) ‖v‖₂`;
 4. Uniform-in-depth backward Jacobian conditioning `(14/15) ‖g‖₂ ≤ ‖S_ℓᵀ g‖₂ ≤ (16/15) ‖g‖₂`;
 5. Uniform-in-depth layer-gradient norm balance `‖G_{k₁}‖_F² ≤ (8/7)⁴ ‖G_{k₂}‖_F²`. -/
+set_option maxHeartbeats 800000 in
 theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L)
     {α δ s : ℝ} (hα : 0 < α) (hδ0 : 0 ≤ δ) (hδ : δ ≤ 1 / 40) (hs0 : 0 < s) (hs : s ≤ 1 / 2)
     (Y : Matrix (Fin d) (Fin d) ℝ) (hY : SpecLe (Y - 1) δ) :
@@ -1119,17 +1120,17 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
               smul_smul]
             congr 1; field_simp [hLne]
           have hlin : partialLinear A Δ L le_rfl =
-              -(s / (L : ℝ)) • ∑ k : Fin L,
+              -((s / (L : ℝ)) • ∑ k : Fin L,
                 suffixProd (L := L) (dims := fun _ => d) A (k.val + 1) k.isLt *
                   (suffixProd (L := L) (dims := fun _ => d) A (k.val + 1) k.isLt)ᵀ * E *
                   (prefixProd (L := L) (dims := fun _ => d) A k.val (Nat.le_of_lt k.isLt))ᵀ *
-                  prefixProd (L := L) (dims := fun _ => d) A k.val (Nat.le_of_lt k.isLt) := by
+                  prefixProd (L := L) (dims := fun _ => d) A k.val (Nat.le_of_lt k.isLt)) := by
             rw [partialLinear_top_eq_deepDRealize, deepDRealize]
             simp only [Δ, deepHorizStep, Matrix.mul_smul, Matrix.smul_mul, ← Finset.smul_sum,
-              Matrix.mul_assoc]
+              neg_smul, Matrix.mul_assoc]
           have hT1_eq : T1 = s • E + partialLinear A Δ L le_rfl := by
-            rw [hlin]; simp only [T1, Finset.sum_sub_distrib, smul_sub, hsumE, neg_smul,
-              Matrix.mul_assoc, sub_eq_add_neg]; abel
+            rw [hlin, ← sub_eq_add_neg]
+            simp only [T1, Finset.sum_sub_distrib, smul_sub, hsumE]
           rw [hRnext, hT1_eq]; simp only [T2, E, ← hRcurr]
           rw [sub_smul, one_smul]; abel
         -- Shared numerical bounds on `T1` and `T2` coefficients
@@ -1319,17 +1320,29 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
                 mul_le_mul_of_nonneg_right hstep1 hsd_nn
               have hstep3 := mul_le_mul_of_nonneg_right hstep2 (sq_nonneg (1 + ε))
               exact hstep3.trans hT2_coeff
-            exact hraw.trans (by
-              rw [mul_assoc]
-              exact (mul_le_mul_of_nonneg_right hfac
-                (mul_nonneg hs0.le (frobNorm_nonneg E))).trans_eq (by ring))
-          have htri := le_trans (frobNorm_add_le _ _)
-            (add_le_add (le_trans (frobNorm_add_le _ _) (add_le_add h1.le hT1)) hT2)
+            have hmul := mul_le_mul_of_nonneg_right hfac
+              (mul_nonneg hs0.le (frobNorm_nonneg E))
+            calc frobNorm T2
+                ≤ ((1 / 2 : ℝ) * (1 + r / (L : ℝ) + b) ^ L * (s * (1 + ε) ^ 2 * δ) *
+                    (1 + ε) ^ 2) * (s * frobNorm E) := by
+                      rw [← mul_assoc]; exact hraw
+              _ ≤ (1 / 100 : ℝ) * (s * frobNorm E) := hmul
+              _ = s * (1 / 100) * frobNorm E := by ring
+          have htri : frobNorm ((1 - s) • E + T1 + T2) ≤
+              (1 - s) * frobNorm E + s * (1 / 3) * frobNorm E + s * (1 / 100) * frobNorm E :=
+            calc frobNorm ((1 - s) • E + T1 + T2)
+                ≤ frobNorm ((1 - s) • E + T1) + frobNorm T2 := frobNorm_add_le _ _
+              _ ≤ (frobNorm ((1 - s) • E) + frobNorm T1) + frobNorm T2 :=
+                    add_le_add (frobNorm_add_le _ _) le_rfl
+              _ ≤ (1 - s) * frobNorm E + s * (1 / 3) * frobNorm E + s * (1 / 100) * frobNorm E := by
+                    rw [h1]; linarith only [hT1, hT2]
           have hse : 0 ≤ s * frobNorm E := mul_nonneg hs0.le (frobNorm_nonneg E)
-          rw [pow_succ]; dsimp only [ρ] at *
           have hcomb : (1 - s) * frobNorm E + s * (1 / 3) * frobNorm E + s * (1 / 100) * frobNorm E ≤
-              (1 - s / 2) * frobNorm E := by linarith only [hse]
-          exact htri.trans (hcomb.trans (mul_le_mul_of_nonneg_left hEf hρ0.le |>.trans_eq (by ring)))
+              ρ * frobNorm E := by dsimp only [ρ]; linarith only [hse]
+          calc frobNorm ((1 - s) • E + T1 + T2)
+              ≤ ρ * frobNorm E := htri.trans hcomb
+            _ ≤ ρ * (ρ ^ t * frobNorm (1 - Y)) := mul_le_mul_of_nonneg_left hEf hρ0.le
+            _ = ρ ^ (t + 1) * frobNorm (1 - Y) := by rw [pow_succ]; ring
         · -- Telescoping residual weight bound
           intro k
           rw [hWnext k]
