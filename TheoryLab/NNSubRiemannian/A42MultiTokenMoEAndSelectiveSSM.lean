@@ -261,7 +261,7 @@ theorem hasDerivAt_mtMoeTaskLoss_router {N E d : ℕ} (hE : 0 < E)
             refine Finset.sum_congr rfl fun e _ => ?_
             by_cases he : e = e₀ <;> simp [he] <;> ring
       _ = mtMoeProb R x i e₀ * (dotProduct (W e₀) (x i) - mtMoePred R W x i) * x i k₀ := by
-            simp [mtMoePred]; ring
+            simp only [mtMoePred, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]; ring
   have hsum : HasDerivAt
       (fun t : ℝ => ∑ i : Fin N,
         (mtMoePred (Function.update R e₀ (Function.update (R e₀) k₀ t)) W x i - y i) ^ 2)
@@ -326,6 +326,12 @@ theorem hasDerivAt_mtMoeBatchAuxLoss_router {N E d : ℕ} (hE : 0 < E)
           (dotProduct (Function.update (R e₀) k₀ (R e₀ k₀)) (x i)) := by rwa [hval]
       exact (hd2'.comp (R e₀ k₀) hd1).congr_deriv rfl
     exact (HasDerivAt.fun_sum fun i _ => hprob i).const_mul (N : ℝ)⁻¹
+  have hfn : (fun t : ℝ => (2 : ℝ)⁻¹ *
+        mtMoeBatchAuxLoss (Function.update R e₀ (Function.update (R e₀) k₀ t)) x) =
+      fun t : ℝ => (2 : ℝ)⁻¹ * (E : ℝ) *
+        ∑ e : Fin E, (mtMoeAvgLoad (Function.update R e₀ (Function.update (R e₀) k₀ t)) x e) ^ 2 :=
+    funext fun t => by unfold mtMoeBatchAuxLoss moeAuxLoss; simp_rw [← sq]; ring
+  rw [hfn]
   have hsum := HasDerivAt.fun_sum (u := Finset.univ) fun e _ => (hload e).pow 2
   have hupd : Function.update R e₀ (Function.update (R e₀) k₀ (R e₀ k₀)) = R := by simp
   refine (hsum.const_mul ((2 : ℝ)⁻¹ * (E : ℝ))).congr_deriv ?_
@@ -618,11 +624,12 @@ theorem moe2_zero_wd_global_exp_conv {η β₀ w₀ : ℝ}
         obtain ⟨hr'_nn0, hr'_step⟩ :=
           moe2_zero_wd_step_alg hτ₀_pos hτk_ge hτk_lt1 hsk_nn hsk_le1 hwk_nn hwk_le
             hWmax_ge1 hrk_nn hη_pos hη_ub ht_ge ht_up
+        have hassoc : q.2 + η * (rk * τk) = q.2 + η * rk * τk := by ring
         have hr'_nn : 0 ≤ 1 - Real.tanh (q.1 + η * rk * q.2 * sk) * (q.2 + η * (rk * τk - 0 * q.2)) := by
-          simpa only [zero_mul, sub_zero] using hr'_nn0
+          simp only [zero_mul, sub_zero, hassoc]; exact hr'_nn0
         have hr'_le : 1 - Real.tanh (q.1 + η * rk * q.2 * sk) * (q.2 + η * (rk * τk - 0 * q.2)) ≤
             (1 - η * τ₀ ^ 2) ^ (k + 1) * (1 - τ₀ * w₀) := by
-          simp only [zero_mul, sub_zero]
+          simp only [zero_mul, sub_zero, hassoc]
           calc 1 - Real.tanh (q.1 + η * rk * q.2 * sk) * (q.2 + η * rk * τk)
               ≤ (1 - η * τ₀ ^ 2) * rk := hr'_step
             _ ≤ (1 - η * τ₀ ^ 2) * ((1 - η * τ₀ ^ 2) ^ k * (1 - τ₀ * w₀)) :=
@@ -723,17 +730,22 @@ private lemma moe2_wd_step_alg {τk sk q2 τ' lamW η : ℝ}
           _ ≤ (η * (lamW / 2)) * ((16 / 9) * (49 / 256)) :=
               mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcase.le hη_pos.le) (by positivity)
           _ = (49 / 288 : ℝ) * η * lamW := by ring
+      have hηlam_nn : 0 ≤ η * lamW := mul_nonneg hη_pos.le hlam0.le
       have hneg_term : τk * w' ≤ τk * q2 - (9 / 32 : ℝ) * η * lamW := by
-        have h1 : τk * (-(3 / 8 : ℝ) * η * lamW) ≤ (3 / 4 : ℝ) * (-(3 / 8 : ℝ) * η * lamW) := by
-          have : 0 ≤ η * lamW := by positivity
-          nlinarith
-        dsimp only [w']
         have hmul := mul_le_mul_of_nonneg_left hδw_neg (by linarith : 0 ≤ τk)
+        have h1 : τk * (-(3 / 8 : ℝ) * η * lamW) ≤ -(9 / 32 : ℝ) * η * lamW := by
+          have := mul_le_mul_of_nonneg_right hτk_lo.le hηlam_nn
+          linarith
+        calc τk * w' = τk * q2 + τk * (η * (rk * τk - lamW * q2)) := by dsimp only [w']; ring
+          _ ≤ τk * q2 + τk * (-(3 / 8 : ℝ) * η * lamW) := add_le_add_left hmul _
+          _ ≤ τk * q2 - (9 / 32 : ℝ) * η * lamW := by linarith [h1]
+      have h49 : (49 / 288 : ℝ) * η * lamW ≤ (9 / 32 : ℝ) * η * lamW := by
+        have := mul_le_mul_of_nonneg_right (by norm_num : (49 / 288 : ℝ) ≤ 9 / 32) hηlam_nn
         linarith
-      have hηlam_nn : 0 ≤ η * lamW := by positivity
       have hcomb : τ' * w' ≤ τk * q2 := by
-        have hstep := hpos_term
-        linarith [hprod, hcross, hstep, hneg_term, hηlam_nn]
+        have hmd : (τk + η * rk * q2 * sk * sk) * w' = τk * w' + (η * rk * q2 * sk * sk) * w' := by
+          ring
+        linarith [hprod, hmd, hcross, hpos_term, hneg_term, h49]
       dsimp only [rk] at hrk_lo ⊢
       linarith
   have hw'_hi : w' ≤ 4 / 3 := by nlinarith
@@ -798,7 +810,7 @@ theorem moe2_with_wd_hard_routing_emergence {η lamW β₀ w₀ : ℝ}
             have : Real.exp (-q.1) ≤ Real.exp q.1 := Real.exp_le_exp.mpr (by linarith)
             linarith
           have hexp_sq : Real.exp (-(2 * q.1)) = (Real.exp q.1)⁻¹ ^ 2 := by
-            rw [inv_pow, ← Real.exp_nat_mul, ← Real.exp_neg]; congr 1; push_cast; ring
+            rw [inv_pow, ← Real.exp_nat_mul, ← Real.exp_neg]; congr 1; push_cast
           rw [hexp_sq]
           exact pow_le_pow_left₀ (by positivity) (inv_anti₀ (Real.cosh_pos _) hcosh_le) 2
         have hδβ_ge : (η * lamW / 8) * Real.exp (-(2 * q.1)) ≤ η * rk * q.2 * sk := by
@@ -836,6 +848,7 @@ theorem moe2_with_wd_hard_routing_emergence {η lamW β₀ w₀ : ℝ}
     have hmul : Real.exp (-p.1) * Real.exp (2 * p.1) = Real.exp p.1 := by
       rw [← Real.exp_add]; congr 1; ring
     field_simp [hpos.ne', hpos2.ne']
+    rw [mul_comm p.1 2]
     calc Real.exp p.1 * (Real.exp (2 * p.1) + 1)
         = Real.exp p.1 * Real.exp (2 * p.1) + Real.exp (-p.1) * Real.exp (2 * p.1) := by
             rw [hmul]; ring
@@ -907,7 +920,7 @@ private lemma bExp_linear_sq {m : ℕ} (c : Fin m → ℝ) :
           refine Finset.sum_congr rfl fun x _ => by ring
     _ = ∑ i : Fin m, c i ^ 2 := by
           refine Finset.sum_congr rfl fun i _ => ?_
-          simp_rw [horth i]; simp; rw [sq]
+          simp_rw [horth i]; simp; exact (sq (c i)).symm
 
 /-- Exact closed form `L_LTI(T, a, b) = (b a^T - 1)² + b² ∑_{k<T} a^{2k}`. -/
 theorem ltiCopyLoss_exact (T : ℕ) (a b : ℝ) :
@@ -1262,7 +1275,7 @@ theorem sel_ssm_gd_global_convergence (T : ℕ) (hT : 1 ≤ T) {η α₀ : ℝ}
 1. Dense linear predictor has exact conflict floor `≥ 1/2` on `switchX, switchY`, while symmetric
    2-expert input-dependent MoE auto-balances `L_aux = 1` identically, achieves global exponential
    convergence `L_t ≤ (1 - 9/256)^{2t} L₀` at `lamW = 0, η = 1/16, (β₀, w₀) = (1, 1/2)`, and
-   under WD `lamW = 1/4, η = 1/64` drives emergent hard routing `p_0(+1) ≥ 1 - (e² + t/256)⁻¹ → 1`!
+   under WD `lamW = 1/4, η = 1/64` drives emergent hard routing `p_0(+1) ≥ 1 - (e² + t/1024)⁻¹ → 1`!
 2. For copy-with-distractors horizon `T = 10`, EVERY stable LTI SSM (`|a| ≤ 1`) collapses to
    `L_LTI ≥ 10/11`, while input-dependent selective-SSM stays `|h_t| ≤ 1` globally, achieves strict
    descent at every step from `α₀ = 0, η = 1`, and beats `1/2 < 10/11` explicitly once `t ≥ 480000`
@@ -1277,7 +1290,7 @@ theorem a42_mtmoe_and_selssm_witness :
         (1 - (9 / 256 : ℝ)) ^ (2 * t) * ((2 : ℝ)⁻¹ * (Real.tanh 1 * (1 / 2) - 1) ^ 2)) ∧
     (∀ t : ℕ,
       let p := (moe2Step (1 / 64) (1 / 4))^[t] (1, 1 / 2)
-      1 - (Real.exp 2 + (t : ℝ) / 256)⁻¹ ≤ moeRouter ![p.1, -p.1] 0) ∧
+      1 - (Real.exp 2 + (t : ℝ) / 1024)⁻¹ ≤ moeRouter ![p.1, -p.1] 0) ∧
     (∀ a b : ℝ, |a| ≤ 1 → (10 / 11 : ℝ) ≤ ltiCopyLoss 10 a b) ∧
     (∀ t : ℕ,
       let α := (selStep 10 1)^[t] 0
@@ -1305,7 +1318,7 @@ theorem a42_mtmoe_and_selssm_witness :
       (by norm_num) (by norm_num) t
     have h := hres.2.2.2.2.2
     have heq : Real.exp (2 * (1 : ℝ)) + ((1 / 64 : ℝ) * (1 / 4 : ℝ) / 4) * (t : ℝ) =
-        Real.exp 2 + (t : ℝ) / 256 := by rw [mul_one]; ring
+        Real.exp 2 + (t : ℝ) / 1024 := by rw [mul_one]; ring
     rwa [heq] at h
   · intro a b ha
     have := lti_stable_copy_loss_lower 10 a b ha
