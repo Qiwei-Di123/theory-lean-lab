@@ -589,10 +589,10 @@ theorem norm_rmsNormEps_taylor_rem_le {d : ℕ} {ε c₀ : ℝ} (hd : 0 < d) (h�
     rw [real_inner_self_eq_norm_sq]
     have hs : Real.sqrt (‖h‖ ^ 2 + (d : ℝ) * ε) = Real.sqrt (d : ℝ) * r0 := by
       rw [← Real.sqrt_mul hd_pos.le]; congr 1; field_simp [hd_pos.ne']
-    have hs3 : (Real.sqrt (‖h‖ ^ 2 + (d : ℝ) * ε)) ^ 3 = (d : ℝ) * Real.sqrt (d : ℝ) * r0 ^ 3 := by
-      rw [hs, mul_pow, show Real.sqrt (d : ℝ) ^ 3 = (d : ℝ) * Real.sqrt (d : ℝ) by
-        rw [pow_succ, Real.sq_sqrt hd_pos.le]]
-    rw [hs3, hs]
+    have hden_eq : ‖h‖ ^ 2 + (d : ℝ) * ε = (d : ℝ) * r0 ^ 2 := by
+      rw [show r0 ^ 2 = ‖h‖ ^ 2 / (d : ℝ) + ε from Real.sq_sqrt (by positivity)]
+      field_simp [hd_pos.ne']
+    rw [hs, hden_eq]
     ext i
     simp only [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
     field_simp [(Real.sqrt_pos.mpr hd_pos).ne', hd_pos.ne', hr0_pos.ne']
@@ -730,8 +730,12 @@ theorem norm_rmsNormEps_taylor_rem_le {d : ℕ} {ε c₀ : ℝ} (hd : 0 < d) (h�
   rw [hrem_eq, add_smul]
   calc ‖(-(δr / (r1 * r0))) • w + (((r0' - δr) / r0 ^ 2) • h + (δr ^ 2 / (r1 * r0 ^ 2)) • h)‖
       ≤ ‖(-(δr / (r1 * r0))) • w‖ + (‖((r0' - δr) / r0 ^ 2) • h‖ + ‖(δr ^ 2 / (r1 * r0 ^ 2)) • h‖) :=
-        (norm_add_le _ _).trans (add_le_add_left (norm_add_le _ _) _)
-    _ ≤ (3 / ((c₀ + ε) * Real.sqrt (d : ℝ))) * ‖w‖ ^ 2 := by linarith
+        (norm_add_le _ _).trans (add_le_add le_rfl (norm_add_le _ _))
+    _ ≤ (1 / ((c₀ + ε) * Real.sqrt (d : ℝ))) * ‖w‖ ^ 2 +
+          ((1 / ((c₀ + ε) * Real.sqrt (d : ℝ))) * ‖w‖ ^ 2 +
+            (1 / ((c₀ + ε) * Real.sqrt (d : ℝ))) * ‖w‖ ^ 2) :=
+        add_le_add hT1 (add_le_add hT2 hT3)
+    _ = (3 / ((c₀ + ε) * Real.sqrt (d : ℝ))) * ‖w‖ ^ 2 := by ring
 
 /-! ### 3. Post-Norm `RMSNorm_ε` + Zero-Bias `tanh` Trained GD Exponential Freezing -/
 
@@ -1024,10 +1028,11 @@ private lemma postNorm_tanh_saturated_step (x : Euc 2) (A : Matrix (Fin 2) (Fin 
     have h0h : z 0 ^ 2 ≤ (1881 / 100 : ℝ) ^ 2 := pow_le_pow_left₀ (by linarith [hz0.1]) hz0.2 2
     have h1l : (1339 / 100 : ℝ) ^ 2 ≤ z 1 ^ 2 := pow_le_pow_left₀ (by norm_num) hz1.1 2
     have h1h : z 1 ^ 2 ≤ (1881 / 100 : ℝ) ^ 2 := pow_le_pow_left₀ (by linarith [hz1.1]) hz1.2 2
+    have hi_cases : i = 0 ∨ i = 1 := by fin_cases i <;> simp
     have hsq_lo : ((4 : ℝ) / 5) ^ 2 * (z 0 ^ 2 + z 1 ^ 2 + 1 / 2) ≤ 2 * z i ^ 2 := by
-      fin_cases i <;> linarith
+      rcases hi_cases with rfl | rfl <;> linarith
     have hsq_hi : 2 * z i ^ 2 ≤ ((6 : ℝ) / 5) ^ 2 * (z 0 ^ 2 + z 1 ^ 2 + 1 / 2) := by
-      fin_cases i <;> linarith
+      rcases hi_cases with rfl | rfl <;> linarith
     have hz_i_nn : 0 ≤ z i := by linarith [(hz_bd i).1]
     constructor
     · rw [le_div_iff₀ hsp]
@@ -1440,6 +1445,7 @@ private lemma inner_lin_eq_sum_frobInner_grad {d L : ℕ} (ε : ℝ) (x₀ yStar
   dsimp only [F, DF, preNormTanhState]
   refine Finset.sum_congr rfl fun p _ => by ring
 
+set_option maxHeartbeats 600000 in
 /-- **End-to-End Global Geometric GD Convergence for Pre-Norm `RMSNorm_ε` (`α = 1/L`) +
 Zero-Bias `tanh` (ALL `d ≥ 1`, ALL `L ≥ 1`, ALL `t : ℕ`, NO Projection or Weight Decay!)**:
 Starting from `W₀ = 0` with depth-scaled learning rate `η = η₀ * L` and `L`-independent target
@@ -1563,9 +1569,9 @@ theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
     let eseq := fun ℓ => dseq ℓ - lin ℓ
     have hnorm_sq_h : ∀ k ≤ L, c₀ * (d : ℝ) ≤ ‖h k‖ ^ 2 ∧ c₀ * (d : ℝ) ≤ ‖h' k‖ ^ 2 := fun k hk => by
       constructor
-      · have := pow_le_pow_left₀ (by positivity) (hbal.1 k hk) 2
+      · have := pow_le_pow_left₀ (mul_nonneg (by linarith) (Real.sqrt_nonneg _)) (hbal.1 k hk) 2
         rw [mul_pow, Real.sq_sqrt hd_pos.le] at this; exact this
-      · have := pow_le_pow_left₀ (by positivity) (hbal'.1 k hk) 2
+      · have := pow_le_pow_left₀ (mul_nonneg (by linarith) (Real.sqrt_nonneg _)) (hbal'.1 k hk) 2
         rw [mul_pow, Real.sq_sqrt hd_pos.le] at this; exact this
     have hd_bd : ∀ ℓ ≤ L, ‖dseq ℓ‖ ≤ Real.exp (2 * γ) * Real.sqrt (d : ℝ) * s := by
       have hrec : ∀ k ≤ L, ‖dseq k‖ ≤ (1 + 2 * γ / (L : ℝ)) ^ k *
@@ -1608,22 +1614,22 @@ theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
               _ = ‖dseq m‖ + (1 / (L : ℝ)) * ‖_ + _‖ := by
                   rw [norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos one_pos hL_pos)]
               _ ≤ ‖dseq m‖ + (1 / (L : ℝ)) * (Real.sqrt (d : ℝ) * s + 2 * γ * ‖dseq m‖) :=
-                  add_le_add_left (mul_le_mul_of_nonneg_left
-                    ((norm_add_le _ _).trans (add_le_add h1 h2)) (by positivity)) _
+                  add_le_add le_rfl (mul_le_mul_of_nonneg_left
+                    ((norm_add_le _ _).trans (add_le_add h1 h2)) (by positivity))
               _ = (1 + 2 * γ / (L : ℝ)) * ‖dseq m‖ + (1 / (L : ℝ)) * (Real.sqrt (d : ℝ) * s) := by ring
           have h1_le_pow : (1 : ℝ) ≤ (1 + 2 * γ / (L : ℝ)) ^ (m + 1) :=
-            one_le_pow₀ (by positivity)
+            one_le_pow₀ (by linarith [show 0 ≤ 2 * γ / (L : ℝ) by positivity])
           calc ‖dseq (m + 1)‖
               ≤ (1 + 2 * γ / (L : ℝ)) * ((1 + 2 * γ / (L : ℝ)) ^ m *
                   (((m : ℝ) / (L : ℝ)) * Real.sqrt (d : ℝ) * s)) +
                   (1 / (L : ℝ)) * (Real.sqrt (d : ℝ) * s) :=
-                hstep_n.trans (add_le_add_right
-                  (mul_le_mul_of_nonneg_left (ih hm.le) (by positivity)) _)
+                hstep_n.trans (add_le_add
+                  (mul_le_mul_of_nonneg_left (ih hm.le) (by positivity)) le_rfl)
             _ = (1 + 2 * γ / (L : ℝ)) ^ (m + 1) * (((m : ℝ) / (L : ℝ)) * Real.sqrt (d : ℝ) * s) +
                   1 * ((1 / (L : ℝ)) * (Real.sqrt (d : ℝ) * s)) := by rw [pow_succ']; ring
             _ ≤ (1 + 2 * γ / (L : ℝ)) ^ (m + 1) * (((m : ℝ) / (L : ℝ)) * Real.sqrt (d : ℝ) * s) +
                   (1 + 2 * γ / (L : ℝ)) ^ (m + 1) * ((1 / (L : ℝ)) * (Real.sqrt (d : ℝ) * s)) :=
-                add_le_add_left (mul_le_mul_of_nonneg_right h1_le_pow (by positivity)) _
+                add_le_add le_rfl (mul_le_mul_of_nonneg_right h1_le_pow (by positivity))
             _ = (1 + 2 * γ / (L : ℝ)) ^ (m + 1) *
                   ((((m + 1 : ℕ) : ℝ) / (L : ℝ)) * Real.sqrt (d : ℝ) * s) := by push_cast; ring
       intro ℓ hℓ
@@ -1638,7 +1644,9 @@ theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
       have hrec : ∀ k ≤ L, ‖eseq k‖ ≤ (1 + γ / (L : ℝ)) ^ k * (((k : ℝ) / (L : ℝ)) * K1 * s ^ 2) := by
         intro k hk
         induction k with
-        | zero => simp [eseq, dseq, lin, h, h', preNormEpsState]
+        | zero =>
+          change ‖(h' 0 - h 0) - preNormLinSeq ε x₀ W ΔW 0‖ ≤ _
+          simp [h, h', preNormEpsState, preNormLinSeq]
         | succ m ih =>
           have hm : m < L := by omega
           have hW_eq : W' ⟨m, hm⟩ = W ⟨m, hm⟩ + ΔW ⟨m, hm⟩ := by
@@ -1660,7 +1668,7 @@ theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
               simp only [dif_pos hm, smul_sub]; abel
             change dseq (m + 1) - lin (m + 1) = _
             rw [hd_s, hlin_s]
-            dsimp only [stepCLM, eseq, DF, tanhBlock, tanhBlockDeriv]
+            dsimp only [stepCLM, eseq, DF, tanhBlock, tanhBlockDeriv, lz]
             simp only [dif_pos hm, ContinuousLinearMap.add_apply, ContinuousLinearMap.id_apply,
               ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply, map_sub, smul_add, smul_sub]
             rw [hW_eq, matCLM_add, ContinuousLinearMap.add_apply, map_sub]; abel
@@ -1687,7 +1695,7 @@ theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
             calc ‖stepCLM‖ ≤ ‖ContinuousLinearMap.id ℝ (Euc d)‖ +
                     (1 / (L : ℝ)) * (‖DF m zm‖ * ‖rmsNormEpsDerivCLM ε (h m)‖) := by
                   dsimp only [stepCLM]
-                  refine (norm_add_le _ _).trans (add_le_add_left ?_ _)
+                  refine (norm_add_le _ _).trans (add_le_add le_rfl ?_)
                   rw [norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos one_pos hL_pos)]
                   exact mul_le_mul_of_nonneg_left (ContinuousLinearMap.opNorm_comp_le _ _) (by positivity)
               _ ≤ 1 + (1 / (L : ℝ)) * (R * (1 / Real.sqrt (c₀ + ε))) :=
@@ -1711,7 +1719,7 @@ theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
             have hrem_split : tanhVec zm' - tanhVec zm - tanhVecDeriv zm lz =
                 (tanhVec (zm + (zm' - zm)) - tanhVec zm - tanhVecDeriv zm (zm' - zm)) +
                 tanhVecDeriv zm (zm' - zm - lz) := by
-              rw [add_sub_cancel, map_sub]; abel
+              simp only [add_sub_cancel, map_sub]; abel
             have htv_rem : ‖tanhVec zm' - tanhVec zm - tanhVecDeriv zm lz‖ ≤ Kφ * ‖dseq m‖ ^ 2 := by
               rw [hrem_split]
               have hA := norm_tanhVec_taylor_rem_le zm (zm' - zm)
@@ -1742,12 +1750,13 @@ theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
               _ ≤ R * (Kφ * (Real.exp (4 * γ) * (d : ℝ) * s ^ 2)) :=
                   mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hdm_sq (by positivity)) hR_pos.le
               _ = R * Kφ * Real.exp (4 * γ) * (d : ℝ) * s ^ 2 := by ring
-          have h1_le_pow : (1 : ℝ) ≤ (1 + γ / (L : ℝ)) ^ (m + 1) := one_le_pow₀ (by positivity)
+          have h1_le_pow : (1 : ℝ) ≤ (1 + γ / (L : ℝ)) ^ (m + 1) :=
+            one_le_pow₀ (by linarith [show 0 ≤ γ / (L : ℝ) by positivity])
           rw [hstep_e]
           calc ‖stepCLM (eseq m) + _ + _‖
               ≤ ‖stepCLM (eseq m)‖ + ((1 / (L : ℝ)) * (K1 * s ^ 2)) := by
                 have htri := (norm_add_le (stepCLM (eseq m) + _) _).trans
-                  (add_le_add_right (norm_add_le _ _) _)
+                  (add_le_add (norm_add_le _ _) le_rfl)
                 rw [norm_smul, norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos one_pos hL_pos)] at htri
                 have hsum : (1 / (L : ℝ)) * ‖matCLM (ΔW ⟨m, hm⟩) (tanhVec zm' - tanhVec zm)‖ +
                     (1 / (L : ℝ)) * ‖matCLM (W ⟨m, hm⟩) (tanhVec zm' - tanhVec zm - tanhVecDeriv zm lz)‖ ≤
@@ -1757,8 +1766,8 @@ theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
                   rw [hK]; linarith [mul_le_mul_of_nonneg_left (add_le_add hE1 hE2) (by positivity : 0 ≤ 1 / (L : ℝ))]
                 linarith
             _ ≤ (1 + γ / (L : ℝ)) * ‖eseq m‖ + (1 / (L : ℝ)) * (K1 * s ^ 2) :=
-                add_le_add_right ((ContinuousLinearMap.le_opNorm stepCLM _).trans
-                  (mul_le_mul_of_nonneg_right hstep_op (norm_nonneg _))) _
+                add_le_add ((ContinuousLinearMap.le_opNorm stepCLM _).trans
+                  (mul_le_mul_of_nonneg_right hstep_op (norm_nonneg _))) le_rfl
             _ ≤ (1 + γ / (L : ℝ)) * ((1 + γ / (L : ℝ)) ^ m * (((m : ℝ) / (L : ℝ)) * K1 * s ^ 2)) +
                   (1 + γ / (L : ℝ)) ^ (m + 1) * ((1 / (L : ℝ)) * K1 * s ^ 2) :=
                 add_le_add (mul_le_mul_of_nonneg_left (ih hm.le) (by positivity))
