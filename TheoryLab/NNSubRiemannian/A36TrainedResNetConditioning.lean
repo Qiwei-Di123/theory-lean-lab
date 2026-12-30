@@ -161,7 +161,7 @@ lemma frobNorm_sum_le {m n ι : Type*} [Fintype m] [Fintype n]
   | empty => simp [frobNorm_zero]
   | @insert a t ha ih =>
       rw [Finset.sum_insert ha, Finset.sum_insert ha]
-      exact le_trans (frobNorm_add_le _ _) (add_le_add_left ih _)
+      linarith [frobNorm_add_le (A a) (∑ x ∈ t, A x), ih]
 
 lemma frobInner_mul_left_le {m n p : Type*} [Fintype m] [Fintype n] [Fintype p]
     {A : Matrix m n ℝ} {a : ℝ} (hA : SpecLe A a) (B : Matrix n p ℝ) :
@@ -275,12 +275,12 @@ lemma specLe_suffixProd {L d : ℕ} (A : Fin L → Matrix (Fin d) (Fin d) ℝ) {
       simpa [suffixProd_self] using specLe_one
   | succ k ih =>
       have hlt : i < L := by omega
-      rw [suffixProd_step A i hlt, pow_succ]
+      rw [suffixProd_step (L := L) (dims := fun _ => d) A i hlt, pow_succ]
       exact specLe_mul (ih (i + 1) hlt (by omega)) (hA ⟨i, hlt⟩)
 
 /-- Exact prefix perturbation bound for ANY residual chain `∏ (I + B_k)`. -/
 theorem prod_sub_one_specLe {L d : ℕ} (B : Fin L → Matrix (Fin d) (Fin d) ℝ) {b : ℝ}
-    (hb : 0 ≤ b) (hB : ∀ k, SpecLe (B k) b) :
+    (_hb : 0 ≤ b) (hB : ∀ k, SpecLe (B k) b) :
     (∀ (i : ℕ) (hi : i ≤ L),
       SpecLe (prefixProd (L := L) (dims := fun _ => d) (fun k => 1 + B k) i hi - 1)
         ((1 + b) ^ i - 1)) ∧
@@ -402,12 +402,13 @@ theorem prefixProd_taylor_frob_le {L d : ℕ} (A Δ : Fin L → Matrix (Fin d) (
       have hstep1 : prefixProd (L := L) (dims := fun _ => d) (fun k => A k + Δ k) (i + 1) hi -
           prefixProd (L := L) (dims := fun _ => d) A (i + 1) hi =
           (A ⟨i, hi⟩ + Δ ⟨i, hi⟩) * (P' - P) + Δ ⟨i, hi⟩ * P := by
-        rw [prefixProd_succ, prefixProd_succ, Matrix.mul_sub, Matrix.add_mul]; abel
+        rw [prefixProd_succ, prefixProd_succ]
+        simp only [P', P, Matrix.mul_sub, Matrix.add_mul]; abel
       have hstep2 : prefixProd (L := L) (dims := fun _ => d) (fun k => A k + Δ k) (i + 1) hi -
           prefixProd (L := L) (dims := fun _ => d) A (i + 1) hi - partialLinear A Δ (i + 1) hi =
           A ⟨i, hi⟩ * (P' - P - D) + Δ ⟨i, hi⟩ * (P' - P) := by
-        rw [prefixProd_succ, prefixProd_succ, partialLinear, Matrix.mul_sub, Matrix.mul_sub,
-          Matrix.add_mul]; abel
+        rw [prefixProd_succ, prefixProd_succ, partialLinear]
+        simp only [P', P, D, Matrix.mul_sub, Matrix.add_mul]; abel
       constructor
       · rw [hstep1]
         have ht1 : frobNorm ((A ⟨i, hi⟩ + Δ ⟨i, hi⟩) * (P' - P)) ≤
@@ -487,12 +488,13 @@ theorem prefixProd_taylor_spec_le {L d : ℕ} (A Δ : Fin L → Matrix (Fin d) (
       have hstep1 : prefixProd (L := L) (dims := fun _ => d) (fun k => A k + Δ k) (i + 1) hi -
           prefixProd (L := L) (dims := fun _ => d) A (i + 1) hi =
           (A ⟨i, hi⟩ + Δ ⟨i, hi⟩) * (P' - P) + Δ ⟨i, hi⟩ * P := by
-        rw [prefixProd_succ, prefixProd_succ, Matrix.mul_sub, Matrix.add_mul]; abel
+        rw [prefixProd_succ, prefixProd_succ]
+        simp only [P', P, Matrix.mul_sub, Matrix.add_mul]; abel
       have hstep2 : prefixProd (L := L) (dims := fun _ => d) (fun k => A k + Δ k) (i + 1) hi -
           prefixProd (L := L) (dims := fun _ => d) A (i + 1) hi - partialLinear A Δ (i + 1) hi =
           A ⟨i, hi⟩ * (P' - P - D) + Δ ⟨i, hi⟩ * (P' - P) := by
-        rw [prefixProd_succ, prefixProd_succ, partialLinear, Matrix.mul_sub, Matrix.mul_sub,
-          Matrix.add_mul]; abel
+        rw [prefixProd_succ, prefixProd_succ, partialLinear]
+        simp only [P', P, D, Matrix.mul_sub, Matrix.add_mul]; abel
       constructor
       · rw [hstep1]
         refine specLe_mono (specLe_add (specLe_mul hADj ih1) (specLe_mul hΔj hP)) ?_
@@ -548,7 +550,7 @@ private lemma pow_diag_conj_orth {d : ℕ} (U : Matrix (Fin d) (Fin d) ℝ) (lam
               rw [hU2, Matrix.mul_one]; simp only [Matrix.mul_assoc]
         _ = U * Matrix.diagonal (fun i => lam i ^ (k + 1)) * Uᵀ := by
               rw [Matrix.diagonal_mul_diagonal]
-              congr 2; ext i; rw [pow_succ]
+              congr 2; ext i; exact (pow_succ (lam i) k).symm
 
 private lemma psd_pow_rayleigh_transfer {d L : ℕ} (hL : 0 < L)
     (G : Matrix (Fin d) (Fin d) ℝ) (hGs : Gᵀ = G) (hGpsd : ∀ v, 0 ≤ dotProduct v (G.mulVec v))
@@ -565,8 +567,8 @@ private lemma psd_pow_rayleigh_transfer {d L : ℕ} (hL : 0 < L)
   have hquad : ∀ k : ℕ, ∀ x : Fin d → ℝ,
       dotProduct x ((G ^ k).mulVec x) =
         ∑ i : Fin d, lam i ^ k * (Uᵀ.mulVec x i) ^ 2 := fun k x => by
-    rw [hspec, pow_diag_conj_orth U lam hU1 hU2 k]
-    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, dotProduct_mulVec_transpose]
+    rw [hspec, pow_diag_conj_orth U lam hU1 hU2 k,
+      ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose]
     simp [Matrix.mulVec_diagonal, dotProduct, sq, mul_assoc, mul_left_comm, mul_comm]
   have hlam_nn : ∀ i : Fin d, 0 ≤ lam i := fun i => by
     let u : Fin d → ℝ := fun j => U j i
@@ -597,7 +599,7 @@ private lemma psd_pow_rayleigh_transfer {d L : ℕ} (hL : 0 < L)
     rw [hUu] at hqL
     have hqL' : dotProduct u ((G ^ L).mulVec u) = lam i ^ L := by
       rw [hqL]; simp [Pi.single_apply]
-    rw [hqL', hunorm, mul_one, mul_one] at hlo_i hhi_i
+    rw [hqL', hunorm, mul_one] at hlo_i; rw [hqL', hunorm, mul_one] at hhi_i
     have hLpos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
     have hα_nn : 0 ≤ (ℓ : ℝ) / (L : ℝ) := div_nonneg (Nat.cast_nonneg ℓ) hLpos.le
     have hlam_pow_rpow : (lam i ^ L) ^ ((ℓ : ℝ) / (L : ℝ)) = lam i ^ ℓ := by
@@ -676,7 +678,7 @@ lemma sq_transpose_rayleigh_transfer {d : ℕ} (R : Matrix (Fin d) (Fin d) ℝ)
     have hu_ne : u ≠ 0 := by intro h; rw [h, dotProduct_zero] at hunorm; norm_num at hunorm
     have heig : (R * Rᵀ).mulVec u = lam i • u := by
       have hmul : (R * Rᵀ) * U = U * Matrix.diagonal lam := by
-        calc (R * Rᵀ) * U = (U * Matrix.diagonal lam * Uᵀ) * U := by rw [hspec]
+        calc (R * Rᵀ) * U = (U * Matrix.diagonal lam * Uᵀ) * U := congrArg (· * U) hspec
           _ = U * Matrix.diagonal lam * (Uᵀ * U) := by simp only [Matrix.mul_assoc]
           _ = U * Matrix.diagonal lam := by rw [hU2, Matrix.mul_one]
       ext j
@@ -693,7 +695,7 @@ lemma sq_transpose_rayleigh_transfer {d : ℕ} (R : Matrix (Fin d) (Fin d) ℝ)
         (Finset.sum_eq_zero_iff_of_nonneg (fun k _ => mul_self_nonneg (w k))).mp hw0 j (Finset.mem_univ j)
       exact mul_self_eq_zero.mp hj
     have hRw : R.mulVec w = lam i • u := by
-      rw [← Matrix.mulVec_mulVec]; exact heig
+      simpa only [w, Matrix.mulVec_mulVec] using heig
     have hlower := (hR w).1
     have hRw_sq : dotProduct (R.mulVec w) (R.mulVec w) = lam i * dotProduct w w := by
       calc dotProduct (R.mulVec w) (R.mulVec w)
@@ -707,11 +709,12 @@ lemma sq_transpose_rayleigh_transfer {d : ℕ} (R : Matrix (Fin d) (Fin d) ℝ)
       ∑ i : Fin d, lam i * (Uᵀ.mulVec v i) ^ 2 := by
     calc dotProduct (Rᵀ.mulVec v) (Rᵀ.mulVec v)
         = dotProduct v (R.mulVec (Rᵀ.mulVec v)) := by
-            rw [dotProduct_mulVec_transpose, Matrix.transpose_transpose]
+            rw [dotProduct_mulVec_transpose R v (Rᵀ.mulVec v)]
       _ = dotProduct v ((R * Rᵀ).mulVec v) := by rw [Matrix.mulVec_mulVec]
-      _ = dotProduct v ((U * Matrix.diagonal lam * Uᵀ).mulVec v) := by rw [hspec]
+      _ = dotProduct v ((U * Matrix.diagonal lam * Uᵀ).mulVec v) := by
+            exact congrArg (fun M => dotProduct v (M.mulVec v)) hspec
       _ = ∑ i : Fin d, lam i * (Uᵀ.mulVec v i) ^ 2 := by
-            rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, dotProduct_mulVec_transpose]
+            rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose]
             simp [Matrix.mulVec_diagonal, dotProduct, sq, mul_assoc, mul_left_comm, mul_comm]
   have hw_norm : ∑ i : Fin d, (Uᵀ.mulVec v i) ^ 2 = dotProduct v v := by
     have h : dotProduct (Uᵀ.mulVec v) (Uᵀ.mulVec v) = dotProduct v v := by
@@ -767,12 +770,7 @@ theorem resFlow_balanced_conditioning {m d : ℕ} (α : ℝ)
     simp
   set A : DeepWeights (m + 1) (fun _ => d) ℝ := resWeights α (W t)
   have hR_eq_P : resRealize α (W t) = prefixProd (L := m + 1) (dims := fun _ => d) A (m + 1) le_rfl := by
-    have h1 := prefixProd_mul_suffixProd (L := m + 1) (dims := fun _ => d) A (m + 1) le_rfl
-    have h2 := suffixProd_zero_eq_deepRealize A
-    simp only [suffixProd_self, Matrix.mul_one] at h1
-    exact h2.symm.trans (by
-      rw [← prefixProd_zero A, prefixProd_mul_suffixProd A 0 (Nat.zero_le _),
-        ← prefixProd_mul_suffixProd A (m + 1) le_rfl, suffixProd_self, Matrix.mul_one])
+    exact (prefixProd_last (L := m + 1) (dims := fun _ => d) A).symm
   have hR_eq_S : resRealize α (W t) = suffixProd (L := m + 1) (dims := fun _ => d) A 0 (Nat.zero_le _) :=
     rfl
   refine ⟨hbal, ?_, ?_⟩
@@ -782,60 +780,59 @@ theorem resFlow_balanced_conditioning {m d : ℕ} (α : ℝ)
         simp [prefixProd_zero, Matrix.one_mulVec]
     | succ k =>
         have hk : k < m + 1 := Nat.lt_of_succ_le hℓ
-        set GR : Matrix (Fin d) (Fin d) ℝ :=
+        set gramR : Matrix (Fin d) (Fin d) ℝ :=
           (A ⟨0, Nat.zero_lt_succ m⟩)ᵀ * A ⟨0, Nat.zero_lt_succ m⟩
-        have hGRs : GRᵀ = GR := by simp [GR, Matrix.transpose_mul]
-        have hGRpsd : ∀ x, 0 ≤ dotProduct x (GR.mulVec x) := fun x => by
-          rw [show dotProduct x (GR.mulVec x) =
+        have hGRs : gramRᵀ = gramR := by simp [gramR, Matrix.transpose_mul]
+        have hGRpsd : ∀ x, 0 ≤ dotProduct x (gramR.mulVec x) := fun x => by
+          rw [show dotProduct x (gramR.mulVec x) =
             dotProduct ((A ⟨0, Nat.zero_lt_succ m⟩).mulVec x) ((A ⟨0, Nat.zero_lt_succ m⟩).mulVec x)
-            from by simp only [GR, ← Matrix.mulVec_mulVec, ← dotProduct_mulVec_transpose]]
+            from by simp only [gramR, ← Matrix.mulVec_mulVec]; rw [dotProduct_mulVec_transpose]]
           exact dotProduct_self_nonneg _
-        have hGR_pow : GR ^ (m + 1) = (resRealize α (W t))ᵀ * resRealize α (W t) := by
+        have hGR_pow : gramR ^ (m + 1) = (resRealize α (W t))ᵀ * resRealize α (W t) := by
           rw [hR_eq_P, ← prefixProd_gram_right_balanced A hbal m (Nat.lt_succ_self m)]
         have hGRL : ∀ x,
-            cLo ^ 2 * dotProduct x x ≤ dotProduct x ((GR ^ (m + 1)).mulVec x) ∧
-            dotProduct x ((GR ^ (m + 1)).mulVec x) ≤ cHi ^ 2 * dotProduct x x := fun x => by
+            cLo ^ 2 * dotProduct x x ≤ dotProduct x ((gramR ^ (m + 1)).mulVec x) ∧
+            dotProduct x ((gramR ^ (m + 1)).mulVec x) ≤ cHi ^ 2 * dotProduct x x := fun x => by
           rw [hGR_pow, show dotProduct x (((resRealize α (W t))ᵀ * resRealize α (W t)).mulVec x) =
             dotProduct ((resRealize α (W t)).mulVec x) ((resRealize α (W t)).mulVec x)
-            from by rw [← Matrix.mulVec_mulVec, ← dotProduct_mulVec_transpose]]
+            from by rw [← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose]]
           exact hR x
         have hPk : dotProduct ((prefixProd A (k + 1) hℓ).mulVec v)
-            ((prefixProd A (k + 1) hℓ).mulVec v) = dotProduct v ((GR ^ (k + 1)).mulVec v) := by
+            ((prefixProd A (k + 1) hℓ).mulVec v) = dotProduct v ((gramR ^ (k + 1)).mulVec v) := by
           rw [← prefixProd_gram_right_balanced A hbal k hk, ← Matrix.mulVec_mulVec,
-            ← dotProduct_mulVec_transpose]
+            dotProduct_mulVec_transpose]
         rw [hPk]
-        exact psd_pow_rayleigh_transfer (Nat.zero_lt_succ m) GR hGRs hGRpsd hcLo hcHi hGRL (k + 1) v
+        exact psd_pow_rayleigh_transfer (Nat.zero_lt_succ m) gramR hGRs hGRpsd hcLo hcHi hGRL (k + 1) v
   · intro ℓ hℓ v
     by_cases htop : ℓ = m + 1
     · subst htop
       simp [suffixProd_self, Matrix.one_mulVec]
     · have hℓlt : ℓ < m + 1 := Nat.lt_of_le_of_ne hℓ htop
-      set GL : Matrix (Fin d) (Fin d) ℝ :=
+      set gramL : Matrix (Fin d) (Fin d) ℝ :=
         A ⟨m, Nat.lt_succ_self m⟩ * (A ⟨m, Nat.lt_succ_self m⟩)ᵀ
-      have hGLs : GLᵀ = GL := by simp [GL, Matrix.transpose_mul]
-      have hGLpsd : ∀ x, 0 ≤ dotProduct x (GL.mulVec x) := fun x => by
-        rw [show dotProduct x (GL.mulVec x) =
+      have hGLs : gramLᵀ = gramL := by simp [gramL, Matrix.transpose_mul]
+      have hGLpsd : ∀ x, 0 ≤ dotProduct x (gramL.mulVec x) := fun x => by
+        rw [show dotProduct x (gramL.mulVec x) =
           dotProduct ((A ⟨m, Nat.lt_succ_self m⟩)ᵀ.mulVec x) ((A ⟨m, Nat.lt_succ_self m⟩)ᵀ.mulVec x)
-          from by simp only [GL, ← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose,
-            Matrix.transpose_transpose]]
+          from by simp only [gramL, ← Matrix.mulVec_mulVec]; rw [dotProduct_mulVec_transpose]]
         exact dotProduct_self_nonneg _
-      have hGL_pow : GL ^ (m + 1) = resRealize α (W t) * (resRealize α (W t))ᵀ := by
+      have hGL_pow : gramL ^ (m + 1) = resRealize α (W t) * (resRealize α (W t))ᵀ := by
         rw [hR_eq_S, ← suffixProd_gram_left_balanced A hbal 0 (Nat.zero_lt_succ m)]
       have hGLL : ∀ x,
-          cLo ^ 2 * dotProduct x x ≤ dotProduct x ((GL ^ (m + 1)).mulVec x) ∧
-          dotProduct x ((GL ^ (m + 1)).mulVec x) ≤ cHi ^ 2 * dotProduct x x := fun x => by
+          cLo ^ 2 * dotProduct x x ≤ dotProduct x ((gramL ^ (m + 1)).mulVec x) ∧
+          dotProduct x ((gramL ^ (m + 1)).mulVec x) ≤ cHi ^ 2 * dotProduct x x := fun x => by
         rw [hGL_pow, show dotProduct x ((resRealize α (W t) * (resRealize α (W t))ᵀ).mulVec x) =
           dotProduct ((resRealize α (W t))ᵀ.mulVec x) ((resRealize α (W t))ᵀ.mulVec x)
-          from by rw [← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose, Matrix.transpose_transpose]]
+          from by rw [← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose]]
         exact sq_transpose_rayleigh_transfer (resRealize α (W t)) hcLo hcHi hR x
       have hSk : dotProduct ((suffixProd A ℓ hℓ)ᵀ.mulVec v)
-          ((suffixProd A ℓ hℓ)ᵀ.mulVec v) = dotProduct v ((GL ^ (m + 1 - ℓ)).mulVec v) := by
+          ((suffixProd A ℓ hℓ)ᵀ.mulVec v) = dotProduct v ((gramL ^ (m + 1 - ℓ)).mulVec v) := by
         have hgram := suffixProd_gram_left_balanced A hbal ℓ hℓlt
         have heq_sub : m - ℓ + 1 = m + 1 - ℓ := by omega
         rw [heq_sub] at hgram
-        rw [← hgram, ← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose, Matrix.transpose_transpose]
+        rw [← hgram, ← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose]
       rw [hSk]
-      exact psd_pow_rayleigh_transfer (Nat.zero_lt_succ m) GL hGLs hGLpsd hcLo hcHi hGLL
+      exact psd_pow_rayleigh_transfer (Nat.zero_lt_succ m) gramL hGLs hGLpsd hcLo hcHi hGLL
         (m + 1 - ℓ) v
 
 /-! ### 3. Finite-Step Gradient Descent on Non-Commuting `L`-Layer Linear ResNets -/
@@ -872,12 +869,14 @@ theorem hasDerivAt_resLoss_entry {L d : ℕ} (α : ℝ) (Y : Matrix (Fin d) (Fin
           (W k a b)).const_mul α |>.const_add ((1 : Matrix (Fin d) (Fin d) ℝ) a b)
         exact ht.congr_deriv (by ring)
       exact h1
-    · simp only [Wτ, δW, if_neg hk, resWeights, mul_zero]
-      exact hasDerivAt_const 0 _
+    · simp only [Wτ, δW, if_neg hk, resWeights, Matrix.zero_apply, mul_zero]
+      exact hasDerivAt_const (0 : ℝ) _
   have hR : ∀ a b, HasDerivAt (fun τ => resRealize α (Wτ τ) a b)
       (resDRealize α W δW a b) 0 := fun a b => by
     have h := hasDerivAt_deepRealize_entry (fun τ => resWeights α (Wτ τ))
       (fun k => α • δW k) 0 (fun k x y => by simpa [smul_eq_mul] using hA k x y) a b
+    have h0 : Wτ 0 = W := by funext k; simp [Wτ]
+    rw [h0] at h
     refine h.congr_deriv ?_
     unfold resDRealize deepDRealize
     simp only [Matrix.smul_apply, Matrix.mul_smul, Matrix.smul_mul, Finset.smul_sum, smul_eq_mul]
@@ -890,7 +889,7 @@ theorem hasDerivAt_resLoss_entry {L d : ℕ} (α : ℝ) (Y : Matrix (Fin d) (Fin
     have hs := HasDerivAt.fun_sum (u := (Finset.univ : Finset (Fin d × Fin d))) fun p _ => by
       have hp := (hR p.1 p.2).sub_const (Y p.1 p.2)
       have h0 : Wτ 0 = W := by funext k; simp [Wτ]
-      simpa only [h0] using hp.mul hp
+      simpa only [h0, Matrix.sub_apply] using hp.mul hp
     exact hs.const_mul (1 / 2 : ℝ)
   have heq_fn : (fun τ => resLoss α Y (Wτ τ)) =
       fun τ => (1 / 2 : ℝ) * ∑ p : Fin d × Fin d,
@@ -951,7 +950,7 @@ theorem resGD_scaling_invariance {L d : ℕ} (hL : 0 < L)
         intro α hα W k
         simp only [resWeights, resGDStep, resGrad, resHorizStep, resRealize]
         rw [smul_sub, smul_smul, smul_smul]
-        have hc : α * (s / ((L : ℝ) * α ^ 2) * α) = s / (L : ℝ) := by
+        have hc : α * (s / ((L : ℝ) * α ^ 2)) * α = s / (L : ℝ) := by
           field_simp [hLne, hα]
         rw [hc, add_sub_assoc]
       have htraj : ∀ (α η : ℝ), resGDTraj (L := L) α η Y (t + 1) =
@@ -1001,8 +1000,8 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
   set r : ℝ := 1 / 16
   set ε : ℝ := 1 / 15
   set ρ : ℝ := 1 - s / 2
-  have hρ0 : 0 < ρ := by linarith
-  have hρ1 : ρ ≤ 1 := by linarith
+  have hρ0 : 0 < ρ := by dsimp only [ρ]; linarith
+  have hρ1 : ρ ≤ 1 := by dsimp only [ρ]; linarith
   have hexp_r : (1 + r / (L : ℝ)) ^ L ≤ 1 + ε := by
     have h1 : 1 + r / (L : ℝ) ≤ Real.exp (r / (L : ℝ)) := by
       linarith [Real.add_one_le_exp (r / (L : ℝ))]
@@ -1013,7 +1012,7 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
       _ ≤ 1 + r + r ^ 2 := exp_le_one_add_add_sq (by norm_num [r]) (by norm_num [r])
       _ ≤ 1 + ε := by norm_num [r, ε]
   have hpow_le : ∀ i : ℕ, i ≤ L → (1 + r / (L : ℝ)) ^ i ≤ 1 + ε := fun i hi =>
-    le_trans (pow_le_pow_right₀ (by positivity : (1 : ℝ) ≤ 1 + r / (L : ℝ)) hi) hexp_r
+    le_trans (pow_le_pow_right₀ (by linarith [div_nonneg (by norm_num [r] : 0 ≤ r) hLpos.le]) hi) hexp_r
   -- Core induction carrying the sharp telescoping weight bound `(1 - ρ^t) * r / L`.
   have hind : ∀ t : ℕ,
       SpecLe (resRealize α (W t) - Y) (ρ ^ t * δ) ∧
@@ -1036,7 +1035,7 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
         have hB : ∀ k : Fin L, SpecLe (α • W t k) (r / (L : ℝ)) := fun k =>
           specLe_mono (hWb k) (by
             have h1 : 1 - ρ ^ t ≤ 1 := by linarith [pow_nonneg hρ0.le t]
-            exact div_le_div_of_nonneg_right (by nlinarith : (1 - ρ ^ t) * r ≤ r) hLpos.le)
+            exact div_le_div_of_nonneg_right (by nlinarith [show 0 ≤ r by norm_num [r]] : (1 - ρ ^ t) * r ≤ r) hLpos.le)
         have hAs : ∀ k : Fin L, SpecLe (A k) (1 + r / (L : ℝ)) := fun k =>
           specLe_add specLe_one (hB k)
         have hpsub : ∀ (i : ℕ) (hi : i ≤ L),
@@ -1056,7 +1055,7 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
           have := specLe_add specLe_one (hssub i hi)
           simpa using this
         let Δ : Fin L → Matrix (Fin d) (Fin d) ℝ :=
-          fun k => -(s / (L : ℝ)) • deepHorizStep A E k
+          fun k => -(s / (L : ℝ)) • deepHorizStep (L := L) (dims := fun _ => d) A E k
         have hWnext : ∀ k : Fin L, α • W (t + 1) k = α • W t k + Δ k := fun k => by
           have hiter : W (t + 1) = resGDStep α η Y (W t) := by
             simp [W, resGDTraj, Function.iterate_succ_apply']
@@ -1114,14 +1113,8 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
         have hdecomp : resRealize α (W (t + 1)) - Y = (1 - s) • E + T1 + T2 := by
           have hR_to_P : ∀ (M : Fin L → Matrix (Fin d) (Fin d) ℝ),
               deepRealize (L := L) (dims := fun _ => d) M =
-                prefixProd (L := L) (dims := fun _ => d) M L le_rfl := fun M => by
-            calc deepRealize M = suffixProd M 0 (Nat.zero_le L) := rfl
-              _ = suffixProd M 0 (Nat.zero_le L) * prefixProd M 0 (Nat.zero_le L) := by
-                    rw [prefixProd_zero, Matrix.mul_one]
-              _ = suffixProd M L le_rfl * prefixProd M L le_rfl := by
-                    rw [prefixProd_mul_suffixProd M 0 (Nat.zero_le L),
-                      ← prefixProd_mul_suffixProd M L le_rfl]
-              _ = prefixProd M L le_rfl := by rw [suffixProd_self, Matrix.one_mul]
+                prefixProd (L := L) (dims := fun _ => d) M L le_rfl := fun M =>
+            (prefixProd_last (L := L) (dims := fun _ => d) M).symm
           have hRnext : resRealize α (W (t + 1)) =
               prefixProd (L := L) (dims := fun _ => d) (fun k => A k + Δ k) L le_rfl := by
             unfold resRealize; rw [hAnext, hR_to_P]
@@ -1344,11 +1337,11 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
   have hB : ∀ k : Fin L, SpecLe (α • W t k) (r / (L : ℝ)) := fun k =>
     specLe_mono (hWb k) (by
       have h1 : 1 - ρ ^ t ≤ 1 := by linarith [pow_nonneg hρ0.le t]
-      exact div_le_div_of_nonneg_right (by nlinarith : (1 - ρ ^ t) * r ≤ r) hLpos.le)
+      exact div_le_div_of_nonneg_right (by nlinarith [show 0 ≤ r by norm_num [r]] : (1 - ρ ^ t) * r ≤ r) hLpos.le)
   have hWk : ∀ k : Fin L, SpecLe (W t k) (1 / (16 * (L : ℝ) * α)) := fun k => by
     have hsm := specLe_smul α⁻¹ (hB k)
     rw [smul_smul, inv_mul_cancel₀ hα.ne', one_smul, abs_of_pos (inv_pos.mpr hα)] at hsm
-    exact specLe_mono hsm (by simp only [r]; field_simp [hLne, hα.ne'])
+    exact specLe_mono hsm (by simp only [r]; field_simp [hLne, hα.ne']; rfl)
   have hfwd : ∀ (ℓ : ℕ) (hℓ : ℓ ≤ L) (v : Fin d → ℝ),
       (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤
         Real.sqrt (dotProduct ((prefixProd (L := L) (dims := fun _ => d) (resWeights α (W t)) ℓ hℓ).mulVec v)
@@ -1357,7 +1350,7 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
           ((prefixProd (L := L) (dims := fun _ => d) (resWeights α (W t)) ℓ hℓ).mulVec v)) ≤
         (16 / 15 : ℝ) * Real.sqrt (dotProduct v v) := fun ℓ hℓ v => by
     have hsub := specLe_mono
-      ((prod_sub_one_specLe (fun k => α • W t k) (by positivity) hB).1 ℓ hℓ)
+      ((prod_sub_one_specLe (fun k => α • W t k) (by dsimp only [r]; positivity) hB).1 ℓ hℓ)
       (by linarith [hpow_le ℓ hℓ])
     have h2 := specLe_two_sided_of_sub_one hsub v
     have he1 : 1 - ε = 14 / 15 := by norm_num [ε]
@@ -1371,7 +1364,7 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
           ((suffixProd (L := L) (dims := fun _ => d) (resWeights α (W t)) ℓ hℓ)ᵀ.mulVec g)) ≤
         (16 / 15 : ℝ) * Real.sqrt (dotProduct g g) := fun ℓ hℓ g => by
     have hsub := specLe_transpose (specLe_mono
-      ((prod_sub_one_specLe (fun k => α • W t k) (by positivity) hB).2 ℓ hℓ)
+      ((prod_sub_one_specLe (fun k => α • W t k) (by dsimp only [r]; positivity) hB).2 ℓ hℓ)
       (by linarith [hpow_le (L - ℓ) (Nat.sub_le L ℓ)]))
     have hsub' : SpecLe ((suffixProd (L := L) (dims := fun _ => d) (resWeights α (W t)) ℓ hℓ)ᵀ - 1) ε := by
       simpa only [Matrix.transpose_sub, Matrix.transpose_one] using hsub
@@ -1406,8 +1399,8 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
       have h := hlo_frob Nᵀ Mᵀ hN
       rw [← Matrix.transpose_mul] at h
       have ht : ∀ X : Matrix (Fin d) (Fin d) ℝ, frobInner Xᵀ Xᵀ = frobInner X X := fun X => by
-        have := congrArg (· ^ 2) (frobNorm_transpose X)
-        rwa [frobNorm_sq, frobNorm_sq] at this
+        have hsq : (frobNorm Xᵀ) ^ 2 = (frobNorm X) ^ 2 := congrArg (fun x => x ^ 2) (frobNorm_transpose X)
+        rwa [frobNorm_sq, frobNorm_sq] at hsq
       rwa [ht, ht] at h
     have hgk_bounds : ∀ k : Fin L,
         α ^ 2 * (14 / 15 : ℝ) ^ 4 * frobInner (resRealize α (W t) - Y) (resRealize α (W t) - Y) ≤
@@ -1419,7 +1412,8 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
       set Pk := prefixProd (L := L) (dims := fun _ => d) (resWeights α (W t)) k.val (Nat.le_of_lt k.isLt)
       have hsm : frobInner (resGrad α Y (W t) k) (resGrad α Y (W t) k) =
           α ^ 2 * frobInner (Skᵀ * E * Pkᵀ) (Skᵀ * E * Pkᵀ) := by
-        have h := congrArg (· ^ 2) (frobNorm_smul α (Skᵀ * E * Pkᵀ))
+        have h : (frobNorm (α • (Skᵀ * E * Pkᵀ))) ^ 2 = (|α| * frobNorm (Skᵀ * E * Pkᵀ)) ^ 2 :=
+          congrArg (fun x => x ^ 2) (frobNorm_smul α (Skᵀ * E * Pkᵀ))
         rw [frobNorm_sq, mul_pow, frobNorm_sq, sq_abs] at h
         exact h
       rw [hsm]
@@ -1435,9 +1429,9 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
           ⟨by norm_num, fun v => (hbwd (k.val + 1) k.isLt v).2⟩
         have h1 : frobInner (Skᵀ * E * Pkᵀ) (Skᵀ * E * Pkᵀ) ≤
             (16 / 15 : ℝ) ^ 2 * frobInner (Skᵀ * E) (Skᵀ * E) := by
-          have := congrArg (· ^ 2) (frobNorm_mul_right_le (Skᵀ * E) hPk_up)
-          rw [frobNorm_sq, mul_pow, frobNorm_sq] at this
-          nlinarith [frobNorm_nonneg (Skᵀ * E * Pkᵀ), frobNorm_nonneg (Skᵀ * E)]
+          have h1s := frobNorm_mul_right_le (Skᵀ * E) hPk_up
+          nlinarith [frobNorm_sq (Skᵀ * E * Pkᵀ), frobNorm_sq (Skᵀ * E),
+            frobNorm_nonneg (Skᵀ * E * Pkᵀ), frobNorm_nonneg (Skᵀ * E)]
         have h2 := frobInner_mul_left_le hSk_up E
         have hc : (16 / 15 : ℝ) ^ 4 = (16 / 15) ^ 2 * (16 / 15) ^ 2 := by ring
         rw [hc]; nlinarith [sq_nonneg α]
@@ -1486,7 +1480,7 @@ lemma hasFDerivAt_nonlinearResLayer {d : ℕ} (α : ℝ) (σ σ' : ℝ → ℝ)
   have hcoord : ∀ j : Fin d,
       HasFDerivAt (fun x : Fin d → ℝ => σ (x j))
         ((σ' (h j)) • ContinuousLinearMap.proj (R := ℝ) j) h := fun j =>
-    (hσ (h j)).comp_hasFDerivAt h (ContinuousLinearMap.proj (R := ℝ) j).hasFDerivAt
+    (hσ (h j)).comp_hasFDerivAt h (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d => ℝ) j).hasFDerivAt
   have hmv : ∀ i : Fin d,
       HasFDerivAt (fun x : Fin d → ℝ => (nonlinearResLayer α σ W x) i)
         ((ContinuousLinearMap.proj (R := ℝ) i) +
@@ -1532,8 +1526,8 @@ lemma specLe_diagonal {d : ℕ} (f : Fin d → ℝ) {c : ℝ} (hc : 0 ≤ c) (hf
   simp only [Matrix.mulVec_diagonal, dotProduct, Finset.mul_sum]
   refine Finset.sum_le_sum fun j _ => ?_
   have hsq : f j ^ 2 ≤ c ^ 2 := by
-    have := hf j
-    nlinarith [sq_abs (f j)]
+    have h1 := abs_le.mp (hf j)
+    nlinarith
   nlinarith [mul_self_nonneg (v j)]
 
 /-- **A36 Theorem 4a (Nonlinear Residual Stack Uniform Signal & Gradient Conditioning)**:
@@ -1632,7 +1626,8 @@ theorem nonlinearRes_signal_and_jacobian_conditioning {L d : ℕ} (hL : 0 < L)
               simp only [dotProduct, Finset.mul_sum]
               refine Finset.sum_le_sum fun j _ => ?_
               have hj := hσ_abs (h j)
-              nlinarith [sq_abs (σ (h j)), sq_abs (h j)]
+              rw [← sq_abs (σ (h j)), ← sq_abs (h j)]
+              nlinarith [abs_nonneg (σ (h j)), abs_nonneg (h j)]
             have hr : Lσ * Real.sqrt (dotProduct h h) = Real.sqrt (Lσ ^ 2 * dotProduct h h) := by
               rw [Real.sqrt_mul (sq_nonneg Lσ), Real.sqrt_sq hLσ]
             rw [hr]; exact Real.sqrt_le_sqrt hsq
@@ -1660,7 +1655,7 @@ theorem nonlinearRes_signal_and_jacobian_conditioning {L d : ℕ} (hL : 0 < L)
             rw [pow_succ]; ring
           nlinarith
     have hd := le_trans (hdiff ℓ hℓ) (mul_le_mul_of_nonneg_right
-      (by linarith [le_trans (pow_le_pow_right₀ (by positivity : (1 : ℝ) ≤ 1 + c / (L : ℝ)) hℓ) hexp_c])
+      (by linarith [le_trans (pow_le_pow_right₀ (by linarith [div_nonneg hc0 hLpos.le]) hℓ) hexp_c])
       (Real.sqrt_nonneg _))
     set y := nonlinearResFlow α σ W 0 ℓ (by omega) x
     constructor
@@ -1706,7 +1701,7 @@ theorem nonlinearRes_signal_and_jacobian_conditioning {L d : ℕ} (hL : 0 < L)
           exact specLe_mono (specLe_add (specLe_mul (specLe_add specLe_one hB) (ih hk0)) hB)
             (by rw [pow_succ']; ring_nf; linarith)
     have hsub := specLe_mono (hJsub n h)
-      (by linarith [le_trans (pow_le_pow_right₀ (by positivity : (1 : ℝ) ≤ 1 + c / (L : ℝ))
+      (by linarith [le_trans (pow_le_pow_right₀ (by linarith [div_nonneg hc0 hLpos.le])
         (by omega : n ≤ L)) hexp_c])
     have hsubT : SpecLe ((nonlinearResJac α σ σ' W ℓ₁ n h x)ᵀ - 1) (1 / 15) := by
       simpa only [Matrix.transpose_sub, Matrix.transpose_one] using specLe_transpose hsub
@@ -1782,7 +1777,7 @@ theorem resGD_unscaled_alpha_one_explosion {L d : ℕ} (s δ : ℝ) (hs : 0 ≤ 
         (1 + s * δ) • 1 := fun k => by
     simp only [resGDTraj, Function.iterate_one, resGDStep, hgrad0 k, resWeights, Pi.zero_apply,
       zero_sub, smul_neg, smul_smul, neg_smul, sub_neg_eq_add, one_smul]
-    rw [← add_smul]
+    rw [zero_add, add_smul, one_smul]
   constructor
   · unfold resRealize deepRealize
     have hfun : resWeights (L := L) 1
@@ -1821,13 +1816,13 @@ theorem a36_trained_resnet_witness :
     (1 : ℝ) < (1 + (1 / 2 : ℝ) * (1 / 40)) ^ (100 : ℕ) - (1 + 1 / 40) ∧
     (∀ (ℓ : ℕ) (hℓ : ℓ ≤ 100) (x : Fin 2 → ℝ),
       (14 / 15 : ℝ) * Real.sqrt (dotProduct x x) ≤
-        Real.sqrt (dotProduct (nonlinearResFlow (1 / 100) Real.tanh (fun _ => (1 / 16 : ℝ) • E01) 0 ℓ (by omega) x)
-          (nonlinearResFlow (1 / 100) Real.tanh (fun _ => (1 / 16 : ℝ) • E01) 0 ℓ (by omega) x))) := by
+        Real.sqrt (dotProduct (nonlinearResFlow (1 / 100) Real.tanh (fun _ => (1 / 16 : ℝ) • E01) 0 ℓ (Nat.zero_add ℓ ▸ hℓ) x)
+          (nonlinearResFlow (1 / 100) Real.tanh (fun _ => (1 / 16 : ℝ) • E01) 0 ℓ (Nat.zero_add ℓ ▸ hℓ) x))) := by
   intro E01 Y W2
   have hE01_spec : SpecLe E01 1 := by
     refine ⟨by norm_num, fun v => ?_⟩
     simp only [E01, dotProduct, Fin.sum_univ_two, Matrix.mulVec, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons]
+      Matrix.cons_val_one]
     nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
   have hY_spec : SpecLe (Y - 1) (1 / 40) := by
     have hsub : Y - 1 = (1 / 40 : ℝ) • E01 := by simp [Y]
@@ -1844,56 +1839,73 @@ theorem a36_trained_resnet_witness :
       (one_div_pos.mpr (Nat.cast_pos.mpr hL)) (by norm_num) (le_refl _)
       (by norm_num) (le_refl _) Y hY_spec t).1
     rw [hη] at hmain
-    simpa [show (1 : ℝ) - (1 / 2) / 2 = 3 / 4 by norm_num] using hmain
-  · -- Prove W2 0 ≠ W2 1 via exact entry (0, 0) vs (1, 1)
-    have hW1 : ∀ k : Fin 2, resGDTraj (L := 2) (1 / 2) 1 Y 1 k = (1 / 80 : ℝ) • E01 := fun k => by
+    exact specLe_mono hmain (by norm_num)
+  · -- Explicit L = 2 step-1 and step-2 computation: W2 0 ≠ W2 1
+    have hW1 : resGDTraj (L := 2) (1 / 2) 1 Y 1 = fun _ => (1 / 80 : ℝ) • E01 := by
+      funext k
       simp only [resGDTraj, Function.iterate_one, resGDStep, resGrad, resHorizStep, deepHorizStep,
         resWeights_zero, resRealize_zero_eq_one,
         suffixProd_ones (k.val + 1) k.isLt, prefixProd_ones k.val (Nat.le_of_lt k.isLt),
         Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one, Pi.zero_apply, zero_sub, one_smul]
-      ext i j; fin_cases i <;> fin_cases j <;> simp [Y, E01] <;> norm_num
-    have hW2_eval : ∀ k : Fin 2, W2 k =
-        (1 / 80 : ℝ) • E01 - resGrad (L := 2) (1 / 2) Y (resGDTraj (1 / 2) 1 Y 1) k := fun k => by
-      simp only [W2, resGDTraj, Function.iterate_succ_apply', Function.iterate_one, resGDStep,
-        one_smul, hW1]
-    have hW1_eq : resGDTraj (L := 2) (1 / 2) 1 Y 1 = fun _ => (1 / 80 : ℝ) • E01 := funext hW1
-    have hA : resWeights (L := 2) (1 / 2) (fun _ => (1 / 80 : ℝ) • E01) =
-        fun _ => (1 : Matrix (Fin 2) (Fin 2) ℝ) + (1 / 160 : ℝ) • E01 := by
-      funext k; ext i j; fin_cases i <;> fin_cases j <;> simp [resWeights, E01] <;> norm_num
-    have hdiff_ne : W2 0 1 1 ≠ W2 1 1 1 := by
-      rw [hW2_eval 0, hW2_eval 1, hW1_eq]
-      simp only [resGrad, resHorizStep, deepHorizStep, resRealize, deepRealize, hA,
-        suffixProd_step, suffixProd_self, prefixProd_succ, prefixProd_zero,
-        Fin.val_zero, Fin.val_one, Matrix.one_mul, Matrix.mul_one, Matrix.sub_apply,
-        Matrix.smul_apply, Matrix.mul_apply, Matrix.transpose_apply, Matrix.add_apply,
-        Matrix.one_apply, smul_eq_mul, Fin.sum_univ_two, E01, Y]
-      norm_num
+      ext i j; fin_cases i <;> fin_cases j <;> simp [Y, E01, Matrix.one_apply, Fin.isValue] <;> norm_num
+    let A1 : Matrix (Fin 2) (Fin 2) ℝ := 1 + (1 / 160 : ℝ) • E01
+    have hA : resWeights (L := 2) (1 / 2) (fun _ => (1 / 80 : ℝ) • E01) = fun _ => A1 := by
+      funext k; ext i j; fin_cases i <;> fin_cases j <;> simp [resWeights, A1, E01, Fin.isValue] <;> norm_num
+    have hS1 : suffixProd (L := 2) (dims := fun _ => 2) (fun _ => A1) 1 (by omega) = A1 := by
+      rw [suffixProd_step (L := 2) (dims := fun _ => 2) (fun _ => A1) 1 (by omega),
+        suffixProd_self, Matrix.one_mul]
+    have hS0 : suffixProd (L := 2) (dims := fun _ => 2) (fun _ => A1) 0 (by omega) = A1 * A1 := by
+      rw [suffixProd_step (L := 2) (dims := fun _ => 2) (fun _ => A1) 0 (by omega), hS1]
+    have hP1 : prefixProd (L := 2) (dims := fun _ => 2) (fun _ => A1) 1 (by omega) = A1 := by
+      rw [prefixProd_succ, prefixProd_zero, Matrix.mul_one]
+    have hW2_0 : W2 0 = (1 / 80 : ℝ) • E01 - (1 / 2 : ℝ) • (A1ᵀ * (A1 * A1 - Y)) := by
+      change resGDStep (1 / 2) 1 Y (resGDTraj (1 / 2) 1 Y 1) 0 = _
+      rw [hW1]; unfold resGDStep resGrad resHorizStep deepHorizStep resRealize deepRealize
+      rw [hA, hS0, hS1, prefixProd_zero]; simp
+    have hW2_1 : W2 1 = (1 / 80 : ℝ) • E01 - (1 / 2 : ℝ) • ((A1 * A1 - Y) * A1ᵀ) := by
+      change resGDStep (1 / 2) 1 Y (resGDTraj (1 / 2) 1 Y 1) 1 = _
+      rw [hW1]; unfold resGDStep resGrad resHorizStep deepHorizStep resRealize deepRealize
+      rw [hA, hS0, suffixProd_self, hP1]; simp
     intro heq
-    exact hdiff_ne (congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 1 1) heq)
-  · -- Prove W2 0 * W2 1 ≠ W2 1 * W2 0
-    have hW1 : ∀ k : Fin 2, resGDTraj (L := 2) (1 / 2) 1 Y 1 k = (1 / 80 : ℝ) • E01 := fun k => by
+    have h11 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 1 1) heq
+    rw [hW2_0, hW2_1] at h11
+    simp only [A1, Y, E01, Matrix.sub_apply, Matrix.smul_apply, Matrix.mul_apply,
+      Matrix.transpose_apply, Matrix.add_apply, Matrix.one_apply, smul_eq_mul, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Fin.isValue, ite_true, ite_false] at h11
+    norm_num at h11
+  · -- Explicit L = 2 non-commutativity: (W2 0 * W2 1) 0 1 = 0 ≠ 3 / 2048000 = (W2 1 * W2 0) 0 1
+    have hW1 : resGDTraj (L := 2) (1 / 2) 1 Y 1 = fun _ => (1 / 80 : ℝ) • E01 := by
+      funext k
       simp only [resGDTraj, Function.iterate_one, resGDStep, resGrad, resHorizStep, deepHorizStep,
         resWeights_zero, resRealize_zero_eq_one,
         suffixProd_ones (k.val + 1) k.isLt, prefixProd_ones k.val (Nat.le_of_lt k.isLt),
         Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one, Pi.zero_apply, zero_sub, one_smul]
-      ext i j; fin_cases i <;> fin_cases j <;> simp [Y, E01] <;> norm_num
-    have hW1_eq : resGDTraj (L := 2) (1 / 2) 1 Y 1 = fun _ => (1 / 80 : ℝ) • E01 := funext hW1
-    have hA : resWeights (L := 2) (1 / 2) (fun _ => (1 / 80 : ℝ) • E01) =
-        fun _ => (1 : Matrix (Fin 2) (Fin 2) ℝ) + (1 / 160 : ℝ) • E01 := by
-      funext k; ext i j; fin_cases i <;> fin_cases j <;> simp [resWeights, E01] <;> norm_num
-    have hW2_eval : ∀ k : Fin 2, W2 k =
-        (1 / 80 : ℝ) • E01 - resGrad (L := 2) (1 / 2) Y (fun _ => (1 / 80 : ℝ) • E01) k := fun k => by
-      simp only [W2, resGDTraj, Function.iterate_succ_apply', Function.iterate_one, resGDStep,
-        one_smul, hW1_eq]
+      ext i j; fin_cases i <;> fin_cases j <;> simp [Y, E01, Matrix.one_apply, Fin.isValue] <;> norm_num
+    let A1 : Matrix (Fin 2) (Fin 2) ℝ := 1 + (1 / 160 : ℝ) • E01
+    have hA : resWeights (L := 2) (1 / 2) (fun _ => (1 / 80 : ℝ) • E01) = fun _ => A1 := by
+      funext k; ext i j; fin_cases i <;> fin_cases j <;> simp [resWeights, A1, E01, Fin.isValue] <;> norm_num
+    have hS1 : suffixProd (L := 2) (dims := fun _ => 2) (fun _ => A1) 1 (by omega) = A1 := by
+      rw [suffixProd_step (L := 2) (dims := fun _ => 2) (fun _ => A1) 1 (by omega),
+        suffixProd_self, Matrix.one_mul]
+    have hS0 : suffixProd (L := 2) (dims := fun _ => 2) (fun _ => A1) 0 (by omega) = A1 * A1 := by
+      rw [suffixProd_step (L := 2) (dims := fun _ => 2) (fun _ => A1) 0 (by omega), hS1]
+    have hP1 : prefixProd (L := 2) (dims := fun _ => 2) (fun _ => A1) 1 (by omega) = A1 := by
+      rw [prefixProd_succ, prefixProd_zero, Matrix.mul_one]
+    have hW2_0 : W2 0 = (1 / 80 : ℝ) • E01 - (1 / 2 : ℝ) • (A1ᵀ * (A1 * A1 - Y)) := by
+      change resGDStep (1 / 2) 1 Y (resGDTraj (1 / 2) 1 Y 1) 0 = _
+      rw [hW1]; unfold resGDStep resGrad resHorizStep deepHorizStep resRealize deepRealize
+      rw [hA, hS0, hS1, prefixProd_zero]; simp
+    have hW2_1 : W2 1 = (1 / 80 : ℝ) • E01 - (1 / 2 : ℝ) • ((A1 * A1 - Y) * A1ᵀ) := by
+      change resGDStep (1 / 2) 1 Y (resGDTraj (1 / 2) 1 Y 1) 1 = _
+      rw [hW1]; unfold resGDStep resGrad resHorizStep deepHorizStep resRealize deepRealize
+      rw [hA, hS0, suffixProd_self, hP1]; simp
     intro hcomm
-    have hent := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) hcomm
-    rw [hW2_eval 0, hW2_eval 1] at hent
-    simp only [resGrad, resHorizStep, deepHorizStep, resRealize, deepRealize, hA,
-      suffixProd_step, suffixProd_self, prefixProd_succ, prefixProd_zero,
-      Fin.val_zero, Fin.val_one, Matrix.one_mul, Matrix.mul_one, Matrix.sub_apply,
-      Matrix.smul_apply, Matrix.mul_apply, Matrix.transpose_apply, Matrix.add_apply,
-      Matrix.one_apply, smul_eq_mul, Fin.sum_univ_two, E01, Y] at hent
-    norm_num at hent
+    have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) hcomm
+    rw [hW2_0, hW2_1] at h01
+    simp only [A1, Y, E01, Matrix.sub_apply, Matrix.smul_apply, Matrix.mul_apply,
+      Matrix.transpose_apply, Matrix.add_apply, Matrix.one_apply, smul_eq_mul, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Fin.isValue, ite_true, ite_false] at h01
+    norm_num at h01
   · have h := (resGD_unscaled_alpha_one_explosion (L := 100) (d := 2)
       (1 / 2) (1 / 40) (by norm_num) (by norm_num)).2
     linarith [show ((100 : ℕ) : ℝ) * ((1 / 2 : ℝ) * (1 / 40)) - 1 / 40 = 49 / 40 by norm_num]
