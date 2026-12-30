@@ -385,7 +385,7 @@ theorem anisoRisk_unique_opt_sigma_indep {p : ℕ} (hp : 0 < p) {s : Fin p → �
     (hlam : 0 < lam) (hv : 0 < v) (hFv : silvF s γ v = lam)
     (hlamStar : lamStar = γ * σ ^ 2 / r ^ 2)
     (hvStar : 0 < vStar) (hFvStar : silvF s γ vStar = lamStar) :
-    let R := fun l w => anisoRisk s (fun _ => r / Real.sqrt (p : ℝ)) γ σ w
+    let R := fun _ w => anisoRisk s (fun _ => r / Real.sqrt (p : ℝ)) γ σ w
     R lamStar vStar = r ^ 2 / (γ * vStar) - σ ^ 2 ∧
     (lam ≠ lamStar → R lamStar vStar < R lam v) := by
   intro R
@@ -538,7 +538,7 @@ theorem aniso_underparam_var_universal {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ
     refine hsq.congr' (Filter.eventually_atTop.mpr ⟨1, fun v hv => ?_⟩)
     have hsv : 0 < s k * v := mul_pos (hs k) (by linarith)
     have hd : 0 < 1 + s k * v := by linarith
-    congr 1; rw [show 1 + (s k * v)⁻¹ = (s k * v + 1) / (s k * v) by field_simp [hsv.ne', (hs k).ne']; ring, inv_div, add_comm]
+    congr 1; rw [show 1 + (s k * v)⁻¹ = (s k * v + 1) / (s k * v) by field_simp [hsv.ne', (hs k).ne'], inv_div, add_comm]
   have hD : Tendsto (fun v => silvD s γ v) atTop (𝓝 (1 - γ)) := by
     unfold silvD
     have hsum : Tendsto (fun v : ℝ => ∑ k : Fin p, (s k * v / (1 + s k * v)) ^ 2)
@@ -574,7 +574,7 @@ theorem aniso_pole_at_gamma_one {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs :
     refine hsq.congr' (Filter.eventually_atTop.mpr ⟨1, fun v hv => ?_⟩)
     have hsv : 0 < s k * v := mul_pos (hs k) (by linarith)
     have hd : 0 < 1 + s k * v := by linarith
-    congr 1; rw [show 1 + (s k * v)⁻¹ = (s k * v + 1) / (s k * v) by field_simp [hsv.ne', (hs k).ne']; ring, inv_div, add_comm]
+    congr 1; rw [show 1 + (s k * v)⁻¹ = (s k * v + 1) / (s k * v) by field_simp [hsv.ne', (hs k).ne'], inv_div, add_comm]
   have hD0 : Tendsto (fun v => silvD s 1 v) atTop (𝓝 0) := by
     unfold silvD
     have hsum : Tendsto (fun v : ℝ => ∑ k : Fin p, (s k * v / (1 + s k * v)) ^ 2)
