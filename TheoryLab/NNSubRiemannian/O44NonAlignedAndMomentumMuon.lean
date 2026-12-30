@@ -172,7 +172,7 @@ lemma frobNormSq_le_nuclearNorm_sq {m n : ℕ}
         _ = U * (Matrix.diagonal lam * Matrix.diagonal lam) * Uᵀ := by
             rw [hU2, Matrix.mul_one]; simp only [Matrix.mul_assoc]
         _ = U * Matrix.diagonal (fun i => lam i ^ 2) * Uᵀ := by
-            rw [Matrix.diagonal_mul_diagonal]; congr 2; ext i; rw [sq]
+            rw [Matrix.diagonal_mul_diagonal]; exact congrArg (fun d => U * Matrix.diagonal d * Uᵀ) (funext fun i => (sq (lam i)).symm)
     rw [hsq, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hU2, Matrix.one_mul,
       Matrix.trace_diagonal]
   rw [htrS, htrS2]
@@ -183,7 +183,7 @@ lemma frobNormSq_le_min_of_specLe_one {m n : ℕ} {P : Matrix (Fin m) (Fin n) �
     (hP : SpecLe P 1) :
     frobNormSq P ≤ (min m n : ℝ) := by
   have hle_col : ∀ {p q : ℕ} (M : Matrix (Fin p) (Fin q) ℝ), SpecLe M 1 →
-      frobNormSq M ≤ (q : ℝ) := fun M hM => by
+      frobNormSq M ≤ (q : ℝ) := fun {p q} M hM => by
     have hsum : frobNormSq M = ∑ j : Fin q, dotProduct (M.mulVec (Pi.single j 1))
         (M.mulVec (Pi.single j 1)) := by
       rw [frobNormSq_eq_sum, Finset.sum_comm]
@@ -203,7 +203,6 @@ lemma frobNormSq_le_min_of_specLe_one {m n : ℕ} {P : Matrix (Fin m) (Fin n) �
       rw [frobNormSq_eq_sum, frobNormSq_eq_sum, Finset.sum_comm]; rfl
     rw [← htr]
     exact hle_col Pᵀ (specLe_transpose hP)
-  rw [Nat.cast_min]
   exact le_min hm hn
 
 /-- **O44 Theorem 1 (General Non-Convex Momentum-`Muon` Nuclear-Norm Stationarity)**:
@@ -359,7 +358,11 @@ theorem momentum_muon_stationarity_rate {m n T : ℕ} (hT : 0 < T)
             _ = (L_spec / 2) * (T : ℝ) * Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) ^ 2 := by rw [hsq]
             _ = (L_spec / 2) * Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) *
                   (Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) * (T : ℝ)) := by ring
-        rw [h1]; ring_nf; rw [hsq]; field_simp [hL.ne', hT_pos.ne']; ring
+        calc (Δ / (Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) * (T : ℝ)) +
+              (L_spec / 2) * Real.sqrt (2 * Δ / (L_spec * (T : ℝ)))) ^ 2
+            = L_spec ^ 2 * Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) ^ 2 := by rw [h1]; ring
+          _ = L_spec ^ 2 * (2 * Δ / (L_spec * (T : ℝ))) := by rw [hsq]
+          _ = 2 * L_spec * Δ / (T : ℝ) := by field_simp [hL.ne', hT_pos.ne']
       have hnn : 0 ≤ Δ / (Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) * (T : ℝ)) +
           (L_spec / 2) * Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) := by positivity
       exact (Real.sqrt_eq_iff_eq_sq (by positivity) hnn).mpr hlhs_sq.symm |>.symm
@@ -387,7 +390,7 @@ theorem momentum_muon_orth_equivariant {m n : ℕ}
     {U : Matrix (Fin m) (Fin m) ℝ} {V : Matrix (Fin n) (Fin n) ℝ}
     (hU : Uᵀ * U = 1) (hU' : U * Uᵀ = 1) (hV : Vᵀ * V = 1) (hV' : V * Vᵀ = 1)
     (β η : ℝ)
-    (G M P : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    (W G M P : ℕ → Matrix (Fin m) (Fin n) ℝ)
     (S : ℕ → Matrix (Fin n) (Fin n) ℝ)
     (W' M' P' : ℕ → Matrix (Fin m) (Fin n) ℝ)
     (hW0 : W' 0 = U * W 0 * Vᵀ) (hM0 : M' 0 = U * M 0 * Vᵀ)
@@ -449,19 +452,22 @@ theorem momentum_muon_aniso_kappa_free {a b β : ℝ} (ha : 0 < a) (hb : 0 < b)
         b * (step a t (run a t)).2 = a * (step b t (run b t)).2
       dsimp only [step]
       have hscale : b * (β * (run a t).2 + a * (run a t).1) =
-          a * (β * (run b t).2 + b * (run b t).1) := by
-        rw [hr]; linarith [hm]
+          a * (β * (run b t).2 + b * (run b t).1) :=
+        calc b * (β * (run a t).2 + a * (run a t).1)
+            = β * (b * (run a t).2) + a * b * (run a t).1 := by ring
+          _ = β * (a * (run b t).2) + a * b * (run b t).1 := by rw [hm, hr]
+          _ = a * (β * (run b t).2 + b * (run b t).1) := by ring
       have hsgn : sgnR (β * (run a t).2 + a * (run a t).1) =
           sgnR (β * (run b t).2 + b * (run b t).1) := by
         have h1 := sgnR_mul_pos hb (x := β * (run a t).2 + a * (run a t).1)
         have h2 := sgnR_mul_pos ha (x := β * (run b t).2 + b * (run b t).1)
         rw [← h1, hscale, h2]
-      exact ⟨by rw [hr, hsgn], hscale⟩
+      exact ⟨by rw [hsgn, hr], hscale⟩
 
 /-! ### 2. General Non-Aligned (`[A, R₀] ≠ 0`) Rectangular `Muon` Global Linear Convergence -/
 
 /-- Quadratic matrix loss `f(R) = (1/2) ⟨R, A R⟩_F` for arbitrary rectangular `R`. -/
-def matQuadLoss {m n : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (R : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
+noncomputable def matQuadLoss {m n : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (R : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   (1 / 2 : ℝ) * frobInner R (A * R)
 
 /-- **O44 Theorem 2 (Non-Aligned `[A, R₀] ≠ 0` Rectangular `Muon` Global Linear Convergence)**:
@@ -502,7 +508,8 @@ theorem muon_nonaligned_quad_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < 
   have hq2_eq : q ^ 2 = max (1 - 3 * μ / (4 * L * rMin)) (1 / 4) :=
     Real.sq_sqrt (le_max_of_le_right (by norm_num))
   have hq2_lt1 : q ^ 2 < 1 := by
-    rw [hq2_eq]; exact max_lt (by have : 0 < 3 * μ / (4 * L * rMin) := by positivity; linarith) (by norm_num)
+    have h3 : 0 < 3 * μ / (4 * L * rMin) := by positivity
+    rw [hq2_eq]; exact max_lt (by linarith) (by norm_num)
   have hq_nn : 0 ≤ q := Real.sqrt_nonneg _
   have hq_lt1 : q < 1 := by nlinarith
   -- Columnwise quadratic lower/upper bounds on `matQuadLoss`.
@@ -554,7 +561,8 @@ theorem muon_nonaligned_quad_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < 
           have h := congrArg (fun X : Matrix (Fin m) (Fin m) ℝ => X k i) hAU
           simpa [Matrix.mulVec, Matrix.mul_apply, Matrix.diagonal_apply, dotProduct, e, mul_comm] using h
         have hpos := hA_lo e
-        rwa [hmul, dotProduct_smul, he, smul_eq_mul, mul_one] at hpos
+        simp only [hmul, dotProduct_smul, he, smul_eq_mul, mul_one] at hpos
+        exact hpos
       have hvec : ∀ v : Fin m → ℝ,
           μ * dotProduct v (A.mulVec v) ≤ dotProduct (A.mulVec v) (A.mulVec v) := fun v => by
         set w := Uᵀ.mulVec v
@@ -572,14 +580,19 @@ theorem muon_nonaligned_quad_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < 
               _ = U * (Matrix.diagonal lam * Matrix.diagonal lam) * Uᵀ := by
                     rw [hU2, Matrix.mul_one]; simp only [Matrix.mul_assoc]
               _ = U * Matrix.diagonal (fun i => lam i ^ 2) * Uᵀ := by
-                    rw [Matrix.diagonal_mul_diagonal]; congr 2; ext i; rw [sq]
-          rw [← dotProduct_mulVec_transpose, Matrix.mulVec_mulVec, hA2,
-            ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose]
+                    rw [Matrix.diagonal_mul_diagonal]; exact congrArg (fun d => U * Matrix.diagonal d * Uᵀ) (funext fun i => (sq (lam i)).symm)
+          have hstep1 : dotProduct (A.mulVec v) (A.mulVec v) = dotProduct v ((Aᵀ * A).mulVec v) := by
+            rw [← Matrix.mulVec_mulVec, dotProduct_comm, dotProduct_mulVec_transpose, dotProduct_comm]
+          rw [hstep1, hA2, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose]
           change dotProduct w ((Matrix.diagonal (fun i => lam i ^ 2)).mulVec w) = _
           simp only [dotProduct, Matrix.mulVec_diagonal]
           exact Finset.sum_congr rfl fun i _ => by ring
         rw [h1, h2, Finset.mul_sum]
-        refine Finset.sum_le_sum fun i _ => by nlinarith [hlam_ge i, sq_nonneg (w i)]
+        refine Finset.sum_le_sum fun i _ => by
+          have hlam_nn : 0 ≤ lam i := le_trans hμ.le (hlam_ge i)
+          have hw2 : 0 ≤ w i ^ 2 := sq_nonneg (w i)
+          have h1 : μ * lam i ≤ lam i ^ 2 := by nlinarith [hlam_ge i]
+          nlinarith [mul_le_mul_of_nonneg_right h1 hw2]
       unfold matQuadLoss; rw [frobNormSq_eq_sum]; unfold frobInner
       have hlhs : Matrix.trace (Mᵀ * (A * M)) =
           ∑ j : Fin n, dotProduct (fun i => M i j) (A.mulVec (fun i => M i j)) := by
@@ -622,8 +635,9 @@ theorem muon_nonaligned_quad_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < 
           have hcc : Matrix.trace ((P t)ᵀ * (A * R t)) = Matrix.trace ((R t)ᵀ * (A * P t)) :=
             hsym_cross
           have hcc2 : Matrix.trace ((A * R t)ᵀ * P t) = Matrix.trace ((P t)ᵀ * (A * R t)) := by
-            have := (Matrix.trace_transpose ((A * R t)ᵀ * P t)).symm
-            rwa [Matrix.transpose_mul, Matrix.transpose_transpose] at this
+            have htr := Matrix.trace_transpose ((A * R t)ᵀ * P t)
+            rw [Matrix.transpose_mul, Matrix.transpose_transpose] at htr
+            exact htr.symm
           linarith
         have hvn : frobInner (A * R t) (P t) = Matrix.trace (S t) :=
           (rect_polar_vonNeumann_duality (hpol t)).1
@@ -639,7 +653,7 @@ theorem muon_nonaligned_quad_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < 
         have hst_sq : st ^ 2 = matQuadLoss A (R t) := Real.sq_sqrt (hf_nn (R t))
         have hB_nn : 0 ≤ B := by positivity
         have hB_sq : B ^ 2 = q ^ (2 * t) * matQuadLoss A (R 0) := by
-          dsimp only [B, s0]; rw [mul_pow, Real.sq_sqrt (hf_nn (R 0)), ← pow_mul, mul_comm t 2]
+          dsimp only [B, s0]; rw [mul_pow, Real.sq_sqrt (hf_nn (R 0)), ← pow_mul, mul_comm t 2]; ring
         have hst_le : st ≤ B := by
           have : st ^ 2 ≤ B ^ 2 := by rw [hst_sq, hB_sq]; exact ih
           nlinarith
@@ -658,7 +672,7 @@ theorem muon_nonaligned_quad_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < 
           rw [hη_eq, mul_pow, div_pow, hsq2μ]; field_simp [hLr_pos.ne']; ring
         have hquad_endB : B ^ 2 - η * Real.sqrt (2 * μ) * B + ((L * rMin) / 2) * η ^ 2 =
             (1 - 3 * μ / (4 * L * rMin)) * B ^ 2 := by
-          rw [hη_eq, hquad_end0]
+          rw [hquad_end0, hη_eq]
           have : (Real.sqrt (2 * μ) / (2 * L * rMin)) * B * Real.sqrt (2 * μ) * B =
               (μ / (L * rMin)) * B ^ 2 := by
             calc (Real.sqrt (2 * μ) / (2 * L * rMin)) * B * Real.sqrt (2 * μ) * B
@@ -668,20 +682,27 @@ theorem muon_nonaligned_quad_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < 
         have hconv_max : st ^ 2 - η * Real.sqrt (2 * μ) * st + ((L * rMin) / 2) * η ^ 2 ≤
             max (((L * rMin) / 2) * η ^ 2)
               (B ^ 2 - η * Real.sqrt (2 * μ) * B + ((L * rMin) / 2) * η ^ 2) := by
-          have : st * (st - B) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hst_nn (by linarith)
-          have h1 : st ^ 2 - η * Real.sqrt (2 * μ) * st ≤
+          have hquad_le : st ^ 2 - η * Real.sqrt (2 * μ) * st ≤
               max 0 (B ^ 2 - η * Real.sqrt (2 * μ) * B) := by
-            by_cases hcase : B ≤ η * Real.sqrt (2 * μ)
-            · exact le_max_of_le_left (by nlinarith)
-            · push_neg at hcase
-              exact le_max_of_le_right (by nlinarith)
-          have h2 : st ^ 2 - η * Real.sqrt (2 * μ) * st + ((L * rMin) / 2) * η ^ 2 ≤
-              max (0 + ((L * rMin) / 2) * η ^ 2)
-                (B ^ 2 - η * Real.sqrt (2 * μ) * B + ((L * rMin) / 2) * η ^ 2) := by
-            rcases le_max_iff.mp h1 with h | h
-            · exact le_max_of_le_left (by linarith)
-            · exact le_max_of_le_right (by linarith)
-          simpa only [zero_add] using h2
+            by_cases hB0 : B = 0
+            · have hst0 : st = 0 := le_antisymm (hB0 ▸ hst_le) hst_nn
+              subst hB0; subst hst0; simp
+            · have hB_pos : 0 < B := lt_of_le_of_ne hB_nn (Ne.symm hB0)
+              set θ : ℝ := st / B
+              have hθ0 : 0 ≤ θ := div_nonneg hst_nn hB_pos.le
+              have hθ1 : θ ≤ 1 := (div_le_one hB_pos).mpr hst_le
+              have hdecomp : st ^ 2 - η * Real.sqrt (2 * μ) * st =
+                  θ * (B ^ 2 - η * Real.sqrt (2 * μ) * B) - st * (B - st) := by
+                dsimp only [θ]; field_simp [hB_pos.ne']; ring
+              have hdrop : st ^ 2 - η * Real.sqrt (2 * μ) * st ≤
+                  θ * (B ^ 2 - η * Real.sqrt (2 * μ) * B) := by
+                rw [hdecomp]; linarith [mul_nonneg hst_nn (show 0 ≤ B - st by linarith)]
+              by_cases hsign : 0 ≤ B ^ 2 - η * Real.sqrt (2 * μ) * B
+              · exact hdrop.trans ((mul_le_of_le_one_left hsign hθ1).trans (le_max_right _ _))
+              · exact hdrop.trans ((mul_nonpos_of_nonneg_of_nonpos hθ0 (by linarith)).trans (le_max_left _ _))
+          rcases le_max_iff.mp hquad_le with h | h
+          · exact le_max_of_le_left (by linarith)
+          · exact le_max_of_le_right (by linarith)
         have hmax_le : max (((L * rMin) / 2) * η ^ 2)
             (B ^ 2 - η * Real.sqrt (2 * μ) * B + ((L * rMin) / 2) * η ^ 2) ≤ q ^ 2 * B ^ 2 := by
           rw [hquad_end0, hquad_endB, hq2_eq]
@@ -718,10 +739,10 @@ noncomputable def v2 (M : Matrix (Fin 2) (Fin 2) ℝ) : ℝ := (M 1 0 - M 0 1) /
 noncomputable def p2 (M : Matrix (Fin 2) (Fin 2) ℝ) : ℝ := (M 0 0 - M 1 1) / 2
 noncomputable def q2 (M : Matrix (Fin 2) (Fin 2) ℝ) : ℝ := (M 0 1 + M 1 0) / 2
 
-def rotPart (M : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+noncomputable def rotPart (M : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   ![![u2 M, -v2 M], ![v2 M, u2 M]]
 
-def refPart (M : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+noncomputable def refPart (M : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   ![![p2 M, q2 M], ![q2 M, -p2 M]]
 
 noncomputable def rPlus (M : Matrix (Fin 2) (Fin 2) ℝ) : ℝ := Real.sqrt (u2 M ^ 2 + v2 M ^ 2)
@@ -748,8 +769,8 @@ private lemma traceless2_quad_bound (a b x0 x1 : ℝ) :
   have hrhs_sq : (Real.sqrt (a ^ 2 + b ^ 2) * (x0 ^ 2 + x1 ^ 2)) ^ 2 =
       (a ^ 2 + b ^ 2) * (x0 ^ 2 + x1 ^ 2) ^ 2 := by
     rw [mul_pow, Real.sq_sqrt (by positivity)]
-  rw [abs_le]
-  constructor <;> nlinarith [Real.sqrt_nonneg (a ^ 2 + b ^ 2), sq_nonneg x0, sq_nonneg x1]
+  have h := Real.sqrt_le_sqrt (hsq.trans_eq hrhs_sq.symm)
+  rwa [Real.sqrt_sq_eq_abs, Real.sqrt_sq (by positivity)] at h
 
 /-- **Exact `2×2` Polar Factor for `det M > 0`**: `P = r_+⁻¹ • rotPart M ∈ SO(2)` (pure rotation!). -/
 theorem mat2_polar_of_det_pos (M : Matrix (Fin 2) (Fin 2) ℝ)
@@ -767,14 +788,14 @@ theorem mat2_polar_of_det_pos (M : Matrix (Fin 2) (Fin 2) ℝ)
   have hrm_sq : rMinus M ^ 2 = p2 M ^ 2 + q2 M ^ 2 := Real.sq_sqrt (by positivity)
   have hPTP : Pᵀ * P = 1 := by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [P, rotPart, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
+      simp [P, rotPart, Matrix.mul_apply, Fin.sum_univ_two]
     · field_simp [hrp_pos.ne']; linarith [hrp_sq]
     · ring
     · ring
     · field_simp [hrp_pos.ne']; linarith [hrp_sq]
   have hPPT : P * Pᵀ = 1 := by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [P, rotPart, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
+      simp [P, rotPart, Matrix.mul_apply, Fin.sum_univ_two]
     · field_simp [hrp_pos.ne']; linarith [hrp_sq]
     · ring
     · ring
@@ -790,19 +811,20 @@ theorem mat2_polar_of_det_pos (M : Matrix (Fin 2) (Fin 2) ℝ)
       (rPlus M)⁻¹ • ![![rPlus M ^ 2 + a, b], ![b, rPlus M ^ 2 - a]] := by
     rw [mat2_eq_rot_add_ref M]
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [P, rotPart, refPart, Matrix.mul_apply, Fin.sum_univ_two, a, b, u, v, p, q]
-    · linarith [hrp_sq]
-    · ring
-    · ring
-    · linarith [hrp_sq]
+      simp [P, rotPart, refPart, Matrix.mul_apply, Fin.sum_univ_two]
+    · dsimp only [a, u, v, p, q]; congr 1; linarith [hrp_sq]
+    · dsimp only [b, u, v, p, q]; ring
+    · dsimp only [b, u, v, p, q]; ring
+    · dsimp only [a, u, v, p, q]; congr 1; linarith [hrp_sq]
   have hS_sym : (Pᵀ * M)ᵀ = Pᵀ * M := by
     rw [hS_entry]; ext i j; fin_cases i <;> fin_cases j <;> simp
   have hS_psd : IsPSD (Pᵀ * M) := by
     refine ⟨hS_sym, fun x => ?_⟩
     rw [hS_entry]
-    have hquad : dotProduct x (((rPlus M)⁻¹ • ![![rPlus M ^ 2 + a, b], ![b, rPlus M ^ 2 - a]]).mulVec x) =
+    have hquad : dotProduct x (Matrix.mulVec ((rPlus M)⁻¹ • ![![rPlus M ^ 2 + a, b], ![b, rPlus M ^ 2 - a]]) x) =
         (rPlus M)⁻¹ * (rPlus M ^ 2 * (x 0 ^ 2 + x 1 ^ 2) +
           (a * (x 0 ^ 2 - x 1 ^ 2) + 2 * b * x 0 * x 1)) := by
+      rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]; congr 1
       simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two]; ring
     rw [hquad]
     have hab : Real.sqrt (a ^ 2 + b ^ 2) = rPlus M * rMinus M := by
@@ -837,14 +859,14 @@ theorem mat2_polar_of_det_neg (M : Matrix (Fin 2) (Fin 2) ℝ)
   have hrm_sq : rMinus M ^ 2 = p2 M ^ 2 + q2 M ^ 2 := Real.sq_sqrt (by positivity)
   have hPTP : Pᵀ * P = 1 := by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [P, refPart, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
+      simp [P, refPart, Matrix.mul_apply, Fin.sum_univ_two]
     · field_simp [hrm_pos.ne']; linarith [hrm_sq]
     · ring
     · ring
     · field_simp [hrm_pos.ne']; linarith [hrm_sq]
   have hPPT : P * Pᵀ = 1 := by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [P, refPart, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
+      simp [P, refPart, Matrix.mul_apply, Fin.sum_univ_two]
     · field_simp [hrm_pos.ne']; linarith [hrm_sq]
     · ring
     · ring
@@ -860,19 +882,20 @@ theorem mat2_polar_of_det_neg (M : Matrix (Fin 2) (Fin 2) ℝ)
       (rMinus M)⁻¹ • ![![rMinus M ^ 2 + a, b], ![b, rMinus M ^ 2 - a]] := by
     rw [mat2_eq_rot_add_ref M]
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [P, rotPart, refPart, Matrix.mul_apply, Fin.sum_univ_two, a, b, u, v, p, q]
-    · linarith [hrm_sq]
-    · ring
-    · ring
-    · linarith [hrm_sq]
+      simp [P, rotPart, refPart, Matrix.mul_apply, Fin.sum_univ_two]
+    · dsimp only [a, u, v, p, q]; congr 1; linarith [hrm_sq]
+    · dsimp only [b, u, v, p, q]; ring
+    · dsimp only [b, u, v, p, q]; ring
+    · dsimp only [a, u, v, p, q]; congr 1; linarith [hrm_sq]
   have hS_sym : (Pᵀ * M)ᵀ = Pᵀ * M := by
     rw [hS_entry]; ext i j; fin_cases i <;> fin_cases j <;> simp
   have hS_psd : IsPSD (Pᵀ * M) := by
     refine ⟨hS_sym, fun x => ?_⟩
     rw [hS_entry]
-    have hquad : dotProduct x (((rMinus M)⁻¹ • ![![rMinus M ^ 2 + a, b], ![b, rMinus M ^ 2 - a]]).mulVec x) =
+    have hquad : dotProduct x (Matrix.mulVec ((rMinus M)⁻¹ • ![![rMinus M ^ 2 + a, b], ![b, rMinus M ^ 2 - a]]) x) =
         (rMinus M)⁻¹ * (rMinus M ^ 2 * (x 0 ^ 2 + x 1 ^ 2) +
           (a * (x 0 ^ 2 - x 1 ^ 2) + 2 * b * x 0 * x 1)) := by
+      rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]; congr 1
       simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two]; ring
     rw [hquad]
     have hab : Real.sqrt (a ^ 2 + b ^ 2) = rMinus M * rPlus M := by
@@ -904,7 +927,7 @@ lemma diag2_mul_pauli (a b : ℝ) (R : Matrix (Fin 2) (Fin 2) ℝ) :
     v2 G = ((a + b) / 2) * v2 R - ((a - b) / 2) * q2 R ∧
     G 0 0 * G 1 1 - G 0 1 * G 1 0 = a * b * (R 0 0 * R 1 1 - R 0 1 * R 1 0) := by
   refine ⟨?_, ?_, ?_⟩ <;>
-    simp [u2, v2, p2, q2, Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal_apply] <;> ring
+    simp [u2, v2, p2, q2, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
 
 /-- **Instantaneous Symmetry Breaking on `[A, R₀] ≠ 0`**:
 Starting from ANY symmetric `R₀` (`v2 R₀ = 0`) with `det R₀ > 0` and `(R₀)₀₁ ≠ 0`, `A = diag(a, b)`
@@ -932,7 +955,7 @@ theorem muon_2x2_breaks_symmetry_from_symm {a b η : ℝ} (ha : 0 < a) (hb : 0 <
     exact neg_ne_zero.mpr (mul_ne_zero (by linarith) hoff)
   have hvR1 : v2 R1 = η * (rPlus G)⁻¹ * v2 G := by
     dsimp only [R1, muon2Step]
-    simp only [hdetG_pos.le, ↓reduceIte]
+    dsimp only [G] at hdetG_pos; simp only [hdetG_pos.le, ↓reduceIte]
     simp [v2, rotPart]; ring
   have hvR1_ne : v2 R1 ≠ 0 := by
     rw [hvR1]; exact mul_ne_zero (mul_ne_zero hη.ne' (inv_ne_zero hrp_pos.ne')) hvG_ne
@@ -990,7 +1013,7 @@ theorem muon_2x2_det_pos_freezes_anisotropy_and_hits_zero {a b η : ℝ}
     have hdu : u2 G = c * (u2 M - uStar) := by
       rw [huG, hp]; dsimp only [c, s, uStar]; field_simp [hc_pos.ne']; ring
     have hdv : v2 G = c * (v2 M - vStar) := by
-      rw [hvG, hq]; dsimp only [c, s, vStar]; field_simp [hc_pos.ne']; ring
+      rw [hvG, hq]; dsimp only [c, s, vStar]; field_simp [hc_pos.ne']
     have hrp_eq : rPlus G = c * d M := by
       dsimp only [rPlus, d]
       rw [hdu, hdv, show (c * (u2 M - uStar)) ^ 2 + (c * (v2 M - vStar)) ^ 2 =
@@ -1003,25 +1026,29 @@ theorem muon_2x2_det_pos_freezes_anisotropy_and_hits_zero {a b η : ℝ}
         Real.sqrt_pos.mpr (by rwa [rPlus, Real.sq_sqrt (by positivity)] at hsq)
       rw [hrp_eq] at hrp_pos; nlinarith
     have hM'_eq : M' = M - (η * (rPlus G)⁻¹) • rotPart G := by
-      dsimp only [M', muon2Step]; simp only [hdetG_pos.le, ↓reduceIte, smul_smul]
+      dsimp only [M', muon2Step]; dsimp only [G] at hdetG_pos; simp only [hdetG_pos.le, ↓reduceIte, smul_smul]
     have hp' : p2 M' = p2 R0 := by
-      rw [hM'_eq, ← hp]; simp [p2, rotPart]; ring
+      rw [hM'_eq, ← hp]; simp [p2, rotPart]
     have hq' : q2 M' = q2 R0 := by
-      rw [hM'_eq, ← hq]; simp [q2, rotPart]; ring
+      rw [hM'_eq, ← hq]; simp [q2, rotPart]
     have hu'_diff : u2 M' - uStar = (1 - η / d M) * (u2 M - uStar) := by
-      rw [hM'_eq]; simp [u2, rotPart]; rw [hdu, hrp_eq]
-      field_simp [hc_pos.ne', hd_pos.ne']; ring
+      have huM' : u2 M' = u2 M - η * (rPlus G)⁻¹ * u2 G := by
+        rw [hM'_eq]; simp [u2, rotPart]; ring
+      rw [huM', hdu, hrp_eq]; field_simp [hc_pos.ne', hd_pos.ne']; ring
     have hv'_diff : v2 M' - vStar = (1 - η / d M) * (v2 M - vStar) := by
-      rw [hM'_eq]; simp [v2, rotPart]; rw [hdv, hrp_eq]
-      field_simp [hc_pos.ne', hd_pos.ne']; ring
+      have hvM' : v2 M' = v2 M - η * (rPlus G)⁻¹ * v2 G := by
+        rw [hM'_eq]; simp [v2, rotPart]; ring
+      rw [hvM', hdv, hrp_eq]; field_simp [hc_pos.ne', hd_pos.ne']; ring
     have hd'_eq : d M' = |d M - η| := by
-      dsimp only [d]
-      rw [hu'_diff, hv'_diff,
-        show ((1 - η / d M) * (u2 M - uStar)) ^ 2 + ((1 - η / d M) * (v2 M - vStar)) ^ 2 =
-          (1 - η / d M) ^ 2 * ((u2 M - uStar) ^ 2 + (v2 M - vStar) ^ 2) by ring,
-        Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq_eq_abs]
-      rw [← abs_of_pos hd_pos, ← abs_mul]
-      congr 1; field_simp [hd_pos.ne']
+      calc d M' = Real.sqrt (((1 - η / d M) * (u2 M - uStar)) ^ 2 +
+              ((1 - η / d M) * (v2 M - vStar)) ^ 2) := by dsimp only [d]; rw [hu'_diff, hv'_diff]
+        _ = Real.sqrt ((1 - η / d M) ^ 2 * ((u2 M - uStar) ^ 2 + (v2 M - vStar) ^ 2)) := by
+              congr 1; ring
+        _ = |1 - η / d M| * d M := by
+              rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq_eq_abs]
+        _ = |1 - η / d M| * |d M| := by rw [abs_of_pos hd_pos]
+        _ = |(1 - η / d M) * d M| := (abs_mul _ _).symm
+        _ = |d M - η| := by congr 1; field_simp [hd_pos.ne']
     have hdet_of_small : d M' ≤ (1 - s / c) * rMinus R0 →
         M' 0 0 * M' 1 1 - M' 0 1 * M' 1 0 ≤ 0 := fun hsmall => by
       have hrm_star : Real.sqrt (uStar ^ 2 + vStar ^ 2) = (s / c) * rMinus R0 := by
@@ -1033,7 +1060,10 @@ theorem muon_2x2_det_pos_freezes_anisotropy_and_hits_zero {a b η : ℝ}
           Real.sqrt (((u2 M' - uStar) ^ 2 + (v2 M' - vStar) ^ 2) * (uStar ^ 2 + vStar ^ 2)) := by
         have hsq : ((u2 M' - uStar) * uStar + (v2 M' - vStar) * vStar) ^ 2 ≤
             ((u2 M' - uStar) ^ 2 + (v2 M' - vStar) ^ 2) * (uStar ^ 2 + vStar ^ 2) := by
-          nlinarith [sq_nonneg ((u2 M' - uStar) * vStar - (v2 M' - vStar) * uStar)]
+          have hid : ((u2 M' - uStar) ^ 2 + (v2 M' - vStar) ^ 2) * (uStar ^ 2 + vStar ^ 2) -
+              ((u2 M' - uStar) * uStar + (v2 M' - vStar) * vStar) ^ 2 =
+              ((u2 M' - uStar) * vStar - (v2 M' - vStar) * uStar) ^ 2 := by ring
+          linarith [sq_nonneg ((u2 M' - uStar) * vStar - (v2 M' - vStar) * uStar)]
         have h := Real.sqrt_le_sqrt hsq
         rw [Real.sqrt_sq_eq_abs] at h
         exact (le_abs_self _).trans h
@@ -1140,11 +1170,10 @@ theorem o44_nonaligned_and_momentum_muon_witness :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro heq
     have h := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) heq
-    simp [A, R0, Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal_apply] at h
-    norm_num at h
+    simp [A, R0, Matrix.mul_apply, Fin.sum_univ_two] at h
   · ext i j; fin_cases i <;> fin_cases j <;> simp [R0]
   · have hdet : 0 < G0 0 0 * G0 1 1 - G0 0 1 * G0 1 0 := by
-      simp [G0, A, R0, Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal_apply]; norm_num
+      simp [G0, A, R0, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
     have h := mat2_polar_of_det_pos G0 hdet
     exact ⟨h.1, h.2.2⟩
   · have hsym : R0ᵀ = R0 := by ext i j; fin_cases i <;> fin_cases j <;> simp [R0]
@@ -1152,21 +1181,18 @@ theorem o44_nonaligned_and_momentum_muon_witness :
     have hoff : R0 0 1 ≠ 0 := by simp [R0]
     exact (muon_2x2_breaks_symmetry_from_symm (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) R0 hsym hdet hoff).1
-  · have hdetG : 0 ≤ G0 0 0 * G0 1 1 - G0 0 1 * G0 1 0 := by
-      simp [G0, A, R0, Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal_apply]; norm_num
+  · have hdetG : 0 ≤ (Matrix.diagonal ![4, 1] * R0) 0 0 * (Matrix.diagonal ![4, 1] * R0) 1 1 -
+        (Matrix.diagonal ![4, 1] * R0) 0 1 * (Matrix.diagonal ![4, 1] * R0) 1 0 := by
+      simp [R0, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
     constructor <;> (dsimp only [muon2Step]; simp only [hdetG, ↓reduceIte]; simp [p2, q2, rotPart, R0])
   · have hdet0 : 0 < R0 0 0 * R0 1 1 - R0 0 1 * R0 1 0 := by simp [R0]; norm_num
     have hrm0_eq : rMinus R0 = 1 := by
-      unfold rMinus p2 q2; simp [R0]; norm_num
+      unfold rMinus p2 q2; simp [R0]
     have hrm0 : 0 < rMinus R0 := by rw [hrm0_eq]; norm_num
     have hη_ub : (2 / 5 : ℝ) ≤ 2 * 1 * rMinus R0 / (4 + 1) := by rw [hrm0_eq]; norm_num
     have h := (muon_2x2_det_pos_freezes_anisotropy_and_hits_zero (by norm_num) (by norm_num)
       (by norm_num) R0 hdet0 hrm0 (by norm_num) hη_ub).2
-    have hdeq : Real.sqrt ((u2 R0 - -(((4 - 1) / 2) / ((4 + 1) / 2)) * p2 R0) ^ 2 +
-        (v2 R0 - (((4 - 1) / 2) / ((4 + 1) / 2)) * q2 R0) ^ 2) =
-        Real.sqrt ((2 : ℝ) ^ 2 + (-3 / 5 : ℝ) ^ 2) := by
-      congr 1; simp [u2, v2, p2, q2, R0]; norm_num
-    rwa [hdeq] at h
+    convert h using 3; congr 1; simp [u2, v2, p2, q2, R0]; norm_num
   · intro t
     exact (momentum_muon_aniso_kappa_free (β := 9 / 10) (by norm_num : (0 : ℝ) < 100)
       (by norm_num : (0 : ℝ) < 1) (fun _ => 1 / 4) 1 t).1
