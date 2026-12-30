@@ -161,7 +161,8 @@ lemma adam_bias_ratio_lower {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :
           mul_nonneg (mul_nonneg (by positivity) (pow_nonneg hy0 k)) (sq_nonneg _)
         have hpow1 : y ^ (k + 1) = y * y ^ k := by ring
         have hpow2 : y ^ (k + 1 + 1) = y ^ 2 * y ^ k := by ring
-        rw [hpow2, hpow1] at ih ⊢
+        rw [hpow1] at ih
+        rw [hpow2, hpow1]
         nlinarith
   intro t ht
   have h := haux t ht
@@ -556,7 +557,7 @@ theorem adam_noncommuting_schedule_convergence {d : ℕ}
                 (mul_le_mul_of_nonneg_left (by linarith only [hterm1]) hr_pos.le)
           _ = r * β₁ ^ 2 + r * (ηC * L * ε⁻¹) := by ring
           _ ≤ r * β₁ ^ 2 + r * ((Real.sqrt β₂ - r * β₁ ^ 2) / (2 * r)) :=
-              add_le_add_left (mul_le_mul_of_nonneg_left hηC_L hr_pos.le) _
+              add_le_add le_rfl (mul_le_mul_of_nonneg_left hηC_L hr_pos.le)
           _ = r * β₁ ^ 2 + (Real.sqrt β₂ - r * β₁ ^ 2) / 2 := by field_simp [hr_pos.ne']
       have hdiv : (ηC / ηP) * (Real.sqrt β₂)⁻¹ * (β₁ ^ 2 + ηC * (1 - β₁) * β₁ * L * ε⁻¹) ≤
           (r * β₁ ^ 2 + (Real.sqrt β₂ - r * β₁ ^ 2) / 2) / Real.sqrt β₂ := by
@@ -602,9 +603,11 @@ theorem adam_noncommuting_schedule_convergence {d : ℕ}
             mul_le_mul_of_nonneg_right (min_le_left _ _) hfx_nn
         _ ≤ (ηC * (1 - β₁) * μ / (2 * (Real.sqrt VMax + ε))) * quadLoss H x :=
             mul_le_mul_of_nonneg_right
-              (div_le_div_of_nonneg_right (by nlinarith [hη_min (t + 1)]) (by positivity)) hfx_nn
+              (div_le_div_of_nonneg_right
+                (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (hη_min (t + 1)) h1m.le) hμ.le)
+                (by positivity)) hfx_nn
         _ = (ηC * (1 - β₁) / 2) * (1 / 2) * (2 * μ / (Real.sqrt VMax + ε) * quadLoss H x) := by
-            field_simp [hden_pos.ne']; ring
+            field_simp [hden_pos.ne']
         _ ≤ (ηC * (1 - β₁) / 2) * (1 - ηC * L * ε⁻¹) *
               (∑ i : Fin d, adamPrecond ε v' i * g i ^ 2) := by
             have h1 := mul_le_mul_of_nonneg_left hg_lb
@@ -633,7 +636,8 @@ theorem adam_noncommuting_schedule_convergence {d : ℕ}
           (1 - (ηC / ηP) * (Real.sqrt β₂)⁻¹ * (β₁ ^ 2 + ηC * (1 - β₁) * β₁ * L * ε⁻¹)) *
           adamMomEnergy ε m v := by
       simpa only [E, htraj_s, adamRawStep, ηC, ηP, x, m, v, g, m', v'] using hlyap
-    linarith only [hE', hterm_g, hterm_m, hEt_eq]
+    have hρE : ρ * E t = ρ * quadLoss H x + ρ * ((ηP / (2 * (1 - β₁))) * adamMomEnergy ε m v) := by rw [hEt_eq]; ring
+    linarith only [hE', hterm_g, hterm_m, hρE]
   have hind : ∀ t : ℕ,
       (∀ i, 0 ≤ (traj t).2.2 i ∧ (traj t).2.2 i ≤ VMax) ∧
       E t ≤ (1 - ρ) ^ t * E 0 := by
@@ -656,7 +660,7 @@ theorem adam_noncommuting_schedule_convergence {d : ℕ}
     have hEt_le : E t ≤ E 0 :=
       le_trans (hind t).2 (mul_le_of_le_one_left hE0_nn (pow_le_one₀ (by linarith) (by linarith)))
     have hstep := (hstep_all t (hind t).1 hEt_le).2
-    nlinarith [hE_nonneg t]
+    exact le_trans hstep (mul_le_of_le_one_left (hE_nonneg t) (by linarith only [hρ_pos]))
   · intro t
     have hm_nn : 0 ≤ (ηSched t / (2 * (1 - β₁))) *
         adamMomEnergy ε (traj t).2.1 (traj t).2.2 :=
@@ -971,7 +975,8 @@ theorem adam_bias_corrected_noncommuting_global_convergence {d : ℕ}
           rw [hE1_eq, hloss1, hE0_eq]; linarith only [hq]
         refine ⟨by rw [htraj1]; exact hv1_b, ?_⟩
         have hE0_eq : EBC 0 = quadLoss H x₀ := rfl
-        linarith only [hE1_le, hdrop, hE0_eq]
+        have hρE : ρ * EBC 0 = ρ * quadLoss H x₀ := by rw [hE0_eq]
+        linarith only [hE1_le, hdrop, hρE]
     | succ s =>
         set k : ℕ := s + 1
         have hk : 1 ≤ k := Nat.succ_pos s
@@ -996,13 +1001,13 @@ theorem adam_bias_corrected_noncommuting_global_convergence {d : ℕ}
           dsimp only [α]
           rw [div_le_one h1m2k1]
           have hpow : β₂ ^ (k + 1) = β₂ * β₂ ^ k := by ring
-          rw [hpow]; nlinarith [pow_nonneg hβ₂0.le k]
+          rw [hpow, mul_sub, mul_one]; linarith only [hβ₂1]
         have hvHat_nn : ∀ i, 0 ≤ vHat i := fun i => div_nonneg (hv_t i).1 h1m2k.le
         have hvv' : ∀ i, α * vHat i ≤ vHat' i := fun i => by
           have hlhs : α * vHat i = β₂ * v i / (1 - β₂ ^ (k + 1)) := by
             dsimp only [α, vHat]; field_simp [h1m2k.ne', h1m2k1.ne']
           rw [hlhs]
-          exact div_le_div_of_nonneg_right (by dsimp only [v']; nlinarith [sq_nonneg (g i)])
+          exact div_le_div_of_nonneg_right (le_add_of_nonneg_right (mul_nonneg (by linarith only [hβ₂1]) (sq_nonneg (g i))))
             h1m2k1.le
         have h1m2_nn : 0 ≤ 2 * (1 - β₁) := by linarith only [h1m]
         have hfx_le_f0 : quadLoss H x ≤ quadLoss H x₀ := by
@@ -1182,7 +1187,8 @@ theorem adam_bias_corrected_noncommuting_global_convergence {d : ℕ}
                 adamMomEnergy ε m vHat := by
           simpa only [EBC, adamBCLyapunov, htraj_s, vHat', ηC, ηP, x, m, vHat, g, m'] using hlyap
         have hEk_eq : EBC k = quadLoss H x + (ηP / (2 * (1 - β₁))) * adamMomEnergy ε m vHat := rfl
-        refine ⟨by rw [htraj_s]; exact hv'_b, by linarith only [hE_diff, hterm_g, hterm_m, hEk_eq]⟩
+        have hρE : ρ * EBC k = ρ * quadLoss H x + ρ * ((ηP / (2 * (1 - β₁))) * adamMomEnergy ε m vHat) := by rw [hEk_eq]; ring
+        refine ⟨by rw [htraj_s]; exact hv'_b, by linarith only [hE_diff, hterm_g, hterm_m, hρE]⟩
   have hind : ∀ t : ℕ,
       (∀ i, 0 ≤ (traj t).2.2 i ∧ (traj t).2.2 i ≤ (1 - β₂ ^ t) * VMax) ∧
       EBC t ≤ (1 - ρ) ^ t * quadLoss H x₀ := by
@@ -1213,7 +1219,7 @@ theorem adam_bias_corrected_noncommuting_global_convergence {d : ℕ}
   · intro t
     have hEt_le : EBC t ≤ quadLoss H x₀ :=
       le_trans (hind t).2 (mul_le_of_le_one_left hf0_nn (pow_le_one₀ (by linarith) (by linarith)))
-    nlinarith [(hstep_drop t (hind t).1 hEt_le).2, hEBC_nn t]
+    exact le_trans (hstep_drop t (hind t).1 hEt_le).2 (mul_le_of_le_one_left (hEBC_nn t) (by linarith only [hρ_pos]))
   · intro t; exact le_trans (hfx_le_EBC t) (hind t).2
   · intro t
     have hfx : quadLoss H (traj t).1 ≤ (1 - ρ) ^ t * quadLoss H x₀ :=
@@ -1237,8 +1243,8 @@ theorem adam_bias_corrected_noncommuting_global_convergence {d : ℕ}
         simp only [traj, adamBCTraj, adamBCStep, adamPrecond]; ring
       rw [hstep_eq, hbridge.1, hbridge.2]; ring
     have hden_s : 0 < Real.sqrt (O38.adamEma β₂ (fun s => (H.mulVec (traj s).1) i ^ 2) (t + 1) /
-        (1 - β₂ ^ (t + 1))) + ε := by linarith [Real.sqrt_nonneg
-          (O38.adamEma β₂ (fun s => (H.mulVec (traj s).1) i ^ 2) (t + 1) / (1 - β₂ ^ (t + 1)))]
+        (1 - β₂ ^ (t + 1))) + ε :=
+      add_pos_of_nonneg_of_pos (Real.sqrt_nonneg _) hε
     rw [hdx, abs_neg, abs_mul, abs_of_pos hη0, abs_div, abs_of_pos hden_s]
     exact mul_le_mul_of_nonneg_left hcap hη0.le
 
@@ -1272,7 +1278,7 @@ theorem adam_warmed_large_eta_descent {d : ℕ}
       _ = 1 := Real.sqrt_one
   have hden_pos : 0 < Real.sqrt vLo + ε := by linarith [Real.sqrt_nonneg vLo]
   have hp_cap : ∀ i, adamPrecond ε st'.2.2 i ≤ (Real.sqrt vLo + ε)⁻¹ := fun i => by
-    dsimp only [adamPrecond]
+    dsimp only [adamPrecond, st', adamRawStep]
     exact inv_anti₀ hden_pos (by linarith [Real.sqrt_le_sqrt (hv_warm i)])
   have hvv' : ∀ i, β₂ * v i ≤ st'.2.2 i := fun i => by
     dsimp only [st', adamRawStep]; nlinarith [sq_nonneg (g i)]
@@ -1525,8 +1531,10 @@ theorem o42_noncommuting_adam_global_witness :
       (fun i => by fin_cases i <;> norm_num)
       (fun i => by
         fin_cases i
-        · simp only [Matrix.cons_val_zero, Fin.isValue]; nlinarith [sq_nonneg (H5.mulVec x0 0)]
-        · simp only [Matrix.cons_val_one, Fin.isValue]; nlinarith [sq_nonneg (H5.mulVec x0 1)])
+        · change (1 : ℝ) ≤ 3 / 4 * (4 / 3) + (1 - 3 / 4) * (H5.mulVec x0 0) ^ 2
+          nlinarith [sq_nonneg (H5.mulVec x0 0)]
+        · change (1 : ℝ) ≤ 3 / 4 * (4 / 3) + (1 - 3 / 4) * (H5.mulVec x0 1) ^ 2
+          nlinarith [sq_nonneg (H5.mulVec x0 1)])
     have hdrop_pos : 0 < ((1 / 20 : ℝ) * (1 - 1 / 2) / 4) *
         (∑ i : Fin 2, adamPrecond (1 / 100)
           (adamRawStep H5 (1 / 20) (1 / 2) (3 / 4) (1 / 100)
