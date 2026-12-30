@@ -168,10 +168,7 @@ lemma quad_ntkPopGram_eq_sum_sq {Ω : Type*} [Fintype Ω] {n d : ℕ}
       refine Finset.sum_congr rfl fun k _ => by ring
     refine Eq.trans ?_ hmul
     dsimp only [dotProduct]
-    exact congrArg (fun z => v i * ((Fintype.card Ω : ℝ)⁻¹ * z))
-      (Finset.sum_mul Finset.univ
-        (fun ω : Ω => σ' (∑ k : Fin d, wOf ω k * x i k) *
-          σ' (∑ k : Fin d, wOf ω k * x i' k) * (∑ k : Fin d, x i k * x i' k)) (v i')).symm
+    rw [mul_assoc ((Fintype.card Ω : ℝ)⁻¹), Finset.sum_mul]
   rw [h1]
   congr 1
   calc ∑ i : Fin n, ∑ i' : Fin n, ∑ ω : Ω, ∑ k : Fin d,
@@ -1442,7 +1439,7 @@ theorem m35_random_init_ntk_witness :
             dotProduct v ((ntkGram (fun z => (Real.cosh z)⁻¹ ^ 2) biasData3 (W k)).mulVec v))))
       (9 / 10 : ℝ) ≤ (Good.card : ℝ) / (Fintype.card (NeuronInit (Fin 2 → Bool)) : ℝ) ^ N ∧
         Good.Nonempty) ∧
-    (∀ (N : ℕ) (hN : 0 < N) (W : Fin N → Fin 2 → ℝ), (∀ j, vecNorm (W j) ≤ 1) →
+    (∀ (N : ℕ), 0 < N → ∀ (W : Fin N → Fin 2 → ℝ), (∀ j, vecNorm (W j) ≤ 1) →
       let xOrth : Fin 2 → Fin 2 → ℝ := ![![(1 : ℝ), 0], ![0, 1]]
       ∀ v : Fin 2 → ℝ, (1 / 16 : ℝ) * dotProduct v v ≤
         dotProduct v ((ntkGram (fun z => (Real.cosh z)⁻¹ ^ 2) xOrth W).mulVec v)) ∧
