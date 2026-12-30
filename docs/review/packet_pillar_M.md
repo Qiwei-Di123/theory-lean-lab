@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `152c83b`, committed `2026-12-30 06:18:05 +0000`)
-- **Generated**: `2026-12-30 06:22 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 267 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `267` Lean files (`253,888` lines), **`1714`** public `theorem` declarations, **`1112`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=39 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=30 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `4ab8032`, committed `2026-12-30 06:39:30 +0000`)
+- **Generated**: `2026-12-30 06:44 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 268 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `268` Lean files (`254,733` lines), **`1723`** public `theorem` declarations, **`1120`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=39 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=31 (Macro Effective Theory) | Base=93
 
 ---
-## All 30 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 31 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -2618,5 +2618,156 @@ theorem m30_mup_ntk_sp_witness {N : ℕ} (hN : 0 < N) :
     (extractMacro s2.1 s2.2).H 0 0 = 9 / 16 ∧
     (extractMacro a₀ W_ntk1).H 0 0 = 1 / (4 * (N : ℝ)) ∧
     dotProduct a₀ (W_sp1.mulVec (fun _ => 1)) = (N : ℝ) / 2
+
+```
+
+### `M31` — M31 (`M-2` | `M05 × E08`): — Dynamic Nonlinear NFA / AGOP Closure Control, Mixed Active+Dead ReLU Extinction & Nullspace Alignment
+*File*: `TheoryLab/NNSubRiemannian/M31NonlinearNFAClosureControl.lean` (845 lines | 9 theorems, 8 lemmas, 0 defs)
+
+```lean
+theorem nfa_hadamard_frob_le {m d : ℕ} (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ)
+    (E : Matrix (Fin m) (Fin m) ℝ) {ε : ℝ} (hε : 0 ≤ ε)
+    (hE : ∀ j₁ j₂, |E j₁ j₂| ≤ ε) :
+    frobNorm (Wᵀ * Matrix.of (fun j₁ j₂ => a j₁ * a j₂ * E j₁ j₂) * W) ≤
+      ε * (∑ j : Fin m, a j ^ 2) * frobNorm W ^ 2
+
+theorem p_homog_wd_balance_exp_decay {m d N : ℕ} (σ : ℝ → ℝ) (p lam : ℝ)
+    (X : Matrix (Fin d) (Fin N) ℝ)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
+    (hhom : ∀ z : ℝ, z * deriv σ z = p * σ z)
+    (ha : ∀ t, 0 ≤ t → ∀ j,
+      HasDerivAt (fun s => a s j)
+        (-lam * a t j + ∑ α : Fin N, u t α * σ (nlPreAct (W t) X j α)) t)
+    (hW : ∀ t, 0 ≤ t → ∀ j k,
+      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizW σ (a t) (W t) X (u t) j k) t)
+    (j : Fin m) :
+    ∀ t : ℝ, 0 ≤ t →
+      (∑ k : Fin d, W t j k ^ 2) - p * a t j ^ 2 =
+        Real.exp (-(2 * lam) * t) * ((∑ k : Fin d, W 0 j k ^ 2) - p * a 0 j ^ 2)
+
+theorem active_cone_imbalance_wd_decay {m d N : ℕ} (σ : ℝ → ℝ) (lam : ℝ)
+    (X : Matrix (Fin d) (Fin N) ℝ)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
+    (ha : ∀ t, 0 ≤ t → ∀ j,
+      HasDerivAt (fun s => a s j)
+        (-lam * a t j + ∑ α : Fin N, u t α * σ (nlPreAct (W t) X j α)) t)
+    (hW : ∀ t, 0 ≤ t → ∀ j k,
+      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizW σ (a t) (W t) X (u t) j k) t)
+    {j₁ j₂ : Fin m}
+    (hact₁ : ∀ t, 0 ≤ t → ∀ α, deriv σ (nlPreAct (W t) X j₁ α) = 1 ∧
+      σ (nlPreAct (W t) X j₁ α) = nlPreAct (W t) X j₁ α)
+    (hact₂ : ∀ t, 0 ≤ t → ∀ α, deriv σ (nlPreAct (W t) X j₂ α) = 1 ∧
+      σ (nlPreAct (W t) X j₂ α) = nlPreAct (W t) X j₂ α) :
+    ∀ t : ℝ, 0 ≤ t →
+      nlImbalance (a t) (W t) j₁ j₂ =
+        Real.exp (-(2 * lam) * t) * nlImbalance (a 0) (W 0) j₁ j₂
+
+theorem dead_neuron_wd_extinction {m d N : ℕ} (σ : ℝ → ℝ) (lam : ℝ)
+    (X : Matrix (Fin d) (Fin N) ℝ)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
+    (ha : ∀ t, 0 ≤ t → ∀ j,
+      HasDerivAt (fun s => a s j)
+        (-lam * a t j + ∑ α : Fin N, u t α * σ (nlPreAct (W t) X j α)) t)
+    (hW : ∀ t, 0 ≤ t → ∀ j k,
+      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizW σ (a t) (W t) X (u t) j k) t)
+    {j : Fin m}
+    (hdead : ∀ t, 0 ≤ t → ∀ α, deriv σ (nlPreAct (W t) X j α) = 0 ∧
+      σ (nlPreAct (W t) X j α) = 0) :
+    ∀ t : ℝ, 0 ≤ t →
+      a t j = Real.exp (-lam * t) * a 0 j ∧
+      ∀ k : Fin d, W t j k = Real.exp (-lam * t) * W 0 j k
+
+theorem mixed_active_dead_nfa_exp_decay {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
+    {lam B : ℝ} (hlam : 0 ≤ lam) (hB : 0 ≤ B)
+    (X : Matrix (Fin d) (Fin N) ℝ) (isActive : Fin m → Bool)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
+    (ha : ∀ t, 0 ≤ t → ∀ j,
+      HasDerivAt (fun s => a s j)
+        (-lam * a t j + ∑ α : Fin N, u t α * σ (nlPreAct (W t) X j α)) t)
+    (hW : ∀ t, 0 ≤ t → ∀ j k,
+      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizW σ (a t) (W t) X (u t) j k) t)
+    (hact : ∀ j, isActive j = true → ∀ t, 0 ≤ t → ∀ α,
+      deriv σ (nlPreAct (W t) X j α) = 1 ∧ σ (nlPreAct (W t) X j α) = nlPreAct (W t) X j α)
+    (hdead : ∀ j, isActive j = false → ∀ t, 0 ≤ t → ∀ α,
+      deriv σ (nlPreAct (W t) X j α) = 0 ∧ σ (nlPreAct (W t) X j α) = 0)
+    (hbound : ∀ t, 0 ≤ t →
+      frobNorm (Matrix.of fun j k => if isActive j then W t j k else 0) ≤ B) :
+    let W_A : ℝ → Matrix (Fin m) (Fin d) ℝ :=
+      fun t => Matrix.of fun j k => if isActive j then W t j k else 0
+    let W_D0 : Matrix (Fin m) (Fin d) ℝ :=
+      Matrix.of fun j k => if isActive j then 0 else W 0 j k
+    let C_A0 : Matrix (Fin m) (Fin m) ℝ :=
+      Matrix.of fun j₁ j₂ => if isActive j₁ && isActive j₂ then nlImbalance (a 0) (W 0) j₁ j₂ else 0
+    let G_D0 : Matrix (Fin d) (Fin d) ℝ := featGram W_D0
+    (∀ t, 0 ≤ t →
+      featGram (W t) * featGram (W t) - nlAGOP σ (a t) (W t) X =
+        Real.exp (-(2 * lam) * t) •
+          ((W_A t)ᵀ * C_A0 * W_A t + featGram (W_A t) * G_D0 + G_D0 * featGram (W_A t) +
+            Real.exp (-(2 * lam) * t) • (G_D0 * G_D0))) ∧
+    (∀ t, 0 ≤ t →
+      frobNorm (featGram (W t) * featGram (W t) - nlAGOP σ (a t) (W t) X) ≤
+        Real.exp (-(2 * lam) * t) *
+          (B ^ 2 * frobNorm C_A0 + 2 * B ^ 2 * frobNorm G_D0 + frobNorm G_D0 ^ 2))
+
+theorem leaky_relu_nfa_frob_bound {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
+    {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
+    (hlo : ∀ j α, γ ≤ deriv σ (nlPreAct W X j α))
+    (hhi : ∀ j α, deriv σ (nlPreAct W X j α) ≤ 1) :
+    frobNorm (featGram W * featGram W - nlAGOP σ a W X) ≤
+      frobNorm W ^ 2 * (frobNorm (nlImbalance a W) + (1 - γ ^ 2) * ∑ j : Fin m, a j ^ 2)
+
+theorem smooth_nfa_agop_frob_bound {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
+    {L₁ L₂ Z_max : ℝ} (hZ : 0 ≤ Z_max)
+    (hσ' : Differentiable ℝ (deriv σ))
+    (h0 : deriv σ 0 = 1)
+    (hb1 : ∀ ξ : ℝ, |deriv σ ξ| ≤ L₁)
+    (hb2 : ∀ ξ : ℝ, |deriv (deriv σ) ξ| ≤ L₂)
+    (hz : ∀ j α, |nlPreAct W X j α| ≤ Z_max) :
+    frobNorm (featGram W * featGram W - nlAGOP σ a W X) ≤
+      frobNorm W ^ 2 *
+        (frobNorm (nlImbalance a W) + 2 * L₁ * L₂ * Z_max * ∑ j : Fin m, a j ^ 2)
+
+theorem nonlinear_gram_nullspace_wd_decay {m d N : ℕ} (σ : ℝ → ℝ) (lam : ℝ)
+    (X : Matrix (Fin d) (Fin N) ℝ) (v : Fin d → ℝ)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
+    (hnull : ∀ α : Fin N, ∑ k : Fin d, X k α * v k = 0)
+    (hW : ∀ t, 0 ≤ t → ∀ j k,
+      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizW σ (a t) (W t) X (u t) j k) t) :
+    ∀ t : ℝ, 0 ≤ t →
+      (∑ k₁ : Fin d, ∑ k₂ : Fin d, v k₁ * featGram (W t) k₁ k₂ * v k₂) =
+        Real.exp (-(2 * lam) * t) *
+          (∑ k₁ : Fin d, ∑ k₂ : Fin d, v k₁ * featGram (W 0) k₁ k₂ * v k₂)
+
+theorem m31_nfa_closure_control_witness :
+    (∀ (a : ℝ → Fin 1 → ℝ) (W : ℝ → Matrix (Fin 1) (Fin 2) ℝ) (u : ℝ → Fin 1 → ℝ),
+      a 0 0 = 1 → W 0 0 0 = 2 → W 0 0 1 = 0 →
+      (∀ t, 0 ≤ t → HasDerivAt (fun s => a s 0)
+        (-1 * a t 0 + ∑ α : Fin 1, u t α * (nlPreAct (W t) ![![1], ![0]] 0 α) ^ 2) t) →
+      (∀ t, 0 ≤ t → ∀ k, HasDerivAt (fun s => W s 0 k)
+        (-1 * W t 0 k + nlHorizW (fun z => z ^ 2) (a t) (W t) ![![1], ![0]] (u t) 0 k) t) →
+      ∀ t, 0 ≤ t → (W t 0 0 ^ 2 + W t 0 1 ^ 2) - 2 * a t 0 ^ 2 = 2 * Real.exp (-2 * t)) ∧
+    (let X : Matrix (Fin 2) (Fin 1) ℝ := ![![1], ![0]]
+     let W₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 0], ![-1, 0]]
+     let a₀ : Fin 2 → ℝ := ![1, 3]
+     let isA : Fin 2 → Bool := ![true, false]
+     let W : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun t => Real.exp (-t) • W₀
+     let a : ℝ → Fin 2 → ℝ := fun t => Real.exp (-t) • a₀
+     ∀ t, 0 ≤ t →
+       (featGram (W t) * featGram (W t) - nlAGOP (fun z => max z 0) (a t) (W t) X) 0 0 =
+         21 * Real.exp (-4 * t) ∧
+       (∀ j, isA j = true → ∀ α, deriv (fun z => max z 0) (nlPreAct (W t) X j α) = 1) ∧
+       (∀ j, isA j = false → ∀ α, deriv (fun z => max z 0) (nlPreAct (W t) X j α) = 0)) ∧
+    (1 - (4 / 5 : ℝ) ^ 2 = 9 / 25) ∧
+    (let X : Matrix (Fin 2) (Fin 1) ℝ := ![![1], ![0]]
+     let v : Fin 2 → ℝ := ![0, 1]
+     ∀ (σ : ℝ → ℝ) (a : ℝ → Fin 1 → ℝ) (W : ℝ → Matrix (Fin 1) (Fin 2) ℝ) (u : ℝ → Fin 1 → ℝ),
+       W 0 0 1 = 3 →
+       (∀ t, 0 ≤ t → ∀ j k, HasDerivAt (fun s => W s j k)
+         (-1 * W t j k + nlHorizW σ (a t) (W t) X (u t) j k) t) →
+       ∀ t, 0 ≤ t →
+         (∑ k₁ : Fin 2, ∑ k₂ : Fin 2, v k₁ * featGram (W t) k₁ k₂ * v k₂) =
+           9 * Real.exp (-2 * t))
 
 ```

@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `152c83b`, committed `2026-12-30 06:18:05 +0000`)
-- **Generated**: `2026-12-30 06:22 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 267 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `267` Lean files (`253,888` lines), **`1714`** public `theorem` declarations, **`1112`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=39 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=30 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `4ab8032`, committed `2026-12-30 06:39:30 +0000`)
+- **Generated**: `2026-12-30 06:44 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 268 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `268` Lean files (`254,733` lines), **`1723`** public `theorem` declarations, **`1120`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=39 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=31 (Macro Effective Theory) | Base=93
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -144,7 +144,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14, D35, D36` — linear min-norm interpolation, model soups, Gibbs identities, `D35` Stage 1+2 reused-sample population risk `≤ 1/log d` vs `T₀` `≥ 1 - 1/log d` for trained gated-tanh XOR (`d ≥ D₀`), &… |
 | **`D-5`** | `D` | Slow-Manifold Fiber Drift & Grokking Beyond 1D | 🟡 PROTOTYPE | `D01, O06, O07, D09, D10, D12, O37, D36` — `O37` Stage 1+2 proves stochastic anisotropic momentum-SGD fiber drift & `√(η log η⁻¹)` tracking on a concrete RoPE network (`S⁺ ≡ 0`, pure `S⁻` drift); `D36` closes the end-to-… |
 | **`M-1`** | `M` | Finite-Width Intrinsic Operator Geometry & Width/Depth Scaling (`μP`) | 🟡 PROTOTYPE | `M01, M11, M30` — dimensionally consistent update rules & `abc`-parametrization, plus `M30` exact multi-step `μP` macroscopic `(α, p, H)` closure & width transfer across ANY `N₁, N₂ ≥ 1`, `∀ t : ℕ`, `∀ gFn` (2-layer line… |
-| **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | 🟡 PROTOTYPE | `M02, M05, M11` — exact linear closure (`C = 0 → M₁² = AGOP`, converse needs full row rank) & nonlinear `σ''` obstruction; open: controlling/eliminating closure residual. |
+| **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | 🟡 PROTOTYPE | `M02, M05, M11, M31` — exact linear closure (`C = 0 → M₁² = AGOP`, converse needs full row rank), nonlinear `σ''` obstruction & `M31` dynamic WD closure control (`p`-homogeneous `e^{-2λt}` balance decay, full-matrix acti… |
 | **`M-3`** | `M` | Multi-Timescale Fast-Slow Singular Perturbation & Adiabatic Fiber Reduction | ✅ SOLID (coercivity discharged on RoPE) | `M03, M07, O37` — Hilbert-space adiabatic trapping tube & `O(1/ε)` Tikhonov shadowing plus `O37` Stage 2 finite-step stochastic momentum-SGD fiber tracking with coercivity (`κ = 1`) discharged on concrete nonlinear RoPE… |
 | **`M-4`** | `M` | Data–Capacity–Compute Macro Scaling Laws (`N, D, C` & Sample Complexity) | 🟡 PROTOTYPE | `M04, D05, M08–M10, M12, M13` — scaling laws from prescribed power-law spectra; open: explaining spectral emergence & separating systems accounting (`M15–M23`). |
 | **`M-5`** | `M` | In-Context Learning (ICL) & Compositional / Hierarchical Data Structure | 🟡 PROTOTYPE | `M06, M08–M10, M13, M14, M29` — constructed ICL circuits, static depth separations & `M29` finite-sample empirical meta-GD discovery of 1-layer linear-attention ICL (`iclPopRisk < d/4 < d/2`, shared prompt `X` + `K` i.i.… |
@@ -354,7 +354,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D36`** (12 thms): D36 (`D-5`, `D-4` | `D01 × D30 × E04`): — End-to-End Two-Stage Dynamical Grokking Transition Under Full-Batch …
 - **`D37`** (17 thms): D37 (`D-2` | `D03 × A06`): — Coupled Multi-Layer Attention + Residual MLP Token Rank Dynamics, Softmax Cubic C…
 
-#### Macro Layer (`M`) — Macroscopic Effective Theory (30 core modules)
+#### Macro Layer (`M`) — Macroscopic Effective Theory (31 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -385,6 +385,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`M28`** (4 thms): M48 (`M-14` | NEW Level-2 Frontier: Martingales, Ville/E-Values & Sharp Concentration)
 - **`M29`** (7 thms): M29 (`M-5` | `M06 × M08 × Support.RademacherMatrixConc`): — Finite-Sample Meta-GD Discovery of In-Context Line…
 - **`M30`** (4 thms): M30 (`M-1` | `M01 × M02 × E08`): — Multi-Step Finite-Width `μP` Macroscopic Closure, Exact Width Transfer & No…
+- **`M31`** (9 thms): M31 (`M-2` | `M05 × E08`): — Dynamic Nonlinear NFA / AGOP Closure Control, Mixed Active+Dead ReLU Extinction &…
 
 ### 📚 Shelf 2 — Supporting Math & Systems Library (44 unnumbered Support + 25 sealed `E` modules)
 - `TheoryLab/Support/` (44 unnumbered files: systems/serving accounting & classical math/CS utilities) + sealed linear matrix geometry `E01–E25` (25 files). Retained for `import` reuse (e.g., `BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`); stripped of `A/O/D/M` numbers.
@@ -395,6 +396,157 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `M31` — M31 (`M-2` | `M05 × E08`): — Dynamic Nonlinear NFA / AGOP Closure Control, Mixed Active+Dead ReLU Extinction & Nullspace Alignment
+*File*: `TheoryLab/NNSubRiemannian/M31NonlinearNFAClosureControl.lean` (845 lines | 9 theorems, 8 lemmas, 0 defs)
+
+```lean
+theorem nfa_hadamard_frob_le {m d : ℕ} (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ)
+    (E : Matrix (Fin m) (Fin m) ℝ) {ε : ℝ} (hε : 0 ≤ ε)
+    (hE : ∀ j₁ j₂, |E j₁ j₂| ≤ ε) :
+    frobNorm (Wᵀ * Matrix.of (fun j₁ j₂ => a j₁ * a j₂ * E j₁ j₂) * W) ≤
+      ε * (∑ j : Fin m, a j ^ 2) * frobNorm W ^ 2
+
+theorem p_homog_wd_balance_exp_decay {m d N : ℕ} (σ : ℝ → ℝ) (p lam : ℝ)
+    (X : Matrix (Fin d) (Fin N) ℝ)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
+    (hhom : ∀ z : ℝ, z * deriv σ z = p * σ z)
+    (ha : ∀ t, 0 ≤ t → ∀ j,
+      HasDerivAt (fun s => a s j)
+        (-lam * a t j + ∑ α : Fin N, u t α * σ (nlPreAct (W t) X j α)) t)
+    (hW : ∀ t, 0 ≤ t → ∀ j k,
+      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizW σ (a t) (W t) X (u t) j k) t)
+    (j : Fin m) :
+    ∀ t : ℝ, 0 ≤ t →
+      (∑ k : Fin d, W t j k ^ 2) - p * a t j ^ 2 =
+        Real.exp (-(2 * lam) * t) * ((∑ k : Fin d, W 0 j k ^ 2) - p * a 0 j ^ 2)
+
+theorem active_cone_imbalance_wd_decay {m d N : ℕ} (σ : ℝ → ℝ) (lam : ℝ)
+    (X : Matrix (Fin d) (Fin N) ℝ)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
+    (ha : ∀ t, 0 ≤ t → ∀ j,
+      HasDerivAt (fun s => a s j)
+        (-lam * a t j + ∑ α : Fin N, u t α * σ (nlPreAct (W t) X j α)) t)
+    (hW : ∀ t, 0 ≤ t → ∀ j k,
+      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizW σ (a t) (W t) X (u t) j k) t)
+    {j₁ j₂ : Fin m}
+    (hact₁ : ∀ t, 0 ≤ t → ∀ α, deriv σ (nlPreAct (W t) X j₁ α) = 1 ∧
+      σ (nlPreAct (W t) X j₁ α) = nlPreAct (W t) X j₁ α)
+    (hact₂ : ∀ t, 0 ≤ t → ∀ α, deriv σ (nlPreAct (W t) X j₂ α) = 1 ∧
+      σ (nlPreAct (W t) X j₂ α) = nlPreAct (W t) X j₂ α) :
+    ∀ t : ℝ, 0 ≤ t →
+      nlImbalance (a t) (W t) j₁ j₂ =
+        Real.exp (-(2 * lam) * t) * nlImbalance (a 0) (W 0) j₁ j₂
+
+theorem dead_neuron_wd_extinction {m d N : ℕ} (σ : ℝ → ℝ) (lam : ℝ)
+    (X : Matrix (Fin d) (Fin N) ℝ)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
+    (ha : ∀ t, 0 ≤ t → ∀ j,
+      HasDerivAt (fun s => a s j)
+        (-lam * a t j + ∑ α : Fin N, u t α * σ (nlPreAct (W t) X j α)) t)
+    (hW : ∀ t, 0 ≤ t → ∀ j k,
+      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizW σ (a t) (W t) X (u t) j k) t)
+    {j : Fin m}
+    (hdead : ∀ t, 0 ≤ t → ∀ α, deriv σ (nlPreAct (W t) X j α) = 0 ∧
+      σ (nlPreAct (W t) X j α) = 0) :
+    ∀ t : ℝ, 0 ≤ t →
+      a t j = Real.exp (-lam * t) * a 0 j ∧
+      ∀ k : Fin d, W t j k = Real.exp (-lam * t) * W 0 j k
+
+theorem mixed_active_dead_nfa_exp_decay {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
+    {lam B : ℝ} (hlam : 0 ≤ lam) (hB : 0 ≤ B)
+    (X : Matrix (Fin d) (Fin N) ℝ) (isActive : Fin m → Bool)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
+    (ha : ∀ t, 0 ≤ t → ∀ j,
+      HasDerivAt (fun s => a s j)
+        (-lam * a t j + ∑ α : Fin N, u t α * σ (nlPreAct (W t) X j α)) t)
+    (hW : ∀ t, 0 ≤ t → ∀ j k,
+      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizW σ (a t) (W t) X (u t) j k) t)
+    (hact : ∀ j, isActive j = true → ∀ t, 0 ≤ t → ∀ α,
+      deriv σ (nlPreAct (W t) X j α) = 1 ∧ σ (nlPreAct (W t) X j α) = nlPreAct (W t) X j α)
+    (hdead : ∀ j, isActive j = false → ∀ t, 0 ≤ t → ∀ α,
+      deriv σ (nlPreAct (W t) X j α) = 0 ∧ σ (nlPreAct (W t) X j α) = 0)
+    (hbound : ∀ t, 0 ≤ t →
+      frobNorm (Matrix.of fun j k => if isActive j then W t j k else 0) ≤ B) :
+    let W_A : ℝ → Matrix (Fin m) (Fin d) ℝ :=
+      fun t => Matrix.of fun j k => if isActive j then W t j k else 0
+    let W_D0 : Matrix (Fin m) (Fin d) ℝ :=
+      Matrix.of fun j k => if isActive j then 0 else W 0 j k
+    let C_A0 : Matrix (Fin m) (Fin m) ℝ :=
+      Matrix.of fun j₁ j₂ => if isActive j₁ && isActive j₂ then nlImbalance (a 0) (W 0) j₁ j₂ else 0
+    let G_D0 : Matrix (Fin d) (Fin d) ℝ := featGram W_D0
+    (∀ t, 0 ≤ t →
+      featGram (W t) * featGram (W t) - nlAGOP σ (a t) (W t) X =
+        Real.exp (-(2 * lam) * t) •
+          ((W_A t)ᵀ * C_A0 * W_A t + featGram (W_A t) * G_D0 + G_D0 * featGram (W_A t) +
+            Real.exp (-(2 * lam) * t) • (G_D0 * G_D0))) ∧
+    (∀ t, 0 ≤ t →
+      frobNorm (featGram (W t) * featGram (W t) - nlAGOP σ (a t) (W t) X) ≤
+        Real.exp (-(2 * lam) * t) *
+          (B ^ 2 * frobNorm C_A0 + 2 * B ^ 2 * frobNorm G_D0 + frobNorm G_D0 ^ 2))
+
+theorem leaky_relu_nfa_frob_bound {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
+    {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
+    (hlo : ∀ j α, γ ≤ deriv σ (nlPreAct W X j α))
+    (hhi : ∀ j α, deriv σ (nlPreAct W X j α) ≤ 1) :
+    frobNorm (featGram W * featGram W - nlAGOP σ a W X) ≤
+      frobNorm W ^ 2 * (frobNorm (nlImbalance a W) + (1 - γ ^ 2) * ∑ j : Fin m, a j ^ 2)
+
+theorem smooth_nfa_agop_frob_bound {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
+    {L₁ L₂ Z_max : ℝ} (hZ : 0 ≤ Z_max)
+    (hσ' : Differentiable ℝ (deriv σ))
+    (h0 : deriv σ 0 = 1)
+    (hb1 : ∀ ξ : ℝ, |deriv σ ξ| ≤ L₁)
+    (hb2 : ∀ ξ : ℝ, |deriv (deriv σ) ξ| ≤ L₂)
+    (hz : ∀ j α, |nlPreAct W X j α| ≤ Z_max) :
+    frobNorm (featGram W * featGram W - nlAGOP σ a W X) ≤
+      frobNorm W ^ 2 *
+        (frobNorm (nlImbalance a W) + 2 * L₁ * L₂ * Z_max * ∑ j : Fin m, a j ^ 2)
+
+theorem nonlinear_gram_nullspace_wd_decay {m d N : ℕ} (σ : ℝ → ℝ) (lam : ℝ)
+    (X : Matrix (Fin d) (Fin N) ℝ) (v : Fin d → ℝ)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
+    (hnull : ∀ α : Fin N, ∑ k : Fin d, X k α * v k = 0)
+    (hW : ∀ t, 0 ≤ t → ∀ j k,
+      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizW σ (a t) (W t) X (u t) j k) t) :
+    ∀ t : ℝ, 0 ≤ t →
+      (∑ k₁ : Fin d, ∑ k₂ : Fin d, v k₁ * featGram (W t) k₁ k₂ * v k₂) =
+        Real.exp (-(2 * lam) * t) *
+          (∑ k₁ : Fin d, ∑ k₂ : Fin d, v k₁ * featGram (W 0) k₁ k₂ * v k₂)
+
+theorem m31_nfa_closure_control_witness :
+    (∀ (a : ℝ → Fin 1 → ℝ) (W : ℝ → Matrix (Fin 1) (Fin 2) ℝ) (u : ℝ → Fin 1 → ℝ),
+      a 0 0 = 1 → W 0 0 0 = 2 → W 0 0 1 = 0 →
+      (∀ t, 0 ≤ t → HasDerivAt (fun s => a s 0)
+        (-1 * a t 0 + ∑ α : Fin 1, u t α * (nlPreAct (W t) ![![1], ![0]] 0 α) ^ 2) t) →
+      (∀ t, 0 ≤ t → ∀ k, HasDerivAt (fun s => W s 0 k)
+        (-1 * W t 0 k + nlHorizW (fun z => z ^ 2) (a t) (W t) ![![1], ![0]] (u t) 0 k) t) →
+      ∀ t, 0 ≤ t → (W t 0 0 ^ 2 + W t 0 1 ^ 2) - 2 * a t 0 ^ 2 = 2 * Real.exp (-2 * t)) ∧
+    (let X : Matrix (Fin 2) (Fin 1) ℝ := ![![1], ![0]]
+     let W₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 0], ![-1, 0]]
+     let a₀ : Fin 2 → ℝ := ![1, 3]
+     let isA : Fin 2 → Bool := ![true, false]
+     let W : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun t => Real.exp (-t) • W₀
+     let a : ℝ → Fin 2 → ℝ := fun t => Real.exp (-t) • a₀
+     ∀ t, 0 ≤ t →
+       (featGram (W t) * featGram (W t) - nlAGOP (fun z => max z 0) (a t) (W t) X) 0 0 =
+         21 * Real.exp (-4 * t) ∧
+       (∀ j, isA j = true → ∀ α, deriv (fun z => max z 0) (nlPreAct (W t) X j α) = 1) ∧
+       (∀ j, isA j = false → ∀ α, deriv (fun z => max z 0) (nlPreAct (W t) X j α) = 0)) ∧
+    (1 - (4 / 5 : ℝ) ^ 2 = 9 / 25) ∧
+    (let X : Matrix (Fin 2) (Fin 1) ℝ := ![![1], ![0]]
+     let v : Fin 2 → ℝ := ![0, 1]
+     ∀ (σ : ℝ → ℝ) (a : ℝ → Fin 1 → ℝ) (W : ℝ → Matrix (Fin 1) (Fin 2) ℝ) (u : ℝ → Fin 1 → ℝ),
+       W 0 0 1 = 3 →
+       (∀ t, 0 ≤ t → ∀ j k, HasDerivAt (fun s => W s j k)
+         (-1 * W t j k + nlHorizW σ (a t) (W t) X (u t) j k) t) →
+       ∀ t, 0 ≤ t →
+         (∑ k₁ : Fin 2, ∑ k₂ : Fin 2, v k₁ * featGram (W t) k₁ k₂ * v k₂) =
+           9 * Real.exp (-2 * t))
+
+```
 
 ### `D37` — D37 (`D-2` | `D03 × A06`): — Coupled Multi-Layer Attention + Residual MLP Token Rank Dynamics, Softmax Cubic Collapse & Trained Conservation
 *File*: `TheoryLab/NNSubRiemannian/D37CoupledAttnMLPRankDynamics.lean` (1531 lines | 17 theorems, 16 lemmas, 9 defs)
@@ -580,117 +732,5 @@ theorem d37_coupled_attn_mlp_witness :
      tokenVar (selfAttnApply 1 x) ≤ 1 / 4096) ∧
     (let s : Fin 4 → ℝ := fun i => if i.val < 2 then 1 else -1
      HasDerivAt (fun β' => coupledDiscLoss (K
-
-```
-
-### `O39` — O39 (`O-2` | `O03 × E08`): — High-Dimensional Edge of Stability: Rotating Eigenspaces, Re-Stabilization Islands & Matrix Curvature
-*File*: `TheoryLab/NNSubRiemannian/O39HighDimEoSRotatingCurvature.lean` (823 lines | 12 theorems, 4 lemmas, 9 defs)
-
-```lean
-theorem hasDerivAt_highDimEosLoss_x {d : ℕ} (x : Fin d → ℝ)
-    (S : Matrix (Fin d) (Fin d) ℝ) (hS : Sᵀ = S) (i : Fin d) :
-    HasDerivAt (fun t : ℝ => highDimEosLoss (Function.update x i (x i + t)) S)
-      (S.mulVec x i) 0
-
-theorem hasDerivAt_highDimEosLoss_S {d : ℕ} (x : Fin d → ℝ)
-    (S : Matrix (Fin d) (Fin d) ℝ) (i j : Fin d) :
-    HasDerivAt (fun t : ℝ => highDimEosLoss x (S + t • outer (fun k => if k = i then 1 else 0)
-        (fun k => if k = j then 1 else 0)))
-      ((1 / 2 : ℝ) * x i * x j) 0
-
-theorem highDim_eos_sym_trace_and_energy_bounds {d : ℕ} {η : ℝ} (hη : 0 < η)
-    (x₀ : Fin d → ℝ) (S₀ : Matrix (Fin d) (Fin d) ℝ) (hS₀ : S₀ᵀ = S₀) :
-    let p : ℕ → (Fin d → ℝ) × Matrix (Fin d) (Fin d) ℝ := fun t => (highDimEosStep η)^[t] (x₀, S₀)
-    (∀ t, (p t).2ᵀ = (p t).2) ∧
-    (∀ t, Matrix.trace (p (t + 1)).2 = Matrix.trace (p t).2 - (η / 2) * dotProduct (p t).1 (p t).1) ∧
-    (∀ t, (p t).2 * (p (t + 1)).2 - (p (t + 1)).2 * (p t).2 =
-      -(η / 2) • ((p t).2 * outer (p t).1 (p t).1 - outer (p t).1 (p t).1 * (p t).2)) ∧
-    (∀ t, frobNorm ((p (t + 1)).2 - (p t).2) = (η / 2) * dotProduct (p t).1 (p t).1) ∧
-    (∀ T : ℕ, (∀ v : Fin d → ℝ, 0 ≤ dotProduct v ((p T).2.mulVec v)) →
-      (∑ t ∈ Finset.range T, dotProduct (p t).1 (p t).1 ≤ (2 / η) * Matrix.trace S₀) ∧
-      (∑ t ∈ Finset.range T, frobNorm ((p (t + 1)).2 - (p t).2) ≤ Matrix.trace S₀))
-
-theorem highDim_eos_rayleigh_and_crossing {d : ℕ} (_hd : 0 < d) {η : ℝ} (hη : 0 < η)
-    (x₀ : Fin d → ℝ) (hx₀ : 0 < dotProduct x₀ x₀)
-    (S₀ : Matrix (Fin d) (Fin d) ℝ) (hS₀ : S₀ᵀ = S₀) :
-    let p : ℕ → (Fin d → ℝ) × Matrix (Fin d) (Fin d) ℝ := fun t => (highDimEosStep η)^[t] (x₀, S₀)
-    (∀ (x : Fin d → ℝ) (S : Matrix (Fin d) (Fin d) ℝ), Sᵀ = S →
-      dotProduct (x - η • S.mulVec x) (x - η • S.mulVec x) - dotProduct x x =
-        η * (η * dotProduct (S.mulVec x) (S.mulVec x) - 2 * dotProduct x (S.mulVec x))) ∧
-    (∀ (x : Fin d → ℝ) (S : Matrix (Fin d) (Fin d) ℝ), Sᵀ = S →
-      (∀ v : Fin d → ℝ, (2 / η) * dotProduct v v ≤ dotProduct v (S.mulVec v)) →
-      dotProduct x x ≤ dotProduct (x - η • S.mulVec x) (x - η • S.mulVec x)) ∧
-    (∃ N : ℕ, (∃ v : Fin d → ℝ, dotProduct v ((p N).2.mulVec v) < (2 / η) * dotProduct v v) ∧
-      (∀ t : ℕ, (∀ s ≤ t, ∀ v : Fin d → ℝ, (2 / η) * dotProduct v v ≤ dotProduct v ((p s).2.mulVec v)) →
-        Matrix.trace (p t).2 ≤ Matrix.trace S₀ - (t : ℝ) * ((η / 2) * dotProduct x₀ x₀)))
-
-theorem rotating_gd_corotating_reduction (ω η lam₁ lam₂ : ℝ) (x₀ : Fin 2 → ℝ) (t : ℕ) :
-    let x := rotGDIter ω η lam₁ lam₂ x₀
-    let M := monoMat ω η lam₁ lam₂
-    (rot2 ((t : ℝ) * ω))ᵀ.mulVec (x t) = (M ^ t).mulVec x₀ ∧
-    dotProduct (x t) (x t) = dotProduct ((M ^ t).mulVec x₀) ((M ^ t).mulVec x₀)
-
-theorem rotating_eos_quarter_turn_iff (η lam₁ lam₂ : ℝ) :
-    let M := monoMat (Real.pi / 2) η lam₁ lam₂
-    let μ := |(1 - η * lam₁) * (1 - η * lam₂)|
-    let x := fun x₀ => rotGDIter (Real.pi / 2) η lam₁ lam₂ x₀
-    M ^ 2 = -((1 - η * lam₁) * (1 - η * lam₂)) • (1 : Matrix (Fin 2) (Fin 2) ℝ) ∧
-    (∀ x₀ k, dotProduct (x x₀ (2 * k)) (x x₀ (2 * k)) = μ ^ (2 * k) * dotProduct x₀ x₀) ∧
-    (μ < 1 → ∀ x₀, Tendsto (fun t => dotProduct (x x₀ t) (x x₀ t)) atTop (𝓝 0)) ∧
-    (μ = 1 → ∀ x₀ k, dotProduct (x x₀ (2 * k)) (x x₀ (2 * k)) = dotProduct x₀ x₀ ∧
-      x x₀ (4 * k) = x₀) ∧
-    (1 < μ → ∀ x₀, 0 < dotProduct x₀ x₀ →
-      Tendsto (fun k => dotProduct (x x₀ (2 * k)) (x x₀ (2 * k))) atTop atTop)
-
-theorem rotating_eos_isotropic_invariant (ω η lam : ℝ) (x₀ : Fin 2 → ℝ) (t : ℕ) :
-    dotProduct (rotGDIter ω η lam lam x₀ t) (rotGDIter ω η lam lam x₀ t) =
-      (1 - η * lam) ^ (2 * t) * dotProduct x₀ x₀
-
-theorem rotating_eos_kappa2_uniform_expansion {η : ℝ} (hη0 : 0 < η) (hη_lt : η < 3 / 2) :
-    |(1 - η * 2) * (1 - η * 1)| < 1 ∧
-    (∀ x₀ : Fin 2 → ℝ, Tendsto (fun t =>
-      dotProduct (rotGDIter (Real.pi / 2) η 2 1 x₀ t) (rotGDIter (Real.pi / 2) η 2 1 x₀ t))
-      atTop (𝓝 0)) ∧
-    (1 < η → Tendsto (fun t => |quadGDIter η 2 1 t|) atTop atTop)
-
-theorem hasDerivAt_bilinearLoss_a {d r : ℕ} (y : Fin d → ℝ) (a : Fin r → ℝ)
-    (B : Matrix (Fin d) (Fin r) ℝ) (j : Fin r) :
-    HasDerivAt (fun t : ℝ => bilinearLoss y (Function.update a j (a j + t)) B)
-      (Bᵀ.mulVec (B.mulVec a - y) j) 0
-
-theorem hasDerivAt_bilinearLoss_B {d r : ℕ} (y : Fin d → ℝ) (a : Fin r → ℝ)
-    (B : Matrix (Fin d) (Fin r) ℝ) (i : Fin d) (j : Fin r) :
-    HasDerivAt (fun t : ℝ => bilinearLoss y a
-        (B + t • outer (fun k => if k = i then 1 else 0) (fun k => if k = j then 1 else 0)))
-      ((B.mulVec a - y) i * a j) 0
-
-theorem bilinear_highd_imbalance_cancellation {d r : ℕ} (η : ℝ) (y : Fin d → ℝ)
-    (a : Fin r → ℝ) (B : Matrix (Fin d) (Fin r) ℝ) :
-    let e := B.mulVec a - y
-    let g := Bᵀ.mulVec e
-    let a' := a - η • g
-    let B' := B - η • outer e a
-    B'ᵀ * B' - outer a' a' =
-      (Bᵀ * B - outer a a) + η ^ 2 • (dotProduct e e • outer a a - outer g g)
-
-theorem o39_highdim_eos_witness :
-    let S₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![4, 1], ![1, 2]]
-    let p := fun t => (highDimEosStep 1)^[t] (![1, 0], S₀)
-    (S₀ * (p 1).2 - (p 1).2 * S₀ ≠ 0 ∧
-      Matrix.trace (p 1).2 = 11 / 2 ∧
-      ∃ N : ℕ, ∃ v : Fin 2 → ℝ, dotProduct v ((p N).2.mulVec v) < 2 * dotProduct v v) ∧
-    (dotProduct (rotGDIter (Real.pi / 2) (5 / 4) 2 1 ![1, 0] 2)
-        (rotGDIter (Real.pi / 2) (5 / 4) 2 1 ![1, 0] 2) = (3 / 8 : ℝ) ^ 2 ∧
-      Tendsto (fun t => dotProduct (rotGDIter (Real.pi / 2) (5 / 4) 2 1 ![1, 0] t)
-        (rotGDIter (Real.pi / 2) (5 / 4) 2 1 ![1, 0] t)) atTop (𝓝 0) ∧
-      Tendsto (fun t => |quadGDIter (5 / 4) 2 1 t|) atTop atTop) ∧
-    (dotProduct (rotGDIter (Real.pi / 2) (1 / 2) 10 1 ![1, 0] 2)
-        (rotGDIter (Real.pi / 2) (1 / 2) 10 1 ![1, 0] 2) = 4 ∧
-      (∀ x₀ : Fin 2 → ℝ, rotGDIter (Real.pi / 2) 1 10 1 x₀ 2 = 0) ∧
-      dotProduct (rotGDIter (Real.pi / 2) (21 / 20) 10 1 ![1, 0] 2)
-        (rotGDIter (Real.pi / 2) (21 / 20) 10 1 ![1, 0] 2) = (19 / 40 : ℝ) ^ 2) ∧
-    (∀ ω η : ℝ, ∀ t : ℕ,
-      dotProduct (rotGDIter ω η 2 2 ![1, 0] t) (rotGDIter ω η 2 2 ![1, 0] t) =
-        (1 - 2 * η) ^ (2 * t))
 
 ```

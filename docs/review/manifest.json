@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "152c83b",
-  "commit_date": "2026-12-30 06:18:05 +0000",
-  "generated_at": "2026-12-30 06:22 UTC",
+  "commit_sha": "4ab8032",
+  "commit_date": "2026-12-30 06:39:30 +0000",
+  "generated_at": "2026-12-30 06:44 UTC",
   "integrity_passed": true,
-  "total_lean_files": 267,
-  "total_lines": 253888,
-  "total_theorems": 1714,
-  "total_lemmas": 1112,
+  "total_lean_files": 268,
+  "total_lines": 254733,
+  "total_theorems": 1723,
+  "total_lemmas": 1120,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 37,
     "O": 39,
     "D": 37,
-    "M": 30
+    "M": 31
   },
   "recent_modules": [
+    {
+      "id": "M31",
+      "title": "M31 (`M-2` | `M05 × E08`): — Dynamic Nonlinear NFA / AGOP Closure Control, Mixed Active+Dead ReLU Extinction & Nullspace Alignment",
+      "theorems": 9,
+      "file": "TheoryLab/NNSubRiemannian/M31NonlinearNFAClosureControl.lean"
+    },
     {
       "id": "D37",
       "title": "D37 (`D-2` | `D03 × A06`): — Coupled Multi-Layer Attention + Residual MLP Token Rank Dynamics, Softmax Cubic Collapse & Trained Conservation",
@@ -71,26 +77,20 @@
       "title": "D35 (P1 Flagship #3, Stage 1): Initial Tangent-Space XOR Hardness & Gated-Tanh Signal Alignment",
       "theorems": 19,
       "file": "TheoryLab/NNSubRiemannian/D35NonlinearXORSeparation.lean"
-    },
-    {
-      "id": "O37",
-      "title": "O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation",
-      "theorems": 16,
-      "file": "TheoryLab/NNSubRiemannian/O37AnisotropicFiberDrift.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 102.0,
-      "est_tokens": 29167
+      "size_kb": 104.0,
+      "est_tokens": 29676
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 47.7,
-      "est_tokens": 13014
+      "size_kb": 51.3,
+      "est_tokens": 13972
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -113,8 +113,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 148.9,
-      "est_tokens": 40228
+      "size_kb": 157.4,
+      "est_tokens": 42539
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 953.6,
-      "est_tokens": 259731
+      "size_kb": 962.2,
+      "est_tokens": 262042
     }
   }
 }
