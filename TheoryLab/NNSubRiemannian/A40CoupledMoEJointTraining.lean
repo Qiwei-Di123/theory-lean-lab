@@ -129,7 +129,7 @@ private lemma sum_sq_ge_one_div_card {E : ℕ} (hE : 0 < E) (p : Fin E → ℝ)
     (hp_sum : ∑ e : Fin E, p e = 1) :
     (E : ℝ)⁻¹ ≤ ∑ e : Fin E, p e ^ 2 := by
   have hEpos : (0 : ℝ) < E := Nat.cast_pos.mpr hE
-  have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset E) (fun _ => (1 : ℝ)) p
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin E)) (fun _ => (1 : ℝ)) p
   have hl : (∑ e : Fin E, (1 : ℝ) * p e) ^ 2 = 1 := by simp [hp_sum]
   have hr : ∑ _e : Fin E, (1 : ℝ) ^ 2 = (E : ℝ) := by simp
   rw [hl, hr] at hcs
@@ -355,7 +355,7 @@ private lemma moeRouterStep_delta_eq {E : ℕ} (η lam : ℝ) (r s : Fin E → �
 
 /-- Reusable bound `|g k - gBar| ≤ lam * E + R`. -/
 private lemma moeRouter_g_diff_le {E : ℕ} (hE : 0 < E) {lam R : ℝ}
-    (hlam : 0 ≤ lam) (hR : 0 ≤ R) (r s : Fin E → ℝ) (hr : ∀ i j, r i - r j ≤ R) (k : Fin E) :
+    (hlam : 0 ≤ lam) (_hR : 0 ≤ R) (r s : Fin E → ℝ) (hr : ∀ i j, r i - r j ≤ R) (k : Fin E) :
     let p := moeRouter s
     let g : Fin E → ℝ := fun j => lam * (E : ℝ) * p j - r j
     let gBar : ℝ := ∑ j : Fin E, p j * g j
@@ -486,7 +486,7 @@ theorem hasDerivAt_moeJointPotential {E : ℕ} (hE : 0 < E) (lam : ℝ)
     simp only [add_zero, Function.update_eq_self, pBar, Finset.mul_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
     have hpk : p k = Real.exp (s k) / Z := rfl
-    rw [hpk]; field_simp [hZ_pos.ne']; ring
+    rw [hpk]; field_simp [hZ_pos.ne']
   have hZsq_deriv : HasDerivAt
       (fun t : ℝ => (∑ k : Fin E, Real.exp (Function.update s e (s e + t) k)) ^ 2)
       (2 * Z * Real.exp (s e)) 0 := by
@@ -508,7 +508,7 @@ theorem hasDerivAt_moeJointPotential {E : ℕ} (hE : 0 < E) (lam : ℝ)
     rw [hsum_eq]
     refine hquot.congr_deriv ?_
     have hpe : p e = Real.exp (s e) / Z := rfl
-    rw [hpe]; field_simp [hZ_pos.ne']; ring
+    rw [hpe]; field_simp [hZ_pos.ne']
   have haux_half : HasDerivAt
       (fun t : ℝ => (lam / 2) * moeAuxLoss (moeRouter (Function.update s e (s e + t)))
         (moeRouter (Function.update s e (s e + t))))
@@ -531,8 +531,7 @@ theorem moeJointPotential_strong_convex_diff {E : ℕ} (lam : ℝ) (r p q : Fin 
   have h1 : ∀ u : Fin E → ℝ, -(∑ e : Fin E, r e * u e) + lam / 2 * ((E : ℝ) * ∑ e : Fin E, u e * u e) =
       ∑ e : Fin E, (-r e * u e + lam * (E : ℝ) / 2 * (u e * u e)) := by
     intro u
-    rw [Finset.sum_add_distrib, ← Finset.sum_neg_distrib, Finset.mul_sum, Finset.mul_sum,
-      Finset.mul_sum]
+    rw [Finset.sum_add_distrib, ← Finset.sum_neg_distrib, Finset.mul_sum, Finset.mul_sum]
     congr 1
     · exact Finset.sum_congr rfl fun e _ => by ring
     · exact Finset.sum_congr rfl fun e _ => by ring
@@ -607,9 +606,12 @@ theorem moeJointPotential_interior_minimizer {E : ℕ} (hE : 0 < E) {lam : ℝ}
         (E : ℝ)⁻¹ * r e + (r e - rMean) ^ 2 / (lam * (E : ℝ)) +
           (rMean / (lam * (E : ℝ))) * (r e - rMean) :=
       fun e => by field_simp [hlam_pos.ne', hEpos.ne']; ring
-    simp_rw [h, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_div, hsum_dev,
-      mul_zero, add_zero]
-    dsimp only [rMean, rVar]; field_simp [hlam_pos.ne', hEpos.ne']
+    have hsum_eq : ∑ e : Fin E, r e * ((E : ℝ)⁻¹ + (r e - rMean) / (lam * (E : ℝ))) =
+        rMean + rVar / lam := by
+      simp_rw [h, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_div, hsum_dev,
+        mul_zero, add_zero]
+      dsimp only [rMean, rVar]; field_simp [hlam_pos.ne', hEpos.ne']
+    rw [hsum_eq]; ring
   exact ⟨hpos, hsum, hdiff, haux, htask⟩
 
 /-- **A40 Theorem 1c (Subcritical Vertex Collapse Minimizer)**:
@@ -636,7 +638,7 @@ theorem moeJointPotential_collapse_minimizer {E : ℕ} {lam Δ : ℝ}
       rw [← Finset.add_sum_erase _ _ (Finset.mem_univ e₀)]
       have hqe0 : q e₀ = 1 := Pi.single_eq_same e₀ 1
       rw [hqe0, show p e₀ - 1 = -(∑ e ∈ Finset.univ.erase e₀, p e) by linarith, mul_one,
-        neg_mul, ← Finset.sum_neg_distrib]
+        neg_mul, Finset.sum_mul, ← Finset.sum_neg_distrib]
       have hrest : ∑ e ∈ Finset.univ.erase e₀, (p e - q e) * (lam * (E : ℝ) * q e - r e) =
           ∑ e ∈ Finset.univ.erase e₀, p e * (-r e) :=
         Finset.sum_congr rfl fun e he => by
@@ -684,7 +686,7 @@ lemma moeRouterStep_Z_le_one {E : ℕ} (hE : 0 < E) {η lam R : ℝ}
   have hS_nn : 0 ≤ S := Finset.sum_nonneg fun k _ => by positivity
   have hlin_sum : ∑ k : Fin E, p k * (s' k - s k) = -η * S := by
     dsimp only [S]; rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun k _ => by rw [hδ_eq k]; ring
+    exact Finset.sum_congr rfl fun k _ => by rw [hδ_eq k]; dsimp only [p, g, gBar]; ring
   have hsq_sum : ∑ k : Fin E, p k * (s' k - s k) ^ 2 ≤ η ^ 2 * S := by
     dsimp only [S]; rw [Finset.mul_sum]
     refine Finset.sum_le_sum fun k _ => ?_
@@ -705,7 +707,7 @@ lemma moeRouterStep_Z_le_one {E : ℕ} (hE : 0 < E) {η lam R : ℝ}
           simp_rw [hx, Finset.sum_add_distrib, ← Finset.mul_sum]
       _ ≤ 1 + (-η * S) + 2 * (η ^ 2 * S) := by rw [hp_sum, hlin_sum]; linarith [hsq_sum]
       _ = 1 - η * (1 - 2 * η) * S := by ring
-      _ ≤ 1 := by nlinarith only [hη0, hη_half, hS_nn]
+      _ ≤ 1 := by linarith [mul_nonneg (mul_nonneg hη0.le (show 0 ≤ 1 - 2 * η by linarith)) hS_nn]
   have hZ_ge : (1 / 2 : ℝ) ≤ ∑ k : Fin E, p k * Real.exp (s' k - s k) := by
     calc (1 / 2 : ℝ) = ∑ k : Fin E, p k * (1 / 2 : ℝ) := by rw [← Finset.sum_mul, hp_sum, one_mul]
       _ ≤ ∑ k : Fin E, p k * Real.exp (s' k - s k) := by
@@ -820,7 +822,7 @@ private lemma moeRouterStep_pdiff_and_lin {E : ℕ} (hE : 0 < E) {η lam R : ℝ
     have hle : ∑ k : Fin E, (p' k - p k) ^ 2 ≤
         8 * (∑ k : Fin E, p k ^ 2 * (Real.exp (s' k - s k) - 1) ^ 2) +
         8 * (∑ k : Fin E, p k ^ 2) * (Z' - 1) ^ 2 := by
-      rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
+      rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_add_distrib]
       refine Finset.sum_le_sum fun k _ => ?_
       have hEq : p' k - p k = p k * ((Real.exp (s' k - s k) - 1) - (Z' - 1)) / Z' := by
         rw [hp'_eq k]; field_simp [hZ_pos.ne']; ring
@@ -982,7 +984,7 @@ private lemma moeRouterStep_aux_forcing_step {E : ℕ} (hE : 0 < E) {η lam R c�
     nlinarith only [sq_nonneg (p k), sq_nonneg ((g0 k - g0Bar) + (r k - rBar))]
   have hBr_le : Br ≤ ∑ k : Fin E, (r k) ^ 2 := by
     have h1 : Br ≤ ∑ k : Fin E, p k * (r k - rBar) ^ 2 :=
-      Finset.sum_le_sum fun k _ => by nlinarith only [hp_pos k, hp_le1 k, sq_nonneg (r k - rBar)]
+      Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_right (by nlinarith only [hp_pos k, hp_le1 k]) (sq_nonneg _)
     have h2 : ∑ k : Fin E, p k * (r k - rBar) ^ 2 = (∑ k : Fin E, p k * (r k) ^ 2) - rBar ^ 2 := by
       have hx : ∀ k, p k * (r k - rBar) ^ 2 =
           p k * (r k) ^ 2 - 2 * rBar * (p k * r k) + rBar ^ 2 * p k := fun k => by ring
@@ -1015,9 +1017,13 @@ private lemma moeRouterStep_aux_forcing_step {E : ℕ} (hE : 0 < E) {η lam R c�
             have hsub : g k - gBar = (g0 k - g0Bar) - (r k - rBar) := by
               rw [hgb]; dsimp only [g, g0]; ring
             rw [hsub]
-            nlinarith only [hη0, sq_nonneg (p k), sq_nonneg ((g0 k - g0Bar) - (r k - rBar))]
+            have ham : -(g0 k - g0Bar - (r k - rBar)) * (g0 k - g0Bar) ≤
+                -(1 / 2) * (g0 k - g0Bar) ^ 2 + (1 / 2) * (r k - rBar) ^ 2 := by
+              nlinarith only [sq_nonneg ((g0 k - g0Bar) - (r k - rBar))]
+            have hmul := mul_le_mul_of_nonneg_left ham (mul_nonneg hη0.le (sq_nonneg (p k)))
+            linarith
         _ = -(η / 2) * S₀ + (η / 2) * Br := by
-            simp_rw [Finset.sum_add_distrib, ← Finset.mul_sum]
+            simp_rw [Finset.sum_add_distrib, ← Finset.mul_sum]; dsimp only [S₀, Br]
     have hrem : ∑ k : Fin E, p k * (Real.exp (s' k - s k) - 1 - (s' k - s k)) * (g0 k - g0Bar) ≤
         2 * G * η ^ 2 * S := by
       calc ∑ k : Fin E, p k * (Real.exp (s' k - s k) - 1 - (s' k - s k)) * (g0 k - g0Bar)
@@ -1099,7 +1105,7 @@ private lemma moeRouterStep_aux_forcing_step {E : ℕ} (hE : 0 < E) {η lam R c�
       rw [show 2 * lam * (E : ℝ) * ((lam * (E : ℝ) / 2) * ∑ k : Fin E, (p k - (E : ℝ)⁻¹) ^ 2) =
           (lam * (E : ℝ)) ^ 2 * ∑ k : Fin E, (p k - (E : ℝ)⁻¹) ^ 2 by ring, Finset.mul_sum]
       refine Finset.sum_congr rfl fun k _ => ?_
-      dsimp only [g0]; field_simp [hEpos.ne']; ring
+      dsimp only [g0]; field_simp [hEpos.ne']
     calc 2 * lam * (E : ℝ) * c₀ ^ 2 * Φ₀ p
         = c₀ ^ 2 * ∑ k : Fin E, (g0 k - lam) ^ 2 := by rw [h3]; ring
       _ ≤ c₀ ^ 2 * ∑ k : Fin E, (g0 k - g0Bar) ^ 2 := mul_le_mul_of_nonneg_left h2 (sq_nonneg c₀)
@@ -1160,7 +1166,9 @@ private lemma moeRouterStep_floor_step {E : ℕ} (hE : 0 < E) {η lam R c₀ : �
       dsimp only [g]; linarith
     have hδ_nn : 0 ≤ s' e - s e := by
       rw [hδ_eq]
-      exact mul_nonneg (mul_nonneg hη0.le (hp_pos e).le) (by linarith) |> fun h => by linarith
+      have h1 : 0 ≤ η * p e * (gBar - g e) :=
+        mul_nonneg (mul_nonneg hη0.le (hp_pos e).le) (by linarith)
+      linarith
     calc c₀ ≤ p e := hih e
       _ ≤ p e * Real.exp (s' e - s e) :=
           le_mul_of_one_le_right (hp_pos e).le (Real.one_le_exp hδ_nn)
@@ -1176,8 +1184,10 @@ private lemma moeRouterStep_floor_step {E : ℕ} (hE : 0 < E) {η lam R c₀ : �
       have h2 : η * p e * (g e - gBar) ≤ η * (lam * (E : ℝ) + R) := by
         by_cases hgn : 0 ≤ g e - gBar
         · exact mul_le_mul h1 hgb_diff hgn hη0.le
-        · linarith [mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hη0.le (hp_pos e).le) (by linarith),
-            mul_nonneg hη0.le (show 0 ≤ lam * (E : ℝ) + R by positivity)]
+        · have hneg : η * p e * (g e - gBar) ≤ 0 :=
+            mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hη0.le (hp_pos e).le) (by linarith)
+          have hnn : 0 ≤ η * (lam * (E : ℝ) + R) := by positivity
+          linarith
       linarith
     have hexp_half : (1 / 2 : ℝ) ≤ Real.exp (s' e - s e) := by
       linarith [Real.add_one_le_exp (s' e - s e)]
@@ -1243,7 +1253,7 @@ theorem moe_coupled_aux_global_exp_convergence {E : ℕ} (hE : 0 < E) {η lam R 
     have hs : ∑ k : Fin E, r k ≤ (E : ℝ) * (r e + R) := by
       calc ∑ k : Fin E, r k ≤ ∑ _k : Fin E, (r e + R) :=
             Finset.sum_le_sum fun k _ => by linarith [hr k e]
-        _ = (E : ℝ) * (r e + R) := by simp
+        _ = (E : ℝ) * (r e + R) := by simp [Finset.sum_const, nsmul_eq_mul]
     have havg : rMean ≤ r e + R := by
       dsimp [rMean]
       calc (E : ℝ)⁻¹ * ∑ k : Fin E, r k ≤ (E : ℝ)⁻¹ * ((E : ℝ) * (r e + R)) :=
@@ -1365,7 +1375,7 @@ theorem moe_coupled_subcritical_collapse {E : ℕ} (hE : 2 ≤ E) {η lam R Δ :
       · exact ⟨⟨1, by omega⟩, by rw [← h0]; exact hne.symm⟩
       · exact ⟨⟨0, by omega⟩, h0⟩
     rcases hother with ⟨e₁, he₁⟩
-    dsimp [G]; linarith [hΔ e₁ he₁, hr e₀ e₁]
+    dsimp [G]; linarith [hΔ e₁ he₁, hr e₀ e₁, hlam, hEposR, hΔ0]
   have hp0_pos : 0 < moeRouter s₀ e₀ := moeRouter_pos' hEpos s₀ e₀
   have hc_pos : 0 < c := by dsimp [c]; positivity
   have hmono : ∀ t, moeRouter s₀ e₀ ≤ moeRouter (traj t) e₀ := by
@@ -1398,8 +1408,8 @@ theorem moe_coupled_subcritical_collapse {E : ℕ} (hE : 2 ≤ E) {η lam R Δ :
             by_cases hk : k = e₀
             · subst hk; simp
             · have hpd : -1 ≤ p k - p e₀ := by linarith [hp_pos k, hp_le1 e₀]
-              have hmul : -lam * (E : ℝ) ≤ lam * (E : ℝ) * (p k - p e₀) := by
-                nlinarith only [hlam, hEposR, hpd]
+              have hmul : -(lam * (E : ℝ)) ≤ lam * (E : ℝ) * (p k - p e₀) := by
+                have := mul_le_mul_of_nonneg_left hpd (mul_nonneg hlam hEposR.le); linarith
               dsimp only [g]; linarith [hΔ k hk, hsub]
           rw [hδ_eq]
           have := mul_nonneg (mul_nonneg hη0.le (hp_pos e₀).le) hgb_ge
@@ -1429,7 +1439,7 @@ theorem moe_coupled_subcritical_collapse {E : ℕ} (hE : 2 ≤ E) {η lam R Δ :
       rw [← Finset.add_sum_erase _ _ (Finset.mem_univ e₀)]
       have hqe0 : q₀ e₀ = 1 := Pi.single_eq_same e₀ 1
       rw [hqe0, show p e₀ - 1 = -(∑ e ∈ Finset.univ.erase e₀, p e) by linarith, mul_one,
-        neg_mul, ← Finset.sum_neg_distrib]
+        neg_mul, Finset.sum_mul, ← Finset.sum_neg_distrib]
       have hrest : ∑ e ∈ Finset.univ.erase e₀, (p e - q₀ e) * (lam * (E : ℝ) * q₀ e - r e) =
           ∑ e ∈ Finset.univ.erase e₀, p e * (-r e) :=
         Finset.sum_congr rfl fun e he => by
@@ -1448,7 +1458,7 @@ theorem moe_coupled_subcritical_collapse {E : ℕ} (hE : 2 ≤ E) {η lam R Δ :
       have h2 : ∑ e ∈ Finset.univ.erase e₀, (p e - q₀ e) ^ 2 ≤
           ∑ e ∈ Finset.univ.erase e₀, p e := by
         refine Finset.sum_le_sum fun e he => ?_
-        rw [show q₀ e = 0 from Pi.single_eq_of_ne (Finset.ne_of_mem_erase he), sub_zero]
+        rw [show q₀ e = 0 from Pi.single_eq_of_ne (M := fun _ => ℝ) (Finset.ne_of_mem_erase he) 1, sub_zero]
         nlinarith only [hp_pos e, hp_le1 e]
       linarith [hsum_er]
     have hq_mul := mul_le_mul_of_nonneg_left hquad (show 0 ≤ lam * (E : ℝ) / 2 by positivity)
@@ -1478,8 +1488,8 @@ theorem moe_coupled_subcritical_collapse {E : ℕ} (hE : 2 ≤ E) {η lam R Δ :
       rw [mul_comm (Δ - lam * (E : ℝ))]
       refine mul_le_mul_of_nonneg_left ?_ (hp_pos k).le
       have hpd : -1 ≤ p k - p e₀ := by linarith [hp_pos k, hp_le1 e₀]
-      have hmul : -lam * (E : ℝ) ≤ lam * (E : ℝ) * (p k - p e₀) := by
-        nlinarith only [hlam, hEposR, hpd]
+      have hmul : -(lam * (E : ℝ)) ≤ lam * (E : ℝ) * (p k - p e₀) := by
+        have := mul_le_mul_of_nonneg_left hpd (mul_nonneg hlam hEposR.le); linarith
       dsimp only [g]; linarith [hΔ k (Finset.ne_of_mem_erase hk)]
     have hS_ge : (moeRouter s₀ e₀) ^ 2 * (Δ - lam * (E : ℝ)) ^ 2 * (1 - p e₀) ^ 2 ≤ S := by
       have hsingle : p e₀ ^ 2 * (g e₀ - gBar) ^ 2 ≤ S :=
@@ -1510,7 +1520,7 @@ theorem moe_coupled_subcritical_collapse {E : ℕ} (hE : 2 ≤ E) {η lam R Δ :
     by_cases h0 : a 0 = 0
     · have hz : ∀ t, a t = 0 := fun t => by
         have := hrate t; rw [h0, zero_div] at this; linarith [ha_nn t]
-      simp_rw [hz]; exact tendsto_const_nhds
+      exact (show a = fun _ => 0 from funext hz) ▸ tendsto_const_nhds
     · have ha0_pos : 0 < a 0 := lt_of_le_of_ne (ha_nn 0) (Ne.symm h0)
       refine squeeze_zero ha_nn hrate ?_
       have h1 : Tendsto (fun t : ℕ => 1 + c * a 0 * (t : ℝ)) atTop atTop :=
@@ -1530,7 +1540,7 @@ theorem moe_coupled_subcritical_collapse {E : ℕ} (hE : 2 ≤ E) {η lam R Δ :
     have hlo : ∀ t, (E : ℝ) * (moeRouter (traj t) e₀) ^ 2 ≤
         moeAuxLoss (moeRouter (traj t)) (moeRouter (traj t)) := fun t => by
       have := (moe_aux_loss_variance_and_bounds hEpos (moeRouter (traj t))
-        (fun e => (moeRouter_pos' hEpos _ e).le) (moeRouter_sum' hEpos _)).2.2 e₀
+        (fun e => (moeRouter_pos' hEpos _ e).le) (moeRouter_sum' hEpos _)).2.2.2 e₀
         (1 - moeRouter (traj t) e₀) (by linarith [moeRouter_le_one' hEpos (traj t) e₀])
         (by linarith [moeRouter_pos' hEpos (traj t) e₀]) (by linarith)
       simpa using this
@@ -1595,12 +1605,15 @@ theorem hasDerivAt_moeJointLoss_w_and_s {E d : ℕ} (hE : 0 < E) (lamW lam : ℝ
       intro t
       rw [← Finset.add_sum_erase _ _ (Finset.mem_univ e), Function.update_self,
         ← Finset.add_sum_erase _ _ (Finset.mem_univ i), Function.update_self, mul_add, add_assoc]
-      congr 1
-      · congr 1
-        refine congrArg (p e * ·) (Finset.sum_congr rfl fun j hj => ?_)
-        rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
-      · refine Finset.sum_congr rfl fun k hk => ?_
-        rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)]
+      have h1 : ∑ j ∈ Finset.univ.erase i,
+          (Function.update (w e) i (w e i + t) j - y e j) ^ 2 =
+          ∑ j ∈ Finset.univ.erase i, (w e j - y e j) ^ 2 :=
+        Finset.sum_congr rfl fun j hj => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
+      have h2 : ∑ k ∈ Finset.univ.erase e, p k * ∑ j : Fin d,
+          (Function.update w e (Function.update (w e) i (w e i + t)) k j - y k j) ^ 2 =
+          ∑ k ∈ Finset.univ.erase e, p k * ∑ j : Fin d, (w k j - y k j) ^ 2 :=
+        Finset.sum_congr rfl fun k hk => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)]
+      rw [h1, h2]; ring
     have hwd_eq : ∀ t : ℝ,
         ∑ k : Fin E, ∑ j : Fin d,
           (Function.update w e (Function.update (w e) i (w e i + t)) k j) ^ 2 =
@@ -1610,12 +1623,15 @@ theorem hasDerivAt_moeJointLoss_w_and_s {E d : ℕ} (hE : 0 < E) (lamW lam : ℝ
       intro t
       rw [← Finset.add_sum_erase _ _ (Finset.mem_univ e), Function.update_self,
         ← Finset.add_sum_erase _ _ (Finset.mem_univ i), Function.update_self, add_assoc]
-      congr 1
-      · congr 1
-        refine Finset.sum_congr rfl fun j hj => ?_
-        rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
-      · refine Finset.sum_congr rfl fun k hk => ?_
-        rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)]
+      have h1 : ∑ j ∈ Finset.univ.erase i,
+          (Function.update (w e) i (w e i + t) j) ^ 2 =
+          ∑ j ∈ Finset.univ.erase i, (w e j) ^ 2 :=
+        Finset.sum_congr rfl fun j hj => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
+      have h2 : ∑ k ∈ Finset.univ.erase e, ∑ j : Fin d,
+          (Function.update w e (Function.update (w e) i (w e i + t)) k j) ^ 2 =
+          ∑ k ∈ Finset.univ.erase e, ∑ j : Fin d, (w k j) ^ 2 :=
+        Finset.sum_congr rfl fun k hk => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)]
+      rw [h1, h2]; ring
     have ht1 : HasDerivAt
         (fun t : ℝ => (1 / 2 : ℝ) * (p e * (w e i + t - y e i) ^ 2 +
           p e * (∑ j ∈ Finset.univ.erase i, (w e j - y e j) ^ 2) +
@@ -1648,7 +1664,7 @@ theorem hasDerivAt_moeJointLoss_w_and_s {E d : ℕ} (hE : 0 < E) (lamW lam : ℝ
           moeRouter (Function.update s e (s e + t)) k) := by
       rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
       exact Finset.sum_congr rfl fun k _ => by ring
-    rw [hsum]; ring
+    rw [hsum]; simp only [moeTaskLoss, r]; ring
 
 /-- **A40 Theorem 3b (No-Aux Joint Symmetry Breaking, Total Collapse & Starved-Expert Extinction)**: -/
 theorem moe_joint_no_aux_collapse_and_extinction {E d : ℕ} (hE : 2 ≤ E)
@@ -1795,7 +1811,7 @@ theorem moe_joint_no_aux_collapse_and_extinction {E d : ℕ} (hE : 2 ≤ E)
     linarith [hpe0_ge t]
   have hα_starved : ∀ t e, e ≠ e₀ → α t e ≤ 1 / 3 := by
     intro t; induction t with
-    | zero => intro e _; simp [α]
+    | zero => intro e _; simp [α]; norm_num
     | succ t ih =>
         intro e he
         set pe := moeRouter (traj t).1 e
@@ -1812,7 +1828,7 @@ theorem moe_joint_no_aux_collapse_and_extinction {E d : ℕ} (hE : 2 ≤ E)
   have hq₀_lt1 : q₀ < 1 := by dsimp [q₀]; linarith
   have hα_win : ∀ t, max 0 (3 / 4 - α t e₀) ≤ (3 / 4 : ℝ) * q₀ ^ t := by
     intro t; induction t with
-    | zero => simp [α]
+    | zero => simp [α]; norm_num
     | succ t ih =>
         set p0 := moeRouter (traj t).1 e₀
         have hp0_11 : (11 / 12 : ℝ) ≤ p0 := by linarith [hpe0_ge t, hlamW_le]
@@ -1922,8 +1938,10 @@ theorem moe_joint_no_aux_collapse_and_extinction {E d : ℕ} (hE : 2 ≤ E)
       have hmain : (ηs * M / 12) * (1 - p e₀) ≤
           ηs * (p e₀ * (r e₀ - ∑ j : Fin E, p j * r j) +
             p e * ((∑ j : Fin E, p j * r j) - r e)) := by
-        have := mul_le_mul_of_nonneg_left (show (M / 12) * (1 - p e₀) ≤ _ by linarith) hηs0.le
-        linarith
+        have hsum_ge : (M / 12) * (1 - p e₀) ≤
+            p e₀ * (r e₀ - ∑ j : Fin E, p j * r j) +
+              p e * ((∑ j : Fin E, p j * r j) - r e) := by linarith [ht1, ht2]
+        linarith [mul_le_mul_of_nonneg_left hsum_ge hηs0.le]
       have hx_mul := mul_le_mul_of_nonneg_left hx_le (show 0 ≤ ηs * M / 24 by positivity)
       linarith
     have hZ := moeRouterStep_Z_le_one hEpos hηs0 hηs_half le_rfl (by positivity : 0 ≤ M / 2)
@@ -1947,14 +1965,16 @@ theorem moe_joint_no_aux_collapse_and_extinction {E d : ℕ} (hE : 2 ≤ E)
     refine Finset.sum_le_sum fun e he => ?_
     rw [hratio e]
     exact mul_le_mul_of_nonneg_left
-      (Real.exp_le_exp.mpr (by linarith [hδ_gap e (Finset.ne_of_mem_erase he)]))
+      (Real.exp_le_exp.mpr (neg_le_neg (hδ_gap e (Finset.ne_of_mem_erase he))))
       (div_nonneg (hp_pos e).le (hp_pos e₀).le)
   have hcollapse_rate : ∀ k : ℕ,
       1 - moeRouter (traj (T₀ + k)).1 e₀ ≤ ((x 0)⁻¹ + (ηs * M / 24) * (k : ℝ))⁻¹ := by
     intro k
     have hinv_k := inv_seq_linear_growth (by positivity : 0 < ηs * M / 24) hx_pos hx_step k
+    have hden_pos : 0 < (x 0)⁻¹ + (ηs * M / 24) * (k : ℝ) :=
+      add_pos_of_pos_of_nonneg (inv_pos.mpr (hx_pos 0)) (mul_nonneg (by positivity) (Nat.cast_nonneg k))
     have hxk : x k ≤ ((x 0)⁻¹ + (ηs * M / 24) * (k : ℝ))⁻¹ :=
-      (le_inv_comm₀ (hx_pos k) (by positivity)).mp hinv_k
+      (le_inv_comm₀ (hx_pos k) hden_pos).mp hinv_k
     have h1m_le : 1 - moeRouter (traj (T₀ + k)).1 e₀ ≤ x k := by
       dsimp only [x]; rw [le_div_iff₀ (moeRouter_pos' hEpos _ e₀)]
       exact mul_le_of_le_one_right (h1m_pos (T₀ + k)).le (moeRouter_le_one' hEpos _ e₀)
@@ -1975,7 +1995,7 @@ theorem moe_joint_no_aux_collapse_and_extinction {E d : ℕ} (hE : 2 ≤ E)
     have hlo : ∀ t, (E : ℝ) * (moeRouter (traj t).1 e₀) ^ 2 ≤
         moeAuxLoss (moeRouter (traj t).1) (moeRouter (traj t).1) := fun t => by
       have := (moe_aux_loss_variance_and_bounds hEpos (moeRouter (traj t).1)
-        (fun e => (moeRouter_pos' hEpos _ e).le) (moeRouter_sum' hEpos _)).2.2 e₀
+        (fun e => (moeRouter_pos' hEpos _ e).le) (moeRouter_sum' hEpos _)).2.2.2 e₀
         (1 - moeRouter (traj t).1 e₀) (h1m_pos t).le
         (by linarith [moeRouter_pos' hEpos (traj t).1 e₀]) (by linarith)
       simpa using this
@@ -2134,7 +2154,9 @@ theorem moe_joint_aux_noncollapse_and_convergence {E d : ℕ} (hE : 0 < E)
             have hm1 := mul_le_mul_of_nonneg_left hs1 hc_nn
             have hm2 := mul_le_mul_of_nonneg_left hs2 (mul_nonneg hηw0.le hlamW0)
             have hsum_coeff : (1 - ηw * (pe + lamW)) * B + ηw * lamW * B ≤ B := by
-              nlinarith only [hηw0, hpe0, hB0]
+              have heq : (1 - ηw * (pe + lamW)) * B + ηw * lamW * B = B - ηw * pe * B := by ring
+              rw [heq]
+              linarith [mul_nonneg (mul_nonneg hηw0.le hpe0) hB0]
             linarith
           have hsq := pow_le_pow_left₀ (Real.sqrt_nonneg _) hnorm_le 2
           rwa [Real.sq_sqrt (vecSqNorm_nonneg _)] at hsq
@@ -2288,7 +2310,8 @@ theorem moe_joint_aux_noncollapse_and_convergence {E d : ℕ} (hE : 0 < E)
                     rw [mul_pow, ← pow_mul, ← pow_mul]; ring_nf
           _ = ((E : ℝ) * (B ^ 4 / 4)) * q ^ t := by simp [q]; ring
       dsimp only [a, α, β]; rw [hstep_s]
-      exact hforce.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left hsum_r2 (by positivity)))
+      have h54 := mul_le_mul_of_nonneg_left hsum_r2 (show 0 ≤ 5 * ηs / 4 by positivity)
+      linarith [hforce, h54]
     rcases linear_recurrence_geom_bound (ha_nn 0) hα0 hβ0 hq0 hα1 hq1 hrec with
       ⟨hMγ, hγ1, hγ0, hgeom⟩
     set M' := max α q
