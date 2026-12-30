@@ -730,7 +730,8 @@ theorem staircase_k3_gd_from_zero :
     rw [div_one] at hdiv
     refine hdiv.congr' ?_
     filter_upwards [hp1_tend.eventually (lt_mem_nhds (by norm_num : (0 : ℝ) < 1))] with t ht
-    change (w t 0 * w t 1 * w t 2) / (w t 0 * w t 1) = w t 2; field_simp [ht.ne']
+    change (w t 0 * w t 1 * w t 2) / (w t 0 * w t 1) = w t 2
+    exact mul_div_cancel_left₀ (w t 2) ht.ne'
   exact ⟨T, hT_real, hordT, hlossT, hrate, hL_tend, hp0_tend, hw1_tend, hw2_tend⟩
 
 /-! ### 4. Concrete `K = 3` Staircase-vs-Leap-3 Separation Witness -/
