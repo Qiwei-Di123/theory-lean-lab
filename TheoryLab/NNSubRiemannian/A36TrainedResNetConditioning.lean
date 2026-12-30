@@ -952,6 +952,7 @@ theorem resGD_scaling_invariance {L d : ℕ} (hL : 0 < L)
       funext k
       rw [htraj, htraj, hstep hα₁, hstep hα₂, ih]
 
+set_option maxHeartbeats 800000 in
 /-- **A36 Theorem 3b (End-to-End Finite-Step GD Convergence & Uniform-in-Depth Conditioning)**:
 For ALL depths `L ≥ 1`, ALL widths `d : ℕ`, ALL branch scales `α > 0`, ALL (possibly non-normal,
 non-commuting!) targets `Y` with `SpecLe (Y - 1) δ` (`0 ≤ δ ≤ 1/40`), and ALL normalized step sizes
@@ -961,7 +962,6 @@ non-commuting!) targets `Y` with `SpecLe (Y - 1) δ` (`0 ≤ δ ≤ 1/40`), and 
 3. Uniform-in-depth forward signal conditioning `(14/15) ‖v‖₂ ≤ ‖P_ℓ v‖₂ ≤ (16/15) ‖v‖₂`;
 4. Uniform-in-depth backward Jacobian conditioning `(14/15) ‖g‖₂ ≤ ‖S_ℓᵀ g‖₂ ≤ (16/15) ‖g‖₂`;
 5. Uniform-in-depth layer-gradient norm balance `‖G_{k₁}‖_F² ≤ (8/7)⁴ ‖G_{k₂}‖_F²`. -/
-set_option maxHeartbeats 800000 in
 theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L)
     {α δ s : ℝ} (hα : 0 < α) (hδ0 : 0 ≤ δ) (hδ : δ ≤ 1 / 40) (hs0 : 0 < s) (hs : s ≤ 1 / 2)
     (Y : Matrix (Fin d) (Fin d) ℝ) (hY : SpecLe (Y - 1) δ) :
@@ -1130,7 +1130,7 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
               neg_smul, Matrix.mul_assoc]
           have hT1_eq : T1 = s • E + partialLinear A Δ L le_rfl := by
             rw [hlin, ← sub_eq_add_neg]
-            simp only [T1, Finset.sum_sub_distrib, smul_sub, hsumE]
+            simp only [T1, Finset.sum_sub_distrib, smul_sub, hsumE, Matrix.mul_assoc]
           rw [hRnext, hT1_eq]; simp only [T2, E, ← hRcurr]
           rw [sub_smul, one_smul]; abel
         -- Shared numerical bounds on `T1` and `T2` coefficients
@@ -1382,7 +1382,7 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
         (16 / 15 : ℝ) * Real.sqrt (dotProduct v v) := fun ℓ hℓ v => by
     have hsub := specLe_mono
       ((prod_sub_one_specLe (fun k => α • W t k) (by dsimp only [r]; positivity) hB).1 ℓ hℓ)
-      (by linarith [hpow_le ℓ hℓ])
+      (sub_le_iff_le_add.mpr (by rw [add_comm]; exact hpow_le ℓ hℓ))
     have h2 := specLe_two_sided_of_sub_one hsub v
     have he1 : 1 - ε = 14 / 15 := by norm_num [ε]
     have he2 : 1 + ε = 16 / 15 := by norm_num [ε]
@@ -1396,7 +1396,7 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
         (16 / 15 : ℝ) * Real.sqrt (dotProduct g g) := fun ℓ hℓ g => by
     have hsub := specLe_transpose (specLe_mono
       ((prod_sub_one_specLe (fun k => α • W t k) (by dsimp only [r]; positivity) hB).2 ℓ hℓ)
-      (by linarith [hpow_le (L - ℓ) (Nat.sub_le L ℓ)]))
+      (sub_le_iff_le_add.mpr (by rw [add_comm]; exact hpow_le (L - ℓ) (Nat.sub_le L ℓ))))
     have hsub' : SpecLe ((suffixProd (L := L) (dims := fun _ => d) (resWeights α (W t)) ℓ hℓ)ᵀ - 1) ε := by
       simpa only [Matrix.transpose_sub, Matrix.transpose_one] using hsub
     have h2 := specLe_two_sided_of_sub_one hsub' g
