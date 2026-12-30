@@ -8022,3 +8022,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **锁死了什么**：导出 7 条独立可复用定理/引理（`flat_eigenmode_diag_precond_lower`、`rotated_2d_jacobi_cond_exact`、`rmsprop_noncommuting_global_convergence`、`adamEma_eq_sum`、`adam_ema_step_bound`、`rmsprop_rotated_flat_mode_stall`、`o38_noncommuting_adam_witness`），零 mega-conjunction，全部 `⊆ [propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`O-3` 保持 `🟡 PROTOTYPE`；下一步轮转推进 **`D36` (`D-5`, `D-4`)**：全批量 GD + 权重衰减下的完整两阶段动力学 Grokking 相变！）。
 ---
+
+## D36 — 端到端两阶段动力学 Grokking 相变（全批量 GD + 权重衰减 vs `λ = 0` 永久不泛化）（`D-5`, `D-4`）
+- **状态**：`🟢 VERIFIED`（Lean 4.27.0-rc1 + Mathlib4，CI run `52680844662`，commit `71f1570`，`8008/8008` jobs，零 `sorry`、零自定义 `axiom`；`18/18` 公开声明全部 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D36GrokkingDynamicalTransition.lean`
+
+### 一句话白话
+把 `D-5` 的“延迟泛化（Grokking）”和 `D30` 的“静态范数交叉”真正升级成了**完整 `2(n+1)` 参数网络上的端到端离散时间训练动力学定理**：从**完全不看标签**的对称初始化出发，(1) **没有权重衰减（`λ = 0`）**时，精确的 Bernoulli 不等式把泛化特征锁死在记忆分支的 `n` 次幂下，网络光速背下训练集后**永远无法泛化**；(2) **加上权重衰减（`λ > 0`）**后，训练轨迹严格经历三个阶段：**第一阶段**光速背题并被锁进零训练误差陷阱；**第二阶段**在训练误差贴地的情况下卡在极长的测试误差高原（比背题时间长 `Ω((1/(η(n-1)λ)) log(1/r₀))` 倍）；**第三阶段**随着逆符号分量 `v_g, w` 被权重衰减指数清零，比值 `m(t)/u_g(t)` 开始几何坍缩，**记忆权重熄灭、泛化特征接管，测试误差与训练误差同步二次骤降**！
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+1. **结构假设**：模型为解耦的 2 层齐次“特征 + 记忆”基网络 `f_θ(x) = (u_g² - v_g²) φ(x) + ∑_i (u_i² - v_i²) 1_{x=xTr i}`（`φ(x)² = 1`，已具体实例化到 `ZMod (2k) × ZMod (2k)` 模加法奇偶性与 `Fin d → Bool` 两比特 XOR），从对称符号规范切片 `(r₀, r₀, m₀, m₀)` 出发（`100%` 不依赖标签 `yTr`、符号 `s` 或 `φ`）。
+2. **四项透明审阅注记（`MINOR_DIFF`）**：
+   - **(a) 高原上界参数 `hδ_le`**：`grok_phase2_plateau` 显式要求 `δ_te ≤ 1`（用于保证 `(1 - δ_te)² ≤ (1 - G t)²`，任何非平凡测试误差下界都自然满足）。
+   - **(b) Lean 抓出并修正了 `T_rec` 顺序 Bug**：原草稿写 `T_rec := max T_mem (T_dec + T_r)`，被 Lean 的 `omega` 当场抓住反例（若 `T_dec = 0, T_r = 1, T_mem = 1`，进陷阱后根本不够跑满 `T_r` 步恢复！）——已严格修正为 **`T_rec := max T_mem T_dec + T_r`**。
+   - **(c) 见证里的 `T_grok` 为存在量词**：`d36_grokking_witness` 用 `exists_pow_lt_of_lt_one` 证出 `∃ T_grok : ℕ` 使此后全轨迹 `M, trainLoss, testLoss < 1/1000`（显式对数步数界已由 `hT_dec, hT_r, hT_M, hT_fin` 给出）。
+   - **(d) 基础解耦限制**：`D-5` 与 `D-4` 保持 `🟡 PROTOTYPE`，因为耦合多层 Transformer / Attention 权重及脱离对称符号规范切片的随机初始化 Grokking 动力学仍待推进。
+
+### 极简具体例子（`d36_grokking_witness` & `d36_zmod4_gauge_witness`，`n = 10`）
+取 `n = 10, η = 1/20, m₀ = 4, r₀ = 10⁻¹²`（并在 `ZMod 4 × ZMod 4` 模奇偶任务 `s = -1` 上精确验证 22 参数完整 GD+WD 与 4 变量约化系统等价）：
+- **`λ = 0`（无权重衰减）**：第 `18` 步训练误差就跌到 **`< 1/1000`**，但对**所有 `t ≥ 0`** 测试误差永远 **`> 49/100`**（背完就死，永远不泛化）。
+- **`λ = 1/50`（有权重衰减）**：
+  - **背题陷阱**：对所有 `t ≥ 18`，训练误差 `< 6/1000`；
+  - **超长高原（`111×`）**：对所有 `t ∈ [18, 2000]`，测试误差依旧 **`> 49/100`**（整整躺平近两千步！）；
+  - **延迟顿悟**：存在 `T_grok` 使此后所有 `t ≥ T_grok` 满足记忆权重 **`M(t) ≤ 1/1000`**、训练误差 **`< 1/1000`**、测试误差 **`< 1/1000`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：导出 18 条独立定理/引理（涵盖 4 个真实 `HasDerivAt` 偏导、精确符号规范约化、`λ = 0` Bernoulli 永久不泛化、`λ > 0` 全局不变量与三阶段相变、模奇偶/XOR 特征引理及两个具体见证），零 mega-conjunction，全部 `⊆ [propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（还意外靠 Lean 修正了 `T_rec` 顺序 Bug！`D-4`、`D-5` 保持 `🟡 PROTOTYPE`；下一步轮转推进 **`M30` (`M-1`)**：有限宽 `μP` 多步宏观闭合与宽度迁移 + 任意 Lipschitz 非线性 `T` 步 NTK 核冻结！）。
+---

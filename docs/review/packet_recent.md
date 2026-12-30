@@ -20,14 +20,177 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `21877f1`, committed `2026-12-30 04:10:47 +0000`)
-- **Generated**: `2026-12-30 04:14 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 262 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `262` Lean files (`247,317` lines), **`1655`** public `theorem` declarations, **`1079`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=38 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `71f1570`, committed `2026-12-30 04:41:14 +0000`)
+- **Generated**: `2026-12-30 04:45 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 263 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `263` Lean files (`249,172` lines), **`1667`** public `theorem` declarations, **`1085`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=38 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D36` — D36 (`D-5`, `D-4` | `D01 × D30 × E04`): — End-to-End Two-Stage Dynamical Grokking Transition Under Full-Batch GD + Weight Decay
+*File*: `TheoryLab/NNSubRiemannian/D36GrokkingDynamicalTransition.lean` (1855 lines | 12 theorems, 6 lemmas, 10 defs)
+
+**Definitions**: `GrokParams`, `grokNet`, `grokTrainLoss`, `grokLoss`, `grokTestLoss`, `grokFullStep`, `grokRedStep`, `signGauge`, `modParityFeature`, `xorPairFeature`
+
+```lean
+theorem hasDerivAt_grokLoss_ug {α : Type*} [DecidableEq α] {n : ℕ}
+    (φ : α → ℝ) (xTr : Fin n → α) (yTr : Fin n → ℝ) (lam : ℝ) (θ : GrokParams n) :
+    HasDerivAt (fun t : ℝ => grokLoss φ xTr yTr lam ⟨t, θ.vg, θ.u, θ.v⟩)
+      ((2 / (n : ℝ)) * (∑ i : Fin n, (grokNet φ xTr θ (xTr i) - yTr i) * φ (xTr i)) * θ.ug +
+        lam * θ.ug) θ.ug
+
+theorem hasDerivAt_grokLoss_vg {α : Type*} [DecidableEq α] {n : ℕ}
+    (φ : α → ℝ) (xTr : Fin n → α) (yTr : Fin n → ℝ) (lam : ℝ) (θ : GrokParams n) :
+    HasDerivAt (fun t : ℝ => grokLoss φ xTr yTr lam ⟨θ.ug, t, θ.u, θ.v⟩)
+      (-(2 / (n : ℝ)) * (∑ i : Fin n, (grokNet φ xTr θ (xTr i) - yTr i) * φ (xTr i)) * θ.vg +
+        lam * θ.vg) θ.vg
+
+theorem hasDerivAt_grokLoss_u {α : Type*} [DecidableEq α] {n : ℕ}
+    (φ : α → ℝ) (xTr : Fin n → α) (hinj : Function.Injective xTr)
+    (yTr : Fin n → ℝ) (lam : ℝ) (θ : GrokParams n) (i : Fin n) :
+    HasDerivAt (fun t : ℝ => grokLoss φ xTr yTr lam ⟨θ.ug, θ.vg, Function.update θ.u i t, θ.v⟩)
+      ((2 / (n : ℝ)) * (grokNet φ xTr θ (xTr i) - yTr i) * θ.u i + lam * θ.u i) (θ.u i)
+
+theorem hasDerivAt_grokLoss_v {α : Type*} [DecidableEq α] {n : ℕ}
+    (φ : α → ℝ) (xTr : Fin n → α) (hinj : Function.Injective xTr)
+    (yTr : Fin n → ℝ) (lam : ℝ) (θ : GrokParams n) (i : Fin n) :
+    HasDerivAt (fun t : ℝ => grokLoss φ xTr yTr lam ⟨θ.ug, θ.vg, θ.u, Function.update θ.v i t⟩)
+      (-(2 / (n : ℝ)) * (grokNet φ xTr θ (xTr i) - yTr i) * θ.v i + lam * θ.v i) (θ.v i)
+
+theorem grokFullGD_sign_gauge_reduction {α : Type*} [DecidableEq α] {n : ℕ}
+    (hn : 0 < n) (φ : α → ℝ) (hφ : ∀ x, φ x ^ 2 = 1)
+    (xTr : Fin n → α) (hinj : Function.Injective xTr)
+    (xTe : α) (hdisj : ∀ i : Fin n, xTe ≠ xTr i)
+    {s : ℝ} (hs : s = 1 ∨ s = -1) (η lam : ℝ) (st₀ : ℝ × ℝ × ℝ × ℝ) :
+    let yTr : Fin n → ℝ := fun i => s * φ (xTr i)
+    let yTe : ℝ := s * φ xTe
+    let full := fun t : ℕ => (grokFullStep φ xTr yTr η lam)^[t] (signGauge φ xTr s st₀)
+    let red := fun t : ℕ => (grokRedStep n η lam)^[t] st₀
+    (∀ t : ℕ, full t = signGauge φ xTr s (red t)) ∧
+    (∀ t : ℕ, grokTrainLoss φ xTr yTr (full t) =
+      (1 / 2 : ℝ) * (1 - ((red t).1 ^ 2 - (red t).2.1 ^ 2) -
+        ((red t).2.2.1 ^ 2 - (red t).2.2.2 ^ 2)) ^ 2) ∧
+    (∀ t : ℕ, grokTestLoss φ xTr xTe yTe (full t) =
+      (1 / 2 : ℝ) * (1 - ((red t).1 ^ 2 - (red t).2.1 ^ 2)) ^ 2)
+
+theorem grok_no_wd_never_generalizes {n : ℕ} (hn : 1 ≤ n)
+    {η r₀ m₀ : ℝ} (hη : 0 < η) (hr₀ : 0 < r₀) (hm₀ : 0 < m₀)
+    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1)
+    (hsmall : r₀ ^ 2 * (1 + 1 / m₀ ^ 2) ^ n ≤ 1) :
+    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η 0)^[t] (r₀, r₀, m₀, m₀)
+    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
+    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
+    let E := fun t => 1 - G t - M t
+    (∀ t : ℕ, 0 ≤ E t ∧ E t ≤ 1) ∧
+    (∀ t : ℕ, E t ≤ (1 - 4 * η * m₀ ^ 2 / (n : ℝ)) ^ t) ∧
+    (∀ t : ℕ, (traj t).1 ≤ r₀ * ((traj t).2.2.1 / m₀) ^ n) ∧
+    (∀ t : ℕ, G t ≤ r₀ ^ 2 * (1 + 1 / m₀ ^ 2) ^ n) ∧
+    (∀ t : ℕ, (1 / 2 : ℝ) * (1 - r₀ ^ 2 * (1 + 1 / m₀ ^ 2) ^ n) ^ 2 ≤
+      (1 / 2 : ℝ) * (1 - G t) ^ 2)
+
+theorem grok_wd_global_invariants {n : ℕ} (hn : 2 ≤ n)
+    {η lam r₀ m₀ : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hnlam : (n : ℝ) * lam ≤ 1 / 2)
+    (hr₀ : 0 < r₀) (hm₀ : 0 < m₀)
+    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1) :
+    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η lam)^[t] (r₀, r₀, m₀, m₀)
+    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
+    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
+    let E := fun t => 1 - G t - M t
+    ∀ t : ℕ,
+      0 < (traj t).1 ∧ 0 ≤ (traj t).2.1 ∧ (traj t).2.1 ≤ (traj t).1 ∧
+      (traj t).2.1 ≤ r₀ * (1 - η * lam) ^ t ∧
+      0 < (traj t).2.2.1 ∧ 0 ≤ (traj t).2.2.2 ∧ (traj t).2.2.2 ≤ (traj t).2.2.1 ∧
+      (traj t).2.2.2 ≤ m₀ * (1 - η * lam) ^ t ∧
+      0 ≤ G t ∧ G t ≤ 1 ∧ 0 ≤ M t ∧ M t ≤ 1 ∧
+      0 ≤ E t ∧ E t ≤ 1 ∧
+      (traj t).1 ^ 2 ≤ 1 + r₀ ^ 2 ∧
+      (traj t).2.2.1 ^ 2 ≤ 1 + m₀ ^ 2 ∧
+      (traj t).2.2.1 * r₀ ≤ m₀ * (traj t).1
+
+theorem grok_phase1_fast_memorization {n : ℕ} (hn : 2 ≤ n)
+    {η lam r₀ m₀ : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hnlam : (n : ℝ) * lam ≤ 1 / 2)
+    (hr₀ : 0 < r₀) (hm₀ : 0 < m₀)
+    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1)
+    {T_mem : ℕ} (hT_mem : (1 - 4 * η * m₀ ^ 2 / (n : ℝ)) ^ T_mem ≤ 2 * η * lam) :
+    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η lam)^[t] (r₀, r₀, m₀, m₀)
+    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
+    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
+    let E := fun t => 1 - G t - M t
+    ∀ t : ℕ, T_mem ≤ t → E t ≤ (n : ℝ) * lam / 2 + 2 * η * lam
+
+theorem grok_phase2_plateau {n : ℕ} (hn : 2 ≤ n)
+    {η lam r₀ m₀ δ_te : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hnlam : (n : ℝ) * lam ≤ 1 / 2)
+    (hr₀ : 0 < r₀) (hm₀ : 0 < m₀) (hδ_le : δ_te ≤ 1)
+    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1)
+    {T_mem T_plat : ℕ} (hT_mem : (1 - 4 * η * m₀ ^ 2 / (n : ℝ)) ^ T_mem ≤ 2 * η * lam)
+    (hplat : r₀ ^ 2 * (1 + 2 * η) ^ (2 * T_mem) *
+      (1 + η * ((n : ℝ) - 1) * lam + 4 * η ^ 2 * lam) ^ (2 * (T_plat - T_mem)) ≤ δ_te) :
+    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η lam)^[t] (r₀, r₀, m₀, m₀)
+    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
+    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
+    let E := fun t => 1 - G t - M t
+    ∀ t : ℕ, T_mem ≤ t → t ≤ T_plat →
+      (1 / 2 : ℝ) * E t ^ 2 ≤ (1 / 2 : ℝ) * ((n : ℝ) * lam / 2 + 2 * η * lam) ^ 2 ∧
+      G t ≤ δ_te ∧
+      (1 / 2 : ℝ) * (1 - δ_te) ^ 2 ≤ (1 / 2 : ℝ) * (1 - G t) ^ 2
+
+theorem grok_phase3_delayed_generalization {n : ℕ} (hn : 2 ≤ n)
+    {η lam r₀ m₀ ε ε_M : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hnlam : (n : ℝ) * lam ≤ 1 / 2)
+    (hr₀ : 0 < r₀) (hm₀ : 0 < m₀) (hε0 : 0 < ε) (hε_le : ε ≤ 1 / 8)
+    (hεM0 : 0 < ε_M) (hεM_le : ε_M ≤ 1 / 4)
+    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1)
+    {T_mem T_dec T_r T_M T_fin : ℕ}
+    (hT_mem : (1 - 4 * η * m₀ ^ 2 / (n : ℝ)) ^ T_mem ≤ 2 * η * lam)
+    (hT_dec : 4 * (r₀ ^ 2 + m₀ ^ 2 / (n : ℝ)) * (1 - η * lam) ^ (2 * T_dec) ≤ ε)
+    (hT_r : (1 - η) ^ T_r ≤ 2 * ε)
+    (hT_rec_le : max T_mem T_dec + T_r ≤ T_M)
+    (hT_M : (1 + r₀ ^ 2) * (m₀ / r₀) ^ 2 *
+      (1 - η * ((n : ℝ) - 1) * lam / (4 * (n : ℝ))) ^ (2 * (T_M - (max T_mem T_dec + T_r))) ≤ ε_M)
+    (hT_fin : (1 - η) ^ T_fin * ((n : ℝ) * lam / 2 + 2 * η * lam) ≤ lam * ε_M) :
+    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η lam)^[t] (r₀, r₀, m₀, m₀)
+    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
+    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
+    let E := fun t => 1 - G t - M t
+    let T_grok := T_M + T_fin
+    ∀ t : ℕ, T_grok ≤ t →
+      M t ≤ ε_M ∧
+      lam / 2 - 2 * lam * ε ≤ E t ∧
+      E t ≤ lam / 2 + 3 * lam * ε_M ∧
+      1 - lam / 2 - (1 + 3 * lam) * ε_M ≤ G t ∧
+      (1 / 2 : ℝ) * E t ^ 2 ≤ (1 / 2 : ℝ) * (lam / 2 + 3 * lam * ε_M) ^ 2 ∧
+      (1 / 2 : ℝ) * (1 - G t) ^ 2 ≤ (1 / 2 : ℝ) * (lam / 2 + (1 + 3 * lam) * ε_M) ^ 2
+
+theorem d36_grokking_witness :
+    let r0 : ℝ := 1 / 10 ^ 12
+    let traj0 := fun t => (grokRedStep 10 (1 / 20) 0)^[t] (r0, r0, 4, 4)
+    let trajW := fun t => (grokRedStep 10 (1 / 20) (1 / 50))^[t] (r0, r0, 4, 4)
+    let G := fun (tr : ℕ → ℝ × ℝ × ℝ × ℝ) t => (tr t).1 ^ 2 - (tr t).2.1 ^ 2
+    let M := fun (tr : ℕ → ℝ × ℝ × ℝ × ℝ) t => (tr t).2.2.1 ^ 2 - (tr t).2.2.2 ^ 2
+    let E := fun (tr : ℕ → ℝ × ℝ × ℝ × ℝ) t => 1 - G tr t - M tr t
+    ((1 / 2 : ℝ) * E traj0 18 ^ 2 < 1 / 1000 ∧
+      ∀ t : ℕ, (49 / 100 : ℝ) < (1 / 2 : ℝ) * (1 - G traj0 t) ^ 2) ∧
+    ((∀ t : ℕ, 18 ≤ t → (1 / 2 : ℝ) * E trajW t ^ 2 < 6 / 1000) ∧
+      (∀ t : ℕ, 18 ≤ t → t ≤ 2000 → (49 / 100 : ℝ) < (1 / 2 : ℝ) * (1 - G trajW t) ^ 2) ∧
+      (∃ T_grok : ℕ, ∀ t : ℕ, T_grok ≤ t →
+        M trajW t ≤ 1 / 1000 ∧
+        (1 / 2 : ℝ) * E trajW t ^ 2 < 1 / 1000 ∧
+        (1 / 2 : ℝ) * (1 - G trajW t) ^ 2 < 1 / 1000))
+
+theorem d36_zmod4_gauge_witness (t : ℕ) :
+    let xTr : Fin 10 → ZMod 4 × ZMod 4 :=
+      ![(0, 0), (0, 1), (0, 2), (0, 3), (1, 0), (1, 1), (1, 2), (1, 3), (2, 0), (2, 1)]
+    let xTe : ZMod 4 × ZMod 4 := (3, 3)
+    let r0 : ℝ := 1 / 10 ^ 12
+    let yTr : Fin 10 → ℝ := fun i => -1 * modParityFeature 2 (xTr i)
+    let init : GrokParams 10 := ⟨r0, r0, fun _ => 4, fun _ => 4⟩
+    let full := (grokFullStep (modParityFeature 2) xTr yTr (1 / 20) (1 / 50))^[t] init
+    let red := (grokRedStep 10 (1 / 20) (1 / 50))^[t] (r0, r0, 4, 4)
+    grokTestLoss (modParityFeature 2) xTr xTe (-1 * modParityFeature 2 xTe) full =
+      (1 / 2 : ℝ) * (1 - (red.1 ^ 2 - red.2.1 ^ 2)) ^ 2
+
+```
 
 ### `O38` — O38 (`O-3` | `O01 × O05 × E08`): — Non-Commuting Curvature Under Stateful Adaptive Preconditioning (`RMSProp` / `Adam`)
 *File*: `TheoryLab/NNSubRiemannian/O38NonCommutingAdam.lean` (846 lines | 6 theorems, 1 lemmas, 4 defs)
@@ -733,211 +896,5 @@ theorem rope_holonomy_tracking_witness :
               (TheoryLab.Support.pref k hk ω)).1 -
             ropeZ ((k : ℝ) * η ^ 2)‖ > CT * Real.sqrt (η * Real.log η⁻¹)} ≤
         ENNReal.ofReal η)
-
-```
-
-### `A35` — A35 (P0 Flagship #1, Stage 1): Training-Order Variance from Vertical Holonomy
-*File*: `TheoryLab/NNSubRiemannian/A35HolonomyOrderVariance.lean` (2736 lines | 10 theorems, 11 lemmas, 6 defs)
-
-**Definitions**: `lossGradField`, `holonomyCoeff`, `permFields`, `tanhWitnessPhi`, `tanhWitnessPoint`, `stage2Const`
-
-```lean
-theorem eulerEpoch_sub_reverse_tendsto
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (Ys : List (E → E)) {θ₀ : E}
-    (hYs : ∀ Y ∈ Ys, DifferentiableAt ℝ Y θ₀) :
-    Filter.Tendsto
-      (fun η : ℝ => (η ^ 2)⁻¹ • (eulerEpoch Ys η θ₀ - eulerEpoch Ys.reverse η θ₀))
-      (nhdsWithin 0 {0}ᶜ) (nhds (pairBrackets Ys θ₀))
-
-theorem pairBrackets_ofFn_eq_sum_pairs {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
-    ∀ {N : ℕ} (Ys : Fin N → E → E) {θ₀ : E},
-      (∀ i : Fin N, DifferentiableAt ℝ (Ys i) θ₀) →
-      pairBrackets (List.ofFn Ys) θ₀ =
-        ∑ a : Fin N, ∑ c : Fin N, if a < c then lieBracket (Ys a) (Ys c) θ₀ else 0
-  | 0, _, _, _ => by simp [pairBrackets]
-  | n + 1, Ys, θ₀, hYs => by
-      rw [List.ofFn_succ, pairBrackets,
-        pairBrackets_ofFn_eq_sum_pairs (fun i : Fin n => Ys i.succ) (fun i => hYs i.succ)]
-      have hsf : sumFields (List.ofFn (fun i : Fin n => Ys i.succ)) =
-          fun x => ∑ i : Fin n, Ys i.succ x
-
-theorem nearestPoint_fderiv_eq_vertProj
-    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-    {Φ : E → F} {P : E → E} {θ₀ : E}
-    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
-    (hsurj : Function.Surjective (fderiv ℝ Φ θ₀))
-    (hP0 : P θ₀ = θ₀)
-    (hP_diff : DifferentiableAt ℝ P θ₀)
-    (hP_mem : ∀ᶠ x in nhds θ₀, Φ (P x) = Φ θ₀)
-    (hP_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
-      Φ y = Φ θ₀ → ‖x - P x‖ ≤ ‖x - y‖) :
-    fderiv ℝ P θ₀ = (vertSpace Φ θ₀).starProjection
-
-theorem lossGradField_vertProj_lieBracket
-    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-    {Φ : E → F} {ℓ₁ ℓ₂ : F → ℝ} {θ₀ : E}
-    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
-    (hℓ₁ : ContDiffAt ℝ 2 ℓ₁ (Φ θ₀)) (hℓ₂ : ContDiffAt ℝ 2 ℓ₂ (Φ θ₀)) :
-    vertProj Φ θ₀ (lieBracket (lossGradField Φ ℓ₁) (lossGradField Φ ℓ₂) θ₀) =
-      -(2 : ℝ) • vertCouplingMinus Φ θ₀ (-gradient ℓ₁ (Φ θ₀)) (-gradient ℓ₂ (Φ θ₀))
-
-theorem projected_epoch_reversal_holonomy_limit
-    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-    {N : ℕ} {Φ : E → F} {P : E → E} {θ₀ : E}
-    (ℓ : Fin N → F → ℝ) (a b : F)
-    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
-    (hsurj : Function.Surjective (fderiv ℝ Φ θ₀))
-    (hℓ : ∀ i : Fin N, ContDiffAt ℝ 2 (ℓ i) (Φ θ₀))
-    (hP0 : P θ₀ = θ₀)
-    (hP_c1 : ContDiffAt ℝ 1 P θ₀)
-    (hP_mem : ∀ᶠ x in nhds θ₀, Φ (P x) = Φ θ₀)
-    (hP_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
-      Φ y = Φ θ₀ → ‖x - P x‖ ≤ ‖x - y‖)
-    (π : Equiv.Perm (Fin N)) :
-    let Fs : Fin N → E → E := fun i => lossGradField Φ (ℓ i)
-    let us : Fin N → F := fun i => -gradient (ℓ i) (Φ θ₀)
-    let bij : Fin N → Fin N → ℝ := fun i j => holonomyCoeff Φ θ₀ a b (us i) (us j)
-    Filter.Tendsto
-      (fun η : ℝ => (η ^ 2)⁻¹ *
-        (ntk2 Φ (P (eulerEpoch (permFields Fs π) η θ₀)) a b -
-         ntk2 Φ (P (eulerEpoch (permFields Fs (revOrder π)) η θ₀)) a b))
-      (nhdsWithin 0 {0}ᶜ)
-      (nhds (orderedPairSum bij π))
-
-theorem projected_epoch_order_variance_limit
-    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-    {N : ℕ} (hN : 1 ≤ N) {Φ : E → F} {P : E → E} {θ₀ : E}
-    (ℓ : Fin N → F → ℝ) (a b : F)
-    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
-    (hsurj : Function.Surjective (fderiv ℝ Φ θ₀))
-    (hℓ : ∀ i : Fin N, ContDiffAt ℝ 2 (ℓ i) (Φ θ₀))
-    (hP0 : P θ₀ = θ₀)
-    (hP_c1 : ContDiffAt ℝ 1 P θ₀)
-    (hP_mem : ∀ᶠ x in nhds θ₀, Φ (P x) = Φ θ₀)
-    (hP_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
-      Φ y = Φ θ₀ → ‖x - P x‖ ≤ ‖x - y‖) :
-    let Fs : Fin N → E → E := fun i => lossGradField Φ (ℓ i)
-    let us : Fin N → F := fun i => -gradient (ℓ i) (Φ θ₀)
-    let bij : Fin N → Fin N → ℝ := fun i j => holonomyCoeff Φ θ₀ a b (us i) (us j)
-    let Δ : Equiv.Perm (Fin N) → ℝ → ℝ := fun π h =>
-      ntk2 Φ (P (eulerEpoch (permFields Fs π) (h / (N : ℝ)) θ₀)) a b -
-      ntk2 Φ (P (eulerEpoch (permFields Fs (revOrder π)) (h / (N : ℝ)) θ₀)) a b
-    Filter.Tendsto
-      (fun h : ℝ => (h ^ 4)⁻¹ * permUnifExpect N (fun π => (Δ π h) ^ 2))
-      (nhdsWithin 0 {0}ᶜ)
-      (nhds ((1 / (3 * (N : ℝ) ^ 4)) *
-        ((∑ i : Fin N, ∑ j : Fin N, if i < j then (bij i j) ^ 2 else 0) +
-         (∑ i : Fin N, (∑ j : Fin N, bij i j) ^ 2))))
-
-theorem tanh_unprojected_vs_projected_opposite_sign_witness :
-    let e₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun i => match i with | 0 => 1 | 1 => 0
-    let e₁ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun i => match i with | 0 => 0 | 1 => 1
-    let v₀ : EuclideanSpace ℝ (Fin 3) :=
-      WithLp.toLp 2 fun i => match i with | 0 => 1 | 1 => 0 | 2 => -(2 / 3 : ℝ)
-    let ℓ₁ : EuclideanSpace ℝ (Fin 2) → ℝ := fun y => (2⁻¹ : ℝ) * (y 0 - 1) ^ 2
-    let ℓ₂ : EuclideanSpace ℝ (Fin 2) → ℝ := fun y => (2⁻¹ : ℝ) * (y 1 - 3 / 2) ^ 2
-    let F₁ := lossGradField tanhWitnessPhi ℓ₁
-    let F₂ := lossGradField tanhWitnessPhi ℓ₂
-    let q : EuclideanSpace ℝ (Fin 3) → ℝ := fun θ => ntk2 tanhWitnessPhi θ e₀ e₀
-    ContDiff ℝ 2 tanhWitnessPhi ∧
-    v₀ ∈ vertSpace tanhWitnessPhi tanhWitnessPoint ∧
-    fderiv ℝ q tanhWitnessPoint
-      (lieBracket (horizField tanhWitnessPhi e₀) (horizField tanhWitnessPhi e₁) tanhWitnessPoint) = 0 ∧
-    fderiv ℝ q tanhWitnessPoint
-      (vertProj tanhWitnessPhi tanhWitnessPoint
-        (lieBracket (horizField tanhWitnessPhi e₀) (horizField tanhWitnessPhi e₁) tanhWitnessPoint)) = 9 / 13 ∧
-    fderiv ℝ q tanhWitnessPoint (lieBracket F₁ F₂ tanhWitnessPoint) = -(3 / 4 : ℝ) ∧
-    fderiv ℝ q tanhWitnessPoint
-      (vertProj tanhWitnessPhi tanhWitnessPoint (lieBracket F₁ F₂ tanhWitnessPoint)) = 9 / 13 ∧
-    holonomyCoeff tanhWitnessPhi tanhWitnessPoint e₀ e₀
-      (-gradient ℓ₁ (tanhWitnessPhi tanhWitnessPoint))
-      (-gradient ℓ₂ (tanhWitnessPhi tanhWitnessPoint)) = 9 / 13
-
-theorem euler_epoch_transposition_remainder_bound
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {N : ℕ} (hN : 1 ≤ N) {Fs : Fin N → E → E} {g : E → ℝ} {θ₀ : E}
-    {r M L₁ L₂ G₁ G₂ h : ℝ}
-    (hr : 0 < r) (hM : 0 ≤ M) (hL₁ : 0 ≤ L₁) (hL₂ : 0 ≤ L₂) (hG₁ : 0 ≤ G₁) (hG₂ : 0 ≤ G₂)
-    (hh_pos : 0 < h) (hh_le : h ≤ min 1 (r / (M + 1)))
-    (hF_diff : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, DifferentiableAt ℝ (Fs i) x)
-    (hF_bd : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ‖Fs i x‖ ≤ M)
-    (hDF_bd : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ‖fderiv ℝ (Fs i) x‖ ≤ L₁)
-    (hDF_lip : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ∀ y ∈ Metric.ball θ₀ r,
-      ‖fderiv ℝ (Fs i) x - fderiv ℝ (Fs i) y‖ ≤ L₂ * ‖x - y‖)
-    (hg_diff : ∀ x ∈ Metric.ball θ₀ r, DifferentiableAt ℝ g x)
-    (hDg_bd : ∀ x ∈ Metric.ball θ₀ r, ‖fderiv ℝ g x‖ ≤ G₁)
-    (hDg_lip : ∀ x ∈ Metric.ball θ₀ r, ∀ y ∈ Metric.ball θ₀ r,
-      ‖fderiv ℝ g x - fderiv ℝ g y‖ ≤ G₂ * ‖x - y‖) :
-    let η := h / (N : ℝ)
-    let bij : Fin N → Fin N → ℝ := fun i j => fderiv ℝ g θ₀ (lieBracket (Fs i) (Fs j) θ₀)
-    let Δ : Equiv.Perm (Fin N) → ℝ := fun π =>
-      g (eulerEpoch (permFields Fs π) η θ₀) - g (eulerEpoch (permFields Fs (revOrder π)) η θ₀)
-    |permUnifExpect N (fun π => (Δ π) ^ 2) -
-      (h ^ 4 / (3 * (N : ℝ) ^ 4)) *
-        ((∑ i : Fin N, ∑ j : Fin N, if i < j then (bij i j) ^ 2 else 0) +
-         (∑ i : Fin N, (∑ j : Fin N, bij i j) ^ 2))| ≤
-      stage2Const M L₁ L₂ G₁ G₂ * (h ^ 5 / (N : ℝ))
-
-theorem projected_epoch_order_variance_quantitative_bound
-    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-    {N : ℕ} (hN : 1 ≤ N) {Φ : E → F} {P : E → E} {θ₀ : E}
-    (ℓ : Fin N → F → ℝ) (a b : F)
-    (hΦ : ContDiffAt ℝ 2 Φ θ₀)
-    (hsurj : Function.Surjective (fderiv ℝ Φ θ₀))
-    (hℓ : ∀ i : Fin N, ContDiffAt ℝ 2 (ℓ i) (Φ θ₀))
-    (hP0 : P θ₀ = θ₀)
-    (hP_diff_0 : DifferentiableAt ℝ P θ₀)
-    (hP_mem : ∀ᶠ x in nhds θ₀, Φ (P x) = Φ θ₀)
-    (hP_min : ∃ δ > 0, ∀ x ∈ Metric.ball θ₀ δ, ∀ y ∈ Metric.ball θ₀ δ,
-      Φ y = Φ θ₀ → ‖x - P x‖ ≤ ‖x - y‖)
-    {r M L₁ L₂ G₁ G₂ h : ℝ}
-    (hr : 0 < r) (hM : 0 ≤ M) (hL₁ : 0 ≤ L₁) (hL₂ : 0 ≤ L₂) (hG₁ : 0 ≤ G₁) (hG₂ : 0 ≤ G₂)
-    (hh_pos : 0 < h) (hh_le : h ≤ min 1 (r / (M + 1)))
-    (hF_diff : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, DifferentiableAt ℝ (lossGradField Φ (ℓ i)) x)
-    (hF_bd : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ‖lossGradField Φ (ℓ i) x‖ ≤ M)
-    (hDF_bd : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ‖fderiv ℝ (lossGradField Φ (ℓ i)) x‖ ≤ L₁)
-    (hDF_lip : ∀ i : Fin N, ∀ x ∈ Metric.ball θ₀ r, ∀ y ∈ Metric.ball θ₀ r,
-      ‖fderiv ℝ (lossGradField Φ (ℓ i)) x - fderiv ℝ (lossGradField Φ (ℓ i)) y‖ ≤ L₂ * ‖x - y‖)
-    (hg_diff : ∀ x ∈ Metric.ball θ₀ r, DifferentiableAt ℝ (fun z => ntk2 Φ (P z) a b) x)
-    (hDg_bd : ∀ x ∈ Metric.ball θ₀ r, ‖fderiv ℝ (fun z => ntk2 Φ (P z) a b) x‖ ≤ G₁)
-    (hDg_lip : ∀ x ∈ Metric.ball θ₀ r, ∀ y ∈ Metric.ball θ₀ r,
-      ‖fderiv ℝ (fun z => ntk2 Φ (P z) a b) x - fderiv ℝ (fun z => ntk2 Φ (P z) a b) y‖ ≤
-        G₂ * ‖x - y‖) :
-    let Fs : Fin N → E → E := fun i => lossGradField Φ (ℓ i)
-    let us : Fin N → F := fun i => -gradient (ℓ i) (Φ θ₀)
-    let bij : Fin N → Fin N → ℝ := fun i j => holonomyCoeff Φ θ₀ a b (us i) (us j)
-    let Δ : Equiv.Perm (Fin N) → ℝ := fun π =>
-      ntk2 Φ (P (eulerEpoch (permFields Fs π) (h / (N : ℝ)) θ₀)) a b -
-      ntk2 Φ (P (eulerEpoch (permFields Fs (revOrder π)) (h / (N : ℝ)) θ₀)) a b
-    |permUnifExpect N (fun π => (Δ π) ^ 2) -
-      (h ^ 4 / (3 * (N : ℝ) ^ 4)) *
-        ((∑ i : Fin N, ∑ j : Fin N, if i < j then (bij i j) ^ 2 else 0) +
-         (∑ i : Fin N, (∑ j : Fin N, bij i j) ^ 2))| ≤
-      stage2Const M L₁ L₂ G₁ G₂ * (h ^ 5 / (N : ℝ))
-
-theorem a35_stage2_sharpness_witness (h : ℝ) (hh_pos : 0 < h) (hh_le : h ≤ 1 / 3) :
-    let e0 : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 fun i => match i with | 0 => 1 | 1 => 0 | 2 => 0
-    let e1 : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 fun i => match i with | 0 => 0 | 1 => 1 | 2 => 0
-    let e2 : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 fun i => match i with | 0 => 0 | 1 => 0 | 2 => 1
-    let Fs : Fin 2 → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) := fun i x =>
-      match i with | 0 => e0 | 1 => x 0 • e1 + (x 0) ^ 2 • e2
-    let g : EuclideanSpace ℝ (Fin 3) → ℝ := fun x => x 1 + x 2
-    let θ₀ : EuclideanSpace ℝ (Fin 3) := 0
-    let bij : Fin 2 → Fin 2 → ℝ := fun i j => fderiv ℝ g θ₀ (lieBracket (Fs i) (Fs j) θ₀)
-    let Δ : Equiv.Perm (Fin 2) → ℝ := fun π =>
-      g (eulerEpoch (permFields Fs π) (h / 2) θ₀) -
-      g (eulerEpoch (permFields Fs (revOrder π)) (h / 2) θ₀)
-    permUnifExpect 2 (fun π => (Δ π) ^ 2) = h ^ 4 / 16 + h ^ 5 / 16 + h ^ 6 / 64 ∧
-    (h ^ 4 / (3 * (2 : ℝ) ^ 4)) *
-      ((∑ i : Fin 2, ∑ j : Fin 2, if i < j then (bij i j) ^ 2 else 0) +
-       (∑ i : Fin 2, (∑ j : Fin 2, bij i j) ^ 2)) = h ^ 4 / 16 ∧
-    |permUnifExpect 2 (fun π => (Δ π) ^ 2) - h ^ 4 / 16| ≤
-      stage2Const 2 3 2 2 0 * (h ^ 5 / 2)
 
 ```

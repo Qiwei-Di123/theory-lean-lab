@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `21877f1`, committed `2026-12-30 04:10:47 +0000`)
-- **Generated**: `2026-12-30 04:14 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 262 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `262` Lean files (`247,317` lines), **`1655`** public `theorem` declarations, **`1079`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=38 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `71f1570`, committed `2026-12-30 04:41:14 +0000`)
+- **Generated**: `2026-12-30 04:45 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 263 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `263` Lean files (`249,172` lines), **`1667`** public `theorem` declarations, **`1085`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=38 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -141,8 +141,8 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35` — independent modes, 1D/linear trajectories & `D35` Stage 1+2 end-to-end reused-sample nonlinear XOR separation beyond `T₀` (`2`-phase GD, `d ≥ D₀`); open: general multi-task staircase & sim… |
 | **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03, A06, A07, D11, D13` — Rayleigh-Oja, Dobrushin contraction, `α = 1/L` floor, Simplex ETF; open: coupled trained attention+MLP multi-layer dynamics. |
 | **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | ✅ SOLID (conditional analysis) | `D04, D08–D11, D13, D14` — conditional PL convergence, `∑ η_k` dichotomy, WSD noise floor & exact `O(1/n)` / linear cooldown variance laws. |
-| **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14, D35` — linear min-norm interpolation, model soups, Gibbs identities & `D35` Stage 1+2 reused-sample population risk `≤ 1/log d` vs `T₀` `≥ 1 - 1/log d` for trained gated-tanh XOR (`d ≥ D₀`); open:… |
-| **`D-5`** | `D` | Slow-Manifold Fiber Drift & Grokking Beyond 1D | 🟡 PROTOTYPE | `D01, O06, O07, D09, D10, D12, O37` — `O37` Stage 1+2 proves stochastic anisotropic momentum-SGD fiber drift & `√(η log η⁻¹)` tracking on a concrete RoPE network (`S⁺ ≡ 0`, pure `S⁻` drift); open: delayed test-accuracy G… |
+| **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14, D35, D36` — linear min-norm interpolation, model soups, Gibbs identities, `D35` Stage 1+2 reused-sample population risk `≤ 1/log d` vs `T₀` `≥ 1 - 1/log d` for trained gated-tanh XOR (`d ≥ D₀`), &… |
+| **`D-5`** | `D` | Slow-Manifold Fiber Drift & Grokking Beyond 1D | 🟡 PROTOTYPE | `D01, O06, O07, D09, D10, D12, O37, D36` — `O37` Stage 1+2 proves stochastic anisotropic momentum-SGD fiber drift & `√(η log η⁻¹)` tracking on a concrete RoPE network (`S⁺ ≡ 0`, pure `S⁻` drift); `D36` closes the end-to-… |
 | **`M-1`** | `M` | Finite-Width Intrinsic Operator Geometry & Width/Depth Scaling (`μP`) | 🟡 PROTOTYPE | `M01, M11` — dimensionally consistent update rules & `abc`-parametrization; open: proving multi-step feature-evolution limits for trained finite networks. |
 | **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | 🟡 PROTOTYPE | `M02, M05, M11` — exact linear closure (`C = 0 → M₁² = AGOP`, converse needs full row rank) & nonlinear `σ''` obstruction; open: controlling/eliminating closure residual. |
 | **`M-3`** | `M` | Multi-Timescale Fast-Slow Singular Perturbation & Adiabatic Fiber Reduction | ✅ SOLID (coercivity discharged on RoPE) | `M03, M07, O37` — Hilbert-space adiabatic trapping tube & `O(1/ε)` Tikhonov shadowing plus `O37` Stage 2 finite-step stochastic momentum-SGD fiber tracking with coercivity (`κ = 1`) discharged on concrete nonlinear RoPE… |
@@ -313,7 +313,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O37`** (16 thms): O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation
 - **`O38`** (6 thms): O38 (`O-3` | `O01 × O05 × E08`): — Non-Commuting Curvature Under Stateful Adaptive Preconditioning (`RMSProp` …
 
-#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (35 core modules)
+#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (36 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -349,6 +349,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D33`** (4 thms): D45 (`D-11` | New Level-2 Frontier: Reversible Markov Mixing, Cheeger's Inequality & Cutoff Phenomena): — Diri…
 - **`D34`** (4 thms): D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landa…
 - **`D35`** (19 thms): D35 (P1 Flagship #3, Stage 1): Initial Tangent-Space XOR Hardness & Gated-Tanh Signal Alignment
+- **`D36`** (12 thms): D36 (`D-5`, `D-4` | `D01 × D30 × E04`): — End-to-End Two-Stage Dynamical Grokking Transition Under Full-Batch …
 
 #### Macro Layer (`M`) — Macroscopic Effective Theory (29 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -390,6 +391,167 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D36` — D36 (`D-5`, `D-4` | `D01 × D30 × E04`): — End-to-End Two-Stage Dynamical Grokking Transition Under Full-Batch GD + Weight Decay
+*File*: `TheoryLab/NNSubRiemannian/D36GrokkingDynamicalTransition.lean` (1855 lines | 12 theorems, 6 lemmas, 10 defs)
+
+```lean
+theorem hasDerivAt_grokLoss_ug {α : Type*} [DecidableEq α] {n : ℕ}
+    (φ : α → ℝ) (xTr : Fin n → α) (yTr : Fin n → ℝ) (lam : ℝ) (θ : GrokParams n) :
+    HasDerivAt (fun t : ℝ => grokLoss φ xTr yTr lam ⟨t, θ.vg, θ.u, θ.v⟩)
+      ((2 / (n : ℝ)) * (∑ i : Fin n, (grokNet φ xTr θ (xTr i) - yTr i) * φ (xTr i)) * θ.ug +
+        lam * θ.ug) θ.ug
+
+theorem hasDerivAt_grokLoss_vg {α : Type*} [DecidableEq α] {n : ℕ}
+    (φ : α → ℝ) (xTr : Fin n → α) (yTr : Fin n → ℝ) (lam : ℝ) (θ : GrokParams n) :
+    HasDerivAt (fun t : ℝ => grokLoss φ xTr yTr lam ⟨θ.ug, t, θ.u, θ.v⟩)
+      (-(2 / (n : ℝ)) * (∑ i : Fin n, (grokNet φ xTr θ (xTr i) - yTr i) * φ (xTr i)) * θ.vg +
+        lam * θ.vg) θ.vg
+
+theorem hasDerivAt_grokLoss_u {α : Type*} [DecidableEq α] {n : ℕ}
+    (φ : α → ℝ) (xTr : Fin n → α) (hinj : Function.Injective xTr)
+    (yTr : Fin n → ℝ) (lam : ℝ) (θ : GrokParams n) (i : Fin n) :
+    HasDerivAt (fun t : ℝ => grokLoss φ xTr yTr lam ⟨θ.ug, θ.vg, Function.update θ.u i t, θ.v⟩)
+      ((2 / (n : ℝ)) * (grokNet φ xTr θ (xTr i) - yTr i) * θ.u i + lam * θ.u i) (θ.u i)
+
+theorem hasDerivAt_grokLoss_v {α : Type*} [DecidableEq α] {n : ℕ}
+    (φ : α → ℝ) (xTr : Fin n → α) (hinj : Function.Injective xTr)
+    (yTr : Fin n → ℝ) (lam : ℝ) (θ : GrokParams n) (i : Fin n) :
+    HasDerivAt (fun t : ℝ => grokLoss φ xTr yTr lam ⟨θ.ug, θ.vg, θ.u, Function.update θ.v i t⟩)
+      (-(2 / (n : ℝ)) * (grokNet φ xTr θ (xTr i) - yTr i) * θ.v i + lam * θ.v i) (θ.v i)
+
+theorem grokFullGD_sign_gauge_reduction {α : Type*} [DecidableEq α] {n : ℕ}
+    (hn : 0 < n) (φ : α → ℝ) (hφ : ∀ x, φ x ^ 2 = 1)
+    (xTr : Fin n → α) (hinj : Function.Injective xTr)
+    (xTe : α) (hdisj : ∀ i : Fin n, xTe ≠ xTr i)
+    {s : ℝ} (hs : s = 1 ∨ s = -1) (η lam : ℝ) (st₀ : ℝ × ℝ × ℝ × ℝ) :
+    let yTr : Fin n → ℝ := fun i => s * φ (xTr i)
+    let yTe : ℝ := s * φ xTe
+    let full := fun t : ℕ => (grokFullStep φ xTr yTr η lam)^[t] (signGauge φ xTr s st₀)
+    let red := fun t : ℕ => (grokRedStep n η lam)^[t] st₀
+    (∀ t : ℕ, full t = signGauge φ xTr s (red t)) ∧
+    (∀ t : ℕ, grokTrainLoss φ xTr yTr (full t) =
+      (1 / 2 : ℝ) * (1 - ((red t).1 ^ 2 - (red t).2.1 ^ 2) -
+        ((red t).2.2.1 ^ 2 - (red t).2.2.2 ^ 2)) ^ 2) ∧
+    (∀ t : ℕ, grokTestLoss φ xTr xTe yTe (full t) =
+      (1 / 2 : ℝ) * (1 - ((red t).1 ^ 2 - (red t).2.1 ^ 2)) ^ 2)
+
+theorem grok_no_wd_never_generalizes {n : ℕ} (hn : 1 ≤ n)
+    {η r₀ m₀ : ℝ} (hη : 0 < η) (hr₀ : 0 < r₀) (hm₀ : 0 < m₀)
+    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1)
+    (hsmall : r₀ ^ 2 * (1 + 1 / m₀ ^ 2) ^ n ≤ 1) :
+    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η 0)^[t] (r₀, r₀, m₀, m₀)
+    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
+    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
+    let E := fun t => 1 - G t - M t
+    (∀ t : ℕ, 0 ≤ E t ∧ E t ≤ 1) ∧
+    (∀ t : ℕ, E t ≤ (1 - 4 * η * m₀ ^ 2 / (n : ℝ)) ^ t) ∧
+    (∀ t : ℕ, (traj t).1 ≤ r₀ * ((traj t).2.2.1 / m₀) ^ n) ∧
+    (∀ t : ℕ, G t ≤ r₀ ^ 2 * (1 + 1 / m₀ ^ 2) ^ n) ∧
+    (∀ t : ℕ, (1 / 2 : ℝ) * (1 - r₀ ^ 2 * (1 + 1 / m₀ ^ 2) ^ n) ^ 2 ≤
+      (1 / 2 : ℝ) * (1 - G t) ^ 2)
+
+theorem grok_wd_global_invariants {n : ℕ} (hn : 2 ≤ n)
+    {η lam r₀ m₀ : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hnlam : (n : ℝ) * lam ≤ 1 / 2)
+    (hr₀ : 0 < r₀) (hm₀ : 0 < m₀)
+    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1) :
+    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η lam)^[t] (r₀, r₀, m₀, m₀)
+    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
+    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
+    let E := fun t => 1 - G t - M t
+    ∀ t : ℕ,
+      0 < (traj t).1 ∧ 0 ≤ (traj t).2.1 ∧ (traj t).2.1 ≤ (traj t).1 ∧
+      (traj t).2.1 ≤ r₀ * (1 - η * lam) ^ t ∧
+      0 < (traj t).2.2.1 ∧ 0 ≤ (traj t).2.2.2 ∧ (traj t).2.2.2 ≤ (traj t).2.2.1 ∧
+      (traj t).2.2.2 ≤ m₀ * (1 - η * lam) ^ t ∧
+      0 ≤ G t ∧ G t ≤ 1 ∧ 0 ≤ M t ∧ M t ≤ 1 ∧
+      0 ≤ E t ∧ E t ≤ 1 ∧
+      (traj t).1 ^ 2 ≤ 1 + r₀ ^ 2 ∧
+      (traj t).2.2.1 ^ 2 ≤ 1 + m₀ ^ 2 ∧
+      (traj t).2.2.1 * r₀ ≤ m₀ * (traj t).1
+
+theorem grok_phase1_fast_memorization {n : ℕ} (hn : 2 ≤ n)
+    {η lam r₀ m₀ : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hnlam : (n : ℝ) * lam ≤ 1 / 2)
+    (hr₀ : 0 < r₀) (hm₀ : 0 < m₀)
+    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1)
+    {T_mem : ℕ} (hT_mem : (1 - 4 * η * m₀ ^ 2 / (n : ℝ)) ^ T_mem ≤ 2 * η * lam) :
+    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η lam)^[t] (r₀, r₀, m₀, m₀)
+    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
+    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
+    let E := fun t => 1 - G t - M t
+    ∀ t : ℕ, T_mem ≤ t → E t ≤ (n : ℝ) * lam / 2 + 2 * η * lam
+
+theorem grok_phase2_plateau {n : ℕ} (hn : 2 ≤ n)
+    {η lam r₀ m₀ δ_te : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hnlam : (n : ℝ) * lam ≤ 1 / 2)
+    (hr₀ : 0 < r₀) (hm₀ : 0 < m₀) (hδ_le : δ_te ≤ 1)
+    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1)
+    {T_mem T_plat : ℕ} (hT_mem : (1 - 4 * η * m₀ ^ 2 / (n : ℝ)) ^ T_mem ≤ 2 * η * lam)
+    (hplat : r₀ ^ 2 * (1 + 2 * η) ^ (2 * T_mem) *
+      (1 + η * ((n : ℝ) - 1) * lam + 4 * η ^ 2 * lam) ^ (2 * (T_plat - T_mem)) ≤ δ_te) :
+    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η lam)^[t] (r₀, r₀, m₀, m₀)
+    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
+    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
+    let E := fun t => 1 - G t - M t
+    ∀ t : ℕ, T_mem ≤ t → t ≤ T_plat →
+      (1 / 2 : ℝ) * E t ^ 2 ≤ (1 / 2 : ℝ) * ((n : ℝ) * lam / 2 + 2 * η * lam) ^ 2 ∧
+      G t ≤ δ_te ∧
+      (1 / 2 : ℝ) * (1 - δ_te) ^ 2 ≤ (1 / 2 : ℝ) * (1 - G t) ^ 2
+
+theorem grok_phase3_delayed_generalization {n : ℕ} (hn : 2 ≤ n)
+    {η lam r₀ m₀ ε ε_M : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hnlam : (n : ℝ) * lam ≤ 1 / 2)
+    (hr₀ : 0 < r₀) (hm₀ : 0 < m₀) (hε0 : 0 < ε) (hε_le : ε ≤ 1 / 8)
+    (hεM0 : 0 < ε_M) (hεM_le : ε_M ≤ 1 / 4)
+    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1)
+    {T_mem T_dec T_r T_M T_fin : ℕ}
+    (hT_mem : (1 - 4 * η * m₀ ^ 2 / (n : ℝ)) ^ T_mem ≤ 2 * η * lam)
+    (hT_dec : 4 * (r₀ ^ 2 + m₀ ^ 2 / (n : ℝ)) * (1 - η * lam) ^ (2 * T_dec) ≤ ε)
+    (hT_r : (1 - η) ^ T_r ≤ 2 * ε)
+    (hT_rec_le : max T_mem T_dec + T_r ≤ T_M)
+    (hT_M : (1 + r₀ ^ 2) * (m₀ / r₀) ^ 2 *
+      (1 - η * ((n : ℝ) - 1) * lam / (4 * (n : ℝ))) ^ (2 * (T_M - (max T_mem T_dec + T_r))) ≤ ε_M)
+    (hT_fin : (1 - η) ^ T_fin * ((n : ℝ) * lam / 2 + 2 * η * lam) ≤ lam * ε_M) :
+    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η lam)^[t] (r₀, r₀, m₀, m₀)
+    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
+    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
+    let E := fun t => 1 - G t - M t
+    let T_grok := T_M + T_fin
+    ∀ t : ℕ, T_grok ≤ t →
+      M t ≤ ε_M ∧
+      lam / 2 - 2 * lam * ε ≤ E t ∧
+      E t ≤ lam / 2 + 3 * lam * ε_M ∧
+      1 - lam / 2 - (1 + 3 * lam) * ε_M ≤ G t ∧
+      (1 / 2 : ℝ) * E t ^ 2 ≤ (1 / 2 : ℝ) * (lam / 2 + 3 * lam * ε_M) ^ 2 ∧
+      (1 / 2 : ℝ) * (1 - G t) ^ 2 ≤ (1 / 2 : ℝ) * (lam / 2 + (1 + 3 * lam) * ε_M) ^ 2
+
+theorem d36_grokking_witness :
+    let r0 : ℝ := 1 / 10 ^ 12
+    let traj0 := fun t => (grokRedStep 10 (1 / 20) 0)^[t] (r0, r0, 4, 4)
+    let trajW := fun t => (grokRedStep 10 (1 / 20) (1 / 50))^[t] (r0, r0, 4, 4)
+    let G := fun (tr : ℕ → ℝ × ℝ × ℝ × ℝ) t => (tr t).1 ^ 2 - (tr t).2.1 ^ 2
+    let M := fun (tr : ℕ → ℝ × ℝ × ℝ × ℝ) t => (tr t).2.2.1 ^ 2 - (tr t).2.2.2 ^ 2
+    let E := fun (tr : ℕ → ℝ × ℝ × ℝ × ℝ) t => 1 - G tr t - M tr t
+    ((1 / 2 : ℝ) * E traj0 18 ^ 2 < 1 / 1000 ∧
+      ∀ t : ℕ, (49 / 100 : ℝ) < (1 / 2 : ℝ) * (1 - G traj0 t) ^ 2) ∧
+    ((∀ t : ℕ, 18 ≤ t → (1 / 2 : ℝ) * E trajW t ^ 2 < 6 / 1000) ∧
+      (∀ t : ℕ, 18 ≤ t → t ≤ 2000 → (49 / 100 : ℝ) < (1 / 2 : ℝ) * (1 - G trajW t) ^ 2) ∧
+      (∃ T_grok : ℕ, ∀ t : ℕ, T_grok ≤ t →
+        M trajW t ≤ 1 / 1000 ∧
+        (1 / 2 : ℝ) * E trajW t ^ 2 < 1 / 1000 ∧
+        (1 / 2 : ℝ) * (1 - G trajW t) ^ 2 < 1 / 1000))
+
+theorem d36_zmod4_gauge_witness (t : ℕ) :
+    let xTr : Fin 10 → ZMod 4 × ZMod 4 :=
+      ![(0, 0), (0, 1), (0, 2), (0, 3), (1, 0), (1, 1), (1, 2), (1, 3), (2, 0), (2, 1)]
+    let xTe : ZMod 4 × ZMod 4 := (3, 3)
+    let r0 : ℝ := 1 / 10 ^ 12
+    let yTr : Fin 10 → ℝ := fun i => -1 * modParityFeature 2 (xTr i)
+    let init : GrokParams 10 := ⟨r0, r0, fun _ => 4, fun _ => 4⟩
+    let full := (grokFullStep (modParityFeature 2) xTr yTr (1 / 20) (1 / 50))^[t] init
+    let red := (grokRedStep 10 (1 / 20) (1 / 50))^[t] (r0, r0, 4, 4)
+    grokTestLoss (modParityFeature 2) xTr xTe (-1 * modParityFeature 2 xTe) full =
+      (1 / 2 : ℝ) * (1 - (red.1 ^ 2 - red.2.1 ^ 2)) ^ 2
+
+```
 
 ### `O38` — O38 (`O-3` | `O01 × O05 × E08`): — Non-Commuting Curvature Under Stateful Adaptive Preconditioning (`RMSProp` / `Adam`)
 *File*: `TheoryLab/NNSubRiemannian/O38NonCommutingAdam.lean` (846 lines | 6 theorems, 1 lemmas, 4 defs)
@@ -482,129 +644,5 @@ theorem o38_noncommuting_adam_witness :
        (1 / 2 : ℝ) * dotProduct ((rmspropStep H5 (1 / 500) (3 / 4) (1 / 100))^[t] (![1, 0], ![0, 0])).1
          (H5.mulVec ((rmspropStep H5 (1 / 500) (3 / 4) (1 / 100))^[t] (![1, 0], ![0, 0])).1) ≤
        (1 - (1 / 500 : ℝ) / (Real.sqrt 25 + 1 / 100)) ^ t * ((1 / 2 : ℝ) * dotProduct ![1, 0] (H5.mulVec ![1, 0])))
-
-```
-
-### `A36` — A36 (`A-3` | `A03 × A06 × E05 × E08`): — Trained Deep Residual Stack Signal & Gradient Conditioning Along Gradient Flow and Finite-Step GD
-*File*: `TheoryLab/NNSubRiemannian/A36TrainedResNetConditioning.lean` (1959 lines | 12 theorems, 25 lemmas, 9 defs)
-
-```lean
-theorem prod_sub_one_specLe {L d : ℕ} (B : Fin L → Matrix (Fin d) (Fin d) ℝ) {b : ℝ}
-    (_hb : 0 ≤ b) (hB : ∀ k, SpecLe (B k) b) :
-    (∀ (i : ℕ) (hi : i ≤ L),
-      SpecLe (prefixProd (L
-
-theorem prefixProd_taylor_frob_le {L d : ℕ} (A Δ : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    {a b f : ℝ} (ha : 1 ≤ a) (hb : 0 ≤ b) (hf : 0 ≤ f)
-    (hA : ∀ k, SpecLe (A k) a) (hΔs : ∀ k, SpecLe (Δ k) b) (hΔf : ∀ k, frobNorm (Δ k) ≤ f) :
-    ∀ (i : ℕ) (hi : i ≤ L),
-      frobNorm (prefixProd (L
-
-theorem prefixProd_taylor_spec_le {L d : ℕ} (A Δ : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    {a b : ℝ} (ha : 1 ≤ a) (hb : 0 ≤ b)
-    (hA : ∀ k, SpecLe (A k) a) (hΔ : ∀ k, SpecLe (Δ k) b) :
-    ∀ (i : ℕ) (hi : i ≤ L),
-      SpecLe (prefixProd (L
-
-theorem resFlow_balanced_conditioning {m d : ℕ} (α : ℝ)
-    {s : Set ℝ} (hs : IsOpen s) (hs' : IsPreconnected s)
-    (W : ℝ → Fin (m + 1) → Matrix (Fin d) (Fin d) ℝ)
-    (U : ℝ → Matrix (Fin d) (Fin d) ℝ)
-    {t₀ t : ℝ} (ht₀ : t₀ ∈ s) (ht : t ∈ s)
-    (hinit : W t₀ = 0)
-    (hflow : ∀ τ ∈ s, ∀ k a b,
-      HasDerivAt (fun r => W r k a b) (resHorizStep α (W τ) (U τ) k a b) τ)
-    {cLo cHi : ℝ} (hcLo : 0 < cLo) (hcHi : cLo ≤ cHi)
-    (hR : ∀ v : Fin d → ℝ,
-      cLo ^ 2 * dotProduct v v ≤
-        dotProduct ((resRealize α (W t)).mulVec v) ((resRealize α (W t)).mulVec v) ∧
-      dotProduct ((resRealize α (W t)).mulVec v) ((resRealize α (W t)).mulVec v) ≤
-        cHi ^ 2 * dotProduct v v) :
-    (∀ j : Fin m, resImbalance α (W t) j = 0) ∧
-    (∀ (ℓ : ℕ) (hℓ : ℓ ≤ m + 1) (v : Fin d → ℝ),
-      cLo ^ (2 * (ℓ : ℝ) / ((m + 1 : ℕ) : ℝ)) * dotProduct v v ≤
-        dotProduct ((prefixProd (L
-
-theorem hasDerivAt_resLoss_entry {L d : ℕ} (α : ℝ) (Y : Matrix (Fin d) (Fin d) ℝ)
-    (W : Fin L → Matrix (Fin d) (Fin d) ℝ) (k₀ : Fin L) (a₀ b₀ : Fin d) :
-    HasDerivAt (fun τ : ℝ => resLoss α Y (fun k =>
-        if k = k₀ then W k + τ • Matrix.single a₀ b₀ (1 : ℝ) else W k))
-      (resGrad α Y W k₀ a₀ b₀) 0
-
-theorem resGD_scaling_invariance {L d : ℕ} (hL : 0 < L)
-    {α₁ α₂ : ℝ} (hα₁ : α₁ ≠ 0) (hα₂ : α₂ ≠ 0)
-    (s : ℝ) (Y : Matrix (Fin d) (Fin d) ℝ) :
-    ∀ t : ℕ,
-      resWeights α₁ (resGDTraj (L
-
-theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L)
-    {α δ s : ℝ} (hα : 0 < α) (hδ0 : 0 ≤ δ) (hδ : δ ≤ 1 / 40) (hs0 : 0 < s) (hs : s ≤ 1 / 2)
-    (Y : Matrix (Fin d) (Fin d) ℝ) (hY : SpecLe (Y - 1) δ) :
-    let η := s / ((L : ℝ) * α ^ 2)
-    let W := resGDTraj (L := L) α η Y
-    ∀ t : ℕ,
-      SpecLe (resRealize α (W t) - Y) ((1 - s / 2) ^ t * δ) ∧
-      frobNorm (resRealize α (W t) - Y) ≤ (1 - s / 2) ^ t * frobNorm (1 - Y) ∧
-      (∀ k : Fin L, SpecLe (W t k) (1 / (16 * (L : ℝ) * α))) ∧
-      (∀ (ℓ : ℕ) (hℓ : ℓ ≤ L) (v : Fin d → ℝ),
-        (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤
-          Real.sqrt (dotProduct ((prefixProd (L
-
-theorem hasFDerivAt_nonlinearResFlow {L d : ℕ} (α : ℝ) (σ σ' : ℝ → ℝ)
-    (hσ : ∀ z, HasDerivAt σ (σ' z) z) (W : Fin L → Matrix (Fin d) (Fin d) ℝ) :
-    ∀ (ℓ₁ n : ℕ) (h : ℓ₁ + n ≤ L) (x : Fin d → ℝ),
-      HasFDerivAt (nonlinearResFlow α σ W ℓ₁ n h)
-        ((nonlinearResJac α σ σ' W ℓ₁ n h x).mulVecLin.toContinuousLinearMap) x
-
-theorem nonlinearRes_signal_and_jacobian_conditioning {L d : ℕ} (hL : 0 < L)
-    (α : ℝ) (hα : 0 < α) (σ σ' : ℝ → ℝ)
-    (hσ0 : σ 0 = 0) (hσd : ∀ z, HasDerivAt σ (σ' z) z)
-    {Lσ R : ℝ} (hLσ : 0 ≤ Lσ) (hR : 0 ≤ R) (hRL : R * Lσ ≤ 1 / 16)
-    (hσb : ∀ z, |σ' z| ≤ Lσ)
-    (W : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hW : ∀ k, SpecLe (W k) (R / (α * (L : ℝ)))) :
-    let c := R * Lσ
-    (∀ (ℓ : ℕ) (hℓ : ℓ ≤ L) (x : Fin d → ℝ),
-      (14 / 15 : ℝ) * Real.sqrt (dotProduct x x) ≤
-        Real.sqrt (dotProduct (nonlinearResFlow α σ W 0 ℓ (by omega) x)
-          (nonlinearResFlow α σ W 0 ℓ (by omega) x)) ∧
-      Real.sqrt (dotProduct (nonlinearResFlow α σ W 0 ℓ (by omega) x)
-          (nonlinearResFlow α σ W 0 ℓ (by omega) x)) ≤
-        (16 / 15 : ℝ) * Real.sqrt (dotProduct x x)) ∧
-    (∀ (ℓ₁ n : ℕ) (h : ℓ₁ + n ≤ L) (x v : Fin d → ℝ),
-      let J := nonlinearResJac α σ σ' W ℓ₁ n h x
-      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ∧
-      Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v) ∧
-      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ∧
-      Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v))
-
-theorem tanhRes_signal_and_jacobian_conditioning {L d : ℕ} (hL : 0 < L)
-    (α : ℝ) (hα : 0 < α) (W : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hW : ∀ k, SpecLe (W k) (1 / (16 * α * (L : ℝ)))) :
-    let σ' := fun z : ℝ => (Real.cosh z ^ 2)⁻¹
-    (∀ (ℓ : ℕ) (hℓ : ℓ ≤ L) (x : Fin d → ℝ),
-      (14 / 15 : ℝ) * Real.sqrt (dotProduct x x) ≤
-        Real.sqrt (dotProduct (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)
-          (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)) ∧
-      Real.sqrt (dotProduct (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)
-          (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)) ≤
-        (16 / 15 : ℝ) * Real.sqrt (dotProduct x x)) ∧
-    (∀ (ℓ₁ n : ℕ) (h : ℓ₁ + n ≤ L) (x v : Fin d → ℝ),
-      let J := nonlinearResJac α Real.tanh σ' W ℓ₁ n h x
-      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ∧
-      Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v) ∧
-      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ∧
-      Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v))
-
-theorem resGD_unscaled_alpha_one_explosion {L d : ℕ} (s δ : ℝ) (hs : 0 ≤ s) (hδ : 0 ≤ δ) :
-    resRealize (L
-
-theorem a36_trained_resnet_witness :
-    let E01 : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 1], ![0, 0]]
-    let Y : Matrix (Fin 2) (Fin 2) ℝ := 1 + (1 / 40 : ℝ) • E01
-    let W2 : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ := resGDTraj (1 / 2) 1 Y 2
-    SpecLe (Y - 1) (1 / 40) ∧
-    (∀ (L : ℕ), 0 < L → ∀ t : ℕ,
-      SpecLe (resRealize (L
 
 ```
