@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `bbff7dc`, committed `2026-12-30 08:20:02 +0000`)
-- **Generated**: `2026-12-30 08:24 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 271 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `271` Lean files (`257,977` lines), **`1758`** public `theorem` declarations, **`1124`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=31 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d2b5afa`, committed `2026-12-30 08:53:20 +0000`)
+- **Generated**: `2026-12-30 08:58 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 272 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `272` Lean files (`259,172` lines), **`1772`** public `theorem` declarations, **`1124`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=32 (Macro Effective Theory) | Base=93
 
 ---
-## All 31 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 32 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -2769,5 +2769,143 @@ theorem m31_nfa_closure_control_witness :
        ∀ t, 0 ≤ t →
          (∑ k₁ : Fin 2, ∑ k₂ : Fin 2, v k₁ * featGram (W t) k₁ k₂ * v k₂) =
            9 * Real.exp (-2 * t))
+
+```
+
+### `M32` — M32 (`M-4` | `M04`): — First-Principles Spectral Emergence & Systems-Overhead Distortion for Neural Scaling Laws
+*File*: `TheoryLab/NNSubRiemannian/M32SpectralEmergenceAndOverhead.lean` (1195 lines | 14 theorems, 0 lemmas, 5 defs)
+
+```lean
+theorem spectral_transfer_to_m04 {a b κ_lo κ_hi μ_lo μ_hi : ℝ} {lam cSq : ℕ → ℝ} {M : ℕ}
+    (ha : 0 < a) (hb : 1 < b) (hκlo : 0 < κ_lo) (hκhi : 0 < κ_hi)
+    (hμlo : 0 < μ_lo) (hμhi : 0 < μ_hi)
+    (hlam_lo : ∀ k ∈ Finset.Icc 1 M, κ_lo * (k : ℝ) ^ (-a) ≤ lam k)
+    (hlam_hi : ∀ k ∈ Finset.Icc 1 M, lam k ≤ κ_hi * (k : ℝ) ^ (-a))
+    (hc_lo : ∀ k ∈ Finset.Icc 1 M, μ_lo * (k : ℝ) ^ (-b) ≤ cSq k)
+    (hc_hi : ∀ k ∈ Finset.Icc 1 M, cSq k ≤ μ_hi * (k : ℝ) ^ (-b)) :
+    let γ : ℝ := (b - 1) / a
+    let p : ℕ := Nat.ceil (b / a)
+    let c_lo : ℝ := (4 : ℝ) ^ (-b) * Real.exp (-2)
+    let c_hi : ℝ := ((p.factorial : ℝ) / (2 : ℝ) ^ p) * (2 : ℝ) ^ ((p : ℝ) * a - b + 1) +
+        (1 + 1 / (b - 1))
+    (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_lo * t →
+      generalSpectralLoss lam cSq M t ≤ μ_hi * c_hi * (κ_lo * t) ^ (-γ)) ∧
+    (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_hi * t → 2 * Nat.ceil ((κ_hi * t) ^ (1 / a)) ≤ M →
+      μ_lo * c_lo * (κ_hi * t) ^ (-γ) ≤ generalSpectralLoss lam cSq M t)
+
+theorem hierTreeCov_haar_eigenvalue_exact (L : ℕ) (q : ℝ) {d m : ℕ}
+    (hd : d < L) (hm : m < 2 ^ d) :
+    ((hierTreeCov L q).mulVec (haarVec L d m) = fun i => hierTreeEig L d q * haarVec L d m i) ∧
+    ((hierTreeCov L q).mulVec (fun _ => (1 : ℝ)) =
+      fun _ => ∑ d' ∈ Finset.range (L + 1), q ^ d' * (2 : ℝ) ^ (L - d'))
+
+theorem haarVec_orthogonal {L d₁ m₁ d₂ m₂ : ℕ}
+    (hd₁ : d₁ < L) (hm₁ : m₁ < 2 ^ d₁) (hd₂ : d₂ < L) (hm₂ : m₂ < 2 ^ d₂) :
+    (∑ i : Fin (2 ^ L), haarVec L d₁ m₁ i = 0) ∧
+    (∑ i : Fin (2 ^ L), haarVec L d₁ m₁ i * haarVec L d₂ m₂ i =
+      if d₁ = d₂ ∧ m₁ = m₂ then (2 : ℝ) ^ (L - d₁) else 0)
+
+theorem hierTree_emergent_powerlaw_scaling {L : ℕ} {q s : ℝ}
+    (hq0 : 0 < q) (hq2 : q < 2) (hs0 : 0 < s) (hs1 : s < 1 / 2) :
+    let r : ℝ := q / 2
+    let a : ℝ := Real.log (2 / q) / Real.log 2
+    let b : ℝ := Real.log (1 / s) / Real.log 2
+    let γ : ℝ := Real.log (1 / (2 * s)) / Real.log (2 / q)
+    let lam : ℕ → ℝ := fun k => (2 : ℝ)⁻¹ ^ L * hierTreeEig L (Nat.log 2 k) q
+    let cSq : ℕ → ℝ := fun k => s ^ Nat.log 2 k
+    let p : ℕ := Nat.ceil (b / a)
+    let c_lo : ℝ := (4 : ℝ) ^ (-b) * Real.exp (-2)
+    let c_hi : ℝ := ((p.factorial : ℝ) / (2 : ℝ) ^ p) * (2 : ℝ) ^ ((p : ℝ) * a - b + 1) +
+        (1 + 1 / (b - 1))
+    (0 < a ∧ 1 < b ∧ γ = (b - 1) / a) ∧
+    (∀ t : ℝ, 0 ≤ t → 1 ≤ r * t →
+      generalSpectralLoss lam cSq (2 ^ L - 1) t ≤ s⁻¹ * c_hi * (r * t) ^ (-γ)) ∧
+    (∀ t : ℝ, 0 ≤ t → 1 ≤ (1 / (1 - r)) * t →
+      2 * Nat.ceil (((1 / (1 - r)) * t) ^ (1 / a)) ≤ 2 ^ L - 1 →
+      c_lo * ((1 / (1 - r)) * t) ^ (-γ) ≤ generalSpectralLoss lam cSq (2 ^ L - 1) t)
+
+theorem discrete_laplacian_eig_exact {N : ℕ} (hN : 1 ≤ N) (k x : ℤ) :
+    let ω : ℂ := Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) / (N : ℂ))
+    2 * ω ^ x - ω ^ (x - 1) - ω ^ (x + 1) = (lapEig N k.natAbs : ℂ) * ω ^ x
+
+theorem discrete_laplacian_two_sided_bound {N k : ℕ} (hN : 2 ≤ N) (hk1 : 1 ≤ k) (hk2 : 2 * k ≤ N) :
+    16 * (k : ℝ) ^ 2 / (N : ℝ) ^ 2 ≤ lapEig N k ∧
+    lapEig N k ≤ 4 * Real.pi ^ 2 * (k : ℝ) ^ 2 / (N : ℝ) ^ 2
+
+theorem sobolev_energy_tail_bound {N K M : ℕ} {s B : ℝ} {cSq : ℕ → ℝ}
+    (hN : 2 ≤ N) (hM : 2 * M ≤ N) (hK : 1 ≤ K) (hs : 0 < s)
+    (hc_nn : ∀ k ∈ Finset.Icc 1 M, 0 ≤ cSq k)
+    (hsob : ∑ k ∈ Finset.Icc 1 M, ((N : ℝ) ^ 2 * lapEig N k) ^ s * cSq k ≤ B ^ 2) :
+    ∑ k ∈ Finset.Icc K M, cSq k ≤ B ^ 2 * ((16 : ℝ) ^ (-s)) * (K : ℝ) ^ (-2 * s)
+
+theorem sobolev_matern_emergent_scaling {N M : ℕ} {α s : ℝ}
+    (hN : 2 ≤ N) (hM : 2 * M ≤ N) (hα : 0 < α) (hs : 1 / 2 < s) :
+    let lam : ℕ → ℝ := fun k => ((N : ℝ) ^ 2 * lapEig N k) ^ (-α)
+    let cSq : ℕ → ℝ := fun k => ((N : ℝ) ^ 2 * lapEig N k) ^ (-s)
+    let a : ℝ := 2 * α
+    let b : ℝ := 2 * s
+    let γ : ℝ := (2 * s - 1) / (2 * α)
+    let κ_lo : ℝ := (4 * Real.pi ^ 2) ^ (-α)
+    let κ_hi : ℝ := (16 : ℝ) ^ (-α)
+    let μ_lo : ℝ := (4 * Real.pi ^ 2) ^ (-s)
+    let μ_hi : ℝ := (16 : ℝ) ^ (-s)
+    let p : ℕ := Nat.ceil (b / a)
+    let c_lo : ℝ := (4 : ℝ) ^ (-b) * Real.exp (-2)
+    let c_hi : ℝ := ((p.factorial : ℝ) / (2 : ℝ) ^ p) * (2 : ℝ) ^ ((p : ℝ) * a - b + 1) +
+        (1 + 1 / (b - 1))
+    (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_lo * t →
+      generalSpectralLoss lam cSq M t ≤ μ_hi * c_hi * (κ_lo * t) ^ (-γ)) ∧
+    (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_hi * t → 2 * Nat.ceil ((κ_hi * t) ^ (1 / a)) ≤ M →
+      μ_lo * c_lo * (κ_hi * t) ^ (-γ) ≤ generalSpectralLoss lam cSq M t)
+
+theorem exp_kernel_rough_target_log_plateau {α b t : ℝ} {M : ℕ}
+    (hα : 0 < α) (hb : 1 < b) (ht : 1 ≤ t)
+    (hM : 2 * max 1 (Nat.ceil (Real.log t / α)) ≤ M) :
+    (2 : ℝ) ^ (-b) * Real.exp (-2) * (Real.log t / α + 1) ^ (-(b - 1)) ≤
+      generalSpectralLoss (fun k => Real.exp (-α * (k : ℝ))) (fun k => (k : ℝ) ^ (-b)) M t
+
+theorem log_plateau_beats_every_powerlaw {α b γ C₁ C₂ : ℝ}
+    (hα : 0 < α) (hb : 1 < b) (hγ : 0 < γ) (hC₁ : 0 < C₁) (hC₂ : 0 < C₂) :
+    ∀ᶠ t : ℝ in atTop, C₂ * t ^ (-γ) < C₁ * (Real.log t / α + 1) ^ (-(b - 1))
+
+theorem powerlaw_kernel_analytic_target_stretched_exp {a β t : ℝ} {M : ℕ}
+    (ha : 0 < a) (hβ : 0 < β) (ht : 1 ≤ t) :
+    generalSpectralLoss (fun k => (k : ℝ) ^ (-a)) (fun k => Real.exp (-β * (k : ℝ))) M t ≤
+      (2 / (1 - Real.exp (-β))) * Real.exp (-min 2 β * t ^ (1 / (a + 1)))
+
+theorem fixed_overhead_apparent_plateau_and_recovery {cStep cFixed γ c_lo c_hi t L : ℝ}
+    (hcs : 0 < cStep) (hcf : 0 < cFixed) (hγ : 0 < γ) (hlo : 0 < c_lo) (hhi : 0 < c_hi)
+    (ht : 0 < t) (hL_lo : c_lo * t ^ (-γ) ≤ L) (hL_hi : L ≤ c_hi * t ^ (-γ)) :
+    let C := cStep * t + cFixed
+    (t ≤ cFixed / cStep → cFixed ≤ C ∧ C ≤ 2 * cFixed ∧ c_lo * (cFixed / cStep) ^ (-γ) ≤ L) ∧
+    (cFixed / cStep ≤ t →
+      cStep * t ≤ C ∧ C ≤ 2 * cStep * t ∧
+      c_lo * cStep ^ γ * C ^ (-γ) ≤ L ∧ L ≤ c_hi * (2 * cStep) ^ γ * C ^ (-γ))
+
+theorem superlinear_overhead_degrades_exponent {cLo cHi β γ c_lo c_hi t C L : ℝ}
+    (hcLo : 0 < cLo) (hcHi : 0 < cHi) (hβ : 1 < β) (hγ : 0 < γ)
+    (hlo : 0 < c_lo) (hhi : 0 < c_hi) (ht : 0 < t)
+    (hC_lo : cLo * t ^ β ≤ C) (hC_hi : C ≤ cHi * t ^ β)
+    (hL_lo : c_lo * t ^ (-γ) ≤ L) (hL_hi : L ≤ c_hi * t ^ (-γ)) :
+    γ / β < γ ∧
+    c_lo * cLo ^ (γ / β) * C ^ (-(γ / β)) ≤ L ∧
+    L ≤ c_hi * cHi ^ (γ / β) * C ^ (-(γ / β))
+
+theorem m32_spectral_emergence_witness :
+    (hierTreeEig 3 0 1 = 7 ∧ hierTreeEig 3 1 1 = 3 ∧ hierTreeEig 3 2 1 = 1 ∧
+      (∑ i : Fin (2 ^ 3), haarVec 3 0 0 i * haarVec 3 0 0 i = 8) ∧
+      (∑ i : Fin (2 ^ 3), haarVec 3 0 0 i * haarVec 3 1 0 i = 0) ∧
+      Real.log (1 / (2 * (1 / 4 : ℝ))) / Real.log (2 / (1 : ℝ)) = 1) ∧
+    (lapEig 8 2 = 2 ∧ lapEig 8 4 = 4 ∧
+      16 * (2 : ℝ) ^ 2 / (8 : ℝ) ^ 2 ≤ lapEig 8 2 ∧
+      lapEig 8 2 ≤ 4 * Real.pi ^ 2 * (2 : ℝ) ^ 2 / (8 : ℝ) ^ 2) ∧
+    ((∀ t : ℝ, 1 ≤ t → ∀ M : ℕ, 2 * max 1 (Nat.ceil (Real.log t / 1)) ≤ M →
+        (1 / 4 : ℝ) * Real.exp (-2) * (Real.log t + 1) ^ (-(1 : ℝ)) ≤
+          generalSpectralLoss (fun k => Real.exp (-1 * (k : ℝ))) (fun k => (k : ℝ) ^ (-(2 : ℝ))) M t) ∧
+      (∀ t : ℝ, 1 ≤ t → ∀ M : ℕ,
+        generalSpectralLoss (fun k => (k : ℝ) ^ (-(1 : ℝ))) (fun k => Real.exp (-1 * (k : ℝ))) M t ≤
+          (2 / (1 - Real.exp (-1))) * Real.exp (-t ^ (1 / 2 : ℝ)))) ∧
+    ((1 : ℝ) / 2 < 1 ∧ ∀ t : ℝ, 0 < t →
+      (1 : ℝ) * (1 : ℝ) ^ ((1 : ℝ) / 2) * (t ^ (2 : ℝ)) ^ (-(1 / 2 : ℝ)) ≤ t ^ (-(1 : ℝ)))
 
 ```

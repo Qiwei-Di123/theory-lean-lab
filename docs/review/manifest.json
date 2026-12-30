@@ -1,13 +1,13 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "bbff7dc",
-  "commit_date": "2026-12-30 08:20:02 +0000",
-  "generated_at": "2026-12-30 08:24 UTC",
+  "commit_sha": "d2b5afa",
+  "commit_date": "2026-12-30 08:53:20 +0000",
+  "generated_at": "2026-12-30 08:58 UTC",
   "integrity_passed": true,
-  "total_lean_files": 271,
-  "total_lines": 257977,
-  "total_theorems": 1758,
+  "total_lean_files": 272,
+  "total_lines": 259172,
+  "total_theorems": 1772,
   "total_lemmas": 1124,
   "pillar_counts": {
     "C": 6,
@@ -15,9 +15,15 @@
     "A": 38,
     "O": 40,
     "D": 38,
-    "M": 31
+    "M": 32
   },
   "recent_modules": [
+    {
+      "id": "M32",
+      "title": "M32 (`M-4` | `M04`): — First-Principles Spectral Emergence & Systems-Overhead Distortion for Neural Scaling Laws",
+      "theorems": 14,
+      "file": "TheoryLab/NNSubRiemannian/M32SpectralEmergenceAndOverhead.lean"
+    },
     {
       "id": "D38",
       "title": "D38 (`D-1` | `D01 × D08 × M31`): — Coupled Hierarchical Staircase Learning on `Bool^d` vs. Pure Leap-`K` Parity Saddle Trap",
@@ -71,26 +77,20 @@
       "title": "D36 (`D-5`, `D-4` | `D01 × D30 × E04`): — End-to-End Two-Stage Dynamical Grokking Transition Under Full-Batch GD + Weight Decay",
       "theorems": 12,
       "file": "TheoryLab/NNSubRiemannian/D36GrokkingDynamicalTransition.lean"
-    },
-    {
-      "id": "O38",
-      "title": "O38 (`O-3` | `O01 × O05 × E08`): — Non-Commuting Curvature Under Stateful Adaptive Preconditioning (`RMSProp` / `Adam`)",
-      "theorems": 6,
-      "file": "TheoryLab/NNSubRiemannian/O38NonCommutingAdam.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 99.7,
-      "est_tokens": 28530
+      "size_kb": 98.5,
+      "est_tokens": 28250
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 46.7,
-      "est_tokens": 12718
+      "size_kb": 47.9,
+      "est_tokens": 13032
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -113,8 +113,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 157.4,
-      "est_tokens": 42539
+      "size_kb": 165.4,
+      "est_tokens": 44720
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 979.8,
-      "est_tokens": 266797
+      "size_kb": 987.8,
+      "est_tokens": 268979
     }
   }
 }

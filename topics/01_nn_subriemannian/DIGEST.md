@@ -8250,3 +8250,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`D-1` 保持 `🟡 PROTOTYPE`；下一轮按 `D → M → A → O` 轮转推进 **`M32` (`M-4`)**：从层次潜树 Haar 谱与离散 Sobolev/Matérn 谱**第一性原理导出**幂律神经缩放律、三相分离与系统开销指数畸变！）。
 ---
 
+## M32 — 幂律神经缩放律的第一性原理谱涌现（层次潜树 Haar 谱 / 离散 Sobolev-Matérn）、三相分离与系统开销指数畸变（`M-4`）
+- **状态**：`🟢 VERIFIED`（Lean 4.27.0-rc1 + Mathlib4，CI run `52715765529`，commit `d2b5afa`，**`8017/8017` jobs，`15s`，0 错误、0 警告！**；`272` 文件、0 `sorry`、0 自定义 `axiom`；**`2,903` 条验证声明**，`14/14` 条 `M32` 公开定理全部 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M32SpectralEmergenceAndOverhead.lean`
+
+### 一句话白话
+不再像 `M04` 那样“白纸黑字先假设特征值就是 `k^{-a}`、目标能量就是 `k^{-b}`”，而是直接从两种真实数据结构**推导出**幂律谱与缩放指数：(1) 在 `2^L × 2^L` **层次潜变量树**协方差上算出全部 Haar 小波与 DC 特征向量/特征值，按层级排序后**自动涌现出** `a = log(2/q)/log 2`、`b = log(1/s)/log 2`、`γ = log(1/(2s))/log(2/q)`；(2) 在 1D 周期**离散拉普拉斯**上证出精确特征值 `4 sin²(πk/N)` 与双侧 Jordan 包络，推出 Sobolev 尾衰减与 Matérn 缩放指数 **`γ = (2s - 1)/(2α)`**；(3) 给出尖锐**三相分离**：光滑指数核打粗糙幂律目标只能得到**对数平台** `Ω((log t)^{-(b-1)})`（严格慢于一切幂律！），而幂律核打解析目标得到**拉伸指数** `O(exp(-min(2,β) t^{1/(a+1)}))`；(4) 把真实训练缩放与**系统开销**彻底剥离：固定开销先造出假平台、越过 `cFixed/cStep` 后恢复真指数 `γ`，而超线性开销 `C = Θ(t^β)`（`β > 1`）会把表观指数严格压扁成 **`γ / β < γ`**！
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+- **六项透明审阅注记（`MINOR_DIFF`）**：
+  - **(a)** 文件头提到的 `hierTreeCov_dc_eigenvalue_exact` 实际并入 `hierTreeCov_haar_eigenvalue_exact` 的第二合取项；
+  - **(b)** `hierTree_emergent_powerlaw_scaling` 直接对已证明精确特征值的 Haar 序列 `2⁻¹^L * hierTreeEig L (Nat.log 2 k) q`（排除 DC 项 `k = 0`）配合目标能量 `s^{Nat.log 2 k}` 推导幂律，未另证 `2^L` 基完备张成性或真实非线性 NN 在树数据上的训练轨迹；
+  - **(c)** `sobolev_matern_emergent_scaling` 在半频段 `1 ≤ k ≤ M`（`2M ≤ N`）直接取 `(N² lapEig N k)^{-α}` 与 `(N² lapEig N k)^{-s}`，未显式构造完整逆拉普拉斯矩阵对象；
+  - **(d)** 三相分离定理均直接在对角化谱损失 `generalSpectralLoss` 上证明，未另造 RBF/NTK 核矩阵产生 `e^{-αk}`；
+  - **(e)** 系统开销定理是抽象的算力记账迁移不等式，用来区分统计损失率与硬件/通信开销；
+  - **(f)** `log_plateau_beats_every_powerlaw` 为 `atTop` 渐近比较，搭配有限 `M` 下界 `exp_kernel_rough_target_log_plateau` 使用。此外多维/非线性特征学习涌现与真实实测算力曲线仍待打通，故 **`M-4` 保持 `🟡 PROTOTYPE`**。
+
+### 极简具体例子（`m32_spectral_emergence_witness`）
+1. **3 层（`8 × 8`）层次潜树**（`q = 1, s = 1/4`）：Haar 精确特征值依次为 **`7, 3, 1`**（`d=0, m=0` 与 `d=1, m=0` 严格正交，自身范数平方 `= 8`），自动涌现出缩放指数 **`γ = 1`**！
+2. **`N = 8` 周期拉普拉斯**：`lapEig 8 2 = 2`、`lapEig 8 4 = 4`，严格落在 Jordan 包络 `[16·4/64, 4π²·4/64] = [1, π²/4]` 内。
+3. **三相分离（`α = 1, b = 2, a = 1, β = 1`）**：指数核 + 粗糙目标卡死在 `≥ (1/4) e^{-2} (log t + 1)^{-1}`；幂律核 + 解析目标飞速降至 `≤ (2/(1 - e^{-1})) e^{-√t}`。
+4. **二次开销畸变（`γ = 1, β = 2`）**：原本 `C^{-1}` 的真缩放被平方级开销直接拉扁成 `C^{-1/2}`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：导出 14 条独立可复用定理 + 5 个核心定义（`8017/8017` jobs，0 错误、0 警告，15s 编译，全部 `⊆ [propext, Classical.choice, Quot.sound]`，跨过 **`2,900` 条验证声明**里程碑！）。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`M-4` 保持 `🟡 PROTOTYPE`；下一轮按 `M → A → O → D` 轮转建议推进 **`A39` (`A-3`)**：Pre-Norm vs Post-Norm 梯度消失二分，复用 `O40.rmsNormEps_fderiv_exact` / `O40.rmsNormEps_pullback_split` — 注意避让压缩后的 `A27` 命名空间 `...A39`！）。
+---
+
+
