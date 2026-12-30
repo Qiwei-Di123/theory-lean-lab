@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `71f1570`, committed `2026-12-30 04:41:14 +0000`)
-- **Generated**: `2026-12-30 04:45 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 263 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `263` Lean files (`249,172` lines), **`1667`** public `theorem` declarations, **`1085`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=38 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8ba0dd5`, committed `2026-12-30 04:53:31 +0000`)
+- **Generated**: `2026-12-30 04:57 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 264 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `264` Lean files (`249,920` lines), **`1671`** public `theorem` declarations, **`1087`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=38 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=30 (Macro Effective Theory) | Base=93
 
 ---
-## All 172 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 173 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -14181,7 +14181,7 @@ theorem d36_zmod4_gauge_witness (t : ℕ) :
 
 ```
 
-## === Pillar `M` (29 modules) ===
+## === Pillar `M` (30 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -16702,5 +16702,75 @@ theorem m29_icl_finite_sample_witness :
     (∀ v : Fin 2 → ℝ,
       (27 / 64 : ℝ) * ∑ j : Fin 2, v j ^ 2 ≤ dotProduct v ((S * Wh * S).mulVec v) ∧
       dotProduct v ((S * Wh * S).mulVec v) ≤ (125 / 64 : ℝ) * ∑ j : Fin 2, v j ^ 2)
+
+```
+
+### `M30` — M30 (`M-1` | `M01 × M02 × E08`): — Multi-Step Finite-Width `μP` Macroscopic Closure, Exact Width Transfer & Nonlinear NTK Freezing
+*File*: `TheoryLab/NNSubRiemannian/M30MuPMultiStepFeatureEvolution.lean` (748 lines | 4 theorems, 2 lemmas, 6 defs)
+
+```lean
+theorem mup_multistep_exact_closure {N d : ℕ} (hN : 0 < N) (hd : 0 < d) (η : ℝ)
+    (gFn : (Fin d → ℝ) → Fin d → ℝ) (a₀ : Fin N → ℝ) (W₀ : Matrix (Fin N) (Fin d) ℝ) (t : ℕ) :
+    let st := (mupNetStep η gFn)^[t] (a₀, W₀)
+    let ms := (mupMacroStep η gFn)^[t] (extractMacro a₀ W₀)
+    extractMacro st.1 st.2 = ms ∧
+    ∀ x : Fin d → ℝ, dotProduct st.1 (st.2.mulVec x) / (N : ℝ) = dotProduct ms.p x
+
+theorem mup_exact_width_transfer {N₁ N₂ d : ℕ} (hN₁ : 0 < N₁) (hN₂ : 0 < N₂) (hd : 0 < d)
+    (η : ℝ) (gFn : (Fin d → ℝ) → Fin d → ℝ)
+    (a₁ : Fin N₁ → ℝ) (W₁ : Matrix (Fin N₁) (Fin d) ℝ)
+    (a₂ : Fin N₂ → ℝ) (W₂ : Matrix (Fin N₂) (Fin d) ℝ)
+    (hinit : extractMacro a₁ W₁ = extractMacro a₂ W₂) (t : ℕ) :
+    let s₁ := (mupNetStep η gFn)^[t] (a₁, W₁)
+    let s₂ := (mupNetStep η gFn)^[t] (a₂, W₂)
+    extractMacro s₁.1 s₁.2 = extractMacro s₂.1 s₂.2 ∧
+    ∀ x : Fin d → ℝ,
+      dotProduct s₁.1 (s₁.2.mulVec x) / (N₁ : ℝ) =
+      dotProduct s₂.1 (s₂.2.mulVec x) / (N₂ : ℝ)
+
+theorem ntk_nonlinear_multistep_kernel_freeze {N d n T : ℕ}
+    (hN : 0 < N) (hd : 0 < d) (hn : 0 < n)
+    (σ σ' : ℝ → ℝ) {Lσ R B A₀ W₀ η : ℝ}
+    (hLσ : 0 ≤ Lσ) (hR : 0 ≤ R) (hB : 0 ≤ B) (hA₀ : 0 ≤ A₀) (hW₀ : 0 ≤ W₀) (hη : 0 ≤ η)
+    (hσ0 : σ 0 = 0)
+    (hσ_deriv : ∀ z : ℝ, HasDerivAt σ (σ' z) z)
+    (hσ'_bd : ∀ z : ℝ, |σ' z| ≤ Lσ)
+    (X : Fin n → Fin d → ℝ) (y : Fin n → ℝ)
+    (hX : ∀ i : Fin n, rmsNormSq (X i) ≤ R ^ 2)
+    (a₀ : Fin N → ℝ) (W₀_mat : Fin N → Fin d → ℝ)
+    (ha₀ : ∀ j : Fin N, |a₀ j| ≤ A₀)
+    (hW₀_mat : ∀ j : Fin N, dotProduct (W₀_mat j) (W₀_mat j) ≤ W₀ ^ 2)
+    (hbud_a : η * (T : ℝ) * B * Lσ * (W₀ + 1) * Real.sqrt (d : ℝ) * R / Real.sqrt (N : ℝ) ≤ A₀)
+    (hbud_w : 2 * η * (T : ℝ) * A₀ * Lσ * B * Real.sqrt (d : ℝ) * R / Real.sqrt (N : ℝ) ≤ 1)
+    (hloss : ∀ t : ℕ, t < T →
+      let st := (ntkNonlinearStep σ σ' X y η)^[t] (a₀, W₀_mat)
+      (∑ i : Fin n,
+        ((∑ j : Fin N, st.1 j * σ (dotProduct (st.2 j) (X i))) / Real.sqrt (N : ℝ) - y i) ^ 2) /
+        (n : ℝ) ≤ B ^ 2) :
+    let traj := fun t : ℕ => (ntkNonlinearStep σ σ' X y η)^[t] (a₀, W₀_mat)
+    let Cw := 2 * η * A₀ * Lσ * B * Real.sqrt (d : ℝ) * R / Real.sqrt (N : ℝ)
+    let Ca := η * B * Lσ * (W₀ + 1) * Real.sqrt (d : ℝ) * R / Real.sqrt (N : ℝ)
+    ∀ t : ℕ, t ≤ T →
+      (∀ j : Fin N, |((traj t).1 j) - a₀ j| ≤ (t : ℝ) * Ca) ∧
+      (∀ j : Fin N, dotProduct ((traj t).2 j - W₀_mat j) ((traj t).2 j - W₀_mat j) ≤
+        ((t : ℝ) * Cw) ^ 2) ∧
+      (∀ i₁ i₂ : Fin n, |featKernel σ X (traj t).2 i₁ i₂ - featKernel σ X W₀_mat i₁ i₂| ≤
+        2 * Lσ ^ 2 * (W₀ + 1) * (d : ℝ) * R ^ 2 * ((t : ℝ) * Cw))
+
+theorem m30_mup_ntk_sp_witness {N : ℕ} (hN : 0 < N) :
+    let gFn : (Fin 1 → ℝ) → Fin 1 → ℝ := fun p _ => 1 - p 0
+    let a₀ : Fin N → ℝ := fun _ => 1
+    let W₀ : Matrix (Fin N) (Fin 1) ℝ := 0
+    let s1 := mupNetStep (1 / 2) gFn (a₀, W₀)
+    let s2 := (mupNetStep (1 / 2) gFn)^[2] (a₀, W₀)
+    let W_ntk1 : Matrix (Fin N) (Fin 1) ℝ := Matrix.of fun _ _ => (1 / 2) / Real.sqrt (N : ℝ)
+    let W_sp1 : Matrix (Fin N) (Fin 1) ℝ := Matrix.of fun _ _ => (1 / 2 : ℝ)
+    (extractMacro s1.1 s1.2).p 0 = 1 / 2 ∧
+    (extractMacro s1.1 s1.2).H 0 0 = 1 / 4 ∧
+    (extractMacro s2.1 s2.2).α = 81 / 64 ∧
+    (extractMacro s2.1 s2.2).p 0 = 27 / 32 ∧
+    (extractMacro s2.1 s2.2).H 0 0 = 9 / 16 ∧
+    (extractMacro a₀ W_ntk1).H 0 0 = 1 / (4 * (N : ℝ)) ∧
+    dotProduct a₀ (W_sp1.mulVec (fun _ => 1)) = (N : ℝ) / 2
 
 ```

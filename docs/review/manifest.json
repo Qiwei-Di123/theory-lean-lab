@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "71f1570",
-  "commit_date": "2026-12-30 04:41:14 +0000",
-  "generated_at": "2026-12-30 04:45 UTC",
+  "commit_sha": "8ba0dd5",
+  "commit_date": "2026-12-30 04:53:31 +0000",
+  "generated_at": "2026-12-30 04:57 UTC",
   "integrity_passed": true,
-  "total_lean_files": 263,
-  "total_lines": 249172,
-  "total_theorems": 1667,
-  "total_lemmas": 1085,
+  "total_lean_files": 264,
+  "total_lines": 249920,
+  "total_theorems": 1671,
+  "total_lemmas": 1087,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 36,
     "O": 38,
     "D": 36,
-    "M": 29
+    "M": 30
   },
   "recent_modules": [
+    {
+      "id": "M30",
+      "title": "M30 (`M-1` | `M01 × M02 × E08`): — Multi-Step Finite-Width `μP` Macroscopic Closure, Exact Width Transfer & Nonlinear NTK Freezing",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/M30MuPMultiStepFeatureEvolution.lean"
+    },
     {
       "id": "D36",
       "title": "D36 (`D-5`, `D-4` | `D01 × D30 × E04`): — End-to-End Two-Stage Dynamical Grokking Transition Under Full-Batch GD + Weight Decay",
@@ -71,26 +77,20 @@
       "title": "A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)",
       "theorems": 8,
       "file": "TheoryLab/NNSubRiemannian/A02MultiNeuronCompetition.lean"
-    },
-    {
-      "id": "A03",
-      "title": "A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)",
-      "theorems": 10,
-      "file": "TheoryLab/NNSubRiemannian/A03DeepResidualChains.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 98.9,
-      "est_tokens": 28341
+      "size_kb": 98.3,
+      "est_tokens": 28143
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 51.3,
-      "est_tokens": 14184
+      "size_kb": 46.4,
+      "est_tokens": 12801
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -113,8 +113,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 144.8,
-      "est_tokens": 39154
+      "size_kb": 148.9,
+      "est_tokens": 40228
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 924.3,
-      "est_tokens": 251814
+      "size_kb": 928.3,
+      "est_tokens": 252888
     }
   }
 }

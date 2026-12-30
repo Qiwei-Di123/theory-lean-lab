@@ -20,14 +20,86 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `71f1570`, committed `2026-12-30 04:41:14 +0000`)
-- **Generated**: `2026-12-30 04:45 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 263 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `263` Lean files (`249,172` lines), **`1667`** public `theorem` declarations, **`1085`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=38 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8ba0dd5`, committed `2026-12-30 04:53:31 +0000`)
+- **Generated**: `2026-12-30 04:57 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 264 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `264` Lean files (`249,920` lines), **`1671`** public `theorem` declarations, **`1087`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=38 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=30 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M30` — M30 (`M-1` | `M01 × M02 × E08`): — Multi-Step Finite-Width `μP` Macroscopic Closure, Exact Width Transfer & Nonlinear NTK Freezing
+*File*: `TheoryLab/NNSubRiemannian/M30MuPMultiStepFeatureEvolution.lean` (748 lines | 4 theorems, 2 lemmas, 6 defs)
+
+**Definitions**: `MacroState`, `extractMacro`, `mupMacroStep`, `mupNetStep`, `ntkNonlinearStep`, `featKernel`
+
+```lean
+theorem mup_multistep_exact_closure {N d : ℕ} (hN : 0 < N) (hd : 0 < d) (η : ℝ)
+    (gFn : (Fin d → ℝ) → Fin d → ℝ) (a₀ : Fin N → ℝ) (W₀ : Matrix (Fin N) (Fin d) ℝ) (t : ℕ) :
+    let st := (mupNetStep η gFn)^[t] (a₀, W₀)
+    let ms := (mupMacroStep η gFn)^[t] (extractMacro a₀ W₀)
+    extractMacro st.1 st.2 = ms ∧
+    ∀ x : Fin d → ℝ, dotProduct st.1 (st.2.mulVec x) / (N : ℝ) = dotProduct ms.p x
+
+theorem mup_exact_width_transfer {N₁ N₂ d : ℕ} (hN₁ : 0 < N₁) (hN₂ : 0 < N₂) (hd : 0 < d)
+    (η : ℝ) (gFn : (Fin d → ℝ) → Fin d → ℝ)
+    (a₁ : Fin N₁ → ℝ) (W₁ : Matrix (Fin N₁) (Fin d) ℝ)
+    (a₂ : Fin N₂ → ℝ) (W₂ : Matrix (Fin N₂) (Fin d) ℝ)
+    (hinit : extractMacro a₁ W₁ = extractMacro a₂ W₂) (t : ℕ) :
+    let s₁ := (mupNetStep η gFn)^[t] (a₁, W₁)
+    let s₂ := (mupNetStep η gFn)^[t] (a₂, W₂)
+    extractMacro s₁.1 s₁.2 = extractMacro s₂.1 s₂.2 ∧
+    ∀ x : Fin d → ℝ,
+      dotProduct s₁.1 (s₁.2.mulVec x) / (N₁ : ℝ) =
+      dotProduct s₂.1 (s₂.2.mulVec x) / (N₂ : ℝ)
+
+theorem ntk_nonlinear_multistep_kernel_freeze {N d n T : ℕ}
+    (hN : 0 < N) (hd : 0 < d) (hn : 0 < n)
+    (σ σ' : ℝ → ℝ) {Lσ R B A₀ W₀ η : ℝ}
+    (hLσ : 0 ≤ Lσ) (hR : 0 ≤ R) (hB : 0 ≤ B) (hA₀ : 0 ≤ A₀) (hW₀ : 0 ≤ W₀) (hη : 0 ≤ η)
+    (hσ0 : σ 0 = 0)
+    (hσ_deriv : ∀ z : ℝ, HasDerivAt σ (σ' z) z)
+    (hσ'_bd : ∀ z : ℝ, |σ' z| ≤ Lσ)
+    (X : Fin n → Fin d → ℝ) (y : Fin n → ℝ)
+    (hX : ∀ i : Fin n, rmsNormSq (X i) ≤ R ^ 2)
+    (a₀ : Fin N → ℝ) (W₀_mat : Fin N → Fin d → ℝ)
+    (ha₀ : ∀ j : Fin N, |a₀ j| ≤ A₀)
+    (hW₀_mat : ∀ j : Fin N, dotProduct (W₀_mat j) (W₀_mat j) ≤ W₀ ^ 2)
+    (hbud_a : η * (T : ℝ) * B * Lσ * (W₀ + 1) * Real.sqrt (d : ℝ) * R / Real.sqrt (N : ℝ) ≤ A₀)
+    (hbud_w : 2 * η * (T : ℝ) * A₀ * Lσ * B * Real.sqrt (d : ℝ) * R / Real.sqrt (N : ℝ) ≤ 1)
+    (hloss : ∀ t : ℕ, t < T →
+      let st := (ntkNonlinearStep σ σ' X y η)^[t] (a₀, W₀_mat)
+      (∑ i : Fin n,
+        ((∑ j : Fin N, st.1 j * σ (dotProduct (st.2 j) (X i))) / Real.sqrt (N : ℝ) - y i) ^ 2) /
+        (n : ℝ) ≤ B ^ 2) :
+    let traj := fun t : ℕ => (ntkNonlinearStep σ σ' X y η)^[t] (a₀, W₀_mat)
+    let Cw := 2 * η * A₀ * Lσ * B * Real.sqrt (d : ℝ) * R / Real.sqrt (N : ℝ)
+    let Ca := η * B * Lσ * (W₀ + 1) * Real.sqrt (d : ℝ) * R / Real.sqrt (N : ℝ)
+    ∀ t : ℕ, t ≤ T →
+      (∀ j : Fin N, |((traj t).1 j) - a₀ j| ≤ (t : ℝ) * Ca) ∧
+      (∀ j : Fin N, dotProduct ((traj t).2 j - W₀_mat j) ((traj t).2 j - W₀_mat j) ≤
+        ((t : ℝ) * Cw) ^ 2) ∧
+      (∀ i₁ i₂ : Fin n, |featKernel σ X (traj t).2 i₁ i₂ - featKernel σ X W₀_mat i₁ i₂| ≤
+        2 * Lσ ^ 2 * (W₀ + 1) * (d : ℝ) * R ^ 2 * ((t : ℝ) * Cw))
+
+theorem m30_mup_ntk_sp_witness {N : ℕ} (hN : 0 < N) :
+    let gFn : (Fin 1 → ℝ) → Fin 1 → ℝ := fun p _ => 1 - p 0
+    let a₀ : Fin N → ℝ := fun _ => 1
+    let W₀ : Matrix (Fin N) (Fin 1) ℝ := 0
+    let s1 := mupNetStep (1 / 2) gFn (a₀, W₀)
+    let s2 := (mupNetStep (1 / 2) gFn)^[2] (a₀, W₀)
+    let W_ntk1 : Matrix (Fin N) (Fin 1) ℝ := Matrix.of fun _ _ => (1 / 2) / Real.sqrt (N : ℝ)
+    let W_sp1 : Matrix (Fin N) (Fin 1) ℝ := Matrix.of fun _ _ => (1 / 2 : ℝ)
+    (extractMacro s1.1 s1.2).p 0 = 1 / 2 ∧
+    (extractMacro s1.1 s1.2).H 0 0 = 1 / 4 ∧
+    (extractMacro s2.1 s2.2).α = 81 / 64 ∧
+    (extractMacro s2.1 s2.2).p 0 = 27 / 32 ∧
+    (extractMacro s2.1 s2.2).H 0 0 = 9 / 16 ∧
+    (extractMacro a₀ W_ntk1).H 0 0 = 1 / (4 * (N : ℝ)) ∧
+    dotProduct a₀ (W_sp1.mulVec (fun _ => 1)) = (N : ℝ) / 2
+
+```
 
 ### `D36` — D36 (`D-5`, `D-4` | `D01 × D30 × E04`): — End-to-End Two-Stage Dynamical Grokking Transition Under Full-Batch GD + Weight Decay
 *File*: `TheoryLab/NNSubRiemannian/D36GrokkingDynamicalTransition.lean` (1855 lines | 12 theorems, 6 lemmas, 10 defs)
@@ -730,171 +802,5 @@ theorem d35_stage2_xor_separation :
 
 theorem d35_stage2_witness :
     TheoryLab.Support.expQuadMat (d
-
-```
-
-### `O37` — O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation
-*File*: `TheoryLab/NNSubRiemannian/O37AnisotropicFiberDrift.lean` (9041 lines | 16 theorems, 106 lemmas, 32 defs)
-
-**Definitions**: `basisVec`, `ntkMatrix`, `anisoDrift`, `symmDrift`, `skewDrift`, `gatedWitnessPhi`, `shadowParam`, `matVec`, `vecOuter`, `frobNormSq`, `frobNorm`, `lyapInv`, `FiberTrackSpec`, `ShockSpec`, `gradAdj`, `momStep`, `momTraj`, `matOfGradAdj`, ... (+14 more)
-
-```lean
-theorem lyap_sol_unique_of_spd {N : ℕ} {K SigmaM Q₁ Q₂ : Matrix (Fin N) (Fin N) ℝ}
-    (hK : O39.IsSPDMat K)
-    (h₁ : K * Q₁ + Q₁ * K = SigmaM)
-    (h₂ : K * Q₂ + Q₂ * K = SigmaM) :
-    Q₁ = Q₂
-
-theorem lyap_sol_symm_of_spd {N : ℕ} {K SigmaM Q : Matrix (Fin N) (Fin N) ℝ}
-    (hK : O39.IsSPDMat K) (hSigmaM : O39.IsSymmMat SigmaM)
-    (hQ : K * Q + Q * K = SigmaM) :
-    O39.IsSymmMat Q
-
-theorem lyap_commutator_eq_zero_iff {N : ℕ} {K SigmaM Q : Matrix (Fin N) (Fin N) ℝ}
-    (hK : O39.IsSPDMat K) (hQ : K * Q + Q * K = SigmaM) :
-    K * Q - Q * K = 0 ↔ K * SigmaM - SigmaM * K = 0
-
-theorem anisotropic_fiber_drift_decomp
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    {N : ℕ} (Φ : E → EuclideanSpace ℝ (Fin N)) (z : E)
-    {K SigmaM Q : Matrix (Fin N) (Fin N) ℝ}
-    (hK : O39.IsSPDMat K) (hSigmaM : O39.IsSymmMat SigmaM)
-    (hQ : K * Q + Q * K = SigmaM) :
-    O39.IsSymmMat Q ∧
-    anisoDrift Φ z K Q = symmDrift Φ z SigmaM + skewDrift Φ z K Q
-
-theorem vertProj_gradient_trace_ntkMatrix
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {z : E}
-    (hΦ : ContDiffAt ℝ 2 Φ z) :
-    vertProj Φ z (gradient (fun x => Matrix.trace (ntkMatrix Φ x)) z) =
-      (2 : ℝ) • ∑ i : Fin N, vertCouplingPlus Φ z (basisVec i) (basisVec i)
-
-theorem isotropic_fiber_drift_eq_neg_quarter_trace_grad
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    {N : ℕ} (Φ : E → EuclideanSpace ℝ (Fin N)) (z : E) (σSq : ℝ)
-    (hΦ : ContDiffAt ℝ 2 Φ z)
-    (hsurj : Function.Surjective (fderiv ℝ Φ z))
-    {Q : Matrix (Fin N) (Fin N) ℝ}
-    (hQ : ntkMatrix Φ z * Q + Q * ntkMatrix Φ z = σSq • (1 : Matrix (Fin N) (Fin N) ℝ)) :
-    let K := ntkMatrix Φ z
-    Q = (σSq / 2) • K⁻¹ ∧
-    K * Q - Q * K = 0 ∧
-    anisoDrift Φ z K Q =
-      -(σSq / 4) • vertProj Φ z (gradient (fun x => Matrix.trace (ntkMatrix Φ x)) z)
-
-theorem anisotropic_skew_activation_witness :
-    let e₀ : EuclideanSpace ℝ (Fin 2) := basisVec 0
-    let e₁ : EuclideanSpace ℝ (Fin 2) := basisVec 1
-    let b₂ : EuclideanSpace ℝ (Fin 3) := basisVec 2
-    let θ₀ : EuclideanSpace ℝ (Fin 3) := 0
-    let K := ntkMatrix gatedWitnessPhi θ₀
-    let SigmaM : Matrix (Fin 2) (Fin 2) ℝ := ![![8, 5], ![5, 4]]
-    let Q : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![1, 2]]
-    let SigmaIso : Matrix (Fin 2) (Fin 2) ℝ := (6 : ℝ) • 1
-    let Qiso : Matrix (Fin 2) (Fin 2) ℝ := ![![3 / 4, 0], ![0, 3]]
-    ContDiff ℝ 2 gatedWitnessPhi ∧
-    Function.Surjective (fderiv ℝ gatedWitnessPhi θ₀) ∧
-    O39.IsSPDMat K ∧
-    K = ![![4, 0], ![0, 1]] ∧
-    O39.IsSPDMat SigmaM ∧
-    K * Q + Q * K = SigmaM ∧
-    K * Q - Q * K = ![![0, 3], ![-3, 0]] ∧
-    vertCouplingMinus gatedWitnessPhi θ₀ e₀ e₁ = (2⁻¹ : ℝ) • b₂ ∧
-    skewDrift gatedWitnessPhi θ₀ K Q = (-(3 / 2 : ℝ)) • b₂ ∧
-    symmDrift gatedWitnessPhi θ₀ SigmaM = (-(21 / 2 : ℝ)) • b₂ ∧
-    anisoDrift gatedWitnessPhi θ₀ K Q = (-(12 : ℝ)) • b₂ ∧
-    vertProj gatedWitnessPhi θ₀ (gradient (fun x => Matrix.trace (ntkMatrix gatedWitnessPhi x)) θ₀) =
-      (4 : ℝ) • b₂ ∧
-    K * Qiso + Qiso * K = SigmaIso ∧
-    anisoDrift gatedWitnessPhi θ₀ K Qiso = (-(6 : ℝ)) • b₂ ∧
-    anisoDrift gatedWitnessPhi θ₀ K Q ≠ anisoDrift gatedWitnessPhi θ₀ K Qiso ∧
-    anisoDrift gatedWitnessPhi θ₀ K Q ≠ symmDrift gatedWitnessPhi θ₀ SigmaM
-
-theorem shadowParam_step
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (θ m g : E) (η β : ℝ) (hβ : β ≠ 1) :
-    let m' := β • m + (1 - β) • g
-    let θ' := θ - η • m'
-    shadowParam θ' m' η β = shadowParam θ m η β - η • g
-
-theorem lyapInv_solves {N : ℕ} {K Y : Matrix (Fin N) (Fin N) ℝ} (hK : O39.IsSPDMat K) :
-    K * lyapInv K Y + lyapInv K Y * K = Y
-
-theorem lyapInv_frobNorm_le {N : ℕ} {K Y : Matrix (Fin N) (Fin N) ℝ} {κ : ℝ}
-    (hK : O39.IsSPDMat K) (hκ_pos : 0 < κ)
-    (hκ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K *ᵥ v)) :
-    frobNorm (lyapInv K Y) ≤ (2 * κ)⁻¹ * frobNorm Y
-
-theorem lyapInv_sub_frobNorm_le {N : ℕ} {K₁ K₂ Y : Matrix (Fin N) (Fin N) ℝ} {κ : ℝ}
-    (hK₁ : O39.IsSPDMat K₁) (hK₂ : O39.IsSPDMat K₂) (hκ_pos : 0 < κ)
-    (hκ₁ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K₁ *ᵥ v))
-    (hκ₂ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K₂ *ᵥ v)) :
-    frobNorm (lyapInv K₁ Y - lyapInv K₂ Y) ≤
-      (2 * κ ^ 2)⁻¹ * frobNorm (K₁ - K₂) * frobNorm Y
-
-theorem norm_matVec_one_sub_eta_K_le {N : ℕ} {K : Matrix (Fin N) (Fin N) ℝ} {κ L η : ℝ}
-    (hK : O39.IsSPDMat K) (hκ_pos : 0 < κ) (hη0 : 0 ≤ η) (hηL : η * L ≤ 1)
-    (hκ : ∀ v : Fin N → ℝ, κ * dotProduct v v ≤ dotProduct v (K *ᵥ v))
-    (hL : ∀ v : Fin N → ℝ, dotProduct v (K *ᵥ v) ≤ L * dotProduct v v)
-    (v : EuclideanSpace ℝ (Fin N)) :
-    ‖matVec (1 - η • K) v‖ ≤ (1 - η * κ) * ‖v‖
-
-theorem vertProj_formula_of_spd
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {p : E}
-    (hΦ : DifferentiableAt ℝ Φ p) (hK : O39.IsSPDMat (ntkMatrix Φ p)) (v : E) :
-    vertProj Φ p v = v - horizField Φ (matVec (ntkMatrix Φ p)⁻¹ (fderiv ℝ Φ p v)) p
-
-theorem fderiv_proj_eq_vertProj_and_fderiv2_horiz_eq_zero
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    {N : ℕ} {Φ : E → EuclideanSpace ℝ (Fin N)} {projP : E → E} {y : EuclideanSpace ℝ (Fin N)} {z : E}
-    (hΦ : ContDiffAt ℝ 2 Φ z) (hsurj : Function.Surjective (fderiv ℝ Φ z))
-    (hprojP : ContDiffAt ℝ 2 projP z) (hprojPz : projP z = z)
-    (hfiber : ∀ᶠ θ in nhds z, Φ (projP θ) = y)
-    (horth : ∀ᶠ θ in nhds z, ∀ v ∈ vertSpace Φ (projP θ), inner ℝ (projP θ - θ) v = 0) :
-    (∀ u : E, fderiv ℝ projP z u = vertProj Φ z u) ∧
-    (∀ u w : E, u ∈ (vertSpace Φ z)ᗮ → w ∈ (vertSpace Φ z)ᗮ →
-      fderiv ℝ (fderiv ℝ projP) z w u = 0)
-
-theorem momentum_sgd_fiber_tracking {P N : ℕ} {Ω₀ : Type*} [MeasurableSpace Ω₀]
-    {ν : MeasureTheory.Measure Ω₀}
-    {Φ : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin N)}
-    {projP : EuclideanSpace ℝ (Fin P) → EuclideanSpace ℝ (Fin P)}
-    {y : EuclideanSpace ℝ (Fin N)} {z : ℝ → EuclideanSpace ℝ (Fin P)}
-    {SigmaM : Matrix (Fin N) (Fin N) ℝ}
-    {T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃ CB Cξ β : ℝ}
-    (sp : FiberTrackSpec Φ projP y z SigmaM T ρ κ M₁ M₂ M₃ LprojP₁ LprojP₂ LprojP₃)
-    (sh : ShockSpec ν SigmaM CB Cξ)
-    (hβ0 : 0 ≤ β) (hβ1 : β < 1) :
-    ∃ CT : ℝ, 0 < CT ∧ ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
-      (MeasureTheory.Measure.pi fun _ : Fin ⌊T / η ^ 2⌋₊ => ν)
-        {ω | ∃ k : ℕ, ∃ hk : k ≤ ⌊T / η ^ 2⌋₊,
-          ‖(momTraj Φ y sh.B sh.ξ η β (z 0) 0 k (TheoryLab.Support.pref k hk ω)).1 -
-            z ((k : ℝ) * η ^ 2)‖ > CT * Real.sqrt (η * Real.log η⁻¹)} ≤
-        ENNReal.ofReal η
-
-theorem rope_holonomy_tracking_witness :
-    let e2 : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![0, 0, 1]
-    (∀ z : ℝ, ntkMatrix ropePhi (WithLp.toLp 2 ![0, 0, z]) = ![![4, 0], ![0, 1]]) ∧
-    (∀ (z : ℝ) (i j : Fin 2),
-      vertCouplingPlus ropePhi (WithLp.toLp 2 ![0, 0, z]) (basisVec i) (basisVec j) = 0) ∧
-    (∀ z : ℝ,
-      vertCouplingMinus ropePhi (WithLp.toLp 2 ![0, 0, z]) (basisVec 0) (basisVec 1) = (-2 : ℝ) • e2) ∧
-    (∀ z : ℝ,
-      anisoDrift ropePhi (WithLp.toLp 2 ![0, 0, z])
-        (ntkMatrix ropePhi (WithLp.toLp 2 ![0, 0, z]))
-        (lyapInv (ntkMatrix ropePhi (WithLp.toLp 2 ![0, 0, z])) ropeSigma) = (24 / 5 : ℝ) • e2) ∧
-    (∀ z : ℝ,
-      anisoDrift ropePhi (WithLp.toLp 2 ![0, 0, z])
-        (ntkMatrix ropePhi (WithLp.toLp 2 ![0, 0, z]))
-        (lyapInv (ntkMatrix ropePhi (WithLp.toLp 2 ![0, 0, z])) ropeIsoSigma) = 0) ∧
-    (∃ CT : ℝ, 0 < CT ∧ ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
-      (MeasureTheory.Measure.pi fun _ : Fin ⌊(1 : ℝ) / η ^ 2⌋₊ => ropeNu)
-        {ω | ∃ k : ℕ, ∃ hk : k ≤ ⌊(1 : ℝ) / η ^ 2⌋₊,
-          ‖(momTraj ropePhi 0 (fun _ => 1) ropeXi η (1 / 2) (ropeZ 0) 0 k
-              (TheoryLab.Support.pref k hk ω)).1 -
-            ropeZ ((k : ℝ) * η ^ 2)‖ > CT * Real.sqrt (η * Real.log η⁻¹)} ≤
-        ENNReal.ofReal η)
 
 ```

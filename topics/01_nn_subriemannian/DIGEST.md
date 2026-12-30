@@ -8050,3 +8050,28 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **锁死了什么**：导出 18 条独立定理/引理（涵盖 4 个真实 `HasDerivAt` 偏导、精确符号规范约化、`λ = 0` Bernoulli 永久不泛化、`λ > 0` 全局不变量与三阶段相变、模奇偶/XOR 特征引理及两个具体见证），零 mega-conjunction，全部 `⊆ [propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（还意外靠 Lean 修正了 `T_rec` 顺序 Bug！`D-4`、`D-5` 保持 `🟡 PROTOTYPE`；下一步轮转推进 **`M30` (`M-1`)**：有限宽 `μP` 多步宏观闭合与宽度迁移 + 任意 Lipschitz 非线性 `T` 步 NTK 核冻结！）。
 ---
+
+## M30 — 有限宽 `μP` 多步宏观闭合、精确宽度迁移与非线性 NTK 核冻结（`M-1`）
+- **状态**：`🟢 VERIFIED`（Lean 4.27.0-rc1 + Mathlib4，CI run `52682416174`，commit `8ba0dd5`，`8009/8009` jobs，零 `sorry`、零自定义 `axiom`；`6/6` 公开声明全部 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M30MuPMultiStepFeatureEvolution.lean`
+
+### 一句话白话
+把 `M-1` 从“单步量纲分析”推进到了**任意有限宽 `N ≥ 1`、任意维度 `d ≥ 1`、任意样本数 `n ≥ 1` 与任意训练步数 `t : ℕ` 的多步定理**：(1) 对 2 层线性网络在 `μP` 学习率（`η_a = N η, η_W = (N/d) η`）及**任意损失梯度 `gFn`** 下，宏观测度 `(α, p, H) = ((1/N) aᵀa, (1/N) Wᵀa, (1/N) WᵀW)` 满足**完全不依赖宽度 `N`** 的精确递推，两个不同宽度（如 `N₁ = 2` vs `N₂ = 1000`）只要初始宏观测度一致，所有时间步输出恒等！(2) 对任意真正可微且导数有界的非线性激活 `σ`（`σ(0) = 0, HasDerivAt σ (σ' z) z, |σ'| ≤ L_σ`），在 NTK 缩放下只要前 `T` 步经验 MSE 有界 `≤ B²`，每个神经元权重、读出头以及**整个 `n × n` 经验特征核 `K_H(t)`** 都以精确速率 `O(t / √N)` 被冻结！(3) 在 `d = 1, n = 1` 全宽度族上并列对比 `SP`（爆炸 `N/2`）、`NTK`（核变化 `1/(4N) → 0`）和 `μP`（第 1、2 步精确宽度不变）。
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+1. **审计强化项**：将 `ntk_nonlinear_multistep_kernel_freeze` 中的独立 Lipschitz 假设升级为真正的 **`HasDerivAt σ (σ' z) z`**，并在证明内部通过中值定理推出 `|σ(z₁) - σ(z₂)| ≤ L_σ |z₁ - z₂|`，确保 `ntkNonlinearStep` 中的 `σ'` 就是真实导数。
+2. **三项透明审阅注记（`MINOR_DIFF`）**：
+   - **(a) `μP` 精确闭合限于 2 层线性网络**：`mup_multistep_exact_closure` 与 `mup_exact_width_transfer` 覆盖任意 `N, d, t` 与任意损失函数 `gFn`，但非线性多层网络的 Tensor Programs 多步特征演化极限仍开放。
+   - **(b) NTK 冻结以有界经验损失为前提**：`ntk_nonlinear_multistep_kernel_freeze` 显式假设 `t < T` 时 `(1/n) ∑ r_i(t)² ≤ B²`（尚未在无条件假设下同时导出下降界）。
+   - **(c) 见证里的 NTK/SP 为显式单步矩阵**：`m30_mup_ntk_sp_witness` 对 `μP` 直接调用 `mup_multistep_exact_closure` 验证第 1、2 步精确恒等，对 NTK / SP 则验证显式单步更新矩阵 `W_ntk1` / `W_sp1` 的特征 Gram 与输出，故 `M-1` 保持 `🟡 PROTOTYPE`。
+
+### 极简具体例子（`m30_mup_ntk_sp_witness`，`d = 1, n = 1, η = 1/2`，任意 `N ≥ 1`）
+取 `x = 1, y = 1, a₀ = 1`（`α₀ = 1`）, `W₀ = 0`：
+- **`SP`**（`s = 1, η_a = η_W = 1/2`）：第 1 步输出直接飙到 **`N / 2 → +∞`**；
+- **`NTK`**（`s = 1/√N, η_a = η_W = 1/2`）：第 1 步特征 Gram 仅为 **`1 / (4N) → 0`**（特征几乎不动）；
+- **`μP`**（`s = 1/N, η_a = η_W = N/2`）：对**所有** `N ≥ 1`，第 1 步恒为 **`p₁ = 1/2, H₁ = 1/4`**，第 2 步恒为 **`α₂ = 81/64, p₂ = 27/32, H₂ = 9/16`**，与宽度彻底解耦！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：导出 6 条独立可复用定理/引理（`mupNet_eval_eq_macro`、`extractMacro_mupNetStep`、`mup_multistep_exact_closure`、`mup_exact_width_transfer`、`ntk_nonlinear_multistep_kernel_freeze`、`m30_mup_ntk_sp_witness`），零 mega-conjunction，全部 `⊆ [propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（且主动加强了 `HasDerivAt` 诚实性！`M-1` 保持 `🟡 PROTOTYPE`；下一轮按 `M → A → O → D` 轮转继续推进 **`A37`**！）。
+---
