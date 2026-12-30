@@ -2,9 +2,8 @@ import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic
-import TheoryLab.NNSubRiemannian.C01SubRiemannianBase
+import TheoryLab.NNSubRiemannian.C01MatrixFactorization
 import TheoryLab.NNSubRiemannian.E07OptimizerEquilibrium
-import TheoryLab.NNSubRiemannian.O45AsymmetricPolarAndShapedWD
 
 /-!
 # O48 (`C × O` | `C01 × C05 × E07 × O26 × O37 × O45`):
