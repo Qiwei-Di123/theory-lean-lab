@@ -691,7 +691,7 @@ theorem muon_nonaligned_quad_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < 
               max 0 (B ^ 2 - η * Real.sqrt (2 * μ) * B) := by
             by_cases hB0 : B = 0
             · have hst0 : st = 0 := le_antisymm (hB0 ▸ hst_le) hst_nn
-              subst hB0; subst hst0; simp
+              rw [hB0, hst0]; simp
             · have hB_pos : 0 < B := lt_of_le_of_ne hB_nn (Ne.symm hB0)
               set θ : ℝ := st / B
               have hθ0 : 0 ≤ θ := div_nonneg hst_nn hB_pos.le
@@ -710,7 +710,7 @@ theorem muon_nonaligned_quad_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < 
           · exact le_max_of_le_right (by linarith)
         have hmax_le : max (((L * rMin) / 2) * η ^ 2)
             (B ^ 2 - η * Real.sqrt (2 * μ) * B + ((L * rMin) / 2) * η ^ 2) ≤ q ^ 2 * B ^ 2 := by
-          rw [hquad_end0, hquad_endB, hq2_eq]
+          rw [hquad_endB, hquad_end0, hq2_eq]
           apply max_le
           · have hqtr : μ / (4 * L * rMin) ≤ 1 / 4 := by
               rw [show μ / (4 * L * rMin) = (1 / 4) * (μ / (L * rMin)) by field_simp [hLr_pos.ne']]
@@ -1004,7 +1004,7 @@ private lemma rPlus_le_dist_add_star (u v uS vS : ℝ) :
       _ ≤ (u - uS) ^ 2 + (v - vS) ^ 2 + (uS ^ 2 + vS ^ 2) +
             2 * Real.sqrt (((u - uS) ^ 2 + (v - vS) ^ 2) * (uS ^ 2 + vS ^ 2)) := by linarith
       _ = (Real.sqrt ((u - uS) ^ 2 + (v - vS) ^ 2) + Real.sqrt (uS ^ 2 + vS ^ 2)) ^ 2 := by
-            rw [add_sq, h2, h3, hmul]; ring
+            rw [add_sq, h2, h3, mul_assoc, hmul]; ring
   exact le_of_sq_le_sq hsq_tri (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
 
 /-- **Anisotropy Freeze, Straight-Line Drift & Finite-Time Singular-Cone Hit (`[A, R₀] ≠ 0`)**:
@@ -1143,16 +1143,14 @@ theorem muon_2x2_det_pos_freezes_anisotropy_and_hits_zero {a b η : ℝ}
   have hdetN_pos : 0 < (R N) 0 0 * (R N) 1 1 - (R N) 0 1 * (R N) 1 0 := hno N le_rfl
   have hdN_zero : d (R N) = 0 := le_antisymm hdN_le (Real.sqrt_nonneg _)
   -- At `d (R N) = 0`, `rPlus (R N) ≤ (s/c) rMinus R0 < rMinus R0`, contradicting `det (R N) > 0`!
-  have hdu0 : u2 (R N) = uStar := by
-    have hsq : (u2 (R N) - uStar) ^ 2 + (v2 (R N) - vStar) ^ 2 = 0 := by
-      have h := Real.sq_sqrt (show 0 ≤ (u2 (R N) - uStar) ^ 2 + (v2 (R N) - vStar) ^ 2 by positivity)
-      dsimp only [d] at hdN_zero; rw [hdN_zero] at h; linarith
-    nlinarith [sq_nonneg (u2 (R N) - uStar), sq_nonneg (v2 (R N) - vStar)]
-  have hdv0 : v2 (R N) = vStar := by
-    have hsq : (u2 (R N) - uStar) ^ 2 + (v2 (R N) - vStar) ^ 2 = 0 := by
-      have h := Real.sq_sqrt (show 0 ≤ (u2 (R N) - uStar) ^ 2 + (v2 (R N) - vStar) ^ 2 by positivity)
-      dsimp only [d] at hdN_zero; rw [hdN_zero] at h; linarith
-    nlinarith [sq_nonneg (u2 (R N) - uStar), sq_nonneg (v2 (R N) - vStar)]
+  have hsq0 : (u2 (R N) - uStar) ^ 2 + (v2 (R N) - vStar) ^ 2 = 0 := by
+    have h := Real.sq_sqrt (show 0 ≤ (u2 (R N) - uStar) ^ 2 + (v2 (R N) - vStar) ^ 2 by positivity)
+    change d (R N) ^ 2 = _ at h
+    rw [hdN_zero] at h; linarith
+  have hdu0 : u2 (R N) = uStar :=
+    sub_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm (by linarith [sq_nonneg (v2 (R N) - vStar)]) (sq_nonneg _)))
+  have hdv0 : v2 (R N) = vStar :=
+    sub_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm (by linarith [sq_nonneg (u2 (R N) - uStar)]) (sq_nonneg _)))
   have hrpN_sq : rPlus (R N) ^ 2 = (s / c) ^ 2 * rMinus R0 ^ 2 := by
     unfold rPlus rMinus; rw [hdu0, hdv0, Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]
     dsimp only [uStar, vStar]; ring
@@ -1164,7 +1162,7 @@ theorem muon_2x2_det_pos_freezes_anisotropy_and_hits_zero {a b η : ℝ}
     nlinarith
   have hdetN_neg : (R N) 0 0 * (R N) 1 1 - (R N) 0 1 * (R N) 1 0 < 0 := by
     rw [mat2_det_eq_rPlus_sq_sub_rMinus_sq, hrpN_sq, hrmN_sq]
-    nlinarith [sq_pos_of_pos hrm0]
+    linarith [mul_lt_of_lt_one_left (sq_pos_of_pos hrm0) hsc_lt1]
   linarith
 
 /-! ### 4. Concrete Quantitative Witness -/
