@@ -74,7 +74,7 @@ theorem spec_smooth_muon_descent_step {m n : ℕ}
     (0 ≤ η * Matrix.trace S) := by
   have hvn := rect_polar_vonNeumann_duality hpol
   have htr_nn : 0 ≤ Matrix.trace S := by
-    have h0 := hvn.2.1 0 ⟨by norm_num, fun v => by simp [Matrix.zero_mulVec, Finset.sum_nonneg, mul_self_nonneg]⟩
+    have h0 := hvn.2.1 0 ⟨by norm_num, fun v => by rw [Matrix.zero_mulVec, dotProduct_zero]; exact mul_nonneg (by norm_num) (Finset.sum_nonneg fun i _ => mul_self_nonneg (v i))⟩
     have hf0 : frobInner G 0 = 0 := by unfold frobInner; simp
     linarith
   exact ⟨by rwa [hvn.1] at hsmooth, hvn.2.1, htr_nn, mul_nonneg hη htr_nn⟩
@@ -141,10 +141,14 @@ theorem muon_nonconvex_stationarity_rate {T : ℕ} (hT : 0 < T)
   have heq1 : Δ / (Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) * (T : ℝ)) +
       (L_spec / 2) * Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) =
       L_spec * Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) := by
-    have hsq2 : Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) ^ 2 * (L_spec * (T : ℝ)) = 2 * Δ := by
-      rw [hsq]; field_simp [hL.ne', hT_pos.ne']
-    field_simp [hr_pos.ne', hT_pos.ne']
-    nlinarith [hsq2]
+    set r := Real.sqrt (2 * Δ / (L_spec * (T : ℝ)))
+    have hr2 : r ^ 2 = 2 * Δ / (L_spec * (T : ℝ)) := hsq
+    have h2 : Δ = (L_spec / 2) * r ^ 2 * (T : ℝ) := by
+      rw [hr2]; field_simp [hL.ne', hT_pos.ne']
+    calc Δ / (r * (T : ℝ)) + (L_spec / 2) * r
+        = ((L_spec / 2) * r ^ 2 * (T : ℝ)) / (r * (T : ℝ)) + (L_spec / 2) * r := by rw [← h2]
+      _ = (L_spec / 2) * r + (L_spec / 2) * r := by field_simp [hr_pos.ne', hT_pos.ne']
+      _ = L_spec * r := by ring
   rw [heq1]
   have hsq_eq : (L_spec * Real.sqrt (2 * Δ / (L_spec * (T : ℝ)))) ^ 2 =
       2 * L_spec * Δ / (T : ℝ) := by
@@ -158,7 +162,7 @@ theorem muon_nonconvex_stationarity_rate {T : ℕ} (hT : 0 < T)
 theorem isRectPolar_orth_conj {m n : ℕ}
     {G P : Matrix (Fin m) (Fin n) ℝ} {S : Matrix (Fin n) (Fin n) ℝ}
     {U : Matrix (Fin m) (Fin m) ℝ} {V : Matrix (Fin n) (Fin n) ℝ}
-    (hU1 : U * Uᵀ = 1) (hU2 : Uᵀ * U = 1)
+    (_hU1 : U * Uᵀ = 1) (hU2 : Uᵀ * U = 1)
     (hV1 : V * Vᵀ = 1) (hV2 : Vᵀ * V = 1)
     (hpol : IsRectPolar G P S) :
     IsRectPolar (U * G * Vᵀ) (U * P * Vᵀ) (V * S * Vᵀ) ∧
@@ -389,7 +393,7 @@ theorem muon_aniso_const_hit_and_exp_decay {n : ℕ}
 /-- **GD Stability Lower Bound on Anisotropic Curvature**:
 On `diag(κ, 1)` (`κ ≥ 2`), stability on the fast mode forces `η ≤ 2 / κ`, so the slow mode
 retains error `≥ (1 - 2/κ)^T |r_min|` at every step `T : ℕ`! -/
-theorem gd_aniso_stability_lower {κ η rMin : ℝ} (hκ : 2 ≤ κ) (hη0 : 0 ≤ η)
+theorem gd_aniso_stability_lower {κ η rMin : ℝ} (hκ : 2 ≤ κ) (_hη0 : 0 ≤ η)
     (hstab : |1 - η * κ| ≤ 1) (T : ℕ) :
     (1 - 2 / κ) ^ T * |rMin| ≤ |(1 - η) ^ T * rMin| := by
   have hκ_pos : 0 < κ := by linarith
@@ -499,7 +503,7 @@ theorem muon_vs_normFrob_rank_speedup {m n : ℕ}
     {P : Matrix (Fin m) (Fin n) ℝ} {r : ℕ} (hr : 0 < r)
     (hP_frob : frobInner P P = (r : ℝ))
     (hP_norm1 : ∃ v : Fin n → ℝ, dotProduct v v = 1 ∧ dotProduct (P.mulVec v) (P.mulVec v) = 1)
-    {B η ε : ℝ} (hB : 0 < B) (hη : 0 < η) (hε0 : 0 ≤ ε) :
+    {B η ε : ℝ} (_hB : 0 < B) (hη : 0 < η) (hε0 : 0 ≤ ε) :
     let W_nf (t : ℕ) : Matrix (Fin m) (Fin n) ℝ := ((t : ℝ) * (η / frobNorm P)) • P
     frobNorm P = Real.sqrt (r : ℝ) ∧
     (∀ T : ℕ, SpecLe (W_nf T - B • P) ε → Real.sqrt (r : ℝ) * (B - ε) / η ≤ (T : ℝ)) := by
@@ -559,9 +563,9 @@ theorem muon_spiked_tail_amplification {n : ℕ} (hn : 2 ≤ n) {ε η : ℝ}
     simp only [Matrix.trace, Matrix.diag]
     calc (1 : ℝ)
         = (Gᵀ * G) ⟨0, by omega⟩ ⟨0, by omega⟩ := by
-            simp [G, Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal, hterm]
+            simp [G, Matrix.diagonal_transpose, hterm]
       _ ≤ ∑ i : Fin n, (Gᵀ * G) i i := by
-            refine Finset.single_le_sum (fun i _ => ?_) h0_mem
+            refine Finset.single_le_sum (f := fun i : Fin n => (Gᵀ * G) i i) (fun i _ => ?_) h0_mem
             simp only [G, Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal,
               Matrix.diagonal_apply_eq]
             exact mul_self_nonneg (g i)
@@ -636,10 +640,11 @@ theorem o41_muon_multistep_witness :
       (B := 1) (η := 1 / 4) (ε := 1 / 4) (by norm_num) (by norm_num) (by norm_num)).2 T hsp
     have h4 : Real.sqrt (4 : ℝ) = 2 := by
       rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-    rw [h4] at hsp4; norm_num at hsp4; exact hsp4
+    rw [Nat.cast_ofNat, h4] at hsp4; norm_num at hsp4; exact hsp4
   · have hsp2 := (muon_spiked_tail_amplification (n := 2) (by decide) (ε := 1 / 100) (η := 1)
       (by norm_num) (by norm_num) (by norm_num)).2 1 (by decide)
-    norm_num at hsp2
-    exact hsp2.2.2
+    have h := hsp2.2.2
+    norm_num at h ⊢
+    exact h
 
 end TheoryLab.NNSubRiemannian.O41Muon
